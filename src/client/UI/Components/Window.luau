@@ -28,7 +28,11 @@
 --   Corner        what stands in the title bar's left corner (`CornerRoom` wide: the wardrobe's balance)
 --   Scene         a window that lays out everything under its title band itself (the wardrobe, mock-up R03): no padding
 --                 round the content, `Band` more wood over the board and `Rail` left of it for the content's own tabs
+--                 with `Boards` two boards instead of one, at these rectangles of the content (the look windows,
+--                 Logic/LookLayout), planks round them and an upright between them, `Foot` wood under them
 --   Zoom          the window's own scale over the UI scale on PC (Logic/WindowFrame.zoom)
+-- A window without OnClose is a screen of its own (the character creator): no ×, it stands still, and its layer starts
+-- under Roblox's top bar already.
 -- A window's build function (WindowManager.WindowDef.build) may return them with its content as Window.Parts.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -58,7 +62,12 @@ export type HeaderAction = {
 	Name: string?,
 }
 
-export type Scene = { Band: UsedAs<number>, Rail: UsedAs<number> }
+export type Scene = {
+	Band: UsedAs<number>,
+	Rail: UsedAs<number>?,
+	Boards: Fusion.StateObject<{ WindowFrame.Rect }>?, -- the left and the right one
+	Foot: UsedAs<number>?,
+}
 
 -- What a window's build function may return instead of its bare content: the content plus the optional parts, which
 -- WindowManager passes on to the Window as props.
@@ -82,7 +91,7 @@ export type Props = {
 	-- UI package C: the offset as a value its opener may set later (WindowManager moves a service aside when the
 	-- backpack opens next to it); wins over Offset, and dragging the window writes to it
 	Place: Fusion.Value<Vector2>?,
-	OnClose: () -> (),
+	OnClose: (() -> ())?, -- nil: see the header
 	OnFocus: (() -> ())?,
 	ZIndex: UsedAs<number>?,
 	Name: string?,
@@ -192,8 +201,9 @@ local function Window(scope: Scope, props: Props): Instance
 	local fullscreen = Device.Touch
 	local compact = PhoneLayout.Compact
 	-- Roblox's top bar in the layer's virtual pixels (the windows' layer covers the whole screen, the bar included)
+	local onClose = props.OnClose
 	local topBar = scope:Computed(function(use): number
-		return use(Scale.TopBar) / use(Scale.Value)
+		return if onClose then use(Scale.TopBar) / use(Scale.Value) else 0
 	end)
 	local headerHeight = scope:Computed(function(use): number
 		return if use(compact) then WindowFrame.HEADER_COMPACT else WindowFrame.HEADER
@@ -256,7 +266,9 @@ local function Window(scope: Scope, props: Props): Instance
 	-- the wood under the board: the footer's band (its buttons FOOTER_GAP under the body, as high over the frame's
 	-- bottom as WindowFrame puts them) or the plain inset
 	local shelfHeight = scope:Computed(function(use): number
-		if props.Footer then
+		if scene and scene.Foot ~= nil then
+			return use(scene.Foot)
+		elseif props.Footer then
 			local pad = if use(compact) then WindowFrame.PADDING_COMPACT else WindowFrame.PADDING
 			local drop = if use(compact) then WindowFrame.FOOTER_DROP_COMPACT else WindowFrame.FOOTER_DROP
 			return pad - drop + WindowFrame.FOOTER + WindowFrame.FOOTER_GAP
@@ -273,7 +285,7 @@ local function Window(scope: Scope, props: Props): Instance
 		local left = (if props.HeaderAction then ACTION_ROOM else 0)
 			+ (if props.Help then WindowFrame.CLOSE + Theme.Padding.Small else 0)
 			+ (if props.CornerRoom ~= nil then use(props.CornerRoom) else 0)
-		return math.max(use(closeWidth), left)
+		return math.max(if onClose then use(closeWidth) else 0, left)
 	end)
 
 	-- The content: as passed, in one vertical scroll (Scroll), above a pinned footer (Footer).
@@ -344,6 +356,60 @@ local function Window(scope: Scope, props: Props): Instance
 		})
 		else {}
 
+	-- the board, or the two boards of a scene with the upright between them
+	local boards: { Instance } = {}
+	local places = if scene then scene.Boards else nil
+	if places then
+		local function placed(pick: ({ WindowFrame.Rect }) -> WindowFrame.Rect): (any, any)
+			return scope:Computed(function(use): UDim2
+				local r = pick(use(places))
+				return UDim2.fromOffset(r.left, use(headerHeight) + r.top)
+			end),
+				scope:Computed(function(use): UDim2
+					local r = pick(use(places))
+					return UDim2.fromOffset(r.right - r.left, r.bottom - r.top)
+				end)
+		end
+		for i, name in { "BoardLeft", "BoardRight" } do
+			local at, extent = placed(function(list): WindowFrame.Rect
+				return list[i]
+			end)
+			table.insert(
+				boards,
+				Wood.board(scope, {
+					Name = name,
+					At = at,
+					Size = extent,
+					Top = 0,
+					Inset = 0,
+					Bottom = 0,
+					Shade = sceneShade(scope),
+					Color = Theme.Paper.Raised,
+					ZIndex = 2,
+				})
+			)
+		end
+		local at, extent = placed(function(list): WindowFrame.Rect
+			return { left = list[1].right, top = list[1].top, right = list[2].left, bottom = list[1].bottom }
+		end)
+		table.insert(boards, Wood.post(scope, at, extent, 1))
+	else
+		-- the navy board the content lies on, sunk into the wood under the title band (a footer's buttons stand on
+		-- the wood under it)
+		table.insert(
+			boards,
+			Wood.board(scope, {
+				Top = boardTop,
+				Left = if scene then scene.Rail else nil,
+				Shade = if scene then sceneShade(scope) else nil,
+				Inset = inset,
+				Bottom = shelfHeight,
+				Color = if scene then Theme.Paper.Raised else body,
+				ZIndex = 2,
+			})
+		)
+	end
+
 	return scope:New("Frame")({
 		Name = props.Name or "Window",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -401,18 +467,9 @@ local function Window(scope: Scope, props: Props): Instance
 					Compact = compact,
 					ZIndex = 1,
 					FittingZIndex = 4,
+					Drawn = places ~= nil,
 				})) :: any,
-			-- the navy board the content lies on, sunk into the wood under the title band (a footer's buttons stand on
-			-- the wood under it)
-			Wood.board(scope, {
-				Top = boardTop,
-				Left = if scene then scene.Rail else nil,
-				Shade = if scene then sceneShade(scope) else nil,
-				Inset = inset,
-				Bottom = shelfHeight,
-				Color = if scene then Theme.Paper.Raised else body,
-				ZIndex = 2,
-			}),
+			boards :: any,
 			scope:New("Frame")({
 				Name = "Header",
 				Size = scope:Computed(function(use): UDim2
@@ -423,7 +480,11 @@ local function Window(scope: Scope, props: Props): Instance
 				ZIndex = 3,
 
 				[OnEvent("InputBegan")] = function(input: InputObject)
-					if input.UserInputType == Enum.UserInputType.MouseButton1 and not Fusion.peek(fullscreen) then
+					if
+						input.UserInputType == Enum.UserInputType.MouseButton1
+						and onClose
+						and not Fusion.peek(fullscreen)
+					then
 						dragging = true
 						dragStart = Scale.toVirtual(Vector2.new(input.Position.X, input.Position.Y))
 						offsetStart = Fusion.peek(shown)
@@ -512,14 +573,16 @@ local function Window(scope: Scope, props: Props): Instance
 								PaddingRight = UDim.new(0, WindowFrame.CLOSE_INSET),
 							}),
 							-- WindowFrame.rect's ×: 44 x 44, on a phone 52 wide and as tall as its title bar
-							Wood.close(scope, {
-								LayoutOrder = 3,
-								Size = scope:Computed(function(use): UDim2
-									return UDim2.fromOffset(use(closeWidth), WindowFrame.CLOSE)
-								end),
-								OnClick = props.OnClose,
-								ZIndex = 4,
-							}),
+							(if onClose
+								then Wood.close(scope, {
+									LayoutOrder = 3,
+									Size = scope:Computed(function(use): UDim2
+										return UDim2.fromOffset(use(closeWidth), WindowFrame.CLOSE)
+									end),
+									OnClick = onClose,
+									ZIndex = 4,
+								})
+								else {}) :: any,
 						},
 					}),
 				},

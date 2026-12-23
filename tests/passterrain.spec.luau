@@ -172,8 +172,8 @@ describe("Wolf Gorge: the floor", function()
 
 	it("shapes only Duskwood's side: no weight in the city's square or over Podgórze", function()
 		for _, p in walkLine(0, 0, pass.line.length) do
-			-- (it fades in from the way's point 10, z -936, to Duskwood's edge, where Podgórze's ground gives way)
-			if p[2] > way().pts[10][2] + 4 then
+			-- (it fades in from the way's point 11, z -936, to Duskwood's edge, where Podgórze's ground gives way)
+			if p[2] > way().pts[11][2] + 4 then
 				expect({ p[1], p[2], pass.weight(p[1], p[2]) < 1e-3 }).toEqual({ p[1], p[2], true })
 			end
 		end

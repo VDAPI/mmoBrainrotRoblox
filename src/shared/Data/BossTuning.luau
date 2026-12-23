@@ -17,8 +17,32 @@ return table.freeze({
 	}),
 	-- audit lochy 2026-12-15 (Azgor's Chains, BossScripts/azgor, Logic/AzgorFight): three golden runes light up every
 	-- `every` s in phases 2-3 (not behind the shield) for `life` s; all three stood on within `window` s bind Azgor for
-	-- `seconds` s (stunned, his next inferno ring skipped) and the fighters' hits deal `damageTaken` x.
-	chains = table.freeze({ every = 30, life = 15, window = 6, seconds = 8, damageTaken = 1.25 }),
+	-- `seconds` s (stunned, his next inferno ring skipped) and the fighters' hits deal `damageTaken` x. The runes lie on a
+	-- circle of `ring` studs, in phase 3 on the rim of the safe circle but at most `ringMax` studs out (one fighter can
+	-- run all three within the window).
+	chains = table.freeze({
+		every = 30,
+		life = 15,
+		window = 6,
+		seconds = 8,
+		damageTaken = 1.25,
+		ring = 22,
+		ringMax = 30,
+	}),
+	-- bossy.pomysly A7: the Thorn of Vael: studs of the client's prompt on the fallen dragon and how much farther the
+	-- server still takes it (the way the fighter ran since)
+	thorn = table.freeze({ range = 30, slack = 8 }),
+	-- bossy.pomysly B2 (Vaelgrath's storm, Logic/VaelgrathFight.brazier): `lit` of the four braziers burn at a time; every
+	-- `every` s the oldest one freezes over (it flickers `fade` s before) and the next one round the hall flares up.
+	-- Whoever runs to the newest fire stands there for lit x every seconds.
+	braziers = table.freeze({ lit = 2, every = 10, fade = 3 }),
+	-- bossy.pomysly B4 (Grimrok's war drums in phase 3, Data/Bosses Summon.drums): one drum at the foot of each gallery,
+	-- `out` studs east and west of the middle; a fighter within `reach` silences it for good; the drums rest while `most`
+	-- called scouts are alive
+	drums = table.freeze({ out = 80, reach = 6, most = 8 }),
+	-- bossy.pomysly B5 (Morvane's soul reap from phase `from` on): the lid of the knights' sarcophagus nearest to the
+	-- target glows for `glow` s, then a long cone comes out of it at the target (the attack's windup, damage and cooldown)
+	sarcophagi = table.freeze({ from = 2, glow = 1.2, radius = 130, angle = 18 }),
 	-- FIX 2026-10-15 (owner): bosses outside the S87 schedule (the balance model counts only Data/Bosses.attacks).
 	-- `shield`: while the summoned helpers shield it, the boss stays at the centre but keeps casting this at a random
 	-- fighter every `every` seconds. `far`: no fighter within farRange for farAfter seconds (kiting) = this ranged

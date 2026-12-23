@@ -4,6 +4,7 @@ A spec says where the hands, the weapon and the ankles are at each key; this sol
 (the same joint maths as Anim/JointPose and render.py) and writes a version module for tools/anim/film/dump.luau.
 
     python3 tools/anim/film/kin.py build SPEC.py OUT.luau      solve, report every key, write the module
+    python3 tools/anim/film/kin.py face OUT.luau...            add a neck that faces the target to hand-made poses
     python3 tools/anim/film/kin.py report FILM.json            measure a dump.luau film (weapon aim, hands, ankles)
 
 Character frame (Roblox): x right, y up, z back, origin at the HumanoidRootPart; forward = -z. Soles at y -2.22,
@@ -27,6 +28,9 @@ spec (every field optional):
     "arm":  ((x, y, z), elevation, yaw[, seed])   the weapon hand's grip point and aim -> shoulder, elbow, wrist
     "off":  (x, y, z)          the other hand's grip point -> its shoulder and elbow
     "rAnk", "lAnk": (x, y, z)  ankle targets -> hip and knee (feet that stand keep the same target in every key)
+    "look": (elevation, yaw) or None   where the face points; default (0, 0) = at the target in every key, solved
+                               into the neck (yaw up to 70, pitch up to 40). None = the head follows the chest
+                               (then use None in every key of the motion, or the neck jumps back)
     "both": distance along the weapon of the other hand's grip when TWO (default -0.38, behind the main hand)
 """
 
@@ -36,12 +40,12 @@ import sys
 
 P = {"root": (0, 0, 0), "waist": (0, .46, 0), "rShoulder": (.95, 1.37, 0), "rElbow": (.96, .8, 0),
      "rWrist": (.96, .08, 0), "lShoulder": (-.95, 1.37, 0), "lElbow": (-.96, .8, 0), "lWrist": (-.96, .08, 0),
-     "rHip": (.34, -.03, 0), "rKnee": (.34, -1.02, 0), "lHip": (-.34, -.03, 0), "lKnee": (-.34, -1.02, 0)}
+     "neck": (0, 1.86, 0), "rHip": (.34, -.03, 0), "rKnee": (.34, -1.02, 0), "lHip": (-.34, -.03, 0), "lKnee": (-.34, -1.02, 0)}
 PARENT = {"root": None, "waist": "root", "rShoulder": "waist", "rElbow": "rShoulder", "rWrist": "rElbow",
-          "lShoulder": "waist", "lElbow": "lShoulder", "lWrist": "lElbow", "rHip": "root", "rKnee": "rHip",
+          "lShoulder": "waist", "lElbow": "lShoulder", "lWrist": "lElbow", "neck": "waist", "rHip": "root", "rKnee": "rHip",
           "lHip": "root", "lKnee": "lHip"}
 ORDER = ["root", "waist", "rShoulder", "rElbow", "rWrist", "lShoulder", "lElbow", "lWrist", "rHip", "lHip", "rKnee",
-         "lKnee"]
+         "lKnee", "neck"]
 SIZE = {"root": 4, "rKnee": 1, "lKnee": 1}
 AXIS = {"forward": (0, 0, -1), "upright": (0, 1, 0)}
 IDENT = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0))
@@ -190,6 +194,37 @@ def solve_leg(pose, s, target):
     return math.sqrt(d2(ankle(pose, s), target))
 
 
+def neck_to(pose, look):
+    """The neck that points the face at (elevation, yaw) whatever the root and waist do."""
+    w = worlds({j: v for j, v in pose.items() if j in ("root", "waist")})["waist"]
+    d = direction(*look)
+    d = [sum(w[i][k] * d[i] for i in range(3)) for k in range(3)]
+    return [max(-40, min(40, math.degrees(math.asin(max(-1, min(1, d[1])))))),
+            max(-70, min(70, math.degrees(math.atan2(-d[0], -d[2])))), 0]
+
+
+def face(path):
+    """Adds a neck looking at the target to every literal pose of a version module that has none."""
+    import re
+
+    def one(m):
+        body = m.group(0)
+        if "neck" in body:
+            return body
+        pose = {}
+        for j in ("root", "waist"):
+            a = re.search(j + r"\s*=\s*\{([^}]*)\}", body)
+            if a:
+                pose[j] = [float(x) for x in a.group(1).split(",") if x.strip()]
+        n = ", ".join(num(round(x, 1)) for x in neck_to(pose, (0, 0)))
+        return body[:-1] + f"\tneck = {{ {n} }},\n}}"
+
+    src = open(path).read()
+    out, n = re.subn(r"\{(?:\s*(?:%s)\s*=\s*\{[^{}]*\},?)+\s*\}" % "|".join(ORDER), one, src)
+    open(path, "w").write(out)
+    print(path, n, "poses")
+
+
 def limits(name, pose):
     for j, v in pose.items():
         if len(v) != SIZE.get(j, 3):
@@ -220,6 +255,9 @@ def solve(name, sp, mode, main, two):
         e = solve_hand(pose, other, sp["off"])
         if e > .12:
             notes.append(f"other hand misses by {e:.2f}")
+    look = sp.get("look", (0, 0))
+    if look and "neck" not in pose:
+        pose["neck"] = neck_to(pose, look)
     for s in ("r", "l"):
         if s + "Ank" in sp:
             e = solve_leg(pose, s, sp[s + "Ank"])
@@ -309,5 +347,8 @@ if __name__ == "__main__":
         build(sys.argv[2], sys.argv[3])
     elif len(sys.argv) == 3 and sys.argv[1] == "report":
         report(sys.argv[2])
+    elif len(sys.argv) >= 3 and sys.argv[1] == "face":
+        for f in sys.argv[2:]:
+            face(f)
     else:
         sys.exit(__doc__)

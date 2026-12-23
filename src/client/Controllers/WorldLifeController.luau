@@ -43,6 +43,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local CaveModels = require(ReplicatedStorage.Shared.Util.CaveModels)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -185,6 +186,35 @@ local function same(_t: Time): number
 	return 1
 end
 
+-- Thin grey vapour, `s` = its size.
+local function vapour(s: number): any
+	return {
+		size = function(r: number)
+			return Vector3.new(r * 2, 0.4, r * 2)
+		end,
+		props = {
+			Color = ColorSequence.new(Color3.fromHex("#9A9894")),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.25, 0.85),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Size = NumberSequence.new(3 * s, 9 * s),
+			Lifetime = NumberRange.new(3, 5),
+			Speed = NumberRange.new(3 * s, 5 * s),
+			SpreadAngle = Vector2.new(10, 10),
+			Rotation = NumberRange.new(0, 360),
+			RotSpeed = NumberRange.new(-10, 10),
+			LightInfluence = 1,
+			EmissionDirection = Enum.NormalId.Top,
+			Rate = 4,
+		},
+		on = always,
+		rate = same,
+		fx = "haze",
+	}
+end
+
 local EMITTERS: { [string]: EmitterKind } = {
 	-- S46: sparks rising from cracks, lava, forges and fumaroles
 	embers = {
@@ -240,6 +270,9 @@ local EMITTERS: { [string]: EmitterKind } = {
 		rate = same,
 		fx = "haze",
 	},
+	-- jaskinie R03: grey vapour from the mouths of the volcanic chimneys, and from the small ones a third of it
+	fumarole = vapour(1),
+	fumaroleSmall = vapour(1 / 3),
 	steam = {
 		size = function(r)
 			return Vector3.new(r * 2, 1, r * 2)
@@ -1430,7 +1463,7 @@ local function enter(mapId: string)
 	clearAll()
 	activeMap = mapId
 	local gen = WorldGen.get(mapId)
-	points = if gen then gen.life() else {}
+	points = if gen then CaveModels.life(mapId, gen.life()) else {}
 	local map = Maps.get(mapId)
 	if map and not SKIP[mapId] then
 		spawnOrigin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)

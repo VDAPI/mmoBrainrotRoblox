@@ -102,8 +102,9 @@ export type Obtain = {
 export type Frame = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
 export type LevelUpStyle = "pillar" | "rings" | "runes" | "embers" | "frost"
 export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
--- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour).
-export type Dye = { main: string, second: string? }
+-- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour). bodyB: the colour on a painted
+-- body B outfit (BODY_B_DYES below), nil = `main`.
+export type Dye = { main: string, second: string?, bodyB: string? }
 
 export type Def = {
 	id: string,
@@ -1115,7 +1116,10 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
-classOutfit("outfit_cleric_inquisitor", "Cleric", 900, "⚖", {
+-- R11, R12 and R13 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
+-- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
+-- Their kits and garments stand in until the models are in.
+classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
 	main = "#1E1C20",
 	second = "#A8AEB6",
 	trim = "#8E1A22",
@@ -1127,7 +1131,7 @@ classOutfit("outfit_cleric_inquisitor", "Cleric", 900, "⚖", {
 	wear("holy_symbol", "second"),
 	wear("stole", "trim"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "pogromca" })
 classOutfit("outfit_cleric_duskwood", "Cleric", 0, "☘", {
 	main = "#3E5A34",
 	second = "#7A5A3A",
@@ -1168,7 +1172,7 @@ classOutfit("outfit_hunter_tracker", "Hunter", 400, "↗", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_hunter_wolfpelt", "Hunter", 650, "↗", {
+classOutfit("outfit_hunter_wolfpelt", "Hunter", 500, "↗", {
 	main = "#6A6660",
 	second = "#4A3A2A",
 	trim = "#8A8278",
@@ -1181,7 +1185,7 @@ classOutfit("outfit_hunter_wolfpelt", "Hunter", 650, "↗", {
 	wear("quiver_back", "leather"),
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
-})
+}, { bodyB = "wilcza_skora" })
 classOutfit("outfit_hunter_nightstalker", "Hunter", 900, "↗", {
 	main = "#1E1E22",
 	second = "#2E2A2A",
@@ -1308,7 +1312,7 @@ classOutfit("outfit_warrior_knight", "Warrior", 800, "⬢", {
 	wear("tabard", "main"),
 	wear("cape", "second"),
 })
-classOutfit("outfit_warrior_bannerlord", "Warrior", 1200, "⬢", {
+classOutfit("outfit_warrior_bannerlord", "Warrior", 600, "⬢", {
 	main = "#1E2E5A",
 	second = "#D8C080",
 	trim = "#E0C060",
@@ -1322,7 +1326,7 @@ classOutfit("outfit_warrior_bannerlord", "Warrior", 1200, "⬢", {
 	wear("greaves", "metal"),
 	wear("tabard", "main"),
 	wear("cape", "second"),
-})
+}, { bodyB = "pan_choragwi" })
 classOutfit("outfit_warrior_berserk", "Warrior", 650, "⚔", {
 	main = "#5A4632",
 	second = "#3A2A1E",
@@ -1383,7 +1387,7 @@ classOutfit("outfit_cleric_warden", "Cleric", 850, "⬢", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
-classOutfit("outfit_cleric_dawnguard", "Cleric", 1200, "❖", {
+classOutfit("outfit_cleric_dawnguard", "Cleric", 600, "❖", {
 	main = "#F0E6D0",
 	second = "#B07A2A",
 	trim = "#F2C860",
@@ -1394,7 +1398,7 @@ classOutfit("outfit_cleric_dawnguard", "Cleric", 1200, "❖", {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "straz_switu" })
 classOutfit("outfit_hunter_ranger", "Hunter", 700, "↗", {
 	main = "#4A5A3A",
 	second = "#2E3E26",
@@ -1448,7 +1452,7 @@ classOutfit("outfit_hunter_dunerunner", "Hunter", 1000, "☀", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_mage_warlock", "Mage", 900, "★", {
+classOutfit("outfit_mage_warlock", "Mage", 600, "★", {
 	main = "#2A1E2E",
 	second = "#141018",
 	trim = "#8A4AC8",
@@ -1458,7 +1462,7 @@ classOutfit("outfit_mage_warlock", "Mage", 900, "★", {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "czarnoksieznik" })
 classOutfit("outfit_mage_voidcaller", "Mage", 1200, "★", {
 	main = "#141A2A",
 	second = "#0A0E18",
@@ -1482,7 +1486,7 @@ classOutfit("outfit_mage_druid", "Mage", 700, "☘", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
-classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
+classOutfit("outfit_mage_autumn", "Mage", 500, "☘", {
 	main = "#7A3A1E",
 	second = "#5A3A22",
 	trim = "#D88A2A",
@@ -1493,12 +1497,12 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "druid_jesieni" })
 
 -- Owner 2026-12-16 (postac R01/R02, accepted at 100): the outfits made on body B (tools/postac/stroje, Data/OutfitsB):
 -- layered clothing with painted textures on the slim body, one per class. Until the body and the outfit are in the
 -- place (Util/BodyB.ready) the class's base kit and these garments stand in.
--- Prices of all body B outfits (owner 2026-12-23: the new polished outfits are rarer and dearer, 1200-1800), by how much
+-- Prices of the new body B outfits (outfit_b_*; owner 2026-12-23: the new polished outfits are rarer and dearer, 1200-1800), by how much
 -- an outfit carries: 1200 the three starting outfits, 1300 Burgher, 1400 the two Guards and the Wanderer, 1500 Astrologer,
 -- Mercenary, Dune Runner, Nobleman, 1600 lit or armed (Dawn Priest, Frost Mage, Night Hunter, Winter Feast), 1700 the
 -- swinging lanterns (Dusk Knight, Lamp Order), 1800 the masks and crowns (Archmage, Oracle, Iron Lord).
@@ -1950,14 +1954,14 @@ sheetOutfit("outfit_lc_wizard_witch", "kit_lc_wizard", 1200, "★", {
 	metal = "#6A5A7A",
 	gilt = "#B8A0D8",
 }, ROBE_BODY, WIZARD_GEAR)
-sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 1300, "★", {
+sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 600, "★", {
 	main = "#1E2A5A",
 	second = "#E8D9A0",
 	trim = "#FFF1A8",
 	leather = "#2A2030",
 	metal = "#8A8AA0",
 	gilt = "#E2C25A",
-}, ROBE_BODY, WIZARD_GEAR)
+}, ROBE_BODY, WIZARD_GEAR, "gwiezdny_mag")
 
 -- priest's robe (kit_lc_priest: tabards from the belt, a chest plate with a sun, shoulder plates, a round collar)
 sheetOutfit("outfit_lc_priest_gold", "kit_lc_priest", 1200, "☀", {
@@ -2032,13 +2036,13 @@ sheetOutfit("outfit_lc_ranger_snow", "kit_lc_ranger", 1100, "❄", {
 }, nil, RANGER_GEAR)
 
 -- shadow's coat (kit_lc_shade: a deep hood up with a mask, a ragged shoulder cape)
-sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 1200, "◐", {
+sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 500, "◐", {
 	main = "#22222A",
 	second = "#4A3A5A",
 	trim = "#8A7AA0",
 	leather = "#3A2C20",
 	metal = "#8A8A94",
-}, ROBE_BODY, SHADE_GEAR)
+}, ROBE_BODY, SHADE_GEAR, "cien")
 sheetOutfit("outfit_lc_shade_ash", "kit_lc_shade", 1100, "◐", {
 	main = "#4A4A50",
 	second = "#2A2A2E",
@@ -2071,14 +2075,14 @@ sheetOutfit("outfit_lc_tailcoat_noir", "kit_lc_tailcoat", 1000, "❖", {
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
 }, nil, TAILCOAT_GEAR)
-sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 1200, "❖", {
+sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 500, "❖", {
 	main = "#5A1420",
 	second = "#1E1A1E",
 	trim = "#EEEAE2",
 	leather = "#2A1A14",
 	metal = "#8A7A7A",
 	gilt = "#D4B25A",
-}, nil, TAILCOAT_GEAR)
+}, nil, TAILCOAT_GEAR, "hrabia")
 sheetOutfit("outfit_lc_tailcoat_royal", "kit_lc_tailcoat", 1100, "❖", {
 	main = "#23408A",
 	second = "#EEEAE2",
@@ -2441,8 +2445,37 @@ for _, def in LIST do
 	end
 end
 
+-- R11 v2: the dyes on a painted body B outfit (Data/OutfitDyes). There only the main cloth takes the dye and the second
+-- colour is not seen, so dyes whose main colours are close would look alike; these get a colour of their own on body B.
+-- The kit outfits and the swatches keep `dye.main`. tests/outfitdyes.spec keeps every two dyes apart.
+local BODY_B_DYES: { [string]: string } = {
+	dye_crimson = "#8A2434",
+	dye_ivory = "#DDD0B0",
+	dye_gold = "#A4791A",
+	dye_huntgreen = "#6B7A2E",
+	dye_trophybronze = "#6E4A2A",
+	dye_falconblue = "#4C6C98",
+	dye_s1_glacier = "#76ACCE",
+	dye_s1_midnight = "#0A424E",
+	dye_s1_icicle = "#A6E0DC",
+	dye_s1_aurora = "#4CB48C",
+	dye_s2_silverfur = "#94908A",
+	dye_s2_bloodmoon = "#4A0E20",
+	dye_s2_frostfur = "#DDE4F0",
+	dye_s2_shadow = "#56565E",
+	dye_s2_navy = "#101C4E",
+	dye_s2_eclipse = "#4A1A5C",
+	dye_s2_starlight = "#F8D47C",
+	dye_caravan_saffron = "#D9822B",
+	dye_caravan_plum = "#86406A",
+	dye_caravan_teal = "#2A7E84",
+}
+
 local byId: { [string]: Def } = {}
 for _, def in LIST do
+	if def.dye then
+		def.dye.bodyB = BODY_B_DYES[def.id]
+	end
 	byId[def.id] = def
 end
 

@@ -1,29 +1,18 @@
 --!strict
--- Skill signatures (owner 2026-12-08: "w umiejętnościach zrobione są na jedno kopyto, wszystko podobne, mało
--- particlow ... nie kwadraty pobugowane"): the `sg` pieces of every class, one look of its own per active skill,
--- built from textured particles, beams, trails and ground images only (client/Vfx/SgKit), described here so the tests
--- can check them without Roblox. One file per class (Data/SgVfx<Class>, client/Vfx/Sg<Class>), the names start with
--- the class's prefix: sgw (Warrior), sgc (Cleric), sgh (Hunter), sgm (Mage). Same columns as Data/LmVfxPieces
--- (layer, phase, cost at the peak, immediate). Looks only.
+-- The specs of every skill piece (layer, phase, cost at the peak, immediate: Data/SkillFxTypes) by the piece's name, from
+-- the skills' own files (Data/SkillFx/<id>; every piece is named <id>_<name>), so the rules and the tests can look one up
+-- without Roblox. Looks only. (Owner 2026-12-08, 2026-12-23: every active skill draws a look of its own.)
 
-local LmVfxPieces = require("./LmVfxPieces")
+local SkillFxIndex = require("./SkillFxIndex")
+local SkillFxTypes = require("./SkillFxTypes")
 
-export type Spec = LmVfxPieces.Spec
+export type Spec = SkillFxTypes.Spec
 
 local SgVfxPieces: { [string]: Spec } = {}
 
--- The class files and the prefix of their names.
-local CLASSES = {
-	{ prefix = "sgw", list = require("./SgVfxWarrior") },
-	{ prefix = "sgc", list = require("./SgVfxCleric") },
-	{ prefix = "sgh", list = require("./SgVfxHunter") },
-	{ prefix = "sgm", list = require("./SgVfxMage") },
-}
-
-for _, class in CLASSES do
-	for name, spec in class.list :: { [string]: Spec } do
-		assert(string.sub(name, 1, 3) == class.prefix, `SgVfxPieces: {name} lacks the prefix {class.prefix}`)
-		assert(SgVfxPieces[name] == nil, `SgVfxPieces: duplicate {name}`)
+for id, fx in SkillFxIndex do
+	for name, spec in fx.pieces do
+		assert(string.sub(name, 1, #id + 1) == id .. "_", `SkillFx/{id}: the piece {name} must be named {id}_...`)
 		SgVfxPieces[name] = spec
 	end
 end

@@ -150,6 +150,14 @@ for g in P.GATES:
                                       z=round(g["z"] + oz * P.MOAT["center"], 1), rot=g["rot"],
                                       len=P.MOAT["half"] * 2 + 8, w=14 if g["portal"] else 8)))
 road_zone = unary_union([LineString(r["pts"]).buffer(r["w"] / 2 + 6) for r in ROADS_OUT])
+# 2026-12-23 (miasto R21, mosty-zwodzone v3): the road runs on along its drawbridge's axis to ROAD_AXIS studs past its middle
+# before it turns off (after road_zone, so the fields' RNG keeps the outside as it was; Data/WorldWays has the same points)
+# (the east road turns off at 16, the foot of the ramp: the hay strip and the watch's cart stand close to it)
+ROAD_AXIS = 20
+for r in ROADS_OUT:
+    b, a = r["bridge"], math.radians(r["bridge"]["rot"])
+    axis = 16 if r["gate"] == "east" else ROAD_AXIS
+    r["pts"].insert(1, (round(b["x"] - math.sin(a) * axis, 1), round(b["z"] - math.cos(a) * axis, 1)))
 # R06: the map is 1200 wide; the forest band starts further out (its trees per stud stay those of the 800 map)
 FOREST_START = 560
 outer_zone = box(-FOREST_START, -FOREST_START, FOREST_START, FOREST_START).difference(
@@ -157,7 +165,7 @@ outer_zone = box(-FOREST_START, -FOREST_START, FOREST_START, FOREST_START).diffe
 outer_zone = outer_zone.difference(P.WATER_POLY.buffer(P.WATER["bank"] + 6)).difference(road_zone)
 
 WINDMILL = dict(x=420, z=-330, rot=225)
-FARMS = [dict(x=520, z=250, rot=200), dict(x=-520, z=-250, rot=40), dict(x=300, z=500, rot=180),
+FARMS = [dict(x=520, z=250, rot=200), dict(x=-535, z=-250, rot=40), dict(x=300, z=500, rot=180),
          dict(x=-430, z=420, rot=135)]
 WATCHTOWER_RUIN = dict(x=-330, z=-470)
 

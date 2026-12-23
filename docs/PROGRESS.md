@@ -58,9 +58,16 @@
 
 ## Niedokończone (kod)
 
+- **Ruch potworów (2026-12-23):** nowe szkielety 7 modeli i ruchy 14 potworów są w kodzie (`docs/zespol/potwory/WYBOR.md`), nieobejrzane w
+  Studio. Czeka import 7 FBX (tam lista i kroki); do tego czasu te modele grają po staremu.
+- **Kreator, głowa B (2026-12-23):** komplet w grze i zaimportowany: 8 twarzy, 15 fryzur, 15 zarostów, 7 ozdób, 9 malunków, okno „Nowy
+  bohater” i „Wygląd” (PC i telefon), miniatury. Nieobejrzane w Studio: światło, kadr i przejście podglądu, pokaz ataku z kamerą 9,4,
+  szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
-  (1280×720 i większe), telefon, tablet. Kółka barw przy podglądzie są puste (`Wardrobe/Model.tones`), „Wygląd broni” ma dawne
-  kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
+  (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (33 stroje), do importu 8 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13
+  (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
+  Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
   Nieobejrzane w Studio: ruch kości siatki w `ViewportFrame`, jasność, telefon, większe zwierzaki przy graczu i w walce.
 - **Zwierzaki z przepustek (postac R09, 2026-12-23):** dwa wilki, dwa szczenięta i Nocna Sowa w kodzie; do importu 5 GLB i
@@ -122,6 +129,21 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **3 stare stroje na ciele B (postac R13, 2026-12-23):** Druid Jesieni, Cień i Hrabia (po 500) w kodzie; paczka
+  `garderoba/do_importu/R13-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id). Do tego czasu stary wygląd. Nieobejrzane w Studio:
+  końce szala Cienia a broń w biegu, luźne końce owijek poza klatką (do 0,22), dół szaty Druida (do 0,08), poły Hrabiego w biegu.
+- **3 kolejne stare stroje na ciele B (postac R12, 2026-12-23):** Wilcza Skóra (500), Czarnoksiężnik i Gwiezdny Mag (600) w kodzie;
+  paczka `garderoba/do_importu/R12-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id, do wgrania z następnymi strojami; do tego czasu stare obrazy).
+  Nieobejrzane w Studio: ogon wilka w biegu (buja tylko przód-tył) a futro buta, pióra Czarnoksiężnika przy krawędzi klatki, długie włosy
+  a ciernie, włosy pod rondem Gwiezdnego Maga.
+- **3 stare stroje przerobione na ciało B (postac R11, 2026-12-23):** Pan Chorągwi, Pogromca, Straż Świtu (po 600) w kodzie; paczka
+  `garderoba/do_importu/R11-stroje` czeka na wgranie (arkusz ikon `ui_shop_09.png` już jest), do tego czasu stary wygląd.
+  Nieobejrzane w Studio: ruch chorągwi i jej wysokość a tabliczka z imieniem, włosy pod rondem Pogromcy, rogi jego kołnierza przy
+  obrocie głowy, skrzydła a szerokie fryzury.
+- **4 podstawowe stroje klas na ciele B (postac R10, 2026-12-23):** Rekrut Straży, Adept, Nowicjusz, Gajowy w kodzie; paczka
+  `garderoba/do_importu/R10-stroje-klas` czeka na wgranie (arkusz ikon `ui_shop_08.png` już jest), do tego czasu stare stroje klas.
+  Nieobejrzane w Studio: wszystko, najpierw kreator (pokaz ataku), suwaki budowy, koniec szarfy Adepta w biegu, prawa ręka Gajowego
+  a strzały w klipie biegu i w `falconDive` (dotyka powyżej 55 stopni), koszt klatki przy wielu graczach (każda postać ma teraz 6–8 warstw).
 - **4 wspólne stroje R06 na ciele B (postac R06, 2026-12-23):** Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto w
   kodzie; paczka `garderoba/do_importu/R06-stroje` i arkusz ikon `ui_shop_07.png` czekają na wgranie. Nieobejrzane w Studio:
   bufy i kołnierz Szlachcica a długie fryzury, długa broń na plecach a tuba Wędrowca, buty Mieszczanina i Szlachcica
@@ -209,12 +231,10 @@
 - **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).
   Osiągnięcia wstrzymane (`Config.Achievements.paused`) do przebudowy mechanizmu przez właściciela; stare klucze
   `ach.*` okna zostały w Locale.
-- **Podpisy umiejętności (2026-12-08/09):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
-  `Data/SgVfxPieces`), także momenty dodatkowe (`SkillVfx.extras`), sokół jest ptakiem ze światła; nieobejrzane w
-  Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po
-  przeglądzie). Wspólne efekty opcji przełomów (`splash`, `echo`, `stunBurst`, `pull`, `splitImpact`, `lingering`)
-  dalej z `Library`. Runy Wojownika, Maga i Kapłana przerysowane bez symboli religijnych (`art/vfx/rune_warrior.png`,
-  `rune_mage.png`, `rune_cleric.png`) wgrane 2026-12-09 (ID w `Data/VfxTextures`); nieobejrzane w Play.
+- **Ruchy i efekty umiejętności (2026-12-23):** wszystkie 113 mają nowy ruch (`Data/SkillKeys`), własny efekt
+  (`Data/SkillFx/<id>` + `Vfx/SkillFx/<id>`), dźwięk i siłę uderzenia; obejrzane tylko na filmie z chmury (`tools/vfx/film`),
+  nie w Studio. Do obejrzenia: kierunek poszarpanych końców wiązek (`shadowBody`), jasność przy bloomie, ptak Łowcy, ściana
+  Zamieci, liczba części na telefonie (`arrowRain`, `snarefield`, `holyChains`, `netShot`), dobór dźwięków.
 - **Łup z Blendera (2026-12-09):** kod gotowy (`Vfx/LootModel`), `loot_pouch` i `loot_chest` zaimportowane do `Assets.Loot`
   (2026-12-09, razem z nowym `ClassLooks.kit_parts` i `FaceLooks.face_kit` z fryzurami). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
@@ -544,6 +564,18 @@
   strażnicy na pierścieniu, czaszka na mapie i minimapie, karta `CreatureCards.lair`). Brak obrazka `mapa/map_lair`
   (znak ☠ zastępczy; plik do `BRAKI-GRAFIK`). Wiki sprawdzona `npm run check` w S148. Łąki mają 2 kryjówki
   (trzecia czeka na decyzję właściciela, `docs/SESJE.md` → S134i).
+
+- **Sale bossów** (2026-12-23): Grimrok, Morvane, Azgor i Vaelgrath czekają na import 4 paczek (`art/zespol/bossy/do_importu/`) i przegląd w
+  Studio (jasność lamp i Ambient, kolizja, świecenie bębnów, wiek i run, gasnące kosze i przelot smoka pod żebrami).
+- **Jaskinie R01** (2026-12-23): modele Kryjówki, Kopca i Mchów czekają na import 4 paczek
+  (`art/zespol/jaskinie/do_importu/`) i przegląd w Studio (strony modeli, kolizja, światło, koszt ok. 420–490 siatek na jaskinię).
+  Pomost w Kryjówce nie ma kolizji pokładu (gracz brodzi). Pozostałe jaskinie: rundy R03–R04.
+- **Jaskinie R02** (2026-12-23): modele Nory, Kurhanu i Krypty czekają na import 3 paczek (i skał z R01) oraz przegląd w Studio.
+  Płachty i sztandary bez ruchu, wir Studni Dusz się nie obraca. Do importu: ołtarz Kurhanu stoi w wodzie nowej apsydy,
+  Ossuarium i Krypta Rodowa bez półek z czaszkami, snop w Norze pada w środek sali (dziura jest już nad niszą). Stara runa zostaje na
+  Kamieniu Księżycowym w Wilczych Zagajnikach (inny obszar).
+- **Jaskinie R03** (2026-12-23): modele Kopalni, Leża i Kuźni (ocena 3 × 100) czekają na import 3 paczek (i skał z R01) oraz przegląd
+  w Studio (kolizja z prostych brył, opary Leża, lawa Kuźni pod nowymi modelami).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona

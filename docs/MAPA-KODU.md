@@ -20,7 +20,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 | `src/client/UI/` | | `Theme`, `State` (stan gracza jako Fusion Value), `Text`, `Scale`, `Notify` (jedyne drzwi komunikatów), `NetCall` (wołanie serwera + toast błędu) i drobne stany HUD |
 | `src/client/UI/Components/` | | wspólne klocki okien: `Button`, `Toast`, `InfoTip`, `Details`, `VendorShop`, `FoldRow`, `LookPreview`… |
 | `src/client/UI/Screens/` | | okna i HUD (`Hud/`, `WorldMap/`, `BlacksmithWindow/`, `SkillsWindow/`, `PremiumShop/`…) |
-| `src/client/Vfx/` | | efekty: `Library` (klocki), `Sg*` (podpisy umiejętności klas), `Lm*`/`WkFx` (starsze klocki, dalej używane przez aury statusów), `GroundTelegraph`, `HazardFx` |
+| `src/client/Vfx/` | | efekty: `Library` (klocki), `SkillFx/<id>` (własne efekty każdej umiejętności, dane `Data/SkillFx/<id>`), `SgKit`/`LmKit`/`SkillFxKit` (narzędzia), `SgExtra` (efekty przełomów), `WkFx` (pętle aur, krytyk), `GroundTelegraph`, `HazardFx` |
 | `src/client/Anim/` | | rigi i klipy kości: gracz (`BipedRig`), potwory (`QuadRig`, `FlyerRig`, `RigidRig`), NPC, pety, podglądy |
 
 ### Gdzie szukać systemu (serwer → klient → dane)
@@ -65,7 +65,11 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
   `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Util/AvatarBuild`; ciało B i jego
-  stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`).
+  stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
+  `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`; kolor barwnika w sklepach: `UI/DyeLook`.
+- **Kreator i okno „Wygląd”**: `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` z tych samych części:
+  `UI/Components/LookPicker/` (zakładki, kafelki, suwaki), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
+  układ `Logic/LookLayout`, miniatury `Data/LookTiles`; projekt `docs/zespol/kreator/okno/OKNO.md`.
 - **Sklep Robux, VIP, przepustka**: `MonetizationService`, `PremiumShopService`, `VipService`, `SeasonService` →
   `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`).
 - **Społeczne**: `PartyService`, `GuildService`, `TradeService`, `MailService`, `AuctionService`, `FriendService`.
@@ -81,7 +85,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 ## Narzędzia (`tools/`)
 - **W użyciu przez CI / testy**: `balance_report.luau`, `balance_reasons.luau`, `quest_budget.luau` + `QuestBudgetGen`,
   `wiki_keys_diff.luau`, `wikidump.luau` + `WikiData/`, `WikiMaps/`, `WikiLooks.luau`, `lookdump.luau`,
-  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `fontcmap.luau`, `town_lamps.luau`,
+  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `TownCells.luau` + `town_perf.luau` (miasto), `fontcmap.luau`, `town_lamps.luau`,
   `arrivals.luau`, `contracts_gen.luau`, `shop_report.luau`.
 - **Grafika i modele** (Python/Blender, na PC właściciela; biblioteka grafik `D:\Dev\Graphics`, zmienna
   `VAELTHORN_GRAPHICS`): `icons/` (atlasy, `braki.luau` = brakujące grafiki), `layered/` (stroje warstwowe),
@@ -117,3 +121,5 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - Miejsce Roblox (`.rbxl`) na PC właściciela (lista śmieci do usunięcia: `docs/STUDIO-PORZADKI.md`): modele w `ServerStorage.Assets` / `Workspace`, Rojo serwuje kod
   (VDaPi PC: `D:\Dev\mmoBrainrotRoblox`, port 34872, autopull co minutę).
 - Folder projektu (`/mnt/project-files/`): paczki do wgrania, plany, notatki z nocy.
+- Głowa B: `Data/HeadB`, `Logic/HeadPieces`, `Util/AvatarBuild` („Head B”), modele `ReplicatedStorage.Assets.FaceLooks`.
+

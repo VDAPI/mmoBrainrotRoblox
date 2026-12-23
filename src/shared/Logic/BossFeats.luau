@@ -19,7 +19,7 @@ export type Stats = {
 
 local BossFeats = {}
 
-BossFeats.FAST_SECONDS = 210 -- 3.5 min
+BossFeats.FAST_SECONDS = 270 -- 4.5 min (bossy.pomysly A8; 3.5 before, the model's party of 3 needs 4.8, of 5 3.9)
 
 -- Every feat id (achievements, tests).
 BossFeats.ids = table.freeze({ "vg_warm", "vg_zero", "vg_swift", "az_coolhead" })

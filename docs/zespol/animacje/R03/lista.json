@@ -1,0 +1,99 @@
+{
+ "id": "animacje-R03",
+ "tytul": "Szarża, leczenie i runy",
+ "data": "2026-12-22",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Złota ramka to chwila trafienia. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "charge",
+   "dzial": "Wojownik",
+   "tytul": "Szarża",
+   "opis": "A: taran, broń wleczona z tyłu i uderzenie barkiem za tarczą. B: kopia, długi skok i pchnięcie bronią z bioder.",
+   "zmiana": "Broń nie macha już przypadkowo między krokami, a samo zderzenie ma mocną pozę. W grze postać w tej chwili dolatuje do celu, na filmie stoi w miejscu.",
+   "gdzie": "Miecz z tarczą, osobny wariant dla miecza dwuręcznego.",
+   "dodatki": [
+    [
+     "v1a_2h",
+     "A z mieczem 2h"
+    ],
+    [
+     "v1b_2h",
+     "B z mieczem 2h"
+    ]
+   ]
+  },
+  {
+   "id": "piercingArrow",
+   "dzial": "Łowca",
+   "tytul": "Bełt Przebijający",
+   "opis": "A: bardzo długi, niski wypad, całe ciało w jednej linii z bełtem. B: bokiem do celu, kusza wyciągnięta w jednej ręce jak rapier.",
+   "zmiana": "Kusza mierzy poziomo w cel. Wcześniej celowała około 48° w niebo.",
+   "gdzie": "Kusza.",
+   "dodatki": []
+  },
+  {
+   "id": "heal",
+   "dzial": "Kapłan",
+   "tytul": "Leczenie",
+   "opis": "A: światło zebrane przy piersi i podane otwartą dłonią rannemu. B: światło nabrane nisko, uniesione i przelane do przodu.",
+   "zmiana": "Buława nie zasłania już dłoni, która leczy.",
+   "gdzie": "Buława, sprawdzone też z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  },
+  {
+   "id": "consecrate",
+   "dzial": "Kapłan",
+   "tytul": "Poświęcona Ziemia",
+   "opis": "A: krótki wyskok i broń wbita głowicą w ziemię oburącz. B: kolano w górę, tupnięcie i uderzenie głowicą obok nogi.",
+   "zmiana": "Broń naprawdę dosięga ziemi. Wcześniej sterczała w górę przed twarzą.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  },
+  {
+   "id": "chainLightning",
+   "dzial": "Mag",
+   "tytul": "Łańcuch Błyskawic",
+   "opis": "A: smagnięcie jak batem, od biodra w górę i po kolejnych celach. B: skok na drugą nogę i dwa trzaski, w lewo i w prawo.",
+   "zmiana": "Głowica kija celuje w przeciwnika. Wcześniej w chwili trafienia była za plecami.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "weaveRune",
+   "dzial": "Mag",
+   "tytul": "Runa Splotu",
+   "opis": "A: broń jak pióro kreśli znak na ziemi i stawia ostatnią kropkę. B: dłoń zatacza wielki krąg i odciska pieczęć tuż nad ziemią.",
+   "zmiana": "Ma wreszcie własny ruch. Dotąd była kopią Lodowej Novy.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

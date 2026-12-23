@@ -15,7 +15,8 @@ local Rng = require("../Rng")
 export type Shape = "box" | "wedge" | "cyl" | "ball" | "corner"
 -- shell: always built (server, collision, far silhouette); detail: built by the client near the camera;
 -- fine: small ornaments built only very close (flowers, iron studs, moss, window bars).
-export type Lod = "shell" | "detail" | "fine"
+-- near (2026-12-23, miasto-plynnosc): only kit slots of the city (TownGen.all, Data/Kit.NEAR), built between the two.
+export type Lod = "shell" | "detail" | "near" | "fine"
 
 export type Piece = {
 	s: Shape,
@@ -30,7 +31,11 @@ export type Piece = {
 	t: number?, -- Transparency
 	tag: string?, -- client behaviour: "window", "smoke", "lamp", "flag", "wheel", "sail", "fire", "water"
 	fxColor: string?, -- S45: colour of the flame / glow of a "fire", "candle" or "lamp" piece (part attribute FxColor)
+	shadow: boolean?, -- false = casts no shadow (a low ridge lying on another piece)
 	k: number?, -- W02: index of the kit slot (Blueprint.kits) this piece belongs to
+	-- miasto R23: a colliding piece of a slot that exists only while its model stands ("model": the collision made for the
+	-- model, never drawn, always kept) or only while it does not ("plain": the generator's look with its own collision)
+	only: ("model" | "plain")?,
 }
 
 -- W02: one prop of the asset kit (a tree, a rock, a bush...) the pieces between beginKit and endKit draw. When the
@@ -53,6 +58,8 @@ export type KitSlot = {
 	ry: number?,
 	fx: boolean?,
 	tilt: number?, -- miasto R19: degrees about the slot's local Z (its +X end up): a ramp's paving lies on its slope
+	-- miasto R21: a tree or a bush inside the city's walls: studs from its foot to the nearest building (Data/Kit `town`)
+	room: number?,
 }
 
 export type Light = { p: { number }, color: string, range: number, brightness: number, tag: string? }
@@ -73,6 +80,8 @@ export type Options = {
 	tag: string?,
 	jitter: number?, -- colour jitter override (0..1), default 0.05
 	fxColor: string?, -- S45: flame / glow colour of a "fire", "candle" or "lamp" piece
+	shadow: boolean?, -- false = casts no shadow
+	only: ("model" | "plain")?, -- miasto R23: see Piece
 }
 
 type Mat3 = { number }
@@ -206,7 +215,9 @@ function Blueprint.add(
 		t = o.t,
 		tag = o.tag,
 		fxColor = o.fxColor,
+		shadow = o.shadow,
 		k = self.slot,
+		only = o.only,
 	}
 	table.insert(self.pieces, piece)
 	if lod == "shell" then

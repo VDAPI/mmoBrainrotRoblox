@@ -212,6 +212,8 @@ local IMPACTS: { [string]: { { name: string, hit: number, feet: { string }, high
 	},
 }
 local MODEL_OF = { bear = "brownBear", boar = "boar", mammoth = "iceMammoth" }
+-- the walking bear in the game since 2026-11-01: its deaths (2026-12-23) are laid out on this skeleton
+local DEATH_DUMP: { [string]: string } = { bear = "brownBear_v3" }
 
 T.describe("Heavy quadrupeds: what the model shows", function()
 	for styleId, impacts in IMPACTS do
@@ -257,7 +259,8 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 	end
 
 	for styleId, model in MODEL_OF do
-		local skel = assert((QuadRigFk.skeleton(model)), model)
+		local living = assert((QuadRigFk.skeleton(model)), model)
+		local dying = assert((QuadRigFk.skeleton(model, nil, DEATH_DUMP[styleId])), model)
 		local style = assert(QuadStyles.get(styleId))
 		local names: { string } = {}
 		for name in style.actions do
@@ -267,6 +270,7 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 		for _, name in names do
 			T.it(`{styleId} {name}: no NaN, nothing through the ground, no pop where it starts or ends`, function()
 				local action = style.actions[name]
+				local skel = if string.sub(name, 1, 5) == "death" then dying else living
 				local hit = windupOf(style, name)
 				local inst = assert(QuadMotion.new(skel, styleId, 6))
 				local look = { 0, 0, -5 * skel.L }
@@ -277,6 +281,7 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 				local length = MotionTimeline.length(action, hit)
 				local prev: { [string]: Vec }? = nil
 				local low, nan, pop = math.huge, false, 0
+				local pace: { [string]: number } = {}
 				for _ = 1, math.ceil((length + 0.8) / DT) do
 					now += DT
 					local t = now - start
@@ -290,11 +295,15 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 					low, nan = math.min(low, l), nan or bad
 					-- the blends: the first 0.2 s of the action and its fade (a flight's own travel fades out with it)
 					local edge = t < 0.2 or (t > length - 0.2 and t < length + 0.1 and not action.travel)
-					if prev and edge and not action.hold then
+					-- (a pop: a joint's step leaps from one frame to the next; a trunk lashed fast gathers its speed)
+					if prev and not action.hold then
 						for bone, p in at do
 							local q = prev[bone]
 							local d = math.sqrt((p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2 + (p[3] - q[3]) ^ 2) / skel.L
-							pop = math.max(pop, d - speed * DT / skel.L)
+							if edge and pace[bone] then
+								pop = math.max(pop, math.min(d, d - pace[bone]) - speed * DT / skel.L)
+							end
+							pace[bone] = d
 						end
 					end
 					prev = at

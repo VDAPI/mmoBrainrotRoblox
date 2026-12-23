@@ -10,6 +10,7 @@ local ClassKit = require("../src/shared/Logic/ClassKit")
 local ClassKitPieces = require("../src/shared/Data/ClassKitPieces")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local FaceParts = require("../src/shared/Data/FaceParts")
+local LookShots = require("../src/shared/Logic/LookShots")
 local Classes = require("../src/shared/Data/Classes")
 local Config = require("../src/shared/Config")
 local CosmeticRules = require("../src/shared/Logic/CosmeticRules")
@@ -185,11 +186,12 @@ T.describe("Class looks: data (S132)", function()
 			bothLanguages(`look.row.{field.key}`)
 		end
 		T.expect(CharacterLook.isValid(ClassLooks.DEFAULT_LOOK)).toBe(true)
-		for _, key in { "look.skin.n", "look.random", "look.default", "look.tab.face", "look.tab.hair" } do
+		for _, key in { "look.skin.n", "look.random", "look.undo", "look.bodyPicked", "look.bodyOwn" } do
 			bothLanguages(key)
 		end
-		bothLanguages("look.tab.body")
-		bothLanguages("look.tab.paint")
+		for _, tab in LookShots.TABS do
+			bothLanguages(`look.tab.{tab}`)
+		end
 	end)
 
 	T.it("3. every garment is a known procedural with a slot, parts and both names", function()

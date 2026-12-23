@@ -2,7 +2,7 @@
 -- Test helper (S114, B4): the three layers of a skill's look (DESIGN-16 §2.6) and the signature that tells two skills
 -- of one class apart (§2.7). Not a spec: tests/skillmotion.spec reads it.
 --   PIECE_LAYER  every SkillVfx piece -> "core" (the flash), "body" (the skill's shape) or "trail" (what stays a moment)
---   layersOf     the layers of an entry: every list (impact, land, trigger, allies, strike), an object and a projectile
+--   layersOf     the layers of an entry: every list (impact, trigger, allies, strike), an object and a projectile
 --                (body)
 --   LAYER_EXCEPT skills allowed to miss a layer, with the reason
 --   signature    silhouette at the event (6 joints, angles to 30°, the lift to 0.5 stud), whole-body flags over all keys
@@ -15,7 +15,6 @@
 --                Config.Vfx.juice.perCast
 
 local Config = require("../src/shared/Config")
-local LmVfxPieces = require("../src/shared/Data/LmVfxPieces")
 local SgVfxPieces = require("../src/shared/Data/SgVfxPieces")
 local SkillJuice = require("../src/shared/Logic/SkillJuice")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
@@ -27,76 +26,13 @@ local SkillLooks = {}
 export type Layer = "core" | "body" | "trail"
 
 SkillLooks.PIECE_LAYER = {
-	-- core: the flash of the blow (0.05-0.1 s)
-	impactFlash = "core",
-	burst = "core",
-	-- body: the shape of the skill
-	slash = "body",
-	whirl = "body",
-	shockwave = "body",
-	ringWave = "body",
-	pillar = "body",
-	beam = "body",
-	lineBeam = "body",
-	skyBolt = "body",
-	meteor = "body",
-	arrowRain = "body",
-	fan = "body",
-	rune = "body",
-	magicCircle = "body",
-	shield = "body",
-	aura = "body",
-	dash = "body",
-	tether = "body",
 	falcon = "body",
-	shieldArc = "body", -- S114
-	wings = "body", -- S114
 	snare = "body", -- S115
-	stormCloud = "body", -- S115
-	fireBlast = "body", -- W03
-	frostBlast = "body", -- W04
-	arcBurst = "body", -- W04
-	rockBurst = "body", -- W05
-	warCry = "body", -- W05
-	holyBurst = "body", -- W07
-	leafBurst = "trail", -- W06
-	-- trail: what stays for 0.3-1.5 s
-	sparks = "trail",
-	dust = "trail",
-	smokePuff = "trail",
-	smoke = "trail",
-	cracks = "trail",
-	groundDecal = "trail",
-	sparkle = "trail",
-	cloud = "trail",
-	-- Warrior/Cleric wk pieces (Vfx/WkFx, walka-wk)
-	wkCrit = "core",
-	wkSlam = "body",
-	wkChargeTrail = "body",
-	wkShieldBash = "body",
-	wkShockRing = "body",
-	wkVortex = "body",
-	wkShout = "body",
-	wkNova = "body",
-	wkHolyBeam = "body",
-	wkHealBurst = "body",
-	wkChains = "body",
-	wkSkySword = "body",
-	wkSkyHammer = "body",
-	wkRageLoop = "body",
-	wkHolyLoop = "body",
-	wkGuardLoop = "body",
-	wkGroundGlow = "body",
-	wkFissure = "trail",
-	wkFissureStar = "trail",
-	wkDebris = "trail",
-	wkFeathers = "trail",
 } :: { [string]: Layer }
 
 -- Skills allowed to miss a layer (reason). Every class is held to three layers (S114 Warrior and Cleric, S115 Hunter
 -- and Mage).
 SkillLooks.LAYER_EXCEPT = {
-	chainLightning = "the body is the lightning of every link, drawn in code (VfxController chain branch)",
 	camouflage = "no flash: the core is the short smoke puff the hunter vanishes into",
 } :: { [string]: string }
 
@@ -107,77 +43,11 @@ local function c(emitters: number, beams: number, lights: number, decals: number
 	return { emitters = emitters, beams = beams, lights = lights, decals = decals }
 end
 SkillLooks.PIECE_COST = {
-	impactFlash = c(2, 0, 1, 0),
-	burst = c(2, 0, 1, 0),
-	slash = c(0, 2, 0, 0), -- W05: the swoosh and its glint
-	whirl = c(0, 2, 0, 1), -- W05: the swoosh round the body and the spiral of wind on the ground
-	shockwave = c(1, 0, 0, 1), -- the textured ring and (2026-12-09) the dust it kicks up
-	ringWave = c(0, 0, 0, 1),
-	pillar = c(0, 1, 1, 0),
-	beam = c(0, 1, 0, 0),
-	lineBeam = c(2, 1, 1, 0),
-	skyBolt = c(2, 1, 1, 0),
-	meteor = c(1, 0, 1, 0), -- S115: the falling rock only (the entry lists its landing pieces)
-	arrowRain = c(0, 0, 0, 0),
-	fan = c(0, 0, 0, 0),
-	rune = c(0, 0, 0, 1),
-	magicCircle = c(0, 0, 0, 1),
-	shield = c(0, 0, 0, 0),
-	aura = c(1, 0, 1, 0),
-	dash = c(0, 1, 0, 0),
-	tether = c(0, 1, 0, 0),
 	falcon = c(1, 0, 0, 0),
-	shieldArc = c(0, 0, 0, 0),
-	wings = c(2, 0, 0, 0),
 	snare = c(0, 0, 0, 0), -- S115: plain parts
-	stormCloud = c(4, 0, 0, 0), -- S115: a smoke burst every 0.5 s living 1.5 s
-	fireBlast = c(3, 0, 0, 0), -- W03: flame, smoke and embers
-	frostBlast = c(3, 0, 0, 0), -- W04: shards, mist and glints
-	arcBurst = c(1, 2, 0, 0), -- W04: two arcs (lightning beams) and the sparks
-	rockBurst = c(2, 0, 0, 1), -- W05: chips and the low cloud, the dust ring
-	warCry = c(2, 0, 0, 2), -- W05: the flare and the embers, two rings
-	holyBurst = c(2, 0, 0, 1), -- W07: rays and motes, the ring
-	leafBurst = c(1, 0, 0, 0), -- W06: leaves
-	sparks = c(1, 0, 0, 0),
-	dust = c(2, 0, 0, 0),
-	smokePuff = c(1, 0, 0, 0),
-	smoke = c(2, 0, 0, 0),
-	cracks = c(0, 0, 0, 1),
-	groundDecal = c(0, 0, 0, 1),
-	sparkle = c(1, 0, 0, 0),
-	cloud = c(1, 0, 1, 0),
-	-- Warrior/Cleric wk pieces (Vfx/WkFx, walka-wk); plain parts (chunks, spikes, links, weapons of light) are free
-	wkCrit = c(2, 0, 1, 1), -- the star and its glow, a light, the standing ring
-	wkSlam = c(1, 0, 1, 2), -- the dust wall, a light, the bright ring and the dust ring
-	wkChargeTrail = c(1, 1, 0, 0), -- the dust along the path, the streak
-	wkShieldBash = c(1, 0, 0, 1), -- sparks, the ripple
-	wkShockRing = c(0, 0, 0, 1),
-	wkVortex = c(1, 0, 0, 0),
-	wkShout = c(0, 0, 0, 1),
-	wkNova = c(1, 0, 1, 1), -- rays, a light, the ring
-	wkHolyBeam = c(1, 2, 1, 1), -- motes, the holy and the white beam, a light, the ring
-	wkHealBurst = c(2, 0, 0, 1), -- the glint and the glow, the halo
-	wkChains = c(0, 0, 0, 0),
-	wkSkySword = c(0, 0, 0, 0),
-	wkSkyHammer = c(0, 0, 0, 0),
-	wkRageLoop = c(1, 0, 1, 1), -- embers, the pulsing light, the rune
-	wkHolyLoop = c(1, 0, 1, 1),
-	wkGuardLoop = c(1, 0, 1, 0),
-	wkGroundGlow = c(1, 0, 0, 0),
-	wkFissure = c(0, 0, 0, 0),
-	wkFissureStar = c(0, 0, 0, 0),
-	wkDebris = c(0, 0, 0, 0),
-	wkFeathers = c(1, 0, 0, 0),
 } :: { [string]: Cost }
 
--- W30: the lm pieces of the Hunter and the Mage (Data/LmVfxPieces) bring their own layer and cost
-for name, spec in LmVfxPieces do
-	if spec.phase == "impact" then
-		SkillLooks.PIECE_LAYER[name] = spec.layer
-		SkillLooks.PIECE_COST[name] = spec.cost
-	end
-end
--- owner 2026-12-08: the sg signature pieces of every class (Data/SgVfxPieces) the same way
+-- every skill's own pieces (Data/SgVfxPieces) bring their layer and cost
 for name, spec in SgVfxPieces do
 	if spec.phase == "impact" then
 		SkillLooks.PIECE_LAYER[name] = spec.layer
@@ -195,7 +65,7 @@ local function pieces(entry: SkillVfx.Entry): { string }
 			table.insert(out, name)
 		end
 	end
-	for _, list in { entry.impact, entry.land or {}, entry.trigger or {}, entry.allies or {}, entry.strike or {} } do
+	for _, list in { entry.impact, entry.trigger or {}, entry.allies or {}, entry.strike or {} } do
 		for _, name in list do
 			add(name)
 		end
@@ -233,20 +103,14 @@ function SkillLooks.costOf(entry: SkillVfx.Entry): Cost
 	return total
 end
 
--- Owner 2026-11-10 (skill juice, review: the reserve check left the pieces' ground images off the beam limit): the
--- pieces whose decals column holds Decal holders (Vfx/Library.groundDecal, on the decals limit). Every other piece's
--- decals column holds ground images (rings, magic circles, runes, a whirl's spiral: "surface" holders), which Vfx/Pool
--- counts against the beam limit.
-SkillLooks.DECAL_PIECES = { cracks = true, groundDecal = true } :: { [string]: boolean }
-
--- What one cast's impact holds against the device's beam limit: its beams and its ground images (the columns of
--- costOf, without the decals of DECAL_PIECES).
+-- What one cast's impact holds against the device's beam limit: its beams and its ground images (every piece's
+-- decals column holds "surface" holders, which Vfx/Pool counts against the beam limit).
 function SkillLooks.beamLoadOf(entry: SkillVfx.Entry): number
 	local load = 0
 	for _, name in entry.impact do
 		local cost = SkillLooks.PIECE_COST[name]
 		if cost then
-			load += cost.beams + (if SkillLooks.DECAL_PIECES[name] then 0 else cost.decals)
+			load += cost.beams + cost.decals
 		end
 	end
 	return load

@@ -90,6 +90,9 @@ end
 local function figure(class: string): Model?
 	local look = table.clone(ClassLooks.DEFAULT_LOOK) :: any
 	local spec = CharacterLook.resolve({ classId = class, look = look, robloxAvatar = false })
+	-- R10: the statues stay in the kits: the poses, the feet and the marble / armour / gilt split are made for their
+	-- pieces, and a body B outfit is one painted mesh (all one stone)
+	spec.bodyB = nil
 	local ok, model = pcall(function()
 		return Players:CreateHumanoidModelFromDescription(AvatarBuild.description(spec, nil), Enum.HumanoidRigType.R15)
 	end)
@@ -124,10 +127,10 @@ local function petrify(model: Model)
 				item.Material = Enum.Material.Metal
 				item.Color = GILT
 			else
-				item.Color = if BODY[item.Name] and item.Parent == model
-					then MARBLE
-					elseif ARMOUR[item.Material] then MARBLE_ARMOUR
-					else MARBLE_SHADE
+				-- (2026-12-23: a sculpted head's skin is body too, Data/HeadB)
+				local body = (BODY[item.Name] and item.Parent == model)
+					or item:GetAttribute(AvatarBuild.HEAD_SKIN) == true
+				item.Color = if body then MARBLE elseif ARMOUR[item.Material] then MARBLE_ARMOUR else MARBLE_SHADE
 				item.Material = Enum.Material.Marble
 			end
 			item.Transparency = if item.Name == "HumanoidRootPart" then 1 else item.Transparency

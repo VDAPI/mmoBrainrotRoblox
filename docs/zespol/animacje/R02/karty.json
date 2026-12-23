@@ -1,0 +1,219 @@
+{
+ "id": "animacje-R02",
+ "tytul": "Kolejne ciosy i pierwsze czary",
+ "data": "2026-12-22",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Złota ramka to chwila trafienia. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.brutalStrike",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Brutalny Cios",
+   "opis": "A: ciężkie uderzenie oburącz znad lewego barku, jak kowal bijący młotem. B: poziome uderzenie całym ciałem, jak pałkarz.",
+   "zmiana": "Obie dłonie trzymają miecz, a ostrze w chwili trafienia idzie w przeciwnika.",
+   "gdzie": "Miecz dwuręczny.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/brutalStrike@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/brutalStrike@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/brutalStrike.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.cleave",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Rozpłatanie",
+   "opis": "A: szerokie, płaskie koszenie na wysokości pasa. B: niskie cięcie po nogach z przysiadu, które kończy się na wysokości piersi.",
+   "zmiana": "Łuk obejmuje wszystkich z przodu, a miecz wraca spokojnie, bez szarpnięcia.",
+   "gdzie": "Miecz dwuręczny.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cleave@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cleave@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cleave.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.heavyBolt",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Ciężki Bełt",
+   "opis": "A: kolba w barku i całe ciało oparte o kuszę. B: niski strzał z biodra z mocnym wypchnięciem.",
+   "zmiana": "Kusza mierzy prosto w cel, a odrzut przychodzi dopiero po strzale. Wcześniej w chwili strzału patrzyła w niebo.",
+   "gdzie": "Kusza.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/heavyBolt@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/heavyBolt@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/heavyBolt.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.lightRay",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Promień Światła",
+   "opis": "A: światło napięte jak łuk i wypuszczone z wyprostowanej ręki. B: broń zatacza krąg obok głowy i obie ręce posyłają światło w cel.",
+   "zmiana": "Broń celuje w przeciwnika, a obok głowy widać ją także zza pleców.",
+   "gdzie": "Berło lub buława, osobny wariant dla Kostura Świętego.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightRay@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightRay@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightRay.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightRay@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightRay@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.iceShard",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Lodowy Odłamek",
+   "opis": "A: pchnięcie bronią jak bagnetem, ostre i zamrożone na końcu. B: odłamek rzucony lewą ręką jak karta.",
+   "zmiana": "Wcześniej głowica kija w chwili rzutu była za plecami Maga.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceShard@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceShard@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceShard.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceShard@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/iceShard@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.lightningBolt",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Piorun",
+   "opis": "A: podskok i trzask z góry w dół, jak batem. B: ukośne cięcie w powietrzu, jak krzesanie iskry.",
+   "zmiana": "Wcześniej w chwili rzutu wyglądał tak samo jak Ognisty Pocisk.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningBolt@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningBolt@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningBolt.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningBolt@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningBolt@v1b_wand.mp4"
+    }
+   ]
+  }
+ ]
+}

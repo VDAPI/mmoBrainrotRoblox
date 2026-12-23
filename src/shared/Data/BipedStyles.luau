@@ -12,6 +12,10 @@
 -- Distances in controls are leg lengths (hip joint over the ground), so a style fits every biped of its family.
 
 local BossStyles = require("./BossStyles")
+local VaelgrathStyle = require("./VaelgrathStyle")
+
+local SalamanderStyle = require("./MonsterStyles/Salamander") :: any
+local WyvernStyle = require("./MonsterStyles/Wyvern") :: any
 
 local BipedStyles = {}
 
@@ -2402,6 +2406,8 @@ local HUMANOID_2H: Style = variant(HUMANOID_1H, {
 
 ---------------------------------------------------------------- wyvern (owner 2026-10-26: Vaelgrath, the wyvern)
 
+-- (2026-12-23, bossy.anim-vaelgrath: Vaelgrath himself, the style id `wyvern`, is Data/VaelgrathStyle; this one is the
+-- base the regular wyvern and the young frost dragon are turned from, below, and stays as it was.)
 -- A winged dragon on its hind legs, the wings its arms (Vaelgrath: Tripo biped rig, the wing fingers on the hands): a
 -- heavy procedural walk (Logic/BipedMotion.procedural), the wings folded at the sides, spread for the roar, the breath,
 -- the buffet and in the air. Wing controls are the arm's: out (a?o) spreads, pitch (a?p) raises forward, yaw (a?y)
@@ -3937,7 +3943,7 @@ REGULAR_WYVERN.actions.pounce = {
 local FROST_DRAGON = variant(REGULAR_WYVERN, { basic = { "bite", "claw", "bite", "clawL" } })
 
 local STYLES: { [string]: Style } = {
-	wyvern = WYVERN,
+	wyvern = VaelgrathStyle :: any,
 	wyvernRegular = REGULAR_WYVERN,
 	frostDragon = FROST_DRAGON,
 	specter = SPECTER,
@@ -3953,6 +3959,12 @@ local STYLES: { [string]: Style } = {
 for id, style in BossStyles.STYLES do
 	STYLES[id] = style :: any
 end
+
+-- the kinds given a skeleton on 2026-12-23, a file each
+for id, made in { salamander = SalamanderStyle } :: { [string]: any } do
+	STYLES[id] = made
+end
+STYLES.wyvernRegular = WyvernStyle(REGULAR_WYVERN)
 
 function BipedStyles.get(id: string): Style?
 	return STYLES[id]
@@ -3980,6 +3992,17 @@ BipedStyles.LAB_STATES = {
 	"fly",
 	"spawnDragon",
 	"deathDragon",
+	-- Vaelgrath's (Data/VaelgrathStyle)
+	"landing",
+	"iceComet",
+	"comets",
+	"frostTomb",
+	"absoluteZero",
+	"avalanche",
+	"frostOrbs",
+	"skyShards",
+	"rage",
+	"stagger",
 	"spell",
 	"spellLeft",
 	"nova",

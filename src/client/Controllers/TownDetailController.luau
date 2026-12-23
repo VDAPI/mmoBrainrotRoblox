@@ -13,6 +13,8 @@
 -- the first MapTransition (the join screen is up) generates every open map's list and warms the terrain functions
 -- the other controllers read first (Logic/MapTerrain: town, Meadows, region heights), so a walk never generates. The
 -- open maps keep their lists (as before); a set out of sight is cleared once, not on every tick. Prototype off: as before.
+-- 2026-12-23 (miasto-plynnosc): the city's small kit slots (Data/Kit.NEAR) are a level of their own, "near", within
+-- Config.TownNearRadius, and the arena's statues stand here within the detail radius (Util/TownModels.statueSpots).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +22,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
+local CaveModels = require(ReplicatedStorage.Shared.Util.CaveModels)
 local Config = require(ReplicatedStorage.Shared.Config)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
@@ -54,22 +57,24 @@ for _, mapId in WorldGen.maps() do
 	local gen = WorldGen.get(mapId)
 	if gen then
 		GENERATORS[mapId] = function()
-			-- R05: without the Builds a present open-world model stands for (as on the server)
-			return TownModels.skipWorld(mapId, gen.all()) :: any
+			-- R05: without the Builds a present open-world model (or a cave's models) stands for (as on the server)
+			return CaveModels.skip(mapId, TownModels.skipWorld(mapId, gen.all())) :: any
 		end
 	end
 end
 
-type Level = "detail" | "fine"
+type Level = "detail" | "near" | "fine"
+local LEVELS: { Level } = { "detail", "near", "fine" }
 
 type Entry = {
-	build: BlueprintBuild.Build,
+	build: BlueprintBuild.Build?,
+	make: ((parent: Instance) -> Model?)?, -- instead of `build`: one model of the detail level (a statue)
 	x: number, -- map-relative centre
 	z: number,
 	reach: number,
-	counts: { detail: number, fine: number },
-	want: { detail: boolean, fine: boolean },
-	models: { detail: Model?, fine: Model? },
+	counts: { detail: number, near: number, fine: number },
+	want: { detail: boolean, near: boolean, fine: boolean },
+	models: { detail: Model?, near: Model?, fine: Model? },
 }
 
 -- One prepared map: its Builds (map-relative), origin and asset kit. Open world S1 (UI/WorldPos.Near): every map near
@@ -90,7 +95,7 @@ local folder: Folder
 local sets: { [string]: Set } = {}
 local preparing = false
 local queue: { Job } = {}
-local stats = { builds = 0, detail = 0, fine = 0, lastMs = 0, prepareMs = 0 }
+local stats = { builds = 0, detail = 0, near = 0, fine = 0, lastMs = 0, prepareMs = 0 }
 local builtQuality: any = nil -- W29: the graphics level the current detail was built at
 
 -- "World detail" (settings.decor), capped by the graphics level (W29: low quality builds at "low").
@@ -123,7 +128,7 @@ local function prepare(mapId: string)
 	local kit = KitAssets.resolver(mapId)
 	local list: { Entry } = {}
 	for _, build in generate() do
-		local counts = { detail = 0, fine = 0 }
+		local counts = { detail = 0, near = 0, fine = 0 }
 		for _, piece in build.bp.pieces do
 			local lod = piece.lod
 			if lod == "detail" or lod == "fine" then
@@ -133,6 +138,9 @@ local function prepare(mapId: string)
 		-- miasto R11: a kit slot on the client's levels with no detail piece of its own (a green, a guard post)
 		local slots = 0
 		for _, slot in build.bp.kits do
+			if slot.lod == "near" then
+				counts.near += 1
+			end
 			if slot.lod ~= "shell" then
 				slots += 1
 			end
@@ -144,7 +152,20 @@ local function prepare(mapId: string)
 				z = build.at.z,
 				reach = TownGen.radius(build :: any),
 				counts = counts,
-				want = { detail = false, fine = false },
+				want = { detail = false, near = false, fine = false },
+				models = {},
+			})
+		end
+	end
+	if mapId == "city" and kit then
+		for _, spot in TownModels.statueSpots(origin) do
+			table.insert(list, {
+				make = spot.make,
+				x = spot.x,
+				z = spot.z,
+				reach = 0,
+				counts = { detail = 1, near = 0, fine = 0 },
+				want = { detail = false, near = false, fine = false },
 				models = {},
 			})
 		end
@@ -188,10 +209,10 @@ end
 local function clearSet(set: Set, release: boolean)
 	set.idle = true
 	for _, entry in set.entries do
-		drop(entry, "detail")
-		drop(entry, "fine")
-		entry.want.detail = false
-		entry.want.fine = false
+		for _, level: Level in LEVELS do
+			drop(entry, level)
+		end
+		entry.want = { detail = false, near = false, fine = false }
 	end
 	for i = #queue, 1, -1 do
 		if queue[i].set == set then
@@ -269,6 +290,7 @@ local function tick()
 	local level = setting()
 	local radius = {
 		detail = (Config.TownDetailRadius :: any)[level] :: number,
+		near = (Config.TownNearRadius :: any)[level] :: number,
 		fine = (Config.TownFineRadius :: any)[level] :: number,
 	}
 	table.clear(queue)
@@ -281,8 +303,8 @@ local function tick()
 		local fx, fz = focus.X - set.origin.X, focus.Z - set.origin.Z
 		for _, entry in set.entries do
 			local distance = math.sqrt((entry.x - fx) ^ 2 + (entry.z - fz) ^ 2) - entry.reach
-			for _, lod: Level in { "detail", "fine" } :: { Level } do
-				if entry.counts[lod] == 0 and lod == "fine" then
+			for _, lod: Level in LEVELS do
+				if entry.counts[lod] == 0 and lod ~= "detail" then
 					continue
 				end
 				local r = radius[lod]
@@ -323,14 +345,20 @@ local function buildSome()
 			break
 		end
 		local set = job.set
-		local result =
-			BlueprintBuild.build(entry.build, set.origin, { [lod] = true } :: any, folder, nil, set.kit, set.dropSlot)
-		if result.model then
-			entry.models[lod] = result.model
-			stats[lod] += entry.counts[lod]
-			if lod == "detail" then
-				stats.builds += 1
-			end
+		local build, make = entry.build, entry.make
+		local model: Model? = nil
+		if build then
+			model =
+				BlueprintBuild.build(build, set.origin, { [lod] = true } :: any, folder, nil, set.kit, set.dropSlot).model
+		elseif make then
+			model = make(folder)
+		end
+		-- miasto-plynnosc: a level with nothing to show (every slot left out at this graphics level) holds an empty
+		-- model, or it would be built again on every tick
+		entry.models[lod] = model or Instance.new("Model")
+		stats[lod] += entry.counts[lod]
+		if lod == "detail" then
+			stats.builds += 1
 		end
 		spent += cost
 	end
@@ -340,7 +368,7 @@ end
 
 -- Buildings with detail, detail parts, fine parts, last build step (ms), generation time (ms) for /perf.
 function TownDetailController.Stats(): (number, number, number, number, number)
-	return stats.builds, stats.detail, stats.fine, stats.lastMs, stats.prepareMs
+	return stats.builds, stats.detail + stats.near, stats.fine, stats.lastMs, stats.prepareMs
 end
 
 function TownDetailController.Init()

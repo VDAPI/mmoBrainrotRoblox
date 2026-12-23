@@ -110,26 +110,22 @@ VfxMeshes.freePerName = 16
 VfxMeshes.recheck = 5
 VfxMeshes.stopFade = 0.3
 
--- What the pieces ask of the meshes (client/Vfx/Library, WkFx, LmHunterMage, LmShots, HazardFx):
+-- What the pieces ask of the meshes (client/Vfx/Library, WkFx, LmShots, HazardFx):
 VfxMeshes.pieces = table.freeze({
 	-- fx_slash covers this many degrees of a sweep; a wider sweep lays more arcs side by side
 	slashArc = 144,
 	-- distance from a character's root down to its feet (auras, shields, foot runes)
 	feet = 2.9,
-	-- Library.shield: the dome's radius from the feet (the old bubble was 7.5 across round the body's centre; the dome
-	-- must clear the head)
-	shield = 4.4,
 	-- Library.aura: the spiral's radius and height round a character, its turn (rad/s)
 	aura = table.freeze({ radius = 1.9, height = 5, spin = 1.6 }),
 	-- WkFx loops: the radius and height of the rage flames, the holy spiral and the guard dome, the foot rune's radius
 	loop = table.freeze({ flames = 1.8, flameHeight = 2.4, spiral = 1.8, spiralHeight = 4.6, dome = 2.6, rune = 2.5 }),
-	-- leaves (Library.leafBurst) and feathers (WkFx.wkFeathers): how many, their length (studs), how high they are
-	-- thrown / fall from, how far out and how long they flutter
+	-- leaves (Library.leafBurst): how many, their length (studs), how high they are thrown, how far out and how long they
+	-- flutter
 	leaves = table.freeze({ count = 7, simple = 3, length = 0.7, rise = 3.5, spread = 2.6, life = 1.4 }),
-	feathers = table.freeze({ count = 9, simple = 3, length = 0.8, fall = 4, spread = 2.4, life = 1.8 }),
 	-- the camera-facing star of a hit (Library.impactFlash) against the flash's size, and its life
 	star = table.freeze({ scale = 0.55, seconds = 0.14 }),
-	-- ice crystals bursting from the ground (Library.frostBlast, LmHunterMage.lmIceSpikes): radius per size, life
+	-- ice crystals bursting from the ground (Library.frostBlast): radius per size, life
 	burst = table.freeze({ radius = 1.3, seconds = 0.75 }),
 	-- the Mage's fire orb (Library.projectile with `flame`) and an ice shard: the orb's radius and the shard's length
 	-- per projectile size

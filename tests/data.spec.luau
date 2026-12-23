@@ -1,6 +1,7 @@
 --!strict
 -- Consistency of Shared/Data tables and of localization keys referenced from code.
 local fs = require("@lune/fs")
+local luau = require("@lune/luau")
 
 local Classes = require("../src/shared/Data/Classes")
 local Combat = require("../src/shared/Data/Combat")
@@ -572,6 +573,19 @@ T.describe("Localization keys used in code", function()
 		end
 		table.sort(missing)
 		T.expect(missing).toEqual({})
+	end)
+
+	-- 2026-12-23: luau-lsp does not count registers: CombatFxController had passed 200 top-level locals, so the client had
+	-- no combat effects at all
+	T.it("every script compiles (Luau's limit of 200 locals at the top level)", function()
+		local failed = {}
+		for _, path in sources("src", {}) do
+			local ok, err = pcall(luau.compile, fs.readFile(path))
+			if not ok then
+				table.insert(failed, `{path}: {string.sub(tostring(err), 1, 120)}`)
+			end
+		end
+		T.expect(failed).toEqual({})
 	end)
 
 	T.it("every NameRules error has a message", function()

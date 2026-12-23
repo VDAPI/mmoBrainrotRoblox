@@ -12,10 +12,13 @@ local GardenKit = require("./GardenKit")
 local Greens = require("./Greens")
 local KitSeat = require("../KitSeat")
 local Palette = require("./Palette")
+local Parterre = require("./Parterre")
 local Parts = require("./Parts")
 local Scarecrow = require("../Scarecrow")
 local Structures = require("./Structures")
+local Town = require("../../Data/Town")
 local TownGeom = require("../TownGeom")
+local TownModels = require("../TownModels")
 
 type BP = Blueprint.Blueprint
 type Build = Structures.Build
@@ -26,7 +29,6 @@ local o = Parts.o
 
 local Gardens = {}
 
-local HEDGE = { c = "#2F4A2A", m = "LeafyGrass" }
 local SOIL = { c = "#4A3A2A", m = "Ground" }
 
 -- clear (miasto R10): circles { x, z, r } in the plot's local space where its planting stays off (the fillers)
@@ -38,7 +40,8 @@ type Ctx = {
 	poly: { Vec2 },
 	gy: (x: number, z: number) -> number,
 	clear: { { number } },
-	add: (kind: "filler" | "green" | "furniture", spec: any) -> (),
+	add: (kind: "filler" | "green" | "furniture" | "parterre", spec: any) -> (),
+	vines: (modules: { { number } }) -> (),
 	hedge: (modules: { { number } }) -> (),
 	level: (box: GardenKit.Box, rise: number) -> (spot: GardenKit.Spot) -> boolean,
 	blocked: (x: number, z: number) -> boolean,
@@ -72,7 +75,7 @@ local function scatter(c: Ctx, rng: any, spacing: number, margin: number): { Vec
 	return out
 end
 
--- R15 audit: every post on the plot's ground (Parts.fence `gy`)
+-- R15 audit: every post on the plot's ground; miasto R23: one loop of sides (Parts.fences)
 local function fenceAround(c: Ctx, kind: string, gap: boolean)
 	local poly = c.poly
 	local longest, best = 1, -1
@@ -83,6 +86,7 @@ local function fenceAround(c: Ctx, kind: string, gap: boolean)
 			best, longest = l, i
 		end
 	end
+	local sides: { { number } } = {}
 	for i, a in poly do
 		local b = poly[i % #poly + 1]
 		local ax, az, bx, bz = a[1], a[2], b[1], b[2]
@@ -92,12 +96,13 @@ local function fenceAround(c: Ctx, kind: string, gap: boolean)
 			local len = math.sqrt(best)
 			local ux, uz = (bx - ax) / len, (bz - az) / len
 			local ex, ez, fx, fz = mx - ux * 2, mz - uz * 2, mx + ux * 2, mz + uz * 2
-			Parts.fence(c.bp, ax, c.gy(ax, az), az, ex, c.gy(ex, ez), ez, kind, c.gy)
-			Parts.fence(c.bp, fx, c.gy(fx, fz), fz, bx, c.gy(bx, bz), bz, kind, c.gy)
+			table.insert(sides, { ax, az, ex, ez })
+			table.insert(sides, { fx, fz, bx, bz })
 		else
-			Parts.fence(c.bp, ax, c.gy(ax, az), az, bx, c.gy(bx, bz), bz, kind, c.gy)
+			table.insert(sides, { ax, az, bx, bz })
 		end
 	end
+	Parts.fences(c.bp, kind, c.gy, sides, c.clear)
 end
 
 -- A low bush with a few flowers of one colour.
@@ -258,54 +263,36 @@ local function vegetables(c: Ctx)
 	fenceAround(c, "wattle", true)
 end
 
+-- 2026-12-23 (miasto R22): the trellis rows (Parterre.vineRows), 4 studs apart, off the plot's fence, the kept circles
+-- and the streets
 local function vineyard(c: Ctx)
-	local bp = c.bp
-	local deg = Fill.longestEdge(c.poly)
-	for i, r in Fill.rows(c.poly, deg, 4, 2) do
+	local function free(x: number, z: number): boolean
+		if TownGeom.edgeDist(c.poly, x, z) < Parterre.VINE_HALF + 0.6 or c.blocked(x, z) then
+			return false
+		end
+		for _, k in c.clear do
+			if (x - k[1]) ^ 2 + (z - k[2]) ^ 2 < (k[3] + Parterre.VINE_HALF) ^ 2 then
+				return false
+			end
+		end
+		return true
+	end
+	local modules: { { number } } = {}
+	for i, r in Fill.rows(c.poly, Fill.longestEdge(c.poly), 4, 2) do
 		if i > 10 then
 			break
 		end
-		local ya, yb = c.gy(r[1], r[2]), c.gy(r[3], r[4])
-		bp:beam(
-			r[1],
-			ya + 1.3,
-			r[2],
-			r[3],
-			yb + 1.3,
-			r[4],
-			0.9,
-			{ c = bp:jitter("#4F6B35", 0.1), m = "LeafyGrass", lod = "detail" },
-			2.2
-		)
-		local len = math.sqrt((r[3] - r[1]) ^ 2 + (r[4] - r[2]) ^ 2)
-		local n = math.max(1, math.floor(len / 5))
-		for k = 0, n do
-			local t = k / n
-			local x, z = r[1] + (r[3] - r[1]) * t, r[2] + (r[4] - r[2]) * t
-			bp:box(0.25, 3, 0.25, x, c.gy(x, z) + 1.5, z, o(Palette.greyPlanks[1], "fine"))
-		end
-		-- dark grapes
-		for _ = 1, 2 do
-			local t = bp.rng:float(0.1, 0.9)
-			local x, z = r[1] + (r[3] - r[1]) * t, r[2] + (r[4] - r[2]) * t
-			bp:add(
-				"ball",
-				0.6,
-				0.8,
-				0.6,
-				x,
-				c.gy(x, z) + 1,
-				z,
-				0,
-				0,
-				0,
-				{ c = "#4A2A4A", m = "SmoothPlastic", lod = "fine" }
-			)
+		for _, q in GardenKit.cut(r, Parterre.VINE_LEAST, free) do
+			for _, m in Parterre.vineModules(q) do
+				table.insert(modules, m)
+			end
 		end
 	end
+	c.vines(modules)
 end
 
 Gardens.ORCHARD_TREES = 2 -- Blender apple trees in an orchard
+Gardens.HERB_BEDS = 8 -- stone beds in a herb garden
 Gardens.BEDS = 3 -- wicker-fenced beds in a vegetable garden
 
 -- 2026-12-23: the stone benches of a formal garden: two facing each other over its middle (ox, oz), along one axis or
@@ -338,13 +325,16 @@ function Gardens.formalBenches(
 end
 
 -- 2026-12-23: the wicker-fenced beds of a vegetable garden: up to BEDS in rows along its longest edge, a path between
--- them, their way in to the garden's middle.
+-- them, their way in to the garden's middle. (2026-12-23, miasto R22: `box`, `most`, `margin`: the herb gardens' beds.)
 function Gardens.beds(
 	poly: { Vec2 },
 	clear: { { number } },
-	level: ((spot: GardenKit.Spot) -> boolean)?
+	level: ((spot: GardenKit.Spot) -> boolean)?,
+	footprint: GardenKit.Box?,
+	most: number?,
+	margin: number?
 ): { GardenKit.Spot }
-	local box = GardenKit.BEDS
+	local box = footprint or GardenKit.BEDS
 	local rot = -Fill.longestEdge(poly)
 	local mx, mz = Fill.centroid(poly)
 	local reach = 0
@@ -356,7 +346,7 @@ function Gardens.beds(
 	local n = math.ceil(reach)
 	for v = -n, n, 1.5 do
 		for u = -n, n, 1.5 do
-			if #out >= Gardens.BEDS then
+			if #out >= (most or Gardens.BEDS) then
 				return out
 			end
 			local near = false
@@ -371,7 +361,10 @@ function Gardens.beds(
 			local fx, fz = TownGeom.front(rot)
 			local turn = if fx * (mx - x) + fz * (mz - z) < 0 then 180 else 0
 			local spot = { x = x, z = z, rot = (rot + turn) % 360 }
-			if GardenKit.fits(poly, clear, box, x, z, spot.rot, OFF_FENCE + 0.6) and (not level or level(spot)) then
+			if
+				GardenKit.fits(poly, clear, box, x, z, spot.rot, margin or OFF_FENCE + 0.6)
+				and (not level or level(spot))
+			then
 				table.insert(out, spot)
 				table.insert(at, { u, v })
 			end
@@ -399,25 +392,42 @@ local function formal(c: Ctx)
 		end
 		return true
 	end
-	for _, p in scatter(c, bp.rng, 9, 4) do
-		if (p[1] - ox) ^ 2 + (p[2] - oz) ^ 2 > 16 and offBenches(p[1], p[2]) then
-			local y = c.gy(p[1], p[2])
-			bp:add("cyl", 1.4, 1.4, 1.4, p[1], y + 0.7, p[2], 0, 0, 90, o(Palette.ashlar[1]))
-			bp:add("ball", 2, 2.4, 2, p[1], y + 2.6, p[2], 0, 0, 0, o(HEDGE))
+	local pts = scatter(c, bp.rng, 9, 4)
+	local dial = bp.rng:chance(0.5)
+	-- 2026-12-23 (miasto R22): the Blender sundial or stag in the middle, the clipped bushes round it, whole and off the
+	-- hedge, the benches and each other (Parterre)
+	local strip = TownGeom.edgeDist(c.poly, ox, oz) < GardenKit.NARROW
+	local margin = if strip then GardenKit.NARROW_INSET + GardenKit.HEDGE_HALF + 0.15 else OFF_HEDGE
+	local keep = table.clone(c.clear)
+	local function place(kind: string, x: number, z: number, reach: number, rot: number, r: number): boolean
+		local box = Parterre.KINDS[kind]
+		local level = c.level(box, 0.8)
+		local spot = GardenKit.nearest(c.poly, keep, box, x, z, reach, -rot, margin, { x, z }, function(at)
+			for _, b in benches do
+				for _, p in GardenKit.samples(box, at.x, at.z, at.rot) do
+					if GardenKit.boxDist(BENCH, b.x, b.z, b.rot, p[1], p[2]) < 1.2 then
+						return false
+					end
+				end
+			end
+			return level(at)
+		end)
+		if spot then
+			table.insert(keep, { spot.x, spot.z, r })
+			c.add("parterre", { kind = kind, x = spot.x, z = spot.z, rot = spot.rot })
 		end
+		return spot ~= nil
 	end
-	if TownGeom.edgeDist(c.poly, ox, oz) < 3 then
-		return -- a strip: the hedge takes its middle
-	end
-	local y = c.gy(ox, oz)
-	if bp.rng:chance(0.5) then
-		bp:add("cyl", 2.6, 1.2, 1.2, ox, y + 1.3, oz, 0, 0, 90, o(Palette.ashlar[2]))
-		bp:add("cyl", 0.3, 2.2, 2.2, ox, y + 2.75, oz, 0, 0, 90, { c = "#7A6A40", m = "Metal", lod = "detail" })
-		bp:add("wedge", 0.15, 0.9, 0.9, ox, y + 3.3, oz, 0, 0, 0, { c = "#5A4A30", m = "Metal", lod = "fine" })
-	else
-		bp:box(1.6, 1.8, 1.6, ox, y + 0.9, oz, o(Palette.ashlar[2]))
-		bp:box(0.9, 1.9, 0.6, ox, y + 2.75, oz, o(Palette.ashlar[3]))
-		bp:add("ball", 0.75, 0.8, 0.75, ox, y + 4.05, oz, 0, 0, 0, o(Palette.ashlar[3]))
+	-- the stag's long side to the benches, the dial's face past them; without benches along the plot
+	local along = if benches[1] then benches[1].rot else -Fill.longestEdge(c.poly)
+	place(if dial then "sundial" else "stag", ox, oz, 1.5, if dial then along + 90 else along, 3)
+	local n = 0
+	for _, p in pts do
+		if (p[1] - ox) ^ 2 + (p[2] - oz) ^ 2 > 16 and offBenches(p[1], p[2]) then
+			if place(if n % 2 == 0 then "topiaryDouble" else "topiaryCone", p[1], p[2], 2, along, 3) then
+				n += 1
+			end
+		end
 	end
 end
 
@@ -622,6 +632,22 @@ end
 
 local function herbs(c: Ctx)
 	local bp = c.bp
+	-- 2026-12-23 (miasto R22): the stone beds in rows along the plot, a path round each (a size smaller in a small plot);
+	-- the old crates only where not one fits
+	for _, size in { 1, 0.8 } do
+		local box: GardenKit.Box = {}
+		for i, v in Parterre.KINDS.herbbed do
+			box[i] = v * size
+		end
+		local beds = Gardens.beds(c.poly, c.clear, c.level(box, 0.8), box, Gardens.HERB_BEDS, 1.5)
+		for _, b in beds do
+			c.add("parterre", { kind = "herbbed", x = b.x, z = b.z, rot = b.rot, s = size })
+		end
+		if #beds > 0 then
+			fenceAround(c, "picket", true)
+			return
+		end
+	end
 	local cols = { "#8A6AB0", "#E0C050", "#E8E0D0", "#6A9A50", "#C8505A" }
 	for i, p in scatter(c, bp.rng, 4, 2) do
 		if i > 16 then
@@ -684,6 +710,7 @@ local function trainingYard(c: Ctx)
 	fenceAround(c, "rail", true)
 end
 
+local MEADOW_BARE: { [number]: boolean } = { [5] = true, [10] = true }
 local function meadow(c: Ctx, pasture: boolean)
 	local bp = c.bp
 	local rng = bp.rng
@@ -709,14 +736,20 @@ local function meadow(c: Ctx, pasture: boolean)
 			0,
 			{ c = bp:jitter(if kind == "bush" then "#46662F" else "#6E8A3E", 0.1), m = "LeafyGrass", lod = "detail" }
 		)
-		bp:endKit()
-		-- R15 audit: the flower head in the clump's top (was y + 1.3: it hung 1.1 over the ground)
+		-- R15 audit: the flower head in the clump's top (was y + 1.3: it hung 1.1 over the ground); miasto R23: in the
+		-- slot, the models have flowers of their own
 		if kind ~= "bush" and rng:chance(0.3) then
 			bp:add("ball", 0.4, 0.4, 0.4, p[1] + 0.4, y + 0.8, p[2], 0, 0, 0, {
 				c = ({ "#E8E0D0", "#E0C050", "#C8505A", "#7A8AD0" })[rng:int(1, 4)],
 				m = "SmoothPlastic",
 				lod = "fine",
 			})
+		end
+		bp:endKit()
+		-- miasto R23: the new clumps are fuller: two spots of a plot's ten stay grass (the city's budget of triangles,
+		-- tests/townperf.spec); drawn first, so the plot's later draws do not change
+		if MEADOW_BARE[i] then
+			bp:dropKit(#bp.kits)
 		end
 	end
 	local pts = scatter(c, rng, 14, 4)
@@ -816,13 +849,14 @@ function Gardens.build(
 			return ground(cx + x, cz + z) - y0
 		end,
 		clear = clear,
-		add = function(kind: "filler" | "green" | "furniture", spec: any)
+		add = function(kind: "filler" | "green" | "furniture" | "parterre", spec: any)
 			spec.id = `{g.id}_{#models + 1}`
 			spec.x += cx
 			spec.z += cz
 			local make: any = if kind == "filler"
 				then Fillers.build
 				elseif kind == "green" then Greens.build
+				elseif kind == "parterre" then Parterre.build
 				else Furniture.build
 			table.insert(models, make(spec, base + #models, ground))
 		end,
@@ -833,6 +867,15 @@ function Gardens.build(
 			end
 			if #moved > 0 then
 				table.insert(models, Greens.hedgeRow(g.id, moved, ground))
+			end
+		end,
+		vines = function(modules: { { number } })
+			local moved: { { number } } = {}
+			for _, m in modules do
+				table.insert(moved, { m[1] + cx, m[2] + cz, m[3] + cx, m[4] + cz })
+			end
+			if #moved > 0 then
+				table.insert(models, Parterre.vineRows(g.id, moved, ground))
 			end
 		end,
 		level = function(box: GardenKit.Box, rise: number): (GardenKit.Spot) -> boolean
@@ -889,7 +932,37 @@ function Gardens.build(
 	return { name = g.id, bp = bp, at = { x = cx, y = y0, z = cz, rot = 0 }, tag = "garden" }, models
 end
 
+-- miasto R21 (2026-12-23): the studs from a map point to the nearest wall: a lot, a special building, a whole Blender
+-- building or the inner face of the town wall (0 inside one)
+function Gardens.room(city: any): (x: number, z: number) -> number
+	local polys: { { Vec2 } } = {}
+	for _, l in city.lots do
+		table.insert(polys, TownGeom.rect(l.x, l.z, l.w, l.d, l.rot))
+	end
+	for _, s in city.specials do
+		if not Town.model(s.id) then
+			table.insert(polys, TownGeom.rect(s.x, s.z, s.w, s.d, s.rot))
+		end
+	end
+	for _, m in Town.models do
+		for _, poly in TownModels.corePolys(m) do
+			table.insert(polys, poly)
+		end
+	end
+	return function(x: number, z: number): number
+		local near = math.max(0, TownGeom.edgeDist(city.wall, x, z) - Structures.WALL_THICK / 2)
+		for _, poly in polys do
+			if TownGeom.inPoly(poly, x, z) then
+				return 0
+			end
+			near = math.min(near, TownGeom.edgeDist(poly, x, z))
+		end
+		return near
+	end
+end
+
 function Gardens.all(city: any, ground: Ground): { Build }
+	local room = Gardens.room(city)
 	local out: { Build } = {}
 	-- miasto R13: the street furniture's circles (Logic/TownGen/Furniture), for the gardens they reach into
 	local furniture: { { number } } = {}
@@ -937,6 +1010,12 @@ function Gardens.all(city: any, ground: Ground): { Build }
 			return false
 		end
 		local b, models = Gardens.build(g, ground, extra, taken)
+		-- miasto R21: the trees and bushes know their room (Data/Kit `town` lists, Logic/KitPick)
+		for _, slot in b.bp.kits do
+			if string.sub(slot.key, 1, 5) == "tree:" or slot.key == "under:bush" then
+				slot.room = room(b.at.x + slot.p[1], b.at.z + slot.p[3])
+			end
+		end
 		-- miasto R11: a sliver under the wall's stairs keeps nothing of its own (all of it `clear`)
 		if #b.bp.pieces > 0 then
 			table.insert(out, b)

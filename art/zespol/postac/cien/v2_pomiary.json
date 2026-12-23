@@ -1,0 +1,147 @@
+{
+  "rzecz": "postac.cien",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 312,
+    "L2_Kurta": 2388,
+    "L3_Kaptur": 1215,
+    "L4_Szal": 1344,
+    "L5_Pasy": 1290,
+    "L6_Pas": 1534,
+    "L7_Owijki": 2348
+  },
+  "trojkaty_razem": 10431,
+  "limity": {
+    "stroj": 12000,
+    "cel": "9000-11000",
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "spodnie w kolorze sadzy, stojka",
+    "L2_Kurta": "pikowana granatowoczarna kurta z zakladanym przodem i skosnym, postrzepionym dolem; skorzane folgi na prawym barku",
+    "L3_Kaptur": "grafitowy kaptur ze szpicem, szwami, skorzanym grzbietem i stalowym okuciem (sztywny, Head)",
+    "L4_Szal": "sliwkowy szal: dwa zwoje, wezel na karku, dwa konce do kolan (kosci SzalL1-3, SzalR1-3)",
+    "L5_Pasy": "dwa skrzyzowane pasy, 7 nozy do rzucania, stalowe kolko",
+    "L6_Pas": "szarfa i pas, sakiewka, sztylet, zwoj liny z kotwiczka, kulki dymne",
+    "L7_Owijki": "owijki na przedramionach i lydkach z rzemieniami, rekawice bez palcow, miekkie buty, stalowa szyna"
+  },
+  "materialy": {
+    "sliwkowa welna (barwiona)": "#624C74",
+    "grafitowa welna": "#3B3943",
+    "pikowana granatowoczarna tkanina": "#33363F",
+    "plotno w kolorze sadzy": "#514B4A",
+    "czarnobrazowa skora": "#403631",
+    "matowa stal": "#8C9298",
+    "lina konopna": "#948468"
+  },
+  "akcesoria": [
+    "7 nozy do rzucania",
+    "sztylet w pochwie",
+    "zwoj liny z kotwiczka",
+    "sakiewka",
+    "kulki dymne na sznurku",
+    "stalowa szyna na przedramieniu",
+    "skorzane folgi na prawym barku",
+    "rekawice bez palcow",
+    "stalowe okucie kaptura"
+  ],
+  "miejsce_na_glowe": {
+    "kaptur_do_glowy": 0.017,
+    "krawedz_do_twarzy": 0.183,
+    "najdalej_w_tyl_y": [
+      1.269,
+      "tip"
+    ]
+  },
+  "neon": "brak",
+  "pointlight": "brak",
+  "kosci_szala": [
+    "SzalL1",
+    "SzalL2",
+    "SzalL3",
+    "SzalR1",
+    "SzalR2",
+    "SzalR3"
+  ],
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "wykorzystanie_atlasu": 0.813
+  },
+  "gestosc_px_na_stud": 96.0,
+  "szerokosci_studs": {
+    "barki": 2.644,
+    "talia": 2.482,
+    "dol": 1.312
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.392,
+    "talia": 1.514,
+    "dol": 1.312
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, bieg",
+    "rest": 2,
+    "walk": 2,
+    "run": 2,
+    "elementy": {
+      "rest:scarf_low>UpperTorso": 2,
+      "walk:scarf_low>UpperTorso": 2,
+      "run:scarf_low>UpperTorso": 2
+    }
+  },
+  "warstwa_w_warstwe": {
+    "metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych)",
+    "rest": 169,
+    "walk": 38,
+    "run": 226,
+    "pary": {
+      "rest:baldric_axfore_Right": 14,
+      "rest:baldric_axjacket_torso": 10,
+      "rest:baldric_axjacket_wrap": 8,
+      "rest:baldric_bxfore_Left": 20,
+      "rest:baldric_bxsplint_strap_1": 10,
+      "rest:beltxfore_Left": 16,
+      "rest:beltxfore_Right": 16,
+      "rest:beltxsplint_strap_0": 10,
+      "rest:fore_Leftxjacket_skirt": 9,
+      "rest:fore_Leftxsash": 16,
+      "rest:fore_Rightxjacket_skirt": 2,
+      "rest:fore_Rightxsash": 18,
+      "rest:jacket_skirtxsplint_strap_0": 6,
+      "rest:sashxsplint_strap_0": 6,
+      "rest:sleeve_Leftxsplint": 8,
+      "walk:baldric_axjacket_torso": 10,
+      "walk:baldric_axjacket_wrap": 8,
+      "walk:sashxsheath_sling_0": 8,
+      "walk:sashxsheath_sling_1": 4,
+      "walk:sleeve_Leftxsplint": 8,
+      "run:baldric_axjacket_torso": 10,
+      "run:baldric_axjacket_wrap": 8,
+      "run:jacket_skirtxrope_0": 12,
+      "run:jacket_skirtxsheath_sling_0": 16,
+      "run:jacket_torsoxsheath_sling_0": 4,
+      "run:sashxsheath_sling_0": 10,
+      "run:sashxsheath_sling_1": 12,
+      "run:sleeve_Leftxsplint": 7,
+      "run2:baldric_axjacket_torso": 10,
+      "run2:baldric_axjacket_wrap": 8,
+      "run2:glove_Rightxrope_0": 10,
+      "run2:glove_Rightxrope_1": 8,
+      "run2:glove_Rightxrope_2": 8,
+      "run2:glove_Rightxrope_tie": 9,
+      "run2:jacket_skirtxpouch": 20,
+      "run2:jacket_skirtxpouch_sling_-1": 14,
+      "run2:jacket_skirtxpouch_sling_1": 18,
+      "run2:jacket_skirtxtrousers_Right": 6,
+      "run2:jacket_torsoxpouch_sling_1": 8,
+      "run2:pouch_sling_-1xsash": 12,
+      "run2:pouch_sling_1xsash": 10,
+      "run2:sleeve_Leftxsplint": 6
+    }
+  }
+}

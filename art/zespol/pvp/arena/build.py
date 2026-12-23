@@ -68,6 +68,36 @@ V4 = VAR == 'd'  # v04: the critic's v03 points: new champion statues, terraced 
 # keeps its plaza 8 studs past the facade and drops the terrace; the Arena Lantern stands on the east tower (k = 0):
 # the game turns the model 270 degrees (Blender +X = map north, the fighters' gates on Blender +-Y = map west / east)
 GAME = '--game' in argv
+# --lite (miasto-lzejsze, 2026-12-23; tools/kit/arena_model.py --lite): the same model with fewer segments in what is
+# thin or round (balusters, shafts, tracery, chains, small balls); shapes, places and materials unchanged
+LITE = '--lite' in argv
+
+
+def arc_segs(hw):
+    """Segments of half a pointed arch of half width `hw`."""
+    return (4 if hw > 3.4 else 3) if LITE else 6
+
+
+if LITE:
+    _cyl, _limb, _ball = kit.cyl, kit.limb, kit.ball
+
+    def _cyl_lite(c, r1, r2, h, mat, seg=12, M=I4, smooth=False, rot=None):
+        rr = max(r1, r2)
+        most = 5 if rr < 0.3 else 6 if rr < 0.6 else 8 if rr < 1.3 else 12
+        return _cyl(c, r1, r2, h, mat, seg=min(seg, most), M=M, smooth=smooth, rot=rot)
+
+    def _limb_lite(a, b, r1, r2, mat, seg=8, M=I4, smooth=True, twist=0.0):
+        return _limb(a, b, r1, r2, mat, seg=min(seg, 3 if max(r1, r2) < 0.13 else 4), M=M, smooth=smooth, twist=twist)
+
+    def _ball_lite(c, r, mat, M=I4, sc=(1, 1, 1), u=10, v=6, smooth=True):
+        if mat == 'zloto':  # the gilt studs stand out of the stone by a hair: a coarser ball sinks in it
+            return _ball(c, r, mat, M=M, sc=sc, u=u, v=v, smooth=smooth)
+        u, v = (min(u, 5), min(v, 3)) if r < 0.4 else (min(u, 6), min(v, 4)) if r < 1.0 else (min(u, 10), min(v, 5))
+        return _ball(c, r, mat, M=M, sc=sc, u=u, v=v, smooth=smooth)
+
+    kit.cyl = cyl = _cyl_lite
+    kit.limb = limb = _limb_lite
+    kit.ball = ball = _ball_lite
 LANTERN_K = 0 if GAME else 2
 PLAZA = 8.0 if GAME else 22.0
 STATUES = []  # v04: (cls, x, y, z, rot_deg, height) placed after the build (heroes.build_statue, instanced)
@@ -213,7 +243,7 @@ def column(M, x, y, z0, z1, r, mat=None, order='tuscan', half=False):
     mat = mat or COL
     base_h, cap_h = 1.1, (1.05 if order == 'tuscan' else 1.6)
     base_capital(M, x, y, z0, z1, r, mat, order, half)
-    fluted_shaft(M, x, y, z0 + base_h, z1 - cap_h, r, mat, flutes=10 if half else 12, half=half)
+    fluted_shaft(M, x, y, z0 + base_h, z1 - cap_h, r, mat, flutes=(4 if half else 6) if LITE else (10 if half else 12), half=half)
 
 
 def meander(M, u0, u1, z, h=1.0, y=0.0, mat='kamien_jasny', bg='kamien_sadza'):
@@ -234,6 +264,13 @@ def meander(M, u0, u1, z, h=1.0, y=0.0, mat='kamien_jasny', bg='kamien_sadza'):
 
 
 def dentils(M, u0, u1, z, y=0.0, mat='kamien_jasny', size=0.34):
+    wide = 0.46 if LITE else size  # a third fewer, each wider
+    if LITE:
+        n = max(1, round((u1 - u0 - size) / (wide * 2)))
+        for i in range(n):
+            u = u0 + (u1 - u0) * (i + 0.5) / n - wide / 2
+            block(M, u, u + wide, z - size * 1.2, z, y, y + size * 1.3, mat, bottom=True, top=False)
+        return
     u = u0 + size
     while u < u1 - size:
         block(M, u, u + size, z - size * 1.2, z, y, y + size * 1.3, mat, bottom=True)
@@ -444,8 +481,8 @@ def lancet_crown(hw):
 def opening(M, u, w, spring, z0, depth, back='kamien_sadza', glass=None):
     """Dark (or glowing) opening fill set back by `depth` (gives the arch its shadow)."""
     if GOTH:
-        pts = [(w / 2, 0.0)] + list(reversed(_lancet(w / 2, spring, 6))) + [(-w / 2, 0.0)]
-        pts = [(-w / 2, 0.0)] + _lancet(w / 2, spring, 6) + [(w / 2, 0.0)]
+        pts = [(w / 2, 0.0)] + list(reversed(_lancet(w / 2, spring, arc_segs(w / 2)))) + [(-w / 2, 0.0)]
+        pts = [(-w / 2, 0.0)] + _lancet(w / 2, spring, arc_segs(w / 2)) + [(w / 2, 0.0)]
         pts = list(reversed(pts))
     else:
         pts = opening_pts(w, spring, seg=8)
@@ -457,7 +494,7 @@ def arch_wall(M, u0, u1, z0, z1, w, spring, mat, y0=0.0, d=0.8):
     u = (u0 + u1) / 2
     hw = w / 2
     if GOTH:
-        arc = _lancet(hw, spring, 6)
+        arc = _lancet(hw, spring, arc_segs(hw))
     else:
         arc = [(hw * math.cos(math.pi - math.pi * k / 8), spring + hw * math.sin(math.pi - math.pi * k / 8))
                for k in range(9)]
@@ -485,8 +522,8 @@ def arch_wall(M, u0, u1, z0, z1, w, spring, mat, y0=0.0, d=0.8):
 def arch_ring(M, u, w, spring, z0, y, ring=0.75, depth=0.35, key=True):
     if GOTH:
         hw = w / 2
-        inner = _lancet(hw, spring, 6)
-        outer = _lancet(hw + ring, spring, 6)
+        inner = _lancet(hw, spring, arc_segs(hw))
+        outer = _lancet(hw + ring, spring, arc_segs(hw))
         pts = [(-hw - ring, 0)] + [(x, z) for x, z in outer] + [(hw + ring, 0), (hw, 0)] + \
               list(reversed(inner)) + [(-hw, 0)]
         pts = [(x, z) for x, z in pts if z >= spring - 1e-6 or z == 0]
@@ -507,6 +544,18 @@ def balustrade(M, u0, u1, z, h=1.4, y=0.0, mat=None):
     n = max(2, int((u1 - u0) / 0.75))
     for i in range(n):
         uu = u0 + (i + 0.5) * (u1 - u0) / n
+        if LITE:  # a square waisted baluster, no caps between its halves
+            zs, bm = (z + 0.3, z + 0.3 + (h - 0.55) * 0.5, z + h - 0.25), kit.bm
+            wide = (0.13, 0.18, 0.11)
+            if z > 20:  # high on the galleries: straight
+                zs, wide = (zs[0], zs[2]), (0.17, 0.13)
+            rings = [[bm.verts.new(M @ Vector((uu + a * q, y + b * q, zz))) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                     for zz, q in zip(zs, wide)]
+            for lo_, hi_ in zip(rings, rings[1:]):
+                for j in range(4):
+                    bm.faces.new((lo_[j], lo_[(j + 1) % 4], hi_[(j + 1) % 4], hi_[j]))
+            kit._paint([q for ring in rings for q in ring], mat, False)
+            continue
         cyl((uu, y, z + 0.3), 0.16, 0.22, (h - 0.55) * 0.5, mat, seg=6, M=M, smooth=True)
         cyl((uu, y, z + 0.3 + (h - 0.55) * 0.5), 0.22, 0.13, (h - 0.55) * 0.5, mat, seg=6, M=M, smooth=True)
 
@@ -655,7 +704,7 @@ def upper_order(M, u0, u1, k, bi, statue_here):
         block(M, uc - 0.18, uc + 0.18, Z1 + 1.2, Z1 + spring + 2.2, -0.3, 0.6, STJ)  # mullion
         for s in (-1, 1):
             m2 = M @ T(uc + s * hw / 2, 0, Z1 + 1.2)
-            sub = [(-hw / 2 + 0.2, spring + 0.6)] + _lancet(hw / 2 - 0.2, spring + 0.6, 4)[1:-1] + \
+            sub = [(-hw / 2 + 0.2, spring + 0.6)] + _lancet(hw / 2 - 0.2, spring + 0.6, 3 if LITE else 4)[1:-1] + \
                   [(hw / 2 - 0.2, spring + 0.6)]
             for i in range(len(sub) - 1):
                 (xa, za), (xb, zb) = sub[i], sub[i + 1]
@@ -1078,7 +1127,7 @@ def tower(k):
     gw, gs = 9.0, 9.6
     gm = M @ T(uc, d1, 0)
     if GOTH:
-        pts = [(-gw / 2, 0.0)] + _lancet(gw / 2, gs - 2.4, 6) + [(gw / 2, 0.0)]
+        pts = [(-gw / 2, 0.0)] + _lancet(gw / 2, gs - 2.4, arc_segs(gw / 2)) + [(gw / 2, 0.0)]
         if k != OPEN_K:  # shut: oak doors with iron straps where the dark fill was (the open gate goes through)
             gate_doors(gm @ T(0, -6.0, 0), pts, gw)
         arch_ring(M, uc, gw, gs - 2.4, 0.0, d1, ring=1.3, depth=0.5)
@@ -1381,7 +1430,8 @@ def sand_floor():
 
 def cover():
     # central dais (1.2) with an 8-ray rosette
-    oct_ring(0.0, 6.0, 0.0, 1.2, ST, inner=False)
+    # (from 0.0 its own top lies in the floor disc's plane: they flicker)
+    oct_ring(5.6 if LITE else 0.0, 6.0, 0.0, 1.2, ST, inner=False)
     oct_ring(5.6, 6.3, 1.2, 1.45, STJ, inner=False)
     oct_disc(5.6, 1.2, 'plyty_jasne')
     for i in range(8):
@@ -1633,8 +1683,9 @@ def chain_ring():
         for i in range(6):
             a0, a1 = posts[i], posts[(i + 1) % 6]
             prev = None
-            for j in range(9):
-                t = j / 8
+            links = 5 if LITE else 8
+            for j in range(links + 1):
+                t = j / links
                 px = a0[0] + (a1[0] - a0[0]) * t
                 py = a0[1] + (a1[1] - a0[1]) * t
                 pz = 1.25 - 0.55 * math.sin(math.pi * t)
@@ -2330,6 +2381,11 @@ def main():
     bm = kit.bm
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if LITE:  # the passage's plinth courses came out inside out (Roblox draws no backs: a sooty gap under the walls)
+        gate = [f for f in bm.faces for c in (f.calc_center_median(),)
+                if c.x < -38 and c.z < 0.72 and abs(abs(c.y) - (CUT_W - 0.06)) < 0.005 and f.normal.y * c.y > 0.5]
+        bmesh.ops.reverse_faces(bm, faces=gate)
+        print('  plinth faces turned', len(gate), flush=True)
     two_sided(bm)
     sc = bpy.context.scene
     col = bpy.data.collections.new('arena')

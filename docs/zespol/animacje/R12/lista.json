@@ -1,0 +1,63 @@
+{
+ "id": "animacje-R12",
+ "tytul": "Okrzyk, wyrok i żar",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "battleCry",
+   "dzial": "Wojownik",
+   "tytul": "Okrzyk Bojowy",
+   "opis": "A: skulenie i wystrzał, broń prosto w niebo, potem dwa mocne szarpnięcia. B: dłoń przy ustach jak róg, a broń macha nad głową jak chorągiew.",
+   "zmiana": "Broń nie leży już za plecami, a okrzyk trwa zamiast zastygać w pozie.",
+   "gdzie": "Miecz dwuręczny, osobno z tarczą.",
+   "dodatki": [
+    [
+     "v1a_tarcza",
+     "A z tarczą"
+    ],
+    [
+     "v1b_tarcza",
+     "B z tarczą"
+    ]
+   ]
+  },
+  {
+   "id": "deadlyBolt",
+   "dzial": "Łowca",
+   "tytul": "Bełt Egzekutora",
+   "opis": "A: opada na kolano, przykłada kuszę do policzka, zamiera i strzela. B: kusza idzie nad głowę jak topór kata i strzela z góry.",
+   "zmiana": "Broń celuje w cel. Dotąd strzał kończący celował w niebo.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "dodatki": [
+    [
+     "v1a_luk",
+     "A z łukiem"
+    ],
+    [
+     "v1b_luk",
+     "B z łukiem"
+    ]
+   ]
+  },
+  {
+   "id": "emberShield",
+   "dzial": "Mag",
+   "tytul": "Żarząca Osłona",
+   "opis": "A: tupnięcie i przedramię wyrywa z ziemi ścianę żaru. B: ręka owija maga ognistą połą jak płaszczem.",
+   "zmiana": "Widać gest osłony. Dotąd wyglądało to jak wzruszenie ramion.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

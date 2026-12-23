@@ -8062,6 +8062,41 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 3.277160842,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|fazy tarczy s"] = {
+		before = 17.24486964,
+		after = 8.258503982,
+		why = "bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
+	},
+	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
+		before = 23.47774853,
+		after = 23.85647134,
+		why = "bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
+	},
+	["Grimrok bez wsparcia (S91)|5|walka s"] = {
+		before = 182.3543312,
+		after = 183.7898002,
+		why = "bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
+	},
+	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
+		before = 19.9688859,
+		after = 20.25968142,
+		why = "bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
+	},
+	["Grimrok bez wsparcia (S91)|3|walka s"] = {
+		before = 232.2478602,
+		after = 235.1722771,
+		why = "bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
+	},
+	["Grimrok bez wsparcia (S91)|3|mikstury (najwięcej)"] = {
+		before = 25.42718868,
+		after = 26.00285012,
+		why = "bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
+	},
+	["Grimrok bez wsparcia (S91)|4|walka s"] = {
+		before = 214.4176817,
+		after = 216.2000761,
+		why = "bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
+	},
 	["Grimrok bez wsparcia (S91)|3|limit s"] = {
 		before = 480,
 		after = 384,
@@ -8074,8 +8109,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.0518564137,
-		after = 0.6619680728,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+		after = 0.6683903544,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
@@ -8089,8 +8124,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.04922122212,
-		after = 0.66204148,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+		after = 0.6670605927,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
@@ -8104,13 +8139,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.04764179566,
-		after = 0.6621039812,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+		after = 0.6664013392,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
 		before = 129.9929034,
-		after = 45.48357027,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
+		after = 21.77548844,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty); bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
 		before = 102.0629113,
@@ -8119,13 +8154,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
 		before = 22.12014929,
-		after = 28.69310076,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+		after = 29.0264341,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|fazy tarczy s"] = {
 		before = 129.9929034,
-		after = 45.48357027,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
+		after = 21.77548844,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty); lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty); bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
 		before = 102.0629113,
@@ -8134,13 +8169,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|walka min"] = {
 		before = 22.12014929,
-		after = 28.69310076,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+		after = 29.0264341,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|fazy tarczy s"] = {
 		before = 57.28999622,
-		after = 40.09070986,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 19.25415735,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
 		before = 56.11480082,
@@ -8149,8 +8184,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|fazy tarczy s"] = {
 		before = 57.44577066,
-		after = 40.19971854,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 19.25415735,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|tank obrażenia/s"] = {
 		before = 56.11480082,
@@ -8159,8 +8194,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|fazy tarczy s"] = {
 		before = 36.48890007,
-		after = 25.69939183,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 12.32855791,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|tank obrażenia/s"] = {
 		before = 50.35410154,
@@ -8174,8 +8209,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|fazy tarczy s"] = {
 		before = 36.78861945,
-		after = 25.7441421,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 12.32855791,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|tank obrażenia/s"] = {
 		before = 50.35410154,
@@ -8189,8 +8224,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|fazy tarczy s"] = {
 		before = 29.85572481,
-		after = 21.24815129,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień, Leczenie +12 %; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień, Leczenie +12 %",
+		after = 10.1910092,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień, Leczenie +12 %; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień, Leczenie +12 %; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|tank obrażenia/s"] = {
 		before = 47.4737519,
@@ -8204,8 +8239,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4|fazy tarczy s"] = {
 		before = 30.40750737,
-		after = 21.27873297,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 10.1910092,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4|tank obrażenia/s"] = {
 		before = 47.4737519,
@@ -8224,8 +8259,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|fazy tarczy s"] = {
 		before = 24.64307962,
-		after = 17.24486964,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 8.258503982,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; bossy.pomysly B4 2026-12-23: Grimrok's phase 3 has the war drums (scouts called until silenced) instead of a second shield wave",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
 		before = 4.11942388,

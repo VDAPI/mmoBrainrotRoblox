@@ -1,0 +1,72 @@
+{
+ "id": "animacje-R13",
+ "tytul": "Tarcza, sieć, lód i kości",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "intercept",
+   "dzial": "Wojownik",
+   "tytul": "Przechwycenie",
+   "opis": "A: skok, ciężkie lądowanie na kolanie i tarcza wypchnięta w górę jak daszek nad sojusznikiem. B: niski wślizg i długi wykrok pod tarczą trzymaną w poprzek.",
+   "zmiana": "Lądowanie ma ciężar, a tarcza naprawdę zasłania. Dotąd była to zamrożona garda.",
+   "gdzie": "Miecz z tarczą. Film nie pokazuje samego przeniesienia.",
+   "dodatki": []
+  },
+  {
+   "id": "netShot",
+   "dzial": "Łowca",
+   "tytul": "Sieć",
+   "opis": "A: tupnięcie i strzał spod pasa skośnie w górę, a odrzut sadza Łowcę niżej. B: klęk i kusza zaparta kolbą o ziemię.",
+   "zmiana": "Sieć leci do przodu na cel. Dotąd broń była przechylona do tyłu.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "dodatki": [
+    [
+     "v1a_luk",
+     "A z łukiem"
+    ],
+    [
+     "v1b_luk",
+     "B z łukiem"
+    ]
+   ]
+  },
+  {
+   "id": "iceBarrier",
+   "dzial": "Mag",
+   "tytul": "Lodowa Bariera",
+   "opis": "A: broń zatrzaskuje się pionowo po lewej jak ściana, a ciało się o nią zapiera. B: nogi wypychają poziomą belkę nad głowę jak strop z lodu.",
+   "zmiana": "Broń i ciało budują osłonę. Dotąd kij wisiał głowicą w dół.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "fortuneDice",
+   "dzial": "Kapłan",
+   "tytul": "Rzut Kośćmi",
+   "opis": "A: grzechocze kośćmi przy uchu i rzuca je z góry. B: grzechocze za biodrem i puszcza kości nisko po ziemi w głębokim wypadzie.",
+   "zmiana": "Kości rzuca wolna ręka. Dotąd rzucała ręka z buławą i wyglądało to jak drapanie po karku.",
+   "gdzie": "Buława, ten sam ruch z kosturem.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  }
+ ]
+}

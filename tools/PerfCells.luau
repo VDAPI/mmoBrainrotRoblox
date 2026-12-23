@@ -7,6 +7,7 @@
 -- player sees within the client's detail radius (Config.TownDetailRadius) and which of them nothing limits.
 -- Used by tools/perf_report.luau (the table) and tests/perf.spec.luau (the budgets). Pure (Lune).
 
+local CaveModels = require("../src/shared/Logic/CaveModels")
 local Config = require("../src/shared/Config")
 local Maps = require("../src/shared/Data/Maps")
 local Town = require("../src/shared/Data/Town")
@@ -148,7 +149,7 @@ function PerfCells.analyse(mapId: string, builds: { any }): Report
 				(sum :: any)[lodKey] += 1
 			end
 			local slot = if lodKey == "detail" and piece.k then bp.kits[piece.k] else nil
-			if slot and slot.lod == "detail" then
+			if slot and slot.lod ~= "shell" then
 				if string.sub(slot.key, 1, 5) == "tree:" then
 					sum.slotTree += 1
 				elseif string.sub(slot.key, 1, 6) == "under:" then
@@ -346,7 +347,7 @@ end
 -- props and bridges the models replace left out (Util/TownModels.skip) and the lights of the models and the Blender
 -- bridges in (Util/TownModels lights(): "Light" holders, Fx by Logic/TownModels.lightTag, the bridges' all lamps),
 -- one Build of lights per model (`at` the map origin, the light points in map studs). Their meshes are kit models.
-local function cityBuilds(): { any }
+function PerfCells.cityBuilds(): { any }
 	local replaced: { [string]: boolean } = {}
 	local props: { [string]: boolean } = {}
 	local bridges: { [string]: boolean } = {}
@@ -401,13 +402,51 @@ local function cityBuilds(): { any }
 	return out
 end
 
+-- jaskinie-R01: a cave as the players get it with its Blender models imported (Data/CaveModels): the dressing's Builds
+-- they stand for left out, their lights and flames in, every mesh a kit model. Other maps: the Builds as they are.
+local function caveBuilds(mapId: string, builds: { any }): { any }
+	local map = CaveModels.get(mapId)
+	if not map then
+		return builds
+	end
+	local out = CaveModels.skip(mapId, builds)
+	for i, place in map.place do
+		local data = CaveModels.model(place.model)
+		local lights, pieces, kits = {}, {}, {}
+		for _, l in place.lights or {} do
+			local x, y, z = CaveModels.point(place, l.p)
+			table.insert(lights, { p = { x, y, z }, range = l.range, tag = TownModels.lightTag(l.color) })
+		end
+		for _, p in data.fires or {} :: { { number } } do
+			local x, y, z = CaveModels.point(place, p)
+			table.insert(pieces, { p = { x, y, z }, size = { 1, 1, 1 }, lod = "shell", tag = "fire" })
+		end
+		for _, mesh in data.meshes do
+			local x, y, z = CaveModels.point(place, mesh.c)
+			table.insert(kits, { key = "cave:mesh", p = { x, y, z }, s = 1, lod = "shell" })
+		end
+		table.insert(out, {
+			name = `CaveModel_{i}`,
+			tag = "model",
+			at = { x = 0, y = 0, z = 0, rot = 0 },
+			bp = { pieces = pieces, lights = lights, kits = kits },
+		})
+	end
+	return out
+end
+
+-- The horizontal reach of a Build from its `at` point (the client's distances: TownDetailController).
+function PerfCells.reach(build: any): number
+	return TownGen.radius(build)
+end
+
 -- Builds of every generated map: the city, each Logic/WorldGen map (regions, caves, boss chambers) and the arena
 -- server's layouts ("arena_pit:<mode>").
 function PerfCells.maps(): { { id: string, builds: () -> { any } } }
 	local list: { { id: string, builds: () -> { any } } } = {}
 	table.insert(list, {
 		id = "city",
-		builds = cityBuilds,
+		builds = PerfCells.cityBuilds,
 	})
 	for _, mapId in WorldGen.maps() do
 		local gen = WorldGen.get(mapId)
@@ -415,7 +454,7 @@ function PerfCells.maps(): { { id: string, builds: () -> { any } } }
 			table.insert(list, {
 				id = mapId,
 				builds = function()
-					return gen.all() :: any
+					return caveBuilds(mapId, gen.all() :: any)
 				end,
 			})
 		end

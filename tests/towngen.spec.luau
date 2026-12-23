@@ -34,7 +34,7 @@ local BUDGET: { [string]: { number } } = {
 	market = { 1, 0, 0 }, -- R06 follow-up: a market prop (its kit model, else one stand-in block)
 	race = { 3, 14, 0 }, -- 2026-12-16: the mill race to the Forge's wheel
 	plaza = { 6, 4, 0 }, -- 2026-12-16: the Rynek's planters (a tree), benches, cart, barrels and crates
-	waterwheel = { 0, 40, 0 }, -- R06 follow-up: the Forge's water wheel
+	waterwheel = { 2, 40, 0 }, -- R06 follow-up: the Forge's water wheel; miasto R22: its axle's anchor and stone pier
 	field = { 60, 20, 0 },
 	farmland = { 60, 140, 0 }, -- owner 2026-12-17: one furlong (Logic/FarmBuild): its strips, hedges, walls and oaks
 	forest = { 140, 0, 0 },
@@ -125,8 +125,9 @@ T.describe("Town generator", function()
 		end
 		T.expect(tags.portal).toBe(nil)
 		T.expect(closed >= 1).toBe(true)
-		-- miasto R19: and the plates over the grates of the two water gates
-		T.expect(tags.barrier).toBe(closed + 2)
+		-- miasto R19: and the plates over the grates of the two water gates; miasto R22: two boxes for each of the castle
+		-- rock's four runs and seven buttresses
+		T.expect(tags.barrier).toBe(closed + 2 + 22)
 		-- the mill's wheel and (R06 follow-up) the Forge's by the Water Gate
 		T.expect(tags.wheelAxle).toBe(2)
 		T.expect((tags.wheel or 0) > 8).toBe(true)

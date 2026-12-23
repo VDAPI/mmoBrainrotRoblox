@@ -66,6 +66,7 @@ local previewUi: Sound? = nil
 
 local lastByKey: { [string]: number } = {}
 local lastBySource: { [string]: number } = {}
+local turnOf: { [string]: number } = {} -- plays so far of a key with `turns` (Logic/SfxRules.turn)
 local stats = { dropped = 0, played = 0, preloaded = 0, preloadTotal = 0 }
 local wasFrozen = false
 local prunedAt = 0
@@ -275,7 +276,7 @@ function SfxController.Play(key: string, at: Vector3 | Model, who: Who?, source:
 		return false
 	end
 	local whoNow: Who = who or "other"
-	local priority = SfxRules.PRIORITY[whoNow] or 1
+	local priority = SfxRules.priorityOf(def, whoNow)
 	local index = SfxRules.pickVoice(voices, priority)
 	if not index then
 		stats.dropped += 1
@@ -291,7 +292,11 @@ function SfxController.Play(key: string, at: Vector3 | Model, who: Who?, source:
 	sound:Stop()
 	sound.SoundId = def.ids[variant]
 	sound.Volume = SfxRules.volume(def, whoNow, lowQuality(), CFG) * (volumeMul or 1)
-	sound.PlaybackSpeed = SfxRules.pitch(def, random:NextNumber())
+	local n = (turnOf[key] or 0) + 1
+	if def.turns then
+		turnOf[key] = n
+	end
+	sound.PlaybackSpeed = SfxRules.turn(def, n) or SfxRules.pitch(def, random:NextNumber())
 	sound.RollOffMaxDistance = def.roll
 	sound.RollOffMinDistance = def.roll * 0.1
 	part.CFrame = CFrame.new(position)

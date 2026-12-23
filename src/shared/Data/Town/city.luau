@@ -890,7 +890,7 @@ local city: Types.City = {
 	-- the Forge's water wheel against the quay wall by the Water Gate (Logic/TownGen/Props waterWheel)
 	forgeWheel = { x = -145.5, z = -438.6, rot = 14, y = 5.5, r = 6.5 },
 	-- the mill race from the Forge's wall to the wheel (Logic/TownGen/Props forgeRace): a / b = { x, z, floor y }
-	forgeRace = { a = { -173.5, -433, 20.2 }, b = { -145.5, -438.6, 13.8 }, w = 2.6 },
+	forgeRace = { a = { -173.5, -433, 20.2 }, b = { -146.1, -436, 13.8 }, w = 2.3 },
 	-- NPC spots: x, z, facing (deg, same convention as rot). Ground y comes from TownTerrain.heightAt.
 	-- The NPCs of the whole Blender buildings come from the models (Data/Town applies Town/models).
 	npcs = {
@@ -7519,7 +7519,7 @@ local city: Types.City = {
 		windmill = { x = 420, z = -330, rot = 225 },
 		farms = {
 			{ x = 520, z = 250, rot = 200 },
-			{ x = -520, z = -250, rot = 40 },
+			{ x = -535, z = -250, rot = 40 },
 			{ x = 300, z = 500, rot = 180 },
 			{ x = -430, z = 420, rot = 135 },
 		},
@@ -7528,31 +7528,31 @@ local city: Types.City = {
 			{
 				gate = "east",
 				w = 12,
-				pts = { { 473, 60 }, { 524, 41 }, { 577, 51 } },
+				pts = { { 473, 60 }, { 495.9, 57.6 }, { 524, 41 }, { 577, 51 } },
 				bridge = { x = 480, z = 59, rot = 275, len = 22, w = 14 },
 			},
 			{
 				gate = "north",
 				w = 12,
-				pts = { { -413, -290 }, { -466, -298 }, { -508, -332 } },
+				pts = { { -413, -290 }, { -437.3, -301 }, { -466, -298 }, { -508, -332 } },
 				bridge = { x = -418.9, z = -293.2, rot = 67, len = 22, w = 14 },
 			},
 			{
 				gate = "west",
 				w = 12,
-				pts = { { -464, 45 }, { -514, 65 }, { -567, 57 } },
+				pts = { { -464, 45 }, { -490.8, 48 }, { -514, 65 }, { -567, 57 } },
 				bridge = { x = -470.9, z = 45.6, rot = 97, len = 22, w = 14 },
 			},
 			{
 				gate = "south",
 				w = 12,
-				pts = { { -64, 464 }, { -64, 518 }, { -91, 564 } },
+				pts = { { -64, 464 }, { -71, 489.7 }, { -64, 518 }, { -91, 564 } },
 				bridge = { x = -65.5, z = 470.5, rot = 164, len = 22, w = 14 },
 			},
 			{
 				gate = "southeast",
 				w = 6,
-				pts = { { 360, 340 }, { 408, 366 }, { 436, 412 } },
+				pts = { { 360, 340 }, { 379.8, 358.9 }, { 408, 366 }, { 436, 412 } },
 				bridge = { x = 365.4, z = 345, rot = 226, len = 22, w = 8 },
 			},
 		},

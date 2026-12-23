@@ -8474,3 +8474,231 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
 - Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
   rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.
+- 2026-12-23 miasto R21 A drzewa (gałąź `r21-do-gry`, czeka na ocenę właściciela): nowe drzewa i krzaki mają w `Data/Kit` osobną listę
+  `town`. Bierze ją tylko slot z polem `room` (studia do najbliższej ściany), a nadają je ogrody i Rynek. Lista `city` zostaje dla
+  farm, pól i lasu za murami, bo cały kwadrat miasta ma biom `city`. Łąki mają biom `grass` i klucza `city` nie używają.
+- 2026-12-23 miasto R21 A: szeroki dąb tylko od 6 studów od budynku, bliżej wąski; korona, która by weszła w ścianę, maleje do wolnego
+  miejsca (`KitPick`). Do importu stoją dotychczasowe drzewa (`fallback`), nie kule generatora.
+- 2026-12-23 miasto R21 B mosty: droga skręca dopiero 20 studów za środkiem mostu (przy Bramie Kupieckiej 16: dalej weszłaby w pole i wóz
+  straży). Pas siana przy północnej drodze jest o 6 studów krótszy, wpisany ręcznie w `Data/Farmland`: plik już przed R21 odbiegał od
+  wyniku `farmland_gen.luau`, pełne przeliczenie przestawiłoby pola w całej okolicy. Ten sam punkt jest w `city.outside.roads` i w
+  `Data/WorldWays`, bo teren maluje obie linie, a Go-to prowadzi po drugiej. Wilczy Wąwóz ma przez to o jeden punkt więcej
+  (indeksy w `Terrain/Passes` i wieży wąwozu przesunięte), a skały jego kanionu w Borze drgnęły o najwyżej 0,4 studa.
+- 2026-12-23 miasto R21 B: każdy most ma 2 światła na latarniach; bramy zostają bez ponownego importu, ich latarnie się nie przesuwają.
+- 2026-12-23 miasto R21 C: tablica i tabliczki Sali Sław zostają osobnymi częściami poza slotem pawilonu, więc teksty i posągi działają
+  bez zmian. `anchor` pawilonu to -4,79 (w `WPISY.md` znak był odwrotny). Donica zajmuje 6 x 6.
+
+- 2026-12-23 ruchy umiejętności (właściciel): bez rundy ocen, najlepszą z dwóch wersji wybiera krytyk, błędy zgłasza właściciel po grze.
+  Ruch = plik `Data/SkillKeys/<id>`; czasy zdarzeń (hit, release, land, loop, lock) bez zmian, więc balans się nie ruszył.
+- 2026-12-23 `Motion.run`: rzucanie w biegu zostawia nogi chodowi; sztandar wbija się przy prawej stopie (1,45; −0,6), nie w środku postaci.
+## 2026-12-23 kreator: głowa B (runda 1, wszystko 100)
+- Głowa B (2026-12-23): część Head zostaje (hitbox, klatka, zaczepy) i jest niewidoczna, gdy `Assets.FaceLooks.face_b_heads`
+  ma twarz z wyglądu, a `face_b_hair` choć jedną fryzurę; bez włosów zostaje cały stary wygląd (nikt nie jest łysy).
+  Zapisane id bez zmian.
+- Brak nowej fryzury = najbliższa nowa (`Data/HeadB.nearest`), potem dowolna nowa; brak brody = najbliższa albo żadna;
+  brak detalu = stary detal z `face_kit`. Kreator oferuje wtedy tylko fryzury, które mają nowy model.
+- Włosy pod nakryciem: `hair = "all" | "low" | "none"` w wpisie stroju (`Data/OutfitsB`), a dopóki go nie ma,
+  `HeadB.OUTFIT_HAIR`, potem `hood`. Stara fryzura (bez podziału) przy „low” znika, tak jak przy `hood`.
+- Ozdoba czubka głowy (`top`: opaska, pióro, diadem) nie jest rysowana pod nakryciem stroju B (tylko na nowej głowie).
+- Zarost skaluje się wszerz do szczęki (`HeadB.faces`: przód, góra, szerokość; generuje `eksport.py`). Kilkudniowy zarost ma siatkę na
+  każdą twarz (`beard_stubble_<twarz>`, `HeadB.PER_FACE`), nie jest przesuwany, a barwę niesie `SurfaceAppearance.Color`.
+- Brwi są w pliku głów (`face_b_heads`), żeby twarz była cała, zanim wejdzie zarost (`face_b_beards`, po ocenie rundy 2).
+- 2026-12-23 potwory (właściciel: „nie musisz mi tego dawać wszystkiego do oceny”): wersję ruchu wybiera krytyk, do gry idzie jedna na
+  potwora, bez wersji zapasowych w kodzie. Skład: `docs/zespol/potwory/WYBOR.md`.
+- Siedem modeli bez kości (ryś i lampart, królik, ropucha, bazyliszek, salamandra, bagienny wąż, ent) ma szkielety z
+  `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
+- Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
+- Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.
+- 2026-12-23 siła uderzenia (E00 P1–P4): cztery wagi ciosu w `Data/SkillJuice` są jedynym źródłem hitstopu, odchylenia, wstrząsu i zbliżenia kamery;
+  zatrzymuje się każdy trafiony cel najwyżej raz na 0,25 s, boss i zapowiedziany atak nigdy. Błysk ciosu ma kolor żywiołu (`HitFx.byElement`).
+- 2026-12-23 dźwięk umiejętności (E00 P5): Wojownik i Łowca brzmią bronią z ręki (świst 0,12 s przed ciosem, naciąg od 0, wystrzał, trafienie), czary
+  głosem od 0; gra `Vfx/SkillSounds`, czasy `Config.Sfx.skill`. Ogon tylko własnych ciężkich i popisowych, ogon stali to `vs_block` (`vs_hit_armor` pożycza interfejs).
+- 2026-12-23 nowe efekty: jedna umiejętność = `Data/SkillFx/<id>` + `Vfx/SkillFx/<id>` (brief `docs/zespol/animacje/BRIEF-EFEKTY.md`).
+- 2026-12-23 limit 200 lokalnych zmiennych Luau: `CombatFxController` go przekroczył i się nie kompilował; `tests/data.spec` kompiluje teraz cały `src`.
+
+## 2026-12-23 postac R10: podstawowe stroje klas na ciele B
+- `Data/ClassLooks` stroje klas mają `bodyB` (`baza_wojownik`, `baza_mag`, `baza_kaplan`, `baza_lowca`) obok `kit`: do wgrania
+  modeli, i przy braku choć jednej warstwy, zostaje dzisiejszy strój z klasycznym ubraniem i dodatkami z katalogu.
+- Na ciele B opis postaci nie bierze klasycznej koszuli i spodni ani dodatków zastąpionych strojem (`AvatarBuild.description`);
+  klucz wyglądu dostaje `|B<strój>`, więc przejście między strojami zawsze nakłada opis od nowa.
+- Figura poza Workspace (podglądy, aktorzy filmowi) dostaje przy zamianie ciała stawy (`BodyB.join`, `AnimationConstraint` między
+  zaczepami `*RigAttachment`): bez nich podgląd stał sztywno, a broń, oddech, gesty i pokaz ataku nie działały.
+- NPC zostają w zestawach `kit_*`: mają własne kolory, a stroje B są malowane. Posągi Sali Sławy też (pozy i podział na
+  marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
+- Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
+- Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.
+- 2026-12-23 bossy pomysly: przerywanie zaklęć solo `FEW[1].channel` 1,4 → 0,7 (tylko Requiem i Zero Absolutne); HP i ciosy solo bez zmian.
+  Odwraca regułę S134 „w pojedynkę nie do przerwania” (`S134.*.channel.solo`: teraz 3,5–4,5 s).
+- Zegar stania w miejscu stoi przy złotym kręgu na ziemi i gdy boss jest zachwiany, skuty albo leży. Kajdany wstrzymują następną fazę i lawę.
+- Telegrafy bossów idą do 240 studów (`Combat.bossFxRadius`). Cierń: serwer sprawdza 30 + 8 studów (`BossTuning.thorn`). „Szybki smok” 4,5 min.
+- Przelot smoka: `ResolveOpts.sweep` (część linii, każdy gracz raz). Między przelotami `Boss.CastNow("blizzard")`.
+- Kosze Vaelgratha: palą się 2 z 4 sąsiednich, co 10 s przejście (`BossTuning.braziers`).
+- Grimrok faza 3 bez tarczy: `Summon.drums` i `BossTuning.drums`; bęben milknie, gdy gracz do niego dobiegnie (bez uderzenia, żeby nie
+  robić z niego potwora).
+- Morvane: Żniwo Dusz od fazy 2 z sarkofagu bliższego celowi (`BossTuning.sarcophagi`), co 20 s zamiast 16.
+- 2026-12-23 bossy efekty: Własny efekt ataku bossa to pole `fx` w `Data/BossMotions` (albo `events` dla ciosów skryptu: `fury`,
+  `flightBreath`, `landing`); rysuje go `client/Vfx/BossFx`, a wspólne ładowanie, pociski, pierścienie i odłamki skał są
+  wtedy wyłączone. Przed ciosem unikalnym ubrany jest tylko brzeg strefy; telegraf i bezpieczny krąg zostają czyste.
+- 2026-12-23 bossy efekty: Szał (`a = "fury"`) ma pierwszy raz obraz, dźwięk ataku i wstrząs u każdego gracza w pobliżu.
+- 2026-12-23 bossy efekty: Budżet w `BossFx.LIMITS`, sprzątanie `BossFx.MAX_AFTER` = 3 s; pilnuje `tests/bossfx.spec.luau`.
+
+## 2026-12-23 miasto R22: skała zamkowa, ogrody, gospodarstwo (gałąź `r22-do-gry`, przed oceną)
+- Skała: 10 ścian `cliff` to 4 proste ciągi z 15 modułów (rozciąganie 0,94–1,10), narożnik na załamaniu i 6 końcach; kolizja to gładkie pudła
+  do lica skały. Do importu stoją dzisiejsze skały (`Structures.cliffs`).
+- Ogrody: krzewy, zegar i posąg tylko tam, gdzie zostają wolne koła i ławki; ogród ziół ma najwyżej 8 rabat (`Gardens.HERB_BEDS`),
+  najmniejsze zostają przy starych skrzynkach.
+- Stodoła z modelu tylko w mieście: na Łąkach zagrodę zastępuje model świata, a stodoły `FarmBuild` i `LandKit` to warsztaty 14–15 × 10. Ściany
+  i dach stodoły w mieście mają kolizję. Domy zagród biorą teraz slot domku (`city_cottage_02`, 9,6 × 12), wcześniej stały z klocków.
+- Zagroda północno-zachodnia przesunięta o 15 na zachód (−535, −250): stodoła stała na stoku wzgórza, 13 nad podwórzem.
+- Koło Kuźni kręci się odwrotnie niż inne koła, bo niewidoczna oś slotu jest obrócona o 180°; siatki do kręcenia wskazuje `Kit.SPIN`.
+- Kocioł stoi na (−240, 207,4), obrót 330: stopnie w stronę wolnego placu, 0,8 od muru tarasu, poza ulicą Leczniczą i schodami Apteki.
+- 2026-12-23 jaskinie R01 (właściciel: 100 za Kryjówkę, Kopiec, Mchy i skały): modele jaskiń idą paczkami po motywie (4 GLB zamiast
+  75). Miejsce i rozmiar każdej siatki są w danych (`Data/CaveModels`), więc skala i środek z importu nie mają znaczenia.
+- 2026-12-23 jaskinie R01: model stoi na serwerze, ozdoby `fine` stawia klient (na niskich detalach wcale). Kolizja to najwyżej 8
+  niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
+  światło; nowy kształt terenu trzech jaskiń działa od razu.
+- 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.
+
+## 2026-12-23 okno kreatora (runda kreator-R01, ocena 100)
+- „Nowy bohater” i „Wygląd” to jedno okno z tych samych części (`UI/Components/LookPicker`). Telefon ma ten sam wygląd co komputer,
+  tylko ciaśniejszy układ (uwaga właściciela do rundy 1).
+- Miniatury to warstwy z atlasu (`Data/LookTiles`: skóra, włosy i farba barwione osobno), nie okienka 3D: jedna lista ma do 16 kafli.
+  Bez wgranego atlasu kafel pokazuje nazwę.
+- Sylwetka to trzy suwaki (wzrost, budowa, głowa). Stare zapisane wartości zostają, dopóki gracz nie ruszy budowy albo nie wybierze
+  gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
+- Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
+- Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
+- 2026-12-23 bossy R06 (właściciel: 100 za sale Grimroka, Morvane, Azgora): sale idą mechanizmem jaskiń (`Data/CaveModels`), jedna
+  paczka na salę (`cave_pack_<boss>_01`), bez paczki skał. Potok `tools/kit/boss_halls.py`: jeden GLB sali cięty po slotach.
+- 2026-12-23 bossy R06: znaki walki to świecące elementy modelu (`HallSign`: skóry bębnów, rycerz na wieku i światło pod nim, zgaszona
+  lawa Paszczy i rozbłysłe runy Kajdan); bez paczki zostaje `ArenaSign`. Złoty krąg pod galerią stoi zawsze (pokazuje, dokąd biec).
+- 2026-12-23 bossy R06: sala Grimroka i Azgora wyższa niż 56 z karty (komin 70, Paszcza 78). Nisza pieca to (0, -116) r 50 zamiast
+  (0, -124), żeby skała domykała się w zapisanym terenie (±182); nisze sięgające areny nie mają falowania podłogi (`still`).
+- 2026-12-23 bossy R06: lawa fosy Azgora świeci samym terenem (`LavaMoat_*` z 14 lampami zastąpiony), żeby sala trzymała 10 lamp.
+- 2026-12-23 bossy ruchy (właściciel: ruchów nie ocenia, po krytyku prosto do gry): każdy boss ma styl w osobnym pliku
+  (`Data/{Grimrok,Morvane,Azgor,Vaelgrath,Hrimvald}Style`), `Data/BossStyles` to tylko rejestr. Chwile ciosów serwera bez zmian.
+- 2026-12-23 bossy ruchy: ruchy pisane pod zmierzoną broń i kości prawdziwych siatek (Grimrok: topór w lewej dłoni; Morvane nie ma berła);
+  zwykły wyvern zostaje przy swoim stylu.
+- 2026-12-23 bossy R06 (właściciel: 100 za Leże Vaelgratha): kosze sali to kosze walki (`sign = brazier`, `HallSign`): w burzy płomień i
+  krąg zamarzają, lampa gaśnie jasnością (`Enabled` pod ziemią należy do klienta), stary błysk, kula lodu i ognisko tylko bez paczki.
+- 2026-12-23 bossy R06: absyda czaszki to (0, -100) r 74 h 92 ze stromą ścianą (`ExtraRoom.edge` 3) zamiast (0, -104) r 70: szersza na
+  rogi, ta sama północna granica (-175 z zapisanych -184). `VaultIcicles` też zastąpione (wisiały w powietrzu nad półką).
+- 2026-12-23 bossy R06: przelot smoka zawraca 64 studów od środka (dotąd nawet 89, w żebrach i ścianie), zionięcie sięga brzegu posadzki
+  (74). Kolizja kosza ma 2,5 studa wysokości: gracz go omija, smok przechodzi nad nią jak nad dawnym ogniskiem.
+
+## 2026-12-23 miasto: płynność (gałąź miasto-plynnosc, pomiar statyczny bez Studio)
+- Kolizje budynków i mostów pokrywają tę samą bryłę mniejszą liczbą pudeł (15 995 → 8 497): żadnej dziury, a dołożone są tylko szpary do
+  1 studa szerokości albo do 2 studów wysokości między bryłami (`tools/kit/collide_merge.py`, sprawdza sam siebie). Świat poza miastem bez zmian.
+- Drobiazgi miasta (`Data/Kit.NEAR`: kwiaty, płoty, nagrobki, grządki, beczki, ławki) klient stawia w `Config.TownNearRadius` 80 / 140 / 240,
+  nie w 120 / 220 / 400. Drzewa, żywopłoty, latarnie i budynki zostają przy starych promieniach; inne mapy też.
+- Bez cienia: siatki leżące na innych (mech, sadza, zacieki, napisy: `Logic/KitShadow`) i krótsze niż 2 study w modelach `city_*`, grzbiety zboża
+  i bruzdy. Szyby, kwiaty i złocenia modeli, które kolidują same, już nie kolidują (`KitCollision.meshCollides`).
+- Budynki miasta niższe niż 30 studów i trzy niskie mosty nie są już `Persistent` (widać je do 512 studów). 56 posągów areny stawia klient w promieniu detali.
+- Budżet pilnuje `tests/townperf.spec.luau`; więcej = świadomie podniesiona liczba z powodem tutaj.
+## 2026-12-23 postac R11: trzy stare stroje na ciele B (Pan Chorągwi, Pogromca, Straż Świtu)
+- Id, źródło (sklep i oferta tygodnia) i posiadacze bez zmian; `outfit_warrior_bannerlord`, `outfit_cleric_inquisitor` i
+  `outfit_cleric_dawnguard` dostały `bodyB`, a zestaw `kit_*` zostaje zastępnikiem do wgrania modeli. Nazwy bez zmian (en „Slayer”).
+- Cena 600 za każdy (było 1200, 900, 1200); `Data/Cosmetics` to wygląd, nie balans, więc bez wpisu w `balance_reasons`.
+- „Nowy” strój w garderobie to ten z `bodyB` (`WardrobeShelf.isNew`), nie ten z id `outfit_b_*`: przerobione stare stoją wśród nowych.
+- Obraz przerobionego stroju to osobne pole `kosmetyki/<id>_b` (`UiArt.remadeOutfit`, `UiArtState.cosmetic`): do wgrania
+  arkusza kafelek pokazuje stary obraz. Nowy arkusz `ui_shop_09.png`, bo `ui_shop_08.png` jest już wgrany.
+- Chorągiew Pana Chorągwi: drzewce sztywne na UpperTorso, płótno z chwostami jako jedna część na kości `Banner` (zawias na poprzeczce).
+- 2026-12-23 jaskinie R02 (właściciel: 100 za Wilczą Norę, Kurhan i Kryptę): trzy nowe paczki, skały z R01 wspólne. Model z kolizją nigdy
+  nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
+- 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
+  Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.
+## 2026-12-23 miasto: lżejsze modele (gałąź `miasto-lzejsze`)
+- Nowy model ma nową nazwę (`_lt_01`) i stoi od razu po imporcie, do tego czasu stary: w slotach `fallback` (`Data/Kit`), dla areny pole
+  `lighter`, dla posągów w niszach `statueModels.<klasa>.small` (`Util/TownModels`). Osiem posągów przed bramami (8,6 studa) zostaje pełnych.
+- Żywopłot 774 → 446 trójkątów i 10 → 4 siatki (bez korzeni i sześciu liści pod nim); latarnia 766 → 453 i 5 → 4; posąg w niszy ok. 2470 →
+  500–805 (bez pleców, stoi w murze); arena 155,8 → 89,0 tys. i 29 → 24 siatki. Celów 350 (latarnia) i 60–70 tys. (arena) nie da się
+  dotrzymać bez zmiany sylwetki i łuków.
+- Przy okazji: posadzka podium areny leżała w płaszczyźnie kamienia pod nią (migotanie), cokół przejścia był odwrócony tyłem; w lżejszym poprawione.
+- Całe miasto: siatki 21 732 → 20 391, trójkąty 2,46 → 2,20 mln, stale u klienta 549 → 483 tys. Progi `townperf.spec` obniżone.
+
+## 2026-12-23 efekty umiejętności od nowa (właściciel: „wow, nie takie proste”, bez rund ocen)
+- Jedna umiejętność = jeden plik danych `Data/SkillFx/<id>` i jeden plik kawałków `Vfx/SkillFx/<id>`; stare `Sg<Klasa>`, `Lm*` i wpisy
+  `SkillVfx` usunięte. Każdy efekt ma jeden własny, duży kształt czytelny z kamery gry, zapowiedź, chwilę trafienia i ślad.
+- Czas trafień i obrażenia bez zmian. Budżet zdarzenia 16 emiterów / 8 wiązek / 3 światła / 4 obrazy, na telefonie sam główny kształt.
+- Pioruny tylko przez `Vfx/SkillBolt`. Kręgi z gwiazdą, trójkątem, krzyżem ani gładkie półksiężyce nie wchodzą do efektów umiejętności.
+- Umiejętność, która sama pokazuje cały czas działania, wyłącza ogólną aurę w `StatusAuras.own`. Krąg zasięgu (`Library.telegraph`)
+  jest o połowę słabszy i gaśnie po 0,3 s. Chorągiew Wojownika stoi obok postaci, obrócona z nią.
+## 2026-12-23 postac R11: barwniki na strojach B
+- 2026-12-23 postac barwniki na strojach B (R11): `SurfaceAppearance` z `AlphaMode.TintMask` (creator-docs
+  `art/modeling/surface-appearance.md`, „Tint mask”): `Color` mnoży tylko teksele z alfą. Skrypt gry może zmieniać `Color` i
+  `AlphaMode`, ale nie mapy (zapis `PluginSecurity`), więc mapa barwienia jest gotowym `SurfaceAppearance` w `Assets.BodyB`,
+  klonowanym na warstwy i części. Jedna nowa tekstura na strój; normal, metal i rough bez zmian. Bez barwnika strój
+  nosi swój pierwotny atlas.
+- Odrzucone: sam `Color` na obecnym atlasie (barwi też skórę, metal i haft, a ciemnej tkaniny nie rozjaśni), `EditableImage`
+  w grze (domyślnie wyłączone w opublikowanych grach, nie replikuje się z serwera, limit pamięci klienta), osobna tekstura na każdy barwnik
+  (26 × 20 plików).
+- Barwnik barwi tylko główną tkaninę swoim pierwszym kolorem; drugi kolor barwnika działa dalej tylko na strojach z zestawów.
+  Tkanina jest odrobinę mniej nasycona niż próbka (`OutfitDyes.SOFT`, `DEPTH`).
+- 2026-12-23 barwniki na strojach B, v2: barwnik ma na strojach B własny kolor (`dye.bodyB`, tabela `BODY_B_DYES`), bo widać tam tylko
+  jedną barwę i podobne `main` zlewały się ze sobą. `main` bez zmian, więc stare stroje wyglądają jak dotąd. Każde dwie barwy
+  dzieli co najmniej `OutfitDyes.APART` (12, `HairTint.distance`).
+- Jasne barwy: tkanina najwyżej 85% jasności ekranu (`TOP`), fałdy głębsze (`FOLD`), ciemniejszy brzeg tkaniny przy haftach (`RIM`).
+  Kurz na płaszczu Wędrowca bierze 35% barwy. Cztery stroje barwią też drugą tkaninę: Łowca Nocy (koszula pod kubrakiem), Zimowe
+  Święto (pikowany kaftan), Wydmowy Biegacz (kaftan, 75% barwy), Żelazny Lord (cała szata i spód peleryny).
+- Kółka barw przy podglądzie są na półce strojów: klik przymierza barwnik i pokazuje jego kartę. Reguły kupna i zakładania te same
+  co na półce barwników (liczy się strój noszony, serwer bez zmian).
+- 2026-12-23 barwniki na strojach B, v3 (krytyk 3,8): turban i kaftan Wydmowego Biegacza biorą barwę w całości i w tej samej
+  jasności. Zimowe Święto barwi tylko narzutę, pikowany płaszcz zostaje niebieski (farbowany ciemniej zlewał się albo szarzał).
+  Łowca Nocy: plamy na pelerynie mają połowę kontrastu, księżyc ma ciemniejszy obrys dookoła, granatowy szlak bez barwy.
+  Wędrowiec: w kurzu zostaje 40% barwy, czysty kurz tylko na ostatnich 5% materiału.
+- `BODY_B_DYES`: jaśniejsze Zaćmienie, Gwiezdny Blask i Złoto. Granat Nocy to `#101C4E` zamiast zamówionego `#1C2C5E`, bo ten leży za
+  blisko Lazuru (9,5) i Zmierzchu (10,3) przy progu 12.
+- Barwnik pokazuje się w kolorze stroju: na ciele B `bodyB`, poza tym `main` (`BodyB.dyeColor`; sklepy przez `UI/DyeLook` pytają o
+  noszony strój, garderoba o pokazany). Obrazek barwnika to butelka w kolorze `main`, więc na ciele B zastępuje go krążek barwy.
+- 2026-12-23 barwniki na strojach B w grze (v3 oceniona na 100): Złoto o 12% ciemniejsze (`#A4791A`), Gwiezdny Blask cieplejszy
+  (`#F8D47C`), Morska zieleń z karawany o 10° bardziej niebieska i jaśniejsza (`#2A7E84`; przy pełnych 15° była za blisko Zimowej Północy).
+  Wydmowy Biegacz: głębsze fałdy (`fold`, `calm` ponad 1) i domalowane fałdy na płasko malowanym dole kaftana (`pleats`), tylko w mapie barwienia.
+- Barwniki przyjmują też 4 stroje klas i 3 stroje R11. Barwi się: Rekrut peleryna, Adept płaszcz z kołnierzem, Nowicjusz szata, Gajowy
+  peleryna i spodnie, Pan Chorągwi chorągiew z tabardem i nogawicami, Pogromca pelerynka i podszewka, Straż Świtu tunika. Maska Straży obejmuje
+  hafty, więc jej tkaninę wybiera kolor z atlasu, tak jak w strojach R10 bez masek.
+- Garderoba pokazuje przymierzaną barwę od tyłu, gdy tkanina wisi na plecach (`OutfitDyes.back`: Zimowe Święto, Rekrut Straży).
+- Blokada barwników znika osobno dla każdego stroju (`BodyB.dyeMap`: jest mapa i ma teksturę); strój bez wpisu w `OutfitDyes.cloth` jest dozwolony.
+
+## 2026-12-23 postac R12: trzy stare stroje na ciele B (Wilcza Skóra, Czarnoksiężnik, Gwiezdny Mag)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_hunter_wolfpelt`, `outfit_mage_warlock` i `outfit_lc_wizard_star` dostały `bodyB`,
+  zestaw `kit_*` zostaje zastępnikiem do wgrania modeli (przepis z R11). Cena 500, 600, 600 (było 650, 900, 1300).
+- Ikony `<id>_b` w tym samym arkuszu `ui_shop_09.png` (nie miał jeszcze id): plik podmieniony, 6 pól, wgrywa się raz.
+- Włosy: Gwiezdny Mag tylko pod rondem (`hood`, `hair = "low"`), dwa pozostałe z gołą głową (`all`).
+
+## 2026-12-23 postac R12: ikony i barwniki trzech strojów
+- `ui_shop_09.png` wrócił do wersji z 3 polami R11, bo tę wgrał właściciel (id 118795682586240). Pola R12 są w `ui_shop_10.png` (bez id);
+  nowe ikony dochodzą do tego arkusza, dopóki nie ma id. Arkusza oddanego do wgrania nie podmienia się w miejscu.
+- Barwi się: Wilcza Skóra koszula i szarfa (szarfa ciemniejsza, inaczej zlewa się z koszulą), Czarnoksiężnik szata i rękawy, Gwiezdny Mag
+  szata, kołnierz i kapelusz. Na dwóch magach plamy tkaniny osłabione (`calm`), bo jasna barwa je wyciągała.
+
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy (gałąź `r23-do-gry`, przed oceną)
+- Nowe modele tylko w mieście (lista `city` w slotach `Data/Kit`), inne mapy zostają przy `common_*` i `grass_*`; te same modele są zapasem do importu.
+- Płot: przęsła `prop:fence<Rodzaj>` i `…B` na zmianę po indeksie. Ogrody i zagrody rysuje `Parts.fences`: słupek tylko na końcu ciągu i przy przerwie
+  (na rogu daje go następny bok), na równym gruncie przęsła do 8 studów (1,48×, tyle co dotąd najdłuższe). Losowania ogrodu bez zmian.
+- Głazy: pole klocka `only` (`"plain"` / `"model"`): do importu koliduje dzisiejsza bryła, po imporcie pochylone bloki z `Props.BOULDER_BOXES`,
+  nigdy obie naraz; bloki obracają się ze slotem.
+- Drogowskaz w mieście: model `city_signpost_04` i jeden niewidzialny słup w środku; inne mapy mają dalej dwa.
+- Trzciny (32 kępy) i lilie (11) stoją z listy `Data/Town/shore`, tylko przy niskim brzegu; bez cienia i kolizji.
+- R23 ocenione 100 / 100 i w grze. Próg trójkątów całego miasta 2,36 → 2,42 mln (płoty i kwiaty liczyły się dotąd jako 0); z dziesięciu miejsc łąki dwa zostają trawą (1122 → 837 kęp, nowe są pełniejsze), a luźna główka
+  kwiatu należy do kępy. Wóz, stóg i drogowskaz mają promień dużych rzeczy, reszta `Kit.NEAR`.
+
+## 2026-12-23 miasto: lżejsze domy (gałąź `miasto-lzejsze-domy`)
+- Siedem domów ma nowe modele `city_*_lt_01`: 8 siatek (warsztat), 10 (chata, patrycjusz, narożny, wąska) i 11 (dwie kamienice)
+  zamiast 14, trójkąty −11 do −19%. Celu 6–8 siatek i −20% nie da się dotrzymać bez zmiany wyglądu: jedna siatka = jeden kolor, więc zieleń,
+  kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
+- Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
+- W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.
+- 2026-12-23 jaskinie R03 (właściciel: 3 × 100): Kopalnia, Leże i Kuźnia to trzy osobne commity; jedną można cofnąć
+  bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
+- 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
+- 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
+  wychodzić z komina nowego modelu.
+
+## 2026-12-23 postac R13: trzy stare stroje na ciele B (Druid Jesieni, Cień, Hrabia)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_mage_autumn`, `outfit_lc_shade_night` i `outfit_lc_tailcoat_count` dostały `bodyB`,
+  dawny wygląd zostaje zastępnikiem do wgrania modeli. Cena 500 za każdy (było 1000, 1200, 1200).
+- Włosy: Cień chowa całą fryzurę (`hood`, `hair = "none"`), Druid i Hrabia z gołą głową (`all`).
+- Końce szala Cienia bujają się mniej niż inne (do ok. 20 stopni), bo broń na plecach zaczyna się 0,1 za nimi.
+- Liście Druida są jednostronne: `sort_imports.luau` włącza `DoubleSided` na każdej warstwie i w `kb_*`.
+- Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
+  arkusz czeka na 3 ostatnie stroje.

@@ -15,6 +15,7 @@ local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local KitPick = require(ReplicatedStorage.Shared.Logic.KitPick)
 local KitSeat = require(ReplicatedStorage.Shared.Logic.KitSeat)
+local KitShadow = require(ReplicatedStorage.Shared.Logic.KitShadow)
 local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 
@@ -30,6 +31,7 @@ export type Slot = {
 	ry: number?, -- 2026-12-08: a prop's frame turn (Blueprint.beginProp)
 	fx: boolean?,
 	tilt: number?, -- miasto R19: degrees about the slot's local Z (a ramp's paving on its slope)
+	room: number?, -- miasto R21: studs to the nearest building (a tree or a bush inside the city's walls)
 }
 export type Placement = {
 	template: Model,
@@ -144,6 +146,16 @@ function KitAssets.paintNamed(
 	end
 end
 
+-- The mesh's own name in an import: the part's, or that of the "<piece>_Node" Model round it.
+function KitAssets.meshName(part: Instance): string
+	local name = clean(part.Name)
+	local holder = part.Parent
+	if not string.find(name, "__", 1, true) and holder and holder:IsA("Model") then
+		return clean(holder.Name)
+	end
+	return name
+end
+
 local function folder(): Instance?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	return assets and assets:FindFirstChild("Kit")
@@ -211,11 +223,34 @@ local function prepare(name: string): Template?
 	-- 2026-12-16: a Blender kit model coloured by its mesh names (tools/kit/town_models.py --kit)
 	local look = KitColors[name]
 	if look then
-		KitAssets.paintNamed(model, look)
+		KitAssets.paintNamed(model, look, nil, Kit.TRANSPARENT)
 	end
 	local box, size = model:GetBoundingBox()
 	model.WorldPivot = CFrame.new(box.Position - Vector3.new(0, size.Y / 2, 0))
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	-- 2026-12-23 (miasto-plynnosc), the city's Blender models only: the skins over other meshes cast no shadow
+	-- (Logic/KitShadow), and the unseen marker cube goes once the box is measured (a part less in every placed model),
+	-- unless it reaches past the model (a flat paving: Util/BlueprintBuild.fitCollision reads the box again)
+	if string.sub(name, 1, 5) == "city_" then
+		for _, d in model:GetDescendants() do
+			if not d:IsA("BasePart") then
+				continue
+			elseif KitAssets.isMarker(d) then
+				local holder = d.Parent
+				if model.PrimaryPart ~= d then
+					d.Parent = nil
+					local _, without = model:GetBoundingBox()
+					if (without - size).Magnitude > 0.01 then
+						d.Parent = holder
+					else
+						d:Destroy()
+					end
+				end
+			elseif not KitShadow.casts(KitAssets.meshName(d)) then
+				d.CastShadow = false
+			end
+		end
+	end
 	local t: Template =
 		{ model = model, height = size.Y, width = math.max(size.X, size.Z), sizeX = size.X, sizeZ = size.Z }
 	templates[name] = t
@@ -245,22 +280,23 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 	end
 	return function(slot: Slot, base: CFrame): Placement?
 		local foot = base * Vector3.new(slot.p[1], slot.p[2], slot.p[3])
-		local picked = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s, slot.x)
+		local picked = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s, slot.x, slot.room)
 		if not picked then
 			return nil
 		end
 		local choice: KitPick.Choice = picked
 		local t = prepare(choice.variant.model)
-		local fallback = choice.variant.fallback
-		if not t and fallback then
+		while not t and choice.variant.fallback do
 			-- 2026-12-18 (miasto R10): the model this variant replaced, while the new one is not imported; 2026-12-22
-			-- (miasto R12, the gate tower): at its own scale against the variant's (1 for the houses)
+			-- (miasto R12, the gate tower): at its own scale against the variant's (1 for the houses); 2026-12-23: a
+			-- replaced one may have replaced another (the lighter houses)
+			local fallback = choice.variant.fallback :: Kit.Variant
 			t = prepare(fallback.model)
 			choice = {
 				variant = fallback,
 				fit = choice.fit,
 				size = choice.size * fallback.scale[1] / choice.variant.scale[1],
-				yaw = fallback.turn or 0,
+				yaw = if fallback.yaw then choice.yaw else fallback.turn or 0,
 				sink = fallback.sink or 0,
 			}
 		end
@@ -600,6 +636,14 @@ function KitAssets.place(placement: Placement, parent: Instance): Model
 	if placement.extent * placement.scale < Config.Kit.shadowMin then
 		for _, d in model:GetDescendants() do
 			if d:IsA("BasePart") then
+				d.CastShadow = false
+			end
+		end
+	end
+	-- miasto-plynnosc: nor do the meshes of a city model smaller than the generator's own parts that cast none
+	if string.sub(placement.template.Name, 1, 5) == "city_" then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and math.max(d.Size.X, d.Size.Y, d.Size.Z) < KitShadow.MIN_SIDE then
 				d.CastShadow = false
 			end
 		end

@@ -1,0 +1,159 @@
+{
+ "id": "animacje-R26",
+ "tytul": "Deszcz meteorów, tarcza many, lodowa kula i święty wybuch",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.meteorStorm",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Deszcz Meteorów",
+   "opis": "A: rozrywa niebo wielkim X całego ciała i ściąga trzy skały w różne strony. B: sam spada jak pierwszy meteor, ląduje pięścią przy ziemi i bije jeszcze dwa razy.",
+   "zmiana": "Seria uderzeń pokazuje, że meteorów jest wiele.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteorStorm@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteorStorm@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteorStorm.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteorStorm@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/meteorStorm@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.manaShield",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Tarcza Many",
+   "opis": "A: dłonią maluje przed sobą owal zasłony i odchyla się za nią. B: zbiera się w sobie z pochyloną głową, broń stoi pionowo jak oś osłony.",
+   "zmiana": "Widać, że osłona dotyczy samego maga. Dotąd wyglądało to jak przywołanie z nieba.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/manaShield@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/manaShield@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/manaShield.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/manaShield@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/manaShield@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.frozenOrb",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Lodowa Kula",
+   "opis": "A: toczy kulę po lodzie jak kręglarz. B: zmiata ją bronią nisko nad ziemią jak hokeista.",
+   "zmiana": "Został pomysł toczenia, doszedł zamach i praca nóg.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frozenOrb@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frozenOrb@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frozenOrb.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frozenOrb@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frozenOrb@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.holyNova",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Święty Wybuch",
+   "opis": "A: zwija się w powietrzu i wybucha w gwiazdę nad ziemią. B: zgina się nad światłem przy sercu, a potem dwa razy otwiera pierś, za drugim razem szerzej.",
+   "zmiana": "Wybuch idzie z całego ciała, a buława nie przecina już głowy.",
+   "gdzie": "Buława.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyNova@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyNova@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/holyNova.mp4"
+    }
+   ]
+  }
+ ]
+}

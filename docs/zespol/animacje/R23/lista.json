@@ -1,0 +1,72 @@
+{
+ "id": "animacje-R23",
+ "tytul": "Ogień, lanca, tupnięcie i wskrzeszenie",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "immolate",
+   "dzial": "Mag",
+   "tytul": "Spopielenie",
+   "opis": "A: przysiada, oburącz wyrywa z ziemi słup ognia i zbija go z powrotem w dół. B: staje bokiem, dłonią kreśli pion od ziemi ponad głowę i zamyka go pięścią jak pieczęcią.",
+   "zmiana": "To teraz cios kończący z dwoma wyraźnymi momentami: ogień i wyrok.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "lightningLance",
+   "dzial": "Mag",
+   "tytul": "Lanca Błyskawic",
+   "opis": "A: sam staje się lancą, w jednej długiej linii na jednej nodze. B: opiera dłoń o ziemię, a prąd wychodzi z broni prosto w cel.",
+   "zmiana": "Broń leci czubkiem w cel. Dotąd leciała tyłem.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "warStomp",
+   "dzial": "Wojownik",
+   "tytul": "Tupnięcie",
+   "opis": "A: kładzie miecz na karku jak jarzmo, unosi kolano i tupie całym ciężarem. B: robi wysoki wymach nogą w bok i bije stopą w ziemię, a miecz staje pionowo.",
+   "zmiana": "Widać, która noga tupie, a stopy nie wchodzą już pod ziemię.",
+   "gdzie": "Miecz dwuręczny.",
+   "dodatki": []
+  },
+  {
+   "id": "resurrection",
+   "dzial": "Kapłan",
+   "tytul": "Wskrzeszenie",
+   "opis": "A: podaje poległemu rękę i ciągnie go z ziemi całym ciałem. B: wsuwa pod niego obie ręce i dźwiga na nogi.",
+   "zmiana": "Widać wysiłek i podnoszenie. Dotąd była dwa razy ta sama poza z rękami w górze.",
+   "gdzie": "Buława, osobne filmy z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  }
+ ]
+}

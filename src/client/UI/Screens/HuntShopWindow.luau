@@ -11,11 +11,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Data = require(ReplicatedStorage.Shared.Data.HuntShop)
+local DyeLook = require(script.Parent.Parent.DyeLook)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HuntShop = require(ReplicatedStorage.Shared.Logic.HuntShop)
 local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
@@ -32,7 +32,6 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Trophies = require(ReplicatedStorage.Shared.Logic.Trophies)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -56,7 +55,8 @@ local function entryName(use: Use, entry: Data.Entry, level: number, classId: st
 	return if def then Text.get(use, def.nameKey) else entry.id
 end
 
--- The card's icon: the granted item's slot (its tooltip with the stats), a chest in its rarity's colour, a cosmetic.
+-- The card's icon: the granted item's slot (its tooltip with the stats), a chest in its rarity's colour, a cosmetic (a
+-- dye in the colour it has on the worn outfit: UI/DyeLook).
 local function entryIcon(
 	entry: Data.Entry,
 	level: number,
@@ -82,13 +82,7 @@ local function entryIcon(
 				TextColor3 = ItemText.rarityName(rarity, "paper"),
 			})
 		end
-		local def = Cosmetics.get(entry.id)
-		return ArtIcon(s, {
-			Key = UiArt.cosmetic(entry.id),
-			Glyph = if def then def.icon else "?",
-			GlyphColor = if def then Theme.readable(def.color, "paper") else Theme.Paper.Text,
-			Size = UDim2.fromOffset(size, size),
-		})
+		return DyeLook.icon(s, assert(Cosmetics.get(entry.id)), size)
 	end
 end
 

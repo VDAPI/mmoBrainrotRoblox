@@ -31,6 +31,7 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Details = require(script.Parent.Parent.Components.Details)
 local Device = require(script.Parent.Parent.Device)
+local DyeLook = require(script.Parent.Parent.DyeLook)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
@@ -144,15 +145,28 @@ local function rewardIcon(scope: Scope, reward: Reward, dim: Fusion.UsedAs<numbe
 		})
 	elseif reward.kind == "cosmetic" and reward.id then
 		local def = Cosmetics.get(reward.id)
-		local key = UiArt.cosmetic(reward.id)
+		local key: Fusion.UsedAs<string?> = if def and def.dye
+			then scope:Computed(function(use): string?
+				return DyeLook.art(use, def)
+			end)
+			else UiArt.cosmetic(reward.id)
 		return scope:New("TextLabel")({
 			Position = props.Position,
 			AnchorPoint = props.AnchorPoint,
 			Size = UDim2.fromOffset(icon, icon),
-			BackgroundColor3 = if def then Theme.tint(def.color) else Theme.Paper.Sunken,
+			-- a dye in the colour it has on the worn outfit (UI/DyeLook)
+			BackgroundColor3 = if not def
+				then Theme.Paper.Sunken
+				elseif def.dye then scope:Computed(function(use): Color3
+					return Theme.tint(DyeLook.color(use, def))
+				end)
+				else Theme.tint(def.color),
 			BackgroundTransparency = dim,
 			Text = scope:Computed(function(use): string
-				return if UiArtState.ready(use, key) or not def then "" else def.icon
+				if not def or UiArtState.ready(use, use(key)) then
+					return ""
+				end
+				return if def.dye and DyeLook.worn(use) then "" else def.icon
 			end),
 			TextScaled = true,
 			FontFace = Theme.Fonts.BodyBold,

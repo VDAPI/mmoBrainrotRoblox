@@ -1,0 +1,38 @@
+{
+ "warrior": {
+  "model": "city_arenawarrior_lt_01",
+  "height": 13.37,
+  "centre": [
+   -0.87,
+   0.12,
+   0.0
+  ]
+ },
+ "mage": {
+  "model": "city_arenamage_lt_01",
+  "height": 12.54,
+  "centre": [
+   0.26,
+   -0.02,
+   0.0
+  ]
+ },
+ "hunter": {
+  "model": "city_arenahunter_lt_01",
+  "height": 9.81,
+  "centre": [
+   0.66,
+   0.55,
+   0.0
+  ]
+ },
+ "cleric": {
+  "model": "city_arenacleric_lt_01",
+  "height": 11.83,
+  "centre": [
+   0.15,
+   -0.81,
+   -0.1
+  ]
+ }
+}

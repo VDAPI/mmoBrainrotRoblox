@@ -29,6 +29,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArenaSign = require(script.Parent.ArenaSign)
 local BossFeats = require(ReplicatedStorage.Shared.Logic.BossFeats)
 local BossMechanics = require(ReplicatedStorage.Shared.Logic.BossMechanics)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
@@ -103,6 +104,10 @@ export type Script = {
 	stats: ((boss: any) -> { [string]: number })?,
 	-- lochy-R01: a summon wave rose (`helpers` = its monsters, `summon` = its Data/Bosses entry)
 	onSummon: ((boss: any, summon: Bosses.Summon, helpers: { any }) -> ())?,
+	-- bossy.pomysly B5: the script delivers this attack itself (true = done; the boss stands for its windup)
+	onCast: ((boss: any, attack: Bosses.Attack, ability: any) -> boolean)?,
+	-- bossy.pomysly B4: whether a helper may rise at `anchor` now (Grimrok's drums); nil = always
+	calls: ((boss: any, anchor: { number }) -> boolean)?,
 }
 
 export type Boss = typeof(setmetatable(
@@ -138,6 +143,9 @@ export type Boss = typeof(setmetatable(
 		furyPulses: number,
 		nextFury: number,
 		still: { [Player]: { at: Vector3, since: number } },
+		phaseHeldUntil: number, -- bossy.pomysly A9: the next phase (and its shield) waits for it (Azgor's Chains)
+		stillStep: number, -- the last tick of the standing clocks
+		splitUntil: number, -- the golden circle on the ground lands then (os.clock)
 		-- audit lochy 2026-12-15: channels cast and broken (Logic/BossFeats)
 		channels: number,
 		broken: number,
@@ -240,6 +248,9 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		furyPulses = 0,
 		nextFury = 0,
 		still = {},
+		phaseHeldUntil = 0,
+		stillStep = os.clock(),
+		splitUntil = 0,
 		channels = 0,
 		broken = 0,
 		taught = {},
@@ -331,6 +342,9 @@ local function spawnSummons(self: Boss, summon: Bosses.Summon)
 	for i = 1, count do
 		local at: CFrame
 		local anchor = anchors and anchors[(i - 1) % #anchors + 1]
+		if anchor and summon.drums and self.script.calls and not self.script.calls(self, anchor) then
+			continue
+		end
 		if anchor then
 			-- lochy-R01: in front of its anchor (16 studs towards the centre), facing the arena
 			local offset = Vector3.new(anchor[1], 0, anchor[2])
@@ -359,6 +373,9 @@ local function spawnSummons(self: Boss, summon: Bosses.Summon)
 		self.monster.model:SetAttribute("Shielded", true)
 		holdStill(self, true)
 		teach(self, "shield")
+	end
+	if summon.drums then
+		teach(self, "drums")
 	end
 	if self.script.onSummon and #helpers > 0 then
 		self.script.onSummon(self, summon, helpers)
@@ -720,24 +737,6 @@ local LINGER_TICK = 1
 local LINGER_INSIDE = { poison = "#6FAE4E", fire = "#E8862A", ice = "#9FD4F0", lightning = "#C9B8FF" }
 local LINGER_RIM = "#F08A24"
 
-local function disc(radius: number, at: Vector3, color: string, transparency: number): Part
-	local part = Instance.new("Part")
-	part.Name = "BossLinger"
-	part.Shape = Enum.PartType.Cylinder
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.CastShadow = false
-	part.Material = Enum.Material.Neon
-	part.Color = Color3.fromHex(color)
-	part.Transparency = transparency
-	part.Size = Vector3.new(0.2, radius * 2, radius * 2)
-	part.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90))
-	part.Parent = workspace
-	return part
-end
-
 local function startLinger(self: Boss, attack: Bosses.Attack, area: CFrame)
 	local seconds = attack.linger
 	local damage = ((BossTuning.hazards :: any)[self.def.id] or {})[attack.id]
@@ -748,8 +747,9 @@ local function startLinger(self: Boss, attack: Bosses.Attack, area: CFrame)
 	-- bossy.walka: tops at 0.13 / 0.17: over a hall's floor pattern (0.1), under the filled telegraphs (0.26 and up)
 	local at = area.Position + Vector3.new(0, 0.03, 0)
 	local parts: { Instance } = {
-		disc(radius, at, LINGER_RIM, 0.35),
-		disc(
+		ArenaSign.disc("BossLinger", radius, at, LINGER_RIM, 0.35),
+		ArenaSign.disc(
+			"BossLinger",
 			radius - 0.8,
 			at + Vector3.new(0, 0.04, 0),
 			LINGER_INSIDE[attack.element or ""] or LINGER_INSIDE.poison,
@@ -854,6 +854,9 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 		monster.castArea = nil
 		monster.humanoid:MoveTo(monster.root.Position)
 	end
+	if self.script.onCast and self.script.onCast(self, attack, ability) then
+		return
+	end
 	-- S134: the mark and the channel have their own flow (Step resolves them)
 	if attack.mechanic == "mark" and attack.mark then
 		startMark(self, attack, ability)
@@ -884,6 +887,7 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 	end
 	local opts = teleOpts(attack)
 	if attack.mechanic == "split" then
+		self.splitUntil = os.clock() + attack.windup
 		self.services.announce("boss.mechanic.split.hint", nil)
 	end
 	local areas = {}
@@ -932,6 +936,16 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 			)
 		end
 	end)
+end
+
+-- bossy.pomysly B3: casts one of the boss's own attacks now, outside the schedule (a script that holds the boss keeps
+-- holding it).
+function Boss.CastNow(self: Boss, attackId: string)
+	for _, attack in self.def.attacks do
+		if attack.id == attackId then
+			cast(self, attack, true)
+		end
+	end
 end
 
 -- A BossTuning.extra entry as a Data/Bosses attack aimed at a random fighter (the id is the look's attack id).
@@ -1089,11 +1103,16 @@ end
 
 -- Owner 2026-12-09 (Data/Bosses.STILL): a fighter who has stood within `radius` of one spot for `seconds` gets a
 -- circle under its feet (a big blow to dodge); then its clock starts again after the windup. Not the world boss.
+-- The clocks stop while the game itself asks to stand: a golden circle on the ground, a staggered, chained or fallen
+-- boss to beat (bossy.pomysly A3).
 stepStill = function(self: Boss, now: number)
 	if self.def.world then
 		return
 	end
 	local spec = Bosses.STILL
+	local dt = now - self.stillStep
+	self.stillStep = now
+	local paused = now < self.splitUntil or self.monster.model:GetAttribute("Staggered") == true
 	local fighters = self.services.fighters()
 	for player in self.still do
 		if not table.find(fighters, player) then
@@ -1109,6 +1128,8 @@ stepStill = function(self: Boss, now: number)
 		local flat = if entry then Vector3.new(p.X - entry.at.X, 0, p.Z - entry.at.Z).Magnitude else math.huge
 		if not entry or flat > spec.radius then
 			self.still[player] = { at = p, since = now }
+		elseif paused then
+			entry.since += dt
 		elseif now - entry.since >= spec.seconds then
 			self.still[player] = { at = p, since = now + spec.windup }
 			local attack = {
@@ -1157,7 +1178,7 @@ function Boss.Step(self: Boss, now: number)
 	end
 	-- Phase by HP
 	local phase = BossScaling.phaseFor(self:HpFraction(), self.def.phases)
-	if phase > self.phase then
+	if phase > self.phase and now >= self.phaseHeldUntil then
 		for p = self.phase + 1, phase do
 			self:SetPhase(p)
 		end

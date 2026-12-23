@@ -1,0 +1,148 @@
+{
+  "rzecz": "postac.gwiezdny_mag",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 936,
+    "L2_Szata": 3520,
+    "L3_Kolnierz": 1882,
+    "L5_Pas": 1764,
+    "L6_Buty": 892,
+    "L7_Kapelusz": 1485
+  },
+  "trojkaty_razem": 10479,
+  "limity": {
+    "stroj": 12000,
+    "cel": "9000-11000",
+    "warstwa": 4000,
+    "ozdoba_glowy": 1500
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "szaroblekitna tunika, lniane mankiety, spodnie",
+    "L2_Szata": "granatowa szata (rozcieta z przodu), rekawy, szerokie dzwony z haftem w romby",
+    "L3_Kolnierz": "kolnierz wyciety w gwiezdne zeby, stojka, zapinka-ksiezyc, guziki-ksiezyce",
+    "L5_Pas": "rdzawa szarfa, pas z klamra-ksiezycem, astrolabium na lancuszku, zwoj, sakiewka z gwiezdnym pylem",
+    "L6_Buty": "sznurowane buty z guzami-ksiezycami",
+    "L7_Kapelusz": "kapelusz (sztywna ozdoba glowy, wagi Head)"
+  },
+  "materialy": {
+    "welna granatowa (barwiona)": "#2B345C",
+    "filc kapelusza (barwiony)": "#293156",
+    "haft kremowo-zloty": [
+      "#C0AC7C",
+      "#C39A4C"
+    ],
+    "len szaroblekitny": "#69738C",
+    "rdzawa szarfa": "#93452F",
+    "skora": [
+      "#4A3427",
+      "#6E523B"
+    ],
+    "mosiadz": "#B08A4A",
+    "papier": "#CDBC92"
+  },
+  "akcesoria": [
+    "klamra kapelusza z ksiezycem",
+    "wezel i konce wstegi",
+    "cyrkiel",
+    "zlozona mapka",
+    "gwiazda na lancuszku przy czubie",
+    "zapinka-ksiezyc",
+    "6 guzikow-ksiezycow",
+    "astrolabium",
+    "zwoj z pieczecia",
+    "sakiewka z gwiezdnym pylem",
+    "szarfa z fredzlami",
+    "laty"
+  ],
+  "neon": "brak",
+  "pointlight": "brak",
+  "kosci_dodatkowe": "brak",
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "wykorzystanie_atlasu": 0.85
+  },
+  "gestosc_px_na_stud": 92.3,
+  "szerokosci_studs": {
+    "barki": 2.671,
+    "talia": 2.8,
+    "dol": 2.566
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.468,
+    "talia": 1.539,
+    "dol": 2.566
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, bieg",
+    "rest": 0,
+    "walk": 0,
+    "run": 0,
+    "elementy": {}
+  },
+  "warstwa_w_warstwie": {
+    "metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych); run2 = drugi krok biegu",
+    "rest": 197,
+    "walk": 160,
+    "run": 211,
+    "run2": 250,
+    "pary": {
+      "rest:bell_Leftxrobe_body": 8,
+      "rest:bell_Leftxsash": 18,
+      "rest:bell_Rightxrobe_body": 8,
+      "rest:bell_Rightxsash": 18,
+      "rest:cuff_Leftxrobe_body": 4,
+      "rest:cuff_Leftxrobe_skirt": 16,
+      "rest:cuff_Leftxsash": 10,
+      "rest:cuff_Rightxrobe_body": 4,
+      "rest:cuff_Rightxrobe_skirt": 14,
+      "rest:cuff_Rightxsash": 10,
+      "rest:robe_skirtxsleeve_in_Left": 26,
+      "rest:robe_skirtxsleeve_in_Right": 27,
+      "rest:robe_skirtxtunic_front": 14,
+      "rest:sashxsleeve_in_Left": 10,
+      "rest:sashxsleeve_in_Right": 10,
+      "walk:astro_limbxrobe_skirt": 26,
+      "walk:astro_limbxtunic_front": 5,
+      "walk:boot_cuff_Leftxrobe_skirt": 18,
+      "walk:boot_cuff_Rightxrobe_skirt": 17,
+      "walk:boot_shaft_Rightxrobe_skirt": 18,
+      "walk:collarxsleeve_Left": 6,
+      "walk:robe_skirtxtrousers_Right": 14,
+      "walk:robe_skirtxtunic_front": 56,
+      "run:astro_limbxrobe_skirt": 31,
+      "run:astro_limbxtunic_front": 4,
+      "run:boot_cuff_Leftxrobe_skirt": 9,
+      "run:boot_cuff_Rightxrobe_skirt": 23,
+      "run:boot_shaft_Leftxrobe_skirt": 12,
+      "run:boot_shaft_Rightxrobe_skirt": 8,
+      "run:collarxsleeve_Left": 10,
+      "run:robe_skirtxtrousers_Left": 36,
+      "run:robe_skirtxtrousers_Right": 36,
+      "run:robe_skirtxtunic_front": 42,
+      "run2:bell_Leftxcollar": 8,
+      "run2:boot_cuff_Leftxrobe_skirt": 17,
+      "run2:boot_cuff_Rightxrobe_skirt": 9,
+      "run2:boot_shaft_Leftxrobe_skirt": 6,
+      "run2:boot_shaft_Rightxrobe_skirt": 19,
+      "run2:collarxsleeve_Right": 16,
+      "run2:pouchxrobe_skirt": 46,
+      "run2:pouchxtunic_front": 18,
+      "run2:robe_skirtxtrousers_Left": 32,
+      "run2:robe_skirtxtrousers_Right": 42,
+      "run2:robe_skirtxtunic_front": 37
+    }
+  },
+  "bron_na_plecach": {
+    "buzdygan:rest": 0.844,
+    "buzdygan:run": 0.844,
+    "kostur:rest": 0.916,
+    "kostur:run": 1.405,
+    "topor:rest": 0.901,
+    "topor:run": 0.901
+  }
+}

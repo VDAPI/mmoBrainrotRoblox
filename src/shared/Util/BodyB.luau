@@ -4,7 +4,8 @@
 -- body_b.fbx from tools/postac/roblox_b.py, sorted by tools/studio/sort_imports.luau): 15 MeshParts, each with its
 -- WrapTarget cage (layered clothing fits on it) and its attachments. A live character gets the parts through
 -- Humanoid:ReplaceBodyPartR15 (Roblox scales them with the body sliders and joins them by their rig attachments), then
--- a HipHeight measured down its legs; a preview figure (anchored, outside the Workspace) gets them placed by hand.
+-- a HipHeight measured down its legs; a figure outside the Workspace (a preview, a film actor before it is placed)
+-- gets them placed by hand and joined by their rig attachments (R10: Anim/PreviewRig poses it like any other).
 -- The head is never swapped (the block head keeps the faces and the hair). Every block part taken off is kept per
 -- model, so the look can go back to the block body; a model without them takes the mannequin's. Without the asset
 -- (or a part of it) nothing is swapped. Looks only.
@@ -13,6 +14,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local BodyLooks = require("../Data/BodyLooks")
+local OutfitDye = require("../Logic/OutfitDye")
+local OutfitDyes = require("../Data/OutfitDyes")
 local OutfitsB = require("../Data/OutfitsB")
 
 local BodyB = {}
@@ -68,6 +71,26 @@ local LEG_CHAIN = {
 		"LeftFoot",
 		"LeftAnkle",
 	},
+}
+
+-- R10: the joints of a figure outside the Workspace, from the root outwards (each held by its child part, named as
+-- Roblox names them: Anim/JointPose.NAMES)
+local RIG: { { joint: string, from: string, to: string, at: string } } = {
+	{ joint = "Root", from = "HumanoidRootPart", to = "LowerTorso", at = "RootRigAttachment" },
+	{ joint = "Waist", from = "LowerTorso", to = "UpperTorso", at = "WaistRigAttachment" },
+	{ joint = "Neck", from = "UpperTorso", to = "Head", at = "NeckRigAttachment" },
+	{ joint = "LeftShoulder", from = "UpperTorso", to = "LeftUpperArm", at = "LeftShoulderRigAttachment" },
+	{ joint = "LeftElbow", from = "LeftUpperArm", to = "LeftLowerArm", at = "LeftElbowRigAttachment" },
+	{ joint = "LeftWrist", from = "LeftLowerArm", to = "LeftHand", at = "LeftWristRigAttachment" },
+	{ joint = "RightShoulder", from = "UpperTorso", to = "RightUpperArm", at = "RightShoulderRigAttachment" },
+	{ joint = "RightElbow", from = "RightUpperArm", to = "RightLowerArm", at = "RightElbowRigAttachment" },
+	{ joint = "RightWrist", from = "RightLowerArm", to = "RightHand", at = "RightWristRigAttachment" },
+	{ joint = "LeftHip", from = "LowerTorso", to = "LeftUpperLeg", at = "LeftHipRigAttachment" },
+	{ joint = "LeftKnee", from = "LeftUpperLeg", to = "LeftLowerLeg", at = "LeftKneeRigAttachment" },
+	{ joint = "LeftAnkle", from = "LeftLowerLeg", to = "LeftFoot", at = "LeftAnkleRigAttachment" },
+	{ joint = "RightHip", from = "LowerTorso", to = "RightUpperLeg", at = "RightHipRigAttachment" },
+	{ joint = "RightKnee", from = "RightUpperLeg", to = "RightLowerLeg", at = "RightKneeRigAttachment" },
+	{ joint = "RightAnkle", from = "RightLowerLeg", to = "RightFoot", at = "RightAnkleRigAttachment" },
 }
 
 local warned: { [string]: boolean } = {}
@@ -155,10 +178,46 @@ function BodyB.ready(outfit: string?): boolean
 	return true
 end
 
--- Whether a dye shows on a look: the body B outfit's colours are painted in its textures, so a dye does nothing there.
--- Until the outfit is in the place its kit stands in, and a kit takes every dye (as does a look without a body B one).
+-- The dye map of a body B outfit (Data/OutfitDyes): the SurfaceAppearance Assets.BodyB.dye_<outfit>, nil until it is in
+-- the place, and for one without its picture (the cloth would be drawn plain white).
+function BodyB.dyeMap(outfit: string?): SurfaceAppearance?
+	local f = if outfit then folder() else nil
+	local map = f and f:FindFirstChild(OutfitDyes.PREFIX .. outfit :: string)
+	return if map and map:IsA("SurfaceAppearance") and map.ColorMap ~= "" then map else nil
+end
+
+-- Whether a look takes a dye: asked before one is bought or put on (CosmeticService.DyeRefusal) and by the wardrobe (the
+-- discs beside the figure, the dye's card, the line of what is tried on). Only a body B outfit that is worn as such and
+-- has no dye map in the place refuses; a look of the kits takes every dye, and so does the kit that stands in for an
+-- outfit whose models are not in the place yet.
 function BodyB.takesDye(outfit: string?): boolean
-	return not BodyB.ready(outfit)
+	return not BodyB.ready(outfit) or BodyB.dyeMap(outfit) ~= nil
+end
+
+-- The colour (hex) a dye (Data/Cosmetics `dye`) has on a look: its own on a body B outfit drawn as such, its main colour
+-- on a kit, on the kit that stands in for an outfit and without an outfit.
+function BodyB.dyeColor(outfit: string?, dye: { main: string, bodyB: string? }): string
+	return if BodyB.ready(outfit) then OutfitDye.colorOf(dye) else dye.main
+end
+
+-- Dyes the pieces of a body B outfit (a layer's Handle, a rigid piece): their painted look gives way to the dye map in
+-- the colour `tint` (Logic/OutfitDye.tint). A piece without a painted look of its own (Neon) is left.
+function BodyB.dye(outfit: string, item: Instance, tint: string)
+	local map = BodyB.dyeMap(outfit)
+	if not map then
+		return
+	end
+	local parts: { Instance } = item:GetDescendants()
+	table.insert(parts, item)
+	for _, part in parts do
+		local look = if part:IsA("MeshPart") then part:FindFirstChildOfClass("SurfaceAppearance") else nil
+		if look then
+			look:Destroy()
+			local dyed = map:Clone()
+			dyed.Color = Color3.fromHex(tint)
+			dyed.Parent = part
+		end
+	end
 end
 
 -- Whether `model` wears body B now.
@@ -295,7 +354,37 @@ local function replaceLive(humanoid: Humanoid, model: Model, parts: { [string]: 
 	return all
 end
 
--- A preview figure (anchored, no physics): the parts placed by hand from where the lower torso stands.
+-- R10: the swapped parts of a figure outside the Workspace joined like the ones they replaced (without joints
+-- PreviewRig left the figure stiff: no weapon grip, breath, gesture or skill). An AnimationConstraint as on the
+-- avatar's own rig: it follows the attachments when the preview sliders scale the parts. A part without its rig
+-- attachment (the block fallback figure) stays where it was put.
+local function join(model: Model)
+	for _, def in RIG do
+		local from, to = model:FindFirstChild(def.from), model:FindFirstChild(def.to)
+		local a0 = from and from:FindFirstChild(def.at)
+		local a1 = to and to:FindFirstChild(def.at)
+		if
+			not (from and from:IsA("BasePart") and to and to:IsA("BasePart"))
+			or not (a0 and a0:IsA("Attachment") and a1 and a1:IsA("Attachment"))
+		then
+			continue
+		end
+		-- the head keeps its part, not its neck on the torso taken off
+		for _, child in to:GetChildren() do
+			if child.Name == def.joint and (child:IsA("JointInstance") or child:IsA("Constraint")) then
+				child:Destroy()
+			end
+		end
+		to.CFrame = from.CFrame * a0.CFrame * a1.CFrame:Inverse()
+		local constraint = Instance.new("AnimationConstraint")
+		constraint.Name = def.joint
+		constraint.Attachment0 = a0
+		constraint.Attachment1 = a1
+		constraint.Parent = to
+	end
+end
+
+-- A figure outside the Workspace: the parts placed by hand from where the lower torso stands, then joined.
 local function replacePreview(model: Model, parts: { [string]: BasePart }, blockFrame: CFrame?)
 	local lower = model:FindFirstChild("LowerTorso")
 	-- body B's lower torso where the old one stands (the block's and body B's are centred alike on the hips)
@@ -314,6 +403,13 @@ local function replacePreview(model: Model, parts: { [string]: BasePart }, block
 			end
 		end
 		if part:GetAttribute(BodyB.ATTRIBUTE) == true then
+			local at: { [string]: OutfitsB.Vec } = OutfitsB.attachments[name] or {}
+			for attachment, position in at do
+				local found = part:FindFirstChild(attachment)
+				if found and found:IsA("Attachment") then
+					found.CFrame = CFrame.new(vec(position))
+				end
+			end
 			part.CFrame = base * CFrame.new(vec(OutfitsB.parts[name].at))
 		elseif blockFrame then
 			part.CFrame = blockFrame * CFrame.new(BLOCK_AT[name])
@@ -321,6 +417,7 @@ local function replacePreview(model: Model, parts: { [string]: BasePart }, block
 		part.Parent = model
 	end
 	stash[model] = kept
+	join(model)
 end
 
 -- Body B on `model` (true when a part changed). Never the head; nothing without the asset.

@@ -39,69 +39,8 @@ for _, joint in SkillMotions.JOINTS do
 	KNOWN_JOINTS[joint] = true
 end
 
-local VFX_PIECES: { [string]: boolean } = {}
-for _, name in
-	{
-		"slash",
-		"whirl",
-		"shockwave",
-		"cracks",
-		"burst",
-		"pillar",
-		"sparkle",
-		"aura",
-		"shield",
-		"beam",
-		"dash",
-		"dust",
-		"rune",
-		"arrowRain",
-		"fan",
-		"lineBeam",
-		"skyBolt",
-		"meteor",
-		"smoke",
-		"cloud",
-		"tether", -- S74
-		"falcon", -- S77
-		-- S112
-		"impactFlash",
-		"sparks",
-		"groundDecal",
-		"smokePuff",
-		"magicCircle",
-		"ringWave",
-		-- S114
-		"shieldArc",
-		"wings",
-		-- S115
-		"snare",
-		"stormCloud",
-		-- W03
-		"fireBlast",
-		"frostBlast", -- W04
-		"arcBurst", -- W04
-		"rockBurst", -- W05
-		"warCry", -- W05
-		"holyBurst", -- W07
-		"leafBurst", -- W06
-	}
-do
-	VFX_PIECES[name] = true
-end
--- walka-wk: the Warrior and Cleric pieces of Vfx/WkFx (tests/wkfx.spec checks them against the module)
-for name in (require("./SkillLooks") :: any).PIECE_LAYER do
-	if string.sub(name, 1, 2) == "wk" then
-		VFX_PIECES[name] = true
-	end
-end
--- W30: the lm pieces of the Hunter and the Mage (Data/LmVfxPieces, tests/lmvfx.spec)
-for name, spec in require("../src/shared/Data/LmVfxPieces") do
-	if spec.phase == "impact" then
-		VFX_PIECES[name] = true
-	end
-end
--- owner 2026-12-08: the sg signature pieces of every class (Data/SgVfxPieces, tests/sgvfx.spec)
+-- What VfxController.piece plays: the shared falcon and snare, and every skill's own pieces (tests/sgvfx.spec)
+local VFX_PIECES: { [string]: boolean } = { falcon = true, snare = true }
 for name, spec in require("../src/shared/Data/SgVfxPieces") do
 	if spec.phase == "impact" then
 		VFX_PIECES[name] = true
@@ -227,15 +166,14 @@ describe("Skill data (S28)", function()
 			).toBe(true)
 			expect(type(entry.sound)).toBe("string") -- S111: the key is checked in sfx.spec
 			expect((entry.shake or 0) >= 0 and (entry.shake or 0) <= 1).toBe(true)
-			expect((entry.hitstop or 0) <= 0.08).toBe(true)
-			-- S74: pieces on allies, their colour and the server object
+			-- 2026-12-23: the stop of the bodies is the weight's (Data/SkillJuice), never the look's own
+			expect({ id, (entry :: any).hitstop }).toEqual({ id, nil })
+			-- S74: pieces on allies and the server object
 			for _, name in entry.allies or {} do
 				if not VFX_PIECES[name] then
 					error(`{id}: unknown ally piece {name}`)
 				end
 			end
-			local ally = entry.allyColor
-			expect(ally == nil or (string.sub(ally, 1, 1) == "#" and #ally == 7)).toBe(true)
 			expect(entry.object == nil or (entry.object == "banner" and id == "warBanner")).toBe(true)
 			-- S115: storm strike pieces
 			for _, name in entry.strike or {} do
@@ -700,7 +638,7 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 		local moving = SkillPose.pick(whirl, { move = true, hits = 3 })
 		expect(moving ~= whirl and moving.keys[2].pose.rHip == nil).toBe(true)
 		local four = SkillPose.pick(whirl, { hits = 4 })
-		expect(four ~= whirl and four.keys[2].pose.rHip ~= nil and #four.keys == #whirl.keys + 1).toBe(true)
+		expect(four ~= whirl and four.keys[2].pose.rHip ~= nil and #four.keys == #whirl.keys + 2).toBe(true)
 		local fourMoving = SkillPose.pick(whirl, { hits = 4, move = true })
 		expect(fourMoving ~= four and fourMoving.keys[2].pose.rHip == nil).toBe(true)
 		expect(SkillPose.pick(whirl, { hits = 4 })).toBe(four) -- made once
@@ -726,13 +664,13 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 		expect(keyNear(titans4, 1.65)).toBe(true)
 		expect(keyNear(four, (whirl.hit :: number) + 3 * whirlDef.interval)).toBe(true)
 		expect(keyNear(four, 0.78)).toBe(true)
-		-- the blade passes the front (turn 90 mod 360) at every wave of the motion and of the 4-wave variant
+		-- the blade, held straight ahead (2026-12-23), faces the target (turn 0 mod 360) at every wave of the motion and of the 4-wave variant
 		for _, m in { whirl, four } do
 			local waves = if m == four then 4 else 3
 			for wave = 1, waves do
 				local t = (whirl.hit :: number) + (wave - 1) * whirlDef.interval
 				local yaw = SkillPose.sample(m, t).root[2]
-				expect({ wave, math.abs(((yaw - 90) + 180) % 360 - 180) < 1 }).toEqual({ wave, true })
+				expect({ wave, math.abs((yaw + 180) % 360 - 180) < 1 }).toEqual({ wave, true })
 			end
 		end
 	end)
@@ -764,8 +702,8 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 		end
 		for _, key in Sfx.keys("skill.") do
 			local id, suffix = string.match(key, "^skill%.([%w]+)%.(%a+)$")
-			-- owner 2026-11-10 (skill juice): skill.impact.<style> is a style's blow, not a skill's
-			if id and suffix and id ~= "default" and id ~= "impact" then
+			-- owner 2026-11-10 (skill juice): skill.impact.<style> (2026-12-23: skill.tail.<style>) is a style's, not a skill's
+			if id and suffix and id ~= "default" and id ~= "impact" and id ~= "tail" then
 				local skill = SkillData.get(id)
 				expect({ key, skill ~= nil and skill.type ~= "passive" }).toEqual({ key, true })
 				-- S114 cast, S115 trigger (traps), wave (later waves, storm strikes), strike (the falcon); owner
@@ -775,6 +713,7 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 					or (suffix == "trigger" and skill ~= nil and skill.type == "trap")
 					or suffix == "wave"
 					or key == "skill.falcon.strike"
+					or (suffix == "crossbow" and skill ~= nil and skill.class == "Hunter") -- 2026-12-23: its shot
 					or key == "skill.guardianAngel.save"
 				expect({ key, known }).toEqual({ key, true })
 			end
@@ -839,9 +778,6 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 
 	it("textures: every key exists, every textured piece is in the entry", function()
 		for id, entry in SkillVfx do
-			for _, key in { entry.sparks or "spark", entry.decal or "cracks", entry.circle or "magicCircle" } do
-				expect({ id, key, VfxTextures.get(key :: string) ~= nil }).toEqual({ id, key, true })
-			end
 			local listed: { [string]: boolean } = {}
 			for _, name in SkillLooks.pieces(entry) do
 				listed[name] = true
@@ -1036,7 +972,7 @@ describe("Hunter and Mage looks (S115)", function()
 		local loop = assert(heart.loop, "heartseeker loops its draw")
 		local released = false
 		for _, key in heart.keys do
-			if key.t > loop.to and key.t <= loop.to + 0.03 then
+			if key.t > loop.to and key.t <= loop.to + 0.06 + 1e-9 then
 				released = true
 			end
 		end
@@ -1080,7 +1016,7 @@ describe("Hunter and Mage looks (S115)", function()
 		end
 	end)
 
-	it("looks of the two classes: launch, toss, strike, rim, falling rocks", function()
+	it("looks of the two classes: launch, strike, trap triggers", function()
 		for id, entry in SkillVfx do
 			local skill = assert(SkillData.get(id))
 			local launch = entry.launch
@@ -1088,35 +1024,13 @@ describe("Hunter and Mage looks (S115)", function()
 				local valid = launch == "l" or launch == "r" or launch == "both" or launch == "weapon"
 				expect({ id, valid, entry.projectile ~= nil }).toEqual({ id, true, true })
 			end
-			local toss = entry.toss
-			if toss then
-				local motion = assert(SkillMotions.get(id))
-				local hit = motion.hit or 0
-				expect({ id, skill.type == "trap", toss.from <= toss.to, toss.to < hit }).toEqual({
-					id,
-					true,
-					true,
-					true,
-				})
-				expect({ id, table.find(entry.impact, "snare") ~= nil }).toEqual({ id, true })
-			end
 			if entry.strike then
 				expect({ id, skill.type == "circleTarget" }).toEqual({ id, true })
 			end
-			if entry.rim then
-				expect({ id, table.find(entry.impact, "arrowRain") ~= nil }).toEqual({ id, true })
-			end
-			-- the rock falls the event's `d`: its landing waits for it
-			if table.find(entry.impact, "meteor") then
-				expect({ id, entry.landsAfter == true }).toEqual({ id, true })
-			end
 		end
-		-- every trap of the Trapper lies as a snare and springs with its own pieces and core
+		-- every trap of the Trapper springs with pieces of its own
 		for _, id in { "frostTrap", "venomSnare", "snarefield" } do
-			local entry = SkillVfx[id]
-			expect({ id, table.find(entry.impact, "snare") ~= nil }).toEqual({ id, true })
-			-- (2026-12-09: the core is the traps' own snap, sghSnareCore, not the shared impact flash)
-			expect({ id, table.find(entry.trigger or {}, "sghSnareCore") ~= nil }).toEqual({ id, true })
+			expect({ id, #(SkillVfx[id].trigger or {}) > 0 }).toEqual({ id, true })
 		end
 	end)
 

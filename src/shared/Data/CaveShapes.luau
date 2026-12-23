@@ -36,7 +36,7 @@
 --   waterfall   { kind, x, z, top }: water falling from a crack in the ceiling (dressing and life; no terrain)
 --   skyhole     { kind, x, z, r }: the ceiling opens to the sky
 --   terrace     { kind, x, z, r, dy, blend, unreachable? }: the floor raised by dy; `blend` = width of the ramp
---               (small = a ledge nobody climbs: unreachable galleries)
+--               (small = a ledge nobody climbs: unreachable galleries); sx, sz stretch it into an ellipse (bossy-R06)
 --   pit         { kind, x, z, r, depth, blend }: a hollow with a ramp out (at most 8 studs deep)
 --   pillar      { kind, x, z, r }: rock from floor to ceiling
 --   stalagmites { kind, x, z, r, spacing, height }: cones of the floor (tall ones reach the ceiling)
@@ -47,7 +47,8 @@
 --               without noise (the inscribed circle stays >= the core), ceil = "vault" (barrel vault along the longer
 --               axis) | "corbel" (stepped beehive dome) | "dome" (default)
 --   masonry     true: the tunnels run straight with a constant width and a vaulted ceiling
---   chimney     { kind, x, z, r, h }: the ceiling raised to h over the floor (a shaft over a well)
+--   chimney     { kind, x, z, r, h, blend? }: the ceiling raised to h over the floor (a shaft over a well); `blend`:
+--               sinking softly to the room's own ceiling over so many studs (bossy-R06)
 --   dais        { kind, x, z, r, h, dir }: a podium h studs high, stairs (steps <= 2 studs every 4) towards bearing dir
 --               (degrees, 0 = +x, 90 = +z), straight drops on the other sides
 --   causeway    { kind, points, width }: a dry path across a pool (a ring of water with `inner` keeps its middle dry)
@@ -111,6 +112,8 @@ export type ExtraRoom = {
 	hz: number?,
 	rot: number?,
 	ceil: string?,
+	still: boolean?, -- bossy-R06: no floor noise (a niche that reaches into the arena's flat circle)
+	edge: number?, -- bossy-R06: studs of the wall zone, where the ceiling comes down (10): less = steeper walls
 }
 
 export type Tunnel = {
@@ -257,16 +260,18 @@ byMap.meadows_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 14, scale = 26 },
 	ceiling = { amp = 3, scale = 24 },
-	materials = { wall = "Rock", floor = "Rock", accent = "Slate", bed = "Salt", moss = "LeafyGrass" },
+	-- jaskinie R01: damp earth between slate walls; no noise moss (square patches), the moss runs in the painted belts
+	-- below and in the cave_moss_carpet models
+	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Salt" },
 	wiggle = 9,
 	rooms = {
 		room({ role = "entrance", decor = "moss", flat = true }),
 		room({ role = "grotto", decor = "moss", h = 34 }),
-		room({ role = "bearden", decor = "den" }),
-		room({ role = "barracks", decor = "junk" }),
-		room({ role = "queennest", decor = "web", dy = -3 }),
-		room({ role = "spiderhall", decor = "web" }),
-		room({ role = "shrine", decor = "moss" }),
+		room({ role = "bearden", decor = "den", h = 25 }),
+		room({ role = "barracks", decor = "junk", h = 25 }),
+		room({ role = "queennest", decor = "web", dy = -3, h = 27 }),
+		room({ role = "spiderhall", decor = "web", h = 30 }),
+		room({ role = "shrine", decor = "moss", h = 30 }),
 		room({ role = "antechamber", decor = "junk", flat = true }),
 	},
 	tunnels = {
@@ -281,8 +286,8 @@ byMap.meadows_cave = {
 	tunnelH = 16,
 	features = {
 		-- the Great Grotto: the underground lake in a bay behind the south-east wall, the waterfall from a crack
-		{ kind = "niche", x = 40, z = 58, r = 28, h = 24 },
-		{ kind = "pool", x = 44, z = 62, r = 22, level = -1.2, depth = 4, ragged = 4 },
+		{ kind = "niche", x = 44, z = 62, r = 32, h = 27 },
+		{ kind = "pool", x = 44, z = 62, r = 26, level = -1.2, depth = 4, ragged = 6 },
 		{ kind = "waterfall", x = 58, z = 74, top = 22 },
 		{ kind = "stalagmites", x = -30, z = -64, r = 26, spacing = 9, height = 7 },
 		{ kind = "stalactites", x = -30, z = 0, r = 90, spacing = 12, length = 5 },
@@ -300,6 +305,67 @@ byMap.meadows_cave = {
 		{ kind = "terrace", x = 90, z = 278, r = 14, dy = 4, blend = 6 },
 		-- drops in the tunnels
 		{ kind = "stalactites", x = -150, z = 0, r = 30, spacing = 10, length = 4 },
+		-- jaskinie R01, always last: a niche's noise seed is its index in this list
+		-- shelves of rock by the grotto's walls (no more bowl)
+		{ kind = "terrace", x = -88, z = 58, r = 21, dy = 5, blend = 9 },
+		{ kind = "terrace", x = -90, z = -56, r = 20, dy = 4, blend = 9 },
+		{ kind = "terrace", x = 36, z = -56, r = 20, dy = 5, blend = 9 },
+		-- shelves in the spider hall and the shrine
+		{ kind = "terrace", x = 44, z = -204, r = 18, dy = 4, blend = 8 },
+		{ kind = "terrace", x = 144, z = 172, r = 18, dy = 4, blend = 8 },
+		-- winding belts of moss: along the way through the cave and round the walls
+		{
+			kind = "paint",
+			points = { -286, 14, -262, 4, -236, -7, -206, 5, -176, -4, -146, 7, -112, -3 },
+			width = 11,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -104, 10, -88, 40, -60, 66, -28, 78, 4, 70, 14, 44 },
+			width = 19,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -100, -20, -76, -56, -40, -74, 6, -68, 34, -44 },
+			width = 16,
+			material = "LeafyGrass",
+		},
+		{ kind = "paint", points = { 10, 40, 22, 28, 48, 24, 74, 34, 82, 58 }, width = 14, material = "LeafyGrass" },
+		{
+			kind = "paint",
+			points = { -192, -112, -186, -146, -164, -176, -128, -172, -112, -146 },
+			width = 12,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -190, 150, -172, 178, -140, 184, -114, 160, -112, 130 },
+			width = 9,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { 96, -128, 88, -164, 104, -196, 136, -208, 168, -198, 176, -160 },
+			width = 12,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -88, -204, -90, -246, -60, -280, -18, -290, 18, -264, 28, -222 },
+			width = 14,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { 36, 186, 28, 224, 48, 262, 90, 272, 134, 258, 148, 214, 128, 168 },
+			width = 16,
+			material = "LeafyGrass",
+		},
+		{ kind = "paint", points = { 60, 3, 92, -5, 126, 6, 158, -4, 188, 3 }, width = 9, material = "LeafyGrass" },
+		{ kind = "paint", points = { 192, 36, 224, 48, 262, 44, 282, 26 }, width = 12, material = "LeafyGrass" },
+		{ kind = "paint", points = { 192, -38, 226, -50, 262, -46, 284, -28 }, width = 12, material = "LeafyGrass" },
 	},
 }
 
@@ -316,7 +382,7 @@ byMap.meadows_hideout = {
 		room({ role = "entrance", decor = "smugglers", flat = true }),
 		room({ role = "landing", decor = "smugglers" }),
 		room({ role = "council", decor = "smugglers", h = 32 }),
-		room({ role = "chief", decor = "smugglers" }),
+		room({ role = "chief", decor = "smugglers", floor = "Slate" }),
 		room({ role = "pen", decor = "pen", floor = "Mud" }),
 	},
 	features = {
@@ -329,10 +395,29 @@ byMap.meadows_hideout = {
 			drop = 0.6,
 			depth = 2.5,
 		},
+		-- R01: the stream widens into the harbour basin in a bay of the landing's north-west wall (the jetty and the boat)
+		{ kind = "niche", x = -128, z = -76, r = 22, h = 24 },
+		{ kind = "pool", x = -125, z = -71, r = 14, level = -1.2, depth = 4, ragged = 3 },
+		-- R01: the chief's alcove behind the east wall (his canopy and bed)
+		{ kind = "niche", x = 169, z = -58, r = 17, h = 24 },
+		-- R01: trodden mud between the rooms and bare slate in the halls, so the floors are not one colour
+		{ kind = "paint", points = { 10, 36, 34, 58 }, width = 34, material = "Slate" },
+		{ kind = "paint", points = { -100, -40, -74, -30 }, width = 26, material = "Slate" },
+		{
+			kind = "paint",
+			points = { -210, 0, -160, -14, -122, -22, -86, -34, -50, -10, -16, 14, 10, 36 },
+			width = 8,
+			material = "Mud",
+		},
+		{ kind = "paint", points = { -86, -36, -84, -96, -82, -130 }, width = 8, material = "Mud" },
+		{ kind = "paint", points = { 10, 36, 44, 6, 62, -14 }, width = 8, material = "Mud" },
 		-- the sinkhole over the council hall, the lookout terrace by the north wall
 		{ kind = "skyhole", x = -5, z = 72, r = 12 },
 		{ kind = "terrace", x = 24, z = -14, r = 13, dy = 6, blend = 7 },
-		{ kind = "stalactites", x = -86, z = -36, r = 50, spacing = 11, length = 4 },
+		{ kind = "stalactites", x = -86, z = -36, r = 50, spacing = 11, length = 5 },
+		{ kind = "stalactites", x = 10, z = 36, r = 66, spacing = 10, length = 6 },
+		{ kind = "stalactites", x = 127, z = -69, r = 56, spacing = 10, length = 4 },
+		{ kind = "stalactites", x = -81, z = -157, r = 58, spacing = 11, length = 4 },
 	},
 }
 
@@ -364,27 +449,193 @@ byMap.meadows_burrow = {
 		{ kind = "niche", x = -24, z = 30, r = 8, h = 10 },
 		{ kind = "niche", x = 68, z = -40, r = 8, h = 10 },
 		{ kind = "stalactites", x = 96, z = 114, r = 50, spacing = 10, length = 4 },
+		-- 2026-12-23 (jaskinie R01): high alcoves for the big models: the village's huts, the kobolds' scaffold, the
+		-- chief's throne (behind the rooms' cores)
+		{ kind = "niche", x = -53.5, z = 101, r = 13, h = 27 },
+		{ kind = "chimney", x = -54, z = 92, r = 18.5, h = 28.9 },
+		{ kind = "niche", x = 37, z = -93.3, r = 13.3, h = 25.5 },
+		{ kind = "chimney", x = 34.1, z = -86.7, r = 19.3, h = 27.2 },
+		{ kind = "niche", x = 127.4, z = -45.9, r = 10.4, h = 23.8 },
+		{ kind = "chimney", x = 126.7, z = -40, r = 15.6, h = 25.5 },
+		-- trodden paths between the rooms
+		{
+			kind = "paint",
+			points = {
+				-203.6,
+				0.1,
+				-193.8,
+				2,
+				-183.9,
+				2.6,
+				-173.2,
+				4.4,
+				-164.9,
+				-3.1,
+				-156.8,
+				16.7,
+				-148.1,
+				22.2,
+				-138.3,
+				29.1,
+				-128.4,
+				35.9,
+				-119.1,
+				41.2,
+				-112,
+				38.5,
+				-94.5,
+				51.3,
+				-88.9,
+				59.1,
+				-75.9,
+				45.2,
+				-68.1,
+				47.4,
+				-60.7,
+				39,
+				-53.3,
+				30.6,
+				-45.9,
+				22.2,
+				-41.5,
+				11.9,
+				-37,
+				1.5,
+				-32.6,
+				-8.9,
+				-24.1,
+				-15.2,
+				-14.8,
+				-19.4,
+				-6.2,
+				-25.2,
+			},
+			width = 9,
+			material = "Mud",
+		},
+		{
+			kind = "paint",
+			points = {
+				-7.3,
+				-31.2,
+				1.5,
+				-32.1,
+				11.9,
+				-34.6,
+				22.2,
+				-37.1,
+				21.3,
+				-28.6,
+				38.1,
+				-24.1,
+				46.4,
+				-15,
+				60,
+				-14.8,
+				74.1,
+				-11.9,
+				83.9,
+				-7.9,
+				91.4,
+				-1.3,
+				103.7,
+				0,
+				114,
+				1.8,
+				127.1,
+				5.1,
+				134.8,
+				0.1,
+				145.2,
+				0,
+				155.6,
+				0,
+			},
+			width = 8,
+			material = "Mud",
+		},
+		{
+			kind = "paint",
+			points = {
+				22.2,
+				-37,
+				21.8,
+				-22.1,
+				30,
+				-11.3,
+				34.1,
+				1.5,
+				38.8,
+				11.3,
+				43.6,
+				21,
+				48.3,
+				30.8,
+				53,
+				40.6,
+				57.8,
+				50.4,
+				64.2,
+				59.8,
+				66.2,
+				70.6,
+				71.1,
+				83.8,
+				81.7,
+				89.5,
+				85.3,
+				101.3,
+				92.5,
+				111,
+				95.7,
+				101.1,
+				98.9,
+				91.1,
+				102,
+				81.1,
+				105.2,
+				71.1,
+				114,
+				57.9,
+				110.1,
+				49.4,
+				115,
+				37.1,
+				109.6,
+				25.8,
+				106.7,
+				12.8,
+				103.7,
+				0,
+			},
+			width = 7,
+			material = "Mud",
+		},
+		{ kind = "paint", points = { -88.9, 59.3, -79.6, 66.7, -70.4, 74.1, -56.3, 83 }, width = 8, material = "Mud" },
 	},
 }
 
 -- Grimrok's Chamber (boss of the Meadows): a flat arena of trampled earth under a dome, war totems round it, the
 -- throne niche in the north, unreachable galleries east and west.
+-- bossy-R06: grown for the Beast Throne of the Blender hall (Data/CaveModels): a higher dome, the throne's great niche
+-- with a shaft over the mane of spears, an oval dais, wider drum galleries.
 byMap.dungeon_meadows = {
 	theme = "GoblinThrone",
 	wall = { amp = 6, scale = 30 },
 	ceiling = { amp = 2, scale = 30 },
 	materials = { wall = "Rock", floor = "Ground", accent = "Slate", bed = "Salt" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 86, h = 40, role = "arena", flat = true, decor = "junk" }),
+		extra({ x = 0, z = -10, r = 90, h = 56, role = "arena", decor = "junk" }),
 		extra({ x = 0, z = 72, r = 20, h = 26, role = "entrance", flat = true }),
-		extra({ x = 0, z = -102, r = 20, h = 26, role = "throne", decor = "junk" }),
-		extra({ x = -96, z = -10, r = 20, h = 34, role = "gallery" }),
-		extra({ x = 96, z = -10, r = 20, h = 34, role = "gallery" }),
+		extra({ x = 0, z = -102, r = 46, h = 54, role = "throne", decor = "junk", still = true }),
+		extra({ x = -97, z = -10, r = 29, h = 40, role = "gallery" }),
+		extra({ x = 97, z = -10, r = 29, h = 40, role = "gallery" }),
 	},
 	features = {
-		{ kind = "terrace", x = 0, z = -106, r = 13, dy = 4, blend = 4 },
-		{ kind = "terrace", x = -100, z = -10, r = 17, dy = 12, blend = 1.5, unreachable = true },
-		{ kind = "terrace", x = 100, z = -10, r = 17, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "terrace", x = 0, z = -116, r = 25, sx = 1.44, dy = 4, blend = 4 },
+		{ kind = "terrace", x = -107, z = -10, r = 20, sz = 2.2, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "terrace", x = 107, z = -10, r = 20, sz = 2.2, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "chimney", x = 0, z = -118, r = 44, h = 70, blend = 16 },
 	},
 	arena = { x = 0, z = -10, r = 74 },
 }
@@ -398,13 +649,14 @@ byMap.duskwood_den = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 12, scale = 22 },
 	ceiling = { amp = 2.5, scale = 18 },
-	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Mud", moss = "LeafyGrass" },
+	-- jaskinie R02: bare earth between slate walls; no noise moss (square patches), grass only in the painted belts
+	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Mud" },
 	rooms = {
 		room({ role = "entrance", decor = "den", flat = true }),
-		room({ role = "feeding", decor = "den", dy = -2 }),
-		room({ role = "bearden", decor = "den", h = 32 }),
+		room({ role = "feeding", decor = "den", dy = -2, h = 31 }),
+		room({ role = "bearden", decor = "den", h = 37 }),
 		room({ role = "moon", decor = "den", dy = 6, h = 46 }),
-		room({ role = "wetden", decor = "moss", dy = -4, h = 20 }),
+		room({ role = "wetden", decor = "moss", dy = -4, h = 23 }),
 	},
 	tunnelH = 16,
 	wiggle = 8,
@@ -416,12 +668,42 @@ byMap.duskwood_den = {
 		-- the Great Den: the oak's taproot down to the floor by the north wall, the terrace by the north-east wall
 		{ kind = "pillar", x = 20, z = -52, r = 4.5 },
 		{ kind = "terrace", x = 70, z = -44, r = 13, dy = 4, blend = 6 },
-		-- the Moon Chamber: the hole in the vault
-		{ kind = "skyhole", x = 134, z = -70, r = 9 },
+		-- the Moon Chamber: the hole in the vault, over the moonstone in the alcove opposite the way in (the floor of the
+		-- fight stays free)
+		{ kind = "skyhole", x = 181, z = -98, r = 12 },
 		-- the Wet Den: the spring pool in a niche behind the south wall
-		{ kind = "niche", x = -112, z = 118, r = 12, h = 14, dy = -4 },
-		{ kind = "pool", x = -112, z = 120, r = 8, level = -4.6, depth = 1.4, ragged = 1.5 },
+		{ kind = "niche", x = -112, z = 118, r = 15, h = 20, dy = -4 },
+		{ kind = "pool", x = -112, z = 120, r = 10, level = -4.6, depth = 1.4, ragged = 1.5 },
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
+		-- jaskinie R02, always last: a niche's noise seed is its index in this list
+		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
+		{ kind = "niche", x = 82, z = 10, r = 17, h = 27 }, -- behind the great nest
+		{ kind = "niche", x = 175, z = -94, r = 17, h = 48, dy = 6 }, -- its open mouth: the whole wolf in sight
+		{ kind = "niche", x = -101, z = -119, r = 22, h = 24, dy = -2 }, -- where the skeleton of the beast lies
+		-- shelves of earth by the walls (no more bowl)
+		{ kind = "terrace", x = -136, z = -92, r = 13, dy = 4, blend = 7 },
+		{ kind = "terrace", x = -48, z = -38, r = 9, dy = 3, blend = 6 },
+		{ kind = "terrace", x = 52, z = 42, r = 13, dy = 4, blend = 7 },
+		{ kind = "terrace", x = 100, z = -122, r = 14, dy = 4, blend = 7 },
+		{ kind = "terrace", x = 152, z = -22, r = 12, dy = 4, blend = 7 },
+		{ kind = "terrace", x = -158, z = 88, r = 11, dy = 3, blend = 6 },
+		-- trodden mud on the way through the den, damp grass by the spring, bare rock before the moonstone
+		{
+			kind = "paint",
+			points = { -206, 2, -184, -3, -160, -22, -132, -48, -104, -66, -76, -58 },
+			width = 9,
+			material = "Mud",
+		},
+		{ kind = "paint", points = { -52, -46, -28, -28, 0, -14, 26, -4, 52, 4 }, width = 9, material = "Mud" },
+		{ kind = "paint", points = { 56, -28, 84, -40, 108, -56, 134, -70, 156, -84 }, width = 10, material = "Mud" },
+		{ kind = "paint", points = { 148, -108, 152, -92, 160, -80, 172, -70 }, width = 11, material = "Rock" },
+		{
+			kind = "paint",
+			points = { -148, 88, -134, 101, -112, 104, -92, 100, -78, 84 },
+			width = 13,
+			material = "LeafyGrass",
+		},
+		{ kind = "paint", points = { -146, 38, -152, 58, -148, 78 }, width = 10, material = "LeafyGrass" },
 	},
 }
 
@@ -430,37 +712,49 @@ byMap.duskwood_den = {
 byMap.duskwood_barrow = {
 	theme = "Barrow",
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
-	wall = { amp = 9, scale = 20 },
+	wall = { amp = 4, scale = 20 },
 	ceiling = { amp = 1.5, scale = 18 },
 	materials = { wall = "Slate", floor = "Ground", accent = "Basalt", bed = "Mud" },
 	masonry = true,
 	tunnelH = 15,
 	rooms = {
-		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 22 }),
-		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 34 }),
-		room({ role = "burial", decor = "barrow", plan = "rect", hx = 48, hz = 46, flat = true, h = 20 }),
-		room({ role = "altar", decor = "barrow", plan = "octagon", ceil = "corbel", dy = 2, h = 40 }),
-		room({ role = "ghoulden", decor = "den" }),
-		room({ role = "flooded", decor = "barrow", plan = "octagon", ceil = "corbel", dy = -5, h = 24 }),
+		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 26 }),
+		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 44 }),
+		room({ role = "burial", decor = "barrow", plan = "rect", hx = 48, hz = 46, ceil = "corbel", h = 36 }),
+		room({ role = "altar", decor = "barrow", plan = "octagon", ceil = "corbel", dy = 2, h = 52 }),
+		room({ role = "ghoulden", decor = "den", h = 30 }),
+		room({ role = "flooded", decor = "barrow", plan = "octagon", ceil = "corbel", dy = -5, h = 42 }),
 	},
 	features = {
-		-- the rite circle's mosaic
-		{
-			kind = "ring",
-			x = -86,
-			z = -18,
-			bands = { band(10, 14, "Basalt") },
-			spokes = { n = 6, width = 4, material = "Basalt", from = 0, to = 10 },
-		},
+		-- the rite circle's paving and the old procession way of cobbles (entry, rite circle, burial chamber, altar)
+		{ kind = "ring", x = -86, z = -18, bands = { band(20, 25, "Basalt") } },
+		{ kind = "paint", points = { -214, 0, -185, 0, -112, -13 }, width = 9, material = "Cobblestone" },
+		{ kind = "paint", points = { -61, -18, 27.8, -20, 134, 50 }, width = 9, material = "Cobblestone" },
+		{ kind = "paint", points = { 134, 50, 180, 50 }, width = 14, material = "Cobblestone" },
 		{ kind = "niches", room = 3, spacing = 7, tiers = 3, w = 5, h = 5 },
-		-- the Heart of the Barrow: the apse behind the east wall with the altar's dais and the black pool
-		{ kind = "niche", x = 190, z = 50, r = 18, h = 26, dy = 2, plan = "octagon", ceil = "corbel" },
-		{ kind = "dais", x = 188, z = 50, r = 8, h = 4, dir = 180 },
-		{ kind = "pool", x = 200, z = 50, r = 5, level = 1.2, depth = 1.4 },
+		-- the Heart of the Barrow: the apse behind the east wall, wide open to the hall, all of it a black mirror of
+		-- water with the drowned head of the forgotten king (team model `head`)
+		{ kind = "niche", x = 198, z = 50, r = 26, h = 50, dy = 2, plan = "octagon", ceil = "corbel" },
+		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
-		{ kind = "niche", x = -69, z = 170, r = 18, h = 22, dy = -5, plan = "rect", hx = 16, hz = 14 },
+		{ kind = "niche", x = -69, z = 170, r = 18, h = 38, dy = -5, plan = "rect", hx = 16, hz = 14, ceil = "corbel" },
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
+		-- the bays below stay after the two old niches: Data/Ambience counts rooms by their order
+		-- flat bays behind the four kings of the Altar Hall, so that they stand clear of the wall
+		{ kind = "niche", x = 163.8, z = 79.8, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 45 },
+		{ kind = "niche", x = 134.1, z = 92.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 0 },
+		{ kind = "niche", x = 134.1, z = 8.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -180 },
+		{ kind = "niche", x = 163.8, z = 20.4, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -225 },
+		-- the ghouls' den: the bay where the old beast lies (team model `ribs`)
+		{ kind = "niche", x = -145, z = -151, r = 25, h = 28 },
+		-- and three straight bays for the walls the ghouls broke through (team model `burrow`)
+		{ kind = "niche", x = -72.8, z = -163.4, r = 16, h = 30, plan = "rect", hx = 15.5, hz = 5.8, rot = 127 },
+		{ kind = "niche", x = -127.3, z = -174, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = -149 },
+		{ kind = "niche", x = -72.3, z = -114, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = 54 },
+		-- two hollows with their beds of bones (team model `hoard`)
+		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
+		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
 	},
 }
 
@@ -471,7 +765,7 @@ byMap.duskwood_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 0, scale = 30 },
 	ceiling = { amp = 0, scale = 30 },
-	materials = { wall = "Slate", floor = "Basalt", accent = "Basalt", bed = "Mud" },
+	materials = { wall = "Slate", floor = "Basalt", accent = "Slate", bed = "Mud" }, -- one stone: no bands
 	masonry = true,
 	tunnelH = 19,
 	rooms = {
@@ -492,15 +786,15 @@ byMap.duskwood_cave = {
 			hx = 70,
 			hz = 66,
 			ceil = "vault",
-			h = 34,
+			h = 42,
 			floor = "Pavement",
 		}),
-		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 24 }),
-		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 24 }),
-		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 26 }),
+		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 28 }),
+		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 27 }),
+		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 32 }),
 		room({ role = "ossuary", decor = "crypt", plan = "octagon", h = 30, floor = "Pavement" }),
-		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 26 }),
-		room({ role = "sanctum", decor = "crypt", plan = "octagon", h = 28 }),
+		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 30 }),
+		room({ role = "sanctum", decor = "crypt", plan = "octagon", h = 32 }),
 		room({
 			role = "antechamber",
 			decor = "crypt",
@@ -525,25 +819,14 @@ byMap.duskwood_cave = {
 		tunnel({ ax = -70, az = 170, bx = 0, bz = 170, w = 14 }),
 	},
 	features = {
-		-- the Hall of Columns: two rows of pillars at z = +-52 (a gap at x -110 for the north and south corridors)
-		{ kind = "pillar", x = -164, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -146, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -128, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -92, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -74, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -56, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -164, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -146, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -128, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -92, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -74, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -56, z = 52, r = 3.5 },
-		{ kind = "niches", room = 3, spacing = 8, tiers = 3, w = 5, h = 5 },
-		{ kind = "niches", room = 6, spacing = 6, tiers = 4, w = 4, h = 4 },
+		-- (the pillars of the Hall of Columns, the niches of rooms 3 and 6: models, art/zespol/jaskinie/krypta)
 		-- the Soul Well: the apse behind the north wall, the shaft over the well
-		{ kind = "niche", x = 40, z = -226, r = 13, h = 22, plan = "octagon" },
+		{ kind = "niche", x = 40, z = -223, r = 20, h = 36, plan = "rect", hx = 17, hz = 18 },
 		{ kind = "pit", x = 40, z = -228, r = 6, depth = 2, blend = 4 },
 		{ kind = "chimney", x = 40, z = -228, r = 9, h = 44 },
+		-- the two broken shafts over the guards of the gate (the light of the Hall of Columns)
+		{ kind = "chimney", x = -54.07, z = -22.22, r = 5.6, h = 53 },
+		{ kind = "chimney", x = -54.07, z = 22.22, r = 5.6, h = 53 },
 		-- the necromancer's summoning circle, the seal of Morvane before the gate
 		{
 			kind = "ring",
@@ -553,6 +836,12 @@ byMap.duskwood_cave = {
 			spokes = { n = 5, width = 4, material = "Pavement", from = 0, to = 11 },
 		},
 		{ kind = "ring", x = 262, z = 0, bands = { band(6, 10, "Slate"), band(13, 16, "Pavement") } },
+		-- apses for the big tombs: the founder (3), the stone cortege (7), the crowned skull (8)
+		{ kind = "niche", x = -161, z = -170, r = 14, h = 27, plan = "rect", hx = 10, hz = 13 },
+		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
+		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		-- the hall's floor: a dark field inside a pale band
+		{ kind = "ring", x = -110, z = 0, bands = { band(0, 19, "Slate"), band(25, 28, "Slate") } },
 	},
 }
 
@@ -560,22 +849,19 @@ byMap.duskwood_cave = {
 -- gallery, the apse with the broken sarcophagus and the statue of the young queen; the arena contract holds.
 byMap.dungeon_duskwood = {
 	theme = "Tomb",
-	wall = { amp = 4, scale = 30 },
+	wall = { amp = 2, scale = 30 },
 	ceiling = { amp = 1.5, scale = 30 },
-	materials = { wall = "Slate", floor = "Basalt", accent = "Basalt", bed = "Mud" },
+	materials = { wall = "Slate", floor = "Basalt", accent = "Slate", bed = "Mud" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 106, h = 56, role = "arena" }),
+		extra({ x = 0, z = -10, r = 110, h = 56, role = "arena" }),
 		extra({ x = 0, z = 72, r = 20, h = 26, role = "entrance", flat = true }),
-		extra({ x = 0, z = -122, r = 26, h = 36, role = "apse", decor = "crypt" }),
+		extra({ x = 0, z = -124, r = 33, h = 62, role = "apse", decor = "crypt" }),
 	},
 	features = {
-		{
-			kind = "ring",
-			x = 0,
-			z = -10,
-			bands = { band(30, 34, "Pavement"), band(60, 64, "Pavement") },
-			spokes = { n = 8, width = 4, material = "Slate", from = 6, to = 74 },
-		},
+		-- bossy-R06: the mosaic is the Blender floor's (Data/CaveModels); the vault rises before the great arch, the moon
+		-- falls through the apse's shaft on the statue
+		{ kind = "chimney", x = 0, z = -96, r = 44, h = 62, blend = 18 },
+		{ kind = "skyhole", x = 0, z = -124, r = 9 },
 		{ kind = "dais", x = 0, z = -128, r = 14, h = 4, dir = 90 },
 		-- the gallery round the arena (+14, no stairs), open to the apse and the entry sector
 		{
@@ -586,7 +872,7 @@ byMap.dungeon_duskwood = {
 			inner = 90,
 			dy = 14,
 			blend = 1.5,
-			gaps = { { 50, 130 }, { 245, 295 } },
+			gaps = { { 57, 123 }, { 255, 285 } },
 			unreachable = true,
 		},
 	},
@@ -601,29 +887,57 @@ byMap.ashen_mine = {
 	theme = "Mine",
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	edgeFloors = true,
-	wall = { amp = 10, scale = 26 },
+	wall = { amp = 7, scale = 34 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Basalt", floor = "Ground", accent = "Slate", bed = "Salt" },
-	wiggle = 5,
+	materials = { wall = "Basalt", floor = "Ground", accent = "Basalt", bed = "Salt" },
+	wiggle = 1,
 	rooms = {
-		room({ role = "entrance", decor = "mine", flat = true }),
-		room({ role = "lift", decor = "mine" }),
-		room({ role = "camp", decor = "camp", dy = -4 }),
-		room({ role = "chief", decor = "mine", dy = -8, h = 30 }),
-		room({ role = "kennel", decor = "kennel", dy = -8 }),
+		room({ role = "entrance", decor = "mine", flat = true, h = 31 }),
+		room({ role = "lift", decor = "mine", h = 42 }),
+		room({ role = "camp", decor = "camp", dy = -4, h = 30 }),
+		room({ role = "chief", decor = "mine", dy = -8, h = 31 }),
+		room({ role = "kennel", decor = "kennel", dy = -8, h = 26 }),
 	},
 	features = {
 		-- the lift's shaft in the north-west of the Lift Hall
 		{ kind = "niche", x = -112, z = -60, r = 12, h = 26 },
-		{ kind = "skyhole", x = -114, z = -62, r = 5 },
+		{ kind = "chimney", x = -114, z = -62, r = 5, h = 44 },
 		-- the tents in the south niche of the Pump Chamber
 		{ kind = "niche", x = 6, z = 100, r = 16, h = 18, dy = -4 },
 		-- the chief's terrace by the mithril vein (+3 over the hall) and the vultures' shaft
-		{ kind = "niche", x = 154, z = 50, r = 14, h = 20, dy = -5 },
-		{ kind = "skyhole", x = 116, z = 26, r = 9 },
+		{ kind = "niche", x = 157, z = 53, r = 18, h = 31, dy = -5 },
+		{ kind = "chimney", x = 116, z = 26, r = 9, h = 52 },
 		-- the breakthrough to the magma behind the kennel
-		{ kind = "niche", x = 32, z = -112, r = 12, h = 18, dy = -8 },
+		{ kind = "niche", x = 34, z = -110, r = 12, h = 24, dy = -8 },
 		{ kind = "pool", x = 32, z = -116, r = 6, level = -9.25, depth = 0, liquid = "lava" },
+		-- the great shaft between the two ways on, straight ahead of who comes in: the headframe, daylight from above
+		{ kind = "niche", x = -44, z = -17, r = 18, h = 50 },
+		{ kind = "chimney", x = -41, z = -17, r = 13, h = 70 },
+		-- the pump's bay in the camp, across from the way in
+		{ kind = "niche", x = 47, z = 86, r = 15, h = 34, dy = -4 },
+		-- the winding engine's bay by the way to the camp
+		{ kind = "niche", x = -71, z = 22, r = 15, h = 34 },
+		-- the ore mill's bay in the Chief's Hall
+		{ kind = "niche", x = 135, z = 17, r = 13, h = 31, dy = -8 },
+		-- the three pens of the kennel
+		{ kind = "niche", x = 71, z = -71, r = 13, h = 17.5, dy = -8 },
+		{ kind = "niche", x = -4, z = -81, r = 13, h = 17.5, dy = -8 },
+		{ kind = "niche", x = 49, z = -27, r = 11, h = 17, dy = -8 },
+		-- cinders under the rails
+		{ kind = "paint", points = { -196, 0, -91, -24.6, 6, 55, 116, 57, 142, 54 }, width = 6, material = "Slate" },
+		{ kind = "paint", points = { -91, -24.6, 22, -62 }, width = 6, material = "Slate" },
+		-- room for the torn bulkhead door by the breakthrough
+		{ kind = "niche", x = 52, z = -99, r = 11, h = 31, dy = -8 },
+		-- the cables' cut in the rock from the headframe to the winding engine, a higher rim before the head wheels
+		{ kind = "chimney", x = -57, z = 1.5, r = 6.5, h = 45 },
+		{ kind = "chimney", x = -61.5, z = 9, r = 6.5, h = 38 },
+		{ kind = "niche", x = -63, z = 8.4, r = 6, h = 36 },
+		{ kind = "chimney", x = -62, z = -16.5, r = 13, h = 50 },
+		-- the old adit over the high line in the Lift Hall
+		{ kind = "niche", x = -62, z = -64.5, r = 9, h = 33 },
+		{ kind = "chimney", x = -63, z = -57, r = 10, h = 37 },
+		-- headroom over the torn bulkhead
+		{ kind = "chimney", x = 42, z = -101, r = 13, h = 30 },
 	},
 }
 
@@ -635,19 +949,19 @@ byMap.ashen_lair = {
 	edgeFloors = true,
 	wall = { amp = 12, scale = 24 },
 	ceiling = { amp = 4, scale = 22 },
-	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Sand" },
+	materials = { wall = "Basalt", floor = "Basalt", accent = "Basalt", bed = "Sand" },
 	wiggle = 6,
 	rooms = {
 		room({ role = "entrance", decor = "ash", flat = true }),
-		room({ role = "chimneys", decor = "ash" }),
-		room({ role = "sands", decor = "sand", dy = 2 }),
+		room({ role = "chimneys", decor = "ash", h = 31 }),
+		room({ role = "sands", decor = "sand", dy = 2, h = 32, floor = "Sand" }),
 		room({ role = "roosts", decor = "bone", dy = 4, h = 42 }),
-		room({ role = "larder", decor = "bone", dy = -4 }),
-		room({ role = "queennest", decor = "ash", dy = -6, h = 36 }),
+		room({ role = "larder", decor = "bone", dy = -4, h = 28 }),
+		room({ role = "queennest", decor = "ash", dy = -6, h = 40 }),
 	},
 	features = {
 		-- the imps' pool in the north-east niche of the Chimneys and a fumarole by the wall
-		{ kind = "niche", x = -48, z = -88, r = 12, h = 18 },
+		{ kind = "niche", x = -48, z = -88, r = 15, h = 32 },
 		{ kind = "pool", x = -46, z = -89, r = 5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "vent", x = -104, z = -72, r = 1.5 },
 		-- the Sand Nests: the hole in the vault, the cone of sand under it, sand on the floor, a fumarole
@@ -666,16 +980,30 @@ byMap.ashen_lair = {
 			inner = 44,
 			dy = 8,
 			blend = 2,
-			gaps = { { 120, 170 }, { 250, 300 } },
+			gaps = { { 120, 208 }, { 250, 300 } }, -- R03: open at the passage from the Chimneys too
 			unreachable = true,
 		},
 		-- the Larder's glowing crack by the west wall
 		{ kind = "crack", points = { -124, -148, -127, -158, -125, -168 }, width = 2 },
 		-- the Queen's Nest: the mound in the east niche ringed with lava under a great chimney
-		{ kind = "niche", x = 202, z = -162, r = 20, h = 30, dy = -6 },
+		{ kind = "niche", x = 202, z = -162, r = 24, h = 40, dy = -6 },
 		{ kind = "terrace", x = 202, z = -162, r = 9, dy = 3, blend = 3 },
 		{ kind = "moat", x = 202, z = -162, inner = 10, outer = 15, level = -7.25 },
 		{ kind = "skyhole", x = 202, z = -162, r = 12 },
+		-- R03 (docs/zespol/jaskinie/R03): dunes against the walls of the Sand Nests, sand blown under the holes, the
+		-- niche of the Larder where the burnt wagon lies, with a small hole
+		{ kind = "terrace", x = 58, z = 104, r = 13, dy = 7, blend = 12 },
+		{ kind = "terrace", x = -34, z = 78, r = 12, dy = 6, blend = 11 },
+		{ kind = "terrace", x = 40, z = 128, r = 13, dy = 8, blend = 12 },
+		{ kind = "terrace", x = -14, z = 118, r = 12, dy = 7, blend = 11 },
+		{ kind = "ring", x = 174, z = -14, bands = { band(0, 20, "Sand") } },
+		{ kind = "ring", x = 202, z = -162, bands = { band(16, 23, "Sand") } },
+		{ kind = "niche", x = -98, z = -200, r = 14, h = 26, dy = -4 },
+		{ kind = "skyhole", x = -96, z = -206, r = 5 },
+		-- the corner that hid the skull and the nest from the way in
+		{ kind = "niche", x = 188, z = -138, r = 14, h = 34, dy = -6 },
+		-- room for the neck of the skeleton between its shoulders and the skull
+		{ kind = "niche", x = 217, z = -145, r = 13, h = 34, dy = -6 },
 	},
 }
 
@@ -688,16 +1016,16 @@ byMap.ashen_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 8, scale = 24 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Salt" },
+	materials = { wall = "Basalt", floor = "Basalt", accent = "Basalt", bed = "Salt" },
 	wiggle = 5,
 	rooms = {
-		room({ role = "entrance", decor = "forge", plan = "octagon", ceil = "vault", h = 24, floor = "Pavement" }),
-		room({ role = "greatforge", decor = "forge", plan = "octagon", h = 38, floor = "Pavement" }),
-		room({ role = "gullet", decor = "slag", dy = -6, h = 28 }),
-		room({ role = "smelter", decor = "slag", dy = -6, h = 28 }),
-		room({ role = "foundry", decor = "forge", plan = "octagon", dy = 4, h = 28, floor = "Pavement" }),
-		room({ role = "armory", decor = "forge", plan = "octagon", dy = 4, h = 26, floor = "Pavement" }),
-		room({ role = "heart", decor = "forge", plan = "octagon", h = 40, floor = "Pavement" }),
+		room({ role = "entrance", decor = "forge", plan = "octagon", ceil = "vault", h = 28, floor = "Pavement" }),
+		room({ role = "greatforge", decor = "forge", plan = "octagon", h = 48, floor = "Pavement" }),
+		room({ role = "gullet", decor = "slag", dy = -6, h = 42 }),
+		room({ role = "smelter", decor = "slag", dy = -6, h = 34 }),
+		room({ role = "foundry", decor = "forge", plan = "octagon", dy = 4, h = 48, floor = "Pavement" }),
+		room({ role = "armory", decor = "forge", plan = "octagon", dy = 4, h = 36, floor = "Pavement" }),
+		room({ role = "heart", decor = "forge", plan = "octagon", h = 44, floor = "Pavement" }),
 		room({
 			role = "antechamber",
 			decor = "forge",
@@ -705,7 +1033,7 @@ byMap.ashen_cave = {
 			hx = 52,
 			hz = 40,
 			ceil = "vault",
-			h = 30,
+			h = 34,
 			floor = "Pavement",
 		}),
 	},
@@ -741,10 +1069,10 @@ byMap.ashen_cave = {
 			spokes = { n = 8, width = 2, material = "Slate", from = 18, to = 30 },
 		},
 		{ kind = "skyhole", x = -100, z = 0, r = 6 },
-		{ kind = "niche", x = -50.5, z = -49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -149.5, z = -49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -50.5, z = 49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -149.5, z = 49.5, r = 11, h = 20 },
+		{ kind = "niche", x = -50.5, z = -49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -149.5, z = -49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -50.5, z = 49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -149.5, z = 49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
 		{ kind = "pool", x = -47.7, z = -52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "pool", x = -152.3, z = -52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "pool", x = -47.7, z = 52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
@@ -779,11 +1107,11 @@ byMap.ashen_cave = {
 		{ kind = "lavafall", x = -190, z = -92, top = 12, rot = 90 },
 		{ kind = "lavafall", x = -190, z = 92, top = 12, rot = 90 },
 		-- the Gullet: the lake of lava in the gallery north of the room, a lava fall from a high crack
-		{ kind = "niche", x = -105, z = -226, r = 30, h = 26, dy = -6 },
+		{ kind = "niche", x = -105, z = -226, r = 30, h = 40, dy = -6 },
 		{ kind = "pool", x = -105, z = -238, r = 18, level = -7.25, depth = 0, ragged = 3, liquid = "lava" },
 		{ kind = "lavafall", x = -128, z = -252, top = 18, rot = 30 },
 		-- the Smelter: the cascade of metal from the tilted crucible, the gutter to the moulds in the west gallery
-		{ kind = "niche", x = -100, z = 226, r = 28, h = 26, dy = -6 },
+		{ kind = "niche", x = -100, z = 226, r = 28, h = 44, dy = -6 },
 		{ kind = "niche", x = -148, z = 222, r = 20, h = 22, dy = -6 },
 		{ kind = "pool", x = -100, z = 230, r = 8, level = -7.25, depth = 0, liquid = "lava" },
 		{
@@ -795,15 +1123,15 @@ byMap.ashen_cave = {
 			depth = 0,
 			liquid = "lava",
 		},
-		{ kind = "lavafall", x = -100, z = 242, top = 20, rot = 180 },
+		{ kind = "lavafall", x = -78, z = 238, top = 20, rot = 180 },
 		-- the Golem Foundry: the casting pit in the north-east niche
 		{ kind = "niche", x = 102, z = -188, r = 14, h = 22, dy = 4 },
 		{ kind = "pool", x = 103, z = -190, r = 7, level = 2.75, depth = 0, liquid = "lava" },
 		-- the Heart of the Forge: the First Smith's anvil on its dais (north niche), the bowl of metal (south niche)
-		{ kind = "niche", x = 110, z = -56, r = 12, h = 22 },
+		{ kind = "niche", x = 110, z = -56, r = 17, h = 30, plan = "rect", hx = 12, hz = 13 },
 		{ kind = "dais", x = 110, z = -58, r = 6, h = 3, dir = 90 },
-		{ kind = "niche", x = 110, z = 56, r = 12, h = 22 },
-		{ kind = "pool", x = 110, z = 60, r = 4.5, level = -1.25, depth = 0, liquid = "lava" },
+		{ kind = "niche", x = 110, z = 56, r = 17, h = 30, plan = "rect", hx = 12, hz = 13 },
+		{ kind = "pool", x = 110, z = 54, r = 4.5, level = -1.25, depth = 0, liquid = "lava" },
 		-- the Antechamber: two gutters of lava flowing east under the gate
 		{
 			kind = "stream",
@@ -823,49 +1151,42 @@ byMap.ashen_cave = {
 			depth = 0,
 			liquid = "lava",
 		},
+		-- R03 (art/zespol/jaskinie/kuznia): the apse of the unfinished golem behind the north wall of the Foundry
+		{ kind = "niche", x = 60, z = -198, r = 18, h = 42, dy = 4, plan = "rect", hx = 17, hz = 9 },
 	},
 }
 
 -- Azgor's Furnace (boss 70): the flat basalt circle of the fight ringed by a moat of lava, open to the south where the
--- causeway leads in from the niche; the Maw of the Furnace in the north wall pours lava into the moat; unreachable
--- ledges east and west behind the moat. Azgor's phase 3 disc (r 64, ring to 74) lies on the flat floor.
+-- causeway leads in from the niche; the Maw of the Furnace in the north niche (bossy-R06: grown for the Blender face,
+-- Data/CaveModels, which pours the lava into the moat); unreachable ledges east and west behind the moat. Azgor's phase 3 disc (r 64, ring to 74) lies on the flat floor.
 byMap.dungeon_ashen = {
 	theme = "Furnace",
-	wall = { amp = 4, scale = 30 },
-	ceiling = { amp = 4, scale = 26 },
+	wall = { amp = 2, scale = 30 },
+	ceiling = { amp = 1.5, scale = 26 },
 	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Salt" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 118, h = 48, role = "arena", decor = "forge" }),
+		extra({ x = 0, z = -10, r = 120, h = 66, role = "arena", decor = "forge" }),
 		extra({ x = 0, z = 72, r = 20, h = 22, role = "entrance", flat = true, decor = "forge" }),
-		extra({ x = 0, z = -134, r = 22, h = 30, role = "furnace", decor = "forge" }),
+		extra({ x = 0, z = -116, r = 50, h = 78, role = "furnace", decor = "forge", still = true }),
 	},
 	features = {
 		{ kind = "ring", x = 0, z = -10, bands = { band(66, 74, "Slate") } },
 		{ kind = "moat", x = 0, z = -10, inner = 82, outer = 96, level = -1.25, gap = { width = 68, dir = 90 } },
-		-- the Maw: its pool and the spill over its threshold into the moat
-		{ kind = "pool", x = 0, z = -138, r = 12, level = -1.25, depth = 0, liquid = "lava" },
-		{
-			kind = "stream",
-			points = { 0, -128, 0, -100 },
-			width = 6,
-			level = -1.25,
-			drop = 0,
-			depth = 0,
-			liquid = "lava",
-		},
-		{ kind = "lavafall", x = 0, z = -150, top = 22, rot = 0 },
 		-- the unreachable ledges east and west behind the moat
 		{
 			kind = "terrace",
 			x = 0,
 			z = -10,
 			r = 118,
-			inner = 100,
+			inner = 102,
 			dy = 12,
 			blend = 1.5,
-			gaps = { { 40, 140 }, { 230, 310 } },
+			gaps = { { 40, 140 }, { 232, 308 } },
 			unreachable = true,
 		},
+		-- room for the pipes from the Maw to the smiths' ledges where the two vaults meet
+		{ kind = "chimney", x = -62, z = -110, r = 20, h = 52, blend = 10 },
+		{ kind = "chimney", x = 62, z = -110, r = 20, h = 52, blend = 10 },
 	},
 	arena = { x = 0, z = -10, r = 74 },
 }
@@ -1063,12 +1384,26 @@ byMap.frostpeak_cave = {
 -- ledge under a hole in the dome.
 byMap.dungeon_frostpeak = {
 	theme = "DragonLair",
-	wall = { amp = 4, scale = 30 },
-	ceiling = { amp = 3, scale = 26 },
+	wall = { amp = 1, scale = 30 },
+	ceiling = { amp = 1.5, scale = 26 },
 	materials = { wall = "Glacier", floor = "Ice", accent = "Slate", bed = "Salt" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 118, h = 56, role = "arena", decor = "dragon", floor = "Ice" }),
+		extra({ x = 0, z = -10, r = 118, h = 66, role = "arena", decor = "dragon", floor = "Ice" }),
 		extra({ x = 0, z = 72, r = 20, h = 24, role = "entrance", flat = true, decor = "dragon", floor = "Ice" }),
+		-- bossy-R06: the apse of the ancestor's skull: flat, with steep walls (a dome or a soft wall would cut its horns),
+		-- to z -175: inside the written terrain (184)
+		extra({
+			x = 0,
+			z = -100,
+			r = 74,
+			h = 92,
+			role = "apse",
+			decor = "dragon",
+			floor = "Ice",
+			flat = true,
+			still = true,
+			edge = 3,
+		}),
 	},
 	features = {
 		{ kind = "ring", x = 0, z = -10, spokes = { n = 10, width = 2, material = "Glacier", from = 4, to = 72 } },
@@ -1077,7 +1412,7 @@ byMap.dungeon_frostpeak = {
 			kind = "terrace",
 			x = 0,
 			z = -10,
-			r = 118,
+			r = 176,
 			inner = 96,
 			dy = 12,
 			blend = 1.5,

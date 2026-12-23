@@ -35,6 +35,7 @@ local RankingsController: any
 local rootScope = Fusion.scoped(Fusion)
 
 local INK = Color3.fromHex("#F2E6C9")
+local DIM = Color3.fromHex("#D9CBA8") -- free places and hints: a dimmer cream (R21: the paper's grey was lost on the dark wood)
 local BOARD_PPS = 50
 local PLAQUE_PPS = 60
 local PROMPT_RANGE = 12
@@ -97,7 +98,7 @@ local function boardFace(scope: Scope, panels: Fusion.Value<any>, mode: Fusion.V
 					Size = UDim2.new(0.94, 0, 0, 30),
 					Text = Text.get(use, "leaderboard.loading"),
 					TextXAlignment = Enum.TextXAlignment.Center,
-					TextColor3 = Theme.Paper.TextMuted,
+					TextColor3 = DIM,
 					TextSize = 20,
 				})
 			)
@@ -128,7 +129,7 @@ local function boardFace(scope: Scope, panels: Fusion.Value<any>, mode: Fusion.V
 							Position = UDim2.new(0.02, 0, 0, y + 24 + (i - 1) * 19),
 							Size = UDim2.new(0.38, 0, 0, 18),
 							Text = if row then weekRow(use, row) else Text.get(use, "leaderboard.empty"),
-							TextColor3 = if row then INK else Theme.Paper.TextMuted,
+							TextColor3 = if row then INK else DIM,
 							TextSize = 14,
 						})
 					)
@@ -155,7 +156,7 @@ local function boardFace(scope: Scope, panels: Fusion.Value<any>, mode: Fusion.V
 							Position = UDim2.new(0.02, 0, 0, 68 + (i - 1) * 19),
 							Size = UDim2.new(0.38, 0, 0, 18),
 							Text = if row then topRow(use, row) else Text.get(use, "leaderboard.empty"),
-							TextColor3 = if row then INK else Theme.Paper.TextMuted,
+							TextColor3 = if row then INK else DIM,
 							TextSize = 14,
 						})
 					)
@@ -194,7 +195,7 @@ local function boardFace(scope: Scope, panels: Fusion.Value<any>, mode: Fusion.V
 								Position = UDim2.new(x, 0, 0, 88 + (i - 1) * 18),
 								Size = UDim2.new(width, 0, 0, 17),
 								Text = if row then `{i}. {row.n}` else Text.get(use, "leaderboard.hof.free"),
-								TextColor3 = if row then INK else Theme.Paper.TextMuted,
+								TextColor3 = if row then INK else DIM,
 								TextSize = 13,
 							})
 						)
@@ -232,7 +233,7 @@ local function boardFace(scope: Scope, panels: Fusion.Value<any>, mode: Fusion.V
 			Position = UDim2.new(0.02, 0, 1, -4),
 			Size = UDim2.new(0.96, 0, 0, 16),
 			Text = Text.T(scope, "town.fame.hint"),
-			TextColor3 = Theme.Paper.TextMuted,
+			TextColor3 = DIM,
 			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Center,
 		}),

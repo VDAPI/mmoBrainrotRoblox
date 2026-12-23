@@ -1,0 +1,9 @@
+{
+ "ambient": "#6E7492",
+ "outdoorAmbient": "#4C5068",
+ "fogColor": "#171A2A",
+ "atmosphere": { "color": "#1D2036", "decay": "#0E0F1C", "density": 0.3, "haze": 0.3, "glare": 0 },
+ "tint": "#ECE8FF",
+ "saturation": 0.06,
+ "colors": { "Slate": "#4A4D5A", "Ground": "#40383A", "Basalt": "#2B2B36", "Cobblestone": "#5A5A66", "Mud": "#262329", "Rock": "#4E4A4C" }
+}

@@ -364,7 +364,7 @@ local list: { [string]: Texture } = {
 	-- 2026-12-23 the shadow ribbons (Util/RibbonLook): half a ribbon, whole at U = 0 and torn to strands towards U = 1;
 	-- its dark smoke, and its broken outer rim with the paler wisps. Wait for their upload, the soft band in their place
 	shadowBody = t({
-		id = "",
+		id = "rbxassetid://134508664052102",
 		file = "shadow_body.png",
 		w = 512,
 		h = 128,
@@ -373,7 +373,7 @@ local list: { [string]: Texture } = {
 		stand = "trailSoft",
 	}),
 	shadowRim = t({
-		id = "",
+		id = "rbxassetid://93862415050419",
 		file = "shadow_rim.png",
 		w = 512,
 		h = 128,
@@ -384,7 +384,7 @@ local list: { [string]: Texture } = {
 	-- 2026-12-23 the Golden Aura's torn foil: gold, folds and glints in the picture itself; four half-turns, one a scrap,
 	-- played once over a particle's life. Waiting for the upload (docs/ANIMACJE.md §8)
 	foil = t({
-		id = "",
+		id = "rbxassetid://93723772008488",
 		file = "foil.png",
 		w = 1024,
 		h = 1024,
@@ -397,7 +397,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	foilOne = t({
-		id = "",
+		id = "rbxassetid://97464349983853",
 		file = "foil_one.png",
 		w = 256,
 		h = 256,

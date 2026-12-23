@@ -2662,6 +2662,8 @@ export type BossOpts = {
 
 -- S134: seconds of reaction the model takes off a channel before the party starts breaking it
 Balance.CHANNEL_REACTION = 0.5
+-- bossy.pomysly B4: seconds from the middle to one of Grimrok's drums at the walking pace (alone: out, across, back)
+Balance.DRUM_RUN = BossTuning.drums.out / 16
 
 -- S134: the party mechanics of one fight (Balance.bossFight). `split` (2026-12-15, Data/Bosses.SPLIT): the share of its
 -- own max HP a member takes from the golden circle with `splitInside` together (0 = nobody inside), by class;
@@ -2857,10 +2859,17 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 		-- it); every living helper hits a member, spread over the team
 		local helperSeconds = 0
 		local helpers = {}
+		-- bossy.pomysly B4: Grimrok's drums call until a fighter has run to them (Balance.DRUM_RUN); alone it runs to both
+		local drumRun = Balance.DRUM_RUN * (if n == 1 then 3 else 1)
 		for _, summon in def.summons do
 			if summon.phase == phase and not summon.shield then
 				local helperDef = Monsters.get(summon.monster) :: any
-				for _, member in Balance.summonHelpers(helperDef, summon.level, summon.count) do
+				local count = BossScaling.summonCount(summon, n)
+				if summon.drums then
+					count *= 1 + math.floor(drumRun / summon.every)
+					helperSeconds += (drumRun + Balance.DRUM_RUN) * math.min(2, n) / n -- the runners do not hit the boss
+				end
+				for _, member in Balance.summonHelpers(helperDef, summon.level, count) do
 					table.insert(helpers, member)
 				end
 			end
@@ -7038,14 +7047,15 @@ function Balance.targetsS134(): { TargetRow }
 			local m3 = three.mechanics
 			local label = `{name}: przerwanie zaklęcia, 3 graczy: s`
 			add(`{bossId}.channel3`, bossId, label, m3.channelSeconds, nil, m3.channelLimit, nil, L)
+			-- bossy.pomysly A2 (2026-12-23): alone the spell can be broken, but only just (S134: never)
 			local soloLabel = `{name}: przerwanie zaklęcia w pojedynkę: s`
 			add(
 				`{bossId}.channel.solo`,
 				bossId,
 				soloLabel,
 				soloMech.channelSeconds,
-				soloMech.channelLimit + 1e-9,
-				nil,
+				3.5,
+				soloMech.channelLimit,
 				soloClass,
 				L
 			)

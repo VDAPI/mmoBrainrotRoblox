@@ -200,6 +200,21 @@ po nazwie. Lepszy dźwięk: ID pod nową nazwą w `VOICE_IDS` (`Data/Sfx`), ta n
 | `skill.impact.arcane`, `skill.impact.holy` | `rbxassetid://10066968815` | RBLX UI Select 02 (SFX) | Roblox | 0,49 | Creator Store, twórca Roblox | 2026-11-10 | arkana nisko (0,88–0,92), światło wysoko (1,10–1,14) |
 | `skill.impact.venom` | `rbxassetid://12222152` | splat.wav | Roblox | 0,22 | Creator Store, twórca Roblox | 2026-11-10 | dolot pocisku (0,93–0,97) |
 
+Dźwięk na czas i prawdziwe pliki broni (2026-12-23, `docs/zespol/animacje/E00/uderzenie-i-dzwiek.md` P5): nowych ID nie ma,
+nieodsłuchane w tych rolach. Pliki `vs_*` to paczka właściciela (CC0, `docs/DZWIEKI.md`, ID w `Data/AudioIds`).
+
+| Klucz | Plik |
+|---|---|
+| `skill.<strzał>` / `.crossbow` (aimedShot, doubleShot, venomArrow, volley, piercingArrow, heartseeker, heavyBolt, pinningShot, netShot, deadlyBolt; dawniej snap.wav) | `vs_w_bow_release_1–2` / `vs_w_crossbow_release_1–2` |
+| `skill.aimedShot.cast`, `skill.heartseeker.cast` / `.crossbow` | `vs_w_bow_draw_1` / `vs_w_crossbow_reload_1` |
+| `skill.bladeWhirl` (+`.wave`) | `vs_w_blade2h_swing_1–2` |
+| `skill.vindicate` | swordslash.wav, unsheath.wav |
+| `skill.arrowRain.wave` | `vs_hit_arrow_1–2` |
+| `.wave`: titansWrath; consecrate; elementalVortex; frozenOrb; blizzard; hailstorm, ballLightning, tempest | bass.wav; RBLX UI Select 01; swoosh.wav; Whoosh_04; Whoosh_03; snap.wav |
+| `skill.huntersSnare.trigger` | snap.wav |
+| `skill.tail.steel`; `ice`; `arcane` | `vs_block_1–2`; `vs_hit_bone_1`; `vs_hit_magic_1` |
+| `skill.tail.holy`, `heal`; `hunt`, `venom`; `fire`, `lightning` | Tonal_Stinger; Whoosh_03; bass.wav |
+
 ## Dźwięk otoczenia (W27)
 
 Decyzja właściciela (2026-10-20): pętle otoczenia (`src/shared/Data/Ambience.luau`, tabela `IDS`) pochodzą z biblioteki

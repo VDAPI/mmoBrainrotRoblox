@@ -400,8 +400,8 @@ local function onModel(player: Player, model: Model, described: boolean?)
 	end
 end
 
--- Why the dye `id` cannot be bought or put on now: the look worn by the active character does not take dyes
--- (Util/BodyB.takesDye; the player would pay for nothing). Nil for any other cosmetic. Asked by every purchase of a dye
+-- Why the dye `id` cannot be bought or put on now: the active character wears a body B outfit whose dye
+-- map is not in the place (Util/BodyB.takesDye; the player would pay for nothing). Nil for any other cosmetic. Asked by every purchase of a dye
 -- (shop, wandering merchant, Huntmaster) and by the slot.
 function CosmeticService.DyeRefusal(player: Player, id: string?): string?
 	local def = if id then Cosmetics.get(id) else nil

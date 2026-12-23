@@ -551,6 +551,88 @@ local function fameHall(ground: Ground, spec: FameSpec): Build
 	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
 end
 
+-- 2026-12-23 (miasto R21, art/zespol/miasto/rynek-dodatki v3): the Hall of Fame by the town hall as one kit slot
+-- "prop:fameHall" (the roofed pavilion with its four plinths, 1:1, its front to local -Z, its pivot the board's spot).
+-- The writing surfaces stay their own parts at the same places as in `fameHall`, off the slot; the slot's shell pieces
+-- are the stand-in until the import and the collision after (Kit.KEEP_PIECES): the floor, the posts on their feet, the
+-- side boards, the wall round the board and over it, the plinths (their tops at FameStatue.TOP).
+local PAVILION = {
+	stone = { c = "#7E7A72", m = "Slate" },
+	foot = { c = "#55524C", m = "Slate" },
+	timber = { c = "#3B2A1F", m = "Wood" },
+	boards = { c = "#6A5139", m = "WoodPlanks" },
+	slate = { c = "#343B47", m = "Slate" },
+}
+local function pavilion(ground: Ground, spec: FameSpec): Build
+	local b = spec.board
+	local bp = Blueprint.new(1240)
+	local y0 = ground(b.x, b.z)
+	local p = PAVILION
+	local function solid(w: number, d: number, lo: number, hi: number, x: number, z: number, sw: Palette.Swatch)
+		bp:box(w, hi - lo, d, x, (lo + hi) / 2, z, o(sw, "shell", { q = true, jitter = 0 }))
+	end
+	bp:beginProp("prop:fameHall", 0, 0, 0, 1, "shell")
+	solid(18.6, 6.35, 0, 0.4, 0, -1.43, p.stone)
+	for _, x in { -7.45, 7.45 } do
+		for _, z in { 0.35, -3.6 } do
+			solid(1.8, 1.8, 0, 3, x, z, p.stone)
+			solid(1, 1, 3, 10.3, x, z, p.timber)
+		end
+		solid(0.5, 2.5, 0.4, 2.8, x, -1.6, p.boards)
+		-- the lanterns on the front posts: the model's glass takes their tag (on at night, TownFxController)
+		bp:box(0.7, 0.9, 0.7, x, 6.3, -4.6, { c = "#FFB35C", m = "Neon", lod = "detail", tag = "lamp" })
+	end
+	-- the wall round the board (the board itself collides in the middle)
+	solid(12.8, 0.7, 0.9, 2, 0, 0, p.boards)
+	solid(12.8, 0.7, 8, 8.5, 0, 0, p.boards)
+	for _, x in { -6.2, 6.2 } do
+		solid(0.4, 0.7, 2, 8, x, 0, p.boards)
+	end
+	solid(14, 0.8, 8.3, 10.75, 0, 0.3, p.boards)
+	bp:push(0, 0, -1.6, 0, 0, 0)
+	smallRoof(bp, 18, 4, 14, 42, p.slate, "detail")
+	bp:pop()
+	local a = math.rad(b.facing)
+	local cosA, sinA = math.cos(a), math.sin(a)
+	local spots: { { number } } = {}
+	for i, spot in spec.plinths do
+		local dx, dz = spot.x - b.x, spot.z - b.z
+		spots[i] = { dx * cosA - dz * sinA, dx * sinA + dz * cosA }
+		solid(4.4, 4.4, 0, 0.5, spots[i][1], spots[i][2], p.foot)
+		-- (the body behind the plaque's face, a base and a cornice as wide as the model's plinth)
+		solid(3.7, 3.7, 0.5, 1, spots[i][1], spots[i][2], p.stone)
+		solid(2.8, 2.8, 1, 3.2, spots[i][1], spots[i][2], p.stone)
+		solid(3.7, 3.7, 3.2, 3.7, spots[i][1], spots[i][2], p.stone)
+	end
+	bp:endKit()
+	-- the writing surfaces (before the stand-in's faces, in the model's gilt frames)
+	bp:box(
+		12,
+		6,
+		0.4,
+		0,
+		5,
+		0,
+		o({ c = "#3A2A1E", m = "SmoothPlastic" }, "shell", { tag = spec.boardTag, q = true, jitter = 0 })
+	)
+	for _, at in spots do
+		bp:box(
+			2.6,
+			1.3,
+			0.12,
+			at[1],
+			1.8,
+			at[2] - 1.46,
+			o(BRONZE, "shell", { tag = spec.plinthTag, col = false, q = false, jitter = 0 })
+		)
+		bp:light(at[1], 1.2, at[2] - 3.2, "#FFD7A0", 11, 0.8, "lamp")
+	end
+	for _, x in { -7.45, 7.45 } do
+		bp:light(x, 6.3, -4.6, "#FFB860", 14, 0.7, "lamp")
+	end
+	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
+end
+
 -- S124: the class emblem of a Hall of Fame plinth (Data/Leaderboards.TOWN.plinths).
 local function classEmblem(i: number): string
 	local plinth = Leaderboards.TOWN.plinths[i]
@@ -588,7 +670,33 @@ end
 -- 2026-12-16 (Studio, plan B: the Mage's Rock stood in the pond like a walled cylinder): a boulder in the water round
 -- the rock, its foot on the bed and its back 1..2 studs out of the water; one shell stone, a smaller one leaning on it
 -- (detail). `b` = { x, z, size }.
+-- miasto R23 (2026-12-23, art/zespol/miasto/kwiaty-glazy v3): the kit slots "prop:boulderA" / "B" / "C" at the water's level,
+-- the model at size / 3. The ball collides only while the model is not imported; with it tilted boxes do, one or two a
+-- stone, whose tops lie on the stones' (the ball's top is up to 1.6 studs under the model's).
+local WATER: number = (Town.city :: any).terrain.river.water
 local BOULDER = { c = "#6A6560", m = "Slate" }
+Props.BOULDER_KINDS = { "C", "A", "C", "B", "A", "B", "A", "C", "A" } -- the plan's nine, no two alike side by side
+Props.BOULDER_SIZE = 3 -- the size the models were made for
+-- { size, middle, turn (degrees, CFrame.Angles order) } at that size, in the slot's axes (the model turned half round),
+-- from the water's level (art kwiaty-glazy collide.py)
+Props.BOULDER_BOXES = {
+	A = {
+		{ 2.15, 5, 2.48, -1.33, 0.78, 1.96, -9, 20, 2 },
+		{ 2.11, 5, 3.21, -0.57, 0.68, 0.76, 139, 10, 156 },
+		{ 4.15, 5, 1.39, 1.32, -0.64, 0.44, -86, 63, 79 },
+		{ 1.98, 5, 2.28, -2.72, -1.56, -0.79, -4, 41, 8 },
+	},
+	B = {
+		{ 5.57, 5, 3.53, -0.1, -1.62, 0.67, -4, -7, 3 },
+		{ 3.83, 2.28, 2.56, 0.6, 0.96, 0.73, 16, -24, 19 },
+		{ 1.89, 5, 1.44, 2.68, -1.82, -1.33, -7, 40, 9 },
+	},
+	C = {
+		{ 3.92, 5, 2.95, 0.81, -1.63, 0.17, 18, 20, -11 },
+		{ 3.28, 5, 2.59, -1.46, -1.77, 0.28, -6, -13, 8 },
+		{ 2.46, 5, 1.76, -0.25, -2.2, -1.99, -176, -10, 177 },
+	},
+} :: { [string]: { { number } } }
 local function boulder(b: { number }, i: number, ground: Ground): Build
 	local x, z, s = b[1], b[2], b[3]
 	local bp = Blueprint.new(9100 + i)
@@ -598,6 +706,11 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 	local yaw = bp.rng:float(0, 180)
 	-- 2026-12-17 (Studio: the boxes read as grey cubes): the stone is a stretched sphere half under the bed (its top
 	-- at `top`, shell: seen from afar); a smaller stone leaning on it (detail)
+	local kind = Props.BOULDER_KINDS[(i - 1) % #Props.BOULDER_KINDS + 1]
+	local k = s / Props.BOULDER_SIZE
+	bp:push(0, WATER - bed, 0, 0, yaw, 0)
+	bp:beginProp("prop:boulder" .. kind, 0, 0, 0, k, "shell")
+	bp:pop()
 	bp:add(
 		"ball",
 		s * 2.1,
@@ -609,7 +722,7 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 		bp.rng:float(-6, 6),
 		yaw,
 		bp.rng:float(-6, 6),
-		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell")
+		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell", { only = "plain" })
 	)
 	local t = s * 0.9
 	bp:add(
@@ -625,20 +738,43 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 		bp.rng:float(-20, 20),
 		o({ c = bp:jitter(BOULDER.c, 0.08), m = "Rock" }, "detail")
 	)
+	bp:push(0, WATER - bed, 0, 0, yaw, 0)
+	for _, q in Props.BOULDER_BOXES[kind] do
+		bp:rbox(
+			q[1] * k,
+			q[2] * k,
+			q[3] * k,
+			q[4] * k,
+			q[5] * k,
+			q[6] * k,
+			q[7],
+			q[8],
+			q[9],
+			o(BOULDER, "shell", { only = "model" })
+		)
+	end
+	bp:pop()
+	bp:endKit()
 	return { name = `Boulder_{i}`, bp = bp, at = { x = x, y = bed, z = z, rot = 0 }, tag = "rocks" }
 end
 
 -- 2026-12-16 (Studio, plan B: the Rynek was a bare plain): a piece of the Rynek's furniture (Data/Town `plaza`, the
 -- footprints of TownTerrain.plazaSize): a stone planter with a small oak (shell: seen across the square), a bench (the
 -- kit's, detail), the market set's cart (shell, it collides), barrels and crates (detail).
+Props.PLAZA_ROOM = 20 -- (at least: tests/town.spec keeps the furniture off the buildings)
 local PLANTER = { c = "#9A948A", m = "Cobblestone" }
 local function plazaPiece(p: any, i: number, ground: Ground): Build
 	local bp = Blueprint.new(9300 + i)
 	local kind = p.kind
 	if kind == "planter" then
-		bp:box(4, 1.6, 4, 0, 0.6, 0, o(PLANTER, "shell", { q = true }))
-		bp:box(3.4, 0.3, 3.4, 0, 1.45, 0, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
-		Parts.tree(bp, 0, 1.4, 0, "oak", 0.55, "shell")
+		-- miasto R21 (rynek-dodatki v3): the two flower planters in turn, a bench round each; the generator's bench,
+		-- bowl and trunk are the stand-in and the collision (Kit.KEEP_PIECES "prop:plazaPlanter")
+		bp:beginProp(if i % 2 == 1 then "prop:plazaPlanterA" else "prop:plazaPlanterB", 0, 0, 0, 1, "shell")
+		bp:add("cyl", 1.35, 5.9, 5.9, 0, 0.675, 0, 0, 0, 90, o(PLANTER, "shell", { q = true }))
+		bp:add("cyl", 0.75, 4, 4, 0, 1.725, 0, 0, 0, 90, o(PLANTER, "shell", { q = true }))
+		bp:add("cyl", 0.1, 3.4, 3.4, 0, 2.1, 0, 0, 0, 90, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
+		Parts.tree(bp, 0, 2.1, 0, "oak", 0.55, "shell")
+		bp:endKit()
 	elseif kind == "bench" then
 		Furniture.draw(bp, "bench", 0) -- 2026-12-23: the street furniture's stone bench, facing local -Z
 	else
@@ -709,7 +845,24 @@ end
 local function waterWheel(w: any): Build
 	local bp = Blueprint.new(7310)
 	local r, y = w.r, w.y
-	bp:add("cyl", 7, 1.4, 1.4, -2, y, 0, 0, 0, 0, { c = "#3A2C22", m = "Wood", lod = "detail", tag = "wheelAxle" })
+	-- miasto R22 (art gospodarstwo v3): one kit slot, z 0 the water's level; its wheel's meshes turn (Data/Kit.SPIN), its
+	-- pier, trestle and chute stand. The axle's own piece is unseen and turned half round: the wheel's top comes to the
+	-- front (local -Z), the way the water falls from the chute behind and the art's paddles lean.
+	bp:add(
+		"box",
+		0.2,
+		0.2,
+		0.2,
+		0,
+		y,
+		0,
+		0,
+		180,
+		0,
+		{ c = "#3A2C22", m = "Wood", lod = "shell", tag = "wheelAxle", t = 1, col = false, q = false, jitter = 0 }
+	)
+	bp:beginKit("prop:forgeWheel", 0, 0, 0, 1, "shell")
+	bp:add("cyl", 7, 1.4, 1.4, -2, y, 0, 0, 0, 0, { c = "#3A2C22", m = "Wood", lod = "detail" })
 	for _, s in { -1, 1 } do
 		bp:add(
 			"cyl",
@@ -757,6 +910,9 @@ local function waterWheel(w: any): Build
 	-- the bearing: a timber block on the wall and an iron cap
 	bp:box(1.6, 3, 3, -4.6, y, 0, o(Palette.timber[1], "detail"))
 	bp:add("cyl", 0.6, 1.8, 1.8, -3.6, y, 0, 0, 0, 0, { c = "#4A4A4E", m = "Metal", lod = "detail" })
+	-- the pier under the bearing, against the quay's wall
+	bp:box(2.1, 8.4, 3.2, -3.25, 0.2, 0, o({ c = "#827C72", m = "Slate" }, "shell", { q = true }))
+	bp:endKit()
 	return { name = "ForgeWheel", bp = bp, at = { x = w.x, y = 0, z = w.z, rot = w.rot }, tag = "waterwheel" }
 end
 
@@ -778,7 +934,13 @@ function Props.all(city: any, ground: Ground): { Build }
 		table.insert(out, boulder(b, i, ground))
 	end
 	for i, p in city.plaza or {} do
-		table.insert(out, plazaPiece(p, i, ground))
+		local piece = plazaPiece(p, i, ground)
+		for _, slot in piece.bp.kits do
+			if string.sub(slot.key, 1, 5) == "tree:" then
+				slot.room = Props.PLAZA_ROOM -- miasto R21: a tree of the city (Data/Kit `town`), in the open square
+			end
+		end
+		table.insert(out, piece)
 	end
 	table.insert(out, fountain(city, ground))
 	for i, p in city.wells do
@@ -787,7 +949,7 @@ function Props.all(city: any, ground: Ground): { Build }
 	table.insert(out, questBoard(city, ground))
 	table.insert(
 		out,
-		fameHall(ground, {
+		pavilion(ground, {
 			board = Town.fame.board,
 			plinths = Town.fame.plinths,
 			boardTag = "fameBoard",

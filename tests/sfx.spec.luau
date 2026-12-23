@@ -12,6 +12,7 @@ local MonsterLooks = require("../src/shared/Data/MonsterLooks")
 local Sfx = require("../src/shared/Data/Sfx")
 local SfxRules = require("../src/shared/Logic/SfxRules")
 local SkillData = require("../src/shared/Data/Skills")
+local SkillJuiceData = require("../src/shared/Data/SkillJuice")
 local SkillVfx = require("../src/shared/Data/SkillVfx")
 local Test = require("./Test")
 local en = require("../src/shared/Data/Localization/en")
@@ -353,6 +354,94 @@ describe("SfxRules keys (S111)", function()
 		expect(SfxRules.hitKey("armor", function()
 			return false
 		end)).toBe("hit.flesh")
+	end)
+end)
+
+-- 2026-12-23 (docs/zespol/animacje/E00/uderzenie-i-dzwiek.md P5): skills sound like the weapon in hand, on time.
+describe("Skill sounds in time (E00 P5)", function()
+	local function use(id: string): string?
+		return SfxRules.weaponUse(SkillData.get(id) :: any)
+	end
+
+	it("blows and shots use the weapon in hand; shouts, traps, the falcon and spells do not", function()
+		for id, expected in
+			{
+				mightyStrike = "strike",
+				bladeWhirl = "strike",
+				charge = "strike",
+				aimedShot = "shot",
+				arrowRain = "shot",
+				piercingArrow = "shot",
+				volley = "shot",
+			}
+		do
+			expect({ id, use(id) }).toEqual({ id, expected })
+		end
+		for _, id in
+			{ "taunt", "battleCry", "shieldWall", "frostTrap", "falconDive", "disengage", "holyStrike", "fireball" }
+		do
+			expect({ id, use(id) }).toEqual({ id, nil })
+		end
+		local function key(id: string, weapon: string?, slot: string): string?
+			return SfxRules.skillWeaponKey(SkillData.get(id) :: any, weapon, slot, Sfx.playable)
+		end
+		expect(key("mightyStrike", "axe2h", "swing")).toBe("weapon.axe.swing")
+		expect(key("mightyStrike", nil, "swing")).toBeNil()
+		expect(key("shieldBash", "sword1h", "hit")).toBe("weapon.blunt.hit") -- the shield, not the sword
+		expect(key("aimedShot", "crossbow", "start")).toBe("weapon.crossbow.start")
+		expect(key("holyStrike", "scepter", "hit")).toBeNil()
+		for id, group in Sfx.SKILL_GROUP do
+			expect({ id, use(id), Sfx.playable(`weapon.{group}.swing`) }).toEqual({ id, "strike", true })
+		end
+	end)
+
+	it("a shot has a bow's and a crossbow's release", function()
+		expect(SfxRules.heldKey("skill.aimedShot", "bow", Sfx.playable)).toBe("skill.aimedShot")
+		expect(SfxRules.heldKey("skill.aimedShot", "heavycrossbow", Sfx.playable)).toBe("skill.aimedShot.crossbow")
+		expect(SfxRules.heldKey("skill.aimedShot.cast", "crossbow", Sfx.playable)).toBe("skill.aimedShot.cast.crossbow")
+		expect(SfxRules.heldKey("skill.arrowRain", "crossbow", Sfx.playable)).toBe("skill.arrowRain")
+	end)
+
+	it("a long focus repeats its voice and is quiet just before the blow", function()
+		expect(SfxRules.focusTimes(nil, 0.35, 0.2)).toEqual({ 0 })
+		expect(#SfxRules.focusTimes(0.4, 0.35, 0.2)).toBe(1)
+		expect(#SfxRules.focusTimes(0.8, 0.35, 0.2)).toBe(2)
+		expect(#SfxRules.focusTimes(1.2, 0.35, 0.2)).toBe(3)
+		expect(#SfxRules.focusTimes(1, 0, 0.2)).toBe(1)
+	end)
+
+	it("later waves: every skill with more than one has a sound, two pitches in turn", function()
+		for _, skill in SkillData.byId do
+			local waves = skill.type == "circleSelf" or skill.type == "circleTarget"
+			if waves and (skill.hits or 1) > 1 then
+				expect({ skill.id, Sfx.playable(`skill.{skill.id}.wave`) }).toEqual({ skill.id, true })
+			end
+		end
+		expect(Sfx.playable("skill.huntersSnare.trigger")).toBe(true)
+		local d = Sfx.defs["skill.bladeWhirl.wave"]
+		expect({ SfxRules.turn(d, 1), SfxRules.turn(d, 2), SfxRules.turn(d, 3) }).toEqual({ 0.95, 1.05, 0.95 })
+		expect(SfxRules.turn(def(), 1)).toBeNil()
+	end)
+
+	it("the tail of a heavy blow: every style has one, quiet, under every other sound", function()
+		for style in SkillJuiceData.STYLES do
+			local d = Sfx.defs[`skill.tail.{style}`]
+			expect({ style, d ~= nil and #d.ids > 0 and d.volume <= 0.25 }).toEqual({ style, true })
+			expect(SfxRules.priorityOf(d, "own")).toBe(0)
+		end
+		expect(SfxRules.priorityOf(def(), "own")).toBe(3)
+		-- a full pool: no voice for a tail, but any sound takes a tail's
+		local full: { SfxRules.Voice } = { { busy = true, priority = 1, startedAt = 1 } }
+		expect(SfxRules.pickVoice(full, 0)).toBeNil()
+		expect(SfxRules.pickVoice({ { busy = true, priority = 0, startedAt = 1 } }, 1)).toBe(1)
+		expect(SkillJuiceData.WEIGHTS.light.tail).toBeNil()
+		expect(SkillJuiceData.WEIGHTS.medium.tail).toBeNil()
+	end)
+
+	it("the killing blow still sounds like Execute's own two files", function()
+		expect(Sfx.defs["skill.execute"].ids).toEqual({ "rbxassetid://12222208", "rbxassetid://12221944" })
+		expect(Sfx.defs["skill.execute"].pitch).toEqual({ 0.85, 0.9 })
+		expect(Sfx.defs["skill.execute"].volume).toBe(0.65)
 	end)
 end)
 

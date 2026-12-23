@@ -10,12 +10,12 @@
 -- like every NPC that sells items.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.ClockText)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Data = require(ReplicatedStorage.Shared.Data.WanderingMerchant)
+local DyeLook = require(script.Parent.Parent.DyeLook)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
@@ -32,7 +32,6 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Types = require(ReplicatedStorage.Shared.Types)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 local WanderingMerchant = require(ReplicatedStorage.Shared.Logic.WanderingMerchant)
 
@@ -74,8 +73,8 @@ local function offerName(use: Use, offer: Offer, level: number, classId: string,
 	return if grant.n > 1 then Text.get(use, "huntshop.stack", { name = name, n = grant.n }) else name
 end
 
--- The card's icon: the gear's item (its tooltip with the base stats), the dye, or the granted item's slot (its tooltip
--- with the stats); the rarity of the stop in a gold frame (audit P2).
+-- The card's icon: the gear's item (its tooltip with the base stats), the dye (in the colour it has on the worn
+-- outfit: UI/DyeLook), or the granted item's slot (its tooltip with the stats); the rarity of the stop in a gold frame (audit P2).
 local function offerIcon(
 	offer: Offer,
 	level: number,
@@ -92,13 +91,7 @@ local function offerIcon(
 				TooltipCtx = { merchantOpen = false, hints = false },
 			})
 		elseif offer.kind == "dye" then
-			local def = if offer.id then Cosmetics.get(offer.id) else nil
-			return ArtIcon(s, {
-				Key = UiArt.cosmetic(offer.id or ""),
-				Glyph = if def then def.icon else "◐",
-				GlyphColor = if def then Theme.readable(def.color, "paper") else Theme.Paper.Text,
-				Size = UDim2.fromOffset(size, size),
-			})
+			return DyeLook.icon(s, assert(Cosmetics.get(offer.id or "")), size)
 		end
 		local grant = WanderingMerchant.grant(offer, level, classId)
 		return ItemSlot(s, {

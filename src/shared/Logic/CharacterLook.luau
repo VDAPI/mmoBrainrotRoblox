@@ -13,6 +13,7 @@ local Config = require("../Config")
 local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
 local HairTint = require("./HairTint")
+local OutfitDye = require("./OutfitDye")
 
 type Def = Cosmetics.Def
 type OutfitSpec = ClassLooks.OutfitSpec
@@ -310,12 +311,6 @@ local function factor(notches: { number }, i: number): number
 	return if slider.min == 0 then part else 1 + part
 end
 
--- The scale one notch of slider `i` adds (the editor's "+3%").
-function CharacterLook.notchPercent(i: number, notch: number): number
-	local slider = BodyLooks.sliders[i]
-	return math.round(notch * slider.range / BodyLooks.BODY_STEPS * 100)
-end
-
 -- `bodyType` / `slender` = the Roblox BodyTypeScale / ProportionScale (0 = the classic block figure).
 export type BodyScales = {
 	height: number,
@@ -340,6 +335,33 @@ function CharacterLook.bodyScales(value: any): BodyScales
 		bodyType = round4(math.clamp(factor(notches, BODY_TYPE), 0, 1)),
 		slender = round4(math.clamp(factor(notches, SLENDER), 0, 1)),
 	}
+end
+
+-- The three sliders of the look picker (2026-12-23, docs/zespol/kreator/okno/OKNO.md): the height, the build (the width
+-- and the depth together) and the head, -BODY_STEPS..BODY_STEPS. The other notches come with a silhouette and stay
+-- until the build is moved.
+CharacterLook.BODY_SLIDERS = table.freeze({ "height", "build", "head" })
+
+function CharacterLook.bodySlider(body: any, key: string): number
+	if key ~= "build" then
+		return CharacterLook.bodyNotches(body)[sliderIndex(key)]
+	end
+	-- the middle of the width and the depth the body really has, the proportion included
+	local scales = CharacterLook.bodyScales(body)
+	local steps = BodyLooks.BODY_STEPS
+	local middle = (scales.width + scales.depth) / 2 - 1
+	return math.clamp(math.round(middle * steps / BodyLooks.sliders[WIDTH].range), -steps, steps)
+end
+
+function CharacterLook.withBodySlider(body: any, key: string, notch: number): string
+	local notches = CharacterLook.bodyNotches(body)
+	if key == "build" then
+		notches[WIDTH], notches[DEPTH] = notch, notch
+		notches[PROPORTION], notches[BODY_TYPE], notches[SLENDER] = 0, 0, 0
+	else
+		notches[sliderIndex(key)] = notch
+	end
+	return CharacterLook.bodyCode(notches)
 end
 
 -- The body code with an old `build` (W10, Data/BodyLooks.builds) folded into its width and depth notches.
@@ -652,6 +674,7 @@ export type LookSpec = {
 	kitDrop: { [number]: boolean }?,
 	-- owner 2026-12-16: the outfit's body B look (Data/OutfitsB id; Util/AvatarBuild wears it once it is in the place)
 	bodyB: string?,
+	bodyBTint: string?, -- R11: the worn dye on its main cloth (Logic/OutfitDye.tint; drawn once its dye map is in the place)
 }
 
 local function int(n: any): number
@@ -744,6 +767,10 @@ function CharacterLook.catalogKey(spec: LookSpec): string
 			table.insert(ids, tostring(body[field] or 0))
 		end
 		key ..= `|b{table.concat(ids, ".")}`
+	end
+	-- R10: a body B outfit wears none of its kit's classic clothes and catalog pieces (Util/AvatarBuild.description)
+	if spec.bodyB and (spec.shirt ~= 0 or spec.pants ~= 0 or (spec.kitDrop and next(spec.kitDrop) ~= nil)) then
+		key ..= `|B{spec.bodyB}`
 	end
 	return key
 end
@@ -901,12 +928,14 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 
 	-- colours of the roles, the dye over main and second (S123 rule, CosmeticRules.dyed)
 	local colors: ClassLooks.Colors = { main = "#808080", second = "#808080" }
+	local dyeMain: string? = nil
 	if spec then
 		colors = table.clone(spec.colors)
 		local dyeDef = if type(input.dye) == "string" then Cosmetics.get(input.dye) else nil
 		local main, second =
 			CosmeticRules.dyed({ kind = "outfit", color = colors.main, color2 = colors.second } :: any, dyeDef)
 		if main then
+			dyeMain = if dyeDef and dyeDef.dye then OutfitDye.colorOf(dyeDef.dye) else main
 			colors.main = main
 			colors.second = second or colors.second
 			-- owner 2026-12-12 ("can every outfit be dyed?"): armour kits wear little cloth, so a dye also tints the
@@ -1059,6 +1088,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	end
 	if spec and not bare and spec.bodyB then
 		out.bodyB = spec.bodyB
+		out.bodyBTint = if dyeMain then OutfitDye.tint(dyeMain) else nil
 	end
 	-- the head, lashes and brows come from the description too: a change re-applies it
 	out.catalogKey = CharacterLook.catalogKey(out)

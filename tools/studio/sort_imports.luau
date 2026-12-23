@@ -5,6 +5,10 @@
 --   kit_*, npc_*   -> ReplicatedStorage.Assets.ClassLooks   (outfit kits of classes, shop and NPCs)
 --   pet_*          -> ReplicatedStorage.Assets.Pets
 --   face_kit       -> ReplicatedStorage.Assets.FaceLooks    (beards, head details and face masks, 2026-12-08)
+--   face_b_heads, face_b_hair, face_b_beards
+--                  -> ReplicatedStorage.Assets.FaceLooks    (2026-12-23, tools/postac/glowa, Data/HeadB: the sculpted
+--                     heads, their hairstyles, brows, beards and details; their textures stay, painted over the part's
+--                     colour: AlphaMode Overlay)
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
@@ -17,7 +21,15 @@
 --                  R14 city_scriptorium_01, city_guildbanners_01, city_oblivionshrine_01, city_stallsign_*_01;
 --                  R15 city_wagonstation_01; R16 city_trainingyard_01; R17 city_wall_03, city_wall_04;
 --                  R18 city_retain_*_01/_02; R19 city_watergate_01, city_stairs_healer_01, city_ramprail_01/_02,
---                  city_ramppost_01, city_ramppaving_01, city_rampsill_01; R20 city_grave_*_03/_04/_05)
+--                  city_ramppost_01, city_ramppaving_01, city_rampsill_01; R20 city_grave_*_03/_04/_05;
+--                  R21 city_tree_*_01/_02, city_bush_01/_02,
+--                  city_drawbridge_01/_02, city_fame_03, city_planter_a_03, city_planter_b_03;
+--                  R22 city_cliff_*_01, city_topiary_*_01, city_sundial_01, city_stag_01, city_vinerow_01, city_herbbed_01,
+--                  city_barn_01, city_forgewheel_01, city_alchemy_cauldron_01;
+--                  R23 city_fence*_04/_04b, city_cart_04, city_woodpile_04, city_haystack_04, city_signpost_04,
+--                  city_flowers_*_01, city_grass_ears_01, city_boulder_*_01, city_reeds_01, city_lilies_01;
+--                  city_garden_hedge_lt_01, city_streetlamp_lt_01, city_arena_lt_01, city_arena<class>_lt_01,
+--                  city_townhouse_<3f|2f|narrow>_lt_01, city_<cottage|workshop|patrician|corner>_lt_01)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
@@ -60,6 +72,7 @@ local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fer
 -- mesh's name (2026-12-23: the Crows' Field's grain and weeds; the reeds of its ditches, the coins in its nests).
 local BOTH_SIDES: { [string]: { string } } = {
 	world_crow_field_grain_01 = { "lany_" },
+	cave_pack_morvane_01 = { "cave_morvane_choragiew_01_tkanina" }, -- the banners of Vael (bossy-R06)
 	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
 }
 
@@ -96,11 +109,12 @@ local function route(name: string): string?
 	end
 	-- 2026-12-08: map props of the asset kit (docs/wyglad/BLENDER-MAPA.md): `common_barrel_01` -> Kit/common;
 	-- miasto R05: a prefab of several words too (`city_stall_bread_01`, `city_market_cart_01` -> Kit/city)
-	local kitFolder = string.match(name, "^(%l+)_[%l_]+_%d%d$")
+	local kitFolder = string.match(name, "^(%l+)_[%l_]+_%d%db?$") -- (`b`: miasto R23, the second look of a fence)
 		-- miasto R10 (2026-12-18): the townhouses and the fillers keep the art's names (`city_townhouse_3f`,
 		-- `city_fill_studnia`); miasto R11 (2026-12-22): the quays, the gardens' greens, the wall's stairs and guard
 		-- posts take the plain pattern above (`city_quay_pier_01`, `city_garden_hedge_01`, `city_wallstairs_01`)
 		or string.match(name, "^(city)_townhouse_%w+$")
+		or string.match(name, "^(city)_townhouse_%w+_lt_%d%d$")
 		or string.match(name, "^(city)_fill_%l+$")
 	if kitFolder then
 		return `Kit/{kitFolder}`
@@ -413,6 +427,27 @@ for _, item in workspace:GetChildren() do
 					else
 						d.DoubleSided = true
 					end
+				end
+			end
+		end
+		if string.sub(name, 1, 7) == "face_b_" then
+			-- 2026-12-23: worn like the face kit's pieces (one-sided, no physics); the texture is a half-transparent
+			-- painting, the skin, eye or hair colour of the look shows through it
+			for _, d in item:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+					d.Massless = true
+					if d:IsA("MeshPart") then
+						d.DoubleSided = false
+					end
+				elseif d:IsA("SurfaceAppearance") then
+					-- the stubble alone is see-through hair on the skin (Data/HeadB.PER_FACE)
+					local holder = d.Parent
+					local stubble = holder and string.find(holder.Name, "^beard_stubble_") ~= nil
+					local alpha = if stubble then Enum.AlphaMode.Transparency else Enum.AlphaMode.Overlay;
+					(d :: any).AlphaMode = alpha
 				end
 			end
 		end

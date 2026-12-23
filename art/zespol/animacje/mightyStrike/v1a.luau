@@ -14,6 +14,7 @@ type Variant = { weapon: string?, keys: { Key }, recover: number?, trail: { from
 type Motion = {
 	keys: { Key },
 	recover: number,
+	run: boolean?,
 	hit: number?,
 	trail: { from: number, to: number }?,
 	variants: { Variant }?,
@@ -38,6 +39,7 @@ local motion: Motion = {
 			lHip = { 17.2, 6.4, -0.5 },
 			rKnee = { 45.5 },
 			lKnee = { 47 },
+			neck = { -9.3, 26.3, 0 },
 		}, "out"),
 		-- windup: cocked over the shoulder, front foot up
 		k(0.18, {
@@ -52,6 +54,7 @@ local motion: Motion = {
 			lHip = { 17.5, 11.2, -1.5 },
 			rKnee = { 84.5 },
 			lKnee = { 54.5 },
+			neck = { -13.2, 43.2, 0 },
 		}, "inOut"),
 		-- HIT: stamp, blade points at the target, going down-left
 		k(0.3, {
@@ -66,6 +69,7 @@ local motion: Motion = {
 			lHip = { 40.5, -4.8, -1.2 },
 			rKnee = { 25.8 },
 			lKnee = { 56 },
+			neck = { 25.2, -19.7, 0 },
 		}, "in"),
 		-- follow-through: low at the left hip
 		k(0.38, {
@@ -80,6 +84,7 @@ local motion: Motion = {
 			lHip = { 56.2, -11.2, -4.2 },
 			rKnee = { 56.2 },
 			lKnee = { 76.8 },
+			neck = { 28.7, -45.6, 0 },
 		}, "snap"),
 		-- hold, a small rebound
 		k(0.52, {
@@ -94,6 +99,7 @@ local motion: Motion = {
 			lHip = { 48.8, -9.6, -2.8 },
 			rKnee = { 49.8 },
 			lKnee = { 70.8 },
+			neck = { 21.8, -34.2, 0 },
 		}, "inOut"),
 		-- front foot steps back
 		k(0.64, {
@@ -108,9 +114,11 @@ local motion: Motion = {
 			lHip = { 24, -3.2, -0.2 },
 			rKnee = { 59.5 },
 			lKnee = { 41.8 },
+			neck = { 5.9, -10, 0 },
 		}, "inOut"),
 	},
 	recover = 0.3,
+	run = true,
 	hit = 0.3,
 	trail = { from = 0.2, to = 0.42 },
 	variants = {
@@ -131,6 +139,7 @@ local motion: Motion = {
 					lHip = { 17.2, 6.4, -0.5 },
 					rKnee = { 45.5 },
 					lKnee = { 47 },
+					neck = { -9.3, 26.3, 0 },
 				}, "out"),
 				-- windup: cocked over the shoulder, front foot up
 				k(0.18, {
@@ -146,6 +155,7 @@ local motion: Motion = {
 					lHip = { 17.5, 11.2, -1.5 },
 					rKnee = { 84.5 },
 					lKnee = { 54.5 },
+					neck = { -13.2, 43.2, 0 },
 				}, "inOut"),
 				-- HIT: stamp, blade points at the target, going down-left
 				k(0.3, {
@@ -161,6 +171,7 @@ local motion: Motion = {
 					lHip = { 40.5, -4.8, -1.2 },
 					rKnee = { 25.8 },
 					lKnee = { 56 },
+					neck = { 25.2, -19.7, 0 },
 				}, "in"),
 				-- follow-through: low at the left hip
 				k(0.38, {
@@ -176,6 +187,7 @@ local motion: Motion = {
 					lHip = { 56.2, -11.2, -4.2 },
 					rKnee = { 56.2 },
 					lKnee = { 76.8 },
+					neck = { 28.7, -45.6, 0 },
 				}, "snap"),
 				-- hold, a small rebound
 				k(0.52, {
@@ -191,6 +203,7 @@ local motion: Motion = {
 					lHip = { 48.8, -9.6, -2.8 },
 					rKnee = { 49.8 },
 					lKnee = { 70.8 },
+					neck = { 21.8, -34.2, 0 },
 				}, "inOut"),
 				-- front foot steps back
 				k(0.64, {
@@ -206,6 +219,7 @@ local motion: Motion = {
 					lHip = { 24, -3.2, -0.2 },
 					rKnee = { 59.5 },
 					lKnee = { 41.8 },
+					neck = { 5.9, -10, 0 },
 				}, "inOut"),
 			},
 			trail = { from = 0.2, to = 0.42 },

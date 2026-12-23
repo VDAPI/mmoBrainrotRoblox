@@ -1,7 +1,7 @@
 --!strict
--- W30 (walka-lm): shared helpers of the lm pieces (Vfx/LmHunterMage) and the ranged basic attacks (Vfx/LmShots):
--- pooled parts that fade, trails, discs of force field, tickers on the effect clock, thrown bodies under gravity, jagged
--- bolts. Everything through Vfx/Pool and Vfx/Clock (AnimLab freezes it); counts scale with the graphics level (W29).
+-- W30 (walka-lm): shared helpers of the ranged basic attacks (Vfx/LmShots) and the monsters' blows (Vfx/MotionFx): pooled
+-- parts that fade, discs of force field, thrown bodies under gravity, jagged bolts. Everything through Vfx/Pool and
+-- Vfx/Clock (AnimLab freezes it); counts scale with the graphics level (W29).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,10 +10,8 @@ local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local Library = require(script.Parent.Library)
 local Pool = require(script.Parent.Pool)
 local State = require(script.Parent.Parent.UI.State)
-local Textures = require(script.Parent.Textures)
 
 local kit = Library.kit
-local kp = kit.kp
 local tween = kit.tween
 
 local rng = Random.new()
@@ -41,39 +39,6 @@ local function fadeOut(p: BasePart, seconds: number, goal: { [string]: any }?, s
 	Pool.later(p, seconds + 0.03)
 end
 
--- A camera-facing trail on a part (gone with the part when the pool takes it back).
-local function trailOn(p: BasePart, color: Color3, width: number, life: number, key: string?): Trail
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, width / 2, 0)
-	a0.Parent = p
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -width / 2, 0)
-	a1.Parent = p
-	local t = Instance.new("Trail")
-	t.Attachment0 = a0
-	t.Attachment1 = a1
-	t.FaceCamera = true
-	t.Color = ColorSequence.new(color:Lerp(WHITE, 0.35), color)
-	t.LightEmission = 1
-	t.Lifetime = life
-	t.Transparency = NumberSequence.new({ kp(0, 0.05), kp(1, 1) })
-	t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, 0) })
-	t.MinLength = 0.05
-	Textures.trail(t, key or "trailSoft")
-	t.Parent = p
-	Clock.track(t)
-	return t
-end
-
--- A shape mesh on a block (an ellipsoid of a rift); its Scale tweens.
-local function sphereMesh(p: BasePart, scale: Vector3): SpecialMesh
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.Sphere
-	mesh.Scale = scale
-	mesh.Parent = p
-	return mesh
-end
-
 -- A flat disc lying on the ground (a Cylinder's axis is X: turned to stand up).
 local function discFrame(at: Vector3): CFrame
 	return CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2)
@@ -86,23 +51,6 @@ end
 
 local function unitOr(v: Vector3, fallback: Vector3): Vector3
 	return if v.Magnitude > 1e-3 then v.Unit else fallback
-end
-
--- A ticker over `seconds` (u = 0..1), stopped early when `alive` says no; `done` once at the end.
-local function over(seconds: number, step: (u: number, t: number) -> (), done: (() -> ())?)
-	local started = Clock.now()
-	kit.animate(function(now: number): boolean
-		local t = now - started
-		local u = if seconds > 0 then math.clamp(t / seconds, 0, 1) else 1
-		step(u, t)
-		if u >= 1 then
-			if done then
-				done()
-			end
-			return true
-		end
-		return false
-	end)
 end
 
 -- Ballistic bodies: thrown parts falling under `gravity`, bouncing once off their floor, faded at the end of `life`.
@@ -245,52 +193,11 @@ local function forkBolt(a: Vector3, b: Vector3, color: Color3, width: number, si
 	end
 end
 
--- A small arrow of plain parts (wood shaft, a bright head, two vanes), nose along -Z.
-local function arrowModel(color: Color3, size: number): BasePart
-	local length = 2.2 * size
-	local shaft = part("Block", WOOD, Vector3.new(0.1, 0.1, length), Enum.Material.Wood, 0)
-	local function piece(s: Vector3, offset: CFrame, c: Color3, material: Enum.Material)
-		local p = Instance.new("Part")
-		p.Size = s
-		p.Color = c
-		p.Material = material
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.CastShadow = false
-		p.Massless = true
-		p.Anchored = false
-		p.CFrame = shaft.CFrame * offset
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = shaft
-		weld.Part1 = p
-		weld.Parent = p
-		p.Parent = shaft
-	end
-	piece(
-		Vector3.new(0.22, 0.08, 0.45) * size,
-		CFrame.new(0, 0, -length / 2 - 0.18 * size),
-		color:Lerp(WHITE, 0.3),
-		NEON
-	)
-	for _, roll in { 0, math.pi / 2 } do
-		piece(
-			Vector3.new(0.3, 0.03, 0.42) * size,
-			CFrame.new(0, 0, length / 2 - 0.22 * size) * CFrame.Angles(0, 0, roll),
-			color,
-			Enum.Material.SmoothPlastic
-		)
-	end
-	return shaft
-end
-
 return {
 	WHITE = WHITE,
 	WOOD = WOOD,
 	STEEL = Color3.fromHex("#5E5E66"),
-	ROCK = Color3.fromHex("#3A2E28"),
 	ICE = Color3.fromHex("#CFF2FF"),
-	SHADOW = Color3.fromHex("#14100C"),
 	NEON = NEON,
 	FIELD = FIELD,
 	GLASS = Enum.Material.Glass,
@@ -298,12 +205,9 @@ return {
 	amount = amount,
 	part = part,
 	fadeOut = fadeOut,
-	trailOn = trailOn,
-	sphereMesh = sphereMesh,
 	discFrame = discFrame,
 	facingDisc = facingDisc,
 	unitOr = unitOr,
-	over = over,
 	ballistic = ballistic,
 	randomRot = randomRot,
 	spinVec = spinVec,
@@ -311,5 +215,4 @@ return {
 	jagged = jagged,
 	segments = segments,
 	forkBolt = forkBolt,
-	arrowModel = arrowModel,
 }

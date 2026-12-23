@@ -1,0 +1,21 @@
+{
+ "id": "jaskinie-R03",
+ "tytul": "Jaskinie, runda 3: Popielne Pustkowia",
+ "obszar": "jaskinie",
+ "data": "2026-12-23",
+ "opis": "Nowe wnętrza trzech jaskiń Popielnych Pustkowi. U góry każdej karty jest porównanie z tym, co jest dziś. To podglądy z Blendera na prawdziwym kształcie jaskiń z gry. Środek każdej sali jest wolny: mieści się grupa potworów z elitą.",
+ "karty": [
+  {"id": "jaskinie.kopalnia", "dzial": "Świat", "tytul": "Opuszczona Kopalnia", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Kopalnia zajęta przez bandytów: wieża wyciągowa w świetle szybu, estakada ze starą sztolnią, pompa z miechami, biuro sztygara jako siedziba herszta, psiarnia przy wyrwanej grodzi z żarem.",
+   "zmiana": "Dziś ciemne, puste sale z krótkim torem. Teraz w każdej stoi wielka maszyna, a lampy prowadzą wzrok.",
+   "gdzie": "Popielne Pustkowia, Opuszczona Kopalnia.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R03/kopalnia_karta.jpg"]},
+  {"id": "jaskinie.leze", "dzial": "Świat", "tytul": "Leże Wywerny", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Wnętrze wygasłego wulkanu: organy z bazaltu, szkielet pradawnego smoka wokół żarzących się jaj, kamienna wywerna pod wielką dziurą, wydmy z żebrami olbrzyma, spalone wozy w spiżarni.",
+   "zmiana": "Dziś wszystko jest jednolicie rdzawe. Teraz ciemny bazalt, światło dnia z dziur i żar tylko przy lawie i jajach.",
+   "gdzie": "Popielne Pustkowia, Leże Wywerny.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R03/leze_karta.jpg"]},
+  {"id": "jaskinie.kuznia", "dzial": "Świat", "tytul": "Kuźnia Głębin", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Podziemna kuźnia olbrzymów: posągi dźwigają sklepienie nad wielkim tyglem, kolos po pas w lawie trzyma most, w odlewni czeka niedokończony golem, w sercu wisi kula płynnego metalu.",
+   "zmiana": "Dziś brunatne sale z drobnymi klockami. Teraz ciosany bazalt z mosiądzem i chłodne światło w górze. Sali bossa ta karta nie zmienia.",
+   "gdzie": "Popielne Pustkowia, Kuźnia Głębin.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R03/kuznia_karta.jpg"]}
+ ]
+}

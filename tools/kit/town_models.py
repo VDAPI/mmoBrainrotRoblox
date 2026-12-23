@@ -63,6 +63,14 @@ R19 (2026-12-23): the water gate `city_watergate_01=art/zespol/miasto/brama-wodn
 art/zespol/miasto/zejscia/v3_<...>.glb (kit; out dir art/zespol/miasto/do_importu).
 R20 (2026-12-23): the graveyard `city_grave_<part>_<03|04|05>=art/zespol/miasto/cmentarz/v<3|4|5>_<...>.glb` (KIT below; kit;
 out dir art/zespol/miasto/do_importu).
+R21 A (2026-12-23): `city_tree_<kind>_01/_02`, `city_bush_01/_02` = art/zespol/miasto/drzewa-miejskie/v3_<...>.glb (kit).
+R21 B (2026-12-23): the drawbridges `city_drawbridge_01/_02` = art/zespol/miasto/mosty-zwodzone/v3.glb, v3_furtka.glb (kit).
+R21 C (2026-12-23): `city_fame_03`, `city_planter_a_03`, `city_planter_b_03` = art/zespol/miasto/rynek-dodatki/v3_<...>.glb (kit).
+R22 A (2026-12-23): `city_cliff_a/b/c_01`, `city_cliff_post_01` = art/zespol/miasto/skala-zamkowa/v3_<...>.glb (kit).
+R22 B (2026-12-23): the gardens' six = art/zespol/miasto/ogrody-zamkowe/v3_<...>.glb (kit).
+R22 C (2026-12-23): `city_barn_01`, `city_forgewheel_01`, `city_alchemy_cauldron_01` = art/zespol/miasto/gospodarstwo/v3_<...>.glb (kit).
+R23 (2026-12-23): the yards' eleven = art/zespol/miasto/podworka/v3_<...>.glb, the flowers, boulders, reeds and lilies =
+art/zespol/miasto/kwiaty-glazy/v3_<...>.glb (kit; KIT below).
 """
 import math
 import os
@@ -162,14 +170,20 @@ def split(ob, keep, prefix, suffix_name):
     ob2.name = me2.name = '%sdach_%s__%s' % (prefix, part[len(prefix):], mat)
 
 
+# miasto R23: models thinner than the 1-stud marker cube: a cube that stays inside their box (side, height of its middle),
+# so the box is the model's own and Util/KitAssets drops the cube from every placed copy
+MARKER = {'city_fencepost_04': (0.4, 0.5), 'city_lilies_01': (0.3, 0.2)}
+
+
 def export(objs, name, path):
+    side, mid = MARKER.get(name, (1.0, 0.5))
     cube = bpy.data.meshes.new(name + '__ref')
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.create_cube(bm, size=side)
     bm.to_mesh(cube)
     bm.free()
     marker = bpy.data.objects.new(name + '__ref', cube)
-    marker.location = (0, 0, 0.5)
+    marker.location = (0, 0, mid)
     bpy.context.scene.collection.objects.link(marker)
     bpy.ops.object.select_all(action='DESELECT')
     for o in list(objs) + [marker]:
@@ -963,6 +977,10 @@ def generic(name, art, spec):
                 cells[(i, j)] = runs
     smooth_floors(cells, deep)
     col = merge_boxes(cells, deep)
+    if name.startswith('city_'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import collide_merge  # 2026-12-23 (miasto-plynnosc): the same solid in about half the boxes
+        col = collide_merge.merge(col)
     # R07: hand pieces over the meshes' boxes (the pawnshop's stair ramp: steps of 0.6 read as a wall to a Humanoid)
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)
@@ -1589,6 +1607,7 @@ PLAC_SITE = -0.5  # the upper town (12) under the plaza's paving (12.5)
 # Kit models (Data/Kit slots), the art file each comes from (art/zespol/miasto/<thing>/)
 KIT = {
     'city_streetlamp_01': 'latarnia v01_a.glb',
+    'city_streetlamp_lt_01': 'lzejsze latarnia.glb',
     'common_spruce_01': 'sosny v01_a.glb',
     'common_spruce_02': 'sosny v01_b.glb',
     'common_spruceclump_01': 'sosny v01_e.glb',
@@ -1601,6 +1620,9 @@ KIT = {
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
     'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
+    # miasto R22 (2026-12-23): the castle rock's cliff modules and their buttress (Data/Kit "cliff:*")
+    **{'city_cliff_%s_01' % k: 'skala-zamkowa v3_%s.glb' % pl
+       for k, pl in (('a', 'a'), ('b', 'b'), ('c', 'c'), ('post', 'naroznik'))},
     # miasto R19 (2026-12-23, owner 100/100): the water gate (Data/Kit "wall:watergate") and the ramps ("ramp:*")
     'city_watergate_01': 'brama-wodna v3.glb',
     'city_stairs_healer_01': 'zejscia v3_schody.glb',
@@ -1616,6 +1638,19 @@ KIT = {
                         ('lantern', '05', 'latarnia'), ('oak', '04', 'drzewo'), ('fence', '04', 'plotek'),
                         ('crypt', '03', 'krypta'), ('watcher', '03', 'aniol'), ('a', '03', 'grob_a'),
                         ('b', '03', 'grob_b'), ('c', '03', 'grob_c'), ('d', '03', 'grob_d'), ('e', '03', 'grob_e'))},
+    # miasto R21 (2026-12-23): the trees and bushes inside the walls (Data/Kit "tree:*" / "under:bush", `town`)
+    **{'city_%s' % k: 'drzewa-miejskie v3_%s.glb' % pl
+       for k, pl in (('tree_oak_01', 'dab_a'), ('tree_oak_02', 'dab_b'), ('tree_willow_01', 'wierzba'),
+                     ('tree_birch_01', 'brzoza'), ('tree_apple_01', 'jablon_b'), ('bush_01', 'krzak_a'),
+                     ('bush_02', 'krzak_b'))},
+    # miasto R21 (2026-12-23): the drawbridges at the gate towers and the postern (Data/Kit "outside:drawbridge*")
+    'city_drawbridge_01': 'mosty-zwodzone v3.glb',
+    'city_drawbridge_02': 'mosty-zwodzone v3_furtka.glb',
+    # miasto R21 (2026-12-23): the Hall of Fame's pavilion and the Rynek's planters (Data/Kit "prop:fameHall",
+    # "prop:plazaPlanterA" / "B"; one root empty per file)
+    'city_fame_03': 'rynek-dodatki v3_pawilon.glb',
+    'city_planter_a_03': 'rynek-dodatki v3_donica_a.glb',
+    'city_planter_b_03': 'rynek-dodatki v3_donica_b.glb',
     'city_tower_02': 'mur-brama v01_c_baszta.glb',
     'city_gate_02': 'mur-brama v01_e_brama.glb',
     # miasto R05 (2026-12-16): the market stalls and props, all nodes of one file (stragany v03_b.glb): each model
@@ -1645,13 +1680,25 @@ KIT = {
     'city_quay_crane_01': 'nabrzeze v7_zuraw.glb',
     'city_quay_bollards_01': 'nabrzeze v7_slupki.glb',
     'city_garden_hedge_01': 'ogrody v5_zywoplot.glb',
+    'city_garden_hedge_lt_01': 'lzejsze zywoplot.glb',
+    **{'city_%s_lt_01' % k: 'lzejsze dom_%s.glb' % v for k, v in (  # art/zespol/miasto/lzejsze/domy.py
+        ('townhouse_3f', '3f'), ('townhouse_2f', '2f'), ('townhouse_narrow', 'waska'), ('cottage', 'chata'),
+        ('workshop', 'warsztat'), ('patrician', 'patrycjusz'), ('corner', 'narozny'))},
     'city_garden_flowerbed_01': 'ogrody v5_klomb.glb',
     'city_garden_pergola_01': 'ogrody v5_pergola.glb',
     'city_garden_appletree_01': 'ogrody v5_drzewko.glb',
     'city_garden_beds_01': 'ogrody v5_grzadki.glb',
     'city_garden_compost_01': 'ogrody v5_kompost.glb',
+    # miasto R22 (2026-12-23): the formal gardens' topiary, sundial and statue, the vineyards' rows, the herb beds
+    **{'city_%s_01' % k: 'ogrody-zamkowe v3_%s.glb' % pl
+       for k, pl in (('topiary_double', 'krzew_a'), ('topiary_cone', 'krzew_b'), ('sundial', 'zegar'),
+                     ('stag', 'posag'), ('vinerow', 'winorosl'), ('herbbed', 'rabata'))},
     'city_wallstairs_01': 'baszta-schody v4_schody.glb',
     'city_wallguard_01': 'baszta-schody v4_wartownia.glb',
+    # miasto R22 (2026-12-23): the farms' barn, the Forge's water wheel, the alchemists' cauldron (World/Cauldron)
+    'city_barn_01': 'gospodarstwo v3_stodola.glb',
+    'city_forgewheel_01': 'gospodarstwo v3_kolo.glb',
+    'city_alchemy_cauldron_01': 'gospodarstwo v3_kociol.glb',
     # miasto R12 (2026-12-22, owner 100/100): the Merchants' Gate (art miasto.brama-kupiecka v3), the gatehouse of every
     # city gate but the Rabbit Postern (Data/Kit "wall:gatetower")
     'city_gate_03': 'brama-kupiecka v3.glb',
@@ -1671,6 +1718,18 @@ KIT = {
     # miasto R14 (2026-12-22, owner 100/100): the carved signs on the ridges of four market stalls (art miasto.szyldy v3,
     # one root empty per file, its pivot the ridge's apex; Data/Kit "prop:stallSign<Kind>")
     **{'city_stallsign_%s_01' % k: 'szyldy v3_%s.glb' % k for k in ('purse', 'backpack', 'barber', 'fish')},
+    # miasto R23 (2026-12-23): the yards' fences, cart, woodpile, haystack and the service signpost (World/Prefabs)
+    **{'city_%s' % k: 'podworka v3_%s.glb' % pl
+       for k, pl in (('fencerail_04', 'plot_zerdzie_a'), ('fencerail_04b', 'plot_zerdzie_b'),
+                     ('fencepicket_04', 'plot_deski_a'), ('fencepicket_04b', 'plot_deski_b'),
+                     ('fencewattle_04', 'plot_wiklina_a'), ('fencewattle_04b', 'plot_wiklina_b'),
+                     ('fencepost_04', 'slupek'), ('cart_04', 'woz'), ('woodpile_04', 'drewno'),
+                     ('haystack_04', 'stog'), ('signpost_04', 'drogowskaz'))},
+    # miasto R23 (2026-12-23): the meadow flowers, the pond's boulders, reeds and lilies
+    **{'city_%s_01' % k: 'kwiaty-glazy v3_%s.glb' % pl
+       for k, pl in (('flowers_white', 'biale'), ('flowers_yellow', 'zolte'), ('flowers_violet', 'fiolet'),
+                     ('flowers_poppy', 'maki'), ('grass_ears', 'klosy'), ('boulder_a', 'glaz_a'),
+                     ('boulder_b', 'glaz_b'), ('boulder_c', 'glaz_c'), ('reeds', 'trzciny'), ('lilies', 'lilie'))},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 

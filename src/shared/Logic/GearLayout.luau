@@ -27,7 +27,6 @@
 --   GearLayout.auctionSell(area) / GearLayout.auctionBrowse(area)  ("Wystaw", "Szukaj" and the pager in the footer)
 --   GearLayout.alchemy(area)              the recipes and the brewing queue ("Odbierz wszystko" in the footer)
 --   GearLayout.alchemyRow(width) / GearLayout.alchemyBless(area)  ALCH-1: a recipe row's parts, Ysolde's blessings
---   GearLayout.look(area)                 the appearance window: preview and picker side by side
 --   GearLayout.wardrobe(area, touch, compact)  the wardrobe under its title band: departments, preview, sets, the row
 --                                         of kinds, the shelf of tiles, the card
 --   GearLayout.vendorBar(width, buttons, amount)  the bar of every NPC item shop (Components/VendorShop): name, amount,
@@ -467,54 +466,6 @@ function GearLayout.alchemyBless(area: Size): AlchemyBless
 	return { tiles = tiles, pills = pills, effect = effect, row = row }
 end
 
--- The appearance window: the preview (its 330 x 420 shape, smaller when the area is) next to the 440-wide picker; one
--- column only when the two do not fit side by side. The cost and "Zmień wygląd" stand in the window's footer
--- (`cost` and `button`, in the footer row: the button at its right end, the cost line left of it), so the preview
--- takes the body's whole height: the footer's gap and rule keep it off the button (it kept 16 px above the window's
--- edge before).
-export type Look = { row: boolean, preview: Rect, picker: Rect, cost: Rect, button: Rect }
-
-GearLayout.LOOK = table.freeze({ picker = 440, gap = 22, previewW = 330, previewH = 420, minW = 180, button = 220 })
-
--- The footer's cost line and button of a view `width` wide.
-local function lookFooter(width: number): (Rect, Rect)
-	local L = GearLayout.LOOK
-	local button = rect(width - L.button, 0, width, GearLayout.BUTTON)
-	return rect(0, 0, button.left - GearLayout.GAP, GearLayout.BUTTON), button
-end
-
-function GearLayout.look(area: Size): Look
-	local L = GearLayout.LOOK
-	local room = area.w - L.picker - L.gap
-	if room >= L.minW then
-		local h = math.min(L.previewH, area.h, room * L.previewH / L.previewW)
-		local w = math.floor(h * L.previewW / L.previewH)
-		h = math.floor(h)
-		local left = math.floor((area.w - (w + L.gap + L.picker)) / 2)
-		local cost, button = lookFooter(area.w)
-		return {
-			row = true,
-			preview = rect(left, 0, left + w, h),
-			picker = rect(left + w + L.gap, 0, left + w + L.gap + L.picker, area.h),
-			cost = cost,
-			button = button,
-		}
-	end
-	local w = math.min(area.w, L.previewW)
-	local h = math.floor(w * L.previewH / L.previewW)
-	local x = math.floor((area.w - w) / 2)
-	local pickerW = math.min(area.w, L.picker)
-	local px = math.floor((area.w - pickerW) / 2)
-	local cost, button = lookFooter(area.w)
-	return {
-		row = false,
-		preview = rect(x, 0, x + w, h),
-		picker = rect(px, h + L.gap, px + pickerW, math.max(area.h, h + L.gap + 1)),
-		cost = cost,
-		button = button,
-	}
-end
-
 -- The wardrobe (UI/Screens/Wardrobe; mock-up R03, docs/zespol/postac/OKNO.md). `area` is the window under its title
 -- band, the wood round the board included: the departments are tabs in a wooden band over the board on PC and a rail of
 -- icons beside it on a phone, so the window (Components/Window's Scene) takes `band` and `rail` from here. On the board:
@@ -528,7 +479,7 @@ export type Wardrobe = {
 	depts: Rect, -- the tabs, or the rail's icons one under another
 	preview: Rect, -- the 3D view and what is drawn over it: from the board's edge to the shelf's column
 	turn: Rect, -- the half-turn button
-	swatches: Rect, -- the colours of an outfit that has some, one under another
+	swatches: Rect, -- the dyes of the shown outfit, one under another, below the line of what is tried on
 	sets: Rect?, -- the row of sets (nil on a phone)
 	setsButton: Rect?, -- the button that opens them (a phone only)
 	control: Rect, -- the kinds, the filter or the mount picker
@@ -603,7 +554,7 @@ function GearLayout.wardrobe(area: Size, touch: boolean, compact: boolean): Ward
 			if sets then sets.top - 4 else board.bottom
 		),
 		turn = turn,
-		swatches = rect(column.left, column.top, column.left + hit, turn.top - gap),
+		swatches = rect(column.left, column.top + hit + gap, column.left + hit, turn.top - gap),
 		sets = sets,
 		setsButton = if compact
 			then rect(column.right - W.setsButton, column.bottom - hit, column.right, column.bottom)

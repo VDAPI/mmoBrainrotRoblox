@@ -43,6 +43,15 @@ MR maps from the round's renders), built with `--only zelazny_lord,uczen_akademi
 R06 (2026-12-23): mieszczanin.py --variant v3, szlachcic.py --variant v3, wedrowiec.py --variant v4,
 zimowe_swieto.py --variant v5 (GLB and maps from the round's renders, <round>/<id>/), built with
 `--only mieszczanin,szlachcic,wedrowiec,zimowe_swieto`.
+R10 (2026-12-23), the four class outfits every character starts in (Data/ClassLooks `bodyB`): baza_wojownik.py,
+baza_mag.py and baza_kaplan.py --variant v5, baza_lowca.py --variant v3 (GLB and maps from the round's renders), built
+with `--only baza_wojownik,baza_mag,baza_kaplan,baza_lowca`.
+R11 (2026-12-23), three older skins remade (their ids stay, Data/Cosmetics `bodyB`): pan_choragwi.py --variant v3,
+pogromca.py --variant v3, straz_switu.py --variant v4, built with `--only pan_choragwi,pogromca,straz_switu`.
+R12 (2026-12-23), three more: wilcza_skora.py --variant v4, czarnoksieznik.py --variant v3, gwiezdny_mag.py --variant v3,
+built with `--only wilcza_skora,czarnoksieznik,gwiezdny_mag`.
+R13 (2026-12-23), three more: druid_jesieni.py, cien.py and hrabia.py, all --variant v3, built with
+`--only druid_jesieni,cien,hrabia`.
 """
 
 import itertools
@@ -335,6 +344,153 @@ OUTFITS = {
             {"at": (0.784, 0.934, 1.154), "part": "UpperTorso", "color": "#FFA23C", "light": None, "size": 0.204,
              "range": 0.0, "brightness": 0.0},
         ],
+    },
+    # postac R10 (owner 2026-12-23, all 100): the class outfits, worn without a cosmetic. Head bare, the hair drawn.
+    "baza_wojownik": {
+        "glb": "v5_baza_wojownik.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Przeszywanica", "L2_Spodnie", "L3_Napiersnik", "L3_Naramiennik", "L4_Pas", "L5_Karwasze",
+                   "L5_Peleryna", "L6_Buty"],
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    "baza_mag": {
+        "glb": "v5_baza_mag.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Kolnierz", "L4_Szarfa", "L5_Pas", "L6_Buty"],
+        "fit": "strict",
+        "hair": "all",
+        # the sash's end behind on SashTail -> SashEnd (WPISY: run 27+38 deg): one rigid piece round SashTail's hinge;
+        # as one piece the boot touches it in the run at 34 deg and clears it at 42 (0.75 rad)
+        "extract": {"L7_SzarfaKoniec": {"from": "L4_Szarfa", "bones": ["SashTail", "SashEnd"]}},
+        "rigid": ["L7_SzarfaKoniec"],
+        "swing": {"SashTail": {"with": ["SashEnd"], "amp": 2.3, "most": 0.75}},
+    },
+    "baza_kaplan": {
+        "glb": "v5_baza_kaplan.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Tunika", "L2_Szata", "L3_Pelerynka", "L4_Stula", "L5_Pas", "L6_Sandaly"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    "baza_lowca": {
+        "glb": "v3_baza_lowca.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png", "metal": "v3_metal.png",
+                 "rough": "v3_rough.png"},
+        "layers": ["Koszula", "Spodnie", "Kaftan", "Buty", "Pas", "Karwasze", "Peleryna"],
+        "loose": ["Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": ["Kolczan"],  # the hip quiver, 100% LowerTorso
+    },
+    # postac R11 (owner 2026-12-23, all 100): the older skins outfit_warrior_bannerlord, outfit_cleric_inquisitor and
+    # outfit_cleric_dawnguard on body B.
+    "pan_choragwi": {
+        "glb": "v3_pan_choragwi.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spod", "L2_Napiersnik", "L3_Naramienniki", "L3_Rece", "L4_Tabard", "L5_Pas", "L6_Buty",
+                   "L5_Peleryna"],
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        # the pole with its bucket and crossbar on UpperTorso; the cloth with its loops and tassels one piece on the
+        # bone Banner, swinging from the bar (WPISY: walk 9, run 24 deg)
+        "rigid": ["L7_Choragiew"],
+        "swing": {"Banner": {"amp": 1.3, "most": 0.45}},
+    },
+    "pogromca": {
+        "glb": "v3_pogromca.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnie", "L2_Plaszcz", "L3_Pancerz", "L4_Pas", "L6_Buty", "L5_Peleryna"],
+        "loose": ["L2_Plaszcz", "L5_Peleryna"],
+        "fit": "strict",
+        # the hat: rigid on the head; the hair below the brim shows (`low`), an old hairstyle without a cut is hidden
+        "rigid": ["L7_Kapelusz"],
+        "hood": True,
+        "hair": "low",
+    },
+    "straz_switu": {
+        "glb": "v4_straz_switu.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Tunika", "L3_Kolczuga", "L4_Zbroja", "L6_Pas", "L7_Buty"],
+        "fit": "strict",
+        "hair": "all",
+        # the feather wings: rigid, UpperTorso only
+        "rigid": ["L5_Skrzydla"],
+    },
+    # postac R12 (owner 2026-12-23, all 100): outfit_hunter_wolfpelt, outfit_mage_warlock and outfit_lc_wizard_star on
+    # body B.
+    "wilcza_skora": {
+        "glb": "v4_wilcza_skora.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kamizela", "L9_Buty", "L8_Rece", "L7_Pas", "L3_Skora", "L4_Leb"],
+        # the pelt with its paws; the wolf's head comes with the hind legs, which hang by the thighs
+        "loose": ["L3_Skora", "L4_Leb"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": ["L5_Ogon", "L6_Kolczan"],
+        # the tail in two pieces, the end with the root (WPISY: at most 27 deg)
+        "swing": {"Tail": {"with": ["TailEnd"], "amp": 1.1, "most": 0.47}},
+    },
+    "czarnoksieznik": {
+        "glb": "v3_czarnoksieznik.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L7_Buty", "L6_Pas", "L4_Piora", "L5_Peleryna"],
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        # the collar of crooked thorns: UpperTorso only
+        "rigid": ["L3_Ciernie"],
+    },
+    "gwiezdny_mag": {
+        "glb": "v3_gwiezdny_mag.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Kolnierz", "L5_Pas", "L6_Buty"],
+        "loose": ["L2_Szata"],
+        "fit": "strict",
+        # the hat: rigid on the head; the hair below the brim shows (`low`), an old hairstyle without a cut is hidden
+        "rigid": ["L7_Kapelusz"],
+        "hood": True,
+        "hair": "low",
+    },
+    # postac R13 (owner 2026-12-23, all 100): outfit_mage_autumn, outfit_lc_shade_night and outfit_lc_tailcoat_count on
+    # body B.
+    "druid_jesieni": {
+        "glb": "v3_druid_jesieni.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L6_Buty", "L5_Pas", "L3_Liscie", "L4_Barki"],
+        "loose": ["L2_Szata", "L3_Liscie"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    "cien": {
+        "glb": "v3_cien.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kurta", "L7_Owijki", "L5_Pasy", "L6_Pas", "L4_Szal"],
+        "loose": ["L2_Kurta"],
+        "fit": "strict",
+        # the hood: rigid on the head, no hair under it; the scarf's two ends hang from the knot, each one piece (they
+        # swing little: a weapon on the back starts 0.1 behind them)
+        "extract": {"L4_KoniecL": {"from": "L4_Szal", "bones": ["SzalL1", "SzalL2", "SzalL3"]},
+                    "L4_KoniecR": {"from": "L4_Szal", "bones": ["SzalR1", "SzalR2", "SzalR3"]}},
+        "rigid": ["L3_Kaptur", "L4_KoniecL", "L4_KoniecR"],
+        "swing": {"SzalL1": {"with": ["SzalL2", "SzalL3"], "amp": 0.75, "most": 0.34},
+                  "SzalR1": {"with": ["SzalR2", "SzalR3"], "amp": 0.85, "most": 0.36}},
+        "hood": True,
+        "hair": "none",
+    },
+    "hrabia": {
+        "glb": "v3_hrabia.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnie", "L2_Kamizelka", "L3_Frak", "L5_Buty", "L4_Poly"],
+        "loose": ["L4_Poly"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
     },
 }
 
@@ -1391,7 +1547,7 @@ def export_outfit(body, oid, cfg, src, out, report):
     report[oid] = rep
     lclib.remove(kit_objs)
     return {"layers": names, "kit": kit, "pieces": pieces, "rigid": rigid, "glow": glow, "glows": glows,
-            "swing": swings, "maps": maps, "hood": cfg.get("hood", False)}
+            "swing": swings, "maps": maps, "hood": cfg.get("hood", False), "hair": cfg.get("hair")}
 
 
 def ascii_name(name):
@@ -1508,6 +1664,8 @@ def outfit_lines(oid, o, rest):
         lines.append("\t\t},")
     if o.get("hood"):
         lines.append("\t\thood = true,")
+    if o.get("hair"):
+        lines.append(f'\t\thair = "{o["hair"]}",')
     lines.append("\t},")
     return lines
 
@@ -1550,6 +1708,8 @@ def write_luau(path, body, rest, rigs, outfits):
         "\tglow: Glow?,",
         "\tglows: { Glow }?,",
         "\thood: boolean?, -- a hood among the layers: the hair is not drawn",
+        "\t-- the hair under its headwear (head B: Logic/HeadPieces.hairMode); nil = Data/HeadB.OUTFIT_HAIR, else by `hood`",
+        "\thair: (\"all\" | \"low\" | \"none\")?,",
         "}",
         "",
         "local OutfitsB = {}",

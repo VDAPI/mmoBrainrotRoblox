@@ -12,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitAssets = require(script.Parent.KitAssets)
 local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
 
@@ -23,7 +24,8 @@ local BlueprintBuild = {}
 -- between the server shell and the client detail models).
 BlueprintBuild.FX_TAG = "TownFx"
 
-export type Lods = { shell: boolean?, detail: boolean?, fine: boolean? }
+-- "near" (2026-12-23, miasto-plynnosc): the city's small kit slots (Data/Kit.NEAR), no pieces of its own.
+export type Lods = { shell: boolean?, detail: boolean?, near: boolean?, fine: boolean? }
 
 export type Build = {
 	name: string,
@@ -117,7 +119,12 @@ end
 function BlueprintBuild.fitCollision(model: Model, solid: boolean, hidden: { BasePart }?)
 	if solid then
 		for _, d in model:GetDescendants() do
-			if d:IsA("BasePart") and d.Name ~= "Skirt" and not KitAssets.isMarker(d) then
+			if
+				d:IsA("BasePart")
+				and d.Name ~= "Skirt"
+				and not KitAssets.isMarker(d)
+				and KitCollision.meshCollides(KitAssets.meshName(d))
+			then
 				d.CanCollide = true
 			end
 		end
@@ -203,6 +210,9 @@ function BlueprintBuild.build(
 			continue
 		end
 		local hidden = piece.k ~= nil and placed[piece.k] ~= nil
+		if piece.only ~= nil and (piece.only == "model") ~= hidden then
+			continue -- miasto R23: the collision of the model or of the generator's own look, never both
+		end
 		-- 2026-12-08: a prop's fire or lamp piece stays as the invisible anchor of its effect (Blueprint.beginProp)
 		local anchor = hidden
 			and piece.tag ~= nil
@@ -229,11 +239,13 @@ function BlueprintBuild.build(
 		local t = if hidden then 1 else piece.t or 0
 		part.Transparency = t
 		local size = piece.size
-		part.CastShadow = t < 0.5 and math.max(size[1], size[2], size[3]) >= 2
+		part.CastShadow = t < 0.5 and piece.shadow ~= false and math.max(size[1], size[2], size[3]) >= 2
 		if hidden then
 			part.CanQuery = false -- W02: the kit model's collision, never clicked
 			if solidModel[piece.k] then
 				part.CanCollide = false -- an effect anchor only
+			elseif part.CanCollide and piece.only == "model" then
+				part:SetAttribute("KitHidden", true) -- made for this model: nothing to check against its box
 			elseif part.CanCollide then
 				part:SetAttribute("KitHidden", true)
 				local list = hiddenSolid[piece.k]
@@ -278,6 +290,20 @@ function BlueprintBuild.build(
 			local placedModel = KitAssets.place(placement, ensureModel())
 			result.parts += #placedModel:GetChildren()
 			BlueprintBuild.fitCollision(placedModel, solidModel[i] == true, hiddenSolid[i])
+			-- miasto R22: the turning meshes of a wheel's model (Data/Kit.SPIN), like the generator's "wheel" pieces
+			local spin = Kit.SPIN[(slots :: any)[i].key]
+			if spin then
+				local list: { BasePart } = result.tagged.wheel or {}
+				result.tagged.wheel = list
+				for _, d in placedModel:GetDescendants() do
+					if d:IsA("BasePart") and string.sub(KitAssets.meshName(d), 1, #spin) == spin then
+						d:SetAttribute("Fx", "wheel")
+						d:SetAttribute("Build", build.name)
+						CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+						table.insert(list, d)
+					end
+				end
+			end
 			-- 2026-12-08: a prop around a lamp (Blueprint.beginProp over a piece tagged "lamp", the generators'
 			-- lanterns): the model's glowing (Neon) parts take the lamp's colour and its tag, so they glow at night and
 			-- dim by day like the generator's lamp did (TownFxController); the lamp piece stays the invisible anchor.

@@ -1,0 +1,580 @@
+#!/usr/bin/env python3
+"""The rooms of the caves modelled in Blender (docs/zespol, area "jaskinie"): from the art to the game.
+
+    python3 tools/kit/cave_models.py [--only rocks,moss] [--no-glb]
+
+Reads art/zespol/jaskinie/<area>/*.glb, place.json (the placements), light.json (the light and the ground colours) and
+writes
+  * art/zespol/jaskinie/do_importu/cave_pack_<theme>_01.glb: every model of a theme in ONE file for Import 3D; each mesh
+    is its own node under its own name `<model>_<part>__<Material>` where Blender left it, plus the marker cube
+    `<pack>__ref` (tools/studio/sort_imports.luau moves the import to ReplicatedStorage.Assets.Kit.cave by it),
+  * src/shared/Data/CaveModels/Models/<theme>.luau: the centre and size of every mesh, its colour, material and
+    transparency, the invisible collision boxes and the flames of every model (Blender units and axes),
+  * src/shared/Data/CaveModels/Maps/<map>.luau: the placements, the generator's Builds they stand for, light, colours.
+
+Then run `stylua` over the data (scripts/check.sh checks it). A new cave: art in its folder, a row in PACKS (its models),
+a row in MAPS (its map, the Builds it replaces) and in SOLID; then `require` both files in Data/CaveModels/init.luau.
+
+Axes: a model is Blender's (x right, y back, z up, the front to -Y). A placement is the game's: `p` map studs, `rot` as
+CFrame.Angles(0, rot, 0) of the point (x, z, -y), as tools/maps/caveview.py and cavespots.py draw it; `s` along Blender's
+x, y, z. Logic/CaveModels turns both into the map.
+"""
+import argparse, glob, json, math, os, re, sys
+
+import bpy
+import numpy as np
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ART = os.path.join(ROOT, 'art/zespol/jaskinie')
+OUT = os.path.join(ART, 'do_importu')
+DATA = os.path.join(ROOT, 'src/shared/Data/CaveModels')
+
+# theme -> the art's folder (its cave_*.glb files)
+PACKS = {
+    'rocks': 'skaly',
+    'forge': 'kuznia',
+    'smugglers': 'kryjowka',
+    'warren': 'kopiec',
+    'moss': 'mchy',
+    'lair': 'leze',
+    'den': 'nora',
+    'barrow': 'kurhan',
+    'crypt': 'krypta',
+    'mine': 'kopalnia',
+}
+
+# map -> the art's folder with place.json and light.json, the pack of its own models, and the dressing's Builds
+# (Logic/CaveDress) the models stand for; a name ending in * is a prefix (the art's WPISY.md, "Co zastepuje")
+MAPS = {
+    # R03 (Ashen Wastes). Left standing: the exit's portal, the gate of the deep, the bridges, all of the engine's lava, the
+    # ore veins and the captives' posts of the story
+    'ashen_cave': ('kuznia', 'forge', [
+        'GateKings', 'DwarfPacks', 'Runes_*', 'GreatCrucible', 'ForgeBay_*', 'ChiselledKings', 'BasaltColumns_*',
+        'GulletLake', 'RoomTorch_*', 'SmelterCrucible', 'IngotMoulds', 'SmelterProps_*', 'SmelterChimney', 'GolemFrame_*',
+        'FoundryCrane', 'CastingPit', 'Armoury_*', 'TornBanners', 'ArmouryLantern_*', 'ForgeHeart', 'FirstSmithAnvil',
+        'MetalBowl', 'HeartKings', 'ChainedKings', 'FireBaskets', 'HelmetOffering', 'LavaFace_*']),
+    'meadows_hideout': ('kryjowka', 'smugglers', [
+        'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
+        'CouncilLantern', 'ChiefLoot_*', 'ChiefChandelier', 'BoarPen', 'PenLantern']),
+    'meadows_burrow': ('kopiec', 'warren', [
+        'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
+        'ChoppingStump', 'ScrapThrone', 'SpiderPit', 'RoomTorch_5']),
+    'meadows_cave': ('mchy', 'moss', [
+        'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
+        'QueenAltar', 'QueenThreads', 'SpiderHall', 'GoblinBarricade', 'ShamanShrine', 'ShrineMarks', 'MossGlow_*',
+        'TunnelMarks', 'MossWarningTotem']),
+    # R03 (Ashen Wastes). Left standing: the lava with its lights, the vents, the crack, the ore veins
+    'ashen_lair': ('leze', 'lair', [
+        'QueenNest', 'QueenTreasure', 'WyvernNests', 'ClawPillar_*', 'RoomTorch_*', 'WyvernSkeleton', 'ScorpionBurrows',
+        'SandFall', 'CultHarnesses', 'Larder_*', 'ImpNest_*', 'SootPrints', 'ScorchedMaw', 'CrackedEgg', 'BlownSand',
+        'WyvernRibs']),
+    # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's gate and its boss lintel, the ore veins
+    'duskwood_den': ('nora', 'den', [
+        'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
+        'WetDen']),
+    'duskwood_barrow': ('kurhan', 'barrow', [
+        'Dolmen', 'FreshOffering', 'RiteCircle', 'Menhir_*', 'CultRobes', 'BurialNiches', 'Coffin_*', 'GhoulHoles',
+        'BarrowAltar', 'GhoulDen', 'FloodedCrypt', 'RoomTorch_*']),
+    'duskwood_cave': ('krypta', 'crypt', [
+        'CryptMourners', 'HallPillar_*', 'PillarTorch_*', 'AisleSarcophagus_*', 'FamilyCandles',
+        'EmptyNiche', 'DeadBier_*', 'GuardBanner', 'BarracksTorch', 'SoulWell', 'WellChains', 'SkullPyramid_*',
+        'BoneChandelier', 'SpecterGallery', 'NobleStatue_*', 'GreenBasket_*', 'NecroProp_*', 'SummoningRunes',
+        'SealKnights', 'CandlePath', 'MorvaneSeal', 'RoomTorch_*']),
+    # R03 (Ashen Wastes). Left standing: the exit's frame (Adit), the ore veins, the memorial and the crates of cold iron
+    'ashen_mine': ('kopalnia', 'mine', [
+        'OrcBarricade', 'HyenaStake_*', 'Rails_*', 'LiftHeadframe', 'LiftHall_*', 'OrcBanners', 'PumpWheel', 'OrcTents',
+        'CampFire', 'ChiefThrone', 'MithrilVein', 'VultureShaft', 'Breakthrough', 'HyenaKennel_*', 'RoomTorch_5']),
+}
+
+# Collision: theme -> (parts that hold the player, models without any, how many boxes a model may take). `low` keeps
+# only what stands under that height (the galleries: their posts and stairs, the decks are decoration).
+SOLID = {
+    'forge': (r'dark|stone|iron|steel|wood|brass',
+              r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers', 6),
+    'rocks': (r'skala', r'rubble|hang', 4),
+    'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
+    'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
+               r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
+    'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
+             r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
+    'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
+             r'causeway|gate|hang|litter|ribs|nest|sandfall|scales|shaft|sky|slag|wing', 6),
+    'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
+            r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
+    'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
+               r'floor|drape|charms|roots|rootwall|rib_|ribs_|bowl|reeds', 8),
+    'crypt': (r'stone|dark|pale|wood|bone|iron',
+              r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
+    'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
+}
+LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
+# Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
+BOXES = {
+    'cave_den_beast_01': [(-21, -1, -1, -12.6, 5, 8), (-22.3, -5.5, -1, -14.8, -1, 8), (-23, -8.5, -1, -18, -5.5, 6)],
+    # the Abandoned Mine
+    # the shaft's collar with its middle, the four legs, the two back stays
+    'cave_mine_headframe_01': [(-11.2, -10, -1, 11.2, 10, 2.6)]
+    + [(x - 1.7, y - 1.6, -1, x + 1.7, y + 1.6, 14) for x in (-11.6, 11.6) for y in (-9.4, 9.4)]
+    + [(19.5, -8.3, -1, 23.2, -6.3, 7), (19.5, 7.2, -1, 23.2, 9.2, 7)],
+    'cave_mine_winder_01': [(-16, -7, -1, 16, 8, 1.8), (-13.5, -6.5, -1, 10.5, 7, 20), (3.5, -13.6, -1, 13.5, -7, 10)],
+    # the bents of the high line (their braces close them), the decks are out of reach
+    'cave_mine_trestle_01': [(-1, -5.4, -1, 1, 5.4, 12)],
+    'cave_mine_trestle_02': [(-14.4, -5.4, -1, -12.4, 5.4, 12), (12.4, -5.4, -1, 14.4, 5.4, 12)],
+    'cave_mine_trestle_03': [(4, -5.4, -1, 6, 5.4, 12), (-14, -3.6, -1, -7, 3.4, 2.4)],
+    'cave_mine_gateway_01': [(-18.2, -3, -1, -9.5, 3.4, 14), (9.5, -3, -1, 18.2, 3.4, 14)],
+    'cave_mine_props_01': [(-10.5, -0.9, -1, -8.7, 0.9, 15), (8.7, -0.9, -1, 10.5, 0.9, 15)],
+    'cave_mine_tipple_01': [(-15.2, -8.2, -1, -11.2, 7.2, 19), (11.2, -8.2, -1, 15.2, 7.2, 19),
+                            (-16.2, -19.8, -1, -10.6, -12.3, 6.5), (-17.6, -11.4, -1, -14.4, -9.8, 14)],
+    'cave_mine_pump_01': [(-20.5, -6.5, -1, 20.5, 8.5, 1.7), (-12, -5.6, -1, 12, 8.5, 9),
+                          (-23, -5.5, -1, -12, 5.7, 16.5), (12, -5.5, -1, 23, 5.7, 9)],
+    # the floor one walks in on with its three steps; walls, posts, desk, crate, safe, chests; the hoist and its wagon,
+    # the foot of the stair, the basket of fire
+    'cave_mine_office_01': [
+        (-18.5, -7.2, -1, 18.5, 9.2, 1.35), (-1.1, -9.9, -2, 7.9, -7.2, 0.6), (-1.7, -11.4, -3, 8.5, -9.9, -0.9),
+        (-18, 6.2, 1, 18, 7.2, 13), (-18, -5.6, 1, -17.2, 6.2, 13), (17.2, -5.6, 1, 18, 6.2, 13)]
+    + [(x - 0.8, -7, 1, x + 0.8, -5.4, 13) for x in (-17, -6.4, 6.4, 17)]
+    + [(-9.5, -4.4, 1, -4.2, 0.4, 5), (-4.2, -2.2, 1, 1, 2.4, 5), (1.8, 2.8, 1, 5.4, 6, 4.4), (7.6, -0.7, 1, 15.6, 5.2, 9.2),
+       (-15.8, -4.6, 1, -10.2, -0.6, 5.2), (-16, 1, 1, -11.2, 4.4, 4.6), (19.7, -5.9, -1, 21.5, -4.1, 14),
+       (17, -13.7, 3.5, 24.2, -8.3, 9.5), (-22, -8.3, -1, -18.5, -4.5, 8), (-17.2, -13.5, -1, -13.6, -10, 3)],
+    'cave_mine_stamps_01': [(-16.5, -5.5, -1, 16.5, 7.5, 1.4), (-15.5, -5, -1, 9, 7.2, 26), (8.6, -10.5, -1, 12.6, -3.6, 20),
+                            (12.6, -3.6, -1, 16.6, 4, 20), (-11, -10.4, -1, -1, -5, 1.8)],
+    # three pens, the middle one open (its door hangs aside)
+    'cave_mine_pens_01': [(-16.5, -5.5, -1, 16.5, 7.5, 0.6), (-16.5, 6.4, 0, 16.5, 7.4, 13), (-17, -7.5, 12.4, 17, 7.4, 13.8),
+                          (-15.6, -5.5, 0, -5.2, -4.5, 10), (5.2, -5.5, 0, 15.6, -4.5, 10),
+                          (-4.6, -8.9, -1, -2.4, -5.5, 9), (-2.6, -12.6, -1, -0.4, -8.9, 9)]
+    + [(x - 0.6, -5.6, 0, x + 0.6, 6.4, 13) for x in (-15.6, -5.2, 5.2, 15.6)],
+    # the ring (clear 19 wide), the masonry at its right, the torn door, the cooled lava behind the pool
+    'cave_mine_bulkhead_01': [(-17.7, -2.6, -1, -9.5, 3, 25), (9.5, -2.6, -1, 17.7, 3, 25), (-9.5, -2, -1, -7, 2, 3), (7, -2, -1, 9.5, 2, 3),
+                              (17, -1.5, -1, 23.5, 3.6, 20), (12.6, -4.6, -1, 19, 0, 19), (19, -7.6, -1, 25, -2.6, 19),
+                              (25, -11, -1, 31.5, -5.6, 18), (-21, 5, -1, -16, 20, 27), (-17, 17, -1, -3, 26, 27),
+                              (-3, 15, -1, 4, 25, 27), (4, 9.5, -1, 21.5, 14, 27)],
+    'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
+    'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],
+    'cave_mine_firepit_01': [(-3, -3, -1, 3, 3, 2.9)],
+    'cave_mine_lamppost_01': [(-0.8, -0.8, -1, 0.8, 0.8, 11)],
+    # the Wyvern Lair
+    # the Wyvern Lair: a passage's two sides (its middle stays free), the tower of the stone wyvern, the crate of the cult
+    'cave_lair_arch_01': [(-22, -5, -1, -12, 5, 20), (12, -5, -1, 22, 5, 20)],
+    'cave_lair_sentinel_01': [(-7.6, -7.6, -1, 7.6, 7.6, 20)],
+    'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
+    'cave_lair_carcass_01': [(-11, -6, -1, 11, 5, 6)],
+    # the great skeleton: its hip; the columns under the skull and the skull (askew: three steps); the wall of the nest
+    'cave_lair_dragon_body_01': [(-33, 4, -1, -20, 20, 14)],
+    'cave_lair_dragon_head_01': [(20.5, -12, -1, 35.5, 2, 10), (10.5, -22, 7, 17, -14.5, 19), (15.5, -19, 7, 22.5, -11.5, 19),
+                                 (21, -15, 7, 28, -8, 19)],
+    'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
+    # Deepforge
+    # Deepforge: the giants' plinths and legs, the frames of the ways (clear 21 and 30 wide), the cheeks of the hearths
+    'cave_forge_kneeler_01': [(-8.5, -8, -1, 8.5, 8, 1.4), (-7, -6.5, 1, 7, 7.5, 14)],
+    'cave_forge_hearth_01': [(-13.2, -4.6, -1, -7, 5.5, 14), (7, -4.6, -1, 13.2, 5.5, 14), (-7, -3.5, -1, 7, 5.5, 14),
+                             (14.2, -8.6, -1, 19.2, -4.4, 5)],
+    'cave_forge_furnace_01': [(-7.8, -7.8, -1, 7.8, 7.8, 20), (-5.8, -11.6, -1, 5.8, -7.8, 10), (9.8, -0.2, -1, 12.2, 2.2, 14)],
+    'cave_forge_tiltpot_01': [(-20.8, -6.2, -1, -13.2, 7.2, 25), (13.2, -6.2, -1, 20.8, 7.2, 25)],
+    'cave_forge_bossframe_01': [(-25, -4.4, -1, -15, 5, 31), (15, -4.4, -1, 25, 5, 31)],
+    'cave_forge_gantry_01': [(-16.2, -2.2, -1, -9.8, 4.2, 22), (9.8, -2.2, -1, 16.2, 4.2, 22)],
+    'cave_forge_mould_01': [(-15, 0, -1, 15, 8.3, 28)],
+    'cave_forge_shieldwall_01': [(-14.5, -2.5, -1, 14.5, 5.5, 22)],
+    'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
+    'cave_forge_golem_01': [(-13.5, -8.5, -1, 13.5, 8.5, 1.4), (-8.5, -4, 1, 8.5, 6, 14)]
+    + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19, 19) for y in (-8.6, 6.4)],
+    # the steps, the anvil, the head of the hammer; the rim round the pool of metal (its middle is lava), the spout's wall
+    'cave_forge_firstanvil_01': [(-12.5, -8, -1, 14.5, 8, 1.2), (-10, -6, 1, 12, 6, 3.6), (-6.5, -4.4, 3.5, 7, 4.4, 13.6),
+                                 (14.5, -9.5, -1, 24.5, 1.5, 9)],
+    'cave_forge_basin_01': [(-10, 11.5, -1, 10, 17, 25)]
+    + [(x - 1.4, -4.5, -1, x + 1.4, 4.5, 2.4) for x in (-8, 8)] + [(-4.5, y - 1.4, -1, 4.5, y + 1.4, 2.4) for y in (-8, 8)]
+    + [(x - 1.5, y - 1.5, -1, x + 1.5, y + 1.5, 2.4) for x in (-5.8, 5.8) for y in (-5.8, 5.8)],
+}
+for n in ('atlant', 'atlantb'):
+    BOXES[f'cave_forge_{n}_01'] = [(-8, -6.5, -1, 8, 6.5, 3.7), (-5.5, -4.5, 3, 5.5, 5, 20)]
+for n in ('gateway', 'gatewayb'):
+    BOXES[f'cave_forge_{n}_01'] = [(-17.4, -4.4, -1, -10.6, 3.6, 22), (10.6, -4.4, -1, 17.4, 3.6, 22)]
+for n in ('armor', 'armorb', 'armorx'):
+    BOXES[f'cave_forge_{n}_01'] = [(-9, -3.6, -1, 9, 6, 22)]
+
+# Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names, or `<theme or model>:<part>`,
+# which wins (0 / '' = none)
+CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06,
+         'den:beam': 0.87, 'den:water': 0.25, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
+         # the Abandoned Mine
+         'cave_mine_shaftlight_01:beam': 0.965, 'cave_mine_airshaft_01:ray': 0.98,
+         # the Wyvern Lair
+         'cave_lair_shaft_01:beam': 0.98,
+         # Deepforge
+         }
+FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
+      'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
+      'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
+      'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
+      'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
+      'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
+      'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
+      'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
+      'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire',
+      'cave_mine_vein_1:mith': 'glow', 'cave_mine_vein_2:mith': 'glow', 'cave_mine_pump_01:fire': 'glow'}
+# Particles beside the models: the dressing's life points that go with the old pieces (map -> kinds
+# or names of Builds), and the
+# points a model brings instead (model -> (kind of WorldLifeController, x, y, z, radius) in model points; a copy scaled
+# under 0.55 keeps only the first, a thin one: kind + 'Small')
+STILL = {
+    # the Abandoned Mine
+    'ashen_mine': ['CampFire'],
+    # the Wyvern Lair
+    'ashen_lair': ['ImpNest_*'],
+    # Deepforge
+    'ashen_cave': ['ForgeBay_*', 'SmelterChimney', 'Armoury_*'],
+}
+LIFE = {
+    # the Abandoned Mine
+    'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
+    # the Wyvern Lair
+    'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 20.5, 0.8), ('fumarole', 7.8, 0, 17, 0.8)],
+    'cave_lair_chimney_02': [('fumarole', -1.8, 0, 20, 0.8), ('fumarole', 6.6, 1.4, 17.6, 0.8)],
+    # Deepforge
+}
+# Where a flame's particles rise (model points); a small `fire` mesh gets its own
+FIRES = {
+    'cave_warren_cauldron_01': [(0, -1, 2)],
+    'cave_forge_brazier_01': [(0, 0, 8.2)],
+    'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
+    'cave_smugglers_banners_01': [(0, -3, 6)],
+    'cave_mine_office_01': [(-15.4, -11.8, 3)],
+}
+
+
+def srgb(c):
+    v = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return max(0, min(255, round(v * 255)))
+
+
+def of(table, theme, model, part):
+    for key in (f'{model}:{part}', f'{theme}:{part}', part):
+        if key in table:
+            return table[key]
+    return None
+
+
+def num(v):
+    v = round(float(v), 3)
+    return str(int(v)) if v == int(v) else repr(v)
+
+
+def vec(v):
+    return '{ ' + ', '.join(num(x) for x in v) + ' }'
+
+
+def quote(s):
+    return '"' + s + '"'
+
+
+# --- collision -------------------------------------------------------------------------------------------------------
+
+STEP = 0.5   # sampling grid (studs)
+REACH = 7.0  # what stands between the knee and this height stops a player (a beam higher up is walked under)
+KNEE = 1.4   # lower than this is walked over
+
+
+def surface(tris):
+    """Points on the triangles, at most STEP / 2 apart."""
+    out = []
+    for a, b, c in tris:
+        n = max(1, int(math.ceil(max(np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b)) / (STEP * 0.7))))
+        n = min(n, 60)
+        i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing='ij')
+        keep = i + j <= n
+        u, v = i[keep] / n, j[keep] / n
+        out.append(a + np.outer(u, b - a) + np.outer(v, c - a))
+    return np.concatenate(out) if out else np.zeros((0, 3))
+
+
+def fill(mask):
+    """Cells closed in by the mask (inside of a barrel, a tent) are the mask's too."""
+    h, w = mask.shape
+    out = np.zeros((h + 2, w + 2), bool)
+    grid = np.pad(mask, 1)
+    todo = [(0, 0)]
+    out[0, 0] = True
+    while todo:
+        i, j = todo.pop()
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            a, b = i + di, j + dj
+            if 0 <= a < h + 2 and 0 <= b < w + 2 and not out[a, b] and not grid[a, b]:
+                out[a, b] = True
+                todo.append((a, b))
+    return ~out[1:-1, 1:-1]
+
+
+def rects(mask):
+    """The mask cut into the largest rectangles first."""
+    left = mask.copy()
+    out = []
+    while left.any():
+        best = (0, None)
+        h = np.zeros(left.shape[1], int)
+        for i in range(left.shape[0]):
+            h = np.where(left[i], h + 1, 0)
+            for j in range(len(h)):
+                low = h[j]
+                for k in range(j, len(h)):
+                    low = min(low, h[k])
+                    if low == 0:
+                        break
+                    area = low * (k - j + 1)
+                    if area > best[0]:
+                        best = (area, (i - low + 1, j, i + 1, k + 1))
+        i0, j0, i1, j1 = best[1]
+        left[i0:i1, j0:j1] = False
+        out.append((best[0], i0, j0, i1, j1))
+    return out
+
+
+def boxes(tris, limit, low):
+    """At most `limit` axis-aligned boxes { x0, y0, z0, x1, y1, z1 } round what a player would walk into."""
+    pts = surface(tris)
+    top = low or 14.0
+    body = pts[(pts[:, 2] > KNEE) & (pts[:, 2] < min(REACH, top))]
+    if len(body) == 0:
+        return []
+    x0, y0 = body[:, 0].min(), body[:, 1].min()
+    nx = int((body[:, 0].max() - x0) / STEP) + 1
+    ny = int((body[:, 1].max() - y0) / STEP) + 1
+    fine = np.zeros((nx, ny), bool)
+    fine[((body[:, 0] - x0) / STEP).astype(int), ((body[:, 1] - y0) / STEP).astype(int)] = True
+    fine = fill(fine)
+    under = pts[pts[:, 2] < top]
+    for k in (2, 3, 4, 5, 6, 8, 10, 12):  # coarser cells until the boxes are few enough
+        cx, cy = -(-nx // k), -(-ny // k)
+        big = np.zeros((cx * k, cy * k))
+        big[:nx, :ny] = fine
+        share = big.reshape(cx, k, cy, k).mean(axis=(1, 3))
+        found = rects(share >= 0.4)
+        cell = k * STEP
+        if len(found) <= limit:
+            break
+    found = sorted(found, reverse=True)[:limit]
+    out = []
+    for _, i0, j0, i1, j1 in found:
+        a0, a1, b0, b1 = x0 + i0 * cell, x0 + i1 * cell, y0 + j0 * cell, y0 + j1 * cell
+        a1, b1 = min(a1, x0 + nx * STEP), min(b1, y0 + ny * STEP)
+        inside = under[(under[:, 0] >= a0) & (under[:, 0] <= a1) & (under[:, 1] >= b0) & (under[:, 1] <= b1)]
+        if len(inside) == 0 or a1 - a0 < 0.4 or b1 - b0 < 0.4:
+            continue
+        # tighten to the surface, then stand it in the floor
+        lo, hi = inside.min(axis=0), inside.max(axis=0)
+        out.append((max(a0, lo[0]), max(b0, lo[1]), -1.0, min(a1, hi[0]), min(b1, hi[1]), hi[2]))
+    return out
+
+
+HOLDS = set()  # models with collision
+
+
+def holds(name):
+    """Has the model collision? (its written data, when this run did not make it)"""
+    if not HOLDS:
+        for path in glob.glob(os.path.join(DATA, 'Models', '*.luau')):
+            for found, body in re.findall(r'^models\.(\w+) = \{(.*?)^\}', open(path).read(), re.S | re.M):
+                if re.search(r'collide = \{\s*\{', body):
+                    HOLDS.add(found)
+    return name in HOLDS
+
+
+# --- the models ------------------------------------------------------------------------------------------------------
+
+def load(theme):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    models, objects = {}, []
+    for path in sorted(glob.glob(os.path.join(ART, PACKS[theme], 'cave_*.glb'))):
+        name = os.path.basename(path)[:-4]
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        models[name] = []
+        for ob in sorted(set(bpy.data.objects) - before, key=lambda o: o.name):
+            if ob.type != 'MESH' or len(ob.data.polygons) == 0:
+                bpy.data.objects.remove(ob)  # an empty node (a rock with no dark layer)
+                continue
+            assert re.fullmatch(re.escape(name) + r'_\w+__\w+', ob.name), f'{path}: node {ob.name}'
+            ob.data.name = ob.name
+            mw = np.array(ob.matrix_world)
+            v = np.array([tuple(x.co) for x in ob.data.vertices])
+            v = v @ mw[:3, :3].T + mw[:3, 3]
+            ob.data.calc_loop_triangles()
+            t = v[np.array([tuple(x.vertices) for x in ob.data.loop_triangles])]
+            bsdf = next(n for n in ob.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            col = bsdf.inputs['Base Color'].default_value
+            part, material = ob.name[len(name) + 1:].rsplit('__', 1)
+            models[name].append({'name': ob.name, 'part': part, 'material': material, 'v': v, 't': t,
+                                 'color': '#%02X%02X%02X' % tuple(srgb(c) for c in col[:3])})
+            objects.append(ob)
+    return models, objects
+
+
+def write_models(theme, models):
+    parts, none, limit = SOLID[theme]
+    low_name, low_z = LOW.get(theme, (None, None))
+    out = ['--!strict', f'-- Generated by tools/kit/cave_models.py from art/zespol/jaskinie/{PACKS[theme]}. Do not edit.',
+           'local models: { [string]: any } = {}']
+    count = 0
+    for name, meshes in models.items():
+        out.append(f'models.{name} = {{')
+        out.append('\t\tmeshes = {')
+        for m in meshes:
+            lo, hi = m['v'].min(axis=0), m['v'].max(axis=0)
+            row = [f'n = {quote(m["name"])}', f'part = {quote(m["part"])}', f'c = {vec((lo + hi) / 2)}',
+                   f's = {vec(np.maximum(hi - lo, 0.05))}', f'color = {quote(m["color"])}', f'm = {quote(m["material"])}']
+            clear, fx = of(CLEAR, theme, name, m['part']), of(FX, theme, name, m['part'])
+            if clear:
+                row.append(f't = {num(clear)}')
+            if fx:
+                row.append(f'fx = {quote(fx)}')
+            out.append('\t\t\t{ ' + ', '.join(row) + ' } :: any,')
+        out.append('\t\t},')
+        solid = [m['t'] for m in meshes if re.fullmatch(parts, m['part'])]
+        found = BOXES.get(name, [])
+        if not found and solid and not re.search(none, name):
+            low = low_z if low_name and re.search(low_name, name) else None
+            found = boxes(np.concatenate(solid), limit, low)
+        count += len(found)
+        if found:
+            HOLDS.add(name)
+        out.append('\t\tcollide = {')
+        out += [f'\t\t\t{vec(b)},' for b in found]
+        out.append('\t\t},')
+        fires = list(FIRES.get(name, []))
+        for m in meshes:  # one modelled flame of a camp: its particles from its middle
+            lo, hi = m['v'].min(axis=0), m['v'].max(axis=0)
+            if m['part'] == 'fire' and max(hi[0] - lo[0], hi[1] - lo[1]) <= 6:
+                fires.append((lo + hi) / 2)
+        if fires:
+            out.append('\t\tfires = { ' + ', '.join(vec(p) for p in fires) + ' },')
+        out.append('} :: any')
+        print(f'  {name}: {len(meshes)} meshes, {sum(len(m["t"]) for m in meshes)} tris, {len(found)} boxes')
+    out.append('return models')
+    write(os.path.join(DATA, 'Models', theme + '.luau'), out)
+
+
+def write_pack(theme, objects):
+    name = f'cave_pack_{theme}_01'
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.5))
+    marker = bpy.context.active_object
+    marker.name = marker.data.name = name + '__ref'
+    bpy.ops.object.select_all(action='DESELECT')
+    for ob in objects + [marker]:
+        ob.select_set(True)
+    path = os.path.join(OUT, name + '.glb')
+    os.makedirs(OUT, exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True,
+                              export_apply=True, export_materials='EXPORT')
+    print(f'GLB {path}: {len(objects)} meshes, {os.path.getsize(path) / 1e6:.2f} MB')
+
+
+# --- the maps --------------------------------------------------------------------------------------------------------
+
+def map_point(e, s, p):
+    """The map point of a model's point (Logic/CaveModels.point)."""
+    x, y, z = p[0] * s[0], p[1] * s[1], p[2] * s[2]
+    c, n = math.cos(math.radians(e.get('rot', 0))), math.sin(math.radians(e.get('rot', 0)))
+    return e['p'][0] + x * c - y * n, e['p'][1] + z, e['p'][2] - x * n - y * c
+
+
+def hang(lone, place):
+    """The lights of an entry without a model go to the nearest placement, in its own frame."""
+    for l in lone['lights']:
+        at = [a + b for a, b in zip(lone['p'], (l['p'][0], l['p'][2], -l['p'][1]))]
+        e = min(place, key=lambda q: math.dist(q['p'], at))
+        s = e.get('s', 1)
+        s = s if isinstance(s, list) else [s, s, s]
+        c, n = math.cos(math.radians(e.get('rot', 0))), math.sin(math.radians(e.get('rot', 0)))
+        dx, dy, dz = (a - b for a, b in zip(at, e['p']))
+        p = [(dx * c - dz * n) / s[0], (-dx * n - dz * c) / s[1], dy / s[2]]
+        assert math.dist(map_point(e, s, p), at) < 0.01
+        e['lights'].append(dict(l, p=p))
+
+
+def write_map(map_id, known):
+    folder, theme, replaces = MAPS[map_id]
+    place = json.load(open(os.path.join(ART, folder, 'place.json')))
+    light = json.load(open(os.path.join(ART, folder, 'light.json')))
+    lone = [e for e in place if 'glb' not in e]  # a light of its own: hung on the nearest model
+    place = [dict(e, lights=list(e.get('lights', []))) for e in place if 'glb' in e]
+    for e in lone:
+        hang(e, [q for q in place if q.get('lod') != 'fine'])
+    paints, posts, life, rows = {}, [], [], []
+    for e in place:
+        posts += e.get('posts', [])
+        name = os.path.basename(e['glb'])[:-4]
+        assert name in known, f'{map_id}: no model {name}'
+        s = e.get('s', 1)
+        s = s if isinstance(s, list) else [s, s, s]
+        assert min(s) > 0, f'{map_id}: {name} mirrored'
+        row = [f'model = {quote(name)}', f'p = {vec(e["p"])}', f'rot = {num(e.get("rot", 0))}', f's = {vec(s)}']
+        if e.get('paint'):
+            key = json.dumps(e['paint'], sort_keys=True)
+            row.append(f'paint = {paints.setdefault(key, len(paints) + 1)}')
+        if e.get('lod') == 'fine' and not holds(name):  # never an invisible wall at low detail
+            row.append('fine = true')
+        fine = 'fine = true' in row
+        points = [] if fine else LIFE.get(name, [])
+        for kind, x, y, z, r in points[:1] if s[0] < 0.55 else points:
+            p, q = map_point(e, s, (x, y, z)), kind + 'Small' if s[0] < 0.55 else kind
+            life.append(f'\t\t{{ kind = {quote(q)}, x = {num(p[0])}, y = {num(p[1])}, z = {num(p[2])}, r = {num(r * s[0])} }},')
+        if e.get('lights'):
+            row.append('lights = { ' + ', '.join(
+                f'{{ p = {vec(l["p"])}, color = {quote(l["c"])}, range = {num(l["range"])}, brightness = {num(l["b"])} }}'
+                for l in e['lights']) + ' }')
+        rows.append('\t\t{ ' + ', '.join(row) + ' } :: any,')
+    packs = ['cave_pack_rocks_01', f'cave_pack_{theme}_01']
+    out = ['--!strict', f'-- Generated by tools/kit/cave_models.py from art/zespol/jaskinie/{folder}. Do not edit.', 'return {']
+    out.append('\tpacks = { ' + ', '.join(map(quote, packs)) + ' },')
+    out.append('\treplaces = { ' + ', '.join(map(quote, replaces)) + ' },')
+    if map_id in STILL:
+        out.append('\tstill = { ' + ', '.join(map(quote, STILL[map_id])) + ' },')
+    if life:
+        out += ['\tlife = {'] + life + ['\t},']
+    a = light['atmosphere']
+    out.append('\tlight = {')
+    for k in ('ambient', 'outdoorAmbient', 'fogColor', 'tint'):
+        out.append(f'\t\t{k} = {quote(light[k])},')
+    for k in ('fogEnd', 'saturation'):
+        if k in light:
+            out.append(f'\t\t{k} = {num(light[k])},')
+    out.append(f'\t\tatmosphere = {{ density = {num(a["density"])}, haze = {num(a["haze"])}, glare = {num(a["glare"])}, '
+               f'color = {quote(a["color"])}, decay = {quote(a["decay"])} }},')
+    out.append('\t},')
+    out.append('\tterrainColors = { ' + ', '.join(f'{k} = {quote(v)}' for k, v in light['colors'].items()) + ' },')
+    out.append('\tpaints = {')
+    for key in paints:
+        out.append('\t\t{ ' + ', '.join(f'{k} = {{ color = {quote(v[0])}, m = {quote(v[1])} }}'
+                                        for k, v in json.loads(key).items()) + ' } :: any,')
+    out.append('\t},')
+    out.append('\tposts = { ' + ', '.join(vec(p) for p in posts) + ' },')
+    out.append('\tplace = {')
+    out += rows
+    out += ['\t},', '}']
+    write(os.path.join(DATA, 'Maps', map_id + '.luau'), out)
+    print(f'{map_id}: {len(rows)} placements, {len(paints)} paints, {len(posts)} posts')
+
+
+def write(path, lines):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', newline='\n') as f:
+        f.write('\n'.join(lines) + '\n')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--only', help='themes, comma separated (the maps are always written)')
+    ap.add_argument('--no-glb', action='store_true')
+    a = ap.parse_args()
+    for theme in (a.only.split(',') if a.only else PACKS):
+        print(theme)
+        models, objects = load(theme)
+        write_models(theme, models)
+        if not a.no_glb:
+            write_pack(theme, objects)
+    HOLDS.clear()  # the maps read every theme's written data
+    known = {os.path.basename(p)[:-4] for d in PACKS.values() for p in glob.glob(os.path.join(ART, d, 'cave_*.glb'))}
+    for map_id in MAPS:
+        write_map(map_id, known)
+
+
+if __name__ == '__main__':  # tools/kit/boss_halls.py takes the helpers
+    main()

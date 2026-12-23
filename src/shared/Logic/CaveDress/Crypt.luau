@@ -94,6 +94,14 @@ local function columns(env: Env, out: { Build })
 	for _, x in { -164, -146, -128, -92, -74, -56 } do
 		for _, z in { -52, 52 } do
 			n += 1
+			-- jaskinie R02: the terrain has no pillars any more (Data/CaveModels stands columns); without the models a
+			-- plain one, so that the torches hang on something
+			local cx, cz = Kit.at(env, x), Kit.at(env, z)
+			local pillar = Kit.build(env, `HallPillar_{n}`, "traces", cx, cz, 0)
+			local foot = Kit.gy(env, pillar, 0, 0) - 1
+			local h = (Kit.ceil(env, cx, cz) or 34) - pillar.at.y + 1 - foot
+			pillar.bp:add("cyl", h, 7, 7, 0, foot + h / 2, 0, 0, 0, 90, o(STONE, "shell", { q = false }))
+			table.insert(out, pillar)
 			if n % 2 == 0 then
 				-- S134h: the pillars as drawn (they keep their radius)
 				local px, pz = Kit.at(env, x), Kit.at(env, z + (if z < 0 then 4 else -4))

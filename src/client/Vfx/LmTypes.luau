@@ -19,7 +19,9 @@ export type Ctx = {
 	seconds: number, -- impact: the event's `d` (default 1); cast: the gathering until the release
 	scale: number, -- SkillVfx size (and Arcane Charges)
 	wave: number, -- 1 = the first wave / target
-	opts: { [string]: any }, -- SkillVfx.lmOpts[name]
+	-- 2026-12-23: how many waves (or shots) this cast has, breakpoints included; the skill's own `hits` when unknown (a
+	-- caster whose cast was not seen)
+	waves: number,
 	launch: (() -> Vector3)?, -- cast: the live point of the gathering hand / tip
 	cancelled: (() -> boolean)?, -- cast: true once the cast was cut short (VfxController: a fizzle, the caster's death)
 }
@@ -32,6 +34,8 @@ export type FlightOpts = {
 	maxTime: number,
 	speed: number,
 	count: number?,
+	n: number?, -- which shot of the cast (1 = the first)
+	el: string?, -- its element
 	onArrive: (at: Vector3) -> (),
 }
 

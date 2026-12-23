@@ -79,7 +79,6 @@ describe("Look shop: premium choices and their cosmetics (owner 2026-12-07)", fu
 		end
 		expect(grouped).toBe(true)
 		bothLanguages("wardrobe.kind.look")
-		bothLanguages("look.locked")
 		bothLanguages("look.error.locked")
 		local def = Cosmetics.get("look_beard_forked") :: Cosmetics.Def
 		expect(Premium.canBuyCosmetic(def.id, {}, def.price)).toBe(true)

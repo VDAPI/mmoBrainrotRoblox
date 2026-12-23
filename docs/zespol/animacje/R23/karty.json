@@ -1,0 +1,159 @@
+{
+ "id": "animacje-R23",
+ "tytul": "Ogień, lanca, tupnięcie i wskrzeszenie",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.immolate",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Spopielenie",
+   "opis": "A: przysiada, oburącz wyrywa z ziemi słup ognia i zbija go z powrotem w dół. B: staje bokiem, dłonią kreśli pion od ziemi ponad głowę i zamyka go pięścią jak pieczęcią.",
+   "zmiana": "To teraz cios kończący z dwoma wyraźnymi momentami: ogień i wyrok.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/immolate@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/immolate@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/immolate.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/immolate@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/immolate@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.lightningLance",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Lanca Błyskawic",
+   "opis": "A: sam staje się lancą, w jednej długiej linii na jednej nodze. B: opiera dłoń o ziemię, a prąd wychodzi z broni prosto w cel.",
+   "zmiana": "Broń leci czubkiem w cel. Dotąd leciała tyłem.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningLance@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningLance@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningLance.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningLance@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lightningLance@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.warStomp",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Tupnięcie",
+   "opis": "A: kładzie miecz na karku jak jarzmo, unosi kolano i tupie całym ciężarem. B: robi wysoki wymach nogą w bok i bije stopą w ziemię, a miecz staje pionowo.",
+   "zmiana": "Widać, która noga tupie, a stopy nie wchodzą już pod ziemię.",
+   "gdzie": "Miecz dwuręczny.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/warStomp@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/warStomp@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/warStomp.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.resurrection",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Wskrzeszenie",
+   "opis": "A: podaje poległemu rękę i ciągnie go z ziemi całym ciałem. B: wsuwa pod niego obie ręce i dźwiga na nogi.",
+   "zmiana": "Widać wysiłek i podnoszenie. Dotąd była dwa razy ta sama poza z rękami w górze.",
+   "gdzie": "Buława, osobne filmy z Kosturem Świętym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/resurrection@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/resurrection@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/resurrection.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/resurrection@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/resurrection@v1b_kostur.mp4"
+    }
+   ]
+  }
+ ]
+}

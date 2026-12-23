@@ -244,7 +244,8 @@ T.describe("Retaining walls (miasto R18)", function()
 	for _, w in city.retaining do
 		walls[w.id] = w
 		local len = math.sqrt((w.b[1] - w.a[1]) ^ 2 + (w.b[2] - w.a[2]) ^ 2)
-		if len >= 0.5 then
+		-- (the castle's cliffs: tests/castlecliff.spec)
+		if len >= 0.5 and w.kind ~= "cliff" then
 			table.insert(plan, { w = w, len = len })
 		end
 	end
@@ -255,10 +256,6 @@ T.describe("Retaining walls (miasto R18)", function()
 		local plain = 0
 		for i, item in plan do
 			local bd = builds[i]
-			if item.w.kind == "cliff" then
-				T.expect(#bd.bp.kits).toBe(0)
-				continue
-			end
 			if #bd.bp.kits == 0 then
 				-- too short for a model: the generator's box over the whole length
 				plain += 1
@@ -328,7 +325,7 @@ T.describe("Retaining walls (miasto R18)", function()
 	T.it("stands posts only in square corners, their bonded sides to the low sides, off the ways", function()
 		-- miasto R19: the four corners with the ramps' old side walls are gone (the ramps have their own posts)
 		T.expect(#posts).toBe(2)
-		T.expect(#builds).toBe(#plan + #posts)
+		T.expect(builds[#plan + #posts + 1].name).toBe("Cliff")
 		for i, p in posts do
 			local bd = builds[#plan + i]
 			T.expect({ bd.at.x, bd.at.z, bd.bp.kits[1].key }).toEqual({ p.x, p.z, "retain:midPost" })

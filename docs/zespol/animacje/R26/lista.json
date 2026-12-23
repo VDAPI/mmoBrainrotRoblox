@@ -1,0 +1,72 @@
+{
+ "id": "animacje-R26",
+ "tytul": "Deszcz meteorów, tarcza many, lodowa kula i święty wybuch",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "meteorStorm",
+   "dzial": "Mag",
+   "tytul": "Deszcz Meteorów",
+   "opis": "A: rozrywa niebo wielkim X całego ciała i ściąga trzy skały w różne strony. B: sam spada jak pierwszy meteor, ląduje pięścią przy ziemi i bije jeszcze dwa razy.",
+   "zmiana": "Seria uderzeń pokazuje, że meteorów jest wiele.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "manaShield",
+   "dzial": "Mag",
+   "tytul": "Tarcza Many",
+   "opis": "A: dłonią maluje przed sobą owal zasłony i odchyla się za nią. B: zbiera się w sobie z pochyloną głową, broń stoi pionowo jak oś osłony.",
+   "zmiana": "Widać, że osłona dotyczy samego maga. Dotąd wyglądało to jak przywołanie z nieba.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "frozenOrb",
+   "dzial": "Mag",
+   "tytul": "Lodowa Kula",
+   "opis": "A: toczy kulę po lodzie jak kręglarz. B: zmiata ją bronią nisko nad ziemią jak hokeista.",
+   "zmiana": "Został pomysł toczenia, doszedł zamach i praca nóg.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "holyNova",
+   "dzial": "Kapłan",
+   "tytul": "Święty Wybuch",
+   "opis": "A: zwija się w powietrzu i wybucha w gwiazdę nad ziemią. B: zgina się nad światłem przy sercu, a potem dwa razy otwiera pierś, za drugim razem szerzej.",
+   "zmiana": "Wybuch idzie z całego ciała, a buława nie przecina już głowy.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  }
+ ]
+}

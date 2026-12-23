@@ -4,6 +4,7 @@
 
 local Blueprint = require("./Blueprint")
 local Palette = require("./Palette")
+local Rng = require("../Rng")
 
 type BP = Blueprint.Blueprint
 type Swatch = Palette.Swatch
@@ -445,7 +446,8 @@ end
 -- Fence from (ax, az) to (bx, bz) at ground heights ya / yb (current frame). kind: "rail", "wattle", "picket".
 -- 2026-12-08: every span between two posts is its own kit slot (`prop:fence<Kind>`, Data/Kit), turned along the
 -- fence and stretched to the span, its foot a stud under the span's mean ground (the model's posts go that deep, so a
--- slope does not lift them off the ground); the last post is `prop:fencePost`.
+-- slope does not lift them off the ground); the last post is `prop:fencePost`. miasto R23 (2026-12-23): the slots take
+-- `prop:fence<Kind>` and `prop:fence<Kind>B` in turn (two looks of the same fence in the city).
 local FENCE_KEYS: { [string]: string } =
 	{ rail = "prop:fenceRail", wattle = "prop:fenceWattle", picket = "prop:fencePicket" }
 
@@ -455,6 +457,111 @@ local FENCE_KEYS: { [string]: string } =
 -- at most FENCE_DIP over the ground at its middle
 Parts.FENCE_RISE = 4.2
 Parts.FENCE_DIP = 0.3
+-- miasto R23 (Parts.fences): the model's span is 5.4 studs; a side on even ground is cut into spans of at most FENCE_SPAN,
+-- even = no span rises more than FENCE_EVEN and its middle is no further than FENCE_BEND off the line between its posts
+Parts.FENCE_SPAN = 8
+Parts.FENCE_BEND = 0.5
+Parts.FENCE_EVEN = 2
+
+type FenceSpan = { x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, foot: number, len: number }
+type FencePost = { x: number, y: number, z: number }
+type FencePiece = { span: FenceSpan?, post: FencePost? }
+
+-- The spans and the posts of a side cut into `n`, in order: a span carries the post at its start; a post alone stands
+-- before a break (a bank, a span whose middle or far end stands in one of the circles `clear`) and at the side's end.
+local function fenceRun(
+	ax: number,
+	az: number,
+	bx: number,
+	bz: number,
+	n: number,
+	height: (x: number, z: number, t: number) -> number,
+	gy: ((x: number, z: number) -> number)?,
+	clear: { { number } }?
+): { FencePiece }
+	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+	local out: { FencePiece } = {}
+	local joined = false -- the span before post i stands (its far end needs a post)
+	for i = 0, n do
+		local t0, t1 = i / n, (i + 1) / n
+		local x0, z0 = ax + (bx - ax) * t0, az + (bz - az) * t0
+		local y0 = height(x0, z0, t0)
+		if i == n then
+			table.insert(out, { post = { x = x0, y = y0, z = z0 } })
+			break
+		end
+		local x1, z1 = ax + (bx - ax) * t1, az + (bz - az) * t1
+		local y1 = height(x1, z1, t1)
+		local mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+		local kept = false
+		for _, c in (clear or {}) :: { { number } } do
+			local r = c[3] * c[3]
+			if (mx - c[1]) ^ 2 + (mz - c[2]) ^ 2 < r or (x1 - c[1]) ^ 2 + (z1 - c[2]) ^ 2 < r then
+				kept = true
+				break
+			end
+		end
+		if kept or gy and math.abs(y1 - y0) > Parts.FENCE_RISE then
+			-- a bank: the level span would hang on one side and sink on the other; the fence stops at a post
+			if joined then
+				table.insert(out, { post = { x = x0, y = y0, z = z0 } })
+			end
+			joined = false
+			continue
+		end
+		joined = true
+		local foot = (y0 + y1) / 2
+		if gy then
+			-- over a dip between the posts the span goes down to it
+			foot = math.min(foot, gy(mx, mz) + Parts.FENCE_DIP)
+		end
+		table.insert(out, {
+			span = { x0 = x0, y0 = y0, z0 = z0, x1 = x1, y1 = y1, z1 = z1, foot = foot, len = len / n },
+		})
+	end
+	return out
+end
+
+-- Draws a side's pieces; `count` spans stand before it (the two looks take turns), returns the count after it.
+local function drawFence(bp: BP, run: { FencePiece }, yaw: number, kind: string, wood: any, count: number): number
+	local key = FENCE_KEYS[kind] or FENCE_KEYS.rail
+	for _, piece in run do
+		local post, s = piece.post, piece.span
+		if post then
+			bp:push(post.x, 0, post.z, 0, yaw, 0)
+			bp:beginProp("prop:fencePost", 0, post.y - 1, 0, 1, "detail")
+			bp:pop()
+			bp:box(0.4, 3, 0.4, post.x, post.y + 1.2, post.z, o(wood))
+			bp:endKit()
+		elseif s then
+			bp:push((s.x0 + s.x1) / 2, 0, (s.z0 + s.z1) / 2, 0, yaw, 0)
+			bp:beginProp(if count % 2 == 0 then key else key .. "B", 0, s.foot - 1, 0, 1, "detail", s.len)
+			bp:pop()
+			count += 1
+			bp:box(0.4, 3, 0.4, s.x0, s.y0 + 1.2, s.z0, o(wood))
+			if kind == "wattle" then
+				bp:beam(s.x0, s.y0 + 1.1, s.z0, s.x1, s.y1 + 1.1, s.z1, 0.4, o(wood), 1.8)
+			elseif kind == "picket" then
+				bp:beam(s.x0, s.y0 + 1, s.z0, s.x1, s.y1 + 1, s.z1, 0.25, o(wood))
+				bp:beam(s.x0, s.y0 + 2, s.z0, s.x1, s.y1 + 2, s.z1, 0.25, o(wood))
+			else
+				bp:beam(s.x0, s.y0 + 1.1, s.z0, s.x1, s.y1 + 1.1, s.z1, 0.3, o(wood))
+				bp:beam(s.x0, s.y0 + 2.3, s.z0, s.x1, s.y1 + 2.3, s.z1, 0.3, o(wood))
+			end
+			bp:endKit()
+		end
+	end
+	return count
+end
+
+local function fenceWood(bp: BP, kind: string): any
+	return Palette.pick(bp.rng, if kind == "wattle" then Palette.planks else Palette.greyPlanks)
+end
+
+local function fenceYaw(ax: number, az: number, bx: number, bz: number): number
+	return math.deg(math.atan2(-(bz - az), bx - ax))
+end
+
 function Parts.fence(
 	bp: BP,
 	ax: number,
@@ -470,61 +577,89 @@ function Parts.fence(
 	if len < 1 then
 		return
 	end
-	local wood = Palette.pick(bp.rng, if kind == "wattle" then Palette.planks else Palette.greyPlanks)
-	local posts = math.max(1, math.floor(len / 4))
-	local key = FENCE_KEYS[kind] or FENCE_KEYS.rail
-	local yaw = math.deg(math.atan2(-(bz - az), bx - ax))
-	local function at(t: number): (number, number, number)
-		local x, z = ax + (bx - ax) * t, az + (bz - az) * t
-		return x, if gy then gy(x, z) else ya + (yb - ya) * t, z
-	end
-	local joined = false -- the span before post i stands (its far end needs a post)
-	for i = 0, posts do
-		local t0 = i / posts
-		local x0, y0, z0 = at(t0)
-		if i == posts then
-			bp:push(x0, 0, z0, 0, yaw, 0)
-			bp:beginProp("prop:fencePost", 0, y0 - 1, 0, 1, "detail")
-			bp:pop()
-			bp:box(0.4, 3, 0.4, x0, y0 + 1.2, z0, o(wood))
-			bp:endKit()
-			break
-		end
-		local t1 = (i + 1) / posts
-		local x1, y1, z1 = at(t1)
-		local mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
-		if gy and math.abs(y1 - y0) > Parts.FENCE_RISE then
-			-- a bank: the level span would hang on one side and sink on the other; the fence stops at a post
-			if joined then
-				bp:push(x0, 0, z0, 0, yaw, 0)
-				bp:beginProp("prop:fencePost", 0, y0 - 1, 0, 1, "detail")
-				bp:pop()
-				bp:box(0.4, 3, 0.4, x0, y0 + 1.2, z0, o(wood))
-				bp:endKit()
-			end
-			joined = false
+	local wood = fenceWood(bp, kind)
+	local run = fenceRun(ax, az, bx, bz, math.max(1, math.floor(len / 4)), function(x, z, t)
+		return if gy then gy(x, z) else ya + (yb - ya) * t
+	end, gy)
+	drawFence(bp, run, fenceYaw(ax, az, bx, bz), kind, wood, 0)
+end
+
+-- miasto R23 (2026-12-23): the sides { ax, az, bx, bz } of one fence on real ground (a garden, a yard): no post of its own
+-- at an end where another side begins (that side's first span brings it), and longer spans on even ground, so the
+-- models with grass at their feet cost no more than the plain ones did. The later random draws of `bp` stay what
+-- they were with a Parts.fence per side: the gardens keep their layout. `clear`: circles { x, z, r } without a fence.
+function Parts.fences(
+	bp: BP,
+	kind: string,
+	gy: (x: number, z: number) -> number,
+	sides: { { number } },
+	clear: { { number } }?
+)
+	local runs: { { run: { FencePiece }, yaw: number, side: { number } } } = {}
+	local draws = 0
+	for _, side in sides do
+		local ax, az, bx, bz = side[1], side[2], side[3], side[4]
+		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+		if len < 1 then
 			continue
 		end
-		joined = true
-		local foot = (y0 + y1) / 2
-		if gy then
-			-- over a dip between the posts the span goes down to it
-			foot = math.min(foot, gy(mx, mz) + Parts.FENCE_DIP)
+		local plain = math.max(1, math.floor(len / 4))
+		local run = fenceRun(ax, az, bx, bz, plain, gy, gy)
+		-- a wood, then two draws a piece's colour (Blueprint.jitter)
+		draws += 1
+		for _, piece in run do
+			draws += if piece.post then 2 elseif kind == "wattle" then 4 else 6
 		end
-		bp:push(mx, 0, mz, 0, yaw, 0)
-		bp:beginProp(key, 0, foot - 1, 0, 1, "detail", len / posts)
-		bp:pop()
-		bp:box(0.4, 3, 0.4, x0, y0 + 1.2, z0, o(wood))
-		if kind == "wattle" then
-			bp:beam(x0, y0 + 1.1, z0, x1, y1 + 1.1, z1, 0.4, o(wood), 1.8)
-		elseif kind == "picket" then
-			bp:beam(x0, y0 + 1, z0, x1, y1 + 1, z1, 0.25, o(wood))
-			bp:beam(x0, y0 + 2, z0, x1, y1 + 2, z1, 0.25, o(wood))
-		else
-			bp:beam(x0, y0 + 1.1, z0, x1, y1 + 1.1, z1, 0.3, o(wood))
-			bp:beam(x0, y0 + 2.3, z0, x1, y1 + 2.3, z1, 0.3, o(wood))
+		if clear and #clear > 0 then
+			run = fenceRun(ax, az, bx, bz, plain, gy, gy, clear)
 		end
-		bp:endKit()
+		local few = math.ceil(len / Parts.FENCE_SPAN)
+		if few < plain then
+			local longer = fenceRun(ax, az, bx, bz, few, gy, gy, clear)
+			local spans, even = 0, true
+			for _, piece in longer do
+				local s = piece.span
+				if s then
+					spans += 1
+					local mean = (s.y0 + s.y1) / 2
+					local mid = gy((s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2)
+					even = even
+						and math.abs(s.y1 - s.y0) <= Parts.FENCE_EVEN
+						and math.abs(mid - mean) <= Parts.FENCE_BEND
+				end
+			end
+			-- (a side with a break keeps its short spans)
+			if even and spans == few then
+				run = longer
+			end
+		end
+		table.insert(runs, { run = run, yaw = fenceYaw(ax, az, bx, bz), side = side })
+	end
+	-- the ends where another side's first span brings the post
+	for _, r in runs do
+		for _, other in runs do
+			local head = other.run[1]
+			local first = head and head.span
+			if
+				first
+				and other ~= r
+				and (first.x0 - other.side[1]) ^ 2 + (first.z0 - other.side[2]) ^ 2 < 0.01
+				and (first.x0 - r.side[3]) ^ 2 + (first.z0 - r.side[4]) ^ 2 < 0.01
+			then
+				table.remove(r.run)
+				break
+			end
+		end
+	end
+	local rng = bp.rng
+	bp.rng = Rng.new(math.floor(math.abs(sides[1][1] * 31 + sides[1][2] * 17) * 8) + 1)
+	local count = 0
+	for _, r in runs do
+		count = drawFence(bp, r.run, r.yaw, kind, fenceWood(bp, kind), count)
+	end
+	bp.rng = rng
+	for _ = 1, draws do
+		rng:next()
 	end
 end
 

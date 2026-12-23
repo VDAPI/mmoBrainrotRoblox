@@ -73,6 +73,9 @@ export type Summon = {
 	variant: ("normal" | "elite")?,
 	nameKey: string?,
 	anchors: { { number } }?,
+	-- bossy.pomysly B4 (Grimrok): the helpers come at the call of the war drums under the anchors' galleries, every
+	-- `every` s until a fighter runs up to the drum (BossScripts/grimrok, BossTuning.drums)
+	drums: boolean?,
 }
 
 export type BossDef = {
@@ -229,18 +232,31 @@ boss({
 			anchors = GALLERIES,
 		},
 		{
+			-- bossy.pomysly B4: no second shield wave: two war drums call 1 / 2 scouts each until silenced
 			phase = 3,
 			monster = "goblinScout",
 			level = 20,
-			count = 8,
-			byParty = { 4 },
-			shield = true,
-			anchors = GALLERIES,
+			count = 4,
+			byParty = { 2 },
+			every = 8,
+			drums = true,
+			anchors = { GALLERIES[1], GALLERIES[2], GALLERIES[5], GALLERIES[6] },
 		},
 	},
 	-- lochy-R01 (P2): the first boss teaches: phase 1 only the sweep and the leap, phase 2 adds the splitter and the
 	-- bombs (and the axes at a kiting fighter), phase 3 the boulder and the whirlwind; a hint at each first use
-	school = { "sweep", "leap", "stillQuake", "groundSplitter", "gr_bombs", "far", "shield", "boulder", "whirlwind" },
+	school = {
+		"sweep",
+		"leap",
+		"stillQuake",
+		"groundSplitter",
+		"gr_bombs",
+		"far",
+		"shield",
+		"boulder",
+		"whirlwind",
+		"drums",
+	},
 	farFrom = 2,
 	-- P8: Grimrok in 4 minutes; no death in a party of 3 or more
 	feats = { fast = 240, flawless = 3 },
@@ -325,7 +341,8 @@ boss({
 			damageKind = "magic",
 			avoid = true,
 		},
-		-- S134: a scythe of souls in a cone towards a random fighter (a big blow to dodge)
+		-- S134: a scythe of souls in a cone towards a random fighter (a big blow to dodge); bossy.pomysly B5: from
+		-- phase 2 it comes out of a knight's sarcophagus instead of her (BossScripts/morvane, BossTuning.sarcophagi)
 		{
 			id = "soulReap",
 			shape = "cone",
@@ -334,8 +351,8 @@ boss({
 			angle = 70,
 			windup = 1.8,
 			damage = 6.2,
-			cooldown = 16,
-			phases = { 1, 2 },
+			cooldown = 20,
+			phases = { 1, 2, 3 },
 			damageKind = "magic",
 			avoid = true,
 		},
@@ -864,9 +881,10 @@ return table.freeze({
 	-- for every dungeon boss): 3 players ~4-5 min (Grimrok, the first, ~3-4), 2 players ~6-8, solo still loses to the
 	-- fury; the HP grows a little from 3 to 5 players (lune run tools/diag/boss_solo_diag.luau). `channel`: x the boss
 	-- HP without FEW that a channel's breakPct counts from (the 2026-12-09 numbers: the longer fight does not make the
-	-- spell harder to break; BossScaling.channelShare).
+	-- spell harder to break; BossScaling.channelShare). 2026-12-23: solo 1.4 -> 0.7: a damage build alone can break the
+	-- Requiem and Absolute Zero (~4 of the 5 s of the spell); everything else solo stays as hard.
 	FEW = table.freeze({
-		[1] = table.freeze({ hp = 1.4, damage = 1.5, channel = 1.4 }),
+		[1] = table.freeze({ hp = 1.4, damage = 1.5, channel = 0.7 }),
 		[2] = table.freeze({ hp = 2.1, damage = 1.2, channel = 1.15 }),
 		[3] = table.freeze({ hp = 2.4, damage = 1, channel = 1 }),
 		[4] = table.freeze({ hp = 2.6, damage = 1, channel = 1 }),

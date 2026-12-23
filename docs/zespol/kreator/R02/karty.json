@@ -1,0 +1,191 @@
+{
+ "id": "kreator-R02",
+ "tytul": "Kreator wyglądu: runda 2, zarosty",
+ "obszar": "kreator",
+ "data": "2026-12-23",
+ "opis": "13 zarostów na nowych twarzach. Na górze karty ze strojem klasy, niżej na trzech różnych twarzach i kolorach. Kozia bródka i broda wzdłuż żuchwy dojdą po poprawkach.",
+ "karty": [
+  {
+   "id": "kreator.beard_stubble",
+   "dzial": "Zarost",
+   "tytul": "Kilkudniowy zarost",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Kilkudniowy zarost narysowany kreskami prosto na skórze, osobno dopasowany do każdej twarzy.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_stubble/beard_stubble_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_moustache",
+   "dzial": "Zarost",
+   "tytul": "Wąsy",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Gęste wąsy opadające po bokach ust.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_moustache/beard_moustache_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_vandyke",
+   "dzial": "Zarost",
+   "tytul": "Szpiczasta bródka z wąsem",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Podkręcone wąsy i spiczasta bródka.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_vandyke/beard_vandyke_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_short",
+   "dzial": "Zarost",
+   "tytul": "Krótka broda",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Krótka, pełna broda z wąsem.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_short/beard_short_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_full",
+   "dzial": "Zarost",
+   "tytul": "Pełna broda",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Pełna, zadbana broda.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_full/beard_full_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_bushy",
+   "dzial": "Zarost",
+   "tytul": "Krzaczasta broda",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wielka, zmierzwiona broda w rozwianych pasmach.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_bushy/beard_bushy_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_long",
+   "dzial": "Zarost",
+   "tytul": "Długa broda",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Długa, falująca broda do piersi.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_long/beard_long_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_handlebar",
+   "dzial": "Zarost",
+   "tytul": "Podkręcone wąsy",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wąsy z zakręconymi końcami.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_handlebar/beard_handlebar_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_muttonchops",
+   "dzial": "Zarost",
+   "tytul": "Bokobrody",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Szerokie bokobrody połączone z wąsem.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_muttonchops/beard_muttonchops_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_forked",
+   "dzial": "Zarost",
+   "tytul": "Rozwidlona broda",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Długa broda rozdzielona na dwa końce.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_forked/beard_forked_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_braided",
+   "dzial": "Zarost",
+   "tytul": "Broda z warkoczem",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Broda spleciona w gruby warkocz ze srebrną klamrą.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_braided/beard_braided_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_sage",
+   "dzial": "Zarost",
+   "tytul": "Broda mędrca",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Bardzo długa broda mędrca ze złotymi paciorkami.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_sage/beard_sage_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_twinbraids",
+   "dzial": "Zarost",
+   "tytul": "Broda w dwa warkocze",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Dwa warkocze ze złotymi i srebrnymi klamrami.",
+   "zmiana": "Wymodelowany od nowa na rzeźbionej głowie. Sam dopasowuje się do szerokości szczęki. Kolor bierze z włosów.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_twinbraids/beard_twinbraids_karta.png"
+   ]
+  }
+ ]
+}

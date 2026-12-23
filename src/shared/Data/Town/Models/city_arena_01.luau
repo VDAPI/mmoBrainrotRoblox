@@ -5,12 +5,14 @@
 
 return {
 	model = "city_arena_01",
+	lighter = "city_arena_lt_01",
 	box = { min = { -75.05, -75.05, -0.4 }, max = { 75.05, 75.05, 76.75 } },
 	hide = {},
 	interior = nil,
 	colors = {
 		["dach"] = "#343B47",
 		["drewno"] = "#3B2A1F",
+		["kamien"] = "#7C8189",
 		["kamien_1"] = "#7C8189",
 		["kamien_2"] = "#7C8189",
 		["kamien_ciemny"] = "#545961",
@@ -1503,6 +1505,8 @@ return {
 	},
 	collide = {
 		{ kind = "box", x = { -68, 68 }, y = { -68, 68 }, z = { -4, 0 } },
+		{ kind = "box", x = { -5, 5 }, y = { -17.5, -15.5 }, z = { 0, 2.5 } },
+		{ kind = "box", x = { -5, 5 }, y = { 15.5, 17.5 }, z = { 0, 2.5 } },
 		{ kind = "box", x = { 23.88, 58.02 }, y = { -1.25, 1.25 }, z = { 0, 3.95 }, yaw = 90 },
 		{ kind = "ramp", x = { 24.76, 72.74 }, y = { -6.75, 6.75 }, z = { 3.95, 11.35 }, base = 0, yaw = -90 },
 		{ kind = "box", x = { 31.64, 80.86 }, y = { -0.75, 0.75 }, z = { 10.85, 11.35 }, yaw = 90 },
@@ -1577,8 +1581,6 @@ return {
 		{ kind = "cyl", c = { -14, 9 }, r = 2.1, z = { 1.2, 11 } },
 		{ kind = "box", x = { 11.3, 16.7 }, y = { -11.7, -6.3 }, z = { 0, 1.2 } },
 		{ kind = "cyl", c = { 14, -9 }, r = 2.1, z = { 1.2, 11 } },
-		{ kind = "box", x = { -5, 5 }, y = { -17.5, -15.5 }, z = { 0, 2.5 } },
-		{ kind = "box", x = { -5, 5 }, y = { 15.5, 17.5 }, z = { 0, 2.5 } },
 		{ kind = "cyl", c = { 0, 0 }, r = 6.3, z = { 0, 1.45 } },
 	} :: { any },
 	lights = {
@@ -1598,10 +1600,34 @@ return {
 	-- spot: Blender point of its feet, turn about z (degrees), height in studs (the figure built 8.6 high: `built`;
 	-- `height` = its whole box, `centre` = the box's bottom centre from its feet, in its own Blender frame)
 	statueModels = {
-		warrior = { model = "city_arenawarrior_01", height = 13.48, built = 8.6, centre = { -0.86, 0.16, -0.02 } },
-		mage = { model = "city_arenamage_01", height = 12.56, built = 8.6, centre = { 0.26, 0.17, -0.02 } },
-		hunter = { model = "city_arenahunter_01", height = 9.91, built = 8.6, centre = { 0.6, 0.54, -0.03 } },
-		cleric = { model = "city_arenacleric_01", height = 12.15, built = 8.6, centre = { 0.2, -0.44, -0.45 } },
+		warrior = {
+			model = "city_arenawarrior_01",
+			height = 13.48,
+			built = 8.6,
+			centre = { -0.86, 0.16, -0.02 },
+			small = { model = "city_arenawarrior_lt_01", height = 13.37, centre = { -0.87, 0.12, 0 } },
+		},
+		mage = {
+			model = "city_arenamage_01",
+			height = 12.56,
+			built = 8.6,
+			centre = { 0.26, 0.17, -0.02 },
+			small = { model = "city_arenamage_lt_01", height = 12.54, centre = { 0.26, -0.02, 0 } },
+		},
+		hunter = {
+			model = "city_arenahunter_01",
+			height = 9.91,
+			built = 8.6,
+			centre = { 0.6, 0.54, -0.03 },
+			small = { model = "city_arenahunter_lt_01", height = 9.81, centre = { 0.66, 0.55, 0 } },
+		},
+		cleric = {
+			model = "city_arenacleric_01",
+			height = 12.15,
+			built = 8.6,
+			centre = { 0.2, -0.44, -0.45 },
+			small = { model = "city_arenacleric_lt_01", height = 11.83, centre = { 0.15, -0.81, -0.1 } },
+		},
 	},
 	statueColors = { braz = "#4F4536", zloto = "#C9A24A" },
 	statues = {

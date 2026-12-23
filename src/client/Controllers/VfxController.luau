@@ -1,20 +1,20 @@
 --!strict
 -- Skill visuals (S05, rebuilt in S28). The server sends "SkillFx" to players within 120 studs of the caster:
 --   v = "cast"  when the skill starts: every client plays the caster's animation (Data/SkillMotions) and the cast
---               pieces (weapon trail, glowing hands); the local caster also holds still for `lock` motions
+--               pieces (SkillVfx castFx); the local caster also holds still for `lock` motions
 --   no `v`      the impact (after the motion's hit time): pieces from Data/SkillVfx sized by the event
 --               { s, c, t?, p?, cf?, r?, a?, l?, w?, d?, n?, path?, from? }
 --   v = arc / lightningBurst / meteorImpact / trapSet / trapTrigger / lingering / pierce / splitImpact / echo /
 --       splash / stunBurst / pull / fizzle  — extras of adaptive skills and breakpoints
 --   v = aim / aimEnd (S76)  the red aiming line of castTime from the caster to the target / point, and its end
 --   v = dieFace (S70)  a face of Fortune's dice on an ally (aura in the face's colour); angelSave (S70) the Guardian
---       Angel's save; Roll of the Dice throws two small golden dice from the hand at the motion's release
+--       Angel's save
 --   v = falconStrike / falconDive / falconCircle / falconEnd (S77)  the Scout's falcon (one bird per caster id, kept
 --       `d` seconds after each event; Hunter A P4: `b` = 2 the second bird); traps with a `trigger` list play it when they spring (S77)
 --   v = detonate (S140) Combustion's blast of the target's burns; phoenixSave (S140) Phoenix Heart's save
 --   v = shatter (S141) Shatter breaks a freeze (or a boss's Deep Chill) of the target
 --   v = finale (S142) Ball Lightning's last wave bursts (knockback and stun around `p`, radius `r`)
---   v = furyConsume (S74)  a red aura on the Warrior who spent Fury; impact events with `al` play the entry's `allies`
+--   v = furyConsume (S74)  the Fury a Warrior spent; impact events with `al` play the entry's `allies`
 --       pieces on those allies (guard, shout); War Banner objects (Workspace.Vaelthorn_Banners) are drawn here
 --   S80 (ROZWOJ 12.4, 12.5): a beam (Arcane Torrent) loops its motion for the cast event's `d`; each tick (impact with
 --       `n`) draws a ray from the weapon's tip, wider every tick; v = beamEnd stops the loop and gives our walk back
@@ -22,35 +22,29 @@
 --       `ch` (Arcane Charges spent) grows Arcane Discharge's bolt by the entry's chargeSize; SkillVfx `everyWave`
 --       picks the pieces of later waves, `waves` (Cataclysm) gets one event per wave; a pull raises dust. Arcane
 --       Charges circle every player who has them (orbs from the "Effects" attribute).
--- Pieces come from client/Vfx/Library (pooled parts, Config.Vfx.maxActive at once); effects of other players far
--- away and low graphics quality use the simple versions. Melee impacts freeze both animations for a moment (hitstop)
--- and big skills shake the camera of players nearby (setting "Camera shake"). S110: every delay of an effect runs on
--- the effect clock (Vfx/Clock, AnimLab freezes it); only the local movement lock stays on task.delay.
+-- Every active skill draws its own look (2026-12-23, docs/zespol/animacje/BRIEF-EFEKTY.md): Data/SkillVfx lists its pieces,
+-- Vfx/LmPieces holds their code (client/Vfx/SkillFx/<id>) and hands each one context (Vfx/LmTypes.Ctx). castFx play when
+-- the cast starts (following the gathering hand / tip until the release), releaseFx when the shot leaves (a projectile
+-- skill's event, else the motion's release / hit), flight is the projectile's own flight, impact plays with the blow. Two
+-- shared pieces stay here: the Scout's `falcon` and a trap's `snare`; the shared looks (Vfx/Library) draw the area ring,
+-- the events a skill has no `extras` for (breakpoints: Vfx/SgExtra) and world objects (banner, runes). Pooled parts,
+-- Config.Vfx.maxActive at once; effects of other players far away and low graphics quality use the simple versions. The
+-- bodies stop at the "dmg" event (CombatFxController) and big skills shake the camera of players nearby (setting "Camera
+-- shake"). S110: every delay of an effect runs on the effect clock (Vfx/Clock, AnimLab freezes it); only the local
+-- movement lock stays on task.delay.
 -- S111: the impact (the first wave / tick; a projectile when it leaves) plays the skill's Data/Sfx key through
--- SfxController (Logic/SfxRules.skillKey: SkillVfx.sound, skill.<id>, then the default of the skill's kind).
--- S112: the new pieces impactFlash, sparks, groundDecal, smokePuff, magicCircle, ringWave (Vfx/Library) and the texture
--- keys of SkillVfx (decal, circle, sparks); a rune shows the circle of the skill's class (Data/VfxTextures).
--- S114: what `n` of an impact means comes from Logic/SkillFxWave (a wave only for circleSelf and per-wave
--- circleTarget; the waves of a one-event circleTarget; the target of anything else, so a heal's second target and the
--- chain of Heal 10B play the full set, the chain's ray running from the previous target); SkillVfx.tex picks the
--- texture of a piece, coreDelay holds the core (and the sound) back, landsAfter waits the event's `d` (Hammer of
--- Heaven); the cast event's `w` (waves) and `mv` (walking) and the caster's weapon pick a motion variant
--- (AnimationController.Skill, SkillPose.pick); the cast plays skill.<id>.cast when it has a sound. New pieces
--- shieldArc (Shield Wall) and wings (Guardian Angel).
--- S115 (Hunter and Mage): a projectile leaves the hand or the weapon's tip (SkillVfx launch) at the server's speed and
--- cap (Offense: 90 studs/s up to Config.Vfx.shotMaxTime; Fireball's orb 140 up to 0.8 from the release), with the
--- skill's trail (tex.projectile); snares fly from the hand (SkillVfx toss) and land at the motion's hit, lie on the
--- ground as `snare` until the trap springs (trapTrigger takes the nearest snare of that caster); an aimed cast's
--- glowing hand lasts the event's `ct`; the falcon's core (flash, feathers, skill.falcon.strike) plays with its strike
--- event, when the server deals the damage; a storm's strikes play the entry's `strike` pieces; Arrow Rain's arrows
--- stick in the ground (The Drive: on the rim), Volley's fan shoots the cast's `w` arrows; `meteor` is the falling rock
--- only (landsAfter: the landing pieces, the shake and the sound wait the event's `d`). Phase sounds skill.<id>.trigger,
--- .wave (later waves, storm strikes) and skill.falcon.strike.
--- W30 (Hunter and Mage, docs/ANIMACJE.md §15): pieces the old chain does not know come from Vfx/LmPieces (the `lm`
--- pieces of Vfx/LmHunterMage, described in Data/LmVfxPieces) with one context (Vfx/LmTypes.Ctx); SkillVfx castFx play
--- when the cast starts (following the gathering hand / tip until the release), releaseFx when the shot leaves (a
--- projectile skill's event, else the motion's release / hit), flight replaces the projectile's own flight (arcane
--- missiles), lmOpts tunes a piece; an lm piece marked `immediate` shows at once when the blow lands `d` later.
+-- Vfx/SkillSounds and SfxController (Logic/SfxRules.skillKey: SkillVfx.sound, skill.<id>, then the kind's default).
+-- S114: what `n` of an impact means comes from Logic/SkillFxWave (a wave only for circleSelf and per-wave circleTarget; the
+-- waves of a one-event circleTarget; the target of anything else, so a heal's second target and the chain of Heal 10B
+-- play the full set, the chain's ray running from the previous target); coreDelay holds the shake and the sound back,
+-- landsAfter waits the event's `d` (Hammer of Heaven; pieces marked `immediate` show at once); the cast event's `w`
+-- (waves) and `mv` (walking) and the caster's weapon pick a motion variant (AnimationController.Skill, SkillPose.pick);
+-- the cast plays skill.<id>.cast when it has a sound.
+-- S115 (Hunter and Mage): a projectile leaves the hand or the weapon's tip (SkillVfx launch) at the server's speed and cap
+-- (Offense: 90 studs/s up to Config.Vfx.shotMaxTime; Fireball's orb 140 up to 0.8 from the release); a trap lies on the
+-- ground as `snare` until it springs (trapTrigger takes the nearest snare of that caster); the falcon's pieces and
+-- skill.falcon.strike play with its strike event, when the server deals the damage; a storm's strikes play the entry's
+-- `strike` pieces. Phase sounds skill.<id>.trigger, .wave (later waves, storm strikes) and skill.falcon.strike.
 -- Owner 2026-11-10 (skill juice, Data/SkillJuice, Logic/SkillJuice, Vfx/Juice): on top of its own pieces every active
 -- skill flares at the hand or the weapon (when the cast starts, a gathered spell when it is let go) with its cast voice
 -- skill.<id>.voice (when it has no wind-up sound and the blow does not follow at once), and punches where the blow
@@ -60,16 +54,17 @@
 -- Owner 2026-11-10, the juice gives way (Vfx/Juice keeps clear of a reserve of every pool): the first wave of a cast
 -- punches fully, a later wave, storm strike or shot only flashes its core and ring; the flare plays after the cast's
 -- own pieces. A cast cut short (a fizzle, the caster's death: castTokens) shows no release flare, its gathering goes
--- out without the pop and its glowing hands go out; aimEnd cuts nothing (a shot that leaves sends it too). The
--- punches of one cast landing together (snares, chain links, further targets, a trap's springs) punch once in full,
--- two more keep the beat, the rest only show the skill's own pieces (punchMoments); a storm's opening only keeps the
--- beat, its first strike (per caster and skill: stormsAwaiting) punches in full.
+-- out without the pop; aimEnd cuts nothing (a shot that leaves sends it too). The punches of one cast landing together
+-- (snares, chain links, further targets, a trap's springs) punch once in full, two more keep the beat, the rest only
+-- show the skill's own pieces (punchMoments); a storm's opening only keeps the beat, its first strike (per caster and
+-- skill: stormsAwaiting) punches in full.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local CameraShake = require(script.Parent.Parent.Vfx.CameraShake)
 local Clock = require(script.Parent.Parent.Vfx.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
@@ -77,7 +72,6 @@ local Juice = require(script.Parent.Parent.Vfx.Juice)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local LmPieces = require(script.Parent.Parent.Vfx.LmPieces)
 local SgExtra = require(script.Parent.Parent.Vfx.SgExtra)
-local LmVfxPieces = require(ReplicatedStorage.Shared.Data.LmVfxPieces)
 local SgVfxPieces = require(ReplicatedStorage.Shared.Data.SgVfxPieces)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
@@ -86,16 +80,16 @@ local SgKit = require(script.Parent.Parent.Vfx.SgKit)
 local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillMotions = require(ReplicatedStorage.Shared.Data.SkillMotions)
+local SkillSounds = require(script.Parent.Parent.Vfx.SkillSounds)
 local Sfx = require(ReplicatedStorage.Shared.Data.Sfx)
-local SfxRules = require(ReplicatedStorage.Shared.Logic.SfxRules)
 local SkillVfx = require(ReplicatedStorage.Shared.Data.SkillVfx)
 local SkillFxWave = require(ReplicatedStorage.Shared.Logic.SkillFxWave)
 local SkillGeom = require(ReplicatedStorage.Shared.Logic.SkillGeom)
 local SkillJuice = require(ReplicatedStorage.Shared.Logic.SkillJuice)
+local SkillJuiceData = require(ReplicatedStorage.Shared.Data.SkillJuice)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
 local State = require(script.Parent.Parent.UI.State)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
-local WkFx = require(script.Parent.Parent.Vfx.WkFx)
 
 local VfxController = {
 	Name = "VfxController",
@@ -106,10 +100,9 @@ local AnimationController: any
 local SfxController: any
 local player = Players.LocalPlayer
 
-local STORM_VIOLET = Color3.fromHex("#B49BFF") -- the storm's violet (Vfx/SgMage), a chain preview's tint
+local STORM_VIOLET = Color3.fromHex("#B49BFF") -- the storm's violet (SkillFxKit), a chain preview's tint
 -- (Studio rounds 11-14, 2026-12-09: the lightning element's yellow read cream in the storm's whites, and its projectile
--- trails and lights stayed yellow round violet bolts) a skill's lightning is drawn in the storm's violet (Vfx/SgMage
--- STORM_DEEP toward STORM_VIOLET); the element keeps its yellow in the UI (Data/Elements)
+-- trails and lights stayed yellow round violet bolts) a skill's lightning is drawn in the storm's violet; the element keeps its yellow in the UI (Data/Elements)
 local ELEMENT_COLORS: { [string]: Color3 } = {
 	fire = Color3.fromHex("#FF7A1A"),
 	ice = Color3.fromHex("#9FE0FF"),
@@ -120,7 +113,7 @@ local HOLY = Color3.fromHex("#FFE7A0")
 local HEAL = Color3.fromHex("#4FD16B")
 -- S70: colours of Fortune's dice faces (looks only; the faces are effects in Data/Skills/Cleric).
 local FACE_COLORS: { [string]: Color3 } = {
-	blade = Color3.fromHex("#E2483A"),
+	blade = Color3.fromHex("#FF8E3C"), -- ember, not red (2026-12-23)
 	wind = Color3.fromHex("#9FE0FF"),
 	spring = HEAL,
 }
@@ -133,7 +126,7 @@ local falcons: { [string]: Library.Falcon } = {}
 local PREVIEW_FALCON = "preview" -- falcon key of a preview model without an EntityId (skills window)
 
 -- Camera shake handler (CombatFxController.Shake), set in Init.
-local shakeCamera: ((strength: number) -> ())? = nil
+local shakeCamera: ((strength: number, toward: Vector3?) -> ())? = nil
 -- Local movement lock while our own `lock` motion plays (released by the motion's end).
 local lockToken = 0
 -- S80: the running lock (humanoid, speed before it, speed it set), so beamEnd can give the walk back at once.
@@ -153,23 +146,17 @@ local PREVIEW_REACH = 6
 -- an area drawn in the skills window is at most this many studs across its radius
 local PREVIEW_RADIUS = 4.5
 local CHARGE_COLOR = Color3.fromHex("#B07CFF")
--- S114: the core layer (DESIGN-16 §2.6) that SkillVfx.coreDelay holds back; pieces that show at once when the blow
--- lands after the event's `d` (SkillVfx.landsAfter: the mark on the ground before the blow).
-local CORE: { [string]: boolean } = { impactFlash = true, burst = true }
-local MARKS: { [string]: boolean } = { magicCircle = true, rune = true }
 -- S114: a chained heal's ray runs from the previous target of the same cast: the last target per caster, kept this long
 -- (then dropped, so no destroyed model stays referenced).
 local CHAIN_MEMORY = 0.5
 local CHAIN_STEP = 0.06 -- seconds between two links of a chain (looks only)
 local lastTargets: { [string]: { model: Model, at: number } } = {}
--- S115: pieces that start with the event even when the blow lands `d` later (the falling rock itself)
-local FALLS: { [string]: boolean } = { meteor = true }
 -- S115: the snares lying on the ground per caster id (a trapTrigger takes the nearest one away)
 type Snare = { at: Vector3, stop: () -> (), ends: number }
 local snares: { [string]: { Snare } } = {}
 -- S115: the waves (`w`) of each caster's last cast, for impacts that do not carry them (Volley's arrows, Cataclysm's
 -- circle); `move` = cast while walking (`mv`)
-type CastInfo = { skill: string, w: number, move: boolean }
+type CastInfo = { skill: string, w: number }
 local castWaves: { [string]: CastInfo } = {}
 -- Owner 2026-11-10 (skill juice, review: a skill cast before Meteor Storm's first rock landed replaced the last cast
 -- above, so the rock played as a later one): the storms of each caster still waiting for their first strike, per
@@ -179,19 +166,15 @@ local stormsAwaiting: SkillJuice.Storms = {}
 -- Owner 2026-11-10 (skill juice; an aim cut short still burst its release flare at the hands): the cast token of each
 -- caster id. A fizzle (an aim cut short by moving, a stun or an interrupt; a windup cut by death or a stun) and the
 -- caster's death bump it (cutShort), so what a cast scheduled for its release (the juice flare, the gathering's pop)
--- does nothing once the cast was cut short, and the cast's glowing hands go out (castGlows: the stop of the glow in
--- flight). aimEnd bumps nothing: a shot that leaves sends it too.
+-- does nothing once the cast was cut short. aimEnd bumps nothing: a shot that leaves sends it too.
 local castTokens: { [string]: number } = {}
-local castGlows: { [string]: () -> () } = {}
 -- Owner 2026-11-10 (skill juice, review): the punches each caster's skill is landing now (punch: one in full, a few
 -- beats, then none; Logic/SkillJuice.momentPunch forgets a moment once it passed)
 local punchMoments: SkillJuice.Moments = {}
+-- 2026-12-23: our own signature casts (Data/SkillJuice weight `zoom`) whose blow has not closed the camera in yet (punch)
+local zoomsAwaiting: { [string]: boolean } = {}
 -- S115: the per-wave event's `d` of Offense.circleTarget (Cataclysm: the rock lands with the wave's damage)
 local WAVE_LAND = 0.2
--- S115: Arrow Rain's arrows fall from this height; the flash plays on every n-th arrow (cost)
-local RAIN_HEIGHT = 26
-local RAIN_FLASH_EVERY = 3
-local FAN_STEP = 0.06 -- seconds between two arrows of Volley (Offense.cone)
 
 -- Helpers ---------------------------------------------------------------------------------------------------
 
@@ -288,13 +271,22 @@ local function rayFrom(model: Model, toward: Vector3): Vector3
 	return root + dir * 1.6 + Vector3.new(0, 0.8, 0)
 end
 
--- S115: where a projectile leaves the caster: SkillVfx launch, else the glow's hand, else the weapon's tip.
+-- S115: where a projectile leaves the caster: SkillVfx launch, else the weapon's tip.
 local function launchPoint(caster: Model, entry: SkillVfx.Entry?): Vector3
-	return pointAt(caster, if entry then entry.launch or (if entry.glow then entry.glow.hand else nil) else nil)
+	return pointAt(caster, if entry then entry.launch else nil)
 end
 
 -- Pieces that already failed once (lmPiece warns once per name).
 local pieceErrors: { [string]: boolean } = {}
+
+-- 2026-12-23: the waves or shots of the cast an event belongs to (LmTypes ctx.waves): said by the cast event itself (`w`; a
+-- line's `w` is its width) or by the one event of all the waves (`n`), else remembered from the cast.
+local function wavesOf(data: { [string]: any }, skill: SkillData.SkillDef, entry: SkillVfx.Entry): number
+	local cast = if type(data.c) == "string" then castWaves[data.c] else nil
+	local said = if data.v == "cast" then tonumber(data.w) else nil
+	local count = if data.v == nil then SkillFxWave.of(skill.type, entry.waves, tonumber(data.n)).count else nil
+	return math.max(1, said or count or (if cast and cast.skill == skill.id then cast.w else nil) or skill.hits or 1)
+end
 
 -- W30: plays a registered piece (Vfx/LmPieces) of `phase` with its context; false when no such piece exists.
 local function lmPiece(
@@ -315,7 +307,6 @@ local function lmPiece(
 	end
 	local x: { [string]: any } = extra or {}
 	local scale = (entry.size or 1) + (entry.chargeSize or 0) * (tonumber(data.ch) or 0)
-	local opts = if entry.lmOpts then entry.lmOpts[name] else nil
 	local ctx: LmPieces.Ctx = {
 		name = name,
 		phase = phase,
@@ -334,7 +325,7 @@ local function lmPiece(
 		seconds = x.seconds or tonumber(data.d) or 1,
 		scale = scale,
 		wave = x.wave or 1,
-		opts = opts or {},
+		waves = wavesOf(data, skill, entry),
 		launch = x.launch,
 		cancelled = x.cancelled,
 	}
@@ -364,13 +355,9 @@ local function releaseLock()
 	end
 end
 
--- W03: whether a skill's look burns (its element is fire): fire spells get flames on the hands and the projectile.
-local function fiery(skill: SkillData.SkillDef, entry: SkillVfx.Entry?, element: any): boolean
-	if not entry or entry.color ~= "element" then
-		return false
-	end
-	local el = if type(element) == "string" then element else skill.element
-	return el == "fire"
+-- The element of this cast: the event's (the weapon's for skills in its element), else the skill's own.
+local function elementOf(data: { [string]: any }, skill: SkillData.SkillDef): string?
+	return if type(data.el) == "string" then data.el else skill.element
 end
 
 local function colorOf(skill: SkillData.SkillDef, entry: SkillVfx.Entry?, element: any): Color3
@@ -416,7 +403,8 @@ local function inWorld(caster: Model?): boolean
 end
 
 -- A blow of `strength` landing at `at` shakes our camera (Logic/SkillJuice.shakeAt: fading with the distance; our own
--- blows at least ownFloor of it wherever they land, others' half as much).
+-- blows at least ownFloor of it wherever they land, others' half as much). 2026-12-23: it jolts the way the blow goes,
+-- from the caster to `at`; a blow round the caster himself has no way of its own (CameraShake: up and down).
 local function shakeNear(at: Vector3?, strength: number?, caster: Model?)
 	if not strength or strength <= 0 or not shakeCamera or not at or not inWorld(caster) then
 		return
@@ -429,7 +417,8 @@ local function shakeNear(at: Vector3?, strength: number?, caster: Model?)
 	local own = caster ~= nil and caster == character
 	local kick = SkillJuice.shakeAt(strength, (root.Position - at).Magnitude, own)
 	if kick > 0.01 then
-		(shakeCamera :: (number) -> ())(kick)
+		local way = if caster then Library.flat(at - centre(caster)) else Vector3.zero;
+		(shakeCamera :: (number, Vector3?) -> ())(kick, if way.Magnitude > 1.5 then way.Unit else nil)
 	end
 end
 
@@ -470,6 +459,12 @@ local function punch(
 		return
 	end
 	local plan = SkillJuice.plan(skill, entry, data.el)
+	-- 2026-12-23: the first full punch of our own signature cast closes the camera in, once a cast
+	local own = caster ~= nil and caster == player.Character
+	if own and verdict == "full" and zoomsAwaiting[skill.id] then
+		zoomsAwaiting[skill.id] = nil
+		CameraShake.Zoom(SkillJuiceData.WEIGHTS[plan.weight].zoom or 0)
+	end
 	local origin = if caster then centre(caster) else nil
 	local away = if origin and Library.flat(at - origin).Magnitude > 0.5
 		then Library.flat(at - origin).Unit + Vector3.new(0, 0.5, 0)
@@ -479,7 +474,7 @@ local function punch(
 		weight = if lighter then SkillJuice.lighter(plan.weight) else plan.weight,
 		color = color,
 		simple = simple,
-		own = caster ~= nil and caster == player.Character,
+		own = own,
 		support = plan.support,
 		radius = tonumber(data.r) or skill.radius,
 		dir = away,
@@ -497,55 +492,15 @@ local function tokenOf(id: string?): number
 end
 
 -- Owner 2026-11-10: the cast of a caster id was cut short (a fizzle or the caster's death): what it scheduled for its
--- release does nothing and its glowing hands go out.
+-- release does nothing.
 local function cutShort(id: string?)
 	if not id then
 		return
 	end
 	castTokens[id] = tokenOf(id) + 1
-	local stop = castGlows[id]
-	if stop then
-		castGlows[id] = nil
-		stop()
-	end
-end
-
--- S111: the skill's sound (Data/Sfx key: SkillVfx.sound, else skill.<id>, else the default of its kind, Logic/SfxRules)
--- at the impact point, or at the caster when there is none. A caster outside Workspace (the skills-window preview)
--- is silent: its points are viewport coordinates, not world ones.
-local function playSound(
-	skill: SkillData.SkillDef,
-	entry: SkillVfx.Entry?,
-	at: Vector3?,
-	caster: Model?,
-	data: { [string]: any }
-)
-	if caster and not caster:IsDescendantOf(Workspace) then
-		return
-	end
-	local key = SfxRules.skillKey(skill, if entry then entry.sound else nil, Sfx.playable)
-	local where: (Vector3 | Model)? = at or caster
-	if key and where then
-		SfxController.Play(key, where, SfxController.WhoOf(caster), casterKey(data))
-	end
-end
-
--- S114 / S115: a phase sound of the skill (skill.<id>.<phase>: cast, trigger, wave; or a full key such as
--- skill.falcon.strike) at `at` or the caster, when it has an id. Silent for the skills-window preview.
-local function phaseSound(
-	skill: SkillData.SkillDef,
-	phase: string,
-	at: Vector3?,
-	caster: Model?,
-	data: { [string]: any }
-)
-	if caster and not caster:IsDescendantOf(Workspace) then
-		return
-	end
-	local key = `skill.{skill.id}.{phase}`
-	local where: (Vector3 | Model)? = at or caster
-	if where and Sfx.playable(key) then
-		SfxController.Play(key, where, SfxController.WhoOf(caster), casterKey(data))
+	local character = player.Character
+	if character and character:GetAttribute("EntityId") == id then
+		table.clear(zoomsAwaiting)
 	end
 end
 
@@ -582,56 +537,6 @@ local function springSnare(id: string?, at: Vector3, radius: number)
 	if best then
 		local snare = table.remove(list, best) :: Snare
 		snare.stop()
-	end
-end
-
--- S115: snares thrown from the hand to the trap points of the cast, landing at the motion's hit (SkillVfx toss): one
--- at the point, or `w` on the skill's ring around it (Logic/SkillGeom, as Movement.trap; the real snares lie where
--- the server's set events say).
-local function tossSnares(
-	data: { [string]: any },
-	skill: SkillData.SkillDef,
-	entry: SkillVfx.Entry,
-	motion: SkillMotions.Motion,
-	caster: Model,
-	color: Color3,
-	simple: boolean
-)
-	local toss = entry.toss
-	local point = data.p
-	local hit = motion.hit
-	if not toss or typeof(point) ~= "Vector3" or not hit then
-		return
-	end
-	local count = math.max(1, math.floor((tonumber(data.w) or skill.hits or 1) + 0.5))
-	local spots: { Vector3 } = { point }
-	local ring = skill.ringRadius or 0
-	if count > 1 and ring > 0 then
-		local origin = centre(caster)
-		spots = {}
-		local angle = SkillGeom.angle(origin.X, origin.Z, point.X, point.Z)
-		for _, p in SkillGeom.ringPoints(point.X, point.Z, ring, count, angle) do
-			table.insert(spots, Vector3.new(p.x, point.Y, p.z))
-		end
-	end
-	if simple then
-		spots = { spots[1] }
-	end
-	for i, spot in spots do
-		local share = if #spots > 1 then (i - 1) / (#spots - 1) else 0
-		local leave = math.min(toss.from + (toss.to - toss.from) * share, hit - 0.05)
-		Clock.after(leave, function()
-			if not caster.Parent then
-				return
-			end
-			local hand = handOf(caster, "RightHand")
-			local from = if hand then hand.Position else centre(caster)
-			Library.projectile(from, Library.ground(spot) + Vector3.new(0, 0.2, 0), "snare", color, {
-				time = math.max(0.05, hit - leave),
-				arc = Config.Vfx.tossArc,
-				simple = true,
-			})
-		end)
 	end
 end
 
@@ -675,52 +580,30 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 		{ hits = tonumber(data.w), move = tonumber(data.mv) ~= nil }
 	)
 	local simple = simpleAt(centre(caster), caster)
-	-- S114: the wind-up sound of a skill that has one (skill.<id>.cast), at the caster
-	phaseSound(skill, "cast", nil, caster, data)
-	-- owner 2026-11-10 (skill juice): the cast voice of every other skill whose blow or shot does not follow at once
 	local firstAt = if motion then tonumber(data.ct) or motion.release or motion.hit else nil
-	if SkillJuice.voiced(skill.id, firstAt, Sfx.playable) then
-		phaseSound(skill, "voice", nil, caster, data)
-	end
 	-- S115: the waves of this cast for impacts that do not carry them (Volley's fan)
 	local id = casterKey(data)
-	if id then
-		castWaves[id] = { skill = skill.id, w = tonumber(data.w) or skill.hits or 1, move = tonumber(data.mv) ~= nil }
-		if entry and entry.strike then
-			SkillJuice.stormCast(stormsAwaiting, id, skill.id) -- owner 2026-11-10: its first strike is still to come
-		end
-	end
-	if not Pool.take() then
-		return
-	end
-	Pool.done(1.5)
 	-- owner 2026-11-10: this cast's token; a fizzle or the caster's death bumps it (cutShort)
 	local castToken = tokenOf(id)
 	local function cutOff(): boolean
 		return tokenOf(id) ~= castToken
 	end
+	-- S114, owner 2026-11-10, 2026-12-23: the wind-up in time with the blow (Vfx/SkillSounds)
+	SkillSounds.cast(skill, entry, motion, caster, data, cutOff)
+	if id then
+		castWaves[id] = { skill = skill.id, w = tonumber(data.w) or skill.hits or 1 }
+		if entry and entry.strike then
+			SkillJuice.stormCast(stormsAwaiting, id, skill.id) -- owner 2026-11-10: its first strike is still to come
+		end
+	end
+	if caster == player.Character and SkillJuiceData.WEIGHTS[SkillJuice.weightOf(skill.id)].zoom then
+		zoomsAwaiting[skill.id] = true
+	end
+	if not Pool.take() then
+		return
+	end
+	Pool.done(1.5)
 	if entry and motion then
-		if entry.trail and motion.trail and not simple then
-			Library.weaponTrail(caster, color, motion.trail.from, motion.trail.to)
-		end
-		if entry.glow then
-			-- S115: an aimed cast glows for its aim (`ct`, shorter with Heartseeker's sniper node); owner 2026-11-10: a
-			-- cast cut short puts it out (cutShort), the stop is kept as long as the glow lasts
-			local aim = tonumber(data.ct)
-			local seconds = if aim then aim + 0.05 else entry.glow.dur
-			local stop = Library.glow(caster, entry.glow.hand, color, seconds, simple, fiery(skill, entry, data.el))
-			if id then
-				castGlows[id] = stop
-				Clock.after(seconds + 0.1, function()
-					if castGlows[id] == stop then
-						castGlows[id] = nil
-					end
-				end)
-			end
-		end
-		if entry.toss then
-			tossSnares(data, skill, entry, motion, caster, color, simple)
-		end
 		-- W30: the gathering (castFx, until the release or the aim's end `ct`; owner 2026-11-10: a cast cut short puts
 		-- it out without the release's pop) and the release (releaseFx; a projectile skill's release comes with its own
 		-- event in onImpact)
@@ -759,16 +642,6 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 				end
 			end)
 		end
-		if entry.land and motion.land then
-			Clock.after(motion.land, function()
-				local land: { string } = entry.land or {}
-				for _, piece in land do
-					if piece == "dust" then
-						Library.dust(centre(caster), 1, simple)
-					end
-				end
-			end)
-		end
 		-- Projectile skills: the shot leaves the hands at the motion's release, when the server starts its flight
 		-- (speed 140 and the 0.8 s cap match server/Skills/Types/Offense CIRCLE_PROJECTILE_*: the damage lands when
 		-- the orb arrives; S115: from the hands / the weapon's tip, SkillVfx launch, not from the chest).
@@ -783,6 +656,7 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 						simple = simple,
 						maxTime = 0.8,
 						speed = 140,
+						el = elementOf(data, skill),
 						onArrive = function() end,
 					})
 					return
@@ -791,31 +665,7 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 					size = 1.2,
 					speed = 140,
 					simple = simple,
-					trail = if entry.tex then entry.tex.projectile else nil,
-					flame = fiery(skill, entry, data.el),
 				})
-			end)
-		end
-		-- S70 Roll of the Dice: two small golden dice thrown to the ground in front (one in the simple mode)
-		if entry.projectile and skill.type == "groupBuff" then
-			local release = math.max(0, (motion.release or motion.hit or 0) - 0.05)
-			Clock.after(release, function()
-				local root = caster:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if not root then
-					return
-				end
-				local from = centre(caster) + Vector3.new(0, 0.5, 0)
-				local ahead = root.Position + root.CFrame.LookVector * 6 - Vector3.new(0, 2.5, 0)
-				for i = 1, if simple then 1 else 2 do
-					local side = root.CFrame.RightVector * (if i == 1 then -0.8 else 0.8)
-					Library.projectile(
-						from,
-						ahead + side,
-						entry.projectile :: any,
-						color,
-						{ size = 0.35, speed = 40, simple = simple }
-					)
-				end
 			end)
 		end
 	end
@@ -914,11 +764,12 @@ local function facing(caster: Model?, target: Model?, data: { [string]: any }): 
 	return nil
 end
 
--- S112: the circle texture of a skill: SkillVfx.circle, else the rune of its class, else magicCircle.
-local function circleOf(skill: SkillData.SkillDef, entry: SkillVfx.Entry?): string
-	return if entry and entry.circle then entry.circle else VfxTextures.runeOf(skill.class)
+-- S112: the circle texture of a skill: the rune of its class, else magicCircle.
+local function circleOf(skill: SkillData.SkillDef): string
+	return VfxTextures.runeOf(skill.class)
 end
 
+-- A piece of an entry's lists: one of the two shared ones (SkillVfx: falcon, snare) or the skill's own.
 local function piece(
 	name: string,
 	skill: SkillData.SkillDef,
@@ -931,324 +782,16 @@ local function piece(
 	from: Model?
 )
 	local at = impactPoint(data, caster, target)
-	-- S115: Arcane Discharge's pieces grow with the charges it spent (`ch`), like its bolt
-	local scale = (entry.size or 1) + (entry.chargeSize or 0) * (tonumber(data.ch) or 0)
-	local radius = tonumber(data.r) or skill.radius or (6 * scale)
-	local seconds = tonumber(data.d) or 1
-	-- S114: a local mark (the pole, the shield) keeps its own size instead of the area's radius
-	local markRadius = entry.markRadius
-	-- S114: the texture of this piece (SkillVfx.tex), else the piece's own default
-	local tex = if entry.tex then entry.tex[name] else nil
-	if name == "burst" then
+	if name == "snare" then
 		if at then
-			Library.burst(at, 5 * scale, color, nil, simple)
-		end
-	elseif name == "shockwave" then
-		if at then
-			Library.shockwave(at, radius, color, 0.45, simple)
-		end
-	elseif name == "cracks" then
-		if at and not simple then
-			local size = if markRadius then markRadius else math.max(3, radius * 0.8 * (if data.r then 1 else scale))
-			Library.cracks(at, size, color, 1.4, simple)
-		end
-	elseif name == "dust" then
-		if at then
-			Library.dust(at, scale, simple)
-		end
-	elseif name == "pillar" then
-		local where = if target then centre(target) else at
-		local spec = entry.pillar
-		if where then
-			Library.pillar(
-				where,
-				if spec then spec.radius else 1.5 * scale,
-				if spec then spec.height else 14 * scale,
-				color,
-				0.7
-			)
-		end
-	elseif name == "sparkle" then
-		local model = target or caster
-		if model then
-			Library.sparkle(model, color, simple)
-		end
-	elseif name == "aura" then
-		local model = target or caster
-		if model then
-			Library.aura(model, color, seconds, simple, tex)
-		end
-	elseif name == "shield" then
-		local model = target or caster
-		if model then
-			Library.shield(model, color, seconds)
-		end
-	elseif name == "beam" then
-		-- S114: a chained target's ray starts at the previous target of the cast (`from`)
-		local source = from or caster
-		if source and target and source ~= target then
-			Library.beam(centre(source), centre(target), color, 0.35, 0.35, if tex then { key = tex } else nil)
-		end
-	elseif name == "dash" then
-		if typeof(data.from) == "Vector3" then
-			local to = if typeof(data.p) == "Vector3" then data.p else at
-			if to then
-				Library.dash(data.from, to, color, simple, tex)
-			end
-		end
-	elseif name == "rune" then
-		local where = at or (if caster then centre(caster) else nil)
-		if where then
-			Library.rune(where, radius, color, math.max(0.8, seconds), simple, tex or circleOf(skill, entry))
-		end
-	elseif name == "impactFlash" then
-		if at then
-			Library.impactFlash(at, entry.flash or 3 * scale, color, { simple = simple, key = tex })
-		end
-	elseif name == "sparks" then
-		if at then
-			local origin = if caster then centre(caster) else nil
-			local away = if origin and (at - origin).Magnitude > 0.1
-				then (at - origin).Unit + Vector3.new(0, 0.6, 0)
-				else nil
-			Library.sparks(at, color, { simple = simple, key = tex or entry.sparks, dir = away })
-		end
-	elseif name == "groundDecal" then
-		if at then
-			local mark = tex or entry.decal or "cracks"
-			local tint = if mark == "cracks" then Library.crackTint(color) else color
-			Library.groundDecal(at, markRadius or math.max(3, radius * 0.8), mark, tint, 1.4, { simple = simple })
-		end
-	elseif name == "smokePuff" then
-		if at then
-			Library.smokePuff(at, scale, color, { simple = simple, key = tex })
-		end
-	elseif name == "fireBlast" then
-		if at then
-			Library.fireBlast(at, scale, color, { simple = simple })
-		end
-	elseif name == "frostBlast" then
-		if at then
-			Library.frostBlast(at, scale, color, { simple = simple })
-		end
-	elseif name == "arcBurst" then
-		if at then
-			Library.arcBurst(at, scale, color, { simple = simple })
-		end
-	elseif name == "rockBurst" then
-		-- W05: a blow into the ground (chips, a dust ring over the area or the local mark)
-		if at then
-			Library.rockBurst(at, markRadius or math.max(3, radius * 0.8), scale, color, { simple = simple })
-		end
-	elseif name == "warCry" then
-		local where = if caster then centre(caster) else at
-		if where then
-			Library.warCry(where, math.max(4, radius * 0.6), color, { simple = simple })
-		end
-	elseif name == "holyBurst" then
-		local model = target or caster
-		local where = if model then centre(model) else at
-		if where then
-			Library.holyBurst(where, scale, color, { simple = simple })
-		end
-	elseif name == "leafBurst" then
-		if at then
-			Library.leafBurst(at, scale, color, { simple = simple })
-		end
-	elseif name == "magicCircle" then
-		local where = at or (if caster then centre(caster) else nil)
-		if where then
-			-- S115: a per-wave skill (Cataclysm) keeps its circle for all the cast's waves (`w`: cataclysm2 adds some);
-			-- a channel cast while walking (Evocation 5B) carries its circle under the caster
-			local id = casterKey(data)
-			local cast = if id then castWaves[id] else nil
-			local own = cast ~= nil and cast.skill == skill.id
-			local waves = if own and cast then cast.w else (skill.hits or 1)
-			local lasts = if entry.waves then waves * (skill.interval or 0.5) + 0.3 else seconds
-			local root = if caster then caster:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-			local follow = if skill.type == "channel" and own and cast and cast.move then root else nil
-			Library.magicCircle(
-				where,
-				radius,
-				color,
-				math.max(0.8, lasts),
-				{ simple = simple, key = tex or circleOf(skill, entry), follow = follow }
-			)
-		end
-	elseif name == "ringWave" then
-		if at then
-			Library.ringWave(at, radius, color, { simple = simple, key = tex })
-		end
-	elseif name == "shieldArc" then
-		local frame = facing(caster, target, data)
-		if frame then
-			Library.shieldArc(frame, radius, color, simple)
-		end
-	elseif name == "wings" then
-		local model = target or caster
-		if model then
-			Library.wings(model, color, 1, simple)
-		end
-	elseif name == "slash" or name == "whirl" then
-		local frame = facing(caster, target, data)
-		if frame then
-			local spec = entry.slash
-			if name == "whirl" then
-				Library.whirl(frame, radius, color, simple, tex) -- W05: with the spiral of wind on the ground
-			else
-				local angle = tonumber(data.a)
-				local half = if angle then angle / 2 else nil
-				local sweepFrom = if half then half else (spec and spec.from or 60)
-				local sweepTo = if half then -half else (spec and spec.to or -60)
-				Library.slash(
-					frame,
-					(spec and spec.radius) or radius,
-					sweepFrom,
-					sweepTo,
-					color,
-					spec and spec.tilt,
-					simple,
-					tex
-				)
-			end
-		end
-	elseif name == "arrowRain" then
-		if at then
-			-- S114: the waves of the one event come with it (`n`), breakpoints included (S115: else the cast's `w`)
-			local waves = SkillFxWave.of(skill.type, entry.waves, tonumber(data.n)).count or skill.hits or 1
-			local random = Random.new()
-			local count = if simple then 4 else 9
-			for wave = 1, waves do
-				Clock.after((wave - 1) * (skill.interval or 0.5), function()
-					for i = 1, count do
-						-- S115: arrows stick in the ground a moment; every third one flashes; The Drive (rim) lands
-						-- them on the circle's edge in order, Arrow Rain anywhere inside
-						local a = if entry.rim then (i / count) * math.pi * 2 else random:NextNumber() * math.pi * 2
-						local d = if entry.rim then radius else math.sqrt(random:NextNumber()) * radius
-						local spot = at + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
-						local ground = Library.ground(spot)
-						local flash = not simple and i % RAIN_FLASH_EVERY == 0
-						Library.projectile(
-							ground + Vector3.new(random:NextNumber(-3, 3), RAIN_HEIGHT, random:NextNumber(-3, 3)),
-							ground,
-							"arrow",
-							color,
-							{
-								speed = Config.Vfx.rainSpeed,
-								simple = true,
-								stick = Config.Vfx.rainStick,
-								onArrive = if flash
-									then function(spotAt: Vector3)
-										Library.impactFlash(spotAt, 0.9, color, { simple = simple })
-									end
-									else nil,
-							}
-						)
-					end
-				end)
-			end
-		end
-	elseif name == "fan" then
-		local frame = facing(caster, target, data)
-		if frame then
-			local angle = tonumber(data.a) or skill.angle or 60
-			-- S115: the cast's arrows (`w`: 5A adds one), one every FAN_STEP like the server, sweeping left to right
-			-- with the body; every second one flashes where it lands
-			local id = casterKey(data)
-			local cast = if id then castWaves[id] else nil
-			local arrows = if cast and cast.skill == skill.id then cast.w else (skill.hits or 5)
-			local count = if simple then 3 else arrows
-			for i = 1, count do
-				local yaw = math.rad(angle / 2 - angle * (i - 0.5) / count)
-				local dir = (frame * CFrame.Angles(0, yaw, 0)).LookVector
-				local start = if caster then launchPoint(caster, entry) else frame.Position + Vector3.new(0, 1, 0)
-				local flash = not simple and i % 2 == 0
-				Clock.after((i - 1) * FAN_STEP, function()
-					Library.projectile(start, start + dir * radius, "arrow", color, {
-						speed = 140,
-						simple = simple,
-						trail = "trailStreak",
-						onArrive = if flash
-							then function(spotAt: Vector3)
-								Library.impactFlash(spotAt, 1, color, { simple = simple })
-							end
-							else nil,
-					})
-				end)
-			end
-		end
-	elseif name == "lineBeam" then
-		if typeof(data.cf) == "CFrame" then
-			local length = tonumber(data.l) or skill.length or 20
-			local start = data.cf.Position + Vector3.new(0, 1, 0)
-			local finish = start + data.cf.LookVector * length
-			Library.beam(
-				start,
-				finish,
-				color,
-				math.max(0.6, (tonumber(data.w) or 4) * 0.3),
-				0.45,
-				if tex then { key = tex } else nil
-			)
-			Library.projectile(start, finish, "arrow", color, { speed = 160, size = 1.6, simple = simple, trail = tex })
-		end
-	elseif name == "skyBolt" then
-		local where = if target then centre(target) else at
-		if where then
-			if tex then
-				-- S114: a straight, thick ray of the texture from the sky (light, not lightning)
-				Library.beam(where + Vector3.new(0, 30, 0), where, color, 1.1 * scale + 0.4, 0.45, { key = tex })
-			else
-				Library.lightning(where + Vector3.new(0, 30, 0), where, color, 0.5, simple)
-			end
-			Library.burst(where, 4, color, nil, simple)
-		end
-	elseif name == "meteor" then
-		if at then
-			-- S115: only the falling rock; the entry's landing pieces wait the event's `d` (landsAfter)
-			Library.meteor(at, radius, seconds, color, simple, true)
-		end
-	elseif name == "snare" then
-		if at then
-			laySnare(casterKey(data), at, color, seconds, simple, tex)
-		end
-	elseif name == "stormCloud" then
-		if at then
-			Library.stormCloud(at, radius, color, math.max(1, seconds + 0.5), simple)
-		end
-	elseif name == "smoke" then
-		local model = target or caster
-		if model then
-			Library.dust(centre(model), 1.6, simple)
-		end
-	elseif name == "cloud" then
-		if at then
-			Library.lingering(at, 4, "poison", color, 1.2, simple)
-		end
-	elseif name == "tether" then
-		if caster and target and caster ~= target then
-			Library.tether(caster, target, color, seconds, tex)
+			-- S114: its texture (SkillVfx.tex), else the snare's own default
+			local key = if entry.tex then entry.tex.snare else nil
+			laySnare(casterKey(data), at, color, tonumber(data.d) or 1, simple, key)
 		end
 	elseif name == "falcon" then
-		falconOf(birdKey(data), caster, color, simple, seconds)
-	elseif WkFx.has(name) then
-		-- walka-wk: the Warrior and Cleric pieces (Vfx/WkFx), sized like the ones above
-		WkFx.pieces[name]({
-			at = at,
-			radius = radius,
-			scale = scale,
-			seconds = seconds,
-			color = color,
-			caster = caster,
-			target = target,
-			frame = facing(caster, target, data),
-			simple = simple,
-			markRadius = markRadius,
-			coreDelay = entry.coreDelay,
-			from = if typeof(data.from) == "Vector3" then data.from else nil,
-		})
-	elseif LmPieces.pieces[name] then
-		-- W30: a registered piece (Vfx/LmPieces) with the blow's point, facing and wave
+		falconOf(birdKey(data), caster, color, simple, tonumber(data.d) or 1)
+	else
+		-- W30: the skill's own piece (Vfx/LmPieces) with the blow's point, facing and wave
 		lmPiece(name, "impact", skill, entry, data, color, caster, target, simple, {
 			at = at,
 			aim = at,
@@ -1275,43 +818,22 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 	end
 	Pool.done(TELEGRAPH_SECONDS + 1)
 	local kind = skill.type
-	-- S80: a beam tick, a ray from the weapon's tip, wider every tick; every piece lives one tick
+	-- S80: a beam tick; every piece lives one tick
 	if kind == "beam" then
 		if caster and target then
 			local n = tonumber(data.n) or 1
-			local interval = skill.interval or 0.5
-			local tip = rayFrom(caster, centre(target))
-			-- S115: the ray flows to the target in the entry's texture; a small core on the target every tick, sparkles
-			-- there and sparks at the tip
-			local key = if entry.tex then entry.tex.beam else nil
-			-- 2026-12-09: a signed beam draws its own ray, core and sparkles (sgmArcaneTorrent), not the shared stack
-			if not entry.sg then
-				Library.beam(
-					tip,
-					centre(target),
-					color,
-					BEAM_WIDTH + BEAM_WIDTH_STEP * (n - 1),
-					interval + 0.05,
-					if key then { key = key } else nil
-				)
-				Library.impactFlash(centre(target), entry.flash or 1, color, { simple = simple })
-				Library.sparkle(target, color, simple)
-				Library.sparks(tip, color, { simple = simple, key = entry.sparks, count = 4 })
-			end
-			-- W30: the entry's lm pieces every tick (the helix winding along the ray from the tip)
+			-- W30: the entry's pieces every tick (the ray from the tip, wider every tick)
 			for _, name in entry.impact do
-				if LmPieces.pieces[name] then
-					lmPiece(name, "impact", skill, entry, data, color, caster, target, simple, {
-						at = centre(target),
-						wave = n,
-						launch = function(): Vector3
-							return if target.Parent then rayFrom(caster, centre(target)) else weaponTip(caster)
-						end,
-					})
-				end
+				lmPiece(name, "impact", skill, entry, data, color, caster, target, simple, {
+					at = centre(target),
+					wave = n,
+					launch = function(): Vector3
+						return if target.Parent then rayFrom(caster, centre(target)) else weaponTip(caster)
+					end,
+				})
 			end
 			if n == 1 then
-				playSound(skill, entry, at, caster, data)
+				SkillSounds.blow(skill, entry, at, caster, data)
 				punch(skill, entry, data, centre(target), caster, color, simple, true) -- owner 2026-11-10
 			end
 		end
@@ -1341,10 +863,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				else nil
 			punch(skill, entry, data, landAt, caster, color, simple, laterShot, laterShot)
 			local plan = SkillJuice.plan(skill, entry, data.el)
-			local blow = SkillJuice.impactKey(plan.style, Sfx.playable)
-			if blow and landAt and inWorld(caster) then
-				SfxController.Play(blow, landAt, SfxController.WhoOf(caster), casterKey(data))
-			end
+			SkillSounds.arrive(skill, landAt, caster, data, laterShot)
 			shakeNear(landAt, if own then plan.shake else entry.shake, caster)
 		end
 		-- W30: the release pieces where the shot leaves (SkillVfx releaseFx) and a flight of its own (flight): the
@@ -1362,6 +881,8 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				maxTime = Config.Vfx.shotMaxTime,
 				speed = 90,
 				count = 3 + math.floor(tonumber(data.ch) or 0),
+				n = tonumber(data.n) or 1,
+				el = elementOf(data, skill),
 				onArrive = function()
 					arrive()
 				end,
@@ -1371,14 +892,13 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				size = size,
 				simple = simple,
 				maxTime = Config.Vfx.shotMaxTime,
-				trail = if entry.tex then entry.tex.projectile else nil,
 				onArrive = function()
 					arrive()
 				end,
 			})
 		end
 		-- the cast sound at the caster when the projectile leaves (the hit's material comes with its dmg event)
-		playSound(skill, entry, nil, caster, data)
+		SkillSounds.launch(skill, entry, nil, caster, data)
 		return
 	end
 	if kind == "chain" then
@@ -1390,10 +910,6 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				local b = modelOf(path[i + 1])
 				if a and b then
 					local function link()
-						-- 2026-12-09: a signed chain's bolts are its own pieces (sgmChainLink), not the plain neon one
-						if not entry.sg then
-							Library.lightning(centre(a), centre(b), color, 0.3, simple)
-						end
 						-- S115: the entry's pieces (core and trail) on every target of the chain
 						for _, name in entry.impact do
 							piece(name, skill, entry, data, color, a, b, simple)
@@ -1410,7 +926,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				end
 			end
 		end
-		playSound(skill, entry, at, caster, data)
+		SkillSounds.blow(skill, entry, at, caster, data)
 		return
 	end
 	-- S114 (Logic/SkillFxWave): `n` is a wave only for circleSelf and per-wave circleTarget; for the rest it counts
@@ -1434,29 +950,15 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 		end)
 	end
 	local linkDelay = (info.target - 1) * CHAIN_STEP
-	-- S114: the blow lands `d` s after the event (landsAfter: only the mark shows at once); the core waits coreDelay
+	-- S114: the blow lands `d` s after the event (landsAfter: only the immediate pieces show at once); the shake and the
+	-- sound wait coreDelay
 	local landDelay = if entry.landsAfter then math.max(0, tonumber(data.d) or 0) else 0
 	local coreDelay = entry.coreDelay or 0
-	local everyWave = entry.everyWave -- S80: the entry's own pieces of later waves
+	local everyWave: { string } = entry.everyWave or {} -- S80: the entry's pieces of later waves
 	for _, name in entry.impact do
-		local again = if everyWave
-			then table.find(everyWave, name) ~= nil
-			else name == "shockwave"
-				or name == "ringWave"
-				or name == "whirl"
-				or name == "cracks"
-				or name == "groundDecal"
-				or name == "pillar"
-		if wave == 1 or again then
-			local wait = linkDelay
-				+ (if MARKS[name]
-						or FALLS[name]
-						or WkFx.FALLS[name]
-						or (LmVfxPieces[name] and LmVfxPieces[name].immediate)
-						or (SgVfxPieces[name] and SgVfxPieces[name].immediate)
-					then 0
-					else landDelay)
-				+ (if CORE[name] then coreDelay else 0)
+		if wave == 1 or table.find(everyWave, name) then
+			local spec = SgVfxPieces[name]
+			local wait = linkDelay + (if spec and spec.immediate then 0 else landDelay)
 			if wait > 0 then
 				Clock.after(wait, piece, name, skill, entry, data, color, caster, target, simple, previous)
 			else
@@ -1467,12 +969,11 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 	-- S74: pieces on the allies the skill covered (guard, shout, buff)
 	local allies = entry.allies
 	if allies and wave == 1 and type(data.al) == "table" then
-		local allyColor = if entry.allyColor then Color3.fromHex(entry.allyColor) else color
 		for _, ally in data.al do
 			local model = findModel(ally)
 			if model then
 				for _, name in allies do
-					piece(name, skill, entry, data, allyColor, caster, model, simple)
+					piece(name, skill, entry, data, color, caster, model, simple)
 				end
 			end
 		end
@@ -1492,61 +993,44 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 			punch(skill, entry, data, at, caster, color, simple, lighter, later)
 		end
 	end
-	-- Area outline where the blow lands. (Studio round 13, 2026-12-09: a skill with its own look (sg) draws no cone or
-	-- line outline: those are ten neon blocks on the floor, "a red wedge" under Cleave and "a gold wedge" under the
-	-- Cleric's cones, while the skill's own arcs, fans and beams already show where it hit; the soft ring of a circle
-	-- stays)
-	if entry.telegraph and wave == 1 and at then
-		if entry.telegraph == "circle" and data.r then
-			Library.telegraph("circle", CFrame.new(at), tonumber(data.r) :: number, nil, color)
-		elseif not entry.sg and typeof(data.cf) == "CFrame" then
-			if entry.telegraph == "cone" then
-				Library.telegraph("cone", data.cf, tonumber(data.r) or 10, tonumber(data.a) or 90, color)
-			elseif entry.telegraph == "line" then
-				Library.telegraph("line", data.cf, tonumber(data.l) or 20, tonumber(data.w) or 4, color)
-			end
-		end
+	-- A soft ring where a circle's blow lands. (Studio round 13, 2026-12-09: no cone or line outline, those read as wedges
+	-- of neon blocks under the skill's own arcs, fans and beams)
+	if entry.telegraph == "circle" and wave == 1 and at and data.r then
+		Library.telegraph(at, tonumber(data.r) :: number, color)
 	end
-	-- Hitstop on melee blows (with the core: S114 coreDelay) and camera shake for big ones (when the blow lands).
-	local hitstop = entry.hitstop
-	if hitstop and caster then
-		local function stop()
-			AnimationController.Hitstop(caster, hitstop)
-			if target then
-				AnimationController.Hitstop(target, hitstop)
-			end
-		end
-		if coreDelay > 0 then
-			Clock.after(coreDelay, stop)
-		else
-			stop()
-		end
-	end
-	-- S115: later waves shake half as hard; a storm with leadStrike shakes (and sounds) with its first strike. Owner
+	-- Camera shake for big blows, when the blow lands: with the landing (landsAfter) and the core (coreDelay). The bodies'
+	-- stop and lean come with the "dmg" event (2026-12-23: CombatFxController, Logic/SkillJuice.answer).
+	-- S115: later waves shake half as hard (Logic/SkillJuice.waveShake: Titan's Wrath's last one in full); a storm with leadStrike shakes (and sounds) with its first strike. Owner
 	-- 2026-11-10: our own blows kick by their weight (Logic/SkillJuice.ownShake); one kick per event, not per target
 	local base = if caster ~= nil and caster == player.Character
 		then SkillJuice.plan(skill, entry, data.el).shake
 		else entry.shake
-	local shake = if entry.leadStrike or info.target > 1 then nil elseif base and wave > 1 then base * 0.5 else base
-	if landDelay > 0 then
-		Clock.after(landDelay, shakeNear, at, shake, caster)
+	local cast = if id then castWaves[id] else nil
+	local waves = if cast and cast.skill == skill.id then cast.w else skill.hits
+	local shake = if entry.leadStrike or info.target > 1 then nil else SkillJuice.waveShake(skill.id, base, wave, waves)
+	if landDelay + coreDelay > 0 then
+		Clock.after(landDelay + coreDelay, shakeNear, at, shake, caster)
 	else
 		shakeNear(at, shake, caster)
 	end
 	if wave > 1 then
 		-- S115: a later wave's own sound (skill.<id>.wave), when it has one
 		if landDelay > 0 then
-			Clock.after(landDelay, phaseSound, skill, "wave", at, caster, data)
+			Clock.after(landDelay, SkillSounds.phase, skill, "wave", at, caster, data)
 		else
-			phaseSound(skill, "wave", at, caster, data)
+			SkillSounds.phase(skill, "wave", at, caster, data)
 		end
 	end
 	if wave == 1 and info.target == 1 and not entry.leadStrike then
-		local soundDelay = landDelay + coreDelay
+		-- 2026-12-23: a shot is heard when the string lets go, not when its picture lands
+		local soundDelay = if SkillSounds.released(skill) then 0 else landDelay + coreDelay
 		if soundDelay > 0 then
-			Clock.after(soundDelay, playSound, skill, entry, at, caster, data)
+			Clock.after(soundDelay, SkillSounds.blow, skill, entry, at, caster, data)
 		else
-			playSound(skill, entry, at, caster, data)
+			SkillSounds.blow(skill, entry, at, caster, data)
+		end
+		if info.count and not entry.strike then
+			SkillSounds.waves(skill, info.count, soundDelay, at, caster, data)
 		end
 	end
 end
@@ -1574,7 +1058,7 @@ local function ownExtra(
 	target: Model?,
 	simple: boolean
 ): boolean
-	local extras = if entry and entry.sg then entry.extras else nil
+	local extras = if entry then entry.extras else nil
 	local list = if extras then extras[v] else nil
 	if not entry or not list then
 		return false
@@ -1597,7 +1081,7 @@ local function sgExtra(
 	color: Color3,
 	simple: boolean
 ): boolean
-	if not entry or not entry.sg or not at then
+	if not entry or not at then
 		return false
 	end
 	local element = if type(data.el) == "string" then data.el else skill.element
@@ -1621,7 +1105,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		-- S80: stop the motion's loop and give our walk back: a beam's ray and aura go out by themselves within a
 		-- tick (beamEnd), Evocation / Prayer cut short (channelEnd), a refused beam already locked us (fizzle)
 		if v == "fizzle" then
-			-- owner 2026-11-10: an aim or a windup cut short: no release flare or pop, the glowing hands go out
+			-- owner 2026-11-10: an aim or a windup cut short: no release flare, no pop
 			cutShort(casterKey(data))
 		end
 		if caster then
@@ -1635,7 +1119,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		if type(path) == "table" then
 			local a, b = findModel(path[1]), findModel(path[2])
 			if a and b then
-				if v == "arc" and entry and entry.sg then
+				if v == "arc" and entry then
 					-- owner 2026-12-08: a jagged, forking bolt of textured lightning leaping body to body
 					SgKit.bolt(centre(a), centre(b), ELEMENT_COLORS.lightning, {
 						width = 1.2,
@@ -1658,24 +1142,29 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		end
 	elseif v == "zenith" then
 		-- Kapłan A (pakiet B, Zenith): one tick of the held ray from the weapon's tip to the target (`n` = the tick, it
-		-- swells) and a thinner ray on to each enemy it jumps to (`j`), warm gold and white (SgCleric)
+		-- swells) and a thinner ray on to each enemy it jumps to (`j`). 2026-12-23: the entry's extras.zenith names the
+		-- pieces, the held ray first, the jump second
 		local target = findModel(data.t)
 		if entry and caster and target then
 			local wave = tonumber(data.n) or 1
 			local s = simpleAt(centre(target), caster)
-			lmPiece("sgcZenithBeam", "impact", skill, entry, data, color, caster, target, s, {
-				at = centre(target),
-				wave = wave,
-				launch = function(): Vector3
-					return if target.Parent then rayFrom(caster, centre(target)) else weaponTip(caster)
-				end,
-			})
+			local rays: { string } = (if entry.extras then entry.extras.zenith else nil) or {}
+			local held, jump = rays[1], rays[2]
+			if held then
+				lmPiece(held, "impact", skill, entry, data, color, caster, target, s, {
+					at = centre(target),
+					wave = wave,
+					launch = function(): Vector3
+						return if target.Parent then rayFrom(caster, centre(target)) else weaponTip(caster)
+					end,
+				})
+			end
 			local jumps = data.j
-			if type(jumps) == "table" then
+			if jump and type(jumps) == "table" then
 				for _, id in jumps do
 					local other = findModel(id)
 					if other then
-						lmPiece("sgcZenithJump", "impact", skill, entry, data, color, caster, other, s, {
+						lmPiece(jump, "impact", skill, entry, data, color, caster, other, s, {
 							from = target,
 							at = centre(other),
 							wave = wave,
@@ -1684,13 +1173,13 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 				end
 			end
 			if wave == 1 then
-				playSound(skill, entry, centre(target), caster, data)
+				SkillSounds.blow(skill, entry, centre(target), caster, data)
 			end
 		end
 	elseif v == "dieFace" then
 		-- S70: the face an ally got from Fortune's dice
 		local model = findModel(data.t)
-		if model then
+		if model and not ownExtra("dieFace", skill, entry, data, color, caster, model, simple) then
 			local faceColor = FACE_COLORS[tostring(data.k)] or color
 			Library.aura(model, faceColor, math.min(tonumber(data.d) or 10, 20), simpleAt(centre(model), model))
 			Library.sparkle(model, faceColor, simpleAt(centre(model), model))
@@ -1722,15 +1211,8 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "furyConsume" then
 		-- S74 (ROZWOJ 10.4): the Fury spent by Rend / Carnage
 		local model = findModel(data.t) or caster
-		if model and ownExtra(v, skill, entry, data, color, caster, model, simpleAt(centre(model), model)) then
-			return
-		end
 		if model then
-			local far = simpleAt(centre(model), model)
-			Library.aura(model, color, 0.6, far)
-			-- S114 (E7): the more stacks spent, the bigger the core
-			local stacks = math.clamp((tonumber(data.n) or 1) - 1, 0, 9)
-			Library.burst(centre(model), 4 + stacks * 0.4, color, nil, far)
+			ownExtra(v, skill, entry, data, color, caster, model, simpleAt(centre(model), model))
 		end
 	elseif v == "falconStrike" or v == "falconDive" then
 		-- S77: the bird flies to the target and back (a dive starts high above it). S115: the server deals the damage
@@ -1740,16 +1222,8 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		local dive = v == "falconDive"
 		if target then
 			local hit = centre(target) + Vector3.new(0, 1, 0)
-			local far = simpleAt(hit, caster)
-			if not ownExtra(v, skill, entry, data, color, caster, target, far) then
-				local flash = (if entry then entry.flash else nil) or 1.2
-				Library.impactFlash(hit, flash * (if dive then 2 else 1), color, { simple = far })
-				Library.sparks(hit, color, { simple = far, key = if entry then entry.sparks else nil, count = 4 })
-				if dive then
-					Library.ringWave(hit, 3, color, { simple = far })
-				end
-			end
-			phaseSound(skill, "strike", hit, caster, data)
+			ownExtra(v, skill, entry, data, color, caster, target, simpleAt(hit, caster))
+			SkillSounds.phase(skill, "strike", hit, caster, data)
 		end
 		local falcon = falconOf(birdKey(data), caster, color, simple, tonumber(data.d) or 4)
 		if falcon then
@@ -1769,13 +1243,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "angelSave" then
 		-- S70: Guardian Angel saved this ally from death. S114: wings on the saved one, a stronger pillar, its own sound
 		local saved = findModel(data.t)
-		if not ownExtra(v, skill, entry, data, HOLY, caster, saved, simple) then
-			Library.burst(at, 6, HOLY, nil, simple)
-			Library.pillar(at, 3, 16, HOLY, 0.9)
-			if saved then
-				Library.wings(saved, HOLY, 1.5, simple)
-			end
-		end
+		ownExtra(v, skill, entry, data, HOLY, caster, saved, simple)
 		if Sfx.playable("skill.guardianAngel.save") and (not caster or caster:IsDescendantOf(Workspace)) then
 			SfxController.Play("skill.guardianAngel.save", at, SfxController.WhoOf(caster), casterKey(data))
 		end
@@ -1783,10 +1251,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "detonate" then
 		-- S140 (Combustion): the caster's burns on the target burst, bigger with more stacks (`n`)
 		local stacks = math.clamp(tonumber(data.n) or 1, 1, 5)
-		if not ownExtra(v, skill, entry, data, color, caster, nil, simple) then
-			Library.burst(at, 3 + 2 * stacks, color, nil, simple)
-			Library.shockwave(at, radius, color, 0.4, simple)
-		end
+		ownExtra(v, skill, entry, data, color, caster, nil, simple)
 		punch(skill, entry, data, at, caster, color, simple, stacks < 3) -- owner 2026-11-10: full from 3 stacks
 		shakeNear(at, 0.15 + 0.1 * stacks, caster)
 	elseif v == "phoenixSave" then
@@ -1809,14 +1274,13 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			punch(skill, entry, data, at, caster, color, simple) -- owner 2026-11-10
 			shakeNear(at, 0.2, caster)
 		end
+	elseif v == "counter" then
+		-- 2026-12-23 (Counterspell): the interrupt landed; only the skill's own pieces (extras.counter), its blow is out
+		ownExtra(v, skill, entry, data, color, caster, findModel(data.t), simple)
 	elseif v == "finale" then
 		-- S142 (Ball Lightning): the ball bursts: a flash, a ring and sparks
 		if at then
-			local burstRadius = tonumber(data.r) or 4
-			if not ownExtra(v, skill, entry, data, color, caster, nil, simple) then
-				Library.sparks(at, color, { simple = simple, count = 14 })
-				Library.shockwave(at, burstRadius + 2, color, 0.3, simple)
-			end
+			ownExtra(v, skill, entry, data, color, caster, nil, simple)
 			punch(skill, entry, data, at, caster, color, simple) -- owner 2026-11-10
 			shakeNear(at, 0.25, caster)
 		end
@@ -1825,16 +1289,22 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		if entry and strike then
 			-- S115 (Thunderstorm): a bolt from the cloud, the entry's strike pieces and the bolt's own sound (a signed
 			-- entry's strike pieces draw their own bolt, 2026-12-09)
-			if not entry.sg then
-				Library.lightning(at + Vector3.new(0, Config.Vfx.cloudHeight, 0), at, color, 0.5, simple)
-			end
 			for _, name in strike do
 				piece(name, skill, entry, data, color, caster, nil, simple)
 			end
 			-- owner 2026-11-10: every strike one step lighter, after the first one only its core and ring
-			punch(skill, entry, data, at, caster, color, simple, true, not firstStrike(data, skill))
-			phaseSound(skill, "wave", at, caster, data)
-		else
+			local opening = firstStrike(data, skill)
+			punch(skill, entry, data, at, caster, color, simple, true, not opening)
+			-- 2026-12-23: Tempest's first bolt brings its thunder (leadStrike: the opening plays none)
+			if opening and entry.leadStrike then
+				local own = caster ~= nil and caster == player.Character
+				local lead = if own then SkillJuice.plan(skill, entry, data.el).shake else entry.shake
+				shakeNear(at, lead or 0.3, caster)
+				SkillSounds.blow(skill, entry, at, caster, data)
+			else
+				SkillSounds.phase(skill, "wave", at, caster, data)
+			end
+		elseif not ownExtra(v, skill, entry, data, color, caster, nil, simple) then
 			Library.lightning(at + Vector3.new(0, 28, 0), at, ELEMENT_COLORS.lightning, 0.5, simple)
 			Library.shockwave(at, radius, ELEMENT_COLORS.lightning, 0.35, simple)
 		end
@@ -1858,10 +1328,10 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 					local own = caster ~= nil and caster == player.Character
 					local lead = if own then SkillJuice.plan(skill, entry, data.el).shake else entry.shake
 					shakeNear(at, lead or 0.3, caster)
-					playSound(skill, entry, at, caster, data)
+					SkillSounds.blow(skill, entry, at, caster, data)
 				else
 					shakeNear(at, 0.3, caster)
-					phaseSound(skill, "wave", at, caster, data)
+					SkillSounds.phase(skill, "wave", at, caster, data)
 				end
 			end)
 		else
@@ -1871,12 +1341,12 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "trapSet" then
 		-- S115: the breakpoint trap of a blink (Disengage, Blink 10B) lies as a snare too
 		local seconds = math.min(tonumber(data.d) or 8, 30)
-		Library.rune(at, radius, color, seconds, simple, circleOf(skill, entry))
+		Library.rune(at, radius, color, seconds, simple, circleOf(skill))
 		laySnare(casterKey(data), at, color, seconds, simple, nil)
 	elseif v == "trapTrigger" then
 		-- S115: the snare of this trap goes, the trap's own sound plays
 		springSnare(casterKey(data), at, radius)
-		phaseSound(skill, "trigger", at, caster, data)
+		SkillSounds.phase(skill, "trigger", at, caster, data)
 		punch(skill, entry, data, at, caster, color, simple) -- owner 2026-11-10: the trap springs
 		local trigger = entry and entry.trigger
 		if entry and trigger then
@@ -1917,10 +1387,17 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "pull" then
 		if not sgExtra("pull", skill, entry, data, at, radius, color, simple) then
 			Library.shockwave(at, radius, color, 0.35, simple)
-			Library.rune(at, radius * 0.5, color, 0.5, true, circleOf(skill, entry))
+			Library.rune(at, radius * 0.5, color, 0.5, true, circleOf(skill))
 			Library.dust(at, 1, simple) -- S80 (ROZWOJ 12.4): dust of the dragged enemies
 		end
 	end
+end
+
+-- 2026-12-23: an extra event can carry the skill's own name (Shatter's `v = "shatter"`: the freeze breaks): when the
+-- entry has pieces for it, it is that extra and not a second blow.
+local function hasExtra(skill: SkillData.SkillDef, v: string): boolean
+	local entry = SkillVfx[skill.id]
+	return entry ~= nil and entry.extras ~= nil and entry.extras[v] ~= nil
 end
 
 local function handle(data: { [string]: any })
@@ -1934,7 +1411,7 @@ local function handle(data: { [string]: any })
 		if caster then
 			onCast(data, skill, caster)
 		end
-	elseif v == nil or v == skill.vfx then
+	elseif v == nil or (v == skill.vfx and not hasExtra(skill, v)) then
 		onImpact(data, skill, caster)
 	else
 		onExtra(data, skill, caster)
@@ -2043,7 +1520,6 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 	-- (2026-12-09) its ticks play as the server's do, with the skill's own pieces
 	if skill.type == "beam" then
 		onCast({ s = skillId, c = id, d = loopUntil }, skill, model)
-		local entry = SkillVfx[skill.id]
 		if aim then
 			local interval = skill.interval or 0.5
 			local ticks = math.max(1, math.floor((loopUntil or PREVIEW_BEAM_SECONDS) / interval))
@@ -2056,25 +1532,13 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 			end
 			return
 		end
-		local color = colorOf(skill, entry, nil)
-		local key = if entry and entry.tex then entry.tex.beam else nil
+		local color = colorOf(skill, SkillVfx[skill.id], nil)
 		for i = 1, 3 do
 			Clock.after((i - 1) * 0.5 + hit, function()
 				local base = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if base then
 					local point = base.Position + base.CFrame.LookVector * 10
-					if entry and entry.sg and key then
-						-- (2026-12-09: a signed beam's own texture, a sprite in the skills window)
-						SgKit.beam(
-							rayFrom(model, point),
-							point,
-							key,
-							color,
-							{ width = 0.9 + 0.25 * (i - 1), seconds = 0.55 }
-						)
-					else
-						Library.beam(rayFrom(model, point), point, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
-					end
+					Library.beam(rayFrom(model, point), point, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
 				end
 			end)
 		end
@@ -2111,7 +1575,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 			data.p = if aim then nil else front
 		elseif skill.type == "chain" then
 			local entry = SkillVfx[skill.id]
-			-- (the chain's links are violet-white bolts in the element's tint, sgmChainLink)
+			-- (the chain's links are violet-white bolts in the element's tint, SkillFx/chainLightning)
 			local color = colorOf(skill, entry, nil):Lerp(STORM_VIOLET, 0.55)
 			local simple = simpleAt(front or centre(model), model)
 			local look = if root then root.CFrame.LookVector else model:GetPivot().LookVector
@@ -2250,19 +1714,24 @@ local function watchRune(model: Instance)
 		local element = model:GetAttribute("Element")
 		local color = if skill then colorOf(skill, SkillVfx[skill.id], element) else Color3.new(1, 1, 1)
 		local simple = simpleAt(anchor.Position, nil)
-		local stops = {
-			Library.magicCircle(
-				anchor.Position,
-				radius,
-				color,
-				seconds,
-				{ key = "magicCircle", spin = 0.4, simple = simple }
-			),
-		}
+		local stops: { () -> () } = {}
+		-- 2026-12-23: Sealing Cage draws its own floor and bars (SkillFx/sealCage)
+		if model:GetAttribute("Kind") ~= "cage" then
+			table.insert(
+				stops,
+				Library.magicCircle(
+					anchor.Position,
+					radius,
+					color,
+					seconds,
+					{ key = "ring", spin = 0.4, simple = simple } -- (plain: squares and triangles in a circle read as occult)
+				)
+			)
+		end
 		if model:GetAttribute("Kind") == "weave" and not simple then
 			table.insert(
 				stops,
-				Library.magicCircle(anchor.Position, radius * 0.45, color, seconds, { key = "runeMage", spin = -0.8 })
+				Library.magicCircle(anchor.Position, radius * 0.92, color, seconds, { key = "swirl", spin = -0.8 })
 			)
 		end
 		local function stop()
@@ -2352,13 +1821,14 @@ local function watchPlayer(other: Player)
 end
 
 -- Hooked by CombatFxController (camera shake with the setting applied).
-function VfxController.SetShake(fn: (strength: number) -> ())
+function VfxController.SetShake(fn: (strength: number, toward: Vector3?) -> ())
 	shakeCamera = fn
 end
 
 function VfxController.Init(registry)
 	AnimationController = registry.Get("AnimationController")
 	SfxController = registry.Get("SfxController")
+	SkillSounds.bind(SfxController)
 end
 
 function VfxController.Start()

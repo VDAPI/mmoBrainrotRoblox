@@ -2,6 +2,7 @@
 -- W02: the asset kit (Data/Kit, Logic/KitPick) and the kit slots of the generators (Logic/TownGen/Blueprint).
 
 local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
+local CauldronShape = require("../src/shared/Logic/CauldronShape")
 local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
 local KitPick = require("../src/shared/Logic/KitPick")
@@ -77,13 +78,13 @@ describe("Asset kit data (W02)", function()
 					continue
 				end
 				local label = `{key}/{biome}`
-				expect(`{label} {biome == "default" or FOLDERS[biome] == true}`).toBe(`{label} true`)
+				expect(`{label} {biome == "default" or biome == "town" or FOLDERS[biome] == true}`).toBe(`{label} true`)
 				expect(`{label} {#list > 0}`).toBe(`{label} true`)
 				for _, v in list :: { Kit.Variant } do
-					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%d$") -- R05: city_stall_bread_01
+					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%db?$") -- R05: city_stall_bread_01, R23: 04b
 					if not folder then
 						-- miasto R10: the art's names (tools/studio/sort_imports routes them to Kit.city)
-						folder, prefab = string.match(v.model, "^(city)_(townhouse_%w+)$")
+						folder, prefab = string.match(v.model, "^(city)_(townhouse_[%w_]+)$")
 					end
 					if not folder then
 						folder, prefab = string.match(v.model, "^(city)_(fill_%l+)$")
@@ -95,7 +96,7 @@ describe("Asset kit data (W02)", function()
 						and v.scale[1] >= 0.5
 						and v.scale[2] <= 2
 						and v.scale[1] <= v.scale[2]
-						and (v.sink == nil or (v.sink >= 0 and v.sink < 0.6))
+						and (v.sink == nil or (v.sink > -0.1 and v.sink < 0.75)) -- R23: lilies afloat, boulders down to the pond's bed
 						and (v.tint == nil or string.match(v.tint, "^#%x%x%x%x%x%x$") ~= nil)
 					expect(`{label} {v.model} {ok}`).toBe(`{label} {v.model} true`)
 				end
@@ -131,6 +132,8 @@ describe("Blender kit models (miasto R03)", function()
 		for _, bridge in Town.bridgeModels do
 			used[bridge.model] = true
 		end
+		used[CauldronShape.MODEL] = true -- miasto R22: World/Cauldron
+		used.city_signpost_04 = true -- miasto R23: World/Prefabs.signpost
 		for model, colors in KitColors do
 			expect(`{model} {used[model] == true}`).toBe(`{model} true`)
 			for part, hex in colors do
@@ -267,11 +270,11 @@ describe("Blender houses (miasto R10)", function()
 		local narrow, wide = 0, 0
 		for i = 1, 200 do
 			local a = assert(KitPick.pick("house:burgher:2", "city", i * 7.3, i * -3.1, 17, 16.7))
-			if a.variant.model == "city_townhouse_narrow" then
+			if a.variant.model == "city_townhouse_narrow_lt_01" then
 				wide += 1
 			end
 			local b = assert(KitPick.pick("house:burgher:2", "city", i * 7.3, i * -3.1, 17, 11.7))
-			if b.variant.model == "city_townhouse_narrow" then
+			if b.variant.model == "city_townhouse_narrow_lt_01" then
 				narrow += 1
 			end
 		end
@@ -287,8 +290,10 @@ describe("Blender houses (miasto R10)", function()
 			end
 			local entry = assert(Kit.slots[key], key)
 			for _, v in entry.city :: { Kit.Variant } do
-				-- every Blender house closed by itself, its Quaternius fallback closed by the plank core
-				expect(v.closed == true and v.foot ~= nil and v.fallback ~= nil and v.fallback.plan ~= nil).toBe(true)
+				-- every Blender house closed by itself, its last (Quaternius) fallback closed by the plank core
+				local old = assert(v.fallback, v.model)
+				expect(v.closed == true and v.foot ~= nil and old.foot == v.foot and old.anchor == v.anchor).toBe(true)
+				expect(old.fallback ~= nil and old.fallback.plan ~= nil).toBe(true)
 			end
 		end
 		expect(corners >= 4).toBe(true)

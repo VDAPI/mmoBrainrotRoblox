@@ -842,6 +842,8 @@ local rooms: { [string]: { [number]: Mood } } = {
 	dungeon_frostpeak = {
 		room({ tint = "#D6EEFF", tintMix = 0.35, sounds = { day = { LAIR_WIND }, night = {} } }),
 		room({ tint = "#D6EEFF", tintMix = 0.3, sounds = { day = { LAIR_WIND }, night = {} } }),
+		-- bossy-R06: the ancestor's skull (the apse)
+		room({ tint = "#D6EEFF", tintMix = 0.35, sounds = { day = { LAIR_WIND }, night = {} } }),
 	},
 	-- S50
 	ashen_mine = {
@@ -1185,7 +1187,7 @@ local points: { [string]: { Point } } = {
 	},
 	-- S50
 	ashen_mine = {
-		{ x = -114, z = -62, radius = 50, sound = CAGE_CHAIN },
+		{ x = -44, z = -17, radius = 50, sound = CAGE_CHAIN },
 		{ x = 6, z = 60, radius = 60, sound = CAMPFIRE },
 		{ x = 116, z = 26, radius = 50, sound = VULTURE },
 		{ x = 32, z = -116, radius = 40, sound = MAGMA_HISS },
@@ -1195,6 +1197,7 @@ local points: { [string]: { Point } } = {
 		{ x = 13, z = 116, radius = 50, sound = SAND_POUR },
 		{ x = 174, z = -14, radius = 70, sound = WIND_HOLE },
 		{ x = 202, z = -162, radius = 50, sound = EGG_THROB },
+		{ x = -96, z = -206, radius = 40, sound = WIND_HOLE }, -- R03: the hole over the Larder
 	},
 	ashen_cave = {
 		{ x = -100, z = 0, radius = 80, sound = ANVILS },
@@ -1209,10 +1212,10 @@ local points: { [string]: { Point } } = {
 	},
 	duskwood_den = {
 		{ x = -175, z = -24, radius = 40, sound = LANTERN_CREAK },
-		{ x = 25, z = -49, radius = 50, sound = BEES },
+		{ x = 82, z = 10, radius = 50, sound = BEES },
 		{
-			x = 134,
-			z = -70,
+			x = 181,
+			z = -98,
 			radius = 50,
 			sound = s("wind through a hole in a cave roof loop (soft, night)", 0.25, IDS.BARSTOW_B),
 		},

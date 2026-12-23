@@ -21,6 +21,7 @@ local fs = require("@lune/fs")
 
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local Items = require("../src/shared/Data/Items")
+local LookLayout = require("../src/shared/Logic/LookLayout")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local Popover = require("../src/shared/Logic/Popover")
 local Rarities = require("../src/shared/Data/Rarities")
@@ -429,6 +430,13 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 		local source = fs.readFile("src/client/Controllers/PremiumController.luau")
 		local size = `size = Vector2.new({WindowFrame.WARDROBE.w}, {WindowFrame.WARDROBE.h})`
 		T.expect(string.find(source, size, 1, true) ~= nil).toBe(true)
+		-- the look windows (docs/zespol/kreator/okno/OKNO.md): the same share of a small screen
+		T.expect(LookLayout.GAME).toEqual(WindowFrame.WARDROBE)
+		for _, case in { { 1024, 576, 0.6 }, { 1366, 768, 0.711 }, { 1920, 1080, 1 } } do
+			local drawn = WindowFrame.zoom(case[1], case[2], case[3], LookLayout.CREATOR) * case[3]
+			T.expect({ case[1], LookLayout.CREATOR.w * drawn <= case[1], LookLayout.CREATOR.h * drawn <= case[2] - 58 })
+				.toEqual({ case[1], true, true })
+		end
 	end)
 
 	T.it("gives a phone a 44-px title bar with a 52 x 44 ✕ and keeps a pinned footer under the body", function()

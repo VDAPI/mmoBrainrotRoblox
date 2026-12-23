@@ -257,6 +257,10 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 		})
 		return root.Position + Vector3.new(direction.x, 0, direction.z) * length
 	elseif source == "feet" then
+		if def.type == "banner" then
+			-- 2026-12-23: where the motion (SkillKeys/warBanner) drives the pole in: by the right foot, not inside the body
+			return root.CFrame:PointToWorldSpace(Vector3.new(1.45, 0, -0.6))
+		end
 		return root.Position -- S74 (ROZWOJ 10.5): a banner without a target, a healing field without an ally
 	elseif source == "front" and def.target == "point" then
 		return root.Position + root.CFrame.LookVector * math.min(def.range or 10, 12)

@@ -1,0 +1,159 @@
+{
+ "id": "animacje-R16",
+ "tytul": "Mur, cud, promień i celownik",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.shieldWall",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Mur Tarcz",
+   "opis": "A: wbija tarczę w ziemię i chowa się za nią na kolanie, a potem przyjmuje cios i odpycha go. B: otwiera tarczę szeroko jak bramę i zatrzaskuje ją przed sobą z tupnięciem.",
+   "zmiana": "Tarcza naprawdę staje się murem, a miecz widać zza pleców.",
+   "gdzie": "Miecz z tarczą.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldWall@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldWall@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/shieldWall.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.miracle",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Cud",
+   "opis": "A: dźwiga nad głową ciężkie słońce i wyrzuca je wysoko do rannego. B: chwyta nić światła w górze, wisi na niej całym ciężarem i ściąga ją do sojusznika.",
+   "zmiana": "Podczas skupienia widać wysiłek, a na końcu wyraźne podanie leczenia.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/miracle@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/miracle@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/miracle.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/miracle@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/miracle@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.arcaneTorrent",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Strumień Arkanów",
+   "opis": "A: zapiera się o promień jak o wąż strażacki, w niskim wykroku. B: celuje promieniem jak przez lunetę, wysoki i bokiem do celu.",
+   "zmiana": "Promień ma siłę: odpycha maga, a on go łapie i dociska.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arcaneTorrent@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arcaneTorrent@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arcaneTorrent.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arcaneTorrent@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/arcaneTorrent@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.drawBead",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Namierzenie",
+   "opis": "A: policzek na kolbie, szerokie nogi i spokojne prowadzenie celu. B: przyczajony jak w zaroślach, broń jedzie po celu od nóg do środka.",
+   "zmiana": "Widać samo celowanie, bez odrzutu i bez udawanego strzału.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/drawBead@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/drawBead@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/drawBead.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/drawBead@v1a_luk.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/drawBead@v1b_luk.mp4"
+    }
+   ]
+  }
+ ]
+}

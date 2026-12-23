@@ -164,6 +164,8 @@ type MonsterState = {
 	attackWindup: number,
 	hitAt: number,
 	flinchAt: number, -- S117: the last flinch from a blow (MonsterHit's hitEvery gate; Hitstop leaves it)
+	-- 2026-12-23: the body stands in its pose until then (Hitstop); bosses never, a telegraphed gather never
+	holdUntil: number,
 	hitDir: Vector3?, -- S113: flat unit direction of the last blow (from the attacker to the monster; S117 reads it)
 	hitPower: number, -- walka-B: the lean of the last blow (Data/HitFx tier `lean`: 1, a critical 1.5, the kill 1.6)
 	deadAt: number?,
@@ -442,6 +444,37 @@ local function riseFx(s: MonsterState)
 	end
 end
 
+-- 2026-12-23: whether the monster is a boss (its blows always come on time: it never stands still).
+local function isBoss(s: MonsterState): boolean
+	return s.bossId ~= nil or (s.biped ~= nil and s.biped.motion.style.boss ~= nil)
+end
+
+-- A model whose clips play on Roblox's Animator: its pose is not ours to hold.
+local function trackClips(s: MonsterState): boolean
+	return s.clips ~= nil and s.clips.mixer == nil
+end
+
+-- Lets a held body go now (a new attack, its death): the flinch that waited for the end starts here.
+local function endHold(s: MonsterState, now: number)
+	if now < s.holdUntil then
+		s.holdUntil = now
+		s.hitAt = math.min(s.hitAt, now)
+	end
+end
+
+-- Whether the body stands in its pose at `now` (Hitstop): neither the clocks nor the pose move.
+local function held(s: MonsterState, now: number): boolean
+	if now >= s.holdUntil then
+		return false
+	end
+	if s.deadAt then
+		endHold(s, now)
+		return false
+	end
+	s.lastYaw = nil -- (a turn meanwhile is no sudden twist after it)
+	return true
+end
+
 -- template animation: the biped's keyed action still runs at `now`.
 local function bipedBusy(s: MonsterState, rig: any, now: number): boolean
 	local run = s.bipedAction
@@ -552,6 +585,7 @@ local function track(model: Instance)
 		attackWindup = Gait.DEFAULT_WINDUP,
 		hitAt = -math.huge,
 		flinchAt = -math.huge,
+		holdUntil = -math.huge,
 		hitDir = nil,
 		hitPower = 1,
 		deadAt = nil,
@@ -995,7 +1029,7 @@ local function renderStep(dt: number)
 	for model, s in monsters do
 		local speed = s.renderSpeed
 		local rig = s.biped
-		if speed and rig and rig.kind == "quad" and model.Parent and s.root.Parent then
+		if speed and rig and rig.kind == "quad" and model.Parent and s.root.Parent and not held(s, now) then
 			bipedStep(s, rig, now, frame, speed)
 		end
 	end
@@ -1072,6 +1106,9 @@ local function step(dt: number)
 		if not animated[model] or s.ghosted then
 			MotionFx.pause(model)
 			s.renderSpeed = nil
+			continue
+		end
+		if held(s, now) then
 			continue
 		end
 		local velocity = s.root.AssemblyLinearVelocity
@@ -1154,6 +1191,7 @@ function AnimationController.MonsterAttack(
 	if attackId and s.attackId == attackId and now - s.attackStart < SAME_ATTACK then
 		return
 	end
+	endHold(s, now) -- a new blow is never late
 	local w = if strikeNow
 		then math.clamp(windup or Gait.DEFAULT_WINDUP, 0.05, 5)
 		else Telegraph.windup(windup or Gait.DEFAULT_WINDUP)
@@ -1249,8 +1287,9 @@ end
 -- A monster was hit; `from` (the attacker's position) gives the direction of the blow (S113: MonsterState.hitDir).
 -- S117: at most one flinch per Config.MonsterLook.hitEvery s (an area hitting many times does not shake it on and on).
 -- walka-B: `power` the lean's strength (the hit recipe's `lean`: a critical 1.5, the killing blow 1.6; nil = 1); a
--- stronger blow (and the killing one) is never swallowed by the hitEvery gate.
-function AnimationController.MonsterHit(model: Model, from: Vector3?, power: number?)
+-- stronger blow (and the killing one) is never swallowed by the hitEvery gate. 2026-12-23: a body standing still
+-- (Hitstop, called first) flinches when it moves again; `pull` = the blow drags it, so it leans towards `from`.
+function AnimationController.MonsterHit(model: Model, from: Vector3?, power: number?, pull: boolean?)
 	local s = monsters[model]
 	if s then
 		local now = Clock.now()
@@ -1260,11 +1299,11 @@ function AnimationController.MonsterHit(model: Model, from: Vector3?, power: num
 		end
 		s.flinchAt = now
 		s.hitPower = strength
-		s.hitAt = now
+		s.hitAt = math.max(now, s.holdUntil)
 		s.combatUntil = now + 6
 		local push = if from then s.root.Position - from else nil
 		local flat = if push then Vector3.new(push.X, 0, push.Z) else nil
-		s.hitDir = if flat and flat.Magnitude > 0.05 then flat.Unit else nil
+		s.hitDir = if flat and flat.Magnitude > 0.05 then (if pull then -flat.Unit else flat.Unit) else nil
 	end
 end
 
@@ -1496,6 +1535,8 @@ type SkillPlay = {
 	frozenUntil: number, -- hitstop: the motion clock stands still until then
 	frozenAt: number?,
 	clip: CharacterClips.Play?, -- S113: a real clip plays instead of the keys
+	skill: string?, -- 2026-12-23: the skill of the motion (nil: an emote, a gesture)
+	stopped: boolean?, -- the caster stood still with a blow of this cast already (CasterStop: once a cast)
 	emote: boolean?, -- S123: an emote (any attack or skill replaces it; it never replaces a skill)
 	fadeOut: number?, -- 2026-11-01: an emote clip's blend out (EmoteClip.plan)
 }
@@ -1660,6 +1701,9 @@ end
 
 -- 2026-12-07: the rest grip of a held weapon (Data/WeaponLooks.REST_POSES) and how far it is blended in (0..1).
 local RestShare = { rShoulder = 0.65, rElbow = 1, rWrist = 1 } :: { [string]: number }
+-- 2026-12-22: the joints a cast on the run (Motion.run) leaves to the walk, from this speed on (studs/s) entirely.
+local LEG_JOINTS = { root = true, rHip = true, lHip = true, rKnee = true, lKnee = true } :: { [string]: boolean }
+local RUN_LEGS_SPEED = 6
 local REST_BLEND = 0.3 -- seconds to settle into the grip after an attack, a skill or an emote
 local NO_REST_STATES = {
 	[Enum.HumanoidStateType.Climbing] = true,
@@ -1942,7 +1986,9 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 	end
 	-- 2026-12-07: a held weapon's rest grip while nothing else poses the arm (blended in after a motion ends); the
 	-- combat stance's arms blend over it (or stand alone, unarmed)
-	local grip = if busy or hold then nil else restPoseOf(model)
+	-- (2026-12-22: under a skill too: the grip fades out of the skill's arm and back in, SkillPose.withGrip)
+	local casting = play ~= nil and not play.emote and skillPose ~= nil and pose == nil and not skillClip
+	local grip = if hold or (busy and not casting) then nil else restPoseOf(model)
 	local rest = grip
 	if stanceArms and stanceWeight > 0 and not busy and not hold then
 		rest = if grip then CharacterLife.blend(grip, stanceArms, stanceWeight) else stanceArms
@@ -1961,9 +2007,30 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		release(rig)
 		return
 	end
+	if casting and grip and skillPose then
+		skillPose = SkillPose.withGrip(skillPose, skillWeight, grip, restWeight)
+	end
+	-- 2026-12-22: a cast on the run leaves the legs and the root to the walk (Motion.run)
+	local legShare = 1
+	if casting and play and play.motion.run then
+		local hrp = model:FindFirstChild("HumanoidRootPart")
+		local v = if hrp and hrp:IsA("BasePart") then hrp.AssemblyLinearVelocity else Vector3.zero
+		legShare = 1 - math.clamp(Vector3.new(v.X, 0, v.Z).Magnitude / RUN_LEGS_SPEED, 0, 1)
+	end
 	for joint, ref in rig.joints do
 		local fromRest = if rest then rest[joint] else nil
 		local fromSkill = skillPose and skillPose[joint]
+		if fromSkill and legShare < 1 and LEG_JOINTS[joint] then
+			if legShare <= 0 then
+				fromSkill = nil
+			else
+				local scaled = table.create(#fromSkill, 0)
+				for i, x in fromSkill do
+					scaled[i] = x * legShare
+				end
+				fromSkill = scaled
+			end
+		end
 		-- the living layer adds to whatever else poses the joint (never under a skill's own motion of it)
 		local lifeA = if life and not fromSkill then life[joint] else nil
 		-- S96: the rider's legs and body lift (a skill dismounts, so the two meet only for a frame)
@@ -1978,6 +2045,11 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		local own: number
 		if fromSkill then
 			own = if joint == "waist" then skillWeight * 0.85 else skillWeight
+			if fromRest then
+				own += (1 - skillWeight) * restWeight * (RestShare[joint] or 1)
+			elseif LEG_JOINTS[joint] then
+				own *= legShare
+			end
 		elseif fromRide then
 			own = 1
 		elseif isAttackJoint and pose then
@@ -2256,6 +2328,7 @@ function AnimationController.Skill(
 		frozenUntil = 0,
 		frozenAt = nil,
 		clip = play,
+		skill = skillId,
 	}
 	return motion
 end
@@ -2406,7 +2479,7 @@ function AnimationController.Gesture(model: Model, motion: SkillMotions.Motion):
 	return true
 end
 
--- Hitstop (S28): the skill motion of `model` (and a monster's attack) stands still for `seconds`. S113: also the basic
+-- Hitstop (S28): the skill motion of `model` (and a monster's body, 2026-12-23) stands still for `seconds`. S113: also the basic
 -- attack (its pose, or its clip's track) and a skill's clip.
 function AnimationController.Hitstop(model: Model, seconds: number)
 	-- W01: the "Hit feel" option (settings.shake 0..1.5) also scales the hitstop; 0 = none. walka-B: never shorter than
@@ -2452,14 +2525,52 @@ function AnimationController.Hitstop(model: Model, seconds: number)
 	end
 	local s = monsters[model]
 	if s then
-		-- S117 (D3): a telegraphed gather never moves (the server deals its damage on time); a basic attack does
 		local clock = Clock.now()
-		local gathering = s.charged and clock - s.attackStart < s.attackWindup
-		if not gathering then
-			s.attackStart += seconds
+		if trackClips(s) then
+			-- S117 (D3): a telegraphed gather never moves (the server deals its damage on time); a basic attack does
+			if not (s.charged and clock - s.attackStart < s.attackWindup) then
+				s.attackStart += seconds
+			end
+			s.hitAt = clock
+			return
 		end
-		s.hitAt = clock
+		-- 2026-12-23: the body really stands in its pose, then goes on from it. Never a boss, never a telegraphed gather
+		-- (the whole channel), never after its death. A blow still to land keeps its time (the pose catches up), so only
+		-- what comes after a blow moves by the stop.
+		local landed = clock - s.attackStart >= s.attackWindup
+		local gathering = s.charged and clock - s.attackStart < s.attackWindup + s.hold
+		if isBoss(s) or gathering or s.deadAt or model:GetAttribute("Dead") == true then
+			return
+		end
+		local untilAt = math.max(s.holdUntil, clock + seconds)
+		local added = untilAt - math.max(s.holdUntil, clock)
+		s.holdUntil = untilAt
+		if landed then
+			local clips = s.clips
+			if clips and clips.attackAt == s.attackStart then
+				clips.attackAt = s.attackStart + added -- (the bone clip goes on, it does not start again)
+			end
+			s.attackStart += added
+		end
+		-- (a keyed action keeps its `start`: the motions and Vfx/MotionFx know an action by it, a moved one would play its
+		-- effects again; its follow-through catches up)
 	end
+end
+
+-- 2026-12-23: the caster of the skill `skillId` stands still with its blow for `seconds`: once a cast, and only in a
+-- motion that strikes (`hit`; a shot or a spell let go at `release` lands when he already does something else).
+function AnimationController.CasterStop(model: Model, skillId: string, seconds: number)
+	local play = skills[model]
+	if seconds <= 0 or not play or play.skill ~= skillId or play.stopped or not play.motion.hit then
+		return
+	end
+	play.stopped = true
+	AnimationController.Hitstop(model, seconds)
+end
+
+-- The device's frame time, smoothed (Logic/HitFeel.hitstop: a stop is never shorter than two of its frames).
+function AnimationController.FrameSeconds(): number
+	return frameSeconds
 end
 
 -- A short lean of the upper body away from the blow when a character is hit (S113): `from` is the attacker's

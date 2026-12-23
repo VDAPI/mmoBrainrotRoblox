@@ -629,8 +629,8 @@ modelu `VaelthornLookKey`; zsiada i wsiada na wierzchowca), `GrantQuestOutfits`,
 `EquipmentService.RefreshHeld`. Pola: `character.look`, `character.lookFree`, `account.cosmetics.classOutfits`,
 `account.settings.robloxAvatar` (migracja 9), `Types.Outfit.class`. Remote'y: `SetCharacterLook(face, skin, hair)`
 (rate 1), `CreateCharacter(slot, classId, name, face?, skin?, hair?)`. NPC `barber` z usługą `look`. Klient:
-`Components/LookPicker`, `Components/LookPreview`, okno `look` (`Screens/LookWindow`, `PremiumController.OpenLook`),
-sekcja wyglądu w kreatorze, filtr klas i strój klasy w garderobie, wiersz „Pokaż mój awatar Roblox” w `GameMenu`.
+`Components/LookPicker/` i `Components/LookPreview` (układ `Logic/LookLayout`, `docs/zespol/kreator/okno/OKNO.md`), okno
+`look` (`Screens/LookWindow`, `PremiumController.OpenLook`), kreator (`Screens/CharacterSelect/Creator`), filtr klas i strój klasy w garderobie, wiersz „Pokaż mój awatar Roblox” w `GameMenu`.
 
 ## 9. UI (Fusion 0.3)
 

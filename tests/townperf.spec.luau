@@ -1,0 +1,92 @@
+--!strict
+-- 2026-12-23 (miasto-plynnosc): the static load of the city (tools/TownCells: every Blender model imported), its sums
+-- and the heaviest of eight points at graphics level low (phones) and high, each with about 10% headroom. A city
+-- session that needs more raises the number on purpose (docs/DECYZJE.md says why); `lune run tools/town_perf.luau co`
+-- shows what costs. Triangles are full detail; no frame rate is claimed from any of these.
+local Config = require("../src/shared/Config")
+local Kit = require("../src/shared/Data/Kit")
+local KitCollision = require("../src/shared/Logic/KitCollision")
+local KitShadow = require("../src/shared/Logic/KitShadow")
+local TownCells = require("../tools/TownCells")
+local T = require("./Test")
+
+local FIELDS = { "parts", "meshes", "tris", "shadows", "collide", "lights" }
+
+type Budget = { [string]: number }
+local BUDGETS: { [string]: Budget } = {
+	-- R23: the fences and flowers are measured now (0 triangles before, unknown meshes), hence tris 2.36M -> 2.42M
+	city = { parts = 39600, meshes = 21700, tris = 2420000, shadows = 14300, collide = 13700, lights = 490 },
+	low = { parts = 20900, meshes = 8750, tris = 1530000, shadows = 6500, collide = 13000, lights = 245 },
+	high = { parts = 22400, meshes = 10350, tris = 1610000, shadows = 7150, collide = 13000, lights = 295 },
+}
+
+local items = TownCells.items()
+
+local function over(name: string, sum: any, budget: Budget): { string }
+	local out = {}
+	for _, f in FIELDS do
+		if sum[f] > budget[f] then
+			table.insert(out, `{name}: {f} {sum[f]} > {budget[f]}`)
+		end
+	end
+	return out
+end
+
+T.describe("The city's static load (miasto-plynnosc)", function()
+	T.it("the whole city stays within its budget", function()
+		T.expect(over("city", TownCells.sum(items), BUDGETS.city)).toEqual({})
+	end)
+
+	T.it("no point holds more than its budget on a phone and on a computer", function()
+		local bad = {}
+		for _, quality in { "low", "high" } do
+			for _, p in TownCells.POINTS do
+				for _, line in over(`{quality} {p.name}`, TownCells.at(items, p.x, p.z, quality), BUDGETS[quality]) do
+					table.insert(bad, line)
+				end
+			end
+		end
+		T.expect(bad).toEqual({})
+	end)
+
+	T.it("every kit slot of the city has a measured model or one of the library packs", function()
+		for _, item in items do
+			if item.unknown > 0 then
+				local pack = string.match(item.model or "", "^(%a+)_")
+				local old = item.model == "city_postmill_01"
+					or item.model == "city_ruin_01"
+					or item.model == "city_statue_01"
+					or item.model == "city_questboard_01"
+					or item.model == "city_landmark_01"
+				if pack == "city" and not old then
+					error(`{item.model} is not in tools/kit/town_model_costs.json (python3 tools/kit/model_costs.py)`)
+				end
+			end
+		end
+	end)
+end)
+
+T.describe("The city's small props (miasto-plynnosc)", function()
+	T.it("wait for a radius between the ornaments' and the buildings' detail", function()
+		for _, level in { "low", "mid", "high" } do
+			local near = (Config.TownNearRadius :: any)[level]
+			T.expect(near > (Config.TownFineRadius :: any)[level]).toBe(true)
+			T.expect(near < (Config.TownDetailRadius :: any)[level]).toBe(true)
+		end
+		for key in Kit.NEAR do
+			if not Kit.slots[key] then
+				error(`Kit.NEAR: no slot {key}`)
+			end
+		end
+	end)
+
+	T.it("a skin casts no shadow and does not collide, a wall does both", function()
+		T.expect(KitShadow.casts("mur_mech__Grass")).toBe(false)
+		T.expect(KitShadow.casts("mur_k_mid__Slate")).toBe(true)
+		T.expect(KitShadow.casts("Canopy")).toBe(true)
+		T.expect(KitCollision.meshCollides("t3f_tynk_brud__Plaster")).toBe(false)
+		T.expect(KitCollision.meshCollides("t3f_tynk__Plaster")).toBe(true)
+		T.expect(KitCollision.meshCollides("well_woda__Glass")).toBe(true)
+		T.expect(KitCollision.meshCollides("Wall")).toBe(true)
+	end)
+end)

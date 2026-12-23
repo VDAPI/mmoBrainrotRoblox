@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 _argv = sys.argv
 sys.argv = [sys.argv[0]]  # town_models reads its own arguments on import: none here
+import collide_merge  # noqa: E402
 import town_models as tm  # noqa: E402
 
 sys.argv = _argv
@@ -296,6 +297,8 @@ def bridge(pid, name, spec, stairs, root):
         if area < 1.0 and c['z'][0] > deck(min(max(mid, x0), x1)) + 1.0:
             continue
         kept.append(c)
+    # 2026-12-23 (miasto-plynnosc): the same solid in fewer boxes
+    kept = collide_merge.merge([dict(c, kind='box') for c in kept])
     # no hole: wherever the model's deck is (its top within COVER of the profile), the collision carries a foot there
     holes = 0
     x = x0 + 0.25

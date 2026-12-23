@@ -112,7 +112,7 @@ end
 
 ---------------------------------------------------------------- dragons (Data/BipedStyles)
 
--- Vaelgrath and every wyvern-styled boss: the breath (a stream along the head's sweep, its ability's element), the stomp,
+-- The dragons on two legs (the regular wyvern, Vaelgrath): the breath (a stream along the head's sweep, its ability's element), the stomp,
 -- the wing beat's dust, the roar, the crash of the death.
 local WYVERN: { [string]: { Fx } } = {
 	breath = {
@@ -127,6 +127,20 @@ local WYVERN: { [string]: { Fx } } = {
 	spawnDragon = { fx("dust", "feet", "W", nil, { size = 1.2 }) },
 	deathDragon = { fx("dust", "body", "F1", nil, { size = 1.8 }) },
 }
+
+-- Vaelgrath himself (the style `wyvern`, Data/VaelgrathStyle): the same plus his own attacks.
+local VAELGRATH: { [string]: { Fx } } = table.clone(WYVERN)
+VAELGRATH.iceComet = { fx("charge", "mouth", "A0.4", "S0.8"), fx("dust", "feet", "W", nil, { size = 1.2 }) }
+VAELGRATH.landing = WYVERN.stomp
+VAELGRATH.comets = { fx("screech", "mouth", "W", nil, { size = 0.8 }) }
+VAELGRATH.frostTomb =
+	{ fx("charge", "mouth", "A0.3", "W", { size = 0.6 }), fx("screech", "mouth", "W", nil, { size = 0.6 }) }
+VAELGRATH.absoluteZero =
+	{ fx("charge", "chest", "A0.1", "W", { size = 1.4 }), fx("screech", "mouth", "W", nil, { size = 1.6 }) }
+VAELGRATH.avalanche = { fx("slam", "wings", "W", nil, { size = 1.4 }) } -- (between the wrists on the ice)
+VAELGRATH.frostOrbs = { fx("charge", "mouth", "A0.2", "W", { size = 0.7 }), fx("spit", "mouth", "W") }
+VAELGRATH.skyShards = { fx("dust", "feet", "W", nil, { size = 1.4 }) }
+VAELGRATH.rage = { fx("screech", "mouth", "W", nil, { size = 1.5 }) }
 
 -- The regular wyvern: the same plus its fire spit (the basic shot) and the pounce's landing.
 local WYVERN_REGULAR: { [string]: { Fx } } = table.clone(WYVERN)
@@ -160,6 +174,34 @@ local DRAGON: { [string]: { Fx } } = {
 	deathL = { fx("dust", "body", "F1", nil, { size = 1.5 }) },
 	deathR = { fx("dust", "body", "F1", nil, { size = 1.5 }) },
 	death = { fx("dust", "body", "F0.9", nil, { size = 1.5 }) },
+}
+
+---------------------------------------------------------------- Azgor (Data/AzgorStyle)
+
+-- The streak of his blade through the blows, the crack where it bites the floor, the fire gathered in the left claw or
+-- the core, the crash of his fall. The rings, pillars and rocks of the big casts stay Data/BossMotions'.
+local AZGOR: { [string]: { Fx } } = {
+	hew = { fx("trail", "weapon", "S0", "F0.2"), fx("slam", "weapon", "W", nil, { size = 0.8 }) },
+	rend = { fx("trail", "weapon", "S0", "F0.4") },
+	smash = { fx("trail", "weapon", "S0", "W"), fx("slam", "weapon", "W") },
+	cleave = { fx("trail", "weapon", "S0", "F0.35", { element = "fire" }) },
+	flameWall = { fx("trail", "weapon", "S0", "F0.35", { element = "fire" }) },
+	eruption = { fx("slam", "weapon", "W", nil, { size = 0.8 }) },
+	volcano = { fx("trail", "weapon", "S0", "W", { element = "fire" }), fx("slam", "weapon", "W", nil, { size = 1.4 }) },
+	magma = {
+		fx("trail", "weapon", "S0", "F0.3", { element = "fire" }),
+		fx("slam", "weapon", "W", nil, { size = 1.2 }),
+		fx("dust", "feet", "W", nil, { size = 1.6 }),
+	},
+	fireballs = {
+		fx("charge", "handL", "A0.32", "S0.5", { element = "fire" }),
+		fx("bolt", "handL", "W", nil, { element = "fire" }),
+	},
+	meteor = { fx("charge", "handL", "A0.55", "S0.5", { element = "fire" }) },
+	inferno = { fx("charge", "chest", "A0.1", "S0.5", { size = 1.4, element = "fire" }) },
+	rage = { fx("charge", "chest", "A0.2", "S0.5", { size = 1.2, element = "fire" }), fx("dust", "feet", "F0.62") },
+	roar = { fx("screech", "mouth", "W", nil, { size = 1.3 }) },
+	death = { fx("dust", "body", "R0.7", nil, { size = 1.8 }) },
 }
 
 ---------------------------------------------------------------- spirits (Data/BipedStyles SPIRIT_ACTIONS)
@@ -345,6 +387,54 @@ local CAT: { [string]: { Fx } } = {
 	deathSlump = { fx("dust", "body", "F1", nil, { size = 0.5 }) },
 }
 
+---------------------------------------------------------------- the kinds given a skeleton on 2026-12-23 (Data/MonsterStyles)
+
+local function dust(on: "body" | "feet" | "front", from: string, size: number): { Fx }
+	return { fx("dust", on, from, nil, { size = size }) }
+end
+
+-- The actions `kept` of `base` (those the new style has too) beside its `own`.
+local function grown(base: { [string]: { Fx } }, kept: { string }, own: { [string]: { Fx } }): { [string]: { Fx } }
+	local out = table.clone(own)
+	for _, action in kept do
+		out[action] = base[action]
+	end
+	return out
+end
+
+local FELID = grown(CAT, { "leap", "pounce" }, {
+	hammer = dust("front", "W", 0.6),
+	heavy = dust("front", "W", 0.6),
+	crush = dust("front", "W", 0.7),
+	deathL = dust("body", "F1", 0.5),
+	deathR = dust("body", "F1", 0.5),
+})
+local HOPPER = grown(HARE, {}, {
+	deathL = dust("body", "F1", 0.4),
+	deathR = dust("body", "F1", 0.4),
+})
+local TOADLING = grown(TOAD, { "spit", "spitShot", "squash", "crush", "pounce", "deathFlip" }, {
+	heavy = dust("front", "W", 0.6),
+})
+local BASILISK = grown(LIZARD, { "breath", "spit", "spitShot", "crush", "pounce" }, {
+	heavy = dust("front", "W", 0.6),
+	deathFall = dust("body", "F0.52", 0.6),
+})
+local SALAMANDER = grown(LIZARD, { "breath", "spit", "spitShot", "crush", "pounce" }, {
+	heavy = dust("front", "W", 0.6),
+	whirl = dust("feet", "W", 0.5),
+	deathProne = dust("body", "F1", 0.6),
+})
+local BOG_SERPENT = grown(SERPENT, { "breath", "spit", "spitShot", "crush", "pounce", "deathWrithe" }, {
+	heavy = dust("front", "W", 0.7),
+	deathFall = dust("body", "F0.6", 0.8),
+})
+local ROT_ENT = grown(ENT, { "sweep", "slam", "crush", "fling", "rustle", "creak" }, {
+	axe = ENT.sweep,
+	heavy = ENT.slam,
+	deathRotten = ENT.deathFallForward,
+})
+
 ---------------------------------------------------------------- flyers (Data/FlyerStyles)
 
 -- The vulture: feathers on its blows and its fall, the wail's rings from the beak.
@@ -466,7 +556,8 @@ end
 
 -- Style id -> action name -> its effects.
 MotionFx.STYLES = table.freeze({
-	wyvern = freezeAll(WYVERN),
+	azgor = freezeAll(AZGOR),
+	wyvern = freezeAll(VAELGRATH),
 	wyvernRegular = freezeAll(WYVERN_REGULAR),
 	dragon = freezeAll(DRAGON),
 	specter = freezeAll(SPECTER),
@@ -485,6 +576,13 @@ MotionFx.STYLES = table.freeze({
 	hare = freezeAll(HARE),
 	ent = freezeAll(ENT),
 	cat = freezeAll(CAT),
+	felid = freezeAll(FELID),
+	hopper = freezeAll(HOPPER),
+	toadling = freezeAll(TOADLING),
+	basilisk = freezeAll(BASILISK),
+	salamander = freezeAll(SALAMANDER),
+	bogSerpent = freezeAll(BOG_SERPENT),
+	rotEnt = freezeAll(ROT_ENT),
 	vulture = freezeAll(VULTURE),
 	harpy = freezeAll(HARPY),
 	humanoid1h = freezeAll(HUMANOID),
@@ -507,6 +605,7 @@ MotionFx.HIT = table.freeze({
 	vulture = fx("feathers", "body", "W", nil, { size = 0.5 }),
 	harpy = fx("feathers", "body", "W", nil, { size = 0.5 }),
 	ent = fx("splinters", "body", "W", nil, { size = 0.5 }),
+	rotEnt = fx("splinters", "body", "W", nil, { size = 0.5 }),
 	iceElemental = fx("snow", "chest", "W", nil, { size = 0.5 }),
 	specter = fx("wisps", "chest", "W", nil, { size = 0.5 }),
 } :: { [string]: Fx })

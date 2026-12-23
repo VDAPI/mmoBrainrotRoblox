@@ -18350,3 +18350,178 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   (`Fillers`, `Greens`, `Furniture`), `Gardens.all` dokłada je do listy. `Greens.hedgeRow`, `Furniture.draw`; `Props` (studnie, ławka
   Rynku), `TownTerrain.PLAZA_SIZE.bench`. `city.luau` bez zmian. Zapas z brył w każdym slocie (niskie grządki: sama ziemia, jak dotąd).
 - Testy: nowy `gardenkit.spec`; `townaudit.spec`, `lotpads.spec` dopasowane. Bez Studio.
+
+## 2026-12-23 nowe ruchy wszystkich 113 umiejętności
+- `Data/SkillKeys/*` (113), `Data/SkillMotionTypes`, `Data/SkillMotions` (spis), `Logic/SkillPose` (`withGrip`, `neck`, `run`), `AnimationController`.
+  Efekty dopasowane do nowej dłoni: `SgMage`, `SgHunter`, `SkillVfx.launch`; sztandar `SkillController`, `SkillService`.
+- Narzędzia `tools/anim/film` (filmy ruchów w chmurze, solver póz `kin.py`), źródła `art/zespol/animacje/`, wybór wersji i reszta prac
+  `docs/zespol/animacje/INTEGRACJA.md`. Bez Studio.
+## 2026-12-23 miasto R21: drzewa, mosty zwodzone, dodatki Rynku (gałąź `r21-do-gry`, nie na `main`)
+- Trzy zestawy w osobnych commitach. Sztuka: `art/zespol/miasto/{drzewa-miejskie,mosty-zwodzone,rynek-dodatki}` (v3, `WPISY.md`);
+  `tools/kit/town_models.py` KIT → `Data/KitColors`; paczka `do_importu/` (12 GLB + `CO-WGRAC-miasto-R21.txt`).
+- A: `Data/Kit` listy `town`, `Logic/KitPick` (`room`), `TownGen/Gardens.room`. Test `towntrees.spec`.
+- B: `TownGen/Outside` `drawbridge` (sloty `outside:drawbridge`, `outside:drawbridgeSmall`), droga na osi: `extras.py` `ROAD_AXIS`,
+  `Data/WorldWays`. Test `drawbridge.spec` (bez progów, nic w przejeździe, droga na osi).
+- C: `TownGen/Props` `pavilion` i donice (`prop:fameHall`, `prop:plazaPlanterA/B`), `FameBoardController` (kremowe wiersze). Test
+  `plazadress.spec`. Bez Studio.
+## 2026-12-23 kreator: głowa B w grze
+**Kreator, głowa B: kod** (2026-12-23). `Data/HeadB` (modele, role, przesunięcia twarzy, zastępstwa, włosy pod
+nakryciem), `Logic/HeadPieces` (nazwy siatek, tryb włosów, wybór zastępczy), `Util/AvatarBuild` (`headModel`, `headFace`,
+`headHair`, `placeHeadGroup`; `seatOnHead` wspólne z `face_kit`), `World/FameStatues` (skóra głowy = marmur ciała),
+`tools/studio/sort_imports.luau` (`face_b_*`), test `tests/headb.spec`.
+Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eksport.py`), dokumenty `docs/zespol/kreator/`. Paczka
+`art/zespol/kreator/do_importu/` (2 GLB + `CO-WGRAC-kreator-glowy.txt`). Bez Studio.
+
+## 2026-12-23 potwory R01 i R02: ruch zwykłych potworów
+- Przegląd 50 potworów na filmach z prawdziwych rigów gry (`tools/anim/film/mobs`), karta i krytyka w `docs/zespol/potwory`.
+- R01: szkielety siedmiu modeli bez kości (`art/zespol/potwory`, `tools/anim/rigs/*_v2.json`, mapy `Data/MonsterRigs`, style
+  `Data/MonsterStyles`), śmierć wyrma, mapa leśnej zjawy. R02: śmierć niedźwiedzia, ciosy dzika i mamuta, chód i śmierć wywerny.
+- Silniki, tylko nowe pola opcjonalne: `Logic/RigidLimbs` (nowy), `RigidMotion` (`limbs`, `flinch.nP`, `stun.nP`), `client/Anim/RigidRig`
+  (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
+- Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).
+
+## 2026-12-23 umiejętności, etap 2: siła uderzenia, dźwięk i podstawa nowych efektów
+- Siła: `Data/SkillJuice`, `Logic/SkillJuice`, `Logic/HitFeel`, `Data/HitFx`, `AnimationController` (`Hitstop`, `CasterStop`), `Vfx/CameraShake` (`Zoom`),
+  `CombatFxController`. Dźwięk: `Vfx/SkillSounds`, `Data/Sfx`, `Logic/SfxRules`. Efekty: `Data/SkillFx/*`, `Vfx/SkillFx/*`, `Vfx/SkillFxKit`, nowe klocki `SgKit`.
+- Narzędzia: `tools/vfx/film` (film efektu z ruchem), `tools/vfx/skillfx_index.luau`. Projekty wszystkich umiejętności: `docs/zespol/animacje/E00/`. Bez Studio.
+## 2026-12-23 postac R10: podstawowe stroje klas (Rekrut Straży, Adept, Nowicjusz, Gajowy)
+- Szlif modeli przed eksportem (`tools/postac/stroje/baza_*.py`, wariant v5; Gajowy bez zmian, v3); `roblox_b.py`: 4 wpisy, pole
+  `hair`; `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/baza_*/WPISY.md`, `v5_pomiary.json`.
+- `Data/ClassLooks` (`bodyB`), `Util/BodyB` (`join`), `Util/AvatarBuild` (opis, ubranie, `unscale`, suwaki budowy na ciele B),
+  `Logic/CharacterLook.catalogKey`, `Admin/FilmActors` (HipHeight), `World/FameStatues`, `Logic/UiArt.classOutfit`, garderoba `Model`.
+- Ikony: `ui_shop_08.png` (4 pola). Paczka `garderoba/do_importu/R10-stroje-klas` + `CO-WGRAC-R10-stroje-klas.txt`. Test:
+  `outfitdyes.spec`. Bez Studio.
+
+## 2026-12-23 bossy: sztuczki walk i własne efekty ciosów
+- 2026-12-23 bossy pomysly v1 (gałąź `zespol/bossy/pomysly-v1`): `Entities/Boss` (haki `calls`, `onCast`, `CastNow`, `phaseHeldUntil`), nowy
+  `Entities/ArenaSign` (proste znaki sali), `BossScripts/*`, `CombatService` (`sweep`, `bossReach`), `Logic/VaelgrathFight.brazier`,
+  `Logic/AzgorFight.runeRing`. Bez Studio.
+- bossy.efekty: 12 efektów (`src/client/Vfx/BossFx.luau`), `SgKit.brush`, pola w `Data/BossMotions`, podpięcie w
+  `CombatFxController`, scena i podgląd `tools/vfx/bossfx/` (stage, dump, render), test `tests/bossfx.spec.luau`.
+## 2026-12-23 miasto R22: skała zamkowa, ogrody i gospodarstwo w kodzie (gałąź `r22-do-gry`)
+- Trzy niezależne commity. A: `TownGen/Structures` (`cliffRuns`, `cliffPosts`, `cliffs`), sloty `cliff:*`, test `castlecliff.spec`. B: `TownGen/Parterre`
+  (nowy), `Gardens`, sloty `prop:green*`, test `parterre.spec`. C: `Outside` (`barn`, `farm`), `Props.waterWheel`, `Kit.SPIN` i `Kit.TRANSPARENT`
+  (`BlueprintBuild`, `KitAssets`), `Logic/CauldronShape` i `World/Cauldron`, koniec `forgeRace`, test `homestead.spec`.
+- Źródła `art/zespol/miasto/{skala-zamkowa,ogrody-zamkowe,gospodarstwo}`; import 13 GLB: `do_importu/CO-WGRAC-miasto-R22.txt`. Bez Studio.
+## 2026-12-23 jaskinie R01: wnętrza trzech jaskiń Łąk z Blendera
+- Sztuka `art/zespol/jaskinie/{skaly,kryjowka,kopiec,mchy}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` →
+  `art/zespol/jaskinie/do_importu/` (4 GLB + `CO-WGRAC-jaskinie-R01.txt`) i `Data/CaveModels/{Models,Maps}`.
+- `Logic/CaveModels` (ramka, farby, zastąpione Buildy, kolizja, światło), `Util/CaveModels` (stawianie), `World/CaveLayout`,
+  `Controllers/CaveDetailController` (ozdoby `fine`), `TownDetailController` (bez zastąpionych Buildów), `WorldController`
+  (światło i kolory terenu jaskini), `Util/TownModels` (`lights`, `meshName` publiczne).
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`; `tools/PerfCells` liczy jaskinię z modelami. Testy:
+  `cavemodels.spec` (ramka bez odbicia, wolne sale, droga od wyjścia do potworów i rud). Bez Studio.
+
+## 2026-12-23 okno kreatora i zarost
+- Okno: `Logic/LookLayout`, `LookShots`, `LookHistory`, `LookTileArt`, `Data/LookTiles`, `UI/Components/LookPicker/` (`Model`, `Tile`,
+  `Swatches`, `Body`, `Tools`), `UI/RectPlace`; przebudowane `LookPreview`, `CharacterSelect/Creator`, `LookWindow`; opcje w `Window`,
+  `Wood`, `PreviewTurn`, `Slider`. Usunięte: stary `LookPicker.luau`, `ClassScene`, `WorldLayout.CREATOR`, `GearLayout.look`.
+- Obrazy układu z prawdziwego kodu: `docs/zespol/kreator/okno/uklad.sh`. Kontrakt atlasu: `docs/zespol/kreator/okno/OKNO.md`.
+- Zarost: 13 ocenionych w `art/zespol/kreator/do_importu/face_b_beards.glb` (bez koziej bródki i brody wzdłuż żuchwy, runda 3).
+## 2026-12-23 bossy R06: sale Grimroka, Morvane i Azgora w grze
+- `tools/kit/boss_halls.py` (nowy; pomocnicze z `cave_models.py`) → `art/zespol/bossy/do_importu/` (3 GLB + `CO-WGRAC-bossy-R01.txt`),
+  `Data/CaveModels/{Models/<boss>,Maps/dungeon_*}`. Sztuka: `sala-grimrok` i `sala-azgor` v2a (uwagi krytyka), `sala-morvane` v2.
+- `Data/CaveShapes` trzech sal, `Logic/CaveTerrain` (`terrace.sx/sz`, `chimney.blend`, `ExtraRoom.still`), fixture `caveShapes`;
+  `CaveDress/Tomb` i `Furnace`: napis Morvane i tablica strażnika jako osobne Buildy (zostają z modelami).
+- `server/Entities/HallSign` + skrypty trzech bossów; `Util/CaveModels` (`sign`, światło punktowe i reflektor).
+- `tools/maps/caveview` (`models`, `--pack`, `--solids`) rysuje jaskinię z danych gry i paczek. Testy: `bosshalls.spec`. Bez Studio.
+- Przegląd sal w `caveview` (tester): płomienie, oczy i runa Grimroka były czarne (emisja na czarnym → `boss_halls.py` bierze kolor
+  emisji); kosze ognia przy bębnach i kamień z runą wisiały; ściany krypty i pieca zjadały nisze królów, piece i rury (`CaveShapes`:
+  spokojniejsza ściana, nieco większe sale, dwa sklepienia nad rurami); dwa pęki świec Morvane stały pod galerią.
+
+## 2026-12-23 bossy: ruchy pięciu bossów od nowa
+- `Data/*Style.luau` pięciu bossów, `Data/BossMotions` (ryk Grimroka 2,3 s, śmierć Morvane i Vaelgratha), `Data/MotionFx` (Azgor, Vaelgrath),
+  `Data/BipedRigs` (pysk). Źródła i film bossa na prawdziwej siatce: `art/zespol/bossy/anim-<boss>/` (`film.luau`, `WPISY.md` z prośbami do
+  silnika: ręce w biegu, ogon smoka, wejście bez mignięcia postawy). Bez Studio.
+
+## 2026-12-23 bossy R06: Leże Vaelgratha w grze
+- `art/zespol/bossy/sala-vaelgrath/eksport.py` (v3.glb → `v3a.glb` + `v3a_ustawienie.json`; pochylona szyja jako jeden obiekt, snop zorzy),
+  `tools/kit/boss_halls.py` (`vaelgrath`, `lamps`, `still`, skala w trzech osiach), paczka `cave_pack_vaelgrath_01.glb`.
+- `Data/CaveModels/{Models/vaelgrath,Maps/dungeon_frostpeak}`, `Data/CaveShapes` (absyda, sklepienie 66), `Logic/CaveTerrain` (`edge`),
+  `Logic/CaveModels.life` (iskry i para koszy bez dressingu), `World/Layouts/dungeon_frostpeak`, `TownFxController` (płomień gaśnie z tagiem).
+- `BossScripts/vaelgrath` + `HallSign` (`lamps`, część `Flame`), `Logic/VaelgrathFight.passLine` (`edge`). Testy: `bosshalls`, `bossfights`.
+- `tools/maps/caveview` rysuje też 34 study skały za brzegiem mapy. Podgląd obejrzany; bez Studio.
+
+## 2026-12-23 miasto: płynność, pomiar i odchudzenie (gałąź `miasto-plynnosc`)
+- Pomiar: `lune run tools/town_perf.luau [co]` (`tools/TownCells.luau`, 8 punktów, poziomy low i high); siatki i trójkąty modeli z GLB
+  (też z historii gita): `python3 tools/kit/model_costs.py` → `tools/kit/town_model_costs.json`. Paczki bez GLB (`common_*`, `grass_*`,
+  5 starych `city_*`) liczone jako jedna siatka bez trójkątów (kolumna „?”). Kolumn nie przelicza się na klatki.
+- Najcięższy punkt (targ, high): części 30 998 → 21 245, cienie 9 126 → 7 052, kolizje 20 660 → 12 400, trójkąty 1,79 → 1,62 mln. Całe miasto:
+  47 576 → 38 001 części.
+- Zmiany: `tools/kit/collide_merge.py` (wołany przez `town_models.py` dla `city_*` i `bridge_models.py`), `Data/Town/Models/*`, `BridgeModels`,
+  poziom `near` (`Blueprint`, `TownGen.all`, `Kit.NEAR`, `BlueprintBuild`, `TownDetailController`), `Logic/KitShadow`, `KitAssets.prepare` (cień,
+  niewidoczny znacznik `__ref` usuwany z modeli miasta), `KitCollision.meshCollides`, `TownModels.statueSpots`, `FarmBuild`. Test `townperf.spec`.
+- Zostało (wymaga ponownego importu): arena 155,8 tys. trójkątów stale u klienta i posąg po ok. 2,5 tys.; żywopłot 10 siatek na moduł.
+- Runda 3 (ocena 100): 7 ozdób (`tools/postac/glowa/detale/`), 9 malunków (`malunki.py`), kozia bródka i broda wzdłuż żuchwy. Paczka
+  `art/zespol/kreator/do_importu/` (`face_b_heads`, `face_b_beards`), miniatury `tools/postac/glowa/atlas.py` → `art/ui/ui_looks_*`.
+
+## 2026-12-23 postac R11: Pan Chorągwi, Pogromca, Straż Świtu w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/pan_choragwi.py` v3, `pogromca.py` v3, `straz_switu.py` v4); `roblox_b.py`: 3 wpisy,
+  `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `vN_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny 600), `Logic/WardrobeShelf.isNew`, `Logic/UiArt.remadeOutfit`, `Logic/UiArtKeys`, `UI/UiArtState.cosmetic`,
+  garderoba (`Model`, `Sets`), sklep premium (`Cosmetics`). Ikony: `ui_shop_09.png` (3 pola). Test: `wardrobeshelf.spec`.
+- Paczka: `garderoba/do_importu/R11-stroje` + `CO-WGRAC-R11-stroje.txt`. Bez Studio.
+## 2026-12-23 jaskinie R02: wnętrza trzech jaskiń Mrocznego Boru z Blendera
+- Sztuka `art/zespol/jaskinie/{nora,kurhan,krypta}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `den`, `barrow`, `crypt`; klucze
+  `motyw:część` i `model:część` w `CLEAR` / `FX`, ręczne bryły `BOXES`) → 3 GLB + `CO-WGRAC-jaskinie-R02.txt` w `do_importu/` i
+  `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
+  snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.
+
+## 2026-12-23 miasto: lżejsze modele
+- `art/zespol/miasto/lzejsze/`: `build.py` (żywopłot, latarnia, posągi z `posag.py`), `porownaj.py` (stary i nowy z tej samej kamery),
+  `porownanie_*.png`. Arena: `python3 tools/kit/arena_model.py --lite --glb art/zespol/miasto/do_importu` (mniej segmentów w
+  `pvp/arena/build.py --lite`, `cull` usuwa ściany, których nie widać z żadnej kamery).
+- Gra: `Data/Kit` (`streetLamp`, `filler` z `before`), `KitColors`, `Data/Town/Models/city_arena_01` (`lighter`, `small`),
+  `Logic/TownModels.smallStatue`, `Util/TownModels`; pomiar `TownCells`, `model_costs.py`; `sort_imports`.
+- Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze.txt`. Bez Studio.
+## 2026-12-23 efekty umiejętności: 113 nowych, bez Studio
+- `Data/SkillFx/*`, `Vfx/SkillFx/*`, narzędzia `Vfx/SkillFxKit`, `Vfx/SkillBolt`, `Vfx/SgKit`; indeks `lune run tools/vfx/skillfx_index.luau`.
+- Podgląd ruchu z efektem w chmurze: `bash tools/vfx/film/film.sh` (README obok). Zasady i projekty: `docs/zespol/animacje/EFEKTY.md`,
+  `BRIEF-EFEKTY.md`, `E00/`; krytyka `E01`–`E03`, przegląd końcowy `E03/przeglad-koncowy.md`.
+- Usunięty stary kod efektów (ok. 17 tys. linii); testy `sgvfx`, `skillmotion`, `skilljuice`, `lmvfx`, `wkfx` dopasowane.
+- `VfxController`: zdarzenie o nazwie umiejętności (`shatter`) gra `extras`, `dieFace` ma własny kawałek, leżąca runa bez trójkątów.
+
+## 2026-12-23 postac: barwniki na strojach B (R11, gałąź `zespol/postac/barwniki`)
+- `tools/postac/barwniki.py` (maski z atlasu albo gotowe, mapy, paczka 4 FBX, plansza), `tools/studio/import_dyes.luau`,
+  `Data/OutfitDyes`, `Logic/OutfitDye`, `BodyB.dyeMap` / `takesDye` / `dye`, `AvatarBuild.placeOutfitB` (`tint`),
+  `CharacterLook` (`bodyBTint`). Test `outfitdyes.spec`. Przepis w `docs/JAK-DODAC.md` („Barwnik na stroju B”).
+- v2: `BODY_B_DYES` (19 barwników), nowe mapy, `Wardrobe/Model` (`tones`, `tone`, `pickTone`, ostrzeżenie `wardrobe.dye.same`),
+  `Preview` (kolumna kółek przewijana, pod paskiem przymiarki), klucz `wardrobe.dye.refused` scalony z `wardrobe.error.noDye`.
+- v3: `tools/postac/barwniki.py` (`calm`, `outline`, nowy `dusty`), nowe mapy, 4 barwy w `BODY_B_DYES`, `BodyB.dyeColor`, `UI/DyeLook`
+  (sklep premium, wędrowny kupiec, Łowczy), kafelki barwników w garderobie (`LookTile` `swatch`), komentarze przy `BodyB.takesDye`.
+- W grze (po ocenie 100): 3 barwy w `BODY_B_DYES`, 7 nowych strojów w `barwniki.py` i `OutfitDyes`, `DyeLook` w przepustce i arenie
+  (`SeasonPass`, `ArenaWindow/Shop`, `RewardChips`), widok od tyłu w `Wardrobe/Preview`. Paczka: 6 plików `dyes_*.fbx`. Bez Studio.
+
+## 2026-12-23 postac R12: Wilcza Skóra, Czarnoksiężnik, Gwiezdny Mag w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/wilcza_skora.py` v4, `czarnoksieznik.py` v3, `gwiezdny_mag.py` v3, każdy poniżej
+  11 000 trójkątów); `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `vN_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), 3 pola dołożone do `ui_shop_09.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`,
+  test `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R12-stroje` + `CO-WGRAC-R12-stroje.txt`. Bez Studio.
+
+## 2026-12-23 postac R12: ikony i barwniki
+- `art/ui/ui_shop_09.png` z 5d216644d z id, nowy `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`, `UPLOADED` w `uiart.spec`).
+- 3 wpisy w `tools/postac/barwniki.py` i `Data/OutfitDyes`; paczka `garderoba/do_importu/barwniki/dyes_7.fbx`. Bez Studio.
+
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy w kodzie (gałąź `r23-do-gry`)
+- `TownGen/Parts` (`fences`, warianty `B`), `Gardens`, `Outside`, `Props` (`boulder`, `BOULDER_BOXES`), nowe `TownGen/Shore` i `Data/Town/shore`,
+  `Blueprint` / `BlueprintBuild` (`only`), `Data/Kit`, `KitColors`, `KitShadow`, `World/Prefabs.signpost`. Test `townyards.spec`.
+- `town_models.py` (znacznik mniejszy od cienkich modeli: `MARKER`), `model_costs`, `TownCells`, `sort_imports` (nazwy `_04b`).
+- Źródła `art/zespol/miasto/{podworka,kwiaty-glazy}`; import 21 GLB: `do_importu/CO-WGRAC-miasto-R23.txt`. Bez Studio.
+
+## 2026-12-23 miasto: lżejsze domy
+- `art/zespol/miasto/lzejsze/domy.py` (z plików `v3.glb`: scala części, usuwa ściany niewidoczne z żadnej kamery i boki płaskich listew),
+  `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
+  `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
+- Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
+## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera
+- Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
+  `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
+  i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.
+
+## 2026-12-23 postac R13: Druid Jesieni, Cień, Hrabia w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/druid_jesieni.py`, `cien.py`, `hrabia.py`, wariant v3, każdy poniżej 11 000 trójkątów);
+  `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), 3 pola w `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`, test `wardrobeshelf.spec`,
+  barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_8.fbx`). Paczka: `garderoba/do_importu/R13-stroje` + `CO-WGRAC-R13-stroje.txt`. Bez Studio.

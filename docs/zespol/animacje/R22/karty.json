@@ -1,0 +1,159 @@
+{
+ "id": "animacje-R22",
+ "tytul": "Kataklizm, burza, oczyszczenie i sidła",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.cataclysm",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Kataklizm",
+   "opis": "A: wyskakuje nad krąg, zgarnia go i zapada się w niski wypad. B: łapie krąg jak na linę i szarpie go do siebie całym ciężarem.",
+   "zmiana": "Widać moc i ściąganie wrogów. Dotąd mag kulił się, jakby sam oberwał.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cataclysm@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cataclysm@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cataclysm.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cataclysm@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/cataclysm@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.firewall",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Burza Piorunów",
+   "opis": "A: miesza chmurę bronią nad głową i pcha ją nad wrogów. B: przebija chmurę jednym wysokim pchnięciem i przysiada pod ulewą.",
+   "zmiana": "Broń przez cały ruch wskazuje niebo. Dotąd wisiała przy biodrze, do góry nogami.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/firewall@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/firewall@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/firewall.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/firewall@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/firewall@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.purify",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Oczyszczenie",
+   "opis": "A: chwyta ciemność przy sojuszniku i jednym szarpnięciem zrywa ją za siebie. B: ściąga z niego ciemny całun przez głowę i ciska go na ziemię.",
+   "zmiana": "Widać zdejmowanie złego efektu. Bez rozłożonych rąk i gestów religijnych.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/purify@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/purify@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/purify.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/purify@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/purify@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.venomSnare",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Trujące Sidła",
+   "opis": "A: rzuca sidło nisko jak kulę w kręglach i kończy głębokim ukłonem. B: puszcza je płasko z boku jak kaczkę na wodzie.",
+   "zmiana": "Rzut i zatrzaśnięcie to dwa osobne momenty. Dotąd ręka zastygała w miejscu.",
+   "gdzie": "Kusza.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomSnare@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomSnare@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomSnare.mp4"
+    }
+   ]
+  }
+ ]
+}

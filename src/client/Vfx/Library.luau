@@ -1,8 +1,9 @@
 --!strict
--- Skill visual pieces (S28): shock waves, cutting arcs, ground cracks, projectiles with tails, lightning, light
--- pillars, runes, shields, auras, area outlines, meteors, weapon trails, hand glows. Built from pooled parts (Vfx/Pool)
+-- Shared visual pieces (S28; monsters, bosses, basic attacks, world effects; every skill draws its own look with Vfx/SgKit,
+-- Vfx/SkillFx/<id>): shock waves, cutting arcs, ground cracks, projectiles with tails, lightning, light pillars, runes,
+-- auras, area rings, meteors, weapon trails. Built from pooled parts (Vfx/Pool)
 -- and tweens; nothing is created per frame. `simple` (far away or low graphics) skips the costly bits (trails,
--- particles, extra segments). Data/SkillVfx says which skill uses which pieces. S110: every delay, tween, emitter, trail
+-- particles, extra segments). S110: every delay, tween, emitter, trail
 -- and loop runs on the effect clock (Vfx/Clock), so AnimLab can freeze an effect at any moment.
 -- S112 (DESIGN-16 §4, docs/ANIMACJE.md "Tekstury efektów"): textures from Data/VfxTextures (Vfx/Textures) on the old
 -- pieces and six new ones (impactFlash, sparks, groundDecal, smokePuff, magicCircle, ringWave). Every piece keeps its
@@ -18,12 +19,11 @@
 --   old part segments by a texture as each piece says                           none
 -- Glowing circles on the ground (magicCircle, ringWave, rune) are an unlit image on a flat part's top face (any turn
 -- of a round image is right); a cutting arc is a flat Beam (double-sided) running forwards from the blow's origin.
--- S115 (Hunter and Mage): projectile options (trail texture, flight cap, fixed time, lob, arrows stuck in the ground),
--- a thrown "snare" shape, `snare` (a trap lying on the ground, plain parts), `stormCloud` (smoke puffs over a circle),
--- `meteor` with `bare` (the falling rock only), the falcon reaching its target 0.06 s after the strike event (the core
+-- S115 (Hunter and Mage): projectile options (trail texture, flight cap, fixed time, lob, stuck arrows), `snare` (a trap lying on the ground, plain
+-- parts), `meteor` with `bare` (the falling rock only), the falcon reaching its target 0.06 s after the strike event (the core
 -- plays in VfxController with the event) and the aiming line pulsing faster as the aim runs out.
 -- Owner 2026-12-07 (Data/VfxMeshes, Vfx/MeshFx): Blender meshes from ReplicatedStorage.Assets.Vfx come first where a
--- piece has one (slash arcs, shock rings, cracks, light pillars, runes, the shield dome, the aura spiral, meteors, ice
+-- piece has one (slash arcs, shock rings, cracks, light pillars, runes, the aura spiral, meteors, ice
 -- and fire projectiles, the hit star, ice crystals, leaves); every piece keeps its look above when the mesh is missing.
 
 local Players = game:GetService("Players")
@@ -60,7 +60,6 @@ export type FxOpts = {
 
 local rng = Random.new()
 local DUST_COLOR = Color3.fromHex("#B8AA90")
-local DIE_COLOR = Color3.fromHex("#F2EAD8") -- S114: the dice of Roll of the Dice
 local CRACK_DARK = Color3.fromHex("#2A2420")
 -- The ring of the `ring` texture lies at 0.44 of its width: a ring wave of radius r ends 2.2 r wide.
 local RING_END = 2.2
@@ -515,6 +514,8 @@ local function surfaceAt(key: string, frame: CFrame, size: number, color: Color3
 	holder.CFrame = frame
 	image.ImageColor3 = color
 	image.ImageTransparency = 1
+	image.ImageRectOffset = Vector2.zero -- (SgKit.disc `mirror` turns it over)
+	image.ImageRectSize = Vector2.zero
 	return holder, image
 end
 
@@ -877,7 +878,7 @@ end
 
 -- Projectile -------------------------------------------------------------------------------------------------
 
-type Shape = "orb" | "arrow" | "shard" | "bolt" | "rock" | "die" | "snare"
+type Shape = "orb" | "arrow" | "shard" | "bolt" | "rock"
 
 -- W06: an arrow is a wooden shaft with a glowing head of the skill's colour and two small vanes at the tail (pieces
 -- welded to the pooled shaft, gone with it when the pool takes it back); `simple` keeps the bare glowing stick.
@@ -985,34 +986,13 @@ local function projectilePart(shape: Shape, color: Color3, size: number, simple:
 		return Pool.part("Ball", color:Lerp(Color3.new(1, 1, 1), 0.6), Vector3.one * 0.6 * size, Enum.Material.Neon, 0)
 	elseif shape == "rock" then
 		return Pool.part("Ball", color, Vector3.one * 1.6 * size, Enum.Material.Basalt, 0)
-	elseif shape == "die" then
-		-- S114: a small ivory die (Roll of the Dice) with a glowing edge of the skill's colour
-		-- (a pooled part loses its children when released, so the edge is made per throw)
-		local die = Pool.part("Block", DIE_COLOR, Vector3.one * 1.6 * size, Enum.Material.SmoothPlastic, 0)
-		local edge = Instance.new("SelectionBox")
-		edge.LineThickness = 0.04
-		edge.Color3 = color
-		edge.Adornee = die
-		edge.Parent = die
-		return die
-	elseif shape == "snare" then
-		-- S115: a thrown snare (the trap's dark round plate with its colour), turning in flight (2026-12-09: round,
-		-- as the plate it lands as, not a square)
-		return Pool.part(
-			"Cylinder",
-			color:Lerp(Color3.fromHex("#2A2420"), 0.5),
-			Vector3.new(0.14, 1.2, 1.2) * size,
-			Enum.Material.Metal,
-			0
-		)
 	end
 	return Pool.part("Ball", color, Vector3.one * size, Enum.Material.Neon, 0.05)
 end
 
 -- Options of a projectile. S115: `trail` = the trail's texture key (default trailSoft), `maxTime` = the cap of the
--- flight (default 0.8; Offense.projectile's 0.6 for the shots of projectile skills), `time` = a fixed flight time
--- (thrown snares land at the motion's hit), `arc` = the height of a lob, `stick` = seconds the arrow stays stuck where
--- it lands (Arrow Rain).
+-- flight (default 0.8; Offense.projectile's 0.6 for the shots of projectile skills), `time` = a fixed flight time,
+-- `arc` = the height of a lob, `stick` = seconds an arrow stays stuck where it lands.
 export type ProjectileOpts = {
 	size: number?,
 	speed: number?,
@@ -1024,6 +1004,10 @@ export type ProjectileOpts = {
 	arc: number?,
 	stick: number?,
 	flame: boolean?, -- W03: a fire projectile sheds flames (the "fire" texture) behind its core
+	-- 2026-12-23 (SgKit.flight): a course of its own between the ends (u 0..1 of the same flight time) and a projectile
+	-- without a body (`hidden`: the skill draws it round the moving point itself)
+	path: ((from: Vector3, to: Vector3, u: number) -> Vector3)?,
+	hidden: boolean?,
 }
 
 local HAIRLINE_TRAIL = 1.2 -- studs: a trailStreak trail narrower than this is drawn with trailSoft
@@ -1039,9 +1023,11 @@ function Library.projectile(
 	local o: ProjectileOpts = options or {}
 	local size = o.size or 1
 	local speed = o.speed or 90
-	local p = projectilePart(shape, color, size, o.simple, o.flame)
+	local p = if o.hidden
+		then Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
+		else projectilePart(shape, color, size, o.simple, o.flame)
 	MeshFx.place(p, CFrame.new(from))
-	if not o.simple then
+	if not o.simple and not o.hidden then
 		local a0 = Instance.new("Attachment")
 		a0.Position = Vector3.new(0, 0.25 * size, 0)
 		a0.Parent = p
@@ -1089,7 +1075,7 @@ function Library.projectile(
 			core.Parent = p
 			Clock.track(core)
 		end
-		if shape ~= "arrow" and shape ~= "snare" then
+		if shape ~= "arrow" then
 			light(p, color, 10, 1.5)
 			local e = Instance.new("ParticleEmitter")
 			e.Color = ColorSequence.new(color)
@@ -1148,15 +1134,19 @@ function Library.projectile(
 	local distance = (goal() - from).Magnitude
 	local total = o.time or math.clamp(distance / speed, 0.05, o.maxTime or 0.8)
 	local arc = o.arc or 0
-	local spinning = shape == "snare"
+	local lastAt = from
 	local connection: RBXScriptConnection
 	connection = RunService.Heartbeat:Connect(function(dt: number)
 		elapsed += Clock.dt(dt)
 		local to = goal()
 		local u = math.min(1, elapsed / total)
 		local at = from:Lerp(to, u) + Vector3.new(0, arc * 4 * u * (1 - u), 0)
-		if spinning then
-			MeshFx.place(p, CFrame.new(at) * CFrame.Angles(0, elapsed * 14, 0.3))
+		local course = o.path
+		if course then
+			at = course(from, to, u)
+			local ahead = at - lastAt
+			lastAt = at
+			MeshFx.place(p, if ahead.Magnitude > 1e-3 then CFrame.lookAt(at, at + ahead) else CFrame.new(at))
 		elseif (to - at).Magnitude > 0.05 then
 			MeshFx.place(p, CFrame.lookAt(at, to))
 		else
@@ -1499,46 +1489,6 @@ function Library.snare(at: Vector3, color: Color3, seconds: number, simple: bool
 	return stop
 end
 
--- S115: a dark storm cloud hanging Config.Vfx.cloudHeight studs over the circle for `seconds` (Thunderstorm): puffs of
--- the smoke flipbook every 0.5 s across 1.4 r; without the texture one dark disc fading out.
-local CLOUD_DARK = Color3.fromHex("#2E3038")
-local CLOUD_EVERY = 0.5
-function Library.stormCloud(at: Vector3, radius: number, color: Color3, seconds: number, simple: boolean?)
-	local base = ground(at) + Vector3.new(0, Config.Vfx.cloudHeight, 0)
-	local tint = CLOUD_DARK:Lerp(color, 0.15)
-	if not Textures.id("smoke") then
-		local disc =
-			Pool.part("Cylinder", tint, Vector3.new(1.2, radius * 1.6, radius * 1.6), Enum.Material.SmoothPlastic, 0.45)
-		disc.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.rad(90))
-		Clock.after(seconds, function()
-			tween(disc, 0.5, { Transparency = 1 })
-		end)
-		Pool.later(disc, seconds + 0.55)
-		return
-	end
-	for i = 0, math.floor(seconds / CLOUD_EVERY) do
-		Clock.after(i * CLOUD_EVERY, function()
-			local holder = textured("smoke", CFrame.new(base))
-			if not holder then
-				return
-			end
-			burstFrom(holder, "smoke", tint, if simple then 2 else 4, {
-				simple = simple,
-				area = Vector3.new(radius * 1.4, 0.8, radius * 1.4),
-				speedMin = 0.2,
-				speedMax = 0.8,
-				lifeMin = 1.2,
-				lifeMax = 1.5,
-				rotation = NumberRange.new(0, 360),
-				rotSpeed = NumberRange.new(-12, 12),
-				sizeSeq = NumberSequence.new({ kp(0, radius * 0.45), kp(1, radius * 0.7) }),
-				transparency = NumberSequence.new({ kp(0, 0.7), kp(0.3, 0.3), kp(1, 1) }),
-				emission = 0,
-			})
-		end)
-	end
-end
-
 runeParts = function(at: Vector3, radius: number, color: Color3, seconds: number, simple: boolean?)
 	local base = ground(at) + Vector3.new(0, 0.12, 0)
 	local disc = Pool.part("Cylinder", color, Vector3.new(0.1, radius * 2, radius * 2), Enum.Material.Neon, 0.75)
@@ -1597,28 +1547,6 @@ local function detachLater(p: BasePart, seconds: number)
 			end)
 		end
 	end)
-end
-
--- Shield bubble (ForceField material, no Highlight).
-function Library.shield(model: Model, color: Color3, seconds: number)
-	-- owner 2026-12-07: the Blender faceted dome standing round the feet
-	local root = model:FindFirstChild("HumanoidRootPart")
-	if
-		root
-		and root:IsA("BasePart")
-		and MeshFx.play("fx_shield", CFrame.new(0, -MESH.feet, 0), {
-			measure = MESH.shield,
-			color = color,
-			seconds = math.max(0.4, seconds) + 0.3,
-			follow = root,
-		})
-	then
-		return
-	end
-	local bubble = Pool.part("Ball", color, Vector3.one * 7.5, Enum.Material.ForceField, 0.1)
-	if attach(model, bubble) then
-		detachLater(bubble, math.max(0.4, seconds))
-	end
 end
 
 -- Aura: particles rising around a character for `seconds`. S114: `key` = the particle texture (default glow; e.g.
@@ -1706,73 +1634,37 @@ function Library.sparkle(model: Model, color: Color3, simple: boolean?)
 	end
 end
 
--- Area outline flashed where the blow lands (circle / cone / line), so the player sees what was hit. walka-telegrafy
--- P4 (2026-12-15, owner): a player's outline is pale (red and orange on the ground mean an enemy's danger) with a thin
--- line of its class colour `color` just inside it.
+-- A soft ring flashed where a circle's blow lands, so the player sees what was hit. walka-telegrafy P4 (2026-12-15,
+-- owner): a player's outline is pale (red and orange on the ground mean an enemy's danger) with a thin line of its class
+-- colour `color` just inside it. W03: the soft ring texture; without it a ring of neon segments.
 local OUTLINE_PALE = 0.72 -- share of white in the outline
-function Library.telegraph(kind: "circle" | "cone" | "line", at: CFrame, a: number, b: number?, color: Color3)
-	local base = ground(at.Position) + Vector3.new(0, 0.15, 0)
-	local frame = CFrame.new(base) * at.Rotation
-	local count = 16
+function Library.telegraph(at: Vector3, radius: number, color: Color3)
+	local base = ground(at) + Vector3.new(0, 0.15, 0)
 	local pale = color:Lerp(Color3.new(1, 1, 1), OUTLINE_PALE)
-	local function seg(p: Vector3, q: Vector3)
-		local part = Pool.part("Block", pale, Vector3.new(0.25, 0.1, (q - p).Magnitude + 0.2), Enum.Material.Neon, 0.25)
-		part.CFrame = CFrame.lookAt((p + q) / 2, q)
-		tween(part, 0.5, { Transparency = 1 })
-		Pool.later(part, 0.55)
-		-- the class colour's thin line over the pale one
-		local line =
-			Pool.part("Block", color, Vector3.new(0.07, 0.11, (q - p).Magnitude + 0.2), Enum.Material.Neon, 0.2)
-		line.CFrame = CFrame.lookAt((p + q) / 2, q)
-		tween(line, 0.5, { Transparency = 1 })
-		Pool.later(line, 0.55)
+	-- the ring's band sits at 0.44 of the image; it settles onto the radius and fades
+	local size = radius / 0.44
+	local holder, image = surfaceAt("ring", CFrame.new(base), size * 1.08, pale)
+	if holder and image then
+		-- 2026-12-23: half as strong and gone sooner, without the second ring: it marks the reach, the skill's own pieces
+		-- are the picture (the same thick cream circle ruled seven skills)
+		image.ImageTransparency = 0.55
+		tween(holder, 0.14, { Size = Vector3.new(size, 0.05, size) })
+		tween(image, 0.3, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Pool.holderLater(holder, 0.35)
+		return
 	end
-	if kind == "circle" then
-		-- W03: the soft ring texture (its band sits at 0.44 of the image) instead of 16 neon segments; it settles
-		-- onto the radius and fades. walka-telegrafy P4: pale, with a thinner ring of the class colour just inside
-		local holder, image = surfaceAt("ring", CFrame.new(base), a / 0.44 * 1.08, pale)
-		if holder and image then
-			image.ImageTransparency = 0.2
-			tween(holder, 0.18, { Size = Vector3.new(a / 0.44, 0.05, a / 0.44) })
-			tween(image, 0.5, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			Pool.holderLater(holder, 0.55)
-			local inner, innerImage =
-				surfaceAt("ring", CFrame.new(base + Vector3.new(0, 0.02, 0)), a / 0.44 * 0.98, color)
-			if inner and innerImage then
-				innerImage.ImageTransparency = 0.55
-				tween(innerImage, 0.5, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-				Pool.holderLater(inner, 0.55)
-			end
-			return
-		end
-		for i = 0, count - 1 do
-			local a0, a1 = i / count * math.pi * 2, (i + 1) / count * math.pi * 2
-			seg(
-				base + Vector3.new(math.cos(a0), 0, math.sin(a0)) * a,
-				base + Vector3.new(math.cos(a1), 0, math.sin(a1)) * a
-			)
-		end
-	elseif kind == "cone" then
-		local half = math.rad((b or 90) / 2)
-		local steps = 8
-		local prev = frame.Position
-		for i = 0, steps do
-			local yaw = -half + 2 * half * i / steps
-			local p = (frame * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -a)).Position
-			seg(prev, p)
-			prev = p
-		end
-		seg(prev, frame.Position)
-	else
-		local w = (b or 4) / 2
-		local corners = {
-			(frame * CFrame.new(-w, 0, 0)).Position,
-			(frame * CFrame.new(-w, 0, -a)).Position,
-			(frame * CFrame.new(w, 0, -a)).Position,
-			(frame * CFrame.new(w, 0, 0)).Position,
-		}
-		for i = 1, 4 do
-			seg(corners[i], corners[i % 4 + 1])
+	local count = 16
+	for i = 0, count - 1 do
+		local a0, a1 = i / count * math.pi * 2, (i + 1) / count * math.pi * 2
+		local p = base + Vector3.new(math.cos(a0), 0, math.sin(a0)) * radius
+		local q = base + Vector3.new(math.cos(a1), 0, math.sin(a1)) * radius
+		local length = (q - p).Magnitude + 0.2
+		-- the class colour's thin line over the pale one
+		for _, look in { { 0.25, 0.1, 0.25, pale }, { 0.07, 0.11, 0.2, color } } :: { { any } } do
+			local part = Pool.part("Block", look[4], Vector3.new(look[1], look[2], length), Enum.Material.Neon, look[3])
+			part.CFrame = CFrame.lookAt((p + q) / 2, q)
+			tween(part, 0.5, { Transparency = 1 })
+			Pool.later(part, 0.55)
 		end
 	end
 end
@@ -2407,26 +2299,6 @@ function Library.warCry(at: Vector3, radius: number, color: Color3, opts: FxOpts
 	end
 end
 
--- W05: a whirlwind of blades: the full swoosh round the body plus a spiral of wind on the ground turning as it grows.
-function Library.whirl(origin: CFrame, radius: number, color: Color3, simple: boolean?, key: string?)
-	Library.slash(origin, radius, 180, -180, color, 0, simple, key)
-	local base = ground(origin.Position) + Vector3.new(0, SURFACE_LIFT + 0.04, 0)
-	local holder, image = surfaceAt("swirl", CFrame.new(base), radius * 1.2, color:Lerp(Color3.new(1, 1, 1), 0.2))
-	if not holder or not image then
-		return
-	end
-	image.ImageTransparency = 0.25
-	local s = 0.45
-	local turn = rng:NextNumber(0, math.pi * 2)
-	holder.CFrame = CFrame.new(base) * CFrame.Angles(0, turn, 0)
-	tween(holder, s, {
-		Size = Vector3.new(radius * 2.2, 0.05, radius * 2.2),
-		CFrame = CFrame.new(base) * CFrame.Angles(0, turn - math.pi * 0.9, 0),
-	}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	tween(image, s, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	Pool.holderLater(holder, s + 0.05)
-end
-
 -- W07: holy light: rays opening behind the point, motes of light rising slowly and a soft ring on the ground. The
 -- body of the Cleric's heals and blessings (`size` 1 = a person).
 function Library.holyBurst(at: Vector3, size: number, color: Color3, opts: FxOpts?)
@@ -2625,130 +2497,6 @@ function Library.sparks(at: Vector3, color: Color3, opts: FxOpts?)
 		transparency = NumberSequence.new({ kp(0, 0), kp(0.7, 0.2), kp(1, 1) }),
 		rotation = if streak then nil else NumberRange.new(0, 360),
 	})
-end
-
--- Glowing hand(s) or weapon for `seconds` (charging a spell, holy weapons). Owner 2026-11-10 (an aim cut short kept its
--- hands glowing to the end): returns a stop that puts the glow out at once (VfxController, a cast cut short); the
--- glow's own end then does nothing, so an orb the pool already gave to another effect is never touched.
-function Library.glow(
-	model: Model,
-	hand: "r" | "l" | "both" | "weapon",
-	color: Color3,
-	seconds: number,
-	simple: boolean?,
-	flame: boolean? -- W03: fire spells lick flames over the hand
-): () -> ()
-	local names: { string } = if hand == "weapon"
-		then { "VaelthornWeapon" }
-		elseif hand == "both" then { "RightHand", "LeftHand" }
-		elseif hand == "l" then { "LeftHand" }
-		else { "RightHand" }
-	local orbs: { { orb: BasePart, grow: Tween } } = {}
-	for _, name in names do
-		local part = model:FindFirstChild(name, true)
-		if part and part:IsA("BasePart") then
-			-- W03: a small white-hot core instead of a big flat disc of colour; the colour lives in the particles
-			-- (a fire spell keeps its orange: bloom turns any pale neon to white)
-			local orb = Pool.part(
-				"Ball",
-				if flame then color else color:Lerp(Color3.new(1, 1, 1), 0.25),
-				Vector3.one * (if flame then 0.3 else 0.4),
-				Enum.Material.Neon,
-				if flame then 0.35 else 0.2
-			)
-			orb.Anchored = false
-			orb.Massless = true
-			orb.CFrame = part.CFrame
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = part
-			weld.Part1 = orb
-			weld.Parent = orb
-			light(orb, color, 8, 1.5)
-			if not simple then
-				local e = Instance.new("ParticleEmitter")
-				e.Color = ColorSequence.new(color)
-				e.LightEmission = 1
-				e.Rate = 24
-				e.Lifetime = NumberRange.new(0.2, 0.4)
-				e.Speed = NumberRange.new(0.5, 1.5)
-				e.Size = NumberSequence.new(0.35, 0)
-				e.Transparency = NumberSequence.new(if flame then 0.6 else 0.2, 1)
-				if Textures.particle(e, "glow") then -- S112
-					e.Size = NumberSequence.new(if flame then 0.45 else 0.7, 0)
-				end
-				e.Parent = orb
-				Clock.track(e)
-				-- W03: motes drawn in from all round towards the hand while the spell gathers
-				local motes = Instance.new("ParticleEmitter")
-				motes.Shape = Enum.ParticleEmitterShape.Sphere
-				motes.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
-				motes.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-				motes.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.3), color)
-				motes.LightEmission = 1
-				motes.Rate = 36
-				motes.Lifetime = NumberRange.new(0.25, 0.35)
-				motes.Speed = NumberRange.new(5, 7)
-				motes.Size = NumberSequence.new({ kp(0, 0.05), kp(0.5, 0.22), kp(1, 0.05) })
-				motes.Transparency = NumberSequence.new({ kp(0, 1), kp(0.3, 0.1), kp(1, 0.4) })
-				Textures.particle(motes, "spark")
-				motes.Orientation = Enum.ParticleOrientation.VelocityParallel
-				motes.Parent = orb
-				Clock.track(motes)
-				if flame then
-					local f = Instance.new("ParticleEmitter")
-					f.Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.25)),
-						ColorSequenceKeypoint.new(0.5, color),
-						ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0.2, 0, 0), 0.6)),
-					})
-					f.LightEmission = 1
-					f.Rate = 22
-					f.Lifetime = NumberRange.new(0.25, 0.4)
-					f.Speed = NumberRange.new(0.5, 1.2)
-					f.Acceleration = Vector3.new(0, 5, 0)
-					f.Rotation = NumberRange.new(0, 360)
-					f.RotSpeed = NumberRange.new(-120, 120)
-					f.Size = NumberSequence.new({ kp(0, 0.3), kp(0.4, 0.5), kp(1, 0.05) })
-					f.Transparency = NumberSequence.new({ kp(0, 0.25), kp(0.7, 0.5), kp(1, 1) })
-					if Textures.particle(f, "fire") then
-						f.Parent = orb
-						Clock.track(f)
-					else
-						f:Destroy()
-					end
-				end
-			end
-			local grow = Clock.tween(
-				orb,
-				TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Size = Vector3.one * (if flame then 0.55 else 0.8) }
-			)
-			table.insert(orbs, { orb = orb, grow = grow })
-		end
-	end
-	-- the end (detachLater's fade, shorter when stopped): once only, the growing stops before the orb goes back
-	local ended = false
-	local function finish(fade: number)
-		if ended then
-			return
-		end
-		ended = true
-		for _, o in orbs do
-			o.grow:Cancel()
-			local orb = o.orb
-			if orb.Parent then
-				tween(orb, fade, { Transparency = 1 })
-				Clock.after(fade + 0.02, function()
-					orb.Anchored = true
-					Pool.release(orb)
-				end)
-			end
-		end
-	end
-	Clock.after(seconds, finish, 0.3)
-	return function()
-		finish(0.12)
-	end
 end
 
 -- Options of a weapon trail (S113): `basic` = a basic attack's trail ("VaelthornTrail", Data/AttackMotions.TRAIL: from
@@ -2959,10 +2707,12 @@ function Library.lingering(at: Vector3, radius: number, kind: string, color: Col
 end
 
 -- S74 War Banner (ROZWOJ 10.5): the pole, the cloth and the finial from `pieces` (WeaponLooks.BANNER, frame origin at
--- the foot of the pole, +Y up) placed on `anchor`, and the circle on the ground: a faint disc and a Neon rim of
--- segments. One Heartbeat loop waves the cloth and pulses the rim (not when simple). Returns the stop function.
+-- the foot of the pole, +Y up) placed on `anchor`, and the circle on the ground: a line of light on the true radius
+-- and the ring image glowing round it (2026-12-23: no more 24 neon blocks; past the beam limit a faint disc). One Heartbeat
+-- loop waves the cloth and pulses the line (not when simple). Returns the stop function.
+local RING_LINE = 0.883 -- the ring image glows at this share of its half size
 function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color: Color3, simple: boolean?): () -> ()
-	local origin = CFrame.new(anchor.Position)
+	local origin = anchor.CFrame -- (turned with the Warrior, so the cloth never flies in their face)
 	local parts: { BasePart } = {}
 	local cloth: BasePart? = nil
 	local clothFrame = CFrame.identity
@@ -2977,18 +2727,45 @@ function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color
 			cloth, clothFrame = p, frame
 		end
 	end
-	local base = ground(anchor.Position) + Vector3.new(0, 0.1, 0)
-	local disc = Pool.part("Cylinder", color, Vector3.new(0.1, radius * 2, radius * 2), Enum.Material.Neon, 0.85)
-	disc.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.rad(90))
-	local rim: { BasePart } = {}
-	local count = if simple then 12 else 24
-	local length = 2 * math.pi * radius / count + 0.2
-	for i = 1, count do
-		local a = i / count * math.pi * 2
-		local at = base + Vector3.new(math.cos(a) * radius, 0.05, math.sin(a) * radius)
-		local segment = Pool.part("Block", color, Vector3.new(0.3, 0.15, length), Enum.Material.Neon, 0.3)
-		segment.CFrame = CFrame.lookAt(at, at + Vector3.new(-math.sin(a), 0, math.cos(a)))
-		table.insert(rim, segment)
+	local base = ground(anchor.Position) + Vector3.new(0, SURFACE_LIFT, 0)
+	local images: { { holder: BasePart, image: ImageLabel } } = {}
+	local function lay(key: string, size: number, up: number, alpha: number)
+		local holder, image = surfaceAt(key, CFrame.new(base + Vector3.new(0, up, 0)), size, color)
+		if holder and image then
+			tween(image, 0.2, { ImageTransparency = alpha })
+			table.insert(images, { holder = holder, image = image })
+		end
+	end
+	-- the line itself: two half circles of light, thin and crisp whatever the radius
+	local rim: { { holder: BasePart, beam: Beam } } = {}
+	for i = 0, 1 do
+		local holder = Pool.holder("beam", "core")
+		local beam = if holder then setupBeam(holder, color, 0.45, true, false) else nil
+		if holder and beam then
+			beam.Texture = ""
+			beam.LightEmission = 0.6
+			beam.LightInfluence = 0
+			beam.Brightness = 1.2
+			beam.Segments = 40
+			beam.CurveSize0 = radius * 4 / 3 -- (a half circle's handles, within 2 % of round)
+			beam.CurveSize1 = radius * 4 / 3
+			holder.CFrame = CFrame.new(base + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, i * math.pi, 0)
+			local a0, a1 = attachments(holder)
+			-- (a beam leaves and arrives along the attachments' X axes)
+			a0.CFrame = CFrame.fromMatrix(Vector3.new(radius, 0, 0), Vector3.zAxis, Vector3.yAxis)
+			a1.CFrame = CFrame.fromMatrix(Vector3.new(-radius, 0, 0), -Vector3.zAxis, Vector3.yAxis)
+			fadeBeam(beam, 1, 0.1, 0.2)
+			table.insert(rim, { holder = holder, beam = beam })
+		end
+	end
+	if not simple then
+		lay("ring", radius * 2 / RING_LINE, 0.02, 0.72)
+	end
+	local disc: BasePart? = nil
+	if #rim == 0 then
+		local d = Pool.part("Cylinder", color, Vector3.new(0.1, radius * 2, radius * 2), Enum.Material.Neon, 0.7)
+		d.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.rad(90))
+		disc = d
 	end
 	local connection: RBXScriptConnection? = nil
 	if not simple then
@@ -3002,9 +2779,11 @@ function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color
 				local pivot = CFrame.new(0, clothFrame.Position.Y, 0)
 				c.CFrame = origin * pivot * CFrame.Angles(0, sway, 0) * pivot:Inverse() * clothFrame
 			end
-			local glow = 0.3 + 0.2 * (0.5 + 0.5 * math.sin(t * 3))
-			for _, segment in rim do
-				segment.Transparency = glow
+			if t > 0.25 then
+				local glow = NumberSequence.new(0.1 + 0.15 * (1 - math.cos((t - 0.25) * 3)))
+				for _, half in rim do
+					half.beam.Transparency = glow
+				end
 			end
 		end)
 	end
@@ -3021,125 +2800,25 @@ function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color
 			tween(p, 0.4, { Transparency = 1 })
 			Pool.later(p, 0.45)
 		end
-		tween(disc, 0.4, { Transparency = 1 })
-		Pool.later(disc, 0.45)
-		for _, segment in rim do
-			tween(segment, 0.4, { Transparency = 1 })
-			Pool.later(segment, 0.45)
+		if disc then
+			tween(disc, 0.4, { Transparency = 1 })
+			Pool.later(disc, 0.45)
 		end
-	end
-end
-
--- S74: a thin line from `a` to `b` (roots) for `seconds`, gone early when either model disappears (Intercept).
--- S114: `key` = a beam texture flowing along the line (Vfx/Textures; the plain line without it).
-function Library.tether(a: Model, b: Model, color: Color3, seconds: number, key: string?)
-	local rootA = a:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local rootB = b:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not rootA or not rootB then
-		return
-	end
-	local from = Instance.new("Attachment")
-	from.Parent = rootA
-	local to = Instance.new("Attachment")
-	to.Parent = rootB
-	local beam = Instance.new("Beam")
-	beam.Attachment0 = from
-	beam.Attachment1 = to
-	beam.Color = ColorSequence.new(color)
-	beam.Width0 = 0.15
-	beam.Width1 = 0.15
-	beam.LightEmission = 1
-	beam.FaceCamera = true
-	beam.Transparency = NumberSequence.new(0.2)
-	if key and Textures.beam(beam, key, { speed = 4, length = 2 }) then
-		beam.Width0 = 0.3
-		beam.Width1 = 0.3
-	end
-	beam.Parent = rootA
-	Clock.track(beam)
-	local function clear()
-		beam:Destroy()
-		from:Destroy()
-		to:Destroy()
-	end
-	local ending = Clock.now() + math.max(0.3, seconds)
-	task.spawn(function()
-		while Clock.now() < ending and rootA.Parent and rootB.Parent and beam.Parent do
-			task.wait(0.2)
+		for _, half in rim do
+			fadeBeam(half.beam, 0.2, 1, 0.4)
+			Pool.holderLater(half.holder, 0.45)
 		end
-		clear()
-	end)
-end
-
--- S114 (Shield Wall): a half ring of see-through tower shields on the radius in front of `frame` (its look), rising
--- out of the ground in 0.15 s, held, then sinking and fading (6 shields, 3 when simple). Pooled parts only.
-local SHIELD_SIZE = Vector3.new(2.4, 3.4, 0.35)
-
-function Library.shieldArc(frame: CFrame, radius: number, color: Color3, simple: boolean?)
-	local count = if simple then 3 else 6
-	local base = ground(frame.Position)
-	local rise, hold, sink = 0.15, 0.55, 0.3
-	for i = 1, count do
-		-- from -80 to +80 degrees around the look, the shields facing outwards
-		local yaw = math.rad(-80 + 160 * (i - 1) / math.max(1, count - 1))
-		local dir = (frame.Rotation * CFrame.Angles(0, yaw, 0)).LookVector
-		local spot = base + Vector3.new(dir.X, 0, dir.Z).Unit * radius
-		local up = CFrame.lookAt(spot + Vector3.new(0, SHIELD_SIZE.Y / 2, 0), spot + Vector3.new(dir.X, 0, dir.Z) * 2)
-		local down = up - Vector3.new(0, SHIELD_SIZE.Y, 0)
-		local shield = Pool.part("Block", color, SHIELD_SIZE, Enum.Material.ForceField, 0.15)
-		shield.CFrame = down
-		tween(shield, rise, { CFrame = up }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-		Clock.after(rise + hold, function()
-			tween(shield, sink, { CFrame = down, Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		end)
-		Pool.later(shield, rise + hold + sink + 0.05)
-	end
-end
-
--- S114 (Guardian Angel): two wings of light spreading behind a character's back for `seconds` (wedges welded to the
--- root, a soft glow shed from them when not simple), then fading.
-local WING_SIZE = Vector3.new(0.2, 3.6, 2.6)
-
-function Library.wings(model: Model, color: Color3, seconds: number, simple: boolean?)
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return
-	end
-	for _, side in { -1, 1 } do
-		local wing = Pool.part("Wedge", color, WING_SIZE, Enum.Material.Neon, 0.35)
-		local folded = CFrame.new(side * 0.6, 1.2, 0.7) * CFrame.Angles(0, math.rad(side * 15), 0)
-		local spread = CFrame.new(side * 1.6, 1.6, 0.9) * CFrame.Angles(0, math.rad(side * 70), math.rad(-side * 25))
-		wing.Anchored = false
-		wing.Massless = true
-		wing.CFrame = root.CFrame * folded
-		local weld = Instance.new("Weld")
-		weld.Part0 = root
-		weld.Part1 = wing
-		weld.C0 = folded
-		weld.Parent = wing
-		Clock.tween(weld, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { C0 = spread })
-		if not simple then
-			local e = Instance.new("ParticleEmitter")
-			e.Color = ColorSequence.new(color)
-			e.LightEmission = 1
-			e.Rate = 10
-			e.Lifetime = NumberRange.new(0.5, 0.9)
-			e.Speed = NumberRange.new(0.5, 1.5)
-			e.Acceleration = Vector3.new(0, -2, 0)
-			e.Size = NumberSequence.new(0.5, 0)
-			e.Transparency = NumberSequence.new(0.2, 1)
-			Textures.particle(e, "feather")
-			e.Parent = wing -- goes with the wing when the pool takes it back
-			Clock.track(e)
+		for _, one in images do
+			tween(one.image, 0.4, { ImageTransparency = 1 })
+			Pool.holderLater(one.holder, 0.45)
 		end
-		detachLater(wing, math.max(0.3, seconds))
 	end
 end
 
 -- S77: the Falcon (Scout). A bird circling over its hunter; `strike` flies to the target and back with a small claw
 -- slash and a burst, a dive starts high above the target, faster and bigger. Not a character: no collisions, no
 -- queries. Ends on `stop`, when the hunter's model leaves, or when `keep` runs out (no event from the server).
--- Owner 2026-12-08 ("nie kwadraty"): the bird is made of light, no longer a block with two wedge wings (falconLight);
+-- Owner 2026-12-08 ("nie kwadraty"): the bird is drawn by beams, no longer a block with two wedge wings (falconLight);
 -- the skills window's preview (a ViewportFrame draws no particles or trails) keeps the three plain parts.
 export type Falcon = {
 	keep: (seconds: number) -> (),
@@ -3153,24 +2832,31 @@ local FALCON_HEIGHT = 8
 local FALCON_SPEED = 1.4 -- rad/s around the hunter
 local FALCON_FLAP = math.rad(25)
 local FALCON_REACH = 0.06 -- S115: seconds from beside the target to it (the damage came with the event)
-local FALCON_SPAN = 1.7 -- the bird of light: studs from the body to a wingtip
+local FALCON_SPAN = 2.1 -- the drawn bird: studs from the body to a wingtip (about 3.5 across in flight)
+local FALCON_RISE = 0.45 -- seconds a new bird climbs from its hunter to the circle
+local FALCON_HATCH = 0.14 -- of these it is still hidden in the light of the cast
+local FALCON_RAKE = 0.18 -- seconds it hangs over the prey with its wings up after the blow
 local FALCON_LIGHT_FLAP = math.rad(40) -- its wingbeat, up and down
 local FALCON_BEAT = 9 -- rad/s of the wingbeat (the parts' bird: 12)
 
 type Leg = { from: Vector3, to: () -> Vector3?, start: number, dur: number, done: (() -> ())? }
 
--- How the bird is drawn: `place` puts it at `frame` with its wings at `flap` (radians, + up), `release` takes it down.
-type FalconLook = { place: (frame: CFrame, flap: number) -> (), release: () -> () }
+-- How the bird is drawn: `place` puts it at `frame` with its wings at `flap` (radians, + up), `shown` 0..1; `release` takes
+-- it down.
+type FalconLook = { place: (frame: CFrame, flap: number, shown: number) -> (), release: () -> () }
 
--- Owner 2026-12-08: the bird of light. One invisible carrier with a glowing body (the glow texture locked to it), two
--- wings drawn by trails from the shoulder to the beating wingtip (as it flies they sweep a wing of light), a tail
--- streak and, near the camera, a few feathers shed as it goes; once released its light goes out and the last feathers
--- drift down before the carrier goes. Nil in a viewport or without the textures (the parts' bird then).
+-- The bird (2026-12-23, a white dot from the game's camera before): a dark falcon with light in it. Two sickle wings swept
+-- back to a point, a body from the fanned tail to the pale head, all drawn by beams on one invisible carrier: the wide dark
+-- ones keep the outline readable on grass and on the sky, the narrow warm ones light it from inside (left out when
+-- `simple`). A faint halo and, near the camera, a few feathers shed as it goes. Once released it fades at once and the last
+-- feathers drift down before the carrier goes. Nil in a viewport or without the textures (the parts' bird then).
 local function falconLight(color: Color3, simple: boolean): FalconLook?
-	if Pool.inViewport() or not Textures.id("glow") or not Textures.id("trailSoft") then
+	if Pool.inViewport() or not Textures.id("glow") then
 		return nil
 	end
 	local white = Color3.new(1, 1, 1)
+	local dark = color:Lerp(Color3.fromHex("#2A1C10"), 0.8)
+	local lit = color:Lerp(Color3.fromHex("#FFD070"), 0.65)
 	local body = Instance.new("Part")
 	body.Name = "VaelthornFalcon"
 	body.Anchored = true
@@ -3181,49 +2867,84 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 	body.Transparency = 1
 	body.Size = Vector3.new(0.3, 0.3, 0.3)
 	local core = Instance.new("ParticleEmitter")
-	core.Rate = if simple then 14 else 34
-	core.Lifetime = NumberRange.new(0.12, 0.22)
+	core.Rate = if simple then 5 else 10
+	core.Lifetime = NumberRange.new(0.25, 0.35)
 	core.Speed = NumberRange.new(0, 0)
 	core.LockedToPart = true
-	core.Size = NumberSequence.new({ kp(0, 1.25), kp(1, 0.45) })
-	core.Transparency = NumberSequence.new({ kp(0, 0.2), kp(1, 1) })
-	core.Color = ColorSequence.new(color:Lerp(white, 0.6), color)
-	core.Rotation = NumberRange.new(0, 360)
+	core.Size = NumberSequence.new({ kp(0, 2.6), kp(1, 3.6) })
+	core.Transparency = NumberSequence.new({ kp(0, 1), kp(0.4, 0.75), kp(1, 1) })
+	core.Color = ColorSequence.new(lit)
 	Textures.particle(core, "glow")
-	core.LightEmission = 1
+	core.LightEmission = 0.4
 	core.LightInfluence = 0
+	core.ZOffset = -1.5
 	core.Parent = body
 	Clock.track(core)
-	local trails: { Trail } = {}
-	local function trail(a: Vector3, b: Vector3, life: number, alpha: number): Attachment
+
+	local beams: { Beam } = {}
+	local function feather(
+		from: Color3,
+		to: Color3,
+		w0: number,
+		w1: number,
+		emission: number,
+		z: number
+	): (Attachment, Attachment)
 		local a0 = Instance.new("Attachment")
-		a0.Position = a
 		a0.Parent = body
 		local a1 = Instance.new("Attachment")
-		a1.Position = b
 		a1.Parent = body
-		local t = Instance.new("Trail")
-		t.Attachment0 = a0
-		t.Attachment1 = a1
-		t.FaceCamera = false
-		t.Lifetime = life
-		t.MinLength = 0.02
-		t.LightEmission = 1
-		t.LightInfluence = 0
-		t.Color = ColorSequence.new(color:Lerp(white, 0.45), color)
-		t.Transparency = NumberSequence.new({ kp(0, alpha), kp(0.45, 0.55 + alpha * 0.4), kp(1, 1) })
-		t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, 0.35) })
-		Textures.trail(t, "trailSoft")
-		t.Parent = body
-		Clock.track(t)
-		table.insert(trails, t)
-		return a1
+		local b = Instance.new("Beam")
+		b.Attachment0 = a0
+		b.Attachment1 = a1
+		b.FaceCamera = true
+		b.Width0 = w0
+		b.Width1 = w1
+		b.Segments = if simple then 6 else 10
+		b.Color = ColorSequence.new(from, to)
+		b.Transparency = NumberSequence.new(0)
+		b.LightEmission = emission
+		b.LightInfluence = 0
+		b.Brightness = 1.1
+		b.ZOffset = z
+		b.Parent = body
+		table.insert(beams, b)
+		return a0, a1
 	end
-	local tips: { Attachment } = {}
+	type Wing = { side: number, inset: number, a0: Attachment, a1: Attachment }
+	local wings: { Wing } = {}
 	for side = -1, 1, 2 do
-		table.insert(tips, trail(Vector3.new(side * 0.2, 0, 0.1), Vector3.new(side * FALCON_SPAN, 0, 0.35), 0.24, 0.1))
+		local a0, a1 = feather(dark, dark, 1.05, 0.12, 0, 0)
+		table.insert(wings, { side = side, inset = 0, a0 = a0, a1 = a1 })
+		if not simple then
+			local l0, l1 = feather(lit:Lerp(white, 0.3), color, 0.32, 0.05, 0.3, 0.15)
+			table.insert(wings, { side = side, inset = 0.3, a0 = l0, a1 = l1 })
+		end
 	end
-	trail(Vector3.new(-0.16, 0, 0.45), Vector3.new(0.16, 0, 0.45), 0.32, 0.35) -- the tail
+	local tail, head = feather(dark, dark:Lerp(lit, 0.75), 0.66, 0.46, 0, 0.25)
+	tail.CFrame = CFrame.fromMatrix(Vector3.new(0, 0, 1.35), -Vector3.zAxis, Vector3.yAxis)
+	head.CFrame = CFrame.fromMatrix(Vector3.new(0, 0.05, -0.95), -Vector3.zAxis, Vector3.yAxis)
+	-- the wing leaves the body forward and out and ends swept back
+	local function pose(wing: Wing, flap: number)
+		local side = wing.side
+		local c, up = math.cos(flap), math.sin(flap)
+		local reach = FALCON_SPAN - wing.inset
+		local out = Vector3.new(side * c, up, 0)
+		local lift = Vector3.new(-side * up, c, 0)
+		local d0 = (out - Vector3.zAxis * 0.75).Unit
+		local d1 = (out * 0.75 + Vector3.zAxis - lift * 0.25).Unit
+		wing.a0.CFrame = CFrame.fromMatrix(Vector3.new(side * 0.1, 0.05, -0.1), d0, lift)
+		wing.a1.CFrame = CFrame.fromMatrix(out * reach + Vector3.zAxis * 0.55, d1, d1:Cross(out).Unit)
+	end
+	for i, b in beams do
+		local bend = if i == #beams then 0 else FALCON_SPAN * 0.42
+		b.CurveSize0 = bend
+		b.CurveSize1 = bend
+	end
+	for _, wing in wings do
+		pose(wing, 0)
+	end
+
 	local feathers: ParticleEmitter? = nil
 	if not simple and Textures.id("feather") then
 		local f = Instance.new("ParticleEmitter")
@@ -3233,13 +2954,13 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 		f.SpreadAngle = Vector2.new(180, 180)
 		f.Acceleration = Vector3.new(0, -3, 0)
 		f.Drag = 1
-		f.Size = NumberSequence.new({ kp(0, 0.4), kp(1, 0.3) })
+		f.Size = NumberSequence.new({ kp(0, 0.8), kp(1, 0.6) })
 		f.Transparency = NumberSequence.new({ kp(0, 0.1), kp(0.7, 0.3), kp(1, 1) })
 		f.Rotation = NumberRange.new(0, 360)
 		f.RotSpeed = NumberRange.new(-120, 120)
-		f.Color = ColorSequence.new(color:Lerp(white, 0.55))
+		f.Color = ColorSequence.new(color:Lerp(white, 0.35))
 		Textures.particle(f, "feather")
-		f.LightEmission = 0.3
+		f.LightEmission = 0.2
 		f.Parent = body
 		Clock.track(f)
 		feathers = f
@@ -3247,13 +2968,16 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 	body.Parent = Pool.folder()
 	local released = false
 	return {
-		place = function(frame: CFrame, flap: number)
+		place = function(frame: CFrame, flap: number, shown: number)
 			body.CFrame = frame
-			local c, up = math.cos(flap), math.sin(flap)
-			for i, tip in tips do
-				local side = if i == 1 then -1 else 1
-				tip.Position = Vector3.new(side * FALCON_SPAN * c, FALCON_SPAN * up, 0.35)
+			for _, wing in wings do
+				pose(wing, flap)
 			end
+			for _, b in beams do
+				b.Enabled = shown > 0
+				b.Transparency = NumberSequence.new(1 - math.clamp(shown, 0, 1))
+			end
+			core.Enabled = shown > 0
 		end,
 		release = function()
 			if released then
@@ -3261,8 +2985,8 @@ local function falconLight(color: Color3, simple: boolean): FalconLook?
 			end
 			released = true
 			core.Enabled = false
-			for _, t in trails do
-				t.Enabled = false
+			for _, b in beams do
+				b.Enabled = false
 			end
 			if feathers then
 				feathers.Enabled = false
@@ -3294,7 +3018,9 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 	local legs: { Leg } = {}
 	local leaving: { from: Vector3, start: number }? = nil
 	local finished = false
-	local position = centre(caster) + Vector3.new(FALCON_RADIUS, FALCON_HEIGHT, 0)
+	local position = centre(caster) + Vector3.new(0.5, 3, 0)
+	local struck = -10 -- when it last reached a prey
+	local hatched = false -- (a strike shows it at once)
 	local heading = Vector3.new(0, 0, -1)
 	local connection: RBXScriptConnection? = nil
 
@@ -3304,6 +3030,18 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 		end
 		local a = (t - born) * FALCON_SPEED
 		return centre(caster) + Vector3.new(math.cos(a) * FALCON_RADIUS, FALCON_HEIGHT, math.sin(a) * FALCON_RADIUS)
+	end
+
+	if lightBird then
+		-- up from the hunter's raised hand
+		table.insert(legs, {
+			from = position,
+			to = function(): Vector3?
+				return circlePoint(born + FALCON_RISE)
+			end,
+			start = born,
+			dur = FALCON_RISE,
+		})
 	end
 
 	local function release()
@@ -3337,7 +3075,14 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 		local ahead = if heading.Magnitude > 0.01 then heading.Unit else Vector3.new(0, 0, -1)
 		local frame = CFrame.lookAt(position, position + ahead)
 		if lightBird then
-			lightBird.place(frame, FALCON_LIGHT_FLAP * math.sin(FALCON_BEAT * t))
+			-- over the prey its wings stand up, braking; else it beats them, never deep below the level
+			local braking = 1 - math.clamp((t - struck - FALCON_RAKE) / 0.1, 0, 1)
+			local flap = FALCON_LIGHT_FLAP * (0.25 + 0.75 * math.sin(FALCON_BEAT * t))
+			local shown = if hatched then 1 else (t - born - FALCON_HATCH) / 0.06
+			if leaving then
+				shown = 1 - (t - leaving.start - 0.2) / 0.2
+			end
+			lightBird.place(frame, flap + (math.rad(48) - flap) * braking, shown)
 			return
 		end
 		if body then
@@ -3416,6 +3161,8 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 			end
 			local now = Clock.now()
 			table.clear(legs)
+			hatched = true
+			struck = now
 			local start = position
 			-- S115: the server deals the damage with the event and the controller flashes the core then; the bird
 			-- appears right by the target (a dive just above it) and reaches it within FALCON_REACH, its claws a trail
@@ -3458,6 +3205,18 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 					end
 				end,
 			})
+			if lightBird then
+				-- it hangs there, claws in, lifting a little
+				table.insert(legs, {
+					from = start,
+					to = function(): Vector3?
+						local hit = at()
+						return if hit then hit + Vector3.new(0, 1.6, 0) else nil
+					end,
+					start = now,
+					dur = FALCON_RAKE,
+				})
+			end
 			table.insert(legs, {
 				from = start,
 				to = function(): Vector3?
@@ -3466,6 +3225,10 @@ function Library.falcon(caster: Model, color: Color3, simple: boolean): Falcon?
 				start = now,
 				dur = 0.35,
 			})
+			if hitAt then
+				heading = hitAt - start
+			end
+			place(now) -- on the blow's own frame
 		end,
 		stop = leave,
 		alive = function(): boolean
@@ -3597,7 +3360,7 @@ end
 -- Helpers for the controller
 Library.flat = flat
 
--- Shared building blocks for the piece modules next to this one (Vfx/Wk*, Vfx/Lm*): the same pooled holders, budgets,
+-- Shared building blocks for the modules next to this one (Vfx/SgKit, WkFx, LmKit, Juice, StatusAura): the same pooled holders, budgets,
 -- clock and fallbacks as the pieces above, so a new piece never builds its own emitter or light.
 Library.kit = {
 	burstFrom = burstFrom,

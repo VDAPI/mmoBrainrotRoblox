@@ -95,7 +95,9 @@ end
 -- The skeleton of `model`'s role map on its dump (`source`: another dump of the model, e.g. its `_v2`).
 function QuadRigFk.skeleton(model: string, scale: number?, source: string?): (QuadPose.Skeleton?, Dump)
 	local dump = QuadRigFk.load(source or model, scale)
-	local rig = QuadRigs.get(model)
+	local rig = QuadRigs.find(model, function(name: string): boolean -- the map the game would take for these bones
+		return dump.bones[name] ~= nil
+	end)
 	return if rig then QuadPose.skeleton(dump.bones, rig) else nil, dump
 end
 
