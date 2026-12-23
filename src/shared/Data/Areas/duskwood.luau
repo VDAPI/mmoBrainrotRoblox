@@ -52,6 +52,15 @@ local SITES: { [string]: Site } = {
 	cryptGate = { x = 768, z = 0, rot = 90 }, -- monumental gate carved in the rock over the Crypt
 	blackFall = { x = 612, z = -142, rot = 270 }, -- black waterfall of the Black Stream
 	batRoost = { x = 616, z = -40, rot = 270 }, -- overhang with bat nests in the wall
+	-- prepared: bat_cliffs
+	-- 2026-12-23 (prepared): Klify Nietoperzy (Data/WorldModels bat_cliffs): the bowl's middle, its arch to the south-west
+	batCliffs = { x = 738, z = -120, rot = 160 },
+	-- prepared: bear_hollow
+	-- 2026-12-23 (prepared): Gawra Czarnych (Data/WorldModels bear_hollow): the gorge's blind end, open to the north-east
+	bearHollow = { x = -736, z = 745.6, rot = 301.5 },
+	-- prepared: rotting_grove
+	-- 2026-12-23 (prepared): Zgniły Gaj (Data/WorldModels rotting_grove): the grove's floor, its arches to the north
+	rottingGrove = { x = 205, z = 622, rot = 15 },
 }
 
 -- S103: a point given in a site's local frame (same formula as Logic/WorldGen/Kit.toWorld; tests compare them).
@@ -193,7 +202,8 @@ local STREAMS: { Types.Stream } = {
 	{
 		-- on the Blood Cliffs plateau to the lip of the black waterfall
 		id = "blackStreamHead",
-		points = { 700, -176, 664, -158, 618, -142 },
+		-- (2026-12-23, prepared: from the plateau's north side, off the bat cliffs' model; 700,-176 / 664,-158 before)
+		points = { 672, -200, 650, -170, 618, -142 },
 		widths = { 3, 4, 5 },
 		bank = 3,
 		depth = 1.2,
@@ -267,6 +277,12 @@ local data: Types.MapAreas = {
 		{ points = { -480, 20, -452, -150, -420, -400, -420, -718 }, width = 8, material = "Ground" }, -- Wolf Den
 		{ points = { -170, -200, 30, -300, 116, -470, 176, -720 }, width = 8, material = "Ground" }, -- the barrow
 		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into Bear Hollow
+		-- prepared: bat_cliffs
+		-- 2026-12-23 (prepared): from the main road up to the bat cliffs' arch (Data/WorldModels bat_cliffs)
+		{ points = { 696, 0, 707, -35, 714, -54 }, width = 10, material = "Ground" },
+		-- prepared: rotting_grove
+		-- 2026-12-23 (prepared): a narrow path from the Elder Tree's hollow to the rotting grove (rotting_grove)
+		{ points = { 22, 488, 60, 470, 150, 500, 188, 558 }, width = 6, material = "Ground" },
 	},
 	lakes = {
 		{ x = 604, z = 566, r = 42 }, -- open water of the Troll Swamp (jetty, sunken tower)
@@ -311,6 +327,12 @@ local data: Types.MapAreas = {
 		{ x = SITES.hangingTree.x, z = SITES.hangingTree.z, r = 22 },
 		{ x = SITES.cryptGate.x, z = SITES.cryptGate.z, r = 30 },
 		{ x = SITES.blackFall.x, z = SITES.blackFall.z, r = 26 },
+		-- prepared: bat_cliffs
+		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 87 }, -- 2026-12-23 (prepared): the bat cliffs' spires
+		-- prepared: bear_hollow
+		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 87 }, -- 2026-12-23 (prepared): the bears' gully
+		-- prepared: rotting_grove
+		{ x = SITES.rottingGrove.x, z = SITES.rottingGrove.z, r = 86 }, -- 2026-12-23 (prepared): the rotting grove
 	},
 	caves = {
 		{ cave = "duskwood_den", x = -420, z = -745, rot = 180 },

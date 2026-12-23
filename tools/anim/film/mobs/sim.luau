@@ -731,6 +731,7 @@ for a = 4, #process.args do
 		local frames = {}
 		local travel, yaw = 0, 0
 		local last = nil
+		local shifted: { of: any, run: any } = { of = nil, run = nil }
 		local n = math.floor((SETTLE + length) / dt)
 		local every = math.max(1, math.floor(60 / fps + 0.5))
 		for f = 0, n do
@@ -742,8 +743,12 @@ for a = 4, #process.args do
 			i.snap = f == 0
 			i.serverNow = clockNow
 			if i.action then
-				i.action = table.clone(i.action)
-				i.action.start += 100
+				-- one table for the whole action, as the controllers keep it (QuadMotion fades by its identity)
+				if shifted.of ~= i.action then
+					shifted.of, shifted.run = i.action, table.clone(i.action)
+					shifted.run.start += 100
+				end
+				i.action = shifted.run
 			end
 			if i.hitAt then
 				i.hitAt += 100

@@ -436,6 +436,11 @@ local function buy(player: Player, key: string, amount: number): (boolean, strin
 		table.insert(items, item)
 	elseif offer.kind ~= "dye" or not offer.id or not Cosmetics.get(offer.id) then
 		return false, "error.badRequest"
+	else
+		local refusal = CosmeticService.DyeRefusal(player, offer.id)
+		if refusal then
+			return false, refusal
+		end
 	end
 	if #items > 0 and not InventoryService.CanFit(player, items) then
 		return false, "inventory.full"

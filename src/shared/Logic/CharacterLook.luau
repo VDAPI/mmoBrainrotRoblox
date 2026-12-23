@@ -562,6 +562,17 @@ function CharacterLook.outfitOf(account: any, classId: string?): string?
 	return def.id
 end
 
+-- The body B look (Data/OutfitsB id) of the outfit `outfitId` on class `classId` (nil or not allowed = the class's own
+-- outfit); nil for a look of the kits, which every dye recolours.
+function CharacterLook.bodyBOf(outfitId: string?, classId: string?): string?
+	local def = if outfitId then Cosmetics.get(outfitId) else nil
+	if def and def.kind == "outfit" and CharacterLook.allowed(def, classId) then
+		return if def.outfit then def.outfit.bodyB else nil
+	end
+	local classLook = if classId then ClassLooks.get(classId) else nil
+	return if classLook then classLook.outfit.bodyB else nil
+end
+
 -- Catalog clothing 2026-11-01: a catalog item as a description wears it (Enum.AccessoryType name; `order` = the
 -- layering order of a layered type, nil for a rigid one).
 export type CatalogPiece = { id: number, type: string, layered: boolean, order: number? }

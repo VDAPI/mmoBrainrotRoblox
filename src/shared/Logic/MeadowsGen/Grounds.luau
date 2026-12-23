@@ -69,8 +69,8 @@ Grounds.SCENES = {
 		scene("clover", 3, 6, "area"),
 	},
 	meadows_wolfhills = {
-		scene("howlTree", 5, 1, "high"),
-		scene("den", 6, 2, "route"),
+		-- (the lone howling tree stands in the Wolves' Lair: Data/WorldModels wolf_den, with its own dens)
+		scene("den", 6, 1, "route"),
 		scene("boneHeap", 4, 7, "route"),
 	},
 	meadows_toadmire = {

@@ -60,6 +60,16 @@ local flats: { Flat } = {
 	site("goblinCamp", 56, 30),
 	site("hunterCamp", 15, 14),
 	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
+	-- prepared: wolf_den
+	site("wolfTor", 66, 24, 14), -- the Wolves' Lair (Data/WorldModels wolf_den): the knoll's top cut, its tor stands there
+	-- prepared: bear_ravine
+	{ x = 590, z = 284, r = 10, blend = 12 }, -- the ravine's respawn point, out before the Bears' Ravine (bear_ravine)
+	-- prepared: toad_mire
+	site("toadHall", 64, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
+	-- prepared: old_oakwood
+	site("wallow", 66, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
+	-- prepared: rabbit_glade
+	site("rabbitHill", 66, 24), -- the Rabbits' Glade (Data/WorldModels rabbit_glade)
 }
 for _, s in assert(Areas.npcSpots, "meadows npc spots") do
 	-- R13: a spot on a big site's flat keeps that flat's level (the farmer in the meadow farm model's yard: its own
@@ -193,10 +203,12 @@ local rim = {
 local MAP_HALF = 1008 -- Data/Maps meadows size / 2
 local SEAM_RUN = 52
 local BASE_RAMPS: { Ramp } = {
-	{ w = 9, pts = { { 676, 346 }, { 640, 336, 15 }, { 600, 326, 9.5 }, { 556, 316, 4.6 }, { 522, 300 } } },
+	{ w = 9, pts = { { 670, 354 }, { 640, 336, 15 }, { 600, 326, 9.5 }, { 556, 316, 4.6 }, { 522, 300 } } },
 	-- R13: from the bandit road down to the old quarry's floor before its mouth, where the model's own road starts
 	-- (Data/WorldModels old_quarry, Blender (-1, -68)); the two ramps round the old pit's terraces went with them
 	{ w = 9, pts = { { 428, -126 }, { 454, -124, -6 }, { 484, -121, -12.5 } } },
+	-- the dry causeway from the Toadmire's arrival to the Toads' Mire (Data/WorldModels toad_mire: its way in)
+	{ w = 9, pts = { { -456, 632 }, { -438, 634, 0.3 }, { -400, 636, 0 } } },
 }
 
 export type Variant = {
@@ -313,7 +325,7 @@ return table.freeze({
 	hills = {
 		-- Wolf Hills: the ridge with the stone circle, a southern knoll, smaller hills
 		{ x = -340, z = -150, rx = 66, rz = 150, rot = 8, h = 15, flat = 0.22 },
-		{ x = -355, z = 205, rx = 70, rz = 86, rot = -10, h = 10, flat = 0.1 },
+		{ x = -355, z = 205, rx = 70, rz = 86, rot = -10, h = 5, flat = 0.1 },
 		{ x = -425, z = -275, rx = 46, rz = 40, rot = 0, h = 7, flat = 0 },
 		{ x = -290, z = -290, rx = 34, rz = 30, rot = 0, h = 5, flat = 0 },
 		{ x = -420, z = 120, rx = 40, rz = 50, rot = 0, h = 6, flat = 0 },

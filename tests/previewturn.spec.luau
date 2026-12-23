@@ -214,6 +214,44 @@ describe("PreviewFxPlan", function()
 	end)
 end)
 
+describe("PreviewOrbit.stand (the wardrobe's figure, mock-up R03)", function()
+	local fov = math.rad(40)
+	-- the frame's edges at the figure's depth
+	local function frame(top: number, half: number, aspect: number, whole: boolean?): (number, number, number)
+		local y, distance = PreviewOrbit.stand(top, half, fov, aspect, whole)
+		local reach = distance * math.tan(fov / 2)
+		return y - reach, y + reach, reach * aspect
+	end
+
+	it("keeps the whole figure, its dais and its sides in the frame, whatever the frame's shape", function()
+		for _, aspect in { 0.5, 0.79, 1.4 } do
+			for _, half in { 2.1, 3.7 } do
+				local low, high, side = frame(2.6, half, aspect)
+				expect(low <= PreviewOrbit.SOLE).toBe(true)
+				expect(high >= PreviewOrbit.HEAD - 1e-6).toBe(true)
+				expect(side >= half - 1e-6).toBe(true)
+			end
+		end
+	end)
+
+	it("moves back for a high headgear, never for a staff over it", function()
+		local _, plain = PreviewOrbit.stand(2.5, 1, fov, 0.79)
+		local _, horned = PreviewOrbit.stand(3.4, 1, fov, 0.79)
+		local _, staff = PreviewOrbit.stand(9, 1, fov, 0.79)
+		expect(horned > plain).toBe(true)
+		local _, most = PreviewOrbit.stand(PreviewOrbit.TOP_MAX, 1, fov, 0.79)
+		expect(staff).toBeNear(most)
+	end)
+
+	it("a mount fills the frame by its own height, low or high", function()
+		local _, low = PreviewOrbit.stand(1, 1, fov, 1, true)
+		local _, figure = PreviewOrbit.stand(1, 1, fov, 1)
+		expect(low < figure).toBe(true)
+		local _, high = frame(6, 1, 1, true)
+		expect(high >= 6).toBe(true)
+	end)
+end)
+
 describe("CosmeticStyles in the world", function()
 	it("the effects in the world and in the preview are built from it", function()
 		for _, path in { "src/shared/Util/CosmeticLook.luau", "src/client/Vfx/PreviewFx.luau" } do

@@ -18307,3 +18307,24 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   ciosy `target = "self"` (Wir ostrzy, pierścienie, Uderzenie skrzydeł, Tąpnięcie) nigdy nie padały (`Boss.targetsFor`
   zwracało `{ nil }`), teraz `BossMechanics.aimPoints`. Walki są przez to trudniejsze, zgodnie z modelem balansu.
 - `Monster.haste` (osobno od `speedFactor`), `Monster.arenaFighters` (boss lochu nie wraca z pełnym HP, póki ktoś walczy).
+
+## 2026-12-23 miasto R18: mury oporowe
+- Sztuka `art/zespol/miasto/mur-oporowy/` (`build.py`, GLB v3, `WPISY.md`); `tools/kit/town_models.py` KIT →
+  `Data/KitColors`; `Data/Kit` (`retain`).
+- `Logic/TownGen/Structures`: `retainSlot`, `retainPosts`, `retainSteps`, `onWay`, `retaining`. Reszta miasta bez zmian.
+- Paczka `art/zespol/miasto/do_importu/` (7 GLB + `CO-WGRAC-miasto-R18.txt`); do importu stoją bryły generatora. Testy:
+  `townwall.spec`. Bez Studio.
+
+## 2026-12-23 postac: blokada barwników na strojach B (R11)
+- `CharacterLook.bodyBOf`, `BodyB.takesDye`, `CosmeticService.DyeRefusal` (pytają: `equip`, `PremiumShopService`,
+  `WanderingMerchantService`, `HuntShopService`), `Wardrobe` (zdanie na karcie, przyciski wyłączone, linia przymiarki),
+  Localization. Test `outfitdyes.spec`.
+
+## 2026-12-23 postac: nowe okno garderoby (R03)
+- `UI/Screens/Wardrobe.luau` (1843 linie) podzielone na `Wardrobe/`: `init`, `Model`, `Depts`, `Pills`, `Preview`, `Shelf`, `Picked`,
+  `Sets`, `Obtain`. Nowe: `Components/LookTile`, `Logic/WardrobeShelf`, `GearLayout.wardrobe` (od nowa), `WindowFrame.WARDROBE` i
+  `zoom`, `PreviewOrbit.stand`. `Window` i `WindowManager`: części okna `Title`, `Corner`, `Scene`, `Zoom`; `Wood.board`: `Left`,
+  `Shade`; `Motion.scale`: `zoom`.
+- `Data/Cosmetics` grupy: Efekty osobno (aury, światła, ślady, broń, awans). Localization: podpisy `cosmetic.<id>.sign`, krótkie nazwy
+  `.short`, stany, źródła; usunięte 15 nieużywanych kluczy `wardrobe.*` i pomoc „(?)” okna (jest pod (i) karty).
+- Testy: nowy `wardrobeshelf.spec`; `gearlayout`, `uiframe` (zoom), `previewturn` (kadr), `textcaps`. Źródła makiet: `tools/postac/okno/`.

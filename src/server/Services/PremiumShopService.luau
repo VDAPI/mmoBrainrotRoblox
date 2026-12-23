@@ -277,6 +277,10 @@ local function buyCosmetic(player: Player, id: string, expected: number?): (bool
 	if not ok then
 		return false, err
 	end
+	local refusal = CosmeticService.DyeRefusal(player, id)
+	if refusal then
+		return false, refusal
+	end
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, price, id, `cosmetic_{def.kind}`)
 	PlayerStateService.Set(player, { "account", if def.kind == "pet" then "pets" else "cosmetics", "owned", id }, true)

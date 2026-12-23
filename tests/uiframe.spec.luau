@@ -408,6 +408,29 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 		T.expect(service).toEqual({ x = (560 + 720 + 12) / 2 - 360, y = 0 })
 	end)
 
+	T.it("the wardrobe grows on a small PC screen: 85% of its height, never over its own size", function()
+		-- docs/zespol/postac/OKNO.md: screen, UI scale, the scale it is drawn at
+		for _, case in
+			{
+				{ 1024, 576, 0.6, 0.68 },
+				{ 1280, 720, 0.667, 0.85 },
+				{ 1366, 768, 0.711, 0.907 },
+				{ 1600, 900, 0.833, 1 },
+				{ 1920, 1080, 1, 1 },
+				{ 2560, 1440, 1.333, 1.333 },
+			}
+		do
+			local w, h, k, want = case[1], case[2], case[3], case[4]
+			local drawn = WindowFrame.zoom(w, h, k) * k
+			T.expect(drawn).toBeNear(want, 0.002)
+			T.expect({ w, WindowFrame.WARDROBE.w * drawn <= w, WindowFrame.WARDROBE.h * drawn <= h })
+				.toEqual({ w, true, true })
+		end
+		local source = fs.readFile("src/client/Controllers/PremiumController.luau")
+		local size = `size = Vector2.new({WindowFrame.WARDROBE.w}, {WindowFrame.WARDROBE.h})`
+		T.expect(string.find(source, size, 1, true) ~= nil).toBe(true)
+	end)
+
 	T.it("gives a phone a 44-px title bar with a 52 x 44 ✕ and keeps a pinned footer under the body", function()
 		local phones = 0
 		for _, screen in screens() do

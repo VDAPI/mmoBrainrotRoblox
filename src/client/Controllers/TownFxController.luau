@@ -65,7 +65,13 @@ type Original = { color: Color3, material: Enum.Material }
 
 local flags: { [BasePart]: { base: CFrame, phase: number } } = {}
 -- Rotating groups by Build name and kind ("wheel" / "sail"): axle base frame and member offsets from it.
-type Spinner = { axle: BasePart?, axleBase: CFrame?, members: { [BasePart]: { base: CFrame, offset: CFrame? } } }
+-- `speed`: radians a second when the axle names its own (attribute SpinSpeed, degrees: World/WorldModelWriter)
+type Spinner = {
+	axle: BasePart?,
+	axleBase: CFrame?,
+	speed: number?,
+	members: { [BasePart]: { base: CFrame, offset: CFrame? } },
+}
 local spinners: { [string]: Spinner } = {}
 local flickers: { [PointLight]: { base: number, phase: number } } = {}
 local shimmers: { [BasePart]: number } = {}
@@ -701,6 +707,8 @@ local function onAdded(instance: Instance)
 		local s = spinner(spinnerKey(buildName, if fx == "wheelAxle" then "wheel" else "sail"))
 		s.axle = part
 		s.axleBase = part.CFrame
+		local own = part:GetAttribute("SpinSpeed")
+		s.speed = if type(own) == "number" then math.rad(own) else nil
 		for _, member in s.members do
 			member.offset = nil
 		end
@@ -860,7 +868,7 @@ local function animate(now: number)
 		if not axleBase or (axleBase.Position - at).Magnitude > SPIN_RADIUS then
 			continue
 		end
-		local speed = if string.sub(key, 1, 5) == "wheel" then SPIN_SPEED.wheel else SPIN_SPEED.sail
+		local speed = s.speed or (if string.sub(key, 1, 5) == "wheel" then SPIN_SPEED.wheel else SPIN_SPEED.sail)
 		local turn = axleBase * CFrame.Angles(now * speed, 0, 0)
 		for part, member in s.members do
 			local offset = member.offset

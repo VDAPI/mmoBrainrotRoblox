@@ -4,6 +4,9 @@
 -- The model's own data (Data/WorldModels/Models/<name>.luau), Blender units and axes: x right, y back, z up, the
 -- front faces -Y; the origin is where the placement stands (Logic/ModelFrame turns it into the world).
 export type Light = { p: { number }, range: number, brightness: number, color: string, lamp: boolean }
+-- 2026-12-23: a turning group: the meshes named `prefix...` turn about the axis along Blender y through `p`, `speed`
+-- degrees a second (TownFxController; default the sails' own; negative turns the other way)
+export type Spin = { prefix: string, p: { number }, speed: number? }
 -- R05: a client effect at a Blender point (TownFxController: "smoke" a chimney's smoke in `color`, "fire" flames)
 export type Fx = { kind: string, p: { number }, color: string? }
 -- R05: one piece of a set (the outposts' gate, wagon, stable, board, signpost, campfire): its meshes are the template's
@@ -18,6 +21,10 @@ export type Piece = {
 	lights: { Light },
 	fx: { Fx }?,
 }
+-- 2026-12-23: the model's own ground mesh as heights (Blender z) at the grid points (x + i * step, y + j * step), row by
+-- row (`nx` points a row, false: no ground there). The terrain under the model is drawn along it (after the pads:
+-- Logic/WorldModels.reliefHeight), so a player walks the model's banks, mounds and pond beds on real ground.
+export type Relief = { x: number, y: number, step: number, nx: number, z: { number | boolean } }
 export type Geo = {
 	model: string, -- ReplicatedStorage.Assets.Kit.world.<model> (Import 3D, sorted by tools/studio/sort_imports)
 	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
@@ -32,8 +39,9 @@ export type Geo = {
 	-- climbable TrussPart (the old quarry's ladders and scaffold posts)
 	collide: { any },
 	lights: { Light }, -- lamp = true: a lantern, lit at night only (TownFxController "lamp", Util/LightBudget)
-	spin: { prefix: string, p: { number } }?, -- meshes turning about the axis along Blender y through `p` (sails)
+	spin: { Spin }?, -- meshes turning about an axis along Blender y (sails, mill wheels)
 	fx: { Fx }?,
+	relief: Relief?,
 	-- R05: a set's pieces (the template holds them all in the art's layout; each piece is placed on its own)
 	pieces: { [string]: Piece }?,
 	-- R05: the geometry of one piece (Logic/WorldModels.pieceGeo): only the meshes named `piece...` stay, the template
@@ -50,7 +58,9 @@ export type Ground = { samples: { { number } }?, water: boolean?, sink: number?,
 
 -- A terrain pad round the Blender point (x, y): the ground is set to `h` studs over the base within `rIn` and eases
 -- back into the existing ground by `rOut` (a knoll, a levelled foot, a bank under a ramp's end).
-export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, material: string }
+-- 2026-12-23 `keep`: the ground keeps the material it has (a road through a village's levelled green stays a road);
+-- `material` then only where nothing solid was found
+export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, material: string, keep: boolean? }
 
 -- R09: a hole cut into the terrain round the Blender point (x, y) (after the pads): an ellipse of the semi-axes rx, ry
 -- (or with `rect` the rectangle of those half-sizes) where the ground goes down to `depth` studs under the base,
@@ -76,7 +86,15 @@ export type Placement = {
 	id: string,
 	model: string,
 	map: string, -- the region it belongs to (Data/Maps id)
-	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp",
+	-- 2026-12-23 "hall": the inside of a tunnel way's hall under the mountains (`tunnel`), on the hall's floor (a fixed
+	-- `ground.y`: a ray from above meets the mountain); no pads, holes or clearing: the hall's own pits are cut by
+	-- World/TunnelWriter (Data/Terrain/Tunnels Hall.shafts)
+	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp" | "hall",
+	tunnel: string?, -- role "hall": the tunnel (Data/Terrain/Tunnels id) with the hall whose `model` this is
+	-- 2026-12-23: wired before the owner's rating (docs/zespol/swiat/PRZYGOTOWANE.md): its GLB waits in
+	-- art/zespol/swiat/<model>/import, not in do_importu; counted apart in tests/worldmodels.spec
+	-- (tests/fixtures/preparedModels), so each such model can be dropped alone; the mark goes when the model is accepted (tools/swiat/wydaj_przygotowane.py)
+	prepared: boolean?,
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,

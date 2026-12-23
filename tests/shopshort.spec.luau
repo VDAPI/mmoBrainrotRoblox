@@ -29,7 +29,6 @@ local SHORT: { [string]: string } = {
 	["shop.vendor.otherClass.short"] = "shop.vendor.otherClass",
 	["auction.sell.rules.short"] = "auction.sell.rules",
 	["worldboss.rewardCard.share.short"] = "worldboss.rewardCard.share",
-	["wardrobe.hint.short"] = "wardrobe.hint",
 	["wardrobe.transmog.hint.short"] = "wardrobe.transmog.hint",
 	["look.avatarOn.short"] = "look.avatarOn",
 }

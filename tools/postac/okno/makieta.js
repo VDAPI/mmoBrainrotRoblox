@@ -1,117 +1,129 @@
-// Wardrobe mock-ups: makieta.html?v=A|B&d=pc|tel&t=stroj|zwierzaki|wierzchowce|swiatla&l=pl|en&n=1 (n: notes, PC only)
+// Wardrobe mock-ups (OKNO.md): makieta.html?d=pc|pc1280|tel|tab&t=stroj|efekty|swiatla|zwierzaki|wierzchowce|tytuly|ramki|gesty|zestawy&l=pl|en
 (function () {
-var q = new URLSearchParams(location.search), V = q.get('v') || 'A', D = q.get('d') || 'pc', P = q.get('t') || 'stroj', L = q.get('l') || 'pl';
+var q = new URLSearchParams(location.search), D = q.get('d') || 'pc', P = q.get('t') || 'stroj', L = q.get('l') || 'pl';
 var tel = D === 'tel', i = L === 'en' ? 1 : 0, IC = '../../../art/zespol/hud/ikony/svg/A/';
-document.body.className = V + ' ' + D;
+document.body.className = tel ? 'tel' : D === 'tab' ? 'pc tbl' : D === 'pc1280' ? 'pc mal' : 'pc';
 document.documentElement.lang = L;
-function T(a) { return a[i]; }
+function T(a) { return typeof a === 'string' ? a : a[i]; }
 var S = {
   title: ['Garderoba', 'Wardrobe'], cats: [['Strój', 'Outfit'], ['Efekty', 'Effects'], ['Towarzysze', 'Companions'], ['Wyróżnienia', 'Marks'], ['Gesty', 'Gestures']],
-  sets: ['Zestawy', 'Looks'], wear: ['Załóż', 'Wear'], off: ['Zdejmij', 'Take off'], buy: ['Kup', 'Buy'], save: ['Zapisz obecny', 'Save current'],
-  worn: ['Założony', 'Worn'], wornPet: ['Przy tobie', 'With you'], soon: ['Wkrótce', 'Soon'], dyes: ['Barwienia: wkrótce', 'Dyes: soon'],
+  sets: ['Zestawy', 'Looks'], set: ['Zestaw', 'Look'], wear: ['Załóż', 'Wear'], off: ['Zdejmij', 'Take off'], buy: ['Kup', 'Buy'], play: ['Pokaż', 'Play'], save: ['Zapisz obecny', 'Save current'],
+  on: ['W użyciu', 'In use'], own: ['Masz', 'Owned'], empty: ['Pusty', 'Empty'], back: ['Wróć', 'Back'], shop: ['Smoczy Sklep', 'Dragon Shop'],
 };
 var lock = '<svg viewBox="0 0 16 16"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="#D9C39A" stroke-width="2"/><rect x="2.5" y="7" width="11" height="7.5" rx="1.6" fill="#D9C39A"/></svg>';
 var bag = '<svg viewBox="0 0 18 18"><path d="M3 6h12l1 10H2z" fill="#D9C39A"/><path d="M6 8V5a3 3 0 0 1 6 0v3" fill="none" stroke="#D9C39A" stroke-width="1.6"/></svg>';
 var check = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 4.8" fill="none" stroke="#10240B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var star = '<svg viewBox="0 0 16 16"><path d="M8 1.6l1.9 4.1 4.5.5-3.3 3 .9 4.4L8 11.4l-4 2.2.9-4.4-3.3-3 4.5-.5z" fill="#FFC56E"/></svg>';
 var rot = '<svg viewBox="0 0 24 24" fill="none" stroke="#F1E7D2" stroke-width="2.4" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2.4-5.3"/><path d="M8 2.6L7 7l4.4.7"/></svg>';
-function fmt(n) { return n >= 10000 ? String(n).replace(/(\d)(?=(\d{3})+$)/g, '$1 ') : String(n); }
-function gem(n, cls, old) { return '<span class="gemn ' + (cls || '') + '">' + (old ? '<s>' + old + '</s>' : '') + fmt(n) + '</span>'; }
-// state: w worn, o owned, number price, {off,p,old} the offer of the week, [pl,en] earned from, 's' soon
-function state(s, wornText) {
-  if (s === 'w') return '<div class="st wear">' + T(wornText || S.worn) + '</div>';
-  if (s === 'o') return '<div class="st own">' + check + '</div>';
-  if (s === 's') return '<div class="st soon">' + T(S.soon) + '</div>';
-  if (typeof s === 'number') return '<div class="st">' + gem(s) + '</div>';
-  if (s.off) return '<div class="off">−' + s.off + '%</div><div class="st">' + gem(s.p) + '</div>';
-  return '<div class="st earn">' + lock + T(s) + '</div>';
+function gem(n, cls) { return '<span class="gemn ' + (cls || '') + '">' + n + '</span>'; }
+// item: n the full name, t the tile's short one (cosmetic.<id>.short, only for names over 142 px at 15).
+// state: 'w' in use, 'o' owned, number price, {off,p,old} the offer of the week, [pl,en] where it is earned
+function sign(s) { return s === 'w' ? '<b class="sg w">' + star + '</b>' : s === 'o' ? '<b class="sg o">' + check + '</b>' : Array.isArray(s) ? '<b class="sg l">' + lock + '</b>' : ''; }
+function line(s) {
+  if (s === 'w') return '<span class="on">' + T(S.on) + '</span>';
+  if (s === 'o') return '<span class="own">' + T(S.own) + '</span>';
+  if (typeof s === 'number') return gem(s);
+  if (s.off) return gem(s.p) + '<em>−' + s.off + '%</em>'; // the old price stands by the Buy button
+  return T(s);
 }
-function tile(o, sel, wornText) {
-  var cls = 'tile' + (sel ? ' sel' : '') + (Array.isArray(o.s) ? ' locked' : '') + (o.s === 's' ? ' shade' : '');
-  return '<div class="' + cls + '" data-hit style="--c:' + (o.c || '#5B6A92') + '">' + (o.lights ? '<div class="lights">' + o.lights + '</div>' : '') +
-    (o.img ? '<img src="img/' + o.img + '.png" style="' + (o.css || '') + '">' : '') + state(o.s, wornText) + '<div class="nm' + (T(o.n).length > 18 ? ' long' : '') + '" data-fit>' + T(o.n) + '</div></div>';
+var ME = 'najemnik_polnocy';
+function bust(id, cls) { return '<img class="' + (cls || 'bust') + '" src="img/' + id + '_kaf.png">'; }
+function framed(f) { return '<div class="frm"><img src="img/' + f + '.png"><div>' + bust(ME) + '</div></div>'; }
+function pic(o) { return o.fig ? bust(o.fig) : o.frame ? framed(o.frame) : '<img class="' + (o.k || 'obj') + '" src="img/' + o.img + '.png">'; }
+function tile(o, sel) {
+  return '<div class="tile' + (sel ? ' sel' : '') + (Array.isArray(o.s) ? ' locked' : '') + '" data-hit style="--c:' + (o.c || '#5B6A92') + '"><div class="pic">' + pic(o) + sign(o.s) + '</div>' +
+    '<div class="bar"><div class="nm" data-fit>' + T(o.t || o.n) + '</div><div class="st" data-fit>' + line(o.s) + '</div></div></div>';
 }
-function glow(x, y, r, c) { return '<i style="left:' + x + '%;top:' + y + '%;width:' + r + 'px;height:' + r + 'px;background:radial-gradient(circle,#FFFDF0 0 8%,' + c + ' 22%,' + c + '55 45%,#0000 70%)"></i>'; }
-function ring(n, rx, ry, cx, cy, r, c, off) { var s = ''; for (var k = 0; k < n; k++) { var a = (k + (off || 0)) / n * 6.283; s += glow(cx + rx * Math.cos(a), cy + ry * Math.sin(a), r * (0.75 + 0.35 * Math.sin(a)), c); } return s; }
-
-var W = '#3E5FA8';
+var companions = [['Zwierzaki', 'Pets'], ['Wierzchowce', 'Mounts']], effects = [['Aury', 'Auras'], ['Światła', 'Lights'], ['Ślady', 'Trails'], ['Broń', 'Weapon'], ['Awans', 'Level-up']], marks = [['Tytuły', 'Titles'], ['Ramki', 'Frames']];
+var BUY = ['Smoczy Sklep, zostaje na zawsze', 'Dragon Shop, yours for good'];
 var pages = {
-  stroj: { cat: 0, kinds: [['Stroje', 'Outfits'], ['Wygląd broni', 'Weapon looks'], ['Rysy', 'Features']], kind: 0, filter: [['Moja klasa', 'My class'], ['Wszystkie', 'All']],
-    hero: 'rycerz_zmierzchu_34', pick: 1, info: 1,
+  stroj: { cat: 0, kinds: [['Stroje', 'Outfits'], ['Wygląd broni', 'Weapon looks'], ['Rysy', 'Features']], kind: 0, filter: [['Moja klasa', 'My class'], ['Wszystkie', 'All']], hero: 'rycerz_zmierzchu', pick: 1,
     items: [
-      { n: ['Strażnik Bramy', 'Gate Warden'], img: 'straznik_bramy_34', s: 'w', c: '#2F6E78' }, { n: ['Rycerz Zmierzchu', 'Dusk Knight'], img: 'rycerz_zmierzchu_34', s: 1300, c: '#5570B8' },
-      { n: ['Najemnik Północy', 'Northern Mercenary'], img: 'najemnik_polnocy_34', s: 'o', c: '#9A5B3A' }, { n: ['Żelazny Lord', 'Iron Lord'], img: 'zelazny_lord_34', s: { off: 30, p: 1050 }, c: '#8A3A44' },
-      { n: ['Mieszczanin', 'Townsman'], img: 'uczen_akademii_34', s: 's' }, { n: ['Szlachcic', 'Nobleman'], img: 'astrolog_34', s: 's' }, { n: ['Wędrowiec', 'Wanderer'], img: 'pielgrzym_34', s: 's' }, { n: ['Zimowe Święto', 'Winter Feast'], img: 'mag_szronu_34', s: 's' }],
-    name: ['Rycerz Zmierzchu', 'Dusk Knight'], sig: ['Mosiężna latarnia na łańcuchu, świeci w grze.', 'A brass lantern on a chain, it glows in the game.'],
-    src: ['Smoczy Sklep, zostaje na zawsze', 'Dragon Shop, yours for good'], srcTel: ['Smoczy Sklep', 'Dragon Shop'], price: 1300, btn: 'buy' },
-  zwierzaki: { cat: 2, kinds: [['Zwierzaki', 'Pets'], ['Wierzchowce', 'Mounts']], kind: 0, view: [['Z bliska', 'Close'], ['Przy tobie', 'With you']],
-    hero: 'pet_fox', heroCss: { Apc: 'height:auto;width:292px;bottom:-6px', Atel: 'height:auto;width:226px;bottom:36px;left:50%', Bpc: 'height:350px;bottom:162px', Btel: 'height:180px;bottom:114px' }, pick: 0, info: 1, worn: S.wornPet,
+      { n: ['Najemnik Północy', 'Northern Mercenary'], t: ['Najemnik Północy', 'Mercenary'], fig: 'najemnik_polnocy', s: 'w', c: '#9A5B3A' }, { n: ['Rycerz Zmierzchu', 'Dusk Knight'], fig: 'rycerz_zmierzchu', s: 1300, c: '#5570B8' },
+      { n: ['Strażnik Bramy', 'Gate Warden'], fig: 'straznik_bramy', s: 'o', c: '#2F6E78' }, { n: ['Żelazny Lord', 'Iron Lord'], fig: 'zelazny_lord', s: { off: 30, p: 1050 }, c: '#8A3A44' },
+      { n: ['Mieszczanin', 'Burgher'], fig: 'mieszczanin', s: 900, c: '#8E6A32' }, { n: ['Szlachcic', 'Nobleman'], fig: 'szlachcic', s: 900, c: '#6B5AA0' }, { n: ['Wędrowiec', 'Wanderer'], fig: 'wedrowiec', s: 900, c: '#A07A3A' }, { n: ['Zimowe Święto', 'Winter Feast'], fig: 'zimowe_swieto', s: ['Wydarzenie', 'Event'], c: '#4A8AA0' }],
+    name: ['Rycerz Zmierzchu', 'Dusk Knight'], sig: ['Mosiężna latarnia na łańcuchu, świeci w grze.', 'A brass lantern on a chain, it glows in the game.'], src: BUY, shop: 1, price: 1300 },
+  efekty: { cat: 1, kinds: effects, kind: 0, hero: ME, fx: 1, pick: 1,
     items: [
-      { n: ['Lisek', 'Fox'], img: 'pet_fox', s: 'w', c: '#C06A36' }, { n: ['Sowa', 'Owl'], img: 'pet_owl', s: 'o', c: '#8A6A4A' }, { n: ['Chart', 'Hound'], img: 'pet_hound', s: 'o', c: '#8A7A6A' }, { n: ['Smoczek', 'Little Dragon'], img: 'pet_dragon', s: 1200, c: '#3E8A4A' },
-      { n: ['Kotek', 'Cat'], img: 'pet_cat', s: 500, c: '#6A7088' }, { n: ['Żaba', 'Frog'], img: 'pet_frog', s: 400, c: '#5EA83A' }, { n: ['Kryształowy Duszek', 'Crystal Wisp'], img: 'pet_wisp', s: 900, c: '#5F9FD0' }, { n: ['Śnieżny Lis', 'Snow Fox'], img: 'pet_snowfox', s: ['Sezon 1', 'Season 1'], c: '#7FA8C8' }],
-    name: ['Lisek', 'Fox'], sig: ['Poz. 1: +3% złota · +1% łupu', 'Lv 1: +3% gold · +1% loot'], src: ['Należy do ciebie', 'Yours'], btn: 'off', more: ['Karm i rozwijaj ›', 'Feed and level up ›'] },
-  wierzchowce: { cat: 2, kinds: [['Zwierzaki', 'Pets'], ['Wierzchowce', 'Mounts']], kind: 1, mount: ['Gniady koń', 'Bay Horse'],
-    hero: 'mountskin_herald', heroCss: { Apc: 'height:330px;bottom:14px', Atel: 'height:232px;bottom:52px;left:50%', Bpc: 'height:430px;bottom:180px', Btel: 'height:206px;bottom:127px' }, pick: 2, info: 1,
+      { n: ['Aura Męstwa', 'Aura of Valour'], img: 'aura_valor', s: 'w' }, { n: ['Aura Żaru', 'Ember Aura'], img: 'aura_ember', s: { off: 30, p: 455 } }, { n: ['Mroźna Aura', 'Frost Aura'], img: 'aura_frost', s: 500 }, { n: ['Aura Cienia', 'Shadow Aura'], img: 'aura_shadow', s: 650 },
+      { n: ['Złota Aura', 'Golden Aura'], img: 'aura_gold', s: 500 }, { n: ['Mróz Praojca', 'Frost of the Forefather'], t: ['Mróz Praojca', "Forefather's Frost"], img: 'aura_ancestorfrost', s: ['Osiągnięcie', 'Achievement'] }, { n: ['Aura Zwycięzcy Sezonu', "Season Victor's Aura"], t: ['Zwycięzca Sezonu', 'Season Victor'], img: 'aura_arena_season', s: ['Arena', 'Arena'] }, { n: ['Serce Zimy', 'Heart of Winter'], img: 'aura_s1_winterheart', s: ['Sezon 1', 'Season 1'] }].map(function (o) { o.k = 'full'; return o; }),
+    name: ['Aura Żaru', 'Ember Aura'], sig: ['Płomienie u stóp i iskry wokół ciebie.', 'Flames at your feet and sparks around you.'], src: BUY, shop: 1, price: 455, old: 650 },
+  swiatla: { cat: 1, kinds: effects, kind: 1, hero: 'light_ogniki', view: '', pick: 0,
+    items: [{ n: ['Błędne Ogniki', "Will-o'-the-Wisps"], img: 'light_ogniki_kaf', s: 600, k: 'full low' }],
+    name: ['Błędne Ogniki', "Will-o'-the-Wisps"], sig: ['Trzy ogniki krążą wokół ciebie, także z aurą.', 'Three wisps circle you, also with an aura.'], src: BUY, shop: 1, price: 600 },
+  zwierzaki: { cat: 2, kinds: companions, kind: 0, obj: 'pet_fox', objW: [366, 226, 330], pick: 0,
     items: [
-      { n: ['Kupiecki juk', "Merchant's Pack"], img: 'mountskin_dapple', s: 'w', c: '#8A6A5A' }, { n: ['Kruczy', 'Raven Black'], img: 'mountskin_raven', s: 'o', c: '#6A6A80' }, { n: ['Barwy herolda', "Herald's Colours"], img: 'mountskin_herald', s: 900, c: '#4A62B0' }, { n: ['Barwy Łąk', 'Meadow Colours'], img: 'mountskin_meadow', s: ['Quest', 'Quest'], c: '#5E8A4A' },
-      { n: ['Barwy Pogromcy Smoka', "Dragonslayer's Colours"], img: 'mountskin_dragonslayer', s: ['Boss', 'Boss'], c: '#8E949C' }, { n: ['Rząd Gladiatora', "Gladiator's Barding"], img: 'mountskin_gladiator', s: ['Arena', 'Arena'], c: '#A8483A' }],
-    name: ['Barwy herolda', "Herald's Colours"], sig: ['Granatowy czaprak ze złotem i chorągwią.', 'A navy caparison with gold and a banner.'], src: ['Smoczy Sklep, tylko dla: Gniady koń', 'Dragon Shop, only for: Bay Horse'], srcTel: ['Tylko dla: Gniady koń', 'Only for: Bay Horse'], price: 900, btn: 'buy' },
-  swiatla: { cat: 1, kinds: [['Aury', 'Auras'], ['Światła', 'Lights'], ['Ślady', 'Trails'], ['Broń', 'Weapon'], ['Awans', 'Level-up']], kind: 1,
-    hero: 'straznik_bramy_34', heroLights: function (a) { return '<div class="lights">' + ring(7, a ? 36 : 17, 8, 50, a ? 58 : 46, 46, '#FFB648', .3) + '</div>'; }, pick: 0, info: 1,
+      { n: ['Lisek', 'Fox'], img: 'pet_fox', s: 'w', c: '#C06A36' }, { n: ['Sowa', 'Owl'], img: 'pet_owl', s: 'o', c: '#8A6A4A' }, { n: ['Chart', 'Hound'], img: 'pet_hound', s: 'o', c: '#8A7A6A' }, { n: ['Lodowy Wilk', 'Ice Wolf'], img: 'pet_wolf_ice', s: 'o', c: '#4F7FA8' },
+      { n: ['Smoczek', 'Little Dragon'], img: 'pet_dragon', s: 1200, c: '#5E8A9A' },
+      { n: ['Kotek', 'Cat'], img: 'pet_cat', s: 500, c: '#8A7AA8' }, { n: ['Kryształowy Duszek', 'Crystal Wisp'], t: ['Duszek', 'Crystal Wisp'], img: 'pet_wisp', s: 900, c: '#5F7FC0' }, { n: ['Wilk Zmierzchu', 'Dusk Wolf'], img: 'pet_wolf_dusk', s: ['Sezon 2', 'Season 2'], c: '#9A80B0' }, { n: ['Żaba', 'Frog'], img: 'pet_frog', s: 400, c: '#7A7AB0' }, { n: ['Śnieżny Lis', 'Snow Fox'], img: 'pet_snowfox', s: ['Sezon 1', 'Season 1'], c: '#7FA8C8' }],
+    k: 'pet', name: ['Lisek', 'Fox'], sig: ['Poz. 1: +3% złota · +1% łupu', 'Lv 1: +3% gold · +1% loot'], src: ['Należy do ciebie', 'Yours'], btn: 'off', more: ['Karm i rozwijaj ›', 'Feed and level up ›'] },
+  wierzchowce: { cat: 2, kinds: companions, kind: 1, mount: ['Gniady koń', 'Bay Horse'], obj: 'mountskin_herald', objW: [318, 194, 280], pick: 2,
     items: [
-      { n: ['Krąg świec', 'Ring of Candles'], s: 1, c: '#7A5A34', lights: ring(6, 28, 13, 50, 42, 30, '#FFB648') }, { n: ['Błędne ogniki', 'Will-o-Wisps'], s: 2, c: '#2F6E78', lights: ring(3, 24, 16, 50, 42, 40, '#58E0D0', .4) },
-      { n: ['Świetliki', 'Fireflies'], s: 3, c: '#4E6B34', lights: ring(9, 32, 20, 50, 42, 17, '#D8F060', .2) }, { n: ['Gwiezdny pył', 'Stardust'], s: 4, c: '#54479A', lights: ring(11, 34, 22, 50, 42, 15, '#C0B0FF', .6) }],
-    name: ['Krąg świec', 'Ring of Candles'], sig: ['Siedem płomyków krąży wokół ciebie.', 'Seven small flames circle around you.'], src: ['Działa razem z aurą', 'Worn together with an aura'], btn: 'soon' },
+      { n: ['Kupiecki juk', "Merchant's Pack"], img: 'mountskin_dapple', s: 'w', c: '#5E7A8A' }, { n: ['Kruczy', 'Raven Black'], img: 'mountskin_raven', s: 'o', c: '#8A7A90' }, { n: ['Barwy herolda', "Herald's Colours"], img: 'mountskin_herald', s: 900, c: '#7A8AB8' }, { n: ['Barwy Łąk', 'Meadow Colours'], img: 'mountskin_meadow', s: ['Quest', 'Quest'], c: '#6E9A5A' },
+      { n: ['Barwy Pogromcy Smoka', "Dragonslayer's Colours"], t: ['Pogromca Smoka', 'Dragonslayer'], img: 'mountskin_dragonslayer', s: ['Quest', 'Quest'], c: '#8E949C' }, { n: ['Rząd Gladiatora', "Gladiator's Barding"], img: 'mountskin_gladiator', s: ['Arena', 'Arena'], c: '#B07A5A' }],
+    name: ['Barwy herolda', "Herald's Colours"], sig: ['Granatowy czaprak ze złotem i chorągwią.', 'A navy caparison with gold and a banner.'], src: ['Smoczy Sklep, tylko dla: Gniady koń', 'Dragon Shop, only for: Bay Horse'], shop: 1, price: 900 },
+  tytuly: { cat: 3, kinds: marks, kind: 0, hero: ME, small: 1, plate: ['Skryba', 'Scribe'], pick: 1,
+    items: [
+      { n: ['Pierwsze Kroki', 'First Steps'], img: 'title_firststeps', s: 'w' }, { n: ['Skryba', 'Scribe'], img: 'title_lorekeeper', s: 150 }, { n: ['Pielgrzym', 'Pilgrim'], img: 'title_pilgrim', s: 'o' }, { n: ['Nocna Straż', 'Nightwatch'], img: 'title_nightwatch', s: 200 },
+      { n: ['Wysoko Urodzony', 'Highborn'], img: 'title_highborn', s: 250 }, { n: ['Związany Przysięgą', 'Oathbound'], img: 'title_oathbound', s: 200 }, { n: ['Żelazna Wola', 'Iron Will'], img: 'title_ironwill', s: ['Arena', 'Arena'] }, { n: ['Mistrz Łowów', 'Master of the Hunt'], img: 'title_huntlord', s: ['Zlecenia', 'Contracts'] }].map(function (o) { o.k = 'med'; return o; }),
+    name: ['Skryba', 'Scribe'], sig: ['Napis pod imieniem, widzą go inni gracze.', 'A line under your name, other players see it.'], src: BUY, shop: 1, price: 150 },
+  ramki: { cat: 3, kinds: marks, kind: 1, portrait: 'frame_royal', pick: 3,
+    items: [
+      { n: ['Brązowa ramka', 'Bronze Frame'], frame: 'frame_bronze', s: 'w' }, { n: ['Srebrna ramka', 'Silver Frame'], frame: 'frame_silver', s: 'o' }, { n: ['Runiczna ramka', 'Runic Frame'], frame: 'frame_runic', s: 200 }, { n: ['Królewska ramka', 'Royal Frame'], frame: 'frame_royal', s: 300 },
+      { n: ['Cierniowa ramka', 'Thorned Frame'], frame: 'frame_thorns', s: 250 }, { n: ['Ramka Gladiatora', "Gladiator's Frame"], frame: 'frame_gladiator', s: ['Arena', 'Arena'] }, { n: ['Ramka Krwawego Księżyca', 'Blood Moon Frame'], t: ['Krwawy Księżyc', 'Blood Moon'], frame: 'frame_bloodmoon', s: ['Wydarzenie', 'Event'] }, { n: ['Ramka Szadzi', 'Rime Frame'], frame: 'frame_s1_rime', s: ['Sezon 1', 'Season 1'] }],
+    name: ['Królewska ramka', 'Royal Frame'], sig: ['Zdobi twój portret u ciebie i w drużynie.', 'Decorates your portrait, also in a party.'], src: BUY, shop: 1, price: 300 },
+  gesty: { cat: 4, kinds: [['Emotki', 'Emotes']], kind: 0, hero: ME, view: 'gest', pick: 0,
+    items: [['Pozdrowienie', 'Greeting', 'wave', 'o'], ['Wskazanie', 'Point', 'point', 'o'], ['Śmiech', 'Laugh', 'laugh', 'o'], ['Brawo', 'Applause', 'clap', 'o'], ['Ukłon', 'Bow', 'bow', 50], ['Salut', 'Salute', 'salute', 50], ['Serce', 'Heart', 'heart', 100], ['Chuchanie w dłonie', 'Warm Breath', 's1_breath', ['Sezon 1', 'Season 1']]].map(function (e) { return { n: [e[0], e[1]], img: 'emote_' + e[2], s: e[3], k: 'emo' }; }),
+    name: ['Pozdrowienie', 'Greeting'], sig: ['Machasz ręką do gracza obok.', 'You wave to the player beside you.'], src: ['Darmowa', 'Free'], btn: 'play' },
 };
+pages.zestawy = { cat: 0, setsOpen: 1, hero: 'straznik_bramy', pick: 1, name: ['Zestaw 2', 'Look 2'], sig: ['Strażnik Bramy · Mroźna Aura · Lisek', 'Gate Warden · Frost Aura · Fox'], btn: 'set',
+  items: [[ME, 'w'], ['straznik_bramy', 'o'], 0, 1, 1] };
 var pg = pages[P];
-if (P === 'swiatla') pg.items.forEach(function (o) { o.s = 's'; });
-if (P === 'stroj') pg.items.forEach(function (o) { if (o.s === 's') o.c = '#4A5676'; });
-
+if (pg.k) pg.items.forEach(function (o) { o.k = 'obj ' + pg.k; });
 var catIcons = ['<img src="' + IC + 'wardrobe.svg">', '<i data-i="flame"></i>', '<i data-i="wolf"></i>', '<img src="' + IC + 'crown.svg">', '<img src="' + IC + 'emotes.svg">'];
-var tabs = S.cats.map(function (c, k) { return '<div class="ow-tab' + (k === pg.cat ? ' on' : '') + '" data-hit>' + catIcons[k] + '<span data-fit>' + T(c) + '</span></div>'; }).join('');
-var rail = '<div class="rail">' + S.cats.map(function (c, k) { return '<div class="rt' + (k === pg.cat ? ' on' : '') + '" data-hit>' + catIcons[k] + '<span data-fit>' + T(c) + '</span></div>'; }).join('') + '</div>';
-var wallet = '<div class="wallet"><span class="pl">' + gem(2450) + '</span><span class="plus" data-hit>+</span></div>';
-var pills = '<div class="pills">' + pg.kinds.map(function (k, n) { return '<span class="pill' + (n === pg.kind ? ' on' : '') + '" data-hit>' + T(k) + (P === 'swiatla' && n === 1 ? '<i class="neu"></i>' : '') + '</span>'; }).join('') + '</div>';
-function seg(a, on) { return '<div class="seg">' + a.map(function (k, n) { return '<i data-hit class="' + (n === on ? 'on' : '') + '">' + T(k) + '</i>'; }).join('') + '</div>'; }
-var flt = pg.filter ? seg(pg.filter, 0) : pg.view ? seg(pg.view, 0) : pg.mount ? '<div class="picker"><b data-hit>◀</b><span>' + T(pg.mount) + '</span><b data-hit>▶</b></div>' : '';
-var items = pg.items.map(function (o, k) { var c = Object.assign({}, o);
-  if (/^pet_|^mountskin/.test(o.img || '')) { var h = V === 'A' ? (tel ? 92 : 108) : (tel ? 78 : 110); c.css = 'height:' + h + 'px;max-width:90%;object-fit:contain;top:' + (tel ? 10 : 14) + 'px;'; }
-  return tile(c, k === pg.pick, pg.worn); }).join('');
-var dyes = '<div class="dyes">' + ['#2B3F78', '#7A2E34', '#3E6B45', '#C9CED6', '#2A2A32'].map(function (c, k) { return '<span class="dye ' + (k ? 'off' : 'on') + '" data-hit style="--c:' + c + '"><i></i></span>'; }).join('') + '</div>';
-var css = pg.heroCss ? pg.heroCss[V + D] : '';
-function stage(extra) { return '<div class="stage"><div class="dais"></div><img class="fig" data-fig src="img/' + pg.hero + '.png" style="' + css + '">' + (pg.heroLights ? pg.heroLights(V === 'A') : '') + extra + '</div>'; }
-var btn = pg.btn === 'buy' ? '<span class="btn primary" data-hit>' + T(S.buy) + ' ' + gem(pg.price, 'dark') + '</span>' : pg.btn === 'soon' ? '<span class="btn" data-hit style="opacity:.6">' + T(S.soon) + '</span>' : '<span class="btn" data-hit>' + T(pg.btn === 'off' ? S.off : S.wear) + '</span>';
-var info = '<span class="hitbox" data-hit><i class="info">i</i></span>';
-var name = '<div class="nmr"><h2 data-fit>' + T(pg.name) + '</h2>' + info + '</div>';
-var src = '<div class="src">' + bag + '<span data-fit>' + T((tel || V === 'B') && pg.srcTel ? pg.srcTel : pg.src) + '</span></div>';
-var more = pg.more ? '<span class="link" data-hit>' + T(pg.more) + '</span>' : '';
-var setTiles = '<div class="set on" data-hit><img src="img/straznik_bramy_przod.png"></div><div class="set" data-hit><img src="img/najemnik_polnocy_przod.png"></div><div class="set" data-hit>+</div><div class="set" data-hit>' + lock + '</div><div class="set" data-hit>' + lock + '</div>';
-function turn(style) { return '<span class="turn" data-hit style="' + style + '">' + rot + '</span>'; }
+var tabs = '<div class="ow-tabs">' + S.cats.map(function (c, k) { return '<div class="ow-tab' + (k === pg.cat ? ' on' : '') + '" data-hit>' + catIcons[k] + '<span data-fit>' + T(c) + '</span></div>'; }).join('') + '</div>';
+var rail = '<div class="rail">' + catIcons.map(function (c, k) { return '<div class="rt' + (k === pg.cat ? ' on' : '') + '" data-hit>' + c + '</div>'; }).join('') + '</div>';
+function pill(k, on, x) { return '<span class="pill' + (on ? ' on' : '') + '" data-hit>' + (x || '') + T(k) + '</span>'; }
 
-var body, head = '<div class="ow-head">' + wallet + '<div class="plqw"><div class="plq"><i class="gem"></i><span>' + T(S.title) + '</span><i class="gem"></i></div></div><div class="ow-x" data-hit>×</div></div>';
-if (V === 'A') {
-  var st = stage((P === 'stroj' ? dyes : '') + turn(tel ? 'left:6px;bottom:6px' : 'left:10px;bottom:10px') + (pg.view ? '<div style="position:absolute;left:6px;top:6px">' + flt + '</div>' : ''));
-  if (tel) st = st.replace(/<\/div>$/, '<span class="turn setbtn" data-hit style="right:6px;bottom:6px">' + T(S.sets) + '</span></div>');
-  var left = '<div class="left">' + st + (tel ? '' : '<div class="sets"><span class="cap" style="flex:1" data-fit>' + T(S.sets) + '</span>' + setTiles + '</div>') + '</div>';
-  var det = '<div class="det"><div>' + name + '<div class="sig" data-fit>' + T(pg.sig) + '</div>' + (tel && pg.more ? '' : src) + '</div><div class="act">' + more + btn + '</div></div>';
-  body = '<div class="ow-board"><div class="cols">' + left + '<div class="right"><div class="ctl">' + pills + (pg.view ? '' : flt) + '</div><div class="shelf"><div class="grid">' + items + '</div>' + (tel && pg.items.length > 5 ? '<div class="ow-scroll"><i style="--t:0%;--h:60%"></i></div>' : '') + '</div>' + det + '</div></div></div>';
-  body = (tel ? '' : '<div class="ow-tabs">' + tabs + '</div>') + '<div class="ow-body">' + (tel ? rail : '') + body + '</div>';
-} else {
-  var side = '<div class="side"><span class="cap">' + T(S.sets) + '</span><div class="sets">' + setTiles + '</div><span class="btn" data-hit style="height:44px;font-size:18px">' + T(S.save) + '</span>' + (P === 'stroj' ? '<span class="cap" style="margin-top:8px">' + T(S.dyes) + '</span>' + dyes : '') + '</div>';
-  var d2 = '<div class="det">' + name + '<div class="sig" data-fit>' + T(pg.sig) + '</div>' + (tel && pg.more ? '' : src) + '<div class="act">' + more + btn + '</div></div>';
-  var ex = '<div class="ctl">' + pills + '</div><div class="flt">' + flt + '</div>' + d2 + side + turn(tel ? 'left:48%;margin-left:68px;bottom:136px' : 'left:50%;margin-left:150px;bottom:206px') +
-    (tel ? '<span class="turn setbtn" data-hit>' + T(S.sets) + '</span>' : '') + '<div class="strip">' + items + '</div>';
-  body = '<div class="ow-body">' + rail + '<div class="ow-board">' + stage(ex) + '</div></div>';
+// the control row: the kinds of the tab, then its filter or the mount picker (owned sign, n/N)
+var ctl = pg.setsOpen ? pill(S.back, 0, '◀&nbsp;')
+  : pg.kinds.length < 2 ? '<span class="cap">' + T(pg.kinds[0]) + '</span>' : '<div class="pills">' + pg.kinds.map(function (k, n) { return pill(k, n === pg.kind); }).join('') + '</div>';
+if (pg.filter) ctl += '<div class="seg">' + pg.filter.map(function (k, n) { return '<i data-hit class="' + (n ? '' : 'on') + '">' + T(k) + '</i>'; }).join('') + '</div>';
+if (pg.mount) ctl += '<div class="picker"><b data-hit>◀</b><span class="mt"><span>' + check + T(pg.mount) + '</span><small>1/6</small></span><b data-hit>▶</b></div>';
+
+// the shelf
+var shelf;
+if (pg.setsOpen) shelf = '<div class="grid sets5">' + pg.items.map(function (o, k) {
+  var inner = o.length ? bust(o[0]) + sign(o[1]) : '<span class="big">' + (o ? lock : '+') + '</span>', st = o.length ? line(o[1]) : T(o ? 'Garderoba+' : S.empty);
+  if (o === 1 && i) st = 'Wardrobe+';
+  return '<div class="tile' + (k === pg.pick ? ' sel' : '') + '" data-hit style="--c:#5570B8"><div class="pic">' + inner + '</div><div class="bar"><div class="nm" data-fit>' + T(S.set) + ' ' + (k + 1) + '</div><div class="st" data-fit>' + st + '</div></div></div>'; }).join('') + '</div>';
+else shelf = '<div class="grid' + (pg.items.length > 8 ? ' more' : '') + '">' + pg.items.map(function (o, k) { return tile(o, k === pg.pick); }).join('') + '</div>' + ((tel && pg.items.length > 4) || pg.items.length > 8 ? '<div class="ow-scroll"><i style="--t:0%;--h:' + (tel && pg.items.length < 9 ? 70 : tel ? 50 : 66) + '%"></i></div>' : '');
+
+// the picked thing
+var btn = pg.btn === 'set' ? '<span class="btn" data-hit>' + T(S.save) + '</span><span class="btn primary" data-hit>' + T(S.wear) + '</span>'
+  : pg.price ? (pg.old ? '<s>' + pg.old + '</s>' : '') + '<span class="btn primary" data-hit>' + T(S.buy) + ' ' + gem(pg.price, 'dark') + '</span>' : '<span class="btn" data-hit>' + T(S[pg.btn]) + '</span>';
+var det = '<div class="det"><div><div class="nmr"><h2 data-fit>' + T(pg.name) + '</h2>' + (pg.setsOpen ? '' : '<span class="hitbox" data-hit><i class="info">i</i></span>') + '</div><div class="sig" data-fit>' + T(pg.sig) + '</div>' +
+  (tel || !pg.src ? '' : '<div class="src">' + (pg.shop ? bag : '') + '<span data-fit>' + T(pg.src) + '</span></div>') + '</div><div class="act">' + (pg.more ? '<span class="link" data-hit>' + T(pg.more) + '</span>' : '') + btn + '</div></div>';
+
+// the preview on the scene
+// an animal stands on the wide plinth (okno.css .comp: its centre, from the left and from the bottom) by the middle of its feet
+var AT = tel ? [131, 93] : D === 'tab' ? [165, 132] : [205, 120];
+function stand(id, w) {
+  var f = FEET[id], h = w * f.h / f.w, xs = f.feet.map(function (p) { return p[0]; }), ys = f.feet.map(function (p) { return p[1]; });
+  var mx = (Math.min.apply(0, xs) + Math.max.apply(0, xs)) / 2, my = (Math.min.apply(0, ys) + Math.max.apply(0, ys)) / 2;
+  return '<img class="thing" data-thing="' + id + '" src="img/' + id + '.png" style="width:' + w + 'px;left:' + (AT[0] - mx * w) + 'px;bottom:' + (AT[1] - (1 - my) * h) + 'px">';
 }
-var notes = {
-  A: [['L', 230, 'Podgląd stoi. Obracasz go palcem lub myszą; przycisk obraca o pół obrotu, bo podpis stroju bywa na plecach. W grze ma twoją twarz i włosy.'], ['L', 420, 'Tu wejdą 4 barwienia stroju, obok modelu. Do czasu wdrożenia rząd jest ukryty w grze.'], ['L', 790, 'Zestawy: dwa zapisane, jeden wolny, dwa z Garderobą+.'],
-    ['R', 270, 'Dwa filtry zamiast sześciu. Wspólne stroje stoją za klasowymi, więc nie ma pustej zakładki.'], ['R', 400, 'Stan w rogu kafelka: założony, posiadany, cena, przecena albo źródło nagrody.'], ['R', 540, 'Cztery nowe wspólne: sylwetki zastępcze, aż stroje będą gotowe.'], ['R', 740, 'Nazwa, podpis stroju, skąd go wziąć i jeden główny przycisk. Reszta pod (i).']],
-  B: [['L', 270, 'Karta wybranej rzeczy: nazwa, podpis, skąd ją wziąć, przycisk.'], ['L', 760, 'Kafelki w jednym pasku pod sceną. Przewijasz je w bok.'], ['R', 270, 'Zestawy, a pod nimi miejsce na 4 barwienia (ukryte, aż zadziałają).'], ['R', 560, 'Scena na całe okno. Postać stoi, obracasz ją palcem, myszą albo przyciskiem.']],
-};
-if (P === 'zwierzaki') notes = { A: [['L', 240, 'Z bliska: kamera na samym zwierzaku. Przy tobie: zwierzak obok postaci.'], ['R', 700, 'Bonus w jednej linii. Karmienie i poziomy zostają w oknie zwierzaka, tu jest do niego droga.']], B: [['R', 180, 'Z bliska: kamera na samym zwierzaku. Przy tobie: zwierzak obok postaci.'], ['L', 270, 'Bonus w jednej linii. Karmienie zostaje w oknie zwierzaka.']] };
-if (P === 'wierzchowce') notes = { A: [['R', 270, 'Strzałki zmieniają wierzchowca, kafelki pokazują tylko jego wyglądy.'], ['L', 420, 'Obraz zastępczy (ikona 128 px). W grze stoi tu model 3D.']], B: [['R', 180, 'Strzałki zmieniają wierzchowca, pasek pokazuje tylko jego wyglądy.'], ['R', 560, 'Obraz zastępczy (ikona 128 px). W grze stoi tu model 3D.']] };
-if (P === 'swiatla') notes = { A: [['R', 270, 'Nowy rodzaj „Światła”: osobne miejsce, noszone razem z aurą.'], ['R', 400, 'Cztery przykłady, nazwy do ustalenia.'], ['L', 420, 'Światło widać na postaci w obecnym stroju.']], B: [] };
-var nn = '';
-if (q.get('n') && !tel) nn = notes[V].map(function (c, k) { return '<div class="callout" data-n="' + (k + 1) + '" style="top:' + c[1] + 'px;' + (c[0] === 'L' ? 'left:' + (V === 'A' ? 110 : 20) : 'right:' + (V === 'A' ? 110 : 20)) + 'px">' + c[2] + '</div>'; }).join('');
-document.body.insertAdjacentHTML('afterbegin', '<div class="screen">' + nn + '<div class="ow ' + (tel ? 'tel' : '') + '">' + head + body + '</div></div>');
-document.querySelectorAll('.tel .plq .gem').forEach(function (g) { g.remove(); });
+var show = pg.obj ? stand(pg.obj, pg.objW[tel ? 1 : D === 'tab' ? 2 : 0])
+  : pg.portrait ? '<div class="plate">' + framed(pg.portrait) + '<b>Aldren</b><span>Lv 24</span></div>'
+  : (pg.fx ? aura(0) : '') + '<img class="fig" data-fig src="img/' + pg.hero + (pg.view === '' ? '' : '_' + (pg.view || '34')) + '.png">' + (pg.fx ? aura(1) : '') + (pg.plate ? '<div class="over"><b>Aldren</b><span>' + T(pg.plate) + '</span></div>' : '');
+var turn = pg.portrait ? '' : '<span class="turn" data-hit>' + rot + '</span>';
+var sets = tel ? '<span class="turn setbtn' + (pg.setsOpen ? ' on' : '') + '" data-hit>' + T(S.sets) + '</span>' : '<div class="sets"><span class="cap" data-fit>' + T(S.sets) + '</span><div class="set on" data-hit>' + bust(ME) + '</div><div class="set" data-hit>' + bust('straznik_bramy') + '</div><div class="set" data-hit>+</div><div class="set" data-hit>' + lock + '</div><div class="set" data-hit>' + lock + '</div></div>';
+var left = '<div class="left' + (pg.small ? ' small' : pg.obj ? ' comp' : pg.view === '' ? ' lamp' : '') + '">' + (pg.portrait ? '' : '<div class="dais"></div>') + show + turn + sets + '</div>';
+
+var title = T(S.title) + (tel ? ': ' + T(pg.setsOpen ? S.sets : S.cats[pg.cat]) : '');
+var head = '<div class="ow-head"><div class="wallet"><span class="pl">' + gem(2450) + '</span><span class="plus" data-hit>+</span></div><div class="plqw"><div class="plq">' + (tel ? '' : '<i class="gem"></i>') + '<span>' + title + '</span>' + (tel ? '' : '<i class="gem"></i>') + '</div></div><div class="ow-x" data-hit>×</div></div>';
+document.body.insertAdjacentHTML('afterbegin', '<div class="screen"><div class="ow ' + (tel ? 'tel' : '') + '">' + head + (tel ? '' : tabs) + '<div class="ow-body">' + (tel ? rail : '') + '<div class="ow-board stage">' + left +
+  '<div class="right"><div class="ctl">' + ctl + '</div><div class="shelf">' + shelf + '</div>' + det + '</div></div></div></div></div>');
+// long names: the game's TextMeasure.fitSize, never under 15
+document.fonts.ready.then(function () { document.querySelectorAll('.tile .nm').forEach(function (e) { for (var f = 17; e.scrollWidth > e.clientWidth && f > 15; f -= .5) e.style.fontSize = f - .5 + 'px'; }); });
 })();

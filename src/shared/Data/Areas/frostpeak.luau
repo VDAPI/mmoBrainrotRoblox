@@ -25,9 +25,13 @@ local SITES: { [string]: Site } = {
 	entryCairn = { x = -646, z = -26, rot = 90 }, -- the stone cairn with horns and ribbons by the road
 	trapperCamp = { x = -548, z = -168, rot = 200 }, -- the abandoned trappers' camp
 	howlRock = { x = -690, z = 286, rot = 30 }, -- the Howling Rock in a ring of trampled snow
+	-- the Ice Wolves' Valley (Data/WorldModels ice_wolf_valley): the model's origin, its way in west to the tarn trail
+	iceWolfValley = { x = -470, z = 245, rot = 90 },
 	leopardLedge = { x = -586, z = -296, rot = 270 }, -- a boulder ledge over the brook with the leopards' leftovers
 	-- Yeti Slopes
-	yetiDen = { x = -150, z = -690, rot = 180 }, -- the yeti's den under a rock overhang on the top bench
+	-- the yeti's den on the top bench (the Yeti Caves, Data/WorldModels yeti_caves: the model's origin, its gate of ice
+	-- west to the spur of the Grotto road)
+	yetiDen = { x = -168, z = -702, rot = 180 },
 	avalanche = { x = -86, z = -560, rot = 160 }, -- the avalanche cone at the mouth of the gully
 	yetiBoulders = { x = -370, z = -520, rot = 30 }, -- heaps of throwing boulders on the middle bench
 	grottoMouth = { x = -300, z = -745, rot = 180 }, -- the Ice Grotto's mouth under icicle fangs
@@ -47,7 +51,8 @@ local SITES: { [string]: Site } = {
 	trapperLodge = { x = 126, z = 516, rot = 0 },
 	frozenBoat = { x = 196, z = 566, rot = 30 }, -- a boat frozen into the ice by the ice hole
 	frozenFalls = { x = 22, z = 352, rot = 180 }, -- the Frozen Falls on the South Ridge's wall
-	crystals = { x = 300, z = 640, rot = 0 }, -- the garden of crystals growing out of the ice
+	-- the garden of crystals growing out of the ice (the Crystal Heart, Data/WorldModels crystal_heart: its origin)
+	crystals = { x = 289, z = 634, rot = 0 },
 	iceHoard = { x = 96, z = 660, rot = 0 }, -- things locked in the ice (chests, a shield, a sword)
 	-- Mammoth Tundra
 	-- a field of giant skeletons (R11: Cmentarzysko Mamutów, Data/WorldModels mammoth_graveyard: the model's origin, its
@@ -132,7 +137,7 @@ end
 local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("climbers_camp", "climbersCamp", 0, -6, 1), -- before the torn tent of the fallen climbers
 	anchor("hunting_camp", "huntingCamp", 0, -10, 1), -- the heap of the order's armour, between the giants' huts
-	anchor("crystal_garden", "crystals", 0, -8, 1.5), -- on the ice among the crystals (the walkable frozen lake)
+	anchor("crystal_garden", "crystals", 0, -14, 1.5), -- on the lake's open ice before the crystals' cave
 	-- between two offering altars (the brazier stands in the middle, the altars on a ring of 9)
 	anchor("temple_altars", "offeringAltars", -2.2, -5.6, 1.5),
 	-- 4 studs before the colossus's plinth (Logic/FrostpeakGen/Temple: its front at local z -1.6), in the sanctuary
@@ -199,6 +204,10 @@ local data: Types.MapAreas = {
 			material = "Cobblestone",
 		},
 		{ points = { 290, -560, 420, -540, 540, -522, 624, -500 }, width = 8, material = "Salt" },
+		-- the spur from the Grotto road to the Yeti Caves' gate of ice (Data/WorldModels yeti_caves), on the top bench
+		{ points = { -244, -656, -264, -694, -278, -714, -300, -718 }, width = 8, material = "Salt" },
+		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
+		{ points = { 289, 442, 289, 556 }, width = 8, material = "Salt" },
 	},
 	-- Only the ice holes: open water in the frozen lakes (Data/Terrain/frostpeak frozenLakes).
 	lakes = {
@@ -258,7 +267,8 @@ local data: Types.MapAreas = {
 		at("trapperCamp", 30),
 		at("howlRock", 16),
 		at("leopardLedge", 14),
-		at("yetiDen", 30),
+		at("iceWolfValley", 90), -- the ice wolf, the split glacier and the dens (Data/WorldModels ice_wolf_valley)
+		at("yetiDen", 96), -- the Yeti Caves' cliff, bowl and firs (Data/WorldModels yeti_caves)
 		at("avalanche", 30),
 		at("yetiBoulders", 16),
 		at("harpyQueen", 34),
@@ -270,7 +280,7 @@ local data: Types.MapAreas = {
 		at("boulderField", 16),
 		at("frozenBoat", 16),
 		at("frozenFalls", 30),
-		at("crystals", 30),
+		at("crystals", 90), -- the Crystal Heart (Data/WorldModels crystal_heart)
 		at("iceHoard", 20),
 		at("mammothGraveyard", 82), -- R11: the model's skeletons, camp and gate (Data/WorldModels mammoth_graveyard)
 		-- R11: Gunnar and his camp between the graveyard's gate and the road (the graveyard's old circle held them)

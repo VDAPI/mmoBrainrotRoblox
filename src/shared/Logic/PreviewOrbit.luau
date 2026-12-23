@@ -118,6 +118,29 @@ function PreviewOrbit.fit(
 	return math.max(halfHeight / (height * t), halfWidth / (width * t * math.max(aspect, 0.1)))
 end
 
+-- How a figure stands in the wardrobe's frame (mock-up R03: the body takes 470 of 560 px): the height the camera looks
+-- at and its distance, for a thing whose highest point is `top` and whose middle must keep `half` studs free on both
+-- sides. Studs over the figure's root, the soles at SOLE; under them the frame keeps the dais (FLOOR), over the body
+-- at least HEAD, over a higher headgear CREST, up to TOP_MAX (a staff may leave the frame, a hat may not). `whole`: a
+-- mount, whose own height counts, low or high.
+PreviewOrbit.SOLE = -3
+PreviewOrbit.FLOOR = 0.6
+PreviewOrbit.HEAD = 2.95
+PreviewOrbit.CREST = 0.35
+PreviewOrbit.TOP_MAX = 4.2
+
+function PreviewOrbit.stand(top: number, half: number, fov: number, aspect: number, whole: boolean?): (number, number)
+	local low = PreviewOrbit.SOLE - PreviewOrbit.FLOOR
+	local high = top + PreviewOrbit.CREST
+	if not whole then
+		high = math.clamp(high, PreviewOrbit.HEAD, PreviewOrbit.TOP_MAX)
+	end
+	local distance = PreviewOrbit.fit(half, (high - low) / 2, fov, aspect, 1, 1)
+	-- a frame opened wider for something at the sides keeps most of the spare room over the head
+	local spare = distance * math.tan(fov / 2) - (high - low) / 2
+	return (low + high) / 2 + spare * 0.3, distance
+end
+
 -- Where the camera stands against the point it looks at, `distance` studs away at zoom 1 (`yaw`: another turn than the
 -- state's, for a preview that turns its model instead of the camera).
 function PreviewOrbit.eye(s: State, distance: number, yaw: number?): (number, number, number)
