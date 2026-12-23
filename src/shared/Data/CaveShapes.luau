@@ -634,14 +634,24 @@ byMap.ashen_mine = {
 		-- the ore mill's bay in the Chief's Hall
 		{ kind = "niche", x = 135, z = 17, r = 13, h = 31, dy = -8 },
 		-- the three pens of the kennel
-		{ kind = "niche", x = 71, z = -71, r = 13, h = 22, dy = -8 },
-		{ kind = "niche", x = -4, z = -81, r = 13, h = 22, dy = -8 },
-		{ kind = "niche", x = 49, z = -27, r = 11, h = 22, dy = -8 },
+		{ kind = "niche", x = 71, z = -71, r = 13, h = 17.5, dy = -8 },
+		{ kind = "niche", x = -4, z = -81, r = 13, h = 17.5, dy = -8 },
+		{ kind = "niche", x = 49, z = -27, r = 11, h = 17, dy = -8 },
 		-- cinders under the rails
 		{ kind = "paint", points = { -196, 0, -91, -24.6, 6, 55, 116, 57, 142, 54 }, width = 6, material = "Slate" },
 		{ kind = "paint", points = { -91, -24.6, 22, -62 }, width = 6, material = "Slate" },
 		-- room for the torn bulkhead door by the breakthrough
-		{ kind = "niche", x = 52, z = -99, r = 11, h = 22, dy = -8 },
+		{ kind = "niche", x = 52, z = -99, r = 11, h = 31, dy = -8 },
+		-- the cables' cut in the rock from the headframe to the winding engine, a higher rim before the head wheels
+		{ kind = "chimney", x = -57, z = 1.5, r = 6.5, h = 45 },
+		{ kind = "chimney", x = -61.5, z = 9, r = 6.5, h = 38 },
+		{ kind = "niche", x = -63, z = 8.4, r = 6, h = 36 },
+		{ kind = "chimney", x = -62, z = -16.5, r = 13, h = 50 },
+		-- the old adit over the high line in the Lift Hall
+		{ kind = "niche", x = -62, z = -64.5, r = 9, h = 33 },
+		{ kind = "chimney", x = -63, z = -57, r = 10, h = 37 },
+		-- headroom over the torn bulkhead
+		{ kind = "chimney", x = 42, z = -101, r = 13, h = 30 },
 	},
 }
 

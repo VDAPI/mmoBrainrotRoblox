@@ -1,4 +1,4 @@
-"""Abandoned Mine (ashen_mine), team models v01: python3 build.py [name,name]
+"""Abandoned Mine (ashen_mine), team models v02: python3 build.py [name,name]
 1 unit = 1 stud, Z up, front = -Y (to the room), origin = floor in the middle of the foot. One mesh per colour:
 cave_mine_<name>_<part>__<Roblox material>. track_N: curved to the ways of this cave (lines.json, written by place.py lines view.json)."""
 import json, math, os, random, sys
@@ -9,8 +9,8 @@ pi = math.pi
 # colour: hex, Roblox material, glow (Neon), alpha
 C = {
     'wood': ('#7D5D42', 'Wood'), 'dark': ('#4A372B', 'Wood'), 'iron': ('#33373D', 'Metal'), 'steel': ('#6F767E', 'Metal'), 'rust': ('#85502F', 'CorrodedMetal'),
-    'old': ('#5B4A3C', 'Wood'), 'grey': ('#40352D', 'Wood'), 'stone': ('#5C5B60', 'Slate'), 'ore': ('#3E3D44', 'Slate'), 'void': ('#0B0B0D', 'SmoothPlastic'), 'leather': ('#6A4632', 'Fabric'),
-    'canvas': ('#8C7C66', 'Fabric'), 'red': ('#56241D', 'Fabric'), 'straw': ('#94804E', 'Grass'), 'bone': ('#A79E88', 'Limestone'), 'paper': ('#C0AC84', 'Fabric'),
+    'old': ('#5B4A3C', 'Wood'), 'grey': ('#40352D', 'Wood'), 'stone': ('#5C5B60', 'Slate'), 'ore': ('#3E3D44', 'Slate'), 'void': ('#0B0B0D', 'SmoothPlastic'), 'leather': ('#5E3E2C', 'Fabric'),
+    'canvas': ('#A29076', 'Fabric'), 'cloth': ('#47484D', 'Fabric'), 'crust': ('#2B2629', 'Basalt'), 'melt': ('#E8521C', 'Neon', 1.15), 'straw': ('#94804E', 'Grass'), 'bone': ('#A79E88', 'Limestone'), 'skull': ('#79705D', 'Limestone'), 'paper': ('#C0AC84', 'Fabric'),
     'brass': ('#9C7436', 'Metal'), 'lamp': ('#FFB35C', 'Neon', 1.25), 'fire': ('#FF7A2E', 'Neon', 1.3), 'mith': ('#6FAFDB', 'Neon', .62),
     'ice': ('#5F9CC4', 'Glass'), 'ray': ('#CFDDE4', 'Neon', .6, .02),
     'day': ('#C9D6DC', 'Neon', .85), 'beam': ('#CFDDE4', 'Neon', .6, .035),
@@ -18,8 +18,8 @@ C = {
 G = {}
 # close colours share one mesh (at most 8 to a model): model -> {colour: the colour it is drawn with}
 MERGE = {
-    'pump': {'dark': 'wood', 'red': 'fire', 'lamp': 'fire', 'paper': 'steel', 'ore': 'iron', 'brass': 'steel'}, 'office': {'stone': 'dark', 'steel': 'iron', 'ore': 'iron', 'mith': 'lamp'},
-    'crib': {'stone': 'grey'}, 'adit': {'stone': 'ore', 'steel': 'iron', 'mith': 'lamp', 'void': 'iron', 'dark': 'wood'}, 'orepile': {'stone': 'ore', 'steel': 'ore'}, 'headframe': {}, 'gateway': {'dark': 'wood', 'steel': 'iron'}, 'tent': {'dark': 'wood', 'leather': 'red', 'iron': 'wood'}, 'firepit': {'dark': 'wood', 'stone': 'rust', 'steel': 'iron'},
+    'pump': {'dark': 'wood', 'lamp': 'fire', 'paper': 'steel', 'ore': 'iron', 'brass': 'steel'}, 'office': {'stone': 'dark', 'steel': 'iron', 'ore': 'iron', 'mith': 'lamp', 'bone': 'skull', 'brass': 'rust', 'leather': 'cloth'},
+    'crib': {'grey': 'stone'}, 'rack': {'iron': 'steel', 'dark': 'wood'}, 'crib_02': {'grey': 'stone'}, 'adit': {'stone': 'ore', 'steel': 'ore', 'iron': 'ore', 'mith': 'ore', 'dark': 'wood'}, 'vein_1': {'stone': 'ore'}, 'vein_2': {'stone': 'ore'}, 'orepile': {'stone': 'ore', 'steel': 'ore'}, 'headframe': {}, 'gateway': {'dark': 'wood', 'steel': 'iron'}, 'tent': {'dark': 'wood', 'leather': 'cloth', 'iron': 'wood'}, 'firepit': {'dark': 'wood', 'stone': 'rust', 'steel': 'iron'},
     'supplies': {'leather': 'wood', 'iron': 'steel'}, 'pipes': {'wood': 'iron'}, 'wagon': {'stone': 'ore'}, 'wagon_02': {'stone': 'ore'}, 'trestle_03': {'stone': 'ore'}, 'props': {'iron': 'wood'}, 'lamppost': {'dark': 'wood', 'stone': 'iron'}, 'bulkhead': {'dark': 'wood'},
     'track_1': {'dark': 'wood'}, 'track_2': {'dark': 'wood'}, 'track_3': {'dark': 'wood'}, 'track_4': {'dark': 'wood'},
     'stamps': {'stone': 'ore'}, 'tipple': {'stone': 'ore'}, 'pens': {'leather': 'rust', 'dark': 'wood', 'iron': 'steel'}, 'winder': {}, 'headframe': {},
@@ -295,7 +295,7 @@ def ladder(a, b, w=1.8, M=None, n=None):
 def pipe(m, pts, r, n=7, M=None, fl=()):
     tube(m, pts, r, n, True, M); P = [Vector(p) for p in pts]
     for i, t in fl:  # flanges
-        a, b = P[i], P[i + 1]; p = a.lerp(b, t); d = (b - a).normalized() * .3; tube('iron', [p - d, p + d], r * 1.32, n, False, M)
+        a, b = P[i], P[i + 1]; p = a.lerp(b, t); d = (b - a).normalized() * .3; tube('rust' if NOW[0] == 'pump' else 'iron', [p - d, p + d], r * 1.32, n, False, M)
 
 
 def handwheel(c, r, M=None, m='rust'):
@@ -535,7 +535,7 @@ def bellows(M, z0, h, n):
         pr += [(5.5, z0 + h * (i + .5) / n), (4.2, z0 + h * (i + 1) / n)]
     lathe('leather', pr, 14, M, False)
     for i in range(n):
-        ringband('iron', 5.42, 5.72, .35, 14, M @ at(0, 0, z0 + h * (i + .5) / n, rx=90))
+        ringband('rust', 5.42, 5.72, .35, 14, M @ at(0, 0, z0 + h * (i + .5) / n, rx=90))
     for z in (z0 - .8, z0 + h):
         cyl('wood', (0, 0, z), 5.9, .9, 14, None, M); cyl('iron', (0, 0, z + .15), 6.05, .55, 14, None, M)
 
@@ -549,51 +549,59 @@ def pump():
         beam('wood', (-5.4, y, 12.5), (5.4, y, 12.5), 1.3, 1.6); box('iron', (0, y, 23.6), (4.4, 2.3, 4))
         if y < 0:
             rivets('steel', [(a, y - 1.15, 23.6 + b) for a in (-1.6, 1.6) for b in (-1.4, 1.4)], .3)
-            ringband('brass', 1.0, 1.7, .5, 12, at(0, y - 1.3, 23.8))
     beam('steel', (0, -6, 23.8), (0, 6, 23.8), 1.4)
     B = at(0, .2, 23.8, ry=9)  # the beam: higher on the left
     o = [(-17, -1.5), (-9, -2.4), (0, -3.1), (9, -2.4), (17, -1.5), (17, 1.5), (9, 2.6), (0, 3.7), (-9, 2.6), (-17, 1.5)]
     plate('iron', o, -.7, .7, B)
     for a, b in zip(o, o[1:] + o[:1]):
-        beam('rust', (a[0], 0, a[1]), (b[0], 0, b[1]), 2.1, .55, B)
+        beam('steel', (a[0], 0, a[1]), (b[0], 0, b[1]), 2.1, .55, B)
     rivets('steel', [(x, -.7, z) for x in (-13.5, -10, -6.5, -3, 3, 6.5, 10, 13.5) for z in (-1.0, 1.1)], .3, B)
     for x0, x1, z0, z1 in ((-9, -3, -1.6, 1.9), (3, 9, 1.9, -1.6)):
-        beam('rust', (x0, -.9, z0 * .8), (x1, -.9, z1 * .8), .5, .5, B)
+        beam('steel', (x0, -.9, z0 * .8), (x1, -.9, z1 * .8), .5, .5, B)
     for k in (-1, 1):  # the arch heads and the rods
-        pts = [(k * 17, -2.4), (k * 18.3, -2.0), (k * 18.9, 0), (k * 18.4, 2.6), (k * 17, 3)]; plate('rust', pts if k > 0 else pts[::-1], -1.3, 1.3, B)
+        pts = [(k * 17, -2.4), (k * 18.3, -2.0), (k * 18.9, 0), (k * 18.4, 2.6), (k * 17, 3)]; plate('iron', pts if k > 0 else pts[::-1], -1.3, 1.3, B)
         top = 23.8 - k * 2.9
         for y in (-.7, 1.1):
             beam('steel', (k * 18.6, y, top), (k * 17.4, y, 17.2 if k < 0 else 9.6), .32)
         box('iron', (k * 17.4, .2, 16.8 if k < 0 else 9.2), (2.6, 3, 1.2))
     bellows(at(-17.4, .2, 0), 2.6, 13, 5); bellows(at(17.4, .2, 0), 2.6, 5.6, 5)
     # the boiler and its fire
-    lathe('rust', [(5.2, 2.6), (5.2, 11.4), (5.0, 12.8), (3.7, 14.6), (1.5, 15.6), (.1, 15.8)], 14, at(0, .6, 0)); [cyl('iron', (0, .6, z), 5.42, .7, 14) for z in (2.8, 7.4, 11.2)]
+    lathe('iron', [(5.2, 2.6), (5.2, 11.4), (5.0, 12.8), (3.7, 14.6), (1.5, 15.6), (.1, 15.8)], 14, at(0, .6, 0)); [cyl('rust', (0, .6, z), 5.42, .7, 14) for z in (2.8, 8.4, 11.2)]
     for i in range(14):
         a = 2 * pi * i / 14; rivets('steel', [(math.cos(a) * 5.4, .6 + math.sin(a) * 5.4, z + .7) for z in (11.2,)], .26, None, (0, 0, 1))
-    arc = [(-2.4, 3), (2.4, 3), (2.4, 5.4), (1.4, 6.6), (-1.4, 6.6), (-2.4, 5.4)]; plate('iron', [(x * 1.35, z * 1.12 - .5) for x, z in arc], -5.5, -4.2); plate('fire', [(x * .86, z * .86 + .7) for x, z in arc], -5.62, -5.3)
-    for x in (-1.2, 0, 1.2):
-        beam('iron', (x, -5.75, 3.2), (x, -5.75, 6.4), .3)
-    plate('rust', [(2.9, 2.8), (6.2, 2.8), (6.2, 6.9), (2.9, 6.9)], -.3, .1, at(1.0, -4.3, 0, rz=-38)); heap('ore', (-6.4, -5.2, 1.5), 2.6, 1.8, 1.6, 8, None, 5)
-    ringband('brass', .9, 1.35, .4, 12, at(0, -4.9, 9.4)); cyl('paper', (0, -4.6, 9.4), .95, .35, 12, None, None, (90, 0, 0)); beam('red', (0, -5.05, 9.4), (.5, -5.05, 10), .16)
+    # the fire hole: low and wide, its door swung open to the left; the ash pan under it
+    plate('iron', [(-3.6, 2.9), (3.6, 2.9), (3.6, 7.4), (-3.6, 7.4)], -5.6, -4.0); plate('fire', [(-2.5, 4.4), (2.7, 4.4), (2.7, 6.3), (-2.5, 6.3)], -5.75, -5.4)
+    for z in (4.1, 6.6):
+        beam('steel', (-3.0, -5.8, z), (3.2, -5.8, z), .5, .5)
+    Q = at(-3.3, -5.8, 0, rz=62); plate('iron', [(-5.2, 3.7), (0, 3.7), (0, 7), (-5.2, 7)], -.3, .15, Q); [beam('steel', (-4.9, -.4, z), (-.2, -.4, z), .5, .25, Q) for z in (4.4, 6.3)]
+    box('steel', (.3, -6.6, 1.9), (5, 2, .5)); heap('ore', (6.4, -5.6, 1.5), 2.6, 1.8, 1.6, 8, None, 5)
+    # the pressure gauge: small, on the pipe at the right
+    beam('steel', (10.8, 6.2, 15.4), (10.8, 4.5, 15.4), .35); cyl('steel', (10.8, 4.6, 15.4), .85, .4, 10, None, None, (90, 0, 0)); beam('iron', (10.8, 4.1, 15.4), (11.2, 4.1, 15.9), .16)
     pipe('iron', [(0, 1.4, 15), (0, 2.6, 18.6), (0, 6.4, 20), (0, 7.4, 24), (0, 7.4, 40)], 1.35, 9, None, ((3, .1), (3, .5)))
     for k in (-1, 1):  # the pipes along the wall and up
-        pipe('rust', [(k * 5, 3, 5.4), (k * 9.6, 4.4, 5.4), (k * 10.6, 5, 6.6), (k * 10.8, 6.4, 19), (k * 12, 7, 20.6), (k * 24, 8, 21)], 1.05, 8, None, ((0, .5), (2, .1), (2, .6), (4, .12), (4, .5)))
+        pipe('iron', [(k * 5, 3, 5.4), (k * 9.6, 4.4, 5.4), (k * 10.6, 5, 6.6), (k * 10.8, 6.4, 19), (k * 12, 7, 20.6), (k * 24, 8, 21)], 1.05, 8, None, ((0, .5), (2, .1), (2, .6), (4, .12), (4, .5)))
         pipe('steel', [(k * 17.4, 6, 3.4), (k * 17.4, 8.4, 4.6), (k * 17.6, 8.6, 12), (k * 17.6, 9, 36)], .8, 7, None, ((2, .15), (2, .45)))
         beam('iron', (k * 10.8, 3.4, 12), (k * 10.8, 6, 12), .3); handwheel((k * 10.8, 3.4, 12), 1.5)
     tube('leather', [(12.4, -1, 2.6), (10.4, -4.4, 1.2), (6.4, -7.6, .4), (1, -9.2, .2), (-4, -8.2, .3)], .5, 6)
     lantern((-6, -6.6, 12), 1.35); beam('iron', (-5.6, -5.4, 12.2), (-6, -6.8, 12.2), .3)
 
 
-def crib():
-    """a chock of crossed logs from the floor to the roof, 9 wide, 40 high (scaled to the ceiling), stones in its foot"""
-    r = random.Random(3); z = -2.5; i = 0
-    while z < 41:
-        w = r.uniform(2.2, 2.8); L = r.uniform(4.4, 5.6)
+def crib(top=41, seed=3):
+    """a chock: thick round logs notched over each other from the floor to the roof, 9 wide (scaled a little to the ceiling), packed with broken stone"""
+    r = random.Random(seed); z = -2.5; i = 0
+    while z < top:
+        w = r.uniform(1.6, 1.95)
         for k in (-1, 1):
-            q = r.uniform(-.25, .25); c = k * 2.9 + q
-            a, b = ((-L + q, c, z + w / 2), (L + q, c + r.uniform(-.3, .3), z + w / 2)) if i % 2 else ((c, -L + q, z + w / 2), (c + r.uniform(-.3, .3), L + q, z + w / 2)); beam('old' if r.random() < .6 else 'grey', a, b, w * 1.05, w, None, 0)
-        z += w * .97; i += 1
-    slab('grey', (0, 0, 33.5), (12, 11, 1.4), b=.2, rot=(0, 0, 4)); heap('stone', (0, 0, -.6), 5.6, 5.2, 3.2, 5, None, 5)
+            L0, L1 = -r.uniform(4.2, 4.9), r.uniform(4.2, 4.9); c = k * 2.7 + r.uniform(-.2, .2); d = c + r.uniform(-.3, .3); e = w * r.uniform(.85, 1)
+            a, b = ((L0, c, z + w), (L1, d, z + w)) if i % 2 else ((c, L0, z + w), (d, L1, z + w)); tube('old', [a, b], [w, e], 7, False)
+        if i % 2 == 0:
+            rock('stone', (r.uniform(-.4, .4), r.uniform(-.4, .4), z + 2.6), (3.7, 3.7, 3.4), i, 11)
+        z += w * 1.6; i += 1
+
+
+def crib_02():
+    """the same for the low rooms"""
+    crib(25, 8)
 
 
 def office():
@@ -623,8 +631,8 @@ def office():
             box('wood', (x + d, -4, 19.8), (.6, .6, 5))
         box('wood', (x, -4.1, 22.3), (4.8, .8, .6)); box('wood', (x, -4.2, 17.5), (4.8, 1.0, .5))
     box('iron', (.2, -3.9, 18.4), (3.6, .4, 7.4)); rivets('steel', [(.2 + a, -4.1, 18.4 + b) for a in (-1.3, 1.3) for b in (-3, 0, 3)], .26)
-    for i in range(3):
-        slab('stone', (-1, -8.4 - i * 1.5, -5), (13 + i * 2, 3, 5.6 - i * 1.5), b=.2)
+    for i in range(3):  # steps, to the right of the middle
+        slab('stone', (3.4, -8.4 - i * 1.5, -5), (9 + i * 1.2, 3, 5.6 - i * 1.5), b=.2)
     # the stair to the balcony on the left, the hoist on the right
     for k in (-1, 1):
         beam('wood', (-24.6, -6.4 + k * 1.7, -2), (-17.6, -6.4 + k * 1.7, 14.4), .6, 1.3); beam('wood', (-24.2, -6.4 + k * 1.8, 2.4), (-17.4, -6.4 + k * 1.8, 18), .4)
@@ -638,17 +646,19 @@ def office():
     beam('wood', (-17.6, -7.6, 24.4), (17.6, -7.6, 24.4), .9, 1.0); [beam('dark', (x, -8.4, 24.6), (x, -3.8, 21), .6) for x in (-15, 15)]
     pipe('iron', [(10.6, 2, 25), (10.6, 2, 31), (10.6, 4.5, 34), (10.6, 9, 35)], .9, 7, None, ((0, .6), (1, .5)))
     # below: the maps on the wall
-    for x, z, w, h, t in ((-10.6, 7.6, 7.4, 5.8, -2), (-2.6, 8.6, 5.4, 4.2, 3), (3.8, 7.4, 4.4, 5.8, -3)):
+    for x, z, w, h, t in ((-10.6, 7.6, 7.4, 5.8, -2), (-2.6, 8.6, 5.4, 4.2, 3), (3.9, 7.4, 5.6, 5.8, -3)):
         box('paper', (x, 6.15, z), (w, .14, h), rot=(0, t, 0)); r = random.Random(int(w * 10)); p = [(x - w * .4, 6.02, z - h * .1)]
         for i in range(4):
             p.append((p[-1][0] + w * .2, 6.02, z + r.uniform(-.32, .32) * h))
         for a, b in zip(p, p[1:]):
             beam('dark', a, b, .1, .26)
-        hull('red', [(p[3][0] + math.cos(j) * .45, 6.0, p[3][2] + math.sin(j) * .45) for j in range(6)] + [(p[3][0], 5.9, p[3][2])])
+        hull('cloth', [(p[3][0] + math.cos(j) * .45, 6.0, p[3][2] + math.sin(j) * .45) for j in range(6)] + [(p[3][0], 5.9, p[3][2])])
     # the desk with papers, a lamp, coins; the chair of a wagon's end and springs
-    D = at(-2, -1.6, 1.3); box('wood', (0, 0, 3.4), (11, 4.6, .6), D); [box('dark', (k * 3.9, 0, 1.6), (2.6, 4, 3.2), D) for k in (-1, 1)]; [box('brass', (k * 3.9, -2.05, z), (1.0, .2, .25), D) for k in (-1, 1) for z in (1, 2.3)]
+    D = at(-4.2, -1.0, 1.3, rz=20); box('wood', (0, 0, 3.4), (11, 4.6, .6), D); [box('dark', (k * 3.9, 0, 1.6), (2.6, 4, 3.2), D) for k in (-1, 1)]; [box('brass', (k * 3.9, -2.05, z), (1.0, .2, .25), D) for k in (-1, 1) for z in (1, 2.3)]
     box('paper', (-1, -.4, 3.75), (4, 2.6, .1), D, (0, 0, 12)); box('paper', (2.8, .3, 3.78), (2.2, 2.8, .1), D, (0, 0, -14)); lantern((-4.3, .4, 6.0), 1.0, D); hull('brass', [(4 + math.cos(j) * .8, -.8 + math.sin(j) * .6, 3.7) for j in range(6)] + [(4, -.8, 4.5)], D)
-    T = at(-2, 3.2, 1.3); box('dark', (0, 0, 2.4), (4.4, 3.4, .8), T); plate('rust', [(-2.6, 1), (2.6, 1), (3.3, 8.2), (0, 9.4), (-3.3, 8.2)], 1.5, 2.1, T); [beam('iron', (k * 2.4, -1.4, 0), (k * 2.4, -1.4, 4.6), .5, None, T) for k in (-1, 1)]; [beam('iron', (k * 2.4, -1.7, 4.5), (k * 2.5, 1.8, 4.7), .7, .4, T) for k in (-1, 1)]; box('red', (0, -.1, 3), (3.8, 3, .5), T)
+    T = D @ at(.4, 4.6, 0, rz=-14)  # a plain chair with a low leather back, pushed aside
+    box('dark', (0, 0, 2.4), (3.8, 3.4, .6), T); box('cloth', (0, 0, 2.9), (3.4, 3, .5), T); box('dark', (0, 1.5, 5), (3.8, .5, 2.6), T, (-8, 0, 0)); [beam('dark', (k * 1.7, 1.4, 0), (k * 1.7, 1.6, 6.4), .5, None, T) for k in (-1, 1)]; [beam('dark', (k * 1.7, -1.4, 0), (k * 1.7, -1.4, 4.4), .5, None, T) for k in (-1, 1)]
+    crate((3.6, 4.4, 1.3), (3.4, 3, 3), rz=8); barrel((14.6, -4, 1.3), .9)
     # the safe: door ajar, its wheel and bolts
     S = at(11.6, 2, 1.3, rz=-12)
     for c, s in (((0, 2.6, 4), (7.4, .5, 8)), ((-3.5, 0, 4), (.6, 5, 8)), ((3.5, 0, 4), (.6, 5, 8)), ((0, 0, .3), (7.4, 5, .6)), ((0, 0, 7.8), (7.4, 5, .6)), ((0, .6, 4), (6.6, 3.6, .3))):
@@ -660,7 +670,8 @@ def office():
         K = at(x, y, 1.3, rz=t, s=s); box('dark', (0, 0, 1.4), (5, 3.2, 2.8), K); hull('wood', [(a, b, c) for a in (-2.5, 2.5) for b, c in ((-1.6, 2.8), (1.6, 2.8), (-1.1, 3.8), (1.1, 3.8))], K); [box('iron', (a, 0, 1.6), (.45, 3.45, 3.4), K) for a in (-1.7, 1.7)]; box('brass', (0, -1.7, 2.6), (.9, .3, 1), K)
     for x in (-11.7, 11.7):
         lantern((x, -7.6, 12.4), 1.35); beam('iron', (x, -6.4, 12.6), (x, -8, 12.6), .3)
-    skull = at(0, -9.4, 30.2, s=2.7, rx=68) @ at(0, 0, -1.6)  # the skull of a giant hyena on the ridge: the chief's sign
+    beam('dark', (-17.8, -8.3, 26.0), (17.8, -8.3, 26.3), 1.3); [beam('wood', (x, -8.3, 24.4), (x, -8.3, 26.2), .8) for x in (-15, -6, 4, 15)]  # the ridge log
+    skull = at(-8.4, -7.7, 27.1, s=1.75, rx=20, ry=7, rz=16) @ at(0, 0, -.75)  # the skull of a hyena lies on it: the chief's sign
     def head(m, P): hull(m, P, skull)
     K = (-1, 1)
     head('bone', [(k * a, b, c) for k in K for a, b, c in ((1.45, .2, 1.9), (1.05, -.1, 2.9), (.9, 1.6, 1.6), (.35, 1.0, 3.5), (.85, -.9, 1.5), (.45, -.8, 2.75), (.8, 1.2, .9))])
@@ -668,16 +679,13 @@ def office():
     for k in K:
         head('bone', [(k * a, b, c) for a, b, c in ((.8, -.9, 1.35), (1.65, -.5, 1.65), (1.7, .5, 1.8), (.9, -.8, 1.0), (1.6, .4, 1.35), (1.55, -.5, 1.3))])  # the cheek bone
         head('iron', [(k * a, b, c) for a, b, c in ((.42, -1.12, 1.95), (1.12, -.75, 1.85), (1.05, -.7, 2.45), (.62, -.95, 2.5), (.8, -.3, 2.1))])
-        head('bone', [(k * .4, -2.75, .8), (k * .72, -2.45, .8), (k * .45, -2.25, .8), (k * .66, -2.75, -.35)]); head('bone', [(k * .45, -1.9, .8), (k * .75, -1.6, .8), (k * .75, -1.2, .8), (k * .6, -1.5, .25)])
-        beam('bone', (k * .75, .2, .55), (k * .3, -2.5, -.25), .3, .42, skull)
     head('iron', [(-.22, -2.92, 1.2), (.22, -2.92, 1.2), (0, -2.8, 1.62), (0, -2.4, 1.3)])
-    plate('iron', [(-5, 25), (5, 25), (6.2, 28.6), (4.2, 34), (-4.2, 34), (-6.2, 28.6)], -6.9, -6.2); beam('wood', (-3.4, -6, 24), (-3.4, -5.6, 32), .9); beam('wood', (3.4, -6, 24), (3.4, -5.6, 32), .9)
-    for k in K:
-        cut = (0, 1.8, .4, 2.6, 1.0, 3.0, .2); beam('iron', (k * 14.4 - 3.4, -10.2, 25.2), (k * 14.4 + 3.4, -10.2, 25.2), .35)
-        sheet('red', lambda u, v: (k * 14.4 + (u - .5) * 5.6, -10.3 + .3 * math.sin(u * 11 + v * 3) * (.3 + v), 25 - v * (14.5 - cut[int(round(u * 6))])), 6, 4, True, False, off=.12)
-        F = at(k * 11.4, -11.6, -1.6); lathe('iron', [(.3, 2.2), (1.7, 3.4), (2.0, 4.6), (1.7, 4.6), (.2, 3.8)], 8, F, False); [beam('iron', (math.cos(a) * 1.7, math.sin(a) * 1.7, -2.6), (math.cos(a) * .7, math.sin(a) * .7, 3), .3, None, F) for a in (.5, 2.6, 4.7)]
-        for i, h in enumerate((3.2, 2.2, 2.0)):
-            c, t = math.cos(i * 2.2) * .7 * (i > 0), math.sin(i * 2.2) * .7 * (i > 0); hull('lamp', [(c + .7, t, 4.2), (c - .35, t + .6, 4.2), (c - .35, t - .6, 4.2), (c * 1.2 + .35, t, 4.2 + h * .45), (c * 1.2 - .3, t + .2, 4.2 + h * .45), (c * .8 + .2, t, 4.2 + h)], F)
+    for k, h in ((-1, 9.6), (1, 8.8)):  # two plain dust sheets of grey canvas, straight hems with a batten
+        x = k * 14.6; beam('iron', (x - 2.9, -10.2, 25.0), (x + 2.9, -10.2, 25.0), .35)
+        sheet('cloth', lambda u, v: (x + (u - .5) * 5.2, -10.3 + .28 * math.sin(u * 10 + v * 2) * (.4 + v), 25 - v * h), 6, 3, True, False, off=.12); beam('dark', (x - 2.8, -10.3, 25 - h), (x + 2.8, -10.3, 25 - h - .1), .4)
+    F = at(-15.4, -11.8, -1.6); lathe('iron', [(.3, 2.2), (1.7, 3.4), (2.0, 4.6), (1.7, 4.6), (.2, 3.8)], 8, F, False); [beam('iron', (math.cos(a) * 1.7, math.sin(a) * 1.7, -2.6), (math.cos(a) * .7, math.sin(a) * .7, 3), .3, None, F) for a in (.5, 2.6, 4.7)]  # one basket of fire at the side
+    for i, h in enumerate((2.6, 1.9, 1.6)):
+        c, t = math.cos(i * 2.2) * .7 * (i > 0), math.sin(i * 2.2) * .7 * (i > 0); hull('lamp', [(c + .7, t, 4.2), (c - .35, t + .6, 4.2), (c - .35, t - .6, 4.2), (c * 1.2 + .35, t, 4.2 + h * .45), (c * 1.2 - .3, t + .2, 4.2 + h * .45), (c * .8 + .2, t, 4.2 + h)], F)
 
 
 def stamps():
@@ -746,6 +754,17 @@ def pens():
     bone((8.8, -7.2, .3), 2.6, 20); bone((-3, -8.4, .3), 2, -40); bone((1.6, -2.6, 1.0), 2.2, 70)
     tube('iron', [(5.2, -5.8, 7), (5.6, -7, 3), (6.4, -8.4, .4), (9.6, -10, .3), (11, -9, .3)], .2, 4); ringband('leather', .8, 1.05, .5, 9, at(11.6, -8.8, .2, rx=90))
     lantern((-5.2, -7, 11), 1.3); beam('iron', (-5.2, -5.4, 11.3), (-5.2, -7.4, 11.3), .3)
+    # before the pens: a bed in half an ore tub's hoop, two big bowls, gnawed bones, a stake with its chain
+    q = at(-8.8, -9.8, 0, rz=8); tube('wood', [(math.cos(2 * pi * i / 10) * 3.7, math.sin(2 * pi * i / 10) * 2.6, .55) for i in range(11)], .75, 6, False, q); hull('straw', [(math.cos(2 * pi * i / 9) * r, math.sin(2 * pi * i / 9) * r * .7, z) for i in range(9) for r, z in ((3.4, .2), (2.6, .95))], q); bone((.6, -.3, 1.2), 3.4, 34, q)
+    for x, y, r in ((1.4, -9.8, 2.5), (6.2, -10.6, 1.8)):
+        lathe('steel', [(r * .8, -.4), (r, 1.5), (r * .84, 1.5), (r * .6, .6), (0, .6)], 10, at(x, y, 0), False)
+    hull('rust', [(1.4 + math.cos(2 * pi * i / 7) * 1.7, -9.8 + math.sin(2 * pi * i / 7) * 1.7, .7) for i in range(7)] + [(1.4, -9.8, 1.8)]); bone((1.8, -9.6, 2.0), 4.4, 25)
+    bone((11.6, -9.4, .6), 6.4, 22); bone((13.0, -8.2, 1.3), 5.0, -38); bone((10.4, -7.6, .5), 4.0, 80)
+    beam('wood', (7.9, -7.6, -1), (8.1, -7.7, 2.6), .7)
+    # on the roof: bales of straw, a cask, planks: the store for the winter
+    for i, (x, y, z, t) in enumerate(((-12.4, 3, 0, 4), (-7.6, 3.4, 0, -5), (-10, 3.4, 2.6, 7), (6.2, 3.2, 0, 3), (11, 3, 0, -6), (-2.9, 3.4, 0, 9))):
+        box('straw', (x, y, 15.1 + z), (4.4, 3, 2.6), None, (0, 0, t)); [box('rust', (x + a, y, 15.1 + z), (.25, 3.1, 2.7), None, (0, 0, t)) for a in (-1.2, 1.2)]
+    barrel((2.4, 2.6, 13.6), 1.0)
 
 
 def bone(c, L, rz, M=None):
@@ -753,6 +772,9 @@ def bone(c, L, rz, M=None):
     for k in (-1, 1):
         for j in (-1, 1):
             rock('bone', (k * L / 2, j * L * .08, .05), (L * .12, L * .1, L * .1), j + k, 6, q)
+
+
+GLOW = 24
 
 
 def bulkhead():
@@ -763,29 +785,53 @@ def bulkhead():
         a = 2 * pi * (i + .5) / n; c, s = math.cos(a), math.sin(a)
         if s > -.75:
             rivets('steel', [(c * 12.1, -1.7, 10.2 + s * 12.1)], .5)
-    for i in range(10):  # the bolts' jaws round it
-        a = 2 * pi * i / 10 + .3; c, s = math.cos(a), math.sin(a)
+    for i in range(5):  # the bolts' jaws round it
+        a = 2 * pi * i / 5 + .3; c, s = math.cos(a), math.sin(a)
         if s > -.6:
             box('iron', (0, -.2, 13.9), (3.2, 5.2, 2.6), M @ at(ry=90 - math.degrees(a)))
     for k in (-1, 1):  # props and stone at both sides
         a, b = (k * 16.6, 0, -3), (k * 15.8, 0, 27); beam('wood', a, b, 2.2); band(a, b, (.15, .5, .85), 2.2)
         r = random.Random(3 + k); z = -2
-        for i in range(6):
+        for i in range(6 if k > 0 else 0):  # (an ore vein stands at the left)
             h = r.uniform(3.2, 4.4); slab('stone', (k * (20 + r.uniform(-.5, .5)), 1, z), (6.6, 5, h), b=.35, rot=(0, 0, r.uniform(-5, 5))); z += h - .1
-        hull('stone', [(k * a, y, b) for a, b in ((8, -1), (15.6, -1), (15.6, 6.4), (13.2, 5.6), (10, 1.2)) for y in (-1.2, 2.4)])
-    beam('wood', (-19, 0, 26.2), (19, 0, 26), 2.2, 2.4); box('stone', (0, -.4, -.8), (17, 5, 1.8))
-    # the door: hangs from its broken hinge, leaning out to the room on the right
-    D = at(23.5, -6.4, 9.9, rz=-32, rx=-9, ry=14)
-    cyl('iron', (0, 1.2, 0), 9.6, 2.4, 20, None, D, (90, 0, 0)); ringband('rust', 8.0, 10.1, 3.0, 20, D); ringband('steel', 4.4, 5.4, 2.9, 16, D)
-    for i in range(12):
-        a = 2 * pi * i / 12; q = D @ at(ry=-math.degrees(a)); box('steel', (10.4, 0, 0), (2.2, 1.6, 1.5), q)
-        if i % 2:
-            box('rust', (6.8, -1.35, 0), (3.4, .5, .9), q); rivets('steel', [(6.8, -1.6, 0)], .4, q)
-    wheel(3.2, .7, D @ at(0, -2.4, 0), 6, 14, .18, 0, 'brass', 'brass', .22); beam('steel', (0, -2.4, 0), (0, 0, 0), 1.0, None, D)
+        hull('stone', [(k * a, y, b) for a, b in ((8, -1), (15.6, -1), (15.6, 6.4), (13.2, 5.6), (10, 1.2)) for y in (-1.2, 2.4)]); hull('stone', [(k * a, y, b) for a, b in ((7.5, 25.2), (15.6, 25.2), (15.6, 14), (13.6, 15), (10.6, 20.6)) for y in (-.6, 2.8)])
+    beam('wood', (-24, 1, 26.2), (27, 1, 25.6), 2.2, 2.4); box('stone', (0, -.4, -.8), (17, 5, 1.8))
+    # the door: torn off its hinge, cracked from rim to rim and folded along the crack, half its bolts gone
+    D = at(22, -5.6, 9.7, rz=-26, rx=-9, ry=14); jag = [(2.6, 9.25), (.9, 5.4), (2.5, 2.4), (-.7, -.9), (.8, -4.4), (-3.2, -9.05)]; rad = math.radians
+    for lo, hi, J, Q in ((74, 251, jag[::-1], D @ at(rz=5)), (251, 434, jag, D @ at(.55, .35, -.3, rz=-13, ry=-2))):
+        arc = lambda r, n: [(math.cos(rad(lo + (hi - lo) * i / n)) * r, math.sin(rad(lo + (hi - lo) * i / n)) * r) for i in range(n + 1)]
+        plate('iron', arc(9.6, 10)[1:-1] + J, -1.1, 1.1, Q); a, b = arc(10.1, 10), arc(8.3, 10)
+        for i in range(10):  # the rim
+            for k in (-1, 1):
+                plate('rust', [a[i], a[i + 1], b[i + 1], b[i]], k * 1.45 - .4, k * 1.45 + .4, Q)
+        rivets('steel', [(x, -1.85, z) for x, z in arc(9.2, 9)[:-1]], .42, Q)
+        for z in (-5, .6, 5.6):  # straps with rivets
+            w = math.sqrt(8.2 ** 2 - z * z); e = {-5: .2, .6: .6, 5.6: 1.2}[z]; x0, x1 = (-w, e - .6) if lo < 100 else (e + 1.0, w)
+            box('rust', ((x0 + x1) / 2, -1.25, z), (x1 - x0, .5, 1.5), Q, (0, 2, 0)); n = max(2, int((x1 - x0) / 2.2)); rivets('steel', [(x0 + (x1 - x0) * (i + .5) / n, -1.5, z) for i in range(n)], .34, Q)
+        for t in ((100, 152, 236) if lo < 100 else (296, 340, 398)):
+            box('steel', (10.6, 0, 0), (2.4, 1.6, 1.7), Q @ at(ry=-t))
     beam('rust', (13.6, -1, 15), (17.4, -3, 14), 1.8, 2.4); beam('rust', (13.6, -1, 4), (17.4, -3, 5.4), 1.8, 2.4)
     for i, (x, y, z, s) in enumerate(((-6, -4.4, .2, 1.8), (9.6, -4.6, .2, 1.7), (4.4, -3.6, .1, 1.3), (-3, -7, 0, 1.0))):
         rock('stone', (x, y, z), (s, s * .9, s * .75), i, 10)
     beam('dark', (-13, -3, 0), (-4, -6.4, 1.4), 1.3)
+    # behind the pool of lava: the end wall, cracked, the melt showing between its plates
+    r = random.Random(12); Y = lambda x, z: GLOW - .018 * (x + 4) ** 2 - .12 * max(0, z - 6); X0, X1, Z0, Z1 = -15, 9, -3, 25
+    gx = [X0 + (X1 - X0) * i / 6 for i in range(7)]; gz = [Z0 + (Z1 - Z0) * i / 5 for i in range(6)]
+    add('melt', [(x, Y(x, z), z) for z in gz for x in gx], [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(5) for i in range(6)])
+    S = [(r.uniform(X0, X1), r.uniform(Z0, Z1)) for _ in range(24)]
+    for a in S:
+        P = [(X0, Z0), (X1, Z0), (X1, Z1), (X0, Z1)]; gap = r.choice((.05, .08, .12, .25, .75)) * (1.3 - a[1] / 34)
+        for b in S:
+            if a == b: continue
+            n = Vector((b[0] - a[0], b[1] - a[1])); L = n.length; n /= L; lim = L / 2 - gap; out = []; f = lambda p: (p[0] - a[0]) * n.x + (p[1] - a[1]) * n.y - lim
+            for p, q in zip(P, P[1:] + P[:1]):
+                u, v = f(p), f(q)
+                if u <= 0: out.append(p)
+                if u * v < 0: t = u / (u - v); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+            P = out
+        if len(P) < 3: continue
+        m = (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P)); d = r.uniform(.8, 3.2); tx, tz = r.uniform(-.25, .25), r.uniform(-.25, .25)
+        hull('crust', [(x, Y(x, z) + .5, z) for x, z in P] + [(m[0] + (x - m[0]) * .8, Y(*m) - d - (x - m[0]) * tx - (z - m[1]) * tz, m[1] + (z - m[1]) * .8) for x, z in P])
 
 
 def tent():
@@ -797,8 +843,8 @@ def tent():
     for k in (-1, 1):  # the side cloths
         sheet('canvas', lambda u, v: (k * (9.2 + .35 * math.sin(u * 9)), -1.5 + u * 8.5, (10.2 - 8.2 * ((u * 8.5 + 4.9) / 14) ** 1.15) * (1 - v) - .4 * v), 4, 2, True, False, off=.2 * k)
         beam('canvas', (k * 9.2, -5.4, 10.4), (k * 10.6, -10.4, -.4), .18); beam('wood', (k * 10.6, -10.6, -1), (k * 10.3, -10.2, 1), .45)
-    for x, t, m in ((-4.6, 4, 'red'), (3.4, -6, 'leather')):
-        q = at(x, 1, 0, rz=t); hull('straw', [(a * 2.2, b * 3.8, c) for a in (-1, 1) for b in (-1, 1) for c in (-.4, .7)] + [(a * 1.8, b * 3.3, 1.2) for a in (-1, 1) for b in (-1, 1)], q); box(m, (0, -.7, 1.35), (4.1, 5, .35), q, (2, 0, 3)); box('canvas', (0, 2.6, 1.6), (2.8, 1.5, .8), q)
+    for x, t, m in ((-4.6, 4, 'cloth'), (3.4, -6, 'leather')):
+        q = at(x, -1.6, .9, rz=t); [box('wood', (0, b, .1), (4.6, .5, 1.6), q) for b in (-3.4, 3.2)]; hull('straw', [(a * 2.2, b * 3.8, c) for a in (-1, 1) for b in (-1, 1) for c in (-.4, .7)] + [(a * 1.8, b * 3.3, 1.2) for a in (-1, 1) for b in (-1, 1)], q); box(m, (0, -.7, 1.35), (4.1, 5, .35), q, (2, 0, 3)); box('canvas', (0, 2.6, 1.6), (2.8, 1.5, .8), q)
     crate((7.2, -2.8, -.2), (2.8, 2.6, 2.4), rz=12); barrel((-7.6, -2.6, -.2), .8); lantern((0, -5.8, 9.6), 1.2)
 
 
@@ -816,8 +862,9 @@ def firepit():
 
 
 def lamppost():
-    """a lamp on a bent rail, 10 high"""
-    rock('stone', (0, 0, 0), (1.8, 1.6, 1.2), 2, 10); beam('wood', (0, 0, -1), (0, 0, 10.6), .8); band((0, 0, -1), (0, 0, 10.6), (.3, .93), .8); beam('wood', (0, .5, 9.8), (0, -3.2, 9.8), .6); beam('dark', (0, 0, 7.4), (0, -2.2, 9.6), .4); lantern((0, -2.8, 9.5), 1.35)
+    """a lamp on a stout post, 11 high: it hangs flat against the post under a small iron hood"""
+    rock('stone', (0, 0, 0), (1.9, 1.7, 1.3), 2, 10); beam('wood', (0, 0, -1), (0, 0, 11), 1.15); band((0, 0, -1), (0, 0, 11), (.2, .55, .95), 1.15)
+    hull('iron', [(-1.3, .7, 11), (1.3, .7, 11), (-1.3, -2.4, 10.7), (1.3, -2.4, 10.7), (-.5, .5, 11.9), (.5, .5, 11.9), (-.5, -1, 11.7), (.5, -1, 11.7)]); lantern((0, -1.45, 10.9), 1.45); beam('iron', (0, -.4, 7.4), (0, -1.6, 7.4), .4)
 
 
 def orepile():
@@ -825,18 +872,18 @@ def orepile():
     heap('ore', (0, 0, 0), 7, 5, 4.6, 11, None, 14, 5); heap('ore', (6.4, -2.6, 0), 3.6, 3, 2.2, 12, None, 6, 1); beam('wood', (-5.4, -3.8, .3), (-1.2, -1.2, 4.6), .35); hull('steel', [(-1.6, -1.6, 4.2), (-.6, -1, 4.2), (-1.2, -2.2, 4.4), (.2, -1.8, 5.4), (.6, -.8, 5.2), (-.2, -1.4, 5.0)])
 
 
-def vein():
-    """a vein of mithril breaking out of the wall, 24 wide, 27 high: a rising seam of slender crystals in a lip of cracked rock"""
-    r = random.Random(4); P = [Vector((-11 + i * 3.3 + r.uniform(-.8, .8), 0, 1 + i * 3.1 + r.uniform(-1, 1))) for i in range(8)]
-    for i, p in enumerate(P):
-        for k in (-1, 1):
-            n = Vector((-.68, 0, .73)) * k; c = p + n * r.uniform(3.0, 3.9); s_ = r.uniform(1.8, 2.8); rock('ore' if (i + k) % 3 else 'stone', (c.x, 1.0, c.z), (s_, 2.6, s_ * 1.1), i * 2 + k, 11)
-        rock('ore', (p.x, 3.0, p.z), (3.2, 1.6, 3.0), i + 40, 9)
-        for q in range(6):
-            t = r.uniform(-1.6, 1.6); u = r.uniform(-1.2, 1.2); L = r.uniform(1.6, 4.4) * (1.25 - abs(u) * .4); w = r.uniform(.28, .5)
-            T = Matrix.Translation(p + Vector((.73 * t - .68 * u, .9, .68 * t + .73 * u))) @ Matrix.Rotation(math.radians(90 + u * -22 + r.uniform(-14, 14)), 4, 'X') @ Matrix.Rotation(math.radians(u * -26 + r.uniform(-24, 24)), 4, 'Y')
-            hull('mith' if q == 0 else 'ice', [(math.cos(a) * w * e, math.sin(a) * w * e, z) for a in [2 * pi * j / 4 for j in range(4)] for z, e in ((-1.4, .8), (L * .7, 1))] + [(w * .2, 0, L)], T)
-    crystals((-10, -2.8, -.4), 9, 3.2, 4.6, 9)
+def vein(i):
+    """a seam of mithril in the wall of the Chief's Hall, laid on the rock of this cave (lines.json, the cave's own studs): one unbroken slanting lip, crystals in it"""
+    r = random.Random(4 + int(i)); P = [Vector((x, -z, y)) for x, y, z in LINES['veins'][str(i)]['pts']]; O = [Vector((x, -z, 0)) for x, z in LINES['veins'][str(i)]['out']]
+    for k, (p, o) in enumerate(zip(P, O)):
+        t = (P[min(k + 1, len(P) - 1)] - P[max(k - 1, 0)]).normalized(); n = o.cross(t).normalized(); end = 1 - .35 * (abs(2 * k / (len(P) - 1) - 1) ** 3)
+        for q in (-1, 1):
+            c = p + n * q * 2.1 * end + o * .9; rock('ore', c, tuple(v * end for v in (2.7, 2.7, 2.3)), k * 2 + q + 5, 11)
+        rock('ore', p + o * 1.5, (3.1, 3.1, 2.8), k + 40, 11)
+        for q in range(4):
+            u = r.uniform(-.8, .8); L = r.uniform(2.4, 4.6) * (1.2 - abs(u) * .35) * end; w = L * r.uniform(.13, .19); d = (-o + n * (u * .45) + t * r.uniform(-.45, .45) + Vector((0, 0, r.uniform(0, .35)))).normalized()
+            T = Matrix.Translation(p + n * u + t * r.uniform(-1.2, 1.2) - o * .7) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+            hull('mith' if q == 0 else 'ice', [(math.cos(a) * w * e, math.sin(a) * w * e, z) for a in [2 * pi * j / 5 for j in range(5)] for z, e in ((-1.8, .8), (L * .7, 1))] + [(w * .2, 0, L)], T)
 
 
 def pipes():
@@ -854,6 +901,26 @@ def supplies():
     for i in range(3):
         beam('wood', (-6.6 - i * .7, 2.6, -.5), (-5.6 - i * .5, 4.4, 9 - i), .8)
     beam('wood', (-1.4, -1.9, .1), (.2, -1.0, 5.4), .3); hull('steel', [(-.9, -1.2, 5.6), (-1.0, -1.3, 5.2), (2.0, -.9, 4.4), (.2, -.9, 5.7), (.3, -1.3, 5.2)]); tube('leather', [(-4.6 + math.cos(a * .9) * 1.2, -3 + math.sin(a * .9) * 1.2, .2 + a * .05) for a in range(13)], .22, 4)
+
+
+def rack():
+    """the shift's wall: planks with helmets on pegs, picks and shovels hung aslant, a shelf of lamps (one still lit), a bench; 17 wide, 12 high"""
+    r = random.Random(6)
+    for x in (-7.6, 0, 7.6):
+        beam('wood', (x, 1.2, -3), (x, 1.2, 12.2), 1.0)
+    for i in range(5):
+        a, b = r.uniform(-.4, .4), r.uniform(-.4, .4); box('wood', ((a + b) / 2, .5, 2.6 + i * 2.05), (17 + a - b, .35, 1.9), None, (0, r.uniform(-.8, .8), 0))
+    beam('wood', (-8.8, .6, 12.4), (8.8, .6, 12.1), 1.0, .7); box('wood', (0, -2.6, 2.3), (13, 2.2, .5)); [box('wood', (x, -2.6, .7), (.7, 2, 3.2)) for x in (-5, 5)]
+    box('wood', (4.4, -.7, 8.4), (7.4, 1.9, .35))
+    for i, x in enumerate((-7.2, -4.6, -2.0)):  # helmets
+        lathe('steel', [(1.15, 0), (1.0, .1), (.92, .65), (.5, 1.05), (.05, 1.15)], 8, at(x, -.5, 9.7 + (i % 2) * .3, rx=48), False); beam('wood', (x, .4, 9.6), (x, -.8, 9.9), .2)
+    for x, z, t, k in ((-5.6, 6.2, 24, 0), (-1.6, 6.0, -28, 1), (4.2, 5.6, 66, 0)):  # tools
+        M = at(x, -.1, z, ry=t); beam('wood', (0, 0, -3.1), (0, 0, 2.8), .32, None, M)
+        if k: hull('steel', [(-.85, 0, 2.4), (.85, 0, 2.4), (-.8, -.3, 4.0), (.8, -.3, 4.0), (0, -.1, 4.7), (0, .2, 2.6)], M)
+        else: tube('steel', [(-1.9, 0, 2.0), (-.9, 0, 2.6), (0, 0, 2.8), (.9, 0, 2.6), (1.9, 0, 2.0)], [.06, .26, .36, .26, .06], 5, False, M)
+    for i, x in enumerate((2, 4.2, 6.6)):
+        lantern((x, -.8, 11.0), 1.0, None, i == 1)
+    lathe('steel', [(.9, 2.5), (1.15, 4.0), (1.0, 4.0), (.75, 2.7), (0, 2.7)], 8, at(-3.8, -2.6, 0), False)
 
 
 def adit():
@@ -927,8 +994,8 @@ def track(i):
 
 LINES = json.load(open(os.path.join(HERE, 'lines.json'))) if os.path.exists(os.path.join(HERE, 'lines.json')) else {}
 MODELS = {f.__name__: f for f in (headframe, winder, trestle, trestle_02, trestle_03, wagon, wagon_02, gateway, props, tipple, pump, office, stamps, pens, bulkhead, tent, firepit,
-                                  lamppost, orepile, vein, pipes, supplies, adit, crib, shaftlight, airshaft, turntable)}
-MODELS.update({f'track_{i}': (lambda i=i: track(i)) for i in LINES})
+                                  lamppost, orepile, pipes, supplies, adit, rack, crib, crib_02, shaftlight, airshaft, turntable)}
+MODELS.update({f'track_{i}': (lambda i=i: track(i)) for i in LINES if i != 'veins'}); MODELS.update({f'vein_{i}': (lambda i=i: vein(i)) for i in LINES.get('veins', {})})
 
 
 def lin(h):
