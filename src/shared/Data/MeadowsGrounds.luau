@@ -9,6 +9,7 @@
 --   camp   = { kind, sizes, at = site, dx, dz }: a group that waits by its loot at a site of Data/Areas (bandits' chief,
 --            the goblins' hoard; R08: in the open plaza of the camp's model, Data/WorldModels camp.plaza,
 --            tests/worldmodels.spec),
+--   posts  = { camp, ... }: 2026-12-23 more groups at home beside it, each at its own spot of the same place (as `camp`),
 --   packs  = { kind, sizes, count }: groups of one kind (the first member leads) walking a loop over the ground,
 --   ambush = { kind, sizes, pairs, road }: pairs of groups waiting at cover on both sides of a road of Data/Areas;
 --            attacking one side pulls the other.
@@ -23,6 +24,7 @@ export type Ground = {
 	groups: number,
 	sizes: Sizes,
 	camp: Camp?,
+	posts: { Camp }?,
 	packs: Packs?,
 	ambush: Ambush?,
 }
@@ -62,9 +64,18 @@ local GROUNDS: { [string]: Ground } = {
 		camp = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, at = "wallow", dx = 18.4, dz = 15.4 },
 	},
 	meadows_crowfield = {
-		groups = 6,
+		groups = 9,
 		sizes = MID,
-		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 1 }, -- a flock over the field
+		-- the Crows' Field (Data/WorldModels crow_field), full of life (owner 2026-12-23): the flock on the trodden ground
+		-- before its oak, boars rooting in the stubble and by the ditch, bandits hidden behind the oak; the Elite
+		-- crow at the end of the north track is the model's own (camp.elite)
+		camp = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, at = "crowOak", dx = -30, dz = -4 },
+		posts = {
+			{ kind = "boar", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = 50, dz = 46 },
+			{ kind = "bandit", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = 78, dz = -47 },
+			{ kind = "boar", sizes = { [4] = 100 }, at = "crowOak", dx = -80, dz = 80 },
+		},
+		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 1 }, -- a flock on its round
 	},
 	meadows_banditroad = {
 		groups = 10,

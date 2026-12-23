@@ -92,6 +92,7 @@ describe("enlarged world models (2026-12-23)", function()
 				-- (where it stands, its turn, a hole's `edge` share and the roads it names are no lengths of the art)
 				local fixed = { at = false, y = false, yaw = true, edge = true }
 				times({ pads = p.pads, holes = p.holes, gate = p.gate, clear = p.clear }, big, s, fixed, p.id)
+				times({ clears = p.clears, keep = p.keep }, big, s, fixed, p.id)
 				times({ camp = p.camp, fishing = p.fishing, pieces = p.pieces, deck = p.deck }, big, s, fixed, p.id)
 				expect(big.at).toBe(p.at)
 				expect(big.rot).toBe(p.rot)

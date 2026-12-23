@@ -1524,6 +1524,103 @@ table.insert(PLACEMENTS, {
 })
 -- (end polana-krolikow)
 
+-- krucze-pole v02 (owner 100/100): the Crows' Field round the dead oak (site crowOak), a landscape of ~280 x 225 in two
+-- Import 3D files at the same origin: the ground with all that stands on it, and the plants. Every piece stands on the map's
+-- own ground already (rot 180: map X = 6 + x, Z = -16 - y), so a fixed base, no pads, no relief; the soil under it is
+-- painted (Data/Terrain/meadows patches). Stands for two of the generator's fields; the mill and the other two stay.
+GEO.world_crow_field_01 = require("@self/Models/world_crow_field_01") :: any
+GEO.world_crow_field_grain_01 = require("@self/Models/world_crow_field_grain_01") :: any
+table.insert(PLACEMENTS, {
+	id = "crow_field",
+	model = "world_crow_field_01",
+	map = "meadows",
+	role = "camp",
+	at = { x = 6, z = -16 },
+	rot = 180,
+	ground = { y = 7.07 }, -- the ground at its origin (6.92) and 0.15: its soil lies on the drawn ground, not in it
+	pads = {},
+	clears = {
+		{ 0, 0, 85 },
+		{ 50, -56, 75 },
+		{ 94, 44, 55 },
+		{ -56, 74, 45 },
+		{ -46, -76, 50 },
+		{ -131, 4, 30 },
+	},
+	keep = {
+		{ 84, -65, 13 },
+		{ -52, 26, 8 },
+		{ -46, -90, 8 },
+		{ 30, -30, 10 },
+		{ 48, -97, 7 },
+		{ -37, -110, 10 },
+		{ -68, -18, 12 },
+		{ -55, -107, 10 },
+		{ 24, -100, 10 },
+		{ 100, 10, 7 },
+		{ -93, 24, 8 },
+		{ 106, 82, 8 },
+		{ -94, 46, 7 },
+		{ 68, -34, 10 },
+		{ 22, -72, 8 },
+		{ 34, -60, 11 },
+		{ 109, 61, 12 },
+		{ -12, -60, 12 },
+		{ 66, 40, 8 },
+		{ 62, 74, 8 },
+		{ -60, -34, 8 },
+		{ 84, -88, 8 },
+		{ 28, 26, 30 },
+		{ -146, -30, 8 },
+		{ -96, -68, 8 },
+		{ 22, -22, 12 },
+		{ -12, 92, 8 },
+		{ -67, -104, 10 },
+		{ 37, -16, 10 },
+		{ -36, 76, 11 },
+		{ 87, -79, 11 },
+		{ 71, -81, 14 },
+		{ 109, -54, 26 },
+		{ -66, 15, 13 },
+		{ -86, -47, 7 },
+		{ -86, -13, 14 },
+		{ 68, -58, 8 },
+		{ -24, 60, 8 },
+		{ -88, 8, 9 },
+		{ -104, 92, 8 },
+		{ -134, 0, 7 },
+		{ 48, 41, 28 },
+		{ -34, -66, 9 },
+		{ 89, 60, 11 },
+		{ 121, 106, 14 },
+		{ 5, -86, 21 },
+	},
+	persistent = false,
+	replacesBuilds = { "WitheredField_1", "WitheredField_3" },
+	sites = { "crowOak" },
+	camp = {
+		area = "meadows_crowfield",
+		kind = "carrionCrow",
+		plaza = { { -30, 4, 24 }, { 50, -46, 14 }, { 78, 47, 11 }, { -80, -80, 13 } }, -- (Data/MeadowsGrounds posts)
+		gate = { -89, -1 },
+		door = { -103, -2 },
+		elite = { x = -66, y = 78, r = 20, variant = "elite" }, -- the end of the north track
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "crow_field_grain",
+	model = "world_crow_field_grain_01",
+	map = "meadows",
+	role = "landmark",
+	at = { x = 6, z = -16 },
+	rot = 180,
+	ground = { y = 7.07 },
+	pads = {},
+	persistent = false,
+	sites = { "crowOak" },
+})
+-- (end krucze-pole)
+
 -- prepared: klify-nietoperzy
 -- Klify Nietoperzy (Duskwood, the bats' ground on the Blood Cliffs' plateau): the bowl's middle, the arch towards the
 -- main road south-west (Data/Areas/duskwood: its own road branch; the Black Stream's head moved out of its corner).

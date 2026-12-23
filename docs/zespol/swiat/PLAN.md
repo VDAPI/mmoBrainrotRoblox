@@ -654,3 +654,15 @@ Kopca, do wielkiej nory da się wejść. Pierwsza godzina bez zmian: przybycie (
 teraz mniej więcej tyle, ile wilków, dawniej było ich mniej (dwa kontrakty przeliczone: króliki 4 → 5, wilki 8 → 6). Do sprawdzenia w grze: stoki kopca
 (kolizja to kliny co 15 stopni), źródło w modelu jest nieruchome.
 <!-- (end polana-krolikow) -->
+
+<!-- krucze-pole v02 -->
+**Krucze Pole v02** (`world_crow_field_01` i `world_crow_field_grain_01`, (6, −16), rot 180, 2026-12-23, ocena 100). Krajobraz
+ok. 280 na 225 studów leżący na prawdziwym terenie, bez zmiany wysokości (podstawa Y 7,07). Dwa pliki, bo całość ma 44 835
+trójkątów, a jeden plik mieści 32 000: ziemia z budowlami i rośliny (bez kolizji i cienia). Zastępuje `WitheredField_1` i
+`WitheredField_3`; młyn, jego kotwica, wóz i pozostałe pola bez zmian. Pod polami, ścieżkami i rowami teren jest pomalowany na
+ziemię i błoto (paski w `Data/Terrain/meadows`), żeby trawa terenu nie przebijała. Obszar `meadows_crowfield` sięga teraz do
+Z 105, grup jest 9: wrony na głównym placu, trzy stałe miejsca (dziki, bandyci, dziki), pięć grup w polach i Elita na końcu
+północnej ścieżki. Stada omijają tylko lite rzeczy (`keep`). Suche drzewo i głaz ze szkicu stały na leśnej ścieżce: w
+eksporcie drzewo jest 11 studów na wschód, głaz 10 na zachód. Bez ozdobnych wron. Do sprawdzenia w Studio: trawa na skrajach
+pól i widoczność zboża z obu stron (włącza ją `tools/studio/sort_imports.luau`).
+<!-- (end krucze-pole v02) -->

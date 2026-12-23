@@ -129,7 +129,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_crowfield",
-		objectives = { { type = "kill", n = 4, monster = "bandit", area = "meadows_crowfield" } },
+		objectives = { { type = "kill", n = 6, monster = "bandit", area = "meadows_crowfield" } },
 		reward = { exp = 1257, gold = 52, marks = 2 },
 	},
 	{
@@ -170,7 +170,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_crowfield",
-		objectives = { { type = "kill", n = 5, monster = "bandit", area = "meadows_crowfield" } },
+		objectives = { { type = "kill", n = 8, monster = "bandit", area = "meadows_crowfield" } },
 		reward = { exp = 2676, gold = 68, marks = 3 },
 	},
 	{

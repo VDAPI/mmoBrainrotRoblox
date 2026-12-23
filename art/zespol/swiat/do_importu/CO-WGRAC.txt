@@ -446,3 +446,16 @@ Import 3D w Studio:
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje płaska polana na końcu ścieżki.
 Teren zmienia się z plikiem i bez: plac na poziomie 7.8, wąska ścieżka od Prastarego Drzewa. Zgniłe enty stoją na
 placu przed stawem.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela 100: Krucze Pole v02)
+
+Import 3D w Studio, OBA pliki (jeden model w dwóch częściach, stają w tym samym miejscu):
+  world_crow_field_01.glb         Krucze Pole (Szepczące Łąki, 8-12): ziemia trzynastu pól, ścieżki i rowy, martwy dąb
+                                  na skale z rampą i gniazdami, przechylona baszta, zawalona stodoła, strachy na
+                                  wróble, stogi, martwe drzewa, wóz, płoty; 27 619 trójkątów, 68 siatek
+  world_crow_field_grain_01.glb   rośliny tych pól: zboże, ściernisko, chwasty, suche trawy (bez kolizji);
+                                  17 216 trójkątów, 11 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar (nowa wersja z repozytorium: sama włącza roślinom widoczność z obu
+stron) i zapis miejsca. Bez plików stoją dwa dawne pola z generatora. W modelu nie ma ozdobnych wron.

@@ -7,6 +7,7 @@
 -- The layout draws the roads from here; Logic/AreaSpawns places the monster groups.
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east).
@@ -39,6 +40,7 @@ local SITES: { [string]: Site } = {
 	-- prepared: bear_ravine
 	-- prepared: toad_mire
 	toadHall = { x = -330, z = 636, rot = 90 }, -- the Toads' Mire south-east of Toad Pond (Data/WorldModels toad_mire)
+	crowOak = { x = 6, z = -16, rot = 180 }, -- the Crows' Field (Data/WorldModels crow_field): the middle of its fields
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
 	rabbitHill = { x = -625, z = 190, rot = 0 }, -- the Rabbits' Glade (Data/WorldModels rabbit_glade): the burrow hill
@@ -153,6 +155,10 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: rabbit_glade
 		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 80 },
 	}
+	-- the Crows' Field (Data/WorldModels crow_field `keep`): only its solid things, so the groups roam its fields
+	for _, c in WorldModels.keepOff("crow_field") do
+		table.insert(list, c)
+	end
 	for _, s in NPC_SPOTS do
 		table.insert(list, { x = s.x, z = s.z, r = 22 })
 	end
@@ -450,10 +456,10 @@ local data: Types.MapAreas = {
 			nameKey = "area.meadows_crowfield",
 			lv = { 8, 12 },
 			kinds = { "carrionCrow", "boar", "bandit" },
-			rect = { -180, -330, 260, 40 },
-			groups = 5,
+			rect = { -180, -330, 260, 105 }, -- 2026-12-23: from 40, over all the Crows' Field
+			groups = 7, -- (5 on the smaller ground)
 			profile = "gold", -- S33: old battlefield, crows carry off trinkets
-			arrive = { x = -110, z = 24 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -164, z = 71 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.mill.x, z = SITES.mill.z },
 			decor = "field",
 		},

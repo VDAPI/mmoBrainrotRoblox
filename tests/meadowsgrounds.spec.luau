@@ -62,7 +62,8 @@ describe("Meadows grounds: groups (open world)", function()
 				n += 1
 			end
 		end
-		expect(n).toBe(#ON)
+		-- 2026-12-23: and the Elites with their own place in the camps' models (Data/WorldModels camp.elite)
+		expect(n).toBe(#ON + #AreaSpawns.placeElites(DATA))
 	end)
 
 	it("gives every ruled ground exactly its count, ~1.5-2x today's monsters (§11)", function()
