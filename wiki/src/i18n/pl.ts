@@ -1316,6 +1316,7 @@ export const pl = {
   "cos.cat.scroll": "Zwoje",
   "cos.cat.service": "Usługi",
   "cos.cat.consumable": "Przedmioty użytkowe",
+  "cos.cat.travel": "Podróż",
   "cos.cat.backpack": "Plecaki",
   "cos.weeklyLimit": "najwyżej {n} na tydzień",
   "cos.pack.currency": "Smocze Odłamki",

@@ -1318,6 +1318,7 @@ export const en: Record<Key, string> = {
   "cos.cat.scroll": "Scrolls",
   "cos.cat.service": "Services",
   "cos.cat.consumable": "Consumables",
+  "cos.cat.travel": "Travel",
   "cos.cat.backpack": "Backpacks",
   "cos.weeklyLimit": "at most {n} a week",
   "cos.pack.currency": "Dragon Shards",
