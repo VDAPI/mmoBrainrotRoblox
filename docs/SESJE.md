@@ -18502,3 +18502,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-23 postac R12: ikony i barwniki
 - `art/ui/ui_shop_09.png` z 5d216644d z id, nowy `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`, `UPLOADED` w `uiart.spec`).
 - 3 wpisy w `tools/postac/barwniki.py` i `Data/OutfitDyes`; paczka `garderoba/do_importu/barwniki/dyes_7.fbx`. Bez Studio.
+
+## 2026-12-23 miasto: lżejsze domy
+- `art/zespol/miasto/lzejsze/domy.py` (z plików `v3.glb`: scala części, usuwa ściany niewidoczne z żadnej kamery i boki płaskich listew),
+  `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
+  `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
+- Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
