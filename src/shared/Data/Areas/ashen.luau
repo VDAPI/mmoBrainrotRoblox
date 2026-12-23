@@ -43,7 +43,7 @@ local SITES: { [string]: Site } = {
 	lavafall = { x = 92, z = 138, rot = 135 }, -- the Fire Vein falling from the crater's lip
 	-- stone bridge over the Fire Vein on the road to the ruins (R11: Kuźnia przy Lawie, Data/WorldModels lava_forge: the
 	-- model's origin, the courtyard's middle; its bridge over the Fire Vein north to the hall's porch)
-	lavaBridge = { x = -56.6, z = 298.7, rot = 191 },
+	lavaBridge = { x = -55.8, z = 302.6, rot = 191 },
 	colossus = { x = -150, z = 150, rot = 80 }, -- the Sleeping Colossus: a hill shaped like a lying golem
 	basaltColumns = { x = 214, z = 330, rot = 0 }, -- field of basalt columns
 	impChimneys = { x = -10, z = 60, rot = 0 }, -- fumaroles and charcoal nests of the imps
@@ -245,14 +245,14 @@ local data: Types.MapAreas = {
 				-60,
 				-56,
 				120,
-				-105.7,
-				226.8,
-				-96.3,
-				275.2,
-				-62.4,
-				268.7,
-				-42.3,
-				372.3,
+				-112,
+				232,
+				-104.3,
+				273.9,
+				-62.9,
+				266.0,
+				-38.3,
+				392.4,
 				-40,
 				400,
 				-62,
@@ -339,7 +339,7 @@ local data: Types.MapAreas = {
 		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
 		at("pyramid", 56),
 		at("courtyardWest", 134), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
-		at("lavaBridge", 97), -- R11: the lava forge's model (Data/WorldModels lava_forge)
+		at("lavaBridge", 119), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),
 		at("rockTombs", 30),
 		at("forgeGate", 40),

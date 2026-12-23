@@ -78,7 +78,7 @@ local flats: { Types.Flat } = {
 	{ x = 480, z = 163, r = 110, blend = 18, layout = "open" },
 	-- R11: the lava forge's model on the Fire Vein (Data/WorldModels lava_forge; the river cut after it, open over the
 	-- model's channel by its hole)
-	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
+	{ x = -55.8, z = 302.6, r = 96, blend = 20, layout = "open" },
 	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
 	{ x = -36, z = 605, r = 142, blend = 20, layout = "open" },
 	-- 2026-12-23: the enlarged wyvern crags on the crags' rough floor (Data/WorldModels wyvern_crags)

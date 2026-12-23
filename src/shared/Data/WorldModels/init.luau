@@ -1036,10 +1036,13 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "lava_forge",
+	-- 2026-12-23 (owner: no room in the places): enlarged round its bridge, which stays on the Fire Vein; the Elite stands in
+	-- the yard's north-west corner. The area's Elite II keeps its own hideout: the road through the yard runs too near
+	scale = 1.22,
 	model = "world_lava_forge_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = -56.6, z = 298.7 }, -- Data/Areas/ashen sites.lavaBridge: the courtyard's middle
+	at = { x = -55.8, z = 302.6 }, -- Data/Areas/ashen sites.lavaBridge: the courtyard's middle
 	rot = 191, -- the courtyard and its road (Blender -Y) south to the ruins, the channel on the Fire Vein, the hall north
 	ground = {
 		samples = { { 0, -12 }, { -40, -20 }, { 40, -20 }, { 0, -50 }, { 0, 50 }, { -40, 45 }, { 40, 45 } },
@@ -1050,13 +1053,14 @@ table.insert(PLACEMENTS, {
 	holes = { { x = -2, y = 18, rx = 65, ry = 7.6, depth = 4.6, rect = true } },
 	clear = 96,
 	persistent = false,
-	replacesBuilds = { "Bridge_1_stone" },
+	replacesBuilds = { "Bridge_1_stone", "ImpChimney_4" },
 	throughRoad = 9,
 	sites = { "lavaBridge" },
 	camp = {
 		area = "ashen_golemfields",
 		kind = "fireGolem",
-		plaza = { { 0, -12, 18 } }, -- the courtyard round the bronze ring
+		plaza = { { -2, -14, 20.2 } }, -- the courtyard round the bronze ring
+		elite = { x = 26, y = -38.5, r = 14.8, variant = "elite" },
 		gate = { 0, -40 },
 		door = { 0, -66 },
 	},
