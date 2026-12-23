@@ -63,7 +63,7 @@ class Wolf(Quad):
     VARIANT = 'b'
     BOX = ((-0.5, -1.35, -0.02), (0.5, 1.42, 1.85))
     VOXEL = 0.0085
-    TRIS = 5000
+    TRIS = 4200
     SMOOTH = 7
     HEIGHT = 2.3  # studs, ear tips included (SCALE follows)
     UV_MARGIN = 0.0025
@@ -175,34 +175,79 @@ class Wolf(Quad):
         o = np.eye(3) * e
         return unit([self.sample((p + o[i])[None])[0] - self.sample((p - o[i])[None])[0] for i in range(3)])
 
-    def lock(self, base, flow, length, width, lift=0.25, thick=0.45, curl=0.0, seed=0):
-        """One pointed lock of fur on the surface at `base`, combed along `flow` and standing off by `lift`."""
+    def lock(self, base, flow, length, width, lift=0.25, thick=0.45, curl=0.0, seed=0, wisps=0.42):
+        """A clump of fur on the surface at `base`, combed along `flow`: a long narrow lock and, beside most of them
+        (`wisps`), a thin one of another length fanning out, no two clumps alike."""
+        rng = np.random.default_rng((self.gid + 1) * 131 + seed)
         n = self.normal(base)
         f = V(flow, dtype=np.float64)
         f = unit(f - n * (f @ n))
-        d = unit(f + n * lift)
-        sd = np.cross(d, n)
-        sd /= np.linalg.norm(sd)
-        top = np.cross(sd, d)
-        rows = []
-        for t, w, h in ((-0.12, 0.92, 0.4), (0.3, 1.0, 1.0)):
-            c = base + d * length * t - n * (0.03 if t < 0 else 0.0) + top * 0.004
-            rows.append([c + sd * width * w / 2, c + top * width * thick * h, c - sd * width * w / 2])
-        tip = base + d * length - top * length * 0.1 + sd * curl * length
-        rows[1] = [q + sd * curl * length * 0.35 for q in rows[1]]
-        tip = tip - sd * curl * length * 0.6
-        vs = rows[0] + rows[1] + [tip]
-        fs = [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 6), (4, 5, 6), (5, 3, 6)]
-        mid = (rows[0][0] + rows[0][2] + tip * 2) / 4
+        sd = np.cross(f, n)
+        turn = lambda a: unit(f * math.cos(math.radians(a)) + sd * math.sin(math.radians(a)))  # noqa: E731
+        self.blade(base, turn(rng.uniform(-9, 9)), n, length * rng.uniform(0.9, 1.1), width * rng.uniform(0.62, 0.86),
+                   lift, thick * 1.1, curl + rng.uniform(-0.12, 0.12))
+        first = 1 if rng.random() < 0.5 else -1
+        for e in (first,) if rng.random() < wisps else ():
+            b = base + sd * e * width * rng.uniform(0.3, 0.46) + f * length * rng.uniform(-0.06, 0.12)
+            v = self.sample(b[None])[0]
+            b = b - self.normal(b) * v  # back onto the skin
+            self.blade(b, turn(e * rng.uniform(7, 24)), self.normal(b), length * rng.uniform(0.5, 0.86),
+                       width * rng.uniform(0.34, 0.52), lift * rng.uniform(0.75, 1.25), thick, e * rng.uniform(0, 0.3),
+                       fine=False)
+
+    SKIP = ()  # the locks a sit folds into the skin (numbers printed by wolf_qa.py), left out
+
+    def blade(self, base, f, n, length, width, lift, thick, curl, fine=True):
+        """One lock: it leaves the skin lying flat on it (its root sunk, narrow and thin, so it grows out of the coat
+        with no step), widens, then lifts off along a curve to its point."""
+        sd = unit(np.cross(f, n))
+
+        def at(t):
+            up = lift * length * (max(t, 0) ** 1.7) * 0.92
+            return base + f * length * t + n * up + sd * curl * length * (t * (1 - t) * 1.1 - t * t * 0.25)
+
+        rows = ((-0.14, 0.55, 0.12, -0.016), (0.24, 1.0, 0.75, -0.004), (0.62, 0.72, 0.8, 0.0)) if fine else \
+            ((-0.12, 0.6, 0.15, -0.014), (0.36, 1.0, 0.85, 0.0))
+        vs, lk, gu = [], [], []
+        for t, w, h, sink in rows:
+            c = at(t) + n * sink
+            d = unit(at(t + 0.05) - at(t - 0.05))
+            top = unit(np.cross(sd, d))
+            for x, up, g in ((0.5, 0.0, 0.0), (0.0, thick * h, 0.33), (-0.5, 0.0, 0.66)):
+                vs.append(c + sd * width * w * x + top * width * up)
+                gu.append(g)
+                lk.append(max(t, 0.0))
+        vs.append(at(1.0))
+        lk.append(1.0)
+        gu.append(0.33)
+        m = len(rows)
+        tip = m * 3
+        fs = []
+        for r in range(m - 1):
+            a, b = r * 3, r * 3 + 3
+            fs += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1)]
+            if r:
+                fs.append((a + 2, a, b, b + 2))
+        a = tip - 3
+        fs += [(a, a + 1, tip), (a + 1, a + 2, tip), (a + 2, a, tip)]
+        ax = [(vs[r * 3] + vs[r * 3 + 2]) / 2 + n * width * thick * 0.2 for r in range(m)] + [vs[tip]]
 
         def out(c):
-            q = c - mid
-            return q - d * (q @ d) + top * 1e-4
+            best = None
+            for p, q in zip(ax, ax[1:]):
+                e = q - p
+                k = min(max((c - p) @ e / (e @ e), 0), 1)
+                v = c - p - e * k
+                if best is None or v @ v < best @ best:
+                    best = v
+            return best + n * 1e-5
 
         self.gid += 1
-        rnd = float(np.random.default_rng(self.gid * 7 + seed).random())
-        o = mesh('lock', vs, fs, {'lk': [0, 0, 0, .3, .3, .3, 1], 'gid': [self.gid] * 7, 'rnd': [rnd] * 7,
-                                  'gu': [0, .33, .66, 0, .33, .66, .33]}, out=out)
+        if self.gid in self.SKIP:
+            return
+        rnd = float(np.random.default_rng(self.gid * 7).random())
+        k = len(vs)
+        o = mesh('lock', vs, fs, {'lk': lk, 'gid': [self.gid] * k, 'rnd': [rnd] * k, 'gu': gu}, out=out)
         self.parts.append((o, LOCK, 'Chest', {}))
 
     def ring(self, c, axis, count, length, width, flow, lift, seed, arc=(-180, 180), jitter=0.2, scale=None, skip=None):
@@ -238,7 +283,7 @@ class Wolf(Quad):
         self.ring(sp[4] + V((0, -0.05, -0.01)), nx, 13, 0.27, 0.15, flow, 0.42, 3, scale=big)
         self.ring(sp[4] + (sp[5] - sp[4]) * 0.55, nx, 13, 0.25, 0.135, flow, 0.5, 5, scale=big)
         self.ring(sp[5] + (sp[6] - sp[5]) * 0.25, nx, 12, 0.21, 0.12, flow, 0.5, 7, scale=big)
-        self.ring(sp[6] + V((0, -0.03, 0)), nx, 9, 0.17, 0.11, flow, 0.45, 9, arc=(-125, 125))
+        self.ring(sp[6] + V((0, -0.03, 0)), nx, 9, 0.17, 0.11, flow, 0.62, 9, arc=(-125, 125))
         # cheeks: fans behind the jaw
         H = self.H
         for s in (-1, 1):
@@ -254,7 +299,7 @@ class Wolf(Quad):
                 self.lock(b, (s * 0.1, -0.7, -1), ln, 0.12, 0.16, seed=50 + i)
         for i, x in enumerate((-0.045, 0.0, 0.045)):
             b = self.surface(H + V((x, -0.085, 0)), (0, 0, 1))
-            self.lock(b, (x * 2, -1, 0.0), 0.15, 0.09, 0.22, seed=58 + i)
+            self.lock(b, (x * 2, -1, 0.0), 0.15, 0.09, 0.5, seed=58 + i)
         # the mane down the withers to the middle of the back
         for i, y in enumerate((0.3, 0.2, 0.08, -0.05) if self.MANE else ()):
             for s in (-1, 1):
@@ -284,11 +329,11 @@ class Wolf(Quad):
             j = self.leg(s)
             self.lock(self.surface(j['elbow'] + V((0, 0, 0.05)), (s * 0.35, -1, 0)), (s * 0.1, -0.6, -1), 0.17, 0.09,
                       0.35)
-            for i, (dy, dz, ln) in enumerate(((-0.02, 0.0, 0.2), (0.02, -0.1, 0.19), (0.06, -0.19, 0.15))):
+            for i, (dy, dz, ln) in enumerate(((-0.02, 0.05, 0.15), (0.0, -0.03, 0.12))):
                 b = self.surface(j['hip'] + V((s * 0.02, dy, dz)), (s * 0.35, -1, 0))
-                self.lock(b, (s * 0.08, -0.35, -1), ln, 0.11, 0.3, seed=90 + i)
+                self.lock(b, (s * 0.3, -1, -0.8), ln, 0.1, 0.4, seed=90 + i, wisps=0)
             b = self.surface(j['hock'] + V((0, 0, 0.05)), (0, -1, 0))
-            self.lock(b, (0, -0.3, -1), 0.1, 0.06, 0.3)
+            self.lock(b, (0, -0.1, -1), 0.1, 0.06, 0.1, wisps=0)
         # the tail: rows of locks to a brush
         tl = self.tail()
         for i, (n, ln, w) in enumerate(((6, 0.17, 0.1), (7, 0.2, 0.11), (7, 0.2, 0.11), (6, 0.18, 0.1))):
@@ -304,7 +349,7 @@ class Wolf(Quad):
         """A plate laid on the torso: ys(v, a) the place along the back for v in 0..1 across, `angles` round it (0 on
         top, + right); it stands `off` over the skin (+ `bulge` in the middle) with a skirt down to it."""
         nv = 3 if bulge else 2
-        vs, gu, gv = [], [], []
+        vs, gu, gv, rnd = [], [], [], []  # rnd -1: the skirt under the plate's edges
         outs = []
         length = 0.0
         prev = None
@@ -323,7 +368,8 @@ class Wolf(Quad):
             prev = mid
             skirt = [(row[0][0] - row[0][1] * thick, row[0][1], 0.0)] + row + \
                     [(row[-1][0] - row[-1][1] * thick, row[-1][1], 1.0)]
-            for p, n, v in skirt:
+            for q, (p, n, v) in enumerate(skirt):
+                rnd.append(-1.0 if q in (0, len(skirt) - 1) else 0.0)
                 vs.append(p)
                 outs.append(n)
                 gu.append(length)
@@ -347,7 +393,7 @@ class Wolf(Quad):
             return outs[i] + unit(e) * 1.2 if np.linalg.norm(e) > 1e-6 else outs[i]
 
         del c
-        o = mesh(name, vs, fs, {'gu': gu, 'gv': gv, 'gid': [gid] * len(vs)}, out=out)
+        o = mesh(name, vs, fs, {'gu': gu, 'gv': gv, 'rnd': rnd, 'gid': [gid] * len(vs)}, out=out)
         self.parts.append((o, part, bone, {}))
         return vs
 
@@ -401,7 +447,7 @@ class Wolf(Quad):
                                    'rnd': [rng.random()] * len(vs)}, smooth=False, out=out)
         self.parts.append((o, part, bone, {}))
 
-    def crescent(self, c, right, up, R, thick, bone='Chest', gid=-2, segs=12, width=0.45, sweep=(-2.25, 2.25)):
+    def crescent(self, c, right, up, R, thick, bone='Chest', gid=-2, segs=12, width=0.45, sweep=(-2.25, 2.25), taper=0.9):
         """A crescent plate with a raised middle: horns along `up`, facing right x up."""
         right, up = unit(right), unit(up)
         n = np.cross(right, up)
@@ -410,7 +456,7 @@ class Wolf(Quad):
             t = i / segs
             a = sweep[0] + (sweep[1] - sweep[0]) * t  # 0 = the belly of the moon (down)
             po = V((math.sin(a), -math.cos(a))) * R
-            k = math.cos((t - 0.5) * math.pi) ** 0.9 if 0 < t < 1 else 0.0
+            k = math.cos((t - 0.5) * math.pi) ** taper if 0 < t < 1 else 0.0
             pi_ = po * (1 - width * k)
             pm = (po + pi_) / 2
             for q, h in ((po, 0.0), (pm, 0.5), (pi_, 0.0), (pm, -0.5)):
@@ -428,10 +474,10 @@ class Wolf(Quad):
 
         m = len(vs)
         o = mesh('crescent', vs, fs, {'gid': [gid] * m, 'gv': [0.0, 0.5, 0.0, 0.5] * (segs + 1),
-                                      'gu': [x * R * 4 for x in lk]}, out=out)
+                                      'gu': [x * R * 4 for x in lk], 'rnd': [2.0] * m}, out=out)
         self.parts.append((o, METAL, bone, {}))
 
-    def cuff(self, limb, t0, t1, r, part, bone, rings=3, sides=8, flare=0.006):
+    def cuff(self, limb, t0, t1, r, part, bone, rings=3, sides=8, flare=0.006, gid=-2):
         """A band round a leg: from t0 to t1 of the bone (a, b)."""
         a, b = limb
         d = unit(b - a)
@@ -455,7 +501,7 @@ class Wolf(Quad):
             q = c - a
             return q - d * (q @ d)
 
-        o = mesh('cuff', vs, fs, {'gu': gu, 'gv': gv, 'gid': [-2] * len(vs)}, out=out)
+        o = mesh('cuff', vs, fs, {'gu': gu, 'gv': gv, 'gid': [gid] * len(vs)}, out=out)
         self.parts.append((o, part, bone, {}))
 
     def ringlet(self, c, axis, R, r, bone, seg=10, sides=4, part=METAL):
@@ -510,10 +556,10 @@ class Wolf(Quad):
     def bracers(self):
         for s, t in ((-1, 'L'), (1, 'R')):
             j = self.leg(s)
-            self.cuff((j['elbow'], j['wrist']), 0.36, 0.92, (0.068, 0.062), LEATHER, 'Fore' + t, rings=3, sides=9)
+            self.cuff((j['elbow'], j['wrist']), 0.36, 0.92, (0.071, 0.064), LEATHER, 'Fore' + t, rings=4, sides=9, gid=-1)
             for k in (0.36, 0.9):
-                self.cuff((j['elbow'], j['wrist']), k - 0.045, k + 0.045, (0.074, 0.072), METAL, 'Fore' + t, rings=3,
-                          sides=9, flare=0.008)
+                self.cuff((j['elbow'], j['wrist']), k - 0.045, k + 0.045, (0.077, 0.073), METAL, 'Fore' + t, rings=3,
+                          sides=9, flare=0.008, gid=-1)
 
     def disc(self, p, n, r, sides=10):
         """A round silver boss with a raised six-armed star."""
@@ -568,20 +614,40 @@ class Wolf(Quad):
             tree.insert(Vector(co[i]), int(i))
         tree.balance()
 
+        self.sink_under(me, co, part)
+
         def near(p, k=4):
             hits = tree.find_n(Vector(p), k)
             ws = V([1 / (h[2] + 0.01) for h in hits])
             return sum(x * w[h[1]] for x, h in zip(ws, hits)) / ws.sum()
 
         out = w.copy()
-        for i in np.nonzero(gid == -1)[0]:
-            out[i] = near(co[i])
+        skin = [tuple(p.vertices) for p in me.polygons if part[p.vertices[0]] == cr.PART_BODY]
+        skin_tree = BVHTree.FromPolygons([tuple(c) for c in co], skin)
+        for i in np.nonzero(gid == -1)[0]:  # exactly as the point of the skin under it
+            q, _, f, _ = skin_tree.find_nearest(Vector(co[i]))
+            a, b, c = (V(co[v]) for v in skin[f])
+            m = np.linalg.lstsq(np.stack([a, b, c], axis=1), V(q), rcond=None)[0]
+            m = np.clip(m, 0, 1)
+            out[i] = sum(k * w[v] for k, v in zip(m / m.sum(), skin[f]))
         for g in range(1, self.gid + 1):
             idx = np.nonzero(gid == g)[0]
             if len(idx):
                 root = co[idx[lk[idx] < 0.2]].mean(axis=0)
                 out[idx] = near(root, 6)
-        self.rest = (co.copy(), part.copy())  # studs / SCALE, for the measurements (wolf_qa.py)
+                if part[idx[0]] == LOCK:  # the lock bends with the skin it lies on; a free tip follows its root more
+                    base = out[idx[0]].copy()
+                    for i in idx:
+                        free = tree.find(Vector(co[i]))[2]
+                        k = min(lk[i], 0.8) * tx.smooth(0.16, 0.05, np.array([free]))[0]
+                        own = near(co[i], 6)
+                        if own @ base > 0.02 * (base @ base):
+                            out[i] = base * (1 - k) + own * k
+        extra = {}
+        for key in ('rnd', 'gv'):
+            extra[key] = np.zeros(len(co), dtype=np.float32)
+            me.attributes[key].data.foreach_get('value', extra[key])
+        self.rest = (co.copy(), part.copy(), lk.copy(), extra['rnd'], gid.copy())  # studs / SCALE, for the measurements (wolf_qa.py)
         order = np.argsort(-out, axis=1)
         cut = np.zeros_like(out)
         rows = np.arange(len(out))[:, None]
@@ -610,6 +676,27 @@ class Wolf(Quad):
             vao[i] = 1 - hit / len(dirs)
         me.attributes.new('vao', 'FLOAT', 'POINT').data.foreach_set('value', vao)
         return out
+
+    SINK = 0.022
+
+    def sink_under(self, me, co, part):
+        """The skin hidden under the straps and plates drawn in a little, so no pose brings it through them."""
+        plates = [tuple(p.vertices) for p in me.polygons if part[p.vertices[0]] == LEATHER]
+        tree = BVHTree.FromPolygons([tuple(c) for c in co], plates)
+        nrm = np.empty(len(co) * 3, dtype=np.float32)
+        me.vertex_normals.foreach_get('vector', nrm)
+        nrm = nrm.reshape(-1, 3)
+        body = part == cr.PART_BODY
+        hid = np.zeros(len(co))
+        for i in np.nonzero(body)[0]:
+            hid[i] = tree.ray_cast(Vector(co[i] - nrm[i] * 0.004), Vector(nrm[i]), 0.12)[0] is not None
+        a = cr.adjacency(me, body)
+        for _ in range(2):
+            hid = np.maximum(hid * 0.999, 0) if _ else hid
+            hid = np.where(hid > 0.99, hid, 0.5 * (a @ hid))
+        co[body] -= nrm[body] * (self.SINK * hid[body])[:, None]
+        me.vertices.foreach_set('co', co.astype(np.float32).ravel())
+        me.update()
 
     def own_uv(self, bm, uvl):
         """Every lock unfolds into one strip instead of the projection's crumbs."""
@@ -687,7 +774,7 @@ class Wolf(Quad):
         lm = ctx.part == LOCK
         # locks: strands running to the tip
         gu, rnd = ctx.f['gu'], ctx.f['rnd']
-        q = np.stack([gu * 17 + rnd * 50, ctx.f['lk'] * 2.2, rnd * 91], axis=1)
+        q = np.stack([gu * 24 + rnd * 50, ctx.f['lk'] * 2.0, rnd * 91], axis=1)
         self.strand = tx.vnoise(q)
         n[lm, 0] = np.clip(self.strand[lm] * 0.35, -0.4, 0.4)
         n[lm] /= np.linalg.norm(n[lm], axis=1)[:, None]
@@ -711,6 +798,11 @@ class Wolf(Quad):
         col = tx.mix(col, h(self.BACK), tx.smooth(-0.045, 0.03, z - back + jag))
         col = tx.mix(col, h(self.RIDGE), tx.smooth(0.0, 0.06, z - back - 0.13 + jag) * 0.85)
         col = tx.mix(col, h(self.PALE), tx.smooth(0.03, -0.05, z - belly + jag) * 0.9)
+        bib = np.zeros(ctx.n)
+        if self.BIB:  # the bright chest and throat
+            bib = tx.smooth(0.24, 0.42, y + 0.6 * jag) * tx.smooth(1.1, 0.94, z + jag) * tx.smooth(0.5, 0.62, z)
+            bib = bib * (1 - self.head_mask(ctx) * (~locks)) * 0.95
+            col = tx.mix(col, h(self.BIB), bib)
         # legs: pale inside, dark fronts running into the toes
         fore = ctx.w('ForeL', 'ForeR', 'WristL', 'WristR', 'ShinL', 'ShinR', 'HockL', 'HockR')
         col = tx.mix(col, h(self.BACK), fore * tx.smooth(0.1, 0.8, np.abs(P[:, 0] * 0 + N[:, 1]) + 0.3 * cl) * 0.45)
@@ -742,8 +834,8 @@ class Wolf(Quad):
         col = self.face_lines(ctx, col, hd, line=self.LINE, nose='#14161F', rims=0.95, mouth_w=0.012)
         # the closed mouth: one dark line under the flews, turned up at its corner; the lower jaw in its shade
         zl = np.interp(rel[:, 1], [0.08, 0.12, 0.19, 0.28, 0.36], [-0.126, -0.116, -0.112, -0.113, -0.107])
-        span = tx.smooth(0.08, 0.12, rel[:, 1]) * tx.smooth(0.5, 0.2, N[:, 2]) * hd
-        col = tx.mix(col, h(self.LINE), tx.smooth(0.0095, 0.004, np.abs(rel[:, 2] - zl)) * span * 0.95)
+        span = tx.smooth(0.08, 0.12, rel[:, 1]) * tx.smooth(0.8, 0.5, N[:, 2]) * hd
+        col = tx.mix(col, h(self.LINE), tx.smooth(0.0135, 0.0015, np.abs(rel[:, 2] - zl)) * span)
         col = tx.mix(col, col * 0.78, tx.smooth(0.0, -0.02, rel[:, 2] - zl) * span)
         for s in (-1, 1):
             we, te, front, core = self.ear_regions(ctx, s, n2)
@@ -759,15 +851,21 @@ class Wolf(Quad):
         lk = ctx.f['lk']
         rnd = ctx.f['rnd']
         gu = ctx.f['gu']
-        root = tx.mix(col * 0.72, col * 1.02, tx.smooth(0.0, 0.5, lk))
-        lockc = tx.mix(root, h(self.TIP), np.clip(tx.smooth(0.38, 0.95, lk + 0.16 * self.strand) + 0.5 * tx.smooth(0.24, 0.05, np.abs(gu - 0.33)) * tx.smooth(0.1, 0.6, lk), 0, 1) * self.TIP_K)
-        lockc = lockc * (0.93 + 0.14 * rnd + 0.17 * np.clip(self.strand * 1.5, -1, 0.6))[:, None]
+        # the root wears the coat it grows out of; each lock lightens to its own depth and strength
+        own = np.modf(rnd * 7.31)[0]
+        root = tx.mix(col * 0.9, col * 1.03, tx.smooth(0.0, 0.45, lk))
+        pale = tx.smooth(0.24 + 0.26 * own, 0.95, lk + 0.2 * self.strand)
+        pale = pale + 0.35 * tx.smooth(0.22, 0.05, np.abs(gu - 0.33)) * tx.smooth(0.15, 0.7, lk)
+        lockc = tx.mix(root, h(self.TIP), np.clip(pale, 0, 1) * self.TIP_K * (0.72 + 0.36 * rnd))
+        tone = 1 + tx.smooth(0.05, 0.5, lk) * (0.2 * (rnd - 0.5) + 0.2 * np.clip(self.strand * 1.5, -1, 0.6))
+        lockc = lockc * tone[:, None]
         col = np.where(locks[:, None], lockc, col)
         # shading: the field's fine occlusion on the skin, the whole mesh's on everything
         vao = ctx.f['vao']
         shade = tx.hexc(self.SHADE)
         ao = np.where(ctx.part == cr.PART_BODY, 0.55 + 0.45 * ctx.ao, 1.0) * (0.5 + 0.5 * tx.smooth(0.0, 0.8, vao))
         ao = np.where((ctx.part == cr.PART_EYE) | (ctx.part == cr.PART_LID), 1.0, ao)
+        ao = ao + (1 - ao) * 0.55 * bib * furry
         cav = np.where(ctx.part == cr.PART_BODY, 0.8 + 0.2 * ctx.cav, 1.0)
         col = col * (shade + (1 - shade) * ao[:, None]) * cav[:, None]
         col = col * (0.94 + 0.1 * np.clip(N[:, 2], -0.4, 1))[:, None]
@@ -779,6 +877,7 @@ class Wolf(Quad):
         col = self.eyes(ctx, col)
         return np.clip(col, 0, 1)
 
+    BIB = None
     CAPE = 0.07  # how high the dark back starts
     SOCK = '#FBFDFF'
     INNER = '#B9A9B4'
@@ -808,6 +907,9 @@ class Wolf(Quad):
         metal = tx.mix(np.tile(h('#8E97A8'), (ctx.n, 1)), h('#F2F6FC'), np.clip(band + 0.2 * n3, 0, 1))
         metal = tx.mix(metal, h('#FFFFFF'), tx.smooth(0.3, 0.55, gv) * 0.35)
         metal = tx.mix(metal, h('#2C3140'), tx.smooth(0.25, 0.6, n4 + 0.5 * n3) * 0.4)
+        moon = ctx.f['rnd'] > 1.5  # a crescent: a bright rim, a dark engraved line inside it
+        metal = tx.mix(metal, h('#FFFFFF'), tx.smooth(0.14, 0.08, gv) * moon * 0.7)
+        metal = tx.mix(metal, h('#3E4460'), tx.smooth(0.06, 0.025, np.abs(gv - 0.2)) * moon * 0.75)
         scr = tx.vnoise(np.stack([P[:, 0] * 160 + P[:, 2] * 60, P[:, 1] * 20, P[:, 2] * 14], axis=1))
         metal = tx.mix(metal, h('#FFFFFF'), tx.smooth(0.6, 0.8, scr) * 0.4)
         col[m] = (metal * shade)[m]
@@ -838,6 +940,7 @@ class Wolf(Quad):
 
 class IceWolf(Wolf):
     ID = 'pet_wolf_ice'
+    SKIP = (50, 52, 105, 113, 158, 162, 166, 168)
     IRIS = ('#A8F4FF', '#1FA4F0', '#0E2A55')
     SCLERA = '#1B2238'
 
@@ -860,14 +963,14 @@ class IceWolf(Wolf):
 
     def harness(self):
         full = list(np.linspace(-180, 180, 19))
-        self.wrap('girth', lambda v, a: 0.03 + 0.12 * v, full, 0.88, 0.026, LEATHER)
+        self.wrap('girth', lambda v, a: -0.045 + 0.12 * v, full, 0.88, 0.026, LEATHER)
         for a in (-125, -58, 58, 125):
             r = math.radians(a)
-            p = self.surface((0, 0.09, 0.88), (math.sin(r), 0, math.cos(r)))
+            p = self.surface((0, 0.015, 0.88), (math.sin(r), 0, math.cos(r)))
             n = self.normal(p)
             self.stud(p + n * 0.03, n, 0.024)
         for s in (-1, 1):
-            p = self.surface((0, 0.09, 0.9), (s, 0, 0.05))
+            p = self.surface((0, 0.015, 0.9), (s, 0, 0.05))
             n = self.normal(p)
             self.disc(p + n * 0.036, n, 0.085)
             self.stud(p + n * 0.055, n, 0.036, part=ICE, flatness=0.7)
@@ -901,6 +1004,7 @@ class DuskWolf(Wolf):
     MANE = False
     CAPE = 0.0
     ID = 'pet_wolf_dusk'
+    SKIP = (50, 52, 93, 101, 102, 113, 143, 147, 151, 152)
     BASE = '#524D66'
     SOCK = '#2F2A3E'
     BACK = '#413B54'
@@ -912,6 +1016,7 @@ class DuskWolf(Wolf):
     INNER = '#8A6F80'
     SHADE = '#46426A'
     MASK = 0.9
+    BIB = '#E2DCF6'
     TIP_K = 0.88
     IRIS = ('#FFD96A', '#F08A1E', '#3A1C08')
     SCLERA = '#100E18'
@@ -943,7 +1048,7 @@ class DuskWolf(Wolf):
         tilt = math.radians(24)
         rt = V((math.cos(tilt), 0, 0)) - up * math.sin(tilt)
         u2 = V((math.sin(tilt), 0, 0)) + up * math.cos(tilt)
-        self.crescent(p + up * 0.265, rt, u2, 0.3, 0.055, width=0.76, segs=16)
+        self.crescent(p + up * 0.265, rt, u2, 0.3, 0.105, width=0.88, segs=16, taper=0.6)
         self.stud(p + V((0, 0, 0.0)), up, 0.055, sides=8, flatness=0.8)
         self.shard(p + up * 0.25 - u2 * 0.1, u2, 0.17, 0.036, seed=5, soft=False, part=GEM)
         for s in (-1, 1):

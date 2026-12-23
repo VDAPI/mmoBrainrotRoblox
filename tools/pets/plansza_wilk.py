@@ -1,6 +1,6 @@
 """Review boards of the wolf (postac.pet_wilk): the exported GLBs, posed by the game's own motion (qa_motion.luau).
 
-  python plansza_wilk.py --glb DIR --frames DIR --mode widoki|zblizenie|kamera|przed_po|ikona --title T --out PNG
+  python plansza_wilk.py --glb DIR --frames DIR --mode widoki|bieg|zblizenie|kamera|przed_po|ikona --title T --out PNG
     [--outfit GLB] [--old GLB] [--px 330] [--samples 12]
 
 DIR of frames holds <model>_sit.json and <model>_trot.json (lune run tools/pets/qa_motion.luau MODEL sit 8 / trot ...)."""
@@ -101,6 +101,26 @@ def around(c, dist, yaw, pitch):
     return (c[0] + math.sin(y) * math.cos(p) * dist, c[1] + math.cos(y) * math.cos(p) * dist, c[2] + math.sin(p) * dist)
 
 
+def fit(co, yaw, pitch, fill, fov=24.0):
+    """The camera (place, target) at `yaw`, `pitch` whose square frame holds every point of `co`, centred, the wider
+    way over `fill` of it."""
+    c = (co.min(axis=0) + co.max(axis=0)) / 2
+    dist = 12.0
+    for _ in range(12):
+        at = np.array(around(c, dist, yaw, pitch))
+        f = (c - at) / np.linalg.norm(c - at)
+        r = np.cross(f, (0, 0, 1))
+        r /= np.linalg.norm(r)
+        u = np.cross(r, f)
+        q = co - at
+        d = q @ f
+        x, y = (q @ r) / d, (q @ u) / d
+        c = c + (r * (x.max() + x.min()) + u * (y.max() + y.min())) / 2 * dist
+        size = max(np.ptp(x), np.ptp(y)) / 2
+        dist *= size / (math.tan(math.radians(fov / 2)) * fill)
+    return around(c, dist, yaw, pitch), tuple(c)
+
+
 def sheet(tiles, cols, title, out, labels=None):
     from PIL import Image, ImageDraw, ImageFont
     ims = [Image.open(t).convert('RGB') for t in tiles]
@@ -157,6 +177,15 @@ def main():
                     pose(arm, fr)
                 tile(f'{nice}: {lab}', around(c, 8.6, yaw, 14), c, px, px)
         sheet(tiles, 4, a.title, a.out, labels)
+    elif a.mode == 'bieg':  # one stride of the gallop from the side, the camera at the ground: the paws stand on it
+        for model, nice in models:
+            scene(a.samples)
+            _, arm = load(f'{a.glb}/{model}.glb')
+            frames = json.load(open(f'{a.frames}/{model}_run_qa.json'))['frames']
+            for fr in frames[:8]:
+                pose(arm, fr)
+                tile(f"{nice}: bieg {fr['t'] - frames[0]['t']:.2f} s", around((0, 0.12, 0.95), 8.0, 90, 3), (0, 0.12, 0.95), px, px)
+        sheet(tiles, 4, a.title, a.out, labels)
     elif a.mode == 'zblizenie':
         for model, nice in models:
             scene(a.samples)
@@ -202,9 +231,9 @@ def main():
             load(f'{a.glb}/{model}.glb')
             bpy.data.objects['__floor'].hide_render = True
             sc.render.film_transparent = True
-            c = (0, 0.55, 1.42)
-            shoot(f'{a.out}_{model}.png', around(c, 5.6, -38 if 'ice' in model else -142, 16 if 'ice' in model else 26), c,
-                  512, 512)
+            pet = max((o for o in bpy.data.objects if o.type == 'MESH' and '__' not in o.name),
+                      key=lambda o: len(o.data.vertices))
+            shoot(f'{a.out}_{model}.png', *fit(pk.coords(pet), -40, 12, 0.92), 512, 512, fov=24)
     elif a.mode == 'przed_po':
         scene(a.samples)
         items = [(a.old, 1.0, -3.6)] + [(f'{a.glb}/{m}.glb', 1.0, x) for (m, _n), x in zip(models, (-0.4, 3.4))]

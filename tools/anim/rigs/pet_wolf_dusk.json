@@ -4,9 +4,9 @@
  "units": "studs",
  "frame": "Blender->Roblox axes (Y up, Blender +Y front -> -Z); x, z from the pet__ref marker, y = 0 at the lowest vertex",
  "size": [
-  1.241,
-  2.383,
-  3.445
+  1.288,
+  2.389,
+  3.463
  ],
  "bones": [
   {
