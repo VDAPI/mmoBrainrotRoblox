@@ -3,9 +3,9 @@ wears it. Signature: a cloak of real dragon scale over the croup, edged with the
 ruff of overlapping steel plates on the neck. Small things: a chamfron with one broken dragon horn, a war saddle with a
 high cantle, a bedroll, a satchel, a coiled chain, two fangs on thongs. The house blue shows only as lining and fringe.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
-v1a: scale cloak, bottle green. v1b: a steel crupper of articulated plates with graphite scale let in. v2: the choice."""
+v3: the pattern for the next horse sets (see README, "How a set is built")."""
 
 import argparse
 import json
@@ -21,15 +21,16 @@ from lux import V, unit, smooth  # noqa: E402
 G, K, P, ZL, MG = L.G, L.K, L.P, L.ZL, L.MG
 
 STEEL, STEEL_D, STEEL_E = "#7F868D", "#565C64", "#C4CAD0"
-BLUE, BLUE_L, BLUE_D = "#34507E", "#4C6A9C", "#1B2E52"
+NAVY, NAVY_L, NAVY_D = "#1E2A44", "#33446A", "#111A2C"
 HIDE = "#4A3022"
 HIDE_D = "#2C1D15"
 BRASS = "#A98648"
 BONE, BONE_D = "#D8CBAE", "#6E5C42"
-GREENS = ("#122620", "#1C3826", "#0D1D1B", "#2A4C31", "#162C27")
-GRAPH = ("#30363D", "#3B434B", "#282D34", "#434B50", "#333B3F")
+GREENS = ("#0E2A1E", "#143420", "#0B211A", "#1B4028", "#102D24")
+LIP = "#7F9C88"  # the worn, polished lip of a scale
 
-for _s, _p in (("scale", (0.56, 0.0, 0.0, 0.0)), ("bone", (0.55, 0.0, 0.0, 0.0)), ("felt", (0.92, 0.0, 0.0, 0.0)),
+
+for _s, _p in (("scale", (0.52, 0.0, 0.0, 0.0)), ("bone", (0.55, 0.0, 0.0, 0.0)), ("felt", (0.92, 0.0, 0.0, 0.0)),
                ("hide", (0.62, 0.0, 0.0, 0.0)), ("plate", (0.58, 0.55, 0.0, 0.0)), ("nail", (0.40, 0.85, 0.0, 0.0))):
     if _s not in K.SLOTS:
         K.SLOTS.append(_s)
@@ -56,16 +57,19 @@ def leather(col=HIDE, seed=1, layers=(), stitch=True, rub=0.35, rub_col="#8E6A48
     return dict(kind="leather", col=col, layers=lay + list(layers))
 
 
-def styles(v):
-    cols = GRAPH if v == "v1b" else GREENS
-    rim = "#8C989E" if v == "v1b" else "#869A84"
+def styles():
+    cols, rim = GREENS, "#7E927C"
     st = {}
+    none = dict(kind="cloth", weave=0.0, fold_amount=0.0, edge_light=0.0)
     for i, c in enumerate(cols):
-        st["scale%d" % i] = dict(kind="cloth", col=c, weave=0.0, mottle=0.16, fold_amount=0.0, edge_light=0.0, layers=[
-            lay_scale(rim, i), lay_nothing])
+        st["scale%d" % i] = dict(none, col=c, mottle=0.16, layers=[lay_scale(LIP, i)])
+    st["scale_crack"] = dict(none, col=cols[1], mottle=0.16, layers=[lay_scale(LIP, 8), lay_crack()])
+    st["scale_burnt"] = dict(none, col=cols[2], mottle=0.16, layers=[lay_scale("#6F7466", 9), lay_char()])
     st["hide"] = dict(kind="cloth", col="#1E352B", weave=0.0, mottle=0.2, fold_amount=0.0, edge_light=0.0, layers=[])
     st["spine"] = dict(kind="cloth", col="#3A3A32", weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, layers=[
         L.lay_grad([(0, "#22261F"), (0.25, "#3D4234"), (0.6, "#8C8062"), (1, "#E2D6B8")]), L.lay_ridges(7, 4, 0.26, 4)])
+    st["tusk"] = dict(none, col="#8A8066", mottle=0.12, layers=[  # the wings' long spines: pale, to tell from the riders
+        L.lay_grad([(0, "#4A4636"), (0.14, "#8C8062"), (0.45, "#CDBF9C"), (1, "#EFE6CF")]), L.lay_ridges(7, 4, 0.22, 4)])
     st["horn"] = dict(kind="cloth", col="#4A4034", weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, layers=[
         L.lay_grad([(0, "#1E1A16"), (0.3, "#4A3E30"), (0.75, "#8A7759"), (1, "#C2AF8A")]),
         L.lay_ridges(13, 8, 0.42, 5)])
@@ -77,17 +81,18 @@ def styles(v):
     for i in range(6):
         st["lame%d" % i] = steel(3 + i, soot=[(-0.55, 0.3, 0.30, 0.9)] if i in (1, 2) else (), dents=5,
                                  rivets=dict(where="bottom", offset=0.055), layers=[lay_flute_mid()])
+    st["wingback"] = steel(9, dents=3, wear=14, col=STEEL_D)
     st["chamfron"] = steel(11, soot=[(0.70, 0.40, 0.30, 0.9)], dents=8, wear=40, dens=1.4,
                            rivets=dict(where="edges", offset=0.045, spacing=0.12), layers=[lay_flute_mid(0.05)])
     st["eye"] = steel(12, dents=0, wear=6)
     st["poll"] = steel(13, dents=3, rivets=dict(where="bottom", offset=0.045))
     st["collar"] = steel(14, dents=1, wear=8, rivets=dict(where="bottom", offset=0.04, spacing=0.08))
-    st["peytral"] = steel(15, soot=[(0.6, 0.15, 0.32, 0.9)], dents=6, wear=40,
-                          rivets=dict(where="edges", offset=0.05),
-                          layers=[L.lay_scales(L.box_region(-0.62, 0.62, 0.20, 0.80, 0.09), 0.14, 0.11, seed=3, **inlay)])
-    st["shoulder"] = steel(16, dents=3, layers=[lay_fan()], rivets=dict(where="bottom", offset=0.05), soot=[(-0.6, 0.3, 0.25, 0.8)])
-    st["crup"] = steel(17, dents=5, rivets=dict(where="bottom", offset=0.05),
-                       layers=[L.lay_scales(L.inset_region(0.10), 0.15, 0.12, seed=5, **inlay)])
+    for i in range(3):  # breastplate, from the throat down
+        st["breast%d" % i] = steel(50 + i, soot=[((0.75, 0.35, 0.22, 0.6), (-0.6, 0.2, 0.22, 0.6), (0.45, 0.3, 0.2, 0.55))[i]],
+                                   dents=4, wear=26, rivets=dict(where="bottom", offset=0.05), layers=[
+                                       lay_flute_mid(0.05)] + ([L.lay_scales(L.box_region(-0.62, 0.62, 0.26, 0.80, 0.08), 0.14,
+                                                                             0.11, seed=3, **inlay)] if i == 0 else []))
+    st["shoulder"] = steel(16, dents=3, layers=[lay_fan()], rivets=dict(where="bottom", offset=0.05))
     st["cantle"] = steel(18, dents=5, wear=30, rivets=dict(where="top", offset=0.05, spacing=0.10, col=BRASS),
                          layers=[L.lay_scales(L.box_region(-0.72, 0.72, 0.22, 0.74, 0.07), 0.13, 0.10, seed=7, **inlay)])
     st["pommel"] = steel(19, dents=3, wear=16, rivets=dict(where="top", offset=0.045, spacing=0.09, col=BRASS))
@@ -103,45 +108,66 @@ def styles(v):
     st["roll"] = dict(kind="cloth", col="#6A5C49", weave=0.05, weave_period=0.05, mottle=0.12, slub=0.05, fold_amount=0.3,
                       layers=[ZL.lay_wool_folds(0.18, 0.12), ZL.lay_wear(0.2, 0.2)])
     st["rollend"] = dict(kind="cloth", col="#5C4F3E", weave=0.08, mottle=0.1, fold_amount=0.0, layers=[lay_spiral()])
-    st["lining"] = dict(kind="cloth", col=BLUE, weave=0.09, weave_period=0.028, diag=True, mottle=0.12, slub=0.04,
-                        fold_amount=0.42, layers=[ZL.lay_wool_folds(0.25, 0.06), ZL.lay_wear(0.25, 0.12),
-                                                  ZL.lay_band("bottom", 0.025, BLUE_D, BLUE_L, motif=None, lines=1,
-                                                              offset=0.02)])
-    st["fringe"] = dict(kind="cloth", col=BLUE_L, weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0,
-                        layers=[lay_threads()])
+    st["lining"] = dict(kind="cloth", col=NAVY, weave=0.09, weave_period=0.028, diag=True, mottle=0.12, slub=0.04,
+                        fold_amount=0.42, layers=[ZL.lay_wool_folds(0.25, 0.06), ZL.lay_wear(0.25, 0.12)])
+    st["fringe"] = dict(none, col=NAVY_L, mottle=0.12, layers=[lay_threads(), lay_singed()])
     st["cap"] = dict(kind="brass", col="#7E6435", patina=0.7)
     st["nail"] = dict(kind="brass", col=BRASS, patina=0.45)
     return st
 
 
-def lay_nothing(cv):
-    pass
-
-
 def lay_scale(rim, seed):
-    """One big scale (rows: 0 = tip, up to the root under its neighbour): dark at the root, a keel that catches light,
-    a pale worn rim, fine growth lines round the tip."""
+    """One big scale (V 0 = the free lip .. 1 the root under its neighbour): bottle green, darkest at the root, one
+    growth step, and a hard polished lip all round the free edge. No keel: a line down the middle reads as a leaf."""
     def f(cv):
-        a = np.abs(cv.U * 2 - 1)
-        b = cv.V
-        rg = np.random.default_rng(seed + 40)
-        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.03), rg)
+        x, b = np.abs(cv.U * 2 - 1), cv.V
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.03), np.random.default_rng(seed + 40))
         gr = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.012), np.random.default_rng(seed + 7))
-        cv.mul((1.48 - 1.18 * smooth(0.08, 0.62, b)) * (0.94 + 0.12 * gr))
-        # horn grown in plates: a few hard steps parallel to the free edge, the outer band polished
-        rim_d = np.minimum(1 - a, b * 1.6)
-        for o, k in ((0.10, 0.55), (0.24, 0.32), (0.40, 0.20)):
-            d = rim_d - o - 0.02 * n
-            cv.mul(1 - k * np.exp(-(d / 0.022) ** 2))
-            cv.img = L.mix(cv.img, rim, k * 0.35 * np.exp(-((d + 0.05) / 0.03) ** 2))
-            cv.hgt = cv.hgt - 0.5 * k * np.exp(-(d / 0.022) ** 2)
-        # a sharp keel: lit on one side, dark on the other, gone before the root
-        x = cv.U * 2 - 1
-        kl = (1 - smooth(0.45, 0.75, b)) * smooth(0.12, 0.25, b)
-        cv.img = L.mix(cv.img, rim, 0.42 * kl * np.exp(-((x + 0.035) / 0.035) ** 2))
-        cv.mul(1 - 0.45 * kl * np.exp(-((x - 0.05) / 0.045) ** 2))
-        edge = np.maximum(np.exp(-(1 - a) / 0.035), np.exp(-b / 0.05)) * np.clip(0.65 + 0.6 * n, 0, 1)
-        cv.img = L.mix(cv.img, rim, edge * 0.85)
+        cv.mul((1.45 - 1.05 * smooth(0.15, 0.70, b)) * (0.92 + 0.16 * gr))
+        cv.mul(1 + 0.25 * np.exp(-((x - 0.1) / 0.45) ** 2) * np.exp(-((b - 0.34) / 0.13) ** 2))  # the bulge
+        d = np.minimum((1 - x) * 0.9, b * 1.5) - 0.02 * n  # 0 at the free edge
+        g = np.exp(-((d - 0.24) / 0.030) ** 2)
+        cv.mul(1 - 0.38 * g)
+        cv.hgt = cv.hgt - 0.5 * g
+        lip = (1 - smooth(0.07, 0.115, d)) * (1 - smooth(0.60, 0.85, b))
+        cv.mul(1 - 0.45 * np.exp(-((d - 0.135) / 0.022) ** 2))  # shade under the lip
+        cv.img = L.mix(cv.img, rim, lip * np.clip(0.80 + 0.35 * n, 0, 1))
+        cv.hgt = cv.hgt + 0.7 * lip
+    return f
+
+
+def lay_crack():
+    """A split scale: a dark forked crack from the lip up, its edges pale."""
+    def f(cv):
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.03), np.random.default_rng(12)) * 0.5
+        for x0, k, top in ((0.36, 0.20, 0.62), (0.44, -0.42, 0.36)):
+            d = cv.U - x0 - k * (cv.V - 0.12) - 0.05 * n
+            on = 1 - smooth(top - 0.08, top, cv.V)
+            cv.img = L.mix(cv.img, "#A9B49E", on * np.exp(-((np.abs(d) - 0.035) / 0.014) ** 2) * 0.7)
+            cv.img = L.mix(cv.img, "#050807", on * np.exp(-(d / 0.018) ** 2))
+            cv.hgt = cv.hgt - 1.2 * on * np.exp(-(d / 0.02) ** 2)
+    return f
+
+
+def lay_char():
+    """A scale scorched by its own fire: a black dull lip, ash-grey flakes above it."""
+    def f(cv):
+        r = np.random.default_rng(21)
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.05), r)
+        m = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.014), r)
+        k = 1 - smooth(0.25, 0.60, cv.V + 0.12 * n)
+        cv.img = L.mix(cv.img, "#0C0A08", k * 0.93)
+        cv.img = L.mix(cv.img, "#5A554B", np.exp(-((k - 0.5) / 0.2) ** 2) * (m > 0.55) * 0.6)
+    return f
+
+
+def lay_singed():
+    """Cloth burnt from its free end (V 0): black, a brown scorch line, then the clean colour."""
+    def f(cv):
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.03), np.random.default_rng(17))
+        v = cv.V + 0.16 * n
+        cv.img = L.mix(cv.img, "#6B4526", np.exp(-((v - 0.52) / 0.12) ** 2) * 0.6)
+        cv.img = L.mix(cv.img, "#0D0B0A", 1 - smooth(0.25, 0.52, v))
     return f
 
 
@@ -213,8 +239,7 @@ def lay_threads():
 
 # ---------------------------------------------------------------------------------------------------------- the horse
 class Horse:
-    def __init__(self, v):
-        self.v = v
+    def __init__(self):
         st = self.st = L.Set("mount_horse")
         m = st.m
         p, gr = m.pos, m.vgroup
@@ -242,12 +267,14 @@ class Horse:
         self.croup = L.Shell(m, L.face_mask(m, body), org, d, soft=1.6)
         self.croup_skin = body & (p[:, 2] > 0.05) & (p[:, 1] > 1.9)
         # barrel under the saddle (its pad and flaps counted in, stirrups and their leathers not)
-        nv, nu = 40, 60
-        zz = np.linspace(-1.0, 0.7, nv)
+        nv, nu = 48, 60
+        zz = np.linspace(-1.35, 0.7, nv)
         th = np.radians(np.linspace(-60, 240, nu))
         org = np.stack([np.zeros((nv, nu)), np.full((nv, nu), 3.0), np.repeat(zz[:, None], nu, 1)], -1)
         d = np.stack([np.broadcast_to(np.cos(th), (nv, nu)), np.broadcast_to(np.sin(th), (nv, nu)), np.zeros((nv, nu))], -1)
-        sad = ~tail & np.isin(gr, ["torso", "limb", "head"]) & ~stir & ~lea
+        # (the old stirrup leather counts too: the new flap hides it)
+        sad = ~tail & np.isin(gr, ["torso", "limb", "head"]) & ~stir & ~self.mane & (p[:, 1] > 2.0)
+        sad &= ~((np.abs(p[:, 0]) > 0.35) & (p[:, 2] < -1.3) & (p[:, 1] > 3.4)) & ~(lea & (p[:, 1] < 2.75))
         self.barrel = L.Shell(m, L.face_mask(m, sad), org, d, soft=1.2)
         self.barrel_skin = main & np.isin(gr, ["torso", "limb"]) & (p[:, 2] > -1.1) & (p[:, 2] < 0.9)
         # chest: v up, u across (left to right of the horse's own chest seen from the front)
@@ -297,6 +324,14 @@ class Horse:
         face = (gr == "head") & (p[:, 2] < -2.2) & ~ear & ~rein
         self.face = L.Shell(m, L.face_mask(m, face), org, d, soft=1.0)
         self.head_skin = main & (m.dom == m.em_bones.index("tripo::Head_2")) & (p[:, 2] < -2.4)
+        # what the gear must cover or clear: the coat and the horse's own saddle; not its stirrups, bridle, ears and mane
+        ow = (gr == "head") & (p[:, 2] < -2.35) & (p[:, 1] > 3.7)  # the head: only the chamfron rests on it
+        loose = np.zeros(len(p), bool)
+        for c in np.unique(self.lab):
+            s = self.lab == c
+            if not main[s][0] and gr[s][0] == "head":
+                loose |= s
+        self.coat = ~tail & ~stir & ~self.mane & ~ear & ~rein & ~loose & ~(lea & (p[:, 1] < 2.95) & (np.abs(p[:, 0]) > 0.84)) & ~ow
         self.b_croup = L.surface_bind(st, self.croup_skin, 8)
         self.b_chest = L.surface_bind(st, self.chest_skin, 8)
         self.b_saddle = L.point_bind(st, V(0, 3.6, -0.35), self.barrel_skin & (np.abs(p[:, 0]) < 0.4), 40)
@@ -314,49 +349,57 @@ class Horse:
         u = (np.degrees(np.radians(90 - t * reach)) + 42) / 264
         return self.croup.at(v, u, off), self.croup.n(v, u)
 
-    def add_scale(self, i, p, n, d, w, ln, lift, bind, part, k=None):
-        """A big keeled scale: root at p, tip along d. Four rows, rounded to a blunt point."""
+    def add_scale(self, i, p, n, d, w, ln, lift, bind, part, k=None, chip=0.0):
+        """A big scale, broad as a shield: root at p, blunt tip along d. The last row turns under the tip: a thick edge
+        that catches light. `chip` breaks one corner off."""
         n = unit(n)
         d = unit(d - n * (d @ n))
         s = np.cross(n, d)
         rows = []
-        for a, hw, h, kh in ((1.0, 0.07, -0.018, 0.0), (0.80, 0.34, 0.0, 0.040), (0.46, 0.51, 0.0, 0.065),
-                             (-0.34, 0.50, -0.03, 0.02)):
+        f = min(1.0, ln / 0.41)  # small scales are flatter
+        prof = ((0.98, 0.27, -0.050, 0.0), (1.0, 0.30, 0.0, 0.022), (0.74, 0.47, 0.012, 0.045), (0.30, 0.52, 0.0, 0.055),
+                (-0.42, 0.50, -0.03, 0.02))
+        for a, hw, h, kh in prof if ln > 0.25 else (prof[0], prof[1], prof[3], prof[4]):
+            h, kh = h * f, kh * f * f
             c = p + d * ln * a + n * (lift * (a + 0.12) + h)
-            rows.append([c - s * w * hw, c + n * kh, c + s * w * hw])
-        k = i % 5 if k is None else k
-        self.st.grid(f"scale{i}", np.array(rows), "scale", "scale%d" % k, bind, part, uv="norm", share="scale%d" % k,
-                     inside=p - n * 3, dens=3.0)
+            cut = d * ln * chip * (a > 0.7) * (1 if a > 0.8 else 0.4)
+            rows.append([c - s * w * hw - cut, c + n * kh - cut * 0.45, c + s * w * hw])
+        k = "scale%d" % (i % 5) if k is None else k if isinstance(k, str) else "scale%d" % k
+        self.st.grid(f"scale{i}", np.array(rows), "scale", k, bind, part, uv="norm", share=k, inside=p - n * 3, dens=3.0)
 
-    def spine_blade(self, i, p, n, back, h, w, bind, part, th=0.05):
+    def spine_blade(self, i, p, n, back, h, w, bind, part, th=0.05, hook=0.55, style="spine"):
         """One back spine: a flat hooked blade, thick at the root."""
         n, b = unit(n), None
         b = unit(back - n * (back @ n))
         s = np.cross(n, b)
         rows = []
         for a, ww, tt in ((-0.10, 1.0, 1.25), (0.22, 0.86, 1.0), (0.62, 0.50, 0.7), (0.90, 0.20, 0.4)):
-            c = p + n * h * a + b * h * 0.55 * a * a
-            rows.append([c - b * w * ww * 0.5, c + s * th * tt, c + b * w * ww * 0.5, c - s * th * tt])
-        tip = p + n * h * 1.02 + b * h * 0.62
-        self.st.grid(f"spine{i}", np.array(rows), "bone", "spine", bind, part, closed=True, uv="norm", share="spine",
+            c = p + n * h * a + b * h * hook * a * a
+            e = c - b * w * ww * 0.5
+            # three-sided: a sharp outer edge, a flat inner one
+            rows.append([e, c + b * w * ww * 0.42 + s * th * tt, c + b * w * ww * 0.42 - s * th * tt])
+        tip = p + n * h * 1.02 + b * h * hook * 1.12
+        self.st.grid(f"spine{i}", np.array(rows), "bone", style, bind, part, closed=True, uv="norm", share=style,
                      inside=p + n * h * 0.3, caps=(None, tip), dens=1.6)
 
     def cloak(self):
         st, r = self.st, np.random.default_rng(5)
-        vs = np.concatenate([[0.0], np.linspace(0.08, 1.0, 11)])
-        ts = np.linspace(-1, 1, 21)
+        vs = np.concatenate([[0.0], np.linspace(0.12, 1.0, 8)])
+        ts = np.linspace(-1, 1, 17)
         P0, N = self.cr(vs[:, None], ts[None, :], 0.018)
         st.plate("hide", P0, "hide", "hide", self.b_croup, "Plaszcz", N, thick=0.02, dens=0.35, uv="norm")
         # scales: rows across, laid from the tail forward, so every row covers the roots of the one behind it
         i = 0
-        nrow = 10
+        nrow = 11
         for j in range(nrow):
-            v = 0.955 - j * (0.93 / nrow)
+            v = 0.965 - j * (0.90 / nrow)
             c, _ = self.cr(v, np.linspace(-1, 1, 41))
             arc = np.linalg.norm(np.diff(c, axis=0), axis=1).sum()
             n = 9 + j % 2  # one count all the way down: an even stagger leaves no gaps between the tips
             for q in range(n):
                 t = -1 + 2 * (q + 0.5) / n
+                if v < 0.12 and abs(t) < 0.42 or v < 0.25 and 0.45 < t < 0.85:  # under the roll, behind the satchel
+                    continue
                 if abs(t) < 0.5 / n:
                     continue
                 t += r.uniform(-0.006, 0.006)
@@ -370,8 +413,9 @@ class Horse:
                 dt = unit(a - b2)
                 d = unit(dv + dt * (0.15 + 0.85 * abs(t)))
                 big = 1.12 - 0.22 * abs(t)
-                self.add_scale(i, pt, nn, d, 1.24 * arc / n * r.uniform(0.97, 1.05), 0.54 * big * r.uniform(0.97, 1.08),
-                               0.095, self.rigid(pt, self.croup_skin), "Plaszcz", int(r.integers(0, 5)))
+                self.add_scale(i, pt, nn, d, 1.24 * arc / n * r.uniform(0.97, 1.05), 0.435 * big * r.uniform(0.96, 1.08),
+                               0.085, self.rigid(pt, self.croup_skin), "Plaszcz", HURT.get((j, q), int(r.integers(0, 5))),
+                               chip=0.55 if HURT.get((j, q)) == "scale_crack" else 0.0)
                 i += 1
         # hem: a last row of longer scales hanging over the lining
         self.n_scale = i
@@ -382,7 +426,7 @@ class Horse:
                 b2, _ = self.cr(v, sd * 0.9)
                 a3, _ = self.cr(min(v + 0.03, 1), sd * 0.95)
                 b3, _ = self.cr(max(v - 0.03, 0), sd * 0.95)
-                self.add_scale(i, pt, nn, unit(a - b2) + unit(a3 - b3) * 0.45, 0.36, 0.34, 0.06,
+                self.add_scale(i, pt, nn, unit(a - b2) + unit(a3 - b3) * 0.45, 0.38, 0.30, 0.06,
                                self.rigid(pt, self.croup_skin), "Plaszcz", int(r.integers(0, 5)))
                 i += 1
 
@@ -404,14 +448,15 @@ class Horse:
                 a, _ = self.cr(v, sd * 0.9)
                 down = unit(a - self.cr(v, sd * 0.7)[0])
                 bk = unit(self.cr(min(v + .03, 1), sd * .8)[0] - self.cr(v - .03, sd * .8)[0])
-                h = (0.25 + 0.20 * math.sin(math.pi * v) ** 1.5) * r.uniform(0.82, 1.18)
-                self.spine_blade(k, p, n * 0.9 + down * 0.25, bk * 0.8 + down * 0.6, h, 0.20 * (0.75 + h),
+                h = (0.42 + 0.24 * math.sin(math.pi * v) ** 1.5) * r.uniform(0.85, 1.15)
+                # they stand out sideways, past the edge of a long cape, and only then hook back
+                self.spine_blade(k, p, n * 0.5 + V(sd * 0.95, 0.12, 0), bk * 0.8 + down * 0.35, h, 0.20 * (0.70 + h),
                                  self.rigid(p, self.croup_skin), "Kolce", 0.045)
                 k += 1
 
     def hem(self, name, path, nrm, out, bind, part, drop=0.20, amp=0.05, waves=9, seed=1, fr=0.10):
         """Cloth that shows under an edge: `path` its upper line (hidden), `out` the way it leaves the edge; folds are
-        real, pushed only outward, deeper toward the hem; a short thread fringe follows them."""
+        real, pushed only outward, deeper toward the hem; torn and singed tatters hang from them."""
         n = len(path)
         r = np.random.default_rng(seed)
         q = np.linspace(0, 1, n)
@@ -419,19 +464,27 @@ class Horse:
         w = (0.5 + 0.5 * np.sin(ph)) * (0.7 + 0.3 * np.sin(q * 17 + seed))
         rows, fold = [], []
         dn = unit(out + V(0, -0.35, 0))
-        for a in (1.0, 0.62, 0.30, 0.0):
+        for a in (1.0, 0.5, 0.0):
             rows.append(path + dn * drop * a + nrm * (0.012 + amp * a * w)[:, None])
             fold.append(np.clip((w - 0.45) * 1.8 * a, -1, 1))
         self.st.grid(name, np.array(rows), "felt", "lining", bind, part, inside=path.mean(0) - nrm.mean(0) * 5,
                      fold=np.array(fold), dens=0.9)
         # back of the hem, seen from low cameras
-        self.st.grid(name + "_in", np.array([rows[0] - nrm * 0.012, rows[2] - nrm * 0.02])[:, ::2], "felt", "lining",
+        self.st.grid(name + "_in", np.array([rows[0] - nrm * 0.012, rows[1] - nrm * 0.02])[:, ::3], "felt", "lining",
                      bind, part, inside=path.mean(0) + nrm.mean(0) * 5, dens=0.4)
-        top = np.repeat(rows[0], 2, 0)[1:-1] - nrm.repeat(2, 0)[1:-1] * 0.004
-        dn2 = dn.repeat(2, 0)[1:-1]
-        ln = fr * r.uniform(0.75, 1.2, len(top))
-        ln[::2] *= 0.45
-        self.st.grid(name + "_fr", np.array([top + dn2 * ln[:, None], top - dn2 * 0.012]), "felt", "fringe", bind, part,
+        # torn, burnt tatters: strips of uneven width and length, some of them gone
+        x = [0.0]
+        while x[-1] < n - 1:
+            x.append(x[-1] + r.uniform(0.20, 0.75))
+        x = np.clip(np.array(x), 0, n - 1)
+        at = lambda A: np.stack([np.interp(x, np.arange(n), A[:, k]) for k in range(3)], -1)  # noqa: E731
+        top, dn2, nn = at(rows[0]), at(dn), at(nrm)
+        env = 0.35 + 0.65 * np.abs(np.sin(np.arange(len(x)) * 0.37 + seed)) * r.uniform(0.6, 1.1, len(x))
+        ln = fr * np.where(r.uniform(0, 1, len(x)) < 0.45, r.uniform(0.0, 0.25, len(x)), env * r.uniform(0.7, 1.5, len(x)))
+        side = np.roll(top, -1, 0) - top
+        side[-1] = 0
+        tip = top + dn2 * ln[:, None] + side * r.uniform(-0.5, 0.5, len(x))[:, None] - nn * 0.01
+        self.st.grid(name + "_fr", np.array([tip, top - dn2 * 0.03 + nn * 0.004]), "felt", "fringe", bind, part,
                      inside=path.mean(0) - nrm.mean(0) * 5, uv="norm", dens=0.8)
 
     def lining(self):
@@ -445,29 +498,7 @@ class Horse:
             k = np.concatenate([np.zeros(18), np.linspace(0, 1, 11)])[:, None]
             out = unit(unit(a) * (1 - k) + unit(b) * k)
             shift = np.concatenate([np.full(22, 0.10), np.linspace(0.06, -0.02, 7)])[:, None]
-            self.hem(f"hem{sd}", p + out * shift, n, out, self.b_croup, "Podszycie", 0.32, 0.06, 9, 3 + sd, 0.13)
-
-    def crupper_plates(self):
-        """v1b: the croup under articulated steel, scale let into every plate."""
-        for k in range(5):
-            v0, v1 = 0.98 - k * 0.19, 0.98 - k * 0.19 - 0.25
-            vs = np.linspace(v0, max(v1, 0.0), 3)
-            ts = np.linspace(-1, 1, 17) * 0.94
-            P0, N = self.cr(vs[:, None], ts[None], 0.07)
-            P0 = P0 + N * np.array([0.055, 0.03, 0.0])[:, None, None]
-            self.st.plate(f"crup{k}", P0, "plate", "crup", self.b_croup, "Plaszcz", N, thick=0.045, sides="blr")
-        for sd in (-1, 1):
-            r = np.random.default_rng(4)
-            for j, v in enumerate(np.linspace(0.06, 0.94, 11)):
-                pt, nn = self.cr(v, sd * 0.90, 0.06)
-                a = self.cr(v, sd * 1.0)[0] - self.cr(v, sd * 0.9)[0]
-                self.add_scale(200 + j + 20 * sd, pt, nn, unit(a) + V(0, 0, 0.35), 0.40, 0.42, 0.05,
-                               self.rigid(pt, self.croup_skin), "Plaszcz", int(r.integers(0, 5)))
-            for j, v in enumerate(np.linspace(0.30, 0.92, 6)):
-                p, n = self.cr(v, sd * 0.30, 0.10)
-                bk = unit(self.cr(min(v + .03, 1), sd * .3)[0] - self.cr(v - .03, sd * .3)[0])
-                h = 0.30 + 0.14 * math.sin(math.pi * v)
-                self.spine_blade(50 + j + 20 * sd, p, n, bk, h, 0.2, self.rigid(p, self.croup_skin), "Kolce")
+            self.hem(f"hem{sd}", p + out * shift, n, out, self.b_croup, "Podszycie", 0.30, 0.06, 9, 3 + sd, 0.22)
 
     # ------------------------------------------------------------------------------------------------ neck
     def nk(self, s, t, off=0.0):
@@ -477,43 +508,77 @@ class Horse:
         v = (s + 0.04) / 1.10
         return self.neck.at(v, u, off), self.neck.n(v, u)
 
+    # the ruff's wings by plate: tip of the lower edge (x, y, z), its spines (length, lift, hook) from the lower corner up
+    WINGS = {1: ((1.24, 3.72, -1.84), ((1.20, -1.00, 0.28), (1.14, -0.15, 0.40))),
+             2: ((1.24, 4.02, -1.84), ((1.14, 0.20, 0.45), (0.98, 0.70, 0.5))),
+             3: ((1.04, 4.36, -1.92), ((0.84, 0.4, 0.5), (0.62, 0.9, 0.5)))}
+
     def crinet(self):
+        """Six plates round the crest. The three that a rider's back does not hide end in wings: they leave the neck at
+        about 60 degrees, turn outward and forward (in front of the knees and hands) and carry the beast's spines."""
         st = self.st
         n = 6
         r = np.random.default_rng(2)
-        ts = np.linspace(-1, 1, 15)
         for k in range(n):
             s0 = 0.06 + k * 0.152
             s1 = s0 + 0.225
-            wd = 0.80 - 0.10 * k / n
+            wing = self.WINGS.get(k)
+            wd = 0.98 if k == 0 else 0.80 - 0.10 * k / n
+            ts = np.linspace(-1, 1, 15)
             cusp = 0.045 * (1 - np.abs(ts) ** 1.5) - 0.03 * np.abs(ts) ** 2
             rows, nn = [], []
             for a, off in ((0.0, 0.15), (0.35, 0.095), (1.0, 0.055)):
                 s = s0 + (s1 - s0) * a - cusp * (1 - a) * 1.2
-                p, q = self.nk(s, ts * wd, off)
+                if not wing:
+                    p, q = self.nk(s, ts * wd, off)
+                else:  # 11 points on the neck, then 4 a side down the wing
+                    core = np.linspace(-0.62, 0.62, 11)
+                    p, q = self.nk(np.interp(core, ts, s), core, off + 0.03 * np.abs(core / 0.62) ** 2)
+                    up = (self.nk(s1, 0.0)[0] - self.nk(s0, 0.0)[0]) * a
+                    sides = []
+                    for e, sd in ((0, -1), (-1, 1)):
+                        tip = np.array(wing[0]) * [sd, 1, 1] + up * [1, 0.92, 0.92] - V(0.16 * sd * a, 0, 0)
+                        t0 = unit(p[e] - p[e + (1 if e == 0 else -1)])
+                        ln = np.linalg.norm(tip - p[e])
+                        t1 = unit(V(sd, 0.28, -0.10))
+                        h = np.linspace(0, 1, 6)[1:, None]
+                        sides.append(p[e] * (2 * h ** 3 - 3 * h ** 2 + 1) + t0 * ln * 0.9 * (h ** 3 - 2 * h ** 2 + h)
+                                     + tip * (-2 * h ** 3 + 3 * h ** 2) + t1 * ln * 0.8 * (h ** 3 - h ** 2))
+                    p = np.concatenate([sides[0][::-1], p, sides[1]])
                 rows.append(p)
                 nn.append(q)
+            rows = np.array(rows)
+            nn = L.grid_normals(rows, V(0, 0.6, 0.8)) if wing else np.array(nn)
             mid = self.nk((s0 + s1) / 2, np.linspace(-0.6, 0.6, 7))[0]
             w = st.m.weights_for(mid, "neck", self.neck_skin, k=10).mean(0)
 
             def bind(pos, w=w):
                 return np.repeat(w[None], len(pos), 0)
             bind.keep = self.neck_skin
-            st.plate(f"lame{k}", np.array(rows), "plate", "lame%d" % k, bind, "Kryza", np.array(nn), thick=0.05,
-                     roll=0.012, sides="blr")
+            st.plate(f"lame{k}", rows, "plate", "lame%d" % k, bind, "Kryza", nn, thick=0.05, roll=0.012, sides="blr")
+            if wing:  # the wings are seen from the front too
+                for e, sl in ((-1, np.s_[:, 3::-1]), (1, np.s_[:, -4:])):
+                    st.grid(f"lameback{k}{e}", (rows - nn * 0.035)[sl][:, ::-1], "plate", "wingback", bind, "Kryza",
+                            inside=rows[sl].reshape(-1, 3).mean(0) + V(0, 3, 4), share="wingback", dens=0.7)
             # scale showing from under the plate, the ruff's second layer
-            if self.v != "v1b":
-                for j, t in enumerate(np.linspace(-0.88, 0.88, 8) * wd):
-                    if k == 0 and abs(t) < 0.0:
-                        continue
-                    c = 0.045 * (1 - abs(t / wd) ** 1.5) - 0.03 * abs(t / wd) ** 2
-                    p, q = self.nk(s0 + 0.05 - c * 1.2, t, 0.085)
-                    p2, _ = self.nk(s0 - 0.03 - c * 1.2, t, 0.085)
-                    self.add_scale(400 + k * 10 + j, p, q, p2 - p, 0.25, 0.24, 0.02, bind, "Kryza", int(r.integers(0, 5)))
+            for j, t in enumerate(np.linspace(-0.88, 0.88, 7) * min(wd, 0.70)):
+                c = 0.045 * (1 - abs(t / wd) ** 1.5) - 0.03 * abs(t / wd) ** 2
+                p, q = self.nk(s0 + 0.03 - c * 1.2, t, 0.060)
+                p2, _ = self.nk(s0 - 0.05 - c * 1.2, t, 0.060)
+                self.add_scale(400 + k * 10 + j, p, q, p2 - p, 0.28, 0.21, 0.02, bind, "Kryza", int(r.integers(0, 5)))
             # the crest: a spine on every plate
             p, q = self.nk(s0 + 0.09, 0.0, 0.07)
             dn = unit(self.nk(s0, 0.0)[0] - self.nk(s0 + 0.1, 0.0)[0])
             self.spine_blade(80 + k, p, q + dn * 0.1, dn, 0.36 - 0.035 * k, 0.22, bind, "Kryza", 0.04)
+            if wing:
+                for e, sd in ((0, -1), (-1, 1)):
+                    a, b = rows[0][e], rows[-1][e]
+                    for j, (ln, lift, hook) in enumerate(wing[1]):
+                        q = (j + 0.35) / len(wing[1])
+                        root = a * (1 - q) + b * q - V(0.10 * sd, 0, 0)
+                        out = unit(V(sd, 0.04 + 0.42 * lift, 0.05))
+                        self.spine_blade(700 + k * 20 + j + 10 * (sd > 0), root, out, unit(V(0, 0.95, 0.30)),
+                                         ln * r.uniform(0.96, 1.05), 0.29, bind, "Kryza", 0.06, hook, "tusk")
 
     # ------------------------------------------------------------------------------------------------ chest
     def ch(self, y, a, off=0.0):
@@ -534,33 +599,38 @@ class Horse:
                 nn.append(q)
             st.plate(f"shoulder{sd}", np.array(rows)[:, ::sd], "plate", "shoulder", self.b_chest, "Napiersnik",
                      np.array(nn)[:, ::sd], thick=0.05, roll=0.012)
-            for j, aa in enumerate(np.linspace(38, 78, 5)):
-                p, q = self.ch(2.70 + 0.16 * (aa - 30) / 52, aa * sd, 0.07)
+            for j, aa in enumerate(np.linspace(56, 80, 3)):
+                p, q = self.ch(2.68 + 0.16 * (aa - 30) / 52, aa * sd, 0.05)
                 self.add_scale(500 + j + 10 * sd, p, q, V(0, -1, 0.15), 0.30, 0.30, 0.05,
                                self.rigid(p, self.chest_skin), "Napiersnik", int(r.integers(0, 5)))
-            y = np.linspace(3.42, 3.22, 6)
-            p, q = self.ch(y, np.linspace(100, 74, 6) * sd, 0.085)  # back to the saddle
-            rows = np.stack([p - V(0, 0.055, 0), p + V(0, 0.055, 0)])
-            st.plate(f"breaststrap{sd}", rows[:, ::sd], "hide", "strap", self.b_chest, "Napiersnik",
-                     np.stack([q, q])[:, ::sd], thick=0.03, sides="tb")
-            p, q = self.ch(3.24, 80 * sd, 0.12)
+            # two straps back to the saddle, their ends under the flap
+            for nm, y0, y1, a0, a1 in (("breaststrap", 3.66, 3.36, 112, 62), ("sidestrap", 3.02, 2.98, 112, 74)):
+                p, q = self.ch(np.linspace(y0, y1, 6), np.linspace(a0, a1, 6) * sd, 0.085)
+                rows = np.stack([p - V(0, 0.06, 0), p + V(0, 0.06, 0)])
+                st.plate(f"{nm}{sd}", rows[:, ::sd], "hide", "strap", self.b_chest, "Napiersnik",
+                         np.stack([q, q])[:, ::sd], thick=0.03, sides="tb")
+            p, q = self.ch(3.48, 80 * sd, 0.115)
             self.buckle(f"breastb{sd}", p, q, V(0, 0, 1), 0.15, self.b_chest, "Napiersnik")
-        a = np.linspace(-40, 40, 11)
-        f = np.abs(a / 40)
-        rows, nn = [], []
-        for h, off in ((0, 0.18), (0.3, 0.13), (0.7, 0.11), (1, 0.10)):
-            lo, hi = 2.54 + 0.22 * f ** 2, 3.44 - 0.12 * (1 - f) ** 2 - 0.10 * f ** 4
-            p, q = self.ch(lo + (hi - lo) * h, a, off + 0.045 * (1 - f) ** 1.5)
-            rows.append(p)
-            nn.append(q)
-        st.plate("breast", np.array(rows), "plate", "peytral", self.b_chest, "Napiersnik", np.array(nn), thick=0.06,
-                 roll=0.015, dens=1.15)
-        for j, aa in enumerate(np.linspace(-34, 34, 7)):
-            p, q = self.ch(2.60 + 0.20 * (aa / 40) ** 2, aa, 0.12)
-            self.add_scale(530 + j, p, q, V(0, -1, 0.1), 0.30, 0.36, 0.05, self.rigid(p, self.chest_skin), "Napiersnik",
+        # three plates from the throat down, each over the one below; the top one fits close round the base of the neck
+        for k, (lo, hi, wd) in enumerate(((3.12, 3.72, 62), (2.82, 3.24, 58), (2.52, 2.94, 54))):
+            a = np.linspace(-wd, wd, 11)
+            f = np.abs(a / wd)
+            base = 0.115 - 0.012 * k
+            rows, nn = [], []
+            for h, off in ((0, base + 0.045), (0.35, base), (1, 0.035 if k == 0 else 0.055)):
+                y0 = lo + (0.20, 0.17, 0.14)[k] * f ** 1.7
+                y1 = hi - (0.16 * f ** 2 if k == 0 else 0.02 * f)
+                p, q = self.ch(y0 + (y1 - y0) * h, a, (off + 0.035 * (1 - f) ** 1.5 * (1 - h)) * (1 - 0.35 * f ** 3))
+                rows.append(p)
+                nn.append(q)
+            st.plate(f"breast{k}", np.array(rows), "plate", "breast%d" % k, self.b_chest, "Napiersnik", np.array(nn),
+                     thick=0.05, roll=0.014, dens=1.1, sides="btlr" if k == 0 else "blr")
+        for j, aa in enumerate(np.linspace(-46, 46, 9)):
+            p, q = self.ch(2.55 + 0.14 * (abs(aa) / 54) ** 1.7, aa, 0.065)
+            self.add_scale(530 + j, p, q, V(0, -1, 0.1), 0.30, 0.30, 0.05, self.rigid(p, self.chest_skin), "Napiersnik",
                            int(r.integers(0, 5)))
-        a = np.linspace(-76, 76, 40)
-        p, q = self.ch(2.66 + 0.10 * np.abs(a / 76) ** 1.5, a, 0.04)
+        a = np.linspace(-80, 80, 32)
+        p, q = self.ch(2.66 + 0.10 * np.abs(a / 76) ** 1.5, a, 0.025)
         self.hem("breasthem", p, q, np.broadcast_to(V(0, -1, 0), p.shape), self.b_chest, "Podszycie", 0.36, 0.05, 11, 5)
 
     # ------------------------------------------------------------------------------------------------ head
@@ -643,63 +713,68 @@ class Horse:
     def br(self, z, a, off=0.0):
         """Barrel point at z, a = degrees down from the top (+ to +X)."""
         z, a = np.broadcast_arrays(np.asarray(z, float), np.asarray(a, float))
-        return self.barrel.at((z + 1.0) / 1.7, (90 - a + 60) / 300, off), self.barrel.n((z + 1.0) / 1.7, (90 - a + 60) / 300)
+        return self.barrel.at((z + 1.35) / 2.05, (150 - a) / 300, off), self.barrel.n((z + 1.35) / 2.05, (150 - a) / 300)
 
     def saddle(self):
+        """The war saddle swallows the horse's own: flaps from under the seat down past the old flap and forward over the
+        old stirrup leather, a seat whose skirt lies on the flaps, bows that grow out of the seat, a pad under the roll."""
         st, b = self.st, self.b_saddle
-        # flaps: long skirts of leather over the horse's old pad
         for sd in (-1, 1):
-            a = np.linspace(38, 104, 6)
-            z = np.linspace(-0.95, 0.42, 8)
-            lo = 104 - 16 * np.abs((z + 0.26) / 0.69) ** 2.5
-            A = 38 + (lo - 38)[None, :] * ((a - 38) / 66)[:, None]
-            P0, N = self.br(z[None, :], A * sd, 0.05 + 0.07 * smooth(-0.65, -0.95, z)[None, :])
-            P0, N = P0[::-1], N[::-1]
+            z = np.linspace(-1.30, 0.40, 9)
+            lo = 107 - 15 * np.abs((z + 0.45) / 0.85) ** 3
+            h = np.linspace(0, 1, 5)[::-1, None]
+            P0, N = self.br(z[None, :], (34 + (lo - 34)[None, :] * h) * sd, 0.055)
             st.plate(f"flap{sd}", P0[:, ::sd], "hide", "flap", b, "Siodlo", N[:, ::sd], thick=0.05)
             # girth strap and buckle over the flap
-            for z0 in (0.06,):
-                a = np.linspace(58, 172, 11) * sd
-                c, nn = self.br(z0, a, 0.0)
-                off = np.where(np.abs(a) < 106, 0.085, 0.045)
-                c = c + nn * off[:, None]
-                rows = np.stack([c - V(0, 0, 0.065), c + V(0, 0, 0.065)])
-                st.plate(f"girth{sd}", rows, "hide", "strap", self.b_barrel if sd else b, "Siodlo", np.stack([nn, nn]),
-                         thick=0.03, sides="tb")
-                p, nn = self.br(z0, 84 * sd, 0.105)
-                self.buckle(f"girthb{sd}", p, nn, V(0, 1, 0), 0.17, b, "Siodlo")
-        # the seat
-        zs = np.linspace(-0.86, 0.16, 8)
-        u = np.linspace(-1, 1, 9)
-        y0 = 4.10 + 0.18 * smooth(-0.55, -0.92, zs) + 0.22 * smooth(-0.15, 0.20, zs)
-        hw = 0.40 + 0.08 * smooth(-0.8, 0.0, zs)
-        rows = np.stack([np.stack([hw[j] * np.sin(u * 1.45) / math.sin(1.45), y0[j] - 0.50 * np.abs(u) ** 2.6,
-                                   np.full(9, zs[j])], -1) for j in range(len(zs))])
-        st.grid("seat", rows, "hide", "seat", b, "Siodlo", inside=V(0, 3.0, -0.3))
-        # cantle: a high back that wraps round the rider, steel outside with scale let in
-        ph = np.radians(np.linspace(-80, 80, 11))
-        x, z = 0.54 * np.sin(ph), 0.02 + 0.25 * np.cos(ph)
-        top = 4.24 + 0.52 * np.cos(ph) ** 0.8
-        ot = np.stack([np.sin(ph), 0 * ph, np.cos(ph) * 0.8], -1)
-        ot = unit(ot)
-        base = np.stack([x, 3.56 + 0 * ph, z], -1)
-        up = np.stack([x * 1.08, top, z + 0.13 * np.cos(ph)], -1)
-        rows = np.stack([base + ot * 0.05, base * 0.55 + up * 0.45 + ot * 0.075, up + ot * 0.05])
-        st.grid("cantle", rows, "plate", "cantle", b, "Siodlo", inside=V(0, 4.1, -0.5))
-        rows = np.stack([base * 0.8 + up * 0.2 - ot * 0.03, base * 0.4 + up * 0.6 - ot * 0.06, up - ot * 0.02])
-        st.grid("cantle_in", rows, "hide", "padded", b, "Siodlo", inside=V(0, 4.1, 1.5))
-        st.tube("cantle_rim", up + V(0, 0.01, 0), lambda q: 0.052, "hide", "strap", b, "Siodlo", sides=6)
-        # pommel
-        ph = np.radians(np.linspace(-76, 76, 9))
-        x = 0.36 * np.sin(ph)
-        top = 4.10 + 0.40 * np.cos(ph) ** 0.8
-        base = np.stack([x * 1.42, 3.56 + 0.10 * np.cos(ph), -1.00 - 0.15 * np.cos(ph)], -1)
-        up = np.stack([x, top, -0.93 - 0.19 * np.cos(ph)], -1)
-        ot = unit(np.stack([np.sin(ph) * 0.8, 0 * ph, -np.cos(ph)], -1))
-        st.grid("pommel", np.stack([base + ot * 0.05, base * 0.5 + up * 0.5 + ot * 0.07, up + ot * 0.045]), "plate",
-                "pommel", b, "Siodlo", inside=V(0, 4.0, 1.0))
-        st.grid("pommel_in", np.stack([base - ot * 0.0, up - ot * 0.02]), "hide", "padded", b, "Siodlo",
-                inside=V(0, 4.0, -3.0), dens=0.8)
-        st.tube("pommel_rim", up + V(0, 0.01, 0), 0.045, "hide", "strap", b, "Siodlo", sides=6)
+            z0 = 0.10
+            a = np.linspace(58, 172, 11) * sd
+            c, nn = self.br(z0, a, 0.0)
+            c = c + nn * np.where(np.abs(a) < 108, 0.090, 0.045)[:, None]
+            st.plate(f"girth{sd}", np.stack([c - V(0, 0, 0.065), c + V(0, 0, 0.065)]), "hide", "strap", self.b_barrel,
+                     "Siodlo", np.stack([nn, nn]), thick=0.03, sides="tb")
+            p, nn = self.br(z0, 84 * sd, 0.110)
+            self.buckle(f"girthb{sd}", p, nn, V(0, 1, 0), 0.17, b, "Siodlo")
+        # the two bows: a line of base points on the horse and of rim points, leaning away from the rider
+        lean = math.tan(math.radians(13))
+        ph = np.radians(np.linspace(-82, 82, 11))
+        co, si = np.cos(ph), np.sin(ph)
+        y = 4.22 + 0.54 * co ** 0.8
+        # (the feet of both bows stand on the horse's old saddle, not in it)
+        cb = self.br(0.02 + 0.24 * co, np.degrees(ph) * 0.72, 0.045)[0]
+        ct = np.stack([0.60 * si, y, 0.02 + 0.26 * co + (y - 3.62) * lean], -1)
+        co_ = unit(np.stack([si, 0 * si - lean, co * 0.8], -1))
+        y = 4.10 + 0.40 * co ** 0.8
+        pb = self.br(-1.06 - 0.13 * co, np.degrees(ph) * 0.68, 0.055)[0]
+        pt = np.stack([0.46 * si, y + 0.06, -1.00 - 0.15 * co - (y - 3.6) * lean * 0.5], -1)
+        po = unit(np.stack([si * 0.8, 0 * si, -co], -1))
+
+        def bow(name, base, top, out, half, far):
+            """A bent board `half` * 2 thick: outer face, padded inner face, a rolled leather edge up, over and down."""
+            m = base * 0.45 + top * 0.55
+            st.grid(name, np.stack([base + out * half, m + out * (half + 0.025), top + out * half]), "plate", name, b,
+                    "Siodlo", inside=V(0, 4.1, -far))
+            st.grid(name + "_in", np.stack([base - out * half, m - out * (half + 0.01), top - out * half]), "hide", "padded",
+                    b, "Siodlo", inside=V(0, 4.1, far), dens=0.8)
+            path = np.concatenate([base[:1], m[:1], top, m[-1:], base[-1:]])
+            st.tube(name + "_rim", path, half + 0.018, "hide", "strap", b, "Siodlo", sides=5)
+        bow("cantle", cb, ct, co_, 0.052, 4.0)
+        bow("pommel", pb, pt, po, 0.045, -4.0)
+        # the seat runs from bow to bow; its skirt comes down on the flaps
+        u = np.linspace(-1, 1, 11)
+        q = np.linspace(0, 1, 9)
+        f = np.abs(u)
+        z1 = np.interp(u * 0.56, 0.56 * si, 0.02 + 0.26 * co) - 0.02 + 0.10 * (1 - f ** 2)
+        z0 = np.interp(u * 0.50, 0.50 * si, -1.04 - 0.14 * co) + 0.03
+        z = z0[None] * (1 - q[:, None]) + z1[None] * q[:, None]
+        crown = 4.09 + 0.19 * smooth(0.22, 0.0, q) + 0.21 * smooth(0.62, 1.0, q)
+        edge, _ = self.br(z, 50 * np.sign(u)[None], 0.10)
+        x = edge[..., 0] * np.sin(f * 1.35) / math.sin(1.35)
+        rows = np.stack([x, crown[:, None] - (crown[:, None] - edge[..., 1]) * f[None] ** 2.4, z], -1)
+        st.plate("seat", rows, "hide", "seat", b, "Siodlo", L.grid_normals(rows, V(0, 1, 0)), thick=0.05, sides="lr")
+        # the pad behind: from under the cantle to the first scales, so nothing gapes below the roll
+        z = np.linspace(0.02, 0.62, 4)
+        P0, N = self.br(z[:, None], np.linspace(-78, 78, 9)[None], np.array([0.03, 0.03, 0.05, 0.05])[:, None])
+        st.plate("pad", P0, "hide", "flap", b, "Siodlo", N, thick=0.05, sides="tlr", dens=0.6)
         self.stirrups()
 
     def buckle(self, name, p, n, up, s, bind, part):
@@ -733,6 +808,12 @@ class Horse:
                              ((-1, -0.7), (-0.7, -1), (0.7, -1), (1, -0.7), (1, 0.7), (0.7, 1), (-0.7, 1), (-1, 0.7))])
             st.grid(f"tread{sd}", np.array(rows), "plate", "stirrup", bind, "Strzemiona", closed=True, inside=c,
                     caps=(V(c[0], y0, c[2]), None), share="tread")
+            # the leather from under the flap to the bow, round the old one
+            y = np.linspace(y0 + 0.36, 2.88, 3)
+            path = np.stack([np.interp(y, [2.5, 2.88], [c[0], sd * 0.915]), y, np.full(3, c[2])], -1)
+            k = np.array([(-1, -0.6), (1, -0.6), (1, 0.6), (-1, 0.6)])
+            st.grid(f"sleeve{sd}", [[q + V(b[1] * 0.07, 0, b[0] * 0.115) for b in k] for q in path], "hide", "strap", bind,
+                    "Strzemiona", closed=True, inside=path[1], share="sleeve")
             # bow
             t = np.linspace(-0.15, math.pi + 0.15, 9)
             path = np.stack([np.full(9, c[0]), y0 + 0.13 + 0.25 * np.clip(np.sin(t), 0, 1) ** 0.7,
@@ -757,8 +838,8 @@ class Horse:
         st, b = self.st, self.b_saddle
         # bedroll behind the cantle, sagging over the croup
         x = np.linspace(-0.66, 0.66, 9)
-        top = self.cr(np.full(9, 0.16), x * 0.0)[0]
-        c = np.stack([x, np.full(9, top[0][1] + 0.27) - 0.30 * np.abs(x) ** 2.2, np.full(9, 0.56)], -1)
+        top = self.cr(np.full(9, 0.22), x * 0.0)[0]
+        c = np.stack([x, np.full(9, top[0][1] + 0.235) - 0.30 * np.abs(x) ** 2.2, np.full(9, 0.69)], -1)
         rad = np.array([0.155, 0.185, 0.175, 0.19, 0.182, 0.19, 0.175, 0.185, 0.155])
         self.ringed("roll", c, None, rad, "felt", "roll", b, "Juki")
         for sd, i in ((-1, 0), (1, 8)):
@@ -803,33 +884,48 @@ class Horse:
         st.plate("satchelflap", fl, "hide", "flap", b, "Juki", NN[2:], thick=0.03, sides="blr")
         self.buckle("satchelb", fl[0][2] + nn * 0.02, nn, V(0, 1, 0), 0.14, b, "Juki")
 
-    def link(self, name, p, d, n, s, bind, part, share="link"):
-        """A real chain link: a stretched ring of square wire."""
+    def link(self, name, p, d, n, s, bind, part, share="link", m=5, wire=0.17):
+        """A real chain link: a stretched ring of three-sided wire."""
         d = unit(d)
         n = unit(n - d * (n @ d))
         x = np.cross(d, n)
         rows = []
-        for t in np.linspace(0, 2 * math.pi, 9):
+        for t in np.linspace(0, 2 * math.pi, m + 1) + math.pi / m:
             e = d * math.cos(t) * s * 0.80 + x * math.sin(t) * s * 0.5
             o = unit(d * math.cos(t) * 0.8 + x * math.sin(t))
-            w = s * 0.17
-            rows.append([p + e + o * w, p + e + n * w, p + e - o * w, p + e - n * w])
+            w = s * wire
+            rows.append([p + e + o * w, p + e - o * w * 0.6 + n * w, p + e - o * w * 0.6 - n * w])
         self.st.grid(name, np.array(rows), "plate", "iron", bind, part, closed=True, uv="norm", inside=p, share=share)
         self.st.pieces[-1].tube_path = [L.vec(np.mean(r, 0)) for r in rows]
 
     def chain(self):
-        """The chain that held the beast: a coil on a hook on the left flank, its end hanging loose."""
+        """The chain that held the beast: a coil on a hook on the left flank, its end hanging loose. The two outer turns
+        are real links, every other one edge-on; the turn under them is a painted rope of chain."""
         st, b = self.st, self.rigid(V(-0.7, 3.2, 0.62), self.croup_skin)
-        p, n = self.cr(0.20, -0.50, 0.20)
+        p, n = self.cr(0.20, -0.50, 0.14)
         self.hook = p
         dn = unit(V(0, -1, 0) - n * (V(0, -1, 0) @ n))
         x = np.cross(dn, n)
-        for k, (rx, ry, tl, o) in enumerate(((0.21, 0.31, 0.1, 0.02), (0.17, 0.27, -0.25, 0.085), (0.23, 0.33, 0.32, 0.055))):
-            t = np.linspace(0, 2 * math.pi, 13)[:-1]
+        for k, (rx, ry, tl, o, m) in enumerate(((0.19, 0.28, 0.1, 0.0, 0), (0.18, 0.28, -0.25, 0.070, 12),
+                                                (0.245, 0.35, 0.28, 0.055, 14))):
+            t = np.linspace(0, 2 * math.pi, 200)
             dx, dd = x * math.cos(tl) + dn * math.sin(tl), dn * math.cos(tl) - x * math.sin(tl)
-            path = [p + n * (o + 0.02 * math.sin(3 * q)) + dd * ry + dx * rx * math.cos(q) + dd * ry * math.sin(q) for q in t]
-            st.tube(f"coil{k}", path, 0.052, "plate", "links", b, "Lancuch", sides=5, closed_path=True, share="coil")
-        q = p + n * 0.12 + dn * 0.60 - x * 0.05
+
+            def turn(q):
+                return p + n * (o + 0.02 * math.sin(3 * q)) + dd * ry + dx * rx * math.cos(q) + dd * ry * math.sin(q)
+            if not m:
+                st.tube(f"coil{k}", [turn(q) for q in np.linspace(0, 2 * math.pi, 11)[:-1]], 0.050, "plate", "links", b,
+                        "Lancuch", sides=5, closed_path=True, share="coil")
+                continue
+            pts = np.array([turn(q) for q in t])  # links at even steps of the turn's length
+            ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
+            for j in range(m):
+                q = np.interp((j + 0.5) / m * ln[-1], ln, t)
+                tan = unit(turn(q + 0.02) - turn(q - 0.02))
+                side = np.cross(tan, n)
+                self.link(f"turn{k}_{j}", turn(q), tan, n + side * 0.35 if j % 2 else side + n * 0.35,
+                          ln[-1] / m * 0.86, b, "Lancuch", m=6, wire=0.21)
+        q = p + n * 0.12 + dn * 0.66 - x * 0.05
         for k in range(5):
             self.link(f"link{k}", q, dn + x * 0.12 * (-1) ** k, n if k % 2 else x, 0.088, b, "Lancuch")
             q = q + dn * 0.105 + x * 0.008
@@ -865,36 +961,37 @@ class Horse:
         self.saddle()
         self.baggage()
         self.lining()
-        if self.v == "v1b":
-            self.crupper_plates()
-        else:
-            self.cloak()
-            self.spines()
+        self.cloak()
+        self.spines()
         return self.st
 
 
+# the scales the lance and the dragon's own fire spoiled (row from the tail, place across)
+HURT = {(7, 6): "scale_crack", (4, 2): "scale_crack", (5, 7): "scale_burnt", (6, 7): "scale_burnt", (8, 2): "scale_burnt"}
 GEAR = "gear_mountskin_dragonslayer"
 
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--variant", default="v2")
-    a.add_argument("--out", default="/tmp/kz/out")
+    a.add_argument("--variant", default="v3")
+    a.add_argument("--out", default="/tmp/kz3/out")
     a.add_argument("--only", default="")
     a.add_argument("--fast", action="store_true")
     a = a.parse_args()
     os.makedirs(a.out, exist_ok=True)
     import lux_board as B
     MG.reset()
-    h = Horse(a.variant)
+    h = Horse()
     st = h.build()
     st.density = G.pack(st.pieces, L.ATLAS, 4, mode="guillotine")
     baked = L.Baked(st, GEAR)
+    frames = B.poses(h, a.out)
+    L.settle(L.Clash(st.m, baked, h.coat, B.NOT_WORN), [f for _, f in frames])
     print("tris", baked.total(), baked.tris, "density", round(st.density, 1))
-    paths = L.texture(st, baked, styles(a.variant), a.out, a.variant, ao=8 if a.fast else 24)
+    paths = L.texture(st, baked, styles(), a.out, a.variant, ao=8 if a.fast else 24)
     glb = os.path.join(a.out, f"{a.variant}_{GEAR}.glb")
     tris, verts = baked.export(glb, paths)
-    B.run(h, baked, paths, a, dict(glb=os.path.basename(glb), trojkaty=tris, wierzcholki=verts,
+    B.run(h, baked, paths, a, frames, dict(glb=os.path.basename(glb), trojkaty=tris, wierzcholki=verts,
                                    czesci=baked.tris, gestosc_px_na_stud=round(st.density, 1)))
 
 

@@ -29,58 +29,58 @@ def pose(h, baked, body, frame):
     return a, b
 
 
-def clipping(h, baked, frames, rider):
-    """Per pose: body points out through the gear (each part, deepest), rider's legs cut by the gear."""
+def poses(h, out):
+    """Every pose the gear is fitted and checked in: rest, stand, six frames of the trot, ten of the gallop."""
     m = h.st.m
-    # the horse itself; its loose tack may lie over or under the gear, the mane is counted apart
-    skin = h.lab == np.bincount(h.lab).argmax()
-    mane = h.mane
-    p = m.pos
-    # the horse's own saddle (its front strap and pad) and bridle are leather over the coat, part of the same mesh
-    tack = (p[:, 1] > 3.3) & (p[:, 2] > -1.22) & (p[:, 2] < 0.35) & (np.abs(p[:, 0]) < 0.8)
-    tack |= (m.vgroup == "head") & (p[:, 2] < -2.4) & (np.abs(p[:, 0]) > 0.2)
-    keep = np.nonzero(skin & ~tack & (m.vgroup != "tail") & ~h.ear & ~h.leather)[0]
-    ob = baked.ob
-    ob.data.calc_loop_triangles()
-    tri = np.zeros(len(ob.data.loop_triangles) * 3, int)
-    ob.data.loop_triangles.foreach_get("vertices", tri)
-    tri = tri.reshape(-1, 3)
-    part = np.empty(len(baked.rest), object)
-    for name, spans in baked.span.items():
-        for a, b, _ in spans:
-            part[a:b] = name
+    fr = [("spoczynek", None), ("stanie", L.gait_frames(m, CFG["style"], 0, 2, 1, 0.1, out)[0])]
+    fr += [(f"klus{i}", x) for i, x in enumerate(L.gait_frames(m, CFG["style"], CFG["trot"], 3, 6, 0.12, out))]
+    return fr + [(f"galop{i}", x) for i, x in enumerate(L.gait_frames(m, CFG["style"], CFG["gallop"], 3, 10, 0.055, out))]
+
+
+def clipping(h, baked, frames, rider):
+    """Per pose: the horse out through the gear (coat, old saddle, mane; deepest), hits on turned-in edges apart; gear
+    points inside the rider."""
+    m = h.st.m
+    cl = L.Clash(m, baked, h.coat, skip=NOT_WORN)
+    hair = L.Clash(m, baked, h.coat | h.mane, skip=NOT_WORN)
+    part = np.array([p.part for p in baked.st.pieces])[baked.piece]
     out = {}
     for tag, f in frames:
-        P0 = L.pose_points(m, f, m.pos, m.W) if f else m.pos
+        P = cl.body(f)
         G0 = L.pose_points(m, f, baked.rest, baked.W) if f else baked.rest
-        res = {}
-        whole = L.BVHTree.FromPolygons([L.Vector(q) for q in G0.tolist()], tri.tolist())
-        for name in baked.span:
-            if name == "Kolce":  # spines are rooted in the cloak on purpose; the cloak itself is tested
-                continue
-            t = tri[part[tri[:, 0]] == name]
-            bad = [x for x in L.body_through(P0, m.faces, G0, t.tolist(), keep, over=whole) if x[1] > 0.012]
-            if bad:
-                hair = sum(bool(mane[x[0]]) for x in bad)
-                sk = [x for x in bad if not mane[x[0]]]
-                w = max(sk or bad, key=lambda x: x[1])
-                res[name] = {"skora": len(sk), "grzywa": hair, "max": round(w[1], 3),
-                             "gdzie": [round(float(c), 2) for c in m.pos[w[0]]]}
-        leg = 0
+        bad = cl.find(f, G0)
+        real = [x for x in bad if not x[4]]
+        res = {"skora_max": round(max([x[1] for x in real], default=0), 3), "ponad_0_05": sum(x[1] > 0.05 for x in real),
+               "probek": len(real), "przy_brzegach": len(bad) - len(real)}
+        for x in real:
+            if x[1] > 0.05:
+                res.setdefault("gdzie", []).append([str(cl.part[x[2]]), round(x[1], 3)] + [
+                    round(float(c), 2) for c in m.pos[cl.idx[x[0]][0]]])
+        mn = [x for x in hair.find(f, G0) if not x[4] and h.mane[hair.idx[x[0]]].any()]
+        res["grzywa"] = [len(mn), round(max([x[1] for x in mn], default=0), 3)]
+        del P
         if rider:
-            rider.place(f)
             from mathutils import Vector
             from mathutils.bvhtree import BVHTree
-            for nm, (rp, rt) in rider.points(("LowerLeg", "Foot")).items():
+            rider.sit(tag.startswith("galop"))
+            rider.place(f)
+            legs = {}
+            for nm, (rp, rt) in rider.points().items():
+                if "Peleryna" in nm or not len(rt):
+                    continue
                 bv = BVHTree.FromPolygons([Vector(q) for q in rp.tolist()], rt.tolist())
-                c = rp.mean(0)
-                near = G0[np.linalg.norm(G0 - c, axis=1) < 1.4]
-                sd = np.sign(c[0])
-                # gear outside the middle of the calf = it cuts through the leg, not just presses on it
-                for q in near[near[:, 0] * sd > abs(c[0]) + 0.05]:
-                    leg += L.parity_inside(bv, Vector(q.tolist()))
-        out[tag] = {"kon_przez_rzad": res, "rzad_w_lydce": int(leg)}
+                lo, hi = rp.min(0), rp.max(0)
+                at = np.nonzero(((G0 > lo) & (G0 < hi)).all(1))[0]
+                for i in at:
+                    if L.parity_inside(bv, Vector(G0[i].tolist())):
+                        k = nm.replace("Body_", "") + "/" + str(part[i])
+                        legs[k] = legs.get(k, 0) + 1
+            res["rzad_w_jezdzcu"] = legs
+        out[tag] = res
     return out
+
+
+NOT_WORN = ("Kolce", "Lancuch", "Kly", "Juki", "Strzemiona")  # rooted in other pieces or hung clear of the horse
 
 
 def head_ball():
@@ -120,11 +120,7 @@ def make_rider(name):
     return r
 
 
-def frame_shift(frame):
-    return [0, 0, 0]
-
-
-def run(h, baked, paths, a, info):
+def run(h, baked, paths, a, frames, info):
     out, v = a.out, a.variant
     only = set(a.only.split(",")) if a.only else None
 
@@ -135,8 +131,7 @@ def run(h, baked, paths, a, info):
     baked.ob.data.materials.clear()
     baked.ob.data.materials.append(L.pbr("gear", paths))
     m = h.st.m
-    stand = L.gait_frames(m, CFG["style"], 0, 2, 1, 0.1, out)
-    gal = L.gait_frames(m, CFG["style"], CFG["gallop"], 3, 10, 0.055, out)
+    stand, gal = [frames[1][1]], [f for t, f in frames if t.startswith("galop")]
     riders = {}
 
     def rider(n):
@@ -144,12 +139,10 @@ def run(h, baked, paths, a, info):
             riders[n] = make_rider(n)
         return riders[n]
     if want("check"):
-        trot = L.gait_frames(m, CFG["style"], CFG["trot"], 3, 6, 0.12, out)
-        fr = [("spoczynek", None), ("stanie", stand[0])] + [(f"klus{i}", x) for i, x in enumerate(trot)] + \
-             [(f"galop{i}", x) for i, x in enumerate(gal)]
-        info["przebicia"] = clipping(h, baked, fr, rider("tropiciel"))
+        info["przebicia"] = clipping(h, baked, frames, rider("tropiciel"))
         for k, x in info["przebicia"].items():
-            print(k, x)
+            print(k, {i: (j if i != "gdzie" else j[:3]) for i, j in x.items()})
+        rider("tropiciel").show(False)
         pose(h, baked, body, None)
     mid = (0, 2.95, -0.35)
     if want("sheet"):
@@ -195,6 +188,15 @@ def run(h, baked, paths, a, info):
         for x in mats:
             body.data.materials.append(x)
         W.sheet(ims, 4, f("clash"))
+    if only and "peek2" in only:
+        cam = W.scene((760, 640), 10)
+        pose(h, baked, body, stand[0])
+        ims = []
+        for y, p, t, o in ((90, 8, (0, 3.5, -.4), 3.0), (60, 38, (0, 3.6, -.4), 3.0), (150, 35, (0, 3.6, 0), 3.0),
+                           (20, 10, (0, 3.2, -2), 2.8), (70, 8, (0, 3.3, -1.7), 2.8), (265, 15, (0, 3.2, .5), 2.6)):
+            W.aim(cam, t, y, p, ortho=o)
+            ims.append(W.shot(f("t")))
+        W.sheet(ims, 3, f("peek2"))
     if want("close"):
         cam = W.scene((900, 760), 14 if a.fast else 40)
         pose(h, baked, body, stand[0])
@@ -219,23 +221,40 @@ def run(h, baked, paths, a, info):
                 r.place(frm)
                 cam = W.scene((1280, 720), 16 if a.fast else 32, sky=(0.36, 0.42, 0.55), strength=0.7)
                 gr = W.ground()
-                W.aim(cam, (0, 4.4, -0.35), 180 - 22, 35, dist=35, fov=70)
-                im = W.shot(f("t"))
+                for yaw in (180 - 22, 180):
+                    W.aim(cam, (0, 4.4, -0.35), yaw, 35, dist=35, fov=70)
+                    ims.append((nm, g, yaw, W.shot(f("t"))))
                 bpy.data.objects.remove(gr, do_unlink=True)
-                ims.append((nm, g, im))
             r.show(False)
-        main = ims[0][2].copy()
+        main = ims[0][3].copy()
         w0, h0 = main.size
-        S = Image.new("RGB", (w0, h0 + 420), (34, 38, 48))
+        S = Image.new("RGB", (w0, h0 + 840), (34, 38, 48))
         S.paste(main, (0, 0))
         d = ImageDraw.Draw(S)
-        for i, (nm, g, im) in enumerate(ims[:4]):
-            c = im.crop((w0 // 2 - 80, h0 // 2 - 95, w0 // 2 + 80, h0 // 2 + 95)).resize((320, 380), Image.LANCZOS)
-            S.paste(c, (i * 320, h0 + 38))
-            d.text((i * 320 + 8, h0 + 10), f"{nm.replace('_', ' ')}, {'stanie' if g == 'stand' else 'galop'} (x2)",
-                   fill=(230, 226, 214), font=W.font(15))
-        d.text((12, 10), "Kamera gracza 1:1, 35 studow, 35 stopni", fill=(230, 226, 214), font=W.font(18))
+        for row, yaw in enumerate((158, 180)):
+            for i, (nm, g, _, im) in enumerate([x for x in ims if x[2] == yaw]):
+                c = im.crop((w0 // 2 - 80, h0 // 2 - 95, w0 // 2 + 80, h0 // 2 + 95)).resize((320, 380), Image.LANCZOS)
+                S.paste(c, (i * 320, h0 + 38 + row * 420))
+                d.text((i * 320 + 8, h0 + 10 + row * 420),
+                       f"{nm.replace('_', ' ')}, {'stanie' if g == 'stand' else 'galop'}, {'22 st. z boku' if row == 0 else 'zza plecow'}",
+                       fill=(230, 226, 214), font=W.font(14))
+        d.text((12, 10), "Kamera gracza 1:1, 35 studow, 35 stopni (nizej x2)", fill=(230, 226, 214), font=W.font(18))
         S.save(f("kamera_gracza"))
+    if want("rider"):  # knees, hands and boots against the gear
+        ims = []
+        cam = W.scene((640, 600), 10 if a.fast else 24)
+        for nm in ("tropiciel", "zelazny_lord"):
+            r = rider(nm)
+            r.show(True)
+            for g, frm in (("stoi", stand[0]), ("galop", gal[3])):
+                r.sit(g == "galop")
+                pose(h, baked, body, frm)
+                r.place(frm)
+                for y, p in ((90, 5), (35, 15)):
+                    W.aim(cam, (0, 4.0, -1.0), y, p, ortho=4.6)
+                    ims.append(W.shot(f("t"), f"{nm.replace('_', ' ')}, {g}"))
+            r.show(False)
+        W.sheet(ims, 4, f("jezdziec"))
     if want("before"):
         cam = W.scene((800, 700), 14 if a.fast else 28)
         pose(h, baked, body, None)

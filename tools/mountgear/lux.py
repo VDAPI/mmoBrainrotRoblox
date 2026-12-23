@@ -96,8 +96,9 @@ class Set:
     def plate(self, name, pts, slot, style, bind, part, out, thick=0.045, roll=0.0, sides="tblr", **kw):
         """A plate, strap or hide from a surface grid: its open edges turn in by `thick` (a real edge without a second
         skin); `roll` lifts the border outward first (a rolled rim). `out`: outward normals per point."""
-        P0 = np.asarray(pts, float)
+        P0 = np.asarray(pts, float).copy()
         N = np.broadcast_to(np.asarray(out, float), P0.shape).copy()
+        turned = np.zeros(P0.shape[:2], bool)  # the points of the turned-in edge (`settle` must not count them)
         if roll:
             for s, sl in (("b", np.s_[0]), ("t", np.s_[-1])):
                 if s in sides:
@@ -108,18 +109,24 @@ class Set:
         inn = P0 - N * (thick + roll)
         if "b" in sides:
             P0 = np.concatenate([inn[:1], P0])
+            turned = np.pad(turned, ((1, 0), (0, 0)), constant_values=True)
             inn = np.concatenate([inn[:1], inn])
         if "t" in sides:
             P0 = np.concatenate([P0, inn[-1:]])
+            turned = np.pad(turned, ((0, 1), (0, 0)), constant_values=True)
             inn = np.concatenate([inn, inn[-1:]])
         if "l" in sides:
             P0 = np.concatenate([inn[:, :1], P0], 1)
+            turned = np.pad(turned, ((0, 0), (1, 0)), constant_values=True)
             inn = np.concatenate([inn[:, :1], inn], 1)
         if "r" in sides:
             P0 = np.concatenate([P0, inn[:, -1:]], 1)
+            turned = np.pad(turned, ((0, 0), (0, 1)), constant_values=True)
         # the faces look along the normals: a point well inside the middle
         mid = np.asarray(pts, float).reshape(-1, 3).mean(0) - unit(N.reshape(-1, 3).mean(0)) * 6.0
-        return self.grid(name, P0, slot, style, bind, part, inside=kw.pop("inside", mid), **kw)
+        p = self.grid(name, P0, slot, style, bind, part, inside=kw.pop("inside", mid), **kw)
+        p.turned = turned.ravel()
+        return p
 
     def tube(self, name, path, radius, slot, style, bind, part, sides=5, closed_path=False, cap=True, **kw):
         pts = [vec(p) for p in path]
@@ -200,11 +207,15 @@ class Baked:
         verts, faces, uvs, W, smooth_, slots = [], [], [], [], [], []
         self.span = {}
         self.tris = {}
+        self.turned, self.piece = [], []  # per vertex: on a turned-in edge; the index of its piece
         for p in st.pieces:
             v, f, uv = corner_mesh(p)
             b = len(verts)
             pos = br(np.array([tuple(q) for q in v]))
             W.append(st.binds[id(p)](pos))
+            t = getattr(p, "turned", np.zeros(0, bool))
+            self.turned.append(np.concatenate([t, np.zeros(len(v) - len(t), bool)]))
+            self.piece.append(np.full(len(v), len(self.piece)))
             verts.extend(v)
             faces.extend(tuple(b + i for i in q) for q in f)
             uvs.extend(uv)
@@ -213,6 +224,7 @@ class Baked:
             self.span.setdefault(p.part, []).append((b, b + len(v), p.name))
             self.tris[p.part] = self.tris.get(p.part, 0) + sum(len(q) - 2 for q in f)
         self.W = np.vstack(W)
+        self.turned, self.piece = np.concatenate(self.turned), np.concatenate(self.piece)
         # the gear takes at most 4 bones a vertex, as exported
         idx = np.argsort(-self.W, 1)[:, :4]
         w = np.take_along_axis(self.W, idx, 1)
@@ -289,8 +301,18 @@ def texture(st, baked, styles, out, tag, ao=16, extra=None):
     mr, _ = K.property_maps(st.pieces, [])
     lum = col.mean(2)
     lo = K.blur(lum, 9.0)
+    lum0 = lum / (0.42 + 0.58 * np.clip(shade, 0, 1) ** 1.1)
+    # soot eats the shine: near-black on metal is a matt crust, not dark chrome; the pale lip of a scale is polished
+    soot = (1 - smooth(0.10, 0.20, K.blur(lum0, 2.0))) * (mr[..., 2] > 0.3)
+    horn = np.zeros_like(lum)
+    for p in st.pieces:
+        if p.slot == "scale":
+            x, y, w, h = p.rect
+            horn[y:y + h, x:x + w] = 1.0
     rough = np.clip(mr[..., 1] + np.clip((lo - lum) * 0.9, -0.08, 0.18) + 0.10 * (1 - shade), 0.2, 1.0)
-    metal = mr[..., 2] * np.clip(0.55 + lum * 1.2, 0.35, 1.0)
+    rough = rough + (0.96 - rough) * soot
+    rough = np.where(horn > 0, np.clip(0.72 - 0.46 * smooth(0.28, 0.50, lum0), 0.2, 1), rough)
+    metal = mr[..., 2] * np.clip(0.55 + lum * 1.2, 0.35, 1.0) * (1 - 0.92 * soot)
     mr = np.stack([np.zeros_like(rough), rough, metal], -1)
     nrm = K.normal_map(hgt, 5.0)
     paths = []
@@ -380,26 +402,110 @@ def parity_inside(bvh, q, eps=1e-5):
     return n >= 2
 
 
-def body_through(body_pts, body_faces, gear_pts, gear_faces, check, reach=0.35, over=None):
-    """Body points `check` that come out through the gear: a gear face lies just under them (between them and the
-    inside of the body) and looks the same way. `over` = a BVH of all the gear: points still covered by another piece
-    (a scale rooted under its neighbour) are left out, nobody can see them. Returns [(index, depth)]."""
-    bv = BVHTree.FromPolygons([Vector(q) for q in gear_pts.tolist()], gear_faces)
-    fn = np.cross(body_pts[body_faces[:, 1]] - body_pts[body_faces[:, 0]],
-                  body_pts[body_faces[:, 2]] - body_pts[body_faces[:, 0]])
-    vn = np.zeros_like(body_pts)
-    for k in range(3):
-        np.add.at(vn, body_faces[:, k], fn)
-    vn = unit(vn)
-    out = []
-    for i in check:
-        n = Vector(vn[i].tolist())
-        hit = bv.ray_cast(Vector(body_pts[i].tolist()), -n, reach)
-        if hit[0] is not None and hit[1].dot(n) > 0.35:
-            if over is not None and over.ray_cast(Vector(body_pts[i].tolist()) + n * 0.002, n, 0.6)[0] is not None:
+class Clash:
+    """Where the mount comes out through its gear. Samples are the vertices, edge middles and face centres of the body
+    parts in `mask`. A sample is a clash when a gear face lies under it (looking the same way, within `reach`) and it
+    can be seen from outside. A gear face that belongs to a plate's turned-in edge goes into the coat on purpose: such hits are
+    only the skin beside the plate and are counted apart ("edge")."""
+
+    def __init__(self, m, baked, mask, skip=()):
+        F = m.faces[mask[m.faces].all(1)]
+        e = np.unique(np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0)
+        v = np.unique(F)
+        self.idx = np.vstack([np.repeat(v[:, None], 3, 1), np.stack([e[:, 0], e[:, 1], e[:, 0]], 1), F])
+        self.w = np.vstack([np.tile([1.0, 0, 0], (len(v), 1)), np.tile([0.5, 0.5, 0], (len(e), 1)), np.full((len(F), 3), 1 / 3)])
+        self.m, self.b, self.mask = m, baked, mask
+        me = baked.ob.data
+        me.calc_loop_triangles()
+        tri = np.zeros(len(me.loop_triangles) * 3, int)
+        me.loop_triangles.foreach_get("vertices", tri)
+        tri = tri.reshape(-1, 3)
+        part = np.array([p.part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
+        self.tri = tri[~np.isin(part, skip)]
+        self.part = part[~np.isin(part, skip)]
+        self.edge = baked.turned[self.tri].any(1)
+
+    def body(self, frame):
+        m = self.m
+        return m.pos if frame is None else pose_points(m, frame, m.pos, m.W)
+
+    @staticmethod
+    def seen(gear, own, o, d, far=2.0):
+        """Can a camera anywhere outside see the point? Nine ways out over its surface, stopped by gear and body."""
+        a = d.orthogonal().normalized()
+        b = d.cross(a)
+        o = o + d * 0.004
+        for u, v in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (0.6, 0.6), (-0.6, 0.6), (0.6, -0.6), (-0.6, -0.6)):
+            w = (d + a * u + b * v).normalized()
+            if gear.ray_cast(o, w, far)[0] is None and own.ray_cast(o, w, far)[0] is None:
+                return True
+        return False
+
+    def find(self, frame, gear=None, reach=0.30, eps=0.004):
+        """[(sample, depth, gear triangle, outward normal, edge?)] in one pose; `gear` = posed gear points."""
+        m = self.m
+        P = self.body(frame)
+        if gear is None:
+            gear = self.b.rest if frame is None else pose_points(m, frame, self.b.rest, self.b.W)
+        f = m.faces
+        fn = np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]])
+        n = np.zeros_like(P)
+        for k in range(3):
+            np.add.at(n, f[:, k], fn)
+        # (the mount's hard edges are split points: share their normals)
+        q = (P[self.idx] * self.w[..., None]).sum(1)
+        nn = unit((unit(n)[self.idx] * self.w[..., None]).sum(1))
+        lo, hi = gear.min(0) - 0.1, gear.max(0) + 0.1
+        bv = BVHTree.FromPolygons([Vector(x) for x in gear.tolist()], self.tri.tolist())
+        own = BVHTree.FromPolygons([Vector(x) for x in P.tolist()], f.tolist())
+        out = []
+        for i in np.nonzero(((q > lo) & (q < hi)).all(1))[0]:
+            o, d = Vector(q[i].tolist()), Vector(nn[i].tolist())
+            hit = bv.ray_cast(o, -d, reach)
+            if hit[0] is None or hit[3] < eps or hit[1].dot(d) < 0.35:
                 continue
-            out.append((int(i), hit[3]))
-    return out
+            if not self.seen(bv, own, o, d):
+                continue
+            out.append((int(i), hit[3], hit[2], nn[i], bool(self.edge[hit[2]])))
+        return out
+
+
+def settle(clash, frames, rounds=6, rigid=("scale", "spine", "buckle", "roll", "fang", "sleeve", "tread", "bow"), gap=0.012, most=0.22):
+    """Lifts the gear off the coat until no pose of `frames` pushes the coat through it: the face over a clash is moved
+    out along the body's normal, its neighbours in the same piece follow (a smooth bulge, not a dent); small rigid
+    pieces move whole. Changes baked.rest; run it before the maps are painted."""
+    b = clash.b
+    start = b.rest.copy()
+    names = [p.name for p in b.st.pieces]
+    for r in range(rounds):
+        mv = {}
+        for f in frames:
+            for i, d, t, n, edge in clash.find(f):
+                if edge:
+                    continue
+                for v in clash.tri[t]:
+                    if d > mv.get(v, (0,))[0]:
+                        mv[int(v)] = (d, n)
+        if not mv:
+            break
+        add = np.zeros_like(b.rest)
+        size = np.zeros(len(add))
+        for v, (d, n) in mv.items():
+            s = np.nonzero(b.piece == b.piece[v])[0]
+            k = np.ones(len(s))
+            if not names[b.piece[v]].startswith(rigid):
+                k = np.exp(-(np.linalg.norm(b.rest[s] - b.rest[v], axis=1) / 0.13) ** 2)
+            up = (d + gap) * k
+            on = up > size[s]
+            size[s[on]] = up[on]
+            add[s[on]] = n * up[on][:, None]
+        b.rest += add
+        off = b.rest - start
+        ln = np.linalg.norm(off, axis=1)
+        b.rest = start + off * np.minimum(1, most / np.maximum(ln, 1e-9))[:, None]
+        print("settle", r, "faces", len(mv), "deepest", round(max(d for d, _ in mv.values()), 3))
+    set_points(b.ob, b.rest)
+    b.ob.data.set_sharp_from_angle(angle=math.radians(42))
 
 
 # ---------------------------------------------------------------------------------------------------------- surfaces
@@ -453,6 +559,14 @@ class Shell:
         d = unit(self._map(self.d, v, u))
         s = np.sign((n * d).sum(-1, keepdims=True))
         return unit(n * np.where(s == 0, 1, s) + d * 0.15)
+
+
+def grid_normals(P, toward):
+    """Normals of a point grid (rows, cols, 3), all turned to the side of `toward`."""
+    a, b = np.gradient(P, axis=0), np.gradient(P, axis=1)
+    n = unit(np.cross(a, b))
+    s = np.sign((n * unit(toward)).sum(-1).mean()) or 1.0
+    return n * s
 
 
 def face_mask(m, vmask):

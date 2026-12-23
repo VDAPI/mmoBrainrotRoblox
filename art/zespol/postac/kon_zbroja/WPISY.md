@@ -1,16 +1,16 @@
 # postac.kon_zbroja: wpięcie w grę
 
-Wersja: v2. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
-Źródło: `tools/mountgear/kon_pogromca.py --variant v2`. Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
+Wersja: v3. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
+Źródło: `tools/mountgear/kon_pogromca.py --variant v3`. Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
 Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich oczekuje `Util/MountGear`.
 
 ## Co importuje właściciel (Studio)
 1. Usunąć (albo przenieść na bok) stary model `ReplicatedStorage.Assets.MountGear.gear_mountskin_dragonslayer`.
 2. File > Import 3D: `gear_mountskin_dragonslayer.glb`, ustawienia jak przy poprzednich rzędach. Skala bez zmian (1 = stud).
 3. Model przenieść do `ReplicatedStorage.Assets.MountGear`, nazwa dokładnie `gear_mountskin_dragonslayer`.
-4. Mapy są w pliku GLB. Gdy import ich nie założy, na siatkę dać SurfaceAppearance: ColorMap `v2_atlas.png`,
-   NormalMap `v2_normal.png`; `v2_mr.png` ma szorstkość w kanale G i metal w B (rozdzielić na dwa obrazy).
-5. Ikona szafy: `v2_ikona.png` w miejsce klucza `kosmetyki/mountskin_dragonslayer`.
+4. Mapy są w pliku GLB. Gdy import ich nie założy, na siatkę dać SurfaceAppearance: ColorMap `v3_atlas.png`,
+   NormalMap `v3_normal.png`; `v3_mr.png` ma szorstkość w kanale G i metal w B (rozdzielić na dwa obrazy).
+5. Ikona szafy: `v3_ikona.png` w miejsce klucza `kosmetyki/mountskin_dragonslayer`.
 
 ## Co robi integrator (repo)
 - Skopiować GLB do `art/mounts/gear/gear_mountskin_dragonslayer.glb` (zastępuje stary, 17 893 trójkąty).
@@ -19,18 +19,16 @@ Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich ocz
   już nie ma, dominuje butelkowa zieleń łuski). `color` „#8E949C” zostaje. Potem `npm run data` w `wiki/`.
 - Opis kosmetyku, jeśli wspomina włócznię albo błękitny kropierz: bez włóczni, z łuską i złamanym rogiem.
 
-## Wybór wariantu
-- v1a: płaszcz z osobnych zielonych łusek z kolcami na grzbiecie i brzegu. Wybrany: z 35 studów zza pleców widać od razu
-  zieloną łuskę i jasne kolce.
-- v1b: zad pod płytami stali z grafitową łuską. Odpadł: z kamery gracza zlewa się w ciemną plamę z ogonem i butami.
-- v2 = v1a z równym układem łusek bez dziur, mocniej odstającymi łuskami, głębszym cieniem u nasady, twardym rysunkiem płytek, bez kolców pod jukiem.
+## Wersje
+- v1a / v1b: płaszcz z łusek albo zad w płytach; wybrany v1a. v2: równy układ łusek.
+- v3 (po ocenie 3,8): kryza ze skrzydłami i kolcami, które wystają zza jeźdźca; krótsze, tępe łuski z jasnym brzegiem;
+  siodło zakrywa w całości siodło konia; napierśnik z trzech płyt; granatowe, przypalone podszycie; łańcuch z ogniw.
+  Wzór konstrukcji dla następnych rzędów: `tools/mountgear/README.md`, „How a set is built”.
 
 ## Uwagi
-- Siodło, strzemiona i ogłowie z oryginalnej siatki konia zostają w środku; nowe leżą na nich. Małe skrawki starej
-  brązowej skóry widać między siedziskiem a tybinką. Usunięcie wymagałoby zmiany siatki konia.
-- Długie peleryny strojów zasłaniają górę zadu; widać wtedy dolny rząd łusek i kolce brzegu.
-- Przebicia: `v2_przebicia.png` pokazuje sierść na różowo (stanie i trzy klatki galopu z czterech stron); na rzędzie nie
-  widać różowych plam. Test liczbowy w `v2_pomiary.json` zostawia 9–17 punktów siatki konia na klatkę, głównie przy
-  brzegach napierśnika i pod kryzą. Łydka jeźdźca: 0 punktów we wszystkich 18 pozach (strój Tropiciela).
+- Siodło, strzemiona i ogłowie z oryginalnej siatki konia zostają w środku; nowe siodło je zakrywa. Widać nadal
+  oryginalne ogłowie, wodze i kabłąki strzemion wewnątrz nowych.
+- Rozpiętość kryzy z kolcami to ok. 4,5 studa (koń ok. 2). Bez kolizji (sam wygląd), ale przy ciasnych bramach kolce
+  wejdą w ścianę.
+@@POMIAR@@
 - Nie sprawdzone w Studio: ruch liczony tym samym `QuadMotion` poza grą.
-- `v1a_*` i `v1b_*` pochodzą z wcześniejszej wersji malowania; obecny skrypt da im łuskę z v2.
