@@ -65,7 +65,7 @@ local flats: { Types.Flat } = {
 	site("climbersCamp", 14, 10),
 	-- 2026-12-23: the ground under the enlarged Harpies' Rocks, out of the slope east of them and off the tarn's shore
 	{ x = -420, z = 494, r = 88, blend = 22, y = 1.7 },
-	site("thrones", 28, 18),
+	{ x = 262, z = 90, r = 80, blend = 30, y = 33 }, -- the Frost Giants' Hold's outer court (Data/WorldModels giants_hold)
 	site("boulderField", 16, 16),
 	site("mammothGraveyard", 150, 12), -- R11: the whole model (Data/WorldModels mammoth_graveyard)
 	site("huntingCamp", 26, 16),
@@ -301,8 +301,13 @@ local shape: Types.Shape = {
 				{ 20, 302, 62, 44 },
 				{ 82, 300, 58, 70 },
 				{ 150, 318, 60, 80 },
-				{ 230, 300, 52, 80 },
-				{ 290, 284, 10, 50 },
+				-- 2026-12-23: on to the east as a mountain behind the Frost Giants' Hold (Data/WorldModels giants_hold)
+				{ 210, 312, 84, 86 },
+				{ 266, 322, 116, 96 },
+				{ 332, 322, 108, 96 },
+				{ 396, 314, 84, 84 },
+				{ 452, 302, 46, 64 },
+				{ 492, 294, 10, 46 },
 			},
 			sharp = 1.35,
 			steep = 1,
@@ -372,7 +377,6 @@ local shape: Types.Shape = {
 		-- trampled ground of the camps and the giants' fire
 		{ x = sites.trapperCamp.x, z = sites.trapperCamp.z, r = 12, material = "Ground" },
 		{ x = sites.huntingCamp.x, z = sites.huntingCamp.z, r = 20, material = "Ground" },
-		{ x = sites.thrones.x, z = sites.thrones.z, r = 16, material = "Ground" },
 		{ x = sites.climbersCamp.x, z = sites.climbersCamp.z, r = 8, material = "Rock" },
 	},
 	materialRules = {

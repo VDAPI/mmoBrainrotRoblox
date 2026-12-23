@@ -44,7 +44,9 @@ local SITES: { [string]: Site } = {
 	climbersCamp = { x = -470, z = 604, rot = 250 }, -- the fallen climbers' camp at its foot
 	-- Giants' Pass
 	giantsGate = { x = 94, z = -14, rot = 90 }, -- two seated colossi on the spurs by the road
-	thrones = { x = 196, z = 104, rot = 0 }, -- the Hall of Thrones round the giants' fire
+	-- the Hall of Thrones: the Frost Giants' Hold (Data/WorldModels giants_hold at 262, 150), its outer court at the foot
+	-- of the giants' stair to the throne hall (as far as Ragnvald walks: Config.Companion.legMax)
+	thrones = { x = 262, z = 114, rot = 0 },
 	boulderField = { x = 10, z = 130, rot = 0 }, -- a field of boulders and craters of the giants' throws
 	-- Frozen Lake
 	-- R10: the trappers' camp on the lake's north shore (Data/WorldModels trapper_camp): the model's origin, the shore at
@@ -209,6 +211,8 @@ local data: Types.MapAreas = {
 		{ points = { -266, -648, -268, -684, -271, -698, -281, -713, -300, -718 }, width = 8, material = "Salt" },
 		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
 		{ points = { 306, 445, 306, 547 }, width = 8, material = "Salt" },
+		-- the spur from the pass road to the Frost Giants' Hold's gate (Data/WorldModels giants_hold)
+		{ points = { 260, -40, 260, 6 }, width = 14, material = "Salt" },
 	},
 	-- Only the ice holes: open water in the frozen lakes (Data/Terrain/frostpeak frozenLakes).
 	lakes = {
@@ -260,7 +264,8 @@ local data: Types.MapAreas = {
 		{ x = -236, z = -340, r = 35 },
 		{ x = -130, z = 40, r = 35 },
 		{ x = 108, z = 420, r = 35 },
-		{ x = 430, z = 44, r = 35 },
+		-- (the respawn at 430, 44; its circle 7 studs east of it, off the giants' hold's corner tower)
+		{ x = 437, z = 44, r = 35 },
 		{ x = 690, z = 44, r = 35 },
 		{ x = 330, z = -430, r = 35 },
 		-- buildings and landmarks (the Hall of Thrones and the hunting camp by their single buildings)
@@ -277,7 +282,7 @@ local data: Types.MapAreas = {
 		at("trapperLodge", 72), -- R10: the trappers' camp, a safe place (Data/WorldModels trapper_camp)
 		at("climbersCamp", 22),
 		at("giantsGate", 36),
-		at("thrones", 30),
+		{ x = 262, z = 150, r = 205 }, -- the Frost Giants' Hold with the Hall of Thrones (Data/WorldModels giants_hold)
 		at("boulderField", 16),
 		at("frozenBoat", 16),
 		at("frozenFalls", 30),
@@ -347,7 +352,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.frostpeak_pass",
 			lv = { 78, 86 },
 			kinds = { "frostGiant", "peakHarpy" },
-			rect = { -200, -240, 320, 240 },
+			rect = { -200, -240, 400, 310 }, -- 2026-12-23: with the whole giants' hold
 			groups = 7,
 			arrive = { x = -184, z = 0 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.giantsGate.x, z = SITES.giantsGate.z },

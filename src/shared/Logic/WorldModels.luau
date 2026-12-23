@@ -292,6 +292,7 @@ function WorldModels.scaledPlacement(p: Placement): Placement
 			copy.plaza[i] = times(q, s)
 		end
 		copy.gate, copy.door = times(camp.gate, s), times(camp.door, s)
+		copy.upper = if camp.upper then times(camp.upper, s) else nil
 		local elite = camp.elite
 		if elite then
 			copy.elite =
@@ -595,6 +596,7 @@ export type Camp = {
 	plazas: { { number } },
 	gate: { number },
 	door: { number },
+	upper: { x: number, y: number, z: number, r: number }?, -- the second group's place on an upper floor (Camp.upper)
 }
 
 local campCache: { [string]: Camp } = {}
@@ -621,6 +623,13 @@ function WorldModels.camp(areaId: string): Camp?
 				local pt = rel(q[1], q[2])
 				table.insert(plazas, { pt[1], pt[2], q[3] })
 			end
+			local up = c.upper
+			local level = p.ground.y
+			local upper = nil
+			if up and level then
+				local pt = rel(up[1], up[2])
+				upper = { x = pt[1], y = level - ((offset :: any).y or 0) + up[4], z = pt[2], r = up[3] }
+			end
 			found = {
 				entry = entry,
 				area = c.area,
@@ -628,6 +637,7 @@ function WorldModels.camp(areaId: string): Camp?
 				plazas = plazas,
 				gate = rel(c.gate[1], c.gate[2]),
 				door = rel(c.door[1], c.door[2]),
+				upper = upper,
 			}
 			break
 		end

@@ -23,6 +23,7 @@ zostają bez zmian. Powiększa kod, jedną liczbą.
 | `clears = { { x, y, r }, … }` | kilka kół bez drzew i dekoracji zamiast jednego `clear`, dla miejsca o nieregularnym kształcie (Krucze Pole) |
 | `keep = { { x, y, r }, … }` | koła wokół litych rzeczy, które omijają stada: `WorldModels.keepOff(id)` w `avoid` obszaru; reszta miejsca zostaje łowiskiem |
 | `camp.elite = { x, y, r, variant, kind? }` | wolne koło elity, w studach sztuki |
+| `camp.upper = { x, y, r, h }` | druga grupa obszaru na piętrze `h` nad gruntem sztuki (tylko, gdy jest) |
 
 `variant = "elite"`: jedna Elita więcej (`<id>_elite`). Gatunek obozu albo `kind`, poziom z góry przedziału obszaru,
 odrodzenie 180–300 s jak przywódca stada (Elity w jaskiniach 90–150 s). Stoi na swoim miejscu.
