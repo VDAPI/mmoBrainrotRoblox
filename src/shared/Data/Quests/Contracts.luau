@@ -206,7 +206,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_bearridge",
-		objectives = { { type = "kill", n = 10, monster = "brownBear", area = "meadows_bearridge" } },
+		objectives = { { type = "kill", n = 12, monster = "brownBear", area = "meadows_bearridge" } },
 		reward = { exp = 4598, gold = 84, marks = 3 },
 	},
 	{
@@ -224,7 +224,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_bearridge",
-		objectives = { { type = "kill", n = 11, monster = "brownBear", area = "meadows_bearridge" } },
+		objectives = { { type = "kill", n = 12, monster = "brownBear", area = "meadows_bearridge" } },
 		reward = { exp = 5742, gold = 92, marks = 3 },
 	},
 	{
@@ -233,7 +233,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_bearridge",
-		objectives = { { type = "kill", n = 18, monster = "goblinScout", area = "meadows_bearridge" } },
+		objectives = { { type = "kill", n = 16, monster = "goblinScout", area = "meadows_bearridge" } },
 		reward = { exp = 6360, gold = 96, marks = 3 },
 	},
 	{

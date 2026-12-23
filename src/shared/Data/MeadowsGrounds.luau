@@ -77,7 +77,12 @@ local GROUNDS: { [string]: Ground } = {
 		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -15.6, dz = -9 },
 		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 1 }, -- thieves on their round
 	},
-	meadows_bearridge = { groups = 7, sizes = SMALL },
+	meadows_bearridge = {
+		groups = 7,
+		sizes = SMALL,
+		-- the brown bears at home in the bowl (Data/WorldModels bear_ravine: its plaza)
+		camp = { kind = "brownBear", sizes = SMALL, at = "waterfall", dx = -38, dz = 34 },
+	},
 }
 
 -- How a pack walks (MonsterService): its centre moves at `speedShare` of its slowest member's walk

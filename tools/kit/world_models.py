@@ -4293,6 +4293,51 @@ prepared_model('world_wolf_den_01', {
 
 
 # prepared: bear_ravine
+# Szepczące Łąki, the Bears' Ravine (meadows_bearridge, 16-20): grey cliffs in a horseshoe round the green bowl, the
+# waterfall, the bears' den under its overhang, the mossy arch over the Moss Cave's real mouth, the honey oak, clawed
+# trunks, the fallen spruce over the stream. The origin is the bowl's floor, the way in at -Y. Its own floor and water stay
+# out (the terrain has the bowl, the pond and the stream), and so does the black veil: the cave's passage runs on there.
+BEAR_MATS = {'drewno_j': 'WoodPlanks', 'huba': 'SmoothPlastic', 'jagoda': 'SmoothPlastic', 'jagoda2': 'SmoothPlastic',
+             'kora_s': 'Wood', 'liscie3': 'Grass', 'miod': 'Glass', 'miod2': 'Glass', 'plaster': 'SmoothPlastic',
+             'plaster2': 'SmoothPlastic', 'prochno': 'SmoothPlastic', 'woda_p': 'Glass', 'dno': 'Slate'}
+
+
+def bear_passage(x, y, lo, hi):
+    """The Moss Cave's passage (matecznik-niedzwiedzi/build.py CAVE: the mouth at (30, 29), 45 degrees into the rock, 20 x
+    19.5 clear) from before the arch to past the model's lining: no collision in it."""
+    s, d = (x - 30.0 - (y - 29.0)) * 0.7071, (x - 30.0 + y - 29.0) * 0.7071
+    return abs(s) < 11.5 and -14.0 < d < 32.0 and lo < 17.0
+
+
+def bear_collision(objs, spec):
+    """The cliffs, the den's rock and the arch as they stand (solid_boxes), the honey oak, the clawed trunks and the
+    floor's spruces as cylinders, the fallen spruce, the logs and the bigger boulders."""
+    out = solid_boxes(objs, {'names': ['jar_klif', 'jar_korona', 'jar_gawra', 'jar_jaskinia'], 'step': 3.0, 'tol': 3.0,
+                             'zmin': 1.5, 'keep_out': bear_passage})
+    out += solid_boxes(objs, {'names': ['jar_glazy'], 'step': 2.0, 'tol': 1.0, 'zmin': 1.4, 'keep_out': bear_passage})
+    out.append(box((42.0, 45.0), (-12.0, -9.0), (12.0, 22.0)))  # a slot between two ledges: a pit without a way out
+    out.append(cyl((35.5, -11.0), 4.4, (-1.0, 21.0)))
+    out += [cyl(p, 1.5, (-1.0, h)) for p, h in (((-23.5, -60.0), 9.9), ((31.0, -28.5), 9.3), ((18.5, 27.0), 8.1),
+                                                 ((-44.0, 9.5), 8.7))]
+    out += [cyl(p, 0.9, (-1.0, 9.0)) for p in ((-47.5, -42.0), (-48.0, -8.0), (40.0, 6.0), (41.0, -21.0))]
+    out.append(seg_box((-46.0, -30.5), (-19.8, -24.0), 1.1, (1.6, 3.8)))  # the fallen spruce over the stream
+    out.append(seg_box((24.8, -44.0), (34.6, -31.6), 1.0, (-0.5, 2.1)))
+    out.append(seg_box((-17.4, 28.8), (-11.4, 34.2), 0.9, (-0.5, 1.8)))
+    out += [cyl((14.0, 35.5), 1.7, (-0.5, 1.4)), cyl((-41.5, -50.5), 1.8, (-0.5, 1.6))]
+    return out
+
+
+prepared_model('world_bear_ravine_01', {
+    'art': 'matecznik-niedzwiedzi/v01.glb', 'source': 'swiat.matecznik-niedzwiedzi v01', 'prefix': 'jar',
+    'drop': ['world_bear_ravine_01__ref', 'jar_mrok', 'jar_dno', 'jar_woda'],
+    'mats': dict(R13_MATS, **BEAR_MATS),
+    'transparent': {'jar_woda': 0.35, 'jar_woda_p': 0.35, 'jar_woda_j': 0.4, 'jar_piana': 0.2, 'jar_miod': 0.1},
+    'shadowless': ['jar_woda', 'jar_woda_p', 'jar_woda_j', 'jar_piana', 'jar_miod', 'jar_miod2'],
+    'lights': [light((-1.0, 40.0, 8.0), 16, 0.8, '#FFE0B0', lamp=False),
+               light((0.0, 50.0, 7.0), 16, 0.8, '#FFE0B0', lamp=False),
+               light((31.0, -13.0, 8.5), 12, 0.8, '#FFC060', lamp=False)],
+    'collide_fn': bear_collision,
+})
 
 # prepared: toad_mire
 

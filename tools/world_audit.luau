@@ -531,7 +531,7 @@ for i, r in (shape and shape.respawns or {}) :: { any } do
 	point(`respawn {i}`, r.x, r.z, 1)
 end
 if mapId == "meadows" then
-	for i, r in { { -700, 30 }, { -60, -250 }, { 120, 300 }, { 395, -150 }, { 680, 322 } } do
+	for i, r in { { -700, 30 }, { -60, -250 }, { 120, 300 }, { 395, -150 }, { 590, 284 } } do
 		point(`respawn {i}`, r[1], r[2], 1) -- World/Layouts/meadows
 	end
 end

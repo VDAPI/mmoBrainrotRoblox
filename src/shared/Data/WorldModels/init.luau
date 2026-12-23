@@ -177,6 +177,7 @@ local GEO: { [string]: Geo } = {
 	-- prepared: wolf_den
 	world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any,
 	-- prepared: bear_ravine
+	world_bear_ravine_01 = require("@self/Models/world_bear_ravine_01") :: any,
 	-- prepared: toad_mire
 	-- prepared: crow_field
 	-- prepared: old_oakwood
@@ -1288,6 +1289,46 @@ table.insert(PLACEMENTS, {
 })
 
 -- prepared: bear_ravine
+-- The Bears' Ravine in the bowl under the plateau (site waterfall), the merchant road's end through its way in to the
+-- Moss Cave's mouth (Data/Areas caves meadows_cave), which its mossy arch frames. Stands for the generated waterfall;
+-- the upper brook ends in the ground behind the cliffs (the model's fall springs from its own crown).
+table.insert(PLACEMENTS, {
+	id = "bear_ravine",
+	model = "world_bear_ravine_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = 716, z = 300 },
+	rot = 90, -- the way in west, along the ravine
+	ground = { samples = { { 4, -12 }, { 5, -40 }, { 20, -4 }, { 2, 28 } }, sink = 0 },
+	-- the upper brook's bed level with the plateau
+	pads = {
+		{ x = -74, y = 82.5, rIn = 8, rOut = 9, h = 22, material = "Grass" },
+		{ x = -68, y = 74, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -62, y = 64, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -55, y = 56, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -48, y = 48, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+		{ x = -40, y = 38, rIn = 10, rOut = 14, h = 22, material = "Grass" },
+	},
+	-- the terrain's wall cut back to the model's cliffs: the left side, the corner behind the pond, the den
+	holes = {
+		{ x = -49, y = -14, rx = 8, ry = 46, depth = 0.1, rect = true },
+		{ x = -38, y = 32, rx = 13, ry = 12, depth = 0.1, rect = true },
+		{ x = -1, y = 48, rx = 14, ry = 12, depth = 0.1, rect = true },
+	},
+	clear = 84,
+	persistent = false,
+	replacesBuilds = { "Waterfall", "FallsLedge", "UpperFalls" },
+	sites = { "waterfall" },
+	throughRoad = 1,
+	camp = {
+		area = "meadows_bearridge",
+		kind = "brownBear",
+		plaza = { { 4, -12, 14 } },
+		gate = { 5, -44 },
+		door = { 4, -66 },
+	},
+})
 
 -- prepared: toad_mire
 

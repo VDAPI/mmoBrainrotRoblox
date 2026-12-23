@@ -672,7 +672,9 @@ describe("World models: R05 outposts and landmarks", function()
 					for _, entry in entries do
 						for _, piece in WorldModels.footprint(entry.geo, entry.place) do
 							for _, pt in points do
-								local hit = inside(piece.pts, pt[1] + ox, pt[2] + oz)
+								-- (rock hanging over a Build does not touch it: the Moss Cave's veil, 16 high, under
+								-- the arch of the bears' ravine)
+								local hit = piece.z[1] < 17 and inside(piece.pts, pt[1] + ox, pt[2] + oz)
 								expect(`{entry.placement.id} {b.name} {hit}`).toBe(
 									`{entry.placement.id} {b.name} false`
 								)
@@ -828,6 +830,14 @@ describe("World models: R08 monster camps", function()
 						-- only its floor's and its terraces' feet on the pit's floor
 						if p.id == "old_quarry" and MeadowsTerrain.quarryRadius(pt[1] - ox, pt[2] - oz) > 0.9 then
 							continue
+						end
+						-- the ravine's cliffs stand in its own rock walls: only the feet on the bowl's floor (Blender: round
+						-- (0, -10), 40 x 45) on the flat
+						if p.id == "bear_ravine" then
+							local bx, by = WorldModels.toLocal(entry.place, pt[1], pt[2])
+							if (bx / 40) ^ 2 + ((by + 10) / 45) ^ 2 > 1 then
+								continue
+							end
 						end
 						local h = assert(MapTerrain.height(p.map, pt[1] - ox, pt[2] - oz))
 						lo, hi = math.min(lo, h), math.max(hi, h)

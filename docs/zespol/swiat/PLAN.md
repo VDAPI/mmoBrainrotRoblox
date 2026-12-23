@@ -505,6 +505,12 @@ Samotne drzewo do wycia stoi tylko w modelu. Jedna z trzech watah łowiska miesz
 wilków bez zmian. Na Skałę Wycia wchodzi się rampą. To nie to samo co Wilcza Jama w Mrocznym Borze (klif z jaskinią).
 
 <!-- prepared: bear_ravine -->
+**Niedźwiedzi Jar** (`world_bear_ravine_01`, (716, 300), rot 90, misa pod wodospadem). Zastępuje `Waterfall`, `FallsLedge`
+i `UpperFalls`; z plikiem modelu gra zasypuje górny strumień za klifami, bez pliku działa stary wodospad. Bez obiektów
+`jar_mrok` (za nim biegnie przejście do Jaskini Mchów), `jar_dno` i `jar_woda` (teren ma własne dno, staw i strumień).
+Punkt odrodzenia przeniesiony z (680, 322) na (590, 284), przed wejście do jaru. Strumień przy jarze jest do przejścia w
+bród. Grupa niedźwiedzi mieszka na dnie misy. Do sprawdzenia w grze: woda wodospadu w modelu jest nieruchoma; styk prawego
+ramienia z rampą od obozu myśliwego; skały czoła przejścia do jaskini przy łuku modelu.
 
 <!-- prepared: toad_mire -->
 

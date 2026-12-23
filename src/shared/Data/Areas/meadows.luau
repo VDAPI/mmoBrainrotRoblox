@@ -118,7 +118,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = -60, z = -250, r = 35 },
 		-- (R13: the one at (120, 300) in the merchants' waystation's yard: its circle below)
 		{ x = 395, z = -150, r = 35 },
-		{ x = 680, z = 322, r = 35 },
+		{ x = 590, z = 284, r = 35 }, -- (2026-12-23: from (680, 322), the way into the Bears' Ravine's model)
 		-- buildings and landmarks
 		{ x = SITES.shrine.x, z = SITES.shrine.z, r = 30 },
 		-- R13: the meadow farm's model (Data/WorldModels meadow_farm) reaches ~70 from its yard: its fields and orchard
@@ -144,6 +144,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: wolf_den
 		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 78 },
 		-- prepared: bear_ravine
+		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire
 		-- prepared: crow_field
 		-- prepared: old_oakwood
@@ -328,7 +329,11 @@ local data: Types.MapAreas = {
 			bank = 5,
 			depth = 2.6,
 			into = "lake",
-			shallows = { { x = 600, z = 264, r = 30, depth = 1.2 }, { x = 125, z = 172, r = 24, depth = 1.4 } },
+			shallows = {
+				{ x = 672, z = 265, r = 34, depth = 1 }, -- a ford along the Bears' Ravine's model (bear_ravine)
+				{ x = 600, z = 264, r = 30, depth = 1.2 },
+				{ x = 125, z = 172, r = 24, depth = 1.4 },
+			},
 		},
 		{
 			id = "forestBrook",
