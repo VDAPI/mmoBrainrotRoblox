@@ -1,7 +1,8 @@
 HEADER = """Evocation v1a (animacje.evocation, R01): "Weightless". The mana lifts the mage by the chest.
 0.14: curled, the hands close over the chest, the knees give. 0.27: the chest is pulled up, the toes leave the ground last.
-0.40 (hit): hung in the air 1.2 studs up, the chest arched to the sky, the arms open low and a little behind, the left leg long, the
-right shin tucked back. Loop: the arms wash forward and bring the mana to the chest (0.90), the arch folds, then all opens again;
+0.40 (hit): hung in the air 1.3 studs up, the chest arched to the sky, the arms open low and a little behind, the left leg long, the
+right shin tucked back. Loop: the arms wash forward and bring the mana to the chest (0.90), the arch folds and the
+whole body sinks 0.7 studs, then all opens and floats up again;
 a smaller wave follows. 2.17: the last of it taken in; 2.32 sinking, 2.42 down, 2.54 stands.
 The loop is one long circle (0.4-1.4) and one short circle (1.4-2.0); 0.4, 1.4 and 2.0 are the same pose at the same speed,
 because a channel of 3 s leaves the loop at 1.4 and goes on from 2.0.
@@ -20,7 +21,7 @@ META = {"recover": 0.3, "hit": 0.4, "loop": (0.4, 2.0), "lock": True, "smooth": 
 def fly(c, s):
     """c = 0: hung by the chest, wide open; c = 1: the hands have washed the mana in to the chest."""
     return dict(
-        ride=True, root=[-7 + 9 * c, 3 * s, 2 * s, 1.2 - .18 * c + .08 * s], waist=[29 - 27 * c, 4 * s, 0], look=(20 - 22 * c, 0),
+        ride=True, root=[-7 + 9 * c, 3 * s, 2 * s, 1.3 - .72 * c + .08 * s], waist=[29 - 27 * c, 4 * s, 0], look=(20 - 22 * c, 0),
         wand=((1.72 - .42 * c, .3 + .15 * c - .2 * s, .3 - 1.1 * c), (-8 + 48 * c, -62 + 34 * c)),
         staff=((1.6 - .45 * c, .15 - .12 * s, .1 - .75 * c), (66 + 10 * c, -80 + 20 * c)),
         free=((-1.72 + 1.0 * c, .3 + .45 * c - .25 * s, .35 - 1.4 * c), (.5 - .3 * c, .4 - .1 * c, -.75 + 1.7 * c)),

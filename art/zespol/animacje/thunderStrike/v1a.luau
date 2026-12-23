@@ -1,8 +1,8 @@
 --!strict
 -- Thunder Strike v1a (animacje.thunderStrike, R01): the battery commander. 0.12-0.19 MARK: side on, the left arm level at
 -- the target, the weapon low behind. 0.31: the arm goes straight up, the front foot leaves the ground: wait for it.
--- 0.42 (hit): FIRE! the arm chops down at the target, the weight drops into the step, the weapon flies up behind: one slant from
--- its tip to the fingers. 0.5-0.7: sinks after it, keeps the target nailed. 0.8-0.9: rises. The bolt falls 0.5 s after the hit.
+-- 0.42 (hit): FIRE! the arm chops down past the target line, some 45 degrees down on the screen, the weight drops into the step, the
+-- weapon flies up behind: one slant from its tip to the fingers. 0.5-0.7: sinks after it and holds. 0.8-0.9: rises. The bolt falls 0.5 s after the hit.
 -- Main keys = wand (FORWARD mount: prolongs the thrown back arm); variant staff (UPRIGHT mount: a slanted mast at the right side).
 -- `run`: on the move the arms and the waist play it alone.
 -- Arms by meteor/ciezar.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.
@@ -94,9 +94,9 @@ return {
 				rShoulder = { 68.8, -58.3, 18.6 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { -60, 0, -60 },
-				lShoulder = { 21.9, -7.2, -134.4 },
-				lElbow = { 36.8, 0, 0 },
-				lWrist = { 0.9, 0, -0.9 },
+				lShoulder = { 21.9, -7.2, -120.3 },
+				lElbow = { 33.4, 0, 0 },
+				lWrist = { 0.8, 0, -0.7 },
 				rHip = { 48.1, 15.4, 24.2 },
 				lHip = { 64.6, 43.3, -7.7 },
 				rKnee = { 84.4 },
@@ -105,7 +105,7 @@ return {
 			},
 			ease = "linear",
 		},
-		-- HIT: FIRE! the arm chops down at the target, the weapon flies up behind
+		-- HIT: FIRE! the arm chops down, the weapon flies up behind
 		{
 			t = 0.42,
 			pose = {
@@ -114,9 +114,9 @@ return {
 				rShoulder = { 116.2, -49.9, 33.1 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { -60, 0, -60 },
-				lShoulder = { 35.5, -3, -74.8 },
-				lElbow = { 31.6, 0, 0 },
-				lWrist = { 0.7, 0, -0.4 },
+				lShoulder = { 17.5, 0, -39.9 },
+				lElbow = { 4.2, 0, 0 },
+				lWrist = { -0.1, 0, -0.2 },
 				rHip = { 70, 60.4, 68.5 },
 				lHip = { 73.8, 69.7, 20.4 },
 				rKnee = { 113.8 },
@@ -134,9 +134,9 @@ return {
 				rShoulder = { 121.9, -61.6, 30.2 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { -60, 0, -60 },
-				lShoulder = { 30.5, -5.3, -74.6 },
-				lElbow = { 32.8, 0, 0 },
-				lWrist = { 0.7, 0, -0.4 },
+				lShoulder = { 23.6, 11.6, -37.3 },
+				lElbow = { 12.2, 0, 0 },
+				lWrist = { 0.3, 0, -0.2 },
 				rHip = { 71.1, 80.2, 89.3 },
 				lHip = { 79, 92.2, 44 },
 				rKnee = { 119.3 },
@@ -145,7 +145,7 @@ return {
 			},
 			ease = "out",
 		},
-		-- keeps the target nailed
+		-- holds the cut
 		{
 			t = 0.7,
 			pose = {
@@ -154,9 +154,9 @@ return {
 				rShoulder = { 117.8, -66, 24 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { -60, 0, -60 },
-				lShoulder = { 31.4, -3, -74.1 },
-				lElbow = { 34.4, 0, 0 },
-				lWrist = { 0.8, 0, -0.4 },
+				lShoulder = { 28.6, 18.1, -33 },
+				lElbow = { 9, 0, 0 },
+				lWrist = { 0.1, 0, -0.2 },
 				rHip = { 70.8, 71, 80 },
 				lHip = { 77.4, 78.1, 29.8 },
 				rKnee = { 118 },
@@ -173,9 +173,9 @@ return {
 				rShoulder = { 22.9, -81.1, 3.5 },
 				rElbow = { 55.2, 0, 0 },
 				rWrist = { -60, 0, -60 },
-				lShoulder = { 8.6, -2.6, -45.1 },
-				lElbow = { 54.5, 0, 0 },
-				lWrist = { 1.4, 0, -0.2 },
+				lShoulder = { 21.8, 16.9, -23.4 },
+				lElbow = { 54.6, 0, 0 },
+				lWrist = { 1.3, 0, -0.2 },
 				rHip = { 48.9, 10.9, 21 },
 				lHip = { 62.9, 31.7, 0.7 },
 				rKnee = { 95.5 },
@@ -192,7 +192,7 @@ return {
 				rShoulder = { -12.2, -60.4, 3.5 },
 				rElbow = { 81.3, 0, 0 },
 				rWrist = { -55, 0, 0.2 },
-				lShoulder = { -5.8, -10.2, -28.7 },
+				lShoulder = { 2.4, 10.5, -13.4 },
 				lElbow = { 54.5, 0, 0 },
 				lWrist = { 1.4, 0, -0.1 },
 				rHip = { 29.1, 2.3, 9.3 },
@@ -316,9 +316,9 @@ return {
 						rShoulder = { -66.6, -41.4, 179 },
 						rElbow = { 79.1, 0, 0 },
 						rWrist = { 60, 0, 10.9 },
-						lShoulder = { 21.9, -7.2, -134.4 },
-						lElbow = { 36.8, 0, 0 },
-						lWrist = { 0.9, 0, -0.9 },
+						lShoulder = { 21.9, -7.2, -120.3 },
+						lElbow = { 33.4, 0, 0 },
+						lWrist = { 0.8, 0, -0.7 },
 						rHip = { 48.1, 15.4, 24.2 },
 						lHip = { 64.6, 43.3, -7.7 },
 						rKnee = { 84.4 },
@@ -327,7 +327,7 @@ return {
 					},
 					ease = "linear",
 				},
-				-- HIT: FIRE! the arm chops down at the target, the weapon flies up behind
+				-- HIT: FIRE! the arm chops down, the weapon flies up behind
 				{
 					t = 0.42,
 					pose = {
@@ -336,9 +336,9 @@ return {
 						rShoulder = { -0.3, -3.1, 92.2 },
 						rElbow = { 95.3, 0, 0 },
 						rWrist = { 60, 0, -56.6 },
-						lShoulder = { 35.5, -3, -74.8 },
-						lElbow = { 31.6, 0, 0 },
-						lWrist = { 0.7, 0, -0.4 },
+						lShoulder = { 17.5, 0, -39.9 },
+						lElbow = { 4.2, 0, 0 },
+						lWrist = { -0.1, 0, -0.2 },
 						rHip = { 70, 60.4, 68.5 },
 						lHip = { 73.8, 69.7, 20.4 },
 						rKnee = { 113.8 },
@@ -356,9 +356,9 @@ return {
 						rShoulder = { -19.4, -15.1, 133.2 },
 						rElbow = { 87.5, 0, 0 },
 						rWrist = { 60, 0, -10.4 },
-						lShoulder = { 30.5, -5.3, -74.6 },
-						lElbow = { 32.8, 0, 0 },
-						lWrist = { 0.7, 0, -0.4 },
+						lShoulder = { 23.6, 11.6, -37.3 },
+						lElbow = { 12.2, 0, 0 },
+						lWrist = { 0.3, 0, -0.2 },
 						rHip = { 71.1, 80.2, 89.3 },
 						lHip = { 79, 92.2, 44 },
 						rKnee = { 119.3 },
@@ -367,7 +367,7 @@ return {
 					},
 					ease = "out",
 				},
-				-- keeps the target nailed
+				-- holds the cut
 				{
 					t = 0.7,
 					pose = {
@@ -376,9 +376,9 @@ return {
 						rShoulder = { -24, -13.4, 131.4 },
 						rElbow = { 93.1, 0, 0 },
 						rWrist = { 60, 0, -12.8 },
-						lShoulder = { 31.4, -3, -74.1 },
-						lElbow = { 34.4, 0, 0 },
-						lWrist = { 0.8, 0, -0.4 },
+						lShoulder = { 28.6, 18.1, -33 },
+						lElbow = { 9, 0, 0 },
+						lWrist = { 0.1, 0, -0.2 },
 						rHip = { 70.8, 71, 80 },
 						lHip = { 77.4, 78.1, 29.8 },
 						rKnee = { 118 },
@@ -395,9 +395,9 @@ return {
 						rShoulder = { -24.4, -4.9, 59.3 },
 						rElbow = { 86.1, 0, 0 },
 						rWrist = { -1.9, 0, -60 },
-						lShoulder = { 8.6, -2.6, -45.1 },
-						lElbow = { 54.5, 0, 0 },
-						lWrist = { 1.4, 0, -0.2 },
+						lShoulder = { 21.8, 16.9, -23.4 },
+						lElbow = { 54.6, 0, 0 },
+						lWrist = { 1.3, 0, -0.2 },
 						rHip = { 48.9, 10.9, 21 },
 						lHip = { 62.9, 31.7, 0.7 },
 						rKnee = { 95.5 },
@@ -414,7 +414,7 @@ return {
 						rShoulder = { -13.7, -9, 34 },
 						rElbow = { 78.3, 0, 0 },
 						rWrist = { -60, 0, -47.6 },
-						lShoulder = { -5.8, -10.2, -28.7 },
+						lShoulder = { 2.4, 10.5, -13.4 },
 						lElbow = { 54.5, 0, 0 },
 						lWrist = { 1.4, 0, -0.1 },
 						rHip = { 29.1, 2.3, 9.3 },

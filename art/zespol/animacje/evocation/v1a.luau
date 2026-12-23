@@ -1,8 +1,9 @@
 --!strict
 -- Evocation v1a (animacje.evocation, R01): "Weightless". The mana lifts the mage by the chest.
 -- 0.14: curled, the hands close over the chest, the knees give. 0.27: the chest is pulled up, the toes leave the ground last.
--- 0.40 (hit): hung in the air 1.2 studs up, the chest arched to the sky, the arms open low and a little behind, the left leg long, the
--- right shin tucked back. Loop: the arms wash forward and bring the mana to the chest (0.90), the arch folds, then all opens again;
+-- 0.40 (hit): hung in the air 1.3 studs up, the chest arched to the sky, the arms open low and a little behind, the left leg long, the
+-- right shin tucked back. Loop: the arms wash forward and bring the mana to the chest (0.90), the arch folds and the
+-- whole body sinks 0.7 studs, then all opens and floats up again;
 -- a smaller wave follows. 2.17: the last of it taken in; 2.32 sinking, 2.42 down, 2.54 stands.
 -- The loop is one long circle (0.4-1.4) and one short circle (1.4-2.0); 0.4, 1.4 and 2.0 are the same pose at the same speed,
 -- because a channel of 3 s leaves the loop at 1.4 and goes on from 2.0.
@@ -54,7 +55,7 @@ return {
 		{
 			t = 0.4,
 			pose = {
-				root = { -7, 0, 0, 1.2 },
+				root = { -7, 0, 0, 1.3 },
 				waist = { 29, 0, 0 },
 				rShoulder = { -12.4, -54.4, 42.4 },
 				rElbow = { 57.1, 0, 0 },
@@ -73,7 +74,7 @@ return {
 		{
 			t = 0.6,
 			pose = {
-				root = { -3.9, 2.9, 1.9, 1.21 },
+				root = { -3.9, 2.9, 1.9, 1.13 },
 				waist = { 19.7, 3.8, 0 },
 				rShoulder = { -13.6, -53.6, 27.8 },
 				rElbow = { 55.5, 0, 0 },
@@ -92,7 +93,7 @@ return {
 		{
 			t = 0.8,
 			pose = {
-				root = { 1.1, 1.8, 1.2, 1.08 },
+				root = { 1.1, 1.8, 1.2, 0.7 },
 				waist = { 4.6, 2.4, 0 },
 				rShoulder = { -1.6, -30.2, 5.4 },
 				rElbow = { 60.8, 0, 0 },
@@ -111,7 +112,7 @@ return {
 		{
 			t = 1,
 			pose = {
-				root = { 1.1, -1.8, -1.2, 0.99 },
+				root = { 1.1, -1.8, -1.2, 0.6 },
 				waist = { 4.6, -2.4, 0 },
 				rShoulder = { 3, -20.6, 3.3 },
 				rElbow = { 76.9, 0, 0 },
@@ -130,7 +131,7 @@ return {
 		{
 			t = 1.2,
 			pose = {
-				root = { -3.9, -2.9, -1.9, 1.06 },
+				root = { -3.9, -2.9, -1.9, 0.98 },
 				waist = { 19.7, -3.8, 0 },
 				rShoulder = { -17, -38.9, 37 },
 				rElbow = { 82.8, 0, 0 },
@@ -149,7 +150,7 @@ return {
 		{
 			t = 1.4,
 			pose = {
-				root = { -7, 0, 0, 1.2 },
+				root = { -7, 0, 0, 1.3 },
 				waist = { 29, 0, 0 },
 				rShoulder = { -12.4, -54.4, 42.4 },
 				rElbow = { 57.1, 0, 0 },
@@ -168,7 +169,7 @@ return {
 		{
 			t = 1.55,
 			pose = {
-				root = { -4.3, 1.8, 1.2, 1.19 },
+				root = { -4.3, 1.8, 1.2, 1.13 },
 				waist = { 20.9, 2.4, 0 },
 				rShoulder = { -19.9, -48.3, 39 },
 				rElbow = { 61.6, 0, 0 },
@@ -187,7 +188,7 @@ return {
 		{
 			t = 1.7,
 			pose = {
-				root = { -1.6, 0, 0, 1.09 },
+				root = { -1.6, 0, 0, 0.87 },
 				waist = { 12.8, 0, 0 },
 				rShoulder = { -14.2, -35.4, 24.3 },
 				rElbow = { 74.6, 0, 0 },
@@ -206,7 +207,7 @@ return {
 		{
 			t = 1.85,
 			pose = {
-				root = { -4.3, -1.8, -1.2, 1.1 },
+				root = { -4.3, -1.8, -1.2, 1.04 },
 				waist = { 20.9, -2.4, 0 },
 				rShoulder = { -19, -43.1, 41.9 },
 				rElbow = { 77.6, 0, 0 },
@@ -225,7 +226,7 @@ return {
 		{
 			t = 2,
 			pose = {
-				root = { -7, 0, 0, 1.2 },
+				root = { -7, 0, 0, 1.3 },
 				waist = { 29, 0, 0 },
 				rShoulder = { -12.4, -54.4, 42.4 },
 				rElbow = { 57.1, 0, 0 },
@@ -598,7 +599,7 @@ return {
 				{
 					t = 0.4,
 					pose = {
-						root = { -7, 0, 0, 1.2 },
+						root = { -7, 0, 0, 1.3 },
 						waist = { 29, 0, 0 },
 						rShoulder = { -22.2, -18.5, 40.8 },
 						rElbow = { 37, 0, 0 },
@@ -617,7 +618,7 @@ return {
 				{
 					t = 0.6,
 					pose = {
-						root = { -3.9, 2.9, 1.9, 1.21 },
+						root = { -3.9, 2.9, 1.9, 1.13 },
 						waist = { 19.7, 3.8, 0 },
 						rShoulder = { -13, -18.2, 28.2 },
 						rElbow = { 27.5, 0, 0 },
@@ -636,7 +637,7 @@ return {
 				{
 					t = 0.8,
 					pose = {
-						root = { 1.1, 1.8, 1.2, 1.08 },
+						root = { 1.1, 1.8, 1.2, 0.7 },
 						waist = { 4.6, 2.4, 0 },
 						rShoulder = { 8, -3.6, 14.2 },
 						rElbow = { 27.5, 0, 0 },
@@ -655,7 +656,7 @@ return {
 				{
 					t = 1,
 					pose = {
-						root = { 1.1, -1.8, -1.2, 0.99 },
+						root = { 1.1, -1.8, -1.2, 0.6 },
 						waist = { 4.6, -2.4, 0 },
 						rShoulder = { 10.8, 10.2, 18 },
 						rElbow = { 37.3, 0, 0 },
@@ -674,7 +675,7 @@ return {
 				{
 					t = 1.2,
 					pose = {
-						root = { -3.9, -2.9, -1.9, 1.06 },
+						root = { -3.9, -2.9, -1.9, 0.98 },
 						waist = { 19.7, -3.8, 0 },
 						rShoulder = { -17.5, 4.1, 33.2 },
 						rElbow = { 52.8, 0, 0 },
@@ -693,7 +694,7 @@ return {
 				{
 					t = 1.4,
 					pose = {
-						root = { -7, 0, 0, 1.2 },
+						root = { -7, 0, 0, 1.3 },
 						waist = { 29, 0, 0 },
 						rShoulder = { -22.2, -18.5, 40.8 },
 						rElbow = { 37, 0, 0 },
@@ -712,7 +713,7 @@ return {
 				{
 					t = 1.55,
 					pose = {
-						root = { -4.3, 1.8, 1.2, 1.19 },
+						root = { -4.3, 1.8, 1.2, 1.13 },
 						waist = { 20.9, 2.4, 0 },
 						rShoulder = { -21.1, -9.4, 30.8 },
 						rElbow = { 36.3, 0, 0 },
@@ -731,7 +732,7 @@ return {
 				{
 					t = 1.7,
 					pose = {
-						root = { -1.6, 0, 0, 1.09 },
+						root = { -1.6, 0, 0, 0.87 },
 						waist = { 12.8, 0, 0 },
 						rShoulder = { -12, 6.3, 25.8 },
 						rElbow = { 42.7, 0, 0 },
@@ -750,7 +751,7 @@ return {
 				{
 					t = 1.85,
 					pose = {
-						root = { -4.3, -1.8, -1.2, 1.1 },
+						root = { -4.3, -1.8, -1.2, 1.04 },
 						waist = { 20.9, -2.4, 0 },
 						rShoulder = { -23.5, 2.2, 34.8 },
 						rElbow = { 52.3, 0, 0 },
@@ -769,7 +770,7 @@ return {
 				{
 					t = 2,
 					pose = {
-						root = { -7, 0, 0, 1.2 },
+						root = { -7, 0, 0, 1.3 },
 						waist = { 29, 0, 0 },
 						rShoulder = { -22.2, -18.5, 40.8 },
 						rElbow = { 37, 0, 0 },
