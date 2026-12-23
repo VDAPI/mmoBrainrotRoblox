@@ -155,6 +155,11 @@ function UiArtState.ready(use: Fusion.Use, key: string?): boolean
 	return UiArtState.look(use, key) ~= nil
 end
 
+-- The picture id of a whole file (the sheets of Data/LookTiles, cut by their own table) while it is loaded.
+function UiArtState.sheet(use: Fusion.Use, file: string): string?
+	return if use(UiArtState.Loaded)[file] and use(IconState.Mode) == "art" then UiArt.idOf(file) else nil
+end
+
 -- Outside Computeds (map canvas, minimap, nameplates).
 function UiArtState.lookNow(key: string?): Look?
 	return lookOf(peek(UiArtState.Loaded), peek(IconState.Mode), key)

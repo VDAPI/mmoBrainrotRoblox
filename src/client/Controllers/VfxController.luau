@@ -300,6 +300,15 @@ end
 -- Pieces that already failed once (lmPiece warns once per name).
 local pieceErrors: { [string]: boolean } = {}
 
+-- 2026-12-23: the waves or shots of the cast an event belongs to (LmTypes ctx.waves): said by the cast event itself (`w`; a
+-- line's `w` is its width) or by the one event of all the waves (`n`), else remembered from the cast.
+local function wavesOf(data: { [string]: any }, skill: SkillData.SkillDef, entry: SkillVfx.Entry): number
+	local cast = if type(data.c) == "string" then castWaves[data.c] else nil
+	local said = if data.v == "cast" then tonumber(data.w) else nil
+	local count = if data.v == nil then SkillFxWave.of(skill.type, entry.waves, tonumber(data.n)).count else nil
+	return math.max(1, said or count or (if cast and cast.skill == skill.id then cast.w else nil) or skill.hits or 1)
+end
+
 -- W30: plays a registered piece (Vfx/LmPieces) of `phase` with its context; false when no such piece exists.
 local function lmPiece(
 	name: string,
@@ -338,6 +347,7 @@ local function lmPiece(
 		seconds = x.seconds or tonumber(data.d) or 1,
 		scale = scale,
 		wave = x.wave or 1,
+		waves = wavesOf(data, skill, entry),
 		opts = opts or {},
 		launch = x.launch,
 		cancelled = x.cancelled,
@@ -366,6 +376,11 @@ local function releaseLock()
 	if humanoid and humanoid.Parent then
 		humanoid.WalkSpeed = serverSpeed(humanoid, lockSpeed)
 	end
+end
+
+-- The element of this cast: the event's (the weapon's for skills in its element), else the skill's own.
+local function elementOf(data: { [string]: any }, skill: SkillData.SkillDef): string?
+	return if type(data.el) == "string" then data.el else skill.element
 end
 
 -- W03: whether a skill's look burns (its element is fire): fire spells get flames on the hands and the projectile.
@@ -759,6 +774,7 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 						simple = simple,
 						maxTime = 0.8,
 						speed = 140,
+						el = elementOf(data, skill),
 						onArrive = function() end,
 					})
 					return
@@ -1335,6 +1351,8 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				maxTime = Config.Vfx.shotMaxTime,
 				speed = 90,
 				count = 3 + math.floor(tonumber(data.ch) or 0),
+				n = tonumber(data.n) or 1,
+				el = elementOf(data, skill),
 				onArrive = function()
 					arrive()
 				end,
@@ -1624,12 +1642,14 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		end
 	elseif v == "zenith" then
 		-- Kapłan A (pakiet B, Zenith): one tick of the held ray from the weapon's tip to the target (`n` = the tick, it
-		-- swells) and a thinner ray on to each enemy it jumps to (`j`), warm gold and white (SgCleric)
+		-- swells) and a thinner ray on to each enemy it jumps to (`j`). 2026-12-23: the entry's extras.zenith names the
+		-- pieces, the held ray first, the jump second
 		local target = findModel(data.t)
 		if entry and caster and target then
 			local wave = tonumber(data.n) or 1
 			local s = simpleAt(centre(target), caster)
-			lmPiece("sgcZenithBeam", "impact", skill, entry, data, color, caster, target, s, {
+			local rays: { string } = (if entry.extras then entry.extras.zenith else nil) or {}
+			lmPiece(rays[1] or "sgcZenithBeam", "impact", skill, entry, data, color, caster, target, s, {
 				at = centre(target),
 				wave = wave,
 				launch = function(): Vector3
@@ -1641,7 +1661,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 				for _, id in jumps do
 					local other = findModel(id)
 					if other then
-						lmPiece("sgcZenithJump", "impact", skill, entry, data, color, caster, other, s, {
+						lmPiece(rays[2] or "sgcZenithJump", "impact", skill, entry, data, color, caster, other, s, {
 							from = target,
 							at = centre(other),
 							wave = wave,
@@ -1775,6 +1795,9 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			punch(skill, entry, data, at, caster, color, simple) -- owner 2026-11-10
 			shakeNear(at, 0.2, caster)
 		end
+	elseif v == "counter" then
+		-- 2026-12-23 (Counterspell): the interrupt landed; only the skill's own pieces (extras.counter), its blow is out
+		ownExtra(v, skill, entry, data, color, caster, findModel(data.t), simple)
 	elseif v == "finale" then
 		-- S142 (Ball Lightning): the ball bursts: a flash, a ring and sparks
 		if at then
@@ -1809,7 +1832,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			else
 				SkillSounds.phase(skill, "wave", at, caster, data)
 			end
-		else
+		elseif not ownExtra(v, skill, entry, data, color, caster, nil, simple) then
 			Library.lightning(at + Vector3.new(0, 28, 0), at, ELEMENT_COLORS.lightning, 0.5, simple)
 			Library.shockwave(at, radius, ELEMENT_COLORS.lightning, 0.35, simple)
 		end
@@ -2225,15 +2248,20 @@ local function watchRune(model: Instance)
 		local element = model:GetAttribute("Element")
 		local color = if skill then colorOf(skill, SkillVfx[skill.id], element) else Color3.new(1, 1, 1)
 		local simple = simpleAt(anchor.Position, nil)
-		local stops = {
-			Library.magicCircle(
-				anchor.Position,
-				radius,
-				color,
-				seconds,
-				{ key = "magicCircle", spin = 0.4, simple = simple }
-			),
-		}
+		local stops: { () -> () } = {}
+		-- 2026-12-23: Sealing Cage draws its own floor and bars (SkillFx/sealCage)
+		if model:GetAttribute("Kind") ~= "cage" then
+			table.insert(
+				stops,
+				Library.magicCircle(
+					anchor.Position,
+					radius,
+					color,
+					seconds,
+					{ key = "magicCircle", spin = 0.4, simple = simple }
+				)
+			)
+		end
 		if model:GetAttribute("Kind") == "weave" and not simple then
 			table.insert(
 				stops,

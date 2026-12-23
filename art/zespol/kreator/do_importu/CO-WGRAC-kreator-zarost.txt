@@ -1,0 +1,8 @@
+KREATOR: ZAROST (runda 2, 13 sztuk ocenionych na 100)
+
+Import 3D, zwykly model, jeden plik:
+1. face_b_beards.glb   13 zarostow (49 siatek)
+
+Potem sort_imports przenosi go do ReplicatedStorage.Assets.FaceLooks.
+Glowy (face_b_heads.glb) i fryzury (face_b_hair.glb) sa juz zaimportowane, nie wgrywaj ich drugi raz.
+Kozia brodka i broda wzdluz zuchwy dojda z ozdobami po rundzie 3.

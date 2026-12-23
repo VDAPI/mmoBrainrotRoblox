@@ -6,8 +6,9 @@
 --   frames     body(ctx) the caster's HumanoidRootPart frame (level: the numbers of the motions' notes); look(ctx);
 --              cone(ctx) frame, radius, angle of a cone; feetOf(ctx)
 --   layers     spray, ring, stream, gather, light, disc, core: SgKit's, with ctx first
---   materials  flames, smoke, dust, sparks, embers
+--   materials  flames, smoke, dust, sparks, embers; school(ctx) / schoolOf(el): the colours and the stuff of an element
 --   time       beat(ctx, before, fn): `before` seconds before the blow of a cast, not once the cast was cut short;
+--              course(ctx, before, draw): the way the weapon's tip really took over the last `before` seconds of a cast;
 --              over(ctx, ...) of SgKit is SgKit.over
 
 local LmTypes = require(script.Parent.LmTypes)
@@ -104,6 +105,74 @@ local function with(ctx: Ctx, base: EmitOpts, extra: EmitOpts?): EmitOpts
 	return o
 end
 
+-- What a spell of an element is made of (skills in the weapon's element look different in each): colours from birth to
+-- death and the particle that is a lump of it.
+export type School = {
+	el: string, -- "fire" | "ice" | "lightning" | "poison" | "arcane"
+	pale: Color3, -- the bright edge, the first moment
+	body: Color3, -- the colour itself
+	deep: Color3, -- dying, in shadow
+	seq: ColorSequence, -- pale, body, deep over a particle's life
+	key: string, -- texture of a lump of it
+	size: number, -- how large that texture must be to weigh as much as the others (times the size you want)
+	rise: number, -- studs/s it climbs by itself
+	rot: { number },
+	emission: number, -- LightEmission of the lumps (ice and poison are matter, not light)
+}
+
+local function school(
+	el: string,
+	tints: { Color3 },
+	key: string,
+	size: number,
+	rise: number,
+	rot: { number },
+	emission: number
+): School
+	return {
+		el = el,
+		pale = tints[1],
+		body = tints[2],
+		deep = tints[3],
+		seq = SkillFxKit.cs(tints[1], tints[2], tints[3], 0.35),
+		key = key,
+		size = size,
+		rise = rise,
+		rot = rot,
+		emission = emission,
+	}
+end
+
+local SCHOOLS: { [string]: School }
+do
+	local c = SkillFxKit.colors
+	SCHOOLS = {
+		fire = school("fire", { c.SPARK, c.FIRE, c.FIRE_DEEP }, "fire", 1.25, 5, { -20, 20 }, 0.55),
+		ice = school("ice", { c.ICE_WHITE, c.ICE, c.ICE_DEEP }, "iceShard", 1, 0.4, { -40, 40 }, 0.25),
+		lightning = school(
+			"lightning",
+			{ c.STORM_WHITE, c.STORM_VIOLET, c.STORM_DEEP },
+			"hitStar",
+			1.4,
+			2,
+			{ 0, 360 },
+			0.7
+		),
+		poison = school("poison", { c.VENOM, c.VENOM, c.POISON_DEEP }, "poisonBubble", 1.1, 2.5, { 0, 360 }, 0.35),
+		arcane = school("arcane", { c.ARC_PALE, c.ARC_VIOLET, c.ARC_DEEP }, "glow", 0.8, 3, { 0, 360 }, 0.6),
+	}
+end
+
+-- The school of an element's name (a flight's `shot.el`); arcane without one.
+function SkillFxKit.schoolOf(el: any): School
+	return (if type(el) == "string" then SCHOOLS[el] else nil) or SCHOOLS.arcane
+end
+
+-- The school of this cast: the event's element (the weapon's), else the skill's own.
+function SkillFxKit.school(ctx: Ctx): School
+	return SkillFxKit.schoolOf(ctx.data.el or (ctx.skill and ctx.skill.element))
+end
+
 -- Points and frames ----------------------------------------------------------------------------------------------------
 
 function SkillFxKit.cut(ctx: Ctx): boolean
@@ -172,6 +241,32 @@ function SkillFxKit.beat(ctx: Ctx, before: number, fn: () -> ())
 		if not SkillFxKit.cut(ctx) and ctx.caster and ctx.caster.Parent then
 			fn()
 		end
+	end)
+end
+
+-- The course a point of the caster (default the weapon's tip) really takes over the last `before` seconds of the cast,
+-- whatever the weapon or the motion's variant: sampled while it moves, handed to `draw` on the frame of the blow with its
+-- newest end (u = 1) at the point. Nothing when it hardly moved or the cast was cut short:
+--   Fx.course(ctx, 0.07, function(path) SgKit.ribbon(path, 0.06, c.FIRE, { beams = 2, band = 0.1, pre = 0.05 }) end)
+function SkillFxKit.course(ctx: Ctx, before: number, draw: (path: (u: number) -> Vector3) -> (), where: string?)
+	local point = SkillFxKit.point(ctx, where or "tip")
+	local points: { Vector3 } = {}
+	SkillFxKit.beat(ctx, before, function()
+		SgKit.over(math.min(before, ctx.seconds) + 0.015, function(): boolean?
+			local p = point()
+			if not p then
+				return false
+			end
+			local last = points[#points]
+			if not last or (p - last).Magnitude > 0.5 then
+				table.insert(points, p)
+			end
+			return nil
+		end, function()
+			if #points > 2 and not SkillFxKit.cut(ctx) then
+				draw(SgKit.curve(points))
+			end
+		end)
 	end)
 end
 
@@ -300,8 +395,9 @@ function SkillFxKit.dust(ctx: Ctx, at: SgKit.Point, color: Color3, n: number, si
 	)
 end
 
+-- Sparks flung from a point: half a stud long, under that the game's camera (27 studs) does not show them.
 function SkillFxKit.sparks(ctx: Ctx, at: Vector3, color: Color3, n: number, speed: number, o: EmitOpts?)
-	SgKit.sparks(at, color, n, speed, with(ctx, o or {}))
+	SgKit.sparks(at, color, n, speed, with(ctx, { size = { 0.5, 0.08 } }, o))
 end
 
 function SkillFxKit.embers(ctx: Ctx, at: Vector3, color: Color3, n: number, area: number, o: EmitOpts?)

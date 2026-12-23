@@ -25,7 +25,11 @@
 --   shell        curved lines through lists of points: cages, domes, ribs, threads (`ribs` makes the lists of a dome).
 --                0 / one per list / 0 / 0
 --   furrow       a jagged crack running over the ground, embers in it cooling. 1 / 2 x pieces / 0 / 0
---   chain        links along a taut or hanging line between two (moving) points. 1 / 1 / 0 / 0
+--   chain        links along a taut or hanging line between two (moving) points, tiled on a beam so that they never lag
+--                behind it. 0 / 2 / 0 / 0
+--   zigzag       a broken line of straight pieces with hard kinks and a sharp end. 0 / pieces / 0 / 0
+--   spike        a thorn, fang or needle: wide at its root, a sharp point, held to a (moving) point. 0 / 1 (2 with a
+--                shoulder, + 1 spine) / 0 / 0
 --   rollingBall  one ball gliding along a path for its whole life, whatever the server's waves do. 2 / 0 / 0 / 1
 --   flight       a projectile's course of its own with today's exact flight time (arrowFlight: with the arrow's body)
 -- Paths: helix (round a moving centre), arc (a lob from a to b), line, curve (smooth through points). Points of a model:
@@ -44,6 +48,7 @@ local Pool = require(script.Parent.Pool)
 local State = require(script.Parent.Parent.UI.State)
 local Textures = require(script.Parent.Textures)
 local ViewportFx = require(script.Parent.ViewportFx)
+local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local kit = Library.kit
 local kp = kit.kp
@@ -93,7 +98,7 @@ export type EmitOpts = {
 	colorSeq: ColorSequence?,
 	spread: number?, -- degrees both ways (default 180)
 	spreadXY: Vector2?, -- the two spread angles apart
-	dir: Vector3?, -- the emit direction (the frame looks along it, emission Front)
+	dir: Vector3?, -- the emit direction in the world (the frame looks along it, emission Front; a stream takes it too)
 	normal: Enum.NormalId?, -- emission direction on the frame (default Top, Front when `dir` is given)
 	accel: Vector3?,
 	drag: number?,
@@ -400,17 +405,52 @@ function SgKit.ring(at: Vector3, key: string, color: Color3, n: number, speed: n
 	SgKit.spray(CFrame.new(at), key, color, n, o)
 end
 
+local AXES: { { normal: Enum.NormalId, axis: Vector3 } } = {
+	{ normal = Enum.NormalId.Top, axis = Vector3.new(0, 1, 0) },
+	{ normal = Enum.NormalId.Bottom, axis = Vector3.new(0, -1, 0) },
+	{ normal = Enum.NormalId.Front, axis = Vector3.new(0, 0, -1) },
+	{ normal = Enum.NormalId.Back, axis = Vector3.new(0, 0, 1) },
+	{ normal = Enum.NormalId.Right, axis = Vector3.new(1, 0, 0) },
+	{ normal = Enum.NormalId.Left, axis = Vector3.new(-1, 0, 0) },
+}
+
+-- (2026-12-23) A stream's `dir` in the world: its frame comes from the moving point, so until now it poured toward the
+-- point's own front whatever `dir` said. Along a world axis the frame stays level (a flat `area` stays flat), else it
+-- is turned to look along `dir`, like a spray's.
+local function aimed(follow: Follow, o: EmitOpts): (Follow, EmitOpts)
+	local dir = o.dir
+	if not dir or o.normal or dir.Magnitude < 1e-3 then
+		return follow, o
+	end
+	for _, face in AXES do
+		if dir.Unit:Dot(face.axis) > 0.9995 then
+			local level: EmitOpts = table.clone(o)
+			level.dir = nil
+			level.normal = face.normal
+			return function(): CFrame?
+				local f = follow()
+				return if f then CFrame.new(f.Position) else nil
+			end,
+				level
+		end
+	end
+	return function(): CFrame?
+		local f = follow()
+		return if f then kit.facingFrame(f.Position, dir) else nil
+	end, o
+end
+
 -- Particles poured at `rate` per second (before the level scaling) for `seconds` at the point `follow` returns (nil
 -- stops it early). Returns stop.
 function SgKit.stream(
-	follow: Follow,
+	source: Follow,
 	key: string,
 	color: Color3,
 	rate: number,
 	seconds: number,
 	opts: EmitOpts?
 ): () -> ()
-	local o: EmitOpts = opts or {}
+	local follow, o = aimed(source, opts or {})
 	if preview() then
 		local stop = ViewportFx.stream(follow, key, color, SgKit.amount(rate, o.simple), seconds, o :: any)
 		if stop then
@@ -511,6 +551,9 @@ export type RibbonOpts = {
 	-- caught up to the blade (beams only; the skills window draws it from the start)
 	pre: number?,
 	band: number?, -- 2026-12-23, beams only: just one flat layer as wide as the ribbon, at this transparency
+	-- beams only: the leading end narrowed and faded over this share of the piece it is in instead of cut off square
+	-- (0.2 is good; default 0: a ribbon that another one carries on must stay whole at its end)
+	head: number?,
 }
 
 -- (Studio review 2026-12-09, round 4: trailStreak is a few hairlines on a clear image, so a streak of it narrower than
@@ -630,6 +673,7 @@ local function beamRibbon(path: (u: number) -> Vector3?, seconds: number, color:
 				taper = layer.taper,
 				brightness = o.brightness,
 				age = if due < 0 then -due else nil,
+				tip = o.head,
 			}
 			-- (core: the key only names a texture for the skills window, which draws a trail instead)
 			if due <= 0 then
@@ -777,6 +821,9 @@ export type BeamOpts = {
 	-- 2026-12-09 (Studio review, rounds 4-5): a crisp untextured band of light (lightning cores, a sword of light), the
 	-- key is then ignored in the world; in the skills window a soft sprite (trailSoft's bright head)
 	core: boolean?,
+	-- 2026-12-23: the texture repeated every `wrap` studs along the beam whatever its own mode (images of one link, leaf
+	-- or thorn as a chain); not on a core or a beam thin enough to be one
+	wrap: number?,
 	-- 2026-12-09 (Studio round 11): the beam is a piece of a path (a ribbon drawn by beams, SgKit.ribbon `beams`), its
 	-- ends and bend set every frame; with `trail` every point of it fades like a trail's point, `trail` seconds after the
 	-- head passed it, from the head's colour (lightened toward white by `white`) to `to`, narrowing to `taper` of the width
@@ -788,6 +835,9 @@ export type BeamOpts = {
 	-- 2026-12-09 (Studio round 12): seconds the beam has already run when it is made (a piece of a ribbon that began
 	-- before the call: a swing whose blade is halfway across at the hit)
 	age: number?,
+	-- 2026-12-23, with `path` and `trail`: the leading end fades out over this share of the piece, and the last piece of
+	-- the path narrows toward it (RibbonOpts.head)
+	tip: number?,
 }
 
 -- A piece of a path: path(u) from u0 to u1, its far end growing from u0 to u1 over `grow` seconds (0: whole at once).
@@ -898,6 +948,12 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	if o.emission then
 		beam.LightEmission = o.emission
 	end
+	local wrap = o.wrap
+	if wrap and not core then
+		-- (the holder's next user sets its own mode again, Textures.beam)
+		beam.TextureMode = Enum.TextureMode.Wrap
+		beam.TextureLength = math.max(0.05, wrap)
+	end
 	local a0, a1 = kit.attachments(holder)
 	local function place(p: Vector3, q: Vector3)
 		local d = (q - p).Magnitude
@@ -951,6 +1007,8 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	local head = SgKit.lighten(color, o.white or 0)
 	local tail = o.to or color
 	local taper = o.taper or 1
+	local tip = math.clamp(o.tip or 0, 0, 0.9)
+	local TIP_WIDTH = 0.4 -- the last piece's width at its leading end
 	local function trailLook(spec: PathSpec, t: number, life: number, alpha0: number)
 		local drawn = math.min(t, spec.grow)
 		local tk = table.create(TRAIL_KEYS + 1)
@@ -961,14 +1019,27 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 			tk[i + 1] = kp(x, alpha0 + (1 - alpha0) * f ^ 1.4)
 			ck[i + 1] = ColorSequenceKeypoint.new(x, head:Lerp(tail, f))
 		end
+		local last = spec.u1 >= 0.999
+		if tip > 0 and (last or t < spec.grow) then
+			local keys = {}
+			for _, k in tk do
+				if k.Time < 1 - tip - 1e-3 then
+					table.insert(keys, k)
+				end
+			end
+			local f = math.clamp((t - (1 - tip) * drawn) / life, 0, 1)
+			table.insert(keys, kp(1 - tip, alpha0 + (1 - alpha0) * f ^ 1.4))
+			table.insert(keys, kp(1, 1))
+			tk = keys
+		end
 		beam.Transparency = NumberSequence.new(tk)
 		beam.Color = ColorSequence.new(ck)
-		if taper < 1 then
+		if taper < 1 or tip > 0 then
 			local w = o.width or 1
 			local f0 = math.clamp(t / life, 0, 1)
 			local f1 = math.clamp((t - drawn) / life, 0, 1)
 			beam.Width0 = w * (1 - (1 - taper) * f0)
-			beam.Width1 = w * (1 - (1 - taper) * f1)
+			beam.Width1 = w * (1 - (1 - taper) * f1) * (if tip > 0 and last then TIP_WIDTH else 1)
 		end
 	end
 	local age = math.max(0, o.age or 0)
@@ -1167,6 +1238,22 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	end
 end
 
+-- Where an image's bright line lies, a share of its half size (measured on the file): `edge = true` puts that line on the
+-- given radius instead of the image's border, so a circle shows the true reach.
+local RIM: { [string]: number } = { ring = 0.883, dustRing = 0.8 }
+local function rimmed(key: string, radius: number, edge: boolean?): number
+	return if edge then radius / (RIM[key] or 1) else radius
+end
+
+-- The image turned over left to right (kit.surfaceAt gives every user a whole, unturned one).
+local function mirror(image: ImageLabel, key: string)
+	local def = VfxTextures.get(key)
+	if def then
+		image.ImageRectOffset = Vector2.new(def.w, 0)
+		image.ImageRectSize = Vector2.new(-def.w, def.h)
+	end
+end
+
 export type DiscOpts = {
 	seconds: number?, -- whole life (default 1)
 	from: number?, -- start size as a share of the radius (default 1)
@@ -1178,11 +1265,16 @@ export type DiscOpts = {
 	onGround: boolean?, -- default true: placed on the ground under `at`
 	tilt: CFrame?, -- extra turn (a standing disc: CFrame.Angles(math.pi / 2, 0, 0))
 	follow: (() -> Vector3?)?, -- the disc moves with this point
+	mirror: boolean?, -- turned over left to right (a swirl the other way); not in the skills window
+	hold: number?, -- share of the life at which it starts to fade (default 0.7; 1: gone at once at the end)
+	to: Color3?, -- its colour at the end
+	edge: boolean?, -- `radius` is where the ring glows (the true reach), not the image's border
 }
 
 -- A glowing ground image of `key` (magicCircle, runeCleric, ring, dustRing, swirl, rays, hitStar...) of `radius`.
-function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opts: DiscOpts?): () -> ()
+function SgKit.disc(at: Vector3, key: string, reach: number, color: Color3, opts: DiscOpts?): () -> ()
 	local o: DiscOpts = opts or {}
+	local radius = rimmed(key, reach, o.edge)
 	if preview() then
 		local seconds = o.seconds or 1
 		local lift = o.lift or kit.SURFACE_LIFT
@@ -1238,6 +1330,11 @@ function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opt
 	local started = Clock.now()
 	local stopped = false
 	local h, img = holder, image
+	local fadeAt = seconds * math.clamp(o.hold or 0.7, 0, 1)
+	local to = o.to
+	if o.mirror then
+		mirror(img, key)
+	end
 	animate(function(now: number): boolean
 		local t = now - started
 		if stopped or t >= seconds then
@@ -1249,12 +1346,14 @@ function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opt
 		h.Size = Vector3.new(s, 0.05, s)
 		local p = if o.follow then o.follow() or base else base
 		h.CFrame = frameAt(if o.follow and o.onGround ~= false then kit.ground(p) else p, spin * t)
-		local fadeAt = seconds * 0.7
 		local a = if t < fadeIn
 			then 1 - (1 - alpha) * (t / fadeIn)
-			elseif t > fadeAt then alpha + (1 - alpha) * ((t - fadeAt) / (seconds - fadeAt))
+			elseif t > fadeAt then alpha + (1 - alpha) * ((t - fadeAt) / math.max(1e-3, seconds - fadeAt))
 			else alpha
 		img.ImageTransparency = a
+		if to then
+			img.ImageColor3 = color:Lerp(to, t / seconds)
+		end
 		return false
 	end, function()
 		Pool.releaseHolder(h)
@@ -1275,7 +1374,7 @@ function SgKit.flash(at: Vector3, color: Color3, range: number, brightness: numb
 	Pool.later(anchor, seconds + 0.05)
 end
 
--- A ticker over `seconds` (u 0..1) on the effect clock; `step` returning false stops it early.
+-- A ticker over `seconds` (u 0..1) on the effect clock, `t` never past `seconds`; `step` returning false stops it early.
 function SgKit.over(seconds: number, step: (u: number, t: number) -> boolean?, done: (() -> ())?)
 	local started = Clock.now()
 	local finished = false
@@ -1291,7 +1390,7 @@ function SgKit.over(seconds: number, step: (u: number, t: number) -> boolean?, d
 	animate(function(now: number): boolean
 		local t = now - started
 		local u = if seconds > 0 then math.clamp(t / seconds, 0, 1) else 1
-		local go = step(u, t)
+		local go = step(u, math.min(t, math.max(0, seconds)))
 		if u >= 1 or go == false then
 			finish()
 			return true
@@ -1586,6 +1685,7 @@ export type StrikeOpts = {
 	beams: number?, -- pieces of the arc (default by its turn: one per 100 degrees)
 	grow: { number }?, -- { from, to, seconds }: the arc's size round the frame, so it runs on outwards after the swing
 	reach: number?, -- scales the points (another weapon's length; default 1)
+	head: number?, -- the leading end narrowed and faded over this share of its piece (default 0.2; 0 = cut off square)
 	emit: string?, -- particles the edge's head throws (e.g. "spark")
 	rate: number?,
 	emitOpts: EmitOpts?,
@@ -1641,6 +1741,7 @@ function SgKit.strikePath(frame: CFrame, points: { Vector3 }, seconds: number, o
 		brightness = o.brightness or 1.1,
 		beams = beams,
 		band = o.alpha or 0.35,
+		head = o.head or 0.2,
 		pre = pre,
 		simple = o.simple,
 	})
@@ -1655,6 +1756,7 @@ function SgKit.strikePath(frame: CFrame, points: { Vector3 }, seconds: number, o
 			brightness = o.brightness or 1.2,
 			beams = beams,
 			coreOnly = true,
+			head = o.head or 0.2,
 			pre = pre,
 			emit = o.emit,
 			rate = o.rate,
@@ -1676,6 +1778,10 @@ export type StandOpts = {
 	alpha: number?, -- transparency at full show (default 0.05)
 	aspect: number?, -- height over width (default 1)
 	live: (() -> boolean)?, -- false puts it out
+	mirror: boolean?, -- turned over left to right, as the camera sees it; not in the skills window
+	hold: number?, -- share of the life at which it starts to fade (default 0.6; 1: gone at once at the end)
+	to: Color3?, -- its colour at the end
+	edge: boolean?, -- `radius` is where the ring glows (the true reach), not the image's border
 }
 
 -- The camera an effect is seen by (the skills window's own in a preview).
@@ -1692,7 +1798,8 @@ local function standing(
 	seconds: number,
 	fadeIn: number,
 	alpha: number,
-	pose: ViewportFx.Pose
+	pose: ViewportFx.Pose,
+	o: StandOpts?
 )
 	local first, w0, h0 = pose(0)
 	if not first then
@@ -1717,6 +1824,11 @@ local function standing(
 	end
 	local h, img = holder, image
 	h.Size = Vector3.new(math.max(0.1, w0), 0.05, math.max(0.1, h0))
+	local fadeAt = seconds * math.clamp(if o then o.hold or 0.6 else 0.6, 0, 1)
+	local to = if o then o.to else nil
+	if o and o.mirror then
+		mirror(img, key)
+	end
 	local started = Clock.now()
 	animate(function(now: number): boolean
 		local t = now - started
@@ -1727,9 +1839,14 @@ local function standing(
 		end
 		h.Size = Vector3.new(math.max(0.1, w), 0.05, math.max(0.1, l))
 		h.CFrame = frame
-		local fadeAt = seconds * 0.6
-		local show = if t < fadeIn then t / fadeIn elseif t > fadeAt then 1 - (t - fadeAt) / (seconds - fadeAt) else 1
+		local show = if t < fadeIn
+			then t / fadeIn
+			elseif t > fadeAt then 1 - (t - fadeAt) / math.max(1e-3, seconds - fadeAt)
+			else 1
 		img.ImageTransparency = 1 - (1 - alpha) * show
+		if to then
+			img.ImageColor3 = color:Lerp(to, t / seconds)
+		end
 		return false
 	end, function()
 		Pool.releaseHolder(h)
@@ -1752,11 +1869,12 @@ end
 function SgKit.standDisc(
 	at: Vector3 | () -> Vector3?,
 	key: string,
-	radius: number,
+	reach: number,
 	color: Color3,
 	opts: StandOpts?
 ): () -> ()
 	local o: StandOpts = opts or {}
+	local radius = rimmed(key, reach, o.edge)
 	local seconds = o.seconds or 0.6
 	local from = o.from or 1
 	local grow = math.max(0.01, (o.grow or 0.2) * seconds)
@@ -1779,7 +1897,7 @@ function SgKit.standDisc(
 		local s = radius * 2 * (from + (1 - from) * (1 - (1 - g) * (1 - g)))
 		local angle = if o.turn then math.rad(o.turn(t)) else math.rad(o.angle or 0) + (o.roll or 0) * t
 		return standFrame(p, v.Unit, angle), s, s * (o.aspect or 1)
-	end)
+	end, o)
 end
 
 export type PlateOpts = {
@@ -2035,23 +2153,26 @@ export type ChainOpts = {
 	link: number?, -- size of a link (default 0.7)
 	gap: number?, -- studs between the links' middles (default 0.85 of a link)
 	sag: number?, -- studs it hangs in the middle (default 0)
+	hold: number?, -- share of the life at full show (default 0.7)
 	core: Color3?, -- the line through the links (default the colour); its width is coreWidth
 	coreWidth: number?, -- default 0.12
 	throw: number?, -- seconds it takes to fly from a to b (default 0: whole at once)
 	key: string?, -- the link's texture (default ring); "" = a plain rope
 	emission: number?,
-	simple: boolean?,
+	simple: boolean?, -- (nothing more to save: two beams whatever the length)
 }
 
-local CHAIN_BEAT = 0.05 -- seconds between two drawings of the links (they live a little longer)
-local CHAIN_LINKS = 26 -- at most
+local CHAIN_BEAT = 0.05 -- the skills window: seconds between two drawings of the links (they live a little longer)
+local CHAIN_LINKS = 26 -- at most, there
 
--- Links along a line between two points, moving with them (`ends` answering nil ends it):
+-- Links along a line between two points, moving with them (`ends` answering nil ends it): the link's image tiled along a
+-- beam, so the links lie on the line however fast it moves (until 2026-12-23 particles redrawn every 0.05 s, left behind):
 --   SgKit.chain(function() return hand(), chest() end, GOLD, { seconds = 1.2, sag = 0.8 })
 function SgKit.chain(ends: () -> (Vector3?, Vector3?), color: Color3, opts: ChainOpts?)
 	local o: ChainOpts = opts or {}
 	local seconds = o.seconds or 0.8
 	local link = o.link or 0.7
+	local gap = o.gap or link * 0.85
 	local throw = o.throw or 0
 	local sag = o.sag or 0
 	local started = Clock.now()
@@ -2066,86 +2187,173 @@ function SgKit.chain(ends: () -> (Vector3?, Vector3?), color: Color3, opts: Chai
 	local function on(a: Vector3, b: Vector3, u: number): Vector3
 		return a:Lerp(b, u) - Vector3.new(0, sag * 4 * u * (1 - u), 0)
 	end
-	local line: BeamOpts = {
-		core = true,
-		width = o.coreWidth or 0.12,
-		seconds = seconds,
-		hold = 0.7,
-		brightness = 1.2,
-		emission = o.emission or 0.6,
-	}
-	if sag > 0 and not preview() then
-		line.path = {
-			fn = function(u: number): Vector3?
-				local a, b = span()
-				return if a and b then on(a, b, u) else nil
-			end,
-			u0 = 0,
-			u1 = 1,
-			grow = 0,
-		}
-	else
-		line.follow = span
+	local window = preview()
+	local function draw(key: string, tint: Color3, line: BeamOpts)
+		line.seconds = seconds
+		line.hold = o.hold or 0.7
+		line.brightness = 1.2
+		line.emission = o.emission or 0.6
+		if sag > 0 and not window then
+			line.path = {
+				fn = function(u: number): Vector3?
+					local a, b = span()
+					return if a and b then on(a, b, u) else nil
+				end,
+				u0 = 0,
+				u1 = 1,
+				grow = 0,
+			}
+		else
+			line.follow = span
+		end
+		SgKit.beam(Vector3.zero, Vector3.zero, key, tint, line)
 	end
-	SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", o.core or color, line)
+	draw("trailSoft", o.core or color, { core = true, width = o.coreWidth or 0.12 })
 	local key = o.key or "ring"
 	if key == "" then
 		return
 	end
+	if not window then
+		draw(key, color, { width = link, wrap = gap })
+		return
+	end
+	-- (the window's lines stretch one image over their whole length: single links there)
 	local look: EmitOpts = {
 		speed = { 0, 0 },
 		life = { CHAIN_BEAT * 1.5, CHAIN_BEAT * 1.5 },
 		size = { link, link },
 		alpha = { 0.05, 0.25 },
 		emission = o.emission or 0.6,
-		exact = true,
-		simple = o.simple,
 	}
-	local function links(draw: (at: Vector3) -> ())
+	local nextAt = 0
+	SgKit.over(seconds, function(_u: number, t: number): boolean?
 		local a, b = span()
 		if not a or not b then
-			return
-		end
-		local gap = (o.gap or link * 0.85) * (if o.simple then 2 else 1)
-		local n = math.clamp(math.floor((b - a).Magnitude / gap), 1, CHAIN_LINKS)
-		for i = 0, n do
-			draw(on(a, b, i / n))
-		end
-	end
-	local holder: BasePart?, e: ParticleEmitter? = nil, nil
-	if not preview() then
-		holder, e = take(key)
-		if not holder or not e then
-			return
-		end
-		dress(holder, e, key, color, look)
-	end
-	local nextAt = 0
-	local function finish()
-		if holder and e then
-			giveBack(holder, e, CHAIN_BEAT * 2)
-			holder, e = nil, nil
-		end
-	end
-	SgKit.over(seconds, function(_u: number, t: number): boolean?
-		local a = ends()
-		if not a then
 			return false
 		end
 		if t < nextAt then
 			return nil
 		end
 		nextAt = t + CHAIN_BEAT
-		links(function(p: Vector3)
-			if holder and e then
-				holder.CFrame = CFrame.new(p)
-				e:Emit(1)
-			else
-				ViewportFx.burst(CFrame.new(p), key, color, 1, look :: any)
-			end
-		end)
+		local n = math.clamp(math.floor((b - a).Magnitude / gap), 1, CHAIN_LINKS)
+		for i = 0, n do
+			ViewportFx.burst(CFrame.new(on(a, b, i / n)), key, color, 1, look :: any)
+		end
 		return nil
-	end, finish)
+	end)
+end
+
+export type ZigzagOpts = {
+	pieces: number?, -- straight pieces, one beam each (default 3; `simple`: at most 2)
+	jag: number?, -- studs each kink is thrown to its side (default 0.16 of the length)
+	width: number?, -- at the start (default 0.5; it narrows by a third toward the end)
+	point: boolean?, -- the last piece runs out to a sharp end (default true)
+	seconds: number?, -- default 0.1: lightning is there and gone, strike again instead of holding it
+	hold: number?, -- default 0.55
+	brightness: number?, -- default 1.15
+	emission: number?, -- default 0.65
+	simple: boolean?,
+}
+
+-- A broken line a -> b with hard kinks, thrown to one side and the other (SgKit.bolt bends softly):
+--   SgKit.zigzag(tip, chest, STORM_VIOLET, { pieces = 3, width = 0.6 })
+function SgKit.zigzag(a: Vector3, b: Vector3, color: Color3, opts: ZigzagOpts?)
+	local o: ZigzagOpts = opts or {}
+	local dir = b - a
+	if dir.Magnitude < 0.3 then
+		return
+	end
+	local n = math.max(1, math.floor(o.pieces or 3))
+	if o.simple then
+		n = math.min(n, 2)
+	end
+	local jag = o.jag or dir.Magnitude * 0.16
+	local width = o.width or 0.5
+	local side = dir:Cross(Vector3.yAxis)
+	side = if side.Magnitude > 1e-3 then side.Unit else Vector3.xAxis
+	local sign = if rng:NextNumber() < 0.5 then -1 else 1
+	local from = a
+	for i = 1, n do
+		local to = b
+		if i < n then
+			local off = (side + Vector3.yAxis * rng:NextNumber(-0.3, 0.9)) * jag * sign * rng:NextNumber(0.8, 1.2)
+			to = a + dir * (i / n + rng:NextNumber(-0.06, 0.06)) + off
+			sign = -sign
+		end
+		SgKit.beam(from, to, "trailSoft", color, {
+			core = true,
+			width = width * (1 - 0.35 * (i - 1) / n),
+			width1 = if i == n and o.point ~= false then 0.06 else width * (1 - 0.35 * i / n),
+			seconds = o.seconds or 0.1,
+			hold = o.hold or 0.55,
+			brightness = o.brightness or 1.15,
+			emission = o.emission or 0.65,
+		})
+		from = to
+	end
+end
+
+export type SpikeOpts = {
+	seconds: number?, -- whole life (default 0.5)
+	hold: number?, -- share of it at full show (default 0.95: it breaks off, it does not melt)
+	grow: number?, -- seconds it takes to shoot out of its root (default 0: there at once)
+	from: number?, -- studs along the way its root starts at (default 0)
+	shoulder: number?, -- where it is widest, a share of its length (default none: at the root); one beam more
+	spine: Color3?, -- a bright line inside it; one beam more
+	alpha: number?,
+	emission: number?, -- default 0.4: a body of colour
+	brightness: number?, -- default 1.1
+}
+
+-- A thorn, fang, needle or icicle `length` long and `width` wide, sharp at its end, held to `at` (a point, or a moving one:
+-- a body that walks on with it) and pointing along `dir`:
+--   SgKit.spike(wound, UP + look * 0.4, 4, 1.1, ICE, { grow = 0.05, seconds = 0.45 })
+function SgKit.spike(
+	at: Vector3 | () -> Vector3?,
+	dir: Vector3 | () -> Vector3?,
+	length: number,
+	width: number,
+	color: Color3,
+	opts: SpikeOpts?
+)
+	local o: SpikeOpts = opts or {}
+	local grow = o.grow or 0
+	local first = o.from or 0
+	local started = Clock.now()
+	local function layer(u0: number, u1: number, w0: number, w1: number, tint: Color3, emission: number)
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", tint, {
+			core = true,
+			width = w0,
+			width1 = w1,
+			seconds = o.seconds or 0.5,
+			hold = o.hold or 0.95,
+			alpha = o.alpha,
+			brightness = o.brightness or 1.1,
+			emission = emission,
+			follow = function(): (Vector3?, Vector3?)
+				local p: Vector3? = if type(at) == "function" then at() else at
+				local d: Vector3? = if type(dir) == "function" then dir() else dir
+				if not p or not d or d.Magnitude < 1e-3 then
+					return nil, nil
+				end
+				local g = if grow > 0 then math.clamp((Clock.now() - started) / grow, 0.1, 1) else 1
+				local along = d.Unit
+				return p + along * (first + length * u0 * g), p + along * (first + length * u1 * g)
+			end,
+		})
+	end
+	local body = o.emission or 0.4
+	local shoulder = o.shoulder
+	if shoulder and shoulder > 0 then
+		layer(0, shoulder, width * 0.15, width, color, body)
+		layer(shoulder, 1, width, 0.04, color, body)
+	else
+		layer(0, 1, width, 0.04, color, body)
+	end
+	local spine = o.spine
+	if spine then
+		layer(0, 0.85, width * 0.22, 0.05, spine, math.max(body, 0.9))
+	end
 end
 
 export type BallOpts = {
@@ -2225,6 +2433,15 @@ function SgKit.rollingBall(
 	end, at
 end
 
+-- One shot as `ride` may want to know it.
+export type Shot = {
+	from: Vector3, -- where it left
+	to: Vector3, -- where the target stood then
+	path: (u: number) -> Vector3, -- its course between them (u 0..1), as it was at the start
+	n: number, -- which shot of the cast (1 = the first): lean, bend or colour every second one the other way
+	el: string?, -- the shot's element (SkillFxKit.schoolOf gives its look); nil without one
+}
+
 -- What draws a flight. `track(a, b)(u)`: the course from the start to where the target is now (u 0..1 of the flight).
 export type Track = (a: Vector3, b: Vector3) -> (u: number) -> Vector3?
 export type FlightLook = {
@@ -2233,8 +2450,8 @@ export type FlightLook = {
 	size: number?, -- of the body, times the entry's size (default 1)
 	color: Color3?, -- default the skill's
 	-- called once at the start: `at` is the moving frame (looking along the course), nil from the arrival; `seconds` the
-	-- flight's time, `size` the entry's
-	ride: ((at: Follow, seconds: number, color: Color3, size: number, simple: boolean) -> ())?,
+	-- flight's time, `size` the entry's, `shot` the rest (a function without it is fine)
+	ride: ((at: Follow, seconds: number, color: Color3, size: number, simple: boolean, shot: Shot) -> ())?,
 	arrive: ((at: Vector3, color: Color3) -> ())?, -- extra, just before the skill's impact pieces
 }
 type FlightOpts = {
@@ -2243,6 +2460,8 @@ type FlightOpts = {
 	maxTime: number,
 	speed: number,
 	count: number?,
+	n: number?,
+	el: string?,
 	onArrive: (at: Vector3) -> (),
 }
 
@@ -2264,9 +2483,25 @@ function SgKit.flight(track: Track?, look: FlightLook)
 		local seconds = math.clamp((goal - from).Magnitude / o.speed, 0.05, o.maxTime)
 		course(from, goal, 0)
 		if look.ride then
-			look.ride(function(): CFrame?
-				return frame
-			end, seconds, tint, o.size, o.simple)
+			look.ride(
+				function(): CFrame?
+					return frame
+				end,
+				seconds,
+				tint,
+				o.size,
+				o.simple,
+				{
+					from = from,
+					to = goal,
+					path = function(u: number): Vector3
+						local along = if track then track(from, goal) else nil
+						return (if along then along(u) else nil) or from:Lerp(goal, u)
+					end,
+					n = o.n or 1,
+					el = o.el,
+				}
+			)
 		end
 		Library.projectile(from, target, (look.shape or "orb") :: any, tint, {
 			size = o.size * (look.size or 1),

@@ -58,7 +58,9 @@ export type Entry = {
 	sg: boolean?,
 	-- owner 2026-12-08: the skill's own pieces (impact phase) of an extra event `v` of the skill (falconStrike,
 	-- falconDive, detonate, finale, shatter, angelSave, furyConsume) instead of the shared Library stack of that event;
-	-- its sound, shake and punch stay (VfxController.onExtra)
+	-- its sound, shake and punch stay (VfxController.onExtra). 2026-12-23: `zenith` = { the held ray, its jump }, `counter`
+	-- (Counterspell broke a cast). What the event tells a piece besides (ctx.data): `bl` blocks behind Vindicate (0-3),
+	-- `fin` a finisher on a target under its threshold (Execute)
 	extras: { [string]: { string } }?,
 }
 

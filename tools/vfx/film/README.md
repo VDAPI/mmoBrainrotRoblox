@@ -21,7 +21,9 @@ bash tools/vfx/film/film.sh /tmp/proba --night --label noc -- meteor
 | `--weapon typ` | inna broń w ręku (np. `sword2h`) i jej wariant ruchu |
 | `--motion plik.luau` | ruch z pliku zamiast z gry |
 | `--ally` | wsparcie rzucone na sojusznika, nie na siebie |
-| `--extras` | dogrywa zdarzenia dodatkowe z `SkillVfx.extras` (przełomy, wybuchy) co 1,2 s |
+| `--party N` | N sojuszników wokół postaci (do 6): dostają kawałki `allies` i wzmocnienia (zdarzenie z `al`) |
+| `--el X` | żywioł rzucenia: `fire`, `ice`, `lightning`, `poison`, `arcane`; `none` = zdarzenie bez żywiołu |
+| `--extras` | dogrywa zdarzenia dodatkowe z `SkillVfx.extras` (przełomy, wybuchy) co 1,2 s i dokłada ich klatki; do tego pełne wzmocnienie ciosu (3 bloki `bl`, dobicie `fin`) |
 | `--full` | długie działanie w całości (bez opcji: buffy i aury skrócone do 6 s) |
 | `--rank N`, `--seed N` | ranga umiejętności, inne losowanie |
 | `--size SxW` | rozmiar jednego widoku (domyślnie 640x400) |
@@ -50,6 +52,8 @@ bash tools/vfx/film/film.sh /tmp/proba --night --label noc -- meteor
 - **Postać** to klocki R15 z ciałem mniej więcej jak B, broń z części z `WeaponLooks` (bez modeli). Kukły odchylają się po
   trafieniu, żeby było widać chwilę ciosu; tego odchylenia nie ma w grze.
 - **Dźwięk** jest tylko na liście w `.json`. Napisy z obrażeniami, interfejs i efekty innych graczy pominięte.
+- Runa i sztandar stoją jako obiekty świata, tak jak stawia je serwer (`Vaelthorn_Runes`, `Vaelthorn_Banners`), więc widać
+  też ich trwały krąg.
 - Długie aury: na filmie początek i końcówka, środek wycięty (koszt liczony z całości).
 
 ## Pliki

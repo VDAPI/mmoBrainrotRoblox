@@ -109,7 +109,6 @@ UiWindows.SCREENS = table.freeze({
 	["UI/Screens/CharacterSelect/init.luau"] = "iron", -- the veil over the world
 	["UI/Screens/CharacterSelect/SlotCard.luau"] = "paper",
 	["UI/Screens/CharacterSelect/Creator.luau"] = "paper",
-	["UI/Screens/CharacterSelect/ClassScene.luau"] = "iron", -- start-R02 kreator: the 3D scene in the creator
 	["UI/Screens/BossReward.luau"] = "paper",
 	["UI/Screens/LegendReveal.luau"] = "paper",
 	["UI/Screens/ArenaOffer.luau"] = "paper",

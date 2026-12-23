@@ -1,0 +1,52 @@
+# jaskinie.mchy v2: wpisy do integracji
+
+## Zmiany v2 (po krytyku)
+- Własne znaki szamanów (kieł, oko, spirala, romb w rombie) zamiast run; kokony bez nóg; stojaki z poprzeczką usunięte (włócznie oparte
+  o palisadę); wodospad z jednej ciągłej, wygiętej wstęgi z pianą i mgłą; ogień z postrzępionych języków; trzy kształty grzybów; nierówne
+  zęby totemów; poszarpane zasłony mchu.
+- Ciepłe punkty: `scouts` (obóz zwiadowców przy jeziorze), `lantern` (porzucona latarnia: sale 1, 2, 5, 6), `bowls` (kaganki przy kręgu).
+- Bez odbić lustrzanych (0 ujemnych skal); drugi układ grzybów `shrooms_02` zamiast odbitego.
+- 420 ustawionych siatek (było 770), z tego 99 w ozdobach `"lod": "fine"`; najwyżej 7 siatek na model.
+
+## Pliki
+- `build.py` (bpy) → 18 GLB `cave_moss_<co>_01.glb` (i `shrooms_02`); `place.py <view.json>` → `place.json`; `light.json`.
+- `place.json`: skały mają `paint` (paleta `mech` z `skaly/palety.json`, zestaw v2); podgląd wymaga `caveview.py` z polem `paint`
+  (gałąź skał, tu nie commitowany).
+- `"lod": "fine"` (`stars`, `carpet`, `wall`): niska grafika nie stawia ich wcale.
+- Modele wiszące (`curtain`, `stars`, `cocoons`, `cave_rock_hang_*`) mają początek **na stropie** (`p.y` = najwyższy punkt stropu pod
+  nasadą; `stars` = strop w środku). Korzenie mchu zaczynają się 1,6 st. nad tym punktem.
+
+## Teren: `CaveShapes.byMap.meadows_cave` (zmienione w tej gałęzi)
+- podłoga `Ground`, ściany `Slate`, bez mchu z szumu; mech = 12 krętych pasów `paint` + model `carpet` (poszarpany, 0,4 st. wysokości);
+- większe jezioro i nisza, 5 półek skalnych (`terrace`) przy ścianach sal 2, 6, 7, wyższe stropy sal 3–7. Nowe cechy są na końcu listy, bo
+  numer niszy w liście jest jej ziarnem szumu.
+- **Trzeba odświeżyć `tests/fixtures/caveShapes.luau`**: `lune run tools/maps/fixture_caveshapes.luau` (plik spoza briefu, więc nie ruszany).
+  Do tego czasu pada jeden test („matches the frozen shapes”). Sprawdzone na kopii: po odświeżeniu zmienia się tylko wpis `meadows_cave` i 59/59 przechodzi.
+
+## Światło
+`light.json` → nowe wartości `LIGHT.caveMoss` i kolory terenu mapy (Slate, Rock, Ground, LeafyGrass, Salt). Mieści się w granicach testu.
+
+## Co zastępuje które buildy (`CaveDress/Moss`)
+| Nowe | Zamiast |
+|---|---|
+| waterfall, shrooms, shrooms_02, shroomlets | GrottoShore (kolumna wody, grzyby) |
+| scouts | GrottoFire |
+| avenue (sala 2, 4, 8) | GoblinTent_*, BarracksDrum, BannerAvenue |
+| bearden | BearDen |
+| camp | Barracks_1–4 |
+| web, cocoons | QueenWeb, QueenAltar, QueenThreads, SpiderHall, GoblinBarricade |
+| shrine | ShamanShrine, ShrineMarks |
+| wall, curtain, stars, carpet | MossGlow_*, TunnelMarks, MossWarningTotem |
+
+Zostają: MossEntrance (wodna zasłona wyjścia), GoblinMaw i brama, OreVeins, RoomTorch, życie (`Kit.life`: świetliki, krople, nietoperze, pająki).
+Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` pod siecią w sali 5 (201,5; −261); część `frost`: tag `glow`.
+
+## Kolizje
+- Pełne (Hull/Box): skały, trzony grzybów, pień, palisada, namioty, bębny, kamienie kręgu, totemy, cokół.
+- Bez kolizji: kapelusze, `wall`, `curtain`, `stars`, `carpet`, `cocoons`, `web`, woda, sztandary, płomienie, paprocie.
+- Woda (`water`, `water_l`, `foam`, `mist`): bez kolizji, tag `waterfall` / `foam`; sztandary (`red`): tag `flag`.
+
+## Ryzyka
+- 420 MeshPart w jaskini, 321 bez ozdób `fine`: limit `lowParts` 290 dla `meadows_cave` w `tests/PerfBudgets` trzeba podnieść albo na
+  niskiej grafice schować też `cocoons` i część skał.
+- Podgląd nie rysuje bramy bossa ani jej ramy: aleję w sali 8 (x 247–352) obejrzeć razem z bramą.

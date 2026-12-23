@@ -1306,6 +1306,14 @@ end
 
 -- Head B on a figure ------------------------------------------------------------------------------------------------
 
+-- The colour head B's eyes get for a picked swatch: the eye texture's light and shadow grey the iris, so the paint is
+-- richer than the swatch and the iris on the screen reads as the swatch (docs/zespol/kreator/okno/OKNO.md, "Oczy").
+local EYE_SATURATION, EYE_VALUE = 1.35, 1.15
+local function eyePaint(swatch: Color3): Color3
+	local h, s, v = swatch:ToHSV()
+	return Color3.fromHSV(h, math.min(1, s * EYE_SATURATION), math.min(1, v * EYE_VALUE))
+end
+
 -- Wears the meshes of `group` (a face, a hairstyle, brows, a beard, a detail of Data/HeadB) on `head` of the look's
 -- `face`: the colour by role, the import's own texture (TextureID or SurfaceAppearance) left over it. `mode`: a
 -- hairstyle's part under a hat; `beardId`: the choice whose mesh of this face `group` is (Data/HeadB.PER_FACE).
@@ -1319,7 +1327,7 @@ local function placeHeadGroup(
 ): { [string]: BasePart }
 	local out: { [string]: BasePart } = {}
 	local hair = Color3.fromHex(face.hair)
-	local eyes = Color3.fromHex(face.eyes)
+	local eyes = eyePaint(Color3.fromHex(face.eyes))
 	local forward, up, wide = HeadPieces.shift(face.id, group)
 	local painted = beardId ~= nil and HeadB.PER_FACE[beardId] == true
 	local entries: { HeadPiece } = headGroup(group) or {}

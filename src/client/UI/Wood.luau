@@ -95,6 +95,13 @@ local STILE = ColorSequence.new({
 	ColorSequenceKeypoint.new(1, shade(-0.6)),
 })
 
+-- Across a post between two boards: lit in its middle.
+local POST = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, shade(-0.7)),
+	ColorSequenceKeypoint.new(0.4, shade(0.35)),
+	ColorSequenceKeypoint.new(1, shade(-0.7)),
+})
+
 local BRASS = ColorSequence.new({
 	ColorSequenceKeypoint.new(0, T.BrassHi),
 	ColorSequenceKeypoint.new(0.45, T.BrassMid),
@@ -390,13 +397,18 @@ export type FrameProps = {
 	Compact: UsedAs<boolean>, -- a phone: smaller fittings and rivets
 	ZIndex: number?, -- the wood (under the board)
 	FittingZIndex: number?, -- the fittings and rivets (over the board's edge, under the title band's buttons)
+	Drawn: boolean?, -- always the planks drawn here: the picture has one board in its middle (a window with two)
 }
 
 -- The wooden frame of a window or a dialog, as children of its root (whose background, Wood.SEAM, shows in the
 -- seams): the atlas picture once uploaded, else planks, stiles, fittings and rivets drawn here. Thin: the board covers
 -- all but the bands and Inset.
 function Wood.frame(scope: Scope, props: FrameProps): { Instance }
-	local look = artLook(scope, Wood.ART.frame)
+	local look = if props.Drawn
+		then scope:Computed(function(_use): UiArtState.Look?
+			return nil
+		end)
+		else artLook(scope, Wood.ART.frame)
 	local drawn = scope:Computed(function(use): boolean
 		return use(look) == nil
 	end)
@@ -452,6 +464,19 @@ function Wood.frame(scope: Scope, props: FrameProps): { Instance }
 	return out
 end
 
+-- An upright of the frame between two boards, over the planks (a child of the window's root).
+function Wood.post(scope: Scope, position: UsedAs<UDim2>, size: UsedAs<UDim2>, zIndex: number?): Instance
+	return scope:New("Frame")({
+		Name = "Post",
+		Position = position,
+		Size = size,
+		BackgroundColor3 = Theme.Plain,
+		BorderSizePixel = 0,
+		ZIndex = zIndex,
+		[Children] = scope:New("UIGradient")({ Color = POST }),
+	})
+end
+
 -- ------------------------------------------------------------------------------------------------ board
 
 -- The thin brass rim round a board, outside its dark inner line (a child of the board).
@@ -503,18 +528,22 @@ export type BoardProps = {
 	Corner: UsedAs<UDim>?,
 	Color: Color3?, -- default Theme.Paper.Surface (the admin overlay's iron window passes its iron)
 	ZIndex: number?,
+	Name: string?,
+	-- where it stands and its size instead of the insets above (a window with two boards)
+	At: UsedAs<UDim2>?,
+	Size: UsedAs<UDim2>?,
 }
 
 -- The board sunk into the frame: Theme.Paper.Surface (the navy board, F0a) with a dark inner line, a brass rim and
 -- the frame's shadow under its top.
 function Wood.board(scope: Scope, props: BoardProps): Instance
 	return scope:New("Frame")({
-		Name = "Board",
-		Position = scope:Computed(function(use): UDim2
+		Name = props.Name or "Board",
+		Position = props.At or scope:Computed(function(use): UDim2
 			local inset: number, top: number = use(props.Inset), use(props.Top)
 			return UDim2.fromOffset(inset + (use(props.Left) or 0), top)
 		end),
-		Size = scope:Computed(function(use): UDim2
+		Size = props.Size or scope:Computed(function(use): UDim2
 			local inset: number, top: number, bottom: number = use(props.Inset), use(props.Top), use(props.Bottom)
 			return UDim2.new(1, -2 * inset - (use(props.Left) or 0), 1, -(top + bottom))
 		end),

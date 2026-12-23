@@ -54,7 +54,6 @@ local LINES: { [string]: string | false } = {
 	["class.Mage.short"] = "class.Mage.desc",
 	["class.Hunter.short"] = "class.Hunter.desc",
 	["class.Cleric.short"] = "class.Cleric.desc",
-	["charSelect.create.lookHint"] = false,
 	["skills.pool.preview.short"] = "skills.pool.preview",
 	["bp.rule.short"] = "bp.rule",
 	["paths.soon.body.short"] = "paths.soon.body",

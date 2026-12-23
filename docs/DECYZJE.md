@@ -8538,3 +8538,19 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Zagroda północno-zachodnia przesunięta o 15 na zachód (−535, −250): stodoła stała na stoku wzgórza, 13 nad podwórzem.
 - Koło Kuźni kręci się odwrotnie niż inne koła, bo niewidoczna oś slotu jest obrócona o 180°; siatki do kręcenia wskazuje `Kit.SPIN`.
 - Kocioł stoi na (−240, 207,4), obrót 330: stopnie w stronę wolnego placu, 0,8 od muru tarasu, poza ulicą Leczniczą i schodami Apteki.
+- 2026-12-23 jaskinie R01 (właściciel: 100 za Kryjówkę, Kopiec, Mchy i skały): modele jaskiń idą paczkami po motywie (4 GLB zamiast
+  75). Miejsce i rozmiar każdej siatki są w danych (`Data/CaveModels`), więc skala i środek z importu nie mają znaczenia.
+- 2026-12-23 jaskinie R01: model stoi na serwerze, ozdoby `fine` stawia klient (na niskich detalach wcale). Kolizja to najwyżej 8
+  niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
+  światło; nowy kształt terenu trzech jaskiń działa od razu.
+- 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.
+
+## 2026-12-23 okno kreatora (runda kreator-R01, ocena 100)
+- „Nowy bohater” i „Wygląd” to jedno okno z tych samych części (`UI/Components/LookPicker`). Telefon ma ten sam wygląd co komputer,
+  tylko ciaśniejszy układ (uwaga właściciela do rundy 1).
+- Miniatury to warstwy z atlasu (`Data/LookTiles`: skóra, włosy i farba barwione osobno), nie okienka 3D: jedna lista ma do 16 kafli.
+  Bez wgranego atlasu kafel pokazuje nazwę.
+- Sylwetka to trzy suwaki (wzrost, budowa, głowa). Stare zapisane wartości zostają, dopóki gracz nie ruszy budowy albo nie wybierze
+  gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
+- Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
+- Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
