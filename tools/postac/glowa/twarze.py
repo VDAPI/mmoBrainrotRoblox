@@ -19,8 +19,8 @@ FACES = {
                    dict(lash=0.05, blush=0.07, lip_k=0.22, lips=BARE, folds=0.50, forehead=0.40, smile=0.001,
                         stubble=0.55)),
     # Ilva: a heart-shaped face, wide eyes, a turned-up nose
-    "face_young": (V(jaw=-0.045, chin_w=-0.022, chin_z=-0.018, brow=-0.020, nose_y=-0.010, nose_up=0.012, nose_w=-0.007,
-                     eye_w=0.246, eye_top=0.079, eye_bot=0.050, iris=0.073, lips=0.005, mouth_w=-0.006,
+    "face_young": (V(jaw=-0.058, chin_w=-0.032, chin_z=-0.016, brow=-0.020, nose_y=-0.010, nose_up=0.012, nose_w=-0.007,
+                     eye_w=0.246, eye_top=0.079, eye_bot=0.050, iris=0.073, lips=0.006, mouth_w=-0.018,
                      cheek_full=0.018, cheek=-0.006),
                    dict(lash=0.90, blush=0.28, lip_k=0.55, lips=ROSE, smile=0.011)),
     # Rennar: long, hollow-cheeked, tired eyes
@@ -47,7 +47,7 @@ FACES = {
                         mouth_w=0.010),
                       dict(lash=0.80, blush=0.26, lip_k=0.44, lips=PEACH, freckles=1.0, smile=0.013)),
     # Adelis: narrow, long lashes, slanted eyes, dark lips
-    "face_sharp": (V(jaw=-0.034, chin_w=-0.020, chin_z=0.012, cheek=0.016, cheek_full=-0.022, brow=-0.006, nose_len=0.006,
+    "face_sharp": (V(jaw=-0.052, chin_w=-0.026, chin_z=0.014, cheek=0.024, cheek_full=-0.034, brow=-0.006, nose_len=0.006,
                      nose_y=0.006, nose_w=-0.008, nose_bridge=0.004, eye_w=0.246, eye_top=0.064, eye_bot=0.040,
                      eye_tilt=0.036, iris=0.069, lips=0.006, mouth_w=-0.010),
                    dict(lash=1.1, blush=0.16, lip_k=0.62, lips=WINE, liner=0.55, smile=0.006)),

@@ -1,0 +1,349 @@
+{
+ "id": "kreator-R01",
+ "tytul": "Kreator wyglądu: runda 1, twarze, fryzury i okno",
+ "obszar": "kreator",
+ "data": "2026-12-23",
+ "opis": "Nowe głowy i włosy pasujące do nowych strojów, każda rzecz osobno, oraz makieta okna. Zarosty przyjdą w następnej rundzie.",
+ "karty": [
+  {
+   "id": "kreator.okno",
+   "dzial": "Okno",
+   "tytul": "Nowe okno kreatora",
+   "autor": "Projektant UI",
+   "etap": "Makieta",
+   "wersja": "v1",
+   "opis": "Miniatury prawdziwych głów zamiast strzałek. Podgląd sam przybliża się do twarzy, włosów i brody, a przy sylwetce odjeżdża. Zakładka Ozdoby dojdzie, gdy będą jej modele.",
+   "zmiana": "Ten sam układ dostanie okno „Wygląd” w grze. „Mój awatar” i pokaz ataku zostają w kreatorze, tu ich jeszcze nie widać. Zamiast siedmiu suwaków są trzy: wzrost, budowa, głowa.",
+   "gdzie": "Makieta. Kod powstanie po ocenie.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/okno/okno_pc_wlosy.png",
+    "/mnt/project-files/zespol/kreator/R01/okno/okno_pc_twarz.png",
+    "/mnt/project-files/zespol/kreator/R01/okno/okno_pc_zarost.png",
+    "/mnt/project-files/zespol/kreator/R01/okno/okno_pc_sylwetka.png",
+    "/mnt/project-files/zespol/kreator/R01/okno/okno_telefon_wlosy.png"
+   ]
+  },
+  {
+   "id": "kreator.face_calm",
+   "dzial": "Twarze",
+   "tytul": "Twarz Ardena",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Otwarta, spokojna twarz bohatera. Pierwsza w kreatorze.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_calm_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.face_stern",
+   "dzial": "Twarze",
+   "tytul": "Twarz Bregora",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Kwadratowa szczęka, ciężkie brwi, nos po dawnym złamaniu.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_stern_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.face_young",
+   "dzial": "Twarze",
+   "tytul": "Twarz Ilvy",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Sercowata twarz, duże oczy, lekko zadarty nos.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_young_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.face_weary",
+   "dzial": "Twarze",
+   "tytul": "Twarz Rennara",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Starsza, zapadnięte policzki, zmęczone oczy.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_weary_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.face_scarred",
+   "dzial": "Twarze",
+   "tytul": "Twarz Andry",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Mocne kości policzkowe i stara, jasna blizna przez brew.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_scarred_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.face_bearded",
+   "dzial": "Twarze",
+   "tytul": "Twarz Robina",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Okrągła, ciepła, z kurzymi łapkami od śmiechu.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_bearded_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.face_freckled",
+   "dzial": "Twarze",
+   "tytul": "Twarz Harvy",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Piegi, pełne policzki, szeroki uśmiech.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_freckled_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.face_sharp",
+   "dzial": "Twarze",
+   "tytul": "Twarz Adelis",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wąska twarz, skośne oczy, ciemniejsze usta.",
+   "zmiana": "Zamiast klocka z narysowaną twarzą: rzeźbiona głowa z nosem, uszami, ustami i oczami. Kolor skóry i oczu dalej wybiera gracz.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/twarze/face_sharp_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_short",
+   "dzial": "Fryzury",
+   "tytul": "Krótkie",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Zaczesane na bok, z postrzępionym karkiem.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_short/hair_short_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_fringe",
+   "dzial": "Fryzury",
+   "tytul": "Krótka grzywka",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Poszarpana grzywka z przerwą nad jednym okiem.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_fringe/hair_fringe_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_charmer",
+   "dzial": "Fryzury",
+   "tytul": "Rozwiane",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Dzika, zaczesana do tyłu, z jednym pasmem na czole.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_charmer/hair_charmer_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_slicked",
+   "dzial": "Fryzury",
+   "tytul": "Cieniowane do brody",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Jedna strona do brody, druga za uchem, z tyłu dwie warstwy.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_slicked/hair_slicked_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_curls",
+   "dzial": "Fryzury",
+   "tytul": "Krótkie kręcone",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Puszysta czupryna z grubych loków, każdy skręca inaczej.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_curls/hair_curls_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_bob",
+   "dzial": "Fryzury",
+   "tytul": "Do ramion",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Ukośna grzywka, jeden bok za uchem, końce wywinięte.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_bob/hair_bob_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_long",
+   "dzial": "Fryzury",
+   "tytul": "Długie",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Luźne fale z przedziałkiem z boku, do łopatek.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_long/hair_long_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_straight",
+   "dzial": "Fryzury",
+   "tytul": "Długie proste",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Gładkie, z przedziałkiem na środku, po jednym paśmie przed ramieniem.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_straight/hair_straight_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_mane",
+   "dzial": "Fryzury",
+   "tytul": "Grzywa (płatna)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Lwia grzywa wodza z warkoczykami i złotymi pierścieniami.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_mane/hair_mane_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_ponytail",
+   "dzial": "Fryzury",
+   "tytul": "Kucyk",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wysoki, gruby kucyk spięty skórzaną gumką.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_ponytail/hair_ponytail_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_sidetail",
+   "dzial": "Fryzury",
+   "tytul": "Kucyk na boku",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Spięty nisko za uchem, opada za bark. Omija wysoki kołnierz maga.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_sidetail/hair_sidetail_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_braid",
+   "dzial": "Fryzury",
+   "tytul": "Długie z warkoczem",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Dwa warkocze jak wianek, spięte klamrą w jeden gruby.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_braid/hair_braid_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_twinbraids",
+   "dzial": "Fryzury",
+   "tytul": "Dwa warkocze",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Nordyckie, opadają na plecy, związane rzemieniem.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_twinbraids/hair_twinbraids_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_warrior",
+   "dzial": "Fryzury",
+   "tytul": "Wojownika",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wygolone boki, gruby warkocz w srebrnych okuciach.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_warrior/hair_warrior_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.hair_bun",
+   "dzial": "Fryzury",
+   "tytul": "Luźny kok",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Skręcone pasma przebite szpilą, kilka kosmyków luzem.",
+   "zmiana": "Nowy model z dużych pasm. Na dole karty ta sama fryzura w innych kolorach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R01/hair_bun/hair_bun_karta.png"
+   ]
+  }
+ ]
+}

@@ -154,10 +154,10 @@ def face_texture(s, look=None, size=SIZE):
         if k["crow"] > 0:
             ox, oz = sd * (ex + f.eye_w / 2 + 0.022), ez + 0.005
             for q, (dz0, dz1) in enumerate(((0.022, 0.040), (0.0, -0.002), (-0.020, -0.042))):
-                p.lay(p.stroke([(ox, oz + dz0), (ox + sd * 0.045, oz + dz1)], [0.0045, 0.001]), SHADE, 0.55 * k["crow"])
+                p.lay(p.stroke([(ox, oz + dz0), (ox + sd * 0.045, oz + dz1)], [0.0050, 0.001]), SHADE, 0.34 * k["crow"])
         if k["folds"] > 0:
             q = np.linspace(0, 1, 12)
-            fx = sd * (0.078 + f.nose_w + 0.070 * q ** 0.8)
+            fx = sd * (0.076 + f.nose_w + 0.074 * np.sin(q * 1.9) ** 0.9)
             fz = nz + 0.010 - (0.155) * q
             p.lay(p.blur(p.stroke(np.stack([fx + sd * 0.006, fz], -1), 0.020), 0.007), SHADE, 0.34 * k["folds"])
             p.lay(p.stroke(np.stack([fx, fz], -1), 0.001 + 0.005 * np.sin(q * math.pi)), SHADE, 0.72 * k["folds"])

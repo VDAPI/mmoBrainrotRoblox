@@ -28,13 +28,16 @@ import wlosy  # noqa: E402
 TEMPLATES = "/mnt/project-files/stroje-warstwowe/szablony"
 
 
-def load_glb(path, root):
+def load_glb(path, root, skin):
     """An outfit made on body B (its GLB, the figure facing -Y) under the head."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     for ob in set(bpy.data.objects) - before:
         if ob.parent is None:
             ob.parent = root
+    for mat in bpy.data.materials:  # the outfit's file brings its own body: in the head's skin
+        if mat.name.startswith("B_Skin") and mat.use_nodes:
+            mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*scena.lin(skin), 1)
 
 
 def main():
@@ -73,7 +76,7 @@ def main():
                     ob.data.transform(Matrix(dopasowanie.matrix(o.face, dopasowanie.feature_of(n))))
         _, root = scena.body(TEMPLATES, skin)
         if o.outfit:
-            load_glb(o.outfit, root)
+            load_glb(o.outfit, root, skin)
         scena.studio(res=res, samples=samples)
 
     n = o.size
