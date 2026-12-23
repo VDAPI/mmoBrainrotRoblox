@@ -1671,6 +1671,7 @@ KIT = {
     'city_quay_crane_01': 'nabrzeze v7_zuraw.glb',
     'city_quay_bollards_01': 'nabrzeze v7_slupki.glb',
     'city_garden_hedge_01': 'ogrody v5_zywoplot.glb',
+    'city_garden_hedge_lt_01': 'lzejsze zywoplot.glb',
     'city_garden_flowerbed_01': 'ogrody v5_klomb.glb',
     'city_garden_pergola_01': 'ogrody v5_pergola.glb',
     'city_garden_appletree_01': 'ogrody v5_drzewko.glb',

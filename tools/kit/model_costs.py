@@ -94,6 +94,8 @@ def measure(name, data):
 
 def main():
     files = set(git('log', '--all', '--format=', '--name-only', '--diff-filter=AM', '--', '*.glb').decode().split('\n'))
+    # the exports not committed yet
+    files |= set(git('ls-files', '-co', '--exclude-standard', '--', '*.glb').decode().split('\n'))
     rows = []
     for name, tail in sorted(sources().items()):
         ends = ('/do_importu/%s.glb' % name, tail)

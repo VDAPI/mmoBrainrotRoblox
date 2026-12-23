@@ -463,6 +463,12 @@ return table.freeze({
 		ogr_zywoplot_zyw5_l2 = "#567148",
 		ogr_zywoplot_zyw5_m = "#3F5636",
 	}),
+	city_garden_hedge_lt_01 = table.freeze({ -- lzejsze zywoplot.glb
+		ogr_zywoplot_bok = "#4A633F",
+		ogr_zywoplot_darn5 = "#495332",
+		ogr_zywoplot_dol = "#3A4F33",
+		ogr_zywoplot_gora = "#567148",
+	}),
 	city_garden_pergola_01 = table.freeze({ -- ogrody v5_pergola.glb
 		ogr_pergola_belki = "#3B2A1F",
 		ogr_pergola_brud = "#2E251D",

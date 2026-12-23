@@ -493,13 +493,19 @@ end
 -- outskirts (Data/Town city `fillers`, Logic/TownGen/Fillers), 1:1 (the model's height incl. what stands in the
 -- ground), each on its own ground patch of at most 12 x 12; front (Blender -Y) to the slot's -Z, the pivot (the
 -- middle of the base) on the slot's foot. Only the generator's simple pieces collide (Kit.KEEP_PIECES "prop:fill").
-local function filler(model: string, height: number, anchor: { number }, sink: number): Entry
+-- `before`: the model that stands there until `model` is imported (miasto-lzejsze: the cheaper ones, same box)
+local function filler(model: string, height: number, anchor: { number }, sink: number, before: string?): Entry
+	local function variant(name: string): Variant
+		return { model = name, weight = 1, scale = { 1, 1 }, yaw = false, turn = 180, sink = sink, anchor = anchor }
+	end
+	local only = variant(model)
+	if before then
+		only.fallback = variant(before)
+	end
 	return {
 		fit = "height",
 		size = height,
-		city = {
-			{ model = model, weight = 1, scale = { 1, 1 }, yaw = false, turn = 180, sink = sink, anchor = anchor },
-		},
+		city = { only },
 	}
 end
 
@@ -528,7 +534,7 @@ Kit.quayModel = table.freeze({
 	bollards = "city_quay_bollards_01",
 }) :: { [string]: string }
 Kit.greenModel = table.freeze({
-	hedge = "city_garden_hedge_01",
+	hedge = "city_garden_hedge_lt_01",
 	flowerbed = "city_garden_flowerbed_01",
 	pergola = "city_garden_pergola_01",
 	appletree = "city_garden_appletree_01",
@@ -785,7 +791,7 @@ Kit.slots = {
 	["prop:quayCrane"] = filler("city_quay_crane_01", 13.506, { -0.048, -2.201 }, 0.0026),
 	["prop:quayBollards"] = filler("city_quay_bollards_01", 2.509, { 0, -0.213 }, 0.3782),
 	-- the gardens' greens (Kit.greenModel, slot "prop:green" .. the kind with a capital); a hedge per 8-stud module
-	["prop:greenHedge"] = filler("city_garden_hedge_01", 3, { 0, -0.028 }, 0),
+	["prop:greenHedge"] = filler("city_garden_hedge_lt_01", 3, { 0, -0.028 }, 0, "city_garden_hedge_01"),
 	["prop:greenFlowerbed"] = filler("city_garden_flowerbed_01", 4.562, { -0.01, 0.008 }, 0),
 	["prop:greenPergola"] = filler("city_garden_pergola_01", 7.268, { -0.125, -0.19 }, 0),
 	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
