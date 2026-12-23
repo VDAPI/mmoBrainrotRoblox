@@ -18381,3 +18381,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `CaveDress/Tomb` i `Furnace`: napis Morvane i tablica strażnika jako osobne Buildy (zostają z modelami).
 - `server/Entities/HallSign` + skrypty trzech bossów; `Util/CaveModels` (`sign`, światło punktowe i reflektor).
 - `tools/maps/caveview` (`models`, `--pack`, `--solids`) rysuje jaskinię z danych gry i paczek. Testy: `bosshalls.spec`. Bez Studio.
+- Przegląd sal w `caveview` (tester): płomienie, oczy i runa Grimroka były czarne (emisja na czarnym → `boss_halls.py` bierze kolor
+  emisji); kosze ognia przy bębnach i kamień z runą wisiały; ściany krypty i pieca zjadały nisze królów, piece i rury (`CaveShapes`:
+  spokojniejsza ściana, nieco większe sale, dwa sklepienia nad rurami); dwa pęki świec Morvane stały pod galerią.

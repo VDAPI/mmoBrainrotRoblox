@@ -632,8 +632,8 @@ byMap.dungeon_meadows = {
 	},
 	features = {
 		{ kind = "terrace", x = 0, z = -116, r = 25, sx = 1.44, dy = 4, blend = 4 },
-		{ kind = "terrace", x = -107, z = -10, r = 20, sz = 1.75, dy = 12, blend = 1.5, unreachable = true },
-		{ kind = "terrace", x = 107, z = -10, r = 20, sz = 1.75, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "terrace", x = -107, z = -10, r = 20, sz = 2.2, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "terrace", x = 107, z = -10, r = 20, sz = 2.2, dy = 12, blend = 1.5, unreachable = true },
 		{ kind = "chimney", x = 0, z = -118, r = 44, h = 70, blend = 16 },
 	},
 	arena = { x = 0, z = -10, r = 74 },
@@ -810,13 +810,13 @@ byMap.duskwood_cave = {
 -- gallery, the apse with the broken sarcophagus and the statue of the young queen; the arena contract holds.
 byMap.dungeon_duskwood = {
 	theme = "Tomb",
-	wall = { amp = 4, scale = 30 },
+	wall = { amp = 2, scale = 30 },
 	ceiling = { amp = 1.5, scale = 30 },
 	materials = { wall = "Slate", floor = "Basalt", accent = "Slate", bed = "Mud" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 106, h = 56, role = "arena" }),
+		extra({ x = 0, z = -10, r = 110, h = 56, role = "arena" }),
 		extra({ x = 0, z = 72, r = 20, h = 26, role = "entrance", flat = true }),
-		extra({ x = 0, z = -124, r = 30, h = 62, role = "apse", decor = "crypt" }),
+		extra({ x = 0, z = -124, r = 33, h = 62, role = "apse", decor = "crypt" }),
 	},
 	features = {
 		-- bossy-R06: the mosaic is the Blender floor's (Data/CaveModels); the vault rises before the great arch, the moon
@@ -1078,11 +1078,11 @@ byMap.ashen_cave = {
 -- Data/CaveModels, which pours the lava into the moat); unreachable ledges east and west behind the moat. Azgor's phase 3 disc (r 64, ring to 74) lies on the flat floor.
 byMap.dungeon_ashen = {
 	theme = "Furnace",
-	wall = { amp = 4, scale = 30 },
+	wall = { amp = 2, scale = 30 },
 	ceiling = { amp = 1.5, scale = 26 },
 	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Salt" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 118, h = 66, role = "arena", decor = "forge" }),
+		extra({ x = 0, z = -10, r = 120, h = 66, role = "arena", decor = "forge" }),
 		extra({ x = 0, z = 72, r = 20, h = 22, role = "entrance", flat = true, decor = "forge" }),
 		extra({ x = 0, z = -116, r = 50, h = 78, role = "furnace", decor = "forge", still = true }),
 	},
@@ -1101,6 +1101,9 @@ byMap.dungeon_ashen = {
 			gaps = { { 40, 140 }, { 232, 308 } },
 			unreachable = true,
 		},
+		-- room for the pipes from the Maw to the smiths' ledges where the two vaults meet
+		{ kind = "chimney", x = -62, z = -110, r = 20, h = 52, blend = 10 },
+		{ kind = "chimney", x = 62, z = -110, r = 20, h = 52, blend = 10 },
 	},
 	arena = { x = 0, z = -10, r = 74 },
 }

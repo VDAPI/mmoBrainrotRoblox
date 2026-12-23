@@ -71,7 +71,7 @@ HALLS = {
             'lup_skrzynie': 3, 'lup_woz': 3},
         'lights': [(31, 12.5, -88, WARM, 60, 3), (-31, 12.5, -88, WARM, 60, 3), (70.98, 12.5, -42.35, WARM, 44, 2.2),
                    (-72.82, 12.5, -37.95, WARM, 44, 2.2), (70.98, 12.5, 22.35, WARM, 44, 2.2), (-68.87, 12.5, 26.62, WARM, 44, 2.2),
-                   (91.5, 24.5, -34.4, WARM, 44, 2.2), (-91.5, 24.5, -34.4, WARM, 44, 2.2), (0, 34, -106, '#FFA861', 30, 1.6),
+                   (95.5, 24.5, -33.5, WARM, 44, 2.2), (-95.5, 24.5, -33.5, WARM, 44, 2.2), (0, 34, -106, '#FFA861', 30, 1.6),
                    (0, 56, -139, COLD, 60, 3)],
         'light': {'ambient': '#666E80', 'outdoorAmbient': '#4C5466', 'fogColor': '#1A1F2A', 'tint': '#EEF0FA', 'fogEnd': 440,
                   'saturation': 0, 'atmosphere': {'density': .24, 'haze': .25, 'glare': 0, 'color': '#242D3E', 'decay': '#12161E'},
@@ -166,7 +166,10 @@ def load(boss, hall):
             if len(smooth) == len(me.polygons):
                 me.polygons.foreach_set('use_smooth', smooth)
             bpy.context.scene.collection.objects.link(new)
-            col = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value
+            bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs
+            col = bsdf['Base Color'].default_value
+            if max(col[:3]) < .001:  # a flame that is emission on black: Roblox's Neon shines in the part's own colour
+                col = bsdf['Emission Color'].default_value
             models[name].append({'name': part, 'part': slot, 'material': hall['materials'][slot], 'v': points, 't': points[tri],
                                  'color': '#%02X%02X%02X' % tuple(base.srgb(c) for c in col[:3])})
             objects.append(new)

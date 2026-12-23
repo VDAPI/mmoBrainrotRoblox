@@ -1329,7 +1329,7 @@ def assemble():
             g = math.radians(a)
             c.append((r * sin(g), AY - r * cos(g), z, a, 1.25 + .15 * (a % 3)))
     for q in (-1, 1):
-        c += [(q * 15.5, 121, DZ, q * 60, 1.5), (q * 14.5, 101.2, DZ, q * 40, 1.4), (q * 29.5, 86.0, 0, q * 15, 1.6),
+        c += [(q * 15.5, 121, DZ, q * 60, 1.5), (q * 14.5, 101.2, DZ, q * 40, 1.4), (q * 33, 72.6, 0, q * 26, 1.6),
               (q * 17.6, 83.8, 0, 0, 1.5)]
         for p in (26, 48, 92):                                              # vigil lights by the knights
             c.append((*polar(q * (p - 6.4 if p != 48 else p + 6.4), 84.8), -q * p, 1.5))

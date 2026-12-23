@@ -1149,10 +1149,10 @@ PLACE.update({
     'wieza_ruina': [ring(86, 145)],
     'totem': [ring(56, 36 * i + {2: -13, 3: 13, 7: -6, 8: 6}.get(i, 0), 0, (7, -12, 4, -5, 15, -9, 11, -4, 6, -14)[i]) for i in range(10)],
     'kosz_ognia': [(31, 78, 0, 0), (-31, 78, 0, 0)] + [ring(78, a) for a in (24.5, 159, -24.5, -152)] +
-                  [(91.5, 24.4, 12, 0), (-91.5, 24.4, 12, 0)],
+                  [(95.5, 23.5, 12, 0), (-95.5, 23.5, 12, 0)],
     'lup_skrzynie': [ring(81.6, 47), ring(81.6, -140), ring(81.6, -60), ring(85, 118)],
     'lup_woz': [ring(83, 134), ring(83, -46), ring(85, 63), ring(83, -118)],
-    'stojak': [(29, 90, 4, 22)],
+    'stojak': [(32, 90, 0, 22)],
     'kly_wejscia': [(0, -76, 0, 180)],
 })
 # Roblox PointLights: position, colour, watts for Cycles, game range
