@@ -42,7 +42,7 @@ class Pup(Wolf):
     EYE_SINK = 0.018
     SOCKET = (0.046, 0.034, 0.026)
     SOCKET_TURN = (32, 12)
-    NOSE = (0.0, 0.3, -0.066)
+    NOSE = (0.0, 0.272, -0.064)
     NOSE_R = 0.034
     EAR_BASE = (0.12, -0.05, 0.108)
     EAR_TIP = (0.19, -0.075, 0.312)
@@ -57,23 +57,22 @@ class Pup(Wolf):
     def __init__(self, variant=None):
         self.VARIANT = variant or self.VARIANT
         if self.VARIANT == 'a':  # a round pup of two months: all head, belly and paws
-            self.H = V((0.0, 0.54, 0.9))
-            self.SPINE = [(0, -0.3, 0.53), (0, -0.12, 0.545), (0, 0.04, 0.55), (0, 0.17, 0.56), (0, 0.29, 0.62),
-                          (0, 0.38, 0.71), (0, 0.45, 0.8)]
-            self.TAIL = [(0, -0.45, 0.57), (0, -0.55, 0.55), (0, -0.64, 0.5), (0, -0.72, 0.44), (0, -0.79, 0.375),
-                         (0, -0.86, 0.33)]
-            self.TAIL_R = [0.055, 0.068, 0.076, 0.07, 0.054, 0.02]
+            self.H = V((0, 0.483, 0.841))
+            self.SPINE = [(0, -0.253, 0.491), (0, -0.101, 0.505), (0, 0.034, 0.509), (0, 0.143, 0.519), (0, 0.244, 0.574),
+                          (0, 0.328, 0.657), (0, 0.393, 0.741)]
+            self.TAIL = [(0, -0.379, 0.528), (0, -0.472, 0.509), (0, -0.555, 0.463), (0, -0.629, 0.407),
+                         (0, -0.694, 0.347), (0, -0.759, 0.306)]
+            self.TAIL_R = [0.053, 0.066, 0.074, 0.068, 0.052, 0.02]
             self.LEGS = {
-                'scap': (0.1, 0.2, 0.67), 'shoulder': (0.135, 0.28, 0.47), 'elbow': (0.145, 0.185, 0.34),
-                'wrist': (0.14, 0.235, 0.155), 'fball': (0.14, 0.275, 0.058), 'ftoe': (0.14, 0.395, 0.034),
-                'hip': (0.12, -0.31, 0.5), 'knee': (0.15, -0.19, 0.345), 'hock': (0.145, -0.39, 0.195),
-                'hball': (0.14, -0.345, 0.056), 'htoe': (0.14, -0.235, 0.034),
+                'scap': (0.095, 0.169, 0.62), 'shoulder': (0.128, 0.243, 0.435), 'elbow': (0.138, 0.155, 0.315), 'wrist': (0.133, 0.201, 0.144),
+                'fball': (0.133, 0.238, 0.054), 'ftoe': (0.133, 0.349, 0.031), 'hip': (0.114, -0.261, 0.463), 'knee': (0.142, -0.15, 0.319),
+                'hock': (0.138, -0.335, 0.181), 'hball': (0.133, -0.294, 0.052), 'htoe': (0.133, -0.192, 0.031),
             }
-            self.LEG_R = {'arm': (0.08, 0.066), 'fore': (0.062, 0.054), 'wrist': (0.056, 0.06), 'thigh': (0.104, 0.074),
-                          'shin': (0.064, 0.05), 'hock': (0.047, 0.053)}
-            self.PAWS = (0.09, 0.112, 0.06)
-            self.BODY = dict(chest=(0.172, 0.2, 0.195), front=(0.13, 0.12, 0.165), belly=(0.18, 0.168),
-                             hips=(0.16, 0.17, 0.165), neck=(0.155, 0.145, 0.135), head=1.08)
+            self.LEG_R = {'arm': (0.078, 0.066), 'fore': (0.064, 0.058), 'wrist': (0.058, 0.06), 'thigh': (0.1, 0.072),
+                          'shin': (0.064, 0.052), 'hock': (0.049, 0.053)}
+            self.PAWS = (0.087, 0.107, 0.057)
+            self.BODY = dict(chest=(0.166, 0.176, 0.184), front=(0.126, 0.112, 0.156), belly=(0.174, 0.16),
+                             hips=(0.153, 0.15, 0.155), neck=(0.148, 0.138, 0.13), head=1.08)
         else:  # a lanky one of four months: long legs, ears and tail grown first
             self.H = V((0.0, 0.62, 1.06))
             self.SPINE = [(0, -0.36, 0.7), (0, -0.15, 0.71), (0, 0.05, 0.715), (0, 0.22, 0.725), (0, 0.35, 0.79),
@@ -105,9 +104,9 @@ class Pup(Wolf):
         sp = [V(p) for p in self.SPINE]
         b = self.BODY
         F.add(E(sp[3] + V((0, 0.02, -0.03)), b['chest'], sdf.euler(rx=-8), tag='Chest'), k=0.06)
-        F.add(E(sp[3] + V((0, 0.13, -0.02)), b['front'], sdf.euler(rx=-16), tag='Chest'), k=0.07)
+        F.add(E(sp[3] + V((0, 0.115, -0.02)), b['front'], sdf.euler(rx=-16), tag='Chest'), k=0.07)
         F.add(RC(sp[2] + V((0, 0.05, -0.02)), sp[1] + V((0, 0.0, -0.015)), *b['belly'], tag='Spine2'), k=0.09)
-        F.add(RC(sp[1] + V((0, 0.08, -0.01)), sp[1] + V((0, -0.12, -0.005)), b['belly'][1], b['belly'][1] * 0.97,
+        F.add(RC(sp[1] + V((0, 0.08, -0.01)), sp[1] + V((0, -0.1, -0.005)), b['belly'][1], b['belly'][1] * 0.97,
                  tag='Spine1'), k=0.09)
         F.add(E(sp[0], b['hips'], sdf.euler(rx=12), tag='Hips'), k=0.08)
         F.add(RC(sp[4] + V((0, -0.04, 0)), sp[5], b['neck'][0], b['neck'][1], tag='Neck1'), k=0.08)
@@ -135,7 +134,7 @@ class Pup(Wolf):
 
     def mouth(self, s):
         nose = self.H + self.v(self.NOSE)
-        return self.H + V((s * 0.066, 0.15, -0.11)), nose + V((s * 0.022, -0.02, -0.045))
+        return self.H + V((s * 0.068, 0.142, -0.109)), nose + V((s * 0.022, -0.02, -0.045))
 
     def flop(self, s):
         """The folded ear: where it breaks and where its tip hangs."""
@@ -187,7 +186,7 @@ class Pup(Wolf):
         E, RC = sdf.ellipsoid, sdf.round_cone
         t = 'L' if s < 0 else 'R'
         j, r = self.leg(s), self.LEG_R
-        F.add(E((s * 0.122, j['hip'][1] + 0.045, j['hip'][2] - 0.05), (0.092, 0.15, 0.165), sdf.euler(rx=-16),
+        F.add(E((s * 0.122, j['hip'][1] + 0.045, j['hip'][2] - 0.05), (0.088, 0.138, 0.152), sdf.euler(rx=-16),
                 tag='Thigh' + t), k=0.07)
         F.add(RC(j['hip'] + V((s * 0.01, 0.02, -0.03)), j['knee'], *r['thigh'], tag='Thigh' + t), k=0.05)
         F.add(RC(j['knee'], j['hock'], *r['shin'], tag='Shin' + t), k=0.04)
@@ -201,13 +200,17 @@ class Pup(Wolf):
                   curl=float(np.random.default_rng(seed * 17 + 3).uniform(-0.3, 0.3)))
 
     NECK_FLUFF = True
+    FLANK = ((0.205, 58), (0.215, 84), (0.165, 104), (-0.05, 72), (-0.13, 98), (0.045, 88), (-0.1, 52), (-0.02, 104), (-0.16, 70), (0.02, 58), (-0.075, 118),
+             (0.075, 66), (-0.045, 40), (0.06, 112), (-0.15, 46), (0.005, 80), (-0.105, 78), (0.095, 94), (-0.18, 88),
+             (-0.19, 58), (0.1, 48), (-0.215, 102), (-0.22, 76), (-0.255, 90), (-0.25, 58), (-0.21, 40), (-0.285, 72),
+             (-0.225, 118))
 
     def under(self, y, a):
         """Whether something lies on the back at (y, angle): no tuft there."""
         return False
 
     def coat(self):
-        """Down: tufts where a pup is fluffy (cheeks, crown, chest, elbows, breeches, tail), a few on the back."""
+        """Down: tufts where a pup is fluffy (cheeks, crown, chest, breeches, tail), a few on the back."""
         sp = [V(p) for p in self.SPINE]
         H, q = self.H, self.BODY['head']
         nx = unit(sp[6] - sp[4])
@@ -233,9 +236,9 @@ class Pup(Wolf):
         for i, (y, a) in enumerate(((0.06, 30), (0.0, -48), (-0.1, 8), (-0.13, 62), (-0.17, -34), (-0.23, 34), (-0.27, -72),
                                     (-0.3, -4), (-0.34, 70), (-0.38, 32), (-0.4, -38), (-0.2, 5), (-0.26, 62), (-0.3, -50),
                                     (-0.34, 14), (-0.36, -76), (-0.15, 84), (-0.13, -80), (-0.41, 2), (-0.24, -14))):
+            y = y * (0.88 if self.VARIANT == 'a' else 1.2)
             if self.under(y, a):
                 continue
-            y = y * (1.0 if self.VARIANT == 'a' else 1.2)
             r = math.radians(a)
             d = V((math.sin(r), -0.35 if y < -0.33 else 0, math.cos(r)))
             z = np.interp(y, [p[1] for p in sp], [p[2] for p in sp])
@@ -249,14 +252,26 @@ class Pup(Wolf):
                     self.claw(q_ + V((dx * w, l * (0.98 - abs(dx) * 0.5) + h * 0.44, -h * 0.36)), b, s)
             self.fluff(j['shoulder'] + V((-s * 0.05, -0.02, 0.05)), (s, 0, 0), (0, -0.8, -1), 0.12, 0.085, 0.2, seed=50)
             self.fluff(j['shoulder'] + V((-s * 0.05, 0.03, -0.03)), (s, 0, 0), (0, -0.7, -1), 0.11, 0.08, 0.2, seed=51)
-            self.fluff(j['elbow'] + V((0, 0, 0.03)), (s * 0.35, -1, 0), (s * 0.1, -0.7, -1), 0.11, 0.07, 0.4, seed=52, wisps=1)
             for i, (dz, ln) in enumerate(((0.03, 0.13), (-0.05, 0.12))):  # breeches
                 self.fluff(j['hip'] + V((s * 0.02, -0.02, dz)), (s * 0.4, -1, 0), (s * 0.25, -1, -0.9), ln, 0.085, 0.45,
                            seed=90 + i, wisps=0.7)
             self.fluff(j['hip'] + V((0, 0.05, -0.06)), (s, 0, 0), (0, -0.9, -0.8), 0.12, 0.08, 0.2, seed=95)
-        for i, y in enumerate((0.1, -0.04)):  # the belly's fringe
+        self.flank_tufts = {}
+        for s in (-1, 1):  # the smooth sides: ten low tufts each, wherever nothing lies on them
+            put = kept = 0
+            for i, (y, a) in enumerate(self.FLANK):
+                y, a = y + rng.uniform(-0.012, 0.012), s * (a + rng.uniform(-6, 6))
+                if put == 10 or self.under(y, a):
+                    continue
+                put += 1
+                r, first = math.radians(a), self.gid + 1
+                self.fluff((0, y, np.interp(y, [p[1] for p in sp], [p[2] for p in sp]) - 0.01), (math.sin(r), 0, math.cos(r)),
+                           (0.1 * s, -1, -0.45), 0.12 * rng.uniform(0.8, 1.2), 0.068, 0.2, seed=200 + i, wisps=0.3, thick=0.36)
+                kept += any(g not in self.SKIP for g in range(first, self.gid + 1))
+            self.flank_tufts['L' if s < 0 else 'R'] = kept
+        for i, y in enumerate((-0.07, -0.15)):  # the belly's fringe, behind the girth
             for s in (-1, 1):
-                self.fluff((s * 0.05, y, sp[2][2]), (s * 0.35, 0, -1), (s * 0.1, -1, -0.5), 0.09, 0.07, 0.35, seed=80 + i, wisps=0)
+                self.fluff((s * 0.05, y, sp[2][2]), (s * 0.35, 0, -1), (s * 0.1, -1, -0.2), 0.07, 0.07, 0.12, seed=80 + i, wisps=0)
         tl = self.tail()
         for i, (n, ln, w) in enumerate(((5, 0.11, 0.075), (6, 0.12, 0.08), (6, 0.12, 0.08), (5, 0.12, 0.07))):
             d = unit(tl[i + 2] - tl[i + 1])
@@ -393,8 +408,27 @@ class Pup(Wolf):
 
     LIMBS = ('Scap', 'Arm', 'Fore', 'Wrist', 'Paw', 'Thigh', 'Shin', 'Hock', 'Foot')
 
+    FOLD = 0.14  # how much of the smoothed blend at a leg's joint is kept (0 = a hinge between two stiff bones)
+
+    def joints(self, w):
+        """Short legs fold far: over the wide blend of the smoothed weights a forearm wrung to a thread. The blend
+        between two bones of a leg kept to one band of faces, so a joint folds as a corner of its full thickness."""
+        names = [b.name for b in self.skeleton()]
+        w = w.copy()
+        for t in 'LR':
+            for limb, mid in ((('Arm', 'Fore', 'Wrist'), 0.32), (('Thigh', 'Shin', 'Hock'), 0.5)):  # (the elbow's skin rides the forearm)
+                a = [names.index(b + t) for b in limb]
+                tot = w[:, a].sum(axis=1)
+                past = np.stack([w[:, a[1:]].sum(axis=1), w[:, a[2]]]) / np.maximum(tot, 1e-9)
+                e = tx.smooth(mid - self.FOLD, mid + self.FOLD, past[0])
+                k = tx.smooth(0.5 - self.FOLD, 0.5 + self.FOLD, past[1])
+                k = np.minimum(e, k)
+                w[:, a] = np.stack([1 - e, e - k, k], axis=1) * tot[:, None]
+        return w
+
     def skin(self, pet, bone, part, w):
         """As the wolf's; the belt and the scarf follow the trunk more than the legs that swing beside them."""
+        w = np.where((part == cr.PART_BODY)[:, None], self.joints(w), w)
         out = super().skin(pet, bone, part, w)
         names = [b.name for b in self.skeleton()]
         limb = np.array([nm.startswith(self.LIMBS) for nm in names])
@@ -456,7 +490,10 @@ class Pup(Wolf):
 
     # --------------------------------------------------------------------------------------------------- paint
 
-    BLAZE = 0.0
+    CHEEK = 0.0
+    CROWN = None  # the top of the head, when it is not the back's colour
+    TAIL_BACK = 0.8
+    BACK_TIP = 0.0  # how much further the tips on the back and the tail are bleached
 
     def paint(self, ctx):
         P, N, H = ctx.P, ctx.N, self.H
@@ -494,20 +531,22 @@ class Pup(Wolf):
                     col = tx.mix(col, h(self.TOE), ln * toes * 0.6)
         tail = ctx.group('Tail')
         ts, _ = ctx.polyline(self.tail())
-        col = tx.mix(col, h(self.BACK), tail * tx.smooth(-0.1, 0.4, N[:, 2] - N[:, 1] * 0.4 + 0.4 * cl) * 0.8)
+        col = tx.mix(col, h(self.BACK), tail * tx.smooth(-0.1, 0.4, N[:, 2] - N[:, 1] * 0.4 + 0.4 * cl) * self.TAIL_BACK)
         col = tx.mix(col, h(self.DARK), tail * tx.smooth(0.72, 0.92, ts + 0.08 * cl) * self.TAIL_K)
         # the face: the wolf's cap, mask and brow spots on a round head
         rel = P - H
         hd = hm * (~locks)
         ax = np.abs(rel[:, 0])
         fuzz = 0.03 * cl + 0.015 * ctx.furh
-        cap = tx.smooth(-0.015, 0.035, rel[:, 2] / q - 0.04 - 0.45 * np.clip(ax / q - 0.07, 0, 1) + fuzz)
-        col = tx.mix(col, h(self.BACK), cap * hd)
+        if self.CROWN:
+            col = tx.mix(col, h(self.BASE), hd)
+        cap = tx.smooth(-0.015, 0.035, rel[:, 2] / q - 0.04 - self.CHEEK - 0.45 * np.clip(ax / q - 0.07, 0, 1) + fuzz)
+        col = tx.mix(col, h(self.CROWN or self.BACK), cap * hd)
         stripe = tx.smooth(0.05, 0.02, ax + 0.01 * cl) * tx.smooth(0.03, 0.09, rel[:, 2] / q) * tx.smooth(0.0, 0.5, N[:, 2])
         col = tx.mix(col, h(self.RIDGE), stripe * hd * 0.6)
         bridge = tx.smooth(0.034, 0.016, ax + 0.008 * cl) * tx.smooth(0.12, 0.19, rel[:, 1]) * tx.smooth(0.1, 0.5, N[:, 2])
         col = tx.mix(col, h(self.RIDGE), bridge * hd * 0.55)
-        muz = tx.smooth(0.0, -0.045, rel[:, 2] + 0.8 * fuzz) * tx.smooth(-0.13, -0.03, rel[:, 1] + 0.5 * fuzz)
+        muz = tx.smooth(0.0, -0.045, rel[:, 2] - self.CHEEK + 0.8 * fuzz) * tx.smooth(-0.13, -0.03, rel[:, 1] + 0.5 * fuzz)
         col = tx.mix(col, h(self.PALE), muz * hd)
         for s in (-1, 1):
             c = self.eye_centre(s)
@@ -532,12 +571,15 @@ class Pup(Wolf):
         hs = tx.strands(P, fr, 44.0, 12.0) + 0.5 * tx.strands(P, fr, 90.0, 20.0, seed=4)
         col = col * (1 + 0.11 * np.clip(hs * 1.6, -1, 0.7) * hd * tx.smooth(ny - 0.02, ny - 0.08, rel[:, 1]))[:, None]
         # down: small soft clumps, hue wandering a little, never scales
-        col[furry] = (col * (1 + 0.15 * np.clip(cl * 1.8, -1, 0.7) + 0.07 * n1 + (0.17 - 0.03 * hd) * ctx.furh)[:, None])[furry]
+        even = 1 - (0.65 * hd if self.CROWN else 0)  # a white face: large blots on it read as dirt
+        col[furry] = (col * (1 + even * (0.15 * np.clip(cl * 1.8, -1, 0.7) + 0.07 * n1) + (0.17 - 0.03 * hd) * ctx.furh)[:, None])[furry]
         lk, rnd, gu = ctx.f['lk'], ctx.f['rnd'], ctx.f['gu']
         own = np.modf(rnd * 7.31)[0]
         root = tx.mix(col * 0.95, col * 1.03, tx.smooth(0.0, 0.5, lk))
         pale = tx.smooth(0.35 + 0.3 * own, 1.05, lk + 0.22 * self.strand)
+        top = np.clip(tx.smooth(-0.02, 0.06, rise) * (1 - hm) + tail, 0, 1) * self.BACK_TIP
         lockc = tx.mix(root, h(self.TIP), np.clip(pale, 0, 1) * self.TIP_K * (0.6 + 0.5 * rnd))
+        lockc = tx.mix(lockc, h(self.TIP), top * tx.smooth(0.35, 0.85, lk + 0.12 * self.strand))
         lockc = lockc * (1 + tx.smooth(0.1, 0.6, lk) * (0.1 * (rnd - 0.5) + 0.2 * np.clip(self.strand * 1.5, -1, 0.6)))[:, None]
         col = np.where(locks[:, None], lockc, col)
         vao = ctx.f['vao']
@@ -595,27 +637,38 @@ class Pup(Wolf):
 
 class SnowPup(Pup):
     ID = 'pet_pup_snow'
-    SKIP = (32, 53, 58, 64, 66, 74, 76, 78, 82, 83, 88)
-    BASE = '#EFF3F9'
-    BACK = '#D9E3F0'
-    RIDGE = '#A3BAD6'
-    PALE = '#FBFDFF'
+    SKIP = (48, 50, 59, 70, 77, 103, 108, 109, 114, 121, 129)
+    BASE = '#F2F6FA'
+    BACK = '#BCD0E8'
+    RIDGE = '#86A6CC'
+    PALE = '#F2F6FA'
+    CROWN = '#DEE8F3'
+    MASK = 0.42
+    CHEEK = 0.045  # the white of the face reaches this much higher
     DARK = '#5F7BA6'
     TIP = '#FFFFFF'
     SOCK = '#FBFDFF'
     LINE = '#1B2238'
     INNER = '#C9A9B2'
-    SHADE = '#8C9CC4'
-    CAPE = 0.0
+    SHADE = '#AEBBD6'
+    CAPE = 0.035
+    TAIL_BACK = 0.25
     TIP_K = 0.5
     IRIS = ('#7FC6E2', '#2C7CB8', '#0E2A55')
     SCLERA = '#1B2238'
     NECK_FLUFF = False
     TRIS = 3800
 
+    WOOL = ('#8E3026', '#541815', '#B8AB98')  # wool, its shade, the undyed stripes
+    PATCH = ('#4A5F6B', '#C9BDA6')  # the darned patch: another yarn, its big stitches
+    # the scarf's long end: (y, degrees from the top): along the back, its last third down the left flank
+    TRAIL = ((0.21, 4), (0.15, 0), (0.09, -6), (0.03, -17), (-0.025, -34), (-0.065, -54), (-0.09, -74), (-0.102, -92), (-0.108, -108))
+
     def under(self, y, a):
-        return y > -0.3 and -95 < a < 10
-    WOOL = ('#A93A2C', '#6E1F1C', '#EFE2C8')  # wool, its shade, the cream stripes
+        if y > 0.09 - 0.03 * math.cos(math.radians(a)):  # the wraps
+            return True
+        r = 0.17 * math.pi / 180
+        return min(math.hypot(y - v, (a - b) * r) for v, b in self.TRAIL) < 0.108
 
     def scarf(self, base, tilt, count, rad, off, sag, seed, flat_=0.8):
         """One loose wrap round the neck: a thick roll whose front hangs."""
@@ -636,6 +689,34 @@ class SnowPup(Pup):
             rads.append(r)
         self.tube('wrap', path, rads, CLOTH, sides=9, closed=True, ups=ups, flat_=flat_, lump=0.05, seed=seed)
         return path, ups
+
+    def cloth(self, name, pts, widths, thick, off):
+        """A cloth lying on the coat: every point across it follows the skin under it, so it bends over the back and
+        hangs down the flank. `pts` = (inside point, direction) along its middle. -> (last row, path, normals)"""
+        path = [self.surface(c, d) for c, d in pts]
+        n = len(path)
+        prof = ((-0.5, -0.25), (-0.46, 0.7), (-0.2, 0.95), (0.2, 1.0), (0.46, 0.7), (0.5, -0.25))
+        vs, gu, gv, nrm, ln = [], [], [], [], 0.0
+        for i in range(n):
+            d = unit(path[min(i + 1, n - 1)] - path[max(i - 1, 0)])
+            m = self.normal(path[i])
+            nrm.append(m)
+            w = unit(np.cross(d, m))
+            if i:
+                ln += np.linalg.norm(path[i] - path[i - 1])
+            for x, h in prof:
+                q = path[i] + w * widths[i] * x
+                for _ in range(4):
+                    e = self.normal(q)
+                    q = q - e * self.sample(q[None])[0]
+                vs.append(q + e * (off + thick * h))
+                gu.append(ln)
+                gv.append(x + 0.5)
+        m = len(prof)
+        fs = [(i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k) for i in range(n - 1) for k in range(m - 1)]
+        fs += [tuple(range(m))[::-1], tuple((n - 1) * m + k for k in range(m))]
+        self.put(name, vs, fs, CLOTH, gu=gu, gv=gv)
+        return vs[-m:], path, nrm
 
     def drape(self, pts, width, thick, off, free=0, seed=1, fringe=0.075, count=6):
         """A scarf end laid over the skin from the inside points `pts` = (centre, direction); the last `free` points
@@ -659,15 +740,17 @@ class SnowPup(Pup):
         sp = [V(p) for p in self.SPINE]
         mid = sp[4] + (sp[5] - sp[4]) * 0.5
         if self.VARIANT == 'a':  # two wraps up to the ears; one end down the back and over the flank, one down the chest
-            self.scarf(sp[4] + V((0, 0.0, 0.0)), -0.15, 21, 0.092, 0.0, 0.03, 3)
-            path, ups = self.scarf(sp[5] + V((0, 0.0, 0.0)), 0.25, 20, 0.082, 0.004, 0.02, 5)
+            low, ups0 = self.scarf(sp[4], -0.15, 21, 0.09, 0.0, 0.03, 3)
+            path, ups = self.scarf(sp[5], 0.25, 20, 0.08, 0.004, 0.02, 5)
             z = sp[2][2]
-            self.drape([((0.02, 0.24, z + 0.07), (0.05, 0, 1)), ((0.0, 0.15, z), (-0.02, 0, 1)), ((0, 0.06, z), (-0.1, 0, 1)),
-                        ((0, -0.03, z), (-0.2, 0, 1)), ((0, -0.12, z), (-0.36, 0, 1)), ((0, -0.19, z), (-0.7, 0, 1)),
-                        ((0, -0.235, z), (-1, 0, 0.7)), ((0, -0.265, z), (-1, 0, 0.2))], 0.25, 0.036, 0.022, seed=2, count=8)
-            self.drape([((0.06, 0.22, z + 0.05), (0.25, 1, 0.1)), ((0.07, 0.2, z - 0.03), (0.2, 1, 0)),
-                        ((0.08, 0.2, z - 0.1), (0.2, 1, -0.05))], 0.13, 0.028, 0.06, seed=4, count=5)
+            pts = [((0, y, z - 0.01 if y < 0.12 else z + 0.02), (math.sin(math.radians(a)), 0, math.cos(math.radians(a))))
+                   for y, a in self.TRAIL]
+            row, trail, nrm = self.cloth('end', pts, np.linspace(0.17, 0.205, len(pts)), 0.032, 0.012)
+            self.fringe(row, trail[-1] - trail[-2], nrm[-1], 0.07, 8, seed=2)
+            self.drape([((0.06, 0.18, z + 0.05), (0.25, 1, 0.1)), ((0.07, 0.17, z - 0.03), (0.2, 1, 0)),
+                        ((0.08, 0.17, z - 0.1), (0.2, 1, -0.05))], 0.13, 0.028, 0.06, seed=4, count=5)
             front = path[10]
+            self.patch_at = low[14], ups0[14], low[15] - low[13]
         else:  # one big loop knotted at the nape, both ends trailing over the back
             path, ups = self.scarf(mid, 0.05, 18, 0.1, 0.0, 0.07, 3)
             z = sp[2][2]
@@ -693,14 +776,32 @@ class SnowPup(Pup):
         stitch = np.abs(np.modf(np.abs(row + 0.5 * v))[0] - 0.5) * 2
         k = tx.smooth(0.05, 0.55, stitch) * tx.smooth(1.0, 0.72, v)
         wool = np.tile(h(self.WOOL[0]), (ctx.n, 1))
-        band = np.modf(np.abs(gu) / 0.235)[0]
-        cream = tx.smooth(0.05, 0.03, np.abs(band - 0.5) - 0.1) * (rnd < 2.5)
-        wool = tx.mix(wool, h(self.WOOL[2]), cream * 0.95)
-        thin = tx.smooth(0.02, 0.01, np.abs(np.abs(band - 0.5) - 0.23)) * (rnd < 2.5)
-        wool = tx.mix(wool, h(self.WOOL[1]), thin * 0.8)
-        wool = tx.mix(wool, h(self.WOOL[2]), (rnd > 2.5) * 0.95)
+        # stripes of whatever yarn was left: no two of a width or a distance, some of them broken
+        rng = np.random.default_rng(11)
+        at = 0.1
+        cream, thin = np.zeros(ctx.n), np.zeros(ctx.n)
+        off = 0.012 * np.sin(gv * 6.3 + 1.0)
+        while at < 3.2:
+            half = rng.choice((0.018, 0.032, 0.05, 0.026))
+            cream = np.maximum(cream, tx.smooth(half + 0.006, half - 0.006, np.abs(gu + off - at)))
+            if rng.random() < 0.5:
+                thin = np.maximum(thin, tx.smooth(0.014, 0.007, np.abs(gu + off - at - half - 0.034)))
+            at += rng.uniform(0.17, 0.46)
+        cloth = rnd < 2.5
+        wool = tx.mix(wool, h(self.WOOL[2]), cream * cloth * 0.92)
+        wool = tx.mix(wool, h(self.WOOL[1]), thin * cloth * 0.8)
+        wool = tx.mix(wool, h(self.WOOL[2]), (rnd > 2.5) * 0.9)
+        c, up, u = (unit(x) if k else x for k, x in enumerate(self.patch_at))
+        v_ = np.cross(up, u)
+        q = ctx.P - c
+        a, b = (q @ u + 0.12 * (q @ v_)) / 0.062, (q @ v_) / 0.05
+        edge = np.maximum(np.abs(a), np.abs(b))
+        on = (q @ up > 0) * (np.linalg.norm(q, axis=1) < 0.16)
+        wool = tx.mix(wool, h(self.PATCH[0]), tx.smooth(1.06, 0.98, edge) * on)
+        sew = tx.smooth(0.2, 0.12, np.abs(edge - 0.98)) * (np.sin(np.where(np.abs(a) > np.abs(b), b, a) * 11) > 0.1) * on
+        wool = tx.mix(wool, h(self.PATCH[1]), sew)
         wool = tx.mix(wool * 0.55, wool * 1.06, np.maximum(k, rnd > 2.5))
-        wool = tx.mix(wool, wool * 1.25, tx.smooth(0.2, 0.7, n3) * 0.35)
+        wool = tx.mix(wool, wool * 1.18, tx.smooth(0.2, 0.7, n3) * 0.35)
         wool = wool * (1 + 0.16 * n4)[:, None]
         col[m] = (wool * shade)[m]
         # the bell's slot
@@ -714,7 +815,7 @@ class SnowPup(Pup):
 
 class WolfPup(Pup):
     ID = 'pet_pup_wolf'
-    SKIP = (8, 16, 24, 26, 28, 41, 42, 43, 65, 67, 80, 82, 90, 97, 98, 102, 104, 106, 113, 115, 116, 118, 119, 120, 125)
+    SKIP = (16, 24, 26, 32, 42, 43, 65, 67, 69, 80, 81, 82, 92, 96, 102, 112, 149, 150, 154, 162, 172)
     BASE = '#918F9E'
     BACK = '#6B6979'
     RIDGE = '#454352'
@@ -729,12 +830,13 @@ class WolfPup(Pup):
     MASK = 0.8
     CAPE = 0.0
     TIP_K = 0.34
+    BACK_TIP = 0.85
     IRIS = ('#FFD46A', '#E0861E', '#3A1C08')
     SCLERA = '#100E18'
     TRIS = 3700
 
     def under(self, y, a):
-        return -0.115 - 0.07 * self.slant(a) < y < 0.18 - 0.07 * self.slant(a)
+        return -0.125 - 0.055 * self.slant(a) < y < 0.15 - 0.055 * self.slant(a)
 
     HIDE = ('#8A5230', '#CF9A62', '#E8D6A8', '#2C180E')  # leather, worn, thread, holes
     BARK = ('#A98458', '#6E4E30', '#F3DDAE')
@@ -808,11 +910,11 @@ class WolfPup(Pup):
         z = sp[2][2] - 0.01
         w = 0.132
         if self.VARIANT == 'a':  # slung across from the shoulder to the hip, buckle on the back, the stick crosswise
-            y0, diag = -0.018, -0.07
+            y0, diag = -0.036, -0.055
             lift = lambda a: 0.068 * math.exp(-((a + 6) / 28.0) ** 2)  # noqa: E731  over the stick
             angles = np.linspace(-180, 180, 27)
-            pts, nrm = self.hoopline(y0, diag, z, 0.03, 0.0, angles, lift)
-            self.band('belt', pts, nrm, [w * (1 - 0.3 * tx.smooth(-0.2, 0.7, -math.cos(math.radians(a)))) for a in angles], 0.02, LEATHER)
+            pts, nrm = self.hoopline(y0, diag, z, 0.034, 0.0, angles, lift)
+            self.band('belt', pts, nrm, [w * (1 - 0.55 * tx.smooth(-0.35, 0.5, -math.cos(math.radians(a)))) for a in angles], 0.02, LEATHER)
             top = self.surface((0, y0 + 0.01, z), (-0.1, 0, 1))
             g = self.rigid()
             self.stick(top + V((-0.03, 0.0, 0.036)), (1.0, 0.5, 0.13), UP, 1.1, 0.044, g)

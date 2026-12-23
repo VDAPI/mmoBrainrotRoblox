@@ -1,5 +1,5 @@
 diff --git a/src/shared/Data/PetModels.luau b/src/shared/Data/PetModels.luau
-index 27801cf..b8f6397 100644
+index 27801cfba..b8f6397e8 100644
 --- a/src/shared/Data/PetModels.luau
 +++ b/src/shared/Data/PetModels.luau
 @@ -19,9 +19,9 @@ PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pi
@@ -24,7 +24,7 @@ index 27801cf..b8f6397 100644
  
  -- Colours no look sets (look colours win when the look has the key).
 diff --git a/src/shared/Data/PetRigs.luau b/src/shared/Data/PetRigs.luau
-index 150b1d5..ed43ff2 100644
+index 150b1d504..2d2d0ea86 100644
 --- a/src/shared/Data/PetRigs.luau
 +++ b/src/shared/Data/PetRigs.luau
 @@ -157,6 +157,21 @@ local function wolf(): Rig
@@ -32,7 +32,7 @@ index 150b1d5..ed43ff2 100644
  end
  
 +-- The wolf's pup (postac.pet_szczenie, tools/pets/spec_pup.py): the same bones and motion on short legs and big paws.
-+local PUP_TOES = { front = { 0, -0.0333, -0.225 }, hind = { 0, -0.0305, -0.237 } }
++local PUP_TOES = { front = { 0, -0.0336, -0.219 }, hind = { 0, -0.0307, -0.231 } }
 +local function pup(): Rig
 +	local rig = wolf()
 +	for leg, joints in (rig.map :: QuadRigs.Rig).legs do
@@ -41,8 +41,8 @@ index 150b1d5..ed43ff2 100644
 +	local sit = sitPose({ 14, 32, 22, 2, -18 }, { 12, 18, 24, 24, 22 }, -30, -30)
 +	sit.by = 0.02
 +	rig.sit = sit
-+	rig.ground = tailGround({ 0, -0.0625, 0.0972 }, 0.12)
-+	rig.lids = lids(0.922, 0.387)
++	rig.ground = tailGround({ 0, -0.0598, 0.0949 }, 0.12)
++	rig.lids = lids(0.922, 0.388)
 +	return rig
 +end
 +
@@ -60,7 +60,7 @@ index 150b1d5..ed43ff2 100644
  	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
  	pet_frog = {
 diff --git a/tests/petrigs.spec.luau b/tests/petrigs.spec.luau
-index bbd77ac..0fbcb9c 100644
+index bbd77ac4d..0fbcb9ce4 100644
 --- a/tests/petrigs.spec.luau
 +++ b/tests/petrigs.spec.luau
 @@ -344,7 +344,7 @@ T.describe("Pets: their size in the game", function()

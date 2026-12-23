@@ -1,7 +1,7 @@
 """Review boards of the wolf pups (postac.pet_szczenie): the exported GLBs posed by the game's own motion, as the wolf's
 (plansza_wilk.py, whose scene and camera helpers these are).
 
-  python plansza_szczenie.py --glb DIR --frames DIR --mode widoki|zblizenie|kamera|przed_po|ikona --title T --out PNG
+  python plansza_szczenie.py --glb DIR --frames DIR --mode widoki|bieg|zblizenie|kamera|przed_po|ikona --title T --out PNG
     [--outfit GLB] [--old GLB] [--wolf DIR] [--px 330] [--samples 12]"""
 
 import argparse
@@ -77,6 +77,17 @@ def main():
                     pose(arm, fr)
                 tile(f'{nice}: {lab}', around(c, 6.3, yaw, 14), c, px, px)
         sheet(tiles, 4, a.title, a.out, labels)
+    elif a.mode == 'bieg':  # (frames: <model>_{jog,run,sit}_qa.json)
+        for model, nice in models:
+            scene(a.samples)
+            _, arm = load(f'{a.glb}/{model}.glb')
+            fr = {s: json.load(open(f'{a.frames}/{model}_{s}_qa.json'))['frames'] for s in ('jog', 'run', 'sit')}
+            for s, lab, i, yaw, pitch in (('jog', 'trucht', 15, -80, 5), ('jog', 'trucht', 26, 90, 5), ('run', 'bieg', 13, -80, 5),
+                                          ('run', 'bieg', 5, 85, 5), ('sit', 'siad', 5, -70, 8), ('sit', 'siad', 5, 100, 8),
+                                          ('sit', 'siad', 5, 180, 35), ('jog', 'trucht', 15, 180, 35)):
+                pose(arm, fr[s][i])
+                tile(f'{nice}: {lab}', around((0, 0, 0.7), 4.6, yaw, pitch), (0, 0, 0.7), px, px)
+        sheet(tiles, 4, a.title, a.out, labels)
     elif a.mode == 'zblizenie':
         for model, nice in models:
             scene(a.samples)
@@ -126,7 +137,7 @@ def main():
             sc.render.film_transparent = True
             pet = max((o for o in bpy.data.objects if o.type == 'MESH' and '__' not in o.name),
                       key=lambda o: len(o.data.vertices))
-            shoot(f'{a.out}_{model}.png', *fit(pk.coords(pet), -40 if model == 'pet_pup_snow' else -30, 12, 0.92), 512, 512, fov=24)
+            shoot(f'{a.out}_{model}.png', *fit(pk.coords(pet), -40 if model == 'pet_pup_snow' else 88, 15, 0.92), 512, 512, fov=24)
     elif a.mode == 'przed_po':
         scene(a.samples)
         items = [(a.old, 1.5, -4.2), (f'{a.glb}/pet_pup_wolf.glb', 1, -1.5), (f'{a.glb}/pet_pup_snow.glb', 1, 0.8)]
