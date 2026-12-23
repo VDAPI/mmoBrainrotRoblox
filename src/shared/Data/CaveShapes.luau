@@ -635,19 +635,19 @@ byMap.ashen_lair = {
 	edgeFloors = true,
 	wall = { amp = 12, scale = 24 },
 	ceiling = { amp = 4, scale = 22 },
-	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Sand" },
+	materials = { wall = "Basalt", floor = "Basalt", accent = "Basalt", bed = "Sand" },
 	wiggle = 6,
 	rooms = {
 		room({ role = "entrance", decor = "ash", flat = true }),
-		room({ role = "chimneys", decor = "ash" }),
-		room({ role = "sands", decor = "sand", dy = 2 }),
+		room({ role = "chimneys", decor = "ash", h = 31 }),
+		room({ role = "sands", decor = "sand", dy = 2, h = 32, floor = "Sand" }),
 		room({ role = "roosts", decor = "bone", dy = 4, h = 42 }),
-		room({ role = "larder", decor = "bone", dy = -4 }),
-		room({ role = "queennest", decor = "ash", dy = -6, h = 36 }),
+		room({ role = "larder", decor = "bone", dy = -4, h = 28 }),
+		room({ role = "queennest", decor = "ash", dy = -6, h = 40 }),
 	},
 	features = {
 		-- the imps' pool in the north-east niche of the Chimneys and a fumarole by the wall
-		{ kind = "niche", x = -48, z = -88, r = 12, h = 18 },
+		{ kind = "niche", x = -48, z = -88, r = 15, h = 32 },
 		{ kind = "pool", x = -46, z = -89, r = 5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "vent", x = -104, z = -72, r = 1.5 },
 		-- the Sand Nests: the hole in the vault, the cone of sand under it, sand on the floor, a fumarole
@@ -666,16 +666,28 @@ byMap.ashen_lair = {
 			inner = 44,
 			dy = 8,
 			blend = 2,
-			gaps = { { 120, 170 }, { 250, 300 } },
+			gaps = { { 120, 208 }, { 250, 300 } }, -- R03: open at the passage from the Chimneys too
 			unreachable = true,
 		},
 		-- the Larder's glowing crack by the west wall
 		{ kind = "crack", points = { -124, -148, -127, -158, -125, -168 }, width = 2 },
 		-- the Queen's Nest: the mound in the east niche ringed with lava under a great chimney
-		{ kind = "niche", x = 202, z = -162, r = 20, h = 30, dy = -6 },
+		{ kind = "niche", x = 202, z = -162, r = 24, h = 40, dy = -6 },
 		{ kind = "terrace", x = 202, z = -162, r = 9, dy = 3, blend = 3 },
 		{ kind = "moat", x = 202, z = -162, inner = 10, outer = 15, level = -7.25 },
 		{ kind = "skyhole", x = 202, z = -162, r = 12 },
+		-- R03 (docs/zespol/jaskinie/R03): dunes against the walls of the Sand Nests, sand blown under the holes, the
+		-- niche of the Larder where the burnt wagon lies, with a small hole
+		{ kind = "terrace", x = 58, z = 104, r = 13, dy = 7, blend = 12 },
+		{ kind = "terrace", x = -34, z = 78, r = 12, dy = 6, blend = 11 },
+		{ kind = "terrace", x = 40, z = 128, r = 13, dy = 8, blend = 12 },
+		{ kind = "terrace", x = -14, z = 118, r = 12, dy = 7, blend = 11 },
+		{ kind = "ring", x = 174, z = -14, bands = { band(0, 20, "Sand") } },
+		{ kind = "ring", x = 202, z = -162, bands = { band(16, 23, "Sand") } },
+		{ kind = "niche", x = -98, z = -200, r = 14, h = 26, dy = -4 },
+		{ kind = "skyhole", x = -96, z = -206, r = 5 },
+		-- the corner that hid the skull and the nest from the way in
+		{ kind = "niche", x = 188, z = -138, r = 14, h = 34, dy = -6 },
 	},
 }
 
