@@ -14,7 +14,7 @@ return {
 			pose = {
 				root = { -3, -5, -4.5, -0.21 },
 				waist = { -6, -7, 1 },
-				rShoulder = { -3.6, 16.1, 8.7 },
+				rShoulder = { -2.5, 16.1, 10.6 },
 				rElbow = { 27.6, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { -15.7, -36.4, -20.3 },
@@ -52,8 +52,8 @@ return {
 			pose = {
 				root = { -6, -6.5, 0.5, -0.22 },
 				waist = { -9.5, -10, -0.1 },
-				rShoulder = { 2.6, 14, 43.9 },
-				rElbow = { 44.1, 0, 0 },
+				rShoulder = { -11.4, 15.4, 30.2 },
+				rElbow = { 40.6, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { -26.4, -47.7, -83.4 },
 				lElbow = { 82.2, 0, 0 },
@@ -71,8 +71,8 @@ return {
 			pose = {
 				root = { -6, 4, 24, 0.22 },
 				waist = { -4, 2, -6 },
-				rShoulder = { 33.2, -51, 66.4 },
-				rElbow = { 15.4, 0, 0 },
+				rShoulder = { -18.1, -23.5, 32 },
+				rElbow = { 9.1, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { -11.9, 6.6, -114.9 },
 				lElbow = { 91.8, 0, 0 },
@@ -90,8 +90,8 @@ return {
 			pose = {
 				root = { -8.1, 9.7, 27.5, 0.06 },
 				waist = { -8, 7.8, -7.8 },
-				rShoulder = { 54.7, -123.8, 34.8 },
-				rElbow = { 9.9, 0, 0 },
+				rShoulder = { -23.3, -25.2, 28.2 },
+				rElbow = { 9.1, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { -6, -5.7, -114.4 },
 				lElbow = { 84.4, 0, 0 },
@@ -109,7 +109,7 @@ return {
 			pose = {
 				root = { -11, 12, 28, -0.2 },
 				waist = { -12, 10, -8 },
-				rShoulder = { 65.3, -167.3, 3.1 },
+				rShoulder = { -25.9, -27, 24.4 },
 				rElbow = { 9.1, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { -4.4, -18.1, -113.3 },
@@ -128,7 +128,7 @@ return {
 			pose = {
 				root = { -11.9, 9.5, 20.6, -0.44 },
 				waist = { -12, 2, -6.5 },
-				rShoulder = { 42.7, -117.9, 24.6 },
+				rShoulder = { -9.3, -38.7, 35.2 },
 				rElbow = { 9.1, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { -13.5, -14.7, -112.8 },
@@ -166,7 +166,7 @@ return {
 			pose = {
 				root = { -10.5, 4.4, 4, -0.31 },
 				waist = { -9, 1, -1.4 },
-				rShoulder = { -25.4, -10.3, 24.8 },
+				rShoulder = { -17.3, -23.2, 24.8 },
 				rElbow = { 9.1, 0, 0 },
 				rWrist = { 0, 0, 0 },
 				lShoulder = { -26.3, -36.2, -86.5 },

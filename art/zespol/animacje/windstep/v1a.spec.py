@@ -15,10 +15,10 @@ MODE, MAIN = "upright", "l"
 RE, LE = (2.0, 0.2, 1.2), (-2.0, 0.2, 1.0)
 KEYS = between(solve([
     row(0.06, "the coil: wound up to the right over bent knees", (-8, -26, -4, -0.46), [-10, -14, 0], (0, 0),
-        dict(hand=(1.25, 0.45, 0.75), elbow=(1.8, 0.8, 1.6)), dict(hand=(-0.50, 0.60, -1.0), elbow=(-2.0, 0.3, -0.4), aim=(72, 60)),
+        dict(hand=(1.25, 0.45, 0.75), elbow=(1.8, 0.8, 1.6)), dict(hand=(-0.56, 0.60, -1.12), elbow=(-2.0, 0.3, -0.4), aim=(72, 60)),
         dict(at=(0.36, 0.05), out=14), dict(at=(-0.36, 0.0), out=2)),
     row(0.10, "off the left toes, the right knee whips round", (4, 44, 0, 0.16), [4, 6, 0], (0, 0),
-        dict(hand=(0.95, 0.85, -0.65), elbow=(2.0, 0.4, 0.4)), dict(hand=(-0.75, 0.75, -0.85), elbow=(-2.0, 0.2, 0.4), aim=(80, 30)),
+        dict(hand=(0.95, 0.85, -0.65), elbow=(2.0, 0.4, 0.4)), dict(hand=(-0.80, 0.78, -0.96), elbow=(-2.0, 0.2, 0.4), aim=(80, 30)),
         dict(air=(0.40, -1.45, -0.35), knee=(0.5, 0, -1)), dict(air=(-0.26, -1.94, 0.12)), neck=(0, -42, 0)),
     row(0.15, "HIT: the whirl: a tall tight spindle, elbows in, the right foot at the left knee", (3, 0, -5, 0.86), [6, 10, 0], (0, 0),
         dict(hand=(0.10, 1.05, -0.78), elbow=(1.5, 0.1, -0.6)), dict(hand=(-0.55, 0.85, -0.80), elbow=(-1.6, 0.0, 0.2), aim=(84, 0)),
@@ -30,10 +30,10 @@ KEYS = between(solve([
         dict(hand=(1.95, 1.15, -0.05), elbow=(2.0, 0.4, 1.2)), dict(hand=(-1.75, 1.05, -0.60), elbow=(-2.0, 0.3, 1.0), aim=(70, 40)),
         dict(air=(0.42, -1.45, -0.30), knee=(0.3, 0, -1)), dict(air=(-0.32, -1.90, -0.10)), spin=360),
     row(0.32, "LAND: soft and low on the left foot, facing the enemy, the bow in front", (-9, -8, 3, -0.42), [-8, -8, 0], (0, 0),
-        dict(hand=(1.70, 0.65, 0.75), elbow=(2.0, 0.6, 1.8)), dict(hand=(-0.95, 0.75, -1.05), elbow=(-2.2, 0.2, 0.2), aim=(72, 30)),
+        dict(hand=(1.70, 0.65, 0.75), elbow=(2.0, 0.6, 1.8)), dict(hand=(-1.0, 0.78, -1.12), elbow=(-2.2, 0.2, 0.2), aim=(72, 30)),
         dict(air=(0.48, -1.10, 0.25), knee=(0.2, 0, -1)), dict(at=(-0.24, -0.12), out=6), spin=360),
     row(0.40, "already leaving: springs up, the right knee drives into the first stride", (-9, 6, 0, -0.02), [-6, 8, 0], (0, 0),
-        dict(hand=(1.20, 0.35, 0.80), elbow=(1.4, 1.0, 1.8)), dict(hand=(-0.95, 0.55, -0.80), elbow=(-1.8, 0.1, 1.0), aim=(74, 20)),
+        dict(hand=(1.20, 0.35, 0.80), elbow=(1.4, 1.0, 1.8)), dict(hand=(-1.02, 0.60, -0.92), elbow=(-1.8, 0.1, 1.0), aim=(74, 20)),
         dict(air=(0.50, -1.25, -0.70), knee=(0.25, 0, -1)), dict(at=(-0.30, 0.02), out=6), spin=360),
 ], 2), [
     (0.03, "the knees give", dict(at=(0.35, 0.02), out=10), dict(at=(-0.35, 0.0), out=4)),

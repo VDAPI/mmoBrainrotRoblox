@@ -57,6 +57,8 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   `meteor/ciezar.py` (lewa dłoń na broni w podanej odległości od prawej),
   `manaShield/zaslona.py` (punkty dłoni w układzie postaci, lewa dłoń na broni), `holyNova/nova.py` (szybsza `burza.py` dla samej buławy, biodra bez przeskoku o 180°),
   `back()` w `frozenOrb/v1a.spec.py` (długa tylna LEWA noga),
+  `hammerOfHeaven/kowal.py` (sama buława, druga pięść na drzewcu przez `on()`), `disengage/salto.py` (salto i przerzut, dłoń na ziemi w obrocie, `hold()`: broń w cel),
+  `blizzard/zamiec.py` (`ground()`: stojąca stopa nie zapada się między kluczami),
   `judgement/wyrok.py` (ręce z buławą), `wovenShields/splot.py` (szybsza wersja `burza.py`),
   `doubleShot/serie.py` (serie strzałów, oburęczny chwyt kuszy, `flow()`: ręka nie leci przez głowę ani żebra).
 - `frostTrap/noga.py`: przy udzie uniesionym poziomo podaj `knee=(0.1, 1, -1)`, bo goleń potrafi się odwrócić. Płaska stopa na koniec: `air=(±0.36, -1.948, 0)`.

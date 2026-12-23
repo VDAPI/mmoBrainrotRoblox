@@ -1,6 +1,7 @@
 --!strict
 -- Divine Intervention v1a (animacje.divineIntervention, R01): the curtain pulled out of the sky. 0.16: a coil, the hands low beside the
--- knees, eyes to the sky. 0.34: a leap, both hands take the edge of a curtain of light high overhead. 0.45 (hit): he hangs on it 1.4 studs over the
+-- knees, eyes to the sky. 0.34: a leap, the left hand takes the edge of a curtain of light high overhead,
+-- the right one at the head, so that the holy staff stays steep and never lies over the body. 0.45 (hit): he hangs on it 1.4 studs over the
 -- ground, left knee high, chest open, and it runs down past him: the hands pass in front of the body and part below the shoulders. 0.57: still in the
 -- air. 0.77: he lands in a long stride and holds its hem to the ground between the party and the enemy until 0.90; then the feet come home.
 -- One set of keys for the mace, the scepter and the holy staff.
@@ -90,9 +91,9 @@ return {
 			pose = {
 				root = { -2, 0, 0, 0.12 },
 				waist = { 2, 0, 0 },
-				rShoulder = { 57.2, -3, 10.2 },
-				rElbow = { 28.2, 0, 0 },
-				rWrist = { -59.6, 0, -7 },
+				rShoulder = { 55.7, 1.6, 16.7 },
+				rElbow = { 28.6, 0, 0 },
+				rWrist = { -59.9, 0, -12.4 },
 				lShoulder = { 22.2, 7.1, 3.2 },
 				lElbow = { 68.7, 0, 0 },
 				lWrist = { 1.3, 0, -0.1 },
@@ -109,9 +110,9 @@ return {
 			pose = {
 				root = { 6, 0, 0, 1 },
 				waist = { 12, 0, 0 },
-				rShoulder = { 113, -11.2, 10.3 },
-				rElbow = { 0.2, 0, 0 },
-				rWrist = { -59.9, 0, -58.2 },
+				rShoulder = { 38, 34.7, 96.1 },
+				rElbow = { 23.5, 0, 0 },
+				rWrist = { -59.4, 0, -48 },
 				lShoulder = { 108.2, 12.1, -1.8 },
 				lElbow = { 30.7, 0, 0 },
 				lWrist = { -1.7, 0, 0.9 },
@@ -128,9 +129,9 @@ return {
 			pose = {
 				root = { 7, 6, 0, 1.3 },
 				waist = { 6, 4, 0 },
-				rShoulder = { 81.4, -29.9, 3.6 },
-				rElbow = { 1.4, 0, 0 },
-				rWrist = { -53.6, 0, 5.9 },
+				rShoulder = { 81.7, 1.6, 36.7 },
+				rElbow = { 0.6, 0, 0 },
+				rWrist = { -54.9, 0, -0.4 },
 				lShoulder = { 70.2, 8.1, -1.8 },
 				lElbow = { 5.7, 0, 0 },
 				lWrist = { -0.7, 0, -0.1 },
@@ -147,9 +148,9 @@ return {
 			pose = {
 				root = { 13, 10, 0, 1.42 },
 				waist = { 12, 8, 0 },
-				rShoulder = { 39, -58.3, 20.1 },
-				rElbow = { 0.5, 0, 0 },
-				rWrist = { -45.4, 0, 6 },
+				rShoulder = { 39.3, -56.7, 21.7 },
+				rElbow = { 0.2, 0, 0 },
+				rWrist = { -46.1, 0, 4.1 },
 				lShoulder = { 34, 12.8, -9.7 },
 				lElbow = { 0.2, 0, 0 },
 				lWrist = { -1.9, 0, -0.2 },
@@ -166,9 +167,9 @@ return {
 			pose = {
 				root = { 7, 10, 0, 1.25 },
 				waist = { 7, 6, 0 },
-				rShoulder = { 38.3, -53.7, 17.7 },
-				rElbow = { 0.2, 0, 0 },
-				rWrist = { -46.1, 0, -0.9 },
+				rShoulder = { 38.6, -53, 18.8 },
+				rElbow = { 0.4, 0, 0 },
+				rWrist = { -47, 0, -2.8 },
 				lShoulder = { 36.1, 9.5, -11.4 },
 				lElbow = { 0.5, 0, 0 },
 				lWrist = { -1.4, 0, 0.2 },
@@ -185,9 +186,9 @@ return {
 			pose = {
 				root = { -4, 8, 0, 0.3 },
 				waist = { -6, 4, 0 },
-				rShoulder = { 40, -33.3, 16.1 },
-				rElbow = { 0.5, 0, 0 },
-				rWrist = { -49.4, 0, -15 },
+				rShoulder = { 38.6, -32, 17.8 },
+				rElbow = { 2.4, 0, 0 },
+				rWrist = { -50, 0, -17.8 },
 				lShoulder = { 46, 6.8, -9.7 },
 				lElbow = { 3.2, 0, 0 },
 				lWrist = { 0.1, 0, -0.2 },
@@ -204,9 +205,9 @@ return {
 			pose = {
 				root = { -10, 6, 0, -0.42 },
 				waist = { -18, 2, 0 },
-				rShoulder = { 42.4, 2.1, 28.6 },
-				rElbow = { 3.4, 0, 0 },
-				rWrist = { -56.6, 0, -25.1 },
+				rShoulder = { 40.7, 1.4, 28.1 },
+				rElbow = { 5, 0, 0 },
+				rWrist = { -56.4, 0, -25.7 },
 				lShoulder = { 54, 7.8, -9.7 },
 				lElbow = { 8.2, 0, 0 },
 				lWrist = { 1.1, 0, -0.2 },
@@ -223,9 +224,9 @@ return {
 			pose = {
 				root = { -12, 6, 0, -0.42 },
 				waist = { -19, 2, 0 },
-				rShoulder = { 40.6, 1.7, 30.8 },
-				rElbow = { 4.9, 0, 0 },
-				rWrist = { -55.6, 0, -29.2 },
+				rShoulder = { 40.7, 3.6, 32.7 },
+				rElbow = { 4.6, 0, 0 },
+				rWrist = { -55.9, 0, -30.4 },
 				lShoulder = { 54, 9.8, -9.7 },
 				lElbow = { 10.2, 0, 0 },
 				lWrist = { 0.1, 0, -0.2 },
