@@ -1530,10 +1530,13 @@ table.insert(PLACEMENTS, {
 GEO.world_bat_cliffs_01 = require("@self/Models/world_bat_cliffs_01") :: any
 table.insert(PLACEMENTS, {
 	id = "bat_cliffs",
+	-- 2026-12-23 (owner: no room in the places): a little larger, so the bowl holds the bats' plaza by the arch and the
+	-- Elite II's circle behind it (Data/Areas/duskwood lairs); 26 studs north of its first place, off the Crypt's mouth
+	scale = 1.1,
 	model = "world_bat_cliffs_01",
 	map = "duskwood",
 	role = "camp",
-	at = { x = 738, z = -120 },
+	at = { x = 738, z = -146 },
 	rot = 160,
 	-- on the plateau's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
@@ -1544,9 +1547,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "duskwood_bloodcliffs",
 		kind = "bloodBat",
-		plaza = { { 0, -6, 16 } },
+		plaza = { { 2, -24.4, 21.4 } },
 		gate = { 0, -46 },
 		door = { 0, -66 },
+		elite = { x = 5, y = 13.5, r = 16.5, variant = "elite2" },
 	},
 })
 -- (end klify-nietoperzy)

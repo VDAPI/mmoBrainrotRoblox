@@ -45,7 +45,7 @@ local flats: { Types.Flat } = {
 	{ x = 742, z = 0, r = 28, blend = 14, y = CLIFF_Y }, -- Crypt of the Forgotten (courtyard on the plateau)
 	-- prepared: bat_cliffs
 	-- 2026-12-23 (prepared): the bat cliffs' model on the plateau, in the open world only (Data/WorldModels bat_cliffs)
-	{ x = 738, z = -120, r = 74, blend = 12, y = CLIFF_Y, layout = "open" },
+	{ x = 738, z = -146, r = 82, blend = 12, y = CLIFF_Y, layout = "open" },
 	-- prepared: bear_hollow
 	-- 2026-12-23 (prepared): the bears' gully in the gorge's blind end, in the open world only (bear_hollow)
 	{ x = -736, z = 742, r = 106, blend = 14, y = -7.8, layout = "open" },

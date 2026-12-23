@@ -389,6 +389,8 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   płaskim placu tylko w otwartym świecie. Nie zastępuje żadnej budowli (nawis z gniazdami przy (616, -40) zostaje);
   grupa nietoperzy stoi w niecce. Źródło Czarnego Strumienia przesunięte na (672, -200), nowa odnoga drogi od traktu
   (696, 0) do łuku bramy. Półka na wschodniej ścianie wchodzi rampami 9 / 18 / 27 na punkt widokowy.
+  2026-12-23: powiększone 1,1 raza i przesunięte na (738, -146); w głębi niecki stoi kryjówka Elity II „Szubieniczne
+  Wzgórze” (Krwawy Nietoperz, przedtem przy (564, 50)), źródło strumienia od (658, -222).
 <!-- (end klify-nietoperzy) -->
 
 <!-- prepared: gawra-czarnych -->

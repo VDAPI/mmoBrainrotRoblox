@@ -7,6 +7,7 @@
 -- (Logic/DuskwoodGen builds them); the layout draws the roads from here; Logic/AreaSpawns places the groups.
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east). Names are unique across all maps (/tparea).
@@ -54,7 +55,7 @@ local SITES: { [string]: Site } = {
 	batRoost = { x = 616, z = -40, rot = 270 }, -- overhang with bat nests in the wall
 	-- prepared: bat_cliffs
 	-- 2026-12-23 (prepared): Klify Nietoperzy (Data/WorldModels bat_cliffs): the bowl's middle, its arch to the south-west
-	batCliffs = { x = 738, z = -120, rot = 160 },
+	batCliffs = { x = 738, z = -146, rot = 160 },
 	-- prepared: bear_hollow
 	-- 2026-12-23 (prepared): Gawra Czarnych (Data/WorldModels bear_hollow): the gorge's blind end, open to the north-east
 	bearHollow = { x = -736, z = 742, rot = 301.5 },
@@ -202,8 +203,9 @@ local STREAMS: { Types.Stream } = {
 	{
 		-- on the Blood Cliffs plateau to the lip of the black waterfall
 		id = "blackStreamHead",
-		-- (2026-12-23, prepared: from the plateau's north side, off the bat cliffs' model; 700,-176 / 664,-158 before)
-		points = { 672, -200, 650, -170, 618, -142 },
+		-- (2026-12-23, prepared: from the plateau's north side, off the bat cliffs' model; 700,-176 / 664,-158 before; along
+		-- the plateau's edge since the cliffs were enlarged)
+		points = { 658, -222, 638, -184, 618, -142 },
 		widths = { 3, 4, 5 },
 		bank = 3,
 		depth = 1.2,
@@ -279,7 +281,7 @@ local data: Types.MapAreas = {
 		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into Bear Hollow
 		-- prepared: bat_cliffs
 		-- 2026-12-23 (prepared): from the main road up to the bat cliffs' arch (Data/WorldModels bat_cliffs)
-		{ points = { 696, 0, 707, -35, 714, -54 }, width = 10, material = "Ground" },
+		{ points = { 696, 0, 707, -40, 713, -74 }, width = 10, material = "Ground" },
 		-- prepared: rotting_grove
 		-- 2026-12-23 (prepared): a narrow path from the Elder Tree's hollow to the rotting grove (rotting_grove)
 		{ points = { 22, 488, 60, 470, 150, 500, 188, 558 }, width = 6, material = "Ground" },
@@ -328,7 +330,7 @@ local data: Types.MapAreas = {
 		{ x = SITES.cryptGate.x, z = SITES.cryptGate.z, r = 30 },
 		{ x = SITES.blackFall.x, z = SITES.blackFall.z, r = 26 },
 		-- prepared: bat_cliffs
-		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 87 }, -- 2026-12-23 (prepared): the bat cliffs' spires
+		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 96 }, -- 2026-12-23 (prepared): the bat cliffs' spires
 		-- prepared: bear_hollow
 		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 148 }, -- 2026-12-23 (prepared): the bears' gully
 		-- prepared: rotting_grove
@@ -488,21 +490,19 @@ local data: Types.MapAreas = {
 			nodes = { "bush_moonpetal", "vein_iron", "bush_nightshade" },
 			theme = "gallows",
 		},
-		{
-			id = "duskwood_gallowsknoll", -- a knoll on the Blood Cliffs' plateau
+		-- 2026-12-23: in the bat cliffs' bowl (Data/WorldModels bat_cliffs camp.elite; on a knoll at (564, 50) before)
+		WorldModels.hideout("duskwood", "bat_cliffs", {
+			id = "duskwood_gallowsknoll",
 			nameKey = "lair.duskwood_gallowsknoll.name",
 			area = "duskwood_bloodcliffs",
-			x = 564,
-			z = 50,
-			r = 22,
-			rot = 0,
+			rot = 160,
 			lv = { 42, 44 },
 			elite2 = "bloodBat",
 			guards = { "bloodBat", "marshWitch" },
 			guardGroups = 2,
 			nodes = { "vein_silver", "bush_moonpetal" },
 			theme = "gallows",
-		},
+		}),
 	},
 }
 
