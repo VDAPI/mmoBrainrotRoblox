@@ -230,12 +230,12 @@ def texture(data, key):
     return f"{REPO}/art/vfx/{data['textures'][key]}"
 
 
-def ribbon(data, points, tail, cam):
+def ribbon(data, points, tail, cam, straight, way):
     """The Trail: from its newest point to its oldest, narrowing to `taper` and fading, cut at its MaxLength."""
     eye, axis = cam.location, cam.matrix_world.to_3x3().col[2]
     now = (AXES @ pose(points[0])).translation
-    then = (AXES @ pose(points[round(0.35 / tail["life"] * (len(points) - 1))])).translation  # LightMotion.tailShown
-    shown = across(now - then, eye - now if cam.data.type == "PERSP" else axis)
+    # LightMotion.straight (from pozy.luau) and .across, as Controllers/CosmeticFxController.ribbonShown
+    shown = straight * across(AXES.to_3x3() @ Vector(way), eye - now if cam.data.type == "PERSP" else axis)
     if shown <= 0.05:
         return None
     pts = [AXES @ pose(p) @ Vector((0, tail.get("up", 0), 0)) for p in points]
@@ -276,10 +276,9 @@ def halo(data, spec, now, centre, cam):
                 [(0, 0), (1, 0), (1, 1), (0, 1)], m)
 
 
-def streak(data, now, tail, cam, at):
+def streak(data, now, tail, cam):
     """The preview's ribbon: one square along the way, its width across the camera's view (Vfx/PreviewFx)."""
-    up = (AXES @ at).to_3x3() @ Vector((0, tail.get("up", 0), 0))
-    new, old = AXES @ Vector(now[:3]) + up, AXES @ Vector(now[3:6]) + up
+    new, old = AXES @ Vector(now[:3]), AXES @ Vector(now[3:6])
     along, middle = new - old, (new + old) / 2
     to = cam.location - middle
     side = along.cross(to)
@@ -353,9 +352,10 @@ def light(data, frame, cam, preview):
         for spec, now in zip(data["halos"][i], piece["halos"]):
             made.append(halo(data, spec, now, centre, cam))
         if preview:
-            made += [streak(data, now, t, cam, at) for now, t in zip(piece["streaks"], data["tails"][i])]
+            made += [streak(data, now, t, cam) for now, t in zip(piece["streaks"], data["tails"][i])]
         else:
-            made += [ribbon(data, p, t, cam) for p, t in zip(piece["tails"], data["tails"][i])]
+            made += [ribbon(data, p, t, cam, s, w)
+                     for p, t, s, w in zip(piece["tails"], data["tails"][i], piece["straight"], piece["ways"])]
     lamp = data["light"]
     if lamp and not preview:
         on = lamp.get("on")
@@ -367,7 +367,23 @@ def light(data, frame, cam, preview):
     return [ob for ob in made if ob]
 
 
+def place(view):
+    """The camera of a view: the way to it, the point it looks at and its distance (an orthographic one: far off)."""
+    yaw, rise, reach = VIEWS[view]
+    a = math.radians(yaw)
+    d = Vector((math.sin(a) * math.cos(rise), -math.cos(a) * math.cos(rise), math.sin(rise)))
+    if view == "gra":  # the player's camera: 35 studs away
+        return d, Vector((0, 0, 0.55)), 35
+    if view == "garderoba":  # UI/Screens/Wardrobe: LIGHT_LOOK_AT, LIGHT_ORBIT
+        return d, Vector((0, 0, 0.7)), reach / math.cos(rise)
+    return d, Vector((0, 0, 0.55)), 2000
+
+
 def main():
+    if sys.argv[1] == "--eye":
+        d, target, far = place(sys.argv[2])
+        print(",".join(f"{v:.3f}" for v in AXES.inverted() @ (target + d * far)))
+        return
     args = sys.argv[1:]
     poses, glb, out, prefix = args[:4]
     opt = dict(zip(args[4::2], args[5::2]))
@@ -381,17 +397,14 @@ def main():
     os.makedirs(out, exist_ok=True)
     for frame in data["frames"]:
         for view in opt.get("--view", "przod,tyl").split(","):
-            yaw, rise, reach = VIEWS[view]
-            a = math.radians(yaw)
-            d = Vector((math.sin(a) * math.cos(rise), -math.cos(a) * math.cos(rise), math.sin(rise)))
-            target = Vector((0, 0, 0.55))
-            if view == "gra":  # the player's camera: 35 studs away
+            reach = VIEWS[view][2]
+            d, target, far = place(view)
+            if view == "gra":
                 cam.data.type, cam.data.angle = "PERSP", math.radians(22)
-                cam.location = target + d * 35
-            elif view == "garderoba":  # UI/Screens/Wardrobe: LIGHT_LOOK_AT, LIGHT_ORBIT, the vertical field of view
+                cam.location = target + d * far
+            elif view == "garderoba":  # the vertical field of view
                 cam.data.type, cam.data.sensor_fit, cam.data.angle_y = "PERSP", "VERTICAL", math.radians(40)
-                target = Vector((0, 0, 0.7))
-                cam.location = target + d * reach / math.cos(rise)
+                cam.location = target + d * far
             else:
                 cam.data.type, cam.data.ortho_scale = "ORTHO", reach
                 cam.location = target + d * 20

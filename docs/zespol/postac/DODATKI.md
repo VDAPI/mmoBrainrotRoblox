@@ -104,11 +104,12 @@ zależy. Cenę nowej rzeczy pytamy w tle, praca nie czeka.
 **`postac.swiatlo_ogniki` „Błędne Ogniki”** · vfx-artysta · wpis w `CosmeticLights`
 1. Trzy ogniki krążą na różnych wysokościach (kolano, biodro, bark), promień 1,9–2,4 studa, różne prędkości, jeden pod
    prąd; żadne dwa nie wiszą obok siebie na jednej wysokości (para oczu).
-2. Bryła (v4): jedna płonąca kropla z 4 brył Neon: rdzeń 0,25, ciepła nasada, płomień i cienki język. Wszystko jaśniejsze od
+2. Bryła (v5): jedna płonąca kropla z 4 brył Neon: rdzeń 0,25, ciepła nasada, płomień i cienki język. Wszystko jaśniejsze od
    trawy i nocy (ciemny płomień = osobny listek za żarówką). Ciemny brzeg to tylko miękka poświata za płomieniem, nie bryła.
-   Bez Glass. Ogon 0,85–0,95 s: miękki `trailSoft` i postrzępiony `trailStreak`, do 2,3 / 2,6 studa; znika, gdy ognik leci
-   wzdłuż osi kamery (poniżej 20 stopni). W podglądzie ogony to dwa kwadraty `trailStreak` przodem do kamery.
-3. Kolor: rdzeń #FFE3A0 najjaśniejszy → nasada #E0CF8C → płomień #B4B878 → język #A0B070; brzeg #465938, nie mięta.
+   Bez Glass. Ogon 0,85–0,95 s: miękki `trailSoft` i postrzępiony `trailStreak`, do 2,3 / 2,6 studa, zawsze w osi
+   płomienia: płomień leży wzdłuż toru (orbita + bieg gracza), a wstążka gaśnie przy załamaniu od 25 stopni i wzdłuż osi
+   kamery (poniżej 20 stopni; płomień wtedy wstaje, żeby nie było go widać jako krążka). W podglądzie ogony to dwa kwadraty `trailStreak` przodem do kamery.
+3. Kolor: rdzeń #FFE3A0 najjaśniejszy → nasada #E0CF8C → płomień #B4B878 → język #ACB475; brzeg #465938, nie mięta.
 4. Rytm: co 5 s jeden zatrzymuje się, rozbłyska (rdzeń ×1,5, poświata ×1,9, na ok. 0,5 s język ognia) i dogania resztę.
 5. Jedno PointLight **w dolnym ogniku** (0,7 / 6,5, ciepłe #FFE3A0), nigdy w środku postaci: stamtąd świeci spod brody i
    przez szpary przy rękach.

@@ -610,16 +610,24 @@ function PreviewFx.start(
 			end
 			local motion = item.piece.motion
 			local base = root.CFrame
-			local cf = base * LightLook.pose(motion, clock)
+			local seen = base:PointToObjectSpace(eye)
+			local cf = base * LightLook.pose(motion, clock, 0, 0, seen)
 			item.built.centre.CFrame = cf
 			for _, entry in item.built.parts do
 				entry.part.CFrame = cf * entry.offset
 			end
 			local glow = LightMotion.glow(motion, clock)
-			LightLook.glow(item.built.centre, glow)
+			local stands = LightMotion.upright(cf.UpVector.Y)
+			LightLook.glow(item.built.centre, glow, stands)
 			for _, halo in item.halos do
 				local spec = halo.spec
-				local size, alpha = LightMotion.halo(spec.size, spec.alpha, spec.flare, spec.flash, glow)
+				local size, alpha = LightMotion.halo(
+					spec.size,
+					spec.alpha,
+					spec.flare,
+					spec.flash,
+					if spec.upright then glow * stands else glow
+				)
 				local to = (eye - cf.Position).Unit
 				halo.part.Size = Vector3.new(size, size, THIN)
 				local facing = CFrame.lookAt(cf.Position + to * spec.toward, eye)
@@ -628,10 +636,10 @@ function PreviewFx.start(
 			end
 			for k, streak in item.streaks do
 				local spec = streak.spec
-				local ax, ay, az, bx, by, bz, shown = LightMotion.streak(motion, spec.life, clock, k)
-				-- from the flame's lick, like the ribbon it stands for
-				local up = cf.UpVector * (spec.up or 0)
-				local new, old = base * Vector3.new(ax, ay, az) + up, base * Vector3.new(bx, by, bz) + up
+				local ax, ay, az, bx, by, bz, shown =
+					LightMotion.streak(motion, spec.life, clock, k, spec.up, seen.X, seen.Y, seen.Z)
+				-- from the flame's lick and in its line, like the ribbon it stands for
+				local new, old = base * Vector3.new(ax, ay, az), base * Vector3.new(bx, by, bz)
 				local along, middle = new - old, (new + old) / 2
 				-- its width across the camera's view; flying at the camera it is seen end-on and fades out
 				local to = eye - middle

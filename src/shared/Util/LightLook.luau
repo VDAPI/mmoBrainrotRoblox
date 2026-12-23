@@ -23,6 +23,7 @@ local REST = "GlowRest"
 local FLARE = "GlowFlare"
 local HALO = "HaloRest"
 local FLASH = "HaloFlash"
+local UPRIGHT = "HaloUpright"
 local FLAME = "Flame" -- the attachment of LightLook.source
 -- A ribbon's transparency at its best (attribute) and how much of it shows now, in steps of TAIL_STEPS.
 LightLook.TAIL_ALPHA = "TailAlpha"
@@ -150,9 +151,18 @@ function LightLook.build(id: string): { Built }
 	return out
 end
 
--- The piece's place on the root at `t` seconds, on a character moving with `vx`, `vz` in its own frame.
-function LightLook.pose(motion: LightMotion.Motion, t: number, vx: number?, vz: number?): CFrame
-	local x, y, z, pitch, yaw, roll = LightMotion.at(motion, t, vx, vz)
+-- The piece's place on the root at `t` seconds, on a character moving with `vx`, `vz` in its own frame, seen
+-- from `eye` in that frame.
+function LightLook.pose(motion: LightMotion.Motion, t: number, vx: number?, vz: number?, eye: Vector3?): CFrame
+	local x, y, z, pitch, yaw, roll = LightMotion.at(
+		motion,
+		t,
+		vx,
+		vz,
+		if eye then eye.X else nil,
+		if eye then eye.Y else nil,
+		if eye then eye.Z else nil
+	)
 	return CFrame.new(x, y, z) * CFrame.fromEulerAnglesYXZ(pitch, yaw, roll)
 end
 
@@ -168,6 +178,7 @@ function LightLook.halo(centre: BasePart, spec: CosmeticLights.Halo)
 	gui.Size = UDim2.fromScale(spec.size, spec.size)
 	gui.Enabled = spec.alpha < 1
 	gui:SetAttribute(FLASH, spec.flash)
+	gui:SetAttribute(UPRIGHT, spec.upright)
 	gui:SetAttribute(HALO, Vector3.new(spec.size, spec.alpha, spec.flare))
 	local image = Instance.new("ImageLabel")
 	image.Name = "Glow"
@@ -214,8 +225,8 @@ function LightLook.fadeTail(trail: Trail, shown: number)
 end
 
 -- The flare of a piece's glowing parts, of its halos and of the light at it or in its flame (LightMotion.glow; 0 = at
--- rest).
-function LightLook.glow(centre: Instance, amount: number)
+-- rest). `up` = how upright the piece stands (LightMotion.upright, whole unless given), for the halos that need it.
+function LightLook.glow(centre: Instance, amount: number, up: number?)
 	for _, child in centre:GetChildren() do
 		local rest = child:GetAttribute(REST)
 		if child:IsA("BasePart") and typeof(rest) == "Vector3" then
@@ -225,7 +236,13 @@ function LightLook.glow(centre: Instance, amount: number)
 			local image = child:FindFirstChildOfClass("ImageLabel")
 			if typeof(halo) == "Vector3" and image then
 				local flash = child:GetAttribute(FLASH) :: number?
-				local size, alpha = LightMotion.halo(halo.X, halo.Y, halo.Z, flash, amount)
+				local size, alpha = LightMotion.halo(
+					halo.X,
+					halo.Y,
+					halo.Z,
+					flash,
+					if child:GetAttribute(UPRIGHT) then amount * (up or 1) else amount
+				)
 				child.Enabled = alpha < 1
 				child.Size = UDim2.fromScale(size, size)
 				image.ImageTransparency = alpha

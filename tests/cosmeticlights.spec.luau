@@ -268,10 +268,160 @@ describe("LightMotion", function()
 		expect({ at(41), at(90), at(139) }).toEqual({ 1, 1, 1 })
 		expect(at(30) > 0.4 and at(30) < 0.6).toBe(true)
 		expect(LightMotion.across(0, 0, 0, 1, 0, 0)).toBe(0)
-		-- in the world a run counts: a piece that floats still leaves its ribbon along the run
-		local still: LightMotion.Motion = { kind = "hover", at = { 0, 0, 0 }, period = 4 }
-		expect(LightMotion.tailShown(still, 1, 0, -20, 0, 0, 30)).toBe(0)
-		expect(LightMotion.tailShown(still, 1, 0, -20, 30, 0, 0)).toBe(1)
+	end)
+
+	it("a ribbon that breaks off the flame's line is gone, and so is one that hardly moves", function()
+		local function bent(deg: number, long: number): number
+			local a = math.rad(deg)
+			return LightMotion.straight(0, 0, 1, math.sin(a) * long, 0, -math.cos(a) * long)
+		end
+		expect({ bent(0, 0.5), bent(15, 0.5), bent(25, 0.5), bent(90, 0.5), bent(180, 0.5) }).toEqual({ 1, 1, 0, 0, 0 })
+		expect({ bent(0, 0), bent(0, 0.2) }).toEqual({ 0, 0 })
+	end)
+
+	-- A character that runs as `run` says (studs per second in its frame at a time), wisp `piece` as the controller moves
+	-- it, frame by frame: the angle between the flame and the last half stud of the line its ribbon draws, how much of the
+	-- ribbon shows, and how far the flame turned since the last frame.
+	local function fly(piece: any, from: number, long: number, run: (number) -> (number, number)): { { number } }
+		local m, up = piece.motion, piece.tails[1].up
+		local out, path = {}, {}
+		local fx, fz = run(0)
+		local sx, sz, rx, rz, shown = fx, fz, 0, 0, 1
+		local lx, ly, lz
+		local px, py, pz
+		for u = 0, long, STEP do
+			local vx, vz = run(u)
+			fx, fz, sx, sz = LightMotion.settle(fx, fz, sx, sz, vx, vz, STEP)
+			rx, rz = rx + vx * STEP, rz + vz * STEP
+			local x, y, z, ax, ay, az = LightMotion.tip(m, from + u, up, fx, fz)
+			x, z = x + rx, z + rz
+			table.insert(path, { x, y, z })
+			local old = path[1]
+			for k = #path, 1, -1 do
+				old = path[k]
+				if math.sqrt((old[1] - x) ^ 2 + (old[2] - y) ^ 2 + (old[3] - z) ^ 2) > 0.5 then
+					break
+				end
+			end
+			local function angle(bx: number, by: number, bz: number): number
+				local size = math.sqrt(bx * bx + by * by + bz * bz)
+				return if size < 1e-3
+					then 0
+					else math.deg(math.acos(math.clamp((ax * bx + ay * by + az * bz) / size, -1, 1)))
+			end
+			px, py, pz = LightMotion.rope(x, y, z, px or x, py or y, pz or z)
+			if lx then
+				local want = LightMotion.straight(ax, ay, az, x - px, y - py, z - pz)
+				shown = LightMotion.show(shown, want, STEP)
+				table.insert(out, { angle(old[1] - x, old[2] - y, old[3] - z), shown, angle(lx, ly, lz), u, ay })
+			end
+			lx, ly, lz = ax, ay, az
+		end
+		return out
+	end
+	-- the wisp's own beat, the bend it leaves behind included
+	local function inBeat(piece: any, t: number): boolean
+		local beat = piece.motion.beat
+		local since = (t - beat.turn * beat.every) % (beat.every * beat.of)
+		return since < beat.hold + beat.catchUp + 0.7
+	end
+
+	it(
+		"a runner's flames and ribbons are one line: forwards, sideways, back and on the slant, at a walker's pace and over",
+		function()
+			for i, piece in (CosmeticLights.get("light_ogniki") :: any).pieces do
+				for deg = 0, 315, 45 do
+					for _, speed in { 14, 16, 22 } do
+						local vx, vz = speed * math.sin(math.rad(deg)), -speed * math.cos(math.rad(deg))
+						local worst, least = 0, 1
+						for _, f in
+							fly(piece, 0, 15, function()
+								return vx, vz
+							end)
+						do
+							if f[4] > 0.5 then
+								worst, least = math.max(worst, f[1]), math.min(least, f[2])
+							end
+						end
+						-- through the beats too: a wisp that flares on the run lies like the others
+						expect({ i, deg, speed, worst <= 10, least > 0.95 }).toEqual({ i, deg, speed, true, true })
+					end
+				end
+			end
+		end
+	)
+
+	it(
+		"round a standing character the ribbon goes on in the flame's line, and the beat burns upright without it",
+		function()
+			for i, piece in (CosmeticLights.get("light_ogniki") :: any).pieces do
+				local worst, least, top = 0, 1, 1
+				for _, f in
+					fly(piece, 0, 45, function()
+						return 0, 0
+					end)
+				do
+					if f[4] > 1 and not inBeat(piece, f[4]) then
+						worst, least = math.max(worst, f[1]), math.min(least, f[2])
+					elseif LightMotion.glow(piece.motion, f[4]) > 0.9 then
+						top = math.min(top, f[5])
+						expect({ i, f[2] < 0.15 }).toEqual({ i, true })
+					end
+				end
+				expect({ i, worst <= 15, least > 0.8, top > 0.9 }).toEqual({ i, true, true, true })
+			end
+		end
+	)
+
+	it("a flame is not seen end-on from the level of the character, and stands up for it softly", function()
+		for i, piece in (CosmeticLights.get("light_ogniki") :: any).pieces do
+			for deg = 0, 330, 30 do
+				local ex, ez = 30 * math.sin(math.rad(deg)), 30 * math.cos(math.rad(deg))
+				local lx, ly, lz
+				local on, all = 0, 0
+				for t = 0, 15, STEP do
+					local x, y, z, ax, ay, az = LightMotion.tip(piece.motion, t, 0, 0, 0, ex, 2, ez)
+					local dx, dy, dz = ex - x, 2 - y, ez - z
+					local cos = math.abs(ax * dx + ay * dy + az * dz) / math.sqrt(dx * dx + dy * dy + dz * dz)
+					all += 1
+					on += if cos > math.cos(math.rad(20)) then 1 else 0
+					if lx then
+						local turn = math.deg(math.acos(math.min(1, ax * lx + ay * ly + az * lz)))
+						expect({ i, deg, t, turn <= 17 }).toEqual({ i, deg, t, true })
+					end
+					lx, ly, lz = ax, ay, az
+				end
+				expect({ i, deg, on / all < 0.05 }).toEqual({ i, deg, true })
+			end
+		end
+	end)
+
+	it("a start and a stop swing the flame over without a throw, and no broken ribbon shows meanwhile", function()
+		for i, piece in (CosmeticLights.get("light_ogniki") :: any).pieces do
+			for deg = 0, 315, 45 do
+				for from = 0, 14, 2 do
+					local vx, vz = 16 * math.sin(math.rad(deg)), -16 * math.cos(math.rad(deg))
+					for _, f in
+						fly(piece, from, 3, function(u: number)
+							if u >= 0.5 and u < 1.75 then
+								return vx, vz
+							end
+							return 0, 0
+						end)
+					do
+						local since = if f[4] >= 1.75 then f[4] - 1.75 else f[4] - 0.5
+						local still = f[4] >= 1.75 and not inBeat(piece, from + f[4])
+						local seen = {
+							f[3] <= 17, -- at most this many degrees in a frame
+							since < 0.25 or f[1] <= 30 or f[2] < 0.5, -- a broken ribbon goes in a quarter of a second
+							since < 0.45 or f[4] >= 1.75 or f[1] <= 15, -- and a runner's is one line again
+							since < 1 or not still or f[1] <= 15,
+						}
+						expect({ i, deg, from, f[4], seen }).toEqual({ i, deg, from, f[4], { true, true, true, true } })
+					end
+				end
+			end
+		end
 	end)
 
 	it("a run never pushes the lantern far into the body, and trails it as before the other ways", function()
@@ -302,11 +452,14 @@ describe("LightMotion", function()
 		local piece = (CosmeticLights.get("light_ogniki") :: any).pieces[1]
 		local last = 0
 		for k, tail in piece.tails do
-			local px, py, pz = LightMotion.at(piece.motion, 4)
-			local ax, ay, az, bx, by, bz, shown = LightMotion.streak(piece.motion, tail.life, 4, k)
+			local px, py, pz, ux, uy, uz = LightMotion.tip(piece.motion, 4, tail.up)
+			local ax, ay, az, bx, by, bz, shown = LightMotion.streak(piece.motion, tail.life, 4, k, tail.up)
 			expect({ ax, ay, az }).toEqual({ px, py, pz })
 			local long = math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2)
 			expect(long > last and long < tail.most and shown == 1).toBe(true)
+			-- in the flame's line
+			local bend = math.deg(math.acos(((bx - ax) * ux + (by - ay) * uy + (bz - az) * uz) / long))
+			expect(bend <= 15).toBe(true)
 			last = long
 		end
 		local still: LightMotion.Motion = { kind = "hover", at = { 0, 0, 0 }, period = 4 }

@@ -4,7 +4,9 @@
 -- drift apart. Everything is in the frame of the character's root: x right, y up, z back (the front is -z), studs and
 -- degrees; `t` in seconds, any start.
 --   orbit : circles the body at `radius` (dir -1 the other way), `dip` studs lower in front of it (past the face);
---           `lean` tips it back along its path, `outward` turns it to face away from the body instead
+--           `outward` turns it to face away from the body. `reach` makes it a flame that flies: its tip, that many studs
+--           over its centre at rest, lies back on the way it really came, orbit and run together, `lift` degrees over it
+--           (LightMotion.axis); standing in its beat on a character who stands, it is upright
 --   hover : floats at `at`, up and down by `bob`, rocking by `sway` degrees
 --   swing : hangs `drop` studs under the point `at` (which floats like a hover) and swings by `angle` degrees
 -- `follow` = studs the piece is left behind at a full run, `tilt` = degrees it leans back then (a hanging piece trails);
@@ -41,8 +43,9 @@ export type Motion = {
 	height: number?,
 	dir: number?,
 	dip: number?,
-	lean: number?,
 	outward: boolean?,
+	reach: number?,
+	lift: number?,
 	-- hover, swing
 	at: { number }?,
 	yaw: number?,
@@ -54,7 +57,7 @@ export type Motion = {
 -- Studs per second at which `follow` and `tilt` are whole (a running character).
 LightMotion.RUN = 20
 local EASE = 0.25 -- seconds an orbiting piece takes to stop
-local DIP = 0.8 -- how far behind the shoulders' line (share of the radius) a piece starts to go down
+local DIP = math.pi / 2 -- how far behind the shoulders' line (radians of the circle) a piece starts to go down
 local TAU = math.pi * 2
 
 local function smooth(u: number): number
@@ -109,6 +112,11 @@ function LightMotion.halo(size: number, alpha: number, flare: number, flash: num
 	return size * math.max(0.1, 1 + flare * amount), math.clamp(alpha - (flash or 0.3) * amount, 0, 1)
 end
 
+-- How upright a piece stands, from the height of its unit axis (0..1: whole within about 25 degrees, nothing from 60).
+function LightMotion.upright(ay: number): number
+	return smooth((ay - 0.5) / 0.4)
+end
+
 -- What a piece at `x`, `z` keeps of a run (`mx`, `mz`, the whole run = 1; it is dragged to the opposite side): of the part
 -- that pushes it towards the body at most `limit` / `whole` (both ways together), of the rest all.
 local function drag(mx: number, mz: number, x: number, z: number, whole: number, limit: number?): (number, number)
@@ -121,36 +129,141 @@ local function drag(mx: number, mz: number, x: number, z: number, whole: number,
 	return if ix ~= 0 then mx * keep else mx, if iz ~= 0 then mz * keep else mz
 end
 
+-- The way of an orbiting piece on a standing character: its place at `t`, and its pace there (LightMotion.lag).
+local function circle(motion: Motion, t: number): (number, number, number, number)
+	local phase = motion.phase or 0
+	local late, pace = lag(motion.beat, t)
+	local r = motion.radius or 2
+	local a = TAU * (phase + (motion.dir or 1) * (t - late) / motion.period)
+	local s = math.sin(a)
+	local bob = (motion.bob or 0) * math.sin(TAU * (t / (motion.bobPeriod or motion.period) + phase))
+	-- wholly dipped from the shoulders' line forwards
+	return r * math.cos(a),
+		(motion.height or 0) + bob - (motion.dip or 0) * smooth((DIP - math.asin(s)) / DIP),
+		r * s,
+		pace
+end
+
+local function between(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number?
+	local size = math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz))
+	return if size < 1e-6 then nil else math.deg(math.acos(math.clamp((ax * bx + ay * by + az * bz) / size, -1, 1)))
+end
+
+-- How much of a ribbon that lies along `d` shows to an eye in the direction `e` (0..1). Seen end-on the engine folds it
+-- into a scribble over the piece, so it is gone within AXIS_NONE degrees of the camera's axis and whole from AXIS_FULL.
+LightMotion.AXIS_NONE = 20
+LightMotion.AXIS_FULL = 40
+function LightMotion.across(dx: number, dy: number, dz: number, ex: number, ey: number, ez: number): number
+	local angle = between(dx, dy, dz, ex, ey, ez)
+	if not angle then
+		return 0
+	end
+	return smooth(
+		(math.min(angle, 180 - angle) - LightMotion.AXIS_NONE) / (LightMotion.AXIS_FULL - LightMotion.AXIS_NONE)
+	)
+end
+
+-- The run counts wholly for the axis of a flying piece from this share of a full one.
+LightMotion.LIE = 0.68
+local BEND = 2.2 -- how much farther back than its tip a piece aims: its ribbon goes on round the circle
+local MOVING = 0.9 -- share of `reach` flown in the time an even pace takes for all of it, from which it lies wholly
+
+-- The lean (degrees towards x and z, 0 = upright) that lays a tip back along `x`, `y`, `z`, `lift` degrees over it; a way of
+-- fewer than `whole` studs over the ground is no slope, so the bob alone tips nothing.
+local function leanBack(x: number, y: number, z: number, lift: number, whole: number): (number, number)
+	local flat = math.sqrt(x * x + z * z)
+	if flat < 1e-6 then
+		return 0, 0
+	end
+	local tilt = math.max(0, 90 - lift - math.deg(math.atan2(y, math.max(flat, whole))))
+	return tilt * x / flat, tilt * z / flat
+end
+
+-- The way from the ember to the tip of a flying piece (`reach`), unit length. The tip lies where the piece was a moment
+-- ago, so the ribbon that starts there goes on in one line with it, on the circle too. Between standing and running it
+-- turns by the lean and not by the direction: an orbit against the run brings it over the upright, never through a jump.
+-- With the eye `ex`, `ey`, `ez` (in the root's frame) a flame that would be seen end-on, a disc of rings, stands up by
+-- RISE degrees; its ribbon is gone there anyway (LightMotion.across).
+LightMotion.RISE = 70
+local RISE_FROM, RISE_TO = 5, 55 -- degrees from the eye's line: all of it, none of it
+local RISE_LEVEL, RISE_EYE = 20, 36 -- degrees the eye is over the piece: all of it, none (it would rise into the line)
+function LightMotion.axis(
+	motion: Motion,
+	t: number,
+	vx: number,
+	vz: number,
+	ex: number?,
+	ey: number?,
+	ez: number?
+): (number, number, number)
+	local reach, lift = motion.reach or 0.5, motion.lift or 0
+	local x, y, z = circle(motion, t)
+	local cruise = TAU * (motion.radius or 2) / motion.period
+	local nx, _, nz = circle(motion, t - reach / cruise)
+	local lie = smooth(math.sqrt((nx - x) ^ 2 + (nz - z) ^ 2) / (MOVING * reach))
+	local bx, by, bz = circle(motion, t - BEND * reach / cruise)
+	local tx, tz = leanBack(bx - x, by - y, bz - z, lift, reach)
+	tx, tz = tx * lie, tz * lie
+	local run = math.sqrt(vx * vx + vz * vz)
+	local share = smooth(run / (LightMotion.LIE * LightMotion.RUN))
+	if share > 0 then
+		local ago = reach / (cruise + run)
+		bx, by, bz = circle(motion, t - ago)
+		-- a slow run against the circle would cancel it: the circle counts only beside a quicker one
+		local part = smooth(run / (3 * cruise))
+		local rx, rz = leanBack((bx - x) * part - vx * ago, by - y, (bz - z) * part - vz * ago, lift, reach / 2)
+		tx, tz = tx + (rx - tx) * share, tz + (rz - tz) * share
+	end
+	local tilt = math.sqrt(tx * tx + tz * tz)
+	if tilt < 1e-6 then
+		return 0, 1, 0
+	end
+	local s = math.sin(math.rad(tilt)) / tilt
+	if ex and ey and ez then
+		local off = between(tx * s, math.cos(math.rad(tilt)), tz * s, ex - x, ey - y, ez - z) or 90
+		local seen = smooth((math.min(off, 180 - off) - RISE_FROM) / (RISE_TO - RISE_FROM))
+		local high = math.deg(math.atan2(math.abs(ey - y), math.sqrt((ex - x) ^ 2 + (ez - z) ^ 2)))
+		local level = smooth((RISE_EYE - high) / (RISE_EYE - RISE_LEVEL))
+		local rise = math.min(1, LightMotion.RISE * (1 - seen) * level / tilt)
+		tx, tz, tilt = tx * (1 - rise), tz * (1 - rise), tilt * (1 - rise)
+		s = if tilt < 1e-6 then 0 else math.sin(math.rad(tilt)) / tilt
+	end
+	return tx * s, math.cos(math.rad(tilt)), tz * s
+end
+
 -- Where the piece is at `t` on a character moving with `vx`, `vz` studs per second in its own frame (0, 0 = standing):
--- its position (x, y, z) and its turn (pitch, yaw, roll in radians, applied yaw first).
+-- its position (x, y, z) and its turn (pitch, yaw, roll in radians, applied yaw first). The eye: LightMotion.axis.
 function LightMotion.at(
 	motion: Motion,
 	t: number,
 	vx: number?,
-	vz: number?
+	vz: number?,
+	ex: number?,
+	ey: number?,
+	ez: number?
 ): (number, number, number, number, number, number)
-	local phase = motion.phase or 0
-	local bob = (motion.bob or 0) * math.sin(TAU * (t / (motion.bobPeriod or motion.period) + phase))
 	local x, y, z, pitch, yaw, roll
+	local flies = motion.kind == "orbit" and motion.reach ~= nil
 	if motion.kind == "orbit" then
-		local late, pace = lag(motion.beat, t)
-		local dir = motion.dir or 1
-		local r = motion.radius or 2
-		local a = TAU * (phase + dir * (t - late) / motion.period)
-		local c, s = math.cos(a), math.sin(a)
-		x, z = r * c, r * s
-		-- wholly dipped from the shoulders' line forwards
-		y = (motion.height or 0) + bob - (motion.dip or 0) * smooth((DIP - s) / DIP)
-		if motion.outward then
-			pitch, yaw = 0, math.atan2(-c, -s)
+		x, y, z = circle(motion, t)
+		if flies then
+			-- the shortest turn from upright to its axis: no spin round itself
+			local ax, ay, az = LightMotion.axis(motion, t, vx or 0, vz or 0, ex, ey, ez)
+			local k = 1 / math.max(1e-3, 1 + ay)
+			pitch, yaw, roll =
+				math.asin(math.clamp(az, -1, 1)), math.atan2(-ax * az * k, 1 - az * az * k), math.atan2(-ax, ay)
+		elseif motion.outward then
+			pitch, yaw, roll = 0, math.atan2(-x, -z), 0
 		else
-			pitch, yaw = math.rad(motion.lean or 0) * math.min(pace, 1.6), math.atan2(dir * s, -dir * c)
+			local dir = (motion.dir or 1) / (motion.radius or 2)
+			pitch, yaw, roll = 0, math.atan2(dir * z, -dir * x), 0
 		end
-		roll = 0
 	else
+		local phase = motion.phase or 0
 		local at = motion.at or { 0, 0, 0 }
 		local wave = math.sin(TAU * (t / motion.period + phase))
-		x, y, z = at[1], at[2] + bob, at[3]
+		x, z = at[1], at[3]
+		y = at[2] + (motion.bob or 0) * math.sin(TAU * (t / (motion.bobPeriod or motion.period) + phase))
 		pitch, yaw, roll = 0, math.rad(motion.yaw or 0), 0
 		if motion.kind == "swing" then
 			-- a pendulum: a wide slow swing sideways and a smaller one forwards that never meets it in step
@@ -168,10 +281,19 @@ function LightMotion.at(
 	end
 	local follow, tilt = motion.follow or 0, math.rad(motion.tilt or 0)
 	local restX, restZ = x, z
-	local fx, fz = drag(mx, mz, restX, restZ, follow, motion.inward)
-	x -= fx * follow
-	z -= fz * follow
-	if tilt ~= 0 then
+	if flies then
+		-- never nearer to the body than its circle, else its flame would lie in the chest of a runner
+		local r = motion.radius or 2
+		local nx, nz = x / r, z / r
+		local inward = math.max(0, mx * nx + mz * nz)
+		x -= (mx - nx * inward) * follow
+		z -= (mz - nz * inward) * follow
+	else
+		local fx, fz = drag(mx, mz, restX, restZ, follow, motion.inward)
+		x -= fx * follow
+		z -= fz * follow
+	end
+	if tilt ~= 0 and not flies then
 		mx, mz = drag(mx, mz, restX, restZ, motion.tilt or 0, motion.inwardTilt)
 		-- the way of the run in the piece's own turn; the lower end of a hanging piece trails, the tip of a floating one
 		local cy, sy = math.cos(yaw), math.sin(yaw)
@@ -195,58 +317,113 @@ function LightMotion.at(
 	return x, y, z, pitch, yaw, roll
 end
 
--- The ribbon number `k` of a piece where none can be drawn (the preview): one long square from the piece back to where it
--- was a moment ago, turned to the camera by the caller. The first is the shorter one, so the two part like a torn end
--- on a bent way. Its new end, its old end and how much of it shows (0..1: nothing while the piece stands).
+-- The upward axis of a piece turned by `pitch`, `yaw`, `roll` (yaw first).
+function LightMotion.up(pitch: number, yaw: number, roll: number): (number, number, number)
+	local cr, sr, cp, sp = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch)
+	local cy, sy = math.cos(yaw), math.sin(yaw)
+	return cr * sp * sy - sr * cy, cr * cp, cr * sp * cy + sr * sy
+end
+
+-- The last ROPE studs of the line that a ribbon draws, as a rope behind its start `x`, `y`, `z`: where the other end `r`
+-- lies after the start came there.
+LightMotion.ROPE = 0.5
+function LightMotion.rope(x: number, y: number, z: number, rx: number, ry: number, rz: number): (number, number, number)
+	local dx, dy, dz = rx - x, ry - y, rz - z
+	local k = math.min(1, LightMotion.ROPE / math.max(1e-6, math.sqrt(dx * dx + dy * dy + dz * dz)))
+	return x + dx * k, y + dy * k, z + dz * k
+end
+
+-- How much of a ribbon shows behind a piece with the axis `a` when `w` is its newest piece, from the rope's end to the
+-- start (0..1): whole while the two go on in one line, gone from KINK_NONE degrees between them (a turn, a start, a stop,
+-- an upright flame) and where it is folded up.
+LightMotion.KINK_FULL = 19
+LightMotion.KINK_NONE = 25
+function LightMotion.straight(ax: number, ay: number, az: number, wx: number, wy: number, wz: number): number
+	local angle = between(ax, ay, az, -wx, -wy, -wz)
+	if not angle then
+		return 0
+	end
+	return smooth((LightMotion.KINK_NONE - angle) / (LightMotion.KINK_NONE - LightMotion.KINK_FULL))
+		* smooth(math.sqrt(wx * wx + wy * wy + wz * wz) * 2 / LightMotion.ROPE - 0.8)
+end
+
+-- One step of `dt` seconds of how much of a ribbon shows towards `want`: it goes quickly (a broken line is what one sees)
+-- and comes back softly, when the bend it was drawn with has been left behind.
+LightMotion.HIDE, LightMotion.SHOW = 25, 5 -- share per second
+function LightMotion.show(shown: number, want: number, dt: number): number
+	local rate = if want < shown then LightMotion.HIDE else LightMotion.SHOW
+	return shown + (want - shown) * (1 - math.exp(-rate * dt))
+end
+
+-- Where the ribbon of a piece starts, `up` studs along its axis, in the root's frame, and that axis.
+function LightMotion.tip(
+	motion: Motion,
+	t: number,
+	up: number,
+	vx: number?,
+	vz: number?,
+	ex: number?,
+	ey: number?,
+	ez: number?
+): (number, number, number, number, number, number)
+	local x, y, z, pitch, yaw, roll = LightMotion.at(motion, t, vx, vz, ex, ey, ez)
+	local ax, ay, az = LightMotion.up(pitch, yaw, roll)
+	return x + ax * up, y + ay * up, z + az * up, ax, ay, az
+end
+
+-- The ribbon number `k` of a piece where none can be drawn (the preview): one long square from the piece's tip (`up`)
+-- towards where that was a moment ago, turned to the camera by the caller. A square cannot bend with the circle, so it
+-- leaves the flame's own line by at most STREAK_BEND degrees; the first is the shorter and straighter one, so the two
+-- part like a torn end. Its new end, its old end and how much of it shows (0..1: nothing while the piece stands).
 LightMotion.STREAK = table.freeze({ 0.6, 0.95 }) -- the share of the ribbon's life each reaches back
+LightMotion.STREAK_BEND = table.freeze({ 4, 13 })
 LightMotion.STREAK_FULL = 0.6 -- studs of length from which a streak shows wholly
 function LightMotion.streak(
 	motion: Motion,
 	life: number,
 	t: number,
-	k: number
+	k: number,
+	up: number?,
+	ex: number?,
+	ey: number?,
+	ez: number?
 ): (number, number, number, number, number, number, number)
-	local ax, ay, az = LightMotion.at(motion, t)
-	local bx, by, bz = LightMotion.at(motion, t - life * (LightMotion.STREAK[k] or 1))
-	local long = math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2)
-	return ax, ay, az, bx, by, bz, smooth(long / LightMotion.STREAK_FULL)
-end
-
--- How much of a ribbon that lies along `d` shows to an eye in the direction `e` (0..1). Seen end-on the engine folds it
--- into a scribble over the piece, so it is gone within AXIS_NONE degrees of the camera's axis and whole from AXIS_FULL.
-LightMotion.AXIS_NONE = 20
-LightMotion.AXIS_FULL = 40
-function LightMotion.across(dx: number, dy: number, dz: number, ex: number, ey: number, ez: number): number
-	local size = math.sqrt((dx * dx + dy * dy + dz * dz) * (ex * ex + ey * ey + ez * ez))
-	if size < 1e-6 then
-		return 0
+	local high = up or 0
+	local x, y, z, ax, ay, az = LightMotion.tip(motion, t, high, 0, 0, ex, ey, ez)
+	local ox, oy, oz = LightMotion.tip(motion, t - life * (LightMotion.STREAK[k] or 1), high)
+	local px, py, pz =
+		LightMotion.tip(motion, t - LightMotion.ROPE * motion.period / (TAU * (motion.radius or 2)), high)
+	local dx, dy, dz = ox - x, oy - y, oz - z
+	local long = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local shown = smooth(long / LightMotion.STREAK_FULL) * LightMotion.straight(ax, ay, az, x - px, y - py, z - pz)
+	local angle, most = between(ax, ay, az, dx, dy, dz), LightMotion.STREAK_BEND[k] or 0
+	if angle and angle > most then
+		-- turned from the flame's line towards the way it came by `most` degrees, in the plane of the two
+		local along = (ax * dx + ay * dy + az * dz)
+		local sx, sy, sz = dx - ax * along, dy - ay * along, dz - az * along
+		local side = math.sqrt(sx * sx + sy * sy + sz * sz)
+		local c, s = math.cos(math.rad(most)) * long, if side > 1e-6 then math.sin(math.rad(most)) * long / side else 0
+		dx, dy, dz = ax * c + sx * s, ay * c + sy * s, az * c + sz * s
 	end
-	local angle = math.deg(math.acos(math.min(1, math.abs(dx * ex + dy * ey + dz * ez) / size)))
-	return smooth((angle - LightMotion.AXIS_NONE) / (LightMotion.AXIS_FULL - LightMotion.AXIS_NONE))
+	return x, y, z, x + dx, y + dy, z + dz, shown
 end
 
--- The same for the ribbon a piece really leaves in the world at `t` (the last WAY seconds of its path, `vx`, `vz` the
--- run in the root's frame), seen from the point `ex`, `ey`, `ez` of that frame.
-LightMotion.WAY = 0.35
-function LightMotion.tailShown(
-	motion: Motion,
-	t: number,
+-- One step of `dt` seconds of the run that a flying piece feels (`x`, `z`: what it felt, `sx`, `sz`: a middle value that
+-- goes ahead of it) towards the real one: from rest and back to rest it sets off softly, so a start, a stop or a turn
+-- swings the flame over instead of throwing it.
+LightMotion.SETTLE = 7
+function LightMotion.settle(
+	x: number,
+	z: number,
+	sx: number,
+	sz: number,
 	vx: number,
 	vz: number,
-	ex: number,
-	ey: number,
-	ez: number
-): number
-	local x, y, z = LightMotion.at(motion, t, vx, vz)
-	local ox, oy, oz = LightMotion.at(motion, t - LightMotion.WAY, vx, vz)
-	return LightMotion.across(
-		x - ox + vx * LightMotion.WAY,
-		y - oy,
-		z - oz + vz * LightMotion.WAY,
-		ex - x,
-		ey - y,
-		ez - z
-	)
+	dt: number
+): (number, number, number, number)
+	local k = 1 - math.exp(-LightMotion.SETTLE * dt)
+	sx, sz = sx + (vx - sx) * k, sz + (vz - sz) * k
+	return x + (sx - x) * k, z + (sz - z) * k, sx, sz
 end
 
 return table.freeze(LightMotion)

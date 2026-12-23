@@ -101,9 +101,33 @@ local function limitLights()
 	end
 end
 
-type Mover = { velocity: Vector3, phase: number, seen: number }
+-- `felt`, `ahead`: the run as a flying piece feels it (LightMotion.settle).
+type Mover = { velocity: Vector3, felt: Vector3, ahead: Vector3, phase: number, seen: number }
+-- The rope behind the start of a piece's ribbons in the world (LightMotion.rope) and how much of them shows.
+type Ribbon = { rope: Vector3, shown: number, seen: number }
+local ribbons: { [BasePart]: Ribbon } = setmetatable({}, { __mode = "k" }) :: any
 local movers: { [BasePart]: Mover } = setmetatable({}, { __mode = "k" }) :: any
 local glowing: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+-- How much of a piece's ribbons shows: from the line they really drew in the world, the turns of the character included,
+-- against the axis of the piece now.
+local function ribbonShown(centre: BasePart, cf: CFrame, up: number, eye: Vector3, dt: number, frame: number): number
+	local axis = cf.UpVector
+	local tip = cf.Position + axis * up
+	local ribbon = ribbons[centre]
+	if not ribbon or ribbon.seen ~= frame - 1 then
+		ribbons[centre] = { rope = tip, shown = 0, seen = frame }
+		return 0
+	end
+	local old = ribbon.rope
+	local rope = Vector3.new(LightMotion.rope(tip.X, tip.Y, tip.Z, old.X, old.Y, old.Z))
+	local way, to = tip - rope, eye - tip
+	local want = LightMotion.straight(axis.X, axis.Y, axis.Z, way.X, way.Y, way.Z)
+		* LightMotion.across(way.X, way.Y, way.Z, to.X, to.Y, to.Z)
+	local shown = LightMotion.show(ribbon.shown, want, dt)
+	ribbon.rope, ribbon.shown, ribbon.seen = rope, shown, frame
+	return shown
+end
 
 -- Moves the pieces of the worn lights near the camera for this frame (`frame` counts the frames).
 local function moveLights(dt: number, frame: number, low: boolean)
@@ -140,28 +164,33 @@ local function moveLights(dt: number, frame: number, low: boolean)
 				-- two players side by side never circle in step
 				local player = Players:GetPlayerFromCharacter(root.Parent :: Instance)
 				local phase = if player then (player.UserId % 97) * 1.7 else 0
-				local fresh: Mover = { velocity = v, phase = phase, seen = frame }
+				local fresh: Mover = { velocity = v, felt = v, ahead = v, phase = phase, seen = frame }
 				mover = fresh
 				movers[root] = fresh
 			else
 				mover.velocity = mover.velocity:Lerp(v, 1 - math.exp(-SETTLE * dt))
+				local felt, ahead = mover.felt, mover.ahead
+				local x, z, sx, sz = LightMotion.settle(felt.X, felt.Z, ahead.X, ahead.Z, v.X, v.Z, dt)
+				mover.felt, mover.ahead = Vector3.new(x, 0, z), Vector3.new(sx, 0, sz)
 				mover.seen = frame
 			end
 		end
 		local m = mover :: Mover
-		local t = now + m.phase;
-		(seat :: Weld).C0 = LightLook.pose(piece.motion, t, m.velocity.X, m.velocity.Z)
+		local t = now + m.phase
+		local run = if piece.motion.reach then m.felt else m.velocity
+		local pose = LightLook.pose(piece.motion, t, run.X, run.Z, root.CFrame:PointToObjectSpace(eye));
+		(seat :: Weld).C0 = pose
 		local glow = LightMotion.glow(piece.motion, t)
 		if glow ~= 0 or glowing[centre] ~= 0 then
 			glowing[centre] = glow
-			LightLook.glow(centre, glow)
+			LightLook.glow(centre, glow, LightMotion.upright(pose.UpVector.Y))
 		end
-		-- its ribbons: off on a weak device, faded out while it flies along the camera's axis
+		-- its ribbons: off on a weak device, faded out where they would break off the flame's line (a start, a stop, a turn
+		-- of the character, the upright flame) and while it flies along the camera's axis
 		if piece.tails then
-			local at = root.CFrame:PointToObjectSpace(eye)
 			local shown = if low
 				then 0
-				else LightMotion.tailShown(piece.motion, t, m.velocity.X, m.velocity.Z, at.X, at.Y, at.Z)
+				else ribbonShown(centre, root.CFrame * pose, piece.tails[1].up or 0, eye, dt, frame)
 			for _, tail in centre:GetChildren() do
 				if tail:IsA("Trail") then
 					if tail.Enabled == low then

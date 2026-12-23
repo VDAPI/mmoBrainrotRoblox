@@ -38,6 +38,7 @@ export type Part = {
 -- A soft light round a piece, always turned to the camera and lit by nothing: `size` studs across at rest, `toward` studs
 -- nearer to the camera than the piece's centre (below 0 = behind it) and `up` higher on the screen. At a full flare it
 -- grows by the share `flare` and its transparency falls by `flash` (0.3 unless given; `alpha` 1 = seen only in a flare).
+-- `upright` = it flares only as far as the piece stands upright (an image with a top beside a lying flame is a second one).
 export type Halo = {
 	texture: string,
 	size: number,
@@ -47,6 +48,7 @@ export type Halo = {
 	up: number?,
 	flare: number,
 	flash: number?,
+	upright: boolean?,
 }
 
 -- `taper` = the width at its old end (share of `width`), `most` = its greatest length in studs, `up` = how high in the
@@ -99,8 +101,9 @@ CosmeticLights.HALO_DISTANCE = 120 -- studs from the camera beyond which a halo 
 -- thin lick. All flat Neon (Glass takes highlights and reads as gel), and all of it lighter than the grass and a night
 -- sky: a darker flame reads as a separate leaf behind a light bulb, in grey too. Its dark edge (what shows it on a white
 -- robe) is only the soft halo behind it, never a solid (a see-through ball reads as a hard shell); in front a warm one
--- keeps the ember the brightest spot. Flying, the flame lies back along its way with a soft ribbon and a torn one behind
--- the lick; standing in its beat, it burns upright, with a torn tongue of flame that shows only then.
+-- keeps the ember the brightest spot. Flying, on its circle or with a runner, the flame lies back along its way and a soft
+-- ribbon and a torn one go on from the lick in the same line; standing in its beat, it burns upright, with a torn tongue of
+-- flame that shows only then.
 local function wisp(motion: LightMotion.Motion): Piece
 	return {
 		parts = {
@@ -133,11 +136,11 @@ local function wisp(motion: LightMotion.Motion): Piece
 			},
 			{
 				shape = "ball",
-				size = { 0.2, 1, 0.2 },
+				size = { 0.14, 1, 0.14 },
 				material = "Neon",
-				color = "#A0B070",
+				color = "#ACB475",
 				alpha = 0.4,
-				at = { 0, 0.45, 0.03 },
+				at = { 0, 0.38, 0.03 },
 				turn = { 3, 0, -2 },
 				glow = 0.3,
 			},
@@ -153,29 +156,30 @@ local function wisp(motion: LightMotion.Motion): Piece
 				up = 0.3,
 				flare = 0.25,
 				flash = 0.75,
+				upright = true,
 			},
 			{ texture = "glow", size = 0.8, color = "#FFE3A0", alpha = 0.1, toward = 0.45, flare = 0.8, flash = 0.3 },
 		},
 		tails = {
 			{
 				life = 0.85,
-				up = 0.52,
-				width = 0.3,
+				up = 0.3,
+				width = 0.25,
 				taper = 0.15,
 				most = 2.3,
 				texture = "trailSoft",
-				color = "#8A9C62",
+				color = "#A9B87C",
 				alpha = 0.1,
 			},
 			{
 				life = 0.95,
-				up = 0.52,
-				width = 0.34,
+				up = 0.3,
+				width = 0.28,
 				taper = 0.7,
 				most = 2.6,
 				texture = "trailStreak",
 				color = "#A9B87C",
-				alpha = 0.2,
+				alpha = 0.1,
 			},
 		},
 		motion = motion,
@@ -196,9 +200,9 @@ local LIGHTS: { [string]: Light } = {
 				phase = 0,
 				bob = 0.16,
 				bobPeriod = 2.6,
-				lean = 50,
+				reach = 0.5,
+				lift = 7,
 				follow = 0.5,
-				tilt = 20,
 				beat = { every = 5, of = 3, turn = 0, hold = 0.95, catchUp = 1.5, glow = 1 },
 			}),
 			wisp({
@@ -206,27 +210,27 @@ local LIGHTS: { [string]: Light } = {
 				radius = 1.95,
 				height = -0.55,
 				period = 5.8,
-				phase = 0.65,
+				phase = 0.75,
 				dir = -1,
 				bob = 0.2,
 				bobPeriod = 3.1,
-				lean = 52,
+				reach = 0.5,
+				lift = 7,
 				follow = 0.4,
-				tilt = 20,
 				beat = { every = 5, of = 3, turn = 1, hold = 0.95, catchUp = 1.5, glow = 1 },
 			}),
 			wisp({
 				kind = "orbit",
 				radius = 2.4,
-				height = 1.75,
+				height = 1.62,
 				period = 9.2,
 				phase = 0.2,
-				dip = 1.4,
+				dip = 1.25,
 				bob = 0.12,
 				bobPeriod = 2.2,
-				lean = 48,
+				reach = 0.5,
+				lift = 7,
 				follow = 0.6,
-				tilt = 20,
 				beat = { every = 5, of = 3, turn = 2, hold = 0.95, catchUp = 1.5, glow = 1 },
 			}),
 		},
