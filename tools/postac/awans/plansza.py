@@ -125,10 +125,13 @@ def fit(img, w):
 
 
 def main():
+    """PREFIX names the version, so an earlier one's sheets stay beside it."""
     frames, plates, out = sys.argv[1:4]
+    pre = os.environ.get("PREFIX", "")
     os.makedirs(out, exist_ok=True)
     only = sys.argv[4].split(",") if len(sys.argv) > 4 else None
     night, day, room = (Plate(f"{plates}/{n}.npz") for n in ("noc_awans", "dzien_awans", "garderoba_awans"))
+    subprocess.run(["lune", "run", "tools/postac/awans/klatki.luau", f"{frames}/now", "all", "-", "now"], check=True)
     ids = [i for i in OLD if not only or i in only]
     boards = {k: [] for k in ("wszystkie", "garderoba", "dzien", "przed_wgraniem", "telefon", "ikony")}
     for id_ in ids:
@@ -139,7 +142,7 @@ def main():
         now = Scene(path)
         shots = [now.draw(night, i) for i in range(6)]
         title = f"{name}   ({id_}, układ „{d['style']}”, {d['seconds']} s)"
-        sheet([(fit(s, 400), f"{t:.2f} s  {says(t)}") for s, t in zip(shots, d["times"])], 6, f"{out}/{id_}_1_klatki.png", title)
+        sheet([(fit(s, 400), f"{t:.2f} s  {says(t)}") for s, t in zip(shots, d["times"])], 6, f"{out}/{pre}{id_}_1_klatki.png", title)
         was = f"{frames}/old_{id_}.json"
         json.dump(old(d), open(was, "w"))
         o = Scene(was)
@@ -151,27 +154,27 @@ def main():
         f = fit(front, w)
         box.paste(f, (0, (h - f.height) // 2))
         cells.append((box, f"PO {d['peak']:.2f} s, garderoba"))
-        sheet(cells, 5, f"{out}/{id_}_2_przed_po.png", f"{name}: przed i po")
+        sheet(cells, 5, f"{out}/{pre}{id_}_2_przed_po.png", f"{name}: przed i po")
         boards["wszystkie"].append((fit(shots[3], 340), name))
         boards["garderoba"].append((fit(front, 340), name))
         boards["dzien"].append((fit(light, 340), name))
-        boards["przed_wgraniem"].append((fit(Scene(path, stand=True).draw(night, 3), 340), name))
+        boards["przed_wgraniem"].append((fit(Scene(f"{frames}/now/{id_}.json", stand=True).draw(night, 3), 340), name))
         boards["telefon"].append((fit(Scene(path, reduced=True).draw(night, 3), 340), name))
         if id_ in ICON:
             after, middle, across = ICON[id_]
             subprocess.run(["lune", "run", "tools/postac/awans/klatki.luau", f"{frames}/icon", id_, f"{d['peak'] + after}"],
                            check=True)
             small = Scene(f"{frames}/icon/{id_}.json").draw(Tile(*d["look"], middle, across), 0)
-            small.save(f"{out}/{id_}_ikona.png")
+            small.save(f"{out}/{pre}{id_}_ikona.png")
             boards["ikony"].append((fit(small, 200), name))
     if only:
         return
-    sheet(boards["wszystkie"], 6, f"{out}/00_wszystkie_style.png", "Wszystkie style awansu w kulminacji (kamera gracza, noc)")
-    sheet(boards["dzien"], 6, f"{out}/01_wszystkie_dzien.png", "Te same style w dzień")
-    sheet(boards["garderoba"], 6, f"{out}/02_podglad_garderoba.png", "Podgląd w garderobie w tej samej chwili")
-    sheet(boards["telefon"], 6, f"{out}/03_telefon_i_inni_gracze.png", "Wersja lżejsza: telefon, niska jakość, inni gracze")
-    sheet(boards["przed_wgraniem"], 6, f"{out}/04_przed_wgraniem_tekstur.png", "Do czasu wgrania tekstur i bryły (zastępniki)")
-    sheet(boards["ikony"], 8, f"{out}/05_ikony.png", "Ikony kafelków")
+    sheet(boards["wszystkie"], 6, f"{out}/{pre}00_wszystkie_style.png", "Wszystkie style awansu w kulminacji (kamera gracza, noc)")
+    sheet(boards["dzien"], 6, f"{out}/{pre}01_wszystkie_dzien.png", "Te same style w dzień")
+    sheet(boards["garderoba"], 6, f"{out}/{pre}02_podglad_garderoba.png", "Podgląd w garderobie w tej samej chwili")
+    sheet(boards["telefon"], 6, f"{out}/{pre}03_telefon_i_inni_gracze.png", "Wersja lżejsza: telefon, niska jakość, inni gracze")
+    sheet(boards["przed_wgraniem"], 6, f"{out}/{pre}04_przed_wgraniem_tekstur.png", "Do czasu wgrania tekstur i bryły (zastępniki)")
+    sheet(boards["ikony"], 8, f"{out}/{pre}05_ikony.png", "Ikony kafelków")
 
 
 if __name__ == "__main__":

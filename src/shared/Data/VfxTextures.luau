@@ -331,7 +331,6 @@ local list: { [string]: Texture } = {
 		h = 256,
 		kind = "particle",
 		emission = 0,
-		stand = "leaf",
 	}),
 	leafOne = t({
 		id = "rbxassetid://126794756242595",
@@ -349,7 +348,6 @@ local list: { [string]: Texture } = {
 		h = 256,
 		kind = "particle",
 		emission = 1,
-		stand = "glow",
 	}),
 	laurel = t({
 		id = "rbxassetid://125045884758304",
@@ -485,6 +483,34 @@ local list: { [string]: Texture } = {
 		stand = "glow",
 		painted = true,
 	}),
+	fireTongue = t({
+		id = "",
+		file = "fire_tongue.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 0,
+		stand = "flame",
+	}),
+	corona = t({
+		id = "",
+		file = "corona.png",
+		w = 512,
+		h = 512,
+		kind = "beam",
+		emission = 0,
+		stand = "swirl",
+	}),
+	flowerPetal = t({
+		id = "",
+		file = "flower_petal.png",
+		w = 256,
+		h = 512,
+		kind = "particle",
+		emission = 0,
+		stand = "petal",
+		painted = true,
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -539,6 +565,9 @@ local ORDER = {
 	"moonHalf",
 	"moonFull",
 	"wolfHowl",
+	"fireTongue",
+	"corona",
+	"flowerPetal",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

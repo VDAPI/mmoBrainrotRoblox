@@ -49,7 +49,7 @@ describe("LevelUpScene", function()
 
 	it("lasts 1.8-2.5 s with its climax inside, the light within the limits, known textures and meshes", function()
 		for _, entry in looks do
-			local s = LevelUpScene.build(entry.look)
+			local s = LevelUpScene.build(entry.look, true)
 			local fine = s.seconds >= 1.8 and s.seconds <= 2.5 and s.peak > 0.5 and s.peak < s.seconds - 0.5
 			fine = fine
 				and s.light.range <= LevelUpScene.LIGHT.range
@@ -88,7 +88,7 @@ describe("LevelUpScene", function()
 
 	it("keeps the budget, whole and reduced", function()
 		for _, entry in looks do
-			local s = LevelUpScene.build(entry.look)
+			local s = LevelUpScene.build(entry.look, true)
 			for _, reduced in { false, true } do
 				local budget: { [string]: number } = if reduced
 					then LevelUpScene.BUDGET.reduced
@@ -104,9 +104,35 @@ describe("LevelUpScene", function()
 		end
 	end)
 
+	it("a style without its pictures plays the effect of before, and its own scene once they are uploaded", function()
+		for style, needs in LevelUpScene.NEEDS do
+			expect(LevelUpScene.has(style)).toBe(true)
+			local look = { style = style, color = "#D8E0F8", color2 = "#8A7AC8" }
+			local ready = true
+			for _, key in needs.pictures do
+				local entry = VfxTextures.get(key)
+				ready = ready and entry ~= nil and entry.id ~= ""
+			end
+			local s = LevelUpScene.build(look)
+			expect(s.style).toBe(if ready then style else needs.before)
+			expect(LevelUpScene.build(look, true).style).toBe(style)
+			for i, a in s.actors do
+				if a.pose then
+					local _, _, _, _, _, _, _, _, _, seen = a.pose(s.seconds)
+					if seen > 0.06 then
+						error(`{style} actor {i} of before is cut off at the end`)
+					end
+				end
+				if a.texture and not VfxTextures.idOf(a.texture) then
+					error(`{style}: {a.texture} of before is not uploaded`)
+				end
+			end
+		end
+	end)
+
 	it("every actor moves within the room of the view, starts and ends hidden, and is seen in between", function()
 		for _, entry in looks do
-			local s = LevelUpScene.build(entry.look)
+			local s = LevelUpScene.build(entry.look, true)
 			for i, a in s.actors do
 				local most = 0
 				local pose, node = a.pose, a.node
@@ -153,7 +179,7 @@ describe("LevelUpScene", function()
 	it("nothing big stands before the figure for more than half a second", function()
 		-- the figure from the camera: x within 1, y 0.5 to 6; a picture or a solid nearer than its back hides it
 		for _, entry in looks do
-			local s = LevelUpScene.build(entry.look)
+			local s = LevelUpScene.build(entry.look, true)
 			local hidden = 0
 			for t = 0, s.seconds, STEP do
 				local covered = false

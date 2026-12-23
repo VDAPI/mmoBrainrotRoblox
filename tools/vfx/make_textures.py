@@ -47,6 +47,9 @@ from vfx_draw import (  # noqa: E402
 from levelup_textures import (  # noqa: E402
     draw_aurora,
     draw_band_soft,
+    draw_corona,
+    draw_fire_tongue,
+    draw_flower_petal,
     draw_frost_star,
     draw_moon_crescent,
     draw_moon_full,
@@ -1383,6 +1386,9 @@ TEXTURES = [
     ("moonHalf", "moon_half.png", 512, 512, "particle", None, None, False, draw_moon_half),
     ("moonFull", "moon_full.png", 512, 512, "particle", None, None, False, draw_moon_full),
     ("wolfHowl", "wolf_howl.png", 512, 512, "particle", None, None, False, draw_wolf_howl),
+    ("fireTongue", "fire_tongue.png", 256, 256, "particle", None, None, False, draw_fire_tongue),
+    ("corona", "corona.png", 512, 512, "beam", None, None, False, draw_corona),
+    ("flowerPetal", "flower_petal.png", 256, 512, "particle", None, None, False, draw_flower_petal),
 ]
 
 

@@ -551,6 +551,39 @@
       "frames": null,
       "hash": "17e511969da66eac",
       "custom": false
+    },
+    {
+      "key": "fireTongue",
+      "file": "fire_tongue.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "dc48349971911856",
+      "custom": false
+    },
+    {
+      "key": "corona",
+      "file": "corona.png",
+      "w": 512,
+      "h": 512,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "d2cf3eda30587eba",
+      "custom": false
+    },
+    {
+      "key": "flowerPetal",
+      "file": "flower_petal.png",
+      "w": 256,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "148204dd2b00657b",
+      "custom": false
     }
   ]
 }

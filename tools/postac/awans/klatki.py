@@ -85,7 +85,7 @@ def turn(pitch, yaw, roll):
 
 
 def ball():
-    pts, faces, n, m = [], [], 14, 8
+    pts, faces, n, m = [], [], 36, 18
     for j in range(m + 1):
         for i in range(n):
             a, b = i / n * math.tau, j / m * math.pi
@@ -188,7 +188,7 @@ class Scene:
         out, base = [], rgb(a["color"])
         for face in faces:
             q = [world[i] for i in face]
-            n = np.cross(q[1] - q[0], q[2] - q[0])
+            n = np.cross(q[1] - q[0], q[2] - q[0]) if len(q) != 4 else np.cross(q[2] - q[0], q[3] - q[1])  # a ball's pole
             size = np.linalg.norm(n)
             if size < 1e-9:
                 continue
@@ -219,25 +219,30 @@ class Scene:
         x, y, z, _, yaw, roll, sx, sy, _, seen = f
         if seen <= 0.004 or sx < 0.02:
             return []
-        col = [self.tint(rgb(a["color"]))] * 4
+        c1, c2 = rgb(a["color"]), rgb(a.get("color2") or a["color"])
+        if self.view and a.get("color2"):  # a decal has one colour
+            c1 = c2 = lin(srgb(c1) * 0.65 + srgb(c2) * 0.35)
+        col = [self.tint(c1)] * 2 + [self.tint(c2)] * 2
         if a["kind"] == "flat":
             R, h = turn(0, yaw, 0), sx / 2
             q = [self.p.place(R @ np.array(p) + (x, y, z)) for p in ((-h, 0, h), (h, 0, h), (h, 0, -h), (-h, 0, -h))]
             return self.quad(q, ((0, 1), (1, 1), (1, 0), (0, 0)), self.file(a["texture"]), col, [seen] * 4, 0.0, 1e5)
-        return self.board(self.p.place((x, y, z)), sx, sy, roll, self.file(a["texture"]), col[0], seen, 0.0)
+        return self.board(self.p.place((x, y, z)), sx, sy, roll, self.file(a["texture"]), col, seen, 0.0)
 
     def board(self, at, sx, sy, roll, file, color, seen, emission):
         right, up = self.p.world[:3, 0], self.p.world[:3, 1]
         c, s = math.cos(roll), math.sin(roll)
         X, Y = (right * c + up * s) * sx / 2, (up * c - right * s) * sy / 2
         q = [at - X - Y, at + X - Y, at + X + Y, at - X + Y]
-        return self.quad(q, ((0, 1), (1, 1), (1, 0), (0, 0)), file, [color] * 4, [seen] * 4, emission, self.far(at))
+        return self.quad(q, ((0, 1), (1, 1), (1, 0), (0, 0)), file, color if isinstance(color, list) else [color] * 4, [seen] * 4, emission, self.far(at))
 
     def band(self, a, nodes):
         c1, c2 = rgb(a["color"]), rgb(a.get("color2") or a["color"])
         n, fine = len(nodes) - 1, self.d["fine"]
         pts = [self.p.place(k[:3]) for k in nodes]
         file = self.file(a["texture"]) if a.get("texture") else None
+        if self.view and not file:
+            return self.plates(a, nodes, pts)
         out, rows = [], []
         for i, k in enumerate(nodes):
             along = pts[min(n, i + 1)] - pts[max(0, i - 1)]
@@ -259,6 +264,34 @@ class Scene:
             a0, a1 = self.tint(c1 + (c2 - c1) * i / n), self.tint(c1 + (c2 - c1) * (i + 1) / n)
             em = 0.0 if self.view else a.get("emission", 0.4)
             out += self.quad(q, uv, file, [a0, a1, a1, a0], [s0, s1, s1, s0], em, self.far((pts[i] + pts[i + 1]) / 2))
+        return out
+
+    def plates(self, a, nodes, pts):
+        """An untextured band in a viewport: plates of one width and colour, its pointed end two wedges."""
+        count, fine = a.get("count") or 1, self.d["fine"]
+        n = count if count == 1 or a.get("sharp") else count * 3
+        c1, c2, out = srgb(rgb(a["color"])), srgb(rgb(a.get("color2") or a["color"])), []
+        at = lambda u: (sum(np.array(nodes[min(len(nodes) - 1, int(u * count * fine) + k)]) * f for k, f in
+                            ((0, 1 - u * count * fine % 1), (1, u * count * fine % 1))))
+        for i in range(n):
+            p, q = at(i / n), at((i + 1) / n)
+            A, B = self.p.place(p[:3]), self.p.place(q[:3])
+            along, seen = B - A, (p[4] + q[4]) / 2
+            if seen <= 0.004 or np.linalg.norm(along) < 1e-3:
+                continue
+            w = self.p.axes @ p[5:8]
+            side = w if np.linalg.norm(w) > 0.01 else np.cross(along, self.p.eye - (A + B) / 2)
+            side = side - along * (side @ along) / (along @ along)
+            side = side / (np.linalg.norm(side) + 1e-9)
+            far = self.far((A + B) / 2)
+            tone = lambda u: lin(c1 + (c2 - c1) * u)
+            if a.get("point") and i == n - 1:
+                for s, u in ((1, 0.2), (-1, 0.75)):
+                    out.append((far, [A, A + side * s * p[3] / 2, B], None, None, [tone(u)] * 3, [seen] * 3, 0.0))
+            else:
+                half = side * (p[3] + q[3]) / 4
+                out += self.quad([A - half, B - half, B + half, A + half], ((0, 1), (1, 1), (1, 0), (0, 0)), None,
+                                 [tone((i + 0.5) / n)] * 4, [seen] * 4, 0.0, far)
         return out
 
     def burst(self, b, index):

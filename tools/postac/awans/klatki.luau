@@ -1,7 +1,8 @@
 --!strict
 -- The level-up scenes at given moments as JSON for klatki.py: the very functions the game draws (Logic/LevelUpScene).
 -- Run from the repo root:
---   lune run tools/postac/awans/klatki.luau OUT_DIR [ID,ID|all] [SECONDS,SECONDS]
+--   lune run tools/postac/awans/klatki.luau OUT_DIR [ID,ID|all] [SECONDS,SECONDS|-] [now]
+-- `now`: the scenes as the game plays them today, before the uploads (LevelUpScene.NEEDS, stand-ins).
 -- Without moments: six over the scene, the fourth at its climax. FINE cuts of a band stand between two of its beams.
 
 local fs = require("@lune/fs")
@@ -14,20 +15,24 @@ local LevelUpScene = require("../../../src/shared/Logic/LevelUpScene")
 local VfxTextures = require("../../../src/shared/Data/VfxTextures")
 local pl = require("../../../src/shared/Data/Localization/pl")
 
-local FINE = 5
+local FINE = 10
 local out = process.args[1]
 local wanted = process.args[2] or "all"
+local today = process.args[4] == "now"
 
 local function dump(id: string, def: any)
 	local look = CosmeticRules.levelUpStyle(def)
-	local scene = LevelUpScene.build(look)
+	local scene = LevelUpScene.build(look, not today)
 	local times: { number } = {}
-	if process.args[3] then
+	if process.args[3] and process.args[3] ~= "-" then
 		for _, text in string.split(process.args[3], ",") do
 			table.insert(times, tonumber(text) :: number)
 		end
 	else
 		local p, s = scene.peak, scene.seconds
+		if p < 0.5 then
+			p = 0.5 -- the effect of before has no climax: its middle
+		end
 		times = { 0.28 * p, 0.55 * p, 0.8 * p, p, p + 0.42 * (s - p), p + 0.76 * (s - p) }
 	end
 	local actors, files = {}, {}
@@ -65,6 +70,8 @@ local function dump(id: string, def: any)
 			color2 = a.color2,
 			emission = a.emission,
 			count = a.count,
+			point = a.point,
+			sharp = a.sharp,
 			extra = a.extra,
 			frames = frames,
 		})

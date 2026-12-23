@@ -293,3 +293,117 @@ def draw_wolf_howl(key, w, h):
     # outside the shape the halo is light, not the coat's dark
     grey = Image.composite(grey, Image.new("L", (w, h), 215), small.point(lambda v: min(255, v * 2)))
     return Image.merge("RGBA", (grey, grey, grey.point(lambda v: min(255, int(v * 1.06 + 6))), alpha))
+
+
+# --- fire, the eclipse's crown and the flower (v2) ----------------------------------------------------------------------
+def draw_fire_tongue(key, w, h):
+    """A tongue of fire in three tones: a bright heart, a middle, a dark sharp edge; two licks at its sides. It stands where
+    `flame` does in its picture, so the one can stand in for the other."""
+    rng = rng_for(key)
+    n = noise_sampler(value_noise(rng, w, h, 5, 3), w, h)
+    # where it is rooted, how high, how wide, which way it bends
+    tongues = [(0.0, 0.90, 0.25, 0.055, 7.0), (-0.06, 0.6, 0.2, -0.075, 5.0), (0.07, 0.47, 0.2, 0.06, 5.5)]
+
+    def fn(x, y):
+        u, up = x / w - 0.5, (0.945 - y / h)
+        best = -1.0
+        for root, tall, wide, bend, freq in tongues:
+            t = up / tall
+            if not 0 < t < 1:
+                continue
+            half = wide * (1 - t) ** 0.8 * 1.12 * math.sin(math.pi / 2 * min(1, (t + 0.002) / 0.24)) ** 0.6
+            mid = root + bend * math.sin(t * freq) * t ** 0.7 + 0.1 * root * t
+            best = max(best, 1 - abs(u - mid) / max(0.004, half))
+        if best <= 0:
+            return 0.0, 0.0
+        f = best + (n(x, y) - 0.5) * 0.22
+        alpha = smoothstep(0.02, 0.14, f)
+        low = 1 - clamp01(up / 0.75)
+        v = 0.5 + 0.24 * smoothstep(0.24, 0.32, f) + 0.26 * smoothstep(0.62 - 0.14 * low, 0.74 - 0.14 * low, f)
+        return v, alpha
+
+    return two(w, h, fn)
+
+
+def two(w, h, fn):
+    """A grey picture from fn(x, y) -> (value, alpha), drawn at twice its size."""
+    grey, alpha = Image.new("L", (2 * w, 2 * h)), Image.new("L", (2 * w, 2 * h))
+    a, b = grey.load(), alpha.load()
+    for j in range(2 * h):
+        for i in range(2 * w):
+            v, k = fn((i + 0.5) / 2, (j + 0.5) / 2)
+            a[i, j], b[i, j] = int(255 * clamp01(v)), int(255 * clamp01(k))
+    grey, alpha = (m.resize((w, h), Image.Resampling.BOX) for m in (grey, alpha))
+    # the colour runs on under the clear edge, so no dark seam shows when the picture is drawn small
+    solid = alpha.point(lambda v: 255 if v > 8 else 0)
+    spread = blur(Image.composite(grey, Image.new("L", (w, h), 140), solid), 2)
+    grey = Image.composite(grey, spread, solid)
+    return Image.merge("RGBA", (grey, grey, grey, alpha))
+
+
+def draw_corona(key, w, h):
+    """The fire round an eclipsed moon: an uneven crown bent one way, three long tongues in it, its middle empty."""
+    rng = rng_for(key)
+    waves = [(n, rng.uniform(0, TAU), rng.uniform(0.7, 1)) for n in (3, 5, 8, 13, 21)]
+    fine = [(n, rng.uniform(0, TAU)) for n in (34, 47, 61)]
+    long = [(0.5, 0.235, 0.3), (2.45, 0.27, 0.27), (4.35, 0.19, 0.24)]  # where, how far out, how wide
+
+    def fn(x, y):
+        dx, dy = x / w - 0.5, 0.5 - y / h
+        r = math.hypot(dx, dy)
+        base = 0.178
+        if r < base - 0.03 or r > 0.485:
+            return 0.0, 0.0
+        out = max(0, r - base)
+        a = math.atan2(dx, dy) + 3.0 * out  # bent as it goes out
+        reach = 0.045 + 0.03 * sum(k * math.sin(n * a + p) for n, p, k in waves) / 2 * 1.6
+        reach = max(0.018, reach)
+        for at, far, wide in long:
+            d = abs((a - at + math.pi) % TAU - math.pi) / wide
+            if d < 1:
+                reach = max(reach, 0.04 + far * (1 - d) ** 1.6)
+        q = out / reach
+        thread = sum(math.sin(n * a + p) for n, p in fine) / 3
+        alpha = (1 - smoothstep(0.72, 1.0, q)) * smoothstep(base - 0.03, base - 0.01, r)
+        v = 1.0 - 0.42 * smoothstep(0.1, 0.95, q) + 0.1 * thread * smoothstep(0.1, 0.5, q)
+        return v, alpha
+
+    return two(w, h, fn)
+
+
+def draw_flower_petal(key, w, h):
+    """A pointed petal in its own colours: a burnt orange foot, a pale gold point, veins, a thin bright rim. Its foot is at
+    the bottom."""
+    _ = rng_for(key)
+    foot, tip, vein = (0xC8, 0x64, 0x1E), (0xFF, 0xD9, 0x8A), (0x8E, 0x3A, 0x10)
+
+    def half(t):
+        return 0.44 * math.sin(math.pi * clamp01(t) ** 0.86) ** 0.82 * (1 - 0.35 * smoothstep(0.62, 1.0, t))
+
+    W, H = 2 * w, 2 * h
+    out = Image.new("RGBA", (W, H))
+    px = out.load()
+    for j in range(H):
+        t = (0.965 - (j + 0.5) / H) / 0.93
+        wide = half(t) if 0 < t < 1 else 0
+        for i in range(W):
+            x = (i + 0.5) / W - 0.5 - 0.012 * math.sin(3 * t)
+            s = x / wide if wide > 1e-4 else 9
+            shown = 1 - smoothstep(0.95, 1.0, abs(s)) if wide > 1e-4 else 0
+            c = [foot[k] + (tip[k] - foot[k]) * smoothstep(0.02, 0.92, t) for k in range(3)]
+            # veins run from the foot to the point, side by side; the middle one is the strongest
+            dark = 0.75 * math.exp(-((s / 0.05) ** 2)) * (1 - smoothstep(0.75, 0.95, t))
+            for at, k in ((0.3, 0.45), (0.56, 0.4), (0.78, 0.3)):
+                dark = max(dark, k * math.exp(-(((abs(s) - at) / 0.035) ** 2)) * smoothstep(0.05, 0.25, t) * (1 - smoothstep(0.6, 0.9, t)))
+            shade = 1 - 0.2 * smoothstep(0.55, 0.92, abs(s)) + 0.06 * (1 - abs(min(1, abs(s) - 0.18)))
+            rim = smoothstep(0.88, 0.96, abs(s)) * smoothstep(0.2, 0.5, t)
+            c = [(c[k] + (vein[k] - c[k]) * dark) * shade for k in range(3)]
+            c = [c[k] + ((0xFF, 0xF0, 0xC8)[k] - c[k]) * 0.75 * rim for k in range(3)]
+            px[i, j] = (*(int(max(0, min(255, v))) for v in c), int(255 * shown))
+    # shrunk with its colour weighed by alpha
+    a = out.getchannel("A")
+    solid = a.point(lambda v: 255 if v > 0 else 0)
+    under = Image.new("RGB", (W, H), tip)
+    under.paste(out.convert("RGB"), (0, 0), solid)
+    rgb = under.resize((w, h), Image.Resampling.BOX)
+    return Image.merge("RGBA", (*rgb.split(), a.resize((w, h), Image.Resampling.BOX)))

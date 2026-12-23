@@ -4,7 +4,8 @@
 --   solid   parts from Vfx/Pool, or the imported mesh (Data/VfxMeshes); the same in a viewport
 --   image   an unlit BillboardGui; in a viewport a square turned to the camera with the picture as a decal
 --   flat    a glowing ground image (Pool "surface"); in a viewport a decal on its top
---   band    a chain of beams (Pool "beam"); in a viewport thin plates with the texture, twice as many
+--   band    a chain of beams (Pool "beam"); in a viewport thin plates with the texture, more of them, a pointed end as two
+--           wedges in two tones
 --   burst   one Emit of a pooled emitter; in a viewport the caller's own motes (`particles`)
 -- A band past the device's beam limit, or whose texture did not load, is left out: every scene keeps its solids or
 -- images (LevelUpScene `extra` never marks what makes it recognisable).
@@ -190,8 +191,9 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 			return nil
 		end
 		local color = Color3.fromHex(a.color)
+		local top = if a.color2 then Color3.fromHex(a.color2) else nil
 		if view then
-			local p, decals = sheet(texture, color, { Enum.NormalId.Front })
+			local p, decals = sheet(texture, if top then color:Lerp(top, 0.35) else color, { Enum.NormalId.Front })
 			return function(t, base, eye)
 				local x, y, z, _, _, roll, sx, sy, _, seen = pose(t)
 				decals[1].Transparency = 1 - seen
@@ -220,7 +222,15 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 		label.Position = UDim2.fromScale(0.5, 0.5)
 		label.BackgroundTransparency = 1
 		label.Image = id
-		label.ImageColor3 = color
+		if top then
+			-- light at its foot, dark at its top; it turns with the picture
+			local gradient = Instance.new("UIGradient")
+			gradient.Color = ColorSequence.new(top, color)
+			gradient.Rotation = 90
+			gradient.Parent = label
+		else
+			label.ImageColor3 = color
+		end
 		label.Parent = gui
 		gui.Adornee = anchor
 		gui.Parent = host
@@ -294,13 +304,24 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 		local count = LevelUpScene.segments(a, reduced)
 		if view then
 			-- an even ribbon may be cut finer than in the world; a patterned one keeps a tile to a beam
-			local n = if texture == "aurora" or count == 1 then count else count * 2
-			local plates: { { part: BasePart, decals: { Decal } } } = {}
+			local n = if texture == "aurora"
+					or count == 1
+					or a.sharp
+				then count
+				elseif texture then count * 2
+				else count * 3
+			local plates: { { part: BasePart, other: BasePart?, decals: { Decal } } } = {}
 			for i = 1, n do
 				local color = c1:Lerp(c2, (i - 0.5) / n)
 				if texture then
 					local p, decals = sheet(texture, color, { Enum.NormalId.Front, Enum.NormalId.Back })
 					plates[i] = { part = p, decals = decals }
+				elseif a.point and i == n then
+					local p, other = bare("Wedge"), bare("Wedge")
+					p.Color, p.Material = c1:Lerp(c2, 0.2), Enum.Material.Neon
+					other.Color, other.Material = c1:Lerp(c2, 0.75), Enum.Material.Neon
+					p.Parent, other.Parent = host, host
+					plates[i] = { part = p, other = other, decals = {} }
 				else
 					local p = bare("Block")
 					p.Color, p.Material = color, Enum.Material.Neon
@@ -320,10 +341,23 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 						local mid = (p0 + p1) / 2
 						local up = across(base, Vector3.new(wx, wy, wz), along, mid, eye)
 						local x = along.Unit
-						plate.part.Size = Vector3.new(along.Magnitude * 1.03, math.max(THIN, (w0 + w1) / 2), THIN)
-						plate.part.CFrame = CFrame.fromMatrix(mid, x, up, x:Cross(up))
+						local other = plate.other
+						if other then
+							local size = Vector3.new(THIN, math.max(THIN, w0 / 2), along.Magnitude)
+							local cf = CFrame.fromMatrix(mid, -up, x, x:Cross(up)) -- +Y along the splinter
+							for k, half in { plate.part, other } do
+								resize(half, size)
+								half.CFrame = cf * CFrame.new((if k == 1 then 1 else -1) * w0 / 4, 0, 0) * WEDGES[k]
+							end
+						else
+							plate.part.Size = Vector3.new(along.Magnitude * 1.03, math.max(THIN, (w0 + w1) / 2), THIN)
+							plate.part.CFrame = CFrame.fromMatrix(mid, x, up, x:Cross(up))
+						end
 					end
 					local clear = if on then 1 - seen else 1
+					if plate.other then
+						plate.other.Transparency = clear
+					end
 					if #plate.decals == 0 then
 						plate.part.Transparency = clear
 					end
@@ -354,7 +388,7 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 			beam.LightEmission = a.emission or 0.4
 			beam.LightInfluence = 0
 			beam.Brightness = GLOW
-			beam.Segments = if reduced then 4 else 7
+			beam.Segments = if reduced then 6 else 10
 			local from, to = kit.attachments(holder)
 			table.insert(links, { beam = beam, from = from, to = to })
 		end
@@ -392,7 +426,8 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 				local t0, t1 = q - before, after - p
 				link.from.WorldCFrame = frame(p, t0, sides[i])
 				link.to.WorldCFrame = frame(q, t1, sides[i + 1])
-				local reach = (q - p).Magnitude / 3
+				-- the corners of a sharp band stay corners: straight beams cut along one line
+				local reach = if a.sharp then 0 else (q - p).Magnitude / 3
 				link.beam.FaceCamera = sides[i].Magnitude < 0.01
 				link.beam.CurveSize0, link.beam.CurveSize1 = reach, reach
 				link.beam.Width0, link.beam.Width1 = widths[i], widths[i + 1]
