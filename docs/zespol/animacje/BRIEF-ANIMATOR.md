@@ -35,7 +35,7 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   `fireball/ramiona.py` (obie ręce naraz), `huntersMark/gest.py` (wolna prawa ręka Łowcy; łuk i kusza są w LEWEJ ręce),
   `shieldSweep/tarcza.py` (tarcza: środek, lico, przenikanie), `arrowRain/niebo.py` (strzały w niebo), `heal/dlon.py` (lewa dłoń),
   `sunder/ciag.py` i `bloodlust/lokcie.py` (miecz 2h), `brandOfLight/pietno.py` (buława, z pomiarem), `bladeWhirl/wir.py` i
-  `elementalVortex/wir.py` (obroty), `frostTrap/noga.py` (stopa dokładnie na ziemi: przysiad, klęk), `lastBastion/bastion.py` (broń wbita w ziemię),
+  `elementalVortex/wir.py` (obroty), `frostTrap/noga.py` (stopa dokładnie na ziemi: przysiad, klęk; w głębokim przysiadzie podaj kolano `knee=(±0.25, 1, -1)`, inaczej „leg short by”), `lastBastion/bastion.py` (broń wbita w ziemię),
   `earthquake/rozkrok.py` (szeroki rozkrok, lot), `venomArrow/jad.py` (strzał z przechyłem).
 - Kamera `gra` stoi 30° w lewo od osi pleców: o widoczności dłoni decyduje ok. 0,87·x + 0,5·z, nie samo x.
 - Z kamery gracza (zza pleców) broń w chwili trafienia nie może się schować za ciałem: to najczęstszy zarzut krytyka.

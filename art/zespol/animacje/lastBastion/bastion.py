@@ -9,7 +9,7 @@ Key spec: "root": (lean, yaw, lift), "chest": (lean, yaw)     as in taran.py
           "on": (studs along the blade, off)                  the left hand on the weapon: -0.38 on the pommel, 2.2 out on the blade;
                                                               off = (x, y, z) added to that point
           "left": (x, y, z)                                   or the left hand free
-          "face": (elevation, yaw)                            where a shield on that arm would look (a wish)
+          "face": (elevation, yaw)                            where a shield on that arm would look (a wish of weight "fw", default 0.25)
 Every other field (rAnk, lAnk, look) goes on to kin.py."""
 import sys
 
@@ -46,7 +46,7 @@ def candidates(pose, s, g, extra=()):
         if g.get("flat"):
             r += [g["w"] * (a - b) for a, b in zip(kin.ap(m, (1, 0, 0), 0), g["flat"])]
         if g.get("face"):
-            r += [.25 * (a - b) for a, b in zip(kin.ap(m, (-1, 0, 0), 0), g["face"])]
+            r += [g.get("fw", .25) * (a - b) for a, b in zip(kin.ap(m, (-1, 0, 0), 0), g["face"])]
         if g.get("elbow"):
             r += [.15 * (a - b) for a, b in zip(kin.ap(up([p[:3]]), kin.P[s + "Elbow"]), g["elbow"])]
         return np.array(r + [.0012 * p[4], .003 * p[5], .0015 * p[6], .003 * max(0, p[3] - 120), .0004 * p[1], tie * p[0]])
@@ -133,7 +133,7 @@ def solve_keys(keys, tie=1.0, side=1):
         far, add = sp.pop("on", (0, (0, 0, 0)))
         free, face = sp.pop("left", None), sp.pop("face", None)
         left.append({"at": free or [at[i] + far * d[i] + add[i] for i in range(3)], "elbow": sp.pop("lElb", None),
-                     "face": face and kin.direction(*face)})
+                     "face": face and kin.direction(*face), "fw": sp.pop("fw", .25)})
     path(poses, "l", left, tie, [0] * 7)
     for (t, _, _, sp), pose, r, l in zip(keys, poses, right, left):
         w = kin.worlds(pose)

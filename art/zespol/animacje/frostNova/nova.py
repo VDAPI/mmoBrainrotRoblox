@@ -37,7 +37,8 @@ def key(t, name, ease, arm, yaw, lift, tilt, waist, off, r, l, look=(0, 0), **o)
 
 def solve(keys, mode, look=None):
     """wir.solve, then keys that name `both` (hands on one shaft) or `planted` are tightened: both arms searched
-    together so the left hand really lies on the shaft and the planted end stays in its place."""
+    together so the left hand really lies on the shaft and the planted end stays in its place; `stiff` (4) = how
+    much the weapon's direction counts."""
     out, prev = [], None
     for (t, name, ease, sp), (_, _, _, res) in zip(keys, wir.solve(keys, mode, look)):
         pose = res["pose"]
@@ -56,7 +57,7 @@ def solve(keys, mode, look=None):
             def cost(p):
                 q = put(p)
                 g, d, h = kin.grip(q, "r"), kin.aim(q, "r", mode)[0], kin.grip(q, "l")
-                c = (4 if planted else 1.5) * kin.d2(g, sp["grip"]) + 4 * kin.d2(d, want) + 2e-5 * kin.d2(p, seed)
+                c = (max(4, sp.get("stiff", 4) / 2) if planted else 1.5) * kin.d2(g, sp["grip"]) + sp.get("stiff", 4) * kin.d2(d, want) + 2e-5 * kin.d2(p, seed)
                 goal = [g[i] + d[i] * both for i in range(3)] if both is not None else sp["off"]
                 return c + (2 if planted else 1.5) * kin.d2(h, goal) + .6 * (wir.clip(q, "r", mode) + wir.clip(q, "l", None))
 

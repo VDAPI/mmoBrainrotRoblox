@@ -1,4 +1,4 @@
-HEADER = """Blinding Light v1b (animacje.blindingLight, R06): the shutters. 0.12: both hands close before the face over the light, elbows out.
+HEADER = """Blinding Light v1b (animacje.blindingLight, R06): the shutters. 0.12: both hands close before the face over the light, the weapon beside the head, elbows out.
 0.21: squeezed, the head bowed over them, the front foot in the air. 0.26: the closed hands are driven forward at eye level. 0.30 (hit):
 the left foot lands and the shutters burst open; 0.36: the arms stand on both edges of the cone (45 deg to each side), the weapon
 along the right edge, the open palm along the left one; 0.52: the arms still drift apart against the glare; then the arms sink and the foot steps back.
@@ -12,11 +12,11 @@ import blysk  # noqa: E402
 
 META = {"recover": 0.27, "hit": 0.3, "run": True}
 RA = (0.56, -1.9, 0.45); LA = (-0.52, -1.95, -0.74)
-W = {"close": ((0.35, 1.4, -1.35), 75, 10), "squeeze": ((0.32, 1.45, -1.42), 80, 25), "drive": ((0.45, 1.35, -1.6), 62, 0),
-     "hit": ((1.55, 0.95, -1.35), 28, -36), "over": ((1.82, 0.72, -1.2), 20, -45), "hold": ((1.9, 0.72, -1.05), 20, -50),
+W = {"close": ((0.78, 1.28, -1.1), 74, -25), "squeeze": ((0.75, 1.33, -1.2), 74, -25), "drive": ((0.72, 1.2, -1.5), 52, -12),
+     "hit": ((1.5, 1.05, -1.4), 24, -34), "over": ((1.72, 1.06, -1.3), 18, -42), "hold": ((1.95, 1.06, -1.0), 18, -54),
      "down": ((1.2, 0.2, -0.75), 20, -12)}
-S = {"close": ((0.75, 0.2, -0.9), 86, 0), "squeeze": ((0.72, 0.15, -1.05), 84, 0), "drive": ((0.85, 0.2, -1.1), 76, -10),
-     "hit": ((1.35, 0.12, -0.85), 63, -45), "over": ((1.5, 0.05, -0.45), 58, -62), "hold": ((1.52, 0.05, -0.4), 54, -66),
+S = {"close": ((0.95, 0.2, -0.8), 80, -80), "squeeze": ((0.92, 0.15, -0.95), 78, -75), "drive": ((1.0, 0.2, -1.05), 72, -35),
+     "hit": ((1.35, 0.12, -0.85), 63, -45), "over": ((1.45, 0.05, -0.55), 60, -58), "hold": ((1.6, 0.0, -0.2), 55, -70),
      "down": ((1.2, 0.0, -0.45), 74, -30)}
 
 
@@ -33,16 +33,16 @@ def keys(w):
             [-14, 0, 0], (-0.3, 1.5, -1.5), (0.6, 0, 1), (-1.35, 1.1, -0.75), RA, (-0.46, -1.74, -0.35), (-18, 0)),
         key(0.26, "DRIVE: the closed hands go forward", "in", w["drive"], [-7, 0, 0, -0.32], [-6, 0, 0], (-0.4, 1.5, -1.65),
             (0.4, 0, -1), (-1.2, 1.3, -1.0), RA, (-0.5, -1.8, -0.62), (-6, 0)),
-        key(0.30, "HIT: the shutters burst open", "linear", w["hit"], [-8, 0, 0, -0.36], [0, 0, 0], (-1.6, 1.32, -1.4),
-            (-0.4, 0, -1), (-1.4, 1.2, -0.7), RA, LA),
+        key(0.30, "HIT: the shutters burst open", "linear", w["hit"], [-8, 0, 0, -0.36], [0, 0, 0], (-1.5, 1.0, -1.45),
+            (-0.4, 0, -1), (-1.35, 0.95, -0.75), RA, LA),
         key(0.36, "OPEN: the arms on both edges of the cone, the chest behind the light", "out", w["over"], [-10, 0, 0, -0.42],
-            [2, 0, 0], (-1.93, 1.2, -1.15), (-0.6, 0, -1), (-1.55, 1.2, -0.45), RA, LA),
-        key(0.52, "the arms still drift apart against the glare", "inOut", w["hold"], [-8, 0, 0, -0.36], [3, 0, 0], (-2.0, 1.2, -0.95), (-0.6, 0, -1),
-            (-1.5, 1.2, -0.5), RA, LA),
+            [2, 0, 0], (-1.75, 0.95, -1.3), (-0.6, 0, -1), (-1.5, 0.95, -0.55), RA, LA),
+        key(0.52, "the arms still drift apart against the glare", "inOut", w["hold"], [-8, 0, 0, -0.36], [3, 0, 0], (-2.0, 0.95, -0.98), (-0.6, 0, -1),
+            (-1.55, 0.95, -0.4), RA, LA),
         key(0.66, "the arms sink, the foot steps back", "inOut", w["down"], [-1, 0, 0, -0.08], [0, 0, 0], (-1.2, 0.15, -0.65),
             (0.6, 0.1, -0.6), (-1.25, 0.7, -0.1), (0.4, -1.94, 0.15), (-0.42, -1.86, -0.3))]
 
 
-R0 = [70, 30, 10, 80, -20, 0]; L0 = [70, -30, -10, 90, 0, 0, 0]
+R0 = [70, 20, 0, 85, -40, -30]; L0 = [70, -30, -10, 90, 0, 0, 0]
 KEYS = blysk.solve(keys(W), "forward", R0, L0)
 VARIANTS = [{"weapon": "smash", "mode": "upright", "keys": blysk.solve(keys(S), "upright", [50, 20, 10, 70, -40, 0], L0)}]
