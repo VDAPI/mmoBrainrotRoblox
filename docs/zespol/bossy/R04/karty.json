@@ -1,0 +1,13 @@
+{
+ "id": "bossy-R04",
+ "tytul": "Kurhan Hrimvalda, dużo większy",
+ "obszar": "bossy",
+ "data": "2026-12-23",
+ "opis": "Po Twojej notatce „Znacznie większe, bo to duży boss”. Boss i gracze na obrazkach to zastępcze bryły w prawdziwym rozmiarze.",
+ "karty": [
+  {"id": "bossy.kurhan-hrimvalda", "dzial": "Sale bossów", "tytul": "Kurhan Hrimvalda (boss świata, poziom 100)", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v5",
+   "opis": "Plac do walki ma 270 studów średnicy, najwyższy tron 392, a Hrimvald 68. Dziewięć pustych tronów martwych królów tworzy lodową koronę, a brama jest tak duża, że Hrimvald naprawdę z niej wychodzi.",
+   "zmiana": "Plac 270 zamiast 156, najwyższy tron 392 zamiast 216, dziewięć tronów zamiast siedmiu, wejścia szerokie na całą grupę, więcej detalu na murach.",
+   "gdzie": "Szczyty, trochę dalej na wschód niż dziś, bo na starym miejscu większy plac wchodziłby w Twierdzę i drogę. Po ocenie trafi do gry.", "obrazy": ["/mnt/project-files/zespol/bossy/R07/kurhan-hrimvalda/v5_karta.jpg"]}
+ ]
+}
