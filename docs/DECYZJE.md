@@ -8388,3 +8388,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`Logic/CaveAmbience`, `Logic/SoundMix`). Współrzędne `Ambience.points` jaskiń zostają w jednostkach planu, skaluje je
   `CavePlan.point`. Pętla, którą ma tylko jej sala, gra z miejsca i sięga całej sali; wspólna dla kilku sal gra bez miejsca.
   Pętle z rytmem (`Ambience.BEATS`) nie grają w dwóch kopiach: na mapach krain cichnie źródło, przy bramie bossa serce bramy.
+- 2026-12-23 miasto R18 mury oporowe: 124 ze 132 odcinków to modele `retain:*` (wysokość do 9 / do 14 / wyżej, długość 22 / 9,
+  rozciąganie 0,6-1,6; dwa za długie mają po dwa sloty), 8 krótszych niż 5 studów zostaje pudłem w kolorze modeli. Slot sięga
+  0,5 nad `top` planu (jak dotychczasowy gzyms, ok. 3 nad tarasem). Modele nie mają tyłu, więc za każdym stoi kamienna
+  okładzina generatora. Kolizja: pudło generatora (`retain:` w `Kit.KEEP_PIECES`), bez przypór.
+- 2026-12-23 miasto R18 słupki: 6 naroży 75-105 stopni (`Structures.retainPosts`); przy wylocie rampy słupek odsuwa się o 0,65
+  od jezdni; naroże w schodach placu (rw131/rw132) bez słupka. W planie są tylko średnie, więc tylko taki model idzie do importu.
+- 2026-12-23 miasto R18 cmentarz: układ w `Data/Town/graveyard` (z `uklad.py`), budowa w `TownGen/Graveyard`; bryły zastępcze
+  bez poprzeczek. `common_gravestele_01` i `common_gravewood_01` wypadły (miejsca po dawnych krzyżach), do importu stoją
+  `common_gravestone_01/02`. Trzy światła `lamp` (dwie latarnie bramy, latarnia krypty). Żwirowe ścieżki z projektu nie są w terenie.

@@ -1,10 +1,10 @@
 --!strict
 -- Street furniture of the city (S21, MIASTO.md §7): market stalls, the fountain, wells, the pillory, the quest board,
--- the cemetery and (S124) the Hall of Fame by the town hall. One Build per object. Pure.
+-- the graveyard (Graveyard) and (S124) the Hall of Fame by the town hall. One Build per object. Pure.
 
 local Blueprint = require("./Blueprint")
 local Classes = require("../../Data/Classes")
-local Fill = require("./Fill")
+local Graveyard = require("./Graveyard")
 local Kit = require("../../Data/Kit")
 local KitSeat = require("../KitSeat")
 local Leaderboards = require("../../Data/Leaderboards")
@@ -12,7 +12,6 @@ local Palette = require("./Palette")
 local Parts = require("./Parts")
 local Structures = require("./Structures")
 local Town = require("../../Data/Town")
-local TownGeom = require("../TownGeom")
 
 type BP = Blueprint.Blueprint
 type Build = Structures.Build
@@ -442,127 +441,6 @@ local function questBoard(city: any, ground: Ground): Build
 	return { name = "QuestBoard", bp = bp, at = { x = s.x, y = y0, z = s.z, rot = s.facing }, tag = "questboard" }
 end
 
--- Cemetery: a low stone wall with a roofed gate toward the temple, rows of headstones and steles, old yews and a
--- small crypt.
-local function cemetery(city: any, ground: Ground): Build
-	local poly = city.cemetery
-	local cx, cz = Fill.centroid(poly)
-	local y0 = ground(cx, cz)
-	local bp = Blueprint.new(6660)
-	local rng = bp.rng
-	local lp = Fill.localPoly(poly, cx, cz)
-	-- the gate goes into the edge closest to the temple
-	local tx, tz = 0, 0
-	for _, sp in city.specials do
-		if sp.kind == "temple" then
-			tx, tz = sp.x - cx, sp.z - cz
-		end
-	end
-	local gateEdge, best = 1, math.huge
-	for i, a in lp do
-		local b = lp[i % #lp + 1]
-		local d = (((a[1] + b[1]) / 2 - tx) ^ 2 + ((a[2] + b[2]) / 2 - tz) ^ 2)
-		if d < best then
-			best, gateEdge = d, i
-		end
-	end
-	local wall = Palette.rubble[2]
-	for i, a in lp do
-		local b = lp[i % #lp + 1]
-		local dx, dz = b[1] - a[1], b[2] - a[2]
-		local len = math.sqrt(dx * dx + dz * dz)
-		local ry = math.deg(math.atan2(-dz, dx))
-		local spans = { { 0, len } }
-		if i == gateEdge then
-			spans = { { 0, len / 2 - 3 }, { len / 2 + 3, len } }
-		end
-		for _, sp in spans do
-			local l = sp[2] - sp[1]
-			local t = (sp[1] + sp[2]) / 2 / len
-			local mx, mz = a[1] + dx * t, a[2] + dz * t
-			local gy = ground(cx + mx, cz + mz) - y0
-			bp:rbox(l + 1, 2.6, 1, mx, gy + 0.9, mz, 0, ry, 0, o(wall, "shell", { q = true }))
-			bp:rbox(l + 1.2, 0.3, 1.3, mx, gy + 2.35, mz, 0, ry, 0, o(Palette.slate[1]))
-		end
-		if i == gateEdge then
-			local mx, mz = a[1] + dx / 2, a[2] + dz / 2
-			local gy = ground(cx + mx, cz + mz) - y0
-			bp:push(mx, gy, mz, 0, ry, 0)
-			for _, s in { -1, 1 } do
-				bp:box(0.6, 6, 0.6, s * 3, 3, 0, o(Palette.timber[1], "shell", { q = true }))
-			end
-			smallRoof(bp, 7.6, 1.6, 7.2, 35, Palette.shingles[1], "detail")
-			bp:pop()
-		end
-	end
-	-- graves on a loose grid, all facing the same way like old rows
-	local pts = Fill.scatter(lp, rng, 6.5, 4)
-	local graves = 0
-	local yews = 0
-	for k, p in pts do
-		local x, z = p[1], p[2]
-		local gy = ground(cx + x, cz + z) - y0
-		if k % 17 == 5 and yews < 4 then
-			yews += 1
-			Parts.tree(bp, x, gy, z, "yew", 1.2, "shell")
-		elseif graves < 80 then
-			graves += 1
-			local tilt, lean = rng:float(-6, 6), rng:float(-4, 4)
-			local stone = { c = bp:jitter("#8A857C", 0.1), m = if rng:chance(0.5) then "Limestone" else "Slate" }
-			local r = rng:next()
-			-- 2026-12-08: a grave (stone, mound) is one Blender kit slot (Data/Kit), its foot in the middle from the
-			-- stone's back to the mound's end; headstone, stele or wooden marker as the generator rolled it
-			bp:beginProp(
-				if r < 0.45 then "prop:graveStone" elseif r < 0.75 then "prop:graveStele" else "prop:graveWood",
-				x,
-				gy,
-				z + 1.25,
-				1,
-				"detail"
-			)
-			if r < 0.45 then
-				bp:rbox(1.6, 2.2, 0.45, x, gy + 1.1, z, lean, 0, tilt, o(stone))
-				bp:add("cyl", 0.45, 1.6, 1.6, x, gy + 2.2, z, lean, 90, tilt, o(stone, "fine"))
-			elseif r < 0.75 then
-				-- the stand-ins are plain steles, no crossbars (no real religious symbols in the game)
-				bp:rbox(1.1, 3, 0.45, x, gy + 1.5, z, lean, 0, tilt, o(stone))
-			else
-				local wood = Palette.pick(rng, Palette.greyPlanks)
-				bp:rbox(0.9, 2.6, 0.3, x, gy + 1.3, z, lean, 0, tilt, o(wood))
-			end
-			bp:box(1.6, 0.35, 2.8, x, gy + 0.1, z + 1.8, { c = "#4E4234", m = "Ground", lod = "fine" })
-			bp:endKit()
-		end
-	end
-	-- crypt at the vertex farthest from the gate
-	local fxp, fzp, far = 0, 0, -1
-	local ga, gb = lp[gateEdge], lp[gateEdge % #lp + 1]
-	local gmx, gmz = (ga[1] + gb[1]) / 2, (ga[2] + gb[2]) / 2
-	for _, v in lp do
-		local d = (v[1] - gmx) ^ 2 + (v[2] - gmz) ^ 2
-		if d > far then
-			far, fxp, fzp = d, v[1], v[2]
-		end
-	end
-	local kx, kz = fxp * 0.75, fzp * 0.75
-	if TownGeom.inPoly(lp, kx, kz) then
-		local gy = ground(cx + kx, cz + kz) - y0
-		local ry = math.deg(math.atan2(kx, kz)) -- front (-Z) toward the centre
-		bp:push(kx, gy, kz, 0, ry, 0)
-		bp:box(7, 6, 8, 0, 3, 0, o(STONE, "shell", { q = true }))
-		smallRoof(bp, 7.6, 4.4, 9.2, 32, Palette.slateRoof[1], "shell")
-		for _, e in { -1, 1 } do
-			for _, s in { -1, 1 } do
-				bp:add("wedge", 0.6, 3, 4, e * 3.2, 7.5, s * 2, 0, if s > 0 then 180 else 0, 0, o(STONE))
-			end
-		end
-		bp:box(2.4, 4, 0.3, 0, 2, -4.05, { c = "#2A2622", m = "Metal", lod = "detail" })
-		bp:box(1, 1, 0.2, 0, 4.9, -4.1, o(Palette.ashlar[3], "fine"))
-		bp:pop()
-	end
-	return { name = "Cemetery", bp = bp, at = { x = cx, y = y0, z = cz, rot = 0 }, tag = "cemetery" }
-end
-
 -- S124: the Hall of Fame (DESIGN-17 §5) at Town.fame: a roofed double notice board between ashlar pillars with a bronze
 -- frame, the city crest and two lanterns, and statue plinths in front of it (stone steps, a pedestal, a cloaked stone
 -- figure resting on a sword, the class emblem colour on a small shield, a bronze plaque). The writing surfaces are
@@ -944,7 +822,7 @@ function Props.all(city: any, ground: Ground): { Build }
 			tag = "tourneyFame",
 		})
 	)
-	table.insert(out, cemetery(city, ground))
+	table.insert(out, Graveyard.build(city, ground)) -- miasto R18
 	return out
 end
 

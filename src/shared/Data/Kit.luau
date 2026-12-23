@@ -276,12 +276,14 @@ Kit.KEEP_PIECES = table.freeze({
 	"tree:",
 	"under:",
 	"wall:",
+	"retain:", -- miasto R18: a terrace's retaining wall and its corner post (the generator's plain box)
 	"prop:woodBridge",
 	"prop:stoneBridge",
 	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
 	"prop:fill", -- miasto R10: the fillers' solid bodies (a well, a cart, a coop) are the generator's simple boxes
 	"prop:quay", -- miasto R11: a pier's deck, a stairs' ramp, a barge's hull, a crane's post (the generator's boxes)
 	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
+	"prop:grave", -- miasto R18: the graveyard's wall, gate piers, crypt and headstones (the generator's boxes)
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
@@ -329,6 +331,62 @@ local function wallPiece(model: string, weight: number): Variant
 	local out = piece(model)
 	out.fallback = piece("city_wall_02")
 	return out
+end
+
+-- 2026-12-23 (miasto R18, art/zespol/miasto/mur-oporowy v3): a terrace's retaining wall `height` studs high over its
+-- z 0 (1.5 more under it), stretched to its length (Logic/TownGen/Structures retaining; the slot's scale is its height
+-- with the coping); `anchor` the wall's axis off its box's middle. Its front (Blender -Y) is the template's +Z: a half
+-- turn puts it on the slot's -Z, the low side. The generator's boxes stand until it is imported. A corner post stands
+-- 0.08 over the coping and is never stretched.
+local function retain(model: string, height: number, anchor: number, post: boolean?): Entry
+	local box = height + (if post then 1.58 else 1.5)
+	return {
+		fit = "height",
+		size = box / height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 1.5 / box,
+				span = if post then nil else 1,
+				anchor = { 0, anchor },
+			},
+		},
+	}
+end
+
+-- 2026-12-23 (miasto R18, art/zespol/miasto/cmentarz v3): a piece of the graveyard (Logic/TownGen/Graveyard), 1:1, its
+-- pivot (the middle of its foot) on the slot's foot, its front (Blender -Y) to the slot's +Z; `height` its box, `sink`
+-- the part of it under the ground. `old`: the grave keeps the old headstone (3 high) until the model is imported.
+local function grave(
+	model: string,
+	height: number,
+	sink: number,
+	anchor: { number },
+	old: string?,
+	span: number?
+): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				sink = sink,
+				span = span,
+				anchor = anchor,
+				fallback = if old
+					then { model = old, weight = 1, scale = { 3 / height, 3 / height }, yaw = false, turn = 0 }
+					else nil,
+			},
+		},
+	}
 end
 
 -- 2026-12-18 (miasto R10, art/zespol/miasto/zapelniacze v3): the city's little scenes in gardens, yards and the
@@ -654,14 +712,18 @@ Kit.slots = {
 	["prop:fencePicket"] = { fit = "height", size = 3.8, default = { fixed("common_fencepicket_01", 0) } },
 	["prop:fenceWattle"] = { fit = "height", size = 3.8, default = { fixed("common_fencewattle_01", 0) } },
 	["prop:fencePost"] = { fit = "height", size = 3.8, default = { fixed("common_fencepost_01", 0) } },
-	-- 2026-12-08: the city cemetery's graves (TownGen/Props): the marker at the back (Roblox -Z), the mound toward +Z
-	["prop:graveStone"] = {
-		fit = "height",
-		size = 3,
-		default = { fixed("common_gravestone_01", 0), fixed("common_gravestone_02", 0) },
-	},
-	["prop:graveStele"] = { fit = "height", size = 3, default = { fixed("common_gravestele_01", 0) } },
-	["prop:graveWood"] = { fit = "height", size = 2.6, default = { fixed("common_gravewood_01", 0) } },
+	-- 2026-12-23 (miasto R18): the graveyard by the cathedral: five graves, the lych gate, the wall with its urn niches
+	-- to the inside (its back, Blender +Y), the corner posts, the crypt and the raven on its pedestal
+	["prop:graveA"] = grave("city_grave_a_03", 2.92, 0.1027, { 0, 0.005 }, "common_gravestone_01"),
+	["prop:graveB"] = grave("city_grave_b_03", 3.14, 0.0955, { -0.09, 0 }, "common_gravestone_02"),
+	["prop:graveC"] = grave("city_grave_c_03", 3.11, 0.1061, { 0.02, 0.095 }, "common_gravestone_01"),
+	["prop:graveD"] = grave("city_grave_d_03", 2.41, 0.083, { -0.025, -0.045 }, "common_gravestone_02"),
+	["prop:graveE"] = grave("city_grave_e_03", 3.47, 0.0951, { 0.05, 0.055 }, "common_gravestone_01"),
+	["prop:graveGate"] = grave("city_grave_gate_03", 14.09, 0.0426, { 0, 0.42 }),
+	["prop:graveWall"] = grave("city_grave_wall_03", 3.2, 0.1875, { 0, 0 }, nil, 1),
+	["prop:graveCorner"] = grave("city_grave_corner_03", 4.35, 0.1379, { 0, 0 }),
+	["prop:graveCrypt"] = grave("city_grave_crypt_03", 14.17, 0.0423, { 0, -0.1 }),
+	["prop:graveWatcher"] = grave("city_grave_watcher_03", 10.03, 0.0399, { 0.01, 0.175 }),
 	-- 2026-12-08: the city's quest board (roofed, notes pinned, a lantern on its arm at the front right; front to -Z)
 	-- and the fire bowls: the arena's bowl on a post, Frostpeak's tripod brazier (the flames stay the game's)
 	["prop:questBoard"] = { fit = "height", size = 8.3, default = { fixed("city_questboard_01", 0) } },
@@ -795,6 +857,16 @@ Kit.slots = {
 		size = 1.22,
 		city = { wallPiece("city_wall_03", 1) },
 	},
+	-- 2026-12-23 (miasto R18): the terraces' retaining walls by height (8, 12, 18) and length (22, 9), with the posts
+	-- of their square corners (Logic/TownGen/Structures retainSlot, retainPosts; all six are of the middle height today,
+	-- a post of another height would keep the generator's box: its models wait in the art folder)
+	["retain:lowLong"] = retain("city_retain_low_01", 8, -0.229),
+	["retain:lowShort"] = retain("city_retain_low_02", 8, -0.22),
+	["retain:midLong"] = retain("city_retain_mid_01", 12, -0.34),
+	["retain:midShort"] = retain("city_retain_mid_02", 12, -0.229),
+	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
+	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
+	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
 	-- 2026-12-22 (miasto R13, art/zespol/miasto/baszty v3, owner 100/100): the corner towers in turn along the wall
 	-- (Logic/TownGen/Structures tower), the round one (v3_a, 47.84 high with its rocks 2.39 under its z 0) and the
 	-- square one with the timber gallery (v3_b, 36.76, 2.36 under), each 1:1 on level ground (the slot 25.3 high,

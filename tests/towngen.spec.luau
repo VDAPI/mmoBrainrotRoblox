@@ -6,6 +6,7 @@ local WorldLayout = require("../src/shared/Data/WorldLayout")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGen = require("../src/shared/Logic/TownGen")
+local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
 local city = Town.city
@@ -38,7 +39,7 @@ local BUDGET: { [string]: { number } } = {
 	farmland = { 60, 140, 0 }, -- owner 2026-12-17: one furlong (Logic/FarmBuild): its strips, hedges, walls and oaks
 	forest = { 140, 0, 0 },
 	outside = { 80, 260, 120 },
-	cemetery = { 40, 200, 160 },
+	cemetery = { 95, 60, 60 }, -- miasto R18: a box of collision under each of the 50 graves and 21 wall pieces
 	fame = { 60, 300, 140 }, -- S124: the Hall of Fame board and four plinths with statues (S156: marble heroes)
 }
 
@@ -267,6 +268,173 @@ T.describe("Town generator", function()
 				local m = TownTerrain.materialAt(a.x + x, a.z + z, TownTerrain.heightAt(a.x + x, a.z + z), 0)
 				if m == "Grass" or m == "LeafyGrass" then
 					error(`grass at {a.x + x}, {a.z + z} under the Ristalle`)
+				end
+			end
+		end
+	end)
+end)
+
+-- miasto R18 (art/zespol/miasto/cmentarz v3): the graveyard by the cathedral
+T.describe("Graveyard", function()
+	local b = TownGen.Graveyard.build(city, ground)
+	local keys: { [string]: number } = {}
+	for _, slot in b.bp.kits do
+		keys[slot.key] = (keys[slot.key] or 0) + 1
+	end
+	local function kindOf(piece: any): string
+		return if piece.k then b.bp.kits[piece.k].key else ""
+	end
+	local function isGrave(key: string): boolean
+		return string.match(key, "^prop:grave%u$") ~= nil
+	end
+	-- the ground plan of a slot's frame: a rectangle x0..x1, z0..z1 turned with the slot
+	local function plan(slot: any, x0: number, x1: number, z0: number, z1: number): { { number } }
+		local r = math.rad(slot.ry or 0)
+		local out = {}
+		for _, c in { { x0, z0 }, { x1, z0 }, { x1, z1 }, { x0, z1 } } do
+			table.insert(out, {
+				slot.p[1] + c[1] * math.cos(r) + c[2] * math.sin(r),
+				slot.p[3] - c[1] * math.sin(r) + c[2] * math.cos(r),
+			})
+		end
+		return out
+	end
+	local function apart(p: { { number } }, q: { { number } }): boolean
+		for _, poly in { p, q } do
+			for i, a in poly do
+				local e = poly[i % #poly + 1]
+				local nx, nz = e[2] - a[2], a[1] - e[1]
+				local lo, hi, lo2, hi2 = math.huge, -math.huge, math.huge, -math.huge
+				for _, v in p do
+					local d = v[1] * nx + v[2] * nz
+					lo, hi = math.min(lo, d), math.max(hi, d)
+				end
+				for _, v in q do
+					local d = v[1] * nx + v[2] * nz
+					lo2, hi2 = math.min(lo2, d), math.max(hi2, d)
+				end
+				if hi <= lo2 or hi2 <= lo then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	T.it("stands complete: the wall, the gate, the crypt, the raven, 50 graves, four yews, three lights", function()
+		T.expect({ keys["prop:graveWall"], keys["prop:graveCorner"], keys["prop:graveGate"] }).toEqual({ 21, 4, 1 })
+		T.expect({ keys["prop:graveCrypt"], keys["prop:graveWatcher"], keys["tree:yew"] }).toEqual({ 1, 1, 4 })
+		local graves = 0
+		for key, n in keys do
+			if isGrave(key) then
+				graves += n
+			end
+		end
+		T.expect(graves).toBe(50)
+		T.expect(#b.bp.lights).toBe(3)
+		for _, l in b.bp.lights do
+			T.expect(l.tag).toBe("lamp")
+		end
+		for _, slot in b.bp.kits do
+			local detail = isGrave(slot.key) or slot.key == "prop:graveWatcher"
+			T.expect({ slot.key, slot.lod }).toEqual({ slot.key, if detail then "detail" else "shell" })
+		end
+	end)
+
+	T.it("closes the plot with the wall pieces, their fronts outwards, but for the gate", function()
+		local poly = city.cemetery
+		for i, a in poly do
+			local c = poly[i % #poly + 1]
+			local len = math.sqrt((c[1] - a[1]) ^ 2 + (c[2] - a[2]) ^ 2)
+			local ux, uz = (c[1] - a[1]) / len, (c[2] - a[2]) / len
+			local spans = {}
+			for _, slot in b.bp.kits do
+				local half = if slot.key == "prop:graveWall"
+					then (slot.x :: number) / 2
+					elseif slot.key == "prop:graveGate" then TownGen.Graveyard.GATE_HALF
+					else nil
+				local rx, rz = b.at.x + slot.p[1] - a[1], b.at.z + slot.p[3] - a[2]
+				if half and math.abs(rx * uz - rz * ux) < 0.01 then
+					local t = rx * ux + rz * uz
+					table.insert(spans, { t - half, t + half })
+					local r = math.rad(slot.ry :: number)
+					local fx, fz = b.at.x + slot.p[1] + math.sin(r) * 2, b.at.z + slot.p[3] + math.cos(r) * 2
+					T.expect(TownGeom.inPoly(poly, fx, fz)).toBe(false)
+				end
+			end
+			table.sort(spans, function(p, q)
+				return p[1] < q[1]
+			end)
+			local reach = 0
+			for _, s in spans do
+				T.expect(math.abs(s[1] - reach) < 0.01).toBe(true)
+				reach = s[2]
+			end
+			T.expect(math.abs(reach - len) < 0.01).toBe(true)
+		end
+	end)
+
+	T.it("keeps the gate's passage free, 6 wide and 8 high, and faces it to the cathedral", function()
+		for _, slot in b.bp.kits do
+			if slot.key == "prop:graveGate" then
+				local gx, gz, y = b.at.x + slot.p[1], b.at.z + slot.p[3], slot.p[2]
+				T.expect({ gx, gz, slot.ry }).toEqual({ -136, -92, 0 })
+				for _, p in b.bp.pieces do
+					local dx, dz = math.abs(p.p[1] - slot.p[1]), p.p[3] - slot.p[3]
+					local hy = p.size[2] / 2
+					-- before and behind the gate too (nothing within 4 studs of the way in)
+					if
+						p.col
+						and dx - p.size[1] / 2 < 3
+						and math.abs(dz) - p.size[3] / 2 < 4
+						and p.p[2] - hy < y + 8
+					then
+						error(`a {p.s} of {kindOf(p)} in the passage`)
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("keeps every grave inside the wall and off the others, the crypt and the raven", function()
+		local half = TownGen.Graveyard.GRAVE_HALF
+		local placed: { any } = {}
+		for _, slot in b.bp.kits do
+			local shape = if isGrave(slot.key)
+				then plan(slot, -half[1], half[1], -half[2], half[2])
+				elseif slot.key == "prop:graveCrypt" then plan(slot, -4.7, 4.7, -4.8, 5)
+				elseif slot.key == "prop:graveWatcher" then plan(slot, -2.9, 2.9, -3.2, 2.9)
+				else nil
+			if shape then
+				for _, v in shape do
+					local x, z = b.at.x + v[1], b.at.z + v[2]
+					T.expect(TownGeom.inPoly(city.cemetery, x, z)).toBe(true)
+					T.expect(TownGeom.edgeDist(city.cemetery, x, z) > 0.8).toBe(true)
+				end
+				for _, other in placed do
+					if not apart(shape, other.shape) then
+						error(`{slot.key} at {slot.p[1]}, {slot.p[3]} on {other.key}`)
+					end
+				end
+				table.insert(placed, { key = slot.key, shape = shape })
+			end
+		end
+	end)
+
+	T.it("draws no cross: no upright with a bar across it, in any stand-in of the graveyard", function()
+		for i, p in b.bp.pieces do
+			for j, q in b.bp.pieces do
+				-- `p` the upright, `q` the bar: it reaches past both sides, the upright over and under it
+				if i ~= j and p.k == q.k and kindOf(p) ~= "tree:yew" and p.p[2] + p.size[2] / 2 > 1 then
+					for axis = 1, 3, 2 do
+						local across = q.p[axis] - q.size[axis] / 2 < p.p[axis] - p.size[axis] / 2
+							and q.p[axis] + q.size[axis] / 2 > p.p[axis] + p.size[axis] / 2
+						local through = q.p[2] + q.size[2] / 2 < p.p[2] + p.size[2] / 2 - 0.3
+							and q.p[2] - q.size[2] / 2 > p.p[2] - p.size[2] / 2 + 0.6
+						if across and through and q.size[axis] < 4 * p.size[axis] and p.size[2] > p.size[axis] then
+							error(`{kindOf(p)} reads as a cross`)
+						end
+					end
 				end
 			end
 		end

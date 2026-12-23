@@ -1,0 +1,23 @@
+Miasto R18: mury oporowe tarasów i cmentarz (17 modeli GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+
+Mury oporowe (długi i krótki odcinek w trzech wysokościach, słupek narożny):
+  city_retain_low_01.glb           niski, 22 study
+  city_retain_low_02.glb           niski, 9 studów
+  city_retain_mid_01.glb           średni, 22 study
+  city_retain_mid_02.glb           średni, 9 studów
+  city_retain_high_01.glb          wysoki, 22 study
+  city_retain_high_02.glb          wysoki, 9 studów
+  city_retain_midpost_01.glb       słupek w narożu
+
+Cmentarz:
+  city_grave_gate_03.glb           brama z daszkiem i dwiema latarniami
+  city_grave_wall_03.glb           odcinek muru z niszami
+  city_grave_corner_03.glb         słupek w rogu muru
+  city_grave_crypt_03.glb          krypta z klepsydrą
+  city_grave_watcher_03.glb        kruk na cokole
+  city_grave_a_03.glb ... city_grave_e_03.glb   pięć nagrobków (a, b, c, d, e)
+
+Do czasu importu stoją proste kamienne bryły, a na cmentarzu dotychczasowe nagrobki.

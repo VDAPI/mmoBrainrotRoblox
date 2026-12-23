@@ -56,6 +56,9 @@ R16 (2026-12-22): the generic `city_trainingyard_01=art/zespol/miasto/plac-proby
 art/zespol/miasto/do_importu).
 R17 (2026-12-23): the town wall `city_wall_03=art/zespol/miasto/mur/v2_a.glb`, `city_wall_04=.../mur/v2_b.glb` (kit; out
 dir art/zespol/miasto/do_importu).
+R18 (2026-12-23): the terraces' retaining walls `city_retain_<low|mid|high>_01/_02=art/zespol/miasto/mur-oporowy/v3_<...>.glb`
+with their corner posts, and the graveyard `city_grave_<part>_03=art/zespol/miasto/cmentarz/v3_<...>.glb` (kit; out dir
+art/zespol/miasto/do_importu).
 """
 import math
 import os
@@ -1590,6 +1593,15 @@ KIT = {
     # miasto R17 (2026-12-23, owner 100/100): the wall's two pieces without cross-shaped loopholes (Data/Kit "wall:segment")
     'city_wall_03': 'mur v2_a.glb',
     'city_wall_04': 'mur v2_b.glb',
+    # miasto R18 (2026-12-23): the retaining walls (Data/Kit "retain:*": _01 is 22 studs long, _02 9) and the graveyard
+    # (Data/Kit "prop:grave*", Logic/TownGen/Graveyard)
+    **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
+       for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
+    'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
+    **{'city_grave_%s_03' % k: 'cmentarz v3_%s.glb' % pl
+       for k, pl in (('gate', 'brama'), ('wall', 'mur'), ('corner', 'naroznik'), ('crypt', 'krypta'),
+                     ('watcher', 'aniol'), ('a', 'grob_a'), ('b', 'grob_b'), ('c', 'grob_c'), ('d', 'grob_d'),
+                     ('e', 'grob_e'))},
     'city_tower_02': 'mur-brama v01_c_baszta.glb',
     'city_gate_02': 'mur-brama v01_e_brama.glb',
     # miasto R05 (2026-12-16): the market stalls and props, all nodes of one file (stragany v03_b.glb): each model

@@ -18268,3 +18268,10 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `BossGateController` (serce bramy), `Data/Ambience.BEATS`.
 - Nieme umiejętności pożyczają plik (`Sfx.FALLBACK`): naciąg Celnego Strzału i Strzału w Serce, Anioł Stróż (wezwanie i
   ratunek), Serce Feniksa. Bez Studio: nieodsłuchane w grze.
+
+## 2026-12-23 miasto R18: mury oporowe i cmentarz (gałąź `r18-do-gry`)
+- Sztuka `art/zespol/miasto/mur-oporowy/` i `art/zespol/miasto/cmentarz/` (`build.py`, GLB v3, `WPISY.md`);
+  `tools/kit/town_models.py` KIT → `Data/KitColors`; `Data/Kit` (`retain`, `grave`).
+- `Logic/TownGen/Structures` (`retainSlot`, `retainPosts`, `onWay`, `retaining`), nowe `Logic/TownGen/Graveyard` i
+  `Data/Town/graveyard`; `Props.cemetery` usunięte. Reszta miasta bez zmian (porównane bryła po bryle).
+- Paczka `art/zespol/miasto/do_importu/` (17 GLB + `CO-WGRAC-miasto-R18.txt`). Testy: `townwall.spec`, `towngen.spec`. Bez Studio.
