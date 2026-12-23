@@ -688,16 +688,16 @@ byMap.ashen_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 8, scale = 24 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Salt" },
+	materials = { wall = "Basalt", floor = "Basalt", accent = "Basalt", bed = "Salt" },
 	wiggle = 5,
 	rooms = {
-		room({ role = "entrance", decor = "forge", plan = "octagon", ceil = "vault", h = 24, floor = "Pavement" }),
-		room({ role = "greatforge", decor = "forge", plan = "octagon", h = 38, floor = "Pavement" }),
-		room({ role = "gullet", decor = "slag", dy = -6, h = 28 }),
-		room({ role = "smelter", decor = "slag", dy = -6, h = 28 }),
-		room({ role = "foundry", decor = "forge", plan = "octagon", dy = 4, h = 28, floor = "Pavement" }),
-		room({ role = "armory", decor = "forge", plan = "octagon", dy = 4, h = 26, floor = "Pavement" }),
-		room({ role = "heart", decor = "forge", plan = "octagon", h = 40, floor = "Pavement" }),
+		room({ role = "entrance", decor = "forge", plan = "octagon", ceil = "vault", h = 28, floor = "Pavement" }),
+		room({ role = "greatforge", decor = "forge", plan = "octagon", h = 48, floor = "Pavement" }),
+		room({ role = "gullet", decor = "slag", dy = -6, h = 36 }),
+		room({ role = "smelter", decor = "slag", dy = -6, h = 34 }),
+		room({ role = "foundry", decor = "forge", plan = "octagon", dy = 4, h = 48, floor = "Pavement" }),
+		room({ role = "armory", decor = "forge", plan = "octagon", dy = 4, h = 36, floor = "Pavement" }),
+		room({ role = "heart", decor = "forge", plan = "octagon", h = 44, floor = "Pavement" }),
 		room({
 			role = "antechamber",
 			decor = "forge",
@@ -705,7 +705,7 @@ byMap.ashen_cave = {
 			hx = 52,
 			hz = 40,
 			ceil = "vault",
-			h = 30,
+			h = 34,
 			floor = "Pavement",
 		}),
 	},
@@ -741,10 +741,10 @@ byMap.ashen_cave = {
 			spokes = { n = 8, width = 2, material = "Slate", from = 18, to = 30 },
 		},
 		{ kind = "skyhole", x = -100, z = 0, r = 6 },
-		{ kind = "niche", x = -50.5, z = -49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -149.5, z = -49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -50.5, z = 49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -149.5, z = 49.5, r = 11, h = 20 },
+		{ kind = "niche", x = -50.5, z = -49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -149.5, z = -49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -50.5, z = 49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -149.5, z = 49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
 		{ kind = "pool", x = -47.7, z = -52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "pool", x = -152.3, z = -52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "pool", x = -47.7, z = 52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
@@ -779,11 +779,11 @@ byMap.ashen_cave = {
 		{ kind = "lavafall", x = -190, z = -92, top = 12, rot = 90 },
 		{ kind = "lavafall", x = -190, z = 92, top = 12, rot = 90 },
 		-- the Gullet: the lake of lava in the gallery north of the room, a lava fall from a high crack
-		{ kind = "niche", x = -105, z = -226, r = 30, h = 26, dy = -6 },
+		{ kind = "niche", x = -105, z = -226, r = 30, h = 40, dy = -6 },
 		{ kind = "pool", x = -105, z = -238, r = 18, level = -7.25, depth = 0, ragged = 3, liquid = "lava" },
 		{ kind = "lavafall", x = -128, z = -252, top = 18, rot = 30 },
 		-- the Smelter: the cascade of metal from the tilted crucible, the gutter to the moulds in the west gallery
-		{ kind = "niche", x = -100, z = 226, r = 28, h = 26, dy = -6 },
+		{ kind = "niche", x = -100, z = 226, r = 28, h = 44, dy = -6 },
 		{ kind = "niche", x = -148, z = 222, r = 20, h = 22, dy = -6 },
 		{ kind = "pool", x = -100, z = 230, r = 8, level = -7.25, depth = 0, liquid = "lava" },
 		{
@@ -800,10 +800,10 @@ byMap.ashen_cave = {
 		{ kind = "niche", x = 102, z = -188, r = 14, h = 22, dy = 4 },
 		{ kind = "pool", x = 103, z = -190, r = 7, level = 2.75, depth = 0, liquid = "lava" },
 		-- the Heart of the Forge: the First Smith's anvil on its dais (north niche), the bowl of metal (south niche)
-		{ kind = "niche", x = 110, z = -56, r = 12, h = 22 },
+		{ kind = "niche", x = 110, z = -56, r = 17, h = 30, plan = "rect", hx = 12, hz = 13 },
 		{ kind = "dais", x = 110, z = -58, r = 6, h = 3, dir = 90 },
-		{ kind = "niche", x = 110, z = 56, r = 12, h = 22 },
-		{ kind = "pool", x = 110, z = 60, r = 4.5, level = -1.25, depth = 0, liquid = "lava" },
+		{ kind = "niche", x = 110, z = 56, r = 17, h = 30, plan = "rect", hx = 12, hz = 13 },
+		{ kind = "pool", x = 110, z = 54, r = 4.5, level = -1.25, depth = 0, liquid = "lava" },
 		-- the Antechamber: two gutters of lava flowing east under the gate
 		{
 			kind = "stream",
@@ -823,6 +823,8 @@ byMap.ashen_cave = {
 			depth = 0,
 			liquid = "lava",
 		},
+		-- R03 (art/zespol/jaskinie/kuznia): the apse of the unfinished golem behind the north wall of the Foundry
+		{ kind = "niche", x = 60, z = -198, r = 18, h = 42, dy = 4, plan = "rect", hx = 17, hz = 9 },
 	},
 }
 
