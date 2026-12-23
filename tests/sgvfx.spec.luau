@@ -4,11 +4,15 @@
 -- piece is written in its class's client module and the other way round, every list holds pieces of its phase, every
 -- active skill of the four classes has a signature of its own (`sg = true` and at least one sg piece of its class),
 -- and no two skills of a class share the same set of sg pieces.
+-- 2026-12-23: a reworked skill has files of its own (Data/SkillFx/<id>, client/Vfx/SkillFx/<id>) and pieces named
+-- <id>_<name>: the same rules, and it never borrows another skill's piece.
 
 local fs = require("@lune/fs")
 
 local SgVfxPieces = require("../src/shared/Data/SgVfxPieces")
 local SkillData = require("../src/shared/Data/Skills")
+local SkillFxIndex = require("../src/shared/Data/SkillFxIndex")
+local SkillLooks = require("./SkillLooks")
 local SkillVfx = require("../src/shared/Data/SkillVfx")
 local Test = require("./Test")
 
@@ -21,10 +25,10 @@ local CLASSES = {
 	{ class = "Mage", prefix = "sgm", client = "src/client/Vfx/SgMage.luau" },
 }
 local LAYERS = { core = true, body = true, trail = true }
-local PHASES = { impact = true, cast = true, release = true }
+local PHASES = { impact = true, cast = true, release = true, flight = true }
 
 local function isSg(name: string): boolean
-	return string.sub(name, 1, 2) == "sg"
+	return string.match(name, "^sg%l%u") ~= nil or string.find(name, "_", 1, true) ~= nil
 end
 
 -- The names a client module writes: `pieces.<name> = function`.
@@ -60,6 +64,9 @@ local function usesOf(entry: SkillVfx.Entry): { { name: string, phase: string } 
 		if isSg(name) then
 			table.insert(out, { name = name, phase = "release" })
 		end
+	end
+	if entry.flight and isSg(entry.flight) then
+		table.insert(out, { name = entry.flight, phase = "flight" })
 	end
 	return out
 end
@@ -129,10 +136,12 @@ describe("skill signatures (sg pieces, owner 2026-12-08)", function()
 					expect({ skill.id, entry.sg == true }).toEqual({ skill.id, true })
 					local names = {}
 					for _, use in usesOf(entry) do
-						expect({ skill.id, use.name, string.sub(use.name, 1, 3) }).toEqual({
+						-- its own file: its own pieces only; else its class's
+						local prefix = if SkillFxIndex[skill.id] then skill.id .. "_" else c.prefix
+						expect({ skill.id, use.name, string.sub(use.name, 1, #prefix) }).toEqual({
 							skill.id,
 							use.name,
-							c.prefix,
+							prefix,
 						})
 						if not table.find(names, use.name) then
 							table.insert(names, use.name)
@@ -177,6 +186,94 @@ describe("skill signatures (sg pieces, owner 2026-12-08)", function()
 				end
 			end
 			expect({ path, #scope > 0, table.concat(dark, ",") }).toEqual({ path, true, "" })
+		end
+	end)
+
+	-- 2026-12-23: the skills with files of their own
+	local function files(dir: string): { string }
+		local ids = {}
+		for _, file in fs.readDir(dir) do
+			local id = string.match(file, "^(.+)%.luau$")
+			if id then
+				table.insert(ids, id)
+			end
+		end
+		table.sort(ids)
+		return ids
+	end
+
+	it(
+		"SkillFx: the index lists every file (lune run tools/vfx/skillfx_index.luau), each with its client half",
+		function()
+			local listed = {}
+			for id in SkillFxIndex do
+				table.insert(listed, id)
+				local skill = SkillData.get(id)
+				expect({ id, skill ~= nil and skill.type ~= "passive" }).toEqual({ id, true })
+			end
+			table.sort(listed)
+			expect(files("src/shared/Data/SkillFx")).toEqual(listed)
+			expect(files("src/client/Vfx/SkillFx")).toEqual(listed)
+		end
+	)
+
+	it(
+		"SkillFx: a skill describes exactly the pieces it writes, uses them all, within the budget of one cast",
+		function()
+			for id, fx in SkillFxIndex do
+				local source = fs.readFile(`src/client/Vfx/SkillFx/{id}.luau`)
+				local wrote = {}
+				for kind, name in string.gmatch(source, "\n(%a+)%.([%w_]+) = ") do
+					if kind == "pieces" or kind == "flights" then
+						wrote[name] = kind
+					end
+				end
+				local used = {}
+				for _, use in usesOf(fx.entry) do
+					used[use.name] = true
+				end
+				for name, spec in fx.pieces do
+					local kind = if spec.phase == "flight" then "flights" else "pieces"
+					expect({ name, wrote[name], used[name] == true }).toEqual({ name, kind, true })
+				end
+				for name in wrote do
+					expect({ name, fx.pieces[name] ~= nil }).toEqual({ name, true })
+				end
+				local cost = SkillLooks.costOf(fx.entry)
+				expect({ id, SkillLooks.beamLoadOf(fx.entry) <= 10, cost.emitters <= 16 }).toEqual({ id, true, true })
+				-- the gathering and the shot hold no more than a blow may
+				for _, phase in { "cast", "release", "flight" } do
+					local e, b = 0, 0
+					for _, spec in fx.pieces do
+						if spec.phase == phase then
+							e += spec.cost.emitters
+							b += spec.cost.beams + spec.cost.decals
+						end
+					end
+					expect({ id, phase, e <= 8, b <= 8 }).toEqual({ id, phase, true, true })
+				end
+			end
+		end
+	)
+
+	it("SkillFx: no dark red, no droplets, no Neon blocks", function()
+		local paths = { "src/client/Vfx/SkillFxKit.luau" }
+		for id in SkillFxIndex do
+			table.insert(paths, `src/client/Vfx/SkillFx/{id}.luau`)
+			table.insert(paths, `src/shared/Data/SkillFx/{id}.luau`)
+		end
+		for _, path in paths do
+			local source = fs.readFile(path)
+			for _, word in { "Neon", '"darkSpark"' } do
+				expect({ path, word, string.find(source, word, 1, true) ~= nil }).toEqual({ path, word, false })
+			end
+			for hex in string.gmatch(source, '"#(%x%x%x%x%x%x)"') do
+				local r = (tonumber(string.sub(hex, 1, 2), 16) :: number) / 255
+				local g = (tonumber(string.sub(hex, 3, 4), 16) :: number) / 255
+				local b = (tonumber(string.sub(hex, 5, 6), 16) :: number) / 255
+				local dark = r > g * 1.6 and r > b * 1.6 and math.max(r, g, b) < 0.8
+				expect({ path, hex, dark }).toEqual({ path, hex, false })
+			end
 		end
 	end)
 end)

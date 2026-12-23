@@ -24,6 +24,7 @@ mkdir -p "$out"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 status=0
+lune run tools/vfx/skillfx_index.luau || status=1 # the list of skills with a file of their own (Data/SkillFx)
 for id in "$@"; do
 	lune run tools/vfx/film/dump.luau "$tmp" "${sim[@]}" -- "$id" || status=1
 done

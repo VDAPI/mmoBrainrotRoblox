@@ -33,6 +33,27 @@ export type Tier = {
 	star: boolean?, -- the gold star of a critical (Vfx/WkFx.crit), attacks and skills alike
 }
 
+-- 2026-12-23: how a body struck by a skill of an element answers (Logic/SkillJuice.answer; colours and times only, no
+-- particles): the flash of an ordinary hit (`color`, `flash` opacity, `seconds`; `twice` = two short flashes), and what
+-- the element makes of the weight's stop (`stop` x) and lean (`lean` x). A critical and the kill keep their own flash.
+export type ElementFlash = {
+	color: string,
+	flash: number,
+	seconds: number,
+	stop: number,
+	lean: number,
+	twice: boolean?,
+}
+
+local byElement: { [string]: ElementFlash } = {
+	fire = { color = "#FF9A3C", flash = 0.5, seconds = 0.28, stop = 1, lean = 1 },
+	-- frozen stiff: it stands longer and gives less
+	ice = { color = "#BFE8FF", flash = 0.5, seconds = 0.22, stop = 1.4, lean = 0.7 },
+	lightning = { color = "#C9B8FF", flash = 0.5, seconds = 0.1, stop = 1, lean = 1.2, twice = true },
+	poison = { color = "#B6F27A", flash = 0.5, seconds = 0.2, stop = 1, lean = 1 },
+	light = { color = "#FFE7A0", flash = 0.5, seconds = 0.2, stop = 1, lean = 1 }, -- the Cleric's skills
+}
+
 local byMaterial: { [string]: Spark } = {
 	armor = {
 		key = "spark",
@@ -140,6 +161,17 @@ return table.freeze({
 	-- a freeze lasts at least this many frames of the device (2 at 30 fps = 0.067 s), at most maxHitstop s
 	minFrames = 2,
 	maxHitstop = 0.16,
+	-- 2026-12-23: a body stands still at most once in this many seconds (areas tick every 0.4-0.5 s, a party hits together);
+	-- a critical and the killing blow always stop it
+	stopEvery = 0.25,
+	-- the caster of a skill stands still with his blow only this close to the struck body (studs, flat)
+	casterReach = 12,
+	byElement = table.freeze(byElement),
+	throwLean = 1.5, -- a skill that throws the body back leans it this much more
+	leanMax = 2, -- the strongest lean of all factors together
+	-- two flashes of lightning this far apart (s), at most once in twiceEvery s on one body (flicker)
+	twiceGap = 0.06,
+	twiceEvery = 0.4,
 	-- the option "Hit feel" (settings.shake): 0..feelMax, default 1; scales the flash, the sparks, the freeze, the jolt and
 	-- the screen's edges
 	feelMax = 1.5,

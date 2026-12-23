@@ -69,11 +69,6 @@ local list: { [string]: Spec } = {
 	sgwShieldWallPlates = spec("body", "impact", c(1, 4, 0, 0)), -- four plates of light rising in an arc in front, glints over the wall
 	sgwShieldWallDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust shoved forward, golden motes rising from the wall's line
 	sgwShieldWallAlly = spec("trail", "impact", c(2, 0, 0, 1)), -- on every covered ally: glints round the body, a flash, a ring
-	-- Cleave
-	sgwCleaveCast = spec("body", "cast", c(2, 0, 0, 0)), -- steel streaks streaming off the drawn blade, dust at the feet
-	sgwCleaveCore = spec("core", "impact", c(3, 0, 1, 0)), -- a steel impact star in the cone, a light
-	sgwCleaveFan = spec("body", "impact", c(1, 6, 0, 0)), -- a fan of steel streaks across the cone, a wide crescent of blue steel caught up to the blade (two arcs of beams), its white-hot edge throwing sparks
-	sgwCleaveDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust kicked across the cone, dark stone chips
 	-- Rend
 	sgwRendCast = spec("body", "cast", c(2, 0, 0, 0)), -- a glow of fury and rising sparks creeping off the blade
 	sgwRendCore = spec("core", "impact", c(3, 0, 1, 0)), -- a rage-orange impact star, a soft orange light

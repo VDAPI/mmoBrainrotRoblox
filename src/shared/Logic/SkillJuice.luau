@@ -1,6 +1,6 @@
 --!strict
 -- Skill juice (owner 2026-11-10, Data/SkillJuice): the pure choices behind Vfx/Juice. For every active skill: its style
--- (class and element), weight (light / medium / heavy), whether its blow helps (support: the punch lifts), where its
+-- (class and element), weight (light / medium / heavy / signature), whether its blow helps (support: the punch lifts), where its
 -- flare shows (a hand or the weapon's tip) and when (the cast's start, or the release of a gathered spell), our own
 -- camera kick; how many particles a layer gets on this device and graphics level, whether a light may show, how much a
 -- blow shakes a camera at a distance, and whether the cast voice (Data/Sfx skill.<id>.voice) plays.
@@ -14,6 +14,7 @@
 
 local Config = require("../Config")
 local GraphicsLevel = require("./GraphicsLevel")
+local HitFx = require("../Data/HitFx")
 local SgVfxPieces = require("../Data/SgVfxPieces")
 local SkillJuiceData = require("../Data/SkillJuice")
 local SkillTypes = require("../Data/Skills/Types")
@@ -35,30 +36,16 @@ export type Plan = {
 	lit: boolean, -- the skill's own pieces flash lights of their own: the juice adds none (SkillJuice.ownLight)
 }
 
--- Kinds that neither strike nor help much: a light punch unless the skill shakes or stops the blow.
-local QUIET: { [string]: boolean } = { debuff = true, trap = true, blink = true, companion = true }
-local LIGHTER: { [string]: string } = { heavy = "medium", medium = "light", light = "light" }
+local LIGHTER: { [string]: string } = { signature = "heavy", heavy = "medium", medium = "light", light = "light" }
 
--- The weight of a skill: Data/SkillJuice.LIGHT / HEAVY by name; a finisher or a shake of at least heavyShake is heavy;
--- any other shake or a hitstop is medium; support and quiet kinds are light; every other blow is medium.
-function SkillJuice.weightOf(skill: SkillLike, entry: EntryLike?): string
-	if SkillJuiceData.LIGHT[skill.id] then
-		return "light"
-	end
-	if SkillJuiceData.HEAVY[skill.id] or skill.finisher ~= nil then
-		return "heavy"
-	end
-	local shake = if entry then entry.shake or 0 else 0
-	if shake >= Config.Vfx.juice.heavyShake then
-		return "heavy"
-	end
-	if shake > 0 or (entry ~= nil and entry.hitstop ~= nil) then
-		return "medium"
-	end
-	if SkillJuiceData.SUPPORT[skill.type] or QUIET[skill.type] then
-		return "light"
-	end
-	return "medium"
+-- The weight of a skill (2026-12-23: Data/SkillJuice.WEIGHT_OF names every active one); medium for one it does not know.
+function SkillJuice.weightOf(skillId: string): string
+	return SkillJuiceData.WEIGHT_OF[skillId] or "medium"
+end
+
+-- Whether a weight is one of the big blows (heavy, signature).
+function SkillJuice.isBig(weight: string): boolean
+	return weight == "heavy" or weight == "signature"
 end
 
 -- (Studio round 15, 2026-12-09: under Rend three warm lights stacked, the juice's flare and punch over the heart's
@@ -128,7 +115,7 @@ end
 -- the skill's own).
 function SkillJuice.plan(skill: SkillLike, entry: EntryLike?, element: any): Plan
 	local el = if type(element) == "string" then element else skill.element
-	local weight = SkillJuice.weightOf(skill, entry)
+	local weight = SkillJuice.weightOf(skill.id)
 	local support = SkillJuiceData.SUPPORT[skill.type] == true
 	local castFx = if entry then entry.castFx else nil
 	return {
@@ -190,12 +177,12 @@ function SkillJuice.count(
 	return math.clamp(math.floor(base * share + 0.5), 1, limit)
 end
 
--- Whether a juice light may show: never simple or on low graphics; our own skills always, others' only heavy ones.
+-- Whether a juice light may show: never simple or on low graphics; our own skills always, others' only big ones.
 function SkillJuice.lightOn(quality: any, simple: boolean, own: boolean, weight: string): boolean
 	if simple or quality == "low" then
 		return false
 	end
-	return own or weight == "heavy"
+	return own or SkillJuice.isBig(weight)
 end
 
 -- What a flare or a punch plays besides its core, which always plays (Vfx/Juice draws exactly this; tests/SkillLooks
@@ -249,7 +236,7 @@ function SkillJuice.punchLayers(style: string, weight: string, view: View, suppo
 		out.puff = if s.puff then layerCount(w.puff, view, "puff") else 0
 		out.chips = if s.chips then layerCount(w.chips, view, "chips") else 0
 		if s.arcs and not view.simple and weight ~= "light" then
-			out.arcs = if weight == "heavy" then 2 else 1
+			out.arcs = if SkillJuice.isBig(weight) then 2 else 1
 		end
 	end
 	out.light = SkillJuice.lightOn(view.quality, view.simple, view.own, weight)
@@ -352,6 +339,65 @@ function SkillJuice.shakeAt(strength: number?, distance: number, own: boolean): 
 		return s * math.max(k, cfg.ownFloor)
 	end
 	return s * k * cfg.othersShake
+end
+
+-- 2026-12-23 (one weight per skill): how the body struck by a skill answers ("dmg" event, CombatFxController). `stop` s
+-- it stands still and `lean` x its flinch: the weight's, by the skill's element (Data/HitFx.byElement) and by a throw;
+-- `pull` = the skill drags it, so it leans towards the caster. `flash` = the element's flash (nil: the hit recipe's).
+-- A boss (`boss`) is neither thrown nor pulled. nil for a skill that has no weight of its own (a passive's proc).
+export type Answer = { stop: number, lean: number, pull: boolean, flash: HitFx.ElementFlash?, bossFlash: number? }
+
+function SkillJuice.answer(skill: SkillLike, boss: boolean): Answer?
+	local weight = SkillJuiceData.WEIGHT_OF[skill.id]
+	if not weight then
+		return nil
+	end
+	local w = SkillJuiceData.WEIGHTS[weight]
+	local element = if skill.element
+		then HitFx.byElement[skill.element]
+		elseif skill.class == "Cleric" then HitFx.byElement.light
+		else nil
+	-- a helping skill's own damage neither stops the body nor adds to its lean
+	local support = SkillJuiceData.SUPPORT[skill.type] == true
+	local lean = if support then 1 else w.lean * (if element then element.lean else 1)
+	if not boss and skill.knockback then
+		lean *= HitFx.throwLean
+	end
+	return {
+		stop = if support then 0 else w.stop * (if element then element.stop else 1),
+		lean = math.min(lean, HitFx.leanMax),
+		pull = not boss and skill.pull ~= nil and skill.pull ~= false,
+		flash = element,
+		bossFlash = w.bossFlash,
+	}
+end
+
+-- Seconds the stop of the CASTER's body lasts when his blow stops a target for `stop` s: a skill of several waves only a
+-- light one's, so its motion does not drift behind the server's later waves.
+function SkillJuice.casterStop(skill: SkillLike, stop: number): number
+	return if (skill.hits or 1) > 1 then math.min(stop, SkillJuiceData.WEIGHTS.light.stop) else stop
+end
+
+-- Seconds between the damage of a skill and the moment its picture lands (SkillVfx.coreDelay: Judgement's sword is still
+-- falling for 0.13 s), so the body answers the picture. 0 where the server's damage itself comes later: a charge deals
+-- it on arrival, a pull after the drag, a landsAfter blow when it lands.
+function SkillJuice.answerDelay(skill: SkillLike, entry: EntryLike?): number
+	if not entry or entry.landsAfter or skill.type == "charge" or skill.pull then
+		return 0
+	end
+	return entry.coreDelay or 0
+end
+
+-- The camera kick of wave `wave` of `waves` whose first one kicks with `base` (nil = none): later waves half, the last one
+-- of a Data/SkillJuice.LAST_WAVE_FULL skill in full (an unknown `waves` counts as not the last).
+function SkillJuice.waveShake(skillId: string, base: number?, wave: number, waves: number?): number?
+	if not base or wave <= 1 then
+		return base
+	end
+	if SkillJuiceData.LAST_WAVE_FULL[skillId] and wave == waves then
+		return base
+	end
+	return base * 0.5
 end
 
 -- Whether the cast voice skill.<id>.voice plays: it has an id, the skill has no wind-up sound of its own

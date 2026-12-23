@@ -8509,3 +8509,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
 - Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
 - Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.
+- 2026-12-23 siła uderzenia (E00 P1–P4): cztery wagi ciosu w `Data/SkillJuice` są jedynym źródłem hitstopu, odchylenia, wstrząsu i zbliżenia kamery;
+  zatrzymuje się każdy trafiony cel najwyżej raz na 0,25 s, boss i zapowiedziany atak nigdy. Błysk ciosu ma kolor żywiołu (`HitFx.byElement`).
+- 2026-12-23 dźwięk umiejętności (E00 P5): Wojownik i Łowca brzmią bronią z ręki (świst 0,12 s przed ciosem, naciąg od 0, wystrzał, trafienie), czary
+  głosem od 0; gra `Vfx/SkillSounds`, czasy `Config.Sfx.skill`. Ogon tylko własnych ciężkich i popisowych, ogon stali to `vs_block` (`vs_hit_armor` pożycza interfejs).
+- 2026-12-23 nowe efekty: jedna umiejętność = `Data/SkillFx/<id>` + `Vfx/SkillFx/<id>` (brief `docs/zespol/animacje/BRIEF-EFEKTY.md`).
+- 2026-12-23 limit 200 lokalnych zmiennych Luau: `CombatFxController` go przekroczył i się nie kompilował; `tests/data.spec` kompiluje teraz cały `src`.

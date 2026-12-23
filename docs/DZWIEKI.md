@@ -12,6 +12,15 @@ puste (zawsze grało „ciało”), potwory i bossowie nie mieli żadnego dźwi�
   włócznia, łuk, kusza, różdżka, kostur). Atak podstawowy gra `weapon.<grupa>.<start|swing|release>` zamiast klucza
   ruchu, a jego trafienie dokłada `weapon.<grupa>.hit` na dźwięk materiału celu (`Logic/SfxRules.attackKeys`,
   `weaponKey`; `CombatFxController`). Grupa bez wgranego pliku gra stary dźwięk ruchu.
+- **Umiejętności (2026-12-23, `docs/zespol/animacje/E00/uderzenie-i-dzwiek.md` P5)**: gra je `Vfx/SkillSounds`, zasady są w
+  `Logic/SfxRules` (`weaponUse`, `skillWeaponKey`, `heldKey`, `focusTimes`), czasy w `Config.Sfx.skill`.
+  - Zapowiedź: cios Wojownika = świst broni z ręki 0,12 s przed ciosem; strzał Łowcy = naciąg łuku albo korba kuszy od 0;
+    okrzyki, pułapki i znaki = głos 0,2 s przed ciosem (`SkillJuice.VOICES.lead`); czary od 0. Długie skupienie powtarza
+    głos co 0,35 s (naciąg co 0,7 s), nigdy w ostatnich 0,2 s. Przerwany rzut ucisza resztę.
+  - Cios: na trafieniu także `weapon.<grupa>.hit` (tarcza, bark i tupnięcie = obuch, `Sfx.SKILL_GROUP`), wylot strzału to
+    wystrzał łuku lub kuszy (`skill.<id>` i `skill.<id>.crossbow`). Zabójstwo brzmi jak dotąd (`skill.execute`).
+  - Ogon `skill.tail.<styl>`: tylko nasze ciosy ciężkie (jeden) i popisowe (dwa, na telefonie jeden), najniższy priorytet.
+  - Fale 2+: `skill.<id>.wave`, dwie wysokości na zmianę (`turns`).
 - **Trafienia, blok, unik, krytyk, potwory, bossowie**: klucze jak dotąd (`hit.<materiał>`, `mob.<rodzina>.<…>`,
   `boss.<id>.<…>`), teraz z własnymi plikami. Pięść ma własny zamach (`swing.unarmed`).
 - **Questy**: przyjęcie questa lub zlecenia gra `ui.quest.accept` (otwarta księga + krótki pizzicato), oddanie
@@ -266,4 +275,4 @@ z drzwi bossów (`9043365842`). Zwykłe „udane akcje” (wygląd, gildia, list
 ## Dalej (opcjonalnie)
 
 - Własny zestaw innego bossa = nazwy w `Sfx.BOSS_OWN` (plik bez ID gra wspólny).
-- Umiejętności nadal grają dźwięki Creator Store z S111–S145 (osobny etap, gdy właściciel zechce).
+- Czary (ogień, lód, piorun, światło) nadal grają dźwięki Creator Store z S111–S145: brakuje prawdziwych plików żywiołów.

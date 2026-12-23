@@ -1,7 +1,8 @@
 # Film efektu umiejętności (bez Roblox Studio)
 
 Pokazuje, jak wygląda efekt razem z ruchem postaci. Efekty gra prawdziwy kod gry (`VfxController` i `src/client/Vfx/*`)
-na atrapie Robloxa w Lune, obraz rysuje Chromium (WebGL2 na procesorze). Zmiana w `src/` jest widoczna od razu.
+na atrapie Robloxa w Lune, obraz rysuje Chromium (WebGL2 na procesorze). Zmiana w `src/` jest widoczna od razu; nowe pliki
+`Data/SkillFx/<id>` + `Vfx/SkillFx/<id>` dopisuje do spisu samo polecenie (`tools/vfx/skillfx_index.luau`).
 
 ```
 bash tools/vfx/film/film.sh OUT [opcje] -- id [id...]

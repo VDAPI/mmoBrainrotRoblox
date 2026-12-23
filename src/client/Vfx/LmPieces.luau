@@ -4,7 +4,10 @@
 -- cast / release pieces of SkillVfx (castFx, releaseFx) and for a projectile's own flight (SkillVfx flight). A piece
 -- module returns { pieces = { [name]: Piece }, flights = { [name]: Flight } }; names must not repeat.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local LmTypes = require(script.Parent.LmTypes)
+local SkillFxIndex = require(ReplicatedStorage.Shared.Data.SkillFxIndex)
 
 export type Ctx = LmTypes.Ctx
 export type Piece = LmTypes.Piece
@@ -32,6 +35,18 @@ add(require(script.Parent.SgWarrior) :: any)
 add(require(script.Parent.SgCleric) :: any)
 add(require(script.Parent.SgHunter) :: any)
 add(require(script.Parent.SgMage) :: any)
+-- 2026-12-23: a reworked skill's pieces are in a module of its own, Vfx/SkillFx/<id> (described in Data/SkillFx/<id>). One
+-- that fails to load takes only its own look with it.
+local folder = script.Parent:WaitForChild("SkillFx")
+for id in SkillFxIndex do
+	local ok, err = pcall(function()
+		local module = folder:WaitForChild(id, 5)
+		add((require :: any)(module))
+	end)
+	if not ok then
+		warn(`[Vfx.LmPieces] SkillFx/{id}: {tostring(err)}`)
+	end
+end
 
 return {
 	pieces = pieces,

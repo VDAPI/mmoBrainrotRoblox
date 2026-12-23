@@ -1024,6 +1024,10 @@ export type ProjectileOpts = {
 	arc: number?,
 	stick: number?,
 	flame: boolean?, -- W03: a fire projectile sheds flames (the "fire" texture) behind its core
+	-- 2026-12-23 (SgKit.flight): a course of its own between the ends (u 0..1 of the same flight time) and a projectile
+	-- without a body (`hidden`: the skill draws it round the moving point itself)
+	path: ((from: Vector3, to: Vector3, u: number) -> Vector3)?,
+	hidden: boolean?,
 }
 
 local HAIRLINE_TRAIL = 1.2 -- studs: a trailStreak trail narrower than this is drawn with trailSoft
@@ -1039,9 +1043,11 @@ function Library.projectile(
 	local o: ProjectileOpts = options or {}
 	local size = o.size or 1
 	local speed = o.speed or 90
-	local p = projectilePart(shape, color, size, o.simple, o.flame)
+	local p = if o.hidden
+		then Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
+		else projectilePart(shape, color, size, o.simple, o.flame)
 	MeshFx.place(p, CFrame.new(from))
-	if not o.simple then
+	if not o.simple and not o.hidden then
 		local a0 = Instance.new("Attachment")
 		a0.Position = Vector3.new(0, 0.25 * size, 0)
 		a0.Parent = p
@@ -1149,13 +1155,20 @@ function Library.projectile(
 	local total = o.time or math.clamp(distance / speed, 0.05, o.maxTime or 0.8)
 	local arc = o.arc or 0
 	local spinning = shape == "snare"
+	local lastAt = from
 	local connection: RBXScriptConnection
 	connection = RunService.Heartbeat:Connect(function(dt: number)
 		elapsed += Clock.dt(dt)
 		local to = goal()
 		local u = math.min(1, elapsed / total)
 		local at = from:Lerp(to, u) + Vector3.new(0, arc * 4 * u * (1 - u), 0)
-		if spinning then
+		local course = o.path
+		if course then
+			at = course(from, to, u)
+			local ahead = at - lastAt
+			lastAt = at
+			MeshFx.place(p, if ahead.Magnitude > 1e-3 then CFrame.lookAt(at, at + ahead) else CFrame.new(at))
+		elseif spinning then
 			MeshFx.place(p, CFrame.new(at) * CFrame.Angles(0, elapsed * 14, 0.3))
 		elseif (to - at).Magnitude > 0.05 then
 			MeshFx.place(p, CFrame.lookAt(at, to))

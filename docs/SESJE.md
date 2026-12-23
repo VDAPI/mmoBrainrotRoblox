@@ -18379,3 +18379,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Silniki, tylko nowe pola opcjonalne: `Logic/RigidLimbs` (nowy), `RigidMotion` (`limbs`, `flinch.nP`, `stun.nP`), `client/Anim/RigidRig`
   (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
 - Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).
+
+## 2026-12-23 umiejętności, etap 2: siła uderzenia, dźwięk i podstawa nowych efektów
+- Siła: `Data/SkillJuice`, `Logic/SkillJuice`, `Logic/HitFeel`, `Data/HitFx`, `AnimationController` (`Hitstop`, `CasterStop`), `Vfx/CameraShake` (`Zoom`),
+  `CombatFxController`. Dźwięk: `Vfx/SkillSounds`, `Data/Sfx`, `Logic/SfxRules`. Efekty: `Data/SkillFx/*`, `Vfx/SkillFx/*`, `Vfx/SkillFxKit`, nowe klocki `SgKit`.
+- Narzędzia: `tools/vfx/film` (film efektu z ruchem), `tools/vfx/skillfx_index.luau`. Projekty wszystkich umiejętności: `docs/zespol/animacje/E00/`. Bez Studio.

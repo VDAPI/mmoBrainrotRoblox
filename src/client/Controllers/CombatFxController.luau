@@ -59,6 +59,8 @@ local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
+local SkillJuice = require(ReplicatedStorage.Shared.Logic.SkillJuice)
+local SkillVfx = require(ReplicatedStorage.Shared.Data.SkillVfx)
 local HitFeel = require(ReplicatedStorage.Shared.Logic.HitFeel)
 local MonsterAbilities = require(ReplicatedStorage.Shared.Data.MonsterAbilities)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
@@ -2125,15 +2127,21 @@ local namedAt: { [string]: number } = {}
 -- target's and the attacker's (a hit on us is ours).
 local ABSORBED_VOLUME = 0.6
 
--- Owner 2026-12-08: the weapon type a basic hit came from (the attacker's held weapon), nil for skills and weaponless
--- attackers.
-local function hitWeapon(attacker: Model?, event: { [string]: any }): string?
-	if not attacker or event.sk ~= nil then
+-- Owner 2026-12-08: the hit of the attacker's held weapon over the material (nil: weaponless). 2026-12-23
+-- (docs/zespol/animacje/E00 P5): a Warrior's blow and a Hunter's shot sound like the weapon too (Logic/SfxRules.weaponUse);
+-- spells, traps and the falcon do not, and a skill's killing blow keeps its two sounds (the material and the chop).
+local function weaponHitKey(attacker: Model?, event: { [string]: any }, tier: string?): string?
+	local weapon = if attacker then weaponOf(attacker) else nil
+	local kind = weapon and weapon:GetAttribute("WeaponType")
+	local weaponType = if type(kind) == "string" then kind else nil
+	if event.sk == nil then
+		return SfxRules.weaponKey(weaponType, "hit", Sfx.playable)
+	end
+	local skill = if type(event.sk) == "string" then SkillData.get(event.sk) else nil
+	if not skill or tier == "kill" then
 		return nil
 	end
-	local weapon = weaponOf(attacker)
-	local kind = weapon and weapon:GetAttribute("WeaponType")
-	return if type(kind) == "string" then kind else nil
+	return SfxRules.skillWeaponKey(skill, weaponType, "hit", Sfx.playable)
 end
 
 local function hitSounds(model: Model, event: { [string]: any }, result: DamageText.Result)
@@ -2154,8 +2162,8 @@ local function hitSounds(model: Model, event: { [string]: any }, result: DamageT
 		if extra then
 			SfxController.Play(extra, model, who)
 		end
-		-- owner 2026-12-08: a basic hit also sounds like its weapon (a blade's cut, a mace's thud, an arrow's thunk)
-		local weaponHit = SfxRules.weaponKey(hitWeapon(attacker, event), "hit", Sfx.playable)
+		-- owner 2026-12-08: a hit also sounds like its weapon (a blade's cut, a mace's thud, an arrow's thunk)
+		local weaponHit = weaponHitKey(attacker, event, tier)
 		if weaponHit and not (other and extra) then
 			SfxController.Play(weaponHit, model, who)
 		end
@@ -2171,152 +2179,158 @@ local function hitSounds(model: Model, event: { [string]: any }, result: DamageT
 	end
 end
 
--- S159: a short red flash over the screen when a heavy blow hits us (edge bands, no image; low quality: one frame).
-local hurtGui: ScreenGui? = nil
-local hurtFrame: Frame? = nil
--- the one ScreenGui of the pain layer (the heavy blow's flash and walka-B's warm edges)
-local function hurtGuiOf(): ScreenGui
-	if hurtGui then
-		return hurtGui
+-- 2026-12-23: this block and the next one keep their helpers to themselves: Luau allows 200 locals at the top level of a
+-- script and this one had more, so it did not compile (tests/data.spec compiles every client file).
+local hurtFlash: () -> ()
+local hurtEdge: (edge: HitFeel.Edge, from: Vector3?) -> ()
+do
+	-- S159: a short red flash over the screen when a heavy blow hits us (edge bands, no image; low quality: one frame).
+	local hurtGui: ScreenGui? = nil
+	local hurtFrame: Frame? = nil
+	-- the one ScreenGui of the pain layer (the heavy blow's flash and walka-B's warm edges)
+	local function hurtGuiOf(): ScreenGui
+		if hurtGui then
+			return hurtGui
+		end
+		local gui = Instance.new("ScreenGui")
+		gui.Name = "Vaelthorn_HurtFlash"
+		gui.IgnoreGuiInset = true
+		-- owner 2026-11-10 ("things covering each other"; UI plan package A): over the HUD (UIController's Screens
+		-- layer, 1) and under the windows (its Windows layer, 5) and the tutorial's guide pointer (4). It stood at 5,
+		-- the Windows layer's own order, so an open window could be tinted red by a blow.
+		gui.DisplayOrder = 3
+		gui.ResetOnSpawn = false
+		gui.Parent = guiFolder
+		hurtGui = gui
+		return gui
 	end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "Vaelthorn_HurtFlash"
-	gui.IgnoreGuiInset = true
-	-- owner 2026-11-10 ("things covering each other"; UI plan package A): over the HUD (UIController's Screens
-	-- layer, 1) and under the windows (its Windows layer, 5) and the tutorial's guide pointer (4). It stood at 5,
-	-- the Windows layer's own order, so an open window could be tinted red by a blow.
-	gui.DisplayOrder = 3
-	gui.ResetOnSpawn = false
-	gui.Parent = guiFolder
-	hurtGui = gui
-	return gui
-end
 
-local function hurtFlash()
-	-- walka-E (SPOJNE 9): under 25 % HP the low health vignette is the one pain layer (Hud/LowHpVignette)
-	if Players.LocalPlayer:GetAttribute("LowHpPain") == true then
-		return
+	function hurtFlash()
+		-- walka-E (SPOJNE 9): under 25 % HP the low health vignette is the one pain layer (Hud/LowHpVignette)
+		if Players.LocalPlayer:GetAttribute("LowHpPain") == true then
+			return
+		end
+		if not hurtFrame then
+			local gui = hurtGuiOf()
+			local frame = Instance.new("Frame")
+			frame.Size = UDim2.fromScale(1, 1)
+			frame.BackgroundColor3 = Color3.fromHex("#C8281E")
+			frame.BackgroundTransparency = 1
+			frame.BorderSizePixel = 0
+			frame.Active = false
+			local gradient = Instance.new("UIGradient")
+			-- clear in the middle, red at the edges
+			gradient.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.3, 0.75),
+				NumberSequenceKeypoint.new(0.7, 0.75),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			gradient.Parent = frame
+			frame.Parent = gui
+			hurtFrame = frame
+		end
+		local frame = hurtFrame :: Frame
+		frame.BackgroundTransparency = 0.45
+		TweenService:Create(
+			frame,
+			TweenInfo.new(if lowQuality() then 0.15 else 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ BackgroundTransparency = 1 }
+		):Play()
 	end
-	if not hurtFrame then
+
+	-- walka-B (audit walka-trafienia P4, SPOJNE 9): a blow on us of at least HitFx.hurt.minPct of max HP glows the screen's
+	-- edges warm orange, strongest on the side the blow came from (no red, no drops; Logic/HitFeel.hurtEdge). Four edge
+	-- bands made once and reused; under the low-HP vignette's line only a short capped flash.
+	local edgeBands: { [string]: Frame } = {}
+	type EdgeSide = { name: string, anchor: Vector2, position: UDim2, size: UDim2, rotation: number }
+	-- each band is transparent towards the middle of the screen
+	local EDGE_SIDES: { EdgeSide } = {
+		{
+			name = "left",
+			anchor = Vector2.zero,
+			position = UDim2.fromScale(0, 0),
+			size = UDim2.fromScale(0.22, 1),
+			rotation = 0,
+		},
+		{
+			name = "right",
+			anchor = Vector2.new(1, 0),
+			position = UDim2.fromScale(1, 0),
+			size = UDim2.fromScale(0.22, 1),
+			rotation = 180,
+		},
+		{
+			name = "top",
+			anchor = Vector2.zero,
+			position = UDim2.fromScale(0, 0),
+			size = UDim2.fromScale(1, 0.22),
+			rotation = 90,
+		},
+		{
+			name = "bottom",
+			anchor = Vector2.new(0, 1),
+			position = UDim2.fromScale(0, 1),
+			size = UDim2.fromScale(1, 0.22),
+			rotation = 270,
+		},
+	}
+	local EDGE_BASE = 0.3 -- every side glows at least this share of the blow's edge
+
+	local function edgeBandsReady()
+		if next(edgeBands) then
+			return
+		end
 		local gui = hurtGuiOf()
-		local frame = Instance.new("Frame")
-		frame.Size = UDim2.fromScale(1, 1)
-		frame.BackgroundColor3 = Color3.fromHex("#C8281E")
-		frame.BackgroundTransparency = 1
-		frame.BorderSizePixel = 0
-		frame.Active = false
-		local gradient = Instance.new("UIGradient")
-		-- clear in the middle, red at the edges
-		gradient.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0),
-			NumberSequenceKeypoint.new(0.3, 0.75),
-			NumberSequenceKeypoint.new(0.7, 0.75),
-			NumberSequenceKeypoint.new(1, 0),
-		})
-		gradient.Parent = frame
-		frame.Parent = gui
-		hurtFrame = frame
-	end
-	local frame = hurtFrame :: Frame
-	frame.BackgroundTransparency = 0.45
-	TweenService:Create(
-		frame,
-		TweenInfo.new(if lowQuality() then 0.15 else 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ BackgroundTransparency = 1 }
-	):Play()
-end
-
--- walka-B (audit walka-trafienia P4, SPOJNE 9): a blow on us of at least HitFx.hurt.minPct of max HP glows the screen's
--- edges warm orange, strongest on the side the blow came from (no red, no drops; Logic/HitFeel.hurtEdge). Four edge
--- bands made once and reused; under the low-HP vignette's line only a short capped flash.
-local edgeBands: { [string]: Frame } = {}
-type EdgeSide = { name: string, anchor: Vector2, position: UDim2, size: UDim2, rotation: number }
--- each band is transparent towards the middle of the screen
-local EDGE_SIDES: { EdgeSide } = {
-	{
-		name = "left",
-		anchor = Vector2.zero,
-		position = UDim2.fromScale(0, 0),
-		size = UDim2.fromScale(0.22, 1),
-		rotation = 0,
-	},
-	{
-		name = "right",
-		anchor = Vector2.new(1, 0),
-		position = UDim2.fromScale(1, 0),
-		size = UDim2.fromScale(0.22, 1),
-		rotation = 180,
-	},
-	{
-		name = "top",
-		anchor = Vector2.zero,
-		position = UDim2.fromScale(0, 0),
-		size = UDim2.fromScale(1, 0.22),
-		rotation = 90,
-	},
-	{
-		name = "bottom",
-		anchor = Vector2.new(0, 1),
-		position = UDim2.fromScale(0, 1),
-		size = UDim2.fromScale(1, 0.22),
-		rotation = 270,
-	},
-}
-local EDGE_BASE = 0.3 -- every side glows at least this share of the blow's edge
-
-local function edgeBandsReady()
-	if next(edgeBands) then
-		return
-	end
-	local gui = hurtGuiOf()
-	local color = Color3.fromHex(HitFx.hurt.color)
-	for _, side in EDGE_SIDES do
-		local frame = Instance.new("Frame")
-		frame.Name = side.name
-		frame.AnchorPoint = side.anchor
-		frame.Position = side.position
-		frame.Size = side.size
-		frame.BackgroundColor3 = color
-		frame.BackgroundTransparency = 1
-		frame.BorderSizePixel = 0
-		frame.Active = false
-		local gradient = Instance.new("UIGradient")
-		gradient.Rotation = side.rotation
-		gradient.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		gradient.Parent = frame
-		frame.Parent = gui
-		edgeBands[side.name] = frame
-	end
-end
-
-local function hurtEdge(edge: HitFeel.Edge, from: Vector3?)
-	-- under 25 % HP the low health vignette is the one pain layer (Hud/LowHpVignette): no edges on top of it
-	if player:GetAttribute("LowHpPain") == true then
-		return
-	end
-	edgeBandsReady()
-	-- the blow's side on the screen: the attacker in the camera's frame (right / left, in front = top, behind = bottom)
-	local weights = { left = 0, right = 0, top = 0, bottom = 0 }
-	local camera = Workspace.CurrentCamera
-	local character = player.Character
-	if from and camera and character then
-		local into = camera.CFrame:VectorToObjectSpace(from - centre(character))
-		local flat = Vector2.new(into.X, -into.Z)
-		if flat.Magnitude > 0.05 then
-			flat = flat.Unit
-			weights.right, weights.left = math.max(0, flat.X), math.max(0, -flat.X)
-			weights.top, weights.bottom = math.max(0, flat.Y), math.max(0, -flat.Y)
+		local color = Color3.fromHex(HitFx.hurt.color)
+		for _, side in EDGE_SIDES do
+			local frame = Instance.new("Frame")
+			frame.Name = side.name
+			frame.AnchorPoint = side.anchor
+			frame.Position = side.position
+			frame.Size = side.size
+			frame.BackgroundColor3 = color
+			frame.BackgroundTransparency = 1
+			frame.BorderSizePixel = 0
+			frame.Active = false
+			local gradient = Instance.new("UIGradient")
+			gradient.Rotation = side.rotation
+			gradient.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			gradient.Parent = frame
+			frame.Parent = gui
+			edgeBands[side.name] = frame
 		end
 	end
-	local info = TweenInfo.new(edge.seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	for name, frame in edgeBands do
-		local alpha = edge.alpha * (EDGE_BASE + (1 - EDGE_BASE) * (weights[name] or 0))
-		-- a new blow never adds up over a running glow: the stronger of the two
-		frame.BackgroundTransparency = math.min(frame.BackgroundTransparency, 1 - alpha)
-		TweenService:Create(frame, info, { BackgroundTransparency = 1 }):Play()
+
+	function hurtEdge(edge: HitFeel.Edge, from: Vector3?)
+		-- under 25 % HP the low health vignette is the one pain layer (Hud/LowHpVignette): no edges on top of it
+		if player:GetAttribute("LowHpPain") == true then
+			return
+		end
+		edgeBandsReady()
+		-- the blow's side on the screen: the attacker in the camera's frame (right / left, in front = top, behind = bottom)
+		local weights = { left = 0, right = 0, top = 0, bottom = 0 }
+		local camera = Workspace.CurrentCamera
+		local character = player.Character
+		if from and camera and character then
+			local into = camera.CFrame:VectorToObjectSpace(from - centre(character))
+			local flat = Vector2.new(into.X, -into.Z)
+			if flat.Magnitude > 0.05 then
+				flat = flat.Unit
+				weights.right, weights.left = math.max(0, flat.X), math.max(0, -flat.X)
+				weights.top, weights.bottom = math.max(0, flat.Y), math.max(0, -flat.Y)
+			end
+		end
+		local info = TweenInfo.new(edge.seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		for name, frame in edgeBands do
+			local alpha = edge.alpha * (EDGE_BASE + (1 - EDGE_BASE) * (weights[name] or 0))
+			-- a new blow never adds up over a running glow: the stronger of the two
+			frame.BackgroundTransparency = math.min(frame.BackgroundTransparency, 1 - alpha)
+			TweenService:Create(frame, info, { BackgroundTransparency = 1 }):Play()
+		end
 	end
 end
 
@@ -2341,6 +2355,10 @@ end
 
 -- S159: monsters whose basic attack is drawn back by "aw" until this os.clock() (their "atk" then strikes at once).
 local windUntil: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+-- 2026-12-23: when each struck body last stood still (HitFeel.mayStop) and last flashed twice (HitFx.twiceEvery).
+local stoppedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local twiceAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 local function onDamage(event: { [string]: any })
 	local model = findModel(event.e)
@@ -2373,13 +2391,42 @@ local function onDamage(event: { [string]: any })
 		local share = if quiet then HitFx.quietKill else 1
 		-- players never flash white like a monster: the warm row of a blow on a player
 		local isPlayer = model:GetAttribute("MonsterId") == nil
+		-- 2026-12-23 (docs/zespol/animacje/E00/uderzenie-i-dzwiek.md P1, P4): what the skill's weight and element make
+		-- of the blow, the one source of its stop, lean and flash (Logic/SkillJuice.answer)
+		local info = if isPlayer then nil else SfxController.Mob(model)
+		local boss = info ~= nil and info.boss ~= nil
+		local answer = if skill and tier ~= "hurt" then SkillJuice.answer(skill, boss) else nil
+		local strong = tier == "strong" or tier == "kill"
 		local flashRow = if isPlayer then HitFx.tiers.hurt else row
-		flash(model, Color3.fromHex(flashRow.flashColor), flashRow.flash * feel * share, flashRow.flashSeconds)
+		local function flashBody()
+			local color, alpha, seconds = flashRow.flashColor, flashRow.flash, flashRow.flashSeconds
+			if not answer or isPlayer or strong then
+				flash(model, Color3.fromHex(color), alpha * feel * share, seconds)
+				return
+			end
+			local element = answer.flash
+			if element then
+				color, alpha, seconds = element.color, element.flash, element.seconds
+			end
+			-- a boss does not stand still: a big blow glows on it longer
+			local last = if boss and answer.bossFlash then math.max(seconds, answer.bossFlash) else seconds
+			local tint, now = Color3.fromHex(color), os.clock()
+			if element and element.twice and now - (twiceAt[model] or -math.huge) >= HitFx.twiceEvery then
+				twiceAt[model] = now
+				flash(model, tint, alpha * feel * share, seconds)
+				Clock.after(HitFx.twiceGap, function()
+					if model.Parent then
+						flash(model, tint, alpha * feel * share, last)
+					end
+				end)
+			else
+				flash(model, tint, alpha * feel * share, last)
+			end
+		end
 		-- S113: the attacker's position turns the reaction away from the blow and aims the sparks of a basic hit;
 		-- P7: others' hits spark only close by and with half the sparks
 		local others = not mine and not isMe
 		local sparkNear = near and (not others or distance <= HitFx.otherSparkRadius)
-		local strong = tier == "strong" or tier == "kill"
 		local sparked = false
 		if event.sk == nil and sparkNear and feel > 0 then
 			local sparkShare = feel * (if others then HitFx.otherSparkShare else 1)
@@ -2392,24 +2439,71 @@ local function onDamage(event: { [string]: any })
 		if not sparked and sparkNear then
 			impact(model, strong)
 		end
-		-- the freeze of both bodies (at least two frames; a heavy weapon's ordinary hit longer)
-		if attacker and near and tier ~= "hurt" then
+		-- the freeze of both bodies (at least two frames; a heavy weapon's ordinary hit longer, a skill's by its weight);
+		-- the struck one at most once in HitFx.stopEvery s, a skill's caster once a cast and only with a blow close by
+		-- (AnimationController.CasterStop: never for a shot or a spell that lands later)
+		local function stopBodies()
+			if not attacker or not near or tier == "hurt" then
+				return
+			end
 			local weapon = weaponOf(attacker)
 			local kind = if event.sk == nil and weapon then weapon:GetAttribute("WeaponType") else nil
-			local seconds = HitFeel.hitstop(tier, if type(kind) == "string" then kind else nil, 1, share)
-			if seconds > 0 and (event.sk == nil or strong) then
+			local seconds = HitFeel.hitstop(
+				tier,
+				if type(kind) == "string" then kind else nil,
+				1,
+				share,
+				if event.sk == nil then nil elseif answer then answer.stop else 0,
+				AnimationController.FrameSeconds()
+			)
+			if seconds <= 0 then
+				return
+			end
+			if event.sk == nil then
 				AnimationController.Hitstop(attacker, seconds)
+			elseif skill and answer then
+				local gap = centre(model) - centre(attacker)
+				if Vector3.new(gap.X, 0, gap.Z).Magnitude <= HitFx.casterReach then
+					AnimationController.CasterStop(attacker, skill.id, SkillJuice.casterStop(skill, seconds))
+				end
+			end
+			local now = os.clock()
+			if HitFeel.mayStop(stoppedAt[model], now, strong) then
+				stoppedAt[model] = now
 				AnimationController.Hitstop(model, seconds)
 			end
 		end
-		AnimationController.MonsterHit(model, from, row.lean)
-		if isPlayer then
-			AnimationController.CharacterHit(model, from, event.c == true)
+		local function react()
+			if not model.Parent then
+				return
+			end
+			flashBody()
+			stopBodies()
+			AnimationController.MonsterHit(
+				model,
+				from,
+				if answer then math.max(row.lean, answer.lean) else row.lean,
+				answer ~= nil and answer.pull
+			)
+			if isPlayer then
+				AnimationController.CharacterHit(model, from, event.c == true)
+			end
 		end
-		-- our camera: a jolt the way the blow travels
+		-- the body answers the picture: Judgement's sword is still falling when its damage arrives (the kill never waits:
+		-- the fall takes the side of the last blow)
+		local entry = if skill then SkillVfx[skill.id] else nil
+		local wait = if skill and answer and tier ~= "kill" then SkillJuice.answerDelay(skill, entry) else 0
+		if wait > 0 then
+			Clock.after(wait, react)
+		else
+			react()
+		end
+		-- our camera: a jolt the way the blow travels; on top of a skill's own kick only what it lacks (the larger of the
+		-- two, never both)
 		if mine and strong and row.shake > 0 then
 			local toward = if from then centre(model) - from else nil
-			shake(row.shake * share, toward)
+			local own = if skill and answer then SkillJuice.plan(skill, entry, nil).shake else 0
+			shake(math.max(0, row.shake * share - own), toward)
 			-- walka-reakcje P5: an Elite II killed by us nudges the camera a little more
 			if tier == "kill" and model:GetAttribute("Variant") == "elite2" then
 				shake(HitFx.elite2Shake * share, toward)
@@ -2478,96 +2572,100 @@ local function onHeal(event: { [string]: any })
 	showNumber(model, event.e, result, false)
 end
 
--- S65: flashes of item traits: "arc" (Elemental Spark jump) and "runThrough" (Run Through streak), s -> t.
-local RUN_THROUGH_COLOR = Color3.fromHex("#E8E4D8")
-local STUN_SPREAD_COLOR = Color3.fromHex("#F2E85A") -- Kapłan A (pakiet C): Wave, the stun colour of skill bursts
-local HEX_COLOR = Color3.fromHex("#9B6FD6") -- Kapłan A (pakiet J): Black Cat and Ill Omen, the Misfortune violet
--- Hunter A P6c: the Trapper's venom (the poison element's green, a lighter haze, a moss ring; no red)
-local VENOM_COLOR = Color3.fromHex("#7ACB3A")
-local VENOM_LIGHT = Color3.fromHex("#B5E36A")
-local VENOM_MOSS = Color3.fromHex("#5E8C3A")
+local traitFx: (event: { [string]: any }) -> ()
+local venomFx: (event: { [string]: any }) -> ()
+do
+	-- S65: flashes of item traits: "arc" (Elemental Spark jump) and "runThrough" (Run Through streak), s -> t.
+	local RUN_THROUGH_COLOR = Color3.fromHex("#E8E4D8")
+	local STUN_SPREAD_COLOR = Color3.fromHex("#F2E85A") -- Kapłan A (pakiet C): Wave, the stun colour of skill bursts
+	local HEX_COLOR = Color3.fromHex("#9B6FD6") -- Kapłan A (pakiet J): Black Cat and Ill Omen, the Misfortune violet
+	-- Hunter A P6c: the Trapper's venom (the poison element's green, a lighter haze, a moss ring; no red)
+	local VENOM_COLOR = Color3.fromHex("#7ACB3A")
+	local VENOM_LIGHT = Color3.fromHex("#B5E36A")
+	local VENOM_MOSS = Color3.fromHex("#5E8C3A")
 
-local function modelCentre(model: Model): Vector3?
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return if root then root.Position else nil
-end
-
-local function traitFx(event: { [string]: any })
-	local from = findModel(event.s)
-	local to = findModel(event.t)
-	local a = from and modelCentre(from)
-	local b = to and modelCentre(to)
-	if not a or not b then
-		return
+	local function modelCentre(model: Model): Vector3?
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		return if root then root.Position else nil
 	end
-	local simple = State.Get({ "account", "settings", "quality" }) == "low"
-	if event.v == "arc" then
-		Library.lightning(a, b, ELEMENT_COLORS.lightning, 0.3, simple)
-	elseif event.v == "runThrough" then
-		Library.lineBeam(a, b, RUN_THROUGH_COLOR, simple)
-	elseif event.v == "stunSpread" then
-		-- Kapłan A (pakiet C, Wave): the stun jumps to the enemies around the stunned one
-		Library.lightning(a, b, STUN_SPREAD_COLOR, 0.3, simple)
-	elseif event.v == "blackCat" then
-		-- Kapłan A (pakiet J, Black Cat): a Misfortune stack jumps from the missing enemy to the next one
-		Library.lineBeam(a, b, HEX_COLOR, simple)
-	elseif event.v == "illOmen" then
-		-- Kapłan A (pakiet J, Ill Omen): full Misfortune trips the enemy
-		Library.impactFlash(b, 2.4, HEX_COLOR, { simple = simple })
-		Library.sparks(b, HEX_COLOR, { simple = simple, count = 8 })
-	elseif event.v == "venomJump" then
-		-- Hunter A P6c (Plague): the tip poison jumps on by itself, a green thread
-		Library.lineBeam(a, b, VENOM_COLOR, simple)
-	end
-end
 
--- Hunter A P6c (Services/HunterVenomService): the Trapper's venom. "cloud" = a green haze on the ground (p, r, d s),
--- "ground" = the moss ring of Hunting Ground (p, r, d s), "burst" = Venom Burst's green puff on the target (e).
-local function flatDisc(name: string, at: Vector3, radius: number, color: Color3, transparency: number): Part
-	local disc = effectPart(name, Vector3.new(0.2, radius * 2, radius * 2), color, Enum.PartType.Cylinder)
-	disc.CFrame = CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	disc.Transparency = transparency
-	return disc
-end
-
-local function venomFx(event: { [string]: any })
-	local radius = tonumber(event.r) or 0
-	local life = math.clamp(tonumber(event.d) or 1, 0.2, 10)
-	local at = if typeof(event.p) == "Vector3" then event.p else nil
-	if event.v == "cloud" and at and radius > 0 then
-		local disc = flatDisc("VenomCloud", at, radius, VENOM_COLOR, 0.55)
-		TweenService:Create(disc, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-			Transparency = 1,
-		}):Play()
-		destroyLater(disc, life + 0.1)
-		if not lowQuality() then
-			local haze = effectPart("VenomHaze", Vector3.one * radius, VENOM_LIGHT, Enum.PartType.Ball)
-			haze.CFrame = CFrame.new(at + Vector3.new(0, radius * 0.25, 0))
-			haze.Transparency = 0.8
-			TweenService:Create(haze, TweenInfo.new(life, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-				Size = Vector3.new(radius * 2, radius * 0.9, radius * 2),
-				Transparency = 1,
-			}):Play()
-			destroyLater(haze, life + 0.1)
-		end
-	elseif event.v == "ground" and at and radius > 0 then
-		local ring = flatDisc("HuntingGround", at, radius, VENOM_MOSS, 0.7)
-		TweenService:Create(ring, TweenInfo.new(life, Enum.EasingStyle.Linear), { Transparency = 1 }):Play()
-		destroyLater(ring, life + 0.1)
-	elseif event.v == "burst" then
-		local model = findModel(if type(event.e) == "string" then event.e else nil)
-		if not model then
+	function traitFx(event: { [string]: any })
+		local from = findModel(event.s)
+		local to = findModel(event.t)
+		local a = from and modelCentre(from)
+		local b = to and modelCentre(to)
+		if not a or not b then
 			return
 		end
-		local ball = effectPart("VenomBurst", Vector3.one * 0.6, VENOM_LIGHT, Enum.PartType.Ball)
-		ball.CFrame = CFrame.new(centre(model))
-		ball.Transparency = 0.3
-		local size = math.clamp(2 + (tonumber(event.n) or 1) * 0.5, 2, 6)
-		TweenService:Create(ball, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Size = Vector3.one * size,
-			Transparency = 1,
-		}):Play()
-		destroyLater(ball, 0.35)
+		local simple = State.Get({ "account", "settings", "quality" }) == "low"
+		if event.v == "arc" then
+			Library.lightning(a, b, ELEMENT_COLORS.lightning, 0.3, simple)
+		elseif event.v == "runThrough" then
+			Library.lineBeam(a, b, RUN_THROUGH_COLOR, simple)
+		elseif event.v == "stunSpread" then
+			-- Kapłan A (pakiet C, Wave): the stun jumps to the enemies around the stunned one
+			Library.lightning(a, b, STUN_SPREAD_COLOR, 0.3, simple)
+		elseif event.v == "blackCat" then
+			-- Kapłan A (pakiet J, Black Cat): a Misfortune stack jumps from the missing enemy to the next one
+			Library.lineBeam(a, b, HEX_COLOR, simple)
+		elseif event.v == "illOmen" then
+			-- Kapłan A (pakiet J, Ill Omen): full Misfortune trips the enemy
+			Library.impactFlash(b, 2.4, HEX_COLOR, { simple = simple })
+			Library.sparks(b, HEX_COLOR, { simple = simple, count = 8 })
+		elseif event.v == "venomJump" then
+			-- Hunter A P6c (Plague): the tip poison jumps on by itself, a green thread
+			Library.lineBeam(a, b, VENOM_COLOR, simple)
+		end
+	end
+
+	-- Hunter A P6c (Services/HunterVenomService): the Trapper's venom. "cloud" = a green haze on the ground (p, r, d s),
+	-- "ground" = the moss ring of Hunting Ground (p, r, d s), "burst" = Venom Burst's green puff on the target (e).
+	local function flatDisc(name: string, at: Vector3, radius: number, color: Color3, transparency: number): Part
+		local disc = effectPart(name, Vector3.new(0.2, radius * 2, radius * 2), color, Enum.PartType.Cylinder)
+		disc.CFrame = CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		disc.Transparency = transparency
+		return disc
+	end
+
+	function venomFx(event: { [string]: any })
+		local radius = tonumber(event.r) or 0
+		local life = math.clamp(tonumber(event.d) or 1, 0.2, 10)
+		local at = if typeof(event.p) == "Vector3" then event.p else nil
+		if event.v == "cloud" and at and radius > 0 then
+			local disc = flatDisc("VenomCloud", at, radius, VENOM_COLOR, 0.55)
+			TweenService:Create(disc, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Transparency = 1,
+			}):Play()
+			destroyLater(disc, life + 0.1)
+			if not lowQuality() then
+				local haze = effectPart("VenomHaze", Vector3.one * radius, VENOM_LIGHT, Enum.PartType.Ball)
+				haze.CFrame = CFrame.new(at + Vector3.new(0, radius * 0.25, 0))
+				haze.Transparency = 0.8
+				TweenService:Create(haze, TweenInfo.new(life, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+					Size = Vector3.new(radius * 2, radius * 0.9, radius * 2),
+					Transparency = 1,
+				}):Play()
+				destroyLater(haze, life + 0.1)
+			end
+		elseif event.v == "ground" and at and radius > 0 then
+			local ring = flatDisc("HuntingGround", at, radius, VENOM_MOSS, 0.7)
+			TweenService:Create(ring, TweenInfo.new(life, Enum.EasingStyle.Linear), { Transparency = 1 }):Play()
+			destroyLater(ring, life + 0.1)
+		elseif event.v == "burst" then
+			local model = findModel(if type(event.e) == "string" then event.e else nil)
+			if not model then
+				return
+			end
+			local ball = effectPart("VenomBurst", Vector3.one * 0.6, VENOM_LIGHT, Enum.PartType.Ball)
+			ball.CFrame = CFrame.new(centre(model))
+			ball.Transparency = 0.3
+			local size = math.clamp(2 + (tonumber(event.n) or 1) * 0.5, 2, 6)
+			TweenService:Create(ball, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = Vector3.one * size,
+				Transparency = 1,
+			}):Play()
+			destroyLater(ball, 0.35)
+		end
 	end
 end
 

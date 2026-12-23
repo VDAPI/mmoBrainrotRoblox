@@ -8,6 +8,7 @@ local fs = require("@lune/fs")
 local CameraShake = require("../src/shared/Logic/CameraShake")
 local Config = require("../src/shared/Config")
 local GraphicsLevel = require("../src/shared/Logic/GraphicsLevel")
+local HitFx = require("../src/shared/Data/HitFx")
 local Sfx = require("../src/shared/Data/Sfx")
 local SfxRules = require("../src/shared/Logic/SfxRules")
 local SkillData = require("../src/shared/Data/Skills")
@@ -79,31 +80,48 @@ describe("Skill juice data (owner 2026-11-10)", function()
 		end
 	end)
 
-	it("weights grow from light to heavy; only heavy blows throw chips and kick by themselves", function()
-		local light, medium, heavy =
-			SkillJuiceData.WEIGHTS.light, SkillJuiceData.WEIGHTS.medium, SkillJuiceData.WEIGHTS.heavy
+	it("weights grow from light to signature; only big blows throw chips, a light one never kicks", function()
+		local W = SkillJuiceData.WEIGHTS
+		local light, medium, heavy, signature = W.light, W.medium, W.heavy, W.signature
 		for _, field in { "flare", "punch", "motes", "burst", "puff", "ring", "light" } do
 			local l, m, h = (light :: any)[field], (medium :: any)[field], (heavy :: any)[field]
 			expect({ field, l <= m and m < h }).toEqual({ field, true })
+			expect({ field, (signature :: any)[field] >= h }).toEqual({ field, true })
 		end
-		expect({ light.chips, medium.chips, heavy.chips > 0 }).toEqual({ 0, 0, true })
-		expect({ light.shake, medium.shake, heavy.shake > 0 }).toEqual({ 0, 0, true })
-		-- the heaviest layer stays within one Emit of a phone (Config.Vfx.maxBurst.touch) after the phone's share
-		expect(heavy.burst * Config.Vfx.juice.touchShare <= Config.Vfx.maxBurst.touch).toBe(true)
-		expect(heavy.burst <= Config.Vfx.juice.maxParticles).toBe(true)
-	end)
-
-	it("the named heavy and light skills exist and are active", function()
-		for _, list in { SkillJuiceData.HEAVY, SkillJuiceData.LIGHT } do
-			for id in list do
-				local def = SkillData.get(id)
-				expect({ id, def ~= nil and def.type ~= "passive" }).toEqual({ id, true })
-				expect({ id, SkillJuiceData.HEAVY[id] == true and SkillJuiceData.LIGHT[id] == true }).toEqual({
-					id,
-					false,
-				})
+		-- 2026-12-23: how the body answers and our camera grow with the weight; only a signature blow zooms
+		for _, field in { "shake", "stop", "lean" } do
+			local last = -1
+			for _, w in { light, medium, heavy, signature } do
+				expect({ field, (w :: any)[field] > last }).toEqual({ field, true })
+				last = (w :: any)[field]
 			end
 		end
+		expect({ light.zoom, medium.zoom, heavy.zoom, signature.zoom }).toEqual({ nil, nil, nil, 3 })
+		expect(signature.stop <= HitFx.maxHitstop).toBe(true)
+		expect({ light.chips, medium.chips, heavy.chips > 0 }).toEqual({ 0, 0, true })
+		expect(light.shake).toBe(0)
+		-- the heaviest layer stays within one Emit of a phone (Config.Vfx.maxBurst.touch) after the phone's share
+		expect(signature.burst * Config.Vfx.juice.touchShare <= Config.Vfx.maxBurst.touch).toBe(true)
+		expect(signature.burst <= Config.Vfx.juice.maxParticles).toBe(true)
+	end)
+
+	it("every active skill has a weight of its own (2026-12-23), and nothing else", function()
+		local counts: { [string]: number } = {}
+		for _, class in CLASSES do
+			for _, def in actives(class) do
+				local weight = SkillJuiceData.WEIGHT_OF[def.id]
+				expect({ def.id, weight ~= nil and SkillJuiceData.WEIGHTS[weight] ~= nil }).toEqual({ def.id, true })
+				counts[weight] = (counts[weight] or 0) + 1
+			end
+		end
+		for id in SkillJuiceData.WEIGHT_OF do
+			local def = SkillData.get(id)
+			expect({ id, def ~= nil and def.type ~= "passive" }).toEqual({ id, true })
+		end
+		for id in SkillJuiceData.LAST_WAVE_FULL do
+			expect({ id, SkillJuiceData.WEIGHT_OF[id] ~= nil and (skill(id).hits or 1) > 1 }).toEqual({ id, true })
+		end
+		expect(counts).toEqual({ light = 30, medium = 36, heavy = 33, signature = 14 })
 	end)
 end)
 
@@ -167,27 +185,29 @@ describe("Skill juice of every class (owner 2026-11-10)", function()
 		expect(SkillJuice.ownLight(plain)).toBe(false) -- the shared look keeps the juice's light
 	end)
 
-	it("weights: finishers and strong shakes are heavy, helping skills light, other blows medium", function()
-		expect(plan("execute").weight).toBe("heavy") -- a finisher
-		expect(plan("heartseeker").weight).toBe("heavy") -- a finisher
-		expect(plan("earthquake").weight).toBe("heavy") -- shake 0.6
-		expect(plan("meteor").weight).toBe("heavy")
-		expect(plan("pyroblast").weight).toBe("heavy") -- named
+	it("weights: the showpieces are signature, finishers heavy, quick and helping skills light", function()
+		expect(plan("execute").weight).toBe("heavy")
+		expect(plan("heartseeker").weight).toBe("signature")
+		expect(plan("earthquake").weight).toBe("heavy")
+		expect(plan("meteor").weight).toBe("signature")
+		expect(plan("pyroblast").weight).toBe("heavy")
 		expect(plan("mightyStrike").weight).toBe("medium")
-		expect(plan("firebolt").weight).toBe("medium")
+		expect(plan("firebolt").weight).toBe("light")
 		expect(plan("heal").weight).toBe("light")
 		expect(plan("manaShield").weight).toBe("light")
-		expect(plan("huntersMark").weight).toBe("light") -- named
-		expect(plan("frostTrap").weight).toBe("light") -- a quiet kind
+		expect(plan("huntersMark").weight).toBe("light")
+		expect(plan("frostTrap").weight).toBe("medium")
+		expect(SkillJuice.weightOf("no such skill")).toBe("medium")
+		expect(SkillJuice.lighter("signature")).toBe("heavy")
 		expect(SkillJuice.lighter("heavy")).toBe("medium")
 		expect(SkillJuice.lighter("medium")).toBe("light")
 		expect(SkillJuice.lighter("light")).toBe("light")
-		-- every heavy blow that harms kicks our camera; helping blows only by their own shake
+		-- every blow that harms kicks our camera by its weight; helping blows only by their own shake
 		for _, class in CLASSES do
 			for _, def in actives(class) do
 				local p = SkillJuice.plan(def, SkillVfx[def.id], nil)
-				if p.weight == "heavy" and not p.support then
-					expect({ def.id, p.shake >= SkillJuiceData.WEIGHTS.heavy.shake }).toEqual({ def.id, true })
+				if not p.support then
+					expect({ def.id, p.shake >= SkillJuiceData.WEIGHTS[p.weight].shake }).toEqual({ def.id, true })
 				end
 				if p.support then
 					expect({ def.id, p.shake }).toEqual({ def.id, SkillVfx[def.id].shake or 0 })
@@ -196,12 +216,74 @@ describe("Skill juice of every class (owner 2026-11-10)", function()
 		end
 	end)
 
+	-- 2026-12-23 (docs/zespol/animacje/E00/uderzenie-i-dzwiek.md P1, P4)
+	it("the struck body answers by the weight, the element and the throw; a helping skill moves nothing", function()
+		local W = SkillJuiceData.WEIGHTS
+		local function answer(id: string, boss: boolean?): SkillJuice.Answer
+			return SkillJuice.answer(skill(id), boss == true) :: SkillJuice.Answer
+		end
+		local strike = answer("mightyStrike")
+		expect({ strike.stop, strike.lean, strike.pull, strike.flash }).toEqual({
+			W.medium.stop,
+			W.medium.lean,
+			false,
+			nil,
+		})
+		-- ice stands longer and gives less, lightning flashes twice, the Cleric's light is golden
+		local nova = answer("frostNova")
+		expect(nova.stop).toBeNear(W.heavy.stop * 1.4, 1e-9)
+		expect(nova.lean < W.heavy.lean * HitFx.throwLean).toBe(true)
+		expect((answer("lightningBolt").flash :: any).twice).toBe(true)
+		expect(answer("holyStrike").flash).toEqual(HitFx.byElement.light)
+		-- a throw leans more, a pull the other way; a boss is neither thrown nor pulled
+		expect(answer("rebuke").lean > answer("rebuke", true).lean).toBe(true)
+		expect({ answer("drive").pull, answer("drive", true).pull }).toEqual({ true, false })
+		expect(answer("warStomp", true).bossFlash).toBe(0.22)
+		for _, class in CLASSES do
+			for _, def in actives(class) do
+				local a = answer(def.id)
+				expect({ def.id, a.lean <= HitFx.leanMax, a.stop <= HitFx.maxHitstop + 0.01 }).toEqual({
+					def.id,
+					true,
+					true,
+				})
+				if SkillJuiceData.SUPPORT[def.type] then
+					expect({ def.id, a.stop, a.lean }).toEqual({ def.id, 0, 1 })
+				end
+			end
+		end
+	end)
+
+	it(
+		"the answer and the shake wait for the picture: Judgement's sword, not a blow the server itself holds",
+		function()
+			expect(SkillJuice.answerDelay(skill("judgement"), SkillVfx.judgement)).toBe(0.13)
+			expect(SkillJuice.answerDelay(skill("hammerOfHeaven"), SkillVfx.hammerOfHeaven)).toBe(0) -- its damage lands with it
+			expect(SkillJuice.answerDelay(skill("charge"), SkillVfx.charge)).toBe(0)
+			expect(SkillJuice.answerDelay(skill("drive"), SkillVfx.drive)).toBe(0) -- the drag comes first
+			expect(SkillJuice.answerDelay(skill("arrowRain"), SkillVfx.arrowRain)).toBe(SkillVfx.arrowRain.coreDelay)
+			expect(SkillJuice.answerDelay(skill("mightyStrike"), nil)).toBe(0)
+		end
+	)
+
+	it("later waves shake half as hard, the last blow of Titan's Wrath in full; its caster hardly stops", function()
+		expect(SkillJuice.waveShake("titansWrath", 0.7, 1, 3)).toBe(0.7)
+		expect(SkillJuice.waveShake("titansWrath", 0.7, 2, 3)).toBeNear(0.35, 1e-9)
+		expect(SkillJuice.waveShake("titansWrath", 0.7, 3, 3)).toBe(0.7)
+		expect(SkillJuice.waveShake("titansWrath", 0.7, 3, 4)).toBeNear(0.35, 1e-9) -- the fourth blow is the last
+		expect(SkillJuice.waveShake("bladeWhirl", 0.2, 3, 3)).toBeNear(0.1, 1e-9)
+		expect(SkillJuice.waveShake("cleave", nil, 2, 3)).toBeNil()
+		local W = SkillJuiceData.WEIGHTS
+		expect(SkillJuice.casterStop(skill("titansWrath"), W.signature.stop)).toBe(W.light.stop)
+		expect(SkillJuice.casterStop(skill("execute"), W.heavy.stop)).toBe(W.heavy.stop)
+	end)
+
 	it("the flare shows at the hand or the weapon; a gathered spell flares when it is let go", function()
 		expect(plan("mightyStrike").anchor).toBe("weapon")
 		expect(plan("aimedShot").anchor).toBe("l") -- the bow hand
 		expect(plan("frostTrap").anchor).toBe("r") -- the throwing hand
 		expect(plan("heal").anchor).toBe("l")
-		expect(plan("fireball").anchor).toBe("both") -- SkillVfx launch
+		expect(plan("fireball").anchor).toBe("l") -- SkillVfx launch
 		expect(plan("aimedShot").flareAt).toBe("release") -- lmCharge gathers first
 		-- owner 2026-12-08: Mighty Strike's signature winds up first (castFx), so its flare waits the blow; a look
 		-- without a gathering flares at the start
@@ -489,7 +571,7 @@ describe("The juice gives way (owner 2026-11-10)", function()
 		expect(live).toBe(1)
 		-- Snarefield at its peak (our own, near, high): the flare, one full punch and two beats instead of five punches
 		local snarefield = SkillLooks.juiceCost(skill("snarefield"), SkillVfx.snarefield, false)
-		expect(snarefield).toEqual({ emitters = 5 + cfg.beats, beams = 0, lights = 2, decals = 1 + cfg.beats })
+		expect(snarefield).toEqual({ emitters = 6 + cfg.beats, beams = 0, lights = 2, decals = 1 + cfg.beats })
 	end)
 
 	it("one cast's juice at its peak stays within Config.Vfx.juice.perCast (every style, weight and view)", function()
@@ -674,6 +756,28 @@ describe("Camera kick (owner 2026-11-10)", function()
 		local bx, by = CameraShake.offset({ kick(0.5, 0, 0.3, 2) }, 0.07)
 		expect({ ax, ay }).toEqual({ bx, by })
 	end)
+
+	-- 2026-12-23: the zoom of our own signature blow
+	it(
+		"the zoom closes in fast, comes back to nothing and is never more than zoomMax; none with the option off",
+		function()
+			local cfg = Config.Vfx.shake
+			expect(CameraShake.zoomSize(3, 1)).toBe(3)
+			expect(CameraShake.zoomSize(3, 0)).toBe(0)
+			expect(CameraShake.zoomSize(3, 0.5)).toBeNear(1.5, 1e-9)
+			expect(CameraShake.zoomSize(3, 1.5)).toBe(cfg.zoomMax)
+			expect(CameraShake.zoomEnvelope(0)).toBe(0)
+			expect(CameraShake.zoomEnvelope(cfg.zoomIn)).toBe(1)
+			local last = 1
+			for t = cfg.zoomIn, cfg.zoomIn + cfg.zoomOut - 0.001, 0.01 do
+				local share = CameraShake.zoomEnvelope(t) :: number
+				expect(share <= last + 1e-9 and share >= 0).toBe(true)
+				last = share
+			end
+			expect(CameraShake.zoomEnvelope(cfg.zoomIn + cfg.zoomOut)).toBeNil()
+			expect(cfg.zoomIn + cfg.zoomOut <= 0.3 + 1e-9).toBe(true)
+		end
+	)
 
 	it("prune drops the kicks that ended", function()
 		local list = { kick(1, 0, 0.2, 1), kick(1, 0, 0.5, 2), kick(1, 0.3, 0.2, 3) }

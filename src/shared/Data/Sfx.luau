@@ -29,6 +29,9 @@
 -- owner's own CC0 uploads (Data/AudioIds, names in UPLOADS / WEAPON_UPLOADS) replace a key's Creator Store ids once
 -- uploaded; until then every key keeps what it had (docs/DZWIEKI.md).
 -- S112-S117 call sounds by these keys.
+-- 2026-12-23 (docs/zespol/animacje/E00 P5): skill.<id>.crossbow and skill.<id>.cast.crossbow (a shot and its draw with a
+-- crossbow in hand; the plain key is the bow's), skill.tail.<style> (the quiet tail after our own heavy blows). A
+-- Warrior's blow and a Hunter's shot also play the weapon in hand (weapon.<group>.<swing|start|release|hit>, SKILL_GROUP).
 
 local AudioIds = require("./AudioIds")
 local Bosses = require("./Bosses")
@@ -45,10 +48,20 @@ export type Def = {
 	hint: string, -- what to look for in the Creator Store (search words), kept after the ids are filled
 	ui: boolean?, -- 2D (no position): interface sounds
 	duck: boolean?, -- audit R01 P7: the music dips under it for a moment (Config.Sfx.duck, SettingsController.Duck)
+	turns: { number }?, -- 2026-12-23: pitches played in turn instead of a random one of `pitch` (later waves)
+	low: boolean?, -- 2026-12-23: the lowest priority: any other sound takes its voice (a blow's tail)
 }
 
 -- ids: the variants found and checked in S111 (docs/ASSETS.md); pitch / cooldown / ui as in Def.
-type Extra = { ids: { string }?, pitch: { number }?, cooldown: number?, ui: boolean?, duck: boolean? }
+type Extra = {
+	ids: { string }?,
+	pitch: { number }?,
+	cooldown: number?,
+	ui: boolean?,
+	duck: boolean?,
+	turns: { number }?,
+	low: boolean?,
+}
 
 local Sfx = {}
 
@@ -63,6 +76,8 @@ local function d(hint: string, volume: number, roll: number, extra: Extra?): Def
 		hint = hint,
 		ui = e.ui,
 		duck = e.duck,
+		turns = e.turns,
+		low = e.low,
 	}
 end
 
@@ -108,6 +123,13 @@ Sfx.WEAPON_GROUP = table.freeze({
 	runestaff = "staff",
 } :: { [string]: string })
 Sfx.WEAPON_SLOTS = table.freeze({ "start", "swing", "release", "hit" })
+-- 2026-12-23 (P5): the Warrior's blows that do not land with the weapon in hand: a shield, a shoulder, a foot.
+Sfx.SKILL_GROUP = table.freeze({
+	shieldBash = "blunt",
+	shieldSweep = "blunt",
+	charge = "blunt",
+	warStomp = "blunt",
+} :: { [string]: string })
 
 -- Skills that have their own key (the S110 review sample); the rest use skill.default.<kind> until S114 / S115.
 Sfx.SKILL_SAMPLE = {
@@ -358,7 +380,33 @@ local LOW = { 0.85, 0.9 }
 local HEAVY = { 0.86, 0.94 }
 local MID = { 0.92, 1.0 }
 
-type Own = { hint: string, roll: number, ids: { string }?, pitch: { number }?, volume: number? }
+-- 2026-12-23 (P5): files of the owner's pack (Data/AudioIds) by name, `fallback` when none has an id.
+local function pack(names: { string }, fallback: string): { string }
+	local out = {}
+	for _, name in names do
+		local id = AudioIds[name]
+		if id then
+			table.insert(out, id)
+		end
+	end
+	return if #out > 0 then out else { fallback }
+end
+local BLADE_SWING = pack({ "vs_w_blade2h_swing_1", "vs_w_blade2h_swing_2" }, SWOOSH)
+local ARROW_HIT = pack({ "vs_hit_arrow_1", "vs_hit_arrow_2" }, SNAP)
+local BOW_SHOT = pack({ "vs_w_bow_release_1", "vs_w_bow_release_2" }, SNAP)
+local CROSSBOW_SHOT = pack({ "vs_w_crossbow_release_1", "vs_w_crossbow_release_2" }, SNAP)
+local BOW_DRAW = pack({ "vs_w_bow_draw_1" }, SWITCH)
+local CROSSBOW_DRAW = pack({ "vs_w_crossbow_reload_1" }, SWITCH)
+
+type Own = {
+	hint: string,
+	roll: number,
+	ids: { string }?,
+	pitch: { number }?,
+	volume: number?,
+	shot: boolean?, -- the Hunter's weapon in hand (OWN its release, CAST its draw): the bow's files and a `.crossbow` key
+	turns: { number }?,
+}
 local OWN: { [string]: Own } = {
 	-- Warrior
 	mightyStrike = {
@@ -368,7 +416,7 @@ local OWN: { [string]: Own } = {
 		pitch = HEAVY,
 	},
 	charge = { hint = "running footsteps shoulder bash armor thud", roll = 70, ids = { COLLIDE }, pitch = LOW },
-	bladeWhirl = { hint = "sword spin whirlwind three whooshes", roll = 80, ids = { SWOOSH, WHOOSH_01 } },
+	bladeWhirl = { hint = "sword spin whirlwind three whooshes", roll = 80, ids = BLADE_SWING },
 	taunt = { hint = "short roar shield bang", roll = 110, ids = { UNSHEATH }, pitch = MID },
 	bloodlust = { hint = "low roar heartbeat rage", roll = 70, ids = { BASS }, pitch = { 1.08, 1.15 } },
 	earthquake = { hint = "earthquake ground slam rumble rocks", roll = 110, ids = { BASS }, pitch = LOW },
@@ -391,7 +439,7 @@ local OWN: { [string]: Own } = {
 	vindicate = {
 		hint = "heavy righteous sword strike ring",
 		roll = 80,
-		ids = { SWORDSLASH, SELECT_02 },
+		ids = { SWORDSLASH, UNSHEATH },
 		pitch = HEAVY,
 	},
 	brutalStrike = { hint = "heavy two-handed axe chop", roll = 70, ids = { SWORDLUNGE, COLLIDE }, pitch = LOW },
@@ -443,16 +491,16 @@ local OWN: { [string]: Own } = {
 	rebuke = { hint = "forceful holy push whoosh thud", roll = 90, ids = { WHOOSH_01, COLLIDE }, pitch = MID },
 	-- Hunter (S115): a shot plays at the release (the hit's material comes with its damage), an area at its blow.
 	-- roll: shots 80-100, areas 100-120 (S115 B5)
-	aimedShot = { hint = "powerful bow release deep twang", roll = 90, ids = { SNAP }, pitch = { 0.85, 0.87 } },
-	doubleShot = { hint = "bow release quick twang", roll = 90, ids = { SNAP }, pitch = { 1, 1.08 } },
+	aimedShot = { hint = "powerful bow release deep twang", roll = 90, shot = true, pitch = { 0.85, 0.87 } },
+	doubleShot = { hint = "bow release quick twang", roll = 90, shot = true, pitch = { 1, 1.08 } },
 	disengage = { hint = "jump flip whoosh soft landing", roll = 80, ids = { WHOOSH_02 }, pitch = MID },
 	arrowRain = { hint = "many arrows whistle rain impact", roll = 110, ids = { WHOOSH_03, SWOOSH }, pitch = MID },
-	venomArrow = { hint = "bow release with hiss poison", roll = 90, ids = { SNAP }, pitch = { 1.04, 1.12 } },
-	volley = { hint = "rapid series of bow releases", roll = 100, ids = { SNAP, SWOOSH }, pitch = { 1.06, 1.14 } },
-	piercingArrow = { hint = "heavy bow release whoosh through", roll = 100, ids = { SNAP }, pitch = { 0.85, 0.87 } },
+	venomArrow = { hint = "bow release with hiss poison", roll = 90, shot = true, pitch = { 1.04, 1.12 } },
+	volley = { hint = "rapid series of bow releases", roll = 100, shot = true, pitch = { 1.06, 1.14 } },
+	piercingArrow = { hint = "heavy bow release whoosh through", roll = 100, shot = true, pitch = { 0.85, 0.87 } },
 	drawBead = { hint = "quiet click bow string tension", roll = 70, ids = { SWITCH }, pitch = { 0.9, 0.98 } },
 	stormArrow = { hint = "thunder crack lightning arrow", roll = 110, ids = { BASS }, pitch = { 0.95, 1.05 } },
-	heartseeker = { hint = "mighty bow release deep twang", roll = 100, ids = { SNAP }, pitch = { 0.85, 0.87 } },
+	heartseeker = { hint = "mighty bow release deep twang", roll = 100, shot = true, pitch = { 0.85, 0.87 } },
 	frostTrap = { hint = "trap click ice crackle", roll = 80, ids = { SWITCH }, pitch = { 0.86, 0.94 } },
 	venomSnare = { hint = "thrown net splat on ground", roll = 80, ids = { SPLAT }, pitch = MID },
 	camouflage = { hint = "leaves rustle cloak", roll = 60, ids = { PAPER_SWIPE }, pitch = { 0.85, 0.88 } },
@@ -465,11 +513,11 @@ local OWN: { [string]: Own } = {
 	falconDive = { hint = "falcon dive screech wing rush", roll = 100, ids = { WHISTLE_LOW }, pitch = { 1.08, 1.14 } },
 	-- S144 (DESIGN-18 §6.3): the Hunter pools' new skills; W30: ids from the S111 list at their own pitch (the owner may
 	-- swap them, docs/ASSETS.md)
-	heavyBolt = { hint = "heavy crossbow thunk bolt release", roll = 90, ids = { SNAP }, pitch = { 0.85, 0.87 } },
-	pinningShot = { hint = "bow release arrow thud into ground", roll = 90, ids = { SNAP }, pitch = { 0.95, 1 } },
+	heavyBolt = { hint = "heavy crossbow thunk bolt release", roll = 90, shot = true, pitch = { 0.85, 0.87 } },
+	pinningShot = { hint = "bow release arrow thud into ground", roll = 90, shot = true, pitch = { 0.95, 1 } },
 	windstep = { hint = "quick wind gust whoosh light steps", roll = 70, ids = { WHOOSH_02 }, pitch = { 1.05, 1.12 } },
-	netShot = { hint = "crossbow thunk net whoosh rope slap", roll = 100, ids = { SNAP, SWOOSH }, pitch = HEAVY },
-	deadlyBolt = { hint = "deadly crossbow release hiss impact", roll = 100, ids = { SNAP }, pitch = { 0.88, 0.92 } },
+	netShot = { hint = "crossbow thunk net whoosh rope slap", roll = 100, shot = true, pitch = HEAVY },
+	deadlyBolt = { hint = "deadly crossbow release hiss impact", roll = 100, shot = true, pitch = { 0.88, 0.92 } },
 	-- Mage (S115): the element is heard in the hit (hit.<material>); spells by their shape
 	firebolt = { hint = "magic bolt fsst short", roll = 90, ids = { SWEEP }, pitch = { 1.02, 1.1 } },
 	fireball = { hint = "fireball explosion impact", roll = 120, ids = { BASS }, pitch = HEAVY },
@@ -531,10 +579,10 @@ local CAST: { [string]: Own } = {
 	judgement = { hint = "jump whoosh holy rising", roll = 90, ids = { WHOOSH_04 }, pitch = MID },
 	hammerOfHeaven = { hint = "rising whoosh from the sky", roll = 110, ids = { WHOOSH_04 }, pitch = LOW },
 	guardianAngel = { hint = "angel rising choir short", roll = 110 },
-	-- S115: the draw of a long shot (no Roblox bow creak: bow.draw is empty too) and the call of a big spell
-	aimedShot = { hint = "bow string draw creak long", roll = 70 },
+	-- S115: the draw of a long shot (2026-12-23: the bow's creak or the crossbow's crank) and the call of a big spell
+	aimedShot = { hint = "bow string draw creak long", roll = 70, shot = true, pitch = { 0.92, 0.96 } },
 	stormArrow = { hint = "distant thunder rumble", roll = 100, ids = { BASS }, pitch = { 0.85, 0.87 } },
-	heartseeker = { hint = "bow string draw creak long tense", roll = 70 },
+	heartseeker = { hint = "bow string draw creak long tense", roll = 70, shot = true, pitch = { 0.86, 0.9 } },
 	fireball = { hint = "rising fire hiss", roll = 90, ids = { WHOOSH_04 }, pitch = { 0.85, 0.87 } },
 	meteor = { hint = "deep summoning rumble rising", roll = 110, ids = { WHOOSH_04 }, pitch = { 0.85, 0.87 } },
 	meteorStorm = { hint = "deep summoning rumble rising", roll = 110, ids = { WHOOSH_04 }, pitch = { 0.85, 0.87 } },
@@ -569,16 +617,69 @@ local PHASE: { [string]: Own } = {
 		pitch = { 0.85, 0.88 },
 		volume = 0.5,
 	},
+	["huntersSnare.trigger"] = { hint = "rope snare snaps tight", roll = 90, ids = { SNAP }, pitch = { 0.9, 0.96 } },
 }
+-- 2026-12-23 (P5): the later waves that were silent: an existing file, quiet, two pitches in turn.
+local WAVES: { [string]: Own } = {
+	bladeWhirl = { hint = "sword spin whoosh", roll = 70, ids = BLADE_SWING, turns = { 0.95, 1.05 } },
+	titansWrath = { hint = "ground thunder slam", roll = 110, ids = { BASS }, turns = { 0.85, 0.92 } },
+	consecrate = { hint = "holy ground pulse", roll = 90, ids = { SELECT_01 }, turns = { 0.86, 0.94 } },
+	arrowRain = { hint = "arrows sticking in the ground", roll = 100, ids = ARROW_HIT, turns = { 0.95, 1.05 } },
+	elementalVortex = { hint = "wind vortex whoosh", roll = 90, ids = { SWOOSH }, turns = { 0.88, 0.98 } },
+	frozenOrb = { hint = "frost orb pulse", roll = 90, ids = { WHOOSH_04 }, turns = { 1.02, 1.12 } },
+	hailstorm = { hint = "hail clatter", roll = 90, ids = { SNAP }, turns = { 1.05, 1.15 } },
+	blizzard = { hint = "blizzard gust", roll = 110, ids = { WHOOSH_03 }, turns = { 0.85, 0.93 } },
+	ballLightning = { hint = "electric crackle", roll = 90, ids = { SNAP }, turns = { 0.92, 1.02 } },
+	tempest = { hint = "lightning bolt crack", roll = 110, ids = { SNAP }, turns = { 0.86, 0.94 } },
+}
+for id, own in WAVES do
+	local turns = own.turns or FLAT
+	PHASE[id .. ".wave"] = own
+	own.volume = 0.35
+	own.pitch = { turns[1], turns[2] }
+end
 for id, own in OWN do
-	defs["skill." .. id] = d(own.hint, own.volume or 0.65, own.roll, { ids = own.ids, pitch = own.pitch })
+	local volume = own.volume or 0.65
+	local ids = if own.shot then BOW_SHOT else own.ids
+	defs["skill." .. id] = d(own.hint, volume, own.roll, { ids = ids, pitch = own.pitch })
+	if own.shot then
+		defs[`skill.{id}.crossbow`] = d(own.hint, volume, own.roll, { ids = CROSSBOW_SHOT, pitch = own.pitch })
+	end
 end
 for id, own in CAST do
-	defs[`skill.{id}.cast`] = d(own.hint, own.volume or 0.55, own.roll, { ids = own.ids, pitch = own.pitch })
+	local volume = own.volume or 0.55
+	local ids = if own.shot then BOW_DRAW else own.ids
+	defs[`skill.{id}.cast`] = d(own.hint, volume, own.roll, { ids = ids, pitch = own.pitch })
+	if own.shot then
+		defs[`skill.{id}.cast.crossbow`] = d(own.hint, volume, own.roll, { ids = CROSSBOW_DRAW, pitch = own.pitch })
+	end
 end
 defs["skill.guardianAngel.save"] = d("angel save harp choir burst", 0.7, 120)
 for key, own in PHASE do
-	defs[`skill.{key}`] = d(own.hint, own.volume or 0.55, own.roll, { ids = own.ids, pitch = own.pitch })
+	defs[`skill.{key}`] =
+		d(own.hint, own.volume or 0.55, own.roll, { ids = own.ids, pitch = own.pitch, turns = own.turns })
+end
+-- 2026-12-23 (P5): the tail of our own heavy blows by style (Data/SkillJuice.styleOf; how many: WEIGHTS `tail`): one
+-- low, quiet voice after the blow that gives way to every other sound. Not vs_hit_armor for steel: the smith's
+-- interface sounds borrow it (tests/sfx.spec: rewards are not heard in combat).
+local FROST = pack({ "vs_hit_bone_1" }, SNAP)
+local TAILS: { [string]: { string } } = {
+	steel = pack({ "vs_block_1", "vs_block_2" }, UNSHEATH),
+	holy = { TONAL_STINGER },
+	heal = { TONAL_STINGER },
+	hunt = { WHOOSH_03 },
+	venom = { WHOOSH_03 },
+	fire = { BASS },
+	lightning = { BASS },
+	ice = FROST,
+	arcane = pack({ "vs_hit_magic_1" }, BASS),
+}
+for style, ids in TAILS do
+	defs[`skill.tail.{style}`] = d("low quiet tail of a heavy blow", 0.25, 90, {
+		ids = ids,
+		pitch = { 0.85, 0.87 },
+		low = true,
+	})
 end
 
 -- Owner 2026-11-10 (skill juice, Data/SkillJuice): every active skill of the four classes has a cast voice
@@ -984,10 +1085,8 @@ Sfx.applyUploads(defs, AudioIds)
 -- (tests/sfx.spec: rewards and alarms are not heard in combat).
 export type Fallback = { from: string, pitch: { number }? }
 Sfx.FALLBACK = table.freeze({
-	-- 2026-12-23 (sound check): skills that were silent at a moment the player waits for: the draw of the two long
-	-- shots, the angel's call and save, the phoenix's return
-	["skill.aimedShot.cast"] = { from = "vs_w_bow_draw_1", pitch = { 0.92, 0.96 } },
-	["skill.heartseeker.cast"] = { from = "vs_w_bow_draw_1", pitch = { 0.86, 0.9 } },
+	-- 2026-12-23 (sound check): skills that were silent at a moment the player waits for: the angel's call and save,
+	-- the phoenix's return
 	["skill.guardianAngel.cast"] = { from = "skill.guardianAngel", pitch = { 0.86, 0.9 } },
 	["skill.guardianAngel.save"] = { from = "skill.guardianAngel", pitch = { 1.1, 1.15 } },
 	["skill.phoenixHeart"] = { from = "skill.combustion", pitch = { 0.9, 0.95 } },

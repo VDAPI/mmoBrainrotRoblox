@@ -4,11 +4,14 @@
 -- and VfxController call Kick). A kick's size and time come from Logic/CameraShake (the "Hit feel" option
 -- settings.shake, 0 = none, and the graphics level); while any kick runs, a RenderStep just before the camera's (the
 -- Roblox camera and CameraController's view from above both read CameraOffset) writes their sum, and the offset goes
--- back to zero after the last one. Runs on the effect clock (AnimLab freezes a kick with the effect).
+-- back to zero after the last one. 2026-12-23: Zoom closes the camera in for a moment at our own signature blow
+-- (FieldOfView): it gives the remembered value back at its end, and at once when we die or change character, when the
+-- camera is not the player's any more (a cutscene, a film) or something else writes FieldOfView. Runs on the effect clock (AnimLab freezes a kick with the effect).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local CameraShakeLogic = require(ReplicatedStorage.Shared.Logic.CameraShake)
 local Clock = require(script.Parent.Clock)
@@ -30,8 +33,48 @@ local function humanoidOf(): Humanoid?
 	return if character then character:FindFirstChildOfClass("Humanoid") else nil
 end
 
+-- The zoom that runs: the camera, its own FieldOfView, the value we wrote last, whose body, the start and the degrees.
+type Zoom = { camera: Camera, base: number, wrote: number, humanoid: Humanoid, start: number, degrees: number }
+local zoom: Zoom? = nil
+
+-- Ends the zoom at once and gives FieldOfView back (unless something else wrote it meanwhile). FilmController calls it
+-- before it remembers the player's FieldOfView.
+function CameraShake.EndZoom()
+	local z = zoom
+	if not z then
+		return
+	end
+	zoom = nil
+	if math.abs(z.camera.FieldOfView - z.wrote) < 0.01 then
+		z.camera.FieldOfView = z.base
+	end
+end
+
+local function stepZoom(humanoid: Humanoid?, now: number)
+	local z = zoom
+	if not z then
+		return
+	end
+	local share = CameraShakeLogic.zoomEnvelope(now - z.start)
+	if
+		not share
+		or humanoid ~= z.humanoid
+		or z.humanoid.Health <= 0
+		or Workspace.CurrentCamera ~= z.camera
+		or z.camera.CameraType ~= Enum.CameraType.Custom
+		or math.abs(z.camera.FieldOfView - z.wrote) >= 0.01
+	then
+		CameraShake.EndZoom()
+		return
+	end
+	local value = z.base - z.degrees * share
+	z.camera.FieldOfView = value
+	z.wrote = value
+end
+
 local function step()
 	local humanoid = humanoidOf()
+	stepZoom(humanoid, Clock.now())
 	-- a new character: the old one keeps no offset
 	if lastHumanoid and lastHumanoid ~= humanoid and lastHumanoid.Parent then
 		lastHumanoid.CameraOffset = Vector3.zero
@@ -43,14 +86,41 @@ local function step()
 			humanoid.CameraOffset = Vector3.zero
 		end
 		lastHumanoid = nil
-		bound = false
-		RunService:UnbindFromRenderStep(STEP_NAME)
+		if not zoom then
+			bound = false
+			RunService:UnbindFromRenderStep(STEP_NAME)
+		end
 		return
 	end
 	if humanoid then
 		local x, y, z = CameraShakeLogic.offset(kicks, now)
 		humanoid.CameraOffset = Vector3.new(x, y, z)
 	end
+end
+
+local function bind()
+	if not bound then
+		bound = true
+		RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Camera.Value - 1, step)
+	end
+end
+
+-- Closes our camera in by `degrees` for a moment (Data/SkillJuice weight `zoom`), scaled by the "Hit feel" option. Only
+-- while the camera is the player's; a new zoom takes the old one's place from the camera's own FieldOfView.
+function CameraShake.Zoom(degrees: number)
+	local size = CameraShakeLogic.zoomSize(degrees, State.Get({ "account", "settings", "shake" }))
+	local camera = Workspace.CurrentCamera
+	local humanoid = humanoidOf()
+	if size <= 0 or not camera or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	if camera.CameraType ~= Enum.CameraType.Custom then
+		return
+	end
+	CameraShake.EndZoom()
+	local base = camera.FieldOfView
+	zoom = { camera = camera, base = base, wrote = base, humanoid = humanoid, start = Clock.now(), degrees = size }
+	bind()
 end
 
 -- Shakes our camera with `strength` (0..1.5: 0.2 a light jolt, 0.5 a heavy blow, 1 a boss's slam), scaled by the
@@ -86,10 +156,7 @@ function CameraShake.Kick(strength: number, toward: Vector3?)
 	if #kicks > MAX_KICKS then
 		table.remove(kicks, 1)
 	end
-	if not bound then
-		bound = true
-		RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Camera.Value - 1, step)
-	end
+	bind()
 end
 
 return CameraShake

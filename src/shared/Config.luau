@@ -1037,7 +1037,7 @@ local Config = {
 		-- owner 2026-11-10 (skill juice: Data/SkillJuice, Logic/SkillJuice, Vfx/Juice; looks only): another player's
 		-- skill plays othersShare of the particles, a phone touchShare; at most maxParticles per layer; the cast voice
 		-- plays only when the first blow or shot comes at least voiceGap s after the cast (else the blow's own sound
-		-- says it); a skill whose SkillVfx.shake is at least heavyShake is heavy; a skill shakes the camera of players
+		-- says it); a skill shakes the camera of players
 		-- within shakeRange studs of its blow (others' skills x othersShake, our own at least ownFloor of the strength
 		-- wherever they land); the punch's light fades over lightTime s from lightBrightness (the flare's: half)
 		juice = {
@@ -1045,7 +1045,6 @@ local Config = {
 			touchShare = 0.75,
 			maxParticles = 30,
 			voiceGap = 0.12,
-			heavyShake = 0.45,
 			shakeRange = 40,
 			othersShake = 0.5,
 			ownFloor = 0.6,
@@ -1091,6 +1090,11 @@ local Config = {
 			level = { low = 0.6, medium = 0.85, high = 1 } :: { [string]: number },
 			-- walka-B: the springy return of a jolt (Hz): slow enough for 30 frames a second
 			hz = 9,
+			-- 2026-12-23: the zoom of our own signature blow (Data/SkillJuice weight `zoom`, degrees of FieldOfView at most
+			-- zoomMax): closing in over zoomIn s, back over zoomOut s
+			zoomMax = 3,
+			zoomIn = 0.05,
+			zoomOut = 0.25,
 		},
 	},
 	-- Sound effects (S111, DESIGN-16 §3, Data/Sfx, SfxController): positional voices at once (a phone is touch without a
@@ -1106,6 +1110,20 @@ local Config = {
 		lowQualityOther = 0.5,
 		previewWait = 3, -- seconds AnimLab `sfx` / `sfx try` waits for a sound to load before it answers
 		allEvery = 1.5, -- seconds between two keys of AnimLab `sfx all`
+		-- 2026-12-23 (docs/zespol/animacje/E00 P5, Vfx/SkillSounds): the weapon swings swingLead s before a Warrior's blow;
+		-- a long focus repeats its voice every focusEvery s (a held draw every drawEvery s), never in its last focusRest
+		-- s; the draw of a skill is drawVolume x a basic attack's; the tail comes tailDelay s after a heavy blow, the
+		-- second one (signature skills, not on a phone) tailGap s later at tailSecond of its volume
+		skill = {
+			swingLead = 0.12,
+			focusEvery = 0.35,
+			drawEvery = 0.7,
+			focusRest = 0.2,
+			drawVolume = 1.4,
+			tailDelay = 0.12,
+			tailGap = 0.3,
+			tailSecond = 0.7,
+		},
 		-- Audit R01 P7: the music dips by `amount` under a key with `duck` (level-up fanfare, legendary loot, a boss's
 		-- big attack): down in `fadeIn` s, held `hold` s after the last such sound, back up in `fadeOut` s
 		duck = { amount = 0.4, hold = 2, fadeIn = 0.15, fadeOut = 0.8 },
