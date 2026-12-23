@@ -520,6 +520,11 @@ teraz przed mokradeł (`meadows.toadHall`), bo tam stoją ropuchy; Król Ropuch 
 naprzeciw w dowolnym miejscu łowiska.
 
 <!-- prepared: crow_field -->
+**Krucze Pole** (`world_crow_field_01`, (6, −16), rot 100, na południe od spalonego młyna). Nowe miejsce `crowOak`,
+zastępuje `WitheredField_3`. Obiekt `krucze_wrony` pominięty (decyzja właściciela z 2026-11-01: bez ozdobnych wron). Rampą
+wchodzi się pod dąb, spiralną półką na strop baszty, drzwi baszty są otwarte. Stado wron łowiska mieszka na placu pod
+dębem zamiast krążyć po polu (dzięki temu udział dzików i bandytów, a z nim kontrakty, bez zmian). Młyn, jego kotwica i
+pozostałe pola bez zmian.
 
 <!-- prepared: old_oakwood -->
 

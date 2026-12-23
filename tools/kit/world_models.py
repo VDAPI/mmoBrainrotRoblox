@@ -4421,6 +4421,67 @@ prepared_model('world_toad_mire_01', {
 })
 
 # prepared: crow_field
+# Szepczące Łąki, the Crows' Field (meadows_crowfield, 8-12): the gone-wild grain and its leaning fences, the giant dead
+# oak on its rock with the ramp up to it, the nests full of stolen shiny things, the ruined round tower with the shelf
+# winding once round it up to its floor, the crags behind, five slouching scarecrows, the cart, the gate of two stone
+# posts. The origin is the ground's level, the way in at -Y. The nine still crows stay out (owner 2026-11-01: no
+# decorative crows on the Crow Field).
+CROW_MATS = {'belka': 'WoodPlanks', 'darn': 'Grass', 'darn2': 'Grass', 'deska': 'WoodPlanks', 'deska2': 'WoodPlanks',
+             'kapelusz2': 'Fabric', 'klos': 'Grass', 'kora3': 'Wood', 'mur': 'Cobblestone', 'mur2': 'Cobblestone',
+             'mur3': 'Cobblestone', 'p_granat': 'Fabric', 'p_latka': 'Fabric', 'p_latka2': 'Fabric', 'p_mech': 'Fabric',
+             'p_szary': 'Fabric', 'p_wino': 'Fabric', 'patyk': 'Wood', 'patyk2': 'Wood', 'patyk3': 'Wood',
+             'slad': 'Ground', 'szew': 'Fabric', 'zboze': 'Grass', 'zboze2': 'Grass', 'ziemia3': 'Ground',
+             'klejnot': 'Glass', 'klejnot2': 'Glass', 'gont2': 'RoofShingles', 'dziupla': 'Wood'}
+
+
+def crow_collision(objs, spec):
+    """The oak's rock with its ramp, the oak's trunk and roots, the tower's wall, floor and winding shelf, the crags, the
+    scarecrows, the gate's posts, the cart, the plough, the rubble and the fences."""
+    ramp = [(-14.4, 18.4, 0.2), (-10.0, 16.0, 1.3), (-5.5, 14.2, 2.6), (4.2, 13.7, 5.2), (12.2, 17.2, 7.9),
+            (16.9, 23.4, 10.5), (17.4, 30.0, 12.9), (14.9, 35.5, 14.1)]
+    tx, ty = -42.0, 15.0
+    shelf = []
+    for k in range(25):
+        a = math.radians(-105.0 - 15.0 * k)
+        shelf.append((round(tx + 11.0 * math.cos(a), 2), round(ty + 11.0 * math.sin(a), 2), round(17.0 * k / 24, 2)))
+    inside = [shelf[-1], (-44.2, 9.0, 17.0)]
+
+    def door(x, y, lo, hi):  # the doorway towards the plaza, 4 wide, 8 high
+        a = math.radians(-20.0)
+        far, side = (x - tx) * math.cos(a) + (y - ty) * math.sin(a), (y - ty) * math.cos(a) - (x - tx) * math.sin(a)
+        return 5.0 < far < 13.0 and abs(side) < 2.7 and lo < 7.0
+    out = solid_boxes(objs, {'names': ['krucze_skala_dab'], 'step': 2.0, 'tol': 1.2, 'zmin': 1.2, 'foot': 6.0,
+                             'paths': ((ramp, 2.3),)})
+    out += walk_path(ramp, 2.4)
+    out += solid_boxes(objs, {'names': ['krucze_dab_pien'], 'step': 2.0, 'tol': 2.5, 'zmin': 1.5, 'top': 40.0,
+                              'paths': ((ramp, 2.3),)})
+    out += solid_boxes(objs, {'names': ['krucze_wieza_mur'], 'step': 1.5, 'tol': 2.5, 'zmin': 1.2, 'foot': 4.0,
+                              'fuse': 2.0, 'keep_out': door, 'paths': ((shelf[2:], 1.7), (inside, 1.7))})
+    out += walk_path(shelf, 1.9, thick=1.0) + walk_path(inside, 1.7, thick=1.0)
+    out.append(cyl((tx, ty), 7.8, (16.0, 17.0)))
+    out += solid_boxes(objs, {'names': ['krucze_skalki'], 'step': 3.0, 'tol': 3.0, 'zmin': 1.5})
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((-17.5, -40.5, 2.9, 13.0), (18.0, -41.0, 2.7, 11.0),
+                                                         (41.0, -24.0, 3.6, 17.0), (-41.0, -21.5, 3.1, 14.0),
+                                                         (36.0, 12.0, 2.6, 11.0))]
+    out += [cyl((x, -48.5), 2.1, (-0.5, 12.0)) for x in (-10.2, 10.2)]
+    out.append(seg_box((24.0, -1.6), (32.0, -5.9), 2.9, (-0.5, 5.3)))
+    out.append(seg_box((-28.8, -16.2), (-20.2, -22.4), 1.2, (-0.5, 2.0)))
+    out.append(box((-30.5, -25.9), (3.9, 7.2), (-0.5, 5.0)))
+    out += solid_boxes(objs, {'names': ['krucze_wieza_gruz'], 'step': 2.0, 'tol': 1.0, 'zmin': 1.0, 'top': 2.0,
+                              'keep_out': lambda x, y, lo, hi: -31.0 < x < -25.0 or math.hypot(x - tx, y - ty) < 13.2})
+    out += rail_boxes(objs, ['krucze_ploty'])
+    return out
+
+
+prepared_model('world_crow_field_01', {
+    'art': 'krucze-pole/v01.glb', 'source': 'swiat.krucze-pole v01', 'prefix': 'krucze',
+    'drop': ['world_crow_field_01__ref', 'krucze_wrony'],
+    'mats': dict(R13_MATS, **CROW_MATS),
+    'shadowless': ['krucze_ogien', 'krucze_slad'],
+    'lights': [light(p, 16, 1.2, '#FFA352') for p in ((-10.2, -48.5, 11.9), (10.2, -48.5, 12.0), (-31.0, 16.6, 3.0),
+                                                      (-45.2, 11.4, 19.9))],
+    'collide_fn': crow_collision,
+})
 
 # prepared: old_oakwood
 

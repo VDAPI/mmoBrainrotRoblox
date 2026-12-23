@@ -181,6 +181,7 @@ local GEO: { [string]: Geo } = {
 	-- prepared: toad_mire
 	world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any,
 	-- prepared: crow_field
+	world_crow_field_01 = require("@self/Models/world_crow_field_01") :: any,
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
 }
@@ -1360,6 +1361,30 @@ table.insert(PLACEMENTS, {
 })
 
 -- prepared: crow_field
+-- The Crows' Field south of the burnt mill (site crowOak), its gate west towards the forest road and the ground's arrival
+-- (-110, 24). Stands for the generator's field round it (with its old scarecrow); the mill and the other fields stay.
+table.insert(PLACEMENTS, {
+	id = "crow_field",
+	model = "world_crow_field_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = 6, z = -16 },
+	rot = 100,
+	ground = { samples = { { 0, -20 }, { -42, -30 }, { 42, -30 }, { -40, 30 }, { 40, 35 } }, sink = 0 },
+	pads = { { x = 0, y = 0, rIn = 74, rOut = 88, h = 0, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "WitheredField_3" },
+	sites = { "crowOak" },
+	camp = {
+		area = "meadows_crowfield",
+		kind = "carrionCrow",
+		plaza = { { 0, -15, 16 } },
+		gate = { 0, -48 },
+		door = { 0, -70 },
+	},
+})
 
 -- prepared: old_oakwood
 

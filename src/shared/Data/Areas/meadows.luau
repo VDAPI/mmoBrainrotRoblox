@@ -40,6 +40,7 @@ local SITES: { [string]: Site } = {
 	-- prepared: toad_mire
 	toadHall = { x = -330, z = 636, rot = 90 }, -- the Toads' Mire south-east of Toad Pond (Data/WorldModels toad_mire)
 	-- prepared: crow_field
+	crowOak = { x = 6, z = -16, rot = 100 }, -- the Crows' Field (Data/WorldModels crow_field): the dead oak and its tower
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
 }
@@ -149,6 +150,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: toad_mire
 		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 76 },
 		-- prepared: crow_field
+		{ x = SITES.crowOak.x, z = SITES.crowOak.z, r = 92 },
 		-- prepared: old_oakwood
 		-- prepared: rabbit_glade
 	}
