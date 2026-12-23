@@ -1,5 +1,5 @@
 """miasto.pola-granice (R24): field bounds and the scarecrow, prefix gra_, 1 unit = 1 stud, front -Y, pivot = middle of the foot.
-  python3 build.py [v1 v2]        vN_<model>.glb + budzet.txt
+  python3 build.py [v1 v2 v3]     vN_<model>.glb + budzet.txt
 Hedge and wall modules run along x with a pitch of 24; their ends (x = -12 and 12) are the same, point-symmetric cross-section
 closed by a bulge that sits inside the neighbour, so any variant joins any other, turned round as well."""
 import bpy, bmesh, math, os, random, sys
@@ -16,6 +16,12 @@ COL = {
     'drewno': ('#5A4632', 'Wood'), 'drewno_ciemne': ('#3B2E24', 'Wood'), 'drewno_jasne': ('#75604A', 'Wood'),
     'plaszcz': ('#4F5A63', 'Fabric'), 'plaszcz_br': ('#654736', 'Fabric'), 'sloma': ('#C9A85C', 'Grass'),
     'worek': ('#B8A070', 'Fabric'), 'ciemne': ('#2B2624', 'Fabric'),
+}
+# v3: what differs from the key above
+COL3 = {
+    'lisc_jasny': ('#5F7743', 'SmoothPlastic'), 'lisc_ciemny': ('#2E4429', 'SmoothPlastic'), 'owoce': ('#8E2F26', 'SmoothPlastic'),
+    'kamien_jasny': ('#837F74', 'Slate'), 'kamien_ciemny': ('#55524B', 'Slate'), 'mech': ('#4A5A34', 'Grass'), 'stopien': ('#9A958A', 'Slate'),
+    'drewno_jasne': ('#6A5642', 'Wood'), 'sloma': ('#B0904C', 'Grass'),
 }
 PITCH = 24
 V = lambda *a: Vector(a)
@@ -174,12 +180,54 @@ class M:
                     for k in range(3):
                         self.tri('owoce', E[k], E[(k + 1) % 3], p + n * s * 0.95, p - n)
 
-    def build(self, name):
+    def sprigs(self, n, seed, zmax=3.8):
+        """v3: leafy wedges that stick out of the hedge, so that its edge is ragged"""
+        r = random.Random(seed)
+        T = [f for k in ('lisc_jasny', 'lisc_ciemny') for f in self.f[k]]
+        bvh = BVHTree.FromPolygons([p for f in T for p in f], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(T))])
+        for i in range(n):
+            x = -11.2 + 22.4 * (i + r.uniform(0.25, 0.75)) / n
+            a = math.radians((10, -38, 58, -6, 34, -62)[i % 6] + r.uniform(-7, 7))
+            o = V(0, math.sin(a), math.cos(a))
+            p = bvh.ray_cast(V(x, 0, 1.2) + o * 9, -o)[0]
+            d = (o + V(r.choice((-1, 1)) * r.uniform(0.35, 0.9), 0, 0.35)).normalized()
+            l, w = ((1.35, 0.5), (0.95, 0.4), (1.15, 0.46))[i % 3]
+            l = min(l, max(0.45, (zmax - p.z) / max(d.z, 0.2)))
+            u = d.cross(V(0, 0, 1) if abs(d.z) < 0.8 else V(0, 1, 0)).normalized()
+            v, t = d.cross(u), r.uniform(0, 6)
+            b = p - d * 0.28
+            E = [b + (u * math.cos(t + k * 2.094) + v * math.sin(t + k * 2.094)) * w for k in range(3)]
+            tip = p + d * l
+            for k in range(3):
+                q = (E[k], E[(k + 1) % 3], tip)
+                m = sum(q, V(0, 0, 0)) / 3 - b
+                self.tri('lisc_jasny' if (q[1] - q[0]).cross(q[2] - q[0]).normalized().dot(m.normalized()) * m.z > 0.12 else 'lisc_ciemny', *q, b)
+
+    def haws(self, at, seed):
+        """v3: bunches of three berries; at: [(x, angle from the vertical)]"""
+        r = random.Random(seed)
+        T = [f for k in ('lisc_jasny', 'lisc_ciemny') for f in self.f[k]]
+        bvh = BVHTree.FromPolygons([p for f in T for p in f], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(T))])
+        for x, a in at:
+            a = math.radians(a)
+            o = V(0, math.sin(a), math.cos(a))
+            e = V(0, math.cos(a), -math.sin(a))
+            t = r.uniform(0, 6)
+            for k in range(3):
+                h = bvh.ray_cast(V(x, 0, 1.4) + V(1, 0, 0) * 0.23 * math.cos(t + k * 2.094) + e * 0.23 * math.sin(t + k * 2.094) + o * 9, -o)
+                p, n, s = h[0], h[1] if h[1].dot(o) > 0 else -h[1], r.uniform(0.12, 0.17)
+                u = n.orthogonal().normalized()
+                w, q = n.cross(u), r.uniform(0, 6)
+                E = [p - n * 0.02 + (u * math.cos(q + j * 2.094) + w * math.sin(q + j * 2.094)) * s for j in range(3)]
+                for j in range(3):
+                    self.tri('owoce', E[j], E[(j + 1) % 3], p + n * s * 1.25, p - n)
+
+    def build(self, name, ver='v1'):
         root = bpy.data.objects.new('gra_' + name, None)
         bpy.context.scene.collection.objects.link(root)
         out = []
         for key, T in self.f.items():
-            hexc, rbx = COL[key]
+            hexc, rbx = (COL3 if ver == 'v3' else {}).get(key) or COL[key]
             bm = bmesh.new()
             for t in T:
                 bm.faces.new([bm.verts.new(v) for v in t])
@@ -203,7 +251,7 @@ class M:
 
 
 # ---------------------------------------------------------------- v1: wild hawthorn hedge, fieldstone wall
-def hedge1(seed, heights, shrubs, berries):
+def hedge1(seed, heights, shrubs, berries=None, up=(1.0, 1.14), down=(0.8, 0.95), ridge=None):
     """heights: of the bank from seam to seam; its skin is one lumpy surface, so there is no gap to look through.
     shrubs: bushes that stand out of it; berries: how many on which shrub (0 = the bank)"""
     t, r = M(seed), random.Random(seed)
@@ -217,11 +265,13 @@ def hedge1(seed, heights, shrubs, berries):
         row = []
         for k, (w, z) in enumerate(SEC):
             if e:
-                row.append(V(x, (0 if k == 3 else w) * 1.15, -0.8 if z is None else z * 2.5))
+                row.append(V(x, (0 if k == 3 else w) * (0.8 if ridge and k in (2, 4) else 1.15), -0.8 if z is None else z * 2.5))
                 continue
             wide = (0.78 + 0.17 * h) * (r.uniform(1.04, 1.2) if (i + k) % 2 else r.uniform(0.78, 0.92))
             row.append(V(x + r.uniform(-0.42, 0.42) * (z is not None), w * wide + (r.uniform(-0.4, 0.4) if k == 3 else 0),
-                         -0.8 if z is None else z * h * (r.uniform(1.0, 1.14) if (i + k) % 2 else r.uniform(0.8, 0.95))))
+                         -0.8 if z is None else z * h * (r.uniform(*up) if (i + k) % 2 else r.uniform(*down))))
+            if ridge and z == 1.0:
+                row[-1].z = min(max(row[-1].z, ridge[0]), ridge[1])
         G.append(row)
     T = []
     for i in range(n - 1):
@@ -246,10 +296,24 @@ def v1_zywoplot_b():
     return hedge1(37, (2.5, 2.0, 2.6, 3.0, 2.4, 1.8, 2.2, 2.8, 2.3, 2.0, 2.8, 2.5), ((-6.0, 0.05, 1.35, 1.1, 4.0, 5, 0.4), (4.6, 0.1, 1.7, 1.35, 4.3, 6, 0.4)), ((2, 6), (0, 3)))
 
 
+def v3_zywoplot_a():
+    t = hedge1(21, (2.5, 2.4, 2.75, 2.2, 2.6, 2.1, 2.8, 2.3, 2.7, 2.5), ((-4.1, 0.1, 1.5, 1.3, 3.8, 5, -0.6), (5.0, -0.1, 1.3, 1.2, 3.4, 5, 0.6)), up=(1.1, 1.3), down=(0.7, 0.85), ridge=(1.6, 3.5))
+    t.haws(((-4.7, -48), (5.3, 40), (0.9, -40)), 5)
+    t.sprigs(26, 4)
+    return t
+
+
+def v3_zywoplot_b():
+    t = hedge1(37, (2.5, 2.7, 2.2, 2.6, 2.3, 2.75, 2.1, 2.6, 2.3, 2.5), ((-6.4, 0.05, 1.3, 1.15, 3.6, 5, 0.6), (3.6, 0.1, 1.5, 1.3, 3.8, 5, 0.5)), up=(1.1, 1.3), down=(0.7, 0.85), ridge=(1.6, 3.5))
+    t.haws(((-6.2, 42), (4.0, -46), (8.6, -40)), 6)
+    t.sprigs(25, 9)
+    return t
+
+
 ENDW = ((0.86, -0.8), (0.76, 0.95), (0.62, 1.32))       # half width, height of the wall's end section
 
 
-def wall1(seed, base, caps, moss, debris):
+def wall1(seed, base, caps, moss, debris, v3=False):
     """base: joints of the lower course; caps: (joint x, top height) from the left; the joints are drawn in, every stone bulges.
     One closed skin: no gap can open between stones."""
     t, r = M(seed), random.Random(seed)
@@ -267,7 +331,7 @@ def wall1(seed, base, caps, moss, debris):
         for i, (a, b) in enumerate(zip(J1, J1[1:])):
             P = [bot[a], bot[b]] + [mid[s, x] for x in reversed(xs) if a <= x <= b]
             c = V((a + b) / 2 + r.uniform(-0.15, 0.15) * (b - a), s * r.uniform(1.04, 1.2), r.uniform(0.35, 0.6))
-            t.fan(tones[(i * 5 // 3 + (s > 0) + seed) % 2], P, c, V(c.x, 0, 0.2))
+            t.fan('kamien_ciemny' if v3 else tones[(i * 5 // 3 + (s > 0) + seed) % 2], P, c, V(c.x, 0, 0.2))
     # through stones on top
     jt = {}
     for x in J2:
@@ -275,7 +339,7 @@ def wall1(seed, base, caps, moss, debris):
         z = ENDW[2][1] if e else r.uniform(1.12, 1.36)
         jt[x] = [V(x, s * (ENDW[2][0] if e else r.uniform(0.6, 0.72)), z) for s in (-1, 1)]
     for i, (a, b) in enumerate(zip(J2, J2[1:])):
-        h, key = caps[i][1], tones[(i + i // 3 + seed) % 2]
+        h, key = caps[i][1], 'kamien_jasny' if v3 else tones[(i + i // 3 + seed) % 2]
         w = min(0.42, (b - a) * 0.17)
         top = {(e, s): V((a if e < 0 else b) - e * w * r.uniform(0.6, 1.3), s * r.uniform(0.62, 0.84), h + r.uniform(-0.13, 0.13)) for e in (-1, 1) for s in (-1, 1)}
         c = V((a + b) / 2, 0, 1.15)
@@ -283,6 +347,15 @@ def wall1(seed, base, caps, moss, debris):
             t.poly(key, [mid[s, x] for x in xs if a <= x <= b] + [jt[b][k], top[1, s], top[-1, s], jt[a][k]], c, start=-2)
         for e, x in ((-1, a), (1, b)):
             t.poly(key, [jt[x][0], top[e, -1], top[e, 1], jt[x][1]], c)
+        if v3 and i in moss:        # an uneven patch on a part of the top
+            A, B, C, D = (top[k] for k in ((-1, -1), (1, -1), (1, 1), (-1, 1)))
+            if moss[i] < 0:
+                A, B, C, D = C, D, A, B
+            e, f = A.lerp(B, abs(moss[i])), D.lerp(C, r.uniform(0.2, 0.35))
+            g = (A + B + C + D) / 4 + (B - A) * r.uniform(0.08, 0.16) + (D - A) * 0.14
+            for kk, P in (('mech', [g, f, D, A, e]), (key, [g, e, B, C, f])):
+                t.poly(kk, P, c - V(0, 0, 1))
+            continue
         t.poly('mech' if i in moss else key, [top[-1, -1], top[1, -1], top[1, 1], top[-1, 1]], c - V(0, 0, 1), start=i % 2)
     for s in (-1, 1):
         x = s * H
@@ -303,15 +376,33 @@ def v1_murek_b():
                  ((-6.2, 1.7, 1.25, 1.0, 0.65, 0.9, 1), (6.6, -1.7, 1.0, 0.85, 0.5, 0.2, 0)))
 
 
-def v1_przelaz():
+def v3_murek_a():
+    return wall1(3, (-8.6, -5.2, -1.6, 2.2, 5.6, 9.0), ((-12, 1.85), (-9.5, 2.1), (-5.8, 1.72), (-4.5, 2.0), (-1.2, 1.55), (1.0, 1.5), (2.3, 1.95), (6.1, 1.75), (8.3, 2.05)), {1: 0.6, 3: -0.5, 7: 0.7},
+                 ((1.7, -1.75, 1.35, 1.0, 0.72, 0.5, 0), (3.6, -1.6, 0.85, 0.75, 0.45, 1.2, 1)), True)
+
+
+def v3_murek_b():
+    return wall1(8, (-9.0, -5.4, -2.2, 1.9, 5.3, 8.4), ((-12, 1.8), (-8.4, 2.1), (-7.1, 1.75), (-4.0, 2.0), (-0.3, 1.65), (1.2, 1.95), (3.4, 2.15), (7.1, 1.7), (8.5, 1.9)), {2: -0.65, 6: 0.55, 8: -0.5},
+                 ((-6.2, 1.7, 1.25, 1.0, 0.65, 0.9, 1), (6.6, -1.7, 1.0, 0.85, 0.5, 0.2, 0)), True)
+
+
+def v3_przelaz():
+    return v1_przelaz('stopien', 'stopien', 3.4)
+
+
+def v3_furtka():
+    return v1_furtka(True)
+
+
+def v1_przelaz(low='kamien_ciemny', high='kamien_jasny', top=4.22):
     """stile laid over a wall: a low and a high step on each side, a flat stone over the top, a worn post to hold on to"""
     t = M(5)
     for s in (-1, 1):
-        t.box('kamien_ciemny', (0.05 * s, s * 2.2, -0.6), (2.5, 1.15, 1.25), 0.06 * s, 0, 0.09, 0.9)
-        t.box('kamien_jasny', (0.0, s * 1.3, -0.6), (2.2, 1.1, 1.95), -0.05 * s, 0, 0.08, 0.9)
-    t.box('kamien_jasny', (0, 0, 0.6), (2.55, 1.95, 1.5), 0.04, 0.02, 0.08, 0.93, topkey='kamien_jasny')
+        t.box(low, (0.05 * s, s * 2.2, -0.6), (2.5, 1.15, 1.25), 0.06 * s, 0, 0.09, 0.9)
+        t.box(high, (0.0, s * 1.3, -0.6), (2.2, 1.1, 1.95), -0.05 * s, 0, 0.08, 0.9)
+    t.box(high, (0, 0, 0.6), (2.55, 1.95, 1.5), 0.04, 0.02, 0.08, 0.93)
     t.box('kamien_ciemny', (-1.55, 0.1, -0.8), (0.85, 1.5, 3.05), 0.1, 0.04, 0.09, 0.72)
-    P = [((1.62, 0.1, -0.8), 0.36), ((1.6, 0.05, 1.8), 0.33), ((1.7, 0.02, 4.0), 0.29), ((1.72, 0.02, 4.22), 0.16)]
+    P = [((1.62, 0.1, -0.8), 0.36), ((1.6, 0.05, 1.8), 0.33), ((1.7, 0.02, top - 0.22), 0.29), ((1.72, 0.02, top), 0.16)]
     t.limb('drewno', P, 6, caps=(False, True))
     return t
 
@@ -321,7 +412,7 @@ def posts(t, key, W, h, z0=-0.9):
         t.limb(key, [((s * W, 0, z0), 0.4), ((s * W + 0.04, 0, 1.6), 0.36), ((s * W - 0.05 * s, 0.03, h + dh), 0.31), ((s * W - 0.05 * s, 0.05, h + dh + 0.24), 0.14)], 5, caps=(False, True))
 
 
-def v1_furtka():
+def v1_furtka(flush=False):
     """gate of round poles: four rails between two upright bars, no brace, ajar"""
     t = M(6)
     posts(t, 'drewno', 3.0, 3.75)
@@ -331,6 +422,9 @@ def v1_furtka():
     for x, h in ((0.2, 3.45), (4.75, 3.2)):
         t.limb('drewno_ciemne', [(q(x, 0.35), 0.2), (q(x + 0.03, h), 0.17)], 4, caps=(True, True))
     for z, dz, a in ((0.75, 0.06, 0.15), (1.42, -0.05, 0.14), (2.12, 0.07, 0.155), (2.85, -0.04, 0.14)):
+        if flush:       # rails end inside the uprights and lie in their plane
+            t.limb('drewno_jasne', [(q(0.2, z), a + 0.02), (q(2.5, z + dz), a), (q(4.76, z - dz * 0.4), a * 0.9)], 4, a0=0.78)
+            continue
         t.limb('drewno_jasne', [(q(-0.05, z), a + 0.02), (q(2.5, z + dz, 0.05), a), (q(5.0, z - dz * 0.4), a * 0.85)], 4, a0=0.78, caps=(True, True))
     return t
 
@@ -367,10 +461,10 @@ def crow(t, p, yaw, s=1.0):
 def scarecrow(ver):
     """A stuffed figure standing on a thick straw skirt that reaches the ground, leaning on a post behind it: one arm hangs, the other
     is bent with the hand on the belly. Nothing lies level across the post; the hat slopes; the skirt keeps it on its feet."""
-    t = M(41 if ver == 1 else 43)
+    t = M(41 if ver != 2 else 43)
     r = t.r
-    coat = 'plaszcz' if ver == 1 else 'plaszcz_br'
-    m = 1 if ver == 1 else -1
+    coat = 'plaszcz' if ver != 2 else 'plaszcz_br'
+    m = 1 if ver != 2 else -1
     lean = math.tan(math.radians(10))
     X = lambda x, z: m * x + m * lean * z        # sideways lean
     Y = lambda y, z: y + 0.22 - 0.05 * z         # a little forward
@@ -388,7 +482,22 @@ def scarecrow(ver):
     hem = lambda k: (0.35 if k % 2 else -0.25) + r.uniform(-0.12, 0.12)
     R = [rg(1.75, 1.32, 1.12, 0.0, hem), rg(2.75, 0.86, 0.7, 0.1), rg(3.8, 1.08, 0.74, 0.0), rg(4.4, 0.86, 0.56, 0.1), rg(4.75, 0.34, 0.3, 0.0)]
     t.loft(coat, R, bot=P(0, 0, 2.2))
-    t.loft('ciemne', [rg(2.62, 0.92, 0.76, 0.1), rg(2.86, 0.92, 0.77, 0.1)])      # rope belt
+    if ver == 3:        # the belt stops short of the post on both sides, or the two would read as a cross
+        lo, hi = rg(2.62, 0.93, 0.77, 0.1), rg(2.86, 0.93, 0.78, 0.1)
+        px, gap = 0.57, 0.25 + 0.34
+        cc = P(0, 0, 2.74)
+        for i in range(n):
+            j = (i + 1) % n
+            a, b = (0.0, 1.0), None
+            if min(lo[i].y, lo[j].y) > cc.y:
+                x0, x1 = lo[i].x, lo[j].x           # x falls with the angle at the back
+                c0, c1 = sorted((min(max((px + g - x0) / (x1 - x0), 0), 1) for g in (gap, -gap)))
+                a, b = (0.0, c0), (c1, 1.0)
+            for s in (a, b):
+                if s and s[1] - s[0] > 0.02:
+                    t.poly('ciemne', [lo[i].lerp(lo[j], s[0]), lo[i].lerp(lo[j], s[1]), hi[i].lerp(hi[j], s[1]), hi[i].lerp(hi[j], s[0])], cc)
+    else:
+        t.loft('ciemne', [rg(2.62, 0.92, 0.76, 0.1), rg(2.86, 0.92, 0.77, 0.1)])      # rope belt
     # arms
     h1 = [(P(0.5, 0, 4.5), 0.14), (P(0.86, 0, 4.12), 0.37), (P(1.18, -0.05, 3.25), 0.38), (P(1.18, -0.2, 2.35), 0.44)]
     t.limb(coat, [(tuple(p), q) for p, q in h1], 5, caps=(False, True))
@@ -418,14 +527,15 @@ def scarecrow(ver):
         d = (T @ V(0, 1, 0))
         h = bv.ray_cast(o, d)
         return h[0] + h[1] * off
+    seam = 'drewno' if ver == 3 else 'ciemne'
     # two odd buttons and a seam of short parallel stitches running down one cheek
-    for x, z, s in ((-0.22, 0.02, 0.1), (0.24, 0.09, 0.075)):
+    for x, z, s in ((-0.22, 0.02, 0.12), (0.24, 0.09, 0.07)) if ver == 3 else ((-0.22, 0.02, 0.1), (0.24, 0.09, 0.075)):
         Q = [on(x + s * math.cos(a), z + s * math.sin(a), 0.035) for a in (0.78, 2.35, 3.93, 5.5)]
-        t.poly('ciemne', Q, V(hx, hy + 0.3, hz))
-    for i in range(4):
+        t.poly(seam, Q, V(hx, hy + 0.3, hz))
+    for i in range(3 if ver == 3 else 4):
         x, z = 0.34 - 0.085 * i, -0.1 - 0.1 * i
         Q = [on(x - 0.085, z - 0.035), on(x + 0.085, z + 0.0), on(x + 0.08, z + 0.045), on(x - 0.085, z + 0.012)]
-        t.poly('ciemne', Q, V(hx, hy + 0.3, hz))
+        t.poly(seam, Q, V(hx, hy + 0.3, hz))
     # patches
     bc = BVHTree.FromPolygons([v for f in t.f[coat] for v in f], [(i, i + 1, i + 2) for i in range(0, 3 * len(t.f[coat]), 3)])
 
@@ -457,7 +567,7 @@ def scarecrow(ver):
     else:
         t.loft(hk, [a, b], top=ht(-0.05, 0, 0.72))
     # crow on the high shoulder (bent arm side)
-    if ver == 1:
+    if ver != 2:
         crow(t, P(-0.8, 0.0, 4.42), math.radians(205), 1.1)
     else:
         crow(t, P(-0.8, 0.0, 4.42), math.radians(-25), 1.1)
@@ -468,6 +578,10 @@ def scarecrow(ver):
 
 def v1_strach():
     return scarecrow(1)
+
+
+def v3_strach():
+    return scarecrow(3)
 
 
 def v2_strach():
@@ -638,6 +752,7 @@ def v2_furtka():
 
 NAMES = ('zywoplot_a', 'zywoplot_b', 'murek_a', 'murek_b', 'strach', 'przelaz', 'furtka')
 LIMIT = {'zyw': (220, 3), 'mur': (260, 3), 'str': (500, 5), 'prz': (200, 3), 'fur': (200, 3)}
+LIMIT3 = {'zyw': (260, 3)}      # raised by the critic for v3
 
 
 def main(vers):
@@ -646,11 +761,11 @@ def main(vers):
     for ver in vers:
         for nm in NAMES:
             bpy.ops.wm.read_factory_settings(use_empty=True)
-            _, obs = globals()[f'{ver}_{nm}']().build(nm)
+            _, obs = globals()[f'{ver}_{nm}']().build(nm, ver)
             n = sum(len(o.data.polygons) for o in obs)
             pts = [v.co for o in obs for v in o.data.vertices]
             lo, hi = ([f(p[i] for p in pts) for i in range(3)] for f in (min, max))
-            lim = LIMIT[nm[:3]]
+            lim = (LIMIT3 if ver == 'v3' else {}).get(nm[:3]) or LIMIT[nm[:3]]
             rows.append(f'{ver} {nm:11} {n:4}/{lim[0]} tris {len(obs)}/{lim[1]} siatki   x {lo[0]:6.2f}..{hi[0]:5.2f}  y {lo[1]:5.2f}..{hi[1]:4.2f}  z {lo[2]:5.2f}..{hi[2]:4.2f}' + ('' if n <= lim[0] and len(obs) <= lim[1] else '  PONAD LIMIT'))
             bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, f'{ver}_{nm}.glb'), export_format='GLB', export_yup=True, export_apply=True)
     rows.sort()
@@ -659,4 +774,4 @@ def main(vers):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ('v1', 'v2'))
+    main(sys.argv[1:] or ('v1', 'v2', 'v3'))

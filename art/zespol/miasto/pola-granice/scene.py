@@ -167,7 +167,7 @@ def scene2(ver, rr):
     T = parts(ver)
     ground(hill, S.flat('soil', '#7A6A44', nz=0.6, hex2='#5A4B33'))
     corn([(-46, -3.4, -10, 90), (3.4, 40, -10, 90), (-3.4, 3.4, 8, 88)], hill)
-    at(T['strach'], 0, 0, -14 if ver == 'v1' else -30, hill)
+    at(T['strach'], 0, 0, -14 if ver != 'v2' else -30, hill)
     run(T, (-60, 50), (60, 50), hill, ('zywoplot_a', 'zywoplot_b'))
     rr2 = random.Random(3)
     b = bmesh.new()
@@ -202,6 +202,23 @@ def scene3(ver, rr):
     S.shoot(K, (-1.5, -32, 11.5), (-1.8, 3, 1.6), 23.5, f'{DST}/{ver}_3.png')
 
 
+def scene3near(ver, rr):
+    """v3: camera at half the distance; the scarecrow's back and the stile from the road"""
+    T = parts(ver)
+    fl = lambda x, y: 0.0
+    ground(fl, S.grass(), 600, 40)
+    run(T, (-26, 6), (22, 6), fl, ('zywoplot_a', 'zywoplot_b'))
+    run(T, (4.4, 0), (28.4, 0), fl, ('murek_b',))
+    at(T['przelaz'], 8.7, 0, -6, fl)
+    at(T['strach'], -9.6, -2.2, 14, fl)
+    at(T['strach'], -5.3, -3.0, 176, fl)
+    at(T['furtka'], -0.4, 0.4, 8, fl)
+    S.person(3.9, -1.2, 0.3)
+    S.peaks(rr)
+    K = S.setup(SAMPLES, PCT, (math.radians(50), 0, math.radians(-36)), 0.66)
+    S.shoot(K, (-0.7, -17.5, 6.0), (-0.7, 1, 2.3), 23.5, f'{DST}/{ver}_3.png')
+
+
 def scenesil(ver, rr):
     """readability from afar: 5 turns of the scarecrow 45 studs away against the evening sky"""
     T = parts(ver)
@@ -232,6 +249,6 @@ if __name__ == '__main__':
     for s in shots:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         if s in ('1', '2', '3', 'sil'):
-            globals()['scene' + s](ver, random.Random(7))
+            globals()['scene3near' if s == '3' and ver == 'v3' else 'scene' + s](ver, random.Random(7))
         else:
             close(ver, s)

@@ -1,11 +1,11 @@
-"""python3 verify.py [v1 v2]: no ray from eye height may meet a back face first (Roblox does not draw it) or pass a module below its top;
+"""python3 verify.py [v1 v2 v3]: no ray from eye height may meet a back face first (Roblox does not draw it) or pass a module below its top;
 both ends of every hedge / wall module have the same section, turned by 180 degrees too."""
 import bpy, os, sys, random
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
 import build as B
 bad = 0
-for v in sys.argv[1:] or ('v1', 'v2'):
+for v in sys.argv[1:] or ('v1', 'v2', 'v3'):
     secs = {}
     for n in B.NAMES:
         bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -4,8 +4,9 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 18)
 TXT = {'v1': 'granice pól v1   dziki żywopłot z głogiem, murek z polnych kamieni, strach na wróble, przełaz, furtka z żerdzi',
-       'v2': 'granice pól v2   żywopłot z plecionej wierzby, murek z płyt łupku, strach w słomkowym kapeluszu, furtka pleciona'}
-for v in sys.argv[1:] or ('v1', 'v2'):
+       'v2': 'granice pól v2   żywopłot z plecionej wierzby, murek z płyt łupku, strach w słomkowym kapeluszu, furtka pleciona',
+       'v3': 'granice pól v3   postrzępiony żywopłot z głogiem, murek z polnych kamieni, strach w kapeluszu ze słomy, przełaz, furtka'}
+for v in sys.argv[1:] or ('v1', 'v2', 'v3'):
     im = lambda s: Image.open(os.path.join(HERE, f'{v}_{s}.png')).convert('RGB')
     c = Image.new('RGB', (1280, 1080), (20, 24, 36))
     c.paste(im(1).crop((0, 134, 1280, 800)), (0, 0))
