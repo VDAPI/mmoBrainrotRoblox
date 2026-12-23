@@ -5,7 +5,8 @@ The contract: docs/zespol/kreator/okno/OKNO.md, "Miniatury"; the framing is the 
     python -I atlas.py --only detail_feather,paint_rune     renders these again (ids, base_<frame>, tabs)
     python -I atlas.py --all                                renders everything again
     python -I atlas.py --pack                               packs the buffer as it is
-        [--out DIR]    default art/zespol/kreator/atlas; the buffer is DIR/warstwy/<id>__<n>_<kind>.png
+        [--out DIR]    everything goes there; default: the sheets to art/ui, LookTiles.luau to src/shared/Data, the
+                       buffer to art/zespol/kreator/atlas. The buffer is DIR/warstwy/<id>__<n>_<kind>.png
         [--check PNG]  every tile put together from the finished sheets as the game does it, in two sets of colours
 
 A tile is flat pictures laid over each other, each multiplied by a colour. They are rendered apart, every one with holes
@@ -456,7 +457,7 @@ def entries(buffer):
     return out
 
 
-def build(out, buffer):
+def build(out, buffer, luau):
     have = entries(buffer)
     keys = {}  # (id, n) -> the picture; ids in a fixed order, so the same buffer gives the same sheets
     for i in BASES + list(FRAME_OF) + ["tabs"]:
@@ -490,14 +491,14 @@ def build(out, buffer):
         data["tiles"][i] = dict(frame=f, layers=[layer(i, n) for n in range(len(have.get(i, [])))])
     for n, (tab, _) in enumerate(have["tabs"]):
         data["tabs"][tab] = {**layer("tabs", n), "tint": None}
-    write(out, data)
+    write(luau, buffer, data)
     used = sum(im.width * im.height for im in keys.values()) / (SIDE * SIDE * count)
     print(f"ARKUSZE {count}, warstw {len(keys)}, zajete {used:.0%}, KB "
           + " ".join(str(os.path.getsize(os.path.join(out, n)) // 1024) for n in names))
     return data
 
 
-def write(out, data):
+def write(luau, buffer, data):
     def row(v):
         tint = f', tint = "{v["tint"]}"' if v["tint"] else ""
         return f'{{ sheet = "{v["sheet"]}", x = {v["x"]}, y = {v["y"]}, w = {v["w"]}, h = {v["h"]}{tint} }}'
@@ -519,9 +520,9 @@ def write(out, data):
     t += "} :: { [string]: Tile }\n\nLookTiles.tabs = {\n"
     t += "".join(f"\t{k} = {row(v)},\n" for k, v in data["tabs"].items())
     t += "} :: { [string]: Layer }\n\nreturn table.freeze(LookTiles)\n"
-    with open(os.path.join(out, "LookTiles.luau"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(os.path.join(luau, "LookTiles.luau"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(t)
-    with open(os.path.join(out, "warstwy", "uklad.json"), "w", encoding="utf-8") as fh:  # for check(), the same numbers
+    with open(os.path.join(buffer, "uklad.json"), "w", encoding="utf-8") as fh:  # for check(), the same numbers
         json.dump(data, fh)
 
 
@@ -570,9 +571,9 @@ def draw(data, sheets, i, w, h, picked, scale=1.0):
 SETS = (dict(skin="#E3B992", hair="#8A3A1E", paint="#3A5E9A"), dict(skin="#6E442C", hair="#C9A86A", paint="#E6E0D2"))
 
 
-def check(out, path):
+def check(out, buffer, path):
     """Two sets of colours beside each other, every tile at its size on a PC (Logic/LookLayout), then a phone's."""
-    data = json.load(open(os.path.join(out, "warstwy", "uklad.json"), encoding="utf-8"))
+    data = json.load(open(os.path.join(buffer, "uklad.json"), encoding="utf-8"))
     sheets = {n: np.asarray(Image.open(os.path.join(out, n)), float) / 255 for n in data["SHEETS"]}
     beard, hair = ["beard_none"] + BEARDS, HAIRS + ["hair_shaved"]
     pc = [(FACES[:4], 189, 168), (FACES[4:], 189, 168), (BROWS, 112, 58)]
@@ -608,13 +609,14 @@ def check(out, path):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--out", default=os.path.join(REPO, "art/zespol/kreator/atlas"))
+    a.add_argument("--out")
     a.add_argument("--only", default="")
     a.add_argument("--all", action="store_true")
     a.add_argument("--pack", action="store_true")
     a.add_argument("--check")
     o = a.parse_args()
-    buffer = os.path.join(o.out, "warstwy")
+    out, luau = o.out or os.path.join(REPO, "art/ui"), o.out or os.path.join(REPO, "src/shared/Data")
+    buffer = os.path.join(o.out or os.path.join(REPO, "art/zespol/kreator/atlas"), "warstwy")
     os.makedirs(buffer, exist_ok=True)
     every = BASES + list(FRAME_OF) + ["tabs"]
     only = [i for i in o.only.split(",") if i]
@@ -624,9 +626,9 @@ def main():
     have = entries(buffer)
     if not o.pack:
         render([i for i in every if o.all or i in only or i not in have], buffer)
-    build(o.out, buffer)
+    build(out, buffer, luau)
     if o.check:
-        check(o.out, o.check)
+        check(out, buffer, o.check)
 
 
 if __name__ == "__main__":

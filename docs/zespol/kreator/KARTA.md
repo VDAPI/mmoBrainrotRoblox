@@ -1,6 +1,6 @@
 # Obszar: kreator wyglądu (`kreator`)
 
-Wątek (Producent): „Dopracuj kreator, twarze i fryzury” · start 2026-12-23 · stan: R01 i R02 ocenione na 100 i na main, R03 na stronie odbioru
+Wątek (Producent): „Dopracuj kreator, twarze i fryzury” · start 2026-12-23 · stan: R01–R03 ocenione na 100 i na main; czeka import i wgranie obrazów
 
 ## Cel
 Głowa, twarze, włosy, zarost, malunki i detale na poziomie nowych strojów na smukłym ciele B, a kreator pokazuje je tak,
@@ -28,12 +28,12 @@ Głowa, twarze, włosy, zarost, malunki i detale na poziomie nowych strojów na 
 | 8 twarzy, 15 fryzur | `rzezba.py`, `malarz.py`, `twarze.py`, `fryzury/` | R01: 100 | w grze i zaimportowane |
 | `kreator.okno` | `UI/Components/LookPicker`, `LookPreview`, `CharacterSelect`, `LookWindow` | R01: 100 | na main (9025dd061), nieobejrzane w Studio |
 | 13 zarostów | `zarost/` | R02: 100 | `face_b_beards.glb` na main, czeka na import |
-| kozia bródka, broda wzdłuż żuchwy | `zarost/` | R03: – | na stronie |
-| 7 ozdób | `detale/` | R03: – | na stronie |
-| 9 malunków | `malunki.py`, `art/zespol/kreator/malunki/` | R03: – | na stronie |
-| miniatury | `atlas.py`, `art/zespol/kreator/atlas/` | – | 3 arkusze gotowe, do wgrania po R03 |
+| kozia bródka, broda wzdłuż żuchwy | `zarost/` | R03: 100 | na main, czeka na import |
+| 7 ozdób | `detale/` | R03: 100 | na main, czeka na import |
+| 9 malunków | `malunki.py`, `art/zespol/kreator/malunki/` | R03: 100 | na main, czeka na import |
+| miniatury | `atlas.py`, `art/zespol/kreator/atlas/` | – | `art/ui/ui_looks_*`, czeka na wgranie |
 
-## Po ocenie R03
-1. `eksport.py --only heads,beards` (bez `--skip`; głowy jeszcze raz: UV karku) → `do_importu/` na main, opis w `CO-WGRAC`.
-2. Wgranie 9 malunków i 3 arkuszy (konto właściciela, za jego zgodą) → id w `BodyLooks.paints` i `UiArtSheets`.
-3. `atlas/LookTiles.luau` → `src/shared/Data/LookTiles.luau`.
+## Zostało
+1. Import `face_b_heads.glb`, `face_b_beards.glb` (`do_importu/CO-WGRAC-kreator.txt`).
+2. Wgranie 9 malunków i 3 arkuszy (za zgodą właściciela) → id w `BodyLooks.paints` i `UiArtSheets` (+ `UPLOADED` w `uiart.spec`).
+3. Obejrzenie w Studio: lista w `docs/PROGRESS.md`.
