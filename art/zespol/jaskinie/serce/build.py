@@ -11,7 +11,7 @@ pi = math.pi
 C = {
     'navy': ('#12294F', 'Ice'), 'deep': ('#1D4A7C', 'Ice'), 'mid': ('#2F83A8', 'Ice'), 'light': ('#74C6DA', 'Ice'),
     'edge': ('#BFEFF5', 'Ice'), 'snow': ('#C6D8E8', 'Snow'), 'shadow': ('#132E62', 'Neon', .5), 'void': ('#070F20', 'SmoothPlastic'),
-    'sh1': ('#17346A', 'Neon', .5), 'sh2': ('#2C5C9C', 'Neon', .5), 'sh3': ('#214A86', 'Neon', .5), 'stone': ('#26303F', 'Slate'), 'sky': ('#5FB2E2', 'Neon', .55), 'day': ('#A6DCF6', 'Neon', .6),
+    'sh1': ('#17346A', 'Neon', .5), 'sh2': ('#2C5C9C', 'Neon', .5), 'sh3': ('#214A86', 'Neon', .5), 'sh5': ('#3176BE', 'Neon', .5), 'sh4': ('#5CAEE4', 'Neon', .5), 'stone': ('#26303F', 'Slate'), 'sky': ('#5FB2E2', 'Neon', .55), 'day': ('#A6DCF6', 'Neon', .6),
     'violet': ('#5A41A8', 'Ice'), 'lilac': ('#A08AE0', 'Ice'),
     'glow': ('#22B8E6', 'Neon', .5), 'hot': ('#8BEAFA', 'Neon', .6), 'dim': ('#1668B4', 'Neon', .36), 'glow2': ('#1B8FD2', 'Neon', .42), 'vdim': ('#33359A', 'Neon', .4), 'vmid': ('#4E3FC4', 'Neon', .45), 'vglow': ('#6A48E8', 'Neon', .5), 'vhot': ('#A98CFF', 'Neon', .6),
     'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#C6B4E6', 'Glass', 0, .55), 'shed2': ('#7F6BC0', 'Glass', 0, .55),
@@ -23,17 +23,17 @@ G = {}
 # close colours share one mesh (at most 8 to a model, 3-4 where a model stands many times)
 _X = {'navy': 'deep', 'light': 'mid', 'snow': 'edge', 'violet': 'deep', 'lilac': 'mid'}
 MERGE = {
-    'colossus': {'sh3': 'sh3', 'violet': 'navy', 'lilac': 'light', 'mid': 'light', 'snow': 'light', 'edge': 'light'}, 'beam': _X, 'druse': {**_X, 'hot': 'edge', 'glow': 'mid'}, 'cluster': {**_X, 'vhot': 'edge', 'vglow': 'mid'}, 'mouth': _X,
+    'colossus': {'violet': 'navy', 'lilac': 'light', 'mid': 'light', 'snow': 'light', 'edge': 'light'}, 'beam': _X, 'druse': {**_X, 'hot': 'edge', 'glow': 'mid'}, 'cluster': {**_X, 'vhot': 'edge', 'vglow': 'mid'}, 'mouth': _X,
     'cluster_02': {'navy': 'violet', 'deep': 'violet', 'snow': 'edge', 'hot': 'edge', 'glow': 'lilac'}, 'grove': {'navy': 'deep', 'light': 'mid', 'snow': 'edge', 'lilac': 'violet', 'hot': 'edge', 'glow': 'mid'}, 'flow': {'light': 'mid', 'snow': 'edge', 'dim': 'deep'},
     'cliff': {'light': 'mid', 'glow2': 'dim', 'stone': 'navy'}, 'icicles': {'edge': 'light', 'mid': 'light'}, 'ribs': {'mid': 'light', 'edge': 'light', 'snow': 'light', 'navy': 'deep', 'violet': 'deep', 'lilac': 'light'},
     'skull': {'navy': 'deep', 'deep': 'light', 'bone2': 'horn'}, 'strata': {'light': 'mid', 'snow': 'edge'}, 'mouth_02': {'mid': 'deep'}, 'cradle': {'mid': 'light', 'navy': 'deep', 'vhot': 'vglow'}, 'gnawed': {'navy': 'deep', 'mid': 'deep'}, 'prow': {'navy': 'deep', 'mid': 'light', 'gold': 'goldl', 'silver': 'goldl'}, 'scales': {}, 'slit': {'mid': 'light'}, 'stumps': {}, 'wing': {'snow': 'light', 'horn': 'bone'},
     'nest': {'navy': 'violet', 'deep': 'violet', 'mid': 'light', 'snow': 'light', 'edge': 'light', 'lilac': 'light', 'shadow': 'scale'}, 'burrow': {'violet': 'deep', 'lilac': 'edge', 'light': 'edge', 'snow': 'edge', 'navy': 'deep'},
     'organ': {}, 'pipes': {}, 'heart': {'vmid': 'vglow', 'navy': 'deep', 'light': 'mid', 'violet': 'deep', 'lilac': 'mid'},
     'hoard': {'navy': 'deep', 'violet': 'deep', 'light': 'mid', 'edge': 'mid', 'iron': 'wood', 'leather': 'wood', 'ruby': 'wood', 'gold': 'gold'}, 'treasure': {'navy': 'deep', 'light': 'mid', 'edge': 'mid', 'iron': 'wood'},
-    'warden': {'dim': 'deep', 'snow': 'edge', 'wood': 'iron'}, 'sleeper': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'mid': 'light', 'edge': 'light'}, 'slashes': {'navy': 'deep', 'snow': 'light'},
-    'claws': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'edge': 'light', 'mid': 'light'}, 'lantern': {'cloth': 'leather', 'wood': 'leather'}, 'shedskin': {}, 'floes': {'mid': 'deep'}, 'crack': {'mid': 'glow'}, 'spill': {'silver': 'goldl'}, 'ledge': {**_X, 'light': 'edge', 'deep': 'mid', 'navy': 'mid'},
+    'warden': {'dim': 'deep', 'snow': 'edge', 'wood': 'iron'}, 'sleeper': {'sh5': 'sh2', 'sh4': 'sh2', 'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'mid': 'light', 'edge': 'light'}, 'slashes': {'navy': 'deep', 'snow': 'light'},
+    'claws': {'navy': 'deep', 'violet': 'deep', 'lilac': 'mid', 'light': 'mid'}, 'lantern': {'cloth': 'leather', 'wood': 'leather'}, 'shedskin': {}, 'floes': {'mid': 'deep'}, 'crack': {'mid': 'glow'}, 'spill': {'silver': 'goldl'}, 'ledge': {**_X, 'light': 'edge', 'deep': 'mid', 'navy': 'mid'},
 }
-FULL = {'sh1', 'sh2', 'sh3', 'glow2', 'glow', 'vmid', 'vhot', 'sky', 'day'}
+FULL = {'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'glow2', 'glow', 'vmid', 'vhot', 'sky', 'day'}
 NOW = ['']
 SH = [None]
 
@@ -195,15 +195,21 @@ def bunch(c, n, r, h, seed, spread=.55, tones=ICE, edge='edge', M=None, back=Fal
 
 # ---------------------------------------------------------------------------- shadows of sleepers, drawn flat in the ice
 def lit(draw, M, grow=0, rim='glow'):
-    """a sleeper: a real body 3-5 studs thick in two night tones (a face that looks up or to the lamp is lighter); grow: the same body behind it, bigger, in the tone of the rim"""
+    """a sleeper: a real body 3-5 studs thick, shaded round its bulk in four night tones (back and top lit, belly dark); grow: the same body behind it, a little bigger, in the tone of the rim"""
     keep = dict(G); G.clear(); draw(M, grow); got = dict(G); G.clear(); G.update(keep)
-    L = Vector((-.5, -.35, .8)).normalized()
-    for key, (V, F) in got.items():
+    L = Vector((-.55, -.4, .73)).normalized()
+    for V, F in got.values():
         T = []
         for f, _ in F:
-            nm = sum(((V[f[i]] - V[f[0]]).cross(V[f[i + 1]] - V[f[0]]) for i in range(1, len(f) - 1)), Vector())
-            T.append(rim if grow else 'sh3' if key == 'sh3' else 'sh2' if nm.length and nm.normalized().dot(L) > .42 else 'sh1')
+            nm = sum(((V[f[i]] - V[f[0]]).cross(V[f[i + 1]] - V[f[0]]) for i in range(1, len(f) - 1)), Vector()); k = nm.normalized().dot(L) if nm.length else 0
+            T.append(rim if grow else 'sh4' if k > .84 else 'sh5' if k > .5 else 'sh3' if k > .08 else 'sh1')
         add(T, V, [f for f, _ in F], False, None, flip=False)
+
+
+def sail(W, P, y0, y1, M):
+    """the skin of a wing: from the wrist W to tips (even) and notches (odd) on the rim; it swells between the fingers, so every bay has a lit and a dark side"""
+    V = [(W[0], y0, W[1])] + [(x, y1 if i % 2 else y0, z) for i, (x, z) in enumerate(P)]; F = [(0, i, i + 1) for i in range(1, len(P))]; V = [M @ Vector(v) for v in V]
+    c = [f if (V[f[1]] - V[f[0]]).cross(V[f[2]] - V[f[0]]).y < 0 else f[::-1] for f in F]; add('sh1', V, c, False, None, flip=False)
 
 
 def wedge(pts, y, M):
@@ -219,14 +225,15 @@ def sweep(P, R, n, M, k=3, grow=0):
 
 def sh_dragon(M, g=0):
     """a grown dragon asleep, seen from the side: tail round its feet, neck bowed, long jaws, a folded bat wing (24 wide, 34 high)"""
-    sweep([(-11, 1.4, 6.5), (-9.4, 1, 3.2), (-3, .4, 2), (5, 0, 3), (9, 0, 8.4), (7.4, 0, 14.6), (3, 0, 19.4), (.8, 0, 24), (-1.6, 0, 28.4), (-5.4, 0, 30), (-8.4, 0, 27.6)], [.15, .7, 1.3, 2.3, 3.7, 3.9, 3.3, 2.0, 1.6, 1.45, 1.5], 8 - 2 * (g > 0), M, 2 if g else 3, g)
+    sweep([(-11, 1.4, 6.5), (-9.4, 1, 3.2), (-3, .4, 2), (5, 0, 3), (9, 0, 8.4), (7.4, 0, 14.6), (3, 0, 19.4), (.8, 0, 24), (-1.6, 0, 28.4), (-5.4, 0, 30), (-8.4, 0, 27.6)], [.15, .7, 1.3, 2.3, 3.7, 3.9, 3.3, 2.0, 1.6, 1.45, 1.5], 6 if g else 10, M, 2, g)
     wedge([(-6.4 + g, 29.6 + g), (-9 - g, 29 + g), (-11.6 - g, 24.4), (-13.4 - g, 19.6), (-12.6, 18.4 - g), (-10.6 + g, 20.4), (-7 + g, 25.6)], 1.7 + g, M)  # skull and snout, the jaw under it
     wedge([(-7.6 + g, 25.6), (-9.8, 23), (-11.6, 18.6), (-11 + g, 17.8 - g), (-8.4 + g, 20.6), (-6.2 + g, 24)], 1.1 + g, M)
     for a in ((-7, 29.8, -3.4, 33.4, .8, 34.2), (-7.4, 28.4, -4.4, 31.2, -1.6, 31.4)):
         horn('sh1', [(a[0], -.6, a[1]), (a[2], -.6, a[3]), (a[4], -.6, a[5])], .75 + g * .8, 5, 2, M, .15)
     W = (8.6, 29.4); T = [(13.2, 20.4), (12.6, 12.6), (9.4, 8.4), (5, 10.6)]  # the wing: arm up to the wrist, fingers down, the skin cut between them
-    plate('sh3', [(3.4 - g, 19.6), (7.2 - g, 28.6 + g), (W[0], W[1] + g + .6), (W[0] + 1.6 + g, W[1] - 1), (T[0][0] + g, T[0][1]), (11.2 + g, 18.4), (T[1][0] + g, T[1][1] - g), (9.8, 13.4 - g), (T[2][0], T[2][1] - g), (7.4, 12.4 - g), (T[3][0] - g, T[3][1] - g), (3.2 - g, 15)], -3.6 + g * 3, -2.5 + g * 3, M)
+    if g: plate('sh3', [(3.4 - g, 19.6), (7.2 - g, 28.6 + g), (W[0], W[1] + g + .6), (W[0] + 1.6 + g, W[1] - 1), (T[0][0] + g, T[0][1]), (11.2 + g, 18.4), (T[1][0] + g, T[1][1] - g), (9.8, 13.4 - g), (T[2][0], T[2][1] - g), (7.4, 12.4 - g), (T[3][0] - g, T[3][1] - g), (3.2 - g, 15)], -3.6 + g * 3, -2.5 + g * 3, M)
     if not g:
+        sail(W, [(13.6, 25.4), (12.6, 23), T[0], (11.2, 18.4), T[1], (9.8, 13.4), T[2], (7.4, 12.4), T[3], (4.2, 15.4), (3.4, 19.6)], -4.6, -2.7, M)
         for x, z in T:
             horn('sh1', [(W[0], -3.8, W[1]), ((W[0] + x) / 2 + 1, -4.4, (W[1] + z) / 2 + 1), (x, -3.8, z)], .55, 4, 2, M, .3)
         horn('sh1', [(3.6, -3.2, 20), (5, -4, 25), (W[0], -3.8, W[1] + .4)], .9, 5, 2, M, .8)
@@ -244,7 +251,7 @@ def sh_wyrm(M, g=0):
     n = 40 if not g else 26; P, R = [], []
     for i in range(n + 1):
         t = i / n; a = -.6 + t * 2 * pi * 2.35; w = 9.6 - 3.4 * t; P.append((math.cos(a) * w, math.sin(a) * 4.4, 2.4 + 24.5 * t ** .92)); R.append(.25 + 3.0 * math.sin(pi * min(1, t * .8 + .06)) ** .85 + g)
-    tube('sh1', P, R, 9 - 3 * (g > 0), False, M); x, y, z = P[-1]
+    tube('sh1', P, R, 6 if g else 11, False, M); x, y, z = P[-1]
     H = lambda pts, t: wedge([(x + a * (1 + g * .15) - (g if a < -4 else 0), z + b * (1 + g * .12)) for a, b in pts], t + g, M @ at(0, y, 0))
     H([(3, -2), (2.2, 2.6), (-1.6, 4.2), (-6, 2.6), (-10.4, -.6), (-10.6, -1.6), (-5, -1.4), (0, -2.8)], 1.8); H([(1.6, -2), (-3, -2.6), (-9.2, -4.4), (-9, -5.4), (-3, -5), (1.4, -4)], 1.2)
     for a, b, c, d in ((1.4, 3, 6.4, 4.6), (2, 1.2, 7, .8)):
@@ -253,14 +260,15 @@ def sh_wyrm(M, g=0):
 
 def sh_young(M, g=0):
     """a young dragon caught in the moment it raised one wing: the open sail to the left, the thin neck bent to the right, the tail hanging in a hook (25 wide, 31 high)"""
-    sweep([(4.6, 1, 6.4), (6.6, 1, 3.2), (3.4, .6, 1.4), (-1.6, 0, 3.4), (-2.6, 0, 8), (-.6, 0, 12.6), (3.6, 0, 16.4), (6.4, 0, 20.4), (6, 0, 25), (7.8, 0, 28)], [.15, .5, 1, 1.8, 2.9, 3.0, 2.0, 1.45, 1.25, 1.4], 8 - 2 * (g > 0), M, 2 if g else 3, g)
+    sweep([(4.6, 1, 6.4), (6.6, 1, 3.2), (3.4, .6, 1.4), (-1.6, 0, 3.4), (-2.6, 0, 8), (-.6, 0, 12.6), (3.6, 0, 16.4), (6.4, 0, 20.4), (6, 0, 25), (7.8, 0, 28)], [.15, .5, 1, 1.8, 2.9, 3.0, 2.0, 1.45, 1.25, 1.4], 6 if g else 10, M, 2, g)
     wedge([(5.8 - g, 27 - g * .5), (6.4 - g, 29.6 + g), (8.6, 30.4 + g), (12, 27.8 + g), (14.6 + g, 24.6), (14 + g, 23.2 - g), (10.4, 24.8 - g)], 1.5 + g, M); wedge([(8, 26.4), (11.4, 24), (13.2 + g, 21.6), (12.4, 20.8 - g), (9.4 - g, 22.6 - g), (7, 25)], 1.0 + g, M)
     for a in ((6.8, 29.6, 4.2, 32.6, .8, 33.4), (6.2, 28.6, 3.6, 30.4, 1.4, 30.2)):
         horn('sh1', [(a[0], -.6, a[1]), (a[2], -.6, a[3]), (a[4], -.6, a[5])], .7 + g * .8, 5, 2, M, .15)
     W = (-5.4, 29.4); T = [(-13.4, 27.6), (-13.6, 18.4), (-10.6, 10), (-5.4, 7.6)]
-    plate('sh3', [(.6 + g, 14), (-1.8 + g, 22), (W[0] + g, W[1] + g + .5), (T[0][0] - g, T[0][1] + g), (-10.8, 23.4), (T[1][0] - g, T[1][1]), (-10, 15.6), (T[2][0] - g, T[2][1] - g), (-7, 11.6), (T[3][0], T[3][1] - g), (-1, 9.6)], -3.4 + g * 3, -2.4 + g * 3, M)
+    if g: plate('sh3', [(.6 + g, 14), (-1.8 + g, 22), (W[0] + g, W[1] + g + .5), (T[0][0] - g, T[0][1] + g), (-10.8, 23.4), (T[1][0] - g, T[1][1]), (-10, 15.6), (T[2][0] - g, T[2][1] - g), (-7, 11.6), (T[3][0], T[3][1] - g), (-1, 9.6)], -3.4 + g * 3, -2.4 + g * 3, M)
     if g:
         return
+    sail(W, [T[0], (-10.8, 23.4), T[1], (-10, 15.6), T[2], (-7, 11.6), T[3], (-2.6, 10.6), (.2, 14)], -4.2, -2.2, M)
     for x, z in T:
         horn('sh1', [(W[0], -3.6, W[1]), ((W[0] + x) / 2 - .8, -4.2, (W[1] + z) / 2 + .8), (x, -3.6, z)], .55, 4, 2, M, .3)
     horn('sh1', [(.2, -3, 14), (-1.4, -3.8, 22), (W[0], -3.6, W[1] + .4)], 1.0, 5, 2, M, .7)
@@ -333,7 +341,7 @@ def colossus(seed, shade, tilt, H=54, r=14.5, friends=((-1, 37, 5.4), (1, 19, 4.
                     l = ((m.x - 1 - (0 if shade else (m.z - 17) * .3)) / (17 if shade else 13)) ** 2 + ((m.z - 17) / (20 if shade else 26)) ** 2 + R.uniform(-.16, .2); F.append(f); T.append(rim if l < .3 and not shade and R.random() < .5 else tone if l < (.62 if shade else .5) and j > 2 else 'deep' if R.random() < .6 else 'navy')
         if F: add(T, V, F, False, M, flip=False)
     if shade:
-        q = at(0, 0, 3, s=(.86, .9, .84)); lit(shade, M @ at(0, -2.4) @ q); lit(shade, M @ at(0, 1.4) @ q, .6, rim)
+        q = at(0, 0, 3, s=(.86, .9, .84)); lit(shade, M @ at(0, -2.4) @ q); lit(shade, M @ at(0, 1.4) @ q, .5, 'vglow' if warm else 'glow2')
 
     def ribbon(P, W, m='light', k=1.012):
         """a strip over the shell through (edge, height) points"""
@@ -666,6 +674,27 @@ def spine():
     P = [(x, .2, Z(x) + .2) for x in [-60 + 6 * i for i in range(21)]]; tube('glow', P, .85, 5)
 
 
+def carve(m, inner, V, F, cuts, floor):
+    """the closed mesh V, F with ellipsoids (centre, radii, turn) cut out: hollows with real depth, their walls in the colour `inner`; floor(centre, normal): faces that are `inner` too"""
+    def obj(V, F):
+        b = bmesh.new(); vs = [b.verts.new(v) for v in V]
+        for f in F:
+            b.faces.new([vs[i] for i in f])
+        bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4]); bmesh.ops.recalc_face_normals(b, faces=b.faces); me = bpy.data.meshes.new('t'); b.to_mesh(me); b.free()
+        o = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(o); return o
+    o = obj(V, F); L, I = [], []
+    for c, r, t in cuts:
+        T = at(*c, *t); ks = 12; W = [T @ Vector((math.cos(2 * pi * k / ks) * math.sin(b) * r[0], math.sin(2 * pi * k / ks) * math.sin(b) * r[1], math.cos(b) * r[2])) for b in (.4, 1.05, pi - 1.05, pi - .4) for k in range(ks)]
+        q = obj(W, [(i * ks + j, i * ks + (j + 1) % ks, (i + 1) * ks + (j + 1) % ks, (i + 1) * ks + j) for i in range(3) for j in range(ks)] + [tuple(range(ks)), tuple(range(3 * ks, 4 * ks))])
+        d = o.modifiers.new('b', 'BOOLEAN'); d.operation = 'DIFFERENCE'; d.solver = 'EXACT'; d.object = q; L.append(q); I.append((T.inverted(), r))
+    bpy.context.view_layer.update(); me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); P = [v.co.copy() for v in me.vertices]
+    ins = lambda p: any(sum(((T @ p)[i] / r[i]) ** 2 for i in range(3)) < 1.03 for T, r in I)
+    FF = [tuple(f.vertices) for f in me.polygons]; TT = [inner if floor(f.center, f.normal) or ins(f.center) and all(ins(P[i]) for i in f.vertices) else m for f in me.polygons]
+    add(TT, P, FF, False, None, flip=False)
+    for q in [o] + L:
+        bpy.data.objects.remove(q)
+
+
 def skull():
     """the dragon's skull over the way to the gate, its nose bowed to the one who comes; the way runs through the open jaws: clear 30 wide, 21 high under the teeth.
     Real size (scale 1): 62 long, 78 across the horns; narrow snout with a ridge, straight brows, a lower jaw on its joint with teeth all along"""
@@ -678,25 +707,22 @@ def skull():
         """a point on the loft: s = section (0 .. 8), h = along the side from the teeth (0) to the ridge (5)"""
         i = min(len(S) - 2, int(s)); u = s - i; a = [S[i][m] + (S[i + 1][m] - S[i][m]) * u for m in range(4)]; g = min(4, int(h)); w = h - g; x = prof[6 + 5 - g][0] * (1 - w) + prof[max(6, 6 + 4 - g)][0] * w; z = prof[6 + 5 - g][1] * (1 - w) + prof[max(6, 6 + 4 - g)][1] * w
         return Vector((k * (x * a[1] + out), a[0], a[2] + z * (a[3] - a[2]) + out * (.6 if h > 2 else 0)))
-    V = [(x * w, y, z0 + h * (z1 - z0)) for y, w, z0, z1 in S for x, h in prof]; F, T = [], []
-    for i in range(len(S) - 1):
-        for j in range(n):
-            F.append((i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j)); T.append('void' if j == 11 else B)
-    add(T + [B, B], V, F + [tuple(range((len(S) - 1) * n, len(S) * n)), tuple(reversed(range(n)))], False)
+    V = [(x * w, y, z0 + h * (z1 - z0)) for y, w, z0, z1 in S for x, h in prof]; F = [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(len(S) - 1) for j in range(n)] + [tuple(range((len(S) - 1) * n, len(S) * n)), tuple(reversed(range(n)))]
+    # the eyes: big round hollows, deep and dark, no light in them; the long hollow of the snout; the nostrils
+    EYE = (8.9, -27.6, 37.4); teeth = lambda y: max(a[2] + (b[2] - a[2]) * (y - a[0]) / (b[0] - a[0]) for a, b in zip(S, S[1:]) if a[0] + .01 >= y >= b[0] - .01)
+    carve(B, 'void', V, F, [((k * c[0], c[1], c[2]), r, (0, 0, k * t)) for k in (-1, 1) for c, r, t in ((EYE, (5.2, 5.0, 4.5), 14), ((7.6, -41.6, 30.4), (2.6, 4.6, 1.7), 6), ((5.5, -57, 27.6), (2.2, 2.6, 1.7), 12))], lambda c, nm: nm.z < -.6 and c.z < teeth(c.y) + .3)
     hull(B, [(k * x, y, z) for x, y, z in ((5, -16, 47), (10.6, -13, 44), (12, -6, 41), (9, 0, 36), (9, -2, 31), (3, 2, 42), (3.4, -10, 48.4), (3, -22, 46.4)) for k in (-1, 1)])  # the brain case
     for i in range(5):  # low plates behind the brow, on the crown
         y = -21 + i * 4.6; z = 46 + (.8, 2, 2.4, 1.2, -1.6)[i]; hull('bone2', [(k * .8, y - 2, z - 1.6) for k in (-1, 1)] + [(k * .9, y + 2, z - 1.6) for k in (-1, 1)] + [(0, y + 2.8, z + (2.2, 3, 3.6, 3.2, 3)[i])])
     for k in (-1, 1):
         m = Matrix.Diagonal((k, 1, 1, 1)); f = lambda s, h, o=0.0: at_face(s, h, k, o)
         Tb = lambda c, P, r, nn=6, s=3, fl=1: tube(c, [m @ p for p in curve(P, s)], [r[0] + (r[1] - r[0]) * i / ((len(P) - 1) * s) for i in range((len(P) - 1) * s + 1)], nn, False, None, True, fl)
-        # eye: a deep hollow under a straight brow, framed by bone
-        hull('void', [f(1.05, 1.2, .35), f(1.0, 3.2, .4), f(2.4, 3.3, .45), f(2.75, 2.0, .4), f(2.3, 1.1, .35), f(1.7, 2.2, -2.5)]); ball('glow', tuple(f(1.9, 2.2, .3)), (.8, 1.2, 1.0), 7, 4)
-        hull(B, [(k * x, y, z) for x, y, z in ((5.6, -32.4, 42.6), (6.2, -32, 41.2), (13.4, -19, 45.6), (14.4, -19, 43.6), (13.6, -11, 46.2), (14, -11, 43.4), (6, -13, 48.2), (5.2, -26, 46.6), (9, -15, 44))])  # the brow, one straight beam
+        # the ring of the eye: an even round arch, its ends as low as each other (no frown)
+        Q = curve([(6.7, -32.4, 34.6), (6.5, -32.2, 38.6), (7.5, -29, 42), (9.8, -24.8, 41.6), (11.7, -22, 37.8), (11.5, -22.6, 33.6)], 2); tube(B, [m @ p for p in Q], [.35, .9, 1.25, 1.4, 1.5, 1.55, 1.55, 1.5, 1.4, 1.1, .5], 6, False)
+        hull(B, [(k * x, y, z) for x, y, z in ((8, -21, 45.6), (11.6, -21, 42.6), (13.6, -12, 45.4), (14, -11, 42), (6, -12, 47.6), (9, -23, 43))])  # the temple, under the horns
         Tb(B, [(12.6, -12, 44), (14, -13.4, 38), (13.4, -15, 32)], (2.0, 2.3)); Tb(B, [(14, -9, 31.4), (13.4, -17, 31.8), (10.8, -25.6, 32), (8.4, -33, 31.6)], (2.7, 1.1), 6, 3, .8)  # behind the eye; the cheek
-        # hollow of the cheek, nostril with a raised rim, seams
-        hull('void', [f(3.2, .9, .12), f(3.5, 1.7, .14), f(4.3, 1.5, .14), f(4.5, .9, .12), f(3.8, 1.3, -1.5)])
-        hull('void', [f(6.05, 2.5, .3), f(6.3, 3.7, .34), f(7.05, 3.2, .36), f(7.2, 2.2, .3), f(6.6, 2.8, -1.5)]); tube(B, [f(*q) for q in ((5.8, 2.2, .3), (5.95, 3.4, .5), (6.35, 4.1, .55), (7.1, 3.7, .5), (7.45, 2.7, .3))], [.35, .6, .75, .65, .3], 5, False)
-        for P in (((2.6, 3.2), (3.1, 2.9), (3.5, 3.2), (4.1, 2.8), (4.6, 3.05), (5.2, 2.7), (5.8, 2.9)), ((2.5, 5), (2.75, 4.4), (2.6, 3.8), (2.85, 3.3)), ((5.1, 2.7), (5.25, 2.0), (5.05, 1.3), (5.2, .5))):
+        # seams
+        for P in (((3.0, 3.8), (3.5, 3.5), (4.1, 3.7), (4.8, 3.3), (5.4, 3.5)), ((5.1, 2.7), (5.25, 2.0), (5.05, 1.3), (5.2, .5))):
             tube('horn', [f(s, h, .06) for s, h in P], [.12] + [.2] * (len(P) - 2) + [.08], 3, False, caps=False)
         # horns: the great pair out and up past the last rib, a lesser pair below, spikes on the cheek
         Q = curve([(8.6, -12, 45), (14, -15, 47.8), (20.4, -21, 47.6), (27, -30, 48.6), (32.6, -41, 53.6)], 4); W = [3.3 * (1 - .93 * (i / 16) ** 1.25) + (.3 if i % 2 else -.08) for i in range(17)]; tube('horn', [m @ p for p in Q], W, 7, False)
@@ -832,12 +858,13 @@ def burrow():
 
 
 def shedskin():
-    """the shed skin of a wyrm, thrown off along the wall, 56 long: a slack sheet that has fallen flat, split along the back, torn through in places; only one bend still stands up over a hump of ice"""
+    """the shed skin of a wyrm, thrown off along the wall, 56 long: out of the bore and flat on the ice, split along the back, torn through in places; one low bend, 5 high, lies over a hump of ice.
+    Origin = the floor of the hall (y = 0), not the bank at the wall"""
     R = random.Random(8); Y = lambda x: -.0085 * x * x + 2
-    P = curve([(-27, 3, 7.6), (-22, -3, 6.4), (-16.6, -3.4, 2.6), (-10, 0, 1.8), (-4, 1.6, 5.4), (2, .6, 8.6), (7.4, -1.6, 5), (12, -4.4, 1.9), (18, -6, 1.7), (23.6, -4.6, 1.6)], 5); n = len(P); m = 11; V, F, T = [], [], []
-    hole = lambda i, j: (7 < i < 12 and 2 <= j <= 4) or (24 < i < 29 and 1 <= j <= 3 + i % 2) or (35 < i < 39 and 2 <= j <= 4) or (13 <= i <= 23 and j == 5)
+    P = curve([(-27, 3, 4.6), (-22, -3, 2.6), (-16.6, -5.2, 1.6), (-10, -6.6, 1.5), (-4, -6.7, 2.3), (2, -7.2, 3.6), (7.4, -8.4, 2.3), (12, -9.8, 1.5), (18, -10.8, 1.5), (23.6, -9.8, 1.5)], 5); n = len(P); m = 11; V, F, T = [], [], []
+    hole = lambda i, j: (7 < i < 12 and 2 <= j <= 4) or (24 < i < 29 and 1 <= j <= 3 + i % 2) or (35 < i < 39 and 2 <= j <= 4) or (13 <= i <= 23 and j == 5) or (21 <= i <= 28 and j <= 2 - (i in (21, 28)))
     for i, p in enumerate(P):  # a cut of the skin: wide and low, the top fallen in, the sides creased
-        t = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized(); s = Vector((t.y, -t.x, 0)).normalized(); w = (5.2 + .5 * math.sin(i * .8)) * min(1, .72 + i / 20) * (1 if i < n - 4 else .8); h = (4.4 if i < 6 else 3.1 + .7 * math.sin(i * .55)) * (1.05 if i % 2 else .9)
+        t = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized(); s = Vector((t.y, -t.x, 0)).normalized(); w = (5.2 + .5 * math.sin(i * .8)) * min(1, .72 + i / 20) * (1 if i < n - 4 else .8); h = (3.6 if i < 6 else 3.1 + .7 * math.sin(i * .55)) * (1.05 if i % 2 else .9)
         for j in range(m):
             a = pi * (-.12 + 1.24 * j / (m - 1)); sag = .62 * math.exp(-((j - 4.6 + math.sin(i * .5)) / 1.5) ** 2); V.append(p + s * math.cos(a) * w * (1 + .07 * math.sin(i * 2 + j)) + Vector((0, 0, math.sin(a) * h * (1 - sag) + R.uniform(-.16, .16) - (.5 if j in (0, m - 1) else 0))))
     for i in range(n - 1):
@@ -848,12 +875,12 @@ def shedskin():
             elif any(not hole(i + d, j + e) for d, e in ((0, 1), (0, -1), (1, 0), (-1, 0))) and (i * 3 + j) % 2:  # torn rags at the holes
                 F.append(q[:3] if j % 2 else (q[0], q[1], q[3])); T.append('shed')
     add(T, V, F, True, None, flip=False); add(['shed2'] * len(F), [v - Vector((0, 0, .09)) for v in V], [tuple(reversed(f)) for f in F], True, None, flip=False)
-    M = at(24.6, -4.8, 1.2, rz=72, rx=-3)  # the mask of the head, sunk to one side
+    M = at(24.6, -10, .9, rz=72, rx=-3)  # the mask of the head, sunk to one side
     ring = [((3.0, 1.8), 1.9), ((3.4, -1.2), 2.5), ((2.7, -4.4), 1.9), ((1.9, -7.6), 1.2), ((.6, -9.6), .5)]; V = [(k * x * (1.1 if k > 0 else .9), y, z) for (x, y), h in ring for k, z in ((-1, -.8), (-.8, h * .7), (-.2, h * .92 + (.3 if y > -3 else 0)), (.35, h * .5), (1, -.8))]
     F = [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(4) for j in range(4) if not (i == 1 and j in (0, 3))]; add(['shed'] * len(F), V, F, False, M, flip=False); add(['shed2'] * len(F), [(x, y, z - .08) for x, y, z in V], [tuple(reversed(f)) for f in F], False, M, flip=False)
     for k, z in ((-1, 2.0), (1, 1.2)):
         horn('shed2', [(k * 2, 1.4, z), (k * 3.6, 4, z + .6), (k * 3.4, 7, z - .6)], .7, 5, 2, M)
-    rock('deep', (1, 1.2, 1.4), (6.6, 3, 4.4), 17, 14); rock('deep', (-23, 2, 1), (4, 3, 3.4), 18, 11)  # what holds it up
+    rock('mid', (1.6, -8.4, .2), (9.6, 6.2, 3.7), 17, 18); rock('mid', (-9.6, -11.4, -.2), (3.4, 2.2, 1.4), 18, 9)  # what holds it up: a broad pale hump, wider than the skin
 
 
 # --------------------------------------------------------------------------------------------------------- the organ
@@ -1032,19 +1059,26 @@ def slashes():
 
 
 def claws():
-    """the gate in the grip of two dragon's hands of ice: from each side three long fingers close over its edge, one above another; clear 30 wide, 28 high (68 wide, 40 high)"""
+    """the gate in the grip of two dragon's hands of pale ice: a forearm grows out of the frozen ground, from the wrist three long bones fan out to the knuckles and go on as jointed fingers, every one ends in a short dark cone;
+    clear 30 wide, 28 high (68 wide, 40 high)"""
     for k in (-1, 1):
-        m = Matrix.Diagonal((k, 1, 1, 1)); T = lambda P, s=4: [m @ p for p in curve(P, s)]
-        tube('scale', T([(41, 9, 2), (38, 4, 10), (35, 1, 18), (32, 0, 24)]), [5.6, 6, 6.6, 7.2, 7.6, 8, 8.2, 8.2, 8, 7.6, 6.6, 5, 2.6], 9, False)  # the back of the hand
-        for i, (P, r) in enumerate((([(33, -2, 29), (29.6, -9, 35.6), (22.4, -10.4, 36.4), (15.4, -7, 32), (13, -4, 25.4)], 3.5), ([(33, -4, 21), (29, -11.6, 25), (22.6, -12.4, 24.6), (17, -8.4, 19.6), (15.4, -5, 12.6)], 3.7), ([(35, -4, 12.6), (31, -11, 14.4), (25, -12.4, 13.2), (19.6, -9, 8), (17.8, -6, .8)], 3.3))):
-            Q = T(P, 5); n = len(Q); s = 11  # knuckles in plates, then the talon
-            tube('deep' if i != 1 else 'scale', Q[:s + 1], [r * (1.2 if j in (4, 5, 9, 10) else .94 if j % 2 else 1.04) * (1 - .02 * j) for j in range(s + 1)], 6, False)
-            tube('light', Q[s - 1:], [r * .98 * (1 - (j / (n - s)) ** 1.35) + .05 for j in range(n - s + 1)], 6, False, flat=.85)
-            for j in (2, 5, 8):  # plates on the finger's back
-                p = Q[j]; d = (Q[j + 1] - Q[j - 1]).normalized(); u = (Vector((0, -.75, .7)) - d * d.dot(Vector((0, -.75, .7)))).normalized(); w = d.cross(u); hull('pearl', [p + u * r * .8 + w * r * .72 - d * 1.7, p + u * r * .8 - w * r * .72 - d * 1.7, p + u * r * .85 + w * r * .6 + d * 1.2, p + u * r * .85 - w * r * .6 + d * 1.2, p + u * r * 1.42 + d * .6, p + u * r * 1.3 - d * 1.1])
+        m = Matrix.Diagonal((k, 1, 1, 1)); T = lambda P, s=3: [m @ Vector(p) for p in curve(P, s)]
+        tube('mid', T([(44, -5, -3), (43.6, -6, 4), (42.4, -5.6, 10.4), (40.4, -4.4, 16)], 2), [8.6, 7.8, 6.8, 5.8, 5.2, 5.0, 5.2], 8, False)  # forearm and wrist
+        KN = [(31.6, -8.6, 30.4), (29.8, -10.4, 22), (31.4, -9.4, 13.6)]
+        hull('deep', [m @ Vector(p) for p in ((41.5, -1, 11), (41, -1, 19), (33.4, -4.6, 31.4), (30.6, -7, 26), (30, -7.6, 18), (32.4, -5.4, 12), (40, 3, 14), (35, 1, 29), (33, 1, 15))])  # the palm, dark between the bones
+        for (a, b, c), r in zip((((27.4, -13.4, 35.4), (21.6, -12.4, 33.4), (16.6, -9.4, 26)), ((25, -14.8, 25), (19.8, -13, 22.2), (15.6, -9.6, 14.6)), ((26.8, -13.8, 14.6), (22, -12.4, 11.4), (18.4, -9.6, 3.6))), (3.3, 3.5, 3.2)):
+            kn = KN.pop(0); W = (40.4, -4.6, 14.6 + (kn[2] - 22) * .22); mid = tuple((p + q) / 2 + o for p, q, o in zip(W, kn, (0, -1.8, .8)))
+            Q = [m @ Vector(p) for p in (W, mid, kn)]; e = (Q[2] - Q[1]).normalized(); A, Bk = m @ Vector(a), m @ Vector(b); f = (A - Q[2]).normalized(); g = (Bk - A).normalized(); tip = m @ Vector(c)
+            P = [Q[0], Q[1], Q[2] - e * 2, Q[2], Q[2] + f * 2, (Q[2] + A) / 2, A - f * 1.6, A, A + g * 1.6, (A + Bk) / 2 + g * .6, Bk]
+            tube('mid', P, [r * v for v in (.9, .92, 1.12, 1.3, 1.1, .88, 1.02, 1.16, 1.0, .82, .86)], 8, False)  # a long bone, the knuckle, two joints: straight parts with thick ends
+            h = (tip - Bk).normalized(); q = Bk - h * .5
+            tube('edge', [q - h * .7, q + h * .7], [r * 1.02, r * .94], 8, False); tube('deep', [q, q.lerp(tip, .5) + Vector((0, -.35, .25)), tip], [r * .84, r * .52, .1], 6, False)  # a cuff and the talon: a straight cone, no sickle
+            for i, z in ((3, 1.25), (7, 1.05)):  # one bright cap on each joint
+                p, d = P[i], (P[i + 1] - P[i - 1]).normalized(); u = Vector((0, -.55, .83)); u = (u - d * d.dot(u)).normalized(); w = d.cross(u); a1 = r * z
+                hull('edge', [p + u * a1 * .8 + w * a1 * .5 * s1 + d * s2 * 1.5 for s1 in (-1, 1) for s2 in (-1, 1)] + [p + u * a1 * 1.28 + d * s2 * .6 for s2 in (-1, 1)])
         for i in range(4):
-            crystal(m @ Vector((29 + i * 3.4, 0 + i % 2 * 3, -3)), m @ Vector((31 + i * 4, -6, 6 + (i * 5) % 9)), 1.7, 5, 40 + i, ('navy', 'violet', 'lilac') if i % 2 else ('navy', 'deep', 'mid'))
-        rock('light', (k * 33, -3, -1), (12, 8, 2.2), 6 + k, 12)
+            crystal(m @ Vector((33 + i * 3.4, 0 + i % 2 * 3, -3)), m @ Vector((35 + i * 4, -6, 5 + (i * 5) % 7)), 1.7, 5, 40 + i, ('navy', 'violet', 'lilac') if i % 2 else ('navy', 'deep', 'mid'))
+        rock('mid', (k * 41, -6, -.8), (11.5, 8.5, 4), 6 + k, 14)  # the ice it grows from
 
 
 # ----------------------------------------------------------------------------------------------------- floors, small things

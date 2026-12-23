@@ -4,10 +4,12 @@
 - `build.py` (bpy) → 45 GLB `cave_heart_<co>_01.glb` (oraz `colossus_02/03/04`, `cliff_02`, `cluster_02`, `mouth_02`, `ribs_02`, `nest_02`); `place.py <view.json>` → `place.json`;
   `light.json`; `montage.py`; `widok.py <view.json>` (tylko podgląd: dolna połowa ścian w materiale ściany, jak w silniku).
 - Nowe w v2: `colossus_04`, `strata` (warstwy starego lodu z kamieniami), `mouth_02`, `cradle` (jaja w ścianie), `gnawed` (filar starty przez wije), `prow` (dziób statku), `scales` (zrzucone łuski), `slit` (szpara nieba), `stumps` (złamane żebra przed czaszką). Usunięty `flow`.
-- **Liczby**: 131 ustawień, 432 siatki (limit 450), bez `fine` 329 (limit 335), 119,1 tys. trójkątów
-  ustawionych, 59,1 tys. unikalnych, największy model 4,0 tys., najwyżej 8 siatek na model, 25 nowych świateł, najwyżej 5 na salę.
+- **Liczby**: 131 ustawień, 432 siatki (limit 450), bez `fine` 329 (limit 335), 118,8 tys. trójkątów
+  ustawionych, 58,8 tys. unikalnych, największy model 4,0 tys., najwyżej 9 siatek na model, 25 nowych świateł, najwyżej 5 na salę.
 - `"lod": "fine"` (103 siatki): `floes`, `crack`, `prints`, `spill`, `treasure`, `druse`, `icicles`, `ledge`, `scales` i małe `cluster`.
 - Bez skał z zestawu: cała jaskinia jest z własnego lodu.
+- Poprawki po ocenie v2: `skull` (oczodoły wycięte w głąb, okrągłe, bez światła), `shedskin` (leży na posadzce, łuk 5 st. na jasnym garbie; stoi na y = 0,35, nie na wysokości zaspy przy ścianie),
+  `claws` (jasna dłoń z kośćmi i kłykciami, przedramię z lodu, szpony ciemne i proste), `colossus` 01–03 (ciała cieniowane po bryle czterema tonami, obwódka o ton ciemniejsza).
 
 ## Lód: materiał, kolor, przezroczystość
 | Część | Materiał | Kolor | Przezroczystość |
@@ -20,14 +22,14 @@
 | `shed` / `shed2` (wylinka: z wierzchu / od środka) | Glass | #C6B4E6 / #7F6BC0 | 0,45, bez cienia |
 | `dim` / `glow2` / `glow` / `hot` | Neon | #1668B4 / #1B8FD2 / #22B8E6 / #8BEAFA | 0 |
 | `vdim` / `vmid` / `vglow` / `vhot` | Neon | #33359A / #4E3FC4 / #6A48E8 / #A98CFF | 0 |
-| `sh1` / `sh2` / `sh3` (śpiący w lodzie: ciało, strona światła, błona skrzydła) | Neon | #17346A / #2C5C9C / #214A86 | 0: ciemny Neon, żeby lampa przed kryształem ich nie rozjaśniała |
+| `sh1` / `sh3` / `sh5` / `sh4` (śpiący w `colossus`: od brzucha do grzbietu; w `sleeper` `sh1` / `sh3` / `sh2` #2C5C9C) | Neon | #17346A / #214A86 / #3176BE / #5CAEE4 | 0: ciemny Neon, żeby lampa przed kryształem ich nie rozjaśniała |
 | `sky` / `day` (`slit`) | Neon | #5FB2E2 / #A6DCF6 | 0 |
 | `shadow` (`slashes`) | Neon | #132E62 | 0 |
 
 Importer nie bierze przezroczystości: `skin`, `membrane`, `shed`, `shed2` ustawić ręcznie. Przezroczystych siatek jest razem 7. Kryształy `colossus` celowo nie mają szyby: szyba łapała lampę i zasłaniała śpiącego.
 
 ## Tag `heart` (bicie co 2,4 s)
-- Siatki: `heart_vglow`, `heart_vhot`, `heart_dim`; `colossus*_glow`, `_hot`, `_vglow`, `_vhot`; `nest*_vglow`, `_vhot` (jaja); `crack_glow` (żyły w lodzie posadzki); `spine_glow` (rdzeń kręgosłupa);
+- Siatki: `heart_vglow`, `heart_vhot`, `heart_dim`; `colossus*_glow`, `_glow2`, `_vglow`, `_vmid`; `nest*_vglow`, `_vhot` (jaja); `crack_glow` (żyły w lodzie posadzki); `spine_glow` (rdzeń kręgosłupa);
   `cliff*_dim` (żyły); `slashes_glow`; `cradle_vglow`.
 - Światła: przy `heart`, `colossus*`, `nest*`, `cradle`, `skull`. Przy `organ` tag `crystal`, przy `hoard`, `prow` i `lantern` tag `lamp`, światło dnia (`mouth` w Szczelinie, `ribs`, `wing`) bez tagu.
 
@@ -58,7 +60,7 @@ Zostają: OreVeins, IceShards (rama wyjścia), BarefootSteps_1–2 (sekret Ilvar
 - Smocza Droga (z = 0): na niej nic poza rzeczami ponad 14 st. (żebra, kręgosłup, czaszka, serce, belki, łuki przejść).
 - Pełne (Hull/Box): `colossus` (pień i kryształ boczny), `grove`, `cluster`, `cliff`, `organ` (ściana piszczałek i naciek), `pipes`, `strata`, `gnawed`, `cradle`, `prow`, `hoard`, `treasure`, `warden`, `sleeper`, `slashes`; `nest` i `nest_02` (stopa z kryształów).
 - `colossus` ×4: Hull całej bryły (wnętrze jest puste, nie wpuszczać tam gracza). `scales`: jedna niska bryła.
-- `ribs`, `stumps`: tylko dwie stopy do 14 st.; `skull`: tylko dwie gałęzie żuchwy (stoją w łuku kontroli wolnych miejsc: poza rdzeniem sali i poza korytarzem), pod zębami 14+; `claws`: dwie łapy, wolne światło 26 × 28 między czubkami palców; `mouth`, `mouth_02`: dwa piony, wolne 24 (27 na osi) × 20.
+- `ribs`, `stumps`: tylko dwie stopy do 14 st.; `skull`: tylko dwie gałęzie żuchwy (stoją w łuku kontroli wolnych miejsc: poza rdzeniem sali i poza korytarzem), pod zębami 14+; `claws`: dwie łapy, wolne światło 30 między czubkami szponów; `mouth`, `mouth_02`: dwa piony, wolne 24 (27 na osi) × 20.
 - `burrow`: pierścień bez kolizji w środku, tył ślepy (blokuje skała). `wing`: bez kolizji poza zaspą.
 - Bez kolizji: `heart` (najniższy punkt 18 st. nad drogą), `beam`, `slit`, `spine`, `ribs_02`, `druse`, `icicles`, `ledge`, `shedskin`, `floes`, `crack`, `prints`, `spill` (≤ 0,5 st.), `lantern`, wszystko z Neonu.
 

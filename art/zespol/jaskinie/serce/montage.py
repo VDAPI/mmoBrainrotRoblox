@@ -4,8 +4,8 @@ from PIL import Image, ImageDraw, ImageFont
 d, here = sys.argv[1], os.path.dirname(os.path.abspath(__file__))
 f = lambda s, b='': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf', s)
 SMALL = (('x__dragon', 'Smok w głębi kryształu'), ('w__near', 'Młody smok z podniesionym skrzydłem, fiolet'), ('x__empty', 'Czwarty kryształ: pusty, pęknięty'),
-         ('w__side', 'Paszcza nad drogą, z boku'), ('x__organ', 'Lodowe Organy'), ('x__nest', 'Wylęgarnia: gniazdo i jaja w ścianie (nowe)'), ('x__skin', 'Nory: zapadnięta wylinka'),
-         ('x__hoard', 'Skarbiec: złoto w bryle lodu'), ('x__prow', 'Skarbiec: dziób statku (nowe)'), ('x__crev', 'Szczelina: jasna szpara nieba'), ('x__ante', 'Przedsionek: po trzy palce na łapę'),
+         ('w__side', 'Paszcza nad drogą, z boku'), ('x__organ', 'Lodowe Organy'), ('x__nest', 'Wylęgarnia: gniazdo i jaja w ścianie (nowe)'), ('x__skin', 'Nory: wylinka leży na lodzie'),
+         ('x__hoard', 'Skarbiec: złoto w bryle lodu'), ('x__prow', 'Skarbiec: dziób statku (nowe)'), ('x__crev', 'Szczelina: jasna szpara nieba'), ('x__ante', 'Przedsionek: łapy smoka trzymają bramę'),
          ('x__beam', 'Z boku: belka i sople zakotwiczone'), ('x__ribs', 'Z boku: żebra i kręgosłup'))
 s2 = 427 * 9 // 16; im = Image.new('RGB', (1280, 50 + 330 + 500 + 330 * 2 + (s2 + 4) * 3 - 4 + 36), '#0A1220'); dr = ImageDraw.Draw(im)
 dr.text((16, 11), 'Serce Lodowca: wnętrze jaskini, v02', '#E4F2FF', f(23, '-Bold'))
