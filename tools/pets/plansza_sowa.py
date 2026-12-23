@@ -266,7 +266,7 @@ def main():
         perch(arm, look=6, open_=0.05)
         bpy.data.objects['__floor'].hide_render = True
         sc.render.film_transparent = True
-        shoot(a.out, *fit(points(), 42, 7, 0.94), 512, 512)
+        shoot(a.out, *fit(points(), 14, 7, 0.94), 512, 512)
     elif a.mode == 'przed_po':
         scene(a.samples)
         for path, x in ((a.old, -2.1), (a.glb, 1.9)):

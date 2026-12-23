@@ -1,4 +1,4 @@
-"""The night owl (postac.pet_nocna_sowa, pet_s2_nightowl): a barn owl on the skeleton of `pet_owl` (the same bone names,
+"""The night owl (postac.pet_nocna_sowa v3, pet_s2_nightowl): a barn owl on the skeleton of `pet_owl` (the same bone names,
 so Logic/PetMotion's owl flies it), 1.8 studs in the game. A heart-shaped face in a ruff, a stern brow standing out
 of the head, navy plumage. Its mark from behind: when the wings open, the silver coverts of both wings and of the back
 draw one crescent moon; under it a constellation on the flight feathers. It works for somebody: a silver moon on a
@@ -67,7 +67,7 @@ class NightOwl(Quad):
     VARIANT = 'a'
     BOX = ((-1.05, -0.55, -0.02), (1.05, 0.55, 1.85))
     VOXEL = 0.0095
-    TRIS = 1700
+    TRIS = 1500
     SMOOTH = 6
     GAME = 1.5  # Data/PetRigs `scale`, as pet_owl's: the flight keeps the same room beside the owner
     SCALE = 1 / GAME
@@ -84,9 +84,9 @@ class NightOwl(Quad):
     GAZE = (0.2, 1.0, -0.02)
     EYE_SINK = 0.03
     LID = 94.0  # how far the upper lid rests open: it hoods the eye (Data/PetRigs `blink` = the same turn)
-    IRIS = ('#E8E8FF', '#A9A6DC', '#3A3560')
+    IRIS = ('#E8E8FF', '#D2D0F4', '#3A3560')
     IRIS_DEG = 84
-    PUPIL = (0.56, 0.6)
+    PUPIL = (0.39, 0.42)
     SCLERA = '#14122A'
     # colours
     NAVY = '#4A4A6A'
@@ -214,9 +214,9 @@ class NightOwl(Quad):
         return unit([self.sample((p + o[i])[None])[0] - self.sample((p - o[i])[None])[0] for i in range(3)])
 
     def feather(self, cls, base, f, n, length, width, bone='Chest', lift=0.0, droop=0.0, curl=0.0, roll=0.0, ridge=0.07,
-                rows=((-0.14, 0.4, -0.016), (0.26, 0.95, 0.0), (0.7, 0.72, 0.0)), root=0.0, tip=1.0):
+                rows=((-0.14, 0.4, -0.016), (0.26, 0.95, 0.0), (0.7, 0.72, 0.0)), root=0.0, tip=1.0, sheet=False):
         """One feather from `base` along f, its top along n: `rows` of (place, width, sink). It lifts off along a curve
-        (`lift`), or bends down (`droop`), bows sideways (`curl`)."""
+        (`lift`), or bends down (`droop`), bows sideways (`curl`). `sheet`: no underside, for one that lies close."""
         own = np.random.default_rng(len(self.fe) * 13 + 1)
         rows = [rows[0]] + [(t + own.uniform(-0.05, 0.05), w * own.uniform(0.9, 1.1), k) for t, w, k in rows[1:]]
         f, n = unit(f), unit(n)
@@ -256,22 +256,26 @@ class NightOwl(Quad):
         fs += [(e - 3, e - 2, e), (e - 2, e - 1, e)]
         k = len(vs)
         skip = 1 if len(rows) == 3 and cls not in (COV, UNDER) else 0  # a laid feather's root is hidden: no underside
-        m -= skip
+        if sheet:
+            rows, m = [], 0
+        m -= skip * (not sheet)
         for (t, w, _), (c, d, top, _w) in list(zip(rows, axes))[skip:]:
             for x in (1.0, -1.0):
                 vs.append(c + sd * width * w * x / 2 - top * 0.002)
                 xs.append(x)
                 ts.append(max(t, 0))
                 bk.append(1)
-        vs.append(end - n * 0.001)
-        xs.append(0)
-        ts.append(1)
-        bk.append(1)
+        if not sheet:
+            vs.append(end - n * 0.001)
+            xs.append(0)
+            ts.append(1)
+            bk.append(1)
         low = []
         for r in range(m - 1):
             a, b = k + r * 2, k + r * 2 + 2
             low.append((a, b, b + 1, a + 1))
-        low.append((k + m * 2 - 2, k + m * 2, k + m * 2 - 1))
+        if not sheet:
+            low.append((k + m * 2 - 2, k + m * 2, k + m * 2 - 1))
         allf = [(q, 1) for q in fs] + [(q, -1) for q in low]
         fixed = []
         for q, sg in allf:
@@ -286,6 +290,8 @@ class NightOwl(Quad):
         return g
 
     LONG = ((-0.04, 0.4, 0.0), (0.3, 0.9, 0.0), (0.7, 1.0, 0.0), (0.92, 0.62, 0.0))
+    # a breast feather: narrow at the root and at the tip, broad in its upper half
+    SLIM = ((-0.14, 0.42, -0.016), (0.24, 0.95, 0.0), (0.66, 0.52, 0.0))
     MID = ((-0.05, 0.6, 0.0), (0.42, 1.0, 0.0), (0.8, 0.72, 0.0))
 
     def wing_feathers(self, s):
@@ -351,7 +357,7 @@ class NightOwl(Quad):
             aim = unit(out * (1 - q) * 0.9 + c * (0.4 + 0.6 * q)) if on else c
             m = -nh if on else -n
             self.feather(UNDER, b + m * 0.03 + c * 0.0, aim, m, rng.uniform(0.24, 0.31), 0.15, two if on else one,
-                         droop=-0.03, rows=self.MID)
+                         droop=-0.03, rows=self.MID, sheet=True)
 
     def lay(self, cls, p, flow, length, width, lift, bone='Chest', curl=0.0, **kw):
         n = self.normal(p)
@@ -362,7 +368,7 @@ class NightOwl(Quad):
             if self.sample(pts).min() > 0.006:
                 break
             lift += 0.06
-        return self.feather(cls, p, f, n, length, width, bone, lift=lift, curl=curl, ridge=0.12, **kw)
+        return self.feather(cls, p, f, n, length, width, bone, lift=lift, curl=curl, **{'ridge': 0.12, **kw})
 
     def scatter(self, rng, count, ray, radius, keep=lambda p: True):
         """Points of the skin at least `radius(p)` apart: feathers in no rows."""
@@ -385,16 +391,16 @@ class NightOwl(Quad):
 
         def keep(p):
             near = min(np.linalg.norm(p - q) for q in shoulders)
+            if p[1] > 0.04 or p[1] < -0.02 and p[2] > self.back_arc(p[0]) - 0.02:
+                return False  # the breast's rows, the back's crescent
             return near > 0.085 and abs(self.sample(p[None])[0]) < 0.01 and not (abs(p[0]) > 0.17 and abs(p[1]) < 0.12 and p[2] > 1.0)
 
         for p in self.scatter(rng, 2600, ray, lambda p: rng.uniform(0.09, 0.125), keep):
-            front = p[1] > 0.04
-            down = V((p[0] * 0.5, 0.0 if front else -0.12, -1.0))
-            down = down + V((rng.uniform(-0.32, 0.32), 0, 0))
+            down = V((p[0] * 0.5 + rng.uniform(-0.32, 0.32), -0.12, -1.0))
             thin = rng.random() < 0.35  # slivers among the broad ones
-            ln = rng.uniform(0.12, 0.29) * (0.9 if front else 1.1)
-            self.lay(BREAST if front else BODY, p, down, ln, rng.uniform(0.05, 0.075) if thin else rng.uniform(0.09, 0.14), rng.uniform(0.12, 0.34),
-                     curl=rng.uniform(-0.35, 0.35))
+            self.lay(BODY, p, down, rng.uniform(0.13, 0.32), rng.uniform(0.05, 0.075) if thin else rng.uniform(0.09, 0.14),
+                     rng.uniform(0.1, 0.26), curl=rng.uniform(-0.35, 0.35), sheet=p[1] < -0.06)
+        self.rows()
         # over the shoulder: long scapulars falling on the wing's root
         for s in (-1, 1):
             for x, y, z, ln in ((0.1, -0.2, 1.12, 0.36), (0.17, -0.16, 1.1, 0.4), (0.21, -0.08, 1.12, 0.34)):
@@ -411,7 +417,7 @@ class NightOwl(Quad):
         for p in self.scatter(rng, 1500, hray, lambda p: 0.084 if p[1] < H[1] - 0.05 else 0.1, hkeep):
             q = p - H
             self.lay(HEAD, p, (q[0] * 0.8, -1.0, -0.9 if q[1] < -0.05 else 0.05), rng.uniform(0.1, 0.19),
-                     rng.uniform(0.075, 0.105), rng.uniform(0.2, 0.4), 'Head', rng.uniform(-0.25, 0.25))
+                     rng.uniform(0.075, 0.105), rng.uniform(0.2, 0.4), 'Head', rng.uniform(-0.25, 0.25), sheet=q[2] < 0.1 and q[1] < -0.08)
         self.face()
         for s, t in ((-1, 'L'), (1, 'R')):
             hip, knee, ank, _ = self.leg_pts(s)
@@ -419,11 +425,11 @@ class NightOwl(Quad):
                 a = 2 * math.pi * (i + rng.uniform(-0.2, 0.2)) / 9
                 z = [0.0, 0.1, 0.17][i % 3] + rng.uniform(-0.02, 0.02)
                 p = self.surface(knee + V((0, 0, z)), (math.sin(a), math.cos(a), 0), 0.2)
-                self.lay(LEG, p, (0, 0, -1), rng.uniform(0.11, 0.18), 0.085, 0.12, 'Thigh' + t)
+                self.lay(LEG, p, (0, 0, -1), rng.uniform(0.11, 0.18), 0.085, 0.12, 'Thigh' + t, sheet=True)
             for i in range(5):
                 a = 2 * math.pi * (i + 0.3) / 5
                 p = self.surface(ank + (knee - ank) * (0.62 + 0.16 * (i % 2)), (math.sin(a), math.cos(a), 0), 0.15)
-                self.lay(LEG, p, (0, 0, -1), rng.uniform(0.09, 0.13), 0.065, 0.12, 'Shin' + t)
+                self.lay(LEG, p, (0, 0, -1), rng.uniform(0.09, 0.13), 0.065, 0.12, 'Shin' + t, sheet=True)
         # the tail: a short fan over a second one
         for i, a in enumerate((-31, -19, -7, 7, 19, 31)):
             f = turn(unit((0, -0.62, -0.79)), unit((0, -0.79, 0.62)), -a)
@@ -434,7 +440,46 @@ class NightOwl(Quad):
             p = self.surface((x, -0.12, 0.62), (x * 2, -1, 0.2))
             self.lay(BODY, p, (x * 2, -0.75, -0.8), ln, 0.13, 0.02, 'Hips')
 
-    HEART = ([0, 18, 42, 75, 105, 140, 165, 180], [0.2, 0.25, 0.3, 0.29, 0.275, 0.265, 0.27, 0.275])
+    def back_arc(self, x):
+        """The height of the back's silver crescent (the roots of its upper row): it hangs between the wings."""
+        return 1.0 + 0.11 * min(abs(x) / 0.2, 1.0) ** 2
+
+    def rows(self):
+        """The breast's feathers in staggered rows, two close ones of small feathers under the collar; on the back a dark
+        row, then the two silver ones of the crescent that joins the wings' ones."""
+        rng = np.random.default_rng(23)
+        for z, n, a0, ln, w in ((0.53, 5, 38, 0.17, 0.1), (0.61, 6, 47, 0.2, 0.11), (0.69, 7, 52, 0.2, 0.11), (0.78, 8, 60, 0.21, 0.11),
+                                (0.87, 7, 54, 0.21, 0.11), (0.95, 8, 56, 0.2, 0.11), (1.02, 9, 52, 0.18, 0.1),
+                                (1.09, 8, 50, 0.16, 0.092), (1.15, 9, 50, 0.14, 0.088)):
+            wild = 1.0 if z < 1.0 else 0.3  # looser towards the belly
+            for i in range(n):
+                a = math.radians(-a0 + 2 * a0 * i / (n - 1) + rng.uniform(-5, 5) * wild)
+                p = self.surface((0, 0, z + rng.uniform(-0.025, 0.025) * wild), (math.sin(a), math.cos(a), 0), 0.3)
+                self.lay(BREAST, p, (p[0] * 0.5 + rng.uniform(-0.18, 0.18) * wild, 0, -1), ln * rng.uniform(1 - 0.22 * wild, 1 + 0.22 * wild),
+                         w * rng.uniform(1 - 0.12 * wild, 1 + 0.12 * wild), 0.14, curl=rng.uniform(-0.25, 0.25) * wild,
+                         rows=self.SLIM, ridge=0.05, sheet=True)
+        for s in (-1, 1):  # the bare shoulder by the collar
+            for x, y, ln in ((0.17, 0.13, 0.17), (0.2, 0.06, 0.16)):
+                p = self.surface((0, 0, 1.13), (s * x, y, 0), 0.3)
+                self.lay(BODY, p, (s * 0.5, 0.15, -1), ln, 0.1, 0.1, root=2.0, sheet=True)
+        for dz, n, x0, ln, w, root in ((-0.085, 5, 0.12, 0.17, 0.1, 3.0), (0.0, 7, 0.185, 0.16, 0.092, 3.0),
+                                       (0.1, 5, 0.12, 0.12, 0.088, 0.0)):
+            for i in range(n):
+                x = -x0 + 2 * x0 * i / (n - 1)
+                z = self.back_arc(x) + dz
+                p = self.surface((x * 0.8, 0, min(z, 1.13)), (x * 0.25, -1, 0), 0.3)
+                self.lay(BODY, p, (x * 0.4, -0.1, -1), ln, w, 0.1, root=root, sheet=True)
+
+    # the face's edge: a cleft in the brow's middle, lobes over the eyes, narrowing to a point under the beak
+    HEART = ([0, 10, 22, 38, 58, 85, 110, 130, 150, 168, 180],
+             [0.115, 0.165, 0.245, 0.29, 0.3, 0.278, 0.224, 0.19, 0.182, 0.196, 0.21])
+
+    def rim(self, q, y0):
+        """The skin in front at the place q (across, up) from the head's middle; past its outline, on its side."""
+        q = self.H + q
+        if self.sample(V((q + V((0, y0 * 0.6, 0)),)))[0] < 0:
+            return self.surface(q + V((0, y0 * 0.6, 0)), (0, 1, 0), 0.3)
+        return self.surface(self.H, q - self.H + V((0, y0, 0)))
 
     def heart(self, a):
         """The face's edge at the angle a from the top (deg): how far from the head's middle."""
@@ -444,22 +489,26 @@ class NightOwl(Quad):
         """The ruff: a double rim of stiff short feathers along the heart; the brow's plumes."""
         rng = np.random.default_rng(9)
         H = self.H
-        for row, (cnt, ln, y0, lf) in enumerate(((30, 0.1, 0.15, 0.45), (22, 0.17, 0.09, 0.35))):
+        for row, (cnt, ln, y0, lf) in enumerate(((32, 0.105, 0.15, 0.22), (22, 0.17, 0.09, 0.35))):
             for i in range(cnt):
-                a = -180 + 360 * (i + 0.5 * row + rng.uniform(-0.15, 0.15)) / cnt
-                if abs(a) < 14 or abs(a) > 156:
+                a = -180 + 360 * (i + 0.5 * row + rng.uniform(-0.12, 0.12)) / cnt
+                if abs(a) < 20 or abs(a) > 170:
                     continue
                 r = math.radians(a)
                 rad = V((math.sin(r), 0, math.cos(r)))
-                p = self.surface(H + V((0, 0, 0)), rad * self.heart(a) + V((0, y0, 0)))
-                k = 0.7 if abs(a) > 140 else 1.0  # shorter under the chin, over the collar
-                self.lay(RUFF, p, rad + V((0, -0.5 - 0.5 * row, 0)), ln * k * rng.uniform(0.6, 1.35), rng.uniform(0.05, 0.085), lf,
-                         'Head', rng.uniform(-0.2, 0.2), root=row)
+                p = self.rim(rad * self.heart(a) * (1.0 + 0.1 * row), y0)
+                k = (0.75 if row else 0.9) if abs(a) > 125 else 1.0  # shorter under the chin, over the collar
+                self.lay(RUFF, p, rad + V((0, -0.35 - 0.5 * row, 0)), ln * k * rng.uniform(0.75, 1.25), rng.uniform(0.055, 0.085), lf,
+                         'Head', rng.uniform(-0.15, 0.15), root=row, **({} if row else {'sheet': True, 'rows': self.SLIM, 'ridge': 0.06}))
+        # the peak of the crown's feathers that cuts the heart's cleft
+        for x, z, ln, w in ((0.0, 0.2, 0.13, 0.075), (-0.045, 0.235, 0.12, 0.08), (0.045, 0.235, 0.12, 0.08)):
+            p = self.surface(H + V((x, 0.0, z * 0.6)), (0, 1, 0.6 + z))
+            self.lay(HEAD, p, (-x * 0.9, 0.5, -1), ln, w, 0.05, 'Head', root=4.0, sheet=True)
         for s, t in ((-1, 'L'), (1, 'R')):
             base, tip = self.ear_points(s)
             d = tip - base
             for i, (u, ln, up, out, w) in enumerate(self.brow()):
-                b = base + V((s * u, -0.04 * u / 0.1, 0.35 * u))
+                b = base + V((s * (u + 0.055), -0.03 - 0.04 * u / 0.1, 0.35 * u + 0.04))
                 self.feather(BROW, b, d + V((s * out, 0, up)), (s * 0.15, 0.75, 0.65), ln, w, 'Ear' + t, lift=-0.1,
                              curl=-s * 0.12, ridge=0.16)
 
@@ -467,7 +516,7 @@ class NightOwl(Quad):
         if self.VARIANT == 'b':  # tall horns
             return ((-0.03, 0.42, 0.18, 0.0, 0.1), (0.03, 0.36, 0.06, 0.05, 0.095), (0.075, 0.28, -0.05, 0.1, 0.085),
                     (0.1, 0.2, -0.12, 0.15, 0.07))
-        return ((-0.035, 0.33, 0.02, 0.0, 0.085), (0.02, 0.31, -0.06, 0.05, 0.085), (0.07, 0.25, -0.13, 0.1, 0.075))
+        return ((-0.03, 0.15, 0.03, -0.03, 0.075), (0.02, 0.15, -0.05, 0.0, 0.075), (0.065, 0.13, -0.14, 0.03, 0.07))
 
     # ------------------------------------------------------------------------------------------------------ the gear
 
@@ -519,6 +568,22 @@ class NightOwl(Quad):
         o = mesh('cuff', vs, fs, {'gu': gu, 'gv': gv, 'gid': [gid] * len(vs)}, out=out)
         self.parts.append((o, part, bone, {}))
 
+    def seal(self, c, n, r, sides=10):
+        """A round wax seal: a thick rim round a sunk middle, facing n."""
+        u = unit(np.cross(n, UP))
+        w = np.cross(n, u)
+        vs, gv = [], []
+        for k, h, g in ((1.0, 0.0, 1.0), (0.9, 0.014, 0.9), (0.66, 0.009, 0.62)):
+            for i in range(sides):
+                a = 2 * math.pi * i / sides
+                vs.append(c + (u * math.cos(a) + w * math.sin(a)) * r * k + n * h)
+                gv.append(g)
+        fs = [(m * sides + i, m * sides + (i + 1) % sides, (m + 1) * sides + (i + 1) % sides, (m + 1) * sides + i)
+              for m in range(2) for i in range(sides)] + [tuple(range(2 * sides, 3 * sides))]
+        o = mesh('seal', vs, fs, {'gu': [(V(v) - c) @ u / r for v in vs], 'gv': gv, 't': [(V(v) - c) @ w / r for v in vs],
+                                  'gid': [-5] * len(vs)}, smooth=False, out=lambda q: (q - c) + n * r * 0.6)
+        self.parts.append((o, PAPER, 'ShinR', {}))
+
     def strap(self, z, y, tilt, width, off, sides=20):
         """The collar: a band round the neck's base, laid on the skin."""
         c = V((0, y, z))
@@ -544,6 +609,7 @@ class NightOwl(Quad):
         n = unit(self.normal(p) + V((0, 0.4, 0.1)))
         rt = V((-1.0, 0, 0))
         up = np.cross(n, rt)
+        self.moon_at = p + n * 0.09 + up * 0.03
         self.crescent(p + n * 0.09 + up * 0.03, rt, up, 0.19, 0.06, 'Chest', segs=14, width=0.8, sweep=2.0, taper=0.7)
         for s in (-1, 1):  # its two rings on the collar
             a = p + n * 0.08 + up * 0.1 + V((s * 0.165, -0.015, 0))
@@ -557,7 +623,9 @@ class NightOwl(Quad):
         self.cuff(lo, hi, ((0.06, 0.04), (0.9, 0.04)), LEATHER, 'ShinR', sides=8)
         self.cuff(lo, lo + d * 0.05, ((0, 0.03), (0.25, 0.047), (1, 0.045)), METAL, 'ShinR', sides=8, cap=True)
         self.cuff(hi - d * 0.04, hi, ((0, 0.045), (0.7, 0.048), (1, 0.036)), METAL, 'ShinR', sides=8)
-        self.cuff(hi - d * 0.03, hi + d * 0.12, ((0, 0.026), (0.96, 0.032), (1.0, 0.02)), PAPER, 'ShinR', sides=7, cap=True)
+        top = hi + d * 0.135
+        self.cuff(hi - d * 0.03, top, ((0, 0.028), (0.96, 0.034), (1.0, 0.022)), PAPER, 'ShinR', sides=7, cap=True)
+        self.seal(hi + d * 0.075 + unit((0.62, 0.78, 0)) * 0.034, unit((0.62, 0.78, 0.05)), 0.04)
         for z in (0.3, 0.72):
             q = lo + (hi - lo) * z
             leg = ank + (knee - ank) * np.clip((q[2] - ank[2]) / (knee[2] - ank[2]), 0, 1)
@@ -612,6 +680,9 @@ class NightOwl(Quad):
         out = w.copy()
         for i in np.nonzero(gid == -1)[0]:
             out[i] = near(co[i])
+        link = self.attr(me, 'gv')
+        for i in np.nonzero(gid == -4)[0]:  # the pendant's rings hold on to the collar, which goes with the neck
+            out[i] = out[i] * (1 - link[i]) + near(co[i]) * link[i]
         for g, fe in enumerate(self.fe, 1):
             if fe['cls'] in (BODY, BREAST, LEG, HEAD):
                 v = near(fe['base'])
@@ -694,11 +765,14 @@ class NightOwl(Quad):
         ax = np.abs(self.x)
         ph = (self.t * self.ln - ax * self.wd * 0.45) * 330 + 1.4 * tx.vnoise(P * 26)
         self.barb = np.sin(ph) * fm
+        self.soft = np.isin(self.cls, (BREAST, LEG, RUFF))  # down: no shaft, no combed barbs (they read as a leaf's veins)
+        self.barb = np.where(self.soft, 0.0, self.barb)
         # a few splits in the vane
         q = np.stack([np.round(self.rnd * 991), np.sign(self.x) * 7, (self.t * self.ln - ax * self.wd * 0.45) * 26], axis=1)
-        self.split = tx.smooth(0.55, 0.75, tx.vnoise(q)) * tx.smooth(0.25, 0.9, ax) * fm
-        n[fm, 1] = (np.cos(ph) * 0.16)[fm]
-        n[fm, 0] = (np.sign(self.x) * -0.1 + 0.25 * np.sign(self.x) * tx.smooth(0.16, 0.0, ax))[fm]
+        self.split = tx.smooth(0.55, 0.75, tx.vnoise(q)) * tx.smooth(0.25, 0.9, ax) * fm * np.where(self.soft, 0.35, 1.0)
+        n[fm, 1] = (np.cos(ph) * 0.1)[fm]
+        n[self.soft, 1] = 0.05 * np.sin(self.x[self.soft] * 9 + 2 * tx.vnoise(P[self.soft] * 60))
+        n[fm, 0] = (np.sign(self.x) * -0.1 + 0.25 * np.sign(self.x) * tx.smooth(0.16, 0.0, ax) * ~self.soft)[fm]
         # skin: overlapping little feathers
         body = ctx.part == cr.PART_BODY
 
@@ -769,7 +843,10 @@ class NightOwl(Quad):
         pale = tx.mix(np.tile(face, (ctx.n, 1)), moon, tx.smooth(0.6, 1.05, P[:, 2]) * 0.7)
         body = ctx.part == cr.PART_BODY
         col = np.where(body[:, None], tx.mix(col, pale * 0.9, front), col)
-        col = np.where(body[:, None], tx.mix(col * 0.72, col * 1.08, np.clip(0.2 + self.scale, 0, 1)), col)
+        col = np.where(body[:, None], tx.mix(col, navy, self.behind_moon(P) * 0.85), col)
+        col = np.where(body[:, None], tx.mix(col * (0.72 + 0.2 * front)[:, None], col * (1.08 - 0.06 * front)[:, None], np.clip(0.2 + self.scale, 0, 1)), col)
+        if self.VARIANT == 'a':
+            col = tx.mix(col, moon * 0.9, self.back_moon(P, P) * body)
         # feathers by class: root to tip
         dark = tx.mix(np.tile(navy, (ctx.n, 1)), deep, tx.smooth(0.2, 0.9, own))
         dark = tx.mix(dark, lilac, tx.smooth(0.75, 1.0, np.modf(rnd * 3.77)[0]) * 0.28)
@@ -785,9 +862,13 @@ class NightOwl(Quad):
         # the breast: silver lilac with small dark arrows
         br = is_(BREAST, LEG, UNDER)
         bcol = tx.mix(pale * 0.8, pale * 1.04, tx.smooth(0, 0.55, t))
-        arrow = tx.smooth(1.3, 0.7, np.hypot((t - 0.72) * self.ln / 0.026, x * self.wd / 2 / 0.0075))
-        bcol = tx.mix(bcol, navy, arrow * (own > 0.25) * is_(BREAST, UNDER) * 0.8)
-        bcol = tx.mix(bcol, lilac, tx.smooth(0.3, 0.0, t) * 0.3)
+        arrow = tx.smooth(1.3, 0.7, np.hypot((t - 0.72) * self.ln / 0.024, x * self.wd / 2 / 0.0095))
+        bcol = tx.mix(bcol, navy, arrow * (own > 0.5) * is_(BREAST, UNDER) * 0.8)
+        bcol = tx.mix(bcol, lilac * 0.8, tx.smooth(0.42, 0.05, t) * 0.5)
+        bcol = tx.mix(bcol, moon, tx.smooth(0.6, 0.95, np.maximum(t, 0.6 * ax + 0.4 * t)) * is_(BREAST) * 0.5)
+        bcol = tx.mix(bcol, tx.mix(navy, lilac, 0.25), self.behind_moon(P) * is_(BREAST) * 0.82)
+        down = tx.vnoise(np.stack([rnd * 971 + x * 7, t * 2.5, rnd * 0], axis=1))  # soft streaks along the down
+        bcol = bcol * (1 + 0.13 * down * is_(BREAST, LEG))[:, None]
         fcol = np.where(br[:, None], bcol, fcol)
         # flight feathers: deep blue, barred, the inner vane paler
         fl = is_(PRIM, SEC, TAIL)
@@ -805,21 +886,23 @@ class NightOwl(Quad):
         # the ruff: a dark edge round the pale face
         rf = is_(RUFF)
         inner = rf * (self.lookup(ctx, 'root') < 0.5)
+        peak = is_(HEAD) * (self.lookup(ctx, 'root') > 3.5)
         rc = tx.mix(np.tile(face, (ctx.n, 1)), moon, 0.6)
-        rc = tx.mix(rc, night, tx.smooth(0.5, 0.75, t + 0.1 * n2))
+        rc = tx.mix(rc, night, tx.smooth(0.3, 0.72, t + 0.1 * n2))
         fcol = np.where(inner[:, None], rc, fcol)
+        fcol = np.where(peak[:, None], tx.mix(np.tile(navy, (ctx.n, 1)), night, tx.smooth(0.1, 0.8, t)), fcol)
         bw = is_(BROW)
-        fcol = np.where(bw[:, None], tx.mix(tx.mix(np.tile(moon, (ctx.n, 1)), navy, tx.smooth(0.2, 0.55, t)), night,
+        fcol = np.where(bw[:, None], tx.mix(tx.mix(np.tile(moon, (ctx.n, 1)), navy, tx.smooth(0.02, 0.3, t)), night,
                                             tx.smooth(0.35, 0.8, t)), fcol)
         # shaft, barbs, splits, the shade at the root
-        fcol = tx.mix(fcol, tx.mix(fcol, moon, 0.5), tx.smooth(0.09, 0.03, ax) * tx.smooth(1.0, 0.7, t) * 0.55 * ~bk)
+        fcol = tx.mix(fcol, tx.mix(fcol, moon, 0.5), tx.smooth(0.09, 0.03, ax) * tx.smooth(1.0, 0.7, t) * 0.55 * ~bk * ~self.soft)
         fcol = fcol * (1 + 0.06 * self.barb - 0.28 * self.split + 0.1 * (own - 0.5) + 0.05 * n2)[:, None]
         col = np.where(fm[:, None], fcol, col)
         # the face
         hd = np.clip(ctx.w('Head') + (ctx.part == cr.PART_LID), 0, 1) * (~fm)
         ang = np.degrees(np.arctan2(rel[:, 0], rel[:, 2]))
         rr = np.hypot(rel[:, 0], rel[:, 2]) / np.interp(np.abs(ang), *self.HEART)
-        disc = hd * tx.smooth(1.04, 0.94, rr) * tx.smooth(0.02, 0.07, rel[:, 1])
+        disc = hd * tx.smooth(1.03, 0.96, rr) * tx.smooth(0.02, 0.07, rel[:, 1])
         radial = tx.vnoise(np.stack([ang * 0.28, rr * 2.5, np.zeros(ctx.n)], axis=1))
         fc = tx.mix(np.tile(moon, (ctx.n, 1)), face, tx.smooth(0.55, 1.0, rr) * 0.8) * (1 + 0.16 * radial)[:, None]
         col = tx.mix(col, fc, disc)
@@ -851,10 +934,29 @@ class NightOwl(Quad):
         col[lidm] = tx.mix(np.tile(tx.mix(lilac, navy, 0.6), (lidm.sum(), 1)), night, tx.smooth(0.55, 0.95, ctx.f['rim'][lidm]))
         self.paint_gear(ctx, col, ao)
         col = self.eyes(ctx, col)
+        for s in (-1, 1):  # the pupil stays whole: the second glint lies beside it
+            c, g = self.eyeball(s), self.gaze(s)
+            sd = unit(np.cross(g, UP))
+            v = P - c
+            v = v / np.maximum(np.linalg.norm(v, axis=1), 1e-6)[:, None]
+            pu = np.hypot(v @ sd / self.PUPIL[0], v @ np.cross(sd, g) / self.PUPIL[1])
+            on = (ctx.part == cr.PART_EYE) * (np.sign(P[:, 0]) == s) * (v @ g > 0)
+            col = tx.mix(col, h('#0A0705'), on * tx.smooth(1.06, 0.94, pu) * tx.smooth(0.968, 0.96, v @ unit(g + V((0.45, 0, 0.55)))))
         em = ctx.part == cr.PART_EYE  # the brow's shade on the eye
         dz = P[:, 2] - self.eyeball(1)[2]
         col = tx.mix(col, night, em * tx.smooth(0.004, 0.036, dz) * 0.8)
         return np.clip(col, 0, 1)
+
+    def back_moon(self, P, q):
+        low = np.hypot(q[:, 0], q[:, 2] - 1.14) - 0.3
+        high = np.hypot(q[:, 0], q[:, 2] - 1.435) - 0.435
+        return tx.smooth(0.006, -0.006, low) * tx.smooth(-0.006, 0.006, high) * (P[:, 1] < 0)
+
+    def behind_moon(self, P):
+        """1 on the breast behind the pendant: the silver stands out from darker feathers."""
+        q = P - self.moon_at
+        d = np.hypot(q[:, 0] / 0.22, (q[:, 2] + 0.005) / 0.215)
+        return tx.smooth(1.12, 0.86, d) * (P[:, 1] > 0.05)
 
     def mark(self, ctx, col, fl, bk, wings, moon, face, night, lilac):
         P = ctx.P
@@ -867,6 +969,8 @@ class NightOwl(Quad):
         if self.VARIANT == 'a':
             back = (P[:, 1] < -0.04) | (wings > 0.4)
             m = self.moon_mask(ctx, P * 0.55 + mid * 0.45) * upper * top * back
+            # between the wings a crescent of its own, horns up: outside one circle, inside another
+            m = np.where(cls == BODY, self.back_moon(P, P * 0.8 + mid * 0.2) * top, m)
             silver = tx.mix(np.tile(moon, (ctx.n, 1)), face, 0.55 * tx.smooth(0.7, 1.0, np.abs(self.x)) + 0.25 * (self.t < 0.15))
             col = tx.mix(col, silver, m * 0.96)
         stars = fl & top & (wings > 0.4)
@@ -919,14 +1023,23 @@ class NightOwl(Quad):
         metal = tx.mix(metal, h('#2E3044'), tx.smooth(0.25, 0.6, n4 + 0.5 * n3) * 0.35)
         moon = np.abs(ctx.f['gid'] + 3) < 0.5
         metal = tx.mix(metal, h('#23243A'), (ctx.f['gid'] < -3.5) * tx.smooth(0.2, 0.7, np.sin(gv * 34)) * 0.9)  # links
-        metal = tx.mix(metal, h('#FFFFFF'), moon * tx.smooth(0.1, 0.03, gv) * 0.8)
-        metal = tx.mix(metal, h('#34365A'), moon * tx.smooth(0.05, 0.02, np.abs(gv - 0.17)) * 0.8)
+        metal = metal * (1 - 0.32 * moon)[:, None]
+        metal = tx.mix(metal, h('#FFFFFF'), moon * tx.smooth(0.2, 0.12, gv))
+        metal = tx.mix(metal, h('#34365A'), moon * tx.smooth(0.05, 0.02, np.abs(gv - 0.24)) * 0.8)
         metal = tx.mix(metal, h('#34365A'), moon * tx.smooth(0.34, 0.42, gv) * (np.sin(gu * 90) > 0.72) * 0.7)
+        edge_lit = moon * tx.smooth(0.2, 0.12, gv)
+        shade = np.maximum(shade, 0.95 * edge_lit[:, None])
         m = ctx.part == METAL
         col[m] = (metal * shade)[m]
         paper = np.tile(h('#E6D8B4'), (ctx.n, 1)) * (1 + 0.12 * n3)[:, None]
         paper = tx.mix(paper, h('#8A6A3E'), tx.smooth(0.92, 1.0, gv) * 0.6 + tx.smooth(0.1, 0.0, np.abs(gu - 0.5) * 6) * 0.4)
-        paper = tx.mix(paper, h('#A2442F'), np.maximum(tx.smooth(0.03, 0.02, np.abs(gv - 0.6)), tx.smooth(0.03, 0.024, np.hypot((gu - 0.72) * 0.18, (gv - 0.6) * 0.15))) * 0.95)
+        paper = tx.mix(paper, h('#A2442F'), tx.smooth(0.05, 0.035, np.abs(gv - 0.64)) * 0.95)  # its ribbon
+        wax = ctx.f['gid'] < -4.5
+        star = np.minimum(np.abs(gu) + 5 * np.abs(ctx.f['t']), np.abs(ctx.f['t']) + 5 * np.abs(gu))
+        lac = tx.mix(np.tile(h('#A2342A'), (ctx.n, 1)), h('#D9604C'), tx.smooth(0.74, 0.86, gv) * tx.smooth(1.0, 0.93, gv))
+        lac = tx.mix(lac, h('#6E1D1C'), tx.smooth(0.1, 0.04, np.abs(gv - 0.68)) * 0.8)
+        lac = tx.mix(lac, h('#F0A58C'), tx.smooth(0.6, 0.45, star) * 0.85)
+        paper = np.where(wax[:, None], lac, paper)
         m = ctx.part == PAPER
         col[m] = (paper * shade)[m]
         m = ctx.part == CLAW
@@ -939,6 +1052,9 @@ class NightOwl(Quad):
                                    (PAPER, 0.9, 0)):
             out[ctx.part == part, 1] = rough
             out[ctx.part == part, 2] = metal
+        out[ctx.f['gid'] < -4.5, 1] = 0.35  # wax
+        lit = (np.abs(ctx.f['gid'] + 3) < 0.5) & (ctx.f['gv'] < 0.2)  # the pendant's rubbed edge
+        out[lit, 1], out[lit, 2] = 0.45, 0.0
         return out
 
 
