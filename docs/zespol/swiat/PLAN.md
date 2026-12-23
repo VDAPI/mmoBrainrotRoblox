@@ -267,6 +267,8 @@ na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), l
 i klatki kultystów osobnymi Buildami na podwórzach modeli.
 **Większe miejsca Boru (2026-12-23, wieksze/bor; zasady: `WIEKSZE-MIEJSCA.md`):**
 - Nawiedzone Ruiny 1,1 raza: zjawy w zachodniej części dziedzińca, Elita (Zjawa Mgieł) we wschodniej.
+- Wilcza Nora bez powiększenia (wylot modelu obejmuje korytarz jaskini o stałej szerokości 18): stado wilkołaków na
+  wschód od drogi, Elita (Wilkołak Krwawej Pełni) na zachód od niej, w wolnym kole r 18.
 - Osada Kultystów 1,58 raza, środek (554, -563): plac kultystów od bramy do ołtarza, Elita (Kapłan Mroku) na placyku wschodniej
   uliczki. Obie klatki stoją teraz na zachodnim podwórzu (przedtem na placu), z nimi miejsca zadania „Klatki w osadzie”.
 **Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów

@@ -1215,9 +1215,12 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "duskwood_werethicket",
 		kind = "werewolf",
-		plaza = { { 0, -40, 16 } }, -- the courtyard's open middle
+		-- 2026-12-23 (owner: no room in the places): the model keeps the art's size (its mouth holds the den's walk-in
+		-- passage, 18 wide whatever the model: Data/CaveTunnels), the pack east of the road, the Elite's circle west of it
+		plaza = { { 17, -25, 16 } },
 		gate = { 0, -62 },
 		door = { 0, -80 },
+		elite = { x = -14, y = -45, r = 18, variant = "elite" },
 	},
 })
 
