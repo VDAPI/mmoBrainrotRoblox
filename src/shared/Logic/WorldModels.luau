@@ -438,6 +438,20 @@ function WorldModels.holeDepth(hole: Hole, bx: number, by: number): number
 	return hole.depth * t * t * (3 - 2 * t)
 end
 
+-- 2026-12-23 (audit): how high a pad fills the column `r` studs from its middle, over a model at `base` (`old` the
+-- column's fill before). Roblox draws the ground TerrainLayers.LIFT over a column's fill, so the pad fills LIFT under
+-- the ground it stands for: before, every pad stood 2 studs too high and buried the floors, kerbs and steps on it.
+function WorldModels.padFill(pad: Pad, r: number, base: number, old: number): number
+	local target = base + pad.h - TerrainLayers.LIFT
+	return target + (old - target) * TerrainLayers.smoothstep((r - pad.rIn) / math.max(pad.rOut - pad.rIn, 1e-3))
+end
+
+-- The highest fill a hole leaves in the column at the Blender point (bx, by) (LIFT under its floor), nil outside it.
+function WorldModels.holeFill(hole: Hole, bx: number, by: number, base: number): number?
+	local depth = WorldModels.holeDepth(hole, bx, by)
+	return if depth > 0 then base - depth - TerrainLayers.LIFT else nil
+end
+
 -- The Blender point (bx, by) of the world point (x, z) of a placed model.
 function WorldModels.toLocal(place: Place, x: number, z: number): (number, number)
 	return ModelFrame.toLocal(place, x, z)

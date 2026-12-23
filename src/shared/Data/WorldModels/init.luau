@@ -408,8 +408,9 @@ local PLACEMENTS: { Placement } = {
 		rot = 180, -- the gate and the path south down the ridge towards the merchant road
 		-- the plateau (8 .. 8.9 over the origin) on the ridge: the origin 8.4 under its lowest top
 		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 }, { -14, 0 }, { 14, 0 } }, sink = 8.4 },
-		-- the ridge's top levelled just under the plateau's grass (the model's own slope is cut at r 34)
-		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 7.9, material = "Grass" } },
+		-- the ridge's top levelled with the plateau's grass (no collision of its own: feet stand on the terrain under it;
+		-- the model's own slope is cut at r 34)
+		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 8.6, material = "Grass" } },
 		clear = 40,
 		persistent = false,
 		replacesBuilds = { "StoneCircle", "CircleLintel" },
@@ -771,6 +772,11 @@ table.insert(
 			{ x = 0, y = -82, rIn = 10, rOut = 14, h = 3, material = "Ground" },
 			-- the quay street by the shipyard, between two of the circles above (the shipwright stands there)
 			{ x = -64, y = -46, rIn = 7, rOut = 11, h = 3, material = "Ground" },
+			-- the same dips under the kerb between the other circles (audit 2026-12-23)
+			{ x = -104, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
+			{ x = 0, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
+			{ x = 31, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
+			{ x = 66, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
 		},
 	})
 )
@@ -788,6 +794,12 @@ table.insert(PLACEMENTS, {
 	pads = {
 		{ x = 28, y = -36, rIn = 20, rOut = 28, h = 3, material = "Sand" },
 		{ x = -12, y = -34, rIn = 18, rOut = 26, h = 3, material = "Sand" },
+		-- the beach falls to the water between the hull's halves: their holds' floors stay over the sand (audit 2026-12-23)
+		{ x = 3, y = -15, rIn = 8, rOut = 13, h = 2.1, material = "Sand" },
+		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.6, material = "Sand" },
+		{ x = 21, y = -9, rIn = 8, rOut = 12, h = 0.8, material = "Sand" },
+		{ x = 13, y = -4, rIn = 8, rOut = 13, h = 0, material = "Sand" },
+		{ x = -12, y = 1, rIn = 11, rOut = 18, h = 0.2, material = "Sand" },
 	},
 	clear = 100,
 	persistent = false,
@@ -812,8 +824,17 @@ table.insert(PLACEMENTS, {
 	pads = {
 		{ x = -14, y = -30, rIn = 22, rOut = 28, h = 3, material = "Sand" },
 		{ x = 22, y = -32, rIn = 20, rOut = 26, h = 3, material = "Sand" },
-		{ x = -5, y = -64, rIn = 6, rOut = 10, h = 3, material = "Sand" },
+		{ x = -5, y = -60, rIn = 9, rOut = 13, h = 3, material = "Sand" },
 		{ x = -37, y = -22, rIn = 8, rOut = 12, h = 3, material = "Sand" }, -- the crabs' plaza by the west burrow
+		-- the shore's fall to the water under the model's own sand (audit 2026-12-23)
+		{ x = 14, y = 0, rIn = 6, rOut = 14, h = -0.8, material = "Sand" },
+		{ x = -12, y = 0, rIn = 6, rOut = 12, h = -1, material = "Sand" },
+		{ x = -14, y = -12, rIn = 4, rOut = 9, h = 1, material = "Sand" },
+		{ x = -1, y = -10, rIn = 4, rOut = 8, h = 0.3, material = "Sand" },
+		{ x = 31, y = -2, rIn = 7, rOut = 12, h = -0.3, material = "Sand" },
+		{ x = -29, y = -4, rIn = 6, rOut = 11, h = 0.6, material = "Sand" },
+		{ x = 50, y = -6, rIn = 8, rOut = 13, h = 2.8, material = "Sand" },
+		{ x = -46, y = -5, rIn = 9, rOut = 15, h = 2.4, material = "Sand" },
 	},
 	clear = 80,
 	persistent = false,
@@ -887,7 +908,14 @@ table.insert(PLACEMENTS, {
 	at = { x = 500, z = 434 }, -- Data/Areas/coast sites.lighthouse: the middle of the cape's table
 	rot = 12, -- the land end (Blender -Y) north to the cape path's end, the tower and the tip south over the sea
 	ground = { y = 12 }, -- the terrain's rock table (Data/Terrain/coast: the cape's plateau)
-	pads = {},
+	-- the table's north-east corner under the model's own grass, which has no collision; and
+	-- the sea bed raised to the feet of the three stacks off the tip, which end 1-3 under the water (audit 2026-12-23)
+	pads = {
+		{ x = 27, y = -50, rIn = 6.5, rOut = 7.5, h = -0.1, material = "Grass" },
+		{ x = 24, y = 72, rIn = 5, rOut = 13, h = -14, material = "Rock" },
+		{ x = -22, y = 66, rIn = 5, rOut = 13, h = -14, material = "Rock" },
+		{ x = 32, y = 62, rIn = 5, rOut = 13, h = -15, material = "Rock" },
+	},
 	clear = 100,
 	persistent = false,
 	replacesBuilds = { "Lighthouse" },

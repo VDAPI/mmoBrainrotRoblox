@@ -87,16 +87,11 @@ local function baseOf(entry: any): number?
 	return base
 end
 
-local function smooth(t: number): number
-	t = math.clamp(t, 0, 1)
-	return t * t * (3 - 2 * t)
-end
-
 local function solidMaterial(m: Enum.Material): boolean
 	return m ~= Enum.Material.Air and m ~= Enum.Material.Water
 end
 
--- One pad: the ground inside `rIn` of the pad's centre set to base + h, eased into the old ground by `rOut`.
+-- One pad: the ground inside `rIn` of the pad's centre drawn at base + h (WorldModels.padFill), eased into the old ground by `rOut`.
 local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
 	local centre = frame * pos({ pad.x, pad.y, 0 })
 	local px, pz = centre.X, centre.Z
@@ -134,8 +129,7 @@ local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
 					break
 				end
 			end
-			local w = smooth((r - pad.rIn) / math.max(pad.rOut - pad.rIn, 1e-3))
-			local h = target + (top - target) * w
+			local h = WorldModels.padFill(pad, r, base, top)
 			local fresh = if r <= pad.rIn then padMaterial else topMaterial
 			for j = 1, size.Y do
 				local bottom = lo.Y + (j - 1) * VOXEL
@@ -156,7 +150,7 @@ local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
 	terrain:WriteVoxels(region, VOXEL, materials, occupancies)
 end
 
--- R09: one hole (Logic/WorldModels.holeDepth): every column inside it cleared of ground down to base - depth there
+-- R09: one hole (Logic/WorldModels.holeFill): every column inside it cleared of ground down to base - depth there
 -- (water left as it is), after the pads.
 local function writeHole(hole: WorldModels.Hole, place: WorldModels.Place, base: number)
 	local frame = frameOf(place, base)
@@ -175,11 +169,10 @@ local function writeHole(hole: WorldModels.Hole, place: WorldModels.Place, base:
 		for k = 1, size.Z do
 			local cz = lo.Z + (k - 0.5) * VOXEL
 			local bx, by = WorldModels.toLocal(place, cx, cz)
-			local depth = WorldModels.holeDepth(hole, bx, by)
-			if depth <= 0 then
+			local floor = WorldModels.holeFill(hole, bx, by, base)
+			if not floor then
 				continue
 			end
-			local floor = base - depth
 			for j = 1, size.Y do
 				local bottom = lo.Y + (j - 1) * VOXEL
 				local m = materials[i][j][k]

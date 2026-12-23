@@ -11,6 +11,7 @@
 
 local Areas = require("../src/shared/Data/Areas")
 local AshenPatrol = require("../src/shared/Logic/AshenPatrol")
+local CoastGen = require("../src/shared/Logic/CoastGen")
 local Kit = require("../src/shared/Logic/WorldGen/Kit")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
@@ -2216,5 +2217,49 @@ describe("World models: R13 (the old quarry, the cave cliff, the meadow farm, th
 				expect(`{id} {other.placement.id} {near > 10}`).toBe(`{id} {other.placement.id} true`)
 			end
 		end
+	end)
+end)
+
+-- 2026-12-23: the placement audit (tools/world_audit.luau)
+describe("the ground under the world's models", function()
+	it("is drawn at a pad's height and a hole's floor", function()
+		local pad = { x = 0, y = 0, rIn = 10, rOut = 20, h = 3, material = "Sand" } :: any
+		expect(WorldModels.padFill(pad, 0, 5, 40) + TerrainLayers.LIFT).toBe(8)
+		expect(WorldModels.padFill(pad, 10, 5, 40) + TerrainLayers.LIFT).toBe(8)
+		expect(WorldModels.padFill(pad, 20, 5, 40)).toBe(40)
+		local hole = { x = 0, y = 0, rx = 10, ry = 10, depth = 6, rect = true, edge = 1 } :: any
+		expect(WorldModels.holeFill(hole, 0, 0, 5) :: number + TerrainLayers.LIFT).toBe(-1)
+		expect(WorldModels.holeFill(hole, 30, 0, 5)).toBe(nil)
+	end)
+
+	it("the field tower's deck leaves room over its stairs' top", function()
+		-- the deck's box (top 26) one stud thick: a body 5 tall passes under it on the third flight
+		local found = false
+		for _, piece in assert(WorldModelsData.geo.world_field_tower_01.pieces, "the tower's pieces") do
+			for _, c in (piece :: any).collide do
+				if c.kind == "box" and c.z[2] == 26 and c.x[2] - c.x[1] > 8 then
+					found = true
+					expect(c.z[2] - c.z[1] <= 1).toBe(true)
+				end
+			end
+		end
+		expect(found).toBe(true)
+	end)
+
+	it("the deep fishing place by the smugglers' wreck stands clear of its hull", function()
+		local wreck
+		for _, entry in active do
+			if entry.placement.id == "smuggler_wreck" then
+				wreck = entry
+			end
+		end
+		local ox, oz = squareOf("coast")
+		local near = 0
+		for _, spot in CoastGen.fishingSpots() do
+			expect(offCollision(wreck, spot.x + ox, spot.z + oz, 2)).toBe(true)
+			local d = math.sqrt((spot.x + ox - wreck.place.x) ^ 2 + (spot.z + oz - wreck.place.z) ^ 2)
+			near += if d < 90 then 1 else 0
+		end
+		expect(near > 0).toBe(true)
 	end)
 end)

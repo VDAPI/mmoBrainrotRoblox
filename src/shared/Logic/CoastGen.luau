@@ -489,7 +489,7 @@ local FISHING: { { kind: string, x: number, z: number, model: string? } } = {
 	{ kind = "fishing_coast_bay", x = -300, z = 160 }, -- west of the river's mouth
 	{ kind = "fishing_coast_bay", x = -470, z = 130 }, -- the crab cove's beach
 	{ kind = "fishing_coast_deep", x = 470, z = 440, model = "cape_lighthouse" }, -- the rocks under the lighthouse
-	{ kind = "fishing_coast_deep", x = 400, z = 330 }, -- off the wreck
+	{ kind = "fishing_coast_deep", x = 310, z = 321 }, -- the beach east of the wreck (its hull stands at 381, 353)
 }
 
 local nodeCache: { NodePlacement }? = nil

@@ -943,7 +943,8 @@ FIELD_PIECES = {
     # through the gap in its south railing (x -4.5 .. -1.3)
     'wieza': {'origin': (-24.0, 2.0, 0.0), 'collide': [
         box((-4.8, 4.8), (-4.8, 4.8), (0, 24)),
-        box((-4.7, 7.7), (-4.7, 7.7), (24, 26)),
+        # the deck from 25, not from its beams' 24: under them the east flight's head left 4.5 studs, a body needs 5
+        box((-4.7, 7.7), (-4.7, 7.7), (25, 26)),
         box((-1.3, 7.7), (-4.7, -4.3), (26, 29)),
         box((7.3, 7.7), (-4.7, 7.7), (26, 29)),
         box((-4.7, 7.7), (7.3, 7.7), (26, 29)),

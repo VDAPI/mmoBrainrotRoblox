@@ -311,6 +311,13 @@ Wilcza Nora (−420, −745) rot 180, obóz wilkołaków `duskwood_werethicket` 
 i `TornWattle`; płot `fence_1..4` na narożnikach ogrodu modelu, owce na skoszonej łące); Postój Kupców
 (`world_merchant_waystation_01`, Kupiecki Trakt (111, 311) rot 322, nowe miejsce `waystation`, punkt odrodzenia
 (120, 300) na placu). 17 obozów, 45 wpisów.
+**Audyt ustawienia (2026-12-23, noc/audyt-a; Łąki z krainami i Wybrzeże Mgieł, tylko pomiar poza grą):**
+narzędzie `tools/world_audit.luau <mapa>` (dojście, miejsca bez wyjścia, wiszące i zasypane części, nakładanie, NPC
+i kotwice) i `tools/world_audit_mesh.py` (podłogi widoczne w GLB a grunt pod stopami). Poprawione: wszystkie `pads`
+i `holes` w całym świecie stały 2 studnie za wysoko (`TerrainLayers.LIFT`; teraz `WorldModels.padFill`/`holeFill`),
+schody strażnicy polnej pod pomostem, piasek w ładowniach Wraku Przemytników, plaża Zatoki Krabów, nabrzeże Portu
+Mgieł, skraj trawy i skały przy latarni, trawa Kręgu Szeptów, łowisko we wraku. Do zrobienia w modelach: drabiny
+strażnic bandytów i goblinów oraz klifu przy wraku to tylko obraz (brak `truss`).
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
