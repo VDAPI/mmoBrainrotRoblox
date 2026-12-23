@@ -610,22 +610,26 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "orc_camp",
+		-- 2026-12-23 (owner: no room in the places): enlarged, and moved 50 studs east on the plateau off the war drum, the
+		-- cages and the chief's tent (the orcs' forge went to the yard's west side for it); the Elite lies by the east yurts
+		scale = 1.36,
 		model = "world_orc_camp_01",
 		map = "ashen",
 		role = "camp",
-		at = { x = -268, z = -562 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
+		at = { x = -218, z = -547 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
 		rot = 164.3, -- the gate towards the warcamp's own gate over the ramp (-300, -478)
 		ground = { samples = { { 8, -26 }, { -40, -20 }, { 40, -20 }, { 0, -46 }, { 0, 30 } }, sink = 0.3 },
 		-- the plateau levelled under the palisade, the Blood Ring's hollow filled
 		pads = { { x = 0, y = -4, rIn = 42, rOut = 54, h = 0.3, material = "Ground" } },
 		clear = 76,
 		persistent = false,
-		replacesBuilds = { "bloodPit" },
+		replacesBuilds = { "bloodPit", "OrcTent_2", "OrcFire_2" },
 		sites = { "bloodPit" },
 		camp = {
 			area = "ashen_warcamp",
 			kind = "ashOrc",
-			plaza = { { 8, -26, 12 } },
+			plaza = { { 2, -23, 17.7 } },
+			elite = { x = 26, y = -3, r = 13.3, variant = "elite" },
 			gate = { 0, -46.6 },
 			door = { 0, -64 },
 		},

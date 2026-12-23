@@ -32,8 +32,8 @@ local SITES: { [string]: Site } = {
 	caravanChest = { x = -507, z = 583, rot = 160 }, -- the chest in the middle of the bed the vultures circle
 	-- Ash Orc Warcamp
 	warcampGate = { x = -300, z = -480, rot = 205 }, -- gate of tusks and logs over the ramp
-	bloodPit = { x = -250, z = -570, rot = 0 }, -- the Blood Ring: a sunken arena with stakes
-	orcForge = { x = -166, z = -540, rot = 270 }, -- forge with an ember hearth, anvils, racks of axes
+	bloodPit = { x = -218, z = -547, rot = 0 }, -- the Blood Ring: a sunken arena with stakes
+	orcForge = { x = -345, z = -575, rot = 90 }, -- forge with an ember hearth, anvils, racks of axes
 	warDrum = { x = -250, z = -640, rot = 180 }, -- the great war drum on its dais
 	orcCages = { x = -350, z = -520, rot = 90 }, -- cages with the bones of captives
 	chiefTent = { x = -340, z = -628, rot = 135 }, -- the warchief's tent
@@ -306,7 +306,7 @@ local data: Types.MapAreas = {
 		at("caravanChest", 14),
 		at("warcampGate", 30),
 		-- R08: the orcs' camp (Data/WorldModels orc_camp) over the Blood Ring: its palisade and yurts
-		{ x = -268, z = -562, r = 72 },
+		{ x = -218, z = -547, r = 84 },
 		at("orcForge", 22),
 		at("warDrum", 16),
 		at("orcCages", 16),
