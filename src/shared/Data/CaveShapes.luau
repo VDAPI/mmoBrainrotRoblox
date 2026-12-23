@@ -471,7 +471,7 @@ byMap.duskwood_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 0, scale = 30 },
 	ceiling = { amp = 0, scale = 30 },
-	materials = { wall = "Slate", floor = "Basalt", accent = "Basalt", bed = "Mud" },
+	materials = { wall = "Slate", floor = "Basalt", accent = "Slate", bed = "Mud" }, -- one stone: no bands
 	masonry = true,
 	tunnelH = 19,
 	rooms = {
@@ -527,9 +527,12 @@ byMap.duskwood_cave = {
 	features = {
 		-- (the pillars of the Hall of Columns, the niches of rooms 3 and 6: models, art/zespol/jaskinie/krypta)
 		-- the Soul Well: the apse behind the north wall, the shaft over the well
-		{ kind = "niche", x = 40, z = -227, r = 18, h = 32, plan = "rect", hx = 17, hz = 14 },
+		{ kind = "niche", x = 40, z = -223, r = 20, h = 36, plan = "rect", hx = 17, hz = 18 },
 		{ kind = "pit", x = 40, z = -228, r = 6, depth = 2, blend = 4 },
 		{ kind = "chimney", x = 40, z = -228, r = 9, h = 44 },
+		-- the two broken shafts over the guards of the gate (the light of the Hall of Columns)
+		{ kind = "chimney", x = -54.07, z = -22.22, r = 5.6, h = 53 },
+		{ kind = "chimney", x = -54.07, z = 22.22, r = 5.6, h = 53 },
 		-- the necromancer's summoning circle, the seal of Morvane before the gate
 		{
 			kind = "ring",
