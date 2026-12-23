@@ -62,15 +62,15 @@
    "tytul": "Zwierzak: Lodowy Wilk i Wilk Zmierzchu",
    "autor": "Modelarz postaci",
    "etap": "Model",
-   "wersja": "v3",
+   "wersja": "v4",
    "opis": "Prawdziwy wilk zamiast beagle'a. Lodowy ma sople w kryzie, granatową uprząż i lodowy kieł. Wilk Zmierzchu ma grafitowe futro, skórzany naramiennik i srebrny półksiężyc. Oba są dwa razy większe od dzisiejszego psa.",
-   "zmiana": "Przeszedł 3 wersje (krytyk 4,0, na progu). Do szlifu zostało futro: kępy są jeszcze zbyt równe.",
+   "zmiana": "Czwarta wersja: węższe, nierówne kępy futra, jaśniejsza pierś i grubszy sierp u Wilka Zmierzchu, a w biegu łapy stoją na ziemi. Krytyk ocenił ją na 4,0.",
    "gdzie": "Jeszcze nie w grze. Zastąpi nagrody z przepustek: Sezon Szronu (poziom 50) i Wilcza Noc (poziom 50).",
    "obrazy": [
-    "/mnt/project-files/zespol/postac/R06/pet_wilk/v3_widoki.png",
-    "/mnt/project-files/zespol/postac/R06/pet_wilk/v3_zblizenie.png",
-    "/mnt/project-files/zespol/postac/R06/pet_wilk/v3_kamera_gracza.png",
-    "/mnt/project-files/zespol/postac/R06/pet_wilk/v3_przed_po.png"
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_przed_po.png"
    ]
   }
  ]

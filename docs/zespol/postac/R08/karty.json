@@ -1,0 +1,93 @@
+{
+ "id": "postac-R08",
+ "tytul": "Garderoba od nowa: runda 8, światła do aury",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Zupełnie nowy rodzaj ozdoby: światło, które unosi się przy postaci i działa razem z aurą. Obrazy są bez poświaty gry, więc w grze będą świecić mocniej.",
+ "karty": [
+  {
+   "id": "postac.swiatlo_latarnia",
+   "dzial": "Światła do aury",
+   "tytul": "Światło: Latarnia Przewodnika",
+   "autor": "Modelarz i VFX",
+   "etap": "Model",
+   "wersja": "v5",
+   "opis": "Stara kuta latarnia za lewym barkiem. Ma ciepłe okna, świecę w środku, pękniętą szybę i urwany łańcuch. Kołysze się w ruchu.",
+   "zmiana": "Przeszła 5 wersji (krytyk 4,0). Dach jest niższy, a okna większe, żeby z kamery gracza było widać światło.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, Efekty, nowa zakładka Światła. ",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/swiatlo_latarnia/v5_na_postaci.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_latarnia/v5_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_latarnia/v5_widoki.png"
+   ]
+  },
+  {
+   "id": "postac.swiatlo_swiece",
+   "dzial": "Światła do aury",
+   "tytul": "Światło: Wieniec Świec",
+   "autor": "Modelarz i VFX",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Pięć różnych, nadtopionych świec unosi się łukiem nad głową i barkami. Falują po kolei, a co kilka sekund przechodzi po nich podmuch.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4,2, najlepszy z rundy). Środkowa świeca wyglądała, jakby stała na głowie, teraz wisi wyraźnie nad nią.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, Efekty, nowa zakładka Światła. ",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/swiatlo_swiece/v4_na_postaci.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_swiece/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_swiece/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_swiece/v4_rytm.png"
+   ]
+  },
+  {
+   "id": "postac.swiatlo_ogniki",
+   "dzial": "Światła do aury",
+   "tytul": "Światło: Błędne Ogniki",
+   "autor": "Modelarz i VFX",
+   "etap": "Model",
+   "wersja": "v5",
+   "opis": "Trzy małe bagienne płomyki krążą wokół postaci. Co 5 sekund jeden staje i rozbłyska. W biegu ciągną za sobą smugi.",
+   "zmiana": "Przeszły 5 wersji (krytyk 4,0). Wyglądały jak krople żelu, a w biegu łamał się ogon.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, Efekty, nowa zakładka Światła. ",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/swiatlo_ogniki/v5_garderoba.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_ogniki/v5_noc.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_ogniki/v5_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_ogniki/v5_dzien.png"
+   ]
+  },
+  {
+   "id": "postac.swiatlo_now",
+   "dzial": "Światła do aury",
+   "tytul": "Światło: Srebrny Nów",
+   "autor": "Modelarz i VFX",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Wielki, porysowany półksiężyc ze starego srebra za plecami. Pęknięty róg spina mosiężna klamra, pod krótszym wiszą trzy dzwonki.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4,0). Wisi dalej od peleryn i ma miękki błysk zamiast ostrych gwiazdek.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, Efekty, nowa zakładka Światła. ",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/swiatlo_now/v4_na_postaci.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_now/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_now/v4_garderoba.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_now/v4_widoki.png"
+   ]
+  },
+  {
+   "id": "postac.swiatlo_sfera",
+   "dzial": "Światła do aury",
+   "tytul": "Światło: Sfera Gwiazd",
+   "autor": "Modelarz i VFX",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Mosiężna sfera nad prawym barkiem, a w środku świecąca gwiazda. Trzy pierścienie obracają się osobno i co 5 sekund ustawiają się w jedną tarczę.",
+   "zmiana": "Przeszła 3 wersje (krytyk 4,0). Gwiazda ma promienie, a pęknięty pierścień jest owinięty drutem.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, Efekty, nowa zakładka Światła. ",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/swiatlo_sfera/v3_na_postaci.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_sfera/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_sfera/v3_rytm.png",
+    "/mnt/project-files/zespol/postac/R06/swiatlo_sfera/v3_widoki.png"
+   ]
+  }
+ ]
+}
