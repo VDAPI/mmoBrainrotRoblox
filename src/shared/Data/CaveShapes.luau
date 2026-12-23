@@ -1254,16 +1254,16 @@ byMap.frostpeak_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 8, scale = 26 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Glacier", floor = "Ice", accent = "Slate", bed = "Salt" },
+	materials = { wall = "Glacier", floor = "Ice", accent = "Glacier", bed = "Salt" },
 	wiggle = 4,
 	rooms = {
-		room({ role = "crevasse", decor = "icecave", flat = true, h = 30, floor = "Snow" }),
-		room({ role = "crystalhall", decor = "crystal", h = 44 }),
-		room({ role = "hatchery", decor = "dragon", dy = -2, h = 26 }),
-		room({ role = "organ", decor = "icecave", h = 30 }),
-		room({ role = "burrows", decor = "icecave", h = 26 }),
-		room({ role = "hoard", decor = "hoard", h = 28 }),
-		room({ role = "ribcage", decor = "dragon", h = 48 }),
+		room({ role = "crevasse", decor = "icecave", plan = "rect", hx = 42, hz = 26, flat = true, h = 36, floor = "Snow" }),
+		room({ role = "crystalhall", decor = "crystal", h = 52 }),
+		room({ role = "hatchery", decor = "dragon", dy = -2, h = 34 }),
+		room({ role = "organ", decor = "icecave", h = 40 }),
+		room({ role = "burrows", decor = "icecave", h = 32 }),
+		room({ role = "hoard", decor = "hoard", h = 34 }),
+		room({ role = "ribcage", decor = "dragon", h = 54 }),
 		room({ role = "antechamber", decor = "dragon", plan = "rect", hx = 52, hz = 40, ceil = "vault", h = 34 }),
 	},
 	tunnels = {
@@ -1281,25 +1281,48 @@ byMap.frostpeak_cave = {
 	features = {
 		-- the Crevasse: the walls narrow up into a slit of sky along the axis
 		{ kind = "skyhole", points = { -282, 0, -222, 0 }, width = 4 },
-		-- the Crystal Hall: four colossal crystals on rock shafts on the diagonals (outside the core)
-		{ kind = "pillar", x = -60, z = -40, r = 4 },
-		{ kind = "pillar", x = -60, z = 40, r = 4 },
-		{ kind = "pillar", x = -140, z = -40, r = 4 },
-		{ kind = "pillar", x = -140, z = 40, r = 4 },
+		-- the Crystal Hall: the four colossal crystals are models now (art/zespol/jaskinie/serce): no rock shafts, the
+		-- entries stay because the number of a feature seeds its noise
+		{ kind = "pillar", x = -60, z = -40, r = 0 },
+		{ kind = "pillar", x = -60, z = 40, r = 0 },
+		{ kind = "pillar", x = -140, z = -40, r = 0 },
+		{ kind = "pillar", x = -140, z = 40, r = 0 },
 		-- the Hatchery: ice niches with the dragons' eggs
-		{ kind = "niche", x = -110, z = -226, r = 9, h = 14, dy = -2 },
+		{ kind = "niche", x = -110, z = -226, r = 16, h = 30, dy = -2 },
 		{ kind = "niche", x = -154, z = -202, r = 9, h = 14, dy = -2 },
 		{ kind = "niche", x = -68, z = -212, r = 9, h = 14, dy = -2 },
 		-- the Ice Organ: curtains of giant icicles and a frozen waterfall by the south wall
-		{ kind = "niche", x = -110, z = 228, r = 12, h = 28 },
+		{ kind = "niche", x = -110, z = 228, r = 22, h = 40 },
 		{ kind = "icefall", x = -110, z = 232, w = 16, top = 26, pool = 6, yaw = 180 },
 		{ kind = "stalagmites", x = -125, z = 226, r = 5, spacing = 5, height = 7, material = "Ice" },
 		{ kind = "stalagmites", x = -95, z = 226, r = 5, spacing = 5, height = 7, material = "Ice" },
 		-- the Wyrm Burrows: round blind burrows in the walls
 		{ kind = "niche", x = 60, z = -196, r = 5, h = 10 },
 		{ kind = "niche", x = 97, z = -181, r = 5, h = 10 },
-		{ kind = "niche", x = 106, z = -140, r = 5, h = 10 },
-		{ kind = "niche", x = 24, z = -187, r = 5, h = 10 },
+		{ kind = "niche", x = 106, z = -140, r = 9, h = 18 },
+		{ kind = "niche", x = 24, z = -187, r = 7, h = 15 },
+		-- the Ice Hoard: the bay of the great heap, seen from both ways in
+		{ kind = "niche", x = 96, z = 186, r = 14, h = 28 },
+		-- drifts of snow by the walls (none on the Dragon's Way, z = 0)
+		{ kind = "drift", x = -128, z = -62, r = 17, h = 1.6 },
+		{ kind = "drift", x = -92, z = 66, r = 17, h = 1.6 },
+		{ kind = "drift", x = -52, z = -58, r = 14, h = 1.3 },
+		{ kind = "drift", x = -150, z = 52, r = 15, h = 1.4 },
+		{ kind = "drift", x = -104, z = 28, r = 12, h = 0.7 },
+		{ kind = "drift", x = -128, z = -24, r = 11, h = 0.6 },
+		{ kind = "drift", x = -140, z = -150, r = 13, h = 1.2 },
+		{ kind = "drift", x = -84, z = -212, r = 13, h = 1 },
+		{ kind = "drift", x = -76, z = 150, r = 13, h = 1.2 },
+		{ kind = "drift", x = -142, z = 206, r = 13, h = 1.2 },
+		{ kind = "drift", x = 28, z = -128, r = 13, h = 1.1 },
+		{ kind = "drift", x = 90, z = -168, r = 13, h = 1 },
+		{ kind = "drift", x = 34, z = 176, r = 13, h = 1 },
+		{ kind = "drift", x = 84, z = 128, r = 12, h = 1 },
+		{ kind = "drift", x = 88, z = 40, r = 13, h = 1.3 },
+		{ kind = "drift", x = 126, z = -42, r = 13, h = 1.3 },
+		{ kind = "drift", x = 100, z = -32, r = 10, h = 0.7 },
+		{ kind = "drift", x = 212, z = 24, r = 12, h = 0.8 },
+		{ kind = "drift", x = 262, z = -26, r = 12, h = 0.8 },
 	},
 }
 
