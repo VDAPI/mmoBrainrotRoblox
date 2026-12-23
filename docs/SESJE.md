@@ -18350,3 +18350,12 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   (`Fillers`, `Greens`, `Furniture`), `Gardens.all` dokłada je do listy. `Greens.hedgeRow`, `Furniture.draw`; `Props` (studnie, ławka
   Rynku), `TownTerrain.PLAZA_SIZE.bench`. `city.luau` bez zmian. Zapas z brył w każdym slocie (niskie grządki: sama ziemia, jak dotąd).
 - Testy: nowy `gardenkit.spec`; `townaudit.spec`, `lotpads.spec` dopasowane. Bez Studio.
+
+## 2026-12-23 miasto R21: drzewa, mosty zwodzone, dodatki Rynku (gałąź `r21-do-gry`, nie na `main`)
+- Trzy zestawy w osobnych commitach. Sztuka: `art/zespol/miasto/{drzewa-miejskie,mosty-zwodzone,rynek-dodatki}` (v3, `WPISY.md`);
+  `tools/kit/town_models.py` KIT → `Data/KitColors`; paczka `do_importu/` (12 GLB + `CO-WGRAC-miasto-R21.txt`).
+- A: `Data/Kit` listy `town`, `Logic/KitPick` (`room`), `TownGen/Gardens.room`. Test `towntrees.spec`.
+- B: `TownGen/Outside` `drawbridge` (sloty `outside:drawbridge`, `outside:drawbridgeSmall`), droga na osi: `extras.py` `ROAD_AXIS`,
+  `Data/WorldWays`. Test `drawbridge.spec` (bez progów, nic w przejeździe, droga na osi).
+- C: `TownGen/Props` `pavilion` i donice (`prop:fameHall`, `prop:plazaPlanterA/B`), `FameBoardController` (kremowe wiersze). Test
+  `plazadress.spec`. Bez Studio.
