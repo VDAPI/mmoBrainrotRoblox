@@ -18363,3 +18363,11 @@ nakryciem), `Logic/HeadPieces` (nazwy siatek, tryb włosów, wybór zastępczy),
 `tools/studio/sort_imports.luau` (`face_b_*`), test `tests/headb.spec`.
 Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eksport.py`), dokumenty `docs/zespol/kreator/`. Paczka
 `art/zespol/kreator/do_importu/` (2 GLB + `CO-WGRAC-kreator-glowy.txt`). Bez Studio.
+
+## 2026-12-23 potwory R01 i R02: ruch zwykłych potworów
+- Przegląd 50 potworów na filmach z prawdziwych rigów gry (`tools/anim/film/mobs`), karta i krytyka w `docs/zespol/potwory`.
+- R01: szkielety siedmiu modeli bez kości (`art/zespol/potwory`, `tools/anim/rigs/*_v2.json`, mapy `Data/MonsterRigs`, style
+  `Data/MonsterStyles`), śmierć wyrma, mapa leśnej zjawy. R02: śmierć niedźwiedzia, ciosy dzika i mamuta, chód i śmierć wywerny.
+- Silniki, tylko nowe pola opcjonalne: `Logic/RigidLimbs` (nowy), `RigidMotion` (`limbs`, `flinch.nP`, `stun.nP`), `client/Anim/RigidRig`
+  (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
+- Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).
