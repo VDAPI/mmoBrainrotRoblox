@@ -680,7 +680,8 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 			local sgn = if hut.off >= 0 then 1 else -1
 			local fx, fz = -rx * sgn, -rz * sgn
 			local gx, gz = dx, dz
-			local W, D, H = 12, 10, 7
+			-- 8 high: with 7 the lintel left 4.4 over the ground, a body needs 5 (2026-12-23 audit)
+			local W, D, H = 12, 10, 8
 			local y0 = math.huge
 			for _, corner in { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do
 				local px = cx + gx * corner[1] * W / 2 + fx * corner[2] * D / 2

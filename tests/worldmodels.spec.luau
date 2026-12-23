@@ -1115,9 +1115,12 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 			if c.kind == "ramp" then
 				stairs += 1
 				for _, x in c.x do
-					for _, y in c.y do
-						expect(WorldModels.holeDepth(hole, x, y) > 0).toBe(true)
-					end
+					-- from a stud into the wedge (its first stud lies on the ground) to its end
+					local top, foot = math.min(c.y[1], c.y[2]), math.max(c.y[1], c.y[2])
+					expect(WorldModels.holeDepth(hole, x, top + 1.1) > 0).toBe(true)
+					expect(WorldModels.holeDepth(hole, x, foot) > 0).toBe(true)
+					-- the ground before the first step stays: a ditch there cut the stairs off (2026-12-23 audit)
+					expect(WorldModels.holeDepth(hole, x, top)).toBe(0)
 				end
 				expect(-hole.depth < c.base).toBe(true)
 				-- a walkable flight: under 1 in 2
@@ -1136,6 +1139,45 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 			for _, pt in piece.pts do
 				local bx, by = WorldModels.toLocal(oasis.place, pt[1], pt[2])
 				expect(WorldModels.holeDepth(basin, bx, by) < 1).toBe(true)
+			end
+		end
+	end)
+
+	it("join the ramps' tops to the plateaus without a gap (harpies, wyverns)", function()
+		-- 2026-12-23 audit: between the last wedge and the plateau's columns players fell through the visible rock into
+		-- a pit with no way out. Every stud round the ramp's end holds a body up.
+		local function topAt(geo: any, bx: number, by: number): number
+			local best = 0
+			for _, c in geo.collide do
+				if c.kind == "cyl" then
+					if (bx - c.c[1]) ^ 2 + (by - c.c[2]) ^ 2 <= c.r ^ 2 then
+						best = math.max(best, c.z[2])
+					end
+				elseif c.kind == "box" or c.kind == "ramp" then
+					local cx, cy = (c.x[1] + c.x[2]) / 2, (c.y[1] + c.y[2]) / 2
+					local yaw = math.rad(c.yaw or 0)
+					local dx, dy = bx - cx, by - cy
+					local u = dx * math.cos(yaw) + dy * math.sin(yaw)
+					local v = dy * math.cos(yaw) - dx * math.sin(yaw)
+					local hx, hy = (c.x[2] - c.x[1]) / 2, (c.y[2] - c.y[1]) / 2
+					if math.abs(u) <= math.abs(hx) and math.abs(v) <= math.abs(hy) then
+						local t = (v + hy) / (2 * hy)
+						local top = if c.kind == "ramp" then c.z[1] + (c.z[2] - c.z[1]) * t else c.z[2]
+						best = math.max(best, top)
+					end
+				end
+			end
+			return best
+		end
+		for id, q in { harpy_rocks = { 21, 14, 14.6 }, wyvern_crags = { -23, 14, 16 } } do
+			local geo = byId[id].geo
+			-- towards the plateau (its middle at x 0) and either side along its edge
+			for along = 0, 6 do
+				for side = -4, 2 do
+					local bx = q[1] - math.sign(q[1]) * along
+					local top = topAt(geo, bx, q[2] + side)
+					expect(`{id} {bx} {side} {top > q[3] - 2.2}`).toBe(`{id} {bx} {side} true`)
+				end
 			end
 		end
 	end)
@@ -1871,6 +1913,22 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 			local holes = assert(entry.placement.holes, "entry.placement.holes missing")
 			expect(WorldModels.holeDepth(holes[1], 0, -60) >= 8.6).toBe(true)
 			expect(WorldModels.holeDepth(holes[2], 0, -43) >= 16.5).toBe(true)
+			-- the cleft's way out: its floor climbs to the ground at one end, never steeper than about 55 degrees
+			local last = WorldModels.holeDepth(holes[2], 0, -43)
+			for x = 1, 18 do
+				local depth = WorldModels.holeDepth(holes[2], x, -43)
+				expect(last - depth < 1.5).toBe(true)
+				last = depth
+			end
+			expect(last).toBe(0)
+			-- the hut's door: 5 clear under its lintel (the only short beam over the ground)
+			for _, prop in pass.props() do
+				local long = math.sqrt((prop.a[1] - prop.b[1]) ^ 2 + (prop.a[3] - prop.b[3]) ^ 2)
+				if prop.kind == "log" and long < 3.1 then
+					local ground = pass.floorAt(pass.at({ 11, 0 }) + 72)
+					expect(prop.a[2] - (prop.h or prop.w) / 2 - ground > 5.2).toBe(true)
+				end
+			end
 		end
 	)
 

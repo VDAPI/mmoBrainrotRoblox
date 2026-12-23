@@ -56,7 +56,17 @@ export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, 
 -- (or with `rect` the rectangle of those half-sizes) where the ground goes down to `depth` studs under the base,
 -- rising back to the old ground over the outer `edge` part of its radius (0..1; 0: a sheer cut), so a model's own
 -- floor below its base shows (the oasis's dried basin, the crypt's stairs down a cut in the ruins' ground).
-export type Hole = { x: number, y: number, rx: number, ry: number, depth: number, rect: boolean?, edge: number? }
+-- `bank` (a rect hole): the last studs before its +x end rise from the floor to the ground, a way out on foot.
+export type Hole = {
+	x: number,
+	y: number,
+	rx: number,
+	ry: number,
+	depth: number,
+	rect: boolean?,
+	edge: number?,
+	bank: number?,
+}
 
 -- Where it stands. Exactly one of `at` (map-relative studs on `map`, its open-world offset), `world` (world studs) or
 -- `way` (on a walked way of Data/WorldWays: at the position { segment, t } or where its pass's river crosses it; the

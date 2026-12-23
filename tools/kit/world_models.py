@@ -1203,14 +1203,54 @@ def stake_walls(objs, opts):
     return out
 
 
+def plan_cells(c, step=0.5):
+    """The cells (of `step` studs) of a box's plan."""
+    x0, x1, y0, y1 = c['x'][0], c['x'][1], c['y'][0], c['y'][1]
+    mx, my, a = (x0 + x1) / 2, (y0 + y1) / 2, math.radians(c.get('yaw') or 0)
+    ca, sa = math.cos(a), math.sin(a)
+    reach = math.hypot(x1 - x0, y1 - y0) / 2
+    out = set()
+    for i in range(math.floor((mx - reach) / step), math.ceil((mx + reach) / step)):
+        for j in range(math.floor((my - reach) / step), math.ceil((my + reach) / step)):
+            dx, dy = (i + 0.5) * step - mx, (j + 0.5) * step - my
+            if abs(dx * ca + dy * sa) <= (x1 - x0) / 2 and abs(dy * ca - dx * sa) <= (y1 - y0) / 2:
+                out.add((i, j))
+    return out
+
+
+def split_group(group, share):
+    """A group of pieces (point lists) halved across its longer side until its pieces cover `share` of its box."""
+    cells = plan_cells(fitted_box([q for piece in group for q in piece]))
+    covered = set()
+    for piece in group:
+        covered |= plan_cells(fitted_box(piece))
+    if len(group) == 1 or len(covered & cells) >= share * len(cells):
+        return [group]
+    mids = [(sum(q.x for q in piece) / len(piece), sum(q.y for q in piece) / len(piece)) for piece in group]
+    axis = 0 if max(m[0] for m in mids) - min(m[0] for m in mids) >= max(m[1] for m in mids) - min(
+        m[1] for m in mids) else 1
+    order = sorted(range(len(group)), key=lambda i: mids[i][axis])
+    cut_at = max(range(1, len(order)), key=lambda k: mids[order[k]][axis] - mids[order[k - 1]][axis])
+    return split_group([group[i] for i in order[:cut_at]], share) + split_group([group[i] for i in order[cut_at:]],
+                                                                                share)
+
+
 def cluster_boxes(objs, opts):
     """Boxes fitted round the pieces of the named objects, pieces closer than `gap` (in plan) taken together; clusters
-    under `min` studs across are left out; from `z0` (default: their bottom, at least 0) to their top (at most `top`)."""
+    under `min` studs across are left out; from `z0` (default: their bottom, at least 0) to their top (at most `top`).
+    With `split`, a group whose box is under that part covered by its pieces is halved until its boxes are (a sleeper
+    track or a skeleton is no slab: 2026-12-23 audit). Pieces lower than `low` (soot, sand, a flat mound) are walked
+    over; `tier`: the pieces up to that height apart from the higher ones (rubble round a tower no part of it)."""
+    if opts.get('tier'):
+        rest = {k: v for k, v in opts.items() if k != 'tier'}
+        return cluster_boxes(objs, dict(rest, low=opts['tier'])) + cluster_boxes(objs, dict(rest, high=opts['tier']))
     pieces = []
     for obname, pts in island_list(objs, opts['names']):
         xs, ys = [p.x for p in pts], [p.y for p in pts]
         region = opts.get('region')
         if region and not region((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2):
+            continue
+        if not opts.get('low', -99) <= max(p.z for p in pts) < opts.get('high', 1e9):
             continue
         pieces.append([min(xs), max(xs), min(ys), max(ys), pts])
     gap = opts.get('gap', 1.0)
@@ -1228,18 +1268,25 @@ def cluster_boxes(objs, opts):
                 parent[find(i)] = find(j)
     groups = {}
     for i, p in enumerate(pieces):
-        groups.setdefault(find(i), []).extend(p[4])
+        groups.setdefault(find(i), []).append(p[4])
     out = []
-    for pts in groups.values():
+
+    def add(group, least):
+        pts = [q for piece in group for q in piece]
         xs, ys, zs = [p.x for p in pts], [p.y for p in pts], [p.z for p in pts]
-        if max(max(xs) - min(xs), max(ys) - min(ys)) < opts.get('min', 2.0):
-            continue
-        if max(zs) - min(zs) < opts.get('minh', 0.0):
-            continue
+        if max(max(xs) - min(xs), max(ys) - min(ys)) < least or max(zs) - min(zs) < opts.get('minh', 0.0):
+            return
+        halves = split_group(group, opts['split']) if opts.get('split') else [group]
+        if len(halves) > 1:
+            for half in halves:
+                add(half, min(least, 2.4))
+            return
         b = fitted_box(pts, max(0.0, min(zs)) if opts.get('z0') is None else opts['z0'])
         z0, z1 = b['z']
         b['z'] = (round(z0, 1), round(min(z1, opts.get('top', 99)), 1))
         out.append(b)
+    for group in groups.values():
+        add(group, opts.get('min', 2.0))
     return out
 
 
@@ -1707,7 +1754,8 @@ def ruins_collision(objs, spec):
 def ray_columns(objs, opts):
     """Columns over a grid of rays straight down the named objects (every `step` studs over their plan): each cell its
     column from 0 to the first hit, rows of cells along x with tops within `tol` merged into one box (their lowest
-    top); cells under `zmin` and inside the `keep_out` test (the ramp's path) left out."""
+    top); cells under `zmin` and inside the `keep_out` test (the ramp's path) left out. `bank` (x, y -> a height or
+    None): only the cells it names, up to that height; `under`: the columns start at the mesh's underside."""
     from mathutils.bvhtree import BVHTree
     trees = []
     lo = [1e9, 1e9]
@@ -1725,6 +1773,7 @@ def ray_columns(objs, opts):
         bm.free()
     step = opts['step']
     out = []
+    bank = opts.get('bank')
     y = math.floor(lo[1] / step) * step
     while y < hi[1]:
         row = []
@@ -1737,6 +1786,9 @@ def ray_columns(objs, opts):
                 if hit[0] is not None and (top is None or hit[0].z > top):
                     top = hit[0].z
             keep = opts.get('keep_out')
+            if bank and top is not None:
+                level = bank(cx, cy)
+                top = None if level is None else min(top, level)
             if top is None or top < opts.get('zmin', 0.8) or (keep and keep(cx, cy)):
                 row.append(None)
             else:
@@ -1751,7 +1803,15 @@ def ray_columns(objs, opts):
             while j + 1 < len(row) and row[j + 1] is not None and abs(row[j + 1][1] - row[i][1]) < opts.get('tol', 1.0):
                 j += 1
             top = min(c[1] for c in row[i:j + 1])
-            out.append(box((row[i][0], row[j][0] + step), (y, y + step), (0, round(top, 1))))
+            bottom = 0
+            if opts.get('under'):  # an arch over open ground: from its underside
+                for k in range(i, j + 1):
+                    hits = [t.ray_cast(Vector((row[k][0] + step / 2, y + step / 2, -50.0)), Vector((0, 0, 1)))[0]
+                            for t in trees]
+                    low = min(h.z for h in hits if h is not None)
+                    bottom = low if k == i else min(bottom, low)
+                bottom = round(bottom, 1) if bottom > 6 else 0
+            out.append(box((row[i][0], row[j][0] + step), (y, y + step), (bottom, round(top, 1))))
             i = j + 1
         y += step
     return out
@@ -1779,6 +1839,21 @@ def seg_dist(px, py, a, b):
     return math.hypot(px - a[0] - t * dx, py - a[1] - t * dy)
 
 
+def ramp_bank(path, margin):
+    """The rock either side of a climbing path up to a little under it: the grid's columns stand clear of the path by
+    whole cells, and between them and the wedges a player fell through the visible rock into a pit (2026-12-23)."""
+    def level(x, y):
+        best = None
+        for a, b in zip(path, path[1:]):
+            d = seg_dist(x, y, a, b)
+            if d < margin and (best is None or d < best[0]):
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+                best = (d, a[2] + (b[2] - a[2]) * t - 0.4)
+        return best and best[1]
+    return level
+
+
 HARPY_RAMP = [(-38, -18, 0), (-16, -15, 3.2), (6, -13, 6.4), (22, -10, 9.2), (29.5, -1, 11.6), (29.5, 9, 13.8),
               (21, 14, 14.6)]
 
@@ -1788,9 +1863,13 @@ def near_ramp(x, y, margin=4.2):
 
 
 def harpy_collision(objs, spec):
-    out = ray_columns(objs, {'names': ['harpie_plaskowyz', 'harpie_iglica_', 'harpie_polka_', 'harpie_luk'],
-                             'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_ramp})
+    rock = ['harpie_plaskowyz', 'harpie_iglica_', 'harpie_polka_']
+    out = ray_columns(objs, {'names': rock, 'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_ramp})
+    # the arch from its underside: its columns stood on the ground, an unseen wall under it
+    out += ray_columns(objs, {'names': ['harpie_luk'], 'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'under': True})
     out += path_ramps(HARPY_RAMP, 3.2, 3.4)
+    out += ray_columns(objs, {'names': rock + ['harpie_rampa'], 'step': 3.0, 'tol': 0.5, 'zmin': 1.2,
+                              'bank': ramp_bank(HARPY_RAMP, 6.0)})
     return out
 
 
@@ -1946,7 +2025,7 @@ R09 = {
         'lights': [fire((-14, -14.5, 3.4), 10, 0.8, '#FF6A26'), fire((-27.5, 20, 4.0), 10, 0.8, '#FF6A26'),
                    fire((40, -24, 1.5), 10, 0.8, '#FF6A26')],
         'clusters': [
-            {'names': ['oaza_kosci'], 'gap': 1.5, 'min': 8.0, 'minh': 2.0, 'top': 3},
+            {'names': ['oaza_kosci'], 'gap': 1.5, 'split': 0.6, 'min': 8.0, 'minh': 2.0, 'top': 3},
             {'names': ['oaza_skaly'], 'gap': 0.3, 'min': 2.0, 'minh': 1.5},
         ],
         'collide_fn': oasis_collision,
@@ -2298,9 +2377,12 @@ def wyvern_collision(objs, spec):
     shelves; the ramp's path kept out) and the ramp as wedges along its path (turnie-wywern/build.py RAMP, 6.6 wide)
     with its landings; the burnt camp's tents and gear, the victim's skeleton low (3) as the oasis's bones, the
     chimneys' cones."""
-    out = ray_columns(objs, {'names': ['wywerny_plaskowyz', 'wywerny_turnia_', 'wywerny_polka_'],
-                             'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_wyvern_ramp})
+    rock = ['wywerny_plaskowyz', 'wywerny_turnia_', 'wywerny_polka_']
+    out = ray_columns(objs, {'names': rock, 'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_wyvern_ramp})
     out += path_ramps(WYVERN_RAMP, 3.3, 3.5)
+    out += ray_columns(objs, {'names': rock + ['wywerny_rampa'], 'step': 3.0, 'tol': 0.5, 'zmin': 1.2,
+                              'bank': ramp_bank(WYVERN_RAMP, 6.0)})
+    out.append(box((-30.5, -27.0), (30.8, 34.0), (0, 4)))  # the crack behind the plateau: too deep to climb out of
     return out
 
 
@@ -2377,8 +2459,8 @@ R10 = {
                                                                       (-44.0, -4.0, 2.4), (-13.0, 28.0, 17.8),
                                                                       (46.0, 24.0, 2.0)]],
         'clusters': [
-            {'names': ['wywerny_oboz'], 'gap': 0.4, 'min': 2.4, 'minh': 1.2, 'top': 6},
-            {'names': ['wywerny_kosci'], 'gap': 1.5, 'min': 8.0, 'minh': 2.0, 'top': 3},
+            {'names': ['wywerny_oboz'], 'gap': 0.4, 'split': 0.6, 'low': 0.9, 'min': 2.4, 'minh': 1.2, 'top': 6},
+            {'names': ['wywerny_kosci'], 'gap': 1.5, 'split': 0.6, 'min': 8.0, 'minh': 2.0, 'top': 3},
             {'names': ['wywerny_komin_'], 'gap': 0.5, 'min': 2.0, 'minh': 1.0, 'top': 4},
         ],
         'collide_fn': wyvern_collision,
@@ -2535,9 +2617,9 @@ def mammoth_collision(objs, spec):
     kx, ky = mammoth_tf(cA, rzA, sA, 0.0, 15.4)
     out.append(cyl((kx, ky), 4.0, (0.0, 7.0)))
     for name in ('mamuty_szkielet_b', 'mamuty_szkielet_c'):
-        out += cluster_boxes(objs, {'names': [name], 'gap': 0.8, 'min': 2.5, 'minh': 1.5, 'top': 6})
+        out += cluster_boxes(objs, {'names': [name], 'gap': 0.8, 'split': 0.6, 'low': 1.6, 'min': 2.5, 'minh': 1.5, 'top': 6})
     out += cluster_boxes(objs, {'names': ['mamuty_kosci'], 'gap': 0.4, 'min': 3.0, 'minh': 1.2, 'top': 5})
-    out += cluster_boxes(objs, {'names': ['mamuty_oboz'], 'gap': 0.5, 'min': 2.5, 'minh': 1.0, 'top': 7})
+    out += cluster_boxes(objs, {'names': ['mamuty_oboz'], 'gap': 0.5, 'split': 0.6, 'low': 0.9, 'min': 2.5, 'minh': 1.0, 'top': 7})
     out += cluster_boxes(objs, {'names': ['mamuty_lod'], 'gap': 0.3, 'min': 2.0, 'minh': 2.5, 'top': 16})
     out += cluster_boxes(objs, {'names': ['mamuty_skaly'], 'gap': 0.3, 'min': 2.0, 'minh': 1.2})
     out += cluster_boxes(objs, {'names': ['mamuty_sosny'], 'gap': 0.2, 'min': 2.0, 'top': 8})
@@ -2579,15 +2661,15 @@ def tombs_collision(objs, spec):
                                     'region': lambda x, y: abs(x) >= 4.5})
         out += cluster_boxes(objs, {'names': [name], 'gap': 0.4, 'min': 1.0, 'minh': 0.5, 'z0': FLOOR, 'top': 0.4,
                                     'region': lambda x, y: abs(x) < 4.5})
-    for name, opts in (('grob_kolumny', {'gap': 0.3, 'min': 1.5, 'minh': 1.0}),
+    for name, opts in (('grob_kolumny', {'gap': 0.3, 'tier': 2.05, 'min': 1.5, 'minh': 1.0}),
                        ('grob_paleniska', {'gap': 0.3, 'min': 1.5, 'minh': 1.0, 'top': 6,
                                            'region': lambda x, y: y < 30}),
                        ('grob_obeliski', {'gap': 0.3, 'min': 1.5, 'minh': 2.0}),
-                       ('grob_mauzoleum_z', {'gap': 1.0, 'min': 3.0, 'minh': 1.0}),
-                       ('grob_mauzoleum_w', {'gap': 1.0, 'min': 3.0, 'minh': 1.0}),
-                       ('grob_mauzoleum_pd', {'gap': 0.6, 'min': 2.0, 'minh': 1.0}),
-                       ('grob_wykop', {'gap': 0.4, 'min': 1.5, 'minh': 1.0, 'top': 7}),
-                       ('grob_gruz', {'gap': 0.3, 'min': 2.0, 'minh': 1.0, 'top': 3,
+                       ('grob_mauzoleum_z', {'gap': 1.0, 'split': 0.6, 'tier': 2.4, 'min': 3.0, 'minh': 1.0}),
+                       ('grob_mauzoleum_w', {'gap': 1.0, 'split': 0.6, 'tier': 2.4, 'min': 3.0, 'minh': 1.0}),
+                       ('grob_mauzoleum_pd', {'gap': 0.6, 'split': 0.6, 'tier': 2.4, 'min': 2.0, 'minh': 1.0}),
+                       ('grob_wykop', {'gap': 0.4, 'split': 0.6, 'low': 1.3, 'min': 1.5, 'minh': 1.0, 'top': 7}),
+                       ('grob_gruz', {'gap': 0.3, 'split': 0.6, 'min': 2.0, 'minh': 1.0, 'top': 3,
                                       'region': lambda x, y: not (-19.5 < x < 19.5 and 21.5 < y < 54.5)})):
         o = dict(opts)
         o['names'] = [name]
@@ -2663,11 +2745,11 @@ def forge_collision(objs, spec):
                       ((-40.0, -49.0), (-40.0, -45.0), 4.0), ((-62.0, 36.0), (-40.0, 36.0), 9.0),
                       ((-62.0, 36.0), (-62.0, 62.0), 11.0), ((-62.0, 62.0), (-44.0, 62.0), 12.0)):
         out.append(seg_box(a_, b_, 0.9, (0.0, h)))
-    out += cluster_boxes(objs, {'names': ['kuznia_golem'], 'gap': 1.0, 'min': 3.0, 'minh': 1.5, 'top': 14})
-    out += cluster_boxes(objs, {'names': ['kuznia_tory'], 'gap': 0.4, 'min': 2.4, 'minh': 1.4, 'top': 5})
+    out += cluster_boxes(objs, {'names': ['kuznia_golem'], 'gap': 1.0, 'split': 0.6, 'tier': 3.1, 'min': 3.0, 'minh': 1.5, 'top': 14})
+    out += cluster_boxes(objs, {'names': ['kuznia_tory'], 'gap': 0.4, 'split': 0.6, 'low': 1.0, 'min': 2.4, 'minh': 1.4, 'top': 5})
     # the slag heaps as low mounds (jumped onto; the one by the channel's west bank no wall over its bed)
-    out += cluster_boxes(objs, {'names': ['kuznia_zuzel'], 'gap': 0.6, 'min': 3.0, 'minh': 1.5, 'top': 3.0})
-    out += cluster_boxes(objs, {'names': ['kuznia_sztolnia'], 'gap': 0.6, 'min': 3.0, 'minh': 2.0})
+    out += cluster_boxes(objs, {'names': ['kuznia_zuzel'], 'gap': 0.6, 'split': 0.6, 'low': 1.3, 'min': 3.0, 'minh': 1.5, 'top': 3.0})
+    out += cluster_boxes(objs, {'names': ['kuznia_sztolnia'], 'gap': 0.6, 'split': 0.6, 'min': 3.0, 'minh': 2.0})
     out += cluster_boxes(objs, {'names': ['kuznia_formy'], 'gap': 0.4, 'min': 3.0, 'minh': 0.6, 'top': 1.4})
     # the braziers on their posts (the forecourt's pair by the road, the bridge's, the hall gate's, by the adit)
     for (x, y) in ((-8.0, -38.0), (8.0, -38.0), (-8.9, 8.4), (8.9, 8.4), (-12.5, 27.8), (12.5, 27.8), (60.0, -42.0)):
