@@ -52,10 +52,9 @@ Experiments.MAX_INGREDIENTS = 3
 Experiments.INGREDIENT_TYPES = table.freeze({ herb = true, part = true, fish = true, ore = true, essence = true })
 Experiments.MURKY_SECONDS = 120
 -- The cauldron (temporary: in front of the apothecary until the city thread puts it inside; a Part or Model named
--- AlchemyCauldron in the Workspace wins over this spot). miasto R22: `facing` turns the model's steps to the open side,
--- between the apothecary's stairs and the street, its low wall to the terrace behind.
+-- AlchemyCauldron in the Workspace wins over this spot).
 -- R06 (plan B): before the House of Alchemists on the west bank (Data/Town/models "apteka", its door at -252, 200)
-Experiments.CAULDRON = table.freeze({ map = "city", x = -240, z = 207.4, facing = 330, range = 12 })
+Experiments.CAULDRON = table.freeze({ map = "city", x = -240, z = 208, facing = 180, range = 12 })
 -- The Book of Alchemy: every page shows its first hint; each UTC day since the character's first brew one more page
 -- (the lowest undiscovered ones first) shows its second hint, starting with HINTS_AT_START on the first day.
 Experiments.HINTS_AT_START = 1

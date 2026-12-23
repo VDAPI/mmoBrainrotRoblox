@@ -145,16 +145,6 @@ function KitAssets.paintNamed(
 	end
 end
 
--- The mesh's own name in an import: the part's, or that of the "<piece>_Node" Model round it.
-function KitAssets.meshName(part: Instance): string
-	local name = clean(part.Name)
-	local holder = part.Parent
-	if not string.find(name, "__", 1, true) and holder and holder:IsA("Model") then
-		return clean(holder.Name)
-	end
-	return name
-end
-
 local function folder(): Instance?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	return assets and assets:FindFirstChild("Kit")
@@ -222,7 +212,7 @@ local function prepare(name: string): Template?
 	-- 2026-12-16: a Blender kit model coloured by its mesh names (tools/kit/town_models.py --kit)
 	local look = KitColors[name]
 	if look then
-		KitAssets.paintNamed(model, look, nil, Kit.TRANSPARENT)
+		KitAssets.paintNamed(model, look)
 	end
 	local box, size = model:GetBoundingBox()
 	model.WorldPivot = CFrame.new(box.Position - Vector3.new(0, size.Y / 2, 0))

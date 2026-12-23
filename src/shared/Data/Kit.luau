@@ -319,19 +319,11 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:fameHall", -- miasto R21: the pavilion's floor, posts, wall and plinths (the generator's boxes)
 	"prop:plazaPlanter", -- miasto R21: a planter's bench, bowl and trunk (the generator's)
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
-	"outside:barn", -- miasto R22: a barn's walls and roof (the generator's), not its ladder and hay
-	"prop:forgeWheel", -- miasto R22: the wheel's stone pier alone (the generator's box)
 	"outside:drawbridge", -- miasto R21: a gate's drawbridge (the generator's deck, ramps, low walls and posts)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
 	"landmark:frozenFalls",
 }) :: { string }
-
--- 2026-12-23 (miasto R22): the meshes of a slot's model the client turns round the Build's "wheelAxle" piece
--- (Util/BlueprintBuild, TownFxController), by the start of their names; and the see-through meshes of the kit models
--- (Util/KitAssets)
-Kit.SPIN = table.freeze({ ["prop:forgeWheel"] = "gos_kolo_" }) :: { [string]: string }
-Kit.TRANSPARENT = table.freeze({ gos_podpora_woda = 0.35, gos_kociol_szklo = 0.3 }) :: { [string]: number }
 
 Kit.BRIDGE_DECK = table.freeze({ ["prop:woodBridge"] = 7.5, ["prop:stoneBridge"] = 6 }) :: { [string]: number }
 
@@ -774,8 +766,6 @@ Kit.slots = {
 	["prop:fameHall"] = filler("city_fame_03", 22.75, { 0, -4.79 }, 0), -- miasto R21, rynek-dodatki v3 (as the next two)
 	["prop:plazaPlanterA"] = filler("city_planter_a_03", 8.453, { 0, 0 }, 0),
 	["prop:plazaPlanterB"] = filler("city_planter_b_03", 8.3, { 0, 0 }, 0),
-	-- miasto R22 (gospodarstwo v3): the Forge's water wheel with its pier, trestle and chute, z 0 the water's level
-	["prop:forgeWheel"] = filler("city_forgewheel_01", 18.004, { -0.76, -0.208 }, 0.2279),
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
 	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
 	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),
@@ -1113,9 +1103,6 @@ Kit.slots = {
 			},
 		},
 	},
-	-- 2026-12-23 (miasto R22, art/zespol/miasto/gospodarstwo v3): the thatched barn of the city's farms (TownGen/Outside),
-	-- 1:1, its threshold on the slot's foot, the ladder and the hay at its right gable (the slot's -X)
-	["outside:barn"] = filler("city_barn_01", 20.154, { -1.424, -0.45 }, 3 / 20.154),
 	["outside:drawbridgeSmall"] = {
 		fit = "height",
 		size = 19.3,

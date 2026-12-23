@@ -3,17 +3,6 @@
 -- mesh of the Blender kit models (Data/Kit); Util/KitAssets paints a template by it. Do not edit by hand.
 
 return table.freeze({
-	city_barn_01 = table.freeze({ -- gospodarstwo v3_stodola.glb
-		gos_stodola_belki = "#33261C",
-		gos_stodola_deski = "#71604C",
-		gos_stodola_deski_ciemne = "#4D3E30",
-		gos_stodola_kamien = "#827C72",
-		gos_stodola_kamien_ciemny = "#4F4A45",
-		gos_stodola_okna = "#FFB35C",
-		gos_stodola_siano = "#857040",
-		gos_stodola_strzecha = "#8A7350",
-		gos_stodola_strzecha_kalenica = "#574A37",
-	}),
 	city_bridge_castle_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_castle_01_cloth = "#1E2A44",
 		city_bridge_castle_01_gold = "#C9A050",
@@ -119,16 +108,6 @@ return table.freeze({
 	city_bush_02 = table.freeze({ -- drzewa-miejskie v3_krzak_b.glb
 		drz_krzak_b_krzak_kwitnacy = "#48653A",
 		drz_krzak_b_kwiaty = "#98727D",
-	}),
-	city_cauldron_01 = table.freeze({ -- gospodarstwo v3_kociol.glb
-		gos_kociol_ciecz = "#2E6046",
-		gos_kociol_drewno = "#3A2A1F",
-		gos_kociol_kamien = "#827C72",
-		gos_kociol_kamien_ciemny = "#4F4A45",
-		gos_kociol_mosiadz = "#8E6B38",
-		gos_kociol_szklo = "#5F8F9A",
-		gos_kociol_zar = "#FF7A2E",
-		gos_kociol_zeliwo = "#2B2A2E",
 	}),
 	city_cliff_a_01 = table.freeze({ -- skala-zamkowa v3_a.glb
 		skz_ciemna = "#46423D",
@@ -370,16 +349,6 @@ return table.freeze({
 		woz_zelazo = "#2C2D33",
 		woz_ziemia = "#5F5242",
 		woz_ziemia_ciemna = "#4A3F33",
-	}),
-	city_forgewheel_01 = table.freeze({ -- gospodarstwo v3_kolo.glb
-		gos_kolo_belki = "#33261C",
-		gos_kolo_drewno_mokre = "#5A4838",
-		gos_kolo_zelazo = "#1E1E22",
-		gos_podpora_belki = "#33261C",
-		gos_podpora_drewno_mokre = "#5A4838",
-		gos_podpora_kamien = "#827C72",
-		gos_podpora_woda = "#4E9096",
-		gos_podpora_zelazo = "#1E1E22",
 	}),
 	city_garden_appletree_01 = table.freeze({ -- ogrody v5_drzewko.glb
 		ogr_drzewko_brud = "#2E251D",

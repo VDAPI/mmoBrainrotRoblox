@@ -726,8 +726,8 @@ SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle
 # under the terrace. Props.waterWheel builds it; the wall face stands at local x -3.8.
 FORGE_WHEEL = dict(x=-145.5, z=-438.6, rot=14, y=5.5, r=6.5)
 # 2026-12-16 (Studio: the wheel stood far from the Forge): a wooden mill race on posts from the Forge's east wall over
-# the terrace to the quay, pouring into the chute over the wheel (R22: art gospodarstwo v3; Logic/TownGen/Props forgeRace). a / b = { x, z, trough floor y }
-FORGE_RACE = dict(a=(-173.5, -433.0, 20.2), b=(-146.1, -436.0, 13.8), w=2.3)
+# the terrace to the quay, pouring onto the wheel's top (Logic/TownGen/Props forgeRace). a / b = { x, z, trough floor y }
+FORGE_RACE = dict(a=(-173.5, -433.0, 20.2), b=(-145.5, -438.6, 13.8), w=2.6)
 
 ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -116), duel=((235, -200), (285, -200)))
 SELECT_CAMERA = dict(eye=(240, 70, 170), look=(-60, 14, -20))

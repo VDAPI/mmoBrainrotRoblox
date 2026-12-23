@@ -1675,10 +1675,6 @@ KIT = {
                      ('stag', 'posag'), ('vinerow', 'winorosl'), ('herbbed', 'rabata'))},
     'city_wallstairs_01': 'baszta-schody v4_schody.glb',
     'city_wallguard_01': 'baszta-schody v4_wartownia.glb',
-    # miasto R22 (2026-12-23): the farms' barn, the Forge's water wheel, the alchemists' cauldron (World/Cauldron)
-    'city_barn_01': 'gospodarstwo v3_stodola.glb',
-    'city_forgewheel_01': 'gospodarstwo v3_kolo.glb',
-    'city_cauldron_01': 'gospodarstwo v3_kociol.glb',
     # miasto R12 (2026-12-22, owner 100/100): the Merchants' Gate (art miasto.brama-kupiecka v3), the gatehouse of every
     # city gate but the Rabbit Postern (Data/Kit "wall:gatetower")
     'city_gate_03': 'brama-kupiecka v3.glb',

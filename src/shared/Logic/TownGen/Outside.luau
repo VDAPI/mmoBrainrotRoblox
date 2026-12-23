@@ -208,37 +208,16 @@ local function windmill(w: any, ground: Ground): Build
 	return { name = "Windmill", bp = bp, at = { x = w.x, y = y0, z = w.z, rot = w.rot }, tag = "outside" }
 end
 
--- Thatched plank barn, its big doors facing local -Z. miasto R22 (art gospodarstwo v3): the kit slot "outside:barn", a
--- model in the city alone (the Meadows' barn is the farm model's, Data/WorldModels meadow_farm; other lands build theirs
--- as workshops of another size). `solid`: the walls and the roof collide, before the import and after it.
-Outside.BARN_FOOT = 2.6 -- the model's own footing under the threshold
-local function barn(x: number, z: number, rot: number, seed: number, ground: Ground, solid: boolean?): Build
+-- Thatched plank barn, its big doors facing local -Z.
+local function barn(x: number, z: number, rot: number, seed: number, ground: Ground): Build
 	local bp = Blueprint.new(seed)
 	local W, D = 18, 12
 	local lo, hi = Houses.groundRange(x, z, W, D, rot, ground)
 	local y0 = hi + 0.2
 	local planks = Palette.pick(bp.rng, Palette.planks)
 	local timber = Palette.timber[1]
-	local function body(sw: Palette.Swatch): Blueprint.Options
-		return if solid then o(sw, "shell", { q = true }) else s(sw)
-	end
-	local deep = y0 - lo + 1
-	if solid and deep > Outside.BARN_FOOT then
-		-- a slope falls away under the model's footing: the rubble under it stays
-		local under = deep - Outside.BARN_FOOT
-		bp:box(W + 0.4, under, D + 0.4, 0, -Outside.BARN_FOOT - under / 2, 0, body(Palette.rubble[1]))
-		deep = Outside.BARN_FOOT
-	end
-	bp:beginKit("outside:barn", 0, 0, 0, 1, "shell")
-	bp:box(W + 0.4, deep, D + 0.4, 0, -deep / 2, 0, body(Palette.rubble[1]))
-	bp:box(W, 8, D, 0, 4, 0, body(planks))
-	if solid then
-		-- the roof to stand on, just inside the thatch
-		for _, side in { -1, 1 } do
-			local thatch = body(Palette.thatch[1])
-			bp:add("wedge", W - 0.4, 8.5, 7.1, 0, 7.6 + 4.25, side * 3.55, 0, if side > 0 then 180 else 0, 0, thatch)
-		end
-	end
+	bp:box(W + 0.4, y0 - lo + 1, D + 0.4, 0, -(y0 - lo + 1) / 2, 0, s(Palette.rubble[1]))
+	bp:box(W, 8, D, 0, 4, 0, s(planks))
 	for _, c in { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } } do
 		bp:box(0.7, 8, 0.7, c[1] * W / 2, 4, c[2] * D / 2, s(timber, "detail"))
 	end
@@ -271,12 +250,10 @@ local function barn(x: number, z: number, rot: number, seed: number, ground: Gro
 		gable = planks,
 		timber = timber,
 	})
-	bp:endKit()
 	return { name = "Barn", bp = bp, at = { x = x, y = y0, z = z, rot = rot }, tag = "outside" }
 end
 
 -- Farmstead: cottage, barn, a fenced yard with haystacks, a cart, a well and a woodpile.
-Outside.BARN_Z = -2.3
 local function farm(f: any, i: number, ground: Ground, out: { Build })
 	local hx, hz = toWorld(f.x, f.z, f.rot, -10, 0)
 	local hbp, hat = Houses.build({
@@ -285,17 +262,15 @@ local function farm(f: any, i: number, ground: Ground, out: { Build })
 		style = "cottage",
 		x = hx,
 		z = hz,
-		-- miasto R22: a kit slot like the city's lots (the cottage's model near 1:1, 9.6 x 12)
-		w = 11,
-		d = 12.6,
+		w = 14,
+		d = 10,
 		rot = f.rot,
 		floors = if i % 2 == 0 then 2 else 1,
 		seed = 5100 + i,
-	}, ground, true)
+	}, ground)
 	table.insert(out, { name = "Farmhouse" .. i, bp = hbp, at = hat, tag = "outside" })
-	-- miasto R22: off the back fence, so that the ladder and the hay at the right gable stay in the yard
-	local bx, bz = toWorld(f.x, f.z, f.rot, 12, Outside.BARN_Z)
-	table.insert(out, barn(bx, bz, f.rot + 90, 5200 + i, ground, true))
+	local bx, bz = toWorld(f.x, f.z, f.rot, 12, 0)
+	table.insert(out, barn(bx, bz, f.rot + 90, 5200 + i, ground))
 	-- yard
 	local bp = Blueprint.new(5300 + i)
 	local y0 = ground(f.x, f.z)
@@ -312,15 +287,14 @@ local function farm(f: any, i: number, ground: Ground, out: { Build })
 			Parts.fence(bp, a[1], gy(a[1], a[2]), a[2], b[1], gy(b[1], b[2]), b[2], "rail")
 		end
 	end
-	-- miasto R22: the ricks, the cart and the tree round the barn's ramp, ladder and hay
-	Parts.haystack(bp, -5.2, gy(-5.2, -9.2), -9.2, 2.2, "shell")
-	Parts.haystack(bp, -5.2, gy(-5.2, 9), 9, 1.8, "shell")
-	Parts.cart(bp, 4.5, gy(4.5, 9), 9, bp.rng:float(-96, -84))
+	Parts.haystack(bp, 15, gy(15, -8), -8, 2.2, "shell")
+	Parts.haystack(bp, 15.5, gy(15.5, 7.5), 7.5, 1.8, "shell")
+	Parts.cart(bp, 3, gy(3, -7), -7, bp.rng:float(0, 360))
 	-- 2026-11-01: the well on the drawn ground (Logic/KitSeat; its spot, Logic/TownTerrain.propBases)
 	local wx, wz = toWorld(f.x, f.z, f.rot, 0, 6)
 	Props.well(bp, 0, KitSeat.seat(ground, wx, wz, KitSeat.WELL) - y0, 6, 20)
-	Parts.woodpile(bp, -10, gy(-10, 8.3), 8.3, 0, 5)
-	for _, p in { { -14, -9 }, { -15.5, 8.5 } } do
+	Parts.woodpile(bp, -10, gy(-10, 6.5), 6.5, 0, 5)
+	for _, p in { { -14, -9 }, { 8, 9 } } do
 		Parts.tree(bp, p[1], gy(p[1], p[2]), p[2], if i % 2 == 0 then "apple" else "oak", 1.1, "shell")
 	end
 	table.insert(

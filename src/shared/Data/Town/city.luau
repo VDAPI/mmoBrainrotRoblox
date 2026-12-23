@@ -890,7 +890,7 @@ local city: Types.City = {
 	-- the Forge's water wheel against the quay wall by the Water Gate (Logic/TownGen/Props waterWheel)
 	forgeWheel = { x = -145.5, z = -438.6, rot = 14, y = 5.5, r = 6.5 },
 	-- the mill race from the Forge's wall to the wheel (Logic/TownGen/Props forgeRace): a / b = { x, z, floor y }
-	forgeRace = { a = { -173.5, -433, 20.2 }, b = { -146.1, -436, 13.8 }, w = 2.3 },
+	forgeRace = { a = { -173.5, -433, 20.2 }, b = { -145.5, -438.6, 13.8 }, w = 2.6 },
 	-- NPC spots: x, z, facing (deg, same convention as rot). Ground y comes from TownTerrain.heightAt.
 	-- The NPCs of the whole Blender buildings come from the models (Data/Town applies Town/models).
 	npcs = {
@@ -7519,7 +7519,7 @@ local city: Types.City = {
 		windmill = { x = 420, z = -330, rot = 225 },
 		farms = {
 			{ x = 520, z = 250, rot = 200 },
-			{ x = -535, z = -250, rot = 40 },
+			{ x = -520, z = -250, rot = 40 },
 			{ x = 300, z = 500, rot = 180 },
 			{ x = -430, z = 420, rot = 135 },
 		},
