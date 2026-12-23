@@ -7,6 +7,7 @@
 -- (Logic/DuskwoodGen builds them); the layout draws the roads from here; Logic/AreaSpawns places the groups.
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east). Names are unique across all maps (/tparea).
@@ -31,7 +32,7 @@ local SITES: { [string]: Site } = {
 	-- Heart of the Forest
 	elderTree = { x = 150, z = 372, rot = 180 }, -- the Elder Tree in its hollow
 	-- Cultist Village
-	cultVillage = { x = 560, z = -560, rot = 220 }, -- centre of the palisade
+	cultVillage = { x = 554, z = -563, rot = 220 }, -- centre of the palisade
 	ritualCircle = { x = 596, z = -606, rot = 220 }, -- runestones and the altar with violet fire
 	cultHall = { x = 600, z = -528, rot = 51 }, -- long hall of the cult
 	serpentPond = { x = 436, z = -640, rot = 0 }, -- fenced pond of the serpents
@@ -41,7 +42,7 @@ local SITES: { [string]: Site } = {
 	-- shaped like a gallows)
 	wayShrine = { x = 398, z = -60, rot = 230 }, -- wayside shrine with a mossy figure and a lantern
 	-- Troll Swamp
-	trollVillage = { x = 702, z = 612, rot = 300 }, -- domed huts of logs, moss and bones on an island
+	trollVillage = { x = 690, z = 647, rot = 300 }, -- domed huts of logs, moss and bones on an island
 	sunkenTower = { x = 628, z = 580, rot = 20 }, -- half-sunk leaning watchtower
 	swampJetty = { x = 594, z = 506, rot = 180 }, -- jetty with a boat and a lantern (fishing)
 	stiltVillage = { x = 452, z = 586, rot = 90 }, -- abandoned village on stilts with walkways
@@ -54,7 +55,7 @@ local SITES: { [string]: Site } = {
 	batRoost = { x = 616, z = -40, rot = 270 }, -- overhang with bat nests in the wall
 	-- prepared: bat_cliffs
 	-- 2026-12-23 (prepared): Klify Nietoperzy (Data/WorldModels bat_cliffs): the bowl's middle, its arch to the south-west
-	batCliffs = { x = 738, z = -120, rot = 160 },
+	batCliffs = { x = 738, z = -146, rot = 160 },
 	-- prepared: bear_hollow
 	-- 2026-12-23 (prepared): Gawra Czarnych (Data/WorldModels bear_hollow): the gorge's blind end, open to the north-east
 	bearHollow = { x = -736, z = 742, rot = 301.5 },
@@ -141,16 +142,16 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("dw_waymark_1", 416, -202, 73), -- the road to the Cultist Village, east verge
 	free("dw_waymark_2", 440, -283, 73),
 	free("dw_waymark_3", 475, -380, 68),
-	-- before the two cages of the Cultist Village (R08: in the yard of the village's model between its gate and the
-	-- ritual circle, Logic/DuskwoodGen/Cult CAGES; each anchor 4.5 studs before its cage, the cage at its -Z)
-	free("dw_cage_1", SITES.cultVillage.x - 26.6, SITES.cultVillage.z + 32.9, 58.5),
-	free("dw_cage_2", SITES.cultVillage.x - 12.9, SITES.cultVillage.z + 29.6, 238.5),
+	-- before the two cages of the Cultist Village (2026-12-23: in the west yard of the village's model, off the plaza of
+	-- the enlarged one, Logic/DuskwoodGen/Cult CAGES; each anchor 4.5 studs before its cage, the cage at its -Z)
+	free("dw_cage_1", SITES.cultVillage.x - 54, SITES.cultVillage.z - 42.4, 58.5),
+	free("dw_cage_2", SITES.cultVillage.x - 41, SITES.cultVillage.z - 35.4, 238.5),
 	-- the Troll Swamp's reed shore is soft marsh; the traps stand on the nearest firm ground by the jetty, the prop
 	-- towards the water
 	free("dw_trap_1", 572, 502, 296),
 	free("dw_trap_2", 606, 500, 45),
 	-- R08: on the troll village model's island between the great cauldron and the giant's bones (Blender (6, -21))
-	{ id = "dw_troll_hoard", x = 704, z = 594.6, y = 1.5, rot = 11.3 },
+	{ id = "dw_troll_hoard", x = 683.5, z = 631.8, y = 1.5, rot = 11.3 },
 	anchor("dw_charm_1", "hangingTree", 0, -6, 2), -- under the hanging tree
 	free("dw_charm_2", 143, 104, 306), -- the path through the Witch Marsh, west verge
 	free("dw_charm_3", 203, 119, 345), -- north verge, before the ford
@@ -202,8 +203,9 @@ local STREAMS: { Types.Stream } = {
 	{
 		-- on the Blood Cliffs plateau to the lip of the black waterfall
 		id = "blackStreamHead",
-		-- (2026-12-23, prepared: from the plateau's north side, off the bat cliffs' model; 700,-176 / 664,-158 before)
-		points = { 672, -200, 650, -170, 618, -142 },
+		-- (2026-12-23, prepared: from the plateau's north side, off the bat cliffs' model; 700,-176 / 664,-158 before; along
+		-- the plateau's edge since the cliffs were enlarged)
+		points = { 658, -222, 638, -184, 618, -142 },
 		widths = { 3, 4, 5 },
 		bank = 3,
 		depth = 1.2,
@@ -279,10 +281,10 @@ local data: Types.MapAreas = {
 		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into Bear Hollow
 		-- prepared: bat_cliffs
 		-- 2026-12-23 (prepared): from the main road up to the bat cliffs' arch (Data/WorldModels bat_cliffs)
-		{ points = { 696, 0, 707, -35, 714, -54 }, width = 10, material = "Ground" },
+		{ points = { 696, 0, 707, -40, 713, -74 }, width = 10, material = "Ground" },
 		-- prepared: rotting_grove
 		-- 2026-12-23 (prepared): a narrow path from the Elder Tree's hollow to the rotting grove (rotting_grove)
-		{ points = { 22, 488, 60, 470, 150, 500, 188, 558 }, width = 6, material = "Ground" },
+		{ points = { 22, 488, 60, 470, 150, 500, 182, 535 }, width = 6, material = "Ground" },
 	},
 	lakes = {
 		{ x = 604, z = 566, r = 42 }, -- open water of the Troll Swamp (jetty, sunken tower)
@@ -311,16 +313,16 @@ local data: Types.MapAreas = {
 		-- R13: the Wolf Den's cave cliff (Data/WorldModels cave_cliff): its arc, its wings and the courtyard
 		{ x = SITES.wolfDen.x, z = SITES.wolfDen.z, r = 92 },
 		-- R09: the Haunted Ruins (Data/WorldModels haunted_ruins) round the manor's site: their walls and the crypt
-		{ x = SITES.manor.x, z = SITES.manor.z, r = 92 },
+		{ x = SITES.manor.x, z = SITES.manor.z, r = 101 },
 		{ x = SITES.cemetery.x, z = SITES.cemetery.z, r = 38 },
 		{ x = SITES.chapel.x, z = SITES.chapel.z, r = 24 },
 		{ x = SITES.familyCrypt.x, z = SITES.familyCrypt.z, r = 20 },
 		{ x = SITES.elderTree.x, z = SITES.elderTree.z, r = 40 },
-		{ x = SITES.cultVillage.x, z = SITES.cultVillage.z, r = 88 },
+		{ x = SITES.cultVillage.x, z = SITES.cultVillage.z, r = 138 },
 		{ x = SITES.serpentPond.x, z = SITES.serpentPond.z, r = 30 },
 		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 }, -- R12: inside the crossroads' circle below
 		{ x = 364, z = -30, r = 70 }, -- R12: the misty crossroads' bowl (Data/WorldModels misty_crossroads)
-		{ x = SITES.trollVillage.x, z = SITES.trollVillage.z, r = 74 }, -- R08: the village's model (Data/WorldModels)
+		{ x = 698, z = 662, r = 104 }, -- R08: the village's model (Data/WorldModels troll_village), its middle
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },
 		{ x = SITES.witchHut.x, z = SITES.witchHut.z, r = 34 },
@@ -328,11 +330,11 @@ local data: Types.MapAreas = {
 		{ x = SITES.cryptGate.x, z = SITES.cryptGate.z, r = 30 },
 		{ x = SITES.blackFall.x, z = SITES.blackFall.z, r = 26 },
 		-- prepared: bat_cliffs
-		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 87 }, -- 2026-12-23 (prepared): the bat cliffs' spires
+		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 96 }, -- 2026-12-23 (prepared): the bat cliffs' spires
 		-- prepared: bear_hollow
 		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 148 }, -- 2026-12-23 (prepared): the bears' gully
 		-- prepared: rotting_grove
-		{ x = SITES.rottingGrove.x, z = SITES.rottingGrove.z, r = 86 }, -- 2026-12-23 (prepared): the rotting grove
+		{ x = SITES.rottingGrove.x, z = SITES.rottingGrove.z, r = 116 }, -- 2026-12-23 (prepared): the rotting grove
 	},
 	caves = {
 		{ cave = "duskwood_den", x = -420, z = -745, rot = 180 },
@@ -425,7 +427,7 @@ local data: Types.MapAreas = {
 			rect = { 305, 180, 780, 780 },
 			groups = 7,
 			profile = "exp", -- S33: trolls and serpents in numbers
-			arrive = { x = 341, z = 192 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 363, z = 219 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.sunkenTower.x, z = SITES.sunkenTower.z },
 			decor = "bog",
 		},
@@ -458,21 +460,19 @@ local data: Types.MapAreas = {
 	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
 	spawnFrame = 1600,
 	lairs = {
-		{
-			id = "duskwood_hangedring", -- a clearing at the Heart's edge, above the Witch Marsh
+		-- 2026-12-23: in the rotting grove (Data/WorldModels rotting_grove camp.elite; at the Heart's edge, (258, 228), before)
+		WorldModels.hideout("duskwood", "rotting_grove", {
+			id = "duskwood_hangedring",
 			nameKey = "lair.duskwood_hangedring.name",
 			area = "duskwood_heart",
-			x = 258,
-			z = 228,
-			r = 18,
-			rot = 325,
+			rot = 15,
 			lv = { 30, 32 },
 			elite2 = "rotEnt",
 			guards = { "rotEnt", "ghoul" },
 			guardGroups = 2,
 			nodes = { "bush_nightshade", "vein_iron" },
 			theme = "gallows",
-		},
+		}),
 		{
 			id = "duskwood_drownedring", -- a dry islet between the Troll Swamp's pools
 			nameKey = "lair.duskwood_drownedring.name",
@@ -488,21 +488,19 @@ local data: Types.MapAreas = {
 			nodes = { "bush_moonpetal", "vein_iron", "bush_nightshade" },
 			theme = "gallows",
 		},
-		{
-			id = "duskwood_gallowsknoll", -- a knoll on the Blood Cliffs' plateau
+		-- 2026-12-23: in the bat cliffs' bowl (Data/WorldModels bat_cliffs camp.elite; on a knoll at (564, 50) before)
+		WorldModels.hideout("duskwood", "bat_cliffs", {
+			id = "duskwood_gallowsknoll",
 			nameKey = "lair.duskwood_gallowsknoll.name",
 			area = "duskwood_bloodcliffs",
-			x = 564,
-			z = 50,
-			r = 22,
-			rot = 0,
+			rot = 160,
 			lv = { 42, 44 },
 			elite2 = "bloodBat",
 			guards = { "bloodBat", "marshWitch" },
 			guardGroups = 2,
 			nodes = { "vein_silver", "bush_moonpetal" },
 			theme = "gallows",
-		},
+		}),
 	},
 }
 

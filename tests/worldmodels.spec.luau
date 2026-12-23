@@ -847,7 +847,7 @@ describe("World models: R08 monster camps", function()
 	end
 
 	-- What a monster or a player cannot walk through: a collision piece rising over 3 studs from under 7 (a floor, a
-	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under).
+	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under; an enlarged boardwalk: its `deck`).
 	local known: { [any]: { { { number } } } } = {}
 	local function obstacles(entry: any): { { { number } } }
 		if known[entry] then
@@ -856,7 +856,7 @@ describe("World models: R08 monster camps", function()
 		local out = {}
 		known[entry] = out
 		for _, piece in footprint(entry) do
-			if piece.z[2] > 3 and piece.z[1] < 7 then
+			if piece.z[2] > math.max(3, entry.placement.deck or 0) and piece.z[1] < 7 then
 				table.insert(out, piece.pts)
 			end
 		end
@@ -1041,7 +1041,15 @@ describe("World models: R08 monster camps", function()
 			local plaza = world(entry, camp.plaza[1][1], camp.plaza[1][2])
 			local gate = world(entry, camp.gate[1], camp.gate[2])
 			local door = world(entry, camp.door[1], camp.door[2])
-			expect(`{entry.placement.id} in {walkClear(plaza, gate, 1.5)}`).toBe(`{entry.placement.id} in true`)
+			-- (2026-12-23: the ruins' plaza lies in the courtyard's west half: straight in through their narrow gate, then
+			-- to it)
+			local bend = plaza
+			if entry.placement.id == "haunted_ruins" then
+				local x, z = WorldModels.artPoint(entry.place, 0, -36)
+				bend = { x, z }
+			end
+			expect(`{entry.placement.id} across {walkClear(plaza, bend, 1.5)}`).toBe(`{entry.placement.id} across true`)
+			expect(`{entry.placement.id} in {walkClear(bend, gate, 1.5)}`).toBe(`{entry.placement.id} in true`)
 			expect(`{entry.placement.id} out {walkClear(gate, door, 1.5)}`).toBe(`{entry.placement.id} out true`)
 			-- the door is outside the walls: further from the middle than every obstacle the walk passed
 			expect(clearance(door[1], door[2]) >= 3).toBe(true)
@@ -1200,7 +1208,11 @@ describe("World models: R08 monster camps", function()
 					local a = assert(Areas.anchorById(id), id)
 					expect(`{id} {clearance(a.x + ox, a.z + oz, entry) >= 2}`).toBe(`{id} true`)
 					-- inside the camp: nearer its middle than its walls reach
-					expect(math.sqrt((a.x + ox - entry.place.x) ^ 2 + (a.z + oz - entry.place.z) ^ 2) < 50).toBe(true)
+					-- (50 studs of the art: an enlarged camp's walls stand further out)
+					local reach = 50 * (entry.place.scale or 1)
+					expect(math.sqrt((a.x + ox - entry.place.x) ^ 2 + (a.z + oz - entry.place.z) ^ 2) < reach).toBe(
+						true
+					)
 				end
 				for _, name in check[4] do
 					local found = false
@@ -1432,11 +1444,12 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 	end)
 
 	it("keep the camp groups in the open plazas and every group out of the haven", function()
-		-- the plazas: the ruins' courtyard, the oasis's south field, the rocks' plaza A (WPISY)
-		for id, q in { haunted_ruins = { 0, -33 }, dead_oasis = { 5, -42 }, harpy_rocks = { 0, -38 } } do
+		-- the plazas: the ruins' courtyard (2026-12-23: its west half, the Elite has the east one), the oasis's south
+		-- field, the rocks' plaza A (WPISY)
+		for id, q in { haunted_ruins = { -26, -24 }, dead_oasis = { 5, -42 }, harpy_rocks = { 0, -38 } } do
 			local entry = byId[id]
 			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-			local x, z = WorldModels.point(entry.place, q[1], q[2])
+			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 				true

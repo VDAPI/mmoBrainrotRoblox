@@ -265,6 +265,15 @@ Goblinów (Łąki), Wioska Trolli (Trolle Bagno, na palach, kładka do grobli od
 i kręgiem rytualnym, Bór), Obóz Orków (płaskowyż obozu wojennego nad Krwawym Kręgiem, Pustkowia). Grupa obozu stoi
 na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), liczby grup bez zmian; totem goblinów
 i klatki kultystów osobnymi Buildami na podwórzach modeli.
+**Większe miejsca Boru (2026-12-23, wieksze/bor; zasady: `WIEKSZE-MIEJSCA.md`):**
+- Nawiedzone Ruiny 1,1 raza: zjawy w zachodniej części dziedzińca, Elita (Zjawa Mgieł) we wschodniej.
+- Wilcza Nora bez powiększenia (wylot modelu obejmuje korytarz jaskini o stałej szerokości 18): stado wilkołaków na
+  wschód od drogi, Elita (Wilkołak Krwawej Pełni) na zachód od niej, w wolnym kole r 18.
+- Wioska Trolli 1,45 raza, środek (698, 662): plac trolli na błocie wokół kładki wejściowej, Elita (Troll Starszy) na
+  błotnym brzegu pod zachodnią chatą. Grobla od północy kończy się przy (681, 576), wyspa na południowym zachodzie leży
+  przy (606, 716). „Krąg Topielców” zostaje na swojej wysepce: jego Elita II to wąż, a nie troll.
+- Osada Kultystów 1,58 raza, środek (554, -563): plac kultystów od bramy do ołtarza, Elita (Kapłan Mroku) na placyku wschodniej
+  uliczki. Obie klatki stoją teraz na zachodnim podwórzu (przedtem na placu), z nimi miejsca zadania „Klatki w osadzie”.
 **Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów
 na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
 sanktuarium i północny mur oporowy górnego tarasu, miejsce zadania `temple_colossus` między koszami zimnego ognia
@@ -389,6 +398,8 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   płaskim placu tylko w otwartym świecie. Nie zastępuje żadnej budowli (nawis z gniazdami przy (616, -40) zostaje);
   grupa nietoperzy stoi w niecce. Źródło Czarnego Strumienia przesunięte na (672, -200), nowa odnoga drogi od traktu
   (696, 0) do łuku bramy. Półka na wschodniej ścianie wchodzi rampami 9 / 18 / 27 na punkt widokowy.
+  2026-12-23: powiększone 1,1 raza i przesunięte na (738, -146); w głębi niecki stoi kryjówka Elity II „Szubieniczne
+  Wzgórze” (Krwawy Pan Nocy, przedtem przy (564, 50)), źródło strumienia od (658, -222).
 <!-- (end klify-nietoperzy) -->
 
 <!-- prepared: gawra-czarnych -->
@@ -405,6 +416,8 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   placu tylko w otwartym świecie. Nie zastępuje żadnej budowli; nory ghuli (też `GhoulBurrow_3`, cel zadania) i kratery
   zostają. Nowa wąska ścieżka (22, 488) → (60, 470) → (150, 500) → (188, 558) omija krater. Ziemne rampy na półki, dalej
   huby co ok. 3 studa zwykłym skokiem na wielki pniak i na drzewo po prawej. Staw żywicy tylko do oglądania.
+  2026-12-23: powiększony 1,35 raza; przed wielkim pniakiem stoi kryjówka Elity II „Krąg Wisielców” (Serce Zgnilizny,
+  przedtem przy (258, 228)).
 <!-- (end zgnily-gaj) -->
 
 <!-- prepared: gniazda-skorpionow -->

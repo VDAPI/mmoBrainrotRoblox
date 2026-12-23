@@ -530,17 +530,27 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "troll_village",
+		-- 2026-12-23 (owner: no room in the places): enlarged and moved south-west in the swamp, off the sunken tower and
+		-- the map's rim: the trolls' plaza on the mud round the entrance boardwalk, the Elite's circle on a mud bank under
+		-- the western hut
+		scale = 1.45,
+		-- the first step of the chief's porch, too high at this size: a bank of mud before it
+		fill = { { kind = "ramp", x = { -2.2, 1.6 }, y = { 5.6, 9.5 }, z = { 1, 2.8 }, base = 0 } },
 		model = "world_troll_village_01",
 		map = "duskwood",
 		role = "camp",
-		at = { x = 714, z = 614 }, -- the trolls' island in the Troll Swamp (site trollVillage), clear of the sunken tower
+		at = { x = 698, z = 662 }, -- the trolls' island in the Troll Swamp (site trollVillage), clear of the sunken tower
 		rot = 11.3, -- the boardwalk north, in line with the causeway from the islands (676, 420)
 		ground = { y = -1 }, -- the swamp's water (Data/Terrain/duskwood: the Troll Swamp), the huts on stilts
 		pads = {
 			-- the island's mud just under the model's plaza (top 1.2), the shore under the boardwalk's end (2.8)
 			{ x = -8, y = -8, rIn = 26, rOut = 36, h = 1.0, material = "Mud" },
 			{ x = 0, y = -57, rIn = 5, rOut = 10, h = 1.8, material = "Mud" },
+			-- the mud between the island and the shore a step under the boardwalk's logs (2.8), the bank west of it
+			{ x = 0, y = -37, rIn = 15, rOut = 21, h = 1.9, material = "Mud" },
+			{ x = -32, y = -47, rIn = 15, rOut = 23, h = 1.0, material = "Mud" },
 		},
+		deck = 4.1, -- the entrance boardwalk and the first logs of its two branches: walked floors
 		clear = 62,
 		persistent = false,
 		replacesBuilds = { "trollVillage" },
@@ -548,23 +558,28 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "duskwood_swamp",
 			kind = "swampTroll",
-			plaza = { { -6, -24, 7 } },
+			plaza = { { -0.5, -37.6, 16.5 } },
 			gate = { 0, -50 },
 			door = { 0, -60 },
+			elite = { x = -31.8, y = -45.2, r = 12.9, variant = "elite" },
 		},
 	},
 	{
 		id = "cult_village",
+		-- 2026-12-23 (owner: no room in the places): enlarged: the yard between the gate and the altar the cultists' plaza,
+		-- the eastern lane's square between the huts the Elite's circle; 7 studs west of its first place, the eastern banks' feet
+		-- drawn in (pads: rOut 69, 10, 9.5, 6.5, 5), so the gorge road beside it stays clear
+		scale = 1.58,
 		model = "world_cult_village_01",
 		map = "duskwood",
 		role = "camp",
-		at = { x = 560, z = -560 }, -- the old palisade's middle: the hall and the ritual circle inside its walls
+		at = { x = 554, z = -563 }, -- the old palisade's middle: the hall and the ritual circle inside its walls
 		rot = 148.5, -- the gate towards the end of the village road (500, -462)
 		ground = { samples = { { 0, -25 }, { -40, -10 }, { 40, -10 }, { 0, 7 }, { 0, -50 } }, sink = 0.2 },
 		-- the clearing just under the model's own ground (its edges sink 1.2 under it), and under the rise of that ground
 		-- towards the barrow at the back (2 .. 6 over the clearing: its meshes do not collide, players waded in the grass)
 		pads = {
-			{ x = 0, y = 0, rIn = 50, rOut = 72, h = -0.4, material = "Ground" },
+			{ x = 0, y = 0, rIn = 50, rOut = 69, h = -0.4, material = "Ground" },
 			{ x = -26, y = 24, rIn = 7, rOut = 12, h = 1.5, material = "Ground" },
 			{ x = 24, y = 25, rIn = 7, rOut = 12, h = 1.6, material = "Ground" },
 			{ x = -34, y = 54, rIn = 8, rOut = 16, h = 4.6, material = "Ground" },
@@ -575,17 +590,17 @@ local PLACEMENTS: { Placement } = {
 			{ x = -58, y = 46, rIn = 7, rOut = 14, h = 4.8, material = "Ground" },
 			{ x = 28, y = 40, rIn = 8, rOut = 14, h = 2.1, material = "Ground" },
 			{ x = 46, y = 34, rIn = 12, rOut = 20, h = 2.4, material = "Ground" },
-			{ x = 58, y = 44, rIn = 7, rOut = 14, h = 4.4, material = "Ground" },
+			{ x = 58, y = 44, rIn = 7, rOut = 10, h = 4.4, material = "Ground" },
 			-- 2026-12-23: fitted to the ground mesh itself (tools/world_audit_mesh.py: players waded 1 .. 4 studs deep along the
 			-- crater's rim and round the ritual circle); every pad stays under the mesh, so nothing new shows through it
 			{ x = 54, y = 52, rIn = 9, rOut = 13, h = 5.3, material = "Ground" },
 			{ x = -45, y = 57, rIn = 7, rOut = 15, h = 5.9, material = "Ground" },
-			{ x = 66, y = 31, rIn = 7, rOut = 15, h = 4.2, material = "Ground" },
+			{ x = 66, y = 31, rIn = 7, rOut = 9.5, h = 4.2, material = "Ground" },
 			{ x = -62, y = 43, rIn = 8, rOut = 12, h = 5.2, material = "Ground" },
 			{ x = 24, y = 50, rIn = 7, rOut = 11, h = 2.9, material = "Ground" },
 			{ x = -25, y = 53, rIn = 1, rOut = 17, h = 4.6, material = "Ground" },
 			{ x = -67, y = 28, rIn = 1, rOut = 13, h = 3.7, material = "Ground" },
-			{ x = 62, y = 44, rIn = 7, rOut = 11, h = 5.6, material = "Ground" },
+			{ x = 62, y = 44, rIn = 4, rOut = 6.5, h = 5.6, material = "Ground" },
 			{ x = 2, y = 12, rIn = 16, rOut = 23, h = 0.2, material = "Ground" },
 			{ x = -58, y = 51, rIn = 6, rOut = 10, h = 6.3, material = "Ground" },
 			{ x = 39, y = 11, rIn = 4, rOut = 18, h = 0.5, material = "Ground" },
@@ -598,7 +613,7 @@ local PLACEMENTS: { Placement } = {
 			{ x = -34, y = 55, rIn = 1, rOut = 6, h = 5.9, material = "Ground" },
 			{ x = -41, y = 27, rIn = 1, rOut = 10, h = 3.4, material = "Ground" },
 			{ x = 27, y = 56, rIn = 1, rOut = 7, h = 3.7, material = "Ground" },
-			{ x = 62, y = 50, rIn = 4, rOut = 8, h = 5.9, material = "Ground" },
+			{ x = 62, y = 50, rIn = 3, rOut = 5, h = 5.9, material = "Ground" },
 			{ x = 35, y = 27, rIn = 4, rOut = 13, h = 2.4, material = "Ground" },
 			{ x = -65, y = 48, rIn = 2, rOut = 7, h = 6.1, material = "Ground" },
 		},
@@ -610,9 +625,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "duskwood_cultvillage",
 			kind = "darkCultist",
-			plaza = { { -2, -18, 9 } },
+			plaza = { { 0, -24, 16.4 } },
 			gate = { 1.5, -52.5 },
 			door = { 1.5, -68 },
+			elite = { x = 37.9, y = 6.7, r = 11.42, variant = "elite" },
 		},
 	},
 	{
@@ -640,6 +656,9 @@ local PLACEMENTS: { Placement } = {
 	-- R09: the haunted ruins, the dead oasis and the harpies' rocks (role "camp"), the fisher's haven
 	{
 		id = "haunted_ruins",
+		-- 2026-12-23 (owner: no room in the places): a little larger: the wraiths' plaza in the courtyard's west half, the
+		-- Elite's circle in the east one
+		scale = 1.1,
 		model = "world_haunted_ruins_01",
 		map = "duskwood",
 		role = "camp",
@@ -661,9 +680,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "duskwood_ruins",
 			kind = "forestWraith",
-			plaza = { { 0, -33, 9 } },
+			plaza = { { -26, -24, 21.8 } },
 			gate = { 0, -50 },
 			door = { 0, -64 },
+			elite = { x = 15, y = -29.5, r = 16.7, variant = "elite" },
 		},
 	},
 	{
@@ -1215,9 +1235,12 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "duskwood_werethicket",
 		kind = "werewolf",
-		plaza = { { 0, -40, 16 } }, -- the courtyard's open middle
+		-- 2026-12-23 (owner: no room in the places): the model keeps the art's size (its mouth holds the den's walk-in
+		-- passage, 18 wide whatever the model: Data/CaveTunnels), the pack east of the road, the Elite's circle west of it
+		plaza = { { 17, -25, 16 } },
 		gate = { 0, -62 },
 		door = { 0, -80 },
+		elite = { x = -14, y = -45, r = 18, variant = "elite" },
 	},
 })
 
@@ -1666,10 +1689,13 @@ table.insert(PLACEMENTS, {
 GEO.world_bat_cliffs_01 = require("@self/Models/world_bat_cliffs_01") :: any
 table.insert(PLACEMENTS, {
 	id = "bat_cliffs",
+	-- 2026-12-23 (owner: no room in the places): a little larger, so the bowl holds the bats' plaza by the arch and the
+	-- Elite II's circle behind it (Data/Areas/duskwood lairs); 26 studs north of its first place, off the Crypt's mouth
+	scale = 1.1,
 	model = "world_bat_cliffs_01",
 	map = "duskwood",
 	role = "camp",
-	at = { x = 738, z = -120 },
+	at = { x = 738, z = -146 },
 	rot = 160,
 	-- on the plateau's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
@@ -1680,9 +1706,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "duskwood_bloodcliffs",
 		kind = "bloodBat",
-		plaza = { { 0, -6, 16 } },
+		plaza = { { 2, -24.4, 21.4 } },
 		gate = { 0, -46 },
 		door = { 0, -66 },
+		elite = { x = 5, y = 13.5, r = 16.5, variant = "elite2" },
 	},
 })
 -- (end klify-nietoperzy)
@@ -1731,6 +1758,9 @@ table.insert(PLACEMENTS, {
 GEO.world_rotting_grove_01 = require("@self/Models/world_rotting_grove_01") :: any
 table.insert(PLACEMENTS, {
 	id = "rotting_grove",
+	-- 2026-12-23 (owner: no room in the places): enlarged: the grove's plaza by the arches, the Elite II's circle before
+	-- the great stump (Data/Areas/duskwood lairs)
+	scale = 1.35,
 	model = "world_rotting_grove_01",
 	map = "duskwood",
 	role = "camp",
@@ -1745,9 +1775,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "duskwood_heart",
 		kind = "rotEnt",
-		plaza = { { 0, -19, 14 } },
+		plaza = { { 0, -25, 18.4 } },
 		gate = { 0, -46 },
 		door = { 0, -66 },
+		elite = { x = 1, y = 8.6, r = 14.4, variant = "elite2" },
 	},
 })
 -- (end zgnily-gaj)
