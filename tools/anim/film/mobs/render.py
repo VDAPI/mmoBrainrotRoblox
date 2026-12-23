@@ -158,6 +158,7 @@ def setup(size):
         m.node_tree.nodes.active = nd
         me.materials.append(m)
     me.polygons.foreach_set("material_index", mats)
+    me.uv_layers.new()
     g = bpy.data.objects.new("ground", me)
     bpy.context.collection.objects.link(g)
     return cam, g
