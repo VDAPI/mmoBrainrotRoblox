@@ -1456,6 +1456,8 @@ table.insert(PLACEMENTS, {
 		plaza = { { 4, -12, 14 } },
 		gate = { 5, -44 },
 		door = { 4, -66 },
+		-- (2026-12-23: not enlarged, the Moss Cave's mouth stands in it; the Elite by the brook, off the road to the cave)
+		elite = { x = -11, y = -44, r = 18, variant = "elite" },
 	},
 })
 -- (end matecznik-niedzwiedzi)
