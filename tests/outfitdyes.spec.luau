@@ -99,9 +99,9 @@ describe("dyes on body B outfits", function()
 	end)
 
 	it("tells the dyes that hardly show on an outfit", function()
-		local navy = Cosmetics.get("dye_s2_navy") :: any
+		local bloodmoon = Cosmetics.get("dye_s2_bloodmoon") :: any
 		local crimson = Cosmetics.get("dye_crimson") :: any
-		expect(OutfitDye.same("lowca_nocy", navy.dye)).toBe(true)
+		expect(OutfitDye.same("zelazny_lord", bloodmoon.dye)).toBe(true)
 		expect(OutfitDye.same("szlachcic", crimson.dye)).toBe(false)
 		expect(OutfitDye.same(nil, crimson.dye)).toBe(false)
 		-- a dye that shows nothing is the exception on every outfit

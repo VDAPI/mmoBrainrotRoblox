@@ -35,14 +35,19 @@ FOLD = 1.22  # a fold's shade to this power: a fold is 15-20 % deeper than paint
 RIM, RIM_PX = 0.34, 3.0  # the cloth beside embroidery, trims and metal is darker: they stand out on a dye of their hue
 DEPTH = 1.5  # a dye over the bleached cloth: 1 / LEVEL would give its swatch in full, less leaves it dyed cloth
 SOFT = 0.12  # how much of the dye's purity the cloth takes away
-HEM, DUST = 0.35, "#83765F"  # the dye in a dusty hem and the dust's colour (`dust`)
+HEM, DUST = 0.40, "#83765F"  # the dye left in a dusty hem and the dust's colour (`dust`)
+EDGE = 0.05  # bare dust only on this much of the cloth, at its very edge
 HUE = 0.30  # how much of the cloth's own hue changes (dirt, faded edges) stays under the dye
 ALPHA_MIN = 2  # never 0: tools and uploads drop the colour of fully transparent texels (1 % of a tint is not seen)
 
 # A second cloth of the outfit in the same dye, `parts`: its layers, its hue in the atlas (`seed`, `near`), its mean light
 # next to the main cloth's (`level`, linear) and how much of the dye it takes (`hold`; the rest stays its own colour).
 # own: atlas boxes of a painted mask that are a second cloth (the hose), with their level.
-# dust: the atlas box of the dusty hem: the dye fades to HEM of itself over the whole height of the dust.
+# dust: the atlas box of the dusty hem and the row its cloth begins at: the dye fades to HEM of itself, bare dust is
+#   only the last EDGE of the cloth.
+# calm: how much of the contrast of stains and blotches is kept (a pale dye shows them more than the dark cloth did).
+# outline: atlas box of an emblem, the hue of the thread round it and how light it stays; where it has no thread the cloth
+#   beside it gets that shade, so its whole edge reads on a pale dye.
 # fold: FOLD of an outfit whose folds are painted nearly black already.
 # skip: atlas boxes (x0, y0, x1, y1) of embroidery in the cloth's own hue. seed: the cloth's hue in the atlas; near: how far from it (chromaticity) a texel still is the cloth
 OUTFITS = {
@@ -53,21 +58,22 @@ OUTFITS = {
     "rycerz_zmierzchu": {"seed": "#18244C", "layers": ["L2_Tabard", "L5_Peleryna"]},
     "mag_szronu": {"seed": "#3E2850", "layers": ["L2_Szata", "L3_Plaszcz"]},
     "zakon_lampy": {"seed": "#6A6850", "layers": ["L3_Komza", "L1_Przeszywanica"], "near": 0.05},
-    "lowca_nocy": {"seed": "#2A3248", "layers": ["Peleryna"],
-                   "parts": [{"layer": "Kaftan", "seed": "#3C2C4A", "near": 0.1, "level": 0.5}]},
+    "lowca_nocy": {"seed": "#2A3248", "layers": ["Peleryna"], "skip": [(0, 992, 462, 1024)],
+                   "parts": [{"layer": "Kaftan", "seed": "#3C2C4A", "near": 0.1, "level": 0.5}],
+                   "calm": 0.5, "outline": ((180, 790, 265, 870), "#9A4A3C", 0.7)},
     "najemnik_polnocy": {"seed": "#7A3024", "layers": ["L1_Spodnia", "L3_Plaszcz"], "skip": [(205, 215, 475, 545)]},
     "popielny_arcymag": {"seed": "#484240", "layers": ["L2_Szata", "L3_Plaszcz"], "near": 0.05},
     "wyrocznia": {"seed": "#1E5C5C", "layers": ["L2_Szata", "L3_Szal"]},
     "wydmowy_biegacz": {"seed": "#B07C34", "layers": ["Zawoj", "Szarfy"], "near": 0.06,
-                        "parts": [{"layer": "Kaftan", "seed": "#C8B084", "near": 0.07, "level": 0.8, "hold": 0.75}]},
+                        "parts": [{"layer": "Kaftan", "seed": "#C8B084", "near": 0.07, "level": 1.0}]},
     "zelazny_lord": {"seed": "#641824", "layers": ["L2_Szata", "L5_Peleryna"], "near": 0.16, "fold": 0.62},
     "uczen_akademii": {"seed": "#601C34", "layers": ["L2_Szata", "L3_Plaszcz"]},
     "tropiciel": {"seed": "#4C5830", "layers": ["Kaftan", "Peleryna"], "near": 0.07},
     "pielgrzym": {"seed": "#54422E", "layers": ["L2_Habit", "L6_Kaptur"], "near": 0.05},
     "mieszczanin": {"mask": 0},
     "szlachcic": {"mask": 0, "own": [([(620, 420, 985, 482), (337, 786, 555, 940)], 0.36)]},
-    "wedrowiec": {"mask": 0, "dust": (368, 455, 812, 568)},
-    "zimowe_swieto": {"mask": 0, "parts": [{"layer": "L2_Kaftan", "seed": "#2C4C60", "near": 0.1, "level": 0.4}]},
+    "wedrowiec": {"mask": 0, "dust": (368, 455, 812, 568, 340)},
+    "zimowe_swieto": {"mask": 0},  # the wrap only: with the quilted coat under it in the same dye they were one mass
 }
 ORDER = list(OUTFITS)
 
@@ -186,11 +192,33 @@ def cloths(oid, src, c):
     return [k for k in out if (k[0] > 0.6).sum() > 400], uv_area(objs, names, 1)
 
 
-def bleach(c, m, level, fold=FOLD):
+def calmed(y, m, keep):
+    """The shade `y` with the stains (blots of 4-45 texels) at `keep` of their contrast; weave, folds' lines, seams and
+    the broad shade stay."""
+    k = np.clip(m, 0, 1)
+
+    def soft(v, r):
+        def g(a):  # a box blur twice each way, in floats: 8 bits would band
+            for axis in (0, 1, 0, 1):
+                a = np.moveaxis(a, axis, 0)
+                total = np.pad(a, ((r + 1, r), (0, 0)), "edge").cumsum(0)
+                a = np.moveaxis((total[2 * r + 1 :] - total[: -2 * r - 1]) / (2 * r + 1), 0, axis)
+            return a
+
+        return g(v * k) / np.maximum(g(k), 1e-3)
+
+    v = np.log(np.maximum(y, 0.02))
+    fine, broad = soft(v, 2), soft(v, 45)
+    return np.exp(v - (1 - keep) * (fine - broad))
+
+
+def bleach(c, m, level, fold=FOLD, calm=1.0):
     """The cloth without its hue: its shade over its mean, with HUE of its own hue changes, at LEVEL * level."""
     w = m > 0.6
     mean = np.average(c[w], axis=0, weights=m[w])
     y = lum(c) / lum(mean)
+    if calm < 1:
+        y = calmed(y, m, calm)
     y = np.where(y < 1, np.maximum(y, 0) ** fold, y)
     y = y / np.average(y[w], weights=m[w])
     tone = (c + 0.01) / (mean + 0.01)
@@ -202,33 +230,51 @@ def bleach(c, m, level, fold=FOLD):
 
 
 def dusty(c, dyed, m, oid, src):
-    """(texels, alpha) of a coat whose hem is full of dust: the dye gives way to dust over the dust's whole height, and
-    the dust itself takes HEM of it. The dust loses the coat's old hue."""
-    x0, y0, x1, y1 = OUTFITS[oid]["dust"]
+    """(texels, mask, share of the tint) of a coat whose hem is full of dust: the dye gives way to dust until HEM of it
+    is left, and bare dust is only the last EDGE of the cloth. The dust loses the coat's old hue."""
+    x0, y0, x1, y1, top = OUTFITS[oid]["dust"]
     raw = image(os.path.join(src, f"{oid}_maska.png"))[..., 0]
     solid = Image.fromarray(((raw < 0.08) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
     hole = np.asarray(solid.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.MaxFilter(11))) / 255.0  # patches and trims, not dark specks
-    down = np.clip((np.arange(SIZE) - y0) / (y1 - y0), 0, 1)[:, None]
+    rows = np.arange(SIZE)[:, None]
+    down = np.clip((rows - y0) / (y1 - y0), 0, 1)
     q = np.clip(1.15 * down + 0.5 * (blur(np.where(hole > 0, 0.4, 1 - raw), 7) - 0.4) * np.sin(math.pi * down), 0, 1)
-    q = q * q * (3 - 2 * q)
+    q = q * q * (3 - 2 * q) * (1 - HEM)
+    edge = np.clip((rows - (y1 - 2 * EDGE * (y1 - top))) / (2 * EDGE * (y1 - top)), 0, 1)
+    q = q + (1 - q) * edge * edge * (3 - 2 * edge)
     box = np.zeros((SIZE, SIZE))
     box[y0:y1, x0:x1] = 1
     q, on = q * box, np.where(box > 0, np.maximum(m, (1 - hole) * (raw > 0.02)), m)
     w = (box > 0) & (on > 0.6)
     y = lum(c) / np.average(lum(c)[w])
     dust = hex_lin(DUST) * np.clip(y, 0.3, 1.7)[..., None]
-    return dyed * (1 - q[..., None]) + dust * q[..., None], on, 1 - (1 - HEM) * q
+    out = dyed * (1 - q[..., None]) + dust * q[..., None]
+    # one texel holds both the dust and the dyed cloth: it goes to the dust's hue early, or the dust reads cold and grey
+    warm, y = np.clip(q * 1.5, 0, 1)[..., None], lum(out)[..., None]
+    out = out * (1 - warm) + y * dust / np.maximum(lum(dust)[..., None], 1e-6) * warm
+    # the tint multiplies the whole texel: its share is the dyed cloth's part of the light, so the dust is not tinted
+    return out, on, lum(dyed) * (1 - q) / np.maximum(lum(out), 1e-6)
 
 
 def dye_map(oid, src):
     c = lin(image(os.path.join(src, f"{oid}_atlas.png")))
     cfg = OUTFITS[oid]
     found, used = cloths(oid, src, c)
+    if "outline" in cfg:
+        (x0, y0, x1, y1), thread, light = cfg["outline"]
+        part = c[y0:y1, x0:x1]
+        near = np.linalg.norm(chroma(part) - chroma(hex_lin(thread)), axis=-1)
+        part *= (1 - (1 - light ** 2.2) * np.clip((0.2 - near) / 0.08, 0, 1))[..., None]
     out, total, alpha = c.copy(), np.zeros((SIZE, SIZE)), np.zeros((SIZE, SIZE))
     for m, level, hold in found:
-        dyed, part = bleach(c, m, level, cfg.get("fold", FOLD)), np.full((SIZE, SIZE), hold)
+        dyed, part = bleach(c, m, level, cfg.get("fold", FOLD), cfg.get("calm", 1.0)), np.full((SIZE, SIZE), hold)
         if "dust" in cfg:
             dyed, m, part = dusty(c, dyed, m, oid, src)
+        if "outline" in cfg:
+            (x0, y0, x1, y1), _, light = cfg["outline"]
+            around = np.zeros((SIZE, SIZE))
+            around[y0:y1, x0:x1] = np.clip(blur(1 - m, 1.2)[y0:y1, x0:x1] * 3, 0, 1)
+            dyed = dyed * (1 - (1 - light**2.2) * around)[..., None]
         beside = blur(np.where(used, 1 - m, 0), RIM_PX)
         dyed = dyed * (1 - RIM * np.clip(beside * 2, 0, 1))[..., None]
         # half-covered texels (a seam, a soft edge): the tint reaches them by m, their light comes from both

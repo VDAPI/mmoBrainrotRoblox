@@ -8513,3 +8513,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Święto (pikowany kaftan), Wydmowy Biegacz (kaftan, 75% barwy), Żelazny Lord (cała szata i spód peleryny).
 - Kółka barw przy podglądzie są na półce strojów: klik przymierza barwnik i pokazuje jego kartę. Reguły kupna i zakładania te same
   co na półce barwników (liczy się strój noszony, serwer bez zmian).
+- 2026-12-23 barwniki na strojach B, v3 (krytyk 3,8): turban i kaftan Wydmowego Biegacza biorą barwę w całości i w tej samej
+  jasności. Zimowe Święto barwi tylko narzutę, pikowany płaszcz zostaje niebieski (farbowany ciemniej zlewał się albo szarzał).
+  Łowca Nocy: plamy na pelerynie mają połowę kontrastu, księżyc ma ciemniejszy obrys dookoła, granatowy szlak bez barwy.
+  Wędrowiec: w kurzu zostaje 40% barwy, czysty kurz tylko na ostatnich 5% materiału.
+- `BODY_B_DYES`: jaśniejsze Zaćmienie, Gwiezdny Blask i Złoto. Granat Nocy to `#101C4E` zamiast zamówionego `#1C2C5E`, bo ten leży za
+  blisko Lazuru (9,5) i Zmierzchu (10,3) przy progu 12.
+- Barwnik pokazuje się w kolorze stroju: na ciele B `bodyB`, poza tym `main` (`BodyB.dyeColor`; sklepy przez `UI/DyeLook` pytają o
+  noszony strój, garderoba o pokazany). Obrazek barwnika to butelka w kolorze `main`, więc na ciele B zastępuje go krążek barwy.

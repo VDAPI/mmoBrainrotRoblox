@@ -48,9 +48,9 @@ export type Ctx = {
 export type CardSpec = {
 	order: number,
 	glyph: string, -- today's glyph (fallback of the picture)
-	art: string?, -- S119: interface picture key (Logic/UiArt)
+	art: UsedAs<string?>?, -- S119: interface picture key (Logic/UiArt)
 	item: Items.ItemDef?, -- an item picture instead (S118 ItemIcon)
-	tileColor: Color3?, -- cosmetics: the tile in the cosmetic's colour
+	tileColor: UsedAs<Color3>?, -- cosmetics: the tile in the cosmetic's colour
 	title: UsedAs<string>,
 	subtitle: UsedAs<string>?, -- nil: the title only (2026-10-21: the currency packs)
 	info: UsedAs<string>?, -- 2026-10-21: the full description behind an "i" after the title
@@ -93,7 +93,7 @@ local function tile(scope: Scope, spec: CardSpec): Instance
 		Size = UDim2.fromOffset(TILE, TILE),
 		BackgroundColor3 = spec.tileColor or Theme.Paper.Surface,
 		Text = scope:Computed(function(use): string
-			return if UiArtState.ready(use, art) then "" else spec.glyph
+			return if UiArtState.ready(use, use(art)) then "" else spec.glyph
 		end),
 		TextScaled = true,
 		FontFace = Theme.Fonts.BodyBold,

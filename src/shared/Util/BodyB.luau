@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local BodyLooks = require("../Data/BodyLooks")
+local OutfitDye = require("../Logic/OutfitDye")
 local OutfitDyes = require("../Data/OutfitDyes")
 local OutfitsB = require("../Data/OutfitsB")
 
@@ -164,11 +165,18 @@ function BodyB.dyeMap(outfit: string?): SurfaceAppearance?
 	return if map and map:IsA("SurfaceAppearance") then map else nil
 end
 
--- Whether a dye shows on a look (the wardrobe, CosmeticService.DyeRefusal): a body B outfit takes dyes once its dye map
--- is in the place. Until the outfit itself is there its kit stands in, and a kit takes every dye (as does a look
--- without a body B outfit).
+-- Whether a look takes a dye: asked before one is bought or put on (CosmeticService.DyeRefusal) and by the wardrobe (the
+-- discs beside the figure, the dye's card, the line of what is tried on). Only a body B outfit that is worn as such and
+-- has no dye map in the place refuses; a look of the kits takes every dye, and so does the kit that stands in for an
+-- outfit whose models are not in the place yet.
 function BodyB.takesDye(outfit: string?): boolean
 	return not BodyB.ready(outfit) or BodyB.dyeMap(outfit) ~= nil
+end
+
+-- The colour (hex) a dye (Data/Cosmetics `dye`) has on a look: its own on a body B outfit drawn as such, its main colour
+-- on a kit, on the kit that stands in for an outfit and without an outfit.
+function BodyB.dyeColor(outfit: string?, dye: { main: string, bodyB: string? }): string
+	return if BodyB.ready(outfit) then OutfitDye.colorOf(dye) else dye.main
 end
 
 -- Dyes the pieces of a body B outfit (a layer's Handle, a rigid piece): their painted look gives way to the dye map in
