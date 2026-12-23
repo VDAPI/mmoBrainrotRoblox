@@ -81,6 +81,12 @@ function BossMechanics.breakSeconds(breakPct: number, maxHp: number, dps: number
 	return breakPct * maxHp / math.max(1e-9, dps)
 end
 
+-- The ground points an attack's areas go to: `self` = the caster's own spot (exactly one area, whoever is around),
+-- every other target = the positions of the chosen fighters.
+function BossMechanics.aimPoints<P>(target: string, own: P, positions: { P }): { P }
+	return if target == "self" then { own } else positions
+end
+
 -- Whether an attack is a big blow to dodge (a mechanic never is: it is played, not dodged).
 function BossMechanics.isAvoidable(attack: Attack): boolean
 	return attack.avoid == true and attack.mechanic == nil
