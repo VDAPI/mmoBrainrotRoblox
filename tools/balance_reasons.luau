@@ -287,7 +287,12 @@ local M = {
 		["Data/MonsterClips/*"] = "generowane", -- W26: bone clips sampled from the imported models
 		["Data/BipedClips/*"] = "generowane", -- template animation: mocap baked by tools/anim/bake_biped.py
 		["Data/BipedStyles"] = "wygląd", -- template animation: poses and timelines of the biped styles
+		["Data/GrimrokStyle"] = "wygląd", -- template animation: the boss Grimrok's poses and timelines
+		["Data/MorvaneStyle"] = "wygląd", -- template animation: the boss Morvane's poses and timelines
+		["Data/VaelgrathStyle"] = "wygląd", -- template animation: the boss Vaelgrath's poses and timelines
+		["Data/HrimvaldStyle"] = "wygląd", -- template animation: the boss Hrimvald's poses and timelines
 		["Data/BossStyles"] = "wygląd", -- template animation: the bosses' keyed actions on the biped template
+		["Data/AzgorStyle"] = "wygląd", -- template animation: the boss Azgor's poses and timelines
 		["Data/BipedRigs"] = "wygląd", -- template animation: bone maps of the bipeds the name rules miss
 		["Data/QuadStyles"] = "wygląd", -- template animation: gaits and keyed actions of the quadrupeds
 		["Data/QuadRigs"] = "wygląd", -- template animation: bone roles of the quadruped models
@@ -462,6 +467,10 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A2: 1.4 -> 0.7, solo only: a damage build alone (berserker at the boss level, x0.75 uptime) breaks the Requiem / Absolute Zero in ~3.8-4.1 s of 4.5, the weak solo farming builds still need more level; before only the boss Mage could. HP and damage solo unchanged (tools/diag/boss_solo_diag.luau)",
 			},
 		},
 		["Bosses:FEW[2].channel"] = {
@@ -5539,6 +5548,10 @@ local M = {
 			{
 				session = "S134",
 				why = "10 -> 8 for every party (was 10 + 2 per extra player): a party of 3 loses <= 0.91 HP per member per wave (<= 1.10), a lone player does not survive a wave on equal gear (S134 A2)",
+			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: phase 3 is no second identical shield wave: two war drums call scouts every 8 s until silenced: 2 a call solo, 4 for a party (old wave 4 / 8 behind a shield)",
 			},
 		},
 		["Bosses:byId.morvane.summons[1].count"] = {
@@ -10831,11 +10844,27 @@ local M = {
 				session = "2026-12-15",
 				why = "audyt-lochy Azgor P3: the Chains (three golden runes, 6 s window, 8 s bound, +25 % damage taken, every 30 s for 15 s)",
 			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A1: the rune circle moved from the script (22) and gets a limit of 30 studs in phase 3 (45 before: ~140 studs of running in 6 s, impossible solo)",
+			},
+		},
+		["BossTuning:thorn*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A7: the reach of the Thorn's prompt (30, only on the client before) is checked by the server too, 8 studs of slack for the way since the key",
+			},
 		},
 		["BossTuning:hazards.vaelgrath.flightBreath"] = {
 			{
 				session = "2026-12-15",
 				why = "audyt-lochy Vaelgrath P3: the flight's breath pass (a line to step out of), like the tail swipe's blow",
+			},
+		},
+		["BossTuning:braziers*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B2: 2 of the 4 braziers burn, every 10 s the older one goes out (3 s of flicker) and the next flares: one run of ~46 studs (~3 s, two chill marks at most) every 20 s instead of standing by one fire to the end",
 			},
 		},
 		["BossTuning:hazards.vaelgrath.landing"] = {
@@ -11150,6 +11179,40 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo, 4 goblins (8 from two: the pair keeps the 6-8 min goal)",
+			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: phase 3 is no second identical shield wave: two war drums call scouts every 8 s until silenced: 2 a call solo, 4 for a party (old wave 4 / 8 behind a shield)",
+			},
+		},
+		["Bosses:byId.grimrok.summons[2].every"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: phase 3 is no second identical shield wave: two war drums call scouts every 8 s until silenced: 2 a call solo, 4 for a party (old wave 4 / 8 behind a shield)",
+			},
+		},
+		["BossTuning:drums*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: the drums stand 80 studs east and west (foot of the galleries), silenced within 6 studs, and rest while 8 called scouts live",
+			},
+		},
+		["Bosses:byId.morvane.attacks[soulReap].cooldown"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B5: 16 -> 20 with the reap in phase 3 too: every attack of phase 3 keeps at least half its rate (G11)",
+			},
+		},
+		["Bosses:byId.morvane.attacks[soulReap].phases[3]"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B5: the soul reap stays in phase 3 (from phase 2 on it comes out of a sarcophagus), a big blow to dodge",
+			},
+		},
+		["BossTuning:sarcophagi*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B5: the reap from the sarcophagus nearest to the target: 1.2 s of glowing lid, a long narrow cone (130 studs, 18 degrees: ~26 studs wide in the middle of the hall, out of it in ~0.8 s of the 1.8 s windup)",
 			},
 		},
 		["Bosses:byId.morvane.attacks[curseField].linger"] = {
@@ -13926,6 +13989,12 @@ local M = {
 			{
 				session = "2026-12-17",
 				why = "S6 new table: wake 300 / keep 360 studs (was sleepRadius 250: a group now spawns past the full-look range 160 and the 200-stud hide radius, so it walks into view; 60 studs of hysteresis stop flapping at the edge; 360 = ~1.5x the old area per player, 61 monsters p50); reserve 60 (a world event's waves of 25 overlapping, quest monsters, lures); 24 spawns per 1 s pass (a full ring of 61-85 in 3-4 s, no 100-monster hitch on arrival); sleepDespawn 90 (as before); hide radius 200 / cone cos 0.34 (~70 degrees each side of the facing) / wait 12 s (a camp never stays empty longer); arrival grace 6 s after a 120-stud jump (the loading hides spawns); adapt: AI pass > 4 ms per frame or physics < 45 FPS lowers the cap by 50 a minute down to 400, under 2.5 ms brings it back",
+			},
+		},
+		["Combat:bossFxRadius"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A6: a boss's telegraphs are sent to its whole hall (80 studs before: a fighter by the wall never saw the golden circle that kills); a view distance, no damage",
 			},
 		},
 		["Combat:sleepRadius"] = {

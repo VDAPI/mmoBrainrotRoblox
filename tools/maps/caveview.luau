@@ -1,6 +1,8 @@
 --!strict
 -- 3D export of a cave on the engine for tools/maps/caveview.py (Blender preview of what the player sees inside):
---   lune run tools/maps/caveview.luau <mapId> out.json [step]
+--   lune run tools/maps/caveview.luau <mapId> out.json [step] [models]
+-- `models`: the cave as with its Blender packs imported (Data/CaveModels): the Builds they stand for left out, their
+-- placements, lights, light preset and ground colours in; give caveview.py the packs with --pack.
 -- Columns (floor, ceiling, liquid, floor material, wall material) every `step` studs (default 2), every piece, light
 -- and kit slot of the dressing in world studs, the rooms and the map's light preset and terrain colours.
 
@@ -9,6 +11,7 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 
 local CaveKit = require("../../src/shared/Logic/CaveDress/Kit")
+local CaveModels = require("../../src/shared/Logic/CaveModels")
 local CaveTerrain = require("../../src/shared/Logic/CaveTerrain")
 local CavePlan = require("../../src/shared/Logic/CavePlan")
 local Caves = require("../../src/shared/Data/Areas/Caves")
@@ -20,9 +23,11 @@ local args = process.args
 local mapId = args[1] or "meadows_hideout"
 local out = args[2] or `{mapId}.json`
 local step = tonumber(args[3]) or 2
+local models = if args[4] == "models" then CaveModels.get(mapId) else nil
 
 local T = assert(CaveTerrain.get(mapId), `no cave shape for {mapId}`)
-local half = T.HALF
+-- the rock written past the map's edge too (World/CaveTerrainWriter): a hall's apse may reach into it
+local half = T.HALF + 34 - (T.HALF + 34) % step
 
 local function round(v: number): number
 	return math.floor(v * 100 + 0.5) / 100
@@ -52,7 +57,7 @@ end
 
 local pieces, lights, kits = {}, {}, {}
 local gen = WorldGen.get(mapId)
-for _, b in if gen then gen.all() else {} do
+for _, b in if not gen then {} elseif models then CaveModels.skip(mapId, gen.all()) else gen.all() do
 	local a = math.rad(b.at.rot)
 	local c, s = math.cos(a), math.sin(a)
 	local function world(p: { number }): { number }
@@ -117,6 +122,23 @@ if cave then
 end
 local env = CaveKit.env(mapId)
 local map = assert(Maps.get(mapId))
+local lighting: any = map.lighting
+local solids, places = {}, {}
+if models then
+	lighting = CaveModels.lighting(mapId, map.lighting)
+	lighting.colors = models.terrainColors
+	for _, place in models.place do
+		local list = {}
+		for _, mesh in CaveModels.model(place.model).meshes do
+			local look = CaveModels.look(models, place, mesh)
+			table.insert(list, { n = mesh.n, c = look.color, m = look.m, t = mesh.t })
+		end
+		table.insert(places, { p = place.p, rot = place.rot, s = place.s, meshes = list, lights = place.lights })
+	end
+	for _, box in CaveModels.solids(mapId) do
+		table.insert(solids, box)
+	end
+end
 fs.writeFile(
 	out,
 	serde.encode("json", {
@@ -136,7 +158,9 @@ fs.writeFile(
 		spawners = env.spawners,
 		keep = env.keep,
 		nodes = if gen then gen.nodes() else {},
-		lighting = map.lighting,
+		lighting = lighting,
+		models = places,
+		solids = solids,
 		colors = (MapLooks :: any).terrain,
 	})
 )

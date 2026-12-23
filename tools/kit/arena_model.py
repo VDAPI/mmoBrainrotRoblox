@@ -21,13 +21,17 @@ the tower and a walled cut in the stands onto the sand; the other three gates ar
 
     python3 tools/kit/arena_model.py --art art/zespol/pvp/arena [--glb <out dir>] [--data src/shared/Data/Town/Models]
 """
+import json
 import math
 import os
+import random
 import runpy
 import sys
 
 import bpy
 import bmesh
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -45,6 +49,10 @@ DATA = arg('--data', os.path.join(HERE, '..', '..', 'src', 'shared', 'Data', 'To
 # arches into jagged ones and shaded the gate badly (comparison 2026-12-16), so the model goes in whole (about 146 000
 # in 24-30 meshes) and Roblox's automatic level of detail (RenderFidelity Automatic, Util/TownModels) thins it far off
 TARGET = int(arg("--target", "0"))
+# 2026-12-23 (miasto-lzejsze): `--lite --glb <dir>` writes only city_arena_lt_01.glb: the same building from build.py --lite
+# (fewer segments in thin and round details) without the faces nobody can see (cull). Same box, mesh names and colours,
+# so the data file (collision, lights, spots) stays the full model's; its `lighter` puts it in the old one's place.
+LITE = '--lite' in argv
 MAX_MESH = 18000
 STATUE_TRIS = 2500  # one statue (every class): 8 large before the gates, 48 small in the buttress niches
 
@@ -56,6 +64,7 @@ sys.argv = _old
 tm.DATA = DATA
 
 NAME = 'city_arena_01'
+LIGHTER = 'city_arena_lt_01'
 
 
 def tris(me):
@@ -65,7 +74,7 @@ def tris(me):
 def run_build():
     src = os.path.join(ART, 'build.py')
     old = sys.argv
-    sys.argv = ['build.py', '--variant', 'd', '--game', '--no-render']
+    sys.argv = ['build.py', '--variant', 'd', '--game', '--no-render'] + (['--lite'] if LITE else [])
     g = runpy.run_path(src, run_name='arena_build')
     sys.argv = old
     return g
@@ -106,6 +115,161 @@ def thin(objs, target):
         bpy.data.meshes.remove(old)
         me.name = o.name
     print('after collapse', sum(tris(o.data) for o in objs), 'ratio', round(ratio, 3), flush=True)
+
+
+def cull(objs):
+    """Drops the faces no camera can see. From points of every face rays go to its front side (Roblox draws no backs);
+    the face stays when one ray leaves the model or runs REACH studs to another face's front. A ray whose first hit is
+    the back of a face started inside a solid, and one shorter than REACH in a crack: contact faces, buried ends and the
+    insides of hollow bodies go. The ground is closed by a plane. What is left must also be seen from three of the camera
+    points: on and over the sand and the stands, all round and over the building, in the open gate's passage."""
+    REACH = 1.6
+    verts, polys = [], []
+    for o in objs:
+        base = len(verts)
+        verts.extend(v.co.copy() for v in o.data.vertices)
+        polys.extend([base + i for i in p.vertices] for p in o.data.polygons)
+    base = len(verts)
+    verts.extend(Vector((x, y, -0.45)) for x, y in ((-900, -900), (900, -900), (900, 900), (-900, 900)))
+    polys.append([base, base + 1, base + 2, base + 3])
+    tree = BVHTree.FromPolygons(verts, polys, epsilon=0.0)
+    rng = random.Random(7)
+    dirs = []
+    for i in range(140):  # an even hemisphere, low angles too
+        z = (i + 0.5) / 140
+        a = i * 2.399963
+        r = math.sqrt(1 - z * z)
+        dirs.append(Vector((r * math.cos(a), r * math.sin(a), z)))
+    rng.shuffle(dirs)
+    views = []
+    for i in range(270):  # inside, over the sand and the stands (collision keeps cameras out of the arcades)
+        r, a = 55.0 * math.sqrt(rng.random()), rng.uniform(0, 2 * math.pi)
+        low = 1.5 + max(0.0, r - 42.0) * 0.8
+        views.append(Vector((r * math.cos(a), r * math.sin(a), low + (55.0 - low) * rng.random() ** 2)))
+    for i in range(330):  # outside
+        r, a = 64.0 + 140.0 * rng.random() ** 2, rng.uniform(0, 2 * math.pi)
+        views.append(Vector((r * math.cos(a), r * math.sin(a), 1.0 + 80.0 * rng.random() ** 2)))
+    for i in range(150):  # the open gate's passage (Blender -X)
+        views.append(Vector((rng.uniform(-76, -36), rng.uniform(-4, 4), rng.uniform(1, 8))))
+    for i in range(60):  # above
+        r, a = 120.0 * math.sqrt(rng.random()), rng.uniform(0, 2 * math.pi)
+        views.append(Vector((r * math.cos(a), r * math.sin(a), rng.uniform(80, 180))))
+    rng.shuffle(views)
+
+    def watched(pts, n):
+        starts = [p + n * 0.012 for p in pts]
+        left = 3  # one or two of the 810 may look through a crack
+        for v in views:
+            for p in starts:
+                w = v - p
+                dist = w.length
+                w /= dist
+                if w.dot(n) > 0.02 and tree.ray_cast(p, w, dist)[0] is None:
+                    left -= 1
+                    if left == 0:
+                        return True
+                    break
+        return False
+
+    def shown(f, n):
+        """A second look at a face about to go: many points of it (a wall may show only a strip beside a turret), each
+        from cameras on its front side; the backs of faces on the way do not hide it, as in the game."""
+        tri = []
+        vs = [v.co for v in f.verts]
+        for i in range(1, len(vs) - 1):
+            size = (vs[i] - vs[0]).cross(vs[i + 1] - vs[0]).length / 2
+            tri.append((size, vs[0], vs[i], vs[i + 1]))
+        area = sum(t[0] for t in tri)
+        left = 2
+        mid = f.calc_center_median()
+        near = sorted(views, key=lambda v: (v - mid).length_squared)[:60]  # (a strip of the passage's floor)
+        for _ in range(min(400, 10 + int(area * 14))):
+            _, a, b, c = rng.choices(tri, [t[0] for t in tri])[0]
+            u, v = rng.random(), rng.random()
+            if u + v > 1:
+                u, v = 1 - u, 1 - v
+            p = a + (b - a) * u + (c - a) * v + n * 0.012
+            for w in rng.sample(near, 14) + rng.sample(views, 16):
+                d = p - w
+                dist = d.length
+                d /= dist
+                if d.dot(n) > -0.02:
+                    continue
+                at, gap = w, dist
+                while True:
+                    hit, hn, _, far = tree.ray_cast(at, d, gap)
+                    if hit is None or hn.dot(d) < 0:
+                        break
+                    at = hit + d * 0.002
+                    gap -= far + 0.002
+                    if gap <= 0:
+                        hit = None
+                        break
+                if hit is None:
+                    left -= 1
+                    if left == 0:
+                        return True
+                    break
+        return False
+
+    gone = total = back = 0
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        drop = []
+        for f in bm.faces:
+            total += len(f.verts) - 2
+            n = f.normal
+            if n.length < 0.5 or f.calc_area() < 1e-7:
+                drop.append(f)
+                continue
+            if n.z < -0.9 and all(v.co.z < 0.05 for v in f.verts):
+                drop.append(f)
+                continue
+            q = n.to_track_quat('Z', 'Y').to_matrix()
+            pts = []
+            vs = [v.co for v in f.verts]
+            for i in range(1, len(vs) - 1):
+                a, b, c = vs[0], vs[i], vs[i + 1]
+                if (b - a).cross(c - a).dot(n) <= 0:
+                    continue
+                size = max((b - a).length, (c - a).length, (c - b).length)
+                pts.append((a + b + c) / 3)
+                for w in ((0.9, 0.05, 0.05), (0.05, 0.9, 0.05), (0.05, 0.05, 0.9)):
+                    pts.append(a * w[0] + b * w[1] + c * w[2])
+                for _ in range(min(24, int(size / 1.5))):
+                    u, v = rng.random(), rng.random()
+                    if u + v > 1:
+                        u, v = 1 - u, 1 - v
+                    pts.append(a + (b - a) * u + (c - a) * v)
+            if not pts:
+                pts = [f.calc_center_median()]
+            seen = False
+            for k in range(0, len(dirs), 20):  # a few rays from every point first: most faces are done at once
+                for p in pts:
+                    start = p + n * 0.012
+                    if start.z < -0.44:
+                        continue
+                    for d in dirs[k:k + 20]:
+                        w = q @ d
+                        hit, hn, _, dist = tree.ray_cast(start, w)
+                        if hit is None or (dist > REACH and hn.dot(w) < 0):
+                            seen = True
+                            break
+                    if seen:
+                        break
+                if seen:
+                    break
+            if not seen or not watched(pts if len(pts) < 9 else rng.sample(pts, 8), n):
+                if shown(f, n):
+                    back += len(f.verts) - 2
+                else:
+                    drop.append(f)
+        gone += sum(len(f.verts) - 2 for f in drop)
+        bmesh.ops.delete(bm, geom=drop, context='FACES')
+        bm.to_mesh(o.data)
+        bm.free()
+    print('cull', gone, 'of', total, 'kept at the second look', back, flush=True)
 
 
 def split_big(objs, col):
@@ -309,6 +473,8 @@ def main():
         else:
             objs.append(o)
     print('raw', sum(tris(o.data) for o in objs), 'meshes', len(objs), flush=True)
+    if LITE:
+        cull(objs)
     thin(objs, TARGET)
     objs = split_big(objs, col)
     for o in objs:
@@ -325,7 +491,13 @@ def main():
         colors[base] = entry[0] if entry else tm.colour_of(o)
     if GLB:
         os.makedirs(GLB, exist_ok=True)
-        tm.export(objs, NAME, os.path.join(GLB, NAME + '.glb'))
+        name = LIGHTER if LITE else NAME
+        tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    if LITE:
+        print('BOX', lo, hi, colors, flush=True)
+        return
+    colors.setdefault('kamien', colors.get('kamien_1'))  # one mesh in the lighter model, two in this one
+    colors = dict(sorted(colors.items()))
     FAC, PLAZA = g['FAC'], g['PLAZA']
     reach = FAC + PLAZA
 
@@ -354,15 +526,21 @@ def main():
     tm.write_data(NAME, info)
     path = os.path.join(DATA, NAME + '.luau')
     lines = open(path).read().rstrip('\n').split('\n')
+    lines.insert(lines.index('\tmodel = "%s",' % NAME) + 1, '\tlighter = "%s",' % LIGHTER)
     assert lines[-1] == '}'
+    # the niche figures of art/zespol/miasto/lzejsze (posagi.json: art/zespol/miasto/lzejsze/build.py posagi)
+    small = json.load(open(os.path.join(HERE, '..', '..', 'art', 'zespol', 'miasto', 'lzejsze', 'posagi.json')))
     add = ['\t-- statues: one Blender statue per class (Assets.Kit.city.city_arena<class>_01, bronze with gilt), cloned to every',
            '\t-- spot: Blender point of its feet, turn about z (degrees), height in studs (the figure built 8.6 high: `built`;',
            '\t-- `height` = its whole box, `centre` = the box\'s bottom centre from its feet, in its own Blender frame)',
            '\tstatueModels = {']
     for cls in ('warrior', 'mage', 'hunter', 'cleric'):
         nm, h, n, c = statues[cls]
-        add.append('\t\t%s = { model = "%s", height = %s, built = 8.6, centre = %s },' % (cls, nm, tm.num(h),
-                                                                                       tm.vec(c)))
+        s = small[cls]
+        add += ['\t\t%s = {' % cls, '\t\t\tmodel = "%s",' % nm, '\t\t\theight = %s,' % tm.num(h), '\t\t\tbuilt = 8.6,',
+                '\t\t\tcentre = %s,' % tm.vec(c),
+                '\t\t\tsmall = { model = "%s", height = %s, centre = %s },' % (s['model'], tm.num(s['height']),
+                                                                             tm.vec(s['centre'])), '\t\t},']
     add.append('\t},')
     add.append('\tstatueColors = { braz = "#4F4536", zloto = "#C9A24A" },')
     add.append('\tstatues = {')

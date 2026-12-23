@@ -24,6 +24,11 @@ end
 
 export type Spot = { x: number, z: number }
 
+-- The circle of the runes in phase 3: 5 studs inside the safe circle of `safe` studs, at most `most` studs out.
+function AzgorFight.runeRing(safe: number, most: number): number
+	return math.clamp(safe - 5, 6, most)
+end
+
 -- The three rune spots (x, z offsets from the centre) on a circle of `radius`, the first at `angle` radians.
 function AzgorFight.runeSpots(radius: number, angle: number): { Spot }
 	local spots = {}

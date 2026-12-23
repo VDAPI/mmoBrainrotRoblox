@@ -842,6 +842,8 @@ local rooms: { [string]: { [number]: Mood } } = {
 	dungeon_frostpeak = {
 		room({ tint = "#D6EEFF", tintMix = 0.35, sounds = { day = { LAIR_WIND }, night = {} } }),
 		room({ tint = "#D6EEFF", tintMix = 0.3, sounds = { day = { LAIR_WIND }, night = {} } }),
+		-- bossy-R06: the ancestor's skull (the apse)
+		room({ tint = "#D6EEFF", tintMix = 0.35, sounds = { day = { LAIR_WIND }, night = {} } }),
 	},
 	-- S50
 	ashen_mine = {

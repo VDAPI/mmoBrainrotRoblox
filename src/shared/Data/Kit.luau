@@ -122,6 +122,8 @@ end
 -- middle off the template's box middle (Roblox axes, before the turn). Own closed doors and solid walls (`closed`:
 -- no plank core); the slot's foot is the plinth's foot like the Quaternius houses' (no sink, Logic/LotPads), so the
 -- sill stands the plinth's depth over the pad. `fallback`: the Quaternius house while the model is not imported.
+-- 2026-12-23 (miasto-lzejsze-domy, art/zespol/miasto/lzejsze/domy.py): `model` is the same house in 8-11 meshes and a
+-- sixth fewer triangles, `before` the R10 one (14 meshes) that stands until it is imported.
 type BlenderHouse = {
 	model: string,
 	foot: { number },
@@ -132,11 +134,12 @@ type BlenderHouse = {
 	turn: number?,
 	stretch: number?,
 	maxFront: number?,
+	before: string,
 	fallback: Variant,
 }
 local function blenderHouse(spec: BlenderHouse): Variant
-	return {
-		model = spec.model,
+	local out: Variant = {
+		model = spec.before,
 		weight = spec.weight or 1,
 		scale = { 1, 1 },
 		yaw = false,
@@ -149,6 +152,10 @@ local function blenderHouse(spec: BlenderHouse): Variant
 		closed = true,
 		fallback = spec.fallback,
 	}
+	local lighter = table.clone(out)
+	lighter.model = spec.model
+	lighter.fallback = out
+	return lighter
 end
 
 -- 2026-12-11: how a house is closed (Util/KitAssets.closeHouse). 2026-12-12 (owner's screenshot: "budynki posiadają
@@ -249,7 +256,8 @@ local ROCKS = {
 }
 
 local COTTAGE = blenderHouse({
-	model = "city_cottage_02",
+	model = "city_cottage_lt_01",
+	before = "city_cottage_02",
 	foot = { 8, 12, 12.98 },
 	door = 0.45,
 	half = 1.3,
@@ -258,7 +266,8 @@ local COTTAGE = blenderHouse({
 	fallback = house("city_cottage_01", 4, 1),
 })
 local WORKSHOP = blenderHouse({
-	model = "city_workshop_02",
+	model = "city_workshop_lt_01",
+	before = "city_workshop_02",
 	foot = { 16, 16, 14.99 },
 	door = 3.7,
 	half = 3.2,
@@ -267,7 +276,8 @@ local WORKSHOP = blenderHouse({
 	fallback = house("city_workshop_01", 8, 1),
 })
 local PATRICIAN = blenderHouse({
-	model = "city_patrician_01",
+	model = "city_patrician_lt_01",
+	before = "city_patrician_01",
 	-- 2026-12-22 (R15 audit): 17.5, not the ground floor's 16: the jettied storeys and the eaves (17.84 wide) went into the next
 	-- patrician house's in the closed rows
 	foot = { 17.5, 20, 38.45 },
@@ -280,7 +290,8 @@ local PATRICIAN = blenderHouse({
 -- the entrance at the foot of the round tower on the model's front-right corner (Blender (5.2, -5.2))
 local function corner(turn: number): Variant
 	return blenderHouse({
-		model = "city_corner_01",
+		model = "city_corner_lt_01",
+		before = "city_corner_01",
 		foot = { 14, 14, 31.9 },
 		door = 5.2,
 		half = 2.1,
@@ -493,14 +504,31 @@ end
 -- outskirts (Data/Town city `fillers`, Logic/TownGen/Fillers), 1:1 (the model's height incl. what stands in the
 -- ground), each on its own ground patch of at most 12 x 12; front (Blender -Y) to the slot's -Z, the pivot (the
 -- middle of the base) on the slot's foot. Only the generator's simple pieces collide (Kit.KEEP_PIECES "prop:fill").
-local function filler(model: string, height: number, anchor: { number }, sink: number): Entry
+-- `before`: the model that stands there until `model` is imported (miasto-lzejsze: the cheaper ones, same box)
+local function filler(model: string, height: number, anchor: { number }, sink: number, before: string?): Entry
+	local function variant(name: string): Variant
+		return { model = name, weight = 1, scale = { 1, 1 }, yaw = false, turn = 180, sink = sink, anchor = anchor }
+	end
+	local only = variant(model)
+	if before then
+		only.fallback = variant(before)
+	end
 	return {
 		fit = "height",
 		size = height,
-		city = {
-			{ model = model, weight = 1, scale = { 1, 1 }, yaw = false, turn = 180, sink = sink, anchor = anchor },
-		},
+		city = { only },
 	}
+end
+
+-- 2026-12-23 (miasto-lzejsze, art/zespol/miasto/lzejsze): the street lamp with 40% fewer triangles, the same box and look;
+-- the model of R03 (latarnia v1) stands until it is imported.
+local function streetLamp(anchor: { number }): Variant
+	local function lamp(model: string): Variant
+		return { model = model, weight = 1, scale = { 1, 1 }, yaw = false, anchor = anchor }
+	end
+	local out = lamp("city_streetlamp_lt_01")
+	out.fallback = lamp("city_streetlamp_01")
+	return out
 end
 
 -- the kinds of the plan's fillers (docs/miasto/tools/extras.py FILLERS) and their models
@@ -528,7 +556,7 @@ Kit.quayModel = table.freeze({
 	bollards = "city_quay_bollards_01",
 }) :: { [string]: string }
 Kit.greenModel = table.freeze({
-	hedge = "city_garden_hedge_01",
+	hedge = "city_garden_hedge_lt_01",
 	flowerbed = "city_garden_flowerbed_01",
 	pergola = "city_garden_pergola_01",
 	appletree = "city_garden_appletree_01",
@@ -746,7 +774,7 @@ Kit.slots = {
 	["prop:lamp"] = {
 		fit = "height",
 		size = 9,
-		default = { { model = "city_streetlamp_01", weight = 1, scale = { 1, 1 }, yaw = false, anchor = { -0.68, 0 } } },
+		default = { streetLamp({ -0.68, 0 }) },
 	},
 	["prop:well"] = { fit = "height", size = 7.6, default = { v("common_well_01", 1, 0.95, 1.05) } },
 	-- 2026-12-16 (miasto R05, art/zespol/miasto/stragany v03_b): one Blender stall per kind of goods (Kit.stallKind)
@@ -785,7 +813,7 @@ Kit.slots = {
 	["prop:quayCrane"] = filler("city_quay_crane_01", 13.506, { -0.048, -2.201 }, 0.0026),
 	["prop:quayBollards"] = filler("city_quay_bollards_01", 2.509, { 0, -0.213 }, 0.3782),
 	-- the gardens' greens (Kit.greenModel, slot "prop:green" .. the kind with a capital); a hedge per 8-stud module
-	["prop:greenHedge"] = filler("city_garden_hedge_01", 3, { 0, -0.028 }, 0),
+	["prop:greenHedge"] = filler("city_garden_hedge_lt_01", 3, { 0, -0.028 }, 0, "city_garden_hedge_01"),
 	["prop:greenFlowerbed"] = filler("city_garden_flowerbed_01", 4.562, { -0.01, 0.008 }, 0),
 	["prop:greenPergola"] = filler("city_garden_pergola_01", 7.268, { -0.125, -0.19 }, 0),
 	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
@@ -838,7 +866,7 @@ Kit.slots = {
 	["prop:lantern"] = {
 		fit = "height",
 		size = 6,
-		default = { { model = "city_streetlamp_01", weight = 1, scale = { 1, 1 }, yaw = false, anchor = { 0.39, 0 } } },
+		default = { streetLamp({ 0.39, 0 }) },
 	},
 	-- 2026-12-08: bridges over streams and lava (WorldGen/Structures, MeadowsGen/Water): built 24 / 26 long along their
 	-- X (the deck with its ends), stretched to the crossing; the deck top BRIDGE_DECK over the model's foot
@@ -949,7 +977,8 @@ Kit.slots = {
 		size = 1,
 		city = {
 			blenderHouse({
-				model = "city_townhouse_3f",
+				model = "city_townhouse_3f_lt_01",
+				before = "city_townhouse_3f",
 				foot = { 12, 16, 30.78 },
 				door = 3.6,
 				half = 1.8,
@@ -959,7 +988,8 @@ Kit.slots = {
 				fallback = house("city_house_01", 6, 0),
 			}),
 			blenderHouse({
-				model = "city_townhouse_narrow",
+				model = "city_townhouse_narrow_lt_01",
+				before = "city_townhouse_narrow",
 				foot = { 8, 16, 26.18 },
 				door = 1.7,
 				half = 1.5,
@@ -975,7 +1005,8 @@ Kit.slots = {
 		size = 1,
 		city = {
 			blenderHouse({
-				model = "city_townhouse_2f",
+				model = "city_townhouse_2f_lt_01",
+				before = "city_townhouse_2f",
 				foot = { 12, 16, 23.78 },
 				door = 3.6,
 				half = 1.8,
@@ -985,7 +1016,8 @@ Kit.slots = {
 				fallback = house("city_house_03", 4, 1),
 			}),
 			blenderHouse({
-				model = "city_townhouse_narrow",
+				model = "city_townhouse_narrow_lt_01",
+				before = "city_townhouse_narrow",
 				foot = { 8, 16, 26.18 },
 				door = 1.7,
 				half = 1.5,

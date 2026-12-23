@@ -286,10 +286,11 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 		end
 		local choice: KitPick.Choice = picked
 		local t = prepare(choice.variant.model)
-		local fallback = choice.variant.fallback
-		if not t and fallback then
+		while not t and choice.variant.fallback do
 			-- 2026-12-18 (miasto R10): the model this variant replaced, while the new one is not imported; 2026-12-22
-			-- (miasto R12, the gate tower): at its own scale against the variant's (1 for the houses)
+			-- (miasto R12, the gate tower): at its own scale against the variant's (1 for the houses); 2026-12-23: a
+			-- replaced one may have replaced another (the lighter houses)
+			local fallback = choice.variant.fallback :: Kit.Variant
 			t = prepare(fallback.model)
 			choice = {
 				variant = fallback,

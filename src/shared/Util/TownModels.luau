@@ -34,6 +34,16 @@ function TownModels.present(name: string): boolean
 	return sub ~= nil and sub:FindFirstChild(name) ~= nil
 end
 
+-- 2026-12-23 (miasto-lzejsze): which model stands for `geo`: the lighter one once it is imported, else the first one
+-- (nil: neither is in the place).
+local function standing(geo: Town.TownModelGeo): string?
+	local lighter = geo.lighter
+	if lighter and TownModels.present(lighter) then
+		return lighter
+	end
+	return if TownModels.present(geo.model) then geo.model else nil
+end
+
 -- The city's Builds without the generator's buildings that a present model replaces (and, 2026-12-16, the props
 -- whose tag a present model lists in `props`: the Champions' Square's two Hall of Fame props).
 function TownModels.skip(builds: { any }): { any }
@@ -48,7 +58,7 @@ function TownModels.skip(builds: { any }): { any }
 		end
 	end
 	for _, model in Town.models do
-		if TownModels.present(model.model) then
+		if standing(model.geo) then
 			replaced[model.id] = true
 			local tags: { string } = model.props or {}
 			for _, tag in tags do
@@ -286,24 +296,32 @@ local function statue(geo: Town.TownModelGeo, i: number, frame: CFrame, parent: 
 	end
 	-- 2026-12-16 Studio check: `if kind then KitAssets.model(..) else nil, 0` kept only the first value, so the
 	-- height was always 0 and no statue stood
-	local template, height = KitAssets.model(kind.model)
+	local figure: { height: number, centre: { number } } = kind
+	local small = TownModelLogic.smallStatue(kind, spot.height)
+	local template, height = nil :: Model?, 0
+	if small and TownModels.present(small.model) then
+		figure = small
+		template, height = KitAssets.model(small.model)
+	else
+		template, height = KitAssets.model(kind.model)
+	end
 	if not template or height <= 0 then
 		return nil
 	end
 	local s = spot.height / kind.built
 	-- the template's pivot is its box's bottom centre: from the feet by `centre` (scaled, turned with the statue)
 	local r = math.rad(spot.rot)
-	local cx, cy = kind.centre[1] * s, kind.centre[2] * s
+	local cx, cy = figure.centre[1] * s, figure.centre[2] * s
 	local at = {
 		spot.p[1] + cx * math.cos(r) - cy * math.sin(r),
 		spot.p[2] + cx * math.sin(r) + cy * math.cos(r),
-		spot.p[3] + kind.centre[3] * s,
+		spot.p[3] + figure.centre[3] * s,
 	}
 	local placed = KitAssets.place({
 		template = template,
 		-- no half turn: Import 3D keeps the GLB's facing (as for the buildings, placeGeo)
 		cframe = frame * CFrame.new(pos(at)) * CFrame.Angles(0, r, 0),
-		scale = s * kind.height / height,
+		scale = s * figure.height / height,
 		extent = height,
 		persistent = true,
 	}, parent)
@@ -319,7 +337,7 @@ function TownModels.statueSpots(origin: Vector3): { { x: number, z: number, make
 	local out = {}
 	for _, model in Town.models do
 		local geo = model.geo
-		if not geo.statues or not TownModels.present(geo.model) then
+		if not geo.statues or not standing(geo) then
 			continue
 		end
 		local frame = frameOf(model, origin)
@@ -395,10 +413,11 @@ function TownModels.placeGeo(
 	parent: Instance,
 	inCity: boolean?
 ): Model?
-	if not TownModels.present(geo.model) then
+	local name = standing(geo)
+	if not name then
 		return nil
 	end
-	local template, height = KitAssets.model(geo.model)
+	local template, height = KitAssets.model(name)
 	if not template or height <= 0 then
 		return nil
 	end

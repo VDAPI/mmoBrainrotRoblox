@@ -276,6 +276,17 @@ local JAWS: { [string]: Jaw } = {
 			roar = { key("A0.5", 0), key("A1", 14), key("W", 40), key("F1", 36), key("R0.6", 0) },
 			heavy = { key("A0.5", 0), key("A1", 14), key("W", 40), key("F1", 36), key("R0.6", 0) },
 			deathDragon = { key("A0", 0), key("S1", 34), key("F0.4", 20), key("F1", 12), key("R1", 14) },
+			-- his own attacks (Data/VaelgrathStyle, bossy.anim-vaelgrath)
+			iceComet = { key("A0.35", 0), key("A0.8", 26), key("S0.5", 40), key("W", 30), key("F1", 6), key("R0.5", 0) },
+			comets = { key("A0.3", 0), key("A1", 10), key("W", 30), key("F0.8", 12), key("R0.6", 0) },
+			frostTomb = { key("A0.6", 4), key("A1", 8), key("W", 30), key("F0.6", 22), key("R0.4", 0) },
+			absoluteZero = { key("A1", 0), key("S0.4", 6), key("W", 42), key("F0.8", 36), key("R0.5", 0) },
+			avalanche = { key("A0.6", 0), key("A1", 22), key("W", 34), key("F0.6", 8), key("R0.4", 0) },
+			frostOrbs = { key("A1", 4), key("W", 30), key("F1", 20), key("R0.6", 0) },
+			skyShards = { key("A0.6", 0), key("W", 24), key("F1", 6), key("R0.5", 0) },
+			rage = { key("A0.6", 0), key("W", 42), key("F1", 36), key("R0.6", 0) },
+			stagger = { key("A0.5", 10), key("W", 26), key("F1", 10), key("R1", 0) },
+			spawnDragon = { key("W", 0), key("F0.55", 4), key("F0.75", 40), key("F1", 20), key("R1", 0) },
 		},
 	},
 }

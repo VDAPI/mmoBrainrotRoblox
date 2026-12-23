@@ -87,6 +87,22 @@ function CaveModels.skip(mapId: string, builds: { any }): { any }
 	return out
 end
 
+-- The dressing's life points (particles) without the kinds the map's models leave out.
+function CaveModels.life<T>(mapId: string, points: { T }): { T }
+	local map = Data.maps[mapId]
+	local still = map and map.still
+	if not still then
+		return points
+	end
+	local out = {}
+	for _, point in points do
+		if not table.find(still, (point :: any).kind) then
+			table.insert(out, point)
+		end
+	end
+	return out
+end
+
 -- Is the whole box in the rock (no open floor under its middle, corners and sides)?
 local function buried(T: CaveTerrain.Cave, box: Box): boolean
 	local a = math.rad(box.rot)

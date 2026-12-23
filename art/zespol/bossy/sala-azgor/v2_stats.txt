@@ -1,0 +1,24 @@
+tris_unique=13486 tris_placed=35202 meshes=23 parts_unique=74 parts_placed=265
+azgor_bazalt_slupy       160 x 10 =   1600  bazalt, bazalt2
+azgor_kolo_zebate        504 x  6 =   3024  zelazo, zelazo2
+azgor_kolos             1468 x  4 =   5872  braz2, kolos, kolos2, zelazo
+azgor_kowadlo            140 x  1 =    140  bazalt3, drewno, zelazo, zelazo2
+azgor_kra                 80 x 18 =   1440  skorupa
+azgor_kraweznik           72 x 20 =   1440  bazalt2, braz2
+azgor_lancuch_napiety    688 x  2 =   1376  runa, zelazo2
+azgor_lancuch_zerwany    616 x  2 =   1232  runa, zelazo2
+azgor_luk                144 x 12 =   1728  zelazo
+azgor_miech              604 x  2 =   1208  bazalt2, drewno, skora, zelazo2
+azgor_oblicowanie        328 x 10 =   3280  bazalt2, bazalt3
+azgor_paszcza_broda     1010 x  1 =   1010  bazalt, braz, twarz, twarz2
+azgor_paszcza_helm      1538 x  1 =   1538  bazalt2, bazalt3, braz2, zelazo, zelazo2
+azgor_paszcza_lawa      1052 x  1 =   1052  lawa, skorupa
+azgor_paszcza_twarz     1042 x  1 =   1042  bazalt, bazalt3, czern, lawa, oczy, skorupa, twarz, twarz2, zar, zelazo, zelazo2
+azgor_piec               262 x  4 =   1048  bazalt2, bazalt3, czern, zar
+azgor_posadzka           432 x  1 =    432  inkrust, inkrust2
+azgor_rurociag          1680 x  1 =   1680  braz, braz2, zelazo, zelazo2
+azgor_slup_kajdan        692 x  2 =   1384  bazalt2, kolos2, runa, zelazo2
+azgor_slup_kajdan_zlamany   272 x  1 =    272  bazalt2, kolos2, runa
+azgor_slup_zaru          210 x  8 =   1680  bazalt2, braz2, zar
+azgor_zebro              112 x 12 =   1344  bazalt2, braz2
+azgor_zwornik            380 x  1 =    380  braz2, czern, zelazo, zelazo2

@@ -1,0 +1,24 @@
+tris_unique=12828 tris_placed=34952 meshes=23
+azgor_bazalt_slupy       160 x 10 =   1600  bazalt, bazalt2, bazalt3
+azgor_kolo_zebate        548 x  6 =   3288  braz, braz2, zelazo2
+azgor_kolos             1450 x  4 =   5800  bazalt3, braz, braz2, czern, drewno, kolos, kolos2, runa, skora2, zelazo, zelazo2
+azgor_kowadlo            140 x  1 =    140  bazalt3, drewno, zelazo, zelazo2
+azgor_kra                 80 x 18 =   1440  skorupa
+azgor_kraweznik           36 x 40 =   1440  bazalt2, bazalt3, braz2
+azgor_lancuch_napiety    688 x  2 =   1376  runa, zelazo2
+azgor_lancuch_zerwany    616 x  2 =   1232  runa, zelazo2
+azgor_luk                144 x 12 =   1728  braz2, zelazo, zelazo2
+azgor_miech              604 x  2 =   1208  bazalt2, braz, braz2, drewno, skora, skora2, zelazo, zelazo2
+azgor_oblicowanie        164 x 20 =   3280  bazalt2, bazalt3, braz2
+azgor_paszcza_broda     1092 x  1 =   1092  bazalt, bazalt2, braz, twarz, twarz2
+azgor_paszcza_helm      1944 x  1 =   1944  bazalt2, bazalt3, braz, braz2, zar, zelazo2
+azgor_paszcza_lawa       668 x  1 =    668  lawa, lawa2, skorupa, zar
+azgor_paszcza_twarz      624 x  1 =    624  bazalt, bazalt3, braz, braz2, czern, lawa, lawa2, oczy, twarz, twarz2, zar, zelazo
+azgor_piec               262 x  4 =   1048  bazalt2, bazalt3, braz2, czern, kolos2, zar
+azgor_posadzka           432 x  1 =    432  inkrust, inkrust2
+azgor_rurociag          1504 x  1 =   1504  braz, braz2, zelazo, zelazo2
+azgor_slup_kajdan        692 x  2 =   1384  bazalt2, bazalt3, braz2, kolos2, runa, zelazo, zelazo2
+azgor_slup_kajdan_zlamany   272 x  1 =    272  bazalt2, bazalt3, braz2, kolos2, runa
+azgor_slup_zaru          216 x  8 =   1728  bazalt2, bazalt3, braz, braz2, lawa, lawa2, zar
+azgor_zebro              112 x 12 =   1344  bazalt2, bazalt3, braz2, zar
+azgor_zwornik            380 x  1 =    380  braz2, czern, zelazo, zelazo2

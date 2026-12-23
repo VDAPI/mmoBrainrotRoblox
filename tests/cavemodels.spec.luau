@@ -144,7 +144,8 @@ describe("Cave models: the data", function()
 			for _, build in CaveModels.skip(id, all) do
 				left[build.name] = true
 			end
-			expect(left.OreVeins).toBe(true)
+			-- (the boss halls have no veins: tests/bosshalls.spec)
+			expect(left.OreVeins).toBe(if Caves.get(id) then true else nil)
 			expect(#CaveModels.skip("duskwood", all)).toBe(#all)
 		end
 	end)
@@ -193,7 +194,8 @@ describe("Cave models: the collision", function()
 					end
 				end
 				for i, room in T.rooms do
-					if room.core > 0 then
+					-- (Vaelgrath's braziers are part of his fight: tests/bosshalls.spec)
+					if room.core > 0 and box.model ~= "cave_vaelgrath_kosz_01" then
 						check(`core {i}`, room.x, room.z, room.core - 0.5)
 					end
 				end
@@ -218,6 +220,9 @@ describe("Cave models: the collision", function()
 	it("leaves a way from the exit to every spawner, gate, vein and quest anchor", function()
 		local STEP, MONSTER, PLAYER = 2, 3, 1.6
 		for id in Data.maps do
+			if not Caves.get(id) then
+				continue -- a boss hall: one open arena (tests/bosshalls.spec)
+			end
 			local T = assert(CaveTerrain.get(id))
 			local half = T.HALF
 			local n = math.floor(half * 2 / STEP)
