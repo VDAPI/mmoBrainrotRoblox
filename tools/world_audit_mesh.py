@@ -67,6 +67,7 @@ def surfaces(g, meshes):
     a = np.radians(-g['yaw'])
     ox, oy, oz = g['origin']
     for name, v, tris in meshes:
+        v = v * g.get('scale', 1)  # the dump is in world studs (Data/WorldModels scale)
         if '__ref' in name or not name.startswith(g['piece']):
             continue
         x, y = v[:, 0] - ox, v[:, 1] - oy

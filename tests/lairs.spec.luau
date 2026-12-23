@@ -152,7 +152,9 @@ T.describe("Elite II hideouts: data (S134i)", function()
 						.toBe(`{lair.id} {portal.id} true`)
 				end
 				local edge = roadEdge(mapId, lair.x, lair.z)
-				T.expect(`{lair.id} {edge >= AreaSpawns.ROAD_CLEARANCE + lair.r and edge <= ROAD_REACH}`)
+				-- (2026-12-23: a hideout in a monster camp's model is found by the camp's own way in, not from the road)
+				local reach = if lair.place then math.huge else ROAD_REACH
+				T.expect(`{lair.id} {edge >= AreaSpawns.ROAD_CLEARANCE + lair.r and edge <= reach}`)
 					.toBe(`{lair.id} true`)
 				for _, lake in data.lakes do
 					T.expect(dist(lair.x, lair.z, lake.x, lake.z) >= lake.r + AreaSpawns.WATER_CLEARANCE + lair.r)
@@ -161,7 +163,9 @@ T.describe("Elite II hideouts: data (S134i)", function()
 				T.expect(AreaSpawns.nearStream(data.streams, lair.x, lair.z, AreaSpawns.STREAM_CLEARANCE + lair.r))
 					.toBe(false)
 				for _, c in data.avoid do
-					T.expect(dist(lair.x, lair.z, c.x, c.z) >= c.r + lair.r).toBe(true)
+					-- (2026-12-23: a camp's model keeps the groups off its whole ground: its hideout stands in that circle)
+					local own = lair.place ~= nil and dist(lair.x, lair.z, c.x, c.z) < c.r
+					T.expect(own or dist(lair.x, lair.z, c.x, c.z) >= c.r + lair.r).toBe(true)
 				end
 			end
 		end
@@ -339,7 +343,8 @@ T.describe("Elite II hideouts: dressing and nodes (S134i)", function()
 						T.expect(dist(b.at.x, b.at.z, lair.x, lair.z) >= lair.r).toBe(true)
 					end
 				end
-				T.expect(found).toBe(1)
+				-- (2026-12-23: in a camp's model the model is the dressing)
+				T.expect(found).toBe(if lair.place then 0 else 1)
 				for _, tree in gen.trees() do
 					if dist(tree.x, tree.z, lair.x, lair.z) < lair.r then
 						error(`{lair.id}: a tree at {tree.x}, {tree.z}`, 0)

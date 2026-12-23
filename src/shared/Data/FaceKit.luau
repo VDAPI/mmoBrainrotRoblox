@@ -23,6 +23,7 @@ FaceKit.HEAD_SIZE = 1.2
 export type Role = {
 	hair: number?, -- the hair colour, shaded -1..1 (towards black / white)
 	skin: boolean?, -- the head's own colour and material (the masks)
+	eye: boolean?, -- the look's eye colour (a sculpted head's eyes, Data/HeadB)
 	hex: string?, -- a fixed colour
 	material: string, -- Enum.Material name ("" = the head's)
 	transparency: number?,

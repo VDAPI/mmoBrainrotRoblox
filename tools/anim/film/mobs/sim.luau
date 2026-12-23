@@ -667,10 +667,11 @@ local function flat(cf: any): { number }
 	return c
 end
 
-local function rigOf(look: any, id: string, asset: any): (any, string)
+local function rigOf(look: any, id: string, asset: any, version: string): (any, string)
 	local styleId = MonsterLooks.motionOf(asset, function(bone)
 		return look:FindFirstChild(bone, true) ~= nil
 	end) :: string
+	styleId ..= string.upper(version)
 	local rig
 	if BipedStyles.get(styleId) then
 		rig = BipedRig.new(look, styleId, 7.3, asset.grip, asset.model)
@@ -688,7 +689,8 @@ local APPLY = { quad = QuadRig, rigid = RigidRig, flyer = FlyerRig, biped = Bipe
 
 local films = {}
 for a = 4, #process.args do
-	local id, list = string.match(process.args[a], "^([^:]+):?(.*)$")
+	-- (`lynx@b:run`: the other version of its style, Data/MonsterStyles)
+	local id, version, list = string.match(process.args[a], "^([^:@]+)@?([^:]*):?(.*)$")
 	local states = if list ~= "" then string.split(list, ",") else DEFAULT
 	local kind = Monsters.get(id)
 	local look = MonsterLooks.get(id, kind.region) :: any
@@ -698,7 +700,7 @@ for a = 4, #process.args do
 	for _, state in states do
 		clockNow = 0
 		local model = lookOf(asset.model, k)
-		local rig, styleId = rigOf(model, id, asset)
+		local rig, styleId = rigOf(model, id, asset, version)
 		if not rig then
 			print(`{id}: no rig ({styleId})`)
 			break

@@ -1,10 +1,11 @@
 --!strict
 -- Street furniture of the city (S21, MIASTO.md §7): market stalls, the fountain, wells, the pillory, the quest board,
--- the cemetery and (S124) the Hall of Fame by the town hall. One Build per object. Pure.
+-- the graveyard (Graveyard) and (S124) the Hall of Fame by the town hall. One Build per object. Pure.
 
 local Blueprint = require("./Blueprint")
 local Classes = require("../../Data/Classes")
-local Fill = require("./Fill")
+local Furniture = require("./Furniture")
+local Graveyard = require("./Graveyard")
 local Kit = require("../../Data/Kit")
 local KitSeat = require("../KitSeat")
 local Leaderboards = require("../../Data/Leaderboards")
@@ -12,7 +13,6 @@ local Palette = require("./Palette")
 local Parts = require("./Parts")
 local Structures = require("./Structures")
 local Town = require("../../Data/Town")
-local TownGeom = require("../TownGeom")
 
 type BP = Blueprint.Blueprint
 type Build = Structures.Build
@@ -375,7 +375,7 @@ local function fountain(city: any, ground: Ground): Build
 	return { name = "Fountain", bp = bp, at = { x = fx, y = y0, z = fz, rot = 0 }, tag = "fountain" }
 end
 
--- Draw well with a winch under a little shingle roof.
+-- Draw well with a winch under a little shingle roof (the farms' and the other maps'; the city's own is `well`).
 function Props.well(bp: BP, x: number, y: number, z: number, ry: number)
 	bp:push(x, y, z, 0, ry, 0)
 	-- W12: the whole well is one asset kit slot (Data/Kit "prop:well": the painted draw well)
@@ -397,7 +397,11 @@ end
 local function well(p: { number }, i: number, ground: Ground): Build
 	local bp = Blueprint.new(700 + i)
 	local y0 = KitSeat.seat(ground, p[1], p[2], KitSeat.WELL) -- 2026-11-01: on the drawn ground (Logic/KitSeat)
-	Props.well(bp, 0, 0, 0, bp.rng:float(0, 90))
+	-- 2026-12-23: the street furniture's well (the owner's rated model) on the client's detail level, its stone curb the
+	-- collision; without the model a winch and a shingle roof stand over the curb
+	bp:push(0, 0, 0, 0, bp.rng:float(0, 90), 0)
+	Furniture.draw(bp, "well", 0)
+	bp:pop()
 	return { name = "Well" .. i, bp = bp, at = { x = p[1], y = y0, z = p[2], rot = 0 }, tag = "well" }
 end
 
@@ -440,127 +444,6 @@ local function questBoard(city: any, ground: Ground): Build
 	bp:endKit()
 	bp:light(3.4, 6, -1.6, "#FFB860", 14, 0.7, "lamp")
 	return { name = "QuestBoard", bp = bp, at = { x = s.x, y = y0, z = s.z, rot = s.facing }, tag = "questboard" }
-end
-
--- Cemetery: a low stone wall with a roofed gate toward the temple, rows of headstones and steles, old yews and a
--- small crypt.
-local function cemetery(city: any, ground: Ground): Build
-	local poly = city.cemetery
-	local cx, cz = Fill.centroid(poly)
-	local y0 = ground(cx, cz)
-	local bp = Blueprint.new(6660)
-	local rng = bp.rng
-	local lp = Fill.localPoly(poly, cx, cz)
-	-- the gate goes into the edge closest to the temple
-	local tx, tz = 0, 0
-	for _, sp in city.specials do
-		if sp.kind == "temple" then
-			tx, tz = sp.x - cx, sp.z - cz
-		end
-	end
-	local gateEdge, best = 1, math.huge
-	for i, a in lp do
-		local b = lp[i % #lp + 1]
-		local d = (((a[1] + b[1]) / 2 - tx) ^ 2 + ((a[2] + b[2]) / 2 - tz) ^ 2)
-		if d < best then
-			best, gateEdge = d, i
-		end
-	end
-	local wall = Palette.rubble[2]
-	for i, a in lp do
-		local b = lp[i % #lp + 1]
-		local dx, dz = b[1] - a[1], b[2] - a[2]
-		local len = math.sqrt(dx * dx + dz * dz)
-		local ry = math.deg(math.atan2(-dz, dx))
-		local spans = { { 0, len } }
-		if i == gateEdge then
-			spans = { { 0, len / 2 - 3 }, { len / 2 + 3, len } }
-		end
-		for _, sp in spans do
-			local l = sp[2] - sp[1]
-			local t = (sp[1] + sp[2]) / 2 / len
-			local mx, mz = a[1] + dx * t, a[2] + dz * t
-			local gy = ground(cx + mx, cz + mz) - y0
-			bp:rbox(l + 1, 2.6, 1, mx, gy + 0.9, mz, 0, ry, 0, o(wall, "shell", { q = true }))
-			bp:rbox(l + 1.2, 0.3, 1.3, mx, gy + 2.35, mz, 0, ry, 0, o(Palette.slate[1]))
-		end
-		if i == gateEdge then
-			local mx, mz = a[1] + dx / 2, a[2] + dz / 2
-			local gy = ground(cx + mx, cz + mz) - y0
-			bp:push(mx, gy, mz, 0, ry, 0)
-			for _, s in { -1, 1 } do
-				bp:box(0.6, 6, 0.6, s * 3, 3, 0, o(Palette.timber[1], "shell", { q = true }))
-			end
-			smallRoof(bp, 7.6, 1.6, 7.2, 35, Palette.shingles[1], "detail")
-			bp:pop()
-		end
-	end
-	-- graves on a loose grid, all facing the same way like old rows
-	local pts = Fill.scatter(lp, rng, 6.5, 4)
-	local graves = 0
-	local yews = 0
-	for k, p in pts do
-		local x, z = p[1], p[2]
-		local gy = ground(cx + x, cz + z) - y0
-		if k % 17 == 5 and yews < 4 then
-			yews += 1
-			Parts.tree(bp, x, gy, z, "yew", 1.2, "shell")
-		elseif graves < 80 then
-			graves += 1
-			local tilt, lean = rng:float(-6, 6), rng:float(-4, 4)
-			local stone = { c = bp:jitter("#8A857C", 0.1), m = if rng:chance(0.5) then "Limestone" else "Slate" }
-			local r = rng:next()
-			-- 2026-12-08: a grave (stone, mound) is one Blender kit slot (Data/Kit), its foot in the middle from the
-			-- stone's back to the mound's end; headstone, stele or wooden marker as the generator rolled it
-			bp:beginProp(
-				if r < 0.45 then "prop:graveStone" elseif r < 0.75 then "prop:graveStele" else "prop:graveWood",
-				x,
-				gy,
-				z + 1.25,
-				1,
-				"detail"
-			)
-			if r < 0.45 then
-				bp:rbox(1.6, 2.2, 0.45, x, gy + 1.1, z, lean, 0, tilt, o(stone))
-				bp:add("cyl", 0.45, 1.6, 1.6, x, gy + 2.2, z, lean, 90, tilt, o(stone, "fine"))
-			elseif r < 0.75 then
-				-- the stand-ins are plain steles, no crossbars (no real religious symbols in the game)
-				bp:rbox(1.1, 3, 0.45, x, gy + 1.5, z, lean, 0, tilt, o(stone))
-			else
-				local wood = Palette.pick(rng, Palette.greyPlanks)
-				bp:rbox(0.9, 2.6, 0.3, x, gy + 1.3, z, lean, 0, tilt, o(wood))
-			end
-			bp:box(1.6, 0.35, 2.8, x, gy + 0.1, z + 1.8, { c = "#4E4234", m = "Ground", lod = "fine" })
-			bp:endKit()
-		end
-	end
-	-- crypt at the vertex farthest from the gate
-	local fxp, fzp, far = 0, 0, -1
-	local ga, gb = lp[gateEdge], lp[gateEdge % #lp + 1]
-	local gmx, gmz = (ga[1] + gb[1]) / 2, (ga[2] + gb[2]) / 2
-	for _, v in lp do
-		local d = (v[1] - gmx) ^ 2 + (v[2] - gmz) ^ 2
-		if d > far then
-			far, fxp, fzp = d, v[1], v[2]
-		end
-	end
-	local kx, kz = fxp * 0.75, fzp * 0.75
-	if TownGeom.inPoly(lp, kx, kz) then
-		local gy = ground(cx + kx, cz + kz) - y0
-		local ry = math.deg(math.atan2(kx, kz)) -- front (-Z) toward the centre
-		bp:push(kx, gy, kz, 0, ry, 0)
-		bp:box(7, 6, 8, 0, 3, 0, o(STONE, "shell", { q = true }))
-		smallRoof(bp, 7.6, 4.4, 9.2, 32, Palette.slateRoof[1], "shell")
-		for _, e in { -1, 1 } do
-			for _, s in { -1, 1 } do
-				bp:add("wedge", 0.6, 3, 4, e * 3.2, 7.5, s * 2, 0, if s > 0 then 180 else 0, 0, o(STONE))
-			end
-		end
-		bp:box(2.4, 4, 0.3, 0, 2, -4.05, { c = "#2A2622", m = "Metal", lod = "detail" })
-		bp:box(1, 1, 0.2, 0, 4.9, -4.1, o(Palette.ashlar[3], "fine"))
-		bp:pop()
-	end
-	return { name = "Cemetery", bp = bp, at = { x = cx, y = y0, z = cz, rot = 0 }, tag = "cemetery" }
 end
 
 -- S124: the Hall of Fame (DESIGN-17 §5) at Town.fame: a roofed double notice board between ashlar pillars with a bronze
@@ -668,6 +551,88 @@ local function fameHall(ground: Ground, spec: FameSpec): Build
 	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
 end
 
+-- 2026-12-23 (miasto R21, art/zespol/miasto/rynek-dodatki v3): the Hall of Fame by the town hall as one kit slot
+-- "prop:fameHall" (the roofed pavilion with its four plinths, 1:1, its front to local -Z, its pivot the board's spot).
+-- The writing surfaces stay their own parts at the same places as in `fameHall`, off the slot; the slot's shell pieces
+-- are the stand-in until the import and the collision after (Kit.KEEP_PIECES): the floor, the posts on their feet, the
+-- side boards, the wall round the board and over it, the plinths (their tops at FameStatue.TOP).
+local PAVILION = {
+	stone = { c = "#7E7A72", m = "Slate" },
+	foot = { c = "#55524C", m = "Slate" },
+	timber = { c = "#3B2A1F", m = "Wood" },
+	boards = { c = "#6A5139", m = "WoodPlanks" },
+	slate = { c = "#343B47", m = "Slate" },
+}
+local function pavilion(ground: Ground, spec: FameSpec): Build
+	local b = spec.board
+	local bp = Blueprint.new(1240)
+	local y0 = ground(b.x, b.z)
+	local p = PAVILION
+	local function solid(w: number, d: number, lo: number, hi: number, x: number, z: number, sw: Palette.Swatch)
+		bp:box(w, hi - lo, d, x, (lo + hi) / 2, z, o(sw, "shell", { q = true, jitter = 0 }))
+	end
+	bp:beginProp("prop:fameHall", 0, 0, 0, 1, "shell")
+	solid(18.6, 6.35, 0, 0.4, 0, -1.43, p.stone)
+	for _, x in { -7.45, 7.45 } do
+		for _, z in { 0.35, -3.6 } do
+			solid(1.8, 1.8, 0, 3, x, z, p.stone)
+			solid(1, 1, 3, 10.3, x, z, p.timber)
+		end
+		solid(0.5, 2.5, 0.4, 2.8, x, -1.6, p.boards)
+		-- the lanterns on the front posts: the model's glass takes their tag (on at night, TownFxController)
+		bp:box(0.7, 0.9, 0.7, x, 6.3, -4.6, { c = "#FFB35C", m = "Neon", lod = "detail", tag = "lamp" })
+	end
+	-- the wall round the board (the board itself collides in the middle)
+	solid(12.8, 0.7, 0.9, 2, 0, 0, p.boards)
+	solid(12.8, 0.7, 8, 8.5, 0, 0, p.boards)
+	for _, x in { -6.2, 6.2 } do
+		solid(0.4, 0.7, 2, 8, x, 0, p.boards)
+	end
+	solid(14, 0.8, 8.3, 10.75, 0, 0.3, p.boards)
+	bp:push(0, 0, -1.6, 0, 0, 0)
+	smallRoof(bp, 18, 4, 14, 42, p.slate, "detail")
+	bp:pop()
+	local a = math.rad(b.facing)
+	local cosA, sinA = math.cos(a), math.sin(a)
+	local spots: { { number } } = {}
+	for i, spot in spec.plinths do
+		local dx, dz = spot.x - b.x, spot.z - b.z
+		spots[i] = { dx * cosA - dz * sinA, dx * sinA + dz * cosA }
+		solid(4.4, 4.4, 0, 0.5, spots[i][1], spots[i][2], p.foot)
+		-- (the body behind the plaque's face, a base and a cornice as wide as the model's plinth)
+		solid(3.7, 3.7, 0.5, 1, spots[i][1], spots[i][2], p.stone)
+		solid(2.8, 2.8, 1, 3.2, spots[i][1], spots[i][2], p.stone)
+		solid(3.7, 3.7, 3.2, 3.7, spots[i][1], spots[i][2], p.stone)
+	end
+	bp:endKit()
+	-- the writing surfaces (before the stand-in's faces, in the model's gilt frames)
+	bp:box(
+		12,
+		6,
+		0.4,
+		0,
+		5,
+		0,
+		o({ c = "#3A2A1E", m = "SmoothPlastic" }, "shell", { tag = spec.boardTag, q = true, jitter = 0 })
+	)
+	for _, at in spots do
+		bp:box(
+			2.6,
+			1.3,
+			0.12,
+			at[1],
+			1.8,
+			at[2] - 1.46,
+			o(BRONZE, "shell", { tag = spec.plinthTag, col = false, q = false, jitter = 0 })
+		)
+		bp:light(at[1], 1.2, at[2] - 3.2, "#FFD7A0", 11, 0.8, "lamp")
+	end
+	for _, x in { -7.45, 7.45 } do
+		bp:light(x, 6.3, -4.6, "#FFB860", 14, 0.7, "lamp")
+	end
+	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
+end
+
 -- S124: the class emblem of a Hall of Fame plinth (Data/Leaderboards.TOWN.plinths).
 local function classEmblem(i: number): string
 	local plinth = Leaderboards.TOWN.plinths[i]
@@ -748,16 +713,22 @@ end
 -- 2026-12-16 (Studio, plan B: the Rynek was a bare plain): a piece of the Rynek's furniture (Data/Town `plaza`, the
 -- footprints of TownTerrain.plazaSize): a stone planter with a small oak (shell: seen across the square), a bench (the
 -- kit's, detail), the market set's cart (shell, it collides), barrels and crates (detail).
+Props.PLAZA_ROOM = 20 -- (at least: tests/town.spec keeps the furniture off the buildings)
 local PLANTER = { c = "#9A948A", m = "Cobblestone" }
 local function plazaPiece(p: any, i: number, ground: Ground): Build
 	local bp = Blueprint.new(9300 + i)
 	local kind = p.kind
 	if kind == "planter" then
-		bp:box(4, 1.6, 4, 0, 0.6, 0, o(PLANTER, "shell", { q = true }))
-		bp:box(3.4, 0.3, 3.4, 0, 1.45, 0, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
-		Parts.tree(bp, 0, 1.4, 0, "oak", 0.55, "shell")
+		-- miasto R21 (rynek-dodatki v3): the two flower planters in turn, a bench round each; the generator's bench,
+		-- bowl and trunk are the stand-in and the collision (Kit.KEEP_PIECES "prop:plazaPlanter")
+		bp:beginProp(if i % 2 == 1 then "prop:plazaPlanterA" else "prop:plazaPlanterB", 0, 0, 0, 1, "shell")
+		bp:add("cyl", 1.35, 5.9, 5.9, 0, 0.675, 0, 0, 0, 90, o(PLANTER, "shell", { q = true }))
+		bp:add("cyl", 0.75, 4, 4, 0, 1.725, 0, 0, 0, 90, o(PLANTER, "shell", { q = true }))
+		bp:add("cyl", 0.1, 3.4, 3.4, 0, 2.1, 0, 0, 0, 90, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
+		Parts.tree(bp, 0, 2.1, 0, "oak", 0.55, "shell")
+		bp:endKit()
 	elseif kind == "bench" then
-		Parts.bench(bp, 0, 0, 0, 0, 5)
+		Furniture.draw(bp, "bench", 0) -- 2026-12-23: the street furniture's stone bench, facing local -Z
 	else
 		Props.marketProp(bp, kind, 0, 0, 0, 0, if kind == "Cart" then "shell" else "detail")
 	end
@@ -895,7 +866,13 @@ function Props.all(city: any, ground: Ground): { Build }
 		table.insert(out, boulder(b, i, ground))
 	end
 	for i, p in city.plaza or {} do
-		table.insert(out, plazaPiece(p, i, ground))
+		local piece = plazaPiece(p, i, ground)
+		for _, slot in piece.bp.kits do
+			if string.sub(slot.key, 1, 5) == "tree:" then
+				slot.room = Props.PLAZA_ROOM -- miasto R21: a tree of the city (Data/Kit `town`), in the open square
+			end
+		end
+		table.insert(out, piece)
 	end
 	table.insert(out, fountain(city, ground))
 	for i, p in city.wells do
@@ -904,7 +881,7 @@ function Props.all(city: any, ground: Ground): { Build }
 	table.insert(out, questBoard(city, ground))
 	table.insert(
 		out,
-		fameHall(ground, {
+		pavilion(ground, {
 			board = Town.fame.board,
 			plinths = Town.fame.plinths,
 			boardTag = "fameBoard",
@@ -944,7 +921,7 @@ function Props.all(city: any, ground: Ground): { Build }
 			tag = "tourneyFame",
 		})
 	)
-	table.insert(out, cemetery(city, ground))
+	table.insert(out, Graveyard.build(city, ground)) -- miasto R20
 	return out
 end
 

@@ -85,6 +85,35 @@ function Greens.build(g: any, i: number, ground: Ground): Build
 	return { name = `Green_{g.id}`, bp = bp, at = { x = g.x, y = 0, z = g.z, rot = g.rot }, tag = "green" }
 end
 
+-- 2026-12-23: the clipped hedge of the formal garden `id` (GardenKit.hedge): `modules` { ax, az, bx, bz } in map space,
+-- each the hedge's model stretched to its length and laid along its ground's slope, so a row has no break at a step.
+Greens.HEDGE_TILT = 30
+function Greens.hedgeRow(id: string, modules: { { number } }, ground: Ground): Build
+	local bp = Blueprint.new(14900 + #modules)
+	local x0, z0 = modules[1][1], modules[1][2]
+	for i, m in modules do
+		local dx, dz = m[3] - m[1], m[4] - m[2]
+		local flat = math.sqrt(dx * dx + dz * dz)
+		local ya, yb = KitSeat.drawn(ground, m[1], m[2]), KitSeat.drawn(ground, m[3], m[4])
+		local mx, mz = (m[1] + m[3]) / 2, (m[2] + m[4]) / 2
+		local y = math.min((ya + yb) / 2, KitSeat.drawn(ground, mx, mz) + 0.2)
+		local len = math.sqrt(flat * flat + (yb - ya) ^ 2)
+		local tilt = math.deg(math.atan2(yb - ya, flat))
+		if math.abs(tilt) > Greens.HEDGE_TILT then
+			continue -- a bank: no hedge stands on it
+		end
+		bp:push(mx - x0, y - 0.03 * (i % 2), mz - z0, 0, math.deg(math.atan2(-dz, dx)), 0)
+		bp:beginProp(Greens.key("hedge"), 0, 0, 0, 1, "detail", len)
+		bp.kits[#bp.kits].tilt = tilt
+		bp:push(0, 0, 0, 0, 0, tilt)
+		bp:box(len, 2.8, 1.8, 0, 1.4, 0, o(HEDGE, "shell", { q = true }))
+		bp:pop()
+		bp:endKit()
+		bp:pop()
+	end
+	return { name = `GardenHedge_{id}`, bp = bp, at = { x = x0, y = 0, z = z0, rot = 0 }, tag = "green" }
+end
+
 function Greens.all(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
 	for i, g in city.greens or {} do

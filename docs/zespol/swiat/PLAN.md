@@ -265,6 +265,19 @@ Goblinów (Łąki), Wioska Trolli (Trolle Bagno, na palach, kładka do grobli od
 i kręgiem rytualnym, Bór), Obóz Orków (płaskowyż obozu wojennego nad Krwawym Kręgiem, Pustkowia). Grupa obozu stoi
 na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), liczby grup bez zmian; totem goblinów
 i klatki kultystów osobnymi Buildami na podwórzach modeli.
+**Większe miejsca Boru (2026-12-23, wieksze/bor; zasady: `WIEKSZE-MIEJSCA.md`):**
+- Nawiedzone Ruiny 1,1 raza: zjawy w zachodniej części dziedzińca, Elita (Zjawa Mgieł) we wschodniej.
+- Wilcza Nora bez powiększenia (wylot modelu obejmuje korytarz jaskini o stałej szerokości 18): stado wilkołaków na
+  wschód od drogi, Elita (Wilkołak Krwawej Pełni) na zachód od niej, w wolnym kole r 18.
+- Wioska Trolli 1,45 raza, środek (698, 662): plac trolli na błocie wokół kładki wejściowej, Elita (Troll Starszy) na
+  błotnym brzegu pod zachodnią chatą. Grobla od północy kończy się przy (681, 576), wyspa na południowym zachodzie leży
+  przy (606, 716). „Krąg Topielców” zostaje na swojej wysepce: jego Elita II to wąż, a nie troll.
+- Osada Kultystów 1,58 raza, środek (554, -563): plac kultystów od bramy do ołtarza, Elita (Kapłan Mroku) na placyku wschodniej
+  uliczki. Obie klatki stoją teraz na zachodnim podwórzu (przedtem na placu), z nimi miejsca zadania „Klatki w osadzie”.
+
+**Skały Harpii, 2026-12-23:** powiększone 1,3 raza (`scale`), środek (−434, 498): harpie w kole 24 na zachodzie placu,
+Elita (Harpia Burzy) w kole 18 na wschodzie; teren pod skałami wyrównany, iglica (−372, 500) stoi 54 study dalej na
+wschód. Opis: `WIEKSZE-MIEJSCA.md`.
 **Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów
 na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
 sanktuarium i północny mur oporowy górnego tarasu, miejsce zadania `temple_colossus` między koszami zimnego ognia
@@ -287,6 +300,9 @@ basenów, wypłaszczeń i ramp w Data/Terrain, zamrożone wysokości testów bez
 z prostokątnym otworem w terenie; droga do ruin biegnie przez kuźnię, jej most zastępuje `Bridge_1_stone`, nowe
 pole `throughRoad`). Trzy obozy z grupami na placach (14 obozów, 38 wpisów); kontrakty tych expowisk
 przeliczone (`tools/contracts_gen.luau`, nowe udziały rodzajów).
+  2026-12-23: Cmentarzysko Mamutów powiększone 2 razy (`scale`), środek (112, −491), mamuty między kłami wielkiej
+  czaszki (koło 24), kryjówka Elity II `frostpeak_tuskcamp` za prawym kłem (koło 21; było (242, −598)); obóz łowiecki
+  olbrzymów 50 studów dalej na północ (100, −690), `fp_tusk_arch` przy nowej bramie.
 **R12 (2026-12-22, noc/r12):** Posągi Olbrzymów (`world_giant_statues_01`, Lodowe Szczyty, szczyt Szlaku
 Olbrzymów, punkt 11 drogi przesunięty na linię 10–12; zagłębienie szczytu szersze (nowe pole `flat`) i płaskie na 80
 (nowe pole `levels` w `Data/Terrain/Passes`), półka do punktu 9, kopiec ze szczytu usunięty, schronisko za placem,
@@ -389,14 +405,17 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   płaskim placu tylko w otwartym świecie. Nie zastępuje żadnej budowli (nawis z gniazdami przy (616, -40) zostaje);
   grupa nietoperzy stoi w niecce. Źródło Czarnego Strumienia przesunięte na (672, -200), nowa odnoga drogi od traktu
   (696, 0) do łuku bramy. Półka na wschodniej ścianie wchodzi rampami 9 / 18 / 27 na punkt widokowy.
+  2026-12-23: powiększone 1,1 raza i przesunięte na (738, -146); w głębi niecki stoi kryjówka Elity II „Szubieniczne
+  Wzgórze” (Krwawy Pan Nocy, przedtem przy (564, 50)), źródło strumienia od (658, -222).
 <!-- (end klify-nietoperzy) -->
 
 <!-- prepared: gawra-czarnych -->
-- **Gawra Czarnych Niedźwiedzi** (`world_bear_hollow_01`, Mroczna Puszcza, Niedźwiedzi Jar): (-736, 745.6), obrót 301.5,
+- **Gawra Czarnych Niedźwiedzi** (`world_bear_hollow_01`, Mroczna Puszcza, Niedźwiedzi Jar): (-736, 742), obrót 301.5,
   poziom -7.8, ślepy koniec wąwozu. Zastępuje trzy małe legowiska z generatora (`BearDen_1..3`); powalony olbrzym przy
   pszczelarzu i obóz zaginionych zostają. Dno wyrównane tylko w otwartym świecie, zewnętrzne skarpy modelu wchodzą
   w zbocza. Siedem ziemnych ramp prowadzi na półki i na pień, drabina na ambonę jest do wspinania. Drogi nie ma:
   dojście dnem wąwozu od obozu zaginionych.
+  2026-12-23: powiększona 1,7 raza (`scale`), Elita we własnym kole z tyłu gawry; opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end gawra-czarnych) -->
 
 <!-- prepared: zgnily-gaj -->
@@ -404,6 +423,8 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   placu tylko w otwartym świecie. Nie zastępuje żadnej budowli; nory ghuli (też `GhoulBurrow_3`, cel zadania) i kratery
   zostają. Nowa wąska ścieżka (22, 488) → (60, 470) → (150, 500) → (188, 558) omija krater. Ziemne rampy na półki, dalej
   huby co ok. 3 studa zwykłym skokiem na wielki pniak i na drzewo po prawej. Staw żywicy tylko do oglądania.
+  2026-12-23: powiększony 1,35 raza; przed wielkim pniakiem stoi kryjówka Elity II „Krąg Wisielców” (Serce Zgnilizny,
+  przedtem przy (258, 228)).
 <!-- (end zgnily-gaj) -->
 
 <!-- prepared: gniazda-skorpionow -->
@@ -424,7 +445,7 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
 <!-- (end leze-bazyliszka) -->
 
 <!-- prepared: rowniny-salamander -->
-- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-616, 180), obrót 12, na
+- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-618.5, 180), obrót 12, na
   wyrównanej równinie nad zimną szczeliną (tylko otwarty świat). Nie zastępuje żadnego nazwanego buildu. Miejsce
   `salamanderSprings`, krąg 90, odnoga od drogi miasta (-637, 81) - (-631, 111). Baseny są pełne do tafli, po której się
   brodzi, brzegi 0.6 wyżej; bazaltowe schody to pochyłe rampy aż na najwyższy basen (39.5). W wąskich szczelinach za
@@ -434,16 +455,29 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
 
 Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tools/kit/world_models.py`):
 
+<!-- prepared: twierdza-olbrzymow -->
+* Twierdza Lodowych Olbrzymów (`world_giants_hold_01` + `world_giants_hold_keep_01`, jedna sztuka w dwóch plikach o
+  wspólnym środku, (262, 150) rot 0, obóz `frostpeak_pass`): zastępuje trony; miejsce `thrones` stoi teraz na
+  dziedzińcu u stóp schodów (262, 114), bo towarzysz zadania idzie najwyżej 220. Południowa Grań przedłużona jako góra
+  za twierdzą, obszar przełęczy poszerzony, odnoga drogi do bramy. Dwie grupy olbrzymów: dziedziniec (promień 38) i
+  górny dwór 24 wyżej (nowe pole `camp.upper`: druga grupa obszaru na piętrze), elita przy kuźni. Rampy dla graczy
+  obok schodów olbrzymów i na mury (48).
+<!-- (end twierdza-olbrzymow) -->
 <!-- prepared: jaskinie-yeti -->
 * Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
   `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
   na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
+  2026-12-23: powiększone 1,32 raza (`scale`), środek (−166, −702): yeti w kole 24, przy lodowej bramie Elita (Yeti Starszy) w
+  kole 18; górna półka wyrównana na 92 studach, odnoga drogi przesunięta na zachód od ścian. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end jaskinie-yeti) -->
 <!-- prepared: dolina-wilkow -->
 * Dolina Lodowych Wilków (`world_ice_wolf_valley_01`, (−470, 245) rot 90, obóz `frostpeak_valley`): nic nie zastępuje,
   Skała Wycia, obóz traperów i półka panter zostają; nowe miejsce `iceWolfValley` z kręgiem 90, półka wycięta w zboczu.
   Śnieżna rampa, lodowy most i dno rozpadliny do przejścia; grupy i węzły doliny wylosowane na nowo, kontrakty
   przeliczone.
+  2026-12-23: powiększona 1,5 raza (`scale`), środek (−432, 245): stado w kole 24, przed północnymi jaskiniami kryjówka
+  Elity II `frostpeak_frozencamp` (koło 18, śnieżna pantera; było (−554, −34)), nowa nazwa „Lodowe Legowisko”, bo
+  obozu tu nie ma. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end dolina-wilkow) -->
 <!-- prepared: krysztaly-jeziora -->
 * Kryształowe Serce Jeziora (`world_crystal_heart_01`, (289, 634) rot 0 na lodzie y 22, obóz `frostpeak_lake`):
@@ -451,7 +485,32 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
   („Serce pod lodem”) stoi teraz na wolnym lodzie przed jaskinią (289, 620), kamera przerywnika ma wolny kadr;
   zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
   krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
+  2026-12-23: powiększone 1,28 raza (`scale`), środek (306, 638): żywiołaki w kole 24 na lodzie przed jaskinią, obok
+  Elita (Żywiołak Zamieci) w kole 18; rampa z brzegu i odnoga drogi na x 306, `crystal_garden` (306, 621). Opis:
+  `WIEKSZE-MIEJSCA.md`.
 <!-- (end krysztaly-jeziora) -->
+
+**Większe miejsca Pustkowi i Wybrzeża (2026-12-23, gałąź `wieksze/pustkowia`; pliki GLB bez zmian, w Studio nieoglądane).**
+Skala w `Data/WorldModels`, koła w studach (największe / drugie); opis metody: `WIEKSZE-MIEJSCA.md`.
+
+| Miejsce | Skala | Przed | Po | Elita |
+|---|---|---|---|---|
+| Spalone Ruiny | 1,7 | 14 / 14 | 25,5 / 19,4 | Elita (ognisty chochlik) na targu |
+| Leże Bazyliszka | 1,4 | 18 / 16 | 26,1 / 21,4 | Elita przed paszczą |
+| Równiny Salamander | 1,2 | 20 / 14 | 24,3 / 19,0 | Elita na zachód od placu |
+| Gniazda Skorpionów | 1,25 | 21 / 16 | 26,1 / 19,2 | Elita przy wschodnich norach |
+| Turnie Wywern | 1,33 | 19 / 16 | 24,2 / 19,0 | Elita II `ashen_bonenest` przeniesiona |
+| Grobowce Pustyni | 1,48 | 18 / 18 | 23,7 / 20,2 | Elita II `ashen_sunkengrave` przeniesiona |
+| Kuźnia Lawy | 1,22 | 22 / 15 | 27,5 / 19,0 | Elita (golem) na dziedzińcu |
+| Martwa Oaza | 1,42 | 19 / 18 | 26,8 / 19,2 | Elita (hiena) za suchą niecką |
+| Obóz Orków | 1,36 | 21 / 14 | 24,7 / 19,0 | Elita (ork) przy wschodnich jurtach |
+| Zatoka Krabów | 1,46 | 16 / 15 | 33,0 / 18,1 | Elita (ropucha) na łasze piasku w płyciźnie |
+| Wrak Przemytników | 1,15 | 24 / 16 | 28,0 / 18,0 | Elita (bandyta) między rufą a klifem |
+
+- `ashen_bonepit` zostaje na swoim miejscu: przez dziedziniec kuźni idzie droga, a kryjówka musi stać 14 studów od niej.
+- Kuźnia orków stoi teraz po zachodniej stronie płaskowyżu; iglica (390, -430) przy turniach jest usunięta.
+- W Zatoce Krabów przejście z wąwozu na plac ma tylko 6 studów (było 4): zwężają je kopiec muszli i kłoda z modelu. W Grobowcach Pustyni między placem
+  a kryjówką jest 8 studów.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
@@ -618,6 +677,7 @@ trzeba od nowa wygenerować dane zależne od miejsc (kontrakty, przybycia, zrzut
 ścięty do poziomu 14. Zastępuje norę `WolfDen_3`, ścieżka watahy `WolfTrail_3` prowadzi teraz od bramy legowiska.
 Samotne drzewo do wycia stoi tylko w modelu. Jedna z trzech watah łowiska mieszka na placu legowiska, liczba grup i
 wilków bez zmian. Na Skałę Wycia wchodzi się rampą. To nie to samo co Wilcza Jama w Mrocznym Borze (klif z jaskinią).
+2026-12-23: powiększone 1,5 raza (`scale`): wataha w bramie, Elita (Wilk) pod Skałą Wycia. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end wilcze-legowisko) -->
 
 <!-- prepared: matecznik-niedzwiedzi -->
@@ -627,6 +687,7 @@ i `UpperFalls`; z plikiem modelu gra zasypuje górny strumień za klifami, bez p
 Punkt odrodzenia przeniesiony z (680, 322) na (590, 284), przed wejście do jaru. Strumień przy jarze jest do przejścia w
 bród. Grupa niedźwiedzi mieszka na dnie misy. Do sprawdzenia w grze: woda wodospadu w modelu jest nieruchoma; styk prawego
 ramienia z rampą od obozu myśliwego; skały czoła przejścia do jaskini przy łuku modelu.
+2026-12-23: bez powiększania (stoi w nim wejście do Jaskini Mchów); Elita (Niedźwiedź Brunatny) przy potoku, z boku drogi do jaskini. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end matecznik-niedzwiedzi) -->
 
 <!-- prepared: ropuszy-mokradel -->
@@ -635,6 +696,7 @@ poziomie jeziora (do przejścia w bród), od punktu przybycia prowadzi sucha gro
 wóz bez zmian (najbliżej 89 studów od jeziora). Ropuchy łowiska mają dom na wyspie. Wskazówka Wita w `side_venom` prowadzi
 teraz przed mokradeł (`meadows.toadHall`), bo tam stoją ropuchy; Król Ropuch z `side_toads` nadal wychodzi graczowi
 naprzeciw w dowolnym miejscu łowiska.
+2026-12-23: powiększone 1,15 raza (`scale`): na suchej łące obok wejścia stoi kryjówka Elity II „Obóz Wnykarzy” (przedtem (−608, 368)). Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end ropuszy-mokradel) -->
 
 <!-- prepared: debowy-las -->
@@ -643,6 +705,7 @@ naprzeciw w dowolnym miejscu łowiska.
 się obejść górą, po hubach wskakuje się pod dziuplę sowy. Wataha dzików łowiska mieszka na polanie zamiast krążyć po
 lesie (kontrakty bez zmian). Sągi drwala z zadania leżą poza modelem. Do sprawdzenia w grze: skoki po hubach, wodospad
 modelu jest nieruchomy.
+2026-12-23: powiększony 1,25 raza (`scale`): stado dzików w bramie, na polanie przed wielkim pniem kryjówka Elity II „Kłusownicza Zagroda” (przedtem (−18, −478)). Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end debowy-las) -->
 
 <!-- prepared: polana-krolikow -->
@@ -652,4 +715,17 @@ Kopca, do wielkiej nory da się wejść. Pierwsza godzina bez zmian: przybycie (
 `frost_carcass` stoją jak dotąd. Grupa królików mieszka na polanie; liczba grup i potworów łowiska ta sama, królików jest
 teraz mniej więcej tyle, ile wilków, dawniej było ich mniej (dwa kontrakty przeliczone: króliki 4 → 5, wilki 8 → 6). Do sprawdzenia w grze: stoki kopca
 (kolizja to kliny co 15 stopni), źródło w modelu jest nieruchome.
+2026-12-23: powiększona 1,2 raza (`scale`): Elita (Wilk, bo króliki nie mają Elit) między ogrodem a wzgórzem. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end polana-krolikow) -->
+
+<!-- krucze-pole v02 -->
+**Krucze Pole v02** (`world_crow_field_01` i `world_crow_field_grain_01`, (6, −16), rot 180, 2026-12-23, ocena 100). Krajobraz
+ok. 280 na 225 studów leżący na prawdziwym terenie, bez zmiany wysokości (podstawa Y 7,07). Dwa pliki, bo całość ma 44 835
+trójkątów, a jeden plik mieści 32 000: ziemia z budowlami i rośliny (bez kolizji i cienia). Zastępuje `WitheredField_1` i
+`WitheredField_3`; młyn, jego kotwica, wóz i pozostałe pola bez zmian. Pod polami, ścieżkami i rowami teren jest pomalowany na
+ziemię i błoto (paski w `Data/Terrain/meadows`), żeby trawa terenu nie przebijała. Obszar `meadows_crowfield` sięga teraz do
+Z 105, grup jest 9: wrony na głównym placu, trzy stałe miejsca (dziki, bandyci, dziki), pięć grup w polach i Elita na końcu
+północnej ścieżki. Stada omijają tylko lite rzeczy (`keep`). Suche drzewo i głaz ze szkicu stały na leśnej ścieżce: w
+eksporcie drzewo jest 11 studów na wschód, głaz 10 na zachód. Bez ozdobnych wron. Do sprawdzenia w Studio: trawa na skrajach
+pól i widoczność zboża z obu stron (włącza ją `tools/studio/sort_imports.luau`).
+<!-- (end krucze-pole v02) -->

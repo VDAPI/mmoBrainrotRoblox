@@ -101,7 +101,8 @@ function TownFurniture.checker(city: any): (kind: string, x: number, z: number, 
 	add(city.fountain[1], city.fountain[2], 12)
 	add(city.spawn.x, city.spawn.z, 5)
 	for _, lamp in city.lamps do
-		add(lamp.x, lamp.z, TownFurniture.LAMP_KEEP)
+		-- miasto R19: a ramp's lantern is the fire on its balustrade's post, no pole of its own
+		add(lamp.x, lamp.z, if lamp.kind == "rampLantern" then 0 else TownFurniture.LAMP_KEEP)
 	end
 	for _, f in city.fillers or {} do
 		add(f.x, f.z, 8)
@@ -208,6 +209,9 @@ function TownFurniture.checker(city: any): (kind: string, x: number, z: number, 
 			if TownGeom.inPoly(g.poly, x, z) then
 				return false
 			end
+		end
+		if TownGeom.inPoly(city.cemetery, x, z) or TownGeom.edgeDist(city.cemetery, x, z) < 1.5 then
+			return false -- miasto R20: the graveyard and its wall
 		end
 		for _, v in city.paving or {} do
 			if v.pts and TownGeom.lineDist(v.pts, x, z) < v.w / 2 + 0.4 then

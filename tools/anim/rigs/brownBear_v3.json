@@ -1,0 +1,667 @@
+{
+ "visibleMeshParts": 1,
+ "parts": [
+  {
+   "transparency": 0,
+   "name": "tripo_node_639e05a1",
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "class": "MeshPart",
+   "pos": [
+    0.08,
+    1.85,
+    -0.012
+   ],
+   "size": [
+    2.844,
+    3.7,
+    4.86
+   ]
+  },
+  {
+   "transparency": 1,
+   "name": "RootPart",
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "class": "Part",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.05
+   ]
+  },
+  {
+   "transparency": 1,
+   "name": "HumanoidRootPart",
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "class": "Part",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "model": "brownBear",
+ "height": 3.7,
+ "depth": 4.86,
+ "bones": [
+  {
+   "name": "tripo::Root",
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "look": [
+    0.958,
+    0.0,
+    -0.287
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.08,
+    0.07,
+    -0.012
+   ]
+  },
+  {
+   "name": "tripo::Head_0",
+   "up": [
+    -0.279,
+    0.233,
+    -0.931
+   ],
+   "look": [
+    0.958,
+    0.0,
+    -0.287
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.318,
+    2.671,
+    1.329
+   ],
+   "parent": "tripo::Root"
+  },
+  {
+   "name": "tripo::Spine_0",
+   "up": [
+    -0.312,
+    0.283,
+    -0.907
+   ],
+   "look": [
+    0.947,
+    0.011,
+    -0.322
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.09,
+    2.86,
+    0.57
+   ],
+   "parent": "tripo::Head_0"
+  },
+  {
+   "name": "tripo::Spine_1",
+   "up": [
+    -0.231,
+    -0.493,
+    -0.839
+   ],
+   "look": [
+    0.963,
+    0.01,
+    -0.27
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.119,
+    3.05,
+    -0.038
+   ],
+   "parent": "tripo::Spine_0"
+  },
+  {
+   "name": "tripo::1_Left_Limb_0",
+   "up": [
+    -0.019,
+    -1.0,
+    0.019
+   ],
+   "look": [
+    -0.958,
+    0.024,
+    0.287
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.432,
+    2.196,
+    -0.721
+   ],
+   "parent": "tripo::Spine_1"
+  },
+  {
+   "name": "tripo::1_Left_Limb_1",
+   "up": [
+    -0.168,
+    -0.981,
+    -0.096
+   ],
+   "look": [
+    -0.949,
+    0.134,
+    0.285
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.413,
+    1.209,
+    -0.702
+   ],
+   "parent": "tripo::1_Left_Limb_0"
+  },
+  {
+   "name": "tripo::1_Left_Limb_2",
+   "up": [
+    -0.217,
+    -0.921,
+    -0.325
+   ],
+   "look": [
+    -0.951,
+    0.123,
+    0.285
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.28,
+    0.43,
+    -0.778
+   ],
+   "parent": "tripo::1_Left_Limb_1"
+  },
+  {
+   "name": "tripo::1_Left_Limb_3",
+   "up": [
+    -0.577,
+    -0.115,
+    -0.808
+   ],
+   "look": [
+    -0.324,
+    0.941,
+    0.097
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.204,
+    0.108,
+    -0.892
+   ],
+   "parent": "tripo::1_Left_Limb_2"
+  },
+  {
+   "name": "tripo::1_Left_Limb_4",
+   "up": [
+    -0.577,
+    -0.115,
+    -0.808
+   ],
+   "look": [
+    -0.324,
+    0.941,
+    0.097
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.014,
+    0.07,
+    -1.158
+   ],
+   "parent": "tripo::1_Left_Limb_3"
+  },
+  {
+   "name": "bone_4",
+   "up": [
+    -0.265,
+    -0.189,
+    -0.946
+   ],
+   "look": [
+    -0.189,
+    0.972,
+    -0.141
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.252,
+    2.898,
+    -0.551
+   ],
+   "parent": "tripo::Spine_1"
+  },
+  {
+   "name": "bone_5",
+   "up": [
+    -0.19,
+    0.253,
+    -0.949
+   ],
+   "look": [
+    0.253,
+    0.946,
+    0.202
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.384,
+    2.803,
+    -1.025
+   ],
+   "parent": "bone_4"
+  },
+  {
+   "name": "bone_6",
+   "up": [
+    -0.19,
+    0.253,
+    -0.949
+   ],
+   "look": [
+    0.253,
+    0.946,
+    0.202
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.498,
+    2.955,
+    -1.595
+   ],
+   "parent": "bone_5"
+  },
+  {
+   "name": "tripo::Spine_2",
+   "up": [
+    -0.021,
+    -0.986,
+    -0.164
+   ],
+   "look": [
+    0.959,
+    0.027,
+    -0.283
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.935,
+    2.215,
+    -0.266
+   ],
+   "parent": "tripo::Spine_1"
+  },
+  {
+   "name": "tripo::Spine_3",
+   "up": [
+    0.074,
+    -0.446,
+    -0.892
+   ],
+   "look": [
+    0.988,
+    0.155,
+    0.005
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.954,
+    1.304,
+    -0.418
+   ],
+   "parent": "tripo::Spine_2"
+  },
+  {
+   "name": "tripo::1_Right_Limb_0",
+   "up": [
+    0.1,
+    -0.597,
+    -0.796
+   ],
+   "look": [
+    -0.842,
+    -0.477,
+    0.253
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.897,
+    0.962,
+    -1.101
+   ],
+   "parent": "tripo::Spine_3"
+  },
+  {
+   "name": "tripo::1_Right_Limb_1",
+   "up": [
+    0.524,
+    -0.786,
+    -0.328
+   ],
+   "look": [
+    -0.763,
+    -0.604,
+    0.229
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.859,
+    0.734,
+    -1.405
+   ],
+   "parent": "tripo::1_Right_Limb_0"
+  },
+  {
+   "name": "tripo::1_Right_Limb_2",
+   "up": [
+    0.524,
+    -0.786,
+    -0.328
+   ],
+   "look": [
+    -0.763,
+    -0.604,
+    0.229
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.707,
+    0.506,
+    -1.5
+   ],
+   "parent": "tripo::1_Right_Limb_1"
+  },
+  {
+   "name": "tripo::0_Right_Limb_0",
+   "up": [
+    0.0,
+    -0.965,
+    -0.261
+   ],
+   "look": [
+    -0.955,
+    -0.078,
+    0.286
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.346,
+    2.006,
+    1.804
+   ],
+   "parent": "tripo::Root"
+  },
+  {
+   "name": "tripo::0_Right_Limb_1",
+   "up": [
+    0.126,
+    -0.907,
+    0.403
+   ],
+   "look": [
+    -0.958,
+    -0.005,
+    0.287
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.346,
+    1.095,
+    1.557
+   ],
+   "parent": "tripo::0_Right_Limb_0"
+  },
+  {
+   "name": "tripo::0_Right_Limb_2",
+   "up": [
+    -0.12,
+    -0.963,
+    -0.241
+   ],
+   "look": [
+    -0.957,
+    0.048,
+    0.287
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.252,
+    0.411,
+    1.86
+   ],
+   "parent": "tripo::0_Right_Limb_1"
+  },
+  {
+   "name": "tripo::0_Right_Limb_3",
+   "up": [
+    -0.282,
+    -0.056,
+    -0.958
+   ],
+   "look": [
+    -0.953,
+    -0.095,
+    0.286
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.29,
+    0.108,
+    1.785
+   ],
+   "parent": "tripo::0_Right_Limb_2"
+  },
+  {
+   "name": "tripo::0_Right_Limb_4",
+   "up": [
+    -0.282,
+    -0.056,
+    -0.958
+   ],
+   "look": [
+    -0.953,
+    -0.095,
+    0.286
+   ],
+   "part": "RootPart",
+   "pos": [
+    -0.384,
+    0.089,
+    1.462
+   ],
+   "parent": "tripo::0_Right_Limb_3"
+  },
+  {
+   "name": "bone_22",
+   "up": [
+    -0.16,
+    -0.962,
+    -0.22
+   ],
+   "look": [
+    -0.962,
+    0.202,
+    -0.183
+   ],
+   "part": "RootPart",
+   "pos": [
+    1.191,
+    2.006,
+    1.386
+   ],
+   "parent": "tripo::Root"
+  },
+  {
+   "name": "tripo::0_Left_Limb_0",
+   "up": [
+    0.123,
+    -0.833,
+    0.539
+   ],
+   "look": [
+    -0.957,
+    0.045,
+    0.287
+   ],
+   "part": "RootPart",
+   "pos": [
+    1.039,
+    1.095,
+    1.177
+   ],
+   "parent": "bone_22"
+  },
+  {
+   "name": "tripo::0_Left_Limb_1",
+   "up": [
+    0.057,
+    -0.972,
+    -0.229
+   ],
+   "look": [
+    -0.951,
+    -0.123,
+    0.285
+   ],
+   "part": "RootPart",
+   "pos": [
+    1.134,
+    0.449,
+    1.595
+   ],
+   "parent": "tripo::0_Left_Limb_0"
+  },
+  {
+   "name": "tripo::0_Left_Limb_2",
+   "up": [
+    -0.226,
+    -0.169,
+    -0.959
+   ],
+   "look": [
+    -0.904,
+    -0.331,
+    0.271
+   ],
+   "part": "RootPart",
+   "pos": [
+    1.153,
+    0.127,
+    1.519
+   ],
+   "parent": "tripo::0_Left_Limb_1"
+  },
+  {
+   "name": "tripo::0_Left_Limb_3",
+   "up": [
+    -0.226,
+    -0.169,
+    -0.959
+   ],
+   "look": [
+    -0.904,
+    -0.331,
+    0.271
+   ],
+   "part": "RootPart",
+   "pos": [
+    1.077,
+    0.07,
+    1.196
+   ],
+   "parent": "tripo::0_Left_Limb_2"
+  },
+  {
+   "name": "bone_27",
+   "up": [
+    0.0,
+    -0.982,
+    0.187
+   ],
+   "look": [
+    -0.982,
+    0.035,
+    0.184
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.584,
+    2.215,
+    2.278
+   ],
+   "parent": "tripo::Root"
+  },
+  {
+   "name": "bone_28",
+   "up": [
+    0.0,
+    -0.982,
+    0.187
+   ],
+   "look": [
+    -0.982,
+    0.035,
+    0.184
+   ],
+   "part": "RootPart",
+   "pos": [
+    0.584,
+    1.816,
+    2.354
+   ],
+   "parent": "bone_27"
+  }
+ ],
+ "width": 2.844,
+ "frame": "model pivot shifted so the lowest point of the visible parts is y = 0; front -Z (Logic/BoneRoles convention); look/up are the bone's or part's rest axes in that frame",
+ "skinned": "bones listed are all Bone instances; owner part is the Part/MeshPart they are parented under (Tripo exports parent bones to RootPart, the single visible MeshPart is skinned)"
+}

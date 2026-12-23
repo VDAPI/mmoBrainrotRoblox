@@ -16,18 +16,26 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 describe("the Toads' Mire (world_toad_mire_01, prepared)", function()
 	local entry = ModelFloor.entry("toad_mire")
 	local geo, at = entry.geo, entry.placement.at
+	local SCALE = assert(entry.place.scale, "enlarged 2026-12-23")
 
 	it("opens the Toad King's hall in the hollow stump, over the pads and through the shallow pond", function()
-		local _, why = ModelFloor.walk(geo, { { 0, -62 }, { 0, -24 }, { 0, -8 }, { -3.5, -3.6 }, { -6.2, 6.6 } }, 0)
+		local _, why = ModelFloor.walk(
+			geo,
+			ModelFloor.art(entry, { { 0, -62 }, { 0, -24 }, { 0, -8 }, { -3.5, -3.6 }, { -6.2, 6.6 } }),
+			0
+		)
 		expect(why).toBe("walked")
-		_, why = ModelFloor.walk(geo, { { 0, -10 }, { 1, 12 }, { 2, 20 }, { 2, 30 } }, 0)
+		_, why = ModelFloor.walk(geo, ModelFloor.art(entry, { { 0, -10 }, { 1, 12 }, { 2, 20 }, { 2, 30 } }), 0)
 		expect(why).toBe("walked")
 	end)
 
 	it("carries a player over the boardwalk to the hall's doorstep", function()
 		local feet, why = ModelFloor.walk(
 			geo,
-			{ { 10, -20 }, { 14.2, -19 }, { 18.5, -15.8 }, { 22.5, -14 }, { 27.5, -16.4 }, { 32.5, -18.5 } },
+			ModelFloor.art(
+				entry,
+				{ { 10, -20 }, { 14.2, -19 }, { 18.5, -15.8 }, { 22.5, -14 }, { 27.5, -16.4 }, { 32.5, -18.5 } }
+			),
 			0
 		)
 		expect(why).toBe("walked")
@@ -35,19 +43,22 @@ describe("the Toads' Mire (world_toad_mire_01, prepared)", function()
 	end)
 
 	it("lets the curious up the root's back and the seven brackets, one jump each", function()
-		local feet, why =
-			ModelFloor.walk(geo, { { 31, 31.3 }, { 28.5, 30.9 }, { 25, 30.4 }, { 20, 30.4 }, { 17, 29.7 } }, 1)
+		local feet, why = ModelFloor.walk(
+			geo,
+			ModelFloor.art(entry, { { 31, 31.3 }, { 28.5, 30.9 }, { 25, 30.4 }, { 20, 30.4 }, { 17, 29.7 } }),
+			1
+		)
 		expect(why).toBe("walked")
-		expect((assert(feet, "the root")) > 8).toBe(true)
+		expect((assert(feet, "the root")) > 8 * SCALE).toBe(true)
 		local steps: { number } = {}
 		for _, c in geo.collide do
-			if c.kind == "cyl" and c.z[2] > 10 and c.z[2] - c.z[1] < 1.2 then
+			if c.kind == "cyl" and c.z[2] > 10 * SCALE and c.z[2] - c.z[1] < 1.2 * SCALE then
 				table.insert(steps, c.z[2])
 			end
 		end
 		table.sort(steps)
 		expect(#steps >= 7).toBe(true)
-		expect(steps[1] - (feet :: number) < 2.5).toBe(true)
+		expect(steps[1] - (feet :: number) < 2.5 * SCALE).toBe(true)
 	end)
 
 	it("holds a pond a player can always wade out of, at the lake's level", function()

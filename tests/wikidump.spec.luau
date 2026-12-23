@@ -12,9 +12,11 @@ local Dialogue = require("../src/shared/Logic/Dialogue")
 local Items = require("../src/shared/Data/Items")
 local Json = require("../tools/WikiData/Json")
 local Leak = require("../tools/WikiData/Leak")
+local Loot = require("../src/shared/Logic/Loot")
 local Monsters = require("../src/shared/Data/Monsters")
 local PathData = require("../src/shared/Data/Paths")
 local Quests = require("../src/shared/Data/Quests")
+local Rng = require("../src/shared/Logic/Rng")
 local Schema = require("../tools/WikiData/Schema")
 local SkillData = require("../src/shared/Data/Skills")
 local T = require("./Test")
@@ -458,10 +460,26 @@ T.describe("Wiki export: consistency", function()
 		end
 	end)
 
+	-- 2026-12-23: a material's share of `n` fresh kills. The quick build's few rolls miss 3 sigma now and then (the wolf
+	-- Elite's herb: 0.074 of 0.04 in 500 rolls, 0.0395 in the full export's 100 000): a miss has to stand in a big sample.
+	local function share(kind: string, variant: string, level: number, material: string, n: number): number
+		local rng = Rng.new(Rng.seedOf(`wikidump.spec:{kind}:{variant}:{material}`))
+		local hits = 0
+		for _ = 1, n do
+			for _, drop in Loot.rollMonsterLoot(kind, variant :: any, level, rng, { dropLevel = level }).materials do
+				if drop.id == material then
+					hits += 1
+					break
+				end
+			end
+		end
+		return hits / n
+	end
+
 	T.it("matches the tables in the Monte Carlo (3 sigma)", function()
 		local checked = 0
 		for _, m in d.monsters.monsters do
-			for _, variant in m.variants do
+			for variantId, variant in m.variants do
 				local loot = variant.loot
 				local n = loot.rolls
 				local p = loot.itemChance
@@ -478,7 +496,12 @@ T.describe("Wiki export: consistency", function()
 					if seen[mat.id] == 1 then
 						local q = mat.chance
 						local s = math.sqrt(q * (1 - q) / n)
-						if math.abs(mat.measured - q) > 3 * s + 1e-9 then
+						local again = 20000
+						if
+							math.abs(mat.measured - q) > 3 * s + 1e-9
+							and math.abs(share(m.id, variantId, variant.levelMax, mat.id, again) - q)
+								> 3 * math.sqrt(q * (1 - q) / again)
+						then
 							error(`{m.id}: {mat.id} chance {q}, measured {mat.measured}`)
 						end
 						checked += 1
