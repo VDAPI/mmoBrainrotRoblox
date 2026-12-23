@@ -73,9 +73,10 @@ end
 
 -- R05: a region's Builds without the generator's ones a present open-world model stands for (Data/WorldModels
 -- `replacesBuilds`: the witch's hut, the Meadows stone circle, the Ice Watch's walls and keep), on the server's shell
--- (World/RegionLayout, Layouts/meadows) and the client's detail (TownDetailController) alike.
-function TownModels.skipWorld(mapId: string, builds: { any }): { any }
-	local replaced = WorldModels.replacedBuilds(mapId, TownModels.present)
+-- (World/RegionLayout, Layouts/meadows) and the client's detail (TownDetailController) alike; 2026-12-23: with
+-- `landId` a land's Builds (World/LandWriter).
+function TownModels.skipWorld(mapId: string, builds: { any }, landId: string?): { any }
+	local replaced = WorldModels.replacedBuilds(mapId, TownModels.present, landId)
 	if next(replaced) == nil then
 		return builds
 	end

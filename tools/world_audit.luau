@@ -11,6 +11,8 @@
 -- onto and not leave), CLOSED (floors nobody reaches), BURIED (a floor of the model under the terrain), FLOATS
 -- (a piece whose foot hangs over 1 stud), HIT (a Build's piece inside the model's solids) and, for the whole map,
 -- ROAD (a road narrower than 4 studs between solid things).
+-- `tunnel=<way id>` audits the inside of a tunnel way's halls instead (role "hall"): the ground is the tunnel's floor
+-- with the halls' pits and the hidden dock's pool, rock everywhere else, the tunnel's own dressing beside the model.
 -- `at=` prints the column of the ground and the solids at a world point: the second, direct measurement.
 -- `deep` lists every cluster instead of the largest; `grid` draws the model in its own frame every 3 studs: the ground
 -- over the base, then the lowest floor a player walks to (`j`: jumps to, `.`: none). `dump` writes the ground and the
@@ -36,6 +38,7 @@ local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
 local Spawns = require("../src/shared/Data/Spawns")
 local Terrain = require("../src/shared/Data/Terrain")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
+local TunnelWay = require("../src/shared/Logic/TunnelWay")
 local WanderingMerchant = require("../src/shared/Data/WanderingMerchant")
 local WorldGen = require("../src/shared/Logic/WorldGen")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
@@ -53,12 +56,14 @@ local only: string? = nil
 local at: { number }? = nil
 local deep, grid = false, false
 local dump: string? = nil
+local tunnelId: string? = nil
 for _, arg in process.args do
 	only = string.match(arg, "^only=(.+)$") or only
 	local x, z = string.match(arg, "^at=([%-%d%.]+),([%-%d%.]+)$")
 	if x and z then
 		at = { tonumber(x) :: number, tonumber(z) :: number }
 	end
+	tunnelId = string.match(arg, "^tunnel=(.+)$") or tunnelId
 	deep = deep or arg == "deep"
 	grid = grid or arg == "grid"
 	dump = string.match(arg, "^dump=(.+)$") or dump
@@ -81,8 +86,17 @@ local function column(i: number, k: number): Column
 	return c
 end
 
+local tunnel = if tunnelId then assert(TunnelWay.get(tunnelId), `no tunnel {tunnelId}`) else nil
+local function always(): boolean
+	return true
+end
+
 -- The drawn ground between the cells' middles.
 local function ground(x: number, z: number): number
+	if tunnel then
+		local floor = TunnelWay.floorOf(tunnel, x, z, 0)
+		return if floor then floor - TunnelWay.shaftDepth(tunnel, x, z, always) else 400
+	end
 	local fx, fz = (x - 2) / 4, (z - 2) / 4
 	local i, k = math.floor(fx), math.floor(fz)
 	local tx, tz = fx - i, fz - k
@@ -92,13 +106,21 @@ local function ground(x: number, z: number): number
 end
 
 local function water(x: number, z: number): number?
+	local dock = tunnel and tunnel.dock
+	if tunnel then
+		if dock and (x - dock.x) ^ 2 + (z - dock.z) ^ 2 < dock.r * dock.r then
+			return if ground(x, z) < dock.y - 1.3 then dock.y - 1 else nil -- a stud under the floor (TunnelWay.carve)
+		end
+		return nil
+	end
 	local w = column(x // 4, z // 4).w
 	return if w and w > ground(x, z) + 0.3 then w else nil
 end
 
 local entries = {}
 for _, entry in WorldModels.active(true) do
-	if entry.placement.map == mapId and not entry.placement.persistent then
+	local p = entry.placement
+	if if tunnelId then p.tunnel == tunnelId else p.map == mapId and not p.persistent and p.role ~= "hall" then
 		table.insert(entries, entry)
 	end
 end
@@ -252,9 +274,6 @@ for _, entry in entries do
 end
 
 -- The generators' Builds (those the models stand for left out), world studs.
-local replaced = WorldModels.replacedBuilds(mapId, function()
-	return true
-end)
 type BuildPiece = {
 	x: number,
 	y: number,
@@ -266,7 +285,8 @@ type BuildPiece = {
 	col: boolean,
 }
 local buildPieces: { BuildPiece } = {}
-local function addBuilds(builds: { any }, ox: number, oz: number)
+local function addBuilds(builds: { any }, ox: number, oz: number, landId: string?)
+	local replaced = WorldModels.replacedBuilds(mapId, always, landId)
 	for _, b in builds do
 		if replaced[b.name] then
 			continue
@@ -300,11 +320,28 @@ local function addBuilds(builds: { any }, ox: number, oz: number)
 		end
 	end
 end
-addBuilds(WorldGen.get(mapId).all(), OX, OZ)
+if tunnel then
+	for _, p in TunnelWay.props(tunnel, always) do
+		if p.collide and not p.ground then
+			local len = math.max(1e-6, math.sqrt(p.dx * p.dx + p.dz * p.dz))
+			local dx, dz = p.dx / len, p.dz / len
+			addSolid({
+				kind = "box",
+				c = { p.x, p.y, p.z },
+				r = { -dz, 0, -dx, 0, 1, 0, dx, 0, -dz }, -- CFrame.lookAt: -Z along (dx, dz)
+				half = { p.sx / 2, p.sy / 2, p.sz / 2 },
+				of = p.kind,
+				model = false,
+			})
+		end
+	end
+else
+	addBuilds(WorldGen.get(mapId).all(), OX, OZ)
+end
 for _, land in Lands.list do
-	local gen = if land.map == mapId then LandGen.get(land.id) else nil
+	local gen = if land.map == mapId and not tunnel then LandGen.get(land.id) else nil
 	if gen then
-		addBuilds(gen.builds, land.x, land.z)
+		addBuilds(gen.builds, land.x, land.z, land.id)
 	end
 end
 
@@ -397,6 +434,9 @@ end
 -- The floors a body can stand on at (x, z), lowest first.
 local function floors(x: number, z: number): { number }
 	local g = ground(x, z)
+	if tunnel and g > 300 then
+		return {} -- the rock round the tunnel
+	end
 	local tops = { g }
 	local spans: { { number } } = {}
 	for _, s in near(x, z) do
@@ -1027,13 +1067,13 @@ for _, entry in entries do
 	table.insert(bySet[key], entry)
 end
 for _, list in sets do
-	if not only or string.find(list[1].placement.id, only, 1, true) then
+	if not only or tunnel or string.find(list[1].placement.id, only, 1, true) then
 		audit(list)
 	end
 end
 
 -- The roads: how wide they stay between solid things.
-if not only then
+if not only and not tunnel then
 	local last = ""
 	for _, p in roadPoints do
 		local wide, run = 0, 0

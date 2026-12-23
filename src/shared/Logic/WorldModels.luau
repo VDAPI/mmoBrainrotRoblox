@@ -215,6 +215,7 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			piece = item.piece,
 			fieldWatch = p.fieldWatch,
 			land = p.land,
+			prepared = p.prepared,
 			wall = item.wall,
 		}
 		table.insert(out, { placement = placement, place = place, geo = pgeo })
@@ -262,11 +263,12 @@ function WorldModels.outpostWagon(outpostId: string): (number?, number?, number?
 end
 
 -- R05: the generator's Build names on `mapId` that the imported models stand for (`present(model)`: the model is in
--- the place); the server's shell and the client's detail leave them out.
-function WorldModels.replacedBuilds(mapId: string, present: (string) -> boolean): { [string]: boolean }
+-- the place); the server's shell and the client's detail leave them out. 2026-12-23: `landId` the Builds of that land of
+-- the map (Logic/LandGen) instead of its square's: the two have names in common (a "WolfDen" each).
+function WorldModels.replacedBuilds(mapId: string, present: (string) -> boolean, landId: string?): { [string]: boolean }
 	local out: { [string]: boolean } = {}
 	for _, p in WorldModelsData.placements do
-		if p.map == mapId and p.replacesBuilds and present(p.model) then
+		if p.map == mapId and p.land == landId and p.replacesBuilds and present(p.model) then
 			for _, name in p.replacesBuilds do
 				out[name] = true
 			end

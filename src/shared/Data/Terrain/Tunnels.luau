@@ -7,7 +7,13 @@
 -- in the rock, warm lanterns). World studs (x east, z south, y up). Positions inside are `s`: studs along the way from
 -- the first mouth. The balance numbers (levels, group size, respawn, trap damage) are in Config.Tunnels.
 
-export type Hall = { at: number, r: number, h: number } -- at a way point (index), radius, floor-to-roof height
+-- a pit in a hall's floor, only cut while the hall's `model` stands (its art fills it: without it the floor stays
+-- whole): a rectangle on the world's axes, its middle `x`, `z` studs from the hall's, half-sizes `hx`, `hz`, its bottom
+-- `depth` studs under the floor
+export type Shaft = { x: number, z: number, hx: number, hz: number, depth: number }
+-- at a way point (index), radius, floor-to-roof height; `model`: the Blender set (Data/WorldModels, role "hall") that
+-- dresses the hall: while it is imported the generated dressing, rails and crystals inside the hall are left out
+export type Hall = { at: number, r: number, h: number, model: string?, shafts: { Shaft }? }
 -- a side passage `len` studs deep off the left (side -1) or right (+1) of the tunnel, `w` wide and `h` tall; `fallen`:
 -- a collapsed shaft (rubble and broken beams fill its far end), else a stash alcove
 export type Niche = { s: number, side: number, len: number, w: number, h: number, fallen: boolean }

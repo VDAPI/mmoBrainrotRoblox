@@ -287,6 +287,100 @@ describe("TunnelWay: the shortcuts", function()
 		expect(tunnel("sciezka_przemytnikow").dock ~= nil).toBe(true)
 	end)
 
+	it(
+		"a hall's own dressing stands inside it, off the walked line, and only the dock's own things in the pool",
+		function()
+			local WET = { jetty = true, jettyPile = true, barrier = true, boat = true, boatSide = true }
+			for _, id in IDS do
+				local t = tunnel(id)
+				for _, hall in t.halls do
+					local out: { TunnelWay.Prop } = {}
+					TunnelWay.hallProps(out, t, hall)
+					expect(#out > 10).toBe(true)
+					for _, p in out do
+						local r = math.sqrt((p.x - hall.x) ^ 2 + (p.z - hall.z) ^ 2)
+						expect({ p.kind, r < hall.r + 1, p.y < hall.y + hall.h }).toEqual({ p.kind, true, true })
+						if not p.collide or p.y - p.sy / 2 > hall.y + 8 then
+							continue
+						end
+						local d = TunnelWay.project(t, p.x, p.z)
+						expect({ p.kind, d >= 4 }).toEqual({ p.kind, true })
+						local dock = t.dock
+						if dock and not WET[p.kind] then
+							local e = math.sqrt((p.x - dock.x) ^ 2 + (p.z - dock.z) ^ 2)
+							expect({ p.kind, e >= dock.r }).toEqual({ p.kind, true })
+						end
+					end
+				end
+			end
+		end
+	)
+
+	it(
+		"a hall whose model is in the place keeps no generated dressing, rails or crystals, and gets its pits",
+		function()
+			local t = table.clone(tunnel("stara_sztolnia"))
+			local hall = table.clone(t.halls[1])
+			hall.model = "world_test_hall_01"
+			hall.shafts = { { x = hall.x - 15, z = hall.z, hx = 4, hz = 8, depth = 20 } }
+			t.halls = { hall }
+			local function present(model: string): boolean
+				return model == "world_test_hall_01"
+			end
+			local function none(): boolean
+				return false
+			end
+			local function within(p: { x: number, z: number }): boolean
+				return (p.x - hall.x) ^ 2 + (p.z - hall.z) ^ 2 < (hall.r - 2) ^ 2
+			end
+			local plain, bare = 0, 0
+			for _, p in TunnelWay.props(t, none) do
+				plain += if within(p) then 1 else 0
+			end
+			for _, p in TunnelWay.props(t, present) do
+				bare += if within(p) then 1 else 0
+			end
+			expect(plain > 20).toBe(true)
+			expect(bare).toBe(0)
+			-- the pit: cut only with the model, 20 deep, lined with rock under and round it, never through the roof
+			expect(TunnelWay.shaftDepth(t, hall.x - 15, hall.z, present)).toBe(20)
+			expect(TunnelWay.shaftDepth(t, hall.x - 15, hall.z, none)).toBe(0)
+			expect(TunnelWay.shaftDepth(t, hall.x, hall.z, present)).toBe(0)
+			local whole, cut = TunnelWay.carve(t, none), TunnelWay.carve(t, present)
+			expect(#cut.air).toBe(#whole.air + 1)
+			expect(#cut.shell).toBe(#whole.shell + 1)
+			local air, shell = cut.air[#cut.air - #t.niches], cut.shell[#cut.shell - #t.niches]
+			expect(air.sx).toBe(8)
+			expect(air.y + air.sy / 2 <= hall.y + 4).toBe(true)
+			expect(shell.sx - air.sx >= 2 * TunnelWay.SHELL).toBe(true)
+			expect(shell.y - shell.sy / 2 <= hall.y - 20 - TunnelWay.BELOW).toBe(true)
+		end
+	)
+
+	it("an invisible wall closes the pool where it runs in under the hall's wall", function()
+		local t = tunnel("sciezka_przemytnikow")
+		local dock = assert(t.dock, "the hidden dock")
+		local hall = t.halls[1]
+		local walls: { TunnelWay.Prop } = {}
+		for _, p in TunnelWay.props(t) do
+			if p.hidden then
+				expect(p.collide and p.kind == "barrier").toBe(true)
+				table.insert(walls, p)
+			end
+		end
+		for k = 0, 719 do
+			local a = k * math.pi / 360
+			local x, z = hall.x + math.cos(a) * (hall.r - 0.5), hall.z + math.sin(a) * (hall.r - 0.5)
+			if (x - dock.x) ^ 2 + (z - dock.z) ^ 2 < dock.r ^ 2 then
+				local best = math.huge
+				for _, p in walls do
+					best = math.min(best, math.sqrt((p.x - x) ^ 2 + (p.z - z) ^ 2) - p.sz / 2)
+				end
+				expect(best <= 0.1).toBe(true)
+			end
+		end
+	end)
+
 	it("the mouths keep a clearing on their maps (no trees or rocks in the way)", function()
 		for _, id in IDS do
 			local t = tunnel(id)

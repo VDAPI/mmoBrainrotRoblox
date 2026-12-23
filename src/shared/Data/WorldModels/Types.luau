@@ -79,7 +79,14 @@ export type Placement = {
 	id: string,
 	model: string,
 	map: string, -- the region it belongs to (Data/Maps id)
-	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp",
+	-- 2026-12-23 "hall": the inside of a tunnel way's hall under the mountains (`tunnel`), on the hall's floor (a fixed
+	-- `ground.y`: a ray from above meets the mountain); no pads, holes or clearing: the hall's own pits are cut by
+	-- World/TunnelWriter (Data/Terrain/Tunnels Hall.shafts)
+	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp" | "hall",
+	tunnel: string?, -- role "hall": the tunnel (Data/Terrain/Tunnels id) with the hall whose `model` this is
+	-- 2026-12-23: wired before the owner's rating (docs/zespol/swiat/PLAN.md "Przygotowane"): counted apart in
+	-- tests/worldmodels.spec, so each such model can be dropped alone; the mark goes when the model is accepted
+	prepared: boolean?,
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,
