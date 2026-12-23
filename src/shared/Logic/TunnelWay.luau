@@ -37,7 +37,19 @@ TunnelWay.PATH_W = 10 -- width of the beaten path to a mouth
 
 export type Way = WorldWays.Way
 
-export type Hall = { x: number, z: number, y: number, r: number, h: number, s: number }
+export type Hall = {
+	x: number,
+	z: number,
+	y: number,
+	r: number,
+	h: number,
+	s: number,
+	-- 2026-12-23: the set that dresses it (Data/Terrain/Tunnels Hall.model) and the pits it cuts in the floor (world x, z)
+	model: string?,
+	shafts: { Tunnels.Shaft },
+}
+-- Whether a hall's model is in the place (Util/TownModels.present on the server; nil: none is)
+export type Present = (model: string) -> boolean
 export type Niche = {
 	x: number,
 	z: number, -- the niche's far end
@@ -101,6 +113,7 @@ export type Prop = Box & {
 	collide: boolean,
 	pitch: number?, -- degrees the part leans forward (a fallen beam, a tipped cart)
 	roll: number?,
+	hidden: boolean?, -- an invisible wall (kind "barrier")
 	ground: boolean?, -- `y` is over the ground under it (World/TunnelWriter finds it): the signpost by the road
 }
 
@@ -183,7 +196,16 @@ function TunnelWay.get(id: string): Tunnel?
 			r = hall.r,
 			h = hall.h,
 			s = line.along[hall.at] - s0,
+			model = hall.model,
+			shafts = {},
 		})
+		local pits: { Tunnels.Shaft } = hall.shafts or {}
+		for _, pit in pits do
+			table.insert(
+				t.halls[#t.halls].shafts,
+				{ x = p[1] + pit.x, z = p[2] + pit.z, hx = pit.hx, hz = pit.hz, depth = pit.depth }
+			)
+		end
 	end
 	cache[id] = t
 	for _, n in shape.niches do
@@ -282,6 +304,26 @@ local function inHall(t: Tunnel, x: number, z: number, pad: number): Hall?
 	return nil
 end
 
+local function dressed(hall: Hall, present: Present?): boolean
+	return present ~= nil and hall.model ~= nil and present(hall.model)
+end
+
+-- 2026-12-23: how deep under its hall's floor the pit at (x, z) goes (0 outside every pit, and while the hall's model
+-- is not in the place: then nothing is cut). `floorOf` stays the walked floor: the pits are fenced off.
+function TunnelWay.shaftDepth(t: Tunnel, x: number, z: number, present: Present?): number
+	local deep = 0
+	for _, hall in t.halls do
+		if #hall.shafts > 0 and dressed(hall, present) then
+			for _, pit in hall.shafts do
+				if math.abs(x - pit.x) <= pit.hx and math.abs(z - pit.z) <= pit.hz then
+					deep = math.max(deep, pit.depth)
+				end
+			end
+		end
+	end
+	return deep
+end
+
 local function inNiche(n: Niche, x: number, z: number, pad: number): boolean
 	local rx, rz = x - n.mx, z - n.mz
 	local along = rx * n.dx + rz * n.dz
@@ -346,8 +388,8 @@ function TunnelWay.roofOf(t: Tunnel, x: number, z: number, pad: number?): number
 end
 
 -- The carving of a tunnel (World/TunnelWriter, in this order: shell, shell balls and cylinders, air, air cylinders,
--- floor cells, water).
-function TunnelWay.carve(t: Tunnel): Carve
+-- floor cells, water). `present`: which halls' models are in the place (their pits are cut).
+function TunnelWay.carve(t: Tunnel, present: Present?): Carve
 	local out: Carve = { shell = {}, shellBalls = {}, shellCylinders = {}, air = {}, airCylinders = {}, water = {} }
 	local step = TunnelWay.STEP
 	local n = math.ceil(t.length / step)
@@ -416,6 +458,31 @@ function TunnelWay.carve(t: Tunnel): Carve
 			out.airCylinders,
 			{ x = hall.x, y = (hall.y - 4 + hall.y + hall.h) / 2, z = hall.z, r = hall.r, h = hall.h + 4 }
 		)
+		-- the pits: rock round and under them, then the air down to their bottom (the floor cells refill the last of it)
+		local pits: { Tunnels.Shaft } = if dressed(hall, present) then hall.shafts else {}
+		for _, pit in pits do
+			local low = hall.y - pit.depth
+			table.insert(out.shell, {
+				x = pit.x,
+				y = (low - TunnelWay.BELOW - 4 + hall.y - 2) / 2,
+				z = pit.z,
+				dx = 0,
+				dz = 1,
+				sx = 2 * (pit.hx + TunnelWay.SHELL),
+				sy = pit.depth + TunnelWay.BELOW + 2,
+				sz = 2 * (pit.hz + TunnelWay.SHELL),
+			})
+			table.insert(out.air, {
+				x = pit.x,
+				y = (low - 4 + hall.y + 2) / 2,
+				z = pit.z,
+				dx = 0,
+				dz = 1,
+				sx = 2 * pit.hx,
+				sy = pit.depth + 6,
+				sz = 2 * pit.hz,
+			})
+		end
 	end
 	for _, niche in t.niches do
 		local cx, cz = (niche.mx + niche.x) / 2, (niche.mz + niche.z) / 2
@@ -487,6 +554,7 @@ type PropOpts = {
 	pitch: number?,
 	roll: number?,
 	ground: boolean?,
+	hidden: boolean?,
 }
 
 local function prop(
@@ -521,6 +589,7 @@ local function prop(
 		pitch = opts.pitch,
 		roll = opts.roll,
 		ground = opts.ground,
+		hidden = opts.hidden,
 	})
 end
 
@@ -867,8 +936,51 @@ local function signpost(out: { Prop }, t: Tunnel)
 	})
 end
 
+-- Where along the way a hall starts and ends (its wall crosses the passage's middle).
+local function hallSpan(t: Tunnel, hall: Hall): (number, number)
+	local from, to = hall.s, hall.s
+	local function within(s: number): boolean
+		local x, z = TunnelWay.pointAt(t, s)
+		return (x - hall.x) ^ 2 + (z - hall.z) ^ 2 < hall.r * hall.r
+	end
+	while from > 0 and within(from) do
+		from -= 1
+	end
+	while to < t.length and within(to) do
+		to += 1
+	end
+	return from, to
+end
+
+-- The hidden dock's pool may reach past its hall's wall (the water runs in under the rock): an invisible wall along the
+-- hall's edge from the pool's bed to over the floor, so nobody swims in under it.
+local function dockWall(out: { Prop }, t: Tunnel)
+	local dock = t.dock
+	if not dock then
+		return
+	end
+	local hall = inHall(t, dock.x, dock.z, 0)
+	if not hall then
+		return
+	end
+	local r = hall.r - 0.5
+	local STEPS = 90
+	local len = 2 * math.pi * r / STEPS
+	for i = 0, STEPS - 1 do
+		local a = (i + 0.5) / STEPS * 2 * math.pi
+		local ux, uz = math.cos(a), math.sin(a)
+		local x, z = hall.x + ux * r, hall.z + uz * r
+		if (x - dock.x) ^ 2 + (z - dock.z) ^ 2 < (dock.r + 1) ^ 2 then
+			local low, high = dock.y - dock.depth - 1, dock.y + 1
+			-- across the way out (its length along z)
+			prop(out, "barrier", x, (low + high) / 2, z, -uz, ux, 1, high - low, len + 0.4, { hidden = true })
+		end
+	end
+end
+
 -- The dressing of a tunnel (world studs; a prop with `ground` stands `y` over the ground: World/TunnelWriter).
-function TunnelWay.props(t: Tunnel): { Prop }
+-- `present`: which halls' models are in the place: those halls keep only what the model does not bring.
+function TunnelWay.props(t: Tunnel, present: Present?): { Prop }
 	local out: { Prop } = {}
 	local theme = t.shape.theme
 	local L = t.length
@@ -901,8 +1013,24 @@ function TunnelWay.props(t: Tunnel): { Prop }
 			end
 			s += 16
 		end
-		rails(out, t, -18, L + 18)
+		-- the rails all the way, but for the halls whose model lays its own on the same line
+		local from = -18
+		for _, hall in t.halls do
+			if dressed(hall, present) then
+				local a, b = hallSpan(t, hall)
+				rails(out, t, from, a)
+				from = b
+			end
+		end
+		rails(out, t, from, L + 18)
 		for i, cs in { 58, 176, 250 } do
+			-- never on the open floor of a hall: past it instead
+			for _, hall in t.halls do
+				local a, b = hallSpan(t, hall)
+				if cs > a - 4 and cs < b + 4 then
+					cs = b + 27
+				end
+			end
 			local x, y, z, dx, dz = at(t, cs, 0, 0)
 			cart(out, x, y, z, dx, dz, i == 2)
 		end
@@ -913,13 +1041,16 @@ function TunnelWay.props(t: Tunnel): { Prop }
 			k += 1
 			local sd = if k % 2 == 0 then 1 else -1
 			local x, y, z, dx, dz = at(t, s, sd * (t.w / 2 - 0.3), 3 + (k % 3) * 2.5)
-			prop(out, "crystal", x, y, z, dx, dz, 0.9, 2.6, 0.9, {
-				material = "Neon",
-				color = COOL,
-				collide = false,
-				roll = sd * 25,
-				light = if k % 2 == 0 then { color = COOL, range = 10, brightness = 0.8 } else nil,
-			})
+			-- (in a hall the passage's wall is open air: the hall's own are in hallProps)
+			if not inHall(t, x, z, 0) then
+				prop(out, "crystal", x, y, z, dx, dz, 0.9, 2.6, 0.9, {
+					material = "Neon",
+					color = COOL,
+					collide = false,
+					roll = sd * 25,
+					light = if k % 2 == 0 then { color = COOL, range = 10, brightness = 0.8 } else nil,
+				})
+			end
 			s += 37
 		end
 	else
@@ -939,8 +1070,11 @@ function TunnelWay.props(t: Tunnel): { Prop }
 		nicheDress(out, n, i * 31)
 	end
 	for _, hall in t.halls do
-		TunnelWay.hallProps(out, t, hall)
+		if not dressed(hall, present) then
+			TunnelWay.hallProps(out, t, hall)
+		end
 	end
+	dockWall(out, t)
 	-- the traps' looks: a tripwire and the net of crates over it, or a cracked prop with rubble under it
 	for i, trap in t.shape.traps do
 		local x, y, z, dx, dz = at(t, trap.s, trap.side, 0)
@@ -1021,8 +1155,10 @@ function TunnelWay.hallProps(out: { Prop }, t: Tunnel, hall: Hall)
 		return hall.x + dx * along - dz * across, hall.z + dz * along + dx * across
 	end
 	local y = hall.y
-	for i = 0, 5 do
-		local a = (i + 0.5) / 6 * math.pi * 2
+	-- 2026-12-23: a big hall (over 36) takes more lanterns round its wall, and four on posts off the way
+	local around = math.max(6, math.floor(hall.r / 5))
+	for i = 0, around - 1 do
+		local a = (i + 0.5) / around * math.pi * 2
 		local lx, lz = hall.x + math.cos(a) * (hall.r - 1.5), hall.z + math.sin(a) * (hall.r - 1.5)
 		prop(out, "lantern", lx, y + 11, lz, dx, dz, 1, 1.4, 1, {
 			material = "Neon",
@@ -1030,6 +1166,22 @@ function TunnelWay.hallProps(out: { Prop }, t: Tunnel, hall: Hall)
 			collide = false,
 			light = { color = WARM, range = 24, brightness = 1.6 },
 		})
+	end
+	local dock = t.dock
+	if hall.r > 36 then
+		for _, q in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+			local lx, lz = p(q[1] * hall.r * 0.4, q[2] * hall.r * 0.42)
+			if dock and (lx - dock.x) ^ 2 + (lz - dock.z) ^ 2 < (dock.r + 2) ^ 2 then
+				continue
+			end
+			prop(out, "lanternPost", lx, y + 4, lz, dx, dz, 0.8, 8, 0.8, { color = WOOD_DARK })
+			prop(out, "lantern", lx, y + 8.6, lz, dx, dz, 1, 1.4, 1, {
+				material = "Neon",
+				color = WARM,
+				collide = false,
+				light = { color = WARM, range = 26, brightness = 1.6 },
+			})
+		end
 	end
 	if t.shape.theme == "smugglers" then
 		-- hammocks between posts along the far wall (left of the way)
@@ -1061,10 +1213,17 @@ function TunnelWay.hallProps(out: { Prop }, t: Tunnel, hall: Hall)
 			local sx, sz = tx + dx * o[1], tz + dz * o[1]
 			prop(out, "stool", sx, y + 0.9, sz, dx, dz, 1.6, 1.8, 1.6, { color = WOOD })
 		end
-		-- the stash: crates and barrels along the right wall, before the dock; two chests
+		-- the stash: crates and barrels along the right wall, before the dock (none over its water); two chests
+		local a0 = -20
+		if dock and hall.r > 36 then
+			a0 = -hall.r * 0.78 -- a wider pool: the stash further before it
+		end
 		for i = 0, 5 do
-			local a = -20 + i * 3.6
+			local a = a0 + i * 3.6
 			local cx, cz = p(a, math.sqrt((hall.r - 4) ^ 2 - a * a) - (i % 2) * 2.5)
+			if dock and (cx - dock.x) ^ 2 + (cz - dock.z) ^ 2 < (dock.r + 1.5) ^ 2 then
+				continue
+			end
 			if i % 3 == 2 then
 				barrel(out, cx, y, cz, dx, dz)
 			else
@@ -1103,14 +1262,26 @@ function TunnelWay.hallProps(out: { Prop }, t: Tunnel, hall: Hall)
 				)
 			end
 		end
-		local dock = t.dock
 		if dock then
-			-- the jetty out over the pool and the boat moored to it
-			local jx, jz = (dock.x + hall.x) / 2, (dock.z + hall.z) / 2
+			-- the jetty from the pool's edge out over it and the boat moored to it
 			local ux, uz = dock.x - hall.x, dock.z - hall.z
 			local ul = math.max(1e-6, math.sqrt(ux * ux + uz * uz))
 			ux, uz = ux / ul, uz / ul
-			prop(out, "jetty", jx + ux * 4, y + 0.4, jz + uz * 4, ux, uz, 4, 0.5, ul - 2, { color = WOOD_PALE })
+			local shore, head = math.max(5, ul - dock.r - 4), ul + 3
+			local jm = (shore + head) / 2
+			prop(
+				out,
+				"jetty",
+				hall.x + ux * jm,
+				y + 0.4,
+				hall.z + uz * jm,
+				ux,
+				uz,
+				4,
+				0.5,
+				head - shore,
+				{ color = WOOD_PALE }
+			)
 			for _, sd in { -1, 1 } do
 				local px, pz = dock.x - ux * 3 - uz * sd * 1.8, dock.z - uz * 3 + ux * sd * 1.8
 				prop(out, "jettyPile", px, y - 1.5, pz, ux, uz, 0.8, 4.6, 0.8, { color = WOOD_DARK })
@@ -1219,7 +1390,20 @@ function TunnelWay.hallProps(out: { Prop }, t: Tunnel, hall: Hall)
 		for i = 0, 5 do
 			local a = i / 6 * math.pi * 2
 			local px, pz = hall.x + math.cos(a) * (hall.r - 1), hall.z + math.sin(a) * (hall.r - 1)
-			prop(out, "timberProp", px, y + (hall.h - 1) / 2, pz, dx, dz, 1.4, hall.h - 1, 1.4, { color = WOOD })
+			local thick = math.max(1.4, hall.h / 18)
+			prop(out, "timberProp", px, y + (hall.h - 1) / 2, pz, dx, dz, thick, hall.h - 1, thick, { color = WOOD })
+		end
+		-- the ore's cool glow in the hall's wall between the props
+		for i = 0, 2 do
+			local a = (i + 0.25) / 3 * math.pi * 2
+			local cx, cz = hall.x + math.cos(a) * (hall.r - 0.3), hall.z + math.sin(a) * (hall.r - 0.3)
+			prop(out, "crystal", cx, y + 3 + i * 2.5, cz, dx, dz, 1.2, 3.4, 1.2, {
+				material = "Neon",
+				color = COOL,
+				collide = false,
+				roll = 25,
+				light = { color = COOL, range = 14, brightness = 0.8 },
+			})
 		end
 	end
 end

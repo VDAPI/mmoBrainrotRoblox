@@ -27,6 +27,7 @@ local WanderingMerchant = require("../src/shared/Data/WanderingMerchant")
 local WorldGen = require("../src/shared/Logic/WorldGen")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
+local TunnelWay = require("../src/shared/Logic/TunnelWay")
 local WorldFiller = require("../src/shared/Logic/WorldFiller")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldModels = require("../src/shared/Logic/WorldModels")
@@ -66,9 +67,14 @@ local function flatDist(points: { number }, x: number, z: number): number
 end
 
 -- World points round a placement: its collision outline (edges sampled every 2 studs) and its pads' outer circles.
-local function outline(entry: any, padsToo: boolean): { { number } }
+-- (`walls`: without the walked floors of its `deck`: a bridge the way runs over).
+local function outline(entry: any, padsToo: boolean, walls: boolean?): { { number } }
 	local out: { { number } } = {}
+	local deck = walls and entry.placement.deck
 	for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		if deck and piece.z[2] <= deck then
+			continue
+		end
 		local pts = piece.pts
 		for i = 1, #pts do
 			local a, b = pts[i], pts[i % #pts + 1]
@@ -162,8 +168,17 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		expect(#WorldModelsData.placements).toBe(47)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2)
+		-- 2026-12-23: the models wired before their rating (`prepared`) are counted apart
+		local rated = 0
+		for _, p in WorldModelsData.placements do
+			rated += if p.prepared then 0 else 1
+		end
+		expect(rated).toBe(47)
+		local standing = 0
+		for _, entry in active do
+			standing += if entry.placement.prepared then 0 else 1
+		end
+		expect(standing).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -206,6 +221,33 @@ describe("World models: placements", function()
 					expect(WorldRegions.mapAt(place.x, place.z, "city")).toBe(p.map)
 					local land = Lands.at(place.x, place.z)
 					expect(if land then land.id else nil).toBe(p.land)
+					continue
+				end
+				if p.role == "hall" then
+					-- 2026-12-23: in the middle of its tunnel's hall, on its floor, on one of the way's two maps
+					local t = assert(TunnelWay.get(assert(p.tunnel, p.id)), p.id)
+					expect(p.map == t.way.from or p.map == t.way.to).toBe(true)
+					local found = false
+					for _, hall in t.halls do
+						if hall.model == p.model then
+							found = true
+							expect(math.abs(place.x - hall.x) < 0.5 and math.abs(place.z - hall.z) < 0.5).toBe(true)
+							expect(p.ground.y).toBe(hall.y)
+						end
+					end
+					expect(found).toBe(true)
+					expect(#p.pads + #(p.holes or {}) == 0 and p.clear == nil).toBe(true)
+					continue
+				end
+				if p.role == "landmark" and p.land then
+					-- 2026-12-23: a landmark on a land (the mill village): well inside the land's own ground
+					local land = assert(Lands.at(place.x, place.z), p.id)
+					expect(land.id).toBe(p.land)
+					expect(land.map).toBe(p.map)
+					for _, pt in outline(entry, true) do
+						expect(math.abs(pt[1] - land.x) < land.hx - 100).toBe(true)
+						expect(math.abs(pt[2] - land.z) < land.hz - 100).toBe(true)
+					end
 					continue
 				end
 				local cx, cz, half = squareOf(p.map)
@@ -253,8 +295,13 @@ describe("World models: placements", function()
 			if p.role ~= "landmark" and p.role ~= "camp" then
 				continue
 			end
-			local data = Areas.byMap[p.map]
+			local data: any = Areas.byMap[p.map]
 			local ox, oz = squareOf(p.map)
+			if p.land then
+				-- 2026-12-23: a landmark on a land: the land's own roads, sites and places
+				local land = assert(Lands.at(entry.place.x, entry.place.z), p.id)
+				data, ox, oz = LandTerrain.data(land.id).areas, land.x, land.z
+			end
 			-- R05: the sites a model stands for (their avoid circles too) and the NPC places inside it
 			local own: { [string]: boolean } = {}
 			for _, name in p.sites or {} do
@@ -312,7 +359,10 @@ describe("World models: placements", function()
 		for _, entry in active do
 			local p = entry.placement
 			local own = p.way and p.way.id
-			local points = outline(entry, false)
+			if p.role == "hall" then
+				continue -- the walked line runs through it: tests/world_halls.spec
+			end
+			local points = outline(entry, false, true)
 			for _, way in WorldWays do
 				local keep = way.half
 				if way.id == own then
@@ -482,7 +532,7 @@ describe("World models: placements", function()
 
 	it("turn the windmill's sails about the hub and give the generators the landmarks' clearings", function()
 		local geo = WorldModelsData.geo.world_windmill_01
-		local spin = assert(geo.spin, "geo.spin missing")
+		local spin = assert(geo.spin, "geo.spin missing")[1]
 		local sails = 0
 		for name in geo.colors do
 			if string.sub(name, 1, #spin.prefix) == spin.prefix then

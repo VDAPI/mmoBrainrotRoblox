@@ -9,6 +9,8 @@
 --     turn to the path's material (no change of height);
 --   * the dressing (Workspace.World.Tunnel_<way id>): mouth frames, lanterns with warm PointLights, timber, rails and
 --     carts or crates, hammocks and the dock's boat, the traps' looks, the signpost at the road;
+--   * 2026-12-23: a hall whose Blender set is imported (Data/Terrain/Tunnels Hall.model, placed by
+--     World/WorldModelWriter) keeps no generated dressing, and its pits (Hall.shafts) are cut in the floor;
 --   * the invisible walls of the two maps (their rim walls, World/Build.rimWalls, and square edges) that cross the
 --     passage stand on the rock over its roof there (cut into pieces; the rest of each wall keeps its foot).
 -- Called by WorldBuilder.buildLate once every map stands (the carving cuts what they wrote), and again after an admin
@@ -20,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local Log = require(Shared.Util.Log)
 local TerrainLayers = require(Shared.Logic.TerrainLayers)
+local TownModels = require(Shared.Util.TownModels)
 local TunnelWay = require(Shared.Logic.TunnelWay)
 
 local log = Log.new("TunnelWriter")
@@ -68,6 +71,11 @@ local function writeFloor(t: TunnelWay.Tunnel, floorMat: Enum.Material, pace: ((
 	if dock then
 		lo = math.min(lo, dock.y - dock.depth)
 	end
+	for _, hall in t.halls do
+		for _, pit in hall.shafts do
+			lo = math.min(lo, hall.y - pit.depth)
+		end
+	end
 	local yBottom = math.floor((lo - 3 * VOXEL) / VOXEL) * VOXEL
 	local yTop = math.ceil((hi + VOXEL) / VOXEL) * VOXEL
 	local cx = x0
@@ -99,6 +107,7 @@ local function writeFloor(t: TunnelWay.Tunnel, floorMat: Enum.Material, pace: ((
 						local f = TunnelWay.floorOf(t, x, z)
 						local inside = f ~= nil and TunnelWay.floorOf(t, x, z, 0) ~= nil
 						if f then
+							f -= TunnelWay.shaftDepth(t, x, z, TownModels.present)
 							local top = f - LIFT
 							for j = 1, size.Y do
 								local cellBottom = yBottom + VOXEL * (j - 1)
@@ -207,11 +216,12 @@ end
 
 local function buildProp(folder: Folder, p: TunnelWay.Prop, y: number)
 	local part = Instance.new("Part")
-	part.Name = p.kind
+	part.Name = if p.hidden then "Boundary" else p.kind -- "Boundary": an intended invisible wall (auditInvisible)
 	part.Anchored = true
 	part.CanCollide = p.collide
 	part.CanTouch = false
-	part.CanQuery = p.collide
+	part.CanQuery = p.collide and not p.hidden
+	part.Transparency = if p.hidden then 1 else 0
 	part.CastShadow = false
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
@@ -301,7 +311,7 @@ function TunnelWriter.write(root: Instance, t: TunnelWay.Tunnel, pace: (() -> ()
 	local started = os.clock()
 	local wall = material(t.shape.wall, Enum.Material.Rock)
 	local floorMat = material(t.shape.floorMaterial, Enum.Material.Ground)
-	local carve = TunnelWay.carve(t)
+	local carve = TunnelWay.carve(t, TownModels.present)
 	for i, b in carve.shell do
 		terrain:FillBlock(boxFrame(b), Vector3.new(b.sx, b.sy, b.sz), wall)
 		if pace and i % 40 == 0 then
@@ -343,7 +353,7 @@ function TunnelWriter.write(root: Instance, t: TunnelWay.Tunnel, pace: (() -> ()
 	folder.Name = name
 	folder:SetAttribute("Way", t.id)
 	folder.Parent = root
-	local props = TunnelWay.props(t)
+	local props = TunnelWay.props(t, TownModels.present)
 	for i, p in props do
 		local y = p.y
 		if p.ground then

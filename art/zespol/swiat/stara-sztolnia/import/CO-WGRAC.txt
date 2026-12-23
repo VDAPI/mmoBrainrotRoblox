@@ -1,0 +1,11 @@
+CO WGRAĆ (2026-12-23, przygotowane przed oceną: Stara Sztolnia; wgrywać dopiero po akceptacji)
+
+Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_old_adit_01.glb   Stara Sztolnia v02 (tunel Szepczące Łąki -> Spalone Pustkowia): koło wyciągowe
+                          o średnicy 50 w szybie z żarem, wieża windy, pochylnia i pomost, zerwany most ze
+                          składem rudy, kruszarka, chata sztygara, kryształowa ściana, zawał; 29 756
+                          trójkątów, 49 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoją w hali kołowrót, szyny i kryształy
+z gry; większa hala jest z plikiem i bez, szyb tylko z plikiem.

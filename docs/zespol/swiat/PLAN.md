@@ -338,6 +338,44 @@ rogiem i pod półką trawy na zachodzie (koło `avoid` wraku 91 zamiast 100 plu
 23 małe `pads` dopasowane do siatki gruntu (brodzenie z ok. 3000 kratek do 29, najgłębiej 1,4). Pilnuje tego
 `tests/worldmodels.spec`. Do sprawdzenia w grze: wchodzenie po drabinach i zejście na pokład.
 
+### Przygotowane przed oceną właściciela: skróty i wieś (2026-12-23)
+
+Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie „swiat (prepared)” (`prepared = true` w
+`Data/WorldModels`): do gry wchodzą dopiero po ocenie. Pliki GLB i opis wgrywania leżą w
+`art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/`.
+
+<!-- przygotowane: wiszacy-most -->
+- **Wiszący Most** (`wiszacy-most` v01, `world_hanging_bridge_01`, na `wiszacy_most` nad potokiem): most 62 × 14 na linach,
+  wieże strażników, iglice bazaltu, skalna iglica z placem i ogniem, chata myta. Zastępuje most z `PassTerrain.props`
+  (z poręczami: `BridgeRail`). Kanion przy moście ma tarasy ±44 (`hollows`), także bez modelu. Wschodnia poręcz ma
+  przerwę na iglicę, brzegi przepaści i iglica mają niewidzialne ściany (z dna nie ma wyjścia). Elity obu przyczółków
+  stoją na tarasach (liczby bez zmian). Na iglicy nie ma grupy.
+<!-- (koniec wiszacy-most) -->
+
+<!-- przygotowane: wies-mlynska -->
+- **Wieś Młyńska** (`wies-mlynska` v01, `world_mill_village_01`, ziemia `millvale`, świat (-360, 1142), obrót 45): młyn z dwoma
+  obracającymi się kołami, 6 chat, piekarnia, plac z lipą, pomost z pralnią. Zastępuje `VillageGreen`,
+  `VillageCottage_1..7`, `Watermill`, `MillWheel` (`LandWriter` je pomija, gdy model stoi). Droga i most z gry zostają.
+  Pady z `keep` wyrównują teren bez zmiany materiału; sześć dodatkowych podnosi brzeg za młynem, skrzydłem, okrągłą chatą
+  i murkiem przy pomoście (spadał o 1-2.6). Postój wozu (-510.7, 1152.1) leży 45 studów poza modelem.
+<!-- (koniec wies-mlynska) -->
+
+<!-- przygotowane: kryjowka-przemytnikow -->
+- **Kryjówka Przemytników** (`kryjowka-przemytnikow` v02, `world_smuggler_den_01`, hala tunelu `sciezka_przemytnikow`): statek
+  przy nabrzeżu, dźwig, trzy poziomy galerii z mostami linowymi, kajuta herszta. Hala ma teraz r 45 i 40 wysokości, laguna
+  r 22 (z niewidzialną ścianą pod skałą po wschodniej stronie), także bez modelu. Zastępuje rekwizyty hali z
+  `TunnelWay.hallProps`; korytarz bez zmian, grupy potworów i liczby bez zmian. Drabiny to TrussPart, galerie i mosty
+  mają niewidzialne poręcze, ładownia jest zasypana towarem (nie da się do niej wpaść).
+<!-- (koniec kryjowka-przemytnikow) -->
+
+<!-- przygotowane: stara-sztolnia -->
+- **Stara Sztolnia** (`stara-sztolnia` v02, `world_old_adit_01`, hala tunelu `stara_sztolnia`): koło wyciągowe 50 studów w żarzącym
+  się szybie, pochylnia na pomost +28, galeria i zerwany most +22, wieża windy, kryształowa ściana. Hala ma r 42 i 42
+  wysokości, dwie pułapki odsunięte (s 88 i 202), także bez modelu. Szyb (22 studia) wycina `TunnelWriter` tylko z
+  modelem (`Hall.shafts`); ma ścianę 6 wysokości i drabinę na zewnątrz. Zastępuje rekwizyty, szyny, wózek i kryształy
+  hali. Na zachodni balkon pomostu trzeba przeskoczyć stojący wózek. Koło się nie kręci (tak jest w projekcie).
+<!-- (koniec stara-sztolnia) -->
+
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
 Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z

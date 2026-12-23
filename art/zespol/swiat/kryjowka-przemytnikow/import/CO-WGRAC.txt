@@ -1,0 +1,10 @@
+CO WGRAĆ (2026-12-23, przygotowane przed oceną: Kryjówka Przemytników; wgrywać dopiero po akceptacji)
+
+Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_smuggler_den_01.glb   Kryjówka Przemytników v02 (tunel Szepczące Łąki -> Mroczna Puszcza): dwumasztowy
+                              statek w lagunie, nabrzeże, dźwig z siecią, trzy poziomy galerii, cztery mosty
+                              linowe, kajuta herszta, towary, wodospad; 29 638 trójkątów, 45 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoją w hali skrzynie, hamaki, pomost
+i łódka z gry; większa hala i laguna są z plikiem i bez.
