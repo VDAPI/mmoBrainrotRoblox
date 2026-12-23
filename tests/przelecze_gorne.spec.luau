@@ -375,8 +375,9 @@ for _, ID in IDS do
 					breaks += 1
 				end
 			end
-			-- the step from one side's list to the other's; pieces left out at the inside of a sharp turn
-			expect(breaks >= 1).toBe(true)
+			-- only the step from one side's list to the other's
+			-- (2026-12-23: a hollow's fast opening left 66-stud holes there)
+			expect(breaks).toBe(1)
 		end)
 
 		it(

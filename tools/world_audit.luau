@@ -13,6 +13,7 @@
 -- ROAD (a road narrower than 4 studs between solid things).
 -- `tunnel=<way id>` audits the inside of a tunnel way's halls instead (role "hall"): the ground is the tunnel's floor
 -- with the halls' pits and the hidden dock's pool, rock everywhere else, the tunnel's own dressing beside the model.
+-- `trace=<blender x>,<y>,<h>` prints how a jumping player gets to the floor nearest that point of the model.
 -- `at=` prints the column of the ground and the solids at a world point: the second, direct measurement.
 -- `deep` lists every cluster instead of the largest; `grid` draws the model in its own frame every 3 studs: the ground
 -- over the base, then the lowest floor a player walks to (`j`: jumps to, `.`: none). `dump` writes the ground and the
@@ -58,6 +59,7 @@ local at: { number }? = nil
 local deep, grid = false, false
 local dump: string? = nil
 local tunnelId: string? = nil
+local trace: { number }? = nil
 for _, arg in process.args do
 	only = string.match(arg, "^only=(.+)$") or only
 	local x, z = string.match(arg, "^at=([%-%d%.]+),([%-%d%.]+)$")
@@ -66,6 +68,10 @@ for _, arg in process.args do
 	end
 	tunnelId = string.match(arg, "^tunnel=(.+)$") or tunnelId
 	deep = deep or arg == "deep"
+	local tx, ty, th = string.match(arg, "^trace=([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)$")
+	if tx and ty and th then
+		trace = { tonumber(tx) :: number, tonumber(ty) :: number, tonumber(th) :: number }
+	end
 	grid = grid or arg == "grid"
 	dump = string.match(arg, "^dump=(.+)$") or dump
 end
@@ -331,7 +337,7 @@ for _, entry in entries do
 		continue
 	end
 	local gone: { string } = if p.replaces then p.replaces.names else {}
-	local function block(a: { number }, b: { number }, w: number, h: number, of: string)
+	local function block(a: { number }, b: { number }, w: number, h: number, of: string, longer: number)
 		local dx, dy, dz = b[1] - a[1], b[2] - a[2], b[3] - a[3]
 		local flatLen = math.sqrt(dx * dx + dz * dz)
 		if flatLen < 0.5 or math.abs(dy) > flatLen then
@@ -342,17 +348,17 @@ for _, entry in entries do
 			kind = "box",
 			c = { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2 },
 			r = { -uz, 0, -ux, 0, 1, 0, ux, 0, -uz },
-			half = { w / 2, h / 2, flatLen / 2 },
+			half = { w / 2, h / 2, (flatLen + longer) / 2 },
 			of = of,
 			model = false,
 		})
 	end
 	for _, w in pass.walls() do
-		block({ w[1], w[5] + 40, w[2] }, { w[3], w[5] + 40, w[4] }, 4, 80, "pass wall")
+		block({ w[1], w[5] + 40, w[2] }, { w[3], w[5] + 40, w[4] }, 4, 80, "pass wall", 3)
 	end
 	for _, prop in pass.props() do
 		if prop.kind ~= "rope" and not table.find(gone, BRIDGE[prop.kind] or "") then
-			block(prop.a, prop.b, prop.w, prop.h or prop.w, prop.kind)
+			block(prop.a, prop.b, prop.w, prop.h or prop.w, prop.kind, 0)
 		end
 	end
 end
@@ -714,6 +720,7 @@ local function audit(list: { any })
 			end
 		end
 	end
+	local came: { [number]: number } = {}
 	local function flood(start: { number }, up: number, back: boolean, fall: number): { boolean }
 		local seen: { boolean } = table.create(n, false)
 		local queue: { number } = {}
@@ -740,8 +747,25 @@ local function audit(list: { any })
 						continue
 					end
 					local rise = if back then y - nodeY[other] else nodeY[other] - y
+					if rise < -HEAD then
+						-- 2026-12-23: nobody falls through a deck onto the ground under it
+						local low, high, ci, ck = nodeY[other], y, a, b
+						if back then
+							low, high, ci, ck = y, nodeY[other], i, k
+						end
+						local through = false
+						local px, pz = x1 + ci + 0.5, z1 + ck + 0.5
+						for _, q in near(px, pz) do
+							local l2 = hit(q, px, pz, 0)
+							through = through or (l2 ~= nil and l2 > low + 0.1 and l2 <= high + STEP)
+						end
+						if through then
+							continue
+						end
+					end
 					if rise <= up and rise >= -fall then
 						seen[other] = true
+						came[other] = node
 						table.insert(queue, other)
 					end
 				end
@@ -750,6 +774,7 @@ local function audit(list: { any })
 				for _, other in ladder[node] do
 					if not seen[other] then
 						seen[other] = true
+						came[other] = node
 						table.insert(queue, other)
 					end
 				end
@@ -768,13 +793,35 @@ local function audit(list: { any })
 					pick = node
 				end
 			end
-			if pick then
+			if pick and (not p[7] or math.abs(nodeY[pick] - p[7]) < 3) then
 				table.insert(start, pick)
 			end
 		end
 	end
 	local walk = flood(start, STEP, false, 4)
+	came = {}
 	local jump = flood(start, JUMP, false, math.huge)
+	if trace then
+		local near_, goal = math.huge, nil
+		for node = 1, n do
+			local x, z = x1 + nodeCell[node] // nz + 0.5, z1 + nodeCell[node] % nz + 0.5
+			local bx, by = WorldModels.toLocal(place, x, z)
+			local d = math.abs(bx - trace[1]) + math.abs(by - trace[2]) + math.abs(nodeY[node] - base - trace[3])
+			if d < near_ and jump[node] then
+				near_, goal = d, node
+			end
+		end
+		local steps = 0
+		while goal do
+			local x, z = x1 + nodeCell[goal] // nz + 0.5, z1 + nodeCell[goal] % nz + 0.5
+			local bx, by = WorldModels.toLocal(place, x, z)
+			steps += 1
+			if steps % 3 == 1 then
+				print(string.format("  trace (%.0f, %.0f) h %.1f", bx, by, nodeY[goal] - base))
+			end
+			goal = came[goal]
+		end
+	end
 	local home: { number } = {}
 	for node = 1, n do
 		if walk[node] then
