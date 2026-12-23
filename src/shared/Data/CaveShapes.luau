@@ -601,29 +601,47 @@ byMap.ashen_mine = {
 	theme = "Mine",
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	edgeFloors = true,
-	wall = { amp = 10, scale = 26 },
+	wall = { amp = 7, scale = 34 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Basalt", floor = "Ground", accent = "Slate", bed = "Salt" },
-	wiggle = 5,
+	materials = { wall = "Basalt", floor = "Ground", accent = "Basalt", bed = "Salt" },
+	wiggle = 1,
 	rooms = {
-		room({ role = "entrance", decor = "mine", flat = true }),
-		room({ role = "lift", decor = "mine" }),
-		room({ role = "camp", decor = "camp", dy = -4 }),
-		room({ role = "chief", decor = "mine", dy = -8, h = 30 }),
-		room({ role = "kennel", decor = "kennel", dy = -8 }),
+		room({ role = "entrance", decor = "mine", flat = true, h = 31 }),
+		room({ role = "lift", decor = "mine", h = 42 }),
+		room({ role = "camp", decor = "camp", dy = -4, h = 30 }),
+		room({ role = "chief", decor = "mine", dy = -8, h = 31 }),
+		room({ role = "kennel", decor = "kennel", dy = -8, h = 26 }),
 	},
 	features = {
 		-- the lift's shaft in the north-west of the Lift Hall
 		{ kind = "niche", x = -112, z = -60, r = 12, h = 26 },
-		{ kind = "skyhole", x = -114, z = -62, r = 5 },
+		{ kind = "chimney", x = -114, z = -62, r = 5, h = 44 },
 		-- the tents in the south niche of the Pump Chamber
 		{ kind = "niche", x = 6, z = 100, r = 16, h = 18, dy = -4 },
 		-- the chief's terrace by the mithril vein (+3 over the hall) and the vultures' shaft
-		{ kind = "niche", x = 154, z = 50, r = 14, h = 20, dy = -5 },
-		{ kind = "skyhole", x = 116, z = 26, r = 9 },
+		{ kind = "niche", x = 157, z = 53, r = 18, h = 31, dy = -5 },
+		{ kind = "chimney", x = 116, z = 26, r = 9, h = 52 },
 		-- the breakthrough to the magma behind the kennel
-		{ kind = "niche", x = 32, z = -112, r = 12, h = 18, dy = -8 },
+		{ kind = "niche", x = 34, z = -110, r = 12, h = 24, dy = -8 },
 		{ kind = "pool", x = 32, z = -116, r = 6, level = -9.25, depth = 0, liquid = "lava" },
+		-- the great shaft between the two ways on, straight ahead of who comes in: the headframe, daylight from above
+		{ kind = "niche", x = -44, z = -17, r = 18, h = 50 },
+		{ kind = "chimney", x = -41, z = -17, r = 13, h = 70 },
+		-- the pump's bay in the camp, across from the way in
+		{ kind = "niche", x = 47, z = 86, r = 15, h = 34, dy = -4 },
+		-- the winding engine's bay by the way to the camp
+		{ kind = "niche", x = -71, z = 22, r = 15, h = 34 },
+		-- the ore mill's bay in the Chief's Hall
+		{ kind = "niche", x = 135, z = 17, r = 13, h = 31, dy = -8 },
+		-- the three pens of the kennel
+		{ kind = "niche", x = 71, z = -71, r = 13, h = 22, dy = -8 },
+		{ kind = "niche", x = -4, z = -81, r = 13, h = 22, dy = -8 },
+		{ kind = "niche", x = 49, z = -27, r = 11, h = 22, dy = -8 },
+		-- cinders under the rails
+		{ kind = "paint", points = { -196, 0, -91, -24.6, 6, 55, 116, 57, 142, 54 }, width = 6, material = "Slate" },
+		{ kind = "paint", points = { -91, -24.6, 22, -62 }, width = 6, material = "Slate" },
+		-- room for the torn bulkhead door by the breakthrough
+		{ kind = "niche", x = 52, z = -99, r = 11, h = 22, dy = -8 },
 	},
 }
 
