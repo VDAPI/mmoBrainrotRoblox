@@ -3,7 +3,7 @@
 -- the body hangs against its weight over the right knee, the left leg long, the weapon up on the other side: one slant from the ball
 -- to the weapon's head. Loop 0.20-0.28: only a strain of about a degree. The ball leaves at the loop's end (0.28): 0.30 the hips snap
 -- round, the arm still trails; 0.337 slung long at the target; 0.41 its pull takes the body off the ground, the legs change over;
--- 0.49 lands in a long low lunge, the arm low across, the weapon high behind; 0.62-0.75 uncoils, the feet come home.
+-- 0.49 lands in a long low lunge, the arm still pointing after the ball, the weapon high behind; 0.62-0.75 uncoils, the feet come home.
 -- Main keys = wand (FORWARD mount), variant staff (UPRIGHT mount).
 -- Arms by pozoga.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.
 
@@ -132,9 +132,9 @@ return {
 				rShoulder = { 91.8, -95.6, -26.3 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { -59.8, 0, -6.3 },
-				lShoulder = { 107.2, 26.7, -19.4 },
-				lElbow = { 28.6, 0, 0 },
-				lWrist = { 0.4, 0, -0.1 },
+				lShoulder = { 111.2, 19.7, -13.5 },
+				lElbow = { 32.3, 0, 0 },
+				lWrist = { 0.6, 0, -0.1 },
 				rHip = { 74.1, -3.3, -2.7 },
 				lHip = { 62.2, -3.5, -51.7 },
 				rKnee = { 100.3 },
@@ -151,8 +151,8 @@ return {
 				rShoulder = { 105.3, -86, 7.4 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { -60, 0, -20.9 },
-				lShoulder = { 98.2, 19.6, -16.7 },
-				lElbow = { 34.8, 0, 0 },
+				lShoulder = { 106.5, 30.7, -22.1 },
+				lElbow = { 32.5, 0, 0 },
 				lWrist = { 0.6, 0, -0.1 },
 				rHip = { 28.9, 19.9, 18.4 },
 				lHip = { 76.8, 30.9, -6.3 },
@@ -161,7 +161,7 @@ return {
 				neck = { 26.8, 53.2, 18.9 },
 			},
 		},
-		-- the left foot catches it far in front, the arm low across, the weapon high behind
+		-- the left foot catches it far in front, the arm still after the ball, the weapon high behind
 		{
 			t = 0.49,
 			pose = {
@@ -170,9 +170,9 @@ return {
 				rShoulder = { 117.1, -73.3, 21.4 },
 				rElbow = { 0, 0, 0 },
 				rWrist = { -60, 0, -16.2 },
-				lShoulder = { 56.9, 2.4, -4.6 },
-				lElbow = { 38.9, 0, 0 },
-				lWrist = { 0.9, 0, 0 },
+				lShoulder = { 64.7, 20.3, -29.9 },
+				lElbow = { 49, 0, 0 },
+				lWrist = { 1.1, 0, -0.2 },
 				rHip = { 61, 49.9, 53.9 },
 				lHip = { 83.1, 87.8, 56.2 },
 				rKnee = { 117.9 },
@@ -350,9 +350,9 @@ return {
 						rShoulder = { -44.6, -3.5, 115.8 },
 						rElbow = { 73.2, 0, 0 },
 						rWrist = { 60, 0, -17.9 },
-						lShoulder = { 107.2, 26.7, -19.4 },
-						lElbow = { 28.6, 0, 0 },
-						lWrist = { 0.4, 0, -0.1 },
+						lShoulder = { 111.2, 19.7, -13.5 },
+						lElbow = { 32.3, 0, 0 },
+						lWrist = { 0.6, 0, -0.1 },
 						rHip = { 74.1, -3.3, -2.7 },
 						lHip = { 62.2, -3.5, -51.7 },
 						rKnee = { 100.3 },
@@ -369,8 +369,8 @@ return {
 						rShoulder = { -33.7, -9.8, 115.1 },
 						rElbow = { 76.9, 0, 0 },
 						rWrist = { 60, 0, -21.4 },
-						lShoulder = { 98.2, 19.6, -16.7 },
-						lElbow = { 34.8, 0, 0 },
+						lShoulder = { 106.5, 30.7, -22.1 },
+						lElbow = { 32.5, 0, 0 },
 						lWrist = { 0.6, 0, -0.1 },
 						rHip = { 28.9, 19.9, 18.4 },
 						lHip = { 76.8, 30.9, -6.3 },
@@ -379,7 +379,7 @@ return {
 						neck = { 26.8, 53.2, 18.9 },
 					},
 				},
-				-- the left foot catches it far in front, the arm low across, the weapon high behind
+				-- the left foot catches it far in front, the arm still after the ball, the weapon high behind
 				{
 					t = 0.49,
 					pose = {
@@ -388,9 +388,9 @@ return {
 						rShoulder = { -5.4, -5.6, 100 },
 						rElbow = { 78.1, 0, 0 },
 						rWrist = { 60, 0, -48 },
-						lShoulder = { 56.9, 2.4, -4.6 },
-						lElbow = { 38.9, 0, 0 },
-						lWrist = { 0.9, 0, 0 },
+						lShoulder = { 64.7, 20.3, -29.9 },
+						lElbow = { 49, 0, 0 },
+						lWrist = { 1.1, 0, -0.2 },
 						rHip = { 61, 49.9, 53.9 },
 						lHip = { 83.1, 87.8, 56.2 },
 						rKnee = { 117.9 },

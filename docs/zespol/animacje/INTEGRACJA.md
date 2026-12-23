@@ -7,6 +7,8 @@ Lista dla osoby, która wstawia ocenione wersje do `src/shared/Data/SkillMotions
 - **falcon (a i b):** ptaka wypuszcza prawa dłoń. W `src/client/Vfx/SgHunter.luau`: `sghFalconLift` `"l"` → `"r"`, `sghFalconPerch` za prawą dłonią
   (tylko dla sokoła, `handFollow` jest wspólne). **combustion a:** `sgmCombustionCast` w `SgMage.luau` z prawej dłoni na lewą.
 - **ballLightning:** `castFx` rysuje kulę między dłońmi; a: na głowicy broni, b: przy lewej dłoni.
+- **frozenOrb a:** kulę toczy lewa dłoń: w `sgmFrozenOrbCast` (`SgMage.luau`) `k.at("r")` → lewa (b zostaje).
+- **holyNova a:** bez `run`, bo to skok; oba ruchy liczone dla buławy, z Kosturem Świętym niesprawdzone.
 - **windstep:** bez `run`, bo to skok; sprawdzić w Studio przejście w bieg.
 - **Kierunek cięcia w efekcie slash:** rend a odwrócony, rend b pchnięcie; execute b pchnięcie; vindicate a pchnięcie.
 - **judgement:** klucze związane z `fall = 0.13` w `SgCleric`.
@@ -16,5 +18,6 @@ Lista dla osoby, która wstawia ocenione wersje do `src/shared/Data/SkillMotions
 - **hailstorm:** trzecia fala w efekcie. **crushingBlow:** ślad na końcu ostrza. **duel b:** wskazanie blisko `advanceOrder`.
 - **titansWrath b, stormArrow b, circleOfLight, bladeWhirl:** kończą obrotem `root` 360° (720°); sprawdzić powrót w Studio.
 - Nie wybierać razem (podobne pozy): heal a + lightRay a, brutalStrike b + mightyStrike b, fireball a + iceShard b, lightningBolt b + firebolt a,
-  rebuke a + brandOfLight a, tempest b + wovenShields a, sanctuary a + holyChains a, warStomp b + warBanner a, advanceOrder b + titansWrath b.
+  rebuke a + brandOfLight a, tempest b + wovenShields a, sanctuary a + holyChains a, warStomp b + warBanner a, advanceOrder b + titansWrath b,
+  meteor b + fireball a, windstep a + stormArrow b, meteorStorm b + tempest b.
 - Po wstawieniu: pełny `scripts/check.sh`, `tools/wikidump.luau --check`, przegląd w Studio (także rzucanie w biegu, `run = true`).
