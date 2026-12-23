@@ -698,6 +698,14 @@ local function audit(list: { any })
 					table.insert(queue, other)
 				end
 			end
+			-- and the other way: a jump from beside the wall up onto the ledge
+			local hop = if fall == math.huge then (if back then slides else slidesBack)[node] else nil
+			for _, other in hop or {} do
+				if not seen[other] and math.abs(nodeY[other] - y) <= up then
+					seen[other] = true
+					table.insert(queue, other)
+				end
+			end
 			if ladder[node] then
 				for _, other in ladder[node] do
 					if not seen[other] then

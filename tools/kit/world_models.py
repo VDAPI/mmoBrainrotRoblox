@@ -25,6 +25,7 @@ World/WorldModelWriter with the open-world prototype on.
 
     /tmp/bpyenv/bin/python tools/kit/world_models.py --art art/zespol/swiat --glb <out dir> [name ...]
 """
+import heapq
 import math
 import os
 import sys
@@ -4148,9 +4149,77 @@ def solid_boxes(objs, opts):
                 d += grow[1]
         # under a way the lowest of the taken tops: no edge stands up through it
         under = any((i + k, j + m) in walked for k in range(w) for m in range(d))
+        if lo[1] >= (hi[0] if under else (hi[0] + hi[1]) / 2) - 0.2:
+            continue  # a sliver under a wide tolerance
         boxes.append(box((round(i * step, 2), round((i + w) * step, 2)), (round(j * step, 2), round((j + d) * step, 2)),
                          (round(lo[1] if lo[1] else 0.0, 1), round(hi[0] if under else (hi[0] + hi[1]) / 2, 1))))
     return boxes
+
+
+def pit_fill(boxes, step, jump=5.0, level=None, head=5.0):
+    """Fills for the hollows of solid_boxes a body could drop into and not jump out of (every way out higher than
+    `jump`). A body (2 studs wide) stands on the corners of the grid of `step`, over the highest of the four cells
+    round it; from the open ground at the grid's edge inwards, a hollow nobody leaves is raised until its lowest way
+    out is a jump, under a walked way (`level`) no higher than 0.3 under it. Once over the floors under the overhangs
+    at least `head` high (a cave open at its ends stays as it is), once over the tops; each time the single cells
+    too, slots a body just drops into."""
+    spans = {}
+    for b in boxes:
+        if b['kind'] != 'box' or b.get('yaw'):
+            continue
+        for i in range(math.ceil(b['x'][0] / step - 0.5), math.ceil(b['x'][1] / step - 0.5)):
+            for j in range(math.ceil(b['y'][0] / step - 0.5), math.ceil(b['y'][1] / step - 0.5)):
+                spans.setdefault((i, j), []).append(b['z'])
+    i0, i1 = min(i for i, _ in spans) - 2, max(i for i, _ in spans) + 2
+    j0, j1 = min(j for _, j in spans) - 2, max(j for _, j in spans) + 2
+    out, settled = [], {}
+    for wide, floors in ((1, True), (0, True), (1, False), (0, False)):
+        cells, foot = {}, {}
+        for i in range(i0, i1 + 1):
+            for j in range(j0, j1 + 1):
+                z, z0 = 0.0, 0.0
+                for lo, hi in sorted(spans.get((i, j), ())):
+                    if lo > z + head:
+                        if floors:
+                            break
+                        z0 = lo
+                    z = max(z, hi)
+                cells[(i, j)], foot[(i, j)] = z, z0
+
+        def around(c):
+            return [(c[0] - a, c[1] - b) for a in range(wide + 1) for b in range(wide + 1)]
+        spots = {(i, j): max(cells[c] for c in around((i, j))) for i in range(i0 + 1, i1 + 1) for j in range(j0 + 1, j1 + 1)}
+        # the cheapest way out first: heights only rise
+        heap = [(z, c) for c, z in spots.items() if c[0] in (i0 + 1, i1) or c[1] in (j0 + 1, j1) or settled.get((wide, c)) == z]
+        heapq.heapify(heap)
+        seen, fills = {c for _, c in heap}, {}
+        while heap:
+            h, (i, j) = heapq.heappop(heap)
+            for c in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if c not in spots or c in seen:
+                    continue
+                seen.add(c)
+                z = spots[c]
+                if z < h - jump:
+                    z = h - jump
+                    for q in around(c):
+                        at = level((q[0] + 0.5) * step, (q[1] + 0.5) * step) if level else None
+                        zq = z if at is None else min(z, at - 0.3)
+                        if zq > max(cells[q], fills.get(q, (0.0, 0.0))[1]):
+                            fills[q] = (round(foot[q], 1), round(zq, 1))
+                spots[c] = z
+                heapq.heappush(heap, (z, c))
+        settled.update({(wide, c): z for c, z in spots.items()})
+        for c, z in fills.items():
+            spans.setdefault(c, []).append(z)
+        while fills:
+            (i, j) = min(fills)
+            (z0, z), n = fills.pop((i, j)), 1
+            while (i, j + n) in fills and fills[(i, j + n)][0] == z0 and abs(fills[(i, j + n)][1] - z) < 1.0:
+                z = max(z, fills.pop((i, j + n))[1])
+                n += 1
+            out.append(box((round(i * step, 2), round((i + 1) * step, 2)), (round(j * step, 2), round((j + n) * step, 2)), (z0, z)))
+    return out
 
 
 def thin_way(pts, half, thick=1.2, seg=6.0, landing=None):

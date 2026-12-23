@@ -48,7 +48,7 @@ function ModelWalk.walk(geo: any, pts: { { number } }): (number, string?)
 			local x, y = a[1] + (b[1] - a[1]) * k / n, a[2] + (b[2] - a[2]) * k / n
 			local floor = 0
 			for _, c in geo.collide do
-				local lo, hi = span(c, x, y, 0)
+				local lo, hi = span(c, x, y, 0.05)
 				if lo and hi <= feet + STEP then
 					floor = math.max(floor, hi)
 				end
@@ -71,6 +71,18 @@ function ModelWalk.walk(geo: any, pts: { { number } }): (number, string?)
 		end
 	end
 	return feet, nil
+end
+
+-- The highest top at (x, y) within `grow` of the pieces whose foot is under `under`.
+function ModelWalk.top(geo: any, x: number, y: number, grow: number, under: number): number
+	local top = 0
+	for _, c in geo.collide do
+		local lo, hi = span(c, x, y, grow)
+		if lo and lo < under then
+			top = math.max(top, hi)
+		end
+	end
+	return top
 end
 
 return ModelWalk
