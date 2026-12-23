@@ -44,6 +44,7 @@ export type Place = {
 export type Map = {
 	packs: { string },
 	replaces: { string }, -- names of the dressing's Builds; a trailing * = every name with that beginning
+	still: { string }?, -- kinds of the dressing's particles (life points) left out beside the models
 	light: {
 		ambient: string,
 		outdoorAmbient: string,
@@ -69,6 +70,7 @@ local MODELS: { { [string]: Model } } = {
 	require("@self/Models/grimrok") :: any,
 	require("@self/Models/morvane") :: any,
 	require("@self/Models/azgor") :: any,
+	require("@self/Models/vaelgrath") :: any,
 }
 
 CaveModels.maps = {
@@ -78,6 +80,7 @@ CaveModels.maps = {
 	dungeon_meadows = require("@self/Maps/dungeon_meadows") :: any,
 	dungeon_duskwood = require("@self/Maps/dungeon_duskwood") :: any,
 	dungeon_ashen = require("@self/Maps/dungeon_ashen") :: any,
+	dungeon_frostpeak = require("@self/Maps/dungeon_frostpeak") :: any,
 } :: { [string]: Map }
 
 CaveModels.models = {} :: { [string]: Model }

@@ -103,3 +103,8 @@ Kolce absydy i ściany trzymać w promieniu ≥ 105 między kątami -50 i 230, �
 ## Odtworzenie
 `python3 build.py --ver v3` (rendery PNG → JPG), potem `python3 montage.py v3`. Podgląd: `--res 50 --samples 14 --cam x,y,z,tx,ty,tz,ogniskowa`,
 sama rzeźba: `--clay --only skull`. Kolekcja `TLO` (jaskinia, śnieg, słup światła, sylwetki) nie jest eksportowana.
+
+## W grze (bossy-R06)
+`python3 eksport.py` robi z `v3.glb` pliki dla `tools/kit/boss_halls.py`: `v3a.glb` (każdy obiekt raz) i `v3a_ustawienie.json`. Różnice od
+propozycji wyżej: pochylone kręgi szyi to jeden obiekt `szyja`; słup zorzy `zorza` z tła jest w modelu; absyda (0, -100) r 74 h 92 ze stromą
+ścianą; kolizja kosza 2,5 wys.; `VaultIcicles` zastąpione. W grze: 24 obiekty, 178 części, 29 964 trójkąty, 10 lamp.

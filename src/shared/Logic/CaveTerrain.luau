@@ -64,6 +64,7 @@ export type Room = {
 	rot: number, -- degrees
 	ceil: string?, -- "vault" | "corbel" | "dome" (default dome; `flat` keeps the S48 flat ceiling)
 	still: boolean?, -- bossy-R06: no floor noise (a niche that reaches into an arena's flat circle)
+	edge: number?, -- bossy-R06: studs of the wall zone (default min(10, 0.3 r))
 }
 
 export type Liquid = { kind: string, level: number }
@@ -213,6 +214,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			rot = e.rot or 0,
 			ceil = e.ceil,
 			still = e.still,
+			edge = e.edge,
 		})
 	end
 	local nRooms = #rooms
@@ -390,7 +392,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			return 0, 0, 0
 		end
 		-- the wall zone (floor rising, ceiling falling) never reaches into the core
-		local edgeStart = math.max(R - math.min(10, r.r * 0.3), r.core + 1)
+		local edgeStart = math.max(R - (r.edge or math.min(10, r.r * 0.3)), r.core + 1)
 		local edge = math.max(R - edgeStart, 1)
 		local o = if d <= edgeStart then 1 else 1 - smoothstep((d - edgeStart) / edge)
 		local base = F + r.dy

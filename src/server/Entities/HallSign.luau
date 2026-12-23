@@ -1,8 +1,8 @@
 --!strict
 -- bossy-R06: lights up pieces of a boss hall's Blender models (Data/CaveModels placements with `sign`, stood by
 -- Util/CaveModels) in place of the plain signs of ArenaSign: Grimrok's drums, the wardens' sarcophagi of Morvane,
--- Azgor's lava and the runes of the Chains. Without the models (not imported) `near` finds nothing and the boss script
--- keeps its ArenaSign.
+-- Azgor's lava and the runes of the Chains, Vaelgrath's braziers. Without the models (not imported) `near` finds
+-- nothing and the boss script keeps its ArenaSign.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,9 +36,24 @@ function HallSign.near(name: string, at: Vector3, radius: number): { Model }
 	return out
 end
 
+-- The models' own lamps (Data/CaveModels `lights`). Dim them by Brightness: underground `Enabled` is the clients' own
+-- (Controllers/RegionLightController).
+function HallSign.lamps(models: { Model }): { PointLight }
+	local out = {}
+	for _, model in models do
+		for _, item in model:GetDescendants() do
+			if item:IsA("PointLight") then
+				table.insert(out, item)
+			end
+		end
+	end
+	return out
+end
+
 -- Gives the models' meshes of the named parts (material slots of the art) the look, until `restore`. The clients' own
--- play with a part (the FX tag: pulsing lava) stops meanwhile, so it cannot paint over the look. `light`: a PointLight
--- in the middle of every model.
+-- play with a part (the FX tag: pulsing lava) stops meanwhile, so it cannot paint over the look; the part `Flame` = the
+-- invisible points the flames' particles rise from (their fire goes out). `light`: a PointLight in the middle of every
+-- model.
 function HallSign.show(
 	models: { Model },
 	parts: { [string]: Look },
@@ -48,10 +63,20 @@ function HallSign.show(
 	local holders: { Instance } = {}
 	local lights: { PointLight } = {}
 	for _, model in models do
+		local targets: { [Instance]: Look } = {}
 		for _, mesh in LogicModels.model(model.Name).meshes do
-			local look = parts[mesh.part]
-			local part = look and model:FindFirstChild(mesh.n)
-			if not look or not part or not part:IsA("BasePart") then
+			local part = model:FindFirstChild(mesh.n)
+			if part and parts[mesh.part] then
+				targets[part] = parts[mesh.part]
+			end
+		end
+		for _, part in model:GetChildren() do
+			if parts.Flame and part.Name == "Flame" then
+				targets[part] = parts.Flame
+			end
+		end
+		for part, look in targets do
+			if not part:IsA("BasePart") then
 				continue
 			end
 			local fx = CollectionService:HasTag(part, BlueprintBuild.FX_TAG)

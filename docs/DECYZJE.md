@@ -8568,3 +8568,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`Data/{Grimrok,Morvane,Azgor,Vaelgrath,Hrimvald}Style`), `Data/BossStyles` to tylko rejestr. Chwile ciosów serwera bez zmian.
 - 2026-12-23 bossy ruchy: ruchy pisane pod zmierzoną broń i kości prawdziwych siatek (Grimrok: topór w lewej dłoni; Morvane nie ma berła);
   zwykły wyvern zostaje przy swoim stylu.
+- 2026-12-23 bossy R06 (właściciel: 100 za Leże Vaelgratha): kosze sali to kosze walki (`sign = brazier`, `HallSign`): w burzy płomień i
+  krąg zamarzają, lampa gaśnie jasnością (`Enabled` pod ziemią należy do klienta), stary błysk, kula lodu i ognisko tylko bez paczki.
+- 2026-12-23 bossy R06: absyda czaszki to (0, -100) r 74 h 92 ze stromą ścianą (`ExtraRoom.edge` 3) zamiast (0, -104) r 70: szersza na
+  rogi, ta sama północna granica (-175 z zapisanych -184). `VaultIcicles` też zastąpione (wisiały w powietrzu nad półką).
+- 2026-12-23 bossy R06: przelot smoka zawraca 64 studów od środka (dotąd nawet 89, w żebrach i ścianie), zionięcie sięga brzegu posadzki
+  (74). Kolizja kosza ma 2,5 studa wysokości: gracz go omija, smok przechodzi nad nią jak nad dawnym ogniskiem.

@@ -5,15 +5,25 @@
 local Bosses = require("../src/shared/Data/Bosses")
 local BossTuning = require("../src/shared/Data/BossTuning")
 local CaveModels = require("../src/shared/Logic/CaveModels")
+local CaveShapes = require("../src/shared/Data/CaveShapes")
 local CaveTerrain = require("../src/shared/Logic/CaveTerrain")
 local Data = require("../src/shared/Data/CaveModels")
+local MonsterAssets = require("../src/shared/Data/MonsterAssets")
+local Pursuit = require("../src/shared/Logic/Pursuit")
 local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local CX, CZ = 0, -10
-local HALLS = { "dungeon_meadows", "dungeon_duskwood", "dungeon_ashen" }
-local BOSS = { dungeon_meadows = "grimrok", dungeon_duskwood = "morvane", dungeon_ashen = "azgor" }
+local HALLS = { "dungeon_meadows", "dungeon_duskwood", "dungeon_ashen", "dungeon_frostpeak" }
+local BOSS = {
+	dungeon_meadows = "grimrok",
+	dungeon_duskwood = "morvane",
+	dungeon_ashen = "azgor",
+	dungeon_frostpeak = "vaelgrath",
+}
+-- Vaelgrath's four braziers stand on the floor of the fight by design (the storm's fires)
+local BRAZIER = "vaelgrath_kosz"
 
 -- The card's budget (an object = one placed model of the pack; parts = its meshes after the cut by material)
 local OBJECTS, PARTS, LIGHTS, COLLIDERS = 24, 300, 10, 130
@@ -41,8 +51,15 @@ describe("Boss halls: the arena contract", function()
 			for _, place in Data.maps[id].place do
 				for _, mesh in CaveModels.model(place.model).meshes do
 					local b, low, high = box(place, mesh)
-					-- (Morvane's pillar and its rib to the keystone are one mesh: build.py checks its vertices)
-					if high <= 0.11 or low >= 28 or string.find(mesh.n, "morvane_filar_01_kamien_j", 1, true) then
+					-- (Morvane's pillar and its rib to the keystone, the ancestor's ribs from the floor to its spine are one
+					-- mesh each: build.py checks their vertices)
+					if
+						high <= 0.11
+						or low >= 28
+						or string.find(mesh.n, "morvane_filar_01_kamien_j", 1, true)
+						or string.find(mesh.n, "vaelgrath_zebro_01", 1, true)
+						or place.sign == "brazier"
+					then
 						continue
 					end
 					if CaveModels.distance(b, CX, CZ) < 50 then
@@ -69,6 +86,9 @@ describe("Boss halls: the arena contract", function()
 	it("keeps the collision out of the ring of 50, the lane and the respawn point, only posts to 74", function()
 		for _, id in HALLS do
 			for _, b in CaveModels.solids(id) do
+				if string.find(b.model, BRAZIER, 1, true) then
+					continue
+				end
 				local d = CaveModels.distance(b, CX, CZ)
 				if d < 50 or (d < 74 and math.max(b.sx, b.sz) > 5) then
 					error(`{id}: {b.model} {d // 1} studs from the fight`)
@@ -137,6 +157,49 @@ describe("Boss halls: the fight", function()
 			expect(free("dungeon_meadows", side * (BossTuning.drums.out - 4), CZ, 2)).toBe(true)
 		end
 	end)
+
+	it(
+		"stands Vaelgrath's braziers where the storm looks for them, their flames to freeze, a fire's lamp each",
+		function()
+			local lit = 0
+			for _, spot in assert(CaveShapes.byMap.dungeon_frostpeak.braziers, "braziers") do
+				local parts, lamps, flames = {}, 0, 0
+				for _, place in Data.maps.dungeon_frostpeak.place do
+					if
+						place.sign == "brazier"
+						and math.sqrt((place.p[1] - spot[1]) ^ 2 + (place.p[3] - spot[2]) ^ 2) <= 4
+					then
+						local model = CaveModels.model(place.model)
+						for _, mesh in model.meshes do
+							parts[mesh.part] = true
+						end
+						lamps += #(place.lights or {})
+						flames += #(model.fires or {})
+					end
+				end
+				expect(parts.ogien and parts.ogien_j and parts.mokra).toBe(true)
+				expect(lamps).toBe(1)
+				expect(flames > 0).toBe(true)
+				lit += 1
+			end
+			expect(lit).toBe(4)
+			for _, b in CaveModels.solids("dungeon_frostpeak") do
+				if string.find(b.model, BRAZIER, 1, true) then
+					-- low enough for the dragon's root to pass over (Logic/Pursuit.stepHeight of its hip)
+					local hip = MonsterAssets.vaelgrath.hipHeight * assert(Bosses.get("vaelgrath")).look.size
+					expect(b.y + b.sy / 2 <= Pursuit.stepHeight(hip)).toBe(true)
+				end
+			end
+			-- no embers and no steam of the dressing over a frozen fire
+			local kinds = {}
+			for _, point in
+				CaveModels.life("dungeon_frostpeak", { { kind = "embers" }, { kind = "steam" }, { kind = "mist" } })
+			do
+				table.insert(kinds, point.kind)
+			end
+			expect(kinds).toEqual({ "mist" })
+		end
+	)
 
 	it("finds what the boss scripts light up, with the parts they name", function()
 		local function near(id: string, sign: string, x: number, z: number, r: number, parts: { string }): number

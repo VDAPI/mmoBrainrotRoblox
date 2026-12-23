@@ -164,6 +164,22 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 		T.expect(to.x).toBeNear(-40, 1e-6)
 		local a, b = VaelgrathFight.passLine(40, math.pi / 2, { x = 10, z = 0 })
 		T.expect(math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2)).toBeNear(80, 1e-6)
+		-- bossy-R06: wherever the fighter stands, the breath passes over it and the dragon turns short of the hall's ribs
+		-- (nothing of the hall comes under 45 studs within 80 of the middle)
+		T.expect(c.FLIGHT_EDGE + 14 <= 80 and c.FLIGHT_HEIGHT + 19 < 45).toBe(true)
+		local start = c.FLIGHT_RADIUS + 4
+		for angle = 0, 350, 10 do
+			for r = 0, c.BREATH_EDGE - 2, 6 do
+				local aim = { x = r, z = 0 }
+				local s, breath = VaelgrathFight.passLine(start, math.rad(angle), aim, c.BREATH_EDGE)
+				local _, turn = VaelgrathFight.passLine(start, math.rad(angle), aim, c.FLIGHT_EDGE)
+				T.expect(math.sqrt(turn.x ^ 2 + turn.z ^ 2) <= c.FLIGHT_EDGE + 1e-6).toBe(true)
+				T.expect(math.sqrt(breath.x ^ 2 + breath.z ^ 2) <= c.BREATH_EDGE + 1e-6).toBe(true)
+				local length = math.sqrt((breath.x - s.x) ^ 2 + (breath.z - s.z) ^ 2)
+				local far = math.sqrt((aim.x - s.x) ^ 2 + (aim.z - s.z) ^ 2)
+				T.expect(length >= math.min(far, start * 2) - 1e-6).toBe(true)
+			end
+		end
 		-- the phase 2 spawn no longer shield the dragon (the flight is its window)
 		for _, summon in Bosses.byId.vaelgrath.summons do
 			T.expect(summon.shield == true).toBe(summon.phase == 3)

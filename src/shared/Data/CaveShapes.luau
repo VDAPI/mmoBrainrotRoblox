@@ -113,6 +113,7 @@ export type ExtraRoom = {
 	rot: number?,
 	ceil: string?,
 	still: boolean?, -- bossy-R06: no floor noise (a niche that reaches into the arena's flat circle)
+	edge: number?, -- bossy-R06: studs of the wall zone, where the ceiling comes down (10): less = steeper walls
 }
 
 export type Tunnel = {
@@ -1301,12 +1302,26 @@ byMap.frostpeak_cave = {
 -- ledge under a hole in the dome.
 byMap.dungeon_frostpeak = {
 	theme = "DragonLair",
-	wall = { amp = 4, scale = 30 },
-	ceiling = { amp = 3, scale = 26 },
+	wall = { amp = 1, scale = 30 },
+	ceiling = { amp = 1.5, scale = 26 },
 	materials = { wall = "Glacier", floor = "Ice", accent = "Slate", bed = "Salt" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 118, h = 56, role = "arena", decor = "dragon", floor = "Ice" }),
+		extra({ x = 0, z = -10, r = 118, h = 66, role = "arena", decor = "dragon", floor = "Ice" }),
 		extra({ x = 0, z = 72, r = 20, h = 24, role = "entrance", flat = true, decor = "dragon", floor = "Ice" }),
+		-- bossy-R06: the apse of the ancestor's skull: flat, with steep walls (a dome or a soft wall would cut its horns),
+		-- to z -175: inside the written terrain (184)
+		extra({
+			x = 0,
+			z = -100,
+			r = 74,
+			h = 92,
+			role = "apse",
+			decor = "dragon",
+			floor = "Ice",
+			flat = true,
+			still = true,
+			edge = 3,
+		}),
 	},
 	features = {
 		{ kind = "ring", x = 0, z = -10, spokes = { n = 10, width = 2, material = "Glacier", from = 4, to = 72 } },
@@ -1315,7 +1330,7 @@ byMap.dungeon_frostpeak = {
 			kind = "terrace",
 			x = 0,
 			z = -10,
-			r = 118,
+			r = 176,
 			inner = 96,
 			dy = 12,
 			blend = 1.5,

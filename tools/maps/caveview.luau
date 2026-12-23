@@ -26,7 +26,8 @@ local step = tonumber(args[3]) or 2
 local models = if args[4] == "models" then CaveModels.get(mapId) else nil
 
 local T = assert(CaveTerrain.get(mapId), `no cave shape for {mapId}`)
-local half = T.HALF
+-- the rock written past the map's edge too (World/CaveTerrainWriter): a hall's apse may reach into it
+local half = T.HALF + 34 - (T.HALF + 34) % step
 
 local function round(v: number): number
 	return math.floor(v * 100 + 0.5) / 100

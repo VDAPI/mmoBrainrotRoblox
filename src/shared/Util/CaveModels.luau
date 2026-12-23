@@ -39,6 +39,11 @@ function CaveModels.skip(mapId: string, builds: { any }): { any }
 	return if CaveModels.on(mapId) then Logic.skip(mapId, builds) else builds
 end
 
+-- The dressing's life points (particles) beside the models.
+function CaveModels.life<T>(mapId: string, points: { T }): { T }
+	return if CaveModels.on(mapId) then Logic.life(mapId, points) else points
+end
+
 -- A pack's meshes by their names in the data, ready to copy.
 local indexed: { [Model]: { [string]: MeshPart } } = setmetatable({}, { __mode = "k" }) :: any
 local function meshes(pack: string): { [string]: MeshPart }

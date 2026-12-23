@@ -55,8 +55,9 @@ end
 export type Spot = { x: number, z: number }
 
 -- The strip of a pass: it enters the arena at `angle` (radians) on the circle of `radius` and leaves 2 x `radius`
--- further on, aimed through `through` (an offset from the centre; nil = the centre). Returns the start and end offsets.
-function VaelgrathFight.passLine(radius: number, angle: number, through: Spot?): (Spot, Spot)
+-- further on, aimed through `through` (an offset from the centre; nil = the centre), but ends where it leaves the circle
+-- of `edge` (>= radius; nil = never). Returns the start and end offsets.
+function VaelgrathFight.passLine(radius: number, angle: number, through: Spot?, edge: number?): (Spot, Spot)
 	local fx, fz = math.cos(angle) * radius, math.sin(angle) * radius
 	local aim = through or { x = 0, z = 0 }
 	local dx, dz = aim.x - fx, aim.z - fz
@@ -64,7 +65,13 @@ function VaelgrathFight.passLine(radius: number, angle: number, through: Spot?):
 	if len < 1 then
 		dx, dz, len = -fx, -fz, radius
 	end
-	return { x = fx, z = fz }, { x = fx + dx / len * radius * 2, z = fz + dz / len * radius * 2 }
+	local ux, uz = dx / len, dz / len
+	local run = radius * 2
+	if edge then
+		local along = fx * ux + fz * uz
+		run = math.min(run, -along + math.sqrt(math.max(0, along * along - radius * radius + edge * edge)))
+	end
+	return { x = fx, z = fz }, { x = fx + ux * run, z = fz + uz * run }
 end
 
 -- The flight path's waypoint `step` of `steps` on the circle of `radius` (offset from the centre).

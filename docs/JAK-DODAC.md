@@ -93,7 +93,8 @@
 - **Sala bossa z Blendera** (bossy-R06, 2026-12-23): jeden GLB i jeden JSON rozmieszczenia w `art/zespol/bossy/sala-<boss>/`, wpis w
   `HALLS` w `tools/kit/boss_halls.py` (mapa, materiały slotów, zastąpione Buildy, kolizja, lampy, światło), uruchomienie skryptu, `stylua
   src/shared/Data/CaveModels`, dwa `require` w `Data/CaveModels/init.luau`, teren w `Data/CaveShapes`, `lune run
-  tools/maps/fixture_caveshapes.luau`, mapa w `tests/bosshalls.spec`. Element świecący w walce: `sign` + `HallSign` w skrypcie bossa.
+  tools/maps/fixture_caveshapes.luau`, mapa w `tests/bosshalls.spec`. Element świecący w walce: `sign` + `HallSign` w skrypcie bossa;
+  lampa przy każdej kopii: `lamps`; cząsteczki dressingu do wyłączenia: `still`.
   Podgląd: `lune run tools/maps/caveview.luau <mapa> v.json 2 models`, `caveview.py v.json out --pack <paczka> --cam …`.
 - **Rzeźba mapy w oknie M** (2026-12-08): mapa z terenem w `Logic` dostaje ją sama, gdy nie ma malowanego obrazu w
   swoim aktualnym kadrze. Nowa rodzina terenu: źródło w `MapRelief.source` (`sample`, `materialAt`, `waterOf`; brzeg

@@ -194,7 +194,8 @@ describe("Cave models: the collision", function()
 					end
 				end
 				for i, room in T.rooms do
-					if room.core > 0 then
+					-- (Vaelgrath's braziers are part of his fight: tests/bosshalls.spec)
+					if room.core > 0 and box.model ~= "cave_vaelgrath_kosz_01" then
 						check(`core {i}`, room.x, room.z, room.core - 0.5)
 					end
 				end

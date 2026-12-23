@@ -18428,3 +18428,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/*Style.luau` pięciu bossów, `Data/BossMotions` (ryk Grimroka 2,3 s, śmierć Morvane i Vaelgratha), `Data/MotionFx` (Azgor, Vaelgrath),
   `Data/BipedRigs` (pysk). Źródła i film bossa na prawdziwej siatce: `art/zespol/bossy/anim-<boss>/` (`film.luau`, `WPISY.md` z prośbami do
   silnika: ręce w biegu, ogon smoka, wejście bez mignięcia postawy). Bez Studio.
+
+## 2026-12-23 bossy R06: Leże Vaelgratha w grze
+- `art/zespol/bossy/sala-vaelgrath/eksport.py` (v3.glb → `v3a.glb` + `v3a_ustawienie.json`; pochylona szyja jako jeden obiekt, snop zorzy),
+  `tools/kit/boss_halls.py` (`vaelgrath`, `lamps`, `still`, skala w trzech osiach), paczka `cave_pack_vaelgrath_01.glb`.
+- `Data/CaveModels/{Models/vaelgrath,Maps/dungeon_frostpeak}`, `Data/CaveShapes` (absyda, sklepienie 66), `Logic/CaveTerrain` (`edge`),
+  `Logic/CaveModels.life` (iskry i para koszy bez dressingu), `World/Layouts/dungeon_frostpeak`, `TownFxController` (płomień gaśnie z tagiem).
+- `BossScripts/vaelgrath` + `HallSign` (`lamps`, część `Flame`), `Logic/VaelgrathFight.passLine` (`edge`). Testy: `bosshalls`, `bossfights`.
+- `tools/maps/caveview` rysuje też 34 study skały za brzegiem mapy. Podgląd obejrzany; bez Studio.
