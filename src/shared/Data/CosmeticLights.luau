@@ -186,6 +186,56 @@ local function wisp(motion: LightMotion.Motion): Piece
 	}
 end
 
+-- One of the five candles: they rise and sink one after another, and once in six seconds a gust runs along the row and
+-- lays the flames down in turn (the glowing meshes of the model shrink with the beat).
+local function candle(i: number, at: { number }, follow: number): Piece
+	return {
+		model = `light_swiece_{i + 1}`,
+		motion = {
+			kind = "hover",
+			at = at,
+			period = 5.2,
+			phase = -0.17 * i,
+			sway = 3,
+			bob = 0.12,
+			bobPeriod = 3.6,
+			follow = follow,
+			tilt = 12,
+			beat = { every = 0.5, of = 12, turn = i, hold = 0.48, glow = -0.9 },
+		},
+	}
+end
+
+-- One of the Star Sphere's rings (or, without `sway`, its seed), all at one place over the right shoulder. A ring turns about
+-- its own level axis and stops at both ends of its swing, which are the same plane for all three: they meet every 5 s, at
+-- the top of the seed's flare (`phase`). Its numbers come from art/zespol/postac/swiatlo_sfera/dane.py with the model.
+local function sphere(i: number, yaw: number, sway: number): Piece
+	return {
+		model = `light_sfera_{i}`,
+		motion = {
+			kind = "hover",
+			at = { 2.4, 2.3, -0.3 },
+			yaw = yaw,
+			sway = sway,
+			period = 10,
+			phase = 0.19,
+			bob = 0.07,
+			bobPeriod = 4.4,
+			follow = 0.1,
+			beat = { every = 5, hold = 1.2, glow = 1 },
+		},
+	}
+end
+
+-- The seed in the middle carries the soft light behind the rings: their near halves stand dark against it.
+local function seed(): Piece
+	local piece = sphere(4, 0, 0)
+	piece.halos = {
+		{ texture = "glow", size = 1.35, color = "#F2A650", alpha = 0.62, toward = -0.75, flare = 0.3 },
+	}
+	return piece
+end
+
 local LIGHTS: { [string]: Light } = {
 	-- Three wisps at the knee, the hip and the shoulder (the middle one so low that no two ever hang level, like a pair of
 	-- eyes), each at its own pace, the middle one the other way; every five
@@ -278,6 +328,80 @@ local LIGHTS: { [string]: Light } = {
 		}).layers,
 		layersOn = 1,
 		light = { brightness = 1.6, range = 11, color = 1, on = 1 },
+	},
+	-- The Wreath of Candles (postac.swiatlo_swiece): five candles in an arc from shoulder to shoulder over the head.
+	light_swiece = {
+		pieces = {
+			candle(0, { -2.2, 1.03, 1.5 }, 0.4),
+			candle(1, { -1.9, 3.14, 1.35 }, 0.25),
+			candle(2, { 0.03, 4.07, 0.4 }, 0.15),
+			candle(3, { 1.9, 3.16, 1.35 }, 0.25),
+			candle(4, { 2.15, 1.01, 1.4 }, 0.4),
+		},
+		layers = CosmeticStyles.style({
+			layers = {
+				{
+					at = "core",
+					texture = "spark",
+					rate = 0.5,
+					life = { 0.6, 0.9 },
+					speed = 0.3,
+					dir = "down",
+					spread = 10,
+					size = { 0.12, 0 },
+					rise = -3,
+					color = 2,
+				},
+			} :: { any },
+		}).layers,
+		layersOn = 3,
+		light = { brightness = 1.4, range = 10, color = 1, on = 3 },
+	},
+	-- The Silver Crescent (postac.swiatlo_now): an old scratched moon behind the back, its horns round the shoulders. Both
+	-- pieces are on the same point (the hook the bells hang from), so they never part. The streak of light (the `glow`
+	-- meshes) lies hidden inside the silver and comes out of it when it swells in the beat, once in five seconds.
+	light_now = {
+		pieces = {
+			{
+				model = "light_now_ksiezyc",
+				flame = { 1.6, 0.8, 1.6 }, -- behind the moon's middle: it lights the silver and the wearer's back
+				motion = {
+					kind = "hover",
+					at = { -1.62, 0.24, 2.56 },
+					period = 7,
+					sway = 4,
+					bob = 0.1,
+					bobPeriod = 4.6,
+					follow = 0.25,
+					tilt = 3,
+					inward = 0.08,
+					inwardTilt = 1,
+					beat = { every = 5, hold = 1.1, glow = 1 },
+				},
+			},
+			{
+				model = "light_now_dzwonki",
+				motion = {
+					kind = "swing",
+					at = { -1.62, 0.24, 2.56 },
+					period = 2.3,
+					angle = 9,
+					bob = 0.1,
+					bobPeriod = 4.6,
+					follow = 0.25,
+					tilt = 14,
+					inward = 0.08,
+					inwardTilt = 4,
+				},
+			},
+		},
+		light = { brightness = 1, range = 9, color = 1, on = 1 },
+	},
+	-- The Star Sphere (postac.swiatlo_sfera): a dial, a belt and a hoop of brass, each turning on its own round a seed of
+	-- light over the right shoulder.
+	light_sfera = {
+		pieces = { sphere(1, 10, 180), sphere(2, 122, -180), sphere(3, 60, 180), seed() },
+		light = { brightness = 0.8, range = 7, color = 1, on = 4 },
 	},
 }
 

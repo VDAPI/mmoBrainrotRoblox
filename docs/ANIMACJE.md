@@ -352,6 +352,7 @@ rysuje cząsteczek ani promieni) dają dawny wygląd z neonowych części.
 | `feather` | `feather.png` | cząsteczka | pióra przy uderzeniu sokoła |
 | `darkSpark` | `dark_spark.png` | cząsteczka | ciemna kropla (S113: trafienie w ciało) |
 | `foil`, `foilOne` | `foil.png` (flipbook 8×8, `oneShot`), `foil_one.png` | cząsteczka | płatki złotej folii (Złota Aura, 2026-12-23): jedyne malowane własnym kolorem (`painted`: złoto, cienie fałd, błysk; barwi je tylko kolor błysku); `foilOne` = płatek w garderobie. Do wgrania, zapas `iceShard` |
+| `shadowBody`, `shadowRim` | `shadow_body.png`, `shadow_rim.png` | smuga | połowa wstęgi aury: cała przy U = 0, w strzępach przy U = 1, dół obrazka = zewnętrzny brzeg (Aura Cienia). Do wgrania razem, zapas `trailSoft` |
 
 **Wgranie (gdy trzeba ponownie):**
 1. Studio z miejscem gry, zalogowany jako właściciel gry (VDaPii; obrazki z innego konta mogą się nie wczytać).

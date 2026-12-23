@@ -21,7 +21,8 @@
 -- first transparency until that share of the life (it does not wash out on the way); `vary` studs of size either way;
 -- `turns` half-turns of a flat scrap over its life, flashing to the second colour as it catches the light
 -- (CosmeticStyles.glint); `influence` how much the scene lights it (else 1 - light); `keep` = low graphics leave its rate;
--- `even` = every particle at the full `speed`.
+-- `even` = every particle at the full `speed`; `deep` = the shell's radius front to back (else `ring`): scraps at both sides,
+-- none before the chest.
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local RibbonMotion = require("../Logic/RibbonMotion")
@@ -50,6 +51,7 @@ export type Layer = {
 	squash: number?,
 	drag: number?,
 	shift: { number }?,
+	deep: number?,
 	hold: number?,
 	vary: number?,
 	turns: number?,
@@ -109,6 +111,7 @@ local function layer(t: { [string]: any }): Layer
 		squash = t.squash,
 		drag = t.drag,
 		shift = if t.shift then table.freeze(t.shift) else nil,
+		deep = t.deep,
 		hold = t.hold,
 		vary = t.vary,
 		turns = t.turns,
@@ -141,11 +144,12 @@ local STYLES: { [string]: Style } = {
 		layers = {
 			{
 				at = "shell",
-				ring = 1.8,
-				shift = { 0, 0, 1.6 },
+				ring = 2.5, -- wide and shallow: at least five on view from the wardrobe's start, both sides of the figure
+				deep = 0.7,
+				shift = { 0, 0, 0.8 },
 				span = { -0.5, 2.7 },
 				texture = "foil",
-				rate = 7,
+				rate = 9,
 				life = { 1.6, 2.1 },
 				speed = 0.25,
 				size = { 0.66, 0.66 },
@@ -280,15 +284,16 @@ local STYLES: { [string]: Style } = {
 				at = "feet",
 				flat = true,
 				texture = "glow",
-				rate = 0.6,
-				life = { 2.6, 2.6 },
+				rate = 0.6, -- long lives, four at a time: the pool never blinks, not even with fewer particles
+				life = { 7, 7 },
 				speed = 0.01,
 				dir = "up",
 				spread = 0,
 				size = { 3.8, 4.2 },
-				alpha = { 0.1, 1 },
+				alpha = { 0.55, 1 },
 				light = 0,
 				locked = true,
+				keep = true,
 				color = 2,
 			},
 			{

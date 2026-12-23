@@ -1,6 +1,6 @@
 # postac.swiatlo_swiece v4: wpisy do plików wspólnych
 
-Id kosmetyku `light_swiece` (konwencja z gałęzi `zespol/postac/swiatla-v1`; w DODATKI.md §4 rzecz ma nazwę `light_candles`).
+Id kosmetyku `light_swiece` (wpisany 2026-12-23).
 Wpis z v2 sprawdzony na kopii tej gałęzi (99f523298): StyLua i testy `cosmetic`, `light`, `locali` przechodzą; v4 zmienia w nim tylko
 miejsca świec i `follow`, teraz osobny dla każdej świecy (testów nie powtarzano). Cena: do pytania właściciela.
 

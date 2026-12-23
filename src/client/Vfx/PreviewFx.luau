@@ -520,8 +520,10 @@ function PreviewFx.start(
 			local ring, span = l.ring or 1.6, l.span or { -2.8, 2.2 }
 			local a = rng:NextNumber(0, math.pi * 2)
 			local out = Vector3.new(math.cos(a), 0, math.sin(a))
+			local deep = (l.deep or ring) / ring
 			at = cf:PointToWorldSpace(
-				out * ring * rng:NextNumber(0.92, 1.05) + Vector3.new(0, rng:NextNumber(span[1], span[2]), 0)
+				Vector3.new(out.X, 0, out.Z * deep) * ring * rng:NextNumber(0.92, 1.05)
+					+ Vector3.new(0, rng:NextNumber(span[1], span[2]), 0)
 			)
 			vel = cf:VectorToWorldSpace(out) * speed
 		elseif l.at == "back" then

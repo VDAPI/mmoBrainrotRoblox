@@ -106,7 +106,7 @@ class Aura:
                     c = rng.uniform(-1, 1)
                     axis = (math.cos(turn) * math.sqrt(1 - c * c), c, math.sin(turn) * math.sqrt(1 - c * c))
                 if at == "shell":
-                    p = (math.cos(a) * ring, rng.uniform(*l["span"]), math.sin(a) * ring)
+                    p = (math.cos(a) * ring, rng.uniform(*l["span"]), math.sin(a) * (l.get("deep") or ring))
                     axis = (math.cos(a), 0, math.sin(a))
                 elif at == "back":
                     p = tuple(self.H["back"])

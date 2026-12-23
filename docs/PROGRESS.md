@@ -88,9 +88,14 @@
   (`WagonController`). Od 2026-12-17 w grze (jeden świat); poza Studio niesprawdzone. Brak: okno wozu i ikony na mapie
   (wątek mapy), model wozu (zastępczy `QuestWagon` bez kolizji), zadania wozu dalej poza budżetem questów (do decyzji).
 
-- **Światła przy postaci (postac, 2026-12-22):** rodzaj `light` w kodzie, `light_ogniki` i `light_latarnia` ukryte (bez ceny i
-  oceny właściciela; model latarni jeszcze nie w `Assets.CosmeticLights`). Nieobejrzane w Studio: jasność Neon i Glass w
-  nocy, ogon `Trail`, płynność ruchu przy biegu i na wierzchowcu, limit 2 świateł, telefon, podgląd w garderobie. Brak ikon.
+- **Światła przy postaci i 2 aury (postac R08, R09, 2026-12-23):** w kodzie i w sprzedaży od razu Błędne Ogniki; Latarnia,
+  Wieniec Świec, Srebrny Nów i Sfera pojawią się same po imporcie modeli (`tools/studio/import_lights.luau`), wtedy w
+  `Data/Cosmetics` `weekly = true` zamiast `wiki = false` i `npm run data`. Czekają na wgranie: `foil`, `foilOne`, `shadowBody`,
+  `shadowRim` (puste ID w `Data/VfxTextures`, gra rysuje zapas; obie `shadow*` wpisać razem) i ikona Złotej Aury. Brak: ikon
+  5 świateł (glif) i nowej ikony Aury Cienia (stara pokazuje dawny dym). Nieobejrzane w Studio: bloom na Neon, poświaty
+  BillboardGui i ich kolejność z przezroczystymi bryłami, ogony `Trail`, siła PointLight, ruch w biegu i na wierzchowcu,
+  limit 2 świateł, telefon, garderoba; strona fioletowego brzegu (`SIDE`) i `ZOffset` wstęg w `Util/RibbonLook`.
+- Poświaty na ziemi wszystkich aur (`CosmeticStyles.FEET` = -2,85) wiszą ok. 0,3 studa nad podeszwami ciała B (-3,22).
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka
   `do_wgrania/postac-R02-poprawka` (3 warstwy: peleryny obu Strażników i kołczan, `POPRAWKA.txt`) czeka na wgranie.
   Klatki zewnętrzne pozostałych warstw nie obejmują wszystkich punktów (`raport.json`: do 0,1–0,28 studa, najwięcej

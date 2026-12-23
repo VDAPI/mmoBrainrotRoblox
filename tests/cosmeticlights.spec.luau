@@ -167,6 +167,27 @@ describe("CosmeticLights data", function()
 	end)
 end)
 
+describe("Pieces of one thing (postac.swiatlo_now, swiatlo_sfera)", function()
+	it("the bells never part from the moon they hang on", function()
+		local pieces = (CosmeticLights.get("light_now") :: any).pieces
+		local moon, bells = pieces[1].motion, pieces[2].motion
+		for _, key in { "at", "bob", "bobPeriod", "follow", "inward" } do
+			expect({ key, bells[key] }).toEqual({ key, moon[key] })
+		end
+	end)
+
+	it("the sphere's three rings lie in one plane at the top of every flare", function()
+		local pieces = (CosmeticLights.get("light_sfera") :: any).pieces
+		for _, t in { 0.6, 5.6, 10.6 } do
+			expect(near(LightMotion.glow(pieces[4].motion, t), 1, 0.05)).toBe(true)
+			for i = 1, 3 do
+				local turn = math.deg((select(6, LightMotion.at(pieces[i].motion, t))))
+				expect({ i, t, near(math.abs(turn), 180, 1) }).toEqual({ i, t, true }) -- either way: the same plane
+			end
+		end
+	end)
+end)
+
 describe("LightMotion", function()
 	it("never jumps: every piece moves and turns smoothly, through its beats too", function()
 		for id, light in CosmeticLights.list do
@@ -605,10 +626,8 @@ describe("Worn light: slot, saves, sale", function()
 	end)
 
 	it("a hidden cosmetic is never sold and never in the offer of the week", function()
-		local n = 0
 		for _, def in Cosmetics.list do
 			if def.hidden == true then
-				n += 1
 				expect({ def.id, Premium.canBuyCosmetic(def.id, {}, 1e9) }).toEqual({
 					def.id,
 					false,
@@ -616,13 +635,25 @@ describe("Worn light: slot, saves, sale", function()
 				})
 			end
 		end
-		expect(n >= 2).toBe(true)
 		local base = { id = "x", kind = "light", nameKey = "x", price = 500, weekly = true }
 		local held = table.clone(base) :: any
 		held.id, held.hidden = "y", true
 		expect(WeeklyOffer.pool({ base :: any, held })).toEqual({ "x" })
-		expect(WeeklyOffer.pool({ Cosmetics.get("light_ogniki") :: any })).toEqual({})
 	end)
+
+	it(
+		"a light that needs a model stays out of the offer of the week and the wiki together, until its import",
+		function()
+			for id, light in CosmeticLights.list do
+				local def = Cosmetics.get(id) :: any
+				if #CosmeticLights.models(light) == 0 then
+					expect({ id, def.weekly }).toEqual({ id, true })
+				else
+					expect({ id, def.weekly ~= true }).toEqual({ id, def.wiki == false })
+				end
+			end
+		end
+	)
 end)
 
 return nil

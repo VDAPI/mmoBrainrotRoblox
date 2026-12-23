@@ -28,6 +28,7 @@ local RANGES: { [string]: { number } } = {
 	emote = { 50, 150 },
 	levelup = { 250, 600 },
 	dye = { 30, 60 },
+	light = { 300, 800 },
 }
 local STYLES = { pillar = true, rings = true, runes = true, embers = true, frost = true }
 local HEX = "^#%x%x%x%x%x%x$"

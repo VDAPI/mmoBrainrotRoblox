@@ -303,12 +303,12 @@ stojąc i w biegu. Źródła: `art/zespol/postac/swiatlo_<nazwa>/`.
 | 2 | `light_ogniki` Błędne Ogniki | 3 łzy na różnych wysokościach, `orbit` | 0,7 / 6,5 #FFE3A0, w dolnym ogniku | D1 |
 | 3 | `light_swiece` Wieniec Świec | łuk 5 świec za głową, `hover` po kolei | 1,4 / 10 #FFC878 | D1 |
 | 4 | `light_runes` Kamienne Runy | 4 płytki łupku z wykutym znakiem krążą na wysokości pasa, twarzą na zewnątrz; co 4 s zapala się kolejna | 0,8 / 7 #8FB8FF | D4 |
-| 5 | `light_moon` Srebrny Nów | wielki porysowany półksiężyc ze srebra za plecami, na nim 3 dzwonki, powolny przechył | 1,0 / 9 #D8E0F8 | D4 |
+| 5 | `light_now` Srebrny Nów | wielki porysowany półksiężyc ze srebra za plecami, na nim 3 dzwonki, powolny przechył | 1,0 / 9 #D8E0F8 | D4 |
 | 6 | `light_moths` Ćmy do Światła | mały żar nad prawym barkiem, wokół 4 ćmy z bijącymi skrzydłami (po 2 trójkątne płytki) | 1,0 / 8 #FFE3A0 | D4 |
-| 7 | `light_sphere` Sfera Gwiazd | mosiężna sfera armilarna nad prawym barkiem, 3 pierścienie obracają się osobno | 0,8 / 7 #FFD08A | D4 |
+| 7 | `light_sfera` Sfera Gwiazd | mosiężna sfera armilarna nad prawym barkiem, 3 pierścienie obracają się osobno | 0,8 / 7 #FFD08A | D4 |
 | 8 | `light_shards` Lodowa Straż | 5 nierównych sopli wisi pionowo wokół bioder; w biegu odchylają się do tyłu, na postoju wracają | 0,8 / 8 #9ED8FF | D4 |
 
-Id 1–3 jak w kodzie; 4–8 dostają polskie id przy wykonaniu.
+Id 1, 2, 3, 5 i 7 jak w kodzie (zrobione, R08); 4, 6 i 8 dostaną polskie id przy wykonaniu.
 
 **Jak zbudować w obecnym systemie**
 - `Data/CosmeticLights.luau`: `{ pieces = { { model | shape, size, material, color, at, motion } }, layers?, light? }`;

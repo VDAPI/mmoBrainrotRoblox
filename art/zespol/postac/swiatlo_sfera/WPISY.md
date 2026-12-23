@@ -1,6 +1,6 @@
 # postac.swiatlo_sfera v3: wpisy do plików wspólnych
 
-Id w grze `light_sfera` (w DODATKI.md §4 rzecz ma nazwę `light_sphere`). Kontrakt: gałąź `zespol/postac/swiatla-v1`. Cena: do pytania właściciela.
+Id w grze `light_sfera` (wpisany 2026-12-23). Kontrakt: gałąź `zespol/postac/swiatla-v1`. Cena: do pytania właściciela.
 
 ## 0. Czy ruch osobnych pierścieni jest obsługiwany
 **Tak, bez zmiany kodu.** Każdy pierścień jest osobną bryłą w tym samym miejscu, z ruchem `hover`. `sway` = 180 daje pełny obrót

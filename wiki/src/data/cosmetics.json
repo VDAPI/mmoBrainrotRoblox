@@ -12,6 +12,7 @@
     {"color":"#6FD6FF","color2":"#FFFFFF","icon":"❄","id":"aura_frost","kind":"aura","name":{"en":"Frost Aura","pl":"Mroźna Aura"}},
     {"color":"#7A3AB0","color2":"#1E1430","icon":"◐","id":"aura_shadow","kind":"aura","name":{"en":"Shadow Aura","pl":"Aura Cienia"}},
     {"color":"#FF6A2A","color2":"#FFC35C","icon":"♨","id":"aura_ember","kind":"aura","name":{"en":"Ember Aura","pl":"Aura Żaru"}},
+    {"color":"#A8D88A","color2":"#FFE3A0","icon":"✽","id":"light_ogniki","kind":"light","name":{"en":"Will-o'-the-Wisps","pl":"Błędne Ogniki"}},
     {"color":"#FFE08A","color2":"#FF9F1C","icon":"≈","id":"trail_spark","kind":"trail","name":{"en":"Spark Trail","pl":"Iskrzący Ślad"}},
     {"color":"#B8B0FF","color2":"#5A4FCF","icon":"≈","id":"trail_mist","kind":"trail","name":{"en":"Mist Trail","pl":"Mglisty Ślad"}},
     {"color":"#FF7A2A","color2":"#FFC35C","icon":"♨","id":"weapon_flame","kind":"weapon","name":{"en":"Flaming Weapon","pl":"Płonąca Broń"}},
@@ -263,6 +264,7 @@
   "kinds": [
     {"id":"outfit","name":{"en":"Outfits","pl":"Stroje"}},
     {"id":"aura","name":{"en":"Auras","pl":"Aury"}},
+    {"id":"light","name":{"en":"Lights","pl":"Światła"}},
     {"id":"trail","name":{"en":"Trails","pl":"Ślady"}},
     {"id":"weapon","name":{"en":"Weapon FX","pl":"Efekty broni"}},
     {"id":"pet","name":{"en":"Pets","pl":"Zwierzaki"}},

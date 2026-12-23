@@ -333,7 +333,7 @@ local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: Bas
 		local part = host(
 			root,
 			name,
-			Vector3.new(ring * 2, span[2] - span[1], ring * 2),
+			Vector3.new(ring * 2, span[2] - span[1], (l.deep or ring) * 2),
 			CFrame.new(0, (span[1] + span[2]) / 2, 0) * shift
 		)
 		e.Shape = Enum.ParticleEmitterShape.Cylinder
@@ -543,7 +543,8 @@ function CosmeticLook.applyLight(model: Model, id: string?)
 	local spec = light.light
 	if spec then
 		local _, flame = source(spec.on)
-		local lamp = addLight(flame, { layers = {}, light = spec }, c1, c2, LIGHT)
+		local shine = { brightness = spec.brightness, range = spec.range, color = spec.color }
+		local lamp = addLight(flame, { layers = {}, light = shine }, c1, c2, LIGHT)
 		if lamp then
 			lamp:SetAttribute("GlowBright", lamp.Brightness)
 		end

@@ -748,8 +748,14 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
    bryły, a przy `swing` w haku. Część z „glow” w nazwie błyska z rytmem. Bez modelu rzecz nie jest oferowana.
    `flame = { x, y, z }` w bryle = miejsce płomienia od środka (od haka): tam siedzą PointLight i cząsteczki `core`.
 3. `add("light_<x>", "light", 0, "✽", kolor, { hidden = true, color2 = … })` w `Data/Cosmetics` i `cosmetic.light_<x>` w
-   `pl.luau` i `en.luau`. Oglądanie w grze: `/cosmetic give light_<x>`. Po ocenie i cenie: cena zamiast 0,
-   `weekly = true`, bez `hidden`, potem `npm run data` w `wiki/`.
+   `pl.luau` i `en.luau`. Oglądanie w grze: `/cosmetic give light_<x>`. Po ocenie: cena 300–800 zamiast 0 i bez `hidden`;
+   z modelem `wiki = false`, a po jego imporcie (nowe części dopisz w `tools/studio/import_lights.luau`) `weekly = true`
+   zamiast `wiki = false`. Potem `npm run data` w `wiki/`.
 4. Klatki do oceny: `lune run tools/postac/swiatla/pozy.luau light_<x> 0.5,5.5 > p.json`, potem `render.py p.json STRÓJ.glb …`
    (na razie tylko bryły z prostych części).
 - Nowy PointLight na postaci albo zwierzaku (nie tylko tu): `Util/WornLight.mark(light, slot)`, slot z `Logic/WornLights.ORDER`.
+
+## Aura ze wstęgami (2026-12-23)
+- W stylu aury w `Data/CosmeticStyles` pole `ribbons`: do 3 wstęg (`from`, `turn`, `outer`, `knee`), wspólne `inner`,
+  `shut`, `width`, `rim`, rytm `every` / `close` / `hold` / `open`, `creep`, kolory `core` / `edge` (1 albo 2). Test:
+  `tests/ribbonmotion.spec`. Klatki: `tools/postac/aury/klatki.luau` → `render.py` → `plansza_wstegi.py`.
