@@ -403,7 +403,8 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   w zachodniej dolinie wydm, wyrównanej tylko w otwartym świecie. Złamane kolumny (`Dunes_column_1`) ustępują przed kręgiem
   modelu; małe nory przy Spalonych Ruinach i na wydmach zostają. Droga od końca drogi na wydmy (420, 360) do wejścia.
   Pancerz jest pusty: przechodzi się między kleszczami i wchodzi pod grzbiet do lęgu. Liczba potworów bez zmian (8 stad),
-  ale trzy patrole wylosowały mumie zamiast skorpionów, więc kontrakt na mumie rośnie z 15 do 31.
+  a mieszanka taka jak przedtem (1/3 mumii). Krąg modelu leży na pierwszej grupie łowiska, więc losowanie szło od nowa i
+  dawało 70% mumii (kontrakt 31 zamiast 15); `roll = 42` w `Data/Areas/ashen` wybiera losowanie ze starym udziałem.
 <!-- (end gniazda-skorpionow) -->
 
 <!-- prepared: leze-bazyliszka -->

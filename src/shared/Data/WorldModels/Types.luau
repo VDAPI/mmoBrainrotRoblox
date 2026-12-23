@@ -92,8 +92,8 @@ export type Placement = {
 	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp" | "hall",
 	tunnel: string?, -- role "hall": the tunnel (Data/Terrain/Tunnels id) with the hall whose `model` this is
 	-- 2026-12-23: wired before the owner's rating (docs/zespol/swiat/PRZYGOTOWANE.md): its GLB waits in
-	-- art/zespol/swiat/<model>/import, not in do_importu; counted apart in tests/worldmodels.spec, so each such model can
-	-- be dropped alone; the mark goes when the model is accepted (tools/swiat/wydaj_przygotowane.py)
+	-- art/zespol/swiat/<model>/import, not in do_importu; counted apart in tests/worldmodels.spec
+	-- (tests/fixtures/preparedModels), so each such model can be dropped alone; the mark goes when the model is accepted (tools/swiat/wydaj_przygotowane.py)
 	prepared: boolean?,
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,

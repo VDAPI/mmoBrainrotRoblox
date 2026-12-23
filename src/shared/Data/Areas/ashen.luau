@@ -421,6 +421,9 @@ local data: Types.MapAreas = {
 			kinds = { "desertScorpion", "desertMummy" },
 			rect = { 330, 300, 780, 780 },
 			groups = 7,
+			-- prepared: scorpion_nests: its circle lies on the first group; without another roll 0.70 of the ground are mummies
+			-- (0.33 before), live and in the contracts
+			roll = 42,
 			profile = "gold", -- S33: mummies buried with their gold
 			arrive = { x = 401, z = 316 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.buriedKing.x, z = SITES.buriedKing.z },

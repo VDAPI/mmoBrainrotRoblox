@@ -9,6 +9,8 @@
 -- open plaza, the way in from the gate to a road, the roaming groups' avoid circles over their walls.
 -- R12: the giants' statues on Szlak Olbrzymów's top, the burnt ruins, the misty crossroads (their own block below).
 
+local fs = require("@lune/fs")
+
 local Areas = require("../src/shared/Data/Areas")
 local AshenPatrol = require("../src/shared/Logic/AshenPatrol")
 local CoastGen = require("../src/shared/Logic/CoastGen")
@@ -41,14 +43,14 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local active = WorldModels.active(true)
 
--- The placements wired before the owner rated them (Data/WorldModels `prepared`), on one map or on all, one role or
--- any, `clearing`: those the generators of their map keep off: they come and go one by one, so the counts below are of
--- the accepted models plus these.
+-- The placements wired before the owner rated them (tests/fixtures/preparedModels, by id; an accepted one stays there),
+-- on one map or on all, one role or any, `clearing`: those the generators of their map keep off: they come and go one by
+-- one, so the counts below are of the earlier models plus these.
 local function prepared(mapId: string?, role: string?, clearing: boolean?): number
 	local n = 0
 	for _, p in WorldModelsData.placements do
 		local counts = not clearing or (p.clear ~= nil and p.land == nil)
-		if p.prepared and counts and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
+		if PREPARED[p.id] and counts and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
 			n += 1
 		end
 	end
@@ -184,17 +186,20 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		-- 2026-12-23: the models wired before their rating (`prepared`) are counted apart
-		local rated = 0
+		expect(#WorldModelsData.placements).toBe(47 + prepared())
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
+		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
+		local wired: { [string]: boolean } = {}
 		for _, p in WorldModelsData.placements do
-			rated += if p.prepared then 0 else 1
+			wired[p.id] = true
+			if p.prepared then
+				local waits = not fs.isFile(`art/zespol/swiat/do_importu/{p.model}.glb`)
+				expect(`{p.id} {PREPARED[p.id] ~= nil} {waits}`).toBe(`{p.id} true true`)
+			end
 		end
-		expect(rated).toBe(47)
-		local standing = 0
-		for _, entry in active do
-			standing += if entry.placement.prepared then 0 else 1
+		for id in PREPARED do
+			expect(`{id} {wired[id] == true}`).toBe(`{id} true`)
 		end
-		expect(standing).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -871,8 +876,6 @@ describe("World models: R08 monster camps", function()
 			-- R10: nor do the wyvern crags (they stand where a terrain spire stood, Data/Terrain ashen; their own site,
 			-- Data/Areas ashen wyvernCrags)
 			local ready = PREPARED[p.id]
-			-- (a prepared camp has its entry in the fixture: its ground is held to the drawn-ground rule below)
-			expect(`{p.id} {not p.prepared or ready ~= nil}`).toBe(`{p.id} true`)
 			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags" or (ready ~= nil and ready.replaces == false)
 			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)

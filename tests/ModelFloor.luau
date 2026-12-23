@@ -33,10 +33,13 @@ function ModelFloor.placement(id: string): any
 	error(`no placement {id}`)
 end
 
--- The heights { lowest, highest } a collision piece takes at (x, y), nil beside it.
-local function span(c: any, x: number, y: number): (number?, number)
+-- The low and the high end of a collision piece over (x, y) grown by `grow`, nil when it does not reach there (nor for a ladder).
+function ModelFloor.span(c: any, x: number, y: number, grow: number): (number?, number)
+	if c.kind == "truss" then
+		return nil, 0
+	end
 	if c.kind == "cyl" then
-		if (x - c.c[1]) ^ 2 + (y - c.c[2]) ^ 2 > c.r * c.r then
+		if (x - c.c[1]) ^ 2 + (y - c.c[2]) ^ 2 > (c.r + grow) ^ 2 then
 			return nil, 0
 		end
 		return c.z[1], c.z[2]
@@ -44,12 +47,16 @@ local function span(c: any, x: number, y: number): (number?, number)
 	local cx, cy = (c.x[1] + c.x[2]) / 2, (c.y[1] + c.y[2]) / 2
 	local yaw = math.rad(c.yaw or 0)
 	local dx, dy = x - cx, y - cy
-	local lx, ly = dx * math.cos(yaw) + dy * math.sin(yaw), dy * math.cos(yaw) - dx * math.sin(yaw)
-	if math.abs(lx) > (c.x[2] - c.x[1]) / 2 or math.abs(ly) > math.abs(c.y[2] - c.y[1]) / 2 then
+	local u, v = dx * math.cos(yaw) + dy * math.sin(yaw), dy * math.cos(yaw) - dx * math.sin(yaw)
+	local hx, hy = math.abs(c.x[2] - c.x[1]) / 2, math.abs(c.y[2] - c.y[1]) / 2
+	if math.abs(u) > hx + grow or math.abs(v) > hy + grow then
 		return nil, 0
 	end
 	if c.kind == "ramp" then
-		local t = (ly + cy - c.y[1]) / (c.y[2] - c.y[1])
+		local t = math.clamp((v + hy) / (2 * hy), 0, 1)
+		if c.y[2] < c.y[1] then
+			t = 1 - t
+		end
 		return c.base, c.z[1] + (c.z[2] - c.z[1]) * t
 	end
 	return c.z[1], c.z[2]
@@ -68,7 +75,7 @@ function ModelFloor.step(geo: any, x: number, y: number, from: number, ground: n
 	end
 	for _, c in geo.collide do
 		if c.kind ~= "truss" then
-			local lo, hi = span(c, x, y)
+			local lo, hi = ModelFloor.span(c, x, y, 0)
 			if lo and hi > feet and hi <= from + ModelFloor.STEP then
 				feet = hi
 			end
@@ -76,7 +83,7 @@ function ModelFloor.step(geo: any, x: number, y: number, from: number, ground: n
 	end
 	for _, c in geo.collide do
 		if c.kind ~= "truss" then
-			local lo, hi = span(c, x, y)
+			local lo, hi = ModelFloor.span(c, x, y, 0)
 			if lo and hi > feet + 0.05 and lo < feet + ModelFloor.BODY then
 				return nil
 			end

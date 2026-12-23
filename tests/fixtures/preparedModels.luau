@@ -1,6 +1,7 @@
 --!strict
--- What tests/worldmodels.spec has to know of the camps wired before the owner's rating (`prepared` in Data/WorldModels,
--- docs/zespol/swiat/PRZYGOTOWANE.md), by placement id; an entry stays when its model is accepted.
+-- The models wired before the owner's rating (`prepared` in Data/WorldModels, docs/zespol/swiat/PRZYGOTOWANE.md), by
+-- placement id: tests/worldmodels.spec counts them from here and reads what it has to know of the camps among them. An
+-- entry stays when its model is accepted and goes when the model is dropped.
 --   home: the camp groups standing in its plaza (default 1); replaces: false when it stands for no generated camp;
 --   rim: its back stands in the first rise of the map's rim;
 --   flat: the studs round its middle inside which its ground may not rise over its walls' feet; past them its rock stands
@@ -18,6 +19,22 @@ export type Prepared = {
 }
 
 local PREPARED: { [string]: Prepared } = {}
+
+-- prepared: wiszacy-most
+PREPARED.hanging_bridge = {}
+-- (end wiszacy-most)
+
+-- prepared: wies-mlynska
+PREPARED.mill_village = {}
+-- (end wies-mlynska)
+
+-- prepared: kryjowka-przemytnikow
+PREPARED.smuggler_den = {}
+-- (end kryjowka-przemytnikow)
+
+-- prepared: stara-sztolnia
+PREPARED.old_adit = {}
+-- (end stara-sztolnia)
 
 -- prepared: wilcze-legowisko
 PREPARED.wolf_den = { bad = { 0, 40 } }
