@@ -69,7 +69,9 @@ local SITES: { [string]: Site } = {
 	kingsAvenue = { x = 220, z = -153, rot = 293 }, -- colossal kings along the old road
 	stoneCaravan = { x = 352, z = -168, rot = 290 }, -- a wagon, oxen and people turned to stone
 	robbedWagons = { x = 450, z = -196, rot = 250 }, -- robbed and burnt wagons, scattered coins
+	-- prepared: basilisk_lair
 	basiliskDen = { x = 120, z = -252, rot = 0 }, -- the basilisk's rocky pit
+	-- prepared: salamander_springs
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
 	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
@@ -254,6 +256,9 @@ local data: Types.MapAreas = {
 		},
 		{ points = { -520, 0, -526, 200, -520, 380, -548, 480 }, width = 8, material = "Ground" },
 		{ points = { 600, 0, 606, 132 }, width = 12, material = "Pavement" },
+		-- prepared: scorpion_nests
+		-- prepared: basilisk_lair
+		-- prepared: salamander_springs
 	},
 	lakes = {
 		{ x = -560, z = 612, r = 24 }, -- the last pond of the oasis
@@ -312,6 +317,8 @@ local data: Types.MapAreas = {
 		at("kingsAvenue", 30),
 		at("stoneCaravan", 20),
 		at("robbedWagons", 20),
+		-- prepared: salamander_springs
+		-- prepared: basilisk_lair
 		at("basiliskDen", 30),
 		at("pyramid", 56),
 		at("courtyardWest", 92), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)

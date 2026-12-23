@@ -3994,3 +3994,226 @@ R13 = {
 for _name, _spec in R13.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
+
+
+# ------------------------------------------------------------------------------------------------ prepared models
+# 2026-12-23: Blender models wired before the owner's rating (docs/zespol/swiat/PLAN.md, "Przygotowane"): one commit
+# each, so any of them can be dropped alone; their GLB and import note stay in art/zespol/swiat/<name>/import/ until the
+# rating. Their rock is one mesh with caves, arches and leaning walls, so its collision comes from `mesh_solids`.
+def solid_spans(tree, x, y, gap):
+    """The solid stretches (bottom, top) of a mesh on the vertical line at (x, y), highest first: the faces met on the
+    way down, a top opening and an underside closing it; a stretch nothing closes stands on the ground (bottom None);
+    stretches less than `gap` apart are one (a burrow's niche, a crack)."""
+    z, depth, top, out = 200.0, 0, None, []
+    while True:
+        co, normal, _, _ = tree.ray_cast(Vector((x, y, z)), Vector((0, 0, -1)))
+        if co is None:
+            break
+        if normal.z > 0:
+            if depth == 0:
+                top = co.z
+            depth += 1
+        elif depth > 0:
+            depth -= 1
+            if depth == 0:
+                out.append((co.z, top))
+        z = co.z - 0.01
+    if depth > 0:
+        out.append((None, top))
+    joined = []
+    for low, high in out:
+        if joined and joined[-1][0] is not None and joined[-1][0] - high < gap:
+            joined[-1] = (low, joined[-1][1])
+        else:
+            joined.append((low, high))
+    return joined
+
+
+def mesh_solids(objs, opts):
+    """Boxes filling the named meshes: over a grid of `step` studs each cell takes the spans most of its nine sample
+    lines agree on (columns from `foot` up, and stretches that hang over `head` studs of free room from their
+    underside), equal neighbours joined into rectangles (within `tol` of each other where a player gets, up to `reach`
+    studs; 5 above it). `keep_out` (x, y): cells left to the caller's own shapes (a path); `level` (x, y) -> a height or
+    None: the ground beside a path no higher than that; `solids`: the caller's walked tops { (x, y) -> height or None }
+    for the pits: a cell a player could drop into and not jump out of (over `climb` studs down on every side) is filled
+    up to `climb` under its lowest way out (`over`: a mesh over a walked top counts, a cliff standing in a basin)."""
+    from mathutils.bvhtree import BVHTree
+    trees = []
+    for ob in objs:
+        if any(ob.name.startswith(n) for n in opts['names']):
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+            trees.append(BVHTree.FromBMesh(bm))
+            bm.free()
+    step, head, foot = opts.get('step', 3.0), opts.get('head', 7.0), opts.get('foot', -1.0)
+    reach, tol = opts.get('reach', 22.0), opts.get('tol', 1.2)
+    n = int(math.ceil(opts.get('half', 81.0) / step))
+    keep, level, walked = opts.get('keep_out'), opts.get('level'), opts.get('solids')
+    ground, hanging = {}, {}
+    for i in range(-n, n):
+        for j in range(-n, n):
+            cx, cy = (i + 0.5) * step, (j + 0.5) * step
+            if keep and keep(cx, cy):
+                continue
+            columns, slabs = [], []
+            for dx in (-0.33, 0.0, 0.33):
+                for dy in (-0.33, 0.0, 0.33):
+                    column, slab = None, None
+                    for t in trees:
+                        for low, high in solid_spans(t, cx + dx * step, cy + dy * step, opts.get('gap', 5.0)):
+                            if low is None or low < head:
+                                column = high if column is None else max(column, high)
+                            elif slab is None or low < slab[0]:
+                                slab = (low, high)
+                    if column is not None and column > opts.get('zmin', 0.8):
+                        columns.append(column)
+                    if slab is not None and (column is None or slab[0] > column):
+                        slabs.append(slab)
+            if len(columns) >= 5:
+                top = sorted(columns)[len(columns) // 2]
+                lim = level(cx, cy) if level else None
+                top = top if lim is None else min(top, lim)
+                if top > opts.get('zmin', 0.8):
+                    ground[i, j] = top
+            if len(slabs) >= 5:
+                hanging[i, j] = (sorted(s[0] for s in slabs)[len(slabs) // 2], sorted(s[1] for s in slabs)[len(slabs) // 2])
+    climb = opts.get('climb', 5.5)
+    if climb:
+        import heapq
+        level_of = {}
+        for i in range(-n - 1, n + 1):
+            for j in range(-n - 1, n + 1):
+                h = ground.get((i, j), 0.0)
+                own = walked((i + 0.5) * step, (j + 0.5) * step) if walked else None
+                level_of[i, j] = h if own is None else max(h, own) if opts.get('over') else own
+        out = {}
+        heap = [(level_of[c], c) for c in level_of if c[0] in (-n - 1, n) or c[1] in (-n - 1, n)]
+        heapq.heapify(heap)
+        while heap:
+            h, c = heapq.heappop(heap)
+            if c in out:
+                continue
+            out[c] = h
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (c[0] + d[0], c[1] + d[1])
+                if q in level_of and q not in out:
+                    heapq.heappush(heap, (max(level_of[q], h - climb), q))
+        filled = 0
+        for c, h in out.items():
+            if h > level_of[c] + 0.5 and not (keep and keep((c[0] + 0.5) * step, (c[1] + 0.5) * step)):
+                ground[c] = h
+                filled += 1
+        print('PITS filled', filled)
+    boxes = []
+
+    def join(cells, near, make):
+        left = set(cells)
+        for c in sorted(cells):
+            if c not in left:
+                continue
+            w = 1
+            while (c[0] + w, c[1]) in left and near(cells[c], cells[c[0] + w, c[1]]):
+                w += 1
+            h = 1
+            while all((c[0] + k, c[1] + h) in left and near(cells[c], cells[c[0] + k, c[1] + h]) for k in range(w)):
+                h += 1
+            rect = [(c[0] + k, c[1] + m) for k in range(w) for m in range(h)]
+            left -= set(rect)
+            z = make([cells[q] for q in rect])
+            boxes.append(box((c[0] * step, (c[0] + w) * step), (c[1] * step, (c[1] + h) * step),
+                             (round(z[0], 1), round(z[1], 1))))
+
+    def allowed(top):
+        return tol if top < reach else 5.0
+    join(ground, lambda a, b: abs(a - b) < allowed(min(a, b)),
+         lambda t: (foot, min(t) if min(t) < reach else sum(t) / len(t)))
+    join(hanging, lambda a, b: abs(a[0] - b[0]) < 2.5 and abs(a[1] - b[1]) < 6.0,
+         lambda t: (sum(q[0] for q in t) / len(t), sum(q[1] for q in t) / len(t)))
+    print('SOLIDS', len(ground), 'cells', len(hanging), 'hanging,', len(boxes), 'boxes')
+    return boxes
+
+
+def path_height(paths, extra=0.0):
+    """(x, y) -> the walked height of the climbing paths [(half width, points)] there, None off them."""
+    def f(x, y):
+        best = None
+        for half, pts in paths:
+            for a, b in zip(pts, pts[1:]):
+                d = seg_dist(x, y, a, b)
+                if d <= half + extra and (best is None or d < best[0]):
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+                    best = (d, a[2] + (b[2] - a[2]) * t)
+        return best and best[1]
+    return f
+
+
+def path_shapes(paths):
+    """The climbing paths [(half width, points)] as wedges with a round landing at every inner point and at the ends
+    that stand over the ground."""
+    out = []
+    for half, pts in paths:
+        for a, b in zip(pts, pts[1:]):
+            out.append(ramp_between(a, b, half, a[2], b[2], -1.0))
+        for p in pts:
+            if p[2] > 1.0:
+                out.append(cyl((p[0], p[1]), half, (-1.0, round(p[2], 1))))
+    return out
+
+
+def path_level(paths, margin=0.6, step=3.0):
+    """(x, y) -> how high a grid cell of `step` studs there may stand under and beside the climbing paths: a hair under
+    the lowest walked height over the cell (no slot is left between a path's wedge and its bank), None off them."""
+    near = path_height(paths, margin)
+
+    def f(x, y):
+        z = [near(x + dx * step / 2, y + dy * step / 2) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        z = [q for q in z if q is not None]
+        return min(z) - 0.15 if z else None
+    return f
+
+
+def root_boxes(calls, least=0.9):
+    """The art's `root` limbs (their points, start and end radius) as low walls one walks round or jumps onto: a box
+    along every stretch whose radius is over `least`, from under the ground to the root's back."""
+    out = []
+    for a, _, xf in calls:
+        pts, r0, r1 = a[0], a[1], a[2]
+        n = len(pts) - 1
+        for i in range(n):
+            r = r0 + (r1 - r0) * (i + 0.5) / n
+            p, q = Vector(pts[i]), Vector(pts[i + 1])
+            if r < least or min(p.z, q.z) > 9.0 or (p.xy - q.xy).length < 1.0:
+                continue
+            for k in range(2):
+                u, v = p.lerp(q, k / 2), p.lerp(q, (k + 1) / 2)
+                top = min(u.z, v.z) + r * 0.8
+                b = seg_box(u, v, r * 0.8, (round(min(u.z, v.z) - 3.0, 1), round(top, 1)))
+                out.append(b)
+    return out
+
+
+PREPARED_MATS = dict(R13_MATS)
+PREPARED = {}
+# prepared: klify-nietoperzy
+# (end klify-nietoperzy)
+
+# prepared: gawra-czarnych
+# (end gawra-czarnych)
+
+# prepared: zgnily-gaj
+# (end zgnily-gaj)
+
+# prepared: gniazda-skorpionow
+# (end gniazda-skorpionow)
+
+# prepared: leze-bazyliszka
+# (end leze-bazyliszka)
+
+# prepared: rowniny-salamander
+# (end rowniny-salamander)
+
+for _name, _spec in PREPARED.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)

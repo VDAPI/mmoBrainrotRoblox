@@ -52,6 +52,9 @@ local SITES: { [string]: Site } = {
 	cryptGate = { x = 768, z = 0, rot = 90 }, -- monumental gate carved in the rock over the Crypt
 	blackFall = { x = 612, z = -142, rot = 270 }, -- black waterfall of the Black Stream
 	batRoost = { x = 616, z = -40, rot = 270 }, -- overhang with bat nests in the wall
+	-- prepared: bat_cliffs
+	-- prepared: bear_hollow
+	-- prepared: rotting_grove
 }
 
 -- S103: a point given in a site's local frame (same formula as Logic/WorldGen/Kit.toWorld; tests compare them).
@@ -267,6 +270,8 @@ local data: Types.MapAreas = {
 		{ points = { -480, 20, -452, -150, -420, -400, -420, -718 }, width = 8, material = "Ground" }, -- Wolf Den
 		{ points = { -170, -200, 30, -300, 116, -470, 176, -720 }, width = 8, material = "Ground" }, -- the barrow
 		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into Bear Hollow
+		-- prepared: bat_cliffs
+		-- prepared: rotting_grove
 	},
 	lakes = {
 		{ x = 604, z = 566, r = 42 }, -- open water of the Troll Swamp (jetty, sunken tower)
@@ -311,6 +316,9 @@ local data: Types.MapAreas = {
 		{ x = SITES.hangingTree.x, z = SITES.hangingTree.z, r = 22 },
 		{ x = SITES.cryptGate.x, z = SITES.cryptGate.z, r = 30 },
 		{ x = SITES.blackFall.x, z = SITES.blackFall.z, r = 26 },
+		-- prepared: bat_cliffs
+		-- prepared: bear_hollow
+		-- prepared: rotting_grove
 	},
 	caves = {
 		{ cave = "duskwood_den", x = -420, z = -745, rot = 180 },

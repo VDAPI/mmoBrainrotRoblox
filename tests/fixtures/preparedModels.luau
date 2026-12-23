@@ -1,0 +1,30 @@
+--!strict
+-- The world models prepared before the owner's rating (docs/zespol/swiat/PLAN.md "Przygotowane"), by placement id: one
+-- commit each, so any of them can be dropped alone (tests/worldmodels.spec counts them from here).
+--   home: the camp groups standing in its plaza (default 1); replaces: false when it stands for no generated camp;
+--   rim: its back stands in the first rise of the map's rim;
+--   way: the map point its way in starts from, where its ground has no road (default: the nearest road);
+--   flat: the reach of the level ground under it, its outer banks past that stand in the slopes round it
+export type Prepared = { home: number?, replaces: boolean?, rim: boolean?, flat: number?, way: { number }? }
+
+local PREPARED: { [string]: Prepared } = {}
+
+-- prepared: klify-nietoperzy
+-- (end klify-nietoperzy)
+
+-- prepared: gawra-czarnych
+-- (end gawra-czarnych)
+
+-- prepared: zgnily-gaj
+-- (end zgnily-gaj)
+
+-- prepared: gniazda-skorpionow
+-- (end gniazda-skorpionow)
+
+-- prepared: leze-bazyliszka
+-- (end leze-bazyliszka)
+
+-- prepared: rowniny-salamander
+-- (end rowniny-salamander)
+
+return PREPARED

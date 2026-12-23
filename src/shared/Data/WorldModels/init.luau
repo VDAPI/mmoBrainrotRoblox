@@ -1249,6 +1249,25 @@ table.insert(PLACEMENTS, {
 	sites = { "waystation" },
 })
 
+-- Prepared before the owner's rating (2026-12-23, docs/zespol/swiat/PLAN.md "Przygotowane"): one commit each.
+-- prepared: klify-nietoperzy
+-- (end klify-nietoperzy)
+
+-- prepared: gawra-czarnych
+-- (end gawra-czarnych)
+
+-- prepared: zgnily-gaj
+-- (end zgnily-gaj)
+
+-- prepared: gniazda-skorpionow
+-- (end gniazda-skorpionow)
+
+-- prepared: leze-bazyliszka
+-- (end leze-bazyliszka)
+
+-- prepared: rowniny-salamander
+-- (end rowniny-salamander)
+
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,

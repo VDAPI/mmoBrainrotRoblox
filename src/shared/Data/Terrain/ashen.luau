@@ -79,6 +79,9 @@ local flats: { Types.Flat } = {
 	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
 	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
 	{ x = 0, z = 600, r = 84, blend = 20, layout = "open" },
+	-- prepared: scorpion_nests
+	-- prepared: basilisk_lair
+	-- prepared: salamander_springs
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })

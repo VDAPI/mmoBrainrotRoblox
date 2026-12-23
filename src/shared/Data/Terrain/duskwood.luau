@@ -43,6 +43,9 @@ local flats: { Types.Flat } = {
 	{ x = -420, z = -712, r = 58, blend = 18, y = 9 },
 	{ x = 180, z = -745, r = 24, blend = 22 }, -- Cultists' Barrow
 	{ x = 742, z = 0, r = 28, blend = 14, y = CLIFF_Y }, -- Crypt of the Forgotten (courtyard on the plateau)
+	-- prepared: bat_cliffs
+	-- prepared: bear_hollow
+	-- prepared: rotting_grove
 	{ x = -690, z = -36, r = 9, blend = 12 }, -- the scout
 	site("duskGate", 13, 16),
 	site("ravagedCamp", 18, 16),

@@ -338,6 +338,29 @@ rogiem i pod półką trawy na zachodzie (koło `avoid` wraku 91 zamiast 100 plu
 23 małe `pads` dopasowane do siatki gruntu (brodzenie z ok. 3000 kratek do 29, najgłębiej 1,4). Pilnuje tego
 `tests/worldmodels.spec`. Do sprawdzenia w grze: wchodzenie po drabinach i zejście na pokład.
 
+### Przygotowane przed oceną właściciela (2026-12-23)
+
+Modele podpięte na gałęzi, każdy w osobnym commicie „swiat (prepared)”: do gry wchodzą dopiero po ocenie. Ich pliki GLB
+i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/`.
+
+<!-- prepared: klify-nietoperzy -->
+<!-- (end klify-nietoperzy) -->
+
+<!-- prepared: gawra-czarnych -->
+<!-- (end gawra-czarnych) -->
+
+<!-- prepared: zgnily-gaj -->
+<!-- (end zgnily-gaj) -->
+
+<!-- prepared: gniazda-skorpionow -->
+<!-- (end gniazda-skorpionow) -->
+
+<!-- prepared: leze-bazyliszka -->
+<!-- (end leze-bazyliszka) -->
+
+<!-- prepared: rowniny-salamander -->
+<!-- (end rowniny-salamander) -->
+
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
 Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z
