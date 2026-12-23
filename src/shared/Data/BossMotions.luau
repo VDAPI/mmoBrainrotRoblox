@@ -230,7 +230,7 @@ local BY_BOSS: { [string]: BossMotion } = {
 			sound = "skill.bloodlust",
 			intro = true,
 		},
-		death = { style = "dragon", light = "#9FDCFF" },
+		death = { style = "dragon", light = "#9FDCFF", hold = 5.2, seconds = 2.8 },
 	}),
 	-- S149: the world boss (generic humanoid styles of Data/MonsterMotions, one per attack, until a real model)
 	hrimvald = boss({

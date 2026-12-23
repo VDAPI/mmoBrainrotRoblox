@@ -112,7 +112,7 @@ end
 
 ---------------------------------------------------------------- dragons (Data/BipedStyles)
 
--- Vaelgrath and every wyvern-styled boss: the breath (a stream along the head's sweep, its ability's element), the stomp,
+-- The dragons on two legs (the regular wyvern, Vaelgrath): the breath (a stream along the head's sweep, its ability's element), the stomp,
 -- the wing beat's dust, the roar, the crash of the death.
 local WYVERN: { [string]: { Fx } } = {
 	breath = {
@@ -127,6 +127,20 @@ local WYVERN: { [string]: { Fx } } = {
 	spawnDragon = { fx("dust", "feet", "W", nil, { size = 1.2 }) },
 	deathDragon = { fx("dust", "body", "F1", nil, { size = 1.8 }) },
 }
+
+-- Vaelgrath himself (the style `wyvern`, Data/VaelgrathStyle): the same plus his own attacks.
+local VAELGRATH: { [string]: { Fx } } = table.clone(WYVERN)
+VAELGRATH.iceComet = { fx("charge", "mouth", "A0.4", "S0.8"), fx("dust", "feet", "W", nil, { size = 1.2 }) }
+VAELGRATH.landing = WYVERN.stomp
+VAELGRATH.comets = { fx("screech", "mouth", "W", nil, { size = 0.8 }) }
+VAELGRATH.frostTomb =
+	{ fx("charge", "mouth", "A0.3", "W", { size = 0.6 }), fx("screech", "mouth", "W", nil, { size = 0.6 }) }
+VAELGRATH.absoluteZero =
+	{ fx("charge", "chest", "A0.1", "W", { size = 1.4 }), fx("screech", "mouth", "W", nil, { size = 1.6 }) }
+VAELGRATH.avalanche = { fx("slam", "wings", "W", nil, { size = 1.4 }) } -- (between the wrists on the ice)
+VAELGRATH.frostOrbs = { fx("charge", "mouth", "A0.2", "W", { size = 0.7 }), fx("spit", "mouth", "W") }
+VAELGRATH.skyShards = { fx("dust", "feet", "W", nil, { size = 1.4 }) }
+VAELGRATH.rage = { fx("screech", "mouth", "W", nil, { size = 1.5 }) }
 
 -- The regular wyvern: the same plus its fire spit (the basic shot) and the pounce's landing.
 local WYVERN_REGULAR: { [string]: { Fx } } = table.clone(WYVERN)
@@ -544,6 +558,7 @@ end
 MotionFx.STYLES = table.freeze({
 	azgor = freezeAll(AZGOR),
 	wyvern = freezeAll(WYVERN),
+	wyvern = freezeAll(VAELGRATH),
 	wyvernRegular = freezeAll(WYVERN_REGULAR),
 	dragon = freezeAll(DRAGON),
 	specter = freezeAll(SPECTER),
