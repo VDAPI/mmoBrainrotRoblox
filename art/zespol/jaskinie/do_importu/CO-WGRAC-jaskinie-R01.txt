@@ -1,0 +1,13 @@
+Jaskinie R01: Kryjówka Przemytników, Gobliński Kopiec, Jaskinia Mchów i wspólne skały (4 pliki GLB)
+
+Jak: Import 3D w Studio (wszystkie naraz, bez łączenia siatek w jedną), zostaw w Workspace, potem
+tools/studio/sort_imports.luau w Command Bar (-> ReplicatedStorage.Assets.Kit.cave) i zapisz miejsce.
+
+  cave_pack_rocks_01.glb        skały do wszystkich jaskiń (38 siatek)
+  cave_pack_smugglers_01.glb    Kryjówka Przemytników (172 siatki)
+  cave_pack_warren_01.glb       Gobliński Kopiec (167 siatek)
+  cave_pack_moss_01.glb         Jaskinia Mchów (91 siatek)
+
+Modele w pliku leżą jeden na drugim: tak ma być, gra rozstawia je sama według danych.
+Jaskinia zmienia się dopiero, gdy są w miejscu skały i jej własna paczka. Do tego czasu zostają stare klocki i
+stare światło.

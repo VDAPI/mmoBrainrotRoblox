@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""The rooms of the caves modelled in Blender (docs/zespol, area "jaskinie"): from the art to the game.
+
+    python3 tools/kit/cave_models.py [--only rocks,moss] [--no-glb]
+
+Reads art/zespol/jaskinie/<area>/*.glb, place.json (the placements), light.json (the light and the ground colours) and
+writes
+  * art/zespol/jaskinie/do_importu/cave_pack_<theme>_01.glb: every model of a theme in ONE file for Import 3D; each mesh
+    is its own node under its own name `<model>_<part>__<Material>` where Blender left it, plus the marker cube
+    `<pack>__ref` (tools/studio/sort_imports.luau moves the import to ReplicatedStorage.Assets.Kit.cave by it),
+  * src/shared/Data/CaveModels/Models/<theme>.luau: the centre and size of every mesh, its colour, material and
+    transparency, the invisible collision boxes and the flames of every model (Blender units and axes),
+  * src/shared/Data/CaveModels/Maps/<map>.luau: the placements, the generator's Builds they stand for, light, colours.
+
+Then run `stylua` over the data (scripts/check.sh checks it). A new cave: art in its folder, a row in PACKS (its models),
+a row in MAPS (its map, the Builds it replaces) and in SOLID; then `require` both files in Data/CaveModels/init.luau.
+
+Axes: a model is Blender's (x right, y back, z up, the front to -Y). A placement is the game's: `p` map studs, `rot` as
+CFrame.Angles(0, rot, 0) of the point (x, z, -y), as tools/maps/caveview.py and cavespots.py draw it; `s` along Blender's
+x, y, z. Logic/CaveModels turns both into the map.
+"""
+import argparse, glob, json, math, os, re, sys
+
+import bpy
+import numpy as np
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ART = os.path.join(ROOT, 'art/zespol/jaskinie')
+OUT = os.path.join(ART, 'do_importu')
+DATA = os.path.join(ROOT, 'src/shared/Data/CaveModels')
+
+# theme -> the art's folder (its cave_*.glb files)
+PACKS = {'rocks': 'skaly', 'smugglers': 'kryjowka', 'warren': 'kopiec', 'moss': 'mchy'}
+
+# map -> the art's folder with place.json and light.json, the pack of its own models, and the dressing's Builds
+# (Logic/CaveDress) the models stand for; a name ending in * is a prefix (the art's WPISY.md, "Co zastepuje")
+MAPS = {
+    'meadows_hideout': ('kryjowka', 'smugglers', [
+        'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
+        'CouncilLantern', 'ChiefLoot_*', 'ChiefChandelier', 'BoarPen', 'PenLantern']),
+    'meadows_burrow': ('kopiec', 'warren', [
+        'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
+        'ChoppingStump', 'ScrapThrone', 'SpiderPit', 'RoomTorch_5']),
+    'meadows_cave': ('mchy', 'moss', [
+        'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
+        'QueenAltar', 'QueenThreads', 'SpiderHall', 'GoblinBarricade', 'ShamanShrine', 'ShrineMarks', 'MossGlow_*',
+        'TunnelMarks', 'MossWarningTotem']),
+}
+
+# Collision: theme -> (parts that hold the player, models without any, how many boxes a model may take). `low` keeps
+# only what stands under that height (the galleries: their posts and stairs, the decks are decoration).
+SOLID = {
+    'rocks': (r'skala', r'rubble|hang', 4),
+    'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
+    'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
+               r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
+    'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
+             r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
+}
+LOW = {'smugglers': (r'gallery', 10.0)}
+
+# Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names
+CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06}
+FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam'}
+# Where a flame's particles rise (model points); a small `fire` mesh gets its own
+FIRES = {
+    'cave_warren_cauldron_01': [(0, -1, 2)],
+    'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
+    'cave_smugglers_banners_01': [(0, -3, 6)],
+}
+
+
+def srgb(c):
+    v = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return max(0, min(255, round(v * 255)))
+
+
+def num(v):
+    v = round(float(v), 3)
+    return str(int(v)) if v == int(v) else repr(v)
+
+
+def vec(v):
+    return '{ ' + ', '.join(num(x) for x in v) + ' }'
+
+
+def quote(s):
+    return '"' + s + '"'
+
+
+# --- collision -------------------------------------------------------------------------------------------------------
+
+STEP = 0.5   # sampling grid (studs)
+REACH = 7.0  # what stands between the knee and this height stops a player (a beam higher up is walked under)
+KNEE = 1.4   # lower than this is walked over
+
+
+def surface(tris):
+    """Points on the triangles, at most STEP / 2 apart."""
+    out = []
+    for a, b, c in tris:
+        n = max(1, int(math.ceil(max(np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b)) / (STEP * 0.7))))
+        n = min(n, 60)
+        i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing='ij')
+        keep = i + j <= n
+        u, v = i[keep] / n, j[keep] / n
+        out.append(a + np.outer(u, b - a) + np.outer(v, c - a))
+    return np.concatenate(out) if out else np.zeros((0, 3))
+
+
+def fill(mask):
+    """Cells closed in by the mask (inside of a barrel, a tent) are the mask's too."""
+    h, w = mask.shape
+    out = np.zeros((h + 2, w + 2), bool)
+    grid = np.pad(mask, 1)
+    todo = [(0, 0)]
+    out[0, 0] = True
+    while todo:
+        i, j = todo.pop()
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            a, b = i + di, j + dj
+            if 0 <= a < h + 2 and 0 <= b < w + 2 and not out[a, b] and not grid[a, b]:
+                out[a, b] = True
+                todo.append((a, b))
+    return ~out[1:-1, 1:-1]
+
+
+def rects(mask):
+    """The mask cut into the largest rectangles first."""
+    left = mask.copy()
+    out = []
+    while left.any():
+        best = (0, None)
+        h = np.zeros(left.shape[1], int)
+        for i in range(left.shape[0]):
+            h = np.where(left[i], h + 1, 0)
+            for j in range(len(h)):
+                low = h[j]
+                for k in range(j, len(h)):
+                    low = min(low, h[k])
+                    if low == 0:
+                        break
+                    area = low * (k - j + 1)
+                    if area > best[0]:
+                        best = (area, (i - low + 1, j, i + 1, k + 1))
+        i0, j0, i1, j1 = best[1]
+        left[i0:i1, j0:j1] = False
+        out.append((best[0], i0, j0, i1, j1))
+    return out
+
+
+def boxes(tris, limit, low):
+    """At most `limit` axis-aligned boxes { x0, y0, z0, x1, y1, z1 } round what a player would walk into."""
+    pts = surface(tris)
+    top = low or 14.0
+    body = pts[(pts[:, 2] > KNEE) & (pts[:, 2] < min(REACH, top))]
+    if len(body) == 0:
+        return []
+    x0, y0 = body[:, 0].min(), body[:, 1].min()
+    nx = int((body[:, 0].max() - x0) / STEP) + 1
+    ny = int((body[:, 1].max() - y0) / STEP) + 1
+    fine = np.zeros((nx, ny), bool)
+    fine[((body[:, 0] - x0) / STEP).astype(int), ((body[:, 1] - y0) / STEP).astype(int)] = True
+    fine = fill(fine)
+    under = pts[pts[:, 2] < top]
+    for k in (2, 3, 4, 5, 6, 8, 10, 12):  # coarser cells until the boxes are few enough
+        cx, cy = -(-nx // k), -(-ny // k)
+        big = np.zeros((cx * k, cy * k))
+        big[:nx, :ny] = fine
+        share = big.reshape(cx, k, cy, k).mean(axis=(1, 3))
+        found = rects(share >= 0.4)
+        cell = k * STEP
+        if len(found) <= limit:
+            break
+    found = sorted(found, reverse=True)[:limit]
+    out = []
+    for _, i0, j0, i1, j1 in found:
+        a0, a1, b0, b1 = x0 + i0 * cell, x0 + i1 * cell, y0 + j0 * cell, y0 + j1 * cell
+        a1, b1 = min(a1, x0 + nx * STEP), min(b1, y0 + ny * STEP)
+        inside = under[(under[:, 0] >= a0) & (under[:, 0] <= a1) & (under[:, 1] >= b0) & (under[:, 1] <= b1)]
+        if len(inside) == 0 or a1 - a0 < 0.4 or b1 - b0 < 0.4:
+            continue
+        # tighten to the surface, then stand it in the floor
+        lo, hi = inside.min(axis=0), inside.max(axis=0)
+        out.append((max(a0, lo[0]), max(b0, lo[1]), -1.0, min(a1, hi[0]), min(b1, hi[1]), hi[2]))
+    return out
+
+
+# --- the models ------------------------------------------------------------------------------------------------------
+
+def load(theme):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    models, objects = {}, []
+    for path in sorted(glob.glob(os.path.join(ART, PACKS[theme], 'cave_*.glb'))):
+        name = os.path.basename(path)[:-4]
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        models[name] = []
+        for ob in sorted(set(bpy.data.objects) - before, key=lambda o: o.name):
+            if ob.type != 'MESH' or len(ob.data.polygons) == 0:
+                bpy.data.objects.remove(ob)  # an empty node (a rock with no dark layer)
+                continue
+            assert re.fullmatch(re.escape(name) + r'_\w+__\w+', ob.name), f'{path}: node {ob.name}'
+            ob.data.name = ob.name
+            mw = np.array(ob.matrix_world)
+            v = np.array([tuple(x.co) for x in ob.data.vertices])
+            v = v @ mw[:3, :3].T + mw[:3, 3]
+            ob.data.calc_loop_triangles()
+            t = v[np.array([tuple(x.vertices) for x in ob.data.loop_triangles])]
+            bsdf = next(n for n in ob.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            col = bsdf.inputs['Base Color'].default_value
+            part, material = ob.name[len(name) + 1:].rsplit('__', 1)
+            models[name].append({'name': ob.name, 'part': part, 'material': material, 'v': v, 't': t,
+                                 'color': '#%02X%02X%02X' % tuple(srgb(c) for c in col[:3])})
+            objects.append(ob)
+    return models, objects
+
+
+def write_models(theme, models):
+    parts, none, limit = SOLID[theme]
+    low_name, low_z = LOW.get(theme, (None, None))
+    out = ['--!strict', f'-- Generated by tools/kit/cave_models.py from art/zespol/jaskinie/{PACKS[theme]}. Do not edit.',
+           'local models: { [string]: any } = {}']
+    count = 0
+    for name, meshes in models.items():
+        out.append(f'models.{name} = {{')
+        out.append('\t\tmeshes = {')
+        for m in meshes:
+            lo, hi = m['v'].min(axis=0), m['v'].max(axis=0)
+            row = [f'n = {quote(m["name"])}', f'part = {quote(m["part"])}', f'c = {vec((lo + hi) / 2)}',
+                   f's = {vec(np.maximum(hi - lo, 0.05))}', f'color = {quote(m["color"])}', f'm = {quote(m["material"])}']
+            if m['part'] in CLEAR:
+                row.append(f't = {num(CLEAR[m["part"]])}')
+            if m['part'] in FX:
+                row.append(f'fx = {quote(FX[m["part"]])}')
+            out.append('\t\t\t{ ' + ', '.join(row) + ' } :: any,')
+        out.append('\t\t},')
+        solid = [m['t'] for m in meshes if re.fullmatch(parts, m['part'])]
+        found = []
+        if solid and not re.search(none, name):
+            low = low_z if low_name and re.search(low_name, name) else None
+            found = boxes(np.concatenate(solid), limit, low)
+        count += len(found)
+        out.append('\t\tcollide = {')
+        out += [f'\t\t\t{vec(b)},' for b in found]
+        out.append('\t\t},')
+        fires = list(FIRES.get(name, []))
+        for m in meshes:  # one modelled flame of a camp: its particles from its middle
+            lo, hi = m['v'].min(axis=0), m['v'].max(axis=0)
+            if m['part'] == 'fire' and max(hi[0] - lo[0], hi[1] - lo[1]) <= 6:
+                fires.append((lo + hi) / 2)
+        if fires:
+            out.append('\t\tfires = { ' + ', '.join(vec(p) for p in fires) + ' },')
+        out.append('} :: any')
+        print(f'  {name}: {len(meshes)} meshes, {sum(len(m["t"]) for m in meshes)} tris, {len(found)} boxes')
+    out.append('return models')
+    write(os.path.join(DATA, 'Models', theme + '.luau'), out)
+
+
+def write_pack(theme, objects):
+    name = f'cave_pack_{theme}_01'
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.5))
+    marker = bpy.context.active_object
+    marker.name = marker.data.name = name + '__ref'
+    bpy.ops.object.select_all(action='DESELECT')
+    for ob in objects + [marker]:
+        ob.select_set(True)
+    path = os.path.join(OUT, name + '.glb')
+    os.makedirs(OUT, exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True,
+                              export_apply=True, export_materials='EXPORT')
+    print(f'GLB {path}: {len(objects)} meshes, {os.path.getsize(path) / 1e6:.2f} MB')
+
+
+# --- the maps --------------------------------------------------------------------------------------------------------
+
+def write_map(map_id, known):
+    folder, theme, replaces = MAPS[map_id]
+    place = json.load(open(os.path.join(ART, folder, 'place.json')))
+    light = json.load(open(os.path.join(ART, folder, 'light.json')))
+    paints, posts, rows = {}, [], []
+    for e in place:
+        posts += e.get('posts', [])
+        name = os.path.basename(e['glb'])[:-4]
+        assert name in known, f'{map_id}: no model {name}'
+        s = e.get('s', 1)
+        s = s if isinstance(s, list) else [s, s, s]
+        assert min(s) > 0, f'{map_id}: {name} mirrored'
+        row = [f'model = {quote(name)}', f'p = {vec(e["p"])}', f'rot = {num(e.get("rot", 0))}', f's = {vec(s)}']
+        if e.get('paint'):
+            key = json.dumps(e['paint'], sort_keys=True)
+            row.append(f'paint = {paints.setdefault(key, len(paints) + 1)}')
+        if e.get('lod') == 'fine':
+            row.append('fine = true')
+        if e.get('lights'):
+            row.append('lights = { ' + ', '.join(
+                f'{{ p = {vec(l["p"])}, color = {quote(l["c"])}, range = {num(l["range"])}, brightness = {num(l["b"])} }}'
+                for l in e['lights']) + ' }')
+        rows.append('\t\t{ ' + ', '.join(row) + ' } :: any,')
+    packs = ['cave_pack_rocks_01', f'cave_pack_{theme}_01']
+    out = ['--!strict', f'-- Generated by tools/kit/cave_models.py from art/zespol/jaskinie/{folder}. Do not edit.', 'return {']
+    out.append('\tpacks = { ' + ', '.join(map(quote, packs)) + ' },')
+    out.append('\treplaces = { ' + ', '.join(map(quote, replaces)) + ' },')
+    a = light['atmosphere']
+    out.append('\tlight = {')
+    for k in ('ambient', 'outdoorAmbient', 'fogColor', 'tint'):
+        out.append(f'\t\t{k} = {quote(light[k])},')
+    for k in ('fogEnd', 'saturation'):
+        if k in light:
+            out.append(f'\t\t{k} = {num(light[k])},')
+    out.append(f'\t\tatmosphere = {{ density = {num(a["density"])}, haze = {num(a["haze"])}, glare = {num(a["glare"])}, '
+               f'color = {quote(a["color"])}, decay = {quote(a["decay"])} }},')
+    out.append('\t},')
+    out.append('\tterrainColors = { ' + ', '.join(f'{k} = {quote(v)}' for k, v in light['colors'].items()) + ' },')
+    out.append('\tpaints = {')
+    for key in paints:
+        out.append('\t\t{ ' + ', '.join(f'{k} = {{ color = {quote(v[0])}, m = {quote(v[1])} }}'
+                                        for k, v in json.loads(key).items()) + ' } :: any,')
+    out.append('\t},')
+    out.append('\tposts = { ' + ', '.join(vec(p) for p in posts) + ' },')
+    out.append('\tplace = {')
+    out += rows
+    out += ['\t},', '}']
+    write(os.path.join(DATA, 'Maps', map_id + '.luau'), out)
+    print(f'{map_id}: {len(rows)} placements, {len(paints)} paints, {len(posts)} posts')
+
+
+def write(path, lines):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', newline='\n') as f:
+        f.write('\n'.join(lines) + '\n')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--only', help='themes, comma separated (the maps are always written)')
+    ap.add_argument('--no-glb', action='store_true')
+    a = ap.parse_args()
+    for theme in (a.only.split(',') if a.only else PACKS):
+        print(theme)
+        models, objects = load(theme)
+        write_models(theme, models)
+        if not a.no_glb:
+            write_pack(theme, objects)
+    known = {os.path.basename(p)[:-4] for d in PACKS.values() for p in glob.glob(os.path.join(ART, d, 'cave_*.glb'))}
+    for map_id in MAPS:
+        write_map(map_id, known)
+
+
+main()
