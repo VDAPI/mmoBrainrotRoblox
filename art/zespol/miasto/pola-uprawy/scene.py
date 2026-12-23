@@ -14,11 +14,12 @@ D = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(D)
 flat, mesh, put, quad = D.flat, D.mesh, D.put, D.quad
 CROPS = {'wheat': (2.4, '#C49C48', '#DDB860'), 'rye': (2.9, '#AE9560', '#C9B07A'), 'barley': (2.0, '#CDB974', '#E2D08E'), 'oats': (2.1, '#A3A058', '#B9B46C')}
+LAN3 = {'wheat': '#9E7D3A', 'rye': '#8B774D', 'barley': '#A4945D', 'oats': '#828046'}       # v3: the stalks 20% darker than CROPS.c
 GRASS = ('#4C693C', '#3A5530')
 
 
-def shade(name, hexc, scale=2.2, leaf=False):
-    """Colour with a grain (stand-in for Roblox's Grass / Ground) and Roblox's culling: a back face is not drawn."""
+def shade(name, hexc, scale=2.2, leaf=False, both=False):
+    """Colour with a grain (stand-in for Roblox's Grass / Ground) and Roblox's culling: a back face is not drawn, unless `both` (MeshPart.DoubleSided)."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -43,6 +44,10 @@ def shade(name, hexc, scale=2.2, leaf=False):
     for a, z in ((tc.outputs['Object'], n.inputs['Vector']), (n.outputs['Fac'], r.inputs['Fac']), (r.outputs['Color'], p.inputs['Base Color']),
                  (gm.outputs['Backfacing'], mi.inputs[0]), (lit, mi.inputs[1]), (tr.outputs[0], mi.inputs[2]), (mi.outputs[0], nt.nodes['Material Output'].inputs['Surface'])):
         nt.links.new(a, z)
+    if both:
+        for l in list(mi.inputs[0].links):
+            nt.links.remove(l)
+        mi.inputs[0].default_value = 0
     return m
 
 
@@ -53,12 +58,13 @@ def models(ver):
         parts = D.glb(os.path.join(HERE, f'{ver}_{n}.glb'))['upr_' + n]
         if n.startswith('zboze'):
             for crop, (h, c, top) in CROPS.items():
+                c = LAN3[crop] if ver == 'v3' else c
                 q = []
                 for me, m in parts:
                     me = me.copy()
                     k = f'{crop}_{"t" if "klosy" in me.name else "c"}'
                     me.materials.clear()
-                    me.materials.append(bpy.data.materials.get(k) or shade(k, top if 'klosy' in me.name else c, leaf='klosy' in me.name))
+                    me.materials.append(bpy.data.materials.get(k) or shade(k, top if 'klosy' in me.name else c, leaf='klosy' in me.name, both=ver == 'v3'))
                     q.append((me, m))
                 K[crop, n[-1]] = q
             continue
@@ -248,6 +254,8 @@ def scene3(ver, rr):
     K = models(ver)
     h = lambda x, y: 0.0
     ground(-300, 300, -300, 500, h, flat('grass', GRASS[0], nz=0.3, hex2=GRASS[1]), 20)
+    if ver == 'v3':
+        quad(12, 34, -7, 7, 0.05, flat('soil', '#6B543D', nz=1.2, hex2='#584532'))
     for (key, x, y, r) in ((('wheat', 'a'), -23, 0, 0), (('wheat', 'b'), -23, 20, 0), ('mlode', 0, 0, 0), ('bruzdy', 23, 0, 0)):
         place(K[key], Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(r), 4, 'Z'))
     for i, (n, r) in enumerate((('mendel', 0), ('mendel', 130), ('bela', 35), ('bela', 100))):
@@ -261,13 +269,13 @@ def scene3(ver, rr):
     K = models(ver)
     h = lambda x, y: 0.5 * noise.noise(Vector((x * 0.03, y * 0.03, 3)))
     ground(-300, 300, -300, 500, h, flat('grass', GRASS[0], nz=0.3, hex2=GRASS[1]), 6)
-    for i, c in enumerate(('oats', 'rye', 'wheat', 'barley', 'rye', 'oats')):
+    for i, c in enumerate(('oats', 'wheat', 'rye', 'barley', 'wheat', 'oats') if ver == 'v3' else ('oats', 'rye', 'wheat', 'barley', 'rye', 'oats')):
         strip(K, rr, h, c, (i - 2) * 13, 10, 90, 100)
     D.person(1.6, 13, 0.3, h(1, 13))
     D.peaks(rr)
     S = D.setup(SAMPLES, PCT, (math.radians(56), 0, math.radians(-45)), 0.7)
     S[0].render.resolution_y = 370
-    D.shoot(S, (-0.6, -3, 5.0), (0.3, 8, 2.9), 20, f'{OUT}/{ver}_3b.png')
+    D.shoot(S, (-0.6, -3, 4.7 if ver == 'v3' else 5.0), (0.3, 8, 2.9), 20, f'{OUT}/{ver}_3b.png')
     from PIL import Image
     a, b = (Image.open(f'{OUT}/{ver}_3{s}.png').convert('RGB') for s in 'ab')
     c = Image.new('RGB', (a.width, a.height + b.height))

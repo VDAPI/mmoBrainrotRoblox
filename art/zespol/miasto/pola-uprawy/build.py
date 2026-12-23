@@ -1,9 +1,11 @@
 """miasto.pola-uprawy (R24 no. 1, prefix upr): standing grain, young grain, stook, round bale, ploughed furrows.
 
-    python3 build.py [v1|v2]   -> <v>_<model>.glb, <v>.glb (side by side), budzet_<v>.txt
+    python3 build.py [v1|v2|v3]   -> <v>_<model>.glb, <v>.glb (side by side), budzet_<v>.txt
 
 v1  the grain is one mass: ridged, faceted top, pleated long sides, tufts of ears along the ridges.
 v2  the grain is five separate rows, each a steep mound of stalks with ears bursting out of its crest, gaps between.
+v3  the five rows of v2 with twice as many narrow, one-faced ears leaning one way in bunches (needs MeshPart.DoubleSided);
+    young grain, bale and furrows go back to v1, the stook to v2, all retuned.
 
 1 unit = 1 stud, Z up. Field modules lie along X (20 long, 11.5 wide), pivot = middle of the module on the ground.
 Every module's two short ends have the same y-symmetric profile, so A, B and either of them turned by 180 degrees meet
@@ -19,6 +21,8 @@ COL = {     # key -> colour, Roblox material; lan / klosy are recoloured per cro
     'ziemia': ('#5A4532', 'Ground'),
 }
 LIMIT = {'zboze_a': (260, 2), 'zboze_b': (260, 2), 'mlode': (200, 2), 'mendel': (60, 2), 'bela': (70, 2), 'bruzdy': (120, 1)}
+COL3 = {'lan': '#9E7D3A', 'zielen': '#5F8038', 'sloma': '#9A7A3C', 'bela_jasna': '#C9B26C', 'ziemia': '#54422F'}     # v3 recolours
+LIMIT3 = {'zboze_a': (320, 2), 'zboze_b': (320, 2)}
 ORDER = list(LIMIT)
 L, W = 20.0, 11.5
 
@@ -155,16 +159,16 @@ def v1_zboze(seed):
     return g
 
 
-def v1_mlode():
+def v1_mlode(shift=0.12, wide=(1.2, 1.45), high=(1.2, 1.42)):
     """Five rows of tufts, each two crossed two-faced leaves falling apart."""
     g = Geo(31)
     r = g.r
     for y in (-4.7, -2.35, 0, 2.35, 4.7):
-        for k, x in enumerate(g.spread(10, 0, 0.12)):
+        for k, x in enumerate(g.spread(10, 0, shift)):
             a = r.uniform(-0.5, 0.5)
             for s, key in ((-1, 'zielen'), (1, 'zielen_jasna')):
                 q = Vector((math.cos(a), math.sin(a), 0)) * s
-                g.blade(key, Vector((x, y, -0.3)) + q * 0.18, r.uniform(1.2, 1.45), r.uniform(1.2, 1.42), a + s * 0.45, (q.x * r.uniform(0.25, 0.5), q.y * 0.6 + r.uniform(-0.15, 0.15)))
+                g.blade(key, Vector((x, y, -0.3)) + q * 0.18, r.uniform(*wide), r.uniform(*high) + (0.3 if shift > 0.12 else 0), a + s * 0.45, (q.x * r.uniform(0.25, 0.5), q.y * 0.6 + r.uniform(-0.15, 0.15)))
     return g
 
 
@@ -194,7 +198,7 @@ def v1_mendel():
     return g
 
 
-def v1_bela():
+def v1_bela(deep=0.21):
     """Round bale lying on its side (axis X, 2.3 long, 2.7 across), pressed flat below; the ends are rolled layers."""
     g = Geo(9)
     r = g.r
@@ -206,13 +210,13 @@ def v1_bela():
     a, b = ring(-1.13, 1), ring(1.13, 1)
     g.ring('bela', a, b)
     for s, P in ((-1, a), (1, b)):
-        Q = ring(s * 0.92, 0.6, 0.08 * s, -0.05)
+        Q = ring(s * (1.13 - deep), 0.6, 0.08 * s, -0.05)
         g.ring('bela_jasna', P, Q, (s, 0, 0))
         g.fan('bela', Q, (s, 0, 0))
     return g
 
 
-def v1_bruzdy():
+def v1_bruzdy(lo=-1.0, hi=0.9, top=0.46, jz=0.14):
     """Five slices turned to one side, broken along their length."""
     g = Geo(12)
     r = g.r
@@ -220,7 +224,7 @@ def v1_bruzdy():
     for y in (-4.6, -2.3, 0, 2.3, 4.6):
         for_end = lambda q, z: [Vector((-e, y + q, z)), Vector((e, y + q, z))]
         xs = lambda n: [-e] + g.spread(n, 0, 0.2) + [e]
-        a, c, t = g.line(y - 1.0, -0.4, xs(3), 0.15, 0), g.line(y + 0.9, -0.4, xs(3), 0.15, 0), g.line(y + 0.15, 0.46, xs(6), 0.3, 0.14)
+        a, c, t = g.line(y + lo, -0.4, xs(3), 0.15, 0), g.line(y + hi, -0.4, xs(3), 0.15, 0), g.line(y + 0.15, top, xs(6), 0.3, jz)
         g.zip('ziemia', a, t, (0, -1, 1)), g.zip('ziemia', t, c, (0, 1, 1))
         for k, s in ((0, -1), (-1, 1)):
             g.tri('ziemia', a[k], t[k], c[k], (s, 0, 0))
@@ -279,13 +283,13 @@ def v2_mlode():
     return g
 
 
-def v2_mendel():
+def v2_mendel(foot=(0.46, 0.86), cap=1.0, brim=(1.42, 1.78)):
     """Four sheaves set up as a tent and a fifth spread over them as a cap."""
     g = Geo(4)
     r = g.r
     for sx in (-1, 1):
         for sy in (-1, 1):
-            f, t = Vector((sx * 0.46, sy * 0.86, -0.3)), Vector((sx * 0.2, sy * 0.3, 1.8))
+            f, t = Vector((sx * foot[0], sy * foot[1], -0.3)), Vector((sx * 0.2, sy * 0.3, 1.8))
             u = Vector((r.uniform(-0.1, 0.1), 0, 0))
             P = [f + u + Vector((0.45 * a, 0.45 * b, 0)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             Q = [t + Vector((0.2 * a, 0.16 * b, 0)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -296,7 +300,7 @@ def v2_mendel():
                 g.tri('sloma', P[k], P[m], Q[m], q), g.tri('sloma', P[k], Q[m], Q[k], q)
     top = Vector((0.05, 0, 2.5))
     R = [pol(2 * math.pi * k / 12 + r.uniform(-0.08, 0.08), 1, 0) for k in range(12)]
-    R = [Vector((p.x * (0.95 if k % 2 else 0.72), p.y * (1.12 if k % 2 else 0.86), (1.42 if k % 2 else 1.78) + r.uniform(-0.1, 0.08))) for k, p in enumerate(R)]
+    R = [Vector((p.x * cap * (0.95 if k % 2 else 0.72), p.y * cap * (1.12 if k % 2 else 0.86), (brim[0] if k % 2 else brim[1]) + r.uniform(-0.1, 0.08))) for k, p in enumerate(R)]
     for k in range(12):
         g.tri('sloma_jasna', R[k], R[(k + 1) % 12], top, (0, 0, 1), 0.2)
     g.fan('sloma_jasna', R[1::2], (0, 0, -1))
@@ -335,8 +339,70 @@ def v2_bruzdy():
 V2 = {'zboze_a': lambda: v2_zboze(3), 'zboze_b': lambda: v2_zboze(17), 'mlode': v2_mlode, 'mendel': v2_mendel, 'bela': v2_bela, 'bruzdy': v2_bruzdy}
 
 
+# ---------------------------------------------------------------- v3: dense rows of narrow one-faced ears
+def v3_zboze(seed):
+    """v2's rows, slimmer and crooked; on each 43 stalks swelling into an ear, in bunches."""
+    g = Geo(seed)
+    r = g.r
+    foot, top = 1.15, 1.25
+    for i, y in enumerate(ROWS):
+        e = L / 2
+        n0 = sum(map(len, g.f.values()))
+        crest = [Vector((-e, y, top))] + [Vector((x, y + s * r.uniform(0.2, 0.3), top + r.uniform(-0.18, 0.12)))
+                                          for x, s in zip(g.spread(3, 0, 0.2), (1, -1, 1) if (i + seed) % 2 else (-1, 1, -1))] + [Vector((e, y, top))]
+        for s in (-1, 1):
+            g.zip('lan', crest, [Vector((-e, y + s * foot, -1)), Vector((e, y + s * foot, -1))], (0, s, 0.3), 0.25)
+        for k, s in ((0, -1), (-1, 1)):
+            g.tri('lan', crest[k], Vector((s * e, y - foot, -1)), Vector((s * e, y + foot, -1)), (s, 0, 0))
+
+        def at(x):          # crest at x
+            for a, b in zip(crest, crest[1:]):
+                if x <= b.x + 1e-6:
+                    return a.lerp(b, (x - a.x) / (b.x - a.x))
+            return crest[-1]
+        left = LIMIT3['zboze_a'][0] // 5 - (sum(map(len, g.f.values())) - n0)
+        ears = 9
+        soft = 0.45             # a two-sided face's back gets the turned normal: straight-up ones would be black behind
+        n = left - ears         # a full ear takes 2 triangles; half an ear (foot, one bulging shoulder, tip) takes 1
+        bunch = [r.uniform(-0.25, 0.2) for _ in range(n // 3 + 2)]
+        for k, x in enumerate(g.spread(n, 0, 0.28)):
+            x += (1 - k % 3) * 0.14         # bunches of three draw together
+            s = 1 if k % 2 else -1
+            rim = abs(y) > 4
+            if rim and k % 4 < 2:           # the module's long sides get three quarters of their row's ears
+                s = 1 if y > 0 else -1
+            side = y * s > 4
+            c = at(x)
+            low = r.uniform(-0.3, 0.15) if side else r.uniform(0.05, 0.55)
+            y0 = c.y + s * (foot * (top - low) / (top + 1) - 0.02)
+            tip = min(2.75, max(2.0, 2.4 + bunch[k // 3] + r.uniform(-0.2, 0.2)))
+            yaw = (0.5 if (k // 2) % 2 else -0.4) + r.uniform(-0.25, 0.25)
+            u = Vector((math.cos(yaw), math.sin(yaw), 0))
+            P = Vector((x, y0, low))
+            T = Vector((x + r.uniform(0.25, 0.5), c.y + s * r.uniform(0.05, 0.25) + 0.08, tip))
+            m = P.lerp(T, 1 - r.uniform(0.55, 0.75) / (tip - low)) - Vector((0.04, 0, 0))     # where the ear begins
+            if (k * ears) // n != ((k + 1) * ears) // n:
+                w = r.uniform(0.48, 0.62)
+                A, B = m - u * w / 2 - Vector((0, 0, r.uniform(0, 0.12))), m + u * w / 2 + Vector((0, 0, r.uniform(0, 0.12)))
+                g.tri('klosy', P, B, A, (0, s, 0.2), soft), g.tri('klosy', A, B, T, (0, s, 0.2), soft)
+            elif k % 3 == 0:        # a leafy stalk, broad at the foot: covers the mound's flank
+                q = u * (r.uniform(0.42, 0.5) if side else r.uniform(0.3, 0.36))
+                g.tri('klosy' if k % 2 else 'lan', P - q, P + q, T - Vector((0, 0, 0.1)), (0, s, 0.2), soft)
+            else:
+                q = 1 if r.random() < 0.5 else -1
+                g.tri('klosy', P - u * q * 0.15, m + u * q * r.uniform(0.4, 0.54), T, (0, s, 0.2), soft)
+    return g
+
+
+V3 = {'zboze_a': lambda: v3_zboze(3), 'zboze_b': lambda: v3_zboze(18), 'mlode': lambda: v1_mlode(0.25, (1.5, 1.7), (0.8, 1.1)),
+      'mendel': lambda: v2_mendel((0.40, 0.68), 0.8, (1.65, 1.78)), 'bela': lambda: v1_bela(0.3), 'bruzdy': lambda: v1_bruzdy(-1.6, 1.5, 0.4, 0.2)}
+
+
 def main(v):
-    models = {'v1': V1, 'v2': V2}[v]
+    models = {'v1': V1, 'v2': V2, 'v3': V3}[v]
+    if v == 'v3':
+        LIMIT.update(LIMIT3)
+        COL.update({k: (c, COL[k][1]) for k, c in COL3.items()})
     bpy.ops.wm.read_factory_settings(use_empty=True)
     lines, roots, bad, x = [], [], 0, 0.0
     for n in ORDER:

@@ -3,7 +3,8 @@ import os, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 TXT = {'v1': 'pola uprawne v1   łan jako jedna falista bryła, kłosy w rzędach, mendel w koronie kłosów',
-       'v2': 'pola uprawne v2   łan w pięciu osobnych rzędach z przejściami, mendel z czapą ze snopa'}
+       'v2': 'pola uprawne v2   łan w pięciu osobnych rzędach z przejściami, mendel z czapą ze snopa',
+       'v3': 'pola uprawne v3   gęste kłosy w pięciu krzywych rzędach, smuklejszy mendel, szerokie skiby'}
 for v in sys.argv[1:] or ['v1', 'v2']:
     im = lambda s: Image.open(os.path.join(HERE, f'{v}_{s}.png')).convert('RGB')
     c = Image.new('RGB', (1280, 1080), (20, 24, 36))
