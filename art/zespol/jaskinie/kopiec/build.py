@@ -23,7 +23,7 @@ PAL = {
     'deski_c': ('#5A4232', 'WoodPlanks'), 'belki': ('#4A3122', 'Wood'), 'beczka': ('#7A5233', 'WoodPlanks'),
     'korzen': ('#5B4634', 'Wood'), 'korzen_j': ('#7A6248', 'Wood'),
     'lata_z': ('#5E7A3A', 'Fabric'), 'lata_r': ('#9A5A36', 'Fabric'), 'lata_n': ('#4A6280', 'Fabric'),
-    'aksamit': ('#7A2440', 'Fabric'), 'worek': ('#A8936A', 'Fabric'), 'lina': ('#B39B6E', 'Fabric'),
+    'aksamit': ('#4A1224', 'Fabric'), 'worek': ('#A8936A', 'Fabric'), 'lina': ('#B39B6E', 'Fabric'),
     'blacha': ('#8C8F94', 'Metal', 0.5, 0.6), 'rdza': ('#8A4E2C', 'CorrodedMetal', 0.75, 0.3),
     'metal': ('#33333A', 'Metal', 0.5, 0.5), 'zloto': ('#DDB24E', 'Metal', 0.32, 0.8),
     'farba_n': ('#3F6A8A', 'WoodPlanks'), 'farba_c': ('#A8463A', 'WoodPlanks'),
@@ -31,10 +31,11 @@ PAL = {
     'ziemia_c': ('#43362A', 'Ground'), 'mech': ('#55713C', 'Grass'), 'kosc': ('#CDC3A4', 'SmoothPlastic'),
     'cien': ('#17130F', 'SmoothPlastic'), 'klejnot_r': ('#C0303E', 'SmoothPlastic', 0.2),
     'pajeczyna': ('#C4CABB', 'SmoothPlastic', 0.9), 'plotno': ('#B4BCA8', 'SmoothPlastic', 0.9, 0, 0, 0.34),
-    'wylinka': ('#A08A66', 'SmoothPlastic', 0.6), 'zupa': ('#8FB83A', 'Neon', 0.5, 0, 1.6),
+    'osmol': ('#2B1E16', 'Wood'), 'mroz': ('#6FBCEB', 'Neon', 0.4, 0, 1.6),
+    'wylinka': ('#B9AD90', 'SmoothPlastic', 0.6), 'zupa': ('#8FB83A', 'Neon', 0.5, 0, 1.6),
     'ogien': ('#FFB35C', 'Neon', 0.6, 0, 2.2), 'plomien': ('#FF7A30', 'Neon', 0.9, 0, 2.2),
     'sloj': ('#C6F04E', 'Neon', 0.4, 0, 2.6), 'zyla': ('#FFA24A', 'Neon', 0.5, 0, 2.0),
-    'jajo': ('#9FBF7C', 'Neon', 0.5, 0, 1.5), 'jajo_b': ('#A9AF94', 'SmoothPlastic', 0.6),
+    'jajo': ('#A9C46A', 'SmoothPlastic', 0.5), 'jajo_z': ('#7B904C', 'Neon', 0.5, 0, 0.75), 'jajo_b': ('#A9AF94', 'SmoothPlastic', 0.6),
     'kolo': ('#A8632F', 'Wood'),
     'grzyb': ('#B7D86A', 'Neon', 0.6, 0, 1.5),
 }
@@ -42,10 +43,36 @@ K.ALIAS.update({'obrecz': 'metal', 'kora': 'belki', 'deski_z': 'deski_c', 'kamie
                 'zloto_c': 'zloto', 'worek2': 'worek', 'lata_m': 'lata_r', 'lata_f': 'aksamit', 'plomien2': 'ogien',
                 'miedz': 'rdza', 'srebro': 'blacha', 'zeliwo': 'metal', 'tusz': 'cien', 'swieca': 'kosc',
                 'lustro': 'blacha', 'popiol': 'cien', 'klejnot_n': 'farba_n', 'klejnot_z': 'lata_z'})
-WARM, JAR, ORE, PALE = '#FFA24E', '#B9F04A', '#FF9A45', '#D8F0C0'
+WARM, JAR, ORE, PALE = '#FFA24E', '#B9F04A', '#FF9A45', '#BFD98A'
+JAR_REACH = 20  # the lime lamps stay small, so that the fires own the rooms
 PI = math.pi
 rr = random.Random(0)
 TINT = ('deski', 'deski_s', 'deski_c', 'deski')
+# close colours of a model become one mesh (fewer MeshParts): target colour: the ones it takes over
+FOLD = {
+    'beam_arch': 'belki<deski_c korzen_j metal cien;deski<drewno deski_s lata_r;ziemia<ziemia_c;kosc<lina',
+    'boards': 'deski<deski_s;belki<deski_c metal', 'bones': 'belki<deski_c deski_s',
+    'bridge_post': 'belki<metal;deski<deski_s drewno lina', 'cage': 'metal<deski_c',
+    'cauldron': 'belki<deski_c;deski<deski_s drewno;metal<cien;kamien2<blacha;zupa<sloj;worek<lina kosc',
+    'cocoons': 'metal<drewno',
+    'collapse': 'belki<deski_c cien;deski<deski_s farba_c;kamien2<ruda;ziemia<ziemia_c',
+    'hang_rail': 'belki<deski_c;deski<deski_s drewno lina;metal<ruda', 'high_rail': 'belki<deski_c;drewno<lina;metal<ruda',
+    'hut_perch': 'belki<deski_c metal ziemia;deski<deski_s drewno lina beczka',
+    'huts_barrel': 'belki<deski_c ziemia;deski<drewno;deski_s<blacha;metal<cien;kosc<worek lina;rdza<lata_r farba_c',
+    'huts_cart': 'belki<deski_c ziemia;deski<drewno;deski_s<blacha kamien2;metal<cien;kosc<worek lina;kolo<rdza beczka;farba_n<lata_z',
+    'jar_post': 'belki<drewno metal kamien2 lina',
+    'totem': 'cien<metal;osmol<belki drewno ziemia;plomien<ogien', 'junk_gate': 'belki<ziemia;deski<deski_s drewno;kolo<rdza;metal<cien;farba_c<lata_r;kosc<lina blacha',
+    'minecart_rail': 'belki<deski_c drewno;metal<ruda', 'mushrooms': 'belki<ziemia_c;kosc<jajo_b', 'ore_pile': 'ruda<metal drewno',
+    'pit_props': 'belki<deski_c ziemia ziemia_c;deski<deski_s drewno lina;metal<blacha',
+    'roots_big': 'ziemia<ziemia_c;korzen_j<lina', 'roots_hang': 'korzen<ziemia', 'roots_wall': 'korzen<ziemia ziemia_c',
+    'rope_bridge': 'belki<deski_c metal;deski<deski_s', 'scaffold': 'belki<deski_c;deski<drewno;deski_s<lina;ruda<metal',
+    'spider_cart': 'belki<deski_c drewno;metal<ruda', 'spider_moult': 'belki<cien;pajeczyna<jajo_b',
+    'stash': 'belki<metal;deski<drewno;beczka<kolo;worek<lina kosc zloto',
+    'throne': 'belki<cien metal;deski<deski_s deski_c drewno;kolo<beczka lata_r rdza;aksamit<klejnot_r;plomien<ogien',
+    'track_24': 'belki<drewno', 'web_canopy': 'pajeczyna<jajo_b',
+    'winch': 'belki<deski_c;drewno<deski deski_s beczka;metal<cien ruda',
+}
+WEBS = []  # hubs and rim points of the webs: anchors.py ties them to the rock of the room
 MODELS, HANG = {}, {'roots_hang', 'cocoons', 'web_canopy', 'cage'}
 
 
@@ -55,6 +82,8 @@ def model(f):
 
 
 def light(p, c=WARM, rng=26, b=1.6):
+    if c == JAR:
+        rng, b = min(rng, JAR_REACH), min(b, 1.6)
     p = K.XF @ Vector(p)
     K.LIGHTS.append({'p': [round(v, 1) for v in p], 'c': c, 'range': rng, 'b': b})
 
@@ -243,6 +272,7 @@ def web(P0, spokes, rings=5, t=.09, sag=.12, m='pajeczyna', fill=0.0):
     """Orb web from a hub to anchor points: spokes, sagging rings, some translucent panels."""
     hub = Vector(P0)
     A = [Vector(p) for p in spokes]
+    WEBS.append([[round(v, 2) for v in K.XF @ p] for p in [hub] + A])
     n = len(A)
     for p in A:
         limb(m, hub, p, t * .8, t * 1.5, 3)
@@ -257,6 +287,12 @@ def web(P0, spokes, rings=5, t=.09, sag=.12, m='pajeczyna', fill=0.0):
                 if fill and rr.random() < fill:
                     q0, q1 = (hub, hub) if k == 0 else (R_[k - 1][i], R_[k - 1][(i + 1) % n])
                     sheet('plotno', [a, b_, q1, q0] if k else [a, b_, hub])
+
+
+def thread(a, b_, r0, r1):
+    """Single strand; its far end b_ is tied to the rock by anchors.py."""
+    limb('pajeczyna', a, b_, r0, r1, 3)
+    WEBS.append([[round(v, 2) for v in K.XF @ Vector(p)] for p in (a, b_)])
 
 
 def sheet(m, pts):
@@ -715,24 +751,50 @@ def junk_gate():
 
 @model
 def totem():
-    """Warning totem: a stolen bucket head with glowing eyes on a stack of junk. 15 high."""
-    limb('belki', (0, 0, -3), (.3, 0, 12.6), .95, .7, 7)
+    """Warning totem: a goblin's face hacked out of split, blackened logs under a crown of rusted sheet; only its eyes glow.
+    A fire bowl at its foot lights it from below. 16 high."""
     rock('ziemia', (0, .2, -.6), (3.4, 3.2, 2), 5, 12)
-    cyl('rdza', (.3, 0, 9.2), 2.1, 3.4, 8, 1.6)
-    crown((.3, 0, 12.5), 1.9, 1.0, 'blacha', (0, .1, .3), False)
-    for s in (-1, 1):
-        box('sloj', (.3 + s * .75, -1.75, 11.2), (.7, .3, .55), (0, s * .35, 0))
-        hull('farba_c', [(.3 + s * 1.7, -.2, 11.4), (.3 + s * 1.7, .3, 9.9), (.3 + s * 4.8, .3, 12.6), (.3 + s * 1.7, -.5, 10.6), (.3 + s * 4.6, .5, 12.4)])
-    hull('cien', [(.3 + x, -1.95, z) for x, z in ((-1.2, 10.2), (1.2, 10.2), (-.8, 9.5), (.8, 9.5))] + [(.3, -1.7, 10.4)])
-    for k in range(4):
-        box('kosc', (-.55 + k * .55, -2.0, 10.05), (.26, .16, .4), (0, 0, 0))
-    wheel((.1, -.9, 6.0), 2.3, (PI / 2 - .1, 0, 0))
-    shield((-.1, -1.4, 6.0), 1.0, (PI / 2, 0, 0), 'farba_n')
-    beam('drewno', (-4.0, -.6, 3.4), (4.2, -.5, 4.4), .55, .7)
-    for x in (-3.6, 3.7):
-        skull((x, -1.0, 3.6 + (x > 0) * .6), .85)
-    rag(-1.6, 1.8, 3.8, 3.0, -1.1, 'lata_r', 3)
-    light((.3, -3.4, 10.5), JAR, 24, 1.4)
+    limb('belki', (0, .3, -3), (.2, .3, 8.6), 1.15, 1.0, 7)
+    # the head: upright split logs of uneven length, black gaps between them
+    hull('cien', [(x, y, z) for x, z in ((-1.9, 8.2), (1.9, 8.2), (-2.3, 13.4), (2.3, 13.4), (-1.1, 7.4), (1.1, 7.4)) for y in (-.75, 1.5)])
+    for x, w, z0, z1, y in ((-2.25, .75, 9.0, 13.5, -.5), (-1.45, .7, 10.9, 13.9, -.95), (-.72, .62, 10.7, 14.1, -1.2), (0, .66, 11.2, 13.8, -1.3),
+                            (.74, .7, 10.7, 14.2, -1.2), (1.5, .68, 10.9, 13.7, -.95), (2.28, .74, 8.8, 13.8, -.5)):
+        q = rr.uniform(-.05, .05)
+        hull('belki', [(x + sx * w / 2 * k + q * (z - 11), y + dy, z) for sx in (-1, 1) for z, k in ((z0, .75), ((z0 + z1) / 2, 1), (z1, .8))
+                       for dy in (0, 1.1)] + [(x + q * (z1 - 11), y + .3, z1 + rr.uniform(.2, .6)), (x, y - .18, (z0 + z1) / 2)])
+    for x, w, z1, y in ((-1.35, .8, 9.1, -1.0), (-.5, .85, 8.8, -1.25), (.42, .82, 8.7, -1.25), (1.3, .8, 9.2, -1.0)):  # jaw
+        hull('belki', [(x + sx * w * .48, y + dy, z) for sx in (-1, 1) for z in (7.3 + abs(x) * .45, z1) for dy in (0, 1.2)])
+    for s_ in (-1, 1):  # frowning brow, small eyes deep under it, notched ears
+        beam('drewno', (s_ * 2.5, -1.15, 13.0), (s_ * .15, -1.75, 11.75), .5, .75)
+        hull('cien', [(s_ * x, y, z) for x, z in ((.45, 11.7), (1.75, 12.3), (1.7, 11.2), (.6, 10.9)) for y in (-1.42, -.6)])
+        hull('sloj', [(s_ * x, y, z) for x, z in ((.75, 11.42), (1.4, 11.62), (1.25, 11.18), (.85, 11.12)) for y in (-1.56, -1.3)])
+        hull('belki', [(s_ * 2.4, -.2, 12.3), (s_ * 2.4, .5, 12.2), (s_ * 2.4, .1, 10.2), (s_ * 4.3, .5, 12.5), (s_ * 4.1, .3, 11.8)])
+        hull('belki', [(s_ * 4.0, .2, 12.5), (s_ * 4.0, .6, 12.2), (s_ * 3.9, .3, 11.7), (s_ * (5.7 + .5 * (s_ > 0)), .9, 13.4 - .5 * (s_ > 0))])
+    hull('drewno', [(-.3, -1.3, 11.7), (.3, -1.3, 11.7), (-.6, -1.3, 10.3), (.55, -1.3, 10.2), (.1, -2.5, 10.35), (0, -1.6, 9.95)])  # nose
+    for x, h, w, up in ((-1.5, 1.2, .34, 1), (-.95, .5, .3, 0), (-.45, .75, .26, 0), (.1, .4, .34, 0), (.65, .95, .3, 0), (1.45, .75, .36, 1), (-.2, .45, .28, 1), (.95, .5, .26, 1)):
+        z = 8.95 if up else 10.6
+        d = h if up else -h
+        hull('kosc', [(x - w / 2, -1.4, z), (x + w / 2, -1.4, z), (x, -1.05, z), (x + rr.uniform(-.12, .12), -1.55, z + d)])
+    # crown: bent, torn plates of rusted sheet
+    for i in range(8):
+        a0, a1 = 2 * PI * (i - .06) / 8, 2 * PI * (i + 1.06) / 8
+        h = (1.9, 1.1, 2.6, .7, 1.6, 2.2, 1.0, 2.0)[i]
+        r = 2.45 + .12 * (i % 2)
+        c0, c1, m = [Vector((r * math.cos(a), .1 + r * .72 * math.sin(a), 13.5 + .12 * (i % 3))) for a in (a0, a1, (a0 + a1) / 2 + rr.uniform(-.2, .2))]
+        o = Vector((m.x, m.y - .1, 0)).normalized()
+        hull('rdza', [q + o * d + Vector((0, 0, z)) for q in (c0, c1) for d in (0, .14) for z in (0, .9)] +
+             [m + o * (.25 + d) + Vector((0, 0, .9 + h)) for d in (0, .1)])
+    # below: crossed boards, a notched shield, skulls, a rag
+    beam('drewno', (-3.9, -1.0, 4.6), (4.0, -.9, 5.6), .5, .7)
+    beam('belki', (-2.8, -.9, 2.6), (2.6, -.8, 7.0), .45, .6)
+    cyl('rdza', (-.1, -1.35, 5.2), 1.35, .25, 7, .5, (PI / 2, 0, 0))
+    for x in (-3.4, 3.5):
+        skull((x, -1.4, 4.6 + (x > 0) * .8), .8)
+    rag(-1.4, 1.5, 4.2, 3.2, -1.25, 'rdza', 3)
+    for k in range(5):  # nails
+        limb('metal', (rr.uniform(-2, 2), -.8, 13 + rr.uniform(-.8, .4)), (rr.uniform(-2.6, 2.6), -2.1, 13.4 + rr.uniform(-.4, .8)), .1, .03, 4)
+    fire_pot((-3.7, -3.2, -.2))
+    light((-3.4, -4.6, 5.4), WARM, 24, 1.1)
 
 
 @model
@@ -776,7 +838,7 @@ def stash():
     sack((2.2, 1.6, 3.2), 1.3, (.2, .1, 2), 5)
     with place((-6.2, -.8, 3.7), ry=.15, rz=.3):
         wheel((0, 0, 1.6), 2.2, (PI / 2 - .25, 0, 0))
-    candlestick((.6, 1.2, 3.4), 3.2, 'zloto', False, (.1, .15, 0))
+    goblet((.9, 1.0, 3.9), 1.7, 'beczka', (1.45, 0, .7))
     beam('drewno', (7.0, .6, -.5), (6.0, 1.8, 8.6), .26)  # hay fork
     for d in (-.6, 0, .6):
         beam('metal', (6.0 + d * .9, 1.8, 8.4), (5.9 + d, 1.9, 10.2), .16)
@@ -1086,6 +1148,33 @@ def winch():
 
 
 @model
+def frost_chest():
+    """The secret by the shaft (laki.md 3.5): an open box of frost amulets, a petal and a thorn on its lid. 4 wide."""
+    for k in range(3):
+        boxr('beczka', -2.0, 2.0, -1.25, 1.15, -.6 + k * .75, .1 + k * .75, (0, 0, .02 * (k - 1)))
+    for s in (-1, 1):
+        for y in (-1.3, 1.2):
+            boxr('metal', s * 1.85 - .22, s * 1.85 + .22, y - .16, y + .16, -.6, 1.75)
+    boxr('metal', -2.05, 2.05, -1.38, 1.28, .62, .84)
+    boxr('metal', -.35, .35, -1.45, -1.2, .7, 1.5)
+    with place((0, 1.2, 1.65), rx=1.25):  # the lid stands open, its inside to the room
+        boxr('beczka', -2.05, 2.05, 0, 2.3, -.1, .3)
+        for s in (-1, 1):
+            boxr('metal', s * 1.85 - .2, s * 1.85 + .2, -.05, 2.4, -.18, .38)
+        for k in range(3):  # petal: three leaves; thorn below
+            with place((0, 1.35, .34), rz=(k - 1) * .8):
+                hull('kosc', [(x, y, z) for x, y in ((0, 0), (-.2, .4), (.2, .4), (0, .8)) for z in (-.08, .08)])
+        hull('kosc', [(x, y, z) for x, y in ((-.12, 1.3), (.12, 1.3), (.1, .45)) for z in (.24, .42)])
+    hull('mroz', [(x, y, 1.5) for x in (-1.6, 1.6) for y in (-.95, .85)] + [(-.6, 0, 1.75), (.7, .2, 1.8)])
+    for k, (x, y, z, q) in enumerate(((-1.0, -.4, 1.85, .2), (.1, -.7, 1.8, -.3), (1.05, -.2, 1.95, .4), (-.3, .35, 2.0, 0))):
+        with place((x, y, z), rx=.5, rz=q):  # amulet: a faceted drop in a tin ring
+            hull('mroz', [(0, 0, .62), (0, 0, -.5), (.32, 0, .1), (-.32, 0, .1), (0, .2, .1), (0, -.2, .1)])
+            cyl('kosc', (0, -.06, .58), .17, .12, 6, None, (PI / 2, 0, 0))
+    for x, y, h in ((-2.7, -.6, 1.2), (2.6, .2, 1.6), (2.9, -.9, .8)):  # frost on the ground beside it
+        limb('mroz', (x, y, -.4), (x + (.3 if x > 0 else -.3), y - .1, h), .28, 0, 5)
+
+
+@model
 def cage():
     """Cage on a chain (origin on the ceiling, down to -13): a lantern of glow-worm jars, bones on its floor."""
     for k in range(6):
@@ -1125,20 +1214,21 @@ def throne():
         barrel((s * 3.7, .9, 4.0), 4.4, 1.15)
         skull((s * 3.7, -.5, 9.0), .8)
     wheel((0, 3.6, 13.2), 4.8, (PI / 2, 0, .2))
-    for i in range(9):  # rays: forks, blades, spoons
+    for i in range(9):  # rays: forks, blades, spoons, nailed to the wheel's rim
         a = PI * (i + .5) / 9
         d = Vector((math.cos(a), 0, math.sin(a)))
-        p, q = Vector((0, 3.5, 13.2)) + d * 4.6, Vector((0, 3.4, 13.2)) + d * (7.4 if i % 2 else 6.6)
-        beam('drewno' if i % 3 == 0 else 'metal', p, q, .22)
+        t = Vector((-d.z, 0, d.x))
+        p, q = Vector((0, 3.35, 13.2)) + d * 3.9, Vector((0, 3.3, 13.2)) + d * (5.7 if i % 2 else 5.3)
+        beam('kolo', p, q, .34)
+        beam('metal', p + d * .75 - t * .4, p + d * .75 + t * .4, .5, .3)
         if i % 3 == 0:
-            t = Vector((-d.z, 0, d.x))
-            beam('metal', q - t * .7, q + t * .7, .2)
-            for u in (-.7, 0, .7):
-                beam('metal', q + t * u, q + t * u + d * 1.6, .16)
+            beam('blacha', q - t * .8, q + t * .8, .26)
+            for u in (-.8, 0, .8):
+                limb('blacha', q + t * u, q + t * u + d * 1.6, .13, .05, 4)
         elif i % 3 == 1:
-            hull('blacha', [q + d * 1.7] + [q + Vector((x, y, 0)) * .35 for x in (-1, 1) for y in (-.4, .4)] )
+            hull('blacha', [q + d * 2.2, q - d * .1] + [q + d * .5 + t * x + Vector((0, y, 0)) for x, y in ((-.6, 0), (.6, 0), (0, -.2), (0, .2))])
         else:
-            cyl('blacha', q + d * .5 + Vector((0, .1, 0)), .6, .2, 8, None, (PI / 2, 0, 0))
+            cyl('blacha', q + d * .6 + Vector((0, .1, 0)), .75, .22, 8, None, (PI / 2, 0, 0))
     crown((0, 2.6, 14.6), 1.1, .7, 'zloto', (0, 0, .2))
     # the hoard
     q = random.Random(2)
@@ -1150,7 +1240,7 @@ def throne():
     chest((-10.6, -3.6, 0), .3, 1.5)
     chest((11.0, -3.6, 0), -.35, 1.5)
     plate((9.6, -1.6, 3.4), 1.3, 'blacha', (.9, 0, .2))
-    candlestick((-7.6, .4, 2.8), 3.6, 'zloto', True, (.05, .1, 0))
+    goblet((-8.0, -2.5, 2.7), 2.7, 'zloto', (1.35, .1, .9))
     for s, m in ((-1, 'lata_z'), (1, 'lata_r')):  # banners of rags
         limb('belki', (s * 12.4, 2.4, -2.5), (s * 12.0, 2.4, 17), .4, .3, 5)
         beam('drewno', (s * 12.0 - 2.4, 2.2, 16.0), (s * 12.0 + 2.4, 2.2, 16.3), .28)
@@ -1180,7 +1270,7 @@ def web_wall():
     web((16, .5, 18), B, 5, .08, .14, fill=.3)
     for k in range(6):  # loose threads
         x = -14 + 5.4 * k
-        limb('pajeczyna', (x, -5, 27), (x + rr.uniform(-1, 1), -4.6, rr.uniform(16, 21)), .05, .03, 3)
+        thread((x + rr.uniform(-1, 1), -4.6, rr.uniform(16, 21)), (x, -5, 27), .03, .05)
 
 
 @model
@@ -1199,7 +1289,7 @@ def cocoons():
     """Three wrapped bundles on threads (origin on the ceiling, down to -15); a kobold's pick sticks out of one."""
     for k, (x, y, L, s) in enumerate(((-3.6, 0, 8.6, 1.25), (1.2, -1.6, 6.4, .95), (4.4, 1.0, 9.6, 1.05))):
         for d in (-.25, .3):
-            limb('pajeczyna', (x + d * 3, y, .6), (x, y, -L + 3 * s), .09, .07, 3)
+            thread((x, y, -L + 3 * s), (x + d * 3, y, .6), .07, .09)
         blob('jajo_b', (x, y, -L), (1.5 * s, 1.35 * s, 3.3 * s), 20 + k, 16)
         for i in range(4):
             z = -L + (-1.8 + i * 1.2) * s
@@ -1219,13 +1309,13 @@ def eggs():
     pts = [(-3.6, -1.2, 2.0, 1.9, 1), (-.6, -1.8, 1.8, 1.6, 0), (2.2, -1.4, 2.2, 2.1, 1), (4.8, -.2, 1.7, 1.6, 0), (-5.4, .6, 1.4, 1.4, 0),
            (-1.6, .8, 4.2, 2.0, 0), (1.4, 1.2, 4.6, 1.8, 1), (0, -3.6, .7, 1.0, 1), (3.6, -3.0, .6, .9, 0), (-3.4, -3.6, .5, .8, 0)]
     for k, (x, y, z, r, lit) in enumerate(pts):
-        blob('jajo' if lit else 'jajo_b', (x, y, z), (r, r, r * 1.2), 60 + k, 16)
+        blob('jajo_z' if lit else 'jajo', (x, y, z), (r, r, r * 1.2), 60 + k, 16)
     for k in range(9):
         a = PI * (1 + (k + .5) / 9)
         limb('pajeczyna', (q.uniform(-2, 2), .5, q.uniform(4.5, 6.4)), (8.4 * math.cos(a), 2.4 + 6.6 * math.sin(a), -.4), .09, .13, 3)
-    limb('pajeczyna', (-1.6, 1.4, 6), (-5, 5, 13), .1, .14, 3)
-    limb('pajeczyna', (1.4, 1.6, 6.4), (6, 5, 13), .1, .14, 3)
-    light((0, -4.4, 4), PALE, 30, 1.3)
+    thread((-1.6, 1.4, 6), (-5, 5, 13), .1, .14)
+    thread((1.4, 1.6, 6.4), (6, 5, 13), .1, .14)
+    light((0, -5.4, 4), PALE, 24, .5)
 
 
 @model
@@ -1251,8 +1341,9 @@ def spider_moult():
                 limb('wylinka', p0, p1, .75, .95, 6)
                 limb('wylinka', p1, p2, .85, .5, 6)
                 limb('belki', p2, p3, .5, .08, 5)
+    light((-10, -13, 7), '#CFE0F0', 38, 1.4)  # from the side: the shell stands off the wall
     for a, b_ in (((-10, 3, 18), (-3, 0, 12)), ((10, 3, 18), (4, 0, 12)), ((0, 4, 21), (0, 1, 14)), ((-13, 2, 4), (-6, 0, 9)), ((13, 2, 4), (6, 0, 9))):
-        limb('pajeczyna', a, b_, .18, .1, 3)
+        thread(b_, a, .1, .18)
     for tri in (((-12, 3, 19), (-3, 0, 13), (0, 4, 22)), ((12, 3, 19), (3, 0, 13), (0, 4, 22))):
         sheet('plotno', tri)
 
@@ -1323,13 +1414,23 @@ def main():
     only = sys.argv[1].split(',') if len(sys.argv) > 1 else list(MODELS)
     lp = os.path.join(HERE, 'lights.json')
     lights = json.load(open(lp)) if os.path.exists(lp) else {}
+    wp = os.path.join(HERE, 'webs.json')
+    webs = json.load(open(wp)) if os.path.exists(wp) else {}
     total = 0
     for name in only:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        K.BM.clear(); K.LIGHTS.clear()
+        K.BM.clear(); K.LIGHTS.clear(); WEBS.clear()
         K.XF = Matrix.Identity(4)
         rr.seed(sum(map(ord, name)))
         MODELS[name]()
+        for part in filter(None, FOLD.get(name, '').split(';')):
+            to, src = part.split('<')
+            for q in src.split():
+                if q in K.BM:
+                    me = bpy.data.meshes.new('f'); K.BM[q].to_mesh(me); K.BM.pop(q).free()
+                    K.BM.setdefault(to, bmesh.new()).from_mesh(me)
+        if WEBS:
+            webs[name] = list(WEBS)
         pre, n, worst = f'cave_warren_{name}_01', 0, 0
         lo, hi = [1e9] * 3, [-1e9] * 3
         for col in sorted(K.BM):
@@ -1349,6 +1450,7 @@ def main():
         total += n
         print(f'  {name:14s} {n:5d} tris, {len(K.BM):2d} meshes (largest {worst}), ' + ' '.join(f'{a:.0f}..{b:.0f}' for a, b in zip(lo, hi)), flush=True)
     json.dump(lights, open(lp, 'w'), indent=1)
+    json.dump(webs, open(wp, 'w'))
     print('TOTAL', total)
 
 

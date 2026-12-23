@@ -8,6 +8,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1]))
 LIB = json.load(open(os.path.join(HERE, 'lights.json')))
 MINE, ROCKS = 'art/zespol/jaskinie/kopiec/cave_warren_%s_01.glb', 'art/zespol/jaskinie/skaly/cave_rock_%s.glb'
+PAINT = {'earth': {'skala': ['#5A4735', 'Ground'], 'ciemna': ['#33291F', 'Mud'], 'nalot': ['#6B5A40', 'Ground']},
+         'stone': {'skala': ['#53514F', 'Slate'], 'ciemna': ['#2B2A2C', 'Basalt'], 'nalot': ['#6E6A62', 'Slate']}}
 half, st = D['half'], D['step']
 R = {r['i']: r for r in D['rooms']}
 out = []
@@ -34,9 +36,9 @@ def put(name, x, z, rot, y=None, s=1, lights=0, dy=0.0, paint='earth'):
     e = {'glb': ROCKS % name[5:] if rock else MINE % name,
          'p': [round(x, 1), round((floor(x, z) if y is None else y) + dy, 2), round(z, 1)], 'rot': round(rot), 's': s}
     if rock:
-        e['paint'] = paint
+        e['paint'] = PAINT[paint]
     if lights:
-        e['lights'] = LIB[name][:lights]
+        e['lights'] = [dict(l) for l in LIB[name][:lights]]
     out.append(e)
 
 
@@ -53,10 +55,17 @@ def wall(name, room, deg, r, turn=0, **k):
     put(name, x, z, math.degrees(math.atan2(-math.cos(a), -math.sin(a))) + turn, **k)
 
 
-def hang(name, x, z, rot=0, up=1.0, **k):
-    c = cell(x, z)
-    if c:
-        put(name, x, z, rot, y=min(c[1], 60) + up, **k)
+REACH = {'rock:hang_01': 8, 'rock:hang_02': 8, 'roots_hang': 4.4, 'cocoons': 4.4}  # half width of what touches the ceiling
+
+
+def hang(name, x, z, rot=0, up=.4, s=1, **k):
+    """origin on the highest ceiling under the model's outline, so that no edge of it hangs in the air"""
+    if not cell(x, z):
+        return
+    r = REACH.get(name, 1) * (s if not isinstance(s, list) else max(s[:2]))
+    n = max(1, int(r))
+    c = [cell(x + r * u / n, z + r * v / n) for u in range(-n, n + 1) for v in range(-n, n + 1) if u * u + v * v <= n * n]
+    put(name, x, z, rot, y=max([q[1] for q in c if q and q[1] < 60] or [59]) + up, s=s, **k)
 
 
 def door(name, a, b, r, w=20.25, h=1.2, c=0.0, **k):
@@ -85,8 +94,5 @@ def span(name, a, b, length, y, **k):
 
 
 exec(open(os.path.join(HERE, 'places.py')).read())
-json.dump({'earth': {'skala': ['#5A4735', 'Ground'], 'ciemna': ['#33291F', 'Mud'], 'nalot': ['#6B5A40', 'Ground']},
-           'stone': {'skala': ['#53514F', 'Slate'], 'ciemna': ['#2B2A2C', 'Basalt'], 'nalot': ['#6E6A62', 'Slate']}},
-          open(os.path.join(HERE, 'paint.json'), 'w'), indent=1)
 json.dump(out, open(os.path.join(HERE, 'place.json'), 'w'), indent=0)
 print(len(out), 'placements')
