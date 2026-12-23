@@ -30,10 +30,18 @@ function PreviewFxPlan.count(carry: number, rate: number, dt: number): (number, 
 end
 
 -- A particle's size and transparency at `t` (0 = born, 1 = gone): from size[1] to size[2] (2026-12-12: some grow,
--- like mist and smoke) and from alpha[1] to alpha[2].
-function PreviewFxPlan.look(size: { number }, alpha: { number }, t: number): (number, number)
+-- like mist and smoke) and from alpha[1] to alpha[2]; with `hold` it keeps alpha[1] until that share of its life.
+function PreviewFxPlan.look(size: { number }, alpha: { number }, t: number, hold: number?): (number, number)
 	local u = math.clamp(t, 0, 1)
-	return size[1] + (size[2] - size[1]) * u, alpha[1] + (alpha[2] - alpha[1]) * u
+	local from = hold or 0
+	local v = if from < 1 then math.clamp((u - from) / (1 - from), 0, 1) else 0
+	return size[1] + (size[2] - size[1]) * u, alpha[1] + (alpha[2] - alpha[1]) * v
+end
+
+-- The width share of a flat scrap turning over `turns` half-turns in its life, at `t`: 0 edge-on, 1 face-on (never
+-- thinner than its curl shows).
+function PreviewFxPlan.turned(turns: number, t: number): number
+	return math.max(0.2, math.abs(math.sin(math.pi * turns * t)))
 end
 
 -- The path's point at `u` (0 = at the root, 1 = its end) at `clock` seconds, in the root's frame (x right, z back):

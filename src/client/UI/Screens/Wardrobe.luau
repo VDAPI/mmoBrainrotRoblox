@@ -56,8 +56,10 @@ local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Button = require(script.Parent.Parent.Components.Button)
+local CosmeticLights = require(ReplicatedStorage.Shared.Data.CosmeticLights)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
+local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Device = require(script.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -65,6 +67,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local HuntShop = require(ReplicatedStorage.Shared.Data.HuntShop)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
@@ -123,13 +126,18 @@ export type Props = {
 local OUTFIT_TILE = 44
 -- the content on PC (GearLayout.area of the 980 x 640 window), until the view has measured its own
 local AREA_PC = GearLayout.area({ w = 1920, h = 1080 }, { w = 980, h = 640 }, false)
+local RIBBON_ORBIT = 13.8 -- an aura whose ribbons lie wide round the feet (CosmeticStyles `ribbons`): none is cut
 local MOUNT_ORBIT = 15 -- S97: the camera further out for a mount
 local CHARACTER_ORBIT = 11
+local LIGHT_ORBIT = 12.1 -- a worn light circles wider than the body: a little further out, so no piece is cut
 local LOOK_AT = Vector3.new(0, 0.2, 0) -- the point the camera looks at (the figure's root at the origin)
 -- D1: where the pet stands (the figure's soles at -3): at its right hand, turned a little towards the starting view, and
 -- on the pets' tab in front of it, seen half from its side
 local PET_BESIDE = CFrame.new(2.6, -3, -0.6) * CFrame.Angles(0, math.rad(-20), 0)
 local PET_CLOSE = CFrame.new(0.7, -3, -3.8) * CFrame.Angles(0, math.rad(15), 0)
+-- lower with a worn light: the camera is further out, so the same height over the head shows and the figure stands in
+-- the middle instead of under an empty top
+local LIGHT_LOOK_AT = Vector3.new(0, -0.3, 0)
 -- S123: the kind tabs under the group tabs, then the balance; both are Components/Tabs' scrolling strip (adoption
 -- stage 2026-11-10: WindowFrame.tabStrip(true), 44-px tabs over the bar's room, 50 high as these offsets were)
 local KIND_TABS_Y = WindowFrame.tabStrip(true).height
@@ -162,6 +170,7 @@ local NOT_LOOK_NAMES = {
 	VaelthornAura = true,
 	VaelthornTrail = true,
 	VaelthornWeaponFx = true,
+	VaelthornLight = true,
 } :: { [string]: boolean }
 local NOT_LOOK_CLASSES = {
 	"LuaSourceContainer",
@@ -582,6 +591,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				look[def.kind] = def.id
 			end
 		end
+		if look.light and LightLook.ready(look.light) then
+			orbit = LIGHT_ORBIT
+		end
 		if Fusion.peek(kind) == "outfit" and otherClass == nil then
 			local shown = filterClass(Fusion.peek(filter))
 			if shown and shown ~= mine then
@@ -663,6 +675,10 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			rig.play(def.emote)
 		end
 		fx = PreviewFx.start(viewport, shown, look, if def and def.kind == "levelup" then def.id else nil)
+		local aura = CosmeticStyles.list[look.aura or ""]
+		if aura and aura.ribbons then
+			orbit = RIBBON_ORBIT
+		end
 		showPet(petId, Fusion.peek(kind) == "pet")
 	end
 	rebuild()
@@ -810,6 +826,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		for _, def in Cosmetics.list do
 			if def.kind ~= k then
 				continue
+			end
+			if k == "light" and not CosmeticLook.offered(def) and not owns(acc, def) then
+				continue -- 2026-12-22: not released yet, or its model is not in the place
 			end
 			if k == "mountskin" and def.mount ~= shownMountId then
 				continue -- owner 2026-12-13: only the looks of the shown mount
@@ -1196,6 +1215,17 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			end
 		end
 	end)
+	-- 2026-12-22: the tab of the worn lights only while there is one to show (offered, or the account's own)
+	local lightsShown = scope:Computed(function(use): boolean
+		local acc = use(account)
+		for id in CosmeticLights.list do
+			local def = Cosmetics.get(id)
+			if def and (CosmeticLook.offered(def) or owns(acc, def)) then
+				return true
+			end
+		end
+		return false
+	end)
 	local kindTabs = scope:Computed(function(use, s: Scope): Instance
 		local g = use(group)
 		if g == TRANSMOG then
@@ -1205,6 +1235,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		for _, entry in Cosmetics.groups do
 			if entry.id == g then
 				for _, k in entry.kinds do
+					if k == "light" and not use(lightsShown) then
+						continue
+					end
 					table.insert(tabs, { id = k :: string, label = Text.T(s, `wardrobe.kind.{k}`) })
 				end
 			end
@@ -1578,7 +1611,8 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		Parent = overlay :: Frame,
 		Yaw = if onMount then PreviewOrbit.SIDE else PreviewOrbit.THREE_QUARTER,
 		Aim = function(): (Vector3, number)
-			return closeUp.aim(LOOK_AT, orbit / math.cos(PreviewOrbit.PITCH), camera, viewport)
+			local at = if orbit == LIGHT_ORBIT then LIGHT_LOOK_AT else LOOK_AT
+			return closeUp.aim(at, orbit / math.cos(PreviewOrbit.PITCH), camera, viewport)
 		end,
 		Spin = closeUp.spin,
 	})

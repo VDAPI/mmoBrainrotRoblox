@@ -1,0 +1,52 @@
+{
+ "wersja": "v4",
+ "trojkaty": {
+  "latarnia_kuta": 826,
+  "latarnia_szyby": 27,
+  "latarnia_zar": 22,
+  "plomien_glow": 88,
+  "latarnia_blask": 44
+ },
+ "trojkaty_razem": 1007,
+ "limit_trojkaty": 1200,
+ "wymiary_szer_gl_wys": [
+  0.668,
+  0.707,
+  1.1
+ ],
+ "limit_wys": 1.1,
+ "atlas": 512,
+ "mapy": [
+  "color",
+  "normal",
+  "metal",
+  "rough"
+ ],
+ "srodek_plomienia_pod_hakiem": [
+  0.015,
+  -0.008,
+  -0.589
+ ],
+ "glb_kB": 943,
+ "hak_w_ukladzie_gracza": [
+  -2.2,
+  2.45,
+  1.2
+ ],
+ "obrot_yaw": -15,
+ "najmniejszy_odstep_od_stroju_w_spoczynku": {
+  "v5_zakon_lampy": 1.188,
+  "v5_rycerz_zmierzchu": 1.315,
+  "v6_najemnik_polnocy": 1.128,
+  "v3_zelazny_lord": 0.9,
+  "v4_wedrowiec": 0.805,
+  "v7_pielgrzym": 0.404,
+  "v4_popielny_arcymag": 0.993,
+  "v4_wyrocznia": 1.088,
+  "v3_szlachcic": 0.83,
+  "v3_tropiciel": 0.495,
+  "v4_zimowe_swieto": 0.558,
+  "v3_lowca_nocy": 1.267,
+  "v4_mag_szronu": 0.665
+ }
+}

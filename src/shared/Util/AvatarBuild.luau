@@ -26,6 +26,7 @@ local HairTint = require("../Logic/HairTint")
 local LookBuild = require("./LookBuild")
 local MarkerFrame = require("./MarkerFrame")
 local OutfitsB = require("../Data/OutfitsB")
+local WornLight = require("./WornLight")
 
 local AvatarBuild = {}
 
@@ -2071,6 +2072,7 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
 				light.Range = glow.range or 0
 				light.Brightness = glow.brightness or 0
 				light.Shadows = false
+				WornLight.mark(light, "outfit")
 				light.Parent = ball
 			end
 			local swing = glow.swing

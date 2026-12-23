@@ -18268,3 +18268,36 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `BossGateController` (serce bramy), `Data/Ambience.BEATS`.
 - Nieme umiejętności pożyczają plik (`Sfx.FALLBACK`): naciąg Celnego Strzału i Strzału w Serce, Anioł Stróż (wezwanie i
   ratunek), Serce Feniksa. Bez Studio: nieodsłuchane w grze.
+
+## 2026-12-22 postac: światła przy postaci (rodzaj `light`) i Błędne Ogniki
+- Dane `Data/CosmeticLights` (bryły albo model z `Assets.CosmeticLights`, ruch, ogon, warstwy z `CosmeticStyles`, jedno
+  światło), ruch `Logic/LightMotion` (orbit, hover, swing, rytm `beat`), bryły `Util/LightLook`,
+  `CosmeticLook.applyLight` / `offered`, limit `Logic/WornLights` + `Util/WornLight` (oznaczone: aura, broń, poświata
+  rzadkiej broni, strój B, zwierzak), ruch i limit w `CosmeticFxController`, podgląd w `PreviewFx`, `Config.WornLights`.
+- `light_ogniki` „Błędne Ogniki” (3 ogniki z prostych części) i `light_latarnia` „Latarnia Przewodnika” (kształt danych pod
+  model z importu; bez modelu nic się nie rysuje i nie jest oferowana). Obie `hidden`, bez ceny.
+- Garderoba: zakładka „Światła” tylko gdy jest co pokazać; sklep, pula tygodnia i serwer odmawiają ukrytych. Wiki pomija
+  rodzaj bez opublikowanych rzeczy (`WikiData/Basics`).
+- Klatki do oceny: `tools/postac/swiatla/{pozy.luau,render.py}`. Testy: `cosmeticlights.spec`; lint w `townmodels.spec`.
+
+- v2 „Błędnych Ogników”: rdzeń i płomień z Neon, 3 poświaty, 2 ogony, błysk (rdzeń ×1,5, poświata ×1,9, język `flame`).
+  Podgląd: `LightMotion.streak` (v3), `LightMotion.halo`. Pliki: `CosmeticLights`, `LightMotion`,
+  `LightLook`, `CosmeticLook.addTail`, `CosmeticFxController`, `PreviewFx`, `tools/postac/swiatla/`, `cosmeticlights.spec`.
+- v3: 9 części Neon (było 12), 4 poświaty, `lean` 48–52, ogon zaczyna się w płomieniu (`Tail.up`), światło 0,7 / 6,5, `LightLook.source` + `flame`, garderoba z
+  założonym światłem z 12,1 studa (było 11), wpis latarni `{ -2.2, 2.45, 1.2 }`, `yaw = -15`. Test `LightLook.glow` w Lune.
+- v4: kształt płonącej kropli, 3 poświaty (było 4), fazy i wysokości ogników, krótsze ogony (2,3 / 2,6), `LightLook.fadeTail`,
+  `LIGHT_LOOK_AT` w `Wardrobe`, id świateł w DODATKI. Narzędzia: `render.py --bg`, `zwis.luau` + `odstepy.py` (odstęp
+  latarni od strojów na ruchu z gry; najmniej 0,13 studa na 19 strojach).
+- v5: `LightMotion.axis/tip/rope/straight/show/settle/upright`, `lean` i `tailShown` usunięte, `Halo.upright` (język błysku
+  tylko przy stojącym płomieniu), łagodniejsze zejście górnego ognika przed twarzą, faza środkowego 0,75. `pozy.luau` bierze bieg `VX,VZ` i oko
+  (`render.py --eye WIDOK`).
+
+## 2026-12-23 postac: scalenie świateł i dwóch aur (R08, R09)
+- Światła `light_swiece`, `light_now`, `light_sfera` w `Data/CosmeticLights`, `Data/Cosmetics` (ceny 400–800), Localization;
+  modele i źródła w `art/zespol/postac/swiatlo_*`. Import: `tools/studio/import_lights.luau` (12 modeli z 4 plików, Neon i
+  szkło; sprawdzony w Lune na atrapie). Paczki R08 i R09 z opisem są w plikach projektu (`garderoba/do_importu`).
+- Aura Cienia v2 (`Logic/RibbonMotion`, `Util/RibbonLook`, `RibbonController`, `Vfx/PreviewRibbons`) i Złota Aura v2 (`foil`).
+  Szlif: `deep` w `CosmeticStyles` / `CosmeticLook` / `PreviewFx`, plama cienia bez migania. Plansza wstęg to teraz
+  `tools/postac/aury/plansza_wstegi.py` (obie gałęzie miały `plansza.py`).
+- Garderoba: `RIBBON_ORBIT` ustawiane po `LIGHT_ORBIT`. Testy: `ribbonmotion.spec`, `cosmeticlights.spec` (dzwonki i księżyc
+  razem, pierścienie sfery w jednej płaszczyźnie), `cosmeticstyles.spec` (płatki za piersią, plama).

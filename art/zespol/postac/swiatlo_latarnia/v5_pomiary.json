@@ -1,0 +1,1226 @@
+{
+ "wersja": "v5",
+ "trojkaty": {
+  "latarnia_kuta": 846,
+  "latarnia_szyby": 27,
+  "latarnia_zar": 22,
+  "plomien_glow": 190,
+  "latarnia_blask": 88
+ },
+ "trojkaty_razem": 1173,
+ "limit_trojkaty": 1200,
+ "wymiary_szer_gl_wys": [
+  0.667,
+  0.706,
+  1.1
+ ],
+ "limit_wys": 1.1,
+ "atlas": 512,
+ "mapy": [
+  "color",
+  "normal",
+  "metal",
+  "rough"
+ ],
+ "srodek_plomienia_pod_hakiem": [
+  -0.004,
+  0.004,
+  -0.602
+ ],
+ "glb_kB": 942,
+ "hak_w_ukladzie_gracza": [
+  -2.2,
+  2.45,
+  1.2
+ ],
+ "obrot_yaw": -15,
+ "v4_do_v5": {
+  "dach_wys": "0.337 -> 0.290 (-14%)",
+  "szyba_do_poprzeczki": "0.324 -> 0.360 (+11%)",
+  "blask": "0.400x0.454 -> ok. 0.29x0.445, 13 -> 24 boki",
+  "plomien_promien": "0.100 -> 0.080 (-20%), 8 -> 12 bokow",
+  "lancuch_grubosc": "0.0105 -> 0.0132 (+26%)",
+  "rysy_na_szybie": "3 -> 4, szersze o ok. 28%, dluzsze o 15%",
+  "jasnosc_dachu_render_0_255": "ok. 61 -> 80"
+ },
+ "najmniejszy_odstep_od_stroju": {
+  "v3_straznik_bramy": {
+   "stoi": {
+    "odstep": 1.056,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.737,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.626,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.91,
+      1.16,
+      2.28
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.838,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.878,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.26,
+      0.39,
+      1.76
+     ]
+    ]
+   }
+  },
+  "v4_astrolog": {
+   "stoi": {
+    "odstep": 1.198,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 2.118,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.694,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.51,
+      0.3,
+      2.3
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 2.148,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 1.015,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.73,
+      -0.27,
+      2.79
+     ]
+    ]
+   }
+  },
+  "v4_kaplan_switu": {
+   "stoi": {
+    "odstep": 0.641,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.681,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.78,
+      2.06,
+      2.82
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.211,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.06,
+      0.79,
+      2.58
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.929,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.0,
+      0.59,
+      2.56
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.658,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      1.14,
+      0.08,
+      2.53
+     ]
+    ]
+   }
+  },
+  "v3_straznik_lasu": {
+   "stoi": {
+    "odstep": 1.225,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.384,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     30,
+     [
+      1.87,
+      2.19,
+      2.38
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.752,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.16,
+      0.83,
+      2.4
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.895,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.99,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.89,
+      0.33,
+      2.37
+     ]
+    ]
+   }
+  },
+  "v3_wydmowy_biegacz": {
+   "stoi": {
+    "odstep": 0.76,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.148,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     30,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.033,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     30,
+     [
+      0.84,
+      0.86,
+      2.55
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.532,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     30,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.664,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     30,
+     [
+      1.9,
+      0.37,
+      2.37
+     ]
+    ]
+   }
+  },
+  "v2_uczen_akademii": {
+   "stoi": {
+    "odstep": 0.34,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.76
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.307,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.0,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.95,
+      0.87,
+      2.57
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.508,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      2.98,
+      0.96,
+      2.4
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.34,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      1.53,
+      0.16,
+      2.32
+     ]
+    ]
+   }
+  },
+  "v5_zakon_lampy": {
+   "stoi": {
+    "odstep": 1.2,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 2.055,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.902,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.03,
+      0.21,
+      1.73
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 2.018,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.958,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.26,
+      0.14,
+      1.66
+     ]
+    ]
+   }
+  },
+  "v5_rycerz_zmierzchu": {
+   "stoi": {
+    "odstep": 1.309,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.813,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     30,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.824,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     30,
+     [
+      1.16,
+      0.83,
+      2.4
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 2.072,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 1.087,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.88,
+      0.3,
+      2.37
+     ]
+    ]
+   }
+  },
+  "v6_najemnik_polnocy": {
+   "stoi": {
+    "odstep": 1.04,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.995,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.496,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.32,
+      0.53,
+      2.99
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 2.03,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.981,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      0.87,
+      -0.03,
+      2.19
+     ]
+    ]
+   }
+  },
+  "v3_zelazny_lord": {
+   "stoi": {
+    "odstep": 0.9,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.948,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.99,
+      2.12,
+      2.42
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.587,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.06,
+      0.79,
+      2.44
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.896,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.459,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.34,
+      -0.24,
+      3.27
+     ]
+    ]
+   }
+  },
+  "v4_wedrowiec": {
+   "stoi": {
+    "odstep": 0.722,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.684,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      1.78,
+      2.06,
+      2.82
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.072,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.57,
+      0.96,
+      2.69
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.798,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.45,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.73,
+      -0.27,
+      2.65
+     ]
+    ]
+   }
+  },
+  "v7_pielgrzym": {
+   "stoi": {
+    "odstep": 0.306,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.74,
+      1.02,
+      2.45
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.154,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.78,
+      2.06,
+      2.82
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.0,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.04,
+      0.97,
+      2.78
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.423,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      2.88,
+      0.98,
+      2.74
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.277,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      1.6,
+      0.32,
+      2.41
+     ]
+    ]
+   }
+  },
+  "v4_popielny_arcymag": {
+   "stoi": {
+    "odstep": 0.877,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.88,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.78,
+      2.06,
+      2.82
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.348,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.76,
+      0.88,
+      2.79
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 2.079,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.672,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.78,
+      -0.09,
+      3.29
+     ]
+    ]
+   }
+  },
+  "v4_wyrocznia": {
+   "stoi": {
+    "odstep": 1.095,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 2.092,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.99,
+      2.12,
+      2.42
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.577,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.78,
+      0.88,
+      2.58
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 2.042,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.596,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.74,
+      -0.22,
+      2.6
+     ]
+    ]
+   }
+  },
+  "v3_szlachcic": {
+   "stoi": {
+    "odstep": 0.78,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.62
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.807,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.8,
+      2.04,
+      2.87
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.315,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      0.83,
+      0.52,
+      2.74
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.721,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      3.0,
+      0.96,
+      2.35
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.607,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      1.12,
+      -0.29,
+      2.61
+     ]
+    ]
+   }
+  },
+  "v3_tropiciel": {
+   "stoi": {
+    "odstep": 0.387,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.46,
+      0.88,
+      2.21
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.157,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.78,
+      2.06,
+      2.82
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.0,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.0,
+      1.23,
+      2.58
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.498,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      2.88,
+      0.98,
+      2.74
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.326,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     0,
+     [
+      1.54,
+      0.17,
+      2.33
+     ]
+    ]
+   }
+  },
+  "v4_zimowe_swieto": {
+   "stoi": {
+    "odstep": 0.579,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.87,
+      0.92,
+      2.42
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.402,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.72,
+      2.21,
+      2.45
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.26,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.28,
+      0.63,
+      2.21
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.407,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.7,
+      0.51,
+      2.04
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.309,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.73,
+      0.24,
+      2.11
+     ]
+    ]
+   }
+  },
+  "v3_lowca_nocy": {
+   "stoi": {
+    "odstep": 1.187,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.48
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.453,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     30,
+     [
+      1.79,
+      2.2,
+      2.41
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.561,
+    "przy": [
+     "bieg, lewa reka z przodu",
+     30,
+     [
+      0.6,
+      0.56,
+      2.13
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 2.042,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.22,
+      0.43,
+      1.49
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 1.029,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.73,
+      -0.27,
+      2.65
+     ]
+    ]
+   }
+  },
+  "v4_mag_szronu": {
+   "stoi": {
+    "odstep": 0.656,
+    "przy": [
+     "spoczynek",
+     0,
+     [
+      1.72,
+      0.96,
+      2.8
+     ]
+    ]
+   },
+   "bieg w przod": {
+    "odstep": 1.836,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      2.11,
+      1.86,
+      3.06
+     ]
+    ]
+   },
+   "bokiem w lewo": {
+    "odstep": 0.502,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.22,
+      0.75,
+      2.71
+     ]
+    ]
+   },
+   "bokiem w prawo": {
+    "odstep": 1.681,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      2.89,
+      0.97,
+      2.74
+     ]
+    ]
+   },
+   "tylem": {
+    "odstep": 0.291,
+    "przy": [
+     "bieg, lewa reka z tylu",
+     0,
+     [
+      1.56,
+      0.01,
+      2.36
+     ]
+    ]
+   }
+  }
+ }
+}

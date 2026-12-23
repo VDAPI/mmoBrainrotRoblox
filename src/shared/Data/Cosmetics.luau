@@ -5,6 +5,8 @@
 -- models can replace them later without touching this table's shape.
 --   outfit  : body colours + accessory parts ("hood", "crown", "cape", "pauldrons", "horns", "halo", "mask")
 --   aura    : particles around the character
+--   light   : solid things floating round the character (wisps, a lantern), worn next to the aura (2026-12-22,
+--             Data/CosmeticLights)
 --   trail   : a trail behind the character while moving
 --   weapon  : particles on the weapon in hand
 --   pet     : a small creature that follows its owner
@@ -37,6 +39,7 @@ local ClassLooks = require("./ClassLooks")
 export type Kind =
 	"outfit"
 	| "aura"
+	| "light"
 	| "trail"
 	| "weapon"
 	| "pet"
@@ -122,6 +125,9 @@ export type Def = {
 	gear: string?,
 	obtain: Obtain?, -- S97: a boss drop (Data/Mounts.BOSS_DROPS) or a quest reward (Reward.cosmetic), not for sale
 	wiki: boolean?, -- S105: false = left out of the wiki until published (tools/WikiData/Visibility)
+	-- 2026-12-22: made but not released (tools/WikiData/Visibility reads the same field): never sold, never in the offer
+	-- of the week, listed in the wardrobe only for an account that owns it (/cosmetic give) and left out of the wiki
+	hidden: boolean?,
 	-- S123 (DESIGN-17 §4): one field per new kind
 	frame: Frame?,
 	title: string?, -- id in Data/Titles
@@ -171,10 +177,18 @@ add("outfit_ember", "outfit", 600, "♨", "#7A2A12", { weekly = true, color2 = "
 add("outfit_druid", "outfit", 350, "☘", "#5E7A3A", { weekly = true, color2 = "#A88A5A", parts = { "horns", "hood" } })
 add("outfit_saint", "outfit", 900, "☆", "#F4EFE0", { weekly = true, color2 = "#FFD86A", parts = { "halo", "cape" } })
 -- Auras
-add("aura_gold", "aura", 500, "✽", "#FFD86A", { color2 = "#FFF6D0", weekly = true })
+add("aura_gold", "aura", 500, "✽", "#E3BE64", { color2 = "#FFF6D0", weekly = true })
 add("aura_frost", "aura", 500, "❄", "#6FD6FF", { color2 = "#FFFFFF", weekly = true })
 add("aura_shadow", "aura", 650, "◐", "#7A3AB0", { color2 = "#1E1430", weekly = true })
 add("aura_ember", "aura", 650, "♨", "#FF6A2A", { color2 = "#FFC35C", weekly = true })
+-- Worn lights (2026-12-22, docs/zespol/postac/DODATKI.md §4). A light of a model is not offered until its model is in the
+-- place (Util/LightLook.ready); the offer of the week and the wiki cannot see that, so once it is imported: `weekly = true`
+-- in place of `wiki = false`.
+add("light_ogniki", "light", 400, "✽", "#A8D88A", { weekly = true, color2 = "#FFE3A0" })
+add("light_latarnia", "light", 500, "✽", "#FFB35C", { wiki = false, color2 = "#3B3F45" })
+add("light_swiece", "light", 600, "✽", "#FFC878", { wiki = false, color2 = "#E6D8B8" })
+add("light_now", "light", 650, "✽", "#E0E4EC", { wiki = false, color2 = "#BCCDF4" })
+add("light_sfera", "light", 800, "✽", "#FFD08A", { wiki = false, color2 = "#B4803A" })
 -- Trails
 add("trail_spark", "trail", 250, "≈", "#FFE08A", { weekly = true, color2 = "#FF9F1C" })
 add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A4FCF" })
@@ -2435,6 +2449,7 @@ end
 local KINDS: { Kind } = {
 	"outfit",
 	"aura",
+	"light",
 	"trail",
 	"weapon",
 	"pet",
@@ -2450,7 +2465,7 @@ local KINDS: { Kind } = {
 -- Wardrobe groups (S123): two-level tabs, every kind in exactly one group (tests/cosmetics2.spec).
 export type Group = { id: string, kinds: { Kind } }
 local GROUPS: { Group } = {
-	{ id = "look", kinds = { "outfit", "dye", "aura", "trail", "weapon", "look" } },
+	{ id = "look", kinds = { "outfit", "dye", "aura", "light", "trail", "weapon", "look" } },
 	{ id = "companions", kinds = { "pet", "mountskin" } },
 	{ id = "marks", kinds = { "title", "frame" } },
 	{ id = "gestures", kinds = { "emote", "levelup" } },

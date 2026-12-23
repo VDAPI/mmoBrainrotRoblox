@@ -7,11 +7,16 @@
 --     ones behind it), born where the layer's particles are (round the body, over the head, at the feet, in the
 --     weapon), moving, rising, turning, growing or shrinking and fading as they do; a flipbook texture (fire, smoke,
 --     leaves) shows a single image of it (CosmeticStyles.STILL);
+--   * a scrap of foil (`turns`): a decal cannot play its flipbook, so the square itself narrows and widens as the scrap
+--     turns over and flashes at the same moments as in the world;
 --   * a flat layer: a decal lying on the ground, growing and fading (rings, glows over the ground);
+--   * the ribbons of an aura: soft strokes along the same curves as in the world (Vfx/PreviewRibbons);
 --   * the trail: the figure stands still, so its particles are born along a path behind it as if it had just run
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
 --     placed on their parts every frame (a viewport solves no welds) and pulsing as in the world;
+--   * the worn light (2026-12-22): its own pieces (Util/LightLook), placed every frame by the function that moves them in
+--     the game (Logic/LightMotion), its halos as squares turned to the camera, long ones with the ribbon's texture in place of the ribbons;
 --   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
 --     circle, embers, ice shards) again every few seconds while it is tried on.
 -- Everything lives in a folder of the viewport and stops with the handle (a rebuild of the figure, the window closing).
@@ -19,11 +24,15 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CosmeticLights = require(ReplicatedStorage.Shared.Data.CosmeticLights)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
+local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
+local PreviewRibbons = require(script.Parent.PreviewRibbons)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local PreviewFx = {}
@@ -48,6 +57,9 @@ type Mote = {
 	drag: number,
 	tint: Color3, -- its colour at birth
 	fade: Color3?, -- its colour at the end (an emitter with a second colour), nil: it keeps the first
+	painted: boolean, -- its picture brings its own colours (VfxTextures `painted`)
+	hold: number?, -- the share of its life before it starts to fade
+	turns: number?, -- a flat scrap's half-turns over its life: `fade` is then the colour it flashes in
 }
 
 type Disc = {
@@ -85,18 +97,27 @@ local MAX_MOTES = 220 -- motes alive at once in the preview
 local THIN = 0.05 -- studs: the depth of a mote's square, a ribbon piece's width
 local FEET = 3 -- studs from the root's centre down to the soles
 local DIRS = { up = Vector3.yAxis, down = -Vector3.yAxis }
+local HALF = math.log(2) -- ParticleEmitter.Drag: the speed halves `drag` times a second
 
 -- The image a decal shows for a texture key: its single image when it is a flipbook (CosmeticStyles.STILL), the
--- uploaded stand-in while it has no id, a soft glow for a flipbook that has no single image.
-local function imageOf(key: string): string?
+-- uploaded stand-in while it has no id, a soft glow for a flipbook that has no single image; true when the picture
+-- brings its own colours.
+local function imageOf(key: string): (string?, boolean)
 	local entry = VfxTextures.get(CosmeticStyles.STILL[key] or key)
 	if entry and entry.id == "" and entry.stand then
 		entry = VfxTextures.get(entry.stand)
 	end
 	if not entry or entry.id == "" or entry.grid then
-		return VfxTextures.idOf("glow")
+		return VfxTextures.idOf("glow"), false
 	end
-	return entry.id
+	return entry.id, entry.painted == true
+end
+
+-- How far a turning scrap is from its first colour to the flash's: a painted one only dims between the flashes.
+local function flash(turns: number, t: number, painted: boolean): number
+	local share = CosmeticStyles.glint(turns, t)
+	local rest = CosmeticStyles.PAINTED_REST
+	return if painted then rest + (1 - rest) * share else share * CosmeticStyles.PLAIN_FLASH
 end
 
 local rng = Random.new()
@@ -124,7 +145,7 @@ local function within(axis: Vector3, spread: number): Vector3
 	return axis * c + (u * math.cos(a) + v * math.sin(a)) * s
 end
 
--- Starts the stand-ins of `equipped` (kind -> cosmetic id: aura, trail, weapon) and of the level-up `levelUp` (a
+-- Starts the stand-ins of `equipped` (kind -> cosmetic id: aura, light, trail, weapon) and of the level-up `levelUp` (a
 -- cosmetic id, or nil) on `model` in `viewport`.
 function PreviewFx.start(
 	viewport: ViewportFrame,
@@ -165,7 +186,7 @@ function PreviewFx.start(
 		if not m then
 			local part = bare()
 			part.Size = Vector3.new(0.2, 0.2, THIN)
-			local image = imageOf(key)
+			local image, painted = imageOf(key)
 			local decal: Decal? = nil
 			if image then
 				part.Transparency = 1
@@ -195,6 +216,7 @@ function PreviewFx.start(
 				drag = 0,
 				tint = WHITE,
 				fade = nil,
+				painted = painted,
 			}
 		end
 		local fresh = m :: Mote
@@ -252,6 +274,7 @@ function PreviewFx.start(
 		m.roll = rng:NextNumber(0, math.pi * 2)
 		m.turn = math.rad(turn or 0) * (if rng:NextNumber() < 0.5 then -1 else 1) * rng:NextNumber(0.3, 1)
 		m.drag = drag or 0
+		m.hold, m.turns = nil, nil
 		return m
 	end
 
@@ -268,7 +291,8 @@ function PreviewFx.start(
 		to: number,
 		life: number,
 		alpha: number,
-		spin: number
+		spin: number,
+		light: number?
 	)
 		local image = imageOf(key)
 		if not image then
@@ -280,7 +304,7 @@ function PreviewFx.start(
 		local decal = Instance.new("Decal")
 		decal.Face = Enum.NormalId.Top
 		decal.Texture = image
-		decal.Color3 = color:Lerp(WHITE, 0.15)
+		decal.Color3 = color:Lerp(WHITE, 0.15 * (light or 1)) -- a dark one (no light) stays dark
 		decal.Transparency = 1
 		decal.Parent = part
 		part.Parent = folder
@@ -408,6 +432,7 @@ function PreviewFx.start(
 		local c1 = Color3.fromHex(def.color)
 		return c1, Color3.fromHex(def.color2 or def.color)
 	end
+	local moveRibbons = nil
 	for _, kind in { "aura", "trail", "weapon" } do
 		local id = equipped[kind]
 		local def = if type(id) == "string" then Cosmetics.get(id) else nil
@@ -417,10 +442,51 @@ function PreviewFx.start(
 			for _, l in style.layers do
 				table.insert(if style.run then trails else sources, { layer = l, c1 = c1, c2 = c2, carry = 0 })
 			end
+			moveRibbons = moveRibbons or PreviewRibbons.make(folder, style, c1, c2)
 			local weapon = weaponPart()
 			if kind == "weapon" and weapon then
 				glows = CosmeticLook.glowWeapon(weapon, def)
 			end
+		end
+	end
+
+	-- the worn light's pieces, anchored, with their halos and the streaks in place of the ribbons
+	type Streak = { spec: CosmeticLights.Tail, part: Part, decal: Decal }
+	type Shown = { spec: CosmeticLights.Halo, part: Part, decal: Decal }
+	local floating: { { piece: CosmeticLights.Piece, built: LightLook.Built, halos: { Shown }, streaks: { Streak } } } =
+		{}
+	local function square(texture: string, color: string): (Part, Decal)
+		local part = bare()
+		part.Transparency = 1
+		local decal = Instance.new("Decal")
+		decal.Face = Enum.NormalId.Front
+		decal.Texture = imageOf(texture) or ""
+		decal.Color3 = Color3.fromHex(color)
+		decal.Parent = part
+		part.Parent = folder
+		return part, decal
+	end
+	local lightDef = if type(equipped.light) == "string" then Cosmetics.get(equipped.light) else nil
+	local light = if lightDef then CosmeticLights.get(lightDef.id) else nil
+	if light then
+		for i, built in LightLook.build((lightDef :: Cosmetics.Def).id) do
+			local piece = light.pieces[i]
+			local halos: { Shown } = {}
+			for _, spec in (piece.halos or {}) :: { CosmeticLights.Halo } do
+				local part, decal = square(spec.texture, spec.color)
+				table.insert(halos, { spec = spec, part = part, decal = decal })
+			end
+			local streaks: { Streak } = {}
+			for _, spec in (piece.tails or {}) :: { CosmeticLights.Tail } do
+				local part, decal = square(CosmeticLights.PREVIEW_TAIL, spec.color)
+				table.insert(streaks, { spec = spec, part = part, decal = decal })
+			end
+			built.centre.Anchored = true
+			for _, entry in built.parts do
+				entry.part.Anchored = true
+			end
+			built.centre.Parent = folder
+			table.insert(floating, { piece = piece, built = built, halos = halos, streaks = streaks })
 		end
 	end
 
@@ -429,7 +495,13 @@ function PreviewFx.start(
 		if l.dir == "any" or l.spread >= 180 then
 			return within(Vector3.yAxis, math.pi)
 		end
-		local axis = DIRS[l.dir] or (if l.dir == "back" then -root.CFrame.LookVector else Vector3.yAxis)
+		local axis = DIRS[l.dir]
+			or (
+				if l.dir == "back"
+					then -root.CFrame.LookVector
+					elseif l.dir == "right" then root.CFrame.RightVector
+					else Vector3.yAxis
+			)
 		return within(axis, math.rad(l.spread))
 	end
 
@@ -441,15 +513,17 @@ function PreviewFx.start(
 		local cf = root.CFrame
 		local at: Vector3
 		local vel: Vector3
-		local speed = rng:NextNumber(l.speed * 0.5, l.speed)
+		local speed = if l.even then l.speed else rng:NextNumber(l.speed * 0.5, l.speed)
 		if place then
 			at, vel = place, direction(l, root) * speed
 		elseif l.at == "shell" then
 			local ring, span = l.ring or 1.6, l.span or { -2.8, 2.2 }
 			local a = rng:NextNumber(0, math.pi * 2)
 			local out = Vector3.new(math.cos(a), 0, math.sin(a))
+			local deep = (l.deep or ring) / ring
 			at = cf:PointToWorldSpace(
-				out * ring * rng:NextNumber(0.92, 1.05) + Vector3.new(0, rng:NextNumber(span[1], span[2]), 0)
+				Vector3.new(out.X, 0, out.Z * deep) * ring * rng:NextNumber(0.92, 1.05)
+					+ Vector3.new(0, rng:NextNumber(span[1], span[2]), 0)
 			)
 			vel = cf:VectorToWorldSpace(out) * speed
 		elseif l.at == "back" then
@@ -491,11 +565,19 @@ function PreviewFx.start(
 			)
 			vel = direction(l, root) * speed
 		end
+		local shift = l.shift
+		if shift then
+			at += cf:VectorToWorldSpace(Vector3.new(shift[1], shift[2], shift[3]))
+		end
 		local life = rng:NextNumber(l.life[1], l.life[2])
 		local c1 = if l.color == 2 then source.c2 else source.c1
 		if l.flat then
 			-- lying on the ground (just over it, a little higher every one so they never flicker into each other)
-			at = Vector3.new(at.X, cf.Position.Y + S.FEET + 0.03 + rng:NextNumber(0, 0.03), at.Z)
+			at = Vector3.new(
+				at.X,
+				cf.Position.Y + S.FEET + (if shift then shift[2] else 0) + 0.03 + rng:NextNumber(0, 0.03),
+				at.Z
+			)
 			disc(
 				at,
 				CosmeticStyles.STILL[l.texture] or l.texture,
@@ -504,11 +586,14 @@ function PreviewFx.start(
 				l.size[2] / 2,
 				life,
 				l.alpha[1],
-				math.rad(l.spin or 0)
+				math.rad(l.spin or 0),
+				l.light
 			)
 			return
 		end
 		local accel = Vector3.new(0, l.rise, 0)
+		local vary = l.vary or 0
+		local grow = rng:NextNumber(-vary, vary)
 		local m = emit(
 			l.texture,
 			c1,
@@ -517,12 +602,15 @@ function PreviewFx.start(
 			vel,
 			accel,
 			life,
-			l.size,
+			if l.vary then { l.size[1] + grow, l.size[2] + grow } else l.size,
 			l.alpha,
-			if l.color == 3 then source.c2 else nil,
+			if l.color == 3 or l.turns then source.c2 else nil,
 			l.spin,
 			l.drag
 		)
+		if m then
+			m.hold, m.turns = l.hold, l.turns
+		end
 		if m and age and age > 0 then
 			m.born = clock - math.min(age, m.life * 0.9)
 			m.vel += accel * age
@@ -539,6 +627,9 @@ function PreviewFx.start(
 		local camera = viewport.CurrentCamera
 		local eye = if camera then camera.CFrame.Position else Vector3.new(0, 1.5, -11)
 		local root = rootPart()
+		if root and moveRibbons then
+			moveRibbons(root, model:FindFirstChildOfClass("Humanoid"), clock, eye)
+		end
 		if root then
 			for _, source in sources do
 				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
@@ -556,6 +647,56 @@ function PreviewFx.start(
 					local x, z = PreviewFxPlan.trailPoint(u, clock)
 					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, CosmeticStyles.FEET + 0.25, z))
 					spawn(source, root, place, u * source.layer.life[2] * 0.8)
+				end
+			end
+		end
+		for _, item in floating do
+			if not root then
+				break
+			end
+			local motion = item.piece.motion
+			local base = root.CFrame
+			local seen = base:PointToObjectSpace(eye)
+			local cf = base * LightLook.pose(motion, clock, 0, 0, seen)
+			item.built.centre.CFrame = cf
+			for _, entry in item.built.parts do
+				entry.part.CFrame = cf * entry.offset
+			end
+			local glow = LightMotion.glow(motion, clock)
+			local stands = LightMotion.upright(cf.UpVector.Y)
+			LightLook.glow(item.built.centre, glow, stands)
+			for _, halo in item.halos do
+				local spec = halo.spec
+				local size, alpha = LightMotion.halo(
+					spec.size,
+					spec.alpha,
+					spec.flare,
+					spec.flash,
+					if spec.upright then glow * stands else glow
+				)
+				local to = (eye - cf.Position).Unit
+				halo.part.Size = Vector3.new(size, size, THIN)
+				local facing = CFrame.lookAt(cf.Position + to * spec.toward, eye)
+				halo.part.CFrame = facing + facing.UpVector * (spec.up or 0)
+				halo.decal.Transparency = alpha
+			end
+			for k, streak in item.streaks do
+				local spec = streak.spec
+				local ax, ay, az, bx, by, bz, shown =
+					LightMotion.streak(motion, spec.life, clock, k, spec.up, seen.X, seen.Y, seen.Z)
+				-- from the flame's lick and in its line, like the ribbon it stands for
+				local new, old = base * Vector3.new(ax, ay, az), base * Vector3.new(bx, by, bz)
+				local along, middle = new - old, (new + old) / 2
+				-- its width across the camera's view; flying at the camera it is seen end-on and fades out
+				local to = eye - middle
+				local across = along:Cross(to)
+				local cover = shown * LightMotion.across(along.X, along.Y, along.Z, to.X, to.Y, to.Z)
+				streak.decal.Transparency = 1 - cover * (1 - spec.alpha)
+				if cover > 0.01 then
+					-- the image's left edge (the +X side of the front face) is the ribbon's new, bright end
+					streak.part.Size = Vector3.new(along.Magnitude, spec.width, THIN)
+					local x, y = along.Unit, across.Unit
+					streak.part.CFrame = CFrame.fromMatrix(middle, x, y, x:Cross(y))
 				end
 			end
 		end
@@ -581,25 +722,28 @@ function PreviewFx.start(
 			else
 				m.vel += m.accel * dt
 				if m.drag > 0 then
-					m.vel *= math.max(0, 1 - m.drag * dt)
+					m.vel *= math.max(0, 1 - m.drag * HALF * dt)
 				end
 				m.pos += m.vel * dt
 				m.roll += m.turn * dt
-				local size, alpha = PreviewFxPlan.look(m.size, m.alpha, t)
+				local size, alpha = PreviewFxPlan.look(m.size, m.alpha, t, m.hold)
 				local sz = math.max(0.01, size)
-				m.part.Size = Vector3.new(sz, sz, THIN)
+				local turns = m.turns
+				local wide = if turns then sz * PreviewFxPlan.turned(turns, t) else sz
+				m.part.Size = Vector3.new(wide, sz, THIN)
+				local mix = if turns then flash(turns, t, m.painted) else t
 				m.part.CFrame = CFrame.lookAt(m.pos, eye) * CFrame.Angles(0, 0, m.roll)
 				local fade = m.fade
 				local decal = m.decal
 				if decal then
 					decal.Transparency = alpha
 					if fade then
-						decal.Color3 = m.tint:Lerp(fade, t)
+						decal.Color3 = m.tint:Lerp(fade, mix)
 					end
 				else
 					m.part.Transparency = alpha
 					if fade then
-						m.part.Color = m.tint:Lerp(fade, t)
+						m.part.Color = m.tint:Lerp(fade, mix)
 					end
 				end
 			end

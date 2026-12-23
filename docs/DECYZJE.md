@@ -8388,3 +8388,48 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`Logic/CaveAmbience`, `Logic/SoundMix`). Współrzędne `Ambience.points` jaskiń zostają w jednostkach planu, skaluje je
   `CavePlan.point`. Pętla, którą ma tylko jej sala, gra z miejsca i sięga całej sali; wspólna dla kilku sal gra bez miejsca.
   Pętle z rytmem (`Ambience.BEATS`) nie grają w dwóch kopiach: na mapach krain cichnie źródło, przy bramie bossa serce bramy.
+- 2026-12-22 postac światła: nowy rodzaj kosmetyku `light` (slot `equipped.light`, noszony razem z aurą, bez statystyk).
+  Zapis bez migracji (brak pola = nic nie noszone, test starego zapisu). `Cosmetics.hidden = true` = zrobione, niewydane:
+  nigdy w sprzedaży ani w puli tygodnia, poza wiki, w garderobie tylko u konta, które to ma (`/cosmetic give <id>`);
+  zakładka „Światła” znika, gdy nie ma czego pokazać. Id: `light_ogniki`, `light_latarnia` (w planie były angielskie).
+- Ruch świateł to jedna czysta funkcja `Logic/LightMotion` dla gry, podglądu i renderów; `swing` też w niej, nie w
+  `ClothController` (jego panele liczą się od części ciała, a tu wisi rzecz, która sama się unosi, i podgląd musi liczyć tak samo).
+- Najwyżej 2 PointLight na gracza (telefon i niska jakość: 1) w kolejności światło, strój, aura, broń, zwierzak
+  (`Logic/WornLights`, `Config.WornLights`); reszta gaśnie, bryły zostają. Każde nowe światło na postaci: `Util/WornLight.mark`.
+- 2026-12-22 postac światła v2 (krytyk 3,6: „krople żelu”): świecące bryły bez Glass, z przezroczystych warstw Neon;
+  poświaty (`halos`) = BillboardGui w grze, kwadrat przodem do kamery w podglądzie, bez cząsteczek. Jedyne PointLight
+  siedzi w ogniku (`light.on`), nigdy w środku postaci. Ogony (`tails`, do 2) z małym LightEmission, żeby było je widać na bieli.
+- 2026-12-23 postac światła v3 (krytyk 3,8): bez przezroczystej kuli wokół rdzenia (skorupka), ciemny brzeg to poświata za
+  płomieniem; w podglądzie ogon = kwadraty `trailStreak`. Limit „5 brył” = 5 unoszących się rzeczy, Neon ≤ 15 części na
+  gracza. Pole `flame` bryły: miejsce PointLight i iskier (latarnia 0,59 studa pod hakiem).
+- 2026-12-23 postac światła v4 (krytyk 3,8): płomień ognika jaśniejszy od tła, 12 części Neon; wstążka znika, gdy bryła leci
+  wzdłuż osi kamery (`LightMotion.across`). Latarnia: przesunięcie ku ciału najwyżej 0,15 studa i pochył 8 stopni
+  (`inward`, `inwardTilt`): z 0,25 / 12 Pielgrzym i Tropiciel dotykali latarni w biegu na skos w lewo i w tył.
+  Garderoba ze światłem patrzy 0,5 studa niżej.
+- 2026-12-23 postac światła v5 (krytyk: „łokieć” w biegu): oś ognika = wypadkowa orbity i biegu (`reach`, `lift` w
+  `LightMotion.axis`), wstążka w tej samej osi (bieg i postój do ok. 10–15 stopni), przy załamaniu od 25 stopni gaśnie. Rusza i hamuje
+  miękko (`LightMotion.settle`). Widziany od końca z wysokości postaci płomień wstaje (`RISE`), stąd oś zależy od kamery widza.
+- **Wstęgi aur (2026-12-23)**: nowe pole `ribbons` w `Data/CosmeticStyles`: pasma pełznące po ziemi i owijające się do kolan.
+  Jeden ruch w `Logic/RibbonMotion` dla świata (`Util/RibbonLook`: płaskie `Beam`), garderoby (`Vfx/PreviewRibbons`:
+  miękkie pociągnięcia z `glow`, bo viewport nie rysuje `Beam`) i renderów (`tools/postac/aury`). Rusza
+  `RibbonController`: 10 najbliższych postaci do 90 studów, 4 na telefonie i przy niskiej jakości.
+- Aura Cienia (`aura_shadow`): trzy wstęgi dymu #1E1430 z przerywanym zewnętrznym brzegiem #7A3AB0; zacisk co 4 s
+  (zamyka 0,4 s, puszcza 2 s, średnica o 30% mniejsza). Wstęga = dwie połowy od środka, każda 2 `Beam` (dym, brzeg):
+  razem 12 zamiast 30. Bez dymu i wiru na postaci, bez światła.
+- Nowe tekstury `shadowBody` i `shadowRim` (512×128): z wgranych żadna nie ma postrzępionego końca ani brzegu z jednej
+  strony (`trailSoft` to równe rozmycie, `trailStreak` włosowe kreski, `beamPoison` ma bąble, `beamHoly` równe pasy).
+  Do wgrania rysuje się `trailSoft` (`stand`), szerzej, fiolet pod ciemnym.
+- 2026-12-23 postac Złota Aura: płatki folii zamiast brokatu. Tekstura `foil` jest malowana własnym kolorem (`VfxTextures.painted`),
+  barwi ją tylko kolor błysku; błysk jest w klatkach, na 1-2 fałdach (≤ 1/4 powierzchni, 0,16-0,21 s), a nie na całym płatku.
+  4 pół-obroty na życie cząsteczki (`oneShot`); garderoba (`foilOne`) przygasa między błyskami (`PAINTED_REST`), zapas
+  `iceShard` jaśnieje do połowy (`PLAIN_FLASH`).
+  Nowe pola warstwy: `shift, hold, vary, turns, influence, keep, even`; światło aury `feet` = przy ziemi.
+- `ParticleEmitter.Drag` = spadek prędkości o połowę: podgląd liczy teraz tak samo (dotyczy też aur z `drag`).
+- 2026-12-23 postac scalenie świateł i aur (R08, R09, właściciel: 100): światła są wydane (bez `hidden`). Ceny: Ogniki 400 (z
+  prostych części, próg wejścia), Latarnia 500 (jedna bryła, jak tania aura), Wieniec 600 (5 świec, podmuch), Nów 650 (jak
+  droższa aura), Sfera 800 (4 bryły z osobnym ruchem, najrzadsza). Światło z modelem wchodzi do sprzedaży samo, gdy model
+  jest w `Assets.CosmeticLights`; do tego czasu `wiki = false` i bez `weekly` (oferta tygodnia i wiki nie widzą modeli).
+- 2026-12-23 postac Złota Aura: płatki rodzą się na elipsie (nowe pole warstwy `deep` = promień przód–tył): 2,5 na boki, 0,7 w
+  głąb, 0,8 za środkiem. Z podpowiedzi krytyka (koło 2,1 cofnięte o 1,0) przód koła wychodził 1,1 studa przed pierś i twarz.
+- 2026-12-23 postac Aura Cienia: plama pod nogami żyje 7 s (4 naraz, krycie jednej 0,45) i ma `keep`: łączna ciemność
+  0,64–0,72 zamiast skoków 0,38–0,92, a na niskiej jakości 0–0,9.
