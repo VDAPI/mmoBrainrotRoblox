@@ -19,6 +19,9 @@ export type Lids = { L: { number }, R: { number } }
 export type Grounded = { chain: { string }, tip: { number }, floor: number }
 export type Rig = {
 	kind: string, -- "quad" | "owl" | "dragon" | "frog" | "wisp"
+	-- D1 (2026-12-22): how many times the imported model's size the pet stands in the game (Util/CosmeticLook builds it
+	-- so, attribute PetScale). Every length of this table (`ground`, MOTION.wispBob) is the model's own, at scale 1.
+	scale: number,
 	style: string?, -- quad: Data/QuadStyles
 	map: QuadRigs.Rig?, -- quad: the bone roles
 	sit: { [string]: number }?, -- quad: QuadPose controls of the sit (added with the sit's weight)
@@ -127,6 +130,7 @@ local QUAD_BLINK = rad(125)
 local RIGS: { [string]: Rig } = {
 	pet_fox = {
 		kind = "quad",
+		scale = 1.5,
 		style = "canine",
 		map = quadMap(),
 		sit = sitPose({ 30, 7, -8, -16, -17 }, { 52, 49, 46, 42, 40 }, 32, -35),
@@ -137,6 +141,7 @@ local RIGS: { [string]: Rig } = {
 	},
 	pet_snowfox = {
 		kind = "quad",
+		scale = 1.5,
 		style = "canine",
 		map = quadMap(),
 		sit = sitPose({ 32, 7, -9, -16, -17 }, { 53, 49, 46, 42, 39 }, 34, -35),
@@ -147,6 +152,7 @@ local RIGS: { [string]: Rig } = {
 	},
 	pet_hound = {
 		kind = "quad",
+		scale = 1.5,
 		style = "canine",
 		map = quadMap(),
 		sit = sitPose({ -54, -15, -4, -2, -2 }, { 19, 30, 30, 27, 25 }, 45, -35),
@@ -157,6 +163,7 @@ local RIGS: { [string]: Rig } = {
 	},
 	pet_cat = {
 		kind = "quad",
+		scale = 1.4,
 		style = "canine",
 		map = quadMap(),
 		sit = sitPose({ -16, -36, -60, -66, -63 }, { 61, 40, 30, 21, 18 }, 52, -33),
@@ -165,10 +172,11 @@ local RIGS: { [string]: Rig } = {
 		lids = lids(0.972, 0.234),
 		blink = QUAD_BLINK,
 	},
-	pet_owl = { kind = "owl", lids = lids(0.99, 0.139), blink = QUAD_BLINK },
-	pet_dragon = { kind = "dragon", lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+	pet_owl = { kind = "owl", scale = 1.5, lids = lids(0.99, 0.139), blink = QUAD_BLINK },
+	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
 	pet_frog = {
 		kind = "frog",
+		scale = 1.2,
 		lids = lids(0.671, 0.741),
 		blink = QUAD_BLINK,
 		ground = {
@@ -178,7 +186,14 @@ local RIGS: { [string]: Rig } = {
 			{ chain = { "ArmR", "ForeR", "HandR" }, tip = { 0, -0.012, -0.098 }, floor = 0.02 },
 		},
 	},
-	pet_wisp = { kind = "wisp", lids = lids(0.972, 0.234), blink = QUAD_BLINK, transparency = 0.12, sparkle = true },
+	pet_wisp = {
+		kind = "wisp",
+		scale = 1.5,
+		lids = lids(0.972, 0.234),
+		blink = QUAD_BLINK,
+		transparency = 0.12,
+		sparkle = true,
+	},
 }
 
 -- A glowing pet (the look's `glow`): its light and (`sparkle`) its sparkles, at `at` of its height above the feet.
@@ -217,7 +232,7 @@ PetRigs.MOTION = table.freeze({
 	frogReach = rad(35), -- and reaching ahead for the landing
 	croakEvery = { 3.5, 7 },
 	-- wisp
-	wispBob = 0.06, -- studs
+	wispBob = 0.06, -- studs (at scale 1)
 	moteSpeed = { 1.3, -0.95, 1.7 }, -- radians per second of each crystal round the body
 })
 

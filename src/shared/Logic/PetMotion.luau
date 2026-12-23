@@ -41,6 +41,7 @@ export type Instance = {
 	seed: number,
 	quad: QuadMotion.Instance?,
 	skel: QuadPose.Skeleton?,
+	scale: number, -- the bones' scale against the lengths of Data/PetRigs (the model's own)
 	unit: number, -- the pet's size: the hind hip's height (quad), the hind leg's reach (frog), the body's height
 	sit: number, -- 0..1 (quad)
 	nextBlink: number,
@@ -218,6 +219,8 @@ local function keepOffGround(inst: Instance, out: QuadPose.Posed)
 	end
 	for _, g in ground do
 		local chain = g.chain
+		local floor = g.floor * inst.scale
+		local reach: Vec = { g.tip[1] * inst.scale, g.tip[2] * inst.scale, g.tip[3] * inst.scale }
 		local top = chain[1]
 		if not inst.bones[top] or not inst.bones[chain[#chain]] then
 			continue
@@ -225,7 +228,7 @@ local function keepOffGround(inst: Instance, out: QuadPose.Posed)
 		for _ = 1, 3 do
 			local memo: Placed = {}
 			local pivot, w0 = place(inst, out, top, memo)
-			local low, lowY = nil :: Vec?, g.floor
+			local low, lowY = nil :: Vec?, floor
 			for i = 2, #chain do
 				local at = place(inst, out, chain[i], memo)
 				if at[2] < lowY then
@@ -233,7 +236,7 @@ local function keepOffGround(inst: Instance, out: QuadPose.Posed)
 				end
 			end
 			local last, lw = place(inst, out, chain[#chain], memo)
-			local d = apply(lw, g.tip)
+			local d = apply(lw, reach)
 			local tip = { last[1] + d[1], last[2] + d[2], last[3] + d[3] }
 			if tip[2] < lowY then
 				low, lowY = tip, tip[2]
@@ -249,7 +252,7 @@ local function keepOffGround(inst: Instance, out: QuadPose.Posed)
 				break
 			end
 			local from = math.asin(math.clamp(v[2] / r, -1, 1))
-			local to = math.asin(math.clamp((g.floor - pivot[2]) / r, -1, 1))
+			local to = math.asin(math.clamp((floor - pivot[2]) / r, -1, 1))
 			-- the turn in model axes on the top bone's own: world' = R * world, so local' = parent^-1 * R * world
 			local bone = inst.bones[top]
 			local p = bone.parent
@@ -503,7 +506,7 @@ local function wispStep(inst: Instance, input: Input): QuadPose.Posed
 		out,
 		"Body",
 		mul(rz(math.rad(5) * math.sin(t * 1.3)), rx(-math.rad(18) * mv + math.rad(4) * math.sin(t * 1.7))),
-		{ 0, M.wispBob * math.sin(t * 2.1), 0 }
+		{ 0, M.wispBob * inst.scale * math.sin(t * 2.1), 0 }
 	)
 	put(inst, out, "Crown", rx(math.rad(4) * math.sin(t * 2.6)))
 	-- the flames flicker, the tip most, and stream back on the move
@@ -547,8 +550,9 @@ local NEEDS: { [string]: { string } } = {
 }
 
 -- The motion of pet model `model` on its bones (rest turns and positions in the root's space, feet at y = 0), nil
--- when Data/PetRigs has no rig for it or a bone it needs is missing.
-function PetMotion.new(bones: { [string]: QuadPose.Bone }, model: string, seed: number): Instance?
+-- when Data/PetRigs has no rig for it or a bone it needs is missing. `scale`: how many times the model's own size the
+-- bones were read at (the attribute PetScale; default 1).
+function PetMotion.new(bones: { [string]: QuadPose.Bone }, model: string, seed: number, scale: number?): Instance?
 	local rig = PetRigs.get(model)
 	if not rig then
 		return nil
@@ -560,6 +564,7 @@ function PetMotion.new(bones: { [string]: QuadPose.Bone }, model: string, seed: 
 		seed = seed % 1000,
 		quad = nil,
 		skel = nil,
+		scale = scale or 1,
 		unit = 1,
 		sit = 0,
 		nextBlink = 0,
@@ -625,6 +630,14 @@ function PetMotion.step(inst: Instance, input: Input): QuadPose.Posed
 	end
 	inst.lastNow = input.now
 	return out
+end
+
+-- Where a bone's joint is (the pet root's space) in a frame `posed` by step, nil for a bone it has not.
+function PetMotion.jointAt(inst: Instance, posed: QuadPose.Posed, name: string): Vec?
+	if not inst.bones[name] then
+		return nil
+	end
+	return (place(inst, posed, name, {}))
 end
 
 -- Whether the motion lifts the pet off the ground itself (it flies: the client hovers it).
