@@ -29,16 +29,17 @@ PATHS = {   # polylines with their half width (gravel); bends only, never two pa
     'v2': [([(0, -20), (-0.4, -13), (0, -5)], 2.4), ([(-6, 3.5), (-13, 2.2), (-21, 3.4), (-27, 6.5)], 1.5)],
 }
 PLAZA = {'v1': (0, 1.5, 5.6), 'v2': (0, 2.0, 7.0)}
+PATHS['v3'], PLAZA['v3'] = PATHS['v1'], PLAZA['v1']
 
 
 def layout(ver):
-    rng = random.Random(18 if ver == 'v1' else 28)
+    rng = random.Random(28 if ver == 'v2' else 18)
     px, py, pr = PLAZA[ver]
-    big = [('aniol', px, py, 0.0, 1.0), ('krypta' if ver == 'v1' else 'kolumbarium', -28.0, 12.2 if ver == 'v1' else 12.6, 0.0, 1.0)]
-    yews = [(31.2, 14.6), (31.4, -14.8), (-14.5, 15.4), (-31.6, -15.2)] if ver == 'v1' else [(31.0, 14.8), (31.2, -14.4), (-13.0, 15.6), (-31.4, -14.8)]
+    big = [('aniol', px, py, 0.0, 1.0), ('krypta' if ver != 'v2' else 'kolumbarium', -28.0, 12.2 if ver != 'v2' else 12.6, 0.0, 1.0)]
+    yews = [(31.2, 14.6), (31.4, -14.8), (-14.5, 15.4), (-31.6, -15.2)] if ver != 'v2' else [(31.0, 14.8), (31.2, -14.4), (-13.0, 15.6), (-31.4, -14.8)]
     big += [('cis', x, y, rng.uniform(0, 360), rng.uniform(0.9, 1.1)) for x, y in yews]
     cand = []
-    if ver == 'v1':
+    if ver != 'v2':
         for r, y in enumerate((-14.6, -9.2, -3.8, 1.6, 7.2, 13.4)):
             for s in (-1, 1):
                 for k in range(7):
@@ -60,9 +61,15 @@ def layout(ver):
             continue
         if any(math.dist(c, (g[1], g[2])) < 3.2 for g in graves):
             continue
-        k = rng.choice([v for v in 'aabbccddee' if v != last])
+        k = rng.choice([v for v in ('aaabbcccdddee' if ver == 'v3' else 'aabbccddee') if v != last])
         last = k
         graves.append(('grob_' + k, x, y, yaw, 1.0))
+    if ver == 'v3':       # empty places in the rows, never two side by side
+        gone = []
+        for g in rng.sample(graves, len(graves)):
+            if len(gone) < len(graves) - 50 and all(math.dist(g[1:3], h[1:3]) > 5.8 for h in gone):
+                gone.append(g)
+        graves = [g for g in graves if g not in gone]
     return walls() + big + graves
 
 
@@ -109,3 +116,4 @@ if __name__ == '__main__':
     else:
         check('v1')
         check('v2')
+        check('v3')

@@ -1,4 +1,4 @@
-"""miasto.cmentarz (R18): the old graveyard by the cathedral (city.cemetery, 72 x 40), two versions, one GLB per piece.
+"""miasto.cmentarz (R18): the old graveyard by the cathedral (city.cemetery, 72 x 40), three versions, one GLB per piece.
 
     python3 build.py export [v1|v2]                  -> v1_*.glb, v2_*.glb, budzet.txt
     python3 build.py render v1 <shots> [samples] [pct] -> v1_<shot>.png (Cycles, scene.py)
@@ -7,6 +7,8 @@ v1  "Pod okiem kruka": shingled lych gate, ashlar wall with a slate saddle, a cr
     graves, a raven keeping watch.
 v2  "Ogród pamięci": rose-grown stone arch, wall with urn niches on its inner face, an open columbarium hall in the
     crypt's place, garden graves, a resting stag.
+v3  v1 with v2's niched wall: older, dirtier stone, streaks instead of moss, a round-arched crypt with its door open on
+    candlelight, at most six meshes per grave, lights on three of the five.
 
 The owner wants no cross and no sign of faith: joints of neighbouring courses never line up (checked in seam()), bars
 end AT their rails instead of passing them, windows have no glazing bars, niches of two rows stand staggered.
@@ -44,11 +46,17 @@ kit.MATS.update({
 })
 ALIAS = {'mech2': 'trawa', 'listwy': 'dach', 'deski2': 'drewno2'}
 LIGHTS = []
+STONE3 = {      # v3: the same stone, older and dirtier; k_cokol is the streaks' colour too (no extra mesh)
+    'k_cokol': ('3A3732', 'Slate', 0.97), 'k_dark': ('504D47', 'Slate', 0.95), 'k_mid': ('6F6B63', 'Slate', 0.93), 'k_light': ('827D72', 'Slate', 0.93),
+    'fuga': ('35332F', 'Slate', 0.97), 'blask': ('9A5520', 'Neon', 0.8),
+}
+SWAP = {}       # material merges of the piece being built (v3 graves)
 
 
 class Geo(kit.Geo):
     def poly(self, key, pts):
-        super().poly(ALIAS.get(key, key), pts)
+        key = ALIAS.get(key, key)
+        super().poly(SWAP.get(key, key), pts)
 
 
 def light(g, p, r=1.0):
@@ -207,9 +215,11 @@ def masonry(g, o, u, courses, rng, span, tones=(None, None), ext=(1, 1), holes=(
                       za + gap / 2, zb - gap / 2, oo, 0.03 if lite else ch, e0, e1, rng=rng, lite=lite)
 
 
-def pillar(g, rng, x0, x1, y0, y1, zs):
-    """Square pier: each course two stones, split across X or Y in turn; no joint runs on into the next course."""
+def pillar(g, rng, x0, x1, y0, y1, zs, wet=None):
+    """Square pier: each course two stones, split across X or Y in turn; no joint runs on into the next course.
+    wet (a generator): the course under the cap is soaked dark and runs out in tongues that lie on the stones below."""
     box(g, 'fuga', x0 + 0.07, x1 - 0.07, y0 + 0.07, y1 - 0.07, zs[0], zs[-1], skip=('-z', '+z'))
+    last = len(zs) - 2
     for i, (a, b) in enumerate(zip(zs, zs[1:])):
         d = rng.uniform(-0.03, 0.03)
         a, b = a + 0.035, b - 0.035
@@ -221,11 +231,25 @@ def pillar(g, rng, x0, x1, y0, y1, zs):
             cells = ((x0 - d, x1 + d, y0 - d, ym - 0.03, ('+y',)), (x0 - d, x1 + d, ym + 0.03, y1 + d, ('-y',)))
         for c in cells:
             ch = 0.05
-            hexa(g, shade(rng, a, zs[0], zs[-1]),
+            key = shade(rng, a, zs[0], zs[-1])
+            if wet and i >= last - 2:
+                key = 'k_dark' if i == last else ('k_mid' if key == 'k_dark' else key)
+            hexa(g, key,
                  [(c[0], c[2], a), (c[1], c[2], a), (c[1], c[3], a), (c[0], c[3], a)],
                  [(c[0] + ch * ('-x' not in c[4]), c[2] + ch * ('-y' not in c[4]), b), (c[1] - ch * ('+x' not in c[4]), c[2] + ch * ('-y' not in c[4]), b),
                   (c[1] - ch * ('+x' not in c[4]), c[3] - ch * ('+y' not in c[4]), b), (c[0] + ch * ('-x' not in c[4]), c[3] - ch * ('+y' not in c[4]), b)],
                  skip=('b',) + tuple({'-y': 's0', '+x': 's1', '+y': 's2', '-x': 's3'}[s] for s in c[4]))
+        if wet and last - 2 <= i < last:
+            h = b - a
+            for (ox, oy), u, hw in ((((x0 + x1) / 2, y0 - d), (1, 0), (x1 - x0) / 2), ((x1 + d, (y0 + y1) / 2), (0, 1), (y1 - y0) / 2),
+                                    (((x0 + x1) / 2, y1 + d), (-1, 0), (x1 - x0) / 2), ((x0 - d, (y0 + y1) / 2), (0, -1), (y1 - y0) / 2)):
+                spots = ((-0.5, 0.95), (0.45, wet.uniform(0.5, 0.75))) if i == last - 1 else ((-0.5, wet.uniform(0.4, 0.8)),)
+                for t, l in spots if wet.random() < 0.6 else [(-t, l) for t, l in spots][::-1]:
+                    w, m = hw * (0.34 if i == last - 1 else 0.2) * wet.uniform(0.85, 1.15), wet.uniform(0.5, 0.75)
+                    k = wet.uniform(-0.05, 0.05)
+                    P = lambda q, z: (ox + u[0] * q - u[1] * (0.05 * (z - a) / h - 0.014), oy + u[1] * q + u[0] * (0.05 * (z - a) / h - 0.014), z)
+                    zb = b - h * l
+                    g.poly('k_dark', [P(hw * t - w * m + k, zb + 0.06), P(hw * t + w * m * 0.8 + k, zb), P(hw * t + w, b), P(hw * t - w, b)])
 
 
 def shingles(g, rng, P, rows, cols, k1, k2, lip=0.13, drop=0.07):
@@ -322,6 +346,37 @@ def moss(g, rng, o, u, s, z, w, h, off):
     face_poly(g, 'mech', o, u, pts, off)
 
 
+def damp(g, rng, o, u, s0, s1, z, h, off, n=3, key='k_dark'):
+    """Dark run-off under a cap or a coping: one stain, wide at the top, running out in n blunt tongues of uneven
+    length (3n - 1 triangles). Its tone is the dark stone's, so it fades out where it meets a dark stone."""
+    w = (s1 - s0) / n
+    pts = [(s1, z), (s0, z)]
+    for k in range(n):
+        a = s0 + w * k
+        l = h * (rng.uniform(0.4, 0.6) if k % 2 else rng.uniform(0.8, 1.0))
+        c = a + w * rng.uniform(0.42, 0.58)
+        t = w * rng.uniform(0.18, 0.3)
+        pts += [(c - t, z - l * rng.uniform(0.85, 0.95)), (c + t * 0.8, z - l)]
+        if k < n - 1:
+            pts.append((a + w * rng.uniform(0.95, 1.05), z - h * rng.uniform(0.12, 0.3)))
+    face_poly(g, key, o, u, pts, off)
+
+
+def low_moss(g, rng, o, u, s0, s1, z, h, off):
+    """Low ragged moss along a foot: a few uneven humps, never a half disc."""
+    top = [(s0 + (s1 - s0) * t, z + h * k) for t, k in ((0.12, 0.55), (0.3, 0.3), (0.52, 1.0), (0.7, 0.4), (0.86, 0.6))]
+    face_poly(g, 'mech', o, u, [(s0, z), (s1, z)] + top[::-1], off)
+
+
+def half_lathe(g, key, c, prof, n=3, a0=-10, a1=190):
+    """The front half (+Y) of a turned shape standing in a niche: its back is never seen."""
+    P = lambda r, z, k: (c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * k / n)), z)
+    for (r, z), (r2, z2) in zip(prof, prof[1:]):
+        for k in range(n):
+            q = [P(r, z, k), P(r, z, k + 1), P(r2, z2, k + 1), P(r2, z2, k)]
+            g.poly(key, q if r2 else q[:3])
+
+
 def creeper(g, rng, o, u, mats, off, leaves=20, key='mech', flower=None, nf=0):
     """Ragged mats of leaves on a face, loose leaves (and roses) standing off them."""
     n = (u[1], -u[0])
@@ -354,7 +409,7 @@ W_COURSES = [0.42, 1.18, 1.95]
 W_END = (((1.2, 0.8), 'k_mid'), ((0.7, 1.5), 'k_light'))     # half blocks at the left / right end, tone (both ends alike)
 
 
-def wall_face(g, rng, side, cuts, lite=False):
+def wall_face(g, rng, side, cuts, lite=False, flat=False):
     o, u = ((0.0, side * WT), (1.0, 0.0) if side < 0 else (-1.0, 0.0))
     face_poly(g, 'fuga', o, u, [(-WL, 0.35), (WL, 0.35), (WL, 1.97), (-WL, 1.97)])
     q = [(-WL, side * (WT + 0.26), -0.6), (WL, side * (WT + 0.26), -0.6), (WL, side * (WT + 0.18), 0.3), (-WL, side * (WT + 0.18), 0.3)]
@@ -375,7 +430,7 @@ def wall_face(g, rng, side, cuts, lite=False):
                 s0, s1, e0, e1 = -s1, -s0, end1, end0
             else:
                 e0, e1 = end0, end1
-            block(g, kk, o, u, s0, s1, W_COURSES[ci] + 0.03, W_COURSES[ci + 1] - 0.03, 0.1 if end0 or end1 else rng.uniform(0.08, 0.14),
+            block(g, kk, o, u, s0, s1, W_COURSES[ci] + 0.03, W_COURSES[ci + 1] - 0.03, 0.1 if end0 or end1 or flat else rng.uniform(0.08, 0.14),
                   0.05, 0 if e0 else None, 0 if e1 else None, rng=rng, lite=lite and not end0 and not end1)
 
 
@@ -450,31 +505,33 @@ def grille(g, hinge, ang, w, h0, h1, n=6, flip=1):
 PX0, PX1 = 3.2, 6.4
 
 
-def gate_piers(g, rng, top):
+def gate_piers(g, rng, top, old=False):
     for s in (-1, 1):
         x0, x1 = sorted((s * PX0, s * PX1))
         hexa(g, 'k_cokol', [(x0 - 0.12, -1.42, -0.6), (x1 + 0.12, -1.42, -0.6), (x1 + 0.12, 1.42, -0.6), (x0 - 0.12, 1.42, -0.6)],
              [(x0 - 0.05, -1.32, 0.9), (x1 + 0.05, -1.32, 0.9), (x1 + 0.05, 1.32, 0.9), (x0 - 0.05, 1.32, 0.9)], skip=('b',))
-        pillar(g, rng, x0 + 0.06, x1 - 0.06, -1.15, 1.15, [0.9, 2.05, 3.1, 4.25, 5.3, 6.4, top])
+        pillar(g, rng, x0 + 0.06, x1 - 0.06, -1.15, 1.15, [0.9, 2.05, 3.1, 4.25, 5.3, 6.4, top], random.Random(30 + s) if old else None)
         c = (x0 + 0.0, x1 - 0.0)
         hexa(g, 'k_light', [(c[0] - 0.02, -1.25, top), (c[1] + 0.02, -1.25, top), (c[1] + 0.02, 1.25, top), (c[0] - 0.02, 1.25, top)],
              [(c[0] - 0.12, -1.4, top + 0.25), (c[1] + 0.12, -1.4, top + 0.25), (c[1] + 0.12, 1.4, top + 0.25), (c[0] - 0.12, 1.4, top + 0.25)], skip=())
-        moss(g, rng, ((x0 + x1) / 2, -1.15), (1, 0), -0.5 * s, 0.88, 0.8, 0.7, 0.05)
+        if not old:
+            moss(g, rng, ((x0 + x1) / 2, -1.15), (1, 0), -0.5 * s, 0.88, 0.8, 0.7, 0.05)
 
 
-def brama_v1():
+def brama_v1(old=False):
     g, rng = Geo('cme'), random.Random(183)
     LIGHTS.clear()
     top = 7.3
-    gate_piers(g, rng, top)
+    gate_piers(g, rng, top, old)
     zc = top + 0.25
+    ty = 1.0 if old else 1.9       # v3: the ties end inside the plates, no beam end crosses a post
     # timber frame on the piers' inner halves: four posts, plates along the wall, knee braces
     for sx in (-1, 1):
         for sy in (-1, 1):
             obox(g, 'drewno', (sx * 3.85, sy * 0.8), (1, 0), 0.24, 0.24, zc, 9.3, skip=('b', 't'), top_scale=0.94)
             q = [(sx * 3.62, 8.15), (sx * 3.62, 8.6), (sx * 2.75, 9.32), (sx * 2.2, 9.32)]
             loft(g, 'drewno2', [[(x, sy * 0.8 + d, z) for x, z in q] for d in (-0.13, 0.13)])
-        box(g, 'drewno', sx * 3.85 - 0.2, sx * 3.85 + 0.2, -1.9, 1.9, 9.22, 9.62)      # tie under the gable
+        box(g, 'drewno', sx * 3.85 - 0.2, sx * 3.85 + 0.2, -ty, ty, 9.22, 9.62)      # tie under the gable
     for sy in (-1, 1):
         box(g, 'drewno', -4.55, 4.55, sy * 0.8 - 0.26, sy * 0.8 + 0.26, 9.3, 9.75, skip=())
     # shingled saddle roof, its ridge sagging with age
@@ -484,7 +541,7 @@ def brama_v1():
         def P(t, r, sy=sy):
             kick = 0.35 * (1 - r) ** 3
             return (-hx + 2 * hx * t, sy * hy * (1 - r) + sy * kick * 0.5, ze + (zr - ze) * r + kick * 0.7 + sag(t) * r)
-        shingles(g, rng, P, 6, 8, 'gont', 'gont2', lip=0.14, drop=0.16)
+        shingles(g, rng, P, 6, 7 if old else 8, 'gont', 'gont2', lip=0.14, drop=0.16)
         n = 5
         for k in range(n):      # boarded underside
             q = [P(k / n, 0), P(k / n, 1), P((k + 1) / n, 1), P((k + 1) / n, 0)]
@@ -531,7 +588,7 @@ def hourglass(g, c, y, s=1.0):
     lathe2('zloto', [(0.42, -0.72), (0.38, -0.42), (0.0, -0.2)], 8)
 
 
-def krypta_v1():
+def krypta_v1(old=False):
     g, rng = Geo('cme'), random.Random(184)
     LIGHTS.clear()
     HX, Y0, Y1, Z0, ZE = 3.7, -3.0, 4.3, 0.7, 6.0
@@ -552,7 +609,8 @@ def krypta_v1():
     back = [(-HX, 0.6), (HX, 0.6), (HX, gz(HX)), (0, gz(0) - 0.1), (-HX, gz(HX))]
     face_poly(g, 'fuga', (0, Y1), (-1, 0), back)
     # front core with the portal's hole
-    OP = lancet(1.45, 4.0, 5.9, 4)
+    ZS = 4.3 if old else 4.0       # v3: round arches, so that it does not read as a chapel
+    OP = arch(1.45, ZS, 5.75, 8) if old else lancet(1.45, 4.0, 5.9, 4)
     lift = 0.55      # the front gable stands over the roof
     edge = lambda z: min(HX, (ridge + lift - z) / slope)
     for i in range(len(OP) // 2):
@@ -560,7 +618,7 @@ def krypta_v1():
         for s in (-1, 1):
             flat_xz(g, 'fuga', [(s * xa, za), (s * HX, za), (s * HX, zb), (s * xb, zb)], Y0)
     for s in (-1, 1):
-        flat_xz(g, 'fuga', [(s * 1.45, 0.7), (s * HX, 0.7), (s * HX, 4.0), (s * 1.45, 4.0)], Y0)
+        flat_xz(g, 'fuga', [(s * 1.45, 0.7), (s * HX, 0.7), (s * HX, ZS), (s * 1.45, ZS)], Y0)
     zt = OP[len(OP) // 2][1]
     zk = ridge + lift - HX * slope
     flat_xz(g, 'fuga', [(-HX, zt), (HX, zt), (HX, 5.97), (-HX, 5.97)], Y0)
@@ -576,8 +634,8 @@ def krypta_v1():
         t = (tone[1], tone[2]) if s > 0 else (tone[3], tone[0])
         masonry(g, o, u, cs, rng, lambda a, b: (0, L), t, holes=[(w - 0.72, w + 0.72, 1.8, 5.05) for w in WX], b=(1.6, 2.6), fid=f'krypta bok{s}', lite=True)
         for w in WX:       # lancets: warm light, a stone frame, no bars
-            inn, out = lancet(0.4, 3.9, 4.75, 2), lancet(0.72, 3.9, 5.2, 2)
-            inn, out = [(0.4, 2.2)] + inn + [(-0.4, 2.2)], [(0.72, 2.0)] + out + [(-0.72, 2.0)]
+            inn, out = (arch(0.45, 4.1, 4.55, 6), arch(0.77, 4.1, 4.87, 6)) if old else (lancet(0.4, 3.9, 4.75, 2), lancet(0.72, 3.9, 5.2, 2))
+            inn, out = [(inn[0][0], 2.2)] + inn + [(inn[-1][0], 2.2)], [(out[0][0], 2.0)] + out + [(out[-1][0], 2.0)]
             oo = (o[0] + u[0] * w, o[1] + u[1] * w)
             face_poly(g, 'ogien', oo, u, inn, 0.02)
             for a, b, c, d in zip(inn, inn[1:], out[1:], out):
@@ -604,7 +662,7 @@ def krypta_v1():
             holes=[(HX - 1.95, HX + 1.95, 0.6, 4.9), (HX - 1.35, HX + 1.35, 4.9, 6.0), (HX - 1.35, HX + 1.35, 7.0, 9.75)], b=(1.4, 2.1), fid='krypta przod')
     # portal: jambs and voussoirs of pale stone, set forward
     OI, OO = [(1.45, 0.72)] + OP + [(-1.45, 0.72)], None
-    outer = lancet(2.0, 4.0, 6.6, 4)
+    outer = arch(2.0, ZS, 6.35, 8) if old else lancet(2.0, 4.0, 6.6, 4)
     OO = [(2.0, 0.72)] + outer + [(-2.0, 0.72)]
     m = len(OI)
     for i in range(m - 1):
@@ -622,16 +680,26 @@ def krypta_v1():
     # the dark inside, a light burning at its back
     yb = Y0 + 2.9
     dark = [(-1.45, 0.72), (1.45, 0.72)] + OP[0:] 
-    face_poly(g, 'otwor', (0, yb), (1, 0), OI)
+    face_poly(g, 'blask' if old else 'otwor', (0, yb), (1, 0), OI)
     for i in range(m - 1):
         a, b = OI[i], OI[i + 1]
-        g.poly('otwor', [(a[0], Y0 + 0.7, a[1]), (b[0], Y0 + 0.7, b[1]), (b[0], yb, b[1]), (a[0], yb, a[1])])
+        g.poly('blask' if old and i >= m - 4 else 'otwor', [(a[0], Y0 + 0.7, a[1]), (b[0], Y0 + 0.7, b[1]), (b[0], yb, b[1]), (a[0], yb, a[1])])
     g.poly('k_dark', [(-1.45, Y0 - 0.3, 0.73), (1.45, Y0 - 0.3, 0.73), (1.45, yb, 0.73), (-1.45, yb, 0.73)])
-    candle(g, (0.8, yb - 0.5), 0.73, 1.4)
+    if old:         # v3 mirrored: the door hangs on the right, its gap open to whoever comes up the path from the raven
+        g.push(Matrix.Scale(-1, 4, (1, 0, 0)))
+    if old:         # candles on a ledge in the gap of the door, the wall behind and beside them lit
+        box(g, 'k_dark', 0.25, 1.4, yb - 0.75, yb - 0.05, 0.73, 1.75, skip=('-z', '+y', '+x'))
+        for x, y, h, w in ((0.55, 0.35, 0.55, 0.13), (0.88, 0.5, 0.85, 0.15), (1.19, 0.32, 0.4, 0.13)):
+            c = (x, yb - y)
+            lathe(g, 'kwiat2', c, [(w, 1.75), (w * 0.9, 1.75 + h)], 3)
+            lathe(g, 'ogien', c, [(0.05, 1.75 + h), (0.12, 1.95 + h), (0, 2.3 + h)], 3, cap1=False)
+        light(g, (0.88, yb - 1.0, 2.9), 0.2)
+    else:
+        candle(g, (0.8, yb - 0.5), 0.73, 1.4)
     # door leaf, ajar inwards: upright boards, iron only as studs
-    g.push(Matrix.Translation((-1.42, Y0 + 0.62, 0)) @ Matrix.Rotation(math.radians(26), 4, 'Z'))
+    g.push(Matrix.Translation((-1.42, Y0 + 0.62, 0)) @ Matrix.Rotation(math.radians(45 if old else 26), 4, 'Z'))
     half = [(x + 1.42, z) for x, z in OP]
-    ztop = lambda x: max(4.0, min((za + (zb - za) * (x - xa) / (xb - xa)) for (xb, zb), (xa, za) in zip(half, half[1:]) if xa - 1e-6 <= x <= xb + 1e-6))
+    ztop = lambda x: max(ZS, min((za + (zb - za) * (x - xa) / (xb - xa)) for (xb, zb), (xa, za) in zip(half, half[1:]) if xa - 1e-6 <= x <= xb + 1e-6))
     bx = [0.0, 0.52, 1.0, 1.42, 1.88, 2.36, 2.8]
     for k in range(6):
         a, b = bx[k] + 0.02, bx[k + 1] - 0.02
@@ -640,6 +708,8 @@ def krypta_v1():
         loft(g, 'deski' if k % 2 else 'drewno', [[(x, 0.1, z) for x, z in q], [(x, -0.08 - d, z) for x, z in q]])
     lathe(g, 'metal', (2.45, -0.2), [(0.0, 2.75), (0.13, 2.88), (0.0, 3.02)], 6)
     g.pop()
+    if old:
+        g.pop()
     # gable: round niche with the hourglass
     zc = 8.35
     ci = circle(0, zc, 1.02, 10, math.pi / 10)
@@ -698,6 +768,15 @@ def krypta_v1():
     lantern(g, c, 2.55, 1.0)
     for x, y, k in ((-3.35, -4.25, 'kwiat2'), (-4.0, -3.95, 'kwiat')):
         posy(g, rng, k, (x, y), 0.05, 0.5, 3, br=0.2)
+    if old:
+        creeper(g, rng, (HX, Y1), (-1, 0), [(5.9, 2.0, 1.5, 1.5), (5.4, 3.7, 1.1, 1.3), (6.3, 5.0, 0.85, 1.0)], 0.2, leaves=3)
+        creeper(g, rng, (-HX, Y1), (0, -1), [(0.6, 1.7, 0.7, 1.1), (0.45, 3.2, 0.5, 0.9)], 0.2, leaves=2)
+        low_moss(g, rng, (-HX, Y0), (1, 0), 0.1, 1.6, 0.78, 0.3, 0.17)
+        damp(g, rng, (-HX, Y0), (1, 0), 0.2, 0.95, 5.93, 2.7, 0.112, 1)
+        damp(g, rng, (-HX, Y0), (1, 0), 6.4, 7.15, 5.93, 1.6, 0.112, 1)
+        for s in (-1, 1):
+            damp(g, rng, (s * HX, (Y0 + Y1) / 2), (0, s), -3.4, -2.75, 5.93, 1.9, 0.112, 1)
+        return g
     candle(g, (-2.35, -4.0), 0.25, 1.1)
     creeper(g, rng, (HX, Y1), (-1, 0), [(5.9, 2.0, 1.5, 1.5), (5.4, 3.7, 1.1, 1.3), (6.3, 5.0, 0.85, 1.0)], 0.2, leaves=15)
     creeper(g, rng, (-HX, Y1), (0, -1), [(0.6, 1.7, 0.7, 1.1), (0.45, 3.2, 0.5, 0.9)], 0.2, leaves=6)
@@ -785,6 +864,30 @@ SPRUCE = [(-0.1, 0.62), (0.1, 0.62), (0.1, 0.86), (0.6, 0.8), (0.3, 1.24), (0.48
           (-0.36, 1.62), (-0.23, 1.64), (-0.48, 1.22), (-0.3, 1.24), (-0.6, 0.8), (-0.1, 0.86)]
 
 
+def spruce3(g, key, y):
+    """An old leaning spruce: three separate tiers of drooping, torn boughs on a trunk with roots (no Christmas tree)."""
+    P = lambda pts: flat_xz(g, key, [(x + 0.05 * (z - 1.4), z) for x, z in pts], y)
+    Q = lambda pts: flat_xz(g, key, [(x + 0.05 * (z - 1.4), z) for x, z in pts], y + 0.015)      # trunk, behind the boughs
+    Q([(-0.26, 0.4), (-0.02, 0.52), (0.22, 0.38), (0.07, 0.84), (-0.07, 0.84)])
+    for z0, a, b, h in ((0.78, 0.6, 0.5, 0.5), (1.33, 0.38, 0.47, 0.42), (1.8, 0.3, 0.23, 0.64)):
+        P([(-0.06, z0 + h), (-a * 0.5, z0 + h * 0.36), (-a, z0 - 0.07), (-a * 0.5, z0 + 0.05), (-0.12, z0 - 0.02), (b * 0.45, z0 + 0.06),
+           (b, z0 - 0.02), (b * 0.55, z0 + h * 0.36), (0.05, z0 + h)])
+    for z in (1.2, 1.68):
+        Q([(-0.05, z), (0.05, z), (0.05, z + 0.2), (-0.05, z + 0.2)])
+
+
+def grob_v3_c():
+    """Boulder with an old spruce cut into its dressed face, a tone darker than the rock."""
+    g, rng = Geo('cme'), random.Random(3)
+    mound(g, rng, 'trawa', (0, -0.55), 0.95, 1.3, 0.38)
+    boulder(g, rng, 'k_mid', (0, 1.25), [(1.02, -0.3), (1.08, 0.7), (1.0, 1.7), (0.74, 2.5), (0, 2.78)], 10, front=0.82)
+    spruce3(g, 'k_dark', 0.79)
+    posy(g, rng, 'kwiat2', (0.45, 0.35), 0.28, 0.42)
+    posy(g, rng, 'kwiat2', (-0.3, -0.7), 0.32, 0.36, 2)
+    candle(g, (-0.5, 0.35), 0.2, 1.1)
+    return g
+
+
 def grob_v1_c():
     """Boulder with a spruce (jagged, so that it never reads as a face from afar) carved into its dressed face."""
     g, rng = Geo('cme'), random.Random(3)
@@ -832,6 +935,18 @@ def grob_v1_d():
     return g
 
 
+def stela3(g, zt=2.55, hw=0.46):
+    """v3: a hood instead of a flat little roof: steep, its eaves low on both sides and the ends flaring from ridge to
+    eave, so that from the side it is a tapering cap and never the bar of a T."""
+    slab(g, 'drewno2', [(-hw, -0.3), (hw, -0.3), (hw * 0.93, zt - 0.5), (0, zt + 0.32), (-hw * 0.93, zt - 0.5)], -0.13, 0.22, 0.04)
+    for s in (-1, 1):
+        e, m, t = (0.8, zt - 1.2), (0.5, zt - 0.5), (0, zt + 0.42)
+        rings = []
+        for (x, z), d, k in ((e, 0.2, 0.09), (m, 0.12, 0.13), (t, 0.06, 0.17)):
+            rings.append([(s * x, -0.13 - d, z), (s * x, 0.22 + d, z), (s * (x + (k if x else 0)), 0.22 + d, z + k), (s * (x + (k if x else 0)), -0.13 - d, z + k)])
+        loft(g, 'gont', rings, True, False)
+
+
 def stela(g, rng, zt=2.55, hw=0.46):
     """One upright board under a little steep roof. The roof sits on the very top: nothing passes the board."""
     q = [(-hw, -0.3), (hw, -0.3), (hw * 0.93, zt - 0.3), (0, zt + 0.35), (-hw * 0.93, zt - 0.3)]
@@ -842,20 +957,23 @@ def stela(g, rng, zt=2.55, hw=0.46):
         loft(g, 'gont', [[(x, y, z) for x, z in q] for y in (-0.34, 0.4)])
 
 
-def grob_v1_e():
-    """Wooden stela with a roof, a leaf carved into it."""
+def grob_v1_e(old=False):
+    """Wooden stela with a roof, a leaf carved into it (v3: no light, a hood)."""
     g, rng = Geo('cme'), random.Random(5)
     mound(g, rng, 'ziemia', (0, -0.35), 0.92, 1.45, 0.42)
     tilt(g, 1.35, 3, -3)
-    stela(g, rng)
+    stela3(g) if old else stela(g, rng)
     leafp = [(0, 0.95), (0.2, 1.25), (0.24, 1.5), (0.13, 1.75), (0, 1.98), (-0.13, 1.75), (-0.24, 1.5), (-0.2, 1.25)]
     flat_xz(g, 'deski', leafp, -0.14)
-    for s in (-1, 1):
+    for s in (-1, 1) if not old else ():
         flat_xz(g, 'gont', [(s * 0.05, 1.12), (s * 0.14, 1.32), (s * 0.15, 1.5), (s * 0.05, 1.75)], -0.15)
     g.pop()
     for x, r in ((-0.52, 0.34), (0.5, 0.38), (0.0, 0.3)):
         boulder(g, rng, 'k_dark', (x, 1.1 - abs(x) * 0.2), [(r, -0.15), (r * 0.8, 0.22), (0, 0.34)], 5, squash=0.8)
-    candle(g, (0.35, 0.45), 0.3, 1.2)
+    if old:
+        leaf(g, 'mech', (0.4, 0.55, 0.2), (0.15, -0.3, 0.5), 0.12, 0)
+    else:
+        candle(g, (0.35, 0.45), 0.3, 1.2)
     posy(g, rng, 'kwiat2', (-0.4, 0.2), 0.34, 0.42)
     posy(g, rng, 'kwiat3', (0.15, -0.75), 0.36, 0.38)
     return g
@@ -1033,7 +1151,7 @@ def mur_v2():
     return g
 
 
-def wall_face_in(g, rng):
+def wall_face_in(g, rng, half=False):
     o, u = (0.0, WT), (-1.0, 0.0)
     f = [(-WL, WT + 0.26, -0.6), (WL, WT + 0.26, -0.6), (WL, WT + 0.18, 0.3), (-WL, WT + 0.18, 0.3)]
     t = [f[3], f[2], (WL, WT, 0.42), (-WL, WT, 0.42)]
@@ -1053,8 +1171,10 @@ def wall_face_in(g, rng):
         q = [(s * 3.47, WT, 0.42), (s * 3.47, WT + 0.07, 0.42), (s * 3.47, WT + 0.07, 1.95), (s * 3.47, WT, 1.95)]
         g.poly('k_mid', q[::-1] if s > 0 else q)
     for x, k in ((-2.1, 'k_light'), (2.1, 'k_dark')):
-        lathe(g, k, (x, WT - 0.17), [(0.15, 0.62), (0.31, 1.14), (0, 1.5)], 5)
-    lathe(g, 'ogien', (0, WT - 0.15), [(0.15, 0.62), (0.18, 0.95), (0, 1.14)], 4)
+        prof = [(0.15, 0.62), (0.31, 1.14), (0, 1.5)]
+        half_lathe(g, k, (x, WT - 0.17), prof) if half else lathe(g, k, (x, WT - 0.17), prof, 5)
+    prof = [(0.15, 0.62), (0.18, 0.95), (0, 1.14)]
+    half_lathe(g, 'ogien', (0, WT - 0.15), prof) if half else lathe(g, 'ogien', (0, WT - 0.15), prof, 4)
     light(g, (0, WT + 0.4, 1.1), 0.25)
 
 
@@ -1366,11 +1486,52 @@ def grob_v2_e():
     return g
 
 
+# ---------------------------------------------------------------- v3 pieces
+def mur_v3():
+    """v2's wall (urn niches on +Y) with run-off under the coping on both faces."""
+    g, rng = Geo('cme'), random.Random(281)
+    wall_face(g, rng, -1, [[-1.3, 1.5], [-0.35]], True, True)
+    wall_face_in(g, rng, True)
+    coping(g, [-2.1, 2.4])
+    wall_ends(g)
+    r2 = random.Random(3)
+    for a, b, h in ((-3.9, -3.1, 1.2), (-0.7, 0.3, 0.8), (2.3, 3.0, 1.3)):
+        damp(g, r2, (0, -WT), (1, 0), a, b, 1.9, h, 0.112, 1)
+    for a, b, h in ((-4.5, -3.8, 1.2), (-1.35, -0.75, 1.25), (0.7, 1.4, 0.95), (3.7, 4.3, 0.8)):
+        damp(g, r2, (0, WT), (-1, 0), a, b, 1.9, h, 0.112 if abs(a) > 3.5 else 0.082, 1)
+    return g
+
+
+def naroznik_v3():
+    """Corner post: the wall's own courses, a stone cap under a slate pyramid, streaks below the cap."""
+    g, rng = Geo('cme'), random.Random(182)
+    hexa(g, 'k_cokol', [(-1, -1, -0.6), (1, -1, -0.6), (1, 1, -0.6), (-1, 1, -0.6)], [(-0.92, -0.92, 0.42), (0.92, -0.92, 0.42), (0.92, 0.92, 0.42), (-0.92, 0.92, 0.42)], skip=('b',))
+    pillar(g, rng, -0.85, 0.85, -0.85, 0.85, [0.42, 1.18, 1.95, 2.72], random.Random(33))
+    lathe(g, 'k_light', (0, 0), [(1.3, 2.7), (1.42, 2.9)], 4, cap0=True)
+    lathe(g, 'dach', (0, 0), [(1.5, 2.9), (1.5, 3.02), (0, 3.75)], 4, cap0=True)
+    return g
+
+
+def swapped(fn, *args, **swap):
+    def make():
+        SWAP.clear()
+        SWAP.update(swap)
+        try:
+            return fn(*args)
+        finally:
+            SWAP.clear()
+    return make
+
+
 PIECES = {
     'v1': [('brama', brama_v1, 1200), ('mur', mur_v1, 250), ('naroznik', naroznik_v1, 250), ('krypta', krypta_v1, 2200), ('grob_a', grob_v1_a, 220), ('grob_b', grob_v1_b, 220),
            ('grob_c', grob_v1_c, 220), ('grob_d', grob_v1_d, 220), ('grob_e', grob_v1_e, 220), ('aniol', aniol_v1, 1500)],
     'v2': [('brama', brama_v2, 1200), ('mur', mur_v2, 250), ('naroznik', naroznik_v2, 250), ('kolumbarium', kolumbarium_v2, 2200), ('grob_a', grob_v2_a, 220), ('grob_b', grob_v2_b, 220),
            ('grob_c', grob_v2_c, 220), ('grob_d', grob_v2_d, 220), ('grob_e', grob_v2_e, 220), ('aniol', aniol_v2, 1500)],
+    'v3': [('brama', lambda: brama_v1(True), 1200), ('mur', mur_v3, 250), ('naroznik', naroznik_v3, 250), ('krypta', lambda: krypta_v1(True), 2200),
+           ('grob_a', swapped(grob_v1_a, k_light='k_mid', mech='trawa', kwiat2='kwiat'), 220), ('grob_b', grob_v1_b, 220),
+           ('grob_c', swapped(grob_v3_c, mech='trawa'), 220), ('grob_d', swapped(grob_v1_d, k_light='k_mid', metal='k_dark', kwiat2='kwiat'), 220),
+           ('grob_e', swapped(grob_v1_e, True, deski='gont', kwiat3='kwiat2'), 220), ('aniol', aniol_v1, 1500)],
 }
 
 
@@ -1390,6 +1551,9 @@ def seam(objs):
 
 def export(ver):
     lines, bad = [], []
+    base = dict(kit.MATS)
+    if ver == 'v3':
+        kit.MATS.update(STONE3)
     for name, fn, lim in PIECES[ver]:
         reset()
         JOINTS.clear()
@@ -1419,6 +1583,10 @@ def export(ver):
         lines.append(f'{ver}_{name}: {tris} tris (limit {lim}), {len(objs)} meshes, box ' + ' '.join(f'{n} {p:.2f}..{q:.2f}' for n, (p, q) in zip('xyz', ext)) + extra)
         if tris > lim:
             bad.append(f'{ver}_{name}: {tris} > {lim}')
+        if ver == 'v3' and name.startswith('grob') and len(objs) > 6:
+            bad.append(f'{ver}_{name}: {len(objs)} meshes > 6')
+    kit.MATS.clear()
+    kit.MATS.update(base)
     print('\n'.join(lines))
     print('BAD', bad)
     return lines
@@ -1428,7 +1596,7 @@ if __name__ == '__main__':
     args = sys.argv[1:]
     if args[0] == 'export':
         out = []
-        for v in (args[1:] or ['v1', 'v2']):
+        for v in (args[1:] or ['v1', 'v2', 'v3']):
             out += export(v)
         if len(args) == 1:
             with open(os.path.join(HERE, 'budzet.txt'), 'w') as f:

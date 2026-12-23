@@ -238,6 +238,9 @@ SHOTS = {
 }
 
 
+SHOTS['v3'] = {**SHOTS['v1'], '6': ((-9.5, 9.0, 4.4), (3.5, 20, 0.6), 24)}
+
+
 def render(B, ver, shots, samples, pct):
     B.reset()
     rr = random.Random(7)
@@ -295,7 +298,7 @@ def render(B, ver, shots, samples, pct):
         for p, e in lights[name]:       # Roblox bloom stand-in, render only
             lamp('POINT', M @ Vector(p), 130 * e, (1.0, 0.66, 0.36), size=0.3)
     coat, skin = flat('coat', '#1E2A44'), flat('skin', '#B99A80')
-    for (x, y, yaw) in ((1.6, -25.5, 0.3), (*((-14.5, 1.2) if ver == 'v1' else (-21.5, 3.4)), 1.2)):
+    for (x, y, yaw) in ((1.6, -25.5, 0.3), (*((-14.5, 1.2) if ver != 'v2' else (-21.5, 3.4)), 1.2)):
         b = bmesh.new()
         rbox(b, (0, 0, 1.0), (1.5, 0.8, 2.0))
         rbox(b, (0, 0, 2.95), (1.8, 1.0, 1.9))

@@ -58,7 +58,7 @@ def mat(key):
     b.inputs['Roughness'].default_value = rough
     if MATS[key][1] == 'Neon':
         b.inputs['Emission Color'].default_value = srgb(hexc)
-        b.inputs['Emission Strength'].default_value = NEON_STRENGTH
+        b.inputs['Emission Strength'].default_value = 1.0 if key == 'blask' else NEON_STRENGTH      # blask: a lit wall, not a flame
     if key in ('metal', 'zloto'):
         b.inputs['Metallic'].default_value = 0.6
     m.diffuse_color = srgb(hexc)
