@@ -1256,7 +1256,7 @@ local points: { [string]: { Point } } = {
 			radius = 50,
 			sound = s("old lantern creaking in the wind loop (metal, slow)", 0.3, IDS.WAGON_METAL),
 		},
-		{ x = 196, z = 104, radius = 130, sound = BIG_FIRE },
+		{ x = 213, z = 132, radius = 130, sound = BIG_FIRE }, -- the hearth of the giants' hold
 		{
 			x = 22,
 			z = 352,

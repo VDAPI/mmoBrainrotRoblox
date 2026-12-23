@@ -1,0 +1,12 @@
+CO WGRAĆ (przygotowane 2026-12-23, po ocenie właściciela): Twierdza Lodowych Olbrzymów
+
+Import 3D w Studio (jeden plik, siatki połączone po materiale, bez dzielenia):
+  world_giants_hold_01.glb      Twierdza Lodowych Olbrzymów, Sala Tronów (Lodowe Szczyty, Przełęcz Olbrzymów):
+                                dwór bez dachu z megalitów i całych sosen (45-60 studów), palenisko,
+                                kamienny tron, stół i ławy olbrzymów, półka do rzucania głazów ze
+                                schodami i śnieżną rampą, wał z głazów i lodu, turnia z zamarzniętym
+                                wodospadem; 28 150 trójkątów, 42 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar. Zapisać miejsce. Bez pliku stoją wygenerowane trony
+i ogień olbrzymów (w nowym miejscu, na podwórzu); z plikiem znikają. Zadanie skalda "Kamienie tronów"
+prowadzi na podwórze (z plikiem i bez). Od traktu odchodzi krótka droga do bramy.

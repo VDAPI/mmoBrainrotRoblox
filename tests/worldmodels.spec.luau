@@ -46,6 +46,7 @@ local PREPARED: { string } = {
 	-- prepared: dolina-wilkow
 	"ice_wolf_valley",
 	-- prepared: twierdza-olbrzymow
+	"giants_hold",
 	-- prepared: krysztaly-jeziora
 }
 

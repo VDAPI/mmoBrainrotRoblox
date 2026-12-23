@@ -1449,7 +1449,7 @@ describe("Frost Peaks side arcs (S108)", function()
 		local thrones = assert(Quests.Side.get("side_fp_thrones"))
 		local t = SideQuests.newEntry(thrones)
 		expect(#SideQuests.advance(t, thrones, "reach", { map = "frostpeak", x = 100, z = -32 }, rng)).toBe(0)
-		expect(#SideQuests.advance(t, thrones, "reach", { map = "frostpeak", x = 196, z = 110 }, rng)).toBe(1)
+		expect(#SideQuests.advance(t, thrones, "reach", { map = "frostpeak", x = 220, z = 84 }, rng)).toBe(1)
 		-- side_fp_stampede: mammoths of the lake do not count, those of the tundra do
 		local stampede = assert(Quests.Side.get("side_fp_stampede"))
 		local m = SideQuests.newEntry(stampede)

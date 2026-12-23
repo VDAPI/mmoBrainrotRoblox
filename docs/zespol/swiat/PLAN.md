@@ -349,6 +349,10 @@ piętrami (`solid_boxes` w `tools/kit/world_models.py`), chodzenie sprawdza `tes
   Skała Wycia, obóz traperów i półka panter zostają; nowe miejsce `iceWolfValley` z kręgiem 90, półka wycięta w zboczu.
   Śnieżna rampa, lodowy most i dno rozpadliny do przejścia; grupy i węzły doliny wylosowane na nowo, kontrakty
   przeliczone.
+* Twierdza Lodowych Olbrzymów (`world_giants_hold_01`, (222, 106) rot 0, obóz `frostpeak_pass`): zastępuje Salę Tronów
+  (`giantsFire`, trony, kamienie runiczne, kości); miejsce `thrones` to teraz podwórze (220, 78), tam prowadzi zadanie
+  `side_fp_thrones`, krąg 94, odnoga od traktu do bramy, dźwięk ognia przy palenisku. Pas między półką a dworem ma
+  4,4 studa przy jednym głazie wysokości 2, dalej 7 i więcej: wychodzi się na podwórze.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
