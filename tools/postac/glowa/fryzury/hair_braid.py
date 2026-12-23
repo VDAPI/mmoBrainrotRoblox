@@ -1,0 +1,214 @@
+"""hair_braid ("Długie z warkoczem"): loose hair to the shoulder blades, tucked behind the ears; from both temples a
+braid runs round the head like a crown, the two meet at the back in a gold ring with a stone and go on as one heavy
+braid down the middle of the back, over the loose hair.
+
+Three layers: the top (from the parting back under the crown braid), the loose hair (out from under the crown braid,
+down the outline), the braids. A guide point = azimuth, elevation, lift (0 = the front, 90 = +X, 180 = the back); an
+outline point = azimuth, z, out."""
+import math
+
+import numpy as np
+
+import wlosy as w
+from wlosy import V, smooth, unit
+
+from .hair_bob import tress
+from .hair_long import spline
+from .hair_short import guide
+from .hair_warrior import cuff
+
+LINE = w.Hairline({0: 0.360, 14: 0.352, 30: 0.325, 45: 0.285, 60: 0.225, 73: 0.17, 84: 0.18, 96: 0.17, 110: 0.10,
+                   124: -0.14, 150: -0.35, 180: -0.37})
+# the loose hair's outline: z, half width, depth behind
+OUT = np.array([(0.15, 0.530, 0.545), (-0.12, 0.565, 0.565), (-0.38, 0.535, 0.520), (-0.62, 0.555, 0.510),
+                (-0.90, 0.660, 0.530), (-1.15, 0.680, 0.545), (-1.45, 0.560, 0.530)])[::-1]
+# the crown braid's middle line, from the temple to the ring
+CROWN = [(31, 40, -0.015), (44, 38, 0.030), (62, 36, 0.062), (88, 34, 0.078), (116, 31, 0.085), (142, 23, 0.088),
+         (163, 9, 0.062), (177, -2, 0.085)]
+
+
+def outline(az, z, out=0.0):
+    a = math.radians(az)
+    r = [np.interp(z, OUT[:, 0], OUT[:, i]) + out for i in (1, 2)]
+    return V(r[0] * math.sin(a), r[1] * math.cos(a) - 0.01, z)
+
+
+def fall(head, down, n, gap=0.07):
+    """A path over the skull, then down the outline, `gap` off the neck and the shoulders."""
+    P = np.vstack([guide(head, 7), [outline(*q) for q in down]])
+    P = spline(P, 5 * n)
+    for i in range(len(P)):
+        for _ in range(4 if P[i][2] < -0.10 else 0):
+            d, g = w.GRID.at(w.GRID.solid, P[i])
+            if d >= gap:
+                break
+            P[i] = P[i] + unit(g) * (gap - d)
+    for _ in range(8):
+        P[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
+    return spline(P[::2], n)
+
+
+def ply(k, P, U, width, thick, v, role, prof=5):
+    """One strand of a braid: a rounded back over deep sides, open underneath (it lies on hair)."""
+    n = len(P)
+    T = unit(np.gradient(P, axis=0))
+    U = unit(U - T * np.sum(U * T, -1, keepdims=True))
+    S = np.cross(T, U)
+    c = np.linspace(-1, 1, prof)
+    x = np.sign(c) * np.abs(c) ** 0.8
+    y = 1.55 * np.sqrt(np.clip(1 - np.abs(c) ** 2.6, 0, 1)) - 0.55
+    Q = P[:, None] + S[:, None] * (x[None] * width[:, None] / 2)[..., None] + U[:, None] * (y[None] * thick[:, None])[..., None]
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1))])
+    uv = np.stack([np.broadcast_to(k.rand(0, 1) + (c + 1) / 2 * width.max() / 0.36, (n, prof)),
+                   np.repeat((v[0] + (v[1] - v[0]) * L / L[-1])[:, None], prof, 1)], -1).reshape(-1, 2)
+    f = [(i * prof + j, i * prof + j + 1, (i + 1) * prof + j + 1, (i + 1) * prof + j)
+         for i in range(n - 1) for j in range(prof - 1)]
+    vs, q = Q.reshape(-1, 3), f[(prof - 1) // 2]
+    if np.cross(vs[q[1]] - vs[q[0]], vs[q[2]] - vs[q[0]]) @ U[0] < 0:
+        f = [i[::-1] for i in f]
+    k.add(role, vs, w.vertex_normals(vs, f), uv, f)
+
+
+def braid(k, C, U, width, turns, roles, v=(0.60, 0.10), prof=5, phase=0.0, deep=0.30, thick=0.36):
+    """Three strands crossing along C; `width` = per point."""
+    t = np.linspace(0, 1, len(C))
+    T = unit(np.gradient(C, axis=0))
+    U = unit(U - T * np.sum(U * T, -1, keepdims=True))
+    S = np.cross(T, U)
+    for q in range(3):
+        a = 2 * math.pi * (t * turns + q / 3) + phase
+        P = C + S * (np.sin(a) * width * 0.29)[:, None] + U * (np.sin(2 * a) * width * deep / 2)[:, None]
+        ply(k, P, U + S * (np.sin(a) * 0.45)[:, None], width * 0.56, width * thick * 0.62, v, roles[q], prof)
+
+
+def curtain(k):
+    """The dark mass under the loose hair."""
+    azs, rows = np.linspace(101, 259, 11), np.linspace(0, 1, 5)
+    G = []
+    for i, az in enumerate(azs):
+        hem = -1.00 + 0.05 * math.cos(i * 2.5) - 0.14 * math.cos(math.radians(az)) ** 2 + 0.04
+        col = []
+        for z in 0.05 + (hem - 0.05) * rows:
+            p = outline(az, z, -0.045 + 0.030 * (i in (0, 10)))
+            for _ in range(4 if z < -0.2 else 0):
+                d, g = w.GRID.at(w.GRID.solid, p)
+                if d >= 0.05:
+                    break
+                p = p + unit(g) * (0.05 - d)
+            col.append(p)
+        G.append(col)
+    n, m = len(azs), len(rows)
+    v = np.array(G).reshape(-1, 3)
+    f = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(n - 1) for j in range(m - 1)]
+    uv = np.stack([np.repeat(np.linspace(0, 3, n)[:, None], m, 1), np.repeat((0.85 - 0.6 * rows)[None], n, 0)],
+                  -1).reshape(-1, 2)
+    q = f[len(f) // 2]
+    if np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])[1] > 0:
+        f = [q[::-1] for q in f]
+    nn = w.vertex_normals(v, f)
+    k.add("hairdark", v, nn, uv, f)
+    k.add("hairdark", v - nn * 0.012, -nn, uv, [q[::-1] for q in f])
+
+
+def brooch(k, c, out, r):
+    """A four-pointed gold star with a stone, on the ring."""
+    a = unit(np.cross(out, V(0, 0, 1)))
+    b = np.cross(a, out)
+    th = np.linspace(0, 2 * math.pi, 8, endpoint=False)
+    arm = np.array([1.0, 0.62, 1.18, 0.62] * 2)
+
+    def rim(x, h):
+        return c + (np.cos(th)[:, None] * a + np.sin(th)[:, None] * b) * np.broadcast_to(x, 8)[:, None] + out * h
+
+    def side(i):
+        return [(i + j, i + (j + 1) % 8, i + 8 + (j + 1) % 8, i + 8 + j) for j in range(8)]
+    v = np.vstack([rim(arm * r, -0.03), rim(arm * r, 0.010), rim(0.55 * r, 0.026)])
+    k.closed("gold", v, np.full((24, 2), 0.5), side(0) + side(8) + [tuple(range(16, 24))])
+    v = np.vstack([rim(0.46 * r, 0.02), rim(0.40 * r, 0.042), rim(0.20 * r, 0.054)])
+    k.closed("gem", v, np.full((24, 2), 0.5), side(0) + side(8) + [tuple(range(16, 24))])
+
+
+SOFT = dict(tip=0.16, sharp=2.0, belly=0.60)
+
+
+def build(seed=5):
+    k = w.Kit(seed)
+    k.cap(LINE, top=0.045, band=0.24, nt=26, ns=7, role="hairdark")
+    curtain(k)
+
+    def lay(head, down, width, thick, n=13, role="hair", under=False, **kw):
+        P = fall(head, down, n) if down else guide(head, n)
+        tress(k, P, width, thick, role, under=under, **kw)
+
+    # the loose hair, the under layer: out from under the crown braid down to the shoulder blades
+    for a0, a1, a2, hem, wd, role in (
+            (110, 118, 121, -1.02, 0.32, "hair"), (136, 140, 144, -1.20, 0.38, "hair"),
+            (222, 219, 214, -1.26, 0.38, "hair"), (250, 241, 237, -0.98, 0.32, "hair")):
+        lay([(a0, 34, 0.02), (a1, 20, 0.035), (a1, 4, 0.035)],
+            [(a1 + 2, -0.16, -0.015), (a1 - 2, -0.40, 0), (a1 + 3, -0.66, 0), (a2 - 3, -0.90, 0.01), (a2 + 4, hem, 0.01)],
+            wd, 0.055, 12, role, ridge=k.rand(-0.4, 0.4), **SOFT)
+    lay([(180, 0, 0.03), (180, -10, 0.03)], [(180, -0.45, 0), (178, -0.80, 0), (179, -1.40, 0)], 0.40, 0.05, 7, "hairdark", **SOFT)
+    # over it, big S locks, ends at different heights; the two beside the heavy braid are dark, so it stands out
+    for a0, a1, a2, a3, hem, wd, role in (
+            (116, 125, 137, 123, -1.18, 0.31, "hair"), (142, 156, 146, 160, -1.40, 0.35, "hairdark"),
+            (218, 205, 216, 200, -1.31, 0.35, "hairdark"), (240, 235, 222, 236, -1.13, 0.31, "hair")):
+        lay([(a0, 32, 0.03), (a1, 18, 0.060), (a1, 2, 0.065)],
+            [(a1, -0.16, 0.025), ((a1 + a2) / 2, -0.38, 0.045), (a2, -0.62, 0.025), ((a2 + a3) / 2, -0.88, 0.060),
+             (a3, hem, 0.030)], wd, 0.070, 15, role, ridge=k.rand(-0.4, 0.4), **SOFT)
+    # middle ones in the valleys, with the big ones
+    for a0, a1, a2, a3, hem, wd, role in (
+            (132, 141, 148, 137, -1.08, 0.17, "hairlight"), (229, 222, 213, 224, -0.98, 0.16, "hairlight")):
+        lay([(a0, 30, 0.04), (a1, 14, 0.088)],
+            [(a1, -0.14, 0.060), ((a1 + a2) / 2, -0.36, 0.088), (a2, -0.62, 0.090), ((a2 + a3) / 2, -0.84, 0.115), (a3, hem, 0.115)],
+            wd, 0.038, 12, role, prof=4, root=0.2, tip=0.08)
+
+    # the top: from the parting back and down, under the crown braid
+    for s in (1, -1):
+        def top(pts, *a, **kw):
+            lay([(s * x, y, z) for x, y, z in pts], [], *a, **kw)
+        full = dict(root=0.55, tip=0.60, belly=0.5)
+        top([(3, 41, -0.012), (24, 47, 0.045), (62, 49, 0.055), (104, 36, 0.040)], 0.24, 0.050, 9, ridge=0.4 * s, **full)
+        top([(5, 52, 0.000), (40, 60, 0.058), (92, 57, 0.062), (129, 27, 0.036)], 0.27, 0.055, 9, ridge=0.4 * s, **full)
+        top([(8, 66, 0.000), (62, 74, 0.060), (128, 60, 0.064), (151, 17, 0.036)], 0.29, 0.055, 9, ridge=0.4 * s,
+            role="hairlight" if s < 0 else "hair", **full)
+        top([(20, 82, 0.000), (120, 79, 0.055), (164, 55, 0.066), (171, 9, 0.040)], 0.30, 0.055, 9, ridge=0.4 * s, **full)
+        # under the braid, over the ear, tucked behind it
+        lay([(s * 50, 29, -0.012), (s * 74, 24, 0.024), (s * 98, 19, 0.034), (s * 113, 4, 0.062)],
+            [(s * 119, -0.16, 0.010), (s * 117, -0.40, -0.005), (s * 121, -0.66, -0.030), (s * (115 if s > 0 else 119), -0.92, -0.045)],
+            0.26, 0.050, 14, under=True, ridge=0.3 * s, root=0.5, **SOFT)
+    # the hairline from the parting to the temple
+    for s in (1, -1):
+        tress(k, guide([(s * 2, 39, -0.005), (s * 20, 35.5, 0.022), (s * 40, 28, 0.026), (s * 60, 21, 0.014)], 7), 0.12, 0.028,
+              "hair", prof=4, under=False, root=0.35, tip=0.3)
+    # a loose lock at each temple, not alike
+    for s, end, wd in ((1, -0.60, 0.115), (-1, -0.72, 0.135)):
+        P = np.vstack([guide([(s * 34, 40, 0.0), (s * 52, 29, 0.050), (s * 63, 12, 0.036)], 5),
+                       [V(s * 0.500, 0.255, -0.10), V(s * 0.475, 0.285, -0.32), V(s * 0.455, 0.335, 0.6 * end - 0.12),
+                        V(s * 0.500, 0.350, end)]])
+        tress(k, spline(P, 13), wd, 0.032, "hair", prof=4, root=0.3, tip=0.08, belly=0.45)
+
+    # the crown braids
+    n = 23
+    for s in (1, -1):
+        C = guide([(s * a, e, h) for a, e, h in CROWN], n)
+        wd = 0.185 * (0.50 + 0.50 * smooth(np.linspace(0, 1, n) / 0.16))
+        braid(k, C, w.HEAD.normal(C, 0.06), wd, 4.0 * s, ("hair", "hair", "hair"), prof=4)
+
+    # the heavy braid: out of the ring, down the middle over the loose hair
+    keys = [V(0, -0.590, 0.070), V(0, -0.660, -0.03), V(0.008, -0.660, -0.20), V(0.018, -0.640, -0.44),
+            V(0.006, -0.640, -0.72), V(-0.016, -0.660, -1.02), V(-0.02, -0.605, -1.42)]
+    n = 30
+    C = spline(keys, n)
+    t = np.linspace(0, 1, n)
+    wd = 0.38 * (1 - 0.40 * smooth((t - 0.3) / 0.7)) * (1 - 0.48 * np.exp(-((t - 0.065) / 0.055) ** 2)) \
+        * (1 - 0.35 * np.exp(-((t - 1) / 0.05) ** 2))
+    braid(k, C, np.broadcast_to(V(0, -1, 0.05), C.shape), wd, 3.3, ("hairlight",) * 3, prof=5, phase=0.5)
+    T = unit(C[-1] - C[-3])
+    k.lock(C[-1] + T * np.linspace(-0.04, 0.26, 6)[:, None], 0.20, 0.085, tip=0.10, root=0.45, belly=0.45, role="hairlight",
+           flat=0.9)
+    cuff(k, C[-1] + T * 0.01, T, 0.082, 0.085, "gold", 10)
+    c, ax = V(0, -0.630, -0.032), unit(V(0, -0.12, -1))
+    k.ring(c, ax, 0.152, 0.120, "gold", 14)
+    out = unit(V(0, -1, 0.10))
+    brooch(k, c + out * 0.160, out, 0.092)
+    return k

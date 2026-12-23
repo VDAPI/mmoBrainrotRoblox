@@ -172,7 +172,7 @@ def face_texture(s, look=None, size=SIZE):
         for _ in range(95):
             x = rng.normal(0, 0.165)
             z = -0.085 + rng.normal(0, 0.036) - 0.10 * (abs(x) - 0.15) ** 2
-            if abs(x) < 0.05 and z > -0.06:
+            if abs(x) > 0.36 or (abs(x) < 0.05 and z > -0.06):  # the far cheek's paint stretches round the side
                 continue
             r = rng.uniform(0.0035, 0.0085)
             p.lay(p.blob(x, z, r, r * rng.uniform(0.75, 1.0), 0.45), (128, 66, 38), k["freckles"] * rng.uniform(0.35, 0.8))

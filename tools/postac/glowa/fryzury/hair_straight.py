@@ -1,0 +1,187 @@
+"""hair_straight: long, sleek, straight hair: a high bare forehead, a centre parting, both sides tucked behind the ears, a
+calm wide fall of a few big flat locks to the middle of the back that ends in sharp points of different lengths.
+
+One smooth sheet carries everything. q runs across it: -1 / +1 = the edge that goes from the front of the parting along the
+hairline and behind the left / right ear, 0 = from the crown down the middle of the back. v runs down it: 0 = the parting,
+0.4 = the ears' level, 1 = past the ends. A lock is a strip of the sheet with a little height, so all locks lie on one calm
+surface whatever they do, and nothing hangs in front of the shoulders."""
+import math
+
+import numpy as np
+
+import wlosy as w
+from wlosy import V, smooth, unit
+
+from fryzury.hair_long import spline
+
+LINE = w.Hairline({0: 0.392, 18: 0.402, 40: 0.345, 58: 0.262, 74: 0.212, 92: 0.190, 104: 0.100, 114: -0.020, 126: -0.17,
+                   150: -0.31, 180: -0.34})
+# directions (azimuth, elevation) over the skull between the parting and the ears' level, for q = 0, 0.5, 1
+HEAD_KEYS = (((180, 60), (72, 66), (26, 41)), ((180, 42), (112, 47), (58, 27)), ((180, 23), (133, 27), (93, 18.5)),
+             ((180, 2), (147, 2), (117, 0)))
+# the fall: z, half width, depth at the middle, how much nearer the sheet's edge is (share of the depth)
+FALL = ((-0.25, 0.490, 0.555, 0.44), (-0.50, 0.480, 0.570, 0.34), (-0.80, 0.520, 0.590, 0.26), (-1.10, 0.535, 0.605, 0.24),
+        (-1.40, 0.500, 0.605, 0.24), (-1.75, 0.430, 0.590, 0.24))
+NQ, NV = 57, 61
+LIFT = 0.037
+
+
+def part(t):
+    """The parting: t 0 = the front hairline, 1 = the crown."""
+    return w.HEAD.shoot(np.array([[0.0, 0.375 - 0.60 * t, 0.0]]), np.array([[0, 0, 1.0]]))[0]
+
+
+def ray(az, el):
+    a, e = math.radians(az), math.radians(el)
+    return V(math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))
+
+
+def guide(q):
+    """One line of the sheet, q 0..1 (the right side)."""
+    root = part(1 - q)[None]
+    keys = [(root + w.HEAD.normal(root, 0.05) * (0.034 - 0.016 * (1 - q) ** 4))[0] + V(0.012, 0, 0)]
+    for a, b, c in HEAD_KEYS:
+        a, b, c = ray(*a), ray(*b), ray(*c)
+        d = unit(a * (1 - q) * (1 - 2 * q) + b * 4 * q * (1 - q) + c * q * (2 * q - 1))
+        p = w.HEAD.shoot(np.zeros((1, 3)), d[None])
+        high = 0.034 * smooth((d[2] - 0.45) / 0.5) * (1 - 0.8 * q)  # a little height at the crown rounds the skull off
+        keys.append((p + w.HEAD.normal(p, 0.05) * (LIFT + high))[0])
+    for z, wd, dp, near in FALL:
+        keys.append(V(wd * math.sin(q * 1.35) / math.sin(1.35), -dp * (1 - near * q ** 2.6), z))
+    n = len(keys)
+    # by key, not by length: neighbours stay level
+    P = np.vstack([keys[0], keys, 2 * keys[-1] - keys[-2]])
+    x = np.linspace(0, n - 1, NV)
+    i = np.minimum(x.astype(int), n - 2)
+    t = (x - i)[:, None]
+    a, b, c, d = P[i], P[i + 1], P[i + 2], P[i + 3]
+    P = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3)
+    for _ in range(3):
+        for j in range(3, NV):
+            lim = LIFT + 0.035 * smooth((-0.35 - P[j][2]) / 0.3)
+            for _ in range(4):
+                s, g = w.GRID.at(w.GRID.solid, P[j])
+                if s >= lim:
+                    break
+                P[j] = P[j] + unit(g) * (lim - s)
+        for _ in range(4):
+            P[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
+    return P
+
+
+class Sheet:
+    def __init__(self):
+        half = np.array([guide(q) for q in np.linspace(0, 1, NQ // 2 + 1)])
+        self.P = np.concatenate([half[:0:-1] * V(-1, 1, 1), half])
+        for _ in range(2):
+            self.P[1:-1] = 0.25 * self.P[:-2] + 0.5 * self.P[1:-1] + 0.25 * self.P[2:]
+        n = np.cross(np.gradient(self.P, axis=1), np.gradient(self.P, axis=0))
+        out = self.P - V(0, 0, 0) * 1.0
+        out = out * np.where(out[..., 2:] < 0, V(1, 1, 0), V(1, 1, 1))
+        n = unit(n) * np.sign(np.sum(n * out, -1, keepdims=True))
+        up = w.HEAD.normal(self.P[:, :5], 0.06)  # at the parting the two halves share the skull's normal
+        k = smooth(np.arange(5) / 4)[None, :, None]
+        n[:, :5] = unit(up * (1 - k) + n[:, :5] * k)
+        self.N = n
+
+    def __call__(self, q, v, h):
+        q, v, h = np.broadcast_arrays(np.asarray(q, float), np.asarray(v, float), np.asarray(h, float))
+        over = q - np.clip(q, -1, 1)
+        a = (np.clip(q, -1, 1) + 1) / 2 * (NQ - 1)
+        b = np.clip(v, 0, 1) * (NV - 1)
+        i, j = np.minimum(a.astype(int), NQ - 2), np.minimum(b.astype(int), NV - 2)
+        s, t = (a - i)[..., None], (b - j)[..., None]
+
+        def mix(F):
+            return (F[i, j] * (1 - s) + F[i + 1, j] * s) * (1 - t) + (F[i, j + 1] * (1 - s) + F[i + 1, j + 1] * s) * t
+        P, N = mix(self.P), unit(mix(self.N))
+        return P + N * (h - 0.25 * np.abs(over))[..., None]
+
+
+def put(k, role, v, uv, faces, out):
+    """Faces turned to `out` (a direction per vertex)."""
+    f = faces[len(faces) // 2]
+    if np.cross(v[f[1]] - v[f[0]], v[f[2]] - v[f[0]]) @ out[f[0]] < 0:
+        faces = [f[::-1] for f in faces]
+    k.add(role, v, w.vertex_normals(v, faces), uv, faces)
+
+
+def lock(k, S, q, half, v0, v1, height, base=0.0, role="hair", n=15, cols=6, drift=0.0, end=0.0, root=0.85, belly=0.66,
+         tip=0.03, ridge=0.0, under=True):
+    """A strip of the sheet round q, `half` its half width (in q), from v0 to v1: `height` over `base`; `drift` = a slow
+    lean all the way, `end` = where its point goes aside; `ridge` moves its crest."""
+    t = np.concatenate([[0, 0.018, 0.052], np.linspace(0.16, 1, n - 3) ** 1.25])  # the root rises at once: a narrow parting
+    v = v0 + (v1 - v0) * t
+    wd = np.where(t < belly, root + (1 - root) * smooth(t / belly),
+                  tip + (1 - tip) * (1 - np.clip((t - belly) / (1 - belly), 0, 1) ** 2.0)) * half
+    qc = q + drift * (t - 0.4) + end * smooth((t - belly) / (1 - belly))
+    c = np.linspace(-1, 1, cols)
+    e = np.clip(1 - np.abs(c) ** 2.6, 0, 1) ** 0.7 * (1 + ridge * c)
+    e[0] = e[-1] = -0.95 if base > 0.04 else -0.30  # upper locks sink their edges into the ones below
+    grow = np.interp(t, [0, 0.018, 0.052, 0.12], [0, 0.30, 0.70, 1]) * (1 if v0 < 0.1 else smooth(t / 0.25))
+    sink = 0.030 + (0.055 if abs(q) < 0.15 and v0 < 0.1 else 0)  # the crown's middle dives under its neighbours
+    H = -sink * np.interp(t, [0, 0.018, 0.10], [1, 0.45 if sink > 0.03 else 0, 0])[:, None] + base * grow[:, None] + height * grow[:, None] * e[None] * np.sqrt(wd / half)[:, None]
+    Q = S(qc[:, None] + wd[:, None] * c[None], v[:, None], H)
+    apex = S(qc[-1], v1 + 0.012, base)
+    vs = np.vstack([Q.reshape(-1, 3), apex])
+    u0 = k.rand(0, 1)
+    vv = 0.95 - 0.90 * v / max(v1, 0.75)
+    uv = np.stack([np.broadcast_to(u0 + (c + 1) * half * 0.80, (n, cols)), np.repeat(vv[:, None], cols, 1)], -1)
+    uv = np.vstack([uv.reshape(-1, 2), [u0 + half * 0.8, 0.03]])
+    m = cols
+    f = [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(n - 1) for j in range(m - 1)]
+    f += [((n - 1) * m + j, n * m, (n - 1) * m + j + 1) for j in range(m - 1)]
+    out = np.repeat(S(qc, v, 1.0) - S(qc, v, 0.0), m, 0)
+    out = np.vstack([out, out[-1:]])
+    put(k, role, vs, uv, f, out)
+    if under:  # seen where the ends pass the lining
+        a = int(np.argmax(v > 0.60))
+        ub = np.vstack([Q[a:, 0], Q[a:, -1], apex])
+        r = n - a
+        fb = [(i, i + 1, r + i + 1, r + i) for i in range(r - 1)] + [(r - 1, 2 * r, 2 * r - 1)]
+        uu = uv[:-1].reshape(n, m, 2)
+        o = -out[:-1].reshape(n, m, 3)[a:, 0]
+        put(k, "hairdark", ub, np.vstack([uu[a:, 0], uu[a:, -1], uv[-1:]]), fb, np.vstack([o, o, o[-1:]]))
+
+
+def lining(k, S):
+    """The dark mass under the locks from the ears down, its hem in points hidden under theirs."""
+    qs = np.linspace(-1.0, 1.0, 17)
+    rows = np.linspace(0, 1, 6)
+    hem = 0.735 - 0.09 * qs ** 2 + 0.018 * (-1.0) ** np.arange(17)
+    v = 0.34 + (hem[:, None] - 0.34) * rows[None]
+    P = S(qs[:, None], v, -0.022 + 0.026 * (np.abs(qs[:, None]) > 0.99)).reshape(-1, 3)  # its edges close on the locks
+    N = (S(qs[:, None], v, 1.0) - S(qs[:, None], v, 0.0)).reshape(-1, 3)
+    n, m = len(qs), len(rows)
+    f = [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(n - 1) for j in range(m - 1)]
+    uv = np.stack([np.repeat(np.linspace(0, 2, n)[:, None], m, 1), 0.8 - 0.7 * v], -1).reshape(-1, 2)
+    put(k, "hairdark", P, uv, f, N)
+    put(k, "hairdark", P - N * 0.010, uv, f, -N)
+
+
+def build(seed=5):
+    k = w.Kit(seed)
+    k.cap(LINE, top=0.034, band=0.16, nt=32, ns=8, role="hairdark")
+    S = Sheet()
+    lining(k, S)
+    # the big flat locks: q, half width, v of the end, base, drift, end
+    for q, hf, v1, b, dr, en, rg, role in (
+            (0.70, 0.190, 0.80, 0.000, 0.02, 0.05, 0.2, "hair"), (-0.70, 0.195, 0.84, 0.000, -0.02, -0.03, -0.2, "hair"),
+            (0.02, 0.180, 0.965, 0.000, 0.00, 0.03, 0.1, "hair"),
+            (0.355, 0.200, 0.90, 0.026, 0.03, -0.05, -0.2, "hair"), (-0.345, 0.205, 0.93, 0.026, -0.03, 0.05, 0.2, "hair")):
+        lock(k, S, q, hf, 0.0, v1, 0.055, b, role, drift=dr, end=en, ridge=rg, cols=7, n=16, belly=0.50)
+    # the edges: from the front of the parting along the hairline, round behind the ear
+    for s in (1, -1):
+        lock(k, S, s * 0.915, 0.115, 0.0, 0.74 if s > 0 else 0.70, 0.050, 0.004, "hair", drift=0.0, end=-0.10 * s, ridge=0.2 * s,
+             root=0.7, n=18)
+    # middle ones over the seams
+    for q, hf, v0, v1, dr, en, role in (
+            (0.245, 0.075, 0.00, 0.86, 0.05, 0.02, "hairlight"), (-0.10, 0.090, 0.07, 0.86, -0.05, -0.02, "hair"),
+            (0.60, 0.085, 0.00, 0.755, 0.05, 0.04, "hair"), (-0.46, 0.070, 0.00, 0.865, -0.02, -0.04, "hairlight"),
+            (0.80, 0.060, 0.00, 0.69, 0.0, -0.03, "hairlight"), (-0.81, 0.070, 0.00, 0.76, 0.0, 0.02, "hair")):
+        lock(k, S, q, hf, v0, v1, 0.035, 0.054, role, drift=dr, end=en, cols=5, n=13, root=0.4)
+    # a few thin strands at the ends
+    for q, v0, v1, en in ((0.27, 0.55, 0.955, 0.04), (-0.22, 0.55, 0.985, -0.03), (-0.47, 0.50, 0.90, 0.02),
+                          (0.64, 0.50, 0.87, 0.06), (-0.86, 0.45, 0.80, -0.03)):
+        lock(k, S, q, 0.030, v0, v1, 0.018, 0.020, "hair", end=en, cols=3, n=8, root=0.2, belly=0.4)
+    return k
