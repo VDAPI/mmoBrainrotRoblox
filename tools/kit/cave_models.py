@@ -38,6 +38,7 @@ PACKS = {
     'den': 'nora',
     'barrow': 'kurhan',
     'crypt': 'krypta',
+    'mine': 'kopalnia',
 }
 
 # map -> the art's folder with place.json and light.json, the pack of its own models, and the dressing's Builds
@@ -65,6 +66,10 @@ MAPS = {
         'EmptyNiche', 'DeadBier_*', 'GuardBanner', 'BarracksTorch', 'SoulWell', 'WellChains', 'SkullPyramid_*',
         'BoneChandelier', 'SpecterGallery', 'NobleStatue_*', 'GreenBasket_*', 'NecroProp_*', 'SummoningRunes',
         'SealKnights', 'CandlePath', 'MorvaneSeal', 'RoomTorch_*']),
+    # R03 (Ashen Wastes). Left standing: the exit's frame (Adit), the ore veins, the memorial and the crates of cold iron
+    'ashen_mine': ('kopalnia', 'mine', [
+        'OrcBarricade', 'HyenaStake_*', 'Rails_*', 'LiftHeadframe', 'LiftHall_*', 'OrcBanners', 'PumpWheel', 'OrcTents',
+        'CampFire', 'ChiefThrone', 'MithrilVein', 'VultureShaft', 'Breakthrough', 'HyenaKennel_*', 'RoomTorch_5']),
 }
 
 # Collision: theme -> (parts that hold the player, models without any, how many boxes a model may take). `low` keeps
@@ -82,12 +87,53 @@ SOLID = {
                r'floor|drape|charms|roots|rootwall|rib_|ribs_|bowl|reeds', 8),
     'crypt': (r'stone|dark|pale|wood|bone|iron',
               r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
+    'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
 }
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 # Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
 BOXES = {
     'cave_den_beast_01': [(-21, -1, -1, -12.6, 5, 8), (-22.3, -5.5, -1, -14.8, -1, 8), (-23, -8.5, -1, -18, -5.5, 6)],
     # the Abandoned Mine
+    # the shaft's collar with its middle, the four legs, the two back stays
+    'cave_mine_headframe_01': [(-11.2, -10, -1, 11.2, 10, 2.6)]
+    + [(x - 1.7, y - 1.6, -1, x + 1.7, y + 1.6, 14) for x in (-11.6, 11.6) for y in (-9.4, 9.4)]
+    + [(19.5, -8.3, -1, 23.2, -6.3, 7), (19.5, 7.2, -1, 23.2, 9.2, 7)],
+    'cave_mine_winder_01': [(-16, -7, -1, 16, 8, 1.8), (-13.5, -6.5, -1, 10.5, 7, 20), (3.5, -13.6, -1, 13.5, -7, 10)],
+    # the bents of the high line (their braces close them), the decks are out of reach
+    'cave_mine_trestle_01': [(-1, -5.4, -1, 1, 5.4, 12)],
+    'cave_mine_trestle_02': [(-14.4, -5.4, -1, -12.4, 5.4, 12), (12.4, -5.4, -1, 14.4, 5.4, 12)],
+    'cave_mine_trestle_03': [(4, -5.4, -1, 6, 5.4, 12), (-14, -3.6, -1, -7, 3.4, 2.4)],
+    'cave_mine_gateway_01': [(-18.2, -3, -1, -9.5, 3.4, 14), (9.5, -3, -1, 18.2, 3.4, 14)],
+    'cave_mine_props_01': [(-10.5, -0.9, -1, -8.7, 0.9, 15), (8.7, -0.9, -1, 10.5, 0.9, 15)],
+    'cave_mine_tipple_01': [(-15.2, -8.2, -1, -11.2, 7.2, 19), (11.2, -8.2, -1, 15.2, 7.2, 19),
+                            (-16.2, -19.8, -1, -10.6, -12.3, 6.5), (-17.6, -11.4, -1, -14.4, -9.8, 14)],
+    'cave_mine_pump_01': [(-20.5, -6.5, -1, 20.5, 8.5, 1.7), (-12, -5.6, -1, 12, 8.5, 9),
+                          (-23, -5.5, -1, -12, 5.7, 16.5), (12, -5.5, -1, 23, 5.7, 9)],
+    # the floor one walks in on with its three steps; walls, posts, desk, crate, safe, chests; the hoist and its wagon,
+    # the foot of the stair, the basket of fire
+    'cave_mine_office_01': [
+        (-18.5, -7.2, -1, 18.5, 9.2, 1.35), (-1.1, -9.9, -2, 7.9, -7.2, 0.6), (-1.7, -11.4, -3, 8.5, -9.9, -0.9),
+        (-18, 6.2, 1, 18, 7.2, 13), (-18, -5.6, 1, -17.2, 6.2, 13), (17.2, -5.6, 1, 18, 6.2, 13)]
+    + [(x - 0.8, -7, 1, x + 0.8, -5.4, 13) for x in (-17, -6.4, 6.4, 17)]
+    + [(-9.5, -4.4, 1, -4.2, 0.4, 5), (-4.2, -2.2, 1, 1, 2.4, 5), (1.8, 2.8, 1, 5.4, 6, 4.4), (7.6, -0.7, 1, 15.6, 5.2, 9.2),
+       (-15.8, -4.6, 1, -10.2, -0.6, 5.2), (-16, 1, 1, -11.2, 4.4, 4.6), (19.7, -5.9, -1, 21.5, -4.1, 14),
+       (17, -13.7, 3.5, 24.2, -8.3, 9.5), (-22, -8.3, -1, -18.5, -4.5, 8), (-17.2, -13.5, -1, -13.6, -10, 3)],
+    'cave_mine_stamps_01': [(-16.5, -5.5, -1, 16.5, 7.5, 1.4), (-15.5, -5, -1, 9, 7.2, 26), (8.6, -10.5, -1, 12.6, -3.6, 20),
+                            (12.6, -3.6, -1, 16.6, 4, 20), (-11, -10.4, -1, -1, -5, 1.8)],
+    # three pens, the middle one open (its door hangs aside)
+    'cave_mine_pens_01': [(-16.5, -5.5, -1, 16.5, 7.5, 0.6), (-16.5, 6.4, 0, 16.5, 7.4, 13), (-17, -7.5, 12.4, 17, 7.4, 13.8),
+                          (-15.6, -5.5, 0, -5.2, -4.5, 10), (5.2, -5.5, 0, 15.6, -4.5, 10),
+                          (-4.6, -8.9, -1, -2.4, -5.5, 9), (-2.6, -12.6, -1, -0.4, -8.9, 9)]
+    + [(x - 0.6, -5.6, 0, x + 0.6, 6.4, 13) for x in (-15.6, -5.2, 5.2, 15.6)],
+    # the ring (clear 19 wide), the masonry at its right, the torn door, the cooled lava behind the pool
+    'cave_mine_bulkhead_01': [(-17.7, -2.6, -1, -9.5, 3, 25), (9.5, -2.6, -1, 17.7, 3, 25), (-9.5, -2, -1, -7, 2, 3), (7, -2, -1, 9.5, 2, 3),
+                              (17, -1.5, -1, 23.5, 3.6, 20), (12.6, -4.6, -1, 19, 0, 19), (19, -7.6, -1, 25, -2.6, 19),
+                              (25, -11, -1, 31.5, -5.6, 18), (-21, 5, -1, -16, 20, 27), (-17, 17, -1, -3, 26, 27),
+                              (-3, 15, -1, 4, 25, 27), (4, 9.5, -1, 21.5, 14, 27)],
+    'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
+    'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],
+    'cave_mine_firepit_01': [(-3, -3, -1, 3, 3, 2.9)],
+    'cave_mine_lamppost_01': [(-0.8, -0.8, -1, 0.8, 0.8, 11)],
     # the Wyvern Lair
     # Deepforge
 }
@@ -97,6 +143,7 @@ BOXES = {
 CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06,
          'den:beam': 0.87, 'den:water': 0.25, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
          # the Abandoned Mine
+         'cave_mine_shaftlight_01:beam': 0.965, 'cave_mine_airshaft_01:ray': 0.98,
          # the Wyvern Lair
          # Deepforge
          }
@@ -106,18 +153,21 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
       'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
-      'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire'}
+      'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire',
+      'cave_mine_vein_1:mith': 'glow', 'cave_mine_vein_2:mith': 'glow', 'cave_mine_pump_01:fire': 'glow'}
 # Particles beside the models: the dressing's life points that go with the old pieces (map -> kinds
 # or names of Builds), and the
 # points a model brings instead (model -> (kind of WorldLifeController, x, y, z, radius) in model points; a copy scaled
 # under 0.55 keeps only the first, a thin one: kind + 'Small')
 STILL = {
     # the Abandoned Mine
+    'ashen_mine': ['CampFire'],
     # the Wyvern Lair
     # Deepforge
 }
 LIFE = {
     # the Abandoned Mine
+    'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
     # the Wyvern Lair
     # Deepforge
 }
@@ -126,6 +176,7 @@ FIRES = {
     'cave_warren_cauldron_01': [(0, -1, 2)],
     'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
     'cave_smugglers_banners_01': [(0, -3, 6)],
+    'cave_mine_office_01': [(-15.4, -11.8, 3)],
 }
 
 
