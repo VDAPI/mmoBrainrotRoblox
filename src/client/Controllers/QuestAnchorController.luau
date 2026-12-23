@@ -1151,7 +1151,8 @@ local BUILDERS: { [string]: (model: Model, base: CFrame, anchorId: string) -> ()
 	mirror = function(model, base, anchorId)
 		local data = Areas.anchorById(anchorId)
 		local sites = Areas.byMap.ashen.sites
-		local den = if sites then sites.basiliskDen else nil
+		-- (2026-12-23: the anchor stands before the lair's jaw, inside its columns)
+		local den = if sites then sites.basiliskJaw or sites.basiliskDen else nil
 		local stake = base * CFrame.new(0, 1.5, 0)
 		part(model, Vector3.new(0.3, 3, 0.3), stake, "#6B5038", Enum.Material.Wood)
 		local top = (base * CFrame.new(0, 2.4, 0)).Position

@@ -127,7 +127,7 @@ describe("Meadows grounds: groups (open world)", function()
 		end
 		expect(first.meadows_banditroad.role).toBe("camp")
 		expect(first.meadows_goblincamp.role).toBe("camp")
-		expect(first.meadows_wolfhills.role).toBe("pack")
+		expect(first.meadows_wolfhills.role).toBe("camp") -- the wolves in their lair (wolf_den)
 	end)
 
 	it("finds a loop for every pack and two ambush pairs on the merchant road", function()

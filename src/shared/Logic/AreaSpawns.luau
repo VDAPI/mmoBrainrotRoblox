@@ -334,9 +334,10 @@ function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number
 	local caves = caveCircles(def)
 	local lairs = AreaSpawns.reservedCircles(def) -- S149b: hideouts and the world boss's arena
 	for _, area in def.areas do
-		local rng = Rng.new(seedOf(area.id))
+		local seed = if area.roll then `{area.id}#{area.roll}` else area.id
+		local rng = Rng.new(seedOf(seed))
 		local profile = AreaProfiles.get(area.profile)
-		local profileRng = Rng.new(seedOf(`{area.id}#profile`))
+		local profileRng = Rng.new(seedOf(`{seed}#profile`))
 		local x1, z1 = math.max(area.rect[1], -hx), math.max(area.rect[2], -hz)
 		local x2, z2 = math.min(area.rect[3], hx), math.min(area.rect[4], hz)
 		local made = 0

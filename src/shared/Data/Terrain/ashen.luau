@@ -79,6 +79,15 @@ local flats: { Types.Flat } = {
 	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
 	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
 	{ x = 0, z = 600, r = 84, blend = 20, layout = "open" },
+	-- prepared: scorpion_nests
+	-- 2026-12-23 (prepared): the scorpions' nests' model in the dunes' valley (Data/WorldModels scorpion_nests)
+	{ x = 404, z = 492, r = 78, blend = 16, y = 10, layout = "open" },
+	-- prepared: basilisk_lair
+	-- 2026-12-23 (prepared): the basilisks' lair (Data/WorldModels basilisk_lair)
+	{ x = 118, z = -246, r = 70, blend = 16, y = 1.4, layout = "open" },
+	-- prepared: salamander_springs
+	-- 2026-12-23 (prepared): the Salamander Springs over the plain's cold crack (Data/WorldModels salamander_springs)
+	{ x = -616, z = 180, r = 84, blend = 16, layout = "open" },
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })
@@ -377,7 +386,7 @@ local shape: Types.Shape = {
 		{ x = 262, z = 184, rx = 40, rz = 30, rot = 20, depth = 2.5, flat = 0.4 },
 		{ x = -250, z = -570, rx = 22, rz = 20, rot = 0, depth = 2.5, flat = 0.5 }, -- the Blood Ring
 		{ x = -10, z = 60, rx = 18, rz = 15, rot = 0, depth = 1.5, flat = 0.3 }, -- the imps' fumaroles
-		{ x = 120, z = -252, rx = 24, rz = 20, rot = 0, depth = 3, flat = 0.5 }, -- the basilisk's pit
+		{ x = 120, z = -252, rx = 24, rz = 20, rot = 0, depth = 3, flat = 0.5, layout = "closed" }, -- the basilisk's pit (under the lair's flat)
 		-- sunken courtyards (R11: the west one only off the open world: there the desert tombs' model stands on a flat
 		-- with its own sunken avenue, Data/WorldModels desert_tombs)
 		{ x = 470, z = 196, rx = 32, rz = 30, rot = 0, depth = 6, flat = 0.6, layout = "closed" },

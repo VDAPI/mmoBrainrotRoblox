@@ -209,7 +209,12 @@ local passes: { [string]: Pass } = {
 		reach = { core = 60, fade = 50 },
 		enter = { { 2, 0.2 }, { 3, 0.4 } },
 		leave = { { 10, 0.5 }, { 11, 0.6 } },
-		hollows = { { at = { 5, 0.2 }, half = 22, len = 35 } },
+		hollows = {
+			{ at = { 5, 0.2 }, half = 22, len = 35 },
+			-- 2026-12-23: the canyon opens round the chasm: level terraces before both ends of the bridge (the Hanging
+			-- Bridge's towers and toll hut, Data/WorldModels hanging_bridge)
+			{ at = { 7, 0 }, half = 44, len = 34, flat = 58 },
+		},
 		narrows = {
 			{ at = { 4, 0.4 }, half = 9, len = 30 },
 			{ at = { 9, 0.5 }, half = 9, len = 35 },
@@ -233,7 +238,8 @@ local passes: { [string]: Pass } = {
 		},
 		-- the chasm: a thin stream 48 studs under the bridge, running north and south along the gap
 		river = { pts = { { 660, -1900 }, { 650, -1744 }, { 642, -1590 } }, half = 10, below = 48, depth = 2 },
-		bridge = { from = { 6, 0.4 }, to = { 7, 0.6 }, half = 3.5, sag = 1.6 },
+		-- 62 studs from rim to rim, 14 wide
+		bridge = { from = { 6, 0.564 }, to = { 7, 0.436 }, half = 7, sag = 3.6 },
 	},
 	-- Szlak Olbrzymów (PLAN §1 pass 7, lvl 75; §12): a narrow path from the Cultist Village road north past the
 	-- serpents' pond, up a canyon through Duskwood's north rim, then a stair carved in the rock and a ledge over a

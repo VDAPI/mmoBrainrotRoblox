@@ -182,13 +182,13 @@ add("aura_frost", "aura", 500, "❄", "#6FD6FF", { color2 = "#FFFFFF", weekly = 
 add("aura_shadow", "aura", 650, "◐", "#7A3AB0", { color2 = "#1E1430", weekly = true })
 add("aura_ember", "aura", 650, "♨", "#FF6A2A", { color2 = "#FFC35C", weekly = true })
 -- Worn lights (2026-12-22, docs/zespol/postac/DODATKI.md §4). A light of a model is not offered until its model is in the
--- place (Util/LightLook.ready); the offer of the week and the wiki cannot see that, so once it is imported: `weekly = true`
--- in place of `wiki = false`.
+-- place (Util/LightLook.ready); the offer of the week and the wiki cannot see that, so a new one waits with `wiki = false`
+-- and gets `weekly = true` once it is imported (the four models are in since 2026-12-23).
 add("light_ogniki", "light", 400, "✽", "#A8D88A", { weekly = true, color2 = "#FFE3A0" })
-add("light_latarnia", "light", 500, "✽", "#FFB35C", { wiki = false, color2 = "#3B3F45" })
-add("light_swiece", "light", 600, "✽", "#FFC878", { wiki = false, color2 = "#E6D8B8" })
-add("light_now", "light", 650, "✽", "#E0E4EC", { wiki = false, color2 = "#BCCDF4" })
-add("light_sfera", "light", 800, "✽", "#FFD08A", { wiki = false, color2 = "#B4803A" })
+add("light_latarnia", "light", 500, "✽", "#FFB35C", { weekly = true, color2 = "#3B3F45" })
+add("light_swiece", "light", 600, "✽", "#FFC878", { weekly = true, color2 = "#E6D8B8" })
+add("light_now", "light", 650, "✽", "#E0E4EC", { weekly = true, color2 = "#BCCDF4" })
+add("light_sfera", "light", 800, "✽", "#FFD08A", { weekly = true, color2 = "#B4803A" })
 -- Trails
 add("trail_spark", "trail", 250, "≈", "#FFE08A", { weekly = true, color2 = "#FF9F1C" })
 add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A4FCF" })
@@ -2462,13 +2462,15 @@ local KINDS: { Kind } = {
 	"look",
 }
 
--- Wardrobe groups (S123): two-level tabs, every kind in exactly one group (tests/cosmetics2.spec).
+-- Wardrobe groups (S123): two-level tabs, every kind in exactly one group (tests/cosmetics2.spec). Mock-up R03: the
+-- outfit, the effects, the companions, the marks and the gestures (the wardrobe adds "weapon looks" to the first).
 export type Group = { id: string, kinds: { Kind } }
 local GROUPS: { Group } = {
-	{ id = "look", kinds = { "outfit", "dye", "aura", "light", "trail", "weapon", "look" } },
+	{ id = "look", kinds = { "outfit", "dye", "look" } },
+	{ id = "effects", kinds = { "aura", "light", "trail", "weapon", "levelup" } },
 	{ id = "companions", kinds = { "pet", "mountskin" } },
 	{ id = "marks", kinds = { "title", "frame" } },
-	{ id = "gestures", kinds = { "emote", "levelup" } },
+	{ id = "gestures", kinds = { "emote" } },
 }
 
 -- S123, DESIGN-17 §4: four cosmetics a week (Monday 00:00 UTC, Logic/Time.weekNumber), one at -30 %; the same on every

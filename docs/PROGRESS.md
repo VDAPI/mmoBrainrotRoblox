@@ -58,6 +58,9 @@
 
 ## Niedokończone (kod)
 
+- **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
+  (1280×720 i większe), telefon, tablet. Kółka barw przy podglądzie są puste (`Wardrobe/Model.tones`), „Wygląd broni” ma dawne
+  kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
   Nieobejrzane w Studio: ruch kości siatki w `ViewportFrame`, jasność, telefon, większe zwierzaki przy graczu i w walce.
 - **Zwierzaki z przepustek (postac R09, 2026-12-23):** dwa wilki, dwa szczenięta i Nocna Sowa w kodzie; do importu 5 GLB i

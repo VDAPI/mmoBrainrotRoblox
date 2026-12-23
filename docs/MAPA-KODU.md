@@ -59,7 +59,9 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Logic/Farmland` → `Logic/FarmBuild` (z `TownGen/Outside` i `LandGen`); podgląd `tools/maps/farmview.luau` + `farmtop.py`.
   Punkty orientacyjne otwartego świata (modele Blendera `world_*_01`): `Data/WorldModels` → `Logic/WorldModels` →
   `server/World/WorldModelWriter` (generator danych `tools/kit/world_models.py`).
-- **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe`, `LookWindow` →
+- **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe/` (`Model` = stan i
+  czynności, reszta rysuje; kafelek `UI/Components/LookTile`, półka `Logic/WardrobeShelf`, układ `Logic/GearLayout.wardrobe`,
+  projekt `docs/zespol/postac/OKNO.md`), `LookWindow` →
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
   `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Util/AvatarBuild`; ciało B i jego
@@ -88,7 +90,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - **`maps/`**: podglądy map i jaskiń bez Studio (`regiondump`/`regionmap.py`, `regionview`, `cavedump`/`cavemap.py`)
   i generatory danych testów (`fixture_*.luau` → `tests/fixtures/`).
 - **`world_audit.luau`** + `world_audit_mesh.py`: sprawdzenie ustawionych modeli świata (dojście, grunt, nakładanie) po
-  każdej zmianie w `Data/WorldModels` lub terenie; uruchamiane ręcznie.
+  każdej zmianie w `Data/WorldModels` lub terenie; uruchamiane ręcznie (`TRAP`: pułapka bez wyjścia, `pit=x,z`: jedno miejsce).
 - **`diag/`**: jednorazowe diagnozy i zrzuty (`points_diag`, `boss_solo_diag`, `audit_first_hour`, `motionkeys`,
   `posedump`, `dump` (miasto), `classlooks_slots`). Uruchamiane ręcznie, nic od nich nie zależy.
 

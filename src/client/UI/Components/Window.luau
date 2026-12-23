@@ -24,6 +24,11 @@
 -- fittings; one 9-slice atlas picture once uploaded), the navy board with its brass rim, the title on a brass ribbon
 -- over a brass rule, the red × in a brass ring. Fixed places: the × always in the right corner, "‹ service" / (?) in
 -- the left one (a back button next to the × made thumbs miss). The scroll bar is brass.
+--   Title         the title band's own line instead of the window's (the wardrobe names its department on a phone)
+--   Corner        what stands in the title bar's left corner (`CornerRoom` wide: the wardrobe's balance)
+--   Scene         a window that lays out everything under its title band itself (the wardrobe, mock-up R03): no padding
+--                 round the content, `Band` more wood over the board and `Rail` left of it for the content's own tabs
+--   Zoom          the window's own scale over the UI scale on PC (Logic/WindowFrame.zoom)
 -- A window's build function (WindowManager.WindowDef.build) may return them with its content as Window.Parts.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -53,6 +58,8 @@ export type HeaderAction = {
 	Name: string?,
 }
 
+export type Scene = { Band: UsedAs<number>, Rail: UsedAs<number> }
+
 -- What a window's build function may return instead of its bare content: the content plus the optional parts, which
 -- WindowManager passes on to the Window as props.
 export type Parts = {
@@ -61,6 +68,11 @@ export type Parts = {
 	Scroll: boolean?,
 	HeaderAction: HeaderAction?,
 	Help: UsedAs<string>?,
+	Title: UsedAs<string>?,
+	Corner: Instance?,
+	CornerRoom: UsedAs<number>?,
+	Scene: Scene?,
+	Zoom: UsedAs<number>?,
 }
 
 export type Props = {
@@ -81,6 +93,10 @@ export type Props = {
 	Scroll: boolean?,
 	HeaderAction: HeaderAction?,
 	Help: UsedAs<string>?, -- HUD R02: the (?) in the left corner (rich text, 1-3 sentences)
+	Corner: Instance?,
+	CornerRoom: UsedAs<number>?,
+	Scene: Scene?,
+	Zoom: UsedAs<number>?,
 	[typeof(Children)]: Fusion.Child?,
 }
 
@@ -150,6 +166,20 @@ local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.
 	})
 end
 
+-- The light of a scene's board: the board's own navy, a little lighter at two thirds (where a figure stands), darker at
+-- the bottom (mock-up R03).
+local function sceneShade(scope: Scope): Instance
+	return scope:New("UIGradient")({
+		Name = "SceneShade",
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Theme.mix(Theme.Plain, Theme.Shade, 0.16)),
+			ColorSequenceKeypoint.new(0.6, Theme.Plain),
+			ColorSequenceKeypoint.new(1, Theme.mix(Theme.Plain, Theme.Shade, 0.38)),
+		}),
+	})
+end
+
 local function Window(scope: Scope, props: Props): Instance
 	-- Offset from the screen centre, in virtual pixels (desktop only).
 	local offset: Fusion.Value<Vector2> = props.Place or scope:Value(props.Offset or Vector2.zero) :: any
@@ -168,18 +198,33 @@ local function Window(scope: Scope, props: Props): Instance
 	local headerHeight = scope:Computed(function(use): number
 		return if use(compact) then WindowFrame.HEADER_COMPACT else WindowFrame.HEADER
 	end)
+	local scene = props.Scene
+	-- the title band with the scene's own band of wood under it: where the board starts
+	local boardTop = scope:Computed(function(use): number
+		return use(headerHeight) + (if scene then use(scene.Band) else 0)
+	end)
+	-- on a touch screen every window covers the screen, whatever its own scale
+	local zoom = scope:Computed(function(use): number
+		return if props.Zoom ~= nil and not use(fullscreen) then use(props.Zoom) else 1
+	end)
 	local padding = scope:Computed(function(use): UDim
+		if scene then
+			return UDim.new()
+		end
 		return UDim.new(0, if use(compact) then WindowFrame.PADDING_COMPACT else WindowFrame.PADDING)
 	end)
 	local size = { w = props.Size.X, h = props.Size.Y }
 
 	-- The offset kept where WindowFrame.clampDrag allows on this screen, under this top bar.
 	local function clampOffset(value: Vector2, screen: Vector2, bar: number): Vector2
-		local o = WindowFrame.clampDrag({ w = screen.X, h = screen.Y }, size, { x = value.X, y = value.Y }, bar)
+		local z = Fusion.peek(zoom)
+		local drawn = { w = size.w * z, h = size.h * z }
+		local o = WindowFrame.clampDrag({ w = screen.X, h = screen.Y }, drawn, { x = value.X, y = value.Y }, bar)
 		return Vector2.new(o.x, o.y)
 	end
 	-- Where the PC window stands: clamped again whenever the screen or the top bar changes, not only while dragged.
 	local shown = scope:Computed(function(use): Vector2
+		use(zoom)
 		return clampOffset(use(offset), use(Scale.VirtualSize), use(topBar))
 	end)
 
@@ -227,6 +272,7 @@ local function Window(scope: Scope, props: Props): Instance
 	local sideRoom = scope:Computed(function(use): number
 		local left = (if props.HeaderAction then ACTION_ROOM else 0)
 			+ (if props.Help then WindowFrame.CLOSE + Theme.Padding.Small else 0)
+			+ (if props.CornerRoom ~= nil then use(props.CornerRoom) else 0)
 		return math.max(use(closeWidth), left)
 	end)
 
@@ -334,7 +380,7 @@ local function Window(scope: Scope, props: Props): Instance
 		end,
 
 		[Children] = {
-			Motion.scale(scope, motion),
+			Motion.scale(scope, motion, zoom),
 			scope:New("UICorner")({
 				CornerRadius = scope:Computed(function(use): UDim
 					return if use(fullscreen) then UDim.new(0, 0) else corner
@@ -349,7 +395,7 @@ local function Window(scope: Scope, props: Props): Instance
 			(if props.Surface == "iron"
 				then {}
 				else Wood.frame(scope, {
-					Header = headerHeight,
+					Header = boardTop,
 					Bottom = shelfHeight,
 					Inset = inset,
 					Compact = compact,
@@ -359,10 +405,12 @@ local function Window(scope: Scope, props: Props): Instance
 			-- the navy board the content lies on, sunk into the wood under the title band (a footer's buttons stand on
 			-- the wood under it)
 			Wood.board(scope, {
-				Top = headerHeight,
+				Top = boardTop,
+				Left = if scene then scene.Rail else nil,
+				Shade = if scene then sceneShade(scope) else nil,
 				Inset = inset,
 				Bottom = shelfHeight,
-				Color = body,
+				Color = if scene then Theme.Paper.Raised else body,
 				ZIndex = 2,
 			}),
 			scope:New("Frame")({
@@ -422,6 +470,7 @@ local function Window(scope: Scope, props: Props): Instance
 							scope:New("UIPadding")({
 								PaddingLeft = UDim.new(0, WindowFrame.CLOSE_INSET),
 							}),
+							props.Corner :: any,
 							(
 									if props.HeaderAction then headerButton(scope, props.HeaderAction, compact) else {}
 								) :: any,

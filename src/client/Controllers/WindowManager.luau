@@ -178,7 +178,6 @@ local HELP: { [string]: string } = {
 	weaponsmith = "ui.help.forge",
 	armorer = "ui.help.forge",
 	jeweler = "ui.help.forge",
-	wardrobe = "ui.help.wardrobe",
 	achievements = "ui.help.achievements",
 	auction = "ui.help.auction",
 	deposit = "ui.help.deposit",
@@ -490,7 +489,7 @@ openWindow = function(id: string, offset: Vector2?)
 		})
 		else Window(scope, {
 				Name = `Window_{id}`,
-				Title = if def.title then scope:Computed(def.title) else Text.T(scope, def.titleKey),
+				Title = parts.Title or (if def.title then scope:Computed(def.title) else Text.T(scope, def.titleKey)),
 				Size = def.size,
 				Place = place,
 				Surface = UiWindows.surface(id), -- S135/S136: parchment and iron (Data/UiWindows)
@@ -504,6 +503,10 @@ openWindow = function(id: string, offset: Vector2?)
 				Scroll = parts.Scroll,
 				HeaderAction = headerAction(scope, id, parts.HeaderAction),
 				Help = parts.Help or (if HELP[id] then Text.T(scope, HELP[id]) else nil),
+				Corner = parts.Corner,
+				CornerRoom = parts.CornerRoom,
+				Scene = parts.Scene,
+				Zoom = parts.Zoom,
 				[Fusion.Children] = parts.Content,
 			}) :: GuiObject
 	entry.root = root

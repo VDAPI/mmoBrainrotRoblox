@@ -854,7 +854,7 @@ describe("Frost Peaks: story places (S105)", function()
 		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay (R09: one
 		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks; R10: the trappers' camp's; R11:
 		-- Gunnar's, out of the mammoth graveyard's moved circle)
-		expect(#DATA.avoid).toBe(39 + 1 + 1)
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1) -- prepared: + the Ice Wolves' Valley's
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1014,7 +1014,12 @@ describe("Frost Peaks: story places (S105)", function()
 		-- and 65, 509 rolled anew)
 		-- R11: the mammoth graveyard's model and its wider circle: a frostleaf bush (123, -510) and three tundra groups
 		-- (199, -425; 146, -741; 44, -639) rolled anew (-5834 / 3584, groups 2719 / 169 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5537, 3753, 3229, 263
+		-- prepared: the Yeti Caves' circle: two groups of the slopes rolled anew (-181, -672 and -223, -744 before; the
+		-- groups 3229 / 263 before)
+		-- prepared: the Ice Wolves' Valley's circle: the valley's groups and nodes on its field rolled anew (before: nodes
+		-- -5537 / 3753, groups 3270 / 885)
+		-- prepared: the Crystal Heart's circle on the lake: its groups rolled anew (2872 / -47 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5758, 3744, 3089, -210
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1285,7 +1290,7 @@ describe("Frost Peaks: side quest places (S108)", function()
 		end
 		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
 		-- Gunnar's by the mammoth graveyard)
-		expect(#DATA.avoid).toBe(39 + 1 + 1)
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1) -- prepared: + the Ice Wolves' Valley's
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()
@@ -1331,7 +1336,10 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- valley's side by the narrower tongue of the little glacier
 			-- 2026-12-17 (one world): two rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
 			-- R05: two fewer in the clearings of the Ice Watch's model and the outpost's set (Data/WorldModels)
-			expect(others).toBe(363 + 11 - 2 - 2)
+			-- prepared: one rock fewer round the Yeti Caves' moved den
+			-- prepared: two more, the wolves' homes on ground outside the Ice Wolves' Valley
+			-- prepared: three fewer, the lake's things in the Crystal Heart's circle
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

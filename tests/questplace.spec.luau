@@ -59,7 +59,7 @@ local BEFORE: { [string]: { any } } = {
 	["frostpeak.holdMouth"] = { "frostpeak", 300, -723 },
 	["frostpeak.howlRock"] = { "frostpeak", -690, 286 },
 	["frostpeak.keep"] = { "frostpeak", 598, 576 }, -- R05: Halgrim in the Ice Watch model's courtyard
-	["frostpeak.lakeGarden"] = { "frostpeak", 300, 632 },
+	["frostpeak.lakeGarden"] = { "frostpeak", 289, 620 },
 	["frostpeak.leopardLedge"] = { "frostpeak", -582, -286 },
 	["frostpeak.pilgrimCamp"] = { "frostpeak", 546, 50 },
 	["frostpeak.scholar"] = { "frostpeak", 442, 30 },
@@ -75,6 +75,7 @@ local BEFORE: { [string]: { any } } = {
 	["frostpeak.wyrmspire"] = { "frostpeak", 652, -425 },
 	["meadows.burrowMouth"] = { "meadows", 420, -719 },
 	["meadows.stonecircle"] = { "meadows", -340, -150 },
+	["meadows.toadHall"] = { "meadows", -400, 636 }, -- 2026-12-23: new, before the Toads' Mire (its model prepared)
 	["meadows.toadmire"] = { "meadows", -630, 430 },
 	-- Q-zasadzki: the merchants' wagon of banditRoad (new places, bare x / z of the road)
 	["meadows.mapStoneRoad"] = { "meadows", -40, 128 },

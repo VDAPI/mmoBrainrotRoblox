@@ -26,6 +26,7 @@ local Lands = require(Shared.Data.Lands)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Rng = require(Shared.Logic.Rng)
+local TownModels = require(Shared.Util.TownModels)
 local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("LandWriter")
@@ -126,7 +127,8 @@ local function writeLand(land: Lands.Land, root: Instance, pace: () -> ()): (num
 			return folder :: Folder
 		end
 		local kit = KitAssets.resolver(land.map, L.worldHeight)
-		for _, b in gen.builds do
+		-- 2026-12-23: not the Builds an imported world model on this land stands for (the mill village)
+		for _, b in TownModels.skipWorld(land.map, gen.builds, land.id) do
 			local lods = if b.tag == "trees" then { shell = true } else { shell = true, detail = true }
 			local result = BlueprintBuild.build(b :: any, ctx.origin, lods, folderFor(b.tag), nil, kit)
 			parts += result.parts

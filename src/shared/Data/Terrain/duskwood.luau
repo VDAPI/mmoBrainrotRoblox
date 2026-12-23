@@ -43,6 +43,15 @@ local flats: { Types.Flat } = {
 	{ x = -420, z = -712, r = 58, blend = 18, y = 9 },
 	{ x = 180, z = -745, r = 24, blend = 22 }, -- Cultists' Barrow
 	{ x = 742, z = 0, r = 28, blend = 14, y = CLIFF_Y }, -- Crypt of the Forgotten (courtyard on the plateau)
+	-- prepared: bat_cliffs
+	-- 2026-12-23 (prepared): the bat cliffs' model on the plateau, in the open world only (Data/WorldModels bat_cliffs)
+	{ x = 738, z = -120, r = 74, blend = 12, y = CLIFF_Y, layout = "open" },
+	-- prepared: bear_hollow
+	-- 2026-12-23 (prepared): the bears' gully in the gorge's blind end, in the open world only (bear_hollow)
+	{ x = -736, z = 745.6, r = 62, blend = 12, y = -7.8, layout = "open" },
+	-- prepared: rotting_grove
+	-- 2026-12-23 (prepared): the rotting grove, in the open world only (rotting_grove)
+	{ x = 205, z = 622, r = 66, blend = 14, y = 7.8, layout = "open" },
 	{ x = -690, z = -36, r = 9, blend = 12 }, -- the scout
 	site("duskGate", 13, 16),
 	site("ravagedCamp", 18, 16),

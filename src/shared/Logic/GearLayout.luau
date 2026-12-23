@@ -28,7 +28,8 @@
 --   GearLayout.alchemy(area)              the recipes and the brewing queue ("Odbierz wszystko" in the footer)
 --   GearLayout.alchemyRow(width) / GearLayout.alchemyBless(area)  ALCH-1: a recipe row's parts, Ysolde's blessings
 --   GearLayout.look(area)                 the appearance window: preview and picker side by side
---   GearLayout.wardrobe(area, touch, compact)  the wardrobe: preview, saved looks, hint; tabs, balance and list
+--   GearLayout.wardrobe(area, touch, compact)  the wardrobe under its title band: departments, preview, sets, the row
+--                                         of kinds, the shelf of tiles, the card
 --   GearLayout.vendorBar(width, buttons, amount)  the bar of every NPC item shop (Components/VendorShop): name, amount,
 --                                         buttons
 --   GearLayout.npcShop(tab, drop)         the NPC shop: what its list gives up to the bars, where the buy bar stands
@@ -514,74 +515,110 @@ function GearLayout.look(area: Size): Look
 	}
 end
 
--- The wardrobe (UI/Screens/Wardrobe): the 3D preview (330 x 370) with the saved looks under it ("Stroje": their label,
--- the tiles, "Załóż" / "Zapisz obecny") and the hint line; right of them the group and kind tabs (two scrolling strips),
--- the balance row ("◆ n" and "Doładuj"), the outfit list's class filter and the list. Review 2026-11-11 (on a phone
--- the window cut off the saved looks and both buttons, and the list showed 1.3 rows): an area too low for all of the
--- left column gives the preview less height (down to `minPreview`), so the saved looks end at the area's bottom, and
--- moves the hint behind an (i) at the saved looks' label (`hint` nil); on a phone the class filter stands in the
--- balance row, left of the balance, instead of a row of its own, so the list keeps 2 rows of ROW_TALL.
+-- The wardrobe (UI/Screens/Wardrobe; mock-up R03, docs/zespol/postac/OKNO.md). `area` is the window under its title
+-- band, the wood round the board included: the departments are tabs in a wooden band over the board on PC and a rail of
+-- icons beside it on a phone, so the window (Components/Window's Scene) takes `band` and `rail` from here. On the board:
+-- the preview with the sets under it, right of it the row of kinds, the shelf of tiles and the card of the picked thing.
+-- A phone has no room for the row of sets: a button in the preview turns the shelf into the five sets.
 export type Wardrobe = {
-	preview: Rect, -- the 3D preview and what is drawn over it
-	outfits: Rect, -- the saved looks
-	hint: Rect?, -- the hint line; nil: behind the (i) at the saved looks' label
-	right: Rect, -- the right column; the rects below are in it
-	balance: Rect, -- "◆ n", right-aligned
-	topUp: Rect, -- "Doładuj"
-	filter: Rect, -- the outfit list's class filter
-	listTop: number, -- the list's top on the outfit kind (under the filter, or beside it on a phone)
-	listTopPlain: number, -- the list's top on every other kind
+	band: number, -- the wood over the board (the tabs)
+	rail: number, -- the wood left of the board (the icons)
+	hit: number, -- a control's height (and least width)
+	pad: number, -- the board's padding
+	depts: Rect, -- the tabs, or the rail's icons one under another
+	preview: Rect, -- the 3D view and what is drawn over it: from the board's edge to the shelf's column
+	turn: Rect, -- the half-turn button
+	swatches: Rect, -- the colours of an outfit that has some, one under another
+	sets: Rect?, -- the row of sets (nil on a phone)
+	setsButton: Rect?, -- the button that opens them (a phone only)
+	control: Rect, -- the kinds, the filter or the mount picker
+	shelf: Rect,
+	card: Rect,
+	columns: number,
+	tile: { w: number, h: number, picture: number, gapX: number, gapY: number },
 }
 
 GearLayout.WARDROBE = table.freeze({
-	preview = 330,
-	previewH = 370,
-	minPreview = 140,
-	gutter = 16,
-	gap = 6,
-	outfits = 22 + 44 + 6 + 44, -- the label line, the tiles, "Załóż" / "Zapisz obecny"
-	hint = 40, -- the hint line (Small text) with its (i)
-	topUp = 100,
-	topUpPc = 36,
-	balanceText = 96, -- "◆ 99 999" in Body bold
-	gapX = 10,
+	inset = 8, -- UI/Wood.INSET, INSET_COMPACT
+	insetCompact = 5,
+	band = 4, -- the chosen tab reaches this much over the others
+	rail = 60,
+	railIcon = 58,
+	touch = 52, -- 44 real px at the touch scale
+	left = 440,
+	leftTablet = 380,
+	leftShare = 0.2625, -- of a phone's width (262 of 998)
+	turnLift = 12, -- the half-turn button over the row of sets
+	setsButton = 98,
+	card = 112,
+	cardCompact = 64,
+	room = 4, -- a tile's frame is drawn outside it
+	bar = 10, -- the scroll bar
+	columns = 4,
+	tileMin = 132,
+	setMin = 88, -- the five sets of a phone stand in one row
 })
+
+-- The tiles of a shelf `width` wide: at most `columns` in a row, each at least `min` wide.
+function GearLayout.wardrobeColumns(width: number, columns: number, min: number, gap: number): (number, number)
+	local W = GearLayout.WARDROBE
+	local inner = width - 2 * W.room - W.bar
+	local count = math.clamp(math.floor((inner + gap) / (min + gap)), 1, columns)
+	return count, math.floor((inner - (count - 1) * gap) / count)
+end
 
 function GearLayout.wardrobe(area: Size, touch: boolean, compact: boolean): Wardrobe
 	local W = GearLayout.WARDROBE
-	local strip = WindowFrame.tabStrip(true).height -- the group tabs, the kind tabs and the filter scroll sideways
-	local under = W.gap + W.outfits
-	local hinted = area.h >= W.previewH + under + W.gap + W.hint
-	local previewH = if hinted then W.previewH else math.max(W.minPreview, math.min(W.previewH, area.h - under))
-	local outfits = rect(0, previewH + W.gap, W.preview, previewH + under)
-	local right = rect(W.preview + W.gutter, 0, math.max(W.preview + W.gutter, area.w), area.h)
-	local width = right.right - right.left
-	-- the balance row under the two strips: "Doładuj" MinTouch high on touch (36 on PC) and the gap under it
-	local top = 2 * strip
-	local row = if touch then GearLayout.TOUCH + W.gap else 40
-	local topUp = rect(width - W.topUp, top, width, top + (if touch then GearLayout.TOUCH else W.topUpPc))
-	local balance: Rect
-	local filter: Rect
-	local listTop: number
-	if compact then
-		balance = rect(topUp.left - W.gapX - W.balanceText, top + 4, topUp.left - W.gapX, top + 32)
-		filter = rect(0, top, math.max(0, balance.left - W.gapX), top + strip)
-		listTop = top + math.max(row, strip)
-	else
-		balance = rect(0, top + 4, topUp.left - W.gapX, top + 32)
-		filter = rect(0, top + row, width, top + row + strip)
-		listTop = filter.bottom + W.gap
-	end
+	local hit = if touch then W.touch else GearLayout.TOUCH
+	local inset = if compact then W.insetCompact else W.inset
+	local pad = if compact then 8 else 14
+	local band = if compact then 0 else hit + W.band
+	local rail = if compact then W.rail else 0
+	local board = rect(inset + rail, band, area.w - inset, area.h - inset)
+	local leftW = if compact then math.floor(area.w * W.leftShare) elseif touch then W.leftTablet else W.left
+	local column = rect(board.left + pad, board.top + pad, board.left + pad + leftW, board.bottom - pad)
+	local gutter = if compact then 10 else 14
+	local sets = if compact then nil else rect(column.left, column.bottom - hit, column.right, column.bottom)
+	local turn = if sets
+		then rect(column.right - hit, sets.top - W.turnLift - hit, column.right, sets.top - W.turnLift)
+		else rect(column.left, column.bottom - hit, column.left + hit, column.bottom)
+	local right = rect(column.right + gutter, column.top, board.right - pad, column.bottom)
+	local gap = if compact then 6 else 10
+	local control = rect(right.left, right.top, right.right, right.top + hit)
+	local card = rect(right.left, right.bottom - (if compact then W.cardCompact else W.card), right.right, right.bottom)
+	local shelf = rect(right.left, control.bottom + gap, right.right, card.top - gap)
+	local columns, tileW = GearLayout.wardrobeColumns(shelf.right - shelf.left, W.columns, W.tileMin, gap)
 	return {
-		preview = rect(0, 0, W.preview, previewH),
-		outfits = outfits,
-		hint = if hinted then rect(0, outfits.bottom + W.gap, W.preview, outfits.bottom + W.gap + W.hint) else nil,
-		right = right,
-		balance = balance,
-		topUp = topUp,
-		filter = filter,
-		listTop = listTop,
-		listTopPlain = if compact then listTop else top + row,
+		band = band,
+		rail = rail,
+		hit = hit,
+		pad = pad,
+		depts = if compact
+			then rect(2, 4, inset + rail, board.bottom)
+			else rect(inset + 10, 0, area.w - inset - 10, band),
+		preview = rect(
+			board.left,
+			board.top,
+			column.right + math.floor(gutter / 2),
+			if sets then sets.top - 4 else board.bottom
+		),
+		turn = turn,
+		swatches = rect(column.left, column.top, column.left + hit, turn.top - gap),
+		sets = sets,
+		setsButton = if compact
+			then rect(column.right - W.setsButton, column.bottom - hit, column.right, column.bottom)
+			else nil,
+		control = control,
+		shelf = shelf,
+		card = card,
+		columns = columns,
+		tile = {
+			w = tileW,
+			h = if compact then 136 else 191,
+			picture = if compact then 96 else 139,
+			gapX = gap,
+			gapY = if compact then 8 else gap,
+		},
 	}
 end
 

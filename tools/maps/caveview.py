@@ -2,7 +2,9 @@
 
     python tools/maps/caveview.py view.json out_prefix --cam name:ex,ey,ez:lx,ly,lz[:fov] [--cam ...]
         [--room i[,i]]          cameras made for those rooms (from the way in, eye 11 over the floor)
-        [--place place.json]    extra models: [{ "glb", "p": [x, y, z], "rot": deg, "s": 1, "lights": [...] }]
+        [--place place.json]    extra models: [{ "glb", "p": [x, y, z], "rot": deg, "s": 1, "lights": [...],
+                                "paint": { "skala": ["#hex", "Slate"], ... } }]   (repaints the meshes whose name
+                                before "__" is or ends with "_skala"; the GLB stays as it is)
         [--drop A,B]            leave out the dressing's Builds whose name starts with A or B
         [--light preset.json]   another light preset (keys of Data/Maps `lighting`, `lampGain`, `colors`)
         [--size 960x540] [--samples 16] [--no-ceiling] [--clip r]
@@ -268,12 +270,12 @@ def model(path):
                 b = s.material and s.material.node_tree and s.material.node_tree.nodes.get('Principled BSDF')
                 if b:
                     c = tuple(b.inputs['Base Color'].default_value)[:3]
-                    e = b.inputs['Emission Strength'].default_value if sum(b.inputs['Emission Color'].default_value[:3]) else 0
+                    e = b.inputs['Emission Strength'].default_value * max(b.inputs['Emission Color'].default_value[:3])
                     al = b.inputs['Alpha'].default_value
                     r = b.inputs['Roughness'].default_value
-                    s.material = shader('m', c, r, b.inputs['Metallic'].default_value, emit=min(max(e, 1.5), 4) if e else 0,
+                    s.material = shader('m', c, r, b.inputs['Metallic'].default_value, emit=min(e, 4),
                                         alpha=al, noise=0 if e else 0.2, scale=0.6, bump=0 if e else 0.35)
-            out.append((o.data, o.matrix_world.copy()))
+            out.append((o.data, o.matrix_world.copy(), o.name.split('__')[0]))
     for o in obs:
         S.collection.objects.unlink(o) if o.name in S.collection.objects else None
         for c in o.users_collection:
@@ -282,14 +284,33 @@ def model(path):
     return out
 
 
+painted = {}
+
+
+def paint(me, part, colors):
+    """the mesh in the entry's own colours (one copy per mesh and colour)"""
+    hit = [v for k, v in colors.items() if part == k or part.endswith('_' + k)]
+    if not hit:
+        return me
+    c, m = hit[0][0], hit[0][1] if len(hit[0]) > 1 else 'Slate'
+    key = (me.name, c, m)
+    if key not in painted:
+        r, mt = ROUGH.get(m, (0.95, 0)); neon = m == 'Neon'
+        new = me.copy(); new.materials.clear()
+        new.materials.append(shader('m', lin(c), r, mt, emit=2.5 if neon else 0, noise=0 if neon else 0.2, scale=0.6, bump=0 if neon else 0.35))
+        new.polygons.foreach_set('material_index', [0] * len(new.polygons))
+        painted[key] = new
+    return painted[key]
+
+
 for p in json.load(open(a.place)) if a.place else []:
     s = p.get('s', 1)
     # the game's CFrame.Angles(0, rot, 0) = a turn round Blender's Z by the same angle
     M = Matrix.Translation((p['p'][0], -p['p'][2], p['p'][1])) @ Matrix.Rotation(math.radians(p.get('rot', 0)), 4, 'Z')
     M = M @ (Matrix.Diagonal((*s, 1)) if isinstance(s, list) else Matrix.Scale(s, 4))
     if p.get('glb'):
-        for me, mw in model(p['glb']):
-            o = bpy.data.objects.new('x', me); o.matrix_world = M @ mw; S.collection.objects.link(o)
+        for me, mw, part in model(p['glb']):
+            o = bpy.data.objects.new('x', paint(me, part, p.get('paint') or {})); o.matrix_world = M @ mw; S.collection.objects.link(o)
     for l in p.get('lights', []):
         q = M @ Matrix.Translation(l['p']).to_translation()  # model lights in Blender axes of the model
         lamps.append(lamp((q[0], q[2], -q[1]), l['c'], l['range'], l['b']))

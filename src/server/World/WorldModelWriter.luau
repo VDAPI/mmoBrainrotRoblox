@@ -5,6 +5,7 @@
 --     less its sink, or its fixed height (a backdrop past the world's edge), measured once per server;
 --   * the terrain pads: a knoll, a levelled foot, a bank under a ramp's end (voxels read and rewritten round each pad:
 --     the ground set `h` over the base inside `rIn`, eased back into the old ground by `rOut`);
+--   * 2026-12-23: the relief: the ground drawn along the model's own ground mesh (Geo.relief), after the pads;
 --   * R09: the holes (the oasis's basin, the crypt's cut): the ground inside cleared down under the base;
 --   * the model from ReplicatedStorage.Assets.Kit.world (Util/KitAssets template, scaled from its measured box to the
 --     Blender size, pivot the box's bottom centre) painted by its mesh names, its import marker hidden, streamed with
@@ -29,6 +30,7 @@ local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
 local TownModels = require(Shared.Util.TownModels)
+local TerrainLayers = require(Shared.Logic.TerrainLayers)
 local WorldModels = require(Shared.Logic.WorldModels)
 
 local log = Log.new("WorldModelWriter")
@@ -91,6 +93,63 @@ local function solidMaterial(m: Enum.Material): boolean
 	return m ~= Enum.Material.Air and m ~= Enum.Material.Water
 end
 
+-- Redraws the ground's columns in the square `reach` round (px, pz), between the world heights `lowest` and `highest`: each
+-- filled up to `fill(x, z, top)` (`top` its old ground, `surface` whether its fresh cells take `material`), nil: left.
+local function fillGround(
+	px: number,
+	pz: number,
+	reach: number,
+	lowest: number,
+	highest: number,
+	material: Enum.Material,
+	fill: (x: number, z: number, top: number) -> (number?, boolean)
+)
+	local region =
+		Region3.new(Vector3.new(px - reach, lowest, pz - reach), Vector3.new(px + reach, highest, pz + reach))
+			:ExpandToGrid(VOXEL)
+	local terrain = Workspace.Terrain
+	local materials, occupancies = terrain:ReadVoxels(region, VOXEL)
+	local size = materials.Size
+	local lo = region.CFrame.Position - region.Size / 2
+	for i = 1, size.X do
+		local cx = lo.X + (i - 0.5) * VOXEL
+		for k = 1, size.Z do
+			local cz = lo.Z + (k - 0.5) * VOXEL
+			-- the column's old top and its material
+			local top, topMaterial = lo.Y, material
+			for j = size.Y, 1, -1 do
+				local m = materials[i][j][k]
+				local occ = occupancies[i][j][k]
+				if occ > 0 and solidMaterial(m) then
+					top = lo.Y + (j - 1) * VOXEL + occ * VOXEL
+					topMaterial = m
+					break
+				end
+			end
+			local h, surface = fill(cx, cz, top)
+			if not h then
+				continue
+			end
+			local fresh = if surface then material else topMaterial
+			for j = 1, size.Y do
+				local bottom = lo.Y + (j - 1) * VOXEL
+				local share = math.clamp((h - bottom) / VOXEL, 0, 1)
+				local m = materials[i][j][k]
+				if share > 0 then
+					if not solidMaterial(m) or occupancies[i][j][k] <= 0 then
+						materials[i][j][k] = fresh
+					end
+					occupancies[i][j][k] = share
+				elseif m ~= Enum.Material.Water then
+					materials[i][j][k] = Enum.Material.Air
+					occupancies[i][j][k] = 0
+				end
+			end
+		end
+	end
+	terrain:WriteVoxels(region, VOXEL, materials, occupancies)
+end
+
 -- One pad: the ground inside `rIn` of the pad's centre drawn at base + h (WorldModels.padFill), eased into the old ground by `rOut`.
 local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
 	local centre = frame * pos({ pad.x, pad.y, 0 })
@@ -102,52 +161,25 @@ local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
 	if not ok then
 		padMaterial = Enum.Material.Ground
 	end
-	local reach = pad.rOut + VOXEL
-	local region =
-		Region3.new(Vector3.new(px - reach, target - 32, pz - reach), Vector3.new(px + reach, target + 112, pz + reach))
-			:ExpandToGrid(VOXEL)
-	local terrain = Workspace.Terrain
-	local materials, occupancies = terrain:ReadVoxels(region, VOXEL)
-	local size = materials.Size
-	local lo = region.CFrame.Position - region.Size / 2
-	for i = 1, size.X do
-		local cx = lo.X + (i - 0.5) * VOXEL
-		for k = 1, size.Z do
-			local cz = lo.Z + (k - 0.5) * VOXEL
-			local r = math.sqrt((cx - px) ^ 2 + (cz - pz) ^ 2)
-			if r > pad.rOut then
-				continue
-			end
-			-- the column's old top and its material
-			local top, topMaterial = lo.Y, padMaterial
-			for j = size.Y, 1, -1 do
-				local m = materials[i][j][k]
-				local occ = occupancies[i][j][k]
-				if occ > 0 and solidMaterial(m) then
-					top = lo.Y + (j - 1) * VOXEL + occ * VOXEL
-					topMaterial = m
-					break
-				end
-			end
-			local h = WorldModels.padFill(pad, r, base, top)
-			local fresh = if r <= pad.rIn then padMaterial else topMaterial
-			for j = 1, size.Y do
-				local bottom = lo.Y + (j - 1) * VOXEL
-				local fill = math.clamp((h - bottom) / VOXEL, 0, 1)
-				local m = materials[i][j][k]
-				if fill > 0 then
-					if not solidMaterial(m) or occupancies[i][j][k] <= 0 then
-						materials[i][j][k] = fresh
-					end
-					occupancies[i][j][k] = fill
-				elseif m ~= Enum.Material.Water then
-					materials[i][j][k] = Enum.Material.Air
-					occupancies[i][j][k] = 0
-				end
-			end
+	fillGround(px, pz, pad.rOut + VOXEL, target - 32, target + 112, padMaterial, function(x, z, top)
+		local r = math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
+		if r > pad.rOut then
+			return nil, false
 		end
-	end
-	terrain:WriteVoxels(region, VOXEL, materials, occupancies)
+		return WorldModels.padFill(pad, r, base, top), r <= pad.rIn and not pad.keep
+	end)
+end
+
+-- 2026-12-23: the ground along the model's own ground mesh (Geo.relief), after the pads, before the holes.
+local function writeRelief(relief: WorldModels.Relief, place: WorldModels.Place, base: number)
+	local nx, ny = relief.nx, #relief.z // relief.nx
+	local w, d = (nx - 1) * relief.step, (ny - 1) * relief.step
+	local px, pz = WorldModels.point(place, relief.x + w / 2, relief.y + d / 2)
+	local reach = math.sqrt(w * w + d * d) / 2 + VOXEL
+	fillGround(px, pz, reach, base - 32, base + 112, Enum.Material.Grass, function(x, z)
+		local h = WorldModels.reliefHeight(relief, WorldModels.toLocal(place, x, z))
+		return if h then base + h - TerrainLayers.LIFT else nil, true
+	end)
 end
 
 -- R09: one hole (Logic/WorldModels.holeFill): every column inside it cleared of ground down to base - depth there
@@ -225,7 +257,11 @@ end
 local function dress(id: string, geo: WorldModels.Geo, frame: CFrame, model: Model)
 	KitAssets.paintNamed(model, geo.colors, {}, geo.transparent)
 	local build = `WorldModel_{id}`
-	local spin = geo.spin
+	local spins: { WorldModels.Spin } = geo.spin or {}
+	-- each turning group is its own "sail" for the client: its parts and its axle share a Build name
+	local function spinBuild(i: number): string
+		return if i == 1 then build else `{build}_spin{i}`
+	end
 	for _, d in model:GetDescendants() do
 		if not d:IsA("BasePart") then
 			continue
@@ -238,18 +274,24 @@ local function dress(id: string, geo: WorldModels.Geo, frame: CFrame, model: Mod
 		elseif table.find(geo.shadowless, base) then
 			d.CastShadow = false
 		end
-		if spin and string.sub(base, 1, #spin.prefix) == spin.prefix then
-			d:SetAttribute("Fx", "sail")
-			d:SetAttribute("Build", build)
-			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+		for i, spin in spins do
+			if string.sub(base, 1, #spin.prefix) == spin.prefix then
+				d:SetAttribute("Fx", "sail")
+				d:SetAttribute("Build", spinBuild(i))
+				CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+				break
+			end
 		end
 	end
-	if spin then
+	for i, spin in spins do
 		-- the axle along Blender y = the frame's Z: the part's local X turned onto it (TownFxController turns the
 		-- sails about the axle's local X)
 		local axle = holder("SailAxle", frame * CFrame.new(pos(spin.p)) * CFrame.Angles(0, math.pi / 2, 0), model)
 		axle:SetAttribute("Fx", "sailAxle")
-		axle:SetAttribute("Build", build)
+		axle:SetAttribute("Build", spinBuild(i))
+		if spin.speed then
+			axle:SetAttribute("SpinSpeed", spin.speed)
+		end
 		CollectionService:AddTag(axle, BlueprintBuild.FX_TAG)
 	end
 	for _, l in geo.lights do
@@ -329,6 +371,9 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 	local frame = frameOf(entry.place, base)
 	for _, pad in p.pads do
 		writePad(pad, frame, base)
+	end
+	if geo.relief then
+		writeRelief(geo.relief, entry.place, base)
 	end
 	for _, hole in (p.holes or {}) :: { any } do
 		writeHole(hole, entry.place, base)

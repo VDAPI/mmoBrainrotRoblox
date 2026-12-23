@@ -328,6 +328,14 @@ Osada Kultystów: teren podniesiony pod wzniesieniem na tyłach; Kuźnia Lawy, G
 niewidzialne bryły wokół torów, kości, rusztowań i gruzu rozbite na ciasne pudła (`split`, `low`, `tier`
 w `cluster_boxes`). Nowe głazy i szkielety: grupować tylko z `split`. Do sprawdzenia w grze: nic z tego nie było jeszcze oglądane w Studio.
 
+**Pułapki (2026-12-23, noc/pulapki; tylko kolizja i narzędzia, pliki GLB bez zmian):** Turnie Wywern: dwie dziury między
+słupami skały, z których nie dało się wyskoczyć, podniesione tak, że wystarczy skok (`pit_fill`
+w `tools/kit/world_models.py`). `tools/world_audit.luau` mierzy teraz każde miejsce STUCK drugi raz, dokładniej (`pit=x,z`
+dla jednego miejsca, `shift=0.5,0.5` przesuwa siatkę): TRAP to prawdziwa pułapka, „gets away” to wąski stopień skały,
+z którego schodzi się bez trudu. Tak zmierzone półki Urwiska Jaskini i Starego Wyrobiska oraz szpary w Spalonych Ruinach
+i przy Posągach Olbrzymów nie są pułapkami. Do sprawdzenia w grze: szpary szerokie na ok. 2,2 studa w Ruinach (za
+dzwonnicą) i przy zachodnim posągu.
+
 **Drabiny, korzenie i brakujący grunt (2026-12-23, noc/drabiny; tylko kolizja i teren, pliki GLB bez zmian):** drabiny,
 po których da się wejść (`ladder_truss` w `tools/kit/world_models.py`): strażnice bandytów, goblinów i orków, obóz
 traperów, bramy posterunków, klif i czatownia przy Wraku Przemytników, drabinki z wody w Przystani Rybaka i Zatoce
@@ -337,6 +345,113 @@ korzeni, łuki i wejście wolne; schody i galeria na pniu nadal bez kolizji. Lat
 rogiem i pod półką trawy na zachodzie (koło `avoid` wraku 91 zamiast 100 plus dwa narożniki klifu). Osada Kultystów:
 23 małe `pads` dopasowane do siatki gruntu (brodzenie z ok. 3000 kratek do 29, najgłębiej 1,4). Pilnuje tego
 `tests/worldmodels.spec`. Do sprawdzenia w grze: wchodzenie po drabinach i zejście na pokład.
+
+### Przygotowane przed oceną właściciela (2026-12-23)
+
+Dwadzieścia modeli podpiętych na gałęzi `przygotowane/razem`, każdy w osobnym commicie „swiat (prepared)” (`prepared = true`
+w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisywanie jednego i wydanie po ocenie:
+`docs/zespol/swiat/PRZYGOTOWANE.md`. Modele Łąk są opisane niżej, przy swoich expowiskach.
+
+<!-- prepared: wiszacy-most -->
+- **Wiszący Most** (`wiszacy-most` v01, `world_hanging_bridge_01`, na `wiszacy_most` nad potokiem): most 62 × 14 na linach,
+  wieże strażników, iglice bazaltu, skalna iglica z placem i ogniem, chata myta. Zastępuje most z `PassTerrain.props`
+  (z poręczami: `BridgeRail`). Kanion przy moście ma tarasy ±44 (`hollows`), także bez modelu. Wschodnia poręcz ma
+  przerwę na iglicę, brzegi przepaści i iglica mają niewidzialne ściany (z dna nie ma wyjścia). Elity obu przyczółków
+  stoją na tarasach (liczby bez zmian). Na iglicy nie ma grupy.
+<!-- (end wiszacy-most) -->
+
+<!-- prepared: wies-mlynska -->
+- **Wieś Młyńska** (`wies-mlynska` v01, `world_mill_village_01`, ziemia `millvale`, świat (-360, 1142), obrót 45): młyn z dwoma
+  obracającymi się kołami, 6 chat, piekarnia, plac z lipą, pomost z pralnią. Zastępuje `VillageGreen`,
+  `VillageCottage_1..7`, `Watermill`, `MillWheel` (`LandWriter` je pomija, gdy model stoi). Droga i most z gry zostają.
+  Pady z `keep` wyrównują teren bez zmiany materiału; sześć dodatkowych podnosi brzeg za młynem, skrzydłem, okrągłą chatą
+  i murkiem przy pomoście (spadał o 1-2.6). Postój wozu (-510.7, 1152.1) leży 45 studów poza modelem.
+<!-- (end wies-mlynska) -->
+
+<!-- prepared: kryjowka-przemytnikow -->
+- **Kryjówka Przemytników** (`kryjowka-przemytnikow` v02, `world_smuggler_den_01`, hala tunelu `sciezka_przemytnikow`): statek
+  przy nabrzeżu, dźwig, trzy poziomy galerii z mostami linowymi, kajuta herszta. Hala ma teraz r 45 i 40 wysokości, laguna
+  r 22 (z niewidzialną ścianą pod skałą po wschodniej stronie), także bez modelu. Zastępuje rekwizyty hali z
+  `TunnelWay.hallProps`; korytarz bez zmian, grupy potworów i liczby bez zmian. Drabiny to TrussPart, galerie i mosty
+  mają niewidzialne poręcze, ładownia jest zasypana towarem (nie da się do niej wpaść).
+<!-- (end kryjowka-przemytnikow) -->
+
+<!-- prepared: stara-sztolnia -->
+- **Stara Sztolnia** (`stara-sztolnia` v02, `world_old_adit_01`, hala tunelu `stara_sztolnia`): koło wyciągowe 50 studów w żarzącym
+  się szybie, pochylnia na pomost +28, galeria i zerwany most +22, wieża windy, kryształowa ściana. Hala ma r 42 i 42
+  wysokości, dwie pułapki odsunięte (s 88 i 202), także bez modelu. Szyb (22 studia) wycina `TunnelWriter` tylko z
+  modelem (`Hall.shafts`); ma ścianę 6 wysokości i drabinę na zewnątrz. Zastępuje rekwizyty, szyny, wózek i kryształy
+  hali. Na zachodni balkon pomostu trzeba przeskoczyć stojący wózek. Koło się nie kręci (tak jest w projekcie).
+<!-- (end stara-sztolnia) -->
+
+<!-- prepared: klify-nietoperzy -->
+- **Klify Nietoperzy** (`world_bat_cliffs_01`, Mroczna Puszcza, Krwawe Urwiska): (738, -120), obrót 160, poziom 21 na
+  płaskim placu tylko w otwartym świecie. Nie zastępuje żadnej budowli (nawis z gniazdami przy (616, -40) zostaje);
+  grupa nietoperzy stoi w niecce. Źródło Czarnego Strumienia przesunięte na (672, -200), nowa odnoga drogi od traktu
+  (696, 0) do łuku bramy. Półka na wschodniej ścianie wchodzi rampami 9 / 18 / 27 na punkt widokowy.
+<!-- (end klify-nietoperzy) -->
+
+<!-- prepared: gawra-czarnych -->
+- **Gawra Czarnych Niedźwiedzi** (`world_bear_hollow_01`, Mroczna Puszcza, Niedźwiedzi Jar): (-736, 745.6), obrót 301.5,
+  poziom -7.8, ślepy koniec wąwozu. Zastępuje trzy małe legowiska z generatora (`BearDen_1..3`); powalony olbrzym przy
+  pszczelarzu i obóz zaginionych zostają. Dno wyrównane tylko w otwartym świecie, zewnętrzne skarpy modelu wchodzą
+  w zbocza. Siedem ziemnych ramp prowadzi na półki i na pień, drabina na ambonę jest do wspinania. Drogi nie ma:
+  dojście dnem wąwozu od obozu zaginionych.
+<!-- (end gawra-czarnych) -->
+
+<!-- prepared: zgnily-gaj -->
+- **Zgniły Gaj** (`world_rotting_grove_01`, Mroczna Puszcza, Serce Lasu): (205, 622), obrót 15, poziom 7.8 na płaskim
+  placu tylko w otwartym świecie. Nie zastępuje żadnej budowli; nory ghuli (też `GhoulBurrow_3`, cel zadania) i kratery
+  zostają. Nowa wąska ścieżka (22, 488) → (60, 470) → (150, 500) → (188, 558) omija krater. Ziemne rampy na półki, dalej
+  huby co ok. 3 studa zwykłym skokiem na wielki pniak i na drzewo po prawej. Staw żywicy tylko do oglądania.
+<!-- (end zgnily-gaj) -->
+
+<!-- prepared: gniazda-skorpionow -->
+- **Gniazda Skorpionów** (`world_scorpion_nests_01`, Spalone Pustkowia, Wydmy Skorpionów): (404, 492), obrót 0, poziom 10
+  w zachodniej dolinie wydm, wyrównanej tylko w otwartym świecie. Złamane kolumny (`Dunes_column_1`) ustępują przed kręgiem
+  modelu; małe nory przy Spalonych Ruinach i na wydmach zostają. Droga od końca drogi na wydmy (420, 360) do wejścia.
+  Pancerz jest pusty: przechodzi się między kleszczami i wchodzi pod grzbiet do lęgu. Liczba potworów bez zmian (8 stad),
+  a mieszanka taka jak przedtem (1/3 mumii). Krąg modelu leży na pierwszej grupie łowiska, więc losowanie szło od nowa i
+  dawało 70% mumii (kontrakt 31 zamiast 15); `roll = 42` w `Data/Areas/ashen` wybiera losowanie ze starym udziałem.
+<!-- (end gniazda-skorpionow) -->
+
+<!-- prepared: leze-bazyliszka -->
+- **Leże Bazyliszka** (`world_basilisk_lair_01`, Spalone Pustkowia, Szlak Popiołu): (118, -246), obrót 203, poziom 1.4 na
+  miejscu starej jamy (jama i zimna szczelina zasypane tylko w otwartym świecie). Zastępuje build `basiliskDen` i trzy
+  skamieniałe woły wokół niego. Miejsce `basiliskDen` i krąg (78) przesunięte, kotwica `ash_basilisk_den` stoi przed paszczą
+  (114.9, -253.4), lustro patrzy w paszczę (`basiliskJaw`). Droga od starej drogi królewskiej (166.8, -131) do wejścia.
+  Lewym ramieniem wchodzi się rampą na punkt widokowy (18), prawe tarasy to skoki po 3.4.
+<!-- (end leze-bazyliszka) -->
+
+<!-- prepared: rowniny-salamander -->
+- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-616, 180), obrót 12, na
+  wyrównanej równinie nad zimną szczeliną (tylko otwarty świat). Nie zastępuje żadnego nazwanego buildu. Miejsce
+  `salamanderSprings`, krąg 90, odnoga od drogi miasta (-637, 81) - (-631, 111). Baseny są pełne do tafli, po której się
+  brodzi, brzegi 0.6 wyżej; bazaltowe schody to pochyłe rampy aż na najwyższy basen (39.5). W wąskich szczelinach za
+  schodami leżą niewidoczne podłogi, żeby nikt tam nie utknął. Dwie grupy salamander stoją na placu, węzły zbierania
+  przesunęły się poza krąg.
+<!-- (end rowniny-salamander) -->
+
+Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tools/kit/world_models.py`):
+
+<!-- prepared: jaskinie-yeti -->
+* Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
+  `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
+  na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
+<!-- (end jaskinie-yeti) -->
+<!-- prepared: dolina-wilkow -->
+* Dolina Lodowych Wilków (`world_ice_wolf_valley_01`, (−470, 245) rot 90, obóz `frostpeak_valley`): nic nie zastępuje,
+  Skała Wycia, obóz traperów i półka panter zostają; nowe miejsce `iceWolfValley` z kręgiem 90, półka wycięta w zboczu.
+  Śnieżna rampa, lodowy most i dno rozpadliny do przejścia; grupy i węzły doliny wylosowane na nowo, kontrakty
+  przeliczone.
+<!-- (end dolina-wilkow) -->
+<!-- prepared: krysztaly-jeziora -->
+* Kryształowe Serce Jeziora (`world_crystal_heart_01`, (289, 634) rot 0 na lodzie y 22, obóz `frostpeak_lake`):
+  zastępuje `crystals` (trzy małe kryształy przy brzegu ustępują kręgowi 90); kotwica zadania `crystal_garden`
+  („Serce pod lodem”) stoi teraz na wolnym lodzie przed jaskinią (289, 620), kamera przerywnika ma wolny kadr;
+  zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
+  krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
+<!-- (end krysztaly-jeziora) -->
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
@@ -490,3 +605,51 @@ chronione przed potworami Łąk. Dane `Data/FieldWatch`, reguły `Logic/FieldWat
   strażnicy nie są potworami (budżet S6 bez zmian).
 - Do zrobienia: wpis modelu wieży w `Data/WorldModels` po imporcie (wtedy wieża zastępcza znika sama); strażnicy na
   platformie widokowej, gdy model ją ma.
+
+## 15. Łąki: modele łowisk przygotowane przed oceną (2026-12-23)
+
+Modele podłączone na gałęzi `przygotowane/razem` (`docs/zespol/swiat/PRZYGOTOWANE.md`), każdy osobnym commitem (`prepared = true` w `Data/WorldModels`, plik GLB
+w `art/zespol/swiat/<nazwa>/import/`). Póki pliku nie ma w grze, stoją budowle z generatora. Grunt pod modelami rysuje
+serwer po siatce trawy modelu (`Geo.relief`, `World/WorldModelWriter`), dokładnie pod nią. Po wycofaniu któregoś commita
+trzeba od nowa wygenerować dane zależne od miejsc (kontrakty, przybycia, zrzut wiki), jeśli test o to poprosi.
+
+<!-- prepared: wilcze-legowisko -->
+**Wilcze Legowisko** (`world_wolf_den_01`, Wilcze Wzgórza, (−365, 190), rot 0). Nowe miejsce `wolfTor`; szczyt pagórka
+ścięty do poziomu 14. Zastępuje norę `WolfDen_3`, ścieżka watahy `WolfTrail_3` prowadzi teraz od bramy legowiska.
+Samotne drzewo do wycia stoi tylko w modelu. Jedna z trzech watah łowiska mieszka na placu legowiska, liczba grup i
+wilków bez zmian. Na Skałę Wycia wchodzi się rampą. To nie to samo co Wilcza Jama w Mrocznym Borze (klif z jaskinią).
+<!-- (end wilcze-legowisko) -->
+
+<!-- prepared: matecznik-niedzwiedzi -->
+**Niedźwiedzi Jar** (`world_bear_ravine_01`, (716, 300), rot 90, misa pod wodospadem). Zastępuje `Waterfall`, `FallsLedge`
+i `UpperFalls`; z plikiem modelu gra zasypuje górny strumień za klifami, bez pliku działa stary wodospad. Bez obiektów
+`jar_mrok` (za nim biegnie przejście do Jaskini Mchów), `jar_dno` i `jar_woda` (teren ma własne dno, staw i strumień).
+Punkt odrodzenia przeniesiony z (680, 322) na (590, 284), przed wejście do jaru. Strumień przy jarze jest do przejścia w
+bród. Grupa niedźwiedzi mieszka na dnie misy. Do sprawdzenia w grze: woda wodospadu w modelu jest nieruchoma; styk prawego
+ramienia z rampą od obozu myśliwego; skały czoła przejścia do jaskini przy łuku modelu.
+<!-- (end matecznik-niedzwiedzi) -->
+
+<!-- prepared: ropuszy-mokradel -->
+**Ropuszy Mokradeł** (`world_toad_mire_01`, (−330, 636), rot 90, za Żabim Oczkiem). Nowe miejsce `toadHall`, własny staw na
+poziomie jeziora (do przejścia w bród), od punktu przybycia prowadzi sucha grobla. Jezioro, łowiska, Przystań Rybaka i jej
+wóz bez zmian (najbliżej 89 studów od jeziora). Ropuchy łowiska mają dom na wyspie. Wskazówka Wita w `side_venom` prowadzi
+teraz przed mokradeł (`meadows.toadHall`), bo tam stoją ropuchy; Król Ropuch z `side_toads` nadal wychodzi graczowi
+naprzeciw w dowolnym miejscu łowiska.
+<!-- (end ropuszy-mokradel) -->
+
+<!-- prepared: debowy-las -->
+**Dębowy Las** (`world_old_oakwood_01`, (−205, −560), rot 230, na kąpielisku dzików `wallow` w Starym Lesie). Zastępuje
+`BoarWallow`; nowa dróżka od leśnej ścieżki do bramy. Łuk w pniu Dziadka Dębu i nora są otwarte, całą podkowę skałek da
+się obejść górą, po hubach wskakuje się pod dziuplę sowy. Wataha dzików łowiska mieszka na polanie zamiast krążyć po
+lesie (kontrakty bez zmian). Sągi drwala z zadania leżą poza modelem. Do sprawdzenia w grze: skoki po hubach, wodospad
+modelu jest nieruchomy.
+<!-- (end debowy-las) -->
+
+<!-- prepared: polana-krolikow -->
+**Polana Królików** (`world_rabbit_glade_01`, (−625, 190), rot 0, na południe od Kupieckiego Traktu). Nowe miejsce
+`rabbitHill`, dróżka od traktu do bramy. Zastępuje `Warren_3`, `Warren_5` i `PastureBasket`. Ścieżką wchodzi się na szczyt
+Kopca, do wielkiej nory da się wejść. Pierwsza godzina bez zmian: przybycie (−672, 0), odrodzenie (−700, 30) i truchło
+`frost_carcass` stoją jak dotąd. Grupa królików mieszka na polanie; liczba grup i potworów łowiska ta sama, królików jest
+teraz mniej więcej tyle, ile wilków, dawniej było ich mniej (dwa kontrakty przeliczone: króliki 4 → 5, wilki 8 → 6). Do sprawdzenia w grze: stoki kopca
+(kolizja to kliny co 15 stopni), źródło w modelu jest nieruchome.
+<!-- (end polana-krolikow) -->

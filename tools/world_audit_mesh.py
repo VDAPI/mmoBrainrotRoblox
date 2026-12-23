@@ -106,6 +106,8 @@ def main():
             continue
         g = json.load(open(path))
         glb = os.path.join(ART, 'do_importu', g['model'] + '.glb')
+        if not os.path.exists(glb):  # a prepared model's file waits in its own folder
+            glb = (glob.glob(os.path.join(ART, '*', 'import', g['model'] + '.glb')) or [glb])[0]
         if not os.path.exists(glb):
             print('==', name, 'no GLB in do_importu')
             continue

@@ -208,7 +208,7 @@ return function(ctx: Build.Context)
 	Build.spawnPoint(ctx, -60, -250, 0, 0)
 	Build.spawnPoint(ctx, 120, 300, 300, 400)
 	Build.spawnPoint(ctx, 395, -150, 560, -120)
-	Build.spawnPoint(ctx, 680, 322, 745, 330)
+	Build.spawnPoint(ctx, 590, 284, 716, 300)
 
 	sketch(ctx)
 

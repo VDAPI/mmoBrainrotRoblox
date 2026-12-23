@@ -1,8 +1,8 @@
-"""Wardrobe icons of the outfits on body B from the cut-out figures (wytnij.py): head to knees, 512 px, transparent,
+"""Wardrobe icons of the outfits on body B from the renders with the game's head (render_postaci.py): head to knees, 512 px, transparent,
 a soft light behind, the bottom faded (the tile's name lies there), four faint corner dots so tools/icons/import_ui.py
 keeps the square (as tools/icons/outfit_icon_frame.py does).
 
-    python3 wytnij.py && python3 ikony.py OUT_DIR [--sheet podglad.png]
+    python3 ikony.py RENDERS_DIR OUT_DIR [--sheet podglad.png]
         OUT_DIR: the Graphics folder's tylko_2d/kosmetyki; files outfit_b_<id>.png
 """
 import glob
@@ -11,12 +11,12 @@ import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 S, SHARE, WIDE = 512, 0.68, 0.98
 
 
 def icon(path):
-    fig = Image.open(path).convert("RGBa")
+    fig = Image.open(path)
+    fig = fig.crop(fig.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()).convert("RGBa")
     k = min(S * 0.97 / (fig.height * SHARE), S * WIDE / fig.width)
     fig = fig.resize((round(fig.width * k), round(fig.height * k)), Image.LANCZOS).convert("RGBA")
     out = Image.new("RGBA", (S, S), (250, 238, 214, 0))
@@ -41,18 +41,18 @@ def icon(path):
 
 
 def main():
-    out = sys.argv[1]
+    src, out = sys.argv[1:3]
     os.makedirs(out, exist_ok=True)
     icons = []
-    for path in sorted(glob.glob(os.path.join(HERE, "img", "*_34.png"))):
+    for path in sorted(glob.glob(os.path.join(src, "*_34.png"))):
         img = icon(path)
         name = "outfit_b_" + os.path.basename(path)[: -len("_34.png")]
         img.save(f"{out}/{name}.png", optimize=True)
         icons.append(img)
     if "--sheet" in sys.argv:
-        sheet = Image.new("RGBA", (4 * 270 + 10, 4 * 270 + 10), (22, 27, 42, 255))
+        sheet = Image.new("RGBA", (5 * 270 + 10, 4 * 270 + 10), (22, 27, 42, 255))
         for n, img in enumerate(icons):
-            x, y = 10 + n % 4 * 270, 10 + n // 4 * 270
+            x, y = 10 + n % 5 * 270, 10 + n // 5 * 270
             ImageDraw.Draw(sheet).rounded_rectangle((x, y, x + 260, y + 260), 14, fill=(48, 58, 88, 255))
             sheet.alpha_composite(img.resize((260, 260), Image.LANCZOS), (x, y))
         sheet.convert("RGB").save(sys.argv[sys.argv.index("--sheet") + 1])

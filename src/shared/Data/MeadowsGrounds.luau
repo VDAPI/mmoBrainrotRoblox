@@ -36,19 +36,30 @@ local GROUNDS: { [string]: Ground } = {
 	meadows_rabbitfields = {
 		groups = 10,
 		sizes = MID,
+		-- the rabbits at home on the glade before their hill (Data/WorldModels rabbit_glade: its plaza)
+		camp = { kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 0, dz = -27 },
 		-- young wolves that broke the pasture fence, one pack (no Elite: the ground starts below packLeader.fromLevel)
 		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 1 },
 	},
 	meadows_wolfhills = {
 		groups = 10,
 		sizes = BIG,
-		packs = { kind = "wolf", sizes = PACK, count = 3 },
+		-- one of the three packs is at home, on the lair's trodden bowl (Data/WorldModels wolf_den: its plaza)
+		camp = { kind = "wolf", sizes = PACK, at = "wolfTor", dx = 0, dz = -20 },
+		packs = { kind = "wolf", sizes = PACK, count = 2 },
 	},
-	meadows_toadmire = { groups = 7, sizes = SMALL },
+	meadows_toadmire = {
+		groups = 7,
+		sizes = SMALL,
+		-- the toads at home on their island before the Toad King's hall (Data/WorldModels toad_mire: its plaza)
+		camp = { kind = "swampToad", sizes = SMALL, at = "toadHall", dx = -24, dz = 0 },
+	},
 	meadows_oldforest = {
 		groups = 10,
 		sizes = BIG,
-		packs = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, count = 1 }, -- a sounder rooting its way
+		-- the sounder at home on the oakwood's glade (Data/WorldModels old_oakwood: its plaza); one sounder as before, so
+		-- the ground's kinds keep their share (contracts)
+		camp = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, at = "wallow", dx = 18.4, dz = 15.4 },
 	},
 	meadows_crowfield = {
 		groups = 6,
@@ -75,7 +86,12 @@ local GROUNDS: { [string]: Ground } = {
 		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -15.6, dz = -9 },
 		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 1 }, -- thieves on their round
 	},
-	meadows_bearridge = { groups = 7, sizes = SMALL },
+	meadows_bearridge = {
+		groups = 7,
+		sizes = SMALL,
+		-- the brown bears at home in the bowl (Data/WorldModels bear_ravine: its plaza)
+		camp = { kind = "brownBear", sizes = SMALL, at = "waterfall", dx = -38, dz = 34 },
+	},
 }
 
 -- How a pack walks (MonsterService): its centre moves at `speedShare` of its slowest member's walk
