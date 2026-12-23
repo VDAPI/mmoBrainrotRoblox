@@ -1,10 +1,10 @@
-"""python3 montage.py renders_dir "footer": the card v02_karta.jpg (o_* = today, f_* = new, the same cameras) and v02_1..9.jpg."""
+"""python3 montage.py renders_dir "footer": the card v01_karta.jpg (o_* = today, f_* = new, the same cameras) and v01_1..11.jpg."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 d, here = sys.argv[1], os.path.dirname(os.path.abspath(__file__))
 f = lambda s, b='': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf', s)
 im = Image.new('RGB', (1280, 2400), '#121215'); dr = ImageDraw.Draw(im)
-dr.text((16, 12), 'Leże Wywerny: wnętrze jaskini, v02', '#F2E6CC', f(22, '-Bold'))
+dr.text((16, 12), 'Lodowa Grota: wnętrze jaskini, v01', '#F2E6CC', f(22, '-Bold'))
 
 
 def put(n, x, y, w, t, h=None):
@@ -20,6 +20,6 @@ for row in ((('o_falls', 'DZIŚ: Lodospady'), ('f_falls', 'NOWE: ta sama kamera'
     for i, (n, t) in enumerate(row):
         put(n, i * 640, y, 1280 if len(row) == 1 else 640, t, 510 if len(row) == 1 else None)
     y += 510 if len(row) == 1 else 360
-dr.text((16, 2368), sys.argv[2], '#C9C2B0', f(16)); im.save(os.path.join(here, 'v02_karta.jpg'), quality=90)
+dr.text((16, 2368), sys.argv[2], '#C9C2B0', f(16)); im.save(os.path.join(here, 'v01_karta.jpg'), quality=90)
 for k, n in enumerate('falls lake king mam throne chim needle wolf den in exit'.split(), 1):
-    Image.open(f'{d}/f_{n}.jpg').save(os.path.join(here, f'v02_{k}.jpg'), quality=88)
+    Image.open(f'{d}/f_{n}.jpg').save(os.path.join(here, f'v01_{k}.jpg'), quality=88)

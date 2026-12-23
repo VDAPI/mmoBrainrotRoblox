@@ -571,6 +571,8 @@ def stack(c, h, r0, r1, seed, z0=-13):
     lean = q.uniform(-1.2, 1.2)
     while z < h - 1:
         th = min(q.uniform(7, 11), h - z); th = h - z if h - z - th < 3 else th
+        if z < 0:
+            th = 2.5 - z
         for j in range(3):  # three pillars side by side make the shaft of it
             a = 2 * pi * j / 3 + k * .9 + seed; e = r((z + th) if z > 0 else 0) * .5; ra = r(z) * .62; rb = r(z + th) * .6;
             if z < 0:  # the foot: wide and in one line down to the ground
