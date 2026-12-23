@@ -14,7 +14,7 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 local KINDS = { aura = true, trail = true, weapon = true }
 local PLACES =
 	{ shell = true, core = true, back = true, head = true, feet = true, above = true, heels = true, blade = true }
-local DIRS = { up = true, down = true, back = true, out = true, any = true }
+local DIRS = { up = true, down = true, back = true, right = true, out = true, any = true }
 local MATERIALS = { Neon = true, ForceField = true, Glass = true, Ice = true }
 local PULSES = { steady = true, breathe = true, flicker = true, beat = true, shift = true }
 local MIN_COLOR = 40 -- RGB distance (0-441) between the main colours of two cosmetics of a kind
@@ -166,6 +166,27 @@ describe("CosmeticStyles", function()
 			end
 		end
 		expect(red).toEqual({})
+	end)
+
+	it("a turning scrap flashes once a half-turn, within the 20 moments a ColorSequence takes", function()
+		for id, style in CosmeticStyles.list do
+			for _, l in style.layers do
+				if l.turns then
+					local moments = CosmeticStyles.glints(l.turns)
+					expect(#moments <= 20).toBe(true)
+					expect({ id, moments[1][1], moments[#moments][1] }).toEqual({ id, 0, 1 })
+					local peaks, last = 0, -1
+					for _, m in moments do
+						expect(m[1] > last).toBe(true)
+						expect(m[2]).toBeBetween(0, 1)
+						peaks += if m[2] > 0.3 then 1 else 0
+						last = m[1]
+					end
+					expect(peaks).toBe(l.turns)
+				end
+				expect((l.vary or 0) <= math.min(l.size[1], l.size[2])).toBe(true)
+			end
+		end
 	end)
 
 	it("a glow's pulse stays between its dimmest and brightest", function()

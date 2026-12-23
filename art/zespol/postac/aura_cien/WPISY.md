@@ -26,7 +26,7 @@ Localization, Net, Config, ceny: bez zmian (to samo id `aura_shadow`, te same ko
 ## docs/JAK-DODAC.md: „aura ze wstęgami”
 - W stylu aury w `Data/CosmeticStyles` pole `ribbons`: do 3 wstęg (`from`, `turn`, `outer`, `knee`), wspólne `inner`,
   `shut`, `width`, `rim`, rytm `every` / `close` / `hold` / `open`, `creep`, kolory `core` / `edge` (1 albo 2). Test:
-  `tests/ribbonmotion.spec`. Klatki: `tools/postac/aury/klatki.luau` → `render.py` → `plansza.py`.
+  `tests/ribbonmotion.spec`. Klatki: `tools/postac/aury/klatki.luau` → `render.py` → `plansza_wstegi.py`.
 
 ## docs/MAPA-KODU.md
 - Wstęgi aur: `Logic/RibbonMotion`, `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`.

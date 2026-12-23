@@ -30,6 +30,8 @@ export type Texture = {
 	-- 2026-12-09: while `id` is empty, the uploaded texture of this key is drawn in its place (a redrawn texture
 	-- waiting for its upload; the same kind, never a stand-in itself)
 	stand: string?,
+	-- 2026-12-23: painted in its own colours, tinted only by the colour of its flash (CosmeticStyles `turns`)
+	painted: boolean?,
 }
 
 local function t(def: Texture): Texture
@@ -379,6 +381,31 @@ local list: { [string]: Texture } = {
 		emission = 0,
 		stand = "trailSoft",
 	}),
+	-- 2026-12-23 the Golden Aura's torn foil: gold, folds and glints in the picture itself; four half-turns, one a scrap,
+	-- played once over a particle's life. Waiting for the upload (docs/ANIMACJE.md §8)
+	foil = t({
+		id = "",
+		file = "foil.png",
+		w = 1024,
+		h = 1024,
+		kind = "particle",
+		grid = "8x8",
+		frames = 64,
+		mode = "oneShot",
+		emission = 0,
+		stand = "iceShard",
+		painted = true,
+	}),
+	foilOne = t({
+		id = "",
+		file = "foil_one.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 0,
+		stand = "iceShard",
+		painted = true,
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -423,6 +450,8 @@ local ORDER = {
 	"laurel",
 	"shadowBody",
 	"shadowRim",
+	"foil",
+	"foilOne",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.
