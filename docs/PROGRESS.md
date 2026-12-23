@@ -65,8 +65,8 @@
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
   (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
-- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy, do importu 4 pliki `dyes_*.fbx`
-  (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Do tego czasu serwer odmawia barwnika na stroju B. Nieobejrzane w
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (27 strojów), do importu 6 plików `dyes_*.fbx`
+  (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
   Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
   Nieobejrzane w Studio: ruch kości siatki w `ViewportFrame`, jasność, telefon, większe zwierzaki przy graczu i w walce.

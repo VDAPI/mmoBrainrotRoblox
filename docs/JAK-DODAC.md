@@ -635,16 +635,18 @@
   jedna część wokół zawiasu pierwszej kości); warstwę, która wychodzi poza klatkę (kołczan, torba ze zwojami), robi się
   sztywną (cała warstwa w `rigid` albo `extract.box` + `pin`).
 - **Barwnik na stroju B** (postac R11, 2026-12-23): mapa barwienia = atlas stroju z odbarwioną tkaniną główną i maską w
-  kanale alfa. Nowy strój: wpis w `OUTFITS` w `tools/postac/barwniki.py` (`layers` z tkaniną, `seed` = jej kolor w
-  atlasie; `skip` = haft w tym samym kolorze; strój z gotową maską: `mask` = kanał), `maps` (obejrzyj `--peek`), wydrukowany
-  średni kolor do `Data/OutfitDyes.cloth`, `pack` (FBX z kwadratem `dye_<id>` na strój), w Studio Import 3D i
-  `tools/studio/import_dyes.luau`. Gra: `Assets.BodyB.dye_<id>` (SurfaceAppearance, `TintMask`), `Util/BodyB.dye`,
-  kolor z `Logic/OutfitDye.tint`. Bez mapy strój nie przyjmuje barwnika (`BodyB.takesDye`), nic nie trzeba wyłączać.
-  Druga tkanina stroju: `parts` (ciemniejsza: `level`, tylko częściowo barwiona: `hold`); plamy: `calm`; obrys haftu: `outline`;
-  kurz u dołu: `dust`. Próbka barwnika w oknie: `BodyB.dyeColor` (strój) albo `UI/DyeLook` (noszony strój), nie `def.color`. Okno:
-  `BodyB.takesDye(CharacterLook.bodyBOf(strój, klasa))` = czy strój przyjmuje barwniki, `OutfitDye.same(bodyB, dye)` = barwa
-  prawie taka jak tkanina stroju. Nowy barwnik: gdy na strojach B jest za blisko innego (`outfitdyes.spec` podaje parę),
-  dostaje własny kolor w `BODY_B_DYES` (`Data/Cosmetics`), `dye.main` zostaje dla strojów z zestawów.
+  kanale alfa. Kolejny strój, po jego wpisie w `Data/OutfitsB`:
+  1. Do folderu `--src` skopiuj z wersji, która jest w grze: `<id>.glb`, `<id>_atlas.png`, `<id>_normal.png`, `<id>_mr.png`, `<id>_maska.png`.
+  2. Wpis na końcu `OUTFITS` w `tools/postac/barwniki.py`: `mask` = kanał gotowej maski (tylko gdy hafty są w niej czarne) albo
+     `layers` (warstwy z tkaniną) + `seed` (jej kolor w atlasie) + `near`; `name` = podpis na planszy. W razie potrzeby: `skip` (haft w tym samym
+     kolorze), `parts` (druga tkanina: `level`, `hold`), `fold` (głębsze fałdy), `pleats` (fałdy na płaskiej spódnicy), `calm` (plamy), `outline` (obrys haftu), `dust` (kurz u dołu).
+  3. `maps --only <id> --peek plik.png` (różowe = barwione), potem `board` z barwą ciemną, jasną i czerwoną, przód i tył.
+  4. Wydrukowany średni kolor do `Data/OutfitDyes.cloth`; tkanina tylko na plecach: także `OutfitDyes.back` (garderoba pokazuje barwę od tyłu).
+  5. `pack --only <id>,... --name dyes_rNN`: po jednym kwadracie `dye_<id>` na strój. W Studio Import 3D i `tools/studio/import_dyes.luau`.
+  Blokady nie trzeba zdejmować: strój przyjmuje barwniki (`BodyB.takesDye`), gdy jest `Assets.BodyB.dye_<id>` z teksturą, a do tego czasu
+  serwer i okno odmawiają. Gra: `Util/BodyB.dye`, kolor z `Logic/OutfitDye.tint`. Próbka barwnika w oknie: `BodyB.dyeColor` (pokazany
+  strój) albo `UI/DyeLook` (noszony), nie `def.color`. `OutfitDye.same(bodyB, dye)` = barwa prawie taka jak tkanina stroju.
+  Nowy barwnik: `BODY_B_DYES` w `Data/Cosmetics`, gdy jego `main` jest za blisko innej barwy (`outfitdyes.spec`, `OutfitDyes.APART`).
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
   spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele

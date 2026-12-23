@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
+local BodyB = require(ReplicatedStorage.Shared.Util.BodyB)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
@@ -27,6 +28,7 @@ local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local Model = require(script.Parent.Model)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
+local OutfitDyes = require(ReplicatedStorage.Shared.Data.OutfitDyes)
 local PetActor = require(script.Parent.Parent.Parent.Parent.Anim.PetActor)
 local PortraitFrame = require(script.Parent.Parent.Parent.Components.PortraitFrame)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
@@ -220,6 +222,7 @@ local function Preview(scope: Scope, props: Props): Instance
 	local petShown: string? = nil
 	local turn: PreviewTurn.Turn? = nil
 	local onMount = false
+	local behind = false -- a tried dye on an outfit whose dyed cloth hangs on the back (Data/OutfitDyes.back)
 	-- what the camera frames: the middle, the highest point and the room at the sides
 	local aim = { x = 0, z = 0, top = PreviewOrbit.HEAD, half = HALF, near = 0, whole = false }
 
@@ -228,11 +231,14 @@ local function Preview(scope: Scope, props: Props): Instance
 		return if size.Y > 0 then size.X / size.Y else 0.8
 	end
 	local function startYaw(): number
-		return if onMount then PreviewOrbit.SIDE else PreviewOrbit.THREE_QUARTER
+		return if onMount then PreviewOrbit.SIDE else PreviewOrbit.THREE_QUARTER + (if behind then math.pi else 0)
 	end
 	-- the view starts anew when the preview changes between a figure, a pet and a mount
 	local function subject(kind: string)
 		local mount = kind == "mount"
+		if kind ~= "figure" then
+			behind = false
+		end
 		if mount ~= onMount or (kind == "pet") ~= (pet ~= nil) then
 			onMount = mount
 			local t = turn
@@ -401,6 +407,20 @@ local function Preview(scope: Scope, props: Props): Instance
 			elseif look.light and LightLook.ready(look.light) then HALF_LIGHT
 			else HALF
 		floor.set(DAIS, 1.15)
+		-- the figure turns only when this changes: after that it stays as the player turned it
+		local worn = if avatar then nil else CharacterLook.bodyBOf(outfitId, other or mine)
+		local back = entry == nil
+			and peek(m.keptDye) ~= nil
+			and worn ~= nil
+			and OutfitDyes.back[worn] == true
+			and BodyB.ready(worn)
+			and BodyB.dyeMap(worn) ~= nil
+		if back ~= behind then
+			behind = back
+			if turn then
+				turn.front(startYaw())
+			end
+		end
 	end
 
 	local function rebuild()

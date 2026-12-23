@@ -20,6 +20,7 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Blessings = require(ReplicatedStorage.Shared.Data.Blessings)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local DyeLook = require(script.Parent.Parent.Parent.DyeLook)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
@@ -79,6 +80,9 @@ local function shopIcon(entry: Entry): (s: Scope, size: number) -> Instance
 			})
 		end
 		local def = Cosmetics.get(entry.id)
+		if def and def.dye then
+			return DyeLook.icon(s, def, size) -- in the colour it has on the worn outfit
+		end
 		return ArtIcon(s, {
 			Key = UiArt.cosmetic(entry.id),
 			Glyph = if def then def.icon else "?",

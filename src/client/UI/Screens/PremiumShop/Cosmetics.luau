@@ -26,7 +26,6 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
-local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local WeeklyClock = require(script.Parent.Parent.Parent.WeeklyClock)
 local WeeklyOffer = require(ReplicatedStorage.Shared.Logic.WeeklyOffer)
 

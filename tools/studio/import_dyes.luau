@@ -1,5 +1,5 @@
 --!strict
--- Studio helper (postac R11, 2026-12-23): after Import 3D of dyes_1.fbx .. dyes_4.fbx (any number at once; one card per
+-- Studio helper (postac R11, 2026-12-23): after Import 3D of the dyes_*.fbx files (any number at once; one card per
 -- outfit, a part named dye_<outfit> wearing the outfit's dye map), copy this whole file into View -> Command Bar and
 -- press Enter (Edit mode, not Play). From each card and the outfit already in the place (Assets.BodyB.kb_<outfit>) it
 -- makes the SurfaceAppearance the game reads, ReplicatedStorage.Assets.BodyB.dye_<outfit>: the card's colour map, the

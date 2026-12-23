@@ -7,15 +7,16 @@ always LEVEL so one dye colour looks alike on every outfit), and alpha = where t
 embroidery and the other cloths keep their texels and alpha near 0, so no dye touches them. The outfit's normal, metalness and
 roughness maps stay the ones already in the place (tools/studio/import_dyes.luau joins them).
 
-The mask: the four R06 outfits have theirs (<v>_maska.png, painted by their scripts). For the others it is taken from
+The mask: some outfits have theirs (<v>_maska.png, painted by their scripts; `mask` = its channel). For the others it is taken from
 the atlas: inside the UVs of the cloth's layers (`layers`), the texels whose hue is the cloth's (`seed`, moved to the
 median of what it finds), whatever their shade.
 
     python -I tools/postac/barwniki.py maps  --src DIR --out DIR [--only a,b] [--peek FILE.png]
-    python -I tools/postac/barwniki.py pack  --maps DIR --out DIR         one FBX: a card per outfit, dye_<id>
+    python -I tools/postac/barwniki.py pack  --maps DIR --out DIR [--only a,b --name dyes_r12]
+        <name>_1.fbx, _2 ...: five cards a file, one card per outfit, dye_<id>
     python -I tools/postac/barwniki.py board --src DIR --maps DIR --body FILE.glb --shots DIR --out FILE.png
         --set outfit:dye,dye;... [--yaws -28,152] [--wrap N] [--pairs dye+dye,...]   (dye without its dye_)
-`--src` holds <id>.glb, <id>_atlas.png, <id>_normal.png, <id>_mr.png and, for R06, <id>_maska.png.
+`--src` holds <id>.glb, <id>_atlas.png, <id>_normal.png, <id>_mr.png and, for `mask`, <id>_maska.png.
 """
 
 import argparse
@@ -45,10 +46,14 @@ ALPHA_MIN = 2  # never 0: tools and uploads drop the colour of fully transparent
 # own: atlas boxes of a painted mask that are a second cloth (the hose), with their level.
 # dust: the atlas box of the dusty hem and the row its cloth begins at: the dye fades to HEM of itself, bare dust is
 #   only the last EDGE of the cloth.
-# calm: how much of the contrast of stains and blotches is kept (a pale dye shows them more than the dark cloth did).
+# calm: how much of the contrast of stains and blotches is kept (a pale dye shows them more than the dark cloth did);
+#   over 1 it deepens the folds of a cloth painted nearly flat.
 # outline: atlas box of an emblem, the hue of the thread round it and how light it stays; where it has no thread the cloth
 #   beside it gets that shade, so its whole edge reads on a pale dye.
+# pleats: atlas boxes of a skirt painted flat: soft vertical folds, deeper towards its hem (the box's lower edge), are
+#   added to the dyed cloth only; without them a dark dye leaves it a plain slab.
 # fold: FOLD of an outfit whose folds are painted nearly black already.
+# name: the board's label where the outfit has no cosmetic.outfit_b_<id> text.
 # skip: atlas boxes (x0, y0, x1, y1) of embroidery in the cloth's own hue. seed: the cloth's hue in the atlas; near: how far from it (chromaticity) a texel still is the cloth
 OUTFITS = {
     "straznik_bramy": {"seed": "#3C5F70", "layers": ["Przeszywanica", "Koszula"]},
@@ -65,7 +70,8 @@ OUTFITS = {
     "popielny_arcymag": {"seed": "#484240", "layers": ["L2_Szata", "L3_Plaszcz"], "near": 0.05},
     "wyrocznia": {"seed": "#1E5C5C", "layers": ["L2_Szata", "L3_Szal"]},
     "wydmowy_biegacz": {"seed": "#B07C34", "layers": ["Zawoj", "Szarfy"], "near": 0.06,
-                        "parts": [{"layer": "Kaftan", "seed": "#C8B084", "near": 0.07, "level": 1.0}]},
+                        "parts": [{"layer": "Kaftan", "seed": "#C8B084", "near": 0.07, "level": 1.0}],
+                        "fold": 1.6, "calm": 1.4, "pleats": [(0, 64, 222, 146), (0, 190, 222, 272)]},
     "zelazny_lord": {"seed": "#641824", "layers": ["L2_Szata", "L5_Peleryna"], "near": 0.16, "fold": 0.62},
     "uczen_akademii": {"seed": "#601C34", "layers": ["L2_Szata", "L3_Plaszcz"]},
     "tropiciel": {"seed": "#4C5830", "layers": ["Kaftan", "Peleryna"], "near": 0.07},
@@ -74,6 +80,14 @@ OUTFITS = {
     "szlachcic": {"mask": 0, "own": [([(620, 420, 985, 482), (337, 786, 555, 940)], 0.36)]},
     "wedrowiec": {"mask": 0, "dust": (368, 455, 812, 568, 340)},
     "zimowe_swieto": {"mask": 0},  # the wrap only: with the quilted coat under it in the same dye they were one mass
+    # new outfits go to the end: the package files before them stay the same
+    "baza_wojownik": {"name": "Rekrut Straży", "seed": "#70302A", "layers": ["L5_Peleryna"], "near": 0.12},
+    "baza_mag": {"name": "Adept", "seed": "#481D20", "layers": ["L2_Szata", "L3_Kolnierz"], "near": 0.12},
+    "baza_kaplan": {"name": "Nowicjusz", "seed": "#C0B498", "layers": ["L2_Szata"], "near": 0.1},
+    "baza_lowca": {"name": "Gajowy", "seed": "#3A5030", "layers": ["Peleryna", "Spodnie"], "near": 0.055},
+    "pan_choragwi": {"name": "Pan Chorągwi", "mask": 0},
+    "pogromca": {"name": "Pogromca", "mask": 0},
+    "straz_switu": {"name": "Straż Świtu", "seed": "#BFB49F", "layers": ["L2_Tunika"], "near": 0.05, "skip": [(0, 800, 70, 1024)]},
 }
 ORDER = list(OUTFITS)
 
@@ -217,7 +231,7 @@ def bleach(c, m, level, fold=FOLD, calm=1.0):
     w = m > 0.6
     mean = np.average(c[w], axis=0, weights=m[w])
     y = lum(c) / lum(mean)
-    if calm < 1:
+    if calm != 1:
         y = calmed(y, m, calm)
     y = np.where(y < 1, np.maximum(y, 0) ** fold, y)
     y = y / np.average(y[w], weights=m[w])
@@ -227,6 +241,24 @@ def bleach(c, m, level, fold=FOLD, calm=1.0):
     # a soft shoulder up to TOP: a worn edge stays an edge, not a white patch
     knee = LEVEL * 1.12
     return np.where(out > knee, knee + (TOP - knee) * (1 - np.exp(-(out - knee) / (TOP - knee))), out) * level
+
+
+def pleated(boxes):
+    """The light of the pleats: every fold a dark line with a lit edge beside it, each of its own width and depth."""
+    out, rng = np.ones((SIZE, SIZE)), np.random.default_rng(7)
+    for x0, y0, x1, y1 in boxes:
+        x, w = np.arange(x0, x1), x1 - x0
+        n = max(3, round(w / 30))
+        down = np.linspace(0, 1, y1 - y0)[:, None] ** 0.7
+        for k in range(n):
+            at = x0 + w * (k + 0.5 + rng.uniform(-0.22, 0.22)) / n
+            wide, deep = rng.uniform(4.5, 8), rng.uniform(0.45, 0.65)
+            lean = at + (np.linspace(-1, 1, y1 - y0)[:, None]) * rng.uniform(-3, 3)
+            line = np.exp(-(((x - lean) / wide) ** 2)) * deep
+            lit = np.exp(-(((x - lean - 2.4 * wide) / (1.3 * wide)) ** 2)) * deep * 1.1
+            out[y0:y1, x0:x1] *= 1 + down * (lit - line)
+        out[y0:y1, x0:x1] *= 1 - 0.18 * down  # room for the lit edges under TOP
+    return out
 
 
 def dusty(c, dyed, m, oid, src):
@@ -268,6 +300,8 @@ def dye_map(oid, src):
     out, total, alpha = c.copy(), np.zeros((SIZE, SIZE)), np.zeros((SIZE, SIZE))
     for m, level, hold in found:
         dyed, part = bleach(c, m, level, cfg.get("fold", FOLD), cfg.get("calm", 1.0)), np.full((SIZE, SIZE), hold)
+        if "pleats" in cfg:
+            dyed = np.minimum(dyed * pleated(cfg["pleats"])[..., None], TOP)
         if "dust" in cfg:
             dyed, m, part = dusty(c, dyed, m, oid, src)
         if "outline" in cfg:
@@ -344,7 +378,7 @@ def cmd_pack(a):
         for k, oid in enumerate(ids[i : i + PER_FILE]):
             card(oid, os.path.abspath(os.path.join(a.maps, f"dye_{oid}.png")), k)
         bpy.ops.object.select_all(action="SELECT")
-        path = os.path.join(a.out, f"dyes_{n}.fbx")
+        path = os.path.join(a.out, f"{a.name}_{n}.fbx")
         bpy.ops.export_scene.fbx(
             filepath=path, use_selection=True, object_types={"MESH"}, global_scale=1.0, apply_unit_scale=True,
             apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y", bake_anim=False, path_mode="COPY",
@@ -377,7 +411,7 @@ def dyes():
         label = re.sub("^Barwnik:? (.)", lambda k: k[1].upper(), name[1]) if name else m[1]
         out[m[1]] = (m[2], own.get(m[1], m[2]), label)
     outfits = {o: re.search(rf'\["cosmetic\.outfit_b_{o}"\] = "([^"]+)"', pl) for o in ORDER}
-    return out, {o: n[1] if n else o for o, n in outfits.items()}
+    return out, {o: n[1] if n else OUTFITS[o].get("name", o) for o, n in outfits.items()}
 
 
 def scene(oid, src, body, maps):
@@ -583,6 +617,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", type=lambda s: s.split(","))
     ap.add_argument("--peek")
+    ap.add_argument("--name", default="dyes", help="pack: the files' first name (dyes_r12 with --only: a round of its own)")
     ap.add_argument("--body", help="board: cialo_b_v3.glb")
     ap.add_argument("--set", help="board: outfit:dye,dye;outfit:dye,dye")
     ap.add_argument("--title", default="")

@@ -8604,3 +8604,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   blisko Lazuru (9,5) i Zmierzchu (10,3) przy progu 12.
 - Barwnik pokazuje się w kolorze stroju: na ciele B `bodyB`, poza tym `main` (`BodyB.dyeColor`; sklepy przez `UI/DyeLook` pytają o
   noszony strój, garderoba o pokazany). Obrazek barwnika to butelka w kolorze `main`, więc na ciele B zastępuje go krążek barwy.
+- 2026-12-23 barwniki na strojach B w grze (v3 oceniona na 100): Złoto o 12% ciemniejsze (`#A4791A`), Gwiezdny Blask cieplejszy
+  (`#F8D47C`), Morska zieleń z karawany o 10° bardziej niebieska i jaśniejsza (`#2A7E84`; przy pełnych 15° była za blisko Zimowej Północy).
+  Wydmowy Biegacz: głębsze fałdy (`fold`, `calm` ponad 1) i domalowane fałdy na płasko malowanym dole kaftana (`pleats`), tylko w mapie barwienia.
+- Barwniki przyjmują też 4 stroje klas i 3 stroje R11. Barwi się: Rekrut peleryna, Adept płaszcz z kołnierzem, Nowicjusz szata, Gajowy
+  peleryna i spodnie, Pan Chorągwi chorągiew z tabardem i nogawicami, Pogromca pelerynka i podszewka, Straż Świtu tunika. Maska Straży obejmuje
+  hafty, więc jej tkaninę wybiera kolor z atlasu, tak jak w strojach R10 bez masek.
+- Garderoba pokazuje przymierzaną barwę od tyłu, gdy tkanina wisi na plecach (`OutfitDyes.back`: Zimowe Święto, Rekrut Straży).
+- Blokada barwników znika osobno dla każdego stroju (`BodyB.dyeMap`: jest mapa i ma teksturę); strój bez wpisu w `OutfitDyes.cloth` jest dozwolony.

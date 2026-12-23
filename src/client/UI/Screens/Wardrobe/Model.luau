@@ -580,7 +580,9 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 						remote = "PremiumBuyCosmetic",
 						arg = def.id,
 						arg2 = price,
-						iconKey = UiArtState.cosmetic(peek, def.id),
+						iconKey = if def.dye and BodyB.ready(select(2, shownOutfit(peek)))
+							then nil -- the picture is a bottle in the colour the kits get
+							else UiArtState.cosmetic(peek, def.id),
 					})
 				end,
 			})

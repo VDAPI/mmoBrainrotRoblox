@@ -179,11 +179,11 @@ function BodyB.ready(outfit: string?): boolean
 end
 
 -- The dye map of a body B outfit (Data/OutfitDyes): the SurfaceAppearance Assets.BodyB.dye_<outfit>, nil until it is in
--- the place.
+-- the place, and for one without its picture (the cloth would be drawn plain white).
 function BodyB.dyeMap(outfit: string?): SurfaceAppearance?
 	local f = if outfit then folder() else nil
 	local map = f and f:FindFirstChild(OutfitDyes.PREFIX .. outfit :: string)
-	return if map and map:IsA("SurfaceAppearance") then map else nil
+	return if map and map:IsA("SurfaceAppearance") and map.ColorMap ~= "" then map else nil
 end
 
 -- Whether a look takes a dye: asked before one is bought or put on (CosmeticService.DyeRefusal) and by the wardrobe (the

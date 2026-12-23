@@ -2450,7 +2450,7 @@ end
 local BODY_B_DYES: { [string]: string } = {
 	dye_crimson = "#8A2434",
 	dye_ivory = "#DDD0B0",
-	dye_gold = "#BC8A1E",
+	dye_gold = "#A4791A",
 	dye_huntgreen = "#6B7A2E",
 	dye_trophybronze = "#6E4A2A",
 	dye_falconblue = "#4C6C98",
@@ -2464,10 +2464,10 @@ local BODY_B_DYES: { [string]: string } = {
 	dye_s2_shadow = "#56565E",
 	dye_s2_navy = "#101C4E",
 	dye_s2_eclipse = "#4A1A5C",
-	dye_s2_starlight = "#F6DC7A",
+	dye_s2_starlight = "#F8D47C",
 	dye_caravan_saffron = "#D9822B",
 	dye_caravan_plum = "#86406A",
-	dye_caravan_teal = "#2A746C",
+	dye_caravan_teal = "#2A7E84",
 }
 
 local byId: { [string]: Def } = {}
