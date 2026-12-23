@@ -185,7 +185,7 @@
 0,
 0
 ],
-"rot": 0,
+"rot": -90,
 "s": 1
 },
 {
@@ -199,7 +199,7 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
 "p": [
 -104.58,
 0,
@@ -219,7 +219,7 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
 "p": [
 -208.45,
 0,
@@ -239,7 +239,7 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
 "p": [
 -165.42,
 0,
@@ -259,7 +259,7 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
 "p": [
 -61.55,
 0,
@@ -272,14 +272,14 @@
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_crucible_01.glb",
 "p": [
 -135,
-0,
+6.6,
 0
 ],
 "rot": -90,
 "s": [
-0.88,
-0.88,
-1
+0.74,
+0.74,
+0.85
 ],
 "lights": [
 {
@@ -290,17 +290,17 @@
 ],
 "c": "#FF7A2A",
 "range": 40,
-"b": 2.6
+"b": 2.4
 },
 {
 "p": [
 0,
 0,
-44
+46
 ],
 "c": "#A9C2E6",
 "range": 40,
-"b": 2.4
+"b": 2.6
 }
 ]
 },
@@ -387,7 +387,7 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
 "p": [
 -135,
 0,
@@ -397,7 +397,7 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
 "p": [
 -135,
 0,
@@ -502,17 +502,17 @@
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
 "p": [
 -139,
--21.5,
--303
+-40,
+-305
 ],
 "rot": 0,
-"s": 1.3,
+"s": 2.0,
 "lights": [
 {
 "p": [
 0,
 -9,
-21
+20.5
 ],
 "c": "#FF7A2A",
 "range": 40,
@@ -524,8 +524,8 @@
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_bridge_01.glb",
 "p": [
 -139,
--21.5,
--303
+-16.6,
+-305
 ],
 "rot": 0,
 "s": 1.3
@@ -534,65 +534,41 @@
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_bigchain_01.glb",
 "p": [
 -135,
-1,
--236
-],
-"rot": 24,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_bigchain_01.glb",
-"p": [
--135,
-1,
--262
+4,
+-250
 ],
 "rot": -8,
 "s": 1
 },
 {
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_wreck_01.glb",
+"p": [
+-191.18,
+-6.2,
+-254.51
+],
+"rot": 76.0,
+"s": 0.92
+},
+{
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_face_01.glb",
 "p": [
--92,
+-75.63,
 -6,
--283
+-254.7
 ],
-"rot": -28,
-"s": 1.0
+"rot": -61.0,
+"s": 1
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
 "p": [
--193.27,
+-190.95,
 -6.4,
--260.49
+-273.21
 ],
-"rot": 62.0,
+"rot": 52.0,
 "s": 0.9,
-"paint": {
-"skala": [
-"#4A4C55",
-"Basalt"
-],
-"ciemna": [
-"#26272D",
-"Basalt"
-],
-"nalot": [
-"#6C6F78",
-"Slate"
-]
-}
-},
-{
-"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
-"p": [
--80.94,
--6.4,
--267.36
-],
-"rot": 35.0,
-"s": 0.85,
 "paint": {
 "skala": [
 "#4A4C55",
@@ -611,7 +587,7 @@
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
 "p": [
--200.0,
+-202.0,
 -6.4,
 -229.5
 ],
@@ -657,6 +633,30 @@
 }
 },
 {
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"p": [
+-84.65,
+-6.4,
+-278.13
+],
+"rot": 44.0,
+"s": 0.8,
+"paint": {
+"skala": [
+"#4A4C55",
+"Basalt"
+],
+"ciemna": [
+"#26272D",
+"Basalt"
+],
+"nalot": [
+"#6C6F78",
+"Slate"
+]
+}
+},
+{
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
 "p": [
 -78.48,
@@ -665,54 +665,6 @@
 ],
 "rot": -125.0,
 "s": 0.9,
-"paint": {
-"skala": [
-"#4A4C55",
-"Basalt"
-],
-"ciemna": [
-"#26272D",
-"Basalt"
-],
-"nalot": [
-"#6C6F78",
-"Slate"
-]
-}
-},
-{
-"glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
-"p": [
--175.02,
--6.4,
--280.72
-],
-"rot": 78.0,
-"s": 1,
-"paint": {
-"skala": [
-"#4A4C55",
-"Basalt"
-],
-"ciemna": [
-"#26272D",
-"Basalt"
-],
-"nalot": [
-"#6C6F78",
-"Slate"
-]
-}
-},
-{
-"glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
-"p": [
--100.14,
--6.4,
--283.17
-],
-"rot": -33.0,
-"s": 1,
 "paint": {
 "skala": [
 "#4A4C55",
@@ -777,42 +729,10 @@
 }
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
-"p": [
--193.25,
--8,
--246.2
-],
-"rot": 74.0,
-"s": 1,
-"lights": [
-{
-"p": [
-6,
--17,
-22
-],
-"c": "#A9C2E6",
-"range": 36,
-"b": 2.2
-}
-]
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
-"p": [
--75.95,
--8,
--243.13
-],
-"rot": -77.0,
-"s": 1
-},
-{
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -172,
-30.25,
+36.04,
 -262
 ],
 "rot": -172,
@@ -836,7 +756,7 @@
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -100,
-31.17,
+37.12,
 -250
 ],
 "rot": -100,
@@ -860,7 +780,7 @@
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
 -150,
-34.9,
+41.46,
 -205
 ],
 "rot": -150,
@@ -882,9 +802,47 @@
 },
 {
 "p": [
--112,
-12,
--262
+-161,
+15,
+-314
+],
+"lights": [
+{
+"p": [
+0,
+0,
+0
+],
+"c": "#A9C2E6",
+"range": 58,
+"b": 4.2
+}
+]
+},
+{
+"p": [
+-117,
+15,
+-314
+],
+"lights": [
+{
+"p": [
+0,
+0,
+0
+],
+"c": "#A9C2E6",
+"range": 58,
+"b": 4.2
+}
+]
+},
+{
+"p": [
+-98,
+9,
+-238
 ],
 "lights": [
 {
@@ -895,7 +853,26 @@
 ],
 "c": "#A9C2E6",
 "range": 40,
-"b": 2.4
+"b": 2.6
+}
+]
+},
+{
+"p": [
+-172,
+9,
+-238
+],
+"lights": [
+{
+"p": [
+0,
+0,
+0
+],
+"c": "#A9C2E6",
+"range": 40,
+"b": 2.6
 }
 ]
 },
@@ -912,43 +889,57 @@
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_tiltpot_01.glb",
 "p": [
--135,
+-128.19,
 -6,
-323.5
+323.3
 ],
-"rot": -180,
+"rot": -152,
 "s": 1.25,
 "lights": [
 {
 "p": [
-0,
+-3,
 -22,
 9
 ],
 "c": "#FF7A2A",
 "range": 40,
-"b": 3
+"b": 3.6
 }
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_furnace_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_runner_01.glb",
 "p": [
--191.57,
--6,
-263.49
+-144.4,
+-4.6,
+301
 ],
-"rot": 121.0,
-"s": 1.05
+"rot": 87,
+"s": [
+0.66,
+1,
+1
+]
+},
+{
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_moulds_01.glb",
+"p": [
+-157,
+-4.6,
+288.5
+],
+"rot": -180,
+"s": 1.08
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_furnace_01.glb",
 "p": [
--200.96,
+-99,
 -6,
-231.8
+294
 ],
-"rot": 92.0,
+"rot": -148.17,
 "s": 1.05,
 "lights": [
 {
@@ -958,29 +949,19 @@
 7
 ],
 "c": "#FF7A2A",
-"range": 30,
-"b": 1.7
+"range": 32,
+"b": 1.8
 }
 ]
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_furnace_01.glb",
 "p": [
--196.19,
+-185,
 -6,
-204.78
+290
 ],
-"rot": 68.0,
-"s": 1.05
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_furnace_01.glb",
-"p": [
--76.73,
--6,
-260.49
-],
-"rot": -118.0,
+"rot": 137.2,
 "s": 1.05,
 "lights": [
 {
@@ -990,10 +971,20 @@
 7
 ],
 "c": "#FF7A2A",
-"range": 30,
-"b": 1.7
+"range": 32,
+"b": 1.8
 }
 ]
+},
+{
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_furnace_01.glb",
+"p": [
+-198.44,
+-6,
+211.31
+],
+"rot": 74.0,
+"s": 1.05
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_furnace_01.glb",
@@ -1006,60 +997,29 @@
 "s": 1.05
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_moulds_01.glb",
-"p": [
--153,
--6,
-290
-],
-"rot": -180,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_moulds_01.glb",
-"p": [
--181,
--6,
-292
-],
-"rot": -174,
-"s": 1
-},
-{
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_ingots_01.glb",
 "p": [
--93,
+-194.2,
 -6,
-281
+251.05
 ],
-"rot": 20,
-"s": 1.3,
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_ingots_01.glb",
-"p": [
--103,
--6,
-287
-],
-"rot": -12,
+"rot": 110.0,
 "s": 1.3,
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_bellows_01.glb",
 "p": [
--89.87,
+-75.68,
 -6,
-273.64
+258.43
 ],
-"rot": -138.0,
+"rot": -116.0,
 "s": 1.1,
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
 "p": [
 -135,
 -6,
@@ -1134,8 +1094,8 @@
 0
 ],
 "c": "#A9C2E6",
-"range": 40,
-"b": 1.5
+"range": 44,
+"b": 2.4
 }
 ]
 },
@@ -1252,21 +1212,15 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_seal_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_castfloor_01.glb",
 "p": [
-81,
+74,
 4,
 -202.5
 ],
 "rot": 0,
-"s": 0.85,
-"lod": "fine",
-"paint": {
-"hot": [
-"#6A6E76",
-"Slate"
-]
-}
+"s": 1,
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_golem_01.glb",
@@ -1276,12 +1230,12 @@
 -264.5
 ],
 "rot": 0,
-"s": 1.08,
+"s": 1.04,
 "lights": [
 {
 "p": [
 0,
--14,
+-15,
 15
 ],
 "c": "#FFB35C",
@@ -1296,49 +1250,50 @@
 ],
 "c": "#A9C2E6",
 "range": 38,
-"b": 1.7
+"b": 2.0
 }
 ]
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_mould_01.glb",
 "p": [
-119.54,
-4,
--163.96
-],
-"rot": -135.0,
-"s": 1.05
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_crane_01.glb",
-"p": [
-122.0,
+41.4,
 4,
 -242.1
 ],
-"rot": -46.0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_mould_01.glb",
-"p": [
-42.46,
-4,
--241.04
-],
 "rot": 45.0,
-"s": 1.05
+"s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_mould_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gantry_01.glb",
 "p": [
-136.0,
+121.66,
 4,
--215.5
+-243.16
 ],
-"rot": -90.0,
+"rot": -45.0,
 "s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_armcart_01.glb",
+"p": [
+121.31,
+4,
+-242.81
+],
+"rot": -45.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_hammers_01.glb",
+"p": [
+122.01,
+4,
+-161.49
+],
+"rot": -135.0,
+"s": 1,
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_ingots_01.glb",
@@ -1352,7 +1307,18 @@
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_ingots_01.glb",
+"p": [
+136.06,
+4,
+-217.25
+],
+"rot": -75.0,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
 "p": [
 18,
 4,
@@ -1366,7 +1332,7 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
 "p": [
 83,
 4,
@@ -1380,7 +1346,7 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_vault_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_vaultb_01.glb",
 "p": [
 81,
 4,
@@ -1506,21 +1472,15 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_seal_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_paving_01.glb",
 "p": [
 81,
 4,
 202.5
 ],
-"rot": -180,
-"s": 0.85,
-"lod": "fine",
-"paint": {
-"hot": [
-"#6A6E76",
-"Slate"
-]
-}
+"rot": 0,
+"s": 1.08,
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_armor_01.glb",
@@ -1534,16 +1494,10 @@
 1,
 1,
 0.95
-],
-"paint": {
-"steel": [
-"#454B56",
-"Metal"
 ]
-}
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_armor_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_armorb_01.glb",
 "p": [
 140.2,
 4,
@@ -1566,10 +1520,16 @@
 "range": 38,
 "b": 2.2
 }
+],
+"paint": {
+"steel": [
+"#454B56",
+"Metal"
 ]
+}
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_armor_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_armorb_01.glb",
 "p": [
 129.51,
 4,
@@ -1623,7 +1583,7 @@
 }
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_armor_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_armorx_01.glb",
 "p": [
 71.6,
 4,
@@ -1649,25 +1609,11 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_armor_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_armorb_01.glb",
 "p": [
 116.21,
 4,
 153.99
-],
-"rot": -45.0,
-"s": [
-1,
-1,
-0.95
-]
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_armor_01.glb",
-"p": [
-129.51,
-4,
-167.29
 ],
 "rot": -45.0,
 "s": [
@@ -1681,6 +1627,20 @@
 "Metal"
 ]
 }
+},
+{
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_armor_01.glb",
+"p": [
+129.51,
+4,
+167.29
+],
+"rot": -45.0,
+"s": [
+1,
+1,
+0.95
+]
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_shieldwall_01.glb",
@@ -1703,7 +1663,7 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
 "p": [
 18,
 4,
@@ -1717,7 +1677,7 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
+"glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
 "p": [
 83,
 4,
@@ -1737,7 +1697,7 @@
 0,
 0
 ],
-"rot": 0,
+"rot": -90,
 "s": [
 0.71,
 0.71,
@@ -1803,20 +1763,6 @@
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_pier_01.glb",
 "p": [
-170.46,
-0,
--53.01
-],
-"rot": -22.5,
-"s": [
-0.92,
-0.92,
-0.917
-]
-},
-{
-"glb": "art/zespol/jaskinie/kuznia/cave_forge_pier_01.glb",
-"p": [
 201.51,
 0,
 -21.96
@@ -1866,7 +1812,7 @@
 "p": [
 146,
 0,
--65
+-60
 ],
 "rot": 0,
 "s": 1,
@@ -1874,12 +1820,50 @@
 {
 "p": [
 0,
--17,
-20
+-15,
+21
 ],
 "c": "#A9C2E6",
 "range": 38,
 "b": 2.4
+}
+]
+},
+{
+"p": [
+137.5,
+15,
+-76
+],
+"lights": [
+{
+"p": [
+0,
+0,
+0
+],
+"c": "#A9C2E6",
+"range": 30,
+"b": 2.6
+}
+]
+},
+{
+"p": [
+159.5,
+15,
+-76
+],
+"lights": [
+{
+"p": [
+0,
+0,
+0
+],
+"c": "#A9C2E6",
+"range": 30,
+"b": 2.6
 }
 ]
 },
@@ -2166,7 +2150,7 @@
 "p": [
 362,
 0,
--29
+-25.5
 ],
 "rot": -68,
 "s": 1.05,
@@ -2188,7 +2172,7 @@
 "p": [
 362,
 0,
-29
+25.5
 ],
 "rot": -112,
 "s": 1.05,

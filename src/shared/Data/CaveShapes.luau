@@ -693,7 +693,7 @@ byMap.ashen_cave = {
 	rooms = {
 		room({ role = "entrance", decor = "forge", plan = "octagon", ceil = "vault", h = 28, floor = "Pavement" }),
 		room({ role = "greatforge", decor = "forge", plan = "octagon", h = 48, floor = "Pavement" }),
-		room({ role = "gullet", decor = "slag", dy = -6, h = 36 }),
+		room({ role = "gullet", decor = "slag", dy = -6, h = 42 }),
 		room({ role = "smelter", decor = "slag", dy = -6, h = 34 }),
 		room({ role = "foundry", decor = "forge", plan = "octagon", dy = 4, h = 48, floor = "Pavement" }),
 		room({ role = "armory", decor = "forge", plan = "octagon", dy = 4, h = 36, floor = "Pavement" }),
@@ -795,7 +795,7 @@ byMap.ashen_cave = {
 			depth = 0,
 			liquid = "lava",
 		},
-		{ kind = "lavafall", x = -100, z = 242, top = 20, rot = 180 },
+		{ kind = "lavafall", x = -78, z = 238, top = 20, rot = 180 },
 		-- the Golem Foundry: the casting pit in the north-east niche
 		{ kind = "niche", x = 102, z = -188, r = 14, h = 22, dy = 4 },
 		{ kind = "pool", x = 103, z = -190, r = 7, level = 2.75, depth = 0, liquid = "lava" },
