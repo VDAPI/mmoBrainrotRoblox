@@ -1,169 +1,191 @@
-# Wpisy do plików wspólnych: swiat.stara-sztolnia v01
+# Wpisy do plików wspólnych: swiat.stara-sztolnia v02
 
-Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.
+Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. **v02 wymaga powiększonej hali**
+(promień 24 → 42, wysokość 24 → 42). v01 (`build.py`, `v01*`) pasuje tylko do dzisiejszej, małej hali i zostaje w folderze
+do porównania.
 
 ## Co to jest
 Hala kołowrotu w połowie Starej Sztolni, skrótu z Szepczących Łąk na Spalone Pustkowia (od poziomu 45). To **wnętrze**:
-zestaw, który ubiera halę wykutą dziś w skale przez generator. Nie ma własnej skały ani dachu. Na renderach skałę
-udaje prosta skorupa, której **nie ma w GLB** (tak samo tunele, ludzie i snop światła).
+zestaw, który ubiera halę wykutą w skale przez generator. Nie ma własnej skały ani dachu. Na renderach skałę udaje prosta
+skorupa, której **nie ma w GLB** (tak samo tunele, ludzie i snop światła).
 
-- **Zachód:** drewniane koło wyciągowe o średnicy 30 studów, w połowie schowane w szybie. Przez koło idzie wielki
-  łańcuch i schodzi w dół, w słabą pomarańczową poświatę (żar Pustkowi). Na osi koła siedzi bęben, a na jego
-  łańcuchach wisi winda, która stanęła na poziomie podłogi, przekrzywiona, ze skrzynią.
-- **Wschód:** tory na trzech poziomach. Od podłogi wzdłuż ściany wspina się pochylnia (0 → 12), na 12 przechodzi w
-  most nad drogą, a nad nią na 17.6 wisi urwana galeria z wózkiem i rynną na rudę. Most jest zerwany w środku:
-  przerwa ma 7 studów, więc da się ją przeskoczyć. Nad przerwą wisi wózek.
-- **Chata sztygara** na palach nad pochylnią, z ciepłym oknem, podestem i drabiną.
-- **Kruszarka** z dwoma kamiennymi walcami, lejem, drewnianymi zębatkami i zsypem.
-- **Wykolejony skład:** trzy wózki u stóp pochylni i rozsypana ruda.
-- **Zawał** w południowo-zachodnim rogu: głazy spadły do szybu i zablokowały koło, a z komina w stropie pada zakurzone
-  światło dnia.
-- **Ślady ludzi:** pod tym światłem stoi ławka z sześcioma hełmami w rzędzie i siedmioma kilofami (siódme miejsce
-  zajmuje zapalona latarnia). Obok jest płyta skalna z kreskami liczącymi dni. Na północnym zachodzie jest boczny
-  chodnik zabity deskami z tablicą w wymyślonych znakach: zamykające się skalne szczęki, spadające kamienie, ślady
-  pazurów. Bez ciał i bez kości.
-- **Żyły** miedzi (też zaśniedziałej) i niebieskich kryształów w ścianach.
-- **Dwie strony:** od Łąk wilgoć (paprocie, mech, korzenie, kałuże, grzyby), od Pustkowi sucho (popękane płyty z żarem w
-  szczelinach, ciepła, ruda skała, popiół).
+Hala jest rozłożona od nowa, a nie przeskalowana: ławka, chata, wózki, kruszarka i latarnie mają ludzki rozmiar jak w v01,
+a całe dodatkowe miejsce dostały rzeczy wielkie.
 
-Rendery: `v01_1` hala od strony Łąk, `v01_2` przekrój (zdjęty strop i bliższe ściany), `v01_3` od strony Pustkowi,
-`v01_4` z oczu gracza w tunelu od Łąk. W montażu są 1, 4 i 3.
+- **Zachód: koło wyciągowe o średnicy 50 studów** (było 30), 17 studów poniżej podłogi, w szybie 20 × 58 z żarem na dnie i
+  w szczelinach ścian. Wokół szybu płot z latarniami, jedno przęsło wyrwane. Przez koło idzie wielki łańcuch i schodzi w żar.
+- **Wieża windy** na północnym końcu szybu: cztery słupy z daszkiem i dwoma kołami linowymi, od żaru aż ponad pomost.
+  Klatka windy utknęła w połowie, przekrzywiona, z zapaloną latarnią. Łańcuchy idą do niej z bębna na osi koła.
+- **Tory na trzech poziomach:**
+  1. *Pochylnia* zaczyna się na podłodze przy wejściu z Łąk, okrąża halę wzdłuż wschodniej ściany, przechodzi nad wyjściem na
+     Pustkowia i kończy się na **wysokim pomoście (+28) nad szybem**. Da się po niej przejść całą drogę na piechotę. Po
+     drodze, na +11.3, odchodzi krótka bocznica nad kruszarkę.
+  2. *Galeria i most (+22)*: z galerii na wschodniej ścianie most biegnie przez halę i urywa się nad drogą. Przerwa ma
+     12.6 studa (w v01: 7). Skład z rudą wisi z jego końca: jeden wózek stoi, drugi przechyla się przez krawędź, trzeci
+     wisi pod nim na łańcuchu.
+  3. *Pomost (+28)*: litera U wokół wieży windy, z widokiem na całe koło, z torem i wózkiem.
+- **Kryształowa ściana** na północnym wschodzie, drugi punkt przyciągający wzrok: od podłogi pod strop, odłamki do 15.5 studa,
+  niebieskie z miedzianymi. Oprócz niej dziesięć większych skupisk wokół hali, też za kołem.
+- **Zawał** w południowo-zachodnim rogu: głazy zablokowały koło od południa, z komina w stropie pada cienki, słaby snop
+  światła na ławkę z hełmami i płytę z kreskami. Snop stoi za kołem i go nie zasłania ani nie rozjaśnia.
+- **Dwie strony:** od Łąk wilgoć (woda ciekąca po ścianie do kałuży, korzenie, mech, paprocie, grzyby), od Pustkowi sucho i
+  gorąco (ruda skała z żarem w pęknięciach, popękane płyty, popiół).
+- Z v01 zostały: chata sztygara na palach nad pochylnią, kruszarka, wykolejony skład, sześć hełmów i siedem kilofów,
+  zabity deskami chodnik z tablicą w wymyślonych znakach. Bez ciał i bez kości.
 
-Od Starego Wyrobiska różni się wszystkim: tam jest otwarty, zielony kamieniołom w dziennym świetle, tu ciemna hala z
-jednym wielkim kołem.
+Rendery: `v02_1` cała hala od strony Łąk, `v02_2` przekrój (zdjęty strop i bliższe ściany), `v02_3` od strony Pustkowi,
+`v02_4` z oczu gracza w tunelu od Łąk, `v02_5` kryształowa ściana i wiszący skład. W montażu są 1, 5 i 3.
 
-## Zmierzona hala (Data/Terrain/Tunnels + Logic/TunnelWay, uruchomione w Lune)
+## Zmiana hali: src/shared/Data/Terrain/Tunnels.luau (tunel `stara_sztolnia`)
+```lua
+halls = { { at = 9, r = 42, h = 42 } },           -- było r = 24, h = 24
+floor = { 16, 15, 13, 13, 13, 12, 12 },           -- było { 16, 15, 14, 13, 13, 12, 12 }
+traps = {
+	{ s = 88, side = 0, r = 7, kind = "rockfall" },  -- było s = 100
+	{ s = 202, side = 0, r = 7, kind = "rockfall" }, -- było s = 190
+	{ s = 280, side = 0, r = 7, kind = "rockfall" },
+},
+```
+- **Konieczna jest tylko linia `halls`.** Pozostałe dwie poprawiają skutki: większa hala leży na s 103.8–187.8 (było
+  121.5–169.8), więc
+  - pułapki na s 100 i 190 weszłyby kołem rażenia 3–5 studów do hali; po przesunięciu są 7–9 studów przed jej ścianą;
+  - podłoga tunelu na nowej krawędzi hali ma 13.8, a hala 13.0, czyli próg 0.8 studa. Z `floor` = 13 w punkcie 8 progu nie
+    ma, a spadek od wejścia zostaje łagodny (2 studa na 51).
+- Podłoga hali (y 13), oba wyloty tuneli i linia drogi są bez zmian.
+- **Skały wystarcza** (zmierzone kodem gry: `MeadowsTerrain.height` i `RegionTerrain` w Lune):
+
+| Co | Wartość |
+|---|---|
+| strop hali | y = 55 |
+| wykładzina skalna nad stropem (`ROOF` 9) | do y = 64 |
+| najniższy teren góry w promieniu 49 (hala + 7 wykładziny) | y = 71.7, czyli 16.7 studa skały nad stropem |
+| najbliższe miejsce, gdzie teren schodzi poniżej y = 64 | 80 studów od środka (ściana hali: 42) |
+| najbliższy boczny chodnik (s 205) | 55.6 studa od środka, czyli 13.6 studa skały między nim a halą |
+
+- 42 / 42 to największy rozmiar z zamówienia i mieści się z zapasem.
+- Sprawdzone na roboczej kopii, z trzema zmianami naraz i z samą linią `halls`: testy `tunnelway`, `passterrain` i
+  `lakidookola` **45 / 45**. Na kopii z trzema zmianami także `areaspawns`, `questspawns`,
+  `cavelight` i `worldmodels`: 78 / 78. Pełnego
+  zestawu testów nie dokończyłem (przekroczył limit czasu). Zmian nie ma w tej gałęzi. Nie widziałem hali w Studio.
+
+## Hala w układzie modelu
 | Co | Wartość |
 |---|---|
 | środek | świat (2478, −1010) = Łąki lokalnie (870, −1010) = Pustkowia lokalnie (778, 1090) |
-| podłoga | y = 13 |
-| promień / wysokość | 24 / 24 (strop y = 37), walec |
-| tunel | szer. 20, wys. 18; hala leży na s ≈ 122–170 z 324.7 studów |
-| wejście od Łąk | Blender (−2.8, −23.6), podłoga 13.5 |
-| wyjście na Pustkowia | Blender (−1.6, 24.2), podłoga 13.0 |
-| góra nad halą | teren y ≥ 72 w promieniu 43 studów, czyli ≥ 35 studów skały nad stropem |
-
-Zwykły rozmiar modeli (110–140) się tu nie mieści. Model ma 48 studów średnicy, a w tunelu może stać tylko to, co nie
-zagradza przejścia.
+| podłoga / promień / wysokość | y = 13 / 42 / 42, walec |
+| tunel | szer. 20, wys. 18 |
+| wejście od Łąk | Blender (−5.0, −41.7) |
+| wyjście na Pustkowia | Blender (−2.8, 41.9) |
 
 ## Kit / import
-- Plik `v01.glb` (Y w górę, 1 j. = 1 stud), **25 623 trójkąty** (limit ~30 000, każdy obiekt < 5 000), 17 obiektów
-  `sztolnia_<element>` + sześcian 1 stud `world_old_adit_01__ref` w początku sceny (znacznik, nie renderować). Każdy
-  obiekt ma własne sloty materiałów (kolor bazowy + chropowatość, bez tekstur), początek obiektu = środek dołu.
-  - `kolo` 3196 (koło, piasta, wielki łańcuch);
-  - `szyb` 1130 (obudowa szybu, żar na dnie, płot);
-  - `winda` 764 (bęben, winda, łożysko osi);
-  - `pochylnia` 1750 (pochylnia z torem i kozłami);
-  - `most` 886 (zerwany most);
-  - `galeria` 798 (galeria 17.6, rynna, wózek);
-  - `tory` 468 (tory na podłodze, zwrotnica);
-  - `wozki` 1890 (pięć wózków, rozsypana ruda);
-  - `kruszarka` 1316 (kruszarka);
-  - `chata` 1364 (chata sztygara na palach);
-  - `stemple` 2274 (portale, stemple, belki stropu, latarnie);
-  - `zyly` 2820 (żyły miedzi i kryształów);
-  - `slady` 2732 (ławka z hełmami i kilofami, kreski, zabity chodnik, worki, skrzynie);
-  - `zawal` 436 (głazy, komin w stropie);
-  - `laki` 2249 (strona Łąk: paprocie, mech, korzenie, kałuże);
-  - `popioly` 1208 (strona Pustkowi: ciepła skała, popękane płyty);
-  - `glazy` 342 (kamienie u stóp ścian).
+- Plik `v02.glb` (Y w górę, 1 j. = 1 stud), **29 756 trójkątów** (limit ~30 000, każdy obiekt < 5 000), 20 obiektów
+  `sztolnia_<element>` + sześcian 1 stud `world_old_adit_01__ref` w początku sceny (znacznik, nie renderować). Każdy obiekt
+  ma własne sloty materiałów (kolor bazowy + chropowatość, bez tekstur), początek obiektu = środek dołu.
+  - `kolo` 3196 (koło, oś, bęben, łożysko, wielki łańcuch);
+  - `szyb` 1972 (obudowa szybu, żar, płot);
+  - `winda` 1576 (wieża, klatka, koła linowe, łańcuchy);
+  - `pochylnia` 2484, `bocznica` 200, `most` 1304, `galeria` 826, `pomost` 1424, `tory` 564 (tory na podłodze, zwrotnica);
+  - `wozki` 2220 (skład na moście, wykolejone wózki, ruda);
+  - `kruszarka` 1224, `chata` 1332;
+  - `stemple` 2370 (portale, wielkie słupy, belki stropu, latarnie);
+  - `krysztaly` 1474 (kryształowa ściana), `zyly` 1438 (skupiska wokół hali);
+  - `slady` 2228 (ławka, kreski, zabity chodnik, zapasy), `zawal` 472 (głazy, komin);
+  - `laki` 2266, `popioly` 864, `glazy` 322 (kamienie u stóp ścian).
+- Generator: `build_v02.py`, montaż: `montage_v02.py`.
 - Proponowana nazwa: `world_old_adit_01` (Data/WorldModels, rola `"landmark"`, mapa `meadows`).
-- Obrys: x −25.4…24.4, y −25.4…24.6, z −17.4…24.3. Wszystko, co wychodzi poza r 24, to skały, korzenie i końce belek
-  celowo wpuszczone w ścianę. Najwyższe drewno ma 23.2, a wyżej sięgają tylko głazy komina.
+- Obrys: x −45.0…43.8, y −44.2…44.7, z −22.6…42.8. Wszystko, co wychodzi poza r 42, to skały, kryształy, mech i końce belek
+  celowo wpuszczone w ścianę.
 - Punkty (Blender):
-  - oś koła (−17, 0, 4.5), promień 15, wierzch 19.5;
-  - szyb: x −21…−14.5, y −16…16, dno −17; jama windy: x −14.5…−10.6, y −4.5…4.5;
-  - początek pochylni (8.7, −16.3), koniec (12.4, 13.7) na +12, pomost 5.2 szerokości;
-  - most: y 16.2, wysokość 12, przerwa x −5.4…1.6;
-  - chata (14.4, −11.2), podłoga +11; kruszarka (16.7, 11.2);
-  - zabity chodnik (−14.1, 18.0); ławka z hełmami (−12.6, −15.4…−5.9); komin zawału (−13.2, −14.6).
-- **Otwarta podłoga pod walkę:** koło o środku (2, 1) i promieniu ok. 10 (najbliższy wózek 9.7 studa od środka), płaskie (tylko szyny, podkłady i dwie łaty
-  płyt po 0.16), do tego cały pas drogi od wejścia do wyjścia.
+  - oś koła (−27, 0, 8), promień 25, wierzch 33;
+  - szyb, wielokąt: (−37, −17), (−31, −28), (−20, −28), (−16.5, −22), (−16.5, 30), (−26, 30), (−31, 27), (−37, 17), dno −22;
+  - wieża windy (−20, 25), 5.8 × 7, wierzch 39; klatka stoi na +13;
+  - pochylnia: promień 34, od −66° (13.8, −31.1) do 112° (−12.7, 31.5); +14.5 przy 36°, dalej do +28; szerokość 5.6;
+  - most: y = 20, +22, od x 33.2 do 5.2, przerwa do x −7.4, kikut do x −15.9;
+  - pomost +28: x −31…−9.6, y 20…33.6 (bez otworu na wieżę);
+  - chata: kąt −32°, promień 33.8, podłoga +14; kruszarka: kąt 38°, promień 28.6;
+  - kryształowa ściana: kąty 45–78°, przednie kryształy przy (15.6, 26.0); zabity chodnik (−19.7, 35.5);
+  - ławka z hełmami (−15.2, −35.8…−26.3); płyta z kreskami (−19, −34.8); komin zawału (−21.5, −33).
+- **Otwarta podłoga pod walkę:** koło o środku (4, −1) i promieniu 16.8, płaskie. Leżą na nim tylko szyny i podkłady. Do tego wolny pas drogi od wejścia do wyjścia.
 
 ## Kolory i światła
-- Nowe kolory (do `KitColors`):
-  - drewno: `belki` #4E3727, `drewno` #6E4A2E, `deski` #8A6240, `stare` #75604A, `lata` #A98052 (świeże łaty),
-    `drzazga` #C09A68;
+- Paleta jak w v01. Nowe są `krysztal_m` i `potok`, a `krysztal` i `krysztal2` są głębsze (do `KitColors`):
+  - drewno: `belki` #4E3727, `drewno` #6E4A2E, `deski` #8A6240, `stare` #75604A, `lata` #A98052, `drzazga` #C09A68;
   - żelazo: `metal` #33343A, `rdza` #74452F, `szyna` #5C5E66, `lancuch` #43444C, `lina` #86704E;
   - skała: `skala` #565C68, `skala2` #474C58, `skala_c` #6A4C40, `skala_c2` #553B33, `szyb` #2C2A30, `kamien` #8E8C88,
     `kamien2` #74726F, `czern` #0C0B0E;
   - ruda: `miedz` #D27A3E, `miedz2` #4E9C84, `ruda` #4A4240;
-  - wilgoć: `mech` #55803E, `mech2` #416A34, `paproc` #5F9A48, `paproc2` #477C3C, `korzen` #5A4636, `woda` #1E3440,
-    `grzyb` #C8D8C0;
+  - wilgoć: `mech` #55803E, `mech2` #416A34, `paproc` #5F9A48, `paproc2` #477C3C, `korzen` #5A4636, `woda` #1E3440, `potok`
+    #4F8494 (ciek na ścianie, najlepiej `Glass`), `grzyb` #C8D8C0;
   - reszta: `kreda` #D8D4C8, `znak` #B8482E, `helm` #8C7A5A, `helm2` #6C7078, `skora` #5E4230, `dach` #4B3A35, `dach2`
     #3A2D29, `worek` #A8966E, `beczka` #6E5A44, `obrecz` #3A3634, `popiol` #7C7470.
-- Neon: `ogien` #FFB35C (latarnie), `okno` #F4B862, `zar` #FF6A1E i `zar2` #B43C12 (żar), `krysztal` #2F8CF0, `swit`
-  #BFD6F2 (otwór w stropie). `krysztal2` #2456B4 lepiej jako `Glass`.
-- Światła (Blender):
-  - ciepłe PointLight #FFA857, Brightness ~1.5, zasięg 16–20: portale (7.3, −21.1, 9.1), (−12.1, −18.8, 9.1), (−11.1,
-    19.4, 9.1), (8.4, 20.7, 9.1); ściana za kołem (−20.8, 0, 15.2); słupy (20.3, −5.2, 14) i (10.5, 18, 14.9);
-    kruszarka (12.2, 11.8, 6.9); chata (15.1, −6.1, 14.4) i okno (10.3, −8, 13.7); ławka (−12.6, −6.6, 3.2); zabity
-    chodnik (−11, 19.1, 6.1);
-  - żar w szybie #FF5C1A: (−17.8, ±8, −12) zasięg 20 i (−17.8, ±8, −3) zasięg 16. To on podświetla koło od dołu;
-  - płyty z żarem: słabe #FF5C1A, zasięg 5, nad (5.4, 20.6), (−8, 20.4), (−4.8, 10.4), (4.8, 11.8);
-  - kryształy: #4D8CFF, zasięg 10, Brightness 0.6, sześć punktów przy żyłach.
-- Snop światła dziennego: `Beam` od (−13.2, −14.6, 23.4) do (−10.6, −11.2, 0), szerokość 4 → 9, przezroczystość ~0.9,
-  plus `ParticleEmitter` z drobnym pyłem.
+- Neon: `ogien` #FFB35C (latarnie), `okno` #F4B862, `zar` #FF6A1E i `zar2` #B43C12 (żar), `swit` #BFD6F2 (otwór w stropie).
+  Kryształy: `krysztal` #1F78E8 jako słaby Neon, `krysztal2` #1E44A8 i `krysztal_m` #D8662A (miedziany) lepiej jako `Glass`:
+  przy pełnym Neonie ścianki zlewają się w plamę.
+- Światła (Blender). Roblox nie potrzebuje wszystkich naraz, najważniejsze są pogrubione:
+  - **żar w szybie** #FF5C1A: (−21, ±17 i 0, −3) zasięg 24 i (−26.5, ±17 i 0, −14) zasięg 28. Podświetla koło od dołu;
+  - **portale** #FFA857, zasięg 20: (5.2, −38.7, 9.1), (−14.2, −36.4, 9.1), (−12.2, 37.1, 9.1), (7.2, 38.4, 9.1);
+  - **kryształowa ściana** #4D8CFF, zasięg 24, Brightness 1: (19.3, 17.4, 9), (6.3, 25.2, 8), (13, 22.5, 20);
+  - latarnie na płocie szybu, zasięg 14: (−16, −22, 4.8), (−16, −6.8, 4.8), (−16, 17.6, 4.8); klatka windy (−19.7, 23.9, 17.5);
+  - pomost, zasięg 18: (−30.7, 20.3, 32.4), (−9.9, 21.9, 32.4); most: (11.5, 17.1, 26.1), (26.5, 17.1, 26.1), (−13, 17.1, 26.1);
+  - pochylnia: (28.8, −11.7, 10.6), (30.5, 5.9, 15.1), (22.4, 21.6, 20), (7, 30.3, 25.9); chata (28.8, −12.8, 17.4);
+    kruszarka (18, 17.8, 6.9); ławka (−15.2, −27, 3.2); zabity chodnik (−16.5, 36.1, 6.1);
+  - ściany: (36.7, −11.2, 14.4), (−37.4, 7.9, 21.4), (−37.4, −7.9, 15.4), (−31.3, −21.9, 21.4), (30.9, 22.8, 32.3), (−18, 33.9,
+    37.3);
+  - gorąca strona #FF7330: (5, 35, 7) i (−8, 34, 7), zasięg 18; wilgotna strona, słaba zieleń #73FFB8: (11, −34, 9), zasięg 16.
+- Snop światła dziennego: `Beam` od (−21.5, −33, 41) do (−18.4, −32, 0), szerokość 4.4 → 8.4, przezroczystość ~0.93, plus drobny
+  pył. Trzymać go słabym: nie może zasłonić koła.
 
 ## Ustawienie w grze
-- **at = { x = 870, z = −1010 }** (lokalnie Łąki; świat 2478, −1010), **rot = 180**: Blender (0, 1) → świat (0, −1), czyli
-  Blender +Y patrzy na Pustkowia, a Blender +X na wschód. Sprawdzone `ModelFrame.point`.
+- **at = { x = 870, z = −1010 }** (lokalnie Łąki; świat 2478, −1010), **rot = 180**: Blender +Y patrzy na Pustkowia, a
+  Blender +X na wschód.
 - **ground = { y = 13 }** na sztywno. Próbkowanie terenu promieniem z góry trafiłoby w szczyt góry (~77), a nie w podłogę
   hali.
-- Sprawdzone odległości: najbliższe koło `avoid` Łąk to 322 studia, najbliższa kotwica zadania 577, najbliższy inny model
-  (`goblin_camp`) 634. W hali nie ma NPC ani punktów odrodzenia. `clear` = 24 i dotyczy wnętrza: na powierzchni góry nad
-  halą nic nie trzeba czyścić.
-- **Co model zastępuje:** `TunnelWay.hallProps` dla tej hali, czyli `winchTrestle`, `winchDrum`, `winchRope`, `rubble`,
-  `oreSack`, `toolRack`, `pick`, `timberProp` i sześć `lantern`. Części siedzą w `Workspace.World.Tunnel_stara_sztolnia`,
-  nie są `Build`, więc `replacesBuilds` ich nie ukryje. Trzeba dodać do hali pole, np. `halls = { { at = 9, r = 24, h =
-  24, model = "old_adit" } }`, i pominąć `hallProps`, gdy model jest zaimportowany.
-- To samo pole powinno przerwać w hali (s 122–170) `rails` (model ma własny tor z tym samym rozstawem 4.4 i na tej samej
-  linii) i `crystal` na s ≈ 141 (dziś wisi przy (9, −6)).
-- Tunele przed i za halą zostają bez zmian: stemple, szyny, latarnie, zawalone chodniki, pułapki.
+- Odległości zmierzone dla v01, środek ten sam: najbliższe koło `avoid` Łąk 322 studia, najbliższa kotwica zadania 577,
+  najbliższy inny model (`goblin_camp`) 634. W hali nie ma NPC ani punktów odrodzenia. `clear` = 42 i dotyczy wnętrza.
+- **Co model zastępuje** (wszystko w `src/shared/Logic/TunnelWay.luau`, części w `Workspace.World.Tunnel_stara_sztolnia`; to
+  nie są `Build`, więc `replacesBuilds` ich nie ukryje). Proponuję pole `model = "old_adit"` w wpisie hali i pomijanie, gdy
+  model jest zaimportowany:
+  - `hallProps` tej hali: `winchTrestle`, `winchDrum`, `winchRope`, `rubble`, `oreSack`, `toolRack`, `pick`, `timberProp` i
+    sześć `lantern`;
+  - `rails` na odcinku hali (s 104–188): model ma własny tor z tym samym rozstawem 4.4 i na tej samej linii;
+  - **wózek na s 176** (`for i, cs in { 58, 176, 250 }`): przy nowej hali stałby na środku drogi przy wyjściu, w (−2, 30).
+    Pominąć go albo przenieść na s 215;
+  - `crystal` na odcinku hali (dziś przy (−15, −40), (9, −6) i (−12, 32)).
+- Tunele przed i za halą zostają bez zmian.
 
 ## Teren
 - **Szyb trzeba wyciąć w `TunnelWay.carve` / `TunnelWriter`, nie przez `holes` w Data/WorldModels.** `writeHole` czyści
   kolumnę do 64 studów w górę, więc przebiłby strop hali i górę. Proponuję pole `shaft` obok `dock`:
-  - powietrze x −21…−14.5, y −16…16 oraz x −14.5…−10.6, y −4.5…4.5 (Blender), od y = 13 do y = −4 (świat);
-  - pod spodem i dookoła wykładzina skalna 7 studów. Dziś `BELOW` = 6, więc pod szybem trzeba ją pogłębić do y ≈ −11;
+  - powietrze w obrysie szybu (wielokąt wyżej) od y = 13 do y = −9 (świat). Prostsza wersja: prostokąt x −37…−16.5,
+    y −17…17 oraz x −31…−16.5, y −28…28;
+  - wykładzina skalna 7 studów pod spodem i dookoła, czyli do y ≈ −16. Dziś `BELOW` = 6, trzeba ją pod szybem pogłębić;
   - `floorOf` ma zwracać w szybie dno, tak jak przy basenie `dock`.
-  Dodatkowo narożniki szybu (−21, ±16) wychodzą na r 26.4, czyli 2.4 studa pod ścianę. To dobrze: koło ma wyglądać na
-  wpuszczone w skałę.
-- **Miejsce na koło:** jego zewnętrzna tarcza (x −19, y ±15) dotyka ściany hali (r 24). Woksele mają 4 studia i mogą
-  wejść w obręcz. Proszę wyciąć za kołem płytką wnękę: x −24…−19, y −16…16, z 0…21.
+- Cały szyb i całe koło mieszczą się w r 42, więc wnęka za kołem (potrzebna w v01) **już nie jest potrzebna**.
 - Podłoga hali ma być równa na y = 13 (jest). Nic więcej w terenie.
 
-## O ile poszerzyć halę (propozycja, nie jest potrzebna do v01)
-Obecna hala działa, ale jest ciasna: po odjęciu koła i pochylni zostaje plac o promieniu ok. 10, a nie 12–16 jak w
-innych obozach. Większa hala byłaby wyraźnie lepsza:
-- **Polecam r 24 → 36 i h 24 → 38** (średnica 72). Mieszczą się wtedy: koło 44 studia, plac o promieniu 16, pełny drugi
-  tor nad głową i chata, na którą da się wejść.
-- Skały wystarcza: strop na 13 + 38 = 51, do tego 9 studów wykładziny daje 60, a góra ma tu ≥ 72. Z wykładziną 7 studów
-  hala sięga r 43 i nie dotyka zawalonych chodników (najbliższy ma koniec 64 studia od środka).
-- Zmiana to jedna linia w `Tunnels.luau` (`halls = { { at = 9, r = 36, h = 38 } }`) i nowa wersja modelu: v02 dla
-  większej hali zrobię po decyzji. Testy `tests/tunnelway.spec.luau` liczą strop i skałę same.
-- Wersja pośrednia: r 30, h 30 (koło 36, plac 13).
-
 ## Kolizje / rozgrywka
-- **Droga jest wolna.** Pas 9 studów w każdą stronę od linii drogi, do wysokości 10, sprawdza `check_fit` w `build.py`.
-  Wchodzą w niego tylko drobiazgi: liście paproci przy (−9.4, −18.3), stopa łożyska osi (−9.4, −3.8) o 0.1 i róg wózka
-  (8.0, 13.3) o 0.1. Pod mostem jest 10.6 studa prześwitu, pod zwisającą szyną 9.4 (przy x ≈ −0.5, y ≈ 18.3).
-- Kolizja: oś, bęben i łożysko koła; koło jako dwie–trzy skośne bryły; pomosty pochylni i mostu; słupy; chata
-  (podłoga, ściany, dach); kruszarka; wózki; ławka; głazy; płyta z kreskami; portal; deski chodnika.
-- Bez kolizji: łańcuchy, liny, paprocie, korzenie, mech, kałuże, płyty na podłodze, szyny, drobna ruda, kryształy na
+- **Droga jest wolna.** `check_fit` w `build_v02.py` sprawdza pas 9 studów w każdą stronę od linii drogi do wysokości 10. Wchodzi
+  w niego tylko róg płaskiej kupki popiołu przy (5.7, 37.5), 0.5 studa wysoki. Wiszący wózek kończy się powyżej 10.2.
+- Kolizja: oś, bęben i łożysko koła; koło jako dwie–trzy skośne bryły; płot szybu; pomosty pochylni, bocznicy, mostu,
+  galerii i pomostu; słupy; chata; kruszarka; wózki; ławka; głazy; wieża windy (słupy) i klatka; duże kryształy przy podłodze.
+- Bez kolizji: łańcuchy, liny, paprocie, korzenie, mech, kałuże, ciek, płyty na podłodze, szyny, drobna ruda, kryształy na
   ścianach, belki stropu.
-- **Szyb i jama windy:** niewidoczna ściana wzdłuż ich krawędzi (wys. 6) albo niewidoczna podłoga na poziomie 0. Szyb ma
-  17 studów, dno się żarzy i nie ma stamtąd wyjścia.
-- Pochylnia ma 18° i da się po niej wejść i wjechać. Przed chatą, z pochylni, na podest prowadzi drabina: niewidoczny
-  `TrussPart` w ok. (19.6, −6.0) od +5.1 do +11. Na galerię (17.6) nie ma wejścia, to dekoracja.
-- Zerwany most to przerwa 7 studów na wysokości 12: skok z rozbiegu, upadek na drogę. Zachodni koniec to dobre miejsce
-  na skrzynię.
-- **Grupy potworów:** elita `stara_sztolnia_2` stoi na (−6.6, −5.0) z promieniem 4, przy łożysku koła; lepiej dać jej
-  `side = −2`. Grupa `stara_sztolnia_3` ma środek (6.7, 4.7) i promień 10, czyli sięga pod kruszarkę i wózek (14.2, 0.6);
-  proszę zmienić `radius` na 7 i `side` na 4.
-- Żadnych krzyży ani szubienic: koło ma 12 szprych, stężenia są pojedynczymi zastrzałami, okna nie mają szczebli, deski
-  na chodniku są tylko poziome, a winda wisi na bębnie koła, nie na wysięgniku.
+- **Szyb:** niewidoczna ściana wzdłuż krawędzi (wys. 6), także w wyrwanym przęśle, albo niewidoczna podłoga na poziomie 0.
+  Szyb ma 22 studia, dno się żarzy i nie ma stamtąd wyjścia. Pod pomostem i kikutem mostu to samo: upadek z góry nie może
+  wpaść do szybu.
+- **Wejście na górę:** pochylnia ma 13° do +14.5 i 17° dalej; na całej długości da się iść. Prześwit pod mostem, tam gdzie
+  pochylnia przechodzi pod nim, to 6.2 studa.
+- Drabiny (niewidoczne `TrussPart`): z pochylni na galerię (34.4, 12.5) od +12.3 do +22; z kikuta mostu na pomost (−12.2, 21.4)
+  od +22 do +28; z pochylni do chaty w ok. (31.9, −11.4) od +6.8 do +14.
+- Przerwa w moście (12.6 studa, na +22) jest celowo za szeroka na zwykły skok. Kikut od zachodu i balkon na pomoście to
+  dobre miejsca na skrzynię.
+- **Grupy potworów** stoją teraz dobrze i nie trzeba ich ruszać: elita `stara_sztolnia_2` (−6.6, −5.0) i grupa
+  `stara_sztolnia_3` (6.7, 4.7, promień 10) mieszczą się na pustym placu.
+- Żadnych krzyży ani szubienic: koło ma 14 szprych, stężenia są pojedynczymi zastrzałami, okna nie mają szczebli, deski na
+  chodniku są tylko poziome, winda jeździ w czterosłupowej wieży z dachem, a nie na wysięgniku, płyty z żarem ułożone są
+  mijankowo, żeby szczeliny nie tworzyły krzyży.
 
 ## docs (PROGRESS / SESJE)
-- 2026-12-23 swiat: Stara Sztolnia v01 (wnętrze hali kołowrotu, koło 30 st. w szybie z żarem, zerwany most, zawał; 25 623
-  trójkąty, 17 obiektów, średnica 48 st.), montaż `art/zespol/swiat/stara-sztolnia/v01_montaz.png`.
+- 2026-12-23 swiat: Stara Sztolnia v02 (hala powiększona do r 42 / h 42, koło 50 st., wieża windy, pochylnia na pomost +28,
+  zerwany most ze składem, kryształowa ściana; 29 756 trójkątów, 20 obiektów), montaż
+  `art/zespol/swiat/stara-sztolnia/v02_montaz.png`.
