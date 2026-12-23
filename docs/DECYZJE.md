@@ -8557,3 +8557,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
 - Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
 - Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
+- 2026-12-23 bossy R06 (właściciel: 100 za sale Grimroka, Morvane, Azgora): sale idą mechanizmem jaskiń (`Data/CaveModels`), jedna
+  paczka na salę (`cave_pack_<boss>_01`), bez paczki skał. Potok `tools/kit/boss_halls.py`: jeden GLB sali cięty po slotach.
+- 2026-12-23 bossy R06: znaki walki to świecące elementy modelu (`HallSign`: skóry bębnów, rycerz na wieku i światło pod nim, zgaszona
+  lawa Paszczy i rozbłysłe runy Kajdan); bez paczki zostaje `ArenaSign`. Złoty krąg pod galerią stoi zawsze (pokazuje, dokąd biec).
+- 2026-12-23 bossy R06: sala Grimroka i Azgora wyższa niż 56 z karty (komin 70, Paszcza 78). Nisza pieca to (0, -116) r 50 zamiast
+  (0, -124), żeby skała domykała się w zapisanym terenie (±182); nisze sięgające areny nie mają falowania podłogi (`still`).
+- 2026-12-23 bossy R06: lawa fosy Azgora świeci samym terenem (`LavaMoat_*` z 14 lampami zastąpiony), żeby sala trzymała 10 lamp.

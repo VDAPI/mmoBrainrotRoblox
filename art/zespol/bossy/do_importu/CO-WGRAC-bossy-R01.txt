@@ -1,0 +1,12 @@
+Bossy R01: sale Grimroka, Morvane i Azgora (3 pliki GLB, każdy na jedną salę)
+
+Jak: Import 3D w Studio (wszystkie naraz, bez łączenia siatek w jedną), zostaw w Workspace, potem
+tools/studio/sort_imports.luau w Command Bar (-> ReplicatedStorage.Assets.Kit.cave) i zapisz miejsce.
+
+  cave_pack_grimrok_01.glb      Komnata Grimroka: Tron-Bestia, bębny, wieże, totemy (115 siatek, 1,2 MB)
+  cave_pack_morvane_01.glb      Grobowiec Morvane: królowa, królowie, sarkofagi, świece (69 siatek, 0,7 MB)
+  cave_pack_azgor_01.glb        Palenisko Azgora: Paszcza, kolosy, Kajdany (74 siatki, 0,8 MB)
+
+Elementy w pliku leżą jeden na drugim: tak ma być, gra rozstawia je sama według danych.
+Każda sala zmienia się osobno, gdy jej paczka jest w miejscu. Do tego czasu stoją stare klocki i stare światło,
+a znaki walki (bęben, słup nad sarkofagiem) są proste.

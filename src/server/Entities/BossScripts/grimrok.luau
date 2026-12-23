@@ -7,17 +7,21 @@
 -- paint of phase 3 is in Data/MonsterLooks (phases), applied by clients when the Phase attribute changes (S24).
 
 -- The script adds the war drums (bossy.pomysly B4): one at the foot of each gallery calls scouts (Data/Bosses
--- Summon.drums) until a fighter runs up to it; Grimrok fights on meanwhile, without a shield.
+-- Summon.drums) until a fighter runs up to it; Grimrok fights on meanwhile, without a shield. In the Blender hall (bossy-R06) the
+-- real drums on the gallery glow gold; without its models a plain drum and a beam stand at the gallery's foot. The golden
+-- ring on the floor (where to run) is there both ways.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArenaSign = require(script.Parent.Parent.ArenaSign)
 local BossTuning = require(ReplicatedStorage.Shared.Data.BossTuning)
+local HallSign = require(script.Parent.Parent.HallSign)
 
 local Grimrok = {}
 
 local GOLD = "#E8C25A" -- gold = come here (the telegraph colours)
 local WOOD = "#6B4426"
+local DRUMS_NEAR = 30 -- the three drums of the gallery round the ring at its foot
 
 local function sideOf(x: number): number
 	return if x < 0 then -1 else 1
@@ -31,16 +35,21 @@ function Grimrok.onPhase(boss: any, phase: number)
 	boss.drums = {}
 	for _, side in { -1, 1 } do
 		local at = (boss.centre :: CFrame).Position + Vector3.new(side * rule.out, 0, 0)
-		local body = ArenaSign.column("GrimrokDrum", 3, 5, at, WOOD, 0)
-		body.Material = Enum.Material.Wood
-		boss.drums[side] = {
-			at = at,
-			parts = {
-				body,
-				ArenaSign.disc("GrimrokDrumRing", rule.reach, at + Vector3.new(0, 0.05, 0), GOLD, 0.35),
-				ArenaSign.column("GrimrokDrumBeam", 0.6, 30, at, GOLD, 0.4),
-			},
-		}
+		local ring = ArenaSign.disc("GrimrokDrumRing", rule.reach, at + Vector3.new(0, 0.05, 0), GOLD, 0.35)
+		local real = HallSign.near("drum", at, DRUMS_NEAR)
+		if #real > 0 then
+			local skin = { color = GOLD, material = Enum.Material.Neon }
+			boss.drums[side] = {
+				at = at,
+				parts = { ring },
+				glow = HallSign.show(real, { skora = skin }, { color = GOLD, range = 26, brightness = 3 }),
+			}
+		else
+			local body = ArenaSign.column("GrimrokDrum", 3, 5, at, WOOD, 0)
+			body.Material = Enum.Material.Wood
+			local beam = ArenaSign.column("GrimrokDrumBeam", 0.6, 30, at, GOLD, 0.4)
+			boss.drums[side] = { at = at, parts = { ring, body, beam }, beam = beam }
+		end
 	end
 end
 
@@ -62,6 +71,9 @@ local function silence(boss: any, side: number)
 	for _, part in drum.parts do
 		part:Destroy()
 	end
+	if drum.glow then
+		drum.glow.restore()
+	end
 end
 
 function Grimrok.onTick(boss: any, now: number): boolean?
@@ -69,7 +81,13 @@ function Grimrok.onTick(boss: any, now: number): boolean?
 		return nil
 	end
 	for side, drum in boss.drums do
-		drum.parts[3].Transparency = 0.3 + 0.5 * math.abs(math.sin(now * 4)) -- the beat
+		local beat = math.abs(math.sin(now * 4))
+		if drum.beam then
+			drum.beam.Transparency = 0.3 + 0.5 * beat
+		end
+		for _, light in if drum.glow then drum.glow.lights else {} do
+			light.Brightness = 1 + 4 * (1 - beat)
+		end
 		for _, player in boss.services.fighters() do
 			local p = boss.services.position(player)
 			if p and Vector3.new(p.X - drum.at.X, 0, p.Z - drum.at.Z).Magnitude <= BossTuning.drums.reach then

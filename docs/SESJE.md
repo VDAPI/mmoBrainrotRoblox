@@ -18413,3 +18413,13 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Wood`, `PreviewTurn`, `Slider`. Usunięte: stary `LookPicker.luau`, `ClassScene`, `WorldLayout.CREATOR`, `GearLayout.look`.
 - Obrazy układu z prawdziwego kodu: `docs/zespol/kreator/okno/uklad.sh`. Kontrakt atlasu: `docs/zespol/kreator/okno/OKNO.md`.
 - Zarost: 13 ocenionych w `art/zespol/kreator/do_importu/face_b_beards.glb` (bez koziej bródki i brody wzdłuż żuchwy, runda 3).
+## 2026-12-23 bossy R06: sale Grimroka, Morvane i Azgora w grze
+- `tools/kit/boss_halls.py` (nowy; pomocnicze z `cave_models.py`) → `art/zespol/bossy/do_importu/` (3 GLB + `CO-WGRAC-bossy-R01.txt`),
+  `Data/CaveModels/{Models/<boss>,Maps/dungeon_*}`. Sztuka: `sala-grimrok` i `sala-azgor` v2a (uwagi krytyka), `sala-morvane` v2.
+- `Data/CaveShapes` trzech sal, `Logic/CaveTerrain` (`terrace.sx/sz`, `chimney.blend`, `ExtraRoom.still`), fixture `caveShapes`;
+  `CaveDress/Tomb` i `Furnace`: napis Morvane i tablica strażnika jako osobne Buildy (zostają z modelami).
+- `server/Entities/HallSign` + skrypty trzech bossów; `Util/CaveModels` (`sign`, światło punktowe i reflektor).
+- `tools/maps/caveview` (`models`, `--pack`, `--solids`) rysuje jaskinię z danych gry i paczek. Testy: `bosshalls.spec`. Bez Studio.
+- Przegląd sal w `caveview` (tester): płomienie, oczy i runa Grimroka były czarne (emisja na czarnym → `boss_halls.py` bierze kolor
+  emisji); kosze ognia przy bębnach i kamień z runą wisiały; ściany krypty i pieca zjadały nisze królów, piece i rury (`CaveShapes`:
+  spokojniejsza ściana, nieco większe sale, dwa sklepienia nad rurami); dwa pęki świec Morvane stały pod galerią.

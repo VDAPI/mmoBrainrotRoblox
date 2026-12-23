@@ -36,7 +36,7 @@
 --   waterfall   { kind, x, z, top }: water falling from a crack in the ceiling (dressing and life; no terrain)
 --   skyhole     { kind, x, z, r }: the ceiling opens to the sky
 --   terrace     { kind, x, z, r, dy, blend, unreachable? }: the floor raised by dy; `blend` = width of the ramp
---               (small = a ledge nobody climbs: unreachable galleries)
+--               (small = a ledge nobody climbs: unreachable galleries); sx, sz stretch it into an ellipse (bossy-R06)
 --   pit         { kind, x, z, r, depth, blend }: a hollow with a ramp out (at most 8 studs deep)
 --   pillar      { kind, x, z, r }: rock from floor to ceiling
 --   stalagmites { kind, x, z, r, spacing, height }: cones of the floor (tall ones reach the ceiling)
@@ -47,7 +47,8 @@
 --               without noise (the inscribed circle stays >= the core), ceil = "vault" (barrel vault along the longer
 --               axis) | "corbel" (stepped beehive dome) | "dome" (default)
 --   masonry     true: the tunnels run straight with a constant width and a vaulted ceiling
---   chimney     { kind, x, z, r, h }: the ceiling raised to h over the floor (a shaft over a well)
+--   chimney     { kind, x, z, r, h, blend? }: the ceiling raised to h over the floor (a shaft over a well); `blend`:
+--               sinking softly to the room's own ceiling over so many studs (bossy-R06)
 --   dais        { kind, x, z, r, h, dir }: a podium h studs high, stairs (steps <= 2 studs every 4) towards bearing dir
 --               (degrees, 0 = +x, 90 = +z), straight drops on the other sides
 --   causeway    { kind, points, width }: a dry path across a pool (a ring of water with `inner` keeps its middle dry)
@@ -111,6 +112,7 @@ export type ExtraRoom = {
 	hz: number?,
 	rot: number?,
 	ceil: string?,
+	still: boolean?, -- bossy-R06: no floor noise (a niche that reaches into the arena's flat circle)
 }
 
 export type Tunnel = {
@@ -614,22 +616,25 @@ byMap.meadows_burrow = {
 
 -- Grimrok's Chamber (boss of the Meadows): a flat arena of trampled earth under a dome, war totems round it, the
 -- throne niche in the north, unreachable galleries east and west.
+-- bossy-R06: grown for the Beast Throne of the Blender hall (Data/CaveModels): a higher dome, the throne's great niche
+-- with a shaft over the mane of spears, an oval dais, wider drum galleries.
 byMap.dungeon_meadows = {
 	theme = "GoblinThrone",
 	wall = { amp = 6, scale = 30 },
 	ceiling = { amp = 2, scale = 30 },
 	materials = { wall = "Rock", floor = "Ground", accent = "Slate", bed = "Salt" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 86, h = 40, role = "arena", flat = true, decor = "junk" }),
+		extra({ x = 0, z = -10, r = 90, h = 56, role = "arena", decor = "junk" }),
 		extra({ x = 0, z = 72, r = 20, h = 26, role = "entrance", flat = true }),
-		extra({ x = 0, z = -102, r = 20, h = 26, role = "throne", decor = "junk" }),
-		extra({ x = -96, z = -10, r = 20, h = 34, role = "gallery" }),
-		extra({ x = 96, z = -10, r = 20, h = 34, role = "gallery" }),
+		extra({ x = 0, z = -102, r = 46, h = 54, role = "throne", decor = "junk", still = true }),
+		extra({ x = -97, z = -10, r = 29, h = 40, role = "gallery" }),
+		extra({ x = 97, z = -10, r = 29, h = 40, role = "gallery" }),
 	},
 	features = {
-		{ kind = "terrace", x = 0, z = -106, r = 13, dy = 4, blend = 4 },
-		{ kind = "terrace", x = -100, z = -10, r = 17, dy = 12, blend = 1.5, unreachable = true },
-		{ kind = "terrace", x = 100, z = -10, r = 17, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "terrace", x = 0, z = -116, r = 25, sx = 1.44, dy = 4, blend = 4 },
+		{ kind = "terrace", x = -107, z = -10, r = 20, sz = 2.2, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "terrace", x = 107, z = -10, r = 20, sz = 2.2, dy = 12, blend = 1.5, unreachable = true },
+		{ kind = "chimney", x = 0, z = -118, r = 44, h = 70, blend = 16 },
 	},
 	arena = { x = 0, z = -10, r = 74 },
 }
@@ -805,22 +810,19 @@ byMap.duskwood_cave = {
 -- gallery, the apse with the broken sarcophagus and the statue of the young queen; the arena contract holds.
 byMap.dungeon_duskwood = {
 	theme = "Tomb",
-	wall = { amp = 4, scale = 30 },
+	wall = { amp = 2, scale = 30 },
 	ceiling = { amp = 1.5, scale = 30 },
-	materials = { wall = "Slate", floor = "Basalt", accent = "Basalt", bed = "Mud" },
+	materials = { wall = "Slate", floor = "Basalt", accent = "Slate", bed = "Mud" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 106, h = 56, role = "arena" }),
+		extra({ x = 0, z = -10, r = 110, h = 56, role = "arena" }),
 		extra({ x = 0, z = 72, r = 20, h = 26, role = "entrance", flat = true }),
-		extra({ x = 0, z = -122, r = 26, h = 36, role = "apse", decor = "crypt" }),
+		extra({ x = 0, z = -124, r = 33, h = 62, role = "apse", decor = "crypt" }),
 	},
 	features = {
-		{
-			kind = "ring",
-			x = 0,
-			z = -10,
-			bands = { band(30, 34, "Pavement"), band(60, 64, "Pavement") },
-			spokes = { n = 8, width = 4, material = "Slate", from = 6, to = 74 },
-		},
+		-- bossy-R06: the mosaic is the Blender floor's (Data/CaveModels); the vault rises before the great arch, the moon
+		-- falls through the apse's shaft on the statue
+		{ kind = "chimney", x = 0, z = -96, r = 44, h = 62, blend = 18 },
+		{ kind = "skyhole", x = 0, z = -124, r = 9 },
 		{ kind = "dais", x = 0, z = -128, r = 14, h = 4, dir = 90 },
 		-- the gallery round the arena (+14, no stairs), open to the apse and the entry sector
 		{
@@ -831,7 +833,7 @@ byMap.dungeon_duskwood = {
 			inner = 90,
 			dy = 14,
 			blend = 1.5,
-			gaps = { { 50, 130 }, { 245, 295 } },
+			gaps = { { 57, 123 }, { 255, 285 } },
 			unreachable = true,
 		},
 	},
@@ -1072,45 +1074,36 @@ byMap.ashen_cave = {
 }
 
 -- Azgor's Furnace (boss 70): the flat basalt circle of the fight ringed by a moat of lava, open to the south where the
--- causeway leads in from the niche; the Maw of the Furnace in the north wall pours lava into the moat; unreachable
--- ledges east and west behind the moat. Azgor's phase 3 disc (r 64, ring to 74) lies on the flat floor.
+-- causeway leads in from the niche; the Maw of the Furnace in the north niche (bossy-R06: grown for the Blender face,
+-- Data/CaveModels, which pours the lava into the moat); unreachable ledges east and west behind the moat. Azgor's phase 3 disc (r 64, ring to 74) lies on the flat floor.
 byMap.dungeon_ashen = {
 	theme = "Furnace",
-	wall = { amp = 4, scale = 30 },
-	ceiling = { amp = 4, scale = 26 },
+	wall = { amp = 2, scale = 30 },
+	ceiling = { amp = 1.5, scale = 26 },
 	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Salt" },
 	extraRooms = {
-		extra({ x = 0, z = -10, r = 118, h = 48, role = "arena", decor = "forge" }),
+		extra({ x = 0, z = -10, r = 120, h = 66, role = "arena", decor = "forge" }),
 		extra({ x = 0, z = 72, r = 20, h = 22, role = "entrance", flat = true, decor = "forge" }),
-		extra({ x = 0, z = -134, r = 22, h = 30, role = "furnace", decor = "forge" }),
+		extra({ x = 0, z = -116, r = 50, h = 78, role = "furnace", decor = "forge", still = true }),
 	},
 	features = {
 		{ kind = "ring", x = 0, z = -10, bands = { band(66, 74, "Slate") } },
 		{ kind = "moat", x = 0, z = -10, inner = 82, outer = 96, level = -1.25, gap = { width = 68, dir = 90 } },
-		-- the Maw: its pool and the spill over its threshold into the moat
-		{ kind = "pool", x = 0, z = -138, r = 12, level = -1.25, depth = 0, liquid = "lava" },
-		{
-			kind = "stream",
-			points = { 0, -128, 0, -100 },
-			width = 6,
-			level = -1.25,
-			drop = 0,
-			depth = 0,
-			liquid = "lava",
-		},
-		{ kind = "lavafall", x = 0, z = -150, top = 22, rot = 0 },
 		-- the unreachable ledges east and west behind the moat
 		{
 			kind = "terrace",
 			x = 0,
 			z = -10,
 			r = 118,
-			inner = 100,
+			inner = 102,
 			dy = 12,
 			blend = 1.5,
-			gaps = { { 40, 140 }, { 230, 310 } },
+			gaps = { { 40, 140 }, { 232, 308 } },
 			unreachable = true,
 		},
+		-- room for the pipes from the Maw to the smiths' ledges where the two vaults meet
+		{ kind = "chimney", x = -62, z = -110, r = 20, h = 52, blend = 10 },
+		{ kind = "chimney", x = 62, z = -110, r = 20, h = 52, blend = 10 },
 	},
 	arena = { x = 0, z = -10, r = 74 },
 }

@@ -6,16 +6,19 @@
 -- (6 s, +25 % damage; a fighter on her story quest may speak her name, DungeonService). The script adds the visual of
 -- the shield (a ghostly glow while the wardens live) and the wardens' chains to their sarcophagi.
 -- bossy.pomysly B5: from phase 2 the soul reap comes out of a sarcophagus of the two wardens: its lid glows, then a
--- long cone runs from it at the target (Data/BossTuning.sarcophagi).
+-- long cone runs from it at the target (Data/BossTuning.sarcophagi). In the Blender hall (bossy-R06) the stone warden on
+-- the lid and the light under it glow; without its models a column of light stands there.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArenaSign = require(script.Parent.Parent.ArenaSign)
 local BossTuning = require(ReplicatedStorage.Shared.Data.BossTuning)
+local HallSign = require(script.Parent.Parent.HallSign)
 
 local Morvane = {}
 
 local CHAIN = "#9FE0C9"
+local GRAVE_NEAR = 16 -- the sarcophagus stands within this of its anchor
 
 local function setGlow(boss: any, on: boolean)
 	local root = boss.monster.root :: BasePart
@@ -98,6 +101,31 @@ function Morvane.onSummon(boss: any, summon: any, helpers: { any })
 	end
 end
 
+-- The sarcophagus at `from` glows for `seconds`.
+function Morvane.openGrave(boss: any, from: Vector3, seconds: number)
+	if boss.grave then
+		boss.grave()
+	end
+	local close: () -> ()
+	local real = HallSign.near("grave", from, GRAVE_NEAR)
+	if #real > 0 then
+		local lid = { color = CHAIN, material = Enum.Material.Neon }
+		close = HallSign.show(real, { krol = lid, blask = lid }, { color = CHAIN, range = 34, brightness = 4 }).restore
+	else
+		local column = ArenaSign.column("MorvaneGrave", 3, 18, from, CHAIN, 0.45)
+		close = function()
+			column:Destroy()
+		end
+	end
+	boss.grave = close
+	task.delay(seconds, function()
+		close()
+		if boss.grave == close then
+			boss.grave = nil
+		end
+	end)
+end
+
 -- B5: the soul reap out of the sarcophagus nearest to a random fighter.
 function Morvane.onCast(boss: any, attack: any, ability: any): boolean
 	local rule = BossTuning.sarcophagi
@@ -124,10 +152,7 @@ function Morvane.onCast(boss: any, attack: any, ability: any): boolean
 		boss.graveTold = true
 		services.announce("boss.morvane.grave", nil)
 	end
-	local glow = ArenaSign.column("MorvaneGrave", 3, 18, from, CHAIN, 0.45)
-	task.delay(rule.glow + attack.windup, function()
-		glow:Destroy()
-	end)
+	Morvane.openGrave(boss, from, rule.glow + attack.windup)
 	ability.radius = rule.radius
 	ability.angle = rule.angle
 	task.delay(rule.glow, function()
@@ -151,6 +176,10 @@ function Morvane.onDestroy(boss: any)
 		post:Destroy()
 	end
 	boss.chains = nil
+	if boss.grave then
+		boss.grave()
+		boss.grave = nil
+	end
 end
 
 return Morvane

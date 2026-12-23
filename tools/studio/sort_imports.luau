@@ -66,6 +66,7 @@ local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fer
 -- mesh's name (2026-12-23: the Crows' Field's grain and weeds; the reeds of its ditches, the coins in its nests).
 local BOTH_SIDES: { [string]: { string } } = {
 	world_crow_field_grain_01 = { "lany_" },
+	cave_pack_morvane_01 = { "cave_morvane_choragiew_01_tkanina" }, -- the banners of Vael (bossy-R06)
 	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
 }
 
