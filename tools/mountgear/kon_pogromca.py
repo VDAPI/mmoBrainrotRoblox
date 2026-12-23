@@ -653,12 +653,12 @@ class Horse:
                 self.add_scale(500 + j + 10 * sd, p, q, V(0, -1, 0.15), 0.30, 0.30, 0.05,
                                self.rigid(p, self.chest_skin), "Napiersnik", int(r.choice(5, p=MIX)))
             # the breastplate hangs from a strap that goes up under the ruff, clear of the rider's shin
-            p, q = self.ch(np.linspace(3.34, 3.90, 5), np.linspace(50, 62, 5) * sd, 0.075)
+            p, q = self.ch(np.linspace(3.34, 3.86, 5), np.linspace(49, 51, 5) * sd, 0.06)
             u = V(0, 0, 1) * 0.06
             rows = np.stack([p + u, p - u])
             st.plate(f"breaststrap{sd}", rows[:, ::sd], "hide", "strap", self.b_chest, "Napiersnik",
                      np.stack([q, q])[:, ::sd], thick=0.03, sides="tb")
-            p, q = self.ch(3.56, 54.5 * sd, 0.105)
+            p, q = self.ch(3.56, 49.8 * sd, 0.09)
             self.buckle(f"breastb{sd}", p, q, V(0, 1, 0), 0.15, self.b_chest, "Napiersnik")
         # three plates from the throat down, each over the one below; the top one fits close round the base of the neck
         for k, (lo, hi, wd) in enumerate(((3.12, 3.72, 57), (2.82, 3.24, 55), (2.52, 2.94, 53))):
@@ -877,7 +877,7 @@ class Horse:
     def sk(self, y, z, off=0.0):
         """Flank skirt point (the +X side): x by height, bulging over the horse's own stirrup, closed fore and aft."""
         y, z = np.broadcast_arrays(np.asarray(y, float), np.asarray(z, float))
-        x = np.interp(y, [2.12, 2.45, 2.60, 2.70, 2.77, 2.81], [1.25, 1.22, 1.15, 1.06, 1.03, 0.60])
+        x = np.interp(y, [2.12, 2.45, 2.60, 2.70, 2.77, 2.90], [1.25, 1.22, 1.15, 1.06, 1.03, 0.84])
         g = smooth(-1.58, -1.32, z) * smooth(-0.55, -0.85, z)
         g = g * np.where(y > 2.73, smooth(-0.84, -0.92, z), 1.0)  # near the flap only the old leather's own width
         a = np.arange(60.0, 140.0, 4.0)
@@ -900,7 +900,7 @@ class Horse:
             def bind(pos, hang=hang):
                 k = smooth(2.86, 2.60, pos[:, 1])[:, None]
                 return self.b_barrel(pos) * (1 - k) + hang(pos) * k
-            y = np.array([2.20, 2.34, 2.48, 2.60, 2.69, 2.77, 2.83])
+            y = np.array([2.20, 2.34, 2.48, 2.60, 2.69, 2.77, 2.90])
             z = np.array([-1.58, -1.45, -1.32, -1.09, -0.85, -0.70, -0.55])
             P0 = self.sk(y[:, None], z[None])
             N = L.grid_normals(P0, V(1, 0.2, 0))
