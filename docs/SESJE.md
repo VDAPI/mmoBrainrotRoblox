@@ -18508,3 +18508,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
   `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
 - Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Model: `tools/kit/world_models.py` (`kurhan_*`), `Data/WorldModels` (`hrimvald_barrow`, pole `top` w `Hole`), `WorldModelWriter`,
+  `TownModels.collide` (`players`, `color`), `Data/BodyGroups`. Luźne bryły opuszczone do gruntu gry (`KURHAN_SINK`).
+- Teren i drogi: `Data/Terrain/frostpeak`, `Data/Areas/frostpeak`; chór w `Data/Ambience`. Obrys pusty: `WorldBossArena.FOOT` / `prune` /
+  `clearings` (skały, żyły, drzewa, obóz kultu, pochodnie, domy potworów), szlak pielgrzymów obok (`Scenery`).
+- `WorldBossArena.build`: prosty zamiennik modelu. Testy: `world_hrimvald_barrow.spec` (nowy), `frostpeak`, `worldboss`, `worldmodels`.
+- Podgląd z danych gry w Blenderze: `tools/maps/placeview.luau` + `placeview.py`. Paczka: `CO-WGRAC-bossy-R04.txt`. Bez Studio.

@@ -45,10 +45,11 @@ return table.freeze({
 		warn = table.freeze({ 1800, 600, 120 }),
 		linger = 60, -- seconds the marker stays after the kill or the leave
 	}),
-	-- S149: the arena on the Icewatch plateau (area 88-100): dry, gentle ground in the whole circle, >= 120 studs from
-	-- portals, cave mouths, hideouts and road edges (tests/worldboss.spec); S149b dresses it as the Forefather's Barrow
-	-- (Logic/WorldGen/WorldBossArena) and keeps the area groups, arrivals, events and Auto Hunt out of r +
-	-- AreaSpawns.LAIR_CLEARANCE (AreaSpawns.reservedCircles, like a hideout)
+	-- S149: the arena: dry, level ground in the whole circle, >= 120 studs from portals, cave mouths and hideouts
+	-- (tests/worldboss.spec); 2026-12-23: Hrimvald's barrow at the foot of the eastern mountains between the temple and the
+	-- Ice Watch (Data/WorldModels hrimvald_barrow; Logic/WorldGen/WorldBossArena its stand-in and its footprint). The
+	-- area groups, arrivals, events and Auto Hunt keep out of r + AreaSpawns.LAIR_CLEARANCE (AreaSpawns.reservedCircles,
+	-- like a hideout)
 	spots = table.freeze({
 		table.freeze({
 			id = "icewatchPlateau",

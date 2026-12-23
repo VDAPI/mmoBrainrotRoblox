@@ -20,6 +20,8 @@ type Build = Kit.Build
 
 -- x of the terraces' edges the road climbs (Data/Terrain/frostpeak lifts) and their tops
 local EDGES = { { 500, 30, 36 }, { 580, 36, 42 }, { 650, 42, 48 } }
+-- 2026-12-23: where their southern walls end: at the ground cut down to the floor of the world boss's barrow
+local SOUTH_ENDS = { 200, 118, 94 }
 
 local function stairs(env: Env.Env, out: { Build })
 	for i, e in EDGES do
@@ -57,7 +59,7 @@ local function stairs(env: Env.Env, out: { Build })
 	-- retaining walls along the terraces' edges (off the road)
 	for i, e in EDGES do
 		for _, side in { -1, 1 } do
-			local zFrom, zTo = 20, 240 - i * 40
+			local zFrom, zTo = 20, if side > 0 then SOUTH_ENDS[i] else 240 - i * 40
 			local len = zTo - zFrom
 			local cz = side * (zFrom + len / 2)
 			local w = Kit.buildAt(`TerraceWall_{i}_{side}`, "wall", e[1] - 7, e[2], cz, 0)

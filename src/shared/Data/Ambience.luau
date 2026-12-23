@@ -1287,7 +1287,7 @@ local points: { [string]: { Point } } = {
 			sound = s("deep glacier cracking loop (groaning ice, low booms)", 0.45, IDS.WOOD_CRACK),
 		},
 		-- S149b: the Forefather's Barrow (Data/WorldBoss.spots[1]): a faint choir over the wind, also while it stands empty
-		{ x = 490, z = 360, radius = 90, sound = CHOIR_FAINT },
+		{ x = 680, z = 304, radius = 170, sound = CHOIR_FAINT },
 	},
 }
 

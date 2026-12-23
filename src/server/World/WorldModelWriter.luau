@@ -190,7 +190,7 @@ local function writeHole(hole: WorldModels.Hole, place: WorldModels.Place, base:
 	local reach = math.max(hole.rx, hole.ry) * (if hole.rect then math.sqrt(2) else 1) + VOXEL
 	local region = Region3.new(
 		Vector3.new(centre.X - reach, base - hole.depth - 8, centre.Z - reach),
-		Vector3.new(centre.X + reach, base + 64, centre.Z + reach)
+		Vector3.new(centre.X + reach, base + (hole.top or 64), centre.Z + reach)
 	):ExpandToGrid(VOXEL)
 	local terrain = Workspace.Terrain
 	local materials, occupancies = terrain:ReadVoxels(region, VOXEL)

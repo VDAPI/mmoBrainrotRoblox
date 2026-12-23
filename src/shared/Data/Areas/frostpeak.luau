@@ -202,7 +202,9 @@ local data: Types.MapAreas = {
 		{ points = { -480, 20, -540, 180, -560, 330, -550, 470, -530, 548 }, width = 8, material = "Salt" },
 		{ points = { 120, 440, 260, 436, 400, 462, 500, 520, 562, 570 }, width = 10, material = "Cobblestone" },
 		{
-			points = { 548, 476, 732, 476, 732, 664, 548, 664, 548, 476 },
+			-- 2026-12-23: the Ice Watch's patrol road without its north side (the world boss's barrow stands there): from the
+			-- gate round the south and the east walls and on to the barrow's southern way in, down to its floor's edge
+			points = { 548, 570, 548, 664, 732, 664, 732, 540, 836, 574, 798, 472, 768, 409 },
 			width = 8,
 			material = "Cobblestone",
 		},
@@ -213,6 +215,11 @@ local data: Types.MapAreas = {
 		{ points = { 306, 445, 306, 547 }, width = 8, material = "Salt" },
 		-- the spur from the pass road to the Frost Giants' Hold's gate (Data/WorldModels giants_hold)
 		{ points = { 260, -40, 260, 6 }, width = 14, material = "Salt" },
+		-- 2026-12-23: Hrimvald's barrow (Data/WorldModels hrimvald_barrow): from the lake road's bend up the main way in,
+		-- and from the temple's procession road past the respawn point and the altars down the northern one; both reach
+		-- the floor's edge
+		{ points = { 400, 462, 437, 402, 552, 356 }, width = 10, material = "Cobblestone" },
+		{ points = { 676, 5, 664, 44, 655, 101, 663, 169 }, width = 8, material = "Salt" },
 	},
 	-- Only the ice holes: open water in the frozen lakes (Data/Terrain/frostpeak frozenLakes).
 	lakes = {
@@ -302,6 +309,9 @@ local data: Types.MapAreas = {
 		at("wyrmBurrows", 26),
 		at("wyrmObelisk", 14),
 		at("summit", 110),
+		-- 2026-12-23: Hrimvald's barrow (Data/WorldBoss, Data/WorldModels hrimvald_barrow): the ring of thrones, the hill
+		{ x = 680, z = 304, r = 225 },
+		{ x = 880, z = 223, r = 130 },
 	},
 	caves = {
 		{ cave = "frostpeak_grotto", x = -300, z = -745, rot = 180 },

@@ -185,7 +185,7 @@ local function patrol(env: Env.Env, out: { Build })
 	local r = 99
 	local spots = {}
 	for _, t in { -46, 46 } do
-		table.insert(spots, { k.x + t, k.z - r })
+		table.insert(spots, { k.x + t, k.z - r }) -- (in the world boss's barrow since 2026-12-23: FrostpeakGen drops them)
 		table.insert(spots, { k.x + t, k.z + r })
 		table.insert(spots, { k.x + r, k.z + t })
 	end

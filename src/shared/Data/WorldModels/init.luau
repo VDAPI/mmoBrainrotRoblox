@@ -2127,6 +2127,33 @@ table.insert(PLACEMENTS, {
 })
 -- (end twierdza-olbrzymow)
 
+-- prepared: kurhan-hrimvalda
+-- 2026-12-23 (owner 100): Hrimvald's Barrow, the world boss's place (Data/WorldBoss.spots), at the foot of the eastern
+-- mountains: a floor 270 across in a ring of eight thrones, the king's throne (392) over the gate of his chamber. The
+-- ground is shaped for it in Data/Terrain/frostpeak (the floor 0.4 under the slabs, the hill behind the front, the
+-- mountains' foot behind the thrones); the generator keeps out of its footprint (Logic/WorldGen/WorldBossArena, whose
+-- plain blocks stand in for it until the import).
+GEO.world_hrimvald_barrow_01 = require("@self/Models/world_hrimvald_barrow_01") :: any
+table.insert(PLACEMENTS, {
+	id = "hrimvald_barrow",
+	model = "world_hrimvald_barrow_01",
+	map = "frostpeak",
+	role = "landmark",
+	at = { x = 680, z = 304 },
+	rot = 112, -- the main way in (Blender -Y) to the lake road's bend, the king's back to the mountains
+	ground = { y = 32 },
+	pads = {},
+	-- the chamber behind the gate, cut into the hill down to the floor (the hill is up to 76 there, `top` over it)
+	holes = { { x = 0, y = 191, rx = 64, ry = 33, depth = 0.4, rect = true, top = 116 } },
+	clears = { { 0, 0, 225 }, { 0, 245, 90 }, { 0, -245, 85 }, { 225, 50, 60 }, { -207, 62, 46 } },
+	keep = { { 0, 0, 225 }, { -0.18, 215.78, 130 } }, -- (Data/Areas/frostpeak `avoid`)
+	-- the patrol road's end, the main way in and the northern one run down to the floor
+	throughRoads = { 8, 13, 14 },
+	persistent = false,
+	replacesBuilds = { "WorldBossArena_icewatchPlateau" },
+})
+-- (end kurhan-hrimvalda)
+
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,

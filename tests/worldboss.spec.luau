@@ -35,6 +35,7 @@ local Schedule = require("../src/shared/Logic/Schedule")
 local T = require("./Test")
 local Time = require("../src/shared/Logic/Time")
 local WorldBoss = require("../src/shared/Logic/WorldBoss")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 local Gather = require("../src/shared/Logic/WorldBossGather")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
@@ -56,9 +57,14 @@ local function dist(ax: number, az: number, bx: number, bz: number): number
 end
 
 -- Distance from the point to the nearest road's edge (the S134i hideout helper).
+-- (2026-12-23: without the roads that lead into the barrow, Data/WorldModels hrimvald_barrow `throughRoads`)
+local WAYS_IN = { 8, 13, 14 }
 local function roadEdge(mapId: string, x: number, z: number): number
 	local best = math.huge
-	for _, road in Areas.byMap[mapId].roads do
+	for i, road in Areas.byMap[mapId].roads do
+		if table.find(WAYS_IN, i) then
+			continue
+		end
 		local p = road.points
 		for i = 1, #p - 3, 2 do
 			local ax, az, bx, bz = p[i], p[i + 1], p[i + 2], p[i + 3]
@@ -382,7 +388,7 @@ T.describe("World boss: the spot (S149)", function()
 		local region = assert(RegionTerrain.get(Data.map), Data.map)
 		T.expect(#Data.spots).toBe(1)
 		for _, spot in Data.spots do
-			T.expect(spot.r).toBe(70)
+			T.expect(spot.r).toBe(135) -- 2026-12-23: Hrimvald's barrow (S149: 70)
 			T.expect(MapTerrain.walkable(Data.map, spot.x, spot.z, spot.r)).toBe(true)
 			T.expect(region.dryAround(spot.x, spot.z, spot.r)).toBe(true)
 			for dx = -spot.r, spot.r, 7 do
@@ -393,8 +399,15 @@ T.describe("World boss: the spot (S149)", function()
 					end
 				end
 			end
-			T.expect(math.abs(spot.x) + spot.r <= map.size.x / 2 - 20).toBe(true)
-			T.expect(math.abs(spot.z) + spot.r <= map.size.z / 2 - 20).toBe(true)
+			-- 2026-12-23: the floor reaches 15 past the old square, at the mountains' foot: well inside the map's free edge
+			-- (its unseen wall, Logic/MapRim), 40 studs off it all round
+			local inside = assert((region :: any).inside, "the free edge")
+			for k = 0, 35 do
+				local a = k * math.pi / 18
+				local x, z = spot.x + math.cos(a) * spot.r, spot.z + math.sin(a) * spot.r
+				T.expect(`{k} {inside(x, z, 40)}`).toBe(`{k} true`)
+			end
+			T.expect(math.abs(spot.x) <= map.size.x / 2 and math.abs(spot.z) <= map.size.z / 2).toBe(true)
 			local area: Areas.Area? = nil
 			for _, a in Areas.byMap[Data.map].areas do
 				local rect = a.rect
@@ -403,7 +416,8 @@ T.describe("World boss: the spot (S149)", function()
 				end
 			end
 			local found = assert(area, "the spot's area")
-			T.expect(found.lv[1] >= 85 and found.lv[2] >= 100).toBe(true)
+			-- 2026-12-23: its middle lies in the temple's ground (85-95), beside the Ice Watch's (88-100; S149: in it)
+			T.expect(found.lv[1] >= 85 and found.lv[2] >= 95).toBe(true)
 		end
 	end)
 
@@ -425,8 +439,15 @@ T.describe("World boss: the spot (S149)", function()
 			end
 			T.expect(AreaSpawns.nearStream(data.streams, spot.x, spot.z, AreaSpawns.STREAM_CLEARANCE + spot.r))
 				.toBe(false)
+			-- (2026-12-23: but the barrow's own two circles, Data/WorldModels hrimvald_barrow `keep`)
+			local own = WorldModels.keepOff("hrimvald_barrow")
+			T.expect(#own).toBe(2)
 			for _, c in data.avoid do
-				T.expect(dist(spot.x, spot.z, c.x, c.z) >= c.r + spot.r).toBe(true)
+				local mine = false
+				for _, k in own do
+					mine = mine or (math.abs(k.x - c.x) < 0.01 and math.abs(k.z - c.z) < 0.01 and k.r == c.r)
+				end
+				T.expect(mine or dist(spot.x, spot.z, c.x, c.z) >= c.r + spot.r).toBe(true)
 			end
 		end
 	end)
