@@ -20,6 +20,7 @@ local KitShadow = require("../src/shared/Logic/KitShadow")
 local ModelFrame = require("../src/shared/Logic/ModelFrame")
 local PerfCells = require("./PerfCells")
 local Town = require("../src/shared/Data/Town")
+local TownModels = require("../src/shared/Logic/TownModels")
 
 local TownCells = {}
 
@@ -268,12 +269,13 @@ function TownCells.items(): { Item }
 	end
 	for _, model in Town.models do
 		local geo: any = model.geo
-		wholeModel("budynek", model.model, model, geo.hide, out)
+		wholeModel("budynek", geo.lighter or geo.model, model, geo.hide, out)
 		collisions("kolizje budynków", model, geo.collide, out)
 		for _, spot in geo.statues or {} do
 			local kind = geo.statueModels[spot.class]
 			local x, z = ModelFrame.point(model, spot.p[1], spot.p[2])
-			statueModel(kind.model, spot.height / kind.built, x, z, out)
+			local figure = TownModels.smallStatue(kind, spot.height) or kind
+			statueModel(figure.model, spot.height / kind.built, x, z, out)
 		end
 	end
 	for _, bridge in city.bridges do

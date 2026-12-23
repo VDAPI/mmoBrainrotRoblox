@@ -117,6 +117,13 @@ describe("Arena building (Blender model)", function()
 			expect(string.match(kind.model, "^city_arena%l+_01$") ~= nil).toBe(true)
 			expect(s.height > 0 and s.height <= kind.built).toBe(true)
 			used[s.class] = (used[s.class] or 0) + 1
+			-- 2026-12-23 (miasto-lzejsze): the eight figures before the gates are the full ones, the niches' the light ones
+			local small = TownModels.smallStatue(kind, s.height)
+			expect(small ~= nil).toBe(s.height < 5)
+			if small then
+				expect(small.model).toBe((string.gsub(kind.model, "_01$", "_lt_01")))
+				expect(math.abs(small.height - kind.height) < 0.5).toBe(true)
+			end
 		end
 		for _, cls in { "warrior", "mage", "hunter", "cleric" } do
 			expect((used[cls] or 0) > 0).toBe(true)

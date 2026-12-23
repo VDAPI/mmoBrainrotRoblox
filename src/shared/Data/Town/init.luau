@@ -10,6 +10,7 @@ export type Special = Types.Special
 export type Spot = Types.Spot
 export type TownModel = Types.TownModel
 export type TownModelGeo = Types.TownModelGeo
+export type ModelStatueKind = Types.ModelStatueKind
 export type TownModelFame = Types.TownModelFame
 export type TownBridgeModel = Types.TownBridgeModel
 
