@@ -79,7 +79,14 @@ def figure(face, brow, hair=None, beard=None, color=WHITE, skin=WHITE, eyes="#5C
     for name, folder in ((hair, "fryzury"), (beard, "zarost")):
         if not name:
             continue
-        for role, ob in wlosy.to_blender(importlib.import_module(f"{folder}.{name}").build(), name, color).items():
+        module = importlib.import_module(f"{folder}.{name}")
+        if hasattr(module, "build_face"):  # the stubble: a see-through mesh of this very face
+            v, nor, uv, q = module.build_face(face)
+            ob = scena.mesh(name, v, q, nor, uv)
+            scena.wear(ob, module.material(color))
+            g["wlosy"].append(ob)
+            continue
+        for role, ob in wlosy.to_blender(module.build(), name, color).items():
             if folder == "zarost":
                 ob.data.transform(Matrix(dopasowanie.matrix(face, dopasowanie.feature_of(name))))
             g["wlosy" if role.startswith("hair") else "stale"].append(ob)

@@ -11,9 +11,9 @@
    "tytul": "Nowe okno kreatora",
    "autor": "Projektant UI",
    "etap": "Makieta",
-   "wersja": "v1",
+   "wersja": "v2",
    "opis": "Miniatury prawdziwych głów zamiast strzałek. Podgląd sam przybliża się do twarzy, włosów i brody, a przy sylwetce odjeżdża. Zakładka Ozdoby dojdzie, gdy będą jej modele.",
-   "zmiana": "Ten sam układ dostanie okno „Wygląd” w grze. „Mój awatar” i pokaz ataku zostają w kreatorze, tu ich jeszcze nie widać. Zamiast siedmiu suwaków są trzy: wzrost, budowa, głowa.",
+   "zmiana": "Ten sam układ dostanie okno „Wygląd” w grze. „Mój awatar” i pokaz ataku zostają. Zamiast siedmiu suwaków są trzy: wzrost, budowa, głowa.",
    "gdzie": "Makieta. Kod powstanie po ocenie.",
    "obrazy": [
     "/mnt/project-files/zespol/kreator/R01/okno/okno_pc_wlosy.png",
