@@ -28,3 +28,12 @@ Podpis: granatowa chorągiew ze złotą gwiazdą i postrzępionym dołem na drze
 ## Barwienia (`v2_maska.png`, 1024)
 R = granat (chorągiew, tabard, nogawice, rąbek peleryny), G = złotobrązowa peleryna, czarne = bez zmian.
 Baza: granat #272F54, peleryna #74522A.
+
+## v3 (szlif przy integracji R11, 2026-12-23; wariant domyślny, v2 odtwarza `--variant v2`)
+- Granat #222A4E (atlas był już blisko #26305A, jaśniły go przetarcia; teraz ciemniejsze i one), peleryna #5A3F26, rąbek 0,29 zamiast
+  0,20, smugi naramienników słabsze o 31%, płótno i poprzeczka 0,15 dalej od głowy (drzewce pochylone o tyle samo).
+- Szpara przy pięcie zamknięta kołnierzykiem od tylnej folgi trzewika do buta; jego ukryte punkty liczą się w teście przebić (dlatego
+  więcej niż w v2). 11 916 trójkątów.
+- Chorągiew: płótno, pętle i chwosty mają teraz pełną wagę kości `Banner`; w grze jedna sztywna część z zawiasem na poprzeczce
+  (`roblox_b.py`: `swing`), drzewce z gniazdem i paskiem na UpperTorso. Peleryna w Roblox bez kości (jedna płyta z tułowiem).
+- Włosy: wszystkie (`hair = "all"`). Maska do barwników: `v3_maska.png`.

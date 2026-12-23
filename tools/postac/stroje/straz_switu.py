@@ -70,11 +70,13 @@ CFG = {
 }
 CFG["v2"] = dict(CFG["v1a"])
 CFG["v3"] = dict(CFG["v1a"], pale=True)  # a pale wing with a dark fringe: v2's many dark tips read as gravel at 35 studs
-VARIANT = "v3"
+CFG["v4"] = dict(CFG["v3"], polish=True)  # v3 (accepted) for the game: the backplate's low third, the hem in the run
+VARIANT = "v4"
 TITLES = {
     "v1a": "Straz Switu v1a - skrzydelka jak wachlarz z grzbietu naramiennika",
     "v1b": "Straz Switu v1b - skrzydelka na uniesionym zlotym ramieniu, fartuch z folg",
     "v2": "Straz Switu v2 - jak v1a: pelny napiersnik, haft i laty na tunice, pas bez zalaman w biegu",
+    "v4": "Straz Switu v4 - jak v3: naplecznik z luskami i listwa z nitami, dol odsuniety od nog w biegu",
     "v3": "Straz Switu v3 - jasne, wieksze skrzydelka z ciemnym brzegiem, jasniejsze stare zloto, dol odsuniety od nog",
 }
 
@@ -85,6 +87,10 @@ def pale():
 
 def cfg():
     return CFG[VARIANT]
+
+
+def v4():
+    return cfg().get("polish", False)
 
 
 # the tunic's skirt (R.skirt_at reads these)
@@ -252,6 +258,32 @@ def scale_feathers(rows=4, w=0.15, lo=0.20, hi=0.95):
         tint(cv, vein * on * 0.22, PIT)
         cv.hgt = cv.hgt + on * (0.55 * shade - 0.8 * line)
     return f
+
+
+def back_engrave(cv):
+    """v4's backplate: the feathers down to a riveted belt of plate along the waist (v3's low third was bare, with dents)."""
+    lo, hi = 0.150, 0.300  # the riveted band (studs over the lower edge)
+    scale_feathers(7, 0.20, (hi + 0.035) / cv.H, 0.90)(cv)
+    on = (cv.edge > 0.05).astype(np.float32)
+    band = np.clip((cv.sv - lo) / 0.01, 0, 1) * np.clip((hi - cv.sv) / 0.01, 0, 1) * on
+    cv.mul(1 + 0.10 * band)
+    cv.hgt = cv.hgt + 0.5 * band
+    for sv in (lo, hi):
+        g = np.exp(-((cv.sv - sv) / 0.009) ** 2) * on
+        tint(cv, g * 0.85, PIT)
+        cv.hgt = np.minimum(cv.hgt, 0.4 - 1.0 * g)
+
+    def dots(dr):
+        sv = (lo + hi) / 2
+        h = cv.half_at(sv) - 0.10
+        m = max(2, int(2 * h / 0.17))
+        r = 0.021 * cv.ppu
+        for k in range(m):
+            x, y = cv.px(lerp(-h, h, (k + 0.5) / m), sv)
+            dr.ellipse((x - r * 1.6, y - r * 1.4, x + r * 1.6, y + r * 1.8), fill=(38, 28, 16, 210))
+            dr.ellipse((x - r, y - r, x + r, y + r), fill=P.rgb8(P.hexf("#A98648")))
+            dr.ellipse((x - r * .6, y - r * .7, x + r * .1, y), fill=P.rgb8(P.hexf("#DDC288")))
+    cv.overlay(dots, relief=0.9)
 
 
 def feather_paint(tip=0.66, col=CREAM, dark=UMBER, bars=3, splits=3, seed=1, streak=0.0):
@@ -562,7 +594,7 @@ def tunic(body):
             p.z += 0.022 * F[0][i]
         for e in (0, -1):
             T.round_corners(rows, (e,), 0.15, 0.36)
-        W = clear_legs(rows, body, -1.0 if name == "front" else 1.0)
+        W = clear_legs(rows, body, -1.0 if name == "front" else 1.0, extra=0.030 if v4() else 0.0)
         pcs.append(Piece("tunic_" + name, "L2_Tunika", "wool", "tunic_" + name, blend_w(rows, W), rows=rows,
                          closed=False, fold=F, double={"thick": 0.020, "style": "lining", "slot": "wool", "density": 0.4},
                          inside=Vector((0, 0, -0.3))))
@@ -607,7 +639,8 @@ def band(skirt, body):
         rows.append(row)
     rows = rows[::-1]
     n = "back" if back else "front"
-    W = clear_legs(rows, body, sg, [[skirt.weights(q) for q in row] for row in rows], -0.040, 0.085)
+    W = clear_legs(rows, body, sg, [[skirt.weights(q) for q in row] for row in rows],
+                   *((0.045 if back else 0.010, 0.190 if back else 0.140) if v4() else (-0.040, 0.085)))
     for row in rows:  # one straight strip across
         far = max(q.y * sg for q in row)
         for q in row:
@@ -619,7 +652,8 @@ def band(skirt, body):
     e = rows[0]
     cut = [q.copy() for q in e]
     out = Vector((0, sg, 0))
-    fr = [[q - Z * (0.10 + 0.018 * (k % 2)) + out * 0.010 for k, q in enumerate(cut)], [q + out * 0.004 for q in cut]]
+    ln, off = (0.070, 0.060) if v4() and back else (0.10, 0.010)  # v4: off the shin that swings up behind in the run
+    fr = [[q - Z * (ln + 0.018 * (k % 2)) + out * off for k, q in enumerate(cut)], [q + out * 0.004 for q in cut]]
     f = Piece("band_fringe_" + n, "L2_Tunika", "thread", "fringe", wt, rows=fr, closed=False, share="fringe",
               double={"thick": 0.012, "style": "fringe", "slot": "thread", "density": 0.5}, inside=Vector((0, 0, -1.1)))
     return [b, f]
@@ -1091,7 +1125,7 @@ def styles():
             R.lay_creases(9, 0.40, 3 + sd, 0.17), lay_vine((-0.40, 0.40), 0.26, "#9A7640"), hem,
             R.lay_band("edges", 0.045, OCHRE_D, OCHRE_L, motif="dots", motif_col=OCHRE_L, spacing=0.05, lines=1,
                        motif_size=0.2),
-            R.lay_patches([(0.68 if nm == "back" else -0.70, 0.46, 0.20, 0.19, 9.0, "#B3A78F")], seed=7),
+            R.lay_patches([(0.68 if nm == "back" else -0.70, 0.46, 0.20, 0.19, 9.0, "#8F7F5E" if v4() else "#B3A78F")], seed=7),
             T.lay_mud(0.42, 0.62, sd), R.lay_hem_wear(0.4, 0.12, 7), R.lay_frayed_hem(0.035, T.MUD),
             R.lay_band_shadows([(0.055, 0.17)], edges=0.045), cap])
     st["sleeve"] = dict(wool, col=WHITE, fold_amount=0.60, layers=[
@@ -1114,7 +1148,10 @@ def styles():
     st["tassel"] = st["fringe"]
     # armour
     st["breastplate"] = dict(raw, layers=[old_gold(0.032, 0.070, 3, 34, 4, engrave=dawn_flutes(), rivets=None)])
-    st["backplate"] = dict(raw, layers=[old_gold(0.032, 0.070, 4, 34, 3, engrave=scale_feathers(6, 0.20, 0.34, 0.90))])
+    if v4():
+        st["backplate"] = dict(raw, layers=[old_gold(0.032, 0.0, 4, 26, 0, engrave=back_engrave)])
+    else:
+        st["backplate"] = dict(raw, layers=[old_gold(0.032, 0.070, 4, 34, 3, engrave=scale_feathers(6, 0.20, 0.34, 0.90))])
     st["gorget"] = dict(raw, layers=[old_gold(0.028, 0.0, 5, 18, 0, rivets=(0.055, 0.17))])
     st["pauldron_low"] = dict(raw, layers=[old_gold(0.034, 0.0, 6, 22, 2, rivets=(0.068, 0.15))])
     st["pauldron_top"] = dict(raw, layers=[old_gold(0.034, 0.0, 7, 22, 1, engrave=scale_feathers(3, 0.24, 0.14, 0.94))])
@@ -1422,7 +1459,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v3", choices=sorted(CFG))
+    ap.add_argument("--variant", default="v4", choices=sorted(CFG))
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--check", action="store_true")

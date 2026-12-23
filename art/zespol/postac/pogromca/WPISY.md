@@ -38,3 +38,9 @@ Zastępuje skórkę `outfit_cleric_inquisitor` (Kapłan, 600 odłamków, id i ce
 - Nazwa w katalogu: pl „Pogromca”, en „Witch Hunter”.
 - `docs/zespol/postac/KARTA.md`: `postac.pogromca` | modelarz-postaci | `tools/postac/stroje/pogromca.py`;
   `zespol/postac/pogromca-v1` | v2 | – | do krytyka.
+
+## v3 (szlif przy integracji R11, 2026-12-23; wariant domyślny, v2 odtwarza `--variant v2`)
+- Czerwień #732325 (o 18% ciemniejsza), podszewka kołnierza matowa; filc #262327 bez jasnych plam i z ciemnym rantem; prawy naramiennik
+  mniejszy o 10%; łańcuch z modelowanych ogniw z przodu, od klamry pod pismem do biodra. 0 przebić ciała, 11 684 trójkąty.
+- Kostur na plecach: gra nosi broń tylko w dłoni, więc w podglądzie stoi po prostu za rondem (y 1,44); kapelusz bez zmian.
+- Włosy: `hair = "low"` (tylko pod rondem na nowej głowie; stara fryzura bez podziału znika). Maska: `v3_maska.png`.

@@ -496,6 +496,8 @@ def hair_weapon_render(body, objs, out, name):
             info[f"{wname}:{pose}"] = round(top, 3)
         K.set_pose(body, "rest")
         y = info[wname + ":rest"] + 0.02
+        if wname == "kostur":  # clear of the hat's brim (it reaches y 1.33 behind)
+            y = max(y, 1.44)
         tmp = []
         for size, pos, mat in parts:
             c = at + ax * -pos[2] + side * pos[1] + Y * y

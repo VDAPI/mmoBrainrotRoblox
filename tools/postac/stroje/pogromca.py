@@ -17,11 +17,13 @@ Layers (one 1024 atlas; L7_Kapelusz is the only rigid part, weights Head; the re
 Versions:
   v1a  a level hat, the capelet over both shoulders to the hips, thrown back over the steel shoulder
   v1b  the hat's right side pinned up, a half cape from the left shoulder to the knee
-  v2   (default) v1a developed
+  v2   v1a developed (accepted)
+  v3   (default) v2 polished for the game: a darker mat red, a black felt hat without pale spots, the steel shoulder a
+       tenth smaller, the chain in front of the left hip
 
 The dye mask (vN_maska.png, white = dyed) is the red cloth: the capelet, the collar and the coat's lining.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/pogromca.py --templates DIR --out DIR --variant v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/pogromca.py --templates DIR --out DIR --variant v3
      [--shots front,back,...]  a few quick views only   [--fast] [--no-render] [--obok "label=file.png|glb,..."]
 """
 
@@ -53,7 +55,7 @@ from pogromca_kit import buckle, mix, noise, strip, stud, tube  # noqa: E402
 from uczen_akademii import G, K, P, Piece, X, Y, Z, interp, lerp, ss, torso_w  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 
 # --- palette: four blacks of different stuff, one red, steel, a little old brass and linen --------------------------
 RED, RED_D, RED_L = "#8C2A2C", "#4E1A1D", "#A8574E"
@@ -93,6 +95,18 @@ U.pal = W.pal = pal  # the shared painter layers take this outfit's colours
 
 def is_b():
     return VARIANT == "v1b"
+
+
+def v3():
+    return VARIANT == "v3"
+
+
+def polish():
+    """v3's red (a sixth darker, mat) and felt (black, its rubbed tones close to it)."""
+    global RED, RED_D, RED_L, FELT, FELT_D, FELT_L
+    RED, RED_D, RED_L = "#732325", "#401518", "#83413B"
+    FELT, FELT_D, FELT_L = "#262327", "#171518", "#3E3A3B"
+    K.SLOT_PROPS["silk"] = (0.93, 0.0, 0.0, 0.0)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -266,6 +280,8 @@ def pauldron():
     sx, side, pcs = -1.0, "Right", []
     C0 = Vector((-0.90, 0.0, 1.35))
     rx, ry, rz = 0.550, 0.585, 0.560
+    small = 0.90 if v3() else 1.0
+    rx, ry, rz = rx * small, ry * small, rz * small
 
     def w_cap(p):
         k = ss(0.60, 1.05, abs(p.x)) * ss(1.80, 1.25, p.z) * 0.70
@@ -273,6 +289,7 @@ def pauldron():
     rows = []
     for z, o in ((1.18, 0.040), (1.205, 0.056), (1.33, 0.028), (1.48, 0.012), (1.63, 0.006), (1.75, 0.002), (1.84, 0.0),
                  (1.888, 0.0)):
+        z = C0.z + (z - C0.z) * small
         e = math.sqrt(max(0.004, 1.0 - ((z - C0.z) / rz) ** 2)) if z > C0.z else 1.0
         hf = 118.0 + 34.0 * ss(1.45, 1.85, z)
         rows.append(G.ring(Vector((C0.x, 0, z)), rx * e + o, ry * e + o, 2.1, 15, 180 - hf, 180 + hf))
@@ -282,7 +299,7 @@ def pauldron():
     pcs.append(dome)
     for k in range(2):
         z1 = 1.20 - 0.150 * k
-        z0, r1 = z1 - 0.19, 0.392 - 0.024 * k
+        z0, r1 = z1 - 0.19, (0.375 if v3() else 0.392) - 0.024 * k
         rows = [G.ring(Vector((sx * 0.975, 0, z)), r * 0.97, r, 2.1, 12, 180 - 108, 180 + 108) for z, r in
                 ((z0, r1 + 0.030), (z0 + 0.022, r1 + 0.042), (z1, r1))]
         pcs.append(Piece(f"lame_{k}", L, "steel", "lame", side + "UpperArm", rows=rows, closed=False,
@@ -418,6 +435,15 @@ def belt():
     pcs.append(W.disc(c + o * 0.026 - Z * 0.17, o, 0.062, "warrant_seal", L, wt, "seal", slot="leather", depth=0.022, dome=0.008,
                       segs=9))
     # the chain: from the belt's buckle side round the left hip to the book
+    if v3():  # in front: from the buckle down over the coat, under the warrant and up to the belt at the hip
+        pts = [belt_pt(-77, 0.045, -0.06), on_coat(-76, 0.02, 0.062), on_coat(-74, -0.14, 0.060), on_coat(-69, -0.29, 0.058),
+               on_coat(-61, -0.39, 0.056), on_coat(-51, -0.42, 0.056), on_coat(-41, -0.36, 0.056), on_coat(-32, -0.22, 0.058),
+               on_coat(-26, -0.05, 0.062), belt_pt(-23, 0.050, -0.06)]
+        n = 45  # the links modelled: thick and thin in turn
+        path = [pts[min(k * 9 // (n - 1), 8)].lerp(pts[min(k * 9 // (n - 1), 8) + 1], k * 9 / (n - 1) - min(k * 9 // (n - 1), 8)) for k in range(n)]
+        pcs.append(Piece("chain_hip", L, "metal", "chain_hip", W.panel_w("Left"), closed=True, uvmode="norm", inside=(pts[0] + pts[-1]) / 2,
+                         rows=G.tube_rows(path, lambda q: 0.035 if round(q * (n - 1)) % 2 else 0.016, 4, closed_path=False)))
+        return pcs
     p0, p2 = belt_pt(-45, 0.035, -0.09), belt_pt(24, 0.050, -0.10)
     pcs += U.chain_tube(p0, p2, U.outward(-36) * 0.22 - Z * 0.36, "chain_hip", L, W.panel_w("Left"), 0.017, 14)
     return pcs
@@ -775,12 +801,16 @@ def lay_felt(back, seed=3):
             x1, y1 = cv.px(su * 0.97 + r.uniform(-0.06, 0.06), r.uniform(0.5, 0.95) * cv.H)
             wd = max(1, int(r.uniform(0.006, 0.016) * cv.ppu))
             d.line((x0, y0, x1, y1), fill=(12, 11, 13, 160), width=wd)
-            d.line((x0 + wd, y0, x1 + wd, y1), fill=(150, 144, 142, 80), width=max(1, wd // 2))
+            d.line((x0 + wd, y0, x1 + wd, y1), fill=(150, 144, 142, 30 if v3() else 80), width=max(1, wd // 2))
         for _ in range(5):
             x, y = cv.px(r.uniform(-0.9, 0.9) * cv.W / 2, r.uniform(0.2, 0.7) * cv.H)
             e = r.uniform(0.06, 0.13) * cv.ppu
-            d.ellipse((x - e * 1.5, y - e, x + e * 1.5, y + e), outline=(170, 162, 152, 55), width=max(1, int(0.008 * cv.ppu)))
+            d.ellipse((x - e * 1.5, y - e, x + e * 1.5, y + e), outline=(170, 162, 152, 0 if v3() else 55), width=max(1, int(0.008 * cv.ppu)))
         U._composite(cv, lay)
+        if v3():
+            U.lay_band("bottom", 0.045, "#1E1B1D", FELT_L, motif="dots", motif_col="#5E5752", spacing=0.055, motif_size=0.14, lines=1)(cv)
+            W.lay_edge_wear("#4A4442", 0.020, 0.45, seed + 1, edges=False)(cv)
+            return
         U.lay_band("bottom", 0.045, "#4A4344", FELT_L, motif="dots", motif_col="#A59C92", spacing=0.055, motif_size=0.16, lines=1)(cv)
         W.lay_edge_wear("#938A82", 0.035, 0.75, seed + 1, edges=False)(cv)
     return f
@@ -884,6 +914,8 @@ def styles():
         cv.mul(1 - 0.5 * np.exp(-((cv.V - 0.62) / 0.05) ** 2))
     st["sun_boss"] = dict(kind="brass", col=BRASS_L, patina=0.15, density=1.6, layers=[boss])
     st["iron"] = dict(kind="silver", col="#8B9198", tarnish=0.40)
+    st["chain_hip"] = dict(kind="silver", col="#A6ACB2", tarnish=0.25, density=2.0, layers=[
+        lambda cv: cv.mul(0.55 + 0.55 * np.abs(np.sin(cv.V * 22 * math.pi)))])
     st["chainlinks"] = dict(kind="silver", col="#8E949B", tarnish=0.3, layers=[U.engrave_links()])
     # leather
     lea = dict(kind="leather", col=LEATHER)
@@ -931,18 +963,18 @@ def styles():
         U.lay_patch(-0.9, 0.42, 0.24, 0.22, "#6A3A34", 61, 9.0, LINEN_D),
         lay_sun(CAPE_SUN[0], CAPE_SUN[1], 0.400, "#C0A06A", "#3E1416", wear=0.10, M=CAPE_SUN[2]),
         Q.lay_edge("#2A2529", 0.055, 0.92, stitch="#B0A08A"), W.lay_edge_wear("#A0807A", 0.022, 0.55, 62), cap])
-    st["cape_lining"] = dict(col="#3A2D30", weave=0.05, slub=0.03, mottle=0.1, fold_amount=0.4, edge_light=0.0)
+    st["cape_lining"] = dict(col="#2F2427" if v3() else "#3A2D30", weave=0.05, slub=0.03, mottle=0.1, fold_amount=0.4, edge_light=0.0)
     st["collar"] = dict(col=R, weave=0.07, weave_period=0.03, diag=True, slub=0.03, mottle=0.12, relief=0.5, density=1.3, layers=[
         U.lay_linen_folds(0.20, 0.07), U.lay_creases(9, 0.5, 63, 0.12), fade_cloth(64, 0.25), lay_quilt_line(0.20, "#C9A98C"),
         Q.lay_edge("#2A2529", 0.055, 0.92, bottom=False, top=True, stitch="#B0A08A"), W.lay_edge_wear("#A0807A", 0.0, 0.0, 65), cap])
-    st["collar_in"] = dict(col="#5A2226" if red_override is None else R, weave=0.02, slub=0.02, mottle=0.08, fold_amount=0, density=0.75, edge_light=0.0, layers=[
+    st["collar_in"] = dict(col=("#4B1C20" if v3() else "#5A2226") if red_override is None else R, weave=0.02, slub=0.02, mottle=0.08, fold_amount=0, density=0.75, edge_light=0.0, layers=[
         U.lay_sewn_seams((-0.6, -0.2, 0.2, 0.6), 0.65, 1.2)])
     # the hat
     fb = dict(col=FELT, weave=0.0, slub=0.03, mottle=0.10, fold_amount=0, relief=0.5, edge_light=0.0)
     st["brim_back"] = dict(fb, density=1.3, layers=[lay_felt(True, 103), cap])
     st["brim_front"] = dict(fb, density=1.0, layers=[lay_felt(False, 107), cap])
     st["brim_under"] = dict(col="#252227", weave=0, slub=0.03, mottle=0.12, density=0.42, edge_light=0.0, layers=[
-        W.lay_edge_wear(FELT_L, 0.05, 0.5, 109, edges=False)])
+        W.lay_edge_wear(FELT_L, 0.05, 0.3 if v3() else 0.5, 109, edges=False)])
     st["crown"] = dict(fb, density=1.15, layers=[lay_crown(), cap])
     for v in st.values():
         v.setdefault("layers", [])
@@ -1031,7 +1063,8 @@ def clear_sleeve(cp, sleeve, fr, sx):
 
 TITLES = {"v1a": "Pogromca v1a - rowne rondo, czerwona pelerynka przez oba barki do bioder, odrzucona nad stala",
           "v1b": "Pogromca v1b - rondo podpiete z prawej, polpeleryna z lewego barku do kolana",
-          "v2": "Pogromca v2 - kapelusz lowcy z klamrami, czerwona pelerynka ze stojacym kolnierzem i sloncem"}
+          "v2": "Pogromca v2 - kapelusz lowcy z klamrami, czerwona pelerynka ze stojacym kolnierzem i sloncem",
+          "v3": "Pogromca v3 - jak v2, ciemniejsza matowa czerwien, czarny filc, mniejszy naramiennik"}
 LAYER_NAMES = {
     "L1_Spodnie": "welniane spodnie, lniana chusta pod szyja z dwoma koncami",
     "L2_Plaszcz": "dlugi czarny plaszcz z czerwona podszewka (dwie poly, rozciecie z tylu, wywiniete rogi), rekawy, szary pas z przodu",
@@ -1197,6 +1230,8 @@ def beside(body, objs, others, path):
 def build(variant, templates, out, a):
     global VARIANT
     VARIANT = variant
+    if v3():
+        polish()
     G.ROW_UNIFORM = True
     lclib.clear()
     os.makedirs(out, exist_ok=True)

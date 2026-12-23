@@ -17,9 +17,11 @@ Layers (separate objects, one 1024 atlas):
   L7_Choragiew     the pole, its bucket and strap, the crossbar, the banner (bone Banner), two cords with tassels
 
 Directions: v1a "Gonfalon" (the cloth hangs from a crossbar and faces back), v1b "Proporzec" (a swallow-tailed flag
-flies sideways from the pole, one big pauldron). v2 = v1a developed; see art/zespol/postac/pan_choragwi/WPISY.md.
+flies sideways from the pole, one big pauldron). v2 = v1a developed (accepted); v3 = v2
+polished for the game (darker navy and cape, a wider hem, the banner 0.15 further from the head on one bone, closed
+heels); see art/zespol/postac/pan_choragwi/WPISY.md.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/pan_choragwi.py --templates DIR --out DIR --variant v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/pan_choragwi.py --templates DIR --out DIR --variant v3
      [--fast] [--no-render] [--no-check]   env PC_ONLY=sheet,close,player,front,roblox,sliders,hair picks the renders,
      PC_LOOK=rest:back,run:side renders single quick views
 The kit and generic painter layers come from uczen_akademii / zelazny_lord (imported); some helpers follow the Guard
@@ -55,7 +57,7 @@ from uczen_akademii import (lay_ash_dust, lay_creases, lay_highlight_cap, lay_li
                             lay_sewn_seams, outward, on_skirt, torso_w, cells)
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 
 NAVY, NAVY_D, NAVY_L = "#272F54", "#171D38", "#434E7C"
 OCHRE, OCHRE_D, OCHRE_L = "#74522A", "#4A3115", "#9C7A48"
@@ -88,6 +90,20 @@ def is_b():
 
 def vnum():
     return int("".join(c for c in VARIANT if c.isdigit()))
+
+
+def v3():
+    return vnum() >= 3
+
+
+def polish():
+    """v3's cloth: the navy and the gold-brown wool darker (the rest of the module reads these globals)."""
+    global NAVY, NAVY_D, NAVY_L, OCHRE, OCHRE_L, RED_L, POLE1, BAN_C
+    NAVY, NAVY_D, NAVY_L = "#222A4E", "#141A33", "#3A4470"
+    OCHRE, OCHRE_L = "#5A3F26", "#7E6240"
+    RED_L = OCHRE_L
+    POLE1 = Vector((-1.160, 0.790, 4.020))
+    BAN_C = -1.300
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -928,6 +944,10 @@ def legs(body):
             pcs.append(Piece(f"sabaton_{side}_{k}", L, "gold", "sabaton", side + "Foot", rows=rows, closed=False,
                              caps=(None, Vector((cx, a.y - 0.722, g + 0.100)) if k == 0 else None), inside=Vector((cx, a.y - 0.40, g + 0.08)),
                              share=f"sabaton_{k}"))
+            if v3() and k == 2:  # a flange from its rear edge in to the boot: from behind one saw into it beside the heel
+                low = [q.lerp(Vector((cx, q.y, g + 0.10)), 0.36) + Y * 0.004 for q in rows[0]]
+                pcs.append(Piece(f"sabaton_{side}_back", L, "gold", "band", side + "Foot", rows=[low, [q.copy() for q in rows[0]]], closed=False,
+                                 inside=Vector((cx, a.y - 0.40, g + 0.15)), share="sabaton_back"))
     return pcs
 
 
@@ -1208,6 +1228,8 @@ def banner_w(p):
     if is_b():
         k = ss(-0.95, -1.6, p.x)
         return {"UpperTorso": 1 - k, "Banner": k} if 0 < k < 1 else {("Banner" if k >= 1 else "UpperTorso"): 1.0}
+    if v3():  # one rigid piece on one bone: it swings from the bar
+        return {"Banner": 1.0}
     k = ss(BAR_Z - 0.05, BAR_Z - 1.05, p.z)
     return {b: v for b, v in {"UpperTorso": 1 - k, "Banner": k}.items() if v > 1e-4}
 
@@ -1318,7 +1340,7 @@ def banner():
         x = BAN_C + BAN_HALF * (-0.86 + 1.72 * k / 3)
         a = [Vector((x, y - 0.045, BAR_Z - 0.10)), Vector((x, y - 0.040, BAR_Z + 0.02)), Vector((x, y, BAR_Z + 0.052)), Vector((x, y + 0.045, BAR_Z + 0.02)),
              Vector((x, y + 0.052, BAR_Z - 0.12))]
-        pcs.append(strip(f"tab_{k}", L, "leather", "strap", wt, a, X, 0.085, 0.010, Vector((x, y, BAR_Z)), share="tab"))
+        pcs.append(strip(f"tab_{k}", L, "leather", "strap", banner_w if v3() else wt, a, X, 0.085, 0.010, Vector((x, y, BAR_Z)), share="tab"))
     return pcs
 
 
@@ -1344,6 +1366,7 @@ def bucket_strap(under_):
 
 def styles():
     cap = lay_highlight_cap(0.90)
+    faded = "#3E4A78" if v3() else "#4F5E92"
     st = {}
 
     def au(seed, layers=(), **kw):
@@ -1353,7 +1376,7 @@ def styles():
     st["fauld"] = au(7, [lay_vine("low", 0.085, 0.020, 0.16, 7)], rim=0.024, density=0.95)
     st["gorget"] = au(9, [lay_vine("low", 0.075, 0.018, 0.15, 9)], rim=0.022)
     st["pauldron_lip"] = au(11, [lay_vine("low", 0.120, 0.030, 0.20, 11), lay_studs("low", 0.060, 0.17, 0.018, 12)], rims="low", rim=0.036, density=1.15)
-    st["pauldron_cap"] = au(13, [lay_flute_shade(8, 0.42), lay_vine("low", 0.085, 0.022, 0.17, 13)], rims="low", rim=0.036, density=1.15, scratches=30)
+    st["pauldron_cap"] = au(13, [lay_flute_shade(8, 0.29 if v3() else 0.42), lay_vine("low", 0.085, 0.022, 0.17, 13)], rims="low", rim=0.036, density=1.15, scratches=30)
     st["lame"] = au(15, [lay_studs("edges", 0.05, 0.10, 0.016, 15)], rims="low", rim=0.026)
     st["vambrace"] = au(17, [lay_grooves((-0.5, -0.12, 0.12, 0.5), 0.2, 0.86), lay_vine("both", 0.075, 0.018, 0.15, 17)], rim=0.026)
     st["cop"] = au(19, [lay_grooves([k / 6 for k in range(-5, 7)], 0.10, 0.95, 0.012, 0.22)], rim=0.020)
@@ -1380,14 +1403,14 @@ def styles():
     st["hose_seat"] = dict(navy, col="#262B47", density=0.4)
     cloth = [lay_linen_folds(0.26, 0.04), lay_threads(47, 0.10)]
     st["tabard_chest"] = dict(navy, fold_amount=0.34, density=1.35, layers=cloth + [
-        lay_creases(7, 0.35, 48, 0.16), lay_fade(49, 0.34, "#4F5E92"), lay_grime("#1A1A22", 0.30, 0.14, 50),
+        lay_creases(7, 0.35, 48, 0.16), lay_fade(49, 0.34, faded), lay_grime("#1A1A22", 0.30, 0.14, 50),
         lay_braid(0.030, 0.034, bottom=False, top=False), lay_chevron(0.0, -0.225, 0.330, 0.175, 0.092), lay_star(0.0, -0.700, 0.205), cap])
     st["tabard_hang"] = dict(navy, fold_amount=0.34, density=1.25, layers=cloth + [
-        lay_creases(7, 0.35, 51, 0.14), lay_fade(52, 0.38, "#4F5E92"), lay_braid(0.028, 0.034, bottom=False),
+        lay_creases(7, 0.35, 51, 0.14), lay_fade(52, 0.38, faded), lay_braid(0.028, 0.034, bottom=False),
         lay_star(0.0, 0.86, 0.180), lay_chevron(0.0, 0.52, 0.28, 0.13, 0.060), lay_chevron(0.0, 0.40, 0.28, 0.13, 0.034),
         lay_mends([(-0.18, 0.72, 0.13, 70)]), lay_grime("#3A3028", 0.55, 0.26, 53), lay_frayed(0.10, 54, 0.4), cap])
     st["navy_in"] = dict(col="#1C223C", weave=0.05, mottle=0.1, fold_amount=0.3, edge_light=0.0)
-    ban = cloth + [lay_creases(8, 0.35, 55, 0.12), lay_fade(56, 0.40, "#5563A0")]
+    ban = cloth + [lay_creases(8, 0.35, 55, 0.12), lay_fade(56, 0.40, "#414C7C" if v3() else "#5563A0")]
     if is_b():
         ban_ = ban + [lay_braid(0.036, 0.045), lay_star(-0.10, 0.62, 0.40), lay_mends([(0.40, 0.90, 0.2, 40)]), cap]
     else:
@@ -1398,8 +1421,8 @@ def styles():
     st["banner_in"] = dict(navy, col="#212A50", fold_amount=0.40, layers=[lay_threads(59, 0.10)] + ([lay_star(0.0, 0.98, 0.40, THREAD, "#7E5E28")] if not is_b() else
                                                                         [lay_star(-0.10, 0.62, 0.36, THREAD, "#7E5E28")]) + [lay_frayed(0.2, 60, 0.5, "#6C6F8A")])
     st["cape"] = dict(col=OCHRE, weave=0.08, weave_period=0.030, diag=True, slub=0.03, mottle=0.12, relief=0.5, ridge=0.7, fold_amount=0.36, density=1.05, layers=[
-        lay_diaper(0.23, 0.42), lay_linen_folds(0.28, 0.04), lay_creases(9, 0.4, 61, 0.12), lay_fade(62, 0.40, "#B28C54"), lay_threads(63, 0.13),
-        lay_hem_band(0.200, NAVY, 13), lay_braid(0.030, 0.036, bottom=False), lay_mends([(0.42, 0.72, 0.16, 35), (-0.30, 1.15, 0.12, -60)]),
+        lay_diaper(0.23, 0.42), lay_linen_folds(0.28, 0.04), lay_creases(9, 0.4, 61, 0.12), lay_fade(62, 0.40, "#80623C" if v3() else "#B28C54"), lay_threads(63, 0.13),
+        lay_hem_band(0.290 if v3() else 0.200, NAVY, 13), lay_braid(0.030, 0.036, bottom=False), lay_mends([(0.42, 0.72, 0.16, 35), (-0.30, 1.15, 0.12, -60)]),
         lay_grime("#33261A", 0.60, 0.30, 64), cap])
     st["cape_lining"] = dict(col="#3C2A17", weave=0.05, slub=0.03, mottle=0.10, fold_amount=0.4, edge_light=0.0, layers=[lay_threads(65, 0.12)])
 
@@ -1407,7 +1430,7 @@ def styles():
         s = np.sin((cv.U * 2 + cv.sv / 0.40) * 2 * math.pi + noise(cv, 0.2, 5) * 1.6)
         cv.mul(1 + 0.24 * np.where(s > 0, s * 0.6, s * 1.2))
         cv.hgt = cv.hgt + 0.5 * s
-    st["cape_roll"] = dict(col=OCHRE, weave=0.05, diag=True, mottle=0.08, density=1.6, layers=[roll, lay_fade(66, 0.3, "#B28C54")])
+    st["cape_roll"] = dict(col=OCHRE, weave=0.05, diag=True, mottle=0.08, density=1.6, layers=[roll, lay_fade(66, 0.3, "#80623C" if v3() else "#B28C54")])
     lea = dict(kind="leather", col=LEATHER)
     st["belt"] = dict(lea, density=1.1, layers=[lay_scuffs(0.22, 67), lay_stitches(LINEN_D, 0.028), lay_creases(12, 0.3, 68, 0.12),
                                                 lay_studs("low", 0.080, 0.16, 0.022, 69)])
@@ -1555,6 +1578,7 @@ TITLES = {
     "v1a": "Pan Choragwi v1a 'Gonfalon' - choragiew na poprzeczce za prawym barkiem, dwa zlobkowane naramienniki",
     "v1b": "Pan Choragwi v1b 'Proporzec' - flaga z boku drzewca, jeden duzy naramiennik",
     "v2": "Pan Choragwi v2 - choragiew rodu, stare zloto, tabard z szewronem i gwiazda",
+    "v3": "Pan Choragwi v3 - jak v2, ciemniejszy granat i peleryna, choragiew dalej od glowy",
 }
 
 LAYER_NAMES = {
@@ -1740,6 +1764,8 @@ def quick_looks(body, out, variant, looks):
 def build_variant(variant, templates, out, render=True, fast=False, check=True):
     global VARIANT
     VARIANT = variant
+    if v3():
+        polish()
     G.ROW_UNIFORM = True
     lclib.clear()
     os.makedirs(out, exist_ok=True)
@@ -1928,7 +1954,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")

@@ -16,7 +16,6 @@ export type Entry = {
 }
 
 local RANK: { [string]: number } = { on = 1, owned = 2, offer = 3, shop = 4, earned = 5 }
-local NEW_OUTFIT = "outfit_b_"
 
 function WardrobeShelf.state(owned: boolean, worn: boolean, earned: boolean, offered: boolean): State
 	if worn then
@@ -29,9 +28,9 @@ function WardrobeShelf.state(owned: boolean, worn: boolean, earned: boolean, off
 	return if offered then "offer" else "shop"
 end
 
--- Whether an outfit is one of the new ones (their ids say it: Data/Cosmetics outfit_b_*).
-function WardrobeShelf.isNew(id: string): boolean
-	return string.sub(id, 1, #NEW_OUTFIT) == NEW_OUTFIT
+-- Whether an outfit (a Data/Cosmetics def) is one of the new ones: made on body B, the older skins remade on it (R11) too.
+function WardrobeShelf.isNew(def: { outfit: { bodyB: string? }? }): boolean
+	return def.outfit ~= nil and def.outfit.bodyB ~= nil
 end
 
 -- Whether an outfit of class `class` (nil: shared) shows under the filter "mine" ("all" shows every one).

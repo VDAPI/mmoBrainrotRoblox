@@ -1115,7 +1115,9 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
-classOutfit("outfit_cleric_inquisitor", "Cleric", 900, "⚖", {
+-- R11 (owner 2026-12-23, accepted at 100): three older class outfits remade on body B: the ids and the owners stay, the
+-- price is 600 (the remade ones are the cheaper ones, 400-600). Their kit and garments stand in until the models are in.
+classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
 	main = "#1E1C20",
 	second = "#A8AEB6",
 	trim = "#8E1A22",
@@ -1127,7 +1129,7 @@ classOutfit("outfit_cleric_inquisitor", "Cleric", 900, "⚖", {
 	wear("holy_symbol", "second"),
 	wear("stole", "trim"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "pogromca" })
 classOutfit("outfit_cleric_duskwood", "Cleric", 0, "☘", {
 	main = "#3E5A34",
 	second = "#7A5A3A",
@@ -1308,7 +1310,7 @@ classOutfit("outfit_warrior_knight", "Warrior", 800, "⬢", {
 	wear("tabard", "main"),
 	wear("cape", "second"),
 })
-classOutfit("outfit_warrior_bannerlord", "Warrior", 1200, "⬢", {
+classOutfit("outfit_warrior_bannerlord", "Warrior", 600, "⬢", {
 	main = "#1E2E5A",
 	second = "#D8C080",
 	trim = "#E0C060",
@@ -1322,7 +1324,7 @@ classOutfit("outfit_warrior_bannerlord", "Warrior", 1200, "⬢", {
 	wear("greaves", "metal"),
 	wear("tabard", "main"),
 	wear("cape", "second"),
-})
+}, { bodyB = "pan_choragwi" })
 classOutfit("outfit_warrior_berserk", "Warrior", 650, "⚔", {
 	main = "#5A4632",
 	second = "#3A2A1E",
@@ -1383,7 +1385,7 @@ classOutfit("outfit_cleric_warden", "Cleric", 850, "⬢", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
-classOutfit("outfit_cleric_dawnguard", "Cleric", 1200, "❖", {
+classOutfit("outfit_cleric_dawnguard", "Cleric", 600, "❖", {
 	main = "#F0E6D0",
 	second = "#B07A2A",
 	trim = "#F2C860",
@@ -1394,7 +1396,7 @@ classOutfit("outfit_cleric_dawnguard", "Cleric", 1200, "❖", {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "straz_switu" })
 classOutfit("outfit_hunter_ranger", "Hunter", 700, "↗", {
 	main = "#4A5A3A",
 	second = "#2E3E26",
@@ -1498,7 +1500,7 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 -- Owner 2026-12-16 (postac R01/R02, accepted at 100): the outfits made on body B (tools/postac/stroje, Data/OutfitsB):
 -- layered clothing with painted textures on the slim body, one per class. Until the body and the outfit are in the
 -- place (Util/BodyB.ready) the class's base kit and these garments stand in.
--- Prices of all body B outfits (owner 2026-12-23: the new polished outfits are rarer and dearer, 1200-1800), by how much
+-- Prices of the new body B outfits (outfit_b_*; owner 2026-12-23: the new polished outfits are rarer and dearer, 1200-1800), by how much
 -- an outfit carries: 1200 the three starting outfits, 1300 Burgher, 1400 the two Guards and the Wanderer, 1500 Astrologer,
 -- Mercenary, Dune Runner, Nobleman, 1600 lit or armed (Dawn Priest, Frost Mage, Night Hunter, Winter Feast), 1700 the
 -- swinging lanterns (Dusk Knight, Lamp Order), 1800 the masks and crowns (Archmage, Oracle, Iron Lord).

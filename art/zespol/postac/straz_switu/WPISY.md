@@ -42,3 +42,8 @@ polach, więc przyciemniają się razem z tkaniną.
 ## Uwaga o wariantach
 v1a, v1b i v2 renderowano z wcześniejszych stanów skryptu; dziś `--variant v1a|v1b|v2` daje te same bryły skrzydeł z
 poprawkami v3 (kolor złota, dół tuniki).
+
+## v4 (szlif przy integracji R11, 2026-12-23; wariant domyślny, v3 odtwarza `--variant v3`)
+- Naplecznik: łuski niżej i listwa z nitami nad pasem zamiast gładkiej dolnej części z wgnieceniami.
+- Dół tuniki i pasy odsunięte od nóg, tylna frędzla krótsza i odchylona: 0 punktów w nogach w biegu (było 4). Łata #8F7F5E.
+- Skrzydła bez zmian, w grze sztywna część na UpperTorso. Włosy: wszystkie. Maska: `v4_maska.png`. 11 480 trójkątów.
