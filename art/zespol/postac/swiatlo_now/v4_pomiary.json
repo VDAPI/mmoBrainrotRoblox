@@ -1,0 +1,231 @@
+{
+ "wersja": "v4",
+ "wariant": "v4",
+ "trojkaty": {
+  "light_now_ksiezyc_srebro": 630,
+  "light_now_ksiezyc_rabek": 124,
+  "light_now_ksiezyc_rabek_cien": 30,
+  "light_now_ksiezyc_glow_blysk": 16,
+  "light_now_ksiezyc_glow_poswiata": 16,
+  "light_now_dzwonki_mosiadz": 164
+ },
+ "trojkaty_razem": 980,
+ "limit_trojkaty": 1000,
+ "wymiary_szer_gl_wys": [
+  4.0,
+  1.09,
+  3.57
+ ],
+ "szerokosc_brzucha": 0.64,
+ "grubosc": 0.14,
+ "atlas": 512,
+ "modele_w_grze": 2,
+ "czesci_w_grze": 6,
+ "miejsce_w_ukladzie_gracza": [
+  -1.62,
+  0.24,
+  2.56
+ ],
+ "glb_kB": 689,
+ "odstep_od_stroju_studia": {
+  "v2_uczen_akademii": {
+   "postoj": 1.17,
+   "start": 1.07,
+   "bieg": 1.36,
+   "bokiem": 1.0,
+   "tylem": 0.98
+  },
+  "v3_lowca_nocy": {
+   "postoj": 1.39,
+   "start": 0.56,
+   "bieg": 0.79,
+   "bokiem": 0.98,
+   "tylem": 0.96
+  },
+  "v3_mieszczanin": {
+   "postoj": 0.96,
+   "start": 0.96,
+   "bieg": 1.34,
+   "bokiem": 0.96,
+   "tylem": 0.84
+  },
+  "v3_straznik_bramy": {
+   "postoj": 1.43,
+   "start": 1.08,
+   "bieg": 1.29,
+   "bokiem": 1.08,
+   "tylem": 1.06
+  },
+  "v3_straznik_lasu": {
+   "postoj": 1.24,
+   "start": 0.58,
+   "bieg": 0.93,
+   "bokiem": 0.88,
+   "tylem": 0.74
+  },
+  "v3_szlachcic": {
+   "postoj": 1.37,
+   "start": 1.07,
+   "bieg": 1.36,
+   "bokiem": 1.0,
+   "tylem": 0.98
+  },
+  "v3_tropiciel": {
+   "postoj": 0.96,
+   "start": 0.96,
+   "bieg": 1.21,
+   "bokiem": 0.89,
+   "tylem": 0.88
+  },
+  "v3_wydmowy_biegacz": {
+   "postoj": 1.3,
+   "start": 0.36,
+   "bieg": 0.61,
+   "bokiem": 0.98,
+   "tylem": 0.96
+  },
+  "v3_zelazny_lord": {
+   "postoj": 1.63,
+   "start": 0.67,
+   "bieg": 0.84,
+   "bokiem": 1.0,
+   "tylem": 0.98
+  },
+  "v4_astrolog": {
+   "postoj": 1.78,
+   "start": 1.15,
+   "bieg": 1.47,
+   "bokiem": 1.13,
+   "tylem": 1.06
+  },
+  "v4_kaplan_switu": {
+   "postoj": 1.38,
+   "start": 0.97,
+   "bieg": 1.36,
+   "bokiem": 0.93,
+   "tylem": 0.86
+  },
+  "v4_mag_szronu": {
+   "postoj": 1.62,
+   "start": 1.04,
+   "bieg": 1.36,
+   "bokiem": 1.0,
+   "tylem": 0.92
+  },
+  "v4_popielny_arcymag": {
+   "postoj": 1.34,
+   "start": 1.07,
+   "bieg": 1.36,
+   "bokiem": 1.0,
+   "tylem": 0.98
+  },
+  "v4_wedrowiec": {
+   "postoj": 0.71,
+   "start": 0.71,
+   "bieg": 1.08,
+   "bokiem": 0.63,
+   "tylem": 0.61
+  },
+  "v4_wyrocznia": {
+   "postoj": 1.52,
+   "start": 0.94,
+   "bieg": 1.05,
+   "bokiem": 1.0,
+   "tylem": 0.91
+  },
+  "v5_rycerz_zmierzchu": {
+   "postoj": 1.47,
+   "start": 0.66,
+   "bieg": 0.81,
+   "bokiem": 1.0,
+   "tylem": 0.98
+  },
+  "v5_zakon_lampy": {
+   "postoj": 0.91,
+   "start": 0.36,
+   "bieg": 0.64,
+   "bokiem": 0.84,
+   "tylem": 0.82
+  },
+  "v5_zimowe_swieto": {
+   "postoj": 1.51,
+   "start": 1.07,
+   "bieg": 1.36,
+   "bokiem": 1.0,
+   "tylem": 0.98
+  },
+  "v6_najemnik_polnocy": {
+   "postoj": 1.46,
+   "start": 1.07,
+   "bieg": 1.36,
+   "bokiem": 1.0,
+   "tylem": 0.98
+  },
+  "v7_pielgrzym": {
+   "postoj": 1.02,
+   "start": 1.02,
+   "bieg": 1.31,
+   "bokiem": 0.98,
+   "tylem": 0.93
+  }
+ },
+ "najmniejszy_odstep": {
+  "postoj": [
+   0.71,
+   "v4_wedrowiec"
+  ],
+  "start": [
+   0.36,
+   "v3_wydmowy_biegacz"
+  ],
+  "bieg": [
+   0.61,
+   "v3_wydmowy_biegacz"
+  ],
+  "bokiem": [
+   0.63,
+   "v4_wedrowiec"
+  ],
+  "tylem": [
+   0.61,
+   "v4_wedrowiec"
+  ]
+ },
+ "pomiar_odstepu": "na koncach kolysania, wahania dzwonkow i unoszenia naraz (najgorszy uklad)",
+ "blysk": {
+  "dlugosc_smugi": 0.6,
+  "z_miekkim_brzegiem": 0.7,
+  "nad_srebrem_w_szczycie": [
+   0.0034,
+   0.0153
+  ],
+  "schowany_w_spoczynku": [
+   0.0023,
+   0.0104
+  ],
+  "co_s": 5,
+  "trwa_s": 1.1
+ },
+ "zaslanianie_z_kamery_gracza": {
+  "v3_zelazny_lord": {
+   "glowa_zaslonieta": 0,
+   "stroj_zasloniety": 0.151,
+   "ksiezyc_px_w_1x": 1729
+  },
+  "v4_astrolog": {
+   "glowa_zaslonieta": 0,
+   "stroj_zasloniety": 0.159,
+   "ksiezyc_px_w_1x": 1729
+  },
+  "v3_tropiciel": {
+   "glowa_zaslonieta": 0,
+   "stroj_zasloniety": 0.127,
+   "ksiezyc_px_w_1x": 1729
+  }
+ },
+ "swiatlo": {
+  "jasnosc": 1,
+  "zasieg": 9,
+  "kolor": "#E0E4EC"
+ }
+}
