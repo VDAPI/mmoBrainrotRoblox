@@ -32,7 +32,7 @@ local SITES: { [string]: Site } = {
 	-- Heart of the Forest
 	elderTree = { x = 150, z = 372, rot = 180 }, -- the Elder Tree in its hollow
 	-- Cultist Village
-	cultVillage = { x = 560, z = -560, rot = 220 }, -- centre of the palisade
+	cultVillage = { x = 554, z = -563, rot = 220 }, -- centre of the palisade
 	ritualCircle = { x = 596, z = -606, rot = 220 }, -- runestones and the altar with violet fire
 	cultHall = { x = 600, z = -528, rot = 51 }, -- long hall of the cult
 	serpentPond = { x = 436, z = -640, rot = 0 }, -- fenced pond of the serpents
@@ -142,10 +142,10 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("dw_waymark_1", 416, -202, 73), -- the road to the Cultist Village, east verge
 	free("dw_waymark_2", 440, -283, 73),
 	free("dw_waymark_3", 475, -380, 68),
-	-- before the two cages of the Cultist Village (R08: in the yard of the village's model between its gate and the
-	-- ritual circle, Logic/DuskwoodGen/Cult CAGES; each anchor 4.5 studs before its cage, the cage at its -Z)
-	free("dw_cage_1", SITES.cultVillage.x - 26.6, SITES.cultVillage.z + 32.9, 58.5),
-	free("dw_cage_2", SITES.cultVillage.x - 12.9, SITES.cultVillage.z + 29.6, 238.5),
+	-- before the two cages of the Cultist Village (2026-12-23: in the west yard of the village's model, off the plaza of
+	-- the enlarged one, Logic/DuskwoodGen/Cult CAGES; each anchor 4.5 studs before its cage, the cage at its -Z)
+	free("dw_cage_1", SITES.cultVillage.x - 54, SITES.cultVillage.z - 42.4, 58.5),
+	free("dw_cage_2", SITES.cultVillage.x - 41, SITES.cultVillage.z - 35.4, 238.5),
 	-- the Troll Swamp's reed shore is soft marsh; the traps stand on the nearest firm ground by the jetty, the prop
 	-- towards the water
 	free("dw_trap_1", 572, 502, 296),
@@ -318,7 +318,7 @@ local data: Types.MapAreas = {
 		{ x = SITES.chapel.x, z = SITES.chapel.z, r = 24 },
 		{ x = SITES.familyCrypt.x, z = SITES.familyCrypt.z, r = 20 },
 		{ x = SITES.elderTree.x, z = SITES.elderTree.z, r = 40 },
-		{ x = SITES.cultVillage.x, z = SITES.cultVillage.z, r = 88 },
+		{ x = SITES.cultVillage.x, z = SITES.cultVillage.z, r = 138 },
 		{ x = SITES.serpentPond.x, z = SITES.serpentPond.z, r = 30 },
 		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 }, -- R12: inside the crossroads' circle below
 		{ x = 364, z = -30, r = 70 }, -- R12: the misty crossroads' bowl (Data/WorldModels misty_crossroads)

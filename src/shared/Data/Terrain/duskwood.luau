@@ -58,7 +58,7 @@ local flats: { Types.Flat } = {
 	site("moonstone", 20, 22),
 	site("lostCamp", 16, 10),
 	site("wayShrine", 9, 12), -- R12: on the misty crossroads' terrace (the gallows' flat gone with its site)
-	site("cultVillage", 62, 26),
+	site("cultVillage", 95, 26),
 	site("cultHall", 16, 14),
 	site("ritualCircle", 16, 14),
 	site("cemetery", 26, 18),
@@ -421,7 +421,7 @@ local shape: Types.Shape = {
 	patches = {
 		{ x = sites.manor.x, z = sites.manor.z + 40, r = 22, material = "Cobblestone" }, -- the manor's courtyard
 		{ x = sites.manor.x, z = sites.manor.z, r = 30, material = "Cobblestone" },
-		{ x = sites.cultVillage.x, z = sites.cultVillage.z, r = 66, material = "Ground" },
+		{ x = sites.cultVillage.x, z = sites.cultVillage.z, r = 100, material = "Ground" },
 		{ x = sites.ravagedCamp.x, z = sites.ravagedCamp.z, r = 14, material = "Ground" },
 		{ x = sites.lostCamp.x, z = sites.lostCamp.z, r = 12, material = "Ground" },
 		{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 20, material = "Ground" },

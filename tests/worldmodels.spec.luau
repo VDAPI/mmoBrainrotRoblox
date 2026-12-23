@@ -1193,7 +1193,11 @@ describe("World models: R08 monster camps", function()
 					local a = assert(Areas.anchorById(id), id)
 					expect(`{id} {clearance(a.x + ox, a.z + oz, entry) >= 2}`).toBe(`{id} true`)
 					-- inside the camp: nearer its middle than its walls reach
-					expect(math.sqrt((a.x + ox - entry.place.x) ^ 2 + (a.z + oz - entry.place.z) ^ 2) < 50).toBe(true)
+					-- (50 studs of the art: an enlarged camp's walls stand further out)
+					local reach = 50 * (entry.place.scale or 1)
+					expect(math.sqrt((a.x + ox - entry.place.x) ^ 2 + (a.z + oz - entry.place.z) ^ 2) < reach).toBe(
+						true
+					)
 				end
 				for _, name in check[4] do
 					local found = false

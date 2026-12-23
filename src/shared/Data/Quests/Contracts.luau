@@ -328,7 +328,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_cultvillage",
-		objectives = { { type = "kill", n = 20, monster = "bogSerpent", area = "duskwood_cultvillage" } },
+		objectives = { { type = "kill", n = 22, monster = "bogSerpent", area = "duskwood_cultvillage" } },
 		reward = { exp = 14160, gold = 136, marks = 4 },
 	},
 	{
@@ -360,7 +360,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_cultvillage",
-		objectives = { { type = "kill", n = 22, monster = "bogSerpent", area = "duskwood_cultvillage" } },
+		objectives = { { type = "kill", n = 23, monster = "bogSerpent", area = "duskwood_cultvillage" } },
 		reward = { exp = 17065, gold = 148, marks = 5 },
 	},
 	{
@@ -387,7 +387,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_cultvillage",
-		objectives = { { type = "kill", n = 22, monster = "bogSerpent", area = "duskwood_cultvillage" } },
+		objectives = { { type = "kill", n = 24, monster = "bogSerpent", area = "duskwood_cultvillage" } },
 		reward = { exp = 20226, gold = 160, marks = 5 },
 	},
 	{

@@ -548,16 +548,20 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "cult_village",
+		-- 2026-12-23 (owner: no room in the places): enlarged: the yard between the gate and the altar the cultists' plaza,
+		-- the eastern lane's square between the huts the Elite's circle; 7 studs west of its first place, the eastern banks' feet
+		-- drawn in (pads: rOut 69, 10, 9.5, 6.5, 5), so the gorge road beside it stays clear
+		scale = 1.58,
 		model = "world_cult_village_01",
 		map = "duskwood",
 		role = "camp",
-		at = { x = 560, z = -560 }, -- the old palisade's middle: the hall and the ritual circle inside its walls
+		at = { x = 554, z = -563 }, -- the old palisade's middle: the hall and the ritual circle inside its walls
 		rot = 148.5, -- the gate towards the end of the village road (500, -462)
 		ground = { samples = { { 0, -25 }, { -40, -10 }, { 40, -10 }, { 0, 7 }, { 0, -50 } }, sink = 0.2 },
 		-- the clearing just under the model's own ground (its edges sink 1.2 under it), and under the rise of that ground
 		-- towards the barrow at the back (2 .. 6 over the clearing: its meshes do not collide, players waded in the grass)
 		pads = {
-			{ x = 0, y = 0, rIn = 50, rOut = 72, h = -0.4, material = "Ground" },
+			{ x = 0, y = 0, rIn = 50, rOut = 69, h = -0.4, material = "Ground" },
 			{ x = -26, y = 24, rIn = 7, rOut = 12, h = 1.5, material = "Ground" },
 			{ x = 24, y = 25, rIn = 7, rOut = 12, h = 1.6, material = "Ground" },
 			{ x = -34, y = 54, rIn = 8, rOut = 16, h = 4.6, material = "Ground" },
@@ -568,17 +572,17 @@ local PLACEMENTS: { Placement } = {
 			{ x = -58, y = 46, rIn = 7, rOut = 14, h = 4.8, material = "Ground" },
 			{ x = 28, y = 40, rIn = 8, rOut = 14, h = 2.1, material = "Ground" },
 			{ x = 46, y = 34, rIn = 12, rOut = 20, h = 2.4, material = "Ground" },
-			{ x = 58, y = 44, rIn = 7, rOut = 14, h = 4.4, material = "Ground" },
+			{ x = 58, y = 44, rIn = 7, rOut = 10, h = 4.4, material = "Ground" },
 			-- 2026-12-23: fitted to the ground mesh itself (tools/world_audit_mesh.py: players waded 1 .. 4 studs deep along the
 			-- crater's rim and round the ritual circle); every pad stays under the mesh, so nothing new shows through it
 			{ x = 54, y = 52, rIn = 9, rOut = 13, h = 5.3, material = "Ground" },
 			{ x = -45, y = 57, rIn = 7, rOut = 15, h = 5.9, material = "Ground" },
-			{ x = 66, y = 31, rIn = 7, rOut = 15, h = 4.2, material = "Ground" },
+			{ x = 66, y = 31, rIn = 7, rOut = 9.5, h = 4.2, material = "Ground" },
 			{ x = -62, y = 43, rIn = 8, rOut = 12, h = 5.2, material = "Ground" },
 			{ x = 24, y = 50, rIn = 7, rOut = 11, h = 2.9, material = "Ground" },
 			{ x = -25, y = 53, rIn = 1, rOut = 17, h = 4.6, material = "Ground" },
 			{ x = -67, y = 28, rIn = 1, rOut = 13, h = 3.7, material = "Ground" },
-			{ x = 62, y = 44, rIn = 7, rOut = 11, h = 5.6, material = "Ground" },
+			{ x = 62, y = 44, rIn = 4, rOut = 6.5, h = 5.6, material = "Ground" },
 			{ x = 2, y = 12, rIn = 16, rOut = 23, h = 0.2, material = "Ground" },
 			{ x = -58, y = 51, rIn = 6, rOut = 10, h = 6.3, material = "Ground" },
 			{ x = 39, y = 11, rIn = 4, rOut = 18, h = 0.5, material = "Ground" },
@@ -591,7 +595,7 @@ local PLACEMENTS: { Placement } = {
 			{ x = -34, y = 55, rIn = 1, rOut = 6, h = 5.9, material = "Ground" },
 			{ x = -41, y = 27, rIn = 1, rOut = 10, h = 3.4, material = "Ground" },
 			{ x = 27, y = 56, rIn = 1, rOut = 7, h = 3.7, material = "Ground" },
-			{ x = 62, y = 50, rIn = 4, rOut = 8, h = 5.9, material = "Ground" },
+			{ x = 62, y = 50, rIn = 3, rOut = 5, h = 5.9, material = "Ground" },
 			{ x = 35, y = 27, rIn = 4, rOut = 13, h = 2.4, material = "Ground" },
 			{ x = -65, y = 48, rIn = 2, rOut = 7, h = 6.1, material = "Ground" },
 		},
@@ -603,9 +607,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "duskwood_cultvillage",
 			kind = "darkCultist",
-			plaza = { { -2, -18, 9 } },
+			plaza = { { 0, -24, 16.4 } },
 			gate = { 1.5, -52.5 },
 			door = { 1.5, -68 },
+			elite = { x = 37.9, y = 6.7, r = 11.42, variant = "elite" },
 		},
 	},
 	{

@@ -267,6 +267,8 @@ na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), l
 i klatki kultystów osobnymi Buildami na podwórzach modeli.
 **Większe miejsca Boru (2026-12-23, wieksze/bor; zasady: `WIEKSZE-MIEJSCA.md`):**
 - Nawiedzone Ruiny 1,1 raza: zjawy w zachodniej części dziedzińca, Elita (Zjawa Mgieł) we wschodniej.
+- Osada Kultystów 1,58 raza, środek (554, -563): plac kultystów od bramy do ołtarza, Elita (Kapłan Mroku) na placyku wschodniej
+  uliczki. Obie klatki stoją teraz na zachodnim podwórzu (przedtem na placu), z nimi miejsca zadania „Klatki w osadzie”.
 **Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów
 na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
 sanktuarium i północny mur oporowy górnego tarasu, miejsce zadania `temple_colossus` między koszami zimnego ognia
