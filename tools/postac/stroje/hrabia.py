@@ -158,7 +158,7 @@ def legs(hb):
     L = "L1_Spodnie"
     pcs = [p for p in U.shirt() if p.name.startswith("trousers_")]
     for p in pcs:
-        p.layer, p.style = L, "breeches"
+        p.layer, p.style = L, "breeches_" + p.name.split("_")[1]
         p.rows = p.rows[1:]  # they end in the boots' tops
         sx = 1.0 if p.name.endswith("Left") else -1.0
         p.rows.append(G.ring(Vector((sx * 0.335, 0.0, -0.13)), 0.336, 0.352, 2.1, len(p.rows[0])))
@@ -211,23 +211,23 @@ def waistcoat():
     pcs = [Piece("vest", L, "silk", "vest", U.w_trunk, rows=rows, closed=False, inside=Vector((0, 0.2, 1.0)),
                  double={"thick": 0.022, "style": "vest", "slot": "silk", "density": 0.2, "rim_only": True})]
     vw = Q.surf_weights(pcs[0])
-    for k, z in enumerate((0.86, 0.72, 0.58, 0.44, 0.30)):  # its buttons, under the jabot's end
+    for k, z in enumerate((0.72, 0.58, 0.44, 0.30)):  # its buttons, under the jabot's end
         c = on_vest(0.0, z, 0.018)
         pcs.append(stud(c, Vector((0, -1, 0.05)), 0.036, f"vest_button_{k}", L, U.w_fixed(vw(c)), "gold", "metal", 6, "button"))
     # the jabot: tiers of gathered lawn edged with lace, each over the next one
-    tiers = [(1.13, 0.84, 0.155, 0.225, 0), (1.35, 1.03, 0.150, 0.245, 1), (1.56, 1.22, 0.130, 0.235, 2), (1.75, 1.42, 0.095, 0.205, 3)]
+    tiers = [(1.09, 0.76, 0.160, 0.230, 0), (1.33, 0.97, 0.175, 0.285, 1), (1.56, 1.19, 0.160, 0.290, 2), (1.77, 1.41, 0.110, 0.250, 3)]
     for z1, z0, w1, w0, k in tiers:
-        C, rows, F = 15, [], []
+        C, rows, F = 19, [], []
         for j in range(4):
             v = j / 3
             row, f2 = [], []
             for i in range(C):
                 e = 2 * i / (C - 1) - 1
                 hw = lerp(w0, w1, v ** 0.7)
-                f = math.cos(e * math.pi * 3.0 + k * 0.9) * (0.75 + 0.25 * math.sin(i * 2.1 + k))
+                f = math.cos(e * math.pi * 3.6 + k * 0.9) * (0.75 + 0.25 * math.sin(i * 2.1 + k))
                 z = lerp(z0, z1, v) + (0.075 * abs(e) ** 1.7 - 0.012 * f) * (1 - v)
                 p = on_front(hw * e, z, 0.0)
-                p.y -= 0.040 + 0.012 * k + (0.052 + 0.040 * f) * (1 - v) ** 0.8
+                p.y -= 0.040 + 0.012 * k + (0.060 + 0.046 * f) * (1 - v) ** 0.8
                 row.append(p)
                 f2.append(f * (1 - 0.6 * v))
             rows.append(row)
@@ -242,20 +242,21 @@ def waistcoat():
     cw = on_vest(-0.235, 0.47, 0.030)
     o = Vector((-0.22, -1, 0.10)).normalized()
     wt = U.w_fixed(vw(cw))
-    pcs.append(Piece("watch", L, "metal", "watch", wt, rows=G.lathe(cw, o, [(0.098, -0.01), (0.110, 0.012), (0.090, 0.032)], 12), closed=True,
-                     uvmode="norm", caps=(None, cw + o * 0.034), inside=cw))
+    pcs.append(Piece("watch", L, "metal", "gold", wt, rows=G.lathe(cw, o, [(0.100, -0.02), (0.118, 0.006), (0.104, 0.026)], 12), closed=True,
+                     uvmode="norm", inside=cw, share="watch_case"))
+    pcs.append(W.disc(cw + o * 0.012, o, 0.104, "watch_dial", L, wt, "watch", "silk", depth=0.022, dome=0.004, segs=12))
     top = cw + Z * 0.105
     pcs.append(stud(top, Z, 0.022, "watch_crown", L, wt, "gold", "metal", 5, "button"))
-    p0 = on_vest(0.0, 0.72, 0.045)
-    pcs += U.chain_tube(p0, top, Vector((-0.02, -0.02, -0.20)), "chain_watch", L, vw, 0.013, 8)
+    p0 = on_vest(0.0, 0.58, 0.045)
+    pcs += U.chain_tube(p0, top, Vector((-0.01, -0.02, -0.15)), "chain_watch", L, vw, 0.013, 8)
     p2 = on_vest(0.27, 0.55, 0.030)
-    pcs += U.chain_tube(p0, p2, Vector((0.02, -0.02, -0.21)), "chain_watch_2", L, vw, 0.013, 8)
+    pcs += U.chain_tube(p0, p2, Vector((0.02, -0.02, -0.19)), "chain_watch_2", L, vw, 0.013, 8)
     c = on_vest(0.12, 0.50, 0.050)
-    c.z = 0.47
+    c.z = 0.42
     pcs.append(Piece("fob", L, "metal", "brooch", U.w_fixed(vw(c)), rows=G.lathe(c, -Z, [(0.012, -0.05), (0.030, -0.01), (0.026, 0.02), (0.036, 0.055)], 6),
                      closed=True, uvmode="norm", caps=(None, c - Z * 0.060), inside=c, share="fob"))
     # the monocle on a silk cord, let down from the lapel
-    c = on_vest(0.235, 0.90, 0.060)
+    c = on_vest(0.255, 0.86, 0.060)
     o = Vector((0.25, -1, 0.05)).normalized()
     wt = U.w_fixed(vw(c))
     u, v = o.cross(Z).normalized(), Z
@@ -725,16 +726,18 @@ def lay_brocade():
     return f
 
 
-def lay_dial(cv):
-    """The watch from the front: a gold rim, an ivory dial with twelve strokes, two hands."""
-    v = cv.V
-    face = (v > 0.56)
-    cv.img = np.where(face[..., None], P.hexf("#CFC6B0")[None, None, :], cv.img)
-    cv.mul(1 - 0.5 * np.exp(-((v - 0.56) / 0.035) ** 2))
-    u12 = (cv.U * 12) % 1.0
-    tick = face & (v < 0.72) & (v > 0.61) & (np.minimum(u12, 1 - u12) < 0.10)
-    hand = face & (v > 0.66) & ((np.abs(cv.U - 0.33) < 0.022) | (np.abs(cv.U - 0.62) < 0.022))
-    cv.img = np.where((tick | hand)[..., None], P.hexf("#2A2220")[None, None, :], cv.img)
+def dial(d, x, y, r):
+    """The watch's face: ivory enamel in a gold ring, twelve strokes, two hands at ten past ten, a small seconds ring."""
+    ink = P.rgb8(P.hexf("#2A2220"))
+    d.ellipse((x - r, y - r, x + r, y + r), fill=P.rgb8(P.hexf(GOLD_D)))
+    d.ellipse((x - r * .86, y - r * .86, x + r * .86, y + r * .86), fill=P.rgb8(P.hexf("#D9D0BA")))
+    for k in range(12):
+        a = math.pi * k / 6
+        d.line((x + math.cos(a) * r * .58, y + math.sin(a) * r * .58, x + math.cos(a) * r * .78, y + math.sin(a) * r * .78), fill=ink, width=max(2, int(r * .09)))
+    for a, ln in ((-150, 0.38), (-32, 0.56)):
+        a = math.radians(a)
+        d.line((x, y, x + math.cos(a) * r * ln, y + math.sin(a) * r * ln), fill=ink, width=max(2, int(r * .10)))
+    d.ellipse((x - r * .09, y - r * .09, x + r * .09, y + r * .09), fill=ink)
 
 
 def lay_garnet(cv):
@@ -808,14 +811,15 @@ def styles():
     st["ruffle"] = dict(lawn, fold_amount=0.45, ridge=0.25, density=1.1, layers=[lay_lace(0.07, 0.058), cap])
     st["stock"] = dict(lawn, density=0.7, layers=[W.lay_wrap_folds(((0.30, 0.2), (0.62, 0.2)), WHITE_D), cap])
     st["shirt_collar"] = dict(lawn, density=0.8, layers=[Q.lay_edge("#E0DACB", 0.040, 0.5, bottom=False, top=True, stitch=WHITE_D), cap])
-    st["breeches"] = dict(col=BREECH, weave=0.06, weave_period=0.028, diag=True, mottle=0.08, relief=0.4, layers=[
-        U.lay_linen_folds(0.16, 0.10), U.lay_creases(9, 0.5, 21, 0.18), U.lay_sewn_seams((-0.5, 0.5), 0.6, 1.2), U.lay_ash_dust(0.15, 23, 0.0, "#6A5F50"), cap])
-    st["breeches_seat"] = dict(col=BREECH, weave=0.06, weave_period=0.028, diag=True, mottle=0.08, density=0.6, layers=[U.lay_creases(7, 0.5, 25, 0.16)])
+    for sd, k in (("Left", 1), ("Right", -1)):
+        st["breeches_" + sd] = dict(col=BREECH, weave=0.06, weave_period=0.028, diag=True, mottle=0.09, relief=0.4, layers=[
+            U.lay_linen_folds(0.16, 0.10), U.lay_creases(9, 0.5, 21 + k, 0.13), lay_cords([[(0.5 * k, 0.0), (0.5 * k, 0.93)]], 0.012), U.lay_ash_dust(0.15, 23, 0.0, "#6A5F50"), cap])
+    st["breeches_seat"] = dict(col=BREECH, weave=0.06, weave_period=0.028, diag=True, mottle=0.08, density=0.6, layers=[U.lay_linen_folds(0.16, 0.08)])
     # metal
     brass = dict(kind="brass", col=GOLD, patina=0.25)
     st["gold"] = st["gold_big"] = dict(brass, density=2.0, layers=[lay_button])
     st["brooch"] = dict(brass, density=1.8, layers=[lay_garnet])
-    st["watch"] = dict(brass, density=2.2, layers=[lay_dial])
+    st["watch"] = dict(col="#CFC6B0", weave=0.0, mottle=0.03, density=2.6, edge_light=0.0, layers=[U.cells(dial)])
     st["chainlinks"] = dict(brass, layers=[U.engrave_links()])
     st["glass"] = dict(col="#A9B7BC", weave=0.0, mottle=0.03, density=1.6, edge_light=0.0, layers=[
         lambda cv: cv.mul(1 + 0.6 * np.exp(-((cv.U - 0.35) / 0.06) ** 2) - 0.25 * (cv.V < 0.3))])
