@@ -40,6 +40,12 @@ background:#5a4330;color:#f0dfc2;cursor:pointer}
 .card h2{font:700 28px/1.1 "Cormorant SC",Georgia,serif;margin:0}
 .who{color:var(--mute);font-size:14px;margin:-4px 0 0}
 .card p{margin:0}
+.card:has(.film){grid-column:1/-1}
+.film{border-radius:10px;overflow:hidden;background:#0d0b09;line-height:0}
+.film video{width:100%;display:block}
+.ftabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.ftabs button{font:inherit;min-height:40px;padding:4px 14px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;opacity:.7;cursor:pointer}
+.ftabs button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 1px currentColor;font-weight:700}
 .img{position:relative;border-radius:10px;overflow:hidden;background:#0d0b09;aspect-ratio:16/10}
 .img img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
 .thumbs{display:flex;gap:6px;overflow-x:auto}
@@ -116,7 +122,7 @@ function persist(k) {
   queue[k] = setTimeout(async () => {
     const v = ratings[k];
     try {
-      if (v && (v.ocena != null || v.notatka)) await db.doc('oceny/' + k).set(v);
+      if (v && (v.ocena != null || v.notatka || v.wybor)) await db.doc('oceny/' + k).set(v);
       else await db.doc('oceny/' + k).delete();
       mark(k, 'Zapisano');
     } catch (e) { mark(k, 'Nie zapisano w bazie, zostało w przeglądarce'); }
@@ -141,6 +147,17 @@ function progress() {
   $('pt').textContent = d + ' z ' + n + ' ocenione';
   $('pm').style.width = (n ? 100 * d / n : 0) + '%';
 }
+// Films (2026-12-22, animations): card.filmy = [{ id, tytul, plik }]; `wybor: true` = a version the owner may prefer.
+function films(c, v) {
+  const f = c.filmy || [];
+  if (!f.length) return '';
+  const pick = f.filter(x => x.wybor);
+  return `<div class="film"><video src="${esc(f[0].plik)}" muted loop playsinline preload="none"></video></div>
+  <div class="ftabs">${f.map((x, j) => `<button type="button" data-film="${esc(x.plik)}" aria-pressed="${j === 0}">${esc(x.tytul)}</button>`).join('')}<button type="button" class="slow" aria-pressed="false">Zwolnij 4×</button></div>
+  ${pick.length > 1 ? `<div class="ftabs pick"><span>Lepsza wersja:</span>${pick.map(x => `<button type="button" data-pick="${esc(x.id)}" aria-pressed="${v.wybor === x.id}">${esc(x.id.toUpperCase())}</button>`).join('')}</div>` : ''}`;
+}
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .35 });
+function watchFilms() { seen.disconnect(); document.querySelectorAll('.film video').forEach(x => seen.observe(x)); }
 function card(r, c, i) {
   const k = key(r.id, c.id), v = ratings[k] || {}, has = v.ocena != null;
   const imgs = c.obrazy || [];
@@ -149,6 +166,7 @@ function card(r, c, i) {
   <div class="top"><span>${n} · ${esc(c.dzial || '')}</span><span class="chip">${esc(c.etap || '')}${c.wersja ? ' · ' + esc(c.wersja) : ''}</span></div>
   <h2>${esc(c.tytul)}</h2>
   <p class="who">${esc(c.autor || '')}</p>
+  ${films(c, v)}
   ${imgs.length ? `<div class="img"><img src="${esc(imgs[0])}" alt="${esc(c.tytul)}" loading="lazy"></div>` : ''}
   ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, j) => `<button aria-pressed="${j === 0}" data-src="${esc(s)}" aria-label="Obraz ${j + 1}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : ''}
   <p>${esc(c.opis || '')}</p>
@@ -170,6 +188,7 @@ function render() {
   $('where').textContent = (r.opis ? r.opis + ' ' : '') + (db ? 'Oceny trafiają prosto do zespołu.' : 'Oceny zostają w tej przeglądarce; wyślij je przyciskiem Kopiuj oceny.');
   const list = r.karty.map((c, i) => [c, i]).filter(([c]) => !onlyOpen || ratings[key(r.id, c.id)]?.ocena == null);
   $('grid').innerHTML = list.length ? list.map(([c, i]) => card(r, c, i)).join('') : '<p class="empty">Wszystko ocenione. Dzięki!</p>';
+  watchFilms();
   progress();
 }
 function entry(k, c) {
@@ -197,6 +216,22 @@ grid.addEventListener('click', e => {
     el.querySelector('.rate').classList.add('unset'); el.classList.remove('done');
     el.querySelector('input[type=range]').value = 50; e.target.hidden = true; progress(); persist(k); return;
   }
+  const fb = e.target.closest('.ftabs button'), vid = el.querySelector('.film video');
+  if (fb) {
+    if (fb.dataset.film) {
+      const rate = vid.playbackRate; vid.src = fb.dataset.film; vid.defaultPlaybackRate = rate; vid.playbackRate = rate; vid.play().catch(() => {});
+      el.querySelectorAll('[data-film]').forEach(b => b.setAttribute('aria-pressed', b === fb));
+    } else if (fb.dataset.pick) {
+      const c = round().karty.find(x => x.id === el.dataset.c), v = entry(k, c);
+      v.wybor = v.wybor === fb.dataset.pick ? '' : fb.dataset.pick; v.czas = new Date().toISOString();
+      el.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === v.wybor));
+      mark(k, 'Zapisywanie…'); persist(k);
+    } else {
+      const slow = fb.getAttribute('aria-pressed') !== 'true'; fb.setAttribute('aria-pressed', slow);
+      vid.playbackRate = vid.defaultPlaybackRate = slow ? .25 : 1;
+    }
+    return;
+  }
   const t = e.target.closest('.thumbs button');
   if (t) { el.querySelector('.img img').src = t.dataset.src; el.querySelectorAll('.thumbs button').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
   if (e.target.closest('.img img')) { const z = $('zoom'); z.querySelector('img').src = e.target.src; z.classList.add('on'); }
@@ -208,7 +243,7 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button');
 $('onlyOpen').addEventListener('click', e => { onlyOpen = !onlyOpen; e.currentTarget.setAttribute('aria-pressed', onlyOpen); e.currentTarget.textContent = onlyOpen ? 'Pokaż wszystkie' : 'Tylko nieocenione'; render(); });
 $('copy').addEventListener('click', async () => {
   const r = round(); if (!r) return;
-  const out = r.karty.map(c => ratings[key(r.id, c.id)]).filter(v => v && (v.ocena != null || v.notatka));
+  const out = r.karty.map(c => ratings[key(r.id, c.id)]).filter(v => v && (v.ocena != null || v.notatka || v.wybor));
   try { await navigator.clipboard.writeText(JSON.stringify({ runda: r.id, oceny: out }, null, 1)); toast('Skopiowano ' + out.length + ' ocen'); }
   catch (e) { toast('Nie udało się skopiować'); }
 });

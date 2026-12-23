@@ -1,0 +1,24 @@
+{
+ "id": "miasto-R22",
+ "tytul": "Miasto R22: skała zamkowa, ogrody, stodoła i sprzęty",
+ "obszar": "miasto",
+ "data": "2026-12-23",
+ "opis": "Kolejne rzeczy w mieście, które dziś są z prostych brył.",
+ "karty": [
+  {"id": "miasto.skala-zamkowa", "tytul": "Skała pod górnym miastem", "wersja": "v3",
+   "opis": "Popękana skała podparta starym murem: kamienny łęk, korzenie i czysta skała na zmianę, filar w narożniku, bluszcz z góry.",
+   "zmiana": "Dziś to szare pudła. Po krytyku: większe płyty skały, łagodniejsze korzenie, ciemniejszy dół i zacieki.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R22/skala-zamkowa/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: strome ściany wzgórza zamkowego."},
+  {"id": "miasto.ogrody-zamkowe", "tytul": "Ogrody górnego miasta", "wersja": "v3",
+   "opis": "Posąg jelenia z zaśniedziałego brązu, zegar słoneczny, strzyżone krzewy w donicach, winorośl i rabata ziół.",
+   "zmiana": "Zastąpią kule na walcach i rabaty z jaskrawych płytek. Stoją przy żywopłotach i ławkach, które już oceniłeś.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R22/ogrody-zamkowe/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: ogrody górnego miasta, winnice i grządki ziół."},
+  {"id": "miasto.gospodarstwo", "tytul": "Stodoła, kocioł alchemików i koło kuźni", "wersja": "v3",
+   "opis": "Stara stodoła z desek pod strzechą, kocioł do eksperymentów z żarzącą się obręczą i okute koło wodne.",
+   "zmiana": "Dziś wszystkie trzy to proste bryły. Po krytyku: stodoła z desek zamiast drugiego domu, chochla oparta o krawędź, woda spływa z koła nierówno.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R22/gospodarstwo/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: stodoły za murami, plac przed Domem Alchemików, Kuźnia pod Górą."}
+ ]
+}
