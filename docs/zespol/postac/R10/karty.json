@@ -1,0 +1,86 @@
+{
+ "id": "postac-R10",
+ "tytul": "Garderoba od nowa: runda 10, podstawowe stroje klas",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Cztery darmowe stroje, które nowy gracz widzi od pierwszej minuty, zrobione od nowa na smukłe ciało. Są celowo skromniejsze od strojów ze sklepu.",
+ "karty": [
+  {
+   "id": "postac.baza_wojownik",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój Wojownika: Rekrut Straży",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Czerwona peleryna na lewym barku, duży stalowy naramiennik na prawym, pikowana przeszywanica i napierśnik z nitami.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4,0). Peleryna układa się w biegu w fałdy, a buty mają gładkie okucia. Do szlifu przy wgrywaniu: czubki butów i brzeg peleryny na ramieniu.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi darmowy strój, który nosi każda nowa postać tej klasy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R10/baza_wojownik/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R10/baza_wojownik/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R10/baza_wojownik/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R10/baza_wojownik/v4_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R10/baza_wojownik/v4_obok.png",
+    "/mnt/project-files/zespol/postac/R10/baza_wojownik/v4_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.baza_mag",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój Maga: Adept",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Winna szata z szerokim stojącym kołnierzem i długą błękitną szarfą z runami, która wisi z tyłu do łydek. Przy pasie księga na łańcuszku i dwie fiolki.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4,0). Kołnierz jest teraz jednym łukiem wokół karku. Do szlifu przy wgrywaniu: długie włosy przechodzą z boku przez kołnierz.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi darmowy strój, który nosi każda nowa postać tej klasy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R10/baza_mag/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R10/baza_mag/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R10/baza_mag/v4_zblizenie_tyl.png",
+    "/mnt/project-files/zespol/postac/R10/baza_mag/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R10/baza_mag/v4_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R10/baza_mag/v4_obok.png",
+    "/mnt/project-files/zespol/postac/R10/baza_mag/v4_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.baza_kaplan",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój Kapłana: Nowicjusz",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Kremowa szata na szarobłękitnej tunice, ochrowa stuła skrzyżowana na plecach pod mosiężnym słońcem i krótka pelerynka ze zrzuconym kapturem.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4,0). Rąbek w biegu jest miękki, a na stule są słońca zamiast stokrotek. Do szlifu przy wgrywaniu: brzeg tuniki, gdy postać stoi.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi darmowy strój, który nosi każda nowa postać tej klasy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R10/baza_kaplan/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R10/baza_kaplan/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R10/baza_kaplan/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R10/baza_kaplan/v4_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R10/baza_kaplan/v4_obok.png",
+    "/mnt/project-files/zespol/postac/R10/baza_kaplan/v4_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.baza_lowca",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój Łowcy: Gajowy",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Krótka zielona pelerynka z ząbkowanym brzegiem, skórzany kaftan i niski kołczan w poprzek lędźwi z lotkami wystającymi z boku.",
+   "zmiana": "Przeszedł 3 wersje (krytyk 4,2). Zielone spodnie zamiast samego brązu, żeby strój nie wyglądał jak gołe ciało.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi darmowy strój, który nosi każda nowa postać tej klasy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R10/baza_lowca/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R10/baza_lowca/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R10/baza_lowca/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R10/baza_lowca/v3_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R10/baza_lowca/v3_obok.png",
+    "/mnt/project-files/zespol/postac/R10/baza_lowca/v3_wlosy_bron.png"
+   ]
+  }
+ ]
+}
