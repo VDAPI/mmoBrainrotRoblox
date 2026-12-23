@@ -84,7 +84,7 @@ function Grimrok.onTick(boss: any, now: number): boolean?
 end
 
 function Grimrok.onDestroy(boss: any)
-	for side in table.clone(boss.drums or {}) do
+	for side in table.clone((boss.drums or {}) :: { [number]: any }) do
 		silence(boss, side)
 	end
 end
