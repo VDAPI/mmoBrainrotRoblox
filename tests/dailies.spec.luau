@@ -353,13 +353,19 @@ describe("Daily sets: economy (powroty)", function()
 		expect(cap).toBe(27) -- 2 x 4 + 3 x 2 + 5 for one 7-day cycle + 8 for the week (audit)
 		expect(cap <= 0.3 * 7 * Config.Vip.dailyShards).toBe(true)
 		-- the season pass (550 since powroty/przepustka 2026-12-15) takes 18+ weeks of full sets, longer than a season;
-		-- the cheapest shop entry about two
+		-- the cheapest shop entry about two. Gold packs are checked apart: the owner found them too dear (2026-12-23), so
+		-- a full week of sets buys one small pack and never two; bought gold keeps its weekly cap (paywall.spec)
 		expect(Products.seasonPass.price / cap >= 18).toBe(true)
-		local cheapest = math.huge
+		local cheapest, cheapestGold = math.huge, math.huge
 		for _, entry in Products.shop do
-			cheapest = math.min(cheapest, entry.price)
+			if entry.kind == "gold" then
+				cheapestGold = math.min(cheapestGold, entry.price)
+			else
+				cheapest = math.min(cheapest, entry.price)
+			end
 		end
 		expect(cheapest / cap >= 1.5).toBe(true)
+		expect(cap < 2 * cheapestGold).toBe(true)
 	end)
 
 	-- Owner 2026-12-15 (audit R01 nagrody / powtarzalne, SPOJNE §2): a daily notice pays 4 / 6 / 8 % by difficulty

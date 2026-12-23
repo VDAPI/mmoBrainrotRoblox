@@ -442,7 +442,7 @@ local function questBoard(city: any, ground: Ground): Build
 	return { name = "QuestBoard", bp = bp, at = { x = s.x, y = y0, z = s.z, rot = s.facing }, tag = "questboard" }
 end
 
--- Cemetery: a low stone wall with a roofed gate toward the temple, rows of headstones and crosses, old yews and a
+-- Cemetery: a low stone wall with a roofed gate toward the temple, rows of headstones and steles, old yews and a
 -- small crypt.
 local function cemetery(city: any, ground: Ground): Build
 	local poly = city.cemetery
@@ -524,12 +524,11 @@ local function cemetery(city: any, ground: Ground): Build
 				bp:rbox(1.6, 2.2, 0.45, x, gy + 1.1, z, lean, 0, tilt, o(stone))
 				bp:add("cyl", 0.45, 1.6, 1.6, x, gy + 2.2, z, lean, 90, tilt, o(stone, "fine"))
 			elseif r < 0.75 then
-				bp:rbox(0.45, 3, 0.45, x, gy + 1.5, z, lean, 0, tilt, o(stone))
-				bp:rbox(1.8, 0.45, 0.45, x, gy + 2.2, z, lean, 0, tilt, o(stone))
+				-- the stand-ins are plain steles, no crossbars (no real religious symbols in the game)
+				bp:rbox(1.1, 3, 0.45, x, gy + 1.5, z, lean, 0, tilt, o(stone))
 			else
 				local wood = Palette.pick(rng, Palette.greyPlanks)
-				bp:rbox(0.3, 2.6, 0.3, x, gy + 1.3, z, lean, 0, tilt, o(wood))
-				bp:rbox(1.5, 0.3, 0.3, x, gy + 1.9, z, lean, 0, tilt, o(wood))
+				bp:rbox(0.9, 2.6, 0.3, x, gy + 1.3, z, lean, 0, tilt, o(wood))
 			end
 			bp:box(1.6, 0.35, 2.8, x, gy + 0.1, z + 1.8, { c = "#4E4234", m = "Ground", lod = "fine" })
 			bp:endKit()
