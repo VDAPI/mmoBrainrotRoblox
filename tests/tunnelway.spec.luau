@@ -5,6 +5,7 @@
 
 local Areas = require("../src/shared/Data/Areas")
 local Config = require("../src/shared/Config")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Shapes = require("../src/shared/Data/Terrain")
@@ -179,6 +180,27 @@ describe("TunnelWay: the shortcuts", function()
 				expect(math.abs(p[1] - o.x) < half(mapId) - 32 and math.abs(p[2] - o.z) < half(mapId) - 32).toBe(true)
 			end
 		end
+	end)
+
+	it("a player inside stands on the tunnel's floor, not under the mountain (MapTerrain.tunnelFloor)", function()
+		for _, id in IDS do
+			local t = tunnel(id)
+			local deep = 0
+			for s = 4, t.length - 4, 8 do
+				local x, z = TunnelWay.pointAt(t, s)
+				for _, m in { t.way.from, t.way.to } do
+					local o = WorldLayout.offset(m, true) :: any
+					local floor, roof = MapTerrain.tunnelFloor(m, x - o.x, z - o.z)
+					expect(math.abs((floor or math.huge) - (TunnelWay.floorOf(t, x, z) :: number)) < 0.01).toBe(true)
+					expect((roof or 0) >= TunnelWay.MIN_H).toBe(true)
+				end
+				if groundOver(t, x, z) - 45 > TunnelWay.floorAt(t, s) + 3 then
+					deep += 1 -- where the fall rescue (CharacterService, 45 studs) took a walker for a fallen one
+				end
+			end
+			expect(deep > 0).toBe(true)
+		end
+		expect((MapTerrain.tunnelFloor("meadows", 0, 0))).toBeNil()
 	end)
 
 	it("each group stands on the map on its side of the way's switch, on the floor, with Config numbers", function()
