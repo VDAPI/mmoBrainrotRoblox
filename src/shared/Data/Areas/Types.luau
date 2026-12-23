@@ -100,6 +100,9 @@ export type Lair = {
 	nodes: { string },
 	theme: string,
 	decor: string?,
+	-- 2026-12-23: the hideout stands in this monster camp's model (a Data/WorldModels placement with camp.elite "elite2"):
+	-- write it as WorldModels.hideout(map, place, { ... }), which gives x, z and r; no dressing is built for it
+	place: string?,
 }
 
 -- Entrance of a cave on its region map; the mouth faces `rot` degrees (0 = the opening looks to -Z).

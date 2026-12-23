@@ -256,7 +256,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bearhollow",
-		objectives = { { type = "kill", n = 16, monster = "werewolf", area = "duskwood_bearhollow" } },
+		objectives = { { type = "kill", n = 13, monster = "werewolf", area = "duskwood_bearhollow" } },
 		reward = { exp = 7685, gold = 104, marks = 4 },
 	},
 	{
@@ -274,7 +274,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bearhollow",
-		objectives = { { type = "kill", n = 17, monster = "werewolf", area = "duskwood_bearhollow" } },
+		objectives = { { type = "kill", n = 13, monster = "werewolf", area = "duskwood_bearhollow" } },
 		reward = { exp = 9128, gold = 112, marks = 4 },
 	},
 	{

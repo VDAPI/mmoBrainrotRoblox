@@ -1,0 +1,80 @@
+# Większe miejsca: jak powiększyć model w otwartym świecie
+
+Właściciel (2026-12-23): w wielu miejscach nie ma się gdzie ruszyć ani gdzie zmieścić potworów. Projekt i pliki GLB
+zostają bez zmian. Powiększa kod, jedną liczbą.
+
+**Cel dla każdego obozu potworów:** największe wolne koło r ≥ 24, drugie r ≥ 18 rozłączne z pierwszym, przejścia ≥ 10.
+
+## Zasada
+
+- `Data/WorldModels` zapisuje wszystko w studach **sztuki** (Blender). Nie przeliczaj tam niczego ręcznie.
+- `Logic/WorldModels.active` (i `camp`, `footprint`, `fishingSpots`, `clearings`, `elites`) oddaje wszystko w studach
+  **świata**, już powiększone. Czytający niczego nie mnoży.
+- Punkt spisany ze sztuki ręcznie (zwykle w teście): `WorldModels.artPoint(place, x, y)`, w drugą stronę `artLocal`.
+- `Data/Terrain`, `Data/Areas`, `tests/fixtures/preparedModels` (`flat`, `bad`, `way`) są w studach świata. Te liczby
+  trzeba zmienić samemu.
+
+## Pola umiejscowienia
+
+| Pole | Co robi |
+| --- | --- |
+| `scale = 1.7` | powiększa siatkę, kolizję, drabiny, światła (zasięg do 60), relief, próbki gruntu, pady, dziury, `clear`, bramę, pokład, łowiska, obóz i części zestawu |
+| `fill = { … }` | dodatkowa niewidzialna kolizja w studach sztuki, wpisy jak w `Geo.collide`: rampa przed za wysokim stopniem, skrzynia w dole bez wyjścia |
+| `camp.elite = { x, y, r, variant, kind? }` | wolne koło elity, w studach sztuki |
+
+`variant = "elite"`: jedna Elita więcej (`<id>_elite`). Gatunek obozu albo `kind`, poziom z góry przedziału obszaru,
+odrodzenie 180–300 s jak przywódca stada (Elity w jaskiniach 90–150 s). Stoi na swoim miejscu.
+
+`variant = "elite2"`: tu stoi istniejąca kryjówka Elity II tego obszaru, bez nowego potwora. W `Data/Areas/<mapa>`:
+
+```lua
+local WorldModels = require("../../Logic/WorldModels")
+lairs = {
+	WorldModels.hideout("duskwood", "rotting_grove", {
+		id = "duskwood_hangedring", nameKey = …, area = …, rot = …, lv = …, elite2 = …, guards = …,
+		guardGroups = …, nodes = …, theme = …, -- bez x, z, r: bierze je z camp.elite
+	}),
+```
+
+`place` ustawia się samo. Generator nie buduje wtedy dekoracji kryjówki, bo jest nią model. Promień kryjówki to 18–26,
+większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest Elitą II w jednym miejscu świata.
+
+## Krok po kroku
+
+1. Zmierz (katalog musi istnieć):
+   `mkdir -p /tmp/p; lune run tools/world_audit.luau duskwood only=bear_hollow dump=/tmp/p`, potem
+   `python3 tools/world_room.py /tmp/p`. W nawiasie kwadratowym są te same punkty w studach sztuki, do przepisania.
+2. Wpisz `scale` = większe z 24/r1 i 18/r2, z małym zapasem. Zmierz jeszcze raz.
+3. Powiększ teren: koło w `Data/Terrain/<mapa>` (`flats`, `r` × skala), `avoid` w `Data/Areas/<mapa>` (ok. `clear` ×
+   skala) i `flat` w `tests/fixtures/preparedModels`. `clear` skaluje się samo.
+4. Wpisz `camp.elite` w drugim kole i powiększ `plaza` do tego, co naprawdę wolne. Koła nie mogą na siebie zachodzić.
+5. Uruchom audyt z `deep` i popraw: `TRAP` (dół bez wyjścia: `fill`), `STEP` (stopień ponad 2,2, na który teraz trzeba
+   skoczyć: `fill` z rampą, jeśli leży na drodze), `FLOATS` (pad pod stopą), `HIT`, `POINT`.
+6. Testy: `biggerplaces`, `lairs`, `elite2loot`, `<mapa>`, `areaspawns`, `monsterbudget`, `contracts`, `questbudget`,
+   na końcu `worldmodels` (kilkanaście minut).
+
+## Pułapki
+
+- **Kontrakty.** Większe koło `avoid` przesuwa grupy obszaru, więc zmieniają się kontrakty i sumy w `tests/<mapa>`.
+  Uruchom `lune run tools/contracts_gen.luau`, `stylua` na pliku, `lune run tools/quest_budget.luau`. Po połączeniu
+  gałęzi zrób to jeszcze raz, nie scalaj tych plików ręcznie.
+- **Stopnie i doły rosną ze skalą**, rampy zachowują nachylenie. Skok w sztuce na 4,1 to przy 1,7 już 7,0 (za dużo).
+- **Teren się nie skaluje.** Drzewo stojące w sztuce na zboczu obok modelu zawisa w powietrzu (`FLOATS`): daj pad.
+- **Tył w zboczu góry** zapada się głębiej (`BURIED`). Na szczytach skał to nie szkodzi, na placu tak.
+- **Koło elity musi leżeć na poziomie gruntu** (najwyżej 2,5 od podstawy), nie na tarasie: `biggerplaces` to sprawdza.
+- **Odległości od sąsiadów** (10 studów od innego modelu, drogi, NPC, miejsca zadań) licz od nowa.
+- **Nie skaluj** ról `hall` (doły wycina `World/TunnelWriter`) i modelu związanego z wejściem do jaskini
+  (`cave_cliff`) bez sprawdzenia tunelu: wejście ma stały rozmiar.
+
+## Gawra Czarnych (`bear_hollow`), pierwszy przykład
+
+| | przed | po (skala 1,7) |
+| --- | --- | --- |
+| rozmiar | 140 × 143 | 237 × 242 |
+| największe koło | 19,9 | 33,2 |
+| drugie koło | 10,6 | 17,9 |
+| wolne wokół środka placu | 18,4 | 32,0 |
+| wejście / przejście do elity | 26 / – | 38 / 14 |
+
+Pomiar dotyczy środka ciała, więc wolne miejsce jest o ok. 0,9 studa większe. W drugim kole stoi Elita (Czarny
+Niedźwiedź). W Niedźwiedzim Jarze nie ma kryjówki Elity II, więc nic się nie przenosiło.

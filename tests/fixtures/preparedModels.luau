@@ -4,7 +4,7 @@
 -- entry stays when its model is accepted and goes when the model is dropped.
 --   home: the camp groups standing in its plaza (default 1); replaces: false when it stands for no generated camp;
 --   rim: its back stands in the first rise of the map's rim;
---   flat: the studs round its middle inside which its ground may not rise over its walls' feet; past them its rock stands
+--   flat: the world studs round its middle inside which its ground may not rise over its walls' feet; past them its rock stands
 --   in the slopes round it (default: nowhere);
 --   bad: an offset at which the same model stands wrong ({ 0, 0 }: its own place without its pads): the spec's ground
 --   check has to catch it there;
@@ -61,7 +61,7 @@ PREPARED.bat_cliffs = { replaces = false, rim = true, bad = { 40, 0 } } -- no ge
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych
-PREPARED.bear_hollow = { rim = true, flat = 60, bad = { 0, 40 }, way = { -626, 664 } } -- from the lost camp on the gorge floor
+PREPARED.bear_hollow = { rim = true, flat = 102, bad = { 0, 40 }, way = { -626, 664 } } -- from the lost camp on the gorge floor
 -- (end gawra-czarnych)
 
 -- prepared: zgnily-gaj

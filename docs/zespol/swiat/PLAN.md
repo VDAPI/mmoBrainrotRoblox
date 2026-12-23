@@ -397,6 +397,7 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   pszczelarzu i obóz zaginionych zostają. Dno wyrównane tylko w otwartym świecie, zewnętrzne skarpy modelu wchodzą
   w zbocza. Siedem ziemnych ramp prowadzi na półki i na pień, drabina na ambonę jest do wspinania. Drogi nie ma:
   dojście dnem wąwozu od obozu zaginionych.
+  2026-12-23: powiększona 1,7 raza (`scale`), Elita we własnym kole z tyłu gawry; opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end gawra-czarnych) -->
 
 <!-- prepared: zgnily-gaj -->

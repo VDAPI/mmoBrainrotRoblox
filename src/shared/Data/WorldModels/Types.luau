@@ -49,6 +49,7 @@ export type Geo = {
 	piece: string?,
 	origin: { number }?,
 	yaw: number?,
+	scale: number?, -- 2026-12-23: how many times the art's size its numbers are (Logic/WorldModels.scaledGeo; nil: 1)
 }
 
 -- How the model meets the ground (World/WorldModelWriter): the base height is the lowest terrain (a ray down, water
@@ -100,6 +101,15 @@ export type Placement = {
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,
 	rot: number?,
 	faceTo: { number }?,
+	-- 2026-12-23: the whole placed model this many times the art's size (default 1): its mesh, collision, ladders, lights,
+	-- relief, and every art length of this record (samples, sink, anchor, pads, holes, clear, gate, walk, deck, fishing,
+	-- camp, the set's pieces). Everything here stays in the ART'S studs; Logic/WorldModels.active hands it out in world
+	-- studs (docs/zespol/swiat/WIEKSZE-MIEJSCA.md). Not for role "hall" (its pits are cut by World/TunnelWriter).
+	scale: number?,
+	-- 2026-12-23: collision pieces more than the art's (as Geo.collide, the art's studs), for what an enlarged model gets: a
+	-- ramp before a step over 2.2 now, a box in a hollow nobody jumps out of any more. Invisible: only where the player
+	-- does not see a gap under it.
+	fill: { any }?,
 	ground: Ground,
 	pads: { Pad },
 	-- R09: holes cut into the terrain (Hole)
@@ -168,7 +178,13 @@ export type Camp = {
 	plaza: { { number } },
 	gate: { number },
 	door: { number },
+	elite: CampElite?,
 }
+
+-- 2026-12-23: the elite's own place in the camp: the free circle { x, y, r } (Blender) round it. "elite": one Elite of
+-- `kind` (default the camp's) more in the area (Logic/AreaSpawns.placeElites); "elite2": the area's Elite II hideout
+-- stands here (Data/Areas `lairs`: WorldModels.hideout gives it this circle), no monster more.
+export type CampElite = { x: number, y: number, r: number, variant: "elite" | "elite2", kind: string? }
 
 -- R05: one piece of a set's placement besides its gate: the gate frame's Blender point `at` it stands on, turned by
 -- `yaw` (degrees, counter-clockwise from above); R06 `wall`: a wall run of the gate (Placement.wall).

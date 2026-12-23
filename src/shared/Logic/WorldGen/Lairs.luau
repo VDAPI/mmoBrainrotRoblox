@@ -359,11 +359,14 @@ function Lairs.build(ctx: Kit.Ctx, lair: Lair): Build
 	return b
 end
 
--- Every hideout of a region map, in data order.
+-- Every hideout of a region map, in data order; 2026-12-23: a hideout in a monster camp's model (`place`) has none: the
+-- model is its dressing.
 function Lairs.all(ctx: Kit.Ctx, def: AreaTypes.MapAreas): { Build }
 	local out: { Build } = {}
 	for _, lair in (def.lairs or {}) :: { Lair } do
-		table.insert(out, Lairs.build(ctx, lair))
+		if not lair.place then
+			table.insert(out, Lairs.build(ctx, lair))
+		end
 	end
 	return out
 end

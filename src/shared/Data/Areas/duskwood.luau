@@ -330,7 +330,7 @@ local data: Types.MapAreas = {
 		-- prepared: bat_cliffs
 		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 87 }, -- 2026-12-23 (prepared): the bat cliffs' spires
 		-- prepared: bear_hollow
-		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 87 }, -- 2026-12-23 (prepared): the bears' gully
+		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 148 }, -- 2026-12-23 (prepared): the bears' gully
 		-- prepared: rotting_grove
 		{ x = SITES.rottingGrove.x, z = SITES.rottingGrove.z, r = 86 }, -- 2026-12-23 (prepared): the rotting grove
 	},

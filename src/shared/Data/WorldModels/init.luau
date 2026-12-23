@@ -1557,6 +1557,14 @@ table.insert(PLACEMENTS, {
 GEO.world_bear_hollow_01 = require("@self/Models/world_bear_hollow_01") :: any
 table.insert(PLACEMENTS, {
 	id = "bear_hollow",
+	-- 2026-12-23 (owner: no room in the places): enlarged so an Elite has its own circle at the back of the hollow, clear
+	-- of the bears' plaza by the way in
+	scale = 1.7,
+	-- two hollows high in the rocks a jump does not lead out of at this size (world_audit TRAP): filled up
+	fill = {
+		{ kind = "box", x = { 57, 60 }, y = { 39, 42 }, z = { 17.5, 18.8 } },
+		{ kind = "box", x = { -28, -23.5 }, y = { 47.5, 52 }, z = { 16.2, 23.2 } },
+	},
 	model = "world_bear_hollow_01",
 	map = "duskwood",
 	role = "camp",
@@ -1564,7 +1572,8 @@ table.insert(PLACEMENTS, {
 	rot = 301.5,
 	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = 0 },
-	pads = {},
+	-- (the ground up to the foot of the spruce outside the rocks)
+	pads = { { x = 57, y = -54, rIn = 3, rOut = 10, h = 14.2, material = "Grass" } },
 	clear = 88,
 	persistent = false,
 	sites = { "bearHollow" },
@@ -1572,9 +1581,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "duskwood_bearhollow",
 		kind = "blackBear",
-		plaza = { { -2, -26, 14 } },
+		plaza = { { -2, -28, 15.5 } },
 		gate = { 0, -48 },
 		door = { 0, -66 },
+		elite = { x = 7.7, y = 37.1, r = 10.6, variant = "elite" },
 	},
 })
 -- (end gawra-czarnych)
