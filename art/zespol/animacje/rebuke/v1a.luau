@@ -1,0 +1,195 @@
+--!strict
+-- Rebuke v1a (animacje.rebuke, R01): "the bar of the gate". 0.05-0.11: the mace comes up level
+-- across the ribs, the left palm on its shaft below the head, the weight is on the right foot, set far back. From 0.155 the body tips
+-- first. 0.20 (hit): the left foot stamps, the bar is shoved out level at the cone, the right leg is one long line with the back. 0.265: the
+-- arms run out. 0.30: they resist, the elbows give; 0.37: the second shove, the longest reach. Then he stands up and the
+-- left hand lets go. `run`: on the move the arms and the waist carry the shove.
+-- Arms by zapora.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.
+
+return {
+	keys = {
+		-- the knees give, the mace comes up across, the right foot leaves the ground
+		{
+			t = 0.05,
+			pose = {
+				root = { 3, -4, 0, -0.1 },
+				waist = { 3, -6, 0 },
+				rShoulder = { 15, 44.7, 18.5 },
+				rElbow = { 28.4, 0, 0 },
+				rWrist = { -31.8, 0, -1.8 },
+				lShoulder = { -12.7, -8.6, -0.3 },
+				lElbow = { 64.2, 0, 0 },
+				lWrist = { 1.4, 0, 0.1 },
+				rHip = { 24.9, -18.5, 15.8 },
+				lHip = { 38.4, 9, -1.5 },
+				rKnee = { 79.4 },
+				lKnee = { 71.2 },
+				neck = { -5.9, 10, 0 },
+			},
+			ease = "linear",
+		},
+		-- LOAD: the bar drawn to the ribs, the weight on the back leg, the left foot up
+		{
+			t = 0.11,
+			pose = {
+				root = { 8, -8, 0, -0.2 },
+				waist = { 9, -8, 0 },
+				rShoulder = { -6.5, 85.5, 46.2 },
+				rElbow = { 60.3, 0, 0 },
+				rWrist = { -40.2, 0, -1.8 },
+				lShoulder = { -11.6, -25.4, 9.3 },
+				lElbow = { 88.8, 0, 0 },
+				lWrist = { 1.8, 0, 0.3 },
+				rHip = { -2.6, -59.1, 40 },
+				lHip = { 45.1, 11.9, -5.3 },
+				rKnee = { 4.5 },
+				lKnee = { 91.8 },
+				neck = { -16.6, 16.6, 0 },
+			},
+			ease = "out",
+		},
+		-- the whole body tips into the push
+		{
+			t = 0.155,
+			pose = {
+				root = { -9, -4, 0, -0.18 },
+				waist = { 0, -4, 0 },
+				rShoulder = { -0.4, 83.1, 68.1 },
+				rElbow = { 60.5, 0, 0 },
+				rWrist = { -45.6, 0, 2.4 },
+				lShoulder = { 18.4, -24.4, -3.7 },
+				lElbow = { 83.8, 0, 0 },
+				lWrist = { -0.2, 0, 0.3 },
+				rHip = { 9.5, -61.6, 26.1 },
+				lHip = { 66.4, 18.2, 4.7 },
+				rKnee = { 13.9 },
+				lKnee = { 76.3 },
+				neck = { 9, 8, 0 },
+			},
+			ease = "linear",
+		},
+		-- HIT: the bar is shoved out, the left foot stamps, the body is one line behind it
+		{
+			t = 0.2,
+			pose = {
+				root = { -24, 0, 0, -0.18 },
+				waist = { -6, 0, 0 },
+				rShoulder = { 4.6, 93.6, 94.6 },
+				rElbow = { 28, 0, 0 },
+				rWrist = { -28.9, 0, 2.1 },
+				lShoulder = { 75.8, -19.8, 0 },
+				lElbow = { 36.3, 0, 0 },
+				lWrist = { -0.8, 0, -0.4 },
+				rHip = { 17.7, -67.7, 12.8 },
+				lHip = { 59.8, 16.1, 7.9 },
+				rKnee = { 20.4 },
+				lKnee = { 34.2 },
+				neck = { 30, 0, 0 },
+			},
+			ease = "linear",
+		},
+		-- the arms run out, all the weight on the bar
+		{
+			t = 0.265,
+			pose = {
+				root = { -32, 2, 0, -0.2 },
+				waist = { -9, 1, 0 },
+				rShoulder = { 4.5, 91.2, 102.4 },
+				rElbow = { 27.7, 0, 0 },
+				rWrist = { -26.8, 0, 1.3 },
+				lShoulder = { 91.6, -20.2, 2.9 },
+				lElbow = { 22.2, 0, 0 },
+				lWrist = { -0.8, 0, -0.6 },
+				rHip = { 15.6, -72.5, 4.3 },
+				lHip = { 69.2, 18, 12 },
+				rKnee = { 12.5 },
+				lKnee = { 36.1 },
+				neck = { 40, -3.8, 0 },
+			},
+			ease = "out",
+		},
+		-- they resist: the elbows give a little
+		{
+			t = 0.3,
+			pose = {
+				root = { -30, 1, 0, -0.19 },
+				waist = { -6, 0, 0 },
+				rShoulder = { 4.2, 79, 91.1 },
+				rElbow = { 55.2, 0, 0 },
+				rWrist = { -41.3, 0, -1 },
+				lShoulder = { 65.8, -23.8, 0 },
+				lElbow = { 47.3, 0, 0 },
+				lWrist = { 1.2, 0, -0.4 },
+				rHip = { 17.4, -70.8, 6.5 },
+				lHip = { 66.5, 18.2, 11.2 },
+				rKnee = { 16.3 },
+				lKnee = { 35.2 },
+				neck = { 36, -1.2, 0 },
+			},
+			ease = "inOut",
+		},
+		-- and are heaved off: the second shove, the longest reach
+		{
+			t = 0.37,
+			pose = {
+				root = { -37, 3, 0, -0.21 },
+				waist = { -11, 1, 0 },
+				rShoulder = { 8.5, 81.5, 107.2 },
+				rElbow = { 47.3, 0, 0 },
+				rWrist = { -36.2, 0, 3.2 },
+				lShoulder = { 91.3, -23.3, 2.5 },
+				lElbow = { 32.5, 0, 0 },
+				lWrist = { -0.9, 0, -0.4 },
+				rHip = { 15, -74.7, -0.8 },
+				lHip = { 74.9, 21.5, 16.5 },
+				rKnee = { 9.4 },
+				lKnee = { 37.1 },
+				neck = { 40, -5.7, 0 },
+			},
+			ease = "out",
+		},
+		-- the push ends, the left hand lets go
+		{
+			t = 0.47,
+			pose = {
+				root = { -14, 1, 0, -0.14 },
+				waist = { -4, 0, 0 },
+				rShoulder = { 24, 61.7, 52.5 },
+				rElbow = { 36.4, 0, 0 },
+				rWrist = { -39.8, 0, 1.2 },
+				lShoulder = { 40.4, -5.6, -2.4 },
+				lElbow = { 44.9, 0, 0 },
+				lWrist = { 0, 0, 0.4 },
+				rHip = { 33.5, -38.6, 21.7 },
+				lHip = { 47.2, 11, 3.1 },
+				rKnee = { 78.1 },
+				lKnee = { 28.7 },
+				neck = { 18, -1.1, 0 },
+			},
+			ease = "inOut",
+		},
+		-- stands
+		{
+			t = 0.56,
+			pose = {
+				root = { -1, 0, 0, -0.03 },
+				waist = { -1, 0, 0 },
+				rShoulder = { 9.6, 7.2, 6.2 },
+				rElbow = { 26, 0, 0 },
+				rWrist = { -15.5, 0, -3.1 },
+				lShoulder = { -2, 0.5, -3.7 },
+				lElbow = { 29.3, 0, 0 },
+				lWrist = { 0.1, 0, 0.1 },
+				rHip = { 35.9, -5.7, 0.5 },
+				lHip = { 33.8, 7.8, -0.3 },
+				rKnee = { 59.9 },
+				lKnee = { 53.8 },
+				neck = { 2, 0, 0 },
+			},
+			ease = "inOut",
+		},
+	},
+	recover = 0.26,
+	hit = 0.2,
+	run = true,
+}

@@ -27,22 +27,22 @@ def keys(shield):
             "root": (10, 0, -0.36), "chest": (28, 0), "arm": ((1.0, 0.2, -1.3), 6, -66), "flat": .35, "rElb": (1.6, 0.5, -0.4),
             "left": (-0.7, 0.25, -1.35), "lElb": (-1.6, 0.5, -0.4), **face(0, 20), "rFoot": R, "lFoot": L0, "look": (-12, 0)}),
         (0.33, "curled tight over it, the left foot off the ground", "out", {
-            "root": (20, 0, -0.55), "chest": (54, 0), "arm": ((0.7, -0.2, -1.25), 4, -72), "flat": .35, "rElb": (1.6, 0.2, -0.7),
+            "root": (20, 0, -0.55), "chest": (54, 0), "arm": ((0.75, -0.2, -1.45), 4, -72), "flat": .35, "rElb": (1.6, 0.2, -0.7),
             "left": (-0.4, -0.2, -1.3), "lElb": (-1.6, 0.2, -0.7), **face(0, 10), "rFoot": R, "lFoot": dict(air=(-0.65, -1.55, -0.1)),
             "look": (-34, 0)}),
         (0.365, "thrown open", "linear", {
-            "root": (22, 0, -0.55), "chest": (54, 0), "arm": ((1.25, -0.15, -0.9), 2, -90), "flat": .25, "rElb": (1.6, 0.7, -0.7),
-            "left": (-1.3, 0.05, -0.8), "lElb": (-1.6, 0.7, -0.7), **face(0, 55), "rFoot": R, "lFoot": dict(air=(-0.8, -1.7, -0.3)),
+            "root": (22, 0, -0.55), "chest": (54, 0), "arm": ((1.32, -0.25, -0.62), 3, -95), "flat": .25, "rElb": (1.6, 0.7, -0.7),
+            "left": (-1.4, 0.05, -0.65), "lElb": (-1.6, 0.7, -0.7), **face(0, 55), "rFoot": R, "lFoot": dict(air=(-0.8, -1.7, -0.3)),
             "look": (-18, 0)}),
         (0.4, "HIT: the wings flung down and back, the head ahead, the foot stamps", "linear", {
-            "root": (24, 0, -0.62), "chest": (54, 0), "arm": ((1.55, -0.2, -0.35), -6, -106), "flat": .3, "rElb": (1.7, 0.8, -0.5),
-            "left": (-2.1, 0.25, -0.45), "lElb": (-1.6, 0.45, -0.8), **face(0, 95), "rFoot": R, "lFoot": L}),
+            "root": (24, 0, -0.62), "chest": (54, 0), "arm": ((1.55, -0.4, 0.0), 0, -104), "flat": .3, "rElb": (1.7, 0.7, -0.3),
+            "left": (-2.1, 0.55, -0.15), "lElb": (-1.6, 0.6, -0.6), **face(0, 95), "rFoot": R, "lFoot": L}),
         (0.49, "further back still, lower", "out", {
-            "root": (26, 0, -0.68), "chest": (58, 0), "arm": ((1.6, -0.1, -0.15), -8, -114), "flat": .3, "rElb": (1.7, 0.85, -0.3),
-            "left": (-1.95, 0.4, -0.1), "lElb": (-1.6, 0.5, -0.6), **face(0, 105), "rFoot": R, "lFoot": L, "look": (3, 0)}),
+            "root": (26, 0, -0.68), "chest": (58, 0), "arm": ((1.55, -0.3, 0.3), -5, -116), "flat": .3, "rElb": (1.7, 0.8, -0.2),
+            "left": (-2.05, 0.65, 0.05), "lElb": (-1.6, 0.65, -0.5), **face(0, 105), "rFoot": R, "lFoot": L, "look": (3, 0)}),
         (0.59, "prowling: the left foot creeps ahead, the right shoulder drops", "inOut", {
             "root": (20, -10, -0.52), "chest": (48, -20), "arm": ((1.55, -0.2, 0.1), -4, -122), "flat": .3, "rElb": (1.7, 0.6, -0.2),
-            "left": (-1.6, 0.05, -0.95), "lElb": (-1.7, 0.75, -0.8), **face(0, 75), "rFoot": R, "lFoot": dict(air=(-0.85, -1.62, -0.7))}),
+            "left": (-1.75, 0.1, -0.75), "lElb": (-1.4, 1.3, -0.9), **face(0, 75), "rFoot": R, "lFoot": dict(air=(-0.85, -1.62, -0.7))}),
         (0.71, "the weight comes over it, low, the other shoulder leads", "inOut", {
             "root": (24, 10, -0.66), "chest": (56, 20), "arm": ((1.6, -0.25, -0.7), -2, -92), "flat": .3, "rElb": (1.7, 0.7, -0.8),
             "left": (-1.7, 0.1, 0.1), "lElb": (-1.5, 0.6, -0.2), **face(0, 100), "rFoot": R, "lFoot": L2}),

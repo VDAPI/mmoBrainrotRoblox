@@ -1,6 +1,6 @@
 HEADER = """Prayer v1b (animacje.prayer, R17): "Still water". The Cleric sits down cross-legged on the ground, the back straight, the hands
 far apart, open, over the knees, the weapon laid out over the right knee. 0.13-0.27: a soft squat, the knees fall
-open; 0.40 (hit) seated. Loop 0.40-2.00: on a deep breath (0.80) both arms float up and out like a bowl of light and sink again,
+open; 0.40 (hit) seated. Loop 0.40-2.00: on a deep breath (0.80) the left palm floats up and out and sinks again, the weapon stays by the knee,
 then a shallow breath (1.68); 0.4, 1.4 and 2.0 are the same pose, because a channel of 3 s leaves the loop at 1.4. After it
 the body tips forward over the feet and stands up.
 One set of keys for the mace / scepter (out to the front right) and the holy staff (level across the lap).
@@ -33,9 +33,9 @@ ROWS = [
         ((1.65, -.7, -.7), (2, -50), None), ((-1.65, -.7, -.7), (.2, 1, 0)),
         (dict(air=(.4, -1.76, -.8), knee=(1, 0, -.7)), dict(air=(-.4, -1.76, -.8), knee=(-1, 0, -.7))), look=(-4, 0)),
     row(.40, "SEATED (hit): the open hands over the knees", [0, 0, 0, -1.78], [-3, 0, 0],
-        ((1.4, -1.15, -.72), (4, -46), (34, -138), None), ((-1.4, -1.15, -.72), (.15, 1, 0), (-1.6, -.75, -.1)), SEAT, look=(-2, 0)),
-    row(.80, "breathing in: the arms float up and out like a bowl", [2, 0, 0, -1.75], [6, 0, 0],
-        ((1.84, -.42, -.6), (6, -48), (38, -140), None), ((-1.86, -.42, -.55), (.35, 1, 0), (-1.55, -.65, .05)), SEAT, look=(8, 0)),
+        ((1.42, -1.06, -.72), (4, -46), (34, -138), None), ((-1.42, -1.1, -.72), (.15, 1, 0), (-1.6, -.75, -.1)), SEAT, look=(-2, 0)),
+    row(.80, "breathing in: the left palm floats up and out, the weapon stays down", [2, 0, 0, -1.75], [6, 0, 0],
+        ((1.62, -.93, -.75), (4, -47), (35, -139), None), ((-1.86, -.1, -.6), (.35, 1, 0), (-1.55, -.65, .05)), SEAT, look=(8, 0)),
     row(2.13, "the body tips forward over the feet", [-14, 0, 0, -1.3], [-20, 0, 0],
         ((1.5, -.9, -.9), (2, -45), None), ((-1.5, -.9, -.9), (.2, 1, 0)),
         (dict(air=(.38, -1.76, -.85), knee=(1, 0, -.6)), dict(air=(-.38, -1.76, -.85), knee=(-1, 0, -.6))), look=(-4, 0), like=.27),
