@@ -257,16 +257,18 @@ byMap.meadows_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 14, scale = 26 },
 	ceiling = { amp = 3, scale = 24 },
-	materials = { wall = "Rock", floor = "Rock", accent = "Slate", bed = "Salt", moss = "LeafyGrass" },
+	-- jaskinie R01: damp earth between slate walls; no noise moss (square patches), the moss runs in the painted belts
+	-- below and in the cave_moss_carpet models
+	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Salt" },
 	wiggle = 9,
 	rooms = {
 		room({ role = "entrance", decor = "moss", flat = true }),
 		room({ role = "grotto", decor = "moss", h = 34 }),
-		room({ role = "bearden", decor = "den" }),
-		room({ role = "barracks", decor = "junk" }),
-		room({ role = "queennest", decor = "web", dy = -3 }),
-		room({ role = "spiderhall", decor = "web" }),
-		room({ role = "shrine", decor = "moss" }),
+		room({ role = "bearden", decor = "den", h = 25 }),
+		room({ role = "barracks", decor = "junk", h = 25 }),
+		room({ role = "queennest", decor = "web", dy = -3, h = 27 }),
+		room({ role = "spiderhall", decor = "web", h = 30 }),
+		room({ role = "shrine", decor = "moss", h = 30 }),
 		room({ role = "antechamber", decor = "junk", flat = true }),
 	},
 	tunnels = {
@@ -281,8 +283,8 @@ byMap.meadows_cave = {
 	tunnelH = 16,
 	features = {
 		-- the Great Grotto: the underground lake in a bay behind the south-east wall, the waterfall from a crack
-		{ kind = "niche", x = 40, z = 58, r = 28, h = 24 },
-		{ kind = "pool", x = 44, z = 62, r = 22, level = -1.2, depth = 4, ragged = 4 },
+		{ kind = "niche", x = 44, z = 62, r = 32, h = 27 },
+		{ kind = "pool", x = 44, z = 62, r = 26, level = -1.2, depth = 4, ragged = 6 },
 		{ kind = "waterfall", x = 58, z = 74, top = 22 },
 		{ kind = "stalagmites", x = -30, z = -64, r = 26, spacing = 9, height = 7 },
 		{ kind = "stalactites", x = -30, z = 0, r = 90, spacing = 12, length = 5 },
@@ -300,6 +302,67 @@ byMap.meadows_cave = {
 		{ kind = "terrace", x = 90, z = 278, r = 14, dy = 4, blend = 6 },
 		-- drops in the tunnels
 		{ kind = "stalactites", x = -150, z = 0, r = 30, spacing = 10, length = 4 },
+		-- jaskinie R01, always last: a niche's noise seed is its index in this list
+		-- shelves of rock by the grotto's walls (no more bowl)
+		{ kind = "terrace", x = -88, z = 58, r = 21, dy = 5, blend = 9 },
+		{ kind = "terrace", x = -90, z = -56, r = 20, dy = 4, blend = 9 },
+		{ kind = "terrace", x = 36, z = -56, r = 20, dy = 5, blend = 9 },
+		-- shelves in the spider hall and the shrine
+		{ kind = "terrace", x = 44, z = -204, r = 18, dy = 4, blend = 8 },
+		{ kind = "terrace", x = 144, z = 172, r = 18, dy = 4, blend = 8 },
+		-- winding belts of moss: along the way through the cave and round the walls
+		{
+			kind = "paint",
+			points = { -286, 14, -262, 4, -236, -7, -206, 5, -176, -4, -146, 7, -112, -3 },
+			width = 11,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -104, 10, -88, 40, -60, 66, -28, 78, 4, 70, 14, 44 },
+			width = 19,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -100, -20, -76, -56, -40, -74, 6, -68, 34, -44 },
+			width = 16,
+			material = "LeafyGrass",
+		},
+		{ kind = "paint", points = { 10, 40, 22, 28, 48, 24, 74, 34, 82, 58 }, width = 14, material = "LeafyGrass" },
+		{
+			kind = "paint",
+			points = { -192, -112, -186, -146, -164, -176, -128, -172, -112, -146 },
+			width = 12,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -190, 150, -172, 178, -140, 184, -114, 160, -112, 130 },
+			width = 9,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { 96, -128, 88, -164, 104, -196, 136, -208, 168, -198, 176, -160 },
+			width = 12,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { -88, -204, -90, -246, -60, -280, -18, -290, 18, -264, 28, -222 },
+			width = 14,
+			material = "LeafyGrass",
+		},
+		{
+			kind = "paint",
+			points = { 36, 186, 28, 224, 48, 262, 90, 272, 134, 258, 148, 214, 128, 168 },
+			width = 16,
+			material = "LeafyGrass",
+		},
+		{ kind = "paint", points = { 60, 3, 92, -5, 126, 6, 158, -4, 188, 3 }, width = 9, material = "LeafyGrass" },
+		{ kind = "paint", points = { 192, 36, 224, 48, 262, 44, 282, 26 }, width = 12, material = "LeafyGrass" },
+		{ kind = "paint", points = { 192, -38, 226, -50, 262, -46, 284, -28 }, width = 12, material = "LeafyGrass" },
 	},
 }
 
