@@ -197,8 +197,8 @@ local function traces(env: Env.Env, out: { Build })
 			table.insert(out, b)
 		end
 	end
-	-- (2026-12-23: west of the hunting camp, off the larger graveyard)
-	local trail = Kit.build(ctx, "HerdTrail", "traces", 10, -705, 0)
+	-- (2026-12-23: from the hunting camp's west side to the slopes, off the larger graveyard)
+	local trail = Kit.build(ctx, "HerdTrail", "traces", 100, -700, 0)
 	local ground = function(lx: number, lz: number): number
 		return Kit.gy(ctx, trail, lx, lz)
 	end

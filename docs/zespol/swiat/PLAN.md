@@ -442,6 +442,8 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
 * Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
   `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
   na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
+  2026-12-23: powiększone 1,32 raza (`scale`), środek (−166, −702): yeti w kole 24, przy lodowej bramie Elita (Yeti) w
+  kole 18; górna półka wyrównana na 92 studach, odnoga drogi przesunięta na zachód od ścian. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end jaskinie-yeti) -->
 <!-- prepared: dolina-wilkow -->
 * Dolina Lodowych Wilków (`world_ice_wolf_valley_01`, (−470, 245) rot 90, obóz `frostpeak_valley`): nic nie zastępuje,

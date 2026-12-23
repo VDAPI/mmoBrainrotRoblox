@@ -32,7 +32,7 @@ local SITES: { [string]: Site } = {
 	-- Yeti Slopes
 	-- the yeti's den on the top bench (the Yeti Caves, Data/WorldModels yeti_caves: the model's origin, its gate of ice
 	-- west to the spur of the Grotto road)
-	yetiDen = { x = -168, z = -702, rot = 180 },
+	yetiDen = { x = -166, z = -702, rot = 180 },
 	avalanche = { x = -86, z = -560, rot = 160 }, -- the avalanche cone at the mouth of the gully
 	yetiBoulders = { x = -370, z = -520, rot = 30 }, -- heaps of throwing boulders on the middle bench
 	grottoMouth = { x = -300, z = -745, rot = 180 }, -- the Ice Grotto's mouth under icicle fangs
@@ -206,7 +206,7 @@ local data: Types.MapAreas = {
 		},
 		{ points = { 290, -560, 420, -540, 540, -522, 624, -500 }, width = 8, material = "Salt" },
 		-- the spur from the Grotto road to the Yeti Caves' gate of ice (Data/WorldModels yeti_caves), on the top bench
-		{ points = { -244, -656, -264, -694, -278, -714, -300, -718 }, width = 8, material = "Salt" },
+		{ points = { -266, -648, -268, -684, -271, -698, -281, -713, -300, -718 }, width = 8, material = "Salt" },
 		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
 		{ points = { 289, 442, 289, 556 }, width = 8, material = "Salt" },
 	},
@@ -269,7 +269,7 @@ local data: Types.MapAreas = {
 		at("howlRock", 16),
 		at("leopardLedge", 14),
 		at("iceWolfValley", 135), -- the ice wolf, the split glacier and the dens (Data/WorldModels ice_wolf_valley)
-		at("yetiDen", 96), -- the Yeti Caves' cliff, bowl and firs (Data/WorldModels yeti_caves)
+		at("yetiDen", 125), -- the Yeti Caves' cliff, bowl and firs (Data/WorldModels yeti_caves)
 		at("avalanche", 30),
 		at("yetiBoulders", 16),
 		at("harpyQueen", 34),

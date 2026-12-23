@@ -52,10 +52,10 @@ describe("World models: the Yeti Caves", function()
 	it("stand for the generated den, their gate at the end of its road spur", function()
 		local data = Areas.byMap.frostpeak
 		local site = assert(data.sites, "sites").yetiDen
-		expect(site.x == -168 and site.z == -702).toBe(true)
+		expect(site.x == -166 and site.z == -702).toBe(true)
 		local spur = false
 		for _, road in data.roads do
-			spur = spur or (road.points[1] == -244 and road.points[2] == -656)
+			spur = spur or (road.points[1] == -266 and road.points[2] == -648)
 		end
 		expect(spur).toBe(true)
 	end)

@@ -60,7 +60,7 @@ local flats: { Types.Flat } = {
 	site("entryCairn", 6, 10),
 	site("trapperCamp", 22, 16),
 	site("howlRock", 12, 12),
-	site("yetiDen", 18, 10),
+	site("yetiDen", 92, 14),
 	site("yetiBoulders", 12, 10),
 	site("climbersCamp", 14, 10),
 	site("thrones", 28, 18),

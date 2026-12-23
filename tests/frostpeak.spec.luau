@@ -1023,6 +1023,8 @@ describe("Frost Peaks: story places (S105)", function()
 		-- groups 3089 / -210 before)
 		-- (2026-12-23, bigger places: the Ice Wolves' Valley 1.5 times the size, the snow leopard's hideout in it: nodes -5610 / 3024,
 		-- groups 3734 / -530 before)
+		-- (2026-12-23, bigger places: the Yeti Caves 1.32 times the size, an Elite in them, their road spur off the walls: nodes -5610 / 3024,
+		-- groups 3680 / -628 before)
 		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5610, 3024, 3680, -628
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)

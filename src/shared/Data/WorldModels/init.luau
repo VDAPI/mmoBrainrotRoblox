@@ -1715,10 +1715,12 @@ table.insert(PLACEMENTS, {
 GEO.world_yeti_caves_01 = require("@self/Models/world_yeti_caves_01") :: any
 table.insert(PLACEMENTS, {
 	id = "yeti_caves",
+	-- 2026-12-23 (owner: no room in the places): the bowl large enough for the yeti and, by the gate of ice, an Elite
+	scale = 1.32,
 	model = "world_yeti_caves_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = -168, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
+	at = { x = -166, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
 	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
 	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
 	pads = { { x = 0, y = -30, rIn = 58, rOut = 72, h = 0, material = "Snow" } },
@@ -1729,9 +1731,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_slopes",
 		kind = "yeti",
-		plaza = { { 2, -35, 14 } },
+		plaza = { { 5, -35, 18.2 } },
 		gate = { -50, -44 },
 		door = { -76, -46 },
+		elite = { x = -27, y = -41, r = 13.8, variant = "elite" },
 	},
 })
 -- (end jaskinie-yeti)
