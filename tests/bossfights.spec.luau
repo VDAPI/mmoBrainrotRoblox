@@ -72,6 +72,20 @@ T.describe("Azgor: lava by health and the Chains (audit lochy 2026-12-15)", func
 		T.expect(AzgorFight.touch(late, 1, 15, w)).toBeNil()
 	end)
 
+	T.it("one fighter can run the three runes within the window, also at the start of phase 3", function()
+		local c = consts("azgor")
+		local chains = BossTuning.chains
+		T.expect(AzgorFight.runeRing(c.SAFE_START, chains.ringMax)).toBe(30)
+		T.expect(AzgorFight.runeRing(c.SAFE_END, chains.ringMax)).toBe(15)
+		-- the way from the first rune to the third: two chords less the runes' own radius
+		for _, ring in { chains.ring, chains.ringMax } do
+			local spots = AzgorFight.runeSpots(ring, 0)
+			local leg = math.sqrt((spots[1].x - spots[2].x) ^ 2 + (spots[1].z - spots[2].z) ^ 2)
+			local way = 2 * (leg - 2 * c.RUNE_SIZE) + c.RUNE_SIZE
+			T.expect({ ring, way <= 16 * chains.window }).toEqual({ ring, true })
+		end
+	end)
+
 	T.it("4 helpers at the boss's level; the texts name the Furnace and the Volcanic Blow", function()
 		for _, summon in Bosses.byId.azgor.summons do
 			T.expect({ summon.count, summon.level }).toEqual({ 4, 70 })

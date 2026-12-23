@@ -17,8 +17,18 @@ return table.freeze({
 	}),
 	-- audit lochy 2026-12-15 (Azgor's Chains, BossScripts/azgor, Logic/AzgorFight): three golden runes light up every
 	-- `every` s in phases 2-3 (not behind the shield) for `life` s; all three stood on within `window` s bind Azgor for
-	-- `seconds` s (stunned, his next inferno ring skipped) and the fighters' hits deal `damageTaken` x.
-	chains = table.freeze({ every = 30, life = 15, window = 6, seconds = 8, damageTaken = 1.25 }),
+	-- `seconds` s (stunned, his next inferno ring skipped) and the fighters' hits deal `damageTaken` x. The runes lie on a
+	-- circle of `ring` studs, in phase 3 on the rim of the safe circle but at most `ringMax` studs out (one fighter can
+	-- run all three within the window).
+	chains = table.freeze({
+		every = 30,
+		life = 15,
+		window = 6,
+		seconds = 8,
+		damageTaken = 1.25,
+		ring = 22,
+		ringMax = 30,
+	}),
 	-- FIX 2026-10-15 (owner): bosses outside the S87 schedule (the balance model counts only Data/Bosses.attacks).
 	-- `shield`: while the summoned helpers shield it, the boss stays at the centre but keeps casting this at a random
 	-- fighter every `every` seconds. `far`: no fighter within farRange for farAfter seconds (kiting) = this ranged

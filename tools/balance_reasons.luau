@@ -10807,6 +10807,10 @@ local M = {
 				session = "2026-12-15",
 				why = "audyt-lochy Azgor P3: the Chains (three golden runes, 6 s window, 8 s bound, +25 % damage taken, every 30 s for 15 s)",
 			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A1: the rune circle moved from the script (22) and gets a limit of 30 studs in phase 3 (45 before: ~140 studs of running in 6 s, impossible solo)",
+			},
 		},
 		["BossTuning:hazards.vaelgrath.flightBreath"] = {
 			{

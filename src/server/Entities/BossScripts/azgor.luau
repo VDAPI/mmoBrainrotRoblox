@@ -6,8 +6,8 @@
 --     wait on) after WARN seconds of warning (the lava pulses, the safe circle has a blue rim); the safe circle shrinks
 --     from SAFE_START to SAFE_END as Azgor's health falls from SHRINK_FROM to SHRINK_TO; standing on lava burns every
 --     TICK seconds,
---   * the Chains (phases 2 and 3, never behind the shield): three golden runes light up (in phase 3 on the rim of the
---     safe circle); every rune stood on within the window binds Azgor: he is stunned, takes more damage and skips his
+--   * the Chains (phases 2 and 3, never behind the shield): three golden runes light up (in phase 3 near the rim of
+--     the safe circle, never farther than BossTuning.chains.ringMax); every rune stood on within the window binds Azgor: he is stunned, takes more damage and skips his
 --     next inferno ring (Data/BossTuning.chains),
 --   * slag of a fallen helper: a grey patch where it fell that the lava does not burn for SLAG_SECONDS.
 
@@ -27,7 +27,6 @@ local SHRINK_TO = 0.05
 local WARN = 3
 local TICK = 1
 local RUNE_SIZE = 4
-local RUNE_RING = 22
 local SLAG_RADIUS = 6
 local SLAG_SECONDS = 10
 
@@ -190,7 +189,9 @@ end
 
 local function lightRunes(boss: any, now: number)
 	local st = state(boss)
-	local ring = if st.lava then math.max(6, safeRadius(boss) - 5) else RUNE_RING
+	local ring = if st.lava
+		then AzgorFight.runeRing(safeRadius(boss), BossTuning.chains.ringMax)
+		else BossTuning.chains.ring
 	local centre = boss.centre.Position
 	local parts = {}
 	for i, spot in AzgorFight.runeSpots(ring, boss.random:NextNumber() * math.pi * 2) do
