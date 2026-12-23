@@ -138,6 +138,8 @@ export type Boss = typeof(setmetatable(
 		furyPulses: number,
 		nextFury: number,
 		still: { [Player]: { at: Vector3, since: number } },
+		stillStep: number, -- the last tick of the standing clocks
+		splitUntil: number, -- the golden circle on the ground lands then (os.clock)
 		-- audit lochy 2026-12-15: channels cast and broken (Logic/BossFeats)
 		channels: number,
 		broken: number,
@@ -240,6 +242,8 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		furyPulses = 0,
 		nextFury = 0,
 		still = {},
+		stillStep = os.clock(),
+		splitUntil = 0,
 		channels = 0,
 		broken = 0,
 		taught = {},
@@ -884,6 +888,7 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 	end
 	local opts = teleOpts(attack)
 	if attack.mechanic == "split" then
+		self.splitUntil = os.clock() + attack.windup
 		self.services.announce("boss.mechanic.split.hint", nil)
 	end
 	local areas = {}
@@ -1089,11 +1094,16 @@ end
 
 -- Owner 2026-12-09 (Data/Bosses.STILL): a fighter who has stood within `radius` of one spot for `seconds` gets a
 -- circle under its feet (a big blow to dodge); then its clock starts again after the windup. Not the world boss.
+-- The clocks stop while the game itself asks to stand: a golden circle on the ground, a staggered, chained or fallen
+-- boss to beat (bossy.pomysly A3).
 stepStill = function(self: Boss, now: number)
 	if self.def.world then
 		return
 	end
 	local spec = Bosses.STILL
+	local dt = now - self.stillStep
+	self.stillStep = now
+	local paused = now < self.splitUntil or self.monster.model:GetAttribute("Staggered") == true
 	local fighters = self.services.fighters()
 	for player in self.still do
 		if not table.find(fighters, player) then
@@ -1109,6 +1119,8 @@ stepStill = function(self: Boss, now: number)
 		local flat = if entry then Vector3.new(p.X - entry.at.X, 0, p.Z - entry.at.Z).Magnitude else math.huge
 		if not entry or flat > spec.radius then
 			self.still[player] = { at = p, since = now }
+		elseif paused then
+			entry.since += dt
 		elseif now - entry.since >= spec.seconds then
 			self.still[player] = { at = p, since = now + spec.windup }
 			local attack = {
