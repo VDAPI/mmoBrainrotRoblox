@@ -9,7 +9,7 @@ hoard in blocks of clear ice, adventurers frozen mid-step, a crown of ice spikes
 Units: 1 = 1 stud. Origin = the middle of the fight = game (0, 0, -10). Blender (x, y, z) -> game (x, z, -y - 10).
 Everything repeated is one mesh placed many times (INST). The cave itself (collection TLO) is only for the renders.
 
-    python3 build.py [--ver v2] [--no-render] [--shots 1234] [--res 50] [--samples 28] [--cam x,y,z,tx,ty,tz,lens]
+    python3 build.py [--ver v3] [--no-render] [--shots 1234] [--res 50] [--samples 28] [--cam x,y,z,tx,ty,tz,lens]
 """
 import math
 import os
@@ -29,7 +29,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v2')
+VER = arg('--ver', 'v3')
 OUT = arg('--out', HERE)
 PRE = 'vaelgrath_'
 
@@ -48,15 +48,18 @@ PAL = {
     'zloto_ciemne': ('#7D5C26', 0.5, 0.25, 0, 1, 'Metal'),
     'stal': ('#8C99A4', 0.5, 0.25, 0, 1, 'Metal'),
     'zelazo': ('#2A2A2E', 0.6, 0.4, 0, 1, 'CorrodedMetal'),
-    'sylwetka': ('#D3DEE6', 0.9, 0, 0, 1, 'SmoothPlastic'),
+    'sylwetka': ('#A9B2B8', 0.9, 0, 0, 1, 'SmoothPlastic'),
+    'zbroja': ('#526476', 0.7, 0, 0, 1, 'Metal'),
+    'kolec': ('#52758C', 0.18, 0, 0, 1, 'Ice'),
+    'kolec_jasny': ('#92B6CC', 0.2, 0, 0, 1, 'Ice'),
     'lod_sciana': ('#5F7485', 0.7, 0, 0, 1, 'Ice'),
     'szczelina': ('#14202B', 0.95, 0, 0, 1, 'Slate'),
     'oko': ('#4FE6FF', 0.9, 0, 2.6, 1, 'Neon'),
     'platek': ('#DCE6EE', 0.7, 0, 0, 1, 'SmoothPlastic'),
     'tafla': ('#212D38', 0.95, 0, 0, 1, 'Ice'),
     'tafla_b': ('#273441', 0.95, 0, 0, 1, 'Ice'),
-    'pekniecie': ('#435661', 0.95, 0, 0, 1, 'Ice'),
-    'mokra': ('#2A2D31', 0.95, 0, 0, 1, 'Slate'),
+    'pekniecie': ('#34454F', 0.95, 0, 0, 1, 'Ice'),
+    'mokra': ('#22303E', 0.95, 0, 0, 1, 'Slate'),
     'ogien': ('#FF6A08', 0.9, 0, 0.9, 1, 'Neon'),
     'ogien_j': ('#FF9A2A', 0.9, 0, 1.3, 1, 'Neon'),
     # background only
@@ -377,7 +380,7 @@ UP = 5.0   # the skull is lifted over the jaw
 HEAD = Matrix.Translation((0, 3.5, 13)) @ Matrix.Diagonal((1.26, 1.0, 1.04, 1.0)) @ Matrix.Translation((0, 0, -13))
 
 
-SOCK = ((20.5, 116, 55.5 + UP), (11.2, 16, 7.8), (0, -34, 18))      # socket: centre, radii, rotation (skull space)
+SOCK = ((20.5, 116, 55.0 + UP), (11.4, 16, 5.8), (0, -36, 18))      # socket: centre, radii, rotation (skull space)
 
 
 def fang(p, L, r, lean=(0, 0), down=True, m='kiel'):
@@ -398,72 +401,84 @@ def skull_parts():
     global XF
     group('czaszka')
     z = UP
-    s = Sdf((-46, 88, 24 + z), (46, 150, 80 + z), 0.8)
+    s = Sdf((-46, 82, 24 + z), (46, 150, 84 + z), 0.8)
+
+    def Y(y):       # the muzzle, 15 % longer than in v2
+        return 126 - (126 - y) * 1.17
+
     # long wedge of the muzzle: flat on top, wide at the lips, rising to the brow
-    s.add(s.cone((0, 128, 50 + z), (0, 100, 39.5 + z), 13, 5.4, sq=(0.7, 1, 1)), 1)
-    s.add(s.cone((9, 103, 38 + z), (23, 127, 41 + z), 5.0, 6.4), 4)                       # lips
+    s.add(s.cone((0, 128, 50 + z), (0, Y(100), 38.5 + z), 13, 5.2, sq=(0.7, 1, 1)), 1)
+    s.add(s.cone((8, Y(103), 38 + z), (23, 127, 39.5 + z), 5.0, 6.4), 4)                       # lips
     s.add(s.ell((0, 137, 57 + z), (27, 12, 12)), 4)                                       # low, broad cranium
     s.add(s.path([((22, 125, 40 + z), 5), ((33, 131, 42 + z), 5), ((39, 142, 47 + z), 5)]), 3)     # cheek arch
     s.add(s.path([((36, 134, 44 + z), 3.4), ((33, 128, 54 + z), 3.4), ((31, 125, 63 + z), 3.6)]), 2.5)   # bar behind the eye
-    s.add(s.path([((3.0, 103, 45 + z), 1.8), ((7, 113, 54 + z), 3.0), ((18, 117.5, 65 + z), 3.8), ((32, 123, 72 + z), 3.4),
-                  ((41, 131, 78 + z), 0.6)]), 2.0)                                        # brow, sweeping up to a horn
+    s.add(s.path([((2.6, Y(103), 40.5 + z), 2.0), ((6.5, 110, 49 + z), 3.6), ((17, 113.5, 61 + z), 4.4), ((29, 121, 69.5 + z), 4.6),
+                  ((36, 130, 72 + z), 4.0)]), 1.6)                                        # brow: inner end low and hooded, running up into the horn
     s.add(s.path([((0, 117, 58 + z), 2.0), ((0, 127, 66 + z), 2.6), ((0, 140, 72 + z), 1.0)]), 2)  # crest
-    s.add(s.ell((5.4, 99, 42 + z), (4.2, 5.4, 3.2)), 1.6)                                 # nose bosses
+    s.add(s.cone((24, 135, 62 + z), (34, 132, 69.5 + z), 9, 7.6), 3)                      # bone stump under each horn
+    s.add(s.cone((0, 136, 65 + z), (0, 146, 69 + z), 7, 6.5), 3)                          # occiput, where the neck goes in
+    s.add(s.ell((5.4, Y(99), 42 + z), (4.2, 5.4, 3.2)), 1.6)                                 # nose bosses
     s.add(s.ell((20, 130, 55 + z), (15, 9, 14)), 2)                                       # solid bone behind the sockets
     s.cut(s.ell(SOCK[0], SOCK[1], SOCK[2]), 0.8)                                          # eye sockets: deep, blind, slanted
-    s.cut(s.ell((6.6, 94.6, 42.6 + z), (1.35, 5.5, 2.9), (0, 48, 16)), 0.7)                  # nostrils
+    s.cut(s.ell((6.6, Y(94.6), 42.6 + z), (1.2, 5.5, 2.7), (0, 48, 16)), 0.7)                  # nostrils
     s.cut(s.ell((0, 126, 29 + z), (17, 22, 9)), 2.5)                                      # palate
     M = Euler([math.radians(a) for a in SOCK[2]]).to_matrix().transposed()
+
+    NOST = Euler([math.radians(a) for a in (0, 48, 16)]).to_matrix().transposed()
 
     def socket(c):
         p = M @ (Vector((abs(c.x), c.y, c.z)) - Vector(SOCK[0]))
         yield sum((p[i] / (SOCK[1][i] * 1.05)) ** 2 for i in range(3)) < 1
+        q = NOST @ (Vector((abs(c.x), c.y, c.z)) - Vector((6.6, Y(94.6), 42.6 + z)))
+        yield (q.x / 1.45) ** 2 + (q.y / 5.7) ** 2 + (q.z / 2.95) ** 2 < 1
 
     s.mesh(3800, bone_paint(dark=socket))
     for sx in (-1, 1):
         for k, (x, y, L, r) in enumerate(((3.0, 97.8, 6, 1.4), (9.0, 100, 15, 2.6), (12.6, 106.5, 7, 1.6), (16, 112, 11, 2.1),
                                           (19.2, 117.5, 7, 1.7), (22.4, 123, 9, 1.8), (25, 128.5, 5, 1.4))):
-            fang((sx * x, y, 34.5 + z + (k > 2) * 0.4), L, r, (sx * 0.8, 1.2 if k != 1 else 2.4))
+            fang((sx * x, Y(y) + 1.0, 36.6 + z + (k > 2) * 0.3), L + 1.6, r, (sx * 0.8, 1.2 if k != 1 else 2.4))
 
     # one small sharp glint in each socket (Neon, its own object so the game can make it flare)
-    e = HEAD @ Vector((20.0, 119.5, 55.0 + z))
+    e = HEAD @ Vector((20.0, 117.5, 54.6 + z))
     XF_ = Matrix.Identity(4)
     group('oko', [((e.x, e.y, e.z), 0, (1, 1, 1)), ((-e.x, e.y, e.z), 180, (1, 1, 1))])
     XF = XF_
     with place(ry=-30):
-        hull('oko', [(-2.1, 0, 0), (2.1, 0, 0.2), (0.2, 0, 0.75), (-0.2, 0, -0.7), (0, -0.7, 0), (0, 0.7, 0)])
+        hull('oko', [(-3.3, 0, -0.1), (3.3, 0, 0.1), (0.9, 0, 0.42), (-0.9, 0, -0.42), (0, -0.5, 0), (0, 0.5, 0)])
     XF = HEAD
 
     group('rogi')
     for sx in (-1, 1):
-        c = spline([(25, 128, 61.5 + z, 6.8), (35.5, 120, 68 + z, 6.5), (43.5, 108, 63.5 + z, 5.8), (46.5, 95, 51 + z, 4.6),
-                    (45, 84, 38 + z, 3.0), (39, 76.5, 32 + z, 0.1)], 4)
+        c = spline([(35, 132, 70 + z, 6.8), (42.5, 126, 71.5 + z, 6.8), (47, 114, 65 + z, 6.2), (47, 100, 60 + z, 5.2),
+                    (46, 86, 61.5 + z, 3.6), (43.5, 75, 68.5 + z, 0.1)], 4)
+        ring = [Vector((sx * a, b, q + z)) for a, b, q in ((34.0, 133.0, 69.2), (37.2, 130.4, 71.0), (39.6, 128.4, 71.5), (41.4, 126.9, 71.5))]
+        tube('kosc', ring, [8.2, 9.9, 9.3, 7.0], n=9, up=(0, 0.3, 1))            # bone collar round the root
         rad = [p[3] * (1.12 if i % 2 else 0.94) for i, p in enumerate(c)]
         tube('rog', [(sx * p[0], p[1], p[2]) for p in c], rad, n=8, up=(0, 0.3, 1), tip=True,
-             mats=lambda i: 'rog' if i < 14 else 'kiel')
+             mats=lambda i: 'rog' if i < 15 else 'kiel')
         for (a, b, r) in (((33, 133, 48 + z), (52, 126, 50 + z), 3.4), ((35, 134, 40 + z), (50, 124, 37 + z), 2.6)):
             tube('rog', [(sx * a[0], a[1], a[2]), (sx * (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 + 1.5),
                          (sx * b[0], b[1], b[2])], [r, r * 0.7, 0], n=6, up=(0, 0, 1), tip=True)
 
     group('zuchwa')
     s = Sdf((-44, 74, 4), (44, 146, 46), 0.8)
-    s.add(s.path([((36, 138, 41), 4.5), ((33, 128, 28), 5.2), ((27, 112, 19.5), 4.4), ((19.5, 95, 17), 3.7),
+    s.add(s.path([((36, 138, 41), 4.5), ((35, 128, 26.5), 5.2), ((31, 112, 18.6), 4.6), ((22, 95, 16.8), 3.9),
                   ((9, 85.5, 16.6), 3.7), ((0, 82, 16.6), 3.6)], 3), 1)
-    s.add(s.path([((0, 80.5, 13), 1.9), ((8, 83, 12.6), 1.9), ((18, 92, 12.6), 1.8), ((26, 106, 13.6), 1.6)], 2), 1.6)
+    s.add(s.path([((0, 80.5, 13), 1.9), ((8, 83, 12.6), 1.9), ((20.5, 92, 12.4), 1.8), ((29.5, 106, 13.2), 1.6)], 2), 1.6)
     s.add(s.path([((8, 83.5, 13), 2.2), ((9.5, 79.8, 8.5), 0.5)]), 1.5)      # chin horns
     s.add(s.ell((13.5, 85.5, 19), (3.6, 3.6, 3.4)), 2)
     s.mesh(2100, bone_paint(0.72))
     for sx in (-1, 1):
-        for (x, y, zz, L, r) in ((4.2, 82.2, 20, 6, 1.5), (13.4, 84.6, 20.5, 13.5, 2.5), (18.4, 91.5, 20, 6, 1.6), (22, 98, 20.6, 8.5, 1.9),
-                                 (25.2, 105, 21.6, 6, 1.6), (28.6, 112.6, 23.6, 7, 1.6)):
+        for (x, y, zz, L, r) in ((4.2, 82.2, 20, 6, 1.5), (13.4, 84.6, 20.5, 13.5, 2.5), (20.2, 91.5, 20, 6, 1.6), (24.6, 98, 20.4, 8.5, 1.9),
+                                 (28.4, 105, 21.0, 6, 1.6), (31.6, 112.6, 22.6, 7, 1.6)):
             fang((sx * x, y, zz), L, r, (sx * 0.8, 0.5), down=False)
 
 
 def ceil_h(x, y):
-    """The proposed vault (arena h 66, apse h 82) without noise."""
+    """The proposed vault (arena dome h 66, apse `flat` h 92, falling only by its walls) without noise."""
     a = 66 * (1 - 0.4 * min(1.2, (x * x + y * y) / 118 ** 2))
-    d = (x * x + (y - 98) ** 2) / 64 ** 2
-    return max(a, 90 * (1 - 0.34 * d) if d < 1.1 else 0)
+    d = (x * x + (y - 94) ** 2) / 71 ** 2
+    return max(a, 92 * (1 - 0.3 * d ** 4) if d < 1.1 else 0)
 
 
 RIB_Y = (-57.0, -35.5, -14.0, 7.5, 29.0)
@@ -474,8 +489,8 @@ def spine():
     """Vertebrae every 10.75 (a rib on every second one), then the neck: west of the hole, down into the back of the skull."""
     inst = [((0, -67.75 + 10.75 * i, ceil_h(0, -67.75 + 10.75 * i) * 1.0 - 2.5), 0, (1, 0.9, 1)) for i in range(9)]
     x, y, z = inst[-1][0]
-    P = [Vector(p) for p in spline([(x, y, z), (-1, y + 12, 58), (-11, 41, 58.5), (-21, 55, 63), (-27.5, 71, 71), (-28.5, 89, 78), (-25, 106, 82),
-                                    (-15.5, 122, 83), (-5, 135, 81), (0, 146, 75)], 12)]
+    P = [Vector(p) for p in spline([(x, y, z), (-5, y + 12, 57.5), (-16, 44, 60), (-26.5, 60, 64.5), (-31.5, 79, 68.5), (-29, 98, 72),
+                                    (-20, 115, 76.8), (-9, 131, 82), (0, 143, 77)], 12)]
     run, step = 0.0, 9.4
     pts = []
     for a, b in zip(P, P[1:]):
@@ -484,8 +499,8 @@ def spine():
             run -= step
             pts.append((b.copy(), (b - a).normalized()))
     for i, (p, d) in enumerate(pts):
-        k = 0.92 - 0.012 * i
-        inst.append((tuple(p), (math.degrees(math.asin(d.z)), 0, math.degrees(math.atan2(d.y, d.x)) - 90), (k * (0.72 if i > 1 else 0.9), k * 0.86, k * 0.8)))
+        k = 0.92
+        inst.append((tuple(p), (math.degrees(math.asin(d.z)), 0, math.degrees(math.atan2(d.y, d.x)) - 90), (k * (0.8 if i > 1 else 0.9), k * 0.86, k * 0.8)))
     group('kreg', inst)
     # one vertebra, seen from below: a spool with a keel and two wings
     with place((0, 0, 0)):
@@ -612,7 +627,7 @@ def polar(r, deg, s=1.0, turn=0.0):
 
 def hoard():
     # front of every block = local -Y, turned to the middle of the hall
-    group('skarb_a', [polar(91, 24.6, s=1.08), polar(91, 155.4, s=1.08), polar(92, 194.6, s=0.95), polar(92, -28.6, s=0.95)])
+    group('skarb_a', [polar(91, 11.5, s=1.08), polar(91, 155.4, s=1.08), polar(92, 194.6, s=0.95), polar(92, -28.6, s=0.95)])
     ice_block(17, 12, 12.5, 41)
     gold_heap((0, 0.3, 0.6), (7.2, 4.6, 3.1), 42, 9)
     chest((-3.4, -2.0, 2.2), 14, 1.15)
@@ -637,7 +652,7 @@ def hoard():
     shield((-2.0, -2.4, 1.9), 1.7, (68, 0, -18), 'stal', 'zloto')
 
 
-def person(pose):
+def person(pose, armour=True):
     """Dark silhouettes; feet at z 0, ~6.4 studs, facing local -Y."""
     m = 'sylwetka'
     J = {
@@ -651,14 +666,17 @@ def person(pose):
                     ra=((0.9, 0, 5.2), (1.5, -0.7, 4.4), (1.7, -1.5, 4.9)), ll=((-0.4, 0, 3.1), (-0.5, -0.4, 1.5), (-0.5, 0, 0.0)),
                     rl=((0.4, 0, 3.1), (0.6, 0.4, 1.6), (0.7, 1.0, 0.0))),
     }[pose]
-    limb(m, J['hip'], J['chest'], 0.75, 1.0, 6)
+    s = 'zbroja'
+    limb(s if armour else m, J['hip'], J['chest'], 0.75, 1.0, 6)
     rock(m, J['head'], (0.62, 0.68, 0.78), 3, 9)
     for k, (r1, r2, r3) in (('la', (0.42, 0.34, 0.26)), ('ra', (0.42, 0.34, 0.26)), ('ll', (0.55, 0.42, 0.3)), ('rl', (0.55, 0.42, 0.3))):
         a, b, c = J[k]
         limb(m, a, b, r1, r2, 5)
-        limb(m, b, c, r2, r3, 5)
+        limb(s if armour else m, b, c, r2 * (1.15 if armour else 1), r3, 5)      # vambraces and greaves
+        if armour and k[1] == 'a':
+            rock(s, (a[0] * 1.12, a[1], a[2] + 0.16), (0.62, 0.62, 0.48), 5, 8)
     c = J['chest']
-    hull(m, [(c[0] + sx * 1.15, c[1] + 0.6, c[2] + 0.3) for sx in (-1, 1)] +          # cloak blown back
+    hull(m if armour else s, [(c[0] + sx * 1.15, c[1] + 0.6, c[2] + 0.3) for sx in (-1, 1)] +          # cloak blown back
          [(sx * 1.5 + 0.4, J['hip'][1] + 2.0, 0.9) for sx in (-1, 1)] + [(c[0], c[1] + 0.95, c[2] + 0.1), (0.5, J['hip'][1] + 1.6, 0.7)])
     return J
 
@@ -681,12 +699,12 @@ def heroes():
     group('smialek_b', [polar(86, 133, turn=8)])
     block(62)
     with place((0.4, 0.2, 4.9), rz=-20, s=1.95):
-        person('mag')
+        person('mag', False)
         limb('sylwetka', (1.75, -1.6, 0.0), (1.7, -1.4, 7.6), 0.13, 0.13, 5)
         rock('sylwetka', (1.7, -1.4, 7.9), (0.42, 0.42, 0.55), 8, 8)
 
     # W24's secret: the order's knight, a petal and a thorn on the shield, the spear broken
-    group('smialek_zakon', [polar(86, 12, turn=-10)])
+    group('smialek_zakon', [polar(86, 25.5, turn=-10)])
     block(63)
     with place((0, 0.3, 4.9), s=2.0):
         person('tarcza')
@@ -735,11 +753,11 @@ def ice_crown():
     group('kolce_a', A)
     for k, (x, y, h, r, lx, ly) in enumerate(((0, 0, 27, 3.0, 1.5, 0), (-4.4, 0.6, 18, 2.4, -3, 1), (4.2, 1.2, 20, 2.5, 4, 1), (-7.6, -0.8, 10, 1.9, -4, -1),
                                               (7.6, -0.4, 11.5, 2.0, 4.5, -1), (1.8, -3.0, 9, 1.8, 0.5, -2.0), (-2.6, -3.2, 6.5, 1.5, -1, -2))):
-        spike('lod_jasny' if k in (0, 4, 6) else 'lod', (x, y, 0), h, r, (lx, ly), 6 if k < 3 else 5, 300 + k)
+        spike('kolec_jasny' if k in (0, 4, 6) else 'kolec', (x, y, 0), h, r, (lx, ly), 6 if k < 3 else 5, 300 + k)
     group('kolce_b', B)
     for k, (x, y, h, r, lx, ly) in enumerate(((0, 0, 10, 1.8, 1, -1), (-3, 0.6, 6.5, 1.5, -2, 0), (2.8, 0.4, 7.5, 1.6, 2.2, 0), (5.4, -0.4, 4, 1.3, 2, -1),
                                               (-5.2, -0.6, 3.6, 1.2, -1.6, -1))):
-        spike('lod', (x, y, 0), h, r, (lx, ly), 5, 330 + k)
+        spike('kolec', (x, y, 0), h, r, (lx, ly), 5, 330 + k)
 
 
 def cascade():
@@ -839,7 +857,7 @@ def ice_grip():
         rock('lod', c, s, 500 + k, 16)
     rr = random.Random(77)
     for sx in (-1, 1):
-        for (x, y, zz, L) in ((10, 107.4, 54, 4), (28, 115.4, 62, 4), (31, 121, 36, 9), (35.5, 125, 37.5, 13),
+        for (x, y, zz, L) in ((31, 121, 36, 9), (35.5, 125, 37.5, 13),
                               (38, 130, 39, 8), (5.0, 101.5, 36.5, 3)):
             limb('lod', (sx * x, y, zz + z + 0.8), (sx * x, y, zz + z - L * rr.uniform(0.7, 1.15)), 0.8, 0.04, 5)
     XF = Matrix.Identity(4)
@@ -988,7 +1006,7 @@ def material(name):
     if emit:
         neon(m, c, emit)
     elif '--no-render' not in argv:
-        ambient(m, c, occ=name not in ('sylwetka', 'platek', 'stal', 'zloto', 'zloto_ciemne'))     # AO would count the clear ice round them
+        ambient(m, c, occ=name not in ('sylwetka', 'platek', 'stal', 'zloto', 'zloto_ciemne', 'zbroja'))     # AO would count the clear ice round them
     return m
 
 
@@ -1039,7 +1057,7 @@ def wall_r(deg):
     """Distance from the origin to the wall: the arena circle, the apse in the north, the niche in the south."""
     a = math.radians(deg)
     r = 117.0
-    for (cx, cy, q) in ((0, 98, 63), (0, -82, 20)):
+    for (cx, cy, q) in ((0, 94, 70), (0, -82, 20)):
         dx, dy = math.cos(a), math.sin(a)
         b = dx * cx + dy * cy
         disc = b * b - (cx * cx + cy * cy - q * q)
@@ -1215,7 +1233,7 @@ def beam_and_snow(coll):
     nt.links.new(tr.outputs[0], mix.inputs[1])
     nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs[0])
-    for r1, r2 in ((8, 13), (5.5, 9), (3, 5)):
+    for r1, r2 in ((8, 8.5), (5.5, 6), (3, 3.5)):
         V = [((r1 if z > 50 else r2) * math.cos(2 * math.pi * i / 32), 100 - (0 if z > 50 else 3) + (r1 if z > 50 else r2) * math.sin(2 * math.pi * i / 32), z)
              for z in (96, 17) for i in range(32)]
         o = bg_mesh('t_blask', V, [(i, (i + 1) % 32, (i + 1) % 32 + 32, i + 32) for i in range(32)], m, coll)
@@ -1253,7 +1271,7 @@ def lights(coll):
 
     # exactly the ten lamps the game gets; everything else is ambient() and Neon
     for x, y in BRAZ:
-        pt((x, y, 8.6), 5000, '#FF9A4A', 1.0, spec=0)
+        pt((x, y, 8.6), 14000, '#FFB870', 2.2, spec=0)
     pt((0, 100, 96), 420000, '#C2F0EC', 5, 'SPOT', (0, 93, 18), 34)       # the aurora through the hole
     pt((0, 118, 32), 9000, '#4FC8D8', 3)                                  # inside the mouth, behind the teeth
     for sx in (-1, 1):
@@ -1274,7 +1292,7 @@ def render_all(tlo):
     sc.cycles.diffuse_bounces = 1
     sc.cycles.transparent_max_bounces = 14
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 2
+    sc.render.threads = int(arg('--threads', '4'))
     sc.render.resolution_x, sc.render.resolution_y = 1280, 720
     sc.render.resolution_percentage = int(arg('--res', '100'))
     sc.view_settings.view_transform = 'AgX'
@@ -1298,7 +1316,7 @@ def render_all(tlo):
     for i, (fig, loc, tg, lens) in enumerate(shots, 1):
         if str(i) not in only:
             continue
-        obs = figures(tlo, fig) if fig != 'none' else []
+        obs = figures(tlo, fig) if not fig.startswith('none') else []
         cam.location = loc
         cam.rotation_euler = (Vector(tg) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         cam.data.lens = lens
