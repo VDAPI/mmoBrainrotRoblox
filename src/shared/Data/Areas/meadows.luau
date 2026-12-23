@@ -143,7 +143,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
 		-- prepared: wolf_den
-		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 78 },
+		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 117 },
 		-- prepared: bear_ravine
 		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire

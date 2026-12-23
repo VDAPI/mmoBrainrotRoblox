@@ -515,7 +515,7 @@ local PLACEMENTS: { Placement } = {
 		rot = 60, -- the gate and its traps west towards the road from the Wolf Hills (591, -455)
 		ground = { samples = { { 0, -15 }, { -40, 0 }, { 40, 0 }, { 0, -45 }, { 0, 30 } }, sink = 0.3 },
 		pads = { { x = 0, y = -5, rIn = 48, rOut = 56, h = 0.2, material = "Ground" } },
-		clear = 76,
+		clear = 84,
 		persistent = false,
 		replacesBuilds = { "GoblinCamp", "GoblinLoot", "Ground_hoard_meadows_goblincamp_1" },
 		sites = { "goblinCamp" },
@@ -1383,6 +1383,15 @@ GEO.world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any
 -- trail through it give way (Logic/MeadowsGen).
 table.insert(PLACEMENTS, {
 	id = "wolf_den",
+	-- 2026-12-23 (owner: no room in the places): the pack in the bowl's gate, the Elite under the Howling Rock
+	scale = 1.5,
+	fill = {
+		-- a hollow high in the rocks a jump does not lead out of at this size (world_audit TRAP): filled up
+		{ kind = "box", x = { -24, -12 }, y = { 27, 33 }, z = { 1, 9.4 } },
+		-- wedges before the landings of the ramp's bends, too high a step at this size
+		{ kind = "ramp", x = { 38.4, 47 }, y = { 13.2, 17.6 }, z = { 11.2, 13.5 }, base = 10, yaw = 42.3 },
+		{ kind = "ramp", x = { 24.2, 32.9 }, y = { 20.2, 23.7 }, z = { 17.5, 19.4 }, base = 16, yaw = 79 },
+	},
 	model = "world_wolf_den_01",
 	map = "meadows",
 	role = "camp",
@@ -1398,9 +1407,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "meadows_wolfhills",
 		kind = "wolf",
-		plaza = { { 0, -20, 16 } },
+		plaza = { { 0, -38, 12.8 } },
 		gate = { 0, -49 },
 		door = { 0, -66 },
+		elite = { x = -5, y = -9, r = 16.5, variant = "elite" },
 	},
 })
 -- (end wilcze-legowisko)

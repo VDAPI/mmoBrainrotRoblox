@@ -61,7 +61,7 @@ local flats: { Flat } = {
 	site("hunterCamp", 15, 14),
 	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
 	-- prepared: wolf_den
-	site("wolfTor", 66, 24, 14), -- the Wolves' Lair (Data/WorldModels wolf_den): the knoll's top cut, its tor stands there
+	site("wolfTor", 98, 34, 14), -- the Wolves' Lair (Data/WorldModels wolf_den): the knoll's top cut, its tor stands there
 	-- prepared: bear_ravine
 	{ x = 590, z = 284, r = 10, blend = 12 }, -- the ravine's respawn point, out before the Bears' Ravine (bear_ravine)
 	-- prepared: toad_mire

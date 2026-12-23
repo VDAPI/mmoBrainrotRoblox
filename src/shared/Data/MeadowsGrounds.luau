@@ -45,7 +45,7 @@ local GROUNDS: { [string]: Ground } = {
 		groups = 10,
 		sizes = BIG,
 		-- one of the three packs is at home, on the lair's trodden bowl (Data/WorldModels wolf_den: its plaza)
-		camp = { kind = "wolf", sizes = PACK, at = "wolfTor", dx = 0, dz = -20 },
+		camp = { kind = "wolf", sizes = PACK, at = "wolfTor", dx = 0, dz = -57 },
 		packs = { kind = "wolf", sizes = PACK, count = 2 },
 	},
 	meadows_toadmire = {
