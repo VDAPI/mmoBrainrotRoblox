@@ -1,0 +1,35 @@
+{
+ "runda": "postac-R08",
+ "oceny": [
+  {
+   "rzecz": "postac.swiatlo_latarnia",
+   "wersja": "v5",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.swiatlo_swiece",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.swiatlo_ogniki",
+   "wersja": "v5",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.swiatlo_now",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.swiatlo_sfera",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  }
+ ]
+}

@@ -84,3 +84,12 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 - R05 (2026-12-17): Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym w kodzie (`outfit_b_<id>`); paczka
   /mnt/project-files/zespol/postac/do_wgrania/postac-R05/ (`LISTA.md`, import po jednym stroju). Poprawki Studio
   (tylko dane): Neon Maga Szronu #4FB6FF 0,11, maska Arcymaga chowa włosy.
+
+## Decyzje właściciela 2026-12-23
+- R06–R09 i okno garderoby (R07): wszystko 100, wchodzi do gry.
+- Nowe, dopracowane stroje B są rzadsze i droższe (1200–1800 Odłamków, także dotychczasowe po 400).
+- Ze starych zostaje 12 wybranych przez producenta, przerobionych na ciało B jako tańsze (400–600): `outfit_warrior_bannerlord`,
+  `outfit_cleric_inquisitor`, `outfit_cleric_dawnguard`, `outfit_hunter_wolfpelt`, `outfit_mage_warlock`,
+  `outfit_mage_autumn`, `outfit_lc_wizard_star`, `outfit_lc_shade_night`, `outfit_lc_tailcoat_count`,
+  `outfit_lc_nightlord_black`, `outfit_lc_wanderer_indigo`, `outfit_lc_rose_starry`. Reszta znika dopiero, gdy te są gotowe.
+- Zwierzaki: nowe lepsze niż stare. Zbroje i rzędy wierzchowców: zrobić coś lepszego (karty STARE-R01 bez ocen).
