@@ -1,0 +1,99 @@
+{
+ "id": "animacje-R21",
+ "tytul": "Mróz, nawałnica, nagonka i zapłon",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "deepFreeze",
+   "dzial": "Mag",
+   "tytul": "Głęboki Mróz",
+   "opis": "A: dłoń zatrzaskuje się nad bronią jak lodowe wieko, a mag sztywnieje jak sopel. B: zdmuchuje szron z dłoni i zastyga na jednej nodze.",
+   "zmiana": "Poza po trafieniu zamiera, jak zamrożony cel. Dotąd mag był skulony, z odwróconym kijem.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "tempest",
+   "dzial": "Mag",
+   "tytul": "Nawałnica",
+   "opis": "A: łapie piorun, burza podrywa go w powietrze, a potem ściąga grom na ziemię. B: jak zawodnik sumo unosi nogę wysoko i spada całym ciężarem w szeroki przysiad.",
+   "zmiana": "Ruch jest wielki, jak przystało na umiejętność z 60. poziomu.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "drive",
+   "dzial": "Łowca",
+   "tytul": "Nagonka",
+   "opis": "A: strzela w bocznym wypadzie, a potem wolną ręką przegania stado z prawej na lewą. B: strzela na jednej nodze, tupie i zamyka ręce jak krąg naganiaczy.",
+   "zmiana": "Po strzale widać zaganianie wrogów do środka. Dotąd był tylko strzał w niebo.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ]
+   ]
+  },
+  {
+   "id": "guardianAngel",
+   "dzial": "Kapłan",
+   "tytul": "Anioł Stróż",
+   "opis": "A: wybija się i jednym zamachem ramion opada miękko wokół drużyny. B: staje w długim wypadzie, a ręka kładzie się nad sojusznikiem jak dach.",
+   "zmiana": "Zniknęły złożone dłonie i ręce rozłożone na boki. Widać osłanianie.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  },
+  {
+   "id": "combustion",
+   "dzial": "Mag",
+   "tytul": "Zapłon",
+   "opis": "A: sięga dłonią do ognia na celu, szarpie go w pięści i otwiera dłoń: wybuch. B: przytyka broń jak lont, osłania twarz i kuli się przed wybuchem.",
+   "zmiana": "Gest mówi „zapal to, co już płonie”, a nie „rzucam kolejny pocisk”.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

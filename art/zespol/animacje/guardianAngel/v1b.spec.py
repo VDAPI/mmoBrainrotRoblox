@@ -21,8 +21,25 @@ def k(t, name, lift, pitch, roll, waist, look, arm, off, palm, r, l, turn=(-20, 
 R, L = (1.25, -1.95, -0.40), (-1.20, -1.95, 0.12)
 
 
+def flat(keys, hits, fingers=(1, 0.05, -0.25)):
+    """The roof's hand: at the keys `hits` the left palm faces down and the fingers point out past the head."""
+    kin, want, down = krag.kin, krag.unit(fingers), (0, -1, 0)
+    for t, _, _, sp in keys:
+        if t in hits:
+            pose = sp["pose"]
+
+            def cost(w):
+                m = kin.worlds(dict(pose, lWrist=w))["lWrist"]
+                return 2 * kin.d2(kin.ap(m, (0, -1, 0), 0), want) + kin.d2(kin.ap(m, (1, 0, 0), 0), down) + 1e-5 * kin.d2(w, (0, 0, 0))
+
+            pose["lWrist"], _ = kin.descend(cost, list(pose["lWrist"]), krag.LIM[4:])
+            m = kin.worlds(pose)["lWrist"]
+            print(f"  {t} left hand", pose["lWrist"], "fingers", kin.fmt(kin.ap(m, (0, -1, 0), 0)), "palm", kin.fmt(kin.ap(m, (1, 0, 0), 0)))
+    return keys
+
+
 def keys(arms):
-    return krag.solve([
+    return flat(krag.solve([
         k(0.04, "the knees give", -0.08, -1, 1, (-2, 3, 1), (-1, 0), arms[7], (-1.15, -0.14, 0.12), (1, 0, 0),
           (0.36, -1.95, 0.0), (-0.42, -1.88, 0.02), turn=(-6, 8), flat="r"),
         k(0.09, "the weight goes to the left leg", -0.2, -3, 4, (-5, 8, 4), (-3, 0), arms[0], (-1.5, -0.1, 0.35), (1, 0, 0),
@@ -39,7 +56,7 @@ def keys(arms):
           (-0.75, 2.5, -0.75), (0.5, -0.6, 0.4), (0.95, -1.65, -0.22), L, flat="l"),
         k(0.94, "stands, the arms fall", -0.03, -1, 0, (-3, 0, 0), (0, 0), arms[6],
           (-1.4, 0.3, -0.4), (1, 0, 0.2), (0.4, -1.95, 0), (-0.45, -1.95, 0.05), flat="rl"),
-    ])
+    ]), (0.45, 0.60))
 
 
 KEYS = keys([
@@ -57,8 +74,8 @@ VARIANTS = [{"weapon": "smash", "keys": keys([
     ((1.1, 0.0, -1.0), (0, -20), 0),
     ((1.9, 0.0, -0.75), (0, -50), -12),
     ((2.35, 0.05, -0.5), (0, -75), -38),
-    ((2.3, 0.0, -0.7), (0, -75), -46),
-    ((2.0, 0.1, -0.7), (0, -65), -30),
+    ((2.3, 0.05, -0.65), (0, -75), -18),
+    ((2.0, 0.1, -0.7), (0, -65), -28),
     ((1.35, -0.1, -0.55), (0, -35), 0),
     ((1.15, -0.12, -0.3), (0, -15), 0),
 ])}]
