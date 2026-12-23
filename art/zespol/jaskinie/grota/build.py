@@ -265,7 +265,7 @@ def icicles(v):
     q = random.Random(40 + v); W, n, L = ((8.4, 14, 17), (5.6, 8, 13))[v]; F = Field((-W * 1.6, -W * 1.5, -L * 1.15 - 3), (W * 1.6, W * 1.5, 6), .42, v + 4)
     F.ball('ice', (0, 0, 3), (W * 1.42, W * 1.25, 3.7), 1, warp=.9, size=5); F.ball('ice', (W * .45, W * .2, .6), (W * .6, W * .55, 3.4), 1.6); F.ball('ice', (-W * .4, -W * .15, 0), (W * .5, W * .5, 3.2), 1.6)
     for k in range(n):
-        a = k * 2.4; d = W * .82 * math.sqrt((k + .3) / n); l = L * (1 - (d / W) ** 1.2 * .7) * q.uniform(.4, 1.1); d *= .9; x, y = math.cos(a) * d, math.sin(a) * d * .85; p = (x, y, min(z for z, v in zip(F.ax[2], F.D[int((x - F.lo[0]) / F.h), int((y - F.lo[1]) / F.h)]) if v < 0) + .7); r = .5 + l * .085; F.tube('ice', [p, (p[0], p[1], p[2] - 2 - l * .15)], [r * 1.6, r * .85], 1.3); F.hang.append((p, l + 1.4, r, (q.uniform(-.3, .3), q.uniform(-.3, .3))))
+        a = k * 2.4; d = W * .82 * math.sqrt((k + .3) / n); l = L * (1 - (d / W) ** 1.2 * .7) * q.uniform(.4, 1.1); d *= .62; x, y = math.cos(a) * d, math.sin(a) * d * .85; p = (x, y, min(z for z, v in zip(F.ax[2], F.D[int((x - F.lo[0]) / F.h), int((y - F.lo[1]) / F.h)]) if v < 0) + 1.3); r = .5 + l * .085; F.tube('ice', [p, (p[0], p[1], p[2] - 2 - l * .15)], [r * 1.6, r * .85], 1.3); F.hang.append((p, l + 2, r, (q.uniform(-.3, .3), q.uniform(-.3, .3))))
     body(F, (330, 210)[v], lambda x, y, z: z < 4.4)
 
 
