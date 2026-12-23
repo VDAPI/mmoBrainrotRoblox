@@ -7,8 +7,9 @@
 --     from SAFE_START to SAFE_END as Azgor's health falls from SHRINK_FROM to SHRINK_TO; standing on lava burns every
 --     TICK seconds,
 --   * the Chains (phases 2 and 3, never behind the shield): three golden runes light up (in phase 3 near the rim of
---     the safe circle, never farther than BossTuning.chains.ringMax); every rune stood on within the window binds Azgor: he is stunned, takes more damage and skips his
---     next inferno ring (Data/BossTuning.chains),
+--     the safe circle, never farther than BossTuning.chains.ringMax); every rune stood on within the window binds
+--     Azgor: he is stunned, takes more damage and skips his next inferno ring (Data/BossTuning.chains), and his lava
+--     is out until the Chains end (then it warns again for WARN seconds),
 --   * slag of a fallen helper: a grey patch where it fell that the lava does not burn for SLAG_SECONDS.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +32,7 @@ local SLAG_RADIUS = 6
 local SLAG_SECONDS = 10
 
 local LAVA = "#E8541A"
+local COLD_LAVA = "#2E2420" -- the lava while Azgor is bound
 local BASALT = "#3A2A22"
 local SAFE_RIM = "#6FC8FF" -- blue rim = a safe place (the telegraph colours)
 local GOLD = "#E8C25A" -- gold = stand together
@@ -108,6 +110,15 @@ local function stepLava(boss: any, now: number)
 	local radius = safeRadius(boss)
 	resize(lava.safe, radius)
 	resize(lava.rim, radius + 1.2)
+	if st.bound then
+		-- bossy.pomysly B1: a bound Azgor's lava goes out; it warns again before it burns
+		lava.lava.Color = Color3.fromHex(COLD_LAVA)
+		lava.lava.Transparency = 0.3
+		lava.burnsFrom = now + WARN
+		lava.nextTick = lava.burnsFrom
+		return
+	end
+	lava.lava.Color = Color3.fromHex(LAVA)
 	if now < lava.burnsFrom then
 		-- the warning: the lava pulses before it burns
 		lava.lava.Transparency = 0.35 + 0.3 * math.abs(math.sin(now * 5))
