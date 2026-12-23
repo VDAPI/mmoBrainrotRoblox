@@ -942,7 +942,7 @@ function Gardens.all(city: any, ground: Ground): { Build }
 			table.insert(out, b)
 		end
 		for _, m in models do
-			table.insert(out, m)
+			table.insert(out, m :: any)
 		end
 	end
 	return out
