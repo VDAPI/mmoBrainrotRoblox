@@ -7,4 +7,4 @@ Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
   city_wall_04.glb                 odcinek muru z przyporą, bluszczem i pochodnią od strony miasta
 
 Do czasu importu stoi dotychczasowy mur (city_wall_02).
-Stacja Wozów (R15) i Plac Próby (R16) mają osobne listy.
+Plac Próby (R16) ma osobną listę: CO-WGRAC-miasto-R16.txt.

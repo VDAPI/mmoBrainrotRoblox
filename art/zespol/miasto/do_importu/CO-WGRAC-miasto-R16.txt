@@ -7,4 +7,3 @@ Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
                                    zachód od Dziedzińca Żelaznej Przysięgi, brama na wschód, dojście do Rycerskiej
 
 Do czasu importu: w tym miejscu jest pusty wyrównany plac z dojściem, bez niewidzialnych kolizji.
-Stacja Wozów (R15) ma osobną listę: CO-WGRAC-miasto-R15.txt.
