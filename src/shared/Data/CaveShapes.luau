@@ -398,13 +398,14 @@ byMap.duskwood_den = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 12, scale = 22 },
 	ceiling = { amp = 2.5, scale = 18 },
-	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Mud", moss = "LeafyGrass" },
+	-- jaskinie R02: bare earth between slate walls; no noise moss (square patches), grass only in the painted belts
+	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Mud" },
 	rooms = {
 		room({ role = "entrance", decor = "den", flat = true }),
-		room({ role = "feeding", decor = "den", dy = -2 }),
-		room({ role = "bearden", decor = "den", h = 32 }),
+		room({ role = "feeding", decor = "den", dy = -2, h = 31 }),
+		room({ role = "bearden", decor = "den", h = 37 }),
 		room({ role = "moon", decor = "den", dy = 6, h = 46 }),
-		room({ role = "wetden", decor = "moss", dy = -4, h = 20 }),
+		room({ role = "wetden", decor = "moss", dy = -4, h = 23 }),
 	},
 	tunnelH = 16,
 	wiggle = 8,
@@ -416,12 +417,42 @@ byMap.duskwood_den = {
 		-- the Great Den: the oak's taproot down to the floor by the north wall, the terrace by the north-east wall
 		{ kind = "pillar", x = 20, z = -52, r = 4.5 },
 		{ kind = "terrace", x = 70, z = -44, r = 13, dy = 4, blend = 6 },
-		-- the Moon Chamber: the hole in the vault
-		{ kind = "skyhole", x = 134, z = -70, r = 9 },
+		-- the Moon Chamber: the hole in the vault, over the moonstone in the alcove opposite the way in (the floor of the
+		-- fight stays free)
+		{ kind = "skyhole", x = 181, z = -98, r = 12 },
 		-- the Wet Den: the spring pool in a niche behind the south wall
-		{ kind = "niche", x = -112, z = 118, r = 12, h = 14, dy = -4 },
-		{ kind = "pool", x = -112, z = 120, r = 8, level = -4.6, depth = 1.4, ragged = 1.5 },
+		{ kind = "niche", x = -112, z = 118, r = 15, h = 20, dy = -4 },
+		{ kind = "pool", x = -112, z = 120, r = 10, level = -4.6, depth = 1.4, ragged = 1.5 },
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
+		-- jaskinie R02, always last: a niche's noise seed is its index in this list
+		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
+		{ kind = "niche", x = 82, z = 10, r = 17, h = 27 }, -- behind the great nest
+		{ kind = "niche", x = 175, z = -94, r = 17, h = 48, dy = 6 }, -- its open mouth: the whole wolf in sight
+		{ kind = "niche", x = -101, z = -119, r = 22, h = 24, dy = -2 }, -- where the skeleton of the beast lies
+		-- shelves of earth by the walls (no more bowl)
+		{ kind = "terrace", x = -136, z = -92, r = 13, dy = 4, blend = 7 },
+		{ kind = "terrace", x = -48, z = -38, r = 9, dy = 3, blend = 6 },
+		{ kind = "terrace", x = 52, z = 42, r = 13, dy = 4, blend = 7 },
+		{ kind = "terrace", x = 100, z = -122, r = 14, dy = 4, blend = 7 },
+		{ kind = "terrace", x = 152, z = -22, r = 12, dy = 4, blend = 7 },
+		{ kind = "terrace", x = -158, z = 88, r = 11, dy = 3, blend = 6 },
+		-- trodden mud on the way through the den, damp grass by the spring, bare rock before the moonstone
+		{
+			kind = "paint",
+			points = { -206, 2, -184, -3, -160, -22, -132, -48, -104, -66, -76, -58 },
+			width = 9,
+			material = "Mud",
+		},
+		{ kind = "paint", points = { -52, -46, -28, -28, 0, -14, 26, -4, 52, 4 }, width = 9, material = "Mud" },
+		{ kind = "paint", points = { 56, -28, 84, -40, 108, -56, 134, -70, 156, -84 }, width = 10, material = "Mud" },
+		{ kind = "paint", points = { 148, -108, 152, -92, 160, -80, 172, -70 }, width = 11, material = "Rock" },
+		{
+			kind = "paint",
+			points = { -148, 88, -134, 101, -112, 104, -92, 100, -78, 84 },
+			width = 13,
+			material = "LeafyGrass",
+		},
+		{ kind = "paint", points = { -146, 38, -152, 58, -148, 78 }, width = 10, material = "LeafyGrass" },
 	},
 }
 
