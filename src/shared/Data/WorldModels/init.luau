@@ -1250,6 +1250,21 @@ table.insert(PLACEMENTS, {
 	sites = { "waystation" },
 })
 
+-- 2026-12-23: wired before the owner's rating (`prepared`, docs/zespol/swiat/PLAN.md "Przygotowane"): each model's
+-- geometry and placement between its own marks, one commit each, so any of them can be dropped alone.
+
+-- prepared: wiszacy-most
+-- (end wiszacy-most)
+
+-- prepared: wies-mlynska
+-- (end wies-mlynska)
+
+-- prepared: kryjowka-przemytnikow
+-- (end kryjowka-przemytnikow)
+
+-- prepared: stara-sztolnia
+-- (end stara-sztolnia)
+
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,

@@ -3997,3 +3997,24 @@ R13 = {
 for _name, _spec in R13.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
+
+
+# 2026-12-23: the shortcuts' models and the mill village, wired before the owner's rating (docs/zespol/swiat/PLAN.md
+# "Przygotowane"): each between its own marks, one commit each, so any of them can be dropped alone.
+PREPARED = {}
+
+# prepared: wiszacy-most
+# (end wiszacy-most)
+
+# prepared: wies-mlynska
+# (end wies-mlynska)
+
+# prepared: kryjowka-przemytnikow
+# (end kryjowka-przemytnikow)
+
+# prepared: stara-sztolnia
+# (end stara-sztolnia)
+
+for _name, _spec in PREPARED.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)

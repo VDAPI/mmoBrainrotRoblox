@@ -33,6 +33,7 @@ local Maps = require("../src/shared/Data/Maps")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
+local PassTerrain = require("../src/shared/Logic/PassTerrain")
 local SignSpots = require("../src/shared/Logic/SignSpots")
 local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
 local Spawns = require("../src/shared/Data/Spawns")
@@ -320,6 +321,41 @@ local function addBuilds(builds: { any }, ox: number, oz: number, landId: string
 		end
 	end
 end
+-- 2026-12-23: a pass's own parts beside its model: the invisible walls and the props the model does not replace
+local BRIDGE =
+	{ plank = "BridgePlank", timber = "BridgeTimber", rope = "BridgeRope", pier = "BridgePier", rail = "BridgeRail" }
+for _, entry in entries do
+	local p = entry.placement
+	local pass = if p.role == "pass" and p.way then PassTerrain.get(p.way.id) else nil
+	if not pass then
+		continue
+	end
+	local gone: { string } = if p.replaces then p.replaces.names else {}
+	local function block(a: { number }, b: { number }, w: number, h: number, of: string)
+		local dx, dy, dz = b[1] - a[1], b[2] - a[2], b[3] - a[3]
+		local flatLen = math.sqrt(dx * dx + dz * dz)
+		if flatLen < 0.5 or math.abs(dy) > flatLen then
+			return
+		end
+		local ux, uz = dx / flatLen, dz / flatLen
+		addSolid({
+			kind = "box",
+			c = { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2 },
+			r = { -uz, 0, -ux, 0, 1, 0, ux, 0, -uz },
+			half = { w / 2, h / 2, flatLen / 2 },
+			of = of,
+			model = false,
+		})
+	end
+	for _, w in pass.walls() do
+		block({ w[1], w[5] + 40, w[2] }, { w[3], w[5] + 40, w[4] }, 4, 80, "pass wall")
+	end
+	for _, prop in pass.props() do
+		if prop.kind ~= "rope" and not table.find(gone, BRIDGE[prop.kind] or "") then
+			block(prop.a, prop.b, prop.w, prop.h or prop.w, prop.kind)
+		end
+	end
+end
 if tunnel then
 	for _, p in TunnelWay.props(tunnel, always) do
 		if p.collide and not p.ground then
@@ -526,7 +562,17 @@ for _, land in Lands.list do
 end
 for _, way in WorldWays do
 	if way.from == mapId or way.to == mapId then
+		local first = #roadPoints
 		addRoad(`way {way.id}`, way.pts, way.half)
+		-- 2026-12-23: the walked floor's height: a bridge is started on its deck, not in the river under it
+		local pass = PassTerrain.get(way.id)
+		if pass then
+			for i = first + 1, #roadPoints do
+				local p = roadPoints[i]
+				local _, s = pass.near(p[1], p[2])
+				p[7] = pass.deckAt(p[1], p[2]) or pass.floorAt(s)
+			end
+		end
 	end
 end
 
@@ -715,9 +761,15 @@ local function audit(list: { any })
 	for _, p in roadPoints do
 		local i, k = math.floor(p[1] - x1), math.floor(p[2] - z1)
 		if p[4] == road[4] and i >= 0 and k >= 0 and i < nx and k < nz then
-			for _, node in cells[i * nz + k + 1] do
-				table.insert(start, node)
-				break
+			local own: { number } = cells[i * nz + k + 1]
+			local pick: number? = own[1]
+			for _, node in own do
+				if p[7] and math.abs(nodeY[node] - p[7]) < math.abs(nodeY[pick :: number] - p[7]) then
+					pick = node
+				end
+			end
+			if pick then
+				table.insert(start, pick)
 			end
 		end
 	end
