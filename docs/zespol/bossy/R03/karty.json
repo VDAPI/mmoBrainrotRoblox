@@ -1,0 +1,13 @@
+{
+ "id": "bossy-R03",
+ "tytul": "Kurhan Hrimvalda, miejsce bossa świata",
+ "obszar": "bossy",
+ "data": "2026-12-23",
+ "opis": "Nowe miejsce walki z bossem świata na Szczytach. Boss i gracze na obrazkach to zastępcze bryły, kolorowe kręgi to próbne zapowiedzi ciosów. Światło w grze może wyglądać trochę inaczej.",
+ "karty": [
+  {"id": "bossy.kurhan-hrimvalda", "dzial": "Sale bossów", "tytul": "Kurhan Hrimvalda (poziom 100)", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v3",
+   "opis": "Puste trony martwych królów olbrzymów stoją w kręgu i z drogi wyglądają jak jedna lodowa korona. Najwyższy, 216 studów, wyrasta nad rozwartym kurhanem, z którego wstał Hrimvald. Na siedziskach leżą złote korony, a wzdłuż wejścia klęczą zamarznięci hołdownicy.",
+   "zmiana": "Po dwóch ocenach krytyka: wyższy tron króla, głowa bossa wyraźna na ciemnym tle, szersze boczne wejścia, blask z bramy za bossem.",
+   "gdzie": "Szczyty, miejsce Hrimvalda. Po ocenie trafi do gry.", "obrazy": ["/mnt/project-files/zespol/bossy/R07/kurhan-hrimvalda/v3_karta.jpg"]}
+ ]
+}
