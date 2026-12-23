@@ -1209,10 +1209,10 @@ local points: { [string]: { Point } } = {
 	},
 	duskwood_den = {
 		{ x = -175, z = -24, radius = 40, sound = LANTERN_CREAK },
-		{ x = 25, z = -49, radius = 50, sound = BEES },
+		{ x = 82, z = 10, radius = 50, sound = BEES },
 		{
-			x = 134,
-			z = -70,
+			x = 181,
+			z = -98,
 			radius = 50,
 			sound = s("wind through a hole in a cave roof loop (soft, night)", 0.25, IDS.BARSTOW_B),
 		},

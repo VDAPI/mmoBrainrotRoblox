@@ -643,13 +643,14 @@ byMap.duskwood_den = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 12, scale = 22 },
 	ceiling = { amp = 2.5, scale = 18 },
-	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Mud", moss = "LeafyGrass" },
+	-- jaskinie R02: bare earth between slate walls; no noise moss (square patches), grass only in the painted belts
+	materials = { wall = "Slate", floor = "Ground", accent = "Rock", bed = "Mud" },
 	rooms = {
 		room({ role = "entrance", decor = "den", flat = true }),
-		room({ role = "feeding", decor = "den", dy = -2 }),
-		room({ role = "bearden", decor = "den", h = 32 }),
+		room({ role = "feeding", decor = "den", dy = -2, h = 31 }),
+		room({ role = "bearden", decor = "den", h = 37 }),
 		room({ role = "moon", decor = "den", dy = 6, h = 46 }),
-		room({ role = "wetden", decor = "moss", dy = -4, h = 20 }),
+		room({ role = "wetden", decor = "moss", dy = -4, h = 23 }),
 	},
 	tunnelH = 16,
 	wiggle = 8,
@@ -661,12 +662,42 @@ byMap.duskwood_den = {
 		-- the Great Den: the oak's taproot down to the floor by the north wall, the terrace by the north-east wall
 		{ kind = "pillar", x = 20, z = -52, r = 4.5 },
 		{ kind = "terrace", x = 70, z = -44, r = 13, dy = 4, blend = 6 },
-		-- the Moon Chamber: the hole in the vault
-		{ kind = "skyhole", x = 134, z = -70, r = 9 },
+		-- the Moon Chamber: the hole in the vault, over the moonstone in the alcove opposite the way in (the floor of the
+		-- fight stays free)
+		{ kind = "skyhole", x = 181, z = -98, r = 12 },
 		-- the Wet Den: the spring pool in a niche behind the south wall
-		{ kind = "niche", x = -112, z = 118, r = 12, h = 14, dy = -4 },
-		{ kind = "pool", x = -112, z = 120, r = 8, level = -4.6, depth = 1.4, ragged = 1.5 },
+		{ kind = "niche", x = -112, z = 118, r = 15, h = 20, dy = -4 },
+		{ kind = "pool", x = -112, z = 120, r = 10, level = -4.6, depth = 1.4, ragged = 1.5 },
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
+		-- jaskinie R02, always last: a niche's noise seed is its index in this list
+		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
+		{ kind = "niche", x = 82, z = 10, r = 17, h = 27 }, -- behind the great nest
+		{ kind = "niche", x = 175, z = -94, r = 17, h = 48, dy = 6 }, -- its open mouth: the whole wolf in sight
+		{ kind = "niche", x = -101, z = -119, r = 22, h = 24, dy = -2 }, -- where the skeleton of the beast lies
+		-- shelves of earth by the walls (no more bowl)
+		{ kind = "terrace", x = -136, z = -92, r = 13, dy = 4, blend = 7 },
+		{ kind = "terrace", x = -48, z = -38, r = 9, dy = 3, blend = 6 },
+		{ kind = "terrace", x = 52, z = 42, r = 13, dy = 4, blend = 7 },
+		{ kind = "terrace", x = 100, z = -122, r = 14, dy = 4, blend = 7 },
+		{ kind = "terrace", x = 152, z = -22, r = 12, dy = 4, blend = 7 },
+		{ kind = "terrace", x = -158, z = 88, r = 11, dy = 3, blend = 6 },
+		-- trodden mud on the way through the den, damp grass by the spring, bare rock before the moonstone
+		{
+			kind = "paint",
+			points = { -206, 2, -184, -3, -160, -22, -132, -48, -104, -66, -76, -58 },
+			width = 9,
+			material = "Mud",
+		},
+		{ kind = "paint", points = { -52, -46, -28, -28, 0, -14, 26, -4, 52, 4 }, width = 9, material = "Mud" },
+		{ kind = "paint", points = { 56, -28, 84, -40, 108, -56, 134, -70, 156, -84 }, width = 10, material = "Mud" },
+		{ kind = "paint", points = { 148, -108, 152, -92, 160, -80, 172, -70 }, width = 11, material = "Rock" },
+		{
+			kind = "paint",
+			points = { -148, 88, -134, 101, -112, 104, -92, 100, -78, 84 },
+			width = 13,
+			material = "LeafyGrass",
+		},
+		{ kind = "paint", points = { -146, 38, -152, 58, -148, 78 }, width = 10, material = "LeafyGrass" },
 	},
 }
 
@@ -675,37 +706,49 @@ byMap.duskwood_den = {
 byMap.duskwood_barrow = {
 	theme = "Barrow",
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
-	wall = { amp = 9, scale = 20 },
+	wall = { amp = 4, scale = 20 },
 	ceiling = { amp = 1.5, scale = 18 },
 	materials = { wall = "Slate", floor = "Ground", accent = "Basalt", bed = "Mud" },
 	masonry = true,
 	tunnelH = 15,
 	rooms = {
-		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 22 }),
-		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 34 }),
-		room({ role = "burial", decor = "barrow", plan = "rect", hx = 48, hz = 46, flat = true, h = 20 }),
-		room({ role = "altar", decor = "barrow", plan = "octagon", ceil = "corbel", dy = 2, h = 40 }),
-		room({ role = "ghoulden", decor = "den" }),
-		room({ role = "flooded", decor = "barrow", plan = "octagon", ceil = "corbel", dy = -5, h = 24 }),
+		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 26 }),
+		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 44 }),
+		room({ role = "burial", decor = "barrow", plan = "rect", hx = 48, hz = 46, ceil = "corbel", h = 36 }),
+		room({ role = "altar", decor = "barrow", plan = "octagon", ceil = "corbel", dy = 2, h = 52 }),
+		room({ role = "ghoulden", decor = "den", h = 30 }),
+		room({ role = "flooded", decor = "barrow", plan = "octagon", ceil = "corbel", dy = -5, h = 42 }),
 	},
 	features = {
-		-- the rite circle's mosaic
-		{
-			kind = "ring",
-			x = -86,
-			z = -18,
-			bands = { band(10, 14, "Basalt") },
-			spokes = { n = 6, width = 4, material = "Basalt", from = 0, to = 10 },
-		},
+		-- the rite circle's paving and the old procession way of cobbles (entry, rite circle, burial chamber, altar)
+		{ kind = "ring", x = -86, z = -18, bands = { band(20, 25, "Basalt") } },
+		{ kind = "paint", points = { -214, 0, -185, 0, -112, -13 }, width = 9, material = "Cobblestone" },
+		{ kind = "paint", points = { -61, -18, 27.8, -20, 134, 50 }, width = 9, material = "Cobblestone" },
+		{ kind = "paint", points = { 134, 50, 180, 50 }, width = 14, material = "Cobblestone" },
 		{ kind = "niches", room = 3, spacing = 7, tiers = 3, w = 5, h = 5 },
-		-- the Heart of the Barrow: the apse behind the east wall with the altar's dais and the black pool
-		{ kind = "niche", x = 190, z = 50, r = 18, h = 26, dy = 2, plan = "octagon", ceil = "corbel" },
-		{ kind = "dais", x = 188, z = 50, r = 8, h = 4, dir = 180 },
-		{ kind = "pool", x = 200, z = 50, r = 5, level = 1.2, depth = 1.4 },
+		-- the Heart of the Barrow: the apse behind the east wall, wide open to the hall, all of it a black mirror of
+		-- water with the drowned head of the forgotten king (team model `head`)
+		{ kind = "niche", x = 198, z = 50, r = 26, h = 50, dy = 2, plan = "octagon", ceil = "corbel" },
+		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
-		{ kind = "niche", x = -69, z = 170, r = 18, h = 22, dy = -5, plan = "rect", hx = 16, hz = 14 },
+		{ kind = "niche", x = -69, z = 170, r = 18, h = 38, dy = -5, plan = "rect", hx = 16, hz = 14, ceil = "corbel" },
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
+		-- the bays below stay after the two old niches: Data/Ambience counts rooms by their order
+		-- flat bays behind the four kings of the Altar Hall, so that they stand clear of the wall
+		{ kind = "niche", x = 163.8, z = 79.8, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 45 },
+		{ kind = "niche", x = 134.1, z = 92.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 0 },
+		{ kind = "niche", x = 134.1, z = 8.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -180 },
+		{ kind = "niche", x = 163.8, z = 20.4, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -225 },
+		-- the ghouls' den: the bay where the old beast lies (team model `ribs`)
+		{ kind = "niche", x = -145, z = -151, r = 25, h = 28 },
+		-- and three straight bays for the walls the ghouls broke through (team model `burrow`)
+		{ kind = "niche", x = -72.8, z = -163.4, r = 16, h = 30, plan = "rect", hx = 15.5, hz = 5.8, rot = 127 },
+		{ kind = "niche", x = -127.3, z = -174, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = -149 },
+		{ kind = "niche", x = -72.3, z = -114, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = 54 },
+		-- two hollows with their beds of bones (team model `hoard`)
+		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
+		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
 	},
 }
 
@@ -716,7 +759,7 @@ byMap.duskwood_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 0, scale = 30 },
 	ceiling = { amp = 0, scale = 30 },
-	materials = { wall = "Slate", floor = "Basalt", accent = "Basalt", bed = "Mud" },
+	materials = { wall = "Slate", floor = "Basalt", accent = "Slate", bed = "Mud" }, -- one stone: no bands
 	masonry = true,
 	tunnelH = 19,
 	rooms = {
@@ -737,15 +780,15 @@ byMap.duskwood_cave = {
 			hx = 70,
 			hz = 66,
 			ceil = "vault",
-			h = 34,
+			h = 42,
 			floor = "Pavement",
 		}),
-		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 24 }),
-		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 24 }),
-		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 26 }),
+		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 28 }),
+		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 27 }),
+		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 32 }),
 		room({ role = "ossuary", decor = "crypt", plan = "octagon", h = 30, floor = "Pavement" }),
-		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 26 }),
-		room({ role = "sanctum", decor = "crypt", plan = "octagon", h = 28 }),
+		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 30 }),
+		room({ role = "sanctum", decor = "crypt", plan = "octagon", h = 32 }),
 		room({
 			role = "antechamber",
 			decor = "crypt",
@@ -770,25 +813,14 @@ byMap.duskwood_cave = {
 		tunnel({ ax = -70, az = 170, bx = 0, bz = 170, w = 14 }),
 	},
 	features = {
-		-- the Hall of Columns: two rows of pillars at z = +-52 (a gap at x -110 for the north and south corridors)
-		{ kind = "pillar", x = -164, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -146, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -128, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -92, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -74, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -56, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -164, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -146, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -128, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -92, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -74, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -56, z = 52, r = 3.5 },
-		{ kind = "niches", room = 3, spacing = 8, tiers = 3, w = 5, h = 5 },
-		{ kind = "niches", room = 6, spacing = 6, tiers = 4, w = 4, h = 4 },
+		-- (the pillars of the Hall of Columns, the niches of rooms 3 and 6: models, art/zespol/jaskinie/krypta)
 		-- the Soul Well: the apse behind the north wall, the shaft over the well
-		{ kind = "niche", x = 40, z = -226, r = 13, h = 22, plan = "octagon" },
+		{ kind = "niche", x = 40, z = -223, r = 20, h = 36, plan = "rect", hx = 17, hz = 18 },
 		{ kind = "pit", x = 40, z = -228, r = 6, depth = 2, blend = 4 },
 		{ kind = "chimney", x = 40, z = -228, r = 9, h = 44 },
+		-- the two broken shafts over the guards of the gate (the light of the Hall of Columns)
+		{ kind = "chimney", x = -54.07, z = -22.22, r = 5.6, h = 53 },
+		{ kind = "chimney", x = -54.07, z = 22.22, r = 5.6, h = 53 },
 		-- the necromancer's summoning circle, the seal of Morvane before the gate
 		{
 			kind = "ring",
@@ -798,6 +830,12 @@ byMap.duskwood_cave = {
 			spokes = { n = 5, width = 4, material = "Pavement", from = 0, to = 11 },
 		},
 		{ kind = "ring", x = 262, z = 0, bands = { band(6, 10, "Slate"), band(13, 16, "Pavement") } },
+		-- apses for the big tombs: the founder (3), the stone cortege (7), the crowned skull (8)
+		{ kind = "niche", x = -161, z = -170, r = 14, h = 27, plan = "rect", hx = 10, hz = 13 },
+		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
+		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		-- the hall's floor: a dark field inside a pale band
+		{ kind = "ring", x = -110, z = 0, bands = { band(0, 19, "Slate"), band(25, 28, "Slate") } },
 	},
 }
 

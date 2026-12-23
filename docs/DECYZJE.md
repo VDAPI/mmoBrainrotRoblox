@@ -8533,3 +8533,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
   światło; nowy kształt terenu trzech jaskiń działa od razu.
 - 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.
+- 2026-12-23 jaskinie R02 (właściciel: 100 za Wilczą Norę, Kurhan i Kryptę): trzy nowe paczki, skały z R01 wspólne. Model z kolizją nigdy
+  nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
+- 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
+  Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.

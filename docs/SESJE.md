@@ -18399,3 +18399,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   (światło i kolory terenu jaskini), `Util/TownModels` (`lights`, `meshName` publiczne).
 - `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`; `tools/PerfCells` liczy jaskinię z modelami. Testy:
   `cavemodels.spec` (ramka bez odbicia, wolne sale, droga od wyjścia do potworów i rud). Bez Studio.
+## 2026-12-23 jaskinie R02: wnętrza trzech jaskiń Mrocznego Boru z Blendera
+- Sztuka `art/zespol/jaskinie/{nora,kurhan,krypta}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `den`, `barrow`, `crypt`; klucze
+  `motyw:część` i `model:część` w `CLEAR` / `FX`, ręczne bryły `BOXES`) → 3 GLB + `CO-WGRAC-jaskinie-R02.txt` w `do_importu/` i
+  `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
+  snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.

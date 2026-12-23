@@ -358,7 +358,8 @@ local function moon(env: Env, out: { Build })
 		{ c = MOON, m = "Neon", lod = "detail", col = false, q = false, t = 0.9 }
 	)
 	bp:light(0, y + 20, 0, MOON, 40, 1.6, "lamp")
-	Kit.lifeAt(env.ctx, b, "dustBeam", 0, y + 10, 0, 12)
+	-- jaskinie R02: the hole in the vault is over the alcove of the moonstone now, the dust in its light
+	Kit.life(env.ctx, "dustBeam", 244, 16, -132, 12)
 	-- W22 secret (bor.md B5): a frost rune scratched into the moonstone and snuffed out (the same as on the Moonstone
 	-- in the Wolf Thickets): dark scored lines, no glow
 	for k = 0, 2 do
