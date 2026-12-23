@@ -1285,9 +1285,11 @@ function Boss.FeatStats(self: Boss): BossFeats.Stats
 	}
 end
 
--- Hits every fighter standing in `area` with a telegraph-less attack (scripted hazards).
-function Boss.Hazard(self: Boss, ability: any, area: CFrame)
-	self.services.resolve(self.monster, ability, area)
+-- A scripted hazard (the lava, the storm) hits exactly `player`: the script has already decided who stands in it. It is no
+-- area (bossy.walka): two fighters side by side took each other's blow too, and a runner over 16.7 studs/s was spared by
+-- the ping grace of the telegraphs (Combat.areaGrace).
+function Boss.Hazard(self: Boss, ability: any, player: Player, area: CFrame)
+	self.services.resolve(self.monster, ability, area, { all = true, fighters = { player } })
 end
 
 -- Removes the boss and every summon (reset or cleanup after the kill).

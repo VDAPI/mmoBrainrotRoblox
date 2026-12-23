@@ -194,7 +194,7 @@ local function stepStorm(boss: any, now: number)
 					cooldown = STORM_TICK,
 					element = "ice",
 					damageKind = "magic",
-				}, CFrame.new(position - Vector3.new(0, 3, 0)))
+				}, player, CFrame.new(position - Vector3.new(0, 3, 0)))
 			end
 		end
 	end
