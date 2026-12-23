@@ -633,6 +633,9 @@ local PLACEMENTS: { Placement } = {
 	-- R09: the haunted ruins, the dead oasis and the harpies' rocks (role "camp"), the fisher's haven
 	{
 		id = "haunted_ruins",
+		-- 2026-12-23 (owner: no room in the places): a little larger: the wraiths' plaza in the courtyard's west half, the
+		-- Elite's circle in the east one
+		scale = 1.1,
 		model = "world_haunted_ruins_01",
 		map = "duskwood",
 		role = "camp",
@@ -654,9 +657,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "duskwood_ruins",
 			kind = "forestWraith",
-			plaza = { { 0, -33, 9 } },
+			plaza = { { -26, -24, 21.8 } },
 			gate = { 0, -50 },
 			door = { 0, -64 },
+			elite = { x = 15, y = -29.5, r = 16.7, variant = "elite" },
 		},
 	},
 	{
