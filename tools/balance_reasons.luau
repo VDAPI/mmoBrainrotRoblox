@@ -280,6 +280,7 @@ local M = {
 		["Data/BipedClips/*"] = "generowane", -- template animation: mocap baked by tools/anim/bake_biped.py
 		["Data/BipedStyles"] = "wygląd", -- template animation: poses and timelines of the biped styles
 		["Data/BossStyles"] = "wygląd", -- template animation: the bosses' keyed actions on the biped template
+		["Data/AzgorStyle"] = "wygląd", -- template animation: the boss Azgor's poses and timelines
 		["Data/BipedRigs"] = "wygląd", -- template animation: bone maps of the bipeds the name rules miss
 		["Data/QuadStyles"] = "wygląd", -- template animation: gaits and keyed actions of the quadrupeds
 		["Data/QuadRigs"] = "wygląd", -- template animation: bone roles of the quadruped models
