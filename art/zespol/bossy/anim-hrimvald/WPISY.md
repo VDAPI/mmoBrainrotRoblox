@@ -3,6 +3,7 @@
 Ruchy: `src/shared/Data/HrimvaldStyle.luau`, generowany z `poses.luau` przez `build.luau` (oba w tym folderze):
 `lune run art/zespol/bossy/anim-hrimvald/build.luau && stylua src/shared/Data/HrimvaldStyle.luau` (stylua dwa razy).
 Filmy: `/mnt/project-files/zespol/bossy/R03-animacje/hrimvald/` (nowe) i `przed/` (origin/main).
+Poprawki po krytyku: `R05-animacje/hrimvald/` (bezruch i straż używają `procedural.alive`).
 
 Gra działa bez poniższych wpisów. To propozycje do wspólnych plików, żaden nie jest wymagany.
 
@@ -29,4 +30,5 @@ Gra działa bez poniższych wpisów. To propozycje do wspólnych plików, żaden
 - Pięść w `fist`, `backfist` i `hammer` spada 25-30 studów przed środkiem bossa. Gracz stojący przy samych stopach
   (ok. 8 studów) ma ją nad sobą lub za sobą.
 - Broda i wisior przy `breath`, `roar`, `winter` (odchylenie głowy) na prawdziwych teksturach.
-- Zwijanie skóry na barkach przy dłoniach nad koroną (`hammer`, `shatter`, `walls`).
+- Zwijanie skóry na barkach przy dłoniach nad koroną (`hammer`, `walls`, `rage`).
+- `breath`: pierś stoi ok. 30° bliżej osi gracza niż początek stożka (60°, serwer), głowa patrzy w stożek.

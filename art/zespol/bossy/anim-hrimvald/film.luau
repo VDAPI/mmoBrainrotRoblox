@@ -863,6 +863,10 @@ for a = 4, #process.args do
 		if rig.head then
 			film.head = rig.head.state .. " " .. (rig.head.shared.why or "")
 		end
+		-- (the entrance and the stagger: their frames spread over the whole of them)
+		if state == "spawn" or state == "stagger" then
+			hit = nil :: any
+		end
 		table.insert(film.states, { state = state, hit = hit, length = length, frames = frames })
 	end
 	table.insert(films, film)
