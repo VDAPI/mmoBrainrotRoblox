@@ -162,6 +162,7 @@ export type Monster = typeof(setmetatable(
 		spawnerId: string?,
 		damageOverride: number?,
 		speedFactor: number,
+		haste: number, -- bossy.walka: a boss phase's haste; apart from speedFactor, which every status change rewrites
 		-- Bosses: own leash range (arena) and no rewards through CombatService.
 		leashRange: number?,
 		-- S134d: an Invasion zone monster's hard leash from its home (keeps it inside the zone; nil = Combat.leashMax)
@@ -366,6 +367,7 @@ function Monster.new(
 		spawnerId = nil,
 		damageOverride = nil,
 		speedFactor = 1,
+		haste = 1,
 		leashRange = nil,
 		leashHard = nil,
 		aggroPicker = nil,
@@ -498,7 +500,7 @@ local function applyPace(self: Monster)
 	if self.burstUntil > os.clock() and gait == "run" then
 		speed *= Temperaments.RULES.burstMul
 	end
-	self.humanoid.WalkSpeed = speed * self.speedFactor
+	self.humanoid.WalkSpeed = speed * self.speedFactor * self.haste
 end
 
 -- Rays of the steering probe ignore monsters and characters: only the world blocks the way.
