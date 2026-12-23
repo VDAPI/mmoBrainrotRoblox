@@ -137,11 +137,11 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "shell",
 				ring = 1.8,
-				shift = { 0, 0, 1.2 },
-				span = { -0.9, 2.7 },
+				shift = { 0, 0, 1.6 },
+				span = { -0.5, 2.7 },
 				texture = "foil",
-				rate = 6,
-				life = { 1.9, 2.6 },
+				rate = 7,
+				life = { 1.6, 2.1 },
 				speed = 0.25,
 				size = { 0.66, 0.66 },
 				vary = 0.15,
@@ -149,7 +149,7 @@ local STYLES: { [string]: Style } = {
 				hold = 0.85,
 				light = 0,
 				influence = 0.25,
-				rise = -2.3,
+				rise = -2,
 				drag = 1,
 				turns = 4,
 				spin = 50,
@@ -158,7 +158,7 @@ local STYLES: { [string]: Style } = {
 			},
 			{
 				at = "back",
-				shift = { -2.8, 0.2, 0.9 },
+				shift = { -2.8, -0.1, 0.9 },
 				texture = "foil",
 				rate = 1 / 3,
 				life = { 1.75, 1.75 },
@@ -166,7 +166,7 @@ local STYLES: { [string]: Style } = {
 				even = true,
 				dir = "right",
 				spread = 0,
-				size = { 1.45, 1.45 },
+				size = { 1.25, 1.25 },
 				alpha = { 0, 1 },
 				hold = 0.85,
 				light = 0,
@@ -189,7 +189,7 @@ local STYLES: { [string]: Style } = {
 				dir = "up",
 				spread = 0,
 				size = { 3.1, 3.4 },
-				alpha = { 0.5, 1 },
+				alpha = { 0.4, 1 },
 				light = 0.5,
 				influence = 0,
 				locked = true,
@@ -1973,7 +1973,8 @@ CosmeticStyles.STILL = table.freeze({
 } :: { [string]: string })
 
 -- How far a turning scrap (`turns` half-turns over its life) flashes from its first colour to its second at `t` (0..1 of
--- its life): once a half-turn, just past face-on, every other one weaker.
+-- its life): once a half-turn, just past face-on, every other one weaker. The foil's own picture flashes on its folds at
+-- the same moments (tools/vfx/make_textures.py foil_flash).
 local FLASH = table.freeze({ from = 0.36, peak = 0.56, to = 0.76, weak = 0.35 })
 function CosmeticStyles.glint(turns: number, t: number): number
 	local n = math.floor(t * turns)
@@ -1982,6 +1983,11 @@ function CosmeticStyles.glint(turns: number, t: number): number
 	local down = (FLASH.to - u) / (FLASH.to - FLASH.peak)
 	return math.max(0, math.min(up, down)) * (if n % 2 == 0 then 1 else FLASH.weak)
 end
+
+-- What a turning scrap keeps of the flash: a picture painted in its own colours only dims between the flashes (from
+-- `rest`), a plain stand-in goes half way, or the whole scrap would turn to paper.
+CosmeticStyles.PAINTED_REST = 0.7
+CosmeticStyles.PLAIN_FLASH = 0.5
 
 -- The same as the moments of a ColorSequence: { t, share of the second colour }, from 0 to 1.
 function CosmeticStyles.glints(turns: number): { { number } }

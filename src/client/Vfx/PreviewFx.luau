@@ -50,6 +50,7 @@ type Mote = {
 	drag: number,
 	tint: Color3, -- its colour at birth
 	fade: Color3?, -- its colour at the end (an emitter with a second colour), nil: it keeps the first
+	painted: boolean, -- its picture brings its own colours (VfxTextures `painted`)
 	hold: number?, -- the share of its life before it starts to fade
 	turns: number?, -- a flat scrap's half-turns over its life: `fade` is then the colour it flashes in
 }
@@ -92,16 +93,24 @@ local DIRS = { up = Vector3.yAxis, down = -Vector3.yAxis }
 local HALF = math.log(2) -- ParticleEmitter.Drag: the speed halves `drag` times a second
 
 -- The image a decal shows for a texture key: its single image when it is a flipbook (CosmeticStyles.STILL), the
--- uploaded stand-in while it has no id, a soft glow for a flipbook that has no single image.
-local function imageOf(key: string): string?
+-- uploaded stand-in while it has no id, a soft glow for a flipbook that has no single image; true when the picture
+-- brings its own colours.
+local function imageOf(key: string): (string?, boolean)
 	local entry = VfxTextures.get(CosmeticStyles.STILL[key] or key)
 	if entry and entry.id == "" and entry.stand then
 		entry = VfxTextures.get(entry.stand)
 	end
 	if not entry or entry.id == "" or entry.grid then
-		return VfxTextures.idOf("glow")
+		return VfxTextures.idOf("glow"), false
 	end
-	return entry.id
+	return entry.id, entry.painted == true
+end
+
+-- How far a turning scrap is from its first colour to the flash's: a painted one only dims between the flashes.
+local function flash(turns: number, t: number, painted: boolean): number
+	local share = CosmeticStyles.glint(turns, t)
+	local rest = CosmeticStyles.PAINTED_REST
+	return if painted then rest + (1 - rest) * share else share * CosmeticStyles.PLAIN_FLASH
 end
 
 local rng = Random.new()
@@ -170,7 +179,7 @@ function PreviewFx.start(
 		if not m then
 			local part = bare()
 			part.Size = Vector3.new(0.2, 0.2, THIN)
-			local image = imageOf(key)
+			local image, painted = imageOf(key)
 			local decal: Decal? = nil
 			if image then
 				part.Transparency = 1
@@ -200,6 +209,7 @@ function PreviewFx.start(
 				drag = 0,
 				tint = WHITE,
 				fade = nil,
+				painted = painted,
 			}
 		end
 		local fresh = m :: Mote
@@ -615,7 +625,7 @@ function PreviewFx.start(
 				local turns = m.turns
 				local wide = if turns then sz * PreviewFxPlan.turned(turns, t) else sz
 				m.part.Size = Vector3.new(wide, sz, THIN)
-				local mix = if turns then CosmeticStyles.glint(turns, t) else t
+				local mix = if turns then flash(turns, t, m.painted) else t
 				m.part.CFrame = CFrame.lookAt(m.pos, eye) * CFrame.Angles(0, 0, m.roll)
 				local fade = m.fade
 				local decal = m.decal

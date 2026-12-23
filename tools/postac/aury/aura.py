@@ -18,6 +18,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 MANIFEST = {r["key"]: r for r in json.load(open(f"{REPO}/art/vfx/manifest.json"))["textures"]}
 STILL = {"fire": "flame", "smoke": "dust", "leaf": "leafOne", "debris": "dust", "foil": "foilOne"}
 SCENE = {"noc": np.array([0.2, 0.24, 0.36]), "dzien": np.array([1.0, 0.98, 0.92])}  # what a lit particle gets
+PAINTED = ("foil", "foilOne")  # Data/VfxTextures `painted`
 _textures = {}
 
 
@@ -139,11 +140,15 @@ class Aura:
             keys = [(0, min(1, a + 0.4)), (0.12, a)] + ([(l["hold"], a)] if l.get("hold") else []) + [(1, b)]
         return smear(keys, u)
 
-    def tint(self, l, u):
+    def tint(self, l, u, painted, preview):
         c1, c2 = self.c
+        if painted and not preview:
+            return c2
         if l["color"] == 2:
             return c2
-        share = glint(l["turns"], u) if l.get("turns") else u if l["color"] == 3 else 0
+        share = u if l["color"] == 3 else 0
+        if l.get("turns"):  # CosmeticStyles PAINTED_REST, PLAIN_FLASH
+            share = 0.7 + 0.3 * glint(l["turns"], u) if painted else 0.5 * glint(l["turns"], u)
         return c1 + (c2 - c1) * share
 
     def draw(self, plate, t, run=False):
@@ -161,11 +166,10 @@ class Aura:
             key = l["texture"]
             if preview:
                 key = STILL.get(key, key)
-            stood = key in self.stand
             key = self.stand.get(key, key)
             frames = MANIFEST[key]["frames"]
             tex = texture(key, min(frames - 1, int(u * frames)) if frames else 0)
-            col = self.tint(l, u)
+            col = self.tint(l, u, key in PAINTED, preview)
             if preview:
                 col = col + (1 - col) * 0.3 * l["light"]
             # premultiplied, so a shrunken scrap keeps its colours at the edge

@@ -428,7 +428,7 @@
       "kind": "particle",
       "grid": "8x8",
       "frames": 64,
-      "hash": "7b1d21920a5e0574",
+      "hash": "c72b89c86df64c20",
       "custom": false
     },
     {
@@ -439,7 +439,7 @@
       "kind": "particle",
       "grid": null,
       "frames": null,
-      "hash": "ec8dc3139e78e32f",
+      "hash": "d301d6d111213343",
       "custom": false
     }
   ]

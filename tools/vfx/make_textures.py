@@ -1006,7 +1006,7 @@ def draw_leaf_one(key, w, h):
             right.append(((x + half) * unit, y * unit))
         draw.polygon(left + list(reversed(right)), fill=215)
         rib = [((0.5 + 0.05 * math.sin(math.pi * j / 24)) * unit, (0.08 + 0.84 * j / 24) * unit) for j in range(25)]
-        draw.line(rib, fill=255, width=max(1, int(0.016 * unit)))
+        draw.line(rib, fill=255, width=max(1, int(0.022 * unit)))
         for j in range(3, 21, 4):
             t = j / 24
             x0, y0 = rib[j]
@@ -1057,100 +1057,177 @@ def draw_laurel(key, w, h):
 
 
 FOIL_SHAPES, FOIL_STEPS = 4, 16  # the flakes of the sheet; the steps of one half-turn (edge-on, face-on, edge-on)
+FOIL_LIGHT = (0xFF, 0xF6, 0xD0)  # the flash; the game tints the painted sheet with it (Data/VfxTextures `painted`)
+FOIL_RAMP = (  # the metal from its shaded folds to its lit planes
+    (0.0, (0x8A, 0x64, 0x20)),
+    (0.35, (0xB8, 0x8C, 0x3C)),
+    (0.6, (0xD9, 0xB2, 0x5A)),
+    (1.0, (0xE8, 0xC4, 0x68)),
+)
+# Scraps torn from a leaf of foil, in units of the half length, counter-clockwise: the first side is the leaf's own
+# straight edge, the rest is torn, with two or three deep tears (never even teeth: that reads as a maple leaf). `folds`:
+# a point, the direction of the crease in degrees, its height; `curl` bends the length.
+FOIL_FLAKES = (
+    {
+        "edge": ((-0.44, 0.8), (-0.52, -0.62), (-0.2, -0.93), (0.1, -0.86), (0.06, -0.42), (0.36, -0.74), (0.58, -0.36),
+                 (0.5, 0.1), (0.24, 0.16), (0.62, 0.4), (0.46, 0.78), (0.1, 0.94)),
+        "folds": ((0.05, 0.1, 62, 0.42), (-0.2, -0.35, 8, -0.3), (0.2, 0.5, 140, 0.26)),
+        "curl": 0.3,
+    },
+    {
+        "edge": ((0.3, -0.9), (0.56, 0.7), (0.2, 0.95), (0.08, 0.5), (-0.16, 0.84), (-0.5, 0.52), (-0.42, 0.02),
+                 (-0.6, -0.3), (-0.34, -0.8), (-0.04, -0.72)),
+        "folds": ((0.0, 0.0, 105, 0.4), (0.1, 0.35, 28, 0.3), (-0.1, -0.45, 165, -0.28)),
+        "curl": -0.32,
+    },
+    {
+        "edge": ((-0.5, -0.76), (0.42, -0.9), (0.5, -0.5), (0.16, -0.26), (0.56, -0.12), (0.52, 0.42), (0.3, 0.92),
+                 (-0.02, 0.86), (-0.08, 0.42), (-0.36, 0.7), (-0.56, 0.24), (-0.46, -0.2)),
+        "folds": ((0.0, 0.1, 78, -0.42), (0.1, -0.3, 150, 0.46), (-0.1, 0.4, 20, 0.4)),
+        "curl": 0.26,
+    },
+    {
+        "edge": ((-0.34, 0.9), (-0.5, -0.5), (-0.3, -0.92), (0.02, -0.6), (0.2, -0.94), (0.5, -0.66), (0.44, -0.1),
+                 (0.6, 0.3), (0.36, 0.56), (0.14, 0.38), (0.2, 0.86)),
+        "folds": ((0.0, -0.05, 48, 0.38), (0.15, -0.4, 100, -0.32), (-0.15, 0.45, 160, 0.3)),
+        "curl": -0.28,
+    },
+)
 
 
-def foil_flakes(rng):
-    """FOIL_SHAPES scraps of torn foil: a ragged edge and a few points of a fold down the middle, each (x, y, z) in units
-    of the scrap's half length. Long, pointed, curled: broad bright panes on both sides of the fold, not a cut stone."""
-    flakes = []
-    for _ in range(FOIL_SHAPES):
-        n, slim, skew = rng.randint(6, 7), rng.uniform(0.5, 0.66), rng.uniform(-0.3, 0.3)
-        curl, fold = rng.uniform(0.25, 0.4) * rng.choice((-1, 1)), rng.uniform(0.16, 0.26) * rng.choice((-1, 1))
-
-        def bent(x, y, lift):
-            return x + skew * y * 0.6, y, curl * (y * y - 0.4) + lift
-
-        corners = []
-        for i in range(n):
-            a = (i + rng.uniform(-0.28, 0.28)) / n * TAU + 0.5
-            r = rng.uniform(0.78, 1.0)
-            corners.append((math.cos(a) * r * slim, math.sin(a) * r))
-        edge = []
-        for i, (x, y) in enumerate(corners):
-            x2, y2 = corners[(i + 1) % n]
-            edge.append(bent(x, y, rng.uniform(-0.06, 0.06)))
-            at = sorted(rng.uniform(0.2, 0.8) for _ in range(2))
-            for k, t in enumerate(at):  # a tear: in, then a tooth out again
-                bite = rng.uniform(0.74, 0.86) if k == 0 else rng.uniform(0.95, 1.06)
-                edge.append(bent((x + (x2 - x) * t) * bite, (y + (y2 - y) * t) * bite, rng.uniform(-0.06, 0.06)))
-        spine = [bent(rng.uniform(-0.14, 0.14), y, fold + rng.uniform(-0.07, 0.07)) for y in (0.5, 0.0, -0.5)]
-        flakes.append((edge, spine))
-    return flakes
+def foil_edge(rng, corners, fine):
+    """The outline as short steps: the first side straight, the torn ones frayed (a slow wander and fine crumbs)."""
+    out = []
+    for i, (x, y) in enumerate(corners):
+        x2, y2 = corners[(i + 1) % len(corners)]
+        length = math.hypot(x2 - x, y2 - y)
+        n = max(2, int(length / 0.045))
+        drift = 0.0
+        for j in range(n):
+            t = j / n
+            drift = 0.0 if i == 0 or j == 0 else 0.6 * drift + rng.uniform(-0.028, 0.028)
+            out.append((x + (x2 - x) * t + (y2 - y) / length * drift, y + (y2 - y) * t - (x2 - x) / length * drift))
+    for _ in range(fine):  # a bigger picture: the same outline in shorter steps
+        out = [q for a, b in zip(out, out[1:] + out[:1]) for q in (a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))]
+    return out
 
 
-def foil_frame(flake, theta, size, k=4):
-    """A flake turned by `theta` round its long axis: (grey facets, alpha). Dark folds and rim, white where it glints."""
-    u = size * k
+def foil_height(flake, x, y):
+    z = flake["curl"] * (y * y - 0.35) + 0.026 * math.sin(9 * x + 4 * y) + 0.022 * math.sin(5 * x - 11 * y)
+    for px, py, angle, lift in flake["folds"]:
+        a = math.radians(angle)
+        z -= lift * (math.sqrt(((x - px) * math.sin(a) - (y - py) * math.cos(a)) ** 2 + 0.0006) - 0.2)
+    return z
+
+
+def foil_ramp(v):
+    for (a, low), (b, high) in zip(FOIL_RAMP, FOIL_RAMP[1:]):
+        if v <= b:
+            return mixed(low, high, (v - a) / (b - a))
+    return FOIL_RAMP[-1][1]
+
+
+def mixed(a, b, t):
+    t = clamp01(t)
+    return tuple(p + (q - p) * t for p, q in zip(a, b))
+
+
+def foil_flash(u):
+    """How strongly a scrap catches the light at `u` of a half-turn: CosmeticStyles FLASH, just past face-on."""
+    return max(0.0, min((u - 0.36) / 0.2, (0.76 - u) / 0.2))
+
+
+def foil_frame(index, theta, size, flash, k=4):
+    """The scrap `index` turned by `theta` round its long axis, `size` pixels, in the metal's own colours (divided by
+    FOIL_LIGHT, the tint that brings them back). `flash` (0..1): the planes that face the light best go to FOIL_LIGHT,
+    never more than 30% of what is seen; the rest stays gold. No outline: a lit torn rim, a shaded one opposite."""
+    flake = FOIL_FLAKES[index]
+    edge = foil_edge(rng_for(f"foil{index}"), flake["edge"], 0 if size <= 128 else 1 if size <= 256 else 2)
+    u, rings = size * k, 16 if size <= 128 else 48 if size <= 256 else 120
     c, s = math.cos(theta), math.sin(theta)
+    soft = 0.035 if size <= 256 else 0.1  # how gently the flash runs out
+    light, half = (-0.42, 0.52, 0.74), (-0.226, 0.279, 0.933)
 
-    def turned(p):
-        return (p[0] * c + p[2] * s, p[1], p[2] * c - p[0] * s)
-
-    edge, spine = flake
-    near = [min(range(len(spine)), key=lambda i, y=p[1]: abs(spine[i][1] - y)) for p in edge]
-    outer, inner = [turned(p) for p in edge], [turned(p) for p in spine]
-    facets = []
-    for i in range(len(outer)):
-        j = (i + 1) % len(outer)
-        facets.append((outer[i], outer[j], inner[near[i]]))
-        if near[i] != near[j]:
-            facets.append((outer[j], inner[near[i]], inner[near[j]]))
-    facets.sort(key=lambda f: f[0][2] + f[1][2] + f[2][2])
-    grey, alpha = Image.new("L", (u, u), 150), canvas(u, u)
-    dg, da = ImageDraw.Draw(grey), ImageDraw.Draw(alpha)
-    light, half = (-0.36, 0.48, 0.8), (-0.19, 0.25, 0.95)
+    def turned(x, y):
+        z = foil_height(flake, x, y)
+        return x * c + z * s, y, z * c - x * s
 
     def at(p):
-        return (0.5 + p[0] * 0.44) * u, (0.5 - p[1] * 0.44) * u
+        return (0.5 + p[0] * 0.45) * u, (0.5 - p[1] * 0.45) * u
 
-    for a, b, d in facets:
-        e, f = [b[i] - a[i] for i in range(3)], [d[i] - a[i] for i in range(3)]
-        nx, ny, nz = e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]
-        length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
-        side = (1 if nz >= 0 else -1) / length  # foil shines on both sides
-        nx, ny, nz = nx * side, ny * side, nz * side
-        diffuse = max(0.0, nx * light[0] + ny * light[1] + nz * light[2])
-        glint = max(0.0, nx * half[0] + ny * half[1] + nz * half[2]) ** 14
-        shade = clamp01(0.44 + 0.46 * diffuse + 0.4 * glint)
-        points = [at(p) for p in (a, b, d)]
-        dg.polygon(points, fill=int(shade * 255))
+    n = len(edge)
+    mesh = [[turned(x * r / rings, y * r / rings) for x, y in edge] for r in range(rings + 1)]
+    quads = []
+    for r in range(rings):
+        for i in range(n):
+            j = (i + 1) % n
+            p = (mesh[r][i], mesh[r + 1][i], mesh[r + 1][j], mesh[r][j])
+            e, f = [p[2][m] - p[0][m] for m in range(3)], [p[3][m] - p[1][m] for m in range(3)]
+            nx, ny, nz = e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]
+            seen = abs(nz)
+            side = (1 if nz >= 0 else -1) / (math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0)  # both sides shine
+            nx, ny, nz = nx * side, ny * side, nz * side
+            lit = nx * light[0] + ny * light[1] + nz * light[2]
+            gloss = nx * half[0] + ny * half[1] + nz * half[2]
+            quads.append((sum(q[2] for q in p), p, lit, gloss, seen))
+    # the gloss from which a plane flashes: the best-turned 24% of the seen surface at the full flash
+    total, room, level = sum(q[4] for q in quads), 0.0, 1.0
+    for q in sorted(quads, key=lambda q: -q[3]):
+        room += q[4]
+        if room > 0.24 * flash * total:
+            break
+        level = q[3]
+    quads.sort(key=lambda q: q[0])
+    paint, alpha = Image.new("RGB", (u, u), (190, 150, 74)), canvas(u, u)
+    dp, da = ImageDraw.Draw(paint), ImageDraw.Draw(alpha)
+
+    def painted(col):
+        return tuple(min(255, int(v / t * 255 + 0.5)) for v, t in zip(col, FOIL_LIGHT))
+
+    for _, p, lit, gloss, _ in quads:
+        col = foil_ramp(smoothstep(0.06, 0.8, lit))
+        if flash > 0:
+            col = mixed(col, FOIL_LIGHT, smoothstep(level - soft, level + 0.012, gloss) * min(1.0, 0.45 + 0.6 * flash))
+        points = [at(q) for q in p]
+        dp.polygon(points, fill=painted(col), outline=painted(col))
         da.polygon(points, fill=255)
-    rim = [at(p) for p in outer]
-    dg.line(rim + rim[:2], fill=96, width=max(1, int(0.016 * u)))
-    da.line(rim + rim[:2], fill=255, width=max(1, int(0.016 * u)))
-    return grey.resize((size, size), Image.Resampling.LANCZOS), alpha.resize((size, size), Image.Resampling.LANCZOS)
-
-
-def shaded(grey, alpha):
-    return Image.merge("RGBA", (grey, grey, grey, alpha))
+    rng, ragged = rng_for(f"foil{index}rim"), 0.7
+    for i in range(n):
+        a, b = at(mesh[rings][i]), at(mesh[rings][(i + 1) % n])
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        long = math.hypot(dx, dy) or 1.0
+        # the outline runs counter-clockwise, so on the screen (y down) its outer side is (-dy, dx)
+        toward = (-dy * light[0] - dx * light[1]) / long * (1 if c >= 0 else -1)
+        ragged = min(1.0, max(0.35, ragged + rng.uniform(-0.25, 0.25)))
+        if toward > 0.12:
+            dp.line((a, b), fill=painted(mixed((0xE8, 0xC4, 0x68), FOIL_LIGHT, 0.35 + 0.5 * ragged)),
+                    width=max(1, int(0.022 * u * ragged)))
+        elif toward < -0.3:
+            dp.line((a, b), fill=painted((0x8A, 0x64, 0x20)), width=max(1, int(0.012 * u * ragged)))
+    small = (size, size)
+    out = paint.resize(small, Image.Resampling.LANCZOS)
+    out.putalpha(alpha.resize(small, Image.Resampling.LANCZOS))
+    return out
 
 
 def draw_foil(key, w, h):
     """Torn foil flakes tumbling: every half-turn starts and ends edge-on, where the next flake takes over unseen, so
-    the sheet played over a particle's life is one flake turning (Data/CosmeticStyles `turns` = FOIL_SHAPES)."""
+    the sheet played over a particle's life is one flake turning (Data/CosmeticStyles `turns` = FOIL_SHAPES). The flash
+    runs over a fold or two for 6-7 frames of each 16, every other one weaker."""
     fs = w // 8
-    out = Image.new("RGBA", (w, h), (150, 150, 150, 0))
-    for i, flake in enumerate(foil_flakes(rng_for(key))):
+    out = Image.new("RGBA", (w, h))
+    for i in range(FOIL_SHAPES):
         for j in range(FOIL_STEPS):
-            theta = ((j + 0.5) / FOIL_STEPS - 0.5) * math.pi
+            turn = (j + 0.5) / FOIL_STEPS
             f = i * FOIL_STEPS + j
-            out.paste(shaded(*foil_frame(flake, theta, fs)), (f % 8 * fs, f // 8 * fs))
+            flash = foil_flash(turn) * (1 if i % 2 == 0 else 0.5)
+            out.paste(foil_frame(i, (turn - 0.5) * math.pi, fs, flash), (f % 8 * fs, f // 8 * fs))
     return out
 
 
 def draw_foil_one(key, w, h):
-    """One foil flake face-on: the still of the foil flipbook (the wardrobe's preview turns it itself)."""
-    return shaded(*foil_frame(foil_flakes(rng_for("foil"))[0], 0.14, w))
+    """One foil flake face-on, its fold lit: the still of the foil flipbook (the wardrobe turns and dims it itself)."""
+    return foil_frame(0, 0.19, w, 1.0)
 
 
 TEXTURES = [
@@ -1194,7 +1271,7 @@ TEXTURES = [
     ("leafOne", "leaf_one.png", 256, 256, "particle", None, None, False, draw_leaf_one),
     ("flame", "flame.png", 256, 256, "particle", None, None, False, draw_flame),
     ("laurel", "laurel.png", 256, 256, "particle", None, None, False, draw_laurel),
-    # 2026-12-23 the Golden Aura: grey facets in the colour channels too (folds, glints), tinted like the rest
+    # 2026-12-23 the Golden Aura: painted in its own colours (folds, glints), tinted only by the light of its flash
     ("foil", "foil.png", 1024, 1024, "particle", "8x8", 64, False, draw_foil),
     ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
 ]

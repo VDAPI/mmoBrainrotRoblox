@@ -2,6 +2,7 @@
 # trail and weapon effect drawn from its own layers (Data/CosmeticStyles, dumped by tools/icons/cosmetic_styles.luau)
 # with the game's own effect textures (art/vfx), so an icon shows what the effect looks like in the game:
 #   aura    a dark figure with the aura's particles round it (behind and in front of it), its rings on the ground
+#           (an aura of turning scraps, `turns`: one big scrap across the tile, the figure only behind it)
 #   trail   a running figure leaving the trail's particles on the ground behind it
 #   weapon  a sword glowing in the effect's glow (Neon, Glass, Ice, ForceField) with its particles
 # Opaque 512 px tiles (tools/icons/import_ui.py takes them as tiles, "kosmetyki" folder). Deterministic (seeded by id).
@@ -12,22 +13,24 @@ import json
 import math
 import os
 import random
+import sys
 import zlib
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 VFX = os.path.join(ROOT, "art", "vfx")
+sys.path.insert(0, os.path.join(ROOT, "tools", "vfx"))
+from make_textures import FOIL_LIGHT, foil_frame  # noqa: E402
 SIZE = 512
 FILES = {
     "glow": "glow.png", "spark": "spark.png", "star": "star.png", "dust": "dust.png", "iceShard": "ice_shard.png",
     "feather": "feather.png", "dustRing": "dust_ring.png", "hitStar": "hit_star.png", "rays": "rays.png",
     "swirl": "swirl.png", "ring": "ring.png", "snowflake": "snowflake.png", "petal": "petal.png",
     "leafOne": "leaf_one.png", "flame": "flame.png", "laurel": "laurel.png",
-    "foilOne": "foil_one.png",
 }
-STILL = {"fire": "flame", "smoke": "dust", "leaf": "leafOne", "debris": "dust", "foil": "foilOne"}
+STILL = {"fire": "flame", "smoke": "dust", "leaf": "leafOne", "debris": "dust"}
 _cache = {}
 
 
@@ -271,7 +274,48 @@ def figure_layer(c, mask, rim_color):
 
 
 # The three kinds ----------------------------------------------------------------------------------------------------
+# The scraps of the foil icon: flake, its turn, x and y of the tile (0..1), size, roll in degrees, flash
+FOIL_SCRAPS = (
+    (2, 0.3, 0.13, 0.2, 0.2, 30, 0.6),
+    (0, 0.2, 0.84, 0.15, 0.2, -30, 0.7),
+    (3, 0.35, 0.91, 0.69, 0.15, 15, 1.0),
+    (3, -0.6, 0.1, 0.76, 0.2, 64, 0.0),
+    (2, 0.25, 0.74, 0.89, 0.2, -70, 0.8),
+)
+
+
+def icon_foil(entry):
+    """One big scrap of foil across the tile, folded and flashing, a few small ones, the figure a dim shape behind."""
+    c1, c2 = rgb(entry["color"]), rgb(entry["color2"])
+    c = Canvas(SIZE)
+    background(c, c1, c2)
+    fig = mask_image(lambda d, k: standing_figure(d, k, SIZE / 2, 58, 74), SIZE)
+    figure_layer(c, fig, c1 * 0.7)
+    img = c.image()
+
+    def lay(index, theta, x, y, size, roll, flash):
+        px = int(size * SIZE)
+        scrap = foil_frame(index, theta, px, flash, 3)
+        tint = Image.new("RGB", scrap.size, FOIL_LIGHT)
+        out = ImageChops.multiply(scrap.convert("RGB"), tint)
+        out.putalpha(scrap.getchannel("A"))
+        out = out.rotate(roll, resample=Image.Resampling.BICUBIC, expand=True)
+        at = (int(x * SIZE - out.width / 2), int(y * SIZE - out.height / 2))
+        shade = Image.new("L", (SIZE, SIZE), 0)
+        shade.paste(out.getchannel("A"), (at[0] + px // 40, at[1] + px // 22))
+        shade = shade.filter(ImageFilter.GaussianBlur(px / 40)).point(lambda v: int(v * 0.6))
+        img.paste((6, 5, 8), (0, 0), shade)
+        img.paste(out, at, out)
+
+    for scrap in FOIL_SCRAPS:
+        lay(*scrap)
+    lay(1, 0.22, 0.5, 0.52, 0.98, -58, 1.0)
+    return img
+
+
 def icon_aura(entry, H):
+    if any(layer.get("turns") for layer in entry["style"]["layers"]):
+        return icon_foil(entry)
     c1, c2 = rgb(entry["color"]), rgb(entry["color2"])
     c = Canvas(SIZE)
     background(c, c1, c2)

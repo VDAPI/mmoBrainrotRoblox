@@ -204,14 +204,15 @@ local DIRECTIONS = {
 	right = Enum.NormalId.Right,
 }
 
--- The texture `key` on an emitter (its uploaded stand-in while it has no id), with its flipbook.
-local function setTexture(e: ParticleEmitter, key: string)
+-- The texture `key` on an emitter (its uploaded stand-in while it has no id), with its flipbook. True when the picture
+-- brings its own colours.
+local function setTexture(e: ParticleEmitter, key: string): boolean
 	local entry = VfxTextures.get(key)
 	if entry and entry.id == "" and entry.stand then
 		entry = VfxTextures.get(entry.stand)
 	end
 	if not entry or entry.id == "" then
-		return
+		return false
 	end
 	e.Texture = entry.id
 	local grid = entry.grid
@@ -220,6 +221,7 @@ local function setTexture(e: ParticleEmitter, key: string)
 		e.FlipbookMode = MODES[entry.mode or "loop"] or Enum.ParticleFlipbookMode.Loop
 		e.FlipbookFramerate = NumberRange.new(18, 24)
 	end
+	return entry.painted == true
 end
 
 local function colorOf(which: number, c1: Color3, c2: Color3): ColorSequence
@@ -266,13 +268,6 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 		end
 		e.Transparency = NumberSequence.new(fade)
 	end
-	if l.turns then
-		local flashes = {}
-		for _, moment in CosmeticStyles.glints(l.turns) do
-			table.insert(flashes, ColorSequenceKeypoint.new(moment[1], c1:Lerp(c2, moment[2])))
-		end
-		e.Color = ColorSequence.new(flashes)
-	end
 	e.Acceleration = Vector3.new(0, l.rise, 0)
 	e.Drag = l.drag or 0
 	e.LockedToPart = l.locked == true
@@ -283,7 +278,17 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	if l.squash then
 		e.Squash = NumberSequence.new(l.squash)
 	end
-	setTexture(e, l.texture)
+	local painted = setTexture(e, l.texture)
+	if painted then
+		e.Color = ColorSequence.new(c2) -- the picture's folds flash by themselves
+	elseif l.turns then
+		local flashes = {}
+		for _, moment in CosmeticStyles.glints(l.turns) do
+			local share = moment[2] * CosmeticStyles.PLAIN_FLASH
+			table.insert(flashes, ColorSequenceKeypoint.new(moment[1], c1:Lerp(c2, share)))
+		end
+		e.Color = ColorSequence.new(flashes)
+	end
 	e:SetAttribute("VaelthornBaseRate", l.rate)
 	if l.keep then
 		e:SetAttribute("OwnRate", true) -- Controllers/SettingsController leaves it alone

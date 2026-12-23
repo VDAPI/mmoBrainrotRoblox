@@ -351,7 +351,7 @@ rysuje cząsteczek ani promieni) dają dawny wygląd z neonowych części.
 | `poisonBubble` | `poison_bubble.png` | cząsteczka, flipbook 4×4 | bąble trucizny (`lingering:poison`, chmura) |
 | `feather` | `feather.png` | cząsteczka | pióra przy uderzeniu sokoła |
 | `darkSpark` | `dark_spark.png` | cząsteczka | ciemna kropla (S113: trafienie w ciało) |
-| `foil`, `foilOne` | `foil.png` (flipbook 8×8, `oneShot`), `foil_one.png` | cząsteczka | płatki złotej folii (Złota Aura, 2026-12-23): jedyne z szarością w kolorze (zagięcia i błyski); `foilOne` = płatek w garderobie. Do wgrania, zapas `iceShard` |
+| `foil`, `foilOne` | `foil.png` (flipbook 8×8, `oneShot`), `foil_one.png` | cząsteczka | płatki złotej folii (Złota Aura, 2026-12-23): jedyne malowane własnym kolorem (`painted`: złoto, cienie fałd, błysk; barwi je tylko kolor błysku); `foilOne` = płatek w garderobie. Do wgrania, zapas `iceShard` |
 
 **Wgranie (gdy trzeba ponownie):**
 1. Studio z miejscem gry, zalogowany jako właściciel gry (VDaPii; obrazki z innego konta mogą się nie wczytać).
