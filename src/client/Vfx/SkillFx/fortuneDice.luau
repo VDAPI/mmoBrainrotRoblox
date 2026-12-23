@@ -2,6 +2,7 @@
 -- Roll of the Dice's pieces (Data/SkillFx/fortuneDice). The motion: 0.12 and 0.17 the left fist rattles the dice behind the
 -- hip, 0.25 (release) the long arm rolls them low along the ground, he watches them until 0.50.
 
+local Clock = require(script.Parent.Parent.Clock)
 local Pool = require(script.Parent.Parent.Pool)
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
@@ -14,14 +15,18 @@ local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
 local SIZE = 2.1
-local ROLL = 0.32 -- seconds they roll
-local PAUSE = 0.08 -- nobody breathes
+local ROLL = 0.28 -- seconds they roll
+local PAUSE = 0.05 -- nobody breathes
 -- where they stop, to his left (the hand throws them there) and clear of him for the camera behind: x right, z ahead
 local RESTS = { V(-6.6, 0, 4.4), V(-3.4, 0, 7) }
 
 local BRASS = c.BRASS
-local LOTS = { c.HEAT, c.ICE, c.HEAL } -- blade, wind, spring
-local INK = c.SMOKE
+local LOTS = { Color3.fromHex("#F07A22"), Color3.fromHex("#3C93EA"), Color3.fromHex("#36BC66") } -- blade, wind, spring
+local FACES: { [string]: Color3 } = { blade = LOTS[1], wind = LOTS[2], spring = LOTS[3] }
+local OLD_BRASS = Color3.fromHex("#8F6A2C") -- the edges of a die
+local DARK = Color3.fromHex("#33271A") -- its faces
+local LIT = c.HOT -- its pips: light shining out of it
+local PILLAR = 8.4 -- (its last fifth has melted away) studs, how high the light of the lots stands
 
 -- The caster's level frame, by the way he stands (an ally's piece would look from him to the ally: Fx.body).
 local function stance(ctx: Fx.Ctx): CFrame
@@ -35,7 +40,7 @@ local function rest(ctx: Fx.Ctx, i: number): Vector3
 	return SgKit.ground((body * CFrame.new(RESTS[i].X, 0, -RESTS[i].Z)).Position) + UP * SIZE / 2
 end
 
--- One brass die with its pips (rods through it: a face and the one behind it alike), placed by the returned function.
+-- One old die, dark faces in edges of worn brass, with its lit pips (rods through it: a face and the one behind it alike), placed by the returned function.
 local function die(seconds: number): (CFrame, number) -> ()
 	local parts: { { part: BasePart, at: CFrame } } = {}
 	local function add(shape: string, color: Color3, size: Vector3, at: CFrame)
@@ -43,16 +48,25 @@ local function die(seconds: number): (CFrame, number) -> ()
 		Pool.later(p, seconds)
 		table.insert(parts, { part = p, at = at })
 	end
-	add("Block", BRASS, Vector3.one * SIZE, CFrame.new())
-	local long, d, q = SIZE * 1.03, SIZE * 0.25, SIZE * 0.25
+	add("Block", OLD_BRASS, Vector3.one * SIZE, CFrame.new())
+	for i = 1, 3 do
+		local face = V(SIZE * 0.84, SIZE * 0.84, SIZE * 0.84)
+		add(
+			"Block",
+			DARK,
+			face + V(if i == 1 then 1 else 0, if i == 2 then 1 else 0, if i == 3 then 1 else 0) * SIZE * 0.18,
+			CFrame.new()
+		)
+	end
+	local long, d, q = SIZE * 1.05, SIZE * 0.24, SIZE * 0.25
 	local rod = V(long, d, d)
 	local turnY, turnZ = CFrame.Angles(0, 0, math.pi / 2), CFrame.Angles(0, math.pi / 2, 0)
-	add("Cylinder", INK, V(long, d * 1.4, d * 1.4), CFrame.new()) -- one
+	add("Cylinder", LIT, V(long, d * 1.4, d * 1.4), CFrame.new()) -- one
 	for _, s in { -1, 1 } do
-		add("Cylinder", INK, rod, CFrame.new(s * q, 0, s * q) * turnY) -- two and the outer ones of three
-		add("Cylinder", INK, rod, CFrame.new(s * q, -s * q, 0) * turnZ)
+		add("Cylinder", LIT, rod, CFrame.new(s * q, 0, s * q) * turnY) -- two and the outer ones of three
+		add("Cylinder", LIT, rod, CFrame.new(s * q, -s * q, 0) * turnZ)
 	end
-	add("Cylinder", INK, rod, turnY)
+	add("Cylinder", LIT, rod, turnY)
 	return function(frame: CFrame, fade: number)
 		for _, p in parts do
 			p.part.CFrame = frame * p.at
@@ -169,7 +183,7 @@ pieces.fortuneDice_result = function(ctx: Fx.Ctx)
 	SgKit.after(ROLL + PAUSE, function()
 		local mid = a:Lerp(b, 0.5)
 		local g = mid - UP * SIZE / 2
-		Fx.pop(ctx, mid + UP * 1.2, "rays", c.HOT, 11, 0.1, { emission = 0.7 })
+		Fx.pop(ctx, mid + UP * 1.2, "rays", c.HOT, 7, 0.08, { emission = 0.7 })
 		Fx.light(ctx, mid + UP * 2, BRASS, 22, 1.9, 0.6)
 		SgKit.disc(g, "ring", 6, BRASS, {
 			seconds = 0.5,
@@ -180,17 +194,38 @@ pieces.fortuneDice_result = function(ctx: Fx.Ctx)
 			lift = 0.2,
 		})
 		SgKit.disc(g, "glow", 7.5, BRASS, { seconds = 1.2, from = 0.5, grow = 0.15, fadeIn = 0.02, alpha = 0.25 })
-		-- a fountain in each lot's colour, side by side
+		-- a pillar of light in each lot's colour, side by side, there at once; its root is under the ground, it melts away toward its top
 		for i, lot in LOTS do
-			Fx.spray(ctx, mid + right * (i - 2) * 1.3 + UP * 0.4, "spark", lot, 18, {
-				dir = UP + right * (i - 2) * 0.45,
+			local foot = g + right * (i - 2) * 2.1 + UP * 0.1
+			local lean = (UP + right * (i - 2) * 0.16).Unit
+			local shot = 0
+			SgKit.over(0.6, function(_u: number, t: number): boolean?
+				shot = t
+				return nil
+			end)
+			SgKit.beam(foot + lean, foot, "trailSoft", lot, {
+				core = true,
+				width = 0.8,
+				width1 = 1.7,
+				alpha = 0.12,
+				ends = 0.3,
+				seconds = 0.55,
+				hold = 0.45,
+				emission = 0.3,
+				brightness = 1.2,
+				follow = function(): (Vector3?, Vector3?)
+					return foot + lean * PILLAR * (0.75 + 0.35 * math.clamp(shot / 0.05, 0, 1)), foot - lean * 2.2
+				end,
+			})
+			Fx.spray(ctx, foot + UP * 0.4, "spark", lot, 12, {
+				dir = lean,
 				spread = 9,
-				speed = { 22, 40 },
+				speed = { 20, 36 },
 				accel = V(0, -44, 0),
 				life = { 0.5, 0.85 },
-				size = { 5.2, 1.6 },
+				size = { 3.4, 1 },
 				parallel = true,
-				emission = 0.6,
+				emission = 0.5,
 			})
 		end
 	end)
@@ -213,8 +248,8 @@ local function leap(ctx: Fx.Ctx, who: Model?)
 					width = 2.2,
 					width1 = 0.6,
 					seconds = 0.46,
-					emission = 0.55,
-					brightness = 1.3,
+					emission = 0.4,
+					brightness = 1.25,
 					alphaSeq = ns(0, 1, 0.12, 0, 0.6, 0.1, 1, 1),
 					path = {
 						fn = function(v: number): Vector3?
@@ -260,6 +295,54 @@ end
 
 pieces.fortuneDice_luck = function(ctx: Fx.Ctx)
 	leap(ctx, ctx.caster)
+end
+
+-- What the die gave him stays about him as long as it lasts: light of that lot winding up round the body, a ring of it at
+-- the feet for a moment (the event `dieFace`: k = the face, d = its seconds).
+pieces.fortuneDice_fate = function(ctx: Fx.Ctx)
+	local who = ctx.target or ctx.caster
+	local tint = FACES[tostring(ctx.data.k)] or BRASS
+	local feet = SgKit.follow(who, "feet")
+	local lasts = math.clamp(tonumber(ctx.data.d) or 10, 1, 20)
+	SgKit.after(ROLL + PAUSE + 0.36, function()
+		local from = Clock.now()
+		SgKit.disc(Vector3.zero, "ring", 3, tint, {
+			seconds = 0.9,
+			from = 0.3,
+			grow = 0.3,
+			fadeIn = 0.02,
+			alpha = 0.1,
+			edge = true,
+			follow = function(): Vector3?
+				local f = feet()
+				return if f then f.Position else nil
+			end,
+		})
+		Fx.stream(
+			ctx,
+			function(): CFrame?
+				local f = feet()
+				if not f then
+					return nil
+				end
+				local t = Clock.now() - from
+				local a = t * 5 + (if SgKit.rng:NextNumber() < 0.5 then math.pi else 0) -- (two strands)
+				return CFrame.new(f.Position + V(math.cos(a) * 1.9, 0.5 + (t * 0.8 % 1) * 4.2, math.sin(a) * 1.9))
+			end,
+			"glow",
+			tint,
+			44,
+			lasts,
+			{
+				speed = { 0.2, 0.8 },
+				life = { 0.5, 0.75 },
+				size = { 1.5, 0.3 },
+				alpha = { 0.1, 1 },
+				accel = V(0, 1.5, 0),
+				emission = 0.5,
+			}
+		)
+	end)
 end
 
 pieces.fortuneDice_leap = function(ctx: Fx.Ctx)

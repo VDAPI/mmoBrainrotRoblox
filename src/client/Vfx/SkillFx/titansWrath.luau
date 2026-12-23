@@ -74,7 +74,16 @@ local function titan(ctx: Fx.Ctx, b: Blow, wait: number, stays: number)
 		-- it draws back a little more while it stands
 		return HIGH + 6 * math.clamp(now / math.max(0.01, wait - FALL), 0, 1) + (b.low - HIGH - 6) * u * u
 	end
-	local function part(u0: number, u1: number, w0: number, w1: number, tint: Color3, emission: number, alpha: number)
+	local function part(
+		u0: number,
+		u1: number,
+		w0: number,
+		w1: number,
+		tint: Color3,
+		emission: number,
+		alpha: number,
+		near: number?
+	)
 		SgKit.beam(b.hilt, b.hilt + UP, "trailSoft", tint, {
 			core = true,
 			width = w0 * big,
@@ -90,15 +99,21 @@ local function titan(ctx: Fx.Ctx, b: Blow, wait: number, stays: number)
 				end
 				local d = along(b, angle())
 				local g = math.clamp(now / 0.05, 0.6, 1)
-				return b.hilt + d * b.length * u0 * g, b.hilt + d * b.length * u1 * g
+				local at = b.hilt
+				-- (the bright heart a little nearer to the camera: two layers in one plane would flicker)
+				local camera = if near then workspace.CurrentCamera else nil
+				if camera and near then
+					at += (camera.CFrame.Position - at).Unit * near
+				end
+				return at + d * b.length * u0 * g, at + d * b.length * u1 * g
 			end,
 		})
 	end
 	if ctx.simple then
-		part(0.1, 1, 1.7, 0.12, c.GOLD, 0.6, 0.05)
+		part(0.1, 1, 1.4, 0.12, c.GOLD, 0.35, 0.05)
 	else
-		part(0.1, 1.02, 2.3, 0.15, c.GOLD_DEEP, 0.4, 0.25)
-		part(0.1, 0.95, 0.75, 0.12, c.GOLD_PALE, 0.8, 0)
+		part(0.1, 1.02, 2.3, 0.15, c.GOLD_DEEP, 0.12, 0.2)
+		part(0.1, 0.95, 0.75, 0.12, c.GOLD_PALE, 0.8, 0, 0.8)
 		-- the guard: two short horns swept up along the blade (a straight bar made a glowing cross of it)
 		local side = if b.final then b.out:Cross(UP) else nil
 		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.GOLD_DEEP, {
@@ -133,20 +148,20 @@ local function titan(ctx: Fx.Ctx, b: Blow, wait: number, stays: number)
 		-- the air it cuts
 		SgKit.ribbon(
 			function(u: number): Vector3?
-				return b.hilt + along(b, HIGH + 6 + (b.low - HIGH - 6) * u * u) * b.length * 0.8
+				return b.hilt + along(b, HIGH - 12 + (b.low - HIGH + 12) * u * u) * b.length * 0.8
 			end,
 			FALL,
 			c.GOLD_DEEP,
 			{
 				beams = if ctx.simple or not b.final then 1 else 2,
 				band = 0.5,
-				width = b.length * 0.24,
+				width = b.length * (if b.final then 0.22 else 0.16),
 				life = 0.2,
 				to = c.EMBER,
 				white = 0.2,
-				emission = 0.45,
-				brightness = 1.1,
-				head = 0.2,
+				emission = 0.1,
+				brightness = 1.05,
+				head = 0.35,
 				simple = ctx.simple,
 			}
 		)
@@ -218,15 +233,25 @@ pieces.titansWrath_furrow = function(ctx: Fx.Ctx)
 	local mid = (g0 + g1) / 2 + UP * 0.4
 	local k = if b.final then 1.7 else 1
 	local right = b.out:Cross(UP)
-	SgKit.furrow(g0, g1, c.EMBER, {
-		pieces = 1,
-		jag = 0,
-		width = 1.5 * k,
-		run = 0.05,
-		seconds = if b.final then 1.5 else 0.36, -- (the first is out before the last blow: ten beams at most)
-		embers = 0,
-		simple = ctx.simple,
-	})
+	-- the slit: pointed at both ends, dark earth with the heat in it (images: a beam's square ends read as a plank)
+	local turn = math.deg(math.atan2(-b.out.X, -b.out.Z))
+	local layers: { { tint: Color3, wide: number, long: number, alpha: number } } = {
+		{ tint = c.ASH, wide = 11 * k, long = 1.12, alpha = 0.05 },
+		{ tint = c.EMBER, wide = 5 * k, long = 1, alpha = 0 },
+	}
+	for i, layer in layers do
+		SgKit.standDisc((g0 + g1) / 2 + UP * (0.12 + 0.05 * i), "spark", layer.wide / 2, layer.tint, {
+			normal = UP,
+			angle = turn,
+			aspect = long * 1.2 * layer.long / layer.wide,
+			seconds = if b.final then 1.7 else 0.42,
+			from = 0.6,
+			grow = if b.final then 0.05 else 0.15,
+			alpha = layer.alpha,
+			hold = if b.final then 0.35 else 0.6,
+			to = if i == 2 then c.FIRE_DEEP else nil,
+		})
+	end
 	for _, way in { -1, 1 } do
 		-- a wall of soil to each side of the slit, long sparks low under it
 		Fx.spray(
@@ -241,7 +266,7 @@ pieces.titansWrath_furrow = function(ctx: Fx.Ctx)
 				spread = 13,
 				speed = { 9 * k, 26 * k },
 				drag = 4.5,
-				life = { 0.45, 0.85 },
+				life = if b.final then { 0.45, 0.85 } else { 0.35, 0.55 },
 				sizeSeq = ns(0, 2 * k, 0.3, 3.4 * k, 1, 4.6 * k),
 				alphaSeq = ns(0, 0.05, 0.5, 0.3, 1, 1),
 				rot = { 0, 360 },
@@ -278,7 +303,7 @@ pieces.titansWrath_furrow = function(ctx: Fx.Ctx)
 		area = V(1, 0.2, long * 0.85),
 		spread = 34,
 		speed = { 16 * k, 28 * k },
-		life = { 0.7, 1.1 },
+		life = if b.final then { 0.7, 1.1 } else { 0.5, 0.65 },
 		size = { 1.2 * k, 0.8 * k },
 		rot = { 0, 360 },
 		rotSpeed = { -300, 300 },

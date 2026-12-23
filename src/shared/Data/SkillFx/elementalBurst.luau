@@ -1,7 +1,7 @@
 --!strict
 -- Elemental Burst (E00 efekty-Mage): the mage scoops up his weapon's element like water in a bucket and dashes it: where it
--- lands it splashes up into a crown of seven curling tongues. The shape stays, the weapon's element changes the material:
--- fire burns, ice freezes in mid-splash, lightning forks, poison drips. Pieces: client/Vfx/SkillFx/elementalBurst.
+-- lands it leaps up in four pillars, taller than a man. The shape stays, the weapon's element changes the material:
+-- fire burns, ice freezes in mid-splash, lightning forks, poison bubbles. Pieces: client/Vfx/SkillFx/elementalBurst.
 
 local SkillFxTypes = require("../SkillFxTypes")
 
@@ -28,7 +28,7 @@ local fx: SkillFxTypes.SkillFx = {
 		elementalBurst_slosh = spec("body", "release", { 2, 2, 1, 0 }), -- the sheet dashed from the low left up to the right, drops torn off it
 		elementalBurst_flight = spec("body", "flight", { 3, 0, 0, 0 }), -- a ragged lump with three drops circling it
 		elementalBurst_slap = spec("core", "impact", { 1, 0, 1, 0 }), -- one flat frame of light where it lands
-		elementalBurst_crown = spec("body", "impact", { 4, 7, 0, 0 }), -- seven tongues curling up and out over the edge, higher on the far side, drops thrown off their tips
+		elementalBurst_crown = spec("body", "impact", { 6, 8, 0, 0 }), -- four pillars of the element, higher on the far side, a low splash between them
 		elementalBurst_puddle = spec("trail", "impact", { 1, 0, 0, 1 }), -- the wet stain of the element, the material dying on it
 	},
 }

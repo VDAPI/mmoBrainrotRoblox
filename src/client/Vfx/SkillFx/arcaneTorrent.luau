@@ -44,7 +44,7 @@ local function hoseOf(ctx: Fx.Ctx): Hose?
 	local axis = Fx.look(ctx)
 	return {
 		interval = interval,
-		width = math.min(4.2, 2 + 0.26 * (math.max(1, ctx.wave) - 1)),
+		width = math.min(5.4, 2.8 + 0.36 * (math.max(1, ctx.wave) - 1)),
 		last = ctx.wave >= ticks,
 		ends = ends,
 		axis = function(): Vector3
@@ -92,7 +92,7 @@ pieces.arcaneTorrent_intake = function(ctx: Fx.Ctx)
 end
 
 -- The streams that flow now, by their caster.
-type Flow = { now: number, stop: number, width: number, target: Model? }
+type Flow = { now: number, stop: number, width: number, last: boolean, target: Model? }
 local flows: { [Model]: Flow } = setmetatable({}, { __mode = "k" }) :: any
 
 pieces.arcaneTorrent_hose = function(ctx: Fx.Ctx)
@@ -103,14 +103,15 @@ pieces.arcaneTorrent_hose = function(ctx: Fx.Ctx)
 	end
 	local function keep(flow: Flow)
 		flow.stop = flow.now + (if h.last then LAST else h.interval + LATE + DRAIN)
-		flow.width = h.width
+		flow.width = math.max(flow.width, h.width)
+		flow.last = h.last
 	end
 	local running = flows[caster]
 	if running and running.now < running.stop - DRAIN and running.target == ctx.target then
 		keep(running)
 		return
 	end
-	local flow: Flow = { now = 0, stop = 0, width = h.width, target = ctx.target }
+	local flow: Flow = { now = 0, stop = 0, width = h.width, last = false, target = ctx.target }
 	keep(flow)
 	flows[caster] = flow
 	local seconds = 12
@@ -137,7 +138,7 @@ pieces.arcaneTorrent_hose = function(ctx: Fx.Ctx)
 		end
 	end
 	-- a dark body, darker than the ground behind it, then light in it; narrow at the weapon, swelling to the target
-	layer("trailSoft", BODY, 0.4, 1.15, { core = true, alpha = 0.12, emission = 0.15, brightness = 1 })
+	layer("trailSoft", BODY, 0.55, 1.15, { core = true, alpha = 0.12, emission = 0.15, brightness = 1 })
 	layer("beamArcane", c.ARC_PALE, 0.6, 1.9, { wrap = 9, speed = 3.4, brightness = 2, emission = 1 })
 	if not ctx.simple then
 		layer(
@@ -193,6 +194,9 @@ pieces.arcaneTorrent_hose = function(ctx: Fx.Ctx)
 	end
 	local w = h.width
 	SgKit.over(seconds, function(_u: number, t: number): boolean?
+		if flow.stop - t < LAST and flow.last then
+			flow.width = h.width * 1.25 -- the last of it comes in a surge
+		end
 		w += (flow.width - w) * math.clamp((t - flow.now) * 9, 0, 1)
 		flow.now = t
 		-- (from here the beams go back to the pool: their next owner sets its own widths)
@@ -203,7 +207,7 @@ pieces.arcaneTorrent_hose = function(ctx: Fx.Ctx)
 		-- it shudders, more and more
 		local k = w * (1 + 0.02 * w * math.sin(t * 47))
 		for _, hose in hoses do
-			hose.beam.Width0 = k * hose.w0
+			hose.beam.Width0 = k * hose.w0 * math.clamp((flow.stop - t) / DRAIN, 0.1, 1) -- (its tail runs to a point)
 			hose.beam.Width1 = k * hose.w1
 		end
 		return nil
@@ -383,7 +387,7 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 				level(out) - axis * SgKit.rng:NextNumber(0.2, 0.55),
 				reach * 1.5 * SPURTS[(i + n) % #SPURTS + 1],
 				h.width * 0.55 + 1.2,
-				live - (if n == 1 then 0.09 else 0.02)
+				live - (if n == 1 or h.last then 0.12 else 0.02)
 			)
 		end
 		SgKit.standDisc(
@@ -404,7 +408,6 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 				to = c.ARC_DEEP,
 			}
 		)
-		Fx.pop(ctx, b - axis, "glow", c.ARC_PALE, h.width * 1.6, 0.06, { emission = 0.6 })
 		local mouth = CFrame.new(b - axis * 0.8)
 		Fx.stream(
 			ctx,
@@ -461,9 +464,12 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 		end
 		if h.last then
 			-- the tail of the stream arrives: everything it held comes out at once
-			SgKit.after(LAST, function()
+			-- (while its end is still running in: no dark gap between the stream and the burst)
+			SgKit.after(LAST - 0.09, function()
 				local q = hit() or b
-				Fx.pop(ctx, q, "rays", c.ARC_PALE, 13, 0.1)
+				Fx.pop(ctx, q, "rays", c.ARC_PALE, 15, 0.12)
+				Fx.pop(ctx, q, "glow", c.ARC_VIOLET, 14, 0.3, { emission = 0.6, zOffset = 0 })
+				Fx.light(ctx, q, ctx.color, 30, 3, 0.5)
 				Fx.spray(ctx, q, "glow", c.ARC_VIOLET, 34, {
 					colorSeq = SEQ,
 					speed = { 10, 24 },
@@ -483,11 +489,11 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 					squash = -0.5,
 				})
 				-- the last spurts, all the way round, and the ground cracked under them
-				local all = if ctx.simple then 4 else 6
+				local all = 4
 				for i = 1, all do
-					local a = (i + SgKit.rng:NextNumber(-0.25, 0.25)) / all * math.pi * 2
+					local a = (i - 0.5 + SgKit.rng:NextNumber(-0.15, 0.15)) / all * math.pi * 2
 					local out = side * math.cos(a) + up * math.sin(a)
-					spurt(SgKit.fixed(q), level(out) - axis * 0.25, 11 * SPURTS[(i - 1) % #SPURTS + 1], 3.4, 0.45)
+					spurt(SgKit.fixed(q), level(out) - axis * 0.25, 14 * SPURTS[(i - 1) % #SPURTS + 1], 4.4, 0.5)
 				end
 				SgKit.disc(SgKit.ground(q), "cracks", 6.5, c.ARC_VIOLET, {
 					seconds = 1.3,
@@ -550,31 +556,6 @@ pieces.arcaneTorrent_recoil = function(ctx: Fx.Ctx)
 			alphaSeq = ns(0, 0.45, 0.4, 0.6, 1, 1),
 			rot = { 0, 360 },
 			emission = 0,
-		}
-	)
-	if ctx.wave % 2 == 1 and not h.last then
-		return
-	end
-	Fx.stream(
-		ctx,
-		function(): CFrame?
-			local a = h.ends()
-			return if a then CFrame.new(a) else nil
-		end,
-		"spark",
-		c.ARC_VIOLET,
-		26 + 4 * ctx.wave,
-		(if h.last then LAST - DRAIN else h.interval - 0.02),
-		{
-			dir = back + UP * 0.35,
-			spread = 34,
-			speed = { 10, 20 },
-			life = { 0.2, 0.36 },
-			size = { 1.3, 0.3 },
-			to = c.ARC_DEEP,
-			parallel = true,
-			squash = -0.4,
-			accel = V(0, -20, 0),
 		}
 	)
 end

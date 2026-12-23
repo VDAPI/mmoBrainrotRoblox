@@ -2,7 +2,10 @@
 -- Aura of Endurance's pieces (Data/SkillFx/auraOfEndurance). The motion: 0.29 the mace up and the left fist far out, at the
 -- hit (0.40) the stamp and the fist on the chest, a second, smaller beat at 0.65.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local Clock = require(script.Parent.Parent.Clock)
+local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
 
@@ -173,6 +176,52 @@ pieces.auraOfEndurance_beat = function(ctx: Fx.Ctx)
 	end)
 end
 
+-- The hoop then stays on the belt, faint, as long as the aura is on him (its "EffectSources"): one image each.
+local STAYS = 0.7 -- its transparency
+local newest: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- a new cast takes over from the old hoop
+
+local function keep(ctx: Fx.Ctx, who: Model?, reach: number)
+	if not who then
+		return
+	end
+	local mark = (newest[who] or 0) + 1
+	newest[who] = mark
+	local feet = SgKit.follow(who, "feet")
+	local usual = math.max(2, tonumber(ctx.skill.duration) or 60)
+	local started = Clock.now()
+	local seen, looked, on = false, 0, true
+	SgKit.after(0.75, function()
+		SgKit.standDisc(
+			function(): Vector3?
+				local f = feet()
+				return if f then f.Position + UP * 2.5 else nil
+			end,
+			"ring",
+			reach,
+			AMBER,
+			{
+				normal = UP,
+				seconds = usual * 2,
+				fadeIn = 0.25,
+				alpha = STAYS,
+				hold = 1,
+				edge = true,
+				live = function(): boolean
+					local t = Clock.now() - started
+					if t - looked > 0.2 then
+						looked = t
+						local source = EffectStack.decodeSources(who:GetAttribute("EffectSources")).statBuff
+						local held = source == "auraOfEndurance"
+						on = held or (not seen and t < 2)
+						seen = seen or held
+					end
+					return on and newest[who] == mark
+				end,
+			}
+		)
+	end)
+end
+
 -- A hoop of light closes on the belt and beats twice there, like the heart it answers.
 local function gird(ctx: Fx.Ctx, who: Model?, reach: number)
 	local feet = SgKit.follow(who, "feet")
@@ -212,6 +261,7 @@ end
 
 pieces.auraOfEndurance_belt = function(ctx: Fx.Ctx)
 	gird(ctx, ctx.caster, 2.2)
+	keep(ctx, ctx.caster, 2.2)
 	SgKit.after(SECOND, function()
 		local f = SgKit.point(ctx.caster, "feet")
 		if f then
@@ -266,6 +316,7 @@ pieces.auraOfEndurance_gird = function(ctx: Fx.Ctx)
 			return
 		end
 		gird(ctx, who, 2.2)
+		keep(ctx, who, 2.2)
 		Fx.spray(ctx, chest, "glow", AMBER, 1, {
 			speed = { 0, 0 },
 			life = { 0.3, 0.3 },

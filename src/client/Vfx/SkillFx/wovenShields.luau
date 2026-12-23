@@ -148,16 +148,38 @@ pieces.wovenShields_taut = function(ctx: Fx.Ctx)
 			squash = -0.4,
 		})
 	end
+	local root = SgKit.root(ctx.caster)
+	if not root then
+		return
+	end
+	-- a knot of the weave three studs across flashes before his chest, turned to whoever looks
+	local camera = workspace.CurrentCamera
+	local to = if camera then camera.CFrame.Position - root.Position else UP
+	local near = V(to.X, 0, to.Z)
+	near = if near.Magnitude > 0.1 then near.Unit else Fx.look(ctx)
+	local mid = root.Position + UP * 0.9 + near * 1.6
+	local side = near:Cross(UP)
+	for _, way in { 1, -1 } do
+		local half = (side * way + UP).Unit * 1.9
+		SgKit.beam(mid - half, mid + half, "beamArcane", yarn.pale, {
+			width = 2.3,
+			wrap = 3.8,
+			seconds = 0.2,
+			hold = 0.5,
+			alpha = 0,
+			brightness = 1.4,
+			emission = 0.8,
+		})
+	end
+	Fx.pop(ctx, mid, "glow", yarn.body, 5, 0.12, { emission = 0.6, zOffset = 0 })
 end
 
 pieces.wovenShields_pluck = function(ctx: Fx.Ctx)
-	local yarn = yarnOf(ctx)
 	local root = SgKit.root(ctx.caster)
 	if not root then
 		return
 	end
 	local at = root.Position + Fx.look(ctx) * 1.4 + UP * 0.6
-	Fx.pop(ctx, at, "hitStar", yarn.pale, 4, 0.08)
 	Fx.light(ctx, at, ctx.color, 13, 1.6, 0.35)
 end
 
@@ -194,42 +216,45 @@ local function lattice(model: Model?, yarn: Yarn, n: number, seconds: number, tu
 	end
 end
 
-local ROWS = { 0.06, 0.36 } -- seconds from the hit at which each row of fields lights up, from below
+local ROWS = { 0.06, 0.3 } -- seconds from the hit at which the lower and the upper fields fill
 
--- The fields of the weave, three to a row: panes of clear light on the side the camera sees, bent round the body.
+-- The fields between the threads fill with clear light: two panes in the outline of the weave, on the side the camera sees,
+-- so that the crossing threads part them into its lozenges.
 local function panes(model: Model?, yarn: Yarn, seconds: number)
-	local tall = (HIGH - LOW) / #ROWS
+	local middle = (LOW + HIGH) / 2
 	for i, wait in ROWS do
-		SgKit.after(wait * 0.8, function()
-			SgKit.beam(Vector3.zero, Vector3.zero, "petal", yarn.body:Lerp(yarn.pale, 0.3), {
-				width = tall * 1.12,
-				seconds = seconds - wait,
-				hold = 0.96,
-				wrap = GIRTH * 2.1 / 3,
-				alpha = 0.45,
-				brightness = 1.1,
-				emission = 0.5,
-				path = {
-					fn = function(u: number): Vector3?
-						local root = SgKit.root(model)
-						local camera = workspace.CurrentCamera
-						if not root or not camera then
-							return nil
-						end
-						local p = root.Position
-						local to = camera.CFrame.Position - p
-						local near = V(to.X, 0, to.Z).Unit
-						local a = (u - 0.5) * 2
-						return p
-							+ near:Cross(UP) * a * GIRTH * 1.05
-							+ near * (0.7 * (1 - a * a) + 0.5)
-							+ UP * (LOW + tall * (i - 0.5))
-					end,
-					u0 = 0,
-					u1 = 1,
-					grow = 0.16,
-				},
-			})
+		SgKit.after(wait, function()
+			SgKit.beam(
+				Vector3.zero,
+				Vector3.zero,
+				"trailSoft",
+				yarn.body:Lerp(yarn.pale, if i == 1 then 0.1 else 0.45),
+				{
+					core = true,
+					width = GIRTH * (if i == 1 then 0.65 else 1.75),
+					width1 = GIRTH * (if i == 1 then 1.75 else 0.65),
+					seconds = seconds - wait,
+					hold = 0.96,
+					alpha = 0.64,
+					brightness = 1.1,
+					emission = 0.35,
+					path = {
+						fn = function(u: number): Vector3?
+							local root = SgKit.root(model)
+							local camera = workspace.CurrentCamera
+							if not root or not camera then
+								return nil
+							end
+							local to = camera.CFrame.Position - root.Position
+							local low = if i == 1 then LOW else middle
+							return root.Position + V(to.X, 0, to.Z).Unit * 1.1 + UP * (low + (middle - LOW) * u)
+						end,
+						u0 = 0,
+						u1 = 1,
+						grow = 0.16,
+					},
+				}
+			)
 		end)
 	end
 end
@@ -271,28 +296,27 @@ pieces.wovenShields_close = function(ctx: Fx.Ctx)
 			locked = false,
 		})
 		Fx.light(ctx, root.Position + UP, ctx.color, 20, 2, 0.5)
-		-- ...and its pattern is thrown on the ground round him: two rings of the same fields, one in the other
+		-- ...and its pattern is thrown on the ground round him: a braid of two threads, eight studs across
 		for i = 1, 2 do
 			local born = 0
 			SgKit.over(0.8, function(_u: number, t: number): boolean?
 				born = t
 				return nil
 			end)
-			local way = if i == 1 then 1 else -1
-			SgKit.beam(Vector3.zero, Vector3.zero, "ring", if i == 1 then yarn.body else yarn.pale, {
-				width = 2.2,
+			SgKit.beam(Vector3.zero, Vector3.zero, "beamArcane", if i == 1 then yarn.body else yarn.pale, {
+				width = 2.6,
 				seconds = 0.75,
 				hold = 0.4,
-				wrap = 2.6,
-				alpha = 0.05,
-				brightness = 1.2,
-				emission = 0.5,
+				wrap = 6.4,
+				alpha = 0,
+				brightness = 1.4,
+				emission = 0.6,
 				path = {
 					fn = function(u: number): Vector3
 						local k = math.clamp(born / 0.22, 0.15, 1)
-						local r = 6.7 * k * (2 - k)
-						local a = (u + i) * math.pi + born * 0.8 * way
-						return g + V(math.cos(a) * r, 1.25, math.sin(a) * r)
+						local r = 4.4 * k * (2 - k)
+						local a = (u + i) * math.pi + born * 1.2
+						return g + V(math.cos(a) * r, 0.9, math.sin(a) * r)
 					end,
 					u0 = 0,
 					u1 = 1,

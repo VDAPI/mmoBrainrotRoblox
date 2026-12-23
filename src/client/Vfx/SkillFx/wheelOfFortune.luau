@@ -36,7 +36,7 @@ local PAUSE = 0.1 -- it stands
 local FLY = 0.36 -- its colours fly
 local STAGGER = 0.07 -- one after another
 
-local LOTS = { c.HEAT, c.ICE, c.HEAL } -- blade, wind, spring
+local LOTS = { Color3.fromHex("#E8711C"), Color3.fromHex("#2F86DE"), Color3.fromHex("#2EAE5A") } -- blade, wind, spring
 local BRASS = c.BRASS
 local BRASS_DARK = c.GOLD_DEEP:Lerp(c.ASH, 0.45) -- the rim and the spokes: metal lit like the scene, not light
 local RIVETS = 10
@@ -182,7 +182,7 @@ local function rivets(where: () -> CFrame?, turn: () -> number, seconds: number)
 			end
 			set = n
 			for i = 1, RIVETS do
-				h.CFrame = CFrame.new(spot(lifted(f, 0.6), turn() + i * 360 / RIVETS, R))
+				h.CFrame = CFrame.new(spot(f, turn() + i * 360 / RIVETS, R + 0.75))
 				e:Emit(1)
 			end
 		end
@@ -191,7 +191,8 @@ end
 
 type Gift = (i: number, u: number, p: Vector3) -> Vector3?
 
--- Draws the wheel: a rim of dark brass 1.5 studs wide with three bright fields set into it, six spokes inside the rim, a
+-- Draws the wheel: a rim of dark brass and, inside it and never over it (from the side they would cut
+-- through each other in stripes), three fields of deep colour; six spokes, a
 -- hub. `where()` its frame (nil ends it), `turn()` its turn; `gift` bends the points of a field once it leaves the rim.
 local function wheel(
 	ctx: Fx.Ctx,
@@ -207,22 +208,30 @@ local function wheel(
 		gift: Gift?,
 	}
 )
-	local function arc(from: number, span: number, tint: Color3, width: number, seconds: number, lot: number?)
+	local function arc(
+		from: number,
+		span: number,
+		tint: Color3,
+		width: number,
+		r: number,
+		seconds: number,
+		lot: number?
+	)
 		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", tint, {
 			core = true,
 			width = width,
 			seconds = seconds,
 			hold = if lot then 1 else o.hold,
 			alpha = 0.03,
-			emission = if lot then 0.5 else 0.08,
-			brightness = if lot then 1.15 else 0.95,
+			emission = if lot then 0.2 else 0.08,
+			brightness = if lot then 1.1 else 0.95,
 			path = {
 				fn = function(u: number): Vector3?
 					local f = where()
 					if not f then
 						return nil
 					end
-					local p = spot(if lot then lifted(f, 0.35) else f, turn() + from + u * span, R)
+					local p = spot(f, turn() + from + u * span, r)
 					return if lot and o.gift then o.gift(lot, u, p) else p
 				end,
 				u0 = 0,
@@ -232,10 +241,10 @@ local function wheel(
 		})
 	end
 	for i = 0, 1 do
-		arc(i * 180, 180.5, BRASS_DARK, 1.5, o.frame)
+		arc(i * 180, 180.5, BRASS_DARK, 0.62, R + 0.75, o.frame)
 	end
 	for i, lot in LOTS do
-		arc(i * 120 + 7, 106, lot, 0.85, o.fields, i)
+		arc(i * 120 + 3, 114, lot, 0.9, R, o.fields, i)
 		-- its light fills the third of the wheel
 		if not ctx.simple then
 			Fx.stream(
@@ -278,7 +287,7 @@ local function wheel(
 					return nil, nil
 				end
 				local deg = turn() + 5 + i * 60
-				return spot(f, deg, -R + 0.5), spot(f, deg, R - 0.5)
+				return spot(f, deg, -R - 0.5), spot(f, deg, R + 0.5)
 			end,
 		})
 	end
@@ -308,7 +317,7 @@ local function wheel(
 		return if p then CFrame.new(p) else nil
 	end)
 	-- the bright outer edge of the fields
-	SgKit.standDisc(hub, "ring", R + 0.72, c.HOT, {
+	SgKit.standDisc(hub, "ring", R + 1.08, c.HOT, {
 		seconds = o.fill + 0.15,
 		normal = SgKit.facing(ctx.caster),
 		hold = 0.9,
@@ -461,7 +470,7 @@ pieces.wheelOfFortune_spin = function(ctx: Fx.Ctx)
 	for i, lot in LOTS do
 		SgKit.after(RUN + PAUSE + (i - 1) * STAGGER, function()
 			head(ctx, lot, function(): Vector3?
-				return gift(i, 1, spot(lifted(where(), 0.6), turn() + i * 120 + 113, R))
+				return gift(i, 1, spot(lifted(where(), 0.6), turn() + i * 120 + 117, R))
 			end, FLY * 0.69)
 		end)
 	end

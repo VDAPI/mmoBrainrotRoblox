@@ -18,10 +18,10 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		arcaneTorrent_intake = spec("body", "cast", { 3, 0, 0, 1 }), -- everything within 4 studs is sucked back to the left hip, then nothing
-		arcaneTorrent_hose = spec("body", "impact", { 1, 4, 0, 0 }), -- every tick: the stream with its round head, wider each time (2 -> 4 studs), the furrow under it cooling 1 s; made once, the ticks keep it alive
+		arcaneTorrent_hose = spec("body", "impact", { 1, 4, 0, 0 }), -- every tick: the stream with its round head, wider each time (3 -> 5 studs), the furrow under it cooling 1 s; made once, the ticks keep it alive
 		arcaneTorrent_swell = spec("core", "impact", { 3, 0, 0, 1 }), -- a swelling in a hoop running from the weapon to the target, dust torn up under it
-		arcaneTorrent_splash = spec("body", "impact", { 5, 4, 1, 1 }), -- ragged spurts it splashes back in, other ones every tick; the last tick bursts all round and cracks the ground
-		arcaneTorrent_recoil = spec("trail", "impact", { 3, 0, 0, 0 }), -- the mouth of it at the weapon, motes and dust blown out behind the mage
+		arcaneTorrent_splash = spec("body", "impact", { 6, 4, 1, 1 }), -- ragged spurts it splashes back in, other ones every tick; the last tick bursts all round and cracks the ground
+		arcaneTorrent_recoil = spec("trail", "impact", { 2, 0, 0, 0 }), -- the mouth of it at the weapon, dust blown out behind the mage
 	},
 }
 

@@ -19,10 +19,10 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		wovenShields_thread = spec("body", "cast", { 1, 5, 0, 0 }), -- a slack thread drawn between the left hand and the weapon's head, loose threads running in from all round
-		wovenShields_taut = spec("body", "release", { 1, 1, 0, 0 }), -- pulled taut, trembling like a string
-		wovenShields_pluck = spec("core", "impact", { 1, 0, 1, 0 }), -- a glint at the middle of the string
-		wovenShields_lattice = spec("body", "impact", { 0, 6, 0, 0 }), -- the weave laced up round the mage: four threads and six panes in its fields, lit from below; it stays
-		wovenShields_close = spec("body", "impact", { 3, 2, 1, 0 }), -- a flash of the whole weave, a ring of interlaced loops thrown on the ground
+		wovenShields_taut = spec("body", "release", { 2, 3, 0, 0 }), -- pulled taut, trembling like a string; a knot of the weave, three studs across, flashes on the chest
+		wovenShields_pluck = spec("core", "impact", { 0, 0, 1, 0 }), -- the light of it on the mage
+		wovenShields_lattice = spec("body", "impact", { 0, 6, 0, 0 }), -- the weave laced up round the mage: four threads, the fields between them filling with light from below; it stays
+		wovenShields_close = spec("body", "impact", { 3, 2, 1, 0 }), -- a flash of the whole weave, a braid eight studs across laid on the ground
 		wovenShields_lint = spec("trail", "impact", { 2, 0, 0, 0 }), -- glints on the crossings, the element shed as it tightens
 		wovenShields_stitch = spec("body", "impact", { 1, 2, 0, 0 }), -- on an ally: the thread flying in from the one before, then the crossed pair laced round him
 	},

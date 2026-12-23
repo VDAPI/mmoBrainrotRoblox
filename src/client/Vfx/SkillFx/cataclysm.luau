@@ -31,6 +31,15 @@ local function interval(ctx: Fx.Ctx): number
 	return tonumber(ctx.skill.interval) or 0.6
 end
 
+-- The cast's school; its flames stay matter, not light: added to a blue sky they turn pink.
+local function schoolOf(ctx: Fx.Ctx): Fx.School
+	local m = table.clone(Fx.school(ctx))
+	if m.el == "fire" then
+		m.emission = 0.2
+	end
+	return m
+end
+
 -- How far the cast has come: 0 at its first wave, 1 at its last.
 local function progress(ctx: Fx.Ctx): number
 	return math.clamp((ctx.wave - 1) / math.max(1, ctx.waves - 1), 0, 1)
@@ -62,7 +71,7 @@ pieces.cataclysm_crumble = function(ctx: Fx.Ctx)
 	if not ctx.aim then
 		return
 	end
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local g, r = sizes(ctx, ctx.aim)
 	local start = math.min(0.24, ctx.seconds * 0.4)
 	local left = ctx.seconds - start
@@ -187,7 +196,7 @@ local function plates(ctx: Fx.Ctx, g: Vector3, r: number, seconds: number)
 end
 
 pieces.cataclysm_funnel = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local g, r = sizes(ctx, ctx.at)
 	local seconds = ctx.waves * interval(ctx) + 0.25
 	local now, turned = 0, 0
@@ -259,7 +268,7 @@ pieces.cataclysm_funnel = function(ctx: Fx.Ctx)
 					seconds = left,
 					alphaSeq = ns(0, 1, 0.3, 0.35, 0.75, 0.1, 1, 1),
 					brightness = 1.2,
-					emission = 0.55,
+					emission = if m.el == "fire" then 0.3 else 0.55,
 					path = { fn = arm, u0 = 0, u1 = 1, grow = 0.16 },
 				}
 			)
@@ -374,7 +383,7 @@ local function tongue(g: Vector3, h: number, width: number, a: number, lean: num
 end
 
 pieces.cataclysm_fang = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local g, r = sizes(ctx, ctx.at)
 	local p = progress(ctx)
 	local h = (5 + 8 * p) * r / 12 -- 5, 7, 9, 11, 13 studs of a 12-stud circle
@@ -444,7 +453,7 @@ pieces.cataclysm_fang = function(ctx: Fx.Ctx)
 					if i == 0 then h * 0.12 else h * 0.32,
 					if i == 0 then m.pale else m.body,
 					m.body,
-					{ trail = 0.55, seconds = 0.5, alpha = 0.02, emission = 0.45 }
+					{ trail = 0.55, seconds = 0.5, alpha = 0.02, emission = if m.el == "fire" then 0.15 else 0.45 }
 				)
 			end
 		end
@@ -479,7 +488,7 @@ pieces.cataclysm_fang = function(ctx: Fx.Ctx)
 end
 
 pieces.cataclysm_burst = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local g, r = sizes(ctx, ctx.at)
 	local p = progress(ctx)
 	local last = ctx.wave >= ctx.waves and ctx.waves > 1
@@ -531,7 +540,7 @@ pieces.cataclysm_burst = function(ctx: Fx.Ctx)
 end
 
 pieces.cataclysm_scar = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local g, r = sizes(ctx, ctx.at)
 	-- (this piece starts with the slam; the hole closes after the last wave)
 	SgKit.after((ctx.waves - 1) * interval(ctx) + 0.25, function()

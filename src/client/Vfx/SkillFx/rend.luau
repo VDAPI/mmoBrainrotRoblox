@@ -108,7 +108,7 @@ pieces.rend_hook = function(ctx: Fx.Ctx)
 			edgeWidth = 0.45,
 			life = 0.3,
 			alpha = 0.2,
-			emission = 0.4,
+			emission = 0.12,
 			white = 0,
 			edgeWhite = 0.2,
 			pre = 0.02,
@@ -153,8 +153,8 @@ pieces.rend_rip = function(ctx: Fx.Ctx)
 				seconds = 0.44,
 				hold = 0.55,
 				ends = 0.12,
-				emission = 0.7,
-				brightness = 1.4,
+				emission = 0.3,
+				brightness = 1.25,
 				path = { fn = side(way), u0 = 0, u1 = 1, grow = 0.05 },
 			})
 		end
@@ -169,7 +169,7 @@ pieces.rend_rip = function(ctx: Fx.Ctx)
 			sizeSeq = ns(0, 0.9, 0.35, 2.1, 1, 0.4),
 			alphaSeq = ns(0, 0.1, 0.6, 0.35, 1, 1),
 			rot = { -25, 25 },
-			emission = 0.5,
+			emission = 0.25,
 		})
 	end)
 end
@@ -241,7 +241,7 @@ pieces.rend_seam = function(ctx: Fx.Ctx)
 			sizeSeq = ns(0, 0.9, 0.6, 0.55, 1, 0),
 			alpha = { 0.05, 0.7 },
 			accel = V(0, -5, 0),
-			emission = 0.8,
+			emission = 0.1,
 		})
 	end)
 end

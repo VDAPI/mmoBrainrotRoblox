@@ -224,14 +224,10 @@
 - **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).
   Osiągnięcia wstrzymane (`Config.Achievements.paused`) do przebudowy mechanizmu przez właściciela; stare klucze
   `ach.*` okna zostały w Locale.
-- **Nowe ruchy umiejętności (2026-12-23):** wszystkie 113 w `Data/SkillKeys` (`docs/zespol/animacje/INTEGRACJA.md`); nieobejrzane w Studio.
-  Trwa etap 2: efekty, dźwięk, siła uderzenia i reakcja wroga dopasowane do nowych ruchów.
-- **Podpisy umiejętności (2026-12-08/09):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
-  `Data/SgVfxPieces`), także momenty dodatkowe (`SkillVfx.extras`), sokół jest ptakiem ze światła; nieobejrzane w
-  Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po
-  przeglądzie). Wspólne efekty opcji przełomów (`splash`, `echo`, `stunBurst`, `pull`, `splitImpact`, `lingering`)
-  dalej z `Library`. Runy Wojownika, Maga i Kapłana przerysowane bez symboli religijnych (`art/vfx/rune_warrior.png`,
-  `rune_mage.png`, `rune_cleric.png`) wgrane 2026-12-09 (ID w `Data/VfxTextures`); nieobejrzane w Play.
+- **Ruchy i efekty umiejętności (2026-12-23):** wszystkie 113 mają nowy ruch (`Data/SkillKeys`), własny efekt
+  (`Data/SkillFx/<id>` + `Vfx/SkillFx/<id>`), dźwięk i siłę uderzenia; obejrzane tylko na filmie z chmury (`tools/vfx/film`),
+  nie w Studio. Do obejrzenia: kierunek poszarpanych końców wiązek (`shadowBody`), jasność przy bloomie, ptak Łowcy, ściana
+  Zamieci, liczba części na telefonie (`arrowRain`, `snarefield`, `holyChains`, `netShot`), dobór dźwięków.
 - **Łup z Blendera (2026-12-09):** kod gotowy (`Vfx/LootModel`), `loot_pouch` i `loot_chest` zaimportowane do `Assets.Loot`
   (2026-12-09, razem z nowym `ClassLooks.kit_parts` i `FaceLooks.face_kit` z fryzurami). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,

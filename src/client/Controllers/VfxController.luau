@@ -1179,7 +1179,7 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "dieFace" then
 		-- S70: the face an ally got from Fortune's dice
 		local model = findModel(data.t)
-		if model then
+		if model and not ownExtra("dieFace", skill, entry, data, color, caster, model, simple) then
 			local faceColor = FACE_COLORS[tostring(data.k)] or color
 			Library.aura(model, faceColor, math.min(tonumber(data.d) or 10, 20), simpleAt(centre(model), model))
 			Library.sparkle(model, faceColor, simpleAt(centre(model), model))
@@ -1724,14 +1724,14 @@ local function watchRune(model: Instance)
 					radius,
 					color,
 					seconds,
-					{ key = "magicCircle", spin = 0.4, simple = simple }
+					{ key = "ring", spin = 0.4, simple = simple } -- (plain: squares and triangles in a circle read as occult)
 				)
 			)
 		end
 		if model:GetAttribute("Kind") == "weave" and not simple then
 			table.insert(
 				stops,
-				Library.magicCircle(anchor.Position, radius * 0.45, color, seconds, { key = "runeMage", spin = -0.8 })
+				Library.magicCircle(anchor.Position, radius * 0.92, color, seconds, { key = "swirl", spin = -0.8 })
 			)
 		end
 		local function stop()

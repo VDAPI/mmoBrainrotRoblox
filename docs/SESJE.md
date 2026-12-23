@@ -18438,3 +18438,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Data/CaveModels/{Models,Maps}`.
 - `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
   snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.
+
+## 2026-12-23 efekty umiejętności: 113 nowych, bez Studio
+- `Data/SkillFx/*`, `Vfx/SkillFx/*`, narzędzia `Vfx/SkillFxKit`, `Vfx/SkillBolt`, `Vfx/SgKit`; indeks `lune run tools/vfx/skillfx_index.luau`.
+- Podgląd ruchu z efektem w chmurze: `bash tools/vfx/film/film.sh` (README obok). Zasady i projekty: `docs/zespol/animacje/EFEKTY.md`,
+  `BRIEF-EFEKTY.md`, `E00/`; krytyka `E01`–`E03`, przegląd końcowy `E03/przeglad-koncowy.md`.
+- Usunięty stary kod efektów (ok. 17 tys. linii); testy `sgvfx`, `skillmotion`, `skilljuice`, `lmvfx`, `wkfx` dopasowane.
+- `VfxController`: zdarzenie o nazwie umiejętności (`shatter`) gra `extras`, `dieFace` ma własny kawałek, leżąca runa bez trójkątów.

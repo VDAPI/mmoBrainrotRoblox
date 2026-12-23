@@ -8576,3 +8576,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
 - 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
   Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.
+
+## 2026-12-23 efekty umiejętności od nowa (właściciel: „wow, nie takie proste”, bez rund ocen)
+- Jedna umiejętność = jeden plik danych `Data/SkillFx/<id>` i jeden plik kawałków `Vfx/SkillFx/<id>`; stare `Sg<Klasa>`, `Lm*` i wpisy
+  `SkillVfx` usunięte. Każdy efekt ma jeden własny, duży kształt czytelny z kamery gry, zapowiedź, chwilę trafienia i ślad.
+- Czas trafień i obrażenia bez zmian. Budżet zdarzenia 16 emiterów / 8 wiązek / 3 światła / 4 obrazy, na telefonie sam główny kształt.
+- Pioruny tylko przez `Vfx/SkillBolt`. Kręgi z gwiazdą, trójkątem, krzyżem ani gładkie półksiężyce nie wchodzą do efektów umiejętności.
+- Umiejętność, która sama pokazuje cały czas działania, wyłącza ogólną aurę w `StatusAuras.own`. Krąg zasięgu (`Library.telegraph`)
+  jest o połowę słabszy i gaśnie po 0,3 s. Chorągiew Wojownika stoi obok postaci, obrócona z nią.
