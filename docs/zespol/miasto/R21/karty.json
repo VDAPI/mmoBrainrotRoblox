@@ -1,0 +1,24 @@
+{
+ "id": "miasto-R21",
+ "tytul": "Miasto R21: drzewa, mosty zwodzone, Rynek",
+ "obszar": "miasto",
+ "data": "2026-12-23",
+ "opis": "Ostatnie duże rzeczy w mieście, które były ze starej paczki albo z prostych brył.",
+ "karty": [
+  {"id": "miasto.drzewa-miejskie", "tytul": "Drzewa i krzaki miasta", "wersja": "v3",
+   "opis": "Dwa dęby, wierzba nad wodę, brzoza o dwóch pniach, jabłoń i dwa krzaki, wszystkie w stylu nowych domów.",
+   "zmiana": "Zastąpią ok. 340 drzew i 480 krzaków ze starej paczki z malowanymi liśćmi. Po krytyku: krzaki mniej okrągłe, spokojniejsze kwiaty, wierzba nie sięga ziemi.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R21/drzewa-miejskie/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: ulice, ogrody, sady i brzegi rzeki w całym mieście."},
+  {"id": "miasto.mosty-zwodzone", "tytul": "Mosty zwodzone przed bramami", "wersja": "v3",
+   "opis": "Pomost z okutych desek na łańcuchach, kamienny przyczółek i dwie latarnie od strony drogi. Osobna wąska wersja dla Furtki Króliczej.",
+   "zmiana": "Dziś leżą tam gołe deski z progiem, o który można zahaczyć. Nowy most ma najazd od drogi, a droga dojdzie prosto na jego środek.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R21/mosty-zwodzone/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: przed wszystkimi pięcioma bramami miasta."},
+  {"id": "miasto.rynek-dodatki", "tytul": "Sala Sław i donice na Rynku", "wersja": "v3",
+   "opis": "Drewniana wiata z tablicą najlepszych graczy i czterema cokołami na posągi oraz dwie donice z ławką dookoła.",
+   "zmiana": "Dziś tablica i donice to proste bryły. Po krytyku: bez wieżyczki, która wyglądała jak kaplica, cokoły z ciosanego kamienia, drobniejsze kwiaty. Napisy na tablicy są przykładowe.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R21/rynek-dodatki/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: Rynek, tablica przy ratuszu i osiem donic."}
+ ]
+}
