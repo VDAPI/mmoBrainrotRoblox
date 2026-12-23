@@ -23,6 +23,9 @@
 -- over the base, then the lowest floor a player walks to (`j`: jumps to, `.`: none). `dump` writes the ground and the
 -- walked floors of each model in its own frame every stud (json) for tools/world_audit_mesh.py, which compares them
 -- with the art's own meshes (a visible floor without collision, an invisible one, things in the air). The findings are suspicions: heights are read between the
+-- 2026-12-23: every length printed or dumped is in world studs in the model's frame ("blender"): of an enlarged placement
+-- (Data/WorldModels `scale`) divide by the scale for the art's. STEP: a step of it that was walked in the art's size and
+-- is over 2.2 now. tools/world_room.py reads a dump's free circles.
 -- cells' middles, a kit model may be a little smaller than its stand-in pieces.
 
 local fs = require("@lune/fs")
@@ -1119,6 +1122,8 @@ local function audit(list: { any })
 				piece = e.geo.piece or "",
 				origin = e.geo.origin or { 0, 0, 0 },
 				yaw = e.geo.yaw or 0,
+				scale = e.geo.scale or 1, -- of the art; every length here is in world studs
+				camp = p.camp,
 				x = bx,
 				y = by,
 				rows = rows,
@@ -1212,6 +1217,44 @@ local function audit(list: { any })
 			print(`    {line}`)
 		end
 	end
+	-- 2026-12-23: an enlarged model's steps: walked in the art's size, too high now (the floors either side of them)
+	local scale = entry.geo.scale or 1
+	local lo_, hi_ = entry.geo.box.min, entry.geo.box.max
+	local tall: { [number]: number } = {}
+	for node = 1, if scale > 1 then n else 0 do
+		if not walk[node] then
+			continue
+		end
+		local cell = nodeCell[node]
+		local bx, by = WorldModels.toLocal(place, x1 + cell // nz + 0.5, z1 + cell % nz + 0.5)
+		if bx < lo_[1] or bx > hi_[1] or by < lo_[2] or by > hi_[2] then
+			continue
+		end
+		for side, d in { nz, -nz, 1, -1 } do
+			if (side == 3 and cell % nz == nz - 1) or (side == 4 and cell % nz == 0) then
+				continue
+			end
+			for _, other in cells[cell + d + 1] or {} do
+				local rise = nodeY[other] - nodeY[node]
+				if not walk[other] and jump[other] and rise > STEP and rise <= STEP * scale then
+					tall[other] = math.max(tall[other] or 0, rise)
+				end
+			end
+		end
+	end
+	for i, group in
+		clusters(function(node)
+			return tall[node] ~= nil
+		end)
+	do
+		if i <= 12 or deep then
+			local most = 0
+			for _, node in group do
+				most = math.max(most, tall[node])
+			end
+			print(string.format("  STEP   %.1f up, only by a jump since scale %.2f: %s", most, scale, describe(group)))
+		end
+	end
 	print_(
 		"JUMP  ",
 		clusters(function(node)
@@ -1246,6 +1289,14 @@ local function audit(list: { any })
 			for a = 0, 7 do
 				local t = a * math.pi / 4
 				own(`camp plaza {i} rim {a}`, { q[1] + math.cos(t) * q[3], q[2] + math.sin(t) * q[3] }, 1)
+			end
+		end
+		local elite = camp.elite
+		if elite then
+			own("camp elite", { elite.x, elite.y }, 1)
+			for a = 0, 7 do
+				local t = a * math.pi / 4
+				own(`camp elite rim {a}`, { elite.x + math.cos(t) * elite.r, elite.y + math.sin(t) * elite.r }, 1)
 			end
 		end
 	end

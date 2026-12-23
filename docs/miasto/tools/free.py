@@ -32,7 +32,7 @@ def occupied(late=True):
     occ.append(P.WATER_POLY.buffer(P.WATER["bank"] + 2))
     occ.append(P.ROCK_POLY.buffer(2))
     occ.append(P.BRIDGE_ZONE)
-    occ.append(Polygon(P.CEMETERY).buffer(2))
+    occ.append(Polygon(P.CEMETERY_LAID).buffer(2))
     for s in P.STALLS:
         occ.append(Point(s["x"], s["z"]).buffer(8))
     for m in P.MARKET:

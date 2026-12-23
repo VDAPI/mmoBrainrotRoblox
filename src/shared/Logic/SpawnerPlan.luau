@@ -9,6 +9,7 @@
 --   * R08: on a map of the open world a hunting ground whose monster camp stands (Data/WorldModels camp) keeps its
 --     first group at home: a post in the camp's plaza led by the camp's kind (Duskwood's trolls and cultists; the
 --     Meadows' grounds place their camp group themselves, Data/MeadowsGrounds, Ashen's packs Logic/AshenGen/Grounds).
+--     A camp with an upper floor (camp.upper: the giants' hold) keeps the area's second group there too.
 -- Plain data (no Roblox types): positions are { x, y, z } world tables; MonsterService turns them into its runtime.
 -- `maxSize` = the most members a group can bring in one spawn (its leader Elite included): what the budget
 -- (Logic/MonsterBudget) reserves for a group that has not spawned yet.
@@ -271,28 +272,36 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 		end
 	end
 	-- R08 (PLAN §10-§11): the camp's group, the area's first own group (no copies follow it: they were taken above)
+	-- 2026-12-23: and the area's second own group on the camp's upper floor, when it has one (camp.upper)
 	if WorldLayout.isOpen(mapId) then
-		local homed: { [string]: boolean } = {}
+		local homed: { [string]: number } = {}
 		for _, e in out do
 			local area = e.area
-			if not area or homed[area.id] or not e.indexed or e.patrol or e.data.role ~= nil or e.data.post then
+			local at = if area then homed[area.id] or 0 else 0
+			if not area or at >= 2 or not e.indexed or e.patrol or e.data.role ~= nil or e.data.post then
 				continue
 			end
-			homed[area.id] = true
+			homed[area.id] = at + 1
 			local camp = WorldModels.camp(area.id)
-			if not camp then
+			local upper = camp and camp.upper
+			if not camp or (at == 1 and not upper) then
 				continue
 			end
-			local plaza = camp.plazas[1]
+			local plaza = if at == 1 and upper then { upper.x, upper.z, upper.r } else camp.plazas[1]
 			local data = table.clone(e.data)
 			data.post = true
 			data.kind = camp.kind
+			if at == 1 then
+				data.under = true -- off the map's height function: MonsterService stands them on the floor under the point
+			end
 			data.monster = camp.kind
 			data.members = nil
 			data.radius = math.max(2, plaza[3] - 2)
 			data.position = {
 				x = plaza[1],
-				y = MapTerrain.height(mapId, plaza[1], plaza[2]) or data.position.y,
+				y = if at == 1 and upper
+					then upper.y
+					else MapTerrain.height(mapId, plaza[1], plaza[2]) or data.position.y,
 				z = plaza[2],
 			}
 			e.data = data

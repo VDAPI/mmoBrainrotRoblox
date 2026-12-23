@@ -27,6 +27,7 @@ local MonsterMove = require(ReplicatedStorage.Shared.Logic.MonsterMove)
 local OctoMotion = require(ReplicatedStorage.Shared.Logic.OctoMotion)
 local OctoPose = require(ReplicatedStorage.Shared.Logic.OctoPose)
 local OctoRigs = require(ReplicatedStorage.Shared.Data.OctoRigs)
+local RigidLimbs = require(ReplicatedStorage.Shared.Logic.RigidLimbs)
 local RigidMotion = require(ReplicatedStorage.Shared.Logic.RigidMotion)
 local RigidRigs = require(ReplicatedStorage.Shared.Data.RigidRigs)
 
@@ -79,6 +80,10 @@ type Legs = {
 	shownAt: number,
 }
 
+-- Where the shots leave a head on a bone: the bones from the mesh down to it, the part they hang on (in the
+-- PrimaryPart's frame) and the mouth in the last one's own frame.
+type Mouth = { part: CFrame, bones: { Bone }, at: CFrame }
+
 export type Rig = {
 	kind: "rigid",
 	motion: RigidMotion.Instance,
@@ -110,6 +115,7 @@ export type Rig = {
 	muzzle: Attachment?,
 	muzzleRest: Vector3,
 	muzzleMoved: boolean,
+	mouth: Mouth?, -- the shots leave the head's bone (Data/RigidRigs `muzzle`)
 	appearName: string?,
 	appear: RigidMotion.ActionRun?,
 	flight: RigidMotion.Flight,
@@ -223,6 +229,65 @@ local function chainsOf(model: string, look: Model, primary: BasePart): (RigidMo
 		return nil, byName
 	end
 	return chains, byName
+end
+
+-- The trunk, arms, branches and roots of a rooted kind (Data/RigidRigs `limbs`: the rot ent's skeleton) when the look
+-- has all their bones, from the bones' own offsets (never the animated frames).
+local function limbsOf(
+	model: string,
+	primary: BasePart,
+	body: RigidMotion.Body,
+	bones: { [string]: Bone }
+): RigidLimbs.Limbs?
+	local map = RigidRigs.get(model) :: any
+	if not map or not map.limbs then
+		return nil
+	end
+	local function restOf(item: Instance): CFrame
+		if item:IsA("Bone") then
+			return restOf(item.Parent :: Instance) * item.CFrame
+		end
+		return (item :: BasePart).CFrame
+	end
+	return RigidLimbs.build(map.limbs, body.h, function(name: string): ({ number }?, { number }?)
+		local bone = bones[name]
+		if not bone then
+			return nil, nil
+		end
+		local cf = primary.CFrame:ToObjectSpace(restOf(bone))
+		return toMat(cf), { cf.X, cf.Y, cf.Z }
+	end)
+end
+
+-- The mouth of a look whose map names the bone its shots leave (`muzzle`: the bone, the point in shares of the look's
+-- height, in the PrimaryPart's frame); nil without one, or on the old model without that bone.
+local function mouthOf(model: string, primary: BasePart, body: RigidMotion.Body, bones: { [string]: Bone }): Mouth?
+	local spec = RigidRigs.get(model) :: any
+	spec = spec and spec.muzzle
+	local bone = if spec then bones[spec.bone] else nil
+	if not bone then
+		return nil
+	end
+	local list: { Bone } = {}
+	local item: Instance? = bone
+	while item and item:IsA("Bone") do
+		table.insert(list, 1, item)
+		item = item.Parent
+	end
+	if not item or not item:IsA("BasePart") then
+		return nil
+	end
+	local part = primary.CFrame:ToObjectSpace(item.CFrame)
+	local rest = part
+	for _, b in list do
+		rest *= b.CFrame
+	end
+	local at = spec.at
+	return {
+		part = part,
+		bones = list,
+		at = CFrame.new(rest:PointToObjectSpace(Vector3.new(at[1], at[2], at[3]) * body.h)),
+	}
 end
 
 -- A rest value kept on the instance the first time (a rig built again over a look it already moved starts clean).
@@ -396,6 +461,11 @@ function RigidRig.new(look: Model, styleId: string, seed: number, model: string,
 	end
 	local chains, bones = chainsOf(model, look, primary)
 	local body, parts = measure(look, primary)
+	local limbs = limbsOf(model, primary, body, bones)
+	if limbs then
+		chains = chains or {}
+		(chains :: RigidMotion.Chains).limbs = limbs
+	end
 	local octo = legsOf(model, look, primary, body, seed, bones)
 	local mesh: MeshPart? = nil
 	local size = Vector3.one
@@ -468,6 +538,7 @@ function RigidRig.new(look: Model, styleId: string, seed: number, model: string,
 		muzzle = attachment,
 		muzzleRest = if attachment then rest(attachment, "RigidRest", attachment.Position) :: Vector3 else Vector3.zero,
 		muzzleMoved = false,
+		mouth = if attachment then mouthOf(model, primary, body, bones) else nil,
 		appearName = nil,
 		appear = nil,
 		flight = { x = 0, y = 0, z = 0, pitch = 0 },
@@ -861,7 +932,16 @@ function RigidRig.apply(rig: Rig, posed: RigidMotion.Posed)
 	if muzzle then
 		if posed.acting then
 			-- the shot leaves the body where it is now (root space: the look hangs at c0 under the root)
-			muzzle.Position = (rig.c0 * t * rig.c0:Inverse()) * rig.muzzleRest
+			local mouth = rig.mouth
+			if mouth then
+				local cf = rig.c0 * t * mouth.part
+				for _, bone in mouth.bones do
+					cf *= bone.CFrame * bone.Transform
+				end
+				muzzle.Position = (cf * mouth.at).Position
+			else
+				muzzle.Position = (rig.c0 * t * rig.c0:Inverse()) * rig.muzzleRest
+			end
 			rig.muzzleMoved = true
 		elseif rig.muzzleMoved then
 			muzzle.Position = rig.muzzleRest

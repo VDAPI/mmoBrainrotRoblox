@@ -42,6 +42,10 @@ for mapId, data in Areas.byMap do
 		for _, spawner in herds(mapId) do
 			table.insert(list, spawner)
 		end
+		-- 2026-12-23: the Elites with their own place in the monster camps' models (Data/WorldModels camp.elite)
+		for _, spawner in AreaSpawns.placeElites(data) do
+			table.insert(list, spawner)
+		end
 		-- S5: the mountain shortcuts' guard groups and elites on this map's part of them (open world only)
 		for _, spawner in PassDangers.spawners(mapId) do
 			table.insert(list, spawner)

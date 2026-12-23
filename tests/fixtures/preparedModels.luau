@@ -4,7 +4,7 @@
 -- entry stays when its model is accepted and goes when the model is dropped.
 --   home: the camp groups standing in its plaza (default 1); replaces: false when it stands for no generated camp;
 --   rim: its back stands in the first rise of the map's rim;
---   flat: the studs round its middle inside which its ground may not rise over its walls' feet; past them its rock stands
+--   flat: the world studs round its middle inside which its ground may not rise over its walls' feet; past them its rock stands
 --   in the slopes round it (default: nowhere);
 --   bad: an offset at which the same model stands wrong ({ 0, 0 }: its own place without its pads): the spec's ground
 --   check has to catch it there;
@@ -56,12 +56,17 @@ PREPARED.old_oakwood = {}
 PREPARED.rabbit_glade = {}
 -- (end polana-krolikow)
 
+-- krucze-pole (its plants are a file and a placement of their own)
+PREPARED.crow_field = { bad = { 0, -60 } }
+PREPARED.crow_field_grain = {}
+-- (end krucze-pole)
+
 -- prepared: klify-nietoperzy
 PREPARED.bat_cliffs = { replaces = false, rim = true, bad = { 40, 0 } } -- no generated camp stood there
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych
-PREPARED.bear_hollow = { rim = true, flat = 60, bad = { 0, 40 }, way = { -626, 664 } } -- from the lost camp on the gorge floor
+PREPARED.bear_hollow = { rim = true, flat = 102, bad = { 0, 40 }, way = { -626, 664 } } -- from the lost camp on the gorge floor
 -- (end gawra-czarnych)
 
 -- prepared: zgnily-gaj
@@ -81,15 +86,20 @@ PREPARED.salamander_springs = { home = 2, replaces = false } -- no named build s
 -- (end rowniny-salamander)
 
 -- prepared: jaskinie-yeti
-PREPARED.yeti_caves = { flat = 80, bad = { 0, 40 } } -- its back in the slope behind the shelf
+PREPARED.yeti_caves = { flat = 100, bad = { 0, 40 } } -- its back in the slope behind the shelf
 -- (end jaskinie-yeti)
 
 -- prepared: dolina-wilkow
-PREPARED.ice_wolf_valley = { replaces = false, flat = 70, bad = { 0, 0 } } -- its back in the valley's side; no camp stood there
+PREPARED.ice_wolf_valley = { replaces = false, flat = 105, bad = { 0, 0 } } -- its back in the valley's side; no camp stood there
 -- (end dolina-wilkow)
 
 -- prepared: krysztaly-jeziora
 PREPARED.crystal_heart = { bad = { 0, -40 } }
 -- (end krysztaly-jeziora)
+
+-- prepared: twierdza-olbrzymow
+PREPARED.giants_hold = { flat = 110, bad = { 0, 90 } } -- its back and its west wall stand in the mountain and the gate's spur
+PREPARED.giants_hold_keep = {} -- the second file of the same art, at the same origin
+-- (end twierdza-olbrzymow)
 
 return PREPARED

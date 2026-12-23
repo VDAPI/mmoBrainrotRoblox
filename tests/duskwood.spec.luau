@@ -402,9 +402,14 @@ describe("Duskwood story places (S103)", function()
 			gs += g.position.x + 3 * g.position.z
 		end
 		expect(#groups).toBe(57)
+		-- (2026-12-23: the bears' home enlarged, its circle 148 (15083 before))
 		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before;
 		-- R13: the Werewolf Thicket's rect north to the Wolf Den's cave cliff, its camp: 13548 before)
-		expect(string.format("%.3f", gs)).toBe("15083.000")
+		-- (2026-12-23: the bat cliffs enlarged, their hideout moved into them: 15609 before)
+		-- (2026-12-23: the rotting grove enlarged, the hanged ring moved into it: 16118 before)
+		-- (2026-12-23: the cultists' village enlarged, its circle 138: 15403 before)
+		-- (2026-12-23: the trolls' village enlarged and moved, its circle 104: 13857 before)
+		expect(string.format("%.3f", gs)).toBe("11282.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil then
@@ -423,7 +428,11 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23, prepared: the bat cliffs' clearing and the moved head of the Black Stream: 13253 before)
 		-- (2026-12-23, prepared: the bears' gully's clearing: 12738 before)
 		-- (2026-12-23, prepared: the rotting grove's clearing: 12133 before)
-		expect(string.format("%.3f", ns)).toBe("12230.000")
+		-- (2026-12-23: the bears' home enlarged, its clearing 150: 12230 before)
+		-- (2026-12-23: the bat cliffs enlarged and moved, their clearing 97: 10915 before)
+		-- (2026-12-23: the rotting grove enlarged, its clearing 119: 11087 before)
+		-- (2026-12-23: the haunted ruins enlarged, their clearing 92: 13060 before)
+		expect(string.format("%.3f", ns)).toBe("13114.000")
 	end)
 end)
 

@@ -17,6 +17,9 @@ export type Choice = {
 	sink: number, -- fraction of the model's height below the slot's foot
 }
 
+-- the smallest a town tree shrinks to by a wall (of its variant's own least scale)
+KitPick.SHRINK = 0.6
+
 -- Stable hash of a key and a point in [0, 1). Points closer than a quarter stud share it.
 function KitPick.hash(key: string, x: number, z: number, salt: number?): number
 	-- MINSTD steps (products stay below 2^53, so Luau and Lune agree exactly)
@@ -51,12 +54,39 @@ end
 
 -- The model, size and turn of a slot `key` of generator scale `s` standing at world (x, z) on `biome`. 2026-12-18
 -- (miasto R10): `front`, the slot's length (a house's front), leaves out the variants made for narrower fronts
--- (Data/Kit `maxFront`), unless none is left.
-function KitPick.pick(key: string, biome: string, x: number, z: number, s: number, front: number?): Choice?
-	local list = KitPick.variants(key, biome)
+-- (Data/Kit `maxFront`), unless none is left. 2026-12-23 (miasto R21): `room`, the studs from a slot inside the city's
+-- walls to the nearest building, takes the entry's `town` list and leaves out the variants whose crown would reach
+-- into the wall (`reach`, `minRoom`); the narrowest one shrinks to the room where none fits.
+function KitPick.pick(
+	key: string,
+	biome: string,
+	x: number,
+	z: number,
+	s: number,
+	front: number?,
+	room: number?
+): Choice?
 	local entry = Kit.slots[key]
+	local list: { Kit.Variant }? = if room
+			and entry
+			and (entry :: any).town
+		then (entry :: any).town :: { Kit.Variant }
+		else KitPick.variants(key, biome)
 	if not list or not entry then
 		return nil
+	end
+	if room then
+		local fits: { Kit.Variant } = {}
+		local narrow = list[1]
+		for _, v in list do
+			if (v.minRoom or 0) <= room and (v.reach or 0) * v.scale[2] * s <= room then
+				table.insert(fits, v)
+			end
+			if (v.reach or 0) * v.scale[2] < (narrow.reach or 0) * narrow.scale[2] then
+				narrow = v
+			end
+		end
+		list = if #fits > 0 then fits else { narrow }
 	end
 	if front then
 		local fits: { Kit.Variant } = {}
@@ -84,6 +114,9 @@ function KitPick.pick(key: string, biome: string, x: number, z: number, s: numbe
 	end
 	local t = KitPick.hash(key, x, z, 2)
 	local extra = chosen.scale[1] + (chosen.scale[2] - chosen.scale[1]) * t
+	if room and chosen.reach then
+		extra = math.min(extra, math.max(room / (chosen.reach * s), chosen.scale[1] * KitPick.SHRINK))
+	end
 	local yaw = if chosen.yaw then KitPick.hash(key, x, z, 3) * 360 else chosen.turn or 0
 	return { variant = chosen, fit = entry.fit, size = entry.size * s * extra, yaw = yaw, sink = chosen.sink or 0 }
 end

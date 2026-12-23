@@ -30,6 +30,9 @@
 --   `tilt`), the sniff's quick nods `sniff`, the nod with the steps `nod`, the flinch of a hit `flinch`; it keeps
 --   `steady` of the body's own pitch level (a hop, a rear); `rate` (1/s): how fast it follows what it looks at.
 
+local BogSerpentRig = require("./MonsterRigs/bogSerpent") :: any
+local RotEntRig = require("./MonsterRigs/rotEnt") :: any
+
 local RigidRigs = {}
 
 export type Fold = {
@@ -377,6 +380,15 @@ local RIGS: { [string]: Rig } = {
 		}),
 	},
 }
+
+-- the skeletons of 2026-12-23 beside the `gaze` the boneless model still turns its head by
+local GROWN: { [string]: { [string]: any } } = { bogSerpent = BogSerpentRig, rotEnt = RotEntRig }
+for model, chains in GROWN do
+	local rig = RIGS[model] :: any
+	for key, value in chains do
+		rig[key] = value
+	end
+end
 
 function RigidRigs.get(model: string): Rig?
 	return RIGS[model]
