@@ -52,8 +52,8 @@ def hammer(rng, h, w, count, r):
     return np.clip(d, 0, 1) ** 2
 
 
-SILVER, BRIGHT, SHADE, NIELLO, WARM = (rgb(h) for h in ("#949CAB", "#D6DEEC", "#525A69", "#1B1E29", "#8A7A66"))
-BRASS, BRASS_HI, BRASS_LO = rgb("#A07A3E"), rgb("#E2C083"), rgb("#3F301C")
+SILVER, BRIGHT, SHADE, NIELLO, WARM = (rgb(h) for h in ("#B9BEC6", "#E4E6E9", "#6A6D75", "#1F1F24", "#A08F78"))
+BRASS, BRASS_HI, BRASS_LO = rgb("#C49A54"), rgb("#F6DDA6"), rgb("#6A5230")
 
 
 def star(x, y, r, n=4, turn=0.0):
@@ -62,7 +62,7 @@ def star(x, y, r, n=4, turn=0.0):
     return step(1.12, 0.88, d / (r * (0.24 + 0.76 * k ** 3.2)))
 
 
-def moon(rng, length, width, cut, broken):
+def moon(rng, length, width, cut, broken, cuts=None, dark=None):
     """The whole strip, unrolled: `length` px along the arc, ROW_H across. width(u) = its real width in studs, so the
     engraving keeps its shape towards the horns. Returns colour, height, roughness, metal."""
     h, L = ROW_H, length
@@ -74,13 +74,13 @@ def moon(rng, length, width, cut, broken):
     big, fine = noise(rng, h, L, 3, 26, 4), noise(rng, h, L, 14, 120, 3)
     dents = hammer(rng, h, L, 900, 13)
     col = np.ones((h, L, 3), np.float32) * SILVER
-    col = mix(col, SHADE, step(0.46, 0.72, big) * 0.8)
+    col = mix(col, SHADE, step(0.42, 0.70, big) * 0.85)
     col = mix(col, BRIGHT, step(0.46, 0.28, big) * 0.35)
     col *= (0.86 + 0.2 * dents)[..., None]
     height = dents * 0.5 + 0.25 * fine
     # the inner third falls away to a knife edge: ground bright, nicked
     knife = step(0.80, 0.90, v)
-    col = mix(col, BRIGHT, knife * 0.6)
+    col = mix(col, BRIGHT, knife * 0.4)
     height = height * (1 - 0.8 * knife)
     # a band of black niello along the lit limb, with a row of beads left in silver
     band = step(0.425, 0.44, v) * step(0.56, 0.545, v)
@@ -115,6 +115,8 @@ def moon(rng, length, width, cut, broken):
     soil = step(0.60, 0.44, v) * step(0.40, 0.7, big) * (1 - band)
     col = mix(col, NIELLO, np.clip(soil, 0, 1) * 0.45)
     col = mix(col, WARM, step(0.62, 0.82, noise(rng, h, L, 3, 40, 4)) * 0.55 * (1 - band))
+    if dark is not None:  # tarnished round the place of the flash, for it to be seen
+        col = mix(col, SHADE * 0.8, np.exp(-((u - dark) / 0.05) ** 2) * step(0.40, 0.5, v) * step(1.02, 0.7, v) * (0.35 + 0.4 * big))
     # the outer rim: a raised roll, worn bright on its top
     rim = step(0.17, 0.15, v)
     top = np.exp(-((v - 0.115) / 0.035) ** 2) * (0.55 + 0.45 * step(0.35, 0.6, fine))
@@ -141,12 +143,24 @@ def moon(rng, length, width, cut, broken):
         part = col[:, lo:hi]
         col[:, lo:hi] = mix(mix(part, BRIGHT * 1.02, lip), NIELLO * 1.6, line * (0.85 if i < 14 else 0.55))
         height[:, lo:hi] -= line * (0.9 if i < 14 else 0.4)
+    for at, (slant, v0, v1) in (cuts or {}).items():  # the deep ones that cross the lit limb too, thin at their ends
+        x = ((u - at - slant * (v - 0.283)) * L + 1.3 * np.sin(v * 23 + at * 60)) / np.hypot(1, slant * L / h)
+        thin = step(v0 - 0.02, v0 + 0.2, v) * step(v1, v1 - 0.4, v)
+        line = step(2.6, 0.9, np.abs(x) + 2.2 * (1 - thin)) * (thin > 0)
+        lip = step(1.8, 0.4, np.abs(x - 3.2)) * thin
+        col = mix(mix(col, BRIGHT, lip * 0.8), NIELLO * 0.8, line)
+        height -= line * 1.1
     if broken is not None:  # the horn broke here once
         z = v * h + 5 * np.sin(v * 17) + 3 * np.sin(v * 41)
         d = np.abs((u - broken) * L - (z - h / 2) * 0.35)
         crack = step(3.4, 1.6, d)
         col = mix(mix(col, WARM * 0.8, step(16, 3, d) * 0.6), NIELLO * 0.6, crack)
         height -= crack * 1.2
+    # the ends of the horns are too thin for a pattern: plain worn silver, only their outer edge dark
+    end = step(0.30, 0.16, w) * np.maximum(step(0.86, 0.92, u), step(0.14, 0.08, u))
+    plainly = mix(mix(np.ones((h, L, 3), np.float32) * SILVER, SHADE, step(0.5, 0.8, big) * 0.4), SHADE * 0.8, step(0.12, 0.04, v))
+    col, height = mix(col, plainly, end), height * (1 - end) + 0.4 * end
+    band, ink, ch = band * (1 - end), ink * (1 - end), ch * (1 - end)
     rough = 0.55 + 0.3 * step(0.45, 0.75, big) + 0.25 * np.maximum(band, ink) - 0.12 * knife
     metal = 0.4 * (1 - 0.85 * np.maximum(band, np.maximum(ink, ch)))
     return np.clip(col, 0, 1), height, rough, metal
@@ -183,7 +197,7 @@ def flat(rng, h, w, base, dark, light):
     return np.clip(col, 0, 1), fine * 0.6, 0.45 + 0.25 * big, np.full((h, w), 0.5)
 
 
-def paint(arc, width, broken=None, seed=11):
+def paint(arc, width, broken=None, cuts=None, dark=None, seed=11):
     """arc = the strip's length in studs. Returns colour, normal, metal, rough: N x N."""
     rng = np.random.default_rng(seed)
     col = np.ones((N, N, 3), np.float32) * SHADE
@@ -196,7 +210,7 @@ def paint(arc, width, broken=None, seed=11):
         col[s], hgt[s], rough[s], metal[s] = c, h, r, m
 
     L = ROWS * (N - 8)
-    c, h, r, m = moon(rng, L, width, arc / L, broken)
+    c, h, r, m = moon(rng, L, width, arc / L, broken, cuts, dark)
     for k in range(ROWS):
         i = np.clip(np.arange(-4, N - 4) + k * (N - 8), 0, L - 1)
         put(0, k * (ROW_H + 2), (c[:, i], h[:, i], r[:, i], m[:, i]))

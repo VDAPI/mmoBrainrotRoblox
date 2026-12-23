@@ -7,33 +7,32 @@ the moon does the hook does not leave them. Local axes as in Blender: x left han
 import math
 
 LIMB = "#BCCDF4"  # the lit limb, always on (Neon)
-GLOW = "#FFFFFF"  # the flash (Neon)
-LIGHT = "#D8E0F8"
+GLOW = "#EEF3FF"  # the flash (Neon)
+DIM = "#7F8DB4"  # the limb beside a scratch (Neon)
+FLASH_AT = 0.575  # its place, share of the arc
+SOFT = 0.5  # transparency of the flash's soft edge
+LIGHT = "#E0E4EC"
 
 # R: outer radius; belly: its width; horn: degrees from the belly to a tip; turn: the whole crescent rolled in its own
 # plane (+ = the horn over the left shoulder goes up); lean: its top tipped to the wearer; wrap: studs the sides come
 # forward; thick: half the thickness of the silver
+# hook: degrees along the arc from its lowest point to the ring of the bells; low: where the lowest point is (x, y, z of the
+# game's root frame); mirror: the long horn over the right shoulder (the wardrobe looks from there)
+# v1-v3 are in the history (commit 4b7a5625e and before)
 VARIANTS = {
-    # a: even, broad, a lunula lying across the back
-    "a": dict(R=2.05, belly=0.62, horn=108, turn=0, lean=24, wrap=0.35, thick=0.085, seg=28, at=(0.0, -0.35, 2.35),
-              broken=False),
-    # b: a real young moon, rolled over; one horn broken off and riveted back
-    "b": dict(R=2.0, belly=0.66, horn=128, turn=24, lean=26, wrap=0.3, thick=0.085, seg=28, at=(0.0, -0.35, 2.35),
-              broken=True),
-    # v2: b slimmer in the metal, straighter up and farther from the capes and the heels, the mended horn set askew
-    "v2": dict(R=2.0, belly=0.64, horn=128, turn=24, lean=19, wrap=0.3, thick=0.07, seg=29, at=(0.0, 0.0, 2.8),
-               broken=True, kink=0.05, lamp=(0, 1.6, 1.6)),
-    # v3: lower and nearer, so that from the front the horns rise from the shoulders and not from the head; the bells hang
-    # (mirrored: the wardrobe looks from the wearer's right, there the long horn stands clear of the head) under the short horn, clear of capes and heels. `hook` = degrees along the arc, `low` = where the belly's lowest point is
-    "v3": dict(R=2.0, belly=0.64, horn=120, turn=31, lean=16, wrap=0.12, thick=0.07, seg=29, low=(0.0, -0.55, 2.62), hook=-54,
-               broken=True, kink=0.05, lamp=(1.6, 0.8, 1.6), side_bells=True,
-               mirror=True),
+    # v4: v3 a quarter of a stud farther back, rolled 8 degrees down (the long horn clear of the Iron Lord's helmet)
+    "v4": dict(R=2.0, belly=0.64, horn=120, turn=23, lean=16, wrap=0.12, thick=0.07, seg=29, low=(0.0, -0.55, 2.87), hook=-54,
+               broken=True, crack=0.8, kink=0.03, lamp=(1.6, 0.8, 1.6), mirror=True),
 }
 
 SWAY, PERIOD, BOB, BOB_PERIOD, FOLLOW, TILT = 4.0, 7.0, 0.1, 4.6, 0.25, 3
-BELL = dict(period=2.3, angle=9, tilt=14)
-STEPS = 4  # places of the flash that runs from horn to horn
-FLASH = dict(every=0.6, of=10, hold=0.56, glow=1.0)  # one segment after another, once in six seconds
+INWARD, INWARD_TILT = 0.08, 1  # the most of FOLLOW and of the tilt that goes towards the body (a run backwards)
+BELL = dict(period=2.3, angle=9, tilt=14, inward_tilt=4)
+FLASH = dict(every=5, hold=1.1, glow=1.0)
+GROW = 0.35  # CosmeticLights.FLARE
+# deep scratches that cross the lit limb, which is cut and dim there: place (share of the arc) -> how far along the arc it
+# leans over the whole width, and from where to where across it goes
+CUTS = {0.235: (0.062, 0.03, 0.80), 0.478: (-0.050, 0.10, 0.93), 0.662: (0.072, 0.0, 0.66)}
 
 
 def bent(c, phi, rho):
@@ -57,33 +56,45 @@ def radius_in(c, phi):
     return min(R, -e * math.cos(a) + math.sqrt(r * r - (e * math.sin(a)) ** 2))
 
 
-def flash(i, t):
-    """Logic/LightMotion.glow of segment i (0..3)."""
-    ev, of, hold = FLASH["every"], FLASH["of"], FLASH["hold"]
-    u = t % ev
-    return FLASH["glow"] * math.sin(math.pi * u / hold) ** 2 if int(t // ev) % of == i and u < hold else 0.0
+def flash(t):
+    """Logic/LightMotion.glow of the moon."""
+    u = t % FLASH["every"]
+    return FLASH["glow"] * math.sin(math.pi * u / FLASH["hold"]) ** 2 if u < FLASH["hold"] else 0.0
 
 
-def _move(vx, vz, follow, tilt, sign):
+def _drag(mx, mz, x, z, whole, limit):
+    """LightMotion.drag: at most `limit` of `whole` of what pushes the piece towards the body."""
+    ix, iz = mx if mx * x > 0 else 0, mz if mz * z > 0 else 0
+    size = math.hypot(ix, iz)
+    keep = limit / whole / size if size > limit / whole else 1
+    return mx * keep if ix else mx, mz * keep if iz else mz
+
+
+def _move(c, vx, vz, tilt, inward_tilt, sign):
     v = math.hypot(vx, vz)
     if v > 1:
         vx, vz = vx / v, vz / v
+    x, _, z = c["at"]
+    fx, fz = _drag(vx, vz, x, z, FOLLOW, INWARD)
+    lx, lz = _drag(vx, vz, x, z, tilt, inward_tilt)
     k = math.radians(tilt)
-    return -vx * follow, -vz * follow, -sign * vz * k, sign * vx * k
+    return -fx * FOLLOW, -fz * FOLLOW, -sign * lz * k, sign * lx * k
 
 
-def moon(c, t, vx=0.0, vz=0.0):
-    """Logic/LightMotion.at of the moon (hover): x, y, z, pitch, yaw, roll; vx, vz = shares of a full run, z back."""
+def moon(c, t, vx=0.0, vz=0.0, waves=None):
+    """Logic/LightMotion.at of the moon (hover): x, y, z, pitch, yaw, roll; vx, vz = shares of a full run, z back.
+    `waves` = (bob, sway) from -1 to 1 in place of those at `t` (the gap test takes the ends of both)."""
     x, y, z = c["at"]
-    dx, dz, p, r = _move(vx, vz, FOLLOW, TILT, 1)
-    return (x + dx, y + BOB * math.sin(math.tau * t / BOB_PERIOD), z + dz, p, 0.0,
-            math.radians(SWAY) * math.sin(math.tau * t / PERIOD) + r)
+    bob, sway = waves or (math.sin(math.tau * t / BOB_PERIOD), math.sin(math.tau * t / PERIOD))
+    dx, dz, p, r = _move(c, vx, vz, TILT, INWARD_TILT, 1)
+    return x + dx, y + BOB * bob, z + dz, p, 0.0, math.radians(SWAY) * sway + r
 
 
-def bells(c, t, vx=0.0, vz=0.0):
-    """The bells (swing) from the same point, with the same rise and fall."""
+def bells(c, t, vx=0.0, vz=0.0, waves=None):
+    """The bells (swing) from the same point, with the same rise and fall. `waves` = (bob, sideways, forwards)."""
     x, y, z = c["at"]
     a = math.radians(BELL["angle"])
-    dx, dz, p, r = _move(vx, vz, FOLLOW, BELL["tilt"], -1)
-    return (x + dx, y + BOB * math.sin(math.tau * t / BOB_PERIOD), z + dz,
-            p + a * 0.45 * math.sin(math.tau * t / (BELL["period"] * 1.37)), 0.0, a * math.sin(math.tau * t / BELL["period"]) + r)
+    bob, side, fore = waves or (math.sin(math.tau * t / BOB_PERIOD), math.sin(math.tau * t / BELL["period"]),
+                                math.sin(math.tau * t / (BELL["period"] * 1.37)))
+    dx, dz, p, r = _move(c, vx, vz, BELL["tilt"], BELL["inward_tilt"], -1)
+    return x + dx, y + BOB * bob, z + dz, p + a * 0.45 * fore, 0.0, a * side + r

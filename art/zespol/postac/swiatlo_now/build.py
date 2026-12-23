@@ -2,8 +2,8 @@
 
     bpy-python -I build.py VARIANT OUT_DIR VERSION      (VARIANT: a key of dane.VARIANTS)
 
-Writes VERSION_light_now.glb: five groups light_now_ksiezyc, _blask2.._blask4, _dzwonki (one model each in the game, every
-one with its __ref / __up / __fwd markers), VERSION_atlas / _normal / _metal / _rough.png, VERSION_pomiary.json.
+Writes VERSION_light_now.glb: two groups light_now_ksiezyc and _dzwonki (one model each in the game, both with their
+__ref / __up / __fwd markers), VERSION_atlas / _normal / _metal / _rough.png, VERSION_pomiary.json.
 Blender: Z up, the wearer's front is -Y; the origin of every group = the lowest point of the belly.
 """
 import json
@@ -107,15 +107,19 @@ class Crescent:
         self.arc = math.radians(2 * self.horn) * (self.R - c["belly"] * 0.4)
 
     def width(self, u):
-        return self.R - dane.radius_in(self.c, (2 * u - 1) * self.horn)
+        """In studs; the horns end round, not in a hair."""
+        end = min(u, 1 - u) * self.arc
+        tip = 0.085 * math.sqrt(max(0.0, 1 - max(0.0, 1 - end / 0.09) ** 2))
+        w = max(0.0, self.R - dane.radius_in(self.c, (2 * u - 1) * self.horn))
+        return math.hypot(w, tip)
 
     def thick(self, u):
-        return self.c["thick"] * min(1.0, 0.25 + 0.75 * math.sqrt(max(0, self.width(u)) / self.c["belly"]) * 1.15)
+        return self.c["thick"] * min(1.0, 0.36 + 0.66 * math.sqrt(max(0, self.width(u)) / self.c["belly"]) * 1.15)
 
     def dent(self, u):
         """The outer edge knocked in: old falls."""
         out = 0.0
-        for at, deep, wide in self.c.get("dents", ((0.27, 0.05, 0.012), (0.655, 0.035, 0.010), (0.83, 0.045, 0.011))):
+        for at, deep, wide in self.c.get("dents", ((0.31, 0.022, 0.012), (0.885, 0.02, 0.012))):
             out += deep * math.exp(-((u - at) / wide) ** 2)
         return out
 
@@ -145,41 +149,63 @@ class Crescent:
         us = self.steps()
         for a, b in zip(us, us[1:]):
             k = min(farba.ROWS - 1, int((a + b) / 2 * farba.ROWS))
+            c = (a + b) / 2
             for side in (1, -1):
-                for (s0, _), (s1, _) in zip(SECTION, SECTION[1:]):
+                for i, ((s0, _), (s1, _)) in enumerate(zip(SECTION, SECTION[1:])):
                     q = [(a, s0), (b, s0), (b, s1), (a, s1)]
-                    m.add([self.point(u, s, side) for u, s in q], [(3, 2, 1, 0) if side > 0 else (0, 1, 2, 3)],
+                    if i == 0 and (b - a) * self.arc > 0.12:  # the outline twice as fine as the rest
+                        q.insert(1, (c, s0))
+                    fs = [(0, 1, 4), (1, 3, 4), (1, 2, 3)] if len(q) == 5 else [(0, 1, 2, 3)]
+                    m.add([self.point(u, s, side) for u, s in q], [f[::-1] if side > 0 else f for f in fs],
                           [farba.row_uv(u, s)(k) for u, s in q])
 
     def limb(self):
-        """The lit limb, both faces: a thin new moon inside the old one, laid in the channel, torn where the horn broke."""
-        m = Mesh()
-        us, gap = [u for u in self.steps() if 0.02 < u < 0.98], self.breaks()
-        end = {us[0], us[-1]}  # drawn out to points
-        for a, b in zip(us, us[1:]):
-            if gap and abs(a - gap[0]) < 1e-5:
-                continue
-            for side in (1, -1):
-                p = [self.point(u, s, side, 0.006) for u, s in ((a, 0.28 if a in end else 0.18), (b, 0.28 if b in end else 0.18),
-                                                              (b, 0.30 if b in end else 0.385), (a, 0.30 if a in end else 0.385))]
-                m.add(p, [(3, 2, 1, 0) if side > 0 else (0, 1, 2, 3)], [(2, 2)] * 4)
-        return m
+        """The lit limb, both faces: a thin new moon inside the old one, laid in the channel, torn where the horn broke, cut
+        by the deep scratches and dim beside them. Returns the lit and the dim mesh."""
+        lit, dim, out, inn, gap = Mesh(), Mesh(), 0.212, 0.349, 0.0021
+        first, last = 0.05, 0.945
+        ends = [first, *dane.CUTS, *([self.breaks()[0] + 0.004] if self.breaks() else []), last]
+        for n, (p, q) in enumerate(zip(ends, ends[1:])):
+            grid = [u for u in self.steps() if p + 0.03 < u < q - 0.03]
+            a0, b0 = p + (gap if n else 0), q - (gap if n < len(ends) - 2 else 0)
+            cutp, cutq = p in dane.CUTS, q in dane.CUTS
+            grid = [a0, *([p + 0.02] if cutp else []), *grid, *([q - 0.015] if cutq else []), b0]
+            for a, b in zip(grid, grid[1:]):
+                m = dim if (cutp and a == a0) or (cutq and b == b0) else lit
+                c = (a + b) / 2
 
-    def flash(self, i):
-        """The flash at place i: a four-pointed glint that lies hidden inside the silver. LightLook.glow swells a glowing
-        part round its middle by 35 %, so in its beat the glint comes out through both faces and sinks back, with no code
-        of its own."""
-        m = Mesh()
-        u0 = (0.26, 0.42, 0.58, 0.74)[i]
-        along = 0.36 * min(1, self.width(u0) / 0.5) / self.arc
+                def at(u, s, side):
+                    lean = dane.CUTS[p if u == a0 else q][0] * (s - 0.283) if (u == a0 and cutp) or (u == b0 and cutq) else 0
+                    if u in (first, last):
+                        s = 0.283 + (s - 0.283) * 0.12
+                    return self.point(u + lean, s, side, 0.006)
+                for side in (1, -1):
+                    pts = [at(a, out, side), at(c, out, side), at(b, out, side), at(b, inn, side), at(a, inn, side)]
+                    fine = (b - a) * self.arc > 0.12 and a != first and b != last
+                    fs = [(0, 1, 4), (1, 3, 4), (1, 2, 3)] if fine else [(0, 2, 3, 4)]
+                    m.add(pts, [f[::-1] if side > 0 else f for f in fs], [(2, 2)] * 5)
+        return lit, dim
+
+    def flash(self, long, wide, mid, tip, u0=dane.FLASH_AT, s0=0.53):
+        """A streak of light along the arc, `long` x `wide` studs in its full flare, that lies hidden inside the silver.
+        LightLook.glow swells a glowing part round its middle by GROW, so in its beat the streak comes out through both
+        faces, first its middle, then to its ends, and sinks back, with no code of its own. `mid`, `tip` = studs it then
+        stands over the silver."""
+        m, k = Mesh(), 1 + dane.GROW
+        flat = section_h(s0) * self.thick(u0)
+        w = self.width(u0)
         for side in (1, -1):
-            ring = []
-            for k in range(8):
-                r = 1.0 if k % 2 == 0 else 0.2
-                a = math.tau * k / 8
-                ring.append(self.point(u0 + along * r * math.cos(a), 0.47 + 0.32 * r * math.sin(a), side, h=0.67))
-            mid = self.point(u0, 0.47, side, h=0.67)
-            m.add(ring + [mid], [(k, (k + 1) % 8, 8) if side < 0 else ((k + 1) % 8, k, 8) for k in range(8)], [(2, 2)] * 9)
+            top, low = [], []
+            for f in (-1, -0.62, -0.2, 0.25, 0.65, 1):
+                h = (flat + tip + (mid - tip) * (1 - abs(f)) ** 0.8) / k
+                half = wide / 2 / k / w * (1 - abs(f)) ** 0.75
+                u = u0 + f * long / 2 / k / self.arc
+                top.append(self.point(u, s0 - half, side, h=0, lift=h))
+                low.append(self.point(u, s0 + half, side, h=0, lift=h))
+            ring = top + low[-2:0:-1]
+            n = len(ring)
+            fs = [(0, 1, n - 1)] + [(i, i + 1, n - i - 1, n - i) for i in range(1, 4)] + [(4, 5, 6)]
+            m.add(ring, [f[::-1] if side > 0 else f for f in fs], [(2, 2)] * n)
         return m
 
 
@@ -244,8 +270,8 @@ def mend(m, cr, at):
         m.add(k.v, k.f, k.uv, False)
 
 
-def bell(m, o, r, h, sides=8):
-    """An open bell hung by its crown at `o`; its clapper shows under the lip."""
+def bell(m, o, r, h, sides, clapper):
+    """An open bell hung by its crown at `o`; the big one's clapper shows under the lip."""
     prof = ((0.14, 0.0, 0.0), (0.56, -0.13, 0.18), (0.68, -0.68, 0.7), (1.0, -1.0, 1.0))
     rings = [[o + Vector((r * s * math.cos(math.tau * j / sides), r * s * math.sin(math.tau * j / sides), h * z))
               for j in range(sides)] for s, z, _ in prof]
@@ -256,22 +282,22 @@ def bell(m, o, r, h, sides=8):
                   [tile(farba.BELLS, j / sides, prof[i][2]), tile(farba.BELLS, j / sides, prof[i + 1][2]),
                    tile(farba.BELLS, (j + 1) / sides, prof[i + 1][2]), tile(farba.BELLS, (j + 1) / sides, prof[i][2])])
     m.add([p + Vector((0, 0, h * 0.02)) for p in rings[-1]], [tuple(range(sides))[::-1]], [tile(farba.WIRE, 0.45, 0.45)] * sides)
-    c, q = o + Vector((0, 0, -h * 1.04)), r * 0.26
-    p = [c + Vector(v) * q for v in ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1.2))]
-    m.add(p, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)], [tile(farba.BELLS, 0.3, 0.97)] * 6)
+    if clapper:
+        c, q = o + Vector((0, 0, -h * 0.99)), r * 0.36
+        p = [c + Vector(v) * q for v in ((1, 0, 0), (-0.5, 0.87, 0), (-0.5, -0.87, 0), (0, 0, -0.8))]
+        m.add(p, [(1, 0, 3), (2, 1, 3), (0, 2, 3)], [tile(farba.BELLS, 0.3, 0.97)] * 4)
 
 
 def bells(cr):
     """Three unlike bells on wires from one ring at the moon's lowest point."""
     m = Mesh()
-    ring = [Vector((0.075 * math.sin(math.tau * i / 7), 0, 0.02 + 0.095 * math.cos(math.tau * i / 7))) for i in range(8)]
+    ring = [Vector((0.078 * math.sin(math.tau * i / 5), 0, 0.02 + 0.098 * math.cos(math.tau * i / 5))) for i in range(6)]
     tube(m, ring, 0.018, 3, farba.WIRE, False)
-    side = ((-0.2, 0.10, 0.12, 0.23), (-0.02, 0.36, 0.15, 0.3), (0.19, 0.60, 0.13, 0.25))
-    for x, drop, r, h in side if cr.c.get("side_bells") else ((-0.29, 0.13, 0.13, 0.25), (0.0, 0.24, 0.165, 0.32), (0.27, 0.09, 0.11, 0.21)):
-        top = Vector((0, 0, -0.07))
+    for x, drop, r, h in ((-0.2, 0.10, 0.12, 0.23), (-0.02, 0.36, 0.15, 0.3), (0.19, 0.60, 0.13, 0.25)):
         end = Vector((x, 0, -0.07 - drop))
-        tube(m, [top, (top + end) / 2 + Vector((x * 0.16, 0, 0.012)), end + Vector((0, 0, -0.01))], 0.015, 3, farba.WIRE, False)
-        bell(m, end, r, h, 6 if r < 0.14 else 8)
+        big = r > 0.14
+        tube(m, [Vector((0, 0, -0.06)), end + Vector((0, 0, -0.01))], 0.015, 3, farba.WIRE, False)
+        bell(m, end, r, h, 7 if big else 5, big)
     return m
 
 
@@ -326,27 +352,28 @@ def main():
     c = dane.VARIANTS[variant]
     cr = Crescent(c)
     crack = c.get("crack", 0.8) if c["broken"] else None
-    color, normal, metal, rough = farba.paint(cr.arc, cr.width, crack)
+    color, normal, metal, rough = farba.paint(cr.arc, cr.width, crack, dane.CUTS, dane.FLASH_AT)
     path = lambda k: f"{out}/{ver}_{k}.png"  # noqa: E731
     maps = {"color": image("now_atlas", color, path("atlas"), False), "normal": image("now_normal", normal, path("normal"), True)}
     image("now_metal", metal, path("metal"), True)
     image("now_rough", rough, path("rough"), True)
     maps["mr"] = image("now_mr", np.stack((np.zeros_like(rough), rough, metal), -1), os.path.join(tempfile.gettempdir(), f"{ver}_now_mr.png"), True)
-    mat, neon, limb, mark = silver(maps), plain("Now_Blask", dane.GLOW, 1.0), plain("Now_Rabek", dane.LIMB, 1.0), plain("Znacznik", "#808080")
+    mat, mark = silver(maps), plain("Znacznik", "#808080")
+    core, soft, limb, dusk = (plain(f"Now_{n}", h, 1.0) for n, h in (("Blysk", dane.GLOW), ("Poswiata", dane.GLOW), ("Rabek", dane.LIMB), ("Cien", dane.DIM)))
 
     moon = Mesh()
     cr.body(moon)
     if crack:
         mend(moon, cr, crack)
-    flash = [cr.flash(i) for i in range(dane.STEPS)]
+    streak, edge = cr.flash(0.58, 0.09, 0.016, 0.009), cr.flash(0.70, 0.17, 0.009, 0.0045)
     chime = bells(cr)
-    lit = cr.limb()
+    lit, dim = cr.limb()
     if c.get("mirror"):
-        for m in (moon, lit, chime, *flash):
+        for m in (moon, lit, dim, chime, streak, edge):
             m.mirror()
-    groups = [("light_now_ksiezyc", [("srebro", moon, mat), ("rabek", lit, limb), ("glow_blask1", flash[0], neon)])]
-    groups += [(f"light_now_blask{i + 1}", [("glow", flash[i], neon)]) for i in range(1, dane.STEPS)]
-    groups.append(("light_now_dzwonki", [("mosiadz", chime, mat)]))
+    groups = [("light_now_ksiezyc", [("srebro", moon, mat), ("rabek", lit, limb), ("rabek_cien", dim, dusk),
+                                     ("glow_blysk", streak, core), ("glow_poswiata", edge, soft)]),
+              ("light_now_dzwonki", [("mosiadz", chime, mat)])]
     tris, pts = {}, []
     for k, (name, parts) in enumerate(groups):
         root = bpy.data.objects.new(name, None)

@@ -41,6 +41,16 @@ def one_sided(m):
         nt.links.new(a, b)
 
 
+def see_through(m, alpha):
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    was = out.inputs[0].links[0].from_socket
+    mix, tr = (nt.nodes.new(f"ShaderNode{n}") for n in ("MixShader", "BsdfTransparent"))
+    mix.inputs[0].default_value = alpha
+    for a, b in ((was, mix.inputs[1]), (tr.outputs[0], mix.inputs[2]), (mix.outputs[0], out.inputs[0])):
+        nt.links.new(a, b)
+
+
 def load(glb):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=glb)
@@ -53,7 +63,10 @@ def load(glb):
         else:
             m = o.data.materials[0]
             if "glow" in o.name or "rabek" in o.name:
-                o.data.materials[0] = m = R["flat"]("neon", R["lin"](dane.GLOW if "glow" in o.name else dane.LIMB), 0)
+                o.data.materials[0] = m = R["flat"]("neon", R["lin"](dane.GLOW if "glow" in o.name else dane.DIM if "cien" in o.name else dane.LIMB), 0)
+                one_sided(m)
+                if "poswiata" in o.name:
+                    see_through(m, dane.SOFT)
                 R["camera_only"](o)
             elif m.name not in seen:
                 one_sided(m)
@@ -73,9 +86,8 @@ def place(roots, c, t, vx=0.0, vz=0.0):
         o.matrix_world = chime if "dzwonki" in name else moon
         for ch in o.children:
             if "glow" in ch.name:  # LightLook.glow: grows round its own middle
-                i = int(name[-1]) - 1 if "blask" in name else 0
                 bb = [Vector(b) for b in ch.bound_box]
-                mid, s = (bb[0] + bb[6]) / 2, 1 + 0.35 * dane.flash(i, t)
+                mid, s = (bb[0] + bb[6]) / 2, 1 + dane.GROW * dane.flash(t)
                 ch.matrix_parent_inverse = Matrix()
                 ch.matrix_basis = Matrix.Translation(mid * (1 - s)) @ Matrix.Scale(s, 4)
     bpy.context.view_layer.update()
@@ -191,8 +203,10 @@ def odstepy(c, glb, files):
                                    np.unique(np.concatenate([tri.reshape(-1, 3), tri.mean(1)]).round(3), axis=0))
                 tree, own = trees[pose]
                 for vx, vz in ways:
-                    for t in np.arange(0, 28, 1.75):
-                        for key, fr in (("moon", frame(dane.moon(c, t, vx, vz))), ("bells", frame(dane.bells(c, t, vx, vz)))):
+                    for bob in (-1, 1):  # both ends of the rise and of every swing at once: the periods never keep step
+                        ends = [("moon", frame(dane.moon(c, 0, vx, vz, (bob, q)))) for q in (-1, 0, 1)]
+                        ends += [("bells", frame(dane.bells(c, 0, vx, vz, (bob, q, w)))) for q in (-1, 0, 1) for w in (-1, 1)]
+                        for key, fr in ends:
                             for p in pts[key]:
                                 q = fr @ p
                                 hit = tree.find_nearest(q, best[0])
@@ -291,10 +305,10 @@ def main():
             for t in (0, 0.5, 1, 2, 4):
                 cam, _ = setup("noc", glb, c, outfits[0], t=t)
                 cells.append((f"{t} s", shot(cam, (380, 460), y, r, (0, 0.5, 1.2), scale=sc)))
-        for t in (0.28, 0.88, 1.48, 2.08, 5.25):
+        for t in (0.2, 0.35, 0.55, 0.8, 12.25):
             cam, roots = setup("noc", glb, c, outfits[0], t=t)
             cells.append((f"{t} s", shot(cam, (380, 460), 180, 20, (0, 0.5, 1.2), scale=6.6)))
-        board(cells, 5, out, f"{name}: rytm. Góra: 0 / 0,5 / 1 / 2 / 4 s; dół: błysk idzie od rogu do rogu (co 6 s) i największy przechył")
+        board(cells, 5, out, f"{name}: rytm. Góra: 0 / 0,5 / 1 / 2 / 4 s; dół: smuga rozlewa się i gaśnie (co 5 s), na końcu największy przechył")
     elif mode == "garderoba":
         for o in outfits:
             cam, _ = setup("garderoba", glb, c, o, stones=False)
