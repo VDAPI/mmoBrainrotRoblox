@@ -266,7 +266,7 @@ local data: Types.MapAreas = {
 		{ points = { 600, 0, 606, 132 }, width = 12, material = "Pavement" },
 		-- prepared: scorpion_nests
 		-- 2026-12-23 (prepared): from the dunes' road's end to the scorpions' nests (Data/WorldModels scorpion_nests)
-		{ points = { 420, 360, 414, 385, 404, 422 }, width = 10, material = "Sand" },
+		{ points = { 420, 360, 413, 380, 404, 404.5 }, width = 10, material = "Sand" },
 		-- prepared: basilisk_lair
 		-- 2026-12-23 (prepared): from the old royal road to the basilisks' lair (Data/WorldModels basilisk_lair)
 		{ points = { 166.8, -131, 156.3, -155.8 }, width = 10, material = "Ground" },
@@ -319,7 +319,7 @@ local data: Types.MapAreas = {
 		at("ruinsGate", 22),
 		at("ruinsSquare", 146), -- R12: the burnt ruins' walls and corner towers (Data/WorldModels burnt_ruins)
 		at("chimneyRow", 30),
-		at("dunesNests", 86), -- 2026-12-23 (prepared): the scorpions' nests
+		at("dunesNests", 107), -- 2026-12-23 (prepared): the scorpions' nests
 		at("burntTemple", 34),
 		at("belltower", 16),
 		at("scorpionNests", 14),

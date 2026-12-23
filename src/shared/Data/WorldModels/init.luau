@@ -1638,6 +1638,8 @@ table.insert(PLACEMENTS, {
 GEO.world_scorpion_nests_01 = require("@self/Models/world_scorpion_nests_01") :: any
 table.insert(PLACEMENTS, {
 	id = "scorpion_nests",
+	-- 2026-12-23 (owner: no room in the places): enlarged; the packs in the mouth of the bowl, the Elite by the burrows east
+	scale = 1.25,
 	model = "world_scorpion_nests_01",
 	map = "ashen",
 	role = "camp",
@@ -1652,8 +1654,9 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_dunes",
 		kind = "desertScorpion",
-		plaza = { { 0, -20, 15 } },
-		gate = { 0, -46 },
+		plaza = { { -2, -38.5, 20 } },
+		elite = { x = 24, y = -12, r = 15, variant = "elite" },
+		gate = { 0, -60 },
 		door = { 0, -70 },
 	},
 })

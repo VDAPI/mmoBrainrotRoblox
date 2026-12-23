@@ -83,7 +83,7 @@ local flats: { Types.Flat } = {
 	{ x = -36, z = 605, r = 142, blend = 20, layout = "open" },
 	-- prepared: scorpion_nests
 	-- 2026-12-23 (prepared): the scorpions' nests' model in the dunes' valley (Data/WorldModels scorpion_nests)
-	{ x = 404, z = 492, r = 78, blend = 16, y = 10, layout = "open" },
+	{ x = 404, z = 492, r = 98, blend = 16, y = 10, layout = "open" },
 	-- prepared: basilisk_lair
 	-- 2026-12-23 (prepared): the basilisks' lair (Data/WorldModels basilisk_lair)
 	{ x = 118, z = -246, r = 97, blend = 14, y = 1.4, layout = "open" },
