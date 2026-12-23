@@ -104,7 +104,7 @@ def scene2():
         x, y = R.uniform(-18, 18), R.uniform(-13, 14)
         if math.hypot(x, y) > 6:
             box('gK' if i % 2 else 'gK2', (x, y, R.uniform(-.03, .03)), (R.uniform(1, 2), R.uniform(.8, 1.4), .12), rot=(0, 0, R.uniform(-.2, .2)))
-    person(*((-6.6, -1.0, 0, -1.3) if VER == 'v1' else (7.4, -4.6, 0, 1.0)))
+    person(*((-6.6, -1.0, 0, -1.3) if VER == 'v1' else (9.0, -4.2, 0, 1.2) if VER == 'v3' else (7.4, -4.6, 0, 1.0)))
     far(pines=[(-52, 80, 34), (-60, 60, 28), (74, 80, 36)])
     s.finish()
 
@@ -144,7 +144,8 @@ CAMS = {1: ((6, -39, 5.6), (1, 0, 6.6), 27, -8, 1.2),
         2: ((-4.5, -16.5, 6.8), (1.6, 4, 4.9), 28, -42, 1.1),
         3: ((-18, -17.5, 7.0), (1.0, .5, 6.3), 30, -75, 1.3)}
 WARM = {1: [((-13.5, -8, 6.5), 60), ((21, -6, 5), 60)], 2: [((0, -2.5, 1.6), 130), ((8, 30, 12), 500), ((-1.5, -.5, 8), 25)], 3: [((9, -8, 17), 160)]}
-POTCAM = {'v1': ((-3.5, -15.5, 10.2), (1.7, 3, 4.0), 27), 'v2': ((-7.5, -15.5, 8.8), (1.0, 3, 4.4), 28)}
+POTCAM = {'v1': ((-3.5, -15.5, 10.2), (1.7, 3, 4.0), 27), 'v2': ((-7.5, -15.5, 8.8), (1.0, 3, 4.4), 28),
+          'v3': ((-3.0, -16.5, 9.6), (1.0, 3, 4.1), 28)}
 
 
 def shoot(n):
@@ -159,6 +160,8 @@ def shoot(n):
     sc.render.threads_mode, sc.render.threads = 'FIXED', int(os.environ.get('THREADS', '2'))
     sc.view_settings.view_transform = 'Standard'
     loc, tgt, lens, az, ex = CAMS[n]
+    if n == 3 and VER == 'v3':          # more from the front: the water's tongues show
+        loc, tgt = (-13.5, -20, 7.0), (.6, 0, 6.3)
     if n == 2 and VER in POTCAM:
         loc, tgt, lens = POTCAM[VER]
     if os.environ.get('CAM'):

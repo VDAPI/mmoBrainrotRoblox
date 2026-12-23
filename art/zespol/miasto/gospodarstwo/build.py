@@ -5,13 +5,14 @@ v1  stodola: old plank barn under a deep straw roof whose front eave is lifted l
              small shelf of vials beside it.
 v2  stodola: stone and half-timbered tithe barn, half-hipped straw roof, a gabled porch over the doors;
              kociol: broad pot with a brass rune band on a stone dais, a crescent wall behind it, two steps to stir from.
-kolo (one for both): overshot wheel (rotor, its own meshes `gos_kolo_*`, origin ON the axle, turns about Blender X)
+v3  (chosen) barn of v1 + cauldron of v2 + wheel, with the critic's fixes (every change sits behind `V3`).
+kolo (one for v1 and v2, v3_kolo for v3): overshot wheel (rotor, its own meshes `gos_kolo_*`, origin ON the axle, turns about Blender X)
              and its stand `gos_podpora_*` (stone pier, trestle, trough).
 
 Front = Blender -Y, Z up, 1 unit = 1 stud. Meshes `gos_<rzecz>_<czesc>__<Roblox material>`, colour in the material.
 
-python3 build.py v1|v2                    -> <v>_stodola.glb, <v>_kociol.glb, kolo.glb, <v>.glb (all side by side) + counts
-python3 build.py v1|v2 render 1 2 3       -> <v>_N.png      (env PCT, SAMPLES, CAM=x,y,z,tx,ty,tz,lens, OUT, BACK=1)
+python3 build.py v1|v2|v3                 -> <v>_stodola.glb, <v>_kociol.glb, kolo.glb, <v>.glb (all side by side) + counts
+python3 build.py v1|v2|v3 render 1 2 3       -> <v>_N.png      (env PCT, SAMPLES, CAM=x,y,z,tx,ty,tz,lens, OUT, BACK=1)
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix, noise
@@ -19,6 +20,7 @@ from mathutils import Vector, Matrix, noise
 HERE = os.path.dirname(os.path.abspath(__file__))
 MIA = os.path.dirname(HERE)
 VER = sys.argv[1] if len(sys.argv) > 1 else 'v1'
+V3 = VER == 'v3'
 BACK = os.environ.get('BACK')       # debug: back faces glow magenta (Roblox does not draw them)
 pi = math.pi
 
@@ -56,6 +58,9 @@ MT = {
     'zio': ('ziola', 'Grass', '#5E7448', .95, 0, 0, 1),
     'dre': ('drewno', 'Wood', '#4B382A', .9, 0, 0, 1),
 }
+if V3:
+    for _k, _c in (('sia', '#857040'), ('zel', '#1E1E22'), ('kamc', '#4F4A45'), ('dre', '#3A2A1F')):
+        MT[_k] = MT[_k][:2] + (_c,) + MT[_k][3:]
 _mats = {}
 
 
@@ -260,6 +265,34 @@ def tuft(k, p, out, n=3, L=.7, w=.07):
         face(k, (a - side * w, a + side * w, a + d), o)
 
 
+SEAMS = []        # (axis, side, distance, u, z0, z1) of every gap between two boards
+
+
+def seam_hay(ax, u, z, L=1.0, s=1):
+    """Straws pushed out of the board gap nearest to u: a narrow upright wisp along the gap, not a fan from one point."""
+    _, _, d, u, _, _ = min((q for q in SEAMS if q[:2] == (ax, s) and q[4] < z - L and q[5] > z), key=lambda q: abs(q[3] - u))
+    P = (lambda a, o, h: Vector((a, s * (d + o), h))) if ax == 'x' else (lambda a, o, h: Vector((s * (d + o), a, h)))
+    out = P(0, 1, 0) - P(0, 0, 0)
+    out = (out[0], out[1], .1)
+    for i, (dz, du, l) in enumerate(((0, .05, .62), (-.16, -.13, .5), (-.3, .15, .7), (-.52, -.05, .55), (-.68, .1, .4))):
+        a, h = u + (-.03 if i % 2 else .03), z + dz * L
+        tip = P(u + du, .3, h - l * L * 1.35)
+        face('sia', (P(a - .06, .1, h), P(a + .06, .1, h), P(a + .04 + du * .3, .27, h - .22), tip, P(a - .04 + du * .3, .27, h - .22)), out)
+
+
+def sill_hay(x, y0, y1, z):
+    """Hay spilling over the hay door's sill: one drape with a ragged lower edge."""
+    ys = [y0 + (y1 - y0) * t for t in (0, .22, .34, .6, .74, 1)]
+    up, dn = (.14, .34, .22, .4, .26, .12), (.12, .5, .3, .62, .34, .2)
+    for i in range(5):
+        a, b = ys[i], ys[i + 1]
+        face('sia', ((x - .4, a, z + up[i]), (x - .4, b, z + up[i + 1]), (x + .1, b, z + .06), (x + .1, a, z + .06)), (.3, 0, 1))
+        face('sia', ((x + .1, a, z + .06), (x + .1, b, z + .06), (x + .16, b, z - dn[i + 1]), (x + .16, a, z - dn[i])), (1, 0, 0))
+    for t, w, l, lean in ((.16, .13, .75, -.05), (.27, .1, 1.05, .08), (.55, .12, .95, -.1), (.66, .15, 1.2, .04), (.86, .1, .7, .1)):
+        c = y0 + (y1 - y0) * t
+        face('sia', ((x + .17, c - w, z - .1), (x + .17, c + w, z - .1), (x + .22, c + lean, z - l)), (1, 0, 0))
+
+
 # ------------------------------------------------------------------------------------------------ barn parts
 W, D, H = 18.0, 12.0, 8.0
 HW, HD = W / 2, D / 2
@@ -336,6 +369,7 @@ def boards(ax, s, d, u0, u1, z0, ztop, step=1.25, j=.07, holes=()):
             face(k, f, out)
             face(k, (f[0], f[3], g[3], g[0]), [-c for c in us])
             face(k, (f[1], f[2], g[2], g[1]), us)
+        SEAMS.append((ax, s, d, ub, lo, ztop(ub)))
         u = ub
 
 
@@ -441,7 +475,7 @@ def gates(y, w, h, k='des', arch=None):
                    (s * a, ys + q, top(s * a) - .08)]
             face(k if (i + (s > 0)) % 3 else 'desc', pts, (0, -1, 0))
         for zz in (1.0, h - 1.5):
-            beam('bel', (s * .25, ys - .08, zz), (s * (w - .05), ys - .08, zz + s * .04), .34, .18, up=(0, -1, 0))
+            beam('bel', (s * (.6 if V3 else .25), ys - .08, zz - (.18 if V3 and s > 0 else 0)), (s * (w - .05), ys - .08, zz + s * .04 - (.18 if V3 and s > 0 else 0)), .34, .18, up=(0, -1, 0))
         beam('bel', (s * .55, ys - .07, h - 1.75), (s * (w - .3), ys - .07, 1.25), .3, .14, up=(0, -1, 0))
         rod('bel', (s * .35, ys - .04, h * .45), (s * .35, ys - .26, h * .45), .17, 5, cap0=False)
 
@@ -468,12 +502,24 @@ def haydoor(xf, y0, z0, w, h):
         bb('bel', xf, xf + .5, y0 + s * (w + .14) - .16, y0 + s * (w + .14) + .16, z0 - .2, z0 + h + .1, drop='-x-z')
     bb('bel', xf, xf + .55, y0 - w - .5, y0 + w + .5, z0 + h + .05, z0 + h + .4, drop='-x')
     bb('bel', xf, xf + .7, y0 - w - .5, y0 + w + .5, z0 - .35, z0, drop='-x')
+    if V3:
+        sill_hay(xf + .68, y0 - w + .1, y0 + w - .1, z0)
+        return
     for i in range(4):
         tuft('sia', (xf + .72, y0 - w + .3 + i * (2 * w - .6) / 3, z0 + .25), (1, 0, 0), 2, .9, .09)
 
 
 def haystack(x, y, z, r, h):
     lathe('sia', [(r, 0), (r * .95, h * .35), (r * .5, h * .8), (0, h)], 7, (x, y, z), jit=.1)
+    if V3:       # stray straws breaking the outline
+        for a, f, l in ((-1.9, .7, .85), (-1.1, .4, .8), (-.35, .8, .95), (.5, .45, .8), (1.3, .75, .9), (2.1, .5, .75)):
+            rr, zz = r * (1 - f * .62), h * f + .02
+            d = Vector((math.cos(a), math.sin(a), 0))
+            q = Vector((-d.y, d.x, 0)) * .06
+            b = Vector((x, y, z + zz)) + d * (rr - .12)
+            tip = b + d * l * .6 + Vector((0, 0, l * .75)) + q * 3
+            face('sia', (b - q, b + q, tip), (d.x, d.y, .8))
+            face('sia', (b - q, b + q, tip), (-d.x, -d.y, -.8))
 
 
 def barn_v1():
@@ -541,13 +587,19 @@ def barn_v1():
     haydoor(HW + .1, 0, 8.55, 1.25, 3.5)
     ladder((HW + 3.3, -1.0, -.6), (HW + .85, -.75, 9.4), (0, 1, 0), n=8)
     # hay: in the cracks, under the gate, a heap at the gable
-    for x, z in ((-7.2, 5.6), (-5.3, 2.7), (6.4, 3.3), (7.9, 6.2)):
-        tuft('sia', (x, -HD - .28, z), (0, -1, 0), 2, .9)
-    for x in (-2.2, .4, 2.0):
-        tuft('sia', (x, -HD - .3, .5), (0, -1, 0), 2, .5, .08)
-    haystack(HW + 1.5, 3.4, -.7, 1.9, 2.3)
-    for y, z in ((-3.9, 5.0), (3.6, 6.8), (1.8, 11.2)):
-        tuft('sia', (HW + .45, y, z), (1, 0, 0), 2, .9)
+    if V3:
+        seam_hay('x', 6.4, 3.4, s=-1)
+        seam_hay('y', -3.9, 5.6, 1.2)
+        seam_hay('y', 3.4, 3.4)
+        haystack(HW + 1.5, 3.4, -.7, 2.28, 1.72)
+    else:
+        for x, z in ((-7.2, 5.6), (-5.3, 2.7), (6.4, 3.3), (7.9, 6.2)):
+            tuft('sia', (x, -HD - .28, z), (0, -1, 0), 2, .9)
+        for x in (-2.2, .4, 2.0):
+            tuft('sia', (x, -HD - .3, .5), (0, -1, 0), 2, .5, .08)
+        haystack(HW + 1.5, 3.4, -.7, 1.9, 2.3)
+        for y, z in ((-3.9, 5.0), (3.6, 6.8), (1.8, 11.2)):
+            tuft('sia', (HW + .45, y, z), (1, 0, 0), 2, .9)
     lantern(-G - .35, -HD - .95, 5.6)
     return T
 
@@ -682,6 +734,33 @@ def barn_v2():
 WR, WZ, WW = 6.5, 5.5, 2.9        # city.forgeWheel: r, y; the paddles' width
 
 
+def water_v3(yb, yf, zt):
+    """Trough water, the sheet over the falling side narrowing downwards, three uneven tongues to about 208 degrees."""
+    def at(deg, r=WR + .42):
+        t = math.radians(deg)
+        return math.cos(t) * r, WZ + math.sin(t) * r
+    #        y, z, left edge, right edge
+    rows = [(yb - .2, zt + .5, -1.2, 1.2), (yf + .4, zt + .45, -1.2, 1.2), (yf - .5, zt + .2, -1.2, 1.2)]
+    for deg, l, r in ((98, -1.2, 1.18), (116, -1.12, 1.14), (134, -1.08, 1.0), (152, -.92, .98), (167, -.9, .84)):
+        rows.append((*at(deg), l, r))
+    V = lambda y, z, x: Vector((x, y, z))
+    for i, ((a, za, l0, r0), (b, zb, l1, r1)) in enumerate(zip(rows, rows[1:])):
+        out = (0, (a + b) / 2, (za + zb) / 2 - WZ)
+        face('wod', (V(a, za, l0), V(a, za, r0), V(b, zb, r1), V(b, zb, l1)), out if i > 1 else (0, 0, 1))
+        if i:
+            c = Vector((0, 0, WZ))
+            for s, p, q in ((-1, V(a, za, l0), V(b, zb, l1)), (1, V(a, za, r0), V(b, zb, r1))):
+                f = lambda v: v + (Vector((0, c.y - v.y, c.z - v.z)).normalized() * .3)
+                face('wod', (p, q, f(q), f(p)) if i < len(rows) - 2 else (p, q, f(p)), (s, 0, 0))
+    for tr, (dt, tx) in (([(167, -.9, -.25), (182, -.8, -.44)], (199, -.64)),
+                         ([(167, -.25, .3), (178, -.22, .36), (193, -.14, .2)], (209, .05)),
+                         ([(167, .3, .84), (178, .36, .76)], (191, .6))):
+        for (da, a0, a1), (db, b0, b1) in zip(tr, tr[1:]):
+            face('wod', (V(*at(da), a0), V(*at(da), a1), V(*at(db), b1), V(*at(db), b0)), V(*at((da + db) / 2), 0) - Vector((0, 0, WZ)))
+        d, x0, x1 = tr[-1]
+        face('wod', (V(*at(d), x0), V(*at(d), x1), V(*at(dt), tx)), V(*at(d), 0) - Vector((0, 0, WZ)))
+
+
 def wheel():
     """Rotor: gos_kolo_* about (0, 0, 5.5), axis Blender X. Stand: gos_podpora_*, the wall on the +X side."""
     global T, R
@@ -713,7 +792,7 @@ def wheel():
             beam('bel', c + x + d * .7, c + x + d * (rin + .12), .5, .3, up=(1, 0, 0))
             if k % 2 == 0:       # iron strap where the spoke meets the rim
                 y = Vector((s * (WW / 2 + .03), 0, 0))
-                beam('zel', c + y + d * (rin - .75), c + y + d * (WR - .3), .3, .1, up=(1, 0, 0))
+                beam('zel', c + y + d * (rin - .75), c + y + d * (WR - .3), .45 if V3 else .3, .1, up=(1, 0, 0))
     ringx('bel', [(rin + .06, -WW / 2 + .25), (rin + .06, WW / 2 - .25), (rin, WW / 2 - .25), (rin, -WW / 2 + .25)])          # sole behind the buckets
     for k in range(n):
         t = 2 * pi * (k + .5) / n
@@ -766,6 +845,9 @@ def wheel():
         beam('bel', (xo, y * .5 - .5, WZ + (.2 if y < 2 else -.3)), (xo + .28, y, zt - .3), .5, .46, up=(1, 0, 0))
     beam('bel', (3.45, .6, 8.2), (3.45, 3.7, 11.0), .34, .3, up=(1, 0, 0))
     # water: in the trough, over the lip and down the wheel's falling side
+    if V3:
+        water_v3(yb, yf, zt)
+        return T
     wx = 1.2
     prof = [(yb - .2, zt + .5), (yf + .4, zt + .45), (yf - .5, zt + .2)]
     for t in (98, 116, 136, 156, 172):
@@ -780,6 +862,7 @@ def wheel():
 
 
 # ------------------------------------------------------------------------------------------------ cauldron
+LADLE = -48            # v3: where the handle lies on the rim, degrees
 LIQ, LR = 6.25, 2.45        # World/Cauldron: the liquid's height and radius
 
 
@@ -833,7 +916,9 @@ def paw(a, r0, z0, r1, foot=0.0, k='zlw'):
 
 def vial(k, x, y, z, r, h, cork=True):
     lathe(k, [(r, 0), (r * 1.1, h * .5), (r * .35, h * .72), (r * .4, h)], 4, (x, y, z), a0=R.random())
-    if cork:
+    if cork and V3:
+        lathe('dre', [(r * .42, h), (0, h + .16)], 4, (x, y, z))
+    elif cork:
         box('dre', (x, y, z + h + .05), (r * .55, r * .55, .14), drop='-z')
 
 
@@ -912,12 +997,35 @@ def cauldron_v1():
     return T
 
 
+def dais(f):
+    """Six uneven slabs in two shades on a dark core, a sooty hearth stone under the embers."""
+    lathe('kamc', [(5.0, -.6), (5.0, f - .14), (0, f - .14)], 8)
+    cuts = (8, 62, 128, 182, 236, 306, 368)
+    P = lambda r, deg, z: Vector((r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)), z))
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        k = ('kam', 'kamc', 'kam', 'kam', 'kamc', 'kam')[i]
+        a, b, m = a + .8, b - .8, (a + b) / 2
+        z = f + (0, .03, -.02, .02, -.03, .01)[i]
+        r = (5.3, 5.15, 5.3, 5.2, 5.35, 5.25)[i]
+        o = [(r, a), (r + .05, a + (b - a) * .35), (r - .03, a + (b - a) * .7), (r, b)]
+        T_ = [P(q - .07, d, z) for q, d in o]
+        B_ = [P(q + .07, d, -.6) for q, d in o]
+        face(k, (P(1.2, m, z), *T_), (0, 0, 1))
+        for j in range(3):
+            face(k, (B_[j], B_[j + 1], T_[j + 1], T_[j]), P(1, o[j][1], 0))
+    for k, r, z, n in (('kamc', 3.75, f + .05, 9), ('zlw', 2.75, f + .07, 8)):      # soot: ragged, darker inwards
+        face(k, [P(r * R.uniform(.84, 1.12), 360 * i / n + 11, z) for i in range(n)], (0, 0, 1))
+
+
 def cauldron_v2():
     global T, R
-    T, R = Thing('kociol', {('', 'cie'): (0, 0, LIQ)}, {'kamc': 'kam'}), random.Random(47)
+    T, R = Thing('kociol', {('', 'cie'): (0, 0, LIQ)}, {'zio': 'dre'} if V3 else {'kamc': 'kam'}), random.Random(47)
     n = 12
     f = .5                      # dais top
-    lathe('kam', [(5.35, -.6), (5.2, f - .1), (5.0, f), (0, f)], 12, a0=.13)
+    if V3:
+        dais(f)
+    else:
+        lathe('kam', [(5.35, -.6), (5.2, f - .1), (5.0, f), (0, f)], 12, a0=.13)
     # broad pot: low belly, straight neck, wide lip
     lathe('zlw', [(0, 1.75), (1.6, 1.95), (2.75, 2.75), (3.05, 3.6), (2.8, 4.45), (2.42, 5.0), (2.42, 5.7), (3.05, 6.1),
                   (3.05, 6.42), (2.5, 6.5), (2.44, 6.15)], n)
@@ -957,12 +1065,27 @@ def cauldron_v2():
         face('kam', (P(r0 - .1, a, top), P(r1 + .1, a, top), P(r1 + .1, b, top), P(r0 - .1, b, top)), (0, 0, 1))
     P = lambda deg, z, r=4.6: (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)), z)
     for i, (deg, r, h) in enumerate(((40, .3, .9), (52, .22, 1.2), (128, .34, .75), (140, .22, 1.1), (147, .24, .7))):
-        vial('szk' if i not in (2,) else 'zio', *P(deg, 3.1 if int((deg - 28) / (124 / 7)) % 2 == 0 else 3.35), r, h)
+        vial('szk' if V3 or i not in (2,) else 'zio', *P(deg, 3.1 if int((deg - 28) / (124 / 7)) % 2 == 0 else 3.35), r, h)
     # herbs on the wall's outer ends and inside face
     for deg in (43, 137):
         o = Vector(P(deg, 0, -1)).normalized()
         bundle(Vector(P(deg, 2.9, 3.72)), o, 1.5, .5)
     # steps to stir from (right front)
+    if V3:       # the lower step stands against the dais, the upper one on it, right over the lower one's back edge
+        F = Matrix.Rotation(math.radians(-22), 4, 'Z')
+        n0 = len(T.bms[('', 'kamc')].verts)
+        bb('kamc', 4.95, 6.3, -1.55, 1.55, -.6, 1.0, drop='-z-x')
+        bb('kamc', 4.22, 5.3, -1.45, 1.5, .4, 1.8, drop='-z')
+        b = T.bms[('', 'kamc')]
+        b.verts.ensure_lookup_table()
+        bmesh.ops.transform(b, matrix=F, verts=b.verts[n0:])
+        liquid()
+        # ladle: the bowl in the brew, the handle lying on the rim (rim top z 6.5 at r 2.5)
+        q = Vector((math.cos(math.radians(LADLE)), math.sin(math.radians(LADLE)), 0))
+        at = lambda r: q * r + Vector((0, 0, 6.63 + (r - 2.5) * .24))
+        rod('dre', at(.95), at(4.3), .12, 5, r2=.16, cap0=False)
+        lathe('bra', [(.46, .05), (.54, .34), (0, .24)], 6, q * .55 + Vector((0, 0, 6.03)))
+        return T
     a = math.radians(-22)
     for r, w, h in ((5.3, 2.6, .95), (4.55, 2.4, 1.75)):
         box('kamc' if h < 1 else 'kam', (r * math.cos(a), r * math.sin(a), (h - .6) / 2), (.95, w, h + .6), rot=(0, 0, a), drop='-z', j=.05)
@@ -973,7 +1096,7 @@ def cauldron_v2():
 
 
 # ------------------------------------------------------------------------------------------------ output
-BARN = barn_v1 if VER == 'v1' else barn_v2
+BARN = barn_v2 if VER == 'v2' else barn_v1
 POT = cauldron_v1 if VER == 'v1' else cauldron_v2
 
 
@@ -993,7 +1116,7 @@ def export(path, roots):
 
 
 def build():
-    things = [(BARN(), VER + '_stodola'), (wheel(), 'kolo'), (POT(), VER + '_kociol')]
+    things = [(BARN(), VER + '_stodola'), (wheel(), 'v3_kolo' if V3 else 'kolo'), (POT(), VER + '_kociol')]
     roots = []
     for t, nm in things:
         r = t.finish()
