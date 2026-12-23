@@ -265,8 +265,8 @@ Goblinów (Łąki), Wioska Trolli (Trolle Bagno, na palach, kładka do grobli od
 i kręgiem rytualnym, Bór), Obóz Orków (płaskowyż obozu wojennego nad Krwawym Kręgiem, Pustkowia). Grupa obozu stoi
 na placu modelu (`camp.plaza`: MeadowsGrounds, SpawnerPlan, AshenGen/Grounds), liczby grup bez zmian; totem goblinów
 i klatki kultystów osobnymi Buildami na podwórzach modeli.
-**Skały Harpii, 2026-12-23:** powiększone 1,3 raza (`scale`), środek (−434, 502): harpie w kole 24 na zachodzie placu,
-Elita (Szczytowa Harpia) w kole 18 na wschodzie; teren pod skałami wyrównany, iglica (−372, 500) stoi 54 study dalej na
+**Skały Harpii, 2026-12-23:** powiększone 1,3 raza (`scale`), środek (−434, 498): harpie w kole 24 na zachodzie placu,
+Elita (Harpia Burzy) w kole 18 na wschodzie; teren pod skałami wyrównany, iglica (−372, 500) stoi 54 study dalej na
 wschód. Opis: `WIEKSZE-MIEJSCA.md`.
 **Ruiny Smoczej Świątyni (2026-12-22, noc/smocza):** `world_dragon_temple_01` na drugim tarasie Lodowych Szczytów
 na północ od głównej drogi (miejsce sanktuarium), schody i dróżka na południe do drogi; zastępuje wygenerowane
@@ -445,7 +445,7 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
 * Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
   `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
   na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
-  2026-12-23: powiększone 1,32 raza (`scale`), środek (−166, −702): yeti w kole 24, przy lodowej bramie Elita (Yeti) w
+  2026-12-23: powiększone 1,32 raza (`scale`), środek (−166, −702): yeti w kole 24, przy lodowej bramie Elita (Yeti Starszy) w
   kole 18; górna półka wyrównana na 92 studach, odnoga drogi przesunięta na zachód od ścian. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end jaskinie-yeti) -->
 <!-- prepared: dolina-wilkow -->
@@ -463,8 +463,8 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
   („Serce pod lodem”) stoi teraz na wolnym lodzie przed jaskinią (289, 620), kamera przerywnika ma wolny kadr;
   zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
   krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
-  2026-12-23: powiększone 1,24 raza (`scale`), środek (303, 638): żywiołaki w kole 24 na lodzie przed jaskinią, obok
-  Elita (Lodowy Żywiołak) w kole 18; rampa z brzegu i odnoga drogi na x 303, `crystal_garden` (303, 621). Opis:
+  2026-12-23: powiększone 1,28 raza (`scale`), środek (306, 638): żywiołaki w kole 24 na lodzie przed jaskinią, obok
+  Elita (Żywiołak Zamieci) w kole 18; rampa z brzegu i odnoga drogi na x 306, `crystal_garden` (306, 621). Opis:
   `WIEKSZE-MIEJSCA.md`.
 <!-- (end krysztaly-jeziora) -->
 

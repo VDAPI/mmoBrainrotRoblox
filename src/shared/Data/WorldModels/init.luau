@@ -690,7 +690,7 @@ local PLACEMENTS: { Placement } = {
 		model = "world_harpy_rocks_01",
 		map = "frostpeak",
 		role = "camp",
-		at = { x = -434, z = 502 }, -- south of the Harpy Tarn, where the spire forest opens
+		at = { x = -434, z = 498 }, -- south of the Harpy Tarn, where the spire forest opens
 		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
 		ground = { samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } }, sink = 0.3 },
 		-- the plaza at the foot levelled
@@ -705,7 +705,7 @@ local PLACEMENTS: { Placement } = {
 			plaza = { { -7.5, -37.4, 18.5 } },
 			gate = { 0, -58 },
 			door = { 0, -70 },
-			elite = { x = 25, y = -35, r = 14.3, variant = "elite" },
+			elite = { x = 25, y = -35, r = 14, variant = "elite" },
 		},
 	},
 	{
@@ -994,7 +994,7 @@ table.insert(PLACEMENTS, {
 		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = 0, rIn = 56, rOut = 70, h = 0, material = "Snow" } },
+	pads = { { x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" } },
 	clear = 80,
 	persistent = false,
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
@@ -1002,7 +1002,7 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_tundra",
 		kind = "iceMammoth",
-		plaza = { { 1, -10, 12 } }, -- between the great skull's tusks
+		plaza = { { 0.4, -10.6, 12 } }, -- between the great skull's tusks
 		gate = { 5, -50 }, -- (past the calf's skull in the gate's middle)
 		door = { 5, -66 },
 		elite = { x = 25, y = 17, r = 10.5, variant = "elite2" },
@@ -1727,7 +1727,7 @@ table.insert(PLACEMENTS, {
 	at = { x = -166, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
 	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
 	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
-	pads = { { x = 0, y = -30, rIn = 58, rOut = 72, h = 0, material = "Snow" } },
+	pads = { { x = 0, y = -30, rIn = 58, rOut = 70, h = 0, material = "Snow" } },
 	clear = 92,
 	persistent = false,
 	replacesBuilds = { "yetiDen" }, -- Logic/FrostpeakGen/Slopes
@@ -1737,7 +1737,7 @@ table.insert(PLACEMENTS, {
 		kind = "yeti",
 		plaza = { { 5, -35, 18.2 } },
 		gate = { -50, -44 },
-		door = { -76, -46 },
+		door = { -72, -46 },
 		elite = { x = -27, y = -41, r = 13.8, variant = "elite" },
 	},
 })
@@ -1792,14 +1792,15 @@ table.insert(PLACEMENTS, {
 	id = "crystal_heart",
 	-- 2026-12-23 (owner: no room in the places): the open ice before the cave large enough for the elementals and, on its
 	-- other side, an Elite
-	scale = 1.24,
+	scale = 1.28,
 	model = "world_crystal_heart_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = 303, z = 638 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
+	at = { x = 306, z = 638 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
 	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
 	ground = { y = 22 }, -- the lake's ice (Data/Terrain/frostpeak ICE_Y)
-	pads = {},
+	-- (the shore cut back round the ice blocks of its south-east corner)
+	pads = { { x = -55, y = 48, rIn = 8, rOut = 14, h = 0, material = "Snow" } },
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "crystals" }, -- (the three small ones by the shore find no room in the circle any more)
@@ -1807,10 +1808,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_lake",
 		kind = "iceElemental",
-		plaza = { { 13, -36, 19.5 } },
+		plaza = { { 11.6, -36.7, 18.8 } },
 		gate = { 0, -60 },
-		door = { 0, -72 },
-		elite = { x = -22, y = -40, r = 14.7, variant = "elite" },
+		door = { 0, -67 },
+		elite = { x = -22, y = -40, r = 14.4, variant = "elite" },
 	},
 })
 -- (end krysztaly-jeziora)

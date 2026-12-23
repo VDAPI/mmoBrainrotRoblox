@@ -1815,7 +1815,7 @@ describe(
 		it("keep the camp groups' plazas at WPISY's open ground", function()
 			-- the graveyard's snow between the great skull's tusks (2026-12-23, twice the size: the field inside the gate,
 			-- -5, -30, holds a circle of 8 at most), the tombs' forecourt, the forge's courtyard
-			for id, q in { mammoth_graveyard = { 1, -10 }, desert_tombs = { 0, 0 }, lava_forge = { 0, -12 } } do
+			for id, q in { mammoth_graveyard = { 0.4, -10.6 }, desert_tombs = { 0, 0 }, lava_forge = { 0, -12 } } do
 				local entry = byId[id]
 				local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
 				local x, z = WorldModels.artPoint(entry.place, q[1], q[2])

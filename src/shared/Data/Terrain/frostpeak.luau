@@ -64,10 +64,10 @@ local flats: { Types.Flat } = {
 	site("yetiBoulders", 12, 10),
 	site("climbersCamp", 14, 10),
 	-- 2026-12-23: the ground under the enlarged Harpies' Rocks, out of the slope east of them and off the tarn's shore
-	{ x = -420, z = 498, r = 88, blend = 22, y = 1.7 },
+	{ x = -420, z = 494, r = 88, blend = 22, y = 1.7 },
 	site("thrones", 28, 18),
 	site("boulderField", 16, 16),
-	site("mammothGraveyard", 138, 16), -- R11: the whole model (Data/WorldModels mammoth_graveyard)
+	site("mammothGraveyard", 150, 12), -- R11: the whole model (Data/WorldModels mammoth_graveyard)
 	site("huntingCamp", 26, 16),
 	site("sanctuary", 30, 8),
 	site("offeringAltars", 18, 8),
@@ -343,7 +343,7 @@ local shape: Types.Shape = {
 			},
 		},
 		-- the lake's steep shore on the way to the Crystal Heart (Data/WorldModels crystal_heart)
-		{ w = 12, pts = { { 303, 504 }, { 303, 514, 29.3 }, { 303, 552, 22 }, { 303, 560, 22 } } },
+		{ w = 12, pts = { { 306, 504 }, { 306, 514, 29.3 }, { 306, 552, 22 }, { 306, 560, 22 } } },
 	},
 	crossings = {},
 	themes = {

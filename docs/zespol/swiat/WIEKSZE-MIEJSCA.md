@@ -83,3 +83,16 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 
 Pomiar dotyczy środka ciała, więc wolne miejsce jest o ok. 0,9 studa większe. W drugim kole stoi Elita (Czarny
 Niedźwiedź). W Niedźwiedzim Jarze nie ma kryjówki Elity II, więc nic się nie przenosiło.
+
+## Lodowe Szczyty (2026-12-23)
+
+| miejsce | skala | koła przed | koła po (plac / elita) | elita |
+| --- | --- | --- | --- | --- |
+| `mammoth_graveyard` | 2,0 | 16 / 14, plac 4 | 25 / 22 | Elita II, kryjówka `frostpeak_tuskcamp` |
+| `ice_wolf_valley` | 1,5 | 18 / 14 | 26 / 20 | Elita II, kryjówka `frostpeak_frozencamp` |
+| `yeti_caves` | 1,32 | 20 / 13 | 25 / 18 | Elita |
+| `crystal_heart` | 1,28 | 21 / 15 | 26 / 19 | Elita |
+| `harpy_rocks` | 1,3 | 21 / 18 | 25 / 19 | Elita |
+
+Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II ma tam 9 studów (7 dla środka
+ciała): między prawym kłem a czaszką mamuta. Więcej wymagałoby skali ponad 2.

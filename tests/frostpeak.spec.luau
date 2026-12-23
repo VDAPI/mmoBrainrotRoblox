@@ -1025,7 +1025,7 @@ describe("Frost Peaks: story places (S105)", function()
 		-- groups 3734 / -530 before)
 		-- (2026-12-23, bigger places: the Yeti Caves 1.32 times the size, an Elite in them, their road spur off the walls: nodes -5610 / 3024,
 		-- groups 3680 / -628 before)
-		-- (2026-12-23, bigger places: the Crystal Heart 1.24 times the size, an Elite on its ice: nodes -5610 / 3024,
+		-- (2026-12-23, bigger places: the Crystal Heart 1.28 times the size, an Elite on its ice: nodes -5610 / 3024,
 		-- groups 3680 / -628 before)
 		-- (2026-12-23, bigger places: the Harpies' Rocks 1.3 times the size, an Elite on their plaza, a flat under them: nodes -5610 / 3024,
 		-- groups 3414 / -649 before)
