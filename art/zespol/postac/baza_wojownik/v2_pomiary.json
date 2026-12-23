@@ -1,0 +1,94 @@
+{
+  "rzecz": "postac.baza_wojownik",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Przeszywanica": 2676,
+    "L2_Spodnie": 528,
+    "L3_Napiersnik": 1072,
+    "L3_Naramiennik": 1022,
+    "L4_Pas": 903,
+    "L5_Karwasze": 880,
+    "L5_Peleryna": 1844,
+    "L6_Buty": 1066
+  },
+  "trojkaty_razem": 9991,
+  "limity": {
+    "stroj": 12000,
+    "cel": "9000-10000",
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Przeszywanica": "przeszywanica pikowana w pionowe kanaly do pol uda (rozciecie z przodu i z tylu), rekawy, stojka, brzeg lnianej koszuli",
+    "L2_Spodnie": "welniane spodnie z latami na kolanach",
+    "L3_Napiersnik": "prosty napiersnik (walcowany brzeg, nity, wgniecenie), folga, paski na krzyz na plecach z klamrami",
+    "L3_Naramiennik": "duzy naramiennik na prawym barku (slady mlotka), folgi do lokcia, pasek",
+    "L4_Pas": "szeroki pas z klamra i jezykiem, kolko na bron, sakwa, buklak",
+    "L5_Karwasze": "skorzane karwasze ze sznurowaniem i klamerkami, owinieta prawa dlon",
+    "L5_Peleryna": "czerwona peleryna na lewym barku z lata i pasem przy rabku, walek przy szyi, kuta klamra, zeton rekruta",
+    "L6_Buty": "buty z wywinieta cholewa, pasek z klamra, okute noski"
+  },
+  "materialy": {
+    "pikowany len (przeszywanica)": "#968E7D",
+    "welna czerwona (peleryna)": "#87332E",
+    "stal": "#8C9298",
+    "skora": "#5A3F2A",
+    "welna spodni": "#45413F",
+    "kute zelazo i mosiezny zeton": "#5C6066"
+  },
+  "akcesoria": [
+    "kuta klamra",
+    "zeton rekruta",
+    "kolko na bron",
+    "sakwa",
+    "buklak",
+    "karwasze (2)",
+    "owinieta dlon",
+    "paski napiersnika z klamrami",
+    "lata na pelerynie, polach i kolanach",
+    "okute noski butow"
+  ],
+  "neon_poza_warstwami": [],
+  "pointlight": "brak",
+  "kosci_peleryny": [
+    "Cape1",
+    "Cape2"
+  ],
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "wykorzystanie_atlasu": 0.804
+  },
+  "gestosc_px_na_stud": 112.3,
+  "szerokosci_studs": {
+    "barki": 3.02,
+    "talia": 2.669,
+    "dol": 1.349
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele (3 promienie, glebiej niz 0.012), rest / walk / run",
+    "rest": 5,
+    "walk": 8,
+    "run": 9,
+    "elementy": {
+      "rest:gam_collar>UpperTorso": 2,
+      "walk:gam_collar>UpperTorso": 2,
+      "walk:trousers_Left>LowerTorso": 2,
+      "run:gam_collar>UpperTorso": 2,
+      "run:trousers_Left>LowerTorso": 2,
+      "run:trousers_Right>LowerTorso": 2,
+      "rest:trousers_seat>LowerTorso": 1,
+      "rest:trousers_Left>LowerTorso": 1,
+      "rest:trousers_Right>LowerTorso": 1,
+      "walk:trousers_seat>LowerTorso": 1,
+      "walk:trousers_Left>RightUpperLeg": 1,
+      "walk:trousers_Right>LowerTorso": 1,
+      "walk:trousers_Right>LeftUpperLeg": 1,
+      "run:trousers_seat>LowerTorso": 1,
+      "run:trousers_Left>RightUpperLeg": 1,
+      "run:trousers_Right>LeftUpperLeg": 1
+    }
+  }
+}
