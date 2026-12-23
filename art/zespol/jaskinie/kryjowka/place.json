@@ -1,0 +1,1500 @@
+[
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_gate_01.glb",
+"p": [
+-213.2,
+0,
+-13.5
+],
+"rot": -69.7,
+"s": 1,
+"lights": [
+{
+"p": [
+-9.8,
+-5,
+13.6
+],
+"c": "#FFB066",
+"range": 32,
+"b": 1.6
+},
+{
+"p": [
+13,
+-6,
+9
+],
+"c": "#FFB066",
+"range": 30,
+"b": 1.5
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_bell_01.glb",
+"p": [
+-223.0,
+0,
+20.9
+],
+"rot": -108.0,
+"s": 1,
+"lights": [
+{
+"p": [
+4,
+0,
+6.4
+],
+"c": "#FFB066",
+"range": 26,
+"b": 1.3
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_01.glb",
+"p": [
+-251.2,
+0.5,
+41.0
+],
+"rot": 178.0,
+"s": 1.15
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_02.glb",
+"p": [
+-255.0,
+1.0,
+-37.6
+],
+"rot": 18.0,
+"s": 1.15,
+"lights": [
+{
+"p": [
+4.1,
+-3.4,
+7
+],
+"c": "#FFB066",
+"range": 26,
+"b": 1.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_garland_01.glb",
+"p": [
+-236.6,
+0,
+-4.8
+],
+"rot": -70.0,
+"s": [
+0.9,
+1,
+1
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-196.6,
+3.7,
+14.2
+],
+"rot": -105.0,
+"s": 0.8
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
+"p": [
+-226.7,
+4.2,
+43.3
+],
+"rot": -152.0,
+"s": 0.75
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
+"p": [
+-286.1,
+0.6,
+21.0
+],
+"rot": 120.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-274.2,
+3.7,
+-45.9
+],
+"rot": 28.0,
+"s": 0.8
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
+"p": [
+-233.7,
+1.8,
+-49.5
+],
+"rot": -18.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
+"p": [
+-273.8,
+1.0,
+30.7
+],
+"rot": 142.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+-229.8,
+26.9,
+16.7
+],
+"rot": -90.0,
+"s": [
+0.8,
+0.8,
+0.496
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
+"p": [
+-264.8,
+26.9,
+26.0
+],
+"rot": 270.0,
+"s": [
+0.8,
+0.8,
+0.496
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+-234.2,
+26.9,
+-9.0
+],
+"rot": 270.0,
+"s": [
+0.8,
+0.8,
+0.496
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_rubble_01.glb",
+"p": [
+-265.3,
+0,
+9.0
+],
+"rot": 140.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_dock_01.glb",
+"p": [
+-153.7,
+0,
+-82.2
+],
+"rot": 48.0,
+"s": 1,
+"lights": [
+{
+"p": [
+-8.0,
+-1,
+7.2
+],
+"c": "#FFB066",
+"range": 40,
+"b": 2.4
+},
+{
+"p": [
+-9.4,
+30,
+8
+],
+"c": "#FFB066",
+"range": 40,
+"b": 2.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_boat_01.glb",
+"p": [
+-164.1,
+-1.7,
+-98.2
+],
+"rot": -36.0,
+"s": 1,
+"lights": [
+{
+"p": [
+3.5,
+-4,
+9
+],
+"c": "#FFB066",
+"range": 40,
+"b": 2.4
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_crane_01.glb",
+"p": [
+-143.3,
+0.4,
+-102.9
+],
+"rot": 42.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_rack_01.glb",
+"p": [
+-103.6,
+-0.4,
+4.3
+],
+"rot": -166.0,
+"s": 0.92,
+"lights": [
+{
+"p": [
+-7.5,
+-5.5,
+12
+],
+"c": "#FFB066",
+"range": 34,
+"b": 1.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_01.glb",
+"p": [
+-147.1,
+-0.7,
+-4.3
+],
+"rot": 146.0,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_02.glb",
+"p": [
+-77.6,
+-0.2,
+-84.5
+],
+"rot": -48.0,
+"s": 1.0,
+"lights": [
+{
+"p": [
+4.1,
+-3.4,
+7
+],
+"c": "#FFB066",
+"range": 28,
+"b": 1.3
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_01.glb",
+"p": [
+-66.0,
+3.0,
+-36.3
+],
+"rot": -104.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_hang_01.glb",
+"p": [
+-119.4,
+0,
+-35.2
+],
+"rot": 170.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_garland_01.glb",
+"p": [
+-124.5,
+0,
+-69.7
+],
+"rot": 20.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_garland_01.glb",
+"p": [
+-110.9,
+0,
+-38.6
+],
+"rot": -136.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"p": [
+-162.9,
+4.2,
+-10.5
+],
+"rot": 130.0,
+"s": 0.75
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"p": [
+-88.9,
+0,
+-97.5
+],
+"rot": -30.0,
+"s": 0.8
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"p": [
+-70.5,
+5.2,
+-80.3
+],
+"rot": -56.0,
+"s": 0.7
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
+"p": [
+-58.7,
+5.2,
+-27.8
+],
+"rot": -110.0,
+"s": 0.72
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-134.9,
+5.1,
+13.5
+],
+"rot": 164.0,
+"s": 0.85
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
+"p": [
+-139.5,
+-1.0,
+-111.0
+],
+"rot": 20.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-191.3,
+2.0,
+-83.7
+],
+"rot": 65.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"p": [
+-156.9,
+0.7,
+-127.4
+],
+"rot": 27.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
+"p": [
+-188.1,
+-1,
+-69.4
+],
+"rot": 74.0,
+"s": 1.2
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+-79.4,
+23.2,
+-35.3
+],
+"rot": -90.0,
+"s": [
+0.7,
+0.7,
+0.434
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
+"p": [
+-171.9,
+30.0,
+-98.5
+],
+"rot": 270.0,
+"s": [
+0.7,
+0.7,
+0.434
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+-152.6,
+22.7,
+-94.7
+],
+"rot": 270.0,
+"s": [
+0.7,
+0.7,
+0.434
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_rubble_01.glb",
+"p": [
+-148.9,
+0,
+-60.7
+],
+"rot": 160.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_gallery_01.glb",
+"p": [
+74.9,
+0,
+73.9
+],
+"rot": -112.0,
+"s": 1,
+"lights": [
+{
+"p": [
+-1,
+-10,
+13
+],
+"c": "#FFB066",
+"range": 40,
+"b": 3.4
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_gallery_01.glb",
+"p": [
+-51.3,
+0,
+60.6
+],
+"rot": 100.0,
+"s": 1,
+"lights": [
+{
+"p": [
+-2,
+-9,
+8
+],
+"c": "#FFB066",
+"range": 40,
+"b": 2.8
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_gallery_02.glb",
+"p": [
+34.1,
+0,
+111.9
+],
+"rot": -162.0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-8,
+10
+],
+"c": "#FFB066",
+"range": 40,
+"b": 2.8
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_gallery_02.glb",
+"p": [
+-0.1,
+0,
+-15.4
+],
+"rot": 12.0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-9,
+10
+],
+"c": "#FFB066",
+"range": 40,
+"b": 2.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_bridge_01.glb",
+"p": [
+13.7,
+0,
+49.2
+],
+"rot": -112.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_bridge_01.glb",
+"p": [
+13.7,
+0,
+49.2
+],
+"rot": -162.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_bridge_01.glb",
+"p": [
+13.7,
+0,
+49.2
+],
+"rot": 100.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_bridge_01.glb",
+"p": [
+13.7,
+0,
+49.2
+],
+"rot": 12.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_hub_01.glb",
+"p": [
+13.7,
+0,
+49.2
+],
+"rot": -112.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_moon_01.glb",
+"p": [
+-6.8,
+0,
+97.2
+],
+"rot": 0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+0,
+26
+],
+"c": "#A9C4FF",
+"range": 40,
+"b": 2.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_bar_01.glb",
+"p": [
+71.8,
+0.2,
+85.5
+],
+"rot": -122.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_table_01.glb",
+"p": [
+78.2,
+-0.3,
+60.5
+],
+"rot": -100.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_loot_01.glb",
+"p": [
+-49.8,
+-0.2,
+67.3
+],
+"rot": 106.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_table_01.glb",
+"p": [
+-51.3,
+0,
+51.4
+],
+"rot": 272.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_floor_01.glb",
+"p": [
+13.7,
+0,
+49.2
+],
+"rot": -37,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_01.glb",
+"p": [
+20.4,
+0.2,
+112.8
+],
+"rot": -174.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_02.glb",
+"p": [
+-6.4,
+-0.1,
+-12.7
+],
+"rot": 18.0,
+"s": 1.05
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_01.glb",
+"p": [
+77.4,
+-0.7,
+32.1
+],
+"rot": -75.0,
+"s": 1.2
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_02.glb",
+"p": [
+-30.5,
+0.6,
+93.3
+],
+"rot": 135.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+85.1,
+3.0,
+20.3
+],
+"rot": -68.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"p": [
+-2.0,
+6.1,
+137.8
+],
+"rot": 170.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"p": [
+-45.4,
+6.4,
+95.3
+],
+"rot": 128.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
+"p": [
+-45.2,
+4.4,
+83.2
+],
+"rot": 120.0,
+"s": 0.85
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"p": [
+-38.5,
+5.1,
+-25.4
+],
+"rot": 35.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
+"p": [
+52.7,
+5.5,
+-27.5
+],
+"rot": -27.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_spikes_01.glb",
+"p": [
+-16.7,
+0.4,
+124.3
+],
+"rot": 158.0,
+"s": 1.3
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+52.0,
+31.9,
+81.3
+],
+"rot": -90.0,
+"s": [
+0.9,
+0.9,
+0.558
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
+"p": [
+38.7,
+34.2,
+5.9
+],
+"rot": 270.0,
+"s": [
+0.9,
+0.9,
+0.558
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+-31.4,
+32.9,
+32.7
+],
+"rot": 270.0,
+"s": [
+0.9,
+0.9,
+0.558
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
+"p": [
+43.2,
+36.4,
+54.4
+],
+"rot": -90.0,
+"s": [
+0.9,
+0.9,
+0.558
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_rubble_01.glb",
+"p": [
+-4.3,
+0,
+91.5
+],
+"rot": 157.0,
+"s": [
+1.3,
+1.3,
+0.7
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_throne_01.glb",
+"p": [
+222.0,
+0,
+-80.3
+],
+"rot": -105.0,
+"s": [
+1.3,
+1.2,
+1.22
+],
+"lights": [
+{
+"p": [
+0,
+-3,
+11
+],
+"c": "#FFB066",
+"range": 40,
+"b": 3.0
+},
+{
+"p": [
+7,
+3,
+6
+],
+"c": "#FF9A4A",
+"range": 30,
+"b": 2.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_chandelier_01.glb",
+"p": [
+158.7,
+0,
+-92.7
+],
+"rot": 0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+0,
+13
+],
+"c": "#FFB066",
+"range": 40,
+"b": 2.0
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_mapwall_01.glb",
+"p": [
+197.6,
+1.2,
+-45.2
+],
+"rot": -152.0,
+"s": 1,
+"lights": [
+{
+"p": [
+-9,
+-4,
+9
+],
+"c": "#FFB066",
+"range": 28,
+"b": 1.4
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_loot_01.glb",
+"p": [
+216.2,
+0.4,
+-122.6
+],
+"rot": -57.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_banners_01.glb",
+"p": [
+209.4,
+0,
+-58.6
+],
+"rot": -133.0,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_banners_01.glb",
+"p": [
+222.1,
+0,
+-104.4
+],
+"rot": -78.0,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_banners_01.glb",
+"p": [
+122.6,
+0,
+-110.7
+],
+"rot": 71.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_bar_01.glb",
+"p": [
+135.6,
+0.3,
+-133.9
+],
+"rot": 42.0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-6,
+9
+],
+"c": "#FFB066",
+"range": 36,
+"b": 2.0
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_banners_01.glb",
+"p": [
+78.6,
+0,
+22.9
+],
+"rot": -68.0,
+"s": 1.35
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_banners_01.glb",
+"p": [
+-36.1,
+0,
+90.9
+],
+"rot": 130.0,
+"s": 1.2
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_loot_01.glb",
+"p": [
+189.2,
+2.4,
+-141.7
+],
+"rot": -20.0,
+"s": 0.95
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_runner_01.glb",
+"p": [
+195.9,
+0,
+-87.3
+],
+"rot": -105.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_rug_01.glb",
+"p": [
+186.8,
+0,
+-65.5
+],
+"rot": -144.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_rug_01.glb",
+"p": [
+195.5,
+0,
+-115.2
+],
+"rot": -68.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_01.glb",
+"p": [
+171.7,
+1.2,
+-43.2
+],
+"rot": -180.0,
+"s": 0.95
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_cargo_02.glb",
+"p": [
+155.4,
+0.6,
+-144.1
+],
+"rot": 18.0,
+"s": 0.95
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
+"p": [
+252.3,
+5.2,
+-47.2
+],
+"rot": -120.0,
+"s": 0.7
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+209.9,
+4.4,
+-131.9
+],
+"rot": -45.0,
+"s": 0.8
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+120.1,
+3.8,
+-117.8
+],
+"rot": 65.0,
+"s": 0.75
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"p": [
+162.2,
+5.4,
+-39.6
+],
+"rot": 170.0,
+"s": 0.7
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+204.6,
+22.3,
+-74.7
+],
+"rot": -90.0,
+"s": [
+0.65,
+0.65,
+0.403
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
+"p": [
+165.5,
+24.3,
+-129.2
+],
+"rot": 270.0,
+"s": [
+0.65,
+0.65,
+0.403
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+202.4,
+22.8,
+-119.5
+],
+"rot": 270.0,
+"s": [
+0.65,
+0.65,
+0.403
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_stable_01.glb",
+"p": [
+-109.1,
+0.2,
+-269.4
+],
+"rot": 0.0,
+"s": [
+1.05,
+1,
+1.2
+],
+"lights": [
+{
+"p": [
+-17,
+-7,
+9.4
+],
+"c": "#FFB066",
+"range": 36,
+"b": 1.9
+},
+{
+"p": [
+6,
+-7,
+9.4
+],
+"c": "#FFB066",
+"range": 36,
+"b": 1.9
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_fence_01.glb",
+"p": [
+-72.3,
+0.2,
+-249.2
+],
+"rot": -45.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_fence_01.glb",
+"p": [
+-160.3,
+2.0,
+-226.1
+],
+"rot": 75.0,
+"s": 0.85
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_fence_01.glb",
+"p": [
+-75.0,
+1.4,
+-171.8
+],
+"rot": -140.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_stand_01.glb",
+"p": [
+-151.2,
+-0.5,
+-177.1
+],
+"rot": 130.0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-8,
+9
+],
+"c": "#FFB066",
+"range": 38,
+"b": 1.9
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_stand_01.glb",
+"p": [
+-56.1,
+5.6,
+-230.6
+],
+"rot": -71.0,
+"s": 0.92,
+"lights": [
+{
+"p": [
+0,
+-8,
+9
+],
+"c": "#FFB066",
+"range": 38,
+"b": 1.9
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_hay_01.glb",
+"p": [
+-84.5,
+0.8,
+-162.1
+],
+"rot": -134.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_garland_01.glb",
+"p": [
+-100.1,
+0,
+-228.0
+],
+"rot": -30.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_garland_01.glb",
+"p": [
+-109.1,
+0,
+-196.4
+],
+"rot": -170.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
+"p": [
+-73.1,
+4.3,
+-274.8
+],
+"rot": -30.0,
+"s": 0.75
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"p": [
+-140.6,
+4.9,
+-267.0
+],
+"rot": 30.0,
+"s": 0.75
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-164.8,
+4.8,
+-200.6
+],
+"rot": 102.0,
+"s": 0.75
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",
+"p": [
+-65.2,
+5.9,
+-168.6
+],
+"rot": -135.0,
+"s": 0.8
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-53.6,
+6.5,
+-204.6
+],
+"rot": -98.0,
+"s": 0.7
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+-78.4,
+24.1,
+-186.7
+],
+"rot": -90.0,
+"s": [
+0.7,
+0.7,
+0.434
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_02.glb",
+"p": [
+-109.1,
+24.8,
+-250.4
+],
+"rot": 270.0,
+"s": [
+0.7,
+0.7,
+0.434
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
+"p": [
+-74.4,
+23.8,
+-232.4
+],
+"rot": 270.0,
+"s": [
+0.7,
+0.7,
+0.434
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_stable_01.glb",
+"p": [
+-148.0,
+0.2,
+-252.7
+],
+"rot": 44.0,
+"s": [
+0.9,
+1,
+1.1
+],
+"lights": [
+{
+"p": [
+-17,
+-7,
+9.4
+],
+"c": "#FFB066",
+"range": 36,
+"b": 1.9
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kryjowka/cave_smugglers_frame_01.glb",
+"p": [
+-52.9,
+0,
+-60.2
+],
+"rot": -81.2,
+"s": [
+1.08,
+1,
+1.12
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_arch_01.glb",
+"p": [
+-51.4,
+0,
+0.2
+],
+"rot": -126.9,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_arch_01.glb",
+"p": [
+111.3,
+0,
+-84.4
+],
+"rot": -81.2,
+"s": 1
+}
+]

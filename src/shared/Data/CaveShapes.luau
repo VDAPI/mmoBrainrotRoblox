@@ -316,7 +316,7 @@ byMap.meadows_hideout = {
 		room({ role = "entrance", decor = "smugglers", flat = true }),
 		room({ role = "landing", decor = "smugglers" }),
 		room({ role = "council", decor = "smugglers", h = 32 }),
-		room({ role = "chief", decor = "smugglers" }),
+		room({ role = "chief", decor = "smugglers", floor = "Slate" }),
 		room({ role = "pen", decor = "pen", floor = "Mud" }),
 	},
 	features = {
@@ -329,10 +329,29 @@ byMap.meadows_hideout = {
 			drop = 0.6,
 			depth = 2.5,
 		},
+		-- R01: the stream widens into the harbour basin in a bay of the landing's north-west wall (the jetty and the boat)
+		{ kind = "niche", x = -128, z = -76, r = 22, h = 24 },
+		{ kind = "pool", x = -125, z = -71, r = 14, level = -1.2, depth = 4, ragged = 3 },
+		-- R01: the chief's alcove behind the east wall (his canopy and bed)
+		{ kind = "niche", x = 169, z = -58, r = 17, h = 24 },
+		-- R01: trodden mud between the rooms and bare slate in the halls, so the floors are not one colour
+		{ kind = "paint", points = { 10, 36, 34, 58 }, width = 34, material = "Slate" },
+		{ kind = "paint", points = { -100, -40, -74, -30 }, width = 26, material = "Slate" },
+		{
+			kind = "paint",
+			points = { -210, 0, -160, -14, -122, -22, -86, -34, -50, -10, -16, 14, 10, 36 },
+			width = 8,
+			material = "Mud",
+		},
+		{ kind = "paint", points = { -86, -36, -84, -96, -82, -130 }, width = 8, material = "Mud" },
+		{ kind = "paint", points = { 10, 36, 44, 6, 62, -14 }, width = 8, material = "Mud" },
 		-- the sinkhole over the council hall, the lookout terrace by the north wall
 		{ kind = "skyhole", x = -5, z = 72, r = 12 },
 		{ kind = "terrace", x = 24, z = -14, r = 13, dy = 6, blend = 7 },
-		{ kind = "stalactites", x = -86, z = -36, r = 50, spacing = 11, length = 4 },
+		{ kind = "stalactites", x = -86, z = -36, r = 50, spacing = 11, length = 5 },
+		{ kind = "stalactites", x = 10, z = 36, r = 66, spacing = 10, length = 6 },
+		{ kind = "stalactites", x = 127, z = -69, r = 56, spacing = 10, length = 4 },
+		{ kind = "stalactites", x = -81, z = -157, r = 58, spacing = 11, length = 4 },
 	},
 }
 
