@@ -18258,3 +18258,13 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 ## 2026-12-23 sklep za Odłamki: przegląd i drobne poprawki
 - `Data/Products` (`stone_return_perm`, `stone_map_perm`), `Logic/Premium` (`backpack`), `PremiumShopService`,
   `PremiumShop/Items`, teksty PL/EN, `cos.cat.travel` na wiki, tańsze paczki złota. Testy: `premium.spec`, `paywall.spec`. Bez Studio.
+
+## 2026-12-23 dźwięki: przejścia w jaskiniach i przegląd
+- Przyczyny: zestaw pętli zmieniał się w jednym punkcie (granica sali), źródła dźwięku stały w starych miejscach sprzed
+  powiększenia jaskiń (S134h, część w skale), ta sama pętla grała w 2-3 kopiach nie w takt, a tween głośności kończył się,
+  zanim plik się wczytał (dźwięk wpadał od razu głośno).
+- Nowe: `Logic/CaveAmbience`, `Logic/SoundMix`, `client/Util/SoundFader`, test `caveambience.spec`. Zmienione:
+  `AmbienceController`, `MusicController` (każdy utwór ma własny `Sound`, bez ucinania przy szybkiej zmianie),
+  `BossGateController` (serce bramy), `Data/Ambience.BEATS`.
+- Nieme umiejętności pożyczają plik (`Sfx.FALLBACK`): naciąg Celnego Strzału i Strzału w Serce, Anioł Stróż (wezwanie i
+  ratunek), Serce Feniksa. Bez Studio: nieodsłuchane w grze.

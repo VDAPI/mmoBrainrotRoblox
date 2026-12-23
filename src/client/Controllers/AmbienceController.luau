@@ -4,7 +4,10 @@
 --     Ambience.BLEND seconds and goes to WorldController.SetModulation, which applies it on top of the map's light
 --     and the day and night cycle (never replacing them),
 --   * sound: the area's day or night loops (night from Logic/DayCycle on maps with the cycle), at most
---     Ambience.MAX_LOOPS at a time, crossfaded; positional loops of the map (waterfall, fires, drums) as 3D sounds.
+--     Ambience.MAX_LOOPS of a mood at a time, crossfaded (Util/SoundFader: a fade waits for its file, a loop that comes
+--     back goes on where it was); positional loops of the map (waterfall, fires, drums) as 3D sounds.
+--     In a cave (2026-12-23, Logic/CaveAmbience) the rooms blend by the distance to their walls over the cave's own
+--     bed, which never stops; a cave's walk-in passage on a region map fades into that bed before the portal.
 --     All through the "VaelthornAmbientGroup" SoundGroup (the "Ambience" option). Entries without an id are skipped.
 -- Open world (S1 prototype, Data/WorldLayout): on a walked way (WorldController.WayBlend) the moods of the way's two
 -- maps blend by its weight, and so do their loops (each side's loops at its share of the volume); the positional loops
@@ -16,11 +19,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Ambience = require(ReplicatedStorage.Shared.Data.Ambience)
 local AreaState = require(script.Parent.Parent.UI.AreaState)
+local CaveAmbience = require(ReplicatedStorage.Shared.Logic.CaveAmbience)
 local CaveTerrain = require(ReplicatedStorage.Shared.Logic.CaveTerrain)
 local CitySeasonState = require(script.Parent.Parent.UI.CitySeasonState)
 local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
@@ -30,6 +33,8 @@ local LightBlend = require(ReplicatedStorage.Shared.Logic.LightBlend)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
+local SoundFader = require(script.Parent.Parent.Util.SoundFader)
+local SoundMix = require(ReplicatedStorage.Shared.Logic.SoundMix)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 
@@ -42,8 +47,8 @@ local WorldController: any
 local SettingsController: any
 
 local FADE = 1.6
-local WAY_FADE = 0.6 -- loops follow a way's weight in shorter steps
-local WAY_STEPS = 20 -- the weight is heard in 1/20 steps (a new loop set per step)
+local WALK_FADE = 0.4 -- loops follow the walk (a way's weight, a cave's rooms) in shorter steps
+local KEEP = 45 -- seconds a silent loop is kept, paused
 local WHITE = Color3.new(1, 1, 1)
 
 type Mod = {
@@ -126,101 +131,105 @@ local group: SoundGroup
 
 -- Loops ----------------------------------------------------------------------------------------------------------
 
-type Loop = { sound: Sound, entry: Ambience.Sound, wanted: boolean }
-local loops: { [string]: Loop } = {} -- by sound id
+local loops: { [string]: SoundFader.Fader } = {} -- by sound id
 
--- A loop to play and its volume (the entry's own, or its share on a way).
-type Want = { entry: Ambience.Sound, volume: number }
+local function loopOf(id: string): SoundFader.Fader
+	local existing = loops[id]
+	if existing then
+		return existing
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "Ambience"
+	sound.SoundId = id
+	sound.SoundGroup = group
+	sound.Parent = SoundService
+	local made = SoundFader.new(sound, true)
+	loops[id] = made
+	return made
+end
 
-local function wants(entries: { Ambience.Sound }, scale: number, into: { [string]: Want })
-	local n = 0
-	local seen: { [string]: boolean } = {}
-	for _, entry in entries do
-		if entry.id ~= "" and not seen[entry.id] and n < Ambience.MAX_LOOPS then
-			seen[entry.id] = true
-			n += 1
-			local have = into[entry.id]
-			if have then
-				have.volume = math.max(have.volume, entry.volume * scale)
-			else
-				into[entry.id] = { entry = entry, volume = entry.volume * scale }
+-- The loops of a mood by day or night, as a scene of Logic/SoundMix.
+local function scene(mood: Ambience.Mood?, night: boolean, weight: number): SoundMix.Scene
+	local parts: { SoundMix.Part } = {}
+	if mood and weight > 0 then
+		local entries: { Ambience.Sound } = if night then mood.sounds.night else mood.sounds.day
+		for _, entry in entries do
+			if entry.id ~= "" and #parts < Ambience.MAX_LOOPS then
+				table.insert(parts, { id = entry.id, volume = entry.volume })
 			end
 		end
 	end
+	return { weight = weight, parts = parts }
 end
 
-local function setLoops(wanted: { [string]: Want }, fade: number)
+local function setLoops(wanted: { [string]: number }, fade: number)
 	for id, loop in loops do
-		if not wanted[id] and loop.wanted then
-			loop.wanted = false
-			local tween = TweenService:Create(loop.sound, TweenInfo.new(fade), { Volume = 0 })
-			tween.Completed:Connect(function()
-				if not loop.wanted then
-					loop.sound:Destroy()
-					if loops[id] == loop then
-						loops[id] = nil
-					end
-				end
-			end)
-			tween:Play()
+		if not wanted[id] then
+			SoundFader.to(loop, 0, fade)
 		end
 	end
-	for id, want in wanted do
-		local entry = want.entry
-		local loop = loops[id]
-		if not loop then
-			local sound = Instance.new("Sound")
-			sound.Name = "Ambience"
-			sound.SoundId = id
-			sound.Looped = true
-			sound.Volume = 0
-			sound.SoundGroup = group
-			sound.Parent = SoundService
-			sound:Play()
-			loop = { sound = sound, entry = entry, wanted = true }
-			loops[id] = loop
-		end
-		assert(loop, "loop")
-		loop.wanted = true
-		TweenService:Create(loop.sound, TweenInfo.new(fade), { Volume = want.volume }):Play()
+	for id, volume in wanted do
+		SoundFader.to(loopOf(id), volume, fade)
 	end
 end
 
 -- Positional loops of the current map.
+type PointLoop = { id: string, fader: SoundFader.Fader, night: boolean?, volume: number, spot: CaveAmbience.Spot? }
 local pointMap: string? = nil
 local pointFolder: Folder? = nil
-local pointSounds: { { sound: Sound, night: boolean?, volume: number } } = {}
+local pointSounds: { PointLoop } = {}
+
+local function buildPoint(folder: Folder, map: any, spot: CaveAmbience.Spot, inCave: boolean)
+	local holder = Instance.new("Part")
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.CanTouch = false
+	holder.Transparency = 1
+	holder.Size = Vector3.one
+	-- S48: over the floor of a cave on the engine (or the point's own y)
+	local floor = MapTerrain.height(map.id, spot.x, spot.z) or 0
+	holder.Position = Vector3.new(map.offset.x + spot.x, map.offset.y + (spot.y or floor + 6), map.offset.z + spot.z)
+	holder.Parent = folder
+	local sound = Instance.new("Sound")
+	sound.SoundId = spot.sound.id
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = spot.near
+	sound.RollOffMaxDistance = spot.far
+	sound.SoundGroup = group
+	sound.Parent = holder
+	table.insert(pointSounds, {
+		id = spot.sound.id,
+		fader = SoundFader.new(sound, true),
+		night = spot.night,
+		volume = spot.sound.volume,
+		spot = if inCave then spot else nil,
+	})
+end
 
 local function buildMapPoints(folder: Folder, mapId: string)
 	local map = Maps.get(mapId)
-	local list = Ambience.points[mapId]
-	if not map or not list then
+	if not map then
 		return
 	end
+	if CaveTerrain.has(mapId) then
+		for _, spot in CaveAmbience.spots(mapId) do
+			buildPoint(folder, map, spot, true)
+		end
+		return
+	end
+	local list: { Ambience.Point } = Ambience.points[mapId] or {}
 	for _, p in list do
 		if p.sound.id ~= "" then
-			local holder = Instance.new("Part")
-			holder.Anchored = true
-			holder.CanCollide = false
-			holder.CanQuery = false
-			holder.CanTouch = false
-			holder.Transparency = 1
-			holder.Size = Vector3.one
-			-- S48: over the floor of a cave on the engine (or the point's own y)
-			local floor = MapTerrain.height(map.id, p.x, p.z) or 0
-			holder.Position = Vector3.new(map.offset.x + p.x, map.offset.y + (p.y or floor + 6), map.offset.z + p.z)
-			holder.Parent = folder
-			local sound = Instance.new("Sound")
-			sound.SoundId = p.sound.id
-			sound.Looped = true
-			sound.Volume = p.sound.volume
-			sound.RollOffMode = Enum.RollOffMode.InverseTapered
-			sound.RollOffMinDistance = p.radius * 0.25
-			sound.RollOffMaxDistance = p.radius
-			sound.SoundGroup = group
-			sound.Parent = holder
-			sound:Play()
-			table.insert(pointSounds, { sound = sound, night = p.night, volume = p.sound.volume })
+			buildPoint(folder, map, {
+				x = p.x,
+				z = p.z,
+				y = p.y,
+				near = p.radius * 0.25,
+				far = p.radius,
+				sound = p.sound,
+				night = p.night,
+			}, false)
 		end
 	end
 end
@@ -253,9 +262,38 @@ local function buildPoints(mapId: string?)
 	end
 end
 
+-- The volume of every positional loop: its own by day or night, in a cave by the room it stands in.
+-- `flat`: the volumes of the loops without a place (a beat among them silences its spot, Ambience.BEATS).
+local function setPoints(night: boolean, weights: { [number]: number }?, flat: { [string]: number }, fade: number)
+	for _, p in pointSounds do
+		local on = p.night == nil or p.night == night
+		local share = if p.spot and weights then CaveAmbience.gate(p.spot, weights) else 1
+		if not p.spot and Ambience.BEATS[p.id] then
+			share = 1 - math.min(1, (flat[p.id] or 0) / p.volume)
+		end
+		SoundFader.to(p.fader, if on then p.volume * share else 0, fade)
+	end
+end
+
+-- Every frame: the running fades; loops silent for KEEP seconds go.
+local function stepSounds(dt: number)
+	local now = os.clock()
+	for id, loop in loops do
+		SoundFader.step(loop, dt)
+		if loop.silentAt and now - loop.silentAt > KEEP then
+			loop.sound:Destroy()
+			loops[id] = nil
+		end
+	end
+	for _, p in pointSounds do
+		SoundFader.step(p.fader, dt)
+	end
+end
+
 -- Tick -----------------------------------------------------------------------------------------------------------
 
-local lastKey = ""
+local lastMap: string? = nil -- the map heard last (a new one crosses over in FADE)
+local lastArea = ""
 
 local function rootPart(): BasePart?
 	local character = game:GetService("Players").LocalPlayer.Character
@@ -301,15 +339,19 @@ local function step(dt: number)
 	end
 	-- S48: caves on the engine: the mood of the room under the player (tunnels: the map's), "/ambience <cave>:<room>"
 	local roomIndex: number? = nil
+	local weights: { [number]: number }? = nil -- how much of each room is heard here (Logic/CaveAmbience)
 	if map and CaveTerrain.has(map) and forced ~= "off" then
 		local forcedRoom = if forced then tonumber(string.match(forced, ":(%d+)$")) else nil
 		if forcedRoom then
 			roomIndex = forcedRoom
+			weights = { [forcedRoom] = 1 }
 		else
 			local root = rootPart()
 			local def = Maps.get(map)
 			if root and def then
-				roomIndex = CaveTerrain.roomAt(map, root.Position.X - def.offset.x, root.Position.Z - def.offset.z)
+				local x, z = root.Position.X - def.offset.x, root.Position.Z - def.offset.z
+				roomIndex = CaveTerrain.roomAt(map, x, z)
+				weights = CaveAmbience.weights(map, x, z)
 			end
 		end
 		mood = Ambience.roomMood(map, roomIndex) or Ambience.moodOf(map, nil)
@@ -344,49 +386,60 @@ local function step(dt: number)
 		current = target
 		WorldController.SetModulation(if moody then current else nil)
 	end
-	-- sound: change the set when the area or day/night changes (on a way also per step of its weight)
+	-- sound: the scenes heard here and their weights (Logic/SoundMix); a new area, hour or map crosses over in FADE,
+	-- a walk along a way or between a cave's rooms is followed step by step
 	local night = isNight()
-	local key = `{map or ""}|{areaId or ""}|{roomIndex or ""}|{night}|{forced or ""}|{season or ""}`
+	local scenes: { SoundMix.Scene }
 	if way then
-		local cycle = way.cycle
-		local nightFrom = LightBlend.isNight(way.from, cycle)
-		local nightTo = LightBlend.isNight(way.to, cycle)
-		local step = math.floor(way.weight * WAY_STEPS + 0.5)
-		local darkStep = if caveMood then math.floor(way.dark * WAY_STEPS + 0.5) else 0
-		local wayKey =
-			`way|{way.id}|{step}|{darkStep}|{nightFrom}|{nightTo}|{areaId or ""}|{forced or ""}|{season or ""}`
-		if wayKey ~= lastKey then
-			lastKey = wayKey
-			local w = step / WAY_STEPS
-			local d = darkStep / WAY_STEPS
-			local wanted: { [string]: Want } = {}
-			if fromMood and w < 1 and d < 1 then
-				wants(if nightFrom then fromMood.sounds.night else fromMood.sounds.day, (1 - w) * (1 - d), wanted)
-			end
-			if toMood and w > 0 and d < 1 then
-				wants(if nightTo then toMood.sounds.night else toMood.sounds.day, w * (1 - d), wanted)
-			end
-			if caveMood and d > 0 then
-				wants(caveMood.sounds.day, d, wanted)
-			end
-			setLoops(wanted, WAY_FADE)
-			for _, p in pointSounds do
-				local on = p.night == nil or p.night == night
-				TweenService:Create(p.sound, TweenInfo.new(FADE), { Volume = if on then p.volume else 0 }):Play()
-			end
+		local w, d = way.weight, if caveMood then way.dark else 0
+		scenes = {
+			scene(fromMood, LightBlend.isNight(way.from, way.cycle), (1 - w) * (1 - d)),
+			scene(toMood, LightBlend.isNight(way.to, way.cycle), w * (1 - d)),
+			scene(caveMood, false, d),
+		}
+	elseif map and weights then
+		scenes = CaveAmbience.scenes(map, weights)
+	else
+		local depth, cave = 0, nil :: string?
+		if map and not forced then
+			depth, cave = AmbienceController.Entrance(map)
 		end
-	elseif key ~= lastKey then
-		lastKey = key
-		local wanted: { [string]: Want } = {}
-		if mood then
-			wants(if night then mood.sounds.night else mood.sounds.day, 1, wanted)
-		end
-		setLoops(wanted, FADE)
-		for _, p in pointSounds do
-			local on = p.night == nil or p.night == night
-			TweenService:Create(p.sound, TweenInfo.new(FADE), { Volume = if on then p.volume else 0 }):Play()
+		scenes =
+			{ scene(mood, night, 1 - depth), scene(if cave then Ambience.moodOf(cave, nil) else nil, false, depth) }
+	end
+	local area = `{map or ""}|{areaId or ""}|{night}|{forced or ""}|{season or ""}`
+	local fade = if area == lastArea then WALK_FADE else FADE
+	lastArea = area
+	if map ~= lastMap then
+		lastMap = map
+		if map and CaveTerrain.has(map) then
+			-- every room's loops are loaded on the way in, not at its door
+			for _, id in CaveAmbience.ids(map) do
+				loopOf(id)
+			end
 		end
 	end
+	local flat = SoundMix.blend(scenes)
+	setLoops(flat, fade)
+	setPoints(night, weights, flat, fade)
+end
+
+-- Whether a loop without a place is heard now (BossGateController's heartbeat gives way to the cave's own).
+function AmbienceController.Playing(id: string): boolean
+	local loop = loops[id]
+	return loop ~= nil and loop.target > 0
+end
+
+-- How deep our character is in a cave's walk-in passage on a region map (0..1) and the cave it leads to
+-- (MusicController crosses over to the cave's track by it).
+function AmbienceController.Entrance(mapId: string): (number, string?)
+	local def = Maps.get(mapId)
+	local root = rootPart()
+	if not def or not root then
+		return 0, nil
+	end
+	local at = root.Position
+	return CaveAmbience.entrance(mapId, at.X - def.offset.x, at.Y - def.offset.y, at.Z - def.offset.z)
 end
 
 function AmbienceController.Init(registry)
@@ -399,11 +452,11 @@ function AmbienceController.Start()
 	Net.On("AdminClient", function(action: any, arg: any)
 		if action == "ambience" then
 			forced = if arg == "auto" then nil elseif type(arg) == "string" then arg else nil
-			lastKey = ""
 		end
 	end)
 	local accumulator = 0
 	RunService.Heartbeat:Connect(function(dt: number)
+		stepSounds(dt)
 		accumulator += dt
 		if accumulator < 0.1 then
 			return

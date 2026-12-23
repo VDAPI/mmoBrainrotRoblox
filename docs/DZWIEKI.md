@@ -28,6 +28,13 @@ puste (zawsze grało „ciało”), potwory i bossowie nie mieli żadnego dźwi�
   postaci > mapa (własne `music` mapy, `Music.BY_MAP`, inaczej biom). Przenikanie 1,2 s / 2 s (cutscenka 0,8 s);
   muzyka mapy po walce lub scenie wraca od miejsca, gdzie stanęła (do 4 min). Grupa „Muzyka” w opcjach
   (`settings.musicVolume`).
+- **Jaskinie (2026-12-23)**: `Logic/CaveAmbience` + `Logic/SoundMix`, grane przez `AmbienceController` i `Util/SoundFader`.
+  - Pętle sali wchodzą i cichną płynnie na ostatnich studach przy ścianie (`IN` 8, `OUT` 18), a nie na jednej linii; tło
+    jaskini (nastrój mapy) gra pod każdą salą na połowie głośności i nigdy nie staje. Wnęka należy do swojej sali.
+  - Źródła dźwięku (`Ambience.points`) stoją tam, gdzie są w narysowanej jaskini (skala 1,35 z S134h), i za skałą są
+    stłumione. Ta sama pętla nie gra jednocześnie z miejsca i w całej sali.
+  - Korytarz do jaskini na mapie krainy: tło i muzyka jaskini narastają z głębokością, jeszcze przed portalem.
+  - Nowa pętla czeka na wczytanie pliku i dopiero wtedy narasta; po powrocie gra dalej od miejsca, gdzie ucichła.
 - **ID**: `Data/AudioIds` (nazwa pliku → `rbxassetid://…`). Klucz, którego pliki mają ID, gra tylko je; reszta zostaje
   przy starych dźwiękach lub ciszy. Gra działa z dowolną częścią paczki wgraną.
 

@@ -50,13 +50,14 @@ local Textures = require(script.Parent.Parent.Vfx.Textures)
 
 local BossGateController = {
 	Name = "BossGateController",
-	Deps = { "SfxController", "SettingsController", "WorldController", "WindowManager" },
+	Deps = { "SfxController", "SettingsController", "WorldController", "WindowManager", "AmbienceController" },
 }
 
 local SfxController: any
 local SettingsController: any
 local WorldController: any
 local WindowManager: any
+local AmbienceController: any
 
 local G = BossGates.GATE
 local STEP = 0.1 -- seconds between the dread updates
@@ -624,10 +625,11 @@ local function frame(dt: number)
 		local _, beat = update(fx, math.min(stepDt, 0.5), now)
 		strongest = math.max(strongest, beat)
 	end
-	-- the heartbeat right at a door (2D)
+	-- the heartbeat right at a door (2D); a cave with a heartbeat of its own keeps that one (two are out of step)
 	local hb = heartbeat
 	if hb then
-		setLoop(hb, BossGates.HEARTBEAT.volume * strongest)
+		local own = AmbienceController.Playing(BossGates.HEARTBEAT.id)
+		setLoop(hb, if own then 0 else BossGates.HEARTBEAT.volume * strongest)
 	end
 end
 
@@ -658,6 +660,7 @@ function BossGateController.Init(registry)
 	SettingsController = registry.Get("SettingsController")
 	WorldController = registry.Get("WorldController")
 	WindowManager = registry.Get("WindowManager")
+	AmbienceController = registry.Get("AmbienceController")
 end
 
 function BossGateController.Start()

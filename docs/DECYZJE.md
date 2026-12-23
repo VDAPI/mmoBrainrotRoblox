@@ -8384,3 +8384,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `premium.error.backpack`); opisy mówią, czego nie odwiąże Zwój Rozwiązania i że poniżej 20. poziomu reset jest darmowy.
 - 2026-12-23 (właściciel: „złoto za drogie”) paczki złota 50 / 100 / 300 → 20 / 50 / 120 ◆; ilość złota i limity bez zmian,
   więc tygodniowy limit złota z zakupów (4 500 × poziom) zostaje.
+- 2026-12-23 dźwięki jaskiń: sale mieszają się wagą z odległości od ściany (moc, nie liniowo), a tło jaskini gra zawsze
+  (`Logic/CaveAmbience`, `Logic/SoundMix`). Współrzędne `Ambience.points` jaskiń zostają w jednostkach planu, skaluje je
+  `CavePlan.point`. Pętla, którą ma tylko jej sala, gra z miejsca i sięga całej sali; wspólna dla kilku sal gra bez miejsca.
+  Pętle z rytmem (`Ambience.BEATS`) nie grają w dwóch kopiach: na mapach krain cichnie źródło, przy bramie bossa serce bramy.
