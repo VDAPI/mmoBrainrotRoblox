@@ -213,10 +213,10 @@ def eye_texture(size=256):
     lay(white * ss(0.15, 1.25, z), (92, 70, 74), 0.62)  # the lid's shadow on the white
     iris = 1 - ss(0.97, 1.03, r)
     st = 0.5 + 0.5 * np.sin(a * 23 + 2.2 * np.sin(a * 7)) * np.sin(a * 41 + 1.0)
-    lay(iris * ss(0.36, 0.60, r) * ss(1.0, 0.7, r) * st, (255, 240, 205), 0.30)
-    lay(iris * ss(0.45, 1.1, -z + 0.25) * ss(0.35, 0.6, r), (255, 236, 200), 0.32)  # light caught below
+    lay(iris * ss(0.36, 0.60, r) * ss(1.0, 0.7, r) * st, (255, 240, 205), 0.15)
+    lay(iris * ss(0.45, 1.1, -z + 0.25) * ss(0.35, 0.6, r), (255, 226, 178), 0.20)  # light caught below
     lay(iris * ss(0.72, 1.0, r), (18, 12, 12), 0.80)
-    lay(iris * ss(-0.1, 1.0, z), (16, 10, 12), 0.62)
+    lay(iris * ss(-0.1, 1.0, z), (16, 10, 12), 0.50)
     lay(1 - ss(0.40, 0.47, r), (10, 8, 9))
     lay(1 - ss(0.17, 0.24, np.hypot(x + 0.33, z - 0.36)), (255, 253, 248), 0.98)
     lay(1 - ss(0.05, 0.13, np.hypot(x - 0.34, z + 0.40)), (255, 250, 240), 0.60)
