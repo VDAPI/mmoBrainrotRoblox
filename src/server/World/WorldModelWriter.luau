@@ -225,7 +225,11 @@ end
 local function dress(id: string, geo: WorldModels.Geo, frame: CFrame, model: Model)
 	KitAssets.paintNamed(model, geo.colors, {}, geo.transparent)
 	local build = `WorldModel_{id}`
-	local spin = geo.spin
+	local spins: { WorldModels.Spin } = geo.spin or {}
+	-- each turning group is its own "sail" for the client: its parts and its axle share a Build name
+	local function spinBuild(i: number): string
+		return if i == 1 then build else `{build}_spin{i}`
+	end
 	for _, d in model:GetDescendants() do
 		if not d:IsA("BasePart") then
 			continue
@@ -238,18 +242,24 @@ local function dress(id: string, geo: WorldModels.Geo, frame: CFrame, model: Mod
 		elseif table.find(geo.shadowless, base) then
 			d.CastShadow = false
 		end
-		if spin and string.sub(base, 1, #spin.prefix) == spin.prefix then
-			d:SetAttribute("Fx", "sail")
-			d:SetAttribute("Build", build)
-			CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+		for i, spin in spins do
+			if string.sub(base, 1, #spin.prefix) == spin.prefix then
+				d:SetAttribute("Fx", "sail")
+				d:SetAttribute("Build", spinBuild(i))
+				CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+				break
+			end
 		end
 	end
-	if spin then
+	for i, spin in spins do
 		-- the axle along Blender y = the frame's Z: the part's local X turned onto it (TownFxController turns the
 		-- sails about the axle's local X)
 		local axle = holder("SailAxle", frame * CFrame.new(pos(spin.p)) * CFrame.Angles(0, math.pi / 2, 0), model)
 		axle:SetAttribute("Fx", "sailAxle")
-		axle:SetAttribute("Build", build)
+		axle:SetAttribute("Build", spinBuild(i))
+		if spin.speed then
+			axle:SetAttribute("SpinSpeed", spin.speed)
+		end
 		CollectionService:AddTag(axle, BlueprintBuild.FX_TAG)
 	end
 	for _, l in geo.lights do

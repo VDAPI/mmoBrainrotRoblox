@@ -655,7 +655,10 @@ def write(name, spec, info):
     lines.append('\tshadowless = %s,' % braces(['"%s"' % s for s in spec.get('shadowless', [])]))
     lines += geo_lines(info['collide'], info['lights'], spec.get('fx'), '\t')
     spin = spec.get('spin')
-    lines.append('\tspin = %s,' % ('{ prefix = "%s", p = %s }' % (spin['prefix'], vec(spin['p'])) if spin else 'nil'))
+    spins = [spin] if isinstance(spin, dict) else (spin or [])  # one turning group, or a list of them
+    lines.append('\tspin = %s,' % (braces(['{ prefix = "%s", p = %s%s }' % (
+        s['prefix'], vec(s['p']), ', speed = %s' % tm.num(s['speed']) if s.get('speed') else '') for s in spins])
+        if spins else 'nil'))
     pieces = info.get('pieces')
     if pieces:
         lines.append('\tpieces = {')

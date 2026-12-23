@@ -482,7 +482,7 @@ describe("World models: placements", function()
 
 	it("turn the windmill's sails about the hub and give the generators the landmarks' clearings", function()
 		local geo = WorldModelsData.geo.world_windmill_01
-		local spin = assert(geo.spin, "geo.spin missing")
+		local spin = assert(geo.spin, "geo.spin missing")[1]
 		local sails = 0
 		for name in geo.colors do
 			if string.sub(name, 1, #spin.prefix) == spin.prefix then

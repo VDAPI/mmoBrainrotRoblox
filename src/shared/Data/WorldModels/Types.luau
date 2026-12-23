@@ -4,6 +4,9 @@
 -- The model's own data (Data/WorldModels/Models/<name>.luau), Blender units and axes: x right, y back, z up, the
 -- front faces -Y; the origin is where the placement stands (Logic/ModelFrame turns it into the world).
 export type Light = { p: { number }, range: number, brightness: number, color: string, lamp: boolean }
+-- 2026-12-23: a turning group: the meshes named `prefix...` turn about the axis along Blender y through `p`, `speed`
+-- degrees a second (TownFxController; default the sails' own; negative turns the other way)
+export type Spin = { prefix: string, p: { number }, speed: number? }
 -- R05: a client effect at a Blender point (TownFxController: "smoke" a chimney's smoke in `color`, "fire" flames)
 export type Fx = { kind: string, p: { number }, color: string? }
 -- R05: one piece of a set (the outposts' gate, wagon, stable, board, signpost, campfire): its meshes are the template's
@@ -32,7 +35,7 @@ export type Geo = {
 	-- climbable TrussPart (the old quarry's ladders and scaffold posts)
 	collide: { any },
 	lights: { Light }, -- lamp = true: a lantern, lit at night only (TownFxController "lamp", Util/LightBudget)
-	spin: { prefix: string, p: { number } }?, -- meshes turning about the axis along Blender y through `p` (sails)
+	spin: { Spin }?, -- meshes turning about an axis along Blender y (sails, mill wheels)
 	fx: { Fx }?,
 	-- R05: a set's pieces (the template holds them all in the art's layout; each piece is placed on its own)
 	pieces: { [string]: Piece }?,

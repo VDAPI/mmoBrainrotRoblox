@@ -131,6 +131,7 @@ export type Hole = Types.Hole
 export type Fishing = Types.Fishing
 export type Piece = Types.Piece
 export type Fx = Types.Fx
+export type Spin = Types.Spin
 export type SetPiece = Types.SetPiece
 
 local GEO: { [string]: Geo } = {

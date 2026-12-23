@@ -23,6 +23,7 @@ export type Pad = WorldModelsData.Pad
 export type Hole = WorldModelsData.Hole
 export type Piece = WorldModelsData.Piece
 export type Fx = WorldModelsData.Fx
+export type Spin = WorldModelsData.Spin
 
 -- A resolved placement: the world point of the model's Blender origin and its turn; on a way also the way position
 -- `s` and the direction of travel there.
