@@ -128,6 +128,15 @@ local MAPS: { [string]: Map } = {
 		unit = { bone = "mixamorig:Hips", height = 4.69 },
 		muzzle = { key = "RightHand", offset = { 0.05, -0.2, -0.1 } },
 	},
+	-- the forest wraith (2026-12-23): the specter's skeleton, footless too; without the map it fell back to its old clips
+	forestWraith = {
+		virtual = {
+			LeftFoot = { from = "LeftLeg", offset = { 0, -0.8, 0 } },
+			RightFoot = { from = "RightLeg", offset = { 0, -0.8, 0 } },
+		},
+		unit = { bone = "mixamorig:Hips", height = 4.69 },
+		muzzle = { key = "RightHand", offset = { 0.05, -0.2, -0.1 } },
+	},
 	-- the ice elemental (Tripo biped, 55 bones): the auto rig set the legs sideways in the body and the neck and head
 	-- under the chest, so only the body, the spine and the arms are driven; the hips turn about the body's middle
 	iceElemental = {

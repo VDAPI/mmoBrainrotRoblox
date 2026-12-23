@@ -414,6 +414,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 3.61,
 		walkSpeed = 5.4,
 		motion = "cat",
+		remodel = { marker = { "HR_Hock", "FR_Elbow" }, motion = "lion" },
 	},
 	rabbit = {
 		rig = "static",
