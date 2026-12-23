@@ -12,7 +12,8 @@ C = K.C
 PI = math.pi
 
 GREEN, GREEN_L, GREEN_D = "#4A5A36", "#61704A", "#39442B"  # brief #4A5A34 / #3E4A2C
-ACCENT = "#4FA35A"  # fletchings and the mantle's trim only
+ACCENT = "#4FA35A"  # fletchings only
+TRIM, TRIM_WORN = "#33613A", "#A59F78"  # the mantle's tape: the accent two tones down, bare threads where it is worn
 LINEN, LINEN_D = "#D9CDAE", "#A2947A"
 COAT, COAT2, COAT_D = "#785234", "#876144", "#4C3524"
 THREAD = "#D8CBA6"
@@ -26,14 +27,14 @@ def put(col, mask, c):
     return np.where(mask[..., None], c, col)
 
 
-def cloth(U, V, base, light, dark, seed, period=0.022):
-    """Hand-painted cloth: a coarse weave, wandering light and dark patches."""
+def cloth(U, V, base, light, dark, seed, period=0.022, felt=False):
+    """Hand-painted cloth: a coarse weave (felt: no weave, a fine uneven nap), wandering light and dark patches."""
     n = K.fbm(U, V, 5, 4, seed)
-    tw = np.sin(2 * PI * (U + V) / period)
-    col = C(base)[None, None, :] * (0.86 + 0.24 * n + 0.03 * tw)[..., None]
+    tw = 2.4 * (K.fbm(U, V, 26, 2, seed + 5) - 0.5) if felt else np.sin(2 * PI * (U + V) / period)
+    col = C(base)[None, None, :] * (0.86 + 0.24 * n + (0.05 if felt else 0.022) * tw)[..., None]
     col = K.lerp(col, C(light), K.sstep(0.52, 0.80, K.fbm(U, V, 2.4, 3, seed + 1)) * 0.5)
     col = K.lerp(col, C(dark), K.sstep(0.58, 0.84, K.fbm(U, V, 3.2, 3, seed + 2)) * 0.45)
-    return col, 0.002 * tw, n
+    return col, (0.0016 if felt else 0.0010) * tw, n
 
 
 def seam(col, hgt, d, along, thread=THREAD, w=0.006, off=0.019, amt=0.75):
@@ -160,11 +161,11 @@ def st_mantle(U, V, isl):
     thread cream), panel seams, one mended dag."""
     p, g = isl.params, bounds(isl)
     if p.get("fold"):
-        col, hgt, n = cloth(U, V, GREEN_D, GREEN, "#2C371F", 361)
+        col, hgt, n = cloth(U, V, GREEN_D, GREEN, "#2C371F", 361, felt=True)
         d = T.edist(U, V, isl, "lrb")
-        return trim(col, hgt, d, U, n, 0.034)
+        return trim(col, hgt, d, U, n, 0.023)
     base = (GREEN_D, GREEN, "#2E3A20") if p.get("upper") else (GREEN, GREEN_L, GREEN_D)
-    col, hgt, n = cloth(U, V, *base, 365 if p.get("upper") else 371, 0.034)
+    col, hgt, n = cloth(U, V, *base, 365 if p.get("upper") else 371, felt=True)
     L = g[1] - g[0]
     vt = np.clip((V - g[2]) / max(1e-3, g[3] - g[2]), 0, 1)
     col = col * (0.80 + 0.30 * vt)[..., None]
@@ -172,8 +173,11 @@ def st_mantle(U, V, isl):
     sh = np.exp(-((uf - 0.32) / 0.09) ** 2) + np.exp(-((uf - 0.90) / 0.09) ** 2)
     rub = sh * K.sstep(0.45, 0.95, vt) * K.sstep(0.35, 0.7, K.fbm(U, V, 8, 4, 375) + 0.15)
     col = K.lerp(col, C("#8E9A70") * (0.85 + 0.3 * n[..., None]), rub * 0.55)
-    fold = np.cos(2 * PI * 6.5 * uf + 0.9 * np.sin(6.1 * uf) + 2.1)
-    col = col * (1 + 0.13 * fold * K.sstep(1.0, 0.3, vt))[..., None]
+    # the broad folds from the shoulders (the geometry's own): a deep shade in each, a light ridge beside it
+    uu = np.interp(U, p["us"], p["uu"])
+    fold, ridge = p["fold_fn"](uu, 1 - vt), p["fold_fn"](uu + 0.036, 1 - vt)
+    col = K.lerp(col, C("#1F2A17"), 0.74 * fold)
+    col = K.lerp(col, C("#7E8C5E"), 0.38 * ridge * (1 - fold))
     if not p.get("upper"):
         # a row of plain worked chevrons over the dags, a darned patch behind the right shoulder
         vb = V - g[2]
@@ -189,22 +193,36 @@ def st_mantle(U, V, isl):
         hgt = np.where(q < 1, hgt + 0.005, hgt)
     for f in (0.30, 0.62, 0.86):
         col, hgt = seam(col, hgt, U - g[0] - L * f, V, "#A7AC82", amt=0.6)
-    return trim(col, hgt, V - g[2], U, n, 0.046 if not p.get("upper") else 0.040)
+    # how near a dag's tip: there the tape is rubbed through
+    tt = p["teeth"]
+    k = np.clip(np.searchsorted(tt, U) - 1, 0, len(tt) - 2)
+    a, b = np.take(tt, k), np.take(tt, k + 1)
+    tip = np.clip(1 - np.abs(2 * (U - a) / (b - a) - 1), 0, 1)
+    return trim(col, hgt, V - g[2], U, n, 0.031 if not p.get("upper") else 0.027, K.sstep(0.62, 0.86, tip))
 
 
-def trim(col, hgt, d, along, n, w):
-    """The accent tape along an edge: worn bare in places, a cream running stitch above it, shadow under it."""
-    worn = K.sstep(0.62, 0.80, K.fbm(along, d, 9, 3, 381))
+def st_mantle_in(U, V, isl):
+    """The mantle's inside: the same felt, darker and never faded (another colour would read as a hole in the pleats)."""
+    col, hgt, _ = cloth(U, V, GREEN_D, GREEN, "#2C371F", 387, felt=True)
+    return np.clip(col * 0.9, 0, 1), hgt
+
+
+def trim(col, hgt, d, along, n, w, tip=0.0):
+    """The tape along an edge: narrow, dull green, its width wandering; rubbed to bare threads at the dags' tips (tip =
+    1) and here and there between; a thin cream running stitch above it, a soft shadow under it."""
+    w = w * (0.86 + 0.28 * K.fbm(along, d * 0, 4, 2, 383))
+    grain = K.fbm(along, d, 16, 3, 381)
+    worn = np.clip(K.sstep(0.60, 0.80, K.fbm(along, d, 6, 3, 382)) * 0.7 + tip * K.sstep(0.22, 0.42, grain), 0, 1)
     tape = d < w
-    rib = 0.5 + 0.5 * np.sin(2 * PI * along / 0.018)
-    tc = C(ACCENT) * (0.78 + 0.22 * n + 0.10 * rib)[..., None]
-    tc = K.lerp(tc, C("#35693C"), worn * 0.7)
-    col = col * (1 - 0.35 * K.sstep(w + 0.05, w, d))[..., None]
+    tc = C(TRIM) * (0.74 + 0.40 * n + 0.12 * (grain - 0.5))[..., None]
+    tc = K.lerp(tc, C(TRIM_WORN) * (0.80 + 0.35 * grain[..., None]), worn * 0.9)
+    tc = tc * (1 - 0.30 * K.sstep(0.0, -0.012, d))[..., None]  # the cloth's cut edge
+    col = col * (1 - 0.26 * K.sstep(w + 0.05, w, d))[..., None]
     col = put(col, tape, tc)
-    hgt = np.where(tape, hgt + 0.012, hgt)
-    st = (np.abs(d - w - 0.022) < 0.0055) & K.dash(along, 0.042, 0.6)
-    col = K.lerp(col, C(THREAD), st * 0.8)
-    return np.clip(col, 0, 1), np.where(st, hgt + 0.004, hgt)
+    hgt = np.where(tape, hgt + 0.007, hgt)
+    st = (np.abs(d - w - 0.020) < 0.0045) & K.dash(along, 0.046, 0.5)
+    col = K.lerp(col, C("#B9B286"), st * 0.6)
+    return np.clip(col, 0, 1), np.where(st, hgt + 0.003, hgt)
 
 
 def st_band(U, V, isl):
@@ -271,17 +289,15 @@ def st_lowquiver(U, V, isl):
 
 
 def st_vane(U, V, isl):
-    """Fletchings: accent green with dark bars, or goose-cream with one green band."""
+    """Fletchings: goose cream (hen vanes) or the accent green (the cock vane): fine barbs slanting back from the quill,
+    a few of them split, a shade along the shaft."""
     x, y = U / 0.075, V / 0.26
-    barb = np.sin(2 * PI * (y * 26 - x * 6)) > 0.2
-    if isl.params.get("pale"):
-        col = C("#E4DBC0")[None, None, :] * (0.86 + 0.14 * barb)[..., None]
-        col = put(col, ((y > 0.56) & (y < 0.80)) | (y < 0.12), C(ACCENT) * (0.86 + 0.14 * barb[..., None]))
-    else:
-        col = C(ACCENT)[None, None, :] * (0.90 + 0.16 * barb)[..., None]
-        col = put(col, np.abs(np.mod(y * 2.6 + x * 0.4, 1.0) - 0.5) < 0.09, C("#234A2A"))
-    col = put(col, x < 0.08, C("#EFE6D2"))
-    return np.clip(col, 0, 1), 0.002 * barb
+    barb = 0.5 + 0.5 * np.sin(2 * PI * (y * 20 - x * 5))
+    split = (np.abs(np.mod(y * 3.1 - x * 0.8 + 0.2, 1.0) - 0.5) < 0.035) & (x > 0.45)
+    base, dark = ("#F0E8D0", "#C9BA94") if isl.params.get("pale") else ("#58A860", "#33703C")
+    col = K.lerp(C(base), C(dark), 0.30 * barb + 0.45 * K.sstep(0.30, 0.0, x))
+    col = put(col, split, C(dark) * 0.8)
+    return np.clip(np.broadcast_to(col, U.shape + (3,)), 0, 1), 0.0006 * barb
 
 
 def st_quill(U, V, isl):
@@ -307,7 +323,7 @@ def st_brooch(U, V, isl):
 
 
 STYLES = {
-    "shirt": st_shirt, "trouser": st_trouser, "coat": st_coat, "mantle": st_mantle, "band": st_band, "glove": st_glove,
+    "shirt": st_shirt, "trouser": st_trouser, "coat": st_coat, "mantle": st_mantle, "mantle_in": st_mantle_in, "band": st_band, "glove": st_glove,
     "lowquiver": st_lowquiver, "vane": st_vane, "quill": st_quill, "brooch": st_brooch,
 }
 MR = {"coat": (0.0, 0.62), "glove": (0.0, 0.66), "lowquiver": (0.0, 0.56), "vane": (0.0, 0.8), "quill": (0.0, 0.8),

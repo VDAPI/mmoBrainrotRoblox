@@ -14,13 +14,15 @@ Variants:
   v1a  mantle in two tiers of dags (a short dark one over a longer lighter one), a turned-down collar
   v1b  one tier, longer over the left (bow) arm and short over the right, a hood down on the back, the quiver steeper
   v2   chosen direction (from v1a, reasons in VARIANTS)
+  v3   v2 with 8 big uneven dags, broad folds from the shoulders, real three-vaned arrows, no poke-through at the
+       armpit and the arch (the arrows, folds and fixes are shared code: the old pictures of v1-v2 are in git history)
 
 Layers: Koszula (linen shirt: body, sleeves, the tail under the coat), Spodnie (green wool), Kaftan (leather coat to
 mid-thigh, laced down the left side), Buty (tall soft boots with linen bands), Pas (belt, pouch, knife, line), Karwasze
 (bracer left, archer's glove right), Peleryna (mantle, collar / hood, brooch, bird call), Kolczan (quiver, arrows).
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_lowca.py --templates DIR --out DIR [--variant v1a,v1b,v2]
-     [--only tris,check,glb,sheet,close,player,beside,roblox] [--samples 24] [--threads 2]
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_lowca.py --templates DIR --out DIR [--variant v3]
+     [--only tris,check,glb,sheet,close,player,run2,back,beside,roblox] [--samples 24] [--threads 2]
      beside also needs --old PNG (a render of today's class outfit) and --other GLB,ATLAS,NORMAL (a finished outfit)
 """
 
@@ -50,11 +52,16 @@ VARIANTS = {
     # v2: v1a's collar and low quiver, but one tier with fewer, deeper dags (two tiers read as a frill), a little longer
     # over the bow arm (v1b); no hood and no steep quiver (both are the Tracker's)
     "v2": dict(tiers=1, hood=False, asym=0.05, tilt=0.09, seed=4, teeth=11, depth=1.3),
+    # v3: fewer, bigger, uneven dags that still read from 35 studs
+    "v3": dict(tiers=1, hood=False, asym=0.05, tilt=0.09, seed=4, teeth=8, depth=1.0,
+               dags=((0.92, 0.31), (1.02, 0.36), (0.90, 0.26), (1.12, 0.39), (1.22, 0.37), (0.78, 0.24), (1.12, 0.38),
+                     (0.90, 0.29))),
 }
 TITLES = {
     "v1a": "Gajowy v1a - pelerynka w dwoch pietrach zebow, niski kolczan w poprzek ledzwi, lotki przy prawym boku",
     "v1b": "Gajowy v1b - pelerynka dluzsza na lewym ramieniu, kaptur na plecach, kolczan stromiej",
     "v2": "Gajowy v2 - zielona pelerynka z glebokimi zebami i kolnierzem, niski kolczan, lotki za prawym bokiem",
+    "v3": "Gajowy v3 - 8 duzych nierownych zebow, szerokie faldy od barkow, prawdziwe strzaly w niskim kolczanie",
 }
 
 # what the imported pipeline reads
@@ -70,6 +77,9 @@ T.SLEEVE = [(0.20, 0.182, 0.188), (0.36, 0.200, 0.206), (0.56, 0.222, 0.228), (0
             (0.98, 0.258, 0.264), (1.18, 0.256, 0.262), (T.SH.z, 0.254, 0.260)]
 # only the bracer settles: the glove is an offset of the hand itself, its cuff is fitted by hand (against the coat)
 T.SETTLE_ONLY = dict(T.SETTLE_ONLY, Karwasze=("bracer", "strap", "leather_in", "brass"))
+# the coat's waist narrower than the Tracker's tunic: the sleeve's inner side hangs beside it, not in it, so nothing slides
+# out of the coat's side under the armpit when the arm swings
+T.TORSO = [(z, 0.722 if z == 0.95 else a, b, cy) for z, a, b, cy in T.TORSO]
 MEAS = T.MEAS
 
 
@@ -139,7 +149,7 @@ def islands(cfg):
     I["cape"] = island("cape", "mantle", 1.1, lower=cfg["tiers"] == 2)
     if cfg["tiers"] == 2:
         I["cape2"] = island("cape2", "mantle", 1.15, upper=True)
-    I["cape_in"] = island("cape_in", "cape_in", 0.45)
+    I["cape_in"] = island("cape_in", "mantle_in", 0.45)
     if cfg["hood"]:
         I["hood"] = island("hood", "cape", 1.2, hood=True)
         I["roll"] = island("roll", "cape", 1.0, roll=True)
@@ -169,6 +179,14 @@ def build_shirt_body(I):
     rings = [K.ring(Vector((0, cy, z)), X, Y, a, b, EXP, 16) for z, a, b, cy in T.TORSO if z != 0.40]
     idx, us, vs = s.grid(rings, I["torso"])
     s.cap(idx[0], us, vs[0], Vector((0, 0, 0.46)), I["torso"])
+    return s
+
+
+def build_sleeve(I):
+    """The Tracker's sleeve, flat on its inner side from the elbow to the armpit (beside the coat, see T.TORSO above)."""
+    s = T.build_sleeve_left(I, elbow=True)
+    s.co = [Vector((max(q.x, 0.774 - 0.040 * smooth(0.98, 1.16, q.z)), q.y, q.z)) if 0.50 < q.z < 1.20 else q
+            for q in s.co]
     return s
 
 
@@ -277,6 +295,8 @@ def build_boot(I, right=False):
     # the arch a little lower than the body's own boot (its sole showed through there)
     foot.co = [Vector((q.x, q.y, min(q.z, max(G - 0.008, q.z - 0.035)))) if q.z < G + 0.10 and -0.32 < q.y - a.y < 0.22
                else q for q in foot.co]
+    # and its sides a little wider low down: the body's sole stood out of the instep there
+    foot.co = [Vector((a.x + 0.01 + (q.x - a.x - 0.01) * 1.07, q.y, q.z)) if q.z < G + 0.12 else q for q in foot.co]
     sc = Vector((a.x, a.y + 0.025, 0))
     up = Sub()
     prof = [(G + 0.20, 0.248, 0.265, 0.02), (a.z + 0.05, 0.276, 0.286, 0.025), (a.z + 0.16, 0.306, 0.314, 0.02),
@@ -431,9 +451,25 @@ def build_glove(I, body):
 PH0, PH1 = D2R(-111), D2R(242)  # from right of the chest's middle round the left, the back and the right shoulder
 
 
-def dag(fr):
-    """A dag's outline across one tooth: 0 in the notch, 1 at the tip, convex sides."""
-    return max(0.0, 1.0 - abs(2 * fr - 1)) ** 0.72
+def dag(fr, e=0.72):
+    """A dag's outline across one tooth: 0 in the notch, 1 at the tip, convex sides (e = 1: straight)."""
+    return max(0.0, 1.0 - abs(2 * fr - 1)) ** e
+
+
+# the broad folds: (u at the shoulder, u at the hem, half width, depth), u along the mantle from its right front edge.
+# They start on the two shoulders and fan out over the back and the chest.
+FOLDS = ((0.255, 0.155, 0.026, 0.8), (0.375, 0.430, 0.026, 1.0), (0.455, 0.555, 0.030, 0.85), (0.745, 0.680, 0.028, 1.0),
+         (0.885, 0.930, 0.022, 0.7))
+
+
+def mantle_fold(u, f):
+    """0 on the cloth's face, 1 at the bottom of a fold; f = 0 at the neck, 1 at the hem. Works on arrays too."""
+    np_f = np.clip((np.asarray(f) - 0.10) / 0.35, 0, 1)
+    out = 0.0
+    for a, b, w, d in FOLDS:
+        c = a + (b - a) * np.asarray(f) ** 0.9
+        out = np.maximum(out, d * np.exp(-((np.asarray(u) - c) / (w * (0.7 + 0.5 * np.asarray(f)))) ** 2))
+    return out * np_f
 
 
 def mantle_hem(ph, cfg, upper):
@@ -442,6 +478,8 @@ def mantle_hem(ph, cfg, upper):
     z = 1.10 + 0.10 * smooth(0.1, -0.9, sn) * (1 - abs(c)) + 0.02 * smooth(0.3, 1.0, sn)
     z -= cfg["asym"] * smooth(-0.3, 0.9, c) - 0.5 * cfg["asym"] * smooth(0.3, 0.9, -c)
     z += 0.09 * smooth(0.25, 0.6, abs(c)) * smooth(0.1, -0.35, sn)  # shorter where the forearms come up in a run
+    if cfg.get("dags"):
+        z += 0.05  # higher notches: more of the brown coat between the dags
     if upper:
         z += 0.29 - 0.03 * abs(c)
     return z
@@ -449,17 +487,21 @@ def mantle_hem(ph, cfg, upper):
 
 def build_mantle(I, hull, cfg, upper=False):
     rng = np.random.default_rng(cfg["seed"] + (50 if upper else 0))
-    teeth, per = cfg["teeth"], 2 if upper else 4
+    teeth, per = cfg["teeth"], 2 if upper else 6 if cfg.get("dags") else 4
     ncol = teeth * per + 1
     nrow = 6 if not upper else 4
     # uneven teeth: own width and depth, one torn short
     w = rng.uniform(0.86, 1.14, teeth)
+    if cfg.get("dags"):
+        w = np.array([q[0] for q in cfg["dags"]])
     edge = np.concatenate([[0.0], np.cumsum(w) / w.sum()])
     depth = rng.uniform(0.155, 0.205, teeth) * (0.62 if upper else cfg["depth"])
-    if not upper:
+    if cfg.get("dags"):
+        depth = np.array([q[1] for q in cfg["dags"]])
+    elif not upper:
         depth[teeth // 2 + 2] *= 0.55
     us = [edge[k // per] + (edge[min(teeth, k // per + 1)] - edge[k // per]) * (k % per) / per for k in range(ncol)]
-    dz = [depth[min(teeth - 1, k // per)] * dag((k % per) / per) for k in range(ncol)]
+    dz = [depth[min(teeth - 1, k // per)] * dag((k % per) / per, 0.86 if cfg.get("dags") else 0.72) for k in range(ncol)]
     s = Sub()
     rows, prev = [], None
     for j in range(nrow):
@@ -479,9 +521,9 @@ def build_mantle(I, hull, cfg, upper=False):
             if prev is not None:
                 r = max(r, prev[i][0] - 0.25 * (prev[i][1] - z))
             base.append((r, z))
-            fold = 0.5 + 0.5 * math.cos(2 * PI * 6.5 * u + 0.9 * math.sin(6.1 * u) + 2.1)  # a ridge, not a crease, down the spine
+            fold = 1.0 - 1.35 * float(mantle_fold(u, f))
             flare = (0.09 + 0.05 * abs(math.cos(ph))) * f ** 1.3 if not upper else 0.05 * f
-            ro = r + flare + 0.05 * fold * f * (0.5 if upper else 1.0)
+            ro = r + flare + 0.055 * fold * f * (0.5 if upper else 1.0)
             if j == 0:
                 ro = max(T.neck_line(hull, ph)[0], rs[i])
             # the dags start one row above the hem, so the trim keeps its width round them
@@ -494,7 +536,13 @@ def build_mantle(I, hull, cfg, upper=False):
     isl = I["cape2" if upper else "cape"]
     _, gu, gv, _ = K.shell(s, rows, 0.022, isl, I["cape_in"], lambda p: Vector((p.x, p.y, 0.2)).normalized(),
                            inner=not upper)
+    # the lining high up is never seen, and it came through the cloth where a swung arm pleats it
+    keep = [i for i, f in enumerate(s.faces)
+            if not (s.isl[i] is I["cape_in"] and sum(s.co[v].z for v in f) / len(f) > 1.16)]
+    for nm in ("faces", "uvs", "isl", "metal"):
+        setattr(s, nm, [getattr(s, nm)[i] for i in keep])
     isl.params["us"], isl.params["vs"], isl.params["teeth"] = gu, gv, [gu[k * per] for k in range(teeth + 1)]
+    isl.params["uu"], isl.params["fold_fn"] = us, mantle_fold
     MEAS["peleryna_gorna" if upper else "peleryna"] = {
         "zeby": teeth, "dol_z": round(min(q.z for q in rows[0]), 3), "szer_x": [round(min(q.x for q in rows[0]), 3),
                                                                                round(max(q.x for q in rows[0]), 3)]}
@@ -568,11 +616,11 @@ def build_quiver(I, bvh, cfg, rng):
     """A short low quiver across the small of the back: the foot at the left hip, the mouth past the right one, a
     turned-out dagged mouth, a canvas cover (pale against the coat), nine arrows whose fletchings stand out past the right arm."""
     t = cfg["tilt"]
-    T.QUIVER_B, T.QUIVER_T = Vector((0.50, 0, 0.56 - t)), Vector((-0.62, 0, 0.56 + t))
+    T.QUIVER_B, T.QUIVER_T = Vector((0.50, 0, 0.50 - t)), Vector((-0.62, 0, 0.50 + t))
     T.QUIVER_RA, T.QUIVER_RB = 0.130, 0.195
     # level with the back, the mouth a little further off it (the right arm swings back in front of the arrows)
     yb = max(T.back_y(bvh, x, 0.55 + dz) for x in (-0.4, -0.2, 0, 0.2, 0.4) for dz in (-0.2, 0.0, 0.2))
-    B, M = T.QUIVER_B + Y * (yb + 0.145), T.QUIVER_T + Y * (yb + 0.21)
+    B, M = T.QUIVER_B + Y * (yb + 0.145), T.QUIVER_T + Y * (yb + 0.36)
     s = Sub()
     ax = (M - B).normalized()
     L = (M - B).length
@@ -610,33 +658,40 @@ def build_quiver(I, bvh, cfg, rng):
         K.ribbon(s, pts, nrm, wd, th, I[isl], I["leather_in"], closed_path=True, metal=metal, inner=False)
         if not metal:
             T.buckle(s, pts[0] + nrm[0] * 0.012, nrm[0], W, 0.085, 0.085, I, r=0.011)
-    # arrows
-    fan = Vector((0.0, 0.17, 0.02))
-    far, isls = 0.0, ("fletch2", "fletch", "fletch2", "fletch", "fletch2", "fletch", "fletch2", "fletch", "fletch2")
-    for k, nm in enumerate(isls):
+    # arrows: a straight shaft, three straight vanes along its radius 120 degrees apart (two hen vanes, one cock vane), a
+    # nock behind them; a tight fan, so the vanes make one pale bunch
+    fan = Vector((0.0, 0.21, 0.02))
+    far, count, green = 0.0, 9, 0
+    for k in range(count):
         a = 2 * PI * (k * 0.618 % 1.0)
-        rr = 0.78 * math.sqrt((k + 0.5) / len(isls))
+        rr = 0.80 * math.sqrt((k + 0.5) / count)
         u, v = rr * math.cos(a), rr * math.sin(a)
         q0 = M + N * (u * T.QUIVER_RA) + W * (v * T.QUIVER_RB) - ax * 0.08
-        d = (ax + N * (u * 0.16) + W * (v * 0.46) + fan).normalized()
+        d = (ax + N * (u * 0.107) + W * (v * 0.307) + fan).normalized()
         ln = 0.98 + 0.24 * rng.random()
         p1 = q0 + d * ln
         far = min(far, p1.x)
-        K.tube(s, [q0, p1], 0.015, I["shaft_w"], count=3, caps=False)
-        fl, fw = 0.36 + 0.05 * rng.random(), 0.115 + 0.02 * rng.random()
+        K.tube(s, [q0, p1 - d * 0.045], 0.016, I["shaft_w"], count=4, caps=False)
+        K.tube(s, [p1 - d * 0.050, p1], 0.021, I["lace"], count=4)
+        fl, fw = 0.36 + 0.03 * rng.random(), 0.070 + 0.008 * rng.random()
         rot0 = rng.random() * 2 * PI
         for e in range(3):
             ang = rot0 + e * 2 * PI / 3
             side = N * math.cos(ang) + W * math.sin(ang)
             side = (side - d * side.dot(d)).normalized()
-            qa, qb = p1 - d * fl, p1 - d * 0.035
-            vane = [qa, qb, qb + side * (fw * 0.45), qa + d * (fl * 0.55) + side * fw, qa + d * (fl * 0.16) + side * (fw * 0.72)]
+            qa, qb = p1 - d * (fl + 0.06), p1 - d * 0.06
+            vane = [qa, qb, qb - d * 0.012 + side * (fw * 0.92), qb - d * (fl * 0.42) + side * fw,
+                    qb - d * (fl * 0.80) + side * (fw * 0.52)]
             nv = d.cross(side).normalized()
-            i = s.verts(vane + [q - nv * 0.003 for q in vane])
-            uv = [(0.0, 0.0), (0.0, 0.26), (0.034, 0.26), (0.075, 0.143), (0.054, 0.042)]
+            cock = e == 0 and k != 4
+            green += cock
+            nm = "fletch" if cock else "fletch2"
+            i = s.verts([q + nv * 0.002 for q in vane] + [q - nv * 0.002 for q in vane])
+            uv = [(0.0, 0.0), (0.0, 0.26), (0.069, 0.25), (0.075, 0.151), (0.039, 0.052)]
             s.face(i[:5], uv, I[nm])
             s.face(i[:4:-1], list(reversed(uv)), I[nm])
-    MEAS["kolczan"] = {"dlugosc": round(L, 3), "strzaly": len(isls), "stopa": [round(q, 3) for q in B],
+    MEAS["lotki"] = {"kremowe": 3 * count - green, "zielone": green, "szerokosc": 0.074, "bylo_v2": 0.125}
+    MEAS["kolczan"] = {"dlugosc": round(L, 3), "strzaly": count, "stopa": [round(q, 3) for q in B],
                        "wylot": [round(q, 3) for q in M], "lotki_najdalej_x": round(far, 3),
                        "gora_z": round(max(q.z for q in s.co), 3)}
     return s
@@ -658,7 +713,7 @@ def build_outfit(cfg, body):
     p.add(T.build_collar(I), rigid("UpperTorso"))
     tail = build_shirt_tail(I)
     p.add(tail, coat_w)
-    sl = T.build_sleeve_left(I, elbow=True)
+    sl = build_sleeve(I)
     T.both(p, sl, T.sleeve_w3("Left"))
     p.add(T.build_cuff_left(I), rigid("LeftLowerArm"))  # the right wrist is in the glove
 
@@ -875,10 +930,150 @@ def beside_render(body, objs, out, variant, old, other, samples):
     return p
 
 
+def views(body, out, path, title, tiles, size, scale, samples):
+    """A row of orthographic pictures: tiles = (label, yaw, height of the view, centre, before())."""
+    from PIL import Image
+
+    cam, key, warm = K.look_scene(size, samples)
+    cam.data.type, cam.data.ortho_scale = "ORTHO", scale
+    im = Image.new("RGB", (size[0] * len(tiles), size[1]))
+    for i, (text, yaw, up, cen, before) in enumerate(tiles):
+        if before:
+            before()
+        y = math.radians(yaw)
+        d = Vector((math.sin(y), -math.cos(y), up)).normalized()
+        K.aim(cam, cen, cen + d * 12)
+        K.place_lights(key, warm, d, cen)
+        im.paste(T.label(K.shoot(os.path.join(out, "_t.png")), text), (size[0] * i, 0))
+    T.titled(im, title).save(path)
+    return path
+
+
+def run2_render(body, out, variant, samples):
+    """The half of the stride with the right arm swung back: is the hand clear of the arrows?"""
+    T.set_pose(body, "run2")
+    c, near = Vector((-0.1, 0.1, 0.45)), Vector((-0.75, 0.55, 0.75))
+    views(body, out, os.path.join(out, "%s_run2.png" % variant),
+          "Gajowy %s - bieg, prawa reka z tylu: czy dlon omija strzaly" % variant,
+          [("run2 tyl", 180, 0.18, c, None), ("run2 prawy bok", -90, 0.18, c, None),
+           ("run2 tyl, zblizenie", 180, 0.18, near, lambda: setattr(bpy.context.scene.camera.data, "ortho_scale", 2.6)),
+           ("run2 prawy bok, zblizenie", -90, 0.18, near, None), ("run2 z gory", -170, 3.0, near, None)],
+          (420, 560), 6.6, samples)
+    T.set_pose(body, "rest")
+
+
+def box(size, loc, rot, color, parent=None):
+    """A plain coloured block (rot: a 3x3 matrix)."""
+    me = bpy.data.meshes.new("box")
+    a, b, c = (q / 2 for q in size)
+    me.from_pydata([(x, y, z) for x in (-a, a) for y in (-b, b) for z in (-c, c)], [],
+                   [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+    ob = bpy.data.objects.new("box", me)
+    m = bpy.data.materials.new("box")
+    m.use_nodes = True
+    h = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(q ** 2.2 for q in h), 1)
+    m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.8
+    me.materials.append(m)
+    bv = ob.modifiers.new("b", "BEVEL")
+    bv.width, bv.segments = min(size) * 0.25, 2
+    ob.matrix_world = K.Matrix.Translation(loc) @ rot.to_4x4()
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+# the class's weapons as plain blocks: Data/WeaponLooks.luau (bow, crossbow), game axes -> x, y (up), z (back)
+WEAPONS = {
+    "luk": [((0.16, 1.7, 0.22), (0, 1.15, 0.12), 12, "#7A5A38"), ((0.16, 1.7, 0.22), (0, -1.15, 0.12), -12, "#7A5A38"),
+            ((0.22, 0.7, 0.26), (0, 0, 0), 0, "#4A3222"), ((0.04, 3.9, 0.04), (0, 0, 0.4), 0, "#D8CBA6")],
+    "kusza": [((0.3, 0.3, 2.2), (0, 0, -0.6), 0, "#4A3222"), ((2.2, 0.18, 0.22), (0, 0, -1.55), 0, "#7A5A38"),
+              ((2.0, 0.04, 0.04), (0, 0, -1.25), 0, "#D8CBA6")],
+}
+
+
+def back_render(body, objs, out, variant, samples):
+    """Room on the back: long hair to the shoulder blades, and a bow or a crossbow slung over it (true sizes)."""
+    import mathutils
+
+    R = mathutils.Matrix.Rotation
+    one = mathutils.Matrix.Identity(3)
+    hair = [box((1.34, 0.42, 1.90), Vector((0, 0.52, 1.95)), one, "#5A3A22"),
+            box((1.34, 1.30, 0.42), Vector((0, 0.06, 3.02)), one, "#5A3A22"),
+            box((0.20, 0.72, 1.35), Vector((0.62, 0.22, 2.42)), one, "#5A3A22"),
+            box((0.20, 0.72, 1.35), Vector((-0.62, 0.22, 2.42)), one, "#5A3A22")]
+    MEAS["wlosy"] = {"dol_z": 1.0, "tyl_y": 0.73}
+    sets = {}
+    for name, tilt, c, flat in (("luk", 38.0, Vector((-0.02, 0.98, 1.42)), 90.0), ("kusza", 24.0, Vector((0.05, 1.12, 1.40)), 0.0)):
+        sets[name] = []
+        for size, pos, deg, color in WEAPONS[name]:
+            if name == "luk":  # the bow lies flat on the back: its depth (game z) along x, its length along z
+                m = R(math.radians(-tilt), 3, "Y")
+                base = R(math.radians(deg), 3, "Y")
+                sz, ps = (size[2], size[0], size[1]), Vector((pos[2], pos[0], pos[1]))
+            else:  # the crossbow head up: its length (game -z) along z, the bow's arms across the back
+                m = R(math.radians(-tilt), 3, "Y")
+                base = one
+                sz, ps = (size[0], size[1], size[2]), Vector((pos[0], pos[1], -pos[2] - 0.6))
+            sets[name].append(box(sz, c + m @ ps, m @ base, color))
+    kv = T.world_mesh(objs["Kolczan"])
+    qt = T.BVHTree.FromPolygons(kv[0], kv[2])
+    MEAS["bron_na_plecach"] = {}
+    bpy.context.view_layer.update()
+    for name, obs in list(sets.items()) + [("wlosy_bryla", hair)]:
+        hit = 0
+        for o in obs:
+            m = T.world_mesh(o)
+            hit += len(T.BVHTree.FromPolygons(m[0], m[2]).overlap(qt))
+        MEAS["bron_na_plecach"][name + "_przeciecia_z_kolczanem"] = hit
+    print("back", MEAS["bron_na_plecach"])
+
+    def show(name):
+        def f():
+            for k, obs in sets.items():
+                for o in obs:
+                    o.hide_render = k != name
+        return f
+
+    c = Vector((0, 0.2, 0.55))
+    views(body, out, os.path.join(out, "%s_wlosy_bron.png" % variant),
+          "Gajowy %s - dlugie wlosy i bron na plecach (proste bryly, wymiary z WeaponLooks)" % variant,
+          [("dlugie wlosy, tyl", 180, 0.18, c, show("")), ("dlugie wlosy, prawy bok", -90, 0.18, c, None),
+           ("wlosy i luk, tyl", 180, 0.18, c, show("luk")), ("wlosy i luk, bok", -90, 0.18, c, None),
+           ("wlosy i kusza, tyl", 180, 0.18, c, show("kusza")), ("wlosy i kusza, bok", -90, 0.18, c, None)],
+          (360, 480), 6.6, samples)
+    for o in hair + [q for obs in sets.values() for q in obs]:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+
+def swing_check(body, objs):
+    """The right arm swung further back than any stride (upper arm 45-75 deg): the nearest gap to the quiver's load."""
+    out = {}
+    q = T.world_mesh(objs["Kolczan"])
+    qt = T.BVHTree.FromPolygons(q[0], q[2])
+    for deg in (45, 60, 75):
+        T.set_pose(body, "run2")
+        arm = body.arm
+        b = arm.data.bones["RightUpperArm"]
+        ax = (b.matrix_local.to_3x3().inverted() @ X).normalized()
+        arm.pose.bones["RightUpperArm"].matrix_basis = K.Matrix.Rotation(math.radians(deg), 4, ax)
+        bpy.context.view_layer.update()
+        q = T.world_mesh(objs["Kolczan"])
+        qt = T.BVHTree.FromPolygons(q[0], q[2])
+        gap, hit = 9.0, 0
+        for ob in (objs["Karwasze"], body.parts["RightHand"], body.parts["RightLowerArm"]):
+            m = T.world_mesh(ob)
+            hit += len(T.BVHTree.FromPolygons(m[0], m[2]).overlap(qt))
+            gap = min(gap, min(qt.find_nearest(p)[3] for p in m[0] if p.x < 0))
+        out[str(deg)] = {"odstep": round(gap, 3), "przeciecia": hit}
+    T.set_pose(body, "rest")
+    print("swing", out)
+    return out
+
+
 ACCESSORIES = [
     "niski kolczan w poprzek ledzwi, plocienny pokrowiec miedzy skorzanymi koncami (stopa przy lewym biodrze, wylot za prawym): wywiniety zabkowany brzeg, 2 paski z "
     "klamrami, mosiezna obrecz",
-    "9 strzal, lotki jasnozielone i kremowe wystaja za prawe ramie",
+    "9 strzal po 3 proste piora (19 kremowych, 8 zielonych), wystaja za prawe ramie",
     "mosiezna okragla zapinka z 2 piorkami pod prawym obojczykiem", "wabik na ptaki na sznurku na piersi",
     "pas z mosiezna klamra i dlugim jezykiem", "sakwa z klapka i kolkiem", "noz w pochwie przy prawym biodrze",
     "maly zwoj linki przy lewym biodrze", "karwasz na 2 paski (lewe przedramie)", "rekawica lucznika (prawa dlon)",
@@ -907,8 +1102,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v1a")
-    ap.add_argument("--only", default="check,sheet,close,player,roblox,glb")
+    ap.add_argument("--variant", default="v3")
+    ap.add_argument("--only", default="check,sheet,close,player,run2,back,roblox,glb")
     ap.add_argument("--samples", type=int, default=24)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--old", default="")
@@ -925,6 +1120,7 @@ def main():
         if "check" in only:
             rep = T.clip_check(body, objs, P)
             MEAS["glowa"] = T.head_check(body, objs)
+            MEAS["zamach_prawej_reki_do_tylu"] = swing_check(body, objs)
             print("meas", MEAS)
             report(os.path.join(args.out, "%s_pomiary.json" % v), v, tris, rep, dict(MEAS))
         if "glb" in only:
@@ -937,6 +1133,10 @@ def main():
                 T.close_render(body, args.out, v, max(args.samples, 28))
             if "player" in only:
                 T.player_render(body, args.out, v, args.samples)
+            if "run2" in only:
+                run2_render(body, args.out, v, args.samples)
+            if "back" in only:
+                back_render(body, objs, args.out, v, args.samples)
             if "beside" in only:
                 beside_render(body, objs, args.out, v, args.old, args.other, args.samples)
             if "roblox" in only:
