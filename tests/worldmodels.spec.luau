@@ -260,8 +260,11 @@ describe("World models: placements", function()
 			-- one Import 3D file: under the MeshPart budget, the marker cube (0 .. 1 over the origin) inside the box
 			-- R08: a monster camp (~31 000 triangles) is over it as a whole, each of its meshes under it (R09: the
 			-- fisher's haven too, merged by material the same way)
+			-- 2026-12-23: Hrimvald's barrow, the world boss's place 500 across (the owner's 100 at 44 900 triangles; its
+			-- largest mesh 11 300)
 			if geo.meshMax then
-				expect(geo.tris <= 32000 and (geo.meshMax or math.huge) <= 20000).toBe(true)
+				local most = if p.id == "hrimvald_barrow" then 45000 else 32000
+				expect(geo.tris <= most and (geo.meshMax or math.huge) <= 20000).toBe(true)
 			else
 				expect(geo.tris <= 20000).toBe(true)
 			end
@@ -321,7 +324,10 @@ describe("World models: placements", function()
 					-- clear of the square's rim (its mountains take the outer ~200 studs); R13: the cave cliff is the
 					-- rim's own cliff at the Wolf Den's mouth (its back in the edge's rock, Data/Terrain/duskwood)
 					local rim = p.id == "cave_cliff" or (PREPARED[p.id] ~= nil and PREPARED[p.id].rim == true)
-					local margin = if rim then 100 else 200
+					-- 2026-12-23: Hrimvald's barrow stands in the foot of the eastern mountains, its king's back towards the
+					-- edge (the rim's outline runs round it, Data/Terrain/frostpeak): the last boulders of its hill lie behind the
+					-- free edge's wall, at the ring's end (992)
+					local margin = if p.id == "hrimvald_barrow" then -210 elseif rim then 100 else 200
 					expect(`{p.id} {reach < half - margin}`).toBe(`{p.id} true`)
 				elseif p.role == "outpost" then
 					-- R05: by the region's west entry, inside its square, on its outpost's map; 2026-12-22: or on the
@@ -369,6 +375,9 @@ describe("World models: placements", function()
 			for _, name in p.sites or {} do
 				own[name] = true
 			end
+			if p.id == "hrimvald_barrow" then
+				own.offeringAltars = true -- 2026-12-23: they stay, on the edge of its northern way in, a fire bowl beside them
+			end
 			local sites = (data.sites or {}) :: { [string]: any }
 			-- 2026-12-23: the circles round a place's own solid things (the Crows' Field's `keep`)
 			local ownKeep = WorldModels.keepOff(p.id)
@@ -387,6 +396,15 @@ describe("World models: placements", function()
 					local site = assert(sites[name], name)
 					if math.abs(site.x - c.x) < 1 and math.abs(site.z - c.z) < 1 then
 						return true
+					end
+				end
+				-- 2026-12-23: Hrimvald's barrow stands wall to wall with its neighbours (the owner's place for it): the
+				-- circles of the Ice Watch, the Giants' Hold, the respawn point and the altars reach its outer stones
+				if p.id == "hrimvald_barrow" then
+					for _, n in { { 640, 570 }, { 262, 150 }, { 690, 44 }, { 618, 104 } } do
+						if c.x == n[1] and c.z == n[2] then
+							return true
+						end
 					end
 				end
 				-- R09: the circle round an NPC place inside it (the fisher's haven: the fisher and the angler)

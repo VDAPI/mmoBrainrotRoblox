@@ -337,13 +337,13 @@ function FrostpeakGen.all(): { Build }
 	for _, b in Lairs.all(e.ctx, e.areas) do
 		table.insert(out, b :: any)
 	end
-	-- S149b: the world boss's barrow on the Icewatch plateau, like a hideout: the rocks inside go, the trees keep out
-	WorldBossArena.prune("frostpeak", out, 4, function(b: Build): boolean
-		return b.tag ~= "rocks"
+	-- S149b: the world boss's barrow (2026-12-23: its whole footprint, Data/WorldModels hrimvald_barrow): what stood
+	-- there goes but the Offering Altars and the Ice Watch's walls at its edge, the trees keep out
+	WorldBossArena.prune("frostpeak", out, 0, function(b: Build): boolean
+		return b.tag == "landmark" or b.tag == "wall"
 	end)
-	local arenaSpot = WorldBossArena.spotOn("frostpeak")
-	if arenaSpot then
-		Env.clear(e, arenaSpot.x, arenaSpot.z, arenaSpot.r)
+	for _, c in WorldBossArena.clearings("frostpeak") do
+		Env.clear(e, c.x, c.z, c.r)
 	end
 	for _, b in WorldBossArena.all(e.ctx, "frostpeak") do
 		table.insert(out, b :: any)
@@ -618,7 +618,7 @@ function FrostpeakGen.nodes(): { NodePlacement }
 		table.insert(out, node)
 	end
 	-- S149b: no gathering node in the world boss's barrow (the fight needs the ground)
-	WorldBossArena.prune("frostpeak", out, 6, function(n: NodePlacement): boolean
+	WorldBossArena.prune("frostpeak", out, 0, function(n: NodePlacement): boolean
 		return string.sub(n.kind, 1, 8) == "fishing_"
 	end)
 	nodeCache = out

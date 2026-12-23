@@ -8688,6 +8688,22 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
 - Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
 - W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Boss świata przeniesiony na (680, 304), promień 135; miejsce to model `world_hrimvald_barrow_01` (44 900 trójkątów, 23 siatki; wyjątek od 32 000
+  w `worldmodels.spec`, bo to jedno miejsce na 500 studów). Do importu stoją proste trony i zamknięta brama w tych samych punktach.
+- Ściana w bramie działa tylko na graczy: `players = true` w kolizji modelu, grupa `PlayerWalls` (`Data/BodyGroups`). Boss może wyjść z komory.
+- Trzy drogi (8, 13, 14) schodzą do posadzki. Dawny warunek „120 studów od każdej drogi” ich nie obejmuje; warunek krawędzi mapy liczy
+  się teraz od wolnego brzegu mapy, nie od dawnego kwadratu. Grań Południowa smuklejsza na wschodzie, szczyt za Twierdzą bez zmian.
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135 (gałąź `zespol/bossy/kurhan-walka`)
+- Plac 270 st. nie może być pusty: ciosy sięgają strzelców (47 st. od bossa) i dalej. Ściany lodowca 270 st. szerokie mają trzy przerwy po 20
+  (`gaps` też dla fal w `Logic/Hazards`), bo jedyna przerwa bywałaby 240 st. od gracza. Druga fala lawiny i drugi, słabszy pierścień tupnięcia do 90 st.
+  (`after`: gest bossa na nie nie czeka). Obrażenia jednego trafienia i limit jednego trafienia z rzutu bez zmian.
+- Reguła uników: z każdego miejsca placu da się wyjść chodem (16, bez sprintu) po 0,6 s stania (`tests/hrimvaldplaza.spec` szuka drogi na siatce).
+- Chód 16 (w fazie 3 19,2), nie więcej: między ciosami boss idzie najwyżej 2,2 s, więc zyskuje 7 st. i zostaje w zasięgu idącego wojownika.
+- Tupnięcie 24 zamiast 16: wojownik bije go z 18,7 st., więc dawny krąg go nie dosięgał. HP bez zmian, czas w modelu ten sam.
+- Boss wracający ze smyczy podejmuje walkę po ciosie, gdy jest bliżej niż 81 st. od środka (`WorldBoss.reengage`), inaczej szedłby 12 s bez ciosu.
+- Kierunek przedsionka to dana (`antechamber.dirX/dirZ`), liczy go `WorldBoss.antechamberAt`. Pomocnicy wstają 60 st. od środka co 60°.
 - 2026-12-23 jaskinie R03 (właściciel: 3 × 100): Kopalnia, Leże i Kuźnia to trzy osobne commity; jedną można cofnąć
   bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
 - 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.

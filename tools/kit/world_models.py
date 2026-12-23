@@ -589,6 +589,10 @@ def braces(items):
 def collide_line(c):
     num, vec = tm.num, tm.vec
     k = c['kind']
+    if c.get('players') or c.get('color'):
+        # 2026-12-23: a wall for player characters only; the colour the boss's ground marks read off an unseen floor
+        extra = (', players = true' if c.get('players') else '') + ((', color = "%s"' % c['color']) if c.get('color') else '')
+        return collide_line({a: b for a, b in c.items() if a not in ('players', 'color')})[:-2] + extra + ' }'
     if k == 'box':
         return '{ kind = "box", x = %s, y = %s, z = %s%s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
                                                              (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
@@ -6929,6 +6933,96 @@ PREPARED['world_giants_hold_keep_01'] = {
     'collide_fn': hold_keep_collision,
 }
 # (end twierdza-olbrzymow)
+
+# prepared: kurhan-hrimvalda (bossy)
+# how far the loose pieces round the barrow sink, so none hangs over the game's ground (tools: bottom against
+# Data/Terrain/frostpeak)
+KURHAN_SINK = {
+    'glazy_03': 4, 'glazy_04': 3, 'glazy_05': 5, 'glazy_07': 7, 'glazy_08': 12, 'glazy_10': 14, 'glazy_11': 17,
+    'holdownik_t_01': 2, 'holdownik_t_02': 3.5, 'holdownik_t_03': 4, 'holdownik_w_01': 2, 'holdownik_w_02': 3.5,
+    'holdownik_w_03': 4.5, 'holdownik_w_04': 3.5, 'kry_04': 2, 'kry_08': 6, 'kry_10': 7, 'kry_14': 2, 'kry_17': 10,
+    'kry_18': 14, 'kry_19': 10, 'kry_20': 7,
+}
+KURHAN_FLOOR = 0.07  # the slabs' top
+KURHAN_R = 135.0  # the open floor (Data/WorldBoss.spots r)
+
+
+def kurhan_edit(objs):
+    for ob in objs:
+        ob.location.z -= KURHAN_SINK.get(ob.name[len('kurhan_'):], 0)
+    bpy.context.view_layer.update()
+
+
+def kurhan_collision(objs, spec):
+    """The floor, the thrones (stool, seat, back), the front with its two wings and its two broken lids, the closed chamber
+    round the gate's open way, the king's throne over it, the guards, the bowls, the kneelers, the blocks, a full wall of
+    ice in each gap between the thrones; an unseen wall in the gate for players only (the boss may come out of the
+    chamber). No collision: crowns, cracks, snow, icicles, flames, the chamber's own meshes, the ice teeth in the gate."""
+    out = [dict(cyl((0, 0), KURHAN_R + 2, (-2.0, KURHAN_FLOOR)), color='#303A49')]
+
+    def of(ob, x, y, z):
+        m = ob.matrix_world
+        t, q, s = m.to_translation(), m.to_euler(), m.to_scale()
+        return frame_box((t.x, t.y, q.z), (x[0] * s.x, x[1] * s.x), (y[0] * s.y, y[1] * s.y), (t.z + z[0] * s.z, t.z + z[1] * s.z))
+
+    for ob in sorted(objs, key=lambda o: o.name):
+        n = ob.name[len('kurhan_'):]
+        if n.startswith('tron_') and n != 'tron_krola':
+            broken = n.startswith('tron_zlamany')
+            out += [of(ob, (-25, 25), (-29.6, -18.5), (-4, 7)), of(ob, (-29.6, 29.6), (-18.5, 21.3 if broken else 29), (-4, 45))]
+            out += [of(ob, (-17, 17), (21.3, 62), (-4, 14)), of(ob, (-17, 10), (62, 86), (-4, 20))] if broken else [
+                of(ob, (-28.5, 28.5), (6, 24), (45, 75))]
+        elif n.startswith('strazniczy'):
+            out.append(of(ob, (-9.2, 9.2), (-5.3, 5.3), (0, 62)))
+        elif n.startswith('holdownik'):
+            out.append(of(ob, (-4.2, 4.2), (-5.2, 5.8), (0, 9.8)))
+        elif n.startswith('misa'):
+            t, s = ob.matrix_world.to_translation(), ob.matrix_world.to_scale()
+            top = max((ob.matrix_world @ v.co).z for v in ob.data.vertices)
+            out.append(cyl((round(t.x, 2), round(t.y, 2)), round(4.4 * s.x, 2), (round(t.z - 2, 2), round(t.z + (top - t.z) * 0.55, 2))))
+        elif n.startswith('glazy'):
+            out += [of(ob, (-6.4, 7), (-4.5, 4.5), (-1, 7)), of(ob, (6, 12), (-1, 5), (-1, 5))]
+        elif n.startswith('kry'):
+            out.append(of(ob, (-6.6, 7), (-6, 3.8), (-0.6, 10)))
+        elif n.startswith('wieko_l'):
+            out.append(of(ob, (-35.6, 1), (-5.2, 4), (-36, 36)))
+        elif n.startswith('wieko_p'):
+            out.append(of(ob, (-1, 35.6), (-5.2, 4), (-36, 36)))
+    # the gaps between the thrones
+    for deg in (118, 144, -118, -144):
+        a = math.radians(deg)
+        out.append(frame_box((166 * math.sin(a), 166 * math.cos(a), -a), (-7, 7), (-10, 10), (-2, 40)))
+    for s in (-1, 1):
+        f = (s * 67.0, 158.0, math.radians(-s * 24))
+        out.append(frame_box(f, tuple(sorted((0, s * 78))), (1, 30), (-2, 100)))
+        out.append(box(tuple(sorted((s * 54, s * 69))), (151, 175), (-2, 122)))
+        out.append(box(tuple(sorted((s * 54, s * 68))), (175, 238), (-2, 122)))
+    out += [box((-68, 68), (222, 238), (-2, 122)), box((-69, 69), (150, 238), (119, 146)), box((-60, 60), (146, 222), (146, 226)),
+            box((-50, 50), (200, 230), (226, 388))]
+    out.append(dict(box((-58, 58), (157.5, 161.5), (-1, 121)), players=True))
+    return out
+
+
+KURHAN_MATS = {'kam': 'Slate', 'kam_c': 'Slate', 'kam_j': 'Slate', 'kam_k': 'Slate', 'wneka': 'Slate', 'lod': 'Ice', 'lod_c': 'Ice',
+               'blask': 'Neon', 'blask_c': 'Neon', 'snieg': 'Snow', 'zbroja': 'Metal', 'zbroja_c': 'Slate', 'zloto': 'Metal',
+               'zloto_c': 'Metal', 'plyta': 'Slate', 'plyta_b': 'Slate', 'plyta_j': 'Slate', 'lod_p': 'Glacier', 'lod_pc': 'Glacier',
+               'fuga': 'Slate', 'zelazo': 'CorrodedMetal', 'ogien': 'Neon', 'ogien_j': 'Neon'}
+PREPARED['world_hrimvald_barrow_01'] = {
+    # Lodowe Szczyty, Hrimvald's Barrow (the world boss's place, Data/WorldBoss): a floor 270 across in a ring of eight
+    # giants' thrones (128-240), the king's throne 392 over the gate of his chamber (108 x 120). The origin is the floor's
+    # centre, the main way in at -Y, two side ways in at +-76 degrees. The owner's 100 (v5).
+    'art': '../bossy/kurhan-hrimvalda/v5.glb', 'source': 'bossy.kurhan-hrimvalda v5', 'prefix': 'kurhan',
+    'art_build': '../bossy/kurhan-hrimvalda/build.py', 'mats': KURHAN_MATS,
+    'shadowless': ['kurhan_blask', 'kurhan_blask_c', 'kurhan_ogien', 'kurhan_ogien_j', 'kurhan_plyta', 'kurhan_plyta_b', 'kurhan_plyta_j',
+                   'kurhan_lod_p', 'kurhan_lod_pc', 'kurhan_fuga'],
+    'lights': [light(p, 60, 2.6, '#FFA04A', lamp=False) for p in ((-41, -206, 32), (41, -206, 32))] + [
+        light(p, 56, 2.4, '#FFA04A', lamp=False) for p in ((216.2, 15, 36.5), (201.1, 81.2, 35.5), (-200.6, 81.2, 46.5), (-188.6, 8.7, 32.5))] + [
+        light((0, 206, 46), 60, 3.6, '#58C8FF', lamp=False)] + [
+        light(p, 60, 2.8, '#58C8FF', lamp=False) for p in ((-52, 144, 34), (52, 144, 34))] + [
+        light((0, 190, 300), 60, 2.0, '#7FD6FF', lamp=False)],
+    'edit': kurhan_edit, 'collide_fn': kurhan_collision,
+}
+# (end kurhan-hrimvalda)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:

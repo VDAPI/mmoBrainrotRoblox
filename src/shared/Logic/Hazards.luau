@@ -11,7 +11,7 @@
 --          target), bounces off the arena circle, boomerang return after `range`; hits along its swept segment
 --   lob    an arc from the caster to (tx, tz) landing after `delay` (its flight); a circle of `radius` at the landing
 --   wave   a front moving from (x, z) along `a` over `length` at `speed`: `width` across, `thick` deep, an optional
---          safe gap (`gapAt` from the axis, `gap` wide); walls of ice and runs of fire
+--          safe gap or several (`gapAt` from the axis, `gap` wide, `gaps` of them); walls of ice and runs of fire
 --   ring   a ring growing from (x, z) at `speed` up to `maxRadius`, `thick` deep, optional gaps; `low` = it can be
 --          jumped over
 --   sweep  a cone of `radius` and `cone` degrees turning from `from` to `to` (radians off `a`) over `seconds`
@@ -49,7 +49,7 @@ export type Emitter = {
 	back: number?, -- wave: starts this far behind the origin (walls from the arena edge)
 	gap: number?, -- wave: width of the safe gap (0 = none)
 	maxRadius: number?, -- ring
-	gaps: number?, -- ring: gaps evenly round
+	gaps: number?, -- ring: gaps evenly round; wave: gaps evenly across (default 1; `gap` wide each)
 	gapAngle: number?, -- ring: degrees of each gap
 	low: boolean?, -- ring: can be jumped over
 	cone: number?, -- sweep: degrees wide
@@ -59,6 +59,7 @@ export type Emitter = {
 	offset: number?, -- studs in front of the origin the emitter starts (a hand, a mouth)
 	share: number?, -- damage x the cast's damage (default 1)
 	look: string?, -- the client's look (Vfx/HazardFx), default the pattern's
+	after: boolean?, -- a late second wave of the blow: the caster's gesture does not hold for it (Logic/HazardGesture)
 }
 
 export type Pattern = {
@@ -321,8 +322,11 @@ function Hazards.expand(pattern: Pattern, cast: Cast): { Inst }
 						inst.x = o.x - math.cos(a) * back + math.cos(a) * offset
 						inst.z = o.z - math.sin(a) * back + math.sin(a) * offset
 						if inst.gap > 0 then
-							local half = inst.width / 2 - inst.gap / 2 - 1
-							inst.gapAt = if half > 0 then rng:float(-half, half) else 0
+							-- `gaps` equal parts of the front, a gap in each, all moved by one random step
+							inst.gaps = math.max(1, math.floor(inst.gaps))
+							local part = inst.width / inst.gaps
+							local half = part / 2 - inst.gap / 2 - 1
+							inst.gapAt = (part - inst.width) / 2 + (if half > 0 then rng:float(-half, half) else 0)
 						end
 					elseif kind == "ring" then
 						local t = if aim.target and e.aim == "target" then cast.targets[aim.target] else nil
@@ -498,6 +502,44 @@ function Hazards.inRingGap(inst: Inst, angle: number): boolean
 	return false
 end
 
+-- Whether `side` (studs off a wave's axis) lies in one of its gaps (`gapAt` = the first one's middle).
+function Hazards.inWaveGap(inst: Inst, side: number): boolean
+	if inst.gap <= 0 then
+		return false
+	end
+	local part = inst.width / math.max(1, inst.gaps)
+	for i = 0, math.max(1, inst.gaps) - 1 do
+		if math.abs(side - inst.gapAt - part * i) <= inst.gap / 2 then
+			return true
+		end
+	end
+	return false
+end
+
+-- The solid parts of a wave's front between its gaps, cut into blocks of at most `step` studs (what the clients draw:
+-- the drawn opening is exactly the safe gap).
+function Hazards.waveBlocks(inst: Inst, step: number): { { mid: number, width: number } }
+	local out: { { mid: number, width: number } } = {}
+	local function fill(from: number, to: number)
+		local n = math.ceil((to - from) / step)
+		for i = 1, n do
+			local w = (to - from) / n
+			table.insert(out, { mid = from + w * (i - 0.5), width = w })
+		end
+	end
+	local at = -inst.width / 2
+	if inst.gap > 0 then
+		local part = inst.width / math.max(1, inst.gaps)
+		for i = 0, math.max(1, inst.gaps) - 1 do
+			local middle = inst.gapAt + part * i
+			fill(at, middle - inst.gap / 2)
+			at = middle + inst.gap / 2
+		end
+	end
+	fill(at, inst.width / 2)
+	return out
+end
+
 -- Whether the player at (px, py, pz) was hit between the state's previous and current time. `groundY` = the ground
 -- under the player (jumping over a `low` ring).
 function Hazards.hits(inst: Inst, st: State, px: number, py: number, pz: number, groundY: number?): boolean
@@ -538,7 +580,7 @@ function Hazards.hits(inst: Inst, st: State, px: number, py: number, pz: number,
 		if math.abs(side) > inst.width / 2 then
 			return false
 		end
-		if inst.gap > 0 and math.abs(side - inst.gapAt) <= inst.gap / 2 then
+		if Hazards.inWaveGap(inst, side) then
 			return false
 		end
 		if tau0 >= inst.length / math.max(0.1, inst.speed) + 0.001 then

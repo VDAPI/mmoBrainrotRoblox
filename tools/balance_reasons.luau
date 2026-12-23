@@ -8945,6 +8945,10 @@ local M = {
 				session = "S156",
 				why = "new (owner 2026-10-20): the barrow's vestibule in front of the opening (centre r + 20, radius 16) is always free of PvP",
 			},
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: r + 25, radius 26 (the main entrance is 62 wide, was 40) and the direction as data (dirX, dirZ: towards the main entrance, middle (532, 364)); it was always -Z",
+			},
 		},
 		["WorldBoss:*"] = {
 			{
@@ -8991,10 +8995,26 @@ local M = {
 				why = "audyt lochy R01 P3 (owner 2026-12-15): the boss's HP follows the crowd, a line through 5 fighters = 45 % and 20 = 100 % (10 = 63 %, 15 = 82 %), never under 30 %, from the most fighters of the last 60 s at the spawn, while untouched and at every phase. Model (Balance.targetsS149): 5 players L100 ~9-10 min and win before the enrage, 10 L99 6.5-7.4 min (was 10-11.6 at full HP), 20 unchanged 5.1-5.8 min, more players always faster; the channel breaks from the same HP (5 players 4.3 s of 5.5)",
 			},
 		},
+		["WorldBoss:spots[icewatchPlateau]*"] = {
+			{
+				session = "2026-12-23",
+				why = "kurhan R07 (owner: much bigger, he is a big boss): the spot (490, 360) r 70 -> (680, 304) r 135, free 0 (the whole plaza is empty); leash and fighters' circle follow r (135 and 165)",
+			},
+		},
+		["WorldBoss:reengage"] = {
+			{
+				session = "2026-12-23",
+				why = "new: the world boss going home from a runaway fights on when hit within 0.6 x r (81 studs) of the middle: the way home is up to 135 studs = 12 s without a blow (70 studs, 8 s before), free damage for whoever drags him out",
+			},
+		},
 		["WorldBoss:barReach"] = {
 			{
 				session = "2026-12-15",
 				why = "audyt lochy R01 P1: the top boss bar shows within the fighters' circle + 60 studs of the boss (r 70 + 30 + 60)",
+			},
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: 60 -> 80: with the plaza's r 135 the bar shows from 245 studs, the start of the barrow's alley",
 			},
 		},
 		["WorldBoss:share*"] = {
@@ -9033,6 +9053,24 @@ local M = {
 			{
 				session = "S154",
 				why = "owner 2026-10-18: world boss reward from level 70 (was 80; frostpeak opens at 70)",
+			},
+		},
+		["Bosses:byId.hrimvald.moveSpeed"] = {
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: 13 -> 16 (the ways on the plaza r 135 are twice as long): a player's walk; phase 3 x1.2 = 19.2, under the sprint 21.6. In the 2.2 s between two attacks he gains at most 7 studs on a walking fighter, who still reaches him (18.7 studs from his middle)",
+			},
+		},
+		["Bosses:byId.hrimvald.attacks[glacierStomp].radius"] = {
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: 16 -> 24: a melee fighter hits him from up to 18.7 studs, so the old circle was escaped by standing at arm's length; from his side to the edge 1.0 s of walking in a 2.2 s windup",
+			},
+		},
+		["Bosses:byId.hrimvald.attacks[iceSpikes].length"] = {
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: 50 -> 80, as long as the pattern that replaces it (hv_spikeWave): past the ranged fighters' reach (47)",
 			},
 		},
 		["Bosses:byId.hrimvald*"] = {
@@ -9120,17 +9158,29 @@ local M = {
 				session = "S159",
 				why = "new module: dodgeable hazard patterns of the bosses (projectiles, lobs, waves, rings, breath) and real arrows / bolts of ranged monsters and Elite II throws; owner COMBAT 2026-10-21; every pattern warns >= 0.6 s, flies <= 70 studs/s, per-hit share of a Mage's HP <= 0.45 (tests/hazards.spec)",
 			},
+			{
+				session = "2026-12-23",
+				why = "kurhan R07 (owner: a boss this big on a plaza r 135, was 70): Hrimvald's patterns use the plaza and reach the ranged fighters (up to 47 studs from him): glacier walls 270 wide with three gaps of 20 at 17 studs/s, a second fall of ten ice blocks a second after the first, 22 shards within 90 studs, a breath of 64 studs with a longer warning (1.5 -> 2.2 s), javelins 125 studs far, spikes 80, a second, weaker stomp ring (share 0.7) out to 90; every one can be walked out of (16 studs/s) after 0.6 s of standing still from any place (tests/hrimvaldplaza.spec); at most one hit a cast as before",
+			},
 		},
 		["BossTuning:patterns*"] = {
 			{
 				session = "S159",
 				why = "new: which boss attacks fly as dodgeable patterns (replace: same damage, one hit), extra patterns after area attacks and timed ambient patterns per phase (phase 2+ escalation); damage = x the boss attack per hit, capped by tests/hazards.spec (owner COMBAT 2026-10-21)",
 			},
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: Hrimvald's javelins at 3 fighters instead of 2 (the plaza is almost four times the area, 10-20 players stand wider apart); the damage per hit stays",
+			},
 		},
 		["BossTuning:arenaRadius*"] = {
 			{
 				session = "S159",
 				why = "new: studs of the circle bouncing projectiles reflect off (dungeon floor 74 with nothing solid within 50; world boss spot 70)",
+			},
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: the world boss's circle 64 -> 125 (plaza r 135, 10 studs inside its edge); none of his projectiles bounces today",
 			},
 		},
 		["BossTuning:extra.morvane.shield.every"] = {
@@ -13995,6 +14045,10 @@ local M = {
 			{
 				session = "2026-12-23",
 				why = "bossy.pomysly A6: a boss's telegraphs are sent to its whole hall (80 studs before: a fighter by the wall never saw the golden circle that kills); a view distance, no damage",
+			},
+			{
+				session = "2026-12-23",
+				why = "kurhan R07: 240 -> 340: the fighters' circle of the world boss is 330 studs across, the empty golden circle hits everybody in it, so everybody must see it (the dungeon halls are smaller: nothing changes there)",
 			},
 		},
 		["Combat:sleepRadius"] = {

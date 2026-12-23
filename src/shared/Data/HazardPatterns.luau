@@ -312,14 +312,27 @@ local PATTERNS: { [string]: Pattern } = {
 		look = "spikeWave",
 		color = "#9FD8FF",
 		big = true,
-		emitters = { { kind = "wave", aim = "target", width = 7, thick = 3, length = 50, speed = 30, offset = 3 } },
+		emitters = { { kind = "wave", aim = "target", width = 7, thick = 3, length = 80, speed = 38, offset = 3 } },
 	}),
 	-- a huge ice block on each of five fighters (replaces avalanche's circles)
 	hv_iceBlocks = pattern({
 		look = "iceShard",
 		color = "#BFE6FF",
 		big = true,
-		emitters = { { kind = "lob", aim = "target", radius = 9 } },
+		emitters = {
+			{ kind = "lob", aim = "target", radius = 9 },
+			-- kurhan R07: the second fall, a second after the first, all over the plaza round him
+			{
+				kind = "lob",
+				aim = "scatter",
+				count = 10,
+				every = 0.12,
+				radius = 9,
+				scatter = 100,
+				delay = 3.2,
+				after = true,
+			},
+		},
 	}),
 	-- the ice shard rain: small shards over the whole field, staggered, each with its own circle
 	hv_shardRain = pattern({
@@ -328,8 +341,8 @@ local PATTERNS: { [string]: Pattern } = {
 		hits = 2,
 		hitGap = 0.5,
 		emitters = {
-			{ kind = "lob", aim = "target", count = 3, every = 0.12, radius = 3.5, scatter = 9, delay = 1.1 },
-			{ kind = "lob", aim = "scatter", count = 10, every = 0.12, radius = 3.5, scatter = 50, delay = 1.1 },
+			{ kind = "lob", aim = "target", count = 3, every = 0.12, radius = 4.5, scatter = 11, delay = 1.2 },
+			{ kind = "lob", aim = "scatter", count = 22, every = 0.1, radius = 4.5, scatter = 90, delay = 1.2 },
 		},
 	}),
 	-- the frost breath: a cone that turns across the front of the giant
@@ -341,16 +354,17 @@ local PATTERNS: { [string]: Pattern } = {
 			{
 				kind = "sweep",
 				aim = "target",
-				radius = 34,
+				radius = 64,
 				cone = 34,
 				from = -60,
 				to = 60,
-				seconds = 2.4,
-				delay = 1.5,
+				seconds = 3,
+				delay = 2.2,
 			},
 		},
 	}),
-	-- phase 2-3: two glacier walls rise at the arena's edge and slide across it, each with one gap to slip through
+	-- phase 2-3: two glacier walls rise at the plaza's edge and slide across it, each with three gaps to slip through
+	-- (kurhan R07: one gap in 270 studs would be up to 240 away)
 	hv_glacierWalls = pattern({
 		look = "iceWall",
 		color = "#A8DCFF",
@@ -360,12 +374,13 @@ local PATTERNS: { [string]: Pattern } = {
 				kind = "wave",
 				aim = "around",
 				arms = 2,
-				width = 140,
+				width = 270,
 				thick = 3,
-				length = 124,
-				back = 62,
-				speed = 11,
-				gap = 14,
+				length = 260,
+				back = 130,
+				speed = 17,
+				gap = 20,
+				gaps = 3,
 				delay = 2.2,
 			},
 		},
@@ -380,20 +395,34 @@ local PATTERNS: { [string]: Pattern } = {
 				aim = "target",
 				count = 7,
 				spread = 50,
-				speed = 32,
+				speed = 42,
 				radius = 1.3,
-				range = 70,
-				life = 2.6,
-				delay = 1.1,
+				range = 125,
+				life = 3.2,
+				delay = 1.2,
 				offset = 4,
 			},
 		},
 	}),
-	-- the stomp's shock ring: jump it or keep away
+	-- the stomp's shock rings: jump them or keep away; the first one round him, then a weaker one that runs far out, to
+	-- the ranged fighters (one hit of the two at most)
 	hv_stompRing = pattern({
 		look = "quakeRing",
 		color = "#BFE6FF",
-		emitters = { { kind = "ring", aim = "forward", speed = 22, maxRadius = 34, thick = 2.4, low = true } },
+		emitters = {
+			{ kind = "ring", aim = "forward", speed = 22, maxRadius = 44, thick = 2.4, low = true },
+			{
+				kind = "ring",
+				aim = "forward",
+				speed = 28,
+				maxRadius = 90,
+				thick = 2.4,
+				low = true,
+				delay = 3.4,
+				after = true,
+				share = 0.7,
+			},
+		},
 	}),
 }
 

@@ -880,7 +880,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 27, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 34, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = { exp = 113935, gold = 368, marks = 10 },
 	},
 	{
@@ -889,7 +889,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 31, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 43, monster = "frozenKnight", area = "frostpeak_icewatch" } },
 		reward = { exp = 116435, gold = 372, marks = 10 },
 	},
 	{
@@ -907,7 +907,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 28, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 35, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = {
 			exp = 121513,
 			gold = 380,
@@ -925,7 +925,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 32, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 43, monster = "frozenKnight", area = "frostpeak_icewatch" } },
 		reward = { exp = 124090, gold = 384, marks = 11 },
 	},
 	{
@@ -934,7 +934,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 28, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 35, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = { exp = 126693, gold = 388, marks = 11 },
 	},
 	{
@@ -943,7 +943,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 32, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 44, monster = "frozenKnight", area = "frostpeak_icewatch" } },
 		reward = { exp = 129322, gold = 392, marks = 11 },
 	},
 	{
@@ -961,7 +961,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 28, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 36, monster = "dragonspawn", area = "frostpeak_temple" } },
 		reward = { exp = 134656, gold = 400, marks = 11 },
 	},
 	{
@@ -970,7 +970,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 33, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 45, monster = "frozenKnight", area = "frostpeak_icewatch" } },
 		reward = { exp = 137361, gold = 404, marks = 11 },
 	},
 	{
@@ -988,7 +988,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 26, monster = "iceElemental", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 14, monster = "iceElemental", area = "frostpeak_icewatch" } },
 		reward = { exp = 142848, gold = 412, marks = 11 },
 	},
 	{

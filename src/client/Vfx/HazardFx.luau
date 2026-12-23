@@ -70,6 +70,7 @@ type Piece = {
 	stopTele: (() -> ())?,
 	lastRow: number, -- waves: the front of the last row of spikes
 	lastBreath: number, -- sweeps: the last ground cone
+	spans: { { mid: number, width: number } }, -- wide waves: the wall's blocks between its gaps
 }
 
 type Live = {
@@ -110,6 +111,9 @@ local DARK = Color3.fromHex("#2A2420")
 local LANE_ALPHA = 0.8 -- S160: 0.55 -> 0.8 (and LANE_FIRST from the first frame)
 local LANE_FIRST = 0.3
 local SHELL_ALPHA = 0.6 -- S160: transparency of an orb's glowing shell
+-- a wall across a big field (over this many studs) is this tall, of longer blocks
+local WALL_WIDE = 200
+local WALL_HIGH = 16
 local LOB_HEIGHT = 0.35 -- arc height per stud of distance
 local SKY_HEIGHT = 46 -- studs a falling shard / meteor starts above its landing
 local ROW_STEP = 3 -- studs between two rows of spikes of a wave
@@ -200,7 +204,7 @@ local function addTrail(piece: Piece, holder: BasePart, color: Color3, width: nu
 end
 
 local function newPiece(): Piece
-	return { parts = {}, strips = {}, spin = 0, lastRow = -1, lastBreath = -1 }
+	return { parts = {}, strips = {}, spin = 0, lastRow = -1, lastBreath = -1, spans = {} }
 end
 
 -- The body of a bolt by its look.
@@ -300,7 +304,8 @@ local function laneFor(inst: Hazards.Inst, live: Live): BasePart?
 	if inst.homing > 0 or inst.delay < Hazards.MIN_WARN then
 		return nil
 	end
-	local length = math.min(inst.range, inst.speed * inst.life, 60)
+	-- a volley made for a big field shows its whole way (Hrimvald's javelins), the others the first 60 studs
+	local length = math.min(inst.range, inst.speed * inst.life, if inst.range > 100 then inst.range else 60)
 	-- S160: as wide as the band it hits (radius + the player's), thicker and lifted out of grass
 	local width = 2 * (inst.radius + Hazards.PLAYER_RADIUS)
 	local lane = part("Block", live.mark, v3(width, 0.25, length), Enum.Material.Neon, 1 - LANE_FIRST)
@@ -440,20 +445,16 @@ local function begin(live: Live, i: number, inst: Hazards.Inst, t: number)
 			})
 		else
 			-- a wall: blocks across its width (its gap left open) rise at its start during the warning
-			local step = if live.low then 10 else 6
-			local half = inst.width / 2
-			local x = -half
-			while x < half do
-				local mid = x + step / 2
-				if inst.gap <= 0 or math.abs(mid - inst.gapAt) > inst.gap / 2 + step / 2 then
-					local block = part("Block", live.mark, v3(step, 0.2, inst.thick), Enum.Material.Ice, 0.25)
-					table.insert(piece.parts, block)
-				end
-				x += step
+			local step = if inst.width > WALL_WIDE then (if live.low then 18 else 10) else (if live.low then 10 else 6)
+			piece.spans = Hazards.waveBlocks(inst, step)
+			for _, span in piece.spans do
+				local block = part("Block", live.mark, v3(span.width, 0.2, inst.thick), Enum.Material.Ice, 0.25)
+				table.insert(piece.parts, block)
 			end
 		end
 	elseif inst.kind == "ring" then
-		local n = if live.low then 14 else 28
+		-- a ring of a big field (over 50 studs) has more, longer pieces: closed at its full size too
+		local n = if inst.maxRadius > 50 then (if live.low then 24 else 40) else (if live.low then 14 else 28)
 		for _ = 1, n do
 			table.insert(piece.parts, part("Block", live.mark:Lerp(DARK, 0.15), v3(1, 1.6, 1), Enum.Material.Slate))
 			-- S160: a glowing band at its foot (the edge to jump), on low quality too; studio review 2026-10-21: deep
@@ -562,23 +563,15 @@ local function draw(live: Live, i: number, inst: Hazards.Inst, st: Hazards.State
 			if inst.width > 30 then
 				-- the wall rises during its warning
 				local k = 1 - (start - t) / math.max(0.05, inst.delay)
-				local step = if live.low then 10 else 6
-				local h = 1 + 9 * k
+				local h = (if inst.width > WALL_WIDE then WALL_HIGH else 10) * (0.1 + 0.9 * k)
 				local base = facing(inst.x, inst.y, inst.z, inst.a)
-				local x = -inst.width / 2
-				local n = 0
-				while x < inst.width / 2 do
-					local mid = x + step / 2
-					if inst.gap <= 0 or math.abs(mid - inst.gapAt) > inst.gap / 2 + step / 2 then
-						n += 1
-						local p = piece.parts[n]
-						if p then
-							p.Size = v3(step, h, inst.thick)
-							-- the wave's side axis is the frame's -X (Logic/Hazards: side = -dx*sin + dz*cos)
-							p.CFrame = base * CFrame.new(-mid, h / 2, 0)
-						end
+				for n, span in piece.spans do
+					local p = piece.parts[n]
+					if p then
+						p.Size = v3(span.width, h, inst.thick)
+						-- the wave's side axis is the frame's -X (Logic/Hazards: side = -dx*sin + dz*cos)
+						p.CFrame = base * CFrame.new(-span.mid, h / 2, 0)
 					end
-					x += step
 				end
 			end
 			return true
@@ -587,19 +580,11 @@ local function draw(live: Live, i: number, inst: Hazards.Inst, st: Hazards.State
 		local front = Hazards.frontAt(inst, tau)
 		local base = facing(inst.x, inst.y, inst.z, inst.a)
 		if inst.width > 30 then
-			local n = 0
-			local step = if live.low then 10 else 6
-			local x = -inst.width / 2
-			while x < inst.width / 2 do
-				local mid = x + step / 2
-				if inst.gap <= 0 or math.abs(mid - inst.gapAt) > inst.gap / 2 + step / 2 then
-					n += 1
-					local p = piece.parts[n]
-					if p then
-						p.CFrame = base * CFrame.new(-mid, p.Size.Y / 2, -front)
-					end
+			for n, p in piece.parts do
+				local span = piece.spans[n]
+				if span then
+					p.CFrame = base * CFrame.new(-span.mid, p.Size.Y / 2, -front)
 				end
-				x += step
 			end
 		else
 			-- rows of spikes / flames popping up behind the front
@@ -654,13 +639,14 @@ local function draw(live: Live, i: number, inst: Hazards.Inst, st: Hazards.State
 				end
 			else
 				local arc = 2 * math.pi * math.max(r, 1) / n
-				p.Size = v3(math.min(arc + 0.2, 6), 1.6 * (1 - 0.5 * fade) + 0.2, inst.thick * 0.6)
+				local longest = if inst.maxRadius > 50 then math.huge else 6
+				p.Size = v3(math.min(arc + 0.2, longest), 1.6 * (1 - 0.5 * fade) + 0.2, inst.thick * 0.6)
 				local turn = CFrame.Angles(0, -a + math.pi / 2, 0)
 				local foot = CFrame.new(inst.x + math.cos(a) * r, inst.y, inst.z + math.sin(a) * r) * turn
 				p.CFrame = foot * CFrame.new(0, p.Size.Y / 2, 0)
 				p.Transparency = 0.1 + 0.6 * fade
 				if strip then
-					strip.Size = v3(math.min(arc + 0.3, 6.2), 0.3, inst.thick * 0.9)
+					strip.Size = v3(math.min(arc + 0.3, longest + 0.2), 0.3, inst.thick * 0.9)
 					strip.CFrame = foot * CFrame.new(0, 0.2, 0)
 					strip.Transparency = 0.15 + 0.6 * fade
 				end

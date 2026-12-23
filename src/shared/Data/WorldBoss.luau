@@ -45,18 +45,19 @@ return table.freeze({
 		warn = table.freeze({ 1800, 600, 120 }),
 		linger = 60, -- seconds the marker stays after the kill or the leave
 	}),
-	-- S149: the arena on the Icewatch plateau (area 88-100): dry, gentle ground in the whole circle, >= 120 studs from
-	-- portals, cave mouths, hideouts and road edges (tests/worldboss.spec); S149b dresses it as the Forefather's Barrow
-	-- (Logic/WorldGen/WorldBossArena) and keeps the area groups, arrivals, events and Auto Hunt out of r +
-	-- AreaSpawns.LAIR_CLEARANCE (AreaSpawns.reservedCircles, like a hideout)
+	-- S149: the arena: dry, level ground in the whole circle, >= 120 studs from portals, cave mouths and hideouts
+	-- (tests/worldboss.spec); 2026-12-23: Hrimvald's barrow at the foot of the eastern mountains between the temple and the
+	-- Ice Watch (Data/WorldModels hrimvald_barrow; Logic/WorldGen/WorldBossArena its stand-in and its footprint). The
+	-- area groups, arrivals, events and Auto Hunt keep out of r + AreaSpawns.LAIR_CLEARANCE (AreaSpawns.reservedCircles,
+	-- like a hideout)
 	spots = table.freeze({
 		table.freeze({
 			id = "icewatchPlateau",
 			nameKey = "worldboss.spot.icewatchPlateau",
-			x = 490,
-			z = 360,
-			r = 70,
-			free = 10,
+			x = 680,
+			z = 304,
+			r = 135,
+			free = 0,
 		}),
 	}),
 	-- S149b: the party size the fight is made for (the map card, the HUD, the wiki; the S149 model's 10-20 players)
@@ -85,7 +86,12 @@ return table.freeze({
 	-- seen in the last `window` s (a crowd stepping out at a threshold does not shrink him).
 	crowdHp = table.freeze({ at = 5, mul = 0.45, full = 20, floor = 0.3, window = 60 }),
 	fighterReach = 30, -- fighters: alive players within r + this of the centre (also the PvP-free circle)
-	barReach = 60, -- audit lochy R01 P1: the top boss bar shows within r + fighterReach + this of the centre
+	-- audit lochy R01 P1: the top boss bar shows within r + fighterReach + this of the centre (kurhan R07: from the
+	-- start of the barrow's alley)
+	barReach = 80,
+	-- kurhan R07: the boss going home from a runaway (past r) takes up the fight again with whoever hits him once he is
+	-- within this share of r of the middle (else he walked 12 s across the plaza without a blow)
+	reengage = 0.6,
 	-- audit lochy R01 P4: 1 % of all points (was 2 % or 3 normal monsters' HP, whichever was lower: ~0.5 % of his
 	-- HP, one blow); P2: the blows the boss lands on the player he fights (his target) count at takenMul
 	share = table.freeze({
@@ -155,9 +161,9 @@ return table.freeze({
 		table.freeze({ id = "shardRain", icon = "✽", pattern = "hv_shardRain" } :: Threat),
 		table.freeze({ id = "stompRing", icon = "※", pattern = "hv_stompRing" } :: Threat),
 	}),
-	-- S156 (owner 2026-10-20): the barrow is a cave hollow (cliff walls round the ring, Logic/WorldGen/WorldBossArena) entered
-	-- through a vestibule in front of the opening (local -Z): its circle (centre r + d from the spot's centre, radius r)
-	-- is always free of PvP, boss or no boss
-	antechamber = table.freeze({ d = 20, r = 16 }),
+	-- S156 (owner 2026-10-20): the vestibule in front of the barrow's main entrance: its circle (centre r + d from the
+	-- spot's centre along (dirX, dirZ), radius r) is always free of PvP, boss or no boss. kurhan R07: the direction is
+	-- data (a unit vector towards the main entrance: its middle is (532, 364) on the map), it was always -Z
+	antechamber = table.freeze({ d = 25, r = 26, dirX = -0.927, dirZ = 0.375 }),
 	publishEvery = 0.5, -- seconds between two state sends at most (only on a change)
 })

@@ -18514,6 +18514,20 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
   `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
 - Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Model: `tools/kit/world_models.py` (`kurhan_*`), `Data/WorldModels` (`hrimvald_barrow`, pole `top` w `Hole`), `WorldModelWriter`,
+  `TownModels.collide` (`players`, `color`), `Data/BodyGroups`. Luźne bryły opuszczone do gruntu gry (`KURHAN_SINK`).
+- Teren i drogi: `Data/Terrain/frostpeak`, `Data/Areas/frostpeak`; chór w `Data/Ambience`. Obrys pusty: `WorldBossArena.FOOT` / `prune` /
+  `clearings` (skały, żyły, drzewa, obóz kultu, pochodnie, domy potworów), szlak pielgrzymów obok (`Scenery`).
+- `WorldBossArena.build`: prosty zamiennik modelu. Testy: `world_hrimvald_barrow.spec` (nowy), `frostpeak`, `worldboss`, `worldmodels`.
+- Łowiska obok kurhanu mają inne grupy, więc lista zleceń łowieckich przeliczona (`tools/contracts_gen.luau`: L87–98, Świątynia i Strażnica).
+- Podgląd z danych gry w Blenderze: `tools/maps/placeview.luau` + `placeview.py`. Paczka: `CO-WGRAC-bossy-R04.txt`. Bez Studio.
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135
+- Dane: `HazardPatterns` (hv_*), `BossTuning`, `Bosses`, `WorldBoss` (`barReach` 80, `reengage`, `antechamber`), `Combat.bossFxRadius` 340,
+  powody w `balance_reasons`. Kod: `Hazards` (`gaps` fal, `waveBlocks`, `after`), `HazardGesture`, `HazardFx` (ściana z bloków dokładnie między
+  przerwami, gęstsze duże pierścienie, pełna linia oszczepów), `Monster.reengage`, `WorldBoss.antechamberAt`, `DuelSpot`, `WorldBossService`.
+- Teksty karty zagrożeń (pl, en), wiki (treść i `bosses.json`; reszta `npm run data` po scaleniu z terenem). Nowy `hrimvaldplaza.spec`. Bez Studio.
 ## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera
 - Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
   `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
