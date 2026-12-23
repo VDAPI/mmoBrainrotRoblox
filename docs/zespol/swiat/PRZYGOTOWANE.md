@@ -10,7 +10,6 @@ terenu, dróg i łowisk działają od razu po wejściu gałęzi na `main`.
 | `wilcze-legowisko` | `world_wolf_den_01` | `wolf_den` | `c124df40` | Łąki | relief gruntu (af713bb3); miejsce `wolfTor`, ścięty pagórek, `MeadowsGen/Grounds` (ścieżka watahy), dom watahy w `MeadowsGrounds`, `tests/meadowsgrounds` | czeka |
 | `matecznik-niedzwiedzi` | `world_bear_ravine_01` | `bear_ravine` | `9a3c793a` | Łąki | relief (af713bb3); punkt odrodzenia (590, 284), bród, dom niedźwiedzi; kontrakty `bearridge` | czeka |
 | `ropuszy-mokradel` | `world_toad_mire_01` | `toad_mire` | `5c253e58` | Łąki | relief (af713bb3); miejsce `toadHall`, wskazówka i tekst (pl, en) w `side_venom`, `QuestPlaces`, `tests/questplace`; kontrakt `toadmire` | czeka |
-| `krucze-pole` | `world_crow_field_01` | `crow_field` | `e912e3b0` | Łąki | relief (af713bb3); miejsce `crowOak`, dom wron | czeka |
 | `debowy-las` | `world_old_oakwood_01` | `old_oakwood` | `f7ad86b3` | Łąki | relief (af713bb3); miejsce `wallow`, dróżka od leśnej ścieżki, dom dzików | czeka |
 | `polana-krolikow` | `world_rabbit_glade_01` | `rabbit_glade` | `7b59a6cb` | Łąki | relief (af713bb3); miejsce `rabbitHill`, dom królików; kontrakty `rabbitfields` | czeka |
 | `klify-nietoperzy` | `world_bat_cliffs_01` | `bat_cliffs` | `86049610` | Bór | wspólna baza (b6bcf9ed); źródło Czarnego Strumienia, odnoga drogi, suma węzłów i wysokości w `tests/duskwood` | czeka |

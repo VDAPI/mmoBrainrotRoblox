@@ -48,10 +48,6 @@ PREPARED.bear_ravine = { flat = 45, bad = { 40, 0 } } -- its cliffs stand in the
 PREPARED.toad_mire = { way = { -456, 632 } } -- from the ground's arrival (Data/Areas), where its map stone sends a player
 -- (end ropuszy-mokradel)
 
--- prepared: krucze-pole
-PREPARED.crow_field = {}
--- (end krucze-pole)
-
 -- prepared: debowy-las
 PREPARED.old_oakwood = {}
 -- (end debowy-las)

@@ -64,9 +64,7 @@ local GROUNDS: { [string]: Ground } = {
 	meadows_crowfield = {
 		groups = 6,
 		sizes = MID,
-		-- the flock at home before its oak (Data/WorldModels crow_field: its plaza); one flock as before, so the boars'
-		-- and the bandits' share of the ground stays (contracts, side_mill)
-		camp = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, at = "crowOak", dx = -14.8, dz = 2.6 },
+		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 1 }, -- a flock over the field
 	},
 	meadows_banditroad = {
 		groups = 10,
