@@ -256,6 +256,8 @@ function Hollow.all(env: Env.Env, out: { Build })
 	Kit.life(env.ctx, "mist", -520, -4.5, 560, 30)
 	Kit.life(env.ctx, "mist", -640, -6, 690, 30)
 	Kit.life(env.ctx, "mist", -420, -4, 510, 26)
+	-- 2026-12-23 (prepared): in the bears' gully at the gorge's end (Data/WorldModels bear_hollow)
+	Kit.life(env.ctx, "mist", -730, -6.5, 745, 30)
 end
 
 return Hollow

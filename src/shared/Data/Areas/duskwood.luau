@@ -56,6 +56,8 @@ local SITES: { [string]: Site } = {
 	-- 2026-12-23 (prepared): Klify Nietoperzy (Data/WorldModels bat_cliffs): the bowl's middle, its arch to the south-west
 	batCliffs = { x = 738, z = -120, rot = 160 },
 	-- prepared: bear_hollow
+	-- 2026-12-23 (prepared): Gawra Czarnych (Data/WorldModels bear_hollow): the gorge's blind end, open to the north-east
+	bearHollow = { x = -736, z = 745.6, rot = 301.5 },
 	-- prepared: rotting_grove
 }
 
@@ -324,6 +326,7 @@ local data: Types.MapAreas = {
 		-- prepared: bat_cliffs
 		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 87 }, -- 2026-12-23 (prepared): the bat cliffs' spires
 		-- prepared: bear_hollow
+		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 87 }, -- 2026-12-23 (prepared): the bears' gully
 		-- prepared: rotting_grove
 	},
 	caves = {

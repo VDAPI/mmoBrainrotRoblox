@@ -1278,6 +1278,31 @@ table.insert(PLACEMENTS, {
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych
+-- Gawra Czarnych Niedźwiedzi (Duskwood, the blind end of Bear Hollow's gorge): the floor's middle, the way in towards
+-- the lost camp north-east; stands for the generator's three root-plate dens (the fallen giant's bridge stays).
+GEO.world_bear_hollow_01 = require("@self/Models/world_bear_hollow_01") :: any
+table.insert(PLACEMENTS, {
+	id = "bear_hollow",
+	model = "world_bear_hollow_01",
+	map = "duskwood",
+	role = "camp",
+	at = { x = -736, z = 745.6 },
+	rot = 301.5,
+	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
+	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = 0 },
+	pads = {},
+	clear = 88,
+	persistent = false,
+	sites = { "bearHollow" },
+	replacesBuilds = { "BearDen_1", "BearDen_2", "BearDen_3" },
+	camp = {
+		area = "duskwood_bearhollow",
+		kind = "blackBear",
+		plaza = { { -2, -26, 14 } },
+		gate = { 0, -48 },
+		door = { 0, -66 },
+	},
+})
 -- (end gawra-czarnych)
 
 -- prepared: zgnily-gaj

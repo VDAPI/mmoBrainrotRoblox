@@ -14,6 +14,7 @@ PREPARED.bat_cliffs = { replaces = false, rim = true } -- no generated camp stoo
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych
+PREPARED.bear_hollow = { rim = true, flat = 60, way = { -626, 664 } } -- from the lost camp on the gorge floor
 -- (end gawra-czarnych)
 
 -- prepared: zgnily-gaj

@@ -47,6 +47,8 @@ local flats: { Types.Flat } = {
 	-- 2026-12-23 (prepared): the bat cliffs' model on the plateau, in the open world only (Data/WorldModels bat_cliffs)
 	{ x = 738, z = -120, r = 74, blend = 12, y = CLIFF_Y, layout = "open" },
 	-- prepared: bear_hollow
+	-- 2026-12-23 (prepared): the bears' gully in the gorge's blind end, in the open world only (bear_hollow)
+	{ x = -736, z = 745.6, r = 62, blend = 12, y = -7.8, layout = "open" },
 	-- prepared: rotting_grove
 	{ x = -690, z = -36, r = 9, blend = 12 }, -- the scout
 	site("duskGate", 13, 16),

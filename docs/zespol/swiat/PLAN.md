@@ -351,6 +351,11 @@ i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/
 <!-- (end klify-nietoperzy) -->
 
 <!-- prepared: gawra-czarnych -->
+- **Gawra Czarnych Niedźwiedzi** (`world_bear_hollow_01`, Mroczna Puszcza, Niedźwiedzi Jar): (-736, 745.6), obrót 301.5,
+  poziom -7.8, ślepy koniec wąwozu. Zastępuje trzy małe legowiska z generatora (`BearDen_1..3`); powalony olbrzym przy
+  pszczelarzu i obóz zaginionych zostają. Dno wyrównane tylko w otwartym świecie, zewnętrzne skarpy modelu wchodzą
+  w zbocza. Siedem ziemnych ramp prowadzi na półki i na pień, drabina na ambonę jest do wspinania. Drogi nie ma:
+  dojście dnem wąwozu od obozu zaginionych.
 <!-- (end gawra-czarnych) -->
 
 <!-- prepared: zgnily-gaj -->

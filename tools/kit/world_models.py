@@ -4269,6 +4269,78 @@ PREPARED['world_bat_cliffs_01'] = {
 # (end klify-nietoperzy)
 
 # prepared: gawra-czarnych
+def gawra_collision(objs, spec):
+    """The gully's banks, shelves, crags and the root plate with its arch and den from the art's meshes; the seven
+    earth ramps as wedges; the fallen giant as a flat-topped trunk one walks along and under; the living giants' boles,
+    the earth over their dens and their outer roots; the hunter's seat with its climbable ladder."""
+    ns = art_namespace('gawra-czarnych/build.py')
+    paths = ns['RAMPS']
+    walk, level = path_height(paths, 0.4), path_level(paths)
+    out = mesh_solids(objs, {'names': ['gawra_grunt', 'gawra_skaly', 'gawra_turnie', 'gawra_bryla', 'gawra_gawra'],
+                             'solids': walk, 'level': level, 'tol': 1.0})
+    out += path_shapes(paths)
+    out += [cyl((x, y), r - 0.4, (-1.0, z)) for x, y, r, z, _ in ns['FLATS'] if z > 1.0]
+    trunk = (ns['FT'][0], ns['FT'][1], ns['PHI'])
+    for k in range(6):
+        s0, s1 = 1.0 + 11.0 * k, 12.0 + 11.0 * k
+        top = 29.1 - 0.027 * (s0 - 3.5)
+        out.append(frame_box(trunk, (s0, s1), (-5.0, 5.0), (13.9, top)))
+        side = 7.8 - 0.2 * k
+        for y0, y1 in ((-side, -5.0), (5.0, side)):
+            out.append(frame_box(trunk, (s0, s1), (y0, y1), (16.5, 26.2)))
+    out.append(frame_box(trunk, (1.0, 7.0), (-4.5, 4.5), (28.0, 30.8)))  # thicker at the root plate
+    # the giants: bole, the earth their roots hold over the den, the outer roots down to the ground
+    calls = record_calls(ns, ['giant'], ['trees'])['giant']
+    for (den, zb, h, r, face, seed), kw, _ in calls:
+        rd = kw.get('rd', 8.2)
+        out.append(cyl((den[0], den[1]), round(r * 1.1, 1), (zb + 0.5, zb + 32.0)))
+        out.append(cyl((den[0], den[1]), round(rd * 0.8, 1), (zb - 2.6, zb + 0.6)))
+        for k in range(13):
+            a = face + 0.42 + (math.tau - 0.84) * k / 12
+            x, y = den[0] + rd * math.cos(a), den[1] + rd * math.sin(a)
+            fz = ns['ground_z'](x, y)
+            if fz < zb - 3 and walk(x, y) is None:
+                out.append(cyl((round(x, 2), round(y, 2)), 0.7, (round(fz - 1.0, 1), round((zb + fz) / 2 + 1.0, 1))))
+    for x, y, h in ns_spruces(ns):
+        out.append(cyl((x, y), 0.9, (round(ns['ground_z'](x, y) - 1.0, 1), round(ns['ground_z'](x, y) + h * 0.5, 1))))
+    # the seat: its pine, the floor, the rails, the ladder up to the floor's front edge
+    z = round(ns['ground_z'](41.0, -43.0), 2)
+    seat = (41.0, -43.0, 0.35)
+    floor = z + 12.68
+    out += [cyl((41.0, -43.0), 1.5, (z - 1.0, z + 24.0)), frame_box(seat, (-4.5, 4.5), (-4.3, 4.4), (floor - 0.5, floor)),
+            frame_box(seat, (-4.4, 4.4), (4.0, 4.4), (floor, floor + 2.0)),
+            frame_box(seat, (4.1, 4.5), (-4.0, 4.4), (floor, floor + 2.0)),
+            frame_box(seat, (-4.5, -4.1), (-3.0, 4.4), (floor, floor + 2.0)),
+            ladder_truss(seat, -1.6, -5.35, z, floor)]
+    return out
+
+
+def ns_spruces(ns):
+    """The spruces on the banks (x, y, height), those on the fallen trunk left out."""
+    calls = record_calls(ns, ['spruce'], ['trees'])['spruce']
+    return [(a[0], a[1], a[3]) for a, _, _ in calls if a[4] < 930]
+
+
+PREPARED['world_bear_hollow_01'] = {
+    # Mroczna Puszcza, Gawra Czarnych Niedźwiedzi (duskwood_bearhollow, 21-27): the gorge's blind end with a fallen
+    # giant tree across it (one walks under it and along its mossy top), the root plate's arch over the main den, three
+    # dens under living giants, earth ramps up to the shelves and the trunk, a hunter's abandoned seat with a ladder.
+    # The origin is the floor's middle, the way in from the front; the bones are old and clean.
+    'art': 'gawra-czarnych/v01.glb', 'source': 'swiat.gawra-czarnych v01', 'prefix': 'gawra',
+    'drop': ['world_bear_hollow_01__ref'],
+    'mats': dict(PREPARED_MATS, grzyb='Neon', grzyb2='Neon', ogien='Neon', deska='WoodPlanks', deska2='WoodPlanks',
+                 kora_s='Wood', kora_z='Wood', korzen2='Wood', drewno_j='Wood', prochno='Wood', liscie3='Grass',
+                 sciolka='Ground', sciolka2='Ground', ciemny='SmoothPlastic', trzon='SmoothPlastic',
+                 jagoda='SmoothPlastic', jagoda2='SmoothPlastic', szyszka='SmoothPlastic', huba='SmoothPlastic'),
+    'shadowless': ['gawra_grzyb', 'gawra_grzyb2', 'gawra_ogien', 'gawra_paproc', 'gawra_paproc2'],
+    'lights': [light((14.0, -40.3, 2.0), 18, 1.2, '#FF9E4D', lamp=False), light((-11.7, 8.9, 9.0), 16, 0.6, '#FFCC94', lamp=False)] + [
+        light(p, 10, 0.8, '#40FFDB', lamp=False) for p in [(-26.0, 3.5, 4.4), (-20.5, 18.5, 4.8), (21.5, 31.0, 5.3),
+                                                           (-7.5, 40.5, 5.0), (29.5, -12.5, 11.6)]],
+    'clusters': [
+        {'names': ['gawra_pnie'], 'gap': 0.2, 'split': 0.8, 'min': 1.6, 'minh': 1.0},
+    ],
+    'collide_fn': gawra_collision,
+}
 # (end gawra-czarnych)
 
 # prepared: zgnily-gaj
