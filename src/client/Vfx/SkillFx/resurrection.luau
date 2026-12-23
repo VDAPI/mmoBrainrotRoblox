@@ -1,7 +1,8 @@
 --!strict
 -- Resurrection's pieces (Data/SkillFx/resurrection). The motion starts with the event (hit = 0): 0.23 the forearms go under the
--- load, 0.32-0.58 he strains it off the ground, 0.66 a dip, 0.80 thrown up to the chest, 0.92 set on its feet. Two arms of
--- light scoop the fallen up in the same time, then open into a dawn.
+-- load, 0.32-0.58 he strains it off the ground, 0.66 a dip, 0.80 thrown up to the chest, 0.92 set on its feet. Two hands of
+-- light, their fingers of different lengths, close round the fallen; a figure of light is lifted out of them, comes down
+-- into the body, and the hands open into a wave and long streaks.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
@@ -27,22 +28,7 @@ end
 local GRIP = 0.23
 local SET = 0.92
 local FADE = 0.65
--- the load's height over the ground: { seconds, studs }
-local LOAD =
-	{ { 0, -1.6 }, { GRIP, 0.2 }, { 0.32, 0.3 }, { 0.58, 1.5 }, { 0.66, 1.2 }, { 0.8, 3 }, { SET, 2.6 }, { 9, 2.6 } }
-
 local PALE = c.HOLY_CREAM
-
-local function loadAt(t: number): number
-	for i = 2, #LOAD do
-		local a, b = LOAD[i - 1], LOAD[i]
-		if t <= b[1] then
-			local u = math.clamp((t - a[1]) / (b[1] - a[1]), 0, 1)
-			return a[2] + (b[2] - a[2]) * u * u * (3 - 2 * u)
-		end
-	end
-	return LOAD[#LOAD][2]
-end
 
 pieces.resurrection_reach = function(ctx: Fx.Ctx)
 	local at = ctx.at
@@ -62,20 +48,29 @@ pieces.resurrection_reach = function(ctx: Fx.Ctx)
 		emission = 0,
 	})
 	-- from both hands the light runs over the ground and under the body
+	local run = timer(GRIP + 0.05)
 	for _, sign in { -1, 1 } do
-		local from = me + body.RightVector * sign * 1.4 + UP * 0.4
-		local to = g + body.RightVector * sign * 1.8 + UP * 0.35
-		local middle = from:Lerp(to, 0.5) + body.RightVector * sign * 1.6
-		local path = SgKit.curve({ from, middle, to })
-		SgKit.ribbon(path, GRIP - 0.03, c.HOLY_PALE, {
-			width = 1,
-			life = 0.3,
-			to = c.HOLY,
-			beams = 1,
-			coreOnly = true,
-			white = 0,
-			brightness = 1.2,
-		})
+		local from = me + body.RightVector * sign * 1.4 + UP * 0.5
+		local to = g + body.RightVector * sign * 2 + UP * 0.4
+		local path = SgKit.curve({ from, from:Lerp(to, 0.5) + body.RightVector * sign * 1.6, to })
+		Fx.stream(
+			ctx,
+			function(): CFrame?
+				return CFrame.new(path(math.min(1, run() / GRIP)))
+			end,
+			"glow",
+			c.HOLY_PALE,
+			110,
+			GRIP,
+			{
+				speed = { 0, 0.6 },
+				life = { 0.22, 0.36 },
+				size = { 1.7, 0.5 },
+				alpha = { 0.1, 1 },
+				to = c.HOLY,
+				emission = 0.6,
+			}
+		)
 	end
 	-- a slit of dawn opens under him
 	SgKit.after(GRIP, function()
@@ -91,6 +86,17 @@ pieces.resurrection_reach = function(ctx: Fx.Ctx)
 	})
 end
 
+-- The fingers of the two hands: side, how far back from the middle, height, width, when it starts.
+local FINGERS = {
+	{ side = -1, back = -1.7, high = 5.4, wide = 0.8, at = 0.1 },
+	{ side = -1, back = 0.1, high = 7, wide = 0.95, at = 0.06 },
+	{ side = -1, back = 1.8, high = 4.2, wide = 0.7, at = 0.15 },
+	{ side = 1, back = -1, high = 6.4, wide = 0.9, at = 0.08 },
+	{ side = 1, back = 1.1, high = 4.8, wide = 0.75, at = 0.13 },
+}
+local RISE = 0.45 -- the figure of light leaves the ground
+local TOP = 0.8 -- it is highest
+
 pieces.resurrection_cradle = function(ctx: Fx.Ctx)
 	local at = ctx.at
 	if not at then
@@ -101,62 +107,128 @@ pieces.resurrection_cradle = function(ctx: Fx.Ctx)
 	local whole = SET + FADE
 	local now = timer(whole)
 	local feet = SgKit.follow(ctx.target, "feet")
-	-- one arm: a deep U under the load that throws itself open at the end
-	local function arm(back: number): (u: number) -> Vector3
-		return function(u: number): Vector3
-			local f = feet()
-			if f then
-				base = f.Position
+	for i, finger in FINGERS do
+		if ctx.simple and i % 2 == 0 then
+			continue
+		end
+		SgKit.after(finger.at, function()
+			-- out of the ground beside him, up and over; it closes as he strains and is flung wide at the end
+			local function bend(u: number): Vector3
+				local f = feet()
+				if f then
+					base = f.Position
+				end
+				local t = now()
+				local close = math.clamp((t - GRIP) / (TOP - GRIP), 0, 1)
+				local o = math.clamp((t - SET + 0.05) / 0.35, 0, 1)
+				o = o * (2 - o)
+				local root = 1.7 + 0.5 * o
+				local belly = 1.5 * math.sin(u * math.pi * 0.8)
+				local x = root + belly - u * u * (0.9 + 1.5 * close) * (1 - o) + u * 4.6 * o
+				local y = finger.high * (0.55 + 0.35 * close) * math.sin(u * math.pi * 0.5) * (1 - 0.35 * o)
+				local sway = 0.35 * math.sin(t * 7 + i * 1.9) * u
+				return base
+					+ turn:VectorToWorldSpace(
+						V(finger.side * x + sway, 0.1 + y, finger.back * (1 + 0.5 * o - 0.4 * u * (1 - o)))
+					)
 			end
-			local t = now()
-			local o = math.clamp((t - SET + 0.04) / 0.3, 0, 1)
-			o = o * (2 - o)
-			local close = math.clamp(t / GRIP, 0, 1)
-			local a = (u * 2 - 1) * math.rad(118 - 30 * o)
-			local wide = 5.4 - 1.9 * close + 4.6 * o
-			local deep = 3 + 4.5 * o
-			local y = loadAt(t) + 1.7 - math.cos(a) * deep * 0.75 + 5.2 * o + (1 - math.cos(a)) * 1.6
-			return base + turn:VectorToWorldSpace(V(math.sin(a) * wide, math.max(0.15, y), back * (1 - o * 0.6)))
-		end
-	end
-	for _, back in { -1.1, 1.1 } do
-		-- broad under the load, thin at the fingers
-		for half = 0, 1 do
-			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if back < 0 then c.HOLY_PALE else c.HOLY, {
+			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if i % 2 == 0 then PALE else c.HOLY_PALE, {
 				core = true,
-				width = if half == 0 then 0.12 else 2,
-				width1 = if half == 0 then 2 else 0.12,
-				seconds = whole,
-				hold = SET / whole,
-				alpha = 0.03,
+				width = finger.wide,
+				width1 = finger.wide * 0.35,
+				seconds = whole - finger.at,
+				hold = (SET - finger.at) / (whole - finger.at),
+				alpha = 0.12,
 				brightness = 1.2,
-				emission = 0.45,
-				path = { fn = arm(back), u0 = half / 2, u1 = (half + 1) / 2, grow = 0 },
+				emission = 0.5,
+				path = { fn = bend, u0 = 0, u1 = 1, grow = 0.16 },
 			})
+		end)
+	end
+	-- how high the figure's feet are over the ground: lifted out of the hands, then down into the body
+	local function lift(): number
+		local t = now()
+		local up = math.clamp((t - RISE) / (TOP - RISE), 0, 1)
+		local down = math.clamp((t - TOP) / (SET + 0.04 - TOP), 0, 1)
+		return -3.6 + 8.4 * up * up * (3 - 2 * up) - 4.8 * down * down
+	end
+	SgKit.after(RISE, function()
+		local seconds = SET + 0.06 - RISE
+		local function up(y: number, x: number?): Vector3
+			return base + turn:VectorToWorldSpace(V(x or 0, math.max(0.1, y + lift()), 0))
 		end
-	end
-	-- warm light on the body they carry, and drops of it running off below
-	local function body(): CFrame?
-		return CFrame.new(base + UP * (loadAt(now()) + 1.6))
-	end
-	SgKit.after(GRIP, function()
-		Fx.stream(ctx, body, "glow", c.HOLY_PALE, 24, SET - GRIP, {
-			speed = { 0, 0.2 },
-			life = { 0.18, 0.24 },
-			size = { 5, 5.6 },
-			alpha = { 0.45, 1 },
-			locked = true,
-			emission = 0.5,
+		-- trunk and legs, one body of light narrowing to the feet
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", PALE, {
+			core = true,
+			width = 0.5,
+			width1 = 1.9,
+			seconds = seconds,
+			hold = 0.9,
+			alpha = 0.15,
+			brightness = 1.2,
+			emission = 0.55,
+			follow = function(): (Vector3?, Vector3?)
+				return up(-0.2), up(4.1)
+			end,
 		})
-		Fx.stream(ctx, body, "spark", c.HOLY_PALE, 80, SET - GRIP, {
-			area = V(5, 0.4, 2.4),
-			dir = -UP,
-			spread = 20,
-			speed = { 3, 8 },
-			life = { 0.3, 0.5 },
-			size = { 1.3, 0.2 },
-			accel = V(0, -10, 0),
+		-- the arms hang at its sides, shoulder to shoulder over the back
+		local arms = SgKit.curve({ V(-2.3, 1.4, 0), V(-1.7, 3.2, 0), V(0, 4.1, 0), V(1.7, 3.2, 0), V(2.3, 1.4, 0) })
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.HOLY_PALE, {
+			core = true,
+			width = 0.75,
+			seconds = seconds,
+			hold = 0.9,
+			alpha = 0.15,
+			brightness = 1.2,
+			emission = 0.55,
+			path = {
+				fn = function(u: number): Vector3
+					local p = arms(u)
+					return up(p.Y, p.X)
+				end,
+				u0 = 0,
+				u1 = 1,
+				grow = 0,
+			},
 		})
+		Fx.stream(
+			ctx,
+			function(): CFrame?
+				return CFrame.new(up(4.95))
+			end,
+			"glow",
+			c.HOLY_PALE:Lerp(PALE, 0.5),
+			60,
+			seconds,
+			{
+				speed = { 0, 0 },
+				life = { 0.06, 0.09 },
+				size = { 2.3, 2.3 },
+				alpha = { 0, 0.5 },
+				locked = true,
+				emission = 0.7,
+			}
+		)
+		-- light running off it below
+		Fx.stream(
+			ctx,
+			function(): CFrame?
+				return CFrame.new(up(2))
+			end,
+			"spark",
+			c.HOLY_PALE,
+			90,
+			seconds,
+			{
+				area = V(3, 2, 1.5),
+				dir = -UP,
+				spread = 20,
+				speed = { 3, 9 },
+				life = { 0.3, 0.55 },
+				size = { 1.4, 0.2 },
+				accel = V(0, -12, 0),
+			}
+		)
 	end)
 end
 
@@ -167,44 +239,41 @@ pieces.resurrection_dawn = function(ctx: Fx.Ctx)
 	end
 	local g = SgKit.ground(at)
 	SgKit.after(SET, function()
-		-- the sun comes up behind him, half of it over the ground
-		SgKit.standDisc(g + UP * 0.4, "rays", 12, c.HOLY_PALE, {
-			seconds = 0.85,
-			from = 0.35,
-			grow = 0.35,
-			alpha = 0.02,
-			hold = 0.3,
-			roll = 0.5,
-			to = c.HOLY,
-		})
-		Fx.pop(ctx, g + UP * 3, "glow", PALE, 11, 0.14, { emission = 0.6 })
+		-- the figure is in the body: one hard flash, then the wave
+		Fx.pop(ctx, g + UP * 3, "rays", c.HOLY_PALE, 14, 0.18, { emission = 0.7 })
+		Fx.pop(ctx, g + UP * 3, "glow", PALE, 9, 0.14, { emission = 0.6 })
 		Fx.light(ctx, g + UP * 5, PALE, 34, 2.4, 0.9)
-		SgKit.disc(g, "dustRing", 10, c.HOLY_PALE, {
-			seconds = 0.55,
-			from = 0.2,
-			grow = 0.5,
+		SgKit.disc(g, "dustRing", 9.5, c.HOLY_PALE, {
+			seconds = 0.6,
+			from = 0.15,
+			grow = 0.6,
 			fadeIn = 0.02,
 			alpha = 0.05,
+			hold = 0.45,
 			lift = 0.2,
 		})
-		Fx.ring(ctx, g + UP * 0.8, "spark", c.HOLY_PALE, 26, 40, {
+		Fx.ring(ctx, g + UP * 0.8, "spark", c.HOLY_PALE, 24, 36, {
 			drag = 3.5,
 			life = { 0.3, 0.42 },
 			sizeSeq = ns(0, 2, 0.4, 4.4, 1, 1.4),
 			squash = -0.4,
 			parallel = true,
 		})
-		Fx.spray(ctx, g + UP * 0.6, "spark", c.HOLY_PALE, 24, {
-			area = V(3, 0.3, 3),
+	end)
+	-- ten long streaks go up out of the wave, one after another
+	SgKit.after(SET + 0.08, function()
+		Fx.stream(ctx, SgKit.fixedFrame(g + UP * 1), "spark", c.HOLY_PALE, 26, 0.4, {
+			area = V(8, 0.4, 8), -- (a cylinder would pour them outwards)
 			dir = UP,
-			spread = 16,
-			speed = { 22, 44 },
-			drag = 2.4,
-			life = { 0.5, 0.9 },
-			sizeSeq = ns(0, 2, 0.3, 4, 1, 0.5),
-			colorSeq = Fx.cs(c.HOLY_CREAM, c.HOLY_PALE, c.HOLY, 0.35),
+			spread = 3,
+			speed = { 9, 17 },
+			drag = 0.8,
+			life = { 0.45, 0.6 },
+			sizeSeq = ns(0, 2, 0.3, 5, 1, 2),
+			colorSeq = Fx.cs(PALE, c.HOLY_PALE, c.HOLY, 0.35),
 			squash = -0.5,
 			parallel = true,
+			exact = true,
 		})
 	end)
 end

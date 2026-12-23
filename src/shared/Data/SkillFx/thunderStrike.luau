@@ -20,8 +20,8 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		thunderStrike_name = spec("body", "cast", { 3, 1, 0, 0 }), -- a thread naming the target, sparks on the raised weapon, the cloud
 		thunderStrike_rod = spec("body", "impact", { 2, 0, 0, 0 }, true), -- sparks and dust kicked up by the rammed rod
-		-- the cloud, the running charge, the forerunner, then (after the event's `d`) the trunk twice and its roots
-		thunderStrike_fall = spec("body", "impact", { 2, 8, 0, 0 }, true),
+		-- the cloud lit from inside, the running charge, the forerunner, then (for the event's `d`) the trunk and its forks, twice
+		thunderStrike_fall = spec("body", "impact", { 5, 8, 0, 0 }, true),
 		thunderStrike_flash = spec("core", "impact", { 1, 0, 2, 0 }), -- two flashes at the foot of the bolt
 		thunderStrike_ground = spec("trail", "impact", { 7, 0, 0, 1 }), -- torn ground, dust, charges creeping in the cracks, smoke
 	},

@@ -19,10 +19,10 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		piercingArrow_draw = spec("body", "cast", { 3, 2, 0, 0 }), -- wind and leaves hauled along the body to the hip, dust of the leap
-		piercingArrow_burst = spec("body", "release", { 3, 0, 1, 1 }), -- the air bursts open behind the shot
-		piercingArrow_lance = spec("core", "impact", { 1, 5, 1, 1 }), -- the lance itself with its two wings, as wide as the line
+		piercingArrow_burst = spec("body", "release", { 3, 0, 1, 0 }), -- the air bursts open behind the shot
+		piercingArrow_lance = spec("core", "impact", { 1, 3, 1, 0 }), -- one great V-shaped head with two winged waves, as wide as the line
 		piercingArrow_plough = spec("body", "impact", { 4, 0, 0, 0 }), -- earth, dust and leaves thrown up to both sides as it passes
-		piercingArrow_ruts = spec("trail", "impact", { 0, 2, 0, 0 }), -- two ruts on the line's true edges
+		piercingArrow_ruts = spec("trail", "impact", { 0, 4, 0, 0 }), -- two torn ruts on the line's true edges
 		piercingArrow_end = spec("trail", "impact", { 3, 0, 0, 0 }), -- the wind breaks at the end of the line, leaves drift down
 	},
 }

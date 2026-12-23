@@ -582,6 +582,9 @@ StatusAuras.own = table.freeze({
 	drawBead = { sighted = true },
 	renew = { hot = true },
 	deepFreeze = { freeze = true },
+	lastBastion = { damageReduction = true },
+	shieldOfFaith = { shield = true },
+	guardianAngel = { guardianAngel = true },
 } :: { [string]: { [string]: boolean } })
 
 return StatusAuras

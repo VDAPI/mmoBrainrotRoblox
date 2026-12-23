@@ -24,12 +24,13 @@ local TOOTH = Color3.fromHex("#B9B4AA")
 local PALE = c.HOT
 local PUFF = c.DUST:Lerp(c.HOT, 0.25)
 local EARTH = c.WOOD:Lerp(c.DUST, 0.35)
+local CLOD = Color3.fromHex("#5A432C")
 local LINK = 0.06 -- seconds between two snares' events (VfxController CHAIN_STEP)
 local LYING = 1.75 -- radius of an open snare in the grass
 local HELD = 1.5 -- seconds the jaws stay shut on the prey
 
 -- Two half rings of iron with teeth on them, hinged on one line. `open` 0 = shut upright, 90 = lying flat.
-type Jaws = { put: (at: CFrame, r: number, open: number, alpha: number) -> (), free: () -> () }
+type Jaws = { put: (at: CFrame, r: number, open: number, alpha: number, tall: number?) -> (), free: () -> () }
 local function jaws(bars: number, teeth: number, thick: number): Jaws
 	type Bit = { part: BasePart, s: number, u: number, tooth: boolean }
 	local list: { Bit } = {}
@@ -53,15 +54,18 @@ local function jaws(bars: number, teeth: number, thick: number): Jaws
 	end
 	local dead = false
 	return {
-		put = function(at, r, open, alpha)
+		put = function(at, r, open, alpha, high)
 			if dead then
 				return
 			end
+			-- (`high`: how much taller than half its width a jaw is)
+			local k = high or 1
 			for _, bit in list do
 				-- the half ring's own plane: x along the hinge, y out of it
 				local plane = at * CFrame.Angles(math.rad(open) * bit.s, 0, 0)
 				local a = bit.u * math.pi
-				local out = V(math.cos(a), math.sin(a), 0)
+				local out = V(math.cos(a), math.sin(a) * k, 0)
+				local along = V(-math.sin(a), math.cos(a) * k, 0)
 				local w = r * thick
 				local part = bit.part
 				if bit.tooth then
@@ -70,12 +74,12 @@ local function jaws(bars: number, teeth: number, thick: number): Jaws
 					-- the teeth look at the other jaw
 					local p = plane:PointToWorldSpace(out * r * 0.97)
 					local into = plane:VectorToWorldSpace(V(-out.X * 0.55, -out.Y * 0.55, -bit.s))
-					part.CFrame = CFrame.lookAt(p, p + plane:VectorToWorldSpace(V(-out.Y, out.X, 0)), into)
+					part.CFrame = CFrame.lookAt(p, p + plane:VectorToWorldSpace(along), into)
 						* CFrame.new(0, tall * 0.45, 0)
 				else
-					part.Size = V(w, w * 1.5, math.pi * r / bars * 1.12)
+					part.Size = V(w, w * 1.5, math.pi * r / bars * 1.12 * (if k > 1 then along.Magnitude else 1))
 					local p = plane:PointToWorldSpace(out * r)
-					part.CFrame = CFrame.lookAt(p, p + plane:VectorToWorldSpace(V(-out.Y, out.X, 0)), plane.LookVector)
+					part.CFrame = CFrame.lookAt(p, p + plane:VectorToWorldSpace(along), plane.LookVector)
 				end
 				part.Transparency = alpha
 			end
@@ -130,18 +134,19 @@ pieces.snarefield_compass = function(ctx: Fx.Ctx)
 		return if out.Magnitude > 0.3 then g + out.Unit * reach + UP * 0.25 else nil
 	end
 	SgKit.after(from, function()
-		-- the light is laid down where the foot has passed, up to a closed ring
+		-- the turf is scraped open where the foot has passed: an arc of dust, never a closed ring
 		local first = foot()
 		local base = if first then math.atan2(first.Z - g.Z, first.X - g.X) else 0
 		local last, turned = base, 0
-		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", AMBER, {
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", PUFF, {
 			core = true,
-			width = 0.7,
-			seconds = live - from + 0.12,
-			hold = 0.75,
-			alpha = 0.05,
-			emission = 0.6,
-			brightness = 1.25,
+			width = 0.1,
+			width1 = 1.1,
+			seconds = live - from + 0.16,
+			hold = 0.55,
+			alpha = 0.25,
+			emission = 0.05,
+			brightness = 1,
 			segments = 24,
 			path = {
 				fn = function(u: number): Vector3?
@@ -153,8 +158,8 @@ pieces.snarefield_compass = function(ctx: Fx.Ctx)
 					local step = (a - last + math.pi) % (math.pi * 2) - math.pi
 					turned += step
 					last = a
-					-- (one beam bends under half a turn: the last 160 degrees)
-					local tail = math.clamp(turned, -2.8, 2.8)
+					-- (the last 130 degrees)
+					local tail = math.clamp(turned, -2.3, 2.3)
 					local b = a - tail * (1 - u)
 					return g + V(math.cos(b), 0, math.sin(b)) * reach + UP * 0.25
 				end,
@@ -167,12 +172,12 @@ pieces.snarefield_compass = function(ctx: Fx.Ctx)
 			local p = foot()
 			return if p then CFrame.new(p) else nil
 		end
-		Fx.stream(ctx, at, "smoke", PUFF, 90, live - from, {
+		Fx.stream(ctx, at, "smoke", PUFF, 130, live - from + 0.04, {
 			spread = 60,
 			speed = { 3, 9 },
 			drag = 3,
 			life = { 0.35, 0.6 },
-			sizeSeq = ns(0, 1, 0.4, 2.4, 1, 3.2),
+			sizeSeq = ns(0, 1.2, 0.4, 3, 1, 3.8),
 			alphaSeq = ns(0, 0.15, 0.4, 0.45, 1, 1),
 			rot = { 0, 360 },
 			emission = 0,
@@ -186,16 +191,6 @@ pieces.snarefield_compass = function(ctx: Fx.Ctx)
 			rot = { 0, 360 },
 			rotSpeed = { -400, 400 },
 			emission = 0.1,
-		})
-	end)
-	-- the dead stop: the ring stands closed for a blink
-	Fx.beat(ctx, 0, function()
-		SgKit.disc(g, "ring", reach, AMBER, {
-			seconds = 0.5,
-			fadeIn = 0.02,
-			alpha = 0.05,
-			hold = 0.3,
-			edge = true,
 		})
 	end)
 end
@@ -365,7 +360,7 @@ pieces.snarefield_wire = function(ctx: Fx.Ctx)
 			SgKit.after((i - 1) * 0.03, function()
 				SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", AMBER, {
 					core = true,
-					width = 0.32,
+					width = 0.4,
 					seconds = 1,
 					hold = 0.45,
 					alpha = 0,
@@ -538,16 +533,37 @@ pieces.snarefield_dust = function(ctx: Fx.Ctx)
 	)
 end
 
+-- Who stepped in (the event names only the snare): the nearest monster within its reach, else the snare's own place.
+local function preyAt(ctx: Fx.Ctx, g: Vector3): Vector3
+	local monsters = workspace:FindFirstChild("Monsters")
+	local best, near = g, ctx.radius + 1.5
+	for _, one in if monsters then monsters:GetChildren() else {} do
+		if one:IsA("Model") then
+			local p = SgKit.centre(one)
+			local d = SgKit.flat(p - g).Magnitude
+			if d < near then
+				best, near = SgKit.ground(p), d
+			end
+		end
+	end
+	return best
+end
+
+local SHUT = 0.08 -- seconds the jaws take to shut on the prey
+local BITE_HIGH = 5.6 -- studs the jaws stand when shut
+
 pieces.snarefield_snap = function(ctx: Fx.Ctx)
 	local at = ctx.at
 	if not at then
 		return
 	end
-	local g = SgKit.ground(at)
-	SgKit.after(0.08, function()
-		Fx.pop(ctx, g + UP * 2.6, "hitStar", PALE, 7.5, 0.1)
-		Fx.sparks(ctx, g + UP * 2.4, AMBER, 34, 50, { spread = 180, size = { 1.6, 0.3 }, life = { 0.25, 0.55 } })
-		Fx.light(ctx, g + UP * 3, AMBER, 18, 2, 0.4)
+	local g = preyAt(ctx, SgKit.ground(at))
+	SgKit.after(SHUT, function()
+		-- iron on iron where the two jaws meet
+		local top = g + UP * (BITE_HIGH - 0.6)
+		Fx.pop(ctx, top, "hitStar", PALE, 6, 0.1, { zOffset = 3 })
+		Fx.sparks(ctx, top, AMBER, 34, 46, { spread = 180, size = { 1.7, 0.3 }, life = { 0.25, 0.55 } })
+		Fx.light(ctx, g + UP * 3, AMBER, 20, 2.2, 0.4)
 	end)
 end
 
@@ -571,29 +587,32 @@ pieces.snarefield_bite = function(ctx: Fx.Ctx)
 			one.stop()
 		end
 	end
-	local r = ctx.radius
+	local prey = preyAt(ctx, g)
+	local r = math.min(ctx.radius, 4)
+	local high = BITE_HIGH / r
+	-- one jaw behind the prey, one before it as the hunter sees them
 	local look = Fx.look(ctx)
-	local base = CFrame.lookAt(g + UP * 0.15, g + UP * 0.15 + (look + look:Cross(UP) * 0.6).Unit)
-	local bite = jaws(if ctx.simple then 4 else 7, if ctx.simple then 3 else 5, 0.1)
-	local SHUT = 0.09
+	local base = CFrame.lookAt(prey + UP * 0.1, prey + UP * 0.1 + (look + look:Cross(UP) * 0.35).Unit)
+	local bite = jaws(if ctx.simple then 5 else 8, if ctx.simple then 3 else 6, 0.15)
 	local clock = 0
 	local function open(t: number): number
 		if t < SHUT then
-			return 88 - 72 * (t / SHUT) ^ 1.8
+			return 86 - 66 * (t / SHUT) ^ 1.8
 		end
 		local s = t - SHUT
-		return 16 + 10 * math.abs(math.sin(s * 34)) * math.max(0, 1 - s / 0.22)
+		return 20 + 9 * math.abs(math.sin(s * 34)) * math.max(0, 1 - s / 0.22)
 	end
 	local function pose(_u: number, t: number): boolean?
 		clock = t
-		-- it grows out of the little snare as it swings, and drags the prey down a little
-		local grown = 0.55 + 0.45 * math.min(1, t / SHUT)
-		local tug = if t > SHUT then math.sin((t - SHUT) * 40) * 0.06 * math.max(0, 1 - t / 0.6) else 0
+		-- it grows out of the little snare as it swings, wrenches at the prey, then sinks back into the ground
+		local grown = 0.6 + 0.4 * math.min(1, t / SHUT)
+		local tug = if t > SHUT then math.sin((t - SHUT) * 40) * 0.07 * math.max(0, 1 - t / 0.6) else 0
 		bite.put(
 			base * CFrame.Angles(0, 0, tug),
 			r * grown,
 			open(t),
-			math.clamp((t - HELD + 0.3) / 0.3, if t > 0.45 then 0.25 else 0, 1)
+			math.clamp((t - HELD + 0.3) / 0.3, if t > 0.6 then 0.25 else 0, 1),
+			high
 		)
 		return nil
 	end
@@ -602,18 +621,18 @@ pieces.snarefield_bite = function(ctx: Fx.Ctx)
 	for _, s in { -1, 1 } do
 		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", AMBER, {
 			core = true,
-			width = 0.4,
-			seconds = 0.5,
+			width = 0.5,
+			seconds = 0.55,
 			hold = 0.4,
 			alpha = 0.05,
 			emission = 0.6,
 			brightness = 1.25,
-			segments = 20,
+			segments = 24,
 			path = {
 				fn = function(u: number): Vector3?
 					local a = math.rad(4 + 172 * u)
 					local plane = base * CFrame.Angles(math.rad(open(clock)) * s, 0, 0)
-					return plane:PointToWorldSpace(V(math.cos(a), math.sin(a), 0) * r * 1.07)
+					return plane:PointToWorldSpace(V(math.cos(a), math.sin(a) * high, 0) * r * 1.07)
 				end,
 				u0 = 0,
 				u1 = 1,
@@ -621,6 +640,46 @@ pieces.snarefield_bite = function(ctx: Fx.Ctx)
 			},
 		})
 	end
+	-- clods of a stud torn out as they shut, turning over and falling back
+	type Clod = { part: BasePart, way: Vector3, turn: Vector3 }
+	local clods: { Clod } = {}
+	local n = if ctx.simple then 5 else 10
+	for i = 1, n do
+		local a = math.pi * 2 * (i + SgKit.rng:NextNumber(-0.3, 0.3)) / n
+		local size = SgKit.rng:NextNumber(0.8, 1.25)
+		table.insert(clods, {
+			part = Pool.part(
+				"Wedge",
+				if i % 2 == 0 then EARTH else CLOD,
+				V(size, size, size * 1.2),
+				Enum.Material.Ground,
+				0
+			),
+			way = V(math.cos(a), 0, math.sin(a)) * SgKit.rng:NextNumber(6, 12) + UP * SgKit.rng:NextNumber(15, 24),
+			turn = V(SgKit.rng:NextNumber(-9, 9), SgKit.rng:NextNumber(-9, 9), SgKit.rng:NextNumber(-9, 9)),
+		})
+	end
+	local function fly(_u: number, t: number): boolean?
+		for _, clod in clods do
+			local p = prey + V(clod.way.X, 0, clod.way.Z).Unit * r * 0.8 + clod.way * t - UP * 26 * t * t
+			clod.part.CFrame = CFrame.new(V(p.X, math.max(prey.Y - 0.2, p.Y), p.Z))
+				* CFrame.Angles(
+					clod.turn.X * math.min(t, 0.8),
+					clod.turn.Y * math.min(t, 0.8),
+					clod.turn.Z * math.min(t, 0.8)
+				)
+			clod.part.Transparency = math.clamp((t - 1.2) / 0.3, 0, 1)
+		end
+		return nil
+	end
+	SgKit.after(SHUT * 0.5, function()
+		fly(0, 0)
+		SgKit.over(1.5, fly, function()
+			for _, clod in clods do
+				Pool.release(clod.part)
+			end
+		end)
+	end)
 end
 
 pieces.snarefield_wrench = function(ctx: Fx.Ctx)
@@ -690,7 +749,7 @@ pieces.snarefield_wrench = function(ctx: Fx.Ctx)
 				local other = field.spots[k]
 				SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", AMBER, {
 					core = true,
-					width = 0.26,
+					width = 0.4,
 					seconds = 0.45,
 					hold = 0.4,
 					emission = 0.55,
@@ -704,6 +763,24 @@ pieces.snarefield_wrench = function(ctx: Fx.Ctx)
 						u1 = 1,
 						grow = 0,
 					},
+				})
+			end
+			-- a pulse runs down both wires from the sprung snare
+			for _, k in { i % n + 1, (i - 2) % n + 1 } do
+				local other = field.spots[k]
+				SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", SgKit.WHITE:Lerp(PALE, 0.5), {
+					core = true,
+					width = 0.1,
+					width1 = 0.75,
+					seconds = 0.2,
+					hold = 0.9,
+					emission = 0.8,
+					brightness = 1.3,
+					follow = function(): (Vector3?, Vector3?)
+						local u = math.clamp(clock / 0.2, 0, 1)
+						return g:Lerp(other, math.max(0, u - 0.4)) + UP * 0.8,
+							g:Lerp(other, math.max(0.03, u)) + UP * 0.8
+					end,
 				})
 			end
 			break

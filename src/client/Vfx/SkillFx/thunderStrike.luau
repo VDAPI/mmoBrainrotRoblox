@@ -14,48 +14,36 @@ local pieces: { [string]: Fx.Piece } = {}
 
 local rng = SgKit.rng
 
-local CLOUD = c.STORM_DEEP:Lerp(c.SMOKE, 0.72)
-local HIGH = 13 -- studs from the ground to the cloud
-local DARK = 0.05 -- seconds of darkness before the bolt
+local CLOUD = c.STORM_DEEP:Lerp(c.SMOKE, 0.66)
+local HIGH = 10.8 -- studs from the ground to the cloud: low enough for the game's camera
+local DARK = 0.06 -- seconds of darkness before the bolt
+local EARLY = 0.03 -- the bolt is drawn this long before the blow: it is there on the frame of the hit
 
--- A broken line a -> b of straight pieces, thrown to one side and the other by `jag`; `wide` at a, `thin` at b.
-local function zigzag(
-	a: Vector3,
-	b: Vector3,
-	n: number,
-	jag: number,
-	wide: number,
-	thin: number,
-	seconds: number,
-	color: Color3
-)
+-- The corners of a bolt from a down to b: hard kinks thrown aslant to the view, so that they show from every side.
+local function corners(a: Vector3, b: Vector3, n: number, jag: number): { Vector3 }
 	local dir = b - a
-	if dir.Magnitude < 0.3 then
-		return
-	end
-	local side = dir:Cross(if math.abs(dir.Unit.Y) > 0.9 then Vector3.xAxis else UP).Unit
-	local up = side:Cross(dir.Unit)
+	local side = SgKit.viewRight(Vector3.xAxis)
+	side = side * 0.75 + side:Cross(UP) * 0.65
 	local sign = if rng:NextNumber() < 0.5 then -1 else 1
-	local from = a
-	for i = 1, n do
-		local to = b
-		if i < n then
-			to = a
-				+ dir * (i / n + rng:NextNumber(-0.08, 0.08))
-				+ (side * sign + up * rng:NextNumber(-0.7, 0.7)) * jag * rng:NextNumber(0.7, 1.2)
-			sign = -sign
-		end
-		SgKit.beam(from, to, "trailSoft", color, {
-			core = true,
-			width = wide + (thin - wide) * (i - 1) / n,
-			width1 = wide + (thin - wide) * i / n,
-			seconds = seconds,
-			hold = 0.8,
-			brightness = 1.2,
-			emission = 0.7,
-		})
-		from = to
+	local list = { a }
+	for i = 1, n - 1 do
+		list[i + 1] = a + dir * ((i + rng:NextNumber(-0.28, 0.28)) / n) + side * sign * jag * rng:NextNumber(0.55, 1.25)
+		sign = if rng:NextNumber() < 0.2 then sign else -sign
 	end
+	list[n + 1] = b
+	return list
+end
+
+local function line(a: Vector3, b: Vector3, w0: number, w1: number, seconds: number, color: Color3)
+	SgKit.beam(a, b, "trailSoft", color, {
+		core = true,
+		width = w0,
+		width1 = w1,
+		seconds = seconds,
+		hold = 0.6,
+		brightness = 1.35,
+		emission = 0.85,
+	})
 end
 
 local function rod(ctx: Fx.Ctx): Vector3
@@ -65,15 +53,16 @@ local function rod(ctx: Fx.Ctx): Vector3
 end
 
 local function cloud(ctx: Fx.Ctx, g: Vector3, seconds: number, live: SgKit.Follow?)
-	Fx.stream(ctx, live or SgKit.fixedFrame(g + UP * HIGH), "smoke", CLOUD, 34, seconds, {
-		area = V(11, 1.4, 11),
+	Fx.stream(ctx, live or SgKit.fixedFrame(g + UP * HIGH), "smoke", CLOUD, 60, seconds, {
+		shape = "cylinder",
+		area = V(8, 1.2, 8),
 		speed = { 0.2, 1 },
-		life = { 0.5, 0.75 },
-		sizeSeq = ns(0, 3.5, 1, 6.5),
-		alphaSeq = ns(0, 1, 0.25, 0.12, 0.7, 0.25, 1, 1),
+		life = { 0.45, 0.7 },
+		sizeSeq = ns(0, 3.6, 1, 6),
+		alphaSeq = ns(0, 1, 0.2, 0, 0.75, 0.08, 1, 1),
 		rot = { 0, 360 },
 		rotSpeed = { -30, 30 },
-		emission = 0.05,
+		emission = 0.08,
 	})
 end
 
@@ -144,26 +133,34 @@ pieces.thunderStrike_fall = function(ctx: Fx.Ctx)
 	end
 	local g = SgKit.ground(at)
 	local wait = math.max(0.1, ctx.seconds)
-	local lead = wait - DARK
+	local lead = wait - EARLY - DARK
 	cloud(ctx, g, wait + 0.25)
+
+	-- lit from inside, harder as the bolt comes near
+	for i, u in { 0.3, 0.62, 0.9 } do
+		SgKit.after(lead * u, function()
+			local off = V(rng:NextNumber(-2.5, 2.5), 0.2, rng:NextNumber(-2.5, 2.5))
+			Fx.pop(ctx, g + UP * HIGH + off, "glow", c.STORM_VIOLET, 5 + i, 0.09, { emission = 0.8, zOffset = 2 })
+		end)
+	end
 
 	-- the charge runs over the ground from the rod to the target: a jagged burning line, sparks at its head
 	local from = rod(ctx)
 	local way = g - from
 	local side = if way.Magnitude > 1 then way:Cross(UP).Unit else Vector3.xAxis
-	local corners = { from }
+	local bends = { from }
 	for i = 1, 3 do
 		local off = side * (if i % 2 == 0 then 1 else -1) * rng:NextNumber(0.7, 1.4)
-		corners[i + 1] = SgKit.ground(from + way * (i / 4) + off)
+		bends[i + 1] = SgKit.ground(from + way * (i / 4) + off)
 	end
-	corners[5] = g
+	bends[5] = g
 	local run = lead * 0.95
 	for i = 1, 4 do
 		SgKit.after(run * (i - 1) / 4, function()
-			local a, b = corners[i] + UP * 0.2, corners[i + 1] + UP * 0.2
+			local a, b = bends[i] + UP * 0.2, bends[i + 1] + UP * 0.2
 			SgKit.beam(a, b, "trailSoft", c.STORM_VIOLET, {
 				core = true,
-				width = 0.6,
+				width = 0.42,
 				seconds = lead - run * (i - 1) / 4,
 				path = {
 					fn = function(u: number): Vector3?
@@ -192,7 +189,7 @@ pieces.thunderStrike_fall = function(ctx: Fx.Ctx)
 		function(): CFrame?
 			local k = math.clamp(done * 4, 0, 3.999)
 			local i = math.floor(k)
-			return CFrame.new(corners[i + 1]:Lerp(corners[i + 2], k - i) + UP * 0.4)
+			return CFrame.new(bends[i + 1]:Lerp(bends[i + 2], k - i) + UP * 0.4)
 		end,
 		"spark",
 		c.STORM_VIOLET,
@@ -231,41 +228,45 @@ pieces.thunderStrike_fall = function(ctx: Fx.Ctx)
 		end)
 	end
 
-	SgKit.after(wait, function()
+	SgKit.after(wait - EARLY, function()
 		local foot = g + UP * 0.2
-		local sky = g + V(rng:NextNumber(-2, 2), HIGH, rng:NextNumber(-2, 2))
 		local function trunk(width: number, seconds: number)
-			SgKit.beam(sky, foot, "glow", c.STORM_DEEP, {
-				width = width * 6,
-				seconds = seconds,
-				hold = 0.4,
-				alpha = 0.3,
-				emission = 0.5,
-				brightness = 1.2,
-			})
-			zigzag(sky, foot, if ctx.simple then 2 else 4, 1.8, width * 1.1, width * 0.7, seconds, c.STORM_WHITE)
-		end
-		trunk(0.7, 0.07)
-		-- dark, then harder, and the roots tear out through the ground
-		SgKit.after(0.09, function()
-			trunk(1.35, 0.17)
-			local turn = rng:NextNumber(0, math.pi * 2)
-			local n = if ctx.simple then 2 else 3
+			local sky = g + V(rng:NextNumber(-0.8, 0.8), HIGH - 0.4, rng:NextNumber(-0.8, 0.8))
+			local n = if ctx.simple then 4 else 6
+			local bolt = corners(sky, foot, n, 1.5)
 			for i = 1, n do
-				local a = turn + i / n * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
-				local to = SgKit.ground(g + V(math.cos(a), 0, math.sin(a)) * rng:NextNumber(5, 7.5)) + UP * 0.2
-				SgKit.beam(foot, to, "trailSoft", c.STORM_VIOLET, {
-					core = true,
-					width = 0.7,
-					width1 = 0.08,
-					seconds = 0.32,
-					hold = 0.4,
-					brightness = 1.2,
-					emission = 0.7,
-					curve0 = rng:NextNumber(-1, 1),
-					curve1 = rng:NextNumber(-1, 1),
-				})
+				line(
+					bolt[i],
+					bolt[i + 1],
+					width * (1 - 0.35 * (i - 1) / n),
+					width * (1 - 0.35 * i / n),
+					seconds,
+					c.STORM_WHITE
+				)
 			end
+			-- thin forks off its outer kinks
+			for k = 1, if ctx.simple then 1 else 2 do
+				local from1 = bolt[k * 2]
+				local out = V(from1.X - g.X, 0, from1.Z - g.Z)
+				local way = (if out.Magnitude > 0.2 then out.Unit else Vector3.xAxis) * rng:NextNumber(2.4, 3.4)
+				line(from1, from1 + way - UP * rng:NextNumber(1.6, 2.6), width * 0.45, 0.04, seconds, c.STORM_VIOLET)
+			end
+			-- the violet glare round the whole trunk
+			Fx.spray(ctx, g + UP * HIGH * 0.5, "glow", c.STORM_DEEP, 20, {
+				area = V(0.8, HIGH * 0.95, 0.8),
+				speed = { 0, 0 },
+				life = { seconds, seconds * 1.15 },
+				size = { width * 5.5, width * 5 },
+				alpha = { 0.4, 0.95 },
+				emission = 0.5,
+				zOffset = -1.5,
+			})
+			Fx.pop(ctx, sky + UP * 0.5, "glow", c.STORM_VIOLET, 9, seconds, { emission = 0.8, zOffset = 2 })
+		end
+		trunk(0.6, 0.07)
+		-- dark for a moment, then harder, another way down
+		SgKit.after(0.09 + EARLY, function()
+			trunk(0.78, 0.2)
 		end)
 	end)
 end

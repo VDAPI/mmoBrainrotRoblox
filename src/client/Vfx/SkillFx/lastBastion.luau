@@ -294,6 +294,54 @@ pieces.lastBastion_embers = function(ctx: Fx.Ctx)
 	end)
 end
 
+-- For as long as it holds: small swords of the same make stand guard round him, points down, in a slow round.
+pieces.lastBastion_hold = function(ctx: Fx.Ctx)
+	local root = SgKit.root(ctx.caster)
+	local live = ctx.seconds - GONE - 0.2
+	if not root or live < 0.5 then
+		return
+	end
+	SgKit.after(GONE - 0.25, function()
+		local size, n = 0.4, if ctx.simple then 2 else 4
+		local swords: { { BasePart } } = {}
+		for k = 1, n do
+			swords[k] = forge(size)
+		end
+		local function put(u: number, t: number): boolean?
+			if not root.Parent then
+				return false
+			end
+			local g = SgKit.ground(root.Position)
+			local clear = math.max(1 - t / 0.3, math.clamp((t - live + 0.4) / 0.4, 0, 1), 0)
+			for k, parts in swords do
+				local a = k / n * math.pi * 2 + t * 0.9
+				local out = V(math.cos(a), 0, math.sin(a))
+				local foot = g + out * 3.4 + UP * (1.1 + 0.2 * math.sin(t * 2.2 + k * 1.6))
+				hold(parts, CFrame.lookAt(foot, foot + out), size, 0, clear)
+			end
+			return nil
+		end
+		put(0, 0)
+		SgKit.over(live, put, function()
+			for _, parts in swords do
+				for _, part in parts do
+					Pool.release(part)
+				end
+			end
+		end)
+		SgKit.disc(root.Position, "ring", 3.8, c.GOLD, {
+			edge = true,
+			seconds = live,
+			fadeIn = 0.3,
+			alpha = 0.35,
+			hold = 0.92,
+			follow = function(): Vector3?
+				return if root.Parent then root.Position else nil
+			end,
+		})
+	end)
+end
+
 -- Allies in his cover: one of the swords drops behind each back.
 pieces.lastBastion_cover = function(ctx: Fx.Ctx)
 	local root = SgKit.root(ctx.target)

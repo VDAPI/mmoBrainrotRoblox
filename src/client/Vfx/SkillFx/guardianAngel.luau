@@ -1,7 +1,8 @@
 --!strict
 -- Guardian Angel's pieces (Data/SkillFx/guardianAngel). The motion: 0.19 the left arm low and far out, 0.33 it swings up round
 -- the outside, 0.45 (hit) it is a roof over the head, 0.60 it presses the roof lower, 0.75 it opens. Two huge wings close
--- over the whole party like a roof. No ring over a head, no figure.
+-- over the whole party like a roof: a bright leading edge and two rows of quills (one leaf image laid across a broad beam per
+-- quill). While the ward lasts, small wings stay folded on every ally's shoulder blades. No ring over a head, no figure.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
@@ -36,19 +37,22 @@ local LIFE = 1.25
 local PALE = c.HOLY_CREAM
 local WARM = c.HOLY_PALE:Lerp(c.HOLY_CREAM, 0.4)
 
--- A wing's edge from the ridge out and down: `row` 0 the leading edge, 1, 2 the rows of feathers under it. x out, y over the
--- ridge, z back.
+-- A wing's lines from the ridge out: `row` 0 the leading edge, 1 the long quills under it, 2 the short ones over their
+-- roots. x out, y over the ridge, z back.
 local function edgeOf(row: number): { Vector3 }
-	local s = SPAN * (1 - row * 0.13)
-	local d = row * 1.25
-	local z = row * 1.9 - 1.2
-	return {
-		V(0.3, -0.3 - d * 0.5, z * 0.4),
-		V(s * 0.3, 1.9 - d, z * 0.8),
-		V(s * 0.62, 1.1 - d * 1.15, z),
-		V(s * 0.86, -2 - d * 1.1, z * 1.1),
-		V(s, -6.2 - d * 0.3, z),
+	local list = {
+		{
+			V(0.3, -0.3, -1),
+			V(SPAN * 0.3, 1.8, -1.1),
+			V(SPAN * 0.62, 2.7, -1.2),
+			V(SPAN * 0.9, 1.7, -1.2),
+			V(SPAN + 0.6, -1.4, -1),
+		},
+		-- the middles of the quills: a line that hardly falls, so that they hang straight down, longer toward the end
+		{ V(0.8, -1.8, 0), V(SPAN * 0.4, -0.7, 0), V(SPAN * 0.75, -0.6, 0), V(SPAN + 0.3, -1.9, 0) },
+		{ V(1.55, -0.9, -0.6), V(SPAN * 0.4, 0.1, -0.6), V(SPAN * 0.75, 0.2, -0.6), V(SPAN + 0.4, -1, -0.6) },
 	}
+	return list[row + 1]
 end
 
 pieces.guardianAngel_rise = function(ctx: Fx.Ctx)
@@ -110,7 +114,7 @@ pieces.guardianAngel_rise = function(ctx: Fx.Ctx)
 		end
 		SgKit.shell(function(): CFrame?
 			return if Fx.cut(ctx) then nil else body.Rotation + g + UP * HIGH
-		end, { right, left }, WARM, { width = 0.35, seconds = 0.14, grow = 0.12, hold = 1, alpha = 0.55 })
+		end, { right, left }, PALE, { width = 0.85, seconds = 0.15, grow = 0.12, hold = 1, alpha = 0.2 })
 	end)
 end
 
@@ -135,27 +139,37 @@ pieces.guardianAngel_roof = function(ctx: Fx.Ctx)
 			return ridge():PointToWorldSpace(V(p.X * sign * (1 + 0.12 * o), p.Y + p.X * 0.42 * o, p.Z))
 		end
 	end
+	-- the leading edge, the long quills hanging from it, the short ones over their roots
 	local look = {
-		{ width = 1.25, color = PALE, alpha = 0.02, emission = 0.6 },
-		{ width = 1.7, color = WARM, alpha = 0.3, emission = 0.4 },
-		{ width = 1.9, color = c.HOLY_PALE, alpha = 0.5, emission = 0.35 },
+		{ width = 0.9, tip = 0.4, row = 0, color = PALE, alpha = 0, emission = 0.65 },
+		{ width = 2.8, tip = 7.4, row = 1, color = PALE, alpha = 0.1, emission = 0.45, quill = 1.5 },
+		{ width = 2.4, tip = 5.4, row = 2, color = c.HOLY_PALE, alpha = 0.05, emission = 0.45, quill = 1.5 },
 	}
-	for row = 0, 2 do
-		if ctx.simple and row == 2 then
+	for i, l in look do
+		if ctx.simple and i == 3 then
 			continue
 		end
-		local l = look[row + 1]
 		for _, sign in { -1, 1 } do
-			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", l.color, {
-				core = true,
+			local line = onWing(l.row, sign)
+			SgKit.beam(Vector3.zero, Vector3.zero, if l.quill then "leafOne" else "trailSoft", l.color, {
+				core = l.quill == nil,
 				width = l.width,
-				width1 = 0.12,
+				width1 = l.tip,
 				seconds = LIFE,
 				hold = 0.45,
 				alpha = l.alpha,
-				brightness = 1.15,
+				brightness = 1.2,
 				emission = l.emission,
-				path = { fn = onWing(row, sign), u0 = 0, u1 = 1, grow = 0.09 },
+				wrap = l.quill,
+				path = {
+					fn = function(u: number): Vector3
+						return line(u)
+					end,
+					u0 = 0,
+					u1 = 1,
+					-- the edge is there on the frame of the act, lit along its whole length
+					grow = if l.quill then 0.07 else 0,
+				},
 			})
 		end
 	end
@@ -163,7 +177,7 @@ pieces.guardianAngel_roof = function(ctx: Fx.Ctx)
 	local right = turn.RightVector
 	local seen = if SgKit.viewRight(right):Dot(right) < 0 then -1 else 1
 	for _, sign in { -1, 1 } do
-		local top, low = onWing(0, sign), onWing(2, sign)
+		local top, low = onWing(0, sign), onWing(1, sign)
 		Fx.stream(
 			ctx,
 			function(): CFrame?
@@ -172,7 +186,7 @@ pieces.guardianAngel_roof = function(ctx: Fx.Ctx)
 			end,
 			"feather",
 			PALE,
-			190,
+			60,
 			OPEN + 0.12,
 			{
 				dir = -UP,
@@ -257,9 +271,73 @@ pieces.guardianAngel_fall = function(ctx: Fx.Ctx)
 	end)
 end
 
+-- How long the ward lasts (breakpoints lengthen it).
+local function wardFor(ctx: Fx.Ctx): number
+	local effects = if ctx.skill then ctx.skill.effects else nil
+	for _, effect in (effects or {}) :: { any } do
+		if effect.kind == "guardianAngel" then
+			local d = effect.duration
+			return math.clamp(tonumber(if type(d) == "table" then d[1] else d) or 6, 1, 12)
+		end
+	end
+	return 6
+end
+
+-- True until the ward is gone from `model`: it was on it and is there no longer (used up, dispelled, run out).
+local function warded(model: Model?): () -> boolean
+	local seen = false
+	return function(): boolean
+		if not model or not model.Parent then
+			return false
+		end
+		local raw = model:GetAttribute("Effects")
+		local on = type(raw) == "string" and string.find(raw, "guardianAngel", 1, true) ~= nil
+		seen = seen or on
+		return on or not seen
+	end
+end
+
+-- A pair of wings, two studs long, that stays on the shoulder blades while the ward lasts; they breathe slowly.
+local function smallWings(model: Model?, seconds: number)
+	local on = warded(model)
+	local now = timer(seconds)
+	for _, sign in { -1, 1 } do
+		local fold = SgKit.curve({ V(0.4, 0, 0.8), V(1, 0.75, 1), V(1.6, 1.35, 1.2), V(2.2, 1.85, 1.3) })
+		SgKit.beam(Vector3.zero, Vector3.zero, "leafOne", PALE, {
+			width = 1.2,
+			width1 = 2.9,
+			wrap = 0.72,
+			seconds = seconds,
+			hold = 0.94,
+			alpha = 0.6,
+			brightness = 1.2,
+			emission = 0.45,
+			path = {
+				fn = function(u: number): Vector3?
+					local root = SgKit.root(model)
+					if not root or not on() then
+						return nil
+					end
+					local p = fold(u)
+					local beat = math.sin(now() * 1.9) * 0.14 * u
+					return root.CFrame:PointToWorldSpace(V(sign * p.X * (1 + beat), p.Y + beat * 1.5, p.Z))
+				end,
+				u0 = 0,
+				u1 = 1,
+				grow = 0.25,
+			},
+		})
+	end
+end
+
 -- A small pair of wings folds over an ally and its body lights up.
 pieces.guardianAngel_ward = function(ctx: Fx.Ctx)
 	local who = ctx.target
+	if not ctx.simple then
+		SgKit.after(PRESS, function()
+			smallWings(who, wardFor(ctx) - PRESS)
+		end)
+	end
 	local chest = SgKit.follow(who, "chest")
 	SgKit.after(PRESS, function()
 		local at = chest()

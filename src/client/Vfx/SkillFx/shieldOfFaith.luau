@@ -2,7 +2,11 @@
 -- Shield of Faith's pieces (Data/SkillFx/shieldOfFaith). The motion: the left hand takes the light off the weapon's head at
 -- 0.09, the forearm stands up like a great shield at the hit (0.20) and the body leans into its weight at 0.27.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Fx = require(script.Parent.Parent.SkillFxKit)
+local Pool = require(script.Parent.Parent.Pool)
 local SgKit = require(script.Parent.Parent.SgKit)
 
 local c = Fx.colors
@@ -11,11 +15,45 @@ local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
-local WIDE = 2.7 -- half the shield
-local TALL = 7.6
+local WIDE = 4.6 -- the pavise
+local TALL = 6.8
 local AHEAD = 2.3 -- studs before the shielded one
-local BLOW = 0.09 -- seconds after the hit it takes the test blow
-local CLOSE = 0.42 -- it begins to close into the dome
+local FALL = 0.05 -- it drops into its place
+local BLOW = 0.12 -- seconds after the hit it takes the test blow
+local CLOSE = 0.55 -- it breaks up into the small plates that go round him
+local PLATE = 1.75 -- studs, how tall those are
+local ROUND = 3 -- how far out they go
+local LEAF = Color3.fromRGB(255, 244, 214)
+
+-- One shield: two leaves with a point below, bent back by `bend` degrees from the ridge; `bars`: a brass rim above and along
+-- the point. Local frame: its lower point at the origin, X right, Y up, -Z its face.
+local function forge(wide: number, tall: number, clear: number, bend: number, bars: boolean): ({ BasePart }, { CFrame })
+	local parts, at = {}, {}
+	local thick = math.max(0.12, tall * 0.02)
+	local function add(shape: string, size: Vector3, f: CFrame)
+		parts[#parts + 1] = Pool.part(shape, LEAF, size, Enum.Material.SmoothPlastic, clear)
+		at[#at + 1] = f
+	end
+	local function bar(a: Vector3, b: Vector3)
+		local size = V(0.17, 0.17, (b - a).Magnitude + 0.1)
+		parts[#parts + 1] = Pool.part("Block", c.BRASS, size, Enum.Material.Metal, 0)
+		at[#at + 1] = CFrame.lookAt((a + b) / 2, b, Vector3.zAxis)
+	end
+	for _, s in { -1, 1 } do
+		local bent = CFrame.Angles(0, -s * math.rad(bend), 0)
+		add("Block", V(wide / 2, tall * 0.6, thick), bent * CFrame.new(s * wide / 4, tall * 0.7, 0))
+		add(
+			"Wedge",
+			V(thick, tall * 0.4, wide / 2),
+			bent * CFrame.fromMatrix(V(s * wide / 4, tall * 0.2, 0), V(0, 0, -s), V(0, -1, 0), V(-s, 0, 0))
+		)
+		if bars then
+			bar(Vector3.zero, (bent * CFrame.new(s * wide / 2, tall * 0.4, 0)).Position)
+			bar(V(0, tall, 0), (bent * CFrame.new(s * wide / 2, tall, 0)).Position)
+		end
+	end
+	return parts, at
+end
 
 -- The share (0..1) of `seconds` that has passed since the call, read every frame.
 local function clock(seconds: number): () -> number
@@ -121,67 +159,67 @@ pieces.shieldOfFaith_pavise = function(ctx: Fx.Ctx)
 		now = t
 		return nil
 	end)
-	-- it gives under the blow, then swings back
-	local function lean(): number
-		local t = now - BLOW
-		return if t > 0 and t < 0.3 then 0.55 * math.sin(t / 0.3 * math.pi) else 0
-	end
+	-- it drops the last studs into the ground, gives under the blow and swings back
 	local function face(): CFrame?
 		local f = base()
-		return if f then f * CFrame.new(0, 0, -AHEAD + lean()) else nil
+		if not f then
+			return nil
+		end
+		local t = now - BLOW
+		local lean = if t > 0 and t < 0.3 then math.sin(t / 0.3 * math.pi) else 0
+		local up = 3 * (1 - math.clamp(now / FALL, 0, 1)) ^ 2
+		return f * CFrame.new(0, up - 0.1, -AHEAD + 0.4 * lean) * CFrame.Angles(math.rad(6) * lean, 0, 0)
 	end
-	-- the almond: two bent sides and a ridge standing out of the middle; an inner border
-	local function side(s: number, k: number): { Vector3 }
-		local low, high = TALL * (0.5 - 0.5 * k), TALL * (0.5 + 0.5 * k)
-		return {
-			V(0, low, -0.35),
-			V(s * WIDE * 0.62 * k, low + (high - low) * 0.3, -0.1),
-			V(s * WIDE * k, low + (high - low) * 0.68, 0.25),
-			V(s * WIDE * 0.66 * k, low + (high - low) * 0.93, 0.1),
-			V(0, high, -0.35),
-		}
+	-- the pavise: two pale leaves of light one sees through, flat above, a point below
+	local parts, at = forge(WIDE, TALL, 0.7, 16, false)
+	local function put(clear: number): boolean
+		local f = face()
+		if not f then
+			return false
+		end
+		for i, part in parts do
+			part.CFrame = f * at[i]
+			part.Transparency = clear
+		end
+		return true
 	end
-	local function border(k: number, width: number, color: Color3, simple: boolean?)
-		SgKit.shell(face, { side(-1, k), side(1, k) }, color, {
-			width = width,
-			seconds = CLOSE,
-			grow = 0.11,
-			hold = 0.75,
-			alpha = 0.02,
+	put(0.7)
+	SgKit.over(CLOSE + 0.12, function(_u: number, t: number): boolean?
+		-- (brightest as it lands and as the blow strikes)
+		local lit = math.max(1 - t / 0.12, if t > BLOW then 1 - (t - BLOW) / 0.15 else 0, 0)
+		return if put(0.7 - 0.3 * lit + 0.3 * math.clamp((t - CLOSE) / 0.12, 0, 1)) then nil else false
+	end, function()
+		for _, part in parts do
+			Pool.release(part)
+		end
+	end)
+	-- its rim and its ridge: straight lines with hard corners
+	local x, z = WIDE / 2 * math.cos(math.rad(16)), WIDE / 2 * math.sin(math.rad(16))
+	local low, shoulder, top = V(0, 0, -0.12), TALL * 0.4, V(0, TALL, -0.12)
+	local lines = { { low, top + UP * 0.35 } }
+	for _, s in { -1, 1 } do
+		table.insert(lines, { low, V(s * x, shoulder, z - 0.12) })
+		table.insert(lines, { V(s * x, shoulder - 0.1, z - 0.12), V(s * x, TALL, z - 0.12) })
+		table.insert(lines, { V(s * (x + 0.12), TALL, z - 0.12), top })
+	end
+	for i, line in lines do
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if i == 1 then c.HOLY_PALE else c.BRASS, {
+			core = true,
+			width = if i == 1 then 0.34 else 0.3,
+			seconds = CLOSE + 0.08,
+			hold = 0.85,
+			emission = 0.6,
 			brightness = 1.25,
-			emission = 0.8,
-			simple = simple,
+			follow = function(): (Vector3?, Vector3?)
+				local f = face()
+				if not f then
+					return nil, nil
+				end
+				return f:PointToWorldSpace(line[1]), f:PointToWorldSpace(line[2])
+			end,
 		})
 	end
-	border(1, 0.36, c.HOLY_PALE)
-	if not ctx.simple then
-		border(0.76, 0.2, c.HOLY)
-	end
-	SgKit.shell(face, { { V(0, 0.6, -0.4), V(0, TALL * 0.5, -0.75), V(0, TALL - 0.4, -0.4) } }, c.HOLY_PALE, {
-		width = 0.3,
-		seconds = CLOSE,
-		grow = 0.11,
-		hold = 0.75,
-	})
-	-- its field (the petal's own shape is a shield, its point down)
-	SgKit.standDisc(
-		function(): Vector3?
-			local f = face()
-			return if f then f.Position + UP * TALL * 0.51 else nil
-		end,
-		"petal",
-		TALL * 0.56,
-		c.HOLY,
-		{
-			normal = look,
-			seconds = CLOSE + 0.2,
-			alpha = 0.35,
-			fadeIn = 0.1,
-			from = 0.6,
-			grow = 0.18,
-		}
-	)
-	-- the test blow: a ripple over its face, sparks off it
+	-- the test blow: a short ripple, sparks off the ridge
 	SgKit.after(BLOW, function()
 		local f = face()
 		if not f then
@@ -189,50 +227,84 @@ pieces.shieldOfFaith_pavise = function(ctx: Fx.Ctx)
 		end
 		SgKit.standDisc(function(): Vector3?
 			local q = face()
-			return if q then q.Position + UP * TALL * 0.6 + look * 0.5 else nil
-		end, "ring", 3.4, c.HOLY_CREAM, { normal = look, seconds = 0.32, from = 0.15, grow = 0.85, alpha = 0.1 })
-		Fx.spray(ctx, f.Position + UP * TALL * 0.6 + look * 0.6, "spark", c.HOLY_PALE, 16, {
+			return if q then q.Position + UP * TALL * 0.66 + look * 0.5 else nil
+		end, "ring", 1.9, c.HOLY_CREAM, { normal = look, seconds = 0.22, from = 0.2, grow = 0.9, alpha = 0.1 })
+		Fx.spray(ctx, f.Position + UP * TALL * 0.66 + look * 0.6, "spark", c.HOLY_PALE, 18, {
 			dir = look,
-			spread = 65,
-			speed = { 9, 20 },
+			spread = 70,
+			speed = { 12, 26 },
 			drag = 3,
-			life = { 0.3, 0.5 },
-			sizeSeq = ns(0, 0.9, 0.3, 1.8, 1, 0.3),
+			life = { 0.3, 0.55 },
+			sizeSeq = ns(0, 1.1, 0.3, 2.2, 1, 0.4),
 			squash = -0.45,
 			accel = V(0, -20, 0),
 			parallel = true,
 		})
 	end)
-	-- its sides bend round him and close into a dome (the shield's own loop goes on from here)
-	SgKit.after(CLOSE + 0.02, function()
-		local lists = {}
-		for i = 1, 5 do
-			local a = math.rad((i - 3) * 72)
-			local list = {}
-			for k = 0, 4 do
-				local u = k / 4
-				local rr = 3 * (0.05 + 0.95 * math.cos(u * math.pi / 2))
-				local b = a + math.rad(40) * u
-				table.insert(list, V(math.sin(b) * rr, 0.2 + 6.4 * math.sin(u * math.pi / 2), -math.cos(b) * rr))
-			end
-			lists[i] = list
-		end
-		SgKit.shell(base, lists, c.HOLY_PALE, {
-			width = 0.3,
-			seconds = 0.7,
-			grow = 0.1,
-			hold = 0.45,
-			alpha = 0.1,
-			emission = 0.7,
-			simple = ctx.simple,
-		})
-	end)
 end
 
+-- What guards him from then on: small shields of the same make going round him until the last of the ward is spent.
 pieces.shieldOfFaith_motes = function(ctx: Fx.Ctx)
 	local base = stand(ctx)
+	local model = ctx.target or ctx.caster
+	local usual = math.max(2, tonumber(ctx.skill.duration) or 8)
+	SgKit.after(CLOSE - 0.03, function()
+		local first = base()
+		if not first or not model then
+			return
+		end
+		local n = if ctx.simple then 3 else 4
+		local plates = {}
+		for k = 1, n do
+			local parts, at = forge(PLATE * 0.75, PLATE, 0.15, 14, true)
+			plates[k] = { parts = parts, at = at }
+		end
+		local seen = false
+		local from = first * CFrame.new(0, TALL * 0.4, -AHEAD)
+		SgKit.over(usual * 2, function(_u: number, t: number): boolean?
+			local f = base()
+			if not f then
+				return false
+			end
+			local on = EffectStack.decodeSources(model:GetAttribute("EffectSources")).shield == "shieldOfFaith"
+			if (seen and not on) or (not seen and t > usual - CLOSE) then
+				return false
+			end
+			seen = seen or on
+			-- out of the broken pavise to their places round him, then slowly on
+			local out = 1 - (1 - math.clamp(t / 0.3, 0, 1)) ^ 2
+			for k, plate in plates do
+				local a = (k - 0.5) / n * math.pi * 2 + t * 1.15
+				local seat = f
+					* CFrame.Angles(0, a, 0)
+					* CFrame.new(0, 2.1 + 0.18 * math.sin(t * 2.2 + k * 1.7), -ROUND)
+				local place = from:Lerp(seat, out)
+				for i, part in plate.parts do
+					part.CFrame = place * plate.at[i]
+				end
+			end
+			return nil
+		end, function()
+			local f = base()
+			for _, plate in plates do
+				for _, part in plate.parts do
+					Pool.release(part)
+				end
+			end
+			-- spent: they scatter in chips of light
+			if f then
+				Fx.spray(ctx, f.Position + UP * 3, "spark", c.HOLY_PALE, 16, {
+					area = V(5, 1.5, 5),
+					speed = { 4, 10 },
+					life = { 0.3, 0.55 },
+					size = { 1.4, 0.3 },
+					accel = V(0, -14, 0),
+				})
+			end
+		end)
+	end)
 	SgKit.after(CLOSE, function()
-		-- chips of the shield circling up round him
+		-- chips of the pavise circling up round him
 		local turn = clock(0.5)
 		Fx.stream(
 			ctx,
@@ -246,12 +318,12 @@ pieces.shieldOfFaith_motes = function(ctx: Fx.Ctx)
 			end,
 			"spark",
 			c.HOLY_PALE,
-			90,
+			80,
 			0.5,
 			{
 				speed = { 0.5, 2 },
-				life = { 0.45, 0.8 },
-				size = { 0.85, 0.1 },
+				life = { 0.4, 0.7 },
+				size = { 1.1, 0.2 },
 				colorSeq = Fx.cs(c.HOLY_CREAM, c.HOLY_PALE, c.HOLY, 0.4),
 				accel = V(0, 3, 0),
 			}

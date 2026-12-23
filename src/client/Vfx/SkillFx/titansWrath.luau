@@ -25,6 +25,7 @@ type Blow = {
 
 local HIGH = 112 -- degrees of the raised blade
 local FALL = 0.1 -- seconds of the fall
+local GONE = 0.1 -- seconds after it landed (0.03 before the hit) it is out: the slit burns on alone
 local STAND = 0.2 -- seconds it stands before (less for the first)
 
 -- Where wave `n` lands: left, right, (left ahead,) and the last one straight ahead over the whole field.
@@ -79,7 +80,7 @@ local function titan(ctx: Fx.Ctx, b: Blow, wait: number, stays: number)
 			width = w0 * big,
 			width1 = w1 * big,
 			seconds = all,
-			hold = 0.72,
+			hold = wait / all,
 			alpha = alpha,
 			emission = emission,
 			brightness = 1.15,
@@ -88,32 +89,43 @@ local function titan(ctx: Fx.Ctx, b: Blow, wait: number, stays: number)
 					return nil, nil
 				end
 				local d = along(b, angle())
-				local g = math.clamp(now / 0.08, 0.15, 1)
+				local g = math.clamp(now / 0.05, 0.6, 1)
 				return b.hilt + d * b.length * u0 * g, b.hilt + d * b.length * u1 * g
 			end,
 		})
 	end
-	part(0.1, 1.02, 2.3, 0.15, c.GOLD_DEEP, 0.4, 0.25)
-	part(0.1, 0.95, 0.75, 0.12, c.GOLD_PALE, 0.8, 0)
-	-- the guard across it, in the plane it falls in when that plane faces the camera
-	local side = if b.final then b.out:Cross(UP) else nil
-	SgKit.beam(b.hilt, b.hilt + UP, "trailSoft", c.GOLD, {
-		core = true,
-		width = 0.5 * big,
-		seconds = all,
-		hold = 0.72,
-		emission = 0.5,
-		brightness = 1.15,
-		follow = function(): (Vector3?, Vector3?)
-			if Fx.cut(ctx) then
-				return nil, nil
-			end
-			local a = angle()
-			local at = b.hilt + along(b, a) * b.length * 0.1
-			local across = (side or along(b, a + 90)) * 1.9 * big
-			return at - across, at + across
-		end,
-	})
+	if ctx.simple then
+		part(0.1, 1, 1.7, 0.12, c.GOLD, 0.6, 0.05)
+	else
+		part(0.1, 1.02, 2.3, 0.15, c.GOLD_DEEP, 0.4, 0.25)
+		part(0.1, 0.95, 0.75, 0.12, c.GOLD_PALE, 0.8, 0)
+		-- the guard: two short horns swept up along the blade (a straight bar made a glowing cross of it)
+		local side = if b.final then b.out:Cross(UP) else nil
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.GOLD_DEEP, {
+			core = true,
+			width = 0.4 * big,
+			seconds = all,
+			hold = wait / all,
+			emission = 0.45,
+			brightness = 1.1,
+			path = {
+				fn = function(u: number): Vector3?
+					if Fx.cut(ctx) then
+						return nil
+					end
+					local a = angle()
+					local d = along(b, a)
+					local x = u * 2 - 1
+					return b.hilt
+						+ d * (b.length * 0.1 + 1.3 * big * x * x)
+						+ (side or along(b, a + 90)) * 1.2 * big * x
+				end,
+				u0 = 0,
+				u1 = 1,
+				grow = 0,
+			},
+		})
+	end
 	SgKit.after(math.max(0, wait - FALL), function()
 		if Fx.cut(ctx) then
 			return
@@ -126,7 +138,7 @@ local function titan(ctx: Fx.Ctx, b: Blow, wait: number, stays: number)
 			FALL,
 			c.GOLD_DEEP,
 			{
-				beams = 2,
+				beams = if ctx.simple or not b.final then 1 else 2,
 				band = 0.5,
 				width = b.length * 0.24,
 				life = 0.2,
@@ -146,7 +158,7 @@ pieces.titansWrath_raise = function(ctx: Fx.Ctx)
 	local lead = math.min(wait, FALL + STAND - 0.04)
 	SgKit.after(math.max(0, wait - 0.03 - lead), function()
 		if not Fx.cut(ctx) then
-			titan(ctx, blowOf(ctx, 1), lead, 0.26)
+			titan(ctx, blowOf(ctx, 1), lead, GONE)
 		end
 	end)
 	-- the ground feels it come: grit lifts round the planted feet
@@ -170,7 +182,7 @@ pieces.titansWrath_blade = function(ctx: Fx.Ctx)
 	local lead = math.min(interval - 0.05, FALL + STAND + (if nextOne.final then 0.12 else 0))
 	SgKit.after(interval - 0.03 - lead, function()
 		if ctx.caster and ctx.caster.Parent then
-			titan(ctx, nextOne, lead, if nextOne.final then 0.36 else 0.26)
+			titan(ctx, nextOne, lead, GONE)
 		end
 	end)
 end
@@ -211,7 +223,7 @@ pieces.titansWrath_furrow = function(ctx: Fx.Ctx)
 		jag = 0,
 		width = 1.5 * k,
 		run = 0.05,
-		seconds = if b.final then 1.7 else 1.3,
+		seconds = if b.final then 1.5 else 0.36, -- (the first is out before the last blow: ten beams at most)
 		embers = 0,
 		simple = ctx.simple,
 	})

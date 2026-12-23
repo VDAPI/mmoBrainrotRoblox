@@ -51,30 +51,31 @@ end
 
 pieces.charge_corridor = function(ctx: Fx.Ctx)
 	local frame, long, blow = way(ctx)
-	-- four lines on the corners of the hole he leaves in the air; they snap shut on the shoulder
+	-- four lines from the corners of the hole he leaves in the air, whole from where he started to his shoulder, needle
+	-- sharp there
+	local gone = 0
+	SgKit.over(0.6, function(_u: number, t: number): boolean?
+		gone = t
+		return nil
+	end)
 	for _, x in { -1, 1 } do
-		for _, y in { -0.75, 1 } do
-			local start = V(x * WIDE / 2, y * TALL / 2, 0.5)
-			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.STEEL_DEEP:Lerp(c.STEEL, 0.5), {
+		for _, y in { -0.7, 1 } do
+			local start = frame:PointToWorldSpace(V(x * WIDE / 2, y * TALL / 2, 0.5))
+			SgKit.beam(start, blow, "trailSoft", c.STEEL_DEEP:Lerp(c.STEEL, 0.45), {
 				core = true,
-				width = 0.75,
-				seconds = RUN + 0.34,
+				width = 0.6,
+				width1 = 0.1,
+				ends = 0.12,
+				seconds = RUN + 0.26,
+				hold = 0.45,
 				emission = 0.35,
 				brightness = 1.15,
-				path = {
-					fn = function(u: number): Vector3?
-						local s = 1 - u ^ 3 * 0.85
-						local p = frame:PointToWorldSpace(V(start.X * s, start.Y * s, start.Z - long * u))
-						return p:Lerp(blow, u ^ 6)
-					end,
-					u0 = 0,
-					u1 = 1,
-					grow = RUN,
-				},
-				age = 0.05, -- (long at once: he is already under way)
-				trail = 0.32,
-				to = c.STEEL_DEEP,
-				taper = 0.2,
+				follow = function(): (Vector3?, Vector3?)
+					local far = math.clamp(0.35 + 0.65 * gone / RUN, 0, 1)
+					-- the tail is drawn in after him once he has struck
+					local near = 0.7 * math.clamp((gone - HIT) / 0.24, 0, 1)
+					return start:Lerp(blow, near), start:Lerp(blow, far)
+				end,
 			})
 		end
 	end
@@ -141,11 +142,11 @@ pieces.charge_scrape = function(ctx: Fx.Ctx)
 	local frame, long = way(ctx)
 	-- the weapon drags its point behind him on the right
 	SgKit.furrow(frame:PointToWorldSpace(V(1.7, 0, -1)), frame:PointToWorldSpace(V(1.5, 0, 0.8 - long)), c.EMBER, {
-		pieces = 2,
-		jag = 0.3,
+		pieces = 1,
+		jag = 0,
 		width = 0.6,
 		run = RUN,
-		seconds = 0.9,
+		seconds = 1,
 		embers = 50,
 		simple = ctx.simple,
 	})
@@ -177,37 +178,53 @@ pieces.charge_bow = function(ctx: Fx.Ctx)
 	local frame, _, blow = way(ctx)
 	SgKit.after(HIT, function()
 		local g = SgKit.ground(blow) + UP * 0.8
-		-- a bow wave: two wings of soil roll off to the sides and ahead, higher than a man
+		local nose = g + frame.LookVector * 2 + UP * 2.4
+		-- the bow of a ship: two blades of torn air swept back over the ground from its nose
 		for _, side in { -1, 1 } do
-			local out = frame:VectorToWorldSpace(V(side, 0, -0.55))
-			Fx.spray(ctx, CFrame.lookAt(g, g + out), "smoke", c.DUST, 34, {
+			SgKit.spike(
+				nose,
+				frame:VectorToWorldSpace(V(side * 0.7, -0.26, 0.75)),
+				7,
+				1.9,
+				c.STEEL_DEEP:Lerp(c.STEEL, 0.5),
+				{
+					seconds = 0.26,
+					hold = 0.35,
+					grow = 0.05,
+					alpha = 0.1,
+					emission = 0.4,
+				}
+			)
+			-- and the soil it throws up: one great puff to each side, up at once, long in the air
+			local out = frame:VectorToWorldSpace(V(side, 0.42, -0.25))
+			Fx.spray(ctx, CFrame.lookAt(g, g + out), "smoke", c.DUST, 20, {
 				normal = Enum.NormalId.Front,
-				area = V(1.2, 1.2, 1),
-				spreadXY = Vector2.new(24, 34),
-				speed = { 16, 46 },
-				drag = 5,
-				life = { 0.5, 0.9 },
-				sizeSeq = ns(0, 1.8, 0.3, 3.8, 1, 5),
-				alphaSeq = ns(0, 0, 0.55, 0.1, 1, 1),
+				area = V(1.4, 1, 1.4),
+				spreadXY = Vector2.new(20, 20),
+				speed = { 24, 84 },
+				drag = 11,
+				life = { 0.8, 1.2 },
+				sizeSeq = ns(0, 2.6, 0.08, 4.4, 1, 6),
+				alphaSeq = ns(0, 0, 0.45, 0.05, 1, 1),
 				rot = { 0, 360 },
-				rotSpeed = { -60, 60 },
-				accel = V(0, 2, 0),
+				rotSpeed = { -50, 50 },
+				accel = V(0, -2, 0),
 				emission = 0,
 			})
 		end
-		Fx.spray(ctx, g, "debris", c.ROCK, 20, {
-			dir = frame.LookVector + UP * 0.7,
-			spread = 42,
-			speed = { 14, 32 },
-			life = { 0.55, 0.85 },
-			size = { 1.3, 0.8 },
+		Fx.spray(ctx, g + UP, "debris", c.ROCK, 10, {
+			dir = frame.LookVector + UP * 0.5,
+			spread = 24,
+			speed = { 18, 34 },
+			life = { 0.6, 0.9 },
+			sizeSeq = ns(0, 1.9, 1, 1.3), -- (a stone fills two thirds of its image)
 			rot = { 0, 360 },
 			rotSpeed = { -320, 320 },
 			accel = V(0, -48, 0),
 			emission = 0,
+			exact = not ctx.simple,
 		})
-		SgKit.disc(g, "dustRing", 8.5, c.DUST, { seconds = 0.7, from = 0.25, grow = 0.6, fadeIn = 0.02, alpha = 0.1 })
-		SgKit.disc(g, "cracks", 5, c.ASH, { seconds = 1.4, from = 0.4, grow = 0.07, fadeIn = 0.02, alpha = 0.1 })
+		SgKit.disc(g, "cracks", 5, c.ASH, { seconds = 1.2, from = 0.4, grow = 0.07, fadeIn = 0.02, alpha = 0.1 })
 	end)
 end
 

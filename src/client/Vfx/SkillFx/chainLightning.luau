@@ -4,6 +4,7 @@
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
+local SkillBolt = require(script.Parent.Parent.SkillBolt)
 
 local c = Fx.colors
 local V = Vector3.new
@@ -12,48 +13,11 @@ local pieces: { [string]: Fx.Piece } = {}
 
 local rng = SgKit.rng
 
--- A lightning line a -> b with hard kinks, two to a beam: a beam of three straight segments bent like an S is a zigzag
--- (`throw`: studs each kink stands off the line). `kinks` are the joints between the beams, so two layers can share them.
-local function joints(a: Vector3, b: Vector3, beams: number, throw: number): { Vector3 }
-	local list = { a }
-	for i = 1, beams - 1 do
-		local p = a:Lerp(b, (i + rng:NextNumber(-0.15, 0.15)) / beams)
-		table.insert(list, p + UP * throw * rng:NextNumber(0.4, 1) * (if i % 2 == 0 then -1 else 1))
-	end
-	table.insert(list, b)
-	return list
-end
-
-local function lightning(
-	points: { Vector3 },
-	throw: number,
-	width: number,
-	seconds: number,
-	color: Color3,
-	o: { point: boolean?, emission: number?, hold: number?, under: number? }?
-)
-	local n = #points - 1
-	local down = UP * -((o and o.under) or 0) -- (two layers in one plane would fight)
-	for i = 1, n do
-		local bend = throw / 0.222 * (if i % 2 == 0 then -0.8 else 1)
-		SgKit.beam(points[i] + down, points[i + 1] + down, "trailSoft", color, {
-			core = true,
-			segments = 3,
-			curve0 = bend,
-			curve1 = bend,
-			width = width,
-			width1 = if o and o.point and i == n then 0.06 else width,
-			seconds = seconds,
-			hold = (o and o.hold) or 0.6,
-			brightness = 1.2,
-			emission = (o and o.emission) or 0.6,
-		})
-	end
-end
-
 local HEART = Color3.fromHex("#F4F0FF")
 local EDGE = Color3.fromHex("#6A3FE8")
 local LINK = 0.06 -- seconds between two links (the server's chain)
+local AGAIN = 0.05 -- a link strikes anew this often, from where the weapon is now
+local BURN = 0.15 -- the whole chain at once, after the last leap
 
 pieces.chainLightning_draw = function(ctx: Fx.Ctx)
 	local tip = Fx.point(ctx, "tip")
@@ -138,7 +102,8 @@ pieces.chainLightning_crack = function(ctx: Fx.Ctx)
 		return
 	end
 	-- every next body flares larger
-	Fx.pop(ctx, to, "rays", HEART, 5 + 1.6 * math.min(index, 4), 0.1)
+	Fx.pop(ctx, to, "rays", HEART, 4.2 + 1.1 * math.min(index, 4), 0.1)
+	Fx.pop(ctx, to, "glow", c.STORM_DEEP, 5 + 1.3 * math.min(index, 4), 0.16, { emission = 0.6, zOffset = 0 })
 	if index == 1 or index == count then
 		Fx.light(ctx, to, c.STORM_DEEP, 17, 2.2, 0.3)
 	end
@@ -146,29 +111,60 @@ end
 
 pieces.chainLightning_lash = function(ctx: Fx.Ctx)
 	local index, count = place(ctx)
-	local a, b = ends(ctx, index)
-	if not a or not b or (b - a).Magnitude < 0.5 then
-		return
-	end
-	local length = (b - a).Magnitude
-	local n = if index == 1 and not ctx.simple then 3 else 1
-	local throw = math.clamp(length * 0.09, 0.6, 1.2)
-	-- dim while the lash runs on, then the whole chain burns at once
+	local first = index == 1
+	local beams = if first and not ctx.simple then 3 else 2
+	-- dimmer while the lash runs on, then the whole chain burns at once
 	local left = LINK * math.max(0, count - index)
-	local points = joints(a, b, n, throw)
-	if left > 0.02 then
-		if not ctx.simple then
-			lightning(points, throw, 0.95, left, EDGE, { emission = 0.2, hold = 1, under = 0.25 })
+	local function strike(width: number, seconds: number, forks: boolean)
+		local a, b = ends(ctx, index)
+		if not a or not b or (b - a).Magnitude < 0.5 then
+			return
 		end
-		lightning(points, throw, 0.45, left, c.STORM_WHITE, { emission = 0.8, hold = 1 })
+		local throw = math.clamp((b - a).Magnitude * 0.075, 0.5, 1)
+		-- (the first link has the glow along every kink; the others, up to six of them, one haze round the whole link)
+		SkillBolt.stroke(
+			a,
+			b,
+			beams,
+			throw,
+			if first then width else width * 1.15,
+			seconds,
+			ctx.simple or not first,
+			0.65
+		)
+		if not first then
+			SgKit.beam(a, b, "trailSoft", EDGE, {
+				core = true,
+				width = width * 1.15,
+				seconds = seconds,
+				hold = 0.6,
+				ends = 0.12,
+				alpha = 0.5,
+				emission = 0.4,
+				brightness = 1.2,
+			})
+		end
+		if not forks or ctx.simple or index > 3 then -- (a long chain at once would pass a phone's beams)
+			return
+		end
+		local side = SkillBolt.sideOf(a, b)
+		local dir = (b - a).Unit
+		for i = 1, 2 do
+			local p = a:Lerp(b, if i == 1 then 0.36 else 0.7)
+			local out = (dir * 0.5 + side * (if i == 1 then 1 else -1)).Unit
+			SkillBolt.shard(p, p + out * rng:NextNumber(2.4, 3), side, 0.45, 0.6, 0, seconds, c.STORM_VIOLET, 0.8, 0)
+		end
 	end
-	SgKit.after(left, function()
-		local final = joints(a, b, n, throw)
-		if not ctx.simple then
-			lightning(final, -throw, 1.35, 0.17, EDGE, { emission = 0.25, under = 0.25 })
-		end
-		lightning(final, -throw, 0.6, 0.17, HEART, { emission = 0.9 })
-	end)
+	for t = 0, left - 0.02, AGAIN do
+		SgKit.after(t, function()
+			strike(1, math.min(AGAIN, left - t) - 0.016, false)
+		end)
+	end
+	for k = 0, 2 do
+		SgKit.after(left + k * BURN / 3, function()
+			strike(1.5 - 0.25 * k, BURN / 3 - 0.016, true)
+		end)
+	end
 end
 
 pieces.chainLightning_coil = function(ctx: Fx.Ctx)
@@ -199,17 +195,21 @@ pieces.chainLightning_coil = function(ctx: Fx.Ctx)
 		})
 		Fx.smoke(ctx, SgKit.ground(p) + UP * 0.6, Color3.fromHex("#4A4260"), 5, 1.9, { life = { 0.6, 1 } })
 	end)
+	-- burnt twigs on the ground under him
+	SgKit.disc(SgKit.ground(at), "cracks", 3, c.STORM_VIOLET, {
+		seconds = 0.9 + left,
+		from = 0.4,
+		grow = 0.08,
+		fadeIn = 0.02,
+		alpha = 0.05,
+		hold = 0.55,
+		to = EDGE,
+	})
 	-- it still crackles on them for a moment
 	SgKit.after(left + 0.3 + 0.07 * index, function()
 		local p = centre()
 		if p then
-			SgKit.standDisc(
-				p,
-				"cracks",
-				2.8,
-				c.STORM_WHITE,
-				{ angle = index * 50, seconds = 0.13, hold = 0.6, alpha = 0 }
-			)
+			Fx.pop(ctx, p, "cracks", c.STORM_WHITE, 2.8, 0.13)
 			Fx.sparks(ctx, p, c.STORM_VIOLET, 5, 18, { size = { 1.2, 0.2 }, life = { 0.2, 0.4 } })
 		end
 	end)

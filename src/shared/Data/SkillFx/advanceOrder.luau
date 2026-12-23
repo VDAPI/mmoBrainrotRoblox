@@ -8,7 +8,7 @@ local spec = SkillFxTypes.spec
 
 local fx: SkillFxTypes.SkillFx = {
 	entry = {
-		color = "class",
+		color = "#F2C14E",
 		sound = "",
 		sg = true,
 		castFx = { "advanceOrder_ready" },

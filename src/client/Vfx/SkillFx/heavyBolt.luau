@@ -258,25 +258,26 @@ pieces.heavyBolt_ruts = function(ctx: Fx.Ctx)
 	end
 	local look = Fx.look(ctx)
 	local g = SgKit.ground(at - look * 0.4)
-	-- a crooked gash: one beam of three straight segments per layer, the ember lying in the dark
-	local function gash(width: number, tint: Color3, seconds: number, emission: number, up: number)
-		SgKit.beam(g + UP * up, g + look * 6.5 + UP * up, "trailSoft", tint, {
+	-- a crooked gash: one beam of a few straight segments per layer, the ember lying in the dark; both ends run out
+	local function gash(width: number, tint: Color3, seconds: number, emission: number, up: number, ends: number)
+		SgKit.beam(g - look * 1.4 + UP * up, g + look * 6.8 + UP * up, "trailSoft", tint, {
 			core = true,
-			segments = 3,
+			segments = 5,
 			curve0 = 2.4,
 			curve1 = 2.4,
 			width = width,
 			width1 = 0.1,
 			seconds = seconds,
 			hold = 0.45,
+			ends = ends,
 			emission = emission,
 			brightness = 1.2,
 		})
 	end
 	if not ctx.simple then
-		gash(1.9, RUT, 1.4, 0, 0.1)
+		gash(1.9, RUT, 1.4, 0, 0.1, 0.3)
 	end
-	gash(0.85, c.EMBER, 1.1, 0.7, 0.2)
+	gash(0.85, c.EMBER, 1.1, 0.7, 0.2, 0.35)
 	Fx.embers(ctx, g + look * 3 + UP * 0.4, c.HEAT, 14, 4.5, { life = { 0.7, 1.2 }, size = { 0.7, 0.1 } })
 	Fx.dust(ctx, g + look * 1.5 + UP * 0.5, c.DUST, 16, 3, {
 		dir = look + UP * 0.35,

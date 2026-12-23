@@ -15,16 +15,16 @@ local pieces: { [string]: Fx.Piece } = {}
 local flights: { [string]: Fx.Flight } = {}
 
 local JUICE = Color3.fromHex("#B4FF5A")
-local BLADE = Color3.fromHex("#6FBF2E")
+local BLADE = Color3.fromHex("#3C7A1C")
 local MURK = c.POISON_DEEP
 local HAFT = Color3.fromHex("#26301C")
 local PUFF = c.DUST:Lerp(c.VENOM, 0.12)
-local HELD = 0.45 -- seconds the axe stays in the ground
-local GONE = 0.2
+local HELD = 0.26 -- seconds the axe stays in the ground
+local GONE = 0.12
 
 -- The axe: a haft from its pivot along `along`, a blade flaring out toward `edge`. Set once a frame.
 type Axe = {
-	put: (pivot: Vector3, along: Vector3, edge: Vector3, scale: number, alpha: number) -> (),
+	put: (pivot: Vector3, along: Vector3, edge: Vector3, scale: number, alpha: number, haft: number?) -> (),
 	rim: (u: number) -> Vector3?,
 	head: () -> CFrame?,
 	free: () -> (),
@@ -43,31 +43,35 @@ local function axe(_simple: boolean): Axe
 	local s = 1
 	local dead = false
 	return {
-		put = function(pivot, along, edge, scale, alpha)
+		put = function(pivot, along, edge, scale, alpha, shaft)
 			if dead then
 				return
 			end
 			s = scale
 			local up = -edge
-			local mid = pivot + along * 7.4 * s
+			local mid = pivot + along * 6 * s
 			f = CFrame.lookAt(mid, mid + along, up)
 			local frame = f :: CFrame
-			haft.Size = V(8.6 * s, 0.42 * s, 0.42 * s)
-			haft.CFrame = CFrame.lookAt(pivot + along * 4.2 * s, pivot + along * 9 * s, up)
+			haft.Size = V(7.2 * s, 0.42 * s, 0.42 * s)
+			haft.CFrame = CFrame.lookAt(pivot + along * 3.4 * s, pivot + along * 9 * s, up)
 				* CFrame.Angles(0, math.pi / 2, 0)
 			neck.Size = V(0.32 * s, 3.4 * s, 1.5 * s)
 			neck.CFrame = frame * CFrame.new(0, -1.7 * s, 0)
 			for i, horn in horns do
-				horn.Size = V(0.32 * s, 3.1 * s, 2.3 * s)
+				horn.Size = V(0.32 * s, 3.3 * s, 1.75 * s)
 				-- (a wedge's right angle lies low at its back)
 				horn.CFrame = frame
 					* CFrame.Angles(0, if i == 1 then 0 else math.pi, 0)
-					* CFrame.new(0, -1.85 * s, -(0.75 + 1.15) * s)
+					* CFrame.new(0, -1.75 * s, -(0.75 + 0.875) * s)
 			end
 			poll.Size = V(0.32 * s, 1.5 * s, 1.1 * s)
 			poll.CFrame = frame * CFrame.Angles(0, 0, math.pi) * CFrame.new(0, -0.75 * s, 0)
 			for _, part in all do
 				part.Transparency = alpha
+			end
+			if shaft then
+				haft.Transparency = shaft
+				poll.Transparency = shaft
 			end
 		end,
 		-- the curved edge, horn to horn
@@ -77,7 +81,7 @@ local function axe(_simple: boolean): Axe
 				return nil
 			end
 			local x = u * 2 - 1
-			return frame:PointToWorldSpace(V(0, -(3.9 - 0.75 * x * x) * s, x * 3.15 * s))
+			return frame:PointToWorldSpace(V(0, -(3.9 - 0.75 * x * x) * s, x * 2.6 * s))
 		end,
 		head = function()
 			return if dead then nil else f
@@ -120,7 +124,7 @@ end
 
 -- The plane the axe swings in: across the shot, turned a little so that it shows from behind and from the side.
 local function across(look: Vector3): Vector3
-	return (look:Cross(UP).Unit - look * 0.5).Unit
+	return (look:Cross(UP).Unit - look * 0.25).Unit
 end
 
 pieces.deadlyBolt_raise = function(ctx: Fx.Ctx)
@@ -219,7 +223,8 @@ flights.deadlyBolt_flight = function(from, target, color, o)
 	local first = goal()
 	local seconds = math.clamp((first - from).Magnitude / o.speed, 0.05, o.maxTime)
 	local flat = V(first.X - from.X, 0, first.Z - from.Z)
-	local right = across(if flat.Magnitude > 1e-3 then flat.Unit else -Vector3.zAxis)
+	local ahead = if flat.Magnitude > 1e-3 then flat.Unit else -Vector3.zAxis
+	local right = across(ahead)
 	-- the axe goes ahead of the bolt and comes down with it
 	local a = axe(o.simple)
 	local function pose(_u: number, t: number): boolean?
@@ -238,14 +243,40 @@ flights.deadlyBolt_flight = function(from, target, color, o)
 		local r = math.rad(angle)
 		local along = -right * math.cos(r) + UP * math.sin(r)
 		local edge = -right * math.sin(r) - UP * math.cos(r)
-		local scale = 0.75 + 0.4 * go
-		local pivot = (from - UP):Lerp(V(p.X, floor + 4.1, p.Z) + right * 7.4 * scale, go)
-		a.put(pivot, along, edge, scale, 0.12 + 0.88 * math.clamp((s - HELD) / GONE, 0, 1))
+		local scale = 0.75 + 0.62 * go
+		local pivot = (from - UP):Lerp(V(p.X, floor + 3.75 * scale, p.Z) - ahead * 1.8 + right * 6 * scale, go)
+		-- the haft is gone at once: what stays standing in the ground is the blade
+		a.put(
+			pivot,
+			along,
+			edge,
+			scale,
+			0.08 + 0.92 * math.clamp((s - HELD) / GONE, 0, 1),
+			math.clamp(0.1 + 0.9 * s / 0.08, 0.1, 1)
+		)
 		return nil
 	end
 	pose(0, 0)
 	SgKit.over(seconds + HELD + GONE, pose, a.free)
 	edgeLight(a, seconds + HELD, 0.7, pose)
+	-- both flanks of the blade lit too, so that it stands out of the grass once the edge is in the ground
+	local started = Clock.now()
+	for x = 0, if o.simple then -1 else 1 do
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.VENOM, {
+			core = true,
+			width = 0.4,
+			width1 = 0.2,
+			seconds = seconds + HELD + 0.04,
+			hold = 0.85,
+			emission = 0.6,
+			brightness = 1.25,
+			follow = function(): (Vector3?, Vector3?)
+				pose(0, Clock.now() - started)
+				local f, p = a.head(), a.rim(x)
+				return p, if f then f:PointToWorldSpace(V(0, 0, (x * 2 - 1) * 1)) else nil
+			end,
+		})
+	end
 	if not o.simple then
 		SgKit.stream(a.head, "glow", c.VENOM, 90, seconds, {
 			area = V(1, 3, 4),
@@ -279,7 +310,7 @@ pieces.deadlyBolt_bite = function(ctx: Fx.Ctx)
 	if not at then
 		return
 	end
-	Fx.pop(ctx, at, "hitStar", JUICE, 7, 0.08)
+	Fx.pop(ctx, SgKit.ground(at) + UP * 0.8 - Fx.look(ctx) * 2.2, "hitStar", JUICE, 5.5, 0.08)
 	Fx.light(ctx, at + UP, c.VENOM, 20, 2, 0.45)
 end
 
@@ -319,29 +350,35 @@ pieces.deadlyBolt_halves = function(ctx: Fx.Ctx)
 			rot = { 0, 360 },
 			emission = 0.35,
 		})
-		-- the edge of the half, a curling sheet
-		SgKit.ribbon(
-			SgKit.curve({
-				g + UP * 0.3,
-				g + out * 2 + UP * 4.8,
-				g + out * 5 + UP * 5.6,
-				g + out * 7.4 + UP * 1.6,
-			}),
-			0.14,
-			c.VENOM,
-			{
-				beams = 1,
-				band = 0.2,
-				width = 1.5,
-				life = 0.26,
-				to = MURK,
-				emission = 0.3,
-				brightness = 1.1,
-				pre = 0.03,
-				head = 0.3,
-				simple = ctx.simple,
-			}
-		)
+		-- the half itself: a sheet four studs high curling over, its rim lit
+		local function sheet(lift: number, width: number, tint: Color3, to: Color3, emission: number)
+			SgKit.ribbon(
+				SgKit.curve({
+					g + UP * 0.4 + out * 2,
+					g + out * (3.2 + lift * 0.3) + UP * (3.4 + lift),
+					g + out * (5 + lift) + UP * (4.2 + lift),
+					g + out * (6.6 + lift) + UP * 1.4,
+				}),
+				0.1,
+				tint,
+				{
+					beams = 1,
+					band = 0.08,
+					width = width,
+					life = 0.42,
+					to = to,
+					emission = emission,
+					brightness = 1.15,
+					pre = 0.04,
+					head = 0.5,
+					simple = ctx.simple,
+				}
+			)
+		end
+		if not ctx.simple then
+			sheet(0, 2.6, c.VENOM:Lerp(BLADE, 0.4), MURK, 0.2)
+		end
+		sheet(0.7, 0.8, JUICE, c.VENOM, 0.6)
 	end
 end
 
@@ -353,19 +390,28 @@ pieces.deadlyBolt_gash = function(ctx: Fx.Ctx)
 	local look = Fx.look(ctx)
 	local g = SgKit.ground(at)
 	local right = across(look)
-	SgKit.furrow(g + right * 5.5, g - right * 5.5, c.VENOM, {
-		pieces = if ctx.simple then 1 else 2,
-		seconds = 1.5,
-		width = 1,
-		run = 0.06,
-		jag = 0.6,
-		cold = MURK,
-		embers = 0,
-	})
+	-- the cut: open in the middle, closing to nothing at both ends, a dark green border round the light
+	local function slit(width: number, tint: Color3, seconds: number, emission: number, up: number, half: number)
+		for _, s in { -1, 1 } do
+			SgKit.beam(g + UP * up, g + UP * up + right * s * half, "trailSoft", tint, {
+				core = true,
+				width = width,
+				width1 = 0.03,
+				seconds = seconds,
+				hold = 0.4,
+				emission = emission,
+				brightness = 1.15,
+			})
+		end
+	end
+	if not ctx.simple then
+		slit(1.9, Color3.fromHex("#17300C"), 1.6, 0, 0.12, 3.3)
+	end
+	slit(0.9, c.VENOM, 1.35, 0.5, 0.2, 2.6)
 	SgKit.disc(g, "glow", 5.5, MURK, { seconds = 1.6, from = 0.4, grow = 0.08, fadeIn = 0.02, alpha = 0.25 })
 	Fx.dust(ctx, g + UP * 0.7, PUFF, 24, 3, { spread = 80, dir = UP, speed = { 8, 22 } })
 	Fx.spray(ctx, CFrame.lookAt(g + UP * 0.3, g + UP * 0.3 + look), "debris", c.WOOD:Lerp(c.DUST, 0.35), 24, {
-		area = V(8, 0.2, 1),
+		area = V(5, 0.2, 1),
 		spread = 35,
 		speed = { 14, 32 },
 		life = { 0.5, 0.85 },
@@ -387,7 +433,7 @@ pieces.deadlyBolt_gash = function(ctx: Fx.Ctx)
 			26,
 			1,
 			{
-				area = V(9, 0.2, 0.6),
+				area = V(5, 0.2, 0.6),
 				spread = 14,
 				speed = { 2, 6 },
 				life = { 0.6, 1 },
@@ -408,7 +454,7 @@ pieces.deadlyBolt_gash = function(ctx: Fx.Ctx)
 			24,
 			1.1,
 			{
-				area = V(9, 0.2, 0.6),
+				area = V(5, 0.2, 0.6),
 				spread = 12,
 				speed = { 2, 5 },
 				life = { 0.4, 0.8 },

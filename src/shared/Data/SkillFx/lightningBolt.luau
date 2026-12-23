@@ -24,8 +24,8 @@ local fx: SkillFxTypes.SkillFx = {
 		lightningBolt_spark = spec("body", "release", { 2, 0, 1, 0 }), -- the burst where the stroke stops
 		lightningBolt_flight = spec("body", "flight", { 1, 4, 0, 0 }), -- a thick zigzag, white in a violet rim, leaping in jumps, a dark frame between them
 		lightningBolt_crack = spec("core", "impact", { 1, 0, 1, 0 }), -- a frame of white light in the body
-		lightningBolt_fork = spec("body", "impact", { 2, 6, 0, 1 }), -- the whole way of the bolt lit at once with a net of branches; a dark moment; three thick prongs
-		lightningBolt_static = spec("trail", "impact", { 2, 0, 0, 2 }), -- the forked burn on the ground, smoke, three late snaps on the body
+		lightningBolt_fork = spec("body", "impact", { 2, 8, 0, 1 }), -- the whole way of the bolt lit at once and branches bursting out of the body; a dark moment; four more branches
+		lightningBolt_static = spec("trail", "impact", { 3, 0, 0, 1 }), -- the forked burn on the ground, smoke, three late snaps on the body
 	},
 }
 

@@ -18,9 +18,9 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		chainLightning_draw = spec("body", "cast", { 2, 2, 0, 0 }), -- the lash trailing slack behind the weapon, sparks drawn to its head
-		chainLightning_crack = spec("core", "impact", { 1, 0, 1, 0 }), -- a white burst in the body, larger with every leap
-		chainLightning_lash = spec("body", "impact", { 0, 6, 0, 0 }), -- the link, a line of hard kinks; after the last leap the whole chain burns at once
-		chainLightning_coil = spec("trail", "impact", { 2, 0, 0, 1 }), -- forks bursting out of the body, sparks, smoke, a late crackle
+		chainLightning_crack = spec("core", "impact", { 2, 0, 1, 0 }), -- a burst in the body, larger with every leap
+		chainLightning_lash = spec("body", "impact", { 0, 8, 0, 0 }), -- the link, hard kinks with two branches, struck anew from the weapon; after the last leap the whole chain burns
+		chainLightning_coil = spec("trail", "impact", { 3, 0, 0, 2 }), -- forks bursting out of the body, sparks, smoke, burnt twigs on the ground, a late crackle
 	},
 }
 

@@ -1,7 +1,7 @@
 --!strict
--- Mana Shield (E00 efekty-Mage): a thought spreads from the brow and closes as a globe: a sphere of blue light with two hoops
--- locking round it at a slant, like a brass globe of the heavens; hoops, sphere and the stars riding on them turn slowly
--- round the mage for as long as the shield holds. Pieces: client/Vfx/SkillFx/manaShield.
+-- Mana Shield (E00 efekty-Mage): a wave of light runs from the brow down the body and closes as a globe: a sphere of faint
+-- blue glass with three hoops snapping shut round it one after another, like a brass globe of the heavens; hoops and the
+-- motes running along them turn round the mage for as long as the shield holds. Pieces: client/Vfx/SkillFx/manaShield.
 
 local SkillFxTypes = require("../SkillFxTypes")
 
@@ -17,9 +17,9 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		manaShield_breath = spec("body", "cast", { 2, 0, 0, 0 }), -- motes drift off the body, then rush to the brow
-		manaShield_thought = spec("core", "impact", { 2, 0, 1, 0 }), -- the brow lights up, a wave of light runs out of it
-		manaShield_globe = spec("body", "impact", { 1, 0, 0, 3 }), -- the sphere's rim swelling out, two slanted hoops snapping shut round it, turning slowly
-		manaShield_stars = spec("trail", "impact", { 3, 0, 0, 0 }), -- stars riding on the hoops, a glint where each locks, motes rising inside
+		manaShield_thought = spec("core", "impact", { 2, 0, 1, 0 }), -- a wave of light from the brow over the whole body, motes run out of it
+		manaShield_globe = spec("body", "impact", { 2, 0, 0, 4 }), -- the sphere's rim swelling out, three slanted hoops snapping shut round it, faint blue glass and rising motes inside
+		manaShield_stars = spec("trail", "impact", { 8, 0, 0, 0 }), -- a flash and chips as each hoop locks, a mote running along each
 	},
 }
 

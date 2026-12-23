@@ -14,7 +14,8 @@ local pieces: { [string]: Fx.Piece } = {}
 local GLOW = Color3.fromHex("#FF7A2E")
 local LIT = Color3.fromHex("#FFC46A")
 local RUN = 0.17 -- seconds the trail takes to the prey
-local STAY = 2.8 -- seconds the antlers burn
+local STAY = 2.8 -- seconds the antlers burn at their full growth
+local SMALL = 0.45 -- their size for the rest of the mark
 
 pieces.huntersMark_eye = function(ctx: Fx.Ctx)
 	local head = Fx.follow(ctx, "head")
@@ -211,9 +212,12 @@ end
 
 pieces.huntersMark_antlers = function(ctx: Fx.Ctx)
 	local over = crown(ctx)
+	-- the two beams of the antlers stay, small, for as long as the mark lies on the prey
+	local effect = ctx.skill and ctx.skill.effects and ctx.skill.effects[1]
+	local whole = math.max(STAY, (effect and tonumber(effect.duration) or 0) - RUN)
 	SgKit.after(RUN, function()
 		local clock = 0
-		SgKit.over(STAY, function(_u: number, t: number)
+		SgKit.over(whole, function(_u: number, t: number)
 			clock = t
 			return nil
 		end)
@@ -221,7 +225,8 @@ pieces.huntersMark_antlers = function(ctx: Fx.Ctx)
 			-- they burst out, settle, and burn on smaller
 			local swell = 1 + 0.18 * math.max(0, 1 - clock / 0.3)
 			local rest = math.clamp((clock - 1.3) / 0.4, 0, 1)
-			return swell * (1 - 0.35 * rest)
+			local small = math.clamp((clock - STAY + 0.4) / 0.4, 0, 1)
+			return swell * (1 - 0.35 * rest) * (1 - small * (1 - SMALL / 0.65))
 		end
 		for _, s in { -1, 1 } do
 			for k, line in ANTLER do
@@ -239,8 +244,8 @@ pieces.huntersMark_antlers = function(ctx: Fx.Ctx)
 						core = true,
 						width = widths[1],
 						width1 = widths[2],
-						seconds = STAY - (k - 1) * 0.07,
-						hold = 0.7,
+						seconds = if k == 1 then whole else STAY - (k - 1) * 0.07,
+						hold = if k == 1 then 0.95 else 0.7,
 						brightness = 1.4,
 						emission = 0.75,
 						path = {

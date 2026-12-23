@@ -23,10 +23,10 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		ballLightning_wind = spec("body", "cast", { 4, 2, 0, 0 }), -- the dark ball growing before the left hand, wires into the ground
 		ballLightning_shove = spec("core", "impact", { 2, 0, 1, 0 }), -- the palm shoves it off
-		ballLightning_ball = spec("body", "impact", { 3, 0, 0, 1 }), -- the ball: dark inside, a cracked bright shell that jumps
-		ballLightning_step = spec("body", "impact", { 7, 6, 1, 0 }), -- three legs set down on the true edge, glowing footprints
+		ballLightning_ball = spec("body", "impact", { 4, 0, 0, 1 }), -- the ball: dark inside, a cracked bright shell that jumps
+		ballLightning_step = spec("body", "impact", { 7, 6, 1, 0 }), -- three legs set down on the true edge, standing until the next, glowing footprints
 		ballLightning_wake = spec("trail", "impact", { 1, 0, 0, 0 }), -- singed ground smoking behind it
-		ballLightning_burst = spec("body", "impact", { 5, 8, 1, 1 }), -- the finale: drawn in, then all legs at once
+		ballLightning_burst = spec("body", "impact", { 6, 6, 1, 2 }), -- the finale: drawn in, then six legs at once, scored ground
 	},
 }
 

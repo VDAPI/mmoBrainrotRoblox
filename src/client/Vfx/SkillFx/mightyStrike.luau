@@ -105,22 +105,24 @@ end
 pieces.mightyStrike_sickle = function(ctx: Fx.Ctx)
 	local body = Fx.body(ctx)
 	SgKit.strikePath(body, COURSE, 0.1, {
-		body = c.STEEL_DEEP:Lerp(c.STEEL, 0.35),
+		body = c.STEEL_DARK, -- (a dark body: pale steel was lost on the grass)
+		emission = 0.1,
+		white = 0.05,
 		tail = c.STEEL_DARK,
 		edge = c.HOT,
 		edgeTail = c.STEEL,
 		edgeWhite = 0.1,
 		width = 2.9,
-		edgeWidth = 0.55,
+		edgeWidth = 0.75,
 		life = 0.28,
-		alpha = 0.12,
+		alpha = 0.08,
 		pre = 0.08,
 		beams = 2,
 		simple = ctx.simple,
 	})
 	-- the painted sickle behind it: over the enemy from the upper right to the lower left, driven on by the blow
 	local at = bitten(ctx) + body:VectorToWorldSpace(V(0.5, -0.5, 0.4))
-	SgKit.standDisc(at, "slashBold", 5.4, c.STEEL, {
+	SgKit.standDisc(at, "slashBold", 5.4, c.STEEL_DEEP, {
 		normal = -body.LookVector + UP * 0.7,
 		mirror = true,
 		seconds = 0.4,
@@ -128,7 +130,7 @@ pieces.mightyStrike_sickle = function(ctx: Fx.Ctx)
 		grow = 0.35,
 		alpha = 0.05,
 		hold = 0.3,
-		to = c.STEEL_DEEP,
+		to = c.STEEL_DARK,
 		turn = function(t: number): number
 			return -84 + 32 * (1 - (1 - math.min(1, t / 0.12)) ^ 2)
 		end,
@@ -155,10 +157,21 @@ pieces.mightyStrike_cut = function(ctx: Fx.Ctx)
 			{ seconds = 0.42, hold = 0.4, emission = 0.8, brightness = 1.3 }
 		)
 	end
-	-- the blade went on into the ground: a gash across under the enemy
+	-- the blade went on into the ground: a short furrow sharp at both ends, ember in its cracks
 	local across = frame:VectorToWorldSpace(V(-1, 0, 0.3)).Unit
-	local g = SgKit.ground(fallback) - across * 2.2 + UP * 0.12
-	SgKit.spike(g, across, 5.4, 0.9, c.EMBER, { seconds = 1.1, hold = 0.45, emission = 0.6, grow = 0.05 })
+	local g = SgKit.ground(fallback) + UP * 0.12
+	for _, way in { 1, -1 } do
+		SgKit.spike(g, across * way, 2, 0.6, c.ASH, { seconds = 0.8, hold = 0.45, emission = 0, brightness = 1 })
+	end
+	SgKit.disc(g, "cracks", 3, c.EMBER, {
+		seconds = 0.8,
+		from = 0.6,
+		grow = 0.08,
+		fadeIn = 0.02,
+		alpha = 0.05,
+		hold = 0.4,
+		to = c.FIRE_DEEP,
+	})
 end
 
 return { pieces = pieces }

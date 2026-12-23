@@ -80,34 +80,25 @@ pieces.flameWave_scythe = function(ctx: Fx.Ctx)
 	local floor = SgKit.ground(body.Position).Y - body.Position.Y
 	local points = {}
 	for i = 0, 6 do
-		-- low on the right, rising a little as it leaves on the left
+		-- at the hip on the right, over the heads as it leaves on the left: the crescent stays clear of the bodies it cuts
 		local u = i / 6
-		table.insert(points, Fx.polar((u - 0.5) * (angle + 34), r * 0.74, floor + 2.4 + u * u * 2))
+		table.insert(points, Fx.polar((u - 0.5) * (angle + 44), r * 0.92, floor + 2.6 + u * 2.6))
 	end
+	-- the blade: white-hot, the brightest thing here, wide at its head and drawn out to a thread
 	SgKit.strikePath(body, points, SWEEP, {
-		body = ctx.color,
-		tail = c.FIRE_DEEP,
-		edge = c.HOT,
-		edgeTail = c.EMBER,
-		width = r * 0.36,
-		edgeWidth = 0.9,
-		life = 0.38,
-		alpha = 0.2,
+		body = c.SPARK,
+		tail = ctx.color,
+		edge = c.FIRE_HOT,
+		edgeTail = c.SPARK,
+		width = 1.7,
+		edgeWidth = 0.6,
+		life = 0.24,
+		alpha = 0,
+		emission = 0.6,
+		brightness = 1.35,
+		white = 0.2,
 		pre = PRE,
 		beams = 2,
-		emit = "fire",
-		rate = 120,
-		emitOpts = {
-			colorSeq = flame(ctx.color),
-			area = Vector3.one,
-			speed = { 1, 4 },
-			life = { 0.2, 0.35 },
-			size = { 2.6, 0.8 },
-			alpha = { 0.1, 1 },
-			rot = { 0, 360 },
-			emission = 0.55,
-			simple = ctx.simple,
-		},
 		simple = ctx.simple,
 	})
 end
@@ -115,43 +106,47 @@ end
 pieces.flameWave_stubble = function(ctx: Fx.Ctx)
 	local at, r, angle = field(ctx)
 	local steps = if ctx.simple then 3 else 6
-	local wide = math.rad(angle) * r * 0.74 / steps
+	local wide = math.rad(angle) * r * 0.7 / steps
 	for i = 1, steps do
 		local u = (i - 0.5) / steps
-		SgKit.after(math.max(0, u * SWEEP - PRE + 0.07), function()
-			-- tongues leaning after the blade, the tallest at the far edge
-			local f = at(u, 0.72) * CFrame.new(0, 0.7, 0)
-			Fx.flames(ctx, f * CFrame.Angles(0, 0, 0.32), ctx.color, 60 // steps, r * 0.62, {
-				area = V(wide * 1.1, 0.3, r * 0.42),
-				speed = { r * 0.9, r * 2.1 },
-				spread = 9,
-				drag = 2.5,
-				life = { 0.42, 0.8 },
-				sizeSeq = ns(0, r * 0.18, 0.3, r * 0.62, 0.7, r * 0.36, 1, r * 0.08),
-				alphaSeq = ns(0, 0.05, 0.55, 0.25, 1, 1),
-				rot = { 5, 30 },
+		SgKit.after(math.max(0, u * SWEEP - PRE + 0.05), function()
+			-- a wave of tongues behind the blade, each higher than the one before; pushed back, they never cover it
+			local size = (2.4 + 1.6 * u) * r / 8 * (if ctx.simple then 1.2 else 1)
+			local f = at(u, 0.6) * CFrame.new(0, size * 0.35, 0)
+			Fx.flames(ctx, f * CFrame.Angles(0, 0, 0.3), ctx.color, 66 // steps, size, {
+				area = V(wide, 0.2, r * 0.6),
+				speed = { 6 + 5 * u, 18 + 10 * u },
+				spread = 8,
+				drag = 3,
+				life = { 0.32, 0.52 },
+				sizeSeq = ns(0, size * 0.35, 0.35, size, 0.7, size * 0.7, 1, size * 0.15),
+				alphaSeq = ns(0, 0.05, 0.5, 0.2, 1, 1),
+				rot = { 5, 25 },
+				zOffset = -0.8,
 			})
 		end)
 	end
 	-- what the blade tears off flies on with it, to the left and out
 	local look = Fx.look(ctx)
 	local left = UP:Cross(look)
-	Fx.spray(ctx, at(0.55, 0.65).Position + UP * 1.6, "fire", ctx.color, 14, {
-		colorSeq = flame(ctx.color),
-		area = V(r * 0.7, 1, r * 0.7),
-		dir = left + look * 0.6 + UP * 0.35,
-		spread = 22,
-		speed = { 14, 26 },
-		drag = 2.2,
-		life = { 0.35, 0.6 },
-		size = { 2, 0.4 },
-		alpha = { 0.1, 1 },
-		rot = { 0, 360 },
-		rotSpeed = { -200, 200 },
-		emission = 0.55,
-	})
-	Fx.spray(ctx, at(0.5, 0.6).Position + UP * 1.4, "spark", c.HEAT, 34, {
-		area = V(r * 0.7, 1, r * 0.7),
+	SgKit.after(SWEEP * 0.7 - PRE, function()
+		Fx.spray(ctx, at(0.75, 0.9).Position + UP * 3, "fire", ctx.color, 10, {
+			colorSeq = flame(ctx.color),
+			area = V(2, 1, 2),
+			dir = left + look * 0.4 + UP * 0.35,
+			spread = 16,
+			speed = { 16, 30 },
+			drag = 2.2,
+			life = { 0.3, 0.5 },
+			size = { 1.8, 0.4 },
+			alpha = { 0.1, 1 },
+			rot = { 0, 360 },
+			rotSpeed = { -200, 200 },
+			emission = 0.55,
+		})
+	end)
+	Fx.spray(ctx, at(0.5, 0.8).Position + UP * 2.4, "spark", c.HEAT, 34, {
+		area = V(r * 0.7, 1, r * 0.5),
 		dir = left + look * 0.7 + UP * 0.45,
 		spread = 26,
 		speed = { 18, 38 },
@@ -167,25 +162,31 @@ end
 pieces.flameWave_embers = function(ctx: Fx.Ctx)
 	local at, r = field(ctx)
 	-- the true edge, glowing on the ground, going out in the order it was cut
-	SgKit.ribbon(
-		function(u: number): Vector3?
-			return at(u, 0.95).Position + UP * 0.15
-		end,
-		SWEEP,
-		c.HEAT,
-		{
-			width = 0.9,
-			life = 1.3,
-			to = c.FIRE_DEEP,
-			white = 0.2,
-			emission = 0.7,
-			brightness = 1.2,
-			beams = 2,
-			band = 0.05,
-			pre = PRE,
-			simple = ctx.simple,
-		}
-	)
+	-- the true edge and an inner swath
+	for i, out in { 0.95, 0.42 } do
+		SgKit.ribbon(
+			function(u: number): Vector3?
+				return at(u, out).Position + UP * 0.15
+			end,
+			SWEEP,
+			c.HEAT,
+			{
+				width = if i == 1 then 0.9 else 0.8,
+				life = 1.5,
+				to = c.FIRE,
+				white = 0.25,
+				emission = 0.75,
+				brightness = 1.3,
+				beams = 2,
+				band = 0,
+				pre = PRE,
+				simple = ctx.simple,
+			}
+		)
+		if ctx.simple then
+			break
+		end
+	end
 	SgKit.after(0.2, function()
 		Fx.smoke(ctx, at(0.55, 0.6) * CFrame.new(0, 2.4, 0), c.SMOKE, 14, r * 0.36, {
 			area = V(r * 1.1, 1, r * 0.6),

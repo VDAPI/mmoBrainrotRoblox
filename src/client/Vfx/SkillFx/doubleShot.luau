@@ -162,6 +162,9 @@ pieces.doubleShot_cut = function(ctx: Fx.Ctx)
 		then { V(-0.7, -2.7, 0), V(0.5, 0.4, 0), V(-0.2, 4.2, 0) }
 		else { V(side * 2.5, 4, 0), V(side * 1.15, 0.2, 0), V(-side * 2.8, -2.3, 0) }
 	local curve = SgKit.curve(points)
+	-- the dark edge lies further from whoever watches than the blade: at one depth the two fight and show as jagged stripes
+	local camera = workspace.CurrentCamera
+	local away = (if camera then camera.CFrame.LookVector * 0.5 else Vector3.zero) - frame.RightVector * 0.7
 	-- fat in the middle, sharp at both ends; the first stays open until the second closes on it
 	local function blade(width: number, tint: Color3, emission: number, seconds: number, under: number)
 		for _, stop in { 1, 0 } do
@@ -175,8 +178,7 @@ pieces.doubleShot_cut = function(ctx: Fx.Ctx)
 				brightness = 1.2,
 				path = {
 					fn = function(u: number): Vector3?
-						-- (the dark edge stands behind the blade as the player sees them: beams in one plane fight)
-						return frame:PointToWorldSpace(curve(u) - V(0, under * 0.4, under))
+						return frame:PointToWorldSpace(curve(u) - V(0, under * 0.4, under)) + away * under
 					end,
 					u0 = 0.45,
 					u1 = stop,

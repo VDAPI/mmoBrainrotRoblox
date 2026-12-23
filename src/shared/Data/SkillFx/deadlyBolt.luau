@@ -23,9 +23,9 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		deadlyBolt_raise = spec("body", "cast", { 2, 1, 0, 0 }), -- venom drawn up the weapon into a spectral axe over the head, dripping
 		deadlyBolt_stamp = spec("body", "release", { 2, 0, 1, 0 }), -- the blade tears loose; the falling foot kicks up dust
-		deadlyBolt_flight = spec("body", "flight", { 2, 1, 0, 0 }), -- the bolt, and the axe swinging over onto the target
+		deadlyBolt_flight = spec("body", "flight", { 2, 3, 0, 0 }), -- the bolt, and the axe swinging over onto the target
 		deadlyBolt_bite = spec("core", "impact", { 1, 0, 1, 0 }), -- the edge goes in
-		deadlyBolt_halves = spec("body", "impact", { 4, 2, 0, 0 }), -- the venom thrown apart in two halves
+		deadlyBolt_halves = spec("body", "impact", { 4, 4, 0, 0 }), -- the venom thrown apart in two halves
 		deadlyBolt_gash = spec("trail", "impact", { 4, 4, 0, 1 }), -- the split ground glowing from inside, fumes
 	},
 }

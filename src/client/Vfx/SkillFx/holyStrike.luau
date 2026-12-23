@@ -50,26 +50,37 @@ pieces.holyStrike_swing = function(ctx: Fx.Ctx)
 	local frame = Fx.body(ctx)
 	local at = ctx.at or frame.Position
 	local far = math.clamp((V(at.X, frame.Position.Y, at.Z) - frame.Position).Magnitude, REACH, 13) + 0.6
-	SgKit.strikePath(
-		frame,
-		{ V(3, -2.2, 0.8), V(2.1, -1.8, -far * 0.55), V(0.2, 0.6, -far), V(-2, 3.6, -far * 0.82) },
-		0.15,
-		{
-			body = c.HOLY,
-			tail = c.GOLD_DEEP,
-			edge = c.HOLY_CREAM,
-			edgeTail = c.HOLY_PALE,
-			width = 2.2,
-			edgeWidth = 0.45,
-			life = 0.2,
-			alpha = 0.25,
-			emission = 0.3,
-			pre = 0.09,
-			beams = 1,
-			grow = { REACH / far, 1, 0.12 },
-			simple = ctx.simple,
-		}
-	)
+	-- both ends run out to nothing: a band cut square lay on the ground like a plank
+	local line = SgKit.curve({
+		V(3, -1.9, 0.8),
+		V(2.1, -1.7, -far * 0.55),
+		V(0.2, 0.6, -far),
+		V(-2, 3.6, -far * 0.82),
+	})
+	local now = 0
+	SgKit.over(0.3, function(_u: number, t: number): boolean?
+		now = t
+		return nil
+	end)
+	local function fn(u: number): Vector3?
+		local grow = REACH / far + (1 - REACH / far) * math.min(1, (now + 0.09) / 0.12)
+		local p = line(u)
+		return frame:PointToWorldSpace(V(p.X * grow, p.Y, p.Z * grow))
+	end
+	for k, look in { { 2, c.HOLY, 0.2, 0.3 }, { 0.6, c.HOLY_CREAM, 0, 0.8 } } :: { { any } } do
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", look[2], {
+			core = true,
+			path = { fn = fn, u0 = if k == 1 then 0 else 0.15, u1 = 1, grow = 0 },
+			width = look[1] * 0.25,
+			width1 = look[1],
+			ends = 0.38,
+			seconds = if k == 1 then 0.26 else 0.18,
+			hold = 0.25,
+			alpha = look[3],
+			emission = look[4],
+			brightness = 1.2,
+		})
+	end
 end
 
 pieces.holyStrike_tone = function(ctx: Fx.Ctx)
