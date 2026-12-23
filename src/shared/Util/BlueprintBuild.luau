@@ -25,7 +25,9 @@ local BlueprintBuild = {}
 BlueprintBuild.FX_TAG = "TownFx"
 
 -- "near" (2026-12-23, miasto-plynnosc): the city's small kit slots (Data/Kit.NEAR), no pieces of its own.
-export type Lods = { shell: boolean?, detail: boolean?, near: boolean?, fine: boolean? }
+-- "far" (miasto R24): the farmland's plain look alone (built without `kit`); its pieces also come with "detail" in the
+-- slots that have no model.
+export type Lods = { shell: boolean?, detail: boolean?, near: boolean?, fine: boolean?, far: boolean? }
 
 export type Build = {
 	name: string,
@@ -203,7 +205,8 @@ function BlueprintBuild.build(
 		return model :: Model
 	end
 	for _, piece in bp.pieces do
-		if not (lods :: any)[piece.lod] then
+		local pieceLod: string = piece.lod
+		if not (lods :: any)[pieceLod] and not (pieceLod == "far" and lods.detail) then
 			continue
 		end
 		if piece.k ~= nil and dropped[piece.k] then

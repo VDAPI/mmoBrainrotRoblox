@@ -1349,6 +1349,12 @@ local function placeHeadGroup(
 		end
 		local textured = part:FindFirstChildOfClass("SurfaceAppearance") ~= nil
 			or (part:IsA("MeshPart") and part.TextureID ~= "")
+		if part:IsA("MeshPart") and part.TextureID ~= "" then
+			warnOnce(
+				`texture:{entry.item.Name}`,
+				`{entry.item.Name}: its texture hides the look's colour, run tools/studio/sort_imports.luau`
+			)
+		end
 		part.Name = `Face_{group}`
 		part.Color = roleColor(role, hair, head.Color, eyes)
 		part.Material = if textured then Enum.Material.SmoothPlastic else roleMaterial(role.material, head)

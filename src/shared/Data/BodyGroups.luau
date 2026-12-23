@@ -17,6 +17,9 @@ BodyGroups.PLAYERS = "Players" -- player characters (everything under the charac
 BodyGroups.MONSTERS = "Monsters" -- everything under Workspace.Monsters (bosses included)
 BodyGroups.COMPANIONS = "Companions" -- the quest companions' figures
 BodyGroups.BLOCKERS = "MonsterBlockers" -- the monsters' blockers: they touch player characters only
+-- 2026-12-23: unseen walls that stop player characters only (a model's `collide` entry with `players`, the gate of
+-- Hrimvald's barrow): a boss can still come out through one
+BodyGroups.PLAYER_WALLS = "PlayerWalls"
 
 -- The name of a monster's blocker part (under its model, welded to the root).
 BodyGroups.BLOCKER = "Blocker"
@@ -33,7 +36,13 @@ BodyGroups.SLOPE = 2
 BodyGroups.BLOCK_TOP = 16
 
 -- Every group this game registers (Roblox allows 32 in all, "Default" included).
-BodyGroups.ALL = table.freeze({ BodyGroups.PLAYERS, BodyGroups.MONSTERS, BodyGroups.COMPANIONS, BodyGroups.BLOCKERS })
+BodyGroups.ALL = table.freeze({
+	BodyGroups.PLAYERS,
+	BodyGroups.MONSTERS,
+	BodyGroups.COMPANIONS,
+	BodyGroups.BLOCKERS,
+	BodyGroups.PLAYER_WALLS,
+})
 
 -- The pairs that never collide; every other pair collides as Roblox's default does.
 BodyGroups.APART = table.freeze({
@@ -45,6 +54,11 @@ BodyGroups.APART = table.freeze({
 	table.freeze({ BodyGroups.BLOCKERS, BodyGroups.MONSTERS }),
 	table.freeze({ BodyGroups.BLOCKERS, BodyGroups.BLOCKERS }),
 	table.freeze({ BodyGroups.BLOCKERS, BodyGroups.COMPANIONS }),
+	table.freeze({ BodyGroups.PLAYER_WALLS, "Default" }),
+	table.freeze({ BodyGroups.PLAYER_WALLS, BodyGroups.MONSTERS }),
+	table.freeze({ BodyGroups.PLAYER_WALLS, BodyGroups.BLOCKERS }),
+	table.freeze({ BodyGroups.PLAYER_WALLS, BodyGroups.COMPANIONS }),
+	table.freeze({ BodyGroups.PLAYER_WALLS, BodyGroups.PLAYER_WALLS }),
 })
 
 -- The group of a part under Workspace.Monsters: a blocker keeps its own, everything else is the monster's.

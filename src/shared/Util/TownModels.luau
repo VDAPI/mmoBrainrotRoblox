@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
+local BodyGroups = require(ReplicatedStorage.Shared.Data.BodyGroups)
 local Config = require(ReplicatedStorage.Shared.Config)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
@@ -134,12 +135,16 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 			local centre = pos({ (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 })
 			-- Blender yaw (counter-clockwise from above, about +Z) is the same turn about the frame's +Y
 			local yaw = math.rad(c.yaw or 0)
-			solid(
+			local part = solid(
 				"Collide",
 				Vector3.new(x1 - x0, z1 - z0, y1 - y0),
 				frame * CFrame.new(centre) * CFrame.Angles(0, yaw, 0),
 				parent
 			)
+			-- 2026-12-23: a wall for player characters only (still found by rays: a dash stops at it)
+			if c.players then
+				part.CollisionGroup = BodyGroups.PLAYER_WALLS
+			end
 		elseif c.kind == "ramp" then
 			local x0, x1 = c.x[1], c.x[2]
 			local yLow, yHigh = c.y[1], c.y[2]
@@ -207,6 +212,10 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 				parent
 			) :: any
 			part.Shape = Enum.PartType.Cylinder
+			-- 2026-12-23: an unseen floor's colour as the drawn slabs' (Vfx/Library.groundColor picks the ground marks by it)
+			if c.color then
+				part.Color = Color3.fromHex(c.color)
+			end
 		end
 	end
 end

@@ -1,0 +1,22 @@
+Miasto R24: pola uprawne za murami (14 modeli GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+Zachowaj normalne z pliku. Zboże musi przejść przez sort_imports: skrypt włącza mu DoubleSided
+(bez tego połowa źdźbeł znika). Każdy model działa osobno; pary a/b najlepiej wgrać razem.
+
+A. Uprawy:
+  city_grain_a_01.glb, city_grain_b_01.glb     łan zboża, dwa wzory na zmianę (pszenica, żyto, jęczmień, owies)
+  city_youngcrop_01.glb        młode zboże
+  city_stook_01.glb            mendel na ściernisku
+  city_haybale_01.glb          bela siana
+  city_furrows_01.glb          bruzdy
+
+B. Granice pól:
+  city_hedge_a_01.glb, city_hedge_b_01.glb           żywopłot
+  city_fieldwall_a_01.glb, city_fieldwall_b_01.glb   murek
+  city_fieldgate_01.glb        furtka w żywopłocie (3 miejsca)
+  city_stile_01.glb            przełaz przez murek (2 miejsca)
+  city_scarecrow_01.glb, city_scarecrow_01b.glb      strach na wróble i jego lustrzane odbicie
+
+Do czasu importu: stoją dotychczasowe bryły, żywopłoty są bez furtek, a murki bez przełazów.

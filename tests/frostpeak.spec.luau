@@ -854,7 +854,7 @@ describe("Frost Peaks: story places (S105)", function()
 		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay (R09: one
 		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks; R10: the trappers' camp's; R11:
 		-- Gunnar's, out of the mammoth graveyard's moved circle)
-		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1) -- prepared: + the Ice Wolves' Valley's
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2) -- prepared: + the Ice Wolves' Valley's, + the barrow's two
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1030,7 +1030,9 @@ describe("Frost Peaks: story places (S105)", function()
 		-- (2026-12-23, bigger places: the Harpies' Rocks 1.3 times the size, an Elite on their plaza, a flat under them: nodes -5610 / 3024,
 		-- groups 3414 / -649 before)
 		-- 2026-12-23, the Giants' Hold: its circle moved four bushes and a vein off, the pass's wider ground its groups
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5512, 2909, 3900, -311
+		-- 2026-12-23, Hrimvald's barrow: three veins and five groups of the temple and the watch out of its footprint, two
+		-- of the watch's on its old place (nodes -5512 / 2909, groups 3900 / -311 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5577, 2428, 3030, -426
 
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
@@ -1302,7 +1304,7 @@ describe("Frost Peaks: side quest places (S108)", function()
 		end
 		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
 		-- Gunnar's by the mammoth graveyard)
-		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1) -- prepared: + the Ice Wolves' Valley's
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2) -- prepared: + the Ice Wolves' Valley's, + the barrow's two
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()
@@ -1358,7 +1360,9 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- 2026-12-23, the Giants' Hold: five tree tiles, two camps' traces and a line of poles in its circle gone, one tree tile and one
 			-- rock found new ground beside it (the generator keeps every Build off the circle)
 			-- (and one more tree tile between the enlarged places)
-			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1)
+			-- 2026-12-23, Hrimvald's barrow: six fewer: two torches, a camp's traces and five tree tiles out of its
+			-- footprint, a tree tile back and rocks moved on the boss's old place
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1 - 6)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)
@@ -1431,56 +1435,72 @@ end)
 describe("Frost Peaks: the world boss's barrow (S149b)", function()
 	local spot = WorldBossData.spots[1]
 
-	it("stands on the spot: rune stones and banners on the rim, the middle free of collision and tall props", function()
-		local arena: any = nil
-		for _, b in FrostpeakGen.all() do
-			if b.tag == WorldBossArena.TAG then
-				expect(arena).toBe(nil)
-				arena = b
-			end
-		end
-		assert(arena, "no world boss arena")
-		expect({ arena.at.x, arena.at.z }).toEqual({ spot.x, spot.z })
-		local free = spot.r - spot.free
-		local shell = 0
-		for _, piece in arena.bp.pieces do
-			local x, z = piece.p[1], piece.p[3]
-			local d = math.sqrt(x * x + z * z)
-			if piece.lod == "shell" then
-				shell += 1
-			end
-			if piece.col or piece.lod == "shell" then
-				-- the footprint's half diagonal inside the rim
-				local half = math.sqrt(piece.size[1] ^ 2 + piece.size[3] ^ 2) / 2
-				if d - half < free then
-					error(`a solid piece {d - half} studs from the centre (free {free})`)
+	it(
+		"stands on the spot in the model's frame: eight thrones and the front round a free floor, three ways in",
+		function()
+			-- 2026-12-23: the plain stand-in of the barrow's model (S149b: rune stones and banners round a circle of 70)
+			local arena: any = nil
+			for _, b in FrostpeakGen.all() do
+				if b.tag == WorldBossArena.TAG then
+					expect(arena).toBe(nil)
+					arena = b
 				end
-			elseif d < free then
-				-- the floor slabs and runes only: flat at the ground (0.3 high or a lying disc)
+			end
+			assert(arena, "no world boss arena")
+			expect({ arena.at.x, arena.at.z, arena.at.rot }).toEqual({ spot.x, spot.z, WorldBossArena.ROT })
+			local free = spot.r - spot.free
+			local shell = 0
+			for _, piece in arena.bp.pieces do
+				local x, z = piece.p[1], piece.p[3]
+				local d = math.sqrt(x * x + z * z)
+				if piece.lod == "shell" then
+					shell += 1
+				end
+				-- the slabs only: flat at the ground (0.3 high or a lying disc)
 				local flat = piece.size[2] <= 0.35 or (piece.s == "cyl" and piece.size[1] <= 0.35)
-				if not flat then
-					error(`a tall prop {d} studs from the centre`)
+				if flat then
+					expect(piece.col == true).toBe(false)
+				else
+					-- the piece's nearest point to the middle, in its own turned frame (`r`: 3 x 3, row by row)
+					local r = piece.r
+					local ox = math.max(0, math.abs(r[1] * x + r[7] * z) - piece.size[1] / 2)
+					local oz = math.max(0, math.abs(r[3] * x + r[9] * z) - piece.size[3] / 2)
+					-- (a lying cylinder's sizes are not its plan's: a circle round it)
+					local near = if piece.s == "box" then math.sqrt(ox * ox + oz * oz) else d - piece.size[3] / 2
+					if near < free - 1 then
+						error(`a piece {near} studs from the centre (free {free})`)
+					end
 				end
 			end
+			expect(shell).toBe(3 * #WorldBossArena.THRONES + 8 + #WorldBossArena.BOWLS)
 		end
-		expect(shell >= WorldBossArena.STONES + 2).toBe(true)
-	end)
+	)
 
-	it("keeps rocks, gathering nodes and trees out of the circle", function()
+	it("keeps rocks, gathering nodes, trees, traces and homes out of the whole footprint", function()
+		local circles = WorldBossArena.clearings("frostpeak")
+		local function inside(x: number, z: number): boolean
+			for _, c in circles do
+				if (x - c.x) ^ 2 + (z - c.z) ^ 2 < c.r ^ 2 then
+					return true
+				end
+			end
+			return false
+		end
+		expect(#circles).toBe(#WorldBossArena.FOOT)
 		for _, b in FrostpeakGen.all() do
-			if b.tag == "rocks" and (b.at.x - spot.x) ^ 2 + (b.at.z - spot.z) ^ 2 < (spot.r + 4) ^ 2 then
-				error(`{b.name} in the world boss's arena`)
+			-- the Offering Altars at the northern way in and the Ice Watch's wall at the footprint's edge stay
+			if b.tag ~= WorldBossArena.TAG and inside(b.at.x, b.at.z) then
+				-- (and the pilgrims' trodden trail runs to the main way in)
+				local trail = string.match(b.name, "^Detail_PilgrimTrail_") ~= nil
+				expect(`{b.name} {trail or b.tag == "landmark" or b.tag == "wall"}`).toBe(`{b.name} true`)
+				expect((b.at.x - spot.x) ^ 2 + (b.at.z - spot.z) ^ 2 > 200 ^ 2).toBe(true)
 			end
 		end
 		for _, n in FrostpeakGen.nodes() do
-			if (n.x - spot.x) ^ 2 + (n.z - spot.z) ^ 2 < (spot.r + 6) ^ 2 then
-				error(`node {n.kind} in the world boss's arena`)
-			end
+			expect(`{n.kind} {n.x} {n.z} {inside(n.x, n.z)}`).toBe(`{n.kind} {n.x} {n.z} false`)
 		end
 		for _, t in FrostpeakGen.trees() do
-			if (t.x - spot.x) ^ 2 + (t.z - spot.z) ^ 2 < spot.r ^ 2 then
-				error(`tree in the world boss's arena`)
-			end
+			expect(`tree {t.x} {t.z} {inside(t.x, t.z)}`).toBe(`tree {t.x} {t.z} false`)
 		end
 		-- the faint choir over the barrow (Data/Ambience)
 		local found = false

@@ -11,8 +11,9 @@ Nazwy siatek: `<grupa>-<rola>[_dol|_gora]`, grupa = id wyboru z `Data/ClassLooks
   wysokości z = 0,14 nad środkiem głowy; pod nakryciem zostaje `_dol`
 - `brows_1-hair`, `beard_full-hair`, `beard_full-hairdark`, `detail_circlet-gold`…
 
-Tekstury siedzą w GLB: półprzezroczyste malowanie, które leży NA kolorze części (MeshPart.TextureID albo
-SurfaceAppearance z AlphaMode Overlay, zależnie od importera). Kod ich nie czyści i nie potrzebuje żadnych id.
+Tekstury siedzą w GLB: półprzezroczyste malowanie, które leży NA kolorze części (SurfaceAppearance,
+AlphaMode Overlay). Import 3D robi ją tylko siatce z mapą normalnych; głowom, oczom i `beard_stubble` zakłada ją `sort_imports`,
+bo tekstura w MeshPart.TextureID zasłania kolor części. Kod ich nie czyści i nie potrzebuje żadnych id.
 
 Zachowanie:
 - Część Head zostaje (hitbox, klatka, zaczepy), ale jest niewidoczna, gdy model twarzy z `face_b_heads` jest w miejscu;

@@ -8688,11 +8688,43 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
 - Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
 - W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Boss świata przeniesiony na (680, 304), promień 135; miejsce to model `world_hrimvald_barrow_01` (44 900 trójkątów, 23 siatki; wyjątek od 32 000
+  w `worldmodels.spec`, bo to jedno miejsce na 500 studów). Do importu stoją proste trony i zamknięta brama w tych samych punktach.
+- Ściana w bramie działa tylko na graczy: `players = true` w kolizji modelu, grupa `PlayerWalls` (`Data/BodyGroups`). Boss może wyjść z komory.
+- Trzy drogi (8, 13, 14) schodzą do posadzki. Dawny warunek „120 studów od każdej drogi” ich nie obejmuje; warunek krawędzi mapy liczy
+  się teraz od wolnego brzegu mapy, nie od dawnego kwadratu. Grań Południowa smuklejsza na wschodzie, szczyt za Twierdzą bez zmian.
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135 (gałąź `zespol/bossy/kurhan-walka`)
+- Plac 270 st. nie może być pusty: ciosy sięgają strzelców (47 st. od bossa) i dalej. Ściany lodowca 270 st. szerokie mają trzy przerwy po 20
+  (`gaps` też dla fal w `Logic/Hazards`), bo jedyna przerwa bywałaby 240 st. od gracza. Druga fala lawiny i drugi, słabszy pierścień tupnięcia do 90 st.
+  (`after`: gest bossa na nie nie czeka). Obrażenia jednego trafienia i limit jednego trafienia z rzutu bez zmian.
+- Reguła uników: z każdego miejsca placu da się wyjść chodem (16, bez sprintu) po 0,6 s stania (`tests/hrimvaldplaza.spec` szuka drogi na siatce).
+- Chód 16 (w fazie 3 19,2), nie więcej: między ciosami boss idzie najwyżej 2,2 s, więc zyskuje 7 st. i zostaje w zasięgu idącego wojownika.
+- Tupnięcie 24 zamiast 16: wojownik bije go z 18,7 st., więc dawny krąg go nie dosięgał. HP bez zmian, czas w modelu ten sam.
+- Boss wracający ze smyczy podejmuje walkę po ciosie, gdy jest bliżej niż 81 st. od środka (`WorldBoss.reengage`), inaczej szedłby 12 s bez ciosu.
+- Kierunek przedsionka to dana (`antechamber.dirX/dirZ`), liczy go `WorldBoss.antechamberAt`. Pomocnicy wstają 60 st. od środka co 60°.
 - 2026-12-23 jaskinie R03 (właściciel: 3 × 100): Kopalnia, Leże i Kuźnia to trzy osobne commity; jedną można cofnąć
   bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
 - 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
 - 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
   wychodzić z komina nowego modelu.
+
+## 2026-12-23 miasto: chaty siół pod murami to domy z miasta
+- Sześć chat `ringHamlet*_Cottage` to jeden slot `house:cottage:<piętra>` (ocenione `city_cottage_lt_01`, zapas jak w mieście) zamiast 519 klocków.
+  Działka 8 × 8–9 → ok. 9,4–10,2 × 12,6–13,2, żeby dom stał w swojej skali; najbliższy sąsiad 16 studów, łan 2, miedza 7. Zagrody przy fosie i
+  krainy bez zmian. Jedna chata (`ringHamletE_Cottage2`) stoi na skarpie: przed progiem 1,2 studa kamiennej podmurówki.
+
+## 2026-12-23 miasto R24: pola uprawne za murami (gałąź `r24-do-gry`, przed oceną)
+- Tylko miasto (sloty `field:*` w `Data/Kit` mają samą listę `city`, zestaw `lean` ich nie rysuje); Mill Vale i inne krainy bez zmian co do klocka.
+- Nowy poziom klienta `far`: płyty łanów, żywopłoty i murki z daleka (`Config.TownFarRadius` 512, tyle co dotąd strumień serwera) rysuje klient i
+  zdejmuje je, gdy staną modele z poziomu `detail`. Szachownica pól widać z murów za 0 trójkątów modeli, nic nie stoi podwójnie. Bez importu zostają bryły.
+- Moduł leży na płaszczyźnie gruntu (pochylenie wzdłuż i w poprzek), wysokość `crop.h / 2.4`, szerokość do pasa. Dzielenie: pas do 25 studów na
+  moduł (0,72–1,25 długości), granica do 28. Kolory czterech zbóż: `Variant.colors` w `Data/Kit`, bez osobnych modeli.
+- Furtki i przełazy (3 + 2) są w `Data/Town/crossings`, ustawione ręcznie: wygenerowane granice nigdzie nie przecinają drogi. Tak jak żywopłot i
+  murek (dziś bez kolizji) niczego nie blokują.
+- Strach w polach i ogrodach miasta to model; odbicie to drugi plik (`_01b`), bo siatki nie da się odbić w Roblox.
+- Próg całego miasta: siatki 21,7 → 24,7 tys., trójkąty 2,42 → 2,69 mln; `low` i `high` bez zmian. Zagroda na telefonie +17 tys., brama wschodnia +5 tys.
 
 ## 2026-12-23 postac R13: trzy stare stroje na ciele B (Druid Jesieni, Cień, Hrabia)
 - Id, źródło, posiadacze i nazwy bez zmian; `outfit_mage_autumn`, `outfit_lc_shade_night` i `outfit_lc_tailcoat_count` dostały `bodyB`,
@@ -8713,3 +8745,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Więcej grup (`AreaSpawns.EXTRA_GROUPS` 1, Łąki +3, Pustkowia +3, dwa stada na expowiskach wybrzeża). `tools/spawn_sim.luau`: solo tempo
   bez zmian, 3 graczy ok. −4 %, 6 graczy ok. −25 % względem starych czasów przy tej samej liczbie grup.
 - Tabela 1–20: zmienia się tylko expowisko „lepszy drop” (do ok. +4 % złota i przedmiotów na godzinę), bo wszystkie profile mają ten sam respawn.
+## 2026-12-23 kreator: kolor skóry na twarzy
+- Tekstura w `MeshPart.TextureID` zasłania kolor części. `sort_imports.luau` przenosi ją do SurfaceAppearance (Overlay; `beard_stubble`
+  Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.

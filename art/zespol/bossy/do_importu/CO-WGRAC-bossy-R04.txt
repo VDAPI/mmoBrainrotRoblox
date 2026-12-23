@@ -1,0 +1,8 @@
+Bossy R04: Kurhan Hrimvalda, miejsce bossa świata w Lodowych Szczytach (1 plik GLB, zwykły model)
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem
+tools/studio/sort_imports.luau w Command Bar (-> ReplicatedStorage.Assets.Kit.world) i zapisz miejsce.
+
+  world_hrimvald_barrow_01.glb  Kurhan Hrimvalda: krąg tronów, tron króla 392 st., brama i komora (23 siatki, 2,8 MB)
+
+Do czasu importu stoją tam proste kamienne trony i zamknięta brama w tych samych miejscach.

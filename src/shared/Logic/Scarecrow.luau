@@ -72,4 +72,14 @@ function Scarecrow.draw(bp: BP, x: number, y: number, z: number, look: Look?)
 	bp:pop()
 end
 
+-- miasto R24 (2026-12-23, art/zespol/miasto/pola-granice v3): the same in a kit slot of the city: the Blender scarecrow, or its
+-- mirror image, on the same foot, turned and leaning the same way (Data/Kit "field:scarecrow", "field:scarecrowB").
+function Scarecrow.place(bp: BP, x: number, y: number, z: number, look: Look)
+	bp:push(x, y, z, 0, look.yaw or 0, 0)
+	bp:beginProp(if look.mirror then "field:scarecrow" else "field:scarecrowB", 0, 0, 0, look.s or 1, "detail")
+	bp:pop()
+	Scarecrow.draw(bp, x, y, z, look)
+	bp:endKit()
+end
+
 return table.freeze(Scarecrow)

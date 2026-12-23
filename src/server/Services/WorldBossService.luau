@@ -1045,6 +1045,7 @@ local function spawnBoss(f: Fight): boolean
 	local boss = Boss.new(def, CFrame.new(ground), services(f))
 	local monster = boss.monster
 	monster.leashRange = spot.r -- back to the centre when the target runs past the arena
+	monster.reengage = spot.r * Data.reengage -- kurhan R07: hit on that way he turns back this near the middle
 	monster.keepHp = true -- the open world: no healing on the way back (Entities/Monster.StartReturn)
 	monster.home = ground
 	f.boss = boss
@@ -1492,8 +1493,8 @@ local function onArrival(player: Player)
 		return
 	end
 	local spot = WorldBoss.spot()
-	local a = Data.antechamber
-	local ground = WorldService.FloorAt(Data.map, spot.x, spot.z - (spot.r + a.d))
+	local x, z = WorldBoss.antechamberAt(spot)
+	local ground = WorldService.FloorAt(Data.map, x, z)
 	local centre = WorldService.FloorAt(Data.map, spot.x, spot.z)
 	local at = CFrame.lookAt(ground + Vector3.new(0, 3, 0), Vector3.new(centre.X, ground.Y + 3, centre.Z))
 	TravelService.TeleportToMap(player, Data.map, at)

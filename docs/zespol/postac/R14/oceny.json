@@ -1,0 +1,41 @@
+{
+ "runda": "postac-R14",
+ "oceny": [
+  {
+   "rzecz": "postac.wladca_nocy",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.wedrowiec_zmierzchu",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.weapon_thorn_head",
+   "wersja": "v1",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.weapon_s2_iceedge",
+   "wersja": "v1",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.trail_s2_pawprints",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.trail_s1_aurora",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  }
+ ]
+}

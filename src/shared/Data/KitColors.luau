@@ -306,6 +306,21 @@ return table.freeze({
 		pod_plot_wiklina_b_trawa = "#4C6A3C",
 		pod_plot_wiklina_b_wiklina = "#564A3E",
 	}),
+	city_fieldgate_01 = table.freeze({ -- pola-granice v3_furtka.glb
+		gra_furtka_drewno = "#5A4632",
+		gra_furtka_drewno_ciemne = "#3B2E24",
+		gra_furtka_drewno_jasne = "#6A5642",
+	}),
+	city_fieldwall_a_01 = table.freeze({ -- pola-granice v3_murek_a.glb
+		gra_murek_a_kamien_ciemny = "#55524B",
+		gra_murek_a_kamien_jasny = "#837F74",
+		gra_murek_a_mech = "#4A5A34",
+	}),
+	city_fieldwall_b_01 = table.freeze({ -- pola-granice v3_murek_b.glb
+		gra_murek_b_kamien_ciemny = "#55524B",
+		gra_murek_b_kamien_jasny = "#837F74",
+		gra_murek_b_mech = "#4A5A34",
+	}),
 	city_fill_drewno = table.freeze({ -- zapelniacze v3.glb
 		drewno_belki = "#3B2A1F",
 		drewno_brud = "#2E251D",
@@ -472,6 +487,9 @@ return table.freeze({
 		gos_podpora_kamien = "#827C72",
 		gos_podpora_woda = "#4E9096",
 		gos_podpora_zelazo = "#1E1E22",
+	}),
+	city_furrows_01 = table.freeze({ -- pola-uprawy v3_bruzdy.glb
+		upr_bruzdy_ziemia = "#54422F",
 	}),
 	city_garden_appletree_01 = table.freeze({ -- ogrody v5_drzewko.glb
 		ogr_drzewko_brud = "#2E251D",
@@ -666,6 +684,14 @@ return table.freeze({
 		frt_zelazo = "#3A3B40",
 		frt_zloto = "#C9A050",
 	}),
+	city_grain_a_01 = table.freeze({ -- pola-uprawy v3_zboze_a.glb
+		upr_zboze_a_klosy = "#DDB860",
+		upr_zboze_a_lan = "#9E7D3A",
+	}),
+	city_grain_b_01 = table.freeze({ -- pola-uprawy v3_zboze_b.glb
+		upr_zboze_b_klosy = "#DDB860",
+		upr_zboze_b_lan = "#9E7D3A",
+	}),
 	city_grass_ears_01 = table.freeze({ -- kwiaty-glazy v3_klosy.glb
 		kwi_klosy_klos = "#B39C60",
 		kwi_klosy_trawa = "#74854A",
@@ -829,11 +855,25 @@ return table.freeze({
 		cme_posag = "#4C525B",
 		cme_posag2 = "#5F666F",
 	}),
+	city_haybale_01 = table.freeze({ -- pola-uprawy v3_bela.glb
+		upr_bela_bela = "#A38C4C",
+		upr_bela_bela_jasna = "#C9B26C",
+	}),
 	city_haystack_04 = table.freeze({ -- podworka v3_stog.glb
 		pod_stog_belki = "#3B2C20",
 		pod_stog_siano = "#857244",
 		pod_stog_siano_ciemne = "#6C5A36",
 		pod_stog_trawa = "#4C6A3C",
+	}),
+	city_hedge_a_01 = table.freeze({ -- pola-granice v3_zywoplot_a.glb
+		gra_zywoplot_a_lisc_ciemny = "#2E4429",
+		gra_zywoplot_a_lisc_jasny = "#5F7743",
+		gra_zywoplot_a_owoce = "#A33A2C",
+	}),
+	city_hedge_b_01 = table.freeze({ -- pola-granice v3_zywoplot_b.glb
+		gra_zywoplot_b_lisc_ciemny = "#2E4429",
+		gra_zywoplot_b_lisc_jasny = "#5F7743",
+		gra_zywoplot_b_owoce = "#A33A2C",
 	}),
 	city_herbbed_01 = table.freeze({ -- ogrody-zamkowe v3_rabata.glb
 		ozk_rabata_kamien_ciemny = "#706C65",
@@ -1170,6 +1210,20 @@ return table.freeze({
 		opo_k_mid = "#817E79",
 		opo_mech_c = "#36522E",
 	}),
+	city_scarecrow_01 = table.freeze({ -- pola-granice v3_strach.glb
+		gra_strach_ciemne = "#2B2624",
+		gra_strach_drewno = "#5A4632",
+		gra_strach_plaszcz = "#4F5A63",
+		gra_strach_sloma = "#B0904C",
+		gra_strach_worek = "#B8A070",
+	}),
+	city_scarecrow_01b = table.freeze({ -- pola-granice v3_strach.glb
+		gra_strach_ciemne = "#2B2624",
+		gra_strach_drewno = "#5A4632",
+		gra_strach_plaszcz = "#4F5A63",
+		gra_strach_sloma = "#B0904C",
+		gra_strach_worek = "#B8A070",
+	}),
 	city_signpost_04 = table.freeze({ -- podworka v3_drogowskaz.glb
 		pod_drogowskaz_ciecie = "#7F6A4A",
 		pod_drogowskaz_deski = "#74654F",
@@ -1462,6 +1516,15 @@ return table.freeze({
 		szy_purse_zelazo = "#2C2D33",
 		szy_purse_zloto = "#C9A050",
 		szy_purse_zloto_ciemne = "#8E6E34",
+	}),
+	city_stile_01 = table.freeze({ -- pola-granice v3_przelaz.glb
+		gra_przelaz_drewno = "#5A4632",
+		gra_przelaz_kamien_ciemny = "#55524B",
+		gra_przelaz_stopien = "#8A8578",
+	}),
+	city_stook_01 = table.freeze({ -- pola-uprawy v3_mendel.glb
+		upr_mendel_sloma = "#9A7A3C",
+		upr_mendel_sloma_jasna = "#CFAF66",
 	}),
 	city_street_bench_01 = table.freeze({ -- meble-ulic v3_lawka.glb
 		mbl_lawka_glina = "#8A5440",
@@ -1929,6 +1992,10 @@ return table.freeze({
 		ws_okiennice = "#2F4652",
 		ws_okna = "#FFB35C",
 		ws_tynk = "#CFC7B6",
+	}),
+	city_youngcrop_01 = table.freeze({ -- pola-uprawy v3_mlode.glb
+		upr_mlode_zielen = "#5F8038",
+		upr_mlode_zielen_jasna = "#7FA24C",
 	}),
 	common_deadpine_01 = table.freeze({ -- sosny v01_d.glb
 		igly = "#47432F",

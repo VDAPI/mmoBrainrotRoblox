@@ -14,7 +14,9 @@
 -- the other controllers read first (Logic/MapTerrain: town, Meadows, region heights), so a walk never generates. The
 -- open maps keep their lists (as before); a set out of sight is cleared once, not on every tick. Prototype off: as before.
 -- 2026-12-23 (miasto-plynnosc): the city's small kit slots (Data/Kit.NEAR) are a level of their own, "near", within
--- Config.TownNearRadius, and the arena's statues stand here within the detail radius (Util/TownModels.statueSpots).
+-- Config.TownNearRadius. miasto R24: the fields outside the walls (Logic/FarmBuild) have a "far" level, their plain look
+-- within Config.TownFarRadius while their detail does not stand: the detail drops it once built, and stays past its
+-- radius until it is back, so a field is never drawn twice nor missing. The arena's statues stand here within the detail radius (Util/TownModels.statueSpots).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -63,8 +65,8 @@ for _, mapId in WorldGen.maps() do
 	end
 end
 
-type Level = "detail" | "near" | "fine"
-local LEVELS: { Level } = { "detail", "near", "fine" }
+type Level = "detail" | "near" | "fine" | "far"
+local LEVELS: { Level } = { "detail", "near", "fine", "far" }
 
 type Entry = {
 	build: BlueprintBuild.Build?,
@@ -72,9 +74,9 @@ type Entry = {
 	x: number, -- map-relative centre
 	z: number,
 	reach: number,
-	counts: { detail: number, near: number, fine: number },
-	want: { detail: boolean, near: boolean, fine: boolean },
-	models: { detail: Model?, near: Model?, fine: Model? },
+	counts: { detail: number, near: number, fine: number, far: number },
+	want: { detail: boolean, near: boolean, fine: boolean, far: boolean },
+	models: { detail: Model?, near: Model?, fine: Model?, far: Model? },
 }
 
 -- One prepared map: its Builds (map-relative), origin and asset kit. Open world S1 (UI/WorldPos.Near): every map near
@@ -95,7 +97,7 @@ local folder: Folder
 local sets: { [string]: Set } = {}
 local preparing = false
 local queue: { Job } = {}
-local stats = { builds = 0, detail = 0, near = 0, fine = 0, lastMs = 0, prepareMs = 0 }
+local stats = { builds = 0, detail = 0, near = 0, fine = 0, far = 0, lastMs = 0, prepareMs = 0 }
 local builtQuality: any = nil -- W29: the graphics level the current detail was built at
 
 -- "World detail" (settings.decor), capped by the graphics level (W29: low quality builds at "low").
@@ -128,10 +130,10 @@ local function prepare(mapId: string)
 	local kit = KitAssets.resolver(mapId)
 	local list: { Entry } = {}
 	for _, build in generate() do
-		local counts = { detail = 0, near = 0, fine = 0 }
+		local counts = { detail = 0, near = 0, fine = 0, far = 0 }
 		for _, piece in build.bp.pieces do
 			local lod = piece.lod
-			if lod == "detail" or lod == "fine" then
+			if lod == "detail" or lod == "fine" or lod == "far" then
 				counts[lod] += 1
 			end
 		end
@@ -145,14 +147,14 @@ local function prepare(mapId: string)
 				slots += 1
 			end
 		end
-		if counts.detail + counts.fine + #build.bp.lights + slots > 0 then
+		if counts.detail + counts.fine + counts.far + #build.bp.lights + slots > 0 then
 			table.insert(list, {
 				build = build :: any,
 				x = build.at.x,
 				z = build.at.z,
 				reach = TownGen.radius(build :: any),
 				counts = counts,
-				want = { detail = false, near = false, fine = false },
+				want = { detail = false, near = false, fine = false, far = false },
 				models = {},
 			})
 		end
@@ -164,8 +166,8 @@ local function prepare(mapId: string)
 				x = spot.x,
 				z = spot.z,
 				reach = 0,
-				counts = { detail = 1, near = 0, fine = 0 },
-				want = { detail = false, near = false, fine = false },
+				counts = { detail = 1, near = 0, fine = 0, far = 0 },
+				want = { detail = false, near = false, fine = false, far = false },
 				models = {},
 			})
 		end
@@ -212,7 +214,7 @@ local function clearSet(set: Set, release: boolean)
 		for _, level: Level in LEVELS do
 			drop(entry, level)
 		end
-		entry.want = { detail = false, near = false, fine = false }
+		entry.want = { detail = false, near = false, fine = false, far = false }
 	end
 	for i = #queue, 1, -1 do
 		if queue[i].set == set then
@@ -292,6 +294,7 @@ local function tick()
 		detail = (Config.TownDetailRadius :: any)[level] :: number,
 		near = (Config.TownNearRadius :: any)[level] :: number,
 		fine = (Config.TownFineRadius :: any)[level] :: number,
+		far = Config.TownFarRadius,
 	}
 	table.clear(queue)
 	for _, id in shown do
@@ -304,15 +307,30 @@ local function tick()
 		for _, entry in set.entries do
 			local distance = math.sqrt((entry.x - fx) ^ 2 + (entry.z - fz) ^ 2) - entry.reach
 			for _, lod: Level in LEVELS do
+				local key: string = lod
 				if entry.counts[lod] == 0 and lod ~= "detail" then
 					continue
 				end
 				local r = radius[lod]
 				local built = entry.models[lod] ~= nil
 				local want = if built then distance <= r + Config.TownDetailHysteresis else distance < r
+				if key == "far" then
+					want = want and not entry.want.detail
+				end
 				entry.want[lod] = want
 				if built and not want then
-					drop(entry, lod)
+					-- a field's levels take turns: this one goes when the other stands (buildSome)
+					local other: string? = if entry.counts.far == 0
+						then nil
+						elseif key == "far" then "detail"
+						elseif key == "detail" then "far"
+						else nil
+					local waits = other ~= nil
+						and (entry.models :: any)[other] == nil
+						and (if other == "detail" then entry.want.detail else distance < radius.far)
+					if not waits then
+						drop(entry, lod)
+					end
 				elseif want and not built then
 					table.insert(queue, { entry = entry, level = lod, distance = distance, set = set })
 				end
@@ -348,8 +366,9 @@ local function buildSome()
 		local build, make = entry.build, entry.make
 		local model: Model? = nil
 		if build then
+			local kit = if lod == "far" then nil else set.kit -- the plain look, whatever stands in the kit
 			model =
-				BlueprintBuild.build(build, set.origin, { [lod] = true } :: any, folder, nil, set.kit, set.dropSlot).model
+				BlueprintBuild.build(build, set.origin, { [lod] = true } :: any, folder, nil, kit, set.dropSlot).model
 		elseif make then
 			model = make(folder)
 		end
@@ -360,6 +379,11 @@ local function buildSome()
 		if lod == "detail" then
 			stats.builds += 1
 		end
+		if lod == "far" then
+			drop(entry, "detail")
+		elseif lod == "detail" then
+			drop(entry, "far")
+		end
 		spent += cost
 	end
 	queue = table.move(queue, done + 1, #queue, 1, {})
@@ -368,7 +392,7 @@ end
 
 -- Buildings with detail, detail parts, fine parts, last build step (ms), generation time (ms) for /perf.
 function TownDetailController.Stats(): (number, number, number, number, number)
-	return stats.builds, stats.detail + stats.near, stats.fine, stats.lastMs, stats.prepareMs
+	return stats.builds, stats.detail + stats.near + stats.far, stats.fine, stats.lastMs, stats.prepareMs
 end
 
 function TownDetailController.Init()
