@@ -296,9 +296,9 @@ T.describe("Area profiles: model targets (DESIGN §3.6)", function()
 		end
 	end)
 
-	T.it("walks less between groups when they respawn faster", function()
-		T.expect(AreaRates.walkSeconds(AreaProfiles.get("exp")) < AreaRates.WALK).toBe(true)
-		T.expect(AreaRates.walkSeconds(AreaProfiles.get("loot")) > AreaRates.WALK).toBe(true)
+	T.it("walks the same between groups of every profile: one respawn for all (owner 2026-12-23)", function()
+		T.expect(AreaRates.walkSeconds(AreaProfiles.get("exp"))).toBe(AreaRates.WALK)
+		T.expect(AreaRates.walkSeconds(AreaProfiles.get("loot"))).toBe(AreaRates.WALK)
 		T.expect(AreaRates.walkSeconds(nil)).toBe(AreaRates.WALK)
 	end)
 end)

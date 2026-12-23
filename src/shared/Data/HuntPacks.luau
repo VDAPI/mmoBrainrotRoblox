@@ -37,8 +37,16 @@ local DUSKWOOD: { [string]: Pack } = {
 	duskwood_bloodcliffs = { packs = 2, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 4 },
 }
 
+-- 2026-12-23: the coast's two small grounds (few groups fit their generated points) with the minute's respawn
+local COAST: { [string]: Pack } = {
+	-- the cove's flocks along the sand
+	coast_crabcove = { packs = 3, size = { min = 4, max = 6 }, radius = 40, points = 3, pause = 7 },
+	-- smugglers walking the beach from their wreck (better drops: smaller bands)
+	coast_wreck = { packs = 2, size = { min = 4, max = 5 }, radius = 40, points = 3, pause = 8 },
+}
+
 local byArea: { [string]: Pack } = {}
-for _, region in { DUSKWOOD } do
+for _, region in { DUSKWOOD, COAST } do
 	for id, pack in region do
 		byArea[id] = table.freeze(pack)
 	end

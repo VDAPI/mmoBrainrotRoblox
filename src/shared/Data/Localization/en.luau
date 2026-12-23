@@ -3542,7 +3542,7 @@ return {
 	["area.profile.exp"] = "Fast EXP",
 	["area.profile.loot"] = "Better drops",
 	["area.profile.gold"] = "More gold",
-	["area.profile.exp.desc"] = "Many weaker monsters in bigger groups that respawn fast. Fewer items and less gold.",
+	["area.profile.exp.desc"] = "Many weaker monsters in bigger groups. Fewer items and less gold.",
 	["area.profile.loot.desc"] = "Fewer but tougher monsters. Items more often, the best ones more often, more materials.",
 	["area.profile.gold.desc"] = "Monsters with purses: much more gold, a little less experience and fewer items.",
 	["area.profile.mults"] = "EXP ×{exp} · items ×{drop} · gold ×{gold}",

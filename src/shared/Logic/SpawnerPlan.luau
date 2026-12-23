@@ -50,6 +50,7 @@ export type Entry = {
 	cave: any?,
 	pack: HuntPacks.Pack?,
 	patrol: AshenPatrol.Spec?,
+	homes: { AshenPatrol.Home }?, -- the homes of the pack's hunting ground (a home pack rolls one each spawn)
 	walk: GroundSpawns.Walk?,
 	herdRoute: FrostPacks.Route?,
 	herdWalk: FrostPacks.State?,
@@ -162,6 +163,12 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 		if area and specs then
 			if not packed[area.id] then
 				packed[area.id] = true
+				local homes: { AshenPatrol.Home } = {}
+				for _, spec in specs do
+					if spec.home and not table.find(homes, spec.home) then
+						table.insert(homes, spec.home)
+					end
+				end
 				for i, spec in specs do
 					-- the area's first generated group lends its record (area, levels, respawn) to every pack
 					local copy = table.clone(data)
@@ -184,6 +191,7 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 						mapId = mapId,
 						origin = add(offset, packPoint(mapId, spec, data.position.y)),
 						patrol = spec,
+						homes = homes,
 						maxSize = 0,
 					}
 					table.insert(out, e)

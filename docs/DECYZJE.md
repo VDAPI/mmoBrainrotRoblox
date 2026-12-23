@@ -8702,3 +8702,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Liście Druida są jednostronne: `sort_imports.luau` włącza `DoubleSided` na każdej warstwie i w `kb_*`.
 - Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
   arkusz czeka na 3 ostatnie stroje.
+
+## 2026-12-23 (właściciel): respawn, losowe miejsca i skupiska potworów
+
+- Zwykła grupa wraca po 60 s, elita po 120 s, wszędzie (expowiska, przejścia, tunele, jaskinie): `Combat.respawn`, `Combat.eliteRespawn`.
+  Elita II bez zmian.
+- Grupa wraca co najmniej 45 studów od poprzedniego miejsca, także stada, patrole i zasadzki. Grupa z siedziby w 3 na 4 przypadkach
+  zajmuje siedzibę, inaczej wychodzi w teren (`Logic/SpawnPlaces`).
+- Na każdym expowisku jest jedno skupisko (do 5 grup w kole o promieniu 58), przeważnie przy siedzibie, co 4–7 minut w nowym miejscu.
+- Więcej grup (`AreaSpawns.EXTRA_GROUPS` 1, Łąki +3, Pustkowia +3, dwa stada na expowiskach wybrzeża). `tools/spawn_sim.luau`: solo tempo
+  bez zmian, 3 graczy ok. −4 %, 6 graczy ok. −25 % względem starych czasów przy tej samej liczbie grup.
+- Tabela 1–20: zmienia się tylko expowisko „lepszy drop” (do ok. +4 % złota i przedmiotów na godzinę), bo wszystkie profile mają ten sam respawn.

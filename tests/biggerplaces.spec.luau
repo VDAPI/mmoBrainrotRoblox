@@ -197,7 +197,7 @@ describe("the elites' places in the camps (2026-12-23)", function()
 		expect(n > 0).toBe(true)
 	end)
 
-	it("hold one Elite of the camp's kind at the top of the area's levels, back slower than a cave's", function()
+	it("hold one Elite of the camp's kind at the top of the area's levels, back like every Elite", function()
 		for mapId, def in Areas.byMap do
 			local mine: { [string]: number } = {}
 			for _, s in Spawns.byMap[mapId] do
@@ -217,10 +217,7 @@ describe("the elites' places in the camps (2026-12-23)", function()
 				expect(s.post).toBe(true)
 				expect(s.level.min).toBe(s.level.max)
 				expect(s.level.max).toBe(AreaSpawns.levelRange(area.lv, { s.monster }).max)
-				expect(s.respawn).toEqual({ min = Combat.packLeader.respawn.min, max = Combat.packLeader.respawn.max })
-				expect(s.respawn.min > AreaSpawns.ELITE_RESPAWN.min and s.respawn.max > AreaSpawns.ELITE_RESPAWN.max).toBe(
-					true
-				)
+				expect(s.respawn).toEqual(Combat.eliteRespawn)
 			end
 		end
 	end)
