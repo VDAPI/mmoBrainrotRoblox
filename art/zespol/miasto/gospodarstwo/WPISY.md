@@ -34,6 +34,7 @@ Osie: front = Blender −Y = lokalne −Z generatora, Blender +X = lokalne −X 
 - **Kręci się tylko `gos_kolo_*` (3 siatki). Środek obrotu (0, 0, 5.5), oś = Blender X = lokalne X.** Origin tych 3 siatek w GLB leży na osi.
   Uwaga: środek pudła MeshPart nie leży na osi (wał wystaje w stronę muru: x −2.2 .. 3.85), obracać wokół osi, nie wokół środka części.
 - Kierunek: góra koła idzie ku frontowi (Blender −Y = lokalne −Z), tam spada woda; łopatki są ustawione pod ten kierunek.
+  **`TownFxController` kręci dziś odwrotnie** (`CFrame.Angles(+kąt, 0, 0)`: góra idzie ku +Z): to koło potrzebuje ujemnej prędkości (−20 st./s).
 - `gos_podpora_*` (5 siatek) stoi: filar z łożyskiem przy murze (lico muru x = +4.4, czyli lokalne −X 4.4), kozioł w wodzie
   (x −2.9 .. −2.0), koryto nad kołem (dno z 12.55, y −0.5 .. 5.2) i woda (`gos_podpora_woda__Glass`, przezroczystość ok. 0.35).
 - Lustro wody z = 0, koło sięga −1, filar i kozioł −4.
