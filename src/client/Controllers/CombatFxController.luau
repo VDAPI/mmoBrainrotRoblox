@@ -49,6 +49,7 @@ local Workspace = game:GetService("Workspace")
 local AttackMotions = require(ReplicatedStorage.Shared.Data.AttackMotions)
 local BasicBlow = require(ReplicatedStorage.Shared.Logic.BasicBlow)
 local AttackPose = require(ReplicatedStorage.Shared.Logic.AttackPose)
+local BossFx = require(script.Parent.Parent.Vfx.BossFx)
 local BossMotions = require(ReplicatedStorage.Shared.Data.BossMotions)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
@@ -1353,6 +1354,12 @@ local function groupKey(event: { [string]: any }): string
 	return `{tostring(event.e)}:{tostring(event.a)}`
 end
 
+-- The simple version of a boss's effect: low quality, or an area far from the camera.
+local function farOrLow(at: Vector3): boolean
+	local camera = Workspace.CurrentCamera
+	return lowQuality() or (camera ~= nil and (at - camera.CFrame.Position).Magnitude > Config.Vfx.simpleBeyond * 2)
+end
+
 -- True for the first telegraph of an attack, false for its other areas.
 local function firstOfGroup(event: { [string]: any }): boolean
 	local key = groupKey(event)
@@ -1790,6 +1797,15 @@ local function announceCast(
 	SfxController.Ui("ui.boss.danger")
 end
 
+-- bossy.efekty: the boss's own effect of this event (Data/BossMotions `fx` / `events`, drawn by Vfx/BossFx), its shake,
+-- and the key its wind runs under until the blow or the cancel.
+local function ownFx(event: { [string]: any }, bossId: string?): (string?, number)
+	if bossId and type(event.a) == "string" and typeof(event.cf) == "CFrame" then
+		return BossMotions.fx(bossId, event.a)
+	end
+	return nil, 0
+end
+
 -- One "tele" event (or an AnimLab preview): the ground telegraph, the warning, the blow's sound, effect and shake.
 local function telegraph(event: { [string]: any }, caster: Model?)
 	local area = event.cf
@@ -1832,6 +1848,10 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 				{ mechanic = mechanic },
 				area.Position
 			)
+			local spell = ownFx(event, bossId)
+			if spell then
+				BossFx.wind(spell, groupKey(event), BossFx.ctx(event, seconds, caster, farOrLow(area.Position)))
+			end
 		end
 		return
 	end
@@ -1886,13 +1906,15 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 		end
 	end
 	local low = lowQuality()
-	local camera = Workspace.CurrentCamera
-	local far = camera ~= nil and (area.Position - camera.CFrame.Position).Magnitude > Config.Vfx.simpleBeyond * 2
-	local simpleFx = low or far
+	local simpleFx = farOrLow(area.Position)
 	if first then
 		warnSound(event, area)
 	end
-	if motion then
+	local fxName, fxShake = ownFx(event, bossId)
+	if fxName and first then
+		BossFx.wind(fxName, groupKey(event), BossFx.ctx(event, windup, caster, simpleFx))
+	end
+	if motion and not fxName then
 		scheduleBossImpact(motion, event, caster, windup, color, simpleFx)
 	end
 	-- owner 2026-10-21: the blow gathers on the caster, the danger area comes alive and a spell or a thrown blow flies
@@ -1900,14 +1922,22 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 	-- template animation: a monster whose action draws its own gather (the breath's glow in the throat) and release
 	-- (the stream, the nova, the slam's dust) keeps the ground telegraph and its blow ring, not the generic ones
 	local ownGather, ownRelease = MotionFx.claims(caster, attackId)
-	if first and caster and mechanic ~= "split" and not ownGather then
+	if first and caster and mechanic ~= "split" and not ownGather and not fxName then
 		Library.charge(caster, color, windup, casterSize(caster), simpleFx)
 	end
 	local reach = tonumber(event.r) or tonumber(event.l) or 6
-	Library.dangerMotes(area.Position, if shape == "line" then math.min(reach, 8) else reach, color, windup, simpleFx)
+	if not fxName then
+		Library.dangerMotes(
+			area.Position,
+			if shape == "line" then math.min(reach, 8) else reach,
+			color,
+			windup,
+			simpleFx
+		)
+	end
 	local impactKind = if motion then motion.impact else nil
 	local flies = impactKind ~= "meteor" and impactKind ~= "bolt" and impactKind ~= "breath" and impactKind ~= "slash"
-	if caster and flies and (shape == "circle" or shape == "ring") and windup >= 0.6 and reach >= 4 then
+	if caster and flies and not fxName and (shape == "circle" or shape == "ring") and windup >= 0.6 and reach >= 4 then
 		local from = centre(caster) + Vector3.new(0, 2, 0)
 		local far = (Vector3.new(area.Position.X, from.Y, area.Position.Z) - from).Magnitude
 		if magic or far > reach + 2 then
@@ -1949,7 +1979,10 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 				local p = followRoot.Position
 				blow.cf = CFrame.new(p.X, area.Position.Y, p.Z)
 			end
-			if motion then
+			if fxName then
+				-- (every area of the attack is its own blow; the wind belongs to the first)
+				BossFx.blow(fxName, groupKey(event), BossFx.ctx(blow, 0, caster, simpleFx))
+			elseif motion then
 				bossImpact(motion, blow, color, simpleFx, ownRelease)
 			else
 				eliteImpact(event, color, simpleFx)
@@ -1960,7 +1993,7 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 			local atCaster = ownRelease
 				and caster ~= nil
 				and Library.flat(blowAt - centre(caster)).Magnitude <= 3 + casterSize(caster)
-			if not simpleFx and not atCaster then
+			if not simpleFx and not atCaster and not fxName then
 				local big = math.clamp((tonumber(event.r) or 6) / 6, 0.6, 1.8)
 				if magic then
 					local el = event.el
@@ -1981,8 +2014,8 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 			if not first then
 				return
 			end
-			if motion then
-				shakeNear(area.Position, motion.shake or 0)
+			if fxName or motion then
+				shakeNear(area.Position, if fxName then fxShake else (motion and motion.shake) or 0)
 			end
 			local info = if caster then SfxController.Mob(caster) else nil
 			if caster and info then
@@ -2038,6 +2071,9 @@ local function cancelMark(event: { [string]: any })
 	local caster = if type(event.f) ~= "string" then findModel(event.e) else nil
 	local _, bossId = attackInfo(event, caster)
 	local boss = if bossId then Bosses.get(bossId) else nil
+	if type(event.f) ~= "string" then
+		BossFx.cancel(groupKey(event))
+	end
 	if caster and boss then
 		for _, attack in boss.attacks do
 			if attack.id == event.a and attack.mechanic == "channel" then
@@ -2058,17 +2094,22 @@ local function channelBlow(event: { [string]: any })
 		return
 	end
 	local motion, bossId = attackInfo(event, caster)
-	if not motion then
+	-- bossy.efekty: the fury too (it is no attack of Data/Bosses, so it showed nothing before)
+	local fxName, fxShake = ownFx(event, bossId)
+	if not motion and not fxName then
 		return
 	end
 	local area = event.cf :: CFrame
-	local color = ELEMENT_COLORS[event.el or ""] or TELEGRAPH_COLOR
-	local camera = Workspace.CurrentCamera
-	local far = camera ~= nil and (area.Position - camera.CFrame.Position).Magnitude > Config.Vfx.simpleBeyond * 2
-	bossImpact(motion, event, color, lowQuality() or far)
-	shakeNear(area.Position, motion.shake or 0)
+	local simple = farOrLow(area.Position)
+	if fxName then
+		BossFx.blow(fxName, groupKey(event), BossFx.ctx(event, 0, caster, simple))
+		shakeNear(area.Position, fxShake)
+	elseif motion then
+		bossImpact(motion, event, ELEMENT_COLORS[event.el or ""] or TELEGRAPH_COLOR, simple)
+		shakeNear(area.Position, motion.shake or 0)
+	end
 	if caster and bossId then
-		local key = motion.sound or `boss.{bossId}.attack`
+		local key = (motion and motion.sound) or `boss.{bossId}.attack`
 		SfxController.Play(key, caster, SfxController.WhoOf(caster), sourceOf(caster))
 	end
 end
