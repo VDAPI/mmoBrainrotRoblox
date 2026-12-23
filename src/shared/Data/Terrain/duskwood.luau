@@ -48,7 +48,7 @@ local flats: { Types.Flat } = {
 	{ x = 738, z = -120, r = 74, blend = 12, y = CLIFF_Y, layout = "open" },
 	-- prepared: bear_hollow
 	-- 2026-12-23 (prepared): the bears' gully in the gorge's blind end, in the open world only (bear_hollow)
-	{ x = -736, z = 745.6, r = 106, blend = 14, y = -7.8, layout = "open" },
+	{ x = -736, z = 742, r = 106, blend = 14, y = -7.8, layout = "open" },
 	-- prepared: rotting_grove
 	-- 2026-12-23 (prepared): the rotting grove, in the open world only (rotting_grove)
 	{ x = 205, z = 622, r = 66, blend = 14, y = 7.8, layout = "open" },

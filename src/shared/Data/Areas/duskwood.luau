@@ -57,7 +57,7 @@ local SITES: { [string]: Site } = {
 	batCliffs = { x = 738, z = -120, rot = 160 },
 	-- prepared: bear_hollow
 	-- 2026-12-23 (prepared): Gawra Czarnych (Data/WorldModels bear_hollow): the gorge's blind end, open to the north-east
-	bearHollow = { x = -736, z = 745.6, rot = 301.5 },
+	bearHollow = { x = -736, z = 742, rot = 301.5 },
 	-- prepared: rotting_grove
 	-- 2026-12-23 (prepared): Zgniły Gaj (Data/WorldModels rotting_grove): the grove's floor, its arches to the north
 	rottingGrove = { x = 205, z = 622, rot = 15 },

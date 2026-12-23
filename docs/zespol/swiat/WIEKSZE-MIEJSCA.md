@@ -51,7 +51,8 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 5. Uruchom audyt z `deep` i popraw: `TRAP` (dół bez wyjścia: `fill`), `STEP` (stopień ponad 2,2, na który teraz trzeba
    skoczyć: `fill` z rampą, jeśli leży na drodze), `FLOATS` (pad pod stopą), `HIT`, `POINT`.
 6. Testy: `biggerplaces`, `lairs`, `elite2loot`, `<mapa>`, `areaspawns`, `monsterbudget`, `contracts`, `questbudget`,
-   na końcu `worldmodels` (kilkanaście minut).
+   na końcu `worldmodels` (kilkanaście minut) i
+   `lune run tools/wikidump.luau` (dane wiki).
 
 ## Pułapki
 
@@ -62,6 +63,8 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 - **Teren się nie skaluje.** Drzewo stojące w sztuce na zboczu obok modelu zawisa w powietrzu (`FLOATS`): daj pad.
 - **Tył w zboczu góry** zapada się głębiej (`BURIED`). Na szczytach skał to nie szkodzi, na placu tak.
 - **Koło elity musi leżeć na poziomie gruntu** (najwyżej 2,5 od podstawy), nie na tarasie: `biggerplaces` to sprawdza.
+- **Brzeg mapy.** Obrys modelu kończy się co najmniej 200 studów od krawędzi kwadratu (`rim`: 100). `bear_hollow`
+  trzeba było przesunąć o 3,6 studa. Nowe `at` wpisz też w `SITES` (`Data/Areas`) i w `flats` terenu.
 - **Odległości od sąsiadów** (10 studów od innego modelu, drogi, NPC, miejsca zadań) licz od nowa.
 - **Nie skaluj** ról `hall` (doły wycina `World/TunnelWriter`) i modelu związanego z wejściem do jaskini
   (`cave_cliff`) bez sprawdzenia tunelu: wejście ma stały rozmiar.
@@ -72,7 +75,7 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 | --- | --- | --- |
 | rozmiar | 140 × 143 | 237 × 242 |
 | największe koło | 19,9 | 33,2 |
-| drugie koło | 10,6 | 17,9 |
+| drugie koło | 10,6 | 18,0 |
 | wolne wokół środka placu | 18,4 | 32,0 |
 | wejście / przejście do elity | 26 / – | 38 / 14 |
 

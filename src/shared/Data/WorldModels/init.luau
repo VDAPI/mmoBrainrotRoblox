@@ -1568,7 +1568,7 @@ table.insert(PLACEMENTS, {
 	model = "world_bear_hollow_01",
 	map = "duskwood",
 	role = "camp",
-	at = { x = -736, z = 745.6 },
+	at = { x = -736, z = 742 },
 	rot = 301.5,
 	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = 0 },
