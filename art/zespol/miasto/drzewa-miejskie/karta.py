@@ -3,9 +3,10 @@ import os, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 18)
-TXT = {'v1': 'drzewa miejskie v1   korony z dużych fasetowanych brył: 2 dęby, wierzba, brzoza, jabłoń, 2 krzaki',
+TXT = {'v3': 'drzewa miejskie v3   v1 poprawione: brzoza o dwóch pniach, dąb o krzywym pniu, krzaki z kępkami kwiatów',
+       'v1': 'drzewa miejskie v1   korony z dużych fasetowanych brył: 2 dęby, wierzba, brzoza, jabłoń, 2 krzaki',
        'v2': 'drzewa miejskie v2   korony z płaskich postrzępionych kęp w warstwach: 2 dęby, wierzba, brzoza, jabłoń, 2 krzaki'}
-for v in sys.argv[1:] or ('v1', 'v2'):
+for v in sys.argv[1:] or ('v3',):
     im = lambda s: Image.open(os.path.join(HERE, f'{v}_{s}.png')).convert('RGB')
     c = Image.new('RGB', (1280, 1080), (20, 24, 36))
     c.paste(im(1).crop((0, 80, 1280, 746)), (0, 0))

@@ -297,9 +297,9 @@ def close(ver, names):
     S = setup(SAMPLES, PCT, (math.radians(52), 0, math.radians(-38)), 0.62)
     for i, n in enumerate(names):
         for j, r in enumerate((0, 130, 245)):
-            put(T[n], j * 12.5, i * 200, r)
+            put(T[n], j * 12.5 if 'krzak' not in n else 7 + j * 5.5, i * 200, r)
         h = 14 if 'krzak' not in n else 6
-        shoot(S, (12.5, i * 200 - 34, 7 if h > 6 else 9), (12.5, i * 200, 6.0 if h > 6 else 1.5), 31, f'{OUT}/kit_{ver}_{n}.png')
+        shoot(S, (12.5, i * 200 - 34, 7 if h > 6 else 14), (12.5, i * 200, 6.0 if h > 6 else 1.0), 31 if h > 6 else 74, f'{OUT}/kit_{ver}_{n}.png')
 
 
 if __name__ == '__main__':
