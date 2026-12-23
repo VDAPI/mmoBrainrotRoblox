@@ -1,5 +1,5 @@
 """Collision boxes of the v3 boulders: a tilted box per stone (two where its top is broken aslant), fitted to its walkable top.
-    python3 collide.py      -> kolizja_v3.txt: the boxes at model scale 1 in Roblox axes (x, up, -y), origin = the
+    python3 collide.py      -> kolizja_v3.txt: the boxes at model scale 1 in the slot's axes (Kit filler: turn 180), origin = the
 water level; CFrame.Angles order; and how far the drawn stone stands over / under the boxes and over today's ball."""
 import math, os, random
 import build as B
@@ -8,7 +8,7 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STEP, DEPTH = 0.2, 5.0
-C = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))      # Blender -> Roblox
+C = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0)))      # Blender -> the slot, the model turned 180 (Kit filler)
 
 
 def tree(faces):

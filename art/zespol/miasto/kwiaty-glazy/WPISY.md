@@ -52,27 +52,27 @@ miejsca, poza pasem 0,4 przy krawędzi: noga 0,65 w kamieniu, 0,86 nad ścięcie
 -- { sx, sy, sz, x, y, z, rx, ry, rz } at model scale 1 (s = 3), origin = the slot's (water level); sizes and positions x s / 3
 local BOULDER_BOXES = {
 	A = {
-		{ 2.15, 5, 2.48, 1.33, 0.78, -1.96, 9, 20, -2 },
-		{ 2.11, 5, 3.21, 0.57, 0.68, -0.76, -139, 10, -156 },
-		{ 4.15, 5, 1.39, -1.32, -0.64, -0.44, 86, 63, -79 },
-		{ 1.98, 5, 2.28, 2.72, -1.56, 0.79, 4, 41, -8 },
+		{ 2.15, 5, 2.48, -1.33, 0.78, 1.96, -9, 20, 2 },
+		{ 2.11, 5, 3.21, -0.57, 0.68, 0.76, 139, 10, 156 },
+		{ 4.15, 5, 1.39, 1.32, -0.64, 0.44, -86, 63, 79 },
+		{ 1.98, 5, 2.28, -2.72, -1.56, -0.79, -4, 41, 8 },
 	},
 	B = {
-		{ 5.57, 5, 3.53, 0.1, -1.62, -0.67, 4, -7, -3 },
-		{ 3.83, 2.28, 2.56, -0.6, 0.96, -0.73, -16, -24, -19 },
-		{ 1.89, 5, 1.44, -2.68, -1.82, 1.33, 7, 40, -9 },
+		{ 5.57, 5, 3.53, -0.1, -1.62, 0.67, -4, -7, 3 },
+		{ 3.83, 2.28, 2.56, 0.6, 0.96, 0.73, 16, -24, 19 },
+		{ 1.89, 5, 1.44, 2.68, -1.82, -1.33, -7, 40, 9 },
 	},
 	C = {
-		{ 3.92, 5, 2.95, -0.81, -1.63, -0.17, -18, 20, 11 },
-		{ 3.28, 5, 2.59, 1.46, -1.77, -0.28, 6, -13, -8 },
-		{ 2.46, 5, 1.76, 0.25, -2.2, 1.99, 176, -10, -177 },
+		{ 3.92, 5, 2.95, 0.81, -1.63, 0.17, 18, 20, -11 },
+		{ 3.28, 5, 2.59, -1.46, -1.77, 0.28, -6, -13, 8 },
+		{ 2.46, 5, 1.76, -0.25, -2.2, -1.99, -176, -10, 177 },
 	},
 }
 -- Props.boulder: bp:push(0, WATER_LEVEL - bed, 0, 0, yaw, 0); bp:beginProp("prop:boulder" .. kind, 0, 0, 0, k, "shell");
 -- for each b: bp:rbox(b[1] * k, b[2] * k, b[3] * k, b[4] * k, b[5] * k, b[6] * k, b[7], b[8], b[9], o({ c = BOULDER.c, m = "Slate" }, "shell"));
 -- bp:endKit(); bp:pop()      k = s / 3; Kit.KEEP_PIECES += "prop:boulder"; siatki modelu CanCollide = false
 ```
-Osie jak w slocie bez obrotu: Roblox x = Blender x, Roblox z = −Blender y, kąty w stopniach w kolejności `CFrame.Angles` (= `Blueprint.angles`).
+Osie slotu przy `turn = 180` z `filler` (slot x = −Blender x, slot z = Blender y; anchor zostaje „przed obrotem”); przy innym `turn` obrócić też bloki. Kąty w stopniach w kolejności `CFrame.Angles` (= `Blueprint.angles`).
 Te same bloki są zastępnikiem, dopóki model nie jest zaimportowany.
 
 ## v1 i v2: wymiary (study), trójkąty / siatki
