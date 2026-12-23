@@ -1187,7 +1187,7 @@ local points: { [string]: { Point } } = {
 	},
 	-- S50
 	ashen_mine = {
-		{ x = -114, z = -62, radius = 50, sound = CAGE_CHAIN },
+		{ x = -44, z = -17, radius = 50, sound = CAGE_CHAIN },
 		{ x = 6, z = 60, radius = 60, sound = CAMPFIRE },
 		{ x = 116, z = 26, radius = 50, sound = VULTURE },
 		{ x = 32, z = -116, radius = 40, sound = MAGMA_HISS },

@@ -1,0 +1,10 @@
+{
+ "ambient": "#707680",
+ "outdoorAmbient": "#555A62",
+ "fogColor": "#1A1B1E",
+ "fogEnd": 420,
+ "atmosphere": { "color": "#2A2C31", "decay": "#14110E", "density": 0.24, "haze": 0.3, "glare": 0 },
+ "tint": "#F6F0E6",
+ "saturation": 0.02,
+ "colors": { "Basalt": "#4A494D", "Ground": "#5E5852", "Slate": "#6A686A", "Salt": "#75716C" }
+}
