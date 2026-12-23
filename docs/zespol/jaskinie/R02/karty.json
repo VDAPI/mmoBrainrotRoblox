@@ -1,0 +1,21 @@
+{
+ "id": "jaskinie-R02",
+ "tytul": "Jaskinie, runda 2: Mroczny Bór",
+ "obszar": "jaskinie",
+ "data": "2026-12-23",
+ "opis": "Nowe wnętrza trzech jaskiń Mrocznego Boru. U góry każdej karty jest porównanie z tym, co jest dziś. To podglądy z Blendera na prawdziwym kształcie jaskiń z gry. Środek każdej sali jest wolny: mieści się grupa potworów z elitą.",
+ "karty": [
+  {"id": "jaskinie.nora", "dzial": "Świat", "tytul": "Wilcza Nora", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Nora pod korzeniami martwego dębu: wilk z korzeni wyje nad kamieniem księżycowym, gawra z gniazdem z pni i świecącym miodem, szkielet pradawnej bestii, źródło w Mokrej Norze.",
+   "zmiana": "Dziś prawie puste, ciemne sale. Teraz każda ma swój widok i jedno ciepłe miejsce, które prowadzi wzrok.",
+   "gdzie": "Mroczny Bór, jaskinia Wilcza Nora.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R02/nora_karta.jpg"]},
+  {"id": "jaskinie.kurhan", "dzial": "Świat", "tytul": "Kurhan Kultystów", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Stary kopiec z układanego kamienia zajęty przez kult: zatopiona głowa zapomnianego króla, wielka misa fioletowego ognia, posągi w czarnej wodzie, legowisko ghuli ze szkieletem bestii.",
+   "zmiana": "Dziś jednolity fiolet i drobne klocki. Teraz widać stary kopiec i to, co dobudował kult.",
+   "gdzie": "Mroczny Bór, jaskinia Kurhan Kultystów.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R02/kurhan_karta.jpg"]},
+  {"id": "jaskinie.krypta", "dzial": "Świat", "tytul": "Krypta Zapomnianych", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Krypta rodu królewskiego: aleja olbrzymich kamiennych rycerzy, śpiący założyciel pod baldachimem, studnia z wirem dusz, ossuarium z żyrandolem z kości, pęknięta czaszka w koronie.",
+   "zmiana": "Dziś gołe ściany i płaski strop. Sali bossa ta karta nie zmienia.",
+   "gdzie": "Mroczny Bór, Krypta Zapomnianych.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R02/krypta_karta.jpg"]}
+ ]
+}
