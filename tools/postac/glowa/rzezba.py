@@ -247,9 +247,9 @@ def head_grid(s, cols=COLS, rows=ROWS):
     P[:, 0] = P[:, 0].mean(0)
     N = s.normal(P, 0.011)  # wide: the small ridges shade softly between the grid's points
     N[:, 0] = (0, 0, 1)
-    # planar from the front; past the ears the texture's bare edge, so no face shows on the back (the crown and the
-    # neck stay planar: nothing is drawn there, and a jump would run through the ears' corner)
-    back = (np.abs(A) > math.radians(97)) & (P[..., 2] > -0.36) & (P[..., 2] < 0.45)
+    # planar from the front; past the ears the texture's bare edge, so neither the face nor a chin's paint shows on the
+    # back and the nape (the crown stays planar: nothing is drawn there)
+    back = (np.abs(A) > math.radians(97)) & (P[..., 2] < 0.45)
     side = np.where(back, np.sign(A) * 0.548, P[..., 0])
     uv = np.stack([0.5 - side / (2 * FACE_HALF), np.clip(0.5 + P[..., 2] / (2 * FACE_HALF), 0.004, 0.996)], -1)
     n, m = len(az), rows

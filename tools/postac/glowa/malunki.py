@@ -141,12 +141,6 @@ class Coat(malarz.Paint):
             for sd in (1, -1):
                 self.dot(sd * x, z, r[i] if np.ndim(r) else r, seed + 2 * i + (sd > 0), **k)
 
-    def scrape(self, pts, width, seed, k=0.9):
-        """A finger drawn through the wet paint: skin again, a thin film left."""
-        o = Coat()
-        o.brush(pts, width, seed, load=1.15, dry=0.25, lanes=5, ragged=0.1)
-        self.a = self.a * (1 - k * o.a / TOP)
-
     def image(self, margin=0.017):
         d = clear_zone() + 0.007 * (noise(self.X * 45, self.Z * 45, 91) - 0.5)
         a = self.a * ss(margin - 0.004, margin + 0.005, d) * (1 - ss(SIDE - 0.018, SIDE, np.abs(self.X)))
@@ -164,36 +158,37 @@ def paint_freckles():
     while len(placed) < 145:
         far = len(placed) > 132
         x = r.normal(0, 0.24 if far else 0.17)
-        z = r.uniform(-0.40, 0.36) if far else -0.072 + r.normal(0, 0.038) - 0.55 * max(abs(x) - 0.13, 0) ** 2
+        z = r.uniform(-0.34, 0.03) if far else -0.072 + r.normal(0, 0.038) - 0.55 * max(abs(x) - 0.13, 0) ** 2
         size = r.choice((0.0058, 0.0085, 0.0122), p=(0.42, 0.38, 0.20)) * r.uniform(0.85, 1.15)
         size *= 0.65 if far else 1
         if abs(x) > 0.36 or any(np.hypot(x - a, z - b) < 0.9 * (size + q) + 0.003 for a, b, q in placed):
+            continue
+        if (z > 0.01 or z < -0.20) and abs(x) < 0.12:  # a lone dot on the axis reads as a mark, not as sun
             continue
         placed.append((x, z, size))
         fade = 1 - 0.55 * ss(0.22, 0.36, abs(x))
         m = c.blob(x, z, size * r.uniform(1.0, 1.35), size * r.uniform(0.85, 1.05), 0.35)
         m = m * (0.8 + 0.4 * (c.grain - 0.5))
-        c.put(np.s_[:, :], m * r.uniform(0.45, 0.88) * fade, r.uniform(0.50, 0.66))
+        c.put(np.s_[:, :], m * r.uniform(0.62, 1.0) * fade, r.uniform(0.44, 0.60))
     return c.image(0.010)
 
 
 def paint_stripes():
-    """War stripes: three fingers of one hand drawn from beside the nose down across the cheek, dry at the jaw."""
+    """War stripes: two broad parallel bands of a flat brush across each cheek, dry towards the jaw."""
     c = Coat()
-    for i, (a, b, w) in enumerate((((0.112, -0.062), (0.388, -0.150), 0.046), ((0.118, -0.125), (0.372, -0.238), 0.050),
-                                   ((0.152, -0.196), (0.322, -0.330), 0.042))):
-        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.012)
-        c.both([a, mid, b], [0.8 * w, w, w, 0.75 * w], 20 + i, load=0.98, dry=0.62, lanes=8, ragged=0.30)
+    for i, (x, z, l) in enumerate(((0.118, -0.082, 0.262), (0.150, -0.176, 0.216))):
+        a, b = (x, z), (x + l, z - 0.40 * l)
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.010)
+        c.both([a, mid, b], [0.060, 0.065, 0.065, 0.058], 20 + i, load=1.0, dry=0.62, lanes=10, ragged=0.28,
+               begin=0.012)
     return c.image()
 
 
 def paint_band():
-    """One wide brush from temple to temple, the eyes left bare; fingertips drew it down over the cheeks."""
+    """One wide brush from temple to temple, the eyes left bare; below it the same brush once more, nearly dry."""
     c = Coat()
-    for i, (x, l) in enumerate(((0.305, 0.062), (0.250, 0.105), (0.196, 0.068), (-0.215, 0.060), (-0.268, 0.095),
-                                (-0.322, 0.070))):
-        c.brush([(x, -0.020), (x * 1.01, -0.066 - l)], [0.036, 0.034, 0.022], 47 + i, load=1.0, dry=0.62, lanes=6,
-                ragged=0.35)
+    c.brush([(-0.385, -0.052), (-0.2, -0.078), (0, -0.074), (0.2, -0.080), (0.392, -0.050)],
+            [0.050, 0.074, 0.070, 0.076, 0.050], 47, load=0.62, dry=0.22, lanes=9, rough=0.16, ragged=0.16, begin=0.07)
     c.brush([(0.400, 0.058), (0.2, 0.040), (0, 0.028), (-0.2, 0.040), (-0.400, 0.058)],
             [0.165, 0.205, 0.200, 0.205, 0.165], 41, load=1.0, dry=0.42, lanes=17, rough=0.05, ragged=0.10, begin=0.04)
     c.brush([(-0.385, 0.030), (-0.2, 0.012), (0, 0.004), (0.2, 0.012), (0.370, 0.036)], [0.14, 0.19, 0.20, 0.19, 0.12],
@@ -202,9 +197,9 @@ def paint_band():
 
 
 def paint_cheeks():
-    """A hunter's marks: two short, fat slashes of a thumb on each cheekbone, rising outwards, a thin one beside."""
+    """A hunter's marks: three short, fat dabs of a thumb on each cheekbone, rising outwards."""
     c = Coat()
-    for i, (x, w, l) in enumerate(((0.166, 0.060, 0.076), (0.256, 0.054, 0.068), (0.330, 0.024, 0.050))):
+    for i, (x, w, l) in enumerate(((0.166, 0.060, 0.076), (0.256, 0.054, 0.068), (0.334, 0.042, 0.052))):
         z = -0.170 + 0.18 * (x - 0.17)
         c.both([(x + 0.55 * l, z + l), (x + 0.05 * l, z), (x - 0.62 * l, z - l)], [0.8 * w, w, 0.55 * w], 60 + i,
                load=1.08, dry=0.62, lanes=6, ragged=0.20, rough=0.08)
@@ -212,62 +207,63 @@ def paint_cheeks():
 
 
 def paint_ash():
-    """Ash wiped with the palm: soft, streaked, uneven, on one side more; flakes that stayed."""
+    """Ash wiped by hand: four fingers drawn over one cheek to the jaw, three along the brow, two on the other side."""
     c = Coat()
 
-    def smear(pts, width, seed, k, lanes=8, load=0.62, dry=0.35):
-        o = Coat()
-        o.brush(pts, width, seed, load=load, dry=dry, lanes=lanes, rough=0.10, ragged=0.60, tone=0.86,
-                begin=0.09)
-        soft = 0.75 * c.blur(o.a, 0.030) + 0.45 * c.blur(o.a, 0.007) + 0.14 * o.a
-        cloud = 0.42 + 0.80 * noise(c.X * 14, c.Z * 14, seed + 60)
-        c.put(np.s_[:, :], np.clip(soft * cloud * k, 0, 1), 0.72 + 0.22 * noise(c.X * 30, c.Z * 30, seed + 61))
+    def drag(lines, width, seed, k, load=0.86, dry=0.62):
+        """Fingers side by side: each its own streak with a clear edge, the palm's thin film between them."""
+        film = Coat()
+        for i, pts in enumerate(lines):
+            o = Coat()
+            o.brush(pts, np.asarray(width) * (1.04, 1.12, 1.04, 0.92)[i % 4], seed + i, load=load, dry=dry, lanes=5,
+                    rough=0.09, ragged=0.34, begin=0.030)
+            film.brush(pts, np.asarray(width) * 1.7, seed + 20 + i, load=0.50, dry=0.30, lanes=9, rough=0.12,
+                       ragged=0.4, begin=0.05)
+            a = 0.50 * c.blur(o.a, 0.008) + 0.55 * o.a
+            c.put(np.s_[:, :], np.clip(a * k * (0.72 + 0.42 * noise(c.X * 26, c.Z * 26, seed + 60)), 0, 1),
+                  0.76 + 0.20 * noise(c.X * 40, c.Z * 40, seed + 61))
+        c.put(np.s_[:, :], 0.38 * c.blur(film.a, 0.006) * k, 0.80)
 
-    smear([(0.085, -0.045), (0.215, -0.100), (0.330, -0.190), (0.385, -0.285)], [0.05, 0.13, 0.15, 0.08], 71, 1.05)
-    smear([(0.120, -0.150), (0.220, -0.215), (0.300, -0.320)], [0.04, 0.10, 0.07], 72, 0.95)
-    smear([(-0.250, 0.275), (-0.04, 0.325), (0.215, 0.270)], [0.05, 0.125, 0.06], 73, 1.0)
-    smear([(-0.110, -0.105), (-0.225, -0.130), (-0.355, -0.100)], [0.05, 0.10, 0.05], 74, 0.95)
-    smear([(-0.110, -0.395), (0.02, -0.425), (0.150, -0.395)], [0.04, 0.085, 0.05], 75, 0.95)
-    smear([(-0.020, 0.075), (-0.005, -0.030), (0.012, -0.105)], [0.03, 0.06, 0.05], 76, 0.85)
-    r = np.random.default_rng(5)
-    for cx, cz, sx, sz, n in ((0.25, -0.16, 0.07, 0.07, 26), (-0.02, 0.31, 0.12, 0.035, 18),
-                              (-0.25, -0.11, 0.06, 0.04, 14), (-0.03, -0.41, 0.06, 0.02, 8)):
-        for _ in range(n):
-            q = r.uniform(0.002, 0.0062)
-            c.put(np.s_[:, :], c.blob(cx + r.normal(0, sx), cz + r.normal(0, sz), q, q * r.uniform(0.5, 1), 0.5)
-                  * r.uniform(0.5, 0.95), r.uniform(0.62, 0.98))
+    x0, x2, z2 = (0.122, 0.098, 0.104, 0.134), (0.365, 0.372, 0.338, 0.268), (-0.200, -0.268, -0.326, -0.352)
+    drag([[(x0[i], -0.075 - 0.052 * i), (0.215 + 0.002 * i, -0.112 - 0.055 * i), (x2[i], z2[i])] for i in range(4)],
+         [0.030, 0.044, 0.042, 0.030], 71, 1.05)
+    drag([[(a, 0.338 - 0.050 * i), (0.0, 0.372 - 0.050 * i), (b, 0.325 - 0.050 * i)]
+          for i, (a, b) in enumerate(((-0.205, 0.190), (-0.240, 0.232), (-0.190, 0.205)))],
+         [0.030, 0.043, 0.042, 0.028], 81, 1.0)
+    drag([[(-0.125 - 0.012 * i, -0.090 - 0.052 * i), (-0.225, -0.110 - 0.054 * i),
+           (-0.345 + 0.03 * i, -0.165 - 0.054 * i)] for i in range(2)], [0.028, 0.042, 0.040, 0.026], 91, 0.95)
     return c.image()
 
 
 def paint_chin():
-    """One broad stripe of a flat brush from the lip over the chin, two thin lines and a drop on each side of it."""
+    """Our own mark: a spear that points down from under the lip, its blunt crossbar, a drop past each end."""
     c = Coat()
-    c.brush([(0.001, -0.340), (0, -0.42), (0.001, -0.515)], [0.092, 0.090, 0.082], 80, load=0.98, dry=0.50, lanes=10,
-            ragged=0.25, begin=0.015)
-    c.both([(0.068, -0.352), (0.069, -0.42), (0.064, -0.495)], [0.015, 0.018, 0.008], 81, load=1.15, dry=0.40, lanes=4)
-    c.both([(0.101, -0.362), (0.104, -0.41), (0.098, -0.462)], [0.013, 0.016, 0.006], 83, load=1.15, dry=0.40, lanes=4)
-    c.dots([(0.137, -0.392)], 0.0125, 85)
+    k = {"load": 1.05, "dry": 0.45, "lanes": 6, "rough": 0.06}
+    c.brush([(0.104, -0.372), (0, -0.377), (-0.104, -0.370)], [0.030, 0.034, 0.036, 0.034, 0.028], 80, ragged=0.10, **k)
+    c.brush([(0, -0.384), (0.001, -0.44), (0, -0.500)], [0.030, 0.034, 0.108, 0.082, 0.050, 0.016], 82, ragged=0.03,
+            **k)  # no lower: under the chin the image stretches down the neck like a drip
+    c.dots([(0.143, -0.364)], 0.0135, 85)
     return c.image()
 
 
 def paint_rune():
-    """Our own sign, from no alphabet: a spear between two open brackets, a thorn on each, three drops above."""
+    """Our own sign, from no alphabet: a spear in an open diamond, a falling hook on each side, drops above."""
     c = Coat()
-    k = {"load": 1.25, "dry": 0.30, "lanes": 5, "rough": 0.06, "ragged": 0.05}
-    c.brush([(0, 0.372), (0.001, 0.25), (0, 0.096)], [0.006, 0.040, 0.032, 0.004], 90, **k)
-    c.both([(0.028, 0.356), (0.096, 0.268)], [0.010, 0.032], 91, **k)
-    c.both([(0.098, 0.272), (0.032, 0.172)], [0.033, 0.008], 92, **k)
-    c.both([(0.112, 0.294), (0.184, 0.340)], [0.031, 0.004], 93, **k)
+    k = {"load": 1.25, "dry": 0.36, "lanes": 5, "rough": 0.06, "ragged": 0.06}
+    c.brush([(0, 0.366), (0.001, 0.27), (0, 0.186)], [0.006, 0.042, 0.032, 0.005], 90, **k)
+    c.both([(0.026, 0.366), (0.098, 0.272)], [0.010, 0.032], 91, **k)
+    c.both([(0.100, 0.276), (0.012, 0.146)], [0.033, 0.014], 92, **k)
+    c.both([(0.108, 0.290), (0.160, 0.304), (0.200, 0.272), (0.204, 0.216)], [0.026, 0.030, 0.026, 0.005], 93, **k)
     c.dot(0, 0.402, 0.0150, 94)
-    c.dots([(0.044, 0.392)], 0.0105, 95)
-    c.dots([(0.146, 0.262)], 0.0115, 97)
+    c.dots([(0.044, 0.396)], 0.0105, 95)
+    c.dots([(0.152, 0.250)], 0.0120, 97)
     return c.image()
 
 
 def paint_tribal():
     """The whole pattern: a crest on the forehead, blades round the eyes, thorns on the cheeks, the chin's point."""
     c = Coat()
-    k = {"load": 1.10, "dry": 0.40, "lanes": 5, "rough": 0.05, "ragged": 0.05}
+    k = {"load": 1.08, "dry": 0.74, "lanes": 7, "rough": 0.06, "ragged": 0.20}  # the blades run dry at their tips
     # the forehead: a spearhead between two wings that sweep over the brows
     c.brush([(0, 0.400), (0, 0.30), (0, 0.120)], [0.006, 0.056, 0.036, 0.004], 100, **k)
     c.both([(0.036, 0.232), (0.120, 0.282), (0.235, 0.288), (0.345, 0.225)], [0.010, 0.046, 0.036, 0.005], 101, **k)
@@ -299,20 +295,26 @@ def paint_half():
         low = -0.510 + 1.25 * max(-x - 0.10, 0) ** 1.35 + r.uniform(-0.01, 0.02)
         w = r.uniform(0.105, 0.125)
         c.brush([(x, top), (x - 0.006, 0.05), (x * 0.95, low)], [w, w, w * 0.9], 130 + i, load=0.98, dry=0.40, lanes=13,
-                rough=0.06, ragged=0.12, begin=0.05)
+                rough=0.06, ragged=0.06, begin=0.05)
     tips = np.array([0.372, 0.262, 0.160, 0.052, -0.060, -0.395, -0.490])  # teeth, no two alike
     size = np.array([0.050, 0.058, 0.048, 0.052, 0.044, 0.050, 0.040])
     tooth = np.max([0.040 * q / 0.05 - np.abs(z - t) * 1.25 for t, q in zip(tips, size)], axis=0)
     tooth = np.maximum(tooth, -0.024) + 0.006 * (noise(z * 60, 1.5, 140) - 0.5)
     c.a = c.a * ss(-0.002, 0.003, mid + tooth - c.X)
+    # the temple: the brush lifted off sideways, every bristle at its own place
+    out = 0.352 + 0.050 * noise(z * 34, 3.5, 143) + 0.022 * noise(z * 95, 5.5, 144)
+    out = out - 0.55 * np.maximum(-z - 0.20, 0)  # a narrow jaw would stretch it into a sliver
+    c.a = c.a * (1 - ss(-0.004, 0.004, -c.X - out)) * (1 - 0.8 * ss(0.33, 0.39, -c.X) * ss(0.42, 0.62, noise(
+        z * 130, c.X * 9, 145)))
     zz = np.linspace(0.392, -0.505, 12)
     c.brush(np.stack([0.066 + 0.012 * np.sin(zz * 9 + 0.6), zz], -1), [0.010, 0.017, 0.015, 0.017, 0.007], 141,
             load=1.2, dry=0.45, lanes=4, rough=0.12)
     for i, q in enumerate((0.317, 0.262, 0.211, -0.385, -0.440)):
         c.dot(0.100 + 0.012 * np.sin(q * 9 + 0.6), q, (0.0095, 0.0135, 0.0095, 0.0125, 0.0095)[i], 150 + i)
-    for i, (a, b) in enumerate((((-0.165, -0.098), (-0.330, -0.225)), ((-0.150, -0.150), (-0.295, -0.268)),
-                                ((-0.142, -0.203), (-0.255, -0.306)))):  # three fingers through the wet cheek
-        c.scrape([a, ((a[0] + b[0]) / 2 - 0.006, (a[1] + b[1]) / 2 + 0.010), b], [0.012, 0.020, 0.009], 160 + i)
+    lift = Coat()  # three fingertips pressed into the wet cheek, under the eye: bare dabs, no lines
+    for i, (x, q, w) in enumerate(((-0.305, -0.128, 0.021), (-0.243, -0.160, 0.025), (-0.178, -0.178, 0.021))):
+        lift.dot(x, q, w, 160 + i)
+    c.a = c.a * (1 - 0.94 * lift.a / TOP)
     c.a, c.tone = c.a[:, ::-1], c.tone[:, ::-1]  # on the side the portraits show
     return c.image()
 

@@ -1,7 +1,10 @@
 """detail_eyepatch: a leather patch over the character's right eye (+X, as Data/FaceParts), with a piped and stitched
 edge, silver rivets and an embossed silver pole star. One strap leaves its inner corner between the brows, runs over the
-other brow and round the head, comes back under the right ear and ends on the cheek with a buckle; a second one goes from
-the outer corner over the ear and joins the first behind the head.
+other brow and right round the head, comes back under the right ear and ends on the cheek with a buckle; a second one goes
+from the outer corner over the ear and meets the first behind the head, under a riveted leather disc.
+
+Over the scalp the straps lie just above the thinnest hair there is (hair_warrior's shaved sides): whole on a bald or
+shaved head, under the locks of every full hairstyle.
 
 Everything sits on the skins of all eight faces at once (moved as the game moves it): the outside lies over the highest
 of them, the skirts reach under the lowest."""
@@ -13,6 +16,7 @@ import dopasowanie
 import numpy as np
 import rzezba as rz
 import twarze
+from fryzury.hair_warrior import LINE
 from scipy.interpolate import CubicSpline
 from wlosy import HEAD, Kit, V, smooth, unit, vertex_normals
 
@@ -23,6 +27,7 @@ UP = V(0, 1.0, 0)
 OUTLINE = [(0.068, 0.034), (0.076, 0.098), (0.130, 0.131), (0.215, 0.143), (0.300, 0.137), (0.350, 0.100),
            (0.358, 0.036), (0.326, -0.034), (0.246, -0.092), (0.160, -0.078), (0.098, -0.030)]
 WIDTH = 0.046
+SHAVED = 0.022  # hair_warrior's cap is 0.019 over the scalp
 
 
 def skins(P, D):
@@ -60,11 +65,13 @@ def strap(k, front, n, w0=1.0):
     D = np.broadcast_to(N[:, None], Q.shape)
     lo, hi = skins(Q, D)
     lid = np.maximum(hi.max(1, keepdims=True) * 0.6 + hi * 0.4, hi) + 0.010
-    # behind the temples it thins, so that shaved sides cover it whole instead of in patches
-    thin = smooth((0.10 - P[:, 1]) / 0.16) * smooth((P[:, 2] + 0.12 - 0.4 * np.minimum(P[:, 1] + 0.25, 0)) / 0.09)
-    # (bare skin under the ears keeps the full strap)
-    lid -= 0.014 * thin[:, None]
-    h = np.stack([lo[:, 0] - 0.008, lid[:, 1], lid[:, 2] + 0.007, lid[:, 3] + 0.007, lid[:, 4], lo[:, 5] - 0.008], 1)
+    # over shaved hair (it stays on the middle head when the patch moves with the brow): SHAVED plus the worst move
+    move = np.max([-(D[..., 1] * fwd + D[..., 2] * up) for _, (_, fwd, up) in SKINS], 0)
+    az = np.arctan2(P[:, 0], P[:, 1])
+    scalp = smooth((P[:, 2] - LINE(az) + 0.05) / 0.05) * smooth((0.40 - P[:, 1]) / 0.08)
+    lid = np.maximum(lid, lid + (SHAVED + move - lid) * scalp[:, None])
+    crest = 0.007 - 0.003 * scalp
+    h = np.stack([lo[:, 0] - 0.008, lid[:, 1], lid[:, 2] + crest, lid[:, 3] + crest, lid[:, 4], lo[:, 5] - 0.008], 1)
     Q = Q + D * h[..., None]
     m = len(across)
     faces = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(n - 1) for j in range(m - 1)]
@@ -75,13 +82,13 @@ def strap(k, front, n, w0=1.0):
     return (Q[:, 2] + Q[:, 3]) / 2, N, T
 
 
-def dome(k, c, n, r, h, role="silver", sides=8):
-    """A rivet: a flat collar's edge and a round head."""
+def dome(k, c, n, r, h, role="silver", sides=8, foot=0.006):
+    """A rivet: a flat collar's edge and a round head; its wall goes `foot` down."""
     a = unit(np.cross(n, V(0.2, 0.1, 1)))
     b = np.cross(n, a)
     th = np.linspace(0, 2 * math.pi, sides, endpoint=False)
     ring = np.cos(th)[:, None] * a + np.sin(th)[:, None] * b
-    v = np.concatenate([c - n * 0.006 + ring * r, c + n * h * 0.45 + ring * r * 0.92, c + n * h * 0.9 + ring * r * 0.5,
+    v = np.concatenate([c - n * foot + ring * r, c + n * h * 0.45 + ring * r * 0.92, c + n * h * 0.9 + ring * r * 0.5,
                         [c + n * h]])
     f = [(j * sides + i, j * sides + (i + 1) % sides, (j + 1) * sides + (i + 1) % sides, (j + 1) * sides + i)
          for j in range(2) for i in range(sides)]
@@ -92,7 +99,7 @@ def dome(k, c, n, r, h, role="silver", sides=8):
 class Flap:
     """The patch as a height over the front plane: a smooth base through the rim, domed over the eye."""
 
-    def __init__(self, n=30):
+    def __init__(self, n=28):
         p = np.array(OUTLINE + OUTLINE[:1])
         L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=-1))])
         c = CubicSpline(L, p, bc_type="periodic")
@@ -189,6 +196,9 @@ def buckle(k, c, n, t, w=0.040, h=0.036, bar=0.0085):
     k.closed("silver", p, np.full((5, 2), 0.5), [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])
 
 
+JOIN = (158, 0.055)  # where the straps meet: azimuth, height
+
+
 def side(az, z):
     a = math.radians(az)
     return HEAD.shoot(V(0, 0, z)[None], V(math.sin(a), math.cos(a), 0)[None])[0]
@@ -212,12 +222,16 @@ def build():
     # over the other brow, round the back, under the right ear, up the cheek
     P, N, T = strap(k, [face(0.105, 0.085), face(0.050, 0.140), face(0.018, 0.187), face(-0.018, 0.232),
                         face(-0.080, 0.268), face(-0.200, 0.293), side(-52, 0.290), side(-80, 0.235),
-                        side(-110, 0.170), side(-145, 0.080), side(180, -0.020), side(150, -0.130), side(118, -0.215),
-                        side(97, -0.218), side(80, -0.180), side(62, -0.110), face(0.300, -0.010)], 36, 0.86)
+                        side(-110, 0.185),
+                        side(-145, 0.150), side(180, 0.110), side(*JOIN), side(138, -0.075), side(118, -0.200),
+                        side(97, -0.218), side(80, -0.180), side(62, -0.110), face(0.300, -0.010)], 35, 0.86)
     i = int(np.argmin(np.linalg.norm(P - side(72, -0.150), axis=-1)))
     buckle(k, P[i], N[i], T[i])
     strap(k, [face(0.300, 0.080), side(52, 0.110), side(66, 0.150), side(88, 0.190), side(112, 0.165),
-              side(145, 0.080), side(178, -0.015)], 15)
+              side(140, 0.105), side(*JOIN)], 14)
+    j = int(np.argmin(np.linalg.norm(P - side(*JOIN), axis=-1)))
+    dome(k, P[j] + N[j] * 0.002, N[j], 0.043, 0.010, "leather", 10, 0.045)
+    dome(k, P[j] + N[j] * 0.011, N[j], 0.017, 0.009)
     for x, z in ((0.102, 0.088), (0.318, 0.092), (0.300, -0.024)):
         dome(k, *flap.point(x, z, 0.002), 0.0155, 0.012)
     return k
