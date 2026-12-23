@@ -13,9 +13,9 @@ Numery linii w „do decyzji” są z tej gałęzi.
 | `83a98a0` | wszyscy, f. 3 | Dowolny efekt (spowolnienie, podpalenie) kasował przyspieszenie fazy 3 i tempo lotu smoka | prędkość liczona od nowa bez przyspieszenia |
 | `62fab65` | wszyscy | Ogłuszenie „uwalniało” bossa: chodził w trakcie zaklęcia, zachwiania, Kajdan, lotu i upadku | koniec ogłuszenia zdejmował cudzą blokadę ruchu |
 | `7c5b855` | Grimrok | Skok wyrywał go ze środka sali w trakcie tarczy goblinów | brak warunku tarczy |
-| `e0fb8c2` | Grimrok, Azgor, Vaelgrath | Zamiast „tarcza pękła” surowy klucz tekstu | brak tekstu pl i en |
+| `e0fb8c2`, `5dad281` | Grimrok, Azgor, Vaelgrath | Zamiast „tarcza pękła” surowy klucz tekstu | brak tekstu pl i en |
 | `d52d428` | Hrimvald | Dołączenie graczy przy zmianie fazy psuło postęp przerywania zaklęcia | nowe HP bez przeliczenia startu |
-| `2ad0cb9` | Morvane, Vaelgrath, Hrimvald | Zaklęcie przerwane, a pasek zaklęcia leciał dalej do końca | klient nie dostawał wiadomości |
+| `2ad0cb9`, `f4694e2` | Morvane, Vaelgrath, Hrimvald | Zaklęcie przerwane, a pasek zaklęcia leciał dalej do końca | klient nie dostawał wiadomości |
 | `4cea4fb` | Azgor, Morvane | W fazie 3 krążki lawy i podłogi zasłaniały wypełnienie telegrafów (zostawała sama obwódka) | krążki leżały wyżej niż telegrafy |
 
 **Uwaga dla właściciela: po `663cb24` walki będą wyraźnie trudniejsze niż te, w które grałeś.** To nie nowy balans: opisy, dane i
@@ -78,4 +78,11 @@ Poz. 1–3 dają najwięcej: ok. 8 efektów, które gracz widzi w najważniejszy
 
 ## 5. Sprawdzenie
 
-@CHECK@
+Po ostatniej zmianie kodu (`5dad281`): StyLua, Selene (0 błędów, 0 ostrzeżeń), rojo i luau-lsp czyste (zostały tylko dawne
+uwagi lint). Testy Lune: wszystkie 450 plików zielone, `balance.spec` 6087/6087. Nic nie było czerwone przed zmianami w
+sprawdzonych plikach (`balance`, `textcaps`).
+
+- Testy szły plik po pliku: maszyna była zajęta renderami i jeden wspólny przebieg `check.sh` nie zdążył się skończyć.
+  Pełny zestaw przeszedł na `f4694e2`; po skróceniu dwóch angielskich napisów (`5dad281`) powtórzone zostały testy tekstów,
+  bossów i balansu.
+- Nie sprawdzone: krok „Wiki keys” (gałąź robocza nie ma katalogu wiki; dane wiki nie były ruszane) i zachowanie w grze.
