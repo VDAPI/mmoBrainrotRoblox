@@ -8460,3 +8460,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 miasto R19 murki ramp: pod balustradą krótkie odcinki z górą tuż pod brukiem (`plan.py ramp_flanks`); cztery słupki
   naroży R18 przy rampach odpadły. Latarnie l001-l006 to teraz światła koszy na słupach (bez masztów, ta sama liczba świateł);
   pozostałe latarnie liczą odstępy od dawnych miejsc (`TownLamps.RAMP_SPOTS`), więc żadna się nie przesunęła.
+- 2026-12-23 jaskinie R01 (właściciel: 100 za Kryjówkę, Kopiec, Mchy i skały): modele jaskiń idą paczkami po motywie (4 GLB zamiast
+  75). Miejsce i rozmiar każdej siatki są w danych (`Data/CaveModels`), więc skala i środek z importu nie mają znaczenia.
+- 2026-12-23 jaskinie R01: model stoi na serwerze, ozdoby `fine` stawia klient (na niskich detalach wcale). Kolizja to najwyżej 8
+  niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
+  światło; nowy kształt terenu trzech jaskiń działa od razu.
+- 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.

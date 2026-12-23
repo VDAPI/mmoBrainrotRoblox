@@ -85,6 +85,11 @@
   generator `Logic/<Mapa>Gen` w `Logic/WorldGen`; jaskinia = wpis w `Data/CaveShapes` (obowiązkowy) + ubiór
   `Logic/CaveDress/<Motyw>`. Po zmianie dróg/wody/terenu `python tools/arrivals_apply.py`; zmiana kształtu = świadomie
   `lune run tools/fixture_*.luau`.
+- **Wnętrze jaskini z Blendera** (jaskinie-R01, 2026-12-23): sztuka w `art/zespol/jaskinie/<co>/` (`cave_<motyw>_*.glb`,
+  `place.json`, `light.json`), potem w `tools/kit/cave_models.py` wpisy `PACKS`, `MAPS` (mapa, zastąpione Buildy z
+  `Logic/CaveDress`) i `SOLID` (części z kolizją), uruchomienie skryptu, `stylua src/shared/Data/CaveModels`, dwa `require` w
+  `Data/CaveModels/init.luau`. Zmiana kształtu jaskini: `lune run tools/maps/fixture_caveshapes.luau`. Pola `place.json`: `p`,
+  `rot`, `s`, `paint`, `lights`, `lod: "fine"` (ozdoba klienta), `posts` (niewidzialne filary w studach mapy).
 - **Rzeźba mapy w oknie M** (2026-12-08): mapa z terenem w `Logic` dostaje ją sama, gdy nie ma malowanego obrazu w
   swoim aktualnym kadrze. Nowa rodzina terenu: źródło w `MapRelief.source` (`sample`, `materialAt`, `waterOf`; brzeg
   krainy z `info.rim`). Kolory materiałów z `MapLooks.terrainColorsOf`; nowy rodzaj kształtu szkicu, który rysuje ziemię

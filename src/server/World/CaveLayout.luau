@@ -5,6 +5,7 @@
 --   * terrain (World/CaveTerrainWriter) instead of the old rock block, carved rooms and painted floor,
 --   * ctx.height = the floor (props, nodes, portals and signs stand on it), ctx.rayFrom over it,
 --   * the "shell" level of every dressing Build in <Cave>/<tag> folders, the dressing's ore veins (Build.node),
+--   * jaskinie-R01: the cave's Blender models in Cave/models (Util/CaveModels), when their packs are in the place,
 --   * the sketch: the floor outline (rectangles `floor`) and the dressing's shapes,
 --   * World/BuildStats[<id>] and "[Cave:<id>] shell: … builds, … parts" / "parts=… ms=…",
 --   * S102: the cave's quest anchors (Data/Areas/Caves `questAnchors`, cave-relative, on the floor).
@@ -20,6 +21,7 @@ local Shared = ReplicatedStorage.Shared
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local Areas = require(Shared.Data.Areas)
 local Caves = require(Shared.Data.Areas.Caves)
+local CaveModels = require(Shared.Util.CaveModels)
 local CavePlan = require(Shared.Logic.CavePlan)
 local CaveRooms = require(Shared.Logic.CaveRooms)
 local CaveTerrain = require(Shared.Logic.CaveTerrain)
@@ -119,7 +121,8 @@ function CaveLayout.build(ctx: Build.Context)
 	local gen = WorldGen.get(mapId)
 	local kit = KitAssets.resolver(mapId) -- W21: asset kit models (the throne, the mushrooms)
 	if gen then
-		for _, build in gen.all() do
+		-- jaskinie-R01: without the Builds the cave's Blender models stand for (as on the client)
+		for _, build in CaveModels.skip(mapId, gen.all()) do
 			local folder = folders[build.tag]
 			if not folder then
 				local created = Instance.new("Folder")
@@ -140,6 +143,12 @@ function CaveLayout.build(ctx: Build.Context)
 		for _, shape in gen.sketch() do
 			table.insert(ctx.sketch.shapes, shape :: any)
 		end
+	end
+	if CaveModels.on(mapId) then
+		local models = Instance.new("Folder")
+		models.Name = "models"
+		models.Parent = root
+		shell += CaveModels.place(mapId, ctx.origin, models, false, pace)
 	end
 	-- S102: quest anchors of the cave (story objectives of S104-S105), on the floor like the nodes
 	local cave = Caves.get(mapId)
