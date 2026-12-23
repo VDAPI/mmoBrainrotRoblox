@@ -5,7 +5,7 @@ Signature (read from the player's camera, behind and above): a cloak of overlapp
 bark brown, from the shoulders to the waist, its lower edge ragged with whole leaves; under it a long rust robe woven with
 falling leaves. Moss green (the roll at the neck, the sash, the bindings) holds the warm colours apart.
 
-Layers (one 1024 atlas, all layered clothing; L4_Barki's mushrooms and the clasp ride on the cloak's own weights):
+Layers (one 1024 atlas, all layered clothing):
   L1_Spodnia   oat linen neckcloth and tight sleeves, trousers, the bark brown front panel with an embroidered oak twig
   L2_Szata     the rust robe: body, wrapped front with a moss edge, the skirt with sewn-on leaves, bell sleeves
   L3_Liscie    the cloak: a cloth painted with leaf litter and rows of leaf meshes on it (bone Cape1, Cape2)
