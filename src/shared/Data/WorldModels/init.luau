@@ -633,22 +633,26 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "orc_camp",
+		-- 2026-12-23 (owner: no room in the places): enlarged, and moved 50 studs east on the plateau off the war drum, the
+		-- cages and the chief's tent (the orcs' forge went to the yard's west side for it); the Elite lies by the east yurts
+		scale = 1.36,
 		model = "world_orc_camp_01",
 		map = "ashen",
 		role = "camp",
-		at = { x = -268, z = -562 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
+		at = { x = -217, z = -545 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
 		rot = 164.3, -- the gate towards the warcamp's own gate over the ramp (-300, -478)
 		ground = { samples = { { 8, -26 }, { -40, -20 }, { 40, -20 }, { 0, -46 }, { 0, 30 } }, sink = 0.3 },
 		-- the plateau levelled under the palisade, the Blood Ring's hollow filled
-		pads = { { x = 0, y = -4, rIn = 42, rOut = 54, h = 0.3, material = "Ground" } },
+		pads = { { x = 0, y = -4, rIn = 42, rOut = 51.5, h = 0.3, material = "Ground" } },
 		clear = 76,
 		persistent = false,
-		replacesBuilds = { "bloodPit" },
+		replacesBuilds = { "bloodPit", "OrcTent_2", "OrcFire_2" },
 		sites = { "bloodPit" },
 		camp = {
 			area = "ashen_warcamp",
 			kind = "ashOrc",
-			plaza = { { 8, -26, 12 } },
+			plaza = { { 2, -23, 17.7 } },
+			elite = { x = 26, y = -3, r = 13.3, variant = "elite" },
 			gate = { 0, -46.6 },
 			door = { 0, -64 },
 		},
@@ -688,23 +692,27 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "dead_oasis",
+		-- 2026-12-23 (owner: no room in the places): enlarged, and moved 25 studs east off the last pond and the old jetty;
+		-- the Elite lies behind the dry basin
+		scale = 1.42,
 		model = "world_dead_oasis_01",
 		map = "ashen",
 		role = "camp",
-		at = { x = -465, z = 610 }, -- the dry lake's bed east of the last pond (the caravans' graveyard)
+		at = { x = -440, z = 614 }, -- the dry lake's bed east of the last pond (the caravans' graveyard)
 		rot = 15, -- the open south field towards the end of the caravan trail (-548, 480)
 		ground = { samples = { { 0, -40 }, { -45, 0 }, { 45, -25 }, { 0, 45 }, { 40, 40 } }, sink = 0.2 },
 		-- the bed levelled to the model's ground, the basin cut into it (its floor 2.4 under, the rim easing up)
 		pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = 0, material = "Ground" } },
 		holes = { { x = 0, y = 6, rx = 26, ry = 19, depth = 2.5, edge = 0.25 } },
-		clear = 86,
+		clear = 81,
 		persistent = false,
 		replacesBuilds = { "caravanGrave" },
 		sites = { "caravanGrave", "caravanChest" },
 		camp = {
 			area = "ashen_oasis",
 			kind = "wasteHyena",
-			plaza = { { 5, -42, 11 } },
+			plaza = { { 6, -36, 17 } },
+			elite = { x = 10, y = 52, r = 13.5, variant = "elite" },
 			gate = { 5, -56 },
 			door = { 5, -70 },
 		},
@@ -854,15 +862,21 @@ table.insert(
 -- Lake (role "landmark") and the wyvern crags (role "camp")
 table.insert(PLACEMENTS, {
 	id = "smuggler_wreck",
+	-- 2026-12-23 (owner: no room in the places): enlarged as far as the lighthouse's cape leaves room, 10 studs west;
+	-- the Elite lies on the beach between the stern and the cliff, the group before the bow
+	scale = 1.15,
 	model = "world_smuggler_wreck_01",
 	map = "coast",
 	role = "camp",
-	at = { x = 366, z = 344 }, -- Data/Areas/coast sites.smugglerWreck: the water's level at the bow's break
+	at = { x = 356, z = 344 }, -- Data/Areas/coast sites.smugglerWreck: the water's level at the bow's break
 	rot = 333, -- the beach and its land (Blender -Y) north-east, the cliff east-south-east where the cape begins
 	ground = { y = -1 }, -- the sea's level (Data/Terrain/coast lakeLevel), the beach 3 over it
 	pads = {
 		{ x = 28, y = -36, rIn = 20, rOut = 28, h = 3, material = "Sand" },
 		{ x = -12, y = -34, rIn = 18, rOut = 26, h = 3, material = "Sand" },
+		-- (2026-12-23) the Elite's beach and the group's
+		{ x = -19, y = -31, rIn = 19, rOut = 25, h = 3, material = "Sand" },
+		{ x = 46, y = -35, rIn = 17, rOut = 25, h = 3, material = "Sand" },
 		-- the beach falls to the water between the hull's halves: their holds' floors stay over the sand (audit 2026-12-23)
 		{ x = 3, y = -15, rIn = 8, rOut = 13, h = 2.1, material = "Sand" },
 		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.6, material = "Sand" },
@@ -877,13 +891,17 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "coast_wreck",
 		kind = "bandit",
-		plaza = { { 30, -36, 9 } },
+		plaza = { { 46, -35, 16 } },
+		elite = { x = -19, y = -31, r = 18, variant = "elite" },
 		gate = { 30, -48 },
 		door = { 30, -62 },
 	},
 })
 table.insert(PLACEMENTS, {
 	id = "crab_cove",
+	-- 2026-12-23 (owner: no room in the places): enlarged round its water line; the Elite lies on a sandbar in the
+	-- sheltered shallows, where the art keeps no rock
+	scale = 1.46,
 	model = "world_crab_cove_01",
 	map = "coast",
 	role = "camp",
@@ -897,13 +915,19 @@ table.insert(PLACEMENTS, {
 		{ x = -37, y = -22, rIn = 8, rOut = 12, h = 3, material = "Sand" }, -- the crabs' plaza by the west burrow
 		-- the shore's fall to the water under the model's own sand (audit 2026-12-23)
 		{ x = 14, y = 0, rIn = 6, rOut = 14, h = -0.8, material = "Sand" },
-		{ x = -12, y = 0, rIn = 6, rOut = 12, h = -1, material = "Sand" },
+		{ x = -12, y = 0, rIn = 6, rOut = 12, h = 0.8, material = "Sand" },
 		{ x = -14, y = -12, rIn = 4, rOut = 9, h = 1, material = "Sand" },
 		{ x = -1, y = -10, rIn = 4, rOut = 8, h = 0.3, material = "Sand" },
 		{ x = 31, y = -2, rIn = 7, rOut = 12, h = -0.3, material = "Sand" },
 		{ x = -29, y = -4, rIn = 6, rOut = 11, h = 0.6, material = "Sand" },
 		{ x = 50, y = -6, rIn = 8, rOut = 13, h = 2.8, material = "Sand" },
 		{ x = -46, y = -5, rIn = 9, rOut = 15, h = 2.4, material = "Sand" },
+		{ x = -8, y = 18, rIn = 19.5, rOut = 27, h = 0.8, material = "Sand" }, -- the sandbar (2026-12-23)
+		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
+		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
+		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
+		{ x = 20, y = 43, rIn = 6, rOut = 12, h = -3.6, material = "Sand" },
+		{ x = 37, y = 40, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 	},
 	clear = 80,
 	persistent = false,
@@ -914,7 +938,8 @@ table.insert(PLACEMENTS, {
 		kind = "swampToad",
 		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out past the
 		-- shell mound (-13, -46) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
-		plaza = { { -38, -20, 8 } },
+		plaza = { { -28.7, -27.4, 12.3 } },
+		elite = { x = -8, y = 18, r = 17, variant = "elite" },
 		gate = { -28, -46 },
 		door = { -8, -56 },
 	},
@@ -944,16 +969,25 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "wyvern_crags",
+	-- 2026-12-23 (owner: no room in the places): enlarged, and moved off the lair road and the spire east of it (another
+	-- gave way, Data/Terrain/ashen); the area's
+	-- Elite II (Data/Areas/ashen ashen_bonenest) lies before the crags' foot, the wyverns' packs beside it
+	scale = 1.33,
+	-- two hollows among the columns a jump does not lead out of at this size (world_audit TRAP)
+	fill = {
+		{ kind = "box", x = { -27, -24 }, y = { 3, 6 }, z = { 0, 4 } },
+		{ kind = "box", x = { 24, 27 }, y = { 3, 6 }, z = { 5, 9 } },
+	},
 	model = "world_wyvern_crags_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = 390, z = -540 }, -- Data/Areas/ashen sites.wyvernCrags: the ash plaza at the crags' foot
+	at = { x = 362, z = -515 }, -- Data/Areas/ashen sites.wyvernCrags: the ash plaza at the crags' foot
 	rot = 300, -- the plaza and the way in (Blender -Y) east-north-east towards the lair road's bend
 	ground = {
 		samples = { { 8, -40 }, { -30, -33 }, { 40, -30 }, { 8, -56 }, { 0, 16 }, { -40, 20 }, { 40, 20 } },
-		sink = 0.3,
+		sink = 0.7,
 	},
-	pads = {}, -- the crags' ash is flat here (the plaza's edge is 9 studs off the lair road)
+	pads = {}, -- (2026-12-23: on its flat, Data/Terrain/ashen, the open world only)
 	clear = 92,
 	persistent = false,
 	replacesBuilds = {},
@@ -961,9 +995,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_crags",
 		kind = "wyvern",
-		plaza = { { 8, -40, 12 } },
-		gate = { 8, -56 },
-		door = { 8, -70 },
+		plaza = { { 29, -40.5, 14 } },
+		elite = { x = -4, y = -40.8, r = 18.4, variant = "elite2" },
+		gate = { 20, -58 },
+		door = { 16, -72 },
 	},
 })
 
@@ -1022,18 +1057,22 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "desert_tombs",
+	-- 2026-12-23 (owner: no room in the places): enlarged, and moved off the dunes' road and the rock tombs; the area's Elite
+	-- II (Data/Areas/ashen ashen_sunkengrave) lies on the open ground north of the avenue
+	scale = 1.48,
 	model = "world_desert_tombs_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = 450, z = 178 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
+	at = { x = 480, z = 163 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
 	rot = 90, -- the avenue's mouth (Blender -Y) west to the area's arrival, the great tomb east
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = -5, rIn = 62, rOut = 76, h = 0, material = "Ground" } },
+	pads = { { x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" } },
 	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
-	holes = { { x = 0, y = -41, rx = 11.6, ry = 31, depth = 3.2, rect = true } },
+	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp)
+	holes = { { x = 0, y = -40, rx = 11.6, ry = 30, depth = 3.2, rect = true } },
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
@@ -1041,17 +1080,21 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_tombs",
 		kind = "desertMummy",
-		plaza = { { 0, 0, 9 } }, -- the forecourt before the great tomb's steps
+		plaza = { { 0, 0, 13.4 } }, -- the forecourt before the great tomb's steps
+		elite = { x = 46.5, y = -20.3, r = 16, variant = "elite2" },
 		gate = { 0, -40 }, -- down the avenue (the sentinels' fallen pieces in its middle are jumped over)
 		door = { 0, -80 }, -- out of the ramp's mouth between the obelisks
 	},
 })
 table.insert(PLACEMENTS, {
 	id = "lava_forge",
+	-- 2026-12-23 (owner: no room in the places): enlarged round its bridge, which stays on the Fire Vein; the Elite stands in
+	-- the yard's north-west corner. The area's Elite II keeps its own hideout: the road through the yard runs too near
+	scale = 1.22,
 	model = "world_lava_forge_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = -56.6, z = 298.7 }, -- Data/Areas/ashen sites.lavaBridge: the courtyard's middle
+	at = { x = -55.8, z = 302.6 }, -- Data/Areas/ashen sites.lavaBridge: the courtyard's middle
 	rot = 191, -- the courtyard and its road (Blender -Y) south to the ruins, the channel on the Fire Vein, the hall north
 	ground = {
 		samples = { { 0, -12 }, { -40, -20 }, { 40, -20 }, { 0, -50 }, { 0, 50 }, { -40, 45 }, { 40, 45 } },
@@ -1062,13 +1105,14 @@ table.insert(PLACEMENTS, {
 	holes = { { x = -2, y = 18, rx = 65, ry = 7.6, depth = 4.6, rect = true } },
 	clear = 96,
 	persistent = false,
-	replacesBuilds = { "Bridge_1_stone" },
+	replacesBuilds = { "Bridge_1_stone", "ImpChimney_4" },
 	throughRoad = 9,
 	sites = { "lavaBridge" },
 	camp = {
 		area = "ashen_golemfields",
 		kind = "fireGolem",
-		plaza = { { 0, -12, 18 } }, -- the courtyard round the bronze ring
+		plaza = { { -2, -14, 20.2 } }, -- the courtyard round the bronze ring
+		elite = { x = 26, y = -38.5, r = 14.8, variant = "elite" },
 		gate = { 0, -40 },
 		door = { 0, -66 },
 	},
@@ -1111,10 +1155,13 @@ table.insert(PLACEMENTS, {
 
 table.insert(PLACEMENTS, {
 	id = "burnt_ruins",
+	-- 2026-12-23 (owner: no room in the places): enlarged, and moved 36 studs west so its walls keep off the alley of
+	-- chimneys; the imps before the gate's street, the Elite in the market east of the fountain
+	scale = 1.7,
 	model = "world_burnt_ruins_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = 0, z = 600 }, -- Data/Areas/ashen sites.ruinsSquare: the market's middle (the dry fountain)
+	at = { x = -36, z = 605 }, -- Data/Areas/ashen sites.ruinsSquare: the market's middle (the dry fountain)
 	rot = 11, -- the gate (Blender -Y) south-south-west down the road from the lava forge's bridge
 	ground = {
 		samples = { { 0, 0 }, { -45, -40 }, { 45, -40 }, { -45, 40 }, { 45, 40 }, { 0, -70 } },
@@ -1128,17 +1175,29 @@ table.insert(PLACEMENTS, {
 		{ x = -60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 } :: Types.Hole,
 		{ x = 60, y = -58, rx = 5.6, ry = 5.6, depth = 3.7, edge = 0.3 } :: Types.Hole,
 	},
-	clear = 96,
+	clear = 82,
 	persistent = false,
 	-- Logic/AshenGen/Ruins: the gate, the square with its fountain, the two houses under the walls; Details: the
 	-- child's cart (it would stand in the model's collapsed stall)
-	replacesBuilds = { "ruinsGate", "ruinsSquare", "BurntHouse_1", "BurntHouse_4", "Detail_ChildCart" },
+	replacesBuilds = {
+		"ruinsGate",
+		"ruinsSquare",
+		"BurntHouse_1",
+		"BurntHouse_2",
+		"BurntHouse_3",
+		"BurntHouse_4",
+		"BurntHouse_5",
+		"BurntHouse_7",
+		"BurntHouse_8",
+		"Detail_ChildCart",
+	},
 	throughRoad = 9,
 	sites = { "ruinsGate", "ruinsSquare" },
 	camp = {
 		area = "ashen_burntruins",
 		kind = "fireImp",
-		plaza = { { 0, -14, 9 } }, -- the market's south half between the fountain and the main street
+		plaza = { { 0, -23, 14.5 } }, -- the street's mouth into the market
+		elite = { x = 25.9, y = -1.8, r = 11, variant = "elite" }, -- the market's east side
 		gate = { 0, -50 },
 		door = { 0, -70 },
 	},
@@ -1790,6 +1849,8 @@ table.insert(PLACEMENTS, {
 GEO.world_scorpion_nests_01 = require("@self/Models/world_scorpion_nests_01") :: any
 table.insert(PLACEMENTS, {
 	id = "scorpion_nests",
+	-- 2026-12-23 (owner: no room in the places): enlarged; the packs in the mouth of the bowl, the Elite by the burrows east
+	scale = 1.25,
 	model = "world_scorpion_nests_01",
 	map = "ashen",
 	role = "camp",
@@ -1804,8 +1865,9 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_dunes",
 		kind = "desertScorpion",
-		plaza = { { 0, -20, 15 } },
-		gate = { 0, -46 },
+		plaza = { { -2, -38.5, 20 } },
+		elite = { x = 24, y = -12, r = 15, variant = "elite" },
+		gate = { 0, -60 },
 		door = { 0, -70 },
 	},
 })
@@ -1817,6 +1879,13 @@ table.insert(PLACEMENTS, {
 GEO.world_basilisk_lair_01 = require("@self/Models/world_basilisk_lair_01") :: any
 table.insert(PLACEMENTS, {
 	id = "basilisk_lair",
+	-- 2026-12-23 (owner: no room in the places): enlarged; the pack lies in the way in, the Elite in the basin before the jaw
+	scale = 1.4,
+	-- two hollows in the rock of the way in's shoulders a jump does not lead out of at this size (world_audit TRAP)
+	fill = {
+		{ kind = "box", x = { -33, -30 }, y = { -48, -45 }, z = { 0, 5 } },
+		{ kind = "box", x = { 27, 30 }, y = { -48, -45 }, z = { 3, 9 } },
+	},
 	model = "world_basilisk_lair_01",
 	map = "ashen",
 	role = "camp",
@@ -1832,8 +1901,9 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_ashroad",
 		kind = "basilisk",
-		plaza = { { 0, -12, 16 } },
-		gate = { 0, -47 },
+		plaza = { { 0, -48, 14.9 } },
+		elite = { x = 0, y = -16, r = 17, variant = "elite" },
+		gate = { 0, -62 },
 		door = { 0, -70 },
 	},
 })
@@ -1845,10 +1915,19 @@ table.insert(PLACEMENTS, {
 GEO.world_salamander_springs_01 = require("@self/Models/world_salamander_springs_01") :: any
 table.insert(PLACEMENTS, {
 	id = "salamander_springs",
+	-- 2026-12-23 (owner: no room in the places): enlarged; the Elite basks west of the plaza
+	scale = 1.2,
+	-- hollows between the rocks of the cliffs and the cone a jump does not lead out of at this size (world_audit TRAP)
+	fill = {
+		{ kind = "box", x = { 15, 21 }, y = { 45, 48 }, z = { 18, 28.5 } },
+		{ kind = "box", x = { -63, -57 }, y = { -33, -30 }, z = { 0, 9 } },
+		{ kind = "box", x = { 42, 48 }, y = { 36, 42 }, z = { 6, 11 } },
+		{ kind = "box", x = { 48, 51 }, y = { 30, 35 }, z = { 3, 7.5 } },
+	},
 	model = "world_salamander_springs_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = -616, z = 180 },
+	at = { x = -618.5, z = 180 },
 	rot = 12,
 	-- on its flat (Data/Terrain/ashen, the open world only: over a cold crack); the plaza's plates lie 0.16 over it
 	ground = { samples = { { 0, 0 }, { 0, -40 }, { -50, -45 }, { 50, -45 }, { -50, 45 }, { 50, 45 } }, sink = 0.05 },
@@ -1860,7 +1939,8 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_flats",
 		kind = "salamander",
-		plaza = { { 0, -30, 13 } },
+		plaza = { { 2, -29, 18.8 } },
+		elite = { x = -32, y = -32, r = 15.1, variant = "elite" },
 		gate = { 0, -56 },
 		door = { 0, -70 },
 	},

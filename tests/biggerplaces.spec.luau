@@ -168,6 +168,14 @@ describe("the elites' places in the camps (2026-12-23)", function()
 			-- a body anywhere in the circle has nothing of the model higher than a step in its way
 			local base, ground = DrawnGround.of(entry, ox, oz)
 			expect(base == base).toBe(true)
+			-- a shore's model has its base on the water and its beach over it (ground.y): there the circle is level with its
+			-- own middle, and the middle is dry and no higher than the beach (3 in the art)
+			local level = 0
+			if entry.placement.ground.y then
+				level = ground(own.x, own.y)
+				local beach = 3 * (entry.place.scale or 1) + 0.5
+				expect(`{e.placement} dry {level > 0.5 and level <= beach}`).toBe(`{e.placement} dry true`)
+			end
 			for dx = -own.r + 1, own.r - 1, 2 do
 				for dy = -own.r + 1, own.r - 1, 2 do
 					if dx * dx + dy * dy > (own.r - 1) ^ 2 then
@@ -175,7 +183,7 @@ describe("the elites' places in the camps (2026-12-23)", function()
 					end
 					local x, y = own.x + dx, own.y + dy
 					local feet = ground(x, y)
-					expect(`{e.placement} ground {math.abs(feet) <= 2.5}`).toBe(`{e.placement} ground true`)
+					expect(`{e.placement} ground {math.abs(feet - level) <= 2.5}`).toBe(`{e.placement} ground true`)
 					for _, c in entry.geo.collide do
 						local lo, hi = ModelFloor.span(c, x, y, 0)
 						local free = lo == nil or hi <= feet + ModelFloor.STEP or lo >= feet + 9

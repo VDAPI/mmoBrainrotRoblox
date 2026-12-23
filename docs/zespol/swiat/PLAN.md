@@ -438,7 +438,7 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
 <!-- (end leze-bazyliszka) -->
 
 <!-- prepared: rowniny-salamander -->
-- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-616, 180), obrót 12, na
+- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-618.5, 180), obrót 12, na
   wyrównanej równinie nad zimną szczeliną (tylko otwarty świat). Nie zastępuje żadnego nazwanego buildu. Miejsce
   `salamanderSprings`, krąg 90, odnoga od drogi miasta (-637, 81) - (-631, 111). Baseny są pełne do tafli, po której się
   brodzi, brzegi 0.6 wyżej; bazaltowe schody to pochyłe rampy aż na najwyższy basen (39.5). W wąskich szczelinach za
@@ -466,6 +466,28 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
   zejście ze stromego brzegu to rampa terenu z odnogą od drogi patrolowej. Przejścia: jaskinia na wylot i pętla po
   krach z dziobem i pokładem kutra. Przeręble traperów zostają wolne. Puls serca (tween u klienta) nie jest zrobiony.
 <!-- (end krysztaly-jeziora) -->
+
+**Większe miejsca Pustkowi i Wybrzeża (2026-12-23, gałąź `wieksze/pustkowia`; pliki GLB bez zmian, w Studio nieoglądane).**
+Skala w `Data/WorldModels`, koła w studach (największe / drugie); opis metody: `WIEKSZE-MIEJSCA.md`.
+
+| Miejsce | Skala | Przed | Po | Elita |
+|---|---|---|---|---|
+| Spalone Ruiny | 1,7 | 14 / 14 | 25,5 / 19,4 | Elita (ognisty chochlik) na targu |
+| Leże Bazyliszka | 1,4 | 18 / 16 | 26,1 / 21,4 | Elita przed paszczą |
+| Równiny Salamander | 1,2 | 20 / 14 | 24,3 / 19,0 | Elita na zachód od placu |
+| Gniazda Skorpionów | 1,25 | 21 / 16 | 26,1 / 19,2 | Elita przy wschodnich norach |
+| Turnie Wywern | 1,33 | 19 / 16 | 24,2 / 19,0 | Elita II `ashen_bonenest` przeniesiona |
+| Grobowce Pustyni | 1,48 | 18 / 18 | 23,7 / 20,2 | Elita II `ashen_sunkengrave` przeniesiona |
+| Kuźnia Lawy | 1,22 | 22 / 15 | 27,5 / 19,0 | Elita (golem) na dziedzińcu |
+| Martwa Oaza | 1,42 | 19 / 18 | 26,8 / 19,2 | Elita (hiena) za suchą niecką |
+| Obóz Orków | 1,36 | 21 / 14 | 24,7 / 19,0 | Elita (ork) przy wschodnich jurtach |
+| Zatoka Krabów | 1,46 | 16 / 15 | 33,0 / 18,1 | Elita (ropucha) na łasze piasku w płyciźnie |
+| Wrak Przemytników | 1,15 | 24 / 16 | 28,0 / 18,0 | Elita (bandyta) między rufą a klifem |
+
+- `ashen_bonepit` zostaje na swoim miejscu: przez dziedziniec kuźni idzie droga, a kryjówka musi stać 14 studów od niej.
+- Kuźnia orków stoi teraz po zachodniej stronie płaskowyżu; iglica (390, -430) przy turniach jest usunięta.
+- W Zatoce Krabów przejście z wąwozu na plac ma tylko 6 studów (było 4): zwężają je kopiec muszli i kłoda z modelu. W Grobowcach Pustyni między placem
+  a kryjówką jest 8 studów.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
