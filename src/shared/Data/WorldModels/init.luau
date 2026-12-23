@@ -183,6 +183,7 @@ local GEO: { [string]: Geo } = {
 	-- prepared: crow_field
 	world_crow_field_01 = require("@self/Models/world_crow_field_01") :: any,
 	-- prepared: old_oakwood
+	world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any,
 	-- prepared: rabbit_glade
 }
 
@@ -1387,6 +1388,30 @@ table.insert(PLACEMENTS, {
 })
 
 -- prepared: old_oakwood
+-- The Old Oakwood on the boars' wallow (site wallow), its gate south-east towards the forest path. Stands for the
+-- generator's wallow, a fallen tree, its rocks and the rooted earth in its outline.
+table.insert(PLACEMENTS, {
+	id = "old_oakwood",
+	model = "world_old_oakwood_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -205, z = -560 },
+	rot = 230,
+	ground = { samples = { { 0, -24 }, { -40, -40 }, { 40, -40 }, { -40, 30 }, { 40, 30 } }, sink = 0 },
+	pads = { { x = 0, y = 0, rIn = 70, rOut = 84, h = 0, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "BoarWallow" },
+	sites = { "wallow" },
+	camp = {
+		area = "meadows_oldforest",
+		kind = "boar",
+		plaza = { { 0, -24, 15 } },
+		gate = { 0, -44 },
+		door = { 0, -66 },
+	},
+})
 
 -- prepared: rabbit_glade
 

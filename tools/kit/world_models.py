@@ -4484,5 +4484,85 @@ prepared_model('world_crow_field_01', {
 })
 
 # prepared: old_oakwood
+# Szepczące Łąki, the Old Oakwood (meadows_oldforest, 6-11): the Grandfather Oak with the arch through its trunk and the
+# brackets up its flank to the owl's hole, the horseshoe of seven mossy knolls walked all along their tops (roots, earth
+# ridges, a log over the outflow), the boars' wallow with its brook, their den under the torn-up root plate, the
+# forester's forgotten woodpile. The origin is the glade's level, the way in at -Y.
+DAB_MATS = {'drewno_j': 'WoodPlanks', 'dziupla': 'Wood', 'prochno': 'Wood', 'kora_j': 'Wood', 'kora_z': 'Wood',
+            'korzen2': 'Wood', 'dzwonek': 'SmoothPlastic', 'dzwonek2': 'SmoothPlastic', 'huba': 'SmoothPlastic',
+            'huba2': 'SmoothPlastic', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'zloty': 'Grass', 'zloty2': 'Grass',
+            'miseczka': 'Wood', 'zoladz': 'SmoothPlastic', 'zoladz2': 'SmoothPlastic', 'sciolka': 'Ground',
+            'sciolka2': 'Ground', 'woda_b': 'Glass'}
+# debowy-las/build.py WAYS: the walked roots, earth ridges (the terrain's own) and logs: half width, points
+DAB_ROOTS = [(2.4, [(-14, -47.8, -0.8), (-17, -47, 0.3), (-26, -45, 4.0), (-33, -42, 7.2), (-41, -38, 9.4)]),
+             (2.5, [(-49, 15, 17.4), (-46, 24, 20.8), (-41, 33, 23.6), (-35, 41, 25.4)]),
+             (2.5, [(-26, 47, 25.4), (-17, 51, 28.6), (-8, 53, 30.6), (2, 53, 31.4)]),
+             (2.5, [(13, 52, 31.4), (22, 49, 28.0), (30, 45, 23.6), (38, 41, 20.4)]),
+             (2.2, [(57, 4.2, 11.5), (54.2, -34.6, 11.5)]),
+             (2.1, [(48.4, -40.5, 12.3), (46, -41, 11.3), (20, -47, 0.4)])]
+DAB_EARTH = [(3.4, [(-49, -29, 9.0), (-54, -14, 13.0), (-53, 2, 17.0)]),
+             (3.4, [(49, 32, 20.0), (56, 20, 15.0), (57, 7, 11.0)])]
+
+
+def dab_open(x, y, lo, hi):
+    """The arch through the Grandfather Oak and the den's hollow with its mouth (its curtain of rootlets let through)."""
+    c, s = math.cos(-0.35), math.sin(-0.35)
+    u, v = (x + 34.0) * c + (y + 11.0) * s, (y + 11.0) * c - (x + 34.0) * s
+    return lo < 5.0 and (abs(x + 2.0) < 4.6 and 2.0 < y < 40.0 or abs(v) < 3.6 and -7.0 < u < 9.0)
+
+
+def dab_collision(objs, spec):
+    """The knolls' cliffs, the great trunk with its roots and the den as they stand (solid_boxes: arch and hollow open),
+    the walked roots and logs, the climb up the right-hand root and the nine brackets, the trunks, the woodpile."""
+    grass = ray_trees(objs, ['dab_grunt_p', 'dab_grunt_t'])
+    climb = [(23.0, 27.0, 0.4), (20.0, 25.0, 3.2), (17.0, 23.6, 4.3), (14.0, 21.8, 5.9), (11.6, 20.6, 7.4)]
+    paths = tuple((p, h) for h, p in DAB_ROOTS + DAB_EARTH)
+    out = solid_boxes(objs, {'names': ['dab_klify_l', 'dab_klify_p', 'dab_klify_t'], 'step': 3.0, 'tol': 3.0, 'zmin': 1.6,
+                             'foot': 6.0, 'ground': grass, 'paths': paths})
+    out += solid_boxes(objs, {'names': ['dab_glazy'], 'step': 2.0, 'tol': 1.0, 'zmin': 1.2, 'ground': grass, 'paths': paths})
+    out += solid_boxes(objs, {'names': ['dab_dziadek'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.5, 'foot': 4.0, 'ground': grass,
+                              'keep_out': dab_open})
+    out += solid_boxes(objs, {'names': ['dab_korzenie'], 'step': 2.0, 'tol': 1.5, 'zmin': 1.2, 'foot': 4.0, 'ground': grass,
+                              'keep_out': dab_open, 'paths': ((climb, 1.6),)})
+    out += solid_boxes(objs, {'names': ['dab_nora'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.5, 'foot': 3.0, 'ground': grass,
+                              'keep_out': dab_open})
+    for half, points in DAB_ROOTS + DAB_EARTH:
+        out += walk_path(points, half)
+    out += walk_path(climb, 1.6)
+    # the knolls' flat tops (KN: a terrain voxel rounds their edges off)
+    out += [cyl((x, y), r, (h - 3.0, h)) for x, y, r, h in (
+        (-47, -37, 9.3, 9.0), (-51, 9, 9.8, 17.0), (-33, 46, 9.8, 25.0), (7, 53, 9.3, 31.0), (43, 39, 10.3, 20.0),
+        (52, -40, 9.3, 11.0), (57, 5, 5.3, 11.0))]
+    for _, (x0, x1, y0, y1), lo, hi in ray_trees(objs, ['dab_huby']):
+        if max(x1 - x0, y1 - y0) > 3.7 and hi - lo > 0.5:  # the nine big brackets (their light rims are flat)
+            out.append(cyl((round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)), round(min(x1 - x0, y1 - y0) / 2 + 0.2, 1),
+                           (round(hi - 0.9, 1), round(hi, 1))))
+    out += [cyl((x, y), 2.3, (z - 1.0, z + h)) for x, y, z, h in (
+        (-51.7, -40.7, 9.0, 16.0), (-56.6, 11.2, 17.0, 17.0), (-36.4, 51.6, 25.0, 16.0), (8.4, 58.9, 31.0, 16.0),
+        (49.1, 44.5, 20.0, 18.0), (55.5, -44.0, 11.0, 15.0))]
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((19.0, -36.0, 1.6, 8.7), (-18.5, -37.5, 1.5, 6.9),
+                                                         (24.0, 12.0, 1.6, 7.8), (-22.0, -1.5, 1.4, 6.0))]
+    out += solid_boxes(objs, {'names': ['dab_drwal'], 'step': 1.5, 'tol': 1.0, 'zmin': 1.2, 'ground': grass})
+    # clefts between the cliff blocks nobody would climb out of
+    out += [box(x, y, (z - 12.0, z)) for x, y, z in (
+        ((29.0, 33.0), (46.4, 51.0), 19.0), ((-14.6, -11.4), (45.5, 48.6), 13.0), ((-21.6, -17.6), (53.6, 57.6), 14.0),
+        ((-42.5, -40.4), (33.6, 38.4), 22.6), ((-12.6, -9.6), (41.6, 45.0), 9.5),
+        ((30.4, 33.8), (33.2, 35.8), 17.6), ((15.4, 18.6), (54.4, 57.0), 28.0))]
+    # the den's trunk running back on to the second oak's knoll
+    c, s = math.cos(-0.35), math.sin(-0.35)
+    out += walk_path([(-34 - 2 * c, -11 - 2 * s, 11.4), (-33 - 23 * c, -10 - 23 * s, 13.2)], 2.3, thick=3.0)
+    return out
+
+
+prepared_model('world_old_oakwood_01', {
+    'art': 'debowy-las/v01.glb', 'source': 'swiat.debowy-las v01', 'prefix': 'dab',
+    'drop': ['world_old_oakwood_01__ref'],
+    'mats': dict(R13_MATS, **DAB_MATS),
+    'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4},
+    'transparent': {'dab_woda': 0.25, 'dab_woda_b': 0.1, 'dab_piana': 0.2},
+    'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien'],
+    'lights': [light((17.2, -59.6, 1.7), 16, 1.2, '#FF9E4D')],
+    'collide_fn': dab_collision,
+})
 
 # prepared: rabbit_glade

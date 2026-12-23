@@ -68,6 +68,7 @@ local flats: { Flat } = {
 	site("toadHall", 64, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
 	-- prepared: crow_field
 	-- prepared: old_oakwood
+	site("wallow", 66, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
 	-- prepared: rabbit_glade
 }
 for _, s in assert(Areas.npcSpots, "meadows npc spots") do

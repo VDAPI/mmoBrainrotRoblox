@@ -152,6 +152,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: crow_field
 		{ x = SITES.crowOak.x, z = SITES.crowOak.z, r = 92 },
 		-- prepared: old_oakwood
+		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 86 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
 		-- prepared: rabbit_glade
 	}
 	for _, s in NPC_SPOTS do
@@ -265,6 +266,8 @@ local data: Types.MapAreas = {
 		-- to the Goblin Warren
 		{ points = { 600, -470, 520, -560, 450, -640, 425, -712 }, width = 10, material = "Ground" },
 		-- prepared: old_oakwood
+		-- off the forest path to the Old Oakwood's gate (Data/WorldModels old_oakwood)
+		{ points = { -28, -363, -62, -420, -100, -475, -133, -502 }, width = 8, material = "Ground" },
 		-- prepared: rabbit_glade
 		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
 		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },

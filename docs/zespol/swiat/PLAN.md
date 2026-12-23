@@ -527,5 +527,10 @@ dębem zamiast krążyć po polu (dzięki temu udział dzików i bandytów, a z 
 pozostałe pola bez zmian.
 
 <!-- prepared: old_oakwood -->
+**Dębowy Las** (`world_old_oakwood_01`, (−205, −560), rot 230, na kąpielisku dzików `wallow` w Starym Lesie). Zastępuje
+`BoarWallow`; nowa dróżka od leśnej ścieżki do bramy. Łuk w pniu Dziadka Dębu i nora są otwarte, całą podkowę skałek da
+się obejść górą, po hubach wskakuje się pod dziuplę sowy. Wataha dzików łowiska mieszka na polanie zamiast krążyć po
+lesie (kontrakty bez zmian). Sągi drwala z zadania leżą poza modelem. Do sprawdzenia w grze: skoki po hubach, wodospad
+modelu jest nieruchomy.
 
 <!-- prepared: rabbit_glade -->
