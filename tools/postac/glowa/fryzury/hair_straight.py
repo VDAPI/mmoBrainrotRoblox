@@ -1,10 +1,12 @@
 """hair_straight: long, sleek, straight hair: a high bare forehead, a centre parting, both sides tucked behind the ears, a
-calm wide fall of a few big flat locks to the middle of the back that ends in sharp points of different lengths.
+calm wide fall of a few big flat locks to the middle of the back that ends in short broad points of different lengths. The
+hairline comes down over the temples to the ears' tops and is broken by loose strands; one slim strand a side comes from
+behind the ear to the collarbone.
 
 One smooth sheet carries everything. q runs across it: -1 / +1 = the edge that goes from the front of the parting along the
 hairline and behind the left / right ear, 0 = from the crown down the middle of the back. v runs down it: 0 = the parting,
 0.4 = the ears' level, 1 = past the ends. A lock is a strip of the sheet with a little height, so all locks lie on one calm
-surface whatever they do, and nothing hangs in front of the shoulders."""
+surface whatever they do. The loose strands (`wisp`, `front`) are laid by hand over it."""
 import math
 
 import numpy as np
@@ -13,14 +15,17 @@ import wlosy as w
 from wlosy import V, smooth, unit
 
 from fryzury.hair_long import spline
+from fryzury.hair_short import guide as over_head
+from fryzury.hair_short import strand
+from fryzury.hair_slicked import bends, tress
 
-LINE = w.Hairline({0: 0.392, 18: 0.402, 40: 0.345, 58: 0.262, 74: 0.212, 92: 0.190, 104: 0.100, 114: -0.020, 126: -0.17,
+LINE = w.Hairline({0: 0.392, 18: 0.402, 40: 0.330, 56: 0.215, 70: 0.140, 92: 0.120, 104: 0.060, 114: -0.030, 126: -0.17,
                    150: -0.31, 180: -0.34})
 # directions (azimuth, elevation) over the skull between the parting and the ears' level, for q = 0, 0.5, 1
-HEAD_KEYS = (((180, 60), (72, 66), (26, 41)), ((180, 42), (112, 47), (58, 27)), ((180, 23), (133, 27), (93, 18.5)),
+HEAD_KEYS = (((180, 60), (72, 66), (26, 41)), ((180, 42), (112, 47), (56, 22)), ((180, 23), (133, 27), (92, 15.5)),
              ((180, 2), (147, 2), (117, 0)))
 # the fall: z, half width, depth at the middle, how much nearer the sheet's edge is (share of the depth)
-FALL = ((-0.25, 0.490, 0.555, 0.44), (-0.50, 0.480, 0.570, 0.34), (-0.80, 0.520, 0.590, 0.26), (-1.10, 0.535, 0.605, 0.24),
+FALL = ((-0.25, 0.515, 0.565, 0.44), (-0.50, 0.500, 0.570, 0.34), (-0.80, 0.520, 0.590, 0.26), (-1.10, 0.535, 0.605, 0.24),
         (-1.40, 0.500, 0.605, 0.24), (-1.75, 0.430, 0.590, 0.24))
 NQ, NV = 57, 61
 LIFT = 0.037
@@ -64,7 +69,7 @@ def guide(q):
                 if s >= lim:
                     break
                 P[j] = P[j] + unit(g) * (lim - s)
-        for _ in range(4):
+        for _ in range(10):
             P[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
     return P
 
@@ -75,6 +80,11 @@ class Sheet:
         self.P = np.concatenate([half[:0:-1] * V(-1, 1, 1), half])
         for _ in range(2):
             self.P[1:-1] = 0.25 * self.P[:-2] + 0.5 * self.P[1:-1] + 0.25 * self.P[2:]
+        a, b = int(0.10 * NV), int(0.62 * NV)  # rounds the outline where the skull turns into the fall
+        k = np.sin(np.pi * np.linspace(0, 1, b - a))[None, :, None] ** 0.5
+        for _ in range(30):
+            M = 0.5 * (self.P[:, a - 1:b - 1] + self.P[:, a + 1:b + 1])
+            self.P[:, a:b] += 0.5 * k * (M - self.P[:, a:b])
         n = np.cross(np.gradient(self.P, axis=1), np.gradient(self.P, axis=0))
         out = self.P - V(0, 0, 0) * 1.0
         out = out * np.where(out[..., 2:] < 0, V(1, 1, 0), V(1, 1, 1))
@@ -106,20 +116,24 @@ def put(k, role, v, uv, faces, out):
     k.add(role, v, w.vertex_normals(v, faces), uv, faces)
 
 
-def lock(k, S, q, half, v0, v1, height, base=0.0, role="hair", n=15, cols=6, drift=0.0, end=0.0, root=0.85, belly=0.66,
-         tip=0.03, ridge=0.0, under=True):
+def lock(k, S, q, half, v0, v1, height, base=0.0, role="hair", n=15, cols=6, drift=0.0, end=0.0, root=0.85, belly=0.74,
+         tip=0.12, ridge=0.0, under=True):
     """A strip of the sheet round q, `half` its half width (in q), from v0 to v1: `height` over `base`; `drift` = a slow
     lean all the way, `end` = where its point goes aside; `ridge` moves its crest."""
-    t = np.concatenate([[0, 0.018, 0.052], np.linspace(0.16, 1, n - 3) ** 1.25])  # the root rises at once: a narrow parting
+    # the root rises at once (a narrow parting); then rows close together over the skull, sparse down the straight fall
+    x = np.linspace(0, 1, n - 2)[1:]
+    t = np.concatenate([[0, 0.018, 0.052], np.interp(x, [0, 0.52, 0.80, 1], [0.052, 0.40, 0.80, 1])])
     v = v0 + (v1 - v0) * t
     wd = np.where(t < belly, root + (1 - root) * smooth(t / belly),
-                  tip + (1 - tip) * (1 - np.clip((t - belly) / (1 - belly), 0, 1) ** 2.0)) * half
+                  tip + (1 - tip) * (1 - np.clip((t - belly) / (1 - belly), 0, 1) ** 2.4)) * half
     qc = q + drift * (t - 0.4) + end * smooth((t - belly) / (1 - belly))
     c = np.linspace(-1, 1, cols)
     e = np.clip(1 - np.abs(c) ** 2.6, 0, 1) ** 0.7 * (1 + ridge * c)
     e[0] = e[-1] = -0.95 if base > 0.04 else -0.30  # upper locks sink their edges into the ones below
-    grow = np.interp(t, [0, 0.018, 0.052, 0.12], [0, 0.30, 0.70, 1]) * (1 if v0 < 0.1 else smooth(t / 0.25))
-    sink = 0.030 + (0.055 if abs(q) < 0.15 and v0 < 0.1 else 0)  # the crown's middle dives under its neighbours
+    grow = np.interp(t, [0, 0.018, 0.052, 0.12], [0, 0.30, 0.70, 1])
+    if v0 >= 0.1 or base > 0.04:  # the upper ones rise slowly: no steps along the parting
+        grow = grow * smooth(0.25 * (v0 < 0.1) + t / 0.25)
+    sink = 0.030 + (0.030 if abs(q) < 0.15 and v0 < 0.1 else 0)  # the crown's middle dives under its neighbours
     H = -sink * np.interp(t, [0, 0.018, 0.10], [1, 0.45 if sink > 0.03 else 0, 0])[:, None] + base * grow[:, None] + height * grow[:, None] * e[None] * np.sqrt(wd / half)[:, None]
     Q = S(qc[:, None] + wd[:, None] * c[None], v[:, None], H)
     apex = S(qc[-1], v1 + 0.012, base)
@@ -148,7 +162,7 @@ def lining(k, S):
     """The dark mass under the locks from the ears down, its hem in points hidden under theirs."""
     qs = np.linspace(-1.0, 1.0, 17)
     rows = np.linspace(0, 1, 6)
-    hem = 0.735 - 0.09 * qs ** 2 + 0.018 * (-1.0) ** np.arange(17)
+    hem = 0.800 - 0.10 * qs ** 2 + 0.018 * (-1.0) ** np.arange(17)
     v = 0.34 + (hem[:, None] - 0.34) * rows[None]
     P = S(qs[:, None], v, -0.022 + 0.026 * (np.abs(qs[:, None]) > 0.99)).reshape(-1, 3)  # its edges close on the locks
     N = (S(qs[:, None], v, 1.0) - S(qs[:, None], v, 0.0)).reshape(-1, 3)
@@ -159,9 +173,23 @@ def lining(k, S):
     put(k, "hairdark", P - N * 0.010, uv, f, -N)
 
 
+def wisp(k, s, pts, width, thick=0.022, role="hair", n=7, **kw):
+    """A loose strand on the skull through (azimuth, elevation, lift) points."""
+    strand(k, over_head([(s * a, e, h) for a, e, h in pts], n), width, thick, role, **{"tip": 0.02, "prof": 3, **kw})
+
+
+def front(k, s, pts, width, thick, n=12, **kw):
+    """A slim strand from behind the ear, under its lobe and along the jaw to the collarbone. It runs inside x 0.42 below
+    z -0.6: there an open high collar (the mage's) has its gap."""
+    P = spline([V(s * x, y, z) for x, y, z in pts], 40)
+    for _ in range(14):
+        P[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
+    tress(k, bends(P, n), width, thick, **{"tip": 0.03, "arch": 0.3, **kw})
+
+
 def build(seed=5):
     k = w.Kit(seed)
-    k.cap(LINE, top=0.034, band=0.16, nt=32, ns=8, role="hairdark")
+    k.cap(LINE, top=0.020, band=0.16, nt=32, ns=8, role="hairdark")
     S = Sheet()
     lining(k, S)
     # the big flat locks: q, half width, v of the end, base, drift, end
@@ -169,19 +197,35 @@ def build(seed=5):
             (0.70, 0.190, 0.80, 0.000, 0.02, 0.05, 0.2, "hair"), (-0.70, 0.195, 0.84, 0.000, -0.02, -0.03, -0.2, "hair"),
             (0.02, 0.180, 0.965, 0.000, 0.00, 0.03, 0.1, "hair"),
             (0.355, 0.200, 0.90, 0.026, 0.03, -0.05, -0.2, "hair"), (-0.345, 0.205, 0.93, 0.026, -0.03, 0.05, 0.2, "hair")):
-        lock(k, S, q, hf, 0.0, v1, 0.055, b, role, drift=dr, end=en, ridge=rg, cols=7, n=16, belly=0.50)
+        lock(k, S, q, hf, 0.0, v1, 0.055, b, role, drift=dr, end=en, ridge=rg, cols=8, n=19, belly=0.74)
     # the edges: from the front of the parting along the hairline, round behind the ear
     for s in (1, -1):
         lock(k, S, s * 0.915, 0.115, 0.0, 0.74 if s > 0 else 0.70, 0.050, 0.004, "hair", drift=0.0, end=-0.10 * s, ridge=0.2 * s,
-             root=0.7, n=18)
+             root=0.7, n=20)
     # middle ones over the seams
     for q, hf, v0, v1, dr, en, role in (
             (0.245, 0.075, 0.00, 0.86, 0.05, 0.02, "hairlight"), (-0.10, 0.090, 0.07, 0.86, -0.05, -0.02, "hair"),
             (0.60, 0.085, 0.00, 0.755, 0.05, 0.04, "hair"), (-0.46, 0.070, 0.00, 0.865, -0.02, -0.04, "hairlight"),
             (0.80, 0.060, 0.00, 0.69, 0.0, -0.03, "hairlight"), (-0.81, 0.070, 0.00, 0.76, 0.0, 0.02, "hair")):
-        lock(k, S, q, hf, v0, v1, 0.035, 0.054, role, drift=dr, end=en, cols=5, n=13, root=0.4)
+        lock(k, S, q, hf, v0, v1, 0.035, 0.054, role, drift=dr, end=en, cols=5, n=15, root=0.4)
     # a few thin strands at the ends
     for q, v0, v1, en in ((0.27, 0.55, 0.955, 0.04), (-0.22, 0.55, 0.985, -0.03), (-0.47, 0.50, 0.90, 0.02),
                           (0.64, 0.50, 0.87, 0.06), (-0.86, 0.45, 0.80, -0.03)):
-        lock(k, S, q, 0.030, v0, v1, 0.018, 0.020, "hair", end=en, cols=3, n=8, root=0.2, belly=0.4)
+        lock(k, S, q, 0.030, v0, v1, 0.018, 0.020, "hair", end=en, cols=3, n=8, root=0.2, belly=0.5)
+    # the temples: down before the ear, never over it
+    for s in (1, -1):
+        wisp(k, s, [(46, 32, 0.00), (62, 23, 0.030), (74, 11, 0.022), (79, -3, 0.004)], 0.13, 0.028, prof=5, root=0.5)
+        wisp(k, s, [(30, 39, 0.00), (50, 28, 0.034), (68, 19, 0.034), (84, 14, 0.02)], 0.10, 0.026, n=8, root=0.5)
+    # loose strands over the forehead, no two alike
+    wisp(k, 1, [(7, 49, 0.03), (14, 42, 0.056), (27, 32, 0.028), (38, 18, 0.008)], 0.085, n=10)
+    wisp(k, -1, [(5, 50, 0.03), (10, 43, 0.054), (18, 35, 0.026), (24, 27, 0.008)], 0.060, n=8)
+    wisp(k, -1, [(20, 45, 0.03), (32, 36, 0.050), (43, 25, 0.024), (51, 11, 0.008)], 0.080, n=9)
+    # before the shoulders
+    for s in (1, -1):
+        d = 0.0 if s > 0 else 0.10
+        front(k, s, [(0.49, -0.20, 0.04), (0.525, -0.12, -0.18), (0.525, 0.02, -0.36), (0.445, 0.24, -0.515),
+                     (0.330, 0.435, -0.70), (0.285, 0.500, -0.92), (0.28, 0.495, -1.18 + d)], 0.18, 0.034, n=13, root=0.5, belly=0.55,
+              ridge=0.4 * s)
+        front(k, s, [(0.50, -0.20, -0.04), (0.545, -0.08, -0.24), (0.540, 0.08, -0.39), (0.455, 0.29, -0.53),
+                     (0.360, 0.455, -0.70), (0.325, 0.515, -0.94 + d)], 0.09, 0.024, n=10, prof=3, root=0.5, belly=0.5)
     return k

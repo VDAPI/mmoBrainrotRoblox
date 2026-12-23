@@ -43,9 +43,23 @@ def fall(head, down, n, gap=0.07):
             if d >= gap:
                 break
             P[i] = P[i] + unit(g) * (gap - d)
-    for _ in range(8):
-        P[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
-    return spline(P[::2], n)
+    free = smooth((0.05 - P[1:-1, 2:]) / 0.15)  # off the head: long soft waves; on it the path keeps its lift
+    for i in range(44):
+        Q = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
+        P[1:-1] += (Q - P[1:-1]) * (1 if i < 8 else free)
+    return bends(P, n)
+
+
+def bends(P, n, k=0.16):
+    """n points along P, closer together where it turns."""
+    d = np.diff(P, axis=0)
+    step = np.linalg.norm(d, axis=-1)
+    T = unit(d)
+    turn = np.concatenate([[0], np.linalg.norm(np.diff(T, axis=0), axis=-1)])
+    turn = np.convolve(np.pad(turn, 4, mode="edge"), np.ones(9) / 9, "valid")
+    L = np.concatenate([[0], np.cumsum(step + k * turn)])
+    s = np.linspace(0, L[-1], n)
+    return np.stack([np.interp(s, L, P[:, i]) for i in range(3)], -1)
 
 
 def ply(k, P, U, width, thick, v, role, prof=5):
@@ -87,9 +101,10 @@ def curtain(k):
     G = []
     for i, az in enumerate(azs):
         hem = -1.00 + 0.05 * math.cos(i * 2.5) - 0.14 * math.cos(math.radians(az)) ** 2 + 0.04
+        hem += 0.20 * (i in (0, 10))
         col = []
         for z in 0.05 + (hem - 0.05) * rows:
-            p = outline(az, z, -0.045 + 0.030 * (i in (0, 10)))
+            p = outline(az, z, -0.045 + 0.040 * (i in (0, 10)))
             for _ in range(4 if z < -0.2 else 0):
                 d, g = w.GRID.at(w.GRID.solid, p)
                 if d >= 0.05:
@@ -133,48 +148,54 @@ SOFT = dict(tip=0.16, sharp=2.0, belly=0.60)
 
 def build(seed=5):
     k = w.Kit(seed)
-    k.cap(LINE, top=0.045, band=0.24, nt=26, ns=7, role="hairdark")
+    k.cap(LINE, top=0.045, band=0.24, nt=26, ns=6, role="hairdark")
     curtain(k)
 
     def lay(head, down, width, thick, n=13, role="hair", under=False, **kw):
         P = fall(head, down, n) if down else guide(head, n)
         tress(k, P, width, thick, role, under=under, **kw)
 
+    def under_crown(az):
+        """The crown braid's elevation: loose hair starts under it, else its blunt dark roots show above."""
+        return float(np.interp(min(az, 360 - az), [c[0] for c in CROWN], [c[1] for c in CROWN]))
+
     # the loose hair, the under layer: out from under the crown braid down to the shoulder blades
     for a0, a1, a2, hem, wd, role in (
             (110, 118, 121, -1.02, 0.32, "hair"), (136, 140, 144, -1.20, 0.38, "hair"),
             (222, 219, 214, -1.26, 0.38, "hair"), (250, 241, 237, -0.98, 0.32, "hair")):
-        lay([(a0, 34, 0.02), (a1, 20, 0.035), (a1, 4, 0.035)],
+        e = under_crown(a0)
+        lay([(a0, e, 0.02), (a1, min(20, e - 9), 0.035), (a1, 2, 0.035)],
             [(a1 + 2, -0.16, -0.015), (a1 - 2, -0.40, 0), (a1 + 3, -0.66, 0), (a2 - 3, -0.90, 0.01), (a2 + 4, hem, 0.01)],
-            wd, 0.055, 12, role, ridge=k.rand(-0.4, 0.4), **SOFT)
+            wd, 0.055, 10, role, ridge=k.rand(-0.4, 0.4), **SOFT)
     lay([(180, 0, 0.03), (180, -10, 0.03)], [(180, -0.45, 0), (178, -0.80, 0), (179, -1.40, 0)], 0.40, 0.05, 7, "hairdark", **SOFT)
     # over it, big S locks, ends at different heights; the two beside the heavy braid are dark, so it stands out
     for a0, a1, a2, a3, hem, wd, role in (
-            (116, 125, 137, 123, -1.18, 0.31, "hair"), (142, 156, 146, 160, -1.40, 0.35, "hairdark"),
-            (218, 205, 216, 200, -1.31, 0.35, "hairdark"), (240, 235, 222, 236, -1.13, 0.31, "hair")):
-        lay([(a0, 32, 0.03), (a1, 18, 0.060), (a1, 2, 0.065)],
+            (116, 125, 133, 125, -1.18, 0.31, "hair"), (142, 154, 148, 157, -1.40, 0.35, "hairdark"),
+            (218, 206, 213, 203, -1.31, 0.35, "hairdark"), (240, 235, 226, 234, -1.13, 0.31, "hair")):
+        e = under_crown(a0)
+        lay([(a0, e, 0.03), (a1, min(18, e - 9), 0.060), (a1, 0, 0.065)],
             [(a1, -0.16, 0.025), ((a1 + a2) / 2, -0.38, 0.045), (a2, -0.62, 0.025), ((a2 + a3) / 2, -0.88, 0.060),
-             (a3, hem, 0.030)], wd, 0.070, 15, role, ridge=k.rand(-0.4, 0.4), **SOFT)
+             (a3, hem, 0.030)], wd, 0.070, 16, role, ridge=k.rand(-0.4, 0.4), **SOFT)
     # middle ones in the valleys, with the big ones
     for a0, a1, a2, a3, hem, wd, role in (
-            (132, 141, 148, 137, -1.08, 0.17, "hairlight"), (229, 222, 213, 224, -0.98, 0.16, "hairlight")):
-        lay([(a0, 30, 0.04), (a1, 14, 0.088)],
+            (132, 140, 142, 138, -1.08, 0.17, "hairlight"), (229, 222, 219, 222, -0.98, 0.16, "hairlight")):
+        lay([(a0, under_crown(a0), 0.04), (a1, 12, 0.088)],
             [(a1, -0.14, 0.060), ((a1 + a2) / 2, -0.36, 0.088), (a2, -0.62, 0.090), ((a2 + a3) / 2, -0.84, 0.115), (a3, hem, 0.115)],
-            wd, 0.038, 12, role, prof=4, root=0.2, tip=0.08)
+            wd, 0.038, 16, role, prof=4, root=0.2, tip=0.08)
 
     # the top: from the parting back and down, under the crown braid
     for s in (1, -1):
         def top(pts, *a, **kw):
             lay([(s * x, y, z) for x, y, z in pts], [], *a, **kw)
-        full = dict(root=0.55, tip=0.60, belly=0.5)
-        top([(3, 41, -0.012), (24, 47, 0.045), (62, 49, 0.055), (104, 36, 0.040)], 0.24, 0.050, 9, ridge=0.4 * s, **full)
-        top([(5, 52, 0.000), (40, 60, 0.058), (92, 57, 0.062), (129, 27, 0.036)], 0.27, 0.055, 9, ridge=0.4 * s, **full)
-        top([(8, 66, 0.000), (62, 74, 0.060), (128, 60, 0.064), (151, 17, 0.036)], 0.29, 0.055, 9, ridge=0.4 * s,
+        full = dict(root=0.55, tip=0.35, belly=0.6, sharp=3.0)
+        top([(3, 41, -0.012), (24, 47, 0.045), (62, 49, 0.055), (104, 36, 0.040), (111, 28, 0.012)], 0.24, 0.050, 10, ridge=0.4 * s, **full)
+        top([(5, 52, 0.000), (40, 60, 0.058), (92, 57, 0.062), (129, 31, 0.044), (137, 19, 0.014)], 0.31, 0.055, 10, ridge=0.4 * s, **full)
+        top([(8, 66, 0.000), (62, 74, 0.060), (128, 60, 0.064), (145, 25, 0.046), (150, 10, 0.014)], 0.33, 0.055, 10, ridge=0.4 * s,
             role="hairlight" if s < 0 else "hair", **full)
-        top([(20, 82, 0.000), (120, 79, 0.055), (164, 55, 0.066), (171, 9, 0.040)], 0.30, 0.055, 9, ridge=0.4 * s, **full)
+        top([(20, 82, 0.000), (120, 79, 0.055), (164, 55, 0.066), (170, 13, 0.042), (172, 1, 0.012)], 0.30, 0.055, 10, ridge=0.4 * s, **full)
         # under the braid, over the ear, tucked behind it
-        lay([(s * 50, 29, -0.012), (s * 74, 24, 0.024), (s * 98, 19, 0.034), (s * 113, 4, 0.062)],
-            [(s * 119, -0.16, 0.010), (s * 117, -0.40, -0.005), (s * 121, -0.66, -0.030), (s * (115 if s > 0 else 119), -0.92, -0.045)],
+        lay([(s * 50, 29, -0.012), (s * 74, 24, 0.024), (s * 96, 18, 0.034), (s * 108, 4, 0.050)],
+            [(s * 112, -0.16, -0.010), (s * 114, -0.40, -0.010), (s * 121, -0.66, -0.030), (s * (115 if s > 0 else 119), -0.92, -0.045)],
             0.26, 0.050, 14, under=True, ridge=0.3 * s, root=0.5, **SOFT)
     # the hairline from the parting to the temple
     for s in (1, -1):
@@ -196,15 +217,15 @@ def build(seed=5):
 
     # the heavy braid: out of the ring, down the middle over the loose hair
     keys = [V(0, -0.590, 0.070), V(0, -0.660, -0.03), V(0.008, -0.660, -0.20), V(0.018, -0.640, -0.44),
-            V(0.006, -0.640, -0.72), V(-0.016, -0.660, -1.02), V(-0.02, -0.605, -1.42)]
-    n = 30
+            V(0.006, -0.640, -0.72), V(-0.016, -0.665, -1.00), V(-0.02, -0.655, -1.27)]
+    n = 28
     C = spline(keys, n)
     t = np.linspace(0, 1, n)
     wd = 0.38 * (1 - 0.40 * smooth((t - 0.3) / 0.7)) * (1 - 0.48 * np.exp(-((t - 0.065) / 0.055) ** 2)) \
         * (1 - 0.35 * np.exp(-((t - 1) / 0.05) ** 2))
-    braid(k, C, np.broadcast_to(V(0, -1, 0.05), C.shape), wd, 3.3, ("hairlight",) * 3, prof=5, phase=0.5)
+    braid(k, C, np.broadcast_to(V(0, -1, 0.05), C.shape), wd, 3.05, ("hairlight",) * 3, prof=5, phase=0.5)
     T = unit(C[-1] - C[-3])
-    k.lock(C[-1] + T * np.linspace(-0.04, 0.26, 6)[:, None], 0.20, 0.085, tip=0.10, root=0.45, belly=0.45, role="hairlight",
+    k.lock(C[-1] + T * np.linspace(-0.04, 0.18, 6)[:, None], 0.20, 0.085, tip=0.10, root=0.45, belly=0.45, role="hairlight",
            flat=0.9)
     cuff(k, C[-1] + T * 0.01, T, 0.082, 0.085, "gold", 10)
     c, ax = V(0, -0.630, -0.032), unit(V(0, -0.12, -1))

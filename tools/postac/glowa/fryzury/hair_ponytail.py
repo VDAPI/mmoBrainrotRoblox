@@ -1,13 +1,16 @@
-"""hair_ponytail: combed hard back into a leather tie high at the back, a thick tail over the shoulder blades, a loose
-wisp at each temple.
+"""hair_ponytail ("Kucyk"): a high ponytail. Everything is drawn up into a leather tie that stands off the back of the
+crown on a short neck of hair; the tail leaves it upward, arcs over and falls between the shoulder blades in an S. A few
+short hairs over the forehead, a lock before each ear.
 
-The scalp is built round the tie, not round the crown: polar coordinates (phi, q) with the pole at the tie, so the shell's
-strands and every lock on it run from the hairline into the knot by themselves."""
+The big locks run the short way from the hairline to the tie (`draw`); the tail is a bundle round one middle line.
+`shell` and `sweep` (polar coordinates round a pole at the back) are blocks for other hairstyles."""
 import math
 
 import numpy as np
 
 import wlosy as w
+from fryzury.hair_long import spline
+from fryzury.hair_short import guide, strand
 from wlosy import V, smooth, unit
 
 EL = 43.0  # the tie's height on the back of the head (degrees)
@@ -107,87 +110,115 @@ def sweep(k, phi, width, height, start=1.0, end=0.004, drift=0.0, role="hair", n
     put(k, role, P, uv, faces)
 
 
-# the tail's middle line, from inside the tie to the ends
-TAIL = np.array([(0, -0.490, 0.440), (0, -0.540, 0.470), (0.002, -0.580, 0.450), (0.006, -0.592, 0.380),
-                 (0.012, -0.604, 0.280), (0.022, -0.622, 0.110), (0.040, -0.765, -0.110), (0.052, -0.815, -0.360),
-                 (0.044, -0.785, -0.620), (0.018, -0.715, -0.870), (-0.016, -0.680, -1.100), (-0.045, -0.715, -1.300)])
+# ---------------------------------------------------------------------------------------------------------------------
+# hair_ponytail itself: the tie stands off the head on a neck of hair, higher than the scalp's pole above
+
+KNOT = 49.0  # the tie's elevation on the back of the head (degrees)
+OUT = unit(V(0, -0.86, 0.50))  # where the neck of hair points
+FOOT = w.on_head(180, KNOT)
+CAP = w.Hairline({0: 0.385, 13: 0.400, 30: 0.395, 43: 0.330, 56: 0.215, 68: 0.090, 76: 0.020, 84: 0.080, 96: 0.150,
+                  110: 0.080, 124: -0.120, 150: -0.300, 180: -0.335})
+# the tail's middle line: out of the head, through the tie, over in an arc and down the back in an S
+TAIL = np.array([FOOT - OUT * 0.04, FOOT + OUT * 0.045, FOOT + OUT * 0.120, (0.006, -0.568, 0.500), (0.014, -0.586, 0.420),
+                 (0.026, -0.574, 0.300), (0.042, -0.579, 0.150), (0.052, -0.640, -0.020), (0.040, -0.755, -0.250),
+                 (-0.008, -0.815, -0.500), (-0.045, -0.770, -0.760), (-0.030, -0.715, -1.000), (0.030, -0.760, -1.230)])
+CURVE = spline(TAIL, 240)
+TIE = 0.058  # where on it (0..1) the tie sits
 
 
-def curve(pts, t):
-    """Catmull-Rom by length."""
-    p = np.vstack([2 * pts[0] - pts[1], pts, 2 * pts[-1] - pts[-2]])
-    s = np.linspace(0, len(pts) - 1, 241)
-    i = np.minimum(s.astype(int), len(pts) - 2)
-    u = (s - i)[:, None]
-    a, b, c, d = p[i], p[i + 1], p[i + 2], p[i + 3]
-    q = 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (3 * b - a - 3 * c + d) * u ** 3)
-    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
-    return np.stack([np.interp(np.asarray(t) * L[-1], L, q[:, j]) for j in range(3)], -1)
+def tail(t):
+    t = np.clip(np.asarray(t, float), 0, 1) * 239
+    return np.stack([np.interp(t, np.arange(240), CURVE[:, i]) for i in range(3)], -1)
 
 
-def tail_lock(k, x, y, width, th, stop=1.0, fork=0.0, role="hair", n=12, begin=0.0, tip=0.10, belly=0.42, swing=0.0):
-    """One lock of the tail: `x`, `y` its place across (side, outward), `fork` how far its end leaves sideways."""
-    t = np.linspace(begin, stop, n)
-    C = curve(TAIL, t)
-    T = unit(curve(TAIL, np.minimum(t + 0.01, 1)) - curve(TAIL, np.maximum(t - 0.01, 0)))
-    O = unit(np.cross(np.broadcast_to(V(1, 0, 0), T.shape), T))
-    O = O * np.sign(np.sum(O * (V(0, -1, 0.5)), -1, keepdims=True))
-    s = np.cross(T, O)
-    s = s * np.sign(s[:, :1])
-    open_ = 0.38 + 0.80 * smooth((t - 0.110) / 0.24) - 0.65 * smooth((t - 0.55) / 0.45)
-    flat = np.interp(t, [0, 0.08, 0.16, 0.27, 0.44, 0.75, 1], [1, 1, 0.45, 0.45, 1.9, 2.0, 1.0])
-    if y < 0:
-        flat = np.maximum(flat, 1.0)  # the inner locks fill the neck under the tie
-    side = x * open_ + fork * smooth((t - 0.62) / 0.38) ** 1.3 + swing * np.sin((t - 0.22) * 6.6) * smooth((t - 0.15) / 0.3)
-    P = C + s * side[:, None] + O * (y * flat)[:, None]
-    k.lock(P, width, th, tip=tip, root=0.55, belly=belly, role=role, up=unit(O + s * (x * 2.6)), flat=0.55,
-           v=(0.80, 0.03))
+def tail_lock(k, a, width, thick, stop, role="hair", begin=0.0, r=1.0, fan=0.0, sway=0.0, ph=0.0, n=13, turn=0.0, over=0.0, **kw):
+    """A lock of the tail at the angle `a` round it (0 = +X, 90 = its outer side), `r` = how far out; `fan` moves its end
+    aside, `sway` is its own wave, `turn` = how far (deg) it winds round the tail, `over` = studs over its neighbours."""
+    s = np.linspace(0, 1, n)
+    t = begin + (stop - begin) * (0.62 * s + 0.38 * s ** 2)  # more cuts in the arc by the tie
+    T = unit(tail(t + 0.015) - tail(t - 0.015))
+    O = unit(np.cross(T, V(1, 0, 0)))  # the arc's outer side: up at the tie, off the back further down
+    S = np.cross(O, T)
+    S = S * np.sign(S[:, :1])
+    wide = np.interp(t, [0, TIE, 0.10, 0.18, 0.30, 0.50, 0.70, 0.86, 1], [0.070, 0.055, 0.110, 0.150, 0.165, 0.160, 0.130, 0.080, 0.02])
+    deep = np.interp(t, [0, TIE, 0.10, 0.18, 0.33, 0.46, 0.70, 0.86, 1], [0.070, 0.050, 0.040, 0.028, 0.026, 0.100, 0.090, 0.055, 0.02])
+    an = np.radians(a + turn * smooth((t - TIE) / 0.8))[:, None]
+    side = fan * smooth((t - 0.50) / 0.50) ** 1.4 + sway * np.sin(t * 9.0 + ph) * smooth((t - 0.16) / 0.25)
+    rise = over * smooth((t - TIE + 0.02) / 0.05) * (1 - 0.6 * smooth((t - 0.75) / 0.25))
+    P = tail(t) + S * (np.cos(an) * wide[:, None] * r + side[:, None]) + O * (np.sin(an) * deep[:, None] * r + rise[:, None])
+    up = unit(S * np.cos(an) * 0.8 + O * (np.sin(an) + 0.25))
+    kw = {"tip": 0.02, "root": 0.45, "belly": 0.36, "flat": 0.4, "v": (0.84, 0.03), **kw}
+    k.lock(P, width, thick, role=role, up=up, **kw)
+
+
+def draw(k, az, el, width, thick=0.050, lift=0.030, bow=0.0, role="hair", n=8, end=0.10, high=0.066, root=-0.012, root_w=0.45, **kw):
+    """A lock from the hairline (azimuth, elevation) up into the tie the short way, `bow` = how far (rad) it swings
+    aside on the way; it lies `lift` over the scalp and climbs the neck of hair at its end."""
+    a, e = math.radians(az), math.radians(el)
+    A, B = V(math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)), unit(FOOT)
+    th = math.acos(np.clip(A @ B, -1, 1))
+    s = np.linspace(0, 1, 40)
+    g = s[:, None] * (th - end)
+    D = (np.sin(th - g) * A + np.sin(g) * B) / math.sin(th)
+    D = unit(D + unit(np.cross(A, B)) * (bow * np.sin(np.pi * s ** 0.8))[:, None])
+    P = w.HEAD.shoot(np.zeros_like(D), D)
+    left = (1 - s) * (th - end)
+    h = root + (lift - root) * smooth(s / 0.28) + (high - lift) * smooth(1 - left / 0.30) ** 1.5
+    P = P + w.HEAD.normal(P, 0.05) * h[:, None]
+    strand(k, spline(P[::3], n), width, thick, role, **{"root": root_w, "tip": 0.30, "belly": 0.45, **kw})
 
 
 def build(seed=11):
     k = w.Kit(seed)
-    shell(k)
-    # big locks (phi, width, height, drift), left and right not alike
-    for phi, wd, h, dr, role in (
-            (97, 0.33, 0.034, 0.10, "hair"), (66, 0.27, 0.030, -0.06, "hair"), (126, 0.30, 0.032, 0.05, "hair"),
-            (38, 0.30, 0.030, -0.10, "hair"), (152, 0.27, 0.030, 0.10, "hair"),
-            (8, 0.26, 0.026, -0.10, "hair"), (178, 0.27, 0.026, 0.12, "hair"),
-            (-24, 0.27, 0.026, -0.08, "hair"), (-155, 0.28, 0.026, 0.08, "hair"),
-            (-54, 0.27, 0.026, 0.06, "hair"), (-124, 0.26, 0.026, -0.05, "hair"), (-90, 0.28, 0.028, 0.07, "hair")):
-        sweep(k, phi, wd, h, start=k.rand(1.0, 1.035), drift=dr, role=role)
-    # middle ones on them
-    for phi, wd, h, dr, st, role in (
-            (82, 0.15, 0.050, 0.05, 1.03, "hairlight"), (112, 0.14, 0.048, 0.14, 0.97, "hair"),
-            (52, 0.14, 0.046, -0.12, 1.04, "hair"), (139, 0.14, 0.046, 0.12, 1.04, "hairlight"),
-            (22, 0.13, 0.042, -0.14, 1.02, "hair"), (166, 0.13, 0.042, 0.05, 1.02, "hair"),
-            (-8, 0.12, 0.040, -0.02, 1.02, "hairlight"), (-171, 0.12, 0.040, 0.02, 1.02, "hair"),
-            (-40, 0.13, 0.040, 0.05, 1.03, "hair"), (-139, 0.13, 0.040, -0.02, 1.02, "hair"),
-            (-74, 0.13, 0.042, -0.05, 1.04, "hair"), (-106, 0.12, 0.042, 0.06, 1.05, "hair")):
-        sweep(k, phi, wd, h, start=st, drift=dr, role=role, n=8, keen=0.25)
-    # the tail: dark inside, big outer locks, a few lit ones, the ends forked
-    tail_lock(k, 0.0, -0.045, 0.27, 0.085, stop=0.88, role="hairdark", fork=0.02)
-    for x, y, wd, th, stop, fork, role, sw in (
-            (-0.125, -0.010, 0.20, 0.074, 0.86, -0.120, "hair", 0.020), (0.125, -0.014, 0.20, 0.074, 0.93, 0.110, "hair", 0.030),
-            (-0.055, 0.020, 0.19, 0.056, 1.00, -0.045, "hair", 0.045), (0.062, 0.022, 0.18, 0.054, 0.95, 0.040, "hair", -0.030),
-            (0.004, 0.056, 0.11, 0.040, 0.84, -0.015, "hairlight", 0.075), (-0.105, 0.046, 0.09, 0.036, 0.77, -0.090, "hair", 0.055),
-            (0.110, 0.044, 0.09, 0.036, 0.80, 0.100, "hairlight", -0.015)):
-        tail_lock(k, x, y, wd, th, stop, fork, role, swing=sw)
-    tail_lock(k, 0.17, -0.03, 0.055, 0.022, 0.72, 0.12, "hair", n=9, begin=0.2)
-    tail_lock(k, -0.17, -0.03, 0.055, 0.022, 0.78, -0.11, "hair", n=9, begin=0.2)
-    # the tie: a wound leather strap
-    at, ax = curve(TAIL, 0.090) + V(0, 0.014, 0), unit(curve(TAIL, 0.120) - curve(TAIL, 0.070))
-    k.ring(at - ax * 0.031, unit(ax + V(0.12, 0, 0)), 0.116, 0.056, "leather", 14)
-    k.ring(at, ax, 0.119, 0.013, "gold", 14)
-    k.ring(at + ax * 0.031, unit(ax + V(-0.10, 0, 0)), 0.114, 0.052, "leather", 14)
-    # a loose wisp at each temple
-    for s, L, wd in ((1, 0.62, 0.060), (-1, 0.54, 0.052)):
-        root = w.on_head(s * 61, 25)
-        path = k.comb(root, lambda p, t, s=s: V(s * (0.10 + 0.7 * t - 1.3 * t * t), 0.75 - 2.2 * t + 1.6 * t * t, -1), L, n=9,
-                      lift=lambda t: -0.006 + 0.055 * math.sin(math.pi * min(t * 0.9, 1)), gravity=0.3)
-        k.lock(path, wd, 0.020, tip=0.10, root=0.5, belly=0.35)
-    # short hairs that slipped out at the nape
-    for az, L in ((158, 0.17), (171, 0.13), (196, 0.18), (208, 0.13)):
-        s = 1 if az < 180 else -1
-        root = w.on_head(az, -27)
-        k.lock(k.comb(root, V(-0.35 * s, -0.1, -1), L, n=5, lift=(0.004, 0.022), hold=0.5), 0.045, 0.014, tip=0.12, root=0.6)
+    k.cap(CAP, top=0.038, band=0.22, nt=26, ns=7, role="hairdark")
+    # big locks all round into the tie (azimuth and elevation of the start, width, bow), left and right not alike
+    for az, el, wd, bow, lift, role in (
+            (180, -33, 0.25, 0.03, 0.026, "hair"), (154, -29, 0.26, -0.03, 0.026, "hair"), (-153, -28, 0.26, 0.04, 0.026, "hair"),
+            (129, -12, 0.25, -0.04, 0.028, "hair"), (-128, -11, 0.25, 0.05, 0.028, "hair"),
+            (104, 12, 0.25, -0.06, 0.030, "hair"), (-105, 11, 0.24, 0.05, 0.030, "hair"),
+            (74, 6, 0.24, -0.12, 0.032, "hair"), (-74, 5, 0.25, 0.12, 0.032, "hair"),
+            (57, 22, 0.27, -0.10, 0.038, "hair"), (-55, 23, 0.25, 0.12, 0.038, "hair"),
+            (38, 37, 0.27, -0.05, 0.046, "hair"), (-35, 38, 0.29, 0.06, 0.046, "hair"),
+            (14, 42, 0.28, -0.02, 0.054, "hairlight"), (-12, 42, 0.27, 0.03, 0.054, "hair")):
+        draw(k, az, el, wd, 0.050, lift, bow, role, root_w=0.45 if abs(az) < 90 else 0.75)
+    # middle ones across the seams
+    for az, el, wd, bow, lift, role in (
+            (166, -31, 0.10, 0.03, 0.062, "hair"), (-140, -20, 0.11, 0.00, 0.062, "hairlight"), (117, 0, 0.11, -0.02, 0.064, "hair"),
+            (-90, 16, 0.11, 0.09, 0.066, "hair"), (66, 14, 0.12, -0.14, 0.068, "hairlight"),
+            (-46, 31, 0.12, 0.12, 0.076, "hair"), (27, 41, 0.12, -0.08, 0.080, "hair"), (0, 43, 0.11, 0.04, 0.082, "hair")):
+        draw(k, az, el, wd, 0.034, lift, bow, role, tip=0.2, prof=3 if wd < 0.11 else 5)
+
+    # the tail: a dark core, four big locks (the sides, then two over them, one lit), a middle and two thin ones
+    tail_lock(k, 270, 0.27, 0.080, 0.84, "hairdark", r=0.35, flat=0.9, n=12)
+    for a, wd, th, stop, fan, sway, ph, turn in (
+            (178, 0.24, 0.070, 0.88, -0.06, 0.012, 0.0, 0), (2, 0.24, 0.070, 0.94, 0.07, 0.012, 1.0, 0)):
+        tail_lock(k, a, wd, th, stop, "hair", fan=fan, sway=sway, ph=ph, turn=turn, n=15, belly=0.48)
+    tail_lock(k, 58, 0.25, 0.058, 0.96, "hair", fan=0.02, sway=0.016, ph=0.2, n=15, turn=12, belly=0.48, over=0.008)
+    tail_lock(k, 118, 0.27, 0.060, 1.00, "hairlight", fan=-0.01, sway=0.016, ph=0.2, n=15, turn=12, belly=0.48, over=0.022)
+    tail_lock(k, 66, 0.120, 0.036, 0.86, "hair", fan=0.05, sway=0.030, ph=0.2, begin=0.27, turn=10, n=11, root=0.15, over=0.052)
+    tail_lock(k, 180, 0.075, 0.030, 0.78, "hair", r=1.35, fan=-0.09, begin=0.16, n=9, prof=3)
+    tail_lock(k, 0, 0.075, 0.030, 0.84, "hair", r=1.35, fan=0.10, begin=0.16, n=9, prof=3)
+    # the tie: a wound leather strap with a gold thread
+    c = tail(TIE)
+    ax = unit(tail(TIE + 0.02) - tail(TIE - 0.02))
+    k.ring(c - ax * 0.036, unit(ax + V(0.12, 0, 0)), 0.146, 0.072, "leather", 14)
+    k.ring(c, ax, 0.153, 0.020, "gold", 14)
+    k.ring(c + ax * 0.036, unit(ax + V(-0.10, 0, 0)), 0.142, 0.068, "leather", 14)
+
+    # the hairline broken: short hairs that slipped out over the forehead and at the nape
+    def slip(pts, width, thick=0.022, n=7, **kw):
+        strand(k, guide(pts, n), width, thick, "hair", **{"root": 0.4, "belly": 0.45, "tip": 0.05, "arch": 0.5, "prof": 3, **kw})
+
+    slip([(21, 45, 0.0), (12, 41, 0.028), (-3, 34, 0.018), (-18, 24, 0.008)], 0.130, 0.030, 8, prof=5)
+    slip([(28, 43, 0.0), (23, 38, 0.022), (12, 31, 0.014), (2, 26, 0.006)], 0.070, 0.024)
+    slip([(-20, 45, 0.0), (-29, 39, 0.026), (-41, 29, 0.018), (-49, 18, 0.008)], 0.095, 0.028)
+    slip([(166, -28, 0.02), (170, -38, 0.030), (171, -46, 0.010)], 0.070, 0.018, 5)
+    slip([(-170, -29, 0.02), (-175, -40, 0.030), (-177, -51, 0.010)], 0.075, 0.018, 5)
+    # a lock before each ear: longer on the left, bent to the jaw
+    root = guide([(-40, 44, 0.04), (-55, 32, 0.075), (-64, 17, 0.050)], 4)
+    strand(k, spline(np.vstack([root, [(-0.530, 0.215, -0.02), (-0.505, 0.275, -0.18), (-0.520, 0.290, -0.32), (-0.470, 0.330, -0.45), (-0.440, 0.350, -0.50)]]), 13),
+           0.140, 0.042, "hair", root=0.35, belly=0.50, tip=0.04, arch=0.4)
+    root = guide([(43, 42, 0.04), (57, 31, 0.070), (66, 17, 0.045)], 4)
+    strand(k, spline(np.vstack([root, [(0.530, 0.205, -0.02), (0.505, 0.255, -0.15), (0.515, 0.265, -0.26), (0.480, 0.300, -0.34)]]), 11),
+           0.110, 0.036, "hair", root=0.35, belly=0.50, tip=0.04, arch=0.4)
     return k
