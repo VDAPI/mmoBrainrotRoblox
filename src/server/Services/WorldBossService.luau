@@ -415,6 +415,10 @@ local function rescale(f: Fight, boss: Boss.Boss)
 	end
 	local share = boss:HpFraction()
 	local maxHp = math.max(1, math.floor((f.baseMaxHp :: number) * mul + 0.5))
+	if boss.channel then
+		-- bossy.walka: a spell being cast keeps the share already broken (the phase may turn in the middle of it)
+		boss.channel.startHp *= maxHp / monster.stats.maxHp
+	end
 	monster.stats.maxHp = maxHp
 	monster.hp = math.max(1, math.min(maxHp, math.floor(share * maxHp + 0.5)))
 	boss.channelHp = (f.baseChannelHp or maxHp) * mul
