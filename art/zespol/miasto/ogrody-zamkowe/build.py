@@ -283,7 +283,7 @@ def krzew_b1():
         lo.append([a, b, b + 1, a + 1][::-1])
         up.append([a + 1, b + 1, b + 2, a + 2][::-1])
     # the ribbon runs counter-clockwise: outside to the right of the way up
-    put('lisc_ciemny', v, [f[::-1] for f in lo] + [[0, 1, 2]])
+    put('lisc_ciemny', v, [f[::-1] for f in lo] + [[0, 1, 2], [3 * N + 2, 3 * N + 1, 3 * N]])
     put('lisc_jasny', v, [f[::-1] for f in up])
     path_tube('lisc_jasny', [(.0, 0, H1 - .5), (0, 0, H1 + .28)], [.24, 0], 5)
     path_tube('lisc_ciemny', [(0, 0, 1.0), (0, 0, H1)], [.54, .12], 4, cap=False)
@@ -307,8 +307,7 @@ def krzew_b2():
         lathe(None, [(r * .5, z), (r, z + .16), (r * .86, z + h * .78), (r * .42, z + h)], 6 if k == 2 else 7, a0=a, top=False,
               wob=.025, m_of=lambda s: ('lisc_ciemny', 'lisc_jasny', 'lisc_jasny')[s])
         z += h + .1
-    lathe(None, [(.18, z), (.42, z + .14)], 4, top=False, m_of=lambda s: 'lisc_ciemny')
-    path_tube('lisc_jasny', [(0, 0, z + .14), (0, 0, z + .95)], [.42, 0], 4)
+    lathe(None, [(.18, z), (.4, z + .14), (0, z + .98)], 4, top=False, m_of=lambda s: ('lisc_ciemny', 'lisc_jasny')[s])
 
 
 # ------------------------------------------------------------------------------------------------ sundial
@@ -344,7 +343,7 @@ def zegar1():
                                (r1 - .34, .03, .012)], [[0, 1, 2, 3]], M)
     ledge_moss([(-.98, -.95, .32, .3, .26, .1), (.9, 1.0, .32, .36, .22, .12), (1.0, -.5, .33, .18, .3, .08)])
     for k in range(4):
-        stain('kamien_brud', j(.25), 2.67, .3, .16, 1.17, k + .5)
+        stain('kamien_brud', j(.1), 2.67, .3, .16, 1.142, k + 1 / 3)     # on the flats of the slab
 
 
 def zegar2():
@@ -367,7 +366,7 @@ def zegar2():
                                                              for i in range(1, n)]
         if s > 0:
             f = [q[::-1] for q in f]
-        put('kamien', v, [q[::-1] for q in f])
+        put('kamien', v, f)
     lathe('kamien', [(1.12, -.2), (1.24, -.12), (1.24, .1), (1.14, .17)], 14, M=D, wob=.006, bottom=True)
     lathe('mosiadz', [(1.02, .16), (1.02, .22), (.96, .24)], 16, M=D, top=False)
     lathe('mosiadz', [(.96, .24), (.7, .24), (.66, .19)], 16, M=D, top=False)
@@ -469,7 +468,7 @@ def posag1():
     n = len(o)
     v = [(x, .07, z) for x, z in o] + [(x, -.06, z) for x, z in o] + [(x * .8, -.1, z * .8) for x, z in o]
     f = [[(i + 1) % n + a * n, i + a * n, i + (a + 1) * n, (i + 1) % n + (a + 1) * n] for a in (0, 1) for i in range(n)]
-    put('kamien', v, f + [[2 * n + i for i in range(n)][::-1]], S)
+    put('kamien', v, f + [[2 * n + i for i in range(n)][::-1], list(range(n))], S)
     put('kamien_brud', [(-.17, -.1, .02), (0, -.1, -.22), (.17, -.1, .02), (0, -.1, .26), (0, -.17, .02)],
         [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], S)
     ledge_moss([(-1.0, .9, .36, .26, .4, .1), (.95, -1.2, .36, .4, .2, .1), (-.75, 1.05, H, .3, .2, .1)])
@@ -528,7 +527,10 @@ def winorosl():
         for k in range(S):
             a = tau * k / S - pi / 2 + pi / 5
             q = 1 if end else 1 + j(.17)
-            v.append((x + (0 if end else j(.1)), w * q * math.cos(a), cz + h * q * math.sin(a)))
+            zz = cz + h * q * math.sin(a)
+            if not end:                         # ragged shoots: the crest and the hem run up and down
+                zz += (.17 if (i + (k in (0, 4))) % 2 else -.15) * (1 if k in (0, 2, 4) else .3) + j(.05)
+            v.append((x + (0 if end else j(.1)), w * q * math.cos(a), zz))
     lo, up = [], []
     for i in range(N):
         for k in range(S):

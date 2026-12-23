@@ -112,7 +112,7 @@ def hills():
     for a in range(n + 1):
         for b in range(n + 1):
             x, y = (a - n / 2) * s, (b - n / 2) * s + 60
-            h = smooth(45, 150, math.hypot(x, y)) * (14 + 14 * noise.noise(Vector((x * .014, y * .014, 3))))
+            h = smooth(115, 230, math.hypot(x, y)) * (14 + 14 * noise.noise(Vector((x * .014, y * .014, 3))))
             g[a, b] = bm.verts.new((x, y, h - .02))
     for a in range(n):
         for b in range(n):
@@ -257,7 +257,11 @@ if os.environ.get('BACK'):          # wrong-way faces (culled in Roblox) glow re
         g, mx, em = (nt.nodes.new(k) for k in ('ShaderNodeNewGeometry', 'ShaderNodeMixShader', 'ShaderNodeEmission'))
         em.inputs[0].default_value = (1, 0, 0, 1)
         em.inputs[1].default_value = 1.2
-        nt.links.new(g.outputs['Backfacing'], mx.inputs[0])
+        lp, mu = nt.nodes.new('ShaderNodeLightPath'), nt.nodes.new('ShaderNodeMath')
+        mu.operation = 'MULTIPLY'       # seen by the camera only: no red bounce on the neighbours
+        nt.links.new(g.outputs['Backfacing'], mu.inputs[0])
+        nt.links.new(lp.outputs['Is Camera Ray'], mu.inputs[1])
+        nt.links.new(mu.outputs[0], mx.inputs[0])
         nt.links.new(nt.nodes['Principled BSDF'].outputs[0], mx.inputs[1])
         nt.links.new(em.outputs[0], mx.inputs[2])
         nt.links.new(mx.outputs[0], nt.nodes['Material Output'].inputs[0])
@@ -280,11 +284,11 @@ for s in shots:
             inst(n, x, y, R.uniform(0, 90))
         inst('zegar', 5.8, -6.6, 0)
         man(-3.3, 2.6, 200)
-        castle(50, -43, 7)
-        for x in (-21, -6, 9):
-            light('POINT', (x, 41, 4), 700, WARM, size=1.5)
+        castle(86, -87, 13)
+        for x in (-50, -30, -10, 10, 30, 50):
+            light('POINT', (x, 74, 4), 1100, WARM, size=1.5)
         light('POINT', (-9, -11, 7), 320, WARM, size=1.5)
-        shot(f'v{ver}_1.png', (1.0, -19.5, 6.4), (.9, 0, 2.5), 26)
+        shot(f'v{ver}_1.png', (1.0, -19.5, 6.4), (.9, 0, 3.3), 26)
     elif s == '2':
         glb('domy-rzemieslnikow/v3.glb', -8, 9, 12, 'city_cottage_02')
         for r in range(4):
@@ -296,7 +300,7 @@ for s in shots:
         man(3.2, -2.9, 200)
         light('POINT', (-8, -.5, 6), 260, WARM, size=1.2)
         light('POINT', (4, -11, 7), 420, WARM, size=1.5)
-        shot(f'v{ver}_2.png', (-3.5, -17.5, 8.2), (1.2, 0, 1.6), 25)
+        shot(f'v{ver}_2.png', (-3.5, -17.5, 8.2), (1.2, 0, 2.6), 25)
     elif s == '3':
         for k in range(4):
             glb(HEDGE, -12 + 8 * k, 7.5)
@@ -307,7 +311,7 @@ for s in shots:
         man(7.6, -.9, 150)
         light('POINT', (-6, -12, 8), 480, WARM, size=2)
         light('POINT', (7, -11, 8), 420, WARM, size=2)
-        shot(f'v{ver}_3.png', (-.6, -17.5, 8.0), (-.8, 0, 1.5), 27)
+        shot(f'v{ver}_3.png', (-.6, -17.5, 8.0), (-.8, 0, 2.3), 27)
     elif s[0] == 'z':
         n = s[2:]
         t, lo, hi = res[n][2]
