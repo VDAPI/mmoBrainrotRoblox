@@ -88,8 +88,9 @@ class Field:
         up = np.roll(s.D, n, 2)[sl]; e = (np.sqrt(((x - c[0]) / r[0]) ** 2 + ((y - c[1]) / r[1]) ** 2 + ((z - c[2]) / r[2]) ** 2) - 1 + .25 * s.noise(x, y, z, 3)) * min(r); d = np.maximum(up, e); o = s.D[sl]
         s.D[sl] = np.minimum(o, d); s.I[sl] = np.where(d < o - .01, i, s.I[sl])
 
-    def rough(s, amp, size):
-        x, y, z = np.meshgrid(*s.ax, indexing='ij'); s.D += (amp * s.noise(x, y, z, size)).astype(np.float32)
+    def flute(s, amp, size):
+        """long upright ribs, as water froze while it ran"""
+        x, y, z = np.meshgrid(*s.ax, indexing='ij'); s.D += (amp * s.noise(x, y * .4, z * .14, size)).astype(np.float32)
 
     def val(s, P):
         q = (np.asarray(P) - s.lo) / s.h; q = np.clip(q, 0, np.array(s.n) - 1.001); i = q.astype(int); f = q - i; o = 0

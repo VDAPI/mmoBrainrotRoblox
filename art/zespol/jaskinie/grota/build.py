@@ -13,8 +13,8 @@ pi = math.pi
 # colour: hex, Roblox material, glow (Neon), alpha
 C = {
     'abyss': ('#0E2A45', 'Ice'), 'ice_d': ('#1D4C70', 'Ice'), 'ice': ('#2C6F90', 'Ice'), 'ice_l': ('#76B4CE', 'Ice'),
-    'glow': ('#19AFC6', 'Neon', 1.15), 'glow_h': ('#4FE0E6', 'Neon', 1.25), 'glow_m': ('#1A8CA6', 'Neon', 1.0), 'glow_d': ('#125F80', 'Neon', .8), 'shade': ('#0B2638', 'SmoothPlastic'), 'glow_n': ('#0E3D5C', 'Neon', .8), 'mam': ('#382E30', 'Fabric'), 'mam_d': ('#191A24', 'Fabric'), 'mam_l': ('#6E5442', 'Fabric'), 'cloak': ('#26262F', 'Fabric'), 'cloak_l': ('#4B4440', 'Fabric'),
-    'snow': ('#BCCBDC', 'Snow'), 'way': ('#7E93AC', 'Snow'), 'print_d': ('#40536E', 'Snow'), 'print': ('#5F7694', 'Snow'), 'rock': ('#343D52', 'Slate'), 'rock_d': ('#1D2433', 'Basalt'),
+    'glow': ('#19AFC6', 'Neon', 1.15), 'glow_h': ('#4FE0E6', 'Neon', 1.25), 'glow_m': ('#1A8CA6', 'Neon', 1.0), 'glow_d': ('#125F80', 'Neon', .8), 'shade': ('#0B2638', 'SmoothPlastic'), 'glow_n': ('#0E3D5C', 'Neon', .8), 'mam': ('#382E30', 'Fabric'), 'mam_d': ('#191A24', 'Fabric'), 'mam_l': ('#6E5442', 'Fabric'), 'cloak': ('#394059', 'Fabric'), 'cloak_l': ('#A08D74', 'Fabric'),
+    'snow': ('#BCCBDC', 'Snow'), 'way': ('#6C819B', 'Snow'), 'print_d': ('#40536E', 'Snow'), 'print': ('#5F7694', 'Snow'), 'rock': ('#343D52', 'Slate'), 'rock_d': ('#1D2433', 'Basalt'),
     'bone': ('#D6CDB6', 'SmoothPlastic'), 'tusk': ('#E3D3AE', 'SmoothPlastic'), 'tusk_d': ('#A88C62', 'SmoothPlastic'), 'hole': ('#0C1119', 'SmoothPlastic'),
     'fur': ('#6E5644', 'Fabric'), 'fur_d': ('#453630', 'Fabric'), 'fur_l': ('#C9BFB0', 'Fabric'), 'fur_g': ('#727A88', 'Fabric'),
     'wood': ('#6A4E36', 'Wood'), 'wood_d': ('#40312A', 'Wood'), 'rope': ('#A58B60', 'Fabric'), 'canvas': ('#B9652E', 'Fabric'), 'canvas_d': ('#7C4326', 'Fabric'),
@@ -28,12 +28,12 @@ NR = {}  # the smooth normals of the bodies made in a Field: colour -> {vertex: 
 NOW = ['']
 MERGE = {  # close colours share one mesh: model -> {colour: the colour it is drawn with}
     'icicles_01': {'abyss': 'ice_d'}, 'icicles_02': {'abyss': 'ice_d'}, 'column': {'snow': 'ice_l', 'abyss': 'ice_d'}, 'curtain': {'snow': 'ice_l', 'abyss': 'ice_d'},
-    'serac_01': {'abyss': 'ice_d', 'ice_l': 'ice'}, 'serac_02': {'abyss': 'ice_d', 'ice_l': 'ice'}, 'hump': {'abyss': 'ice_d', 'ice_l': 'ice'}, 'shards': {'abyss': 'ice_d', 'ice_l': 'ice'},
-    'stone': {'ice': 'ice_l', 'ice_d': 'ice_l', 'abyss': 'rock_d'}, 'door': {'abyss': 'ice_d'}, 'fangs': {}, 'arch': {},
+    'serac_01': {'abyss': 'ice_d', 'ice_l': 'ice'}, 'serac_02': {'abyss': 'ice_d', 'ice_l': 'ice'}, 'hump': {'abyss': 'ice_d', 'ice_l': 'ice'}, 'shards': {'abyss': 'ice_d', 'ice_l': 'ice_d', 'ice': 'ice_d'}, 'ground_lake': {'ice_d': 'ice'}, 'ground_brook': {'ice_d': 'ice'}, 'ground_pond': {'ice_d': 'ice'},
+    'bankdrift': {'ice_d': 'snow', 'ice': 'snow', 'ice_l': 'snow', 'abyss': 'snow'}, 'stone': {'ice': 'snow', 'ice_l': 'snow', 'ice_d': 'snow', 'abyss': 'rock_d'}, 'door': {'abyss': 'ice_d'}, 'fangs': {}, 'arch': {},
     'camp': {'wood_d': 'wood', 'fur_d': 'fur', 'rope': 'fur_l', 'rock': 'iron', 'lamp': 'fire', 'canvas_d': 'canvas'},
     'icehole': {'wood_d': 'wood', 'crate': 'wood', 'rope': 'fur', 'fur_l': 'fur', 'fish_d': 'iron', 'ice_d': 'ice'}, 'needles': {'wood_d': 'wood', 'egg': 'feather_l', 'iron': 'rock_d', 'ice': 'ice_l', 'ice_d': 'ice_l', 'abyss': 'rock_d'},
     'crag': {'wood_d': 'wood', 'egg': 'feather_l', 'ice': 'ice_l', 'ice_d': 'ice_l', 'abyss': 'rock_d', 'feather': 'rock_d'}, 'bivouac': {'wood_d': 'wood', 'fur': 'canvas_d', 'fur_l': 'rope', 'iron': 'rock_d', 'ice': 'ice_l', 'ice_d': 'ice_l', 'abyss': 'rock_d'},
-    'throne': {'abyss': 'ice_d', 'glow_m': 'glow', 'glow_d': 'glow'}, 'mammoth': {'iron': 'cloak', 'glow': 'glow'}, 'rift': {'ice_l': 'ice', 'ice_d': 'ice', 'abyss': 'rock_d'}, 'shaft': {}, 'bones': {'hole': 'tusk_d'}, 'furbed': {'fur_d': 'fur'}, 'packden': {'glow_m': 'glow', 'glow_d': 'glow', 'bone': 'fur_l'}, 'burrow': {'fur_d': 'fur_g', 'abyss': 'hole'},
+    'throne': {'abyss': 'ice_d', 'glow_m': 'glow', 'glow_d': 'glow'}, 'mammoth': {'iron': 'hole', 'wood': 'mam_l', 'glow': 'glow'}, 'rift': {'ice_l': 'ice', 'ice_d': 'ice', 'abyss': 'rock_d'}, 'shaft': {}, 'bones': {'hole': 'tusk_d'}, 'furbed': {'fur_d': 'fur'}, 'packden': {'glow_m': 'glow', 'glow_d': 'glow', 'bone': 'fur_l'}, 'burrow': {'ice_l': 'ice', 'fur_d': 'fur_g', 'abyss': 'hole'},
 }
 
 
@@ -138,31 +138,6 @@ def sheet(m, P, nu, nv, both=True, smooth=True, M=None, off=0.06):
         add(m, [v - nrm for v in vs], [tuple(reversed(f)) for f in fs], smooth, M)
 
 
-def top(x, y):
-    """the highest surface built so far over (x, y) of the model: nothing placed on it hangs free"""
-    best = None
-    for V, F in G.values():
-        for f, _ in F:
-            for k in range(1, len(f) - 1):
-                a, b, c = V[f[0]], V[f[k]], V[f[k + 1]]; d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
-                if abs(d) < 1e-9:
-                    continue
-                u = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / d; v = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / d
-                if u >= 0 and v >= 0 and u + v <= 1:
-                    z = u * a.z + v * b.z + (1 - u - v) * c.z; best = z if best is None else max(best, z)
-    return best
-
-
-def log(m, a, b, r, seed, n=6, inner='bark_l'):
-    """a snapped trunk from a to b, slightly bent, its far end torn into splinters"""
-    q = random.Random(seed); a, b = Vector(a), Vector(b); d = b - a; L = d.length; t = d / L; e = t.orthogonal().normalized(); w = t.cross(e)
-    tube(m, [a, a + d * .5 + e * q.uniform(-.5, .5), b], [r * .9, r * 1.08, r * .82], n)
-    for k in range(4):
-        g = 2 * pi * k / 4 + q.uniform(-.4, .4); o = (e * math.cos(g) + w * math.sin(g)) * r * .45
-        c = b + o - t * .2; h = q.uniform(.7, 1.9); z = (t + o * .16).normalized()
-        add(inner, [c + (e * math.cos(g + j) + w * math.sin(g + j)) * r * .5 for j in (0, 2.1, 4.2)] + [c + z * h], [(0, 1, 3), (1, 2, 3), (2, 0, 3)])
-
-
 def bones_(c, n, seed, r=2.5, M=None):
     q = random.Random(seed)
     for _ in range(n):
@@ -179,33 +154,6 @@ def spline(P, k=4):
             t = j / k
             out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return out + [P[-1]]
-
-
-def carve(m, inner, body, cuts, M=None):
-    """the mesh `body` with ellipsoids (centre, radii, turn) cut out; the walls of the hollows in the colour `inner`"""
-    def obj(V, F):
-        b = bmesh.new(); vs = [b.verts.new(v) for v in V]
-        for f in F:
-            b.faces.new([vs[i] for i in f])
-        bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4]); bmesh.ops.recalc_face_normals(b, faces=b.faces); me = bpy.data.meshes.new('t'); b.to_mesh(me); b.free()
-        o = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(o); return o
-    o = obj(*body); L = []; I = []
-    for c, r, t in cuts:
-        T = at(*c, *t); V = []; ks = 8
-        for b in (.45, 1.1, pi - 1.1, pi - .45):
-            V += [T @ Vector((math.cos(a) * math.sin(b) * r[0], math.sin(a) * math.sin(b) * r[1], math.cos(b) * r[2])) for a in [2 * pi * k / ks for k in range(ks)]]
-        F = [(i * ks + j, i * ks + (j + 1) % ks, (i + 1) * ks + (j + 1) % ks, (i + 1) * ks + j) for i in range(3) for j in range(ks)] + [tuple(range(ks)), tuple(range(3 * ks, 4 * ks))]
-        q = obj(V, F); d = o.modifiers.new('b', 'BOOLEAN'); d.operation = 'DIFFERENCE'; d.solver = 'EXACT'; d.object = q; L.append(q); I.append((T.inverted(), r))
-    bpy.context.view_layer.update(); me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    V = [v.co.copy() for v in me.vertices]
-    ins = lambda p: any(sum(((T @ p)[i] / r[i]) ** 2 for i in range(3)) < 1.03 for T, r in I)
-    A, B = [], []
-    for f in me.polygons:
-        (B if ins(f.center) and all(ins(V[i]) for i in f.vertices) else A).append(tuple(f.vertices))
-    for t, F in ((m, A), (inner, B)):
-        use = sorted({i for f in F for i in f}); n = {v: i for i, v in enumerate(use)}; add(t, [V[i] for i in use], [tuple(n[i] for i in f) for f in F], False, M)
-    for q in [o] + L:
-        bpy.data.objects.remove(q)
 
 
 # ---------------------------------------------------------------------------------------------------------------- ice
@@ -229,18 +177,6 @@ def cut(pts, M=None, body='ice_d', edge='ice_l', w=.22, snow=None):
     b.free()
 
 
-def shard(c, r, h, lean, seed, body='facet', snow='snow', n=5, w=.2, z0=-3, k=.72):
-    """a broken piece of the glacier standing on the ground: a swollen waist, a slanting torn head; lean = (x, y) of its head"""
-    q = random.Random(seed); body = 'facet'; ph = q.uniform(0, 6); P = []; t = q.uniform(0, 6.3); w = min(w, .2) * (1 if r > 1.6 else .7)
-    A = [ph + 2 * pi * (j + q.uniform(-.3, .3)) / n for j in range(n)]
-    for f, g in ((None, 1), (q.uniform(.3, .5), 1.1), (1, k)):
-        for a in A:
-            e = r * g * q.uniform(.78, 1.14); u = 0 if f is None else f
-            z = z0 if f is None else h * f * q.uniform(.75, 1.2) if f < 1 else h + math.cos(a - t) * r * q.uniform(.3, .8) - (h * q.uniform(.05, .3) if q.random() < .3 else 0)
-            P.append((c[0] + lean[0] * u + math.cos(a) * e, c[1] + lean[1] * u + math.sin(a) * e, c[2] + z))
-    cut(P, None, body, 'ice_l', w, snow)
-
-
 def icicle(p, L, r, m='ice', n=5, bend=(0, 0), tip=None):
     """hangs from p (its root goes 1.2 r up into what holds it), swollen rings, a sharp tip (in the colour `tip`)"""
     x, y, z = p; ph = (x * 7 + y * 3) % 6; vs = []; T = ((-1.2 * r / L, 1.3), (.06, 1.0), (.3, .7), (.62, .4), (1, .0)); q = random.Random(int(x * 91 + z * 17)); w = [q.uniform(.85, 1.15) for _ in T]
@@ -252,82 +188,26 @@ def icicle(p, L, r, m='ice', n=5, bend=(0, 0), tip=None):
         o = 2 * n; add(tip, vs[o:], [tuple(i - o for i in f) for f in F[c:]], True)
 
 
-def smooth(t):
-    t = max(0, min(1, t)); return t * t * (3 - 2 * t)
-
-
-def skirt(m, x, w, z, L, y0, out, q, teeth=5):
-    """drapery of ice: runs over a ledge at height z, stands `out` studs before y0 and ends in a torn hem of icicles"""
-    n = teeth * 2; vs = []; ph = q.uniform(0, 6); H = [q.uniform(.45, 1.0) * (1 if i % 2 else .18) * (1 - .45 * abs(i / n * 2 - 1) ** 2) for i in range(n + 1)]
-    for r, (dz, o) in enumerate(((4.2, -1.3), (1.4, .3), (-.4, .92), (-1.7, 1.0), (None, .93))):
-        for i in range(n + 1):
-            u = i / n * 2 - 1; k = math.sqrt(max(0, 1 - .8 * u * u)); fold = .32 * (1 if i % 2 else -1) * (r > 0); zz = z + (dz if dz is not None else -1.7 - L * H[i]) + (1.3 * math.sin(u * 2.6 + ph) - .35 * u * u + .4 * math.sin(i * 2.1 + ph) * (r == 0)) * (r < 4)
-            vs.append((x + u * w / 2 * (.9 + .1 * (r > 1)), y0 - out * o * k - fold * k + (1 - k) * 1.2, zz))
-    c = n + 1; add(m, vs, [(r * c + i, (r + 1) * c + i, (r + 1) * c + i + 1, r * c + i + 1) for r in range(4) for i in range(n)], True)
-    add(m, [(X, Y + .35, Z) for X, Y, Z in vs[2 * c:]], [(r * c + i, r * c + i + 1, (r + 1) * c + i + 1, (r + 1) * c + i) for r in range(2) for i in range(n)], True)
-
-
-def fall(W, H, seed, tiers, streams, dense=1.0):
-    """a frozen waterfall, W wide at the foot and H high: a glowing depth, round streams frozen one over another, torn
-    drapery over the ledges, mounds and broken blocks at the foot. tiers = [(height, step out)]"""
-    q = random.Random(seed); D0 = 3.4
-
-    def front(x, z):  # how far the ice stands out at (x, z)
-        u = x / (W / 2); d = D0 * math.sqrt(max(0, 1 - (u * .92) ** 2)) + .8 * math.sin(x * .55 + seed)
-        for k, (h, s) in enumerate(tiers):
-            d += s * smooth((h + 2.6 * math.sin(x * .24 + k * 2 + seed) - z) / 2.6 + .5)
-        return -d
-    # the depth: it glows low and in the middle, the dark streams close it at the sides and at the top
-    sheet('glow', lambda u, v: ((u - .5) * W * .84 * (1 - .22 * v), front((u - .5) * W * .8, H * .8 * v - 2) + 1.5, H * .8 * v - 2), 12, 7, off=.5)
-    # the streams: (centre, half width, count, how high, colour, radius)
-    for c, hw, n, zt, m, r0 in streams:
-        for i in range(n):
-            u = (i + .5) / n * 2 - 1; x0 = (c + u * hw + q.uniform(-.3, .3) * hw / n) * W / 2; r = r0 * q.uniform(.65, 1.3); ph = q.uniform(0, 6)
-            top = H * zt + q.uniform(-1, 1); P = []; R = []; N = 7
-            for k in range(N + 1):
-                t = k / N; z = top + (-2.5 - top) * t; x = x0 * (.8 + .24 * t) + .5 * math.sin(ph + t * 5)
-                P.append((x, front(x, z) + (0 if m == 'ice_l' else .8) + (3 if k == 0 else 0), z)); R.append(r * (.62 if m == 'ice_d' and abs(x) < W * .3 and t > .32 and i % 3 else 1) * (.7 + .5 * t) * (1 + .16 * math.sin(ph * 3 + k * 2.2)))
-            tube(m, P, R, 6 if r0 > 1 else 5, caps=False)
-    # light in the seams between the streams
-    for i in range(max(3, int(W / 7))):
-        x0 = ((i + .5) / max(3, int(W / 7)) * 2 - 1) * W * .36 + q.uniform(-1.4, 1.4); a, b = q.uniform(1, 5), H * q.uniform(.45, .78); ph = q.uniform(0, 6)
-        tube('glow_h' if i % 2 else 'glow', [(x0 * (1.02 - .2 * t) + .5 * math.sin(ph + t * 5), front(x0, a + (b - a) * t) + .15, a + (b - a) * t) for t in (0, .2, .4, .6, .8, 1)], [.1, .62, .8, .62, .42, .05], 5, caps=False)
-    # the ledges: torn drapery, no two on one line
-    for k, (h, s) in enumerate(tiers):
-        x = -W * .47
-        while x < W * .47:
-            w = q.uniform(4.5, 11); X = x + w / 2; z = h + 2.6 * math.sin(X * .24 + k * 2 + seed) + q.uniform(-1.6, 1.6)
-            if q.random() < .93:
-                skirt(('ice', 'ice_l', 'ice', 'ice_l', 'ice_d')[q.randrange(5)], X, w * 1.25, z, q.uniform(4.5, 10) * (.8 + .06 * w), front(X, z - 2.4) + 1.1, q.uniform(1.6, 2.6), q, max(3, int(w / 1.5)))
-            x += w * q.uniform(.72, 1.05)
-    # the foot: the ice runs out over the lake in broad lobes; broken blocks, snow
-    for i in range(max(3, int(W / 8))):
-        x = q.uniform(-.5, .5) * W; r = q.uniform(2.4, 5); y = front(x * .8, 0) + .8
-        lathe(('ice', 'ice_l', 'ice_d')[i % 3], [(r * 1.5, -1.5), (r * 1.4, .25), (r * 1.0, .9), (r * .62, 1.7 + r * .2), (r * .2, 2.2 + r * .5)], 9, at(x, y, 0, s=(1, .75, 1)), wob=.12, seed=i + seed)
-    for i in range(max(5, int(W / 5))):
-        s = -1 if i % 2 else 1; side = i < 4; x = s * (W * .5 + q.uniform(-2, 2.4)) if side else q.uniform(-.5, .5) * W; y = front(0, 0) * (.75 if side else 1) - q.uniform(-1.4, 1.6)
-        shard((x, y, 0), q.uniform(1.6, 3.0) if side else q.uniform(.9, 1.8), q.uniform(2.5, 9) if side else q.uniform(.8, 2.2), (q.uniform(-1.4, 1.4), q.uniform(-1, .6)), seed * 10 + i, 'ice' if side else 'ice_d', w=.13)
-
-
 def fall_great():
     """the middle one, 54 wide and 48 high: two broad steps, the upper sheet breaks over a ledge into deep icicles"""
     q = random.Random(3); F = Field((-31, -16, -4), (31, 6, 49), .5, 3)
     F.hull('ice', [(x, y, z) for x, z in ((-21, -6), (25, -6), (-24, 20), (25, 22), (-17, 52), (18, 52)) for y in (-.6, 7)], 1, .5, warp=1.1, size=9)
+    F.hull('ice', [(x, y, z) for x, z in ((-27, -6), (28, -6), (-23, 23), (24, 24)) for y in (-3.6 if z < 0 else -1.6, 7)], 2, .5, warp=1.2, size=8)
     for i in range(9):  # the upper sheet
         x = -17 + i * 4.3 + q.uniform(-.9, .9); r = q.uniform(1.5, 2.9); F.tube('ice', [(x * .86, 1, 51), (x * .92, -.6, 44), (x + q.uniform(-.8, .8), -1.6 - r * .3, 35), (x * 1.04, -3.4, 27)], [r * .8, r, r * .8, r * 1.15], 1.0, warp=.4, size=6)
     for x, z, w, d in ((-19, 28.5, 5.6, 4), (-9.6, 24.4, 6, 5), (.6, 21.4, 5.4, 4.8), (11.4, 25.4, 6.4, 5), (21.6, 30, 4.4, 3.4)):  # the ledge
         lip(F, x, -3.6, z, w, d, q, int(w * 1.05), 11)
-    for x, r, x1 in ((-21, 2.8, -24), (-13.4, 3.4, -15), (-4.6, 2.4, -4), (1.6, 3.2, 3), (9.8, 2.2, 9), (17.4, 3.6, 19.6), (24, 2.0, 26)):  # the lower streams
-        F.tube('ice', [(x, -2, 26), (x * 1.02, -3.4, 18), (x1 + q.uniform(-.8, .8), -4.8, 9), (x1, -6.4, 2), (x1 * 1.05, -8.6, -5)], [r * .7, r * .85, r, r * 1.25, r * 1.9], 1.3, warp=.6, size=6)
+    for x, r, x1 in ((-21, 3.0, -24), (-14, 3.6, -15.6), (-6.4, 2.7, -6), (-.2, 3.6, .6), (7.4, 2.6, 7), (13, 2.4, 13.4), (19.4, 3.5, 21), (25, 2.2, 27)):  # the lower streams
+        F.tube('ice', [(x, -2, 26), (x * 1.02, -3.4, 18), (x1 + q.uniform(-.8, .8), -4.8, 9), (x1, -6.4, 2), (x1 * 1.05, -8.6, -5)], [r * .95, r * 1.05, r * 1.15, r * 1.4, r * 2], 1.6)
     lip(F, -10, -6.4, 9.6, 5.4, 3, q, 5, 6); lip(F, 13, -6.8, 7.2, 5, 3, q, 4, 5)
     for x, y, r, h in ((-19, -9, 6, 2.2), (-6, -10.5, 7, 1.6), (8, -10, 6, 2.4), (21, -9.5, 6.4, 1.8)):
         F.ball('ice', (x, y, -1), (r, r * .62, h + 1), 1.6)
     for x, y, r, h in ((-26, -5, 2.4, 7), (27, -5.4, 2.8, 5), (-1, -12.4, 1.2, 1.8), (15.4, -12.6, 1.5, 2.6)):
         block(F, (x, y, 0), r, h, (q.uniform(-.8, .8), -.4), int(300 + x), m='ice')
-    fy = lambda x, z: -1.9 if z > 27 else -5.2
+    fy = lambda x, z: -1.9 if z > 27 else -5.6
     for x, z0, z1, w, b in ((-12.6, 28, 43, .95, .5), (2.4, 29.5, 46, 1.25, -.7), (12.8, 27, 38, .7, .5), (-17.6, 3, 17, .9, -.5), (-8.4, 2, 16.5, 1.3, .7), (6.2, 2.5, 20, 1.45, .6), (13.4, 1.5, 15, .8, -.4), (21.4, 3, 18, .8, .5)):
         cleft(F, x, fy, z0, z1, w, 3.4, b, int(x * 7))
-    body(F, 5600, lambda x, y, z: (y < 2.4) & (z > -3) & (z < 48))
+    F.flute(.42, 2.6); body(F, 4300, lambda x, y, z: (y < 2.4) & (z > -3) & (z < 48))
 
 
 def fall_left():
@@ -335,14 +215,14 @@ def fall_left():
     q = random.Random(11); F = Field((-18, -13, -4), (18, 6, 47), .45, 11)
     F.hull('ice', [(x, y, z) for x, z in ((-11, -6), (12, -6), (-6.4, 22), (7, 22), (-10, 50), (9, 50)) for y in (-.4, 7)], 1, .5, warp=.9, size=7)
     for i, (x0, x1, x2, r) in enumerate(((-8, -3.6, -9.4, 1.9), (-4.6, 1.6, -4, 2.3), (-.4, -1.6, .6, 2.5), (3.4, 3.6, 5.4, 1.8), (7.2, 1.2, 9.4, 2.2))):
-        F.tube('ice', [(x0, 1, 49), (x0 * .9, -.8, 41), ((x0 + x1) / 2, -2.2, 31), (x1, -3 - i % 2, 21), ((x1 + x2) / 2, -3.6, 11), (x2, -5.2, 3), (x2 * 1.15, -7.4, -5)], [r * v for v in (.9, 1, .85, .8, .95, 1.25, 1.9)], .9, warp=.4, size=5)
+        F.tube('ice', [(x0, 1, 49), (x0 * .9, -.8, 41), ((x0 + x1) / 2, -2.2, 31), (x1, -3 - i % 2, 21), ((x1 + x2) / 2, -3.6, 11), (x2, -5.2, 3), (x2 * 1.15, -7.4, -5)], [r * v for v in (.95, 1.05, .95, .9, 1.05, 1.35, 1.9)], 1.2)
     lip(F, -5.6, -1.6, 37, 5.2, 3, q, 6, 12); lip(F, 6.2, -2.2, 29.6, 4, 2.6, q, 4, 7.5); lip(F, -6, -4.4, 14, 3.4, 2.4, q, 3, 5)
     for x, y, r, h in ((-6, -8, 5.6, 2), (6.6, -7.4, 5, 1.6)):
         F.ball('ice', (x, y, -1), (r, r * .62, h + 1), 1.5)
     block(F, (-14, -3.4, 0), 2.5, 9, (-.8, -.4), 81); block(F, (14, -3, 0), 2.1, 5, (.6, -.5), 82)
     for x, z0, z1, w, b in ((1.4, 24.5, 45, 1.1, .7), (-2.2, 3, 19, 1.15, -.8), (6.4, 5, 21, .75, .6), (-3.8, 27, 36, .5, .4)):
         cleft(F, x, lambda x, z: -1.9 if z > 26 else -4.4, z0, z1, w, 3.2, b, int(x * 7 + 3))
-    body(F, 3300, lambda x, y, z: (y < 2.4) & (z > -3) & (z < 46))
+    F.flute(.38, 2.4); body(F, 2550, lambda x, y, z: (y < 2.4) & (z > -3) & (z < 46))
 
 
 def fall_right():
@@ -359,14 +239,14 @@ def fall_right():
     for x, z0, z1, w, b in ((5.8, 4, 17, 1.0, .5), (-3.6, 30, 44, 1.0, .6), (6, 22.5, 41, .9, -.6), (10.6, 2, 12, .7, .4)):
         cleft(F, x, lambda x, z: -2 if z > 24 else -4.4, z0, z1, w, 3.2, b, int(x * 7 + 5))
     F.put(lambda x, y, z: np.sqrt(((x + 6.5) / 5.6) ** 2 + ((y - 1.4) / 3) ** 2 + ((z - 15) / 8) ** 2) * 3 - 3, (-12.1, -1.6, 7), (-.9, 4.4, 23), 'glow', .8, cut=True)
-    body(F, 3100, lambda x, y, z: (y < 2.6) & (z > -3) & (z < 44))
+    F.flute(.38, 2.4); body(F, 2450, lambda x, y, z: (y < 5) & (z > -3) & (z < 44))
 
 
 def arch():
     """a bridge of ice over the hall: 122 between its feet, its crown 37 high; flowstone and icicles under it, snow on its back"""
     q = random.Random(8); F = Field((-74, -11, -6), (74, 11, 48), .8, 8); N = 18; P, R = [], []
     for i in range(N + 1):
-        t = pi * i / N; c, s = math.cos(t), max(0, math.sin(t)); P.append((-61 * math.copysign(abs(c) ** .8, c) + 1.2 * math.sin(i * 1.7), 3 * math.sin(t * 2) + math.sin(i * 2.3), -6 + 45 * s ** .72 + 1.2 * math.sin(i * 1.1 + 1) * s)); R.append((3.0 + 5.4 * abs(c) ** 1.9) * q.uniform(.86, 1.16))
+        t = pi * i / N; c, s = math.cos(t), max(0, math.sin(t)); P.append((-61 * math.copysign(abs(c) ** .8, c) + 1.2 * math.sin(i * 1.7), 3 * math.sin(t * 2) + math.sin(i * 2.3), -6 + 45 * s ** .72 + 1.2 * math.sin(i * 1.1 + 1) * s)); R.append((3.0 + 4.3 * abs(c) ** 1.9) * q.uniform(.86, 1.16))
     F.tube('ice', P, R, 1, warp=1.0, size=8)
     for i in range(3, N - 2):  # rolls of flowstone under it, icicles out of them, drifts on its back
         x, y, z = P[i]; r = R[i]
@@ -374,19 +254,19 @@ def arch():
             lip(F, x + q.uniform(-2, 2), y - r * .3, z - r * .75, q.uniform(2.6, 4.6), r * .7, q, q.choice((1, 2, 3, 4)), q.uniform(5, 10), r=(.55, 1.1))
         F.ball('snow', (x + q.uniform(-1, 1), y - .3, z + r * .86), (q.uniform(3, 5.4), r * .74, 1.1), 1.0)
     for s in (-1, 1):
-        for x, y, r, r2 in ((50, -5, 1.7, 3), (55, -7, 2.2, 3.6), (61, -7.4, 2, 4), (57, 6, 2.2, 3.6)):  # old drips down its feet
-            j = 2 if s < 0 else N - 2; F.tube('ice', [(s * (x - 7), y * .3, 22), (s * (x - 3), y * .72, 13), (s * x, y * .9, 5), (s * (x + 1), y * 1.15, -7)], [r * .5, r * .8, r, r2], 1.6)
-        block(F, (s * 67, -3, 0), 3, 9, (s * 1, -.4), 90 + s, z0=-6); drift(F, s * 62, -8.4, 7, 2); drift(F, s * 50, -4, 5, 1.2)
-    body(F, 3500, lambda x, y, z: z > -4)
+        for x, y, r, r2 in ((54, -5, 1.7, 2.6), (57, -7, 2.2, 3.4), (61, -7.4, 2, 4), (57, 6, 2.2, 3.6)):  # old drips down its feet
+            j = 2 if s < 0 else N - 2; F.tube('ice', [(s * (x - 5), y * .3, 22), (s * (x - 1.6), y * .72, 13), (s * x, y * .9, 5), (s * (x + 1), y * 1.15, -7)], [r * .5, r * .8, r, r2], 1.6)
+        block(F, (s * 67, -3, 0), 3, 9, (s * 1, -.4), 90 + s, z0=-6); drift(F, s * 62, -8.4, 7, 2)
+    body(F, 2450, lambda x, y, z: z > -4)
 
 
 def icicles(v):
     """grown out of a boss of flowstone that sits 5 studs in the ceiling (z = 0)"""
-    q = random.Random(40 + v); W, n, L = ((8.4, 14, 17), (5.6, 8, 13))[v]; F = Field((-W * 1.4, -W * 1.4, -L * 1.15 - 3), (W * 1.4, W * 1.4, 6), .42, v + 4)
-    F.ball('ice', (0, 0, 2.4), (W * 1.12, W * .95, 4.2), 1, warp=.8, size=5); F.ball('ice', (W * .45, W * .2, .6), (W * .6, W * .55, 3.4), 1.6); F.ball('ice', (-W * .4, -W * .15, 0), (W * .5, W * .5, 3.2), 1.6)
+    q = random.Random(40 + v); W, n, L = ((8.4, 14, 17), (5.6, 8, 13))[v]; F = Field((-W * 1.6, -W * 1.5, -L * 1.15 - 3), (W * 1.6, W * 1.5, 6), .42, v + 4)
+    F.ball('ice', (0, 0, 3), (W * 1.42, W * 1.25, 3.7), 1, warp=.9, size=5); F.ball('ice', (W * .45, W * .2, .6), (W * .6, W * .55, 3.4), 1.6); F.ball('ice', (-W * .4, -W * .15, 0), (W * .5, W * .5, 3.2), 1.6)
     for k in range(n):
         a = k * 2.4; d = W * .82 * math.sqrt((k + .3) / n); l = L * (1 - (d / W) ** 1.2 * .7) * q.uniform(.4, 1.1); p = (math.cos(a) * d, math.sin(a) * d * .85, -.4 + 1.2 * (d / W)); r = .5 + l * .085; F.tube('ice', [p, (p[0], p[1], p[2] - 2 - l * .15)], [r * 1.6, r * .85], 1.3); F.hang.append((p, l + 1.4, r, (q.uniform(-.3, .3), q.uniform(-.3, .3))))
-    body(F, (440, 300)[v], lambda x, y, z: z < 4.4)
+    body(F, (330, 210)[v], lambda x, y, z: z < 4.4)
 
 
 def column():
@@ -397,7 +277,7 @@ def column():
         a = 2 * pi * k / 7 + q.uniform(-.3, .3); e = lambda r: (math.cos(a + r * .03) * r, math.sin(a + r * .03) * r); w = q.uniform(.7, 1.5)
         F.tube('ice', [(*e(7), 41), (*e(4.6), 35), (*e(2.9), 27), (*e(2.3), 19), (*e(3.1), 10), (*e(4.8), 3), (*e(6.8), -4)], [w * v for v in (1.5, 1.2, .9, .8, 1, 1.4, 1.9)], .6)
     lip(F, -3.4, -2.8, 33.4, 3.6, 2.8, q, 4, 9); lip(F, 4, -2, 35, 3.4, 3, q, 4, 7); lip(F, .6, -2.6, 22.6, 2.8, 2, q, 2, 5); drift(F, -2, -5, 5, 1.5)
-    body(F, 1150, lambda x, y, z: (z > -4) & (z < 41) & (y < 6))
+    body(F, 800, lambda x, y, z: (z > -4) & (z < 41) & (y < 6))
 
 
 def curtain():
@@ -407,7 +287,7 @@ def curtain():
         F.tube('ice', [(x * .8, 2.6, zt), (x * .86, -.4, zt - 6), (x * .95 + q.uniform(-.8, .8), -1.8, zt * .5), (x, -3, 6), (x * 1.12, -4.6, -4)], [r, r, r * .85, r * 1.2, r * 1.9], .9, warp=.45, size=5)
     F.hull('ice', [(x, y, z) for x in (-9, 9) for y in (.6, 6) for z in (-5, 38)], 1, .5, warp=.8, size=6)
     lip(F, -5.6, -1.6, 25.4, 4.2, 2.4, q, 4, 9); lip(F, 4.4, -2.2, 18.6, 5, 2.6, q, 5, 7.5); drift(F, 0, -5, 11, 1.6)
-    body(F, 1000, lambda x, y, z: (y < 2.2) & (z > -3) & (z < 36))
+    body(F, 800, lambda x, y, z: (y < 2.2) & (z > -3) & (z < 36))
 
 
 def serac(v):
@@ -418,7 +298,7 @@ def serac(v):
         block(F, c, r, h, l, v * 100 + k, n=5 + k % 2, z0=-6, soft=.4)
     F.tube('ice', [((-3.6, -2.4, 3), (-1, -1.8, 4))[v - 1], ((-2.8, -3, 13), (.4, -2.6, 12))[v - 1]], [.1, .4], .3, flat=3, cut=True)
     drift(F, -7, -4, 7, 2.2); drift(F, 7, -4.4, 8, 2.6); drift(F, -1, -5.6, 5, 1.2)
-    body(F, 900, lambda x, y, z: (z > -3) & (y < 5.5), flat=True)
+    body(F, 700, lambda x, y, z: (z > -3) & (y < 5.5), flat=True)
 
 
 def floe(v):
@@ -440,12 +320,20 @@ def floe(v):
             p, w = z, w2
 
 
+def bankdrift():
+    """a long low snow drift at the foot of a plain wall, 26 wide"""
+    F = Field((-16, -8, -2), (16, 6, 6), .55, 3)
+    for x, y, r, h in ((-7, 1, 7, 2.4), (2, 1.6, 8, 3.4), (9.4, .8, 6, 1.8), (-1, -2.6, 6, .9)):
+        drift(F, x, y, r, h, k=2)
+    body(F, 110, lambda x, y, z: (z > -1) & (y < 4))
+
+
 def shards():
     q = random.Random(12); F = Field((-9, -7, -2), (9, 7, 5), .3, 12)
     for k in range(5):
         a, d = k * 2.4, 1 + 2.6 * math.sqrt(k); block(F, (math.cos(a) * d * 1.3, math.sin(a) * d * .8, 0), q.uniform(.7, 1.6), q.uniform(.5, 2.4), (q.uniform(-.7, .7), q.uniform(-.5, .5)), 300 + k, z0=-1.6, cap=k % 2 == 0)
         drift(F, math.cos(a) * d * 1.3 + .6, math.sin(a) * d * .8 - .6, 2, .35)
-    body(F, 300, lambda x, y, z: z > -.7, flat=True)
+    body(F, 240, lambda x, y, z: z > -.7, flat=True)
 
 
 # -------------------------------------------------------------------------------------------------- furs, wood, lights
@@ -545,7 +433,7 @@ def fangs():
     for x, w, z, n, L in ((-15, 3.4, 21.4, 5, 11), (-6.6, 4.4, 24, 6, 6), (3.4, 4.6, 24.2, 6, 5), (12.4, 4.2, 22.4, 6, 9.6)):
         lip(F, x, -.6, z, w, 2, q, n, L)
     block(F, (-21.6, -4.8, 0), 2.6, 8, (-.4, -.4), 711); block(F, (22, -4.4, 0), 2.2, 5.4, (.5, -.3), 712); drift(F, -19, -5.6, 6, 1.8); drift(F, 20, -5.4, 7, 2.2)
-    body(F, 1700, lambda x, y, z: (z > -3.4) & (y < 5))
+    body(F, 1000, lambda x, y, z: (z > -3.4) & (y < 5))
 
 
 def door():
@@ -556,7 +444,7 @@ def door():
     for x, w, z in ((-14, 2.6, 18.6), (-5.4, 3, 21), (4.6, 3.4, 21.4), (14.2, 2.4, 18.8)):
         lip(F, x, -.8, z, w, 1.8, q, 3, 3.2 if abs(x) < 12 else 6, r=(.4, .8))
     block(F, (-20.6, -4.6, 0), 2.2, 6, (.4, -.4), 821); drift(F, -21, -5, 6, 2); drift(F, 21.4, -4.6, 7, 2.6)
-    body(F, 1300, lambda x, y, z: (z > -3.4) & (abs(x) < 26))
+    body(F, 1000, lambda x, y, z: (z > -3.4) & (abs(x) < 26))
 
 
 def icehole():
@@ -566,8 +454,8 @@ def icehole():
         a = 2 * pi * k / 11 + q.uniform(-.1, .1); s = q.uniform(.8, 1.35)
         if k in (8, 9):
             continue
-        M = at(math.cos(a) * R, math.sin(a) * R, .2, rz=math.degrees(a) + q.uniform(-18, 18), rx=q.uniform(-10, 10), ry=q.uniform(-12, 12)); cut([(x * .95 * s, y * 1.3 * s, z * s) for x in (-1, 1) for y in (-1, 1) for z in (-.5, 1.1)], M, 'ice' if k % 3 else 'ice_d', 'ice_l', .13, 'snow' if k % 2 else None)
-    B = at(-8.4, 2.2, 0, rz=-14); cut([(x * 2.6, y * 1.5, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 3.6)], B, 'ice', 'ice_l', .2, 'snow')  # the block with a frozen fish
+        M = at(math.cos(a) * R, math.sin(a) * R, .2, rz=math.degrees(a) + q.uniform(-18, 18), rx=q.uniform(-10, 10), ry=q.uniform(-12, 12)); cut([(x * .95 * s, y * 1.3 * s, z * s) for x in (-1, 1) for y in (-1, 1) for z in (-.5, 1.1)], M, 'ice' if k % 3 else 'ice_d', 'ice', .13, 'snow' if k % 2 else None)
+    B = at(-8.4, 2.2, 0, rz=-14); cut([(x * 2.6, y * 1.5, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 3.6)], B, 'ice', 'ice', .2, 'snow')  # the block with a frozen fish
     add('fish_d', [B @ Vector((x * 1.35, -1.54, 1.75 + z * 1.35)) for x, z in ((1.45, 0), (.9, .42), (0, .6), (-.7, .3), (-1.35, .62), (-1.2, 0), (-1.35, -.55), (-.7, -.25), (0, -.5), (.9, -.36))], [tuple(range(9, -1, -1))])
     for M, s in ((at(-7, -3.4, .1, rz=30), 1.2), (at(-5.4, -4.6, .1, rz=80), 1.0), (at(-8.4, -5.0, .1, rz=-20), 1.35)):
         fish(M, s)
@@ -581,40 +469,15 @@ def icehole():
 # ------------------------------------------------------------------------------------------------ the Harpies' Chimney
 def nest(M, R, seed, eggs=3):
     q = random.Random(seed)
-    for k in range(int(9 * R ** .8)):
+    for k in range(int(7.4 * R ** .8)):
         a = k * 2.4 + q.uniform(-.3, .3); r = R * q.uniform(.78, 1.05); z = q.uniform(0, R * .42); L = R * q.uniform(.42, .85); t = a + pi / 2 + q.uniform(-.5, .5); c = Vector((math.cos(a) * r, math.sin(a) * r, z)); d = Vector((math.cos(t), math.sin(t), q.uniform(-.25, .35)))
-        tube('wood' if k % 3 else 'wood_d', [c - d * L, c + d * L * .2 + Vector((0, 0, .1 * R)), c + d * L], [.2, .19, .04], 4, False, M, False)
+        tube('wood' if k % 3 else 'wood_d', [c - d * L, c + d * L * .2 + Vector((0, 0, .1 * R)), c + d * L], [.24, .22, .04], 3, False, M, False)
     lathe('wood_d', [(R * .95, -.1 * R), (R * .98, .18 * R), (R * .6, .2 * R), (.1, .06 * R)], 9, M)
     for k in range(eggs):
         a = 2 * pi * k / max(1, eggs) + .6; ball('egg', (math.cos(a) * R * .3, math.sin(a) * R * .3, R * .3), (R * .2, R * .2, R * .28), 8, 5, M)
     for k in range(int(R * 2)):
-        a = q.uniform(0, 6.3); p = Vector((math.cos(a) * R, math.sin(a) * R, R * .25)); d = Vector((math.cos(a), math.sin(a), q.uniform(-.2, .9))).normalized(); e = Vector((-math.sin(a), math.cos(a), 0)) * R * .1; L = R * q.uniform(.5, .8); m = 'feather' if k % 2 else 'feather_l'
+        a = q.uniform(0, 6.3); p = Vector((math.cos(a) * R, math.sin(a) * R, R * .25)); d = Vector((math.cos(a), math.sin(a), q.uniform(-.2, .9))).normalized(); e = Vector((-math.sin(a), math.cos(a), 0)) * R * .1; L = R * q.uniform(.32, .55); m = 'feather' if k % 2 else 'feather_l'
         add(m, [p, p + d * L * .5 + e, p + d * L, p + d * L * .5 - e], [(0, 1, 2, 3), (3, 2, 1, 0)], False, M)
-
-
-def stack(c, h, r0, r1, seed, z0=-13):
-    """a stack of dark rock tapering up, split along its height, snow and icicles on its ledges -> the top's centre"""
-    q = random.Random(seed); x, y = c; r = lambda z: r1 + (r0 - r1) * (1 - max(0, min(1, z / h))) ** 1.5 + (r0 * .22 if z < 0 else 0); z = z0; k = 0
-    lean = q.uniform(-1.2, 1.2)
-    while z < h - 1:
-        th = min(q.uniform(7, 11), h - z); th = h - z if h - z - th < 3 else th
-        if z < 0:
-            th = 2.5 - z
-        for j in range(3):  # three pillars side by side make the shaft of it
-            a = 2 * pi * j / 3 + k * .9 + seed; e = r((z + th) if z > 0 else 0) * .5; ra = r(z) * .62; rb = r(z + th) * .6;
-            if z < 0:  # the foot: wide and in one line down to the ground
-                e, ra, rb = r0 * .62, r0 * .9, r0 * .8
-            top = z + th - (q.uniform(.8, 3) if j and z + th < h else 0); P = []
-            for f, g, zz in ((0, ra, z - 1.5), (.5, (ra + rb) / 2 * 1.08, z + th * .45), (1, rb, top)):
-                for i in range(6):
-                    b = 2 * pi * i / 6 + j + seed; m = g * q.uniform(.86, 1.14); P.append((x + lean * max(0, z + th * f) / h + math.cos(a) * e + math.cos(b) * m, y + math.sin(a) * e + math.sin(b) * m, zz + (q.uniform(-.7, .7) if f == .5 else 0)))
-            hull('rock' if (j + k) % 3 else 'rock_d', P)
-            if z + th > 2:
-                rock('snow', (x + lean * (z + th) / h + math.cos(a) * e, y + math.sin(a) * e, top), (rb * .86, rb * .8, .55), seed * 30 + k * 3 + j, 10)
-                for i in range(3):
-                    b = -pi / 2 + q.uniform(-1.4, 1.4); L = q.uniform(1.5, 4.6); icicle((x + lean * (z + th) / h + math.cos(a) * e + math.cos(b) * rb * .95, y + math.sin(a) * e + math.sin(b) * rb * .95, top + .1), L, .24 + L * .06, 'ice_l' if i else 'ice', 4)
-        z += th; k += 1
-    return x + lean, y, h
 
 
 def needles():
@@ -638,7 +501,7 @@ def needles():
     for x, y, z in ((-1.4, -3.6, 9.4), (4.6, -3.4, 5), (-9.6, -3.8, 2.4), (-13, -2.6, 5.6), (9.4, -5.6, -3)):
         for i in range(3):
             F.hang.append(((x + i * .9 - .9, y + .4, z), q.uniform(1.4, 4.2), .36, (0, 0)))
-    body(F, 2700, lambda x, y, z: (z > -13) & (y < 9))
+    body(F, 1850, lambda x, y, z: (z > -13) & (y < 9))
     for (x, y, z), R, s in zip(H, (6.0, 4.8, 4.2), (1, 2, 3)):
         nest(at(x, y, z + .5, rz=s * 40), R, s, 3 if s < 3 else 2)
     for a, b, c, d in (((-1.6, -.8, 14.6), (-5.4, -4.6, 8.0), (-8.0, -4.4, 8.6), (-10.4, -3.2, 11.0)), ((5.4, 0, 13.4), (8.4, -4.2, 1.4), (9.4, -6.4, -5), (8.6, -7.4, -10.6))):  # the climbers' ropes: slack, each on its iron hook
@@ -655,7 +518,7 @@ def crag():
         block(F, c, r, h, l, int(900 + c[0] * 10), n=6, z0=-6, m='rock', k=.86, soft=.2)
     for x, z in ((-1, 9), (.6, 8.6), (3, 9.4), (5.6, 5.6)):
         F.hang.append(((x, -1.6 if z > 8 else -.6, z), 2.4 + abs(x) * .4, .4, (0, 0)))
-    drift(F, -5, -4.8, 6, 1.6); drift(F, 6, -4.4, 6, 1.4); z = surf(F, 1, y=2.2) or 14; body(F, 900, lambda x, y, z: (z > -3) & (y < 6), flat=True); nest(at(1, 1.8, z), 4.2, 6, 2)
+    drift(F, -5, -4.8, 6, 1.6); drift(F, 6, -4.4, 6, 1.4); z = surf(F, 1, y=2.2) or 14; body(F, 660, lambda x, y, z: (z > -3) & (y < 6), flat=True); nest(at(1, 1.8, z), 4.2, 6, 2)
 
 
 def bivouac():
@@ -666,10 +529,10 @@ def bivouac():
     drift(F, -6, -3.6, 7, 1.8); drift(F, 7, -3.4, 6, 1.6); z = 16
     f = lambda x, z: next((v for v in (surf(F, x + d, z=z) for d in (0, .6, -.6, 1.2, -1.2)) if v is not None), 3)
     for x in (-5.4, -.4, 5.0):  # beams into the rock, struts from under them to the wall
-        tube('wood_d', [(x, 5, z), (x, -6.6, z)], .36, 5); y = f(x, 9.6); tube('wood', [(x, y + 1, 9.2), (x, -5.0, z - .3)], .3, 5)
+        tube('wood_d', [(x, 5, z), (x, -6.6, z)], .36, 5); y = f(x, 9.6); tube('wood', [(x, y + 3, 7.4), (x, -5.0, z - .3)], .32, 5)
     for x in (-5.4, 5.0):
         y = f(x * .8, 27); tube('rope', spline([(x, -6.4, z + .2), (x * .92, (y - 6) / 2 - .3, z + 4.6), (x * .8, y + .6, 27)], 3), .13, 4); tube('iron', [(x * .8, y + .8, 27), (x * .8, y - .4, 27)], .2, 4)
-    F.hang += [((x, f(x, zz) + .3, zz), L, .4, (0, 0)) for x, zz, L in ((-9, 7.6, 2.4), (-3, 12.8, 3), (7.6, 11, 2.6), (8.6, 10.6, 1.6))]; body(F, 1150, lambda x, y, z: (z > -3) & (y < 8.5), flat=True)
+    F.hang += [((x, f(x, zz) + .3, zz), L, .4, (0, 0)) for x, zz, L in ((-9, 7.6, 2.4), (-3, 12.8, 3), (7.6, 11, 2.6), (8.6, 10.6, 1.6))]; body(F, 900, lambda x, y, z: (z > -3) & (y < 8.5), flat=True)
     for k in range(8):
         box('wood', (q.uniform(-.3, .3), -6.4 + k * 1.05, z + .4), (12.2 + q.uniform(-.7, .7), .9, .24), None, (0, q.uniform(-1, 1), q.uniform(-1.6, 1.6)))
     for s in (-1, 1):
@@ -692,15 +555,15 @@ def shaft():
         F.hull('ice', P, .6, .35, warp=.4, size=4)
         for j in range(2):
             F.hang.append(((u[0] * (d + 1.8) + t[0] * (j * 3 - 1.5), u[1] * (d + 1.8) + t[1] * (j * 3 - 1.5), -L * .35), q.uniform(3, 7.5), .75, (0, 0)))
-    body(F, 1100, lambda x, y, z: (z < 29) & (np.hypot(x, y) < 21.5), flat=True)
+    body(F, 760, lambda x, y, z: (z < 29) & (np.hypot(x, y) < 21.5), flat=True)
     add('sky', [(math.cos(2 * pi * j / 14) * 22, math.sin(2 * pi * j / 14) * 22, 28.6) for j in range(14)], [tuple(range(13, -1, -1))])
 
 
 # --------------------------------------------------------------------------------------------------- the Yeti King's Den
 def tuskcurve(P, r, M=None, m='tusk'):
-    W = spline(P, 4); n = len(W); tube(m, W, [r * (1 - .9 * (i / (n - 1)) ** 1.6) for i in range(n)], 8, M=M)
+    W = spline(P, 3); n = len(W); tube(m, W, [r * (1 - .9 * (i / (n - 1)) ** 1.6) for i in range(n)], 7, M=M)
     for i, f in ((1, 1.12), (3, 1.08)):
-        tube('tusk_d', [W[i], W[i].lerp(W[i + 1], .6)], r * f * (1 - .9 * (i / (n - 1)) ** 1.6), 8, False, M)
+        tube('tusk_d', [W[i], W[i].lerp(W[i + 1], .6)], r * f * (1 - .9 * (i / (n - 1)) ** 1.6), 7, False, M)
 
 
 def helm(M, s=1.0):
@@ -714,13 +577,13 @@ def throne():
     for c, r, h, l, n in (((-5.6, -3, 0), 7.4, 1.9, (0, 0), 7), ((6.4, -1.4, 0), 8.2, 2.4, (0, 0), 7), ((-1, 1.6, 0), 8.6, 4.4, (.2, 0), 7), ((.6, 3.4, 0), 6.6, 6.6, (0, 0), 6), ((2.2, -8.4, 0), 4.6, 1.0, (0, 0), 6)):  # the heap: ledges, not stairs
         P = [(c[0] + math.cos(a) * r * k * q.uniform(.86, 1.12), c[1] + math.sin(a) * r * .74 * k * q.uniform(.86, 1.12), z + q.uniform(-.35, .35) * (z > 0)) for a in [2 * pi * (j + q.uniform(-.25, .25)) / n for j in range(n)] for k, z in ((1.12, -5), (.94, h))]; F.hull('ice', P, .5, .3, warp=.3, size=3)
     block(F, (-7.4, 1.6, 0), 2.6, 10.6, (-.4, .4), 41, k=.9); block(F, (7.8, 2.2, 0), 3.0, 9.4, (.8, .2), 42, k=.9, n=6)
-    for x, r, h, l in ((-13.4, 3.6, 14, -3.6), (-7.6, 4.0, 18.6, -2.2), (-1.8, 4.4, 20.4, -.9), (4.6, 4.2, 22.6, 1.0), (10.4, 3.6, 16.8, 2.8), (15.2, 3.0, 10.4, 3.6)):  # the leaning wall behind
-        block(F, (x, 8 + abs(x) * .06, 0), r, h, (l, 1.0), int(500 + x * 3), n=5, k=.8, z0=-5)
+    for x, r, h, l, y in ((-14, 4.0, 15, -4.4, 8.4), (-8.2, 4.4, 21, -3.2, 8.8), (-2.6, 5.2, 19.6, -1.2, 7.8), (4.2, 5.4, 25, 1.4, 8.2), (10.8, 4.2, 18.4, 3.4, 8.6), (16, 3.4, 11, 4.4, 8)):  # the leaning wall behind
+        block(F, (x, y, 0), r, h, (l, 1.0), int(500 + x * 3), n=5, k=.74, z0=-5, soft=.16)
     for x, z0, z1, w, b in ((-4.9, 8, 18.4, .55, .5), (1.6, 13, 20.6, .6, -.5), (7.6, 7.4, 17.4, .7, .5), (-10.8, 4, 11, .45, -.4)):
         cleft(F, x, lambda x, z: 5.0 + abs(x) * .05, z0, z1, w, 3.6, b, int(x * 3 + 50))
-    drift(F, -13, -7, 6, 1.4); drift(F, 13.6, -6, 6.4, 1.8); DRIFT[0] = 0; body(F, 3000, lambda x, y, z: (z > -2.4) & (y < 9.5))
-    for c, r, m, rz, rx in (((-.4, 4.9, 13.4), (4.8, 6.0, .9), 'fur', 4, 76), ((-2.6, 3.7, 10.0), (3.0, 3.8, .8), 'fur_g', 14, 70), ((.4, 1.2, 7.1), (6.2, 3.8, 1.1), 'fur_l', 6, 4), ((-2.4, -2.4, 6.0), (4.2, 2.8, .8), 'fur', -18, 30), ((3.2, -3.4, 4.7), (3.8, 3.2, .8), 'fur_g', 24, 26), ((-.8, -6.4, 2.9), (4.8, 3.4, .7), 'fur', -8, 22), ((-7.8, 1.6, 10.9), (2.6, 3.2, .8), 'fur_g', 10, 4), ((8.6, 2, 9.7), (3.0, 2.8, .8), 'fur', -14, 4)):
-        pelt(c, r, m, rz, rx)
+    drift(F, -13, -7, 6, 1.4); drift(F, 13.6, -6, 6.4, 1.8); DRIFT[0] = 0; body(F, 2350, lambda x, y, z: (z > -2.4) & (y < 9.5), flat=True)
+    for c, r, m, rz, rx, dr in (((-2.4, 3.9, 13.0), (4.4, 5.6, .8), 'fur', 10, 74, .3), ((3.4, 3.7, 12.0), (4.0, 5.0, .8), 'fur_g', -12, 72, .3), ((.4, 3.0, 9.4), (4.6, 3.2, .9), 'fur_l', 4, 62, .4), ((.6, .8, 7.3), (6.8, 4.2, .8), 'fur', 6, 3, 1.6), ((-1.0, -.4, 7.7), (4.6, 3.4, .6), 'fur_l', -14, 5, 1.0), ((-3.0, -4.6, 4.2), (4.2, 3.2, .6), 'fur_g', -18, 18, 1.0), ((3.0, -6.2, 3.0), (4.4, 3.6, .6), 'fur', 22, 14, .8), ((-7.8, 1.0, 10.7), (2.7, 3.4, .6), 'fur_g', 10, 6, 1.4), ((8.6, 1.6, 9.5), (3.2, 3.0, .6), 'fur', -14, 6, 1.4)):
+        pelt(c, r, m, rz, rx, drop=dr, hair=10)
     tuskcurve([(-10.4, -1, -1), (-15.6, -4.4, 5), (-18.4, -5.4, 12.6), (-16.8, -4, 21), (-10.8, -1.6, 28)], 1.75); tuskcurve([(-9.4, -6, -1), (-13.0, -9.4, 3), (-14.4, -10.8, 7.8), (-12.6, -10, 12)], 1.1)
     W = spline([(11, 0, -1), (16, -3.4, 5), (18.4, -4.6, 11.6), (17.6, -4, 17)], 4); n = len(W); tube('tusk', W, [1.85 * (1 - .32 * i / (n - 1)) for i in range(n)], 8); hull('tusk_d', [W[-1] + Vector((math.cos(a) * 1.1, math.sin(a) * 1.1, (.2, 1.8, .6, 2.6, .9, .3)[k])) for k, a in enumerate([k * pi / 3 for k in range(6)])] + [W[-1] + Vector((math.cos(a), math.sin(a), -.5)) for a in (0, 2, 4)])
     tuskcurve([(9.4, -5.4, -1), (12.6, -9.6, 2.4), (14.4, -11.8, 6.8), (13.4, -11.6, 11)], 1.05)
@@ -735,7 +598,7 @@ def mammoth():
     """a hollow in the ice, 44 wide and 32 high, lit from its depth; a mammoth has slept in it since the first winter, its feet in the dark ice"""
     q = random.Random(21)
     # the depth: a bowl of broken facets, brightest behind the back of the beast, down to navy at its rim
-    nu, nv = 26, 18; V = []; T = []
+    nu, nv = 22, 16; V = []; T = []
     for j in range(nv + 1):
         for i in range(nu + 1):
             u, v = i / nu * 2 - 1, j / nv; x = u * 24; z = -2 + 34 * v; r = min(1.2, math.hypot(u, (v - .45) * 2)); V.append((x + q.uniform(-.55, .55), 6.4 - 6.0 * r ** 2.2 + q.uniform(-.35, .35), z + q.uniform(-.6, .6)))
@@ -758,7 +621,7 @@ def mammoth():
     F.ball('mam_d', (-8.4, -2.0, 16.4), (1.2, .5, 2.2), .3); F.tube('mam', [(11.6, .4, 13), (13, .3, 9.6), (12.8, .2, 6)], [.8, .45, .2], .8)
     F.ball('mam_l', (-10, .4, 21.2), (1.9, 1.5, 1.4), .3); F.ball('hole', (-12.2, -1.36, 15.3), (.3, .26, .34), .05)
     tone = lambda T, c, n, op, th, near=None: np.where((T == 'mam') & ((n[:, 2] < -.25) | (c[:, 1] > 1.2) | (c[:, 2] < 5.5)), 'mam_d', T)
-    fr = lambda x, z: surf(F, x, z=z); body(F, 2300, lambda x, y, z: (z > .2) & (y < 3.4), tone)
+    fr = lambda x, z: surf(F, x, z=z); body(F, 1550, lambda x, y, z: (z > .2) & (y < 3.4), tone)
     def coat(m, n, X, Z, L0, L1, w, lean, back=.05):  # locks in the field of the flank: long ones first
         for k in range(n):
             x = X[0] + (X[1] - X[0]) * (k + q.uniform(.1, .9)) / n; z = Z(x) + q.uniform(-.9, .9); y = fr(x, z)
@@ -776,7 +639,7 @@ def mammoth():
             lock('mam_d' if k % 3 else 'mam_l', (x, .3, z - .5), (1, 0, .3 - k * .03), q.uniform(1.6, 2.8), .55, .6)
     for s, P in ((-1, [(-11.6, -1.0, 13.0), (-12.8, -2.4, 9.4), (-15.6, -3.8, 6.6), (-19.2, -4.0, 6.8), (-21.0, -3.0, 10.0), (-20.0, -1.8, 13.4)]), (1, [(-11.8, 1.6, 13.2), (-13.8, 2.4, 9.8), (-16.8, 2.0, 8.2), (-19.0, .8, 10.2), (-18.6, -.2, 13.2)])):
         tuskcurve(P, .98 if s < 0 else .85)
-    trapper(14.4, -2.4, .9, 7.0, 0, 1); trapper(17.4, -3.6, .9, 6.6, 1, 2); trapper(20.2, -1.8, .9, 8.0, 2, 3)
+    trapper(14.8, -3.4, .9, 7.2, 0); trapper(18.4, -4.6, .9, 7.6, 1); trapper(21.2, -2.8, .9, 8.2, 2)
     # the ice round it: thick rolls over the hollow, jambs, lumps frozen over its feet and its rump
     F = Field((-34, -10, -5), (34, 8, 39), .65, 9); N = 11; P = [(-24.4 * math.cos(pi * k / N) * (1 + .05 * math.sin(k * 2.3)), 1.4 + .8 * math.sin(k * 1.9), -2 + 34 * math.sin(pi * k / N) ** .62) for k in range(N + 1)]
     F.tube('ice', P, [4.8, 4.0, 3.6, 3.7, 4.2, 3.4, 4.2, 3.6, 4.0, 3.8, 4.6, 5.2], 1, warp=1.0, size=7); F.tube('ice', [(-30, 3, -5), (-29.4, 3, 12), (-23, 3, 27), (0, 3, 35), (23, 3, 27), (29.4, 3, 12), (30, 3, -5)], 4, 2, warp=.8, size=9)
@@ -785,102 +648,16 @@ def mammoth():
     F.ball('ice', (0, 1.6, -1.2), (24, 6, 2.9), 1.4, warp=.5, size=6)  # the dark ice its feet stand in
     for c, r in (((-9.4, -2.4, .4), (3.6, 2.4, 3.4)), ((10.6, -1.4, 1), (2.6, 2.2, 6.6)), ((2.4, -3.0, .2), (3.4, 2, 2.4)), ((-19, -3.4, 0), (4, 3, 4))):
         F.ball('ice', c, r, 1.6, warp=.5, size=4)
-    block(F, (-26.6, -2.8, 0), 2.8, 11, (1.2, .3), 601, z0=-5); block(F, (26.4, -2, 0), 3.4, 17, (-1.4, .4), 602, z0=-5); block(F, (20.6, -5.4, 0), 2, 5, (-.4, -.4), 603, z0=-5); drift(F, -15, -6.4, 7, 1.4); drift(F, 7, -6, 8, 1.0)
-    body(F, 2500, lambda x, y, z: (z > -3) & (y < 4.6) & (z < 37))
+    block(F, (-26.6, -2.8, 0), 2.8, 11, (1.2, .3), 601, z0=-5); block(F, (26.4, -2, 0), 3.4, 17, (-1.4, .4), 602, z0=-5); block(F, (25.4, -6.4, 0), 1.8, 4, (-.4, -.4), 603, z0=-5); drift(F, -15, -6.4, 7, 1.4); drift(F, 7, -6, 8, 1.0); DRIFT[0] = 0
+    body(F, 1500, lambda x, y, z: (z > -3) & (y < 4.6) & (z < 37))
     for P, w in (([(-21, 25), (-17.6, 21), (-18.4, 16.6), (-16.4, 13)], .3), ([(21, 23), (16.8, 18.6), (17.4, 13.6), (14.6, 9.6)], .32), ([(17.2, 17.4), (13.8, 21), (14.4, 26)], .2)):  # dark cracks in the bright ice, thin at both ends
         W = spline([(x, 6.0 - 6.0 * min(1.2, math.hypot(x / 24, ((z + 2) / 34 - .45) * 2)) ** 2.2, z) for x, z in P], 3); n = len(W) - 1; tube('glow_n', W, [.02 + w * math.sin(pi * i / n) for i in range(n + 1)], 4, caps=False)
-
-
-def throne():
-    """the seat of the Yeti King: a heap of glacier ice he broke himself, hides thrown over it, the tusks of mammoths stuck round it (one is
-    broken), behind it a low wall of leaning slabs with light in its cracks; plunder lies where it fell. 38 wide, 29 high"""
-    q = random.Random(1); F = Field((-22, -14, -5), (22, 11, 28), .5, 1)
-    for c, r, h, l, n in (((-5.6, -3, 0), 7.4, 1.9, (0, 0), 7), ((6.4, -1.4, 0), 8.2, 2.4, (0, 0), 7), ((-1, 1.6, 0), 8.6, 4.4, (.2, 0), 7), ((.6, 3.4, 0), 6.6, 6.6, (0, 0), 6), ((2.2, -8.4, 0), 4.6, 1.0, (0, 0), 6)):  # the heap: ledges, not stairs
-        P = [(c[0] + math.cos(a) * r * k * q.uniform(.86, 1.12), c[1] + math.sin(a) * r * .74 * k * q.uniform(.86, 1.12), z + q.uniform(-.35, .35) * (z > 0)) for a in [2 * pi * (j + q.uniform(-.25, .25)) / n for j in range(n)] for k, z in ((1.12, -5), (.94, h))]; F.hull('ice', P, .5, .3, warp=.3, size=3)
-    block(F, (-7.4, 1.6, 0), 2.6, 10.6, (-.4, .4), 41, k=.9); block(F, (7.8, 2.2, 0), 3.0, 9.4, (.8, .2), 42, k=.9, n=6)
-    for x, r, h, l in ((-13.4, 3.6, 14, -3.6), (-7.6, 4.0, 18.6, -2.2), (-1.8, 4.4, 20.4, -.9), (4.6, 4.2, 22.6, 1.0), (10.4, 3.6, 16.8, 2.8), (15.2, 3.0, 10.4, 3.6)):  # the leaning wall behind
-        block(F, (x, 8 + abs(x) * .06, 0), r, h, (l, 1.0), int(500 + x * 3), n=5, k=.8, z0=-5)
-    for x, z0, z1, w, b in ((-4.9, 8, 18.4, .55, .5), (1.6, 13, 20.6, .6, -.5), (7.6, 7.4, 17.4, .7, .5), (-10.8, 4, 11, .45, -.4)):
-        cleft(F, x, lambda x, z: 5.0 + abs(x) * .05, z0, z1, w, 3.6, b, int(x * 3 + 50))
-    drift(F, -13, -7, 6, 1.4); drift(F, 13.6, -6, 6.4, 1.8); DRIFT[0] = 0; body(F, 3000, lambda x, y, z: (z > -2.4) & (y < 9.5))
-    for c, r, m, rz, rx in (((-.4, 4.9, 13.4), (4.8, 6.0, .9), 'fur', 4, 76), ((-2.6, 3.7, 10.0), (3.0, 3.8, .8), 'fur_g', 14, 70), ((.4, 1.2, 7.1), (6.2, 3.8, 1.1), 'fur_l', 6, 4), ((-2.4, -2.4, 6.0), (4.2, 2.8, .8), 'fur', -18, 30), ((3.2, -3.4, 4.7), (3.8, 3.2, .8), 'fur_g', 24, 26), ((-.8, -6.4, 2.9), (4.8, 3.4, .7), 'fur', -8, 22), ((-7.8, 1.6, 10.9), (2.6, 3.2, .8), 'fur_g', 10, 4), ((8.6, 2, 9.7), (3.0, 2.8, .8), 'fur', -14, 4)):
-        pelt(c, r, m, rz, rx)
-    tuskcurve([(-10.4, -1, -1), (-15.6, -4.4, 5), (-18.4, -5.4, 12.6), (-16.8, -4, 21), (-10.8, -1.6, 28)], 1.75); tuskcurve([(-9.4, -6, -1), (-13.0, -9.4, 3), (-14.4, -10.8, 7.8), (-12.6, -10, 12)], 1.1)
-    W = spline([(11, 0, -1), (16, -3.4, 5), (18.4, -4.6, 11.6), (17.6, -4, 17)], 4); n = len(W); tube('tusk', W, [1.85 * (1 - .32 * i / (n - 1)) for i in range(n)], 8); hull('tusk_d', [W[-1] + Vector((math.cos(a) * 1.1, math.sin(a) * 1.1, (.2, 1.8, .6, 2.6, .9, .3)[k])) for k, a in enumerate([k * pi / 3 for k in range(6)])] + [W[-1] + Vector((math.cos(a), math.sin(a), -.5)) for a in (0, 2, 4)])
-    tuskcurve([(9.4, -5.4, -1), (12.6, -9.6, 2.4), (14.4, -11.8, 6.8), (13.4, -11.6, 11)], 1.05)
-    for p, s in (((-7.4, -6.2, 1.9), 1.9), ((-9.8, -7.6, 1.2), 1.4), ((-5.2, -8.0, 1.2), 1.2), ((8.6, 1.0, 10.4), 1.3)):
-        lantern(p, s)
-    for x, y, z, a, t in ((9.4, -7.4, 1.0, -30, 60), (7.2, -8.4, .7, 50, -50), (11.4, -6.4, 1.6, 20, 0)):
-        helm(at(x, y, z, rz=a, rx=t), 1.15)
-    M = at(12.8, -4.8, 3.0, rz=-30, rx=62); lathe('gold', [(2.0, 0), (2.25, .1), (2.2, .3), (1.9, .32)], 10, M); lathe('iron', [(1.95, .05), (1.9, .28), (.7, .5), (.6, .85), (.05, 1.0)], 10, M)
-
-
-def mammoth():
-    """a hollow in the ice, 44 wide and 32 high, lit from its depth; a mammoth has slept in it since the first winter, its feet in the dark ice"""
-    q = random.Random(21)
-    # the depth: a bowl of broken facets, brightest behind the back of the beast, down to navy at its rim
-    nu, nv = 26, 18; V = []; T = []
-    for j in range(nv + 1):
-        for i in range(nu + 1):
-            u, v = i / nu * 2 - 1, j / nv; x = u * 24; z = -2 + 34 * v; r = min(1.2, math.hypot(u, (v - .45) * 2)); V.append((x + q.uniform(-.55, .55), 6.4 - 6.0 * r ** 2.2 + q.uniform(-.35, .35), z + q.uniform(-.6, .6)))
-    for j in range(nv):
-        for i in range(nu):
-            a = j * (nu + 1) + i; b = a + nu + 1; T += [(a, a + 1, b + 1), (a, b + 1, b)] if (i + j) % 2 else [(a, a + 1, b), (a + 1, b + 1, b)]
-    L = []
-    for t in T:
-        c = sum((Vector(V[i]) for i in t), Vector()) / 3; dx, dz = (c.x + .6) / 1.75, c.z - 20.5; w = math.atan2(dz, dx); L.append((math.hypot(dx, dz) * (1 + .13 * math.sin(3 * w + 1) + .1 * math.sin(7 * w)) + q.uniform(-.5, .5), t))
-    L.sort(); n = len(L)
-    for m, a, b in (('glow', 0, .17), ('glow_m', .17, .34), ('glow_d', .34, .52), ('glow_n', .52, .74), ('abyss', .74, 1)):
-        P = [t for _, t in L[int(a * n):int(b * n)]]; use = sorted({i for t in P for i in t}); k = {v: i for i, v in enumerate(use)}; add(m, [V[i] for i in use], [tuple(k[i] for i in t) for t in P])
-    # the beast, its side to the hall, its head to the left: 28 long, 23 high, 6 deep
-    F = Field((-20, -4.6, -1), (14, 5.4, 26), .36, 5); B = lambda c, r, k=1.6, m='mam', **a: F.ball(m, c, r, k, **a)
-    B((-3.6, .4, 16.6), (5.6, 2.9, 6.0)); B((1.4, .4, 13.4), (8, 3.2, 5.6)); B((7.8, .4, 11.6), (4.6, 2.8, 5.2)); B((0, .4, 10), (6.4, 2.7, 3.4))
-    B((-10.6, .4, 16.2), (3.0, 2.2, 4.0), 1.2); B((-9.9, .4, 20.4), (2.2, 1.7, 1.9), 1.2); B((-12.2, .4, 14.2), (1.9, 1.6, 2.6), 1.0)
-    F.tube('mam', spline([(-12.6, .4, 15.4), (-14.2, .3, 11.4), (-14.8, 0, 7.4), (-14.0, -.4, 4.0), (-14.8, -.8, 2.4), (-16.4, -1, 2.8)], 3), [1.9, 1.8, 1.7, 1.55, 1.45, 1.35, 1.25, 1.15, 1.05, .98, .9, .82, .74, .66, .58, .5], .9)
-    for x, y, x1, r in ((-5.4, -1.5, -5.8, 1.9), (-2.4, 2.1, -1.6, 1.8), (7.0, -1.4, 8.4, 2.0), (4.6, 2.2, 5.2, 1.8)):
-        F.tube('mam', [(x, y, 11), (x * .98, y * 1.1, 6), (x1, y * 1.1, 3), (x1, y * 1.1, -.4)], [r * 1.35, r, r * .78, r * .98], 1.0)
-    F.ball('mam_d', (-8.4, -2.0, 16.4), (1.2, .5, 2.2), .3); F.tube('mam', [(11.6, .4, 13), (13, .3, 9.6), (12.8, .2, 6)], [.8, .45, .2], .8)
-    F.ball('mam_l', (-10, .4, 21.2), (1.9, 1.5, 1.4), .3); F.ball('hole', (-12.2, -1.36, 15.3), (.3, .26, .34), .05)
-    tone = lambda T, c, n, op, th, near=None: np.where((T == 'mam') & ((n[:, 2] < -.25) | (c[:, 1] > 1.2) | (c[:, 2] < 5.5)), 'mam_d', T)
-    fr = lambda x, z: surf(F, x, z=z); body(F, 2300, lambda x, y, z: (z > .2) & (y < 3.4), tone)
-    def coat(m, n, X, Z, L0, L1, w, lean, back=.05):  # locks in the field of the flank: long ones first
-        for k in range(n):
-            x = X[0] + (X[1] - X[0]) * (k + q.uniform(.1, .9)) / n; z = Z(x) + q.uniform(-.9, .9); y = fr(x, z)
-            if y is not None and y < 2:
-                lock(m, (x, y - .02, z), (lean + q.uniform(-.25, .25), -.1, -1), q.uniform(L0, L1), w * q.uniform(.75, 1.3))
-    belly = lambda x: 9.4 + .25 * math.sin(x * 1.3)
-    coat('mam_d', 30, (-9, 11), lambda x: belly(x) - .4, 3.6, 6.2, .72, .12); coat('mam', 34, (-9.4, 11.4), lambda x: belly(x) + 2.6, 3, 5, .7, .15); coat('mam_l', 22, (-8.6, 10.6), lambda x: 14.6 - max(0, x) * .24, 2.4, 4.6, .62, .22)
-    coat('mam', 26, (-8.4, 10), lambda x: 17.4 - max(0, x + 1) * .42, 2.2, 3.8, .66, .25); coat('mam_l', 14, (-7.6, 1.4), lambda x: 20.2 - abs(x + 3.4) * .3, 1.8, 3.2, .55, .3)
-    coat('mam_d', 9, (-12.6, -9), lambda x: 13.6, 1.8, 3.6, .5, .1); coat('mam_l', 8, (-12.2, -8.6), lambda x: 19.6, 1.4, 2.8, .45, .2)
-    for x in (-5.6, 7.4):
-        coat('mam_d', 7, (x - 1.9, x + 2.1), lambda x: 6.6, 2.2, 3.6, .55, .05)
-    for k in range(16):  # the crest against the light
-        x = -10.8 + k * 1.35; z = surf(F, x, y=.4)
-        if z:
-            lock('mam_d' if k % 3 else 'mam_l', (x, .3, z - .5), (1, 0, .3 - k * .03), q.uniform(1.6, 2.8), .55, .6)
-    for s, P in ((-1, [(-11.6, -1.0, 13.0), (-12.8, -2.4, 9.4), (-15.6, -3.8, 6.6), (-19.2, -4.0, 6.8), (-21.0, -3.0, 10.0), (-20.0, -1.8, 13.4)]), (1, [(-11.8, 1.6, 13.2), (-13.8, 2.4, 9.8), (-16.8, 2.0, 8.2), (-19.0, .8, 10.2), (-18.6, -.2, 13.2)])):
-        tuskcurve(P, .98 if s < 0 else .85)
-    trapper(14.4, -2.4, .9, 7.0, 0, 1); trapper(17.4, -3.6, .9, 6.6, 1, 2); trapper(20.2, -1.8, .9, 8.0, 2, 3)
-    # the ice round it: thick rolls over the hollow, jambs, lumps frozen over its feet and its rump
-    F = Field((-34, -10, -5), (34, 8, 39), .65, 9); N = 11; P = [(-24.4 * math.cos(pi * k / N) * (1 + .05 * math.sin(k * 2.3)), 1.4 + .8 * math.sin(k * 1.9), -2 + 34 * math.sin(pi * k / N) ** .62) for k in range(N + 1)]
-    F.tube('ice', P, [4.8, 4.0, 3.6, 3.7, 4.2, 3.4, 4.2, 3.6, 4.0, 3.8, 4.6, 5.2], 1, warp=1.0, size=7); F.tube('ice', [(-30, 3, -5), (-29.4, 3, 12), (-23, 3, 27), (0, 3, 35), (23, 3, 27), (29.4, 3, 12), (30, 3, -5)], 4, 2, warp=.8, size=9)
-    for x, w, L_ in ((-15, 3, 3.6), (-4, 3.4, 2.6), (8, 4.4, 4.6), (16.6, 3, 8)):
-        lip(F, x, -1.8, 29.6 - .032 * x * x, w, 2, q, 3, L_)
-    F.ball('ice', (0, 1.6, -1.2), (24, 6, 2.9), 1.4, warp=.5, size=6)  # the dark ice its feet stand in
-    for c, r in (((-9.4, -2.4, .4), (3.6, 2.4, 3.4)), ((10.6, -1.4, 1), (2.6, 2.2, 6.6)), ((2.4, -3.0, .2), (3.4, 2, 2.4)), ((-19, -3.4, 0), (4, 3, 4))):
-        F.ball('ice', c, r, 1.6, warp=.5, size=4)
-    block(F, (-26.6, -2.8, 0), 2.8, 11, (1.2, .3), 601, z0=-5); block(F, (26.4, -2, 0), 3.4, 17, (-1.4, .4), 602, z0=-5); block(F, (20.6, -5.4, 0), 2, 5, (-.4, -.4), 603, z0=-5); drift(F, -15, -6.4, 7, 1.4); drift(F, 7, -6, 8, 1.0)
-    body(F, 2500, lambda x, y, z: (z > -3) & (y < 4.6) & (z < 37))
-    for P, w in (([(-17.4, 22), (-13, 19.4), (-13.8, 24), (-9, 26.6)], .3), ([(17.6, 20), (13.4, 16.4), (14, 12), (10.6, 9.4)], .34), ([(13.4, 16.4), (9.6, 20.4), (10.4, 24.4)], .22)):  # cracks, thin at both ends
-        n = len(P); W = [w * v for v in ((0, 1, .7, 0) if n == 4 else (0, 1, 0))]
-        for i in range(n - 1):
-            a, b = Vector(P[i]), Vector(P[i + 1]); e = (b - a).normalized(); s = Vector((-e.y, e.x)); u, v = W[i], W[i + 1]; y = 3.2; add('ice_l', [(p.x, y, p.y) for p in (a - s * u, a + s * u, b + s * v, b - s * v)], [(0, 1, 2, 3)])
 
 
 def furbed():
     """a sleeping place, 14 wide: soft hides thrown one over another in a hollow of the snow"""
     for c, r, m, rz, rx in (((-3, 2.8, .4), (4.4, 2.4, 1.6), 'fur', 14, 6), ((3.2, 2.6, .6), (3.8, 2.4, 1.7), 'fur_l', -20, 4), ((-5, -1, .3), (2.5, 3.4, 1.3), 'fur_g', 10, 0), ((5, -1, .3), (2.4, 3.2, 1.2), 'fur', -10, 0), ((.4, -.4, .4), (4.4, 3.0, .7), 'fur_l', 24, 0), ((-1.8, -3.2, .3), (3.6, 2.2, .8), 'fur', -12, 5), ((3, -3.8, .2), (2.8, 2.0, .7), 'fur_g', 20, 5)):
-        pelt(c, r, m, rz, rx)
+        pelt(c, r, m, rz, rx, n=11, hair=5 if c[1] < 0 else 2)
 
 
 def bones():
@@ -892,7 +669,7 @@ def bones():
             tube('bone', [p, p + Vector((.1, s * h * .8, h * .55)), p + Vector((.3, s * h * .95, -.2)), p + Vector((.4, s * h * .5, -p.z - .5))], [.17, .18, .14, .06], 4, caps=False)
     M = at(-1.4, -3.4, .1, rz=-30); ball('bone', (0, .4, .8), (.75, .9, .7), 7, 4, M); box('bone', (0, -.8, .5), (.75, 1.6, .6), M)
     for s in (-1, 1):
-        box('hole', (s * .5, -.2, .85), (.3, .34, .32), M); tube('tusk_d', spline([(s * .4, .7, 1.3), (s * 1.0, 1.4, 2.8), (s * 1.7, 3.0, 3.0), (s * 2.0, 4.0, 1.8)], 2), [.32, .3, .26, .22, .16, .1, .02], 5, M=M)
+        box('hole', (s * .5, -.2, .85), (.3, .34, .32), M); tube('tusk_d', spline([(s * .4, .7, 1.3), (s * 1.0, 1.4, 2.8), (s * 1.7, 3.0, 3.0), (s * 2.0, 4.0, 1.8)], 2), [.32, .3, .26, .22, .16, .1, .02], 4, M=M)
     bones_((3, -2.4, .05), 6, 8, 2.4)
 
 
@@ -903,25 +680,6 @@ def tracks():
         w(1, .06, 'print'); w(.7, .09, 'print_d', -.12)
         for t in range(4):
             x = -1.15 + t * .76; y = 2.05 + (0, .34, .36, .02)[t]; add('print_d', [(x + math.cos(a) * .36, y + math.sin(a) * (.62 if a < pi else .36), .08) for a in [2 * pi * j / 7 for j in range(7)]], [tuple(range(7))], False, M)
-
-
-# ------------------------------------------------------------------------------------------------------- the Wolf Den
-def bank(P, cuts, seed):
-    """a bank of old ice with burrows melted into it; cuts = [(centre, radii)]"""
-    b = bmesh.new()
-    for p in P:
-        b.verts.new(p)
-    r = bmesh.ops.convex_hull(b, input=b.verts); bmesh.ops.delete(b, geom=list(set(r['geom_interior'] + r['geom_unused'])), context='VERTS'); b.verts.index_update()
-    body = ([v.co.copy() for v in b.verts], [[v.index for v in f.verts] for f in b.faces]); b.free(); carve('ice_d', 'abyss', body, [(c, r, (0, 0, 0)) for c, r in cuts])
-
-
-def mouth(x, y, z, w, h, seed, ms=('fur', 'fur_l', 'fur_d')):
-    """the lip of a burrow: furs trodden out over the sill, a broken brow of ice with icicles over it"""
-    q = random.Random(seed); shag((x, y + 1.4, z), (w * .92, 3.0), .9, seed, ms, None, 2, 1.8, (pi * .98, pi * 2.02))
-    tuft_ = max(3, int(w * 1.1))
-    for k in range(tuft_):
-        u = (k + .5) / tuft_ * 2 - 1; zz = z + .5 + h * 1.95 * math.sqrt(max(0, 1 - (u * .92) ** 2)); L = q.uniform(.5, 1) * h * .62 * (.45 + .55 * abs(u)); icicle((x + u * w * .96, y - .35, zz + .5), L, .26 + L * .11, 'ice_l' if k % 2 else 'ice')
-    P = [(x - math.cos(t) * w * 1.08, y + .5 + .4 * math.sin(t * 3), z + .4 + math.sin(t) ** .8 * h * 2.02) for t in [pi * k / 7 for k in range(8)]]; tube('ice', P, [w * f * q.uniform(.8, 1.2) for f in (.2, .17, .14, .13, .15, .13, .17, .2)], 6)
 
 
 def packden():
@@ -939,9 +697,9 @@ def packden():
     cleft(F, 2.8, -7.4, 5, 18, .7, 3, .5, 5); cleft(F, -.6, -7.2, 12, 23, .5, 2.6, -.4, 8)
     for x, y, r, h in ((-28, -4.4, 7, 3), (5, -10, 5, 1), (15, -8, 6, 1.6), (31, -3, 6, 3)):
         drift(F, x, y, r, h)
-    F.snow((-20, 0, 12), (8, 6, 4), 1.2)
+    F.snow((-20, 0, 12), (8, 6, 4), 1.2); DRIFT[0] = 0
     deep = lambda T, c, n, op, th, near=None: np.where((T == 'hole') & (c[:, 1] < 1.0), 'abyss', ice_tone(T, c, n, op, th, near))
-    body(F, 3500, lambda x, y, z: (z > -3) & (y < 14) & (abs(x) < 33) & (z < 33), deep)
+    body(F, 2850, lambda x, y, z: (z > -3) & (y < 14) & (abs(x) < 33) & (z < 33), deep)
     for k, ((x, y, z), w, h, d) in enumerate(B):
         wolfbed((x, y - .8, z - .1), w * .88, 60 + k)
     lantern((-19.6, -6.4, .9), 1.7); tube('bone', [(-8.6, -8.6, .5), (-6.6, -9.4, .6)], .3, 5)
@@ -955,17 +713,17 @@ def burrow():
     for x, L in ((-4.4, 1.5), (-3, .9), (-.7, 2.1), (1.5, 1.1), (3.9, 1.9)):
         F.hang.append(((x, -3.8 + abs(x) * .16, 6.6 - .06 * x * x), L, .42, (0, 0)))
     F.snow((0, 3, 11), (8, 6, 3), 1.1); drift(F, -8, -4, 5, 1.6); drift(F, 8, -3.6, 5, 1.2)
-    body(F, 720, lambda x, y, z: (z > -2.4) & (y < 8)); wolfbed((0, -4.2, .2), 4.4, 9, ('fur_g', 'fur_l', 'fur'))
+    body(F, 560, lambda x, y, z: (z > -2.4) & (y < 8)); wolfbed((0, -4.2, .2), 4.4, 9, ('fur_g', 'fur_l', 'fur'))
 
 
 def ice_tone(T, c, n, op, th, near=None):
     """deep navy in the crevices, blue on the body, light only on thin ribs and on what looks up (`near` evens the shade out over neighbours)"""
-    o = T.copy(); i = T == 'ice'; up = n[:, 2]; k = near(np.clip(op, 0, 1) * 1.0 + up * .55 - n[:, 0] * .22 - np.clip(th - .6, 0, .4) * .5, 3)
+    o = T.copy(); i = T == 'ice'; up = n[:, 2]; u2 = near(up, 2); k = near(np.clip(op, 0, 1) * 1.0 + up * .55 - n[:, 0] * .22 - np.clip(th - .6, 0, .4) * .5, 3)
     s = T == 'snow'; o[s & (up < .05)] = 'ice_d'; o[i] = 'ice_d'; o[i & (k > .86)] = 'ice'; o[i & (k > 1.32)] = 'ice_l'; o[i & (k < .34)] = 'abyss'
     r = T == 'rock'; o[r & (k < .62)] = 'rock_d'; o[(r & (up > .74)) | (r & (up > .55) & (op > 1))] = 'snow'
     if DRIFT[0]:
-        o[(c[:, 2] < 2.3) & (up > .4) & (i | s | r)] = 'snow'
-    g = T == 'glow'; o[g & (op > .3)] = 'glow_m'; o[g & (op > .6)] = 'glow_d'; o[g & (op > .86)] = 'ice_d'
+        o[(c[:, 2] < 2.3) & (u2 > .42) & (i | s | r)] = 'snow'
+    g = T == 'glow'; o[g & (op < .17)] = 'glow_h'; o[g & (op > .3)] = 'glow_m'; o[g & (op > .6)] = 'glow_d'; o[g & (op > .86)] = 'ice_d'
     return o
 
 
@@ -976,7 +734,7 @@ def body(F, tris, keep=None, tone=ice_tone, flat=False, calm=1):
         if N:
             NR.setdefault(m, {}).update({o + i: v for i, v in enumerate(N)})
     for p, L, r, bend in F.hang:
-        icicle(p, L, r, 'ice', 5 if L > 5 else 4, bend, 'ice_l')
+        icicle(p, L, r, 'ice', 5 if L > 8 else 4 if L > 3 else 3, bend, 'ice_l')
 
 
 def surf(F, x, z=None, y=None):
@@ -1002,7 +760,7 @@ def block(F, c, r, h, lean, seed, n=5, z0=-4, k=.7, m='ice', cap=True, melt=.5, 
 
 
 def drift(F, x, y, r, h, m='snow', k=1.4):
-    DRIFT[0] = 1; F.ball(m, (x, y, -1.2), (r, r * .72, h + 1.2), k, warp=.35, size=5)
+    DRIFT[0] = 1; F.ball(m, (x, y, -2.6), (r * 1.12, r * .8, h + 2.6), k, warp=.35, size=5)
 
 
 def lip(F, x, y, z, w, d, q, n, L, m='ice', r=(.5, 1.25)):
@@ -1025,7 +783,7 @@ def hump():
     for x, y, r in ((-7, 1.4, (6, 5, 7.4)), (2, 2.4, (6.4, 5.4, 12)), (9.4, 1.6, (4.6, 4.4, 6)), (-1.6, -3, (4.4, 3, 3.6))):
         F.ball('ice', (x, y, 0), r, 2.2, warp=.7, size=6)
     F.snow((1.8, 2, 12), (5.4, 4.6, 3), .8); F.snow((-7.4, 1, 7.4), (4.6, 3.8, 2), .8); drift(F, 6, -4, 6, 1.6); drift(F, -9, -3.6, 5, 1.4)
-    body(F, 620, lambda x, y, z: (z > -2.6) & (y < 5))
+    body(F, 520, lambda x, y, z: (z > -2.6) & (y < 5))
 
 
 def stone():
@@ -1035,61 +793,68 @@ def stone():
         block(F, c, r, h, l, int(800 + c[0] * 10), n=6, z0=-6, m='rock', k=.8, soft=.25)
     for x, z in ((1, 20), (6.4, 13), (-4.4, 9)):
         F.hang.append(((x, -2.2, z), 3.4, .5, (0, 0)))
-    drift(F, -4, -4.6, 7, 2.2); drift(F, 6, -4.4, 6, 1.6); body(F, 850, lambda x, y, z: (z > -3) & (y < 5.5), flat=True)
+    drift(F, -4, -4.6, 7, 2.2); drift(F, 6, -4.4, 6, 1.6); body(F, 740, lambda x, y, z: (z > -3) & (y < 5.5), flat=True)
 
 
-def pelt(c, r, m, rz=0, rx=0, seed=None, n=13):
-    """a soft hide thrown over what lies there: a low lobed cushion with a shaggy rim"""
+def pelt(c, r, m, rz=0, rx=0, seed=None, n=12, drop=0, hair=8):
+    """a soft hide thrown over what lies there: a low lobed cushion with a shaggy rim; drop: how far its rim hangs down over an edge"""
     q = random.Random(seed if seed is not None else int(c[0] * 37 + c[1] * 11 + c[2] * 5)); M = at(*c, rz=rz, rx=rx); ph = q.uniform(0, 6); vs = [(0, 0, r[2])]; J = [q.uniform(.86, 1.14) for _ in range(n)]
-    for k, h in ((.42, .94), (.78, .66), (1.0, .16), (1.12, -.35), (.8, -.7)):
+    for k, h in ((.5, .9), (.92, .5), (1.12, -.3)):
         for j in range(n):
-            a = 2 * pi * j / n; w = k * (1 + .13 * math.sin(2 * a + ph) + .07 * math.sin(5 * a + ph)) * (J[j] if k > .9 else 1) * (1 + (.12 if j % 2 else -.1) * (k == 1.12)); vs.append((math.cos(a) * r[0] * w, math.sin(a) * r[1] * w, r[2] * h * (1 + q.uniform(-.14, .14))))
-    F = [(0, 1 + j, 1 + (j + 1) % n) for j in range(n)] + [(1 + i * n + j, 1 + (i + 1) * n + j, 1 + (i + 1) * n + (j + 1) % n, 1 + i * n + (j + 1) % n) for i in range(4) for j in range(n)]
+            a = 2 * pi * j / n; w = k * (1 + .13 * math.sin(2 * a + ph) + .07 * math.sin(5 * a + ph)) * (J[j] if k > .9 else 1) * (1 + (.1 if j % 2 else -.1) * (k > 1)) * (1 - .1 * (drop > 0) * (k > 1)); vs.append((math.cos(a) * r[0] * w, math.sin(a) * r[1] * w, r[2] * h * (1 + q.uniform(-.14, .14)) - (drop * (.75 + .5 * (j % 2) + q.uniform(-.2, .2)) if k > 1 else 0)))
+    F = [(0, 1 + j, 1 + (j + 1) % n) for j in range(n)] + [(1 + i * n + j, 1 + (i + 1) * n + j, 1 + (i + 1) * n + (j + 1) % n, 1 + i * n + (j + 1) % n) for i in range(2) for j in range(n)]
     add(m, vs, F, True, M)
+    for k in range(hair):  # combed hair over the rim that looks to the hall
+        a = pi * (1.02 + .96 * (k + q.uniform(.2, .8)) / hair); e = .92 if k % 2 else .6; p = M @ Vector((math.cos(a) * r[0] * e, math.sin(a) * r[1] * e, r[2] * (.6 if k % 2 else .88))); d = M.to_3x3() @ Vector((math.cos(a), math.sin(a), -.3 - drop * .5)); lock(m, p, d, min(r[0], r[1]) * q.uniform(.45, .7), .15 * r[0], .5)
 
 
+# ------------------------------------------------------------------------------------------------------- the Wolf Den
 def lock(m, p, d, L, w, droop=.5):
     """a lock of long hair: flat, bent down by its weight, a sharp end"""
     p = Vector(p); d = Vector(d).normalized(); e = d.cross(Vector((0, 1, 0))); e = e.normalized() if e.length > .05 else Vector((1, 0, 0)); o = Vector((0, -.16 * w - .06, 0)); a = p + d * L * .45; b = p + d * L + Vector((0, 0, -droop * L * .3))
     add(m, [p - e * w * .8, p + o, p + e * w * .8, a - e * w, a + o * 1.8, a + e * w, b], [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)], True)
 
 
-def trapper(x, y, z, h, pose, seed):
-    """one of the three lost trappers (secret W24): hood, pack, long coat; pose 0 leans on his staff, 1 cowers over the lantern, 2 shields his eyes"""
-    s = h / 6; F = Field((-3, -3, -.6), (3, 3, 7.4), .2, seed); f = lambda P: [(a, b, c) for a, b, c in P]; low = pose == 1
-    zt = 2.6 if low else 4.0; lean = (.5, .9, -.25)[pose]
-    F.tube('cloak', f([(0, 0, .2), (lean * .3, 0, zt * .5), (lean, 0, zt)]), [1.15 if low else .95, 1.0, .72], .3); F.ball('cloak', (lean, -.05, zt + .95), (.66, .72, .8), .3); F.tube('cloak', [(lean - .1, .5, zt + 1.4), (lean + .2, .9, zt + .7)], [.4, .15], .3)
-    F.ball('cloak_l', (lean - .1, .95, zt - .5), (.72, .6, 1.0), .12); F.tube('cloak_l', [(lean - .9, .95, zt + .5), (lean + .8, .95, zt + .55)], .3, .1); F.ball('hole', (lean + (-.2 if pose == 2 else .1), -.62, zt + .9), (.4, .3, .46), .1)
-    A = (((-.7, -.1, 3.7), (-1.4, -.8, 2.9), (-1.7, -1.1, 3.5)), ((.4, -.4, 2.3), (.2, -1.4, 1.6), (.5, -1.8, 1.4)), ((-.8, -.2, 3.8), (-1.6, -.7, 4.4), (-.8, -1.2, 5.3)))[pose]
-    F.tube('cloak', A, [.42, .36, .26], .2); F.tube('cloak', [(lean + .6, 0, zt - .2), (lean + 1.1, -.3, zt - 1.3), (lean + .8, -.8, zt - 1.8)], [.42, .36, .26], .2)
-    M = at(x, y, z, s=s)
-    for m, (V, Q, N) in F.mesh(300, lambda c, n: c[:, 2] > .1).items():
-        add(m, V, Q, True, M)
+def trapper(x, y, z, h, pose):
+    """one of the three lost trappers (secret W24): a long coat with a fur hem and a belt, boots, a deep hood lined with fur, a pack with a rolled
+    hide; pose 0 leans on his staff, 1 kneels over the lantern, 2 shields his eyes from the light"""
+    low = pose == 1; M = at(x, y, z, s=h / 6.4, rz=(-24, 26, -34)[pose]); zt = 3.0 if low else 4.4; lx, ly = ((.3, 0), (.1, -.75), (-.15, .15))[pose]; w = 1.45 if low else 1.12; z0 = .35 if low else 1.0
+    path = [(0, .1, z0), (lx * .3, ly * .3, z0 + (zt - z0) * .45), (lx * .7, ly * .7, zt - .5), (lx, ly, zt + .25)]; tube('cloak', path, [w, w * .8, .92, .5], 8, M=M); tube('cloak_l', [(0, .1, z0 - .16), (0, .1, z0 + .2)], w * 1.08, 8, M=M)
+    b = Vector(path[1]).lerp(Vector(path[0]), .1); tube('mam_l', [b, b + Vector((0, 0, .28))], w * .9, 8, M=M)
+    for s in (-1, 1):
+        tube('hole', [(s * .5, .1, z0 + .2), (s * .52, 0, .3)], [.4, .34], 5, M=M); ball('hole', (s * .54, -.3, .22), (.36, .62, .3), 6, 3, M)
+    c = Vector((lx * 1.1, ly * 1.15 - .1, zt + .95)); H = M @ at(*c, rx=(4, 26, -14)[pose]); ball('cloak', (0, .1, 0), (.78, .86, .9), 8, 5, H); tube('cloak', [(0, .6, .55), (0, 1.05, .25), (0, 1.2, -.3)], [.45, .3, .05], 5, M=H); ball('hole', (0, -.5, -.05), (.5, .36, .6), 7, 4, H)
+    tube('cloak_l', [(math.cos(a) * .56, -.72 + .14 * abs(math.cos(a)), -.03 + math.sin(a) * .68) for a in [k * pi / 4 for k in range(9)]], .19, 4, M=H, caps=False)
+    B = M @ at(lx * .7, ly * .55 + 1.15, zt - .75, rx=(0, 16, 0)[pose]); cut([(i * .8, j * .5, k * 1.05) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)], B, 'mam_l', 'mam_l', .22); tube('cloak_l', [(-1.05, 0, 1.4), (1.05, 0, 1.4)], .38, 6, M=B)
+    A = ((((-1.3, -.75, 3.3), (-1.55, -1.4, 4.0)), ((1.25, -.05, 3.2), (.95, -.65, 2.4))), (((-1.15, -1.5, 2.1), (-.35, -2.05, 1.9)), ((1.25, -1.4, 2.1), (.55, -2.05, 1.7))), (((-1.5, -.55, 4.9), (-.75, -1.25, 5.75)), ((1.25, .15, 3.3), (1.45, -.35, 2.3))))[pose]
+    for s, P in zip((-1, 1), A):
+        tube('cloak', [(lx + s * .55, ly, zt - .05), *P], [.42, .38, .3], 5, M=M); ball('hole', P[-1], .27, 5, 3, M)
     if pose == 0:
-        tube('cloak_l', [(-1.75, -1.15, 0), (-1.65, -1.1, 6.6)], .12, 4, M=M)
+        tube('wood', [(-1.62, -1.5, -.2), (-1.52, -1.42, 7.0)], .12, 4, M=M)
     if pose == 1:
-        lantern((.2, -1.9, 0), .85, M)
+        lantern((.1, -2.6, 0), 1.05, M)
 
 
 def rift():
     """behind the stacks: the wall of the shaft is split to the open sky, so the highest nest stands against the light; 34 wide, 58 high"""
-    q = random.Random(66); F = Field((-19, -6, -6), (19, 8, 60), .75, 66); C = [(-1.6, 12, .4), (-.6, 18, 2.0), (1.2, 24, 3.4), (-.4, 31, 5.4), (1.0, 38, 7.6), (.2, 45, 8.8), (.8, 52, 9.6), (.4, 64, 10)]
+    q = random.Random(66); F = Field((-22, -6, -6), (22, 8, 60), .75, 66); C = [(-1.6, 12, .4), (-.6, 18, 2.0), (1.0, 23, 5.0), (-.4, 29, 8.0), (.8, 36, 9.6), (.2, 45, 10), (.8, 52, 10.4), (.4, 64, 10.6)]
     for s in (-1, 1):  # both lips of the rift: split blocks, one behind another
         for k, z in enumerate((-6, 5, 16, 26, 36, 46)):
-            i = min(range(len(C)), key=lambda j: abs(C[j][1] - z - 6)); x0 = C[i][0] + s * (C[i][2] + q.uniform(-.7, .9)); P = [(x0 + s * dx + q.uniform(-.6, .6), y + q.uniform(-.7, .7), z + dz + q.uniform(-1.4, 1.4)) for dx in (0, 10) for y in (-3 + (k % 2) * 1.4, 7) for dz in (-1.5, 13)]; F.hull('rock' if k < 4 else 'ice', P, .3, .25, warp=.35, size=3.4)
+            i = min(range(len(C)), key=lambda j: abs(C[j][1] - z - 6)); x0 = C[i][0] + s * (C[i][2] + q.uniform(-.7, .9)); P = [(x0 + s * dx + q.uniform(-.6, .6), y + q.uniform(-.7, .7), z + dz + q.uniform(-1.4, 1.4)) for dx in (0, 9) for y in (-3 + (k % 2) * 1.4, 7) for dz in (-1.5, 13)]; F.hull('rock' if k < 4 else 'ice', P, .3, .25, warp=.35, size=3.4)
             F.snow((x0 + s * 3, -1.6, z + 12), (5, 4, 3), 1.5)
     F.hull('rock', [(x, y, z) for x in (-9, 9) for y in (-2, 7) for z in (-7, 11)], .4, .3, warp=.5)
-    body(F, 1100, lambda x, y, z: (z > -4) & (y < 6) & (z < 58), flat=True)
+    body(F, 900, lambda x, y, z: (z > -4) & (y < 6) & (z < 58), flat=True)
     N = 9
     for m, y, a, b in (('sky_d', 5.4, 10, 32), ('sky', 5.4, 32, 60)):
-        add(m, [(x, y, z + 1.6 * math.sin(x * .6)) for z in (a, b) for x in [-13 + 26 * i / N for i in range(N + 1)]], [(i, i + 1, N + 2 + i, N + 1 + i) for i in range(N)])
+        add(m, [(x, y, z + 1.6 * math.sin(x * .6)) for z in (a, b) for x in [-15 + 30 * i / N for i in range(N + 1)]], [(i, i + 1, N + 2 + i, N + 1 + i) for i in range(N)])
 
 
-def wolfbed(c, r, seed, M=('fur', 'fur_l', 'fur_g')):
+def wolfbed(c, r, seed,  M=('fur', 'fur_l', 'fur_g')):
     """soft hides one over another in a burrow, spilling over its sill; c = the middle of the sill, r = half width"""
     q = random.Random(seed); x, y, z = c; h = .5 + .07 * r
     for k, (dx, dy, dz, f, g, rx) in enumerate(((0, 5.0, 1.0, .85, .5, 0), (-.45, 2.6, .7, .6, .42, 6), (.42, 2.2, .7, .62, .4, 6), (-.2, -.3, .35, .62, .34, 14), (.5, -.7, .15, .44, .3, 16))):
-        pelt((x + dx * r, y + dy, z + dz), (r * f, 1 + r * g, h), M[k % 3], q.uniform(-24, 24), rx, seed * 7 + k, 11)
+        if r > 4 or k in (0, 1, 4):
+            pelt((x + dx * r, y + dy, z + dz), (r * f, 1 + r * g, h), M[k % 3], q.uniform(-24, 24), rx, seed * 7 + k, 10, .5, (0, 0, 3, 6, 6)[k])
 
 
 def ground(name):
@@ -1097,7 +862,7 @@ def ground(name):
     broken floes and tongues of snow along the shore of the ice, so the steps of the terrain do not show; the trodden way to the throne"""
     D = json.load(open(os.path.join(HERE, 'ground.json'))); q = random.Random(len(name)); H = D['height']; st = D['step']; half = D['half']
     def z(x, y):
-        v = [H.get(f'{int(round((x + dx + half) / st))},{int(round((-y + dy + half) / st))}') for dx, dy in ((0, 0), (1.2, 0), (-1.2, 0), (0, 1.2), (0, -1.2))]; v = [w for w in v if w is not None]; return max(v) if v else None
+        v = [H.get(f'{int(round((x + dx + half) / st))},{int(round((-y + dy + half) / st))}') for dx, dy in ((0, 0), (1.2, 0), (-1.2, 0), (0, 1.2), (0, -1.2))]; return next((w for w in v if w is not None), None)
     def plate(m, c, rx, ry, rot, up, n=9, edge=None, jag=.22):
         O = [2 * pi * (k + q.uniform(-.3, .3)) / n for k in range(n)]; P = []
         for a in O:
@@ -1117,14 +882,14 @@ def ground(name):
         P = [Vector(p) for p in L]; s = 0
         for i in range(0, len(P) - 1):
             a, b = P[i], P[i + 1]; t = (b - a); u = t.normalized(); nrm = Vector((-u.y, u.x)); r = math.atan2(u.y, u.x); c = a.lerp(b, .5)
-            plate('snow', c - nrm * q.uniform(.6, 1.8), t.length * q.uniform(.62, .85), q.uniform(1.7, 3.0), r + q.uniform(-.25, .25), q.uniform(.16, .3), 9)  # the snow bank
+            plate('snow', c - nrm * q.uniform(.6, 1.8), t.length * q.uniform(.62, .85), q.uniform(1.7, 3.0), r + q.uniform(-.25, .25), q.uniform(.16, .3), 7)  # the snow bank
             if q.random() < .8:
                 plate('ice', c + nrm * q.uniform(1.6, 3.6), q.uniform(1.4, 3.0), q.uniform(1.0, 2.0), r + q.uniform(-.7, .7), q.uniform(.12, .26), q.choice((5, 6, 7)), 'ice_l')
             if q.random() < .5:
                 plate('ice_d', c + nrm * q.uniform(4, 7.5), q.uniform(1.0, 2.6), q.uniform(.9, 1.7), q.uniform(0, 3), q.uniform(.08, .16), q.choice((5, 6)), 'ice_l')
 
 
-MODELS = {k: globals()[k] for k in 'fall_great fall_left fall_right arch column curtain shards hump stone'.split()}
+MODELS = {k: globals()[k] for k in 'fall_great fall_left fall_right arch column curtain shards hump stone bankdrift'.split()}
 MODELS |= {f'icicles_0{v + 1}': (lambda v=v: icicles(v)) for v in (0, 1)} | {f'serac_0{v}': (lambda v=v: serac(v)) for v in (1, 2)} | {f'floe_0{v + 1}': (lambda v=v: floe(v)) for v in (0, 1, 2)}
 MODELS |= {f'ground_{k}': (lambda k=k: ground(k)) for k in ('lake', 'brook', 'pond', 'path')}
 MODELS |= {k: globals()[k] for k in 'camp fangs door icehole needles crag bivouac shaft rift throne mammoth furbed bones tracks packden burrow'.split()}

@@ -7,7 +7,7 @@ snow = lambda i, j: 0 <= i < n and 0 <= j < n and F[j][i] is not False and M[j][
 used = {}
 
 
-def shore(x0, x1, z0, z1, skip=lambda x, y: False, step=5.0):
+def shore(x0, x1, z0, z1, skip=lambda x, y: False, step=6.6):
     E = {}  # directed edges between grid corners, ice on the left (x right, y = -z up)
     r = range(int((x0 + half) / st), int((x1 + half) / st)); c = range(int((z0 + half) / st), int((z1 + half) / st))
     for i in r:
