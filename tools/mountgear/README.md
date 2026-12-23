@@ -15,3 +15,18 @@ client/Anim/QuadRig copies the body bones' Transforms onto it.
   previews and wardrobe icons (`icon_<id>.png`; `ICON_ONLY=1` skips the previews).
 - Output GLBs are copied to `art/mounts/gear/gear_<cosmetic id>.glb`; icons go through
   `tools/icons/import_ui.py --only kosmetyki` (restore MAP_FRAMES afterwards).
+
+## Richer kit (from 2026-12-23, pattern: Barwy Pogromcy Smoka)
+
+`lux*.py` builds a set to the standard of the outfits in `tools/postac/stroje/` (same painter: seams, wear, dents, baked
+AO, normal from the painted relief), 9-10k triangles, same bones and GLB contract as above. The old kits still work.
+- `lux.py`: `Shell` (a smooth surface ray-cast over a part of the mount: croup, neck, chest, face; pieces are laid on it
+  with `at(v, u, offset)`), `Set` (grid / plate / tube pieces, shared UV rectangles for repeated parts), binds (surface,
+  rigid at a point, one bone), `texture`, `gait_frames`, `body_through`.
+- `lux_view.py`, `lux_board.py`: turnarounds, the 1:1 player camera with a rider, before / after, icon, map check and the
+  clash check at rest, stand, trot and gallop (`clash` paints the coat magenta: any speck on the gear is a clash).
+- `qa_ride.luau`: runs the game's own QuadMotion on the mount's rest rig and prints the bone turns per frame.
+- `kon_pogromca.py`: the horse shells and the dragonslayer set. A new horse set = its own builders and `styles` on the
+  same shells; a new species needs its own shells (axes and angle ranges in `Horse.__init__`).
+
+      MG_LIBS=<folder with scipy> LUNE=<lune> python -I kon_pogromca.py --variant v2 --out DIR [--only sheet,close] [--fast]
