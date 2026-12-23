@@ -3993,6 +3993,7 @@ BipedStyles.LAB_STATES = {
 	"spawnDragon",
 	"deathDragon",
 	-- Vaelgrath's (Data/VaelgrathStyle)
+	"landing",
 	"iceComet",
 	"comets",
 	"frostTomb",

@@ -1,7 +1,7 @@
-# bossy.anim-vaelgrath v2: stan wpisów do wspólnych plików
+# bossy.anim-vaelgrath v3: stan wpisów do wspólnych plików
 
 Ruchy: `src/shared/Data/VaelgrathStyle.luau` (styl `wyvern` w `Data/BipedStyles`), śmierć: `Data/BossMotions`.
-Filmy na prawdziwej siatce: `/mnt/project-files/zespol/bossy/R03-animacje/vaelgrath/`.
+Filmy na prawdziwej siatce: `/mnt/project-files/zespol/bossy/R03-animacje/vaelgrath/`, poprawione w v3: `R05-animacje/vaelgrath/`.
 
 ## 1. Pysk i efekty: naniesione na tej gałęzi (v2)
 
@@ -9,17 +9,20 @@ Filmy na prawdziwej siatce: `/mnt/project-files/zespol/bossy/R03-animacje/vaelgr
 - `Data/MotionFx`: osobna tabela `VAELGRATH` (kopia `WYVERN` + jego ataki) pod stylem `wyvern`; `wyvernRegular` bez zmian.
   Uderzenie lawiny siedzi na `wings` (między nadgarstkami na lodzie), bo `front` na dwunożnym to stopy.
 
-## 2. Narzędzie filmowe `tools/anim/film/mobs/sim.luau` (wspólne, nie ruszane)
+- v3: nowa akcja `landing` (lądowanie z lotu, dawny `stomp` ze skrzydłami w górze): nazwa w `Data/BipedStyles`, kurz w
+  `Data/MotionFx`. `stomp` to teraz sam lodowy pierścień.
 
-Boss nie jest w `Data/Monsters`, a pysk (`MeshJaw`) potrzebuje: `FindFirstAncestorWhichIsA`, błędu z `GetBoneByName`
-przy braku kości i `cf` kości siatki (`CFrame` z `d.bones` w układzie części). Filmy v2 powstały na lokalnej kopii z tymi
-poprawkami i zapisem `akcja@W+hold`; warto wnieść je do wspólnego pliku razem z kopiami pozostałych bossów.
+## 2. Narzędzie filmowe
+
+`art/zespol/bossy/anim-vaelgrath/film.luau` = `tools/anim/film/mobs/sim.luau` z bossem, pyskiem (`MeshJaw`), stanami
+(guard, flight, enraged, shielded) i zapisem `akcja@W+hold`. Tworzy ten sam JSON, który czyta `render.py`.
 
 ## 3. Braki w silniku i serwerze (nie ruszane)
 
 - Ogon nie ma własnej kości (patrz 4). Opóźnienie ogona i jego bicz wymagają kanału ogona w
   `Logic/BipedMotion`. Opóźnienie szyi działa tylko przez `lag.head`.
-- Kołysanie szyi w postawie bojowej nie jest ustawiane stylem (jest oddech; rozglądanie tylko poza walką).
+- Noga: gdy stopa stoi daleko przed miednicą pochyloną tak samo stromo, `BipedPose.solveLeg` przerzuca kolano o 180° w
+  jednej klatce. W v3 pozy tego unikają (sprawdzone na zmienionych akcjach); w biegu `lean` powyżej 0,06 lub większy `yaw` je wywołuje; trwała poprawka to wybór strony w silniku.
 - Wejście: chwila uderzenia jest stała (0,5 s w kliencie), a przejście 0,1 s sprawia, że pierwsze ok. 3 klatki to
   uniesienie z ziemi na wysokość zeskoku. Poprawka: `spawnHit` w stylu i start bez przejścia. Boss pojawia się na
   środku areny, nie przy gnieździe, więc to zeskok pionowy.

@@ -131,6 +131,7 @@ local WYVERN: { [string]: { Fx } } = {
 -- Vaelgrath himself (the style `wyvern`, Data/VaelgrathStyle): the same plus his own attacks.
 local VAELGRATH: { [string]: { Fx } } = table.clone(WYVERN)
 VAELGRATH.iceComet = { fx("charge", "mouth", "A0.4", "S0.8"), fx("dust", "feet", "W", nil, { size = 1.2 }) }
+VAELGRATH.landing = WYVERN.stomp
 VAELGRATH.comets = { fx("screech", "mouth", "W", nil, { size = 0.8 }) }
 VAELGRATH.frostTomb =
 	{ fx("charge", "mouth", "A0.3", "W", { size = 0.6 }), fx("screech", "mouth", "W", nil, { size = 0.6 }) }
