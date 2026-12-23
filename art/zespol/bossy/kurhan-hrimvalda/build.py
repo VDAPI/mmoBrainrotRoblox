@@ -1,18 +1,19 @@
-"""Hrimvald's barrow (bossy.kurhan-hrimvalda): the open-world arena of the world boss on the Frost Peaks.
+"""Hrimvald's barrow (bossy.kurhan-hrimvalda) v4: the open-world arena of the world boss on the Frost Peaks.
 
 From far away the place is one giant crown lying on the snow: its points are the backs of the empty thrones of the dead
-giant kings. In the east the barrow itself: a cyclopean front whose round lid burst into two halves, the king-sized mouth
-still rimmed with broken ice, and over it the highest throne. The king's frozen vassals kneel along every way in.
+giant kings. In the east the barrow itself: a cyclopean front whose round lid burst into two halves, a mouth the king can
+walk out of, and over it the highest throne. The king's frozen vassals kneel along every way in.
+v4 (owner: "much bigger, he is a big boss"): the fighting floor is 270 across (was 156), eight thrones instead of six
+round it, the king's rises to 390 (was 216), the mouth is 108 x 120 (was 76 x 66).
 
-Units: 1 = 1 stud. Origin = the middle of the fight = game (498, 32, 346) (the spot moved by 8, -14
-off the lake road), placement rot 108: the main way in (-Y) looks
-down the lake road (west, a little south), the barrow (+Y) stands in the east. game x = 498 + 0.309 x + 0.951 y,
-z = 346 + 0.951 x - 0.309 y. z 0 = the arena's floor.
+Units: 1 = 1 stud. Origin = the middle of the fight = game (680, 32, 304), placement rot 112: the main way in (-Y) looks
+down to the lake road (west-south-west), the barrow (+Y) stands in the foot of the map's eastern mountains.
+game x = 680 + 0.375 x + 0.927 y, z = 304 + 0.927 x - 0.375 y. z 0 = the arena's floor.
 Everything repeated is one mesh placed many times. The ground is not in the GLB: `ground()` is the terrain proposal
-(teren_v3.csv, a relief grid), drawn here only for the renders.
+(teren_v4.csv, a relief grid), drawn here only for the renders.
 
-    lune run teren.luau > teren.csv; python3 build.py [--ver v3] [--no-render] [--shots 12345678] [--res 50] [--samples 32]
-        [--cam x,y,z,tx,ty,tz,lens] [--fig boss|tel|none]
+    lune run teren.luau > teren.csv; python3 build.py [--ver v4] [--no-render] [--shots 1234567] [--res 50] [--samples 32]
+        [--cam x,y,z,tx,ty,tz,lens] [--fig wejscie|bieg|brama|none]
 """
 import csv
 import math
@@ -33,7 +34,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v3')
+VER = arg('--ver', 'v4')
 OUT = arg('--out', HERE)
 PRE = 'kurhan_'
 
@@ -55,6 +56,8 @@ PAL = {
     'zloto_c': ('#8A6428', 0.5, 0.35, 0, 'Metal'),
     'plyta': ('#303A49', 0.95, 0, 0, 'Slate'),
     'plyta_b': ('#3B4758', 0.95, 0, 0, 'Slate'),
+    'plyta_j': ('#66758B', 0.95, 0, 0, 'Slate'),
+    'lod_p': ('#38708F', 0.85, 0, 0, 'Glacier'),
     'fuga': ('#1B222D', 0.95, 0, 0, 'Slate'),
     'zelazo': ('#1E1E22', 0.6, 0.4, 0, 'CorrodedMetal'),
     'ogien': ('#FF7A18', 0.9, 0, 1.6, 'Neon'),
@@ -115,7 +118,7 @@ def faces(m, pts, fs):
 class place:
     def __init__(self, c=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, s=1.0):
         self.M = Matrix.Translation(Vector(c)) @ Euler([math.radians(a) for a in (rx, ry, rz)]).to_matrix().to_4x4() \
-            @ Matrix.Scale(s, 4)
+            @ Matrix.Diagonal((*(s if isinstance(s, tuple) else (s, s, s)), 1))
 
     def __enter__(self):
         global XF
@@ -257,8 +260,13 @@ def icicle(m, c, L, r):
     hull(m, pts)
 
 
+FINE = 1.0             # < 1 inside the parts that are scaled up: more, smaller icicles (a player's eye reads the size off them)
+
+
 def icicles(m, a, b, n, L, r, seed):
     rr = random.Random(seed)
+    if FINE < 1:
+        n, L, r = round(n * 1.45), L * FINE, r * FINE
     for i in range(n):
         t = (i + rr.uniform(0.15, 0.85)) / n
         icicle(m, [a[k] + (b[k] - a[k]) * t for k in range(3)], L * rr.uniform(0.35, 1.0), r * rr.uniform(0.7, 1.2))
@@ -324,15 +332,20 @@ def polar(r, deg):
     return r * math.sin(a), r * math.cos(a)
 
 
-RT = 109.0
-def rt(s):
-    """How far a throne's foot stands from the middle: the big ones a little farther, their footstools stay off the floor."""
-    return RT + max(0, s - 1.1) * 45
+RA = 135.0             # the fighting floor: flat and empty up to here
 
 
-THRONES = {             # angle: (mesh, scale)
-    # one crown: a mirrored ring whose points rise from the main way in (93) over the sides (120, 136) to the king's (216)
-    54: ('tron_b', 1.08), -54: ('tron_b', 1.08), 109: ('tron_a', 0.96), -109: ('tron_zlamany', 1.0), 144: ('tron_a', 0.74), -144: ('tron_a', 0.74),
+def rt(k):
+    """How far a throne's foot stands from the middle: its footstool begins right behind the floor's edge."""
+    return RA + 1.5 + 29.5 * k[1]
+
+
+THRONES = {             # angle: (mesh, (scale x, y, z))
+    # one crown: a mirrored ring whose points rise from the main way in over the sides to the king's
+    48: ('tron_b', (1.55, 1.3, 1.95)), -48: ('tron_b', (1.55, 1.3, 1.95)),
+    104: ('tron_a', (1.5, 1.3, 1.72)), -104: ('tron_zlamany', (1.5, 1.3, 1.72)),
+    131.5: ('tron_b', (1.36, 1.22, 1.38)), -131.5: ('tron_b', (1.36, 1.22, 1.38)),
+    155.5: ('tron_a', (1.1, 1.08, 1.05)), -155.5: ('tron_a', (1.1, 1.08, 1.05)),
 }
 
 
@@ -390,15 +403,26 @@ def seat(kind, seed, ice=True):
         spike('lod', (x * (1 if seed % 2 else -1), y, -2), h, r, (lx * (1 if seed % 2 else -1), ly), 5, seed + int(h))
 
 
+def courses(x0, x1, y, z0, z1, d, seed, rows=4, ms=('kam', 'kam_c')):
+    """A wall of rough blocks from y backwards: two and three to a row, the joints shifted."""
+    rr = random.Random(seed)
+    q = (z1 - z0) / rows
+    for r in range(rows):
+        n = 2 + r % 2
+        cut = [x0 + (x1 - x0) * (i + (rr.uniform(-0.16, 0.16) if 0 < i < n else 0)) / n for i in range(n + 1)]
+        for i, (a, b) in enumerate(zip(cut, cut[1:])):
+            stone(ms[0] if (r + i) % 3 else ms[1], ((a + b) / 2, y + d / 2 + rr.uniform(-0.5, 0.5), z0 + r * q), (b - a - 0.35, d, q - 0.25), seed + r * 7 + i, 0.55, jit=0.22)
+
+
 def behind(h):
     """The back of a throne, the first thing one sees from the road: a plinth, two ribs and a beam round one great sign of ice."""
     stone('kam_c', (0, 21, -2), (45, 9, 17), 61, 1.0)
     for x in (-17.4, 17.4):
         stone('kam_c', (x, 20.5, 14), (5, 6, h - 26), 63 + int(x), 0.8, taper=0.9)
     stone('kam_c', (0, 20.8, h - 12), (42, 8, 7), 64, 0.8)          # lies on the ribs' ends (nothing crosses)
-    hull('kam_c', [(x, y, z) for y in (17, 19.6) for x in (-15.5, 15.5) for z in (14, h - 11)])
+    courses(-15.2, 15.2, 16.4, 14, h - 11.5, 3.2, 81, 3)
     with place((0, 20.0, (h + 1) / 2), rz=180):
-        mark('lod', 0, 0, 0, 25, 1.0)
+        mark('lod', 0, 0, 0, 25, 1.3)
     icicles('lod', (-19, 23.6, h - 11.4), (19, 23.6, h - 11.4), 9, 11, 1.3, 70)
     drift('snieg', (0, 21, h - 5.4), (38, 7, 1.8), 66)
     drift('snieg', (-3, 22.5, 14.6), (38, 6, 1.6), 65)
@@ -444,7 +468,7 @@ def throne_a(name, inst, broken=False):
             spire('kam_c', -14, 0, -4, 11, 8, 32)
         drift('snieg', (0, 51, 11.5), (24, 13, 3), 9)
         return
-    stone('kam', (0, 14, 24), (39, 10, 52), 31, 0.6, taper=0.95)                    # the back
+    courses(-19.5, 19.5, 9, 24, 76, 10, 31)                                          # the back
     hull('kam_c', [(x, 8.3, z) for x, z in ((-12, 36), (12, 36), (12, 70), (0, 80), (-12, 70))] + [(x, 10, z) for x, z in ((-13.5, 34), (13.5, 34), (13.5, 71), (0, 82), (-13.5, 71))])
     mark('lod', 0, 8.2, 57, 15)
     pillar('kam_c', 'kam', -21.5, 13.5, 9.6, 15, 69, 32, 4)
@@ -505,25 +529,28 @@ def throne_b(name, inst):
 
 
 def thrones():
+    global FINE
     where = {}
-    for deg, (m, s) in THRONES.items():
-        x, y = polar(rt(s), deg)
-        where.setdefault(m, []).append(((x, y, 0), -deg, (s, s, s)))
+    for deg, (m, k) in THRONES.items():
+        x, y = polar(rt(k), deg)
+        where.setdefault(m, []).append(((x, y, 0), -deg, k))
+    FINE = 0.6
     throne_a('tron_a', where['tron_a'])
     throne_b('tron_b', where['tron_b'])
     throne_a('tron_zlamany', where['tron_zlamany'], True)
+    FINE = 1.0
 
 
 def crowns():
     """Every dead king's crown still lies on his seat (gold: the only warm thing here but the fires)."""
     inst = []
-    for deg, (m, s) in THRONES.items():
+    for deg, (m, k) in THRONES.items():
         if m == 'tron_zlamany':
-            x, y = polar(91, deg - 13)
-            inst.append(((x, y, 1.9), (17, 6, 40), (1.25,) * 3))
+            x, y = polar(rt(k) - 9 * k[1], deg - 2)
+            inst.append(((x, y, 31.2 * k[2] + 4), (21, 9, 40), (1.9,) * 3))      # knocked over when the back broke
         else:
-            x, y = polar(rt(s) - 7 * s, deg)
-            inst.append(((x, y, 31.2 * s), (4, -5, -deg + 9), (1.3 * s,) * 3))
+            x, y = polar(rt(k) - 7 * k[1], deg)
+            inst.append(((x, y, 31.2 * k[2]), (4, -5, -deg + 9), (1.3 * k[0],) * 3))
     group('korona', inst)
     n = 9
     ring = []
@@ -542,8 +569,8 @@ def crowns():
 
 
 # ---------------------------------------------------------------------------------------------- the barrow
-FY = 96.0            # the plane of the barrow's front
-MW, MH = 38.0, 66.0  # half width and height of the mouth
+FY = 158.0           # the plane of the barrow's front
+MW, MH, SP = 54.0, 120.0, 64.0  # half width and height of the mouth, where its arch springs
 
 
 def arch(k=1.0, n=9):
@@ -551,54 +578,55 @@ def arch(k=1.0, n=9):
     out = [(-MW * k, -1.0)]
     for i in range(n + 1):
         a = math.pi * (1 - i / n)
-        out.append((MW * k * math.cos(a) * (1.0 if 0 < i < n else 1.0), 38 + (MH - 38) * k * math.sin(a)))
+        out.append((MW * k * math.cos(a), SP + (MH - SP) * k * math.sin(a)))
     out.append((MW * k, -1.0))
     return out
 
 
 def barrow():
-    # the front: big rough courses either side of the mouth, stepping back; the hill (terrain) closes round them
+    # the front: two wings of rough courses that fold back from the mouth; the hill (terrain) closes round them
     group('fronton')
     rr = random.Random(4)
     for sx in (-1, 1):
-        z = -2.0
-        for row, (h, x1, dy) in enumerate(((15, 72, 0), (14, 69, 1.5), (14, 66, 3), (13, 62, 4.5), (12, 58, 6))):
-            x0 = MW + 7
-            n = 2
-            cuts = [x0 + (x1 - x0) * (i + (rr.uniform(-0.18, 0.18) if 0 < i < n else 0)) / n for i in range(n + 1)]
-            for a, b in zip(cuts, cuts[1:]):
-                stone(rr.choice(('kam', 'kam', 'kam_c')), (sx * (a + b) / 2, FY + 11 + dy + rr.uniform(-1, 1), z), (b - a - 0.5, 23, h - 0.35), rr.randint(0, 999), 1.0)
-            if row in (1, 3, 4):
-                drift('snieg', (sx * (x1 - 5), FY + 6 + dy, z + h - 0.7), (10, 11, 2), row * 3 + sx)
-            z += h
-    for i, (x, w, h) in enumerate(((-34, 30, 54), (-3, 31, 61), (30, 33, 56))):      # great stones under the throne's back
-        stone('kam_c' if i != 1 else 'kam', (x, FY + 50, 10), (w, 17, h), 300 + i, 1.4)
+        with place((sx * (MW + 13), FY, 0), rz=sx * 24):
+            z = -2.0
+            for row, (h, x1, dy) in enumerate(((19, 78, 0), (18, 76, 1.5), (17, 73, 3), (17, 69, 5), (16, 64, 7), (15, 58, 9), (14, 50, 11), (13, 41, 13))):
+                n = 3 if row < 6 else 2
+                cuts = [x1 * (i + (rr.uniform(-0.2, 0.2) if 0 < i < n else 0)) / n for i in range(n + 1)]
+                for a, b in zip(cuts, cuts[1:]):
+                    stone(rr.choice(('kam', 'kam', 'kam_c')), (sx * (a + b) / 2, 14 + dy + rr.uniform(-1.2, 1.2), z), (b - a - 0.5, 26, h - 0.35), rr.randint(0, 999), 1.1)
+                if row in (0, 2, 4, 6, 7):
+                    drift('snieg', (sx * (x1 - 7), 6 + dy, z + h - 0.7), (13, 13, 2.4), row * 3 + sx)
+                z += h
+    for i, (x, w, h) in enumerate(((-47, 44, 120), (-2, 45, 125), (44, 46, 118))):      # great stones under the throne's back
+        courses(x - w / 2, x + w / 2, FY + 66, 10, h, 16, 300 + i * 40, 2)
     for sx in (-1, 1):
-        stone('kam_c', (sx * 52, FY + 34, 10), (15, 30, 56), 310 + sx, 1.4)
+        stone('kam_c', (sx * 73, FY + 48, 10), (20, 46, 112), 310 + sx, 1.8)
+        stone('kam', (sx * 62, FY + 20, 92), (30, 28, 26), 316 + sx, 1.4)                # over the arch's shoulders
+        stone('kam_c', (sx * 58, FY + 22, 117), (36, 30, 17), 319 + sx, 1.4)
     # the voussoirs of the mouth
-    P = arch(1.0, 9)
+    nv = 13
+    P = arch(1.0, nv)
     for i, (a, b) in enumerate(zip(P, P[1:])):
-        t = 9.5 if 0 < i < len(P) - 2 else 9.0
-        c = Vector((0, 30))
+        t = 14.0
+        c = Vector((0, 48))
         va, vb = Vector(a), Vector(b)
-        na = Vector((math.copysign(1, a[0]), 0)) if i in (0,) else (va - c).normalized()
-        nb = Vector((math.copysign(1, b[0]), 0)) if i == len(P) - 2 else (vb - c).normalized()
-        if i in (0, len(P) - 2):                     # the feet: three blocks each
+        na, nb = (va - c).normalized(), (vb - c).normalized()
+        if i in (0, len(P) - 2):                     # the feet: five blocks each
             sx = -1 if i == 0 else 1
-            for k in range(3):
-                stone('kam_j' if k != 1 else 'kam', (sx * (MW + 4.7), FY + 6, -2 + 13.4 * k), (10.4, 17, 13.2), 70 + k + sx * 5, 0.9)
+            for k in range(5):
+                stone('kam_j' if k % 2 == 0 else 'kam', (sx * (MW + 7.0), FY + 7, -2 + 13.2 * k), (15 - (k % 2), 20 - (k % 2) * 1.6, 13.0), 70 + k + sx * 5, 1.0)
             continue
-        big = 5.0 if i == 5 else 0.0                 # the keystone stands out
+        big = 6.0 if i == nv // 2 + 1 else 0.0       # the keystone stands out
         q = [va, vb, vb + nb * (t + big), va + na * (t + big)]
         mid = sum(q, Vector((0, 0))) / 4
         q = [mid + (v - mid) * 0.965 for v in q]
-        y0 = FY - 2.5 - (2.5 if big else 0) - (i % 2) * 0.8
-        hull('kam_j' if i % 2 else 'kam', [(v.x, y0 + 0.9, v.y) for v in q] + [(mid.x + (v.x - mid.x) * 0.88, y0, mid.y + (v.y - mid.y) * 0.88) for v in q] + [(v.x, FY + 15, v.y) for v in q])
-    icicles('lod', (-20, FY - 1.5, 55), (20, FY - 1.5, 55), 0, 9, 1.1, 5)
+        y0 = FY - 3 - (3 if big else 0) - (i % 2) * 0.9
+        hull('kam_j' if i % 2 else 'kam', [(v.x, y0 + 1.1, v.y) for v in q] + [(mid.x + (v.x - mid.x) * 0.88, y0, mid.y + (v.y - mid.y) * 0.88) for v in q] + [(v.x, FY + 18, v.y) for v in q])
 
     # what is behind the mouth: a dark passage narrowing in frames to a heart of blue light
     group('komora')
-    rows = [(FY + 2, 1.0), (FY + 15, 0.99), (FY + 15, 0.93), (FY + 27, 0.92), (FY + 27, 0.86), (FY + 40, 0.85)]
+    rows = [(FY + 2, 1.0), (FY + 22, 0.99), (FY + 22, 0.93), (FY + 42, 0.92), (FY + 42, 0.86), (FY + 64, 0.85)]
     V, F = [], []
     for y, k in rows:
         V += [(x, y, max(z, 0.05)) for x, z in arch(k, 9)]
@@ -609,38 +637,40 @@ def barrow():
         faces('wneka', [V[r * n], V[r * n + n - 1], V[(r + 1) * n + n - 1], V[(r + 1) * n]], [(0, 1, 2, 3)])
     last = V[-n:]
     faces('blask_c', last, [tuple(range(n))])
-    for i in range(15):                               # the heart: a fan of light on the end wall, wider than the king
-        a = math.radians(6 + 12 * i)
+    for i in range(17):                               # the heart: a fan of light on the end wall, wider than the king
+        a = math.radians(4 + 10.75 * i)
         ca, sa = math.cos(a), math.sin(a)
-        L = (31 + 15 * sa ** 2) * (1.0 if i % 2 == 0 else 0.76)
-        y = FY + 36.5 - (i % 3)
-        P = [(ca * L * t + ca * 4, y - 3 * t, 7 + sa * L * t) for t in (0, 0.55, 1)]
-        tube('blask' if i % 2 == 0 else 'lod', P, [1.2, 3.1, 0], n=5, tip=True, cap=False)
+        L = (40 + 34 * sa ** 2) * (1.0 if i % 2 == 0 else 0.72)
+        y = FY + 60 - (i % 3) * 1.4
+        P = [(ca * L * t + ca * 5, y - 4 * t, 6 + sa * L * t) for t in (0, 0.55, 1)]
+        tube('blask' if i % 2 == 0 else 'lod', P, [1.6, 4.2, 0], n=5, tip=True, cap=False)
 
     # the ice that sealed the mouth: burst outwards, its teeth still in the frame
     group('zator')
     rr = random.Random(9)
-    P = arch(0.99, 13)
+    P = arch(0.99, 17)
     for i, (x, z) in enumerate(P):
-        for k in range(2):
-            c = Vector((0, 27))
+        for k in range(3 if i in (0, len(P) - 1) else 2):
+            c = Vector((0, 50))
             p = Vector((x, max(z, 1)))
             if i in (0, len(P) - 1):
-                p = Vector((x, 5 + k * 19))
+                p = Vector((x, 8 + k * 20))
             d = (c - p).normalized()
             t = Vector((-d.y, d.x))
-            p = p + t * ((k - 0.5) * 5 if 0 < i < len(P) - 1 else 0)
-            L = rr.uniform(6, 12) * (1.2 if k else 0.8)
-            w = rr.uniform(2.8, 4.2)
-            y = FY + 3 + rr.uniform(-1, 1)
+            p = p + t * ((k - 0.5) * 6 if 0 < i < len(P) - 1 else 0)
+            L = rr.uniform(7, 14) * (1.2 if k else 0.8)
+            w = rr.uniform(3.0, 4.8)
+            y = FY + 4 + rr.uniform(-1.4, 1.4)
             tip = p + d * L + t * rr.uniform(-3, 3)
             hull('lod' if (i + k) % 3 else 'lod_c', [((p - d * 1.5 + t * w * s).x, y + e, (p - d * 1.5 + t * w * s).y) for s in (-1, 1) for e in (-1.7, 1.7)] + [((p + d * L * 0.5 + t * w * 0.6 * s).x, y + e - 1, (p + d * L * 0.5 + t * w * 0.6 * s).y) for s in (-1, 1) for e in (-1, 1)] + [(tip.x, y - 2.5, tip.y)])
-    # the plug: a breast of ice right across the mouth, 13 to 16 high, no way in; the light burns over it
-    for i, (x, h, w) in enumerate(((-35.5, 18.5, 5.4), (-28, 15, 5.6), (-20, 16, 5.6), (-12, 13.4, 5.6), (-4, 14.2, 5.6), (4, 13, 5.6), (12, 14.4, 5.6), (20, 13.6, 5.6), (28, 15.6, 5.6), (35.5, 19, 5.4))):
-        y, e = FY + 6 + (i % 2) * 1.6, rr.uniform(-1.5, 1.5)
-        hull('lod_c' if i in (1, 4, 7) else 'lod', [(x + a * w * 1.1, y + b, -1) for a in (-1, 1) for b in (-5, 4)] + [(x + a * w * 0.92 + e * 0.5, y + b - 1, h * (0.8 + 0.07 * a * e)) for a in (-1, 1) for b in (-3.4, 3)] +
+    # the plug he broke through: high at the frame, a low sill in the middle (he steps over it, a player does not pass)
+    for i in range(13):
+        x = -51 + 8.5 * i
+        h = 5.5 + 21 * smooth(24, 50, abs(x)) + (i % 3) * 1.6
+        w, y, e = 5.4, FY + 7 + (i % 2) * 2, rr.uniform(-1.5, 1.5)
+        hull('lod_c' if i in (1, 4, 8) else 'lod', [(x + a * w * 1.1, y + b, -1) for a in (-1, 1) for b in (-5, 4)] + [(x + a * w * 0.92 + e * 0.5, y + b - 1, h * (0.8 + 0.07 * a * e)) for a in (-1, 1) for b in (-3.4, 3)] +
              [(x + e * 2.2, y - 3 - i % 3, h * (1.12 + 0.16 * (i % 3)))])
-    for (x, y, s, h) in ((-31, 87, 5, 5), (30, 86, 6, 4.5), (-24, 90.5, 3.4, 3), (22, 90, 3, 2.4), (39, 84, 3.6, 3), (-41, 84, 4, 2.6)):
+    for (x, y, s, h) in ((-41, 145, 5, 5), (37, 144, 6.4, 5), (-29, 148, 4, 3), (26, 147, 3.4, 2.4), (49, 141.5, 3.6, 3), (-50, 142, 4.4, 2.8), (12, 149.5, 2.6, 1.8), (-9, 150, 2.2, 1.6)):
         with place((x, y, h * 0.3), rz=x * 7, rx=14):
             rock('lod', (0, 0, 0), (s, s * 0.7, h), int(x) + 60, 9)
 
@@ -651,7 +681,7 @@ def lid():
     n = 22
     # the crack runs along local z (x = 0), jagged
     crack = [(0.0, -q), (3.2, -24), (-2.4, -13), (2.6, -3), (-3.0, 8), (2.2, 19), (-1.0, 27), (0.4, q)]
-    for name, side, inst in (('wieko_l', -1, ((-49, 88.5, 28.5), (-7, -9, 10), (0.84,) * 3)), ('wieko_p', 1, ((54.0, 86.5, 26.5), (-10, 17, -12), (0.84,) * 3))):
+    for name, side, inst in (('wieko_l', -1, ((-70, 148.5, 42), (-7, -9, -24), (1.36,) * 3)), ('wieko_p', 1, ((73.0, 147.5, 38), (-9, 15, 24), (1.36,) * 3))):
         group(name, [inst])
 
         def sec(r0, r1, y0, y1, m, shrink=0.0):
@@ -704,11 +734,26 @@ def lid():
 SIGN = 'kam_c'          # the sign on the seat's front is dull stone
 
 
+KB = 136.0              # the king's seat's foot, on the front's top course
+KS = (1.5, 1.4, 1.72)    # his throne is drawn at v3's size and stands scaled
+
+
 def high_throne():
+    """Hrimvald's own throne over the mouth: its back is the crown's highest point (391)."""
+    global FINE
+    FINE = 0.62
+    for part in ('tron_krola', 'oparcie'):
+        group(part)
+        with place((0, FY + 30, KB), s=KS):
+            king_parts(part)
+    FINE = 1.0
+
+
+def king_parts(part):
     """Hrimvald's own throne over the mouth: its back is the crown's highest point."""
-    B = 67.0                                        # the seat's foot, on the front's top course
-    y0 = FY + 14
-    group('tron_krola')
+    B, y0 = 0.0, 0.0
+    if part == 'oparcie':
+        return king_back(B, y0)
     with place((0, y0, 0)):
         stone('kam_c', (0, 4, B - 3), (92, 40, 8), 91, 1.4)
         stone('kam', (0, 5, B + 5), (47, 32, 21), 92, 1.2)
@@ -725,9 +770,10 @@ def high_throne():
     icicles('lod', (-44, y0 - 15.5, B - 2), (44, y0 - 15.5, B - 2), 13, 15, 1.5, 103)
     icicles('lod', (-24, y0 - 15.6, B + 26), (24, y0 - 15.6, B + 26), 7, 11, 1.4, 104)
 
-    group('oparcie')
+
+def king_back(B, y0):
     with place((0, y0 + 20, 0)):
-        stone('kam_j', (0, 0, B + 2), (52, 12, 62), 105, 0.8, taper=0.96)
+        courses(-26, 26, -6, B + 2, B + 64, 12, 105, 5, ('kam_j', 'kam'))
         prof = [(-16, 34), (16, 34), (16, 66), (0, 80), (-16, 66)]      # a dark empty niche: his own crown stands before it
         hull('wneka', [(x, -7, z + B) for x, z in prof] + [(x * 1.12, -5, B + 55 + (z - 55) * 1.08) for x, z in prof])
         for sx in (-1, 1):                                # its bright frame
@@ -765,15 +811,24 @@ def smooth(a, b, v):
     return t * t * (3 - 2 * t)
 
 
-AT = (498, 346)
-SN, CS = math.sin(math.radians(108)), math.cos(math.radians(108))
+AT = (680, 304)
+ROT = 112
+SN, CS = math.sin(math.radians(ROT)), math.cos(math.radians(ROT))
 
 
 def game(x, y):
     return AT[0] - CS * x + SN * y, AT[1] + SN * x + CS * y
 
 
-ROADS = [((-200, 442), (120, 440), (260, 436), (400, 462), (500, 520), (562, 570)), ((548, 664), (548, 476), (732, 476))]
+def local(gx, gz):
+    dx, dz = gx - AT[0], gz - AT[1]
+    return -CS * dx + SN * dz, SN * dx + CS * dz
+
+
+ROADS = [((-200, 442), (120, 440), (260, 436), (400, 462), (500, 520), (562, 570)),      # the lake road, as it is
+         ((400, 462), game(0, -262)),                                                   # new: from its bend to the main way in
+         ((548, 570), (548, 664), (732, 664), (732, 540), game(*polar(312, 82)), game(*polar(205, 77))),       # the patrol road: no north stretch, on to the side way in
+         ((652, 7), game(*polar(262, -75.5)), game(*polar(205, -76)))]                                 # new: from the procession road past the altars
 
 
 def road_dist(x, y):
@@ -787,62 +842,48 @@ def road_dist(x, y):
     return best
 
 
-def sight(x, y):
-    """How far a point lies to the left of the line from the lake road (460 from the middle) past the crown's left edge."""
-    a, d = Vector((-50, -460)), Vector((-86, 520)).normalized()
-    v = Vector((x, y)) - a
-    return d.x * v.y - d.y * v.x
-
-
-def terrain(x, y):
-    """Today's ground with the end of the South Ridge taken down: it now runs out before the line of sight."""
-    h = terrain0(x, y)
-    if y < -470 or y > 40:
-        return h
-    # the mountain behind the Giants' Hold keeps its peak: it moves 76 west along the ridge, off the road's line of sight
-    if x < -20:
-        h = max(h, terrain0(x + 29, y + 70) * smooth(-400, -360, y) * (1 - smooth(-200, -150, y)))
-    d = sight(x, y)
-    cap = 1.0 + (1.9 - 1.7 * smooth(-215, -165, y)) * max(0, d - 12 + 9 * N3(Vector((x, y, 0)) * 0.02))
-    k = smooth(-90, -150, -x) if x > 90 else 0            # the far side of the road stays as it is
-    return h if h <= cap else (cap + (h - cap) * k)
-
-
 def terrain0(x, y):
     """Today's ground (over the arena's level) at a Blender point."""
     gx, gz = game(x, y)
-    i, j = (gx + 50) / 6, (gz - 60) / 6
+    i, j = (gx + 80) / 6, (gz + 100) / 6
     i, j = min(max(i, 0), TER.shape[1] - 1.001), min(max(j, 0), TER.shape[0] - 1.001)
     a, b = int(i), int(j)
     u, v = i - a, j - b
     return float((TER[b, a] * (1 - u) + TER[b, a + 1] * u) * (1 - v) + (TER[b + 1, a] * (1 - u) + TER[b + 1, a + 1] * u) * v) - Y0
 
 
+WAYS = (180, 77, -77)                 # the ways in: the main one, two between the thrones
+HILL = (0, 246)                       # the middle of the barrow's hill
+
+
 def ground(x, y):
     r = math.hypot(x, y)
-    if r < 80:
+    if r < RA + 2:
         return -0.4
     deg = math.degrees(math.atan2(x, y))
-    base = terrain(x, y) * smooth(112, 142, r) * smooth(56, 84, math.hypot(x, y + 145))      # the ring and the avenue are level
-    # the ring bank behind the thrones, open at the ways in
-    cut = 1.0
-    for d, w in ((180, 34), (83, 27), (-83, 27)):
+    gx, gz = game(x, y)
+    base = terrain0(x, y)
+    if gx > 700 and r < 330:                             # the foot of the map's edge steps back from the thrones
+        base = min(base, 10 + 1.7 * max(0, r - 214) + 6 * N3(Vector((x, y, 0)) * 0.02))
+    base *= smooth(148, 212, r)
+    # the ring bank behind the thrones, open at the ways in, none by the Ice Watch and the altars
+    cut = smooth(8, 24, road_dist(x, y)) * smooth(20, 60, math.hypot(gx - 618, gz - 104)) * (1 if gx > 660 else smooth(505, 470, gz) if gz < 505 else 0)
+    for d in WAYS:
         off = abs((deg - d + 180) % 360 - 180)
-        cut *= smooth(w * 0.62, w * 1.0, off * min(r, 160) / 118)
+        cut *= smooth(24, 46, math.radians(off) * r)
     n = N3(Vector((x, y, 0)) * 0.03)
-    bank = (10 + 5 * n) * smooth(108, 126, r) * (1 - smooth(130, 152, r)) * cut * smooth(7, 20, road_dist(x, y))
+    bank = (11 + 5 * n) * smooth(196, 220, r) * (1 - smooth(226, 256, r)) * cut
     # the barrow behind the front
-    q = math.hypot(x / 78, (y - 142) / 68)
-    hill = (54 + 5 * n) * (1 - smooth(0.42, 1.12, q)) if y > 60 else 0
-    front = smooth(FY + 1, FY + 16, y + max(0, abs(x) - 50) * -0.12)
-    hill *= front if abs(x) < 72 else front
-    if abs(x) < MW + 6 and y < FY + 41:                  # the chamber (the terrain is cut out under the model)
-        hill = 0
-    return max(base, 0) * (1 - (hill > 1)) + bank * (1 - smooth(0.9, 1.1, 2 - q)) + hill if hill > 1 else base + bank
+    q = math.hypot((x - HILL[0]) / 122, (y - HILL[1]) / 100)
+    hill = (92 + 8 * n) * (1 - smooth(0.42, 1.12, q)) if y > 120 else 0
+    hill *= smooth(FY + 4, FY + 32, y - max(0, abs(x) - 64) * 0.45)
+    if abs(x) < MW + 10 and y < FY + 66:                 # the chamber (the terrain is cut out under the model)
+        return 0
+    return max(base + bank, hill)
 
 
 # ---------------------------------------------------------------------------------------------- the vassals
-LANES = (-83, 83)                    # the side ways in (between the thrones)
+LANES = (-77, 77)                    # the side ways in (between the thrones)
 
 
 def vassals():
@@ -851,18 +892,19 @@ def vassals():
 
     def put(lst, x, y, tx, ty, s):
         rz = math.degrees(math.atan2(ty - y, tx - x)) + 90 + rr.uniform(-5, 5)
-        lst.append(((x, y, 0 if math.hypot(x, y) < 100 else ground(x, y) - 0.3), rz, (s,) * 3))
+        lst.append(((x, y, ground(x, y) - 0.4), rz, (s,) * 3))
 
-    for i in range(4):                          # the avenue to the main way in: four pairs with air between them
+    for i, (y, k) in enumerate(((-244, 3.6), (-225, 2.9))):   # a row of four before the main way in, 38 and 31 high: the way stays open to the eye
         for sx in (-1, 1):
-            y = -101 - 25 * i
-            put(A if (i + (sx > 0)) % 2 else B, sx * (37, 33, 31, 30)[i], y - (7 if i == 0 else 0), sx * 7, y + 11, 1.7)
-    for d in LANES:                             # one at each side of a side way in, behind the fire, bowed to the king
+            put(A if (i + (sx > 0)) % 2 else B, sx * (65 + 32 * i), y, sx * (12 + 50 * i), y + 50, k)
+    for d in LANES:                             # one at each side of a side way in, bowed to the king
         for sx in (-1, 1):
             a = math.radians(d)
             ax, sd = Vector((math.sin(a), math.cos(a))), Vector((math.cos(a), -math.sin(a)))
-            p, t = ax * 129 + sd * sx * 24.5, ax * 98 + sd * sx * 5
-            put(A if sx > 0 else B, p.x, p.y, t.x, t.y, 1.32)
+            if d < 0 and sx < 0:
+                continue                        # there the offering altars stand
+            p, t = ax * (236 if d > 0 else 224) + sd * sx * (44 if d > 0 else 38), ax * 170 + sd * sx * 8
+            put(A if sx > 0 else B, p.x, p.y, t.x, t.y, 2.5)
     for name, inst in (('holdownik_w', A), ('holdownik_t', B)):
         group(name, inst)
         kneeler(name[-1] == 't')
@@ -936,7 +978,7 @@ def gate():
     """Two standing stones at the end of the avenue and the fires that mark every way in."""
     inst = []
     for sx in (-1, 1):
-        inst.append(((sx * 44, -92, -2), 14 * sx, (1, 1, 1) if sx < 0 else (0.94, 1, 0.86)))
+        inst.append(((sx * 62, -212, -3), 12 * sx, (1.45, 1.4, 1.6) if sx < 0 else (1.4, 1.4, 1.38)))
     group('strazniczy', inst)
     hull('kam', [(-9, -5, 0), (9, -5, 0), (-9, 5, 0), (9, 5, 0), (-8, -4.4, 46), (7.4, -4.4, 40), (-8, 4.4, 46), (7.4, 4.4, 40), (-3.4, -2.4, 62), (0.8, -2.4, 57), (-3.2, 2.4, 62)])
     hull('kam_c', [(x, -5.8, z) for x, z in ((-5.4, 12), (5.4, 12), (4.8, 37), (-5, 42))] + [(x * 1.1, -4.2, z) for x, z in ((-5.4, 11), (5.4, 11), (4.8, 38), (-5, 43))])
@@ -956,42 +998,42 @@ def gate():
 
 
 def side_fire(d, k):
-    x, y = polar(111, d)
     a = math.radians(d)
-    x, y = x + 18 * k * math.cos(a), y - 18 * k * math.sin(a)
-    return (x, y, ground(x, y))
+    x, y = polar(186 if d < 0 and k < 0 else 214, d)         # the one before the altars stands further in
+    x, y = x + 34 * k * math.cos(a), y - 34 * k * math.sin(a)
+    return (x, y, ground(x, y) - 0.3)
 
 
-SIDE = ((-83, 1), (-83, -1), (83, 1), (83, -1))
-FIRES = [((sx * 30, -87, 0), 0, (1.15,) * 3) for sx in (-1, 1)] + \
-    [(side_fire(d, k), 0, (0.92,) * 3) for d, k in SIDE]
+SIDE = [(d, k) for d in WAYS[1:] for k in (1, -1)]
+FIRES = [((sx * 41, -206, 0), 0, (2.0,) * 3) for sx in (-1, 1)] + \
+    [(side_fire(d, k), 0, (1.5,) * 3) for d, k in SIDE]
 
 
 def rubble():
     """Clusters of ice and boulders that tie the thrones to the ground; never on a way in."""
     ice, rk = [], []
-    for deg, (m, s) in THRONES.items():
-        for sg in (-1, 1):
-            x, y = polar(RT + 20, deg + sg * 11 * s)
-            if road_dist(x, y) < 12:
-                continue
-            ice.append(((x, y, ground(x, y) - 2), deg * 3 + sg * 50, (s * 1.35,) * 3))
-        x, y = polar(RT + 34, deg + 8)
-        if road_dist(x, y) < 24:
-            continue
-        rk.append(((x, y, ground(x, y) - 2), deg, (1.5,) * 3))
-    for sx in (-1, 1):                      # the narrow cracks between the thrones by the gate: ice, no way in
-        for q, dd, k in ((96, 127, 1.4), (104, 130.5, 1.9), (111, 126, 2.0), (120, 130, 1.8)):
-            x, y = polar(q, sx * dd)
-            ice.append(((x, y, -2), q * 31, (k,) * 3))
-    for sx in (-1, 1):
-        for x, y, k in ((78, 112, 2.0), (92, 104, 1.4), (62, 130, 1.5), (46, 175, 1.3)):
-            ice.append(((sx * x, y, ground(sx * x, y) - 3), sx * x, (k,) * 3))
-        for x, y, k in ((71, 100, 1.7), (84, 122, 2.1), (58, 152, 1.5), (30, 186, 1.8)):
-            rk.append(((sx * x, y, ground(sx * x, y) - 3), sx * x * 2, (k,) * 3))
-    for sx in (-1, 1):
-        rk.append(((sx * 62, -92, -2), 30 * sx, (1.3,) * 3))
-        ice.append(((sx * 55, -99, -2), 80 * sx, (1.2,) * 3))
+
+    def put(lst, x, y, rz, k, dz=2.0, road=16):
+        gx, gz = game(x, y)
+        if road_dist(x, y) < road or (gx < 650 and gz > 500) or math.hypot(gx - 618, gz - 104) < 30:
+            return
+        lst.append(((x, y, ground(x, y) - dz), rz, (k,) * 3))
+
+    for deg, (m, k) in THRONES.items():
+        half = math.degrees(27 * k[0] / rt(k))
+        for sg in (-1, 1):                                    # at a throne's outer corners
+            put(ice, *polar(rt(k) + 27 * k[1], deg + sg * half), deg * 3 + sg * 50, 1.5 * k[0])
+        if abs(deg) < 150:
+            put(rk, *polar(rt(k) + 58, deg + 7), deg, 2.3, road=26)
+    for sx in (-1, 1):                      # the cracks between the thrones: ice, no way in
+        for q, dd, k in ((151, 118, 1.7), (160, 117.6, 2.4), (175, 118, 2.6), (152, 144.6, 0.95), (161, 144.2, 2.1), (176, 144.4, 2.4)):
+            put(ice, *polar(q, sx * dd), q * 31, k)
+        for x, y, k in ((134, 172, 2.6), (118, 196, 2.4), (150, 160, 1.9)):
+            put(ice, sx * x, y, sx * x, k, 3)
+        for x, y, k in ((127, 182, 2.6), (112, 214, 3.0), (60, 290, 3.0)):
+            put(rk, sx * x, y, sx * x * 2, k, 3)
+        put(rk, sx * 134, -212, 30 * sx, 2.0)
+        put(ice, sx * 76, -206, 80 * sx, 1.9)
     group('kry', ice)
     for (x, y, h, r, lx, ly, m) in ((0, 0, 21, 3.4, 2, 1, 'lod'), (4, 1, 13, 2.6, 5, 1, 'lod'), (-3.6, 1.4, 15, 2.6, -4, 2, 'lod'), (0.6, -3.4, 9, 2.2, 1, -4, 'lod'), (-3, -3, 7, 1.8, -3, -3, 'lod')):
         spike(m, (x, y, 0), h, r, (lx, ly), 5, int(h))
@@ -1000,6 +1042,15 @@ def rubble():
     rock('kam_c', (8.6, 2.4, 1.6), (4.6, 4.2, 4), 5, 10)
     drift('snieg', (-0.4, 0, 7.4), (8.6, 7, 1.3), 4)
     drift('snieg', (8.4, 2.4, 4.4), (5, 4.6, 1.0), 6)
+
+
+def flat_mark(m, s, z):
+    """The kings' sign laid into the floor (flat)."""
+    for sx in (-1, 1):
+        faces(m, [(0, -0.5 * s, z), (sx * 0.52 * s, -0.38 * s, z), (sx * 0.52 * s, -0.22 * s, z), (0, -0.34 * s, z)], [(0, 1, 2, 3) if sx > 0 else (3, 2, 1, 0)])
+    for k in (-2, -1, 0, 1, 2):
+        top, foot = 0.62 - 0.13 * abs(k), -0.24 + 0.055 * abs(k)
+        faces(m, [(s * (k * 0.2 - 0.05), s * foot, z), (s * (k * 0.2 + 0.05), s * foot, z), (s * (k * 0.25 + 0.09), s * (foot + 0.6 * (top - foot)), z), (s * k * 0.285, s * top, z), (s * (k * 0.25 - 0.09), s * (foot + 0.6 * (top - foot)), z)], [(0, 1, 2, 3, 4)])
 
 
 def floor():
@@ -1011,35 +1062,52 @@ def floor():
         c = sum((Vector(p) for p in pts), Vector((0, 0))) / len(pts)
         faces(m, [(*(c + (Vector(p) - c) * (1 - 0.32 / max(0.5, (Vector(p) - c).length))), z) for p in pts], [tuple(range(len(pts)))])
 
-    faces('fuga', [(76 * math.cos(2 * math.pi * i / 40) , 76 * math.sin(2 * math.pi * i / 40), -0.15) for i in range(40)], [tuple(range(40))])
-    rings = ((0, 11, 7), (11, 24, 13), (24, 38, 19), (38, 52, 25), (52, 66, 31), (66, 79, 36))
-    for k, (r0, r1, n) in enumerate(rings):
+    faces('fuga', [(RA * math.cos(2 * math.pi * i / 64), RA * math.sin(2 * math.pi * i / 64), -0.15) for i in range(64)], [tuple(range(64))])
+    # eight rings: the third and the sixth are narrow bands of pale stone, they part the great plane into three fields
+    rings = ((0, 14, 7, ''), (14, 32, 13, ''), (32, 41, 26, 'p'), (41, 60, 21, ''), (60, 80, 28, ''), (80, 90, 46, 'p'), (90, 113, 32, ''), (113, 138, 38, 'e'))
+    spokes = [math.radians(90 - d) for d in (0, *THRONES, *WAYS)]            # a pale road from the middle ring to every throne and way in
+    for k, (r0, r1, n, kind) in enumerate(rings):
         off = rr.uniform(0, 1)
-        w = [rr.uniform(0.75, 1.25) for _ in range(n)]
+        w = [rr.uniform(0.75, 1.25) if kind != 'p' else 1 for _ in range(n)]
         cum = np.cumsum([0] + w) / sum(w)
         for i in range(n):
-            if k == 5 and rr.random() < 0.3:
+            if kind == 'e' and rr.random() < 0.2:
                 continue                              # the edge is broken, snow lies there
             a0, a1 = ((cum[i] + off) * 2 * math.pi, (cum[i + 1] + off) * 2 * math.pi)
-            q1 = r1 - (rr.uniform(0, 5) if k == 5 else 0)
-            P = [(r0 * math.cos(a0), r0 * math.sin(a0)), (q1 * math.cos(a0), q1 * math.sin(a0)), (q1 * math.cos((a0 + a1) / 2) * 1.0, q1 * math.sin((a0 + a1) / 2) * 1.0), (q1 * math.cos(a1), q1 * math.sin(a1)), (r0 * math.cos(a1), r0 * math.sin(a1))]
+            q1 = r1 - (rr.uniform(0, 6) if kind == 'e' else 0)
+            am = (a0 + a1) / 2
+            P = [(r0 * math.cos(a0), r0 * math.sin(a0)), (q1 * math.cos(a0), q1 * math.sin(a0)), (q1 * math.cos(am), q1 * math.sin(am)), (q1 * math.cos(a1), q1 * math.sin(a1)), (r0 * math.cos(a1), r0 * math.sin(a1))]
             if r0 == 0:
                 P = P[:-1]
-            slab('plyta_b' if (i * 7 + k * 3) % 5 < 2 else 'plyta', P, 0.08)
-    # frozen cracks running from the mouth into the ring (flat, dull ice, not Neon: the telegraphs stay the brightest)
+            near = r0 > 40 and min(abs((am - t + math.pi) % (2 * math.pi) - math.pi) for t in spokes) * (r0 + r1) / 2 < (r1 - r0) * 0.42
+            slab('plyta_j' if kind == 'p' else 'plyta_b' if near or (i * 7 + k * 3) % 7 < 2 else 'plyta', P, 0.07)
+    for d in THRONES:                                 # every king's sign lies before his throne, flat in the outer field
+        with place((*polar(101.5, d), 0), rz=-d):
+            flat_mark('plyta_j', 8.0, 0.09)
+    # frozen cracks: a star burst from the middle (where he rises) and a run from the mouth (flat, dull ice, not Neon:
+    # the telegraphs stay the brightest)
     group('pekniecia')
-    for deg0, L, sd in ((0, 88, 1), (-24, 60, 2), (21, 66, 3), (-9, 40, 4), (10, 34, 5)):
+
+    def crack(p, deg, L, w, sd, st=9.0):
         r2 = random.Random(sd)
-        a = math.radians(-90 + deg0)
-        p = Vector((deg0 * 0.6, 92))
-        n = int(L / 9)
+        a0 = a = math.radians(deg)
+        p = Vector(p)
+        n = int(L / st)
         for i in range(n):
-            q = p + Vector((math.cos(a), math.sin(a))) * 9
+            q = p + Vector((math.cos(a), math.sin(a))) * st
             t = Vector((-math.sin(a), math.cos(a)))
-            w0, w1 = 1.5 * (1 - i / n) + 0.12, 1.5 * (1 - (i + 1) / n) + 0.12
-            faces('lod_c', [(*(p + t * w0), 0.095), (*(p - t * w0), 0.095), (*(q - t * w1), 0.095), (*(q + t * w1), 0.095)], [(0, 1, 2, 3)])
+            w0, w1 = w * (1 - i / n) + 0.12, w * (1 - (i + 1) / n) + 0.12
+            faces('lod_p', [(*(p + t * w0), 0.1), (*(p - t * w0), 0.1), (*(q - t * w1), 0.1), (*(q + t * w1), 0.1)], [(0, 1, 2, 3)])
+            if i in (2, 5) and w > 1:
+                crack(q, math.degrees(a) + (38 if (i + sd) % 2 else -38), L * 0.3, w * 0.5, sd + 50 + i)
             p = q
-            a += r2.uniform(-0.5, 0.5) + (math.radians(-90 + deg0) - a) * 0.4
+            a += r2.uniform(-0.5, 0.5) + (a0 - a) * 0.4
+
+    for i, L in enumerate((96, 58, 84, 62, 104, 54, 78, 66, 90)):
+        d = 15 + 40 * i
+        crack((3 * math.cos(math.radians(d)), 3 * math.sin(math.radians(d))), d, L, 1.7, i + 1)
+    for d, L, sd in ((0, 90, 11), (-22, 62, 12), (20, 70, 13)):
+        crack((d * 1.1, FY - 6), -90 + d, L, 2.0, sd)
 
 
 # ---------------------------------------------------------------------------------------------- output
@@ -1151,13 +1219,13 @@ def world_mesh(coll):
     road.use_nodes = True
     road.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*lin('#5F6470'), 1)
     V, F, M = [], [], []
-    st = 3.0
-    xs = [st * i for i in range(-100, 101)]
-    ys = [st * i for i in range(-200, 100)]
+    st = 3.5
+    xs = [st * i for i in range(-160, 161)]
+    ys = [st * i for i in range(-227, 116)]
     for x in xs:
         for y in ys:
             e = smooth(0, 60, min(x - xs[0], xs[-1] - x, y - ys[0], ys[-1] - y))
-            V.append((x, y, ground(x, y) * e - 4.3 * (1 - e)))
+            V.append((x, y, ground(x, y) * e - 2.3 * (1 - e)))
     k = len(ys)
     for i in range(len(xs) - 1):
         for j in range(k - 1):
@@ -1171,7 +1239,7 @@ def world_mesh(coll):
         f.material_index, f.use_smooth = mi, True
     coll.objects.link(bpy.data.objects.new('t_teren', me))
     V, F = [], []
-    for pts, hw in zip(ROADS, (5, 4)):
+    for pts, hw in zip(ROADS, (5, 5, 4, 5)):
         for a, b in zip(pts, pts[1:]):
             a, b = Vector(a), Vector(b)
             n = max(1, int((b - a).length / 4))
@@ -1184,11 +1252,12 @@ def world_mesh(coll):
                     q.append((-CS * g.x + SN * g.y, SN * g.x + CS * g.y))
                 if all(xs[0] + 60 < x < xs[-1] - 60 and ys[0] + 60 < y < ys[-1] - 60 for x, y in q):
                     F.append(tuple(range(len(V), len(V) + 4)))
-                    V += [(x, y, ground(x, y) + 0.9) for x, y in q]
+                    V += [(x, y, ground(x, y) + 0.7) for x, y in q]
     me = bpy.data.meshes.new('t_droga')
     me.from_pydata(V, [], F)
     me.materials.append(road)
     coll.objects.link(bpy.data.objects.new('t_droga', me))
+    neighbours(coll)
     # the plain beyond, a rim of peaks
     rr = random.Random(2)
     far = [(3000 * math.cos(2 * math.pi * i / 32), 3000 * math.sin(2 * math.pi * i / 32), -4) for i in range(32)]
@@ -1199,7 +1268,7 @@ def world_mesh(coll):
     V, F = [], []
     for i in range(46):
         a = 2 * math.pi * (i + rr.uniform(-0.3, 0.3)) / 46
-        d, h, w = rr.uniform(640, 1000), rr.uniform(110, 300), rr.uniform(120, 220)
+        d, h, w = rr.uniform(900, 1300), rr.uniform(110, 300), rr.uniform(120, 220)
         o = len(V)
         n = 9
         for ring, (q, z) in enumerate(((1.0, -8), (0.62, 0.36), (0.3, 0.72))):
@@ -1220,12 +1289,37 @@ def world_mesh(coll):
     coll.objects.link(bpy.data.objects.new('t_gory', me))
 
 
-def player(x, y, z, rz, k=0):
+def neighbours(coll):
+    """The Frost Giants' Hold and the Ice Watch at their places in the game (only for the renders)."""
+    root = os.path.join(HERE, '../../swiat')
+    if not os.path.exists(os.path.join(root, 'twierdza-olbrzymow/v02_a.glb')):
+        root = arg('--swiat', '/home/user/wt/gra/art/zespol/swiat')
+    for f, gx, gz, gy, rot in (('twierdza-olbrzymow/v02_a.glb', 262, 150, 33, 0), ('twierdza-olbrzymow/v02_b.glb', 262, 150, 33, 0), ('lodowa-straznica/v01.glb', 576, 570, 44, 90)):
+        f = os.path.join(root, f)
+        if not os.path.exists(f):
+            continue
+        old = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=f)
+        x, y = local(gx, gz)
+        M = Matrix.Translation((x, y, gy - Y0)) @ Matrix.Rotation(math.radians(ROT - rot), 4, 'Z')
+        new = [o for o in bpy.data.objects if o not in old]
+        for o in new:
+            if o.parent is None:
+                o.matrix_world = M @ o.matrix_world
+        for o in new:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            coll.objects.link(o)
+
+
+def player(x, y, z, rz, k=0, run=False):
     m = ('c_man', 'c_man2', 'c_man3')[k % 3]
     with place((x, y, z), rz=rz):
         for sx in (-1, 1):
-            box('c_futro', (sx * 0.5, 0, 1), (0.9, 0.9, 2))
-            box(m, (sx * 1.5, 0, 3), (0.9, 0.9, 2))
+            a = sx * 34 if run else 0
+            q = math.radians(a)
+            box('c_futro', (sx * 0.5, math.sin(q), 2 - math.cos(q)), (0.9, 0.9, 2), (a, 0, 0))
+            box(m, (sx * 1.5, -math.sin(q), 4 - math.cos(q)), (0.9, 0.9, 2), (-a, 0, 0))
         box(m, (0, 0, 3), (2, 1, 2))
         box('c_skora', (0, 0, 4.6), (1.2, 1.2, 1.2))
 
@@ -1261,37 +1355,54 @@ def boss(x, y, rz):
             rock('c_oko', (sx * 1.9, -9.0, 57.4), (0.9, 0.5, 0.5), 2, 8)
 
 
+def spread(n, seed, r0, r1):
+    """n players over the floor, none in another's way, all looking at the boss."""
+    rr = random.Random(seed)
+    out = []
+    while len(out) < n:
+        a, r = rr.uniform(0, 360), rr.uniform(r0, r1)
+        x, y = polar(r, a)
+        if all(math.hypot(x - u, y - v) > 17 for u, v, _ in out):
+            out.append((x, y, math.degrees(math.atan2(8 - y, x * -1)) + 90))
+    return out
+
+
 def figures(coll, fig):
     names = []
 
     def g(n):
         group(n, [((0, 0, 0), 0, (1, 1, 1))])
         names.append(n)
-    if fig != 'pusto':
-        g('gracze')
-        crowd = {'droga': [(-46, -436, 10), (-40, -430, 0), (-48, -425, 5)], 'droga2': [(-4, -300, 5), (-12, -296, 0), (-7, -290, 0)], 'boczne': [(*(Vector(polar(r, 83)) + Vector((0, w))), a) for r, w, a in
-                                        ((139, 6, 90), (136, -3, 95), (131, 12, 85), (128, 2, 90), (124, -9, 80), (118, 7, 90), (113, -3, 100), (107, 10, 90), (101, 1, 90), (95, -8, 85))],
-                 'wejscie': [(11, -72, 180), (-12, -66, 185), (19, -62, 170), (-22, -70, 175), (3, -50, 180)],
-                 'boss': [(9, -52, 0), (-13, -47, 0), (22, -38, 30), (-30, -30, -40), (2, -62, 0), (34, -14, 60), (-38, 6, -90), (14, -66, 0), (-20, -62, 0), (30, 30, 130)],
-                 'zblizenie': [(-9, 40, 0), (4, 34, 10)]}.get(fig, [])
-        for i, (x, y, a) in enumerate(crowd):
-            player(x, y, max(0, ground(x, y)), a, i)
-    if fig in ('boss', 'wejscie', 'droga', 'droga2', 'boczne'):
+    ax = lambda r, w, d: (polar(r, d)[0] + w * math.cos(math.radians(d)), polar(r, d)[1] - w * math.sin(math.radians(d)))
+    fight = [(9, -44, 180), (-15, -38, 160), (26, -26, 225), (-34, -8, 100), (6, -66, 180), (-27, -72, 160), (42, -58, 215), (58, 6, 270), (-62, -34, 120),
+             (-50, 42, 60), (30, 52, 330), (70, -84, 215), (-8, -104, 180), (-74, -78, 140), (22, -96, 190), (-16, 44, 20), (88, 34, 280), (-92, 20, 80), (60, 78, 320), (-66, 84, 40)]
+    g('gracze')
+    crowd = {'droga': [(*local(178, 438), 280), (*local(186, 446), 270), (*local(170, 443), 260)],
+             'boczne': [(*ax(r, w, 77), 103 + 180 - 180 + a) for r, w, a in ((214, 4, 0), (209, -8, 6), (203, 11, -5), (197, -2, 0), (190, 7, 8), (184, -11, 0), (178, 1, -6), (171, 12, 0), (165, -6, 5), (157, 5, 0))],
+             'wejscie': fight[:15], 'gora': fight, 'plecy': [(33, -306, 150), (40, -297, 160), (27, -292, 170)], 'brama': [(14, 96, 180), (-20, 104, 175), (34, 88, 190)], 'bieg': [f for f in fight if math.hypot(f[0] + 12, f[1] + 46) > 34]}.get(fig, [])
+    for i, (x, y, a) in enumerate(crowd):
+        player(x, y, max(0, ground(x, y)), a, i, fig in ('bieg', 'boczne') or i % 3 == 1)
+    if fig == 'bieg':
+        player(-7, -36, 0, 245, 0, True)
+    if fig not in ('none', 'plecy'):
         g('hrimvald')
-        boss(0, 8, 90 if fig == 'boczne' else 0)
-    if fig == 'boss':
-        g('krag')
-        for x, y, q, m in ((6, -26, 16, 't_cios'), (-34, 10, 9, 't_mroz'), (36, 22, 9, 't_mroz')):
-            P = [(x + k * q * math.cos(2 * math.pi * i / 40), y + k * q * math.sin(2 * math.pi * i / 40), 0.16) for k in (1, 0.92) for i in range(40)]
-            faces(m, P, [(i, (i + 1) % 40, (i + 1) % 40 + 40, i + 40) for i in range(40)])
+        boss(0, FY + 6 if fig == 'brama' else 8, 90 if fig == 'boczne' else 0)
+    if fig == 'gora':                                 # the floor's edge and v3's old one (radius 78), dashed
+        g('miarka')
+        for q, n, m, w in ((RA, 200, 't_mroz', 0.7), (78, 44, 't_cios', 0.9)):
+            for i in range(n):
+                if q < 100 and i % 2:
+                    continue
+                P = [((q + e) * math.cos(2 * math.pi * (i + t) / n), (q + e) * math.sin(2 * math.pi * (i + t) / n), 1.0) for t, e in ((0, -w), (0, w), (1, w), (1, -w))]
+                faces(m, P, [(0, 1, 2, 3)])
     return [o for n in names if BM[n] for o in make(n, coll, 'tlo_')]
 
 
 LAMPS = [                                            # the game's lamps: position, colour, range, brightness, watts here
-    ((-30, -87, 17), '#FFA04A', 48, 2.4, 60000), ((30, -87, 17), '#FFA04A', 48, 2.4, 60000),
-    *[((*side_fire(d, k)[:2], 15), '#FFA04A', 40, 2.2, 34000) for d, k in SIDE],
-    ((0, 122, 30), '#58C8FF', 60, 3.4, 210000), ((-34, 91, 24), '#58C8FF', 50, 2.6, 60000), ((34, 91, 24), '#58C8FF', 50, 2.6, 60000),
-    ((0, 116, 168), '#7FD6FF', 45, 2.0, 30000),        # the stone at the top; nothing lights the niche behind his head
+    ((-41, -206, 32), '#FFA04A', 60, 2.6, 190000), ((41, -206, 32), '#FFA04A', 60, 2.6, 190000),
+    *[((*side_fire(d, k)[:2], side_fire(d, k)[2] + 24), '#FFA04A', 56, 2.4, 110000) for d, k in SIDE],
+    ((0, 206, 46), '#58C8FF', 60, 3.6, 650000), ((-52, 144, 34), '#58C8FF', 60, 2.8, 170000), ((52, 144, 34), '#58C8FF', 60, 2.8, 170000),
+    ((0, 190, 300), '#7FD6FF', 60, 2.0, 90000),        # the stone at the top; nothing lights the niche behind it
 ]
 
 
@@ -1310,8 +1421,8 @@ def lights(coll):
         coll.objects.link(o)
     assert len(LAMPS) <= 10
     for p, hx, _, _, w in LAMPS:
-        add('POINT', p, w * float(arg('--lamps', '0.5')), hx, 2.5)
-    s = [float(v) for v in arg('--sun', '-90,-120,75').split(',')]
+        add('POINT', p, w * float(arg('--lamps', '0.5')), hx, 4)
+    s = [float(v) for v in arg('--sun', '-105,-120,120').split(',')]
     add('SUN', s, float(arg('--sunw', '3.6')), '#FFE2CC', 0.02, (0, 0, 0))    # the low evening sun from the west
 
 
@@ -1349,24 +1460,31 @@ def render_all(tlo):
     L(ramp.outputs[0], nt.nodes['Background'].inputs[0])
     nt.nodes['Background'].inputs[1].default_value = float(arg('--sky', '2.0'))
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
-    cam.data.clip_end = 4000
+    cam.data.clip_end = 5000
+    cam.data.clip_start = 0.5
     sc.collection.objects.link(cam)
     sc.camera = cam
-    shots = [('droga', (-50, -460, 9), (2, 20, 72), 36), ('wejscie', (5, -118, 15), (0, 40, 54), 17), ('boss', (-70, -300, 330), (0, 40, 34), 25),
-             ('zblizenie', (-34, -44, 9), (6, 96, 36), 27), ('boczne', (172, 38, 25), (0, -2, 25), 20), ('droga2', (-9, -326, 9), (0, 20, 64), 24),
-             ('plecy', (75, -215, 14), (55, -92, 48), 26),
-             ('pusto', (-113.5, 15, 11), (-125, 40, 8.4), 25)]
+    lx, ly = local(185, 438)
+    ex, ey = polar(262, 77)
+    shots = [('wejscie', (9, -171, 13), (0, 40, 62), 16.5), ('gora', (0, 30, 900), (0, 30.01, 0), 0), ('droga', (lx, ly, ground(lx, ly) + 9), (10, 40, 118), 31),
+             ('boczne', (ex - 6, ey, ground(ex, ey) + 21), (*polar(20, 77), 40), 20), ('brama', (-34, 8, 11), (2, 160, 72), 19), ('bieg', (-20, -60, 6.5), (20, 6, 25), 17),
+             ('plecy', (18, -345, 15), (74, -190, 74), 24)]
     if arg('--cam'):
         v = [float(t) for t in arg('--cam').split(',')]
         shots = [(arg('--fig', 'boss'), v[:3], v[3:6], v[6])]
-    only = arg('--shots', '12345678')
+    only = arg('--shots', '1234567')
     for i, (fig, loc, tg, lens) in enumerate(shots, 1):
         if str(i) not in only:
             continue
         obs = figures(tlo, fig)
         cam.location = loc
         cam.rotation_euler = (Vector(tg) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
-        cam.data.lens = lens
+        cam.data.lens = lens or 50
+        cam.data.type = 'PERSP' if lens else 'ORTHO'
+        sc.render.resolution_x, sc.render.resolution_y = (1280, 720) if lens else (1240, 1240)
+        if not lens:                                  # 620 studs across: 2 pixels a stud
+            cam.data.ortho_scale = 620
+            cam.rotation_euler = (0, 0, 0)
         sc.render.filepath = os.path.join(OUT, f'{VER}_{i}.jpg')
         bpy.ops.render.render(write_still=True)
         for o in obs:
@@ -1380,9 +1498,9 @@ def checks(obs):
         W = o.matrix_world
         P = [W @ v.co for v in o.data.vertices]
         tall = max(tall, max(p.z for p in P))
-        bad = [math.hypot(p.x, p.y) for p in P if math.hypot(p.x, p.y) < 78 and p.z > 0.11]
+        bad = [math.hypot(p.x, p.y) for p in P if math.hypot(p.x, p.y) < RA and p.z > 0.11]
         if bad:
-            print('CONTRACT: over the floor inside 78:', o.name, len(bad), 'nearest', round(min(bad), 1))
+            print('CONTRACT: over the floor inside RA:', o.name, len(bad), 'nearest', round(min(bad), 1))
     # two cracks between the thrones are closed by ice (rubble)
     # the ways in: a player's column 0.5..12 high must be free along each axis
     for d in (180, *LANES):
@@ -1394,12 +1512,23 @@ def checks(obs):
             for v in o.data.vertices:
                 p = W @ v.co
                 q = Vector((p.x, p.y))
-                if 78 < q.dot(ax) < 175 and 1.5 < p.z - max(0, ground(p.x, p.y)) < 14:
+                if RA < q.dot(ax) < 232 and 1.5 < p.z - max(0, ground(p.x, p.y)) < 14:
                     free = min(free, (abs(q.dot(sd)), o.name, round(q.dot(ax))))
         print(f'WAY {d}: free half width', free)
     print(f'TOP {tall:.1f}')
-    near = sorted((min(road_dist(*(o.matrix_world @ v.co).to_2d()) for v in o.data.vertices if (o.matrix_world @ v.co).z < 25), o.name) for o in obs if min((o.matrix_world @ v.co).z for v in o.data.vertices) < 25)
-    print('ROAD nearest to its middle:', [(round(d, 1), n) for d, n in near[:5]])
+    z = next(o for o in obs if o.name == PRE + 'zator')
+    P = [z.matrix_world @ v.co for v in z.data.vertices]
+    print('MOUTH clear height for |x| < 12: %.0f, sill %.0f; half width at z 30..60: %.0f' % (
+        min(p.z for p in P if abs(p.x) < 12 and p.z > 40), max(p.z for p in P if abs(p.x) < 20 and p.z < 40), min(abs(p.x) for p in P if 30 < p.z < 60)))
+    near = sorted((min(road_dist(*(o.matrix_world @ v.co).to_2d()) for v in o.data.vertices if (o.matrix_world @ v.co).z < 40), o.name) for o in obs if min((o.matrix_world @ v.co).z for v in o.data.vertices) < 40)
+    print('ROAD nearest to its middle:', [(round(d, 1), n) for d, n in near[:8]])
+    P = [(o.name, o.matrix_world @ v.co) for o in obs for v in o.data.vertices]
+    for t, gx, gz in (('Ice Watch wall', 616, 518.5), ('altars', 618, 104), ('Hold', 424, 200), ('Hold SE', 407, 279), ('hideout', 546, 50), ('arrival', 454, 494), ('respawn', 690, 44)):
+        c = Vector(local(gx, gz))
+        d = min(((p.to_2d() - c).length, n) for n, p in P)
+        print(f'NEAR {t}: {d[0]:.0f} {d[1]}')
+    B = [game(p.x, p.y) for _, p in P]
+    print('BOX game x %.0f..%.0f z %.0f..%.0f' % (min(b[0] for b in B), max(b[0] for b in B), min(b[1] for b in B), max(b[1] for b in B)))
 
 
 def main():
@@ -1426,9 +1555,9 @@ def main():
     if '--no-export' not in argv:
         open(os.path.join(OUT, f'{VER}_stats.txt'), 'w').write('\n'.join(lines) + '\n')
         with open(os.path.join(OUT, f'teren_{VER}.csv'), 'w') as f:
-            f.write('# relief: Blender x -240..160 (columns), y -460..230 (rows), rot 108, step 5; studs over y 32\n')
-            for y in range(-460, 231, 5):
-                f.write(','.join(f'{ground(x, y):.1f}' for x in range(-240, 161, 5)) + '\n')
+            f.write('# relief: Blender x -280..280 (columns), y -340..360 (rows), at (680, 304), rot 112, step 5; studs over y 32\n')
+            for y in range(-340, 361, 5):
+                f.write(','.join(f'{ground(x, y):.1f}' for x in range(-280, 281, 5)) + '\n')
         for o in obs:
             o.select_set(True)
         bpy.context.view_layer.objects.active = obs[0]

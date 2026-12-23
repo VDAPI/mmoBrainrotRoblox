@@ -25,3 +25,6 @@ Dla porównania: Twierdza 49 931 (2 pliki), obozy ok. 31 000. `tests/worldmodels
 na siedziskach leżą złote korony. Od wschodu stoi kurhan: okrągłe wieko pękło na dwie połowy, w bramie sterczą zęby rozbitego lodu, w głębi bije
 błękit, a nad bramą wznosi się tron Hrimvalda (216 st.), jedyny bez korony, bo ma ją na głowie. Wzdłuż wejść klęczą zamarznięci hołdownicy.
 Od Posągów odróżnia je pustka (nie ma rzeźb postaci), od Twierdzy brak murów, bram i czerwonych sztandarów.
+
+## v4 (właściciel o v3: „Znacznie wieksze, bo to duzy boss”)
+Plac o promieniu 135, środek przeniesiony na (680, 304), dziewięć tronów, król 392 st., brama 108 × 120. Liczby wyżej opisują v3 i stan gry; aktualne są w `WPISY.md`.
