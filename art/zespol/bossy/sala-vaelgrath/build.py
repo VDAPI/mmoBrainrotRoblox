@@ -1,0 +1,1252 @@
+"""Vaelgrath's Lair (bossy.sala-vaelgrath): the hall of the final boss, built inside the skeleton of an ancestor dragon.
+
+The dragon that made this lair is long dead and many times larger than Vaelgrath: its spine runs along the ridge of the
+glacier vault, its ribs come down the east and west walls like the arches of a cathedral, the neck swings aside round
+the hole in the dome and ends in a colossal skull in the north, jaws open. The nest lies in the lower jaw, under the
+hole, in a beam of aurora light; a frozen cascade full of gold spills over the jaw to the floor. Between the ribs:
+hoard in blocks of clear ice, adventurers frozen mid-step, a crown of ice spikes. Four dragon-claw braziers.
+
+Units: 1 = 1 stud. Origin = the middle of the fight = game (0, 0, -10). Blender (x, y, z) -> game (x, z, -y - 10).
+Everything repeated is one mesh placed many times (INST). The cave itself (collection TLO) is only for the renders.
+
+    python3 build.py [--ver v1] [--no-render] [--shots 1234] [--res 50] [--samples 28] [--cam x,y,z,tx,ty,tz,lens]
+"""
+import math
+import os
+import random
+import sys
+
+import bpy
+import bmesh  # after bpy (it registers bmesh)
+import numpy as np
+from mathutils import Euler, Matrix, Vector, noise
+
+argv = sys.argv[1:]
+
+
+def arg(name, default=None):
+    return argv[argv.index(name) + 1] if name in argv else default
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VER = arg('--ver', 'v1')
+OUT = arg('--out', HERE)
+PRE = 'vaelgrath_'
+
+# name: (hex, roughness, metallic, emission, alpha, Roblox material)
+PAL = {
+    'kosc': ('#A9A08C', 0.85, 0, 0, 1, 'Limestone'),
+    'kosc_ciemna': ('#5F5B54', 0.92, 0, 0, 1, 'Limestone'),
+    'kosc_cien': ('#20252D', 0.95, 0, 0, 1, 'Slate'),
+    'kiel': ('#CFC6AE', 0.5, 0, 0, 1, 'SmoothPlastic'),
+    'szron': ('#B4C9D8', 0.8, 0, 0, 1, 'Snow'),
+    'rog': ('#6E675C', 0.6, 0, 0, 1, 'Slate'),
+    'lod': ('#3F6E8C', 0.18, 0, 0, 1, 'Ice'),
+    'lod_jasny': ('#7FB2CC', 0.2, 0, 0, 1, 'Ice'),
+    'lod_szklo': ('#4C86A6', 0.08, 0, 0, 0.17, 'Glass'),
+    'jajo': ('#3F93AE', 0.25, 0, 0.12, 1, 'Glass'),
+    'zloto': ('#C99B3F', 0.32, 0.8, 0, 1, 'Metal'),
+    'zloto_ciemne': ('#7D5C26', 0.45, 0.7, 0, 1, 'Metal'),
+    'stal': ('#6F7A84', 0.4, 0.7, 0, 1, 'Metal'),
+    'zelazo': ('#1E1E22', 0.6, 0.4, 0, 1, 'CorrodedMetal'),
+    'drewno': ('#3A2A1F', 0.9, 0, 0, 1, 'Wood'),
+    'sylwetka': ('#141C26', 0.9, 0, 0, 1, 'SmoothPlastic'),
+    'tarcza': ('#2F3A4A', 0.8, 0, 0, 1, 'Fabric'),
+    'platek': ('#DCE6EE', 0.7, 0, 0, 1, 'SmoothPlastic'),
+    'tafla': ('#0D1A26', 0.42, 0, 0, 1, 'Ice'),
+    'tafla_b': ('#11222F', 0.42, 0, 0, 1, 'Ice'),
+    'tafla_c': ('#0A141E', 0.42, 0, 0, 1, 'Ice'),
+    'pekniecie': ('#47697E', 0.6, 0, 0, 1, 'Ice'),
+    'mokra': ('#191C20', 0.4, 0, 0, 1, 'Slate'),
+    'kamien': ('#3B3F45', 0.9, 0, 0, 1, 'Slate'),
+    'zar': ('#FF5A18', 0.9, 0, 3.0, 1, 'Neon'),
+    'ogien': ('#FF7410', 0.9, 0, 1.3, 1, 'Neon'),
+    'ogien_j': ('#FFA63C', 0.9, 0, 2.1, 1, 'Neon'),
+    # background only
+    'c_man': ('#4A5470', 0.8, 0, 0, 1, ''),
+    'c_smok': ('#46617C', 0.6, 0, 0, 1, ''),
+    'c_oko': ('#9FE8FF', 0.6, 0, 6, 1, ''),
+    'c_snieg': ('#DDF4FF', 0.9, 0, 1.6, 1, ''),
+}
+R = random.Random(100)
+BM = {}
+INST = {}
+G = 'x'
+XF = Matrix.Identity(4)
+N3 = noise.noise
+
+
+def lin(h):
+    h = h.lstrip('#')
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+
+
+# ---------------------------------------------------------------------------------------------- geometry helpers
+def group(name, inst=None):
+    """Start an object; inst = [((x, y, z), rot z in degrees, (sx, sy, sz))] or None = once, in place."""
+    global G
+    G = name
+    BM[name] = {}
+    INST[name] = inst
+
+
+def tgt(m):
+    return BM[G].setdefault(m, bmesh.new())
+
+
+def faces(m, pts, fs):
+    b = tgt(m)
+    vs = [b.verts.new(XF @ Vector(p)) for p in pts]
+    for f in fs:
+        if len(set(f)) > 2:
+            try:
+                b.faces.new([vs[i] for i in f])
+            except ValueError:
+                pass
+
+
+class place:
+    def __init__(self, c=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, s=1.0):
+        self.M = Matrix.Translation(Vector(c)) @ Euler([math.radians(a) for a in (rx, ry, rz)]).to_matrix().to_4x4() \
+            @ Matrix.Scale(s, 4)
+
+    def __enter__(self):
+        global XF
+        self.old = XF
+        XF = XF @ self.M
+
+    def __exit__(self, *a):
+        global XF
+        XF = self.old
+
+
+def hull(m, pts):
+    b = bmesh.new()
+    vs = [b.verts.new(Vector(p)) for p in pts]
+    r = bmesh.ops.convex_hull(b, input=vs)
+    junk = list({g for g in r['geom_interior'] + r['geom_unused'] if isinstance(g, bmesh.types.BMVert)})
+    if junk:
+        bmesh.ops.delete(b, geom=junk, context='VERTS')
+    bmesh.ops.dissolve_limit(b, angle_limit=0.02, verts=b.verts, edges=b.edges)
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    b.verts.index_update()
+    faces(m, [v.co for v in b.verts], [[v.index for v in f.verts] for f in b.faces])
+    b.free()
+
+
+def box(m, c, s, rot=(0, 0, 0)):
+    with place(c, rx=rot[0], ry=rot[1], rz=rot[2]):
+        hull(m, [(x * s[0] / 2, y * s[1] / 2, z * s[2] / 2) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)])
+
+
+def cyl(m, c, r, h, n=8, r2=None, rot=(0, 0, 0)):
+    r2 = r if r2 is None else r2
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        pts.append((r * math.cos(a), r * math.sin(a), 0))
+        pts.append((r2 * math.cos(a), r2 * math.sin(a), h))
+    with place(c, rx=rot[0], ry=rot[1], rz=rot[2]):
+        hull(m, pts)
+
+
+def limb(m, a, b, r1, r2, n=6):
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    M = Matrix.Translation(a) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    pts = []
+    for i in range(n):
+        an = 2 * math.pi * i / n
+        pts.append(M @ Vector((r1 * math.cos(an), r1 * math.sin(an), 0)))
+        pts.append(M @ Vector((r2 * math.cos(an), r2 * math.sin(an), d.length)))
+    hull(m, pts)
+
+
+def tube(m, path, radii, n=8, up=(0, 1, 0), flat=1.0, cap=True, tip=False, mats=None):
+    """Swept tube; `up` = fixed binormal hint, flat = width along it relative to the radius across."""
+    P = [Vector(p) for p in path]
+    rings = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        bi = Vector(up)
+        bi = (bi - t * bi.dot(t)).normalized()
+        nn = bi.cross(t).normalized()
+        rings.append([p + nn * radii[i] * math.cos(2 * math.pi * k / n) + bi * radii[i] * flat *
+                      math.sin(2 * math.pi * k / n) for k in range(n)])
+    last = len(P) - 1
+    for i in range(last):
+        mm = mats(i) if mats else m
+        if tip and i == last - 1:
+            faces(mm, rings[i] + [P[-1]], [(k, (k + 1) % n, n) for k in range(n)])
+        else:
+            faces(mm, rings[i] + rings[i + 1], [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)])
+    if cap:
+        faces(mats(0) if mats else m, rings[0], [tuple(reversed(range(n)))])
+        if not tip:
+            faces(mats(last - 1) if mats else m, rings[-1], [tuple(range(n))])
+
+
+def spline(ctrl, k=6):
+    """Catmull-Rom through control points; returns points (any dimension)."""
+    C = [np.array(c, float) for c in ctrl]
+    C = [2 * C[0] - C[1]] + C + [2 * C[-1] - C[-2]]
+    out = []
+    for i in range(1, len(C) - 2):
+        a, b, c, d = C[i - 1:i + 3]
+        for j in range(k):
+            t = j / k
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t +
+                              (3 * b - a - 3 * c + d) * t ** 3))
+    out.append(C[-2])
+    return out
+
+
+def spike(m, c, h, r, lean=(0, 0), n=5, seed=0, bottom=-0.6):
+    """Faceted ice crystal: an irregular prism that narrows into a chisel point."""
+    rr = random.Random(seed)
+    pts = []
+    a0 = rr.uniform(0, 6.28)
+    k1 = rr.uniform(0.5, 0.66)
+    for i in range(n):
+        a = a0 + 2 * math.pi * (i + rr.uniform(-0.22, 0.22)) / n
+        q = r * rr.uniform(0.85, 1.12)
+        pts.append((c[0] + q * math.cos(a), c[1] + q * math.sin(a), c[2] + bottom))
+        w = q * 0.74
+        pts.append((c[0] + lean[0] * k1 + w * math.cos(a), c[1] + lean[1] * k1 + w * math.sin(a), c[2] + h * k1 * rr.uniform(0.86, 1.1)))
+    pts.append((c[0] + lean[0], c[1] + lean[1], c[2] + h))
+    hull(m, pts)
+
+
+def rock(m, c, s, seed, n=12):
+    rr = random.Random(seed)
+    pts = []
+    for i in range(n):
+        z = -1 + 2 * (i + 0.5) / n
+        a = i * 2.4 + rr.uniform(-0.4, 0.4)
+        q = math.sqrt(1 - z * z)
+        k = rr.uniform(0.8, 1.08)
+        pts.append((c[0] + q * math.cos(a) * k * s[0], c[1] + q * math.sin(a) * k * s[1], c[2] + z * k * s[2]))
+    hull(m, pts)
+
+
+# ---------------------------------------------------------------------------------------------- sculpting (SDF)
+class Sdf:
+    """Smooth union / carve of primitives on a grid, then surface nets + decimation (numpy only)."""
+
+    def __init__(self, lo, hi, h):
+        self.lo, self.h = np.array(lo, float), h
+        n = np.ceil((np.array(hi) - lo) / h).astype(int) + 1
+        ax = [lo[i] + np.arange(n[i]) * h for i in range(3)]
+        self.X, self.Y, self.Z = np.meshgrid(*ax, indexing='ij')
+        self.F = np.full(self.X.shape, 1e3)
+
+    def ell(self, c, r, rot=None, mirror=True):
+        X = np.abs(self.X) if mirror else self.X
+        p = np.stack([X - c[0], self.Y - c[1], self.Z - c[2]], -1)
+        if rot:
+            M = np.array(Euler([math.radians(a) for a in rot]).to_matrix())
+            p = p @ M
+        q = p / np.array(r)
+        k0 = np.linalg.norm(q, axis=-1)
+        k1 = np.linalg.norm(q / np.array(r), axis=-1) + 1e-9
+        return k0 * (k0 - 1) / k1
+
+    def cone(self, a, b, ra, rb, mirror=True, sq=(1, 1, 1)):
+        X = np.abs(self.X) if mirror else self.X
+        s = np.array(sq, float)
+        p = np.stack([X, self.Y, self.Z], -1) * s
+        a, b = np.array(a, float) * s, np.array(b, float) * s
+        d = b - a
+        t = np.clip(((p - a) @ d) / (d @ d), 0, 1)
+        return np.linalg.norm(p - a - t[..., None] * d, axis=-1) - (ra + (rb - ra) * t)
+
+    def path(self, pts, k=2.0, mirror=True):
+        out = None
+        for (a, ra), (b, rb) in zip(pts, pts[1:]):
+            d = self.cone(a, b, ra, rb, mirror)
+            out = d if out is None else self.smin(out, d, k)
+        return out
+
+    @staticmethod
+    def smin(a, b, k):
+        h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+        return b + (a - b) * h - k * h * (1 - h)
+
+    def add(self, d, k=3.0):
+        self.F = self.smin(self.F, d, k)
+
+    def cut(self, d, k=1.5):
+        self.F = -self.smin(-self.F, d, k)
+
+    def mesh(self, target, paint):
+        F, h = self.F, self.h
+        s = F < 0
+        n = F.shape
+        cells = tuple(k - 1 for k in n)
+        acc = np.zeros(cells + (3,))
+        cnt = np.zeros(cells)
+        off = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
+
+        def corner(A, o):
+            return A[o[0]:n[0] - 1 + o[0], o[1]:n[1] - 1 + o[1], o[2]:n[2] - 1 + o[2]]
+
+        for o in off:
+            for ax in range(3):
+                if o[ax]:
+                    continue
+                q = list(o)
+                q[ax] = 1
+                fa, fb = corner(F, o), corner(F, q)
+                x = (fa < 0) != (fb < 0)
+                t = np.where(x, fa / np.where(x, fa - fb, 1), 0)
+                p = np.zeros(cells + (3,))
+                for i in range(3):
+                    p[..., i] = o[i]
+                p[..., ax] += t
+                acc += p * x[..., None]
+                cnt += x
+        idx = np.full(cells, -1)
+        w = np.argwhere(cnt > 0)
+        idx[tuple(w.T)] = np.arange(len(w))
+        V = self.lo + (w + acc[tuple(w.T)] / cnt[tuple(w.T)][:, None]) * h
+        quads = []
+        for ax in range(3):
+            u, v = (ax + 1) % 3, (ax + 2) % 3
+            sl = [slice(None)] * 3
+            sl[ax] = slice(0, n[ax] - 1)
+            sh = [slice(None)] * 3
+            sh[ax] = slice(1, n[ax])
+            a, b = s[tuple(sl)], s[tuple(sh)]
+            e = np.argwhere(a != b)
+            ok = (e[:, u] > 0) & (e[:, v] > 0) & (e[:, u] < n[u] - 1) & (e[:, v] < n[v] - 1)
+            e = e[ok]
+            du, dv = np.eye(3, dtype=int)[u], np.eye(3, dtype=int)[v]
+            q = np.stack([idx[tuple((e - du - dv).T)], idx[tuple((e - dv).T)], idx[tuple(e.T)],
+                          idx[tuple((e - du).T)]], 1)
+            fl = b[tuple(e.T)]
+            q[fl] = q[fl][:, ::-1]
+            quads.append(q)
+        Q = np.concatenate(quads)
+        me = bpy.data.meshes.new('sdf')
+        me.from_pydata(V.tolist(), [], Q.tolist())
+        ob = bpy.data.objects.new('sdf', me)
+        bpy.context.scene.collection.objects.link(ob)
+        md = ob.modifiers.new('d', 'DECIMATE')
+        md.ratio = target / (len(Q) * 2)
+        md.use_symmetry = True
+        ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        groups = {}
+        for f in ev.polygons:
+            groups.setdefault(paint(f.center, f.normal, self), []).append(list(f.vertices))
+        co = [v.co.copy() for v in ev.vertices]
+        for m, fs in groups.items():
+            used = sorted({i for f in fs for i in f})
+            mp = {o: i for i, o in enumerate(used)}
+            faces(m, [co[i] for i in used], [[mp[i] for i in f] for f in fs])
+        bpy.data.objects.remove(ob)
+
+    def at(self, p):
+        i = np.clip(np.round((np.array(p) - self.lo) / self.h).astype(int), 0, np.array(self.F.shape) - 1)
+        return self.F[tuple(i)]
+
+
+def bone_paint(frost=0.8, cut=0.42, reach=4.0):
+    def paint(c, n, sd):
+        occ = sd.at(Vector(c) + n * reach) / reach + N3(Vector(c) * 0.13) * 0.18
+        if occ < cut * 0.35:
+            return 'kosc_cien'
+        if occ < cut + 0.12:
+            return 'kosc_ciemna'
+        if n.z > frost + N3(Vector(c) * 0.09) * 0.3:
+            return 'szron'
+        return 'kosc'
+    return paint
+
+
+# ---------------------------------------------------------------------------------------------- the ancestor
+UP = 5.0   # the skull is lifted over the jaw
+HEAD = Matrix.Translation((0, 3.5, 13)) @ Matrix.Diagonal((1.26, 1.0, 1.04, 1.0)) @ Matrix.Translation((0, 0, -13))
+
+
+def fang(p, L, r, lean=(0, 0), down=True, m='kiel'):
+    s = -1 if down else 1
+    x, y, z = p
+    pts = [(x, y, z - s * r * 0.9), (x + lean[0] * 0.25, y + lean[1] * 0.25, z + s * L * 0.45), (x + lean[0], y + lean[1], z + s * L)]
+    tube(m, pts, [r, r * 0.72, 0], n=5, up=(0, 1, 0.01), tip=True, cap=False)
+
+
+def skull():
+    global XF
+    XF = HEAD
+    skull_parts()
+    XF = Matrix.Identity(4)
+
+
+def skull_parts():
+    group('czaszka')
+    z = UP
+    s = Sdf((-46, 88, 24 + z), (46, 150, 80 + z), 0.8)
+    # long wedge of the muzzle: flat on top, wide at the lips, rising to the brow
+    s.add(s.cone((0, 128, 50 + z), (0, 100, 39.5 + z), 13, 5.4, sq=(0.7, 1, 1)), 1)
+    s.add(s.cone((9, 103, 38 + z), (23, 127, 41 + z), 5.0, 6.4), 4)                       # lips
+    s.add(s.ell((0, 137, 57 + z), (27, 12, 12)), 4)                                       # low, broad cranium
+    s.add(s.path([((22, 125, 40 + z), 5), ((33, 131, 42 + z), 5), ((39, 142, 47 + z), 5)]), 3)     # cheek arch
+    s.add(s.path([((36, 134, 44 + z), 3.4), ((33, 128, 54 + z), 3.4), ((31, 125, 63 + z), 3.6)]), 2.5)   # bar behind the eye
+    s.add(s.path([((3.0, 103, 45 + z), 1.8), ((7, 113, 54 + z), 3.0), ((18, 117.5, 65 + z), 3.8), ((32, 123, 72 + z), 3.4),
+                  ((41, 131, 78 + z), 0.6)]), 2.0)                                        # brow, sweeping up to a horn
+    s.add(s.path([((0, 117, 58 + z), 2.0), ((0, 127, 66 + z), 2.6), ((0, 140, 72 + z), 1.0)]), 2)  # crest
+    s.add(s.ell((5.4, 99, 42 + z), (4.2, 5.4, 3.2)), 1.6)                                 # nose bosses
+    s.cut(s.ell((20.5, 117, 55.5 + z), (10.4, 14, 7.4), (0, -36, 20)), 1.0)                  # eye sockets, slanted
+    s.cut(s.ell((22.5, 131, 57 + z), (9.5, 9, 7.6)), 2.0)                                 # hollow behind them
+    s.cut(s.ell((6.6, 94.6, 42.6 + z), (1.35, 5.5, 2.9), (0, 48, 16)), 0.7)                  # nostrils
+    s.cut(s.ell((14.5, 108, 45.5 + z), (1.6, 9, 4.6), (12, 24, 32)), 0.9)                 # window before the eye
+    s.cut(s.ell((0, 126, 29 + z), (17, 22, 9)), 2.5)                                      # palate
+    s.mesh(3900, bone_paint())
+    for sx in (-1, 1):
+        for k, (x, y, L, r) in enumerate(((3.0, 97.8, 6, 1.4), (9.0, 100, 15, 2.6), (12.6, 106.5, 7, 1.6), (16, 112, 11, 2.1),
+                                          (19.2, 117.5, 7, 1.7), (22.4, 123, 9, 1.8), (25, 128.5, 5, 1.4))):
+            fang((sx * x, y, 34.5 + z + (k > 2) * 0.4), L, r, (sx * 0.8, 1.2 if k != 1 else 2.4))
+
+    group('rogi')
+    for sx in (-1, 1):
+        c = spline([(24, 128, 60 + z, 7.0), (35, 120, 67 + z, 6.6), (43.5, 108, 63 + z, 5.8), (46.5, 95, 51 + z, 4.6),
+                    (45, 84, 38 + z, 3.0), (39, 76.5, 32 + z, 0.1)], 4)
+        rad = [p[3] * (1.12 if i % 2 else 0.94) for i, p in enumerate(c)]
+        tube('rog', [(sx * p[0], p[1], p[2]) for p in c], rad, n=8, up=(0, 0.3, 1), tip=True,
+             mats=lambda i: 'rog' if i < 14 else 'kiel')
+        for (a, b, r) in (((33, 133, 48 + z), (52, 126, 50 + z), 3.4), ((35, 134, 40 + z), (50, 124, 37 + z), 2.6)):
+            tube('rog', [(sx * a[0], a[1], a[2]), (sx * (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 + 1.5),
+                         (sx * b[0], b[1], b[2])], [r, r * 0.7, 0], n=6, up=(0, 0, 1), tip=True)
+
+    group('zuchwa')
+    s = Sdf((-44, 74, 4), (44, 146, 46), 0.8)
+    s.add(s.path([((36, 138, 41), 4.5), ((33, 128, 28), 5.2), ((27, 112, 19.5), 4.4), ((19.5, 95, 17), 3.7),
+                  ((9, 85.5, 16.6), 3.7), ((0, 82, 16.6), 3.6)], 3), 1)
+    s.add(s.path([((0, 80.5, 13), 1.9), ((8, 83, 12.6), 1.9), ((18, 92, 12.6), 1.8), ((26, 106, 13.6), 1.6)], 2), 1.6)
+    s.add(s.path([((8, 83.5, 13), 2.2), ((9.5, 79.8, 8.5), 0.5)]), 1.5)      # chin horns
+    s.add(s.ell((13.5, 85.5, 19), (3.6, 3.6, 3.4)), 2)
+    s.mesh(2100, bone_paint(0.72))
+    for sx in (-1, 1):
+        for (x, y, zz, L, r) in ((4.2, 82.2, 20, 6, 1.5), (13.4, 84.6, 20.5, 13.5, 2.5), (18.4, 91.5, 20, 6, 1.6), (22, 98, 20.6, 8.5, 1.9),
+                                 (25.2, 105, 21.6, 6, 1.6), (28.6, 112.6, 23.6, 7, 1.6)):
+            fang((sx * x, y, zz), L, r, (sx * 0.8, 0.5), down=False)
+
+
+def ceil_h(x, y):
+    """The proposed vault (arena h 66, apse h 82) without noise."""
+    a = 66 * (1 - 0.4 * min(1.2, (x * x + y * y) / 118 ** 2))
+    d = (x * x + (y - 98) ** 2) / 64 ** 2
+    return max(a, 90 * (1 - 0.34 * d) if d < 1.1 else 0)
+
+
+SPINE = [(0, -73), (0, -60), (0, -47), (0, -34), (0, -21), (0, -8), (0, 5), (0, 18), (-1.5, 30.5), (-9, 41), (-20, 49), (-32.5, 55), (-45.5, 60.5),
+         (-58, 66.5), (-69, 74.5)]
+RIB_Y = (-57.0, -35.5, -14.0, 7.5, 29.0)
+RIB_BROKEN = 51.0
+
+
+def spine():
+    inst = []
+    for i, (x, y) in enumerate(SPINE):
+        a, b = SPINE[max(i - 1, 0)], SPINE[min(i + 1, len(SPINE) - 1)]
+        rz = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) - 90
+        k = 1.0 if i < 9 else 1.0 - 0.04 * (i - 8)
+        inst.append(((x, y, min(ceil_h(x, y), 66) - 2.5), rz, (k, k, k)))
+    group('kreg', inst)
+    # one vertebra, seen from below: a spool with a keel and two wings
+    with place((0, 0, 0)):
+        tube('kosc', [(0, -6.0, 0), (0, -4.4, 0), (0, 0, 0.4), (0, 4.4, 0), (0, 6.0, 0)], [4.4, 5.0, 3.4, 5.0, 4.4], n=8, up=(0, 0, 1),
+             mats=lambda i: 'kosc' if i in (0, 3) else 'kosc_ciemna')
+        hull('kosc', [(x, y, z) for x, y, z in ((-0.8, -3, -3), (0.8, -3, -3), (-0.8, 3, -3), (0.8, 3, -3), (-0.4, 1, -8), (0.4, 1, -8),
+                                                (0, 4, -7.4))])
+        for sx in (-1, 1):
+            hull('kosc', [(sx * a, y, z) for a, y, z in ((2.5, -2.4, 1.6), (2.5, 2.4, 1.6), (2.5, -2, -1.4), (2.5, 2, -1.4),
+                                                          (11.5, -1.3, 0.4), (11.5, 2.0, 0.4), (11.5, 0.6, -0.8))])
+
+
+def rib():
+    """One rib in the plane y = 0 for the wall at x 112: from the ridge down the wall to the floor."""
+    for name, ys in (('zebro', RIB_Y), ('zebro_zlamane', (RIB_BROKEN,))):
+        rib_mesh(name, ys)
+
+
+def rib_mesh(name, ys):
+    inst = []
+    for y in ys:
+        k = math.sqrt(113 ** 2 - y * y) / 113
+        kz = min(66, 66 * (1 - 0.4 * (y / 118) ** 2)) / 66
+        inst.append(((0, y, 0), 0, (k, 1, kz)))
+        inst.append(((0, y, 0), 180, (k, 1, kz)))
+    group(name, inst)
+    c = spline([(5, 62, 3.4), (22, 63.0, 3.3), (46, 59, 3.4), (70, 55.5, 3.6), (89, 47.5, 4.0), (100, 35, 4.0), (103.6, 20, 3.4),
+                (101, 7, 2.6), (97.5, -1, 1.8)], 3)
+    if name != 'zebro':         # the last pair is snapped off high on the wall
+        c = c[10:]
+        c[0] = np.array([c[0][0] + 1.5, c[0][1] - 0.6, 0.0]) + np.array([0, 0, c[0][2] * 0.25])
+    tube('kosc', [(p[0], 0, p[1]) for p in c], [p[2] * (1 + 0.07 * math.sin(i * 1.7)) for i, p in enumerate(c)], n=8, flat=0.72,
+         mats=lambda i: 'kosc_ciemna' if i in (0, len(c) - 2, len(c) - 3) else 'kosc')
+    if name != 'zebro':
+        return
+    # the outer ridge of the rib, darker, half in the ice
+    hull('kosc_ciemna', [(4, -2.6, 60), (4, 2.6, 60), (9, -2.2, 66), (9, 2.2, 66), (10, -2.4, 59), (10, 2.4, 59)])
+
+
+# ---------------------------------------------------------------------------------------------- hoard pieces
+def coin(p, r=0.8, rot=(0, 0, 0), m='zloto'):
+    cyl(m, p, r, 0.28, 7, rot=rot)
+
+
+def crown(p, r=1.6, rot=(0, 0, 0)):
+    with place(p, rx=rot[0], ry=rot[1], rz=rot[2]):
+        n = 7
+        lo = [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), 0) for i in range(n)]
+        hi = [(1.12 * r * math.cos(2 * math.pi * i / n), 1.12 * r * math.sin(2 * math.pi * i / n), r * 0.55) for i in range(n)]
+        tp = [(1.3 * r * math.cos(2 * math.pi * (i + 0.5) / n), 1.3 * r * math.sin(2 * math.pi * (i + 0.5) / n), r * 1.35) for i in range(n)]
+        fs = []
+        for i in range(n):
+            j = (i + 1) % n
+            fs += [(i, j, n + j, n + i), (n + i, n + j, 2 * n + i)]
+        faces('zloto', lo + hi + tp, fs)
+        faces('zloto_ciemne', [(x * 0.95, y * 0.95, z) for x, y, z in lo + hi + tp], [tuple(reversed(f)) for f in fs])   # inside
+
+
+def sword(p, L=7, rot=(0, 0, 0), m='stal'):
+    """Curved single-edged blade, grip up (no straight cross guard)."""
+    with place(p, rx=rot[0], ry=rot[1], rz=rot[2]):
+        hull(m, [(x, y, z) for x, y, z in ((-0.5, 0, 0), (0.5, 0, 0), (0, 0.14, 0), (0, -0.14, 0), (0.2, 0, L * 0.55), (1.2, 0, L * 0.55),
+                                           (0.7, 0.12, L * 0.55), (0.7, -0.12, L * 0.55))])
+        hull(m, [(0.2, 0, L * 0.55), (1.2, 0, L * 0.55), (0.7, 0.12, L * 0.55), (0.7, -0.12, L * 0.55), (2.1, 0, L)])
+        cyl('zloto_ciemne', (0, 0, -0.35), 0.75, 0.35, 6)
+        limb('drewno', (0, 0, -0.3), (-0.25, 0, -2.0), 0.22, 0.26, 5)
+
+
+def shield(p, r=2, rot=(0, 0, 0), m='zloto_ciemne', boss='zloto'):
+    with place(p, rx=rot[0], ry=rot[1], rz=rot[2]):
+        cyl(m, (0, 0, 0), r, 0.35, 10, r * 0.86)
+        cyl(boss, (0, 0, 0.3), r * 0.34, 0.5, 7, r * 0.12)
+
+
+def goblet(p, s=1.0, rot=(0, 0, 0)):
+    with place(p, rx=rot[0], ry=rot[1], rz=rot[2], s=s):
+        cyl('zloto', (0, 0, 0), 0.7, 0.9, 6, 0.18)
+        cyl('zloto', (0, 0, 0.9), 0.35, 1.2, 6, 0.95)
+
+
+def chest(p, rz=0, s=1.0):
+    with place(p, rz=rz, s=s):
+        box('drewno', (0, 0, 1.0), (3.6, 2.4, 2.0))
+        for x in (-1.3, 1.3):
+            box('zloto_ciemne', (x, 0, 1.05), (0.4, 2.6, 2.15))
+        with place((0, 1.2, 2.0), rx=-62):
+            hull('drewno', [(x, y, z) for x in (-1.8, 1.8) for y, z in ((0, 0), (-2.4, 0), (-2.0, 0.8), (-0.4, 0.8))])
+        rock('zloto', (0, 0, 2.0), (1.6, 1.05, 0.7), 5, 9)
+
+
+def gold_heap(c, s, seed, coins=9):
+    rr = random.Random(seed)
+    rock('zloto_ciemne', (c[0], c[1], c[2]), s, seed, 12)
+    rock('zloto', (c[0] + s[0] * 0.15, c[1] - s[1] * 0.1, c[2] + s[2] * 0.22), (s[0] * 0.74, s[1] * 0.74, s[2] * 0.9), seed + 1, 12)
+    for k in range(coins):
+        a = rr.uniform(0, 6.28)
+        q = rr.uniform(0.7, 1.15)
+        coin((c[0] + math.cos(a) * s[0] * q, c[1] + math.sin(a) * s[1] * q, c[2] + s[2] * max(0.1, 1.0 - q * 0.75)), rr.uniform(0.55, 0.85),
+             (rr.uniform(-35, 35), rr.uniform(-35, 35), 0))
+
+
+def ice_block(w, d, h, seed, base=True):
+    """A clear faceted block (w x d x h) standing on the floor, a milky rim of ice at its foot."""
+    rr = random.Random(seed)
+    pts = []
+    for z, k in ((-0.5, 1.0), (h * 0.55, 0.97), (h * 0.86, 0.8), (h, 0.48)):
+        for i in range(7):
+            a = 2 * math.pi * (i + rr.uniform(-0.2, 0.2)) / 7
+            kk = k * rr.uniform(0.92, 1.08)
+            pts.append((w / 2 * kk * math.cos(a) * 1.08, d / 2 * kk * math.sin(a) * 1.08, z + (rr.uniform(-0.05, 0.05) * h if z > 1 else 0)))
+    hull('lod_szklo', pts)
+    if base:
+        for i in range(6):
+            a = 2 * math.pi * (i + rr.uniform(-0.2, 0.2)) / 6
+            spike('lod' if i % 2 else 'lod_jasny', (w * 0.54 * math.cos(a), d * 0.54 * math.sin(a), 0), rr.uniform(1.6, h * 0.34), rr.uniform(1.0, 1.9),
+                  (math.cos(a) * 0.9, math.sin(a) * 0.9), 5, seed * 10 + i)
+
+
+def polar(r, deg, s=1.0, turn=0.0):
+    """An instance on the circle r at `deg`, its front (local -Y) turned to the middle of the hall."""
+    a = math.radians(deg)
+    return ((r * math.cos(a), r * math.sin(a), 0.0), deg - 90 + turn, (s, s, s))
+
+
+def hoard():
+    # front of every block = local -Y, turned to the middle of the hall
+    group('skarb_a', [polar(91, 24.6, s=1.08), polar(91, 155.4, s=1.08), polar(92, 194.6, s=0.95), polar(92, -28.6, s=0.95)])
+    ice_block(17, 12, 12.5, 41)
+    gold_heap((0, 0.3, 0.6), (7.2, 4.6, 3.1), 42, 9)
+    chest((-3.4, -2.0, 2.2), 14, 1.15)
+    crown((2.6, -1.6, 4.2), 2.1, (-16, 12, 0))
+    shield((5.2, 1.4, 5.0), 2.8, (72, 0, 24), 'stal')
+    sword((0.3, 0.9, 5.4), 5.6, (0, 14, 0))
+    goblet((0.2, -4.0, 2.2), 1.3, (20, 24, 0))
+
+    group('skarb_b', [polar(87, 41, s=1.0), polar(87, 139, s=1.05, turn=20), polar(94, 208.6, s=0.95, turn=30)])
+    ice_block(9.5, 8, 16, 51)
+    # an empty suit of royal armour, standing in the ice, crown over the helm
+    limb('stal', (-0.9, 0, 0.6), (-0.8, 0, 4.4), 0.75, 0.95, 6)
+    limb('stal', (0.9, 0, 0.6), (0.8, 0, 4.4), 0.75, 0.95, 6)
+    hull('stal', [(x, y, z) for x, y, z in ((-1.4, -0.8, 4.2), (1.4, -0.8, 4.2), (-1.4, 0.8, 4.2), (1.4, 0.8, 4.2), (-2.1, -0.9, 7.6), (2.1, -0.9, 7.6),
+                                            (-2.1, 0.9, 7.6), (2.1, 0.9, 7.6), (0, -1.5, 6.8), (-1.0, -0.6, 8.4), (1.0, -0.6, 8.4), (0, 0.8, 8.4))])
+    for sx in (-1, 1):
+        rock('zloto_ciemne', (sx * 2.4, 0, 7.7), (1.25, 1.2, 0.95), 53, 9)
+        limb('stal', (sx * 2.5, 0, 7.2), (sx * 2.7, -0.8, 4.0), 0.65, 0.55, 5)
+    cyl('stal', (0, 0, 8.4), 0.95, 1.7, 7, 0.75)
+    crown((0, 0, 10.0), 0.95)
+    gold_heap((0, -0.4, 0.2), (3.4, 2.6, 1.3), 55, 5)
+    shield((-2.0, -2.4, 1.9), 1.7, (68, 0, -18), 'tarcza', 'zloto')
+
+
+def person(pose):
+    """Dark silhouettes; feet at z 0, ~6.4 studs, facing local -Y."""
+    m = 'sylwetka'
+    J = {
+        'szturm': dict(hip=(0, 0, 3.0), chest=(0, -0.7, 5.0), head=(0, -1.1, 6.1), la=((-0.95, -0.8, 5.1), (-1.6, -1.8, 4.5), (-1.0, -2.5, 4.9)),
+                       ra=((0.95, -0.5, 5.2), (1.9, 0.2, 5.9), (1.7, -0.3, 7.2)), ll=((-0.45, 0, 3.0), (-0.7, -1.5, 2.0), (-0.7, -1.6, 0.0)),
+                       rl=((0.45, 0, 3.0), (0.7, 0.9, 1.6), (0.8, 2.2, 0.3))),
+        'tarcza': dict(hip=(0, 0.3, 2.2), chest=(0, 0.1, 4.1), head=(0, -0.2, 5.2), la=((-0.95, 0, 4.2), (-1.3, -1.1, 3.8), (-0.4, -1.7, 4.0)),
+                       ra=((0.95, 0.1, 4.2), (1.8, 0.5, 3.2), (1.9, -0.3, 2.3)), ll=((-0.45, 0.3, 2.2), (-0.8, -1.2, 2.0), (-0.8, -1.2, 0.0)),
+                       rl=((0.45, 0.3, 2.2), (0.7, 0.4, 0.4), (0.8, 2.2, 0.2))),
+        'mag': dict(hip=(0, 0, 3.1), chest=(0, 0.2, 5.1), head=(0, 0.1, 6.2), la=((-0.9, 0, 5.2), (-1.8, -0.9, 5.4), (-2.3, -2.0, 6.0)),
+                    ra=((0.9, 0, 5.2), (1.5, -0.7, 4.4), (1.7, -1.5, 4.9)), ll=((-0.4, 0, 3.1), (-0.5, -0.4, 1.5), (-0.5, 0, 0.0)),
+                    rl=((0.4, 0, 3.1), (0.6, 0.4, 1.6), (0.7, 1.0, 0.0))),
+    }[pose]
+    limb(m, J['hip'], J['chest'], 0.75, 1.0, 6)
+    rock(m, J['head'], (0.62, 0.68, 0.78), 3, 9)
+    for k, (r1, r2, r3) in (('la', (0.42, 0.34, 0.26)), ('ra', (0.42, 0.34, 0.26)), ('ll', (0.55, 0.42, 0.3)), ('rl', (0.55, 0.42, 0.3))):
+        a, b, c = J[k]
+        limb(m, a, b, r1, r2, 5)
+        limb(m, b, c, r2, r3, 5)
+    c = J['chest']
+    hull(m, [(c[0] + sx * 1.15, c[1] + 0.6, c[2] + 0.3) for sx in (-1, 1)] +          # cloak blown back
+         [(sx * 1.5 + 0.4, J['hip'][1] + 2.0, 0.9) for sx in (-1, 1)] + [(c[0], c[1] + 0.95, c[2] + 0.1), (0.5, J['hip'][1] + 1.6, 0.7)])
+    return J
+
+
+def heroes():
+    def block(seed):
+        ice_block(12.5, 9.0, 13.5, seed)
+
+    group('smialek_a', [polar(95, -2, s=1.08), polar(95, 169, s=1.0, turn=-8)])
+    block(61)
+    with place((-0.6, 0.2, 1.4), s=1.15):
+        J = person('szturm')
+        sword(J['ra'][2], 4.8, (0, -8, 0), 'sylwetka')
+    with place((3.5, 1.4, 1.0), rz=22, s=1.05):
+        person('mag')
+
+    group('smialek_b', [polar(95, 182, s=1.08), polar(95, -14.8, s=1.0, turn=10)])
+    block(62)
+    with place((-1.8, 0.0, 1.3), rz=-10, s=1.15):
+        J = person('tarcza')
+        with place((-0.4, -2.0, 3.6), rx=90):
+            cyl('sylwetka', (0, 0, 0), 1.7, 0.25, 9)
+    with place((2.4, 1.0, 1.2), rz=14, s=1.1):
+        J = person('szturm')
+        limb('sylwetka', (1.7, 1.6, 6.6), (1.7, -3.4, 7.8), 0.13, 0.1, 4)
+
+    # W24's secret: the order's knight, a petal and a thorn on the shield, the spear broken
+    group('smialek_zakon', [polar(95, 11, s=1.05, turn=4)])
+    block(63)
+    with place((0, 0, 1.2), s=1.2):
+        person('tarcza')
+        with place((-0.4, -2.0, 3.6), rx=90):
+            cyl('tarcza', (0, 0, 0), 1.9, 0.25, 10)
+            hull('platek', [(math.cos(a) * r - 0.1, math.sin(a) * r + 0.2, z) for z in (0.25, 0.36) for a, r in
+                            ((0, 0.6), (1.2, 0.72), (2.2, 0.9), (3.4, 0.6), (4.7, 0.95), (5.6, 0.6))])
+            hull('platek', [(-0.7, -1.4, 0.25), (-0.45, -1.35, 0.25), (0.5, -0.4, 0.25), (-0.6, -1.4, 0.36), (0.45, -0.4, 0.36)])
+        limb('drewno', (2.0, -0.2, 0.2), (2.5, -0.9, 5.4), 0.15, 0.15, 5)
+        limb('drewno', (3.6, -1.6, 0.2), (0.9, -2.6, 0.4), 0.15, 0.15, 5)
+        limb('stal', (0.9, -2.6, 0.4), (-0.4, -3.0, 0.5), 0.34, 0.02, 4)
+
+
+# ---------------------------------------------------------------------------------------------- ice
+def ice_crown():
+    A, B = [], []
+    # tall crown clusters lean outwards at the foot and rise beside the ribs; none in the south sector
+    for r, deg, s in ((95, -44, 0.95), (95, 224, 0.95), (89, 33, 0.95), (89, 147, 0.95), (89, 51, 1.15), (89, 129, 1.15), (103, -8.5, 0.75), (103, 188.5, 0.75)):
+        A.append(polar(r, deg, s=s, turn=(deg * 7) % 40 - 20))
+    for deg, r, s in ((-52, 98, 1.1), (-35.5, 91, 0.8), (-21.5, 92, 0.7), (-8.3, 92, 0.75), (4.4, 92, 0.7), (17.6, 91, 0.75), (58, 88, 1.0), (65, 86, 0.8),
+                      (232, 98, 1.1), (215.5, 91, 0.8), (201.5, 92, 0.7), (188.3, 92, 0.75), (175.6, 92, 0.7), (162.4, 91, 0.75), (122, 88, 1.0), (115, 86, 0.8)):
+        B.append(polar(r, deg, s=s, turn=(deg * 13) % 60 - 30))
+    group('kolce_a', A)
+    for k, (x, y, h, r, lx, ly) in enumerate(((0, 0, 27, 3.0, 1.5, 0), (-4.4, 0.6, 18, 2.4, -3, 1), (4.2, 1.2, 20, 2.5, 4, 1), (-7.6, -0.8, 10, 1.9, -4, -1),
+                                              (7.6, -0.4, 11.5, 2.0, 4.5, -1), (1.8, -3.0, 9, 1.8, 0.5, -2.0), (-2.6, -3.2, 6.5, 1.5, -1, -2))):
+        spike('lod_jasny' if k in (0, 4, 6) else 'lod', (x, y, 0), h, r, (lx, ly), 6 if k < 3 else 5, 300 + k)
+    group('kolce_b', B)
+    for k, (x, y, h, r, lx, ly) in enumerate(((0, 0, 10, 1.8, 1, -1), (-3, 0.6, 6.5, 1.5, -2, 0), (2.8, 0.4, 7.5, 1.6, 2.2, 0), (5.4, -0.4, 4, 1.3, 2, -1),
+                                              (-5.2, -0.6, 3.6, 1.2, -1.6, -1))):
+        spike('lod_jasny' if k in (0, 3) else 'lod', (x, y, 0), h, r, (lx, ly), 5, 330 + k)
+
+
+def cascade():
+    """The frozen fall under the jaw (shelf z 12 -> floor) with the hoard that ran out of the nest caught at its foot."""
+    group('kaskada')
+    rr = random.Random(9)
+    x = -23.0
+    i = 0
+    while x < 23:
+        w = rr.uniform(1.3, 3.1)
+        x += w * 0.8
+        u = max(0.0, 1 - (x / 24) ** 2)
+        yt, yb = 91.5 - 5.0 * u, 87.6 - 3.4 * u + rr.uniform(-0.9, 0.9)
+        top = 11.2 + 1.6 * u + rr.uniform(-1.4, 0.8)
+        if abs(x - 1) < 8.5:                 # behind the gold the ice steps back
+            yb += 2.6
+        pts = []
+        for z, y, k in ((-0.5, yb, 1.25), (top * rr.uniform(0.2, 0.36), yb + 0.9, 0.78), (top * 0.78, yt - 0.3, 1.0), (top, yt + 1.7, 0.85)):
+            for a in (0.2, 1.4, 2.6, 3.9, 5.2):
+                pts.append((x + w * k * math.cos(a), y + 1.5 * k * math.sin(a), z + 0.4 * math.sin(a * 3 + i)))
+            pts.append((x, 98, z))
+        hull('lod_jasny' if i % 5 == 2 else 'lod', pts)
+        x += w * 0.72
+        i += 1
+    for i in range(15):                      # icicles under the jaw's edge
+        t = -1 + 2 * i / 14 + rr.uniform(-0.03, 0.03)
+        x, y = 25 * t, 84.6 + 11 * t * t
+        L = rr.choice((2.4, 3.2, 4.4, 6.4))
+        limb('lod', (x, y, 13.6), (x + 0.1, y, 13.6 - L), 0.4 + L * 0.08, 0.04, 5)
+    for k, (x, y, z, sz) in enumerate(((1, 86.4, 0.4, (9.0, 4.6, 6.0)), (-7, 84.4, 0.2, (5.0, 3.0, 3.0)), (9, 84.6, 0.2, (5.2, 3.0, 3.4)),
+                                       (17.5, 87.4, 0.2, (3.2, 2.2, 1.8)), (-16, 87.0, 0.2, (3.4, 2.2, 2.0)))):
+        gold_heap((x, y, z), sz, 400 + k * 5, 5)
+    crown((-1.4, 83.6, 5.0), 2.2, (-24, 8, 0))
+    shield((8.0, 82.8, 3.5), 2.5, (62, 0, 14), 'stal')
+    shield((-9.8, 83.2, 2.6), 2.1, (58, 0, -20), 'tarcza')
+    sword((3.6, 84.0, 5.0), 6.0, (4, 22, 10))
+    sword((-4.8, 84.4, 3.4), 5.2, (0, -24, -10))
+    goblet((-5.4, 82.3, 1.9), 1.4, (16, 30, 0))
+    chest((-13.4, 84.8, 0.4), 20, 1.5)
+    chest((14.2, 85.0, 0.3), -24, 1.3)
+    for c, sz in (((-20, 87.5, 0), 5), ((21, 88, 0), 6), ((-6.5, 81.6, 0), 2.2), ((5.6, 81.5, 0), 2.6)):
+        spike('lod_jasny', c, sz, sz * 0.28 + 0.4, (0.6, -0.4), 5, int(c[0] * 3) + 600)
+    # what is left hanging on the jaw's lip between the front teeth
+    gold_heap((-0.6, 86.0, 20.0), (3.6, 1.9, 1.2), 460, 4)
+
+
+def nest():
+    group('gniazdo')
+    rr = random.Random(12)
+    cy = 98.0
+    # bed of crushed ice filling the jaw, a wall of broken bones and shards round it
+    pts = []
+    for z, k in ((11.5, 1.0), (16.5, 0.96), (18.0, 0.72)):
+        for i in range(12):
+            a = 2 * math.pi * i / 12
+            q = k * rr.uniform(0.95, 1.05)
+            pts.append((17.5 * q * math.cos(a), cy + 13.0 * q * math.sin(a), z))
+    hull('lod', pts)
+    for k in range(26):
+        a = 2 * math.pi * k / 26 + rr.uniform(-0.1, 0.1)
+        x, y = 15.2 * math.cos(a), cy + 11.2 * math.sin(a)
+        t = a + math.pi / 2 + rr.uniform(-0.5, 0.5)
+        L = rr.uniform(3.4, 5.6)
+        lift = rr.uniform(0.8, 3.2)
+        front = math.sin(a) < -0.5
+        if front and k % 3 == 0:
+            continue
+        limb(('kosc', 'kosc_ciemna', 'lod_jasny')[k % 3], (x - math.cos(t) * L, y - math.sin(t) * L, 17.4),
+             (x + math.cos(t) * L, y + math.sin(t) * L, 17.6 + lift * (0.5 if front else 1)), 0.75, 0.4, 5)
+    for k, (x, y, s) in enumerate(((-7, cy - 3, (4.6, 3.2, 1.2)), (6.6, cy - 4, (5.2, 3.0, 1.3)), (1, cy + 4, (6, 4, 1.2)))):
+        gold_heap((x, y, 17.8), s, 430 + k * 3, 4)
+    crown((9.6, cy - 5.4, 19.4), 1.5, (-14, -10, 0))
+    eggs = [((-9.6, cy - 4.6, 21.0), 0, (1, 1, 1)), ((-5.0, cy - 6.6, 20.4), 40, (0.84,) * 3), ((-6.4, cy - 0.6, 21.2), 90, (0.95,) * 3),
+            ((5.4, cy - 2.0, 21.4), 130, (1.08,) * 3), ((10.2, cy - 0.6, 20.6), 200, (0.86,) * 3)]
+    group('jajo', eggs)
+    n = 7
+    prof = ((-3.6, 0.9), (-2.2, 2.3), (0.0, 2.85), (2.2, 2.0), (3.9, 0.6))
+    P = [(r * math.cos(2 * math.pi * (i + 0.5 * (j % 2)) / n), r * math.sin(2 * math.pi * (i + 0.5 * (j % 2)) / n), z)
+         for j, (z, r) in enumerate(prof) for i in range(n)]
+    fs = []
+    for j in range(4):
+        for i in range(n):
+            k = (i + 1) % n
+            a, b, c, d = j * n + i, j * n + k, (j + 1) * n + i, (j + 1) * n + k
+            fs += [(a, b, c), (b, d, c)] if j % 2 == 0 else [(a, b, d), (a, d, c)]
+    faces('jajo', P, fs + [tuple(range(4 * n, 5 * n))])
+
+
+def ice_grip():
+    """Glacier that holds the skull: big slabs behind and over it, icicles from the brow, cheeks and muzzle."""
+    global XF
+    group('lodowiec')
+    XF = HEAD
+    z = UP
+    for k, (c, s) in enumerate((((-36, 143, 30), (15, 12, 24)), ((38, 143, 28), (14, 12, 23)), ((-17, 149, 58 + z), (22, 9, 17)), ((20, 149, 60 + z), (20, 9, 15)),
+                                ((-38, 134, 16), (9, 10, 15)), ((39, 134, 15), (9, 10, 13)), ((44, 138, 58), (11, 11, 15)), ((-47, 137, 55), (11, 11, 16)))):
+        rock('lod' if k % 3 else 'lod_jasny', c, s, 500 + k, 16)
+    # an ice sheet grown over the left cheek, clear
+    hull('lod_szklo', [(-28, 116, 34 + z), (-38, 120, 30 + z), (-44, 128, 40 + z), (-42, 126, 56 + z), (-33, 118, 60 + z), (-26, 113.5, 44 + z), (-44, 138, 36 + z),
+                       (-30, 138, 58 + z), (-34, 116.5, 24 + z), (-40, 122, 18 + z), (-38, 130, 20 + z)])
+    rr = random.Random(77)
+    for sx in (-1, 1):
+        for (x, y, zz, L) in ((10, 107.4, 54, 4), (14, 108, 55, 6.5), (19, 110.2, 57.5, 4), (24, 113, 60, 7), (28, 115.4, 62, 4), (31, 121, 36, 9), (35.5, 125, 37.5, 13),
+                              (38, 130, 39, 8), (5.0, 101.5, 36.5, 3)):
+            limb('lod_jasny', (sx * x, y, zz + z + 0.8), (sx * x, y, zz + z - L * rr.uniform(0.7, 1.15)), 0.8, 0.04, 5)
+    XF = Matrix.Identity(4)
+
+
+def floor():
+    group('tafla')
+    rr = random.Random(5)
+    rad = 73.5
+    seeds = []
+    while len(seeds) < 118:
+        a, q = rr.uniform(0, 6.283), rad * math.sqrt(rr.random())
+        p = (q * math.cos(a), q * math.sin(a))
+        if all((p[0] - s[0]) ** 2 + (p[1] - s[1]) ** 2 > 60 for s in seeds):
+            seeds.append(p)
+    rim = [(rad * math.cos(2 * math.pi * i / 40), rad * math.sin(2 * math.pi * i / 40)) for i in range(40)]
+    faces('pekniecie', [(x * 1.008, y * 1.008, 0.03) for x, y in rim], [tuple(range(40))])
+
+    def clip(poly, n, d):
+        out = []
+        for i, p in enumerate(poly):
+            q = poly[(i + 1) % len(poly)]
+            a, b = p[0] * n[0] + p[1] * n[1] - d, q[0] * n[0] + q[1] * n[1] - d
+            if a <= 0:
+                out.append(p)
+            if (a < 0) != (b < 0):
+                t = a / (a - b)
+                out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        return out
+
+    for i, s in enumerate(seeds):
+        poly = rim
+        for j, t in enumerate(seeds):
+            if i == j:
+                continue
+            n = (t[0] - s[0], t[1] - s[1])
+            L = math.hypot(*n)
+            if L > 40:
+                continue
+            n = (n[0] / L, n[1] / L)
+            gap = 0.09 + 0.34 * max(0.0, N3(Vector((s[0] + t[0], s[1] + t[1], 0)) * 0.021) + 0.12)
+            poly = clip(poly, n, n[0] * (s[0] + t[0]) / 2 + n[1] * (s[1] + t[1]) / 2 - gap)
+        if len(poly) > 2:
+            faces(rr.choice(('tafla', 'tafla', 'tafla_b', 'tafla_c')), [(x, y, 0.08) for x, y in poly], [tuple(range(len(poly)))])
+
+
+BRAZ = [(-32.0, 22.0), (32.0, 22.0), (-32.0, -38.0), (32.0, -38.0)]
+
+
+def braziers():
+    group('krag', [((x, y, 0), k * 90, (1, 1, 1)) for k, (x, y) in enumerate(BRAZ)])
+    n = 28
+    faces('mokra', [(9.0 * math.cos(2 * math.pi * i / n), 9.0 * math.sin(2 * math.pi * i / n), 0.1) for i in range(n)], [tuple(range(n))])
+    group('kosz', [((x, y, 0), k * 90 + 30, (1, 1, 1)) for k, (x, y) in enumerate(BRAZ)])
+    cyl('kamien', (0, 0, -0.2), 2.95, 0.75, 9, 2.7)
+    cyl('kamien', (0, 0, 0.5), 2.2, 0.5, 9, 1.8)
+    cyl('zelazo', (0, 0, 0.9), 0.85, 2.4, 7, 0.6)
+    # bowl: two tiers and a lip
+    cyl('zelazo', (0, 0, 2.7), 0.9, 1.5, 10, 2.15)
+    cyl('zelazo', (0, 0, 4.15), 2.35, 0.4, 10, 2.35)
+    cyl('zar', (0, 0, 4.4), 1.95, 0.35, 9, 1.3)
+    for k in range(3):       # three dragon talons that hold the bowl
+        a = 360 * k / 3
+        with place((0, 0, 0), rz=a):
+            c = spline([(1.7, 0.5, 0.75), (2.35, 1.5, 0.62), (1.75, 2.9, 0.52), (2.45, 4.3, 0.44), (2.55, 5.5, 0.3), (1.95, 6.5, 0.0)], 2)
+            tube('kosc', [(p[0], 0, p[1]) for p in c], [max(p[2], 0.02) for p in c], n=6, tip=True, mats=lambda i: 'kosc_ciemna' if i < 4 else 'kosc')
+    rr = random.Random(8)
+    for k in range(8):           # flame tongues: a tall one in the middle, a ring of licking ones
+        a = 2 * math.pi * k / 7
+        q = 0 if k == 7 else 1.05
+        h = 4.5 if k == 7 else rr.uniform(1.7, 3.2)
+        r0 = 1.0 if k == 7 else rr.uniform(0.5, 0.66)
+        x, y = q * math.cos(a), q * math.sin(a)
+        tw = rr.uniform(-0.5, 0.5)
+        c = [(x, y, 4.5), (x * 1.18, y * 1.18, 4.5 + h * 0.2), (x * 0.95 - y * tw * 0.4, y * 0.95 + x * tw * 0.4, 4.5 + h * 0.5),
+             (x * 0.7 + 0.25, y * 0.7, 4.5 + h * 0.76), (x * 0.75 - y * tw, y * 0.75 + x * tw, 4.5 + h)]
+        tube('ogien_j' if k == 7 or k % 3 == 0 else 'ogien', c, [r0 * 0.7, r0, r0 * 0.66, r0 * 0.3, 0], n=6, tip=True)
+
+
+# ---------------------------------------------------------------------------------------------- output
+def material(name):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    hx, rough, metal, emit, alpha, _ = PAL[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = m.node_tree.nodes['Principled BSDF']
+    c = (*lin(hx), 1)
+    p.inputs['Base Color'].default_value = c
+    p.inputs['Roughness'].default_value = rough
+    p.inputs['Metallic'].default_value = metal
+    p.inputs['Alpha'].default_value = alpha
+    if name.startswith('tafla') or name == 'mokra':
+        p.inputs['Specular IOR Level'].default_value = 0.2     # calm dark floor under the telegraphs
+    if emit:
+        p.inputs['Emission Color'].default_value = c
+        p.inputs['Emission Strength'].default_value = emit
+    return m
+
+
+def make(name, coll, pre=PRE):
+    items = BM[name]
+    out = bmesh.new()
+    mats = sorted(items)
+    for mi, mn in enumerate(mats):
+        b = items[mn]
+        bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-3)
+        mp = {v: out.verts.new(v.co) for v in b.verts}
+        for f in b.faces:
+            try:
+                out.faces.new([mp[v] for v in f.verts]).material_index = mi
+            except ValueError:
+                pass
+        b.free()
+    me = bpy.data.meshes.new(pre + name)
+    out.verts.ensure_lookup_table()
+    org = Vector()
+    if INST[name] is None and pre == PRE:
+        lo = [min(v.co[i] for v in out.verts) for i in range(3)]
+        hi = [max(v.co[i] for v in out.verts) for i in range(3)]
+        org = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
+        bmesh.ops.translate(out, verts=out.verts, vec=-org)
+    for f in out.faces:
+        f.smooth = mats[f.material_index] in ('ogien', 'ogien_j')
+    out.to_mesh(me)
+    out.free()
+    for mn in mats:
+        me.materials.append(material(mn))
+    obs = []
+    for k, (loc, rz, sc) in enumerate(INST[name] or [(tuple(org), 0, (1, 1, 1))]):
+        ob = bpy.data.objects.new(pre + name + ('_%02d' % (k + 1) if INST[name] else ''), me)
+        ob.location, ob.scale = loc, sc
+        ob.rotation_euler = (0, 0, math.radians(rz))
+        coll.objects.link(ob)
+        obs.append(ob)
+    return obs
+
+
+def tri(me):
+    return sum(len(p.vertices) - 2 for p in me.polygons)
+
+
+# ---------------------------------------------------------------------------------------------- TLO (background)
+def wall_r(deg):
+    """Distance from the origin to the wall: the arena circle, the apse in the north, the niche in the south."""
+    a = math.radians(deg)
+    r = 117.0
+    for (cx, cy, q) in ((0, 98, 63), (0, -82, 20)):
+        dx, dy = math.cos(a), math.sin(a)
+        b = dx * cx + dy * cy
+        disc = b * b - (cx * cx + cy * cy - q * q)
+        if disc > 0 and b > 0:
+            r = max(r, b + math.sqrt(disc))
+    return r
+
+
+def shelf(deg):
+    d = (deg % 360)
+    return 30 < d < 150
+
+
+def cave_material(name, a, b, scale, bump, rough, emit=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (1, 1, 0.35)
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = scale
+    nz.inputs['Detail'].default_value = 5
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.35, 0.7
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (*lin(a), 1), (*lin(b), 1)
+    bp = nt.nodes.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = bump
+    bp.inputs['Distance'].default_value = 2.0
+    L = nt.links.new
+    L(geo.outputs['Position'], mp.inputs[0])
+    L(mp.outputs[0], nz.inputs['Vector'])
+    L(nz.outputs[0], ramp.inputs[0])
+    L(ramp.outputs[0], p.inputs['Base Color'])
+    L(nz.outputs[0], bp.inputs['Height'])
+    L(bp.outputs[0], p.inputs['Normal'])
+    p.inputs['Roughness'].default_value = rough
+    if emit:
+        L(ramp.outputs[0], p.inputs['Emission Color'])
+        p.inputs['Emission Strength'].default_value = emit
+    return m
+
+
+def bg_mesh(name, V, F, mat, coll):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in V], [], F)
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    coll.objects.link(o)
+    return o
+
+
+def cave(coll):
+    n = 180
+    wall = cave_material('t_lodowiec', '#1B3550', '#4E86A8', 0.045, 0.9, 0.55, 0.05)
+    vault = cave_material('t_sklepienie', '#142A42', '#3A6A8C', 0.05, 0.7, 0.4, 0.03)
+    flo = cave_material('t_podloga', '#122230', '#1E3646', 0.05, 0.2, 0.35)
+    V, F = [], []
+    rows = 13
+
+    def jit(p, k):
+        return N3(Vector(p) * 0.045) * k + N3(Vector(p) * 0.13) * k * 0.4
+
+    for j in range(rows + 1):
+        for i in range(n):
+            deg = 360 * i / n
+            w = wall_r(deg)
+            south = abs(((deg + 90 + 180) % 360) - 180) < 10
+            top = 24 if south else ceil_h(w * math.cos(math.radians(deg)), w * math.sin(math.radians(deg)))
+            t = j / rows
+            z = top * t
+            r = w + 5 * (1 - (1 - t) ** 2) * 0 - 7 * t ** 4 + (2.5 * (1 - t) ** 3)
+            a = math.radians(deg)
+            r += jit((r * math.cos(a), r * math.sin(a), z), 6)
+            V.append((r * math.cos(a), r * math.sin(a), z))
+    for j in range(rows):
+        for i in range(n):
+            k = (i + 1) % n
+            F.append((j * n + i, j * n + k, (j + 1) * n + k, (j + 1) * n + i))
+    for p in bg_mesh('t_sciana', V, F, wall, coll).data.polygons:
+        p.use_smooth = True
+    # vault: rings from the wall's top to the middle, a hole over (0, 100)
+    V2, F2 = [V[rows * n + i] for i in range(n)], []
+    rings = 22
+    for j in range(1, rings + 1):
+        t = 1 - j / rings
+        for i in range(n):
+            bx, by, bz = V[rows * n + i]
+            x, y = bx * t, by * t
+            z = ceil_h(x, y) + jit((x, y, 7), 4) * (1 if t < 0.95 else 0.4)
+            V2.append((x, y, z))
+    for j in range(rings):
+        for i in range(n):
+            k = (i + 1) % n
+            f = (j * n + i, j * n + k, (j + 1) * n + k, (j + 1) * n + i)
+            c = sum((Vector(V2[q]) for q in f), Vector()) / 4
+            if (c.x ** 2 + (c.y - 100) ** 2) > 12.5 ** 2:
+                F2.append(f)
+    bg_mesh('t_sklep', V2, F2, vault, coll)
+    H, HF = [], []
+    for j, z in enumerate((64, 78, 100)):
+        for i in range(24):
+            a = 2 * math.pi * i / 24
+            q = 13 + N3(Vector((math.cos(a) * 2, math.sin(a) * 2, z * 0.1))) * 3 + (2 if j == 0 else 0)
+            H.append((q * math.cos(a), 100 + q * math.sin(a), z))
+    for j in range(2):
+        for i in range(24):
+            HF.append((j * 24 + i, j * 24 + (i + 1) % 24, (j + 1) * 24 + (i + 1) % 24, (j + 1) * 24 + i))
+    bg_mesh('t_dziura', H, HF, wall, coll)
+    # floor and the shelf (+12, inner edge r 96)
+    V3 = [(125 * math.cos(2 * math.pi * i / 60), 125 * math.sin(2 * math.pi * i / 60), 0) for i in range(60)]
+    bg_mesh('t_dno', V3, [tuple(range(60))], flo, coll)
+    S, SF = [], []
+    degs = [29.5 + 121 * i / 60 for i in range(61)]
+    for d in degs:
+        a = math.radians(d)
+        k = N3(Vector((d * 0.16, 0, 3))) * 2.4 + N3(Vector((d * 0.5, 0, 3))) * 1.1
+        for r, z in ((94 + k, -0.5), (95 + k * 1.1, 5), (96.4 + k * 0.8, 10.8), (98.5 + k * 0.7, 12.2), (112, 12.6), (165, 12.4)):
+            S.append((r * math.cos(a), r * math.sin(a), z if 29.6 < d < 150.4 else -0.6))
+    for i in range(60):
+        for j in range(5):
+            SF.append((i * 6 + j, (i + 1) * 6 + j, (i + 1) * 6 + j + 1, i * 6 + j + 1))
+    bg_mesh('t_polka', S, SF, wall, coll)
+
+
+def figures(coll, shot):
+    """Player 5.5 studs, Vaelgrath 20 high / 40 long (simple silhouettes)."""
+    group('gracz', [((7, -34, 0), 0, (1, 1, 1))] if shot == 'entry' else [((0, -40, 0), 0, (1, 1, 1))])
+    for sx in (-1, 1):
+        box('c_man', (sx * 0.4, 0, 1.05), (0.7, 0.7, 2.1))
+        box('c_man', (sx * 1.15, 0, 3.05), (0.6, 0.65, 2.0))
+    box('c_man', (0, 0, 3.1), (1.7, 0.8, 2.1))
+    box('c_man', (0, 0, 4.85), (1.1, 1.1, 1.2))
+    where = {'entry': ((5, 97, 18.4), 168, (0.92,) * 3), 'fight': ((-6, 14, 0), 205, (1, 1, 1))}[shot]
+    group('smok', [where])            # local +Y = forward
+    c = spline([(0, -23, 1.0, 0.3), (3, -15, 2.0, 1.2), (1.5, -7, 5.0, 2.8), (0, 1, 7.0, 4.0), (0, 7, 9.5, 3.0), (0, 11, 14.0, 2.0), (0, 13.5, 17.2, 1.8), (0, 17.5, 17.0, 1.5),
+                (0, 21, 16.0, 0.7)], 3)
+    tube('c_smok', [p[:3] for p in c], [p[3] for p in c], n=8, up=(1, 0, 0))
+    for sx in (-1, 1):
+        for y in (-4.5, 4.5):
+            limb('c_smok', (sx * 2.6, y, 6), (sx * 4.2, y + 1, 3), 1.6, 1.1)
+            limb('c_smok', (sx * 4.2, y + 1, 3), (sx * 4.2, y + 2.4, 0), 1.1, 1.4)
+        limb('c_smok', (sx * 0.8, 14.5, 18.2), (sx * 2.4, 10, 21.0), 0.7, 0.05)
+        A, B, C1, C2, C3 = (sx * 2.5, 3.5, 10), (sx * 11, 1.5, 19.5), (sx * 21, -8, 14), (sx * 15, -12, 8.5), (sx * 7, -10, 7)
+        limb('c_smok', A, B, 1.1, 0.7)
+        limb('c_smok', B, C1, 0.7, 0.1)
+        faces('c_smok', [A, B, C1, C2, C3], [(0, 1, 2), (0, 2, 3), (0, 3, 4)])
+        rock('c_oko', (sx * 1.2, 16, 17.9), (0.35, 0.5, 0.3), 2, 8)
+    return [o for g in ('gracz', 'smok') for o in make(g, coll, 'tlo_')]
+
+
+def beam_and_snow(coll):
+    m = bpy.data.materials.new('t_blask')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out, mix, tr, em = (nt.nodes.new('ShaderNode' + s) for s in ('OutputMaterial', 'MixShader', 'BsdfTransparent', 'Emission'))
+    lw = nt.nodes.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.5
+    inv = nt.nodes.new('ShaderNodeMath')
+    inv.operation = 'MULTIPLY_ADD'
+    inv.inputs[1].default_value, inv.inputs[2].default_value = -0.08, 0.08
+    em.inputs['Color'].default_value = (*lin('#8FF0E0'), 1)
+    em.inputs['Strength'].default_value = 1.0
+    nt.links.new(lw.outputs['Facing'], inv.inputs[0])
+    nt.links.new(inv.outputs[0], mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs[0])
+    for r1, r2 in ((9.5, 17), (6, 11), (3, 6)):
+        V = [((r1 if z > 50 else r2) * math.cos(2 * math.pi * i / 32), 100 - (0 if z > 50 else 3) + (r1 if z > 50 else r2) * math.sin(2 * math.pi * i / 32), z)
+             for z in (96, 17) for i in range(32)]
+        o = bg_mesh('t_blask', V, [(i, (i + 1) % 32, (i + 1) % 32 + 32, i + 32) for i in range(32)], m, coll)
+        for p in o.data.polygons:
+            p.use_smooth = True
+        o.visible_shadow = False
+    group('snieg', None)
+    rr = random.Random(3)
+    for k in range(260):
+        far = k > 150
+        q = rr.uniform(0, 30 if not far else 80) * math.sqrt(rr.random())
+        a = rr.uniform(0, 6.28)
+        x, y, z = q * math.cos(a), (96 if not far else 20) + q * math.sin(a), rr.uniform(3, 72 if not far else 46)
+        s = rr.uniform(0.1, 0.24)
+        faces('c_snieg', [(x - s, y, z), (x, y - s, z), (x + s, y, z), (x, y, z + s), (x, y, z - s)], [(0, 1, 3), (1, 2, 3), (0, 4, 1), (1, 4, 2)])
+    make('snieg', coll, 'tlo_')
+
+
+def lights(coll):
+    def pt(p, w, hx, size=1.0, kind='POINT', tg=None, ang=60, spec=0.12):
+        L = bpy.data.lights.new('l', kind)
+        L.specular_factor = spec
+        L.energy, L.color = w, lin(hx)
+        if kind == 'AREA':
+            L.size = size
+        else:
+            L.shadow_soft_size = size
+        if kind == 'SPOT':
+            L.spot_size, L.spot_blend = math.radians(ang), 0.6
+        o = bpy.data.objects.new('l', L)
+        o.location = p
+        if tg:
+            o.rotation_euler = (Vector(tg) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+        coll.objects.link(o)
+
+    for x, y in BRAZ:
+        pt((x, y, 8.6), 9500, '#FF9A4A', 1.0, spec=0.6)
+    pt((0, 100, 96), 560000, '#C2F0EC', 5, 'SPOT', (0, 92, 18), 34)       # the aurora through the hole
+    pt((0, 62, 40), 90000, '#A8CFE8', 8)                               # its bounce on the skull's face
+    pt((0, 118, 32), 9000, '#4FC8D8', 3)                                 # inside the mouth, behind the teeth
+    for sx in (-1, 1):
+        pt((sx * 62, 27, 17), 26000, '#BFE4F4', 2, 'SPOT', (sx * 84, 40, 5), 62)                       # hoard in the ice, NE and NW
+        pt((sx * 27, 134, 62), 5000, '#58E8E8', 1.5)                    # deep in the eye sockets
+        pt((sx * 70, 30, 40), 46000, '#5E92D0', 14)                      # cold fill on the ribs
+        pt((sx * 66, -45, 38), 26000, '#5E88C8', 14)
+    pt((0, -20, 50), 34000, '#6E94D8', 16)
+    pt((0, 62, 18), 24000, '#BFEAF0', 2, 'SPOT', (0, 87, 6), 70)                                # the frozen fall
+
+
+def render_all(tlo):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = int(arg('--samples', '28'))
+    sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 4
+    sc.cycles.transparent_max_bounces = 14
+    sc.render.threads_mode = 'FIXED'
+    sc.render.threads = 2
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+    sc.render.resolution_percentage = int(arg('--res', '100'))
+    sc.view_settings.view_transform = 'AgX'
+    sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.exposure = float(arg('--exposure', '0.0'))
+    w = bpy.data.worlds.new('w')
+    sc.world = w
+    w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (*lin('#3C5C8C'), 1)
+    w.node_tree.nodes['Background'].inputs[1].default_value = 0.35
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    cam.data.clip_end = 900
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    shots = [('entry', (0, -72, 14), (0, 60, 27), 18), ('fight', (0, -69, 17), (0, 10, 13), 18), ('fight', (30, -86, 46), (-4, 30, 6), 17),
+             ('none', (-15, 36, 37), (-1, 100, 32), 21)]
+    if arg('--cam'):
+        v = [float(t) for t in arg('--cam').split(',')]
+        shots = [(arg('--fig', 'fight'), v[:3], v[3:6], v[6])]
+    only = arg('--shots', '1234')
+    for i, (fig, loc, tg, lens) in enumerate(shots, 1):
+        if str(i) not in only:
+            continue
+        obs = figures(tlo, fig) if fig != 'none' else []
+        cam.location = loc
+        cam.rotation_euler = (Vector(tg) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+        cam.data.lens = lens
+        sc.render.filepath = os.path.join(OUT, f'{VER}_{i}.png')
+        bpy.ops.render.render(write_still=True)
+        for o in obs:
+            bpy.data.objects.remove(o)
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    only = arg('--only')
+    for f in (skull, spine, rib, cascade, nest, ice_grip, hoard, heroes, ice_crown, floor, braziers):
+        if not only or f.__name__ in only.split(','):
+            f()
+    model = bpy.data.collections.new('SALA')
+    sc.collection.children.link(model)
+    obs, placed, uniq, lines, prims = [], 0, 0, [], 0
+    names = list(BM)
+    for g in names:
+        o = make(g, model)
+        t = tri(o[0].data)
+        obs += o
+        placed += t * len(o)
+        uniq += t
+        prims += len(o[0].data.materials)
+        lines.append(f'{PRE}{g} tri={t} x{len(o)} mat={",".join(m.name for m in o[0].data.materials)}')
+    lines.insert(0, f'{VER} meshes={len(names)} parts={prims} unique={uniq} placed={placed} max={max(tri(o.data) for o in obs)}')
+    print('\n'.join(lines))
+    bpy.context.view_layer.update()
+    # contract check: nothing above 0.1 within r 50 but the braziers; nothing below 45 within r 80 (except them)
+    for o in obs:
+        if any(k in o.name for k in ('kosz', 'krag')):
+            continue
+        bad = [p for p in (o.matrix_world @ v.co for v in o.data.vertices) if math.hypot(p.x, p.y) < 80 and 0.1 < p.z < 45]
+        if bad:
+            q = min(bad, key=lambda p: math.hypot(p.x, p.y))
+            print('CONTRACT', o.name, len(bad), [round(c, 1) for c in q], 'r', round(math.hypot(q.x, q.y), 1))
+    if '--no-export' not in argv:
+        open(os.path.join(OUT, f'{VER}_stats.txt'), 'w').write('\n'.join(lines) + '\n')
+        for o in obs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = obs[0]
+        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, VER + '.glb'), use_selection=True, export_yup=True, export_format='GLB')
+    if '--no-render' not in argv:
+        tlo = bpy.data.collections.new('TLO')
+        sc.collection.children.link(tlo)
+        if '--clay' in argv:
+            L = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN'))
+            L.data.energy, L.rotation_euler = 4, (0.9, 0.1, -0.7)
+            tlo.objects.link(L)
+        else:
+            cave(tlo)
+            beam_and_snow(tlo)
+            lights(tlo)
+        render_all(tlo)
+
+
+main()
