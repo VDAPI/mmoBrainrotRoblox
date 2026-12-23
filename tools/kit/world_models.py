@@ -5373,18 +5373,19 @@ PREPARED['world_old_adit_01'] = {
 
 
 def raise_pits(levels, seeds, climb):
-    """The levels {cell: z} with every pit filled: from the `seeds` (open ground) inwards no cell lies more than `climb`
-    under its lowest way out, so whoever drops in jumps out again (mesh_solids, pit_fill)."""
+    """The levels {cell: z} with every pit filled: from the `seeds` (open ground) inwards, the lowest known way first, no
+    cell is left more than `climb` under the way that reached it, so whoever drops in jumps out again (mesh_solids,
+    pit_fill). The first way to reach a cell counts: a lower one through a crack found later is too narrow to trust."""
     out, heap = {}, [(levels[c], c) for c in seeds]
     heapq.heapify(heap)
     while heap:
         h, c = heapq.heappop(heap)
-        if c in out and out[c] <= h:
+        if c in out:
             continue
         out[c] = h
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             q = (c[0] + d[0], c[1] + d[1])
-            if q in levels and max(levels[q], h - climb) < out.get(q, math.inf):
+            if q in levels and q not in out:
                 heapq.heappush(heap, (max(levels[q], h - climb), q))
     return out
 
@@ -5613,6 +5614,9 @@ def klify_collision(objs, spec):
     out.append(box((38.0, 50.0), (y1, 42.0), (-1.0, z - 0.1)))  # the crack behind the lookout: no way out of it
     for x, y, r, z0, h in ((-21.0, -57.0, 1.0, -1.0, 9.0), (55.0, 31.5, 0.9, 26.0, 9.0)):
         out.append(cyl((x, y), r, (z0, z0 + h)))
+    # slots in the rock behind the ledge and over the walls, found by tools/world_audit: too deep to jump out of
+    out += [box((42.0, 45.0), (42.0, 48.0), (-1.0, 16.0)), box((56.3, 60.0), (12.0, 18.0), (-1.0, 21.6)),
+            box((58.0, 60.0), (26.0, 33.0), (-1.0, 21.6)), box((9.0, 12.0), (42.0, 45.0), (-1.0, 15.5))]
     return out
 
 
@@ -5688,6 +5692,7 @@ def gawra_collision(objs, spec):
             frame_box(seat, (4.1, 4.5), (-4.0, 4.4), (floor, floor + 2.0)),
             frame_box(seat, (-4.5, -4.1), (-3.0, 4.4), (floor, floor + 2.0)),
             ladder_truss(seat, -1.6, -5.35, z, floor)]
+    out.append(box((-30.0, -28.0), (42.0, 48.0), (-1.0, 17.1)))  # a slot behind the rock's rim (tools/world_audit)
     return out
 
 
@@ -5889,6 +5894,8 @@ def bazyl_collision(objs, spec):
             cyl((25.2, 13.9), 1.6, (0.0, 4.6)), cyl((20.2, 12.8), 1.6, (0.0, 4.4)), cyl((21.4, 19.8), 1.6, (0.0, 4.4))]
     out += [cyl((x, y), round(1.6 * z / 1.7, 2), (-0.5, round(0.9 * z, 1))) for x, y, z in ns['VENTS']]
     out.append(cyl((17.9, -23.4), 1.6, (-0.5, 2.2)))
+    # two slots between the rocks a body falls into and does not jump out of (tools/world_audit)
+    out += [box((-27.0, -21.0), (-46.0, -42.0), (-1.0, 9.0)), box((-42.0, -39.0), (-37.0, -33.0), (-1.0, 8.0))]
     return out
 
 
@@ -6065,6 +6072,8 @@ def salamandry_collision(objs, spec):
     for x, y, rz, length in ((-22, 2, 0.5, 8), (50, -3.5, 2.7, 7), (-49, -21, 1.2, 6)):
         u, v = length * math.cos(rz), length * math.sin(rz)
         out.append(seg_box((x + 1.5 * math.cos(rz), y + 1.5 * math.sin(rz)), (x + u - 1.5 * math.cos(rz), y + v - 1.5 * math.sin(rz)), 1.5, (-0.5, 3.2)))
+    # the pocket behind the west steps, shut in by the stump: its floor level with the stone at its mouth (tools/world_audit)
+    out += [box((-63.0, -55.0), (5.0, 12.0), (-1.0, 2.4)), box((-57.0, -53.0), (3.0, 6.0), (-1.0, 2.4))]
     return out
 
 
