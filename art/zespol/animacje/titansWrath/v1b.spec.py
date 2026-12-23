@@ -29,28 +29,28 @@ MILL = [
    "root": (4, 8, 0.08), "chest": (8, 24), "arm": ((-0.15, 0.35, -1.15), 8, 50), "flat": 1,
    "rFoot": air(0.7, -1.6, 0.0, 20), "lFoot": air(-0.7, -1.6, -0.1, 20)}),
  (0.14, "low past the left hip", "linear", {
-   "root": (2, 14, -0.3), "chest": (2, 44), "arm": ((-0.65, 0.8, -0.85), 14, 110), "flat": 1,
+   "root": (2, 14, -0.3), "chest": (2, 44), "arm": ((-0.7, 0.75, -0.9), 14, 94), "flat": 1,
    "rFoot": R, "lFoot": L}),
  (0.20, "up behind the shoulder", "linear", {
-   "root": (-3, 14, -0.18), "chest": (-8, 34), "arm": ((-0.4, 2.0, -0.7), 60, 140), "flat": 1,
+   "root": (-3, 14, -0.18), "chest": (-8, 34), "arm": ((-0.4, 2.0, -0.75), 64, 98), "flat": 1,
    "rFoot": R, "lFoot": L}),
  (0.255, "over the top", "linear", {
-   "root": (4, 14, -0.25), "chest": (10, 34), "arm": ((-0.45, 1.7, -1.05), 46, 86), "flat": 1, "soft": True,
+   "root": (4, 14, -0.25), "chest": (10, 34), "arm": ((-0.5, 1.7, -1.05), 46, 80), "flat": 1, "soft": True,
    "rFoot": R, "lFoot": L}),
  (0.30, "WAVE 1: the mill bites on the left", "linear", {
-   "root": (10, 16, -0.5), "chest": (46, 38), "arm": ((-0.5, -0.35, -1.15), -23, 78), "flat": 1,
+   "root": (7, 14, -0.3), "chest": (36, 34), "arm": ((-0.65, -0.2, -1.2), -25, 78), "flat": 1,
    "rFoot": R, "lFoot": L}),
  (0.36, "it ploughs on", "out", {
-   "root": (10, 18, -0.58), "chest": (46, 44), "arm": ((-0.5, -0.38, -1.12), -21, 82), "flat": 1,
+   "root": (7, 16, -0.36), "chest": (36, 40), "arm": ((-0.68, -0.25, -1.15), -22, 82), "flat": 1,
    "rFoot": R, "lFoot": L}),
  (0.40, "out of the earth", "in", {
-   "root": (6, 18, -0.5), "chest": (28, 46), "arm": ((-0.5, 0.05, -1.15), -8, 92), "flat": 1,
+   "root": (5, 17, -0.35), "chest": (24, 44), "arm": ((-0.7, 0.1, -1.1), -8, 88), "flat": 1,
    "rFoot": R, "lFoot": L}),
  (0.45, "back past the hip", "linear", {
-   "root": (2, 15, -0.38), "chest": (4, 46), "arm": ((-0.6, 0.85, -0.85), 18, 114), "flat": 1,
+   "root": (2, 15, -0.38), "chest": (4, 46), "arm": ((-0.7, 0.8, -0.9), 18, 98), "flat": 1,
    "rFoot": R, "lFoot": L}),
  (0.52, "round behind the back", "linear", {
-   "root": (-4, 6, -0.18), "chest": (-10, 18), "arm": ((-0.1, 2.1, -0.65), 58, 160),
+   "root": (-4, 6, -0.18), "chest": (-10, 18), "arm": ((-0.1, 2.1, -0.65), 70, 160),
    "rFoot": R, "lFoot": L}),
  (0.60, "over the head to the right side", "linear", {
    "root": (-4, -6, -0.1), "chest": (-10, -18), "arm": ((0.55, 2.25, -0.65), 66, -140), "flat": 1,

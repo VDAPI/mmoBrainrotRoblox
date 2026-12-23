@@ -1,6 +1,6 @@
 --!strict
 -- Glacial Spike v1b (animacje.glacialSpike, R01): the spear out of the ground. 0.18 (the loop, castTime): down
--- on the right knee, the weapon level at the right hip, the open left hand low over the ice in front. The loop (0.08 s) only
+-- on the right knee, the weapon out at the right hip, its head a little up and out, past the shoulder in the player's sight, the open left hand low over the ice in front. The loop (0.08 s) only
 -- strains by a degree. The shot leaves at the loop's end (0.26); 0.29 the legs fire first, 0.33 the body is tall over the
 -- front leg, the weapon up the line of the target from below, the left arm flung wide; 0.41 the right knee drives up under
 -- it; 0.51 the foot comes down, then the left one steps back.
@@ -33,9 +33,9 @@ return {
 			pose = {
 				root = { -6, -18, 0, -1.12 },
 				waist = { -8, -22, 0 },
-				rShoulder = { -32.5, -1.3, 42.4 },
-				rElbow = { 114.5, 0, 0 },
-				rWrist = { -46.1, 0, 52.1 },
+				rShoulder = { -29.5, -8.3, 36.9 },
+				rElbow = { 121.5, 0, 0 },
+				rWrist = { -56.1, 0, 58.6 },
 				lShoulder = { -32.7, 69.4, 2.1 },
 				lElbow = { 134.2, 0, 0 },
 				rHip = { 11, 14.4, 26.5 },
@@ -51,9 +51,9 @@ return {
 			pose = {
 				root = { -6.4, -18.5, 0, -1.13 },
 				waist = { -8.8, -22.8, 0 },
-				rShoulder = { -32.5, -1.3, 42.4 },
-				rElbow = { 114.5, 0, 0 },
-				rWrist = { -46.1, 0, 52.1 },
+				rShoulder = { -29.5, -8.3, 36.9 },
+				rElbow = { 121.5, 0, 0 },
+				rWrist = { -56.1, 0, 58.6 },
 				lShoulder = { -32.7, 69.4, 2.1 },
 				lElbow = { 134.2, 0, 0 },
 				rHip = { 11.8, 14.8, 27.2 },
@@ -69,9 +69,9 @@ return {
 			pose = {
 				root = { -6, -18, 0, -1.12 },
 				waist = { -8, -22, 0 },
-				rShoulder = { -32.5, -1.3, 42.4 },
-				rElbow = { 114.5, 0, 0 },
-				rWrist = { -46.1, 0, 52.1 },
+				rShoulder = { -29.5, -8.3, 36.9 },
+				rElbow = { 121.5, 0, 0 },
+				rWrist = { -56.1, 0, 58.6 },
 				lShoulder = { -32.7, 69.4, 2.1 },
 				lElbow = { 134.2, 0, 0 },
 				rHip = { 11, 14.4, 26.5 },
@@ -105,9 +105,9 @@ return {
 			pose = {
 				root = { -7, 14, 0, -0.32 },
 				waist = { 2, 22, 0 },
-				rShoulder = { 107, 22, 39.9 },
+				rShoulder = { 84, 14, 47.4 },
 				rElbow = { 0, 0, 0 },
-				rWrist = { -59.7, 0, 59.4 },
+				rWrist = { -59.7, 0, -42.1 },
 				lShoulder = { 7.7, 27.6, 1.4 },
 				lElbow = { 89.4, 0, 0 },
 				rHip = { 33, -11.2, 10.5 },
@@ -204,9 +204,9 @@ return {
 					pose = {
 						root = { -4, -9, 0, -0.55 },
 						waist = { -4, -12, 0 },
-						rShoulder = { 32.3, -45, -19 },
-						rElbow = { 0.4, 0, 0 },
-						rWrist = { -59.9, 0, 46.4 },
+						rShoulder = { -13.7, -76.5, -31 },
+						rElbow = { 76.4, 0, 0 },
+						rWrist = { -59.9, 0, 59.9 },
 						lShoulder = { -16.5, 10.7, -4.6 },
 						lElbow = { 114.5, 0, 0 },
 						rHip = { 27.2, 7.2, 14.2 },
@@ -222,8 +222,8 @@ return {
 					pose = {
 						root = { -6, -18, 0, -1.12 },
 						waist = { -8, -22, 0 },
-						rShoulder = { -38, -50, 0 },
-						rElbow = { 112, 0, 0 },
+						rShoulder = { 2.5, -84.5, -19 },
+						rElbow = { 96.5, 0, 0 },
 						rWrist = { -60, 0, 60 },
 						lShoulder = { -32.7, 69.4, 2.1 },
 						lElbow = { 134.2, 0, 0 },
@@ -240,8 +240,8 @@ return {
 					pose = {
 						root = { -6.4, -18.5, 0, -1.13 },
 						waist = { -8.8, -22.8, 0 },
-						rShoulder = { -38, -50, 0 },
-						rElbow = { 112, 0, 0 },
+						rShoulder = { 2.5, -84.5, -19 },
+						rElbow = { 96.5, 0, 0 },
 						rWrist = { -60, 0, 60 },
 						lShoulder = { -32.7, 69.4, 2.1 },
 						lElbow = { 134.2, 0, 0 },
@@ -258,8 +258,8 @@ return {
 					pose = {
 						root = { -6, -18, 0, -1.12 },
 						waist = { -8, -22, 0 },
-						rShoulder = { -38, -50, 0 },
-						rElbow = { 112, 0, 0 },
+						rShoulder = { 2.5, -84.5, -19 },
+						rElbow = { 96.5, 0, 0 },
 						rWrist = { -60, 0, 60 },
 						lShoulder = { -32.7, 69.4, 2.1 },
 						lElbow = { 134.2, 0, 0 },

@@ -48,6 +48,7 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   `titansWrath/gromy.py` (seria ciosów oburącz, obrót w powietrzu, pomiar filmu), `glacialSpike/oszczep.py` (skupienie z krótką pętlą, potem rzut),
   `falcon/sokol.py` (głowa prosto przy pochylonym ciele, głęboki przysiad), `rebuke/zapora.py` (druga dłoń na trzonku buławy, płaska stopa),
   `advanceOrder/v1a.spec.py` (pionowa broń z boku płazem do kamery),
+  `tempest/nawalnica.py` (obie ręce z kijem lub różdżką w ok. 10 s, szybciej niż `burza.py`), `deepFreeze/wieko.py` (bezruch bez kołysania kija),
   `judgement/wyrok.py` (ręce z buławą), `wovenShields/splot.py` (szybsza wersja `burza.py`),
   `doubleShot/serie.py` (serie strzałów, oburęczny chwyt kuszy, `flow()`: ręka nie leci przez głowę ani żebra).
 - Wysoki skok albo broń nad kadrem: `film.sh … --headroom 4` dla wszystkich filmów tej umiejętności, także obecnego (`earthquake` już tak ma).

@@ -2,7 +2,7 @@
 -- Glacial Spike v1a (animacje.glacialSpike, R01): the javelin. 0.18 (the loop, castTime): side on, the
 -- weight on the back leg, the weapon level over the right shoulder with its head at the target, the straight left hand as the
 -- sight; the spear of ice hangs between the two hands. The loop (0.08 s) only strains by a degree. The shot leaves at the
--- loop's end (0.26); 0.285 the hips and the elbow lead, 0.325 thrown over the front leg, the left arm swung back; 0.40
+-- loop's end (0.26); 0.275 the hips and the elbow lead, 0.31 thrown over the front leg, the left arm swung back; 0.40
 -- through, the back foot off the ground; 0.50 it catches the weight, then the feet step in one after the other.
 -- Main keys = wand (FORWARD mount, a long arm), variant staff (UPRIGHT mount, thrown from the shoulder, elbow high).
 -- Arms by oszczep.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.
@@ -83,7 +83,7 @@ return {
 		},
 		-- the hips first, the elbow leads
 		{
-			t = 0.285,
+			t = 0.275,
 			pose = {
 				root = { -3, -14, -3, -0.42 },
 				waist = { -2, -8, -2 },
@@ -101,7 +101,7 @@ return {
 		},
 		-- THROWN: the arm long across the line of the target
 		{
-			t = 0.325,
+			t = 0.31,
 			pose = {
 				root = { -13, 12, 2, -0.48 },
 				waist = { -14, 23, 0 },
@@ -272,7 +272,7 @@ return {
 				},
 				-- the hips first, the elbow leads
 				{
-					t = 0.285,
+					t = 0.275,
 					pose = {
 						root = { -3, -14, -3, -0.42 },
 						waist = { -2, -8, -2 },
@@ -290,13 +290,13 @@ return {
 				},
 				-- THROWN: the arm long across the line of the target
 				{
-					t = 0.325,
+					t = 0.31,
 					pose = {
 						root = { -13, 12, 2, -0.48 },
 						waist = { -14, 23, 0 },
-						rShoulder = { 124.3, -26, 11.9 },
-						rElbow = { 110.3, 0, 0 },
-						rWrist = { 59.7, 0, 4.6 },
+						rShoulder = { 140.3, 7, 43.4 },
+						rElbow = { 108.3, 0, 0 },
+						rWrist = { 59.7, 0, 5.6 },
 						lShoulder = { -22.7, 55.2, 1.6 },
 						lElbow = { 133.6, 0, 0 },
 						rHip = { 5.2, -9.6, 6.8 },
@@ -312,9 +312,9 @@ return {
 					pose = {
 						root = { -18, 16, 3, -0.56 },
 						waist = { -18, 29, 0 },
-						rShoulder = { 122.1, -43.6, 20.2 },
-						rElbow = { 118.5, 0, 0 },
-						rWrist = { 57.4, 0, 20.8 },
+						rShoulder = { 155.1, -1.6, 63.7 },
+						rElbow = { 116, 0, 0 },
+						rWrist = { 38.4, 0, 20.3 },
 						lShoulder = { -14.9, 79.4, 0.4 },
 						lElbow = { 137, 0, 0 },
 						rHip = { 23.5, -12.8, 8 },

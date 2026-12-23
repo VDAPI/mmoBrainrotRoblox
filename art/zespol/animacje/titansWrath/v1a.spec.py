@@ -1,7 +1,7 @@
 HEADER = """Titan's Wrath v1a "trzy gromy" (animacje.titansWrath, R01): three blows that grow. First a stamp: the right foot comes down wide and
 the greatsword falls from the right shoulder into the earth on the right (0.30). Then a leap off both feet, the sword from the
 left shoulder, into the earth on the left, deeper (0.75). Then the highest leap, arched, the sword over the head, and the whole
-weight straight ahead into a wide straddle (1.20): he stays there while the ground still shakes, then rises. Four waves: the
+weight straight ahead into a wide straddle (1.20): the blade slants to the left, its whole length in the player's sight; he stays there while the ground still shakes, then rises. Four waves: the
 blow on the right comes back as a leap before the last one.
 Solved by tools/anim/film/kin.py and gromy.py from v1a.spec.py."""
 META = {"recover": 0.24, "hit": 0.3, "land": 0.3, "lock": True, "trail": (0.2, 1.24)}
@@ -50,19 +50,19 @@ def second(t):
    "root": (8, -2, -0.4), "chest": (18, -6), "arm": ((0.4, 0.6, -1.3), 28, -20), "soft": True,
    "rFoot": at(1.2, -0.25, 40), "lFoot": at(-0.36, 0.0, 12)}),
  (t - .21, "off the ground, the sword goes up on the left", "linear", {
-   "root": (0, 8, 0.45), "chest": (-4, 24), "arm": ((-0.45, 2.3, -0.75), 72, 60), "flat": 1, "soft": True,
+   "root": (0, 8, 0.45), "chest": (-4, 24), "arm": ((-0.45, 2.3, -0.75), 70, 55), "flat": 1, "soft": True,
    "rFoot": air(0.85, -1.4, 0.0, 20), "lFoot": air(-0.55, -1.25, -0.1, 16)}),
  (t - .13, "the top: the sword behind the left shoulder", "out", {
-   "root": (-5, 12, 0.75), "chest": (-12, 32), "arm": ((-0.62, 2.85, -0.45), 58, 140), "flat": 1,
+   "root": (-5, 12, 0.75), "chest": (-12, 32), "arm": ((-0.62, 2.85, -0.5), 60, 98), "flat": 1,
    "rFoot": air(0.8, -1.0, 0.35, 20), "lFoot": air(-0.85, -0.5, -0.45, 26)}),
  (t - .05, "falling", "in", {
-   "root": (6, 14, 0.3), "chest": (14, 34), "arm": ((-0.8, 1.9, -1.1), 38, 84), "flat": 1, "soft": True,
+   "root": (6, 14, 0.3), "chest": (14, 34), "arm": ((-0.8, 1.9, -1.3), 38, 80), "flat": 1, "soft": True,
    "rFoot": air(0.85, -1.4, 0.3, 20), "lFoot": air(-1.1, -1.25, -0.4, 30)}),
  (t, "WAVE 2: a leap into the earth on the left, deeper", "linear", {
-   "root": (14, 16, -0.52), "chest": (52, 36), "arm": ((-0.55, -0.45, -1.2), -23, 78), "flat": 1,
+   "root": (14, 16, -0.52), "chest": (52, 36), "arm": ((-0.6, -0.45, -1.4), -23, 74), "flat": 1,
    "rFoot": at(0.85, 0.3, 22), "lFoot": at(-1.15, -0.35, 36)}),
  (t + .07, "deeper", "out", {
-   "root": (15, 16, -0.6), "chest": (55, 36), "arm": ((-0.55, -0.52, -1.2), -21, 76), "flat": 1,
+   "root": (15, 16, -0.6), "chest": (55, 36), "arm": ((-0.6, -0.52, -1.4), -21, 72), "flat": 1,
    "rFoot": at(0.85, 0.3, 22), "lFoot": at(-1.15, -0.35, 36)}),
     ]
 
@@ -106,19 +106,19 @@ def last(t, side):  # side: 1 = he comes from the blow on the left, -1 = from th
    "root": (-14, 0, 2.5), "chest": (-26, -4), "arm": ((0.45, 4.95, 0.1), 48, -172), "flat": 1,
    "rFoot": air(0.95, 1.05, 1.05, 20), "lFoot": air(-0.95, 1.05, 1.05, 20)}),
  (t - .05, "everything falls", "in", {
-   "root": (6, 0, 1.15), "chest": (18, 0), "arm": ((0.1, 3.1, -1.3), 42, 4), "flat": 1, "soft": True,
+   "root": (6, 0, 1.15), "chest": (18, 0), "arm": ((0.05, 3.1, -1.35), 42, 16), "flat": 1, "soft": True,
    "rFoot": air(1.25, -0.5, -0.1, 38), "lFoot": air(-1.25, -0.5, -0.1, 38)}),
  (t, "LAST WAVE: straight ahead, a wide straddle, the whole weight", "linear", {
-   "root": (22, 0, -0.95), "chest": (56, 0), "arm": ((0.05, -0.75, -1.6), -17, 16), "flat": 1,
+   "root": (22, 0, -0.95), "chest": (56, 8), "arm": ((-0.05, -0.75, -1.55), -17, 42), "flat": 1,
    "rFoot": WR, "lFoot": WL}),
  (t + .06, "the ground throws him", "out", {
-   "root": (25, 0, -1.03), "chest": (59, 0), "arm": ((0.05, -0.85, -1.6), -15, 16), "flat": 1,
+   "root": (25, 0, -1.03), "chest": (59, 8), "arm": ((-0.05, -0.85, -1.55), -15, 42), "flat": 1,
    "rFoot": WR, "lFoot": WL, "look": (-16, 0)}),
  (t + .22, "he holds the blade in the earth", "inOut", {
-   "root": (20, 0, -0.93), "chest": (50, 0), "arm": ((0.05, -0.75, -1.6), -17, 16), "flat": 1,
+   "root": (20, 0, -0.93), "chest": (50, 8), "arm": ((-0.05, -0.75, -1.55), -17, 42), "flat": 1,
    "rFoot": WR, "lFoot": WL, "look": (4, 0)}),
  (t + .32, "he rises, the left foot comes in", "in", {
-   "root": (8, 0, -0.5), "chest": (22, -2), "arm": ((0.15, 0.0, -1.5), 0, 4), "flat": 1,
+   "root": (8, 0, -0.5), "chest": (22, 2), "arm": ((0.1, 0.0, -1.5), 0, 22), "flat": 1,
    "rFoot": WR, "lFoot": air(-0.85, -1.6, -0.1, 24)}),
  (t + .41, "the right foot comes in", "linear", {
    "root": (2, -2, 0.07), "chest": (8, -4), "arm": ((0.3, 0.3, -1.2), 20, 0), "flat": 1,
