@@ -134,8 +134,10 @@ describe("CosmeticLights data", function()
 			for i, part in piece.parts do
 				expect(part.material).toBe("Neon") -- Glass takes highlights and hides what is behind it
 				if i > 1 then
-					expect(luminance(part.color) < luminance(ember.color) - 0.2).toBe(true)
-					expect((part.alpha or 0) >= 0.5).toBe(true)
+					-- see-through and duller than the ember, but lighter than the grass of a day (0.57): one drop in grey too
+					expect(luminance(part.color) < luminance(ember.color) - 0.05).toBe(true)
+					expect(luminance(part.color) > 0.6).toBe(true)
+					expect((part.alpha or 0) >= 0.3).toBe(true)
 				end
 				expect(part.size[1] < 1.5 * ember.size[1]).toBe(true) -- a wider ball reads as a hard shell
 			end
@@ -241,6 +243,57 @@ describe("LightMotion", function()
 				expect({ i, z >= 0 or y <= 0.5 }).toEqual({ i, true }) -- with its tip under the chin (0.94)
 				expect({ i, math.sqrt(x * x + z * z) >= 1.9 }).toEqual({ i, true })
 				expect({ i, y > -2.6 }).toEqual({ i, true }) -- over the ground
+			end
+		end
+	end)
+
+	it("no two wisps hang level side by side like a pair of eyes", function()
+		local pieces = (CosmeticLights.get("light_ogniki") :: any).pieces
+		for t = 0, 120, 0.1 do
+			for i = 1, 3 do
+				for j = i + 1, 3 do
+					local _, a = LightMotion.at(pieces[i].motion, t)
+					local _, b = LightMotion.at(pieces[j].motion, t)
+					expect({ i, j, math.abs(a - b) > 0.45 }).toEqual({ i, j, true })
+				end
+			end
+		end
+	end)
+
+	it("a ribbon along the camera's axis is gone, one across it whole", function()
+		local function at(deg: number): number
+			return LightMotion.across(math.sin(math.rad(deg)), 0, math.cos(math.rad(deg)), 0, 0, 30)
+		end
+		expect({ at(0), at(19), at(161), at(180) }).toEqual({ 0, 0, 0, 0 })
+		expect({ at(41), at(90), at(139) }).toEqual({ 1, 1, 1 })
+		expect(at(30) > 0.4 and at(30) < 0.6).toBe(true)
+		expect(LightMotion.across(0, 0, 0, 1, 0, 0)).toBe(0)
+		-- in the world a run counts: a piece that floats still leaves its ribbon along the run
+		local still: LightMotion.Motion = { kind = "hover", at = { 0, 0, 0 }, period = 4 }
+		expect(LightMotion.tailShown(still, 1, 0, -20, 0, 0, 30)).toBe(0)
+		expect(LightMotion.tailShown(still, 1, 0, -20, 30, 0, 0)).toBe(1)
+	end)
+
+	it("a run never pushes the lantern far into the body, and trails it as before the other ways", function()
+		local lantern = table.clone((CosmeticLights.get("light_latarnia") :: any).pieces[1].motion)
+		lantern.bob, lantern.angle = 0, 0
+		expect(lantern.inward <= 0.25 and lantern.inwardTilt <= 12).toBe(true)
+		local free = table.clone(lantern)
+		free.inward, free.inwardTilt = nil, nil
+		local x0, _, z0, pitch0, _, roll0 = LightMotion.at(lantern, 0)
+		for deg = 0, 350, 10 do
+			local vx = math.cos(math.rad(deg)) * LightMotion.RUN
+			local vz = math.sin(math.rad(deg)) * LightMotion.RUN
+			local x, _, z, pitch, _, roll = LightMotion.at(lantern, 0, vx, vz)
+			-- it hangs at -x, +z: towards the body is +x and -z
+			local ix, iz = math.max(0, x - x0), math.max(0, z0 - z)
+			expect({ deg, math.sqrt(ix * ix + iz * iz) <= lantern.inward + 1e-6 }).toEqual({ deg, true })
+			if vx >= 0 and vz <= 0 then
+				local fx, _, fz, fp, _, fr = LightMotion.at(free, 0, vx, vz)
+				expect(near(x, fx) and near(z, fz) and near(pitch, fp) and near(roll, fr)).toBe(true)
+			elseif vx <= 0 and vz >= 0 then
+				local lean = math.sqrt((pitch - pitch0) ^ 2 + (roll - roll0) ^ 2)
+				expect(math.deg(lean) <= lantern.inwardTilt + 1e-6).toBe(true)
 			end
 		end
 	end)

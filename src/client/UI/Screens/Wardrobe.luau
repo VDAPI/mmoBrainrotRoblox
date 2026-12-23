@@ -125,6 +125,9 @@ local MOUNT_ORBIT = 15 -- S97: the camera further out for a mount
 local CHARACTER_ORBIT = 11
 local LIGHT_ORBIT = 12.1 -- a worn light circles wider than the body: a little further out, so no piece is cut
 local LOOK_AT = Vector3.new(0, 0.2, 0) -- the point the camera looks at (the figure's root at the origin)
+-- lower with a worn light: the camera is further out, so the same height over the head shows and the figure stands in
+-- the middle instead of under an empty top
+local LIGHT_LOOK_AT = Vector3.new(0, -0.3, 0)
 -- S123: the kind tabs under the group tabs, then the balance; both are Components/Tabs' scrolling strip (adoption
 -- stage 2026-11-10: WindowFrame.tabStrip(true), 44-px tabs over the bar's room, 50 high as these offsets were)
 local KIND_TABS_Y = WindowFrame.tabStrip(true).height
@@ -1574,7 +1577,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		Parent = overlay :: Frame,
 		Yaw = if onMount then PreviewOrbit.SIDE else PreviewOrbit.THREE_QUARTER,
 		Aim = function(): (Vector3, number)
-			return LOOK_AT, orbit / math.cos(PreviewOrbit.PITCH)
+			return if orbit == LIGHT_ORBIT then LIGHT_LOOK_AT else LOOK_AT, orbit / math.cos(PreviewOrbit.PITCH)
 		end,
 	})
 	-- the bar of the picked card (VendorShop.bar; the hint while none is picked), its own width measured

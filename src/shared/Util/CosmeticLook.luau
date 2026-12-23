@@ -440,11 +440,8 @@ local function addTail(centre: BasePart, tail: CosmeticLights.Tail)
 	trail.LightInfluence = 0
 	trail.Color = ColorSequence.new(Color3.fromHex(tail.color))
 	local fade = CosmeticLights.TAIL_IN
-	trail.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(fade, tail.alpha),
-		NumberSequenceKeypoint.new(1, 1),
-	})
+	trail:SetAttribute(LightLook.TAIL_ALPHA, tail.alpha)
+	LightLook.fadeTail(trail, 1)
 	trail.WidthScale = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.3),
 		NumberSequenceKeypoint.new(fade, 1),

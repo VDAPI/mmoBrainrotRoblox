@@ -8,7 +8,7 @@ Cycles, front and back, on a night or day ground. Only what the engine has, and 
 `--view garderoba` = the wardrobe's own camera with a light on (12.1 studs, 330 x 370).
 
     bpy-python -I render.py POSES.json OUTFIT.glb OUT_DIR PREFIX [--sky noc|dzien|garderoba] [--view przod,tyl,gra]
-        [--res 420x560] [--samples 32]
+        [--res 420x560] [--samples 32] [--bg "#1E2230"]
 
 Root frame of the game -> Blender: x right -> -x, y up -> z + 1 (the root's centre on body B), z back -> +y.
 """
@@ -33,6 +33,18 @@ SOLE_Z = -2.223
 LAMP = 26.0  # strength of a PointLight of brightness 1; by eye, the engine's own is not measured
 VIEWS = {"przod": (0, 0.16, 7.2), "tyl": (180, 0.16, 7.2), "gra": (150, 0.7, 14), "bok": (-65, 0.1, 3.2),
          "garderoba": (-math.degrees(0.5), math.atan(1.3 / 11), 12.1)}
+
+
+BG = None  # --bg
+
+
+def across(way, to):
+    """LightMotion.across: a ribbon along `way` seen from the direction `to`."""
+    if way.length < 1e-6 or to.length < 1e-6:
+        return 0
+    angle = math.degrees(math.acos(min(1, abs(way.normalized().dot(to.normalized())))))
+    u = max(0, min(1, (angle - 20) / 20))
+    return u * u * (3 - 2 * u)
 
 
 def lin(hexa):
@@ -182,6 +194,14 @@ def scene(sky, res, samples):
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
+    if BG:  # a flat colour behind and no ground: a window of the interface
+        nt = world.node_tree
+        path, mix, plain = (nt.nodes.new(f"ShaderNode{n}") for n in ("LightPath", "MixShader", "Background"))
+        plain.inputs["Color"].default_value = (*lin(BG), 1)
+        nt.links.new(path.outputs["Is Camera Ray"], mix.inputs[0])
+        nt.links.new(bg.outputs[0], mix.inputs[1])
+        nt.links.new(plain.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], nt.nodes["World Output"].inputs[0])
     # night: direction C, a navy evening (docs/wyglad/STYL.md)
     bg.inputs["Color"].default_value = (0.03, 0.045, 0.09, 1) if night else (0.5, 0.6, 0.75, 1)
     bg.inputs["Strength"].default_value = 1.0 if night else 0.9
@@ -194,13 +214,15 @@ def scene(sky, res, samples):
         sc.collection.objects.link(ob)
         ob.data.energy, ob.data.color, ob.data.angle = energy, col, 0.05
         ob.rotation_euler = (-Vector(d)).to_track_quat("-Z", "Y").to_euler()
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    if BG:
+        return cam
     bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, SOLE_Z))
     ground = material("ground", (0.05, 0.06, 0.06) if night else (0.13, 0.17, 0.1), "", 0)
     ground.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.95
     bpy.context.object.data.materials.append(ground)
-    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
-    sc.collection.objects.link(cam)
-    sc.camera = cam
     return cam
 
 
@@ -208,8 +230,14 @@ def texture(data, key):
     return f"{REPO}/art/vfx/{data['textures'][key]}"
 
 
-def ribbon(data, points, tail, eye):
+def ribbon(data, points, tail, cam):
     """The Trail: from its newest point to its oldest, narrowing to `taper` and fading, cut at its MaxLength."""
+    eye, axis = cam.location, cam.matrix_world.to_3x3().col[2]
+    now = (AXES @ pose(points[0])).translation
+    then = (AXES @ pose(points[round(0.35 / tail["life"] * (len(points) - 1))])).translation  # LightMotion.tailShown
+    shown = across(now - then, eye - now if cam.data.type == "PERSP" else axis)
+    if shown <= 0.05:
+        return None
     pts = [AXES @ pose(p) @ Vector((0, tail.get("up", 0), 0)) for p in points]
     far = [0.0]
     for a, b in zip(pts, pts[1:]):
@@ -231,7 +259,7 @@ def ribbon(data, points, tail, eye):
         if i:
             k = 2 * i
             faces.append((k - 2, k - 1, k + 1, k))
-    m = flat("tail", lin(tail["color"]), tail["alpha"], texture(data, tail["texture"]), data["emission"], True, True)
+    m = flat("tail", lin(tail["color"]), 1 - (1 - tail["alpha"]) * shown, texture(data, tail["texture"]), data["emission"], True, True)
     return show("tail", verts, faces, uvs, m, shades)
 
 
@@ -248,16 +276,17 @@ def halo(data, spec, now, centre, cam):
                 [(0, 0), (1, 0), (1, 1), (0, 1)], m)
 
 
-def streak(data, now, tail, cam):
+def streak(data, now, tail, cam, at):
     """The preview's ribbon: one square along the way, its width across the camera's view (Vfx/PreviewFx)."""
-    new, old = AXES @ Vector(now[:3]), AXES @ Vector(now[3:6])
+    up = (AXES @ at).to_3x3() @ Vector((0, tail.get("up", 0), 0))
+    new, old = AXES @ Vector(now[:3]) + up, AXES @ Vector(now[3:6]) + up
     along, middle = new - old, (new + old) / 2
     to = cam.location - middle
-    across = along.cross(to)
-    cover = now[6] * min(1, across.length / max(1e-6, along.length * to.length) / 0.4)
+    side = along.cross(to)
+    cover = now[6] * across(along, to)
     if cover <= 0.01:
         return None
-    y = across.normalized() * tail["width"] / 2
+    y = side.normalized() * tail["width"] / 2
     m = flat("streak", lin(tail["color"]), 1 - cover * (1 - tail["alpha"]), texture(data, data["previewTail"]), double=True)
     return show("streak", [new - y, old - y, old + y, new + y], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], m)
 
@@ -324,9 +353,9 @@ def light(data, frame, cam, preview):
         for spec, now in zip(data["halos"][i], piece["halos"]):
             made.append(halo(data, spec, now, centre, cam))
         if preview:
-            made += [streak(data, now, t, cam) for now, t in zip(piece["streaks"], data["tails"][i])]
+            made += [streak(data, now, t, cam, at) for now, t in zip(piece["streaks"], data["tails"][i])]
         else:
-            made += [ribbon(data, p, t, cam.location) for p, t in zip(piece["tails"], data["tails"][i])]
+            made += [ribbon(data, p, t, cam) for p, t in zip(piece["tails"], data["tails"][i])]
     lamp = data["light"]
     if lamp and not preview:
         on = lamp.get("on")
@@ -344,6 +373,8 @@ def main():
     opt = dict(zip(args[4::2], args[5::2]))
     res = tuple(int(v) for v in opt.get("--res", "420x560").split("x"))
     data = json.load(open(poses))
+    global BG
+    BG = opt.get("--bg")
     fb.clear()
     character(glb, opt.get("--hair", "1") == "1")
     cam = scene(opt.get("--sky", "noc"), res, int(opt.get("--samples", 32)))
@@ -357,9 +388,9 @@ def main():
             if view == "gra":  # the player's camera: 35 studs away
                 cam.data.type, cam.data.angle = "PERSP", math.radians(22)
                 cam.location = target + d * 35
-            elif view == "garderoba":  # UI/Screens/Wardrobe: LOOK_AT, LIGHT_ORBIT, the vertical field of view
+            elif view == "garderoba":  # UI/Screens/Wardrobe: LIGHT_LOOK_AT, LIGHT_ORBIT, the vertical field of view
                 cam.data.type, cam.data.sensor_fit, cam.data.angle_y = "PERSP", "VERTICAL", math.radians(40)
-                target = Vector((0, 0, 1.2))
+                target = Vector((0, 0, 0.7))
                 cam.location = target + d * reach / math.cos(rise)
             else:
                 cam.data.type, cam.data.ortho_scale = "ORTHO", reach

@@ -156,9 +156,21 @@ local function moveLights(dt: number, frame: number, low: boolean)
 			glowing[centre] = glow
 			LightLook.glow(centre, glow)
 		end
-		for _, tail in centre:GetChildren() do
-			if tail:IsA("Trail") and tail.Enabled == low then
-				tail.Enabled = not low
+		-- its ribbons: off on a weak device, faded out while it flies along the camera's axis
+		if piece.tails then
+			local at = root.CFrame:PointToObjectSpace(eye)
+			local shown = if low
+				then 0
+				else LightMotion.tailShown(piece.motion, t, m.velocity.X, m.velocity.Z, at.X, at.Y, at.Z)
+			for _, tail in centre:GetChildren() do
+				if tail:IsA("Trail") then
+					if tail.Enabled == low then
+						tail.Enabled = not low
+					end
+					if not low then
+						LightLook.fadeTail(tail, shown)
+					end
+				end
 			end
 		end
 	end

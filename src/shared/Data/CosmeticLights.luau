@@ -95,12 +95,12 @@ CosmeticLights.TAIL_IN = 0.18 -- share of a ribbon's length
 CosmeticLights.PREVIEW_TAIL = "trailStreak" -- the ribbon's image in the preview
 CosmeticLights.HALO_DISTANCE = 120 -- studs from the camera beyond which a halo is not drawn
 
--- A will-o'-wisp: a warm ember at the head of a flame of dull marsh green that thins out into a lick. No Glass:
--- it takes highlights and reads as gel. The flame's two layers are flat Neon and add up towards the middle. Its dark edge
--- (what shows it on a white robe) is a soft halo behind it, never a solid: a see-through ball round the ember reads as
--- a hard shell. Behind that a wide green glow, in front a warm one that keeps the ember the brightest spot. Flying, the flame lies back along
--- its way with a soft ribbon and a torn one behind the lick; standing in its beat, it burns upright, with
--- a torn tongue of flame that shows only then.
+-- A will-o'-wisp: one burning drop, a warm ember that runs up through a warm root into a flame of pale marsh green and a
+-- thin lick. All flat Neon (Glass takes highlights and reads as gel), and all of it lighter than the grass and a night
+-- sky: a darker flame reads as a separate leaf behind a light bulb, in grey too. Its dark edge (what shows it on a white
+-- robe) is only the soft halo behind it, never a solid (a see-through ball reads as a hard shell); in front a warm one
+-- keeps the ember the brightest spot. Flying, the flame lies back along its way with a soft ribbon and a torn one behind
+-- the lick; standing in its beat, it burns upright, with a torn tongue of flame that shows only then.
 local function wisp(motion: LightMotion.Motion): Piece
 	return {
 		parts = {
@@ -113,39 +113,48 @@ local function wisp(motion: LightMotion.Motion): Piece
 			},
 			{
 				shape = "ball",
-				size = { 0.33, 0.8, 0.33 },
+				size = { 0.22, 0.5, 0.22 },
 				material = "Neon",
-				color = "#8CA064",
-				alpha = 0.6,
-				at = { 0, 0.22, 0.02 },
+				color = "#E0CF8C",
+				alpha = 0.4,
+				at = { 0, 0.14, 0.01 },
+				turn = { 4, 0, 0 },
+				glow = 0.35,
+			},
+			{
+				shape = "ball",
+				size = { 0.32, 0.92, 0.32 },
+				material = "Neon",
+				color = "#B4B878",
+				alpha = 0.35,
+				at = { 0, 0.26, 0.02 },
 				turn = { 4, 0, 0 },
 				glow = 0.2,
 			},
 			{
 				shape = "ball",
-				size = { 0.17, 0.95, 0.17 },
+				size = { 0.2, 1, 0.2 },
 				material = "Neon",
-				color = "#6C7E52",
-				alpha = 0.55,
-				at = { 0, 0.44, 0.03 },
+				color = "#A0B070",
+				alpha = 0.4,
+				at = { 0, 0.45, 0.03 },
 				turn = { 3, 0, -2 },
 				glow = 0.3,
 			},
 		} :: { any },
 		halos = {
-			{ texture = "glow", size = 1.45, color = "#7C945C", alpha = 0.45, toward = -0.5, flare = 0.9 },
-			{ texture = "glow", size = 0.9, color = "#465938", alpha = 0.5, toward = -0.35, flare = 0.3, flash = 0.1 },
+			{ texture = "glow", size = 1.2, color = "#465938", alpha = 0.12, toward = -0.45, flare = 0.9, flash = 0.1 },
 			{
 				texture = "flame",
 				size = 1.15,
-				color = "#8CA262",
+				color = "#B4B878",
 				alpha = 1,
 				toward = -0.3,
 				up = 0.3,
 				flare = 0.25,
 				flash = 0.75,
 			},
-			{ texture = "glow", size = 0.8, color = "#FFE3A0", alpha = 0.1, toward = 0.45, flare = 0.8 },
+			{ texture = "glow", size = 0.8, color = "#FFE3A0", alpha = 0.1, toward = 0.45, flare = 0.8, flash = 0.3 },
 		},
 		tails = {
 			{
@@ -153,9 +162,9 @@ local function wisp(motion: LightMotion.Motion): Piece
 				up = 0.52,
 				width = 0.3,
 				taper = 0.15,
-				most = 3.2,
+				most = 2.3,
 				texture = "trailSoft",
-				color = "#69804E",
+				color = "#8A9C62",
 				alpha = 0.1,
 			},
 			{
@@ -163,9 +172,9 @@ local function wisp(motion: LightMotion.Motion): Piece
 				up = 0.52,
 				width = 0.34,
 				taper = 0.7,
-				most = 3.6,
+				most = 2.6,
 				texture = "trailStreak",
-				color = "#98AA72",
+				color = "#A9B87C",
 				alpha = 0.2,
 			},
 		},
@@ -174,7 +183,8 @@ local function wisp(motion: LightMotion.Motion): Piece
 end
 
 local LIGHTS: { [string]: Light } = {
-	-- Three wisps at the knee, the waist and the shoulder, each at its own pace, the middle one the other way; every five
+	-- Three wisps at the knee, the hip and the shoulder (the middle one so low that no two ever hang level, like a pair of
+	-- eyes), each at its own pace, the middle one the other way; every five
 	-- seconds one stops, flares and catches up. In front none rises over the breastbone.
 	light_ogniki = {
 		pieces = {
@@ -183,7 +193,7 @@ local LIGHTS: { [string]: Light } = {
 				radius = 2.2,
 				height = -1.7,
 				period = 7.4,
-				phase = 0.1,
+				phase = 0,
 				bob = 0.16,
 				bobPeriod = 2.6,
 				lean = 50,
@@ -194,9 +204,9 @@ local LIGHTS: { [string]: Light } = {
 			wisp({
 				kind = "orbit",
 				radius = 1.95,
-				height = -0.1,
+				height = -0.55,
 				period = 5.8,
-				phase = 0.45,
+				phase = 0.65,
 				dir = -1,
 				bob = 0.2,
 				bobPeriod = 3.1,
@@ -210,8 +220,8 @@ local LIGHTS: { [string]: Light } = {
 				radius = 2.4,
 				height = 1.75,
 				period = 9.2,
-				phase = 0.8,
-				dip = 1.5,
+				phase = 0.2,
+				dip = 1.4,
 				bob = 0.12,
 				bobPeriod = 2.2,
 				lean = 48,
@@ -240,6 +250,8 @@ local LIGHTS: { [string]: Light } = {
 					bobPeriod = 4.1,
 					follow = 0.9,
 					tilt = 24,
+					inward = 0.15,
+					inwardTilt = 8,
 					beat = { every = 5, hold = 1.2, glow = -0.6 },
 				},
 			},

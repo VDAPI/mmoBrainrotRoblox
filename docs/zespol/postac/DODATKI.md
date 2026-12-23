@@ -102,12 +102,13 @@ zależy. Cenę nowej rzeczy pytamy w tle, praca nie czeka.
 6. Inna sylwetka niż latarnia na drzewcu Zakonu Lampy; sprawdź oba naraz.
 
 **`postac.swiatlo_ogniki` „Błędne Ogniki”** · vfx-artysta · wpis w `CosmeticLights`
-1. Trzy ogniki krążą na różnych wysokościach (kolano, pas, bark), promień 1,9–2,4 studa, różne prędkości, jeden pod prąd.
-2. Bryła (v3): ciepły rdzeń Neon 0,25 studa na przedzie płomienia z dwóch przezroczystych warstw Neon; ciemny brzeg to
-   miękka poświata 0,9 za płomieniem, nie bryła (przezroczysta kula wokół rdzenia wygląda jak twarda skorupka). Bez Glass: daje odblaski i czyta się jak żel. Poświata = billboard `glow`, zawsze za płomieniem, a mała ciepła
-   przed nim. Ogon 0,85–0,95 s: miękki `trailSoft` i postrzępiony `trailStreak`. W podglądzie ogony to dwa
-   kwadraty `trailStreak` przodem do kamery.
-3. Kolor: rdzeń #FFE3A0 najjaśniejszy, zgaszona zieleń #8CA064 → miękki brzeg #465938 (czytelny na białej szacie), nie mięta.
+1. Trzy ogniki krążą na różnych wysokościach (kolano, biodro, bark), promień 1,9–2,4 studa, różne prędkości, jeden pod
+   prąd; żadne dwa nie wiszą obok siebie na jednej wysokości (para oczu).
+2. Bryła (v4): jedna płonąca kropla z 4 brył Neon: rdzeń 0,25, ciepła nasada, płomień i cienki język. Wszystko jaśniejsze od
+   trawy i nocy (ciemny płomień = osobny listek za żarówką). Ciemny brzeg to tylko miękka poświata za płomieniem, nie bryła.
+   Bez Glass. Ogon 0,85–0,95 s: miękki `trailSoft` i postrzępiony `trailStreak`, do 2,3 / 2,6 studa; znika, gdy ognik leci
+   wzdłuż osi kamery (poniżej 20 stopni). W podglądzie ogony to dwa kwadraty `trailStreak` przodem do kamery.
+3. Kolor: rdzeń #FFE3A0 najjaśniejszy → nasada #E0CF8C → płomień #B4B878 → język #A0B070; brzeg #465938, nie mięta.
 4. Rytm: co 5 s jeden zatrzymuje się, rozbłyska (rdzeń ×1,5, poświata ×1,9, na ok. 0,5 s język ognia) i dogania resztę.
 5. Jedno PointLight **w dolnym ogniku** (0,7 / 6,5, ciepłe #FFE3A0), nigdy w środku postaci: stamtąd świeci spod brody i
    przez szpary przy rękach.
@@ -297,14 +298,16 @@ stojąc i w biegu. Źródła: `art/zespol/postac/swiatlo_<nazwa>/`.
 
 | # | Id, nazwa | Podpis i ruch | Światło | Runda |
 |---|---|---|---|---|
-| 1 | `light_lantern` Latarnia Przewodnika | kuta latarnia za lewym barkiem, `hover` + `swing` | 1,6 / 11 #FFB35C | D1 |
-| 2 | `light_wisps` Błędne Ogniki | 3 łzy na różnych wysokościach, `orbit` | 0,7 / 6,5 #FFE3A0, w dolnym ogniku | D1 |
-| 3 | `light_candles` Wieniec Świec | łuk 5 świec za głową, `hover` po kolei | 1,4 / 10 #FFC878 | D1 |
+| 1 | `light_latarnia` Latarnia Przewodnika | kuta latarnia za lewym barkiem, `hover` + `swing` | 1,6 / 11 #FFB35C | D1 |
+| 2 | `light_ogniki` Błędne Ogniki | 3 łzy na różnych wysokościach, `orbit` | 0,7 / 6,5 #FFE3A0, w dolnym ogniku | D1 |
+| 3 | `light_swiece` Wieniec Świec | łuk 5 świec za głową, `hover` po kolei | 1,4 / 10 #FFC878 | D1 |
 | 4 | `light_runes` Kamienne Runy | 4 płytki łupku z wykutym znakiem krążą na wysokości pasa, twarzą na zewnątrz; co 4 s zapala się kolejna | 0,8 / 7 #8FB8FF | D4 |
 | 5 | `light_moon` Srebrny Nów | wielki porysowany półksiężyc ze srebra za plecami, na nim 3 dzwonki, powolny przechył | 1,0 / 9 #D8E0F8 | D4 |
 | 6 | `light_moths` Ćmy do Światła | mały żar nad prawym barkiem, wokół 4 ćmy z bijącymi skrzydłami (po 2 trójkątne płytki) | 1,0 / 8 #FFE3A0 | D4 |
 | 7 | `light_sphere` Sfera Gwiazd | mosiężna sfera armilarna nad prawym barkiem, 3 pierścienie obracają się osobno | 0,8 / 7 #FFD08A | D4 |
 | 8 | `light_shards` Lodowa Straż | 5 nierównych sopli wisi pionowo wokół bioder; w biegu odchylają się do tyłu, na postoju wracają | 0,8 / 8 #9ED8FF | D4 |
+
+Id 1–3 jak w kodzie; 4–8 dostają polskie id przy wykonaniu.
 
 **Jak zbudować w obecnym systemie**
 - `Data/CosmeticLights.luau`: `{ pieces = { { model | shape, size, material, color, at, motion } }, layers?, light? }`;

@@ -24,6 +24,10 @@ local FLARE = "GlowFlare"
 local HALO = "HaloRest"
 local FLASH = "HaloFlash"
 local FLAME = "Flame" -- the attachment of LightLook.source
+-- A ribbon's transparency at its best (attribute) and how much of it shows now, in steps of TAIL_STEPS.
+LightLook.TAIL_ALPHA = "TailAlpha"
+local TAIL_SHOWN = "TailShown"
+local TAIL_STEPS = 10
 
 export type Built = { centre: Part, parts: { { part: BasePart, offset: CFrame } } }
 
@@ -192,6 +196,21 @@ function LightLook.source(centre: BasePart, flame: { number }?): BasePart | Atta
 	made.Position = vec(flame)
 	made.Parent = centre
 	return made
+end
+
+-- Shows the share `shown` (0..1) of a ribbon (Data/CosmeticLights.Tail), in few steps: a new sequence only when it changes.
+function LightLook.fadeTail(trail: Trail, shown: number)
+	local step = math.round(math.clamp(shown, 0, 1) * TAIL_STEPS)
+	if trail:GetAttribute(TAIL_SHOWN) == step then
+		return
+	end
+	trail:SetAttribute(TAIL_SHOWN, step)
+	local alpha = trail:GetAttribute(LightLook.TAIL_ALPHA) :: number? or 0
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(CosmeticLights.TAIL_IN, 1 - (1 - alpha) * step / TAIL_STEPS),
+		NumberSequenceKeypoint.new(1, 1),
+	})
 end
 
 -- The flare of a piece's glowing parts, of its halos and of the light at it or in its flame (LightMotion.glow; 0 = at

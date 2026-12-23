@@ -7,7 +7,9 @@
 --           `lean` tips it back along its path, `outward` turns it to face away from the body instead
 --   hover : floats at `at`, up and down by `bob`, rocking by `sway` degrees
 --   swing : hangs `drop` studs under the point `at` (which floats like a hover) and swings by `angle` degrees
--- `follow` = studs the piece is left behind at a full run, `tilt` = degrees it leans back then (a hanging piece trails).
+-- `follow` = studs the piece is left behind at a full run, `tilt` = degrees it leans back then (a hanging piece trails);
+-- `inward`, `inwardTilt` = the most of each towards the body (a run sideways or back with the camera locked would push a
+-- piece beside the shoulder into the outfit).
 -- `beat`: every `every` seconds something happens to one of `of` pieces in turn (this one is number `turn`, from 0):
 -- for `hold` seconds it glows up (`glow` 1) or down (below 0); an orbiting one stops meanwhile and catches up over the
 -- next `catchUp` seconds.
@@ -31,6 +33,8 @@ export type Motion = {
 	bobPeriod: number?,
 	follow: number?,
 	tilt: number?,
+	inward: number?,
+	inwardTilt: number?,
 	beat: Beat?,
 	-- orbit
 	radius: number?,
@@ -105,6 +109,18 @@ function LightMotion.halo(size: number, alpha: number, flare: number, flash: num
 	return size * math.max(0.1, 1 + flare * amount), math.clamp(alpha - (flash or 0.3) * amount, 0, 1)
 end
 
+-- What a piece at `x`, `z` keeps of a run (`mx`, `mz`, the whole run = 1; it is dragged to the opposite side): of the part
+-- that pushes it towards the body at most `limit` / `whole` (both ways together), of the rest all.
+local function drag(mx: number, mz: number, x: number, z: number, whole: number, limit: number?): (number, number)
+	if not limit or whole <= 0 then
+		return mx, mz
+	end
+	local ix, iz = if mx * x > 0 then mx else 0, if mz * z > 0 then mz else 0
+	local size = math.sqrt(ix * ix + iz * iz)
+	local keep = if size > limit / whole then limit / whole / size else 1
+	return if ix ~= 0 then mx * keep else mx, if iz ~= 0 then mz * keep else mz
+end
+
 -- Where the piece is at `t` on a character moving with `vx`, `vz` studs per second in its own frame (0, 0 = standing):
 -- its position (x, y, z) and its turn (pitch, yaw, roll in radians, applied yaw first).
 function LightMotion.at(
@@ -151,9 +167,12 @@ function LightMotion.at(
 		mx, mz = mx / speed, mz / speed
 	end
 	local follow, tilt = motion.follow or 0, math.rad(motion.tilt or 0)
-	x -= mx * follow
-	z -= mz * follow
+	local restX, restZ = x, z
+	local fx, fz = drag(mx, mz, restX, restZ, follow, motion.inward)
+	x -= fx * follow
+	z -= fz * follow
 	if tilt ~= 0 then
+		mx, mz = drag(mx, mz, restX, restZ, motion.tilt or 0, motion.inwardTilt)
 		-- the way of the run in the piece's own turn; the lower end of a hanging piece trails, the tip of a floating one
 		local cy, sy = math.cos(yaw), math.sin(yaw)
 		local lx, lz = mx * cy - mz * sy, mx * sy + mz * cy
@@ -191,6 +210,43 @@ function LightMotion.streak(
 	local bx, by, bz = LightMotion.at(motion, t - life * (LightMotion.STREAK[k] or 1))
 	local long = math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2)
 	return ax, ay, az, bx, by, bz, smooth(long / LightMotion.STREAK_FULL)
+end
+
+-- How much of a ribbon that lies along `d` shows to an eye in the direction `e` (0..1). Seen end-on the engine folds it
+-- into a scribble over the piece, so it is gone within AXIS_NONE degrees of the camera's axis and whole from AXIS_FULL.
+LightMotion.AXIS_NONE = 20
+LightMotion.AXIS_FULL = 40
+function LightMotion.across(dx: number, dy: number, dz: number, ex: number, ey: number, ez: number): number
+	local size = math.sqrt((dx * dx + dy * dy + dz * dz) * (ex * ex + ey * ey + ez * ez))
+	if size < 1e-6 then
+		return 0
+	end
+	local angle = math.deg(math.acos(math.min(1, math.abs(dx * ex + dy * ey + dz * ez) / size)))
+	return smooth((angle - LightMotion.AXIS_NONE) / (LightMotion.AXIS_FULL - LightMotion.AXIS_NONE))
+end
+
+-- The same for the ribbon a piece really leaves in the world at `t` (the last WAY seconds of its path, `vx`, `vz` the
+-- run in the root's frame), seen from the point `ex`, `ey`, `ez` of that frame.
+LightMotion.WAY = 0.35
+function LightMotion.tailShown(
+	motion: Motion,
+	t: number,
+	vx: number,
+	vz: number,
+	ex: number,
+	ey: number,
+	ez: number
+): number
+	local x, y, z = LightMotion.at(motion, t, vx, vz)
+	local ox, oy, oz = LightMotion.at(motion, t - LightMotion.WAY, vx, vz)
+	return LightMotion.across(
+		x - ox + vx * LightMotion.WAY,
+		y - oy,
+		z - oz + vz * LightMotion.WAY,
+		ex - x,
+		ey - y,
+		ez - z
+	)
 end
 
 return table.freeze(LightMotion)

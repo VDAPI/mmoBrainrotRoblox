@@ -629,12 +629,14 @@ function PreviewFx.start(
 			for k, streak in item.streaks do
 				local spec = streak.spec
 				local ax, ay, az, bx, by, bz, shown = LightMotion.streak(motion, spec.life, clock, k)
-				local new, old = base * Vector3.new(ax, ay, az), base * Vector3.new(bx, by, bz)
+				-- from the flame's lick, like the ribbon it stands for
+				local up = cf.UpVector * (spec.up or 0)
+				local new, old = base * Vector3.new(ax, ay, az) + up, base * Vector3.new(bx, by, bz) + up
 				local along, middle = new - old, (new + old) / 2
 				-- its width across the camera's view; flying at the camera it is seen end-on and fades out
-				local across = along:Cross(eye - middle)
-				local side = across.Magnitude / math.max(1e-6, along.Magnitude * (eye - middle).Magnitude)
-				local cover = shown * math.min(1, side / 0.4)
+				local to = eye - middle
+				local across = along:Cross(to)
+				local cover = shown * LightMotion.across(along.X, along.Y, along.Z, to.X, to.Y, to.Z)
 				streak.decal.Transparency = 1 - cover * (1 - spec.alpha)
 				if cover > 0.01 then
 					-- the image's left edge (the +X side of the front face) is the ribbon's new, bright end
