@@ -1,7 +1,7 @@
 HEADER = """Shield Bash v1a "prosta" (animacje.shieldBash, R01): a straight punch with the flat of the shield. The body winds up to the
 LEFT over a long back leg, the shield cocked behind the left shoulder with its face to the player's camera (0.115, held to
 0.155). The hips fire first, the left foot stamps and at 0.22 the upright board stands flat in the target's face, the left
-shoulder thrown forward. It presses on (0.275), rings back through the arm (0.35), presses again (0.44) and comes home outside.
+shoulder thrown forward. It presses on (0.275), throws the shield back and down to the shoulder (0.35), presses again (0.44) and comes home outside.
 The sword fist sits at the right hip, the blade along the camera's view, so only the shield is seen to strike.
 Solved by tools/anim/film/kin.py and shieldSweep/tarcza.py from v1a.spec.py."""
 META = {"recover": 0.28, "hit": 0.22, "run": True}
@@ -30,8 +30,8 @@ KEYS = solve_keys([
         "root": (18, -30, -0.66), "chest": (24, -64), "arm": ((1.0, -0.1, 0.55), -28, -32), "flat": True,
         "shield": ((-0.85, 1.2, -2.25), -6, 0, (0, -1, 0)), "rAnk": RB, "lAnk": LF}),
     (0.35, "the blow rings back through the arm", None, {
-        "root": (10, -20, -0.48), "chest": (10, -42), "arm": ((1.02, -0.05, 0.42), -28, -32), "flat": True,
-        "shield": ((-1.05, 1.62, -1.55), 18, 10, (0.12, -1, 0)), "rAnk": RB, "lAnk": LF}),
+        "root": (7, -15, -0.42), "chest": (4, -32), "arm": ((1.02, -0.05, 0.42), -28, -32), "flat": True,
+        "shield": ((-1.2, 1.05, -1.05), 10, 10, (0.12, -1, 0)), "rAnk": RB, "lAnk": LF}),
     (0.44, "pressed out again", None, {
         "root": (15, -26, -0.6), "chest": (19, -54), "arm": ((1.02, -0.05, 0.48), -28, -32), "flat": True,
         "shield": ((-0.92, 1.25, -2.08), 0, 3, (0, -1, 0)), "rAnk": RB, "lAnk": LF}),

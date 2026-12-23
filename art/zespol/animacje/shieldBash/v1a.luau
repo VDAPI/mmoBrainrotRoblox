@@ -2,7 +2,7 @@
 -- Shield Bash v1a "prosta" (animacje.shieldBash, R01): a straight punch with the flat of the shield. The body winds up to the
 -- LEFT over a long back leg, the shield cocked behind the left shoulder with its face to the player's camera (0.115, held to
 -- 0.155). The hips fire first, the left foot stamps and at 0.22 the upright board stands flat in the target's face, the left
--- shoulder thrown forward. It presses on (0.275), rings back through the arm (0.35), presses again (0.44) and comes home outside.
+-- shoulder thrown forward. It presses on (0.275), throws the shield back and down to the shoulder (0.35), presses again (0.44) and comes home outside.
 -- The sword fist sits at the right hip, the blade along the camera's view, so only the shield is seen to strike.
 -- Solved by tools/anim/film/kin.py and shieldSweep/tarcza.py from v1a.spec.py.
 
@@ -132,19 +132,19 @@ return {
 		{
 			t = 0.35,
 			pose = {
-				root = { -9.4, -20.3, 3.5, -0.48 },
-				waist = { 0, -22, 0 },
-				rShoulder = { -34.1, 7.7, 16.6 },
-				rElbow = { 81.4, 0, 0 },
-				rWrist = { -60, 0, -7.5 },
-				lShoulder = { 162.6, -37.2, -8.4 },
-				lElbow = { 55.6, 0, 0 },
-				lWrist = { -30.1, 9.2, 30.1 },
-				rHip = { -6.8, 16.2, 9.5 },
-				lHip = { 68, 16.2, -9.2 },
-				rKnee = { 52.5 },
-				lKnee = { 45.8 },
-				neck = { 10, 42, 0 },
+				root = { -6.8, -15.1, 1.8, -0.42 },
+				waist = { 2.5, -17, -1.6 },
+				rShoulder = { -45.8, -3, 10.9 },
+				rElbow = { 87.2, 0, 0 },
+				rWrist = { -60, 0, 8.5 },
+				lShoulder = { 133.6, -57.2, -18.8 },
+				lElbow = { 125.4, 0, 0 },
+				lWrist = { -55, 15.2, 9.3 },
+				rHip = { -12.5, 12.1, 8.5 },
+				lHip = { 60.2, 12.1, -7.8 },
+				rKnee = { 46.2 },
+				lKnee = { 37 },
+				neck = { 4, 32, 0 },
 			},
 		},
 		-- pressed out again
@@ -153,9 +153,9 @@ return {
 			pose = {
 				root = { -13.5, -26.8, 6.7, -0.6 },
 				waist = { -2.3, -28.1, 3.2 },
-				rShoulder = { -23, 18.6, 30.1 },
-				rElbow = { 76.4, 0, 0 },
-				rWrist = { -60, 0, -38.8 },
+				rShoulder = { -25.2, 20.1, 21.2 },
+				rElbow = { 78.5, 0, 0 },
+				rWrist = { -60, 0, -2.6 },
 				lShoulder = { 180, -19.3, -13.3 },
 				lElbow = { 19.1, 0, 0 },
 				lWrist = { -21.3, 13.8, 28 },

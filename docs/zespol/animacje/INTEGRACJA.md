@@ -23,5 +23,5 @@ Lista dla osoby, która wstawia ocenione wersje do `src/shared/Data/SkillMotions
 - **titansWrath b, stormArrow b, circleOfLight, bladeWhirl:** kończą obrotem `root` 360° (720°); sprawdzić powrót w Studio.
 - Nie wybierać razem (podobne pozy): heal a + lightRay a, brutalStrike b + mightyStrike b, fireball a + iceShard b, lightningBolt b + firebolt a,
   rebuke a + brandOfLight a, tempest b + wovenShields a, sanctuary a + holyChains a, warStomp b + warBanner a, advanceOrder b + titansWrath b,
-  meteor b + fireball a, windstep a + stormArrow b, meteorStorm b + tempest b, manaShield a + elementalVortex, shieldBash a + shieldSweep a, blizzard b + tempest a.
+  meteor b + fireball a, windstep a + stormArrow b, meteorStorm b + tempest b, manaShield a + elementalVortex, shieldBash a + shieldSweep a, blizzard b + tempest a, arcaneDischarge b + meteor b.
 - Po wstawieniu: pełny `scripts/check.sh`, `tools/wikidump.luau --check`, przegląd w Studio (także rzucanie w biegu, `run = true`).

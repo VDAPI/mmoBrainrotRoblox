@@ -12,13 +12,13 @@ from tarcza import solve_keys  # noqa: E402
 LB = (-0.6, -1.74, 0.42); RC = (0.42, -1.77, -0.45); RF = (0.42, -1.95, -0.35)
 KEYS = solve_keys([
     (0.06, "the knees give", "linear", {
-        "root": (6, 12, -0.4), "chest": (14, 24), "arm": ((1.1, 0.05, -0.7), 5, -22), "flat": True,
+        "root": (6, 12, -0.4), "chest": (14, 24), "arm": ((1.28, 0.05, -0.65), 0, -26), "flat": True,
         "shield": ((-1.5, 0.2, 0.05), 0, 95, (0, .8, .6)), "rAnk": (0.4, -1.76, -0.32), "lAnk": (-0.48, -1.78, 0.2)}),
     (0.115, "crouched, the shield low behind the left hip, its face to the camera", "out", {
-        "root": (14, 26, -0.76), "chest": (27, 52), "arm": ((0.95, -0.4, -1.0), -8, -16), "flat": True,
+        "root": (14, 26, -0.76), "chest": (27, 52), "arm": ((1.52, -0.3, -0.8), -22, -30), "flat": True,
         "shield": ((-1.42, -0.4, 0.42), 8, 108, (0, .55, .85)), "rAnk": RC, "lAnk": LB}),
     (0.155, "held, a last bit lower", "linear", {
-        "root": (16, 30, -0.86), "chest": (31, 58), "arm": ((0.95, -0.52, -0.95), -12, -18), "flat": True,
+        "root": (16, 30, -0.86), "chest": (31, 58), "arm": ((1.5, -0.36, -0.78), -24, -30), "flat": True,
         "shield": ((-1.38, -0.55, 0.5), 8, 110, (0, .5, .85)), "rAnk": RC, "lAnk": LB}),
     (0.19, "the legs drive, the rim swings forward from below", "in", {
         "root": (10, 6, -0.62), "chest": (14, 14), "arm": ((1.05, -0.05, -0.4), -24, -28), "flat": True,
