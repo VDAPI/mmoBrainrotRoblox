@@ -53,6 +53,7 @@ zestaw zrzutów: 24 aury + 13 broni + 9 śladów, noc i dzień, kamera 35 studó
 - **Rytm**: coś się dzieje co 2–6 s (błysk, obrót, opadnięcie), nie równy strumień. Strój ma być widać: od kolan do
   czoła nic dużego z przodu postaci.
 - Budżet aury: ≤ 40 żywych cząsteczek, ≤ 3 emitery, krycie¹ 5–20. Światła dodane: ≤ 5 brył, ≤ 1500 trójkątów, 1 emiter.
+  „5 brył” = 5 unoszących się rzeczy (`pieces`), każda z kilku części; części Neon najwyżej 15 na gracza.
 - **Telefon / niska jakość**: `SettingsController` zbija emisję do 1/3, więc podpis z emisją ok. 1/s zacznie migać.
   Podpis ma być bryłą albo mieć zapas; bez cząsteczek nadal wiadomo, co to jest.
 - **Światło: najwyżej 2 PointLight na gracza razem ze zwierzakiem**, zasięg ≤ 12, jasność ≤ 2. Kolejność: dodatek
@@ -102,12 +103,13 @@ zależy. Cenę nowej rzeczy pytamy w tle, praca nie czeka.
 
 **`postac.swiatlo_ogniki` „Błędne Ogniki”** · vfx-artysta · wpis w `CosmeticLights`
 1. Trzy ogniki krążą na różnych wysokościach (kolano, pas, bark), promień 1,9–2,4 studa, różne prędkości, jeden pod prąd.
-2. Bryła (v2): ciepły rdzeń Neon 0,25 studa na przedzie płomienia z trzech przezroczystych warstw Neon, najciemniejsza na
-   zewnątrz. Bez Glass: daje odblaski i czyta się jak żel. Poświata = billboard `glow`, zawsze za płomieniem, a mała ciepła
-   przed nim. Ogon 0,85–0,95 s: miękki `trailSoft` i postrzępiony `trailStreak`. W podglądzie to samo z brył i kwadratów.
-3. Kolor: rdzeń #FFE3A0 najjaśniejszy, zgaszona zieleń #8CA064 → brzeg #465938 (czytelny na białej szacie), nie mięta.
+2. Bryła (v3): ciepły rdzeń Neon 0,25 studa na przedzie płomienia z dwóch przezroczystych warstw Neon; ciemny brzeg to
+   miękka poświata 0,9 za płomieniem, nie bryła (przezroczysta kula wokół rdzenia wygląda jak twarda skorupka). Bez Glass: daje odblaski i czyta się jak żel. Poświata = billboard `glow`, zawsze za płomieniem, a mała ciepła
+   przed nim. Ogon 0,85–0,95 s: miękki `trailSoft` i postrzępiony `trailStreak`. W podglądzie ogony to dwa
+   kwadraty `trailStreak` przodem do kamery.
+3. Kolor: rdzeń #FFE3A0 najjaśniejszy, zgaszona zieleń #8CA064 → miękki brzeg #465938 (czytelny na białej szacie), nie mięta.
 4. Rytm: co 5 s jeden zatrzymuje się, rozbłyska (rdzeń ×1,5, poświata ×1,9, na ok. 0,5 s język ognia) i dogania resztę.
-5. Jedno PointLight **w dolnym ogniku** (0,7 / 8, ciepłe #FFE3A0), nigdy w środku postaci: stamtąd świeci spod brody i
+5. Jedno PointLight **w dolnym ogniku** (0,7 / 6,5, ciepłe #FFE3A0), nigdy w środku postaci: stamtąd świeci spod brody i
    przez szpary przy rękach.
 6. Mijają twarz: z przodu postaci żaden nie jest wyżej niż mostek.
 
@@ -296,7 +298,7 @@ stojąc i w biegu. Źródła: `art/zespol/postac/swiatlo_<nazwa>/`.
 | # | Id, nazwa | Podpis i ruch | Światło | Runda |
 |---|---|---|---|---|
 | 1 | `light_lantern` Latarnia Przewodnika | kuta latarnia za lewym barkiem, `hover` + `swing` | 1,6 / 11 #FFB35C | D1 |
-| 2 | `light_wisps` Błędne Ogniki | 3 łzy na różnych wysokościach, `orbit` | 0,7 / 8 #FFE3A0, w dolnym ogniku | D1 |
+| 2 | `light_wisps` Błędne Ogniki | 3 łzy na różnych wysokościach, `orbit` | 0,7 / 6,5 #FFE3A0, w dolnym ogniku | D1 |
 | 3 | `light_candles` Wieniec Świec | łuk 5 świec za głową, `hover` po kolei | 1,4 / 10 #FFC878 | D1 |
 | 4 | `light_runes` Kamienne Runy | 4 płytki łupku z wykutym znakiem krążą na wysokości pasa, twarzą na zewnątrz; co 4 s zapala się kolejna | 0,8 / 7 #8FB8FF | D4 |
 | 5 | `light_moon` Srebrny Nów | wielki porysowany półksiężyc ze srebra za plecami, na nim 3 dzwonki, powolny przechył | 1,0 / 9 #D8E0F8 | D4 |
@@ -309,6 +311,7 @@ stojąc i w biegu. Źródła: `art/zespol/postac/swiatlo_<nazwa>/`.
   `layers` w formacie `CosmeticStyles.style` (jak wygląd mikstur w `Data/Experiments`), więc cząsteczki daje gotowe
   `CosmeticLook.addStyle` pod nazwą `VaelthornLight` i `clearNamed` przy zdjęciu.
 - Jedyne światło siedzi w bryle poza ciałem (`light.on`), nie w korzeniu postaci: ze środka ciała świecą szpary stroju.
+  Pole `flame` bryły przesuwa światło i iskry do płomienia (latarnia: `{ 0, -0.59, 0 }` od haka).
 - `CosmeticLook.applyLight(model, id)` obok `applyAura`, wołane w `applyEffects`. Bryły: Massless, bez kolizji i cienia,
   `Weld` do `HumanoidRootPart` (nie do głowy, żeby nie trzęsły się w animacjach). Modele w `Assets.CosmeticLights`;
   brak modelu = proste części zapasowe + ostrzeżenie.

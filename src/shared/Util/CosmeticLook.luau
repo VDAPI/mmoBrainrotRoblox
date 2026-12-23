@@ -425,7 +425,7 @@ local function addTail(centre: BasePart, tail: CosmeticLights.Tail)
 	for i, side in { 1, -1 } do
 		local a = Instance.new("Attachment")
 		a.Name = "Tail"
-		a.Position = Vector3.new(0, side * tail.width / 2, 0)
+		a.Position = Vector3.new(0, (tail.up or 0) + side * tail.width / 2, 0)
 		a.Parent = centre
 		ends[i] = a
 	end
@@ -439,8 +439,17 @@ local function addTail(centre: BasePart, tail: CosmeticLights.Tail)
 	trail.LightEmission = CosmeticLights.TAIL_EMISSION
 	trail.LightInfluence = 0
 	trail.Color = ColorSequence.new(Color3.fromHex(tail.color))
-	trail.Transparency = NumberSequence.new(tail.alpha, 1)
-	trail.WidthScale = NumberSequence.new(1, tail.taper)
+	local fade = CosmeticLights.TAIL_IN
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(fade, tail.alpha),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.WidthScale = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.3),
+		NumberSequenceKeypoint.new(fade, 1),
+		NumberSequenceKeypoint.new(1, tail.taper),
+	})
 	trail.Texture = VfxTextures.idOf(tail.texture) or ""
 	trail.Parent = centre
 end
@@ -485,15 +494,24 @@ function CosmeticLook.applyLight(model: Model, id: string?)
 		CollectionService:AddTag(piece.centre, LightLook.TAG)
 	end
 	local c1, c2 = colorsOf(def)
-	local layersOn = light.layersOn and built[light.layersOn]
+	-- the piece `on` and the place in it where its light burns
+	local function source(on: number?): (BasePart, Instance)
+		local at = if on then built[on] else nil
+		if not on or not at then
+			return root, root
+		end
+		return at.centre, LightLook.source(at.centre, light.pieces[on].flame)
+	end
+	local layerPart, layerFlame = source(light.layersOn)
 	for _, l in (light.layers or {}) :: { CosmeticStyles.Layer } do
 		local e = layerEmitter(l, c1, c2, LIGHT)
-		e.Parent = placeLayer(e, l, if layersOn then layersOn.centre else root, LIGHT)
+		local part = placeLayer(e, l, layerPart, LIGHT)
+		e.Parent = if part == layerPart then layerFlame else part
 	end
 	local spec = light.light
 	if spec then
-		local on = spec.on and built[spec.on]
-		local lamp = addLight(if on then on.centre else root, { layers = {}, light = spec }, c1, c2, LIGHT)
+		local _, flame = source(spec.on)
+		local lamp = addLight(flame, { layers = {}, light = spec }, c1, c2, LIGHT)
 		if lamp then
 			lamp:SetAttribute("GlowBright", lamp.Brightness)
 		end

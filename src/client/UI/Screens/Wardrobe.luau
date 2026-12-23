@@ -63,6 +63,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local HuntShop = require(ReplicatedStorage.Shared.Data.HuntShop)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
@@ -122,6 +123,7 @@ local OUTFIT_TILE = 44
 local AREA_PC = GearLayout.area({ w = 1920, h = 1080 }, { w = 980, h = 640 }, false)
 local MOUNT_ORBIT = 15 -- S97: the camera further out for a mount
 local CHARACTER_ORBIT = 11
+local LIGHT_ORBIT = 12.1 -- a worn light circles wider than the body: a little further out, so no piece is cut
 local LOOK_AT = Vector3.new(0, 0.2, 0) -- the point the camera looks at (the figure's root at the origin)
 -- S123: the kind tabs under the group tabs, then the balance; both are Components/Tabs' scrolling strip (adoption
 -- stage 2026-11-10: WindowFrame.tabStrip(true), 44-px tabs over the bar's room, 50 high as these offsets were)
@@ -548,6 +550,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			elseif def.kind ~= "look" then -- owner 2026-12-07: a "look" one goes over the character's look (below)
 				look[def.kind] = def.id
 			end
+		end
+		if look.light and LightLook.ready(look.light) then
+			orbit = LIGHT_ORBIT
 		end
 		if Fusion.peek(kind) == "outfit" and otherClass == nil then
 			local shown = filterClass(Fusion.peek(filter))

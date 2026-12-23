@@ -4,7 +4,8 @@ Cycles, front and back, on a night or day ground. Only what the engine has, and 
   * a halo (BillboardGui) = art/vfx's own texture on a square facing the camera, plain blend, lit by nothing;
   * a Trail = a strip facing the camera with its texture, blended by its LightEmission (0 = plain, 1 = added);
   * the PointLight: no shadows, fades to nothing at its Range, does not blow up close to it.
-`--sky garderoba` = the wardrobe's viewport: no light, and shreds in place of the ribbons (Vfx/PreviewFx).
+`--sky garderoba` = the wardrobe's viewport: no light, streaks in place of the ribbons (Vfx/PreviewFx).
+`--view garderoba` = the wardrobe's own camera with a light on (12.1 studs, 330 x 370).
 
     bpy-python -I render.py POSES.json OUTFIT.glb OUT_DIR PREFIX [--sky noc|dzien|garderoba] [--view przod,tyl,gra]
         [--res 420x560] [--samples 32]
@@ -30,7 +31,8 @@ SKIN, HAIR, HAIR_HEX = "#DDB08C", "hair_short", "#6A4428"
 HEAD_Z = 2.54
 SOLE_Z = -2.223
 LAMP = 26.0  # strength of a PointLight of brightness 1; by eye, the engine's own is not measured
-VIEWS = {"przod": (0, 0.16, 6.6), "tyl": (180, 0.16, 6.6), "gra": (150, 0.7, 14), "bok": (-65, 0.1, 3.2)}
+VIEWS = {"przod": (0, 0.16, 7.2), "tyl": (180, 0.16, 7.2), "gra": (150, 0.7, 14), "bok": (-65, 0.1, 3.2),
+         "garderoba": (-math.degrees(0.5), math.atan(1.3 / 11), 12.1)}
 
 
 def lin(hexa):
@@ -208,7 +210,7 @@ def texture(data, key):
 
 def ribbon(data, points, tail, eye):
     """The Trail: from its newest point to its oldest, narrowing to `taper` and fading, cut at its MaxLength."""
-    pts = [AXES @ Vector(p) for p in points]
+    pts = [AXES @ pose(p) @ Vector((0, tail.get("up", 0), 0)) for p in points]
     far = [0.0]
     for a, b in zip(pts, pts[1:]):
         far.append(far[-1] + (b - a).length)
@@ -220,10 +222,12 @@ def ribbon(data, points, tail, eye):
         side = step.cross(eye - p)
         side = side.normalized() if side.length > 1e-6 else Vector((0, 0, 1))
         u = max(i / (len(pts) - 1), min(1, far[i] / tail["most"]))
-        w = tail["width"] / 2 * (1 + (tail["taper"] - 1) * u)
+        near = data["tailIn"]  # CosmeticLook.addTail: the keypoints of WidthScale and Transparency
+        rest = (u - near) / (1 - near)
+        w = tail["width"] / 2 * (0.3 + 0.7 * u / near if u < near else 1 + (tail["taper"] - 1) * rest)
         verts += [p + side * w, p - side * w]
         uvs += [(far[i] / far[-1], 1), (far[i] / far[-1], 0)]
-        shades += [1 - u] * 2
+        shades += [u / near if u < near else 1 - rest] * 2
         if i:
             k = 2 * i
             faces.append((k - 2, k - 1, k + 1, k))
@@ -242,6 +246,20 @@ def halo(data, spec, now, centre, cam):
     m = flat("halo", lin(spec["color"]), alpha, texture(data, spec["texture"]), double=True)
     return show("halo", [at - x - y, at + x - y, at + x + y, at - x + y], [(0, 1, 2, 3)],
                 [(0, 0), (1, 0), (1, 1), (0, 1)], m)
+
+
+def streak(data, now, tail, cam):
+    """The preview's ribbon: one square along the way, its width across the camera's view (Vfx/PreviewFx)."""
+    new, old = AXES @ Vector(now[:3]), AXES @ Vector(now[3:6])
+    along, middle = new - old, (new + old) / 2
+    to = cam.location - middle
+    across = along.cross(to)
+    cover = now[6] * min(1, across.length / max(1e-6, along.length * to.length) / 0.4)
+    if cover <= 0.01:
+        return None
+    y = across.normalized() * tail["width"] / 2
+    m = flat("streak", lin(tail["color"]), 1 - cover * (1 - tail["alpha"]), texture(data, data["previewTail"]), double=True)
+    return show("streak", [new - y, old - y, old + y, new + y], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], m)
 
 
 def ball(matrix, mat):
@@ -306,12 +324,7 @@ def light(data, frame, cam, preview):
         for spec, now in zip(data["halos"][i], piece["halos"]):
             made.append(halo(data, spec, now, centre, cam))
         if preview:
-            for x, y, z, dx, dy, dz, long, thick, alpha in piece["shreds"]:
-                if long < 0.05:
-                    continue
-                turn = Vector((dx, dy, dz)).to_track_quat("Z", "Y").to_matrix().to_4x4()
-                matrix = AXES @ Matrix.Translation((x, y, z)) @ turn @ Matrix.Diagonal((thick, thick, long, 1))
-                made.append(ball(matrix, flat("shred", lin(data["tails"][i][0]["color"]), alpha)))
+            made += [streak(data, now, t, cam) for now, t in zip(piece["streaks"], data["tails"][i])]
         else:
             made += [ribbon(data, p, t, cam.location) for p, t in zip(piece["tails"], data["tails"][i])]
     lamp = data["light"]
@@ -344,6 +357,10 @@ def main():
             if view == "gra":  # the player's camera: 35 studs away
                 cam.data.type, cam.data.angle = "PERSP", math.radians(22)
                 cam.location = target + d * 35
+            elif view == "garderoba":  # UI/Screens/Wardrobe: LOOK_AT, LIGHT_ORBIT, the vertical field of view
+                cam.data.type, cam.data.sensor_fit, cam.data.angle_y = "PERSP", "VERTICAL", math.radians(40)
+                target = Vector((0, 0, 1.2))
+                cam.location = target + d * reach / math.cos(rise)
             else:
                 cam.data.type, cam.data.ortho_scale = "ORTHO", reach
                 cam.location = target + d * 20

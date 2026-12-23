@@ -736,12 +736,14 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 
 ## Światło przy postaci (kosmetyk `light`, 2026-12-22)
 1. Wpis w `Data/CosmeticLights`: do 5 brył (`pieces`), każda z `motion` (`orbit` / `hover` / `swing`, pola w
-   `Logic/LightMotion`) i `parts` (do 4 prostych części) albo `model`; opcjonalnie `halos` (do 3 poświat
+   `Logic/LightMotion`) i `parts` (do 4 prostych części, Neon razem najwyżej 15 na gracza) albo `model`; opcjonalnie `halos` (do 4 poświat
    zawsze przodem do kamery), `tails` (do 2 wstążek), `layers` (format `CosmeticStyles`, najwyżej jedna warstwa) i jedno
    `light` (≤ 2 / ≤ 12) w bryle `on` poza ciałem. Rytm: `motion.beat`; część rośnie w błysku o udział `glow`, poświata o
-   `flare`. Świecąca bryła z warstw = Neon z przezroczystością, nie Glass (odblaski jak na żelu).
+   `flare`. Świecąca bryła z warstw = Neon z przezroczystością, nie Glass (odblaski jak na żelu). Bez przezroczystej kuli wokół rdzenia
+   (twarda skorupka): ciemny brzeg to poświata za płomieniem.
 2. Model: `ReplicatedStorage.Assets.CosmeticLights.<nazwa>` ze znacznikami `__ref`, `__up`, `__fwd`; `__ref` stoi w środku
    bryły, a przy `swing` w haku. Część z „glow” w nazwie błyska z rytmem. Bez modelu rzecz nie jest oferowana.
+   `flame = { x, y, z }` w bryle = miejsce płomienia od środka (od haka): tam siedzą PointLight i cząsteczki `core`.
 3. `add("light_<x>", "light", 0, "✽", kolor, { hidden = true, color2 = … })` w `Data/Cosmetics` i `cosmetic.light_<x>` w
    `pl.luau` i `en.luau`. Oglądanie w grze: `/cosmetic give light_<x>`. Po ocenie i cenie: cena zamiast 0,
    `weekly = true`, bez `hidden`, potem `npm run data` w `wiki/`.

@@ -13,7 +13,7 @@
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
 --     placed on their parts every frame (a viewport solves no welds) and pulsing as in the world;
 --   * the worn light (2026-12-22): its own pieces (Util/LightLook), placed every frame by the function that moves them in
---     the game (Logic/LightMotion), its halos as squares turned to the camera, torn shreds in place of the ribbons;
+--     the game (Logic/LightMotion), its halos as squares turned to the camera, long ones with the ribbon's texture in place of the ribbons;
 --   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
 --     circle, embers, ice shards) again every few seconds while it is tried on.
 -- Everything lives in a folder of the viewport and stops with the handle (a rebuild of the figure, the window closing).
@@ -429,9 +429,22 @@ function PreviewFx.start(
 		end
 	end
 
-	-- the worn light's pieces, anchored, with their halos and the shreds of the ribbon
+	-- the worn light's pieces, anchored, with their halos and the streaks in place of the ribbons
+	type Streak = { spec: CosmeticLights.Tail, part: Part, decal: Decal }
 	type Shown = { spec: CosmeticLights.Halo, part: Part, decal: Decal }
-	local floating: { { piece: CosmeticLights.Piece, built: LightLook.Built, halos: { Shown }, shreds: { Part } } } = {}
+	local floating: { { piece: CosmeticLights.Piece, built: LightLook.Built, halos: { Shown }, streaks: { Streak } } } =
+		{}
+	local function square(texture: string, color: string): (Part, Decal)
+		local part = bare()
+		part.Transparency = 1
+		local decal = Instance.new("Decal")
+		decal.Face = Enum.NormalId.Front
+		decal.Texture = imageOf(texture) or ""
+		decal.Color3 = Color3.fromHex(color)
+		decal.Parent = part
+		part.Parent = folder
+		return part, decal
+	end
 	local lightDef = if type(equipped.light) == "string" then Cosmetics.get(equipped.light) else nil
 	local light = if lightDef then CosmeticLights.get(lightDef.id) else nil
 	if light then
@@ -439,34 +452,20 @@ function PreviewFx.start(
 			local piece = light.pieces[i]
 			local halos: { Shown } = {}
 			for _, spec in (piece.halos or {}) :: { CosmeticLights.Halo } do
-				local part = bare()
-				part.Transparency = 1
-				local decal = Instance.new("Decal")
-				decal.Face = Enum.NormalId.Front
-				decal.Texture = imageOf(spec.texture) or ""
-				decal.Color3 = Color3.fromHex(spec.color)
-				decal.Parent = part
-				part.Parent = folder
+				local part, decal = square(spec.texture, spec.color)
 				table.insert(halos, { spec = spec, part = part, decal = decal })
 			end
-			local shreds: { Part } = {}
-			local tail = if piece.tails then piece.tails[1] else nil
-			for k = 1, if tail then LightMotion.SHREDS else 0 do
-				local shred = bare()
-				local mesh = Instance.new("SpecialMesh")
-				mesh.MeshType = Enum.MeshType.Sphere
-				mesh.Parent = shred
-				shred.Material = Enum.Material.Neon
-				shred.Color = Color3.fromHex((tail :: CosmeticLights.Tail).color)
-				shred.Parent = folder
-				shreds[k] = shred
+			local streaks: { Streak } = {}
+			for _, spec in (piece.tails or {}) :: { CosmeticLights.Tail } do
+				local part, decal = square(CosmeticLights.PREVIEW_TAIL, spec.color)
+				table.insert(streaks, { spec = spec, part = part, decal = decal })
 			end
 			built.centre.Anchored = true
 			for _, entry in built.parts do
 				entry.part.Anchored = true
 			end
 			built.centre.Parent = folder
-			table.insert(floating, { piece = piece, built = built, halos = halos, shreds = shreds })
+			table.insert(floating, { piece = piece, built = built, halos = halos, streaks = streaks })
 		end
 	end
 
@@ -627,15 +626,22 @@ function PreviewFx.start(
 				halo.part.CFrame = facing + facing.UpVector * (spec.up or 0)
 				halo.decal.Transparency = alpha
 			end
-			local tail = if item.piece.tails then item.piece.tails[1] else nil
-			for k, shred in item.shreds do
-				local t = tail :: CosmeticLights.Tail
-				local x, y, z, dx, dy, dz, long, thick, alpha = LightMotion.shred(motion, t.life, t.width, clock, k)
-				local at, along = Vector3.new(x, y, z), Vector3.new(dx, dy, dz)
-				local up = if math.abs(dy) < 0.95 then Vector3.yAxis else Vector3.xAxis
-				shred.Size = Vector3.new(thick, thick, math.max(THIN, long))
-				shred.CFrame = base * CFrame.lookAt(at, at + along, up)
-				shred.Transparency = if long < THIN then 1 else alpha
+			for k, streak in item.streaks do
+				local spec = streak.spec
+				local ax, ay, az, bx, by, bz, shown = LightMotion.streak(motion, spec.life, clock, k)
+				local new, old = base * Vector3.new(ax, ay, az), base * Vector3.new(bx, by, bz)
+				local along, middle = new - old, (new + old) / 2
+				-- its width across the camera's view; flying at the camera it is seen end-on and fades out
+				local across = along:Cross(eye - middle)
+				local side = across.Magnitude / math.max(1e-6, along.Magnitude * (eye - middle).Magnitude)
+				local cover = shown * math.min(1, side / 0.4)
+				streak.decal.Transparency = 1 - cover * (1 - spec.alpha)
+				if cover > 0.01 then
+					-- the image's left edge (the +X side of the front face) is the ribbon's new, bright end
+					streak.part.Size = Vector3.new(along.Magnitude, spec.width, THIN)
+					local x, y = along.Unit, across.Unit
+					streak.part.CFrame = CFrame.fromMatrix(middle, x, y, x:Cross(y))
+				end
 			end
 		end
 		-- the weapon's glow on its parts (a viewport solves no welds), pulsing as in the world

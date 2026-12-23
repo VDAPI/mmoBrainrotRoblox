@@ -23,6 +23,7 @@ local REST = "GlowRest"
 local FLARE = "GlowFlare"
 local HALO = "HaloRest"
 local FLASH = "HaloFlash"
+local FLAME = "Flame" -- the attachment of LightLook.source
 
 export type Built = { centre: Part, parts: { { part: BasePart, offset: CFrame } } }
 
@@ -176,7 +177,25 @@ function LightLook.halo(centre: BasePart, spec: CosmeticLights.Halo)
 	gui.Parent = centre
 end
 
--- The flare of a piece's glowing parts, of its halos and of the light at it (LightMotion.glow; 0 = at rest).
+-- Where the piece's light and sparks sit (Data/CosmeticLights.Piece.flame): an attachment there, made once, that swings
+-- with the piece; without the field the piece's centre.
+function LightLook.source(centre: BasePart, flame: { number }?): BasePart | Attachment
+	if not flame then
+		return centre
+	end
+	local there = centre:FindFirstChild(FLAME)
+	if there and there:IsA("Attachment") then
+		return there
+	end
+	local made = Instance.new("Attachment")
+	made.Name = FLAME
+	made.Position = vec(flame)
+	made.Parent = centre
+	return made
+end
+
+-- The flare of a piece's glowing parts, of its halos and of the light at it or in its flame (LightMotion.glow; 0 = at
+-- rest).
 function LightLook.glow(centre: Instance, amount: number)
 	for _, child in centre:GetChildren() do
 		local rest = child:GetAttribute(REST)
@@ -197,6 +216,8 @@ function LightLook.glow(centre: Instance, amount: number)
 			if type(base) == "number" then
 				child.Brightness = base * math.max(0, 1 + 0.5 * amount)
 			end
+		elseif child:IsA("Attachment") and child.Name == FLAME then
+			LightLook.glow(child, amount)
 		end
 	end
 end

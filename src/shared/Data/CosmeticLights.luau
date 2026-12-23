@@ -11,8 +11,10 @@
 --           name has "glow" in it flares with the beat. Without the model in the place the whole light is not offered and
 --           nothing is drawn (LightLook.ready).
 -- `halos` = up to MAX_HALOS soft lights at the piece (a BillboardGui in the world, a square turned to the camera in the
--- preview). `tails` = up to MAX_TAILS ribbons behind the piece (off at low quality; in the preview the first one as torn
--- shreds, LightMotion.shred). `layers` = particles in the format of
+-- preview). `tails` = up to MAX_TAILS ribbons behind the piece (off at low quality; in the preview each is one square
+-- with the texture PREVIEW_TAIL, LightMotion.streak). `flame` = the place in a piece (from its centre; for a hanging one
+-- from its hook) where its light burns: the PointLight and the `at = "core"` particles put on that piece sit there and
+-- swing with it (LightLook.source). `layers` = particles in the format of
 -- Data/CosmeticStyles, round the root or, with `layersOn`, at that piece (`at = "core"`). `light` = the one PointLight,
 -- in the cosmetic's colour 1 or 2, at piece `on` or on the root; only a piece outside the body carries it well (from the
 -- root it shines out of the seams of the outfit). The limit of all worn lights: Logic/WornLights.
@@ -47,8 +49,11 @@ export type Halo = {
 	flash: number?,
 }
 
--- `taper` = the width at its old end (share of `width`), `most` = its greatest length in studs.
+-- `taper` = the width at its old end (share of `width`), `most` = its greatest length in studs, `up` = how high in the
+-- piece it starts (in the flame, not in the ember: a ribbon seen end-on would scribble over the bright spot);
+-- it grows and fades in over its first TAIL_IN, so it has no cut edge there.
 export type Tail = {
+	up: number?,
 	life: number,
 	width: number,
 	taper: number,
@@ -63,6 +68,7 @@ export type Piece = {
 	parts: { Part }?,
 	halos: { Halo }?,
 	tails: { Tail }?,
+	flame: { number }?,
 	motion: LightMotion.Motion,
 }
 
@@ -76,19 +82,23 @@ export type Light = {
 CosmeticLights.FOLDER = "CosmeticLights" -- under ReplicatedStorage.Assets
 CosmeticLights.MAX_PIECES = 5
 CosmeticLights.MAX_PARTS = 4
-CosmeticLights.MAX_HALOS = 3
+-- Neon parts of a whole light, so of one player: every one blooms and the see-through ones are drawn over each other.
+CosmeticLights.MAX_NEON = 15
+CosmeticLights.MAX_HALOS = 4
 CosmeticLights.MAX_TAILS = 2
 CosmeticLights.MAX_BRIGHTNESS = 2
 CosmeticLights.MAX_RANGE = 12
 -- The glowing meshes of a model grow by this share at a full flare (and shrink as much when dimmed).
 CosmeticLights.FLARE = 0.35
 CosmeticLights.TAIL_EMISSION = 0.3 -- LightEmission of the ribbons: low, so they still show on a white robe
+CosmeticLights.TAIL_IN = 0.18 -- share of a ribbon's length
+CosmeticLights.PREVIEW_TAIL = "trailStreak" -- the ribbon's image in the preview
 CosmeticLights.HALO_DISTANCE = 120 -- studs from the camera beyond which a halo is not drawn
 
 -- A will-o'-wisp: a warm ember at the head of a flame of dull marsh green that thins out into a lick. No Glass:
--- it takes highlights and reads as gel. The flame's three layers are flat Neon, the darkest one outside (the edge that
--- shows it on a white robe), and add up towards the middle, so it is thinnest at its rim. The glow behind it is green, the
--- one in front warm: it keeps the ember the brightest spot through the flame's layers. Flying, the flame lies back along
+-- it takes highlights and reads as gel. The flame's two layers are flat Neon and add up towards the middle. Its dark edge
+-- (what shows it on a white robe) is a soft halo behind it, never a solid: a see-through ball round the ember reads as
+-- a hard shell. Behind that a wide green glow, in front a warm one that keeps the ember the brightest spot. Flying, the flame lies back along
 -- its way with a soft ribbon and a torn one behind the lick; standing in its beat, it burns upright, with
 -- a torn tongue of flame that shows only then.
 local function wisp(motion: LightMotion.Motion): Piece
@@ -113,15 +123,6 @@ local function wisp(motion: LightMotion.Motion): Piece
 			},
 			{
 				shape = "ball",
-				size = { 0.48, 0.66, 0.48 },
-				material = "Neon",
-				color = "#465938",
-				alpha = 0.5,
-				at = { 0, 0.1, 0.02 },
-				glow = 0.12,
-			},
-			{
-				shape = "ball",
 				size = { 0.17, 0.95, 0.17 },
 				material = "Neon",
 				color = "#6C7E52",
@@ -132,7 +133,8 @@ local function wisp(motion: LightMotion.Motion): Piece
 			},
 		} :: { any },
 		halos = {
-			{ texture = "glow", size = 1.45, color = "#7C945C", alpha = 0.45, toward = -0.45, flare = 0.9 },
+			{ texture = "glow", size = 1.45, color = "#7C945C", alpha = 0.45, toward = -0.5, flare = 0.9 },
+			{ texture = "glow", size = 0.9, color = "#465938", alpha = 0.5, toward = -0.35, flare = 0.3, flash = 0.1 },
 			{
 				texture = "flame",
 				size = 1.15,
@@ -143,12 +145,13 @@ local function wisp(motion: LightMotion.Motion): Piece
 				flare = 0.25,
 				flash = 0.75,
 			},
-			{ texture = "glow", size = 0.62, color = "#FFE3A0", alpha = 0.1, toward = 0.45, flare = 0.8 },
+			{ texture = "glow", size = 0.8, color = "#FFE3A0", alpha = 0.1, toward = 0.45, flare = 0.8 },
 		},
 		tails = {
 			{
 				life = 0.85,
-				width = 0.36,
+				up = 0.52,
+				width = 0.3,
 				taper = 0.15,
 				most = 3.2,
 				texture = "trailSoft",
@@ -157,7 +160,8 @@ local function wisp(motion: LightMotion.Motion): Piece
 			},
 			{
 				life = 0.95,
-				width = 0.4,
+				up = 0.52,
+				width = 0.34,
 				taper = 0.7,
 				most = 3.6,
 				texture = "trailStreak",
@@ -182,7 +186,7 @@ local LIGHTS: { [string]: Light } = {
 				phase = 0.1,
 				bob = 0.16,
 				bobPeriod = 2.6,
-				lean = 72,
+				lean = 50,
 				follow = 0.5,
 				tilt = 20,
 				beat = { every = 5, of = 3, turn = 0, hold = 0.95, catchUp = 1.5, glow = 1 },
@@ -196,7 +200,7 @@ local LIGHTS: { [string]: Light } = {
 				dir = -1,
 				bob = 0.2,
 				bobPeriod = 3.1,
-				lean = 76,
+				lean = 52,
 				follow = 0.4,
 				tilt = 20,
 				beat = { every = 5, of = 3, turn = 1, hold = 0.95, catchUp = 1.5, glow = 1 },
@@ -210,14 +214,14 @@ local LIGHTS: { [string]: Light } = {
 				dip = 1.5,
 				bob = 0.12,
 				bobPeriod = 2.2,
-				lean = 70,
+				lean = 48,
 				follow = 0.6,
 				tilt = 20,
 				beat = { every = 5, of = 3, turn = 2, hold = 0.95, catchUp = 1.5, glow = 1 },
 			}),
 		},
 		-- in the lowest wisp, the ember's warm light: always outside the body, on the ground and the legs
-		light = { brightness = 0.7, range = 8, color = 2, on = 1 },
+		light = { brightness = 0.7, range = 6.5, color = 2, on = 1 },
 	},
 	-- The Guide's Lantern: the shape of a light made of an imported model (postac.swiatlo_latarnia makes it). It hangs
 	-- behind and a little over the left shoulder, comes after the player and swings; the flame sinks now and then.
@@ -225,9 +229,11 @@ local LIGHTS: { [string]: Light } = {
 		pieces = {
 			{
 				model = "light_latarnia",
+				flame = { 0, -0.59, 0 }, -- inside the panes, not at the hook over its roof
 				motion = {
 					kind = "swing",
-					at = { -1.75, 2.9, 1.3 },
+					at = { -2.2, 2.45, 1.2 },
+					yaw = -15,
 					period = 3.4,
 					angle = 5,
 					bob = 0.14,

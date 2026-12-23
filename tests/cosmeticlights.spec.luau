@@ -3,6 +3,10 @@
 -- pieces in the game and in the preview (Logic/LightMotion), the limit of the lights a player carries
 -- (Logic/WornLights), the slot next to the aura, old saves, and that nothing hidden can be bought.
 
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
 local AccountSchema = require("../src/shared/Logic/AccountSchema")
 local Config = require("../src/shared/Config")
 local CosmeticLights = require("../src/shared/Data/CosmeticLights")
@@ -82,6 +86,7 @@ describe("CosmeticLights data", function()
 					})
 				end
 				expect({ id, piece.motion.period > 0 }).toEqual({ id, true })
+				expect({ id, piece.flame == nil or #piece.flame == 3 }).toEqual({ id, true })
 			end
 			for _, layer in light.layers or {} do
 				expect({ id, VfxTextures.get(layer.texture) ~= nil }).toEqual({ id, true })
@@ -102,7 +107,19 @@ describe("CosmeticLights data", function()
 		end
 	end)
 
-	it("a wisp: the warm ember the brightest, the flame darkest at its rim, a visible flare", function()
+	it("Neon parts of a player stay in the limit, whatever the number of pieces", function()
+		for id, light in CosmeticLights.list do
+			local neon = 0
+			for _, piece in light.pieces do
+				for _, part in piece.parts or {} do
+					neon += if part.material == "Neon" then 1 else 0
+				end
+			end
+			expect({ id, neon <= CosmeticLights.MAX_NEON }).toEqual({ id, true })
+		end
+	end)
+
+	it("a wisp: the warm ember the brightest, no shell round it, a dark soft edge behind, a visible flare", function()
 		local light = CosmeticLights.get("light_ogniki") :: any
 		local function luminance(hex: string): number
 			local n = tonumber(string.sub(hex, 2), 16) :: number
@@ -113,20 +130,22 @@ describe("CosmeticLights data", function()
 			) / 255
 		end
 		for _, piece in light.pieces do
-			local ember, widest = piece.parts[1], piece.parts[1]
+			local ember = piece.parts[1]
 			for i, part in piece.parts do
 				expect(part.material).toBe("Neon") -- Glass takes highlights and hides what is behind it
 				if i > 1 then
 					expect(luminance(part.color) < luminance(ember.color) - 0.2).toBe(true)
 					expect((part.alpha or 0) >= 0.5).toBe(true)
 				end
-				if part.size[1] > widest.size[1] then
-					widest = part
+				expect(part.size[1] < 1.5 * ember.size[1]).toBe(true) -- a wider ball reads as a hard shell
+			end
+			local edge = piece.halos[1]
+			for _, halo in piece.halos do
+				if luminance(halo.color) < luminance(edge.color) then
+					edge = halo
 				end
 			end
-			for _, part in piece.parts do
-				expect(luminance(part.color) >= luminance(widest.color)).toBe(true)
-			end
+			expect(edge.toward < 0 and luminance(edge.color) < 0.35).toBe(true)
 			expect(ember.glow >= 0.5).toBe(true)
 			local grown = false
 			for _, halo in piece.halos do
@@ -226,22 +245,19 @@ describe("LightMotion", function()
 		end
 	end)
 
-	it("the preview's shreds lie behind a flying piece and vanish when it stands", function()
+	it("the preview's streaks reach back along the way of a flying piece and vanish when it stands", function()
 		local piece = (CosmeticLights.get("light_ogniki") :: any).pieces[1]
-		local tail = piece.tails[1]
 		local last = 0
-		for k = 1, LightMotion.SHREDS do
-			local px, _, pz = LightMotion.at(piece.motion, 4)
-			local x, _, z, dx, dy, dz, long, thick, alpha = LightMotion.shred(piece.motion, tail.life, tail.width, 4, k)
-			local far = math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
-			expect(far > last and far < tail.most).toBe(true)
-			last = far
-			expect(near(dx * dx + dy * dy + dz * dz, 1, 1e-6)).toBe(true)
-			expect(long > 0.05 and thick > 0 and thick < tail.width and alpha > 0 and alpha < 1).toBe(true)
+		for k, tail in piece.tails do
+			local px, py, pz = LightMotion.at(piece.motion, 4)
+			local ax, ay, az, bx, by, bz, shown = LightMotion.streak(piece.motion, tail.life, 4, k)
+			expect({ ax, ay, az }).toEqual({ px, py, pz })
+			local long = math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2)
+			expect(long > last and long < tail.most and shown == 1).toBe(true)
+			last = long
 		end
 		local still: LightMotion.Motion = { kind = "hover", at = { 0, 0, 0 }, period = 4 }
-		local _, _, _, _, _, _, long = LightMotion.shred(still, tail.life, tail.width, 4, 1)
-		expect(long).toBe(0)
+		expect((select(7, LightMotion.streak(still, 1, 4, 1)))).toBe(0)
 	end)
 
 	it("follow and tilt: left behind by a run forwards, no farther than a full run", function()
@@ -281,6 +297,61 @@ describe("LightMotion", function()
 		end
 		for i = 2, 5 do
 			expect(tops[i] > tops[i - 1]).toBe(true)
+		end
+	end)
+end)
+
+-- Util/LightLook on Lune's own instances: it asks the engine only for ReplicatedStorage and the enums.
+local function lightLook(): any
+	local source = fs.readFile("src/shared/Util/LightLook.luau")
+	local known: { [string]: any } = {
+		["../Data/CosmeticLights"] = CosmeticLights,
+		["../Data/VfxTextures"] = VfxTextures,
+		["../Logic/LightMotion"] = LightMotion,
+	}
+	return luau.load(source, {
+		debugName = "LightLook",
+		environment = {
+			game = {
+				GetService = function(): any
+					return nil
+				end,
+			},
+			require = function(path: string): any
+				return known[path] or {}
+			end,
+			typeof = typeof,
+			Instance = roblox.Instance,
+			Vector3 = roblox.Vector3,
+			UDim2 = roblox.UDim2,
+		},
+	})()
+end
+
+describe("LightLook: the light in the flame of a piece", function()
+	it("sits at the flame's place under the hook and flares with the beat like one on the piece", function()
+		local LightLook = lightLook()
+		local light = CosmeticLights.get("light_latarnia") :: any
+		local lamp = light.light
+		local flame = light.pieces[lamp.on].flame
+		expect(flame).toEqual({ 0, -0.59, 0 })
+		expect(light.layersOn).toBe(lamp.on) -- the sparks come from the same place
+		local centre = roblox.Instance.new("Part") :: any
+		local source = LightLook.source(centre, flame)
+		expect(source.ClassName).toBe("Attachment")
+		expect(near(source.Position.Y, -0.59, 1e-5) and source.Position.X == 0 and source.Position.Z == 0).toBe(true)
+		LightLook.source(centre, flame) -- the sparks' turn: the same attachment
+		expect(#centre:GetChildren()).toBe(1)
+		expect(LightLook.source(centre, nil) == centre).toBe(true)
+		local here, there = roblox.Instance.new("PointLight") :: any, roblox.Instance.new("PointLight") :: any
+		here.Parent, there.Parent = centre, source
+		for _, item in { here, there } do
+			item:SetAttribute("GlowBright", lamp.brightness)
+		end
+		for _, amount in { 0, 1, -0.6 } do
+			LightLook.glow(centre, amount)
+			local want = lamp.brightness * (1 + 0.5 * amount)
+			expect(near(there.Brightness, want, 1e-5) and near(here.Brightness, want, 1e-5)).toBe(true)
 		end
 	end)
 end)

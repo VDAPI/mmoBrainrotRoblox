@@ -176,36 +176,21 @@ function LightMotion.at(
 	return x, y, z, pitch, yaw, roll
 end
 
--- The ribbon of a piece where none can be drawn (the preview): shred `k` of SHREDS along the way the piece has just come,
--- the older the thinner and the farther off the line, so the end is torn. Its centre, the direction it lies in, its
--- length and thickness in studs and its transparency; the length shrinks to 0 while the piece stands.
-LightMotion.SHREDS = 7
-function LightMotion.shred(
+-- The ribbon number `k` of a piece where none can be drawn (the preview): one long square from the piece back to where it
+-- was a moment ago, turned to the camera by the caller. The first is the shorter one, so the two part like a torn end
+-- on a bent way. Its new end, its old end and how much of it shows (0..1: nothing while the piece stands).
+LightMotion.STREAK = table.freeze({ 0.6, 0.95 }) -- the share of the ribbon's life each reaches back
+LightMotion.STREAK_FULL = 0.6 -- studs of length from which a streak shows wholly
+function LightMotion.streak(
 	motion: Motion,
 	life: number,
-	width: number,
 	t: number,
 	k: number
-): (number, number, number, number, number, number, number, number, number)
-	local u = k / (LightMotion.SHREDS + 1)
-	local half = 0.62 / (LightMotion.SHREDS + 1)
-	local ax, ay, az = LightMotion.at(motion, t - life * (u - half))
-	local bx, by, bz = LightMotion.at(motion, t - life * (u + half))
-	local dx, dy, dz = ax - bx, ay - by, az - bz
-	local long = math.sqrt(dx * dx + dy * dy + dz * dz)
-	local even = k % 2 == 0
-	local side = (if even then -1 else 1) * width * (0.12 + 0.4 * u) * math.min(1, long / 0.05)
-	local wave = 1 + 0.35 * math.sin(t * 5 + k * 2.1)
-	local scale = if long > 1e-4 then 1 / long else 0
-	return (ax + bx) / 2,
-		(ay + by) / 2 + side * wave,
-		(az + bz) / 2,
-		dx * scale,
-		if long > 1e-4 then dy * scale else 1,
-		dz * scale,
-		long * (if even then 1.5 else 1.15),
-		width * (1 - u) ^ 0.8 * (if even then 0.32 else 0.6),
-		0.3 + 0.6 * u
+): (number, number, number, number, number, number, number)
+	local ax, ay, az = LightMotion.at(motion, t)
+	local bx, by, bz = LightMotion.at(motion, t - life * (LightMotion.STREAK[k] or 1))
+	local long = math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2)
+	return ax, ay, az, bx, by, bz, smooth(long / LightMotion.STREAK_FULL)
 end
 
 return table.freeze(LightMotion)
