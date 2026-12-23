@@ -19,6 +19,8 @@
 -- turns it (degrees per second, either way); `squash` stretches it along its motion (negative: longer).
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
+local RibbonMotion = require("../Logic/RibbonMotion")
+
 local CosmeticStyles = {}
 
 export type Layer = {
@@ -60,6 +62,8 @@ export type Style = {
 	light: { brightness: number, range: number, color: number }?,
 	glow: Glow?,
 	run: boolean?, -- only while the character runs (trails)
+	-- bands that crawl round the feet (auras; Logic/RibbonMotion, drawn by Util/RibbonLook and Vfx/PreviewRibbons)
+	ribbons: RibbonMotion.Ribbons?,
 }
 
 -- Heights over the root's centre (an R15 figure: the soles 3 studs under it, the head's top about 2.4 over it).
@@ -106,6 +110,7 @@ local function style(t: { [string]: any }): Style
 		light = if t.light then table.freeze(t.light) else nil,
 		glow = if t.glow then table.freeze(t.glow) else nil,
 		run = t.run,
+		ribbons = if t.ribbons then table.freeze(t.ribbons) else nil,
 	}) :: Style
 end
 
@@ -197,50 +202,63 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1.2, range = 9, color = 1 },
 	}),
-	-- dark smoke rising round the body, a slow violet swirl and violet sparks
+	-- three ribbons of dark smoke, torn at their ends, crawling over the ground and winding up to the knees, violet only
+	-- in their broken outer rims; every four seconds they snap shut and slowly let go. A dark pool under the feet, few
+	-- wisps off the ribbons, nothing over the knees
 	aura_shadow = style({
+		ribbons = {
+			list = {
+				{ from = 90, turn = 285, outer = 3.1, knee = 1.55 },
+				{ from = 210, turn = 285, outer = 3.25, knee = 1.4 },
+				{ from = 330, turn = 285, outer = 3, knee = 1.25 },
+			},
+			inner = 2.15,
+			shut = 0.7,
+			low = 0.6,
+			flat = 0.92,
+			width = 0.62,
+			rim = { 0.6, 1 },
+			wave = 0.3,
+			creep = 90,
+			every = 4,
+			close = 0.4,
+			hold = 0.4,
+			open = 2,
+			drag = 1.4,
+			core = 2,
+			edge = 1,
+		},
 		layers = {
 			{
-				at = "shell",
-				ring = 1.2,
-				span = { -2.8, 1 },
-				texture = "dust",
-				rate = 16,
-				life = { 1.4, 2.2 },
-				speed = 0.2,
-				size = { 1.4, 2.6 },
-				alpha = { 0.35, 1 },
+				at = "feet",
+				flat = true,
+				texture = "glow",
+				rate = 0.6,
+				life = { 2.6, 2.6 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 3.8, 4.2 },
+				alpha = { 0.1, 1 },
 				light = 0,
-				rise = 0.9,
+				locked = true,
 				color = 2,
 			},
 			{
-				at = "core",
-				texture = "swirl",
-				rate = 2.5,
-				life = { 1.6, 2.2 },
-				speed = 0.05,
-				size = { 3, 4.5 },
-				alpha = { 0.55, 1 },
-				light = 0.6,
-				spin = 90,
-				locked = true,
-				color = 1,
-			},
-			{
 				at = "shell",
-				ring = 1.4,
-				span = { -2.6, 1.6 },
-				texture = "spark",
-				rate = 8,
-				life = { 0.8, 1.2 },
-				speed = 0.3,
-				size = { 0.3, 0 },
-				rise = 1.5,
-				color = 1,
+				ring = 1.3,
+				span = { -2.9, -2 },
+				texture = "dust",
+				rate = 9,
+				life = { 0.8, 1.3 },
+				speed = 0.15,
+				size = { 0.7, 0.25 },
+				alpha = { 0, 0.9 },
+				light = 0,
+				rise = 0.7,
+				color = 2,
 			},
 		} :: { any },
-		light = { brightness = 0.8, range = 8, color = 1 },
 	}),
 	-- flames licking up from the ground and embers flying high
 	aura_ember = style({

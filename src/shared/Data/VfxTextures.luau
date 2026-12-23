@@ -359,6 +359,26 @@ local list: { [string]: Texture } = {
 		emission = 0,
 		stand = "leaf",
 	}),
+	-- 2026-12-23 the shadow ribbons (Util/RibbonLook): half a ribbon, whole at U = 0 and torn to strands towards U = 1;
+	-- its dark smoke, and its broken outer rim with the paler wisps. Wait for their upload, the soft band in their place
+	shadowBody = t({
+		id = "",
+		file = "shadow_body.png",
+		w = 512,
+		h = 128,
+		kind = "trail",
+		emission = 0,
+		stand = "trailSoft",
+	}),
+	shadowRim = t({
+		id = "",
+		file = "shadow_rim.png",
+		w = 512,
+		h = 128,
+		kind = "trail",
+		emission = 0,
+		stand = "trailSoft",
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -401,6 +421,8 @@ local ORDER = {
 	"leafOne",
 	"flame",
 	"laurel",
+	"shadowBody",
+	"shadowRim",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

@@ -1056,6 +1056,93 @@ def draw_laurel(key, w, h):
     return supersample(body, w, h)
 
 
+# 2026-12-23: the shadow ribbons (Data/CosmeticStyles `ribbons`): half a ribbon, whole at U = 0 (its middle, where the
+# other half is laid the other way round) and torn to strands towards U = 1 (its end); +V = the side away from the feet.
+SHADOW_STRANDS = (  # its middle at U = 0 and at its end, half its width, how far it goes, how dense
+    (0.66, 0.80, 0.17, 0.99, 1.0),
+    (0.50, 0.52, 0.19, 0.84, 1.0),
+    (0.35, 0.24, 0.15, 0.95, 0.9),
+    (0.57, 0.67, 0.12, 0.94, 0.85),
+)
+
+
+def stretched(noise, times):
+    """The noise drawn out along U `times` over, without its steps."""
+
+    def at(x, y):
+        x = x / times
+        near, part = math.floor(x), x - math.floor(x)
+        low, high = math.floor(y), y - math.floor(y)
+        a, b = (noise(near, low + i) * (1 - part) + noise(near + 1, low + i) * part for i in (0, 1))
+        return a + (b - a) * high
+
+    return at
+
+
+def shadow_strands(w, h):
+    rng = rng_for("shadowBody")  # one shape under both textures
+    streak = stretched(noise_sampler(value_noise(rng, w, h, 24, 3), w, h), 4.5)
+    fine = stretched(noise_sampler(value_noise(rng, w, h, 40, 2), w, h), 3)
+
+    def strands(x, y):
+        """Every strand here: (how deep inside it, its half width, its density)."""
+        u, v = x / w, y / h
+        out = []
+        for i, (c0, c1, half, reach, dense) in enumerate(SHADOW_STRANDS):
+            if u >= reach:
+                continue
+            s = u / reach
+            c = c0 + (c1 - c0) * smoothstep(0.15, 1.1, u) + 0.022 * math.sin(5.5 * u + 2.1 * i) * smoothstep(0, 0.4, u)
+            wide = half * (1 - s**2.4) ** 0.8
+            ragged = (fine(x + 110 * i, y * 0.6) - 0.5) * 0.1 * smoothstep(0.05, 0.5, u) * min(1, wide / 0.05)
+            out.append((wide + ragged - abs(v - c), wide, dense, v - c, s))
+        return out
+
+    return streak, strands
+
+
+def draw_shadow_body(key, w, h):
+    streak, strands = shadow_strands(w, h)
+
+    def fn(x, y):
+        a = 0.0
+        n = streak(x, y)
+        for deep, wide, dense, side, s in strands(x, y):
+            soft = 0.035 if side > 0 else 0.1  # the side at the legs melts away
+            edge = smoothstep(0, min(soft, 0.9 * wide + 1e-4), deep)
+            a = max(a, edge * dense * (1 - 0.6 * s**2.2) * (0.76 + 0.46 * n))
+        return min(a, 0.93)
+
+    return multiply(blur(field(w, h, fn), 0.7), edge_window(w, h, 0, 0.03))
+
+
+def draw_shadow_rim(key, w, h):
+    _streak, strands = shadow_strands(w, h)
+    rng = rng_for(key)
+    along = noise_sampler(value_noise(rng, w, h, 14, 2), w, h)
+    smoke = stretched(noise_sampler(value_noise(rng, w, h, 40, 2), w, h), 6)
+
+    def fn(x, y):
+        a = 0.0
+        n = smoke(x, y + 5 * math.sin(x / w * 7))
+        for i, (deep, wide, _dense, side, s) in enumerate(strands(x, y)):
+            here, gap = along(x * 1.3, 11 + 40 * i), along(x + 200, 23 + 40 * i)
+            whole = smoothstep(0.32, 0.55, gap)  # broken where it is low
+            inside = smoothstep(0, 0.05, deep)
+            # a paler smoke through the dark: the third tone
+            a = max(a, 0.34 * inside * smoothstep(0.55, 0.75, n) * (1 - 0.8 * s))
+            power = (1.0, 0, 0, 0.3)[i] if side > 0 else (0, 0, 0.2, 0)[i]
+            if power == 0 or deep < -0.03:
+                continue
+            thick = (0.04 + 0.13 * here**1.5) * (1 - 0.5 * s)
+            line = smoothstep(-0.012, 0.008, deep) * (1 - smoothstep(0.1 * thick, thick, deep)) ** 1.4
+            glow = 0.3 * math.exp(-((deep / 0.03) ** 2))
+            a = max(a, power * whole * (1 - 0.55 * s**2) * max(line, glow))
+        return a
+
+    return multiply(blur(field(w, h, fn), 0.6), edge_window(w, h, 0, 0.03))
+
+
 TEXTURES = [
     ("glow", "glow.png", 256, 256, "particle", None, None, False, draw_glow),
     ("spark", "spark.png", 128, 128, "particle", None, None, False, draw_spark),
@@ -1097,6 +1184,8 @@ TEXTURES = [
     ("leafOne", "leaf_one.png", 256, 256, "particle", None, None, False, draw_leaf_one),
     ("flame", "flame.png", 256, 256, "particle", None, None, False, draw_flame),
     ("laurel", "laurel.png", 256, 256, "particle", None, None, False, draw_laurel),
+    ("shadowBody", "shadow_body.png", 512, 128, "trail", None, None, False, draw_shadow_body),
+    ("shadowRim", "shadow_rim.png", 512, 128, "trail", None, None, False, draw_shadow_rim),
 ]
 
 
