@@ -369,7 +369,7 @@ TownTerrain.blockTop = if #PASSES > 0
 -- Logic/TownGen/Props plaza builds it to these sizes)
 local PLAZA_SIZE: { [string]: { number } } = {
 	planter = { 4, 4 },
-	bench = { 5, 1.6 },
+	bench = { 6.8, 3.2 },
 	Cart = { 10.5, 4.4 },
 	Barrels = { 6, 4.4 },
 	Crates = { 5.7, 3.5 },

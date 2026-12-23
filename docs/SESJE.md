@@ -18344,3 +18344,9 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `CEMETERY`, `CEMETERY_LAID`, `CEMETERY_PAVING`; `TownLamps` i `TownFurniture` omijają działkę.
 - Paczka `art/zespol/miasto/do_importu/` (15 GLB + `CO-WGRAC-miasto-R20.txt`). Testy: `towngen.spec` „Graveyard” (mur bez przerw,
   rozmieszczenie, kolizje w obrysie modeli, 5 studów wzdłuż ścieżek, wolna działka). Bez Studio.
+
+## 2026-12-23 miasto: stare rzeczy na ocenione modele
+- Nowe `Logic/TownGen/GardenKit` (dopasowanie do działki, linie żywopłotu). `Gardens.build` zwraca drugą wartość: osobne Buildy modeli
+  (`Fillers`, `Greens`, `Furniture`), `Gardens.all` dokłada je do listy. `Greens.hedgeRow`, `Furniture.draw`; `Props` (studnie, ławka
+  Rynku), `TownTerrain.PLAZA_SIZE.bench`. `city.luau` bez zmian. Zapas z brył w każdym slocie (niskie grządki: sama ziemia, jak dotąd).
+- Testy: nowy `gardenkit.spec`; `townaudit.spec`, `lotpads.spec` dopasowane. Bez Studio.

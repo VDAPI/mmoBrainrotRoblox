@@ -8468,3 +8468,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 miasto R20: 5 świateł (dwie latarnie bramy, krypta, mauzoleum, koniec alei urn); 17 latarni nagrobnych świeci samym
   Neonem i gaśnie za dnia. Bez importu stoją proste bryły bez poprzeczek; `common_gravestone_*`, `common_gravestele_01` i
   `common_gravewood_01` nie są już używane.
+- 2026-12-23 miasto, stare rzeczy na modele z oceną 100: 6 studni w murach, ławka Rynku, ławki ogrodów, kurniki, pranie, żywopłoty ogrodów
+  formalnych, część grządek (do 3 na ogród) i jabłoni (do 2 na sad). Model stoi tylko tam, gdzie mieści się cały 1,2 studa od granicy
+  działki, na równym gruncie, poza ulicami, latarniami i resztą ogrodu. Studnie farm i wsi zostają stare (`prop:well`).
+- Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
+- Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
+  rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.

@@ -4,6 +4,7 @@
 
 local Blueprint = require("./Blueprint")
 local Classes = require("../../Data/Classes")
+local Furniture = require("./Furniture")
 local Graveyard = require("./Graveyard")
 local Kit = require("../../Data/Kit")
 local KitSeat = require("../KitSeat")
@@ -374,7 +375,7 @@ local function fountain(city: any, ground: Ground): Build
 	return { name = "Fountain", bp = bp, at = { x = fx, y = y0, z = fz, rot = 0 }, tag = "fountain" }
 end
 
--- Draw well with a winch under a little shingle roof.
+-- Draw well with a winch under a little shingle roof (the farms' and the other maps'; the city's own is `well`).
 function Props.well(bp: BP, x: number, y: number, z: number, ry: number)
 	bp:push(x, y, z, 0, ry, 0)
 	-- W12: the whole well is one asset kit slot (Data/Kit "prop:well": the painted draw well)
@@ -396,7 +397,11 @@ end
 local function well(p: { number }, i: number, ground: Ground): Build
 	local bp = Blueprint.new(700 + i)
 	local y0 = KitSeat.seat(ground, p[1], p[2], KitSeat.WELL) -- 2026-11-01: on the drawn ground (Logic/KitSeat)
-	Props.well(bp, 0, 0, 0, bp.rng:float(0, 90))
+	-- 2026-12-23: the street furniture's well (the owner's rated model) on the client's detail level, its stone curb the
+	-- collision; without the model a winch and a shingle roof stand over the curb
+	bp:push(0, 0, 0, 0, bp.rng:float(0, 90), 0)
+	Furniture.draw(bp, "well", 0)
+	bp:pop()
 	return { name = "Well" .. i, bp = bp, at = { x = p[1], y = y0, z = p[2], rot = 0 }, tag = "well" }
 end
 
@@ -635,7 +640,7 @@ local function plazaPiece(p: any, i: number, ground: Ground): Build
 		bp:box(3.4, 0.3, 3.4, 0, 1.45, 0, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
 		Parts.tree(bp, 0, 1.4, 0, "oak", 0.55, "shell")
 	elseif kind == "bench" then
-		Parts.bench(bp, 0, 0, 0, 0, 5)
+		Furniture.draw(bp, "bench", 0) -- 2026-12-23: the street furniture's stone bench, facing local -Z
 	else
 		Props.marketProp(bp, kind, 0, 0, 0, 0, if kind == "Cart" then "shell" else "detail")
 	end

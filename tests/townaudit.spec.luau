@@ -1,12 +1,12 @@
 --!strict
 -- 2026-12-22 (R15): the fixes of the city's static audit that are pure logic: a garden fence's posts on the ground
 -- (Parts.fence `gy`), the formal garden's middle inside its plot and its benches only where they fit
--- (Fill.innerPoint, Gardens.benchFits), the ramp lanterns off the streets (TownLamps.rampLanternSpot), the models'
+-- (Fill.innerPoint, GardenKit.fits; its real benches: tests/gardenkit.spec), the ramp lanterns off the streets (TownLamps.rampLanternSpot), the models'
 -- light tags (Logic/TownModels.lightTag) and the outer wall's foot below the castle hill (TownTerrain.WALL_FOOT).
 
 local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
 local Fill = require("../src/shared/Logic/TownGen/Fill")
-local Gardens = require("../src/shared/Logic/TownGen/Gardens")
+local GardenKit = require("../src/shared/Logic/TownGen/GardenKit")
 local Parts = require("../src/shared/Logic/TownGen/Parts")
 local KitPick = require("../src/shared/Logic/KitPick")
 local KitSeat = require("../src/shared/Logic/KitSeat")
@@ -132,31 +132,12 @@ describe("City audit fixes (R15)", function()
 		expect(TownGeom.inPoly(poly, x, z)).toBe(true)
 		expect(TownGeom.edgeDist(poly, x, z) >= 3.5).toBe(true)
 		-- a bench across the inner corner or into a `clear` circle does not fit, one inside does
-		expect(Gardens.benchFits(poly, {}, 0, 0, 0, 4)).toBe(false)
-		expect(Gardens.benchFits(poly, {}, -8, -8, 0, 4)).toBe(true)
-		expect(Gardens.benchFits(poly, { { -8, -8, 3 } }, -8, -8, 0, 4)).toBe(false)
-		expect(Gardens.benchFits(poly, {}, -8, 6, 90, 4)).toBe(true)
-		expect(Gardens.benchFits(poly, {}, -10.5, 6, 0, 4)).toBe(false)
-	end)
-
-	it("keep every formal garden's benches and middle inside the garden", function()
-		local function ground(_x: number, _z: number): number
-			return 0
-		end
-		for _, g in Town.city.gardens do
-			if g.kind ~= "formal" then
-				continue
-			end
-			local b = Gardens.build(g, ground)
-			for _, slot in b.bp.kits do
-				if slot.key == "prop:bench" then
-					expect({ g.id, TownGeom.inPoly(g.poly, b.at.x + slot.p[1], b.at.z + slot.p[3]) }).toEqual({
-						g.id,
-						true,
-					})
-				end
-			end
-		end
+		local bench = { -2, 2, -0.6, 0.6 }
+		expect(GardenKit.fits(poly, {}, bench, 0, 0, 0, 1)).toBe(false)
+		expect(GardenKit.fits(poly, {}, bench, -8, -8, 0, 1)).toBe(true)
+		expect(GardenKit.fits(poly, { { -8, -8, 3 } }, bench, -8, -8, 0, 1)).toBe(false)
+		expect(GardenKit.fits(poly, {}, bench, -8, 6, 90, 1)).toBe(true)
+		expect(GardenKit.fits(poly, {}, bench, -10.5, 6, 0, 1)).toBe(false)
 	end)
 
 	it("keep every ramp lantern on a post of its ramp (miasto R19)", function()
