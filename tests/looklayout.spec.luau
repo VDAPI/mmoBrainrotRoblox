@@ -248,6 +248,17 @@ T.describe("LookLayout", function()
 		end
 	)
 
+	T.it("the switch and the buttons leave the figure most of its frame, a PC's all but the dais", function()
+		for _, case in cases() do
+			local window = LookLayout.window(case.area, case.opts)
+			local cover = LookLayout.cover(window)
+			T.expect({ case.name, cover.top + cover.bottom < 0.55 }).toEqual({ case.name, true })
+			if not case.opts.compact then
+				T.expect({ case.name, cover.top }).toEqual({ case.name, 0 })
+			end
+		end
+	end)
+
 	T.it("every field of the look has its tab", function()
 		for _, field in CharacterLook.FIELDS do
 			local tab = LookLayout.tabOf(field.key)

@@ -164,6 +164,18 @@ function LookLayout.window(area: Size, opts: Options): Window
 	}
 end
 
+-- The parts of the preview's height that the clothes switch (a phone's) and the buttons stand over, for the camera
+-- (Logic/LookShots.view).
+function LookLayout.cover(window: Window): { top: number, bottom: number }
+	local preview = window.preview
+	local h = math.max(1, preview.bottom - preview.top)
+	local switch = window.switch
+	return {
+		top = if switch then math.clamp((switch.bottom - preview.top) / h, 0, 0.4) else 0,
+		bottom = math.clamp((preview.bottom - window.tools.top) / h, 0, 0.4),
+	}
+end
+
 -- The tabs: a picture and a name each. `words`: the names' widths; `art`: the pictures are loaded. Returns each tab's
 -- width and the padding at its ends, less than usual where five of them would not fit.
 LookLayout.TAB = table.freeze({ icon = 28, iconCompact = 22, space = 8, spaceCompact = 5, pad = 15, gap = 4 })

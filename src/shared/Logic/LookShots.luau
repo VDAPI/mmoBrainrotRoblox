@@ -21,6 +21,9 @@ export type Figure = {
 	scale: number, -- the head's scale (Logic/CharacterLook.bodyScales)
 }
 
+-- What stands over the frame: shares of its height (Logic/LookLayout.cover).
+export type Cover = { top: number, bottom: number }
+
 LookShots.TABS = table.freeze({ "face", "hair", "beard", "extras", "body" })
 LookShots.FOV = 40 -- degrees, vertical
 LookShots.TIME = 0.35 -- seconds from one shot to another
@@ -54,16 +57,30 @@ function LookShots.shown(distance: number): number
 end
 
 -- The height the camera looks at and its distance on `tab`, for this figure in a frame `aspect` (width over height).
--- A larger head takes the camera back with it; a figure taller than the shot does too.
-function LookShots.view(tab: string?, figure: Figure, aspect: number): (number, number)
+-- A larger head takes the camera back with it; a figure taller than the shot does too. What `cover` hides stays clear:
+-- of the head and its hair at the top, of a whole figure at both ends (a cut chest may go under the buttons).
+function LookShots.view(tab: string?, figure: Figure, aspect: number, cover: Cover?): (number, number)
 	local shot = LookShots.get(tab)
-	local narrow = math.max(1, LookShots.ASPECT / math.max(aspect, 0.1))
+	local above = if cover then cover.top else 0
 	if not shot.whole then
-		return figure.head - shot.drop * figure.scale, shot.distance * figure.scale * narrow
+		local narrow = math.max(1, LookShots.ASPECT / math.max(aspect, 0.1))
+		local shown = LookShots.shown(shot.distance) * figure.scale * narrow
+		local all = shown / (1 - above)
+		local top = figure.head - shot.drop * figure.scale + shown / 2
+		return top + above * all - all / 2, shot.distance * figure.scale * narrow / (1 - above)
 	end
-	local tall = figure.top - figure.ground + LookShots.FLOOR + LookShots.ROOM
-	local shown = math.max(LookShots.shown(shot.distance), tall)
-	return figure.ground - LookShots.FLOOR + shown / 2, shot.distance * shown / LookShots.shown(shot.distance)
+	local below = if cover then cover.bottom else 0
+	local tall = figure.top - figure.ground
+	local floor, room = LookShots.FLOOR, LookShots.ROOM
+	local shown = math.max(
+		LookShots.shown(shot.distance),
+		tall + floor + room,
+		(tall + room) / (1 - below),
+		(tall + floor) / (1 - above),
+		tall / (1 - above - below)
+	)
+	local ground = figure.ground - math.max(floor, below * shown)
+	return ground + shown / 2, shot.distance * shown / LookShots.shown(shot.distance)
 end
 
 -- How far along the way the camera is `seconds` after a change: 0 to 1, slow at both ends.

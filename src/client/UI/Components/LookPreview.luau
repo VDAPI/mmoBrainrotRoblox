@@ -368,7 +368,7 @@ local function LookPreview(scope: Scope, props: Props): Instance
 		Buttons = false,
 		Pinch = true,
 		Aim = function(): (Vector3, number)
-			local y, distance = LookShots.view(peek(shot), shown, aspect())
+			local y, distance = LookShots.view(peek(shot), shown, aspect(), LookLayout.cover(peek(props.Window)))
 			local share = LookShots.ease(os.clock() - movedAt)
 			if share < 1 then
 				y = from.y + (y - from.y) * share

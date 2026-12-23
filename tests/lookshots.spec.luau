@@ -61,6 +61,22 @@ T.describe("LookShots", function()
 		T.expect(same).toBe(LookShots.get("body").distance)
 	end)
 
+	T.it("keeps the hair and the soles clear of what stands over the frame (the phone's switch and buttons)", function()
+		local cover: LookShots.Cover = { top = 0.21, bottom = 0.21 }
+		for _, tab in LookShots.TABS do
+			local y, distance = LookShots.view(tab, STANDARD, 1, cover)
+			local shown = LookShots.shown(distance)
+			T.expect({ tab, STANDARD.top <= y + shown / 2 - cover.top * shown + 1e-6 }).toEqual({ tab, true })
+			if LookShots.get(tab).whole then
+				T.expect(STANDARD.ground >= y - shown / 2 + cover.bottom * shown - 1e-6).toBe(true)
+			end
+		end
+		-- the PC's buttons are lower than the dais: nothing changes
+		local y, distance = LookShots.view("body", STANDARD, 1)
+		local same, there = LookShots.view("body", STANDARD, 1, { top = 0, bottom = 0.09 })
+		T.expect({ same, there }).toEqual({ y, distance })
+	end)
+
 	T.it("eases for 0.35 s and turns the short way round", function()
 		T.expect(LookShots.ease(0)).toBe(0)
 		T.expect(LookShots.ease(LookShots.TIME)).toBe(1)
