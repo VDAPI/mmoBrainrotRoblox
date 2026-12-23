@@ -618,14 +618,71 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 						w = if i == 0 or i == posts then 1 else 0.6,
 					})
 				end
-				-- an invisible rail outside the ropes, a little past both ends
+				-- an invisible rail outside the ropes, a little past both ends (its own kind: a Blender bridge brings its
+				-- own rails and takes these away, Data/WorldModels `replaces`)
 				table.insert(out, {
-					kind = "barrier",
+					kind = "rail",
 					a = across(s0 - 2, side * (bh + 1.2), deckY(s0) + 4),
 					b = across(s1 + 2, side * (bh + 1.2), deckY(s1) + 4),
 					w = 1,
 					h = 14,
 				})
+			end
+			-- 2026-12-23: an invisible wall along both of the chasm's rims, from the rails to the pass's own walls: there
+			-- is no way back up from the stream
+			local r = shape.river
+			if r then
+				local rl = TerrainLayers.line(r.pts)
+				local reach = r.half + (r.below or 0) / 2.5 + 2 -- the wall's slope over the water, and a step back
+				local STEP = 6
+				for side = -1, 1, 2 do
+					local prev: { number }? = nil
+					for k = 0, math.ceil(rl.length / STEP) do
+						local rx, rz, rdx, rdz = TerrainLayers.pointAt(rl, math.min(k * STEP, rl.length))
+						local x, z = rx - rdz * reach * side, rz + rdx * reach * side
+						local d, s = near(x, z)
+						local p: { number }? = nil
+						if d <= halfAt(s) + shape.walls.gap + STEP then
+							p = { x, floorAt(s) + 4, z }
+						end
+						if p and prev then
+							local a, b = prev, p
+							-- cut at the bridge: from the rail outwards
+							local da, sa = near(a[1], a[3])
+							local db, sb = near(b[1], b[3])
+							local la, lb = da * sideOf(a[1], a[3], sa), db * sideOf(b[1], b[3], sb)
+							local edge = bh + 1.2
+							local function cut(from: number, to: number)
+								if to - from > 0.02 then
+									local function mix(i: number, t: number): number
+										return a[i] + (b[i] - a[i]) * t
+									end
+									table.insert(out, {
+										kind = "barrier",
+										a = { mix(1, from), mix(2, from), mix(3, from) },
+										b = { mix(1, to), mix(2, to), mix(3, to) },
+										w = 1,
+										h = 16,
+									})
+								end
+							end
+							-- where across the way (0..1 between the two points) the deck's edges lie
+							local span = lb - la
+							local t0 = if math.abs(span) < 1e-6 then 2 else (-edge - la) / span
+							local t1 = if math.abs(span) < 1e-6 then 2 else (edge - la) / span
+							if t0 > t1 then
+								t0, t1 = t1, t0
+							end
+							if t1 <= 0 or t0 >= 1 then
+								cut(0, 1)
+							else
+								cut(0, math.clamp(t0, 0, 1))
+								cut(math.clamp(t1, 0, 1), 1)
+							end
+						end
+						prev = p
+					end
+				end
 			end
 			-- a stone pier under each end, standing out of the chasm's wall below its lip
 			for _, sp in { s0 + 10, s1 - 10 } do
