@@ -49,9 +49,15 @@ local active = WorldModels.active(true)
 local function prepared(mapId: string?, role: string?, clearing: boolean?): number
 	local n = 0
 	for _, p in WorldModelsData.placements do
-		local counts = not clearing or (p.clear ~= nil and p.land == nil)
-		if PREPARED[p.id] and counts and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
-			n += 1
+		-- 2026-12-23: a crooked place (the Crows' Field) has several clearings
+		local counts = if not clearing
+			then 1
+			elseif p.land then 0
+			elseif p.clears then #p.clears
+			elseif p.clear then 1
+			else 0
+		if PREPARED[p.id] and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
+			n += counts
 		end
 	end
 	return n
@@ -364,7 +370,14 @@ describe("World models: placements", function()
 				own[name] = true
 			end
 			local sites = (data.sites or {}) :: { [string]: any }
+			-- 2026-12-23: the circles round a place's own solid things (the Crows' Field's `keep`)
+			local ownKeep = WorldModels.keepOff(p.id)
 			local function ownCircle(c: any): boolean
+				for _, k in ownKeep do
+					if math.abs(k.x - c.x) < 0.01 and math.abs(k.z - c.z) < 0.01 then
+						return true
+					end
+				end
 				-- R08: a camp's own circle over its walls (the orcs' camp: its middle); R12: a landmark's too (the misty
 				-- crossroads' bowl round its totem)
 				if math.abs(c.x - (entry.place.x - ox)) < 1 and math.abs(c.z - (entry.place.z - oz)) < 1 then

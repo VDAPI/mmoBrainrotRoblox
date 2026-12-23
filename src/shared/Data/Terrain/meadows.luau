@@ -18,7 +18,8 @@ export type Flat = { x: number, z: number, r: number, blend: number, y: number? 
 -- Ramp point: { x, z, y? } (y = nil: the ground height there before the ramp).
 export type Ramp = { w: number, pts: { { number } } }
 export type Theme = { rect: { number }, theme: string }
-export type Patch = { x: number, z: number, r: number, material: string }
+-- A painted circle, or with `x2`, `z2` a band `r` either side of the line from (x, z) to (x2, z2) with round ends.
+export type Patch = { x: number, z: number, r: number, material: string, x2: number?, z2: number? }
 export type Crossing = { x: number, z: number, kind: "stone" | "wood" | "ford" }
 -- Quarry profile breakpoint: normalised radius e and terrace height y (nil = the ground around the pit).
 export type Level = { e: number, y: number? }
@@ -467,5 +468,43 @@ return table.freeze({
 		{ x = -693, z = -195, r = 13, material = "Ground" },
 		{ x = sites.mill.x, z = sites.mill.z, r = 15, material = "Ground" },
 		{ x = sites.woodcutter.x, z = sites.woodcutter.z, r = 16, material = "Ground" },
+		-- the Crows' Field (Data/WorldModels crow_field: X = 6 + x, Z = -16 - y): bare soil under its fields, tracks and
+		-- trodden spots, mud under the ditches and the flooded field, so no terrain grass grows through the model's soil
+		{ x = -94, z = 48, x2 = -54, z2 = 50, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -54, z = 50, x2 = -34, z2 = 47, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -34, z = 47, x2 = -20, z2 = 38, r = 3.5, material = "Mud" }, -- ditch
+		{ x = 89, z = 12, x2 = 90, z2 = -6, r = 3.5, material = "Mud" }, -- ditch
+		{ x = 90, z = -6, x2 = 93, z2 = -44, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -48, z = -99, x2 = 2, z2 = -102, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -77, z = 26, x2 = -41, z2 = 22, r = 26.2, material = "Ground" }, -- zboze_a
+		{ x = -23, z = -83, x2 = 3, z2 = -73, r = 22.8, material = "Ground" }, -- zboze_b
+		{ x = 38, z = 34, x2 = 74, z2 = 24, r = 34.2, material = "Ground" }, -- pole_c
+		{ x = 113, z = -8, x2 = 115, z2 = -32, r = 26.2, material = "Mud" }, -- pole_d
+		{ x = -82, z = -55, x2 = -74, z2 = -61, r = 25.1, material = "Ground" }, -- pole_e
+		{ x = -52, z = -111, x2 = -4, z2 = -119, r = 14.8, material = "Ground" }, -- zboze_f
+		{ x = 98, z = -90, x2 = 118, z2 = -102, r = 21.7, material = "Ground" }, -- zboze_g
+		{ x = -60, z = 71, x2 = -20, z2 = 81, r = 18.2, material = "Ground" }, -- zboze_h
+		{ x = -128, z = 4, x2 = -124, z2 = -40, r = 14.8, material = "Ground" }, -- pole_i
+		{ x = 35, z = 83, x2 = 73, z2 = 79, r = 13.7, material = "Ground" }, -- zboze_j
+		{ x = -125, z = -75, x2 = -119, z2 = -81, r = 14.8, material = "Ground" }, -- pole_k
+		{ x = 60, z = -6, x2 = 66, z2 = -22, r = 11.4, material = "Ground" }, -- zboze_l
+		{ x = 17, z = -96, x2 = 47, z2 = -100, r = 12.5, material = "Ground" }, -- zboze_m
+		{ x = -24, z = -20, r = 23, material = "Ground" },
+		{ x = -60, z = -93, r = 12, material = "Ground" },
+		{ x = 84, z = -63, r = 14, material = "Ground" },
+		{ x = -74, z = 64, r = 11, material = "Ground" },
+		{ x = -28, z = -20, x2 = -78, z2 = -16, r = 6, material = "Ground" }, -- track
+		{ x = -78, z = -16, x2 = -94, z2 = -15, r = 6, material = "Ground" }, -- track
+		{ x = -16, z = -4, x2 = -4, z2 = 22, r = 4.5, material = "Ground" }, -- track
+		{ x = -4, z = 22, x2 = 6, z2 = 40, r = 4.5, material = "Ground" }, -- track
+		{ x = 6, z = 40, x2 = 9, z2 = 54, r = 4.5, material = "Ground" }, -- track
+		{ x = -3, z = 21, x2 = 20, z2 = 26, r = 4.5, material = "Ground" }, -- track
+		{ x = 20, z = 26, x2 = 58, z2 = 30, r = 4.5, material = "Ground" }, -- track
+		{ x = 58, z = 30, x2 = 86, z2 = 35, r = 4.5, material = "Ground" }, -- track
+		{ x = 60, z = 19, x2 = 74, z2 = 6, r = 4.2, material = "Ground" }, -- track
+		{ x = 74, z = 6, x2 = 81, z2 = -12, r = 4.2, material = "Ground" }, -- track
+		{ x = 81, z = -12, x2 = 84, z2 = -60, r = 4.2, material = "Ground" }, -- track
+		{ x = -34, z = -38, x2 = -44, z2 = -58, r = 4.2, material = "Ground" }, -- track
+		{ x = -44, z = -58, x2 = -60, z2 = -92, r = 4.2, material = "Ground" }, -- track
 	} :: { Patch },
 })

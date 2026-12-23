@@ -247,6 +247,17 @@ function WorldModels.scaledPlacement(p: Placement): Placement
 		out.holes = holes
 	end
 	out.clear, out.walk, out.deck = opt(p.clear, s), opt(p.walk, s), opt(p.deck, s)
+	local function circles(list: { { number } }?): { { number } }?
+		if not list then
+			return nil
+		end
+		local scaled = {}
+		for i, c in list do
+			scaled[i] = times(c, s)
+		end
+		return scaled
+	end
+	out.clears, out.keep = circles(p.clears), circles(p.keep)
 	if p.way then
 		local way = table.clone(p.way)
 		way.anchor = if way.anchor then times(way.anchor, s) else nil
@@ -694,6 +705,38 @@ end
 -- R09: the clearings { x, z, r } (map-relative) of the monster camps (role "camp") standing on `mapId`'s square:
 -- the generators' own homes of the hunting grounds (Logic/FrostpeakGen/Homes) keep off them.
 local campClearCache: { [string]: { { number } } } = {}
+
+-- The clearings of one placement, map-relative: the circle `clear` round its origin, or its `clears`.
+local function clearingsOf(p: Placement, place: Place, offset: { x: number, z: number }): { { number } }
+	if p.clears then
+		local out = {}
+		for _, c in p.clears do
+			local x, z = ModelFrame.point(place, c[1], c[2])
+			table.insert(out, { x - offset.x, z - offset.z, c[3] })
+		end
+		return out
+	end
+	return if p.clear then { { place.x - offset.x, place.z - offset.z, p.clear } } else {}
+end
+
+-- 2026-12-23: the circles { x, z, r } (map-relative) round the solid things of the placement `id` (its `keep`), for its
+-- map's `avoid` list (Data/Areas).
+function WorldModels.keepOff(id: string): { { x: number, z: number, r: number } }
+	local out = {}
+	for _, data: Placement in WorldModelsData.placements :: any do
+		local place = if data.id == id then WorldModels.resolve(data, true) else nil
+		local offset = WorldLayout.offset(data.map)
+		if place and offset then
+			local circles: { { number } } = WorldModels.scaledPlacement(data).keep or {}
+			for _, c in circles do
+				local x, z = ModelFrame.point(place, c[1], c[2])
+				table.insert(out, { x = x - offset.x, z = z - offset.z, r = c[3] })
+			end
+		end
+	end
+	return out
+end
+
 function WorldModels.campClearings(mapId: string): { { number } }
 	local cached = campClearCache[mapId]
 	if cached then
@@ -703,8 +746,10 @@ function WorldModels.campClearings(mapId: string): { { number } }
 	local offset = WorldLayout.offset(mapId)
 	for _, entry in WorldModels.active() do
 		local p = entry.placement
-		if offset and p.role == "camp" and p.map == mapId and p.clear and not p.land then
-			table.insert(keep, { entry.place.x - offset.x, entry.place.z - offset.z, p.clear })
+		if offset and p.role == "camp" and p.map == mapId and not p.land then
+			for _, c in clearingsOf(p, entry.place, offset) do
+				table.insert(keep, c)
+			end
 		end
 	end
 	campClearCache[mapId] = keep
@@ -820,10 +865,11 @@ function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 	end
 	for _, entry in WorldModels.active(on) do
 		local p = entry.placement
-		local r = p.clear
 		-- R06: a model on a land (the field watch) stands outside its map's square: the land's own generator
-		if r and p.map == mapId and not p.land then
-			table.insert(out, { entry.place.x - offset.x, entry.place.z - offset.z, r })
+		if p.map == mapId and not p.land then
+			for _, c in clearingsOf(p, entry.place, offset) do
+				table.insert(out, c)
+			end
 		end
 	end
 	return out

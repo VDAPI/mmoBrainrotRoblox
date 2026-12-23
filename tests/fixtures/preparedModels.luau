@@ -56,6 +56,11 @@ PREPARED.old_oakwood = {}
 PREPARED.rabbit_glade = {}
 -- (end polana-krolikow)
 
+-- krucze-pole (its plants are a file and a placement of their own)
+PREPARED.crow_field = { bad = { 0, -60 } }
+PREPARED.crow_field_grain = {}
+-- (end krucze-pole)
+
 -- prepared: klify-nietoperzy
 PREPARED.bat_cliffs = { replaces = false, rim = true, bad = { 40, 0 } } -- no generated camp stood there
 -- (end klify-nietoperzy)

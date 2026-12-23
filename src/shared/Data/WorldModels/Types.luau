@@ -116,6 +116,13 @@ export type Placement = {
 	holes: { Hole }?,
 	-- the generators keep trees, rocks and props this many studs from the origin (Logic/WorldModels.clearings)
 	clear: number?,
+	-- 2026-12-23: a place of a crooked shape (the Crows' Field): these circles { x, y, r } (Blender) instead of the one
+	-- round its origin (Logic/WorldModels.clearings)
+	clears: { { number } }?,
+	-- 2026-12-23: a place monsters roam through between its solid things: a circle { x, y, r } (Blender) round each of
+	-- them, 6 studs and more past its walls, where no group spawns and no pack walks (Data/Areas `avoid` takes them:
+	-- Logic/WorldModels.keepOff) instead of one circle over the whole place
+	keep: { { number } }?,
 	-- streamed to every player wherever they are (a backdrop seen from across the world; Roblox streaming radius 512)
 	persistent: boolean,
 	-- pass models: the half-width of the way's floor the collision keeps free (default: the way's `half`), or for a

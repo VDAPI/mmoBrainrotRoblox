@@ -20,6 +20,8 @@ zostają bez zmian. Powiększa kod, jedną liczbą.
 | --- | --- |
 | `scale = 1.7` | powiększa siatkę, kolizję, drabiny, światła (zasięg do 60), relief, próbki gruntu, pady, dziury, `clear`, bramę, pokład, łowiska, obóz i części zestawu |
 | `fill = { … }` | dodatkowa niewidzialna kolizja w studach sztuki, wpisy jak w `Geo.collide`: rampa przed za wysokim stopniem, skrzynia w dole bez wyjścia |
+| `clears = { { x, y, r }, … }` | kilka kół bez drzew i dekoracji zamiast jednego `clear`, dla miejsca o nieregularnym kształcie (Krucze Pole) |
+| `keep = { { x, y, r }, … }` | koła wokół litych rzeczy, które omijają stada: `WorldModels.keepOff(id)` w `avoid` obszaru; reszta miejsca zostaje łowiskiem |
 | `camp.elite = { x, y, r, variant, kind? }` | wolne koło elity, w studach sztuki |
 
 `variant = "elite"`: jedna Elita więcej (`<id>_elite`). Gatunek obozu albo `kind`, poziom z góry przedziału obszaru,

@@ -813,6 +813,10 @@ def load(spec):
         if any(ob.name.startswith(d) for d in spec.get('drop', [])):
             bpy.data.objects.remove(ob)
             continue
+        # `keep`: only the meshes whose names start so (the Crows' Field's plants)
+        if spec.get('keep') and not any(ob.name.startswith(k) for k in spec['keep']):
+            bpy.data.objects.remove(ob)
+            continue
         # one art file split into two Import 3D files (Port Mgieł: the harbour, the town): only these meshes (by
         # their exact names, each with its "_swiatlo" lights)
         only = spec.get('only')
@@ -1459,6 +1463,8 @@ def build_camp(name, spec):
     objs = load(spec)
     if spec.get('cut'):
         objs = keep_only(cut(objs, spec['cut']))
+    if spec.get('edit'):
+        spec['edit'](objs)  # a thing of the art moved (never its own file)
     collide = list(spec.get('collide', []))
     for opts in spec.get('stakes', []):
         collide += stake_walls(objs, opts)
@@ -1826,7 +1832,9 @@ def art_namespace(rel, extra=()):
     ns = {'__name__': 'r09_art', '__file__': path}
     saved = sys.argv
     sys.argv = [path, '--no-render'] + list(extra)
-    exec(compile(src[:-len('main()')], path, 'exec'), ns)
+    src = src[:-len('main()')].rstrip()
+    guard = "if __name__ == '__main__':"
+    exec(compile(src[:-len(guard)] if src.endswith(guard) else src, path, 'exec'), ns)
     sys.argv = saved
     return ns
 
@@ -6556,6 +6564,151 @@ PREPARED['world_crystal_heart_01'] = {
     'collide_fn': crystal_heart_collision,
 }
 # (end krysztaly-jeziora)
+
+# prepared: krucze-pole
+# Szepczące Łąki, the Crows' Field (meadows_crowfield, 8-12), v02: not a set but a landscape of ~280 x 225 laid over the
+# map's own ground (Data/WorldModels crow_field: rot 180, a fixed base, no pads): thirteen ragged fields, cart tracks,
+# ditches, the dead oak on its rock with the ramp up to it, the leaning tower's stump, the fallen barn, scarecrows,
+# haystacks, dead trees. Two Import 3D files under the 32 000 budget, both at the same origin: the ground with everything
+# that stands on it, and the plants (stalks, stubble, weeds, dry grass: no collision, no shadow, both sides drawn by
+# tools/studio/sort_imports.luau). No crows in it (owner 2026-11-01).
+CROW_MATS = {'belka': 'WoodPlanks', 'bloto': 'Mud', 'chwast': 'Grass', 'chwast2': 'Grass', 'darn': 'Grass', 'darn2': 'Grass',
+             'deska': 'WoodPlanks', 'deska2': 'WoodPlanks', 'drzazga': 'Wood', 'dziupla': 'Wood', 'gleba': 'Ground',
+             'gleba2': 'Ground', 'gleba3': 'Ground', 'gont': 'RoofShingles', 'gont2': 'RoofShingles', 'kapelusz': 'Fabric',
+             'kapelusz2': 'Fabric', 'klejnot': 'Glass', 'klejnot2': 'Glass', 'klos': 'Grass', 'kora3': 'Wood',
+             'mur': 'Slate', 'mur2': 'Slate', 'mur3': 'Slate', 'obrzeze': 'Grass', 'oset': 'Grass', 'p_granat': 'Fabric',
+             'p_latka': 'Fabric', 'p_latka2': 'Fabric', 'p_mech': 'Fabric', 'p_rdza': 'Fabric', 'p_szary': 'Fabric',
+             'p_wino': 'Fabric', 'patyk': 'Wood', 'patyk2': 'Wood', 'patyk3': 'Wood', 'podloze': 'Ground',
+             'podloze2': 'Ground', 'sciern': 'Grass', 'skraj': 'Grass', 'sloma': 'Grass', 'strzecha': 'Grass',
+             'strzecha2': 'Grass', 'strzecha3': 'Grass', 'szew': 'Fabric', 'trzcina': 'Grass', 'woda': 'SmoothPlastic',
+             'zboze': 'Grass', 'zboze2': 'Grass', 'zdzblo': 'Grass', 'ziemia2': 'Ground', 'ziemia3': 'Ground',
+             'zwiedle': 'Grass', 'zywoplot': 'Grass', 'zywoplot2': 'Grass', 'zywoplot3': 'Grass'}
+CROW_PLANTS = ['krucze_zboze_', 'krucze_pole_', 'krucze_trawy_']
+# the art's dead tree 1 and field stone 4 stand in the middle of road 2 (map (-98, -40) and (-102, -30)): the tree 11 studs
+# east, by the weeds' edge, the stone 10 west, before the fence. (mesh, point, move, how far its parts reach)
+CROW_MOVES = [('krucze_drzewa', (-104.0, 24.0), (11.0, 0.0), 20.0), ('krucze_kamienie', (-108.0, 14.0), (-10.0, 0.0), 4.0)]
+
+
+def crow_moved(x, y):
+    """Where the thing the art stood at (x, y) stands."""
+    for _, at, by, _ in CROW_MOVES:
+        if at == (x, y):
+            return x + by[0], y + by[1]
+    return x, y
+
+
+def crow_move(objs):
+    """Moves them off the road, each with its foot on the ground of its new place."""
+    ns = art_namespace('krucze-pole/build_v02.py')
+    for name, (x, y), (dx, dy), reach in CROW_MOVES:
+        up = ns['H'](x + dx, y + dy) - ns['H'](x, y)
+        for ob in objs:
+            if ob.name.startswith(name):
+                inv = ob.matrix_world.inverted()
+                for v in ob.data.vertices:
+                    p = ob.matrix_world @ v.co
+                    if math.hypot(p.x - x, p.y - y) < reach:
+                        v.co = inv @ (p + Vector((dx, dy, up)))
+
+
+def crow_collision(objs, spec):
+    """From the art's own layout (build_v02.py), every foot a stud in the ground of its place: the oak's rock with its ramp,
+    the trunk, the tower's wall and ledge (its doorway open), the barn as a solid heap, crags, haystacks, scarecrows,
+    trees, piers, lantern stones, field stones, the cart, the plough, the fences' standing spans. No collision: every
+    plant and soil, hedges, nests, sheaves, pumpkins, branches."""
+    from mathutils.bvhtree import BVHTree
+    ns = art_namespace('krucze-pole/build_v02.py')
+    H = ns['H']
+    n = 76
+    verts = [Vector((-150 + 4 * i, -150 + 4 * j, H(-150 + 4 * i, -150 + 4 * j))) for j in range(n) for i in range(n)]
+    land = [(BVHTree.FromPolygons(verts, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i)
+                                          for j in range(n - 1) for i in range(n - 1)]), (-150, 150, -150, 150), -9.0, 9.0)]
+
+    def post(x, y, r, h):
+        z = H(x, y)
+        return cyl((round(x, 2), round(y, 2)), round(r, 2), (round(z - 1.0, 1), round(z + h, 1)))
+    # the rock and its ramp: v01's, turned round the rock's middle
+    (tx, ty), turn = ns['TORC'], ns['TORR']
+    c, s = math.cos(turn), math.sin(turn)
+    base = min(H(tx + 22 * math.cos(i * 0.785), ty + 22 * math.sin(i * 0.785)) for i in range(8)) + 0.15
+    way = [(-14.4, 18.4, 0.2), (-10.0, 16.0, 1.3), (-5.5, 14.2, 2.6), (4.2, 13.7, 5.2), (12.2, 17.2, 7.9),
+           (16.9, 23.4, 10.5), (17.4, 30.0, 12.9), (14.9, 35.5, 14.1)]
+    way = [(round(tx + (x - 4) * c - (y - 31) * s, 2), round(ty + (x - 4) * s + (y - 31) * c, 2), round(z + base, 2))
+           for x, y, z in way]
+    print('CROW RAMP', way)
+    out = solid_boxes(objs, {'names': ['krucze_skala_dab'], 'step': 2.0, 'tol': 1.2, 'zmin': 1.2, 'foot': 6.0, 'ground': land,
+                             'paths': ((way, 2.3),)})
+    out += walk_path(way, 2.4)
+    out += solid_boxes(objs, {'names': ['krucze_dab_pien'], 'step': 2.0, 'tol': 2.5, 'zmin': 1.5, 'top': 40.0, 'ground': land,
+                              'paths': ((way, 2.3),)})
+    # the tower: v01's, scaled 0.92, turned 205 and tilted; its doorway (v01 at -15 degrees) 4 wide
+    ox, oy = ns['TOWER']
+    door = math.radians(205.0 - 15.0)
+
+    def open_door(x, y, lo, hi):
+        u, v = (x - ox) * math.cos(door) + (y - oy) * math.sin(door), (y - oy) * math.cos(door) - (x - ox) * math.sin(door)
+        return u > 3.0 and abs(v) < 2.6 and lo < 6.0
+    out += solid_boxes(objs, {'names': ['krucze_wieza_mur', 'krucze_wieza_polka'], 'step': 1.5, 'tol': 2.5, 'zmin': 1.2,
+                              'foot': 4.0, 'fuse': 5.0, 'ground': land, 'keep_out': open_door})
+    out += solid_boxes(objs, {'names': ['krucze_skalki'], 'step': 3.0, 'tol': 3.0, 'zmin': 1.5, 'ground': land, 'foot': 6.0})
+    # the barn: under its slid ridge a solid heap in slices along it, each three boxes high
+    bx, by = ns['BARN']
+    f, z = (bx, by, math.radians(200.0)), H(bx, by)
+    out.append(frame_box(f, (-16.6, -14.4), (-9.6, 9.6), (z - 1.0, z + 7.5)))
+    out.append(frame_box(f, (-16.6, -14.4), (-5.0, 5.0), (z - 1.0, z + 12.5)))
+    for k in range(6):
+        t = (k + 0.5) / 6.0
+        x0 = -14.4 + k * 5.2
+        ridge, eave, wide = 15.4 + (2.4 - 15.4) * t, max(0.8, 5.9 + (0.4 - 5.9) * 1.5 * t), 11.9 + 1.5 * t
+        for u in (0.9, 0.6, 0.28):
+            top = ridge + (eave - ridge) * u
+            if top > 1.0:
+                out.append(frame_box(f, (x0, x0 + 5.2), (-wide * u, wide * u), (z - 1.0, z + top)))
+    for x, y, r, h, slump in ns['HAY']:
+        out.append(post(x + slump * r * 0.4, y, r * 0.98, h * 0.72))
+    for x, y, _, size, *_rest in ns['SCARE']:
+        out.append(post(x, y, 0.45 * size, 4.6 * size))
+    for x, y, size, _ in ns['TREES']:
+        x, y = crow_moved(x, y)
+        out.append(post(x, y, 1.3 * size, 11.0 * size))
+    for x, y, r, h in ((-88, 8.4, 2.2, 8.0), (-90, -9.6, 2.1, 4.8), (87, -61.5, 1.6, 4.2), (-52, 26, 1.5, 4.0), (66, 40, 1.6, 4.2)):
+        out.append(post(x, y, r, h))
+    for x, y, size in ((-34, -66, 1.3), (22, -18, 1.1), (90, 34, 1.4), (-108, 14, 1.0), (-58, 24, 1.0), (72, -78, 1.2),
+                       (6, 84, 1.0)):
+        x, y = crow_moved(x, y)
+        out.append(post(x, y, 1.9 * size, 2.4 * size))
+    z = H(-12, -60)
+    out.append(frame_box((-12, -60, 0.9), (-4.9, 4.9), (-3.1, 3.1), (z - 1.0, z + 4.2)))
+    z = H(94, -14)
+    out.append(frame_box((94, -14, 1.2), (-6.0, 8.5), (-1.3, 1.3), (z - 1.0, z + 2.8)))
+    for points, gone, down in ns['FENCES']:
+        q = ns['resample'](points, 7.0)
+        for k, (a, b) in enumerate(zip(q, q[1:])):
+            if k not in gone and k not in down:
+                z = (H(*a) + H(*b)) / 2
+                out.append(seg_box(a, b, 0.4, (round(z - 1.2, 1), round(z + 3.6, 1))))
+    return out
+
+
+PREPARED['world_crow_field_01'] = {
+    'art': 'krucze-pole/v02.glb', 'source': 'swiat.krucze-pole v02', 'prefix': 'krucze',
+    'drop': ['world_crow_field_01__ref'] + CROW_PLANTS,
+    'edit': crow_move,
+    'mats': dict(R13_MATS, **CROW_MATS),
+    'shadowless': ['krucze_' + m for m in ('gleba', 'gleba2', 'gleba3', 'podloze', 'podloze2', 'obrzeze', 'skraj', 'bloto', 'woda',
+                                           'trzcina', 'pioro', 'pioro2', 'ogien')],
+    'lights': [light(p, 14, 1.2, '#FFA352') for p in ((-87.8, 8.1, 8.6), (-52.0, 26.0, 4.1), (66.0, 40.0, 3.6),
+                                                      (87.0, -61.5, 4.5), (-6.5, -90.0, 1.4), (3.3, -82.4, 18.2))],
+    'collide_fn': crow_collision,
+}
+PREPARED['world_crow_field_grain_01'] = {
+    'art': 'krucze-pole/v02.glb', 'source': 'swiat.krucze-pole v02', 'prefix': 'lany',
+    'keep': CROW_PLANTS,
+    'mats': dict(R13_MATS, **CROW_MATS),
+    'shadowless': ['lany_' + m for m in ('chwast', 'chwast2', 'darn2', 'klos', 'obrzeze', 'oset', 'sciern', 'zboze', 'zboze2',
+                                         'zdzblo', 'zwiedle')],
+}
+# (end krucze-pole)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:

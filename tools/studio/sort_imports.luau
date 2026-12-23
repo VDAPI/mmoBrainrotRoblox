@@ -56,6 +56,13 @@ local ROUTES: { { prefix: string, folder: string } } = {
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
 local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fern_01 = true }
 
+-- World models with single blades and leaves (Data/WorldModels): their meshes drawn from both sides, by the start of the
+-- mesh's name (2026-12-23: the Crows' Field's grain and weeds; the reeds of its ditches, the coins in its nests).
+local BOTH_SIDES: { [string]: { string } } = {
+	world_crow_field_grain_01 = { "lany_" },
+	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
+}
+
 -- Layered clothing (Data/LayeredLooks): every layer's file is named lc_<look>[_<layer>].
 local function layered(name: string): boolean
 	return string.sub(name, 1, 3) == "lc_" or string.sub(name, 1, 3) == "lb_"
@@ -372,6 +379,21 @@ for _, item in workspace:GetChildren() do
 		for _, d in item:GetDescendants() do
 			if d:IsA("MeshPart") and string.sub(d.Name, 1, 3) == "lr_" then
 				d.DoubleSided = true
+			end
+		end
+		for _, d in item:GetDescendants() do
+			-- the mesh may be a "<piece>_Node" Model's only part (Import 3D)
+			local holder = if d:IsA("MeshPart") then d.Parent else nil
+			for _, prefix in BOTH_SIDES[name] or {} do
+				if
+					d:IsA("MeshPart")
+					and (
+						string.sub(d.Name, 1, #prefix) == prefix
+						or (holder ~= nil and string.sub(holder.Name, 1, #prefix) == prefix)
+					)
+				then
+					d.DoubleSided = true
+				end
 			end
 		end
 		if target == "BodyB" then
