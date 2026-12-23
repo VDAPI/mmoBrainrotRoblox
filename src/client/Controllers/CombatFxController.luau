@@ -2038,9 +2038,11 @@ local function cancelMark(event: { [string]: any })
 	local caster = if type(event.f) ~= "string" then findModel(event.e) else nil
 	local _, bossId = attackInfo(event, caster)
 	local boss = if bossId then Bosses.get(bossId) else nil
-	for _, attack in if boss then boss.attacks else {} do
-		if caster and attack.id == event.a and attack.mechanic == "channel" then
-			BossCastBar.interrupt(caster)
+	if caster and boss then
+		for _, attack in boss.attacks do
+			if attack.id == event.a and attack.mechanic == "channel" then
+				BossCastBar.interrupt(caster)
+			end
 		end
 	end
 end
