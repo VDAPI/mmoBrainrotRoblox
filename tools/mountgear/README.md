@@ -35,7 +35,8 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 1. **Something must show past the rider.** A rider hides the neck up to |x| about 1.2 studs right behind him, so a ruff
    that only follows the neck is never seen in play. Three plates (`Horse.WINGS`) leave the neck at about 60 degrees,
    turn outward and forward and carry long spines out to about 2.2 studs. Free space for them: z < -1.6 (in front of the
-   knees and hands). They have a back side (seen from the front) and one rigid bind per plate. The croup hem works the
+   knees and hands). They have a back side (seen from the front), one rigid bind per plate and a clamp
+   along the edge that hides the roots of the spines on both sides. The croup hem works the
    same way: its spines go sideways first (past a long cape), then hook back.
 2. **Swallow the horse's own saddle.** The barrel shell counts the old seat, flap and stirrup leather in; new flaps start
    under the seat, reach below and in front of the old ones; the seat's skirt lands on the flaps; both bows take their

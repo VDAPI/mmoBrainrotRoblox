@@ -21,12 +21,12 @@ from lux import V, unit, smooth  # noqa: E402
 G, K, P, ZL, MG = L.G, L.K, L.P, L.ZL, L.MG
 
 STEEL, STEEL_D, STEEL_E = "#7F868D", "#565C64", "#C4CAD0"
-NAVY, NAVY_L, NAVY_D = "#1E2A44", "#33446A", "#111A2C"
+NAVY, NAVY_L = "#1E2A44", "#2A3650"
 HIDE = "#4A3022"
 HIDE_D = "#2C1D15"
 BRASS = "#A98648"
 BONE, BONE_D = "#D8CBAE", "#6E5C42"
-GREENS = ("#0E2A1E", "#143420", "#0B211A", "#1B4028", "#102D24")
+GREENS = ("#0B231A", "#10291C", "#091C17", "#163222", "#0D261F")
 LIP = "#7F9C88"  # the worn, polished lip of a scale
 
 
@@ -81,6 +81,7 @@ def styles():
     for i in range(6):
         st["lame%d" % i] = steel(3 + i, soot=[(-0.55, 0.3, 0.30, 0.9)] if i in (1, 2) else (), dents=5,
                                  rivets=dict(where="bottom", offset=0.055), layers=[lay_flute_mid()])
+    st["clamp"] = steel(10, dents=1, wear=12, rivets=dict(where="edges", offset=0.05, spacing=0.12))
     st["wingback"] = steel(9, dents=3, wear=14, col=STEEL_D)
     st["chamfron"] = steel(11, soot=[(0.70, 0.40, 0.30, 0.9)], dents=8, wear=40, dens=1.4,
                            rivets=dict(where="edges", offset=0.045, spacing=0.12), layers=[lay_flute_mid(0.05)])
@@ -99,8 +100,8 @@ def styles():
     st["stirrup"] = steel(20, dents=1, wear=10, col="#5E646B")
     st["iron"] = steel(21, dents=0, wear=6, col=STEEL_D)
     st["links"] = dict(kind="steel", col="#7A8087", rims=False, recess=1.4, grime=0.5, layers=[lay_chain()])
-    st["seat"] = leather("#5A3826", 1, layers=[lay_pads()], rub=0.45)
-    st["padded"] = leather("#5A3826", 2)
+    st["seat"] = leather("#4A3426", 1, layers=[lay_pads()], rub=0.40, rub_col="#8A7054")
+    st["padded"] = leather("#4A3426", 2, rub_col="#8A7054")
     st["flap"] = leather("#4C2F20", 3, layers=[L.lay_stitches((0.07,), seed=4)], rub=0.42)
     st["strap"] = leather(HIDE_D, 4, rub=0.30)
     st["bag"] = leather("#5E4027", 5, rub=0.5)
@@ -573,6 +574,12 @@ class Horse:
             if wing:
                 for e, sd in ((0, -1), (-1, 1)):
                     a, b = rows[0][e], rows[-1][e]
+                    # a riveted clamp along the edge grips the roots of the spines, front and back
+                    ed, nx = rows[:, e], rows[:, e + (1 if e == 0 else -1)]
+                    o, t = unit(ed - nx), nn[:, e] * 0.092
+                    i, x = ed - o * 0.25, ed + o * 0.03
+                    st.grid(f"clamp{k}{sd}", np.stack([i + t, x + t * 0.95, x - t * 1.6, i - t * 1.75], 1), "plate", "clamp",
+                            bind, "Kryza", closed=True, inside=ed.mean(0) - o.mean(0) * 0.1, share="clamp")
                     for j, (ln, lift, hook) in enumerate(wing[1]):
                         q = (j + 0.35) / len(wing[1])
                         root = a * (1 - q) + b * q - V(0.10 * sd, 0, 0)
@@ -626,7 +633,7 @@ class Horse:
             st.plate(f"breast{k}", np.array(rows), "plate", "breast%d" % k, self.b_chest, "Napiersnik", np.array(nn),
                      thick=0.05, roll=0.014, dens=1.1, sides="btlr" if k == 0 else "blr")
         for j, aa in enumerate(np.linspace(-46, 46, 9)):
-            p, q = self.ch(2.55 + 0.14 * (abs(aa) / 54) ** 1.7, aa, 0.065)
+            p, q = self.ch(2.55 + 0.14 * (abs(aa) / 54) ** 1.7, aa, 0.065 + 0.07 * max(0, 1 - abs(aa) / 12))  # (the chest is hollow)
             self.add_scale(530 + j, p, q, V(0, -1, 0.1), 0.30, 0.30, 0.05, self.rigid(p, self.chest_skin), "Napiersnik",
                            int(r.integers(0, 5)))
         a = np.linspace(-80, 80, 32)
