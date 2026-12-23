@@ -1,6 +1,6 @@
 --!strict
 -- Pictures of the look picker's tiles (UI/Components/LookPicker/Tile; docs/zespol/kreator/okno/OKNO.md, "Miniatury").
--- GENERATED: tools/postac/glowa/kafle.py will write this file with the sheets it renders. Until then every table is
+-- GENERATED: tools/postac/glowa/atlas.py will write this file with the sheets it renders. Until then every table is
 -- empty and a tile shows the choice's name.
 --
 -- A tile is a few pictures laid over each other: `under` of its frame, the choice's own `layers`, `over` of the frame,

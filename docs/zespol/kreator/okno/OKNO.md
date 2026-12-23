@@ -121,7 +121,7 @@ rozmiar. Barwione warstwy w szarości `#DCDCDC`. Przeliczenie barwy: `Logic/Look
 | `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` | dwa okna z tych części |
 | `Util/AvatarBuild` (`eyePaint`) | kolor oczu ×1,35 / ×1,15, tylko głowa B |
 
-Serwer, zapis postaci i ceny bez zmian. Zostało: atlas (`tools/postac/glowa/kafle.py` z `rendery.py`) z ikonami zakładek
+Serwer, zapis postaci i ceny bez zmian. Zostało: atlas (`tools/postac/glowa/atlas.py` z `rendery.py`) z ikonami zakładek
 (`ikony/*.svg`) i wygenerowany `Data/LookTiles`.
 
 ## Obiegi i słabe strony

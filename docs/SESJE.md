@@ -18387,3 +18387,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Logic/CharacterLook.catalogKey`, `Admin/FilmActors` (HipHeight), `World/FameStatues`, `Logic/UiArt.classOutfit`, garderoba `Model`.
 - Ikony: `ui_shop_08.png` (4 pola). Paczka `garderoba/do_importu/R10-stroje-klas` + `CO-WGRAC-R10-stroje-klas.txt`. Test:
   `outfitdyes.spec`. Bez Studio.
+
+## 2026-12-23 okno kreatora i zarost
+- Okno: `Logic/LookLayout`, `LookShots`, `LookHistory`, `LookTileArt`, `Data/LookTiles`, `UI/Components/LookPicker/` (`Model`, `Tile`,
+  `Swatches`, `Body`, `Tools`), `UI/RectPlace`; przebudowane `LookPreview`, `CharacterSelect/Creator`, `LookWindow`; opcje w `Window`,
+  `Wood`, `PreviewTurn`, `Slider`. Usunięte: stary `LookPicker.luau`, `ClassScene`, `WorldLayout.CREATOR`, `GearLayout.look`.
+- Obrazy układu z prawdziwego kodu: `docs/zespol/kreator/okno/uklad.sh`. Kontrakt atlasu: `docs/zespol/kreator/okno/OKNO.md`.
+- Zarost: 13 ocenionych w `art/zespol/kreator/do_importu/face_b_beards.glb` (bez koziej bródki i brody wzdłuż żuchwy, runda 3).
