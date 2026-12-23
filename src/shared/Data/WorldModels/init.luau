@@ -131,6 +131,7 @@ export type Hole = Types.Hole
 export type Fishing = Types.Fishing
 export type Piece = Types.Piece
 export type Fx = Types.Fx
+export type Relief = Types.Relief
 export type SetPiece = Types.SetPiece
 
 local GEO: { [string]: Geo } = {
@@ -173,6 +174,12 @@ local GEO: { [string]: Geo } = {
 	world_cave_cliff_01 = require("@self/Models/world_cave_cliff_01") :: any,
 	world_meadow_farm_01 = require("@self/Models/world_meadow_farm_01") :: any,
 	world_merchant_waystation_01 = require("@self/Models/world_merchant_waystation_01") :: any,
+	-- prepared: wolf_den
+	-- prepared: bear_ravine
+	-- prepared: toad_mire
+	-- prepared: crow_field
+	-- prepared: old_oakwood
+	-- prepared: rabbit_glade
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1248,6 +1255,20 @@ table.insert(PLACEMENTS, {
 	persistent = false,
 	sites = { "waystation" },
 })
+
+-- Prepared, not rated by the owner yet (`prepared`): one block per model, each its own commit.
+
+-- prepared: wolf_den
+
+-- prepared: bear_ravine
+
+-- prepared: toad_mire
+
+-- prepared: crow_field
+
+-- prepared: old_oakwood
+
+-- prepared: rabbit_glade
 
 return table.freeze({
 	placements = PLACEMENTS,

@@ -654,6 +654,19 @@ def write(name, spec, info):
                                                 sorted(spec.get('transparent', {}).items())]))
     lines.append('\tshadowless = %s,' % braces(['"%s"' % s for s in spec.get('shadowless', [])]))
     lines += geo_lines(info['collide'], info['lights'], spec.get('fx'), '\t')
+    relief = info.get('relief')
+    if relief:
+        lines.append('\trelief = {')
+        lines.append('\t\tx = %s,' % tm.num(relief['x']))
+        lines.append('\t\ty = %s,' % tm.num(relief['y']))
+        lines.append('\t\tstep = %s,' % tm.num(relief['step']))
+        lines.append('\t\tnx = %d,' % relief['nx'])
+        lines.append('\t\t-- stylua: ignore')
+        lines.append('\t\tz = {')
+        for row in relief['rows']:
+            lines.append('\t\t\t%s,' % ', '.join('false' if v is None else tm.num(v) for v in row))
+        lines.append('\t\t} :: { any },')
+        lines.append('\t},')
     spin = spec.get('spin')
     lines.append('\tspin = %s,' % ('{ prefix = "%s", p = %s }' % (spin['prefix'], vec(spin['p'])) if spin else 'nil'))
     pieces = info.get('pieces')
@@ -1451,6 +1464,7 @@ def build_camp(name, spec):
         collide += walk_slabs(objs, opts)
     if spec.get('collide_fn'):
         collide += spec['collide_fn'](objs, spec)  # R09
+    relief = ground_relief(objs, spec['relief']) if spec.get('relief') else None
     prefix = spec['prefix']
     for ob in objs:
         ob.name = 'src_' + ob.name  # split_set reads "<prefix>_<piece>" names: any piece goes to one bucket
@@ -1477,7 +1491,7 @@ def build_camp(name, spec):
     if GLB:
         tm.export(objs, name, os.path.join(GLB, name + '.glb'))
     write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide,
-                       'mesh_max': mesh_max})
+                       'mesh_max': mesh_max, 'relief': relief})
     print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'mesh max', mesh_max, 'lights', len(lights), 'collide',
           len(collide), 'box', [round(v, 1) for v in lo], [round(v, 1) for v in hi])
 
@@ -3994,3 +4008,256 @@ R13 = {
 for _name, _spec in R13.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
+
+
+# ------------------------------------------------------------------------------------------------ prepared models
+# 2026-12-23: models wired before the owner rated them (Data/WorldModels `prepared`), each in its own block and commit so
+# any one can be dropped. Their GLB goes to art/zespol/swiat/<model>/import (--glb), not to do_importu, until accepted.
+# Two readings of the art's own meshes serve them all: the ground's relief (the terrain drawn along the model's grass)
+# and the solids of its rocks (every connected piece's own heights over a grid, so arches, caves and overhangs stay open).
+
+def ray_trees(objs, names, keep=None):
+    """A BVH of every connected piece of the objects named by `names` (prefixes): (tree, plan bounds, lowest, highest)."""
+    from mathutils.bvhtree import BVHTree
+    out = []
+    for ob in objs:
+        if not any(ob.name.startswith(n) for n in names):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
+        bm.faces.ensure_lookup_table()
+        left = set(range(len(bm.faces)))
+        while left:
+            first = left.pop()
+            stack, faces = [first], [first]
+            while stack:
+                for e in bm.faces[stack.pop()].edges:
+                    for f in e.link_faces:
+                        if f.index in left:
+                            left.remove(f.index)
+                            stack.append(f.index)
+                            faces.append(f.index)
+            index, verts, polys = {}, [], []
+            for i in faces:
+                poly = []
+                for v in bm.faces[i].verts:
+                    if v.index not in index:
+                        index[v.index] = len(verts)
+                        verts.append(v.co.copy())
+                    poly.append(index[v.index])
+                polys.append(poly)
+            xs, ys, zs = [v.x for v in verts], [v.y for v in verts], [v.z for v in verts]
+            piece = (BVHTree.FromPolygons(verts, polys), (min(xs), max(xs), min(ys), max(ys)), min(zs), max(zs))
+            if keep is None or keep(piece):
+                out.append(piece)
+        bm.free()
+    return out
+
+
+def top_at(trees, x, y, under=200.0):
+    """The highest face of the pieces over the plan point, at most `under`; None beside them."""
+    best = None
+    for tree, (x0, x1, y0, y1), _, _ in trees:
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            hit = tree.ray_cast(Vector((x, y, under)), Vector((0, 0, -1)))[0]
+            if hit is not None and (best is None or hit.z > best):
+                best = hit.z
+    return best
+
+
+def ground_relief(objs, opts):
+    """The heights of the ground meshes `names` on a grid of `step` (4, a terrain voxel): Geo.relief. `least`: under it
+    the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there."""
+    step = opts.get('step', 4.0)
+    trees = ray_trees(objs, opts['names'])
+    x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
+    x1 = math.floor(max(t[1][1] for t in trees) / step) * step
+    y0 = math.ceil(min(t[1][2] for t in trees) / step) * step
+    y1 = math.floor(max(t[1][3] for t in trees) / step) * step
+    nx, ny = round((x1 - x0) / step) + 1, round((y1 - y0) / step) + 1
+    rows = []
+    for j in range(ny):
+        row = []
+        for i in range(nx):
+            x, y = x0 + i * step, y0 + j * step
+            z = top_at(trees, x, y)
+            if z is not None and z < opts.get('least', -9.0):
+                z = None
+            cap = opts['cap'](x, y) if z is not None and opts.get('cap') else None
+            row.append(None if z is None else round(z if cap is None else min(z, cap), 1))
+        rows.append(row)
+    print('RELIEF', nx, 'x', ny)
+    return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
+
+
+def solid_boxes(objs, opts):
+    """Boxes of the pieces `names` read over a grid of `step`: in every cell the heights each piece takes there (its
+    lowest and highest face on the line; a piece open below: from its foot), heights nearer than `fuse` (a body does not
+    fit between) joined; cells alike within `tol` merged into rectangles. `ground` (trees): only what stands `zmin` over
+    it, its foot a stud in it; `keep_out` (x, y, lo, hi): cells left open (a path, a passage); `foot`: every piece
+    under that height stands on the ground; `paths` ((points, half), ...): walked paths over the pieces (walk_path): what
+    lies under one ends 1.5 below it, nothing stands on it."""
+    step, tol = opts.get('step', 3.0), opts.get('tol', 1.5)
+    trees = ray_trees(objs, opts['names'], opts.get('piece'))
+    ground = opts.get('ground')
+    if not trees:
+        return []
+    i0 = math.floor(min(t[1][0] for t in trees) / step)
+    i1 = math.ceil(max(t[1][1] for t in trees) / step)
+    j0 = math.floor(min(t[1][2] for t in trees) / step)
+    j1 = math.ceil(max(t[1][3] for t in trees) / step)
+    subs = ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75))
+    layers = {}  # layer -> {(i, j): (lo, hi)}
+    for j in range(j0, j1):
+        for i in range(i0, i1):
+            spans = []
+            for tree, (x0, x1, y0, y1), zlo, _ in trees:
+                if x1 < i * step or x0 > (i + 1) * step or y1 < j * step or y0 > (j + 1) * step:
+                    continue
+                los, his = [], []
+                for u, v in subs:
+                    x, y = (i + u) * step, (j + v) * step
+                    a = tree.ray_cast(Vector((x, y, 200.0)), Vector((0, 0, -1)))[0]
+                    if a is None:
+                        continue
+                    b = tree.ray_cast(Vector((x, y, -60.0)), Vector((0, 0, 1)))[0]
+                    his.append(a.z)
+                    los.append(b.z if a.z - b.z > 0.05 else zlo)
+                if len(his) >= 2:
+                    spans.append([sum(los) / len(los), sum(his) / len(his)])
+            if not spans:
+                continue
+            cx, cy = (i + 0.5) * step, (j + 0.5) * step
+            base = (top_at(ground, cx, cy) if ground else None) or 0.0
+            spans.sort()
+            joined = []
+            for lo, hi in spans:
+                if lo < base + opts.get('foot', 3.0):
+                    lo = base - 1.0
+                if joined and lo - joined[-1][1] < opts.get('fuse', 5.0):
+                    joined[-1][1] = max(joined[-1][1], hi)
+                else:
+                    joined.append([lo, hi])
+            n = 0
+            for lo, hi in joined:
+                keep = opts.get('keep_out')
+                for points, half in opts.get('paths', ()):
+                    near = near_path(points, half + step * 0.6)(cx, cy)
+                    if near and lo < near[1] + 6.0 and hi > near[1] - 1.5:
+                        if hi < near[1] + 2.5 or near[0] < half + 0.3:
+                            hi = near[1] - 1.5
+                if hi < base + opts.get('zmin', 1.2) or (keep and keep(cx, cy, lo, hi)):
+                    continue
+                layers.setdefault(n, {})[i, j] = (lo, min(hi, opts.get('top', 999.0)))
+                n += 1
+    out = []
+    for n in sorted(layers):
+        left = dict(layers[n])
+        for key in sorted(left, key=lambda k: (k[1], k[0])):
+            if key not in left:
+                continue
+            i, j = key
+            lo, hi = left[key]
+
+            def alike(q):
+                c = left.get(q)
+                return c is not None and abs(c[0] - lo) < tol and abs(c[1] - hi) < tol
+            w = 1
+            while alike((i + w, j)):
+                w += 1
+            h = 1
+            while all(alike((i + k, j + h)) for k in range(w)):
+                h += 1
+            cells = [left.pop((i + a, j + b)) for a in range(w) for b in range(h)]
+            out.append(box((i * step, (i + w) * step), (j * step, (j + h) * step),
+                           (round(sum(c[0] for c in cells) / len(cells), 1),
+                            round(sum(c[1] for c in cells) / len(cells), 1))))
+    return out
+
+
+def walk_path(points, half, thick=1.5, landing=None):
+    """A walked path (Blender (x, y, z) points) as ramps `thick` under its surface, `half` wide either side, with a round
+    landing at every inner point (`landing`, default `half`)."""
+    out = []
+    for a, b in zip(points, points[1:]):
+        lo, hi = (a, b) if a[2] <= b[2] else (b, a)
+        if hi[2] - lo[2] < 0.1:
+            out.append(seg_box(a, b, half, (round(hi[2] - thick, 2), round(hi[2], 2))))
+        else:
+            out.append(ramp_between(lo, hi, half, lo[2], hi[2], round(lo[2] - thick, 2)))
+    for p in points[1:-1]:
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), landing or half, (round(p[2] - thick, 2), round(p[2], 2))))
+    return out
+
+
+def rail_boxes(objs, names, least=3.0, half=0.35, to_ground=0.0):
+    """Fences: every long thin piece (a rail, a board: `least` studs or more along the ground) of the objects `names` as a
+    box along it, from the ground level `to_ground` up to its top, so nobody walks or crawls through."""
+    out = []
+    for ob in objs:
+        if not any(ob.name.startswith(n) for n in names):
+            continue
+        up = list(range(len(ob.data.vertices)))
+
+        def root(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+        at = {}
+        for v in ob.data.vertices:
+            key = tuple(round(c, 3) for c in v.co)
+            up[root(v.index)] = root(at.setdefault(key, v.index))
+        for e in ob.data.edges:
+            up[root(e.vertices[0])] = root(e.vertices[1])
+        parts = {}
+        for v in ob.data.vertices:
+            parts.setdefault(root(v.index), []).append(ob.matrix_world @ v.co)
+        for vs in parts.values():
+            a = max(vs, key=lambda q: (q.xy - vs[0].xy).length)
+            b = max(vs, key=lambda q: (q.xy - a.xy).length)
+            long = (a.xy - b.xy).length
+            if long < least:
+                continue
+            d = (b.xy - a.xy) / long
+            wide = max(abs((q.xy - a.xy).x * d.y - (q.xy - a.xy).y * d.x) for q in vs)
+            top = max(q.z for q in vs)
+            if wide < 1.2 and to_ground + 0.8 < top < to_ground + 9.0:
+                out.append(seg_box((round(a.x, 1), round(a.y, 1)), (round(b.x, 1), round(b.y, 1)), half,
+                                   (round(to_ground, 1), round(top, 1))))
+    return out
+
+
+def near_path(points, margin):
+    """(distance, height) of the nearest point of a path within `margin` of a plan point, else None."""
+    def f(x, y):
+        best = None
+        for a, b in zip(points, points[1:]):
+            d = seg_dist(x, y, a, b)
+            if d < margin and (best is None or d < best[0]):
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+                best = (d, a[2] + (b[2] - a[2]) * t)
+        return best
+    return f
+
+
+def prepared_model(name, spec):
+    if not ONLY or name in ONLY:
+        build_camp(name, spec)
+
+
+# prepared: wolf_den
+
+
+# prepared: bear_ravine
+
+# prepared: toad_mire
+
+# prepared: crow_field
+
+# prepared: old_oakwood
+
+# prepared: rabbit_glade

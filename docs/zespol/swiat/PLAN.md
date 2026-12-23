@@ -490,3 +490,22 @@ chronione przed potworami Łąk. Dane `Data/FieldWatch`, reguły `Logic/FieldWat
   strażnicy nie są potworami (budżet S6 bez zmian).
 - Do zrobienia: wpis modelu wieży w `Data/WorldModels` po imporcie (wtedy wieża zastępcza znika sama); strażnicy na
   platformie widokowej, gdy model ją ma.
+
+## 15. Łąki: modele łowisk przygotowane przed oceną (2026-12-23)
+
+Modele podłączone na gałęzi `przygotowane/laki`, każdy osobnym commitem (`prepared = true` w `Data/WorldModels`, plik GLB
+w `art/zespol/swiat/<nazwa>/import/`). Póki pliku nie ma w grze, stoją budowle z generatora. Grunt pod modelami rysuje
+serwer po siatce trawy modelu (`Geo.relief`, `World/WorldModelWriter`), dokładnie pod nią. Po wycofaniu któregoś commita
+trzeba od nowa wygenerować dane zależne od miejsc (kontrakty, przybycia, zrzut wiki), jeśli test o to poprosi.
+
+<!-- prepared: wolf_den -->
+
+<!-- prepared: bear_ravine -->
+
+<!-- prepared: toad_mire -->
+
+<!-- prepared: crow_field -->
+
+<!-- prepared: old_oakwood -->
+
+<!-- prepared: rabbit_glade -->

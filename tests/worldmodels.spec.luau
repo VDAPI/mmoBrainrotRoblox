@@ -38,6 +38,18 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local active = WorldModels.active(true)
 
+-- The placements wired before the owner rated them (Data/WorldModels `prepared`), on one map or on all, one role or
+-- any: they come and go one by one, so the counts below are of the accepted models plus these.
+local function prepared(mapId: string?, role: string?): number
+	local n = 0
+	for _, p in WorldModelsData.placements do
+		if p.prepared and (mapId == nil or p.map == mapId) and (role == nil or p.role == role) then
+			n += 1
+		end
+	end
+	return n
+end
+
 local function wayOf(id: string): WorldWays.Way
 	for _, way in WorldWays do
 		if way.id == id then
@@ -162,8 +174,8 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		expect(#WorldModelsData.placements).toBe(47)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2)
+		expect(#WorldModelsData.placements).toBe(47 + prepared())
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -492,10 +504,10 @@ describe("World models: placements", function()
 		expect(sails >= 2).toBe(true)
 		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps,
 		-- R09: the fisher's haven, R13: the old quarry, the meadow farm, the merchants' waystation, the haven's wagon
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1)
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1 + prepared("meadows"))
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
-		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1 + 1)
+		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1 + 1 + prepared("duskwood"))
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
 end)
@@ -773,7 +785,7 @@ describe("World models: R08 monster camps", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
 		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins,
 		-- R13: the old quarry, the cave cliff
-		expect(#camps).toBe(17)
+		expect(#camps).toBe(17 + prepared(nil, "camp"))
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -2478,6 +2490,39 @@ describe("the Heart Tree's great roots", function()
 		for y = -80, -22 do
 			for x = -7, 7 do
 				expect(`door {x} {y} {solid(x, y)}`).toBe(`door {x} {y} false`)
+			end
+		end
+	end)
+end)
+
+-- 2026-12-23: the ground drawn along a model's own ground mesh (Geo.relief)
+describe("the relief of a model's own ground", function()
+	it("is drawn between the grid's points a little under the mesh, and nowhere the mesh has a gap", function()
+		local relief: WorldModels.Relief = {
+			x = -4,
+			y = 0,
+			step = 4,
+			nx = 3,
+			z = { 0, 2, 4, 0, 2, 4, false, 6, 8 },
+		}
+		local under = WorldModels.RELIEF_UNDER
+		expect(WorldModels.reliefHeight(relief, -4, 0)).toBeNear(0 - under, 1e-9)
+		expect(WorldModels.reliefHeight(relief, 1, 2)).toBeNear(2.5 - under, 1e-9)
+		expect(WorldModels.reliefHeight(relief, 2, 6)).toBeNear(5 - under, 1e-9)
+		-- a gap at one of the four corners, and past the grid's edges
+		expect(WorldModels.reliefHeight(relief, -2, 6)).toBeNil()
+		expect(WorldModels.reliefHeight(relief, -4.1, 1)).toBeNil()
+		expect(WorldModels.reliefHeight(relief, 0, 8.1)).toBeNil()
+	end)
+
+	it("has whole rows and stays near the base's ground (the server redraws 32 under to 112 over it)", function()
+		for _, entry in active do
+			local relief = entry.geo.relief
+			if relief then
+				expect(#relief.z % relief.nx).toBe(0)
+				for _, z in relief.z do
+					expect(z == false or (type(z) == "number" and z > -20 and z < 60)).toBe(true)
+				end
 			end
 		end
 	end)

@@ -138,6 +138,16 @@ for _, entry in entries do
 			end
 		end)
 	end
+	local relief = entry.geo.relief
+	if relief then
+		local w, d = (relief.nx - 1) * relief.step, (#relief.z // relief.nx - 1) * relief.step
+		each(relief.x + w / 2, relief.y + d / 2, math.sqrt(w * w + d * d) / 2 + 4, function(c, x, z)
+			local h = WorldModels.reliefHeight(relief, WorldModels.toLocal(place, x, z))
+			if h then
+				c.h, c.w = (base :: number) + h, nil
+			end
+		end)
+	end
 	for _, hole in p.holes or {} do
 		each(hole.x, hole.y, math.max(hole.rx, hole.ry) * 1.5, function(c, x, z)
 			local bx, by = WorldModels.toLocal(place, x, z)
@@ -655,6 +665,27 @@ local function audit(list: { any })
 					end
 					local rise = if back then y - nodeY[other] else nodeY[other] - y
 					if rise <= up and rise >= -fall then
+						seen[other] = true
+						table.insert(queue, other)
+					end
+				end
+			end
+			-- over the edge of a ledge: the cell beside its wall holds no body, the next one does (a jump up, a fall)
+			for side = 1, if up > STEP then 4 else 0 do
+				local da = if side == 1 then 1 elseif side == 2 then -1 else 0
+				local db = if side == 3 then 1 elseif side == 4 then -1 else 0
+				local a, b = i + 2 * da, k + 2 * db
+				if a < 0 or b < 0 or a >= nx or b >= nz then
+					continue
+				end
+				for _, other in cells[a * nz + b + 1] do
+					local rise = if back then y - nodeY[other] else nodeY[other] - y
+					if
+						not seen[other]
+						and rise <= up
+						and rise >= -fall
+						and not blocked(x1 + i + da + 0.5, z1 + k + db + 0.5, math.max(y, nodeY[other]), RADIUS)
+					then
 						seen[other] = true
 						table.insert(queue, other)
 					end

@@ -60,6 +60,12 @@ local flats: { Flat } = {
 	site("goblinCamp", 56, 30),
 	site("hunterCamp", 15, 14),
 	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
+	-- prepared: wolf_den
+	-- prepared: bear_ravine
+	-- prepared: toad_mire
+	-- prepared: crow_field
+	-- prepared: old_oakwood
+	-- prepared: rabbit_glade
 }
 for _, s in assert(Areas.npcSpots, "meadows npc spots") do
 	-- R13: a spot on a big site's flat keeps that flat's level (the farmer in the meadow farm model's yard: its own

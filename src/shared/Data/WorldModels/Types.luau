@@ -18,6 +18,10 @@ export type Piece = {
 	lights: { Light },
 	fx: { Fx }?,
 }
+-- 2026-12-23: the model's own ground mesh as heights (Blender z) at the grid points (x + i * step, y + j * step), row by
+-- row (`nx` points a row, false: no ground there). The terrain under the model is drawn along it (after the pads:
+-- Logic/WorldModels.reliefHeight), so a player walks the model's banks, mounds and pond beds on real ground.
+export type Relief = { x: number, y: number, step: number, nx: number, z: { number | boolean } }
 export type Geo = {
 	model: string, -- ReplicatedStorage.Assets.Kit.world.<model> (Import 3D, sorted by tools/studio/sort_imports)
 	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
@@ -34,6 +38,7 @@ export type Geo = {
 	lights: { Light }, -- lamp = true: a lantern, lit at night only (TownFxController "lamp", Util/LightBudget)
 	spin: { prefix: string, p: { number } }?, -- meshes turning about the axis along Blender y through `p` (sails)
 	fx: { Fx }?,
+	relief: Relief?,
 	-- R05: a set's pieces (the template holds them all in the art's layout; each piece is placed on its own)
 	pieces: { [string]: Piece }?,
 	-- R05: the geometry of one piece (Logic/WorldModels.pieceGeo): only the meshes named `piece...` stay, the template
@@ -101,6 +106,9 @@ export type Placement = {
 	-- R05: the generator's Builds of `map` (by name) the model stands for: the server's shell and the client's detail
 	-- leave them out while the model is imported (Util/TownModels.skipWorld)
 	replacesBuilds: { string }?,
+	-- 2026-12-23: wired before the owner rated it: its GLB waits in art/zespol/swiat/<model>/import, not in do_importu
+	-- (tests/worldmodels.spec leaves such placements out of its counts); the flag goes when the owner accepts it
+	prepared: boolean?,
 	-- R05: the sites (Data/Areas) the model stands for (their avoid circles and the 30-stud distance do not apply to
 	-- it) and the NPC places inside it (kept off its collision instead of 20 studs away; tests/worldmodels.spec)
 	sites: { string }?,

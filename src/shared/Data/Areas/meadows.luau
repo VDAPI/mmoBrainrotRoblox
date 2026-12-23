@@ -34,6 +34,12 @@ local SITES: { [string]: Site } = {
 	goblinCamp = { x = 665, z = -410, rot = 0 },
 	hunterCamp = { x = 618, z = 376, rot = 330 }, -- hunter's camp on the plateau south of Bear Ravine
 	waterfall = { x = 742, z = 270, rot = 0 }, -- pool under the waterfall (the lip is north-east of it)
+	-- prepared: wolf_den
+	-- prepared: bear_ravine
+	-- prepared: toad_mire
+	-- prepared: crow_field
+	-- prepared: old_oakwood
+	-- prepared: rabbit_glade
 }
 
 -- Point `d` studs in front of a site (its front direction turned by `turn` degrees).
@@ -134,6 +140,12 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 84 },
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
+		-- prepared: wolf_den
+		-- prepared: bear_ravine
+		-- prepared: toad_mire
+		-- prepared: crow_field
+		-- prepared: old_oakwood
+		-- prepared: rabbit_glade
 	}
 	for _, s in NPC_SPOTS do
 		table.insert(list, { x = s.x, z = s.z, r = 22 })
@@ -245,6 +257,8 @@ local data: Types.MapAreas = {
 		{ points = { 300, 370, 250, 450, 180, 560, 100, 660, 64, 704 }, width = 10, material = "Ground" },
 		-- to the Goblin Warren
 		{ points = { 600, -470, 520, -560, 450, -640, 425, -712 }, width = 10, material = "Ground" },
+		-- prepared: old_oakwood
+		-- prepared: rabbit_glade
 		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
 		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},
