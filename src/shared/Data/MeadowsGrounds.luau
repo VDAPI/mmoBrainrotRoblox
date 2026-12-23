@@ -52,7 +52,7 @@ local GROUNDS: { [string]: Ground } = {
 		groups = 7,
 		sizes = SMALL,
 		-- the toads at home on their island before the Toad King's hall (Data/WorldModels toad_mire: its plaza)
-		camp = { kind = "swampToad", sizes = SMALL, at = "toadHall", dx = -24, dz = 0 },
+		camp = { kind = "swampToad", sizes = SMALL, at = "toadHall", dx = -27.6, dz = 0 },
 	},
 	meadows_oldforest = {
 		groups = 10,

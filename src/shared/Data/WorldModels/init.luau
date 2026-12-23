@@ -1464,6 +1464,11 @@ GEO.world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any
 -- own horseshoe pond stands at the lake's level; the lake, its fishing spots and the Fisher's Haven stay as they are.
 table.insert(PLACEMENTS, {
 	id = "toad_mire",
+	-- 2026-12-23 (owner: no room in the places): the toads on their island, the Elite II of the Snarers' Camp on the dry
+	-- meadow right of the way in (Data/Areas/meadows lairs)
+	scale = 1.15,
+	-- a ledge under the water between the lily pads of the way to the hall: too high a step from the bed at this size
+	fill = { { kind = "box", x = { -9, 3 }, y = { -3, 6 }, z = { -2.4, -1.4 } } },
 	model = "world_toad_mire_01",
 	map = "meadows",
 	role = "camp",
@@ -1483,6 +1488,7 @@ table.insert(PLACEMENTS, {
 		plaza = { { 0, -24, 15 } },
 		gate = { 0, -49 },
 		door = { 0, -66 },
+		elite = { x = 50, y = -50, r = 16.4, variant = "elite2" },
 	},
 })
 -- (end ropuszy-mokradel)

@@ -148,7 +148,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: bear_ravine
 		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire
-		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 76 },
+		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 90 },
 		-- prepared: old_oakwood
 		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 108 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
 		-- prepared: rabbit_glade
@@ -516,23 +516,20 @@ local data: Types.MapAreas = {
 	-- buildings and every area group (no group moved), facing the nearest road. Two, not three: the other open
 	-- Meadows kinds with Elites (wolf, lynx, brown bear) are too strong as an Elite II for the S32 targets (DECYZJE S134i).
 	lairs = {
-		{
-			-- a dry hummock west of Toad Pond's mire, past the end of the haven road (R09: moved from (-426, 400) when the
-			-- road turned to the Fisher's Haven and left it 117 studs off; clear of the haven and its groups)
+		-- 2026-12-23: on the Toads' Mire's dry meadow beside the way in (Data/WorldModels toad_mire; before: a hummock at
+		-- (-608, 368) west of Toad Pond)
+		WorldModels.hideout("meadows", "toad_mire", {
 			id = "meadows_snarecamp",
 			nameKey = "lair.meadows_snarecamp.name",
 			area = "meadows_toadmire",
-			x = -608,
-			z = 368,
-			r = 18,
-			rot = 274,
+			rot = 90,
 			lv = { 7, 8 },
 			elite2 = "swampToad",
 			guards = { "swampToad", "lynx" },
 			guardGroups = 2,
 			nodes = { "bush_meadowsweet", "vein_copper" },
 			theme = "poachers",
-		},
+		}),
 		-- 2026-12-23: on the Old Oakwood's glade (Data/WorldModels old_oakwood; before: a glade at (-18, -478))
 		WorldModels.hideout("meadows", "old_oakwood", {
 			id = "meadows_poacherspen",

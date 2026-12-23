@@ -65,7 +65,8 @@ local flats: { Flat } = {
 	-- prepared: bear_ravine
 	{ x = 590, z = 284, r = 10, blend = 12 }, -- the ravine's respawn point, out before the Bears' Ravine (bear_ravine)
 	-- prepared: toad_mire
-	site("toadHall", 64, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
+	site("toadHall", 74, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
+	{ x = -387, z = 693, r = 27, blend = 16, y = -0.4 }, -- its Elite II's meadow beside the way in (camp.elite)
 	-- prepared: old_oakwood
 	site("wallow", 84, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
 	-- prepared: rabbit_glade
