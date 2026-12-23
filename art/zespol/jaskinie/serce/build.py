@@ -11,10 +11,10 @@ pi = math.pi
 C = {
     'navy': ('#12294F', 'Ice'), 'deep': ('#1D4A7C', 'Ice'), 'mid': ('#2F83A8', 'Ice'), 'light': ('#74C6DA', 'Ice'),
     'edge': ('#BFEFF5', 'Ice'), 'snow': ('#C6D8E8', 'Snow'), 'shadow': ('#132E62', 'Neon', .5), 'void': ('#070F20', 'SmoothPlastic'),
-    'sh1': ('#0E2048', 'Neon', .5), 'sh2': ('#1B3A73', 'Neon', .5), 'stone': ('#26303F', 'Slate'), 'sky': ('#5FB2E2', 'Neon', .55), 'day': ('#A6DCF6', 'Neon', .6),
+    'sh1': ('#17346A', 'Neon', .5), 'sh2': ('#2C5C9C', 'Neon', .5), 'sh3': ('#214A86', 'Neon', .5), 'stone': ('#26303F', 'Slate'), 'sky': ('#5FB2E2', 'Neon', .55), 'day': ('#A6DCF6', 'Neon', .6),
     'violet': ('#5A41A8', 'Ice'), 'lilac': ('#A08AE0', 'Ice'),
     'glow': ('#22B8E6', 'Neon', .5), 'hot': ('#8BEAFA', 'Neon', .6), 'dim': ('#1668B4', 'Neon', .36), 'glow2': ('#1B8FD2', 'Neon', .42), 'vdim': ('#33359A', 'Neon', .4), 'vmid': ('#4E3FC4', 'Neon', .45), 'vglow': ('#6A48E8', 'Neon', .5), 'vhot': ('#A98CFF', 'Neon', .6),
-    'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#B9A6DC', 'Glass', 0, .5), 'shed2': ('#8D7CC4', 'Glass', 0, .5),
+    'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#C6B4E6', 'Glass', 0, .55), 'shed2': ('#7F6BC0', 'Glass', 0, .55),
     'bone': ('#D8CCB0', 'Limestone'), 'bone2': ('#85806F', 'Limestone'), 'tooth': ('#EFE6CE', 'Limestone'), 'horn': ('#A3988A', 'Slate'), 'scale': ('#22406B', 'Slate'), 'pearl': ('#6E7FC0', 'Slate'),
     'gold': ('#D9992F', 'Metal'), 'goldl': ('#FFD067', 'Metal'), 'silver': ('#A9B9C9', 'Metal'), 'iron': ('#2B313C', 'Metal'), 'wood': ('#54392A', 'Wood'),
     'ruby': ('#C23A5E', 'Glass'), 'flame': ('#FFB040', 'Neon', .6), 'cloth': ('#2F3E66', 'Fabric'), 'leather': ('#6B4A30', 'Fabric'),
@@ -23,7 +23,7 @@ G = {}
 # close colours share one mesh (at most 8 to a model, 3-4 where a model stands many times)
 _X = {'navy': 'deep', 'light': 'mid', 'snow': 'edge', 'violet': 'deep', 'lilac': 'mid'}
 MERGE = {
-    'colossus': {'violet': 'navy', 'lilac': 'light', 'mid': 'light', 'snow': 'light', 'edge': 'light'}, 'beam': _X, 'druse': {**_X, 'hot': 'edge', 'glow': 'mid'}, 'cluster': {**_X, 'vhot': 'edge', 'vglow': 'mid'}, 'mouth': _X,
+    'colossus': {'sh3': 'sh3', 'violet': 'navy', 'lilac': 'light', 'mid': 'light', 'snow': 'light', 'edge': 'light'}, 'beam': _X, 'druse': {**_X, 'hot': 'edge', 'glow': 'mid'}, 'cluster': {**_X, 'vhot': 'edge', 'vglow': 'mid'}, 'mouth': _X,
     'cluster_02': {'navy': 'violet', 'deep': 'violet', 'snow': 'edge', 'hot': 'edge', 'glow': 'lilac'}, 'grove': {'navy': 'deep', 'light': 'mid', 'snow': 'edge', 'lilac': 'violet', 'hot': 'edge', 'glow': 'mid'}, 'flow': {'light': 'mid', 'snow': 'edge', 'dim': 'deep'},
     'cliff': {'light': 'mid', 'glow2': 'dim', 'stone': 'navy'}, 'icicles': {'edge': 'light', 'mid': 'light'}, 'ribs': {'mid': 'light', 'edge': 'light', 'snow': 'light', 'navy': 'deep', 'violet': 'deep', 'lilac': 'light'},
     'skull': {'navy': 'deep', 'deep': 'light', 'bone2': 'horn'}, 'strata': {'light': 'mid', 'snow': 'edge'}, 'mouth_02': {'mid': 'deep'}, 'cradle': {'mid': 'light', 'navy': 'deep', 'vhot': 'vglow'}, 'gnawed': {'navy': 'deep', 'mid': 'deep'}, 'prow': {'navy': 'deep', 'mid': 'light', 'gold': 'goldl', 'silver': 'goldl'}, 'scales': {}, 'slit': {'mid': 'light'}, 'stumps': {}, 'wing': {'snow': 'light', 'horn': 'bone'},
@@ -33,6 +33,7 @@ MERGE = {
     'warden': {'dim': 'deep', 'snow': 'edge', 'wood': 'iron'}, 'sleeper': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'mid': 'light', 'edge': 'light'}, 'slashes': {'navy': 'deep', 'snow': 'light'},
     'claws': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'edge': 'light', 'mid': 'light'}, 'lantern': {'cloth': 'leather', 'wood': 'leather'}, 'shedskin': {}, 'floes': {'mid': 'deep'}, 'crack': {'mid': 'glow'}, 'spill': {'silver': 'goldl'}, 'ledge': {**_X, 'light': 'edge', 'deep': 'mid', 'navy': 'mid'},
 }
+FULL = {'sh1', 'sh2', 'sh3', 'glow2', 'glow', 'vmid', 'vhot', 'sky', 'day'}
 NOW = ['']
 SH = [None]
 
@@ -197,11 +198,11 @@ def lit(draw, M, grow=0, rim='glow'):
     """a sleeper: a real body 3-5 studs thick in two night tones (a face that looks up or to the lamp is lighter); grow: the same body behind it, bigger, in the tone of the rim"""
     keep = dict(G); G.clear(); draw(M, grow); got = dict(G); G.clear(); G.update(keep)
     L = Vector((-.5, -.35, .8)).normalized()
-    for V, F in got.values():
+    for key, (V, F) in got.items():
         T = []
         for f, _ in F:
             nm = sum(((V[f[i]] - V[f[0]]).cross(V[f[i + 1]] - V[f[0]]) for i in range(1, len(f) - 1)), Vector())
-            T.append(rim if grow else 'sh2' if nm.length and nm.normalized().dot(L) > .42 else 'sh1')
+            T.append(rim if grow else 'sh3' if key == 'sh3' else 'sh2' if nm.length and nm.normalized().dot(L) > .42 else 'sh1')
         add(T, V, [f for f, _ in F], False, None, flip=False)
 
 
@@ -224,11 +225,11 @@ def sh_dragon(M, g=0):
     for a in ((-7, 29.8, -3.4, 33.4, .8, 34.2), (-7.4, 28.4, -4.4, 31.2, -1.6, 31.4)):
         horn('sh1', [(a[0], -.6, a[1]), (a[2], -.6, a[3]), (a[4], -.6, a[5])], .75 + g * .8, 5, 2, M, .15)
     W = (8.6, 29.4); T = [(13.2, 20.4), (12.6, 12.6), (9.4, 8.4), (5, 10.6)]  # the wing: arm up to the wrist, fingers down, the skin cut between them
-    plate('sh1', [(3.4 - g, 19.6), (7.2 - g, 28.6 + g), (W[0], W[1] + g + .6), (W[0] + 1.6 + g, W[1] - 1), (T[0][0] + g, T[0][1]), (11.2 + g, 18.4), (T[1][0] + g, T[1][1] - g), (9.8, 13.4 - g), (T[2][0], T[2][1] - g), (7.4, 12.4 - g), (T[3][0] - g, T[3][1] - g), (3.2 - g, 15)], -3.6 + g * 3, -2.5 + g * 3, M)
+    plate('sh3', [(3.4 - g, 19.6), (7.2 - g, 28.6 + g), (W[0], W[1] + g + .6), (W[0] + 1.6 + g, W[1] - 1), (T[0][0] + g, T[0][1]), (11.2 + g, 18.4), (T[1][0] + g, T[1][1] - g), (9.8, 13.4 - g), (T[2][0], T[2][1] - g), (7.4, 12.4 - g), (T[3][0] - g, T[3][1] - g), (3.2 - g, 15)], -3.6 + g * 3, -2.5 + g * 3, M)
     if not g:
         for x, z in T:
-            horn('sh2', [(W[0], -3.8, W[1]), ((W[0] + x) / 2 + 1, -4.4, (W[1] + z) / 2 + 1), (x, -3.8, z)], .55, 4, 2, M, .3)
-        horn('sh2', [(3.6, -3.2, 20), (5, -4, 25), (W[0], -3.8, W[1] + .4)], .9, 5, 2, M, .8)
+            horn('sh1', [(W[0], -3.8, W[1]), ((W[0] + x) / 2 + 1, -4.4, (W[1] + z) / 2 + 1), (x, -3.8, z)], .55, 4, 2, M, .3)
+        horn('sh1', [(3.6, -3.2, 20), (5, -4, 25), (W[0], -3.8, W[1] + .4)], .9, 5, 2, M, .8)
     for P, r in ((((2, -2.4, 17), (-3.4, -3.2, 14.6), (-5.4, -3, 10.4)), 1.5), (((8, -2.6, 9), (2.6, -3.6, 8), (3.6, -3.4, 3.4), (.4, -3.6, 2.2)), 2.1)):
         horn('sh1', P, r + g, 6, 2, M, .55)
         for d in (-1, 0, 1):
@@ -257,12 +258,12 @@ def sh_young(M, g=0):
     for a in ((6.8, 29.6, 4.2, 32.6, .8, 33.4), (6.2, 28.6, 3.6, 30.4, 1.4, 30.2)):
         horn('sh1', [(a[0], -.6, a[1]), (a[2], -.6, a[3]), (a[4], -.6, a[5])], .7 + g * .8, 5, 2, M, .15)
     W = (-5.4, 29.4); T = [(-13.4, 27.6), (-13.6, 18.4), (-10.6, 10), (-5.4, 7.6)]
-    plate('sh1', [(.6 + g, 14), (-1.8 + g, 22), (W[0] + g, W[1] + g + .5), (T[0][0] - g, T[0][1] + g), (-10.8, 23.4), (T[1][0] - g, T[1][1]), (-10, 15.6), (T[2][0] - g, T[2][1] - g), (-7, 11.6), (T[3][0], T[3][1] - g), (-1, 9.6)], -3.4 + g * 3, -2.4 + g * 3, M)
+    plate('sh3', [(.6 + g, 14), (-1.8 + g, 22), (W[0] + g, W[1] + g + .5), (T[0][0] - g, T[0][1] + g), (-10.8, 23.4), (T[1][0] - g, T[1][1]), (-10, 15.6), (T[2][0] - g, T[2][1] - g), (-7, 11.6), (T[3][0], T[3][1] - g), (-1, 9.6)], -3.4 + g * 3, -2.4 + g * 3, M)
     if g:
         return
     for x, z in T:
-        horn('sh2', [(W[0], -3.6, W[1]), ((W[0] + x) / 2 - .8, -4.2, (W[1] + z) / 2 + .8), (x, -3.6, z)], .55, 4, 2, M, .3)
-    horn('sh2', [(.2, -3, 14), (-1.4, -3.8, 22), (W[0], -3.6, W[1] + .4)], 1.0, 5, 2, M, .7)
+        horn('sh1', [(W[0], -3.6, W[1]), ((W[0] + x) / 2 - .8, -4.2, (W[1] + z) / 2 + .8), (x, -3.6, z)], .55, 4, 2, M, .3)
+    horn('sh1', [(.2, -3, 14), (-1.4, -3.8, 22), (W[0], -3.6, W[1] + .4)], 1.0, 5, 2, M, .7)
     for P in (((.6, -2.2, 12), (5, -3.2, 11), (7.6, -3, 8.4)), ((-2.6, -2.2, 7), (1.6, -3.4, 6.4), (3.6, -3.4, 3.6))):
         horn('sh1', P, 1.3, 6, 2, M, .5); x, y, z = P[-1]
         for d in (-1, 0, 1):
@@ -277,9 +278,9 @@ def sh_curled(M, g=0):
     wedge([(11.6 - g, 6 + g), (14.4, 6 + g), (19, 3.6 + g), (21.6 + g, 1.7), (21 + g, .4 - g), (12, .4 - g)], 1.6 + g, M)
     if g:
         return
-    plate('sh1', [(2, 9), (-3, 15.6), (-6.4, 16.8), (-9.6, 13.6), (-14, 10.4), (-11.4, 9), (-12, 5.6), (-7.6, 6.8), (-6, 3.6), (-2, 6.4)], -5.4, -4.4, M)
+    plate('sh3', [(2, 9), (-3, 15.6), (-6.4, 16.8), (-9.6, 13.6), (-14, 10.4), (-11.4, 9), (-12, 5.6), (-7.6, 6.8), (-6, 3.6), (-2, 6.4)], -5.4, -4.4, M)
     for e in ((-14, 10.4), (-12, 5.6), (-6, 3.6)):
-        horn('sh2', [(-5.6, -5.6, 16.4), ((e[0] - 5) / 2, -6, (e[1] + 16) / 2 + .8), (e[0], -5.6, e[1])], .5, 4, 2, M, .3)
+        horn('sh1', [(-5.6, -5.6, 16.4), ((e[0] - 5) / 2, -6, (e[1] + 16) / 2 + .8), (e[0], -5.6, e[1])], .5, 4, 2, M, .3)
     for d in (0, 1.6):
         horn('sh2', [(13.4 + d, -.8, 5.4), (11.4 + d, -.8, 8.6), (8 + d * 2, -.8, 10.6)], .7, 5, 2, M, .1)
     horn('sh1', [(3, -3.4, 4), (7, -4, 2), (10.4, -4.4, .8)], 1.4, 6, 2, M, .5)
@@ -297,7 +298,7 @@ def colossus(seed, shade, tilt, H=54, r=14.5, friends=((-1, 37, 5.4), (1, 19, 4.
         for i in (j, (j + 1) % n):
             f = rr[i] * k * (1.05 - .1 * max(0, min(1, (z - ds[i]) / 2.5)) - .0022 * max(0, z)); q.append(Vector((math.cos(A[i]) * f * 1.28, math.sin(A[i]) * f, z)))
         return q[0].lerp(q[1], u)
-    seen = lambda p, e=0: ((p.x - (0 if shade else 1.5)) / 13.8) ** 2 + ((p.z - 17.5) / 17) ** 2 + e
+    seen = lambda p, e=0: ((p.x - (0 if shade else 1.5)) / 14.8) ** 2 + ((p.z - 17.5) / 18) ** 2 + e
     ph = R.uniform(0, 6)
     for j in range(n):  # the shell
         front = j < 3; nu = (3, 5, 4)[j] if front else 2; nv = 10 if front else 4; V, F, T = [], [], []
@@ -313,7 +314,7 @@ def colossus(seed, shade, tilt, H=54, r=14.5, friends=((-1, 37, 5.4), (1, 19, 4.
                     m = sum((V[x] for x in f), Vector()) / 3; an = math.atan2(m.z - 17, m.x); e = seen(m, .2 * math.sin(an * 3 + ph) + R.uniform(-.13, .13)) if front else 9
                     if e < .92:
                         continue
-                    F.append(f); T.append('light' if R.random() < (.3 if e < 1.14 else .05) else base if R.random() < .74 else ('deep' if base == 'navy' else 'navy'))
+                    F.append(f); T.append('light' if R.random() < (.22 if e < 1.14 else .04) else base if R.random() < .74 else ('deep' if base == 'navy' else 'navy'))
         add(T, V, F, False, M, flip=False)
     if not through:  # the broken point
         add(['light', 'deep', 'deep', 'navy', 'light', 'navy', 'deep'], [out(j, top[j]) for j in range(n)] + [Vector((3, 1, H + 1))], [(j, (j + 1) % n, n) for j in range(n)], False, M, flip=False)
@@ -329,10 +330,10 @@ def colossus(seed, shade, tilt, H=54, r=14.5, friends=((-1, 37, 5.4), (1, 19, 4.
                     m = sum((V[x] for x in f), Vector()) / 3
                     if j < 3 and seen(m) < 1.25:
                         continue
-                    l = ((m.x - 1) / 17) ** 2 + ((m.z - 17) / 20) ** 2 + R.uniform(-.16, .2); F.append(f); T.append(rim if l < .3 and not shade and R.random() < .5 else tone if l < .8 and j > 2 else 'deep' if R.random() < .6 else 'navy')
+                    l = ((m.x - 1 - (0 if shade else (m.z - 17) * .3)) / (17 if shade else 13)) ** 2 + ((m.z - 17) / (20 if shade else 26)) ** 2 + R.uniform(-.16, .2); F.append(f); T.append(rim if l < .3 and not shade and R.random() < .5 else tone if l < (.62 if shade else .5) and j > 2 else 'deep' if R.random() < .6 else 'navy')
         if F: add(T, V, F, False, M, flip=False)
     if shade:
-        lit(shade, M @ at(0, -1.2, .6)); lit(shade, M @ at(0, 2.6, .6), .55, rim)
+        q = at(0, 0, 3, s=(.86, .9, .84)); lit(shade, M @ at(0, -2.4) @ q); lit(shade, M @ at(0, 1.4) @ q, .6, rim)
 
     def ribbon(P, W, m='light', k=1.012):
         """a strip over the shell through (edge, height) points"""
@@ -347,8 +348,8 @@ def colossus(seed, shade, tilt, H=54, r=14.5, friends=((-1, 37, 5.4), (1, 19, 4.
             if R.random() < (.62 if j in (1, 2) else .8):
                 ribbon([(j + R.uniform(-.015, .015), z), (j + R.uniform(-.03, .03), z + L * .3), (j + R.uniform(-.02, .02), z + L * .7), (j, min(top[j], z + L))], [.05, R.uniform(.25, .62), R.uniform(.18, .5), .04])
             z += L + R.uniform(.3, 5)
-    for c in range(4 if shade else 3):  # cracks over the clear ice: they fork and go out
-        t, z = R.uniform(.75, 2.4), R.choice((3, 30, 24, 8)); a = R.uniform(.4, 1.1) * (1 if z < 16 else -1); P = [(t, z)]; s = R.choice((-1, 1))
+    for c in range(2 if shade else 0):  # cracks over the clear ice: they fork and go out
+        t, z = ((.55, 2) if c else (2.45, 32)); a = R.uniform(.4, 1.1) * (1 if z < 16 else -1); P = [(t, z)]; s = 1 if c else -1
         for i in range(6):
             a += R.uniform(-.55, .55); t += math.cos(a) * .13 * s; z += math.sin(a) * 3.2; P.append((max(.1, min(2.9, t)), max(0, z)))
         ribbon(P, [.05, .34, .2, .26, .15, .1, .02], k=1.02); q = P[2]; ribbon([q, (q[0] - s * .1, q[1] + 1.8), (q[0] - s * .16, q[1] + 4.4)], [.16, .1, .02], k=1.02)
@@ -376,7 +377,7 @@ def heart():
         for i in range(5):
             for j in range(n):
                 a, b, c, d = i * n + j, i * n + (j + 1) % n, i * n + n + j, i * n + n + (j + 1) % n
-                F += [(a, b, c), (b, d, c)] if i % 2 == 0 else [(a, b, d), (a, d, c)]; T += [band[i] if m else 'skin', ('vhot' if (j * 3 + i) % 7 == 0 else band[i]) if m else 'skin']
+                F += [(a, b, c), (b, d, c)] if i % 2 == 0 else [(a, b, d), (a, d, c)]; T += [band[i] if m else 'skin', (('vhot', band[i], 'vdim', band[i])[(j * 5 + i * 3) % 4]) if m else 'skin']
         add(T, V, F, False)
     for c in range(5):  # cracks from the core: forked, uneven, going out
         P = [pt(c * 1.4 + .3, 2.1, 1.0)]; t, i, a = c * 1.4 + .3, 2.1 + R.uniform(-.4, .4), R.uniform(0, 6.28); P = []; W = []
@@ -488,7 +489,7 @@ def strata():
         for z, s in ((zs[b], .7), (zs[b] + .35 * (zs[b + 1] - zs[b]), 0), (zs[b + 1], .35)):
             V += [(x, Y(x) + wav[i] * (.6 + .5 * math.sin(b * 2.1)) + pro[b] + s - 1.6 - .05 * z + (R.uniform(-.45, .45) if i % 2 else 0) + (9 if b == 7 and s == .35 else 0), Zf(x, z)) for i, x in enumerate(X)]
         F = [(k * N + i, k * N + i + 1, (k + 1) * N + i + 1, (k + 1) * N + i) for k in range(2) for i in range(N - 1)]
-        add([col[b] if R.random() < .95 else {'navy': 'deep', 'deep': 'navy', 'mid': 'deep', 'stone': 'navy'}[col[b]] for _ in F], V, F, False, None, flip=False)
+        add(col[b], V, F, False, None, flip=False)
         if b in (1, 5):  # a line of frost on the step
             V = [(x, Y(x) + wav[i] * .8 + d - 1.6 - .05 * zs[b + 1] + pro[b], Zf(x, zs[b + 1]) + dz) for d, dz in ((-.25, -.45), (-.1, .25), (2.4, .4)) for i, x in enumerate(X)]; add('edge', V, [(k * N + i, k * N + i + 1, (k + 1) * N + i + 1, (k + 1) * N + i) for k in range(2) for i in range(N - 1) if (i * 7 + b) % 5], False, None, flip=False)
     for i, (x, z, s) in enumerate(((-17, 7, 2.4), (-11.6, 9.8, 1.5), (-6, 8.6, 3.0), (-.6, 10.6, 1.3), (3.6, 9.6, 2.1), (11, 14, 2.6), (15.4, 14.6, 1.4), (19.6, 14, 2.1), (-14, 21.6, 1.7), (-3, 23, 2.2), (-20, 2.4, 2.8), (13, 3, 2.2))):
@@ -522,17 +523,17 @@ def cradle():
     for i, (x, z, w, h) in enumerate(((-13, 5, 8, 9), (-3, 4, 9, 8.4), (8, 5, 9, 9), (15.6, 2.4, 5, 6), (-8, 14, 7.4, 7), (3, 14.6, 7, 7.4), (-17, 1, 5, 6))):
         rock(('navy', 'deep', 'navy', 'deep', 'deep', 'navy', 'deep')[i], (x, Y(x) + .4, z), (w, 5.4, h), 30 + i, 16, lo=.86)
     for i, (x, z, h, t) in enumerate(S):
-        y = Y(x) - 4.2; egg((x - h * .5 * math.sin(math.radians(t)), y - .8, z - h * .46), h, 40 + i, tilt=t, lite=True); n = 6; a0 = R.uniform(0, 1)
+        y = Y(x) - 4.2; egg((x - h * .5 * math.sin(math.radians(t)), y - .8, z - h * .46), h, 40 + i, tilt=t, lite=True); n = 5; a0 = R.uniform(0, 1)
         for j in range(n):  # broken ice round every egg
-            a = a0 + 2 * pi * j / n; q = R.uniform(.52, .66); px, pz = x + math.cos(a) * h * q * .9, z + math.sin(a) * h * q
-            if pz > -1: crystal((px, y + 2.4, pz), (px + math.cos(a) * 1.6, y - 1.4 - R.uniform(0, 1.6), pz + math.sin(a) * 1.6), R.uniform(1.2, 2.1), 5, i * 20 + j, ('deep', 'light') if j % 3 else ('navy', 'deep'), 'light', tip=.4)
+            a = a0 + 2 * pi * j / n; q = R.uniform(.5, .6); px, pz = x + math.cos(a) * h * q * .9, z + math.sin(a) * h * q
+            if pz > -1: crystal((px, y + 2.4, pz), (px + math.cos(a) * 2.6, y - 2 - R.uniform(0, 2), pz + math.sin(a) * 2.6), R.uniform(1.7, 2.5), 5, i * 20 + j, ('deep', 'light') if j % 3 else ('navy', 'deep'), 'light', tip=.4)
     for x in (-12, 4, 15):
         rock('light', (x, Y(x) - 4, -.9), (7, 3.6, 1.6), int(x) + 30, 11)
 
 
 def gnawed():
     """a pillar of ice the wyrms have wound round: a waist worn thin, a polished groove climbing it like a screw; 15 across, 42 high"""
-    n, m = 13, 20; V, F, T = [], [], []; R = random.Random(3)
+    n, m = 11, 17; V, F, T = [], [], []; R = random.Random(3)
     for i in range(m + 1):
         z = -4 + 46 * i / m; u = (z - 17) / 25; r = 3.5 + 4.4 * abs(u) ** 1.7
         for j in range(n):
@@ -577,7 +578,7 @@ def scales():
     for i, (x, y, h, rz, rx, m) in enumerate(((-8.6, .6, 11, 14, 12, 'scale'), (-1.6, 2.4, 14.6, -8, 9, 'pearl'), (6.4, .8, 10.6, -24, 16, 'scale'), (2.4, -4.4, 6.6, 20, 32, 'pearl'), (-6, -5, 5.4, -30, 48, 'scale'), (11.6, -2.6, 7.4, -40, 22, 'pearl'))):
         w = h * .37; P = [(0, 1.06), (-.42, .93), (-.92, .62), (-1, .3), (-.6, -.1), (.6, -.1), (1, .3), (.92, .62), (.42, .93)]; q = at(x, y, -1.4, rz=rz, rx=-rx)
         A = [(a * w, -.09 * w * (1 - a * a) * 4 + .2, b * h) for a, b in P]; B = [(a * w * .8, y1 - .45, .06 * h + b * h * .84) for (a, b), (_, y1, _) in zip(P, A)]; C0 = (0, -.62 * w, h * .46); n = len(P)
-        add('light', A + B, [((j + 1) % n, j, n + j, n + (j + 1) % n) for j in range(n)], False, q, flip=True); add([m if j % 2 else 'scale' for j in range(n)], B + [C0], [((j + 1) % n, j, n) for j in range(n)], False, q, flip=True); add('scale', A, [tuple(reversed(range(n)))], False, q, flip=True)
+        add('light', A + B, [((j + 1) % n, j, n + j, n + (j + 1) % n) for j in range(n)], False, q, flip=True); add([m if j < 4 else 'scale' for j in range(n)], B + [C0], [((j + 1) % n, j, n) for j in range(n)], False, q, flip=True); add('scale', A, [tuple(reversed(range(n)))], False, q, flip=True)
     rock('light', (0, 0, -.8), (15, 6.6, 1.9), 3, 13)
 
 
@@ -834,22 +835,22 @@ def shedskin():
     """the shed skin of a wyrm, thrown off along the wall, 56 long: a slack sheet that has fallen flat, split along the back, torn through in places; only one bend still stands up over a hump of ice"""
     R = random.Random(8); Y = lambda x: -.0085 * x * x + 2
     P = curve([(-27, 3, 7.6), (-22, -3, 6.4), (-16.6, -3.4, 2.6), (-10, 0, 1.8), (-4, 1.6, 5.4), (2, .6, 8.6), (7.4, -1.6, 5), (12, -4.4, 1.9), (18, -6, 1.7), (23.6, -4.6, 1.6)], 5); n = len(P); m = 11; V, F, T = [], [], []
-    hole = lambda i, j: (7 < i < 12 and 3 <= j <= 5) or (21 < i < 27 and 2 <= j <= 4 + i % 2) or (33 < i < 37 and 5 <= j <= 7) or (13 <= i <= 33 and j == 4) or (i in (12, 28, 38) and j in (3, 4))
+    hole = lambda i, j: (7 < i < 12 and 2 <= j <= 4) or (24 < i < 29 and 1 <= j <= 3 + i % 2) or (35 < i < 39 and 2 <= j <= 4) or (13 <= i <= 23 and j == 5)
     for i, p in enumerate(P):  # a cut of the skin: wide and low, the top fallen in, the sides creased
-        t = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized(); s = Vector((t.y, -t.x, 0)).normalized(); w = (3.9 + .5 * math.sin(i * .8)) * min(1, .72 + i / 20) * (1 if i < n - 4 else .8); h = (3.0 if i < 6 else 1.9 + .5 * math.sin(i * .55)) * (1.05 if i % 2 else .9)
+        t = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized(); s = Vector((t.y, -t.x, 0)).normalized(); w = (5.2 + .5 * math.sin(i * .8)) * min(1, .72 + i / 20) * (1 if i < n - 4 else .8); h = (4.4 if i < 6 else 3.1 + .7 * math.sin(i * .55)) * (1.05 if i % 2 else .9)
         for j in range(m):
             a = pi * (-.12 + 1.24 * j / (m - 1)); sag = .62 * math.exp(-((j - 4.6 + math.sin(i * .5)) / 1.5) ** 2); V.append(p + s * math.cos(a) * w * (1 + .07 * math.sin(i * 2 + j)) + Vector((0, 0, math.sin(a) * h * (1 - sag) + R.uniform(-.16, .16) - (.5 if j in (0, m - 1) else 0))))
     for i in range(n - 1):
         for j in range(m - 1):
             a = i * m + j; q = (a, a + 1, a + m + 1, a + m)
             if not hole(i, j):
-                F.append(q); T.append('shed' if (i // 2) % 2 else 'shed2')
+                F.append(q); T.append('shed')
             elif any(not hole(i + d, j + e) for d, e in ((0, 1), (0, -1), (1, 0), (-1, 0))) and (i * 3 + j) % 2:  # torn rags at the holes
                 F.append(q[:3] if j % 2 else (q[0], q[1], q[3])); T.append('shed')
-    add(T, V, F, True, None, flip=False); add(['vdim'] * len(F), [v - Vector((0, 0, .09)) for v in V], [tuple(reversed(f)) for f in F], True, None, flip=False)
+    add(T, V, F, True, None, flip=False); add(['shed2'] * len(F), [v - Vector((0, 0, .09)) for v in V], [tuple(reversed(f)) for f in F], True, None, flip=False)
     M = at(24.6, -4.8, 1.2, rz=72, rx=-3)  # the mask of the head, sunk to one side
     ring = [((3.0, 1.8), 1.9), ((3.4, -1.2), 2.5), ((2.7, -4.4), 1.9), ((1.9, -7.6), 1.2), ((.6, -9.6), .5)]; V = [(k * x * (1.1 if k > 0 else .9), y, z) for (x, y), h in ring for k, z in ((-1, -.8), (-.8, h * .7), (-.2, h * .92 + (.3 if y > -3 else 0)), (.35, h * .5), (1, -.8))]
-    F = [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(4) for j in range(4) if not (i == 1 and j in (0, 3))]; add(['shed'] * len(F), V, F, False, M, flip=False); add(['vdim'] * len(F), [(x, y, z - .08) for x, y, z in V], [tuple(reversed(f)) for f in F], False, M, flip=False)
+    F = [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(4) for j in range(4) if not (i == 1 and j in (0, 3))]; add(['shed'] * len(F), V, F, False, M, flip=False); add(['shed2'] * len(F), [(x, y, z - .08) for x, y, z in V], [tuple(reversed(f)) for f in F], False, M, flip=False)
     for k, z in ((-1, 2.0), (1, 1.2)):
         horn('shed2', [(k * 2, 1.4, z), (k * 3.6, 4, z + .6), (k * 3.4, 7, z - .6)], .7, 5, 2, M)
     rock('deep', (1, 1.2, 1.4), (6.6, 3, 4.4), 17, 14); rock('deep', (-23, 2, 1), (4, 3, 3.4), 18, 11)  # what holds it up
@@ -872,7 +873,7 @@ def curtain(w, h, y, seed, tones, nu, nv, dx=0):
         for k in range(nu):
             a, b, c, d = i * (nu + 1) + k, i * (nu + 1) + k + 1, (i + 1) * (nu + 1) + k + 1, (i + 1) * (nu + 1) + k
             for f in ([(a, b, c), (a, c, d)] if (i + k) % 2 else [(a, b, d), (b, c, d)]):
-                m = sum((Vector(V[x]) for x in f), Vector()) / 3; l = ((m.x - dx) / (w * .42)) ** 2 + ((m.z - h * .3) / (h * .5)) ** 2 + R.uniform(-.2, .2); F.append(f); T.append(tones[0] if l < .22 else tones[1] if l < .75 else 'deep')
+                m = sum((Vector(V[x]) for x in f), Vector()) / 3; l = ((m.x - dx) / (w * .42)) ** 2 + ((m.z - h * .3) / (h * .5)) ** 2 + R.uniform(-.2, .2); F.append(f); T.append(tones[0] if l < .13 else tones[1] if l < .75 else 'deep')
     add(T, V, F, False, None, flip=False)
 
 
@@ -910,7 +911,7 @@ def coin(x, y, z, r, R, m='goldl', M=None):
 
 def heap(w, d, h, seed, coins, M=None):
     """a hill of coins: terraces with a rim that glints"""
-    R = random.Random(seed); n = 16; prof = [(1.02, -2), (1, .0), (.86, .16), (.8, .3), (.62, .47), (.56, .62), (.36, .76), (.26, .9), (.02, 1)]; V, F, T = [], [], []
+    R = random.Random(seed); n = 14; prof = [(1.02, -2), (1, .0), (.86, .16), (.8, .3), (.62, .47), (.56, .62), (.36, .76), (.26, .9), (.02, 1)]; V, F, T = [], [], []
     for i, (r, z) in enumerate(prof):
         for j in range(n):
             a = 2 * pi * j / n; k = 1 + .1 * math.sin(3 * a + seed) + R.uniform(-.05, .05); V.append((math.cos(a) * w * r * k, math.sin(a) * d * r * k, z * h if z > 0 else z))
@@ -949,10 +950,10 @@ def crownm(M, r=2, m='goldl'):
 
 def hoard():
     """the Ice Hoard: a dragon's bed of gold run out of a split wall of ice, high to the left and flowing down to the right, 46 wide, 30 high; a part of it is still locked in a clear block"""
-    heap(17, 9, 9.6, 3, 18, at(-5, 1.4, 0)); heap(11, 7, 4.6, 5, 9, at(10, -5.4, 0)); heap(6, 4.4, 2.6, 8, 5, at(-19, -7.6, 0))
+    heap(17, 9.6, 12.4, 3, 18, at(-5, .6, 0)); heap(11, 7, 4.6, 5, 9, at(10, -5.4, 0)); heap(6, 4.4, 2.6, 8, 5, at(-19, -7.6, 0))
     crystal((-14, 8, -4), (-25, 1, 33), 7.2, 6, 31, ('navy', 'deep', 'mid', 'light')); crystal((-2, 11, -4), (-6, 6, 25), 6.2, 6, 33, ('navy', 'deep', 'mid')); crystal((-21, 3, -3), (-29, -4, 16), 3.8, 6, 36); crystal((8, 11, -4), (11, 6, 20), 5, 6, 32, ('navy', 'deep', 'mid', 'light')); crystal((-9, 6, 0), (-13, -1, 15), 2.2, 6, 34, ('deep', 'mid'))
     # the clear block: gold caught inside, broken corner, worn edges
-    q = at(17, 1, 0, rz=-16, ry=7); A = [(-6.4, -5.4, -3), (6, -5.8, -3), (6.8, 5, -3), (-6, 5.4, -3), (-6.6, -4.6, 9), (3.4, -5.4, 11.6), (6.6, -1.6, 12), (6, 5, 17.6), (-5, 5.2, 19), (-6.4, 1, 15.4)]
+    q = at(15, -3, 0, rz=-16, ry=7); A = [(-6.4, -5.4, -3), (6, -5.8, -3), (6.8, 5, -3), (-6, 5.4, -3), (-6.6, -4.6, 9), (3.4, -5.4, 11.6), (6.6, -1.6, 12), (6, 5, 17.6), (-5, 5.2, 19), (-6.4, 1, 15.4)]
     hull('skin', A, q); hull('deep', [(x, y, z) for x, z in ((-6, -3), (6.6, -3), (6, 17), (-5, 18.4)) for y in (4.7, 6)], q)
     for a, b in ((0, 4), (1, 5), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 4)):
         va, vb = Vector(A[a]), Vector(A[b]); tube('mid', [va, va.lerp(vb, .3), va.lerp(vb, .72), vb], [.1, .3, .16, .24], 4, False, q)
@@ -961,11 +962,11 @@ def hoard():
         coin(R.uniform(-4.6, 4.6), R.uniform(-2.6, 2.6), 2 + 12.5 * (i / 13) + R.uniform(-1, 1), R.uniform(.7, 1.0), R, 'goldl' if i % 3 else 'gold', q @ at(rx=0))
     goblet(q @ at(-1.6, -1, 8.6, rx=24, ry=30, s=1.3)); lathe('silver', [(2.6, 0), (2.4, .5), (.02, 1)], 10, q @ at(1.8, 0, 5.4, rx=70, rz=20)); lathe('gold', [(1.0, 0), (1.9, 1.6), (1.6, 3.6), (.8, 4.4), (1.1, 5.2), (.02, 5)], 8, q @ at(-2.6, 0, 11, rx=-30, ry=-24))
     crownm(at(-20.4, -9.4, 1.9, rx=58, ry=14, rz=-24), 1.5)
-    chest(at(-15.6, -3.6, 4.6, rz=38, ry=-13, rx=-6, s=1.15)); q = at(8.8, -9.6, 1.4, rz=-58, rx=-64); chest(q @ Matrix.Scale(.8, 4))
+    chest(at(-14.6, -4.6, 5.4, rz=38, ry=-13, rx=-6, s=1.15)); q = at(8.8, -9.6, 1.4, rz=-58, rx=-64); chest(q @ Matrix.Scale(.8, 4))
     for M, m in ((at(3.2, -7.2, 3.4, rx=22), 'goldl'), (at(-9.4, -9.6, 1.4, ry=74, rz=30), 'silver'), (at(19, -10.4, .8, rx=66, rz=20), 'goldl')):
         goblet(M @ Matrix.Scale(1.15, 4), m)
-    lathe('silver', [(3.5, 0), (3.3, .5), (2, 1), (.9, 1.1), (.8, 1.9), (.02, 2.1)], 14, at(-1.4, -5.6, 5.2, rx=38, rz=-28)); lathe('goldl', [(3.7, -.05), (3.75, .5), (3.2, .62)], 14, at(-1.4, -5.6, 5.2, rx=38, rz=-28))
-    lathe('goldl', [(2.2, 0), (2.5, 2.5), (1.4, 5), (1.7, 6.6), (1.5, 6.6), (.02, 5.5)], 10, at(-6.4, -1.6, 8.2, rx=30, ry=-64)); box('silver', (2.6, .6, 9.4), (.5, .16, 11), None, (74, 0, 58)); rock('mid', (5, 0, -.9), (20, 8, 1.6), 9, 12)
+    lathe('silver', [(3.5, 0), (3.3, .5), (2, 1), (.9, 1.1), (.8, 1.9), (.02, 2.1)], 14, at(-1.4, -6.2, 6.4, rx=38, rz=-28)); lathe('goldl', [(3.7, -.05), (3.75, .5), (3.2, .62)], 14, at(-1.4, -6.2, 6.4, rx=38, rz=-28))
+    lathe('goldl', [(2.2, 0), (2.5, 2.5), (1.4, 5), (1.7, 6.6), (1.5, 6.6), (.02, 5.5)], 10, at(-6.4, -2.6, 10.6, rx=30, ry=-64)); box('silver', (2.6, -.6, 11.4), (.5, .16, 11), None, (74, 0, 58)); rock('mid', (5, 0, -.9), (20, 8, 1.6), 9, 12)
 
 
 def spill():
@@ -1006,12 +1007,13 @@ def treasure():
 # ----------------------------------------------------------------------------------------- the antechamber, the gate
 def sleeper():
     """a window of clear ice in the wall, 46 wide, 30 high: a dragon asleep far inside, half behind the facets"""
-    curtain(38, 27, 5.4, 6, ('glow', 'dim'), 7, 5, 2); lit(sh_curled, at(-.6, 1.4, 4.2, s=(.86, .55, .86))); lit(sh_curled, at(-.6, 3.6, 4.2, s=(.86, .3, .86)), .5)
+    curtain(38, 27, 5.4, 6, ('glow', 'dim'), 7, 5, 2); lit(sh_curled, at(-1.6, 1.0, 5.4, s=(.84, .55, 1.0))); lit(sh_curled, at(-1.6, 3.4, 5.4, s=(.84, .3, 1.0)), .5)
     o = [(math.cos(a) * 20.4 * q, 13.4 + math.sin(a) * 13.6 * q) for a, q in [(2 * pi * i / 13, random.Random(50 + i).uniform(.84, 1.1)) for i in range(13)]]; n = len(o)
-    for i in range(n):  # broken blocks round it
-        x, z = o[i]; a = math.atan2(z - 13.4, x); R = random.Random(i + 9)
-        crystal((x * 1.0, 3.4, z), (x * 1.0 + math.cos(a) * 6, -3 - R.uniform(0, 3), z + math.sin(a) * 6 + 1), R.uniform(2.6, 4.4), 5, 200 + i, ('navy', 'deep', 'mid') if i % 3 else ('navy', 'violet', 'lilac'), caps=True, tip=.3)
-    for x, z, x1, z1, r in ((-15, -2, -8.6, 11.6, 1.5), (9, -2, 12.6, 9.4, 1.8), (16, -2, 12.4, 17, 2.2), (-19, 0, -14, 19, 2.0)):  # crystals before it
+    for i in range(n):  # the broken rim of ice round it, blocks at the sides only
+        x, z = o[i]; x1, z1 = o[(i + 1) % n]; a = math.atan2(z - 13.4, x); R = random.Random(i + 9); tube('deep' if i % 3 else 'navy', [(x, 2.6, z), ((x + x1) / 2 * 1.04, .4 - i % 2, (z + z1) / 2 + .4), (x1, 2.6, z1)], [3.2, 2.4 + i % 3 * .9, 3.2], 6, False)
+        if z < 19:
+            crystal((x * 1.04, 3.4, z - 3), (x * 1.06 + R.uniform(-2, 5) * (1 if x > 0 else -1), -3 - R.uniform(0, 3), z + R.uniform(5, 13)), R.uniform(2.2, 3.8), 5, 200 + i, ('navy', 'deep', 'mid') if i % 3 else ('navy', 'violet', 'lilac'), caps=True, tip=.3)
+    for x, z, x1, z1, r in ((-13, -2, -9.6, 7, 1.3), (6, -2, 8.6, 5.4, 1.2), (-19, 0, -15, 17, 2.0)):  # crystals before it
         crystal((x, -1.4, z), (x1, -3.4, z1), r, 6, int(x) + 80, ('navy', 'deep', 'mid', 'light'))
     rock('light', (0, 0, -1), (22, 5, 2.4), 2, 14)
 
@@ -1020,7 +1022,7 @@ def slashes():
     """a slab of wall ice, 34 wide, 27 high, torn by one stroke of a claw: four deep furrows, lit in the depth"""
     R = random.Random(6); nx, nz = 8, 6
     V = [(-17 + 34 * i / nx + (R.uniform(-1, 1) if 0 < i < nx else 0), .4 - 1.6 * math.sin(pi * i / nx) + R.uniform(-.4, .4), -3 + 31 * j / nz - (abs(i - 4) ** 1.6 * .7 if j == nz else 0)) for j in range(nz + 1) for i in range(nx + 1)]
-    F = [(j * 9 + i, j * 9 + i + 1, j * 9 + i + 10, j * 9 + i + 9) for j in range(nz) for i in range(nx)]; add([('deep', 'navy', 'mid', 'deep')[R.randrange(4)] for _ in F], V, F, False, None, flip=False)
+    F = [(j * 9 + i, j * 9 + i + 1, j * 9 + i + 10, j * 9 + i + 9) for j in range(nz) for i in range(nx)]; add(['navy' if i < nx * 2 else 'deep' for i in range(len(F))], V, F, False, None, flip=False)
     for i in range(4):
         x, z = -9.4 + i * 5.4, 24.4 - abs(i - 1.4) * 1.8; L = (15, 20, 18, 12)[i]; P = curve([(x, -1.5, z), (x + 3.4, -1.75, z - L * .4), (x + 4.6, -1.7, z - L)], 5); k = len(P) - 1
         w = [max(.05, 1.25 * math.sin(pi * (j / k) ** .7) ** .8) for j in range(k + 1)]; tube('light', P, [a * 1.45 for a in w], 5, False, flat=.6); tube('shadow', [p + Vector((0, -.55, 0)) for p in P], [a * .95 for a in w], 5, False, flat=.5); tube('glow', [p + Vector((.1, -.95, 0)) for p in P], [a * .34 for a in w], 4, False)
@@ -1126,7 +1128,7 @@ def export(name):
         mt = bpy.data.materials.new(m); mt.use_nodes = True; p = mt.node_tree.nodes['Principled BSDF']; col = (*lin(d[0]), 1)
         p.inputs['Base Color'].default_value = col; p.inputs['Roughness'].default_value = {'Metal': .35, 'Ice': .25, 'Glass': .1}.get(d[1], .9); p.inputs['Metallic'].default_value = .6 if d[1] == 'Metal' else 0
         if len(d) > 2 and d[2]:
-            p.inputs['Emission Color'].default_value = col; p.inputs['Emission Strength'].default_value = d[2]
+            p.inputs['Emission Color'].default_value = col; p.inputs['Emission Strength'].default_value = d[2] / max(lin(d[0])) * (1 if m in FULL else .8)
         if len(d) > 3:
             p.inputs['Alpha'].default_value = d[3]; mt.surface_render_method = 'BLENDED'
         me.materials.append(mt); total += sum(len(f.vertices) - 2 for f in me.polygons)

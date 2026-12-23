@@ -1254,7 +1254,7 @@ byMap.frostpeak_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 8, scale = 26 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Glacier", floor = "Ice", accent = "Glacier", bed = "Salt" },
+	materials = { wall = "Glacier", floor = "Ice", accent = "Salt", bed = "Salt" },
 	wiggle = 4,
 	rooms = {
 		room({ role = "crevasse", decor = "icecave", plan = "rect", hx = 42, hz = 26, flat = true, h = 36, floor = "Snow" }),
@@ -1302,7 +1302,7 @@ byMap.frostpeak_cave = {
 		{ kind = "niche", x = 107, z = -140, r = 11, h = 22 },
 		{ kind = "niche", x = 24, z = -187, r = 7, h = 15 },
 		-- the Ice Hoard: the bay of the great heap, seen from both ways in
-		{ kind = "niche", x = 96, z = 186, r = 14, h = 28 },
+		{ kind = "niche", x = 96, z = 186, r = 18, h = 30 },
 		-- the Dragon's Ribs: room at both sides of the way for the skull's lower jaw
 		{ kind = "niche", x = 158, z = -18, r = 8, h = 30 },
 		{ kind = "niche", x = 158, z = 18, r = 8, h = 30 },
