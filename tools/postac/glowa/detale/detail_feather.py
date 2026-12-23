@@ -1,6 +1,6 @@
 """detail_feather: two feathers tucked behind the right ear (+X, as Data/FaceParts.DETAILS): a big pale one with a dark
 end and a dark bar, bent back over the head, and a small one leaning further back; a leather thong binds their quills
-under a gold cuff, its end hangs with a bead.
+under a gold cuff.
 
 The binding lies on the scalp behind the top of the ear: over shaved sides (skin at x 0.50) it touches the skin, in thick
 hair (x 0.58-0.62 there) it is half sunk and the cuff looks out. The quills' ends are under the skin, inside the thong.
@@ -134,12 +134,4 @@ def build():
     lathe(k, "gold", NECK + mid - AXIS * 0.012, AXIS,
           [(-0.030, r * 0.6), (-0.030, r * 1.18), (-0.017, r * 1.18), (-0.012, r * 0.92), (0.014, r * 0.92),
            (0.019, r * 1.22), (0.033, r * 1.22), (0.030, r * 0.5)], 10)
-    # the thong's end with the bead
-    top = NECK + mid - AXIS * 0.050 + V(0.030, -0.012, 0)
-    line = np.array([top, top + V(0.030, -0.012, -0.018), top + V(0.042, -0.018, -0.070), top + V(0.038, -0.018, -0.200)])
-    tube(k, line, np.repeat(V(1, 0, 0)[None], 4, 0), 0.0085, "leather", 3)
-    b = top + V(0.040, -0.018, -0.130)
-    lathe(k, "gem", b, V(0, 0, 1), [(-0.026, 0.010), (-0.013, 0.027), (0.013, 0.027), (0.026, 0.010)])
-    lathe(k, "gold", b + V(0, 0, 0.031), V(0, 0, 1), [(-0.008, 0.012), (0, 0.019), (0.008, 0.012)], 6)
-    lathe(k, "gold", b - V(0, 0, 0.031), V(0, 0, 1), [(-0.008, 0.012), (0, 0.019), (0.008, 0.012)], 6)
     return k

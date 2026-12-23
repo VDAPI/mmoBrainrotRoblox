@@ -207,31 +207,14 @@ def paint_cheeks():
 
 
 def paint_ash():
-    """Ash wiped by hand: four fingers drawn over one cheek to the jaw, three along the brow, two on the other side."""
+    """Ash laid on with a flat brush: one broad bar straight down over each eye, from the forehead to the cheekbone,
+    blunt below (thin ends there would read as tears), and a narrow bar beside each on the temple."""
     c = Coat()
-
-    def drag(lines, width, seed, k, load=0.86, dry=0.62):
-        """Fingers side by side: each its own streak with a clear edge, the palm's thin film between them."""
-        film = Coat()
-        for i, pts in enumerate(lines):
-            o = Coat()
-            o.brush(pts, np.asarray(width) * (1.04, 1.12, 1.04, 0.92)[i % 4], seed + i, load=load, dry=dry, lanes=5,
-                    rough=0.09, ragged=0.34, begin=0.030)
-            film.brush(pts, np.asarray(width) * 1.7, seed + 20 + i, load=0.50, dry=0.30, lanes=9, rough=0.12,
-                       ragged=0.4, begin=0.05)
-            a = 0.50 * c.blur(o.a, 0.008) + 0.55 * o.a
-            c.put(np.s_[:, :], np.clip(a * k * (0.72 + 0.42 * noise(c.X * 26, c.Z * 26, seed + 60)), 0, 1),
-                  0.76 + 0.20 * noise(c.X * 40, c.Z * 40, seed + 61))
-        c.put(np.s_[:, :], 0.38 * c.blur(film.a, 0.006) * k, 0.80)
-
-    x0, x2, z2 = (0.122, 0.098, 0.104, 0.134), (0.365, 0.372, 0.338, 0.268), (-0.200, -0.268, -0.326, -0.352)
-    drag([[(x0[i], -0.075 - 0.052 * i), (0.215 + 0.002 * i, -0.112 - 0.055 * i), (x2[i], z2[i])] for i in range(4)],
-         [0.030, 0.044, 0.042, 0.030], 71, 1.05)
-    drag([[(a, 0.338 - 0.050 * i), (0.0, 0.372 - 0.050 * i), (b, 0.325 - 0.050 * i)]
-          for i, (a, b) in enumerate(((-0.205, 0.190), (-0.240, 0.232), (-0.190, 0.205)))],
-         [0.030, 0.043, 0.042, 0.028], 81, 1.0)
-    drag([[(-0.125 - 0.012 * i, -0.090 - 0.052 * i), (-0.225, -0.110 - 0.054 * i),
-           (-0.345 + 0.03 * i, -0.165 - 0.054 * i)] for i in range(2)], [0.028, 0.042, 0.040, 0.026], 91, 0.95)
+    for s in (1, -1):
+        c.brush([(s * 0.186, 0.318), (s * 0.192, 0.05), (s * 0.186, -0.212 - 0.010 * s)], [0.150, 0.158, 0.150], 72 + s,
+                load=1.12, dry=0.26, lanes=15, rough=0.035, ragged=0.03, begin=0.045)
+        c.brush([(s * 0.300, 0.236), (s * 0.312, 0.05), (s * 0.306, -0.120)], [0.030, 0.034, 0.030], 76 + s, load=1.05,
+                dry=0.35, lanes=5, rough=0.06, ragged=0.08, begin=0.02)
     return c.image()
 
 
@@ -307,7 +290,7 @@ def paint_half():
     c.a = c.a * (1 - ss(-0.004, 0.004, -c.X - out)) * (1 - 0.8 * ss(0.33, 0.39, -c.X) * ss(0.42, 0.62, noise(
         z * 130, c.X * 9, 145)))
     zz = np.linspace(0.392, -0.505, 12)
-    c.brush(np.stack([0.066 + 0.012 * np.sin(zz * 9 + 0.6), zz], -1), [0.010, 0.017, 0.015, 0.017, 0.007], 141,
+    c.brush(np.stack([0.066 + 0.012 * np.sin(zz * 9 + 0.6), zz], -1), [0.014, 0.025, 0.022, 0.025, 0.010], 141,
             load=1.2, dry=0.45, lanes=4, rough=0.12)
     for i, q in enumerate((0.317, 0.262, 0.211, -0.385, -0.440)):
         c.dot(0.100 + 0.012 * np.sin(q * 9 + 0.6), q, (0.0095, 0.0135, 0.0095, 0.0125, 0.0095)[i], 150 + i)

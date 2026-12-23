@@ -1,7 +1,8 @@
 """detail_beads: thin temple braids in the hair's colour with carved gold and silver beads: two on the character's left, a
 long one with a stone set in its big bead and a short one by the ear, and one on the right. Each starts as a flat fan of
 hair combed off the temple, its rim under the skin (it holds on a bald or shaven head too), gathered in a small knot; the
-braid lies along the cheek and curves in under the jaw, just clear of the broadest of the eight faces.
+braid lies along the cheek and curves in under the jaw, just clear of the broadest of the eight faces. A thin thong ties
+the knots together round the back of the head: under the hair, but on a bald head it is what holds the braids.
 
 A braid is an ear of plump lobes, left and right in turns, each tucked under the one before: two chains of cheap closed
 pieces that read as a plait from every side."""
@@ -11,6 +12,7 @@ import math
 import numpy as np
 from wlosy import HEAD, Kit, V, smooth, unit, vertex_normals
 
+from detale.detail_circlet import tube
 from fryzury.hair_long import spline
 
 WIDTH, PITCH = 0.088, 0.091  # a braid's width; how far down the next pair of lobes sits
@@ -168,8 +170,20 @@ def stone(k, line, s, off, w, h):
     k.add("gem", top, np.repeat(U[None], 6, 0), np.full((6, 2), 0.5), [f])
 
 
+def thong(k, sides=28):
+    """From the knot on the left round the back to the knot on the right, on the skin."""
+    a = np.radians(np.linspace(-68, -291, sides))
+    z = 0.262 - 0.085 * np.sin(np.linspace(0, math.pi, sides)) ** 2
+    D = np.stack([np.sin(a), np.cos(a), np.zeros(sides)], -1)
+    P = HEAD.shoot(np.stack([z * 0, z * 0, z], -1), D)
+    N = HEAD.normal(P, 0.05)
+    lift = 0.007 + 0.030 * np.exp(-np.minimum(np.arange(sides), np.arange(sides)[::-1]) / 1.2)  # over the knots
+    tube(k, P + N * lift[:, None], N, 0.015, "leather", 4, math.pi / 4)
+
+
 def build():
     k = Kit(7)
+    thong(k)
     # the left, long: a spacer, the big bead with the stone, a carved silver one over the tuft
     a = Line(-1, ((0.205, 0.255, 0.478), (0.190, 0.150, 0.522), (0.174, 0.000, 0.550), (0.170, -0.140, 0.534),
                   (0.180, -0.280, 0.494), (0.200, -0.420, 0.436), (0.226, -0.560, 0.384)))
