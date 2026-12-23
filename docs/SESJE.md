@@ -18439,9 +18439,12 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
   snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.
 
+
 ## 2026-12-23 postac: barwniki na strojach B (R11, gałąź `zespol/postac/barwniki`, czeka na ocenę barw)
 - `tools/postac/barwniki.py` (maski z atlasu albo gotowe, mapy, paczka 4 FBX, plansza), `tools/studio/import_dyes.luau`,
   `Data/OutfitDyes`, `Logic/OutfitDye`, `BodyB.dyeMap` / `takesDye` / `dye`, `AvatarBuild.placeOutfitB` (`tint`),
   `CharacterLook` (`bodyBTint`). Test `outfitdyes.spec`. Przepis w `docs/JAK-DODAC.md` („Barwnik na stroju B”).
 - v2: `BODY_B_DYES` (19 barwników), nowe mapy, `Wardrobe/Model` (`tones`, `tone`, `pickTone`, ostrzeżenie `wardrobe.dye.same`),
   `Preview` (kolumna kółek przewijana, pod paskiem przymiarki), klucz `wardrobe.dye.refused` scalony z `wardrobe.error.noDye`.
+- v3: `tools/postac/barwniki.py` (`calm`, `outline`, nowy `dusty`), nowe mapy, 4 barwy w `BODY_B_DYES`, `BodyB.dyeColor`, `UI/DyeLook`
+  (sklep premium, wędrowny kupiec, Łowczy), kafelki barwników w garderobie (`LookTile` `swatch`), komentarze przy `BodyB.takesDye`.

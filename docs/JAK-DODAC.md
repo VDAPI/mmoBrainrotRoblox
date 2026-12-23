@@ -640,7 +640,8 @@
   średni kolor do `Data/OutfitDyes.cloth`, `pack` (FBX z kwadratem `dye_<id>` na strój), w Studio Import 3D i
   `tools/studio/import_dyes.luau`. Gra: `Assets.BodyB.dye_<id>` (SurfaceAppearance, `TintMask`), `Util/BodyB.dye`,
   kolor z `Logic/OutfitDye.tint`. Bez mapy strój nie przyjmuje barwnika (`BodyB.takesDye`), nic nie trzeba wyłączać.
-  Druga tkanina stroju: `parts` (ciemniejsza: `level`, tylko częściowo barwiona: `hold`). Okno:
+  Druga tkanina stroju: `parts` (ciemniejsza: `level`, tylko częściowo barwiona: `hold`); plamy: `calm`; obrys haftu: `outline`;
+  kurz u dołu: `dust`. Próbka barwnika w oknie: `BodyB.dyeColor` (strój) albo `UI/DyeLook` (noszony strój), nie `def.color`. Okno:
   `BodyB.takesDye(CharacterLook.bodyBOf(strój, klasa))` = czy strój przyjmuje barwniki, `OutfitDye.same(bodyB, dye)` = barwa
   prawie taka jak tkanina stroju. Nowy barwnik: gdy na strojach B jest za blisko innego (`outfitdyes.spec` podaje parę),
   dostaje własny kolor w `BODY_B_DYES` (`Data/Cosmetics`), `dye.main` zostaje dla strojów z zestawów.

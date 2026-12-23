@@ -2,7 +2,8 @@
 -- A tile of the wardrobe's shelf (mock-up R03, docs/zespol/postac/OKNO.md): a clear picture on its thing's colour, a
 -- small sign of its state in the corner (★ in use, ✓ owned, a lock for one to be won; nothing for one for sale) and a
 -- bar with the name on one line and the state under it: "In use", "Owned", "◆ 1300", "◆ 1050 −30%" or where it is won.
--- Without a picture (its sheet waits for the upload) the thing's sign stands in a round badge on its colour.
+-- Without a picture (its sheet waits for the upload) the thing's sign stands in a round badge on its colour; a dye is a
+-- disc of its colour.
 -- The tile keeps its instances while its thing stays on the shelf: everything in it follows `Item`.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +37,7 @@ export type Look = {
 	artScale: number?, -- a sign instead of a picture (the lock of a closed set): its part of the picture's room
 	icon: string, -- the glyph without a picture
 	color: string, -- hex
+	swatch: boolean?, -- without a picture: a plain disc of the colour (a dye), no glyph
 }
 
 export type Props = {
@@ -176,10 +178,10 @@ local function LookTile(scope: Scope, props: Props): Instance
 							return not use(pictured)
 						end),
 						BackgroundColor3 = scope:Computed(function(use): Color3
-							return Theme.mix(use(tint), Theme.Paper.Sunken, 0.7)
+							return if use(look).swatch then use(tint) else Theme.mix(use(tint), Theme.Paper.Sunken, 0.7)
 						end),
 						Text = of(function(l): string
-							return l.icon
+							return if l.swatch then "" else l.icon
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Title,

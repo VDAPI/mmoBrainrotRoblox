@@ -66,6 +66,7 @@ export type Item = WardrobeShelf.Entry & {
 	art: string?, -- its picture (Logic/UiArt key)
 	icon: string, -- the glyph without a picture
 	color: string, -- hex, behind the picture
+	swatch: boolean?, -- a dye: without a picture the badge is a disc of its colour
 	price: number?, -- for sale: the week's price
 	full: number?, -- and the list price when the week's is lower
 	from: string?, -- won in the game: one word
@@ -294,6 +295,18 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		return out
 	end)
 
+	-- The outfit the preview shows on the shelves of outfits and dyes: whether it is the Roblox avatar, and its body B
+	-- look (nil: a kit).
+	local function shownOutfit(use: Use): (boolean, string?)
+		local mine = use(classId)
+		local id = use(keptOutfit) or wornOf(use, "outfit")
+		if id == Model.AVATAR then
+			return true, nil
+		end
+		local def = Cosmetics.get(id or "")
+		return false, CharacterLook.bodyBOf(if def then def.id else nil, if def and def.class then def.class else mine)
+	end
+
 	-- ------------------------------------------------------------------------------------------ the shelf's tiles
 	local function nameOf(use: Use, def: Cosmetics.Def): string
 		local short = `{def.nameKey}.short`
@@ -312,6 +325,13 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		local mine = use(classId)
 		local f = use(filter)
 		local mountId = if k == "mountskin" then use(mountShown) else nil
+		-- a dye in the colour it has on the shown outfit; its picture is a bottle in the main colour, so on a body B
+		-- outfit the disc stands instead
+		local onLook: string? = nil
+		if k == "dye" then
+			local _, look = shownOutfit(use)
+			onLook = if BodyB.ready(look) then look else nil
+		end
 		if k == "outfit" and type(mine) == "string" then
 			local look, class = ClassLooks.get(mine), Classes.get(mine)
 			table.insert(list, {
@@ -362,9 +382,10 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 				shared = k == "outfit" and def.class == nil,
 				other = k == "outfit" and def.class ~= nil and def.class ~= mine,
 				name = WardrobeShelf.tileName(nameOf(use, def)),
-				art = UiArtState.cosmetic(use, def.id),
+				art = if onLook then nil else UiArtState.cosmetic(use, def.id),
 				icon = def.icon,
-				color = def.color,
+				color = if def.dye then BodyB.dyeColor(onLook, def.dye) else def.color,
+				swatch = def.dye ~= nil,
 				price = if forSale then price else nil,
 				full = if forSale and price < def.price then def.price else nil,
 				from = if state == "earned" and def.obtain
@@ -477,18 +498,6 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		}
 	end
 
-	-- The outfit the preview shows on the shelves of outfits and dyes: whether it is the Roblox avatar, and its body B
-	-- look (nil: a kit).
-	local function shownOutfit(use: Use): (boolean, string?)
-		local mine = use(classId)
-		local id = use(keptOutfit) or wornOf(use, "outfit")
-		if id == Model.AVATAR then
-			return true, nil
-		end
-		local def = Cosmetics.get(id or "")
-		return false, CharacterLook.bodyBOf(if def then def.id else nil, if def and def.class then def.class else mine)
-	end
-
 	local picked = scope:Computed(function(use): Picked?
 		local id = (if use(kind) == "outfit" then use(toneCard) else nil) or use(pickedKey)
 		if not id or use(kind) == Model.TRANSMOG then
@@ -533,7 +542,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		end
 		if def.dye and forSale and not warn then
 			local _, look = shownOutfit(use)
-			if OutfitDye.same(look, def.dye) then
+			if BodyB.ready(look) and OutfitDye.same(look, def.dye) then
 				warn = Text.get(use, "wardrobe.dye.same")
 			end
 		end
@@ -778,7 +787,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 			if dye then
 				table.insert(out, {
 					id = entry.id,
-					color = Theme.tint(if look then OutfitDye.colorOf(dye) else dye.main),
+					color = Theme.tint(BodyB.dyeColor(look, dye)),
 					owned = entry.state == "on" or entry.state == "owned",
 				})
 			end

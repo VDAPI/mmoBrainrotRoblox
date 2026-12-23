@@ -3,7 +3,8 @@
 -- map: the atlas with the main cloth bleached and its alpha = where that cloth is (tools/postac/barwniki.py maps). In
 -- the place it is the SurfaceAppearance ReplicatedStorage.Assets.BodyB.dye_<outfit> with AlphaMode.TintMask, made by
 -- tools/studio/import_dyes.luau; Roblox then multiplies only the cloth by `Color` (Logic/OutfitDye.tint), skin, metal,
--- leather and embroidery keep their texels. An outfit without its map takes no dye (Util/BodyB.takesDye).
+-- leather and embroidery keep their texels. While an outfit is in the place without its map it
+-- takes no dye (Util/BodyB.takesDye).
 -- `cloth`: the mean colour of the main cloth as painted (printed by the tool), for OutfitDye.same.
 
 local OutfitDyes = {}
@@ -27,7 +28,7 @@ OutfitDyes.cloth = table.freeze({
 	rycerz_zmierzchu = "#192337",
 	mag_szronu = "#342846",
 	zakon_lampy = "#706C57",
-	lowca_nocy = "#1F2738",
+	lowca_nocy = "#1E2638",
 	najemnik_polnocy = "#5A251A",
 	popielny_arcymag = "#3B342F",
 	wyrocznia = "#1A4648",

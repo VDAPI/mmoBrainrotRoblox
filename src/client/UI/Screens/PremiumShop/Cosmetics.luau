@@ -17,6 +17,7 @@ local CosmeticData = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Device = require(script.Parent.Parent.Parent.Device)
+local DyeLook = require(script.Parent.Parent.Parent.DyeLook)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PremiumConfirm = require(script.Parent.Parent.Parent.PremiumConfirm)
@@ -41,6 +42,13 @@ local OFFER_PAD = 8
 local OFFER_GAP = 4
 local OFFER_TILE = 52
 local OFFER_CARD_HEIGHT = OFFER_PAD * 2 + OFFER_TILE + 22 + 18 + 22 + Theme.Size.MinTouch * 2 + OFFER_GAP * 5
+
+-- A cosmetic's tile in its colour; a dye's in the one it has on the worn outfit (UI/DyeLook).
+local function tileColor(scope: Scope, def: CosmeticData.Def): Fusion.Computed<Color3>
+	return scope:Computed(function(use): Color3
+		return Theme.tint(DyeLook.color(use, def))
+	end)
+end
 
 local function ownedOf(value: any): { [string]: boolean }
 	return if type(value) == "table" then value else {}
@@ -153,8 +161,10 @@ local function row(
 	return Cards.card(scope, {
 		order = order,
 		glyph = def.icon,
-		art = UiArtState.cosmetic(Fusion.peek, def.id),
-		tileColor = Theme.tint(def.color),
+		art = scope:Computed(function(use): string?
+			return DyeLook.art(use, def)
+		end),
+		tileColor = tileColor(scope, def),
 		title = Text.T(scope, def.nameKey),
 		subtitle = if price < def.price
 			then scope:Computed(function(use): string
@@ -239,7 +249,7 @@ local function offerCard(
 						Name = "Tile",
 						LayoutOrder = 1,
 						Size = UDim2.fromOffset(OFFER_TILE, OFFER_TILE),
-						BackgroundColor3 = Theme.tint(def.color),
+						BackgroundColor3 = tileColor(scope, def),
 						Text = def.icon,
 						TextScaled = true,
 						FontFace = Theme.Fonts.BodyBold,
