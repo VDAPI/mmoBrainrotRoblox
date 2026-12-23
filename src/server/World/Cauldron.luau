@@ -2,12 +2,17 @@
 -- alchemia: kociol (2026-12-15): the Cauldron of Experiments in the world. A Part or Model named AlchemyCauldron in the
 -- Workspace (the city's own model, once the apothecary has it) is used as it is; without one a stand-in is built from
 -- parts at Data/Experiments.CAULDRON: a black iron pot on three legs over a ring of stones and logs, its liquid a flat
--- disc at the rim. Either way the cauldron gets the tag Cauldron.TAG and an invisible anchor part `CauldronFx` at the
+-- disc at the rim. miasto R22 (art/zespol/miasto/gospodarstwo v3): with the kit model city_cauldron_01 imported the
+-- alchemists' cauldron stands there instead (its shape: Logic/CauldronShape). Either way the cauldron gets the tag Cauldron.TAG and an invisible anchor part `CauldronFx` at the
 -- liquid's middle, where the clients draw the bubbles, the fire, the coloured smoke and the flash of a discovery
 -- (Controllers/CauldronController) from the attributes ExperimentService writes on the anchor.
 
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+
+local CauldronShape = require(ReplicatedStorage.Shared.Logic.CauldronShape)
+local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 
 local Cauldron = {}
 
@@ -41,11 +46,48 @@ local function upright(at: CFrame): CFrame
 	return at * CFrame.Angles(0, 0, math.rad(90))
 end
 
+-- The city's model (nil before its import): the drawn meshes collide with nothing, unseen smooth pieces do.
+local function cityModel(base: CFrame): Model?
+	local template, height = KitAssets.model(CauldronShape.MODEL)
+	if not template or height <= 0 then
+		return nil
+	end
+	local model = template:Clone()
+	model.Name = "AlchemyCauldronPrefab"
+	model:ScaleTo(CauldronShape.HEIGHT / height)
+	local p = CauldronShape.PIVOT
+	-- the kit's half turn: the art's front is the model's local -Z
+	model:PivotTo(base * CFrame.new(p[1], p[2], p[3]) * CFrame.Angles(0, math.pi, 0))
+	for _, d in model:GetDescendants() do
+		if
+			d:IsA("BasePart")
+			and string.sub(KitAssets.meshName(d), 1, #CauldronShape.LIQUID) == CauldronShape.LIQUID
+		then
+			d.Name = "Liquid" -- Cauldron.prepare anchors the effects to it, the clients colour it
+		end
+	end
+	for _, c in CauldronShape.SOLIDS do
+		local at = base * CFrame.new(c.x, c.y + c.h / 2, c.z) * CFrame.Angles(0, math.rad(c.rot), 0)
+		local body = if c.r
+			then part(model, "Barrier", Enum.PartType.Cylinder, Vector3.new(c.h, c.r * 2, c.r * 2), upright(at))
+			else part(model, "Barrier", Enum.PartType.Block, Vector3.new(c.w or 1, c.h, c.d or 1), at)
+		body.Transparency = 1
+		body.CastShadow = false
+		body.CanCollide = true
+	end
+	model:SetAttribute("FireDrop", CauldronShape.FIRE_DROP)
+	return model
+end
+
 -- The stand-in model with its base centre on `floor` (a world point), turned by `facing` degrees.
 function Cauldron.build(floor: Vector3, facing: number): Model
+	local base = CFrame.new(floor) * CFrame.Angles(0, math.rad(facing), 0)
+	local city = cityModel(base)
+	if city then
+		return city
+	end
 	local model = Instance.new("Model")
 	model.Name = "AlchemyCauldronPrefab"
-	local base = CFrame.new(floor) * CFrame.Angles(0, math.rad(facing), 0)
 	-- the fire pit: a ring of stones, crossed logs
 	for i = 0, 9 do
 		local angle = i / 10 * math.pi * 2
