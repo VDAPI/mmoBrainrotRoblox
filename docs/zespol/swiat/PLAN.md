@@ -287,6 +287,9 @@ basenów, wypłaszczeń i ramp w Data/Terrain, zamrożone wysokości testów bez
 z prostokątnym otworem w terenie; droga do ruin biegnie przez kuźnię, jej most zastępuje `Bridge_1_stone`, nowe
 pole `throughRoad`). Trzy obozy z grupami na placach (14 obozów, 38 wpisów); kontrakty tych expowisk
 przeliczone (`tools/contracts_gen.luau`, nowe udziały rodzajów).
+  2026-12-23: Cmentarzysko Mamutów powiększone 2 razy (`scale`), środek (112, −491), mamuty między kłami wielkiej
+  czaszki (koło 24), kryjówka Elity II `frostpeak_tuskcamp` za prawym kłem (koło 21; było (242, −598)); obóz łowiecki
+  olbrzymów 50 studów dalej na północ (100, −690), `fp_tusk_arch` przy nowej bramie.
 **R12 (2026-12-22, noc/r12):** Posągi Olbrzymów (`world_giant_statues_01`, Lodowe Szczyty, szczyt Szlaku
 Olbrzymów, punkt 11 drogi przesunięty na linię 10–12; zagłębienie szczytu szersze (nowe pole `flat`) i płaskie na 80
 (nowe pole `levels` w `Data/Terrain/Passes`), półka do punktu 9, kopiec ze szczytu usunięty, schronisko za placem,

@@ -15,6 +15,7 @@
 -- S108 (the side arcs): seven more NPC places and 25 fp_* anchors, never added to `avoid` (groups and nodes stay).
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east). Names are unique across all maps (/tparea).
@@ -57,8 +58,8 @@ local SITES: { [string]: Site } = {
 	-- Mammoth Tundra
 	-- a field of giant skeletons (R11: Cmentarzysko Mamutów, Data/WorldModels mammoth_graveyard: the model's origin, its
 	-- tusk gate east to the tundra road, Gunnar between the gate and the road)
-	mammothGraveyard = { x = 170, z = -488, rot = 270 },
-	huntingCamp = { x = 100, z = -640, rot = 160 }, -- the giants' hunting camp
+	mammothGraveyard = { x = 112, z = -491, rot = 270 },
+	huntingCamp = { x = 100, z = -690, rot = 160 }, -- the giants' hunting camp (2026-12-23: 50 north of the larger graveyard)
 	holdGate = { x = 300, z = -745, rot = 180 }, -- the gate of the Frozen Hold swallowed by the glacier tongue
 	-- Ruins of the Dragon Temple
 	dragonStairs = { x = 560, z = 0, rot = 90 }, -- the Dragon Stairs climbing the terraces east
@@ -169,7 +170,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("fp_hoard_3", 84, 651, 1, 230), -- the sword
 	-- by the north cairn outside the graveyard's tusk gate (R11: the model's gate, Data/WorldModels mammoth_graveyard;
 	-- the procedural tusk arch over the road was at 285, -470)
-	free("fp_tusk_arch", 226, -474, 1, 252),
+	free("fp_tusk_arch", 224, -476, 1, 252),
 	free("fp_watch_shield_1", 569, 538, 2, 270), -- the Ice Watch's outer west wall, north of the gate
 	free("fp_watch_shield_2", 569, 600, 2, 270), -- south of the gate
 	free("fp_watch_shield_3", 569, 620, 2, 270), -- further south
@@ -282,7 +283,7 @@ local data: Types.MapAreas = {
 		at("frozenFalls", 30),
 		at("crystals", 90), -- the Crystal Heart (Data/WorldModels crystal_heart)
 		at("iceHoard", 20),
-		at("mammothGraveyard", 82), -- R11: the model's skeletons, camp and gate (Data/WorldModels mammoth_graveyard)
+		at("mammothGraveyard", 164), -- R11: the model's skeletons, camp and gate (Data/WorldModels mammoth_graveyard)
 		-- R11: Gunnar and his camp between the graveyard's gate and the road (the graveyard's old circle held them)
 		{ x = 260, z = -488, r = 12 },
 		at("huntingCamp", 30),
@@ -432,21 +433,20 @@ local data: Types.MapAreas = {
 			nodes = { "vein_mithril", "bush_frostleaf" },
 			theme = "frozencamp",
 		},
-		{
-			id = "frostpeak_tuskcamp", -- the tusk hunters' last camp on the open tundra
+		-- 2026-12-23: the tusk hunters' last camp stands in the Mammoth Graveyard, in the open snow behind the great
+		-- skull's right tusk (was on the open tundra at 242, -598)
+		WorldModels.hideout("frostpeak", "mammoth_graveyard", {
+			id = "frostpeak_tuskcamp",
 			nameKey = "lair.frostpeak_tuskcamp.name",
 			area = "frostpeak_tundra",
-			x = 242,
-			z = -598,
-			r = 22,
-			rot = 265,
+			rot = 270,
 			lv = { 83, 85 },
 			elite2 = "iceMammoth",
 			guards = { "iceMammoth", "frostGiant" },
 			guardGroups = 2,
 			nodes = { "vein_adamantite", "bush_frostleaf", "vein_mithril" },
 			theme = "frozencamp",
-		},
+		}),
 		{
 			id = "frostpeak_buriedcamp", -- a buried pilgrims' camp below the temple terraces
 			nameKey = "lair.frostpeak_buriedcamp.name",

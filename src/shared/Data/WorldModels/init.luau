@@ -971,10 +971,20 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "mammoth_graveyard",
+	-- 2026-12-23 (owner: no room in the places): twice the art's size, the mammoths between the great skull's tusks, the
+	-- tusk hunters' Elite II in the open snow behind the right tusk
+	scale = 2,
+	-- hollows between the ring's mounds and bones a jump does not lead out of at this size (world_audit TRAP): filled up
+	fill = {
+		{ kind = "box", x = { -28.4, -24.9 }, y = { 49.6, 52.4 }, z = { 0, 6.5 } },
+		{ kind = "box", x = { 34.4, 37.2 }, y = { -30.2, -27.5 }, z = { 0, 3.4 } },
+		{ kind = "box", x = { 18.6, 20.6 }, y = { 33.6, 36 }, z = { 0, 4.2 } },
+		{ kind = "box", x = { 20.4, 22 }, y = { 35.6, 38.2 }, z = { 0, 4.6 } },
+	},
 	model = "world_mammoth_graveyard_01",
 	map = "frostpeak",
 	role = "camp",
-	at = { x = 170, z = -488 }, -- Data/Areas/frostpeak sites.mammothGraveyard: the hollow's middle
+	at = { x = 112, z = -491 }, -- Data/Areas/frostpeak sites.mammothGraveyard: the hollow's middle
 	rot = 270, -- the tusk gate (Blender -Y) east to the tundra road, Gunnar (262, -488) between them
 	ground = {
 		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
@@ -988,9 +998,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_tundra",
 		kind = "iceMammoth",
-		plaza = { { -5, -30, 8 } }, -- WPISY's open field inside the gate, off the hunters' sled
-		gate = { 0, -50 },
-		door = { 0, -66 },
+		plaza = { { 1, -10, 12 } }, -- between the great skull's tusks
+		gate = { 5, -50 }, -- (past the calf's skull in the gate's middle)
+		door = { 5, -66 },
+		elite = { x = 25, y = 17, r = 10.5, variant = "elite2" },
 	},
 })
 table.insert(PLACEMENTS, {

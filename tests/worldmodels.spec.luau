@@ -1806,11 +1806,12 @@ describe(
 		end)
 
 		it("keep the camp groups' plazas at WPISY's open ground", function()
-			-- the graveyard's field inside the gate, the tombs' forecourt, the forge's courtyard
-			for id, q in { mammoth_graveyard = { -5, -30 }, desert_tombs = { 0, 0 }, lava_forge = { 0, -12 } } do
+			-- the graveyard's snow between the great skull's tusks (2026-12-23, twice the size: the field inside the gate,
+			-- -5, -30, holds a circle of 8 at most), the tombs' forecourt, the forge's courtyard
+			for id, q in { mammoth_graveyard = { 1, -10 }, desert_tombs = { 0, 0 }, lava_forge = { 0, -12 } } do
 				local entry = byId[id]
 				local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
-				local x, z = WorldModels.point(entry.place, q[1], q[2])
+				local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 				local ox, oz = squareOf(entry.placement.map)
 				expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
 					true
@@ -1851,7 +1852,7 @@ describe(
 			end
 			expect(near > 20).toBe(true)
 			-- the gate faces the tundra road east: Gunnar stands between them
-			local gx, gz = WorldModels.point(entry.place, 0, -50)
+			local gx, gz = WorldModels.artPoint(entry.place, 0, -50)
 			expect(gx - ox < gunnar.x).toBe(true)
 			expect(math.abs(gz - oz - gunnar.z) < 4).toBe(true)
 			local anchor = assert(Areas.anchorById("fp_tusk_arch"))
