@@ -18,6 +18,7 @@ local MonsterStats = require("./MonsterStats")
 local Rng = require("./Rng")
 local Spawns = require("../Data/Spawns")
 local AreaAdvice = require("./AreaAdvice")
+local AreaSpawns = require("./AreaSpawns")
 
 type Area = Areas.Area
 
@@ -161,17 +162,29 @@ function WorldEvents.eliteKinds(area: Area): { string }
 	return out
 end
 
--- Spawner points of every hunting ground, sorted by spawner id (built once).
+-- Spawner points of every hunting ground, sorted by spawner id (built once). 2026-12-23: none in the clearance of an
+-- Elite II hideout: in a monster camp's model the camp's own group stands beside it, an event keeps away.
 local pointsByArea: { [string]: { Point } }? = nil
+
+local function nearHideout(circles: { { x: number, z: number, r: number } }, at: { x: number, z: number }): boolean
+	for _, c in circles do
+		if (at.x - c.x) ^ 2 + (at.z - c.z) ^ 2 < c.r * c.r then
+			return true
+		end
+	end
+	return false
+end
 
 local function areaPoints(areaId: string): { Point }
 	if not pointsByArea then
 		local byArea: { [string]: { { id: string, x: number, z: number } } } = {}
 		for _, mapId in Data.regions do
 			local spawners: { Spawns.Spawner } = Spawns.byMap[mapId] or {}
+			local map = Areas.byMap[mapId]
+			local hideouts = if map then AreaSpawns.lairCircles(map) else {}
 			for _, spawner in spawners do
 				local id = spawner.areaId
-				if id then
+				if id and not nearHideout(hideouts, spawner.position) then
 					local list = byArea[id] or {}
 					byArea[id] = list
 					table.insert(list, { id = spawner.id, x = spawner.position.x, z = spawner.position.z })
@@ -359,8 +372,15 @@ function WorldEvents.route(mapId: string, area: Area, level: number, rng: Rng.Rn
 			end
 			if taken[g] < #list then
 				taken[g] += 1
-				table.insert(picked, list[taken[g]])
 				progress = true
+				-- (two groups of a ground may share a point: once on the route)
+				local p, again = list[taken[g]], false
+				for _, q in picked do
+					again = again or dist2(p, q) == 0
+				end
+				if not again then
+					table.insert(picked, p)
+				end
 			end
 		end
 	end

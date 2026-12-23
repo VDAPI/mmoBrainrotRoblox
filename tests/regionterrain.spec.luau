@@ -314,6 +314,8 @@ describe("Duskwood terrain", function()
 			-- 2026-12-08: the free edge (Logic/MapRim) reshaped the ground near it; the rest of the map stays as it was
 			-- (R12: the misty crossroads moved the roads' junction onto its totem, Data/Areas/duskwood: the fixture's
 			-- three points by the junction, 286 / -37, 368 / -32 and 450 / -27, re-measured)
+			-- (2026-12-23: two more: 696 / -32 beside the bat cliffs' road, whose bend moved with the enlarged cliffs, and
+			-- 614 / 701 on the swamp's south island, moved off the enlarged trolls' village)
 			if not C.inside(p[1], p[2], 70) then
 				continue
 			end

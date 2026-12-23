@@ -2,17 +2,22 @@
 -- The Yeti Caves (Data/WorldModels yeti_caves; prepared 2026-12-23, the camp itself: tests/worldmodels.spec R08).
 
 local Areas = require("../src/shared/Data/Areas")
+local ModelFloor = require("./ModelFloor")
 local ModelWalk = require("./ModelWalk")
 local Test = require("./Test")
-local WorldModelsData = require("../src/shared/Data/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 describe("World models: the Yeti Caves", function()
-	local geo = WorldModelsData.geo.world_yeti_caves_01
+	-- 2026-12-23: enlarged (Data/WorldModels `scale`): the points below are the art's, walked in the placed size
+	local entry = ModelFloor.entry("yeti_caves")
+	local geo = entry.geo
+	local function walk(points: { { number } }): (number, string?)
+		return ModelWalk.walk(geo, ModelFloor.art(entry, points), ModelFloor.STEP)
+	end
 
 	it("lead from the gate of ice up the snow ramp to the den and over the grotto to the lookout", function()
-		local _, stop = ModelWalk.walk(geo, {
+		local _, stop = walk({
 			{ -76, -46 },
 			{ -50, -44 },
 			{ 2, -35 },
@@ -40,17 +45,17 @@ describe("World models: the Yeti Caves", function()
 	end)
 
 	it("keep the grotto's hall open under the ledge", function()
-		local _, stop = ModelWalk.walk(geo, { { 2, -35, 0 }, { 0, -10, 0 }, { 0, 5, 0 }, { 4, 11, 0 } })
+		local _, stop = walk({ { 2, -35, 0 }, { 0, -10, 0 }, { 0, 5, 0 }, { 4, 11, 0 } })
 		expect(stop).toBeNil()
 	end)
 
 	it("stand for the generated den, their gate at the end of its road spur", function()
 		local data = Areas.byMap.frostpeak
 		local site = assert(data.sites, "sites").yetiDen
-		expect(site.x == -168 and site.z == -702).toBe(true)
+		expect(site.x == -166 and site.z == -702).toBe(true)
 		local spur = false
 		for _, road in data.roads do
-			spur = spur or (road.points[1] == -244 and road.points[2] == -656)
+			spur = spur or (road.points[1] == -266 and road.points[2] == -648)
 		end
 		expect(spur).toBe(true)
 	end)

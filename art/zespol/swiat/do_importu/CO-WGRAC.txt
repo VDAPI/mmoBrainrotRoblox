@@ -446,3 +446,30 @@ Import 3D w Studio:
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje płaska polana na końcu ścieżki.
 Teren zmienia się z plikiem i bez: plac na poziomie 7.8, wąska ścieżka od Prastarego Drzewa. Zgniłe enty stoją na
 placu przed stawem.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela 100: Krucze Pole v02)
+
+Import 3D w Studio, OBA pliki (jeden model w dwóch częściach, stają w tym samym miejscu):
+  world_crow_field_01.glb         Krucze Pole (Szepczące Łąki, 8-12): ziemia trzynastu pól, ścieżki i rowy, martwy dąb
+                                  na skale z rampą i gniazdami, przechylona baszta, zawalona stodoła, strachy na
+                                  wróble, stogi, martwe drzewa, wóz, płoty; 27 619 trójkątów, 68 siatek
+  world_crow_field_grain_01.glb   rośliny tych pól: zboże, ściernisko, chwasty, suche trawy (bez kolizji);
+                                  17 216 trójkątów, 11 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar (nowa wersja z repozytorium: sama włącza roślinom widoczność z obu
+stron) i zapis miejsca. Bez plików stoją dwa dawne pola z generatora. W modelu nie ma ozdobnych wron.
+
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Twierdza Lodowych Olbrzymów)
+
+Import 3D w Studio (dwa pliki jednej twierdzy, oba naraz; siatki połączone po materiale, bez dzielenia):
+  world_giants_hold_01.glb        Twierdza Lodowych Olbrzymów (Lodowe Szczyty, Przełęcz Olbrzymów): mury z basztami,
+                                  brama z półotwartymi wrotami, dziedziniec, kuźnia, zagroda, schody i rampy;
+                                  31 578 trójkątów, 23 siatki (największa 8 246)
+  world_giants_hold_keep_01.glb   ta sama twierdza: górny dwór, donżon z salą tronową, góra za nim;
+                                  18 353 trójkąty, 24 siatki (największa 3 160)
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie oba (po znacznikach <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Wgrać trzeba oba: jeden bez drugiego to pół twierdzy.
+Bez plików stoją dawne trony i ognisko z gry, na nowym miejscu. Teren (plac na poziomie 33, przedłużona
+Południowa Grań, odnoga drogi do bramy) zmienia się z plikami i bez.

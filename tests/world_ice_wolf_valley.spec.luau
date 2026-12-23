@@ -3,6 +3,7 @@
 -- tests/worldmodels.spec R08).
 
 local Areas = require("../src/shared/Data/Areas")
+local ModelFloor = require("./ModelFloor")
 local ModelWalk = require("./ModelWalk")
 local Test = require("./Test")
 local WorldModelsData = require("../src/shared/Data/WorldModels")
@@ -10,10 +11,15 @@ local WorldModelsData = require("../src/shared/Data/WorldModels")
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 describe("World models: the Ice Wolves' Valley", function()
-	local geo = WorldModelsData.geo.world_ice_wolf_valley_01
+	-- 2026-12-23: enlarged (Data/WorldModels `scale`): the points below are the art's, walked in the placed size
+	local entry = ModelFloor.entry("ice_wolf_valley")
+	local geo = entry.geo
+	local function walk(points: { { number } }): (number, string?)
+		return ModelWalk.walk(geo, ModelFloor.art(entry, points), ModelFloor.STEP)
+	end
 
 	it("lead up the snow ramp and over the ice bridge to the shelf by the wolf's neck", function()
-		local _, stop = ModelWalk.walk(geo, {
+		local _, stop = walk({
 			{ 0, -61 },
 			{ 1, -44 },
 			{ 26, -48 },
@@ -35,7 +41,7 @@ describe("World models: the Ice Wolves' Valley", function()
 	end)
 
 	it("keep the split's floor open under the bridge to its blind end, and the dens open", function()
-		local _, stop = ModelWalk.walk(geo, {
+		local _, stop = walk({
 			{ 1, -32, 0 },
 			{ 17, -8, 0 },
 			{ 19, 0, 0 },
@@ -47,7 +53,7 @@ describe("World models: the Ice Wolves' Valley", function()
 		})
 		expect(stop).toBeNil()
 		for _, den in { { -17, -19 }, { -46, -18 }, { 36, -16 } } do
-			_, stop = ModelWalk.walk(geo, { { 1, -32, 0 }, { 1, den[2] - 1, 0 }, { den[1], den[2], 0 } })
+			_, stop = walk({ { 1, -32, 0 }, { 1, den[2] - 1, 0 }, { den[1], den[2], 0 } })
 			expect(stop).toBeNil()
 		end
 	end)

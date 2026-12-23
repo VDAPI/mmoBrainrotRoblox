@@ -1550,6 +1550,8 @@ def write_luau(path, body, rest, rigs, outfits):
         "\tglow: Glow?,",
         "\tglows: { Glow }?,",
         "\thood: boolean?, -- a hood among the layers: the hair is not drawn",
+        "\t-- the hair under its headwear (head B: Logic/HeadPieces.hairMode); nil = Data/HeadB.OUTFIT_HAIR, else by `hood`",
+        "\thair: (\"all\" | \"low\" | \"none\")?,",
         "}",
         "",
         "local OutfitsB = {}",

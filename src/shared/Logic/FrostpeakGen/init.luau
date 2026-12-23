@@ -522,6 +522,7 @@ local function nodeRules(e: Env.Env): { NodeRule }
 			where = function(x, z, theme)
 				return theme == "giants" and lee(x, z)
 			end,
+			box = { -200, -240, 200, 70 }, -- the giants' own ground: their hold covers the rest of it (2026-12-23)
 		},
 		{
 			kind = "bush_frostleaf",

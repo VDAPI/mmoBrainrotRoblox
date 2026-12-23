@@ -451,6 +451,7 @@ describe("Ashen Wastes: terrain", function()
 
 	it("matches the frozen heights of S46 (S47 extends the engine without changing the Wastes)", function()
 		-- 2026-12-17 (one world): the frozen engine is the map without the open world's passes and relief (`open` off)
+		-- (2026-12-23: the point 375, -442 stood on the spire that gave way to the enlarged wyvern crags: 11.2251 before)
 		local C = RegionTerrain.new(SHAPE, DATA, { open = false })
 		for _, p in Fixture.points do
 			-- 2026-12-08: the free edge (Logic/MapRim) reshaped the ground near it; the rest of the map stays as it was
@@ -1019,8 +1020,9 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- (R12: the burnt ruins' model keeps its plaza, moat and walls clear of nodes, Data/Areas/ashen avoid
 			-- ruinsSquare r 88: -12003 / 1008 before)
 			-- (2026-12-23, prepared: the Salamander Springs' circle: -11803 / 875 before)
-			expect(sx).toBe(-11937)
-			expect(sz).toBe(968)
+			-- (2026-12-23: the enlarged monster places' circles took 13 nodes' places, still 50: -11937 / 968 before)
+			expect(sx).toBe(-11548)
+			expect(sz).toBe(872)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then
@@ -1179,7 +1181,10 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			-- R11: the lava forge's model: the tree tile in its clearing (Trees_-1_2, -64,320) and a road brazier fewer
 			-- on the road to the ruins rerouted through it
 			-- 2026-12-23 (prepared): the scorpions' nests' model: a group of broken columns in its circle (Dunes_column_1)
-			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2 - 1)
+			-- 2026-12-23: the enlarged monster places' circles: eight tree tiles, eight palms of the oasis, a burrow of the
+			-- dunes and the top of the spire that gave way to the crags; Rocks_crags_9 back (the bone nest
+			-- moved into the crags' model)
+			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2 - 1 - 18 + 1)
 			expect(props).toBe(9)
 			for _, id in S107_ANCHORS do
 				local a = assert(Areas.anchorById(id), id)

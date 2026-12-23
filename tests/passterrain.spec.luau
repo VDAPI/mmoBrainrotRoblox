@@ -375,6 +375,12 @@ describe("Wolf Gorge: Duskwood's south canyon", function()
 					end
 				end
 			end
+			-- 2026-12-23: and the flats of one layout only (the enlarged places' ground)
+			for _, f in Shapes.byMap.duskwood.flats do
+				if f.layout and (x - f.x) ^ 2 + (z - f.z) ^ 2 < (f.r + f.blend) ^ 2 then
+					return true
+				end
+			end
 			return false
 		end
 		for _, p in { { 0, 0 }, { -646, 9 }, { 560, -560 }, { 150, 372 }, { -514, 566 }, { 300, 700 }, { 300, 760 } } do

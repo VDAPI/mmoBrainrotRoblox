@@ -40,7 +40,7 @@ sys.argv = _argv
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 args = sys.argv[1:]
 
@@ -813,6 +813,10 @@ def load(spec):
         if any(ob.name.startswith(d) for d in spec.get('drop', [])):
             bpy.data.objects.remove(ob)
             continue
+        # `keep`: only the meshes whose names start so (the Crows' Field's plants)
+        if spec.get('keep') and not any(ob.name.startswith(k) for k in spec['keep']):
+            bpy.data.objects.remove(ob)
+            continue
         # one art file split into two Import 3D files (Port Mgieł: the harbour, the town): only these meshes (by
         # their exact names, each with its "_swiatlo" lights)
         only = spec.get('only')
@@ -1459,6 +1463,8 @@ def build_camp(name, spec):
     objs = load(spec)
     if spec.get('cut'):
         objs = keep_only(cut(objs, spec['cut']))
+    if spec.get('edit'):
+        spec['edit'](objs)  # a thing of the art moved (never its own file)
     collide = list(spec.get('collide', []))
     for opts in spec.get('stakes', []):
         collide += stake_walls(objs, opts)
@@ -1826,7 +1832,9 @@ def art_namespace(rel, extra=()):
     ns = {'__name__': 'r09_art', '__file__': path}
     saved = sys.argv
     sys.argv = [path, '--no-render'] + list(extra)
-    exec(compile(src[:-len('main()')], path, 'exec'), ns)
+    src = src[:-len('main()')].rstrip()
+    guard = "if __name__ == '__main__':"
+    exec(compile(src[:-len(guard)] if src.endswith(guard) else src, path, 'exec'), ns)
     sys.argv = saved
     return ns
 
@@ -6556,6 +6564,371 @@ PREPARED['world_crystal_heart_01'] = {
     'collide_fn': crystal_heart_collision,
 }
 # (end krysztaly-jeziora)
+
+# prepared: krucze-pole
+# Szepczące Łąki, the Crows' Field (meadows_crowfield, 8-12), v02: not a set but a landscape of ~280 x 225 laid over the
+# map's own ground (Data/WorldModels crow_field: rot 180, a fixed base, no pads): thirteen ragged fields, cart tracks,
+# ditches, the dead oak on its rock with the ramp up to it, the leaning tower's stump, the fallen barn, scarecrows,
+# haystacks, dead trees. Two Import 3D files under the 32 000 budget, both at the same origin: the ground with everything
+# that stands on it, and the plants (stalks, stubble, weeds, dry grass: no collision, no shadow, both sides drawn by
+# tools/studio/sort_imports.luau). No crows in it (owner 2026-11-01).
+CROW_MATS = {'belka': 'WoodPlanks', 'bloto': 'Mud', 'chwast': 'Grass', 'chwast2': 'Grass', 'darn': 'Grass', 'darn2': 'Grass',
+             'deska': 'WoodPlanks', 'deska2': 'WoodPlanks', 'drzazga': 'Wood', 'dziupla': 'Wood', 'gleba': 'Ground',
+             'gleba2': 'Ground', 'gleba3': 'Ground', 'gont': 'RoofShingles', 'gont2': 'RoofShingles', 'kapelusz': 'Fabric',
+             'kapelusz2': 'Fabric', 'klejnot': 'Glass', 'klejnot2': 'Glass', 'klos': 'Grass', 'kora3': 'Wood',
+             'mur': 'Slate', 'mur2': 'Slate', 'mur3': 'Slate', 'obrzeze': 'Grass', 'oset': 'Grass', 'p_granat': 'Fabric',
+             'p_latka': 'Fabric', 'p_latka2': 'Fabric', 'p_mech': 'Fabric', 'p_rdza': 'Fabric', 'p_szary': 'Fabric',
+             'p_wino': 'Fabric', 'patyk': 'Wood', 'patyk2': 'Wood', 'patyk3': 'Wood', 'podloze': 'Ground',
+             'podloze2': 'Ground', 'sciern': 'Grass', 'skraj': 'Grass', 'sloma': 'Grass', 'strzecha': 'Grass',
+             'strzecha2': 'Grass', 'strzecha3': 'Grass', 'szew': 'Fabric', 'trzcina': 'Grass', 'woda': 'SmoothPlastic',
+             'zboze': 'Grass', 'zboze2': 'Grass', 'zdzblo': 'Grass', 'ziemia2': 'Ground', 'ziemia3': 'Ground',
+             'zwiedle': 'Grass', 'zywoplot': 'Grass', 'zywoplot2': 'Grass', 'zywoplot3': 'Grass'}
+CROW_PLANTS = ['krucze_zboze_', 'krucze_pole_', 'krucze_trawy_']
+# the art's dead tree 1 and field stone 4 stand in the middle of road 2 (map (-98, -40) and (-102, -30)): the tree 11 studs
+# east, by the weeds' edge, the stone 10 west, before the fence. (mesh, point, move, how far its parts reach)
+CROW_MOVES = [('krucze_drzewa', (-104.0, 24.0), (11.0, 0.0), 20.0), ('krucze_kamienie', (-108.0, 14.0), (-10.0, 0.0), 4.0)]
+
+
+def crow_moved(x, y):
+    """Where the thing the art stood at (x, y) stands."""
+    for _, at, by, _ in CROW_MOVES:
+        if at == (x, y):
+            return x + by[0], y + by[1]
+    return x, y
+
+
+def crow_move(objs):
+    """Moves them off the road, each with its foot on the ground of its new place."""
+    ns = art_namespace('krucze-pole/build_v02.py')
+    for name, (x, y), (dx, dy), reach in CROW_MOVES:
+        up = ns['H'](x + dx, y + dy) - ns['H'](x, y)
+        for ob in objs:
+            if ob.name.startswith(name):
+                inv = ob.matrix_world.inverted()
+                for v in ob.data.vertices:
+                    p = ob.matrix_world @ v.co
+                    if math.hypot(p.x - x, p.y - y) < reach:
+                        v.co = inv @ (p + Vector((dx, dy, up)))
+
+
+def crow_collision(objs, spec):
+    """From the art's own layout (build_v02.py), every foot a stud in the ground of its place: the oak's rock with its ramp,
+    the trunk, the tower's wall and ledge (its doorway open), the barn as a solid heap, crags, haystacks, scarecrows,
+    trees, piers, lantern stones, field stones, the cart, the plough, the fences' standing spans. No collision: every
+    plant and soil, hedges, nests, sheaves, pumpkins, branches."""
+    from mathutils.bvhtree import BVHTree
+    ns = art_namespace('krucze-pole/build_v02.py')
+    H = ns['H']
+    n = 76
+    verts = [Vector((-150 + 4 * i, -150 + 4 * j, H(-150 + 4 * i, -150 + 4 * j))) for j in range(n) for i in range(n)]
+    land = [(BVHTree.FromPolygons(verts, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i)
+                                          for j in range(n - 1) for i in range(n - 1)]), (-150, 150, -150, 150), -9.0, 9.0)]
+
+    def post(x, y, r, h):
+        z = H(x, y)
+        return cyl((round(x, 2), round(y, 2)), round(r, 2), (round(z - 1.0, 1), round(z + h, 1)))
+    # the rock and its ramp: v01's, turned round the rock's middle
+    (tx, ty), turn = ns['TORC'], ns['TORR']
+    c, s = math.cos(turn), math.sin(turn)
+    base = min(H(tx + 22 * math.cos(i * 0.785), ty + 22 * math.sin(i * 0.785)) for i in range(8)) + 0.15
+    way = [(-14.4, 18.4, 0.2), (-10.0, 16.0, 1.3), (-5.5, 14.2, 2.6), (4.2, 13.7, 5.2), (12.2, 17.2, 7.9),
+           (16.9, 23.4, 10.5), (17.4, 30.0, 12.9), (14.9, 35.5, 14.1)]
+    way = [(round(tx + (x - 4) * c - (y - 31) * s, 2), round(ty + (x - 4) * s + (y - 31) * c, 2), round(z + base, 2))
+           for x, y, z in way]
+    print('CROW RAMP', way)
+    out = solid_boxes(objs, {'names': ['krucze_skala_dab'], 'step': 2.0, 'tol': 1.2, 'zmin': 1.2, 'foot': 6.0, 'ground': land,
+                             'paths': ((way, 2.3),)})
+    out += walk_path(way, 2.4)
+    out += solid_boxes(objs, {'names': ['krucze_dab_pien'], 'step': 2.0, 'tol': 2.5, 'zmin': 1.5, 'top': 40.0, 'ground': land,
+                              'paths': ((way, 2.3),)})
+    # the tower: v01's, scaled 0.92, turned 205 and tilted; its doorway (v01 at -15 degrees) 4 wide
+    ox, oy = ns['TOWER']
+    door = math.radians(205.0 - 15.0)
+
+    def open_door(x, y, lo, hi):
+        u, v = (x - ox) * math.cos(door) + (y - oy) * math.sin(door), (y - oy) * math.cos(door) - (x - ox) * math.sin(door)
+        return u > 3.0 and abs(v) < 2.6 and lo < 6.0
+    out += solid_boxes(objs, {'names': ['krucze_wieza_mur', 'krucze_wieza_polka'], 'step': 1.5, 'tol': 2.5, 'zmin': 1.2,
+                              'foot': 4.0, 'fuse': 5.0, 'ground': land, 'keep_out': open_door})
+    out += solid_boxes(objs, {'names': ['krucze_skalki'], 'step': 3.0, 'tol': 3.0, 'zmin': 1.5, 'ground': land, 'foot': 6.0})
+    # the barn: under its slid ridge a solid heap in slices along it, each three boxes high
+    bx, by = ns['BARN']
+    f, z = (bx, by, math.radians(200.0)), H(bx, by)
+    out.append(frame_box(f, (-16.6, -14.4), (-9.6, 9.6), (z - 1.0, z + 7.5)))
+    out.append(frame_box(f, (-16.6, -14.4), (-5.0, 5.0), (z - 1.0, z + 12.5)))
+    for k in range(6):
+        t = (k + 0.5) / 6.0
+        x0 = -14.4 + k * 5.2
+        ridge, eave, wide = 15.4 + (2.4 - 15.4) * t, max(0.8, 5.9 + (0.4 - 5.9) * 1.5 * t), 11.9 + 1.5 * t
+        for u in (0.9, 0.6, 0.28):
+            top = ridge + (eave - ridge) * u
+            if top > 1.0:
+                out.append(frame_box(f, (x0, x0 + 5.2), (-wide * u, wide * u), (z - 1.0, z + top)))
+    for x, y, r, h, slump in ns['HAY']:
+        out.append(post(x + slump * r * 0.4, y, r * 0.98, h * 0.72))
+    for x, y, _, size, *_rest in ns['SCARE']:
+        out.append(post(x, y, 0.45 * size, 4.6 * size))
+    for x, y, size, _ in ns['TREES']:
+        x, y = crow_moved(x, y)
+        out.append(post(x, y, 1.3 * size, 11.0 * size))
+    for x, y, r, h in ((-88, 8.4, 2.2, 8.0), (-90, -9.6, 2.1, 4.8), (87, -61.5, 1.6, 4.2), (-52, 26, 1.5, 4.0), (66, 40, 1.6, 4.2)):
+        out.append(post(x, y, r, h))
+    for x, y, size in ((-34, -66, 1.3), (22, -18, 1.1), (90, 34, 1.4), (-108, 14, 1.0), (-58, 24, 1.0), (72, -78, 1.2),
+                       (6, 84, 1.0)):
+        x, y = crow_moved(x, y)
+        out.append(post(x, y, 1.9 * size, 2.4 * size))
+    z = H(-12, -60)
+    out.append(frame_box((-12, -60, 0.9), (-4.9, 4.9), (-3.1, 3.1), (z - 1.0, z + 4.2)))
+    z = H(94, -14)
+    out.append(frame_box((94, -14, 1.2), (-6.0, 8.5), (-1.3, 1.3), (z - 1.0, z + 2.8)))
+    for points, gone, down in ns['FENCES']:
+        q = ns['resample'](points, 7.0)
+        for k, (a, b) in enumerate(zip(q, q[1:])):
+            if k not in gone and k not in down:
+                z = (H(*a) + H(*b)) / 2
+                out.append(seg_box(a, b, 0.4, (round(z - 1.2, 1), round(z + 3.6, 1))))
+    return out
+
+
+PREPARED['world_crow_field_01'] = {
+    'art': 'krucze-pole/v02.glb', 'source': 'swiat.krucze-pole v02', 'prefix': 'krucze',
+    'drop': ['world_crow_field_01__ref'] + CROW_PLANTS,
+    'edit': crow_move,
+    'mats': dict(R13_MATS, **CROW_MATS),
+    'shadowless': ['krucze_' + m for m in ('gleba', 'gleba2', 'gleba3', 'podloze', 'podloze2', 'obrzeze', 'skraj', 'bloto', 'woda',
+                                           'trzcina', 'pioro', 'pioro2', 'ogien')],
+    'lights': [light(p, 14, 1.2, '#FFA352') for p in ((-87.8, 8.1, 8.6), (-52.0, 26.0, 4.1), (66.0, 40.0, 3.6),
+                                                      (87.0, -61.5, 4.5), (-6.5, -90.0, 1.4), (3.3, -82.4, 18.2))],
+    'collide_fn': crow_collision,
+}
+PREPARED['world_crow_field_grain_01'] = {
+    'art': 'krucze-pole/v02.glb', 'source': 'swiat.krucze-pole v02', 'prefix': 'lany',
+    'keep': CROW_PLANTS,
+    'mats': dict(R13_MATS, **CROW_MATS),
+    'shadowless': ['lany_' + m for m in ('chwast', 'chwast2', 'darn2', 'klos', 'obrzeze', 'oset', 'sciern', 'zboze', 'zboze2',
+                                         'zdzblo', 'zwiedle')],
+}
+# (end krucze-pole)
+
+
+# prepared: twierdza-olbrzymow
+def hold_put(M, c):
+    """A collision piece written in the frame of the matrix M (moved, turned about the vertical, scaled) in the scene's."""
+    p = M.translation
+    ex, ey = M.to_3x3() @ Vector((1, 0, 0)), M.to_3x3() @ Vector((0, 1, 0))
+    sx, sy, turn = ex.length, ey.length, math.degrees(math.atan2(ex.y, ex.x))
+
+    def at(x, y):
+        return p.x + ex.x * x + ey.x * y, p.y + ex.y * x + ey.y * y
+
+    def up(z):
+        return round(z[0] + p.z, 2), round(z[1] + p.z, 2)
+    if c['kind'] == 'cyl':
+        return cyl(tuple(round(v, 2) for v in at(*c['c'])), round(c['r'] * sx, 2), up(c['z']))
+    x0, x1, y0, y1 = c['x'][0], c['x'][1], c['y'][0], c['y'][1]
+    cx, cy = at((x0 + x1) / 2, (y0 + y1) / 2)
+    hx, hy = (x1 - x0) / 2 * sx, (y1 - y0) / 2 * sy
+    out = dict(c, x=(round(cx - hx, 2), round(cx + hx, 2)), y=(round(cy - hy, 2), round(cy + hy, 2)), z=up(c['z']),
+               yaw=round((c.get('yaw') or 0) + turn, 2) or None)
+    if c['kind'] == 'ramp':
+        out['base'] = round(c['base'] + p.z, 2)
+    return out
+
+
+def hold_tower(rb, rt, h, z0=0.0, floor=None):
+    """An eight-sided tower round its own axis as cylinders: its flared foot, the shaft in three, the head."""
+    def r(z):
+        return (rb + (rt - rb) * (z - z0) / (h - z0)) * 1.04
+    a, b = (floor, floor + 30.0) if floor else (z0 + (h - z0) * 0.35, z0 + (h - z0) * 0.7)
+    cuts = [z0 + 5.5, a, b, h - 4.5]
+    out = [cyl((0, 0), round((rb + 2.6) * 1.02, 2), (z0, z0 + 5.5))]
+    out += [cyl((0, 0), round(r(p), 2), (p, q)) for p, q in zip(cuts, cuts[1:])]
+    out.append(cyl((0, 0), round((rt + 3.4) * 1.03, 2), (h - 4.5, h + 13.0)))
+    return out
+
+
+def hold_mound(x, y, a, b, h, z=-0.5):
+    """A drift of snow (the art's half ellipsoid) in steps a player walks up."""
+    out, top = [], 1.9
+    while top < h + z - 0.2:
+        f = math.sqrt(max(0.0, 1 - ((top - 0.9 - z) / h) ** 2))
+        for u, v in ((0.95, 0.42), (0.74, 0.74), (0.42, 0.95)):
+            out.append(box((round(x - a * f * u, 2), round(x + a * f * u, 2)), (round(y - b * f * v, 2), round(y + b * f * v, 2)), (0.0, round(top, 1))))
+        top += 1.9
+    return out
+
+
+def hold_scene(spec):
+    """The art's layout: the matrices of its repeated groups by name and part, the pen's slabs (`mega` calls)."""
+    ns = art_namespace(spec['art_build'])
+    rec = record_steps(ns, ['mega'], lambda n: n['build_scene']())
+    for items in ns['BM'].values():
+        for bm in items.values():
+            bm.free()
+    return ns['INST'], rec['mega']
+
+
+def hold_bowl(M):
+    return [hold_put(M, c) for c in (cyl((0, 0), 5.4, (-1.0, 3.0)), cyl((0, 0), 3.6, (3.0, 15.4)), cyl((0, 0), 7.8, (15.4, 21.0)))]
+
+
+def hold_collision(objs, spec):
+    """The walls from the art's own layout: every piece of curtain wall as its body, the walk at 48, the parapet and its
+    teeth, the drift at its foot as a ramp; the towers as cylinders with the gallery round their inner side; the
+    gatehouse with its passage open and the two doors as they stand; the forge, the pen's slabs, the bowls, the drifts in
+    the court in steps, the ice against the walls; the rock shoulders from their mesh. No collision: the king's face,
+    horns, banners, nests, flames, flagstones, arms on the wall."""
+    inst, mega = hold_scene(spec)
+    walk, out = 48.0, []
+    for name, extra in (('mur_a', [box((-6.0, 6.0), (-17.0, -9.0), (0, 18.0)), box((-5.0, 5.0), (-13.5, -9.0), (18.0, 32.0))]),
+                        ('mur_b', [box((-12.0, 10.0), (-13.0, -9.0), (0, 18.0))])):
+        v = 0 if name == 'mur_a' else 1
+        body = [box((-15, 15), (-9.0, 6.6), (0, 46.4)), box((-15, 15), (-9.4, 7.8), (46.4, walk)),
+                box((-15, 15), (-9.4, -4.0), (walk, 52.6)), ramp((-15, 15), (-19.6, -11.8), (0.0, 4.6), 0.0),
+                box((-15, 15), (-11.8, -9.0), (0, 5.0))]
+        body += [box((x - 4.3, x + 4.3), (-9.5, -4.4), (52.6, 62.0 + 1.5 * ((i + v) % 2))) for i, x in enumerate((-7.6, 7.6))]
+        for _, M in inst[name]:
+            out += [hold_put(M, c) for c in body + extra]
+    gallery = []
+    for k in range(8):
+        a = math.radians(-9.5 + 25 * k)
+        c = (20.6 * math.cos(a), 20.6 * math.sin(a))
+        gallery.append(rotated_box(c[0], c[1], 5.0, 5.7, (45.4, walk), round(math.degrees(a), 2)))
+    for _, M in inst['baszta']:
+        out += [hold_put(M, c) for c in hold_tower(18.5, 15.0, 84.0, 0.0, walk) + gallery]
+    for _, M in inst['brama_baszta']:
+        out += [hold_put(M, c) for c in hold_tower(20.5, 17.0, 92.0, 0.0, walk)]
+    # the gatehouse: the passage 34 wide and 43 high under its shoulders
+    for s in (-1, 1):
+        out += [box(tuple(sorted((s * 17.0, s * 27.4))), (-137.0, -104.8), (0, 104.0)),
+                box(tuple(sorted((s * 16.6, s * 23.4))), (-138.6, -103.4), (0, 58.0)),
+                box(tuple(sorted((s * 10.5, s * 17.0))), (-138.0, -104.0), (50.4, 58.0))]
+    out.append(box((-17.0, 17.0), (-137.0, -104.8), (57.0, 104.0)))
+    for s, turn in ((-1, math.radians(60)), (1, math.radians(-82))):
+        dx, dy = -s * math.cos(turn), -s * math.sin(turn)
+        out.append(seg_box((s * 17.0 + dx * 1.7, -127.0 + dy * 1.7), (s * 17.0 + dx * 14.8, -127.0 + dy * 14.8), 1.7, (0, 48.6)))
+    for part, M in inst['misa']:
+        if part == 'a':
+            out += hold_bowl(M)
+    for _, M in inst['kry']:
+        out += [hold_put(M, cyl((0, 0), 12.0, (0, 7.0))), hold_put(M, cyl((0, 0), 6.0, (7.0, 24.0)))]
+    # the forge: its floor a step up, the furnace with its mouth, the chimney, the anvil, the hammer, the trough
+    X, Y = 88.0, -62.0
+    out += [box((X - 21.8, X + 13.8), (Y - 18.8, Y + 18.8), (0, 2.0)), box((82.8, 100.2), (-69.2, -46.8), (2.0, 28.0)),
+            box((79.8, 82.8), (-66.6, -63.0), (2.0, 14.0)), box((79.8, 82.8), (-53.0, -49.4), (2.0, 14.0)),
+            box((79.6, 82.8), (-67.0, -49.0), (13.8, 18.4)), cyl((93.0, -58.0), 6.4, (28.0, 65.0))]
+    f = (X - 15.5, Y - 9.0, 0.25)
+    out += [cyl(f[:2], 4.0, (2.0, 7.6)), frame_box(f, (-8.0, 5.4), (-2.4, 2.4), (7.6, 12.0)),
+            frame_box(f, (3.1, 12.1), (-8.9, -3.9), (2.0, 6.8)), frame_box((X - 13.0, Y + 13.0, 0.1), (-8, 8), (-3.4, 3.4), (2.0, 7.4))]
+    for a, _, XF in mega:
+        x, y, w, d, h, rz = a[:6]
+        if abs(x + 84) < 26 and abs(y + 54) < 31 and XF.translation.length < 1e-6:
+            out.append(rotated_box(round(x, 2), round(y, 2), w / 2, d / 2, (0, round(h - 0.2, 1)), round(math.degrees(rz), 2)))
+    for s in (-1, 1):
+        for e in (0, 1):
+            out.append(cyl((-62.0 + e * 5, -54.0 + s * (15.8 - e * 1.4)), 1.7, (0, 14.0)))
+    for x, y, r, h in ((-96, -72, 8, 9.4), (-90, -76, 6, 5.8)):
+        out += [cyl((x, y), round(r * q, 2), (0, round(h * t, 1))) for q, t in ((0.96, 0.5), (0.72, 0.8), (0.4, 0.98))]
+    out.append(box((-104, -98), (-58, -38), (0, 4.5)))
+    for d in ((-98, -96, 15, 10, 7), (95, -98, 16, 10, 7), (-60, -104, 14, 6, 4), (62, -104, 13, 6, 4), (-104, -8, 10, 9, 6), (96, -8, 10, 8, 6)):
+        out += hold_mound(*d)
+    out += storey_boxes(objs, {'names': ['twierdza_turnie'], 'step': 4.0, 'tol': 5.0, 'high': (40.0, 14.0), 'zmin': 1.6, 'foot': 30.0})
+    return out
+
+
+def hold_keep_collision(objs, spec):
+    """The terrace (the upper court, 24), the giants' four steps, the players' ramp beside them, the two ramps on to the
+    wall walks with their landings, the blocks along them and the teeth on the edge; the table and the benches with the
+    way under them open; the frozen stream and the two falls; the keep round its throne hall: the doorway (28 x 40) and
+    the hall open, the hearth's stones, the cauldron, the throne. No collision: skull, banners, axe, tankards, flames,
+    the glacier in the keep's shoulder (nobody gets there)."""
+    inst, _ = hold_scene(spec)
+    up, walk = 24.0, 48.0
+    out = [box((-121, 121), (-1.0, 150), (0, up))]
+    out += [box((-28, 28), (-28 + 7 * k, 0 if k < 3 else 2), (0, 6.0 * (k + 1))) for k in range(4)]
+    out += [box((s * 32 - 4, s * 32 + 4), (-34, 4), (0, up + 3)) for s in (-1, 1)]
+    out.append(ramp((36, 48.8), (-55, 1.0), (0.0, up + 0.05), 0.0))
+    for k in range(5):
+        y = -46 + 10.4 * k
+        out.append(box((48.6, 53.0), (round(y - 4.4, 2), round(y + 4.4, 2)), (0, round((y + 55) / 56 * up + 6.5, 1))))
+    for s in (-1, 1):
+        for k in range(6):
+            if s > 0 or k > 1:
+                x = s * (57 + 11.5 * k)
+                out.append(box((x - 3.4, x + 3.4), (-0.6, 3.4), (up, up + 5.4 + k % 2)))
+    for s, xo in ((-1, 118.0), (1, 113.8)):
+        xi = xo - 11
+        out += [ramp(tuple(sorted((s * xi, s * (xo + 2)))), (59, 6), (up + 0.05, walk + 0.05), up - 1),
+                box(tuple(sorted((s * xi, s * (xo + 3)))), (-8.4, 6), (0, walk + 0.05))]
+        for k in range(4):
+            y = 47 - 11.5 * k
+            out.append(box(tuple(sorted((s * (xi - 3), s * (xi + 0.4)))), (y - 4.6, y + 4.6),
+                           (up, round(up + (59 - y) / 53 * (walk - up) + 4.5, 1))))
+    for part, M in inst['misa']:
+        if part == 'b':
+            out += hold_bowl(M)
+    # the giants' table 15 up and their benches 8 up, walked under
+    tx, ty = 74.0, 30.0
+    out.append(box((tx - 6.8, tx + 6.8), (ty - 18, ty + 18), (up + 13, up + 15.2)))
+    out += [cyl((tx + sx * 4.9, ty + sy * 13.6), 1.6, (up, up + 13.2)) for sx in (-1, 1) for sy in (-1, 1)]
+    for s in (-1, 1):
+        x = tx + s * 11
+        out.append(box((x - 2.5, x + 2.5), (ty - 15.6, ty + 15.6), (up + 5.3, up + 7.95)))
+        out += [box((x - 2.1, x + 2.1), (ty + dy - 1.8, ty + dy + 1.8), (up, up + 5.4)) for dy in (-10, 10)]
+    # the frozen stream a stud up, the lower falls into the outer court, the upper falls down the keep
+    out += [box(x, y, (up, up + 1.0)) for x, y in (((-63, -37), (-1, 12)), ((-61, -34), (12, 26)), ((-58, -31), (26, 38)), ((-55, -27), (38, 47)))]
+    out += [box((-66, -37), (-11, -1), (0, 12.0)), box((-65, -38), (-7.5, -1), (12.0, up + 1.0)), box((-63, -39), (-20, -11), (0, 0.9)),
+            box((-59, -20), (45.0, 54), (up, 80.0))]
+    # the keep
+    for s in (-1, 1):
+        out += [box(tuple(sorted((s * 30.3, s * 58.4))), (52.6, 146), (up, 92)), box(tuple(sorted((s * 13.8, s * 30.3))), (52.6, 64), (up, 80)),
+                box(tuple(sorted((s * 13.6, s * 22))), (50.8, 52.6), (up, 72))]
+        out += [box(tuple(sorted((s * 58.4, s * 66.5))), (y - 5.4, y + 5.4), (up, 52.0)) for y in (76, 100, 124)]
+    out += [box((-13.8, 13.8), (50, 64), (68, 80)), box((-30.3, 30.3), (130.2, 146), (up, 80)), box((-30.3, 30.3), (56, 146), (80, 92)),
+            box((22.9, 32.1), (44.6, 52.6), (up, 56)), box((-22.7, -16.3), (47.0, 52.6), (up, 50)),
+            box((-41, 41), (65, 142), (92, 139)), cyl((4, 106), 22.0, (139, 185))]
+    for x, y, h in ((56, 60, 120), (-54, 122, 146)):
+        out += [hold_put(Matrix.Translation((x, y, 0)), c) for c in hold_tower(13.5, 11.5, float(h), up)]
+    # the throne hall
+    out.append(cyl((0, 84), 9.0, (up, up + 1.1)))
+    out += [cyl((round(10 * math.cos(2 * math.pi * k / 13), 2), round(84 + 10 * math.sin(2 * math.pi * k / 13), 2)), 2.4, (up, up + 3.3))
+            for k in range(13)]
+    out.append(cyl((-4.6, 85.4), 5.0, (up, up + 10.3)))
+    out += [box((-13, 13), (99.6, 117), (up, up + 3)), box((-7.4, 7.4), (103.5, 113), (up + 3, up + 12.3)), box((-11.4, 11.4), (113, 118.5), (up, up + 25.3)),
+            box((-8.2, 8.2), (113, 118.5), (up + 25.3, up + 43))]
+    out += [box(tuple(sorted((s * 6.6, s * 10.5))), (102.7, 114), (up + 3, up + 18)) for s in (-1, 1)]
+    return out
+
+
+HOLD_MATS = dict(PREPARED_MATS, kam='Slate', kam2='Slate', kam3='Slate', plyta='Slate', plyta2='Slate', lod='Ice', lod2='Ice', lod3='Ice',
+                 lod_g='Ice', snieg='Snow', snieg2='Snow', kora='Wood', drewno='Wood', sloj='Wood', metal='Metal', kosc='SmoothPlastic',
+                 futro='Fabric', baner='Fabric', znak='Fabric', zar='Neon', ogien='Neon', ogien2='Neon', okno='Neon', zimny='Neon')
+HOLD_GLOW = ['twierdza_zar', 'twierdza_ogien', 'twierdza_ogien2', 'twierdza_okno', 'twierdza_zimny', 'twierdza_znak']
+PREPARED['world_giants_hold_01'] = {
+    # Lodowe Szczyty, the Frost Giants' Hold (frostpeak_pass, 78-86), the first of two files at one origin: a horseshoe of
+    # curtain walls 293 x 298 with their walk at 48, six towers, the gatehouse as the giant king's head (its passage 34
+    # wide, the doors half open), the outer court with the plaza, the forge and the mammoths' pen. The origin is on the
+    # way in at the outer court's level, 136 inside the gate's face; the way in at -Y.
+    'art': 'twierdza-olbrzymow/v02_a.glb', 'source': 'swiat.twierdza-olbrzymow v02', 'prefix': 'twierdza',
+    'art_build': 'twierdza-olbrzymow/build_v02.py', 'drop': ['world_giants_hold_01__ref'], 'mats': HOLD_MATS, 'shadowless': HOLD_GLOW,
+    'lights': [fire(p, 45, 2.0, '#FF8033') for p in ((-31, -169, 30), (31, -169, 30), (-46, -99, 30), (50, -101, 30))] + [
+        fire((74, -58, 12), 30, 1.8, '#FF8033')],
+    'fx': [{'kind': 'smoke', 'p': (93.0, -58.0, 66.0), 'color': '#6E7480'}],
+    'collide_fn': hold_collision,
+}
+PREPARED['world_giants_hold_keep_01'] = {
+    # the second file: the upper court at 24 with the giants' stair, the players' ramps up to it and on to the wall
+    # walks, the table, the frozen falls, the keep (185, its crown of ice 208) round the open throne hall
+    'art': 'twierdza-olbrzymow/v02_b.glb', 'source': 'swiat.twierdza-olbrzymow v02', 'prefix': 'twierdza',
+    'art_build': 'twierdza-olbrzymow/build_v02.py', 'drop': ['world_giants_hold_keep_01__ref'], 'mats': HOLD_MATS, 'shadowless': HOLD_GLOW,
+    'lights': [fire(p, 40, 1.6, '#FF8033') for p in ((-20, 45, 54), (20, 45, 54))] + [
+        light(p, 40, 1.6, '#66CCFF', lamp=False) for p in ((-32, -30, 57), (32, -30, 57))] + [
+        fire((3, 83, 33), 50, 2.2, '#FF8033'), fire((0, 98, 64), 50, 1.2, '#FF8033'),
+        light((-40, 40, 62), 55, 1.8, '#59ADFF', lamp=False), light((-50, -18, 16), 30, 1.4, '#59ADFF', lamp=False),
+        light((-36, 56, 136), 55, 1.4, '#59ADFF', lamp=False)],
+    'collide_fn': hold_keep_collision,
+}
+# (end twierdza-olbrzymow)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:

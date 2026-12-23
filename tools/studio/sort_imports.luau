@@ -5,6 +5,10 @@
 --   kit_*, npc_*   -> ReplicatedStorage.Assets.ClassLooks   (outfit kits of classes, shop and NPCs)
 --   pet_*          -> ReplicatedStorage.Assets.Pets
 --   face_kit       -> ReplicatedStorage.Assets.FaceLooks    (beards, head details and face masks, 2026-12-08)
+--   face_b_heads, face_b_hair, face_b_beards
+--                  -> ReplicatedStorage.Assets.FaceLooks    (2026-12-23, tools/postac/glowa, Data/HeadB: the sculpted
+--                     heads, their hairstyles, brows, beards and details; their textures stay, painted over the part's
+--                     colour: AlphaMode Overlay)
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
@@ -57,6 +61,13 @@ local ROUTES: { { prefix: string, folder: string } } = {
 
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
 local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fern_01 = true }
+
+-- World models with single blades and leaves (Data/WorldModels): their meshes drawn from both sides, by the start of the
+-- mesh's name (2026-12-23: the Crows' Field's grain and weeds; the reeds of its ditches, the coins in its nests).
+local BOTH_SIDES: { [string]: { string } } = {
+	world_crow_field_grain_01 = { "lany_" },
+	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
+}
 
 -- Layered clothing (Data/LayeredLooks): every layer's file is named lc_<look>[_<layer>].
 local function layered(name: string): boolean
@@ -376,6 +387,21 @@ for _, item in workspace:GetChildren() do
 				d.DoubleSided = true
 			end
 		end
+		for _, d in item:GetDescendants() do
+			-- the mesh may be a "<piece>_Node" Model's only part (Import 3D)
+			local holder = if d:IsA("MeshPart") then d.Parent else nil
+			for _, prefix in BOTH_SIDES[name] or {} do
+				if
+					d:IsA("MeshPart")
+					and (
+						string.sub(d.Name, 1, #prefix) == prefix
+						or (holder ~= nil and string.sub(holder.Name, 1, #prefix) == prefix)
+					)
+				then
+					d.DoubleSided = true
+				end
+			end
+		end
 		if target == "BodyB" then
 			for _, d in item:GetDescendants() do
 				if d:IsA("MeshPart") then
@@ -393,6 +419,27 @@ for _, item in workspace:GetChildren() do
 					else
 						d.DoubleSided = true
 					end
+				end
+			end
+		end
+		if string.sub(name, 1, 7) == "face_b_" then
+			-- 2026-12-23: worn like the face kit's pieces (one-sided, no physics); the texture is a half-transparent
+			-- painting, the skin, eye or hair colour of the look shows through it
+			for _, d in item:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+					d.Massless = true
+					if d:IsA("MeshPart") then
+						d.DoubleSided = false
+					end
+				elseif d:IsA("SurfaceAppearance") then
+					-- the stubble alone is see-through hair on the skin (Data/HeadB.PER_FACE)
+					local holder = d.Parent
+					local stubble = holder and string.find(holder.Name, "^beard_stubble_") ~= nil
+					local alpha = if stubble then Enum.AlphaMode.Transparency else Enum.AlphaMode.Overlay;
+					(d :: any).AlphaMode = alpha
 				end
 			end
 		end

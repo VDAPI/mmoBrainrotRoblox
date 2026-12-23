@@ -1136,6 +1136,16 @@ local function herdPaths(env: Env.Env, plan: Plan)
 	end
 end
 
+-- Off the footprints of the homes placed before (the grid holds solid pieces only: a home of decals has none in it).
+local function apart(homes: { Spot }, x: number, z: number, r: number): boolean
+	for _, s in homes do
+		if (x - s.x) ^ 2 + (z - s.z) ^ 2 < (r + s.r) ^ 2 then
+			return false
+		end
+	end
+	return true
+end
+
 -- The plan (see the header). `builds` = every Build the generator made before (their solid pieces are kept clear).
 function Homes.plan(env: Env.Env, builds: { Build }, on: boolean): Plan
 	local plan: Plan = { builds = {}, spots = {}, life = {}, parts = {} }
@@ -1178,7 +1188,9 @@ function Homes.plan(env: Env.Env, builds: { Build }, on: boolean): Plan
 						x, z = rng:float(area.rect[1], area.rect[3]), rng:float(area.rect[2], area.rect[4])
 					end
 					local rot = rng:float(0, 360)
-					if Homes.fits(env, grid, spawns, spots, area.rect, x, z, def.r) then
+					if
+						apart(plan.spots, x, z, def.r) and Homes.fits(env, grid, spawns, spots, area.rect, x, z, def.r)
+					then
 						-- face the nearest pack home (a den's mouth towards its pack's ground), else the random turn
 						local best = math.huge
 						for _, h in (homes[area.id] or {}) :: { { number } } do

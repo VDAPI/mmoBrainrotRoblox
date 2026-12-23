@@ -8487,3 +8487,22 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 miasto R21 B: każdy most ma 2 światła na latarniach; bramy zostają bez ponownego importu, ich latarnie się nie przesuwają.
 - 2026-12-23 miasto R21 C: tablica i tabliczki Sali Sław zostają osobnymi częściami poza slotem pawilonu, więc teksty i posągi działają
   bez zmian. `anchor` pawilonu to -4,79 (w `WPISY.md` znak był odwrotny). Donica zajmuje 6 x 6.
+
+## 2026-12-23 kreator: głowa B (runda 1, wszystko 100)
+- Głowa B (2026-12-23): część Head zostaje (hitbox, klatka, zaczepy) i jest niewidoczna, gdy `Assets.FaceLooks.face_b_heads`
+  ma twarz z wyglądu, a `face_b_hair` choć jedną fryzurę; bez włosów zostaje cały stary wygląd (nikt nie jest łysy).
+  Zapisane id bez zmian.
+- Brak nowej fryzury = najbliższa nowa (`Data/HeadB.nearest`), potem dowolna nowa; brak brody = najbliższa albo żadna;
+  brak detalu = stary detal z `face_kit`. Kreator oferuje wtedy tylko fryzury, które mają nowy model.
+- Włosy pod nakryciem: `hair = "all" | "low" | "none"` w wpisie stroju (`Data/OutfitsB`), a dopóki go nie ma,
+  `HeadB.OUTFIT_HAIR`, potem `hood`. Stara fryzura (bez podziału) przy „low” znika, tak jak przy `hood`.
+- Ozdoba czubka głowy (`top`: opaska, pióro, diadem) nie jest rysowana pod nakryciem stroju B (tylko na nowej głowie).
+- Zarost skaluje się wszerz do szczęki (`HeadB.faces`: przód, góra, szerokość; generuje `eksport.py`). Kilkudniowy zarost ma siatkę na
+  każdą twarz (`beard_stubble_<twarz>`, `HeadB.PER_FACE`), nie jest przesuwany, a barwę niesie `SurfaceAppearance.Color`.
+- Brwi są w pliku głów (`face_b_heads`), żeby twarz była cała, zanim wejdzie zarost (`face_b_beards`, po ocenie rundy 2).
+- 2026-12-23 potwory (właściciel: „nie musisz mi tego dawać wszystkiego do oceny”): wersję ruchu wybiera krytyk, do gry idzie jedna na
+  potwora, bez wersji zapasowych w kodzie. Skład: `docs/zespol/potwory/WYBOR.md`.
+- Siedem modeli bez kości (ryś i lampart, królik, ropucha, bazyliszek, salamandra, bagienny wąż, ent) ma szkielety z
+  `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
+- Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
+- Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.

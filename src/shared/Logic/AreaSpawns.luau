@@ -26,6 +26,7 @@ local Monsters = require("../Data/Monsters")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
 local WorldBossData = require("../Data/WorldBoss")
+local WorldModels = require("./WorldModels")
 
 type Spawner = SpawnTypes.Spawner
 
@@ -405,6 +406,46 @@ function AreaSpawns.reservedCircles(def: AreaTypes.MapAreas): { AreaTypes.Circle
 	if def.map == WorldBossData.map then
 		for _, spot in WorldBossData.spots do
 			table.insert(out, { x = spot.x, z = spot.z, r = spot.r + AreaSpawns.LAIR_CLEARANCE })
+		end
+	end
+	-- 2026-12-23: the elites' places in the camps: their free circle alone (the camp's own groups stand beside it)
+	for _, place in WorldModels.elites(def.map) do
+		if place.variant == "elite" then
+			table.insert(out, { x = place.x, z = place.z, r = place.r })
+		end
+	end
+	return out
+end
+
+-- 2026-12-23: the Elites with a place of their own in a monster camp (Data/WorldModels camp.elite, variant "elite"), one
+-- per camp: `{placement}_elite`, one Elite of the camp's kind standing at its post, at the top of its area's levels, back
+-- as slowly as a pack leader (Combat.packLeader.respawn: a cave's Elites come back twice as often). Its Elite II
+-- ("elite2") is the area's hideout (AreaSpawns.lair), not a spawner more.
+function AreaSpawns.placeElites(def: AreaTypes.MapAreas): { Spawner }
+	local out: { Spawner } = {}
+	for _, place in WorldModels.elites(def.map) do
+		if place.variant ~= "elite" then
+			continue
+		end
+		for _, area in def.areas do
+			if area.id == place.area then
+				local top = levelRange(area.lv, { place.kind }).max
+				local x, z = math.floor(place.x + 0.5), math.floor(place.z + 0.5)
+				local back = Combat.packLeader.respawn
+				table.insert(out, {
+					id = `{place.placement}_elite`,
+					monster = place.kind,
+					members = { place.kind },
+					variant = "elite",
+					level = { min = top, max = top },
+					position = { x = x, y = math.floor((MapTerrain.height(def.map, x, z) or 0) + 0.5), z = z },
+					radius = 3,
+					count = 1,
+					respawn = { min = back.min, max = back.max },
+					areaId = area.id,
+					post = true,
+				})
+			end
 		end
 	end
 	return out
