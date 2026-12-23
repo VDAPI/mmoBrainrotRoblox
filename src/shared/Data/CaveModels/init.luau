@@ -70,6 +70,7 @@ local MODELS: { { [string]: Model } } = {
 	require("@self/Models/smugglers") :: any,
 	require("@self/Models/warren") :: any,
 	require("@self/Models/moss") :: any,
+	require("@self/Models/lair") :: any, -- R03
 	require("@self/Models/grimrok") :: any,
 	require("@self/Models/morvane") :: any,
 	require("@self/Models/azgor") :: any,
@@ -84,6 +85,7 @@ CaveModels.maps = {
 	meadows_hideout = require("@self/Maps/meadows_hideout") :: any,
 	meadows_burrow = require("@self/Maps/meadows_burrow") :: any,
 	meadows_cave = require("@self/Maps/meadows_cave") :: any,
+	ashen_lair = require("@self/Maps/ashen_lair") :: any, -- R03
 	dungeon_meadows = require("@self/Maps/dungeon_meadows") :: any,
 	dungeon_duskwood = require("@self/Maps/dungeon_duskwood") :: any,
 	dungeon_ashen = require("@self/Maps/dungeon_ashen") :: any,
