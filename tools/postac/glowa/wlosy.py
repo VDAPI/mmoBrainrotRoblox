@@ -339,7 +339,7 @@ class Kit:
                    for x, z in eyes)
         return {"trojkaty": tri, "nad_oczami": over, "wierzch": round(float(v[:, 2].max()), 3),
                 "min": np.round(v.min(0), 2).tolist(), "max": np.round(v.max(0), 2).tolist(),
-                "poza_glowa_1_2": round(float((np.abs(v[v[:, 2] > 0.1][:, :2]).max() - 0.6)), 3),
+                "poza_glowa_1_2": round(float(np.abs(v[v[:, 2] > 0.1][:, :2]).max(initial=0.0) - 0.6), 3),
                 "w_glowie": int(np.sum(HEAD.sdf(v) < -0.06)), "w_barkach": int(np.sum(torso(v) < -0.03))}
 
 
@@ -373,6 +373,8 @@ def strands(w=512, h=1024, seed=5):
     u = np.arange(w) / w
     vv = 1 - (np.arange(h) + 0.5) / h
     hgt = np.zeros((h, w))
+    # the strands' widths differ: the across axis runs unevenly (whole waves, so it still tiles)
+    u = u + 0.042 * np.sin(6.283 * (2 * u + 0.13)) + 0.020 * np.sin(6.283 * (3 * u + 0.6)) + 0.009 * np.sin(6.283 * 7 * u)
     for k, amp in ((5, 1.0), (11, 0.9), (23, 0.6), (47, 0.30)):
         for _ in range(3):
             ph, f2, a2 = rng.uniform(0, 6.28), rng.integers(1, 4), rng.uniform(0.15, 0.6)
@@ -384,15 +386,15 @@ def strands(w=512, h=1024, seed=5):
     light = smooth((hgt - 0.35) / 1.7)
     root = smooth((vv - 0.62) / 0.38)[:, None]
     tip = smooth((0.45 - vv) / 0.45)[:, None]
-    ad = np.clip(0.52 * dark + 0.42 * root * (0.6 + 0.4 * dark), 0, 0.85)
-    al = np.clip((0.13 + 0.14 * tip) * light + 0.07 * tip, 0, 0.6) * (1 - 0.6 * root)
-    dc, lc = np.array([18, 10, 12]) / 255, np.array([255, 222, 178]) / 255
+    ad = np.clip(0.33 * dark + 0.36 * root * (0.6 + 0.4 * dark), 0, 0.85)
+    al = np.clip((0.09 + 0.10 * tip) * light + 0.06 * tip, 0, 0.6) * (1 - 0.6 * root)
+    dc, lc = np.array([18, 10, 12]) / 255, np.array([236, 200, 158]) / 255
     a = 1 - (1 - ad) * (1 - al)
     rgb = (lc * al[..., None] + dc * (ad * (1 - al))[..., None]) / np.maximum(a, 1e-6)[..., None]
     col = Image.fromarray((np.dstack([rgb, a]) * 255 + 0.5).clip(0, 255).astype(np.uint8), "RGBA")
     H = np.asarray(Image.fromarray(((hgt * 0.13 + 0.5).clip(0, 1) * 255).astype(np.uint8))
                    .filter(ImageFilter.GaussianBlur(0.8)), float) / 255
-    gx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * 3.2
+    gx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * 2.4
     gy = np.gradient(H, axis=0) * 1.0
     nz = 1 / np.sqrt(1 + gx ** 2 + gy ** 2)
     nor = Image.fromarray((np.dstack([-gx * nz, gy * nz, nz]) * 127.5 + 127.5).clip(0, 255).astype(np.uint8), "RGB")
@@ -419,7 +421,7 @@ def to_blender(kit, name, hair="#5A3A24"):
         ob = scena.mesh(f"{name}-{role}", v, f, n, uv)
         if role.startswith("hair"):
             c = {"hair": hair, "hairdark": shade(hair, -0.3), "hairlight": shade(hair, 0.15)}[role]
-            m = scena.material(f"{name}-{role}", c, col, nor, rough=0.55)
+            m = scena.material(f"{name}-{role}", c, col, nor, rough=0.70)
         else:
             m = scena.material(f"{name}-{role}", ROLE_COLORS[role], rough=0.4 if role in ("gold", "silver") else 0.8,
                                metal=1.0 if role in ("gold", "silver") else 0.0)

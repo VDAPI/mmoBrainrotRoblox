@@ -30,6 +30,12 @@ Stylizowana postać dobrej gry fantasy (nie realizm, nie anime, nie kreskówka):
 - Pamiętaj o `--face`: męska / żeńska twarz wg koncepcji (Arden face_calm, Bregor face_stern, Robin face_bearded, Rennar
   face_weary; Ilva face_young, Andra face_scarred, Harva face_freckled, Adelis face_sharp).
 
+## Poprawki po krytyku (R01)
+- Linia włosów nie może być równą krawędzią czepka: skronie schodzą do górnej krawędzi ucha, czoło i kark łamią 2–5 krótkich
+  kosmyków różnej długości. Ucho całe widoczne albo całe zakryte.
+- Pasma mają łuki, nie odcinki: przekroje dokładaj na zgięciach (`bends()` w `hair_slicked.py`), tam gdzie prosto, zabieraj.
+- Końce pasm zwężone, nie ucięte (`tip=0.02`), nie szpikulce; `hairdark` tylko w głębi, nie na widocznych końcach.
+
 ## Budżet i kontrola
 - ≤ 4500 trójkątów (krótkie ≤ 3500, zarost ≤ 1500), `nad_oczami` 0, `w_barkach` 0, `wierzch` ≤ 0,72 (irokez i kok
   mogą wyżej), `poza_glowa_1_2` ≤ 0,10 powyżej uszu (hełmy).

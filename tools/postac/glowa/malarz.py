@@ -90,8 +90,8 @@ def face_texture(s, look=None, size=SIZE):
     p.lay(p.blob(0, -0.60, 0.62, 0.17), SHADE, 0.40)  # under the jaw, the neck
     p.lay(ss(0.36, 0.53, A) * ss(-0.55, -0.1, Z) * ss(0.60, 0.2, Z), SHADE, 0.14)  # the head's sides
     for sd in (1, -1):
-        p.lay(p.blob(sd * (ex - 0.015), ez + 0.045, 0.165, 0.105), SHADE, 0.27)  # sockets
-        p.lay(p.blob(sd * 0.080, ez + 0.02, 0.045, 0.085), SHADE, 0.22)  # beside the bridge
+        p.lay(p.blob(sd * (ex - 0.015), ez + 0.045, 0.165, 0.105), SHADE, 0.20)  # sockets
+        p.lay(p.blob(sd * 0.080, ez + 0.02, 0.045, 0.085), SHADE, 0.12)  # beside the bridge
         p.lay(p.blob(sd * 0.325, -0.245 , 0.13, 0.12), SHADE, 0.10 - 0.8 * min(f.cheek_full, 0))
         p.lay(p.blob(sd * 0.290, -0.120, 0.135, 0.085), BLUSH, k["blush"])
         p.lay(p.blob(sd * (0.060 + f.nose_w), nz - 0.012, 0.030, 0.034), SHADE, 0.30)
@@ -104,6 +104,7 @@ def face_texture(s, look=None, size=SIZE):
         rng = np.random.default_rng(3)
         area = ss(-0.10, -0.24, Z + 0.10 * ss(0.1, 0.3, A) - 0.26 * ss(0.30, 0.44, A)) * ss(-0.62, -0.50, Z)
         area *= 1 - p.blob(0, mz, 0.12, 0.050, 0.5)
+        area *= ss(0.50, 0.42, A)  # the sides: the planar texture stretches there
         noise = rng.random(X.shape)
         p.lay(p.blur(area, 0.012), (58, 48, 46), 0.30 * k["stubble"])
         p.lay(area * (noise > 0.90), (40, 30, 28), 0.42 * k["stubble"])
@@ -161,25 +162,25 @@ def face_texture(s, look=None, size=SIZE):
             p.lay(p.blur(p.stroke(np.stack([fx + sd * 0.006, fz], -1), 0.020), 0.007), SHADE, 0.34 * k["folds"])
             p.lay(p.stroke(np.stack([fx, fz], -1), 0.001 + 0.005 * np.sin(q * math.pi)), SHADE, 0.72 * k["folds"])
     if k["forehead"] > 0:
-        for i, z in enumerate((0.285, 0.335, 0.385)):
+        for i, z in enumerate((0.300, 0.362)):
             q = np.linspace(-1, 1, 16)
-            p.lay(p.stroke(np.stack([q * (0.21 - 0.03 * i), z + 0.010 * np.cos(q * 5 + i)], -1),
-                           0.001 + 0.0042 * np.cos(q * math.pi / 2)), SHADE, 0.45 * k["forehead"])
+            p.lay(p.blur(p.stroke(np.stack([q * (0.20 - 0.04 * i), z + 0.012 * np.cos(q * 1.6)], -1),
+                                  0.002 + 0.010 * np.cos(q * math.pi / 2)), 0.004), SHADE, 0.40 * k["forehead"])
         for sd in (1, -1):
-            p.lay(p.stroke([(sd * 0.026, 0.150), (sd * 0.032, 0.205)], [0.002, 0.005]), SHADE, 0.6 * k["forehead"])
+            p.lay(p.stroke([(sd * 0.026, 0.150), (sd * 0.032, 0.205)], [0.002, 0.005]), SHADE, 0.25 * k["forehead"])
     if k["freckles"] > 0:
         rng = np.random.default_rng(k["seed"])
-        for _ in range(95):
-            x = rng.normal(0, 0.165)
+        for _ in range(105):
+            x = rng.choice((-1, 1)) * abs(rng.normal(0.165, 0.085))
             z = -0.085 + rng.normal(0, 0.036) - 0.10 * (abs(x) - 0.15) ** 2
-            if abs(x) > 0.36 or (abs(x) < 0.05 and z > -0.06):  # the far cheek's paint stretches round the side
+            if abs(x) > 0.36 or (abs(x) < 0.05 and (z > -0.06 or rng.random() < 0.5)):  # the far cheek's paint stretches round the side
                 continue
             r = rng.uniform(0.0035, 0.0085)
-            p.lay(p.blob(x, z, r, r * rng.uniform(0.75, 1.0), 0.45), (128, 66, 38), k["freckles"] * rng.uniform(0.35, 0.8))
+            p.lay(p.blob(x, z, r, r * rng.uniform(0.75, 1.0), 0.45), (128, 66, 38), k["freckles"] * rng.uniform(0.26, 0.62))
     for pts in (k["scar"], k["scar2"]):  # an old, pale scar: no wound
         if pts is not None:
-            p.lay(p.blur(p.stroke(pts, 0.018), 0.004), SHADE, 0.26)
-            p.lay(p.stroke(pts, [0.002] + [0.0085] * (len(pts) - 2) + [0.002]), (240, 205, 188), 0.68)
+            p.lay(p.blur(p.stroke(pts, 0.028), 0.005), SHADE, 0.24)
+            p.lay(p.stroke(pts, [0.003] + [0.0150] * (len(pts) - 2) + [0.003]), (238, 208, 190), 0.62)
     # the ears' corner: nothing of the face's sides may bleed there, a warm hollow
     corner_m = (X > 0.385) & (Z < -0.385)
     p.a = np.where(corner_m, 0, p.a)

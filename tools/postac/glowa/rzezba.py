@@ -137,16 +137,16 @@ class Sculpt:
         d = smin(d, ellipsoid(M, (0, 0.10, -0.04), (0.440, 0.405, 0.42)), 0.12)
         # the jaw: corners under the ears, the bar to the chin
         cz = -0.475 - s.chin_z
-        chin = (0.055 + 0.5 * s.chin_w, 0.375 + s.chin_y, cz)
-        corner = (0.308 + s.jaw, 0.045, -0.315)
-        d = smin(d, capsule(M, corner, chin, 0.105, 0.098), 0.10)
+        chin = (0.055 + 0.5 * s.chin_w, 0.345 + s.chin_y, cz + 0.004)
+        corner = (0.300 + s.jaw, 0.050, -0.280)
+        d = smin(d, capsule(M, corner, chin, 0.105, 0.098), 0.135)
         d = smin(d, ellipsoid(M, (0, 0.15, -0.30), (0.33 + 0.6 * s.jaw, 0.30, 0.20)), 0.12)
-        d = smin(d, ellipsoid(M, (0, 0.395 + s.chin_y, cz + 0.005), (0.115 + s.chin_w, 0.10, 0.085)), 0.07)
+        d = smin(d, ellipsoid(M, (0, 0.402 + s.chin_y, cz + 0.022), (0.110 + s.chin_w, 0.108, 0.088)), 0.09)
         # cheekbones and cheeks
         d = smin(d, ellipsoid(M, (0.312 + s.cheek, 0.250, -0.085), (0.120, 0.125, 0.070)), 0.08)
         d = smin(d, ellipsoid(M, (0.235, 0.29, -0.215), (0.13, 0.115 + s.cheek_full, 0.12)), 0.09)
         # the mouth's mound
-        d = smin(d, ellipsoid(M, (0, 0.375, MOUTH_Z), (0.17, 0.115, 0.115)), 0.08)
+        d = smin(d, ellipsoid(M, (0, 0.384, MOUTH_Z), (0.16, 0.118, 0.105)), 0.08)
         # the neck
         neck = np.maximum(np.linalg.norm((M[..., :2] - np.array([0, -0.01])) / np.array([1, 0.86]), axis=-1) - 0.262,
                           np.maximum(P[..., 2] - (-0.25), NECK_Z - 0.05 - P[..., 2]))
@@ -171,13 +171,13 @@ class Sculpt:
         # lips: two soft rolls along the mouth's arc (tapering to the corners) and the line between them
         w = 0.105 + s.mouth_w
         t = np.linspace(0, 1, 7)
-        y = 0.470 - 0.050 * (t * w / 0.13) ** 2
+        y = 0.485 - 0.058 * (t * w / 0.13) ** 2
         for z, rad, reach, k in ((MOUTH_Z + 0.019, 0.020 + 0.6 * s.lips, 1.0, 0.03),
                                  (MOUTH_Z - 0.024, 0.024 + 0.8 * s.lips, 0.82, 0.03)):
             z1 = np.where(t < 1, MOUTH_Z + (z - MOUTH_Z) * np.sqrt(1 - t ** 2), MOUTH_Z)
             d = smin(d, chain(M, np.stack([t * w * reach, y, z1], -1), rad * (1 - 0.75 * t ** 2)), k)
-        d = smax(d, -chain(M, np.stack([t * w, y + 0.022, np.full_like(t, MOUTH_Z - 0.002)], -1),
-                           0.011 * (1 - 0.8 * t)), 0.012)
+        d = smax(d, -chain(M, np.stack([t * w, y + 0.021, np.full_like(t, MOUTH_Z - 0.002)], -1),
+                           0.0065 * (1 - 0.6 * t)), 0.014)
         return d
 
     def _lids(self, d, M):
@@ -227,14 +227,14 @@ def g(u, c, w):
     return np.exp(-((u - c) / w) ** 2)
 
 
-COLS, ROWS = 48, 38
+COLS, ROWS = 50, 40
 
 
 def head_grid(s, cols=COLS, rows=ROWS):
     """verts, normals, uvs (per vertex; planar front), quads. Column 0 = the back seam."""
-    half = spread(lambda u: 0.36 + 1.4 * g(u, 0.0, 0.13) + 1.7 * g(u, 0.15, 0.11), cols // 2 + 1) * math.pi
+    half = spread(lambda u: 0.40 + 1.3 * g(u, 0.0, 0.13) + 1.5 * g(u, 0.15, 0.11) + 0.75 * g(u, 0.44, 0.12), cols // 2 + 1) * math.pi
     az = np.concatenate([-half[::-1], half[1:]])  # -pi..pi, 0 = the front
-    lat = spread(lambda u: 0.42 + 1.9 * g(u, 0.44, 0.085) + 1.3 * g(u, 0.580, 0.05) + 1.5 * g(u, 0.672, 0.055), rows)
+    lat = spread(lambda u: 0.42 + 1.9 * g(u, 0.44, 0.085) + 1.3 * g(u, 0.580, 0.05) + 1.5 * g(u, 0.672, 0.055) + 0.9 * g(u, 0.765, 0.035), rows)
     el = math.pi / 2 - lat * math.radians(159)  # the top pole down to the neck
     A, E = np.meshgrid(az, el, indexing="ij")
     D = np.stack([np.sin(A) * np.cos(E), np.cos(A) * np.cos(E), np.sin(E)], -1)
@@ -354,11 +354,11 @@ def variant(**kw):
 BROWS = {
     # x in/out, z in / peak / out (over BROW_Z), where the peak is, height in / mid / out, thickness, strands
     "brows_1": dict(x=(0.075, 0.320), z=(0.000, 0.022, 0.004), peak=0.60, h=(0.034, 0.040, 0.012), t=0.020),
-    "brows_2": dict(x=(0.062, 0.330), z=(-0.006, 0.018, 0.000), peak=0.60, h=(0.052, 0.062, 0.022), t=0.028),
-    "brows_3": dict(x=(0.080, 0.330), z=(-0.004, 0.050, 0.002), peak=0.64, h=(0.028, 0.034, 0.008), t=0.018),
-    "brows_4": dict(x=(0.085, 0.315), z=(0.008, 0.030, 0.008), peak=0.58, h=(0.016, 0.019, 0.006), t=0.013),
+    "brows_2": dict(x=(0.062, 0.330), z=(-0.022, 0.020, 0.000), peak=0.62, h=(0.046, 0.056, 0.016), t=0.023),
+    "brows_3": dict(x=(0.080, 0.330), z=(0.004, 0.036, 0.006), peak=0.62, h=(0.028, 0.034, 0.008), t=0.018),
+    "brows_4": dict(x=(0.085, 0.315), z=(0.008, 0.030, 0.008), peak=0.58, h=(0.024, 0.029, 0.009), t=0.016),
     "brows_5": dict(x=(0.078, 0.325), z=(0.026, 0.052, 0.014), peak=0.52, h=(0.032, 0.040, 0.012), t=0.020),
-    "brows_6": dict(x=(0.050, 0.335), z=(-0.004, 0.020, -0.012), peak=0.55, h=(0.060, 0.072, 0.034), t=0.036),
+    "brows_6": dict(x=(0.050, 0.335), z=(-0.004, 0.020, -0.012), peak=0.55, h=(0.050, 0.060, 0.018), t=0.025),
 }
 
 
@@ -374,7 +374,7 @@ def brow_strip(s, brow, side, n=16):
     h0, h1, h2 = b["h"]
     h = np.where(t < 0.4, h0 + (h1 - h0) * np.sin(np.clip(t / 0.4, 0, 1) * math.pi / 2),
                  h1 + (h2 - h1) * np.clip((t - 0.4) / 0.6, 0, 1) ** 1.4)
-    h = h * np.sqrt(np.clip(t / 0.05, 0.35, 1))
+    h = h * np.sqrt(np.clip(t / 0.11, 0.06, 1))  # both ends run into the skin
     prof = [(-0.5, -0.012), (-0.42, 0.45), (0.0, 1.0), (0.42, 0.45), (0.5, -0.012)]
     P, uv = [], []
     for j, (dz, up) in enumerate(prof):
