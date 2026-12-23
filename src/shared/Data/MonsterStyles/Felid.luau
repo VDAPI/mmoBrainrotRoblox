@@ -1,10 +1,10 @@
 --!strict
--- The cats (lynx, snowLeopard): Data/QuadStyles `felid` (`a`, in the game) and `felidB` (the other version for rating),
--- 2026-12-23. The controls are Logic/QuadPose's (angles in radians, distances in leg lengths).
+-- The cats (lynx, snowLeopard): Data/QuadStyles `felid`, 2026-12-23. The controls are Logic/QuadPose's (angles in radians, distances in leg lengths).
 -- * They stalk: the body slung low between the shoulder blades, the head under the line of the back, long soft steps
 --   that stay on their prints; the chase is a bounding gallop driven by the back (arched as the hind feet reach past
 --   the fore feet, hollow in the flight).
--- * The blows: both paws from the hind legs, the left paw, a bite, in turn (b: the right paw, a bite, the left paw); the leap from a deep crouch with the rump's wiggle.
+-- * The blows: both paws from the hind legs, the left paw, a bite, in turn; the leap from a
+--   deep crouch with the rump's wiggle.
 -- * Every pose stands on planted feet (`<leg>k` 1) unless a leg is let go with `free`.
 
 local MotionTimeline = require("../../Logic/MotionTimeline")
@@ -1175,75 +1175,6 @@ local DEATH_FOLD: Action = death(0.52, 0.36, 0.56, -0.4, {
 	),
 })
 
--- (version b) The hind legs give way: the rump drops, it sits, props itself on the fore legs for a moment with the head
--- sinking, then they slide away too and it rolls over onto the flank.
-local DEATH_SIT: Action = death(0.5, 0.44, 0.5, 0.05, {
-	key(
-		"A",
-		1,
-		"out",
-		merge(FEET, EARS_FLAT, jaw(26), {
-			by = -0.05,
-			bz = 0.06,
-			sflex = deg(14),
-			npitch = deg(-14),
-			hpitch = deg(-16),
-			hroll = deg(-8),
-		})
-	),
-	key(
-		"S",
-		0.6,
-		"in",
-		merge(FEET, EARS_FLAT, jaw(18), {
-			bpy = 0.95,
-			bpz = -0.4,
-			by = -0.06,
-			bz = 0.1,
-			bpitch = deg(25),
-			broll = deg(4),
-			sflex = deg(20),
-			npitch = deg(18),
-			hpitch = deg(4),
-			tpitch = deg(16),
-		}, foot("HL", 0, -0.22), foot("HR", 0, -0.28))
-	),
-	key(
-		"S",
-		1,
-		"out",
-		merge(FEET, EARS_FLAT, jaw(10), {
-			bpy = 0.95,
-			bpz = -0.4,
-			by = -0.12,
-			bz = 0.12,
-			bpitch = deg(22),
-			broll = deg(9),
-			sflex = deg(24),
-			npitch = deg(42),
-			hpitch = deg(12),
-			hroll = deg(-12),
-			tpitch = deg(8),
-		}, foot("HL", 0, -0.24), foot("HR", 0, -0.32, 0.06), foot("FL", 0, 0.06))
-	),
-	key(
-		"F",
-		0.5,
-		"inout",
-		merge(
-			EARS_FLAT,
-			jaw(8),
-			{ bpx = -0.3, by = -0.36, bz = 0.1, bpitch = deg(8), broll = deg(42), sflex = deg(20) },
-			{ npitch = deg(24), hpitch = deg(6), hroll = deg(-10), syaw = deg(-6), tpitch = deg(8) },
-			FEET,
-			foot("HL", 0.12, -0.24),
-			foot("HR", 0.12, -0.32, 0.06),
-			foot("FL", 0.12, 0.06),
-			foot("FR", 0.1, 0)
-		)
-	),
-})
-
 ---------------------------------------------------------------- the gaits
 
 local WALK = {
@@ -1331,14 +1262,6 @@ local BOUND = {
 	drop = 0.1,
 	headLevel = 0.6,
 }
--- (version b) The flat sprint: each foot in turn, quicker and lower, still at full stretch between the strides.
-local SPRINT = table.clone(BOUND)
-SPRINT.foot = { HL = 0, HR = 0.13, FL = 0.42, FR = 0.55 }
-SPRINT.k = 4.1
-SPRINT.duty, SPRINT.dutyFront = 0.25, 0.23
-SPRINT.bob, SPRINT.pitch, SPRINT.flex = 0.045, deg(4), deg(27)
-SPRINT.drop, SPRINT.neck = 0.17, deg(30)
-SPRINT.lift, SPRINT.liftFront = 0.18, 0.22
 
 ---------------------------------------------------------------- the styles
 
@@ -1452,12 +1375,4 @@ local A = {
 	},
 }
 
-local B: any = table.clone(A)
-B.gaits = { walk = WALK, trot = TROT, gallop = SPRINT }
-B.basic = { "swatR", "bite", "swatL" }
-B.death = { "deathR", "deathL" }
-B.actions = table.clone(A.actions) :: any
-B.actions.deathL = DEATH_SIT
-B.actions.deathR = mirrored(DEATH_SIT)
-
-return { a = A, b = B } :: { a: any?, b: any? }
+return A

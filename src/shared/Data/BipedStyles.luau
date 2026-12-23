@@ -3957,16 +3957,11 @@ for id, style in BossStyles.STYLES do
 	STYLES[id] = style :: any
 end
 
--- the kinds given a skeleton on 2026-12-23, a file each (`b`: the other version shown for rating)
+-- the kinds given a skeleton on 2026-12-23, a file each
 for id, made in { salamander = SalamanderStyle } :: { [string]: any } do
-	STYLES[id], STYLES[id .. "B"] = made.a, made.b
+	STYLES[id] = made
 end
-do
-	local made = WyvernStyle(REGULAR_WYVERN, function(action: any): any
-		return action
-	end)
-	STYLES.wyvernRegular, STYLES.wyvernRegularB = made.a, made.b
-end
+STYLES.wyvernRegular = WyvernStyle(REGULAR_WYVERN)
 
 function BipedStyles.get(id: string): Style?
 	return STYLES[id]

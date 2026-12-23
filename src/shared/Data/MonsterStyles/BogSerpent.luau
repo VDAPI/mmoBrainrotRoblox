@@ -1,6 +1,5 @@
 --!strict
--- The bog serpent's motion on its skeleton of 2026-12-23 (Data/RigidStyles; `a` in the game, `b` the other version for
--- rating). The ring it lies in stays flat on the ground in every state: the neck does the acting (cocks back in an S,
+-- The bog serpent's motion on its skeleton of 2026-12-23 (Data/RigidStyles). The ring it lies in stays flat on the ground in every state: the neck does the acting (cocks back in an S,
 -- shoots out with the mouth open, rears tall to spit), the wave runs through the ring and the tail (Data/MonsterRigs/
 -- bogSerpent), and in its death the neck loses its strength and falls over the ring onto the ground.
 -- Keys: Data/RigidStyles' header; here nP is the neck's throw (+ forward and down; the jaw opens by a fifth of it),
@@ -329,24 +328,4 @@ A.actions = actions({
 	strikeLow = { strike = 0.12, back = 48, out = 168, side = -26, lunge = 1, nose = 8 },
 })
 
--- b: the cobra. It keeps its neck high and swaying, chases upright, strikes from above to the side, then low and
--- straight; it dies thrashing.
-local B: { [string]: any } = table.clone(A)
-B.stalk = neck(-22, 0)
-B.death = { { name = "deathFall", weight = 0.3 }, { name = "deathWrithe", weight = 0.7 } }
-B.gaits = {
-	slither = A.gaits.slither,
-	rush = gait({ stride = 2.4, yaw = deg(12), sway = 0.06, surge = 0.02 }),
-}
-B.bones = table.clone(A.bones)
-B.bones.move = deg(16)
-B.bones.stride = 2.4
-B.bones.sway = deg(24)
-B.bones.swayHz = 0.55
-B.actions = actions({
-	strike = { strike = 0.14, back = 40, out = 118, side = 44, lunge = 1, nose = -22 },
-	-- (the second one low and straight, along the ground)
-	strikeLow = { strike = 0.12, back = 58, out = 172, side = 0, lunge = 1, nose = 4 },
-})
-
-return { a = A, b = B }
+return A

@@ -1,5 +1,5 @@
 --!strict
--- The motion of its kind (Data/BipedStyles; `a` in the game, `b` the other version for rating), 2026-12-23.
+-- The motion of its kind (Data/BipedStyles), 2026-12-23.
 -- The fire salamander: a small raptor of a lizard, bent forward over quick short legs with the long tail held out behind
 -- as its counterweight. It treads warily and looks about, runs low and nimble, opens with a whirl of the burning tail,
 -- darts in to bite and rakes with either claw; killed, it pitches onto its chest and chin. The fire is drawn in with
@@ -7,7 +7,6 @@
 -- everywhere. The tail and the ears are driven by the pose keys this body has no use for
 -- (Data/MonsterRigs/salamander.luau): cLf the whole tail to the left, tL the tail down, cRf / cRu its end to the right /
 -- the flame tipped to the left, tR the ears back.
--- `b`: hunts in low bounds on both feet, fights with its claws first, and dies on its side, the tail curled behind it.
 
 local MotionTimeline = require("../../Logic/MotionTimeline")
 
@@ -1106,138 +1105,7 @@ local SPAWN = {
 	},
 }
 
--- `b`'s death: struck, it staggers half a step; the knees give and the body sinks, tips onto its left side and rolls out
--- its breath; the head drops after the body, the tail comes down last, its flame end lying over.
-local LYING: Pose = {
-	py = -0.42,
-	px = -0.35,
-	pz = -0.05,
-	proll = 1.4,
-	ppitch = 0.1,
-	spitch = 0.2,
-	sroll = 0.05,
-	hpitch = 0.05,
-	hroll = 0.2,
-	aRp = 0.8,
-	aRo = -1.1,
-	aRy = 0.2,
-	eR = 0.7,
-	aLp = 1.0,
-	aLo = -0.35,
-	eL = 0.3,
-	fLx = 0.95,
-	fLy = 0.2,
-	fLz = -0.85,
-	fRx = 0.45,
-	fRy = -0.5,
-	fRz = 0.35,
-	fRr = 1.25,
-	fLr = 0.5,
-	fRyaw = 0.2,
-	fLyaw = -0.6,
-	tR = 1.5,
-	tL = -0.35,
-	cLf = 0.8,
-	cRf = 0.5,
-	cRu = 0.5,
-}
-local function lie(over: Pose): Pose
-	return from(LYING, over)
-end
-local DEATH_SIDE = {
-	strike = 0.16,
-	follow = 0.8,
-	recover = 0.46,
-	legs = true,
-	hold = true,
-	full = true,
-	lag = { head = 0.08 },
-	keys = {
-		k(
-			"S",
-			1,
-			"out",
-			g({
-				py = -0.08,
-				pz = 0.25,
-				ppitch = 0.05,
-				spitch = -0.4,
-				hpitch = -0.4,
-				sroll = 0.15,
-				aRo = 0.9,
-				aLo = 0.9,
-				eR = 0.8,
-				eL = 0.8,
-				tR = -0.2,
-				tL = -0.1,
-			})
-		),
-		k(
-			"F",
-			0.3,
-			"in",
-			g({
-				py = -0.5,
-				pz = 0.1,
-				px = -0.08,
-				ppitch = 0.5,
-				spitch = 0.35,
-				hpitch = -0.1,
-				proll = 0.25,
-				aRp = 0.9,
-				aLp = 1.2,
-				eR = 1.1,
-				eL = 1.2,
-				tR = 0.4,
-				tL = -0.45,
-			})
-		),
-		k(
-			"F",
-			0.62,
-			"in",
-			lie({
-				py = -0.42,
-				proll = 1.36,
-				sroll = -0.05,
-				hroll = -0.3,
-				aRo = 0.1,
-				eR = 1.1,
-				fRy = 0.1,
-				tL = -0.5,
-				cLf = -0.4,
-				cRf = 0.2,
-				cRu = 0.0,
-				tR = 0.0,
-			})
-		),
-		k(
-			"F",
-			0.75,
-			"out",
-			lie({
-				py = -0.38,
-				proll = 1.3,
-				sroll = 0.08,
-				hroll = 0.0,
-				aRo = -0.2,
-				eR = 1.0,
-				fRy = 0.0,
-				tL = -0.45,
-				cLf = -0.3,
-				cRf = 0.0,
-				cRu = 0.1,
-				tR = 0.9,
-			})
-		),
-		k("F", 1, "in", lie({ tL = -0.4, cLf = 0.8, cRf = 0.1, cRu = 0.3 })),
-		k("R", 0.35, "out", lie({ cLf = 0.7, cRf = 0.45 })),
-		k("R", 0.65, "in", lie({})),
-		k("R", 1, "inout", lie({})),
-	},
-}
-
--- The whirl (`a`'s first blow): it winds up against the turn, then spins once round to the left on a hop, low and
+-- The whirl (its first blow): it winds up against the turn, then spins once round to the left on a hop, low and
 -- stretched, the burning tail end sweeping past the front on the hit, and stops facing its prey, the tail swinging on.
 local WHIRL = {
 	strike = 0.24,
@@ -1348,7 +1216,7 @@ local WHIRL = {
 	},
 }
 
--- `a`'s death: the blow lifts its head, the legs run out from under it and it pitches onto its chest and chin, skids
+-- The death: the blow lifts its head, the legs run out from under it and it pitches onto its chest and chin, skids
 -- to a stop; the tail, thrown up over it, comes down last.
 local PRONE: Pose = {
 	py = -0.6,
@@ -1449,7 +1317,6 @@ local ACTIONS = {
 	pounce = POUNCE,
 	alert = ALERT,
 	spawn = SPAWN,
-	deathSide = DEATH_SIDE,
 	whirl = WHIRL,
 	deathProne = DEATH_PRONE,
 }
@@ -1512,22 +1379,4 @@ local A = {
 	actions = ACTIONS,
 }
 
--- The bound of `b`: both feet together, the body rocking against the tail, which beats up at the push-off and down in
--- the flight.
-local B = table.clone(A)
-B.procedural = table.clone(A.procedural) :: any
-(B.procedural :: any).hop = {
-	at = 9,
-	k = 5.4,
-	duty = 0.24,
-	lift = 0.5,
-	height = 0.3,
-	crouch = 0.16,
-	lean = 0.34,
-	up = { tL = -0.32, tR = 0.6, aRp = 0.5, aLp = 0.5, cRu = -0.2 },
-	down = { tL = 0.12, tR = -0.1, aRp = 1.2, aLp = 1.2, cRu = 0.25 },
-}
-B.basic = { "clawR", "clawL", "bite" }
-B.death = { "deathSide" }
-
-return { a = A, b = B } :: { a: any?, b: any? }
+return A

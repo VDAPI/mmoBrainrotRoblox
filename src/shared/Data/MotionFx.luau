@@ -370,18 +370,17 @@ local FELID = grown(CAT, { "leap", "pounce" }, {
 local HOPPER = grown(HARE, {}, {
 	deathL = dust("body", "F1", 0.4),
 	deathR = dust("body", "F1", 0.4),
-	deathFlat = dust("body", "F1", 0.4),
 })
-local TOADLING = grown(TOAD, { "spit", "spitShot", "squash", "crush", "pounce", "deathFlip", "deathCurl" }, {
+local TOADLING = grown(TOAD, { "spit", "spitShot", "squash", "crush", "pounce", "deathFlip" }, {
 	heavy = dust("front", "W", 0.6),
 })
 local BASILISK = grown(LIZARD, { "breath", "spit", "spitShot", "crush", "pounce" }, {
 	heavy = dust("front", "W", 0.6),
-	deathSprawl = dust("body", "F0.46", 0.6),
 	deathFall = dust("body", "F0.52", 0.6),
 })
-local SALAMANDER = grown(LIZARD, { "breath", "spit", "spitShot", "crush", "pounce", "deathSide" }, {
+local SALAMANDER = grown(LIZARD, { "breath", "spit", "spitShot", "crush", "pounce" }, {
 	heavy = dust("front", "W", 0.6),
+	whirl = dust("feet", "W", 0.5),
 	deathProne = dust("body", "F1", 0.6),
 })
 local BOG_SERPENT = grown(SERPENT, { "breath", "spit", "spitShot", "crush", "pounce", "deathWrithe" }, {
@@ -390,10 +389,7 @@ local BOG_SERPENT = grown(SERPENT, { "breath", "spit", "spitShot", "crush", "pou
 })
 local ROT_ENT = grown(ENT, { "sweep", "slam", "crush", "fling", "rustle", "creak" }, {
 	axe = ENT.sweep,
-	vice = ENT.sweep,
 	heavy = ENT.slam,
-	deathFelled = ENT.deathTopple,
-	deathFelledBack = ENT.deathTopple,
 	deathRotten = ENT.deathFallForward,
 })
 
@@ -538,19 +534,12 @@ MotionFx.STYLES = table.freeze({
 	ent = freezeAll(ENT),
 	cat = freezeAll(CAT),
 	felid = freezeAll(FELID),
-	felidB = freezeAll(table.clone(FELID)),
 	hopper = freezeAll(HOPPER),
-	hopperB = freezeAll(table.clone(HOPPER)),
 	toadling = freezeAll(TOADLING),
-	toadlingB = freezeAll(table.clone(TOADLING)),
 	basilisk = freezeAll(BASILISK),
-	basiliskB = freezeAll(table.clone(BASILISK)),
 	salamander = freezeAll(SALAMANDER),
-	salamanderB = freezeAll(table.clone(SALAMANDER)),
 	bogSerpent = freezeAll(BOG_SERPENT),
-	bogSerpentB = freezeAll(table.clone(BOG_SERPENT)),
 	rotEnt = freezeAll(ROT_ENT),
-	rotEntB = freezeAll(table.clone(ROT_ENT)),
 	vulture = freezeAll(VULTURE),
 	harpy = freezeAll(HARPY),
 	humanoid1h = freezeAll(HUMANOID),

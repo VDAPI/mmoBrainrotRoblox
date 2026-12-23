@@ -1,11 +1,10 @@
 --!strict
--- The motion of its kind (Data/RigidStyles; `a` in the game, `b` the other version for rating), 2026-12-23.
+-- The motion of its kind (Data/RigidStyles), 2026-12-23.
 -- The rot ent: a dead tree that walks. Its roots creep like fingers, one after another round the stump, and never slide;
 -- the trunk rides over them slowly, its crown always late; its branches shake after every jolt.
--- * `a`: it drags itself after its prey, all the front roots thrown out and hauled in at once; the great branch goes
---   up and comes down like an axe; it dies felled: a creak, a slow lean, the crash, a bounce.
--- * `b`: it scuttles, a wave of roots running forward along either side; its blow shuts both arms like a vice; it dies
---   rotten: the roots give way and the trunk crumples forward onto its crown.
+-- * It drags itself after its prey, all the front roots thrown out and hauled in at once; the great branch goes
+--   up and comes down like an axe; it dies rotten: the roots give way and the trunk crumples forward onto its
+--   crown.
 -- Controls: Data/RigidStyles (the body) and Logic/RigidLimbs (trunk, arms, branches, roots).
 
 type Pose = { [string]: number }
@@ -479,88 +478,6 @@ local CRUSH: any = {
 	},
 }
 
--- The vice (b): both arms open wide behind the crown, then shut together on what stands in front.
-local VICE: any = {
-	strike = 0.15,
-	follow = 0.35,
-	recover = 0.45,
-	keys = {
-		key(
-			"A",
-			0.65,
-			"out",
-			s(
-				arms(
-					{ tP = deg(-14), cP = deg(-7), tY = deg(14), y = 0.005, rear = deg(3), bO = deg(12) },
-					{ U = 2, S = -42, F = -20 },
-					{ U = 2, S = -42, F = -20 }
-				)
-			)
-		),
-		key(
-			"A",
-			1,
-			"inout",
-			s(
-				arms(
-					{ tP = deg(-18), cP = deg(-10), tY = deg(18), y = 0.008, rear = deg(4), bO = deg(16), bQ = deg(2) },
-					{ U = 2, S = -52, F = -28 },
-					{ U = 2, S = -52, F = -28 }
-				)
-			)
-		),
-		key(
-			"S",
-			0.5,
-			"in",
-			s(
-				arms(
-					{ tP = deg(14), cP = deg(-6), lunge = 0.6, bO = deg(4) },
-					{ U = -8, S = 20, F = -10 },
-					{ U = -8, S = 20, F = -10 }
-				)
-			)
-		),
-		key(
-			"S",
-			1,
-			"lin",
-			s(
-				arms(
-					{ tP = deg(42), cP = deg(15), tY = deg(-8), lunge = 1, y = -0.035, bO = deg(-12) },
-					{ U = -20, S = 96, F = 60, P = 24 },
-					{ U = -20, S = 96, F = 60, P = 24 }
-				)
-			)
-		),
-		key(
-			"F",
-			0.3,
-			"out",
-			s(
-				arms(
-					{ tP = deg(43), cP = deg(16), tY = deg(-12), lunge = 1, y = -0.035, bO = deg(-14), bQ = deg(4) },
-					{ U = -22, S = 90, F = 58 },
-					{ U = -22, S = 90, F = 58 }
-				)
-			)
-		),
-		key(
-			"F",
-			1,
-			"inout",
-			s(
-				arms(
-					{ tP = deg(38), cP = deg(12), tY = deg(10), lunge = 0.9, y = -0.03, bO = deg(-10) },
-					{ U = -20, S = 74, F = 46 },
-					{ U = -20, S = 74, F = 46 }
-				)
-			)
-		),
-		key("R", 1, "inout", STANCE),
-	},
-}
-
 -- The leap (server's Dash*): sinks into its roots, tears them out, lands with them spread.
 local POUNCE: any = {
 	strike = 0.4,
@@ -819,175 +736,6 @@ end
 
 ---------------------------------------------------------------- deaths (the trunk rests on its bones: kG, kS)
 
--- Felled to its right: a shudder, the roots on the far side tear out, it goes slowly, then all at once; it bounces, and
--- the branches and the roots fall limp after it.
-local FELLED: any = {
-	strike = 0.76,
-	follow = 0.36,
-	recover = 0.32,
-	hold = true,
-	keys = {
-		key(
-			"A",
-			0.45,
-			"out",
-			arms(
-				{ tR = deg(-9), tP = deg(-7), cR = deg(-5), y = 0.004, bQ = deg(8), rU = 0.02 },
-				{ U = 25, E = 10 },
-				{ U = 32, E = 10 }
-			)
-		),
-		key(
-			"A",
-			1,
-			"inout",
-			arms({ tR = deg(-5), tP = deg(3), tip = deg(1), droop = 0.1, bQ = deg(4) }, { U = 4 }, { U = 6 })
-		),
-		key(
-			"S",
-			0.4,
-			"in",
-			arms(
-				{ tR = deg(5), cR = deg(-3), tP = deg(3), tip = deg(12), droop = 0.25, kG = 0.2 },
-				{ U = 8 },
-				{ U = 14 }
-			)
-		),
-		key(
-			"S",
-			1,
-			"in",
-			arms(
-				{ tR = deg(-7), cR = deg(-8), tip = deg(88), droop = 0.45, rF = 0.55, kG = 1, kS = 1 },
-				{ U = 30, S = 20 },
-				{ U = 20, S = 35 }
-			)
-		),
-		key(
-			"F",
-			0.3,
-			"out",
-			arms({
-				tR = deg(9),
-				cR = deg(7),
-				tip = deg(82),
-				droop = 0.6,
-				rF = 0.7,
-				kG = 1,
-				kS = 1,
-				up = 0.035,
-				bQ = deg(5),
-			}, { U = 34, S = 24 }, { U = 24, S = 40 })
-		),
-		key(
-			"F",
-			0.62,
-			"in",
-			arms(
-				{ tR = deg(1), cR = deg(-3), tip = deg(89), droop = 0.85, rF = 0.85, kG = 1, kS = 1 },
-				{ U = 14, S = 18 },
-				{ U = 18, S = 40 }
-			)
-		),
-		key(
-			"F",
-			0.8,
-			"out",
-			arms(
-				{ tR = deg(3), cR = deg(2), tip = deg(87), droop = 0.95, rF = 0.95, kG = 1, kS = 1, up = 0.008 },
-				{ U = 8, S = 16 },
-				{ U = 16, S = 40 }
-			)
-		),
-		key(
-			"F",
-			1,
-			"in",
-			arms({ tip = deg(89), droop = 1, rF = 1, kG = 1, kS = 1 }, { U = 5, S = 15 }, { U = 15, S = 40 })
-		),
-		key(
-			"R",
-			1,
-			"inout",
-			arms(
-				{ tip = deg(89), roll = deg(-5), droop = 1, rF = 1, kG = 1, kS = 1 },
-				{ U = 0, S = 14 },
-				{ U = 14, S = 40 }
-			)
-		),
-	},
-}
-
--- Felled over its back.
-local FELLED_BACK: any = {
-	strike = 0.76,
-	follow = 0.36,
-	recover = 0.32,
-	hold = true,
-	keys = {
-		key("A", 0.45, "out", arms({ tP = deg(14), cP = deg(8), bQ = deg(8), rU = 0.02 }, { S = 30 }, { S = 30 })),
-		key("A", 1, "inout", arms({ tP = deg(-2), rear = deg(1), droop = 0.1, bQ = deg(4) }, { U = 10 }, { U = 10 })),
-		key(
-			"S",
-			0.4,
-			"in",
-			arms(
-				{ tP = deg(-6), cP = deg(3), rear = deg(13), droop = 0.2, rA = 0.03, kG = 0.2 },
-				{ U = 20, P = 10 },
-				{ U = 20, P = 10 }
-			)
-		),
-		key(
-			"S",
-			1,
-			"in",
-			arms(
-				{ tP = deg(8), cP = deg(9), rear = deg(88), droop = 0.4, rF = 0.55, kG = 1, kS = 1 },
-				{ U = 10, P = 40 },
-				{ U = 10, P = 40 }
-			)
-		),
-		key(
-			"F",
-			0.3,
-			"out",
-			arms({
-				tP = deg(-9),
-				cP = deg(-6),
-				rear = deg(82),
-				droop = 0.6,
-				rF = 0.7,
-				kG = 1,
-				kS = 1,
-				up = 0.035,
-				bQ = deg(5),
-			}, { U = 14, P = 45 }, { U = 14, P = 45 })
-		),
-		key(
-			"F",
-			0.62,
-			"in",
-			arms(
-				{ tP = deg(1), cP = deg(3), rear = deg(89), droop = 0.85, rF = 0.85, kG = 1, kS = 1 },
-				{ P = 20 },
-				{ P = 20 }
-			)
-		),
-		key(
-			"F",
-			0.8,
-			"out",
-			arms(
-				{ tP = deg(-3), rear = deg(87), droop = 0.95, rF = 0.95, kG = 1, kS = 1, up = 0.008 },
-				{ P = 10 },
-				{ P = 10 }
-			)
-		),
-		key("F", 1, "in", arms({ rear = deg(89), droop = 1, rF = 1, kG = 1, kS = 1 }, {}, {})),
-		key("R", 1, "inout", arms({ rear = deg(89), roll = deg(3), droop = 1, rF = 1, kG = 1, kS = 1 }, {}, {})),
-	},
-}
-
 -- Rotten through (b): the roots splay and give way, the trunk folds in the middle and pitches forward onto its crown.
 local ROTTEN: any = {
 	strike = 0.72,
@@ -1103,7 +851,6 @@ local function style(o: { [string]: any }): any
 		actions = {
 			alert = ALERT,
 			axe = AXE,
-			vice = VICE,
 			sweep = sweep(48, 0.5),
 			heavy = sweep(60, 0.6),
 			slam = slam(0.02, deg(0.8)),
@@ -1112,8 +859,6 @@ local function style(o: { [string]: any }): any
 			fling = FLING,
 			spawn = grow(1),
 			summon = grow(0),
-			deathFelled = FELLED,
-			deathFelledBack = FELLED_BACK,
 			deathRotten = ROTTEN,
 			rustle = fidget({
 				arms({ bO = deg(8), bQ = deg(7), tP = deg(-4) }, { U = 14 }, { U = 14 }),
@@ -1189,30 +934,7 @@ local a = style({
 		},
 	}),
 	basic = { "axe", "sweep" },
-	death = { { name = "deathFelled", weight = 0.65 }, { name = "deathFelledBack", weight = 0.35 } },
+	death = { { name = "deathRotten", weight = 1 } },
 })
 
-local b = style({
-	gaits = {
-		creep = gait({ stride = 0.25, maxRate = 1.4, bob = 0.004, crouch = -0.02 }),
-		scurry = gait({ stride = 0.36, maxRate = 2.1, bob = 0.008, crouch = -0.03 }),
-	},
-	-- a wave running forward along either side, the sides half a cycle apart
-	limbs = limbs({ 0.75, 0.5, 0.25, 0, 0.3, 0.5, 0.75, 0 }, {
-		creep = CREEP,
-		scurry = {
-			duty = 0.52,
-			lift = 0.07,
-			tuck = 0.17,
-			lean = deg(13),
-			pitch = deg(2.5),
-			roll = deg(8),
-			twist = deg(7),
-			turns = 0.5,
-		},
-	}),
-	basic = { "vice", "sweep" },
-	death = { { name = "deathRotten", weight = 0.65 }, { name = "deathFelled", weight = 0.35 } },
-})
-
-return { a = a, b = b } :: { a: any?, b: any? }
+return a

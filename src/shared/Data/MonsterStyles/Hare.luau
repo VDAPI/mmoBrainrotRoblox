@@ -1,8 +1,9 @@
 --!strict
--- The hare's motion (Data/QuadStyles; `a` in the game, `b` the other version for rating), 2026-12-23. It hops: the
+-- The hare's motion (Data/QuadStyles), 2026-12-23. It hops: the
 -- hind feet always push and land together, the fore feet one just after the other. The roles of its bones are in
 -- Data/MonsterRigs/rabbit: `tP1` pitches the rump, `tP2` / `tP3` the ears at their roots (< 0 back), `earL` / `earR`
--- their middle joints (+ back), the trunk's controls its scut and ear tips. Distances in leg lengths (the sitting hip's height, 0.75 of the model's studs).
+-- their middle joints (+ back), the trunk's controls its scut and ear tips. Distances in
+-- leg lengths (the sitting hip's height, 0.75 of the model's studs).
 
 local MotionTimeline = require("../../Logic/MotionTimeline")
 
@@ -201,141 +202,6 @@ local function upright(pitch: number, over: Pose): Pose
 		tP3 = deg(12),
 	}, over)
 end
-
--- The blow (W 0.55): it gathers onto its haunches, springs, and drums both fore paws down on the target.
-local BITE: Action = {
-	strike = 0.24,
-	follow = 0.16,
-	recover = 0.42,
-	legs = true,
-	full = true,
-	tremble = deg(1.2),
-	keys = {
-		{
-			seg = "A",
-			u = 0.65,
-			ease = "out",
-			pose = at(
-				{ dz = 0.3, f = { 0, -0.3 }, h = { 0, -0.3 } },
-				merge(ears(deg(55)), {
-					by = -0.12,
-					bpitch = deg(6),
-					sflex = deg(18),
-					npitch = deg(18),
-					hpitch = deg(-8),
-				})
-			),
-		},
-		{
-			seg = "A",
-			u = 1,
-			ease = "inout",
-			pose = at(
-				{ dz = 0.42, f = { 0.5, -0.35 }, fl = { 0.7, -0.25 }, h = { 0, -0.42 }, paw = 0.3 },
-				merge(ears(deg(66)), {
-					by = -0.12,
-					bpitch = deg(20),
-					sflex = deg(22),
-					npitch = deg(24),
-					hpitch = deg(-2),
-				})
-			),
-		},
-		{
-			seg = "S",
-			u = 0.3,
-			ease = "out",
-			pose = at(
-				{ dz = -0.5, f = { 0.9, -0.7 }, fl = { 1.05, -0.6 }, h = { 0.02, 0.5 }, heel = 0, paw = 0 },
-				merge(ears(deg(75)), {
-					by = 0.45,
-					bpitch = deg(30),
-					sflex = deg(-22),
-					npitch = deg(12),
-					hpitch = deg(4),
-				})
-			),
-		},
-		{
-			seg = "S",
-			u = 0.68,
-			ease = "lin",
-			pose = at(
-				{ dz = -1.5, f = { 1.3, -0.85 }, fl = { 1.5, -0.75 }, h = { 0.55, 0.75 }, heel = 0, paw = 0 },
-				merge(ears(deg(60)), {
-					by = 0.8,
-					bpitch = deg(26),
-					sflex = deg(-16),
-					npitch = deg(20),
-					hpitch = deg(8),
-				})
-			),
-		},
-		{
-			seg = "S",
-			u = 1,
-			ease = "in",
-			pose = at(
-				{ dz = -2.1, f = { 0.35, -0.75 }, fl = { 0.45, -0.7 }, h = { 0.45, 0.1 }, heel = 0.3, paw = 0.4 },
-				merge(ears(deg(10), deg(-12)), {
-					by = 0.32,
-					bpitch = deg(-14),
-					sflex = deg(20),
-					npitch = deg(22),
-					hpitch = deg(6),
-				})
-			),
-		},
-		{
-			seg = "F",
-			u = 0.5,
-			ease = "out",
-			pose = at(
-				{ dz = -2.2, f = { 0, -0.35 }, h = { 0, -0.3 } },
-				merge(ears(deg(-5), deg(-20)), {
-					by = -0.12,
-					bpitch = deg(-9),
-					sflex = deg(26),
-					npitch = deg(12),
-				})
-			),
-		},
-		{
-			seg = "F",
-			u = 1,
-			ease = "inout",
-			pose = at(
-				{ dz = -2.2, f = { 0, -0.35 }, h = { 0, -0.3 } },
-				merge(ears(deg(25)), {
-					by = -0.13,
-					bpitch = deg(-2),
-					sflex = deg(18),
-					npitch = deg(10),
-				})
-			),
-		},
-		{
-			seg = "R",
-			u = 0.4,
-			ease = "lin",
-			pose = at(
-				{ dz = -1.0, f = { 0.4, -0.3 }, h = { 0.3, -0.35 }, heel = 0.5, paw = 0.3 },
-				merge(ears(deg(5), deg(-10)), {
-					by = 0.25,
-					bpitch = deg(8),
-					sflex = deg(6),
-				})
-			),
-		},
-		{
-			seg = "R",
-			u = 0.72,
-			ease = "out",
-			pose = at({}, merge(ears(deg(45)), { by = -0.18, bpitch = deg(-4), sflex = deg(8) })),
-		},
-		{ seg = "R", u = 1, ease = "inout", pose = STANCE },
-	},
-}
 
 -- The second blow: it rocks back, springs up with the knees drawn to the chest, leans away and throws both long hind
 -- feet out straight at the target. The foot solver never opens a leg wholly, so the thrust is keyed in angles
@@ -821,69 +687,6 @@ local LISTEN: Action = {
 
 ---------------------------------------------------------------- the styles
 
-local A = {
-	gaits = { walk = LOPE, trot = TROT, gallop = BOUND },
-	thresholds = { trot = 12, gallop = 19 },
-	stance = STANCE,
-	calm = { npitch = deg(4) },
-	idle = { tail = 0 },
-	ground = FEET,
-	tailBones = 3,
-	trunk = { hz = 2.6, damp = 0.28, gain = 0.9, arm = 0.8, height = 0.6 },
-	earFlap = { every = 7.3, amp = deg(16) },
-	basic = { "bite", "kick" },
-	abilities = {},
-	throw = nil,
-	death = { "deathL", "deathR" },
-	aggro = "alert",
-	spawn = "spawn",
-	fidgets = { "sitUp", "nibble", "listen", "nibble" },
-	fidgetEvery = { 3.5, 8 },
-	rate = 0.05,
-	flinch = {
-		front = merge(
-			ears(deg(35)),
-			{ bz = 0.22, bpitch = deg(12), bpy = 0.2, bpz = 0.9, sflex = deg(10), hpitch = deg(-12), kP1 = deg(-22) }
-		),
-		back = merge(ears(deg(-10)), { bz = -0.16, by = -0.1, bpitch = deg(-9), sflex = deg(12) }),
-		left = merge(ears(deg(25)), { broll = deg(-10), bx = 0.14, syaw = deg(-10), hyaw = deg(16) }),
-		right = merge(ears(deg(25)), { broll = deg(10), bx = -0.14, syaw = deg(10), hyaw = deg(-16) }),
-	},
-	actions = {
-		bite = BITE,
-		kick = KICK,
-		alert = ALERT,
-		spawn = SPAWN,
-		deathL = deathSide(1),
-		deathR = deathSide(-1),
-		sitUp = SIT_UP,
-		nibble = NIBBLE,
-		listen = LISTEN,
-	},
-}
-
--- `b`: a springy hare. It bounces along in high arcs with its ears up, boxes standing on its hind feet, and dies
--- running: a last short leap, down on its chest and over onto its side, stretched out.
-local SPRING = gait({
-	foot = { HL = 0.0, HR = 0.99, FL = 0.62, FR = 0.64 },
-	duty = 0.22,
-	dutyFront = 0.18,
-	k = 7,
-	lift = 0.7,
-	liftFront = 0.85,
-	level = 0.35,
-	bob = -0.5,
-	drop = -0.68,
-	pitch = deg(20),
-	stoop = deg(10),
-	flex = deg(24),
-	neck = deg(2),
-	headLevel = 0.9,
-	tail = deg(-24),
-	tailWave = deg(16),
-	tailLag = 1.6,
-})
-
 -- Boxing: up on the hind feet, a short left paw to measure, the right one drawn back bent to the chest and thrown out
 -- straight in the hit itself (keyed in angles, `FRk` 0, as in the kick), and back down.
 local function boxer(dz: number, left: { number }, right: { number }, over: Pose): Pose
@@ -978,90 +781,45 @@ local BOX: Action = {
 	},
 }
 
--- Struck down in the middle of a leap: it comes down on its chest, slides and rolls over onto its side, stretched out.
-local function skid(over: Pose): Pose
-	return at(
-		{ dz = -1.2, f = { 0.05, -0.55 }, fl = { 0.05, -0.35 }, h = { 0.1, 2.0 }, hl = { 0.1, 1.8 }, heel = 0, paw = 0 },
-		merge({
-			by = -0.38,
-			bpitch = deg(-27),
-			sflex = deg(-12),
-			npitch = deg(10),
-			hpitch = deg(-10),
-			tP2 = 0,
-			tP3 = deg(10),
-			earL = deg(-12),
-			earR = deg(-12),
-		}, over)
-	)
-end
-local function sprawl(over: Pose): Pose
-	return side(
-		-1,
-		merge({
-			bz = -1.7,
-			byaw = deg(14),
-			HLo = deg(-46),
-			HLu = deg(-62),
-			HRu = deg(-48),
-			HLf = deg(-26),
-			HRf = deg(-20),
-			FLu = deg(38),
-			FRu = deg(26),
-			FLf = deg(-14),
-			FRf = deg(-4),
-		}, over)
-	)
-end
-local DEATH_FLAT: Action = {
-	strike = 0.12,
-	follow = 0.6,
-	recover = 0.8,
-	legs = true,
-	full = true,
-	hold = true,
-	keys = {
-		{
-			seg = "S",
-			u = 1,
-			ease = "out",
-			pose = at({}, merge(ears(deg(60)), { by = -0.16, bpitch = deg(-6), sflex = deg(16) })),
-		},
-		{
-			seg = "F",
-			u = 0.38,
-			ease = "out",
-			pose = at(
-				{ dz = -0.7, f = { 0.6, -0.7 }, h = { 0.35, 0.9 }, heel = 0, paw = 0 },
-				merge(ears(deg(70)), {
-					by = 0.4,
-					bpitch = deg(4),
-					sflex = deg(-18),
-					npitch = deg(-6),
-				})
-			),
-		},
-		{ seg = "F", u = 0.76, ease = "lin", pose = skid({}) },
-		{ seg = "F", u = 1, ease = "out", pose = skid({ bz = -1.4, broll = deg(-14), by = -0.24 }) },
-		{
-			seg = "R",
-			u = 0.3,
-			ease = "in",
-			pose = sprawl({ broll = deg(-66), by = 0.64, nyaw = deg(-4), hyaw = 0, tY2 = 0, kS2 = 0 }),
-		},
-		{ seg = "R", u = 0.42, ease = "out", pose = sprawl({ nyaw = deg(-14), tY2 = deg(20) }) },
-		{ seg = "R", u = 0.7, ease = "inout", pose = sprawl({}) },
-		{ seg = "R", u = 1, ease = "inout", pose = sprawl({ HLf = deg(-20), HRf = deg(-14), FLf = deg(-6) }) },
+local A = {
+	gaits = { walk = LOPE, trot = TROT, gallop = BOUND },
+	thresholds = { trot = 12, gallop = 19 },
+	stance = STANCE,
+	calm = { npitch = deg(4) },
+	idle = { tail = 0 },
+	ground = FEET,
+	tailBones = 3,
+	trunk = { hz = 2.6, damp = 0.28, gain = 0.9, arm = 0.8, height = 0.6 },
+	earFlap = { every = 7.3, amp = deg(16) },
+	basic = { "bite", "kick" },
+	abilities = {},
+	throw = nil,
+	death = { "deathL", "deathR" },
+	aggro = "alert",
+	spawn = "spawn",
+	fidgets = { "sitUp", "nibble", "listen", "nibble" },
+	fidgetEvery = { 3.5, 8 },
+	rate = 0.05,
+	flinch = {
+		front = merge(
+			ears(deg(35)),
+			{ bz = 0.22, bpitch = deg(12), bpy = 0.2, bpz = 0.9, sflex = deg(10), hpitch = deg(-12), kP1 = deg(-22) }
+		),
+		back = merge(ears(deg(-10)), { bz = -0.16, by = -0.1, bpitch = deg(-9), sflex = deg(12) }),
+		left = merge(ears(deg(25)), { broll = deg(-10), bx = 0.14, syaw = deg(-10), hyaw = deg(16) }),
+		right = merge(ears(deg(25)), { broll = deg(10), bx = -0.14, syaw = deg(10), hyaw = deg(-16) }),
+	},
+	actions = {
+		bite = BOX,
+		kick = KICK,
+		alert = ALERT,
+		spawn = SPAWN,
+		deathL = deathSide(1),
+		deathR = deathSide(-1),
+		sitUp = SIT_UP,
+		nibble = NIBBLE,
+		listen = LISTEN,
 	},
 }
 
--- (Data/MotionFx keys its dust in both styles; `a` never picks it)
-(A.actions :: any).deathFlat = DEATH_FLAT
-
-local B = table.clone(A)
-B.gaits = { walk = LOPE, trot = TROT, gallop = SPRING }
-B.death = { "deathFlat" }
-B.actions = table.clone(A.actions) :: any
-(B.actions :: any).bite = BOX
-
-return { a = A :: any, b = B :: any }
+return A

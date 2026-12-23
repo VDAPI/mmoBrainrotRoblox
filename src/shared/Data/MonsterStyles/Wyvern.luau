@@ -1,10 +1,9 @@
 --!strict
 -- 2026-12-23, the regular wyvern: the walk and the trot, and the death. Built on the style in Data/BipedStyles (`base`),
--- which stays as it is (the young frost dragon shares it): `a` goes to the game, `b` is the other version shown for
--- rating.
+-- which stays as it is: the young frost dragon shares it.
 -- * The feet do not slide: the engine moves a planted foot over half a cycle's distance (`k` / 2), so only a stance of
 --   half the cycle (`duty` 0.5) keeps it on the ground's pace; the strides are as long as the legs reach, which slows
---   the steps to a heavy beast's (walk 0.8 s a cycle, not 0.5).
+--   the steps to a heavy beast's (about a second a cycle, not 0.5).
 -- * The weight: `sway` below zero brings the pelvis over the standing leg and drops the hip of the swinging one.
 type Style = { [string]: any }
 type Pose = { [string]: number }
@@ -32,39 +31,8 @@ local FOLDED: Pose = {
 -- roll at the push-off does not press them into the ground.
 local FEET: Pose = { fRy = -0.118, tR = 0.15, tL = 0.15 }
 
--- Dead, fitted to the mesh (the lowest points on the ground, the neck stretched ahead, the head on its cheek, a wing spread
--- flat beside it): ON_CHEST fell straight down on its breast, ON_SIDE toppled onto its right side.
-local ON_CHEST: Pose = {
-	py = -0.66,
-	proll = 0.17,
-	ppitch = 0.14,
-	spitch = 0.74,
-	sroll = -0.33,
-	hpitch = 1.27,
-	hroll = -0.48,
-	hyaw = 0.53,
-	aRp = -0.01,
-	aRo = 0.68,
-	aRy = 0.06,
-	aRt = 0.64,
-	eR = -0.34,
-	wRp = -0.1,
-	wRy = 0.24,
-	wRr = 0.1,
-	aLp = 0.03,
-	aLo = 0.19,
-	aLy = 0.7,
-	aLt = 0.93,
-	eL = -0.56,
-	wLp = -0.57,
-	wLy = -1.05,
-	wLr = -0.2,
-	fLx = -0.43,
-	fLy = -0.02,
-	fLz = -0.08,
-	fRx = 0.17,
-	fRy = -0.11,
-}
+-- Dead, fitted to the mesh: toppled onto its right side, the lowest points on the ground, the neck stretched ahead, the
+-- head on its cheek, a wing spread flat beside it.
 local ON_SIDE: Pose = {
 	py = -0.51,
 	proll = -0.83,
@@ -162,32 +130,18 @@ local function death(base: Style, lying: Pose, step: Pose?): Style
 	return out
 end
 
-return function(base: Style, _mirrored: (any) -> any): { a: Style, b: Style }
-	local function dying(lying: Pose, step: Pose?): { [string]: any }
-		local actions = table.clone(base.actions)
-		actions.deathDragon = death(base, lying, step)
-		return actions
-	end
-
-	-- a: the great predator: the chest carried forward over the legs, the head up, the tail out behind; long steps, the
-	-- whole body rising over each standing leg, dropping and rolling onto the next
-	local a = table.clone(base)
+return function(base: Style): Style
+	local style = table.clone(base)
+	style.actions = table.clone(base.actions)
 	-- (the feet half way down slide out from under the hip: straight to where they lie, the thigh would turn over)
-	a.actions = dying(ON_SIDE, { fRx = 0.15, fRy = 0.07, fRz = -0.11, fLx = 0.19, fLy = -0.03, fLz = -0.17 })
-	a.procedural = gaits(base, { py = -0.09, spitch = 0.5, hpitch = -0.45 }, {
-		footZ = -0.25,
-		walk = { k = 2.5, duty = 0.5, lift = 0.28, bob = 0.1, sway = -0.14, yaw = 0.2, lean = 0.06 },
-		run = { k = 2.7, duty = 0.5, lift = 0.32, bob = 0.1, sway = -0.13, yaw = 0.12, lean = 0.16 },
-	})
-
-	-- b: the stalker: the neck stretched along the ground, short winding steps from side to side; the trot is another
-	-- gait: long steps, the body thrown forward, the tail almost still
-	local b = table.clone(base)
-	b.actions = dying(ON_CHEST)
-	b.procedural = gaits(base, { py = -0.05, spitch = 0.8, hpitch = -0.62 }, {
+	style.actions.deathDragon =
+		death(base, ON_SIDE, { fRx = 0.15, fRy = 0.07, fRz = -0.11, fLx = 0.19, fLy = -0.03, fLz = -0.17 })
+	-- The stalker: the neck stretched along the ground, short winding steps from side to side; the trot is another gait:
+	-- long steps, the body thrown forward, the tail almost still.
+	style.procedural = gaits(base, { py = -0.05, spitch = 0.8, hpitch = -0.62 }, {
 		footZ = -0.27,
-		walk = { k = 2.0, duty = 0.5, lift = 0.18, bob = 0.04, sway = -0.09, yaw = 0.28, lean = 0.03 },
-		run = { k = 2.9, duty = 0.5, lift = 0.32, bob = 0.09, sway = -0.07, yaw = 0.07, lean = 0.15 },
+		walk = { k = 2.3, duty = 0.5, lift = 0.18, bob = 0.04, sway = -0.09, yaw = 0.28, lean = 0.03 },
+		run = { k = 2.7, duty = 0.5, lift = 0.32, bob = 0.09, sway = -0.07, yaw = 0.07, lean = 0.15 },
 	})
-	return { a = a, b = b }
+	return style
 end

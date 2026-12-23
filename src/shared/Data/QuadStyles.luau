@@ -5968,16 +5968,15 @@ local STYLES: { [string]: Style } = {
 	lion = LION,
 }
 
--- the kinds given a skeleton on 2026-12-23, a file each (`b`: the other version shown for rating)
+-- the kinds given a skeleton on 2026-12-23, a file each
 for id, made in
 	{ felid = FelidStyle, hopper = HareStyle, toadling = ToadStyle, basilisk = BasiliskStyle } :: { [string]: any }
 do
-	STYLES[id], STYLES[id .. "B"] = made.a, made.b
+	STYLES[id] = made
 end
 -- the heavy ones with some of their actions made anew on 2026-12-23
 for id, make in { bear = BearStyle, boar = BoarStyle, mammoth = MammothStyle } :: { [string]: any } do
-	local made = make(STYLES[id], mirrored)
-	STYLES[id], STYLES[id .. "B"] = made.a, made.b
+	STYLES[id] = make(STYLES[id], mirrored)
 end
 
 function QuadStyles.get(id: string): Style?

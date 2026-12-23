@@ -2185,9 +2185,9 @@ local STYLES: { [string]: Style } = {
 	cat = CAT,
 }
 
--- the kinds given a skeleton on 2026-12-23, a file each (`b`: the other version shown for rating)
+-- the kinds given a skeleton on 2026-12-23, a file each
 for id, made in { bogSerpent = BogSerpentStyle, rotEnt = RotEntStyle } :: { [string]: any } do
-	STYLES[id], STYLES[id .. "B"] = made.a, made.b
+	STYLES[id] = made
 end
 
 function RigidStyles.get(id: string): Style?

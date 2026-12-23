@@ -281,6 +281,7 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 				local length = MotionTimeline.length(action, hit)
 				local prev: { [string]: Vec }? = nil
 				local low, nan, pop = math.huge, false, 0
+				local pace: { [string]: number } = {}
 				for _ = 1, math.ceil((length + 0.8) / DT) do
 					now += DT
 					local t = now - start
@@ -294,18 +295,22 @@ T.describe("Heavy quadrupeds: what the model shows", function()
 					low, nan = math.min(low, l), nan or bad
 					-- the blends: the first 0.2 s of the action and its fade (a flight's own travel fades out with it)
 					local edge = t < 0.2 or (t > length - 0.2 and t < length + 0.1 and not action.travel)
-					if prev and edge and not action.hold then
+					-- (a pop: a joint's step leaps from one frame to the next; a trunk lashed fast gathers its speed)
+					if prev and not action.hold then
 						for bone, p in at do
 							local q = prev[bone]
 							local d = math.sqrt((p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2 + (p[3] - q[3]) ^ 2) / skel.L
-							pop = math.max(pop, d - speed * DT / skel.L)
+							if edge and pace[bone] then
+								pop = math.max(pop, math.min(d, d - pace[bone]) - speed * DT / skel.L)
+							end
+							pace[bone] = d
 						end
 					end
 					prev = at
 				end
 				T.expect(nan).toBe(false)
 				T.expect(low > -0.02).toBe(true)
-				T.expect(pop < 0.12).toBe(true)
+				T.expect(pop < 0.06).toBe(true)
 			end)
 		end
 	end

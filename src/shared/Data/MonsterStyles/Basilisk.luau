@@ -1,13 +1,11 @@
 --!strict
--- The basilisk's motion (Data/QuadStyles; `a` in the game, `b` the other version for rating), 2026-12-23: a stocky
+-- The basilisk's motion (Data/QuadStyles), 2026-12-23: a stocky
 -- lizard with a raised chest, its legs out to the sides and a thick hooked tail.
 -- * Walk and run: the diagonal legs step together, a wave runs from the chest through the hips down the tail
 --   (`spineYaw`, the hips' share of it is negative in Data/MonsterRigs/basilisk; `tailSway`, `tailLag`); the raised
 --   chest comes down as it moves (`stoop`). The run is the `trot` slot (the gallop has no side wave): the style never
 --   gallops. Its legs are short (a leg length is half a stud), so the strides are many leg lengths long.
--- * `a`: a low, winding sprint; it stabs down from above and dies rearing up and falling on its side, the upper legs
---   dropping last. `b`: runs up on its hind legs like the living basilisk, throws its neck out with a snap, and dies
---   with its legs sliding apart, tilted on its belly, one hind leg stretched out, a last wave down the tail.
+-- * It stabs down from above and dies rearing up and falling on its side, the upper legs dropping last.
 -- The mouth is modelled shut (one skin): `jaw` stays small, over 18 degrees it hangs like a bag.
 -- Lengths in leg lengths (0.5 studs of the model), feet from their rest places.
 
@@ -59,7 +57,7 @@ local function tail(yaw: number, pitch: number, more: number?): Pose
 	return out
 end
 
--- The feet of each diagonal pair (`a`: FL and HR, `b`: FR and HL) set down as the body stood when turned by `yaw`
+-- The feet of each diagonal pair (a: FL and HR, b: FR and HL) set down as the body stood when turned by `yaw`
 -- degrees (+ to the left) about the root bone and moved `ahead`, `lift` off the ground: { yaw, ahead, lift }. Their rest
 -- places in leg lengths from the root bone (Data/MonsterRigs/basilisk).
 local PLACES: { [string]: { number } } =
@@ -206,113 +204,6 @@ local STAB: Action = {
 			}, tail(0, -1))
 		),
 		key("R", 0.5, "inout", s({ bz = 0, FRz = -0.4, FRy = 0.2 })),
-		key("R", 1, "inout", STANCE),
-	},
-}
-
--- The bite (0.55): the chest sinks back and the neck folds, the head low and level; the neck is thrown out and
--- the jaws snap shut on the hit; the head worries what it holds, then draws back.
-local BITE: Action = {
-	strike = 0.13,
-	follow = 0.22,
-	recover = 0.45,
-	legs = true,
-	full = true,
-	keys = {
-		key(
-			"A",
-			0.55,
-			"out",
-			s({
-				bz = 0.36,
-				by = -0.14,
-				bpitch = deg(-3),
-				sflex = deg(-8),
-				npitch = deg(-34),
-				hpitch = deg(36),
-				nyaw = deg(8),
-				tpitch = deg(-4),
-			}, tail(4, 2))
-		),
-		key(
-			"A",
-			1,
-			"inout",
-			s({
-				bz = 0.42,
-				by = -0.17,
-				bpitch = deg(-3),
-				sflex = deg(-10),
-				npitch = deg(-46),
-				hpitch = deg(50),
-				nyaw = deg(9),
-				jaw = deg(3),
-				tpitch = deg(-6),
-			}, tail(5, 3))
-		),
-		key(
-			"S",
-			0.6,
-			"in",
-			s({
-				bz = -0.35,
-				by = 0.05,
-				bpitch = deg(-10),
-				sflex = deg(14),
-				npitch = deg(20),
-				hpitch = deg(-44),
-				jaw = deg(14),
-				FLz = -0.5,
-				FLy = 0.25,
-			}, tail(-2, 4))
-		),
-		key(
-			"S",
-			1,
-			"out",
-			s({
-				bz = -0.75,
-				by = 0.02,
-				bpitch = deg(-14),
-				sflex = deg(20),
-				npitch = deg(28),
-				hpitch = deg(-48),
-				nyaw = deg(-4),
-				jaw = 0,
-				FLz = -0.9,
-			}, tail(-4, 5))
-		),
-		key(
-			"F",
-			0.35,
-			"out",
-			s({
-				bz = -0.7,
-				bpitch = deg(-14),
-				sflex = deg(20),
-				npitch = deg(30),
-				hpitch = deg(-42),
-				hyaw = deg(16),
-				hroll = deg(14),
-				FLz = -0.9,
-			}, tail(4, 3))
-		),
-		key(
-			"F",
-			1,
-			"inout",
-			s({
-				bz = -0.55,
-				bpitch = deg(-12),
-				sflex = deg(14),
-				npitch = deg(22),
-				hpitch = deg(-34),
-				hyaw = deg(-14),
-				hroll = deg(-10),
-				FLz = -0.9,
-			}, tail(6, 2))
-		),
-		key("R", 0.5, "inout", s({ bz = 0.1, npitch = deg(-14), hpitch = deg(12), FLz = -0.4, FLy = 0.22 })),
 		key("R", 1, "inout", STANCE),
 	},
 }
@@ -837,113 +728,7 @@ local YAWN: Action = {
 
 ---------------------------------------------------------------- deaths
 
--- The legs slide apart: the chest falls first, then the chin, the hips settle; the last wave runs down the tail.
--- (the chest comes down on the shoulders: there is no leg left to solve there, so the fore legs go limp on keys)
-local function sprawl(k: number): Pose
-	return {
-		FLk = 1 - k,
-		FRk = 1 - k,
-		FLl = 1 - k,
-		FRl = 1 - k,
-		FLo = deg(54) * k,
-		FRo = deg(50) * k,
-		FLu = deg(62) * k,
-		FRu = deg(24) * k,
-		FLf = deg(8) * k,
-		FRf = deg(2) * k,
-		FLp = deg(0) * k,
-		FRp = deg(6) * k,
-		HLx = -0.4 * k,
-		HRx = 0.45 * k,
-		HLz = 0.8 * k,
-		HRz = 0.65 * k,
-	}
-end
-local LYING: Pose = merge(
-	FEET,
-	FLAT,
-	sprawl(1),
-	-- (tilted onto its left side, the right hind leg left stretched out behind)
-	{
-		npitch = deg(60),
-		hpitch = deg(-78),
-		by = -0.14,
-		broll = deg(17),
-		hroll = deg(-10),
-		hyaw = deg(-12),
-		HRk = 0,
-		HRu = deg(-40),
-		HRf = deg(-20),
-
-		HLy = 0.15,
-		HRl = 0,
-		FLo = deg(90),
-		FLu = deg(70),
-		FLp = deg(25),
-		FRo = deg(32),
-	}
-)
-local DEATH_SPRAWL: Action = {
-	strike = 0.12,
-	follow = 1.0,
-	recover = 0.32,
-	legs = true,
-	full = true,
-	hold = true,
-	keys = {
-		key(
-			"S",
-			1,
-			"out",
-			s({
-				bz = 0.25,
-				by = 0.06,
-				bpitch = deg(6),
-				sflex = deg(-20),
-				npitch = deg(-16),
-				hpitch = deg(-10),
-				jaw = deg(13),
-			})
-		),
-		key(
-			"F",
-			0.14,
-			"inout",
-			s({
-				bz = 0.2,
-				by = 0.02,
-				broll = deg(-5),
-				sflex = deg(-12),
-				npitch = deg(-6),
-				hyaw = deg(-14),
-				jaw = deg(9),
-			}, sprawl(0.1), tail(5, 2))
-		),
-		key(
-			"F",
-			0.36,
-			"in",
-			merge(
-				LYING,
-				{ by = -0.04, broll = deg(6), npitch = deg(8), hpitch = deg(-26), jaw = deg(7), tpitch = deg(8) },
-				tail(-6, 1)
-			)
-		),
-		key("F", 0.46, "in", merge(LYING, { broll = deg(12), jaw = deg(3) }, tail(-3, 0))),
-		key("F", 0.54, "out", merge(LYING, { npitch = deg(52), hpitch = deg(-68), jaw = deg(4) }, tail(6, 1))),
-		key("F", 0.64, "in", merge(LYING, { jaw = deg(3) }, tail(7, 0))),
-		key(
-			"F",
-			0.82,
-			"inout",
-			merge(LYING, { jaw = deg(3), tY1 = deg(2), tY2 = deg(-3), tY3 = deg(-8), tY4 = deg(-10), tY5 = deg(-8) })
-		),
-		key("F", 1, "inout", merge(LYING, { jaw = deg(3), tY3 = deg(2), tY4 = deg(6), tY5 = deg(12), tY6 = deg(10) })),
-		key("R", 1, "inout", merge(LYING, { jaw = deg(3), tY4 = deg(2), tY5 = deg(3) })),
-	},
-}
-
--- `b`: rears up clawing at the air, topples on its right side; the legs and the tail curl and let go.
+-- It rears up clawing at the air, topples on its right side; the legs and the tail curl and let go.
 local LIMP: Pose = {
 	FLu = deg(20),
 	FRu = deg(35),
@@ -1060,7 +845,6 @@ local A = {
 	stun = { by = -0.12, bpitch = deg(-10), npitch = deg(18), jaw = deg(5), tpitch = deg(6) },
 	actions = {
 		alert = ALERT,
-		bite = BITE,
 		stab = STAB,
 		tail = TAIL,
 		spit = venom(0.4, 8),
@@ -1070,7 +854,6 @@ local A = {
 		crush = drop(1.15),
 		pounce = POUNCE,
 		spawn = SPAWN,
-		deathSprawl = DEATH_SPRAWL,
 		deathFall = DEATH_FALL,
 		pushups = PUSHUPS,
 		stare = STARE,
@@ -1078,30 +861,4 @@ local A = {
 	},
 }
 
----------------------------------------------------------------- version b
-
--- Up on its hind legs, opened right out of their fold (they are more than twice as long as the hips are high at rest):
--- long, high steps under a body leaning forward, the fore legs off the ground, the tail out behind for balance.
-local UPRIGHT = merge(RUN, {
-	duty = 0.4,
-	k = 4.6,
-	bob = 0.12,
-	roll = deg(7),
-	spineYaw = deg(20),
-	neck = deg(22),
-	tail = deg(24),
-	tailSway = deg(-13),
-	lift = 0.8,
-	pawHind = deg(-45),
-	headSway = deg(-6),
-	drop = -0.4,
-	stoop = deg(-15),
-}) :: any
-UPRIGHT.foot = { HL = 0.25, HR = 0.75 }
-
-local B = table.clone(A)
-B.gaits = { walk = WALK, trot = UPRIGHT, gallop = UPRIGHT }
-B.death = { "deathSprawl" }
-B.basic = { "bite", "tail" }
-
-return { a = A, b = B } :: { a: any?, b: any? }
+return A

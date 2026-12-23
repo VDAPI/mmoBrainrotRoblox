@@ -1,9 +1,7 @@
 --!strict
--- 2026-12-23, the boar: blows that read. Built on the style in Data/QuadStyles (`base`), which stays as it is: `a` goes to the
--- game, `b` is the other version shown for rating.
--- The regular blows (W 0.55) and the death; the blows are made for the player's camera, where a nod of the head is not seen: the whole body
--- gathers and strikes. Version a: `gore`, the lunge that rips upward, and `slash`, the flank swung round behind the
--- tusks. Version b: `gore`, a flat ram with all four hooves off the ground, and `slash`, up on the hind legs and down.
+-- 2026-12-23, the boar: blows that read. Built on the style in Data/QuadStyles (`base`).
+-- The regular blows (W 0.55) and the death; the blows are made for the player's camera, where a nod of the head is
+-- not seen: the whole body gathers and strikes. `gore`: the lunge that rips upward; `slash`: up on the hind legs and down.
 type Style = { [string]: any }
 type Pose = { [string]: number }
 type Key = { seg: string, u: number, ease: string, pose: Pose }
@@ -20,11 +18,9 @@ local function merge(one: Pose, two: Pose): Pose
 	return out
 end
 
-return function(base: Style, mirrored: (any) -> any): { a: Style, b: Style }
+return function(base: Style, mirrored: (any) -> any): Style
 	local a = table.clone(base)
 	a.actions = table.clone(base.actions)
-	local b = table.clone(a)
-	b.actions = table.clone(a.actions)
 
 	-- a key over the fighting stance (planted feet)
 	local function key(seg: string, u: number, ease: string, over: Pose): Key
@@ -44,7 +40,7 @@ return function(base: Style, mirrored: (any) -> any): { a: Style, b: Style }
 		return { strike = 0.18, follow = follow, recover = recover, legs = true, full = true, sided = true, keys = keys }
 	end
 
-	-- a, the rip: it sinks back on its haunches with the snout at the ground and the head cocked, bursts a step forward
+	-- The rip: it sinks back on its haunches with the snout at the ground and the head cocked, bursts a step forward
 	-- under its own head, the hooves land just before the hit and the tusks are already high on it; the rip carries the front hooves a
 	-- little off the ground, which drop back heavily
 	a.actions.gore = blow(0.3, 0.4, {
@@ -173,229 +169,9 @@ return function(base: Style, mirrored: (any) -> any): { a: Style, b: Style }
 		key("R", 1, "inout", {}),
 	})
 
-	-- a, the slash: the forequarters hop round to one side, the head laid back along the flank, then the chest
-	-- and the neck swing round (the rump only half as far) and the tusks cut across
-	a.actions.slash = blow(0.18, 0.42, {
-		hips("A", 0.5, "inout", {
-			bz = 0.1,
-			by = 0,
-			byaw = deg(-8),
-			syaw = deg(-12),
-			npitch = deg(22),
-			hyaw = deg(-16),
-			hroll = deg(14),
-			FLy = 0.16,
-			FRy = 0.12,
-			tpitch = deg(35),
-			tyaw = deg(25),
-		}),
-		hips("A", 1, "inout", {
-			FLf = 0.7,
-			FRf = 0.7,
-			bz = 0.17,
-			by = -0.02,
-			byaw = deg(-17),
-			syaw = deg(-27),
-			broll = deg(-3),
-			npitch = deg(28),
-			hyaw = deg(-32),
-			hroll = deg(20),
-			tpitch = deg(45),
-			tyaw = deg(40),
-		}),
-		hips("S", 0.45, "lin", {
-			bz = -0.25,
-			by = 0.05,
-			byaw = deg(-10),
-			syaw = deg(-22),
-			npitch = deg(28),
-			hyaw = deg(-34),
-			hroll = deg(10),
-			FLk = 0,
-			FRk = 0,
-			FLu = deg(30),
-			FRu = deg(30),
-			FLf = deg(50),
-			FRf = deg(50),
-			tpitch = deg(20),
-		}),
-		hips("S", 1, "in", {
-			bz = -0.7,
-			by = -0.03,
-			byaw = deg(6),
-			syaw = deg(12),
-			broll = deg(2),
-			npitch = deg(4),
-			hyaw = deg(6),
-			hroll = deg(-20),
-			FLz = -0.5,
-			FRz = -0.65,
-			HLz = -0.1,
-			HRz = -0.2,
-			tpitch = deg(10),
-			tyaw = deg(-30),
-		}),
-		hips("F", 0.45, "out", {
-			bz = -0.66,
-			by = -0.05,
-			byaw = deg(12),
-			syaw = deg(21),
-			broll = deg(3),
-			npitch = deg(-8),
-			hyaw = deg(24),
-			hroll = deg(-28),
-			FLz = -0.5,
-			FRz = -0.65,
-			HLz = -0.1,
-			HRz = -0.2,
-			tpitch = deg(15),
-			tyaw = deg(-45),
-		}),
-		hips("F", 1, "inout", {
-			bz = -0.55,
-			by = -0.06,
-			byaw = deg(10),
-			syaw = deg(14),
-			broll = deg(2),
-			npitch = deg(12),
-			hyaw = deg(12),
-			hroll = deg(-8),
-			FLz = -0.5,
-			FRz = -0.65,
-			HLz = -0.1,
-			HRz = -0.2,
-			tpitch = deg(25),
-			tyaw = deg(-20),
-		}),
-		hips("R", 0.5, "inout", {
-			bz = -0.2,
-			byaw = deg(4),
-			syaw = deg(4),
-			FLz = -0.2,
-			FLy = 0.14,
-			FRz = -0.3,
-			FRy = 0.1,
-			HLz = -0.1,
-			HRz = -0.1,
-		}),
-		key("R", 1, "inout", {}),
-	})
-	a.basic = { "gore", "slash" }
-
-	-- b, the ram: the hooves dig in and the body winds back low, then it flies flat, all four hooves off the ground,
-	-- and strikes with the forehead low and the hind legs straight behind; stopped dead, its rump hops a little
-	b.actions.gore = blow(0.3, 0.45, {
-		key("A", 0.55, "out", {
-			bz = 0.36,
-			by = -0.12,
-			bpitch = deg(-5),
-			npitch = deg(26),
-			hpitch = deg(4),
-			tpitch = deg(45),
-			FLz = -0.05,
-			FRz = 0.05,
-		}),
-		key("A", 1, "inout", {
-			FLf = 0.6,
-			FRf = 0.6,
-			HLf = 0.5,
-			HRf = 0.5,
-			bz = 0.42,
-			by = -0.16,
-			bpitch = deg(-4),
-			npitch = deg(28),
-			hpitch = deg(4),
-			tpitch = deg(60),
-			FLz = -0.05,
-			FRz = 0.05,
-		}),
-		key("S", 0.5, "lin", {
-			bz = -0.3,
-			by = 0.12,
-			bpitch = deg(4),
-			sflex = deg(-8),
-			npitch = deg(28),
-			hpitch = deg(2),
-			FLk = 0,
-			FRk = 0,
-			HLk = 0,
-			HRk = 0,
-			FLu = deg(45),
-			FRu = deg(38),
-			FLf = deg(25),
-			FRf = deg(35),
-			HLu = deg(-42),
-			HRu = deg(-34),
-			HLf = deg(10),
-			HRf = deg(15),
-			tpitch = deg(30),
-		}),
-		key("S", 1, "in", {
-			bz = -1.12,
-			by = -0.1,
-			bpitch = deg(-9),
-			sflex = deg(-4),
-			npitch = deg(42),
-			hpitch = deg(8),
-			FLz = -0.98,
-			FRz = -0.86,
-			HLz = -0.34,
-			HRz = -0.24,
-			tpitch = deg(35),
-		}),
-		key("F", 0.2, "inout", {
-			bz = -1.1,
-			by = -0.02,
-			bpitch = deg(-15),
-			sflex = deg(5),
-			npitch = deg(36),
-			hpitch = deg(6),
-			FLz = -0.98,
-			FRz = -0.86,
-			HLk = 0,
-			HRk = 0,
-			HLu = deg(-14),
-			HRu = deg(-8),
-			HLf = deg(22),
-			HRf = deg(18),
-			tpitch = deg(55),
-		}),
-		key("F", 0.5, "in", {
-			bz = -1.0,
-			by = -0.09,
-			bpitch = deg(-6),
-			npitch = deg(30),
-			hpitch = deg(4),
-			FLz = -0.98,
-			FRz = -0.86,
-			HLz = -0.6,
-			HRz = -0.7,
-			tpitch = deg(30),
-		}),
-		key("F", 1, "in", {
-			bz = -0.78,
-			by = -0.05,
-			bpitch = deg(2),
-			npitch = deg(16),
-			FLz = -0.92,
-			FRz = -0.82,
-			HLz = -0.42,
-			HRz = -0.52,
-			tpitch = deg(15),
-		}),
-		key(
-			"R",
-			0.35,
-			"inout",
-			{ bz = -0.5, FLz = -0.5, FLy = 0.12, FRz = -0.75, HLz = -0.42, HRz = -0.25, HRy = 0.1 }
-		),
-		key("R", 0.7, "inout", { bz = -0.22, FLz = -0.35, FRz = -0.2, FRy = 0.12, HLz = -0.2, HLy = 0.1, HRz = -0.3 }),
-		key("R", 1, "inout", {}),
-	})
-
 	-- b, the hew: up on the hind legs, the hooves tucked and the head drawn back, then the whole weight comes down on
 	-- the bent forelegs, the snout at the ground, and stays there a moment
-	b.actions.slash = blow(0.24, 0.42, {
+	a.actions.slash = blow(0.24, 0.42, {
 		hips("A", 0.42, "out", { bz = 0.05, by = -0.14, bpitch = deg(-8), npitch = deg(24), tpitch = deg(25) }),
 		hips("A", 0.95, "inout", {
 			bz = 0.05,
@@ -465,7 +241,7 @@ return function(base: Style, mirrored: (any) -> any): { a: Style, b: Style }
 		hips("R", 0.5, "inout", { bz = -0.22, FLz = -0.3, FLy = 0.12, FRz = -0.6 }),
 		key("R", 1, "inout", {}),
 	})
-	b.basic = { "gore", "slash" }
+	a.basic = { "gore", "slash" }
 
 	-- both: the death onto the flank, the body never off the ground: the legs buckle, then it rolls over its folded legs,
 	-- slow at first. `ups`: the body's height at each key of the roll, measured on the mesh (its lowest point at 0), by
@@ -519,6 +295,5 @@ return function(base: Style, mirrored: (any) -> any): { a: Style, b: Style }
 	local left = fall({ -0.231, -0.246, -0.242, -0.247, -0.192, 0.004, 0.008, 0.032 }) -- UPL
 	local right = mirrored(fall({ -0.242, -0.248, -0.228, -0.216, -0.167, -0.049, -0.050, -0.035 })) -- UPR
 	a.actions.deathL, a.actions.deathR = left, right
-	b.actions.deathL, b.actions.deathR = left, right
-	return { a = a, b = b }
+	return a
 end
