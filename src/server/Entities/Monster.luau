@@ -128,6 +128,9 @@ export type Monster = typeof(setmetatable(
 		invulnerable: boolean,
 		-- audit lochy 2026-12-15: the hits of players are multiplied by this (nil = 1; a boss script sets it)
 		damageTakenMul: number?,
+		-- bossy.walka: a dungeon boss's living fighters in the arena; while there are any it never walks home healed
+		-- (Entities/Boss sets it)
+		arenaFighters: (() -> { Player })?,
 		nextAttack: number,
 		nextAbility: number,
 		nextWander: number,
@@ -1660,9 +1663,39 @@ local function stepBack(self: Monster, targetPosition: Vector3, now: number): bo
 	return true
 end
 
+-- The nearest of `players` it may fight now, or nil.
+local function nearestOf(self: Monster, players: { Player }): Player?
+	local best: Player? = nil
+	local bestDistance = math.huge
+	for _, player in players do
+		local at = self.ctx.playerPosition(player)
+		if at and self.ctx.canTarget(self, player) and not lockedFor(self, player) then
+			local d = distanceFlat(self.root.Position, at)
+			if d < bestDistance then
+				best, bestDistance = player, d
+			end
+		end
+	end
+	return best
+end
+
 local function stepChase(self: Monster, now: number)
 	local position = self.root.Position
 	local target = pickTarget(self)
+	-- bossy.walka: a dungeon boss whose target fell or hid turns on the nearest fighter still in the arena (one who came
+	-- back has no threat yet), and waits while none can be aimed at (camouflage, the shield after a return). It used to
+	-- walk home at full HP in the middle of the fight.
+	local arena = if not target and self.arenaFighters then self.arenaFighters() else nil
+	if arena and #arena > 0 then
+		target = nearestOf(self, arena)
+		if not target then
+			setTarget(self, nil)
+			stop(self)
+			resetProgress(self, now)
+			return
+		end
+		engage(self, target)
+	end
 	if leashed(self, now, target ~= nil) or not target then
 		self:StartReturn()
 		return

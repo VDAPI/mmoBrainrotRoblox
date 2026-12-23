@@ -206,6 +206,9 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 	local monster = services.spawnCustom(kindFor(def, partyHp), "boss", def.level, centre)
 	monster.isBoss = true
 	monster.leashRange = 400
+	if not def.world then
+		monster.arenaFighters = services.fighters -- bossy.walka: no walk home at full HP while somebody still fights
+	end
 	local self = setmetatable({
 		def = def,
 		monster = monster,
