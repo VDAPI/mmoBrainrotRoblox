@@ -13,26 +13,28 @@ META = {"recover": 0.22, "hit": 0.4, "lock": True}
 R0, L0 = dict(air=(0.345, -1.945, -0.01), out=6), dict(air=(-0.345, -1.945, -0.01), out=6)  # home, legs almost straight
 RF, LF = dict(at=(1.00, -0.40), out=48), dict(at=(-1.00, -0.40), out=48)  # under the knees of the squat: soles flat
 
+OUTWARD = (1.6, -0.2, 2.0)  # the right elbow turned so that the mace points out past the knee, not behind the body
 
-def two(x, y, z, eb=0.6, wrist=(0, 0), aim=(0, 0), lx=None, ly=None):
-    return (dict(hand=(x, y, z), elbow=(2.8, eb, 0.6), aim=aim),
+
+def two(x, y, z, eb=0.6, wrist=(0, 0), aim=(0, 0), lx=None, ly=None, rel=None):
+    return (dict(hand=(x, y, z), elbow=rel or (2.8, eb, 0.6), aim=aim),
             dict(hand=(-(lx or x), y if ly is None else ly, z), elbow=(-2.8, eb, 0.6), wrist=wrist))
 
 
 KEYS = solve([
     K(0.08, "a short hop, the feet leave to the sides", "out",
-      [-3, 0, 0, 0.08], [-5, 0, 0], (-4, 0), *two(1.36, 0.22, -0.26, aim=(14, -10)),
+      [-3, 0, 0, 0.08], [-5, 0, 0], (-4, 0), *two(1.36, 0.22, -0.26, aim=(14, -26)),
       dict(air=(0.66, -1.62, -0.18), out=28), dict(air=(-0.66, -1.62, -0.18), out=28)),
     K(0.20, "GRIP: deep and wide, both fists down at the ground, the back straight", "in",
-      [-12, 0, 0, -0.84], [-16, 0, 0], (-14, 0), *two(1.24, -0.80, -0.92, eb=-0.2, aim=(-2, -10)), RF, LF),
+      [-12, 0, 0, -0.84], [-16, 0, 0], (-14, 0), *two(1.24, -0.80, -0.92, eb=-0.2, aim=(0, -58), rel=OUTWARD), RF, LF),
     K(0.27, "takes the weight", "out",
-      [-13, 0, 0, -0.87], [-14, 0, 0], (-6, 0), *two(1.28, -0.86, -0.88, eb=-0.2, aim=(2, -14)), RF, LF),
+      [-13, 0, 0, -0.87], [-14, 0, 0], (-6, 0), *two(1.28, -0.86, -0.88, eb=-0.2, aim=(4, -60), rel=OUTWARD), RF, LF),
     K(0.34, "the legs drive, the load passes the chest", "in",
-      [-5, 0, 0, -0.58], [-4, 0, 0], (0, 0), *two(1.66, 0.42, -0.72, eb=0.2, aim=(46, -24)), RF, LF),
+      [-5, 0, 0, -0.58], [-4, 0, 0], (0, 0), *two(1.66, 0.42, -0.72, eb=0.2, aim=(46, -46)), RF, LF),
     K(0.40, "HIT: racked at the head, the elbows level, the chest open", "linear",
       [1, 0, 0, -0.38], [6, 0, 0], (4, 0), *two(1.72, 1.46, -0.26, eb=0.4, aim=(80, -30), lx=1.62, ly=1.52), RF, LF),
     K(0.50, "the load presses back, the knees give", "inOut",
-      [0, 0, 0, -0.60], [3, 0, 0], (2, 0), *two(1.74, 1.10, -0.36, eb=0.1, aim=(76, -30), lx=1.66, ly=1.14), RF, LF),
+      [-1, 0, 0, -0.78], [1, 0, 0], (1, 0), *two(1.74, 0.88, -0.40, eb=0.0, aim=(74, -30), lx=1.66, ly=0.92), RF, LF),
     K(0.66, "the second push carries it higher", "out",
       [3, 0, 0, -0.24], [10, 0, 0], (12, 0), *two(1.76, 1.76, -0.24, eb=0.6, aim=(82, -30), lx=1.64, ly=1.84), RF, LF),
     K(0.78, "holds", "inOut",

@@ -91,23 +91,23 @@ return {
 		{
 			t = 0.48,
 			pose = {
-				root = { -3, 0, 0, -0.27 },
-				waist = { -7, -4, 0 },
-				rShoulder = { 13.3, -57.1, -1.9 },
-				rElbow = { 94.3, 0, 0 },
-				rWrist = { -16, 0, 0 },
+				root = { -4, 0, 0, -0.43 },
+				waist = { -9, -4, 0 },
+				rShoulder = { 13.5, -59.9, -4.4 },
+				rElbow = { 97.7, 0, 0 },
+				rWrist = { -18, 0, 0 },
 				lShoulder = { -8.2, -69.8, -75.7 },
 				lElbow = { 111.8, 0, 0 },
 				lWrist = { 0, 0, 0 },
-				rHip = { 53.5, -33.3, 8.6 },
-				lHip = { 53.2, 34, -7.8 },
-				rKnee = { 61.3 },
-				lKnee = { 60 },
-				neck = { 7, 4, 0 },
+				rHip = { 67.2, -28.1, 13.2 },
+				lHip = { 67.1, 29.1, -12.2 },
+				rKnee = { 79.7 },
+				lKnee = { 78.8 },
+				neck = { 10, 4.1, 0 },
 			},
 			ease = "out",
 		},
-		-- a breath: the fist leaves the chest
+		-- a breath: the fist swings out wide
 		{
 			t = 0.56,
 			pose = {
@@ -116,8 +116,8 @@ return {
 				rShoulder = { 18.8, -65.2, 9 },
 				rElbow = { 97.9, 0, 0 },
 				rWrist = { -30, 0, 0 },
-				lShoulder = { -0.8, -16.9, -87.1 },
-				lElbow = { 104.5, 0, 0 },
+				lShoulder = { 12.9, 10.3, -77.9 },
+				lElbow = { 92.4, 0, 0 },
 				lWrist = { 0, 0, 0 },
 				rHip = { 28.9, -37.8, 8.4 },
 				lHip = { 29.3, 34.3, -7.4 },
@@ -125,7 +125,7 @@ return {
 				lKnee = { 26.3 },
 				neck = { -1, -8, 0 },
 			},
-			ease = "inOut",
+			ease = "linear",
 		},
 		-- second beat
 		{

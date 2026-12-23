@@ -1,0 +1,321 @@
+--!strict
+-- Ice Barrier v1b (animacje.iceBarrier, R01): the roof of ice. 0.08: the weapon tips over into the left hand, the feet
+-- part. 0.165: first hard angle: a level beam low before the thighs, deep in a straddle square to the player's camera. 0.28
+-- (hit): the legs drive it up over the brow in both hands, the face under it. 0.345: the blow from above: the knees give, the
+-- beam stays level over the head. 0.50: pushes back. 0.63-0.75: the left hand lets go, the feet step in one after the other.
+-- Main keys = wand (FORWARD mount: a hand at either end, the body level); variant staff (UPRIGHT mount: its long end out to
+-- the right, the body leaning under it). `run`: on the move the arms and the waist play it alone. No `smooth`: ice moves in
+-- stops. Arms by bariera.py, then tools/anim/film/kin.py from v1b.spec.py; joints as in Data/SkillMotions.
+
+return {
+	keys = {
+		-- the weapon tips over to the left hand, a step out
+		{
+			t = 0.08,
+			pose = {
+				root = { -3, 0, 0, -0.25 },
+				waist = { -6, 0, 0 },
+				rShoulder = { -12, 31, 30 },
+				rElbow = { 78, 0, 0 },
+				rWrist = { -35, 0, 46 },
+				lShoulder = { -0.1, -9.8, 9.5 },
+				lElbow = { 89.1, 0, 0 },
+				rHip = { 30.2, 0, 13.8 },
+				lHip = { 34.8, 0, -6.2 },
+				rKnee = { 70.5 },
+				lKnee = { 58.2 },
+				neck = { 9, 0, 0 },
+			},
+			ease = "out",
+		},
+		-- first hard angle: a level beam low before the thighs, deep in the knees
+		{
+			t = 0.165,
+			pose = {
+				root = { -10, -18, 0, -0.75 },
+				waist = { -22, -4, 0 },
+				rShoulder = { -8, 54, 78.5 },
+				rElbow = { 90.5, 0, 0 },
+				rWrist = { -53.5, 0, -60 },
+				lShoulder = { 3.4, -22.3, -2 },
+				lElbow = { 94.6, 0, 0 },
+				rHip = { 51.2, 14.4, 39.5 },
+				lHip = { 68.8, 14.4, -32 },
+				rKnee = { 92.2 },
+				lKnee = { 92.5 },
+				neck = { 21.9, 23.6, 0 },
+			},
+			ease = "out",
+		},
+		-- lifted from the legs
+		{
+			t = 0.225,
+			pose = {
+				root = { -4, -22, 0, -0.45 },
+				waist = { -8, -4, 0 },
+				rShoulder = { 16.5, 53.5, 110.5 },
+				rElbow = { 91.5, 0, 0 },
+				rWrist = { -52, 0, -60 },
+				lShoulder = { 42.9, -21.8, 0.5 },
+				lElbow = { 92.6, 0, 0 },
+				rHip = { 32.8, 17.6, 26.8 },
+				lHip = { 45.8, 17.6, -23.8 },
+				rKnee = { 68 },
+				lKnee = { 67.8 },
+				neck = { 10.9, 26.5, 0 },
+			},
+			ease = "linear",
+		},
+		-- HIT: driven up over the brow, the legs behind it
+		{
+			t = 0.28,
+			pose = {
+				root = { 2, -24, 0, -0.12 },
+				waist = { 3, -4, 0 },
+				rShoulder = { 9.5, 84, 146.5 },
+				rElbow = { 37, 0, 0 },
+				rWrist = { -25.5, 0, 8.5 },
+				lShoulder = { 126.2, -1.4, 13.9 },
+				lElbow = { 34, 0, 0 },
+				rHip = { 0, 19.2, 17.2 },
+				lHip = { 12, 19.2, -18.8 },
+				rKnee = { 14 },
+				lKnee = { 17 },
+				neck = { 11.5, 27.5, 0 },
+			},
+			ease = "linear",
+		},
+		-- the blow from above taken: elbows and knees give
+		{
+			t = 0.345,
+			pose = {
+				root = { -1, -24, 0, -0.57 },
+				waist = { 0, -4, 0 },
+				rShoulder = { 9, 84.5, 149.5 },
+				rElbow = { 35, 0, 0 },
+				rWrist = { -24.5, 0, 32.5 },
+				lShoulder = { 128.7, -3.4, 13.9 },
+				lElbow = { 39, 0, 0 },
+				rHip = { 36.2, 19.2, 30 },
+				lHip = { 49.2, 19.2, -28.8 },
+				rKnee = { 79 },
+				lKnee = { 78.5 },
+				neck = { 18.9, 28.1, 0 },
+			},
+			ease = "out",
+		},
+		-- and pushes back under the roof
+		{
+			t = 0.5,
+			pose = {
+				root = { 0, -23, 0, -0.46 },
+				waist = { 1, -4, 0 },
+				rShoulder = { 8.5, 84.5, 149.5 },
+				rElbow = { 35, 0, 0 },
+				rWrist = { -25.5, 0, 22 },
+				lShoulder = { 132.2, -5.4, 11.6 },
+				lElbow = { 30.6, 0, 0 },
+				rHip = { 29.2, 18.4, 25.8 },
+				lHip = { 42.8, 18.4, -25.8 },
+				rKnee = { 68.8 },
+				lKnee = { 69 },
+				neck = { 13.1, 26.9, 0 },
+			},
+		},
+		-- the left hand lets go, the weapon comes down
+		{
+			t = 0.63,
+			pose = {
+				root = { -2, -9, 0, -0.3 },
+				waist = { -3, 0, 0 },
+				rShoulder = { 11.5, 54.5, 85.5 },
+				rElbow = { 68.5, 0, 0 },
+				rWrist = { -60, 0, -36.5 },
+				lShoulder = { 25.8, -1.3, 5.6 },
+				lElbow = { 93.4, 0, 0 },
+				rHip = { 35.2, 7.2, 13.5 },
+				lHip = { 38, 7.2, -20 },
+				rKnee = { 78.8 },
+				lKnee = { 51.2 },
+				neck = { 4.9, 9, 0 },
+			},
+		},
+		-- stands
+		{
+			t = 0.75,
+			pose = {
+				root = { 0, 0, 0, -0.05 },
+				waist = { -1, 0, 0 },
+				rShoulder = { 7.6, -0.9, 8.7 },
+				rElbow = { 39.3, 0, 0 },
+				rWrist = { -35.8, 0, -17.1 },
+				lShoulder = { -18.3, 6.7, -4.5 },
+				lElbow = { 55.5, 0, 0 },
+				rHip = { 14.8, 0, 0.8 },
+				lHip = { 28, 0, -5.8 },
+				rKnee = { 30.2 },
+				lKnee = { 47.5 },
+				neck = { 1, 0, 0 },
+			},
+		},
+	},
+	recover = 0.33,
+	hit = 0.28,
+	run = true,
+	variants = {
+		{
+			weapon = "staff",
+			keys = {
+				-- the weapon tips over to the left hand, a step out
+				{
+					t = 0.08,
+					pose = {
+						root = { -3, 0, 0, -0.25 },
+						waist = { -6, 0, 0 },
+						rShoulder = { 3.1, -39.1, -34.6 },
+						rElbow = { 66.5, 0, 0 },
+						rWrist = { -59.6, 0, 58.8 },
+						lShoulder = { -8.5, -16.4, 2 },
+						lElbow = { 96.6, 0, 0 },
+						rHip = { 30.2, 0, 13.8 },
+						lHip = { 34.8, 0, -6.2 },
+						rKnee = { 70.5 },
+						lKnee = { 58.2 },
+						neck = { 9, 0, 0 },
+					},
+					ease = "out",
+				},
+				-- first hard angle: a level beam low before the thighs, deep in the knees
+				{
+					t = 0.165,
+					pose = {
+						root = { -10, -18, 0, -0.75 },
+						waist = { -22, -4, 0 },
+						rShoulder = { 17, 0, 18 },
+						rElbow = { 77, 0, 0 },
+						rWrist = { -60, 0, 60 },
+						lShoulder = { 67, 1.9, 56.4 },
+						lElbow = { 0, 0, 0 },
+						rHip = { 51.2, 14.4, 39.5 },
+						lHip = { 68.8, 14.4, -32 },
+						rKnee = { 92.2 },
+						lKnee = { 92.5 },
+						neck = { 21.9, 23.6, 0 },
+					},
+					ease = "out",
+				},
+				-- lifted from the legs
+				{
+					t = 0.225,
+					pose = {
+						root = { -4, -22, 3, -0.45 },
+						waist = { -8, -4, 3 },
+						rShoulder = { 61, -12.5, 8.5 },
+						rElbow = { 72, 0, 0 },
+						rWrist = { -60, 0, 60 },
+						lShoulder = { 93.5, 12.4, 56.4 },
+						lElbow = { 29.5, 0, 0 },
+						rHip = { 32, 17.6, 22.8 },
+						lHip = { 49, 17.6, -27.8 },
+						rKnee = { 66.2 },
+						lKnee = { 69.8 },
+						neck = { 13.3, 25.8, 0 },
+					},
+					ease = "linear",
+				},
+				-- HIT: driven up over the brow, the legs behind it
+				{
+					t = 0.28,
+					pose = {
+						root = { 2, -24, 5, -0.12 },
+						waist = { 3, -4, 7 },
+						rShoulder = { 141, -25, 4.5 },
+						rElbow = { 0, 0, 0 },
+						rWrist = { -60, 0, 60 },
+						lShoulder = { 149, 27.9, 36.4 },
+						lElbow = { 25, 0, 0 },
+						rHip = { 2.5, 19.2, 12.2 },
+						lHip = { 19.8, 19.2, -24.2 },
+						rKnee = { 15.2 },
+						lKnee = { 27.5 },
+						neck = { 16.4, 24.5, 0 },
+					},
+					ease = "linear",
+				},
+				-- the blow from above taken: elbows and knees give
+				{
+					t = 0.345,
+					pose = {
+						root = { -1, -24, 5, -0.57 },
+						waist = { 0, -4, 7 },
+						rShoulder = { 148, -26, 8.5 },
+						rElbow = { 0, 0, 0 },
+						rWrist = { -60, 0, 60 },
+						lShoulder = { 159, 25.4, 35.4 },
+						lElbow = { 17.5, 0, 0 },
+						rHip = { 35, 19.2, 22.8 },
+						lHip = { 55, 19.2, -36.2 },
+						rKnee = { 76.2 },
+						lKnee = { 80.8 },
+						neck = { 23.9, 23.9, 0 },
+					},
+					ease = "out",
+				},
+				-- and pushes back under the roof
+				{
+					t = 0.5,
+					pose = {
+						root = { 0, -23, 5, -0.46 },
+						waist = { 1, -4, 6 },
+						rShoulder = { 144.5, -27.5, 5.5 },
+						rElbow = { 1.5, 0, 0 },
+						rWrist = { -60, 0, 60 },
+						lShoulder = { 160, 27.9, 36.9 },
+						lElbow = { 13, 0, 0 },
+						rHip = { 28.5, 18.4, 19.2 },
+						lHip = { 47.8, 18.4, -32.5 },
+						rKnee = { 66 },
+						lKnee = { 71.2 },
+						neck = { 17.5, 24.1, 0 },
+					},
+				},
+				-- the left hand lets go, the weapon comes down
+				{
+					t = 0.63,
+					pose = {
+						root = { -2, -9, 0, -0.3 },
+						waist = { -3, 0, 0 },
+						rShoulder = { 74, -44.5, -37 },
+						rElbow = { 0, 0, 0 },
+						rWrist = { -60, 0, 60 },
+						lShoulder = { 28.3, 8.2, 22.1 },
+						lElbow = { 88.9, 0, 0 },
+						rHip = { 35.2, 7.2, 13.5 },
+						lHip = { 38, 7.2, -20 },
+						rKnee = { 78.8 },
+						lKnee = { 51.2 },
+						neck = { 4.9, 9, 0 },
+					},
+				},
+				-- stands
+				{
+					t = 0.75,
+					pose = {
+						root = { 0, 0, 0, -0.05 },
+						waist = { -1, 0, 0 },
+						rShoulder = { -4.2, -73.1, -36.3 },
+						rElbow = { 34.9, 0, 0 },
+						rWrist = { -30.2, 0, 44.5 },
+						lShoulder = { -18.3, 6.7, -4.5 },
+						lElbow = { 55.5, 0, 0 },
+						rHip = { 14.8, 0, 0.8 },
+						lHip = { 28, 0, -5.8 },
+						rKnee = { 30.2 },
+						lKnee = { 47.5 },
+						neck = { 1, 0, 0 },
+					},
+				},
+			},
+		},
+	},
+}

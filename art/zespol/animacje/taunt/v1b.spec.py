@@ -1,5 +1,5 @@
-HEADER = """Taunt v1b "bicie w tarcze" (animacje.taunt, R01): the oldest challenge there is. The weapon is swung up before the left shoulder
-and banged down on the shield's upper rim three times (0.20, 0.36, 0.52), the knees give with every blow, the last one with
+HEADER = """Taunt v1b "bicie w tarcze" (animacje.taunt, R01): the oldest challenge there is. The weapon is swung up beside the right shoulder
+and banged down across the body on the shield's upper rim three times (0.20, 0.36, 0.52), the knees give with every blow, the last one with
 the left foot stamped ahead and the whole body behind it; then the weapon springs off and the Warrior leans at the enemy.
 The variants (two-handed weapons) slap the flat of the blade into the raised left palm in the same beat.
 Solved by tools/anim/film/kin.py and lastBastion/bastion.py from v1b.spec.py."""
@@ -25,30 +25,34 @@ def keys(shield):
     def struck(x, y, z):
         return left(x, y, z) if shield else {"on": (1.5, (0, -.12, .05)), "lElb": (-1.45, 0.4, -0.5)}
     down = 14 if shield else 6
+    # each blow rests on the shield (in the palm) for a frame before it springs off
+    blow1 = {"root": (4, 2, -0.42), "chest": (10, 6), "arm": ((0.35, 1.12 + y, -1.25), down, 84), "flat": .8,
+             **struck(-1.2, 0.5, -1.05), **ON}
+    blow2 = {"root": (4, 2, -0.46), "chest": (11, 6), "arm": ((0.35, 1.08 + y, -1.28), down, 84), "flat": .8,
+             **struck(-1.2, 0.46, -1.08), **ON}
+    blow3 = {"root": (9, 0, -0.84), "chest": (22, 4), "arm": ((0.35, 0.72 + y, -1.5), down - 2, 84), "flat": .8,
+             **struck(-1.2, 0.08, -1.3), "rAnk": RF, "lAnk": LS}
     return solve_keys([
         (0.06, "the shield comes up, the weapon rises", "linear", {
-            "root": (1, 0, -0.1), "chest": (3, 2), "arm": ((0.8, 0.6, -1.1), 48, 20), "flat": 0,
+            "root": (1, 0, -0.1), "chest": (3, 2), "arm": ((0.98, 0.6, -1.0), 48, 8), "flat": 0,
             **left(-1.0, 0.35, -0.75), "rAnk": R0, "lAnk": L0}),
-        (0.13, "high before the left shoulder, on the toes", "out", {
-            "root": (-3, 2, 0.0), "chest": (-5, 8), "arm": ((0.5, 1.6 + y, -1.15), 68, 60), "flat": .3,
+        (0.13, "high beside the right shoulder, on the toes", "out", {
+            "root": (-3, 2, 0.0), "chest": (-5, 4), "arm": ((1.25, 1.6 + y, -0.7), 84, -40), "flat": .3,
             **left(-1.15, 0.8, -1.05), "rAnk": (0.65, -1.75, 0.1), "lAnk": (-0.5, -1.95, 0)}),
-        (0.2, "HIT: banged on the rim, the right foot stamps", "in", {
-            "root": (4, 2, -0.42), "chest": (10, 6), "arm": ((0.35, 1.12 + y, -1.25), down, 84), "flat": .8,
-            **struck(-1.2, 0.5, -1.05), **ON}),
-        (0.28, "it springs off", "out", {
-            "root": (-1, 2, -0.16), "chest": (-1, 8), "arm": ((0.45, 1.5 + y, -1.2), 58, 66), "flat": .3,
+        (0.2, "HIT: banged on the rim, the right foot stamps", "in", blow1),
+        (0.235, "it lies there", "linear", blow1),
+        (0.295, "it springs off", "inOut", {
+            "root": (-1, 2, -0.16), "chest": (-1, 5), "arm": ((1.12, 1.45 + y, -0.85), 82, -20), "flat": .3,
             **left(-1.15, 0.75, -1.05), **ON}),
-        (0.36, "BANG", "in", {
-            "root": (4, 2, -0.46), "chest": (11, 6), "arm": ((0.35, 1.08 + y, -1.28), down, 84), "flat": .8,
-            **struck(-1.2, 0.46, -1.08), **ON}),
-        (0.44, "the highest swing, the left foot lifts", "out", {
-            "root": (-4, 0, -0.1), "chest": (-8, 6), "arm": ((0.55, 1.75 + y, -1.05), 76, 45), "flat": .3,
+        (0.36, "BANG", "in", blow2),
+        (0.375, "it lies there", "linear", blow2),
+        (0.45, "the highest swing, the left foot lifts", "out", {
+            "root": (-4, 0, -0.08), "chest": (-8, 2), "arm": ((1.3, 1.8 + y, -0.6), 82, -50), "flat": .3,
             **left(-1.1, 0.9, -1.0), "rAnk": RF, "lAnk": (-0.68, -1.58, -0.5)}),
-        (0.52, "BANG, the foot stamps ahead, the whole body behind it", "linear", {
-            "root": (8, 0, -0.62), "chest": (20, 4), "arm": ((0.35, 0.88 + y, -1.5), down - 2, 84), "flat": .8,
-            **struck(-1.2, 0.24, -1.3), "rAnk": RF, "lAnk": LS}),
+        (0.52, "BANG, the foot stamps ahead, the whole body behind it", "in", blow3),
+        (0.54, "it lies there", "linear", blow3),
         (0.61, "leaning at them over the shield: well?", "out", {
-            "root": (6, -2, -0.5), "chest": (16, -4), "arm": ((0.95, 0.85, -1.25), 34, 30), "flat": .1,
+            "root": (6, -2, -0.56), "chest": (16, -4), "arm": ((0.95, 0.85, -1.25), 34, 30), "flat": .1,
             **left(-1.2, 0.35, -1.15), "rAnk": RF, "lAnk": LS, "look": (5, 0)}),
         (0.7, "back to the guard, the feet close", "inOut", {
             "root": (1, 0, -0.14), "chest": (2, 0), "arm": ((1.0, 0.2, -0.85), 24, 5), "flat": 0,

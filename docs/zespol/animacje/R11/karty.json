@@ -1,0 +1,159 @@
+{
+ "id": "animacje-R11",
+ "tytul": "Prowokacja, Błysk i aura",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.taunt",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Prowokacja",
+   "opis": "A: wybuch w szeroką pozę z wystawioną piersią i dwa uderzenia pięścią w pierś. B: broń trzy razy wali w tarczę, a z dwuręcznym płazem w dłoń.",
+   "zmiana": "Miecz nie przechodzi już przez głowę, a prowokacja trwa w rytmie.",
+   "gdzie": "Miecz dwuręczny, osobno z tarczą.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/taunt@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/taunt@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/taunt.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/taunt@v1a_tarcza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/taunt@v1b_tarcza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.pinningShot",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Przyszpilenie",
+   "opis": "A: wyskok i strzał z góry w stopy celu, potem ciężkie lądowanie. B: kolano i broń idą w górę, a ciało spada w krok i strzela w dół.",
+   "zmiana": "Widać, że strzał idzie w dół. Dotąd łuk stał pionowo.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pinningShot@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pinningShot@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pinningShot.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pinningShot@v1a_kusza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kuszą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/pinningShot@v1b_kusza.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.auraOfEndurance",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Aura Wytrwałości",
+   "opis": "A: tupnięcie, buława jak drzewce sztandaru i dwa uderzenia pięścią w pierś. B: dźwiga z ziemi niewidzialny ciężar i wypycha go wyżej.",
+   "zmiana": "Ruch obwieszcza wzmocnienie drużyny. Dotąd był to zwykły półprzysiad.",
+   "gdzie": "Buława.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/auraOfEndurance@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/auraOfEndurance@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/auraOfEndurance.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.blink",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Błysk",
+   "opis": "A: zwija się w kłębek i wypada w nowym miejscu jak z nurkowania. B: owija się połą płaszcza w wąski słup i rozrywa ją po drugiej stronie.",
+   "zmiana": "Przed zniknięciem jest zwinięcie, a po nim lądowanie z rozpędem.",
+   "gdzie": "Kij, osobny wariant dla różdżki. Film nie pokazuje samego przeniesienia.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blink@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blink@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blink.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blink@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blink@v1b_wand.mp4"
+    }
+   ]
+  }
+ ]
+}
