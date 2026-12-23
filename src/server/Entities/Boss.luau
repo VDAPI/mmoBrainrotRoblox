@@ -138,6 +138,7 @@ export type Boss = typeof(setmetatable(
 		furyPulses: number,
 		nextFury: number,
 		still: { [Player]: { at: Vector3, since: number } },
+		phaseHeldUntil: number, -- bossy.pomysly A9: the next phase (and its shield) waits for it (Azgor's Chains)
 		stillStep: number, -- the last tick of the standing clocks
 		splitUntil: number, -- the golden circle on the ground lands then (os.clock)
 		-- audit lochy 2026-12-15: channels cast and broken (Logic/BossFeats)
@@ -242,6 +243,7 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		furyPulses = 0,
 		nextFury = 0,
 		still = {},
+		phaseHeldUntil = 0,
 		stillStep = os.clock(),
 		splitUntil = 0,
 		channels = 0,
@@ -1169,7 +1171,7 @@ function Boss.Step(self: Boss, now: number)
 	end
 	-- Phase by HP
 	local phase = BossScaling.phaseFor(self:HpFraction(), self.def.phases)
-	if phase > self.phase then
+	if phase > self.phase and now >= self.phaseHeldUntil then
 		for p = self.phase + 1, phase do
 			self:SetPhase(p)
 		end

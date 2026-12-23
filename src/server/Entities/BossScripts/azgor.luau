@@ -252,6 +252,7 @@ local function bind(boss: any, now: number)
 	st.bound = { items = items, untilAt = now + spec.seconds }
 	-- stunned like after a broken channel (the boss bar shows it), more damage taken, the next inferno ring skipped
 	boss.staggerUntil = now + spec.seconds
+	boss.phaseHeldUntil = now + spec.seconds -- bossy.pomysly A9: phase 3's shield never eats the window
 	monster.state = "cast"
 	monster.castEnd = now + spec.seconds
 	monster.castArea = nil
