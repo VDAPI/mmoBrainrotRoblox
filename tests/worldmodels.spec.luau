@@ -42,6 +42,7 @@ local active = WorldModels.active(true)
 -- those that stand over no generated camp are named `free` in the R08 block
 local PREPARED: { string } = {
 	-- prepared: jaskinie-yeti
+	"yeti_caves",
 	-- prepared: dolina-wilkow
 	-- prepared: twierdza-olbrzymow
 	-- prepared: krysztaly-jeziora

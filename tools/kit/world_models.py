@@ -4263,6 +4263,88 @@ def piece_posts(objs, names, minh, shrink=0.8):
 PREPARED_MATS = dict(R13_MATS)
 PREPARED = {}
 # ---- prepared: jaskinie-yeti
+def yeti_collision(objs, spec):
+    """The cliff from its mesh (solid_boxes: the grotto's hall and the two high caves open, the ledge thin over the
+    grotto's mouth), the terraces as thin ramps over the art's own segments, the snow ramp as wedges, the caves'
+    floors; the giant snowballs, the boulders, the stone stacks, the ice pillars, the firs' trunks. No collision:
+    icicles, tracks, drifts, bones, nests, the torn tent and the sled (its snowball has)."""
+    ns = art_namespace(spec['art_build'])
+    path_z, y_low, y_up, RAMP = ns['path_z'], ns['y_low'], ns['y_up'], ns['RAMP']
+    ramp_way = [{'pts': RAMP, 'half': 5.6}]
+    caves = ((ns['CAVE_B'], ns['T_B']), (ns['CAVE_C'], ns['T_C']))
+
+    def level(x, y):
+        z = path_z(x)
+        if -50.5 < x < 63.5 and y_low(x, z) < y < y_up(x, z) - 0.6:
+            return z
+        for (a, b), tz in caves:
+            if a + 0.4 < x < b - 0.4 and y < y_up((a + b) / 2, tz) + 9.0 and y > 0:
+                return tz
+        return path_level(ramp_way, x, y)
+    rock = ['yeti_skala_dol', 'yeti_skala_gora', 'yeti_grota', 'yeti_ostrogi', 'yeti_wodospad', 'yeti_rampa']
+    out = solid_boxes(objs, {'names': rock, 'step': 2.0, 'tol': 3.0, 'thin': 1.2, 'zmin': 1.6, 'level': level})
+    # the snowfield behind the cliff, coarse: nobody walks there but by going round
+    out += solid_boxes(objs, {'names': ['yeti_grzbiet'], 'step': 4.0, 'tol': 4.0, 'zmin': 1.6,
+                              'clip': lambda x, y: y > 30})
+    # two slots in the rock a body could drop into
+    out += [box((-58, -52), (-18, -14), (0.0, 11.0)), box((-10, -6), (12, 18), (0.0, 15.2))]
+    out += pit_fill(out, 2.0, 5.0, level)
+    xs = [-50.5, -44, -38, -32, -26, -20, -14, -8, -2, 4, 10, 16, 22, 28, 34, 40, 46, 52, 57, 63.5]
+    for a, b in zip(xs, xs[1:]):
+        za, zb = path_z(a), path_z(b)
+        ya = min(y_low(a, za), y_low(b, zb)) - 0.6
+        yb = max(y_up(a, za), y_up(b, zb)) + 1.0
+        if za == zb:
+            out.append(box((a, b), (round(ya, 2), round(yb, 2)), (za - 1.2, za)))
+        else:
+            # it falls towards +x: the low end at b
+            out.append(ramp_between((b, (ya + yb) / 2), (a, (ya + yb) / 2), round((yb - ya) / 2, 2), zb, za,
+                                    round(zb - 1.2, 2)))
+    for (a, b), tz in caves:
+        yb = y_up((a + b) / 2, tz)
+        out.append(box((a, b), (round(yb - 1.0, 2), round(yb + 10.0, 2)), (tz - 1.0, tz)))
+        out.append(box((a - 0.5, b + 0.5), (round(yb + 9.5, 2), round(yb + 11.0, 2)), (tz - 0.6, tz + 12.0)))
+    out += path_ramps(RAMP, 5.0, 3.0)
+    rec = record_steps(ns, ['ball', 'rock', 'stone_stack', 'fir'], lambda n: n['build_scene']())
+    for a, kw, XF in rec['ball']:
+        c, r = XF @ Vector(a[1]), a[2]
+        out.append(cyl((round(c.x, 2), round(c.y, 2)), round(r * 0.85, 2), (round(c.z - r, 1), round(c.z + r * 0.85, 1))))
+    for a, kw, XF in rec['rock']:
+        m, c, s_ = a[:3]
+        # the boulder heaps and the loose boulders (`ammunition`: seeds 640..665 and the heaps' seed * 17)
+        if m in ('kamien', 'kamien2', 'skala2') and (660 <= a[3] < 670 or 640 * 17 <= a[3] <= 643 * 17 + 9):
+            out.append(cyl((round(c[0], 2), round(c[1], 2)), round((s_[0] + s_[1]) * 0.44, 2),
+                           (round(c[2] - s_[2], 1), round(c[2] + s_[2] * 0.85, 1))))
+    for a, kw, _ in rec['stone_stack']:
+        c, n, s_ = a[:3]
+        out.append(cyl((c[0], c[1]), round(s_ * 0.85, 2), (round(c[2] - 0.2, 1), round(c[2] + n * s_ * 0.25, 1))))
+    for a, kw, _ in rec['fir']:
+        x, y, h = a[:3]
+        z = a[4] if len(a) > 4 else kw.get('z', 0.0)
+        out.append(cyl((x, y), 0.6, (round(z - 0.4, 1), round(z + h * 0.5, 1))))
+    out += piece_posts(objs, ['yeti_slupy'], 5.0)
+    # the nook between the snowball pile and the cliff: a body on the lower balls would not get out of it
+    out.append(box((-23.0, -17.0), (-14.8, -12.0), (0, 6.0)))
+    return out
+
+
+PREPARED['world_yeti_caves_01'] = {
+    # Lodowe Szczyty, the Yeti Caves (frostpeak_slopes, 71-80): a slate cliff with its crown of horns to 66, three caves
+    # on three levels (the ice grotto at the bowl's floor, the den on the terrace at 14, the lookout at 31), one broad
+    # way up over the grotto's mouth, giant snowballs and boulders to throw, the frozen fall, the expedition's torn
+    # camp by the gate of ice in the west. The origin is the bowl's middle at the snow's level.
+    'art': 'jaskinie-yeti/v01.glb', 'source': 'swiat.jaskinie-yeti v01', 'prefix': 'yeti',
+    'art_build': 'jaskinie-yeti/build.py',
+    'drop': ['world_yeti_caves_01__ref'],
+    'mats': dict(PREPARED_MATS, sciezka='Snow', slad='Snow', lod_g='Ice', lod_g2='Ice'),
+    'shadowless': ['yeti_lod_blask', 'yeti_ogien', 'yeti_slad', 'yeti_sciezka', 'yeti_lina'],
+    'lights': [light((0, 11.5, 9.0), 30, 2.0, '#4CADFF', lamp=False), light((-3, -1, 11), 22, 1.4, '#4CADFF', lamp=False)] + [
+        light(p, 10, 0.9, '#66CCFF', lamp=False) for p in [(-41.6, 8, 32.8), (48, 6, 15.9), (-49, -18, 2.3)]] + [
+        lamp((-37.3, -29.9, 2.3), 12, 0.7, '#FF9E4C')],
+    'collide_fn': yeti_collision,
+}
+
+
 # ---- prepared: dolina-wilkow
 # ---- prepared: twierdza-olbrzymow
 # ---- prepared: krysztaly-jeziora

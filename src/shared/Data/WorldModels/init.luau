@@ -173,6 +173,7 @@ local GEO: { [string]: Geo } = {
 	world_cave_cliff_01 = require("@self/Models/world_cave_cliff_01") :: any,
 	world_meadow_farm_01 = require("@self/Models/world_meadow_farm_01") :: any,
 	world_merchant_waystation_01 = require("@self/Models/world_merchant_waystation_01") :: any,
+	world_yeti_caves_01 = require("@self/Models/world_yeti_caves_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1251,6 +1252,27 @@ table.insert(PLACEMENTS, {
 
 -- Prepared models (2026-12-23, not rated by the owner yet: they stay on a branch), Lodowe Szczyty, role "camp"
 -- prepared: jaskinie-yeti
+table.insert(PLACEMENTS, {
+	id = "yeti_caves",
+	model = "world_yeti_caves_01",
+	map = "frostpeak",
+	role = "camp",
+	at = { x = -168, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
+	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
+	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
+	pads = { { x = 0, y = -30, rIn = 58, rOut = 72, h = 0, material = "Snow" } },
+	clear = 92,
+	persistent = false,
+	replacesBuilds = { "yetiDen" }, -- Logic/FrostpeakGen/Slopes
+	sites = { "yetiDen" },
+	camp = {
+		area = "frostpeak_slopes",
+		kind = "yeti",
+		plaza = { { 2, -35, 14 } },
+		gate = { -50, -44 },
+		door = { -76, -46 },
+	},
+})
 -- prepared: dolina-wilkow
 -- prepared: twierdza-olbrzymow
 -- prepared: krysztaly-jeziora

@@ -342,6 +342,10 @@ rogiem i pod półką trawy na zachodzie (koło `avoid` wraku 91 zamiast 100 plu
 każdy ma swój commit, plik GLB i opis importu leżą w `art/zespol/swiat/<nazwa>/import/`. Kolizja skał czytana z siatki
 piętrami (`solid_boxes` w `tools/kit/world_models.py`), chodzenie sprawdza `tests/world_*.spec` (`tests/ModelWalk`).
 
+* Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
+  `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście
+  na oba tarasy śnieżną rampą; dwie grupy Zboczy wylosowane na nowo, kontrakty przeliczone.
+
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
 Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z

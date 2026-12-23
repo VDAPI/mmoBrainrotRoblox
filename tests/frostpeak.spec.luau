@@ -1014,7 +1014,9 @@ describe("Frost Peaks: story places (S105)", function()
 		-- and 65, 509 rolled anew)
 		-- R11: the mammoth graveyard's model and its wider circle: a frostleaf bush (123, -510) and three tundra groups
 		-- (199, -425; 146, -741; 44, -639) rolled anew (-5834 / 3584, groups 2719 / 169 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5537, 3753, 3229, 263
+		-- prepared: the Yeti Caves' circle: two groups of the slopes rolled anew (-181, -672 and -223, -744 before; the
+		-- groups 3229 / 263 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5537, 3753, 3270, 885
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1331,7 +1333,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- valley's side by the narrower tongue of the little glacier
 			-- 2026-12-17 (one world): two rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
 			-- R05: two fewer in the clearings of the Ice Watch's model and the outpost's set (Data/WorldModels)
-			expect(others).toBe(363 + 11 - 2 - 2)
+			-- prepared: one rock fewer round the Yeti Caves' moved den
+			expect(others).toBe(363 + 11 - 2 - 2 - 1)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)
