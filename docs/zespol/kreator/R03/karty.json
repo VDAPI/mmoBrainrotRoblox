@@ -1,0 +1,277 @@
+{
+ "id": "kreator-R03",
+ "tytul": "Kreator wyglądu: runda 3, ozdoby i malunki",
+ "obszar": "kreator",
+ "data": "2026-12-23",
+ "opis": "7 ozdób głowy, 9 malunków twarzy, 2 ostatnie zarosty i okno na telefonie. To ostatnia runda kreatora.",
+ "karty": [
+  {
+   "id": "kreator.okno_telefon",
+   "dzial": "Okno",
+   "tytul": "Okno kreatora na telefonie",
+   "autor": "Projektant UI",
+   "etap": "Makieta",
+   "wersja": "v3",
+   "opis": "Ten sam wygląd co na komputerze: tablica, plakietka, zakładki na górze i pasek na dole, tylko ciaśniej.",
+   "zmiana": "Po Twojej uwadze „ostatni ss pokazuje inne UI” telefon ma teraz to samo okno co cztery pierwsze obrazy.",
+   "gdzie": "Kod okna jest już w grze (komputer i telefon). Obrazy ułożone z prawdziwego układu, nie ze Studia.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/okno_telefon.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_goatee",
+   "dzial": "Zarost",
+   "tytul": "Kozia bródka",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Mała bródka na samym podbródku, z wąskim pasemkiem pod wargą.",
+   "zmiana": "Przerobiona po krytyku: siedem cienkich pasm różnej długości zamiast rzędu zębów, węższa i bliżej skóry.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_goatee/beard_goatee_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.beard_chinstrap",
+   "dzial": "Zarost",
+   "tytul": "Broda wzdłuż żuchwy",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wąski pas zarostu od ucha do ucha po linii szczęki.",
+   "zmiana": "Przerobiona po krytyku: postrzępiony brzeg na brodzie i drobniejsze pasma na szczęce.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R02/beard_chinstrap/beard_chinstrap_karta.png"
+   ]
+  },
+  {
+   "id": "kreator.detail_headband",
+   "dzial": "Ozdoby",
+   "tytul": "Opaska",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wiązana opaska z chustą i luźnymi końcami.",
+   "zmiana": "Wymodelowana od nowa na rzeźbionej głowie, trzyma się skóry na wszystkich twarzach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/detail_headband/detail_headband_ozdoba.png"
+   ]
+  },
+  {
+   "id": "kreator.detail_circlet",
+   "dzial": "Ozdoby",
+   "tytul": "Diadem",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Skręcany złoty drut z niebieskim kamieniem nad czołem.",
+   "zmiana": "Wymodelowana od nowa na rzeźbionej głowie, trzyma się skóry na wszystkich twarzach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/detail_circlet/detail_circlet_ozdoba.png"
+   ]
+  },
+  {
+   "id": "kreator.detail_eyepatch",
+   "dzial": "Ozdoby",
+   "tytul": "Opaska na oko",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Skórzana opaska z wyszytą różą wiatrów. Paski obiegają całą głowę i schodzą się z tyłu pod nitem.",
+   "zmiana": "Wymodelowana od nowa na rzeźbionej głowie, trzyma się skóry na wszystkich twarzach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/detail_eyepatch/detail_eyepatch_ozdoba.png",
+    "/mnt/project-files/zespol/kreator/R03/detail_eyepatch/detail_eyepatch_lysa_warrior.png"
+   ]
+  },
+  {
+   "id": "kreator.detail_earrings",
+   "dzial": "Ozdoby",
+   "tytul": "Kolczyki",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Złote sztyfty z niebieską łezką na łańcuszku.",
+   "zmiana": "Wymodelowana od nowa na rzeźbionej głowie, trzyma się skóry na wszystkich twarzach.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/detail_earrings/detail_earrings_ozdoba.png"
+   ]
+  },
+  {
+   "id": "kreator.detail_feather",
+   "dzial": "Ozdoby",
+   "tytul": "Pióra za uchem",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Dwa jasne pióra z ciemnymi końcami, spięte złotą spinką.",
+   "zmiana": "Wymodelowane od nowa. Spinka siedzi przy głowie, pióra odchylają się do tyłu i widać je zza pleców.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/detail_feather/detail_feather_ozdoba.png",
+    "/mnt/project-files/zespol/kreator/R03/detail_feather/detail_feather_fryzury.png"
+   ]
+  },
+  {
+   "id": "kreator.detail_beads",
+   "dzial": "Ozdoby",
+   "tytul": "Warkoczyki z paciorkami",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Trzy cienkie warkoczyki w kolorze włosów z ośmioma złotymi i srebrnymi paciorkami.",
+   "zmiana": "Wymodelowane od nowa. Na łysej głowie trzyma je cienki rzemień z tyłu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/detail_beads/detail_beads_ozdoba.png"
+   ]
+  },
+  {
+   "id": "kreator.detail_monocle",
+   "dzial": "Ozdoby",
+   "tytul": "Monokl",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Złoty monokl uczonego maga z łańcuszkiem zahaczonym za uchem.",
+   "zmiana": "Wymodelowany od nowa. Oko jest dobrze widoczne, oprawa opiera się o brew i policzek.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/detail_monocle/detail_monocle_ozdoba.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_freckles",
+   "dzial": "Malunki twarzy",
+   "tytul": "Piegi",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Drobne piegi na nosie i policzkach.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_freckles/paint_freckles_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_stripes",
+   "dzial": "Malunki twarzy",
+   "tytul": "Pasy",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Dwa szerokie pasy na każdym policzku.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_stripes/paint_stripes_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_band",
+   "dzial": "Malunki twarzy",
+   "tytul": "Pas przez oczy",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Szeroki pas farby przez oczy, z suchym przetarciem na dole.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_band/paint_band_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_cheeks",
+   "dzial": "Malunki twarzy",
+   "tytul": "Ślady palców",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Po trzy krótkie, ukośne pociągnięcia na policzkach.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_cheeks/paint_cheeks_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_ash",
+   "dzial": "Malunki twarzy",
+   "tytul": "Popiół",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Szerokie pionowe pasy przez oczy, od czoła do policzków.",
+   "zmiana": "Nowy wzór: poprzedni z bliska przypominał otarcie.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_ash/paint_ash_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_chin",
+   "dzial": "Malunki twarzy",
+   "tytul": "Włócznia na brodzie",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Grot z poprzeczką pod dolną wargą.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_chin/paint_chin_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_rune",
+   "dzial": "Malunki twarzy",
+   "tytul": "Znak na czole",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Romb z hakami i kropkami nad brwiami.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_rune/paint_rune_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_tribal",
+   "dzial": "Malunki twarzy",
+   "tytul": "Wzór plemienny",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Symetryczne ostrza na czole, policzkach i brodzie.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_tribal/paint_tribal_malunek.png"
+   ]
+  },
+  {
+   "id": "kreator.paint_half",
+   "dzial": "Malunki twarzy",
+   "tytul": "Pół twarzy",
+   "autor": "Grafik 2D",
+   "etap": "Obraz",
+   "wersja": "v2",
+   "opis": "Połowa twarzy zamalowana, zębata krawędź przez środek.",
+   "zmiana": "Namalowany od nowa pędzlem na rzeźbionej głowie. Kolor wybiera gracz, tu cztery z sześciu.",
+   "gdzie": "Jeszcze nie w grze. Po ocenie zastąpi obecną wersję; zapisane postacie zachowają swój wybór.",
+   "obrazy": [
+    "/mnt/project-files/zespol/kreator/R03/paint_half/paint_half_malunek.png"
+   ]
+  }
+ ]
+}

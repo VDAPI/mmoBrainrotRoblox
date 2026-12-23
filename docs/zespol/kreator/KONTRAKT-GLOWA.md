@@ -1,7 +1,7 @@
 # Głowa B w grze: umowa między modelami a kodem
 
 Modele: `tools/postac/glowa/` → trzy pliki GLB (Import 3D) → `ReplicatedStorage.Assets.FaceLooks` (prefiks `face_`):
-`face_b_heads` (głowy i oczy), `face_b_hair` (fryzury), `face_b_beards` (brwi, zarost, detale). Każdy ma trzy znaczniki
+`face_b_heads` (głowy, oczy, brwi), `face_b_hair` (fryzury), `face_b_beards` (zarost, detale; `beard_stubble` osobno na każdą twarz). Każdy ma trzy znaczniki
 jak stary zestaw (`<plik>__ref`, `__up`, `__fwd`: `Util/MarkerFrame`), ten sam układ: środek = środek części Head,
 skala = głowa 1,2.
 
