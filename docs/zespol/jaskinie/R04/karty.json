@@ -1,0 +1,17 @@
+{
+ "id": "jaskinie-R04",
+ "tytul": "Jaskinie, runda 4: Mroźne Szczyty",
+ "obszar": "jaskinie",
+ "data": "2026-12-23",
+ "opis": "Nowe wnętrza jaskiń Mroźnych Szczytów. U góry każdej karty jest porównanie z tym, co jest dziś. To podglądy z Blendera na prawdziwym kształcie jaskiń z gry. Środek każdej sali jest wolny: mieści się grupa potworów z elitą.",
+ "karty": [
+  {"id": "jaskinie.grota", "dzial": "Świat", "tytul": "Lodowa Grota", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Trzy wielkie lodospady nad zamarzniętym jeziorem, mamut zatopiony w lodzie, tron Króla Yeti z ciosów i skór, iglice z gniazdami harpii pod otwartym niebem, nory wilczej watahy.",
+   "zmiana": "Dziś jasnoniebieskie, puste sale. Teraz ciemny lód, światło ze szczelin i ciepłe latarnie przy obozach.",
+   "gdzie": "Mroźne Szczyty, Lodowa Grota.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R04/grota_karta.jpg"]},
+  {"id": "jaskinie.serce", "dzial": "Świat", "tytul": "Serce Lodowca", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v2",
+   "opis": "Fioletowe serce z kryształu nad halą, smoki i wij uśpione w lodzie, szkielet smoka, pod którego czaszką się przechodzi, lodowe organy, skarbiec z dziobem statku.",
+   "zmiana": "Dziś wszystko jest jednolicie błękitne. Teraz granatowy lód, a świecą tylko kryształy i złoto. Sali bossa ta karta nie zmienia.",
+   "gdzie": "Mroźne Szczyty, Serce Lodowca.", "obrazy": ["/mnt/project-files/zespol/jaskinie/R04/serce_karta.jpg"]}
+ ]
+}
