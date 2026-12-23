@@ -65,7 +65,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
   `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Util/AvatarBuild`; ciało B i jego
-  stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`).
+  stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
+  `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`.
 - **Sklep Robux, VIP, przepustka**: `MonetizationService`, `PremiumShopService`, `VipService`, `SeasonService` →
   `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`).
 - **Społeczne**: `PartyService`, `GuildService`, `TradeService`, `MailService`, `AuctionService`, `FriendService`.

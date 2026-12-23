@@ -8493,3 +8493,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
 - Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
 - Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.
+
+
+- 2026-12-23 postac barwniki na strojach B (R11): `SurfaceAppearance` z `AlphaMode.TintMask` (creator-docs
+  `art/modeling/surface-appearance.md`, „Tint mask”): `Color` mnoży tylko teksele z alfą. Skrypt gry może zmieniać `Color` i
+  `AlphaMode`, ale nie mapy (zapis `PluginSecurity`), więc mapa barwienia jest gotowym `SurfaceAppearance` w `Assets.BodyB`,
+  klonowanym na warstwy i części. Jedna nowa tekstura na strój; normal, metal i rough bez zmian. Bez barwnika strój
+  nosi swój pierwotny atlas.
+- Odrzucone: sam `Color` na obecnym atlasie (barwi też skórę, metal i haft, a ciemnej tkaniny nie rozjaśni), `EditableImage`
+  w grze (domyślnie wyłączone w opublikowanych grach, nie replikuje się z serwera, limit pamięci klienta), osobna tekstura na każdy barwnik
+  (26 × 20 plików).
+- Barwnik barwi tylko główną tkaninę swoim pierwszym kolorem; drugi kolor barwnika działa dalej tylko na strojach z zestawów.
+  Tkanina jest odrobinę mniej nasycona niż próbka (`OutfitDyes.SOFT`, `DEPTH`).

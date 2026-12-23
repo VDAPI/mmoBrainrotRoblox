@@ -2248,8 +2248,9 @@ end
 -- game its layered layers (their own textures, one WrapLayer order after another from LayeredLooks.ORDER) and the
 -- kit's rigid pieces; on a preview or a rigid figure (no layered clothing fits there) every piece of the kit, the
 -- layers cut by body part. Each piece is welded where it stood on body B at rest, grown with its part (the sliders).
--- The lit gem: a Neon ball with a PointLight (R04: Neon only when the glow has no light).
-local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
+-- The lit gem: a Neon ball with a PointLight (R04: Neon only when the glow has no light). `tint`: the dye on the main
+-- cloth (R11, BodyB.dye), the same on the layers and the pieces.
+local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: string?)
 	local def = OutfitsB.outfits[id]
 	local kit = BodyB.kit(id)
 	if not def or not kit then
@@ -2269,6 +2270,9 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
 						(wrap :: any).AutoSkin = Enum.WrapLayerAutoSkin.Disabled
 					end)
 				end
+				if tint then
+					BodyB.dye(id, clone, tint)
+				end
 				wear(ctx, clone)
 			end
 		end
@@ -2286,6 +2290,9 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
 		end
 		local item = source:Clone()
 		LookBuild.stripScripts(item)
+		if tint then
+			BodyB.dye(id, item, tint)
+		end
 		for _, child in item:GetChildren() do
 			if child:IsA("JointInstance") or child:IsA("Constraint") then
 				child:Destroy()
@@ -2530,7 +2537,7 @@ function AvatarBuild.applyProcedural(
 		placeLayered(ctx, layered, spec.kitColors)
 	end
 	if outfitB then
-		placeOutfitB(ctx, outfitB, preview == true or rigid == true)
+		placeOutfitB(ctx, outfitB, preview == true or rigid == true, spec.bodyBTint)
 		kitWorn = true -- (the garments, shoes and catalog pieces it replaces stay off, as under a kit)
 	end
 	-- 2026-12-23 (head B): the hair under the headwear: a hairstyle cut at the hat's edge shows its lower part, the old

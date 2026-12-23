@@ -353,6 +353,7 @@ local M = {
 		["Data/LayeredLooks"] = "wygląd", -- 2026-12-07/11: layered class looks (cage-fitted layers) over the base kits
 		["Data/LayeredOutfits"] = "wygląd", -- 2026-12-12: generated layered looks of the pattern sheet's outfits
 		["Data/OutfitsB"] = "wygląd", -- 2026-12-16: generated body B and its outfits (tools/postac/roblox_b.py)
+		["Data/OutfitDyes"] = "wygląd", -- 2026-12-23: cloth colours of the dye maps (tools/postac/barwniki.py)
 		["Data/LayeredKitSway"] = "wygląd", -- 2026-12-12: generated swinging panels of those outfits' kits
 		["Data/AttackBody"] = "wygląd", -- 2026-12-07: the body layer of basic attacks (anticipation, lunge)
 		["Data/ClassKits"] = "wygląd", -- 2026-12-07: Blender class kits, colour roles and the block figure

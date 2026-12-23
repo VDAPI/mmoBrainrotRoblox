@@ -627,6 +627,14 @@
   włosy z katalogu (zawój, czepiec). R05: `swing` z `with` (łańcuch kości, np. `HoodTail` + `HoodTailEnd`, kołysany jako
   jedna część wokół zawiasu pierwszej kości); warstwę, która wychodzi poza klatkę (kołczan, torba ze zwojami), robi się
   sztywną (cała warstwa w `rigid` albo `extract.box` + `pin`).
+- **Barwnik na stroju B** (postac R11, 2026-12-23): mapa barwienia = atlas stroju z odbarwioną tkaniną główną i maską w
+  kanale alfa. Nowy strój: wpis w `OUTFITS` w `tools/postac/barwniki.py` (`layers` z tkaniną, `seed` = jej kolor w
+  atlasie; `skip` = haft w tym samym kolorze; strój z gotową maską: `mask` = kanał), `maps` (obejrzyj `--peek`), wydrukowany
+  średni kolor do `Data/OutfitDyes.cloth`, `pack` (FBX z kwadratem `dye_<id>` na strój), w Studio Import 3D i
+  `tools/studio/import_dyes.luau`. Gra: `Assets.BodyB.dye_<id>` (SurfaceAppearance, `TintMask`), `Util/BodyB.dye`,
+  kolor z `Logic/OutfitDye.tint`. Bez mapy strój nie przyjmuje barwnika (`BodyB.takesDye`), nic nie trzeba wyłączać.
+  Okno: `BodyB.takesDye(CharacterLook.bodyBOf(strój, klasa))` = czy strój przyjmuje barwniki, `OutfitDye.same(bodyB,
+  dye.main)` = barwa prawie taka jak tkanina stroju.
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
   spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele
