@@ -58,8 +58,9 @@ export type Services = {
 	resolve: (monster: any, ability: any, area: CFrame, opts: any?) -> (),
 	-- S134: an unbroken channel's blast on the clients (CombatService.MonsterBlow)
 	blow: (monster: any, ability: any, area: CFrame) -> (),
-	-- S134: a mark gone before its blast: its circle and glow stop on the clients (CombatService.MonsterTelegraphCancel)
-	cancelMark: (monster: any, ability: any, player: Player) -> (),
+	-- S134: a mark gone before its blast: its circle and glow stop on the clients (CombatService.MonsterTelegraphCancel);
+	-- without a player: a channel that ended early (broken, faded), its cast bar breaks
+	cancelMark: (monster: any, ability: any, player: Player?) -> (),
 	-- S159: a dodgeable hazard pattern (CombatService.MonsterHazard -> HazardService.Cast); nil = no hazards (the
 	-- attack falls back to its area)
 	hazard: ((monster: any, patternId: string, opts: any) -> number?)?,
@@ -583,13 +584,22 @@ local function cancelMark(self: Boss, mark: Mark)
 	self.services.cancelMark(self.monster, mark.ability, mark.player)
 end
 
+-- bossy.walka: the channel ends before its time (broken, faded): the clients' cast bar over the boss breaks with it.
+local function endChannel(self: Boss)
+	local channel = self.channel
+	if channel then
+		self.channel = nil
+		self.services.cancelMark(self.monster, channel.ability, nil)
+	end
+end
+
 -- S134: drops every mark in flight and the channel (the boss died, won or removed: no blast, no spell).
 function Boss.ClearMechanics(self: Boss)
 	for _, mark in self.marks do
 		cancelMark(self, mark)
 	end
 	self.marks = {}
-	self.channel = nil
+	endChannel(self)
 	-- lochy-R01: the lingering ground and the falter go with them
 	for _, linger in self.lingers do
 		dropLinger(linger)
@@ -648,9 +658,9 @@ local function stepMechanics(self: Boss, now: number)
 		local spec = channel.attack.channel :: Bosses.ChannelSpec
 		if #self.shielded > 0 then
 			-- a shield wave began in the spell: it fizzles
-			self.channel = nil
+			endChannel(self)
 		elseif BossMechanics.channelBroken(channel.startHp, monster.hp, self.channelHp, spec.breakPct) then
-			self.channel = nil
+			endChannel(self)
 			self.broken += 1
 			-- lochy-R01 (ChannelSpec.finale): broken in the finale's phase = a longer stagger with more damage taken
 			local finale = spec.finale

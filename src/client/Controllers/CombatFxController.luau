@@ -2034,6 +2034,15 @@ local function cancelMark(event: { [string]: any })
 	if follow then
 		markUnglow(follow)
 	end
+	-- bossy.walka: a channel broken or faded before its time: its bar over the boss breaks instead of filling on
+	local caster = if type(event.f) ~= "string" then findModel(event.e) else nil
+	local _, bossId = attackInfo(event, caster)
+	local boss = if bossId then Bosses.get(bossId) else nil
+	for _, attack in if boss then boss.attacks else {} do
+		if caster and attack.id == event.a and attack.mechanic == "channel" then
+			BossCastBar.interrupt(caster)
+		end
+	end
 end
 
 -- S134: an unbroken channel lands on everyone ("blow", no ground telegraph): the attack's effect and shake at the
