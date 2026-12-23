@@ -51,7 +51,7 @@ local flats: { Types.Flat } = {
 	{ x = -736, z = 742, r = 106, blend = 14, y = -7.8, layout = "open" },
 	-- prepared: rotting_grove
 	-- 2026-12-23 (prepared): the rotting grove, in the open world only (rotting_grove)
-	{ x = 205, z = 622, r = 66, blend = 14, y = 7.8, layout = "open" },
+	{ x = 205, z = 622, r = 102, blend = 14, y = 7.8, layout = "open" },
 	{ x = -690, z = -36, r = 9, blend = 12 }, -- the scout
 	site("duskGate", 13, 16),
 	site("ravagedCamp", 18, 16),

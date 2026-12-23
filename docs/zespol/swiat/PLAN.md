@@ -390,7 +390,7 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   grupa nietoperzy stoi w niecce. Źródło Czarnego Strumienia przesunięte na (672, -200), nowa odnoga drogi od traktu
   (696, 0) do łuku bramy. Półka na wschodniej ścianie wchodzi rampami 9 / 18 / 27 na punkt widokowy.
   2026-12-23: powiększone 1,1 raza i przesunięte na (738, -146); w głębi niecki stoi kryjówka Elity II „Szubieniczne
-  Wzgórze” (Krwawy Nietoperz, przedtem przy (564, 50)), źródło strumienia od (658, -222).
+  Wzgórze” (Krwawy Pan Nocy, przedtem przy (564, 50)), źródło strumienia od (658, -222).
 <!-- (end klify-nietoperzy) -->
 
 <!-- prepared: gawra-czarnych -->
@@ -407,6 +407,8 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
   placu tylko w otwartym świecie. Nie zastępuje żadnej budowli; nory ghuli (też `GhoulBurrow_3`, cel zadania) i kratery
   zostają. Nowa wąska ścieżka (22, 488) → (60, 470) → (150, 500) → (188, 558) omija krater. Ziemne rampy na półki, dalej
   huby co ok. 3 studa zwykłym skokiem na wielki pniak i na drzewo po prawej. Staw żywicy tylko do oglądania.
+  2026-12-23: powiększony 1,35 raza; przed wielkim pniakiem stoi kryjówka Elity II „Krąg Wisielców” (Serce Zgnilizny,
+  przedtem przy (258, 228)).
 <!-- (end zgnily-gaj) -->
 
 <!-- prepared: gniazda-skorpionow -->

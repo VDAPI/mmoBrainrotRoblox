@@ -1599,6 +1599,9 @@ table.insert(PLACEMENTS, {
 GEO.world_rotting_grove_01 = require("@self/Models/world_rotting_grove_01") :: any
 table.insert(PLACEMENTS, {
 	id = "rotting_grove",
+	-- 2026-12-23 (owner: no room in the places): enlarged: the grove's plaza by the arches, the Elite II's circle before
+	-- the great stump (Data/Areas/duskwood lairs)
+	scale = 1.35,
 	model = "world_rotting_grove_01",
 	map = "duskwood",
 	role = "camp",
@@ -1613,9 +1616,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "duskwood_heart",
 		kind = "rotEnt",
-		plaza = { { 0, -19, 14 } },
+		plaza = { { 0, -25, 18.4 } },
 		gate = { 0, -46 },
 		door = { 0, -66 },
+		elite = { x = 1, y = 8.6, r = 14.4, variant = "elite2" },
 	},
 })
 -- (end zgnily-gaj)

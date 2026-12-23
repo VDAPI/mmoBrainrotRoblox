@@ -301,7 +301,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_heart",
-		objectives = { { type = "kill", n = 9, monster = "ghoul", area = "duskwood_heart" } },
+		objectives = { { type = "kill", n = 11, monster = "ghoul", area = "duskwood_heart" } },
 		reward = { exp = 11513, gold = 124, marks = 4 },
 	},
 	{
@@ -319,7 +319,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_heart",
-		objectives = { { type = "kill", n = 24, monster = "rotEnt", area = "duskwood_heart" } },
+		objectives = { { type = "kill", n = 21, monster = "rotEnt", area = "duskwood_heart" } },
 		reward = { exp = 13249, gold = 132, marks = 4 },
 	},
 	{
@@ -351,7 +351,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_heart",
-		objectives = { { type = "kill", n = 9, monster = "ghoul", area = "duskwood_heart" } },
+		objectives = { { type = "kill", n = 12, monster = "ghoul", area = "duskwood_heart" } },
 		reward = { exp = 16068, gold = 144, marks = 5 },
 	},
 	{
