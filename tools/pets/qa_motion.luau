@@ -3,7 +3,7 @@
 -- (tools/anim/rigs/<model>.json) through a scenario and prints, for each sample time, every bone's world turn (model
 -- axes) and joint (model frame) as JSON, for tools/pets/qa_render.py to pose the GLB in Blender and render it.
 --   lune run tools/pets/qa_motion.luau <model> <scenario> <t1,t2,...> [> out.json]
--- scenarios: stand (still 0), sit (still 30), walk (2.5 studs/s), trot (6), run (16), fly (still, hovering), flyfast
+-- scenarios: stand (still 0), sit (still 30), walk (2.5 studs/s), jog (3.3: a big quad's trot), trot (6), run (16), fly (still, hovering), flyfast
 -- (8 studs/s), hop (6 studs/s)
 
 local process = require("@lune/process")
@@ -22,7 +22,7 @@ for _, part in string.split(process.args[3] or "1", ",") do
 	table.insert(times, (assert(tonumber(part), part)))
 end
 
-local SPEED = { stand = 0, sit = 0, walk = 2.5, trot = 6, run = 16, fly = 0, flyfast = 8, hop = 6 }
+local SPEED = { stand = 0, sit = 0, walk = 2.5, jog = 3.3, trot = 6, run = 16, fly = 0, flyfast = 8, hop = 6 }
 local dump = QuadRigFk.load(model)
 local inst = assert(PetMotion.new(dump.bones, model, 7), "no motion for " .. model)
 

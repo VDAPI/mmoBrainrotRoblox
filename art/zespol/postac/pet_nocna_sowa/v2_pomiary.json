@@ -1,0 +1,55 @@
+{
+ "trojkaty": 6876,
+ "limit_trojkatow": 7000,
+ "czesci": {
+  "cialo": 1700,
+  "oczy": 126,
+  "powieki": 160,
+  "piora": 4384,
+  "skora": 128,
+  "metal": 228,
+  "papier": 38,
+  "szpony": 112
+ },
+ "pior": 300,
+ "wymiary_studs_w_grze_szer_wys_dl": [
+  3.15,
+  1.76,
+  0.88
+ ],
+ "skala_w_grze": 1.5,
+ "kosci": 20,
+ "glb_KB": 2674,
+ "atlas": 1024,
+ "pozy": {
+  "spoczynek": {
+   "klatek": 1,
+   "najnizszy_punkt": 0.002,
+   "piora_skrzydla_w_ciele": "11/1063, najglebiej 0.047",
+   "piora_ciala_w_ciele": "0/959, najglebiej 0.000",
+   "osprzet_w_ciele": "0/270, najglebiej 0.000"
+  },
+  "lot_fly": {
+   "klatek": 12,
+   "najnizszy_punkt": -0.057,
+   "piora_skrzydla_w_ciele": "13/1063, najglebiej 0.055",
+   "piora_ciala_w_ciele": "25/959, najglebiej 0.039",
+   "osprzet_w_ciele": "0/270, najglebiej 0.000"
+  },
+  "lot_flyfast": {
+   "klatek": 12,
+   "najnizszy_punkt": 0.139,
+   "piora_skrzydla_w_ciele": "9/1063, najglebiej 0.036",
+   "piora_ciala_w_ciele": "22/959, najglebiej 0.063",
+   "osprzet_w_ciele": "0/270, najglebiej 0.000"
+  },
+  "siad": {
+   "klatek": 1,
+   "najnizszy_punkt": 0.002,
+   "piora_skrzydla_w_ciele": "0/1063, najglebiej 0.000",
+   "piora_ciala_w_ciele": "6/959, najglebiej 0.031",
+   "osprzet_w_ciele": "0/270, najglebiej 0.000",
+   "piora_ciala_przez_skrzydlo": "17/448"
+  }
+ }
+}

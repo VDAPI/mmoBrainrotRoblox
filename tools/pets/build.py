@@ -21,8 +21,8 @@ def main():
     a = ap.parse_args()
     for name in a.pets:
         mod = importlib.import_module(f'spec_{name}')
-        spec = getattr(mod, 'SPEC', mod)
-        creature.build(spec, a.out, size=a.size, preview=not a.no_preview, quick=a.quick)
+        for spec in getattr(mod, 'SPECS', [getattr(mod, 'SPEC', mod)]):  # SPECS: one species, several pets (wolf)
+            creature.build(spec, a.out, size=a.size, preview=not a.no_preview, quick=a.quick)
 
 
 if __name__ == '__main__':

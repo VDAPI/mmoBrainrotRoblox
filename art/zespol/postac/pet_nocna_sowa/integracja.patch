@@ -1,0 +1,55 @@
+diff --git a/src/shared/Data/PetModels.luau b/src/shared/Data/PetModels.luau
+index 6fb27a763..d02b0359a 100644
+--- a/src/shared/Data/PetModels.luau
++++ b/src/shared/Data/PetModels.luau
+@@ -23,12 +23,13 @@ PetModels.MODEL = table.freeze({
+ 	pet_s1_icewolf = "pet_hound",
+ 	pet_s2_wolfpup = "pet_hound",
+ 	pet_s2_duskwolf = "pet_hound",
+-	pet_s2_nightowl = "pet_owl",
++	pet_s2_nightowl = "pet_nightowl",
+ } :: { [string]: string })
+ 
+ -- A model name -> the model used while it is not in Assets.Pets.
+ PetModels.FALLBACK = table.freeze({
+ 	pet_snowfox = "pet_fox",
++	pet_nightowl = "pet_owl",
+ } :: { [string]: string })
+ 
+ -- Colours no look sets (look colours win when the look has the key).
+diff --git a/src/shared/Data/PetRigs.luau b/src/shared/Data/PetRigs.luau
+index 9272f2c9c..7918fc08e 100644
+--- a/src/shared/Data/PetRigs.luau
++++ b/src/shared/Data/PetRigs.luau
+@@ -173,6 +173,8 @@ local RIGS: { [string]: Rig } = {
+ 		blink = QUAD_BLINK,
+ 	},
+ 	pet_owl = { kind = "owl", scale = 1.5, lids = lids(0.99, 0.139), blink = QUAD_BLINK },
++	-- postac.pet_nocna_sowa 2026-12-23: the season pass's night owl (its lids rest a little closed)
++	pet_nightowl = { kind = "owl", scale = 1.5, lids = lids(0.981, 0.196), blink = rad(104) },
+ 	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+ 	pet_frog = {
+ 		kind = "frog",
+diff --git a/tests/petrigs.spec.luau b/tests/petrigs.spec.luau
+index 8a444c630..45b0f748e 100644
+--- a/tests/petrigs.spec.luau
++++ b/tests/petrigs.spec.luau
+@@ -307,6 +307,7 @@ T.describe("Pets: their size in the game", function()
+ 			pet_snowfox = 1.5,
+ 			pet_hound = 1.5,
+ 			pet_owl = 1.5,
++			pet_nightowl = 1.5,
+ 			pet_wisp = 1.5,
+ 			pet_cat = 1.4,
+ 			pet_dragon = 1.75,
+@@ -388,8 +389,8 @@ T.describe("Pets: what the motions do", function()
+ 		end
+ 	end)
+ 
+-	T.it("the owl and the dragon beat their wings up and down", function()
+-		for model, wing in { pet_owl = "Wing2R", pet_dragon = "WingA2R" } do
++	T.it("the owls and the dragon beat their wings up and down", function()
++		for model, wing in { pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R" } do
+ 			local rig = rigOf(model)
+ 			local m = makeMotion(model, 4)
+ 			local hi, lo = -math.huge, math.huge
