@@ -97,7 +97,7 @@ local T: { [string]: Tunnel } = {
 		way = "stara_sztolnia",
 		enter = 6,
 		leave = 12,
-		floor = { 16, 15, 14, 13, 13, 12, 12 },
+		floor = { 16, 15, 13, 13, 13, 12, 12 },
 		w = 20,
 		h = 18,
 		theme = "mine",
@@ -106,7 +106,20 @@ local T: { [string]: Tunnel } = {
 		path = "Ground",
 		look = "ashen_mine",
 		lanternStep = 24,
-		halls = { { at = 9, r = 24, h = 24 } },
+		halls = {
+			{
+				at = 9,
+				r = 42,
+				h = 42,
+				model = "world_old_adit_01",
+				-- the winding wheel's glowing shaft (the model's front, Blender -Y, is the world's +Z here)
+				shafts = {
+					{ x = -26.75, z = 0, hx = 10.25, hz = 17, depth = 22 },
+					{ x = -23.75, z = -3, hx = 7.25, hz = 25, depth = 22 },
+					{ x = -25.5, z = 25, hx = 5.5, hz = 3, depth = 22 },
+				},
+			},
+		},
 		niches = {
 			{ s = 42, side = 1, len = 14, w = 9, h = 14, fallen = true },
 			{ s = 205, side = -1, len = 14, w = 9, h = 14, fallen = true },
@@ -121,8 +134,8 @@ local T: { [string]: Tunnel } = {
 			{ s = 300, side = 2, kinds = { "wasteHyena" }, elite = true, radius = 4, map = "ashen" },
 		},
 		traps = {
-			{ s = 100, side = 0, r = 7, kind = "rockfall" },
-			{ s = 190, side = 0, r = 7, kind = "rockfall" },
+			{ s = 88, side = 0, r = 7, kind = "rockfall" },
+			{ s = 202, side = 0, r = 7, kind = "rockfall" },
 			{ s = 280, side = 0, r = 7, kind = "rockfall" },
 		},
 		sign = 1,

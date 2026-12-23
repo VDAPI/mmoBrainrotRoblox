@@ -4313,6 +4313,197 @@ PREPARED['world_smuggler_den_01'] = {
 # (end kryjowka-przemytnikow)
 
 # prepared: stara-sztolnia
+def adit_collision(objs, spec):
+    """The old adit's winch hall (its build_v02.py: shaft, lift, big_wheel, tracks, platform, gallery, crusher, hut,
+    frames, story, cavein): the incline up to the high platform behind its invisible rails, the siding, the gallery, the
+    broken bridge and its stub, the wall round the glowing shaft with the ladder out of it, the wheel, the lift tower,
+    the props, the hut, the crusher, the carts and the rock."""
+    out = []
+    high, mid, low = 28.0, 22.0, 11.3
+    r0, half = 34.0, 2.8
+
+    def pol(deg, r):
+        a = math.radians(deg)
+        return (round(r * math.cos(a), 2), round(r * math.sin(a), 2))
+
+    def inward(deg, r):  # the art's `place(pol(deg, r), rz=face_in(deg))`: local -y to the hall's middle
+        x, y = pol(deg, r)
+        return (x, y, math.radians(deg - 90.0))
+
+    def inc_z(deg):
+        if deg <= 36:
+            return 0.35 + 14.15 * max(0.0, (deg + 66.0) / 102.0)
+        return min(high, 14.5 + (high - 14.5) * (deg - 36.0) / 76.0)
+
+    # the incline, its rails (open at the siding, the hut's ladder and the gallery's ladder)
+    n = 36
+    for k in range(n):
+        d0, d1 = -66.0 + 178.0 * k / n, -66.0 + 178.0 * (k + 1) / n
+        za, zb = inc_z(d0), inc_z(d1)
+        a, b = pol(d0 - 0.4, r0), pol(d1 + 0.4, r0)
+        dz = (zb - za) * 0.08
+        out.append(ramp_between(a, b, half, za - dz, zb + dz, -0.5 if za < 4.5 else round(za - 1.1, 2)))
+        m = (d0 + d1) / 2
+        for r, open_ in ((r0 - half - 0.2, m < -44 or 6.0 < m < 24.0), (r0 + half + 0.2, m < -44 or 17.0 < m < 23.0)):
+            if not open_ and m < 108.0:
+                out.append(seg_box(pol(d0, r), pol(d1, r), 0.15, (round(za - 1.0, 2), round(zb + 4.0, 2))))
+    out.append(ramp_between(pol(-68.2, r0), pol(-65.5, r0), half, 0.0, 0.42, -0.5))
+    for a in (-42, -26, -10, 6, 22, 36, 48, 75, 111.5):
+        for s in (-1, 1):
+            z = inc_z(a)
+            if z > 4.0:
+                out.append(cyl(pol(a, r0 + s * 2.4), 0.6, (-0.3, round(z - 1.2, 1))))
+    # the siding to the crusher, railed on the hall's side
+    side = [pol(13.5, 32.0), (29.0, 10.6), (27.0, 13.2)]
+    for a, b in zip(side[:-1], side[1:]):
+        out.append(seg_box(a, b, 2.5, (low - 1.0, low)))
+    out.append(seg_box((30.8, 3.9), (28.7, 6.4), 0.15, (9.6, 15.0)))
+    out.append(seg_box((28.7, 6.4), (27.0, 9.0), 0.15, (10.3, 15.0)))
+    out.append(seg_box((27.0, 9.0), (23.6, 13.4), 0.15, (10.3, 15.0)))
+    out.append(seg_box((23.6, 13.4), (27.6, 16.4), 0.4, (10.3, 15.0)))
+    # the gallery along the east wall, the bridge out over the hall as far as its break, the stub over the way
+    n = 8
+    for k in range(n):
+        a = -10.0 + 42.0 * (k + 0.5) / n
+        w = 42.0 * math.tan(math.radians(21.0 / n)) + 0.05
+        out.append(frame_box((0.0, 0.0, math.radians(a)), (36.9, 42.0), (-w, w), (mid - 0.5, mid)))
+        if a < 16.0:
+            out.append(frame_box((0.0, 0.0, math.radians(a)), (36.8, 37.0), (-w, w), (mid, mid + 4.0)))
+    out.append(frame_box((0.0, 0.0, math.radians(-10.2)), (36.9, 42.0), (-0.3, 0.0), (mid, mid + 4.0)))
+    out.append(box((5.4, 34.6), (17.2, 22.8), (mid - 0.8, mid)))
+    out.append(box((5.4, 31.6), (16.9, 17.2), (mid - 0.8, mid + 4.0)))
+    out.append(box((5.4, 31.6), (22.8, 23.1), (mid - 0.8, mid + 4.0)))
+    out.append(box((-15.9, -7.6), (17.2, 22.8), (mid - 0.8, mid)))
+    out.append(box((-16.1, -7.6), (16.9, 17.2), (mid - 0.8, mid + 4.0)))
+    out.append(box((-16.1, -7.6), (22.8, 23.1), (mid - 0.8, mid + 4.0)))
+    out.append(box((-16.2, -15.9), (16.9, 23.1), (mid - 0.8, mid + 4.0)))
+    for x in (11.2, -12.4):
+        for s in (-1, 1):
+            out.append(cyl((x, round(20.0 + s * 2.6, 2)), 0.6, (-0.3, 20.6)))
+    # the high platform: a U round the lift tower, walled on every side but the incline's and the ladder's
+    for x, y in (((-15.9, -9.6), (21.6, 33.6)), ((-24.4, -15.9), (29.6, 33.6)), ((-31.0, -24.1), (20.0, 29.6))):
+        out.append(box(x, y, (high - 1.0, high)))
+    out.append(box((-26.2, -23.6), (28.6, 31.4), (high - 1.0, high)))  # where the two arms meet by the tower's corner
+    top = (high - 1.0, high + 4.0)
+    for x, y in (((-16.2, -15.9), (21.4, 29.9)), ((-22.8, -15.9), (29.4, 29.7)), ((-24.3, -24.0), (19.8, 28.0)),
+                 ((-31.2, -24.0), (19.8, 20.1)), ((-31.3, -31.0), (19.8, 29.8)), ((-31.2, -26.2), (29.5, 29.8)),
+                 ((-24.6, -24.3), (31.4, 33.8)), ((-24.6, -11.0), (33.6, 33.9)), ((-9.6, -9.3), (21.4, 28.4)),
+                 ((-16.0, -13.6), (21.4, 21.7)), ((-10.8, -9.4), (21.4, 21.7))):
+        out.append(box(x, y, top))
+    for x, y in ((-11.9, 25.6), (-12.9, 33.0)):
+        out.append(cyl((x, y), 1.0, (-0.3, 26.9)))
+    out += [cyl((-29.6, 27.6), 1.1, (high, high + 2.9)), box((-29.5, -27.3), (24.3, 26.5), (high, high + 2.2)),
+            box((-22.4, -16.8), (29.8, 33.2), (high, high + 3.9))]
+    # the ladders: the incline to the gallery, the stub to the platform, the incline to the hut
+    hut = inward(-32.0, 33.8)
+    out.append(ladder_truss((0.0, 0.0, math.radians(20.0)), 36.5, 0.0, 12.3, mid))
+    out.append(ladder_truss((0.0, 0.0, 0.0), -12.2, 20.7, mid, high))
+    out.append(ladder_truss(hut, -7.6, 1.7, 6.8, 14.0))
+    # the shaft: its wall, 6 high, on every edge; the ladder out of the glow by the torn bay, level with the wall's top
+    for x, y in (((-16.6, -16.0), (-22.4, 28.6)), ((-20.1, -16.0), (-22.6, -22.0)), ((-20.1, -19.5), (-28.6, -22.0)),
+                 ((-31.6, -19.5), (-28.6, -28.0)), ((-31.6, -16.0), (28.0, 28.6)), ((-31.6, -31.0), (-28.6, -16.9)),
+                 ((-31.6, -31.0), (16.9, 28.6)), ((-37.6, -31.0), (-17.5, -16.9)), ((-37.6, -31.0), (16.9, 17.5)),
+                 ((-37.6, -37.0), (-17.5, 17.5))):
+        out.append(box(x, y, (-1.0, 6.0)))
+    out.append(ladder_truss((0.0, 0.0, 0.0), -17.6, 12.0, -22.0, 6.0))
+    # the wheel in it, its axle, the lift's drum, the bearing on the edge
+    for z0, z1, w in ((-17.0, -13.0, 11.0), (-13.0, -7.0, 17.5), (-7.0, 1.0, 22.5), (1.0, 15.0, 25.0), (15.0, 23.0, 22.5),
+                      (23.0, 29.0, 17.5), (29.0, 33.0, 11.0)):
+        out.append(box((-29.5, -24.5), (-w, w), (z0, z1)))
+    out += [box((-40.0, -29.5), (-1.2, 1.2), (6.8, 9.2)), box((-24.5, -15.6), (-2.2, 2.2), (5.8, 10.2)),
+            box((-15.9, -14.5), (-4.6, 4.6), (-0.3, 4.0)), box((-15.9, -14.5), (-2.6, 2.6), (4.0, 9.8)),
+            box((-42.0, -38.2), (-3.6, 3.6), (-0.3, 6.6))]
+    # the lift tower's posts and its stuck cage
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append(box((round(-20.0 + sx * 2.9 - 0.5, 2), round(-20.0 + sx * 2.9 + 0.5, 2)),
+                           (round(25.0 + sy * 3.5 - 0.5, 2), round(25.0 + sy * 3.5 + 0.5, 2)), (-14.0, 35.6)))
+    out.append(box((-22.3, -17.7), (22.2, 27.8), (12.9, 19.2)))
+    # the hut (its door shut) on its stilts, the landing with its rails
+    out.append(frame_box(hut, (-6.6, 3.8), (-3.4, 3.4), (13.5, 14.0)))
+    out.append(frame_box(hut, (-3.8, 3.8), (-3.4, 3.4), (14.0, 20.5)))
+    for s in (-1, 1):
+        out.append(frame_box(hut, (-6.6, -3.8), tuple(sorted((s * 3.1, s * 3.4))), (14.0, 17.0)))
+        for sx in (-1, 1):
+            p = frame_pt(hut, sx * 3.2, s * 3.0)
+            out.append(cyl((round(p[0], 2), round(p[1], 2)), 0.5, (-0.3, 13.4)))
+    out.append(frame_box(hut, (-6.6, -6.3), (-3.4, 0.4), (14.0, 17.0)))
+    # the crusher with its ore, the carts
+    mill = inward(38.0, 28.6)
+    out.append(frame_box(mill, (-3.6, 3.9), (-3.0, 3.0), (-0.3, 9.4)))
+    p = frame_pt(mill, 0.4, -4.1)
+    out.append(cyl((round(p[0], 2), round(p[1], 2)), 1.5, (-0.3, 1.2)))
+    for x, y, rz, z in ((13.6, -24.6, 0.75, (-0.2, 3.9)), (19.0, -19.6, 0.6, (-0.2, 3.4)), (23.4, -14.0, 1.25, (-0.2, 4.0)),
+                        (17.6, 11.8, -0.75, (-0.2, 3.9)), (14.6, 20.0, 0.0, (mid, mid + 3.9)), (7.0, 20.0, 0.0, (mid, mid + 3.9))):
+        out.append(frame_box((x, y, rz), (-2.8, 2.8), (-1.7, 1.7), z))
+    out.append(box((1.3, 4.2), (18.6, 21.8), (11.0, 19.0)))
+    # the great props, the portals' posts, the boarded-up tunnel
+    for a in (-46, -17, 36.5, 118, 145, 168, 192, 215, 236):
+        out.append(cyl(pol(a, 40.7), 1.2, (-0.3, 36.0)))
+    for a in (math.degrees(math.atan2(-41.7, -5.0)), math.degrees(math.atan2(41.9, -2.8))):
+        f = inward(a, 39.6)
+        for s in (-1, 1):
+            p = frame_pt(f, s * 10.3, 0.0)
+            out.append(cyl((round(p[0], 2), round(p[1], 2)), 1.2, (-0.3, 17.0)))
+    out.append(frame_box(inward(119.0, 40.6), (-3.8, 3.8), (-0.6, 1.0), (-0.3, 8.5)))
+    # the bench with the helmets, the tally slab, the stores under the incline
+    out.append(box((-16.1, -14.3), (-35.8, -26.3), (-0.2, 2.9)))
+    out.append(frame_box((-19.0, -34.8, math.radians(40.0)), (-2.8, 2.8), (-0.4, 1.6), (-0.3, 7.0)))
+    for a, r, s, h in ((22, 38.0, 1.3, 4.6), (24.5, 35.8, 1.1, 2.2), (-24, 28.6, 1.2, 2.4)):
+        x, y = pol(a, r)
+        out.append(box((round(x - s, 2), round(x + s, 2)), (round(y - s, 2), round(y + s, 2)), (-0.2, h)))
+    for a, r in ((9, 28.0), (12, 27.0)):
+        out.append(cyl(pol(a, r), 1.15, (-0.2, 2.9)))
+    # the cave-in, the crystal wall's front rank and feet, the warm rock by the Ashen portal
+    for x, y, z0, z1, r in ((-27.0, -30.8, -1.0, 5.4, 4.0), (-31.0, -26.0, -3.0, 4.4, 3.2), (-23.4, -33.4, -0.5, 5.0, 2.9),
+                            (-28.4, -28.8, 4.0, 9.7, 3.0), (-25.2, -32.2, 5.0, 10.2, 2.3), (-31.8, -25.0, 4.0, 8.9, 2.2),
+                            (-28.6, -29.6, 9.0, 14.2, 2.1), (-26.6, -25.6, -2.5, 2.2, 2.6), (-20.4, -30.6, -0.5, 1.9, 1.7)):
+        out.append(cyl((x, y), r, (z0, z1)))
+    for x, y, r, h in ((15.6, 26.0, 2.2, 10.0), (12.8, 27.8, 1.8, 7.5), (18.4, 24.6, 1.8, 8.0), (14.4, 24.0, 1.4, 5.0),
+                       (17.2, 23.2, 1.2, 4.0), (11.4, 29.0, 1.4, 4.5)):
+        out.append(cyl((x, y), r, (-0.3, h)))
+    for a, r in ((52, 31.0), (57, 29.6), (63, 30.4), (69, 31.0)):
+        out.append(cyl(pol(a, r), 2.1, (-0.4, 1.5)))
+    for a in (49, 53, 58, 62, 67, 72):
+        out.append(cyl(pol(a, 39.6), 1.9, (-0.3, 6.0)))
+    for a in (79, 109):
+        out.append(cyl(pol(a, 41.0), 2.2, (-0.5, 5.0)))
+    for a in (-52, -30, -4, 9, 34, 124, 140, 152, 164, 194, 206, 220):
+        out.append(cyl(pol(a, 41.2), 1.8, (-0.4, 1.9)))
+    return out
+
+
+# Szepczące Łąki -> Spalone Pustkowia, the winch hall half-way through Stara Sztolnia (Data/Terrain/Tunnels: r 42, 42 high,
+# the shaft cut only while the model stands): the winding wheel 50 across in its glowing shaft, the lift tower, the
+# track up round the east wall over the Ashen portal to the platform at 28, the gallery and the broken bridge at 22, the
+# crusher, the foreman's hut, the crystal wall and the cave-in. The origin is the hall's middle on its floor, -Y toward
+# the Meadows.
+PREPARED['world_old_adit_01'] = {
+    'art': 'stara-sztolnia/v02.glb', 'source': 'swiat.stara-sztolnia v02', 'prefix': 'sztolnia',
+    'art_build': 'stara-sztolnia/build_v02.py',
+    'drop': ['world_old_adit_01__ref'],
+    'mats': dict(R13_MATS, **{
+        'helm': 'Metal', 'helm2': 'Metal', 'kreda': 'SmoothPlastic', 'krysztal_m': 'Glass', 'krysztal2': 'Glass',
+        'lancuch': 'Metal', 'potok': 'Glass', 'skala_c2': 'Rock', 'swit': 'Neon', 'szyb': 'Slate', 'szyna': 'Metal',
+        'zar2': 'Neon'}),
+    'transparent': {'sztolnia_potok': 0.25, 'sztolnia_woda': 0.2},
+    'shadowless': ['sztolnia_lina', 'sztolnia_mech', 'sztolnia_mech2', 'sztolnia_paproc', 'sztolnia_paproc2',
+                   'sztolnia_potok', 'sztolnia_woda', 'sztolnia_kreda', 'sztolnia_ogien', 'sztolnia_okno', 'sztolnia_zar',
+                   'sztolnia_zar2', 'sztolnia_swit', 'sztolnia_krysztal', 'sztolnia_grzyb'],
+    'lights': [light(p, rng, br, c, lamp=False) for p, rng, br, c in [
+        ((-21.0, -17.0, -3.0), 24, 1.4, '#FF5C1A'), ((-21.0, 17.0, -3.0), 24, 1.4, '#FF5C1A'),
+        ((-26.5, 0.0, -14.0), 28, 1.6, '#FF5C1A'),
+        ((5.2, -38.7, 9.1), 20, 1.3, '#FFA857'), ((-14.2, -36.4, 9.1), 20, 1.3, '#FFA857'),
+        ((-12.2, 37.1, 9.1), 20, 1.3, '#FFA857'), ((7.2, 38.4, 9.1), 20, 1.3, '#FFA857'),
+        ((19.3, 17.4, 9.0), 24, 1.0, '#4D8CFF'), ((6.3, 25.2, 8.0), 24, 1.0, '#4D8CFF'), ((13.0, 22.5, 20.0), 24, 1.0, '#4D8CFF'),
+        ((-16.0, -22.0, 4.8), 14, 1.1, '#FFA857'), ((-16.0, 17.6, 4.8), 14, 1.1, '#FFA857'),
+        ((-19.7, 23.9, 17.5), 16, 1.2, '#FFA857'), ((-30.7, 20.3, 32.4), 18, 1.2, '#FFA857'),
+        ((-9.9, 21.9, 32.4), 18, 1.2, '#FFA857'), ((11.5, 17.1, 26.1), 18, 1.2, '#FFA857'),
+        ((28.8, -11.7, 10.6), 18, 1.2, '#FFA857'), ((30.5, 5.9, 15.1), 18, 1.2, '#FFA857'),
+        ((22.4, 21.6, 20.0), 18, 1.2, '#FFA857'), ((18.0, 17.8, 6.9), 16, 1.1, '#FFA857'),
+        ((-15.2, -27.0, 3.2), 14, 1.1, '#FFA857'), ((-37.4, -7.9, 15.4), 20, 1.2, '#FFA857')]],
+    'collide_fn': adit_collision,
+}
 # (end stara-sztolnia)
 
 for _name, _spec in PREPARED.items():

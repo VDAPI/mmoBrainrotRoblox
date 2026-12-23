@@ -1302,6 +1302,23 @@ table.insert(PLACEMENTS, {
 -- (end kryjowka-przemytnikow)
 
 -- prepared: stara-sztolnia
+GEO.world_old_adit_01 = require("@self/Models/world_old_adit_01") :: any
+-- the winch hall half-way through Stara Sztolnia (PLAN §1): its origin the hall's middle on the floor, +Y to the Ashen
+-- mouth; its shaft is cut by the tunnel's own writer (Data/Terrain/Tunnels Hall.shafts), only while the model stands
+table.insert(PLACEMENTS, {
+	id = "old_adit",
+	model = "world_old_adit_01",
+	map = "meadows",
+	role = "hall",
+	prepared = true,
+	tunnel = "stara_sztolnia",
+	world = { x = 2478, z = -1010 },
+	rot = 180,
+	ground = { y = 13 },
+	pads = {},
+	persistent = false,
+	walk = 8,
+})
 -- (end stara-sztolnia)
 
 return table.freeze({

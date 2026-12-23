@@ -364,6 +364,11 @@ Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie �
 <!-- (koniec kryjowka-przemytnikow) -->
 
 <!-- przygotowane: stara-sztolnia -->
+- **Stara Sztolnia** (`stara-sztolnia` v02, `world_old_adit_01`, hala tunelu `stara_sztolnia`): koło wyciągowe 50 studów w żarzącym
+  się szybie, pochylnia na pomost +28, galeria i zerwany most +22, wieża windy, kryształowa ściana. Hala ma r 42 i 42
+  wysokości, dwie pułapki odsunięte (s 88 i 202), także bez modelu. Szyb (22 studia) wycina `TunnelWriter` tylko z
+  modelem (`Hall.shafts`); ma ścianę 6 wysokości i drabinę na zewnątrz. Zastępuje rekwizyty, szyny, wózek i kryształy
+  hali. Na zachodni balkon pomostu trzeba przeskoczyć stojący wózek. Koło się nie kręci (tak jest w projekcie).
 <!-- (koniec stara-sztolnia) -->
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
