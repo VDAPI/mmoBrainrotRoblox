@@ -2575,6 +2575,80 @@ def trapper_collision(objs, spec):
     return out
 
 
+def raise_pits(levels, seeds, climb):
+    """The levels {cell: z} with every pit filled: from the `seeds` (open ground) inwards, the lowest known way first, no
+    cell is left more than `climb` under the way that reached it, so whoever drops in jumps out again
+    (mesh_solids, pit_fill).
+    The first way to reach a cell counts: a lower one through a crack found later is too narrow to trust."""
+    out, heap = {}, [(levels[c], c) for c in seeds]
+    heapq.heapify(heap)
+    while heap:
+        h, c = heapq.heappop(heap)
+        if c in out:
+            continue
+        out[c] = h
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (c[0] + d[0], c[1] + d[1])
+            if q in levels and q not in out:
+                heapq.heappush(heap, (max(levels[q], h - climb), q))
+    return out
+
+
+def pit_fill(boxes, step, jump=5.0, level=None, head=5.0):
+    """Fills for the hollows of `boxes` a body could drop into and not jump out of (every way out higher than
+    `jump`; raise_pits). A body (2 studs wide) stands on the corners of the grid of `step`, over the highest of the four cells
+    round it; from the open ground at the grid's edge inwards, a hollow nobody leaves is raised until its lowest way
+    out is a jump, under a walked way (`level`) no higher than 0.3 under it. Once over the floors under the overhangs
+    at least `head` high (a cave open at its ends stays as it is), once over the tops; each time the single cells
+    too, slots a body just drops into."""
+    spans = {}
+    for b in boxes:
+        if b['kind'] != 'box' or b.get('yaw'):
+            continue
+        for i in range(math.ceil(b['x'][0] / step - 0.5), math.ceil(b['x'][1] / step - 0.5)):
+            for j in range(math.ceil(b['y'][0] / step - 0.5), math.ceil(b['y'][1] / step - 0.5)):
+                spans.setdefault((i, j), []).append(b['z'])
+    i0, i1 = min(i for i, _ in spans) - 2, max(i for i, _ in spans) + 2
+    j0, j1 = min(j for _, j in spans) - 2, max(j for _, j in spans) + 2
+    out, settled = [], {}
+    for wide, floors in ((1, True), (0, True), (1, False), (0, False)):
+        cells, foot = {}, {}
+        for i in range(i0, i1 + 1):
+            for j in range(j0, j1 + 1):
+                z, z0 = 0.0, 0.0
+                for lo, hi in sorted(spans.get((i, j), ())):
+                    if lo > z + head:
+                        if floors:
+                            break
+                        z0 = lo
+                    z = max(z, hi)
+                cells[(i, j)], foot[(i, j)] = z, z0
+
+        def around(c):
+            return [(c[0] - a, c[1] - b) for a in range(wide + 1) for b in range(wide + 1)]
+        spots = {(i, j): max(cells[c] for c in around((i, j))) for i in range(i0 + 1, i1 + 1) for j in range(j0 + 1, j1 + 1)}
+        seeds = [c for c, z in spots.items() if c[0] in (i0 + 1, i1) or c[1] in (j0 + 1, j1) or settled.get((wide, c)) == z]
+        raised, fills = raise_pits(spots, seeds, jump), {}
+        for c, z in raised.items():
+            for q in around(c) if z > spots[c] else ():
+                at = level((q[0] + 0.5) * step, (q[1] + 0.5) * step) if level else None
+                zq = z if at is None else min(z, at - 0.3)
+                if zq > max(cells[q], fills.get(q, (0.0, 0.0))[1]):
+                    fills[q] = (round(foot[q], 1), round(zq, 1))
+        spots = raised
+        settled.update({(wide, c): z for c, z in spots.items()})
+        for c, z in fills.items():
+            spans.setdefault(c, []).append(z)
+        while fills:
+            (i, j) = min(fills)
+            (z0, z), n = fills.pop((i, j)), 1
+            while (i, j + n) in fills and fills[(i, j + n)][0] == z0 and abs(fills[(i, j + n)][1] - z) < 1.0:
+                z = max(z, fills.pop((i, j + n))[1])
+                n += 1
+            out.append(box((round(i * step, 2), round((i + 1) * step, 2)), (round(j * step, 2), round((j + n) * step, 2)), (z0, z)))
+    return out
+
+
 WYVERN_RAMP = [(40.0, -25.0, 0.0), (18.0, -18.5, 3.8), (-6.0, -16.0, 7.4), (-25.0, -12.0, 10.4), (-33.0, -2.0, 12.8),
                (-33.0, 9.0, 15.2), (-23.0, 14.0, 16.0)]
 
@@ -2594,6 +2668,10 @@ def wyvern_collision(objs, spec):
     out += ray_columns(objs, {'names': rock + ['wywerny_rampa'], 'step': 3.0, 'tol': 0.5, 'zmin': 1.2,
                               'bank': ramp_bank(WYVERN_RAMP, 6.0)})
     out.append(box((-30.5, -27.0), (30.8, 34.0), (0, 4)))  # the crack behind the plateau: too deep to climb out of
+    # 2026-12-23: the two hollows between the columns a body falls into and cannot jump out of (tools/world_audit.luau
+    # `pit=`); nobody gets to the other ones pit_fill finds
+    out += [b for b in pit_fill(out, 3.0) if any(b['x'][0] < x < b['x'][1] and b['y'][0] < y < b['y'][1]
+                                                 for x, y in ((-10.5, -7.5), (25.5, 4.5)))]
     return out
 
 
@@ -5372,24 +5450,6 @@ PREPARED['world_old_adit_01'] = {
 # (end stara-sztolnia)
 
 
-def raise_pits(levels, seeds, climb):
-    """The levels {cell: z} with every pit filled: from the `seeds` (open ground) inwards, the lowest known way first, no
-    cell is left more than `climb` under the way that reached it, so whoever drops in jumps out again (mesh_solids,
-    pit_fill). The first way to reach a cell counts: a lower one through a crack found later is too narrow to trust."""
-    out, heap = {}, [(levels[c], c) for c in seeds]
-    heapq.heapify(heap)
-    while heap:
-        h, c = heapq.heappop(heap)
-        if c in out:
-            continue
-        out[c] = h
-        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            q = (c[0] + d[0], c[1] + d[1])
-            if q in levels and q not in out:
-                heapq.heappush(heap, (max(levels[q], h - climb), q))
-    return out
-
-
 def solid_spans(tree, x, y, gap):
     """The solid stretches (bottom, top) of a mesh on the vertical line at (x, y), highest first: the faces met on the
     way down, a top opening and an underside closing it; a stretch nothing closes stands on the ground (bottom None);
@@ -6257,61 +6317,6 @@ def storey_boxes(objs, opts):
         boxes.append(box((round(i * step, 2), round((i + w) * step, 2)), (round(j * step, 2), round((j + d) * step, 2)),
                          (round(lo[1] if lo[1] else 0.0, 1), round(hi[0] if under else (hi[0] + hi[1]) / 2, 1))))
     return boxes
-
-
-def pit_fill(boxes, step, jump=5.0, level=None, head=5.0):
-    """Fills for the hollows of storey_boxes a body could drop into and not jump out of (every way out higher than
-    `jump`; raise_pits). A body (2 studs wide) stands on the corners of the grid of `step`, over the highest of the four cells
-    round it; from the open ground at the grid's edge inwards, a hollow nobody leaves is raised until its lowest way
-    out is a jump, under a walked way (`level`) no higher than 0.3 under it. Once over the floors under the overhangs
-    at least `head` high (a cave open at its ends stays as it is), once over the tops; each time the single cells
-    too, slots a body just drops into."""
-    spans = {}
-    for b in boxes:
-        if b['kind'] != 'box' or b.get('yaw'):
-            continue
-        for i in range(math.ceil(b['x'][0] / step - 0.5), math.ceil(b['x'][1] / step - 0.5)):
-            for j in range(math.ceil(b['y'][0] / step - 0.5), math.ceil(b['y'][1] / step - 0.5)):
-                spans.setdefault((i, j), []).append(b['z'])
-    i0, i1 = min(i for i, _ in spans) - 2, max(i for i, _ in spans) + 2
-    j0, j1 = min(j for _, j in spans) - 2, max(j for _, j in spans) + 2
-    out, settled = [], {}
-    for wide, floors in ((1, True), (0, True), (1, False), (0, False)):
-        cells, foot = {}, {}
-        for i in range(i0, i1 + 1):
-            for j in range(j0, j1 + 1):
-                z, z0 = 0.0, 0.0
-                for lo, hi in sorted(spans.get((i, j), ())):
-                    if lo > z + head:
-                        if floors:
-                            break
-                        z0 = lo
-                    z = max(z, hi)
-                cells[(i, j)], foot[(i, j)] = z, z0
-
-        def around(c):
-            return [(c[0] - a, c[1] - b) for a in range(wide + 1) for b in range(wide + 1)]
-        spots = {(i, j): max(cells[c] for c in around((i, j))) for i in range(i0 + 1, i1 + 1) for j in range(j0 + 1, j1 + 1)}
-        seeds = [c for c, z in spots.items() if c[0] in (i0 + 1, i1) or c[1] in (j0 + 1, j1) or settled.get((wide, c)) == z]
-        raised, fills = raise_pits(spots, seeds, jump), {}
-        for c, z in raised.items():
-            for q in around(c) if z > spots[c] else ():
-                at = level((q[0] + 0.5) * step, (q[1] + 0.5) * step) if level else None
-                zq = z if at is None else min(z, at - 0.3)
-                if zq > max(cells[q], fills.get(q, (0.0, 0.0))[1]):
-                    fills[q] = (round(foot[q], 1), round(zq, 1))
-        spots = raised
-        settled.update({(wide, c): z for c, z in spots.items()})
-        for c, z in fills.items():
-            spans.setdefault(c, []).append(z)
-        while fills:
-            (i, j) = min(fills)
-            (z0, z), n = fills.pop((i, j)), 1
-            while (i, j + n) in fills and fills[(i, j + n)][0] == z0 and abs(fills[(i, j + n)][1] - z) < 1.0:
-                z = max(z, fills.pop((i, j + n))[1])
-                n += 1
-            out.append(box((round(i * step, 2), round((i + 1) * step, 2)), (round(j * step, 2), round((j + n) * step, 2)), (z0, z)))
-    return out
 
 
 def thin_way(pts, half, thick=1.2, seg=6.0, landing=None):

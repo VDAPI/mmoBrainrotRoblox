@@ -15,6 +15,10 @@
 -- with the halls' pits and the hidden dock's pool, rock everywhere else, the tunnel's own dressing beside the model.
 -- `trace=<blender x>,<y>,<h>` prints how a jumping player gets to the floor nearest that point of the model.
 -- `at=` prints the column of the ground and the solids at a world point: the second, direct measurement.
+-- `pit=<world x>,<world z>` measures one place again without the grid of a stud: a body every eighth of a stud, its jump up and
+-- over in the air, for 7 studs round: is there a hollow it gets into and not out of, how large. Every STUCK is measured
+-- so: "gets away" is the coarse grid's mistake (terraces narrower than a body), TRAP a real one.
+-- `shift=0.5,0.5` lays the walk's grid between its usual points (a slot narrower than a stud shows on one of them).
 -- `deep` lists every cluster instead of the largest; `grid` draws the model in its own frame every 3 studs: the ground
 -- over the base, then the lowest floor a player walks to (`j`: jumps to, `.`: none). `dump` writes the ground and the
 -- walked floors of each model in its own frame every stud (json) for tools/world_audit_mesh.py, which compares them
@@ -50,12 +54,15 @@ local WorldWays = require("../src/shared/Data/WorldWays")
 
 local STEP, JUMP, CLIMB_OUT = 2.2, 6.5, 2.5
 local HEAD, RADIUS = 4.8, 0.9
+local BODIES = { RADIUS, 1 } -- a hollow is measured with both: the wider one wedges where the other squeezes out
 local MARGIN = 20
 local BUCKET = 8
 
 local mapId = process.args[1] or "meadows"
 local only: string? = nil
 local at: { number }? = nil
+local pit: { number }? = nil
+local shift = { 0, 0 }
 local deep, grid = false, false
 local dump: string? = nil
 local tunnelId: string? = nil
@@ -67,6 +74,14 @@ for _, arg in process.args do
 		at = { tonumber(x) :: number, tonumber(z) :: number }
 	end
 	tunnelId = string.match(arg, "^tunnel=(.+)$") or tunnelId
+	local px, pz = string.match(arg, "^pit=([%-%d%.]+),([%-%d%.]+)$")
+	if px and pz then
+		pit = { tonumber(px) :: number, tonumber(pz) :: number }
+	end
+	local sx, sz = string.match(arg, "^shift=([%d%.]+),([%d%.]+)$")
+	if sx and sz then
+		shift = { tonumber(sx) :: number, tonumber(sz) :: number }
+	end
 	deep = deep or arg == "deep"
 	local tx, ty, th = string.match(arg, "^trace=([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)$")
 	if tx and ty and th then
@@ -484,7 +499,7 @@ local function blocked(x: number, z: number, y: number, radius: number): Solid?
 end
 
 -- The floors a body can stand on at (x, z), lowest first.
-local function floors(x: number, z: number): { number }
+local function floors(x: number, z: number, radius: number?): { number }
 	local g = ground(x, z)
 	if tunnel and g > 300 then
 		return {} -- the rock round the tunnel
@@ -517,7 +532,7 @@ local function floors(x: number, z: number): { number }
 				break
 			end
 		end
-		if free and not blocked(x, z, y, RADIUS) then
+		if free and not blocked(x, z, y, radius or RADIUS) then
 			table.insert(out, y)
 		end
 	end
@@ -534,6 +549,170 @@ if at then
 		end
 	end
 	print(`stand at {table.concat(floors(x, z), ", ")}`)
+	process.exit(0)
+end
+
+-- The second, direct measurement of a hollow at the world point (x0, z0), without the walk's grid of a stud: a body of
+-- `radius` every eighth of a stud for REACH studs round, its jump up and over in the air. Which floors within 4 studs does it
+-- get onto and not away from: one line each
+-- (under LEAST sq: a point of the grid that only just touches the walls round it, a body slides on from there).
+local function hollows(x0: number, z0: number, radius: number, step: number?): { string }
+	local lines: { string } = {}
+	if not step and #hollows(x0, z0, radius, 0.25) == 0 then
+		return {} -- a body that gets away every quarter stud does so on the finer grid too
+	end
+	local S, REACH, UP = step or 0.125, 7, 0.5 -- the plan's grid, how far round, the heights' grid
+	local LEAST = if step then 0 else 0.3
+	local HOP = 4 / S -- steps of S a jump carries sideways
+	local side = 2 * REACH / S + 1
+	local ox, oz = x0 - REACH, z0 - REACH
+	local tops: { { number } } = table.create(side * side)
+	for c = 0, side * side - 1 do
+		tops[c + 1] = floors(ox + c // side * S, oz + c % side * S, radius)
+	end
+	local free: { [number]: boolean } = {}
+	-- room for a body with its feet at the height h * UP (no step up: it is in the air)
+	local function room(c: number, h: number): boolean
+		local key = c * 4096 + h + 2048
+		local known = free[key]
+		if known == nil then
+			known = true
+			local x, z, y = ox + c // side * S, oz + c % side * S, h * UP
+			for _, s in if ground(x, z) > y + 0.1 then {} else near(x, z) do
+				local lo, hi = hit(s, x, z, radius)
+				if lo and hi > y + 0.1 and lo < y + HEAD then
+					known = s.climb == true
+					if not known then
+						break
+					end
+				end
+			end
+			known = known and ground(x, z) <= y + 0.1
+			free[key] = known
+		end
+		return known
+	end
+	local function onRim(c: number): boolean
+		local i, k = c // side, c % side
+		return i == 0 or k == 0 or i == side - 1 or k == side - 1
+	end
+	-- the floors (cell * 16 + number) a body gets to from `start`; nil once it stands on one that is `away`
+	local function reach(start: { number }, away: ((node: number) -> boolean)?): { [number]: boolean }?
+		local seen: { [number]: boolean } = {}
+		local air: { [number]: number } = {}
+		local queue: { { number } } = {}
+		local function fly(c: number, h: number, left: number)
+			local key = c * 4096 + h + 2048
+			if (air[key] or -1) < left and room(c, h) then
+				air[key] = left
+				table.insert(queue, { c, h, left })
+			end
+		end
+		local function stand(c: number, n: number)
+			if seen[c * 16 + n] then
+				return
+			end
+			seen[c * 16 + n] = true
+			local y = tops[c + 1][n]
+			for h = math.ceil(y / UP), math.floor((y + JUMP) / UP) do
+				if not room(c, h) then
+					if h * UP > y + STEP then
+						break
+					end
+					continue
+				end
+				fly(c, h, HOP)
+			end
+		end
+		for _, node in start do
+			stand(node // 16, node % 16)
+		end
+		local head = 1
+		while head <= #queue do
+			local c, h, left = queue[head][1], queue[head][2], queue[head][3]
+			head += 1
+			local low = h * UP - UP
+			for n, y in tops[c + 1] do
+				if y > low and y <= h * UP + 0.1 then
+					if away and away(c * 16 + n) then
+						return nil
+					end
+					stand(c, n)
+				end
+			end
+			fly(c, h - 1, left)
+			if left > 0 then
+				local i, k = c // side, c % side
+				for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+					local a, b = i + d[1], k + d[2]
+					if a >= 0 and b >= 0 and a < side and b < side then
+						fly(a * side + b, h, left - 1)
+					end
+				end
+			end
+		end
+		return seen
+	end
+	local rim: { number } = {}
+	for c = 0, side * side - 1 do
+		for n in if onRim(c) then tops[c + 1] else {} do
+			table.insert(rim, c * 16 + n)
+		end
+	end
+	local entered = assert(reach(rim), "the floors round it")
+	local out: { [number]: boolean } = {}
+	local function away(node: number): boolean
+		return out[node] == true or onRim(node // 16)
+	end
+	for c = 0, side * side - 1 do
+		local x, z = ox + c // side * S, oz + c % side * S
+		for n in if (x - x0) ^ 2 + (z - z0) ^ 2 < 16 then tops[c + 1] else {} do
+			local node = c * 16 + n
+			if not entered[node] or out[node] ~= nil then
+				continue
+			end
+			local got = reach({ node }, away)
+			if not got then
+				out[node] = true
+				continue
+			end
+			local size, lo, hi, sx, sz = 0, math.huge, -math.huge, 0, 0
+			for other in got do
+				out[other] = false
+				local oc = other // 16
+				local oy = tops[oc + 1][other % 16]
+				size += 1
+				lo, hi = math.min(lo, oy), math.max(hi, oy)
+				sx += ox + oc // side * S
+				sz += oz + oc % side * S
+			end
+			local wx, wz = sx / size, sz / size
+			if size * S * S >= LEAST then
+				table.insert(
+					lines,
+					string.format(
+						"TRAP %.1f sq  world (%.1f, %.1f) y %.1f..%.1f",
+						size * S * S,
+						sx / size,
+						sz / size,
+						lo,
+						hi
+					)
+				)
+			end
+		end
+	end
+	return lines
+end
+
+if pit then
+	for _, radius in BODIES do
+		local found = hollows(pit[1], pit[2], radius)
+		print(`a body {2 * radius} wide: {#found} traps`)
+		for _, line in found do
+			print(line)
+		end
+	end
 	process.exit(0)
 end
 
@@ -681,7 +860,8 @@ local function audit(list: { any })
 	end
 	assert(road, "no road")
 	take(road[1], road[2], 12)
-	x1, z1, x2, z2 = math.floor(x1), math.floor(z1), math.ceil(x2), math.ceil(z2)
+	x1, z1 = math.floor(x1) + shift[1], math.floor(z1) + shift[2]
+	x2, z2 = math.ceil(x2) + shift[1], math.ceil(z2) + shift[2]
 	local nx, nz = x2 - x1, z2 - z1
 	print(string.format("== %s  base %.2f  window %dx%d  road %s at %.0f", id, base, nx, nz, roadNames[road[4]], best))
 
@@ -1006,14 +1186,32 @@ local function audit(list: { any })
 			end
 		end
 	end
-	print_(
-		"STUCK ",
-		clusters(function(node)
-			return jump[node] and not back[node]
-		end),
-		2,
-		10
-	)
+	local stuck = clusters(function(node)
+		return jump[node] and not back[node]
+	end)
+	for _, group in stuck do
+		local found: { string } = {}
+		local measured: { { number } } = {}
+		for _, node in group do
+			local x, z = x1 + nodeCell[node] // nz + 0.5, z1 + nodeCell[node] % nz + 0.5
+			local known = #found > 0
+			for _, m in measured do
+				known = known or math.abs(m[1] - x) + math.abs(m[2] - z) < 4
+			end
+			for _, radius in if known then {} else BODIES do
+				if #found == 0 then
+					found = hollows(x, z, radius)
+				end
+			end
+			if not known then
+				table.insert(measured, { x, z })
+			end
+		end
+		print(`  STUCK  {describe(group)}{if #found == 0 then "  gets away" else ""}`)
+		for _, line in found do
+			print(`    {line}`)
+		end
+	end
 	print_(
 		"JUMP  ",
 		clusters(function(node)

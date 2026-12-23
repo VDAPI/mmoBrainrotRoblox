@@ -86,7 +86,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - **`maps/`**: podglądy map i jaskiń bez Studio (`regiondump`/`regionmap.py`, `regionview`, `cavedump`/`cavemap.py`)
   i generatory danych testów (`fixture_*.luau` → `tests/fixtures/`).
 - **`world_audit.luau`** + `world_audit_mesh.py`: sprawdzenie ustawionych modeli świata (dojście, grunt, nakładanie) po
-  każdej zmianie w `Data/WorldModels` lub terenie; uruchamiane ręcznie.
+  każdej zmianie w `Data/WorldModels` lub terenie; uruchamiane ręcznie (`TRAP`: pułapka bez wyjścia, `pit=x,z`: jedno miejsce).
 - **`diag/`**: jednorazowe diagnozy i zrzuty (`points_diag`, `boss_solo_diag`, `audit_first_hour`, `motionkeys`,
   `posedump`, `dump` (miasto), `classlooks_slots`). Uruchamiane ręcznie, nic od nich nie zależy.
 

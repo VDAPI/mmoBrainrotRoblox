@@ -328,6 +328,14 @@ Osada Kultystów: teren podniesiony pod wzniesieniem na tyłach; Kuźnia Lawy, G
 niewidzialne bryły wokół torów, kości, rusztowań i gruzu rozbite na ciasne pudła (`split`, `low`, `tier`
 w `cluster_boxes`). Nowe głazy i szkielety: grupować tylko z `split`. Do sprawdzenia w grze: nic z tego nie było jeszcze oglądane w Studio.
 
+**Pułapki (2026-12-23, noc/pulapki; tylko kolizja i narzędzia, pliki GLB bez zmian):** Turnie Wywern: dwie dziury między
+słupami skały, z których nie dało się wyskoczyć, podniesione tak, że wystarczy skok (`pit_fill`
+w `tools/kit/world_models.py`). `tools/world_audit.luau` mierzy teraz każde miejsce STUCK drugi raz, dokładniej (`pit=x,z`
+dla jednego miejsca, `shift=0.5,0.5` przesuwa siatkę): TRAP to prawdziwa pułapka, „gets away” to wąski stopień skały,
+z którego schodzi się bez trudu. Tak zmierzone półki Urwiska Jaskini i Starego Wyrobiska oraz szpary w Spalonych Ruinach
+i przy Posągach Olbrzymów nie są pułapkami. Do sprawdzenia w grze: szpary szerokie na ok. 2,2 studa w Ruinach (za
+dzwonnicą) i przy zachodnim posągu.
+
 **Drabiny, korzenie i brakujący grunt (2026-12-23, noc/drabiny; tylko kolizja i teren, pliki GLB bez zmian):** drabiny,
 po których da się wejść (`ladder_truss` w `tools/kit/world_models.py`): strażnice bandytów, goblinów i orków, obóz
 traperów, bramy posterunków, klif i czatownia przy Wraku Przemytników, drabinki z wody w Przystani Rybaka i Zatoce
