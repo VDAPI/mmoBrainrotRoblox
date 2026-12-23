@@ -155,6 +155,31 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 	end)
 end)
 
+T.describe("Boss messages (bossy.walka)", function()
+	T.it("every message Entities/Boss announces has its text in both languages", function()
+		for _, def in Bosses.all do
+			local keys = { "enrage" }
+			for phase = 1, #def.phases + 1 do
+				table.insert(keys, `phase{phase}`)
+			end
+			for _, summon in def.summons do
+				if summon.shield then
+					table.insert(keys, "shieldDown")
+				end
+			end
+			for _, attack in def.attacks do
+				if attack.channel and attack.channel.finale then
+					table.insert(keys, "falter")
+				end
+			end
+			for _, short in keys do
+				local key = `boss.{def.id}.{short}`
+				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+			end
+		end
+	end)
+end)
+
 T.describe("Boss mastery feats (audit lochy 2026-12-15)", function()
 	T.it("the feats of a fight", function()
 		local base = { seconds = 300, phase = 3, channels = 2, broken = 2, frozen = 0, burns = 0 }

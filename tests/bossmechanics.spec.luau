@@ -45,6 +45,27 @@ T.describe("BossMechanics (S134)", function()
 		T.expect(BossMechanics.breakSeconds(0.012, 100000, 0) > 1e6).toBe(true)
 	end)
 
+	T.it(
+		"aimPoints: every `self` attack of every boss gets one area, at the boss; the others aim at fighters",
+		function()
+			local Bosses = require("../src/shared/Data/Bosses")
+			local selfAttacks = 0
+			for _, def in Bosses.all do
+				for _, attack in def.attacks do
+					local areas = 0
+					for _, point in BossMechanics.aimPoints(attack.target, "boss", { "a", "b" }) do
+						areas += 1
+						T.expect(point == "boss").toBe(attack.target == "self")
+					end
+					T.expect({ attack.id, areas }).toEqual({ attack.id, if attack.target == "self" then 1 else 2 })
+					selfAttacks += if attack.target == "self" then 1 else 0
+				end
+			end
+			T.expect(selfAttacks >= 6).toBe(true) -- the whirlwind, the rings, the wings, the stomp, the channels
+			T.expect(#BossMechanics.aimPoints("threat", "boss", {})).toBe(0)
+		end
+	)
+
 	T.it("isAvoidable: only `avoid` attacks without a mechanic", function()
 		T.expect(BossMechanics.isAvoidable({ avoid = true })).toBe(true)
 		T.expect(BossMechanics.isAvoidable({})).toBe(false)
