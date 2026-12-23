@@ -1,26 +1,27 @@
-v1
-posadzka                 164 x 8
-medalion                 206 x 1
-filar                    462 x 14
-luk_scienny              160 x 12
-zwornik                  844 x 1
-galeria                  983 x 12
-nisza                    152 x 12
-krol_tarcza              830 x 6
-krol_berlo               782 x 6
-sarkofag_rycerza         740 x 10
-sarkofag_straznika      2345 x 2
-podest                  1297 x 1
-luk_absydy              1018 x 1
-zebro_absydy             152 x 6
-sarkofag_krolowej_l      411 x 1
-sarkofag_krolowej_p      455 x 1
-cokol                    488 x 1
-posag                   4968 x 1
-posag_glowa             4908 x 1
-mgla                    2004 x 1
-snop                      72 x 1
-swiece                   255 x 57
-choragiew                364 x 6
-portal                   406 x 1
-SIATKI 24  UNIKALNE 24466  W SCENIE 79790  SWIECE 456
+v2
+posadzka                 274 x 4     1096   mat 3 x 4     12
+medalion                 206 x 1      206   mat 3 x 1      3
+filar                    264 x 14    3696   mat 2 x 14    28
+zwornik                  380 x 1      380   mat 4 x 1      4
+wneka                    190 x 12    2280   mat 2 x 12    24
+galeria                  505 x 10    5050   mat 3 x 10    30
+galeria_zawalona         621 x 2     1242   mat 3 x 2      6
+krol_tarcza              422 x 6     2532   mat 2 x 6     12
+krol_berlo               498 x 4     1992   mat 2 x 4      8
+krol_rozbity             306 x 2      612   mat 2 x 2      4
+sarkofag_rycerza         382 x 8     3056   mat 2 x 8     16
+sarkofag_otwarty         462 x 2      924   mat 3 x 2      6
+sarkofag_straznika      1334 x 2     2668   mat 4 x 2      8
+ciernie                  306 x 3      918   mat 1 x 3      3
+podest                  1311 x 1     1311   mat 5 x 1      5
+luk_absydy               774 x 1      774   mat 4 x 1      4
+zebro_absydy             112 x 6      672   mat 2 x 6     12
+sarkofag_krolowej        696 x 1      696   mat 5 x 1      5
+posag                   2455 x 1     2455   mat 3 x 1      3
+posag_glowa             4056 x 1     4056   mat 5 x 1      5
+mgla                     392 x 1      392   mat 2 x 1      2
+swiece                   100 x 37    3700   mat 2 x 37    74
+choragiew                 83 x 6      498   mat 2 x 6     12
+portal                   302 x 1      302   mat 3 x 1      3
+SIATKI 24  UNIKALNE 16431  W SCENIE 41508  SWIECE 222
+CZESCI UNIKALNE 69  CZESCI W SCENIE 289

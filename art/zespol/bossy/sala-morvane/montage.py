@@ -5,10 +5,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 H = os.path.dirname(os.path.abspath(__file__))
 S = sys.argv[1] if len(sys.argv) > 1 else H
-V = 'v1'
+V = 'v2'
 BG = (13, 13, 18)
 st = open(os.path.join(H, 'stats.txt')).read()
-tri = int(st.split('UNIKALNE')[1].split()[0])
+tri, scn = int(st.split('UNIKALNE')[1].split()[0]), int(st.split('W SCENIE')[1].split()[0])
+prt = int(st.split('CZESCI W SCENIE')[1].split()[0])
 
 
 def im(k, w, h, cx=.5, cy=.5):
@@ -24,13 +25,13 @@ d = ImageDraw.Draw(M)
 F = '/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf'
 fb, fs = ImageFont.truetype(F % '-Bold', 20), ImageFont.truetype(F % '', 14)
 d.text((14, 8), f'Grobowiec Morvane  {V}', font=fb, fill=(236, 230, 220))
-d.text((330, 12), f'sala bossa, lvl 45 · siatki do importu: {tri:,} trójkątów'.replace(',', ' '), font=fs, fill=(170, 172, 186))
+d.text((330, 12), f'sala bossa, lvl 45 · w scenie {scn:,} trójkątów i {prt} części · do importu {tri:,}'.replace(',', ' '), font=fs, fill=(170, 172, 186))
 for k, x, y, w, h, cx, cy, t in (
         ('1', 0, 40, 1280, 712, .5, .5, 'z oczu gracza przy wejściu (gra: 0, 14, 62)'),
         ('2', 0, 756, 638, 340, .5, .6, 'kamera walki'),
         ('3', 642, 756, 638, 340, .5, .5, 'półlot z góry'),
         ('4', 0, 1100, 638, 340, .5, .3, 'absyda: pęknięty sarkofag i posąg'),
-        ('5', 642, 1100, 317, 340, .36, .5, 'pęknięta twarz'),
+        ('5', 642, 1100, 317, 340, .56, .5, 'pęknięta twarz'),
         ('6', 963, 1100, 317, 340, .45, .5, 'sarkofag Strażnika')):
     M.paste(im(k, w, h, cx, cy), (x, y))
     L = d.textlength(t, font=fs)
