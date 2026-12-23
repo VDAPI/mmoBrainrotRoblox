@@ -1,0 +1,19 @@
+{
+ "id": "miasto-R18",
+ "tytul": "Miasto R18: mury tarasów i cmentarz",
+ "obszar": "miasto",
+ "data": "2026-12-23",
+ "opis": "Dwa miejsca, które rysuje jeszcze stary generator.",
+ "karty": [
+  {"id": "miasto.mur-oporowy", "tytul": "Mury oporowe tarasów", "wersja": "v3",
+   "opis": "Ciosany kamień jak w murze miejskim: trzy wysokości, przypory, ślepa arkada w najwyższym, bluszcz znad gzymsu i kamienne słupki na narożnikach.",
+   "zmiana": "Dziś między tarasami stoją płaskie szare ściany. Po krytyku: nierówne zacieki, niższy mech, mniej otworów i nowy słupek narożny.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R18/mur-oporowy/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: mury między tarasami i przy rampach w całym mieście."},
+  {"id": "miasto.cmentarz", "tytul": "Cmentarz przy katedrze", "wersja": "v3",
+   "opis": "Brama pod gontem, kruk na cokole, krypta z klepsydrą i światłem świec, pięć rodzajów nagrobków i mur z niszami na urny.",
+   "zmiana": "Dziś część nagrobków to krzyże. W nowym nie ma żadnych krzyży ani symboli religijnych. Po krytyku: starszy kamień, otwarta krypta i luźniejsze rzędy.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R18/cmentarz/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: obok katedry, w miejscu dzisiejszego cmentarza."}
+ ]
+}
