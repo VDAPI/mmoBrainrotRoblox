@@ -4,7 +4,7 @@
 - `place.py <view.json> lines` → `lines.json` (drogi torów z podłogi jaskini i żyły mitrylu ze ściany); `build.py` (bpy) → 34 GLB `cave_mine_*.glb` (`track_1…4` i `vein_1/2` są już
   w studiach tej mapy: pozycja [0, 0, 0], obrót 0); `place.py <view.json>` → `place.json` (126 ustawień); `light.json`; `montage.py` (karta).
 - Kolejność po zmianie terenu: `caveview.luau` → `place.py … lines` → `build.py` → `place.py` → `cavespots.py --check` (dziś 0 złych).
-- Liczby: 447 siatek (332 bez `fine`), 121,2 tys. trójkątów (54,8 tys. unikalnych).
+- Liczby: 447 siatek (332 bez `fine`), 121,2 tys. trójkątów (53,6 tys. unikalnych).
 - `"lod": "fine"` (115 siatek): `rack`, `supplies`, `pipes`, `orepile`, `wagon_02`, płaski rumosz i stalaktyty z zestawu skał.
 
 ## Co zastępuje które buildy (`CaveDress/Mine`)
