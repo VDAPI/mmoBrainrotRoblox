@@ -1,0 +1,29 @@
+{
+ "runda": "postac-R12",
+ "oceny": [
+  {
+   "rzecz": "postac.wilcza_skora",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.czarnoksieznik",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.gwiezdny_mag",
+   "wersja": "v2",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.barwniki",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  }
+ ]
+}
