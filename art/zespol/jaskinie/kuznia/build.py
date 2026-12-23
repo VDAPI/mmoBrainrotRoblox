@@ -11,6 +11,7 @@ C = {
     'stone': ('#767C86', 'Slate'), 'pale': ('#949AA1', 'Slate'), 'dark': ('#3E424B', 'Basalt'), 'soot': ('#24262B', 'Basalt'), 'void': ('#14161B', 'SmoothPlastic'),
     'brass': ('#B98537', 'Metal'), 'iron': ('#2B2E35', 'Metal'), 'steel': ('#7B828D', 'Metal'), 'wood': ('#6A5240', 'Wood'),
     'timber': ('#A58560', 'Wood'),
+    'rune': ('#6FB8FF', 'Neon', .5),  # only the print of the spearhead on the First Smith's anvil (W23)
     # (the preview shows every glow twice as strong: exposure + 1; .5 here = the plain colour there and in the game's Neon)
     'ember': ('#F0601A', 'Neon', .5), 'hot': ('#FF8A2E', 'Neon', .5), 'heat': ('#FFB866', 'Neon', .58),  # heat: only the middle of a stream
 }
@@ -884,6 +885,10 @@ def firstanvil():
     """the First Smith's anvil on its steps and his hammer, its head on the ground, the handle leaning on the anvil; 34 wide, 20 high"""
     slab('dark', (1, 0, -3), (27, 16, 4.2), b=.5); slab('stone', (1, 0, 1), (22, 12, 2.6), b=.5); box('brass', (1, 0, 2.2), (22.4, 12.4, .6)); anvil_body(at(0, 0, 3.4, s=1.12))
     hull('hot', [(x, y, z) for x, y, z in ((-2.4, -.8, 13.6), (4.4, -.8, 13.6), (-2.4, .8, 13.6), (4.4, .8, 13.6), (-2.2, -.6, 14.3), (4.2, -.6, 14.3), (-2.2, .6, 14.3), (4.2, .6, 14.3))]); sign('brass', (.8, 5.9), .8, -3.2, -2.0)
+    # W23 secret: the print of the Thorn's spearhead beside the hot bar, only its outline glows
+    P = [(-4.4, -2.1), (-2.2, -2.75), (1.0, -2.35), (1.0, -1.85), (-2.2, -1.45)]
+    for (x0, y0), (x1, y1) in zip(P, P[1:] + P[:1]):
+        box('rune', ((x0 + x1) / 2, (y0 + y1) / 2, 13.62), (math.hypot(x1 - x0, y1 - y0) + .1, .12, .1), rot=(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0))))
     hammer(at(18.6, -4.6, 1.5, rz=8) @ at(rx=-5, ry=-37), 25, 1.27)
 
 

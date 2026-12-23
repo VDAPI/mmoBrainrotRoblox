@@ -597,6 +597,15 @@ models.cave_forge_firstanvil_01 = {
 			m = "Metal",
 		} :: any,
 		{
+			n = "cave_forge_firstanvil_01_rune__Neon",
+			part = "rune",
+			c = { -1.702, -2.1, 13.62 },
+			s = { 5.525, 1.443, 0.1 },
+			color = "#6FB8FF",
+			m = "Neon",
+			fx = "glow",
+		} :: any,
+		{
 			n = "cave_forge_firstanvil_01_steel__Metal",
 			part = "steel",
 			c = { 6.861, -3.292, 4.716 },
