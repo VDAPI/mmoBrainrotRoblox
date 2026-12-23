@@ -9,6 +9,10 @@
 -- (bone clips) poses it procedurally too (client/Anim/BoneOverlay). A pattern added to an attack names it in `rides`:
 -- the attack's own motion is its gesture. Roars: `roar.byPhase` picks another style for a phase, `roar.sound` is the
 -- audible roar while the boss's own roar key has no sound (Data/Sfx), `roar.intro` roars at the first aggro.
+-- bossy.efekty (2026-12-23): `fx` names the boss's own effect of an attack (client/Vfx/BossFx: from the telegraph to the
+-- blow and at it), drawn instead of `impact` and the shared charge, volley and rock spray; `events` does the same for the
+-- blows of a boss script that are no attack of Data/Bosses (the fury, the dragon's pass and landing): looks and shake
+-- only, their pose is the animation's own business.
 
 export type Impact =
 	"slash"
@@ -29,7 +33,10 @@ export type BossAttackMotion = {
 	shake: number?, -- camera shake at the blow for players within Config.Telegraph.shakeRange (0..1)
 	sound: string?, -- Data/Sfx key, default "boss.<bossId>.attack"
 	arc: number?, -- `leap` attacks: studs of the visual jump arc (Gait.leapArc) before the server's teleport
+	fx: string?, -- the boss's own effect (client/Vfx/BossFx.pieces) instead of `impact`
 }
+-- A blow of a boss script without an entry in Data/Bosses: its effect and the camera shake.
+export type EventFx = { fx: string, shake: number }
 -- S159a: the gesture of a dodgeable pattern (Data/HazardPatterns) cast by the boss.
 export type Gesture = {
 	style: string?, -- MonsterMotions.STYLES key (nil with `rides`)
@@ -48,6 +55,7 @@ export type Roar = {
 }
 export type BossMotion = {
 	attacks: { [string]: BossAttackMotion }, -- every attack id of Data/Bosses
+	events: { [string]: EventFx }?, -- by ability id: "fury", the flight's "flightBreath" and "landing"
 	patterns: { [string]: Gesture }, -- S159a: every pattern id the boss casts (Data/BossTuning.patterns, extra)
 	roar: Roar,
 	-- light: hex colour of the death flash; seconds: the clone's break-up (default Config.MonsterLook.bossDeathSeconds);
@@ -82,6 +90,7 @@ local BY_BOSS: { [string]: BossMotion } = {
 			-- lochy-R01: his own heave and throw (the bomb lob's arc; Data/BossStyles GA.boulder on the model)
 			boulder = { style = "gr_bombLob", impact = "meteor", cracks = true, shake = 0.6 },
 		},
+		events = { fury = { fx = "furyGrimrok", shake = 0.6 } },
 		patterns = {
 			-- lochy-R01: his own voice, not the Warrior's skills (Data/Sfx boss.grimrok.*; the owner's uploads)
 			gr_fissure = {
@@ -111,11 +120,12 @@ local BY_BOSS: { [string]: BossMotion } = {
 			shadowBolt = { style = "mv_bolt", impact = "bolt", shake = 0 },
 			shadowBoltFast = { style = "mv_boltFast", impact = "bolt", shake = 0 },
 			curseField = { style = "mv_curse", impact = "rune", shake = 0 },
-			deathRing = { style = "mv_deathRing", impact = "ringWave", shake = 0.5 },
+			deathRing = { style = "mv_deathRing", impact = "ringWave", shake = 0.5, fx = "deathRing" },
 			soulReap = { style = "wide", impact = "slash", shake = 0.3 },
 			cryptBrand = { style = "cast", impact = "rune", shake = 0.2 },
-			requiem = { style = "castBurst", impact = "ringWave", shake = 0.5 },
+			requiem = { style = "castBurst", impact = "ringWave", shake = 0.5, fx = "requiem" },
 		},
+		events = { fury = { fx = "furyMorvane", shake = 0.5 } },
 		patterns = {
 			mv_soulOrbs = { style = "mv_soulOrbs", windSound = "skill.evocation", sound = "wand.cast" },
 			mv_soulVolley = { style = "mv_soulVolley", sound = "skill.arcaneDischarge" },
@@ -141,11 +151,12 @@ local BY_BOSS: { [string]: BossMotion } = {
 			fireWave = { style = "az_flameWall", impact = "pillar", shake = 0.3 }, -- S159a: the flame wall's gesture
 			flameCleave = { style = "az_cleave", impact = "slash", shake = 0.3 },
 			meteor = { style = "az_meteor", impact = "meteor", shake = 0.4 },
-			inferno = { style = "az_inferno", impact = "ringWave", shake = 0.6 },
+			inferno = { style = "az_inferno", impact = "ringWave", shake = 0.6, fx = "inferno" },
 			eruption = { style = "erupt", impact = "pillar", shake = 0.4 },
 			volcanoHeart = { style = "slam", impact = "meteor", cracks = true, shake = 0.6 },
 			cinderBrand = { style = "cast", impact = "rune", shake = 0.2 },
 		},
+		events = { fury = { fx = "furyAzgor", shake = 0.6 } },
 		patterns = {
 			az_flameWall = { style = "az_flameWall", sound = "skill.flameWave", shake = 0.3 },
 			-- audit lochy 2026-12-15 (P5): the boss's own, lower takes of the Mage's meteor and fireballs (Data/Sfx)
@@ -183,11 +194,16 @@ local BY_BOSS: { [string]: BossMotion } = {
 			wingBuffet = { style = "vg_wings", impact = "ringWave", shake = 0.4 },
 			tailSwipe = { style = "vg_tail", impact = "slash", shake = 0.3 },
 			blizzard = { style = "vg_comets", impact = "meteor", shake = 0.2 }, -- S159a: the ice comets' gesture
-			glacialRing = { style = "vg_glacial", impact = "ringWave", cracks = true, shake = 0.7 },
+			glacialRing = { style = "vg_glacial", impact = "ringWave", cracks = true, shake = 0.7, fx = "glacialRing" },
 			avalanche = { style = "vg_avalanche", impact = "cracks", shake = 0.5 }, -- S159a
 			iceComet = { style = "rear", impact = "meteor", cracks = true, shake = 0.6 },
 			frostTomb = { style = "screech", impact = "rune", shake = 0.2 },
-			absoluteZero = { style = "nova", impact = "ringWave", shake = 0.8 },
+			absoluteZero = { style = "nova", impact = "ringWave", shake = 0.8, fx = "absoluteZero" },
+		},
+		events = {
+			fury = { fx = "furyVaelgrath", shake = 0.7 },
+			flightBreath = { fx = "flightPass", shake = 0.4 },
+			landing = { fx = "landing", shake = 0.8 },
 		},
 		patterns = {
 			vg_iceComets = {
@@ -226,7 +242,7 @@ local BY_BOSS: { [string]: BossMotion } = {
 			avalanche = { style = "hv_iceCall", impact = "meteor", shake = 0.5 },
 			shatterStone = { style = "jumpSlam", impact = "meteor", cracks = true, shake = 0.8 },
 			frostBrand = { style = "cast", impact = "rune", shake = 0.2 },
-			endlessWinter = { style = "nova", impact = "ringWave", shake = 0.8 },
+			endlessWinter = { style = "nova", impact = "ringWave", shake = 0.8, fx = "endlessWinter" },
 		},
 		patterns = {
 			hv_boulder = { style = "hv_boulderThrow", windSound = "skill.earthquake.cast", sound = "swing.heavy" },
@@ -275,6 +291,16 @@ return table.freeze({
 	attack = function(bossId: string, attackId: string): BossAttackMotion?
 		local def = BY_BOSS[bossId]
 		return if def then def.attacks[attackId] else nil
+	end,
+	-- bossy.efekty: the boss's own effect of an attack or of a script's blow and its shake; nil for the shared one.
+	fx = function(bossId: string, abilityId: string): (string?, number)
+		local def = BY_BOSS[bossId]
+		local event = if def and def.events then def.events[abilityId] else nil
+		if event then
+			return event.fx, event.shake
+		end
+		local attack = if def then def.attacks[abilityId] else nil
+		return if attack then attack.fx else nil, if attack then attack.shake or 0 else 0
 	end,
 	-- S159a: the gesture of a pattern the boss casts (nil for an unknown boss or pattern).
 	gesture = function(bossId: string, patternId: string): Gesture?
