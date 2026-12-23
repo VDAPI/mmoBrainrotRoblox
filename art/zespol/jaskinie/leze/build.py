@@ -655,22 +655,22 @@ def slag():
         used.append((x, y)); z = ground(x * (1.06 if not inner else .94), y * (1.06 if not inner else .94)); front = y < -4
         big = not inner and not front and q.random() < .3; l, w, h = q.uniform(1.6, 2.3), q.uniform(.7, 1.0), q.uniform(.6, .95) * (2.4 if big else 1)
         if inner:
-            if q.random() < .3:
+            if q.random() < .06:
                 continue
-            l, w, h = q.uniform(.8, 2.3), q.uniform(.5, 1.0), q.uniform(.4, .9)
+            l, w, h = q.uniform(1.2, 2.5), q.uniform(.8, 1.3), q.uniform(.4, .9)
         elif front:
             l *= q.uniform(.6, 1.25)
         t = a + pi / 2 + q.uniform(-.35, .35); M = at(x, y, z - .1, rz=math.degrees(t))
         rock('crust' if q.random() < .6 else 'bas_d', (0, 0, 0), (l, w, h), len(used), 8, M=M)
     n = 60; O = []  # a thin apron of sand over the stepped edge between the sand and the rock, before the nest
     for k in range(n + 1):
-        b = math.radians(-172 + 170 * k / n); r = 21
+        b = math.radians(-200 + 200 * k / n); r = 21
         while r < 40 and D['floorMat'][int(round((half + NEST[1] - (math.cos(b) * r * s_ + math.sin(b) * r * c)) / st))][int(round((NEST[0] + math.cos(b) * r * c - math.sin(b) * r * s_ + half) / st))] == 'Sand':
             r += .5
         O.append(r)
     vs = []
     for k in range(n + 1):
-        b = math.radians(-172 + 170 * k / n); w = O[max(0, k - 4):k + 5]; r = sum(w) / len(w) + 1.6 + .7 * math.sin(k * .9) + .4 * math.sin(k * 2.3)
+        b = math.radians(-200 + 200 * k / n); w = O[max(0, k - 4):k + 5]; r = sum(w) / len(w) + 2.4 + .7 * math.sin(k * .9) + .4 * math.sin(k * 2.3)
         for d, h in ((-5.2, -.35), (-2.2, .22), (-.6, .2), (0, -.3)):
             x, y = math.cos(b) * (r + d), math.sin(b) * (r + d); vs.append((x, y, ground(x, y) + h))
     add('sand', vs, [(k * 4 + j, k * 4 + j + 1, k * 4 + j + 5, k * 4 + j + 4) for k in range(n) for j in range(3)], True)
