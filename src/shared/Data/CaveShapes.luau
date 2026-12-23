@@ -1183,11 +1183,11 @@ byMap.frostpeak_hold = {
 	tunnelH = 22,
 	wall = { amp = 0, scale = 30 },
 	ceiling = { amp = 2, scale = 26 },
-	materials = { wall = "Slate", floor = "Cobblestone", accent = "Basalt", bed = "Salt" },
+	materials = { wall = "Slate", floor = "Cobblestone", accent = "Slate", bed = "Salt" },
 	rooms = {
-		room({ role = "gatehouse", decor = "fortress", plan = "rect", hx = 36, hz = 30, ceil = "vault", h = 24 }),
-		room({ role = "breach", decor = "fortress", plan = "rect", hx = 52, hz = 50, ceil = "vault", h = 34 }),
-		room({ role = "courtyard", decor = "crystal", plan = "octagon", h = 42, floor = "Pavement" }),
+		room({ role = "gatehouse", decor = "fortress", plan = "rect", hx = 36, hz = 30, ceil = "vault", h = 30 }),
+		room({ role = "breach", decor = "fortress", plan = "rect", hx = 52, hz = 50, ceil = "vault", h = 42 }),
+		room({ role = "courtyard", decor = "crystal", plan = "octagon", h = 56, floor = "Pavement" }),
 		room({
 			role = "chapel",
 			decor = "fortress",
@@ -1195,10 +1195,10 @@ byMap.frostpeak_hold = {
 			hx = 45,
 			hz = 56,
 			ceil = "vault",
-			h = 32,
+			h = 40,
 			floor = "Pavement",
 		}),
-		room({ role = "barracks", decor = "fortress", plan = "rect", hx = 50, hz = 48, ceil = "vault", h = 28 }),
+		room({ role = "barracks", decor = "fortress", plan = "rect", hx = 50, hz = 48, ceil = "vault", h = 34 }),
 		room({
 			role = "commandery",
 			decor = "fortress",
@@ -1206,33 +1206,32 @@ byMap.frostpeak_hold = {
 			hx = 56,
 			hz = 46,
 			ceil = "vault",
-			h = 34,
+			h = 40,
 			dy = 2,
 			floor = "Pavement",
 		}),
 	},
 	features = {
 		-- the Gate under the Ice: the glacier breaks the north wall
-		{ kind = "icewall", x = -185, z = -24, r = 8, h = 5 },
+		{ kind = "icewall", x = -185, z = -24, r = 8, h = 2 },
 		-- the Giants' Breach: the frozen wave of the glacier through the south-east wall, a drift at its foot
-		{ kind = "icewall", x = -58, z = 106, r = 12, h = 8 },
-		{ kind = "drift", x = -66, z = 98, r = 6, h = 2 },
+		{ kind = "icewall", x = -58, z = 106, r = 12, h = 2 },
+		{ kind = "drift", x = -66, z = 98, r = 6, h = 1 },
 		-- the Courtyard under the Glacier: the slit in the glacier's vault, the rays of frost in the paving
 		{ kind = "skyhole", points = { -22, -5, 36, -5 }, width = 4 },
 		{
 			kind = "ring",
 			x = 7,
 			z = -5,
-			bands = { band(4, 8, "Ice") },
-			spokes = { n = 12, width = 2, material = "Ice", from = 8, to = 30 },
+			bands = { band(4, 8, "Slate") }, -- R04: the frost flower of the floor is a model (cave_hold_rosette)
 		},
-		-- the Chapel of Eternal Winter: the altar on its dais, the ice windows, the order's sign in the paving
-		{ kind = "dais", x = 130, z = -77, r = 4, h = 2, dir = 90 },
+		-- the Chapel of Eternal Winter: the ice windows, the order's sign in the paving (R04: no dais, a worldly hall of oaths)
+		{ kind = "drift", x = 141, z = -80, r = 6, h = 1.6 },
 		{ kind = "window", x = 130, z = -81, w = 10, h = 16, yaw = 0 },
 		{ kind = "window", x = 173, z = -12, w = 10, h = 16, yaw = 270 },
 		{ kind = "ring", x = 130, z = -26, bands = { band(6, 10, "Slate") } },
 		-- the Barracks: the north wall broken by the giants into the glacier
-		{ kind = "icewall", x = -110, z = -111, r = 6, h = 4 },
+		{ kind = "icewall", x = -110, z = -111, r = 6, h = 1 },
 		-- the Commander's Hall: the high chair on its dais, the Wall of the Fallen (half the hall swallowed by ice)
 		{ kind = "dais", x = 208, z = 95, r = 4, h = 2, dir = 180 },
 		{
@@ -1240,9 +1239,19 @@ byMap.frostpeak_hold = {
 			x = 114,
 			z = 100,
 			r = 6,
-			h = 5,
+			h = 1,
 			windows = { { x = 112, z = 100, w = 14, h = 14, yaw = 90 } },
 		},
+		-- R04 (last, the number of a feature seeds its noise): the glacier behind the broken walls. The giants' wave, the
+		-- swallowed keep of the courtyard, the shield wall and the sword in the chapel, the breach of the barracks, the
+		-- Wall of the Fallen (south wall of the commandery), the giants' camp
+		{ kind = "niche", x = -51, z = 103, r = 34, h = 42, plan = "rect", hx = 31, hz = 14, rot = 45, ceil = "vault" },
+		{ kind = "niche", x = 48, z = -46, r = 26, h = 48, plan = "rect", hx = 24, hz = 14, rot = -45, ceil = "vault" },
+		{ kind = "niche", x = 174, z = -26, r = 42, h = 40, plan = "rect", hx = 6, hz = 42, ceil = "vault" },
+		{ kind = "niche", x = 130, z = -84, r = 22, h = 34, plan = "rect", hx = 20, hz = 8, ceil = "vault" },
+		{ kind = "niche", x = -110, z = -115, r = 22, h = 30, plan = "rect", hx = 21, hz = 10, ceil = "vault" },
+		{ kind = "niche", x = 158, z = 146, r = 32, h = 34, plan = "rect", hx = 31, hz = 10, dy = 2, ceil = "vault" },
+		{ kind = "niche", x = -101, z = 114, r = 21, h = 26, plan = "rect", hx = 21, hz = 10, ceil = "vault" },
 	},
 }
 
