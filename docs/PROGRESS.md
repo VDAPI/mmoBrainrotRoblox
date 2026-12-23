@@ -573,6 +573,8 @@
   Płachty i sztandary bez ruchu, wir Studni Dusz się nie obraca. Do importu: ołtarz Kurhanu stoi w wodzie nowej apsydy,
   Ossuarium i Krypta Rodowa bez półek z czaszkami, snop w Norze pada w środek sali (dziura jest już nad niszą). Stara runa zostaje na
   Kamieniu Księżycowym w Wilczych Zagajnikach (inny obszar).
+- **Jaskinie R03** (2026-12-23): modele Kopalni, Leża i Kuźni (ocena 3 × 100) czekają na import 3 paczek (i skał z R01) oraz przegląd
+  w Studio (kolizja z prostych brył, opary Leża, lawa Kuźni pod nowymi modelami).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona

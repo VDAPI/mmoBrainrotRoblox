@@ -18503,6 +18503,12 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `art/ui/ui_shop_09.png` z 5d216644d z id, nowy `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`, `UPLOADED` w `uiart.spec`).
 - 3 wpisy w `tools/postac/barwniki.py` i `Data/OutfitDyes`; paczka `garderoba/do_importu/barwniki/dyes_7.fbx`. Bez Studio.
 
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy w kodzie (gałąź `r23-do-gry`)
+- `TownGen/Parts` (`fences`, warianty `B`), `Gardens`, `Outside`, `Props` (`boulder`, `BOULDER_BOXES`), nowe `TownGen/Shore` i `Data/Town/shore`,
+  `Blueprint` / `BlueprintBuild` (`only`), `Data/Kit`, `KitColors`, `KitShadow`, `World/Prefabs.signpost`. Test `townyards.spec`.
+- `town_models.py` (znacznik mniejszy od cienkich modeli: `MARKER`), `model_costs`, `TownCells`, `sort_imports` (nazwy `_04b`).
+- Źródła `art/zespol/miasto/{podworka,kwiaty-glazy}`; import 21 GLB: `do_importu/CO-WGRAC-miasto-R23.txt`. Bez Studio.
+
 ## 2026-12-23 miasto: lżejsze domy
 - `art/zespol/miasto/lzejsze/domy.py` (z plików `v3.glb`: scala części, usuwa ściany niewidoczne z żadnej kamery i boki płaskich listew),
   `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
@@ -18521,3 +18527,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   powody w `balance_reasons`. Kod: `Hazards` (`gaps` fal, `waveBlocks`, `after`), `HazardGesture`, `HazardFx` (ściana z bloków dokładnie między
   przerwami, gęstsze duże pierścienie, pełna linia oszczepów), `Monster.reengage`, `WorldBoss.antechamberAt`, `DuelSpot`, `WorldBossService`.
 - Teksty karty zagrożeń (pl, en), wiki (treść i `bosses.json`; reszta `npm run data` po scaleniu z terenem). Nowy `hrimvaldplaza.spec`. Bez Studio.
+## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera
+- Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
+  `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
+  i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.

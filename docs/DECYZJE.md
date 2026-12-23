@@ -8671,6 +8671,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Barwi się: Wilcza Skóra koszula i szarfa (szarfa ciemniejsza, inaczej zlewa się z koszulą), Czarnoksiężnik szata i rękawy, Gwiezdny Mag
   szata, kołnierz i kapelusz. Na dwóch magach plamy tkaniny osłabione (`calm`), bo jasna barwa je wyciągała.
 
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy (gałąź `r23-do-gry`, przed oceną)
+- Nowe modele tylko w mieście (lista `city` w slotach `Data/Kit`), inne mapy zostają przy `common_*` i `grass_*`; te same modele są zapasem do importu.
+- Płot: przęsła `prop:fence<Rodzaj>` i `…B` na zmianę po indeksie. Ogrody i zagrody rysuje `Parts.fences`: słupek tylko na końcu ciągu i przy przerwie
+  (na rogu daje go następny bok), na równym gruncie przęsła do 8 studów (1,48×, tyle co dotąd najdłuższe). Losowania ogrodu bez zmian.
+- Głazy: pole klocka `only` (`"plain"` / `"model"`): do importu koliduje dzisiejsza bryła, po imporcie pochylone bloki z `Props.BOULDER_BOXES`,
+  nigdy obie naraz; bloki obracają się ze slotem.
+- Drogowskaz w mieście: model `city_signpost_04` i jeden niewidzialny słup w środku; inne mapy mają dalej dwa.
+- Trzciny (32 kępy) i lilie (11) stoją z listy `Data/Town/shore`, tylko przy niskim brzegu; bez cienia i kolizji.
+- R23 ocenione 100 / 100 i w grze. Próg trójkątów całego miasta 2,36 → 2,42 mln (płoty i kwiaty liczyły się dotąd jako 0); z dziesięciu miejsc łąki dwa zostają trawą (1122 → 837 kęp, nowe są pełniejsze), a luźna główka
+  kwiatu należy do kępy. Wóz, stóg i drogowskaz mają promień dużych rzeczy, reszta `Kit.NEAR`.
+
 ## 2026-12-23 miasto: lżejsze domy (gałąź `miasto-lzejsze-domy`)
 - Siedem domów ma nowe modele `city_*_lt_01`: 8 siatek (warsztat), 10 (chata, patrycjusz, narożny, wąska) i 11 (dwie kamienice)
   zamiast 14, trójkąty −11 do −19%. Celu 6–8 siatek i −20% nie da się dotrzymać bez zmiany wyglądu: jedna siatka = jeden kolor, więc zieleń,
@@ -8693,3 +8704,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Tupnięcie 24 zamiast 16: wojownik bije go z 18,7 st., więc dawny krąg go nie dosięgał. HP bez zmian, czas w modelu ten sam.
 - Boss wracający ze smyczy podejmuje walkę po ciosie, gdy jest bliżej niż 81 st. od środka (`WorldBoss.reengage`), inaczej szedłby 12 s bez ciosu.
 - Kierunek przedsionka to dana (`antechamber.dirX/dirZ`), liczy go `WorldBoss.antechamberAt`. Pomocnicy wstają 60 st. od środka co 60°.
+- 2026-12-23 jaskinie R03 (właściciel: 3 × 100): Kopalnia, Leże i Kuźnia to trzy osobne commity; jedną można cofnąć
+  bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
+- 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
+- 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
+  wychodzić z komina nowego modelu.

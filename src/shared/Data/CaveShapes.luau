@@ -887,29 +887,57 @@ byMap.ashen_mine = {
 	theme = "Mine",
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	edgeFloors = true,
-	wall = { amp = 10, scale = 26 },
+	wall = { amp = 7, scale = 34 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Basalt", floor = "Ground", accent = "Slate", bed = "Salt" },
-	wiggle = 5,
+	materials = { wall = "Basalt", floor = "Ground", accent = "Basalt", bed = "Salt" },
+	wiggle = 1,
 	rooms = {
-		room({ role = "entrance", decor = "mine", flat = true }),
-		room({ role = "lift", decor = "mine" }),
-		room({ role = "camp", decor = "camp", dy = -4 }),
-		room({ role = "chief", decor = "mine", dy = -8, h = 30 }),
-		room({ role = "kennel", decor = "kennel", dy = -8 }),
+		room({ role = "entrance", decor = "mine", flat = true, h = 31 }),
+		room({ role = "lift", decor = "mine", h = 42 }),
+		room({ role = "camp", decor = "camp", dy = -4, h = 30 }),
+		room({ role = "chief", decor = "mine", dy = -8, h = 31 }),
+		room({ role = "kennel", decor = "kennel", dy = -8, h = 26 }),
 	},
 	features = {
 		-- the lift's shaft in the north-west of the Lift Hall
 		{ kind = "niche", x = -112, z = -60, r = 12, h = 26 },
-		{ kind = "skyhole", x = -114, z = -62, r = 5 },
+		{ kind = "chimney", x = -114, z = -62, r = 5, h = 44 },
 		-- the tents in the south niche of the Pump Chamber
 		{ kind = "niche", x = 6, z = 100, r = 16, h = 18, dy = -4 },
 		-- the chief's terrace by the mithril vein (+3 over the hall) and the vultures' shaft
-		{ kind = "niche", x = 154, z = 50, r = 14, h = 20, dy = -5 },
-		{ kind = "skyhole", x = 116, z = 26, r = 9 },
+		{ kind = "niche", x = 157, z = 53, r = 18, h = 31, dy = -5 },
+		{ kind = "chimney", x = 116, z = 26, r = 9, h = 52 },
 		-- the breakthrough to the magma behind the kennel
-		{ kind = "niche", x = 32, z = -112, r = 12, h = 18, dy = -8 },
+		{ kind = "niche", x = 34, z = -110, r = 12, h = 24, dy = -8 },
 		{ kind = "pool", x = 32, z = -116, r = 6, level = -9.25, depth = 0, liquid = "lava" },
+		-- the great shaft between the two ways on, straight ahead of who comes in: the headframe, daylight from above
+		{ kind = "niche", x = -44, z = -17, r = 18, h = 50 },
+		{ kind = "chimney", x = -41, z = -17, r = 13, h = 70 },
+		-- the pump's bay in the camp, across from the way in
+		{ kind = "niche", x = 47, z = 86, r = 15, h = 34, dy = -4 },
+		-- the winding engine's bay by the way to the camp
+		{ kind = "niche", x = -71, z = 22, r = 15, h = 34 },
+		-- the ore mill's bay in the Chief's Hall
+		{ kind = "niche", x = 135, z = 17, r = 13, h = 31, dy = -8 },
+		-- the three pens of the kennel
+		{ kind = "niche", x = 71, z = -71, r = 13, h = 17.5, dy = -8 },
+		{ kind = "niche", x = -4, z = -81, r = 13, h = 17.5, dy = -8 },
+		{ kind = "niche", x = 49, z = -27, r = 11, h = 17, dy = -8 },
+		-- cinders under the rails
+		{ kind = "paint", points = { -196, 0, -91, -24.6, 6, 55, 116, 57, 142, 54 }, width = 6, material = "Slate" },
+		{ kind = "paint", points = { -91, -24.6, 22, -62 }, width = 6, material = "Slate" },
+		-- room for the torn bulkhead door by the breakthrough
+		{ kind = "niche", x = 52, z = -99, r = 11, h = 31, dy = -8 },
+		-- the cables' cut in the rock from the headframe to the winding engine, a higher rim before the head wheels
+		{ kind = "chimney", x = -57, z = 1.5, r = 6.5, h = 45 },
+		{ kind = "chimney", x = -61.5, z = 9, r = 6.5, h = 38 },
+		{ kind = "niche", x = -63, z = 8.4, r = 6, h = 36 },
+		{ kind = "chimney", x = -62, z = -16.5, r = 13, h = 50 },
+		-- the old adit over the high line in the Lift Hall
+		{ kind = "niche", x = -62, z = -64.5, r = 9, h = 33 },
+		{ kind = "chimney", x = -63, z = -57, r = 10, h = 37 },
+		-- headroom over the torn bulkhead
+		{ kind = "chimney", x = 42, z = -101, r = 13, h = 30 },
 	},
 }
 
@@ -921,19 +949,19 @@ byMap.ashen_lair = {
 	edgeFloors = true,
 	wall = { amp = 12, scale = 24 },
 	ceiling = { amp = 4, scale = 22 },
-	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Sand" },
+	materials = { wall = "Basalt", floor = "Basalt", accent = "Basalt", bed = "Sand" },
 	wiggle = 6,
 	rooms = {
 		room({ role = "entrance", decor = "ash", flat = true }),
-		room({ role = "chimneys", decor = "ash" }),
-		room({ role = "sands", decor = "sand", dy = 2 }),
+		room({ role = "chimneys", decor = "ash", h = 31 }),
+		room({ role = "sands", decor = "sand", dy = 2, h = 32, floor = "Sand" }),
 		room({ role = "roosts", decor = "bone", dy = 4, h = 42 }),
-		room({ role = "larder", decor = "bone", dy = -4 }),
-		room({ role = "queennest", decor = "ash", dy = -6, h = 36 }),
+		room({ role = "larder", decor = "bone", dy = -4, h = 28 }),
+		room({ role = "queennest", decor = "ash", dy = -6, h = 40 }),
 	},
 	features = {
 		-- the imps' pool in the north-east niche of the Chimneys and a fumarole by the wall
-		{ kind = "niche", x = -48, z = -88, r = 12, h = 18 },
+		{ kind = "niche", x = -48, z = -88, r = 15, h = 32 },
 		{ kind = "pool", x = -46, z = -89, r = 5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "vent", x = -104, z = -72, r = 1.5 },
 		-- the Sand Nests: the hole in the vault, the cone of sand under it, sand on the floor, a fumarole
@@ -952,16 +980,30 @@ byMap.ashen_lair = {
 			inner = 44,
 			dy = 8,
 			blend = 2,
-			gaps = { { 120, 170 }, { 250, 300 } },
+			gaps = { { 120, 208 }, { 250, 300 } }, -- R03: open at the passage from the Chimneys too
 			unreachable = true,
 		},
 		-- the Larder's glowing crack by the west wall
 		{ kind = "crack", points = { -124, -148, -127, -158, -125, -168 }, width = 2 },
 		-- the Queen's Nest: the mound in the east niche ringed with lava under a great chimney
-		{ kind = "niche", x = 202, z = -162, r = 20, h = 30, dy = -6 },
+		{ kind = "niche", x = 202, z = -162, r = 24, h = 40, dy = -6 },
 		{ kind = "terrace", x = 202, z = -162, r = 9, dy = 3, blend = 3 },
 		{ kind = "moat", x = 202, z = -162, inner = 10, outer = 15, level = -7.25 },
 		{ kind = "skyhole", x = 202, z = -162, r = 12 },
+		-- R03 (docs/zespol/jaskinie/R03): dunes against the walls of the Sand Nests, sand blown under the holes, the
+		-- niche of the Larder where the burnt wagon lies, with a small hole
+		{ kind = "terrace", x = 58, z = 104, r = 13, dy = 7, blend = 12 },
+		{ kind = "terrace", x = -34, z = 78, r = 12, dy = 6, blend = 11 },
+		{ kind = "terrace", x = 40, z = 128, r = 13, dy = 8, blend = 12 },
+		{ kind = "terrace", x = -14, z = 118, r = 12, dy = 7, blend = 11 },
+		{ kind = "ring", x = 174, z = -14, bands = { band(0, 20, "Sand") } },
+		{ kind = "ring", x = 202, z = -162, bands = { band(16, 23, "Sand") } },
+		{ kind = "niche", x = -98, z = -200, r = 14, h = 26, dy = -4 },
+		{ kind = "skyhole", x = -96, z = -206, r = 5 },
+		-- the corner that hid the skull and the nest from the way in
+		{ kind = "niche", x = 188, z = -138, r = 14, h = 34, dy = -6 },
+		-- room for the neck of the skeleton between its shoulders and the skull
+		{ kind = "niche", x = 217, z = -145, r = 13, h = 34, dy = -6 },
 	},
 }
 
@@ -974,16 +1016,16 @@ byMap.ashen_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 8, scale = 24 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Basalt", floor = "Basalt", accent = "Slate", bed = "Salt" },
+	materials = { wall = "Basalt", floor = "Basalt", accent = "Basalt", bed = "Salt" },
 	wiggle = 5,
 	rooms = {
-		room({ role = "entrance", decor = "forge", plan = "octagon", ceil = "vault", h = 24, floor = "Pavement" }),
-		room({ role = "greatforge", decor = "forge", plan = "octagon", h = 38, floor = "Pavement" }),
-		room({ role = "gullet", decor = "slag", dy = -6, h = 28 }),
-		room({ role = "smelter", decor = "slag", dy = -6, h = 28 }),
-		room({ role = "foundry", decor = "forge", plan = "octagon", dy = 4, h = 28, floor = "Pavement" }),
-		room({ role = "armory", decor = "forge", plan = "octagon", dy = 4, h = 26, floor = "Pavement" }),
-		room({ role = "heart", decor = "forge", plan = "octagon", h = 40, floor = "Pavement" }),
+		room({ role = "entrance", decor = "forge", plan = "octagon", ceil = "vault", h = 28, floor = "Pavement" }),
+		room({ role = "greatforge", decor = "forge", plan = "octagon", h = 48, floor = "Pavement" }),
+		room({ role = "gullet", decor = "slag", dy = -6, h = 42 }),
+		room({ role = "smelter", decor = "slag", dy = -6, h = 34 }),
+		room({ role = "foundry", decor = "forge", plan = "octagon", dy = 4, h = 48, floor = "Pavement" }),
+		room({ role = "armory", decor = "forge", plan = "octagon", dy = 4, h = 36, floor = "Pavement" }),
+		room({ role = "heart", decor = "forge", plan = "octagon", h = 44, floor = "Pavement" }),
 		room({
 			role = "antechamber",
 			decor = "forge",
@@ -991,7 +1033,7 @@ byMap.ashen_cave = {
 			hx = 52,
 			hz = 40,
 			ceil = "vault",
-			h = 30,
+			h = 34,
 			floor = "Pavement",
 		}),
 	},
@@ -1027,10 +1069,10 @@ byMap.ashen_cave = {
 			spokes = { n = 8, width = 2, material = "Slate", from = 18, to = 30 },
 		},
 		{ kind = "skyhole", x = -100, z = 0, r = 6 },
-		{ kind = "niche", x = -50.5, z = -49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -149.5, z = -49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -50.5, z = 49.5, r = 11, h = 20 },
-		{ kind = "niche", x = -149.5, z = 49.5, r = 11, h = 20 },
+		{ kind = "niche", x = -50.5, z = -49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -149.5, z = -49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -50.5, z = 49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
+		{ kind = "niche", x = -149.5, z = 49.5, r = 16, h = 30, plan = "rect", hx = 11, hz = 11, rot = 45 },
 		{ kind = "pool", x = -47.7, z = -52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "pool", x = -152.3, z = -52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "pool", x = -47.7, z = 52.3, r = 2.5, level = -1.25, depth = 0, liquid = "lava" },
@@ -1065,11 +1107,11 @@ byMap.ashen_cave = {
 		{ kind = "lavafall", x = -190, z = -92, top = 12, rot = 90 },
 		{ kind = "lavafall", x = -190, z = 92, top = 12, rot = 90 },
 		-- the Gullet: the lake of lava in the gallery north of the room, a lava fall from a high crack
-		{ kind = "niche", x = -105, z = -226, r = 30, h = 26, dy = -6 },
+		{ kind = "niche", x = -105, z = -226, r = 30, h = 40, dy = -6 },
 		{ kind = "pool", x = -105, z = -238, r = 18, level = -7.25, depth = 0, ragged = 3, liquid = "lava" },
 		{ kind = "lavafall", x = -128, z = -252, top = 18, rot = 30 },
 		-- the Smelter: the cascade of metal from the tilted crucible, the gutter to the moulds in the west gallery
-		{ kind = "niche", x = -100, z = 226, r = 28, h = 26, dy = -6 },
+		{ kind = "niche", x = -100, z = 226, r = 28, h = 44, dy = -6 },
 		{ kind = "niche", x = -148, z = 222, r = 20, h = 22, dy = -6 },
 		{ kind = "pool", x = -100, z = 230, r = 8, level = -7.25, depth = 0, liquid = "lava" },
 		{
@@ -1081,15 +1123,15 @@ byMap.ashen_cave = {
 			depth = 0,
 			liquid = "lava",
 		},
-		{ kind = "lavafall", x = -100, z = 242, top = 20, rot = 180 },
+		{ kind = "lavafall", x = -78, z = 238, top = 20, rot = 180 },
 		-- the Golem Foundry: the casting pit in the north-east niche
 		{ kind = "niche", x = 102, z = -188, r = 14, h = 22, dy = 4 },
 		{ kind = "pool", x = 103, z = -190, r = 7, level = 2.75, depth = 0, liquid = "lava" },
 		-- the Heart of the Forge: the First Smith's anvil on its dais (north niche), the bowl of metal (south niche)
-		{ kind = "niche", x = 110, z = -56, r = 12, h = 22 },
+		{ kind = "niche", x = 110, z = -56, r = 17, h = 30, plan = "rect", hx = 12, hz = 13 },
 		{ kind = "dais", x = 110, z = -58, r = 6, h = 3, dir = 90 },
-		{ kind = "niche", x = 110, z = 56, r = 12, h = 22 },
-		{ kind = "pool", x = 110, z = 60, r = 4.5, level = -1.25, depth = 0, liquid = "lava" },
+		{ kind = "niche", x = 110, z = 56, r = 17, h = 30, plan = "rect", hx = 12, hz = 13 },
+		{ kind = "pool", x = 110, z = 54, r = 4.5, level = -1.25, depth = 0, liquid = "lava" },
 		-- the Antechamber: two gutters of lava flowing east under the gate
 		{
 			kind = "stream",
@@ -1109,6 +1151,8 @@ byMap.ashen_cave = {
 			depth = 0,
 			liquid = "lava",
 		},
+		-- R03 (art/zespol/jaskinie/kuznia): the apse of the unfinished golem behind the north wall of the Foundry
+		{ kind = "niche", x = 60, z = -198, r = 18, h = 42, dy = 4, plan = "rect", hx = 17, hz = 9 },
 	},
 }
 

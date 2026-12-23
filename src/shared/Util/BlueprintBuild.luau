@@ -210,6 +210,9 @@ function BlueprintBuild.build(
 			continue
 		end
 		local hidden = piece.k ~= nil and placed[piece.k] ~= nil
+		if piece.only ~= nil and (piece.only == "model") ~= hidden then
+			continue -- miasto R23: the collision of the model or of the generator's own look, never both
+		end
 		-- 2026-12-08: a prop's fire or lamp piece stays as the invisible anchor of its effect (Blueprint.beginProp)
 		local anchor = hidden
 			and piece.tag ~= nil
@@ -241,6 +244,8 @@ function BlueprintBuild.build(
 			part.CanQuery = false -- W02: the kit model's collision, never clicked
 			if solidModel[piece.k] then
 				part.CanCollide = false -- an effect anchor only
+			elseif part.CanCollide and piece.only == "model" then
+				part:SetAttribute("KitHidden", true) -- made for this model: nothing to check against its box
 			elseif part.CanCollide then
 				part:SetAttribute("KitHidden", true)
 				local list = hiddenSolid[piece.k]

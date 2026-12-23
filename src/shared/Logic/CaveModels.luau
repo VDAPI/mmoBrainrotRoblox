@@ -87,18 +87,24 @@ function CaveModels.skip(mapId: string, builds: { any }): { any }
 	return out
 end
 
--- The dressing's life points (particles) without the kinds the map's models leave out.
+-- The dressing's life points (particles) without the kinds the map's models leave out, with the models' own.
 function CaveModels.life<T>(mapId: string, points: { T }): { T }
 	local map = Data.maps[mapId]
-	local still = map and map.still
-	if not still then
+	if not map or not (map.still or map.life) then
 		return points
 	end
+	local still = map.still or {}
 	local out = {}
 	for _, point in points do
-		if not table.find(still, (point :: any).kind) then
+		local from: string? = (point :: any).build
+		local gone = table.find(still, (point :: any).kind) ~= nil
+			or from ~= nil and CaveModels.replaces({ replaces = still } :: any, from)
+		if not gone then
 			table.insert(out, point)
 		end
+	end
+	for _, point in (map.life or {}) :: { any } do
+		table.insert(out, point :: any)
 	end
 	return out
 end

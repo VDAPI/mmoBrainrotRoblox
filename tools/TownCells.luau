@@ -242,6 +242,9 @@ function TownCells.items(): { Item }
 		for _, piece in bp.pieces do
 			local slot = piece.k and bp.kits[piece.k]
 			local under = piece.k and choices[piece.k] ~= nil
+			if piece.only ~= nil and (piece.only == "model") ~= (under == true) then
+				continue
+			end
 			local solid = under and slot.lod == "shell" and KitCollision.modelCollides(slot.key)
 			local anchor = under and piece.tag ~= nil and piece.tag ~= "barrier" and slot.fx == true
 			if under and not anchor and (solid or not (piece.col and piece.lod == "shell")) then

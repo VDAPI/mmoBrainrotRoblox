@@ -24,6 +24,24 @@ return table.freeze({
 		gos_stodola_strzecha = "#8A7350",
 		gos_stodola_strzecha_kalenica = "#574A37",
 	}),
+	city_boulder_a_01 = table.freeze({ -- kwiaty-glazy v3_glaz_a.glb
+		kwi_glaz_a_jasny = "#8C867D",
+		kwi_glaz_a_kamien = "#757068",
+		kwi_glaz_a_mokry = "#3F3D39",
+		kwi_glaz_a_porost = "#6B6E4B",
+	}),
+	city_boulder_b_01 = table.freeze({ -- kwiaty-glazy v3_glaz_b.glb
+		kwi_glaz_b_kamien = "#757068",
+		kwi_glaz_b_mokry = "#3F3D39",
+		kwi_glaz_b_porost = "#6B6E4B",
+		kwi_glaz_b_trzcina = "#74803F",
+	}),
+	city_boulder_c_01 = table.freeze({ -- kwiaty-glazy v3_glaz_c.glb
+		kwi_glaz_c_kamien = "#757068",
+		kwi_glaz_c_mokry = "#3F3D39",
+		kwi_glaz_c_porost = "#6B6E4B",
+		kwi_glaz_c_trzcina = "#74803F",
+	}),
 	city_bridge_castle_01 = table.freeze({ -- mosty v03.glb
 		city_bridge_castle_01_cloth = "#1E2A44",
 		city_bridge_castle_01_gold = "#C9A050",
@@ -129,6 +147,13 @@ return table.freeze({
 	city_bush_02 = table.freeze({ -- drzewa-miejskie v3_krzak_b.glb
 		drz_krzak_b_krzak_kwitnacy = "#48653A",
 		drz_krzak_b_kwiaty = "#98727D",
+	}),
+	city_cart_04 = table.freeze({ -- podworka v3_woz.glb
+		pod_woz_belki = "#3B2C20",
+		pod_woz_deski = "#74654F",
+		pod_woz_trawa = "#4C6A3C",
+		pod_woz_worki = "#857658",
+		pod_woz_zelazo = "#2A2A2E",
 	}),
 	city_cliff_a_01 = table.freeze({ -- skala-zamkowa v3_a.glb
 		skz_ciemna = "#46423D",
@@ -253,6 +278,33 @@ return table.freeze({
 		ryn_pawilon_klasa_wojownik = "#A8483A",
 		ryn_pawilon_okna = "#FFB35C",
 		ryn_pawilon_zloto = "#C9A050",
+	}),
+	city_fencepicket_04 = table.freeze({ -- podworka v3_plot_deski_a.glb
+		pod_plot_deski_a_deski = "#564A3E",
+		pod_plot_deski_a_trawa = "#4C6A3C",
+	}),
+	city_fencepicket_04b = table.freeze({ -- podworka v3_plot_deski_b.glb
+		pod_plot_deski_b_deski = "#564A3E",
+		pod_plot_deski_b_trawa = "#4C6A3C",
+	}),
+	city_fencepost_04 = table.freeze({ -- podworka v3_slupek.glb
+		pod_slupek_slupek = "#564A3E",
+	}),
+	city_fencerail_04 = table.freeze({ -- podworka v3_plot_zerdzie_a.glb
+		pod_plot_zerdzie_a_kora = "#564A3E",
+		pod_plot_zerdzie_a_trawa = "#4C6A3C",
+	}),
+	city_fencerail_04b = table.freeze({ -- podworka v3_plot_zerdzie_b.glb
+		pod_plot_zerdzie_b_kora = "#564A3E",
+		pod_plot_zerdzie_b_trawa = "#4C6A3C",
+	}),
+	city_fencewattle_04 = table.freeze({ -- podworka v3_plot_wiklina_a.glb
+		pod_plot_wiklina_a_trawa = "#4C6A3C",
+		pod_plot_wiklina_a_wiklina = "#564A3E",
+	}),
+	city_fencewattle_04b = table.freeze({ -- podworka v3_plot_wiklina_b.glb
+		pod_plot_wiklina_b_trawa = "#4C6A3C",
+		pod_plot_wiklina_b_wiklina = "#564A3E",
 	}),
 	city_fill_drewno = table.freeze({ -- zapelniacze v3.glb
 		drewno_belki = "#3B2A1F",
@@ -394,6 +446,22 @@ return table.freeze({
 		woz_zelazo = "#2C2D33",
 		woz_ziemia = "#5F5242",
 		woz_ziemia_ciemna = "#4A3F33",
+	}),
+	city_flowers_poppy_01 = table.freeze({ -- kwiaty-glazy v3_maki.glb
+		kwi_maki_lisc = "#5E7A40",
+		kwi_maki_mak = "#7A3E36",
+	}),
+	city_flowers_violet_01 = table.freeze({ -- kwiaty-glazy v3_fiolet.glb
+		kwi_fiolet_fiolet = "#75639B",
+		kwi_fiolet_lisc = "#5E7A40",
+	}),
+	city_flowers_white_01 = table.freeze({ -- kwiaty-glazy v3_biale.glb
+		kwi_biale_bialy = "#CBC5B4",
+		kwi_biale_lisc = "#5E7A40",
+	}),
+	city_flowers_yellow_01 = table.freeze({ -- kwiaty-glazy v3_zolte.glb
+		kwi_zolte_lisc = "#5E7A40",
+		kwi_zolte_zolty = "#C29E3E",
 	}),
 	city_forgewheel_01 = table.freeze({ -- gospodarstwo v3_kolo.glb
 		gos_kolo_belki = "#33261C",
@@ -598,6 +666,10 @@ return table.freeze({
 		frt_zelazo = "#3A3B40",
 		frt_zloto = "#C9A050",
 	}),
+	city_grass_ears_01 = table.freeze({ -- kwiaty-glazy v3_klosy.glb
+		kwi_klosy_klos = "#B39C60",
+		kwi_klosy_trawa = "#74854A",
+	}),
 	city_grave_a_03 = table.freeze({ -- cmentarz v3_grob_a.glb
 		cme_k_dark = "#504D47",
 		cme_k_mid = "#6F6B63",
@@ -757,11 +829,22 @@ return table.freeze({
 		cme_posag = "#4C525B",
 		cme_posag2 = "#5F666F",
 	}),
+	city_haystack_04 = table.freeze({ -- podworka v3_stog.glb
+		pod_stog_belki = "#3B2C20",
+		pod_stog_siano = "#857244",
+		pod_stog_siano_ciemne = "#6C5A36",
+		pod_stog_trawa = "#4C6A3C",
+	}),
 	city_herbbed_01 = table.freeze({ -- ogrody-zamkowe v3_rabata.glb
 		ozk_rabata_kamien_ciemny = "#706C65",
 		ozk_rabata_lawenda = "#6E6390",
 		ozk_rabata_szalwia_ciemna = "#66735A",
 		ozk_rabata_ziola_ciemne = "#3E4A2C",
+	}),
+	city_lilies_01 = table.freeze({ -- kwiaty-glazy v3_lilie.glb
+		kwi_lilie_bialy = "#CBC5B4",
+		kwi_lilie_lilia_ciemna = "#365030",
+		kwi_lilie_lilia_lisc = "#4C6B3B",
 	}),
 	city_market_applebasket_01 = table.freeze({ -- stragany v03_b.glb
 		apples_drewno_jasne = "#6A5240",
@@ -1015,6 +1098,11 @@ return table.freeze({
 		zej_k_light = "#8E8B85",
 		zej_k_mid = "#817E79",
 	}),
+	city_reeds_01 = table.freeze({ -- kwiaty-glazy v3_trzciny.glb
+		kwi_trzciny_palka = "#4E3526",
+		kwi_trzciny_trzcina = "#74803F",
+		kwi_trzciny_trzcina_ciemna = "#4F6236",
+	}),
 	city_retain_high_01 = table.freeze({ -- mur-oporowy v3_wysoki_22.glb
 		opo_fuga = "#3F3D3A",
 		opo_k_dark = "#5E5C59",
@@ -1081,6 +1169,12 @@ return table.freeze({
 		opo_k_light = "#8E8B85",
 		opo_k_mid = "#817E79",
 		opo_mech_c = "#36522E",
+	}),
+	city_signpost_04 = table.freeze({ -- podworka v3_drogowskaz.glb
+		pod_drogowskaz_ciecie = "#7F6A4A",
+		pod_drogowskaz_deski = "#74654F",
+		pod_drogowskaz_kamien = "#67625A",
+		pod_drogowskaz_kora = "#564A3E",
 	}),
 	city_stag_01 = table.freeze({ -- ogrody-zamkowe v3_posag.glb
 		ozk_posag_braz = "#5E5138",
@@ -1803,6 +1897,12 @@ return table.freeze({
 		wod_ogien = "#FFB35C",
 		wod_tynk = "#A69E8C",
 		wod_zacieki = "#686560",
+	}),
+	city_woodpile_04 = table.freeze({ -- podworka v3_drewno.glb
+		pod_drewno_belki = "#3B2C20",
+		pod_drewno_ciecie = "#7F6A4A",
+		pod_drewno_deski = "#74654F",
+		pod_drewno_kora = "#564A3E",
 	}),
 	city_workshop_02 = table.freeze({ -- domy-rzemieslnikow v3.glb
 		ws_belki = "#3B2A1F",

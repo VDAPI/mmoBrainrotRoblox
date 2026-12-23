@@ -427,12 +427,13 @@ local function chief(env: Env, out: { Build })
 	for k = 0, 2 do
 		local a = k * 2.1
 		s.bp:beam(
-			math.cos(a) * 10,
+			-- jaskinie R03: the ends in the shaft's wall (Data/CaveShapes: a chimney, no longer a hole to the sky)
+			math.cos(a) * 13,
 			top - 2 - k * 3,
-			math.sin(a) * 10,
-			math.cos(a + 1) * 10,
+			math.sin(a) * 13,
+			math.cos(a + 1) * 13,
 			top - 3 - k * 3,
-			math.sin(a + 1) * 10,
+			math.sin(a + 1) * 13,
 			0.8,
 			o(TIMBER, "detail", { col = false })
 		)
@@ -557,7 +558,7 @@ local function coldIron(env: Env, out: { Build })
 	local sx, sz = Kit.at(env, -114), Kit.at(env, -62)
 	local dx, dz = r.x - sx, r.z - sz
 	local len = math.max(1, math.sqrt(dx * dx + dz * dz))
-	for _, d in { 11, 14, 8 } do
+	for _, d in { 14, 11, 8 } do -- jaskinie R03: clear of the chock of the Blender room
 		local x, z = sx + dx / len * d, sz + dz / len * d
 		if Kit.free(env, x, z, 3, false) then
 			local b = Kit.build(env, "ColdIronCrates", "traces", x, z, math.deg(math.atan2(dx, dz)) + 180)

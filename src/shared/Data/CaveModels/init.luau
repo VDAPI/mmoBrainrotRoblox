@@ -44,7 +44,10 @@ export type Place = {
 export type Map = {
 	packs: { string },
 	replaces: { string }, -- names of the dressing's Builds; a trailing * = every name with that beginning
-	still: { string }?, -- kinds of the dressing's particles (life points) left out beside the models
+	-- the dressing's particles (life points) left out beside the models: by kind, or by the Build they belong to (as in
+	-- `replaces`)
+	still: { string }?,
+	life: { { kind: string, x: number, y: number, z: number, r: number? } }?, -- the models' own particles (map studs)
 	light: {
 		ambient: string,
 		outdoorAmbient: string,
@@ -67,26 +70,32 @@ local MODELS: { { [string]: Model } } = {
 	require("@self/Models/smugglers") :: any,
 	require("@self/Models/warren") :: any,
 	require("@self/Models/moss") :: any,
+	require("@self/Models/lair") :: any, -- R03
 	require("@self/Models/grimrok") :: any,
 	require("@self/Models/morvane") :: any,
 	require("@self/Models/azgor") :: any,
 	require("@self/Models/vaelgrath") :: any,
+	require("@self/Models/forge") :: any, -- R03
 	require("@self/Models/den") :: any, -- R02
 	require("@self/Models/barrow") :: any,
 	require("@self/Models/crypt") :: any,
+	require("@self/Models/mine") :: any, -- R03
 }
 
 CaveModels.maps = {
 	meadows_hideout = require("@self/Maps/meadows_hideout") :: any,
 	meadows_burrow = require("@self/Maps/meadows_burrow") :: any,
 	meadows_cave = require("@self/Maps/meadows_cave") :: any,
+	ashen_lair = require("@self/Maps/ashen_lair") :: any, -- R03
 	dungeon_meadows = require("@self/Maps/dungeon_meadows") :: any,
 	dungeon_duskwood = require("@self/Maps/dungeon_duskwood") :: any,
 	dungeon_ashen = require("@self/Maps/dungeon_ashen") :: any,
 	dungeon_frostpeak = require("@self/Maps/dungeon_frostpeak") :: any,
+	ashen_cave = require("@self/Maps/ashen_cave") :: any, -- R03
 	duskwood_den = require("@self/Maps/duskwood_den") :: any, -- R02
 	duskwood_barrow = require("@self/Maps/duskwood_barrow") :: any,
 	duskwood_cave = require("@self/Maps/duskwood_cave") :: any,
+	ashen_mine = require("@self/Maps/ashen_mine") :: any, -- R03
 } :: { [string]: Map }
 
 CaveModels.models = {} :: { [string]: Model }

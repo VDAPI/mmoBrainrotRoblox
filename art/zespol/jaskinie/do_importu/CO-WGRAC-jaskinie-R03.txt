@@ -1,0 +1,14 @@
+Jaskinie R03 (Popielne Pustkowia): Opuszczona Kopalnia, Leże Wywerny, Kuźnia Głębin (3 pliki GLB)
+
+Jak: Import 3D w Studio (wszystkie naraz, bez łączenia siatek w jedną), zostaw w Workspace, potem
+tools/studio/sort_imports.luau w Command Bar (-> ReplicatedStorage.Assets.Kit.cave) i zapisz miejsce.
+
+  cave_pack_mine_01.glb         Opuszczona Kopalnia (150 siatek)
+  cave_pack_lair_01.glb         Leże Wywerny (124 siatki)
+  cave_pack_forge_01.glb        Kuźnia Głębin (130 siatek)
+
+Potrzebny jest też cave_pack_rocks_01.glb z rundy R01 (wspólne skały). Jeśli już jest w miejscu, nie wgrywaj go drugi raz.
+
+Modele w pliku leżą jeden na drugim: tak ma być, gra rozstawia je sama według danych.
+Jaskinia zmienia się dopiero, gdy są w miejscu skały i jej własna paczka. Do tego czasu zostają stare klocki i
+stare światło.

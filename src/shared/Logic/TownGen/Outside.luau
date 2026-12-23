@@ -302,16 +302,13 @@ local function farm(f: any, i: number, ground: Ground, out: { Build })
 	local function gy(lx: number, lz: number): number
 		return ground(toWorld(f.x, f.z, f.rot, lx, lz)) - y0
 	end
-	local corners = { { -18, -12 }, { 19, -12 }, { 19, 11 }, { -18, 11 } }
-	for k, a in corners do
-		local b = corners[k % 4 + 1]
-		if k == 1 then
-			Parts.fence(bp, a[1], gy(a[1], a[2]), a[2], -2.5, gy(-2.5, -12), -12, "rail")
-			Parts.fence(bp, 2.5, gy(2.5, -12), -12, b[1], gy(b[1], b[2]), b[2], "rail")
-		else
-			Parts.fence(bp, a[1], gy(a[1], a[2]), a[2], b[1], gy(b[1], b[2]), b[2], "rail")
-		end
-	end
+	Parts.fences(bp, "rail", gy, {
+		{ -18, -12, -2.5, -12 },
+		{ 2.5, -12, 19, -12 },
+		{ 19, -12, 19, 11 },
+		{ 19, 11, -18, 11 },
+		{ -18, 11, -18, -12 },
+	})
 	-- miasto R22: the ricks, the cart and the tree round the barn's ramp, ladder and hay
 	Parts.haystack(bp, -5.2, gy(-5.2, -9.2), -9.2, 2.2, "shell")
 	Parts.haystack(bp, -5.2, gy(-5.2, 9), 9, 1.8, "shell")

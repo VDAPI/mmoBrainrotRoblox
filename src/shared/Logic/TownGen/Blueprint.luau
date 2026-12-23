@@ -33,6 +33,9 @@ export type Piece = {
 	fxColor: string?, -- S45: colour of the flame / glow of a "fire", "candle" or "lamp" piece (part attribute FxColor)
 	shadow: boolean?, -- false = casts no shadow (a low ridge lying on another piece)
 	k: number?, -- W02: index of the kit slot (Blueprint.kits) this piece belongs to
+	-- miasto R23: a colliding piece of a slot that exists only while its model stands ("model": the collision made for the
+	-- model, never drawn, always kept) or only while it does not ("plain": the generator's look with its own collision)
+	only: ("model" | "plain")?,
 }
 
 -- W02: one prop of the asset kit (a tree, a rock, a bush...) the pieces between beginKit and endKit draw. When the
@@ -78,6 +81,7 @@ export type Options = {
 	jitter: number?, -- colour jitter override (0..1), default 0.05
 	fxColor: string?, -- S45: flame / glow colour of a "fire", "candle" or "lamp" piece
 	shadow: boolean?, -- false = casts no shadow
+	only: ("model" | "plain")?, -- miasto R23: see Piece
 }
 
 type Mat3 = { number }
@@ -213,6 +217,7 @@ function Blueprint.add(
 		fxColor = o.fxColor,
 		shadow = o.shadow,
 		k = self.slot,
+		only = o.only,
 	}
 	table.insert(self.pieces, piece)
 	if lod == "shell" then

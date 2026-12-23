@@ -332,6 +332,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
 	"outside:barn", -- miasto R22: a barn's walls and roof (the generator's), not its ladder and hay
 	"prop:forgeWheel", -- miasto R22: the wheel's stone pier alone (the generator's box)
+	"prop:boulder", -- miasto R23: tilted boxes on the stones (Logic/TownGen/Props BOULDER_BOXES)
 	"outside:drawbridge", -- miasto R21: a gate's drawbridge (the generator's deck, ramps, low walls and posts)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
@@ -345,8 +346,11 @@ Kit.NEAR = table.freeze({
 	["under:wildflowers"] = true,
 	["prop:fencePost"] = true,
 	["prop:fenceRail"] = true,
+	["prop:fenceRailB"] = true,
 	["prop:fencePicket"] = true,
+	["prop:fencePicketB"] = true,
 	["prop:fenceWattle"] = true,
+	["prop:fenceWattleB"] = true,
 	["prop:graveA"] = true,
 	["prop:graveB"] = true,
 	["prop:graveC"] = true,
@@ -367,6 +371,8 @@ Kit.NEAR = table.freeze({
 	["prop:grindstone"] = true,
 	["prop:quenchTub"] = true,
 	["prop:quiver"] = true,
+	["prop:reeds"] = true,
+	["prop:lilies"] = true,
 }) :: { [string]: boolean }
 
 -- 2026-12-23 (miasto R22): the meshes of a slot's model the client turns round the Build's "wheelAxle" piece
@@ -529,6 +535,35 @@ local function streetLamp(anchor: { number }): Variant
 	local out = lamp("city_streetlamp_lt_01")
 	out.fallback = lamp("city_streetlamp_01")
 	return out
+end
+
+-- 2026-12-23 (miasto R23, art/zespol/miasto/podworka v3): the city's own fence, cart, woodpile and haystack: its list beside
+-- `default`, the older Blender prop, which the other maps keep and which stands in the city until the new one is
+-- imported (the same box, so the same fit and stretch).
+local function yard(model: string, before: Variant): { Variant }
+	local out = table.clone(before)
+	out.model = model
+	out.fallback = before
+	return { out }
+end
+-- miasto R23 (kwiaty-glazy v3): a clump of the city's meadows; `before` = the clump of the plant pack until its import
+local function clump(
+	model: string,
+	weight: number,
+	scale: { number },
+	sink: number,
+	anchor: { number },
+	before: Variant
+): Variant
+	return {
+		model = model,
+		weight = weight,
+		scale = scale,
+		yaw = true,
+		sink = sink,
+		anchor = anchor,
+		fallback = before,
+	}
 end
 
 -- the kinds of the plan's fillers (docs/miasto/tools/extras.py FILLERS) and their models
@@ -835,6 +870,13 @@ Kit.slots = {
 	["prop:plazaPlanterB"] = filler("city_planter_b_03", 8.3, { 0, 0 }, 0),
 	-- miasto R22 (gospodarstwo v3): the Forge's water wheel with its pier, trestle and chute, z 0 the water's level
 	["prop:forgeWheel"] = filler("city_forgewheel_01", 18.004, { -0.76, -0.208 }, 0.2279),
+	-- miasto R23 (kwiaty-glazy v3): the pond's boulders (Logic/TownGen/Props), the reeds and lilies along the low banks
+	-- (Logic/TownGen/Shore), 1:1 at slot scale 1, z 0 the water's level
+	["prop:boulderA"] = filler("city_boulder_a_01", 9.984, { -0.27, -0.03 }, 0.637),
+	["prop:boulderB"] = filler("city_boulder_b_01", 9.112, { 0.51, -0.15 }, 0.674),
+	["prop:boulderC"] = filler("city_boulder_c_01", 9.602, { 0.42, -0.02 }, 0.702),
+	["prop:reeds"] = filler("city_reeds_01", 6.3, { 0.22, -0.01 }, 0.349),
+	["prop:lilies"] = filler("city_lilies_01", 0.475, { -0.04, 0.13 }, -0.063),
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
 	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
 	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),
@@ -876,9 +918,24 @@ Kit.slots = {
 	-- woodpile are stretched to their length along the slot's X, the haystack scales with its radius
 	["prop:bench"] = { fit = "height", size = 1.8, default = { fixed("common_bench_01", 0) } },
 	["prop:stoneBench"] = { fit = "width", size = 4.4, default = { fixed("common_stonebench_01", 0) } },
-	["prop:haystack"] = { fit = "width", size = 2.3, default = { v("common_haystack_01", 1, 0.95, 1.05) } },
-	["prop:cart"] = { fit = "width", size = 7.8, default = { fixed("common_cart_01", 180) } }, -- Studio 2026-12-08: shafts +Y in Blender = +Z
-	["prop:woodpile"] = { fit = "height", size = 3.2, default = { fixed("common_woodpile_01", 0) } },
+	["prop:haystack"] = {
+		fit = "width",
+		size = 2.3,
+		default = { v("common_haystack_01", 1, 0.95, 1.05) },
+		city = yard("city_haystack_04", v("common_haystack_01", 1, 0.95, 1.05)),
+	},
+	["prop:cart"] = {
+		fit = "width",
+		size = 7.8,
+		default = { fixed("common_cart_01", 180) },
+		city = yard("city_cart_04", fixed("common_cart_01", 180)),
+	}, -- Studio 2026-12-08: shafts +Y in Blender = +Z
+	["prop:woodpile"] = {
+		fit = "height",
+		size = 3.2,
+		default = { fixed("common_woodpile_01", 0) },
+		city = yard("city_woodpile_04", fixed("common_woodpile_01", 0)),
+	},
 	-- 2026-12-08: the hunters' lodge props (TownGen/ClassHalls); the target is the same from both faces, the hide rack is
 	-- stretched to its length along the slot's X (2026-12-12: the market's pillory went, it stood before the Hall of Fame)
 	["prop:archeryTarget"] = { fit = "height", size = 4.9, default = { fixed("common_archerytarget_01", 0) } },
@@ -911,10 +968,49 @@ Kit.slots = {
 	},
 	-- 2026-12-08: fences (TownGen/Parts.fence): one span between two posts, its post at the span's -X end and the
 	-- posts a stud deep under the slot's foot; stretched to the span (4 to 8 studs); the last post of a fence alone
-	["prop:fenceRail"] = { fit = "height", size = 3.8, default = { fixed("common_fencerail_01", 0) } },
-	["prop:fencePicket"] = { fit = "height", size = 3.8, default = { fixed("common_fencepicket_01", 0) } },
-	["prop:fenceWattle"] = { fit = "height", size = 3.8, default = { fixed("common_fencewattle_01", 0) } },
-	["prop:fencePost"] = { fit = "height", size = 3.8, default = { fixed("common_fencepost_01", 0) } },
+	-- miasto R23: every other span is the "B" one (the same fence with other rails or boards)
+	["prop:fenceRail"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencerail_01", 0) },
+		city = yard("city_fencerail_04", fixed("common_fencerail_01", 0)),
+	},
+	["prop:fenceRailB"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencerail_01", 0) },
+		city = yard("city_fencerail_04b", fixed("common_fencerail_01", 0)),
+	},
+	["prop:fencePicket"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencepicket_01", 0) },
+		city = yard("city_fencepicket_04", fixed("common_fencepicket_01", 0)),
+	},
+	["prop:fencePicketB"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencepicket_01", 0) },
+		city = yard("city_fencepicket_04b", fixed("common_fencepicket_01", 0)),
+	},
+	["prop:fenceWattle"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencewattle_01", 0) },
+		city = yard("city_fencewattle_04", fixed("common_fencewattle_01", 0)),
+	},
+	["prop:fenceWattleB"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencewattle_01", 0) },
+		city = yard("city_fencewattle_04b", fixed("common_fencewattle_01", 0)),
+	},
+	["prop:fencePost"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencepost_01", 0) },
+		city = yard("city_fencepost_04", fixed("common_fencepost_01", 0)),
+	},
 	-- 2026-12-23 (miasto R20): the graveyard by the cathedral (Logic/TownGen/Graveyard): five graves, the lych gate, the
 	-- wall with its urn niches to the inside (its back, Blender +Y), the corner posts, the buildings, the oak, the fence
 	-- of the family plots and the raven on its pedestal
@@ -1288,7 +1384,28 @@ Kit.slots = {
 		fit = "height",
 		size = 1.4,
 		grass = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
-		city = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
+		-- miasto R23 (kwiaty-glazy v3): four flowers and an ear of grass
+		city = {
+			clump(
+				"city_flowers_white_01",
+				3,
+				{ 0.95, 1.2 },
+				0.097,
+				{ 0.08, -0.01 },
+				v("grass_flowers_02", 1, 0.8, 1.1)
+			),
+			clump("city_flowers_yellow_01", 3, { 0.9, 1.15 }, 0.1, { 0.12, 0.09 }, v("grass_flowers_02", 1, 0.8, 1.1)),
+			clump("city_flowers_violet_01", 2, { 1.05, 1.3 }, 0.086, { 0.03, 0 }, v("grass_flowers_02", 1, 0.8, 1.1)),
+			clump(
+				"city_flowers_poppy_01",
+				2,
+				{ 0.95, 1.2 },
+				0.089,
+				{ 0.04, -0.04 },
+				v("grass_flowers_01", 1, 0.8, 1.05)
+			),
+			clump("city_grass_ears_01", 4, { 1, 1.25 }, 0.089, { 0.08, 0.04 }, v("grass_flowers_01", 1, 0.8, 1.05)),
+		},
 	},
 	["under:mushrooms"] = {
 		fit = "height",
