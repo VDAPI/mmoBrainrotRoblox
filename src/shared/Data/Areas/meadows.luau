@@ -7,6 +7,7 @@
 -- The layout draws the roads from here; Logic/AreaSpawns places the monster groups.
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east).
@@ -149,7 +150,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: toad_mire
 		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 76 },
 		-- prepared: old_oakwood
-		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 86 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
+		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 108 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
 		-- prepared: rabbit_glade
 		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 100 },
 	}
@@ -532,21 +533,19 @@ local data: Types.MapAreas = {
 			nodes = { "bush_meadowsweet", "vein_copper" },
 			theme = "poachers",
 		},
-		{
-			id = "meadows_poacherspen", -- a glade deep in the Old Forest, off the forest path
+		-- 2026-12-23: on the Old Oakwood's glade (Data/WorldModels old_oakwood; before: a glade at (-18, -478))
+		WorldModels.hideout("meadows", "old_oakwood", {
+			id = "meadows_poacherspen",
 			nameKey = "lair.meadows_poacherspen.name",
 			area = "meadows_oldforest",
-			x = -18,
-			z = -478,
-			r = 22,
-			rot = 240,
+			rot = 230,
 			lv = { 9, 11 },
 			elite2 = "boar",
 			guards = { "boar", "carrionCrow" },
 			guardGroups = 3,
 			nodes = { "bush_nightshade", "vein_copper" },
 			theme = "poachers",
-		},
+		}),
 	},
 }
 

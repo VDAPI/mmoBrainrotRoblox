@@ -1493,13 +1493,18 @@ GEO.world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any
 -- generator's wallow, a fallen tree, its rocks and the rooted earth in its outline.
 table.insert(PLACEMENTS, {
 	id = "old_oakwood",
+	-- 2026-12-23 (owner: no room in the places): the sounder in the gate, the Elite II of the Poachers' Pen on the glade
+	-- before the great trunk (Data/Areas/meadows lairs)
+	scale = 1.25,
+	-- a crack in the knolls' roots nobody jumps out of at this size (world_audit TRAP): filled up
+	fill = { { kind = "box", x = { -1.7, -0.7 }, y = { 48.7, 49.7 }, z = { 23, 30.5 } } },
 	model = "world_old_oakwood_01",
 	map = "meadows",
 	role = "camp",
 	at = { x = -205, z = -560 },
 	rot = 230,
 	ground = { samples = { { 0, -24 }, { -40, -40 }, { 40, -40 }, { -40, 30 }, { 40, 30 } }, sink = 0 },
-	pads = { { x = 0, y = 0, rIn = 70, rOut = 84, h = 0, material = "Grass" } },
+	pads = { { x = 0, y = 0, rIn = 62, rOut = 68, h = 0, material = "Grass" } },
 	clear = 84,
 	persistent = false,
 	replacesBuilds = { "BoarWallow" },
@@ -1507,9 +1512,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "meadows_oldforest",
 		kind = "boar",
-		plaza = { { 0, -24, 15 } },
+		plaza = { { -2, -46, 15 } },
 		gate = { 0, -44 },
 		door = { 0, -66 },
+		elite = { x = -1, y = -11, r = 19, variant = "elite2" },
 	},
 })
 -- (end debowy-las)

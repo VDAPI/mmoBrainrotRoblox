@@ -30,12 +30,11 @@ describe("the Wolves' Lair (world_wolf_den_01, prepared)", function()
 			0
 		)
 		expect(why).toBe("walked")
-		top, why =
-			ModelFloor.walk(
-				geo,
-				ModelFloor.art(entry, { { 23, 23 }, { 8, 21.5 }, { 4, 22 }, { -5.5, 1 } }),
-				(assert(top, "the ramp's top"))
-			)
+		top, why = ModelFloor.walk(
+			geo,
+			ModelFloor.art(entry, { { 23, 23 }, { 8, 21.5 }, { 4, 22 }, { -5.5, 1 } }),
+			(assert(top, "the ramp's top"))
+		)
 		expect(why).toBe("walked")
 		expect((assert(top, "the rock's tip")) > 29 * SCALE).toBe(true)
 	end)

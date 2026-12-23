@@ -67,7 +67,7 @@ local flats: { Flat } = {
 	-- prepared: toad_mire
 	site("toadHall", 64, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
 	-- prepared: old_oakwood
-	site("wallow", 66, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
+	site("wallow", 84, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
 	-- prepared: rabbit_glade
 	site("rabbitHill", 80, 24), -- the Rabbits' Glade (Data/WorldModels rabbit_glade)
 }
