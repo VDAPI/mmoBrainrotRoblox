@@ -8493,3 +8493,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
 - Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
 - Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.
+- 2026-12-23 jaskinie R01 (właściciel: 100 za Kryjówkę, Kopiec, Mchy i skały): modele jaskiń idą paczkami po motywie (4 GLB zamiast
+  75). Miejsce i rozmiar każdej siatki są w danych (`Data/CaveModels`), więc skala i środek z importu nie mają znaczenia.
+- 2026-12-23 jaskinie R01: model stoi na serwerze, ozdoby `fine` stawia klient (na niskich detalach wcale). Kolizja to najwyżej 8
+  niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
+  światło; nowy kształt terenu trzech jaskiń działa od razu.
+- 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.

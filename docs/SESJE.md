@@ -18366,3 +18366,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Silniki, tylko nowe pola opcjonalne: `Logic/RigidLimbs` (nowy), `RigidMotion` (`limbs`, `flinch.nP`, `stun.nP`), `client/Anim/RigidRig`
   (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
 - Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).
+## 2026-12-23 jaskinie R01: wnętrza trzech jaskiń Łąk z Blendera
+- Sztuka `art/zespol/jaskinie/{skaly,kryjowka,kopiec,mchy}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` →
+  `art/zespol/jaskinie/do_importu/` (4 GLB + `CO-WGRAC-jaskinie-R01.txt`) i `Data/CaveModels/{Models,Maps}`.
+- `Logic/CaveModels` (ramka, farby, zastąpione Buildy, kolizja, światło), `Util/CaveModels` (stawianie), `World/CaveLayout`,
+  `Controllers/CaveDetailController` (ozdoby `fine`), `TownDetailController` (bez zastąpionych Buildów), `WorldController`
+  (światło i kolory terenu jaskini), `Util/TownModels` (`lights`, `meshName` publiczne).
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`; `tools/PerfCells` liczy jaskinię z modelami. Testy:
+  `cavemodels.spec` (ramka bez odbicia, wolne sale, droga od wyjścia do potworów i rud). Bez Studio.

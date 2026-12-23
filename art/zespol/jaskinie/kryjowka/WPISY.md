@@ -1,0 +1,46 @@
+# Wpisy do plików wspólnych: jaskinie.kryjowka v02 (meadows_hideout)
+
+## Pliki
+- `build.py` buduje 31 GLB `cave_smugglers_<co>_01.glb` (`python3 build.py [nazwa…]`), `place.py view.json` liczy z eksportu `place.json`
+  (114 ustawień, 25 świateł), `light.json` = proponowane światło i kolory terenu.
+- Skały wspólne (zestaw v2): `place.json` wskazuje `art/zespol/jaskinie/skaly/*.glb` (pliki agenta `skaly`, niecommitowane tutaj). Kolor idzie z pola
+  `paint` (paleta `granat`: skala #4C566A Slate, ciemna #262C3A Basalt, nalot #66728A Slate). Wymaga `caveview.py` z obsługą `paint`.
+- **Podgląd latarni:** GLB mają kolor #FFB35C i emisję 0,55, a `caveview.py` podnosi każdą emisję do min. 1,5 (stąd biel w v01). Rendery v02 są z kopii
+  `caveview.py`, w której `e = siła × max(kolor emisji)` i `emit = min(e, 4)`; tę poprawkę trzeba wnieść do wspólnego pliku. W grze: zwykły Neon #FFB35C,
+  ogień w koszach Neon #FF7A2E.
+
+## Co zastępuje
+- Usunąć z `CaveDress/Smugglers`: `Lookout`, `LookoutLantern`, `Jetty`, `Contraband_*`, `Sinkhole`, `CouncilTable`, `BoarStakes`, `LookoutRail`,
+  `CouncilLantern`, `ChiefLoot_*`, `ChiefChandelier`, `BoarPen`, `PenLantern`.
+- Zostają: `SmugglersDoorway`, `StreamPlank` (kładka w przejściu do zagrody), `OreVeins`, `RoomTorch_5`.
+- Zachować „życie” z kodu (`drips`, `dustBeam`, `perch`).
+- **Sekret z W21** (otwarta księga z pieczęcią mrozu, płatek i cierń) jest teraz osobnym modelem `ledger`: leży na stole rady pod galerią (stół 178°),
+  [-50,9; 3,3; 57,7]. Jest jeden na całą jaskinię; drugi stół (10°) księgi nie ma. Bez kolizji.
+
+## `tests/fixtures/caveShapes.luau` (świadoma zmiana kształtu)
+- Zmieniony jest tylko wpis `byMap.meadows_hideout` w `CaveShapes` (basen i zatoka w sali 2, alkowa herszta, więcej stalaktytów, błoto i łupek w
+  podłogach). Zamrożone punkty tej mapy trzeba przeliczyć: **`lune run tools/maps/fixture_caveshapes.luau`**, raz, po scaleniu wszystkich jaskiń
+  (gałęzie zmieniałyby ten sam plik, dlatego go tu nie ma).
+- Bez tego `tests/run.luau cave`: 58 przechodzi, 1 pada („matches the frozen shapes”). Sprawdzone z przeliczonym plikiem: 59 przechodzi, 0 pada,
+  a zmienia się w nim wyłącznie `meadows_hideout`.
+- Potwory, przejścia i punkty odrodzenia bez zmian; jedna żyła miedzi w sali 4 przesunęła się o 2 studia.
+
+## `Data/Maps.luau`, preset `caveSmugglers`
+ambient #56647C, outdoorAmbient #4A5468, fogColor #121A2B, fogEnd 420, atmosphere { density .34, haze .2, color #16213A, decay #0B111E },
+tint #F2EADF, saturation .04. Kolory terenu mapy: Rock #4A566C, Slate #3F4A60, Ground #5A4E43, Mud #3E342B, Salt #3A4048.
+
+## Kolizje
+- Pełne: pale, palisada, skrzynie, beczki, skały, podesty niższe niż 3 studia. Bez kolizji: `bridge`, `hub`, `garland`, `hang`, `moon`, `chandelier`, `ledger`, wszystkie
+  żagle, liny i sieci. Galerie (`gallery_*`) z kolizją tylko na słupach i schodach do poziomu 10; mosty są dekoracją.
+- `floor`, `runner`, `rug`: płaskie do 0,3 studa, bez kolizji. Łódź i basen: gracz może wejść do wody (dno 2,5–3 studia pod lustrem).
+
+## Ryzyka
+- Snop księżyca (`moon`, siatka `ksiezyc__Neon`) ma w GLB krycie 1,4 %; importer kolor weźmie, przezroczystość trzeba ustawić ręcznie
+  (Transparency ok. 0,93–0,96) i wyłączyć CastShadow.
+- Budżet: 492 ustawione siatki (340 modele + 152 skały; v01: 742), 135 899 trójkątów ustawionych (w tym skały 51 479), 56 578 unikalnych; najwięcej 8 siatek na model.
+
+## Zmiany v01 → v02
+- Proporczyki usunięte; na linach i mostach wiszą sieci, worki i zwój liny (len #94805C, granat #24345A). Daszek budki, baldachim, żagle, markizy i dachy: jedno
+  łatane płótno #5A5046, bez pasów. Sztandary: granat i zgaszone wino, bez złotych i kremowych pól.
+- Latarnie: 3 pod budką (było 6), 2 na most (było 5), 3 na linę (było 7), 4 na żyrandolu (było 8), mniej na galeriach i przy boksach.
+- Baldachim tronu niżej o 2,7 studa i cały pod stropem; lampa przy mapie odsunięta od sztandaru.

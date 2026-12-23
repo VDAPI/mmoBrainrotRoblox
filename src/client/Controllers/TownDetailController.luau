@@ -20,6 +20,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
+local CaveModels = require(ReplicatedStorage.Shared.Util.CaveModels)
 local Config = require(ReplicatedStorage.Shared.Config)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
@@ -54,8 +55,8 @@ for _, mapId in WorldGen.maps() do
 	local gen = WorldGen.get(mapId)
 	if gen then
 		GENERATORS[mapId] = function()
-			-- R05: without the Builds a present open-world model stands for (as on the server)
-			return TownModels.skipWorld(mapId, gen.all()) :: any
+			-- R05: without the Builds a present open-world model (or a cave's models) stands for (as on the server)
+			return CaveModels.skip(mapId, TownModels.skipWorld(mapId, gen.all())) :: any
 		end
 	end
 end
