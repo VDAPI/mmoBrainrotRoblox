@@ -1645,16 +1645,12 @@ function Library.telegraph(at: Vector3, radius: number, color: Color3)
 	local size = radius / 0.44
 	local holder, image = surfaceAt("ring", CFrame.new(base), size * 1.08, pale)
 	if holder and image then
-		image.ImageTransparency = 0.2
-		tween(holder, 0.18, { Size = Vector3.new(size, 0.05, size) })
-		tween(image, 0.5, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		Pool.holderLater(holder, 0.55)
-		local inner, innerImage = surfaceAt("ring", CFrame.new(base + Vector3.new(0, 0.02, 0)), size * 0.98, color)
-		if inner and innerImage then
-			innerImage.ImageTransparency = 0.55
-			tween(innerImage, 0.5, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			Pool.holderLater(inner, 0.55)
-		end
+		-- 2026-12-23: half as strong and gone sooner, without the second ring: it marks the reach, the skill's own pieces
+		-- are the picture (the same thick cream circle ruled seven skills)
+		image.ImageTransparency = 0.55
+		tween(holder, 0.14, { Size = Vector3.new(size, 0.05, size) })
+		tween(image, 0.3, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Pool.holderLater(holder, 0.35)
 		return
 	end
 	local count = 16
