@@ -5,24 +5,25 @@ z plików Pielgrzyma v7 (`pielgrzym.py`, `pielgrzym_kit.py`, `pielgrzym_geo.py`,
 Ciało: `tools/postac/cialo_b.py` v3.
 
 Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/baza_kaplan.py --templates <szablony> --out <dir>
---variant v2` (też `v1a`, `v1b`; `--no-render --fast` = liczby, `--shots front,back,runf` = szybkie ujęcia,
-`--obok "etykieta=plik.png|glb,…"` = plansza porównawcza).
+--variant v3` (też `v1a`, `v1b`, `v2`, ale na geometrii v3; wersje takie, jak je pokazano, to commit 30132d43f; `--no-render --fast` = liczby, `--shots front,back,runf` = szybkie ujęcia,
+`--hair` = próba długich włosów i broni, `--obok "etykieta=plik.png|glb,…"` = plansza porównawcza).
 
 ## Strój
 Podstawowy strój Kapłana (dziś `kit_cleric`). Bez Neonu, światła, kości dodatkowych i ozdoby głowy. Włosy widoczne.
 
 ## Warstwy (layered clothing)
 - L1_Tunika: szaroniebieska tunika (kołnierz, wąskie rękawy, spód spódnicy), bandaż na lewym przedramieniu, owijki.
-- L2_Szata: kremowa wełna; spódnica z trzech płatów (przód rozcięty na środku i zachodzący na zakładkę, rozcięcia po
-  bokach), rękawy 3/4.
-- L3_Pelerynka: pelerynka do pół ramienia, płaski kaptur na plecach, zapinka.
+- L2_Szata: kremowa wełna; spódnica z trzech płatów (przód rozcięty na środku, połowy stykają się krawędzią, rozcięcia
+  po bokach), rękawy 3/4.
+- L3_Pelerynka: pelerynka do pół ramienia, zrzucony kaptur jako jeden udrapowany płat (`hood_cowl`), dwie
+  mosiężne zapinki i sznurek.
 - L4_Stula: stuła skrzyżowana na plecach, frędzle, mosiężny medalion.
 - L5_Pas: podwójny sznur z węzłami, dzwonek, księga w płótnie, trzy rolki bandaża.
 - L6_Sandaly: sandały na owijkach.
 
 ## Do integracji (`tools/postac/roblox_b.py`)
-- Przód spódnicy (`robe_front_L`, `robe_front_R`) i tunika pod nią są rozcięte na środku: każda połowa ma wagi tylko
-  swojej nogi. Automatyczne zgadywanie wag nie może ich połączyć, bo noga znów przejdzie przez materiał.
+- Przód spódnicy (`robe_front_L`, `robe_front_R`) i tunika pod nią są rozcięte na środku: pod pasem obie połowy
+  mają wspólne wagi, od połowy uda każda przechodzi na wagi swojej nogi (`skirt_w`). Automatyczne zgadywanie wag nie może ich połączyć, bo noga znów przejdzie przez materiał.
 - Czworokąty spódnic są już pocięte na trójkąty tą samą przekątną na wierzchu, podszewce i tunice (`split_quads`).
   Eksport nie powinien ich łączyć.
 - Dzwonek, księga i rolki mają wagi sztywne (LowerTorso 0.80–0.85 + udo). Mogą zostać w L5.
@@ -32,10 +33,16 @@ Podstawowy strój Kapłana (dziś `kit_cleric`). Bez Neonu, światła, kości do
   Localization do nadania); zastępuje wygląd `kit_cleric` w `Data/ClassLooks` (Cleric) dla ciała B.
 
 ## Paleta
-Krem #DBD0B6 (rozjaśnienia do #E8E2D0, cień #BDB08F), szarobłękit #707D8B, ochra #BE8A33, mosiądz #B08A4A, konopie
+Krem #DBD0B6 (rozjaśnienia do #E8E2D0, cień #BDB08F), szarobłękit #7E868E (w renderze ok. #708196), lamówka
+#434A52, ochra #B28944, haft #E6D8B4, mosiądz #B08A4A, konopie
 #A98F62, skóra #5A3F2A.
 
 ## Kierunki
 - v1a: kremowa pelerynka, stuła w V z przodu, krzyż na plecach, dwa końce do kolan z tyłu.
 - v1b: szaroniebieska pelerynka, stuła owinięta w pasie, końce z przodu.
 - v2 = trasa stuły z v1a na szaroniebieskiej pelerynce z v1b.
+- v3 = v2 po uwagach krytyka: kaptur, zapinki, haft, kolory, miękko rozchylany przód, medalion o 18% większy.
+
+## Pomiar warstwa w warstwę
+`check_layers` (w `v3_pomiary.json`, pole `warstwa_w_warstwe`) liczy pary przecinających się trójkątów różnych części w
+spoczynku, chodzie i biegu. Zostają miejsca ukryte: rękaw w barku, podwinięcie kaptura, tunika pod szatą w biegu.

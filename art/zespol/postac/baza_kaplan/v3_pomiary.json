@@ -1,0 +1,108 @@
+{
+  "rzecz": "postac.baza_kaplan",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Tunika": 1972,
+    "L2_Szata": 2436,
+    "L3_Pelerynka": 1854,
+    "L4_Stula": 1096,
+    "L5_Pas": 1732,
+    "L6_Sandaly": 426
+  },
+  "trojkaty_razem": 9516,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Tunika": "szaroblekitna tunika (kolnierz, waskie rekawy, spod spodnicy), bandaz na lewym przedramieniu, owijki na lydkach",
+    "L2_Szata": "kremowa welniana szata z rozcieciami po bokach i rekawami 3/4",
+    "L3_Pelerynka": "krotka pelerynka z ciemniejsza lamowka, kaptur udrapowany na plecach, dwie mosiezne zapinki ze sznurkiem",
+    "L4_Stula": "zloto-ochrowa stula skrzyzowana na plecach, fredzle, mosiezny medalion slonca",
+    "L5_Pas": "podwojny sznur z wezlami, dzwonek modlitewny, ksiega w plotnie, trzy rolki bandazy",
+    "L6_Sandaly": "sandaly na owijkach, rzemienie, mosiezne guziki"
+  },
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "emisja": "brak",
+    "wykorzystanie_atlasu": 0.773
+  },
+  "gestosc_tekseli_px_na_stud": 106.9,
+  "szerokosci_studs": {
+    "barki": 2.636,
+    "talia": 2.681,
+    "dol": 1.415
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.462,
+    "talia": 1.533,
+    "dol": 1.415
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w czesci ciala glebiej niz 0.012 studa; spoczynek, chod, bieg",
+    "rest": 3,
+    "walk": 3,
+    "run": 3,
+    "elementy": {
+      "rest:tunic_torso>LeftUpperArm": 1,
+      "rest:robe_torso>LeftUpperArm": 1,
+      "rest:robe_torso>RightUpperArm": 1,
+      "walk:trousers_Left>LowerTorso": 1,
+      "walk:robe_torso>LeftUpperArm": 1,
+      "walk:robe_torso>RightUpperArm": 1,
+      "run:trousers_Left>LowerTorso": 1,
+      "run:robe_torso>LeftUpperArm": 1,
+      "run:robe_torso>RightUpperArm": 1
+    }
+  },
+  "warstwa_w_warstwe": {
+    "metoda": "pary przecinajacych sie trojkatow roznych czesci stroju (bez zszytych i przypietych)",
+    "rest": 189,
+    "walk": 242,
+    "run": 542,
+    "pary": {
+      "rest:hood_cowlxstole_Left": 21,
+      "rest:hood_cowlxstole_Right": 21,
+      "rest:robe_backxrobe_front_L": 19,
+      "rest:robe_backxrobe_front_R": 19,
+      "rest:robe_torsoxtunic_sleeve_Left": 2,
+      "rest:robe_torsoxtunic_sleeve_Right": 2,
+      "rest:sleeve_Leftxtunic_sleeve_Left": 10,
+      "rest:sleeve_Leftxtunic_torso": 24,
+      "rest:sleeve_Rightxtunic_sleeve_Right": 10,
+      "rest:sleeve_Rightxtunic_torso": 23,
+      "rest:stole_Leftxstole_Right": 38,
+      "walk:hood_cowlxstole_Left": 21,
+      "walk:hood_cowlxstole_Right": 21,
+      "walk:robe_backxrobe_front_L": 19,
+      "walk:robe_backxrobe_front_R": 18,
+      "walk:sleeve_Leftxtunic_sleeve_Left": 10,
+      "walk:sleeve_Leftxtunic_torso": 32,
+      "walk:sleeve_Rightxtunic_sleeve_Right": 10,
+      "walk:sleeve_Rightxtunic_torso": 34,
+      "walk:stole_Leftxstole_Right": 38,
+      "walk:trousers_Leftxtunic_skirt": 17,
+      "walk:trousers_Rightxtunic_skirt": 22,
+      "run:capexsleeve_Left": 5,
+      "run:hood_cowlxstole_Left": 21,
+      "run:hood_cowlxstole_Right": 21,
+      "run:robe_backxrobe_front_L": 19,
+      "run:robe_backxrobe_front_R": 18,
+      "run:robe_backxtrousers_Right": 30,
+      "run:robe_backxtunic_skirt": 168,
+      "run:robe_front_Lxtrousers_Left": 8,
+      "run:sleeve_Leftxtunic_sleeve_Left": 10,
+      "run:sleeve_Leftxtunic_torso": 34,
+      "run:sleeve_Rightxtunic_sleeve_Right": 13,
+      "run:sleeve_Rightxtunic_torso": 33,
+      "run:stole_Leftxstole_Right": 38,
+      "run:stole_Leftxtunic_skirt": 15,
+      "run:trousers_Leftxtunic_skirt": 57,
+      "run:trousers_Rightxtunic_skirt": 52
+    }
+  }
+}
