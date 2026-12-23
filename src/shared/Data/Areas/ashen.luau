@@ -75,6 +75,8 @@ local SITES: { [string]: Site } = {
 	basiliskDen = { x = 118, z = -246, rot = 203 },
 	basiliskJaw = { x = 106, z = -274, rot = 203 },
 	-- prepared: salamander_springs
+	-- the Salamander Springs (2026-12-23, prepared: Równiny Salamander, Data/WorldModels salamander_springs, open north)
+	salamanderSprings = { x = -616, z = 180, rot = 12 },
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
 	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
@@ -268,6 +270,8 @@ local data: Types.MapAreas = {
 		-- 2026-12-23 (prepared): from the old royal road to the basilisks' lair (Data/WorldModels basilisk_lair)
 		{ points = { 166.8, -131, 145.4, -181.6 }, width = 10, material = "Ground" },
 		-- prepared: salamander_springs
+		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
+		{ points = { -637, 81, -631, 111 }, width = 8, material = "Ground" },
 	},
 	lakes = {
 		{ x = -560, z = 612, r = 24 }, -- the last pond of the oasis
@@ -328,6 +332,7 @@ local data: Types.MapAreas = {
 		at("stoneCaravan", 20),
 		at("robbedWagons", 20),
 		-- prepared: salamander_springs
+		at("salamanderSprings", 90), -- 2026-12-23 (prepared): the springs, the cone and the cliffs
 		-- prepared: basilisk_lair
 		at("basiliskDen", 78), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
 		at("pyramid", 56),

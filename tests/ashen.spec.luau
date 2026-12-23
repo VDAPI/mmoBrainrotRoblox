@@ -951,8 +951,8 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			end
 			-- the S46 data (tests above pin the areas and their 56 groups): the avoid circles stay 52
 			-- (R10: one more, round the Wyvern Crags' world model; R11: and the lava forge's)
-			-- (2026-12-23, prepared: the scorpions' nests')
-			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1)
+			-- (2026-12-23, prepared: the scorpions' nests' and the Salamander Springs')
+			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1)
 			expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 			-- NPC places are named apart from every site of every map (/tparea looks at npcSpots first)
 			for name in spots do
@@ -1018,8 +1018,9 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- took other places: -11605 / 1339 before)
 			-- (R12: the burnt ruins' model keeps its plaza, moat and walls clear of nodes, Data/Areas/ashen avoid
 			-- ruinsSquare r 88: -12003 / 1008 before)
-			expect(sx).toBe(-11803)
-			expect(sz).toBe(875)
+			-- (2026-12-23, prepared: the Salamander Springs' circle: -11803 / 875 before)
+			expect(sx).toBe(-11937)
+			expect(sz).toBe(968)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then
@@ -1138,7 +1139,8 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			end
 		end
 		-- R10: the Wyvern Crags' circle, R11: the lava forge's, 2026-12-23 (prepared): the scorpions' nests'
-		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1)
+		-- and the Salamander Springs'
+		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1)
 		expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 	end)
 

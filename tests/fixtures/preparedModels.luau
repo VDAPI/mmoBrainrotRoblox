@@ -30,6 +30,7 @@ PREPARED.basilisk_lair = {}
 -- (end leze-bazyliszka)
 
 -- prepared: rowniny-salamander
+PREPARED.salamander_springs = { home = 2, replaces = false } -- no named build stood there
 -- (end rowniny-salamander)
 
 return PREPARED

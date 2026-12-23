@@ -1389,6 +1389,31 @@ table.insert(PLACEMENTS, {
 -- (end leze-bazyliszka)
 
 -- prepared: rowniny-salamander
+-- Równiny Salamander (Ashen, the Salamander Flats): the plain's level, the way in to the north (its spur from the town's
+-- road); no named build stood here, only the generator's random grounds.
+GEO.world_salamander_springs_01 = require("@self/Models/world_salamander_springs_01") :: any
+table.insert(PLACEMENTS, {
+	id = "salamander_springs",
+	model = "world_salamander_springs_01",
+	map = "ashen",
+	role = "camp",
+	at = { x = -616, z = 180 },
+	rot = 12,
+	-- on its flat (Data/Terrain/ashen, the open world only: over a cold crack); the plaza's plates lie 0.16 over it
+	ground = { samples = { { 0, 0 }, { 0, -40 }, { -50, -45 }, { 50, -45 }, { -50, 45 }, { 50, 45 } }, sink = 0.05 },
+	pads = {},
+	clear = 92,
+	persistent = false,
+	replacesBuilds = {},
+	sites = { "salamanderSprings" },
+	camp = {
+		area = "ashen_flats",
+		kind = "salamander",
+		plaza = { { 0, -30, 13 } },
+		gate = { 0, -56 },
+		door = { 0, -70 },
+	},
+})
 -- (end rowniny-salamander)
 
 return table.freeze({

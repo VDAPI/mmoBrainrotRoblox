@@ -4541,6 +4541,181 @@ PREPARED['world_basilisk_lair_01'] = {
 # (end leze-bazyliszka)
 
 # prepared: rowniny-salamander
+def salamandry_pools(ns):
+    """The terraces' basins: a full cylinder up to the water one wades on and the rim 0.6 over it as a ring of boxes
+    (none where a higher basin covers it); the bowls hanging on the cone as their own short cylinders."""
+    out = []
+    pools = ns['POOLS']
+    for p in pools:
+        if p.group == 'gejzer' and p.h > 8.0:
+            out.append(cyl((round(p.x, 2), round(p.y, 2)), round(p.r, 2), (round(p.h - p.r, 1), round(p.h - 0.1, 1))))
+            continue
+        wide = min(2.0, p.r * 0.27)
+        out.append(cyl((round(p.x, 2), round(p.y, 2)), round(p.r + 0.1, 2), (-1.0, round(p.h - 0.6, 1))))
+        n = 7 if p.r < 5.5 else 10
+        for k in range(n):
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            mid = (a0 + a1) / 2
+            x, y, _ = p.pt(mid, -wide / 2, 0)
+            if any(q is not p and q.h > p.h and q.holds(x, y, -0.3) for q in pools):
+                continue
+            a, b = p.pt(a0, -wide / 2, 0), p.pt(a1, -wide / 2, 0)
+            out.append(seg_box(a[:2], b[:2], wide / 2, (round(p.h - 1.4, 1), round(p.h, 1))))
+    return out
+
+
+def salamandry_bath(ns):
+    """The bathhouse in its own frame: the podium with the front step, the bath at its water, the kerb, the columns and
+    their beam, the side walls, the apse, the rubble and the spout."""
+    f = (ns['BATH'][0], ns['BATH'][1], -math.pi / 2)
+
+    def b(x0, x1, y0, y1, z0, z1):
+        return frame_box(f, (x0, x1), (y0, y1), (z0, z1))
+
+    def c(x, y, r, z0, z1):
+        px, py = frame_pt(f, x, y)
+        return cyl((round(px, 2), round(py, 2)), r, (z0, round(z1, 1)))
+    out = [b(-15, 15, -12.5, -3, -1, 1), b(-15, 15, 7.5, 12, -1, 1), b(-15, -6.5, -3, 7.5, -1, 1), b(6.5, 15, -3, 7.5, -1, 1),
+           b(-12, 10, -14.1, -12.5, -1, 0.5), b(-6.5, 6.5, -3, 7.5, -1, 0.7),
+           b(-6.5, -3.2, -3.6, -2.4, 0.5, 1.6), b(0, 6.5, -3.6, -2.4, 0.5, 1.6), b(-6.5, 6.5, 6.9, 8.1, 0.5, 1.6),
+           b(-7.1, -5.9, -2.4, 6.9, 0.5, 1.6), b(5.9, 7.1, -2.4, 6.9, 0.5, 1.6),
+           b(-15, -1.4, -11.8, -9.2, 12.5, 15.8), b(-1.2, 1.2, 8.2, 11, 1, 3.6)]
+    for i, x in enumerate((-13.0, -8.2, -3.4, 3.4, 8.2, 13.0)):
+        out.append(b(x - 1.5, x + 1.5, -12.0, -9.0, 1.0, 1.6))
+        out.append(c(x, -10.5, 1.1, 1.0, 12.5 if i < 3 else 1.0 + (7.4, 3.8, 5.6)[i - 3]))
+    for sx, prof in ((-1, (9.5, 9.0, 7.4, 6.2)), (1, (3.0, 4.6, 5.2, 7.8))):
+        for i, h in enumerate(prof):
+            out.append(b(sx * 14.2 - 0.85, sx * 14.2 + 0.85, -4 + 4 * i, 4 * i, 1.0, 1.7 + h))
+    # the apse: nine lengths of wall, the first five under the broken half dome
+    for i, h in enumerate((9.6, 9.6, 9.6, 9.6, 9.6, 8.2, 6.0, 4.2, 2.8)):
+        p, q = [frame_pt(f, 8.35 * math.cos(a), 11 + 8.35 * math.sin(a)) for a in (math.pi * (1 - i / 9), math.pi * (1 - (i + 1) / 9))]
+        out.append(seg_box(p, q, 0.65, (-0.5, round(1.0 + h + (3.0 if i < 5 else 0), 1))))
+    for x, y, s in ((6.0, 9.4, 1.5), (9.0, 12.6, 1.8), (11.2, 9.0, 1.2), (16.8, 14.0, 1.6), (17.4, 3.0, 1.1), (12.5, 16.2, 1.4)):
+        out.append(c(x, y, round(s * 0.9, 2), -0.5, (1.0 if x < 14 and y < 12 else 0) + s))
+    for x, y, half, a in ((5.6, -17.5, 1.3, 0.25), (9.2, -16.6, 1.2, 0.05), (12.4, -17.6, 1.0, 0.6)):
+        u, v = half * math.cos(a), half * math.sin(a)
+        out.append(seg_box(frame_pt(f, x - u, y - v), frame_pt(f, x + u, y + v), 0.8, (-0.5, 1.8)))
+    out.append(b(13.4, 16.4, -14.9, -12.3, -0.5, 1.4))
+    return out
+
+
+def salamandry_collision(objs, spec):
+    """The basins (salamandry_pools), the stair of basalt columns as sloped wedges along the art's own path, the cone,
+    its twin spire and the vents as stacked cylinders after their profiles, the basalt cliffs and the hyenas' shelter
+    from their meshes, the slabs over the embers with their real tops, the gate's columns with the stone salamanders,
+    the burrows, clutches and big obsidian; the bathhouse in salamandry_bath. The falls, the creek, the mosaic, reeds,
+    sulphur, bones, shed skins, ash drifts and embers are walked through."""
+    ns = art_namespace('rowniny-salamander/build.py')
+    cones = record_calls(ns, ['cone_mesh'], ['terraces', 'geyser', 'cliffs'])['cone_mesh']
+    tops = record_calls(ns, ['hull'], ['basking'])['hull']
+    small = record_calls(ns, ['burrow', 'clutch', 'shards'], ['life'])
+    gate = record_calls(ns, ['hexcol'], ['gate'])['hexcol']
+    # the walked line up the stair: the middle of its two columns abreast, from the ground up onto the top basin's rim
+    line = []
+    for x, y, h in ns['STAIR']:
+        a = math.atan2(y - ns['TY'], x - ns['TX'])
+        line.append((round(x + 1.65 * math.cos(a), 2), round(y + 1.65 * math.sin(a), 2), round(h, 2)))
+    a = math.atan2(line[1][1] - line[0][1], line[1][0] - line[0][0])
+    line = [(round(line[0][0] - 3.0 * math.cos(a), 2), round(line[0][1] - 3.0 * math.sin(a), 2), 0.0)] + line
+    peak = max(ns['POOLS'], key=lambda p: p.h)
+    d = math.atan2(peak.y - line[-1][1], peak.x - line[-1][0])
+    line.append((round(line[-1][0] + 3.4 * math.cos(d), 2), round(line[-1][1] + 3.4 * math.sin(d), 2), round(peak.h, 2)))
+    paths = [(3.5, line)]
+    path = path_height(paths, 0.2)
+    pools = [p for p in ns['POOLS'] if p.group != 'gejzer' or p.h <= 8.0]
+
+    def walked(x, y):
+        z = [p.h - 0.6 for p in pools if p.holds(x, y)]
+        s = path(x, y)
+        return max(z + [s]) if s is not None else max(z) if z else None
+    out = mesh_solids(objs, {'names': ['salamandry_klif_tyl', 'salamandry_klif_boki', 'salamandry_hieny'], 'solids': walked,
+                             'level': path_level(paths, 0.3), 'tol': 1.2, 'reach': 40.0, 'over': True})
+    for p, q in zip(line, line[1:]):
+        out.append(ramp_between(p, q, 3.5, p[2], q[2], -1.0))
+        if p[2] > 1.0:      # closes the wedge-shaped gap between two lengths, under both
+            out.append(cyl(p[:2], 3.4, (-1.0, round(p[2] - 1.9, 1))))
+    # the narrow cleft between the stair and the back cliff: a floor one gets out of over the cliff (12 and up there)
+    for x, y, h in ns['STAIR']:
+        if 22.0 < h < 36.0:
+            a = math.atan2(y - ns['TY'], x - ns['TX'])
+            out.append(cyl((round(x + 6.0 * math.cos(a), 2), round(y + 6.0 * math.sin(a), 2)), 2.4, (-1.0, 8.0)))
+    # and the slits a stud wide between the stair's inner edge and the columns beside it
+    out += [box((27.8, 32.2), (47.6, 49.2), (-1.0, 17.0)), box((35.8, 38.2), (44.8, 47.2), (-1.0, 13.0)),
+            box((13.8, 15.2), (44.8, 46.2), (-1.0, 13.0)), box((10.8, 12.2), (39.8, 42.2), (-1.0, 30.0))]
+    out += salamandry_pools(ns)
+    kx, ky = ns['KX'], ns['KY']
+    for z0, z1, r in ((-1.0, 3.0, 16.4), (3.0, 8.6, 12.6), (8.6, 14.5, 9.6), (14.5, 23.0, 7.6), (23.0, 34.6, 5.6), (34.6, 48.8, 4.1), (48.8, 58.2, 3.3)):
+        t = ((z0 + z1) / 2 / 58.2) ** 2
+        out.append(cyl((round(kx + 4.0 * t, 2), round(ky - 1.5 * t, 2)), r, (z0, z1)))
+    for a, k, _ in cones:
+        cx, cy, prof = a[0], a[1], a[2]
+        if prof[-1][0] > 50:
+            continue
+        lean, top = k.get('lean', (0.0, 0.0)), prof[-1][0]
+        cuts = (0.0, 0.3, 0.55, 0.8, 1.0) if top > 20 else (0.0, 0.35, 1.0)
+        for u, v in zip(cuts, cuts[1:]):
+            m, t = (u + v) / 2 * top, ((u + v) / 2) ** 2
+            r = next(r0 + (r1 - r0) * (m - z0) / (z1 - z0) for (z0, r0), (z1, r1) in zip(prof, prof[1:]) if z0 <= m <= z1)
+            out.append(cyl((round(cx + lean[0] * t, 2), round(cy + lean[1] * t, 2)), round(r, 2), (round(u * top, 1) if u else -0.5, round(v * top, 1))))
+    for a, _, _ in tops:
+        pts = [Vector(p) for p in a[1]]
+        high = max(p.z for p in pts)
+        rim = pts[-(len(pts) // 3):]
+        cx, cy = sum(p.x for p in rim) / len(rim), sum(p.y for p in rim) / len(rim)
+        reach = sorted(math.hypot(p.x - cx, p.y - cy) for p in rim)
+        out.append(cyl((round(cx, 2), round(cy, 2)), round(sum(reach) / len(reach) * 0.92, 2), (-0.5, round(high - 0.05, 2))))
+    for a, _, _ in gate:
+        out.append(cyl((round(a[0], 2), round(a[1], 2)), round(a[3] * 0.93, 2), (-0.5, round(a[2], 1))))
+    for s in (-1, 1):
+        f = (s * 15.0, -54.8, s * -0.95)
+        out.append(seg_box(frame_pt(f, 0, 2.4), frame_pt(f, 0, -3.4), 1.4, (6.8, 10.4)))
+        out.append(seg_box(frame_pt(f, 0, -4.6), frame_pt(f, 0, -7.0), 0.9, (8.8, 10.8)))
+        out.append(cyl((s * 8.8, -61.5), 1.1, (-0.5, 4.3)))
+    f = (ns['BATH'][0], ns['BATH'][1], -math.pi / 2)
+    for x, y, z in ((-10.6, -14.6, 4.1), (10.2, -5.6, 4.5)):
+        out.append(cyl(tuple(round(v, 2) for v in frame_pt(f, x, y)), 1.1, (-0.5, z)))
+    out += salamandry_bath(ns)
+    for a, _, _ in small['burrow']:
+        x, y, s, rz = a[:4]
+        out.append(frame_box((x, y, rz), (-2.5 * s, 2.5 * s), (-0.7 * s, 4.0 * s), (-0.5, 2.7 * s)))
+    for a, _, _ in small['clutch']:
+        x, y, s = a[:3]
+        out.append(cyl((x, y), round(3.5 * s, 2), (-0.5, 0.6)))
+        out.append(cyl((x, y), round(2.1 * s, 2), (0.0, round(2.3 * s, 1))))
+    for a, _, _ in small['shards']:
+        x, y, s = a[:3]
+        if s >= 1.9:
+            out.append(cyl((x, y), round(s * 0.65, 2), (-0.5, round(s * 1.7, 1))))
+    for x, y, rz, length in ((-22, 2, 0.5, 8), (50, -3.5, 2.7, 7), (-49, -21, 1.2, 6)):
+        u, v = length * math.cos(rz), length * math.sin(rz)
+        out.append(seg_box((x + 1.5 * math.cos(rz), y + 1.5 * math.sin(rz)), (x + u - 1.5 * math.cos(rz), y + v - 1.5 * math.sin(rz)), 1.5, (-0.5, 3.2)))
+    return out
+
+
+PREPARED['world_salamander_springs_01'] = {
+    # Spalone Pustkowia, Równiny Salamander (ashen_flats, 45-50): a hill of travertine basins (3-39.5) with falls from one
+    # to the next, a leaning geyser cone (59) beside it, basalt cliffs whose lower columns are a stair to the top basin,
+    # warm slabs over embers with burrows and clutches, a ruined bathhouse with a mosaic, the hyenas' corner; the way in
+    # between two stone salamanders. The origin is the plain's level, the way in from the front.
+    'art': 'rowniny-salamander/v01.glb', 'source': 'swiat.rowniny-salamander v01', 'prefix': 'salamandry',
+    'drop': ['world_salamander_springs_01__ref'],
+    'mats': dict(PREPARED_MATS, kafel3='Slate', kafel4='Slate', zar2='Neon', siarka2='SmoothPlastic', trawertyn='Limestone',
+                 trawertyn2='Limestone', trawertyn3='Limestone', woda_g='SmoothPlastic', woda_o='SmoothPlastic',
+                 woda_t='SmoothPlastic', woda_z='SmoothPlastic', woda_s='SmoothPlastic', jajo2='SmoothPlastic',
+                 wylinka='SmoothPlastic', wylinka2='SmoothPlastic', glina='Slate', glina2='Slate', glina3='Slate', ochra='Limestone', rdza='Limestone'),
+    'transparent': {'salamandry_wylinka': 0.1, 'salamandry_wylinka2': 0.1},
+    'shadowless': ['salamandry_zar', 'salamandry_zar2', 'salamandry_siarka', 'salamandry_siarka2', 'salamandry_szczelina',
+                   'salamandry_woda_s', 'salamandry_piana', 'salamandry_trzcina', 'salamandry_trzcina2'],
+    'lights': [light((-33.0, 33.0, 59.5), 30, 1.2, '#FF9947', lamp=False), light((44.2, -28.0, 3.0), 16, 0.8, '#73F2E6', lamp=False)] + [
+        light(p, 10, 0.6, '#FF8C40', lamp=False) for p in [(-57.0, 15.0, 13.8), (-12.5, 8.5, 9.3), (57.0, 36.0, 11.8),
+                                                           (-60.0, 41.0, 17.8), (-49.1, -23.0, 1.8), (-47.1, -9.7, 2.4),
+                                                           (-48.9, 2.2, 1.5), (-12.9, 38.6, 2.1), (-42.0, 6.0, 4.6)]] + [
+        light(p, 16, 0.8, '#FF7330', lamp=False) for p in [(-34.0, -9.0, 3.0), (-31.0, 9.0, 3.0)]] + [
+        lamp(p, 14, 1.0) for p in [(27.4, -17.4, 5.6), (36.4, -38.2, 6.0), (8.8, -61.5, 5.8), (-8.8, -61.5, 5.8)]],
+    'fx': [{'kind': 'smoke', 'p': p, 'color': '#EDE8DC'} for p in [(-31.0, 32.5, 58.0), (-57.0, 15.0, 13.2), (-52.0, 7.5, 7.2),
+                                                                    (-12.5, 8.5, 8.7), (57.0, 36.0, 11.2), (-60.0, 41.0, 17.2)]],
+    'collide_fn': salamandry_collision,
+}
 # (end rowniny-salamander)
 
 for _name, _spec in PREPARED.items():

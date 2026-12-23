@@ -382,6 +382,12 @@ i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/
 <!-- (end leze-bazyliszka) -->
 
 <!-- prepared: rowniny-salamander -->
+- **Równiny Salamander** (`world_salamander_springs_01`, Spalone Pustkowia, Równiny Salamander): (-616, 180), obrót 12, na
+  wyrównanej równinie nad zimną szczeliną (tylko otwarty świat). Nie zastępuje żadnego nazwanego buildu. Miejsce
+  `salamanderSprings`, krąg 90, odnoga od drogi miasta (-637, 81) - (-631, 111). Baseny są pełne do tafli, po której się
+  brodzi, brzegi 0.6 wyżej; bazaltowe schody to pochyłe rampy aż na najwyższy basen (39.5). W wąskich szczelinach za
+  schodami leżą niewidoczne podłogi, żeby nikt tam nie utknął. Dwie grupy salamander stoją na placu, węzły zbierania
+  przesunęły się poza krąg.
 <!-- (end rowniny-salamander) -->
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
