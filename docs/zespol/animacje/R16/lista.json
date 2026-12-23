@@ -1,0 +1,72 @@
+{
+ "id": "animacje-R16",
+ "tytul": "Mur, cud, promień i celownik",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "shieldWall",
+   "dzial": "Wojownik",
+   "tytul": "Mur Tarcz",
+   "opis": "A: wbija tarczę w ziemię i chowa się za nią na kolanie, a potem przyjmuje cios i odpycha go. B: otwiera tarczę szeroko jak bramę i zatrzaskuje ją przed sobą z tupnięciem.",
+   "zmiana": "Tarcza naprawdę staje się murem, a miecz widać zza pleców.",
+   "gdzie": "Miecz z tarczą.",
+   "dodatki": []
+  },
+  {
+   "id": "miracle",
+   "dzial": "Kapłan",
+   "tytul": "Cud",
+   "opis": "A: dźwiga nad głową ciężkie słońce i wyrzuca je wysoko do rannego. B: chwyta nić światła w górze, wisi na niej całym ciężarem i ściąga ją do sojusznika.",
+   "zmiana": "Podczas skupienia widać wysiłek, a na końcu wyraźne podanie leczenia.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  },
+  {
+   "id": "arcaneTorrent",
+   "dzial": "Mag",
+   "tytul": "Strumień Arkanów",
+   "opis": "A: zapiera się o promień jak o wąż strażacki, w niskim wykroku. B: celuje promieniem jak przez lunetę, wysoki i bokiem do celu.",
+   "zmiana": "Promień ma siłę: odpycha maga, a on go łapie i dociska.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "drawBead",
+   "dzial": "Łowca",
+   "tytul": "Namierzenie",
+   "opis": "A: policzek na kolbie, szerokie nogi i spokojne prowadzenie celu. B: przyczajony jak w zaroślach, broń jedzie po celu od nóg do środka.",
+   "zmiana": "Widać samo celowanie, bez odrzutu i bez udawanego strzału.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "dodatki": [
+    [
+     "v1a_luk",
+     "A z łukiem"
+    ],
+    [
+     "v1b_luk",
+     "B z łukiem"
+    ]
+   ]
+  }
+ ]
+}
