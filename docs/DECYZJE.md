@@ -8487,3 +8487,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Zarost skaluje się wszerz do szczęki (`HeadB.faces`: przód, góra, szerokość; generuje `eksport.py`). Kilkudniowy zarost ma siatkę na
   każdą twarz (`beard_stubble_<twarz>`, `HeadB.PER_FACE`), nie jest przesuwany, a barwę niesie `SurfaceAppearance.Color`.
 - Brwi są w pliku głów (`face_b_heads`), żeby twarz była cała, zanim wejdzie zarost (`face_b_beards`, po ocenie rundy 2).
+- 2026-12-23 potwory (właściciel: „nie musisz mi tego dawać wszystkiego do oceny”): wersję ruchu wybiera krytyk, do gry idzie jedna na
+  potwora, bez wersji zapasowych w kodzie. Skład: `docs/zespol/potwory/WYBOR.md`.
+- Siedem modeli bez kości (ryś i lampart, królik, ropucha, bazyliszek, salamandra, bagienny wąż, ent) ma szkielety z
+  `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
+- Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
+- Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.

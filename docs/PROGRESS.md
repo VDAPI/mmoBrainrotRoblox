@@ -58,6 +58,8 @@
 
 ## Niedokończone (kod)
 
+- **Ruch potworów (2026-12-23):** nowe szkielety 7 modeli i ruchy 14 potworów są w kodzie (`docs/zespol/potwory/WYBOR.md`), nieobejrzane w
+  Studio. Czeka import 7 FBX (tam lista i kroki); do tego czasu te modele grają po staremu.
 - **Kreator, głowa B (2026-12-23):** 8 rzeźbionych twarzy i 15 fryzur w kodzie, działają po imporcie `face_b_heads.glb` i
   `face_b_hair.glb`. Do importu `face_b_beards` (zarost czeka na ocenę) nowe głowy są bez zarostu. Nieobejrzane w Studio:
   malunek (Decal) na siatce z teksturą, podglądy w `ViewportFrame`, włosy pod nakryciami. Brak: okno wg makiety, 7 ozdób, malunki.
