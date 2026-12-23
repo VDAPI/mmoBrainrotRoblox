@@ -2,12 +2,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from grad import key, solve  # noqa: E402
+from grad import key, settle, solve  # noqa: E402
 
 HEADER = """Hailstorm v1b (animacje.hailstorm, R01): the sieve. 0.10-0.17: both hands take the bar, the right foot steps out wide.
 0.26-0.325: it is heaved up over the brow, the left foot in the air. 0.375: the hips drop first. 0.42 (hit, wave 1): the bar is
 jerked down level to the waist and stops dead, both feet wide, knees bent. 0.48 sinks. 0.64-0.80: bounces off into a lower
-heave. 0.92 (wave 2, cast + interval 0.5): a shorter jerk with the sieve tipped to the right. 1.03: the bar rights itself, the right foot
+heave. 0.92 (wave 2, cast + interval 0.5): a shorter jerk, the bar nearly level. 1.03: the bar rights itself, the right foot
 steps home.
 Main keys = wand (FORWARD mount: the hands hold the rim of an unseen sieve, the wand lengthens it to the right); variant staff
 (UPRIGHT mount: both hands on the shaft across the body).
@@ -17,13 +17,13 @@ META = {"recover": 0.14, "hit": 0.42, "run": True}
 RA, LA = (0.34, -1.95, 0.0), (-0.34, -1.95, 0.0)
 RW, LW = (0.95, -1.95, 0.05), (-0.85, -1.95, -0.2)
 S = {"take": ((1.1, 0.35, -1.0), (18, 80), 1.5), "chest": ((1.18, 1.15, -1.1), (8, 90), 1.8), "up": ((1.25, 2.35, -0.8), (-4, 97), 2.0), "hang": ((1.28, 2.5, -0.65), (-5, 98), 2.0),
-     "fall": ((1.3, 1.75, -1.1), (-6, 97), 2.05), "hit": ((1.35, 0.5, -1.15), (-9, 95), 2.1), "sink": ((1.35, 0.35, -1.1), (-11, 94), 2.1),
-     "bounce": ((1.35, 0.85, -1.15), (0, 96), 2.0), "heave": ((1.3, 1.85, -1.05), (6, 96), 1.95), "drop": ((1.3, 1.1, -1.1), (18, 92), 1.8),
-     "wave2": ((1.25, 0.2, -1.05), (32, 84), 1.7),
+     "fall": ((1.15, 1.75, -1.1), (-6, 97), 1.9), "hit": ((1.0, 0.5, -1.25), (-9, 95), 1.75), "sink": ((1.0, 0.35, -1.2), (-11, 94), 1.75),
+     "bounce": ((1.15, 0.85, -1.15), (0, 96), 1.85), "heave": ((1.3, 1.85, -1.05), (6, 96), 1.95), "drop": ((1.3, 1.1, -1.1), (12, 92), 1.8),
+     "wave2": ((1.25, 0.05, -1.05), (15, 86), 1.7),
      "home": ((1.12, 0.15, -0.85), (66, 60), (-1.0, 0.75, -0.95))}
 W = {"take": ((1.3, 0.3, -0.95), (10, -30), (-1.05, 0.4, -0.95)), "chest": ((1.4, 1.15, -1.05), (16, -58), (-1.25, 1.2, -1.05)), "up": ((1.35, 2.4, -0.8), (20, -75), (-1.35, 2.4, -0.8)),
      "hang": ((1.35, 2.55, -0.65), (22, -80), (-1.35, 2.55, -0.65)), "fall": ((1.45, 1.65, -1.1), (16, -80), (-1.5, 1.65, -1.1)),
-     "hit": ((1.4, 0.35, -1.15), (6, -80), (-1.6, 0.25, -1.0)), "sink": ((1.4, 0.2, -1.1), (2, -80), (-1.65, 0.05, -0.95)),
+     "hit": ((1.4, 0.05, -1.15), (4, -80), (-1.6, -0.05, -1.0)), "sink": ((1.4, -0.1, -1.05), (0, -80), (-1.6, -0.25, -0.9)),
      "bounce": ((1.4, 0.8, -1.15), (15, -70), (-1.5, 0.75, -1.05)), "heave": ((1.4, 1.85, -1.0), (26, -66), (-1.4, 1.85, -1.0)),
      "drop": ((1.4, 0.95, -1.1), (15, -60), (-1.5, 1.35, -1.0)), "wave2": ((1.6, 0.05, -0.85), (0, -68), (-1.6, 1.0, -0.9)),
      "home": ((1.2, 0.05, -0.75), (20, -30), (-1.3, 0.4, -0.6))}
@@ -50,12 +50,13 @@ def keys(w):
             lift=-0.08, tilt=(2, -3), waist=(5, 0, 0)),
         key(0.86, "falls again", "in", *w["drop"], (RW, (-0.5, -1.78, -0.07)),
             lift=-0.2, tilt=(-1, -4), waist=(-2, -1, -2)),
-        key(0.92, "second wave: a shorter jerk, the sieve tipped to the right", "linear", *w["wave2"],
+        key(0.92, "second wave: a shorter jerk, the bar nearly level", "linear", *w["wave2"],
             (RW, (-0.42, -1.95, -0.05)), lift=-0.45, tilt=(-5, -8), waist=(-10, -4, -5)),
         key(1.03, "the bar rights itself, the right foot steps home", "inOut", *w["home"],
             ((0.6, -1.8, 0.02), (-0.38, -1.95, -0.02)), lift=-0.16, tilt=(-2, 1), waist=(-4, -2, -2)),
     ]
 
 
-KEYS = solve(keys(W), "forward")
-VARIANTS = [{"weapon": "staff", "mode": "upright", "keys": solve(keys(S), "upright")}]
+KEYS = settle((solve(keys(W), "forward"), keys(W)), "forward", 5)
+VARIANTS = [{"weapon": "staff", "mode": "upright", "keys": settle((solve(keys(S), "upright"), keys(S)), "upright", 3, ends=True, between=(4,),
+                                                                    seed=[131, -40, -32, 1, -60, 60])}]

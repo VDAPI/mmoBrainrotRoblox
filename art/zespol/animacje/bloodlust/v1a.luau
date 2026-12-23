@@ -2,7 +2,7 @@
 -- Bloodlust v1a "zacisk" (animacje.bloodlust, R06): fury pressed into the steel. The blade is laid across the belly, the left
 -- palm flat against its side, and the Warrior curls over it: one deep breath in, then tighter still, the left foot off the
 -- ground. At the hit (0.4) the foot stamps out into a wide low stance and the blade is thrust level in front of the chest,
--- elbows out, like an iron bar. Two heaving breaths over trembling arms, then the blade comes back to its guard.
+-- elbows out, like an iron bar. The arms tremble under the strain until 0.5, two heaving breaths, then the blade comes back to its guard.
 -- Solved by tools/anim/film/kin.py and lokcie.py from v1a.spec.py; joints as in Data/SkillMotions.
 
 return {
@@ -93,12 +93,12 @@ return {
 			pose = {
 				root = { 0, 0, 0, -0.5 },
 				waist = { 6, 0, 0 },
-				rShoulder = { -4.4, 77.2, 71.9 },
-				rElbow = { 65.2, 0, 0 },
-				rWrist = { -51.5, 0, 46.9 },
-				lShoulder = { -24.4, -51.6, -120 },
-				lElbow = { 85.2, 0, 0 },
-				lWrist = { -5.1, 0, -2.4 },
+				rShoulder = { -0.1, 90, 83.8 },
+				rElbow = { 30.3, 0, 0 },
+				rWrist = { -30, 0, 32.4 },
+				lShoulder = { -50.4, -70.2, -120 },
+				lElbow = { 37.4, 0, 0 },
+				lWrist = { -9.2, 0, -1.3 },
 				rHip = { 34.5, 0, 26.2 },
 				lHip = { 41.8, 0, -30 },
 				rKnee = { 73.8 },
@@ -107,38 +107,78 @@ return {
 			},
 			ease = "linear",
 		},
+		-- the arms shake
+		{
+			t = 0.433,
+			pose = {
+				root = { 0.3, 0, 0, -0.55 },
+				waist = { 5.7, 0, 0 },
+				rShoulder = { 1.8, 90, 85.8 },
+				rElbow = { 29.2, 0, 0 },
+				rWrist = { -28.7, 0, 30.2 },
+				lShoulder = { -52.4, -71.8, -120 },
+				lElbow = { 30.2, 0, 0 },
+				lWrist = { -8.3, 0, -1.4 },
+				rHip = { 37, 0, 28 },
+				lHip = { 44.2, 0, -31.8 },
+				rKnee = { 78.8 },
+				lKnee = { 74.5 },
+				neck = { -0.7, 0, 0 },
+			},
+			ease = "linear",
+		},
+		-- the arms shake
+		{
+			t = 0.467,
+			pose = {
+				root = { 0.7, 0, 0, -0.61 },
+				waist = { 5.3, 0, 0 },
+				rShoulder = { -2.3, 90, 87.9 },
+				rElbow = { 28, 0, 0 },
+				rWrist = { -27.4, 0, 27.8 },
+				lShoulder = { -60.6, -73.5, -120 },
+				lElbow = { 22.7, 0, 0 },
+				lWrist = { -7.3, 0, -1.4 },
+				rHip = { 39, 0, 30 },
+				lHip = { 47, 0, -33.8 },
+				rKnee = { 83.2 },
+				lKnee = { 79.2 },
+				neck = { 0.7, 0, 0 },
+			},
+			ease = "linear",
+		},
 		-- the thrust runs out, the hips sink
 		{
-			t = 0.47,
+			t = 0.5,
 			pose = {
-				root = { 2, 0, 0, -0.66 },
-				waist = { 10, 0, 0 },
-				rShoulder = { -0.1, 90, 74.5 },
-				rElbow = { 35.5, 0, 0 },
-				rWrist = { -35.3, 0, 38.9 },
-				lShoulder = { -38.6, -62.5, -120 },
-				lElbow = { 59.5, 0, 0 },
-				lWrist = { -7.4, 0, -1.4 },
-				rHip = { 40.2, 0, 32 },
-				lHip = { 48.5, 0, -36 },
+				root = { 1, 0, 0, -0.66 },
+				waist = { 5, 0, 0 },
+				rShoulder = { -0.4, 90, 89.9 },
+				rElbow = { 26.9, 0, 0 },
+				rWrist = { -26.2, 0, 25.6 },
+				lShoulder = { -62.7, -75.2, -120 },
+				lElbow = { 15.5, 0, 0 },
+				lWrist = { -6.4, 0, -1.4 },
+				rHip = { 41.2, 0, 32 },
+				lHip = { 49.5, 0, -36 },
 				rKnee = { 87.5 },
 				lKnee = { 83.2 },
-				neck = { -4, 0, 0 },
+				neck = { 2, 0, 0 },
 			},
-			ease = "out",
+			ease = "linear",
 		},
 		-- breath out: the shoulders heave down
 		{
-			t = 0.57,
+			t = 0.6,
 			pose = {
 				root = { -5, 2, -0.2, -0.76 },
 				waist = { -7, 2, -0.5 },
-				rShoulder = { -10.3, 56.4, 77.6 },
-				rElbow = { 94.1, 0, 0 },
+				rShoulder = { -6, 60, 83.3 },
+				rElbow = { 87.9, 0, 0 },
 				rWrist = { -60, 0, 60 },
-				lShoulder = { -9.6, -47, -120 },
-				lElbow = { 107.5, 0, 0 },
-				lWrist = { -0.5, 0, -1.3 },
+				lShoulder = { -13.3, -51.6, -120 },
+				lElbow = { 94.8, 0, 0 },
+				lWrist = { 5, 0, -2.2 },
 				rHip = { 51, -1.6, 36.5 },
 				lHip = { 61.8, -1.6, -40 },
 				rKnee = { 94.8 },
@@ -149,16 +189,16 @@ return {
 		},
 		-- breath in, up again against the bar
 		{
-			t = 0.67,
+			t = 0.69,
 			pose = {
 				root = { 1, -2, 0, -0.48 },
 				waist = { 9, -2, -0.6 },
-				rShoulder = { 1.5, 90, 68.3 },
-				rElbow = { 42.6, 0, 0 },
-				rWrist = { -38.7, 0, 41.9 },
-				lShoulder = { -28.3, -49.3, -120 },
-				lElbow = { 81.9, 0, 0 },
-				lWrist = { -4, 0, -0.7 },
+				rShoulder = { 2.2, 90, 74.2 },
+				rElbow = { 35.9, 0, 0 },
+				rWrist = { -31.8, 0, 27.9 },
+				lShoulder = { -41.3, -57.4, -120 },
+				lElbow = { 62.4, 0, 0 },
+				lWrist = { -2.6, 0, -0.7 },
 				rHip = { 33.2, 1.6, 25.8 },
 				lHip = { 38.5, 1.6, -29 },
 				rKnee = { 72.2 },
@@ -169,7 +209,7 @@ return {
 		},
 		-- the palm lets go, the blade swings back to the front, the left foot in
 		{
-			t = 0.77,
+			t = 0.78,
 			pose = {
 				root = { -3, 0, 0, -0.26 },
 				waist = { -1, 0, 0 },
