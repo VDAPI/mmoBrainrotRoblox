@@ -69,11 +69,7 @@ function SkillJuice.ownLight(entry: EntryLike?): boolean
 	if not entry or entry.sg ~= true then
 		return false
 	end
-	return anyLit(entry.castFx)
-		or anyLit(entry.releaseFx)
-		or anyLit(entry.impact)
-		or anyLit(entry.strike)
-		or anyLit(entry.land)
+	return anyLit(entry.castFx) or anyLit(entry.releaseFx) or anyLit(entry.impact) or anyLit(entry.strike)
 end
 
 -- One step lighter (later waves, further targets, later links of a chain).
@@ -81,16 +77,11 @@ function SkillJuice.lighter(weight: string): string
 	return LIGHTER[weight] or "light"
 end
 
--- Where the flare shows: SkillVfx.launch, else the glowing hand, else by class (the Hunter's bow is in the left hand,
+-- Where the flare shows: SkillVfx.launch, else by class (the Hunter's bow is in the left hand,
 -- a trap leaves the right one; the Cleric heals from the left hand; everything else from the weapon's tip).
 function SkillJuice.anchorOf(skill: SkillLike, entry: EntryLike?): string
-	if entry then
-		if entry.launch then
-			return entry.launch
-		end
-		if entry.glow then
-			return entry.glow.hand
-		end
+	if entry and entry.launch then
+		return entry.launch
 	end
 	if skill.class == "Hunter" then
 		return if skill.type == "trap" then "r" else "l"

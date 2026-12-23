@@ -90,6 +90,12 @@
   `Logic/CaveDress`) i `SOLID` (części z kolizją), uruchomienie skryptu, `stylua src/shared/Data/CaveModels`, dwa `require` w
   `Data/CaveModels/init.luau`. Zmiana kształtu jaskini: `lune run tools/maps/fixture_caveshapes.luau`. Pola `place.json`: `p`,
   `rot`, `s`, `paint`, `lights`, `lod: "fine"` (ozdoba klienta), `posts` (niewidzialne filary w studach mapy).
+- **Sala bossa z Blendera** (bossy-R06, 2026-12-23): jeden GLB i jeden JSON rozmieszczenia w `art/zespol/bossy/sala-<boss>/`, wpis w
+  `HALLS` w `tools/kit/boss_halls.py` (mapa, materiały slotów, zastąpione Buildy, kolizja, lampy, światło), uruchomienie skryptu, `stylua
+  src/shared/Data/CaveModels`, dwa `require` w `Data/CaveModels/init.luau`, teren w `Data/CaveShapes`, `lune run
+  tools/maps/fixture_caveshapes.luau`, mapa w `tests/bosshalls.spec`. Element świecący w walce: `sign` + `HallSign` w skrypcie bossa;
+  lampa przy każdej kopii: `lamps`; cząsteczki dressingu do wyłączenia: `still`.
+  Podgląd: `lune run tools/maps/caveview.luau <mapa> v.json 2 models`, `caveview.py v.json out --pack <paczka> --cam …`.
 - **Rzeźba mapy w oknie M** (2026-12-08): mapa z terenem w `Logic` dostaje ją sama, gdy nie ma malowanego obrazu w
   swoim aktualnym kadrze. Nowa rodzina terenu: źródło w `MapRelief.source` (`sample`, `materialAt`, `waterOf`; brzeg
   krainy z `info.rim`). Kolory materiałów z `MapLooks.terrainColorsOf`; nowy rodzaj kształtu szkicu, który rysuje ziemię
@@ -123,13 +129,13 @@
   "Hit", hitTime? }`, znacznik `Hit`, prędkość z `Logic/ClipFit`, zapas: poza z kodu; `docs/ANIMACJE.md` §6); czas
   trafienia ataku tylko z `AttackMotions.SERVER_HIT`, pozy ataku podgląda `lune run tools/diag/posedump.luau out.json attack:all`.
   Strzały Łowcy (S115): funkcja kluczy na `ShotRig` (`BOW`, `CROSSBOW`, wariant `crossbowOf`), puszczenie w `release`;
-  pola `SkillVfx` `launch` / `strike` / `toss` / `rim`, składniki `snare` / `stormCloud`, dźwięki faz `skill.<id>.trigger` /
+  pola `SkillVfx` `launch` / `strike`, składnik `snare`, dźwięki faz `skill.<id>.trigger` /
   `.wave` (`docs/ANIMACJE.md` §12).
   S114: czasy serwera przypięte w `tests/fixtures/skill_timing.luau` (wiersz nowej umiejętności dopisuje się ręcznie);
   warianty ruchu `SkillMotions.<id>.variants` (`variant({ weapon?, hits?, move?, keys })`, bez zdarzeń, `SkillPose.pick`);
   wpis `SkillVfx` w trzech warstwach i z innym podpisem niż reszta klasy (`tests/SkillLooks`: nowy składnik dostaje
   warstwę i koszt), klucz dźwięku `skill.<id>` w `Data/Sfx`; znaczenie `n` zdarzenia tylko przez `Logic/SkillFxWave`.
-  Podpis umiejętności (2026-12-08/09): kawałki `sg<w|c|h|m>…` w `client/Vfx/Sg<Klasa>` z kosztem w `Data/SgVfx<Klasa>`
+  Podpis umiejętności (2026-12-08/09): kawałki `<id>_…` w `client/Vfx/SkillFx/<id>` z kosztem w `Data/SkillFx/<id>`
   (`tests/sgvfx.spec`), narzędzia w `Vfx/SgKit`; szybki łuk lub spirala (ponad ~10 rad/s, np. zamach, wir) to
   `SgKit.ribbon(…, { beams = n })` (wiązki do pół obrotu każda, gładkie przy każdym FPS; koszt 2 wiązki na kawałek,
   1 z `coreOnly`), wolniejsze i proste smugi zostają na `Trail`. Łuk zamachu, który w chwili trafienia jest już w
@@ -137,8 +143,7 @@
   ku bieli (to róż: `white = 0`, jasny koniec ku `EMBER`/`HOT`; rozjaśnianie przez `SgKit.lighten`, które czerwień
   prowadzi ku złotu), a tekstura `darkSpark` (kropla) nigdy w czerwieni (krew; `sgvfx.spec` pilnuje Wojownika i szkoły
   furii), tak samo ciemna czerwień i czerwono-czarny dym (poświata furii `FURY`, dym `ASH`). Światło kawałka liczy
-  się w jego koszcie: umiejętność z własnym światłem nie dostaje światła `Juice` (`SkillJuice.ownLight`). Pojedynczy zamach Wojownika: `bladeSweep(ctx, look)` w kawałku ciała (łuk z `SkillVfx.slash`), bez `slash`
-  i `trail`; umiejętność `sg` nie dostaje obrysu stożka ani linii. Runa i inny obrazek na ziemi bez symboli religijnych
+  się w jego koszcie: umiejętność z własnym światłem nie dostaje światła `Juice` (`SkillJuice.ownLight`). Runa i inny obrazek na ziemi bez symboli religijnych
   (krzyż, heksagram, oko w trójkącie, cztery jednakowe ramiona); przerysowany obrazek do czasu wgrania: `id = ""`
   i `stand = "<wgrany klucz>"` w `Data/VfxTextures`.
 - **Okno umiejętności** (S139): drzewko puli i szczegóły tylko z `PathView.poolView` / `skillDetails` (rezerwacja przez
@@ -635,6 +640,19 @@
   włosy z katalogu (zawój, czepiec). R05: `swing` z `with` (łańcuch kości, np. `HoodTail` + `HoodTailEnd`, kołysany jako
   jedna część wokół zawiasu pierwszej kości); warstwę, która wychodzi poza klatkę (kołczan, torba ze zwojami), robi się
   sztywną (cała warstwa w `rigid` albo `extract.box` + `pin`).
+- **Barwnik na stroju B** (postac R11, 2026-12-23): mapa barwienia = atlas stroju z odbarwioną tkaniną główną i maską w
+  kanale alfa. Kolejny strój, po jego wpisie w `Data/OutfitsB`:
+  1. Do folderu `--src` skopiuj z wersji, która jest w grze: `<id>.glb`, `<id>_atlas.png`, `<id>_normal.png`, `<id>_mr.png`, `<id>_maska.png`.
+  2. Wpis na końcu `OUTFITS` w `tools/postac/barwniki.py`: `mask` = kanał gotowej maski (tylko gdy hafty są w niej czarne) albo
+     `layers` (warstwy z tkaniną) + `seed` (jej kolor w atlasie) + `near`; `name` = podpis na planszy. W razie potrzeby: `skip` (haft w tym samym
+     kolorze), `parts` (druga tkanina: `level`, `hold`), `fold` (głębsze fałdy), `pleats` (fałdy na płaskiej spódnicy), `calm` (plamy), `outline` (obrys haftu), `dust` (kurz u dołu).
+  3. `maps --only <id> --peek plik.png` (różowe = barwione), potem `board` z barwą ciemną, jasną i czerwoną, przód i tył.
+  4. Wydrukowany średni kolor do `Data/OutfitDyes.cloth`; tkanina tylko na plecach: także `OutfitDyes.back` (garderoba pokazuje barwę od tyłu).
+  5. `pack --only <id>,... --name dyes_rNN`: po jednym kwadracie `dye_<id>` na strój. W Studio Import 3D i `tools/studio/import_dyes.luau`.
+  Blokady nie trzeba zdejmować: strój przyjmuje barwniki (`BodyB.takesDye`), gdy jest `Assets.BodyB.dye_<id>` z teksturą, a do tego czasu
+  serwer i okno odmawiają. Gra: `Util/BodyB.dye`, kolor z `Logic/OutfitDye.tint`. Próbka barwnika w oknie: `BodyB.dyeColor` (pokazany
+  strój) albo `UI/DyeLook` (noszony), nie `def.color`. `OutfitDye.same(bodyB, dye)` = barwa prawie taka jak tkanina stroju.
+  Nowy barwnik: `BODY_B_DYES` w `Data/Cosmetics`, gdy jego `main` jest za blisko innej barwy (`outfitdyes.spec`, `OutfitDyes.APART`).
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
   spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele
@@ -779,3 +797,5 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   `Data/ClassLooks`, role `HeadB.ROLES`), eksport do jednego z trzech plików `face_b_*`, Import 3D i `sort_imports`. Nowe
   id: wpis w `HeadB.nearest` (fryzura, broda) albo `HeadB.faces` (twarz); broda na ustach albo detal na oczach w
   `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`.
+- **Własny efekt ataku bossa**: funkcja `{ wind?, blow }` w `BossFx.pieces`, nazwa w `Data/BossMotions` (`fx` ataku albo
+  `events`), wpis w `EVENTS` w `tests/bossfx.spec.luau`; podgląd: `tools/vfx/bossfx/dump.luau`, potem `render.py`.

@@ -1,0 +1,106 @@
+{
+  "rzecz": "postac.wilcza_skora",
+  "wersja": "v4",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1280,
+    "L2_Kamizela": 780,
+    "L3_Skora": 2063,
+    "L4_Leb": 2187,
+    "L5_Ogon": 391,
+    "L6_Kolczan": 363,
+    "L7_Pas": 1662,
+    "L8_Rece": 806,
+    "L9_Buty": 1438
+  },
+  "trojkaty_razem": 10970,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "materialy": [
+    "futro wilka",
+    "garbowana skora",
+    "welna w jodelke",
+    "tkana szarfa",
+    "kosc",
+    "drewno",
+    "drut"
+  ],
+  "akcesoria": [
+    "skora wilka: leb, 4 lapy z pazurami, ogon",
+    "kolczan z 7 strzalami pod skora",
+    "naszyjnik z 6 klow i koscianym krazkiem",
+    "noz z kosci w pochwie",
+    "sidla: 2 petle z drutu i kolek",
+    "sakwa",
+    "szarfa z dwoma koncami i fredzlami",
+    "pas na kosciany kolek",
+    "karwasze z futrzanymi mankietami",
+    "futrzane cholewy z rzemieniem"
+  ],
+  "kosci": {
+    "ogon": [
+      "Tail (rodzic LowerTorso)",
+      "TailEnd"
+    ],
+    "zawias": [
+      0.0,
+      0.691,
+      -0.219
+    ],
+    "wychylenie_stopnie": {
+      "rest": [
+        0,
+        0,
+        0
+      ],
+      "walk": [
+        15.0,
+        10.0,
+        -9.0
+      ],
+      "run": [
+        27.0,
+        10.0,
+        -18.0
+      ]
+    }
+  },
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": "v4_maska.png"
+  },
+  "szerokosci_studs": {
+    "barki": 3.092,
+    "talia": 2.437,
+    "dol": 1.61
+  },
+  "gestosc_tekseli_px_na_stud": 106.0,
+  "bron_na_plecach_y": {
+    "luk": 1.1,
+    "kusza": 1.22
+  },
+  "odstep_od_glowy_studs": {
+    "ucho": 0.091,
+    "leb": 0.11
+  },
+  "przebicia": {
+    "rest": 12,
+    "walk": 12,
+    "run": 14,
+    "elementy": {
+      "rest:wolf_head>UpperTorso": 6,
+      "rest:quiver>UpperTorso": 6,
+      "walk:wolf_head>UpperTorso": 6,
+      "walk:quiver>UpperTorso": 6,
+      "run:wolf_head>UpperTorso": 6,
+      "run:quiver>UpperTorso": 6,
+      "run:bootfur_Right>RightUpperLeg": 2
+    },
+    "metoda": "wierzcholki stroju w ciele glebiej niz 0.012 (rest, walk, run)"
+  }
+}

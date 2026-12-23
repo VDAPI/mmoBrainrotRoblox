@@ -4,7 +4,7 @@
 -- the belt (0.63-0.71). The server pulls everyone in and deals the damage 0.22 s after the event: the wall takes that long.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
-local Library = require(script.Parent.Parent.Library)
+local Pool = require(script.Parent.Parent.Pool)
 local SgKit = require(script.Parent.Parent.SgKit)
 
 local c = Fx.colors
@@ -17,6 +17,36 @@ local PULL = 0.22 -- seconds from the event to the damage
 local PALE = c.WIND:Lerp(SgKit.WHITE, 0.2)
 local PUFF = c.DUST:Lerp(c.HOT, 0.3)
 local RUT = Color3.fromHex("#2C2418")
+local MOSS = Color3.fromHex("#2F5A2C")
+local ROUND = 0.16 -- seconds the beat takes from the Hunter's side round to the far one
+local FLY = 0.08
+local STAND = 1.6 -- seconds an arrow stands
+local LENGTH = 4.4
+
+-- One arrow of plain parts, held by its point; frame looks the way it flies.
+local function arrow(vanes: number): ((point: CFrame, alpha: number) -> (), () -> ())
+	local shaft = Pool.part("Cylinder", c.WOOD:Lerp(c.HOT, 0.25), V(LENGTH, 0.34, 0.34), Enum.Material.Wood, 0)
+	local feathers = {}
+	for i = 1, vanes do
+		feathers[i] = Pool.part("Wedge", c.LEAF:Lerp(PALE, 0.5), V(0.12, 0.75, 1.3), Enum.Material.SmoothPlastic, 0)
+	end
+	return function(point: CFrame, alpha: number)
+		shaft.CFrame = point * CFrame.new(0, 0, LENGTH / 2) * CFrame.Angles(0, math.pi / 2, 0)
+		shaft.Transparency = alpha
+		for i, vane in feathers do
+			vane.CFrame = point
+				* CFrame.new(0, 0, LENGTH - 0.9)
+				* CFrame.Angles(0, 0, math.pi * 2 / vanes * i)
+				* CFrame.new(0, 0.5, 0)
+			vane.Transparency = alpha
+		end
+	end, function()
+		Pool.release(shaft)
+		for _, vane in feathers do
+			Pool.release(vane)
+		end
+	end
+end
 
 pieces.drive_rumble = function(ctx: Fx.Ctx)
 	for i, before in { 0.29, 0.17 } do
@@ -58,28 +88,28 @@ pieces.drive_volley = function(ctx: Fx.Ctx)
 	if not at or not aim then
 		return
 	end
-	local look = Fx.look(ctx)
-	local side = look:Cross(UP)
+	Fx.pop(ctx, at + UP * 0.8, "star", PALE, 3.6, 0.08)
+	-- the two horns of the beat: from the Hunter's side round both flanks to the far one, low over the ground
 	local g = SgKit.ground(aim)
 	local r = ctx.radius
-	Fx.pop(ctx, at + UP * 0.8, "star", PALE, 4.5, 0.09)
-	local sides: { number } = if ctx.simple then { -0.95, 0.95 } else { -1, -0.45, 0.45, 1 }
-	for _, s in sides do
-		local far = g + side * r * s + look * r * 0.3 * (1 - math.abs(s)) + UP * 13
+	local base = CFrame.lookAt(g, g + Fx.look(ctx))
+	for _, s in { -1, 1 } do
 		SgKit.ribbon(
 			function(u: number): Vector3?
-				return at:Lerp(far, u) + UP * 5 * math.sin(math.pi * u)
+				return base:PointToWorldSpace(Fx.polar((180 - 178 * u) * s, r)) + UP * (1.8 - u)
 			end,
-			0.12,
-			PALE,
+			ROUND,
+			PALE:Lerp(PUFF, 0.35),
 			{
-				beams = 1,
-				band = 0.1,
-				width = 0.55,
+				beams = 2,
+				band = 0.05,
+				head = 0.6,
+				width = 1.3,
 				life = 0.12,
-				to = c.LEAF,
-				emission = 0.4,
-				brightness = 1.2,
+				alpha = 0.15,
+				to = MOSS,
+				emission = 0.2,
+				brightness = 1.15,
 				simple = ctx.simple,
 			}
 		)
@@ -111,53 +141,72 @@ pieces.drive_fence = function(ctx: Fx.Ctx)
 	local r = ctx.radius
 	local look = Fx.look(ctx)
 	local base = CFrame.lookAt(g, g + look)
-	local rows = if ctx.simple then 4 else 8
-	local landed = g
+	local bow = SgKit.point(ctx.caster, "l") or (g - look * r + UP * 3)
+	local rows = if ctx.simple then 4 else 7
 	for i = 1, rows do
-		-- from the Hunter's side round to the far one, both ways at once
+		-- from the Hunter's side round to the far one, both ways at once: flat shots skimming the ground, each farther
+		-- out than the one before (no rain: nothing falls from the sky)
 		local deg = 180 - (i - 0.5) / rows * 180
-		local fall = 0.09
-		SgKit.after((i - 1) / rows * 0.13, function()
+		SgKit.after((i - 1) / rows * ROUND, function()
 			for _, s in { -1, 1 } do
 				local foot = SgKit.ground(base:PointToWorldSpace(Fx.polar(deg * s, r)))
-				local out = (foot - g).Unit
-				Library.projectile(foot + UP * 16 + out * 5, foot + UP * 1.5, "arrow", PALE, {
-					time = fall,
-					size = 1.9,
-					simple = true,
-					stick = 1.7,
-				})
-				landed = foot
+				local out = V(foot.X - g.X, 0, foot.Z - g.Z).Unit
+				local way = foot - bow
+				-- (seen only over the last studs of its way)
+				local from = foot - way.Unit * math.min(way.Magnitude, 9) + UP * 1.2
+				local sunk = foot - UP * 0.3
+				local stood = CFrame.lookAt(sunk, sunk - out * 0.5 - UP) -- a stake leaning outwards
+				local put, free = arrow(2)
+				SgKit.over(FLY + STAND, function(_u: number, t: number)
+					if t < FLY then
+						local p = from:Lerp(foot, t / FLY)
+						put(CFrame.lookAt(p, p + way), 0)
+					else
+						local q = t - FLY
+						put(
+							stood * CFrame.Angles(math.rad(9 * math.sin(q * 70) * math.max(0, 1 - q / 0.3)), 0, 0),
+							math.clamp((q - STAND + 0.3) / 0.3, 0, 1)
+						)
+					end
+					return nil
+				end, free)
 			end
 		end)
 	end
-	-- one emitter jumping along the edge with the arrows
-	local n = 0
-	SgKit.after(0.08, function()
-		Fx.stream(
-			ctx,
-			function(): CFrame?
-				n += 1
-				local d = landed - g
-				-- (its twin on the other side of the shot's line)
-				local foot = if n % 2 == 0 then landed else g + look * 2 * d:Dot(look) - d
-				return CFrame.new(foot + UP * 0.4)
-			end,
-			"debris",
-			c.WOOD:Lerp(c.DUST, 0.5),
-			160,
-			0.15,
-			{
-				spread = 35,
-				speed = { 8, 18 },
-				life = { 0.35, 0.6 },
-				size = { 1, 0.6 },
-				accel = V(0, -45, 0),
-				rot = { 0, 360 },
-				emission = 0,
-			}
-		)
+	-- the bank of dust they throw up, running round the edge with them
+	local clock = 0
+	SgKit.over(ROUND + 0.1, function(_u: number, t: number)
+		clock = t
+		return nil
 	end)
+	local flip = 1
+	Fx.stream(
+		ctx,
+		function(): CFrame?
+			flip = -flip
+			local u = math.clamp(clock / ROUND - SgKit.rng:NextNumber(0, 0.35), 0, 1)
+			local foot = base:PointToWorldSpace(Fx.polar((180 - 180 * u) * flip, r))
+			local out = V(foot.X - g.X, 0, foot.Z - g.Z).Unit
+			return CFrame.lookAt(foot + UP * 1.2, foot + UP * 1.2 + out * 0.5 + UP)
+		end,
+		"smoke",
+		PUFF,
+		if ctx.simple then 170 else 330,
+		ROUND + 0.08,
+		{
+			normal = Enum.NormalId.Front,
+			spread = 12,
+			speed = { 6, 16 },
+			drag = 3.5,
+			life = { 0.6, 1.05 },
+			sizeSeq = ns(0, 2, 0.3, 4, 1, 5.2),
+			alphaSeq = ns(0, 0, 0.6, 0.15, 1, 1),
+			rot = { 0, 360 },
+			rotSpeed = { -50, 50 },
+			accel = V(0, -4, 0),
+			emission = 0,
+		}
+	)
 end
 
 pieces.drive_wall = function(ctx: Fx.Ctx)

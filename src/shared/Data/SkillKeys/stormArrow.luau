@@ -1,6 +1,6 @@
 --!strict
 -- Storm Arrow v1a (animacje.stormArrow, R01): "the lightning rod". A low gather (0.08), then one arm throws the bow straight
--- up to the sky while the other hand drops back (0.2) and he waits for the bolt (0.27, when sghStormCall strikes the bow hand). It
+-- up to the sky while the other hand drops back (0.2) and he waits for the bolt (0.27, when it strikes the bow hand). It
 -- strikes: the knees and the elbow buckle (0.31), he takes it and stands up again (0.35). The bow comes down with a step in the air (0.44) and
 -- the storm is driven into one long, straight lunge on the left foot with a full draw (0.5). RELEASE level at the target (0.58);
 -- only then the string hand is flung up and back (0.63), held (0.75), a push off the front foot, feet home.

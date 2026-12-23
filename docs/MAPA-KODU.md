@@ -20,7 +20,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 | `src/client/UI/` | | `Theme`, `State` (stan gracza jako Fusion Value), `Text`, `Scale`, `Notify` (jedyne drzwi komunikatów), `NetCall` (wołanie serwera + toast błędu) i drobne stany HUD |
 | `src/client/UI/Components/` | | wspólne klocki okien: `Button`, `Toast`, `InfoTip`, `Details`, `VendorShop`, `FoldRow`, `LookPreview`… |
 | `src/client/UI/Screens/` | | okna i HUD (`Hud/`, `WorldMap/`, `BlacksmithWindow/`, `SkillsWindow/`, `PremiumShop/`…) |
-| `src/client/Vfx/` | | efekty: `Library` (klocki), `Sg*` (podpisy umiejętności klas), `Lm*`/`WkFx` (starsze klocki, dalej używane przez aury statusów), `GroundTelegraph`, `HazardFx` |
+| `src/client/Vfx/` | | efekty: `Library` (klocki), `SkillFx/<id>` (własne efekty każdej umiejętności, dane `Data/SkillFx/<id>`), `SgKit`/`LmKit`/`SkillFxKit` (narzędzia), `SgExtra` (efekty przełomów), `WkFx` (pętle aur, krytyk), `GroundTelegraph`, `HazardFx` |
 | `src/client/Anim/` | | rigi i klipy kości: gracz (`BipedRig`), potwory (`QuadRig`, `FlyerRig`, `RigidRig`), NPC, pety, podglądy |
 
 ### Gdzie szukać systemu (serwer → klient → dane)
@@ -65,7 +65,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
   `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Util/AvatarBuild`; ciało B i jego
-  stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`).
+  stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
+  `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`; kolor barwnika w sklepach: `UI/DyeLook`.
 - **Kreator i okno „Wygląd”**: `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` z tych samych części:
   `UI/Components/LookPicker/` (zakładki, kafelki, suwaki), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
   układ `Logic/LookLayout`, miniatury `Data/LookTiles`; projekt `docs/zespol/kreator/okno/OKNO.md`.

@@ -7,7 +7,10 @@
 --     and a second click on a picked tile takes it off again;
 --   * CLASS_DEFAULT: the class's own outfit; AVATAR: the player's Roblox avatar, a tile among the outfits (owner
 --     2026-12-11 wanted the switch here). Putting an outfit on leaves the avatar;
---   * an outfit of another class can be bought but not worn; a dye on an outfit that takes none can be neither.
+--   * an outfit of another class can be bought but not worn; a dye on an outfit that takes none can be neither;
+--   * `tones`: the dyes as discs beside the figure on the shelf of outfits, the owned ones first. A disc tries its dye on
+--     with the shown outfit and the card becomes the dye's (buy, put on, take off, or where it is won), by the rules of
+--     the shelf of dyes. A dye that hardly changes the shown outfit says so before it is bought (Logic/OutfitDye.same).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -26,6 +29,7 @@ local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local obtainText = require(script.Parent.Obtain)
+local OutfitDye = require(ReplicatedStorage.Shared.Logic.OutfitDye)
 local PetBonuses = require(ReplicatedStorage.Shared.Data.PetBonuses)
 local PetProgress = require(ReplicatedStorage.Shared.Logic.PetProgress)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
@@ -62,6 +66,7 @@ export type Item = WardrobeShelf.Entry & {
 	art: string?, -- its picture (Logic/UiArt key)
 	icon: string, -- the glyph without a picture
 	color: string, -- hex, behind the picture
+	swatch: boolean?, -- a dye: without a picture the badge is a disc of its colour
 	price: number?, -- for sale: the week's price
 	full: number?, -- and the list price when the week's is lower
 	from: string?, -- won in the game: one word
@@ -75,13 +80,16 @@ export type Action = {
 	Run: () -> (),
 }
 
+-- A dye as a disc beside the figure.
+export type Tone = { id: string, color: Color3, owned: boolean }
+
 -- What the card says about the picked thing.
 export type Picked = {
 	name: string,
 	sign: string, -- one line: what it looks like
 	source: string, -- one line: where it comes from
 	bag: boolean, -- sold in the Dragon Shop (the bag before the line)
-	warn: string?, -- why the button is off, in red
+	warn: string?, -- in red: why the button is off, or what to know before buying
 	info: string, -- behind the (i)
 	old: number?, -- the list price, struck through
 	link: { Text: string, Run: () -> () }?,
@@ -171,6 +179,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 	local tried = scope:Value(if startTry then startTry.id else nil :: string?)
 	local keptOutfit = scope:Value(nil :: string?)
 	local keptDye = scope:Value(nil :: string?)
+	local toneCard = scope:Value(nil :: string?) -- the dye picked on a disc: the card shows it, not the outfit
 	-- owner 2026-12-12: the mount whose looks the shelf shows (nil: the active one)
 	local shownMount = scope:Value(if startTry and startTry.mount then startTry.mount else nil :: string?)
 	local foreign = startTry ~= nil and startTry.class ~= nil and startTry.class ~= peek(classId)
@@ -244,10 +253,12 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 	local function reset()
 		keptOutfit:set(nil)
 		keptDye:set(nil)
+		toneCard:set(nil)
 		tried:set(nil)
 	end
 	local function pick(id: string)
 		set:set(nil)
+		toneCard:set(nil)
 		local again = peek(tried) == id
 		local k = peek(kind)
 		if k == "outfit" then
@@ -260,6 +271,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 	local function setKind(k: string)
 		set:set(nil)
 		setsOpen:set(false)
+		toneCard:set(nil)
 		kind:set(k)
 	end
 
@@ -283,6 +295,18 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		return out
 	end)
 
+	-- The outfit the preview shows on the shelves of outfits and dyes: whether it is the Roblox avatar, and its body B
+	-- look (nil: a kit).
+	local function shownOutfit(use: Use): (boolean, string?)
+		local mine = use(classId)
+		local id = use(keptOutfit) or wornOf(use, "outfit")
+		if id == Model.AVATAR then
+			return true, nil
+		end
+		local def = Cosmetics.get(id or "")
+		return false, CharacterLook.bodyBOf(if def then def.id else nil, if def and def.class then def.class else mine)
+	end
+
 	-- ------------------------------------------------------------------------------------------ the shelf's tiles
 	local function nameOf(use: Use, def: Cosmetics.Def): string
 		local short = `{def.nameKey}.short`
@@ -301,6 +325,13 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		local mine = use(classId)
 		local f = use(filter)
 		local mountId = if k == "mountskin" then use(mountShown) else nil
+		-- a dye in the colour it has on the shown outfit; its picture is a bottle in the main colour, so on a body B
+		-- outfit the disc stands instead
+		local onLook: string? = nil
+		if k == "dye" then
+			local _, look = shownOutfit(use)
+			onLook = if BodyB.ready(look) then look else nil
+		end
 		if k == "outfit" and type(mine) == "string" then
 			local look, class = ClassLooks.get(mine), Classes.get(mine)
 			table.insert(list, {
@@ -351,9 +382,10 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 				shared = k == "outfit" and def.class == nil,
 				other = k == "outfit" and def.class ~= nil and def.class ~= mine,
 				name = WardrobeShelf.tileName(nameOf(use, def)),
-				art = UiArtState.cosmetic(use, def.id),
+				art = if onLook then nil else UiArtState.cosmetic(use, def.id),
 				icon = def.icon,
-				color = def.color,
+				color = if def.dye then BodyB.dyeColor(onLook, def.dye) else def.color,
+				swatch = def.dye ~= nil,
 				price = if forSale then price else nil,
 				full = if forSale and price < def.price then def.price else nil,
 				from = if state == "earned" and def.obtain
@@ -467,7 +499,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 	end
 
 	local picked = scope:Computed(function(use): Picked?
-		local id = use(pickedKey)
+		local id = (if use(kind) == "outfit" then use(toneCard) else nil) or use(pickedKey)
 		if not id or use(kind) == Model.TRANSMOG then
 			return nil
 		elseif id == Model.CLASS_DEFAULT or id == Model.AVATAR then
@@ -499,7 +531,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 			and not on
 			and not BodyB.takesDye(CharacterLook.bodyBOf(CharacterLook.outfitOf(acc, mine), mine))
 		then
-			warn = Text.get(use, "wardrobe.dye.refused")
+			warn = Text.get(use, "wardrobe.error.noDye")
 			wearable, buyable = false, false
 		elseif def.kind == "dye" and onAvatar(acc) then
 			warn = Text.get(use, "wardrobe.dye.avatar")
@@ -507,6 +539,12 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		if forSale and balance < price then
 			warn = Text.get(use, "error.notEnoughShards")
 			buyable = false
+		end
+		if def.dye and forSale and not warn then
+			local _, look = shownOutfit(use)
+			if BodyB.ready(look) and OutfitDye.same(look, def.dye) then
+				warn = Text.get(use, "wardrobe.dye.same")
+			end
 		end
 
 		local actions: { Action } = {}
@@ -542,7 +580,9 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 						remote = "PremiumBuyCosmetic",
 						arg = def.id,
 						arg2 = price,
-						iconKey = UiArtState.cosmetic(peek, def.id),
+						iconKey = if def.dye and BodyB.ready(select(2, shownOutfit(peek)))
+							then nil -- the picture is a bottle in the colour the kits get
+							else UiArtState.cosmetic(peek, def.id),
 					})
 				end,
 			})
@@ -719,12 +759,54 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		}
 	end
 
-	-- The colours of the shown outfit (the swatches over the preview). None yet: an outfit gets them with its data
-	-- (postac barwniki); the preview hides the column while the list is empty.
-	local tones = scope:Computed(function(_use): { { id: string, color: Color3 } }
-		return {}
+	-- The dyes the shown outfit can wear, as discs over the preview; none on the avatar and on an outfit that takes none
+	-- (the preview hides the column while the list is empty).
+	local tones = scope:Computed(function(use): { Tone }
+		if use(kind) ~= "outfit" then
+			return {}
+		end
+		local avatar, look = shownOutfit(use)
+		if avatar or not BodyB.takesDye(look) then
+			return {}
+		end
+		local acc = use(account)
+		local worn = wornOf(use, "dye")
+		local offer = WeeklyOffer.at(use(WeeklyClock.WeekStart))
+		local list: { WardrobeShelf.Entry } = {}
+		for _, def in Cosmetics.list do
+			local owned = owns(acc, def)
+			if def.dye and (owned or not def.hidden) then
+				local offered = table.find(offer.items, def.id) ~= nil
+				local state: WardrobeShelf.State =
+					WardrobeShelf.state(owned, worn == def.id, def.obtain ~= nil, offered)
+				table.insert(list, { id = def.id, state = state })
+			end
+		end
+		local out: { Tone } = {}
+		for _, entry in (WardrobeShelf.sort(list)) do
+			local def = Cosmetics.get(entry.id)
+			local dye = if def then def.dye else nil
+			if dye then
+				table.insert(out, {
+					id = entry.id,
+					color = Theme.tint(BodyB.dyeColor(look, dye)),
+					owned = entry.state == "on" or entry.state == "owned",
+				})
+			end
+		end
+		return out
 	end)
-	local tone = scope:Value(nil :: string?)
+	-- the lit disc: the tried dye, else the worn one
+	local tone = scope:Computed(function(use): string?
+		return use(keptDye) or wornOf(use, "dye")
+	end)
+	-- A second click on the picked disc takes the tried dye off again and the card back to the outfit.
+	local function pickTone(id: string)
+		local again = peek(toneCard) == id
+		set:set(nil)
+		keptDye:set(if again then nil else id)
+		toneCard:set(if again then nil else id)
+	end
 
 	-- What the preview wears besides the outfit on the dye's shelf ("Dusk Knight + Crimson"), nil when nothing is tried
 	local combo = scope:Computed(function(use): string?
@@ -812,6 +894,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		setCard = setCard,
 		tones = tones,
 		tone = tone,
+		pickTone = pickTone,
 	}
 end
 

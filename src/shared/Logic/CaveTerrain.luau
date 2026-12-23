@@ -63,6 +63,8 @@ export type Room = {
 	hz: number,
 	rot: number, -- degrees
 	ceil: string?, -- "vault" | "corbel" | "dome" (default dome; `flat` keeps the S48 flat ceiling)
+	still: boolean?, -- bossy-R06: no floor noise (a niche that reaches into an arena's flat circle)
+	edge: number?, -- bossy-R06: studs of the wall zone (default min(10, 0.3 r))
 }
 
 export type Liquid = { kind: string, level: number }
@@ -211,6 +213,8 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			hz = e.hz or e.r,
 			rot = e.rot or 0,
 			ceil = e.ceil,
+			still = e.still,
+			edge = e.edge,
 		})
 	end
 	local nRooms = #rooms
@@ -296,6 +300,11 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 	local maxH = 0
 	for _, r in rooms do
 		maxH = math.max(maxH, r.h + r.dy)
+	end
+	for _, f in features do
+		if f.kind == "chimney" and f.blend then
+			maxH = math.max(maxH, f.h)
+		end
 	end
 	local TOP = math.ceil((F + maxH * HS + 14) / 4) * 4
 	local HALF = halfOf(mapId) * S -- S134h: the drawn map
@@ -383,13 +392,13 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			return 0, 0, 0
 		end
 		-- the wall zone (floor rising, ceiling falling) never reaches into the core
-		local edgeStart = math.max(R - math.min(10, r.r * 0.3), r.core + 1)
+		local edgeStart = math.max(R - (r.edge or math.min(10, r.r * 0.3)), r.core + 1)
 		local edge = math.max(R - edgeStart, 1)
 		local o = if d <= edgeStart then 1 else 1 - smoothstep((d - edgeStart) / edge)
 		local base = F + r.dy
 		local inside = r.core > 0 and d < r.core
 		local fl = base + (1 - o) * 6
-		if not inside and r.role ~= "entrance" and r.role ~= "antechamber" and r.role ~= "arena" then
+		if not (inside or r.still) and r.role ~= "entrance" and r.role ~= "antechamber" and r.role ~= "arena" then
 			fl += 1.4 * (fbm(x, z, 14, r.seed + 3, 2) - 0.5) * 2 * math.min(1, (d - r.core) / 8 + 0.5)
 		end
 		local dome
@@ -717,7 +726,8 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 					end
 				end
 			elseif (kind == "terrace" or kind == "pit") and not core then
-				local dx, dz = x - f.x, z - f.z
+				-- bossy-R06: `sx`, `sz` stretch it into an ellipse (studs of the radius times them)
+				local dx, dz = (x - f.x) / (f.sx or 1), (z - f.z) / (f.sz or 1)
 				if math.abs(dx) < f.r and math.abs(dz) < f.r then
 					local d = math.sqrt(dx * dx + dz * dz)
 					-- S49: a ring terrace (`inner`) with gaps (`gaps` = { { fromDeg, toDeg } }, 0 = +x, 90 = +z)
@@ -842,7 +852,10 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 				-- S49: the ceiling raised over a point (a shaft over a well)
 				local dx, dz = x - f.x, z - f.z
 				local d = math.sqrt(dx * dx + dz * dz)
-				if d < f.r then
+				if d < f.r and f.blend then
+					-- bossy-R06: the full height inside, sinking softly to the room's own ceiling over `blend` studs
+					ce = math.max(ce, lerp(ce, fl + f.h, smoothstep(math.min(1, (f.r - d) / f.blend))))
+				elseif d < f.r then
 					ce = math.max(ce, fl + f.h * (1 - (d / f.r) ^ 2 * 0.3))
 				end
 			elseif kind == "dais" and not core then

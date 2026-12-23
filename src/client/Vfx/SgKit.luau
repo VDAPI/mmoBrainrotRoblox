@@ -1,7 +1,7 @@
 --!strict
 -- Skill signatures (owner 2026-12-08: "w umiejętnościach zrobione są na jedno kopyto, wszystko podobne, mało
--- particlow ... nie kwadraty pobugowane"): the building blocks of the `sg` pieces (Vfx/SgWarrior, SgCleric, SgHunter,
--- SgMage, registered through Vfx/LmPieces, described in Data/SgVfxPieces). Everything here is textured particles,
+-- particlow ... nie kwadraty pobugowane"): the building blocks of the skills' own pieces (Vfx/SkillFx/<id>,
+-- registered through Vfx/LmPieces, described in Data/SkillFx/<id>). Everything here is textured particles,
 -- textured beams, trails on invisible carriers and glowing ground images: no visible neon blocks. Emitters use the
 -- ParticleEmitter shapes (a sphere's surface converging on a hand, a flat ring thrown out over the ground, a column),
 -- continuous streams that follow a hand, a weapon's tip or a path, and one-shot sprays. Every holder comes from
@@ -9,6 +9,7 @@
 -- clock (AnimLab freezes it), counts scale with the graphics level and halve far away (`simple`).
 --   spray     one burst of a texture at a point (or a frame: `dir` aims it), every particle property in the options
 --   ring      a flat ring thrown out over the ground (smoke, dust, sparks, frost): one emitter turned in yaw steps
+--   brush     one emitter held for `seconds` that dabs particles at any frame when asked (a ring of flames, a strip)
 --   stream    particles poured for `seconds` at a point that moves (a hand, a weapon's tip, a path); returns stop
 --   gather    motes converging from a sphere's surface on a moving point (a spell gathering); returns stop
 --   ribbon    a glowing trail drawn by an invisible carrier moving along a path (spirals, arcs, comets)
@@ -403,6 +404,43 @@ function SgKit.ring(at: Vector3, key: string, color: Color3, n: number, speed: n
 		return
 	end
 	SgKit.spray(CFrame.new(at), key, color, n, o)
+end
+
+-- One emitter of `key` held for `seconds` (its particles' life included): `dab(frame, n)` emits exactly `n` particles at
+-- a frame (as the yaw steps of `spray` do), so a whole ring of flames or a strip of frost costs one holder; `stop` takes
+-- it back at once with everything it drew. Both do nothing past the device's limit or in the skill window's preview.
+function SgKit.brush(
+	key: string,
+	color: Color3,
+	seconds: number,
+	opts: EmitOpts?
+): ((frame: CFrame, n: number) -> (), () -> ())
+	local holder: BasePart?, e: ParticleEmitter? = nil, nil
+	if not preview() then
+		holder, e = take(key)
+	end
+	if not holder or not e then
+		return function() end, function() end
+	end
+	local h, em = holder, e
+	dress(h, em, key, color, opts or {})
+	local stopped = false
+	local function stop()
+		if stopped then
+			return
+		end
+		stopped = true
+		restore(em)
+		Pool.releaseHolder(h)
+	end
+	Clock.after(seconds, stop)
+	return function(frame: CFrame, n: number)
+		if not stopped and n > 0 then
+			h.CFrame = frame
+			em:Emit(n)
+		end
+	end,
+		stop
 end
 
 local AXES: { { normal: Enum.NormalId, axis: Vector3 } } = {

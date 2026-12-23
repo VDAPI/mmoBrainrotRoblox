@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local CurrencyIcon = require(script.Parent.Parent.Parent.Components.CurrencyIcon)
+local DyeLook = require(script.Parent.Parent.Parent.DyeLook)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -78,7 +79,11 @@ local function icon(s: Scope, chip: Chip): Instance?
 		return s:New("TextLabel")({
 			LayoutOrder = 1,
 			Size = UDim2.fromOffset(ICON, ICON),
-			BackgroundColor3 = if def then Theme.tint(def.color) else Theme.Paper.Surface,
+			BackgroundColor3 = if def
+				then s:Computed(function(use): Color3
+					return Theme.tint(DyeLook.color(use, def)) -- a dye as on the worn outfit
+				end)
+				else Theme.Paper.Surface,
 			Text = if def then def.icon else "",
 			FontFace = Theme.Fonts.Body,
 			TextSize = Theme.TextSize.Caption,

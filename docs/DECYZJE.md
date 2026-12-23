@@ -8527,6 +8527,20 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
 - Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
 - Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.
+- 2026-12-23 bossy pomysly: przerywanie zaklęć solo `FEW[1].channel` 1,4 → 0,7 (tylko Requiem i Zero Absolutne); HP i ciosy solo bez zmian.
+  Odwraca regułę S134 „w pojedynkę nie do przerwania” (`S134.*.channel.solo`: teraz 3,5–4,5 s).
+- Zegar stania w miejscu stoi przy złotym kręgu na ziemi i gdy boss jest zachwiany, skuty albo leży. Kajdany wstrzymują następną fazę i lawę.
+- Telegrafy bossów idą do 240 studów (`Combat.bossFxRadius`). Cierń: serwer sprawdza 30 + 8 studów (`BossTuning.thorn`). „Szybki smok” 4,5 min.
+- Przelot smoka: `ResolveOpts.sweep` (część linii, każdy gracz raz). Między przelotami `Boss.CastNow("blizzard")`.
+- Kosze Vaelgratha: palą się 2 z 4 sąsiednich, co 10 s przejście (`BossTuning.braziers`).
+- Grimrok faza 3 bez tarczy: `Summon.drums` i `BossTuning.drums`; bęben milknie, gdy gracz do niego dobiegnie (bez uderzenia, żeby nie
+  robić z niego potwora).
+- Morvane: Żniwo Dusz od fazy 2 z sarkofagu bliższego celowi (`BossTuning.sarcophagi`), co 20 s zamiast 16.
+- 2026-12-23 bossy efekty: Własny efekt ataku bossa to pole `fx` w `Data/BossMotions` (albo `events` dla ciosów skryptu: `fury`,
+  `flightBreath`, `landing`); rysuje go `client/Vfx/BossFx`, a wspólne ładowanie, pociski, pierścienie i odłamki skał są
+  wtedy wyłączone. Przed ciosem unikalnym ubrany jest tylko brzeg strefy; telegraf i bezpieczny krąg zostają czyste.
+- 2026-12-23 bossy efekty: Szał (`a = "fury"`) ma pierwszy raz obraz, dźwięk ataku i wstrząs u każdego gracza w pobliżu.
+- 2026-12-23 bossy efekty: Budżet w `BossFx.LIMITS`, sprzątanie `BossFx.MAX_AFTER` = 3 s; pilnuje `tests/bossfx.spec.luau`.
 
 ## 2026-12-23 miasto R22: skała zamkowa, ogrody, gospodarstwo (gałąź `r22-do-gry`, przed oceną)
 - Skała: 10 ścian `cliff` to 4 proste ciągi z 15 modułów (rozciąganie 0,94–1,10), narożnik na załamaniu i 6 końcach; kolizja to gładkie pudła
@@ -8554,6 +8568,23 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
 - Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
 - Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
+- 2026-12-23 bossy R06 (właściciel: 100 za sale Grimroka, Morvane, Azgora): sale idą mechanizmem jaskiń (`Data/CaveModels`), jedna
+  paczka na salę (`cave_pack_<boss>_01`), bez paczki skał. Potok `tools/kit/boss_halls.py`: jeden GLB sali cięty po slotach.
+- 2026-12-23 bossy R06: znaki walki to świecące elementy modelu (`HallSign`: skóry bębnów, rycerz na wieku i światło pod nim, zgaszona
+  lawa Paszczy i rozbłysłe runy Kajdan); bez paczki zostaje `ArenaSign`. Złoty krąg pod galerią stoi zawsze (pokazuje, dokąd biec).
+- 2026-12-23 bossy R06: sala Grimroka i Azgora wyższa niż 56 z karty (komin 70, Paszcza 78). Nisza pieca to (0, -116) r 50 zamiast
+  (0, -124), żeby skała domykała się w zapisanym terenie (±182); nisze sięgające areny nie mają falowania podłogi (`still`).
+- 2026-12-23 bossy R06: lawa fosy Azgora świeci samym terenem (`LavaMoat_*` z 14 lampami zastąpiony), żeby sala trzymała 10 lamp.
+- 2026-12-23 bossy ruchy (właściciel: ruchów nie ocenia, po krytyku prosto do gry): każdy boss ma styl w osobnym pliku
+  (`Data/{Grimrok,Morvane,Azgor,Vaelgrath,Hrimvald}Style`), `Data/BossStyles` to tylko rejestr. Chwile ciosów serwera bez zmian.
+- 2026-12-23 bossy ruchy: ruchy pisane pod zmierzoną broń i kości prawdziwych siatek (Grimrok: topór w lewej dłoni; Morvane nie ma berła);
+  zwykły wyvern zostaje przy swoim stylu.
+- 2026-12-23 bossy R06 (właściciel: 100 za Leże Vaelgratha): kosze sali to kosze walki (`sign = brazier`, `HallSign`): w burzy płomień i
+  krąg zamarzają, lampa gaśnie jasnością (`Enabled` pod ziemią należy do klienta), stary błysk, kula lodu i ognisko tylko bez paczki.
+- 2026-12-23 bossy R06: absyda czaszki to (0, -100) r 74 h 92 ze stromą ścianą (`ExtraRoom.edge` 3) zamiast (0, -104) r 70: szersza na
+  rogi, ta sama północna granica (-175 z zapisanych -184). `VaultIcicles` też zastąpione (wisiały w powietrzu nad półką).
+- 2026-12-23 bossy R06: przelot smoka zawraca 64 studów od środka (dotąd nawet 89, w żebrach i ścianie), zionięcie sięga brzegu posadzki
+  (74). Kolizja kosza ma 2,5 studa wysokości: gracz go omija, smok przechodzi nad nią jak nad dawnym ogniskiem.
 
 ## 2026-12-23 miasto: płynność (gałąź miasto-plynnosc, pomiar statyczny bez Studio)
 - Kolizje budynków i mostów pokrywają tę samą bryłę mniejszą liczbą pudeł (15 995 → 8 497): żadnej dziury, a dołożone są tylko szpary do
@@ -8584,3 +8615,52 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   dotrzymać bez zmiany sylwetki i łuków.
 - Przy okazji: posadzka podium areny leżała w płaszczyźnie kamienia pod nią (migotanie), cokół przejścia był odwrócony tyłem; w lżejszym poprawione.
 - Całe miasto: siatki 21 732 → 20 391, trójkąty 2,46 → 2,20 mln, stale u klienta 549 → 483 tys. Progi `townperf.spec` obniżone.
+
+## 2026-12-23 efekty umiejętności od nowa (właściciel: „wow, nie takie proste”, bez rund ocen)
+- Jedna umiejętność = jeden plik danych `Data/SkillFx/<id>` i jeden plik kawałków `Vfx/SkillFx/<id>`; stare `Sg<Klasa>`, `Lm*` i wpisy
+  `SkillVfx` usunięte. Każdy efekt ma jeden własny, duży kształt czytelny z kamery gry, zapowiedź, chwilę trafienia i ślad.
+- Czas trafień i obrażenia bez zmian. Budżet zdarzenia 16 emiterów / 8 wiązek / 3 światła / 4 obrazy, na telefonie sam główny kształt.
+- Pioruny tylko przez `Vfx/SkillBolt`. Kręgi z gwiazdą, trójkątem, krzyżem ani gładkie półksiężyce nie wchodzą do efektów umiejętności.
+- Umiejętność, która sama pokazuje cały czas działania, wyłącza ogólną aurę w `StatusAuras.own`. Krąg zasięgu (`Library.telegraph`)
+  jest o połowę słabszy i gaśnie po 0,3 s. Chorągiew Wojownika stoi obok postaci, obrócona z nią.
+## 2026-12-23 postac R11: barwniki na strojach B
+- 2026-12-23 postac barwniki na strojach B (R11): `SurfaceAppearance` z `AlphaMode.TintMask` (creator-docs
+  `art/modeling/surface-appearance.md`, „Tint mask”): `Color` mnoży tylko teksele z alfą. Skrypt gry może zmieniać `Color` i
+  `AlphaMode`, ale nie mapy (zapis `PluginSecurity`), więc mapa barwienia jest gotowym `SurfaceAppearance` w `Assets.BodyB`,
+  klonowanym na warstwy i części. Jedna nowa tekstura na strój; normal, metal i rough bez zmian. Bez barwnika strój
+  nosi swój pierwotny atlas.
+- Odrzucone: sam `Color` na obecnym atlasie (barwi też skórę, metal i haft, a ciemnej tkaniny nie rozjaśni), `EditableImage`
+  w grze (domyślnie wyłączone w opublikowanych grach, nie replikuje się z serwera, limit pamięci klienta), osobna tekstura na każdy barwnik
+  (26 × 20 plików).
+- Barwnik barwi tylko główną tkaninę swoim pierwszym kolorem; drugi kolor barwnika działa dalej tylko na strojach z zestawów.
+  Tkanina jest odrobinę mniej nasycona niż próbka (`OutfitDyes.SOFT`, `DEPTH`).
+- 2026-12-23 barwniki na strojach B, v2: barwnik ma na strojach B własny kolor (`dye.bodyB`, tabela `BODY_B_DYES`), bo widać tam tylko
+  jedną barwę i podobne `main` zlewały się ze sobą. `main` bez zmian, więc stare stroje wyglądają jak dotąd. Każde dwie barwy
+  dzieli co najmniej `OutfitDyes.APART` (12, `HairTint.distance`).
+- Jasne barwy: tkanina najwyżej 85% jasności ekranu (`TOP`), fałdy głębsze (`FOLD`), ciemniejszy brzeg tkaniny przy haftach (`RIM`).
+  Kurz na płaszczu Wędrowca bierze 35% barwy. Cztery stroje barwią też drugą tkaninę: Łowca Nocy (koszula pod kubrakiem), Zimowe
+  Święto (pikowany kaftan), Wydmowy Biegacz (kaftan, 75% barwy), Żelazny Lord (cała szata i spód peleryny).
+- Kółka barw przy podglądzie są na półce strojów: klik przymierza barwnik i pokazuje jego kartę. Reguły kupna i zakładania te same
+  co na półce barwników (liczy się strój noszony, serwer bez zmian).
+- 2026-12-23 barwniki na strojach B, v3 (krytyk 3,8): turban i kaftan Wydmowego Biegacza biorą barwę w całości i w tej samej
+  jasności. Zimowe Święto barwi tylko narzutę, pikowany płaszcz zostaje niebieski (farbowany ciemniej zlewał się albo szarzał).
+  Łowca Nocy: plamy na pelerynie mają połowę kontrastu, księżyc ma ciemniejszy obrys dookoła, granatowy szlak bez barwy.
+  Wędrowiec: w kurzu zostaje 40% barwy, czysty kurz tylko na ostatnich 5% materiału.
+- `BODY_B_DYES`: jaśniejsze Zaćmienie, Gwiezdny Blask i Złoto. Granat Nocy to `#101C4E` zamiast zamówionego `#1C2C5E`, bo ten leży za
+  blisko Lazuru (9,5) i Zmierzchu (10,3) przy progu 12.
+- Barwnik pokazuje się w kolorze stroju: na ciele B `bodyB`, poza tym `main` (`BodyB.dyeColor`; sklepy przez `UI/DyeLook` pytają o
+  noszony strój, garderoba o pokazany). Obrazek barwnika to butelka w kolorze `main`, więc na ciele B zastępuje go krążek barwy.
+- 2026-12-23 barwniki na strojach B w grze (v3 oceniona na 100): Złoto o 12% ciemniejsze (`#A4791A`), Gwiezdny Blask cieplejszy
+  (`#F8D47C`), Morska zieleń z karawany o 10° bardziej niebieska i jaśniejsza (`#2A7E84`; przy pełnych 15° była za blisko Zimowej Północy).
+  Wydmowy Biegacz: głębsze fałdy (`fold`, `calm` ponad 1) i domalowane fałdy na płasko malowanym dole kaftana (`pleats`), tylko w mapie barwienia.
+- Barwniki przyjmują też 4 stroje klas i 3 stroje R11. Barwi się: Rekrut peleryna, Adept płaszcz z kołnierzem, Nowicjusz szata, Gajowy
+  peleryna i spodnie, Pan Chorągwi chorągiew z tabardem i nogawicami, Pogromca pelerynka i podszewka, Straż Świtu tunika. Maska Straży obejmuje
+  hafty, więc jej tkaninę wybiera kolor z atlasu, tak jak w strojach R10 bez masek.
+- Garderoba pokazuje przymierzaną barwę od tyłu, gdy tkanina wisi na plecach (`OutfitDyes.back`: Zimowe Święto, Rekrut Straży).
+- Blokada barwników znika osobno dla każdego stroju (`BodyB.dyeMap`: jest mapa i ma teksturę); strój bez wpisu w `OutfitDyes.cloth` jest dozwolony.
+
+## 2026-12-23 postac R12: trzy stare stroje na ciele B (Wilcza Skóra, Czarnoksiężnik, Gwiezdny Mag)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_hunter_wolfpelt`, `outfit_mage_warlock` i `outfit_lc_wizard_star` dostały `bodyB`,
+  zestaw `kit_*` zostaje zastępnikiem do wgrania modeli (przepis z R11). Cena 500, 600, 600 (było 650, 900, 1300).
+- Ikony `<id>_b` w tym samym arkuszu `ui_shop_09.png` (nie miał jeszcze id): plik podmieniony, 6 pól, wgrywa się raz.
+- Włosy: Gwiezdny Mag tylko pod rondem (`hood`, `hair = "low"`), dwa pozostałe z gołą głową (`all`).

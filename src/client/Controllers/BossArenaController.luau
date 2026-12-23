@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local BossTuning = require(ReplicatedStorage.Shared.Data.BossTuning)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Text = require(script.Parent.Parent.UI.Text)
@@ -125,7 +126,7 @@ local function thornPrompt(model: Model)
 			Keybinds.bindPrompt(new, "interact")
 			new.HoldDuration = 0
 			new.RequiresLineOfSight = false
-			new.MaxActivationDistance = 30
+			new.MaxActivationDistance = BossTuning.thorn.range
 			new.ActionText = Text.now("boss.vaelgrath.thorn")
 			new.ObjectText = Text.now("boss.vaelgrath.thornObject")
 			new.Triggered:Connect(function()

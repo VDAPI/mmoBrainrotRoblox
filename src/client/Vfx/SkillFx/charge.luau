@@ -61,15 +61,15 @@ pieces.charge_corridor = function(ctx: Fx.Ctx)
 	for _, x in { -1, 1 } do
 		for _, y in { -0.7, 1 } do
 			local start = frame:PointToWorldSpace(V(x * WIDE / 2, y * TALL / 2, 0.5))
-			SgKit.beam(start, blow, "trailSoft", c.STEEL_DEEP:Lerp(c.STEEL, 0.45), {
-				core = true,
-				width = 0.6,
-				width1 = 0.1,
-				ends = 0.12,
+			SgKit.beam(start, blow, "trailSoft", c.STEEL, {
+				-- (the soft texture: torn air, brightest at his shoulder, gone toward the start)
+				width = 1.5,
+				width1 = 0.25,
 				seconds = RUN + 0.26,
-				hold = 0.45,
-				emission = 0.35,
-				brightness = 1.15,
+				hold = 0.4,
+				alpha = 0.1,
+				emission = 0.45,
+				brightness = 1.2,
 				follow = function(): (Vector3?, Vector3?)
 					local far = math.clamp(0.35 + 0.65 * gone / RUN, 0, 1)
 					-- the tail is drawn in after him once he has struck
@@ -141,15 +141,52 @@ end
 pieces.charge_scrape = function(ctx: Fx.Ctx)
 	local frame, long = way(ctx)
 	-- the weapon drags its point behind him on the right
-	SgKit.furrow(frame:PointToWorldSpace(V(1.7, 0, -1)), frame:PointToWorldSpace(V(1.5, 0, 0.8 - long)), c.EMBER, {
-		pieces = 1,
-		jag = 0,
-		width = 0.6,
-		run = RUN,
-		seconds = 1,
-		embers = 50,
-		simple = ctx.simple,
+	local from = SgKit.ground(frame:PointToWorldSpace(V(1.7, 0, 0))) + UP * 0.16
+	local to = SgKit.ground(frame:PointToWorldSpace(V(1.4, 0, 1 - long))) + UP * 0.16
+	SgKit.beam(from, to, "shadowBody", c.ASH, {
+		width = 1.9,
+		width1 = 0.9,
+		seconds = 1.5,
+		hold = 0.6,
+		alpha = 0.05,
+		emission = 0,
+		brightness = 1,
+		path = {
+			fn = function(u: number): Vector3?
+				return from:Lerp(to, u)
+			end,
+			u0 = 0,
+			u1 = 1,
+			grow = RUN,
+		},
 	})
+	-- grains of heat lie in it, then rise
+	local far = 0
+	SgKit.over(RUN, function(u: number): boolean?
+		far = u
+		return nil
+	end)
+	Fx.stream(
+		ctx,
+		function(): CFrame?
+			return CFrame.new(from:Lerp(to, SgKit.rng:NextNumber(0, math.max(0.05, far))) + UP * 0.1)
+		end,
+		"glow",
+		c.EMBER,
+		90,
+		0.55,
+		{
+			colorSeq = Fx.cs(c.SPARK, c.EMBER, c.FIRE_DEEP, 0.3),
+			area = V(0.5, 0.1, 0.9),
+			spread = 30,
+			speed = { 0.2, 2.5 },
+			life = { 0.35, 0.75 },
+			sizeSeq = ns(0, 0.75, 0.6, 0.55, 1, 0),
+			alphaSeq = ns(0, 0.05, 0.7, 0.2, 1, 1),
+			accel = V(0, 2, 0),
+			emission = 0.6,
+		}
+	)
 end
 
 pieces.charge_ram = function(ctx: Fx.Ctx)
@@ -212,10 +249,10 @@ pieces.charge_bow = function(ctx: Fx.Ctx)
 				emission = 0,
 			})
 		end
-		Fx.spray(ctx, g + UP, "debris", c.ROCK, 10, {
-			dir = frame.LookVector + UP * 0.5,
-			spread = 24,
-			speed = { 18, 34 },
+		Fx.spray(ctx, g + UP * 1.6 + frame.LookVector * 1.5, "debris", c.ROCK, 10, {
+			dir = frame.LookVector + UP * 0.75,
+			spread = 34,
+			speed = { 20, 36 },
 			life = { 0.6, 0.9 },
 			sizeSeq = ns(0, 1.9, 1, 1.3), -- (a stone fills two thirds of its image)
 			rot = { 0, 360 },

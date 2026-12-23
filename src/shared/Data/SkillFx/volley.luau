@@ -21,7 +21,7 @@ local fx: SkillFxTypes.SkillFx = {
 		volley_lay = spec("body", "cast", { 2, 0, 0, 0 }), -- leaves drawn into a flat belt before the bow, swinging back to the left
 		volley_arrows = spec("body", "impact", { 1, 0, 0, 0 }), -- the cast's arrows one by one, low, a blink at the bow for each
 		volley_scythe = spec("core", "impact", { 1, 4, 1, 0 }), -- a cream crescent with a dark edge drawn over the whole angle
-		volley_mown = spec("body", "impact", { 4, 4, 0, 0 }), -- grass and dust cut loose where it passes, a wedge of air on every beat, each stronger
+		volley_mown = spec("body", "impact", { 4, 4, 0, 0 }), -- grass and dust cut loose where it passes, a dark-edged wedge of air on every beat, longer each time (4 to 6 studs)
 		volley_fan = spec("trail", "impact", { 2, 0, 0, 0 }), -- earth and dust thrown where each arrow stands on the far arc
 	},
 }

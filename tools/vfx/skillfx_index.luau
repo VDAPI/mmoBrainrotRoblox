@@ -1,11 +1,9 @@
 -- Writes src/shared/Data/SkillFxIndex.luau, the list of the skills whose look is in a file of its own (Data/SkillFx/<id>),
 -- from the folder's contents. Run after adding or removing a file (tools/vfx/film/film.sh runs it by itself):
 --   lune run tools/vfx/skillfx_index.luau            write the index (only when it changed)
---   lune run tools/vfx/skillfx_index.luau dead       also list the old sg pieces no skill uses any more
 -- A file that does not load is left out with a warning, so one unfinished skill never breaks the others' films.
 
 local fs = require("@lune/fs")
-local process = require("@lune/process")
 
 local DIR = "src/shared/Data/SkillFx"
 local OUT = "src/shared/Data/SkillFxIndex.luau"
@@ -16,7 +14,10 @@ for _, file in fs.readDir(DIR) do
 	if id then
 		local ok, err = pcall(function()
 			local fx = (require :: any)(`../../{DIR}/{id}`)
-			assert(type(fx) == "table" and type(fx.entry) == "table" and type(fx.pieces) == "table", "no entry / pieces")
+			assert(
+				type(fx) == "table" and type(fx.entry) == "table" and type(fx.pieces) == "table",
+				"no entry / pieces"
+			)
 			for name in fx.pieces do
 				assert(string.sub(name, 1, #id + 1) == id .. "_", `the piece {name} must be named {id}_...`)
 			end
@@ -52,34 +53,4 @@ if not fs.isFile(OUT) or fs.readFile(OUT) ~= text then
 	fs.writeFile(tmp, text)
 	fs.move(tmp, OUT, true)
 	print(`SkillFxIndex: {#ids}`)
-end
-
-if process.args[1] == "dead" then
-	-- sg pieces defined in client/Vfx/Sg<Class> that no entry and no client code names
-	local SkillVfx = (require :: any)("../../src/shared/Data/SkillVfx")
-	local used = {}
-	for _, entry in SkillVfx do
-		local lists = { entry.impact, entry.trigger, entry.strike, entry.allies, entry.everyWave, entry.land }
-		for _, key in { "castFx", "releaseFx" } do
-			table.insert(lists, entry[key] or {})
-		end
-		for _, list in entry.extras or {} do
-			table.insert(lists, list)
-		end
-		for _, list in lists do
-			for _, name in list do
-				used[name] = true
-			end
-		end
-	end
-	for name in string.gmatch(fs.readFile("src/client/Controllers/VfxController.luau"), '"(sg%w+)"') do
-		used[name] = true
-	end
-	for _, class in { "Warrior", "Cleric", "Hunter", "Mage" } do
-		for name in string.gmatch(fs.readFile(`src/client/Vfx/Sg{class}.luau`), "\npieces%.(sg%w+) = function") do
-			if not used[name] then
-				print(`nieużywany: {name} (Sg{class})`)
-			end
-		end
-	end
 end

@@ -798,7 +798,7 @@ end
 
 -- Kapłan A (pakiet B, Zenith, Logic/Sun): the held ray. Each tick deals Sun.beamTickPct of the dmg (x Scorch's bonus
 -- of this cast, which counts as one hit) and jumps to the nearest enemies around the target; the clients draw it from
--- the `zenith` extra event (VfxController, SgCleric sgcZenithBeam / sgcZenithJump).
+-- the `zenith` extra event (VfxController, SkillFx/lightRay: lightRay_held, lightRay_leap).
 local function zenithBeam(ctx: Ctx, target: any, spec: any): (boolean, string?)
 	local dmg = ctx.value("dmg") * rampMul(ctx, target)
 	local interval = ctx.skill.interval or SkillData.SUN.beamInterval

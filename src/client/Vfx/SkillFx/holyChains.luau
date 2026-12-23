@@ -4,6 +4,7 @@
 -- from the fist, short ones out of the ground up to the shoulders, and a hoop of links that the pulls draw tight.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
+local Pool = require(script.Parent.Parent.Pool)
 local SgKit = require(script.Parent.Parent.SgKit)
 
 local c = Fx.colors
@@ -27,51 +28,118 @@ end
 local FLY = 0.05 -- the chain is there
 local YANK = 0.17 -- the first pull
 local SNAP = 0.23 -- the second: the long chain comes apart
-local LINK = 1.8 -- a link's length along the chain
-local BROAD = 1.3 -- how wide the links that lie flat are
+local LINK = 1.55 -- a link's length
+local BROAD = 1 -- how wide it is
+local THICK = 0.3 -- the bar it is forged of
 local ANCHOR = 5.5 -- studs from the enemy the short ones are pegged at
 local PEGS = { 205, 335, 90 } -- degrees round it (from the thrower's right, against the clock); the last after the break
 local WAIST = 2.6
 local WIDE, TIGHT = 2.4, 1.6 -- the hoop's radius before and after the second pull
-local OLD = Color3.fromHex("#E39A24") -- the dark gold of the links that stand on edge
+local OLD = Color3.fromHex("#8A6420") -- the dark gold of the links
+local EDGE = Color3.fromHex("#C9962F") -- the light on their edge
 
--- A chain along a -> b: every second link lies flat (a bright ring), those between them stand on edge (a dark, solid lump
--- where two rings meet).
-local function links(ends: () -> (Vector3?, Vector3?), seconds: number, hold: number, sag: number, throw: number)
-	local now = timer(seconds)
-	for i = 1, 2 do
-		SgKit.beam(
-			Vector3.zero,
-			Vector3.zero,
-			if i == 1 then "petal" else "ring",
-			if i == 1 then OLD else c.HOLY_PALE,
-			{
-				width = if i == 1 then 1 else BROAD,
-				seconds = seconds,
-				hold = hold,
-				wrap = LINK,
-				brightness = if i == 1 then 1.1 else 1.4,
-				emission = if i == 1 then 0.55 else 0.7,
-				path = {
-					fn = function(u: number): Vector3?
-						local a, b = ends()
-						if not a or not b then
-							return nil
-						end
-						local long = math.max(LINK, (b - a).Magnitude)
-						local v = u * (if throw > 0 then math.clamp(now() / throw, 0.05, 1) else 1)
-						if i == 1 then
-							v = LINK / 2 / long + v * (1 - LINK / 2 / long)
-						end
-						return a:Lerp(b, v) - UP * sag * 4 * v * (1 - v)
-					end,
-					u0 = 0,
-					u1 = 1,
-					grow = 0,
-				},
-			}
-		)
+-- One forged link along its frame's -Z, LINK long and BROAD wide: two sides and four slanted ends of a bar THICK thick.
+local BARS: { { from: Vector3, to: Vector3 } }
+do
+	local x, z, near = (BROAD - THICK) / 2, (LINK - THICK) / 2, LINK * 0.17
+	BARS = {
+		{ from = V(-x, 0, -near), to = V(-x, 0, near) },
+		{ from = V(x, 0, -near), to = V(x, 0, near) },
+		{ from = V(-x, 0, -near), to = V(0, 0, -z) },
+		{ from = V(x, 0, -near), to = V(0, 0, -z) },
+		{ from = V(-x, 0, near), to = V(0, 0, z) },
+		{ from = V(x, 0, near), to = V(0, 0, z) },
+	}
+end
+-- on low graphics a link is its two sides only, the whole length (a third of the parts)
+local PLAIN: { { from: Vector3, to: Vector3 } } = {
+	{ from = V(-(BROAD - THICK) / 2, 0, -LINK * 0.36), to = V(-(BROAD - THICK) / 2, 0, LINK * 0.36) },
+	{ from = V((BROAD - THICK) / 2, 0, -LINK * 0.36), to = V((BROAD - THICK) / 2, 0, LINK * 0.36) },
+}
+
+-- `n` links; `place(k)` is the frame of the k-th (nil hides it) every frame, for `seconds`, fading over the last 0.3.
+-- What has not moved is not set again: a held chain costs nothing.
+local function forge(n: number, seconds: number, fade: boolean, place: (k: number, t: number) -> CFrame?)
+	local parts: { { BasePart } } = {}
+	local last: { Vector3 } = {}
+	local bars: { { from: Vector3, to: Vector3 } } = if SgKit.low() then PLAIN else BARS
+	for k = 1, n do
+		local link = {}
+		for i, bar in bars do
+			local size = V(THICK, THICK, (bar.to - bar.from).Magnitude + THICK * 0.55)
+			-- (the slanted ends catch the light: a bright edge on the dark gold)
+			local p = Pool.part("Block", if i > 2 then EDGE else OLD, size, Enum.Material.SmoothPlastic, 1)
+			Pool.later(p, seconds)
+			link[i] = p
+		end
+		parts[k] = link
+		last[k] = V(1e6, 0, 0)
 	end
+	local shown = -1
+	SgKit.over(seconds - 0.02, function(_u: number, t: number): boolean?
+		local clear = if fade then math.floor(math.clamp(1 - (seconds - t) / 0.3, 0, 1) * 10) / 10 else 0
+		local changed = clear ~= shown
+		shown = clear
+		for k, link in parts do
+			local f = place(k, t)
+			local mark = if f then f.Position + f.LookVector * 0.5 else V(1e6, 0, 0)
+			local moved = (mark - last[k]).Magnitude > 0.02
+			last[k] = mark
+			if moved or changed then
+				for i, p in link do
+					p.Transparency = if f then clear else 1
+					if f and moved then
+						local bar = bars[i]
+						local mid = (bar.from + bar.to) / 2
+						p.CFrame = f * CFrame.lookAt(mid, bar.to, UP)
+					end
+				end
+			end
+		end
+		return nil
+	end)
+end
+
+-- The chain's light: a soft band round the dark links.
+local function shine(fn: (u: number) -> Vector3?, width: number, seconds: number, hold: number)
+	SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.HOLY, {
+		core = true,
+		width = width,
+		seconds = seconds,
+		hold = hold,
+		alpha = 0.8,
+		ends = 0.12,
+		emission = 0.6,
+		path = { fn = fn, u0 = 0, u1 = 1, grow = 0 },
+	})
+end
+
+-- A chain along a -> b, every second link turned on its edge. Drawn from `a`: thrown, it is over half the way at once.
+local function links(
+	ends: () -> (Vector3?, Vector3?),
+	n: number,
+	seconds: number,
+	o: { sag: number, throw: number, fade: boolean }
+)
+	local now = timer(seconds)
+	local function along(v: number): Vector3?
+		local a, b = ends()
+		return if a and b then a:Lerp(b, v) - UP * o.sag * 4 * v * (1 - v) else nil
+	end
+	local function reach(): number
+		return if o.throw > 0 then math.clamp(0.7 + 0.3 * now() / o.throw, 0, 1) else 1
+	end
+	forge(n, seconds, o.fade, function(k: number): CFrame?
+		local v = (k - 0.5) / n * reach()
+		local p, q = along(v - 0.02), along(v + 0.02)
+		if not p or not q or (q - p).Magnitude < 1e-3 then
+			return nil
+		end
+		return CFrame.lookAt((p + q) / 2, q) * CFrame.Angles(0, 0, if k % 2 == 0 then math.pi / 2 else 0.35)
+	end)
+	shine(function(u: number): Vector3?
+		return along(u * reach())
+	end, BROAD * 1.5, seconds, 0.7)
 end
 
 -- How long the skill holds it (breakpoints lengthen it).
@@ -100,7 +168,7 @@ local function anchor(ctx: Fx.Ctx, g: Vector3, deg: number, seconds: number)
 			last = f.Position
 		end
 		return peg, last + out * 0.9 + UP * (WAIST + 1.9)
-	end, seconds, 0.7, 0, 0.05)
+	end, 5, seconds, { sag = 0, throw = 0.05, fade = true })
 	Fx.dust(ctx, peg + UP * 0.6, c.DUST, 6, 2, { dir = UP, spread = 60, speed = { 4, 10 } })
 end
 
@@ -150,9 +218,11 @@ pieces.holyChains_throw = function(ctx: Fx.Ctx)
 		return if a then a.Position else nil, last + UP * (0.5 + 2.2 * math.clamp((now() - YANK + 0.05) / 0.06, 0, 1))
 	end
 	-- slack until the yank, then taut
-	links(ends, YANK, 1, 0.8, FLY)
+	local a, b = ends()
+	local n = math.clamp(math.ceil((if a and b then (b - a).Magnitude else 8) / (LINK * 0.8)), 4, 9)
+	links(ends, n, YANK, { sag = 0.8, throw = FLY, fade = false })
 	SgKit.after(YANK, function()
-		links(ends, SNAP - YANK, 1, 0, 0)
+		links(ends, n, SNAP - YANK, { sag = 0, throw = 0, fade = false })
 	end)
 	-- a flash runs along it with each pull
 	for _, t in { YANK } do
@@ -221,7 +291,7 @@ pieces.holyChains_seize = function(ctx: Fx.Ctx)
 			return last + UP * WAIST
 		end
 		local now = timer(whole)
-		-- the hoop: links in a ring round it, two halves, drawn tight by the second pull
+		-- the hoop: links in a ring round it, drawn tight by the second pull
 		local axis = V(0.16, 1, 0.22).Unit
 		local x = axis:Cross(V(0, 0, 1)).Unit
 		local z = axis:Cross(x)
@@ -232,23 +302,17 @@ pieces.holyChains_seize = function(ctx: Fx.Ctx)
 			local r = (WIDE + 0.5 * math.clamp(1 - now() / 0.06, 0, 1) - first) * (1 - second) + TIGHT * second
 			return waist() + (x * math.cos(a) + z * math.sin(a)) * r
 		end
+		local n = 7
+		forge(n, whole, true, function(k: number): CFrame?
+			local a = (k - 0.5) / n * math.pi * 2
+			local p = hoop(a)
+			return CFrame.lookAt(p, p + hoop(a + 0.1) - hoop(a - 0.1), axis)
+				* CFrame.Angles(0, 0, if k % 2 == 0 then math.pi / 2 else 0.2)
+		end)
 		for half = 0, 1 do
-			SgKit.beam(Vector3.zero, Vector3.zero, "dustRing", c.HOLY_PALE, {
-				width = 1.25,
-				wrap = 1.25,
-				seconds = whole,
-				hold = 0.7,
-				brightness = 1.3,
-				emission = 0.5,
-				path = {
-					fn = function(u: number): Vector3
-						return hoop((half + u) * math.pi)
-					end,
-					u0 = 0,
-					u1 = 1,
-					grow = 0.04,
-				},
-			})
+			shine(function(u: number): Vector3
+				return hoop((half + u) * math.pi)
+			end, 1.3, whole, 0.7)
 		end
 		-- two chains out of the ground to the shoulders (the third takes the thrown one's place, holyChains_throw)
 		for i = 1, 2 do

@@ -772,6 +772,11 @@ local function onRemoved(instance: Instance)
 		return
 	end
 	local part = instance
+	-- bossy-R06: a flame put out in a fight (server Entities/HallSign takes its tag off)
+	local flame = part:FindFirstChild("TownFire")
+	if flame then
+		flame:Destroy()
+	end
 	flags[part] = nil
 	shimmers[part] = nil
 	pulses[part] = nil

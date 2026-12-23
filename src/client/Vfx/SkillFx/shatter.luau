@@ -74,18 +74,20 @@ pieces.shatter_bite = function(ctx: Fx.Ctx)
 	Fx.pop(ctx, at + UP * 0.6, "hitStar", c.ICE_WHITE, 5, 0.06)
 	Fx.light(ctx, at, c.ICE, 14, 1.4, 0.12)
 	SgKit.after(STUCK, function()
-		Fx.pop(ctx, at + UP * 0.8, "rays", LIGHT, 10, 0.09)
+		Fx.pop(ctx, at + UP * 0.8, "hitStar", LIGHT, 6, 0.05)
 		Fx.light(ctx, at, c.ICE, 24, 2.2, 0.4)
 	end)
 end
 
--- { sideways, forward, lean (degrees from straight up, + right), length, width, throw right, throw up, spin (degrees/s) }
+-- Broad plates of the crust: { sideways, up (centre), length, width, lean (degrees from straight up, + right), throw
+-- sideways, throw up, forward, half turns until it lies flat }
 local SLABS = {
-	{ -1.8, -0.2, -20, 7, 2.6, 5, 21, -330 },
-	{ -0.4, 0.6, -3, 10, 3.1, 13, 27, 260 },
-	{ 1.2, -0.3, 15, 8, 2.6, 24, 19, 420 },
-	{ 2.2, 0.3, 36, 5.6, 2.1, 31, 9, -520 },
+	{ -1.4, 1.9, 3.8, 3.3, -7, -15, 9, 3, -1 },
+	{ -0.8, 4.1, 3.2, 2.9, 10, -9, 15, -4, -2 },
+	{ 0.9, 3.8, 3.4, 3, -9, 13, 15, 4, 2 },
+	{ 1.5, 1.8, 3.7, 3.4, 8, 21, 9, -3, 1 },
 }
+local FALL = 58 -- studs/s2
 
 pieces.shatter_slabs = function(ctx: Fx.Ctx)
 	if again(ctx) then
@@ -104,34 +106,48 @@ pieces.shatter_slabs = function(ctx: Fx.Ctx)
 		now = t
 		return nil
 	end)
-	-- the ice stands round the target for the time the weapon is stuck in it, then every slab flies off turning
+	-- a blunt crust shuts round the target while the weapon is stuck in it, no higher than he is; then every plate is thrown
+	-- off to its side, turns over, drops flat on the ground and slides
 	for i, s in SLABS do
 		if ctx.simple and i % 2 == 0 then
 			continue
 		end
+		local high = s[2] - 0.35
+		local down = (s[7] + math.sqrt(s[7] * s[7] + 2 * FALL * high)) / FALL -- seconds until it lies
+		local lean = math.rad(s[5])
+		local over = math.rad(90 + 180 * (math.abs(s[9]) - 1)) * math.sign(s[9])
+		local home = g + right * s[1] + look * -0.7
 		local function frame(): (Vector3, Vector3, Vector3)
 			local t = math.max(0, now - STUCK)
-			local a = math.rad(s[3] + s[8] * t)
-			local lean = math.rad(s[3])
-			local long = (UP * math.cos(a) + right * math.sin(a)).Unit
-			local across = (right * math.cos(a) - UP * math.sin(a)).Unit
-			local home = g + right * s[1] + look * s[2] + (UP * math.cos(lean) + right * math.sin(lean)) * s[4] * 0.45
-			local grown = math.clamp(now / 0.035, 0.25, 1)
-			return home + (right * s[6] + UP * s[7]) * t + UP * (-29 * t * t), long * s[4] * 0.5 * grown, across
+			local air = math.min(t, down)
+			local slide = 1 - math.exp(-math.max(0, t - down) * 9)
+			local a = lean + (over - lean) * (air / down)
+			local long = UP * math.cos(a) + right * math.sin(a)
+			local across = right * math.cos(a) - UP * math.sin(a)
+			local grown = math.clamp(now / 0.035, 0.4, 1)
+			return home
+				+ (right * s[6] + look * s[8]) * (air + slide * 0.07)
+				+ UP * (s[2] + s[7] * air - FALL * 0.5 * air * air),
+				long * s[3] * 0.5 * grown,
+				across
 		end
 		for _, face in { -1, 1 } do
+			-- (the two halves of a plate meet in a ridge off its middle: a broken outline, never a point)
+			local w = s[4] * (if face < 0 then 0.6 else 0.5)
 			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if face < 0 then LIGHT else SHADE, {
 				core = true,
-				width = s[5] * 0.62,
-				width1 = if face < 0 then 0.25 else 0.05,
-				seconds = STUCK + 0.62,
-				hold = 0.75,
+				width = w * (if face < 0 then 0.75 else 1.15),
+				width1 = w * (if face < 0 then 1.1 else 0.7),
+				seconds = STUCK + down + 0.5,
+				hold = 0.72,
 				alpha = 0.08,
 				brightness = 1.05,
 				emission = if face < 0 then 0.4 else 0.2,
 				follow = function(): (Vector3?, Vector3?)
 					local p, half, across = frame()
-					return p - half + across * face * s[5] * 0.24, p + half - across * face * 0.1
+					local off = across * face * s[4] * 0.25
+					return p - half * (if face < 0 then 1 else 0.8) + off,
+						p + half * (if face < 0 then 0.85 else 1) + off
 				end,
 			})
 		end
@@ -139,7 +155,7 @@ pieces.shatter_slabs = function(ctx: Fx.Ctx)
 	-- cracks race through it in two jumps
 	SgKit.standDisc(at + UP * 0.6, "cracks", 2.4, c.ICE_WHITE, { seconds = 0.06, hold = 1, alpha = 0 })
 	SgKit.after(0.06, function()
-		SgKit.standDisc(at + UP * 0.8, "cracks", 6.4, c.ICE_WHITE, {
+		SgKit.standDisc(at + UP * 0.3, "cracks", 4.6, c.ICE_WHITE, {
 			seconds = STUCK - 0.05,
 			from = 0.7,
 			grow = 0.3,
@@ -149,27 +165,29 @@ pieces.shatter_slabs = function(ctx: Fx.Ctx)
 		})
 	end)
 	SgKit.after(STUCK, function()
-		-- a fan of panes along the wrench
-		Fx.spray(ctx, at, "iceShard", LIGHT, 18, {
-			colorSeq = Fx.cs(c.ICE_WHITE, c.ICE, c.ICE_DEEP),
-			area = V(2.4, 4, 2.4),
-			dir = right * 0.75 + UP + look * 0.2,
-			spread = 34,
-			speed = { 16, 38 },
-			drag = 0.8,
-			accel = V(0, -52, 0),
-			life = { 0.6, 1 },
-			sizeSeq = ns(0, 3, 0.7, 2.4, 1, 1.2),
-			alphaSeq = ns(0, 0, 0.75, 0.05, 1, 1),
-			rot = { 0, 360 },
-			rotSpeed = { -300, 300 },
-			emission = 0.3,
-		})
+		-- splinters low to both sides, more of them the way the weapon is wrenched
+		for _, way in { 1, -1 } do
+			Fx.spray(ctx, at, "iceShard", LIGHT, if way > 0 then 9 else 6, {
+				colorSeq = Fx.cs(LIGHT, c.ICE, SHADE),
+				area = V(1.6, 3.4, 1.6),
+				dir = right * way + UP * 0.08,
+				spread = 15,
+				speed = { 16, 36 },
+				drag = 0.8,
+				accel = V(0, -58, 0),
+				life = { 0.4, 0.6 },
+				sizeSeq = ns(0, 2.6, 0.7, 2.1, 1, 1),
+				alphaSeq = ns(0, 0, 0.75, 0.05, 1, 1),
+				rot = { 0, 360 },
+				rotSpeed = { -300, 300 },
+				emission = 0.3,
+			})
+		end
 		Fx.spray(ctx, at, "debris", LIGHT, 26, {
 			area = V(2.4, 4, 2.4),
-			dir = right * 0.6 + UP * 0.8,
-			spread = 65,
-			speed = { 14, 46 },
+			dir = right * 0.4 + UP * 0.5,
+			spread = 85,
+			speed = { 12, 34 },
 			drag = 1,
 			accel = V(0, -60, 0),
 			life = { 0.5, 0.9 },
@@ -190,9 +208,9 @@ pieces.shatter_litter = function(ctx: Fx.Ctx)
 	local right = SgKit.viewRight(Fx.look(ctx):Cross(UP))
 	SgKit.disc(g, "glow", 5.4, c.MIST, { seconds = 1.7, from = 0.3, grow = 0.1, fadeIn = 0.02, alpha = 0.6 })
 	SgKit.after(STUCK, function()
-		Fx.smoke(ctx, at, c.MIST, 12, 3.4, {
-			dir = right + UP * 0.6,
-			spread = 55,
+		Fx.smoke(ctx, g + UP * 1.2, c.MIST, 14, 3.2, {
+			area = V(5, 0.6, 2),
+			spread = 85,
 			speed = { 6, 16 },
 			drag = 3,
 			accel = V(0, -2, 0),
@@ -201,8 +219,8 @@ pieces.shatter_litter = function(ctx: Fx.Ctx)
 		})
 		SgKit.after(0.35, function()
 			-- the pieces lie where they fell, melting
-			Fx.spray(ctx, g + right * 2.6 + UP * 0.4, "debris", LIGHT, 22, {
-				area = V(9, 0.1, 6),
+			Fx.spray(ctx, g + right * 1.2 + UP * 0.4, "debris", LIGHT, 24, {
+				area = V(15, 0.1, 7),
 				speed = { 0, 0 },
 				life = { 0.8, 1.3 },
 				sizeSeq = ns(0, 1.7, 0.6, 1.5, 1, 0.3),
@@ -214,7 +232,7 @@ pieces.shatter_litter = function(ctx: Fx.Ctx)
 	end)
 end
 
--- The freeze itself breaks (double damage): the block bursts to every side and its cold rolls out.
+-- The freeze itself breaks (double damage): the crust bursts level to every side and its cold rolls out.
 pieces.shatter_frozen = function(ctx: Fx.Ctx)
 	local at = ctx.at
 	if not at then
@@ -222,16 +240,12 @@ pieces.shatter_frozen = function(ctx: Fx.Ctx)
 	end
 	local g = SgKit.ground(at)
 	SgKit.after(STUCK, function()
-		Fx.pop(ctx, at + UP, "hitStar", c.ICE_WHITE, 13, 0.1)
-		Fx.spray(ctx, at, "iceShard", LIGHT, 20, {
-			colorSeq = Fx.cs(c.ICE_WHITE, c.ICE, c.ICE_DEEP),
-			area = V(3, 5, 3),
-			dir = UP,
-			spread = 85,
-			speed = { 22, 44 },
-			drag = 1,
-			accel = V(0, -48, 0),
-			life = { 0.6, 1.1 },
+		Fx.pop(ctx, at + UP, "hitStar", c.ICE_WHITE, 9, 0.07)
+		Fx.ring(ctx, at, "iceShard", LIGHT, 20, 34, {
+			colorSeq = Fx.cs(LIGHT, c.ICE, SHADE),
+			drag = 1.2,
+			accel = V(0, -30, 0),
+			life = { 0.4, 0.65 },
 			sizeSeq = ns(0, 3.8, 0.7, 3, 1, 1.4),
 			alphaSeq = ns(0, 0, 0.75, 0.05, 1, 1),
 			rot = { 0, 360 },

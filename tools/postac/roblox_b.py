@@ -48,6 +48,8 @@ baza_mag.py and baza_kaplan.py --variant v5, baza_lowca.py --variant v3 (GLB and
 with `--only baza_wojownik,baza_mag,baza_kaplan,baza_lowca`.
 R11 (2026-12-23), three older skins remade (their ids stay, Data/Cosmetics `bodyB`): pan_choragwi.py --variant v3,
 pogromca.py --variant v3, straz_switu.py --variant v4, built with `--only pan_choragwi,pogromca,straz_switu`.
+R12 (2026-12-23), three more: wilcza_skora.py --variant v4, czarnoksieznik.py --variant v3, gwiezdny_mag.py --variant v3,
+built with `--only wilcza_skora,czarnoksieznik,gwiezdny_mag`.
 """
 
 import itertools
@@ -416,6 +418,41 @@ OUTFITS = {
         "hair": "all",
         # the feather wings: rigid, UpperTorso only
         "rigid": ["L5_Skrzydla"],
+    },
+    # postac R12 (owner 2026-12-23, all 100): outfit_hunter_wolfpelt, outfit_mage_warlock and outfit_lc_wizard_star on
+    # body B.
+    "wilcza_skora": {
+        "glb": "v4_wilcza_skora.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kamizela", "L9_Buty", "L8_Rece", "L7_Pas", "L3_Skora", "L4_Leb"],
+        # the pelt with its paws; the wolf's head comes with the hind legs, which hang by the thighs
+        "loose": ["L3_Skora", "L4_Leb"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": ["L5_Ogon", "L6_Kolczan"],
+        # the tail in two pieces, the end with the root (WPISY: at most 27 deg)
+        "swing": {"Tail": {"with": ["TailEnd"], "amp": 1.1, "most": 0.47}},
+    },
+    "czarnoksieznik": {
+        "glb": "v3_czarnoksieznik.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L7_Buty", "L6_Pas", "L4_Piora", "L5_Peleryna"],
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        # the collar of crooked thorns: UpperTorso only
+        "rigid": ["L3_Ciernie"],
+    },
+    "gwiezdny_mag": {
+        "glb": "v3_gwiezdny_mag.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Kolnierz", "L5_Pas", "L6_Buty"],
+        "loose": ["L2_Szata"],
+        "fit": "strict",
+        # the hat: rigid on the head; the hair below the brim shows (`low`), an old hairstyle without a cut is hidden
+        "rigid": ["L7_Kapelusz"],
+        "hood": True,
+        "hair": "low",
     },
 }
 

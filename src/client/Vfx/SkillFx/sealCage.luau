@@ -14,8 +14,8 @@ local pieces: { [string]: Fx.Piece } = {}
 local BARS = 7
 local TALL = 7 -- studs
 local HOOP = 3.6 -- height the bolt stops at
-local DROP = 0.18 -- seconds from the hit to the bolt's fall...
-local FALL = 0.06 -- ...which takes this long
+local DROP = 0.17 -- seconds from the hit to the bolt's fall...
+local FALL = 0.05 -- ...which takes this long
 local SINK = 0.3 -- the bars' last moment
 
 -- The metal of the cage in the weapon's element, and what plays at the bars' feet.
@@ -159,8 +159,8 @@ pieces.sealCage_slam = function(ctx: Fx.Ctx)
 end
 
 -- The bars: the ones by the two seams first.
-local function footOf(r: number, i: number): (Vector3, number)
-	local a = math.rad((i - 0.5) / BARS * 360)
+local function footOf(r: number, i: number, of: number?): (Vector3, number)
+	local a = math.rad((i - 0.5) / (of or BARS) * 360)
 	return V(math.sin(a) * r, 0, math.cos(a) * r), if math.abs(math.cos(a)) > 0.6 then 0 else 0.05
 end
 
@@ -176,17 +176,15 @@ pieces.sealCage_bars = function(ctx: Fx.Ctx)
 			return nil
 		end)
 	end)
-	for i = 1, BARS do
-		-- (low graphics: every second bar and the hoop)
-		if ctx.simple and i % 2 == 0 then
-			continue
-		end
-		local foot, wait = footOf(r, i)
+	-- (low graphics: four bars and the hoop)
+	local bars = if ctx.simple then 4 else BARS
+	for i = 1, bars do
+		local foot, wait = footOf(r, i, bars)
 		SgKit.after(wait, function()
 			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", m.body, {
 				core = true,
-				width = 0.85,
-				width1 = 0.08, -- a spear, not a post
+				width = 1,
+				width1 = 0.4,
 				seconds = seconds - wait,
 				hold = 0.97,
 				alpha = 0.05,
@@ -201,6 +199,28 @@ pieces.sealCage_bars = function(ctx: Fx.Ctx)
 					grow = 0.09,
 				},
 			})
+			-- its dark heart: one long still image, so that the light is only the bar's edge
+			SgKit.after(0.08, function()
+				local life = seconds - wait - 0.08
+				local up, down = 0.07 / life, 1 - SINK / life
+				Fx.spray(
+					ctx,
+					frame:PointToWorldSpace(foot + UP * TALL * 0.47),
+					"spark",
+					m.deep:Lerp(c.SMOKE, 0.85),
+					1,
+					{
+						speed = { 0, 0 },
+						life = { life, life },
+						sizeSeq = ns(0, 1, up, TALL * 1.05, down, TALL * 1.05, 1, 0.5),
+						alphaSeq = ns(0, 0.4, up, 0, down, 0, 1, 1),
+						rot = { 0, 0 },
+						emission = 0,
+						zOffset = 0.4,
+						exact = true,
+					}
+				)
+			end)
 		end)
 	end
 	-- the ground torn up round each foot
@@ -259,8 +279,33 @@ pieces.sealCage_bolt = function(ctx: Fx.Ctx)
 				end,
 			}
 		)
+		-- a haze of the same light between the bars
 		SgKit.after(FALL, function()
-			-- it clangs home
+			Fx.stream(ctx, SgKit.fixedFrame(g + UP * 1.6), "smoke", m.body, 64, live - SINK - 0.5, {
+				colorSeq = Fx.cs(m.body, m.body, m.deep),
+				shape = "cylinder",
+				surface = true,
+				area = V(r * 2, 2.6, r * 2),
+				spread = 5,
+				speed = { 0.6, 1.6 },
+				life = { 0.7, 1 },
+				sizeSeq = ns(0, 3, 1, 4.6),
+				alphaSeq = ns(0, 1, 0.2, 0.74, 0.7, 0.8, 1, 1),
+				rot = { 0, 360 },
+				emission = 0.5,
+			})
+		end)
+		SgKit.after(FALL, function()
+			-- it clangs home: the whole cage flashes shut
+			Fx.pop(ctx, g + UP * HOOP, "glow", m.pale, r * 2.9, 0.14, { emission = 0.7 })
+			Fx.light(ctx, g + UP * HOOP, ctx.color, r * 3, 2.6, 0.35)
+			SgKit.standDisc(g + UP * HOOP, "ring", r * 1.1, m.pale, {
+				normal = UP,
+				seconds = 0.3,
+				from = 1,
+				alpha = 0,
+				hold = 0.3,
+			})
 			Fx.spray(ctx, g + UP * HOOP, "spark", m.pale, 34, {
 				shape = "cylinder",
 				surface = true,

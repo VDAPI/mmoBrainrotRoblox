@@ -30,7 +30,7 @@ end
 -- A seam in the air on the ground at `g`, across `look`: two bright lips round a dark inside. `open(t)` = how wide (0-1),
 -- `tall(t)` = how much of its height is still open.
 local function seam(
-	ctx: Fx.Ctx,
+	_ctx: Fx.Ctx,
 	g: Vector3,
 	look: Vector3,
 	seconds: number,

@@ -30,6 +30,15 @@ type Whirl = {
 	r: number,
 }
 
+-- The cast's school; its flames stay matter, not light: added to a blue sky they turn pink.
+local function schoolOf(ctx: Fx.Ctx): Fx.School
+	local m = table.clone(Fx.school(ctx))
+	if m.el == "fire" then
+		m.emission = 0.2
+	end
+	return m
+end
+
 local function whirlOf(ctx: Fx.Ctx): Whirl
 	local feet = Fx.follow(ctx, "feet")
 	local r = math.clamp(ctx.radius, 4, 14)
@@ -84,7 +93,7 @@ local function ribbon(w: Whirl, i: number): (u: number) -> Vector3?
 end
 
 pieces.elementalVortex_wind = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local feet = Fx.follow(ctx, "feet")
 	local look = Fx.look(ctx)
 	local left = math.atan2(-look.X, look.Z)
@@ -118,7 +127,7 @@ pieces.elementalVortex_wind = function(ctx: Fx.Ctx)
 				width1 = 0.3,
 				seconds = seconds + 0.05,
 				hold = 0.9,
-				emission = 0.55,
+				emission = if m.el == "fire" then 0.3 else 0.55,
 				brightness = 1.2,
 				path = {
 					fn = function(u: number): Vector3?
@@ -154,7 +163,7 @@ pieces.elementalVortex_wind = function(ctx: Fx.Ctx)
 end
 
 pieces.elementalVortex_ribbons = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local w = whirlOf(ctx)
 	SgKit.disc(ctx.at or Vector3.zero, "swirl", w.r * 1.05, m.deep:Lerp(m.body, 0.4), {
 		seconds = w.seconds - LET_GO + 0.05,
@@ -196,7 +205,7 @@ pieces.elementalVortex_ribbons = function(ctx: Fx.Ctx)
 			seconds = w.seconds,
 			hold = 0.92,
 			alpha = 0.08,
-			emission = if i == 0 then 0.35 else 0.45,
+			emission = if m.el == "fire" then 0.15 elseif i == 0 then 0.35 else 0.45,
 			brightness = 1.05,
 			segments = 24,
 			path = { fn = line, u0 = 0, u1 = 1, grow = 0 },
@@ -213,7 +222,7 @@ pieces.elementalVortex_ribbons = function(ctx: Fx.Ctx)
 				seconds = w.seconds - 0.06,
 				hold = 0.92,
 				alpha = 0,
-				emission = 0.9,
+				emission = if m.el == "fire" then 0.45 else 0.9,
 				brightness = 1.4,
 				segments = 24,
 				path = { fn = line, u0 = 0, u1 = 1, grow = 0 },
@@ -223,7 +232,7 @@ pieces.elementalVortex_ribbons = function(ctx: Fx.Ctx)
 end
 
 pieces.elementalVortex_matter = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local w = whirlOf(ctx)
 	local pour = w.seconds - LET_GO
 	local main, second = ribbon(w, 0), ribbon(w, 2)
@@ -324,7 +333,7 @@ pieces.elementalVortex_matter = function(ctx: Fx.Ctx)
 end
 
 pieces.elementalVortex_lash = function(ctx: Fx.Ctx)
-	local m = Fx.school(ctx)
+	local m = schoolOf(ctx)
 	local g = SgKit.ground(ctx.at or Vector3.zero)
 	local r = math.clamp(ctx.radius, 4, 14)
 	-- quarter after quarter, the way it turns
