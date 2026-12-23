@@ -1,0 +1,15 @@
+# Animacje umiejętności: co zmienić w kodzie przy wdrożeniu
+Lista dla osoby, która wstawia ocenione wersje do `src/shared/Data/SkillMotions.luau`. Punkt dotyczy tylko wybranej wersji.
+
+- **warBanner:** gra stawia sztandar w środku postaci. Przesunąć go względem postaci (x w prawo, z minus = przód), tylko dla `banner`:
+  v1a (−0,45; −1,2), v1b (1,45; −0,6). `SkillController.luau` ok. l. 260 i `SkillService.luau` ok. l. 1105.
+- **Punkt startu pocisku (`SkillVfx.launch`):** iceShard b `"l"`; fortuneDice `"l"`; elementalBurst a koniec broni, b `"l"`.
+- **Kierunek cięcia w efekcie slash:** rend a odwrócony, rend b pchnięcie; execute b pchnięcie; vindicate a pchnięcie.
+- **judgement:** klucze związane z `fall = 0.13` w `SgCleric`.
+- **miracle:** pętla mogłaby trwać 0,40–0,80 s; **glacialSpike:** 0,18–0,80 s (żywsze skupienie). Obie zmieniają `tests/fixtures/skill_timing.luau`.
+- **counterspell:** usunąć odziedziczone warianty `hits=2`. **arcaneTorrent:** kolejność wariantów `{staff, move}`, `{staff}`, `{move}`.
+- **bladeWhirl:** poprawić oczekiwania w `tests/skillmotion.spec.luau` i lokalne WAVES. **sgmVortex:** znak obrotu.
+- **hailstorm:** trzecia fala w efekcie. **crushingBlow:** ślad na końcu ostrza. **duel b:** wskazanie blisko `advanceOrder`.
+- **titansWrath, stormArrow b, circleOfLight, bladeWhirl:** kończą obrotem `root` 360° (720°); sprawdzić powrót w Studio.
+- Nie wybierać razem (podobne pozy): heal a + lightRay a, brutalStrike b + mightyStrike b, fireball a + iceShard b, lightningBolt b + firebolt a.
+- Po wstawieniu: pełny `scripts/check.sh`, `tools/wikidump.luau --check`, przegląd w Studio (także rzucanie w biegu, `run = true`).
