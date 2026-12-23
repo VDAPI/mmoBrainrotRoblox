@@ -18301,3 +18301,9 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   `tools/postac/aury/plansza_wstegi.py` (obie gałęzie miały `plansza.py`).
 - Garderoba: `RIBBON_ORBIT` ustawiane po `LIGHT_ORBIT`. Testy: `ribbonmotion.spec`, `cosmeticlights.spec` (dzwonki i księżyc
   razem, pierścienie sfery w jednej płaszczyźnie), `cosmeticstyles.spec` (płatki za piersią, plama).
+
+## 2026-12-23 bossowie R01: naprawa walk (`bossy.walka`)
+- 10 błędów bez zmiany liczb (lista z commitami i to, co czeka na decyzję: `docs/zespol/bossy/R01/walka.md`). Najważniejszy:
+  ciosy `target = "self"` (Wir ostrzy, pierścienie, Uderzenie skrzydeł, Tąpnięcie) nigdy nie padały (`Boss.targetsFor`
+  zwracało `{ nil }`), teraz `BossMechanics.aimPoints`. Walki są przez to trudniejsze, zgodnie z modelem balansu.
+- `Monster.haste` (osobno od `speedFactor`), `Monster.arenaFighters` (boss lochu nie wraca z pełnym HP, póki ktoś walczy).
