@@ -159,16 +159,17 @@ def v1_zboze(seed):
     return g
 
 
-def v1_mlode(shift=0.12, wide=(1.2, 1.45), high=(1.2, 1.42)):
+def v1_mlode(shift=0.12, wide=(1.2, 1.45), high=(1.2, 1.42), strew=0.0):
     """Five rows of tufts, each two crossed two-faced leaves falling apart."""
     g = Geo(31)
     r = g.r
     for y in (-4.7, -2.35, 0, 2.35, 4.7):
         for k, x in enumerate(g.spread(10, 0, shift)):
             a = r.uniform(-0.5, 0.5)
+            yy = y + (r.uniform(-strew, strew) if strew else 0)
             for s, key in ((-1, 'zielen'), (1, 'zielen_jasna')):
                 q = Vector((math.cos(a), math.sin(a), 0)) * s
-                g.blade(key, Vector((x, y, -0.3)) + q * 0.18, r.uniform(*wide), r.uniform(*high) + (0.3 if shift > 0.12 else 0), a + s * 0.45, (q.x * r.uniform(0.25, 0.5), q.y * 0.6 + r.uniform(-0.15, 0.15)))
+                g.blade(key, Vector((x, yy, -0.3)) + q * 0.18, r.uniform(*wide), r.uniform(*high) + (0.3 if shift > 0.12 else 0), a + s * 0.45, (q.x * r.uniform(0.25, 0.5), q.y * 0.6 + r.uniform(-0.15, 0.15)))
     return g
 
 
@@ -344,7 +345,7 @@ def v3_zboze(seed):
     """v2's rows, slimmer and crooked; on each 43 stalks swelling into an ear, in bunches."""
     g = Geo(seed)
     r = g.r
-    foot, top = 1.15, 1.25
+    foot, top = 1.15, 1.0
     for i, y in enumerate(ROWS):
         e = L / 2
         n0 = sum(map(len, g.f.values()))
@@ -394,8 +395,8 @@ def v3_zboze(seed):
     return g
 
 
-V3 = {'zboze_a': lambda: v3_zboze(3), 'zboze_b': lambda: v3_zboze(18), 'mlode': lambda: v1_mlode(0.25, (1.5, 1.7), (0.8, 1.1)),
-      'mendel': lambda: v2_mendel((0.40, 0.68), 0.8, (1.65, 1.78)), 'bela': lambda: v1_bela(0.3), 'bruzdy': lambda: v1_bruzdy(-1.6, 1.5, 0.4, 0.2)}
+V3 = {'zboze_a': lambda: v3_zboze(3), 'zboze_b': lambda: v3_zboze(18), 'mlode': lambda: v1_mlode(0.25, (1.5, 1.7), (0.6, 1.1), 0.25),
+      'mendel': lambda: v2_mendel((0.40, 0.68), 0.8, (1.65, 1.78)), 'bela': lambda: v1_bela(0.3), 'bruzdy': lambda: v1_bruzdy(-1.6, 1.5, 0.5, 0.08)}
 
 
 def main(v):
