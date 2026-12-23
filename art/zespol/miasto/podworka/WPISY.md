@@ -1,12 +1,30 @@
 # Podwórka (miasto.podworka, R23): płoty, wóz, drewno, siano, drogowskaz
 
-Źródło: `python3 build.py v1|v2` (GLB + liczby), `... render 1|2|3` (scena z `scena.py`), `... karta`. Osobne GLB
+Źródło: `python3 build.py v1|v2|v3` (GLB + liczby), `... render 1|2|3` (scena z `scena.py`), `... karta`. Osobne GLB
 `vN_<rzecz>.glb` (rodzic nosi nazwę do importu), `vN.glb` = zestaw obok siebie, tylko podgląd. Bez tekstur, 0 świateł, 0 Neon.
 
 - **v1**: łupane żerdzie, dranice na dwóch żerdziach, wiklina pleciona wokół słupków; wóz ze szprychami (7) i workami, sąg polan
   pod daszkiem z desek, stóg na żerdzi z widłami, tablica na słupie z dwoma zastrzałami pod gontem.
 - **v2**: grube nieokorowane pale: dwie kłody na przęsło, ostrokół, gruby splot pod wałkiem z faszyny; wóz na pełnych
   kołach z desek, burty z dranic, siano; dłużyce między kołkami z siekierą, bróg (dach ze strzechy na 4 słupach), tablica w rozwidlonym pniu.
+- **v3** (wybrana przez krytyka mieszanka): z v2 płot żerdziowy i drogowskaz, z v1 płot z desek, wiklina, słupek, wóz, drewno i stóg.
+  Jedna paleta drewna, słupek końcowy grubszy (promień 0.31 u ziemi, 0.29 w środku), krótka deska 2.0 w `_a`, złamana (1.45) tylko w `_b`.
+
+## v3: liczby (sloty, osie i `turn` jak w tabeli niżej)
+| Rzecz | tris / siatki | limit | Pudło (x; y; z) |
+|---|---|---|---|
+| plot_zerdzie_a / _b | 89 / 89, 2 | 90, 2 | ±2.7; ±0.49 / 0.51; −1..2.8 |
+| plot_deski_a / _b | 87 / 87, 2 | 90, 2 | ±2.7; ±0.43 / 0.39; −1..2.8 |
+| plot_wiklina_a / _b | 87 / 87, 2 | 90, 2 | ±2.7; ±0.44 / 0.52; −1..2.8 |
+| slupek | 23, 1 | 30, 1 | ±0.3; ±0.29; −1..2.8 |
+| woz | 600, 5 | 600, 5 | ±2.19; −4.95..2.85; 0..3.84 |
+| drewno | 598, 4 | 600, 5 | ±2.2; ±1.51; 0..3.2 |
+| stog | 516, 4 | 600, 5 | ±2.3; ±2.28; 0..5.63 |
+| drogowskaz | 349, 4 | 400, 4 | ±4.2; ±1.0; 0..8.46 |
+
+Kolory v3, zmienione względem listy na końcu: wszystkie płoty, słupki i kora **#564A3E** (Wood, także deski płotu: słupek i deski to jedna
+siatka, więc mają wspólny kolor i materiał); deski wozu, daszka drewna i tablicy **#74654F** (WoodPlanks); dyszle, koła i belki bez zmian #3B2C20.
+Nazwy do importu v3 mają numer 04 (`city_fencerail_04`, `_04b` …).
 
 ## Osie i pivot
 1 jednostka = 1 stud, Blender Z w górę, front −Y. GLB: (x, y, z) → (x, z, −y), czyli bez obrotu Blender +X = lokalne +X slotu,

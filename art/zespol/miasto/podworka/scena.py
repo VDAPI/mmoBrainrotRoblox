@@ -44,7 +44,7 @@ def fence(kind, pts, gz=lambda x, y: 0):
             p, q = a.lerp(b, i / n), a.lerp(b, (i + 1) / n)
             m = (p + q) / 2
             f = max(.6, min(1.6, L / n / 5.4))
-            K['plot_%s_%s' % (kind, 'ab'[rr.random() < .45])].place(T4(m.x, m.y, (gz(p.x, p.y) + gz(q.x, q.y)) / 2, yaw, (f, 1, 1)))
+            K['plot_%s_%s' % (kind, 'ab'[i % 2 if V3 and N > 2 else rr.random() < .45])].place(T4(m.x, m.y, (gz(p.x, p.y) + gz(q.x, q.y)) / 2, yaw, (f, 1, 1)))
         K['slupek'].place(T4(b.x, b.y, gz(b.x, b.y), yaw))
 
 

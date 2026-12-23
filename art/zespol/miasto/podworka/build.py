@@ -5,21 +5,23 @@ v1  weathered split rails, half-split planks, woven wattle; a shaft cart on spok
 v2  thick unbarked poles: two heavy logs a span, a palisade of stakes, coarse wattle under a brushwood coping; a
     cart with flared split-board sides on solid plank wheels; long logs between stakes with an axe; hay under a four-post roof (brog); a
     board in a forked trunk.
+v3  the mix the critic chose: log fence and forked signpost of v2, the rest of v1, in one wood palette (every fence and
+    post #564A3E), a stouter end post, the broken plank only in the _b picket span.
 
 Drop-in for the slots `prop:fence*`, `prop:cart`, `prop:haystack`, `prop:woodpile` (Data/Kit, TownGen/Parts) and for
 Prefabs.signpost: same boxes, axes and pivots (WPISY.md). Blender Z up, front -Y, 1 unit = 1 stud. Meshes
 `pod_<thing>_<part>__<Roblox material>`, one colour a mesh, no textures.
 
-python3 build.py v1|v2                -> <v>_<thing>.glb, <v>.glb (all side by side) + counts and boxes
-python3 build.py v1|v2 render 1|2|3   -> <v>_N.png (env PCT, SAMPLES, CAM=x,y,z,tx,ty,tz,lens, OUT)
-python3 build.py v1|v2 karta          -> <v>_karta.jpg
+python3 build.py v1|v2|v3                -> <v>_<thing>.glb, <v>.glb (all side by side) + counts and boxes
+python3 build.py v1|v2|v3 render 1|2|3   -> <v>_N.png (env PCT, SAMPLES, CAM=x,y,z,tx,ty,tz,lens, OUT)
+python3 build.py v1|v2|v3 karta          -> <v>_karta.jpg
 """
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VER = sys.argv[1] if len(sys.argv) > 1 else 'v1'
-V2 = VER == 'v2'
+V2, V3 = VER == 'v2', VER == 'v3'       # in v3 kit() switches V2 on for the pieces taken from v2
 pi, cos, sin = math.pi, math.cos, math.sin
 V = Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -41,6 +43,11 @@ MT = {
     'str': ('strzecha', 'Fabric', '#6F5D42', .98), 'kam': ('kamien', 'Slate', '#67625A', .95),
     'tra': ('trawa', 'Grass', '#4C6A3C', 1), 'mch': ('mech', 'Grass', '#4A5A34', 1),
 }
+if V3:      # one wood for all fences, posts and bark; sawn boards (cart, sign, woodpile lid) lighter; shafts, wheels, beams dark
+    for k in ('kor', 'slu', 'wik'):
+        MT[k] = (MT[k][0], 'Wood', '#564A3E', MT[k][3])
+    MT['plo'] = ('deski', 'Wood', '#564A3E', .92)       # the picket span: its post must match, and it has one wood mesh
+    MT['des'] = ('deski', 'WoodPlanks', '#74654F', .92)
 _m = {}
 
 
@@ -269,19 +276,21 @@ def plot_zerdzie(b):
 
 
 def plot_deski(b):
-    t = Thing('plot_deski_' + 'ab'[b], 21 + b)
+    t = Thing('plot_deski_' + 'ab'[b], 21 + b, V3 and {'des': 'plo'})
     if not V2:
         # half-split planks (flat front, ridge behind) on two rails
-        t.tube('des', [(PX, .06, -1), (PX, .04, 2.72)], [.27, .24], 4, pi / 4, slant=.08)
+        t.tube('des', [(PX, .06, -1), (PX, .04, 2.72)], [.32, .29] if V3 else [.27, .24], 4, pi / 4, slant=.08)
         post = 20
         for z in (.72, 1.86):
             t.tube('des', [(-2.6, .15, z + t.u(-.05, .05)), (2.7, .15, z + t.u(-.05, .05))], [.17, .15], 3, 0, caps=(0, 0), flat=.8)
         tops = (2.35, 2.62, 2.2, 2.8, 2.48, 1.5, 2.55) if not b else (2.5, 2.14, 2.7, 2.42, 2.8, 2.3, 2.6)
+        if V3:      # the short plank stays whole in _a; only _b has a snapped one
+            tops = (2.35, 2.62, 2.2, 2.8, 2.48, 2.0, 2.55) if not b else (2.5, 2.14, 2.7, 2.42, 1.45, 2.3, 2.6)
         x = -2.06
         for i, h in enumerate(tops):
             w = t.u(.5, .63)
             xc, l = x + w / 2, t.u(-.035, .035) * (2.4 if i == 3 else 1)
-            sl = t.u(.08, .2) * (1 if i % 2 else -1) * (1.5 if h < 1.6 else 1)
+            sl = t.u(.08, .2) * (1 if i % 2 else -1) * ((2.2 if V3 else 1.5) if h < 1.6 else 1)
             f = lambda q, z: (xc + q * w / 2 + l * z, -.05, z)
             a, c, d, e = f(-1, -.45), f(1, -.45), f(1, h + sl), f(-1, h - sl)
             m0, m1 = (xc, .13, -.45), (xc + l * h, .12, h - .1)
@@ -311,7 +320,7 @@ def plot_wiklina(b):
     """Rods woven round the posts and a stake between them: every course passes them on the other side than the last."""
     t = Thing('plot_wiklina_' + 'ab'[b], 31 + b)
     kk, post = 'kor' if V2 else 'wik', 20
-    t.tube(kk, [(PX, 0, -1), (PX + .02, 0, (2.8, 2.6)[b])], [.26, .23] if not V2 else [.3, .26], 4, pi / 4, slant=.09)
+    t.tube(kk, [(PX, 0, -1), (PX + .02, 0, (2.8, 2.6)[b])], [.32, .28] if V3 else [.26, .23] if not V2 else [.3, .26], 4, pi / 4, slant=.09)
     t.tube(kk, [(.12, 0, -.4), (.16, .02, ((2.5, 2.8) if not V2 else (2.62, 2.8))[b])], [.18, .14], 3, .4, slant=.07)
     rows, z0, step, h, a, w = (7, -.1, .315, .4, .17, .085) if not V2 else (4, -.1, .46, .58, .21, .12)
     xs = (-2.7, .12, 2.7)
@@ -340,7 +349,7 @@ def plot_wiklina(b):
 def slupek():
     t = Thing('slupek', 41)
     if not V2:
-        t.tube('slu', [(0, 0, -1), (.03, .02, 1.0), (-.02, -.06, 2.7)], [.25, .23, .18], 5, .3, slant=.1)
+        t.tube('slu', [(0, 0, -1), (.03, .02, 1.0), (-.02, -.06, 2.7)], [.31, .29, .26] if V3 else [.25, .23, .18], 5, .3, slant=.1)
     else:
         t.tube('kor', [(0, 0, -1), (.02, 0, 2.45), (.05, 0, 2.8)], [.33, .27, .1], 5, .2)
         t.tube('kor', [(.1, -.1, 1.7), (.2, -.36, 2.1)], [.09, .06], 3)
@@ -685,12 +694,15 @@ SET = [
 
 
 def kit():
+    global V2
     out = {}
     for mk, tl, ml, nm in SET:
+        if V3:
+            V2 = 'fencerail' in nm or 'signpost' in nm
         t = mk()
         me = t.meshes()
         t.tris, t.nm = sum(len(m.polygons) for m in me), len(me)
-        t.out = nm % ('02' if not V2 else '03')
+        t.out = nm % {'v1': '02', 'v2': '03', 'v3': '04'}[VER]
         a, b = t.bounds()
         print('%-16s %4d/%d tris %d/%d meshes  %s .. %s%s' % (
             t.name, t.tris, tl, t.nm, ml, tuple(round(v, 2) for v in a), tuple(round(v, 2) for v in b),
