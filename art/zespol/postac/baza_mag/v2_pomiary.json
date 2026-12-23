@@ -1,0 +1,78 @@
+{
+  "rzecz": "postac.baza_mag",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 912,
+    "L2_Szata": 3296,
+    "L3_Kolnierz": 2106,
+    "L4_Szarfa": 1160,
+    "L5_Pas": 1316,
+    "L6_Buty": 748
+  },
+  "trojkaty_razem": 9538,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "materialy": {
+    "welna winna": [
+      "#5A1E1E",
+      "#3A1417",
+      "#64272A"
+    ],
+    "welna grafitowa": [
+      "#3A3D47",
+      "#282A32"
+    ],
+    "jedwab blekitny (szarfa)": [
+      "#5C7CA2",
+      "#364E72"
+    ],
+    "podszewka fioletowa": "#544882",
+    "mosiadz": "#B8A060",
+    "skora": [
+      "#3B2B22",
+      "#5C4331"
+    ],
+    "len (mankiety)": "#C9BFA6"
+  },
+  "akcesoria": [
+    "ksiega na lancuszku",
+    "zakladka",
+    "fiolka x2",
+    "kreda w petelce",
+    "przypinka adepta",
+    "pas z klamra i jezykiem",
+    "fredzle szarfy",
+    "guzy kolnierza",
+    "lata",
+    "plamy atramentu"
+  ],
+  "neon": "brak",
+  "pointlight": "brak",
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "wykorzystanie_atlasu": 0.774
+  },
+  "szerokosci_studs": {
+    "barki": 2.49,
+    "talia": 2.797,
+    "dol": 2.442
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 1.814,
+    "talia": 1.564,
+    "dol": 2.442
+  },
+  "gestosc_tekseli_px_na_stud": 109.3,
+  "przebicia_wierzcholki": {
+    "rest": 0,
+    "walk": 0,
+    "run": 0,
+    "elementy": {}
+  }
+}
