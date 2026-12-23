@@ -578,8 +578,9 @@ class Horse:
                     ed, nx = rows[:, e], rows[:, e + (1 if e == 0 else -1)]
                     o, t = unit(ed - nx), nn[:, e] * 0.092
                     i, x = ed - o * 0.25, ed + o * 0.03
-                    st.grid(f"clamp{k}{sd}", np.stack([i + t, x + t * 0.95, x - t * 1.6, i - t * 1.75], 1), "plate", "clamp",
-                            bind, "Kryza", closed=True, inside=ed.mean(0) - o.mean(0) * 0.1, share="clamp")
+                    c = np.stack([i + t, x + t * 0.95, x - t * 1.6, i - t * 1.75], 1)
+                    st.grid(f"clamp{k}{sd}", c, "plate", "clamp", bind, "Kryza", closed=True,
+                            inside=ed.mean(0) - o.mean(0) * 0.1, share="clamp", caps=(c[0].mean(0), c[-1].mean(0)))
                     for j, (ln, lift, hook) in enumerate(wing[1]):
                         q = (j + 0.35) / len(wing[1])
                         root = a * (1 - q) + b * q - V(0.10 * sd, 0, 0)
@@ -633,8 +634,9 @@ class Horse:
             st.plate(f"breast{k}", np.array(rows), "plate", "breast%d" % k, self.b_chest, "Napiersnik", np.array(nn),
                      thick=0.05, roll=0.014, dens=1.1, sides="btlr" if k == 0 else "blr")
         for j, aa in enumerate(np.linspace(-46, 46, 9)):
-            p, q = self.ch(2.55 + 0.14 * (abs(aa) / 54) ** 1.7, aa, 0.065 + 0.07 * max(0, 1 - abs(aa) / 12))  # (the chest is hollow)
-            self.add_scale(530 + j, p, q, V(0, -1, 0.1), 0.30, 0.30, 0.05, self.rigid(p, self.chest_skin), "Napiersnik",
+            p, q = self.ch(2.55 + 0.14 * (abs(aa) / 54) ** 1.7, aa, 0.065)
+            # (the chest is hollow in the middle: the scale there swings out to show before the cloth)
+            self.add_scale(530 + j, p, q, V(0, -1, 0.1), 0.30, 0.30, 0.05 + 0.10 * max(0, 1 - abs(aa) / 12), self.rigid(p, self.chest_skin), "Napiersnik",
                            int(r.integers(0, 5)))
         a = np.linspace(-80, 80, 32)
         p, q = self.ch(2.66 + 0.10 * np.abs(a / 76) ** 1.5, a, 0.025)
