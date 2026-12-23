@@ -44,6 +44,7 @@ def main():
     has = set(names).__contains__
     base = [layer("face_calm__skora", SKIN), layer("face_calm__stale")]
     brows = layer("face_calm__wlosy", HAIR)
+    beard = [layer("broda_baza__skora", SKIN), layer("broda_baza__stale"), layer("broda_baza__wlosy", HAIR)]
 
     def hair(n):  # with its rings and ties, which keep their colours
         im = layer(f"{n}__wlosy", HAIR)
@@ -57,16 +58,16 @@ def main():
             continue
         if i.startswith("twarz_"):
             tile(i[6:], layer(f"{i}__skora", SKIN), layer(f"{i}__stale"), layer(n, HAIR))
-        elif i.startswith("face_"):
+        elif i.startswith(("face_", "broda_")):
             continue
         elif i.startswith("hair_"):
             tile(i, *base, brows, hair(i))
         elif i.startswith("beard_"):
-            tile(i, *base, brows, hair(i), hair("hair_short"))
+            tile(i, *beard, hair(i), hair("broda_wlosy"))
         elif i.startswith("brows_") and has("brwi__skora"):
             tile(i, layer("brwi__skora", SKIN), layer("brwi__stale"), layer(n, HAIR))
     tile("hair_shaved", *base, brows)
-    tile("beard_none", *base, brows, hair("hair_short"))
+    tile("beard_none", *beard, hair("broda_wlosy"))
 
 
 def pictures(previews, figures):

@@ -1,245 +1,147 @@
-"""beard_stubble: a few days' growth, a thin smooth skin of hair over the jaw, the chin and the lip (the game draws it at
-Transparency 0.45). Also the jaw shell the other short beards share.
+"""beard_stubble: a few days' growth, drawn, not modelled: a see-through skin of short strokes 0.004 over each face.
 
-    /tmp/bpyenv/bin/python -I beard_stubble.py --out DIR ...     podglad.py's arguments, this beard see-through
+One mesh per face (the only beard made so): a piece of that face's own head mesh, so it follows every fold and never
+stands off in profile. The picture is one for all: its colour is the strokes' pale grey (the game multiplies it by the
+hair's colour, 30% darker), its alpha the growth, soft at the cheek, the lips, the ear and the throat.
 
-The shell is one grid round the jaw, ear to ear: columns by azimuth, rows by elevation, both from O (inside the jaw), so
-its edges are curves (azimuth -> elevation) and not a cut through triangles; the mouth is a slit between two rows. One
-mesh serves eight faces, so `fitted` lifts every point until it clears the skin of all of them and sinks every edge under
-all of them."""
+    build_face(face_id) -> verts, normals, uvs, quads     (<= 1000 triangles)
+    texture() -> PIL RGBA 512
+    material(hair) -> the preview's Blender material
+
+The mesh is placed as the head is (never moved by dopasowanie). Its UVs are the head's front view at the head's scale,
+lowered by DROP; past the cheeks (|azimuth| > 40) and below the mouth they unroll, since seen from the front the cheek
+before the ear and the throat have no width."""
 import math
-import os
-import sys
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
 
-if __name__ == "__main__":
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-import dopasowanie
 import rzezba as rz
-import twarze
 import wlosy as w
-from fryzury.hair_short import strand
+from zarost._skorupa import curve, grids
 
-O = np.array([0.0, 0.0, -0.20])
-_faces = []
+SIZE = 512
+LIFT = 0.004
+DROP = 0.25  # the picture's centre under the head's
+SIDE = 40.0  # degrees: past it the sheet runs on by azimuth
+_cache = {}
 
-
-def curve(pts):
-    """A smooth function of |azimuth| through {degrees: value} (monotone between the points)."""
-    a = np.array(sorted(pts), float)
-    y = np.array([pts[k] for k in sorted(pts)], float)
-    d = np.diff(y) / np.diff(a)
-    m = np.concatenate([[0], np.where(d[1:] * d[:-1] > 0, 2 * d[1:] * d[:-1] / np.where(d[1:] + d[:-1] == 0, 1, d[1:] + d[:-1]),
-                                      0), [d[-1]]])
-
-    def f(az):
-        x = np.clip(np.abs(np.asarray(az, float)), a[0], a[-1])
-        i = np.clip(np.searchsorted(a, x) - 1, 0, len(a) - 2)
-        h = a[i + 1] - a[i]
-        t = (x - a[i]) / h
-        return ((2 * t ** 3 - 3 * t ** 2 + 1) * y[i] + (t ** 3 - 2 * t ** 2 + t) * h * m[i]
-                + (3 * t ** 2 - 2 * t ** 3) * y[i + 1] + (t ** 3 - t ** 2) * h * m[i + 1])
-    return f
+# the growth's edges on the unrolled sheet, height by |x|: the cheek (up to the hair before the ear) and the throat
+CHEEK = curve({0: -0.163, 0.05: -0.166, 0.12: -0.178, 0.20: -0.222, 0.29: -0.250, 0.36: -0.215, 0.42: -0.130, 0.455: -0.020,
+               0.48: 0.110, 0.56: 0.150})
+THROAT = curve({0: -0.670, 0.12: -0.660, 0.25: -0.585, 0.36: -0.490, 0.45: -0.400, 0.56: -0.330})
 
 
-def skin(az, el):
-    """The middle face's skin seen from O, and its (wide) normal."""
-    a, e = np.radians(np.asarray(az, float)), np.radians(np.asarray(el, float))
-    a, e = np.broadcast_arrays(a, e)
-    D = np.stack([np.sin(a) * np.cos(e), np.cos(a) * np.cos(e), np.sin(e)], -1)
-    P = w.HEAD.shoot(np.broadcast_to(O, D.shape), D)
-    return P, w.HEAD.normal(P, 0.035)
+def sheet(v, az):
+    """Head-grid points (columns, rows, 3) -> their place on the unrolled sheet (x, z)."""
+    a = np.degrees(az)[:, None]
+    x = np.where(np.abs(a) > SIDE, np.sign(a) * (np.interp(SIDE, np.degrees(az), v[:, 24, 0]) + (np.abs(a) - SIDE) * 0.0046),
+                 v[..., 0])
+    z = v[..., 2].copy()
+    for j in range(1, z.shape[1]):
+        step = np.linalg.norm(v[:, j] - v[:, j - 1], axis=-1)
+        low = w.smooth((-0.29 - v[:, j, 2]) / 0.06)  # on the way under the jaw the height gives way to the length
+        z[:, j] = z[:, j - 1] - ((z0 := v[:, j - 1, 2] - v[:, j, 2]) + (step - z0) * low)
+    return x, z
 
 
-def drawn(face):
-    """The jaw of a face as the game draws it (its mesh's cells cut up to 0.03 under the sculpt there), moved so that it
-    meets what is made on the middle face: triangles (a, ab, ac) and normals."""
-    wide, fwd, up = dopasowanie.fit(face)[0]["chin"]
-    v, _, _, q, _ = rz.head_grid(rz.Sculpt(twarze.FACES[face][0]))
-    v = (v - [0, fwd, up]) / [wide, 1, 1]
-    q = np.array(q)
-    t = v[np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])]
-    c = t.mean(1)
-    t = t[(c[:, 2] < 0.25) & (c[:, 1] > -0.12)]
-    ab, ac = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
-    n = np.cross(ab, ac)
-    ok = np.linalg.norm(n, axis=-1) > 1e-9
-    return t[ok, 0], ab[ok], ac[ok], n[ok]
+def build_face(face_id):
+    v, n, uv, quads, _ = grids()[face_id]
+    cols = rz.COLS // 2 * 2 + 1
+    P = v.reshape(cols, -1, 3)
+    az = np.arctan2(P[:, 14, 0], P[:, 14, 1])
+    az[0], az[-1] = -math.pi, math.pi
+    x, z = sheet(P, az)
+    uv = np.stack([0.5 - x / (2 * rz.FACE_HALF), np.maximum(0.5 + (z + DROP) / (2 * rz.FACE_HALF), 0.004)], -1).reshape(-1, 2)
+    a = np.asarray(texture())[..., 3]
+    front = np.abs(np.repeat(np.degrees(az), P.shape[1])) < 88
+    at = np.stack([uv[:, 0], 1 - uv[:, 1]], -1) * SIZE
+    used = []
+    for q in quads:
+        if not front[q].all():
+            continue
+        lo, hi = np.clip([at[q].min(0) - 1, at[q].max(0) + 2], 0, SIZE).astype(int)
+        if a[lo[1]:hi[1], lo[0]:hi[0]].max(initial=0) > 3:  # something is drawn there
+            used.append(q)
+    used = np.array(used)
+    keep, new = np.unique(used, return_inverse=True)
+    return (v + n * LIFT)[keep], n[keep], uv[keep], [tuple(int(i) for i in q) for q in new.reshape(-1, 4)]
 
 
-def depths(P, N):
-    """For each face, where the line P + t N meets its skin (the crossing nearest to P)."""
-    if not _faces:
-        _faces.extend(drawn(f) for f in twarze.FACES)
-    if len(P.reshape(-1, 3)) > 48:  # in small batches, each against the triangles round it
-        shape = P.shape[:-1]
-        P, N = P.reshape(-1, 3), N.reshape(-1, 3)
-        return np.concatenate([depths(P[i:i + 48], N[i:i + 48]) for i in range(0, len(P), 48)], 1).reshape(-1, *shape)
-    p, d = P.reshape(-1, 1, 3), N.reshape(-1, 1, 3)
-    lo, hi = p.min((0, 1)) - 0.15, p.max((0, 1)) + 0.15
-    out = []
-    for a, ab, ac, n in _faces:
-        far = np.stack([a, a + ab, a + ac])
-        near = np.all((far.max(0) > lo) & (far.min(0) < hi), -1)
-        a, ab, ac, n = a[near], ab[near], ac[near], n[near]
-        h = np.cross(d, ac[None])
-        det = np.sum(ab * h, -1)
-        det = np.where(np.abs(det) < 1e-9, 1e-9, det)
-        s = p - a
-        u = np.sum(s * h, -1) / det
-        q = np.cross(s, ab[None])
-        v = np.sum(d * q, -1) / det
-        t = np.sum(ac * q, -1) / det
-        miss = (u < -1e-6) | (v < -1e-6) | (u + v > 1 + 1e-6) | (np.sum(n * d, -1) <= 0) | (np.abs(t) > 0.15)
-        t = np.where(miss, 9.0, t)
-        i = np.argmin(np.abs(t), 1)
-        t = t[np.arange(len(t)), i]
-        out.append(np.where(t > 1, 0.0, t).reshape(P.shape[:-1]))
-    return np.stack(out)
+def growth(x, z):
+    """0..1: how thick the stubble is at a place of the sheet."""
+    ax = np.abs(x)
+    d = w.smooth((CHEEK(ax) - z) / (0.034 + 0.066 * w.smooth((ax - 0.12) / 0.15))) * w.smooth((z - THROAT(ax)) / 0.16)
+    d = d * w.smooth((0.545 - ax) / 0.055)
+    # bare round the lips, and thin between the moustache and the chin at the mouth's corners
+    lips = np.hypot(x / 0.150, (z - rz.MOUTH_Z + 0.002) / 0.056)
+    d = d * w.smooth((lips - 0.82) / 0.38)
+    d = d * (1 - 0.30 * np.exp(-((ax - 0.205) / 0.045) ** 2 - ((z + 0.300) / 0.07) ** 2))
+    return d * (1 - 0.35 * w.smooth((0.022 - ax) / 0.022) * w.smooth((z + 0.250) / 0.02))  # the furrow under the nose
 
 
-def fitted(P, N, lift):
-    """Skin points moved along N: `lift` over the fullest face's skin, or, when negative, that far under the leanest's."""
-    d = depths(P, N)
-    lift = np.asarray(lift, float)
-    return P + N * np.where(lift < 0, d.min(0) + lift, d.max(0) + lift)[..., None]
+def lie(x, z):
+    """Which way a hair lies on the sheet: down, on the cheeks forward too, on the lip outward."""
+    ax = np.abs(x)
+    out = 0.75 * w.smooth((z + 0.275) / 0.03) * w.smooth((0.20 - ax) / 0.06) * np.minimum(ax / 0.05, 1)
+    fwd = 0.60 * w.smooth((ax - 0.14) / 0.16)
+    dx = np.sign(x) * (out - fwd)
+    k = np.hypot(dx, 1)
+    return dx / k, -1 / k
 
 
-def cleared(Q, N, cells, clear=0.002):
-    """A grid raised where its triangles dip under a face between their corners (the chin's ridge)."""
-    n, m = cells.shape
-    left = np.arange(n)[:, None] < n // 2
-    for _ in range(6):
-        need = np.zeros(Q.shape[:2])
-        for a, b, some in (((0, 0), (1, 0), cells), ((0, 0), (0, 1), cells), ((0, 1), (1, 1), cells),
-                           ((1, 0), (1, 1), cells), ((0, 0), (1, 1), cells & ~left), ((0, 1), (1, 0), cells & left)):
-            pick = [(slice(i, n + i), slice(j, m + j)) for i, j in (a, b)]
-            U = w.unit(N[pick[0]] + N[pick[1]])[some]
-            up = np.zeros(cells.shape)
-            for f in (0.25, 0.5, 0.75):
-                P = (Q[pick[0]] * (1 - f) + Q[pick[1]] * f)[some]
-                up[some] = np.maximum(up[some], depths(P, U).max(0) + clear)
-            for q in pick:
-                need[q] = np.maximum(need[q], up)
-        Q = Q + N * need[..., None] * 0.5
-    return Q
+def texture():
+    if "t" in _cache:
+        return _cache["t"]
+    rng = np.random.default_rng(11)
+    big = SIZE * 3
+    px = 2 * rz.FACE_HALF / big
+    u = (np.arange(big) + 0.5) * px - rz.FACE_HALF
+    X, Z = np.meshgrid(-u, -u - DROP)
+    soft = growth(X, Z)
+    hair = Image.new("L", (big, big))
+    tone = Image.new("L", (big, big), 236)
+    da, dt = ImageDraw.Draw(hair), ImageDraw.Draw(tone)
+    step = 0.0125  # one hair in a cell of a jittered grid: even, but in no rows
+    gx, gz = np.meshgrid(np.arange(-0.55, 0.55, step), np.arange(-0.80, 0.20, step))
+    x, z = ((c + rng.uniform(-0.5, 0.5, c.shape) * step * 1.5).ravel() for c in (gx, gz))
+    d = growth(x, z)
+    dx, dz = lie(x, z)
+    turn = rng.normal(0, 0.20, len(x))
+    dx, dz = dx * np.cos(turn) - dz * np.sin(turn), dx * np.sin(turn) + dz * np.cos(turn)
+    for i in rng.permutation(np.flatnonzero(d > rng.uniform(0.02, 0.55, len(x)))):
+        L = rng.uniform(0.016, 0.030) * (0.55 + 0.45 * d[i])
+        a = [((rz.FACE_HALF - x[i] - s * dx[i] * L) / px, (rz.FACE_HALF - z[i] - DROP - s * dz[i] * L) / px)
+             for s in (-0.5, 0.15, 0.5)]
+        k = int(255 * rng.uniform(0.55, 0.95) * (0.45 + 0.55 * d[i]))
+        t = int(rng.uniform(196, 256))
+        for p, q, wd in ((a[0], a[1], 7), (a[1], a[2], 4)):
+            da.line([p, q], fill=k, width=wd)
+            dt.line([p, q], fill=t, width=wd + 2)
+    hair, tone = (np.asarray(i.filter(ImageFilter.GaussianBlur(1.2)), float) / 255 for i in (hair, tone))
+    al = 1 - (1 - 0.34 * soft) * (1 - 0.56 * hair)
+    im = np.dstack([tone, tone, tone, al])
+    im = im.reshape(SIZE, 3, SIZE, 3, 4).mean((1, 3))
+    _cache["t"] = Image.fromarray((im * 255 + 0.5).clip(0, 255).astype(np.uint8), "RGBA")
+    return _cache["t"]
 
 
-def shell(k, top, low, thick, slit=None, cols=None, rows=(4, 5), role="hair", rim=5.0, sink=0.012, strands=1.0,
-          v=(0.80, 0.25), along=False, faded=False):
-    """`top`, `low`: the edges (elevation by azimuth); `thick(az, t)`: the height over the skin, t 0 the top edge .. 1 the
-    low one, on the fullest face; `slit` (up, lo, az): the mouth's edges out to az; `rim`: degrees
-    from an edge (sunk under the skin) to the full height; `along`: combed from the ears to the chin, not down; `faded`:
-    v[0] inside, v[1] at both edges (the strands' pale tips)."""
-    az = np.asarray(cols, float)
-    az = np.concatenate([-az[::-1], az[1:]]) if az[0] == 0 else np.concatenate([-az[::-1], az])
-    T, L = top(az), low(az)
-    nu, nl = rows
-    gap = np.minimum(rim, (T - L) / 3)
-
-    def run(a, b, n, ra, rb):  # n rows from a to b, the first / last cell as wide as the rim
-        t = [a] + [a - ra + (b + rb - a + ra) * q for q in np.linspace(0, 1, n - 2)] + [b]
-        return np.stack(t, -1)
-
-    if slit:
-        up, lo, corner = slit
-        inside = np.abs(az) < corner
-        mid = np.where(inside, 0, 1)[:, None]
-        U, D = up(az), lo(az)
-        r2 = rim * 0.7 * np.clip((corner - np.abs(az)) / 5, 0.3, 1)
-        E = np.concatenate([run(T, U, nu, np.minimum(gap, (T - U) * 0.35), np.minimum(r2, (T - U) * 0.35)),
-                            run(D, L, nl, np.minimum(r2, (D - L) * 0.3), gap)], 1)
-        even = np.concatenate([T[:, None], (T - gap)[:, None] + (L + 2 * gap - T)[:, None]
-                               * np.linspace(0, 1, nu + nl - 2)[None], L[:, None]], 1)
-        # beyond the mouth's corners the rows close ranks over a few columns
-        s = w.smooth((np.abs(az) - corner) / 26)[:, None]
-        E = E * (1 - s) + even * s
-    else:
-        inside = np.zeros(len(az), bool)
-        E = run(T, L, nu + nl, gap, gap)
-    m = E.shape[1]
-    A = np.repeat(az[:, None], m, 1)
-    P, N = skin(A, E)
-    t = (T[:, None] - E) / (T - L)[:, None]
-    h = np.vectorize(thick)(A, t)
-    edge = np.zeros(E.shape, bool)
-    edge[:, [0, -1]] = edge[[0, -1]] = True
-    if slit:
-        at = np.abs(az) <= corner + 1e-6
-        edge[at, nu - 1] = edge[at, nu] = True
-    Q = fitted(P, N, np.where(edge, -sink, h))
-    inner = ~(edge[:-1, :-1] | edge[1:, :-1] | edge[:-1, 1:] | edge[1:, 1:])
-    if slit:
-        inner[np.abs(az[:-1] + az[1:]) / 2 < corner, nu - 1] = False
-    Q = cleared(Q, N, inner)
-    ds = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[:, m // 2], axis=0), axis=-1))])
-    uv = np.stack([np.repeat(ds[:, None], m, 1) / 0.42 * strands, v[0] + (v[1] - v[0]) * t], -1)
-    if faded:
-        uv[:, :, 1] = v[1] + (v[0] - v[1]) * w.smooth(np.minimum(t, 1 - t) / 0.3)
-    if along:
-        far = np.abs(ds - ds[len(ds) // 2]) / (ds[-1] / 2)
-        uv = np.stack([t * 0.5 * strands, np.repeat((v[1] + (v[0] - v[1]) * far)[:, None], m, 1)], -1)
-    faces = []
-    for i in range(len(az) - 1):
-        for j in range(m - 1):
-            if slit and j == nu - 1 and abs(az[i] + az[i + 1]) / 2 < corner:
-                continue
-            q = [i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j]
-            if edge[i, j] and edge[i, j + 1] and edge[i + 1, j] and edge[i + 1, j + 1]:
-                continue  # wholly under the skin
-            faces += [q[:3], [q[0], q[2], q[3]]] if i >= (len(az) - 1) // 2 else [q[1:], [q[0], q[1], q[3]]]
-    V_ = Q.reshape(-1, 3)
-    f = faces[len(faces) // 2]
-    if np.cross(V_[f[1]] - V_[f[0]], V_[f[2]] - V_[f[0]]) @ N.reshape(-1, 3)[f[0]] < 0:
-        faces = [q[::-1] for q in faces]
-    k.add(role, V_, w.vertex_normals(V_, faces), uv.reshape(-1, 2), faces)
-
-
-def tuft(k, pts, width, thick, role="hair", n=5, prof=5, arch=1.3, **kw):
-    """A short lock over the jaw through (azimuth, elevation, lift) points; the lift counts from the skin of the fullest
-    face there, a negative one is under the skin of the leanest."""
-    p = np.array(pts, float)
-    q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
-    out = []
-    for i in range(1, len(q) - 2):
-        t = np.linspace(0, 1, 9, endpoint=i == len(q) - 3)[:, None]
-        a, b, c, d = q[i - 1:i + 3]
-        out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3))
-    q = np.concatenate(out)
-    P, N = skin(q[:, 0], q[:, 1])
-    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1))])
-    s = np.linspace(0, L[-1], n)
-    q = np.stack([np.interp(s, L, q[:, i]) for i in range(3)], -1)
-    P, N = skin(q[:, 0], q[:, 1])
-    P = fitted(P, N, q[:, 2])
-    strand(k, P, width, thick, role, prof=prof, arch=arch, **kw)
-
-
-# the usual lines: the cheek, up to the hair before the ear; under the jaw; round the lips
-CHEEK = curve({0: 7.0, 7: 6.0, 14: 1.0, 24: -4.0, 40: -6.0, 52: -2.0, 60: 6.0, 67: 20.0, 73: 30.0, 82: 32.0})
-UNDER = curve({0: -51.0, 20: -50.0, 40: -44.5, 60: -36.0, 74: -26.0, 82: -18.0})
-LIP_UP = curve({0: -4.4, 5: -4.2, 10: -6.4, 14: -9.4, 82: -9.6})
-LIP_LO = curve({0: -17.0, 6: -16.4, 11: -13.6, 14: -10.2, 82: -10.4})
-CORNER = 14.0
-COLS = (0, 3.5, 7, 10, 12.3, 14, 16, 19, 23, 28, 33, 38, 43, 48, 53, 57.5, 61.5, 65, 68.5, 72, 77, 82)
-
-
-def build(seed=5):
-    k = w.Kit(seed)
-    grown = {a: (-1) ** i * k.rand(0.3, 1.1) * (a > 14) for i, a in enumerate(COLS)}  # not shaved to a line
-    shell(k, lambda a: CHEEK(a) + np.array([grown[x] for x in np.abs(a)]), UNDER, lambda a, t: 0.004, (LIP_UP, LIP_LO, CORNER), COLS, (5, 7), "hairdark",
-          rim=4.5, strands=3.0, v=(0.62, 0.22), faded=True)
-    return k
-
-
-if __name__ == "__main__":
-    import bpy  # noqa: F401
-    import podglad
+def material(hair="#5A3A24"):
+    """As the game shows it (SurfaceAppearance, AlphaMode Transparency): the texture x the colour, by the alpha."""
+    import bpy
     import scena
-    plain = scena.material
-    scena.material = lambda name, *a, **kw: plain(
-        name, *a, **{**kw, **({"alpha": 0.55} if name.startswith("beard_stubble") else {})})
-    sys.argv += ["--beard", "beard_stubble"]
-    podglad.main()
+    m = bpy.data.materials.new("beard_stubble")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.8
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = scena.load(texture(), "beard_stubble")
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1
+    mul.inputs["B"].default_value = (*scena.lin(w.shade(hair, -0.3)), 1)
+    nt.links.new(t.outputs["Color"], mul.inputs["A"])
+    nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
+    nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    return m

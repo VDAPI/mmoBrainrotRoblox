@@ -37,13 +37,13 @@ def build(seed=12):
     # the waxed end and its curl, standing off the cheek
     # a wide sweep out and up, then a spiral wound inwards
     a = np.radians(np.linspace(-100, 330, 13))
-    r = np.linspace(0.108, 0.026, 13)
-    curl = np.stack([0.302 + r * np.cos(a), np.linspace(0.482, 0.502, 13), -0.160 + r * np.sin(a)], -1)
+    r = np.linspace(0.081, 0.020, 13)
+    curl = np.stack([0.292 + r * np.cos(a), np.linspace(0.482, 0.502, 13), -0.180 + r * np.sin(a)], -1)
     P = free(np.vstack([[(0.090, 0.500, -0.240), (0.170, 0.496, -0.266), (0.235, 0.488, -0.274)], curl]), 60)
     # more rings where it turns tighter
     P = P[np.round(60 * (1 - (1 - np.linspace(0, 1, 25)) ** 1.35) * 59 / 60).astype(int)]
     L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1))])
-    horn(k, P, np.interp(L / L[-1], [0, 0.15, 0.40, 0.75, 1], [0.030, 0.042, 0.030, 0.017, 0.007]))
+    horn(k, P, np.interp(L / L[-1], [0, 0.15, 0.40, 0.75, 1], [0.030, 0.042, 0.028, 0.015, 0.006]))
     # the halves over the lip, drawn out into the ends
     hair(k, lip([(0.030, -0.196, -0.012), (0.090, -0.212, 0.030), (0.165, -0.240, 0.038), (0.245, -0.254, 0.050)], 8),
          0.070, 0.034, "hair", belly=0.45, tip=0.15)

@@ -1,11 +1,11 @@
 """hair_long: long loose waves from a parting on the character's left. The bigger half sweeps over the forehead and falls
-loose in front of the right ear to the collar; the other half is tucked behind the left ear; at the back layered waves
-reach the shoulder blades.
+loose over the right ear, the other half is tucked behind the left ear; at the back the waves reach the shoulder blades.
 
-Two smooth sheets carry the locks (as in hair_straight): BACK runs from behind the left ear round to behind the right one,
-SIDE is the loose curtain over the right ear. q runs across a sheet, v down it (0 = the parting). The waves are in the
-sheets, so neighbours swing together; a lock is a strip with a little height, its own drift and end. The back lies outside
-the outfits' collars, the curtain ends inside them (the mage's collar, the priest's hood).
+One smooth sheet (as in hair_straight) carries the locks, so it is one mass from every side: q runs from the edge behind
+the left ear (-1) round the back (0) and the right ear (1.4) to the edge beside the face (2), v down it (0 = the parting).
+The hem falls in one line: the collarbone beside the face, the shoulder under the ear, then the back. The waves are in
+the sheet, so neighbours swing together; a lock is a strip with a little height, its own drift and end (given as a z).
+The middle of the back lies outside the outfits' collars, the sides go into them (the mage's collar, the priest's hood).
 
 `spline`, `strand` and `path` are used by other hairstyles and beards."""
 import math
@@ -22,28 +22,25 @@ WAVE = 1.00  # path(): studs of height per wave
 NV = 81
 
 # a guide: q, its place on the parting, then keys: (azimuth, elevation, lift) over the skull, x y z below it
-BACK = (
-    (-1.0, 0.00, (-32, 42, 0.040), (-60, 29, 0.044), (-92, 19.5, 0.040), (-118, 2, 0.040),
-     (-0.465, -0.390, -0.25), (-0.440, -0.540, -0.50), (-0.485, -0.650, -0.80), (-0.530, -0.660, -1.10), (-0.500, -0.640, -1.40), (-0.420, -0.620, -1.70)),
+GUIDES = (
+    (-1.0, 0.00, (-32, 42, 0.034), (-60, 29, 0.030), (-92, 19.5, 0.034), (-115, 2, 0.040),
+     (-0.475, -0.310, -0.25), (-0.450, -0.340, -0.50), (-0.500, -0.380, -0.80), (-0.540, -0.410, -1.10), (-0.500, -0.440, -1.40), (-0.420, -0.450, -1.70)),
     (-0.6, 0.42, (-66, 62, 0.068), (-95, 45, 0.062), (-122, 26, 0.036), (-138, 2, 0.045),
-     (-0.380, -0.540, -0.25), (-0.370, -0.620, -0.50), (-0.390, -0.700, -0.80), (-0.400, -0.710, -1.10), (-0.380, -0.690, -1.40), (-0.320, -0.660, -1.70)),
+     (-0.390, -0.505, -0.25), (-0.370, -0.560, -0.50), (-0.390, -0.635, -0.80), (-0.400, -0.655, -1.10), (-0.380, -0.600, -1.40), (-0.320, -0.520, -1.70)),
     (-0.2, 0.92, (-150, 64, 0.070), (-162, 45, 0.062), (-165, 24, 0.036), (-166, 1, 0.045),
-     (-0.140, -0.610, -0.25), (-0.135, -0.660, -0.50), (-0.140, -0.730, -0.80), (-0.145, -0.735, -1.10), (-0.140, -0.715, -1.40), (-0.120, -0.680, -1.70)),
+     (-0.140, -0.585, -0.25), (-0.135, -0.605, -0.50), (-0.140, -0.665, -0.80), (-0.145, -0.680, -1.10), (-0.140, -0.630, -1.40), (-0.120, -0.550, -1.70)),
     (0.2, 1.00, (160, 66, 0.070), (164, 45, 0.062), (166, 24, 0.036), (167, 1, 0.045),
-     (0.140, -0.610, -0.25), (0.135, -0.660, -0.50), (0.140, -0.730, -0.80), (0.145, -0.735, -1.10), (0.140, -0.715, -1.40), (0.120, -0.680, -1.70)),
-    (0.6, 0.78, (92, 68, 0.070), (116, 48, 0.062), (130, 26, 0.036), (141, 2, 0.045),
-     (0.385, -0.540, -0.25), (0.370, -0.620, -0.50), (0.390, -0.700, -0.80), (0.400, -0.710, -1.10), (0.380, -0.690, -1.40), (0.320, -0.660, -1.70)),
-    (1.0, 0.50, (70, 62, 0.040), (94, 42, 0.040), (110, 22, 0.040), (122, 2, 0.045),
-     (0.480, -0.390, -0.25), (0.445, -0.540, -0.50), (0.485, -0.650, -0.80), (0.530, -0.660, -1.10), (0.500, -0.640, -1.40), (0.420, -0.620, -1.70)))
-SIDE = (
-    (0.00, 0.78, (92, 70, 0.075), (114, 48, 0.078), (126, 24, 0.072),
-     (0.500, -0.365, 0.02), (0.495, -0.370, -0.18), (0.470, -0.350, -0.36), (0.420, -0.290, -0.52)),
-    (0.33, 0.42, (52, 68, 0.085), (82, 48, 0.085), (98, 24, 0.078),
-     (0.590, -0.110, 0.02), (0.590, -0.110, -0.18), (0.500, -0.060, -0.40), (0.390, 0.020, -0.58)),
-    (0.66, 0.16, (27, 58, 0.085), (57, 43, 0.085), (75, 21, 0.078),
-     (0.595, 0.140, 0.02), (0.590, 0.150, -0.18), (0.490, 0.200, -0.42), (0.390, 0.290, -0.62)),
-    (1.00, 0.00, (4, 48, 0.066), (35, 39, 0.072), (59, 20, 0.065),
-     (0.550, 0.290, 0.02), (0.535, 0.300, -0.18), (0.478, 0.335, -0.42), (0.335, 0.420, -0.70)))
+     (0.140, -0.585, -0.25), (0.135, -0.605, -0.50), (0.140, -0.665, -0.80), (0.145, -0.680, -1.10), (0.140, -0.630, -1.40), (0.120, -0.550, -1.70)),
+    (0.6, 0.88, (100, 68, 0.070), (124, 47, 0.062), (136, 25, 0.040), (145, 2, 0.045),
+     (0.370, -0.525, -0.25), (0.365, -0.575, -0.50), (0.390, -0.645, -0.80), (0.400, -0.660, -1.10), (0.380, -0.605, -1.40), (0.320, -0.520, -1.70)),
+    (1.0, 0.66, (72, 67, 0.076), (100, 47, 0.070), (113, 24, 0.060), (0.505, -0.330, 0.02),
+     (0.520, -0.360, -0.25), (0.490, -0.450, -0.50), (0.505, -0.550, -0.80), (0.520, -0.580, -1.10), (0.500, -0.560, -1.40), (0.420, -0.500, -1.70)),
+    (1.35, 0.40, (50, 66, 0.085), (80, 47, 0.085), (96, 24, 0.078), (0.590, -0.090, 0.02),
+     (0.585, -0.120, -0.25), (0.530, -0.180, -0.50), (0.490, -0.250, -0.76), (0.560, -0.370, -1.05), (0.580, -0.480, -1.35), (0.500, -0.500, -1.65)),
+    (1.68, 0.16, (27, 58, 0.085), (57, 43, 0.085), (75, 21, 0.078), (0.595, 0.140, 0.02),
+     (0.585, 0.130, -0.25), (0.530, 0.100, -0.48), (0.560, 0.080, -0.70), (0.640, 0.050, -0.80), (0.720, 0.030, -0.95), (0.760, 0.020, -1.20)),
+    (2.00, 0.00, (4, 48, 0.048), (35, 39, 0.036), (59, 20, 0.040), (0.550, 0.290, 0.02),
+     (0.530, 0.305, -0.22), (0.470, 0.335, -0.44), (0.400, 0.405, -0.68), (0.380, 0.470, -0.90), (0.380, 0.480, -1.20), (0.380, 0.480, -1.50)))
 
 
 def part(t):
@@ -146,7 +143,7 @@ class Sheet:
     """A smooth surface through guides; `amp` studs of side waves, `wave` studs of height each, their phase leaning by
     `lean` radians over q."""
 
-    def __init__(self, guides, amp, wave, phase=0.0, lean=1.0, nq=45, free=0.10):
+    def __init__(self, guides, amp, wave, phase=0.0, lean=1.0, nq=61, free=0.10):
         qs = np.array([g[0] for g in guides], float)
         K = []
         for _, t, *keys in guides:
@@ -163,7 +160,7 @@ class Sheet:
             for i in range(nq):
                 for j in range(3, NV):
                     for _ in range(3):
-                        s, g = w.GRID.at(w.GRID.head, P[i, j])
+                        s, g = w.GRID.at(w.GRID.solid, P[i, j])
                         if s >= 0.036:
                             break
                         P[i, j] += unit(g) * (0.036 - s)
@@ -173,9 +170,14 @@ class Sheet:
         S = unit(np.gradient(P, axis=0))
         z = P[..., 2]
         a = 2 * math.pi * z / wave + phase + lean * self.q[:, None]
-        k = (smooth((free - z) / 0.55) * amp)[..., None]
-        self.P = P + S * np.sin(a)[..., None] * k + N * np.cos(a)[..., None] * k * 0.40
+        k = (smooth((free - z) / 0.55) * amp * (1 - 0.55 * smooth(self.q - 0.8))[:, None])[..., None]
+        self.P = P + S * np.sin(a)[..., None] * k + N * np.cos(a)[..., None] * k * 0.30
         self.N = self.normals(self.P)
+
+    def low(self, q, z):
+        """The v at which the sheet's line q comes down to z."""
+        P = self(np.full(200, q), np.linspace(0, 1, 200), 0.0)
+        return float(np.interp(-z, np.maximum.accumulate(-P[:, 2]), np.linspace(0, 1, 200)))
 
     @staticmethod
     def normals(P):
@@ -221,11 +223,12 @@ def rows(S, q, v0, v1, n):
     return np.concatenate([x[:1], [x[0] + 0.3 * (x[1] - x[0])], x[1:]])  # the root rises at once
 
 
-def lock(k, S, q, half, v0, v1, height, base=0.0, role="hair", n=18, cols=6, drift=0.0, end=0.0, root=0.75, belly=0.55,
-         tip=0.07, ridge=0.0, sway=0.0, kick=0.0, under=0.45):
-    """A strip of the sheet round q, `half` its half width (in q), from v0 to v1, `height` over `base`. `drift` = a slow
+def lock(k, S, q, half, v0, z1, height, base=0.0, role="hair", n=18, cols=6, drift=0.0, end=0.0, root=0.75, belly=0.55,
+         tip=0.07, ridge=0.0, sway=0.0, kick=0.0, under=0.45, sink=0.35):
+    """A strip of the sheet round q, `half` its half width (in q), from v0 down to the height z1, `height` over `base`. `drift` = a slow
     lean, `sway` = a wave of its own, `end` / `kick` = its point goes aside / off the sheet, `ridge` moves its crest;
-    an underside from v = `under` down."""
+    an underside from v = `under` down; `sink` = how deep its edges go."""
+    v1 = S.low(q, z1)
     v = rows(S, q, v0, v1, n)
     n = len(v)
     t = (v - v0) / (v1 - v0)
@@ -234,7 +237,7 @@ def lock(k, S, q, half, v0, v1, height, base=0.0, role="hair", n=18, cols=6, dri
     qc = q + drift * (t - 0.4) + end * f ** 1.5 + sway * np.sin(2 * math.pi * 1.25 * t + 9 * q) * smooth(t / 0.5)
     c = np.linspace(-1, 1, cols)
     e = np.clip(1 - np.abs(c) ** 2.4, 0, 1) ** 0.7 * (1 + ridge * c)
-    e[0] = e[-1] = -0.90 if base > 0.03 else -0.35  # upper locks sink their edges into the ones below
+    e[0] = e[-1] = -0.90 if base > 0.03 else -sink  # upper locks sink their edges into the ones below
     grow = smooth(0.25 + t / 0.10) if v0 < 0.05 else smooth(t / 0.22)
     H = (base * grow + kick * f ** 2)[:, None] + (height * grow * np.sqrt(wd / half))[:, None] * e[None] \
         - 0.022 * (1 - grow)[:, None]
@@ -274,46 +277,45 @@ def lining(k, S, qs, v0, hem, nr):
 
 def build(seed=5):
     k = w.Kit(seed)
-    k.cap(LINE, top=0.034, band=0.16, nt=28, ns=8, role="hairdark")
-    B = Sheet(BACK, 0.070, 0.90, phase=0.4, lean=1.7)
-    F = Sheet(SIDE, 0.036, 0.62, phase=0.2, lean=1.6, nq=25)
-    qs = np.linspace(-0.98, 0.98, 14)
-    lining(k, B, qs, 0.36, 0.74 - 0.08 * qs ** 2 + 0.015 * (-1.0) ** np.arange(14), 7)
-    # the back: big waves, the longest in the middle, no two ends level
-    for q, hf, v1, b, dr, en, rg, role in (
-            (-0.72, 0.200, 0.820, 0.000, 0.00, 0.06, -0.2, "hair"), (0.74, 0.200, 0.790, 0.000, 0.00, -0.05, 0.2, "hair"),
-            (0.02, 0.190, 0.950, 0.000, 0.02, 0.05, 0.1, "hair"),
-            (-0.36, 0.215, 0.905, 0.024, -0.02, -0.06, -0.2, "hair"), (0.38, 0.210, 0.880, 0.024, 0.02, 0.07, 0.2, "hair")):
-        lock(k, B, q, hf, 0.0, v1, 0.060, b, role, drift=dr, end=en, ridge=rg, cols=7, n=22)
+    k.cap(LINE, top=0.034, band=0.16, nt=26, ns=7, role="hairdark")
+    S = Sheet(GUIDES, 0.066, 0.90, phase=0.4, lean=1.7)
+    qs = np.linspace(-0.98, 1.94, 20)
+    hem = np.interp(qs, (-1, -0.5, 0.3, 0.9, 1.35, 1.9), (-0.62, -1.10, -1.14, -0.94, -0.68, -0.50))
+    lining(k, S, qs, 0.20, np.array([S.low(q, z) for q, z in zip(qs, hem)]) + 0.012 * (-1.0) ** np.arange(20), 7)
+    # the big waves, wide ones under, wide ones over their seams: the longest in the middle of the back, no two ends level
+    for q, hf, z1, b, dr, en, rg, role in (
+            (-0.72, 0.200, -1.30, 0.000, 0.00, 0.06, -0.2, "hair"), (0.02, 0.190, -1.60, 0.000, 0.02, 0.05, 0.1, "hair"),
+            (0.70, 0.190, -1.33, 0.000, 0.00, -0.05, 0.2, "hair"), (1.24, 0.190, -1.00, 0.000, 0.00, -0.06, 0.1, "hair"),
+            (1.70, 0.170, -0.66, 0.000, 0.00, -0.05, 0.0, "hair"),
+            (-0.36, 0.215, -1.50, 0.024, -0.02, -0.06, -0.2, "hair"), (0.37, 0.210, -1.45, 0.024, 0.02, 0.07, 0.2, "hair"),
+            (0.98, 0.200, -1.16, 0.024, 0.02, -0.08, 0.2, "hair"), (1.47, 0.200, -0.71, 0.022, 0.02, -0.08, 0.2, "hair"),
+            (1.89, 0.130, -0.74, 0.020, 0.00, 0.00, 0.2, "hairlight")):
+        lock(k, S, q, hf, 0.0, z1, 0.060, b, role, drift=dr, end=en, ridge=rg, cols=6, n=21 if q < 1.1 else 18, under=0.45 if q < 1.8 else 0.06,
+             sink=0.35 if q < 1.8 else 1.0)
     # the left edge: along the hairline and behind the ear
-    lock(k, B, -0.925, 0.105, 0.0, 0.70, 0.052, 0.006, "hair", end=0.10, ridge=-0.2, n=17, cols=5)
+    lock(k, S, -0.925, 0.105, 0.0, -1.02, 0.052, 0.006, "hair", end=0.02, ridge=-0.2, n=18, cols=5, under=0.06)
     # shorter layers over the seams
-    for q, hf, v0, v1, dr, en, sw, kc, role in (
-            (-0.17, 0.110, 0.00, 0.780, -0.04, 0.05, 0.02, 0.02, "hair"), (0.20, 0.100, 0.00, 0.835, 0.03, -0.05, 0.02, 0.01, "hairlight"),
-            (-0.56, 0.095, 0.00, 0.745, 0.02, -0.06, 0.02, 0.02, "hairlight"), (0.58, 0.110, 0.00, 0.715, 0.00, 0.07, 0.02, 0.02, "hair")):
-        lock(k, B, q, hf, v0, v1, 0.040, 0.047, role, drift=dr, end=en, sway=sw, kick=kc, cols=5, n=18, root=0.45, under=0.6)
-    # the loose side: from the parting over the forehead's corner, over the ear, to the collar
-    for q, hf, v1, b, dr, en, rg, sw, role in (
-            (0.13, 0.180, 0.880, 0.000, 0.00, 0.05, 0.0, 0.015, "hair"), (0.70, 0.150, 0.880, 0.000, 0.00, 0.08, 0.0, 0.015, "hair"),
-            (0.42, 0.240, 0.900, 0.022, 0.02, 0.08, 0.2, 0.020, "hair"), (0.88, 0.135, 0.950, 0.022, 0.00, -0.01, 0.2, 0.000, "hairlight")):
-        lock(k, F, q, hf, 0.0, v1, 0.058, b, role, drift=dr, end=en, ridge=rg, sway=sw, cols=6, n=17, under=0.40)
+    for q, hf, z1, dr, en, sw, kc, role in (
+            (-0.17, 0.110, -1.17, -0.04, 0.05, 0.02, 0.02, "hair"), (0.20, 0.100, -1.33, 0.03, -0.05, 0.02, 0.01, "hairlight"),
+            (-0.56, 0.095, -1.07, 0.02, -0.06, 0.02, 0.02, "hairlight"), (0.62, 0.110, -1.05, 0.00, 0.07, 0.02, 0.02, "hair"),
+            (1.22, 0.090, -0.72, 0.02, -0.07, 0.02, 0.02, "hairlight")):
+        lock(k, S, q, hf, 0.0, z1, 0.040, 0.047, role, drift=dr, end=en, sway=sw, kick=kc, cols=5, n=16, root=0.45, under=0.6)
     # loose hairs that break the hairline: the left temple, before the ear, the forehead
     for keys, wd in (
-            (((-44, 36, 0.040), (-60, 25, 0.050), (-68, 10, 0.045), (-67, -6, 0.030), (-60, -20, 0.030)), 0.085),
-            (((-54, 31, 0.040), (-68, 22, 0.045), (-74, 10, 0.040), (-72, 1, 0.022)), 0.075),
-            (((-20, 46, 0.030), (-30, 37, 0.050), (-41, 28, 0.036), (-46, 21, 0.018)), 0.065)):
-        strand(k, spline([w.on_head(*p) for p in keys], 8), wd, 0.028, top=3, root=0.5, belly=0.35, tip=0.12)
+            (((-48, 35, 0.024), (-65, 25, 0.034), (-78, 12, 0.032), (-81, -4, 0.022), (-77, -19, 0.022)), 0.130),
+            (((-36, 39, 0.026), (-51, 30, 0.034), (-62, 19, 0.030), (-65, 5, 0.018)), 0.100),
+            (((-16, 48, 0.040), (-26, 39, 0.050), (-37, 29, 0.034), (-43, 18, 0.018)), 0.080),
+            (((2, 50, 0.040), (12, 42, 0.056), (24, 33, 0.034), (32, 21, 0.016)), 0.085),
+            (((16, 47, 0.050), (30, 38, 0.064), (44, 27, 0.042), (52, 11, 0.022)), 0.090)):
+        strand(k, spline([w.on_head(*p) for p in keys], 8), wd, 0.028, top=3, root=0.5, belly=0.35, tip=0.05)
     # short hair at the nape, round the neck: it stays inside a collar and closes the gap before the long back
-    for s in (1, -1):
-        for az, r1, z, wd, role in ((118, 0.40, -0.42, 0.20, "hair"), (138, 0.41, -0.46, 0.22, "hairdark"), (162, 0.39, -0.52, 0.22, "hairdark")):
-            keys = [w.on_head(s * az, 6, 0.012), w.on_head(s * az, -8, 0.018)]
-            for a, r, h in ((az, 0.485, -0.28), (az - 2, 0.450, -0.39), (az - 9, r1, z - 0.03 * s)):
-                keys.append(V(s * r * math.sin(math.radians(a)), r * math.cos(math.radians(a)), h))
-            strand(k, spline(keys, 7), wd, 0.045, role, top=4, root=0.8, belly=0.4, tip=0.12)
+    for az, r1, z, wd in ((-118, 0.40, -0.42, 0.20), (-140, 0.41, -0.48, 0.22), (180, 0.39, -0.52, 0.24), (140, 0.41, -0.48, 0.22)):
+        keys = [w.on_head(az, 6, 0.012), w.on_head(az, -8, 0.018)]
+        for r, h in ((0.485, -0.28), (0.450, -0.39), (r1, z)):
+            keys.append(V(r * math.sin(math.radians(az)), r * math.cos(math.radians(az)), h))
+        strand(k, spline(keys, 6), wd, 0.045, "hairdark", top=4, root=0.8, belly=0.3, tip=0.03, under=False)
     # thin strands: at the ends and off the edges
-    for S, q, hf, v0, v1, en, kc in (
-            (B, 0.10, 0.030, 0.50, 0.970, -0.06, 0.02), (B, -0.30, 0.030, 0.50, 0.945, 0.05, 0.02),
-            (B, 0.52, 0.030, 0.45, 0.850, 0.06, 0.02), (B, -0.78, 0.030, 0.45, 0.800, -0.06, 0.02),
-            (F, 0.98, 0.035, 0.12, 0.880, -0.03, 0.02), (F, 0.24, 0.035, 0.30, 0.930, -0.06, 0.02)):
-        lock(k, S, q, hf, v0, v1, 0.020, 0.040, "hair", end=en, kick=kc, cols=3, n=10, root=0.25, belly=0.4, under=0.6)
+    for q, v0, z1, en in ((0.10, 0.50, -1.65, -0.06), (-0.30, 0.50, -1.58, 0.05), (0.52, 0.45, -1.42, 0.06), (-0.78, 0.45, -1.20, -0.06),
+                          (1.10, 0.40, -1.12, -0.06), (1.62, 0.30, -0.72, -0.05)):
+        lock(k, S, q, 0.030, v0, z1, 0.020, 0.040, "hair", end=en, kick=0.02, cols=3, n=9, root=0.25, belly=0.4, under=0.6)
     return k

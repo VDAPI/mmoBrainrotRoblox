@@ -133,8 +133,8 @@ def lock(k, S, q, half, v0, v1, height, base=0.0, role="hair", n=15, cols=6, dri
     grow = np.interp(t, [0, 0.018, 0.052, 0.12], [0, 0.30, 0.70, 1])
     if v0 >= 0.1 or base > 0.04:  # the upper ones rise slowly: no steps along the parting
         grow = grow * smooth(0.25 * (v0 < 0.1) + t / 0.25)
-    sink = 0.030 + (0.030 if abs(q) < 0.15 and v0 < 0.1 else 0)  # the crown's middle dives under its neighbours
-    H = -sink * np.interp(t, [0, 0.018, 0.10], [1, 0.45 if sink > 0.03 else 0, 0])[:, None] + base * grow[:, None] + height * grow[:, None] * e[None] * np.sqrt(wd / half)[:, None]
+    sink = 0.012 if abs(q) < 0.15 and v0 < 0.1 else 0.030  # the crown's middle fills the parting's end, level with the rest
+    H = -sink * np.interp(t, [0, 0.018, 0.10], [1, 0, 0])[:, None] + base * grow[:, None] + height * grow[:, None] * e[None] * np.sqrt(wd / half)[:, None]
     Q = S(qc[:, None] + wd[:, None] * c[None], v[:, None], H)
     apex = S(qc[-1], v1 + 0.012, base)
     vs = np.vstack([Q.reshape(-1, 3), apex])
@@ -173,6 +173,23 @@ def lining(k, S):
     put(k, "hairdark", P - N * 0.010, uv, f, -N)
 
 
+def crown(k, S):
+    """The floor of the crown: a dark strip under the parting and a dark dome under the roots behind it, so nothing shows
+    between the locks where the parting ends."""
+    P = np.array([part(t) for t in np.linspace(0.12, 0.95, 6)])
+    N = w.HEAD.normal(P, 0.05)
+    side = V(0.040, 0, 0)
+    v = np.vstack([P + N * 0.0225 - side, P + N * 0.0225 + side])
+    uv = np.stack([np.repeat([0.30, 0.44], 6), np.tile(np.linspace(0.9, 0.4, 6), 2)], -1)
+    put(k, "hairdark", v, uv, [(i, i + 1, i + 7, i + 6) for i in range(5)], np.vstack([N, N]))
+    qs, vs = np.linspace(-0.45, 0.45, 7), np.array([0.0, 0.07, 0.15, 0.26])
+    q, x = np.meshgrid(qs, vs, indexing="ij")
+    h = np.array([-0.004, 0.002, 0.004, -0.02])[None] + 0 * q
+    f = [(i * 4 + j, i * 4 + 4 + j, i * 4 + 5 + j, i * 4 + 1 + j) for i in range(6) for j in range(3)]
+    put(k, "hairdark", S(q, x, h).reshape(-1, 3), np.stack([q, 0.9 - x], -1).reshape(-1, 2), f,
+        (S(q, x, 1.0) - S(q, x, 0.0)).reshape(-1, 3))
+
+
 def wisp(k, s, pts, width, thick=0.022, role="hair", n=7, **kw):
     """A loose strand on the skull through (azimuth, elevation, lift) points."""
     strand(k, over_head([(s * a, e, h) for a, e, h in pts], n), width, thick, role, **{"tip": 0.02, "prof": 3, **kw})
@@ -192,10 +209,11 @@ def build(seed=5):
     k.cap(LINE, top=0.020, band=0.16, nt=32, ns=8, role="hairdark")
     S = Sheet()
     lining(k, S)
+    crown(k, S)
     # the big flat locks: q, half width, v of the end, base, drift, end
     for q, hf, v1, b, dr, en, rg, role in (
             (0.70, 0.190, 0.80, 0.000, 0.02, 0.05, 0.2, "hair"), (-0.70, 0.195, 0.84, 0.000, -0.02, -0.03, -0.2, "hair"),
-            (0.02, 0.180, 0.965, 0.000, 0.00, 0.03, 0.1, "hair"),
+            (0.02, 0.190, 0.965, 0.018, 0.00, 0.03, 0.1, "hair"),
             (0.355, 0.200, 0.90, 0.026, 0.03, -0.05, -0.2, "hair"), (-0.345, 0.205, 0.93, 0.026, -0.03, 0.05, 0.2, "hair")):
         lock(k, S, q, hf, 0.0, v1, 0.055, b, role, drift=dr, end=en, ridge=rg, cols=8, n=19, belly=0.74)
     # the edges: from the front of the parting along the hairline, round behind the ear
@@ -204,8 +222,8 @@ def build(seed=5):
              root=0.7, n=20)
     # middle ones over the seams
     for q, hf, v0, v1, dr, en, role in (
-            (0.245, 0.075, 0.00, 0.86, 0.05, 0.02, "hairlight"), (-0.10, 0.090, 0.07, 0.86, -0.05, -0.02, "hair"),
-            (0.60, 0.085, 0.00, 0.755, 0.05, 0.04, "hair"), (-0.46, 0.070, 0.00, 0.865, -0.02, -0.04, "hairlight"),
+            (0.245, 0.075, 0.00, 0.86, 0.05, 0.02, "hairlight"), (-0.150, 0.085, 0.05, 0.86, -0.02, -0.02, "hair"),
+            (0.60, 0.085, 0.00, 0.755, 0.05, 0.04, "hair"), (-0.505, 0.075, 0.00, 0.865, -0.02, -0.04, "hairlight"),
             (0.80, 0.060, 0.00, 0.69, 0.0, -0.03, "hairlight"), (-0.81, 0.070, 0.00, 0.76, 0.0, 0.02, "hair")):
         lock(k, S, q, hf, v0, v1, 0.035, 0.054, role, drift=dr, end=en, cols=5, n=15, root=0.4)
     # a few thin strands at the ends
@@ -220,12 +238,12 @@ def build(seed=5):
     wisp(k, 1, [(7, 49, 0.03), (14, 42, 0.056), (27, 32, 0.028), (38, 18, 0.008)], 0.085, n=10)
     wisp(k, -1, [(5, 50, 0.03), (10, 43, 0.054), (18, 35, 0.026), (24, 27, 0.008)], 0.060, n=8)
     wisp(k, -1, [(20, 45, 0.03), (32, 36, 0.050), (43, 25, 0.024), (51, 11, 0.008)], 0.080, n=9)
-    # before the shoulders
+    # behind the ears, down the neck to the collarbones
     for s in (1, -1):
-        d = 0.0 if s > 0 else 0.10
-        front(k, s, [(0.49, -0.20, 0.04), (0.525, -0.12, -0.18), (0.525, 0.02, -0.36), (0.445, 0.24, -0.515),
-                     (0.330, 0.435, -0.70), (0.285, 0.500, -0.92), (0.28, 0.495, -1.18 + d)], 0.18, 0.034, n=13, root=0.5, belly=0.55,
+        d = 0.0 if s > 0 else 0.07
+        front(k, s, [(0.49, -0.20, 0.04), (0.515, -0.14, -0.16), (0.485, -0.05, -0.34), (0.405, 0.06, -0.52),
+                     (0.340, 0.19, -0.70), (0.325, 0.33, -0.87), (0.32, 0.42, -1.06 + d)], 0.18, 0.034, n=12, root=0.5, belly=0.55,
               ridge=0.4 * s)
-        front(k, s, [(0.50, -0.20, -0.04), (0.545, -0.08, -0.24), (0.540, 0.08, -0.39), (0.455, 0.29, -0.53),
-                     (0.360, 0.455, -0.70), (0.325, 0.515, -0.94 + d)], 0.09, 0.024, n=10, prof=3, root=0.5, belly=0.5)
+        front(k, s, [(0.50, -0.20, -0.04), (0.530, -0.11, -0.22), (0.490, 0.00, -0.38), (0.405, 0.13, -0.55),
+                     (0.345, 0.26, -0.70), (0.330, 0.37, -0.86 + d)], 0.09, 0.024, n=9, prof=3, root=0.5, belly=0.5)
     return k

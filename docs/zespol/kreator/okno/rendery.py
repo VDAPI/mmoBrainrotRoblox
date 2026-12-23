@@ -5,11 +5,13 @@
 kafle: the same three layers the game's atlas would have (OKNO.md, "Miniatury"): every tile has one camera.
   <face>__skora.png   skin alone, white, to be tinted with the skin colour
   <face>__stale.png   eyes and the shirt, never tinted
+  broda_baza__*, broda_wlosy__wlosy  the bare face and its short hair for the beard tiles, which have their own camera
   <hair|beard|brows>__wlosy.png  hair alone (the head cuts it where it hides it), white, tinted with the hair colour
 podglad: the picked look in the class outfit for the head camera and the full camera.
 sylwetki: the six silhouettes of Data/BodyLooks.presets on the plain figure, in the same three layers.
 """
 
+import colorsys
 import importlib
 import math
 import os
@@ -35,8 +37,16 @@ HAIRS = ["short", "fringe", "charmer", "slicked", "curls", "bob", "long", "strai
          "braid", "twinbraids", "warrior", "bun"]
 BEARDS = ["stubble", "moustache", "goatee", "vandyke", "chinstrap", "short", "full", "bushy", "long", "handlebar",
           "muttonchops", "forked", "braided", "sage", "twinbraids"]
-FACE = dict(az=14, el=3, dist=3.75, target=(0, 0, -0.06))  # closer and from the front: the faces must differ
+FACE = dict(az=10, el=3, dist=2.85, target=(0, 0, 0.0))  # brows to chin, from the front: the faces must differ
 TILE = dict(az=28, el=5, dist=4.7, target=(0, 0, -0.20))
+BEARD = dict(az=28, el=5, dist=5.4, target=(0, 0, -0.52))  # farther and lower: the longest braids end inside the tile
+
+
+def eye_paint(c):
+    """The colour the eye model gets for a picked swatch: the texture's light and shadow grey the iris, so the paint is
+    richer than the swatch and the iris on the screen reads as the swatch."""
+    h, s, v = colorsys.rgb_to_hsv(*(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    return "#%02X%02X%02X" % tuple(round(x * 255) for x in colorsys.hsv_to_rgb(h, min(1, s * 1.35), min(1, v * 1.15)))
 
 
 def film(res, samples):
@@ -57,12 +67,12 @@ def shoot(path, az, el, dist, target, lens=70):
     print("ZROBIONE", path, flush=True)
 
 
-def figure(face, brow, hair=None, beard=None, color=WHITE, skin=WHITE, eyes="#6B4A2E", outfit=False):
+def figure(face, brow, hair=None, beard=None, color=WHITE, skin=WHITE, eyes="#5C3C24", outfit=False):
     """The scene; {group: objects} of the skin, the fixed colours and the hair."""
     scena.clear()
     shape, look = twarze.FACES[face]
     s = rz.Sculpt(shape)
-    h = scena.head(s, look, skin, eyes)
+    h = scena.head(s, look, skin, eye_paint(eyes))
     g = {"skora": [h["glowa"]], "stale": [h["oczy"]], "wlosy": []}
     if brow:
         g["wlosy"].append(scena.brows(s, brow, color))
@@ -130,19 +140,30 @@ def tiles():
         for layer in ("skora", "stale", "wlosy"):
             only(g, layer)
             shoot(f"{OUT}/twarz_{f}__{layer}.png", **FACE)
+    if not ONLY or "broda_baza" in ONLY:  # the beards' base: their camera, the plain face and the short hair apart
+        g, _ = figure("face_calm", twarze.BROWS["face_calm"])
+        film((348, 348), 32)
+        for layer in ("skora", "stale", "wlosy"):
+            only(g, layer)
+            shoot(f"{OUT}/broda_baza__{layer}.png", **BEARD)
+        g, _ = figure("face_calm", None, "hair_short")
+        film((348, 348), 32)
+        only(g, "wlosy")
+        shoot(f"{OUT}/broda_wlosy__wlosy.png", **BEARD)
     for n in [f"hair_{h}" for h in HAIRS] + [f"beard_{b}" for b in BEARDS]:
         if ONLY and n not in ONLY:
             continue
         g, _ = figure("face_calm", None, n if n[0] == "h" else None, n if n[0] == "b" else None)
         film((348, 348), 32)
         only(g, "wlosy")
-        shoot(f"{OUT}/{n}__wlosy.png", **TILE)
+        cam = TILE if n[0] == "h" else BEARD
+        shoot(f"{OUT}/{n}__wlosy.png", **cam)
         if len(g["stale"]) > 1:  # rings, ties, beads: their own colours
             for ob in g["stale"][1:]:
                 g.setdefault("ozdoby", []).append(ob)
             del g["stale"][1:]
             only(g, "ozdoby")
-            shoot(f"{OUT}/{n}__ozdoby.png", **TILE)
+            shoot(f"{OUT}/{n}__ozdoby.png", **cam)
     for i in range(1, 7):
         n = f"brows_{i}"
         if ONLY and n not in ONLY:

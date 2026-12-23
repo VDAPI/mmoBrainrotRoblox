@@ -11,7 +11,8 @@ def build(seed=8):
     def lay(pts, width, thick, n=7, role="hair", **kw):
         tuft(k, path(pts, n), width, thick, role, **kw)
     # the tuft under the lip, joined to the beard
-    lay([F(0.0, -0.338, -0.012), F(0.0, -0.375, 0.014), F(0.0, -0.44, 0.018)], 0.066, 0.020, 6, root=0.7, tip=0.5)
+    lay([F(0.0, -0.318, -0.030), F(0.0, -0.372, 0.004), F(0.0, -0.425, 0.015), F(0.0, -0.480, 0.018)], 0.130, 0.017, 7,
+        root=0.35, belly=0.6, tip=0.7, rise=0.7, prof=5)
     # the back of the point
     lay([F(0.0, -0.50, 0.0), A(0.0, 0.42, -0.61), A(0.0, 0.52, -0.78)], 0.19, 0.05, 6, "hairdark", tip=0.02)
     for s in (1, -1):

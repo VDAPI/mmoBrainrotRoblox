@@ -57,11 +57,20 @@ def main():
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
     name = o.name or o.beard or o.hair or o.face
-    kits = {}
+    kits, skins = {}, {}  # skins: beards with a mesh for every face (build_face), see-through
     if o.hair:
         kits[o.hair] = importlib.import_module(f"fryzury.{o.hair}").build()
     if o.beard:
-        kits[o.beard] = importlib.import_module(f"zarost.{o.beard}").build()
+        m = importlib.import_module(f"zarost.{o.beard}")
+        if hasattr(m, "build_face"):
+            skins[o.beard] = m
+        else:
+            kits[o.beard] = m.build()
+
+    def face_kit(m):
+        k = wlosy.Kit()
+        k.add("hairdark", *m.build_face(o.face))
+        return k
 
     def scene(color, skin, eyes, res, samples=20):
         import twarze
@@ -74,6 +83,9 @@ def main():
             for ob in wlosy.to_blender(k, n, color).values():
                 if n == o.beard:  # made on the middle face, moved to this one as the game does
                     ob.data.transform(Matrix(dopasowanie.matrix(o.face, dopasowanie.feature_of(n))))
+        for n, m in skins.items():
+            v, nor, uv, q = m.build_face(o.face)
+            scena.wear(scena.mesh(n, v, q, nor, uv), m.material(color))
         _, root = scena.body(TEMPLATES, skin)
         if o.outfit:
             load_glb(o.outfit, root, skin)
@@ -112,7 +124,7 @@ def main():
         near = scena.shots(((28, 6),), dist=17, target=(0, 0, -2.2), lens=75)
         crop = far[0].crop((240, 220, 400, 380)).resize((640, 640), Image.LANCZOS)
         scena.sheet([[far[0], crop, near[0]]], f"{o.out}/{name}_gra.png")
-    print("RAPORT", json.dumps({k: v.report() for k, v in kits.items()}))
+    print("RAPORT", json.dumps({k: v.report() for k, v in (kits | {n: face_kit(m) for n, m in skins.items()}).items()}))
 
 
 if __name__ == "__main__":
