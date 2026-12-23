@@ -35,6 +35,7 @@ local SITES: { [string]: Site } = {
 	hunterCamp = { x = 618, z = 376, rot = 330 }, -- hunter's camp on the plateau south of Bear Ravine
 	waterfall = { x = 742, z = 270, rot = 0 }, -- pool under the waterfall (the lip is north-east of it)
 	-- prepared: wolf_den
+	wolfTor = { x = -365, z = 190, rot = 0 }, -- the Wolves' Lair (Data/WorldModels wolf_den): its trodden bowl's middle
 	-- prepared: bear_ravine
 	-- prepared: toad_mire
 	-- prepared: crow_field
@@ -141,6 +142,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
 		-- prepared: wolf_den
+		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 78 },
 		-- prepared: bear_ravine
 		-- prepared: toad_mire
 		-- prepared: crow_field

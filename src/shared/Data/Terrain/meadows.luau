@@ -61,6 +61,7 @@ local flats: { Flat } = {
 	site("hunterCamp", 15, 14),
 	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
 	-- prepared: wolf_den
+	site("wolfTor", 66, 24, 14), -- the Wolves' Lair (Data/WorldModels wolf_den): the knoll's top cut, its tor stands there
 	-- prepared: bear_ravine
 	-- prepared: toad_mire
 	-- prepared: crow_field
@@ -319,7 +320,7 @@ return table.freeze({
 	hills = {
 		-- Wolf Hills: the ridge with the stone circle, a southern knoll, smaller hills
 		{ x = -340, z = -150, rx = 66, rz = 150, rot = 8, h = 15, flat = 0.22 },
-		{ x = -355, z = 205, rx = 70, rz = 86, rot = -10, h = 10, flat = 0.1 },
+		{ x = -355, z = 205, rx = 70, rz = 86, rot = -10, h = 5, flat = 0.1 },
 		{ x = -425, z = -275, rx = 46, rz = 40, rot = 0, h = 7, flat = 0 },
 		{ x = -290, z = -290, rx = 34, rz = 30, rot = 0, h = 5, flat = 0 },
 		{ x = -420, z = 120, rx = 40, rz = 50, rot = 0, h = 6, flat = 0 },

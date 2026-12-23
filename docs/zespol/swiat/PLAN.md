@@ -499,6 +499,10 @@ serwer po siatce trawy modelu (`Geo.relief`, `World/WorldModelWriter`), dokładn
 trzeba od nowa wygenerować dane zależne od miejsc (kontrakty, przybycia, zrzut wiki), jeśli test o to poprosi.
 
 <!-- prepared: wolf_den -->
+**Wilcze Legowisko** (`world_wolf_den_01`, Wilcze Wzgórza, (−365, 190), rot 0). Nowe miejsce `wolfTor`; szczyt pagórka
+ścięty do poziomu 14. Zastępuje norę `WolfDen_3`, ścieżka watahy `WolfTrail_3` prowadzi teraz od bramy legowiska.
+Samotne drzewo do wycia stoi tylko w modelu. Jedna z trzech watah łowiska mieszka na placu legowiska, liczba grup i
+wilków bez zmian. Na Skałę Wycia wchodzi się rampą. To nie to samo co Wilcza Jama w Mrocznym Borze (klif z jaskinią).
 
 <!-- prepared: bear_ravine -->
 

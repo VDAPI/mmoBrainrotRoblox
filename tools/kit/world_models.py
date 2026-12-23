@@ -4250,6 +4250,46 @@ def prepared_model(name, spec):
 
 
 # prepared: wolf_den
+# Szepczące Łąki, the Wolves' Lair (meadows_wolfhills, 3-7): a tor of leaning fins on the southern knoll of the Wolf Hills,
+# three dens under tilted slabs, the Howling Rock reached by a natural ramp of rock beds, the spring and its pool, the lone
+# pine on the crest, the pack's trodden plaza between grassy banks, two leaning stones as its gate. The origin is the
+# plaza's bowl at the ground's level, the way in at -Y.
+WOLF_MATS = {'drewno_j': 'WoodPlanks', 'siersc': 'Fabric', 'siersc2': 'Fabric', 'slad': 'Ground', 'sloma2': 'Grass',
+             'wygon': 'Grass', 'oko': 'Neon'}
+
+
+def wolf_collision(objs, spec):
+    """The rocks as they stand (solid_boxes: the dens open under their slabs, their dark backs solid), the walk up the
+    ramp and out on the Howling Rock (wilcze-legowisko/build.py RAMP, LR, LT), the oaks' trunks, the fallen one."""
+    grass = ray_trees(objs, ['legowisko_murawa'])
+    up = [(50.0, -7.0, top_at(grass, 50.0, -7.0) + 0.1), (48.5, 9.0, 8.7), (38.5, 20.0, 14.5), (23.0, 23.0, 20.1),
+          (8.0, 21.5, 24.7), (4.0, 22.0, 24.9)]
+    rock = [(4.0, 22.0, 24.9), (-6.0, -0.5, 31.3)]
+    names = ['legowisko_turnia', 'legowisko_skrzydla', 'legowisko_nory', 'legowisko_rampa', 'legowisko_skala_wycia',
+             'legowisko_glazy']
+    out = solid_boxes(objs, {'names': names, 'step': 3.0, 'tol': 2.0, 'ground': grass, 'zmin': 1.8,
+                             'paths': ((up, 4.6), (rock, 4.6))})
+    out += walk_path(up, 4.3) + walk_path(rock, 4.4)
+    out.append(cyl((4.0, 22.0), 4.4, (23.2, 24.9)))
+    out.append(box((0.0, 9.0), (26.0, 30.0), (0.0, 20.0)))  # the cleft behind the ramp's top: a pit without a way out
+    for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -37.0, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0)):
+        z = top_at(grass, x, y) or 0.0
+        out.append(cyl((x, y), 1.2, (round(z - 1.0, 1), round(z + h, 1))))
+    a, b = (31.5, -22.5), (41.5, -25.5)
+    za, zb = top_at(grass, *a), top_at(grass, *b)
+    out.append(seg_box(a, b, 1.0, (round(min(za, zb) - 0.5, 1), round(max(za, zb) + 1.6, 1))))
+    return out
+
+
+prepared_model('world_wolf_den_01', {
+    'art': 'wilcze-legowisko/v01.glb', 'source': 'swiat.wilcze-legowisko v01', 'prefix': 'legowisko',
+    'drop': ['world_wolf_den_01__ref'],
+    'mats': dict(R13_MATS, **WOLF_MATS),
+    'relief': {'names': ['legowisko_murawa'], 'least': -2.0},
+    'transparent': {'legowisko_woda': 0.2, 'legowisko_woda2': 0.35, 'legowisko_woda3': 0.3},
+    'shadowless': ['legowisko_woda', 'legowisko_woda2', 'legowisko_woda3', 'legowisko_oko', 'legowisko_slad'],
+    'collide_fn': wolf_collision,
+})
 
 
 # prepared: bear_ravine

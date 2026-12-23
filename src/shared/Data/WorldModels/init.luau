@@ -175,6 +175,7 @@ local GEO: { [string]: Geo } = {
 	world_meadow_farm_01 = require("@self/Models/world_meadow_farm_01") :: any,
 	world_merchant_waystation_01 = require("@self/Models/world_merchant_waystation_01") :: any,
 	-- prepared: wolf_den
+	world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any,
 	-- prepared: bear_ravine
 	-- prepared: toad_mire
 	-- prepared: crow_field
@@ -1259,6 +1260,32 @@ table.insert(PLACEMENTS, {
 -- Prepared, not rated by the owner yet (`prepared`): one block per model, each its own commit.
 
 -- prepared: wolf_den
+-- The Wolves' Lair on the southern knoll of the Wolf Hills (site wolfTor), the bowl's gate north towards the merchant
+-- road. Not the Wolf Den of the Gloomwood (cave_cliff): that one is a hideout's mouth. The generator's den 3 and the
+-- trail through it give way (Logic/MeadowsGen).
+table.insert(PLACEMENTS, {
+	id = "wolf_den",
+	model = "world_wolf_den_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -365, z = 190 },
+	rot = 0,
+	ground = { samples = { { 0, -20 }, { 0, -45 }, { -45, -20 }, { 45, -20 }, { 0, 30 } }, sink = 0 },
+	-- just under the edge of the lair's grass (inside it the ground follows the grass: Geo.relief)
+	pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = -0.4, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "WolfDen_3" },
+	sites = { "wolfTor" },
+	camp = {
+		area = "meadows_wolfhills",
+		kind = "wolf",
+		plaza = { { 0, -20, 16 } },
+		gate = { 0, -49 },
+		door = { 0, -66 },
+	},
+})
 
 -- prepared: bear_ravine
 
