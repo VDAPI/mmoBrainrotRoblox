@@ -3994,3 +3994,180 @@ R13 = {
 for _name, _spec in R13.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
+
+
+# ------------------------------------------------------------------------------------------------ prepared models
+# 2026-12-23: models the owner has not rated yet, wired on a branch only (art/zespol/swiat/<name>/import/ holds their
+# GLB). Built as the camps. Their art is made of closed convex pieces, so the rock's collision is read from the mesh
+# itself, storey by storey: a cave stays open under its roof, a ledge stays thin over the way under it.
+def mesh_spans(objs, names, step):
+    """{(i, j): [(z0, z1), ...]}: the solid heights of the named objects over each cell of `step` studs (a ray down the
+    cell's middle; inside from a face that looks up to the face that looks down under it)."""
+    from mathutils.bvhtree import BVHTree
+    cells = {}
+    down = Vector((0, 0, -1))
+    for ob in objs:
+        if not any(ob.name.startswith(n) for n in names):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+        xs, ys = [v.co.x for v in bm.verts], [v.co.y for v in bm.verts]
+        tree = BVHTree.FromBMesh(bm)
+        for i in range(math.floor(min(xs) / step), math.ceil(max(xs) / step)):
+            for j in range(math.floor(min(ys) / step), math.ceil(max(ys) / step)):
+                p = Vector(((i + 0.5) * step + 0.0137, (j + 0.5) * step + 0.0071, 200.0))
+                depth, top = 0, None
+                while True:
+                    hit, normal, _, _ = tree.ray_cast(p, down)
+                    if hit is None:
+                        break
+                    if normal.z > 0:
+                        depth += 1
+                        top = hit.z if depth == 1 else top
+                    elif depth > 0:
+                        depth -= 1
+                        if depth == 0:
+                            cells.setdefault((i, j), []).append((hit.z, top))
+                    p = hit + down * 1e-3
+        bm.free()
+    return cells
+
+
+def path_level(paths, x, y):
+    """The walked height of the nearest of `paths` ({'pts': (x, y, z) points, 'half': its half-width}) over (x, y), None
+    off them all."""
+    best = None
+    for path in paths:
+        for a, b in zip(path['pts'], path['pts'][1:]):
+            d = seg_dist(x, y, a, b)
+            if d < path['half'] and (best is None or d < best[0]):
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+                best = (d, a[2] + (b[2] - a[2]) * t)
+    return best and best[1]
+
+
+def solid_boxes(objs, opts):
+    """Boxes over the solid heights of the named objects (mesh_spans at `step`), cells alike within `tol` taken as one
+    box. Openings lower than `head` are closed; a solid whose foot is under `foot` stands on the ground; pieces under
+    `zmin` high or thinner than `thin` are walked over or through. Where `level` (x, y) gives a walked height, nothing
+    stands in the walker's way: the rock ends 0.3 under it and starts again over a head. `clip` (x, y) -> False leaves
+    a cell out."""
+    step, tol, head = opts['step'], opts.get('tol', 1.2), opts.get('head', 5.0)
+    items = {}
+    for (i, j), spans in mesh_spans(objs, opts['names'], step).items():
+        x, y = (i + 0.5) * step, (j + 0.5) * step
+        if opts.get('clip') and not opts['clip'](x, y):
+            continue
+        out = []
+        for z0, z1 in sorted(spans):
+            z0 = 0.0 if z0 < opts.get('foot', 2.0) else z0
+            if out and z0 - out[-1][1] < head:
+                out[-1][1] = max(out[-1][1], z1)
+            else:
+                out.append([z0, z1])
+        level = opts['level'](x, y) if opts.get('level') else None
+        if level is not None:
+            cut_ = []
+            for z0, z1 in out:
+                if z0 < level - 0.3:
+                    cut_.append([z0, min(z1, level - 0.3)])
+                if z1 > level + 6.0:
+                    cut_.append([max(z0, level + 6.0), z1])
+            out = cut_
+        keep = [s for s in out if s[1] >= opts.get('zmin', 1.2) and s[1] - s[0] >= opts.get('thin', 0.6)
+                and s[0] < opts.get('below', 1e9)]
+        if keep:
+            items[(i, j)] = keep
+    boxes = []
+    while items:
+        (i, j) = min(items)
+        z0, z1 = items[(i, j)][0]
+        lo, hi = [z0, z0], [z1, z1]
+
+        def match(cell):
+            for s in items.get(cell, ()):
+                if (max(hi[1], s[1]) - min(hi[0], s[1]) < tol
+                        and (s[0] == z0 or max(lo[1], s[0]) - min(lo[0], s[0]) < max(tol, 2.0)) and (s[0] == 0) == (z0 == 0)):
+                    return s
+            return None
+
+        def take(cells):
+            got = [match(c) for c in cells]
+            if any(s is None for s in got):
+                return False
+            tops, feet = hi + [s[1] for s in got], lo + [s[0] for s in got]
+            if max(tops) - min(tops) >= tol or max(feet) - min(feet) >= max(tol, 2.0):
+                return False
+            for c, s in zip(cells, got):
+                items[c].remove(s)
+                if not items[c]:
+                    del items[c]
+            hi[:] = [min(tops), max(tops)]
+            lo[:] = [min(feet), max(feet)]
+            return True
+        take([(i, j)])
+        w, d = 1, 1
+        grow = [True, True]
+        while any(grow):
+            if grow[0]:
+                grow[0] = take([(i + w, j + k) for k in range(d)])
+                w += grow[0]
+            if grow[1]:
+                grow[1] = take([(i + k, j + d) for k in range(w)])
+                d += grow[1]
+        boxes.append(box((round(i * step, 2), round((i + w) * step, 2)), (round(j * step, 2), round((j + d) * step, 2)),
+                         (round(lo[1] if lo[1] else 0.0, 1), round((hi[0] + hi[1]) / 2, 1))))
+    return boxes
+
+
+def thin_way(pts, half, thick=1.2, seg=6.0, landing=None):
+    """A walked way through the points (x, y, z) as short thin ramps (`thick` under their low end), open below; a round
+    landing at every inner point (its radius `landing`, default the half-width)."""
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / seg)) if abs(b[2] - a[2]) > 0.05 else 1
+        for k in range(n):
+            p, q = [tuple(a[i] + (b[i] - a[i]) * t / n for i in range(3)) for t in (k, k + 1)]
+            if abs(q[2] - p[2]) < 0.05:
+                c = seg_box(p, q, half, (round(p[2] - thick, 2), round(p[2], 2)))
+                length = math.hypot(q[0] - p[0], q[1] - p[1])
+                mx = (c['x'][0] + c['x'][1]) / 2
+                c['x'] = (round(mx - length / 2, 2), round(mx + length / 2, 2))
+                c['y'] = tuple(round(v, 2) for v in c['y'])
+                c['yaw'] = round(c['yaw'], 1)
+                out.append(c)
+            else:
+                lo, hi = (p, q) if p[2] < q[2] else (q, p)
+                out.append(ramp_between(lo, hi, half, lo[2], hi[2], round(max(lo[2] - thick, -0.6), 2)))
+    for p in pts[1:-1]:
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), landing or half, (round(p[2] - thick, 2), round(p[2], 2))))
+    return out
+
+
+def piece_posts(objs, names, minh, shrink=0.8):
+    """Every connected piece of the named objects at least `minh` tall (a leaning prism, a post) as a cylinder round its
+    middle, `shrink` of its half-width in radius."""
+    out = []
+    for _, pts in island_list(objs, names):
+        xs, ys, zs = [p.x for p in pts], [p.y for p in pts], [p.z for p in pts]
+        if max(zs) - min(zs) < minh:
+            continue
+        r = (max(xs) - min(xs) + max(ys) - min(ys)) / 4 * shrink
+        out.append(cyl((round((min(xs) + max(xs)) / 2, 2), round((min(ys) + max(ys)) / 2, 2)), round(r, 2),
+                       (round(min(zs), 1), round(max(zs) - r * 0.3, 1))))
+    return out
+
+
+PREPARED_MATS = dict(R13_MATS)
+PREPARED = {}
+# ---- prepared: jaskinie-yeti
+# ---- prepared: dolina-wilkow
+# ---- prepared: twierdza-olbrzymow
+# ---- prepared: krysztaly-jeziora
+# ---- prepared: end
+
+for _name, _spec in PREPARED.items():
+    if not ONLY or _name in ONLY:
+        build_camp(_name, _spec)

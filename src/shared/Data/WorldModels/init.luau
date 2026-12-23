@@ -1249,6 +1249,13 @@ table.insert(PLACEMENTS, {
 	sites = { "waystation" },
 })
 
+-- Prepared models (2026-12-23, not rated by the owner yet: they stay on a branch), Lodowe Szczyty, role "camp"
+-- prepared: jaskinie-yeti
+-- prepared: dolina-wilkow
+-- prepared: twierdza-olbrzymow
+-- prepared: krysztaly-jeziora
+-- prepared: end
+
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,
