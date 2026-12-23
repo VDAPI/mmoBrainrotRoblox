@@ -1108,15 +1108,17 @@ local function roleMaterial(name: string, head: BasePart): Enum.Material
 end
 
 -- A copy of `item`, a mesh modelled on a head of FaceKit.HEAD_SIZE (`frame`, `scale`: its model's MarkerFrame), sized
--- for `head`, and its place on it: `shift` studs (on the modelled head) from where it sat, grown with the head.
+-- for `head`, and its place on it: `shift` studs (on the modelled head) from where it sat, grown with the head; `wide`
+-- scales it across the face about the head's middle.
 local function seatOnHead(
 	item: BasePart,
 	frame: CFrame,
 	scale: number,
 	head: BasePart,
-	shift: Vector3
+	shift: Vector3,
+	wide: number?
 ): (BasePart, CFrame)
-	local grow = head.Size / FaceKit.HEAD_SIZE
+	local grow = head.Size / FaceKit.HEAD_SIZE * Vector3.new(wide or 1, 1, 1)
 	local local0 = frame:ToObjectSpace(item.CFrame)
 	local turn = local0.Rotation
 	local part = item:Clone()
@@ -1298,18 +1300,20 @@ end
 
 -- Wears the meshes of `group` (a face, a hairstyle, brows, a beard, a detail of Data/HeadB) on `head` of the look's
 -- `face`: the colour by role, the import's own texture (TextureID or SurfaceAppearance) left over it. `mode`: a
--- hairstyle's part under a hat.
+-- hairstyle's part under a hat; `beardId`: the choice whose mesh of this face `group` is (Data/HeadB.PER_FACE).
 local function placeHeadGroup(
 	ctx: Ctx,
 	head: BasePart,
 	face: CharacterLook.FaceSpec,
 	group: string,
-	mode: HeadB.HairMode?
+	mode: HeadB.HairMode?,
+	beardId: string?
 ): { [string]: BasePart }
 	local out: { [string]: BasePart } = {}
 	local hair = Color3.fromHex(face.hair)
 	local eyes = Color3.fromHex(face.eyes)
-	local forward, up = HeadPieces.shift(face.id, group)
+	local forward, up, wide = HeadPieces.shift(face.id, group)
+	local painted = beardId ~= nil and HeadB.PER_FACE[beardId] == true
 	local entries: { HeadPiece } = headGroup(group) or {}
 	for _, entry in entries do
 		local piece = entry.piece
@@ -1321,7 +1325,7 @@ local function placeHeadGroup(
 			warnOnce(`role:{piece.role}`, `{entry.item.Name}: no role {piece.role} in Data/HeadB, worn in grey`)
 			role = { material = "SmoothPlastic" }
 		end
-		local part, seat = seatOnHead(entry.item, entry.frame, entry.scale, head, Vector3.new(0, up, -forward))
+		local part, seat = seatOnHead(entry.item, entry.frame, entry.scale, head, Vector3.new(0, up, -forward), wide)
 		for _, child in part:GetChildren() do
 			if not child:IsA("SurfaceAppearance") then
 				child:Destroy()
@@ -1332,8 +1336,14 @@ local function placeHeadGroup(
 		part.Name = `Face_{group}`
 		part.Color = roleColor(role, hair, head.Color, eyes)
 		part.Material = if textured then Enum.Material.SmoothPlastic else roleMaterial(role.material, head)
-		part.Transparency = HeadB.TRANSPARENCY[group] or role.transparency or 0
-		part.CastShadow = not role.eye and part.Transparency == 0
+		part.Transparency = role.transparency or 0
+		if painted then
+			local look = part:FindFirstChildOfClass("SurfaceAppearance")
+			if look then
+				look.Color = part.Color -- see-through hair: the part's own colour does not show
+			end
+		end
+		part.CastShadow = not role.eye and not painted and part.Transparency == 0
 		weld(part, head, seat)
 		part.Parent = ctx.folder
 		if role.skin then
@@ -1382,9 +1392,12 @@ local function headFace(ctx: Ctx, face: CharacterLook.FaceSpec, hairMode: HeadB.
 	if brows then
 		placeHeadGroup(ctx, head, face, brows)
 	end
-	local beard = if face.beard ~= "beard_none" then HeadPieces.pick(face.beard, headHas) else nil
+	local function has(id: string): boolean
+		return headHas(HeadPieces.group(id, face.id))
+	end
+	local beard = if face.beard ~= "beard_none" then HeadPieces.pick(face.beard, has) else nil
 	if beard then
-		placeHeadGroup(ctx, head, face, beard)
+		placeHeadGroup(ctx, head, face, HeadPieces.group(beard, face.id), nil, beard)
 	end
 	local detail = ClassLooks.detailById[face.detail]
 	if detail and face.detail ~= "detail_none" and not (detail.top and hairMode ~= "all") then

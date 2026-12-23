@@ -42,33 +42,28 @@ end
 HeadB.ROLES = table.freeze(roles)
 HeadB.SKIN = "skin" -- the role of the head's mesh (the paint's decal goes on it; no head without it)
 
--- A choice that is see-through (stubble: a shadow over the skin).
-HeadB.TRANSPARENCY = table.freeze({
-	beard_stubble = 0.45,
-} :: { [string]: number })
-
-export type Shift = { number } -- { forward, up }: studs on the head of HEAD_SIZE
+export type Shift = { number } -- { forward, up, wide }: studs on the head of HEAD_SIZE, and a scale across the face
 export type FaceShifts = { brow: Shift, mouth: Shift, chin: Shift }
 
--- How far each face's features stand from the ones the brows, the facial hair and the details were made on.
--- To be generated from the sculpted faces by tools/postac/glowa; zeros until then.
-local function still(): FaceShifts
-	return table.freeze({
-		brow = table.freeze({ 0, 0 }),
-		mouth = table.freeze({ 0, 0 }),
-		chin = table.freeze({ 0, 0 }),
-	})
-end
+-- How far each face's features stand from the ones the brows, the facial hair and the details were made on, and how wide
+-- its jaw is: generated from the sculpted faces (tools/postac/glowa/eksport.py, headb_faces.luau).
 HeadB.faces = table.freeze({
-	face_calm = still(),
-	face_stern = still(),
-	face_young = still(),
-	face_weary = still(),
-	face_scarred = still(),
-	face_bearded = still(),
-	face_freckled = still(),
-	face_sharp = still(),
+	face_calm = { brow = { 0.003, -0.001, 1 }, mouth = { 0, 0, 1 }, chin = { 0, -0.002, 1.01 } },
+	face_stern = { brow = { 0.013, -0.004, 1 }, mouth = { 0, 0, 1 }, chin = { -0.003, -0.012, 1.03 } },
+	face_young = { brow = { -0.008, 0.003, 1 }, mouth = { 0, 0, 1 }, chin = { 0.004, 0.019, 0.977 } },
+	face_weary = { brow = { 0.007, -0.003, 1 }, mouth = { -0.001, 0.001, 1 }, chin = { -0.005, -0.016, 0.966 } },
+	face_scarred = { brow = { 0, 0, 1 }, mouth = { 0, 0.001, 1 }, chin = { -0.001, -0.001, 1.003 } },
+	face_bearded = { brow = { 0.005, -0.002, 1 }, mouth = { 0.002, -0.005, 1 }, chin = { 0.004, 0.004, 1.028 } },
+	face_freckled = { brow = { -0.005, 0.002, 1 }, mouth = { 0.001, -0.002, 1 }, chin = { 0.004, 0.009, 0.993 } },
+	face_sharp = { brow = { -0.003, 0.001, 1 }, mouth = { -0.001, 0.003, 1 }, chin = { -0.003, -0.003, 0.947 } },
 } :: { [string]: FaceShifts })
+
+-- Choices with a mesh of its own for every face (`<id>_<face>`), lying where that face lies: never moved. The stubble
+-- is painted hair on a see-through skin, so its SurfaceAppearance (AlphaMode Transparency, tools/studio/sort_imports)
+-- takes the colour, not the part.
+HeadB.PER_FACE = table.freeze({
+	beard_stubble = true,
+} :: { [string]: boolean })
 
 -- The feature a choice moves with (Logic/HeadPieces.follow): brows the brow and beards the chin unless listed here; the
 -- hairstyles and the other details sit on the skull, the same under every face.

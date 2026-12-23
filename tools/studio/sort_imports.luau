@@ -409,7 +409,11 @@ for _, item in workspace:GetChildren() do
 						d.DoubleSided = false
 					end
 				elseif d:IsA("SurfaceAppearance") then
-					(d :: any).AlphaMode = Enum.AlphaMode.Overlay
+					-- the stubble alone is see-through hair on the skin (Data/HeadB.PER_FACE)
+					local holder = d.Parent
+					local stubble = holder and string.find(holder.Name, "^beard_stubble_") ~= nil
+					local alpha = if stubble then Enum.AlphaMode.Transparency else Enum.AlphaMode.Overlay;
+					(d :: any).AlphaMode = alpha
 				end
 			end
 		end

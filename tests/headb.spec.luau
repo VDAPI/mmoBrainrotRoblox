@@ -148,13 +148,16 @@ describe("Head B: stand-ins", function()
 end)
 
 describe("Head B: data", function()
-	it("has the features' shift of every face, a small one", function()
+	it("has the features' place of every face, a small shift", function()
 		for _, face in ClassLooks.FACES do
 			local shifts = HeadB.faces[face.id]
 			expect(`{face.id} {shifts ~= nil}`).toBe(`{face.id} true`)
 			for _, feature in { "brow", "mouth", "chin" } do
 				local shift = (shifts :: any)[feature]
-				local ok = #shift == 2 and math.abs(shift[1]) <= 0.2 and math.abs(shift[2]) <= 0.2
+				local ok = #shift == 3
+					and math.abs(shift[1]) <= 0.1
+					and math.abs(shift[2]) <= 0.1
+					and math.abs(shift[3] - 1) <= 0.15
 				expect(`{face.id} {feature} {ok}`).toBe(`{face.id} {feature} true`)
 			end
 		end
@@ -172,14 +175,25 @@ describe("Head B: data", function()
 		expect(HeadPieces.follow("hair_long")).toBe(nil)
 		expect(HeadPieces.follow("face_calm")).toBe(nil)
 		local face = HeadB.faces.face_calm
-		local forward, up = HeadPieces.shift("face_calm", "brows_1")
-		expect(forward).toBe(face.brow[1])
-		expect(up).toBe(face.brow[2])
+		local forward, up, wide = HeadPieces.shift("face_calm", "beard_full")
+		expect(forward).toBe(face.chin[1])
+		expect(up).toBe(face.chin[2])
+		expect(wide).toBe(face.chin[3])
 		local still = { HeadPieces.shift("no_such_face", "brows_1") }
-		expect(still[1] == 0 and still[2] == 0).toBe(true)
+		expect(still[1] == 0 and still[2] == 0 and still[3] == 1).toBe(true)
 		for group, feature in HeadB.FOLLOWS do
 			expect(`{group} {(HeadB.faces.face_calm :: any)[feature] ~= nil}`).toBe(`{group} true`)
 		end
+	end)
+
+	it("has a mesh of the stubble for every face, never moved", function()
+		for _, face in ClassLooks.FACES do
+			local group = HeadPieces.group("beard_stubble", face.id)
+			expect(group).toBe(`beard_stubble_{face.id}`)
+			expect(parsed(`{group}-hairdark`)).toBe(`{group} hairdark nil`)
+			expect(HeadPieces.follow(group)).toBe(nil)
+		end
+		expect(HeadPieces.group("beard_full", "face_calm")).toBe("beard_full")
 	end)
 
 	it("keeps the face kit's roles, adds the eyes", function()

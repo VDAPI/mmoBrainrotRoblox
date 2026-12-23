@@ -67,6 +67,20 @@ function HeadPieces.pick(id: string, has: (group: string) -> boolean, any: { str
 	return nil
 end
 
+-- The group of the choice `id` on the face `faceId`: a mesh of its own for every face (HeadB.PER_FACE), else the id.
+function HeadPieces.group(id: string, faceId: string): string
+	return if HeadB.PER_FACE[id] then `{id}_{faceId}` else id
+end
+
+local function madeForFace(group: string): boolean
+	for id in HeadB.PER_FACE do
+		if string.sub(group, 1, #id + 1) == id .. "_" then
+			return true
+		end
+	end
+	return false
+end
+
 -- The feature of the face `group` moves with ("brow", "mouth", "chin"), or nil.
 function HeadPieces.follow(group: string): string?
 	local listed = HeadB.FOLLOWS[group]
@@ -74,21 +88,21 @@ function HeadPieces.follow(group: string): string?
 		return listed
 	elseif string.sub(group, 1, 6) == "brows_" then
 		return "brow"
-	elseif string.sub(group, 1, 6) == "beard_" then
+	elseif string.sub(group, 1, 6) == "beard_" and not madeForFace(group) then
 		return "chin"
 	end
 	return nil
 end
 
--- How far `group` moves on the face `faceId`: (forward, up) in studs on the modelled head.
-function HeadPieces.shift(faceId: string, group: string): (number, number)
+-- How `group` sits on the face `faceId`: (forward, up) in studs on the modelled head, and its scale across the face.
+function HeadPieces.shift(faceId: string, group: string): (number, number, number)
 	local face = HeadB.faces[faceId]
 	local feature = HeadPieces.follow(group)
 	local shift = if face and feature then (face :: any)[feature] else nil
 	if not shift then
-		return 0, 0
+		return 0, 0, 1
 	end
-	return shift[1] or 0, shift[2] or 0
+	return shift[1] or 0, shift[2] or 0, shift[3] or 1
 end
 
 return HeadPieces
