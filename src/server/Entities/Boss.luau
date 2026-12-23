@@ -487,41 +487,21 @@ local function tuningOf(self: Boss): any
 	return (BossTuning.patterns :: any)[self.def.id]
 end
 
-local function targetsFor(self: Boss, attack: Bosses.Attack): { Vector3? }
-	local fighters = self.services.fighters()
-	if #fighters == 0 then
-		return {}
-	end
-	if attack.target == "self" then
-		return { nil }
-	elseif attack.target == "threat" then
-		local target = self.monster.target
-		return { if target then self.services.position(target) else nil }
-	elseif attack.target == "all" then
-		local list = {}
-		for _, player in fighters do
-			table.insert(list, self.services.position(player))
-		end
-		return list
-	elseif attack.target == "nearest" then
-		local root = self.monster.root :: BasePart
-		local best, bestDistance = nil, math.huge
-		for _, player in fighters do
+-- The ground points of an attack's areas (Logic/BossMechanics.aimPoints): a `self` attack always has one, the boss's
+-- own spot (bossy.walka: it returned { nil }, which a loop skips, so no ring, whirlwind or stomp ever landed).
+local function targetsFor(self: Boss, attack: Bosses.Attack): { Vector3 }
+	local positions: { Vector3 } = {}
+	if attack.target ~= "self" then
+		for _, player in targetPlayersFor(self, attack.target, attack.count) do
 			local p = self.services.position(player)
-			if p and (p - root.Position).Magnitude < bestDistance then
-				best, bestDistance = p, (p - root.Position).Magnitude
+			if p then
+				table.insert(positions, p)
 			end
 		end
-		return { best }
+	elseif #self.services.fighters() == 0 then
+		return {}
 	end
-	-- random (without repeats)
-	local pool = table.clone(fighters)
-	local list = {}
-	for _ = 1, math.min(attack.count or 1, #pool) do
-		local player = table.remove(pool, self.random:NextInteger(1, #pool)) :: Player
-		table.insert(list, self.services.position(player))
-	end
-	return list
+	return BossMechanics.aimPoints(attack.target, groundOf(self), positions)
 end
 
 -- S134 mark: a random fighter carries a circle for `mark.seconds` (the telegraph follows the character, `f` in the
