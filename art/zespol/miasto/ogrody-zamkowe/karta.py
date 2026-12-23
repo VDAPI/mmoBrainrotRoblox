@@ -2,7 +2,8 @@
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 H, v = os.path.dirname(os.path.abspath(__file__)), sys.argv[1]
-T = {'1': 'v1 · kamienny lew, zegar na balasku, kula i spirala', '2': 'v2 · jeleń z brązu, pochyły zegar, dwie kule i stopnie'}
+T = {'1': 'v1 · kamienny lew, zegar na balasku, kula i spirala', '2': 'v2 · jeleń z brązu, pochyły zegar, dwie kule i stopnie',
+     '3': 'v3 · jeleń ze śniedzią, winorośl z przewężeniami, ciemniejsza rabata'}
 F = lambda s: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', s)
 o = Image.new('RGB', (1280, 1080), '#12182A')
 im = [Image.open(os.path.join(H, f'v{v}_{k}.png')).convert('RGB') for k in (1, 2, 3)]

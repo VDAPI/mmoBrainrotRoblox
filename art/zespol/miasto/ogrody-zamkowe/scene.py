@@ -1,4 +1,4 @@
-"""Renders for ogrody-zamkowe: python3 scene.py <ver> <shots: 1,2,3,z:<model>> [pct] [samples] [outdir]
+"""Renders for ogrody-zamkowe: python3 scene.py <ver 1-3> <shots: 1,2,3,z:<model>> [pct] [samples] [outdir]
 1 formal garden (R11 hedges, R10-R12 bench) from the player's eyes, 2 vineyard and herbs by the R10 cottage,
 3 everything in a row, z:<model> close-ups (front and the other side)."""
 import bpy, bmesh, sys, os, math, random
@@ -51,6 +51,9 @@ def glb(path, x, y, rz=0, node=None, sx=1, z=0):
         for o in new:
             bpy.data.objects.remove(o)
         LIB[key] = keep
+        for me, _ in keep:          # hundreds of lit panes would drown the sun in the light sampling
+            for m in me.materials:
+                m.cycles.emission_sampling = 'NONE'
     par = bpy.data.objects.new('g', None)
     col.objects.link(par)
     par.location, par.rotation_euler, par.scale = (x, y, z), (0, 0, math.radians(rz)), (sx, 1, 1)
@@ -284,9 +287,15 @@ for s in shots:
             inst(n, x, y, R.uniform(0, 90))
         inst('zegar', 5.8, -6.6, 0)
         man(-3.3, 2.6, 200)
-        castle(86, -87, 13)
-        for x in (-50, -30, -10, 10, 30, 50):
-            light('POINT', (x, 74, 4), 1100, WARM, size=1.5)
+        if ver < 3:
+            castle(86, -87, 13)
+            for x in (-50, -30, -10, 10, 30, 50):
+                light('POINT', (x, 74, 4), 1100, WARM, size=1.5)
+        else:                       # the real R10 houses across the street
+            path(-70, 70, 38, 48)
+            for n, x, a in (('city_townhouse_3f', -22, 5), ('city_townhouse_2f', 1, -2), ('city_townhouse_narrow', 22, -5)):
+                glb('kamienice/v3.glb', x, 60 - abs(x) * .05, a, n)
+                light('POINT', (x + 3, 42, 6), 480, WARM, size=1.5)
         light('POINT', (-9, -11, 7), 320, WARM, size=1.5)
         shot(f'v{ver}_1.png', (1.0, -19.5, 6.4), (.9, 0, 3.3), 26)
     elif s == '2':

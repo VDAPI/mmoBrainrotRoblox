@@ -1,5 +1,6 @@
 """Ogrody zamkowe (miasto.ogrody-zamkowe, R22 nr 2): the upper town's formal gardens, vineyard and herb beds.
 
+v3 = v2 corrected (waisted vines, darker bed, patinated stag, short cone tip, stained planters).
 Six models per version, each its own GLB with its own pivot (centre of the footprint at ground level z = 0, front =
 Blender -Y; stone feet go 0.3 below the ground for slopes). 1 unit = 1 stud, Z up, GLB exported Y up.
 Meshes `ozk_<model>_<part>__<RobloxMaterial>`, one colour per mesh, no textures, no lights.
@@ -11,7 +12,7 @@ Meshes `ozk_<model>_<part>__<RobloxMaterial>`, one colour per mesh, no textures,
     winorosl  vine row, module 6   the same in both versions (single stakes, leafy garland, no cross wires)
     rabata    herb bed 5 x 3       the same in both versions (lavender, sage, rosemary, thyme)
 
-    python3 build.py 1|2 [--no-glb]          builds, prints the budget, writes vN_<model>.glb and vN.glb
+    python3 build.py 1|2|3 [--no-glb]          builds, prints the budget, writes vN_<model>.glb and vN.glb
 Scene and renders: scene.py (imports this file).
 """
 import bpy, bmesh, sys, os, math, random
@@ -31,6 +32,8 @@ PAL = {
     'braz': ('Metal', '#5E5138', .5, .55), 'patyna': ('Metal', '#54705F', .72, .25),
     'ziola_ciemne': ('Grass', '#3E4A2C', .97, 0), 'szalwia': ('Grass', '#7E8C70', .94, 0),
     'lawenda': ('SmoothPlastic', '#6E6390', .88, 0),
+    # v3, herb bed: darker, dirtier curb and sage
+    'kamien_ciemny': ('Slate', '#706C65', .93, 0), 'szalwia_ciemna': ('Grass', '#66735A', .95, 0),
 }
 LIMIT = {'krzew_a': (200, 3), 'krzew_b': (200, 3), 'zegar': (500, 5), 'posag': (900, 5), 'winorosl': (350, 4),
          'rabata': (350, 4)}
@@ -38,6 +41,7 @@ LABEL = {'krzew_a': 'Krzew a', 'krzew_b': 'Krzew b', 'zegar': 'Zegar słoneczny'
          'winorosl': 'Winorośl, moduł 6', 'rabata': 'Rabata ziół 5 x 3'}
 rng = random.Random(22)
 GEO = {}
+VER = 1            # set by build(); v3 = v2 with the critic's corrections, v1 and v2 stay reproducible
 
 
 def srgb(h):
@@ -253,6 +257,11 @@ def planter(soil, sides=(0, 1, 2, 3)):
     for k in sides:
         put('kamien', [(-.27, -.88, .66), (0, -.84, .4), (.27, -.88, .66), (0, -.95, .92), (0, -1.03, .66)],
             [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], T(rz=k * pi / 2))
+    if VER == 3:            # rain runs under the lip, lying on the tapered sides
+        half = lambda z: .82 + .16 * (z - .26) / .79 + .022
+        for k, x, w, h in ((0, -.6, .2, .66), (0, .68, .13, .4), (1, .55, .2, .6), (3, -.5, .18, .68))[:4 if not sides else 3]:
+            put(soil, [(x - w / 2, -half(1.04), 1.04), (x + .03, -half(1.04 - h), 1.04 - h), (x + w / 2, -half(1.04), 1.04)],
+                [[0, 1, 2]], T(rz=k * pi / 2))
 
 
 def krzew_a1():
@@ -301,13 +310,15 @@ def krzew_b2():
     """Stepped cone: four clipped tiers, dark undercuts."""
     planter('lisc_ciemny', ())
     z = 1.38
-    path_tube('lisc_ciemny', [(0, 0, 1.2), (0, 0, 4.0)], [.8, .34], 4, cap=False)
+    path_tube('lisc_ciemny', [(0, 0, 1.2), (0, 0, 3.7 if VER == 3 else 4.0)], [.8, .34], 4, cap=False)
     for k, (r, h) in enumerate(((1.12, .8), (.88, .7), (.64, .62))):
         a = pi / 8 * k
         lathe(None, [(r * .5, z), (r, z + .16), (r * .86, z + h * .78), (r * .42, z + h)], 6 if k == 2 else 7, a0=a, top=False,
               wob=.025, m_of=lambda s: ('lisc_ciemny', 'lisc_jasny', 'lisc_jasny')[s])
         z += h + .1
-    lathe(None, [(.18, z), (.4, z + .14), (0, z + .98)], 4, top=False, m_of=lambda s: ('lisc_ciemny', 'lisc_jasny')[s])
+    if VER == 3:            # a blunt clipped cap
+        z -= .1
+    lathe(None, [(.3, z), (.48, z + .14), (0, z + .62)] if VER == 3 else [(.18, z), (.4, z + .14), (0, z + .98)], 5 if VER == 3 else 4, top=False, m_of=lambda s: ('lisc_ciemny', 'lisc_jasny')[s])
 
 
 # ------------------------------------------------------------------------------------------------ sundial
@@ -487,23 +498,30 @@ def posag2():
          ('c', (.92, -.03, 1.95), (.86, -.02, 1.6), .2, .14),                                     # throat ruff
          ('c', (-.95, 0, 1.6), (-1.08, 0, 1.42), .1, .05)]                                        # tail
     # legs: hip / shoulder, knee, hoof
+    q = 1.28 if VER == 3 else 1
     for (x, y, zt, kx, kz, hx, r) in ((.62, -.2, 1.25, .66, .72, .6, .16), (.66, .2, 1.25, .98, .84, .92, .16),
                                       (-.62, -.2, 1.35, -.82, .74, -.7, .22), (-.52, .2, 1.35, -.5, .72, -.36, .22)):
-        L += [('c', (x, y, zt), (kx, y, kz), r, .095), ('c', (kx, y, kz), (hx, y * 1.05, .14), .085, .075),
-              ('c', (hx + .03, y * 1.05, .22), (hx + .06, y * 1.05, .1), .09, .11)]
+        L += [('c', (x, y, zt), (kx, y, kz), r, .095 * q), ('c', (kx, y, kz), (hx, y * 1.05, .14), .085 * q, .075 * q),
+              ('c', (hx + .03, y * 1.05, .22), (hx + .06, y * 1.05, .1), .09 * q, .11 * q)]
     for s in (-1, 1):                                                                             # ears
         L.append(('c', (1.04 + s * .16, -.12, 2.72), (1.04 + s * .42, -.08, 2.8), .085, .03))
-    top = lambda n, c: 'patyna' if n.z > .35 or (n.z < -.6 and c.z > .5) else 'braz'
+    edge = .35
+    if VER == 3:        # verdigris nearly everywhere; bare bronze where rain does not reach: belly, throat, inner legs
+        edge = -.1
+        top = lambda n, c: 'patyna' if n.z + .55 * noise.noise(c * 1.7) > edge else 'braz'
+    else:
+        top = lambda n, c: 'patyna' if n.z > edge or (n.z < -.6 and c.z > .5) else 'braz'
     put_sculpt(sculpt(L, .042, 590, top, 1), M)
     # antlers: a beam sweeping out, back and up, tines on its front
+    w = 1.3 if VER == 3 else 1
     for s in (-1, 1):
         P = [Vector((1.04 + s * .09, -.13, 2.76)), Vector((1.04 + s * .34, .02, 3.04)),
              Vector((1.04 + s * .56, .04, 3.36)), Vector((1.04 + s * .52, -.04, 3.78))]
-        path_tube('braz', P, [.075, .062, .055, 0], 4, M)
+        path_tube('patyna' if VER == 3 else 'braz', P, [r * w for r in (.075, .062, .055, 0)], 4, M)
         for i, t, d in ((0, .55, (s * .1, -.34, .2)), (1, .1, (s * -.02, -.36, .26)), (1, .95, (s * .34, -.1, .26)),
                         (2, .35, (s * -.26, .06, .34))):
             q = P[i].lerp(P[i + 1], t)
-            path_tube('patyna' if i == 2 else 'braz', [q, q + Vector(d)], [.05, 0], 3, M)
+            path_tube('patyna' if (i == 2) != (VER == 3) else 'braz', [q, q + Vector(d)], [.05 * w, 0], 3, M)
     ledge_moss([(-1.45, -.65, .36, .36, .2, .1), (1.4, .8, .36, .4, .2, .1), (-1.1, .45, H, .3, .2, .08)])
 
 
@@ -517,18 +535,28 @@ def winorosl():
         path_tube('tyczki', [(x, .05, -.3), (x + lx, .05 + ly, 3.75 + j(.15))], [.11, .08], 4)
         path_tube('tyczki', [(x + .34, -.12, -.1), (x + .12, -.2, .62), (x + .2 + j(.1), -.02, 1.5)], [.13, .1, .08], 4,
                   cap=False)
+    # full at the stakes, a clear waist half way (v3)
+    # (no two waists alike, the ends of the module always the same)
+    def waist(x):
+        u = math.cos(pi * x)
+        d = 1 if u > 0 or abs(x) > 2 else (.75 if x < 0 else 1.15)
+        return 2.02 + .05 * u, .98 + .18 * u * d, .56 + .1 * u * d
+
+    girth = waist if VER == 3 else (lambda x: (2.02 + .03 * math.cos(pi * x), 1.02 + .05 * math.cos(pi * x), .56 + .05 * math.cos(pi * x)))
     N, S = 12, 5
     v = []
     for i in range(N + 1):
         x = -3 + 6 * i / N
-        u = math.cos(pi * x)                    # +1 at the stakes, -1 half way
         end = i in (0, N)
-        cz, h, w = 2.02 + .03 * u, 1.02 + .05 * u, .56 + .05 * u
+        cz, h, w = girth(x)
         for k in range(S):
             a = tau * k / S - pi / 2 + pi / 5
             q = 1 if end else 1 + j(.17)
             zz = cz + h * q * math.sin(a)
-            if not end:                         # ragged shoots: the crest and the hem run up and down
+            if VER == 3 and not end:            # shoots standing up and hanging down, in no rhythm
+                zz += (0, .14, 0, .17, -.05, -.1, .07, .02, -.06, .2, -.05, .1)[i if k == 2 else (i * 5 + 3) % 12] * \
+                    (1 if k == 2 else .8 if k in (0, 4) else .4) + j(.05)
+            elif not end:                       # ragged shoots: the crest and the hem run up and down
                 zz += (.17 if (i + (k in (0, 4))) % 2 else -.15) * (1 if k in (0, 2, 4) else .3) + j(.05)
             v.append((x + (0 if end else j(.1)), w * q * math.cos(a), zz))
     lo, up = [], []
@@ -549,18 +577,28 @@ def winorosl():
         z = rng.uniform(1.45, 2.85)
         u = math.cos(pi * x)
         w = (.5 + .12 * u) * math.sqrt(max(.25, 1 - ((z - 2.2) / 1.05) ** 2)) + .06
+        if VER == 3:
+            cz, h, w = girth(x)
+            z = cz + (z - 2.15) / .7 * h * .62
+            t = (z - cz) / h                    # on the five-sided section, just off its face
+            w = w * (.95 * (1 - t) / .69 if t > .31 else .95 - .32 * (.31 - t)) + .07
         leaf(x, sd * w, z, sd, rng.uniform(.24, .34), 'lisc')
     for x, sd in ((-2.45, -1), (-1.5, -1), (-.42, -1), (.6, -1), (1.75, -1), (-1.15, 1), (1.1, 1)):
         x += j(.12)
         z = 1.32 + j(.16)
-        M = T(x, sd * (.47 + j(.04)), z)
+        if VER == 3:                            # from the hem, which climbs between the stakes
+            cz, h, w = girth(x)
+            M = T(x, sd * (w - .09 + j(.04)), z + cz - .8 * h - 1.19)
+        else:
+            M = T(x, sd * (.47 + j(.04)), z)
+        blunt = VER == 3
         # a bunch: shoulders, a tapering tail
         v = []
-        for r, zz in ((.13, .2), (.27, .02), (.18, -.32)):
+        for r, zz in ((.13, .2), (.27, .02), (.23, -.26) if blunt else (.18, -.32)):
             for i in range(4):
                 a = tau * i / 4 + .4 + zz
                 v.append((r * math.cos(a) * (1 + j(.12)), r * math.sin(a) * (1 + j(.12)), zz))
-        v.append((0, 0, -.6))
+        v.append((0, 0, -.42 if blunt else -.6))
         f = [[8 + (i + 1) % 4, 8 + i, 12] for i in range(4)]
         for q in (1,):
             f += [[(q + 1) * 4 + i, (q + 1) * 4 + (i + 1) % 4, q * 4 + (i + 1) % 4, q * 4 + i] for i in range(4)]
@@ -583,6 +621,7 @@ def leaf(x, y, z, sd, s, m):
 # ------------------------------------------------------------------------------------------------ herb bed
 def rabata():
     """Herb bed 5 x 3 in a curb of uneven stones: lavender, sage, rosemary, creeping thyme over the soil."""
+    kam, sza = ('kamien_ciemny', 'szalwia_ciemna') if VER == 3 else ('kamien', 'szalwia')
     # the soil under its carpet of thyme runs under the curb: no gap between the stones
     lathe_rect('ziola_ciemne', 2.3, 1.3, -.1, .36)
     X, Y = 2.28, 1.28
@@ -594,12 +633,12 @@ def rabata():
                 h = rng.uniform(.42, .55)
                 c, w = (a + b) / 2, b - a - .035
                 if ax == 'x':
-                    box('kamien', (c, s * Y, h / 2 - .12), (w, .44 + j(.05), h + .24), (0, 0, j(.03)), taper=.9, wob=.025)
+                    box(kam, (c, s * Y, h / 2 - .12), (w, .44 + j(.05), h + .24), (0, 0, j(.03)), taper=.9, wob=.025)
                 else:
-                    box('kamien', (s * X, c, h / 2 - .12), (.44 + j(.05), w, h + .24), (0, 0, j(.03)), taper=.9, wob=.025)
+                    box(kam, (s * X, c, h / 2 - .12), (.44 + j(.05), w, h + .24), (0, 0, j(.03)), taper=.9, wob=.025)
     # lavender along the left: silver cushions under violet spikes
     for x, y in ((-1.62, -.62), (-1.55, .5)):
-        dome('szalwia', (x, y, .32), (.58, .54, .5), 5, j(1))
+        dome(sza, (x, y, .32), (.58, .54, .5), 5, j(1))
         for k in range(5):
             a = tau * k / 5 + j(.2)
             q = .14 if k % 3 == 0 else .36
@@ -613,12 +652,12 @@ def rabata():
               (.7 * q * math.cos(a) * 1.4, .7 * q * math.sin(a), (.95 if k else 1.2) + j(.14)), .19, bulge=True)
     # sage: broad silver leaves in rosettes on the right
     for x, y, r in ((1.35, .5, .56), (1.62, -.55, .46), (.75, -.1, .4)):
-        spike('szalwia', (x, y, .32), (0, 0, r * .95), r * .75, 4)
+        spike(sza, (x, y, .32), (0, 0, r * .95), r * .75, 4)
         for k in range(5):
             a = tau * k / 5 + j(.3)
             u, w = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
             b = Vector((x, y, .33))
-            put('szalwia', [b + u * r * .7 - w * r * .34, b + u * r * 1.2, b + u * r * .7 + w * r * .34,
+            put(sza, [b + u * r * .7 - w * r * .34, b + u * r * 1.2, b + u * r * .7 + w * r * .34,
                             b + u * r * .32 + Vector((0, 0, r * .62))], [[0, 1, 3], [1, 2, 3]])
     # thyme in front of the middle: low dark cushions with small violet heads
     for x, y, r in ((-.6, -.62, .46), (.35, -.72, .5)):
@@ -649,6 +688,7 @@ def spike(m, p, d, r, segs=3, bulge=False):
 
 MODELS = {1: dict(krzew_a=krzew_a1, krzew_b=krzew_b1, zegar=zegar1, posag=posag1, winorosl=winorosl, rabata=rabata),
           2: dict(krzew_a=krzew_a2, krzew_b=krzew_b2, zegar=zegar2, posag=posag2, winorosl=winorosl, rabata=rabata)}
+MODELS[3] = MODELS[2]
 
 
 # ------------------------------------------------------------------------------------------------ objects
@@ -671,10 +711,12 @@ def material(p):
 
 def build(ver):
     """{model: (parent, [meshes], stats)}"""
+    global VER
+    VER = ver
     out = {}
     for name, fn in MODELS[ver].items():
         GEO.clear()
-        rng.seed(name + ('' if name in ('winorosl', 'rabata') else str(ver)))
+        rng.seed(name + ('' if name in ('winorosl', 'rabata') else str(min(ver, 2))))     # v3: the same dice as v2
         fn()
         par = bpy.data.objects.new('ozk_' + name, None)
         bpy.context.scene.collection.objects.link(par)
