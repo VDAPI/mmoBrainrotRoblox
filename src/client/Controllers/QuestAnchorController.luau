@@ -14,6 +14,8 @@
 -- S106: lamp, smoke, wreath, cage, ward and spill (the Duskwood side arcs; at the anchor's prop when it has one).
 -- S108: cairnOffering, ribbons, snare, sledgeRunner, dugHorn, toppled, runeRubbing, runeCarving, iceChipped, tuskPost,
 -- juniper and eggShards (the Frost Peaks side arcs; drawn in the anchor's frame, local -Z towards its thing).
+-- 2026-12-23: what stands there BEFORE the use, where the world itself has nothing to show (the frosted wolf of
+-- firstHunt, the stallion, snares, traces to read): Logic/QuestThings says when, client/Util/QuestThings builds it.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -28,6 +30,8 @@ local DuskwoodQuest = require(ReplicatedStorage.Shared.Logic.DuskwoodGen.Quest)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local QuestThings = require(ReplicatedStorage.Shared.Logic.QuestThings)
+local QuestThingsBuild = require(script.Parent.Parent.Util.QuestThings)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Rite = require(ReplicatedStorage.Shared.Logic.FrostpeakGen.Rite)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
@@ -55,6 +59,8 @@ type Anchor = {
 	marker: BillboardGui,
 	fx: Model?,
 	fxKind: string?,
+	thing: Model?, -- what stands there before the use (Logic/QuestThings)
+	thingKind: string?,
 }
 
 local anchors: { [string]: Anchor } = {}
@@ -436,7 +442,12 @@ local BUILDERS: { [string]: (model: Model, base: CFrame, anchorId: string) -> ()
 	end,
 	-- S102: rime crust and a frosted crest on the tower ruins (story quest frostRuins): thin ice slabs around the
 	-- anchor, an upright crest plate with a white snowflake and a dark thorn across it, a faint cold light
-	frost = function(model, base)
+	frost = function(model, base, anchorId)
+		if anchorId == "frost_carcass" then
+			-- the wolf of firstHunt lies there: the sign is drawn in the rime before it
+			QuestThingsBuild.rimeSign(model, base)
+			return
+		end
 		for i = 1, 6 do
 			local a = i / 6 * math.pi * 2 + 0.4
 			local d = 0.8 + (i % 3) * 0.6
@@ -1475,6 +1486,30 @@ local function setFx(anchor: Anchor, kind: string?)
 	anchor.fx = model
 end
 
+local function setThing(anchor: Anchor, kind: string?)
+	if anchor.thingKind == kind then
+		return
+	end
+	if anchor.thing then
+		anchor.thing:Destroy()
+		anchor.thing = nil
+	end
+	anchor.thingKind = kind
+	if not kind then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = `QuestThing_{anchor.id}`
+	QuestThingsBuild.build(kind, model, groundUnder(anchor))
+	model.Parent = folder()
+	anchor.thing = model
+end
+
+local function clear(anchor: Anchor)
+	setFx(anchor, nil)
+	setThing(anchor, nil)
+end
+
 -- Prompts --------------------------------------------------------------------------------------------------------
 
 local function refresh()
@@ -1496,6 +1531,7 @@ local function refresh()
 		end
 		local kind = done[id]
 		setFx(anchor, if kind == "rite" then riteKind(quests) else kind)
+		setThing(anchor, QuestThings.kindAt(quests, id, target, kind))
 	end
 end
 
@@ -1511,9 +1547,7 @@ local function register(instance: Instance)
 	if existing then
 		existing.prompt:Destroy()
 		existing.marker:Destroy()
-		if existing.fx then
-			existing.fx:Destroy()
-		end
+		clear(existing)
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "VaelthornQuestUse"
@@ -1574,9 +1608,7 @@ local function register(instance: Instance)
 	instance.AncestryChanged:Connect(function(_, parent)
 		local current = anchors[id]
 		if parent == nil and current and current.part == instance then
-			if current.fx then
-				current.fx:Destroy()
-			end
+			clear(current)
 			anchors[id] = nil
 		end
 	end)
