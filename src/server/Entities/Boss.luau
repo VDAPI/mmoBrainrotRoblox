@@ -911,7 +911,8 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 				startLinger(self, attack, area) -- lochy-R01
 			end
 		end
-		if attack.leap and areas[1] then
+		-- bossy.walka: a shield raised in the leap keeps him at the centre (holdStill puts him there only once)
+		if attack.leap and areas[1] and #self.shielded == 0 then
 			local root = monster.root :: BasePart
 			local humanoid = monster.humanoid :: Humanoid
 			monster.model:PivotTo(
