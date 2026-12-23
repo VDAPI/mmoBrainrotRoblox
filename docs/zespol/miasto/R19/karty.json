@@ -1,0 +1,19 @@
+{
+ "id": "miasto-R19",
+ "tytul": "Miasto R19: Brama Wodna i zejścia z tarasów",
+ "obszar": "miasto",
+ "data": "2026-12-23",
+ "opis": "Miejsce, gdzie rzeka przechodzi pod murem, oraz schody i rampy między tarasami.",
+ "karty": [
+  {"id": "miasto.brama-wodna", "tytul": "Brama Wodna nad rzeką", "wersja": "v3",
+   "opis": "Trzy łuki z kratami w murze nad rzeką, latarnie na filarach w wodzie, a nad środkowym łukiem strażnica z kołowrotem do podnoszenia krat.",
+   "zmiana": "Dziś rzeka przechodzi pod prostym murem ze starego generatora. Po krytyku: ciemniejsza dachówka, bursztynowe okna, zacieki spod wsporników i krokwie pod daszkiem.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R19/brama-wodna/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: mur miasta w miejscu, gdzie przepływa pod nim rzeka."},
+  {"id": "miasto.zejscia", "tytul": "Schody Lecznicze i rampy", "wersja": "v3",
+   "opis": "Kamienne schody z żywopłotem i lawendą w korytach, brukowana Rampa Królewska z tralkami, a na słupach kosze z ogniem.",
+   "zmiana": "Dziś schody i rampy to proste bryły ze starego generatora. Po krytyku: połączone najlepsze części dwóch wersji, cieplejszy ogień i rzadsze słupy na rampie.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R19/zejscia/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: schody przy lecznicy, Rampa Królewska i Rampa Zachodnia."}
+ ]
+}
