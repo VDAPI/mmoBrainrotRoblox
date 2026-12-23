@@ -34,6 +34,8 @@ local Workspace = game:GetService("Workspace")
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local AreaPicker = require(script.Parent.Parent.UI.Screens.AreaPicker)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local CaveModelData = require(ReplicatedStorage.Shared.Logic.CaveModels)
+local CaveModels = require(ReplicatedStorage.Shared.Util.CaveModels)
 local Config = require(ReplicatedStorage.Shared.Config)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -117,7 +119,8 @@ end
 
 -- Lighting, Atmosphere and colour grading properties of a map right now (day/night blend when it has one).
 local function environment(map: Maps.MapDef): ({ [string]: any }, { [string]: any }, { [string]: any })
-	local day = map.lighting
+	-- jaskinie-R01: a cave with its Blender models has their light
+	local day = if CaveModels.on(map.id) then CaveModelData.lighting(map.id, map.lighting) else map.lighting
 	local look = MapLooks.of(map.id)
 	-- W01: a fixed hour replaces the cycle (the day preset, lit at that hour)
 	local night = if map.dayNight and look.clock == nil then map.nightLighting else nil
@@ -233,7 +236,14 @@ end
 
 -- The map's terrain colours (Data/MapLooks `terrainColors` over TERRAIN_COLORS), e.g. the city's grass-green lawns.
 local function applyTerrainColors(mapId: string)
-	for name, color in MapLooks.terrainColorsOf(mapId) do
+	local colors = MapLooks.terrainColorsOf(mapId)
+	local cave = if CaveModels.on(mapId) then CaveModelData.get(mapId) else nil
+	if cave then
+		for name, color in cave.terrainColors do
+			colors[name] = color
+		end
+	end
+	for name, color in colors do
 		pcall(function()
 			Workspace.Terrain:SetMaterialColor((Enum.Material :: any)[name], Color3.fromHex(color))
 		end)

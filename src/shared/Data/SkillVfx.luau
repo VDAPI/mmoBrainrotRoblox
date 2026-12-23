@@ -10,7 +10,8 @@
 --   trigger (S77, traps only): pieces when a trap springs instead of the default shockwave + burst
 --   allies (S74): pieces played on every ally of the event's `al` list, in allyColor (default: color)
 --   object (S74): "banner" = the skill leaves a server object the client draws (Vfx/Library.banner)
---   shake: camera shake strength (0..1) for players near the impact (setting "Camera shake"), hitstop: melee freeze
+--   shake: camera shake strength (0..1) for players near the impact (setting "Hit feel"), at least the weight's
+--     (Data/SkillJuice, which also stops and leans the struck body)
 --   sound (S111): Data/Sfx key ("skill.<id>" or a "skill.default.*" key) or "" (= "skill.<id>" when playable, else
 --     the default of the skill's kind, Logic/SfxRules.skillKey)
 --   S80: everyWave = impact pieces every wave plays (default: shockwave, whirl, cracks, pillar; the first wave plays
@@ -24,7 +25,7 @@
 --     shape; trail: sparks, dust, smoke, cracks, sparkle; tests/SkillLooks); tex = { [piece] = Data/VfxTextures key }
 --     (slash, whirl, impactFlash, sparks, groundDecal, smokePuff, magicCircle, rune, ringWave, aura, beam, dash, tether,
 --     skyBolt: a straight textured ray instead of lightning); flash = impactFlash size; pillar = { radius, height };
---     coreDelay = seconds the core, the hitstop and the sound wait after the event (Charge: the server deals the
+--     coreDelay = seconds the core, the body's answer, the shake and the sound wait after the event (Charge: the server deals the
 --     damage 0.15 s after it); landsAfter = circleTarget whose blow lands the event's `d` later (Hammer of Heaven: only
 --     magicCircle / rune show at once); markRadius = the size of groundDecal / cracks instead of the event's radius (a
 --     mark at the pole or the shield, not over the whole area); new pieces shieldArc (a half ring of shields on the radius) and wings (wings of
@@ -40,55 +41,14 @@
 --     .trigger / .wave and skill.falcon.strike (Data/Sfx) play when they have an id. leadStrike = the main sound and
 --     the shake (`shake`) play with the first strike of the cast, later strikes shake 0.3 (Wrath of Elements).
 
-export type Entry = {
-	color: string,
-	sound: string,
-	trail: boolean?,
-	glow: { hand: "r" | "l" | "both" | "weapon", dur: number }?,
-	projectile: ("orb" | "arrow" | "shard" | "bolt" | "rock" | "die")?,
-	impact: { string },
-	land: { string }?,
-	slash: { from: number, to: number, tilt: number?, radius: number? }?, -- the `slash` piece; sg Warrior swings too
-	telegraph: ("circle" | "cone" | "line")?,
-	shake: number?,
-	hitstop: number?,
-	size: number?,
-	allies: { string }?,
-	allyColor: string?,
-	object: "banner"?,
-	trigger: { string }?, -- S77: pieces of a trap's trapTrigger event (default: shockwave + burst)
-	everyWave: { string }?, -- S80: pieces of every wave (subset of impact)
-	waves: boolean?, -- S80: circleTarget, one impact event per wave
-	chargeSize: number?, -- S80: projectile size per Arcane Charge spent
-	decal: string?, -- S112: Data/VfxTextures key of groundDecal (kind decal)
-	circle: string?, -- S112: Data/VfxTextures key of magicCircle / rune (kind beam)
-	sparks: string?, -- S112: Data/VfxTextures key of sparks (kind particle)
-	tex: { [string]: string }?, -- S114: piece -> Data/VfxTextures key
-	flash: number?, -- S114: impactFlash size (default 3 x size)
-	pillar: { radius: number, height: number }?, -- S114: the light pillar's size (default 1.5 / 14 x size)
-	coreDelay: number?, -- S114: core pieces, hitstop and sound wait this long after the event
-	landsAfter: boolean?, -- S114: circleTarget, the blow (all but magicCircle / rune, the shake and the sound) waits `d`
-	markRadius: number?, -- S114: groundDecal / cracks size (a local mark) instead of the event's radius
-	launch: ("l" | "r" | "both" | "weapon")?, -- S115: where a projectile leaves (default the glow's hand, else the tip)
-	strike: { string }?, -- S115: pieces of every storm strike (lightningBurst / meteorImpact)
-	leadStrike: boolean?, -- S115: the main sound and the shake wait the first strike instead of the event
-	toss: { from: number, to: number }?, -- S115: snares leave the hand between these seconds, land at the hit
-	rim: boolean?, -- S115: arrowRain lands on the rim of the circle (The Drive)
-	-- lm: W30 (Hunter and Mage, Data/LmVfxPieces, Vfx/LmHunterMage): pieces of the gathering (castFx, from the cast's
-	-- start until the release) and of the release (releaseFx, where the shot leaves), a projectile's own flight
-	-- (flight) and the options of each lm piece (lmOpts[piece])
-	castFx: { string }?,
-	releaseFx: { string }?,
-	flight: string?,
-	lmOpts: { [string]: { [string]: any } }?,
-	-- owner 2026-12-08 (skill signatures, Data/SgVfxPieces, Vfx/SgKit): the skill's own sg pieces draw its gathering
-	-- and its blow, so the shared juice (Vfx/Juice) keeps only its light there; the camera kick and the sound stay
-	sg: boolean?,
-	-- owner 2026-12-08: the skill's own pieces (impact phase) of an extra event `v` of the skill (falconStrike,
-	-- falconDive, detonate, finale, shatter, angelSave, furyConsume) instead of the shared Library stack of that event;
-	-- its sound, shake and punch stay (VfxController.onExtra)
-	extras: { [string]: { string } }?,
-}
+-- 2026-12-23 (stage 2 of the skill animations): a reworked skill has its look in a file of its own,
+-- Data/SkillFx/<id> (entry + the specs of its pieces) with the pieces in client/Vfx/SkillFx/<id>; its entry there replaces
+-- the one below (docs/zespol/animacje/BRIEF-EFEKTY.md). The type of an entry: Data/SkillFxTypes.
+
+local SkillFxIndex = require("./SkillFxIndex")
+local SkillFxTypes = require("./SkillFxTypes")
+
+export type Entry = SkillFxTypes.Entry
 
 local function e(def: Entry): Entry
 	return def
@@ -119,7 +79,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwMightyStrikeCore", "sgwMightyStrikeArc", "sgwMightyStrikeShower" },
 		slash = { from = 70, to = -70, tilt = 55, radius = 7 },
 		shake = 0.25,
-		hitstop = 0.07,
 	}),
 	battleCry = e({
 		color = "#FF6A3A",
@@ -137,7 +96,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwChargeRush", "sgwChargeImpact", "sgwChargeDust" },
 		coreDelay = 0.15,
 		shake = 0.35,
-		hitstop = 0.06,
 	}),
 	bladeWhirl = e({
 		color = "class",
@@ -149,17 +107,6 @@ local SkillVfx: { [string]: Entry } = {
 		castFx = { "sgwBladeWhirlCast" },
 		impact = { "sgwBladeWhirlCore", "sgwBladeWhirlTornado", "sgwBladeWhirlDust" },
 		everyWave = { "sgwBladeWhirlTornado", "sgwBladeWhirlDust" },
-		hitstop = 0.04,
-	}),
-	cleave = e({
-		color = "class",
-		sound = "",
-		trail = true,
-		sg = true,
-		castFx = { "sgwCleaveCast" },
-		impact = { "sgwCleaveCore", "sgwCleaveFan", "sgwCleaveDust" },
-		telegraph = "cone",
-		hitstop = 0.06,
 	}),
 	taunt = e({
 		color = "#E2483A",
@@ -178,7 +125,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwEarthquakeCore", "sgwEarthquakeRoll", "sgwEarthquakeSettle" },
 		telegraph = "circle",
 		shake = 0.6,
-		hitstop = 0.08,
 	}),
 	bloodlust = e({
 		color = "#C21F2A",
@@ -195,7 +141,6 @@ local SkillVfx: { [string]: Entry } = {
 		castFx = { "sgwCrushingBlowCast" },
 		impact = { "sgwCrushingBlowCore", "sgwCrushingBlowImpact", "sgwCrushingBlowDust" },
 		shake = 0.5,
-		hitstop = 0.08,
 	}),
 	lastBastion = e({
 		color = "#E8C25A",
@@ -215,7 +160,6 @@ local SkillVfx: { [string]: Entry } = {
 		everyWave = { "sgwTitansWrathCore", "sgwTitansWrathWave" },
 		telegraph = "circle",
 		shake = 0.7,
-		hitstop = 0.06,
 	}),
 	-- Warrior tree A: the Champion's Duel (a red-orange fury, never a dark red)
 	duel = e({
@@ -253,7 +197,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwRendCore", "sgwRendTear", "sgwRendMist" },
 		slash = { from = 70, to = -70, tilt = 80, radius = 7 },
 		shake = 0.3,
-		hitstop = 0.08,
 		extras = { furyConsume = { "sgwFuryDraw" } }, -- the Fury spent: crimson energy drawn into the blow
 	}),
 	carnage = e({
@@ -293,7 +236,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwShieldSweepCore", "sgwShieldSweepArc", "sgwShieldSweepDust" },
 		telegraph = "cone",
 		shake = 0.2,
-		hitstop = 0.05,
 	}),
 	shieldBash = e({
 		color = "#E8C25A",
@@ -302,7 +244,6 @@ local SkillVfx: { [string]: Entry } = {
 		castFx = { "sgwShieldBashCast" },
 		impact = { "sgwShieldBashCore", "sgwShieldBashBurst", "sgwShieldBashStun" },
 		shake = 0.3,
-		hitstop = 0.08,
 	}),
 	vindicate = e({
 		color = "#E8C25A",
@@ -312,7 +253,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwVindicateCore", "sgwVindicateColumn", "sgwVindicateMotes" },
 		slash = { from = 70, to = -70, tilt = 55, radius = 7 },
 		shake = 0.35,
-		hitstop = 0.08,
 	}),
 	brutalStrike = e({
 		color = "class",
@@ -322,7 +262,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwBrutalStrikeCore", "sgwBrutalStrikeShock", "sgwBrutalStrikeDebris" },
 		slash = { from = 80, to = -60, tilt = 70, radius = 8 },
 		shake = 0.3,
-		hitstop = 0.08,
 	}),
 	sunder = e({
 		color = "#8E6B4A",
@@ -332,7 +271,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwSunderCore", "sgwSunderShatter", "sgwSunderFissure" },
 		slash = { from = 40, to = -80, tilt = 30, radius = 7 },
 		shake = 0.3,
-		hitstop = 0.07,
 	}),
 	warStomp = e({
 		color = "#C08A4A",
@@ -342,7 +280,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwWarStompCore", "sgwWarStompStar", "sgwWarStompEmbers" },
 		telegraph = "circle",
 		shake = 0.5,
-		hitstop = 0.06,
 	}),
 	execute = e({
 		color = "#8E1B1B",
@@ -352,7 +289,6 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgwExecuteCore", "sgwExecuteSlash", "sgwExecuteSmoke" },
 		slash = { from = 90, to = -90, tilt = 85, radius = 8 },
 		shake = 0.45,
-		hitstop = 0.08,
 		extras = { furyConsume = { "sgwFuryDraw" } }, -- the Fury spent: crimson energy drawn into the blow
 	}),
 	-- Hunter (S115): the class colour, forest green and brown; arrows with a thin bright streak (trailStreak), sparks,
@@ -639,20 +575,6 @@ local SkillVfx: { [string]: Entry } = {
 		sound = "",
 		impact = { "sgmArcaneCore", "sgmBlink", "sgmMotes" },
 		castFx = { "sgmBlinkCast" },
-		sg = true,
-	}),
-	fireball = e({
-		color = "element",
-		sound = "",
-		projectile = "orb",
-		launch = "both",
-		impact = { "sgmHeatFlash", "sgmFireballBlast", "sgmCinders" },
-		landsAfter = true, -- the orb flies the event's `d` (Offense.circleTarget, CIRCLE_PROJECTILE_SPEED)
-		telegraph = "circle",
-		shake = 0.35,
-		size = 1.4,
-		castFx = { "sgmFireballCast" },
-		releaseFx = { "sgmFireballShot" },
 		sg = true,
 	}),
 	-- drzewka 2.0: Elemental Burst, a small Fireball-like blast in the weapon's element
@@ -1012,7 +934,6 @@ local SkillVfx: { [string]: Entry } = {
 		trail = true,
 		castFx = { "sgcHolyStrikeCast" },
 		impact = { "sgcFlare", "sgcHolyStrike", "sgcEmbers" },
-		hitstop = 0.06,
 		size = 0.5,
 		sg = true,
 	}),
@@ -1087,7 +1008,7 @@ local SkillVfx: { [string]: Entry } = {
 		impact = { "sgcFlare", "sgcJudgement", "sgcEmbers" },
 		land = { "dust" },
 		shake = 0.5,
-		hitstop = 0.08,
+		coreDelay = 0.13, -- the sword is still falling (sgcJudgement `fall`), the mace strikes the floor with it
 		size = 0.6,
 		sg = true,
 	}),
@@ -1166,7 +1087,6 @@ local SkillVfx: { [string]: Entry } = {
 		land = { "dust" },
 		telegraph = "circle",
 		shake = 0.6,
-		hitstop = 0.08,
 		size = 0.9,
 		sg = true,
 	}),
@@ -1239,5 +1159,9 @@ local SkillVfx: { [string]: Entry } = {
 		sg = true,
 	}),
 }
+
+for id, fx in SkillFxIndex do
+	SkillVfx[id] = fx.entry
+end
 
 return table.freeze(SkillVfx)

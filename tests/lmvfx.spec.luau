@@ -54,7 +54,7 @@ local function usesOf(entry: SkillVfx.Entry): { { name: string, phase: string } 
 			table.insert(out, { name = name, phase = "release" })
 		end
 	end
-	if entry.flight then
+	if entry.flight and isLm(entry.flight) then
 		table.insert(out, { name = entry.flight, phase = "flight" })
 	end
 	return out

@@ -76,6 +76,26 @@ function CameraShake.offset(kicks: { Kick }, now: number): (number, number, numb
 	return math.clamp(x, -cap, cap), math.clamp(y, -cap, cap), math.clamp(z, -cap, cap)
 end
 
+-- 2026-12-23 (the zoom of our own signature blow): the degrees the camera closes in at most for a weight's `degrees`
+-- with the "Hit feel" option `setting` (0 = none; over 1 no further than Config.Vfx.shake.zoomMax).
+function CameraShake.zoomSize(degrees: number, setting: any): number
+	return math.clamp(degrees * HitFeel.feel(setting), 0, Config.Vfx.shake.zoomMax)
+end
+
+-- How much of a zoom shows `t` seconds after its start (0..1): in fast, back slowly; nil once it is over.
+function CameraShake.zoomEnvelope(t: number): number?
+	local cfg = Config.Vfx.shake
+	if t < cfg.zoomIn then
+		return math.clamp(t / cfg.zoomIn, 0, 1)
+	end
+	local u = (t - cfg.zoomIn) / cfg.zoomOut
+	if u >= 1 then
+		return nil
+	end
+	local left = 1 - u
+	return left * left * (3 - 2 * left)
+end
+
 -- Drops the kicks that ended by `now` (in place); returns how many are left.
 function CameraShake.prune(kicks: { Kick }, now: number): number
 	for i = #kicks, 1, -1 do

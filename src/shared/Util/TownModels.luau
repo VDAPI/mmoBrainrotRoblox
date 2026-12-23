@@ -522,6 +522,9 @@ end
 TownModels.pos = pos
 -- 2026-12-17 (World/WorldModelWriter): the invisible collision pieces of a model's `collide` list in `frame`
 TownModels.collide = collision
+-- 2026-12-23 (Util/CaveModels): the light holders of `geo.lights` in `frame`; a mesh's name without the import's additions
+TownModels.lights = lights
+TownModels.meshName = meshName
 function TownModels.paint(colors: { [string]: string }, model: Model)
 	paint({ hide = {}, colors = colors, transparent = {} }, model)
 end

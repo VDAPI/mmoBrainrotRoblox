@@ -56,6 +56,57 @@ function SfxRules.attackKeys(
 	return keys
 end
 
+-- 2026-12-23 (docs/zespol/animacje/E00 P5): how a skill uses the weapon in hand: "strike" (a Warrior's damaging blow: a
+-- swing before it, the weapon's hit on what it strikes), "shot" (a Hunter's arrow or bolt: a draw, a release, a hit),
+-- nil for spells, shouts, stances, traps and the falcon.
+export type WeaponUser = { id: string, class: string, type: SkillTypes.SkillType, values: { [string]: any } }
+local STRIKES: { [string]: boolean } = { target = true, cone = true, circleSelf = true, charge = true }
+local SHOTS: { [string]: boolean } = { projectile = true, line = true, cone = true, circleTarget = true }
+function SfxRules.weaponUse(skill: WeaponUser): ("strike" | "shot")?
+	if skill.class == "Warrior" and STRIKES[skill.type] and skill.values.dmg ~= nil then
+		return "strike"
+	elseif skill.class == "Hunter" and SHOTS[skill.type] then
+		return "shot"
+	end
+	return nil
+end
+
+-- The weapon key of `slot` a skill plays with `weaponType` in hand (Sfx.SKILL_GROUP over the weapon's own group).
+function SfxRules.skillWeaponKey(
+	skill: WeaponUser,
+	weaponType: string?,
+	slot: string,
+	playable: (string) -> boolean
+): string?
+	if SfxRules.weaponUse(skill) == nil then
+		return nil
+	end
+	local group = Sfx.SKILL_GROUP[skill.id]
+	if group then
+		local key = `weapon.{group}.{slot}`
+		return if playable(key) then key else nil
+	end
+	return SfxRules.weaponKey(weaponType, slot, playable)
+end
+
+-- `key`, or its crossbow take `<key>.crossbow` when a crossbow is in hand and it can play.
+function SfxRules.heldKey(key: string, weaponType: string?, playable: (string) -> boolean): string
+	local crossbow = key .. ".crossbow"
+	local held = weaponType ~= nil and Sfx.WEAPON_GROUP[weaponType] == "crossbow"
+	return if held and playable(crossbow) then crossbow else key
+end
+
+-- When the voice of a long focus of `castTime` s sounds: at 0, then every `every` s, never in the last `rest` s.
+function SfxRules.focusTimes(castTime: number?, every: number, rest: number): { number }
+	local times = { 0 }
+	local at = every
+	while castTime and every > 0 and at <= castTime - rest + 1e-6 do
+		table.insert(times, at)
+		at += every
+	end
+	return times
+end
+
 -- Material of a monster hit: the look's hitSound, else the family's, else "flesh".
 function SfxRules.material(familyId: string?, hitSound: string?): string
 	if hitSound and table.find(Sfx.MATERIALS, hitSound) then
@@ -194,6 +245,17 @@ end
 function SfxRules.pitch(def: Sfx.Def, u: number): number
 	local low, high = def.pitch[1], def.pitch[2]
 	return low + (high - low) * math.clamp(u, 0, 1)
+end
+
+-- PlaybackSpeed of the `n`-th play (1, 2, ...) of a key with `turns` (in turn), nil for the others.
+function SfxRules.turn(def: Sfx.Def, n: number): number?
+	local turns = def.turns
+	return if turns and #turns > 0 then turns[(n - 1) % #turns + 1] else nil
+end
+
+-- Priority of a play: by who caused it, a `low` key (a blow's tail) under everything.
+function SfxRules.priorityOf(def: Sfx.Def, who: Who): number
+	return if def.low then 0 else SfxRules.PRIORITY[who] or 1
 end
 
 -- Variant index 1..#ids for u in [0, 1), nil when there are no ids.

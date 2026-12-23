@@ -31,6 +31,7 @@ local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
+local CameraShake = require(script.Parent.Parent.Vfx.CameraShake)
 
 local log = Log.new("FilmController")
 
@@ -192,6 +193,7 @@ local function hideInterface()
 	end
 	mouseBefore = UserInputService.MouseIconEnabled
 	UserInputService.MouseIconEnabled = false
+	CameraShake.EndZoom() -- never remember a FieldOfView closed in by a signature blow
 	local camera = Workspace.CurrentCamera
 	fovBefore = if camera then camera.FieldOfView else nil
 	local music = SettingsController.MusicGroup()

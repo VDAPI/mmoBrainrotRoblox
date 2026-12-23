@@ -78,6 +78,7 @@ WindowFrame.FIXED = table.freeze({
 	dev = true,
 	pet = true,
 	wardrobe = true,
+	look = true, -- as large as the wardrobe (Logic/LookLayout.GAME)
 }) :: { [string]: boolean }
 
 -- The extra scale of a WARDROBE-sized window on PC, over the UI scale `k` of a `w` x `h` screen (real pixels): at the
@@ -86,8 +87,8 @@ WindowFrame.FIXED = table.freeze({
 WindowFrame.ZOOM_H = 0.85
 WindowFrame.ZOOM_W = 0.92
 
-function WindowFrame.zoom(w: number, h: number, k: number): number
-	local size = WindowFrame.WARDROBE
+function WindowFrame.zoom(w: number, h: number, k: number, window: Size?): number
+	local size: Size = window or WindowFrame.WARDROBE
 	local fit = math.min(1, WindowFrame.ZOOM_H * h / size.h, WindowFrame.ZOOM_W * w / size.w)
 	return math.clamp(fit, k, math.max(1, k)) / k
 end

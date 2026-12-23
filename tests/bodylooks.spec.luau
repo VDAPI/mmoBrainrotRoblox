@@ -434,11 +434,27 @@ describe("Body editor (owner 2026-12-07; 2026-12-08: seven sliders, finer and wi
 		expect(`{half.bodyType} {half.slender}`).toBe("0.5 1")
 	end)
 
-	it("names a notch's share of the scale (the editor's label)", function()
-		expect(CharacterLook.notchPercent(2, 5)).toBe(5) -- width: 1% a notch
-		expect(CharacterLook.notchPercent(2, -20)).toBe(-20)
-		expect(CharacterLook.notchPercent(6, 10)).toBe(50) -- body type: half of Roblox's
-		expect(CharacterLook.notchPercent(1, 0)).toBe(0)
+	it("moves the body with three sliders: the build is the width and the depth together", function()
+		expect(CharacterLook.bodySlider(CharacterLook.BODY_DEFAULT, "height")).toBe(0)
+		expect(CharacterLook.withBodySlider(CharacterLook.BODY_DEFAULT, "height", 7)).toBe("7,0,0,0,0,0,0")
+		expect(CharacterLook.withBodySlider("3,0,0,0,0,0,0", "head", -4)).toBe("3,0,0,-4,0,0,0")
+		expect(CharacterLook.withBodySlider("3,0,0,-4,0,0,0", "build", 9)).toBe("3,9,9,-4,0,0,0")
+		expect(CharacterLook.bodySlider("3,9,9,-4,0,0,0", "build")).toBe(9)
+		-- a silhouette keeps what no slider shows until the build is moved
+		local slim = CharacterLook.bodyCode({ 3, -10, -8, 0, -8, 6, 12 })
+		expect(CharacterLook.withBodySlider(slim, "height", 5)).toBe("5,-10,-8,0,-8,6,12")
+		expect(CharacterLook.withBodySlider(slim, "build", 2)).toBe("3,2,2,0,0,0,0")
+		-- its build shows as the middle of the width and the depth it really has
+		local scales = CharacterLook.bodyScales(slim)
+		local middle = ((scales.width + scales.depth) / 2 - 1) * steps / 0.2
+		expect(math.abs(CharacterLook.bodySlider(slim, "build") - middle) <= 0.5).toBe(true)
+		for _, key in CharacterLook.BODY_SLIDERS do
+			for _, notch in { -steps, -3, 0, 11, steps } do
+				local body = CharacterLook.withBodySlider(slim, key, notch)
+				expect(`{key} {notch} {CharacterLook.bodySlider(body, key)}`).toBe(`{key} {notch} {notch}`)
+				expect(CharacterLook.bodyValid(body)).toBe(true)
+			end
+		end
 	end)
 
 	it("folds an old build into the notches with the same scales", function()
@@ -493,10 +509,10 @@ describe("Body editor (owner 2026-12-07; 2026-12-08: seven sliders, finer and wi
 				)
 			end
 		end
-		for _, slider in BodyLooks.sliders do
+		for _, key in CharacterLook.BODY_SLIDERS do
 			for _, lang in { "pl", "en" } do
-				expect(`{lang} {slider.key} {type((Localization :: any)[lang][`look.row.body.{slider.key}`])}`).toBe(
-					`{lang} {slider.key} string`
+				expect(`{lang} {key} {type((Localization :: any)[lang][`look.row.body.{key}`])}`).toBe(
+					`{lang} {key} string`
 				)
 			end
 		end

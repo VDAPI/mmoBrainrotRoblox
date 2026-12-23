@@ -44,6 +44,7 @@ export type Input = {
 	action: ActionRun?,
 	hitAt: number?,
 	hitSide: string?,
+	hitPower: number?, -- 2026-12-23: the reaction's strength (the hit recipe's and the skill's lean; nil = 1)
 	look: Vec?,
 	snap: boolean?,
 	-- the server's gait intent (walk / trot / run) and Effects (Logic/EffectStack text at server time `serverNow`);
@@ -1308,7 +1309,7 @@ function QuadMotion.step(inst: Instance, input: Input): QuadPose.Posed
 			local e = if t < 0.05
 				then MotionTimeline.ease("out", t / 0.05)
 				else 1 - MotionTimeline.ease("inout", (t - 0.05) / 0.35)
-			e *= 1 - 0.6 * actionW
+			e *= (1 - 0.6 * actionW) * (input.hitPower or 1)
 			local f = style.flinch[input.hitSide]
 			if f then
 				addAll(controls, f, e)

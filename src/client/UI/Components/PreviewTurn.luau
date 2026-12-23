@@ -27,6 +27,7 @@ export type Props = {
 	Parent: GuiObject?,
 	Scrolling: boolean?, -- true: the preview sits in a scrolling list
 	Surface: Theme.SurfaceName?, -- the buttons' background
+	Pinch: boolean?, -- two fingers bring the camera nearer or further, as the wheel does
 	Buttons: boolean?, -- false: no ◀ ▶ (a tile too small for them; it still turns by a drag)
 	-- while it returns a function, the player's hand turns the model by it (radians round the up axis) and the camera
 	-- keeps its starting side: a pet in front of its owner (Anim/PetActor.closeUp)
@@ -96,6 +97,21 @@ local function PreviewTurn(scope: Scope, props: Props): Turn
 			end
 		end)
 	)
+	if props.Pinch then
+		local zoom = state.zoomGoal
+		table.insert(
+			scope,
+			area.TouchPinch:Connect(
+				function(_touches: { Vector2 }, spread: number, _speed: number, phase: Enum.UserInputState)
+					if phase == Enum.UserInputState.Begin then
+						zoom = state.zoomGoal
+					end
+					dragging = nil -- the first finger no longer turns the model
+					state.zoomGoal = math.clamp(zoom / math.max(spread, 0.05), limits.zoomMin, limits.zoomMax)
+				end
+			)
+		)
+	end
 	table.insert(
 		scope,
 		UserInputService.InputChanged:Connect(function(input: InputObject)

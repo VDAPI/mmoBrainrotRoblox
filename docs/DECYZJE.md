@@ -8509,6 +8509,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
 - Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
 - Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.
+- 2026-12-23 siła uderzenia (E00 P1–P4): cztery wagi ciosu w `Data/SkillJuice` są jedynym źródłem hitstopu, odchylenia, wstrząsu i zbliżenia kamery;
+  zatrzymuje się każdy trafiony cel najwyżej raz na 0,25 s, boss i zapowiedziany atak nigdy. Błysk ciosu ma kolor żywiołu (`HitFx.byElement`).
+- 2026-12-23 dźwięk umiejętności (E00 P5): Wojownik i Łowca brzmią bronią z ręki (świst 0,12 s przed ciosem, naciąg od 0, wystrzał, trafienie), czary
+  głosem od 0; gra `Vfx/SkillSounds`, czasy `Config.Sfx.skill`. Ogon tylko własnych ciężkich i popisowych, ogon stali to `vs_block` (`vs_hit_armor` pożycza interfejs).
+- 2026-12-23 nowe efekty: jedna umiejętność = `Data/SkillFx/<id>` + `Vfx/SkillFx/<id>` (brief `docs/zespol/animacje/BRIEF-EFEKTY.md`).
+- 2026-12-23 limit 200 lokalnych zmiennych Luau: `CombatFxController` go przekroczył i się nie kompilował; `tests/data.spec` kompiluje teraz cały `src`.
 
 ## 2026-12-23 postac R10: podstawowe stroje klas na ciele B
 - `Data/ClassLooks` stroje klas mają `bodyB` (`baza_wojownik`, `baza_mag`, `baza_kaplan`, `baza_lowca`) obok `kit`: do wgrania
@@ -8535,3 +8541,19 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wtedy wyłączone. Przed ciosem unikalnym ubrany jest tylko brzeg strefy; telegraf i bezpieczny krąg zostają czyste.
 - 2026-12-23 bossy efekty: Szał (`a = "fury"`) ma pierwszy raz obraz, dźwięk ataku i wstrząs u każdego gracza w pobliżu.
 - 2026-12-23 bossy efekty: Budżet w `BossFx.LIMITS`, sprzątanie `BossFx.MAX_AFTER` = 3 s; pilnuje `tests/bossfx.spec.luau`.
+- 2026-12-23 jaskinie R01 (właściciel: 100 za Kryjówkę, Kopiec, Mchy i skały): modele jaskiń idą paczkami po motywie (4 GLB zamiast
+  75). Miejsce i rozmiar każdej siatki są w danych (`Data/CaveModels`), więc skala i środek z importu nie mają znaczenia.
+- 2026-12-23 jaskinie R01: model stoi na serwerze, ozdoby `fine` stawia klient (na niskich detalach wcale). Kolizja to najwyżej 8
+  niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
+  światło; nowy kształt terenu trzech jaskiń działa od razu.
+- 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.
+
+## 2026-12-23 okno kreatora (runda kreator-R01, ocena 100)
+- „Nowy bohater” i „Wygląd” to jedno okno z tych samych części (`UI/Components/LookPicker`). Telefon ma ten sam wygląd co komputer,
+  tylko ciaśniejszy układ (uwaga właściciela do rundy 1).
+- Miniatury to warstwy z atlasu (`Data/LookTiles`: skóra, włosy i farba barwione osobno), nie okienka 3D: jedna lista ma do 16 kafli.
+  Bez wgranego atlasu kafel pokazuje nazwę.
+- Sylwetka to trzy suwaki (wzrost, budowa, głowa). Stare zapisane wartości zostają, dopóki gracz nie ruszy budowy albo nie wybierze
+  gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
+- Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
+- Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).

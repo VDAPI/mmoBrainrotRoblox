@@ -66,6 +66,9 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
   `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Util/AvatarBuild`; ciało B i jego
   stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`).
+- **Kreator i okno „Wygląd”**: `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` z tych samych części:
+  `UI/Components/LookPicker/` (zakładki, kafelki, suwaki), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
+  układ `Logic/LookLayout`, miniatury `Data/LookTiles`; projekt `docs/zespol/kreator/okno/OKNO.md`.
 - **Sklep Robux, VIP, przepustka**: `MonetizationService`, `PremiumShopService`, `VipService`, `SeasonService` →
   `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`).
 - **Społeczne**: `PartyService`, `GuildService`, `TradeService`, `MailService`, `AuctionService`, `FriendService`.

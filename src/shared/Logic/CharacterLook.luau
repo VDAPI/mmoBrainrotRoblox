@@ -310,12 +310,6 @@ local function factor(notches: { number }, i: number): number
 	return if slider.min == 0 then part else 1 + part
 end
 
--- The scale one notch of slider `i` adds (the editor's "+3%").
-function CharacterLook.notchPercent(i: number, notch: number): number
-	local slider = BodyLooks.sliders[i]
-	return math.round(notch * slider.range / BodyLooks.BODY_STEPS * 100)
-end
-
 -- `bodyType` / `slender` = the Roblox BodyTypeScale / ProportionScale (0 = the classic block figure).
 export type BodyScales = {
 	height: number,
@@ -340,6 +334,33 @@ function CharacterLook.bodyScales(value: any): BodyScales
 		bodyType = round4(math.clamp(factor(notches, BODY_TYPE), 0, 1)),
 		slender = round4(math.clamp(factor(notches, SLENDER), 0, 1)),
 	}
+end
+
+-- The three sliders of the look picker (2026-12-23, docs/zespol/kreator/okno/OKNO.md): the height, the build (the width
+-- and the depth together) and the head, -BODY_STEPS..BODY_STEPS. The other notches come with a silhouette and stay
+-- until the build is moved.
+CharacterLook.BODY_SLIDERS = table.freeze({ "height", "build", "head" })
+
+function CharacterLook.bodySlider(body: any, key: string): number
+	if key ~= "build" then
+		return CharacterLook.bodyNotches(body)[sliderIndex(key)]
+	end
+	-- the middle of the width and the depth the body really has, the proportion included
+	local scales = CharacterLook.bodyScales(body)
+	local steps = BodyLooks.BODY_STEPS
+	local middle = (scales.width + scales.depth) / 2 - 1
+	return math.clamp(math.round(middle * steps / BodyLooks.sliders[WIDTH].range), -steps, steps)
+end
+
+function CharacterLook.withBodySlider(body: any, key: string, notch: number): string
+	local notches = CharacterLook.bodyNotches(body)
+	if key == "build" then
+		notches[WIDTH], notches[DEPTH] = notch, notch
+		notches[PROPORTION], notches[BODY_TYPE], notches[SLENDER] = 0, 0, 0
+	else
+		notches[sliderIndex(key)] = notch
+	end
+	return CharacterLook.bodyCode(notches)
 end
 
 -- The body code with an old `build` (W10, Data/BodyLooks.builds) folded into its width and depth notches.

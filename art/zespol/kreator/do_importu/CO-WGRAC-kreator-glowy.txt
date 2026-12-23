@@ -1,9 +1,0 @@
-KREATOR: NOWE GLOWY I FRYZURY (runda 1, ocenione na 100)
-
-Import 3D, zwykle modele, po jednym pliku:
-1. face_b_heads.glb   8 glow, oczy i brwi (22 siatki)
-2. face_b_hair.glb    15 fryzur (102 siatki)
-
-Potem sort_imports (jak zawsze) przenosi je do ReplicatedStorage.Assets.FaceLooks i ustawia tekstury (Overlay).
-Sprawdzenie: w Assets.FaceLooks sa face_b_heads i face_b_hair, kazdy z czesciami __ref, __up, __fwd.
-Trzeci plik (zarost) dojdzie po ocenie rundy 2. Do tego czasu nowe glowy sa bez zarostu.

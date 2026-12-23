@@ -7,6 +7,7 @@
 
 local Knockback = require("../src/shared/Logic/Knockback")
 local SkillData = require("../src/shared/Data/Skills")
+local SkillFxIndex = require("../src/shared/Data/SkillFxIndex")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
 local SkillPose = require("../src/shared/Logic/SkillPose")
 local SkillVfx = require("../src/shared/Data/SkillVfx")
@@ -227,7 +228,8 @@ describe("Skill data (S28)", function()
 			).toBe(true)
 			expect(type(entry.sound)).toBe("string") -- S111: the key is checked in sfx.spec
 			expect((entry.shake or 0) >= 0 and (entry.shake or 0) <= 1).toBe(true)
-			expect((entry.hitstop or 0) <= 0.08).toBe(true)
+			-- 2026-12-23: the stop of the bodies is the weight's (Data/SkillJuice), never the look's own
+			expect({ id, (entry :: any).hitstop }).toEqual({ id, nil })
 			-- S74: pieces on allies, their colour and the server object
 			for _, name in entry.allies or {} do
 				if not VFX_PIECES[name] then
@@ -764,8 +766,8 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 		end
 		for _, key in Sfx.keys("skill.") do
 			local id, suffix = string.match(key, "^skill%.([%w]+)%.(%a+)$")
-			-- owner 2026-11-10 (skill juice): skill.impact.<style> is a style's blow, not a skill's
-			if id and suffix and id ~= "default" and id ~= "impact" then
+			-- owner 2026-11-10 (skill juice): skill.impact.<style> (2026-12-23: skill.tail.<style>) is a style's, not a skill's
+			if id and suffix and id ~= "default" and id ~= "impact" and id ~= "tail" then
 				local skill = SkillData.get(id)
 				expect({ key, skill ~= nil and skill.type ~= "passive" }).toEqual({ key, true })
 				-- S114 cast, S115 trigger (traps), wave (later waves, storm strikes), strike (the falcon); owner
@@ -775,6 +777,7 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 					or (suffix == "trigger" and skill ~= nil and skill.type == "trap")
 					or suffix == "wave"
 					or key == "skill.falcon.strike"
+					or (suffix == "crossbow" and skill ~= nil and skill.class == "Hunter") -- 2026-12-23: its shot
 					or key == "skill.guardianAngel.save"
 				expect({ key, known }).toEqual({ key, true })
 			end
@@ -1114,6 +1117,11 @@ describe("Hunter and Mage looks (S115)", function()
 		-- every trap of the Trapper lies as a snare and springs with its own pieces and core
 		for _, id in { "frostTrap", "venomSnare", "snarefield" } do
 			local entry = SkillVfx[id]
+			-- (2026-12-23: a skill with a file of its own, Data/SkillFx, springs with its own pieces)
+			if SkillFxIndex[id] then
+				expect({ id, #(entry.trigger or {}) > 0 }).toEqual({ id, true })
+				continue
+			end
 			expect({ id, table.find(entry.impact, "snare") ~= nil }).toEqual({ id, true })
 			-- (2026-12-09: the core is the traps' own snap, sghSnareCore, not the shared impact flash)
 			expect({ id, table.find(entry.trigger or {}, "sghSnareCore") ~= nil }).toEqual({ id, true })

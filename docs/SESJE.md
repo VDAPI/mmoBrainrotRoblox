@@ -18380,6 +18380,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
 - Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).
 
+## 2026-12-23 umiejętności, etap 2: siła uderzenia, dźwięk i podstawa nowych efektów
+- Siła: `Data/SkillJuice`, `Logic/SkillJuice`, `Logic/HitFeel`, `Data/HitFx`, `AnimationController` (`Hitstop`, `CasterStop`), `Vfx/CameraShake` (`Zoom`),
+  `CombatFxController`. Dźwięk: `Vfx/SkillSounds`, `Data/Sfx`, `Logic/SfxRules`. Efekty: `Data/SkillFx/*`, `Vfx/SkillFx/*`, `Vfx/SkillFxKit`, nowe klocki `SgKit`.
+- Narzędzia: `tools/vfx/film` (film efektu z ruchem), `tools/vfx/skillfx_index.luau`. Projekty wszystkich umiejętności: `docs/zespol/animacje/E00/`. Bez Studio.
 ## 2026-12-23 postac R10: podstawowe stroje klas (Rekrut Straży, Adept, Nowicjusz, Gajowy)
 - Szlif modeli przed eksportem (`tools/postac/stroje/baza_*.py`, wariant v5; Gajowy bez zmian, v3); `roblox_b.py`: 4 wpisy, pole
   `hair`; `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/baza_*/WPISY.md`, `v5_pomiary.json`.
@@ -18394,3 +18398,18 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Logic/AzgorFight.runeRing`. Bez Studio.
 - bossy.efekty: 12 efektów (`src/client/Vfx/BossFx.luau`), `SgKit.brush`, pola w `Data/BossMotions`, podpięcie w
   `CombatFxController`, scena i podgląd `tools/vfx/bossfx/` (stage, dump, render), test `tests/bossfx.spec.luau`.
+## 2026-12-23 jaskinie R01: wnętrza trzech jaskiń Łąk z Blendera
+- Sztuka `art/zespol/jaskinie/{skaly,kryjowka,kopiec,mchy}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` →
+  `art/zespol/jaskinie/do_importu/` (4 GLB + `CO-WGRAC-jaskinie-R01.txt`) i `Data/CaveModels/{Models,Maps}`.
+- `Logic/CaveModels` (ramka, farby, zastąpione Buildy, kolizja, światło), `Util/CaveModels` (stawianie), `World/CaveLayout`,
+  `Controllers/CaveDetailController` (ozdoby `fine`), `TownDetailController` (bez zastąpionych Buildów), `WorldController`
+  (światło i kolory terenu jaskini), `Util/TownModels` (`lights`, `meshName` publiczne).
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`; `tools/PerfCells` liczy jaskinię z modelami. Testy:
+  `cavemodels.spec` (ramka bez odbicia, wolne sale, droga od wyjścia do potworów i rud). Bez Studio.
+
+## 2026-12-23 okno kreatora i zarost
+- Okno: `Logic/LookLayout`, `LookShots`, `LookHistory`, `LookTileArt`, `Data/LookTiles`, `UI/Components/LookPicker/` (`Model`, `Tile`,
+  `Swatches`, `Body`, `Tools`), `UI/RectPlace`; przebudowane `LookPreview`, `CharacterSelect/Creator`, `LookWindow`; opcje w `Window`,
+  `Wood`, `PreviewTurn`, `Slider`. Usunięte: stary `LookPicker.luau`, `ClassScene`, `WorldLayout.CREATOR`, `GearLayout.look`.
+- Obrazy układu z prawdziwego kodu: `docs/zespol/kreator/okno/uklad.sh`. Kontrakt atlasu: `docs/zespol/kreator/okno/OKNO.md`.
+- Zarost: 13 ocenionych w `art/zespol/kreator/do_importu/face_b_beards.glb` (bez koziej bródki i brody wzdłuż żuchwy, runda 3).
