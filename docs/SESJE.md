@@ -18521,6 +18521,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Teren i drogi: `Data/Terrain/frostpeak`, `Data/Areas/frostpeak`; chór w `Data/Ambience`. Obrys pusty: `WorldBossArena.FOOT` / `prune` /
   `clearings` (skały, żyły, drzewa, obóz kultu, pochodnie, domy potworów), szlak pielgrzymów obok (`Scenery`).
 - `WorldBossArena.build`: prosty zamiennik modelu. Testy: `world_hrimvald_barrow.spec` (nowy), `frostpeak`, `worldboss`, `worldmodels`.
+- Łowiska obok kurhanu mają inne grupy, więc lista zleceń łowieckich przeliczona (`tools/contracts_gen.luau`: L87–98, Świątynia i Strażnica).
 - Podgląd z danych gry w Blenderze: `tools/maps/placeview.luau` + `placeview.py`. Paczka: `CO-WGRAC-bossy-R04.txt`. Bez Studio.
 ## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135
 - Dane: `HazardPatterns` (hv_*), `BossTuning`, `Bosses`, `WorldBoss` (`barReach` 80, `reengage`, `antechamber`), `Combat.bossFxRadius` 340,
@@ -18532,4 +18533,3 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
 - `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
   i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.
-- Łowiska obok kurhanu mają inne grupy, więc lista zleceń łowieckich przeliczona (`tools/contracts_gen.luau`: L87–98, Świątynia i Strażnica).

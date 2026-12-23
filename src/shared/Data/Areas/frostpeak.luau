@@ -376,7 +376,7 @@ local data: Types.MapAreas = {
 			rect = { -60, 400, 420, 780 },
 			groups = 6,
 			profile = "loot", -- S33: things frozen in the ice
-			arrive = { x = 405, z = 465 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 411, z = 445 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.frozenBoat.x, z = SITES.frozenBoat.z },
 			decor = "icelake",
 		},
@@ -412,7 +412,7 @@ local data: Types.MapAreas = {
 			rect = { 440, 340, 780, 780 },
 			groups = 5,
 			profile = "exp", -- S33: the watch's patrols
-			arrive = { x = 454, z = 494 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 456, z = 394 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.icewatchGate.x, z = SITES.icewatchGate.z },
 			decor = "icefort",
 		},
