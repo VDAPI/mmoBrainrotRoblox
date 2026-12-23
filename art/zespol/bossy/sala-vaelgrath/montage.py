@@ -18,9 +18,9 @@ d = ImageDraw.Draw(M)
 F = '/usr/share/fonts/truetype/dejavu/DejaVuSans'
 fb, fs = ImageFont.truetype(F + '-Bold.ttf', 20), ImageFont.truetype(F + '.ttf', 15)
 d.text((14, 9), f'Leże Vaelgratha  {V}', font=fb, fill=(226, 238, 246))
-d.text((290, 12), f"finał gry, poziom 100 · walka w żebrach smoka-przodka · {int(val['placed']):,} trójkątów w sali".replace(f"{int(val['placed']):,}", f"{int(val['placed']):,}".replace(',', ' ')),
+d.text((290, 12), f"finał gry, poziom 100 · walka w żebrach smoka-przodka · {int(val['placed']):,} trójkątów, {val.get('scene_parts', '?')} części, 10 lamp".replace(f"{int(val['placed']):,}", f"{int(val['placed']):,}".replace(',', ' ')),
        font=fs, fill=(160, 182, 198))
-for x, y, t in ((10, 50, '1  z oczu gracza przy wejściu: Vaelgrath czeka w szczęce przodka'), (10, 776, '2  kamera walki'),
+for x, y, t in ((10, 50, '1  z oczu gracza przy wejściu: Vaelgrath czeka w szczęce przodka'), (10, 776, '2  kamera walki, próbne kręgi ciosów'),
                 (10, 1104, '3  półlot nad wejściem'), (638, 776, '4  gniazdo z jajami w szczęce')):
     w = d.textlength(t, font=fs)
     d.rectangle((x - 4, y - 3, x + w + 6, y + 19), fill=BG)
