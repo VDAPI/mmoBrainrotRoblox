@@ -7,7 +7,6 @@
 
 local Knockback = require("../src/shared/Logic/Knockback")
 local SkillData = require("../src/shared/Data/Skills")
-local SkillFxIndex = require("../src/shared/Data/SkillFxIndex")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
 local SkillPose = require("../src/shared/Logic/SkillPose")
 local SkillVfx = require("../src/shared/Data/SkillVfx")
