@@ -492,15 +492,15 @@ byMap.duskwood_cave = {
 			hx = 70,
 			hz = 66,
 			ceil = "vault",
-			h = 34,
+			h = 42,
 			floor = "Pavement",
 		}),
-		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 24 }),
-		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 24 }),
-		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 26 }),
+		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 28 }),
+		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 27 }),
+		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 32 }),
 		room({ role = "ossuary", decor = "crypt", plan = "octagon", h = 30, floor = "Pavement" }),
-		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 26 }),
-		room({ role = "sanctum", decor = "crypt", plan = "octagon", h = 28 }),
+		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 30 }),
+		room({ role = "sanctum", decor = "crypt", plan = "octagon", h = 32 }),
 		room({
 			role = "antechamber",
 			decor = "crypt",
@@ -525,23 +525,9 @@ byMap.duskwood_cave = {
 		tunnel({ ax = -70, az = 170, bx = 0, bz = 170, w = 14 }),
 	},
 	features = {
-		-- the Hall of Columns: two rows of pillars at z = +-52 (a gap at x -110 for the north and south corridors)
-		{ kind = "pillar", x = -164, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -146, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -128, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -92, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -74, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -56, z = -52, r = 3.5 },
-		{ kind = "pillar", x = -164, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -146, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -128, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -92, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -74, z = 52, r = 3.5 },
-		{ kind = "pillar", x = -56, z = 52, r = 3.5 },
-		{ kind = "niches", room = 3, spacing = 8, tiers = 3, w = 5, h = 5 },
-		{ kind = "niches", room = 6, spacing = 6, tiers = 4, w = 4, h = 4 },
+		-- (the pillars of the Hall of Columns, the niches of rooms 3 and 6: models, art/zespol/jaskinie/krypta)
 		-- the Soul Well: the apse behind the north wall, the shaft over the well
-		{ kind = "niche", x = 40, z = -226, r = 13, h = 22, plan = "octagon" },
+		{ kind = "niche", x = 40, z = -227, r = 18, h = 32, plan = "rect", hx = 17, hz = 14 },
 		{ kind = "pit", x = 40, z = -228, r = 6, depth = 2, blend = 4 },
 		{ kind = "chimney", x = 40, z = -228, r = 9, h = 44 },
 		-- the necromancer's summoning circle, the seal of Morvane before the gate
@@ -553,6 +539,12 @@ byMap.duskwood_cave = {
 			spokes = { n = 5, width = 4, material = "Pavement", from = 0, to = 11 },
 		},
 		{ kind = "ring", x = 262, z = 0, bands = { band(6, 10, "Slate"), band(13, 16, "Pavement") } },
+		-- apses for the big tombs: the founder (3), the stone cortege (7), the crowned skull (8)
+		{ kind = "niche", x = -161, z = -170, r = 14, h = 27, plan = "rect", hx = 10, hz = 13 },
+		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
+		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		-- the hall's floor: a dark field inside a pale band
+		{ kind = "ring", x = -110, z = 0, bands = { band(0, 19, "Slate"), band(25, 28, "Slate") } },
 	},
 }
 
