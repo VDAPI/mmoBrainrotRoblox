@@ -427,7 +427,7 @@ local data: Types.MapAreas = {
 			rect = { 305, 180, 780, 780 },
 			groups = 7,
 			profile = "exp", -- S33: trolls and serpents in numbers
-			arrive = { x = 341, z = 192 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 363, z = 219 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.sunkenTower.x, z = SITES.sunkenTower.z },
 			decor = "bog",
 		},
