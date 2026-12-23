@@ -28,12 +28,17 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   counts, per pose and for two riders, gear points inside the rider, gear faces that cross the boots and how much of the horse's
   own stirrups shows. `MG_THREADS` = render threads (1 by default).
 - `qa_ride.luau`: runs the game's own QuadMotion on the mount's rest rig and prints the bone turns per frame.
-- `kon_pogromca.py`: the horse shells and the dragonslayer set. A new horse set = its own builders and `styles` on the
-  same shells; a new species needs its own shells (axes and angle ranges in `Horse.__init__`).
+- `kon_baza.py`: **the ready base of every horse set**: the horse's shells, saddle, girth, stirrups, flank skirt, their
+  weights and styles (`HorseSet`, `base_styles`, `lay_tooled`, `run`). Do not copy or re-measure any of it.
+- `kon_pogromca.py`: the dragonslayer set on that base; the pattern of a signature. A new species needs its own shells (axes
+  and angle ranges in `HorseSet.__init__`).
 
-      MG_LIBS=<folder with scipy> LUNE=<lune> python -I kon_pogromca.py --variant v4 --out DIR [--only sheet,close,check] [--fast]
+      MG_LIBS=<folder with scipy> LUNE=<lune> python -I kon_pogromca.py --out DIR [--only measure | sheet,close,check] [--fast]
 
-### How a set is built (rules from four rounds of reviews; follow them in the next sets)
+  `--only measure` gives the clash numbers without painting or rendering (half a minute): work with it, render at the end.
+  Two runs at once need two `--out` folders (they write the same rig file).
+
+### How a set is built (rules from five rounds of reviews; follow them in the next sets)
 1. **Something must show past the rider, inside 3.6 studs.** The whole set is at most 3.6 studs wide (tips at |x| 1.8;
    a rider's cape or shoulders reach 1.6). A rider hides the neck, so a ruff that only follows it is never seen in play:
    three plates (`Horse.WINGS`) leave the neck, turn outward and forward and carry spines. Right behind the rider the
@@ -55,19 +60,51 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 5. **Scales are shields, not leaves.** Broad, short, blunt, with a turned-under tip (a real edge), no line down the middle,
    a polished lip on dark green (rule 12). Few variants (`share`) and three or so spoiled ones (`HURT`).
 6. **Cloth under metal is dark and burnt**: navy, tatters of random width and length with a black end; no even teeth.
-7. **Real links only** (24-30 triangles a link): a painted rope of chain inside the coil reads as a black lump.
+7. **Real links only** (18-30 triangles a link): a painted rope of chain inside the coil reads as a black lump. The chain is
+   the reserve of the budget: 17 links in two turns (504 triangles, four-sided rings) read the same as 19 with 618.
 8. **Soot is matt.** `texture` turns near-black paint on metal rough and non-metallic, and polishes the lip of scales.
 9. **Room for the foot.** The rider's boot fills x 0.45-1.25, y 2.72-3.35 and reaches forward to z -1.79 (saddle frame of
    the horse; the shin z -1.5 up to y 4.1). Nothing of the breastplate may enter it: the rear edge of a shoulder plate is
    an arc (54-57 degrees round the chest at foot height), only a tail below y 2.6 runs back under the sole; the straps
    go up under the ruff, not back through the shin. Goal of `check`: no `Buty/Napiersnik` standing and in the trot.
-10. **The stirrup is under the sole and goes with the saddle.** Tread top 0.05 under the standing sole (y 2.82), bow over the
-   toes in front of the shin (z -1.6), everything on the saddle's bind: the rider moves with the saddle, not with the
-   horse's shoulder (at most 0.05 apart in the trot, 0.15 in the gallop). The horse's own stirrups are part of its mesh, hang half a stud lower and swing:
-   `skirt`, a leather panel out of the flap with the breastplate's scale and lining, hides them. Its top is on the barrel,
-   its lower half has the weights of the old stirrup.
+10. **The stirrup is as wide as the boot, under the sole, and goes with the saddle.** The tread is the ball of the boot plus
+   0.05-0.08 a side (0.55 wide, turned out 15 degrees with the foot, centre x 1.0, z -1.6), its top at y 2.85; the bow stands
+   right at the boot, over the toes, in front of the shin. A wider one is a shelf that sticks out from every camera.
+   Everything is on the saddle's bind: the rider moves with the saddle, not with the horse's shoulder.
+   The horse's own stirrups are part of its mesh and are skinned to the upper leg: they turn round the elbow (y 2.3, z -1.5)
+   by up to 74 degrees, half a stud up and forward. **Never hang a cover on their weights**: it folds up into a sharp corner
+   and opens slots. `skirt` is a still pocket on the saddle's bind, big enough for the whole swing (x to 1.2, z -1.8..-0.7,
+   from 0.17 under the flap down to y 2.03), closed on the horse's side fore and aft with a hidden column 0.24 inside
+   the horse, swelling out only below the flap's edge and folded in just under the sole.
 11. **Sheet metal, not a box.** A plate's free end is 0.05 thick: front, back face, a rolled rim (a thin tube along the edge,
    0.07 across) and nothing else; it narrows to about two thirds before it ends. What grips a horn is a small socket of its own
    with a brass rivet front and back, one for each horn, not a bar along the whole edge.
 12. **Bright edges are an accent.** The lip of a scale is bright only along its bottom, a third darker up the sides; about one
-   scale in three is scuffed (`WORN`, `MIX`). Chain: 600 triangles for a coil (links of 24-30), no filler behind it.
+   scale in three is scuffed (`WORN`, `MIX`). Leather too: a pale rolled rim, 0.05 wide past the turned-in edge.
+13. **Nothing tall under a cape.** A long cape lies 0.7 studs over the croup right behind the bedroll (z 0.9), 0.54 at z 1.06, 0.33
+   at z 1.33 and 0.2 from z 1.5 to its hem (z 1.7); only the gallop lifts it. Spines down the middle lie back and stay
+   under that line, lower toward the hem; tall things belong at the sides past |x| 1.3 (rule 1). `check` lists what comes through
+   (`rzad_w_jezdzcu_2_peleryna`); no `Kolce` there. The tail hides the ridge from v 0.8 on.
+14. **The ruff leaves the thigh free.** The two lowest plates are cut back 0.19 studs at the flanks (`thigh`) and lie closer to the
+   neck there; their wings and spines keep their place.
+15. **The flap is a picture.** The rider's leg hides its front third: the motif (`lay_tooled`, two fifths of the flap) sits
+   behind the calf, its head forward, the ground beaten dark round it; under the calf the leather is rubbed pale. One bold
+   silhouette with cut lines; fine pattern is gone at 110 px a stud.
+
+### The next horse set, step by step
+1. Copy `kon_pogromca.py`'s head and tail (imports, `run(...)`) to `kon_<name>.py`; `class X(HorseSet)` with an empty `signature`
+   already builds, fits and renders: the saddle, girth, stirrups, skirt and pad. Run `--only measure` once: this is the zero.
+2. **Take as it is (no edits, no overrides of shape):** `saddle` with its flaps and bows, `stirrups`, `skirt`, girth and buckles, the
+   pad, the weights (`b_saddle`, `b_barrel`, `b_chest`, `b_croup`, `b_head`, `rigid`), `flap_low`, `SK_*`, `BALL`, `HALF`.
+   A fault there is fixed in `kon_baza.py` for all sets, never in one.
+3. **What makes the set its own** (all in its file), in this order: (a) the silhouette past the rider: the ruff's wings or something else in the
+   windows of rule 1; (b) the croup: cloth, hide, plates; (c) chamfron; (d) breastplate, inside the bounds of rule 9; (e) two or
+   three small stories on the saddle (roll, satchel, trophy); (f) `skirt_trim` and the breastplate's lower edge in the same
+   material; (g) the flap motif: `figure` and `cut` for `lay_tooled` (see `wyvern`).
+4. Styles: `st = base_styles(cloth, cloth_l, motif=...)`, then your own; override `cantle`, `pommel`, `lining` for the
+   set's metal and colours. One dark main colour, one metal, pale accents (rule 12).
+5. Name the parts so that the check reads right: `Kryza`, `Naczolek`, `Napiersnik`, `Plaszcz`, `Podszycie`; what hangs clear of the
+   horse goes under a name in `lux_board.NOT_WORN` (`Kolce`, `Lancuch`, `Kly`, `Juki`).
+6. Budget: the base takes about 1900 triangles (saddle 1144, stirrups 312, skirt 430 before its trim); at most 8100 for the rest.
+7. `--only measure` until: coat through the gear < 0.05 in all 18 poses, `Buty/Napiersnik` 0, no `Kolce` through the cape, the old
+   stirrups at most 2% standing and in the trot and 6% in the gallop. Then all boards; look at `jezdziec` and `kamera_gracza` first.

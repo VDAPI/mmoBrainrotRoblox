@@ -16,7 +16,15 @@ import lux_view as W
 RIDERS = {"zelazny_lord": "R05/zelazny_lord/v3_zelazny_lord.glb", "tropiciel": "R05/tropiciel/v3_tropiciel.glb"}
 ART = os.environ.get("POSTAC_ART", "/mnt/project-files/zespol/postac")
 CFG = {"style": "horse", "saddle": (0, 3.7, -0.35), "gallop": 32, "trot": 8, "title": "Barwy Pogromcy Smoka",
-       "old": "art/mounts/gear/gear_mountskin_dragonslayer.glb"}
+       "old": "art/mounts/gear/gear_mountskin_dragonslayer.glb",
+       # close-ups: label, yaw, pitch, target, width in studs
+       "close": [
+           ("plaszcz ze smoczej luski", 150, 30, (0.1, 3.2, 1.0), 2.9),
+           ("naczolek ze zlamanym rogiem", 42, 14, (0, 4.95, -2.65), 2.3),
+           ("siodlo, juk, kly", 72, 24, (0.2, 3.7, 0.2), 2.7),
+           ("lancuch", 252, 18, (-0.3, 3.4, 0.3), 2.7),
+           ("skrzydla kryzy", 28, 12, (0.7, 4.3, -1.9), 2.6),
+           ("strzemie i fartuch", 66, 14, (0.9, 3.0, -1.2), 2.6)]}
 
 
 def pose(h, baked, body, frame):
@@ -39,11 +47,12 @@ def poses(h, out):
     return fr + [(f"galop{i}", x) for i, x in enumerate(L.gait_frames(m, CFG["style"], CFG["gallop"], 3, 10, 0.055, out))]
 
 
-def old_stirrups(h, baked, gear, tri, f):
-    """How much of the horse's own stirrups (hidden under the flank skirt) any camera at or above level can see, in %."""
+def old_stirrups(h, baked, gear, tri, f, more=()):
+    """How much of the horse's own stirrups (hidden under the flank skirt) any camera at or above level can see, in %.
+    `more`: other things in the way, (points, triangles) each (a rider's boots)."""
     m = h.st.m
     P = m.pos if f is None else L.pose_points(m, f, m.pos, m.W)
-    bv = [BVHTree.FromPolygons([Vector(q) for q in p.tolist()], t.tolist()) for p, t in ((gear, tri), (P, m.faces))]
+    bv = [BVHTree.FromPolygons([Vector(q) for q in p.tolist()], t.tolist()) for p, t in ((gear, tri), (P, m.faces), *more)]
     seen, at = 0, np.nonzero(h.hidden)[0]
     for i in at:
         o = Vector(P[i].tolist())
@@ -84,12 +93,21 @@ def clipping(h, baked, frames, *riders):
         mn = [x for x in hair.find(f, G0) if not x[4] and h.mane[hair.idx[x[0]]].any()]
         res["grzywa"] = [len(mn), round(max([x[1] for x in mn], default=0), 3)]
         del P
+        seen = []
         for r, key in zip(riders, ("rzad_w_jezdzcu", "rzad_w_jezdzcu_2")):
             r.sit(tag.startswith("galop"))
             r.place(f)
-            legs = {}
-            for nm, (rp, rt) in r.points().items():
-                if "Peleryna" in nm or not len(rt):
+            legs, pts = {}, r.points()
+            seen.append(old_stirrups(h, baked, G0, tri, f, [x for k, x in pts.items() if "But" in k]))
+            for nm, (rp, rt) in pts.items():
+                if not len(rt):
+                    continue
+                if "Peleryna" in nm:  # gear faces that come through his cape
+                    cape = {}
+                    for q, _ in BVHTree.FromPolygons([Vector(x) for x in G0.tolist()], tri.tolist()).overlap(
+                            BVHTree.FromPolygons([Vector(x) for x in rp.tolist()], rt.tolist())):
+                        cape.setdefault(str(tpart[q]), set()).add(q)
+                    res[key + "_peleryna"] = {k: len(x) for k, x in cape.items()}
                     continue
                 bv = BVHTree.FromPolygons([Vector(q) for q in rp.tolist()], rt.tolist())
                 lo, hi = rp.min(0), rp.max(0)
@@ -105,6 +123,7 @@ def clipping(h, baked, frames, *riders):
                     res[key + "_but_sciany"] = {k: len(x) for k, x in cross.items()}
             res[key] = legs
         res["stare_strzemie_widoczne"] = old_stirrups(h, baked, G0, tri, f)
+        res["stare_strzemie_przy_jezdzcu"] = max(seen, default=None)
         out[tag] = res
     return out
 
@@ -158,7 +177,8 @@ def run(h, baked, paths, a, frames, info):
     f = lambda n: os.path.join(out, f"{v}_{n}.png")  # noqa: E731
     body = W.body(h.st.m, out)
     baked.ob.data.materials.clear()
-    baked.ob.data.materials.append(L.pbr("gear", paths))
+    if paths:
+        baked.ob.data.materials.append(L.pbr("gear", paths))
     m = h.st.m
     stand, gal = [frames[1][1]], [f for t, f in frames if t.startswith("galop")]
     riders = {}
@@ -167,7 +187,7 @@ def run(h, baked, paths, a, frames, info):
         if n not in riders:
             riders[n] = make_rider(n)
         return riders[n]
-    if want("check"):
+    if want("check") or a.only == "measure":
         info["przebicia"] = clipping(h, baked, frames, rider("tropiciel"), rider("zelazny_lord"))
         info["rozpietosc"] = round(float(np.ptp(baked.rest[:, 0])), 2)
         for k, x in info["przebicia"].items():
@@ -233,12 +253,7 @@ def run(h, baked, paths, a, frames, info):
         cam = W.scene((900, 760), 14 if a.fast else 40)
         pose(h, baked, body, stand[0])
         ims = []
-        for lab, y, p, t, o in (("plaszcz ze smoczej luski", 150, 30, (0.1, 3.2, 1.0), 2.9),
-                                ("naczolek ze zlamanym rogiem", 42, 14, (0, 4.95, -2.65), 2.3),
-                                ("siodlo, juk, kly", 72, 24, (0.2, 3.7, 0.2), 2.7),
-                                ("lancuch", 252, 18, (-0.3, 3.4, 0.3), 2.7),
-                                ("skrzydla kryzy", 28, 12, (0.7, 4.3, -1.9), 2.6),
-                                ("strzemie i fartuch", 66, 14, (0.9, 3.0, -1.2), 2.6)):
+        for lab, y, p, t, o in CFG["close"]:
             W.aim(cam, t, y, p, ortho=o)
             ims.append(W.shot(f("t"), lab))
         W.sheet(ims, 2, f("zblizenie"))
@@ -332,6 +347,6 @@ def run(h, baked, paths, a, frames, info):
             ImageDraw.Draw(c).text((48, 8), lab, fill=(255, 255, 255), font=W.font(18), stroke_width=2, stroke_fill=(0, 0, 0))
             ims.append(c)
         W.sheet(ims, 3, f("roblox_mapy"), "Tylko mapy Roblox (kolor, normal, szorstkosc, metal), jedno slonce")
-    if only is None or "json" in only or "check" in only:
+    if only is None or only & {"check", "measure"}:
         json.dump(info, open(os.path.join(out, f"{v}_pomiary.json"), "w"), ensure_ascii=False, indent=1)
     print("done", info["trojkaty"], info["wierzcholki"])
