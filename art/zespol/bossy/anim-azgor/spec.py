@@ -1,13 +1,19 @@
 """The keys of Azgor's motions (poser.py explains the units). A key: K(segment, place, ease, body and feet, R = the right
 palm, B = where the blade points (left, up degrees), L = the left palm (a point) or its place on the shaft)."""
 
-G = dict(py=-0.12, pz=0.0, pyaw=0.04, ppitch=0.1, syaw=0.06, spitch=0.2, hyaw=-0.06, hpitch=-0.12, cRu=0.12, cLu=0.12,
-         cRf=0.15, cLf=0.15, fLz=0.06, fLx=-0.05, fLyaw=0.12, fRz=-0.1, fRx=0.05, fRyaw=-0.1)
-GUARD = (G, (0.24, 0.8, 0.5), (-54, -14), -0.4)
+# the stance: broad and hunched, the blade low out on his right in one hand, the left claw open ahead of him
+G = dict(py=-0.19, pz=0.0, pyaw=0.04, ppitch=0.12, syaw=-0.04, spitch=0.3, hyaw=0.0, hpitch=-0.24, cRu=0.14, cLu=0.2,
+         cRf=0.1, cLf=0.2, fLz=0.07, fLx=-0.11, fLyaw=0.14, fRz=-0.11, fRx=0.11, fRyaw=-0.16)
+# the base of the blows kept as they were in v1 (eruption, brand, meteor, spawn, death)
+G1 = dict(py=-0.12, pz=0.0, pyaw=0.04, ppitch=0.1, syaw=0.06, spitch=0.2, hyaw=-0.06, hpitch=-0.12, cRu=0.12, cLu=0.12,
+          cRf=0.15, cLf=0.15, fLz=0.06, fLx=-0.05, fLyaw=0.12, fRz=-0.1, fRx=0.05, fRyaw=-0.1)
+KEPT = {"eruption", "brand", "meteor", "spawn", "death"}
+GUARD1 = (G1, (0.24, 0.8, 0.5), (-54, -14), -0.4)
+GUARD = (G, (0.6, 0.8, 0.36), (-14, -20), (-0.6, 0.94, 0.5))
 
 
-def K(seg, u, ease, b, R=None, B=None, L=None, stiff=0.1, near=0.07):
-    return dict(seg=seg, u=u, ease=ease, b=b, R=R, B=B, L=L, stiff=stiff, near=near)
+def K(seg, u, ease, b, R=None, B=None, L=None, stiff=0.1, near=0.07, flat=None):
+    return dict(flat=flat, seg=seg, u=u, ease=ease, b=b, R=R, B=B, L=L, stiff=stiff, near=near)
 
 
 def home(feet, R, B, L, at=0.5, **b):
@@ -17,50 +23,53 @@ def home(feet, R, B, L, at=0.5, **b):
 
 W = -0.37  # the left hand's place on the shaft
 STANCES = {
-    # enraged: the blade up over the right shoulder, ready to fall, the chest open (the core)
-    "RAGE": (dict(G, py=-0.17, pyaw=-0.12, syaw=-0.14, spitch=0.16, hyaw=0.2, hpitch=-0.2, fRz=-0.14, fRx=0.09, fLx=-0.09),
-             (0.42, 1.36, 0.3), (-128, 50), W),
-    # shielded: the shaft barred across the chest in both fists, sunk behind it
-    "SHIELD": (dict(G, py=-0.2, pyaw=0, syaw=0, spitch=0.24, hyaw=0, hpitch=-0.1, fLz=0, fRz=0, fLx=-0.09, fRx=0.09),
-               (0.3, 1.2, 0.5), (-92, 16), -0.45),
+    # enraged: the blade cocked high over the right shoulder in one hand, the left claw thrown forward (the core bare)
+    "RAGE": (dict(G, py=-0.22, pyaw=-0.16, syaw=-0.2, spitch=0.24, hyaw=0.32, hpitch=-0.28, cRu=0.4, cLu=0.2, fRz=-0.13,
+                  fRx=0.13, fLx=-0.12), (0.66, 1.5, 0.12), (-150, 48), (-0.5, 1.12, 0.66)),
+    # shielded: the broad side of the blade across his chest and throat, the left palm braced behind it, sunk low
+    "SHIELD": (dict(G, py=-0.27, pyaw=0, syaw=-0.05, spitch=0.32, hyaw=0.05, hpitch=-0.12, cLf=0.4, cRf=0.2, fLz=0.04,
+                    fRz=-0.06, fLx=-0.12, fRx=0.12), (0.34, 0.92, 0.5), (76, 38), 0.42),
 }
+FLAT = {"SHIELD": (0, 0)}  # where the blade's broad side faces
 
 A = {}
 
 A["hew"] = dict(
     note="hew (the regular blow): both fists on the shaft, the blade hauled up over the right shoulder while the right\n"
-         "leg lifts; the leg comes down and the whole trunk throws the blade down across the front, onto the floor",
-    strike=0.24, follow=0.42, recover=0.62, legs=True, lag=dict(head=0.05), keys=[
+         "leg lifts; the leg comes down and the trunk throws the blade slantwise across the front, out past his left leg",
+    strike=0.24, follow=0.45, recover=0.62, legs=True, lag=dict(head=0.05), keys=[
         K("A", 0.4, "inout", dict(py=-0.2, pz=0.03, pyaw=-0.25, syaw=-0.3, spitch=0.18, hyaw=0.35, fRz=-0.08),
           (0.5, 1.1, 0.25), (-110, 25), W),
-        K("A", 1, "out", dict(py=-0.05, pz=0.08, pyaw=-0.36, syaw=-0.42, spitch=-0.1, sroll=-0.1, hyaw=0.6, hpitch=0.05,
-                              cRu=0.4, cLu=0.35, fRz=-0.24, fRy=0.16, fRp=0.2), (0.4, 1.74, 0.0), (-158, 42), W),
-        K("S", 0.6, "in", dict(py=-0.1, pz=-0.02, pyaw=-0.14, syaw=-0.12, spitch=0.12, hyaw=0.25, cRu=0.35, cLu=0.3,
-                               fRz=-0.38, fRy=0.08), (0.36, 1.68, 0.48), (-28, 48), W),
-        K("S", 1, "lin", dict(py=-0.34, pz=-0.2, pyaw=0.16, ppitch=0.18, syaw=0.3, spitch=0.58, hyaw=-0.25, hpitch=-0.25,
-                              fRz=-0.44), (0.02, 0.6, 0.82), (22, -31), W),
-        K("F", 0.35, "out", dict(py=-0.38, pz=-0.21, pyaw=0.2, ppitch=0.2, syaw=0.36, spitch=0.62, hyaw=-0.3,
-                                 hpitch=-0.28, fRz=-0.44), (-0.03, 0.55, 0.8), (30, -32), W),
-        K("F", 1, "inout", dict(py=-0.35, pz=-0.18, pyaw=0.18, ppitch=0.18, syaw=0.32, spitch=0.55, hyaw=-0.26,
-                                hpitch=-0.28, fRz=-0.44), (0.0, 0.6, 0.78), (26, -31), W),
-        *home(dict(fRz=-0.27, fRy=0.08), (0.18, 0.78, 0.62), (-14, -28), W, syaw=0.2, spitch=0.36)])
+        K("A", 0.85, "out", dict(py=-0.05, pz=0.08, pyaw=-0.36, syaw=-0.42, spitch=-0.1, sroll=-0.1, hyaw=0.6, hpitch=0.05,
+                                 cRu=0.4, cLu=0.35, fRz=-0.24, fRy=0.16, fRp=0.2), (0.4, 1.74, 0.0), (-150, 42), W),
+        K("A", 1, "inout", dict(py=-0.06, pz=0.1, pyaw=-0.42, syaw=-0.5, spitch=-0.14, sroll=-0.12, hyaw=0.7, hpitch=0.05,
+                                cRu=0.42, cLu=0.35, fRz=-0.26, fRy=0.18, fRp=0.2), (0.44, 1.76, -0.04), (-156, 38), W),
+        K("S", 0.6, "in", dict(py=-0.1, pz=-0.02, pyaw=-0.1, syaw=-0.05, spitch=0.14, hyaw=0.2, cRu=0.35, cLu=0.3,
+                               fRz=-0.38, fRy=0.08), (0.34, 1.6, 0.5), (-10, 44), W),
+        K("S", 1, "lin", dict(py=-0.34, pz=-0.2, pyaw=0.24, ppitch=0.18, syaw=0.42, spitch=0.55, sroll=0.08, hyaw=-0.4,
+                              hpitch=-0.25, fRz=-0.44), (-0.08, 0.62, 0.74), (40, -28), W),
+        K("F", 0.35, "out", dict(py=-0.38, pz=-0.21, pyaw=0.32, ppitch=0.2, syaw=0.56, spitch=0.6, sroll=0.12, hyaw=-0.55,
+                                 hpitch=-0.28, fRz=-0.44), (-0.22, 0.58, 0.62), (62, -26), W),
+        K("F", 1, "inout", dict(tremble=0.006, py=-0.43, pz=-0.19, pyaw=0.36, ppitch=0.2, syaw=0.64, spitch=0.66, sroll=0.15,
+                                hyaw=-0.6, hpitch=-0.34, fRz=-0.44), (-0.28, 0.56, 0.56), (74, -24), W),
+        *home(dict(fRz=-0.27, fRy=0.08), (0.18, 0.78, 0.62), (24, -24), W, syaw=0.2, spitch=0.36)])
 
 A["rend"] = dict(
     note="rend (the second regular blow): the blade carried low round to his left in one hand, the back turned on the\n"
          "target, the left fist cocked behind; then a flat backhand rips through the front and on out to the right",
     strike=0.26, follow=0.45, recover=0.6, legs=True, lag=dict(head=0.05), keys=[
         K("A", 0.45, "inout", dict(py=-0.2, pyaw=0.25, syaw=0.3, spitch=0.28, hyaw=-0.3, cRf=0.3),
-          (-0.02, 0.86, 0.52), (45, -20), (-0.62, 0.95, 0.2)),
+          (-0.02, 0.88, 0.6), (38, -14), (-0.66, 0.98, 0.1)),
         K("A", 1, "out", dict(py=-0.27, pz=0.04, pyaw=0.45, syaw=0.6, spitch=0.34, hyaw=-0.7, cRf=0.45, cRu=0.05,
-                              fLz=-0.02, fLy=0.1), (-0.3, 0.9, 0.42), (112, -12), (-0.72, 1.1, -0.1)),
+                              fLz=-0.02, fLy=0.1), (-0.36, 0.98, 0.58), (72, 6), (-0.72, 1.12, -0.16)),
         K("S", 0.6, "in", dict(py=-0.28, pz=-0.04, pyaw=0.2, syaw=0.25, spitch=0.32, hyaw=-0.35, cRf=0.35, fLz=-0.16,
-                               fLy=0.05), (-0.02, 0.85, 0.7), (55, -14), (-0.72, 1.05, 0.0)),
+                               fLy=0.05), (-0.04, 0.9, 0.78), (44, -4), (-0.72, 1.05, -0.05)),
         K("S", 1, "lin", dict(py=-0.27, pz=-0.12, pyaw=-0.1, syaw=-0.12, spitch=0.32, hyaw=0.1, cRf=0.2, fLz=-0.24),
-          (0.3, 0.82, 0.78), (2, -17), (-0.7, 1.0, 0.15)),
+          (0.34, 0.86, 0.8), (-12, -10), (-0.7, 1.0, 0.1)),
         K("F", 0.4, "out", dict(py=-0.25, pz=-0.12, pyaw=-0.4, syaw=-0.55, spitch=0.26, hyaw=0.6, cRf=-0.1, fLz=-0.24),
-          (0.68, 0.95, 0.3), (-82, -6), (-0.5, 1.1, 0.5)),
-        K("F", 1, "inout", dict(py=-0.25, pz=-0.1, pyaw=-0.42, syaw=-0.58, spitch=0.25, hyaw=0.62, cRf=-0.1, fLz=-0.24),
-          (0.7, 0.94, 0.2), (-96, -10), (-0.45, 1.12, 0.52)),
+          (0.72, 1.0, 0.36), (-70, 2), (-0.55, 1.1, 0.42)),
+        K("F", 1, "inout", dict(py=-0.29, pz=-0.09, pyaw=-0.5, syaw=-0.7, spitch=0.2, sroll=-0.08, hyaw=0.78, cRf=-0.2,
+                                fLz=-0.24), (0.74, 1.06, 0.08), (-104, 14), (-0.4, 1.0, 0.6)),
         *home(dict(fLz=-0.1, fLy=0.07), (0.52, 0.86, 0.42), (-76, -20), (-0.15, 0.95, 0.5), syaw=-0.2, pyaw=-0.18,
               hyaw=0.2)])
 
@@ -78,8 +87,11 @@ A["smash"] = dict(
                               fRz=-0.06, fLz=0.02, fRx=0.1, fLx=-0.1), (0.04, 0.54, 0.84), (0, -32), W),
         K("F", 0.3, "out", dict(py=-0.43, pz=-0.1, pyaw=0, ppitch=0.38, syaw=0, spitch=0.78, hyaw=0, hpitch=-0.38,
                                 fRz=-0.06, fLz=0.02, fRx=0.1, fLx=-0.1), (0.04, 0.5, 0.84), (0, -28), W),
-        K("F", 1, "inout", dict(py=-0.38, pz=-0.08, pyaw=0, ppitch=0.34, syaw=0, spitch=0.68, hyaw=0, hpitch=-0.32,
-                                fRz=-0.06, fLz=0.02, fRx=0.1, fLx=-0.1), (0.05, 0.56, 0.82), (-2, -30), W),
+        K("F", 0.7, "inout", dict(tremble=0.01, py=-0.46, pz=-0.06, pyaw=-0.08, ppitch=0.36, syaw=-0.14, spitch=0.84,
+                                  sroll=-0.08, hyaw=0.12, hpitch=-0.45, fRz=-0.06, fLz=0.02, fRx=0.1, fLx=-0.1),
+          (0.08, 0.48, 0.78), (-8, -26), W),
+        K("F", 1, "in", dict(py=-0.34, pz=-0.02, pyaw=0.06, ppitch=0.26, syaw=0.1, spitch=0.56, sroll=0.05, hyaw=-0.1,
+                             hpitch=-0.3, fRz=-0.06, fLz=0.02, fRx=0.1, fLx=-0.1), (0.08, 0.68, 0.72), (6, -30), W),
         *home(dict(fRz=-0.09, fRx=0.07, fLz=0.05, fLx=-0.07), (0.16, 0.76, 0.64), (-26, -28), W, spitch=0.38)])
 
 A["cleave"] = dict(
@@ -96,8 +108,9 @@ A["cleave"] = dict(
                               fLx=-0.12, fLz=-0.24), (0.16, 0.84, 0.82), (0, -16), W),
         K("F", 0.35, "out", dict(py=-0.31, pz=-0.13, pyaw=0.46, syaw=0.62, spitch=0.32, hyaw=-0.55, cRf=0.5, fRz=0.05,
                                  fLx=-0.12, fLz=-0.24), (-0.32, 0.9, 0.62), (84, -8), (-0.6, 0.86, 0.1)),
-        K("F", 1, "inout", dict(py=-0.3, pz=-0.1, pyaw=0.5, syaw=0.66, spitch=0.32, hyaw=-0.6, cRf=0.5, fRz=0.05,
-                                fLx=-0.12, fLz=-0.24), (-0.36, 0.88, 0.55), (98, -12), (-0.62, 0.84, 0.05)),
+        K("F", 1, "inout", dict(py=-0.38, pz=-0.09, pyaw=0.6, syaw=0.84, spitch=0.4, sroll=0.1, hyaw=-0.85, cRf=0.5,
+                                fRz=0.05, fRp=-0.25, fLx=-0.12, fLz=-0.24), (-0.44, 1.0, 0.44), (116, 6),
+          (-0.66, 0.9, -0.06)),
         *home(dict(fRz=-0.02, fRy=0.06, fLz=-0.1, fLx=-0.08, fLy=0.03), (0.02, 0.88, 0.62), (28, -20), (-0.36, 0.86, 0.38),
               pyaw=0.26, syaw=0.3, hyaw=-0.3)])
 
@@ -116,42 +129,49 @@ A["flameWall"] = dict(
         K("F", 0.35, "out", dict(py=-0.05, pz=-0.16, pyaw=0.22, ppitch=0.02, syaw=0.3, spitch=-0.12, hyaw=-0.25,
                                  hpitch=-0.05, cRu=0.5, fRz=0.16, fRp=-0.25, fLz=-0.26), (0.12, 1.84, 0.6), (4, 66),
           (-0.78, 1.05, -0.05)),
-        K("F", 1, "inout", dict(py=-0.08, pz=-0.14, pyaw=0.2, ppitch=0.02, syaw=0.26, spitch=-0.08, hyaw=-0.22,
-                                hpitch=-0.05, cRu=0.45, fRz=0.16, fRp=-0.2, fLz=-0.26), (0.16, 1.76, 0.6), (0, 60),
-          (-0.76, 1.02, 0.0)),
+        K("F", 0.7, "inout", dict(tremble=0.02, py=-0.02, pz=-0.13, pyaw=0.3, ppitch=0.0, syaw=0.42, spitch=-0.22, hyaw=-0.4,
+                                  hpitch=-0.18, cRu=0.55, fRz=0.16, fRp=-0.3, fLz=-0.26), (0.06, 1.94, 0.46), (12, 82),
+          (-0.8, 1.16, -0.12)),
+        K("F", 1, "inout", dict(py=-0.14, pz=-0.13, pyaw=0.16, ppitch=0.04, syaw=0.2, spitch=0.04, hyaw=-0.15,
+                                hpitch=-0.12, cRu=0.4, fRz=0.16, fRp=-0.15, fLz=-0.26), (0.26, 1.6, 0.62), (-10, 44),
+          (-0.72, 0.98, 0.1)),
         *home(dict(fRz=0.0, fRy=0.08, fLz=-0.1), (0.26, 1.24, 0.6), (-28, 16), (-0.36, 0.95, 0.4), spitch=0.1,
               cRu=0.3)])
 
 A["inferno"] = dict(
-    note="the inferno (W 2.4, a ring of fire from his body): the shaft hugged to the chest in both fists, he folds over\n"
-         "his core; three breaths, each deeper and shaking harder; then he bursts open, arms, chest and stance flung wide",
+    note="the inferno (W 2.4, a ring of fire from his body): the blade barred over his bowed head in both fists, he folds\n"
+         "over his core and keeps sinking, step by step, shaking harder; then he bursts open, arms and stance flung wide",
     strike=0.24, follow=0.9, recover=0.75, legs=True, full=True, lag=dict(head=0.04), keys=[
-        K("A", 0.28, "inout", dict(py=-0.28, pyaw=0, ppitch=0.16, syaw=0, spitch=0.5, hyaw=0, hpitch=0.35, cRf=0.4,
-                                   cLf=0.4, fRz=-0.02, fLz=0.0), (0.24, 1.0, 0.52), (-88, 8), -0.42),
-        K("A", 0.42, "inout", dict(py=-0.2, pyaw=0, ppitch=0.1, syaw=0, spitch=0.32, hyaw=0, hpitch=0.2, cRf=0.4,
-                                   cLf=0.4, cRu=0.3, cLu=0.3, fRz=-0.02, fLz=0.0, tremble=0.008),
-          (0.24, 1.14, 0.5), (-88, 8), -0.42),
-        K("A", 0.6, "inout", dict(py=-0.35, pyaw=0, ppitch=0.2, syaw=0, spitch=0.6, hyaw=0, hpitch=0.42, cRf=0.45,
-                                  cLf=0.45, fRz=-0.02, fLz=0.0, tremble=0.014), (0.24, 0.9, 0.56), (-88, 8), -0.42),
-        K("A", 0.72, "inout", dict(py=-0.26, pyaw=0, ppitch=0.12, syaw=0, spitch=0.4, hyaw=0, hpitch=0.25, cRf=0.4,
-                                   cLf=0.4, cRu=0.35, cLu=0.35, fRz=-0.02, fLz=0.0, tremble=0.02),
-          (0.24, 1.08, 0.52), (-88, 8), -0.42),
-        K("A", 1, "inout", dict(py=-0.46, pyaw=0, ppitch=0.26, syaw=0, spitch=0.72, hyaw=0, hpitch=0.5, cRf=0.5, cLf=0.5,
-                                fRz=-0.02, fLz=0.0, tremble=0.032), (0.24, 0.74, 0.6), (-88, 6), -0.42),
-        K("S", 0.6, "in", dict(py=-0.3, pyaw=0, ppitch=0.12, syaw=0, spitch=0.28, hyaw=0, hpitch=0.1, cRu=0.2, cLu=0.2,
-                               cRf=0.15, cLf=0.15, fRz=-0.02, fLz=0.0, fRx=0.1, fLx=-0.1, fRy=0.03, fLy=0.03),
-          (0.62, 1.06, 0.56), (-82, 14), (-0.58, 1.06, 0.56)),
+        K("A", 0.2, "inout", dict(py=-0.2, pyaw=0, ppitch=0.1, syaw=0, spitch=0.24, hyaw=0, hpitch=0.1, cRu=0.4, cLu=0.4,
+                                  cRf=0.2, cLf=0.2, fRz=-0.02, fLz=0.0), (0.24, 1.62, 0.4), (76, 16), 0.36),
+        K("A", 0.4, "inout", dict(tremble=0.008, py=-0.3, pyaw=0, ppitch=0.17, syaw=0, spitch=0.46, hyaw=0, hpitch=0.28,
+                                  cRu=0.4, cLu=0.4, cRf=0.3, cLf=0.3, fRz=-0.02, fLz=0.0), (0.24, 1.46, 0.6), (76, 14), 0.36),
+        K("A", 0.52, "lin", dict(tremble=0.012, py=-0.32, pyaw=0, ppitch=0.18, syaw=0.04, spitch=0.5, hyaw=0, hpitch=0.32,
+                                 cRu=0.4, cLu=0.4, cRf=0.3, cLf=0.3, fRz=-0.02, fLz=0.0), (0.24, 1.42, 0.62), (78, 13), 0.36),
+        K("A", 0.68, "inout", dict(tremble=0.018, py=-0.42, pyaw=0, ppitch=0.24, syaw=-0.04, spitch=0.64, hyaw=0, hpitch=0.42,
+                                   cRu=0.42, cLu=0.42, cRf=0.35, cLf=0.35, fRz=-0.02, fLz=0.0), (0.24, 1.24, 0.72), (76, 12),
+          0.36),
+        K("A", 0.8, "lin", dict(tremble=0.024, py=-0.44, pyaw=0, ppitch=0.25, syaw=0.04, spitch=0.68, hyaw=0, hpitch=0.45,
+                                cRu=0.42, cLu=0.42, cRf=0.35, cLf=0.35, fRz=-0.02, fLz=0.0), (0.24, 1.2, 0.73), (78, 11), 0.36),
+        K("A", 1, "inout", dict(tremble=0.045, py=-0.58, pyaw=0, ppitch=0.32, syaw=0, spitch=0.84, hyaw=0, hpitch=0.55,
+                                cRu=0.45, cLu=0.45, cRf=0.4, cLf=0.4, fRz=-0.02, fLz=0.0), (0.24, 0.94, 0.8), (76, 10), 0.36),
+        K("S", 0.55, "in", dict(py=-0.3, pyaw=0, ppitch=0.12, syaw=0, spitch=0.28, hyaw=0, hpitch=0.1, cRu=0.3, cLu=0.3,
+                                cRf=0.1, cLf=0.1, fRz=-0.02, fLz=0.0, fRx=0.13, fLx=-0.13, fRy=0.03, fLy=0.03),
+          (0.58, 1.5, 0.56), (-30, 34), (-0.58, 1.42, 0.56)),
         K("S", 1, "lin", dict(py=-0.1, pz=-0.02, pyaw=0, ppitch=-0.04, syaw=0, spitch=-0.3, hyaw=0, hpitch=-0.35, cRu=0.4,
                              cLu=0.4, cRf=-0.35, cLf=-0.35, fRz=-0.02, fLz=0.0, fRx=0.16, fLx=-0.16),
           (0.92, 1.5, 0.08), (-72, 28), (-0.92, 1.5, 0.08)),
-        K("F", 0.25, "out", dict(tremble=0.014, py=-0.14, pz=-0.03, pyaw=0, ppitch=-0.04, syaw=0, spitch=-0.38, hyaw=0,
+        K("F", 0.25, "out", dict(tremble=0.02, py=-0.14, pz=-0.03, pyaw=0, ppitch=-0.04, syaw=0, spitch=-0.38, hyaw=0,
                                  hpitch=-0.45, cRu=0.45, cLu=0.45, cRf=-0.4, cLf=-0.4, fRz=-0.02, fLz=0.0, fRx=0.16,
                                  fLx=-0.16), (0.95, 1.4, -0.02), (-86, 22), (-0.95, 1.4, -0.02)),
-        K("F", 1, "inout", dict(tremble=0.01, py=-0.17, pyaw=0, ppitch=0, syaw=0, spitch=-0.22, hyaw=0, hpitch=-0.3,
-                                cRu=0.35, cLu=0.35, cRf=-0.3, cLf=-0.3, fRz=-0.02, fLz=0.0, fRx=0.16, fLx=-0.16),
-          (0.9, 1.22, 0.06), (-80, 5), (-0.9, 1.22, 0.06)),
-        *home(dict(fRz=-0.06, fRx=0.1, fRy=0.05, fLz=0.03, fLx=-0.1), (0.62, 1.02, 0.34), (-66, -10), (-0.45, 1.0, 0.36),
-              spitch=0.0)])
+        K("F", 0.65, "inout", dict(tremble=0.024, py=-0.1, pz=-0.04, pyaw=0.03, ppitch=-0.05, syaw=0.12, spitch=-0.46, hyaw=0.1,
+                                   hpitch=-0.52, cRu=0.5, cLu=0.5, cRf=-0.45, cLf=-0.45, fRz=-0.02, fLz=0.0, fRx=0.16,
+                                   fLx=-0.16), (0.92, 1.56, -0.04), (-80, 34), (-0.94, 1.5, -0.1)),
+        K("F", 1, "inout", dict(tremble=0.01, py=-0.2, pyaw=0, ppitch=0.03, syaw=0, spitch=-0.12, hyaw=0, hpitch=-0.3,
+                                cRu=0.3, cLu=0.3, cRf=-0.25, cLf=-0.25, fRz=-0.02, fLz=0.0, fRx=0.16, fLx=-0.16),
+          (0.88, 1.16, 0.1), (-74, 0), (-0.88, 1.16, 0.1)),
+        *home(dict(fRz=-0.06, fRx=0.13, fRy=0.05, fLz=0.04, fLx=-0.13), (0.72, 0.98, 0.3), (-50, -10), (-0.7, 1.02, 0.36),
+              spitch=0.06)])
 
 A["eruption"] = dict(
     note="the eruption (W 2.0, pillars of fire under the fighters): the blade turned point down and raised in both\n"
@@ -174,43 +194,46 @@ A["eruption"] = dict(
                              fRz=-0.38, fLz=0.1, fLp=-0.1), (0.2, 0.98, 0.56), (-24, -50), W),
         *home(dict(fRz=-0.24, fRy=0.09, fLz=0.08), (0.24, 1.0, 0.52), (-42, -34), W, spitch=0.16)])
 
-BAR = -0.47
 A["volcano"] = dict(
-    note="the volcano heart (W 3.0, the blow the party shares): he squats, takes the shaft like a bar and hauls the\n"
-         "mountain up: to the chest, a dip, over the head at arm's length, shaking; then drops with it onto one knee",
-    strike=0.26, follow=0.95, recover=0.95, legs=True, full=True, lag=dict(head=0.05), keys=[
-        K("A", 0.16, "inout", dict(py=-0.5, pz=0.06, pyaw=0, ppitch=0.34, syaw=0, spitch=0.6, hyaw=0, hpitch=-0.45,
-                                   cRu=0, cLu=0, fRz=0, fLz=0, fRx=0.1, fLx=-0.1), (0.3, 0.34, 0.6), (-90, 0), BAR),
-        K("A", 0.24, "lin", dict(tremble=0.016, py=-0.49, pz=0.06, pyaw=0, ppitch=0.32, syaw=0, spitch=0.56, hyaw=0,
-                                 hpitch=-0.5, cRu=0.05, cLu=0.05, fRz=0, fLz=0, fRx=0.1, fLx=-0.1),
-          (0.3, 0.38, 0.6), (-90, 0), BAR),
-        K("A", 0.46, "inout", dict(tremble=0.008, py=-0.12, pz=0.03, pyaw=0, ppitch=0, syaw=0, spitch=0.02, hyaw=0,
-                                   hpitch=-0.1, cRu=0.4, cLu=0.4, cRf=0.3, cLf=0.3, fRz=0, fLz=0, fRx=0.1, fLx=-0.1),
-          (0.3, 1.3, 0.44), (-90, 4), BAR),
-        K("A", 0.56, "inout", dict(py=-0.3, pz=0.03, pyaw=0, ppitch=0.05, syaw=0, spitch=0.08, hyaw=0, hpitch=-0.2,
-                                   cRu=0.4, cLu=0.4, cRf=0.3, cLf=0.3, fRz=0, fLz=0, fRx=0.1, fLx=-0.1),
-          (0.3, 1.14, 0.44), (-90, 4), BAR),
-        K("A", 0.7, "out", dict(tremble=0.012, py=-0.02, pz=0.0, pyaw=0, ppitch=-0.03, syaw=0, spitch=-0.12, hyaw=0,
-                                hpitch=-0.35, cRu=0.6, cLu=0.6, fRz=0, fLz=0, fRx=0.1, fLx=-0.1),
-          (0.3, 2.06, 0.16), (-90, 0), BAR),
-        K("A", 1, "inout", dict(tremble=0.03, py=0.02, pz=0.03, pyaw=0, ppitch=-0.05, syaw=0, spitch=-0.22, hyaw=0,
-                                hpitch=-0.45, cRu=0.7, cLu=0.7, fRz=0, fLz=0, fRx=0.1, fLx=-0.1, fRp=-0.2, fLp=-0.2),
-          (0.3, 2.12, 0.04), (-90, 0), BAR),
-        K("S", 0.5, "in", dict(py=-0.1, pz=-0.03, pyaw=0, ppitch=0.05, syaw=0, spitch=0.12, hyaw=0, hpitch=-0.1, cRu=0.5,
-                               cLu=0.5, fRz=-0.14, fRy=0.12, fRx=0.1, fLz=0.12, fLx=-0.08, fLp=-0.4),
-          (0.3, 1.74, 0.62), (-90, 0), BAR),
-        K("S", 1, "lin", dict(py=-0.5, pz=-0.08, pyaw=0, ppitch=0.32, syaw=0, spitch=0.62, hyaw=0, hpitch=-0.3, cRf=0.35,
-                              cLf=0.35, fRz=-0.38, fRx=0.1, fLz=0.42, fLx=-0.06, fLy=0.13, fLp=-0.95),
-          (0.3, 0.2, 0.72), (-90, -2), BAR),
-        K("F", 0.25, "out", dict(py=-0.54, pz=-0.08, pyaw=0, ppitch=0.34, syaw=0, spitch=0.68, hyaw=0, hpitch=-0.35,
-                                 cRf=0.35, cLf=0.35, fRz=-0.38, fRx=0.1, fLz=0.42, fLx=-0.06, fLy=0.13, fLp=-0.95),
-          (0.3, 0.17, 0.72), (-90, -2), BAR),
-        K("F", 1, "inout", dict(tremble=0.006, py=-0.5, pz=-0.06, pyaw=0, ppitch=0.3, syaw=0, spitch=0.52, hyaw=0,
-                                hpitch=-0.45, cRf=0.3, cLf=0.3, fRz=-0.38, fRx=0.1, fLz=0.42, fLx=-0.06, fLy=0.13,
-                                fLp=-0.95), (0.3, 0.26, 0.7), (-90, -2), BAR),
-        K("R", 0.55, "in", dict(py=-0.28, pz=0, pyaw=0, ppitch=0.18, syaw=0, spitch=0.36, hyaw=0, hpitch=-0.25,
-                                fRz=-0.36, fRx=0.09, fLz=0.24, fLy=0.1, fLx=-0.06, fLp=-0.35), (0.28, 0.66, 0.6),
-          (-74, -12), W), "guard"])
+    note="the volcano heart (W 3.0, the blow the party shares): he digs the blade into the floor, hauls it up before his\n"
+         "face, dips under its weight and stretches it straight up at the sky, shaking; then drives it upright into the\n"
+         "floor between his feet and leans his whole weight on it",
+    strike=0.34, follow=0.95, recover=0.95, legs=True, full=True, lag=dict(head=0.05), keys=[
+        K("A", 0.16, "inout", dict(py=-0.48, pz=0.04, pyaw=0, ppitch=0.32, syaw=0, spitch=0.6, hyaw=0, hpitch=-0.45,
+                                   fRz=0, fLz=0, fRx=0.13, fLx=-0.13), (0.12, 0.62, 0.62), (0, -36), W),
+        K("A", 0.24, "lin", dict(tremble=0.018, py=-0.5, pz=0.05, pyaw=0, ppitch=0.33, syaw=0, spitch=0.64, hyaw=0,
+                                 hpitch=-0.5, fRz=0, fLz=0, fRx=0.13, fLx=-0.13), (0.12, 0.6, 0.6), (0, -36), W),
+        K("A", 0.46, "inout", dict(tremble=0.008, py=-0.14, pz=0.03, pyaw=0, ppitch=0, syaw=0, spitch=0.0, hyaw=0,
+                                   hpitch=-0.1, cRu=0.35, cLu=0.35, cRf=0.3, cLf=0.3, fRz=0, fLz=0, fRx=0.13, fLx=-0.13),
+          (0.1, 1.3, 0.56), (0, 80), W),
+        K("A", 0.58, "inout", dict(tremble=0.012, py=-0.36, pz=0.03, pyaw=0, ppitch=0.08, syaw=0, spitch=0.18, hyaw=0,
+                                   hpitch=-0.2, cRu=0.3, cLu=0.3, cRf=0.3, cLf=0.3, fRz=0, fLz=0, fRx=0.13, fLx=-0.13),
+          (0.1, 1.02, 0.56), (0, 82), W),
+        K("A", 0.76, "out", dict(tremble=0.016, py=-0.04, pz=0.0, pyaw=0, ppitch=-0.03, syaw=0, spitch=-0.14, hyaw=0,
+                                 hpitch=-0.4, cRu=0.6, cLu=0.6, fRz=0, fLz=0, fRx=0.13, fLx=-0.13),
+          (0.1, 1.98, 0.3), (0, 88), W),
+        K("A", 1, "inout", dict(tremble=0.034, py=0.03, pz=0.02, pyaw=0, ppitch=-0.05, syaw=0, spitch=-0.26, hyaw=0,
+                                hpitch=-0.5, cRu=0.75, cLu=0.75, fRz=0, fLz=0, fRx=0.13, fLx=-0.13, fRp=-0.25, fLp=-0.25),
+          (0.1, 2.1, 0.16), (0, 90), W),
+        K("S", 0.45, "in", dict(py=-0.06, pz=-0.01, pyaw=0, ppitch=0.04, syaw=0, spitch=0.06, hyaw=0, hpitch=0.05, cRu=0.55,
+                                cLu=0.55, fRz=0, fLz=0, fRx=0.15, fLx=-0.15), (0.1, 1.78, 0.66), (0, 24), W),
+        K("S", 0.72, "lin", dict(py=-0.2, pz=0.0, pyaw=0, ppitch=0.1, syaw=0, spitch=0.24, hyaw=0, hpitch=0.12, cRu=0.4,
+                                 cLu=0.4, fRz=0, fLz=0, fRx=0.17, fLx=-0.17), (0.08, 1.46, 0.6), (0, -44), W),
+        K("S", 1, "lin", dict(py=-0.46, pz=0.04, pyaw=0, ppitch=0.24, syaw=0, spitch=0.46, hyaw=0, hpitch=0.1, cRu=0.15,
+                              cLu=0.15, cRf=0.25, cLf=0.25, fRz=0, fLz=0, fRx=0.2, fLx=-0.2, fRyaw=-0.35, fLyaw=0.35),
+          (0.06, 0.78, 0.5), (0, -84), W),
+        K("F", 0.2, "out", dict(py=-0.54, pz=0.04, pyaw=0, ppitch=0.28, syaw=0, spitch=0.56, hyaw=0, hpitch=0.2, cRf=0.25,
+                                cLf=0.25, fRz=0, fLz=0, fRx=0.2, fLx=-0.2, fRyaw=-0.35, fLyaw=0.35),
+          (0.06, 0.7, 0.52), (0, -84), W),
+        K("F", 0.7, "inout", dict(tremble=0.022, py=-0.6, pz=0.03, pyaw=0.05, ppitch=0.32, syaw=0.12, spitch=0.66, hyaw=-0.05,
+                                  hpitch=0.3, cRu=0.2, cLu=0.2, cRf=0.25, cLf=0.25, fRz=0, fLz=0, fRx=0.2, fLx=-0.2,
+                                  fRyaw=-0.35, fLyaw=0.35), (0.06, 0.66, 0.54), (6, -80), W),
+        K("F", 1, "inout", dict(tremble=0.01, py=-0.5, pz=0.04, pyaw=0, ppitch=0.24, syaw=-0.08, spitch=0.48, hyaw=0.05,
+                                hpitch=-0.35, cRu=0.1, cLu=0.1, cRf=0.2, cLf=0.2, fRz=0, fLz=0, fRx=0.2, fLx=-0.2,
+                                fRyaw=-0.35, fLyaw=0.35), (0.06, 0.72, 0.52), (-4, -82), W),
+        K("R", 0.45, "in", dict(py=-0.26, pz=0, pyaw=0, ppitch=0.14, syaw=0, spitch=0.3, hyaw=0, hpitch=-0.25,
+                                fRz=-0.05, fRx=0.15, fLz=0.03, fLy=0.07, fLx=-0.14), (0.2, 1.0, 0.56), (-20, -52), W),
+        "guard"])
 
 A["brand"] = dict(
     note="the cinder brand (W 1.2, a mark on one fighter): the blade drawn back over the shoulder like a javelin, its\n"
@@ -254,36 +277,43 @@ A["fireballs"] = dict(
         K("F", 0.4, "out", dict(py=-0.29, pz=-0.18, pyaw=-0.38, syaw=-0.52, spitch=0.34, hyaw=0.75, hpitch=-0.18,
                                 cLf=0.5, fLz=-0.38, fRz=0.14, fRp=-0.28, wLp=-0.7), (0.72, 0.92, -0.08), (-112, 22),
           (0.16, 1.0, 0.92)),
-        K("F", 1, "inout", dict(py=-0.27, pz=-0.15, pyaw=-0.36, syaw=-0.48, spitch=0.32, hyaw=0.68, hpitch=-0.16,
-                                cLf=0.45, fLz=-0.38, fRz=0.14, fRp=-0.25, wLp=-0.4), (0.72, 0.92, -0.04), (-108, 18),
-          (0.18, 0.94, 0.86)),
+        K("F", 1, "inout", dict(py=-0.37, pz=-0.16, pyaw=-0.48, syaw=-0.7, spitch=0.46, sroll=-0.1, hyaw=0.95, hpitch=-0.25,
+                                cLf=0.55, fLz=-0.38, fRz=0.14, fRp=-0.36, wLp=-0.3), (0.7, 1.0, -0.2), (-132, 26),
+          (0.34, 0.78, 0.72)),
         *home(dict(fLz=-0.16, fLy=0.08, fRz=0.02), (0.5, 0.9, 0.36), (-80, -4), (0.0, 0.92, 0.6), pyaw=-0.14,
               syaw=-0.2, hyaw=0.26)])
 
+BAR = -0.45  # the left hand of a wide grip
 A["magma"] = dict(
-    note="the magma slam (W 1.2, magma bursting from where he stands): down into a deep squat, then the whole giant\n"
-         "leaves the floor with the blade over his head and lands with it, both feet at once, folded over the crater",
-    strike=0.36, follow=0.65, recover=0.75, legs=True, full=True, lag=dict(head=0.05), keys=[
-        K("A", 0.55, "inout", dict(py=-0.5, pz=0.04, pyaw=0, ppitch=0.32, syaw=0, spitch=0.58, hyaw=0, hpitch=-0.4,
-                                   fRz=-0.02, fLz=0.0, fRx=0.1, fLx=-0.1), (0.28, 0.5, 0.5), (-84, -4), W),
-        K("A", 0.7, "inout", dict(tremble=0.014, py=-0.53, pz=0.04, pyaw=0, ppitch=0.34, syaw=0, spitch=0.62, hyaw=0,
-                                  hpitch=-0.45, fRz=-0.02, fLz=0.0, fRx=0.1, fLx=-0.1), (0.3, 0.48, 0.46), (-88, -2), W),
-        K("A", 1, "in", dict(air=0.02, py=0.0, pz=0.0, pyaw=0, ppitch=0, syaw=0, spitch=0.0, hyaw=0, hpitch=-0.15, cRu=0.4,
-                             cLu=0.4, fRz=-0.02, fLz=0.0, fRx=0.1, fLx=-0.1, fRp=-0.35, fLp=-0.35),
-          (0.26, 1.56, 0.44), (-110, 50), W),
-        K("S", 0.42, "out", dict(air=0.34, py=0.0, pz=-0.02, pyaw=0, ppitch=-0.05, syaw=0, spitch=-0.26, hyaw=0, hpitch=0,
-                                 cRu=0.55, cLu=0.55, fRz=0.06, fRy=0.12, fLz=0.1, fLy=0.14, fRx=0.1, fLx=-0.1, fRp=-0.45,
-                                 fLp=-0.45), (0.1, 2.02, 0.04), (-172, 30), W),
-        K("S", 0.78, "in", dict(air=0.14, py=0.0, pz=-0.04, pyaw=0, ppitch=0.1, syaw=0, spitch=0.2, hyaw=0, hpitch=-0.1,
-                                cRu=0.45, cLu=0.45, fRz=-0.02, fRy=0.02, fLz=0.02, fLy=0.02, fRx=0.12, fLx=-0.12),
-          (0.08, 1.74, 0.62), (-2, 38), W),
-        K("S", 1, "lin", dict(air=0, py=-0.42, pz=-0.04, pyaw=0, ppitch=0.34, syaw=0, spitch=0.66, hyaw=0, hpitch=-0.35,
-                              fRz=-0.04, fLz=0.0, fRx=0.15, fLx=-0.15, fRy=0, fLy=0), (0.04, 0.42, 0.86), (0, -20), W),
-        K("F", 0.25, "out", dict(py=-0.54, pz=-0.04, pyaw=0, ppitch=0.38, syaw=0, spitch=0.74, hyaw=0, hpitch=-0.4,
-                                 fRz=-0.04, fLz=0.0, fRx=0.15, fLx=-0.15), (0.04, 0.32, 0.82), (0, -14), W),
-        K("F", 1, "inout", dict(py=-0.42, pz=-0.02, pyaw=0, ppitch=0.3, syaw=0, spitch=0.6, hyaw=0, hpitch=-0.35,
-                                fRz=-0.04, fLz=0.0, fRx=0.15, fLx=-0.15), (0.06, 0.46, 0.8), (-2, -22), W),
-        *home(dict(fRz=-0.07, fRx=0.09, fRy=0.05, fLz=0.03, fLx=-0.1), (0.18, 0.7, 0.62), (-30, -26), W, spitch=0.4)])
+    note="the magma slam (W 1.2, magma bursting from where he stands): the shaft pressed crosswise over his head, the right\n"
+         "knee hauled up to the belly; then the foot stamps down in a long low lunge and the blade is rammed flat along the\n"
+         "floor, ploughs on and is wrenched out of the crack",
+    strike=0.3, follow=0.65, recover=0.75, legs=True, full=True, lag=dict(head=0.05), keys=[
+        K("A", 0.35, "inout", dict(py=-0.4, pz=0.03, pyaw=0, ppitch=0.24, syaw=0, spitch=0.44, hyaw=0, hpitch=-0.3,
+                                   fRz=-0.02, fLz=0.0, fRx=0.08, fLx=-0.08), (0.3, 0.72, 0.52), (-88, 0), BAR),
+        K("A", 0.78, "inout", dict(py=-0.04, pz=0.05, px=-0.06, pyaw=-0.1, ppitch=-0.04, syaw=-0.12, spitch=-0.14, sroll=0.08,
+                                   hyaw=0.2, hpitch=0.05, cRu=0.6, cLu=0.6, fRz=-0.24, fRy=0.4, fRp=0.15, fRx=0.06, fLz=0.02,
+                                   fLx=-0.04), (0.34, 1.98, 0.14), (-88, 6), BAR),
+        K("A", 1, "inout", dict(tremble=0.016, py=-0.02, pz=0.08, px=-0.07, pyaw=-0.16, ppitch=-0.06, syaw=-0.2, spitch=-0.24,
+                                sroll=0.1, hyaw=0.32, hpitch=0.1, cRu=0.65, cLu=0.65, fRz=-0.26, fRy=0.48, fRp=0.2, fRx=0.06,
+                                fLz=0.02, fLx=-0.04), (0.36, 2.0, 0.04), (-94, 10), BAR),
+        K("S", 0.5, "in", dict(py=-0.22, pz=-0.06, pyaw=-0.2, ppitch=0.1, syaw=-0.3, spitch=0.3, hyaw=0.45, hpitch=-0.1,
+                               cRu=0.3, cLu=0.3, fRz=-0.46, fRy=0.2, fRx=0.1, fLz=0.14, fLx=-0.06, fLp=-0.3),
+          (0.56, 1.0, 0.3), (-52, -12), W),
+        K("S", 1, "lin", dict(py=-0.5, pz=-0.2, pyaw=0.12, ppitch=0.42, syaw=0.2, spitch=0.7, hyaw=-0.2, hpitch=-0.55,
+                              cRf=0.4, cLf=0.2, fRz=-0.6, fRy=0, fRx=0.12, fLz=0.36, fLx=-0.08, fLp=-0.7),
+          (0.12, 0.26, 1.02), (0, -5), W),
+        K("F", 0.3, "out", dict(py=-0.56, pz=-0.27, pyaw=0.18, ppitch=0.46, syaw=0.28, spitch=0.74, hyaw=-0.28, hpitch=-0.6,
+                                cRf=0.45, cLf=0.2, fRz=-0.6, fRx=0.12, fLz=0.36, fLx=-0.08, fLp=-0.75),
+          (0.1, 0.2, 1.14), (2, -3), W),
+        K("F", 0.68, "inout", dict(tremble=0.02, py=-0.58, pz=-0.25, pyaw=0.1, ppitch=0.44, syaw=0.12, spitch=0.8, hyaw=-0.12,
+                                   hpitch=-0.6, cRf=0.4, cLf=0.2, fRz=-0.6, fRx=0.12, fLz=0.36, fLx=-0.08, fLp=-0.75),
+          (0.12, 0.2, 1.08), (-6, -4), W),
+        K("F", 1, "in", dict(py=-0.36, pz=-0.18, pyaw=-0.02, ppitch=0.28, syaw=-0.05, spitch=0.5, hyaw=0.05, hpitch=-0.4,
+                             cRu=0.2, cLu=0.2, fRz=-0.6, fRx=0.12, fLz=0.36, fLx=-0.08, fLp=-0.6),
+          (0.18, 0.6, 0.9), (-10, 18), W),
+        *home(dict(fRz=-0.36, fRx=0.12, fRy=0.09, fLz=0.2, fLx=-0.09, fLp=-0.25), (0.34, 0.8, 0.64), (-26, 0), W,
+              spitch=0.38)])
 
 A["meteor"] = dict(
     note="the meteor (W 1.6, rocks from the sky): the left claw thrown up at the sky, the whole side stretched after it,\n"
@@ -317,27 +347,30 @@ A["meteor"] = dict(
 
 A["roar"] = dict(
     note="the roar (the first aggro and the second phase): a long breath, the chest filling, the weight on the heels;\n"
-         "then he throws the roar at the fighters, bent toward them, the arms flung low and wide, the head up and shaking",
+         "then he throws the roar at the fighters in two surges, the head up and shaking, the arms dragged wide and high",
     strike=0.26, follow=1.05, recover=0.65, legs=True, lag=dict(head=0.07), keys=[
-        K("A", 0.3, "inout", dict(py=-0.24, pyaw=0, syaw=0, spitch=0.4, hyaw=0, hpitch=0.3, fRz=-0.08, fLz=0.02),
-          (0.3, 0.76, 0.46), (-64, -20), (-0.36, 0.8, 0.4)),
-        K("A", 1, "inout", dict(py=-0.02, pz=0.1, pyaw=0, ppitch=-0.06, syaw=0, spitch=-0.3, hyaw=0, hpitch=0.25, cRu=0.55,
-                                cLu=0.55, fRz=-0.1, fRy=0.1, fRp=0.15, fLz=0.04), (0.5, 1.12, 0.32), (-80, 10),
-          (-0.42, 1.24, 0.38)),
-        K("S", 1, "in", dict(py=-0.26, pz=-0.12, pyaw=0, ppitch=0.14, syaw=0, spitch=0.36, hyaw=0, hpitch=-0.62, cRu=0.35,
-                             cLu=0.35, cRf=-0.3, cLf=-0.3, fRz=-0.3, fRx=0.1, fLz=0.08, fLx=-0.1),
-          (0.8, 0.92, -0.06), (-98, 12), (-0.86, 1.0, 0.0)),
-        K("F", 0.45, "inout", dict(tremble=0.026, py=-0.29, pz=-0.15, pyaw=0.05, ppitch=0.16, syaw=0.14, spitch=0.34,
-                                   hyaw=0.1, hpitch=-0.72, cRu=0.4, cLu=0.4, cRf=-0.35, cLf=-0.35, fRz=-0.3, fRx=0.1,
-                                   fLz=0.08, fLx=-0.1), (0.84, 0.98, -0.02), (-92, 16), (-0.86, 1.02, -0.1)),
-        K("F", 0.85, "inout", dict(tremble=0.022, py=-0.29, pz=-0.15, pyaw=-0.05, ppitch=0.16, syaw=-0.14, spitch=0.34,
-                                   hyaw=-0.1, hpitch=-0.72, cRu=0.4, cLu=0.4, cRf=-0.35, cLf=-0.35, fRz=-0.3, fRx=0.1,
-                                   fLz=0.08, fLx=-0.1), (0.8, 0.96, -0.12), (-102, 14), (-0.88, 1.02, 0.02)),
-        K("F", 1, "inout", dict(py=-0.26, pz=-0.1, pyaw=0, ppitch=0.14, syaw=0, spitch=0.32, hyaw=0, hpitch=-0.4,
-                                cRu=0.25, cLu=0.25, cRf=-0.2, cLf=-0.2, fRz=-0.3, fRx=0.1, fLz=0.08, fLx=-0.1),
-          (0.76, 0.9, 0.02), (-90, 4), (-0.8, 0.94, 0.08)),
-        *home(dict(fRz=-0.2, fRy=0.08, fRx=0.07, fLz=0.07, fLx=-0.07), (0.54, 0.88, 0.36), (-68, -12),
-              (-0.38, 0.9, 0.42), spitch=0.24)])
+        K("A", 0.3, "inout", dict(py=-0.26, pyaw=0, syaw=0, spitch=0.42, hyaw=0, hpitch=0.3, fRz=-0.08, fLz=0.02),
+          (0.46, 0.76, 0.46), (-50, -20), (-0.4, 0.8, 0.44)),
+        K("A", 1, "inout", dict(tremble=0.008, py=-0.02, pz=0.1, pyaw=0, ppitch=-0.06, syaw=0, spitch=-0.32, hyaw=0,
+                                hpitch=0.25, cRu=0.55, cLu=0.55, fRz=-0.1, fRy=0.1, fRp=0.15, fLz=0.02), (0.5, 1.12, 0.32),
+          (-80, 10), (-0.42, 1.24, 0.38)),
+        K("S", 1, "in", dict(py=-0.28, pz=-0.12, pyaw=0, ppitch=0.14, syaw=0, spitch=0.34, hyaw=0, hpitch=-0.75, cRu=0.3,
+                             cLu=0.3, cRf=-0.25, cLf=-0.25, fRz=-0.3, fRx=0.12, fLz=0.08, fLx=-0.12),
+          (0.8, 0.84, 0.0), (-98, 0), (-0.86, 0.9, 0.06)),
+        K("F", 0.24, "out", dict(tremble=0.05, py=-0.34, pz=-0.16, pyaw=0.06, ppitch=0.17, syaw=0.18, spitch=0.42, hyaw=0.12,
+                                 hpitch=-0.95, cRu=0.4, cLu=0.4, cRf=-0.35, cLf=-0.35, fRz=-0.3, fRx=0.12, fLz=0.08,
+                                 fLx=-0.12), (0.86, 0.96, 0.0), (-90, 16), (-0.86, 1.0, -0.1)),
+        K("F", 0.46, "inout", dict(tremble=0.03, py=-0.22, pz=-0.08, pyaw=0, ppitch=0.08, syaw=0.02, spitch=0.12, hyaw=0,
+                                   hpitch=-0.8, cRu=0.5, cLu=0.5, cRf=-0.35, cLf=-0.35, fRz=-0.3, fRx=0.12, fLz=0.08,
+                                   fLx=-0.12), (0.86, 1.2, 0.02), (-84, 26), (-0.88, 1.22, 0.02)),
+        K("F", 0.72, "inout", dict(tremble=0.055, py=-0.36, pz=-0.17, pyaw=-0.07, ppitch=0.18, syaw=-0.2, spitch=0.44,
+                                   hyaw=-0.12, hpitch=-1.0, cRu=0.45, cLu=0.45, cRf=-0.45, cLf=-0.45, fRz=-0.3, fRx=0.12,
+                                   fLz=0.08, fLx=-0.12), (0.84, 1.1, -0.22), (-112, 30), (-0.92, 1.18, 0.0)),
+        K("F", 1, "inout", dict(tremble=0.015, py=-0.28, pz=-0.1, pyaw=0, ppitch=0.14, syaw=0, spitch=0.34, hyaw=0,
+                                hpitch=-0.5, cRu=0.25, cLu=0.25, cRf=-0.15, cLf=-0.15, fRz=-0.3, fRx=0.12, fLz=0.08,
+                                fLx=-0.12), (0.78, 0.86, 0.1), (-70, 0), (-0.8, 0.94, 0.14)),
+        *home(dict(fRz=-0.2, fRy=0.08, fRx=0.11, fLz=0.07, fLx=-0.11), (0.68, 0.82, 0.3), (-40, -12),
+              (-0.68, 0.92, 0.4), spitch=0.3)])
 
 A["rage"] = dict(
     note="the rage (his last phase, the enrage): he shuts round his core like a fist, shaking; it blows him upright, the\n"
@@ -357,34 +390,43 @@ A["rage"] = dict(
         K("F", 0.14, "out", dict(tremble=0.026, py=0.0, pz=0.02, pyaw=0, ppitch=-0.05, syaw=0, spitch=-0.36, hyaw=0,
                                  hpitch=-0.55, cRu=0.7, cLu=0.35, cLf=-0.4, fRz=-0.04, fLz=0.02, fRx=0.1, fLx=-0.1),
           (0.42, 2.16, 0.0), (-80, 78), (-0.95, 1.42, -0.04)),
-        K("F", 0.48, "inout", dict(tremble=0.02, py=0.0, pz=0.02, pyaw=0, ppitch=-0.05, syaw=0, spitch=-0.32, hyaw=0,
-                                   hpitch=-0.5, cRu=0.7, cLu=0.35, cLf=-0.4, fRz=-0.04, fRy=0.02, fLz=0.02, fRx=0.1,
-                                   fLx=-0.1), (0.42, 2.14, 0.04), (-80, 80), (-0.92, 1.36, 0.0)),
+        K("F", 0.32, "inout", dict(tremble=0.045, py=0.02, pz=0.04, pyaw=0.05, ppitch=-0.06, syaw=0.16, spitch=-0.44, hyaw=0.05,
+                                   hpitch=-0.62, cRu=0.75, cLu=0.4, cLf=-0.45, fRz=-0.04, fLz=0.02, fRx=0.1, fLx=-0.1,
+                                   fRp=-0.2, fLp=-0.2), (0.34, 2.2, 0.04), (10, 76), (-0.94, 1.54, -0.14)),
+        K("F", 0.48, "inout", dict(tremble=0.03, py=-0.02, pz=0.02, pyaw=-0.04, ppitch=-0.04, syaw=-0.14, spitch=-0.28,
+                                   hyaw=0, hpitch=-0.5, cRu=0.7, cLu=0.35, cLf=-0.4, fRz=-0.04, fRy=0.02, fLz=0.02, fRx=0.1,
+                                   fLx=-0.1), (0.5, 2.1, 0.06), (-96, 72), (-0.9, 1.26, 0.06)),
         K("F", 0.62, "in", dict(py=-0.3, pz=-0.06, pyaw=0, ppitch=0.16, syaw=-0.05, spitch=0.34, hyaw=0.05, hpitch=-0.55,
                                 cRf=0.2, cLf=-0.2, fRz=-0.04, fLz=0.02, fRx=0.1, fLx=-0.1), (0.48, 0.56, 0.62), (-60, 74),
           (-0.84, 0.96, 0.1)),
-        K("F", 1, "inout", dict(tremble=0.016, py=-0.28, pz=-0.06, pyaw=0, ppitch=0.15, syaw=-0.05, spitch=0.32, hyaw=0.05,
-                                hpitch=-0.6, cRf=0.2, cLf=-0.2, fRz=-0.04, fLz=0.02, fRx=0.1, fLx=-0.1),
-          (0.48, 0.57, 0.62), (-60, 74), (-0.82, 1.0, 0.12)),
+        K("F", 0.8, "inout", dict(tremble=0.03, py=-0.4, pz=-0.09, pyaw=0.04, ppitch=0.2, syaw=0.1, spitch=0.5, hyaw=-0.05,
+                                  hpitch=-0.75, cRf=0.2, cLf=-0.3, fRz=-0.04, fLz=0.02, fRx=0.1, fLx=-0.1),
+          (0.48, 0.56, 0.64), (-60, 78), (-0.84, 0.84, 0.0)),
+        K("F", 1, "inout", dict(tremble=0.016, py=-0.24, pz=-0.04, pyaw=0, ppitch=0.12, syaw=-0.08, spitch=0.22, hyaw=0.05,
+                                hpitch=-0.55, cRu=0.25, cLu=0.25, cRf=0.1, cLf=-0.2, fRz=-0.04, fLz=0.02, fRx=0.1,
+                                fLx=-0.1), (0.5, 0.62, 0.6), (-60, 70), (-0.8, 1.06, 0.16)),
         *home(dict(fRz=-0.07, fRx=0.07, fRy=0.05, fLz=0.04, fLx=-0.07), (0.38, 0.86, 0.56), (-64, 26), (-0.4, 0.94, 0.4),
               spitch=0.24)])
 
 A["stagger"] = dict(
-    note="the stagger (a broken cast): knocked back off his heels, the blade thrown wide; he folds over the shaft planted\n"
-         "before him, the left hand pressed on the core, sways on it and heaves himself up",
+    note="the stagger (a broken cast): the blow turns him, his right knee gives and the blade drops to the floor; he folds\n"
+         "over the planted shaft, the left hand pressed on the core, sways on it and heaves himself up",
     strike=0.2, follow=1.7, recover=0.9, legs=True, lag=dict(head=0.1), keys=[
-        K("S", 1, "out", dict(py=-0.1, pz=0.16, pyaw=-0.15, ppitch=-0.16, syaw=-0.25, spitch=-0.36, sroll=-0.12, hyaw=0.1,
-                              hpitch=-0.4, cRu=0.3, cLu=0.3, fRz=0.12, fRy=0.06, fLz=0.1), (0.76, 1.24, 0.0), (-104, 12),
-          (-0.7, 1.4, 0.3)),
+        K("S", 1, "out", dict(py=-0.32, pz=0.14, pyaw=-0.3, ppitch=-0.08, proll=-0.08, syaw=-0.35, spitch=-0.12, sroll=-0.24,
+                              hyaw=0.3, hpitch=0.2, hroll=-0.22, cRu=-0.05, cLu=0.35, fRz=0.2, fRx=0.12, fRp=-0.45, fLz=-0.1),
+          (0.74, 0.7, 0.04), (-84, -38), (-0.44, 1.16, 0.5)),
         K("F", 0.3, "in", dict(py=-0.44, pz=0.02, pyaw=-0.1, ppitch=0.26, syaw=-0.12, spitch=0.5, sroll=0.05, hyaw=0,
                                hpitch=0.45, hroll=0.1, cRu=0.2, cRf=0.3, fRz=0.16, fRp=-0.3, fLz=-0.1),
           (0.3, 0.82, 0.66), (-20, -72), (-0.02, 1.0, 0.5)),
         K("F", 0.4, "out", dict(py=-0.48, pz=0.0, pyaw=-0.1, ppitch=0.3, syaw=-0.12, spitch=0.58, sroll=0.08, hyaw=0,
                                 hpitch=0.55, hroll=0.15, cRu=0.25, cRf=0.3, fRz=0.16, fRp=-0.32, fLz=-0.1),
           (0.3, 0.8, 0.66), (-20, -72), (-0.02, 0.92, 0.54)),
-        K("F", 0.7, "inout", dict(py=-0.42, pz=0.03, pyaw=-0.05, ppitch=0.24, syaw=-0.02, spitch=0.5, sroll=-0.1, hyaw=0.12,
-                                  hpitch=0.45, hroll=-0.18, cRu=0.2, cRf=0.3, fRz=0.16, fRp=-0.28, fLz=-0.1),
-          (0.3, 0.83, 0.64), (-24, -72), (-0.04, 0.98, 0.52)),
+        K("F", 0.55, "inout", dict(tremble=0.014, py=-0.36, pz=0.04, px=-0.05, pyaw=0.02, ppitch=0.2, syaw=0.12, spitch=0.42,
+                                   sroll=-0.16, hyaw=0.2, hpitch=0.3, hroll=-0.24, cRu=0.2, cRf=0.3, fRz=0.16, fRp=-0.25,
+                                   fLz=-0.1), (0.3, 0.88, 0.62), (-28, -72), (-0.04, 1.04, 0.5)),
+        K("F", 0.72, "inout", dict(tremble=0.024, py=-0.54, pz=0.0, px=0.04, pyaw=-0.12, ppitch=0.32, syaw=-0.18, spitch=0.68,
+                                   sroll=0.16, hyaw=-0.1, hpitch=0.6, hroll=0.2, cRu=0.3, cRf=0.3, fRz=0.16, fRp=-0.36,
+                                   fLz=-0.1), (0.3, 0.76, 0.66), (-16, -72), (-0.04, 0.86, 0.56)),
         K("F", 1, "inout", dict(py=-0.44, pz=0.0, pyaw=-0.05, ppitch=0.28, syaw=-0.05, spitch=0.5, sroll=0.05, hyaw=0.05,
                                 hpitch=0.15, hroll=0.05, cRu=0.25, cRf=0.3, fRz=0.16, fRp=-0.3, fLz=-0.1),
           (0.3, 0.8, 0.66), (-20, -72), (-0.02, 0.94, 0.54)),

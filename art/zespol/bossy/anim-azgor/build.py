@@ -10,19 +10,19 @@ import spec  # noqa: E402
 
 rig = poser.Rig()
 ORDER = ["tremble", "air", "px", "py", "pz", "pyaw", "ppitch", "proll", "syaw", "spitch", "sroll", "hyaw", "hpitch", "hroll",
-         "cRu", "cRf", "aRp", "aRo", "aRy", "aRt", "eR", "bRx", "bRy", "bRz", "cLu", "cLf", "aLp", "aLo", "aLy", "aLt",
+         "cRu", "cRf", "aRp", "aRo", "aRy", "aRt", "eR", "wRp", "wRy", "wRr", "bRx", "bRy", "bRz", "cLu", "cLf", "aLp", "aLo", "aLy", "aLt",
          "eL", "wLp", "wLy", "wLr", "fLx", "fLy", "fLz", "fLyaw", "fLp", "tL", "fRx", "fRy", "fRz", "fRyaw", "fRp", "tR"]
 
 
-def solved(what, b, R, B, L, prev, stiff=0.1, near=0.07):
-    c = dict(spec.G)
+def solved(what, b, R, B, L, prev, stiff=0.1, near=0.07, flat=None, base=None):
+    c = dict(base or spec.G)
     c.update(b)
     for f in "RL":  # a heel off the floor: the toes stay flat on it
         up = -c.get(f"f{f}p", 0)
         if up > 0:
             c[f"t{f}"] = min(0.75, up)
             c[f"f{f}y"] = c.get(f"f{f}y", 0) + 0.05 * min(up, 0.5)
-    s = poser.solve(rig, c, R, B, L, prev=prev, stiff=stiff, near=near)
+    s = poser.solve(rig, c, R, B, L, prev=prev, stiff=stiff, near=near, flat=flat)
     bad = []
     if s.get("_missR", 0) > 0.03:
         bad.append(f"R off {s['_missR']:.2f}")
@@ -54,19 +54,21 @@ def lua(c, base=None):
 
 
 guard = solved("guard", *spec.GUARD, None)
-stances = {n: solved(n, *v, guard) for n, v in spec.STANCES.items()}
+guard1 = solved("guard1", *spec.GUARD1, None, base=spec.G1)
+stances = {n: solved(n, *v, guard, flat=spec.FLAT.get(n)) for n, v in spec.STANCES.items()}
 text = open(os.path.join(HERE, "head.luau")).read()
 text = text.replace("--GUARD--", lua(guard)).replace("--RAGE--", lua(stances["RAGE"], guard))
 text = text.replace("--SHIELD--", lua(stances["SHIELD"], guard))
 parts = []
 for name, a in spec.A.items():
-    prev = guard
+    kept = name in spec.KEPT
+    prev = guard1 if kept else guard
     rows = []
     for i, k in enumerate(a["keys"]):
         if k == "guard":
             rows.append('key("R", 1, "out", GUARD),')
             continue
-        c = solved(f"{name} {i} {k['seg']}{k['u']}", k["b"], k["R"], k["B"], k["L"], prev, k["stiff"], k["near"])
+        c = solved(f"{name} {i} {k['seg']}{k['u']}", k["b"], k["R"], k["B"], k["L"], prev, k["stiff"], k["near"], k["flat"], spec.G1 if kept else None)
         prev = {n: v for n, v in c.items() if n[0] in "aew"}
         rows.append(f"key(\"{k['seg']}\", {k['u']:g}, \"{k['ease']}\", az({lua(c, guard)})),")
     note = "\n".join("-- " + s for s in a["note"].split("\n"))

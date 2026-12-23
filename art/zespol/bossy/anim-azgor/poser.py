@@ -61,6 +61,7 @@ class Rig:
             self.p[k] = self.p[k] / self.L
         # measured on the mesh (dump units, the export's axes): the shaft's line and where it passes the right wrist
         self.grip = unit(turn @ np.array([0.93742, -0.22954, -0.26183]))
+        self.flat = unit(turn @ np.array([0.19199, -0.2866, 0.93862]))  # the blade's flat side, measured the same way
         self.palmR = turn @ np.array([-0.08, -0.35, 0.04]) / self.L
         self.palmL = turn @ np.array([0.08, -0.44, -0.10]) / self.L
         self.axisL = unit(turn @ np.array([0.32, 0.05, -0.26]))  # little finger -> index of the left fist
@@ -106,6 +107,7 @@ def pose(rig, c, arms="RL"):
                 hand = from_to(hand @ rig.grip, b) @ hand
             out["PalmR"] = w + hand @ rig.palmR
             W["blade"] = hand @ rig.grip
+            W["flat"] = hand @ rig.flat
         else:
             out["PalmL"] = w + hand @ rig.palmL
             W["axisL"] = hand @ rig.axisL
@@ -139,10 +141,10 @@ LO = {"p": -1.3, "o": -0.35, "y": -1.3, "t": -1.2, "e": 0.03}
 HI = {"p": 3.1, "o": 2.0, "y": 1.7, "t": 1.2, "e": 2.35}
 
 
-def solve(rig, c, R=None, B=None, L=None, prev=None, stiff=0.1, near=0.07):
+def solve(rig, c, R=None, B=None, L=None, prev=None, stiff=0.1, near=0.07, flat=None):
     """Fills the arm controls of `c`: the right palm at `R` with the blade along `B`; the left palm at `L` (a point), or
     on the shaft (`L` a number: leg lengths from the right palm, + toward the point). `stiff`: how much a bent wrist costs;
-    `near`: how much leaving the last key's arms costs."""
+    `near`: how much leaving the last key's arms costs; `flat`: where the blade's broad side faces (a direction)."""
     c = dict(c)
     prev = prev or {}
     if B is not None:
@@ -183,9 +185,11 @@ def solve(rig, c, R=None, B=None, L=None, prev=None, stiff=0.1, near=0.07):
             r += [stiff * max(0, bend - 0.6), 0.4 * max(0, bend - 1.2)]
             r += [0.25 * max(0, o["RightForeArm"][1] + 0.12 - max(o["RightArm"][1], o["PalmR"][1] + 0.12))]
             r += [3 * inside(o, o["RightForeArm"], 0.06), 3 * inside(o, o["RightHand"], 0.04)]
+            if flat is not None:
+                r += [0.5 * (1 - abs(w["flat"] @ aim(flat)))]
             return r
 
-        run("R", ARM, right)
+        run("R", ARM + ("wp", "wy", "wr") if flat is not None else ARM, right)
         o, w = pose(rig, c, "R")
         c["_missR"] = float(np.linalg.norm(o["PalmR"] - goal))
         c["_bend"] = math.degrees(math.acos(np.clip((w["bare"] @ rig.grip) @ w["blade"], -1, 1)))
