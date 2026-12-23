@@ -9,9 +9,9 @@ off the lake road), placement rot 108: the main way in (-Y) looks
 down the lake road (west, a little south), the barrow (+Y) stands in the east. game x = 498 + 0.309 x + 0.951 y,
 z = 346 + 0.951 x - 0.309 y. z 0 = the arena's floor.
 Everything repeated is one mesh placed many times. The ground is not in the GLB: `ground()` is the terrain proposal
-(teren_v2.csv, a relief grid), drawn here only for the renders.
+(teren_v3.csv, a relief grid), drawn here only for the renders.
 
-    lune run teren.luau > teren.csv; python3 build.py [--ver v2] [--no-render] [--shots 1234567] [--res 50] [--samples 32]
+    lune run teren.luau > teren.csv; python3 build.py [--ver v3] [--no-render] [--shots 12345678] [--res 50] [--samples 32]
         [--cam x,y,z,tx,ty,tz,lens] [--fig boss|tel|none]
 """
 import csv
@@ -33,7 +33,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v2')
+VER = arg('--ver', 'v3')
 OUT = arg('--out', HERE)
 PRE = 'kurhan_'
 
@@ -42,10 +42,12 @@ PAL = {
     'kam': ('#66728A', 0.9, 0, 0, 'Slate'),
     'kam_c': ('#434D62', 0.95, 0, 0, 'Slate'),
     'kam_j': ('#8290A8', 0.9, 0, 0, 'Slate'),
+    'kam_k': ('#A9B8CE', 0.9, 0, 0, 'Slate'),
     'wneka': ('#10151F', 0.95, 0, 0, 'Slate'),
     'lod': ('#8CC4DE', 0.25, 0, 0, 'Ice'),
     'lod_c': ('#3E83AD', 0.25, 0, 0, 'Ice'),
     'blask': ('#5CCBFF', 0.9, 0, 2.2, 'Neon'),
+    'blask_c': ('#2C8FD6', 0.9, 0, 0.9, 'Neon'),
     'snieg': ('#DCE5F0', 0.8, 0, 0, 'Snow'),
     'zbroja': ('#72869F', 0.6, 0.2, 0, 'Metal'),
     'zbroja_c': ('#50617F', 0.8, 0.1, 0, 'Slate'),
@@ -329,8 +331,8 @@ def rt(s):
 
 
 THRONES = {             # angle: (mesh, scale)
-    # one crown: a mirrored ring whose points rise from the main way in (110) over the sides (128) to the king's (190)
-    53.5: ('tron_b', 1.18), -53.5: ('tron_b', 1.18), 109: ('tron_a', 1.03), -109: ('tron_zlamany', 1.04), 147: ('tron_a', 0.88), -147: ('tron_a', 0.88),
+    # one crown: a mirrored ring whose points rise from the main way in (93) over the sides (120, 136) to the king's (216)
+    54: ('tron_b', 1.08), -54: ('tron_b', 1.08), 109: ('tron_a', 0.96), -109: ('tron_zlamany', 1.0), 144: ('tron_a', 0.74), -144: ('tron_a', 0.74),
 }
 
 
@@ -342,6 +344,29 @@ def pillar(m, m2, x, y, w, d, h, seed, n=3, z0=0.0):
         k = 1 - 0.035 * i
         stone(m if i % 2 == 0 else m2, (x + (i % 2) * 0.5, y, z), (w * k, d * k, q - 0.3), seed + i * 5, 0.8, jit=0.45)
         z += q
+
+
+def flank(sx, seed):
+    """The outer side of a throne, what one walks past at a side way in: a plinth, three ribs, two niches, a cornice with ice."""
+    s = 1 if sx > 0 else -1
+    X = lambda v: s * v
+    stone('kam_c', (X(25.4), -1.5, -2), (8.4, 37, 9), seed + 40, 1.0)
+    hull('kam_c', [(X(x), y, z) for x in (24, 26.5) for y in (-16, 15) for z in (6, 38)])
+    ribs = (-16.4, -1.2, 14.6)
+    for i, y in enumerate(ribs):
+        stone('kam', (X(26.6), y, 6.6), (4.6, 4.2, 30), seed + 41 + i, 0.7, taper=0.94, jit=0.25)
+    for a, b in zip(ribs, ribs[1:]):                   # pointed heads of the niches
+        a, b = a + 2, b - 2
+        for u, v in ((a, a + 5.2), (b, b - 5.2)):
+            hull('kam', [(X(x), y, z) for x in (25, 28.2) for y, z in ((u, 37), (v, 37), (u, 28.5))])
+        drift('snieg', (X(27.2), (a + b) / 2, 6.6), (4, b - a, 1.7), seed + 46)
+    stone('kam_c', (X(26.6), -1, 36.2), (7.4, 38, 5.0), seed + 47, 1.0)      # the cornice
+    drift('snieg', (X(27.4), -1, 41), (5, 34, 1.2), seed + 48)
+    icicles('lod', (X(29.4), -18.5, 36.8), (X(29.4), 17, 36.8), 9, 11, 1.15, seed + 49)
+    with place((X(26.7), 6.7, 20.5), rz=s * 90):
+        mark('lod', 0, 0, 0, 10.5, 0.7)
+    for dy, h, q in ((-1.8, 17, 2.0), (1.6, 11, 1.7), (3.6, 7, 1.2)):
+        spike('lod', (X(26.9), -8.8 + dy, 7), h, q, (X(0.5), dy * 0.5), 5, seed + int(h))
 
 
 def seat(kind, seed, ice=True):
@@ -359,6 +384,7 @@ def seat(kind, seed, ice=True):
         beast('kam', 'kam_c', (sx * 21, -19, 42.5), 1.35, sx)
         drift('snieg', (sx * 21, 0, 47.2), (9.6, 25, 1.7), seed + 9 + sx)
         icicles('lod', (sx * 16, -19.5, 43), (sx * 26, -19.5, 43), 3, 13, 1.1, seed + sx)
+        flank(sx, seed)
     icicles('lod', (-17, -19.6, 26), (17, -19.6, 26), 6, 11, 1.1, seed + 20)
     for (x, y, h, r, lx, ly) in ((21, -23, 21, 4.0, 1, -3), (17.5, -26, 11, 2.6, -2, -2), (23.5, -20.5, 13, 2.8, 2, -2)) if ice else ():
         spike('lod', (x * (1 if seed % 2 else -1), y, -2), h, r, (lx * (1 if seed % 2 else -1), ly), 5, seed + int(h))
@@ -423,6 +449,8 @@ def throne_a(name, inst, broken=False):
     mark('lod', 0, 8.2, 57, 15)
     pillar('kam_c', 'kam', -21.5, 13.5, 9.6, 15, 69, 32, 4)
     cracked_pier(21.5, 13.5, 9.6, 15, 34)
+    shoulder(-1, 63)
+    shoulder(1, 63)
     for sx in (-1, 1):
         points(((sx * 21, 13.5, 67, 9.0, 11, 33, sx * 4.5), (sx * 11.2, 14, 72, 10.4, 9.6, 41, sx * 1.8)), 'kam')
     points(((0, 14, 72, 13.4, 11, 50, 0),), 'kam')
@@ -430,6 +458,12 @@ def throne_a(name, inst, broken=False):
     icicles('lod', (-17, 7.6, 76), (17, 7.6, 76), 5, 9, 1.0, 40)
     drift('snieg', (0, 25, -1), (50, 16, 5), 41)
     flare(name)
+
+
+def shoulder(sx, z):
+    """The cornice round the outer post of a back, ice under it."""
+    stone('kam_c', (sx * 23.4, 13.5, z), (10.4, 18.4, 4.6), 90 + sx, 0.9)
+    icicles('lod', (sx * 28, 5.5, z + 0.4), (sx * 28, 21.5, z + 0.4), 5, 10, 1.1, 92 + sx)
 
 
 def points(rows, m):
@@ -460,6 +494,7 @@ def throne_b(name, inst):
             box('kam_c', (0, 0, 0), (3.2, 1.2, 1.1))
     for sx in (-1, 1):
         pillar('kam_c', 'kam', sx * 21.8, 13.5, 9.6, 15, 63, 53 + sx, 3)
+        shoulder(sx, 57)
         c = spline([(17, 13.5, 63, 6.6), (27, 13, 69, 6.2), (34, 11, 81, 5.0), (33, 8, 95, 3.3), (26, 6, 108, 0)], 3)
         tube('kam', [(sx * p[0], p[1], p[2]) for p in c], [p[3] * (1.06 if i % 2 else 0.95) for i, p in enumerate(c)], n=7, up=(0, 1, 0), tip=True, mats=lambda i, n=len(c): 'lod' if i >= n - 5 else 'kam')
         icicles('lod', (sx * 24, 13, 64), (sx * 34, 11, 76), 3, 12, 1.1, 57 + sx)
@@ -508,7 +543,7 @@ def crowns():
 
 # ---------------------------------------------------------------------------------------------- the barrow
 FY = 96.0            # the plane of the barrow's front
-MW, MH = 25.0, 60.0  # half width and height of the mouth
+MW, MH = 38.0, 66.0  # half width and height of the mouth
 
 
 def arch(k=1.0, n=9):
@@ -527,19 +562,19 @@ def barrow():
     rr = random.Random(4)
     for sx in (-1, 1):
         z = -2.0
-        for row, (h, x1, dy) in enumerate(((15, 66, 0), (13, 60, 1.5), (13, 55, 3), (12, 50, 4.5), (11, 45, 6))):
-            x0 = 33.0
-            n = 3 if row < 2 else 2
+        for row, (h, x1, dy) in enumerate(((15, 72, 0), (14, 69, 1.5), (14, 66, 3), (13, 62, 4.5), (12, 58, 6))):
+            x0 = MW + 7
+            n = 2
             cuts = [x0 + (x1 - x0) * (i + (rr.uniform(-0.18, 0.18) if 0 < i < n else 0)) / n for i in range(n + 1)]
             for a, b in zip(cuts, cuts[1:]):
                 stone(rr.choice(('kam', 'kam', 'kam_c')), (sx * (a + b) / 2, FY + 11 + dy + rr.uniform(-1, 1), z), (b - a - 0.5, 23, h - 0.35), rr.randint(0, 999), 1.0)
             if row in (1, 3, 4):
                 drift('snieg', (sx * (x1 - 5), FY + 6 + dy, z + h - 0.7), (10, 11, 2), row * 3 + sx)
             z += h
-    for i, (x, w, h) in enumerate(((-34, 30, 50), (-3, 31, 57), (30, 33, 52))):      # great stones under the throne's back
+    for i, (x, w, h) in enumerate(((-34, 30, 54), (-3, 31, 61), (30, 33, 56))):      # great stones under the throne's back
         stone('kam_c' if i != 1 else 'kam', (x, FY + 50, 10), (w, 17, h), 300 + i, 1.4)
     for sx in (-1, 1):
-        stone('kam_c', (sx * 41, FY + 34, 10), (15, 30, 52), 310 + sx, 1.4)
+        stone('kam_c', (sx * 52, FY + 34, 10), (15, 30, 56), 310 + sx, 1.4)
     # the voussoirs of the mouth
     P = arch(1.0, 9)
     for i, (a, b) in enumerate(zip(P, P[1:])):
@@ -563,7 +598,7 @@ def barrow():
 
     # what is behind the mouth: a dark passage narrowing in frames to a heart of blue light
     group('komora')
-    rows = [(FY + 2, 1.0), (FY + 15, 0.98), (FY + 15, 0.84), (FY + 27, 0.82), (FY + 27, 0.68), (FY + 40, 0.66)]
+    rows = [(FY + 2, 1.0), (FY + 15, 0.99), (FY + 15, 0.93), (FY + 27, 0.92), (FY + 27, 0.86), (FY + 40, 0.85)]
     V, F = [], []
     for y, k in rows:
         V += [(x, y, max(z, 0.05)) for x, z in arch(k, 9)]
@@ -573,11 +608,14 @@ def barrow():
             faces('wneka' if r % 2 == 0 else 'kam_c', [V[r * n + i], V[r * n + i + 1], V[(r + 1) * n + i + 1], V[(r + 1) * n + i]], [(0, 1, 2, 3)])
         faces('wneka', [V[r * n], V[r * n + n - 1], V[(r + 1) * n + n - 1], V[(r + 1) * n]], [(0, 1, 2, 3)])
     last = V[-n:]
-    faces('lod_c', last, [tuple(range(n))])
-    for i in range(9):                                # the heart: crystals of light on the end wall
-        a = math.pi * (i + 0.5) / 9
-        L = 25 + 8 * (i % 2) + (7 if i == 4 else 0)
-        spike('blask' if i % 2 == 0 else 'lod', (math.cos(a) * 3, FY + 37 - (i % 3), 5 + math.sin(a) * 2), math.sin(a) * L + 5, 2.6, (math.cos(a) * 13, -3 - (i % 3) * 3), 5, i)
+    faces('blask_c', last, [tuple(range(n))])
+    for i in range(15):                               # the heart: a fan of light on the end wall, wider than the king
+        a = math.radians(6 + 12 * i)
+        ca, sa = math.cos(a), math.sin(a)
+        L = (31 + 15 * sa ** 2) * (1.0 if i % 2 == 0 else 0.76)
+        y = FY + 36.5 - (i % 3)
+        P = [(ca * L * t + ca * 4, y - 3 * t, 7 + sa * L * t) for t in (0, 0.55, 1)]
+        tube('blask' if i % 2 == 0 else 'lod', P, [1.2, 3.1, 0], n=5, tip=True, cap=False)
 
     # the ice that sealed the mouth: burst outwards, its teeth still in the frame
     group('zator')
@@ -588,19 +626,19 @@ def barrow():
             c = Vector((0, 27))
             p = Vector((x, max(z, 1)))
             if i in (0, len(P) - 1):
-                p = Vector((x, 4 + k * 17))
+                p = Vector((x, 5 + k * 19))
             d = (c - p).normalized()
             t = Vector((-d.y, d.x))
             p = p + t * ((k - 0.5) * 5 if 0 < i < len(P) - 1 else 0)
-            L = rr.uniform(6, 13) * (1.25 if k else 0.8)
-            w = rr.uniform(2.2, 3.6)
+            L = rr.uniform(6, 12) * (1.2 if k else 0.8)
+            w = rr.uniform(2.8, 4.2)
             y = FY + 3 + rr.uniform(-1, 1)
             tip = p + d * L + t * rr.uniform(-3, 3)
             hull('lod' if (i + k) % 3 else 'lod_c', [((p - d * 1.5 + t * w * s).x, y + e, (p - d * 1.5 + t * w * s).y) for s in (-1, 1) for e in (-1.7, 1.7)] + [((p + d * L * 0.5 + t * w * 0.6 * s).x, y + e - 1, (p + d * L * 0.5 + t * w * 0.6 * s).y) for s in (-1, 1) for e in (-1, 1)] + [(tip.x, y - 2.5, tip.y)])
     # the plug: a breast of ice right across the mouth, 13 to 16 high, no way in; the light burns over it
-    for i, (x, h, w) in enumerate(((-23, 16.5, 5.2), (-16, 14, 5.4), (-8.5, 15.5, 5.6), (-0.5, 13, 5.8), (7.5, 15, 5.6), (15.5, 13.6, 5.4), (23, 17, 5.2))):
+    for i, (x, h, w) in enumerate(((-35.5, 18.5, 5.4), (-28, 15, 5.6), (-20, 16, 5.6), (-12, 13.4, 5.6), (-4, 14.2, 5.6), (4, 13, 5.6), (12, 14.4, 5.6), (20, 13.6, 5.6), (28, 15.6, 5.6), (35.5, 19, 5.4))):
         y, e = FY + 6 + (i % 2) * 1.6, rr.uniform(-1.5, 1.5)
-        hull('lod_c' if i in (1, 4) else 'lod', [(x + a * w * 1.1, y + b, -1) for a in (-1, 1) for b in (-5, 4)] + [(x + a * w * 0.92 + e * 0.5, y + b - 1, h * (0.8 + 0.07 * a * e)) for a in (-1, 1) for b in (-3.4, 3)] +
+        hull('lod_c' if i in (1, 4, 7) else 'lod', [(x + a * w * 1.1, y + b, -1) for a in (-1, 1) for b in (-5, 4)] + [(x + a * w * 0.92 + e * 0.5, y + b - 1, h * (0.8 + 0.07 * a * e)) for a in (-1, 1) for b in (-3.4, 3)] +
              [(x + e * 2.2, y - 3 - i % 3, h * (1.12 + 0.16 * (i % 3)))])
     for (x, y, s, h) in ((-31, 87, 5, 5), (30, 86, 6, 4.5), (-24, 90.5, 3.4, 3), (22, 90, 3, 2.4), (39, 84, 3.6, 3), (-41, 84, 4, 2.6)):
         with place((x, y, h * 0.3), rz=x * 7, rx=14):
@@ -613,7 +651,7 @@ def lid():
     n = 22
     # the crack runs along local z (x = 0), jagged
     crack = [(0.0, -q), (3.2, -24), (-2.4, -13), (2.6, -3), (-3.0, 8), (2.2, 19), (-1.0, 27), (0.4, q)]
-    for name, side, inst in (('wieko_l', -1, ((-34.5, 88.5, 34.0), (-7, -9, 10), (1, 1, 1))), ('wieko_p', 1, ((40.0, 86.5, 31.5), (-10, 17, -12), (1, 1, 1)))):
+    for name, side, inst in (('wieko_l', -1, ((-49, 88.5, 28.5), (-7, -9, 10), (0.84,) * 3)), ('wieko_p', 1, ((54.0, 86.5, 26.5), (-10, 17, -12), (0.84,) * 3))):
         group(name, [inst])
 
         def sec(r0, r1, y0, y1, m, shrink=0.0):
@@ -663,12 +701,12 @@ def lid():
                 drift('snieg', (0, 0, 0.3), (10, 7.5, 2.0), i)
 
 
-SIGN = 'kam_c'          # the king's signs are dull stone: his head and his crown of ice stand before them
+SIGN = 'kam_c'          # the sign on the seat's front is dull stone
 
 
 def high_throne():
     """Hrimvald's own throne over the mouth: its back is the crown's highest point."""
-    B = 63.0                                        # the seat's foot, on the front's top course
+    B = 67.0                                        # the seat's foot, on the front's top course
     y0 = FY + 14
     group('tron_krola')
     with place((0, y0, 0)):
@@ -689,27 +727,31 @@ def high_throne():
 
     group('oparcie')
     with place((0, y0 + 20, 0)):
-        stone('kam', (0, 0, B + 2), (52, 12, 62), 105, 0.8, taper=0.96)
-        prof = [(-16, 34), (16, 34), (16, 66), (0, 80), (-16, 66)]
+        stone('kam_j', (0, 0, B + 2), (52, 12, 62), 105, 0.8, taper=0.96)
+        prof = [(-16, 34), (16, 34), (16, 66), (0, 80), (-16, 66)]      # a dark empty niche: his own crown stands before it
         hull('wneka', [(x, -7, z + B) for x, z in prof] + [(x * 1.12, -5, B + 55 + (z - 55) * 1.08) for x, z in prof])
-        mark(SIGN, 0, -7.4, B + 57, 21, 0.7)
+        for sx in (-1, 1):                                # its bright frame
+            hull('kam_k', [(sx * x, y, B + z) for x, z in ((17, 33), (20.6, 33), (17, 66.5), (20.6, 68)) for y in (-9.4, -5)])
+            hull('kam_k', [(sx * x, y, B + z) for x, z in ((17, 66.5), (20.6, 68), (0, 81.4), (0, 85.6)) for y in (-9.4, -5)])
         with place((0, 6.5, B + 37), rz=180):
             mark('kam_c', 0, 0, 0, 24, 1.1)
         stone('kam_c', (0, 6.4, B + 2), (50, 5, 14), 121, 0.8)
         stone('kam_c', (0, 6.4, B + 56), (50, 5, 7), 122, 0.8)
         for sx in (-1, 1):
-            pillar('kam_c', 'kam', sx * 29.5, 0, 13.6, 20, B + 63, 106 + sx, 4, B - 2)
-            spire('kam', sx * 29.5, 0, B + 62, 11, 15, 33, lean=sx * 6)
-            ice_tip(sx * 29.5, 0, B + 62, 11, 15, 33, sx * 6, at=0.5)
+            pillar('kam', 'kam_j', sx * 29.5, 0, 13.6, 20, B + 63, 106 + sx, 4, B - 2)
+            spire('kam_j', sx * 30, 0, B + 62, 11, 15, 30, lean=sx * 6)
+            ice_tip(sx * 30, 0, B + 62, 11, 15, 30, sx * 6, at=0.5)
             spire('kam_c', sx * 43, 2, B - 2, 15, 15, 62, lean=sx * 9)
-            spire('kam', sx * 16, 0, B + 63, 15, 11, 43, lean=sx * 3)
-            ice_tip(sx * 16, 0, B + 63, 15, 11, 43, sx * 3, at=0.62)
+            spire('kam_j', sx * 19, 0, B + 63, 14, 11, 44, lean=sx * 4)
+            ice_tip(sx * 19, 0, B + 63, 14, 11, 44, sx * 4, at=0.6)
             drift('snieg', (sx * 23, -0.5, B + 63.6), (8, 10, 2.4), 109 + sx)
             spike('lod', (sx * 35, -5, B + 6), 46, 7, (sx * 9, -4), 6, 110 + sx)
             spike('lod_c', (sx * 27, -7, B + 40), 30, 4.4, (sx * 2, -5), 5, 113 + sx)
-        spire('kam_j', 0, 0, B + 62, 19, 13, 62)
-        ice_tip(0, 0, B + 62, 19, 13, 62)
-        rock('blask', (0, -6.2, B + 84), (2.6, 1.6, 4.6), 5, 10)
+        spire('kam_k', 0, 0, B + 60, 25, 14, 87)            # the one great point over everything
+        ice_tip(0, 0, B + 60, 25, 14, 84.5, at=0.62)
+        hull('kam_c', [(q * a, y, B + 99 + q2 * b) for q, q2, y in ((8.0, 12.0, -7.6), (9.4, 13.6, -4)) for a, b in ((0, 1), (1, 0.1), (0, -1), (-1, 0.1))])
+        for sy in (-1, 1):                                # the king's stone, seen from the road and from behind
+            hull('blask', [(0, sy * 7, B + 109), (5.6, sy * 7, B + 100), (0, sy * 7, B + 89.5), (-5.6, sy * 7, B + 100), (0, sy * 10.6, B + 100.5)])
     icicles('lod', (-24, y0 + 12.4, B + 66), (24, y0 + 12.4, B + 66), 7, 12, 1.4, 120)
 
 
@@ -745,7 +787,28 @@ def road_dist(x, y):
     return best
 
 
+def sight(x, y):
+    """How far a point lies to the left of the line from the lake road (460 from the middle) past the crown's left edge."""
+    a, d = Vector((-50, -460)), Vector((-86, 520)).normalized()
+    v = Vector((x, y)) - a
+    return d.x * v.y - d.y * v.x
+
+
 def terrain(x, y):
+    """Today's ground with the end of the South Ridge taken down: it now runs out before the line of sight."""
+    h = terrain0(x, y)
+    if y < -470 or y > 40:
+        return h
+    # the mountain behind the Giants' Hold keeps its peak: it moves 76 west along the ridge, off the road's line of sight
+    if x < -20:
+        h = max(h, terrain0(x + 29, y + 70) * smooth(-400, -360, y) * (1 - smooth(-200, -150, y)))
+    d = sight(x, y)
+    cap = 1.0 + (1.9 - 1.7 * smooth(-215, -165, y)) * max(0, d - 12 + 9 * N3(Vector((x, y, 0)) * 0.02))
+    k = smooth(-90, -150, -x) if x > 90 else 0            # the far side of the road stays as it is
+    return h if h <= cap else (cap + (h - cap) * k)
+
+
+def terrain0(x, y):
     """Today's ground (over the arena's level) at a Blender point."""
     gx, gz = game(x, y)
     i, j = (gx + 50) / 6, (gz - 60) / 6
@@ -765,7 +828,7 @@ def ground(x, y):
     cut = 1.0
     for d, w in ((180, 34), (83, 27), (-83, 27)):
         off = abs((deg - d + 180) % 360 - 180)
-        cut *= smooth(w * 0.62, w * 1.0, off * r / 118)
+        cut *= smooth(w * 0.62, w * 1.0, off * min(r, 160) / 118)
     n = N3(Vector((x, y, 0)) * 0.03)
     bank = (10 + 5 * n) * smooth(108, 126, r) * (1 - smooth(130, 152, r)) * cut * smooth(7, 20, road_dist(x, y))
     # the barrow behind the front
@@ -773,7 +836,7 @@ def ground(x, y):
     hill = (54 + 5 * n) * (1 - smooth(0.42, 1.12, q)) if y > 60 else 0
     front = smooth(FY + 1, FY + 16, y + max(0, abs(x) - 50) * -0.12)
     hill *= front if abs(x) < 72 else front
-    if abs(x) < 31 and y < FY + 41:                  # the chamber (the terrain is cut out under the model)
+    if abs(x) < MW + 6 and y < FY + 41:                  # the chamber (the terrain is cut out under the model)
         hill = 0
     return max(base, 0) * (1 - (hill > 1)) + bank * (1 - smooth(0.9, 1.1, 2 - q)) + hill if hill > 1 else base + bank
 
@@ -793,14 +856,13 @@ def vassals():
     for i in range(4):                          # the avenue to the main way in: four pairs with air between them
         for sx in (-1, 1):
             y = -101 - 25 * i
-            put(A if (i + (sx > 0)) % 2 else B, sx * (28 + i * 0.8), y, sx * 7, y + 11, 1.7)
-    for d in LANES:                             # one pair at each side way, wide of it
+            put(A if (i + (sx > 0)) % 2 else B, sx * (37, 33, 31, 30)[i], y - (7 if i == 0 else 0), sx * 7, y + 11, 1.7)
+    for d in LANES:                             # one at each side of a side way in, behind the fire, bowed to the king
         for sx in (-1, 1):
-            x, y = polar(156, d)
             a = math.radians(d)
-            px, py = x + sx * 25 * math.cos(a), y - sx * 25 * math.sin(a)
-            if road_dist(px, py) > 15:
-                put(A if sx > 0 else B, px, py, px - 0.2 * x, py - 0.2 * y, 1.6)
+            ax, sd = Vector((math.sin(a), math.cos(a))), Vector((math.cos(a), -math.sin(a)))
+            p, t = ax * 129 + sd * sx * 24.5, ax * 98 + sd * sx * 5
+            put(A if sx > 0 else B, p.x, p.y, t.x, t.y, 1.32)
     for name, inst in (('holdownik_w', A), ('holdownik_t', B)):
         group(name, inst)
         kneeler(name[-1] == 't')
@@ -811,19 +873,46 @@ def kneeler(shield):
     D, S, I, W = 'zbroja_c', 'zbroja', 'lod', 'snieg'
     hull(S, [(-2.2, 1.0, 2.9), (2.2, 1.0, 2.9), (-2.1, -1.2, 3.2), (2.1, -1.2, 3.2), (-2.8, 0.6, 7.6), (2.8, 0.6, 7.6), (-2.5, -2.5, 7.2), (2.5, -2.5, 7.2), (-1.5, -0.8, 8.8), (1.5, -0.8, 8.8)])
     limb(D, (1.2, -0.3, 3.4), (1.7, -4.0, 4.7), 1.35, 1.2, 5)              # the raised knee
-    limb(S, (1.7, -4.2, 5.2), (1.7, -3.6, 0.2), 1.2, 1.15, 5)
+    limb(S, (1.7, -4.1, 5.0), (1.7, -3.6, 0.9), 1.15, 0.8, 6)
+    hull(D, [(1.7 + a, b, c) for a in (-0.95, 0.95) for b, c in ((-5.6, 0), (-2.6, 0), (-2.8, 1.2), (-4.6, 1.2), (-5.6, 0.5))])
     limb(D, (-1.3, -0.2, 3.4), (-1.6, -1.6, 0.8), 1.35, 1.2, 5)            # the knee on the ground
     limb(S, (-1.6, -1.4, 0.8), (-1.6, 3.6, 0.7), 1.0, 0.8, 5)
-    hull(D, [(-2.7, 0.7, 8.2), (2.7, 0.7, 8.2), (-1.6, -0.4, 8.9), (1.6, -0.4, 8.9), (-3.9, 3.0, 0), (3.6, 3.4, 0), (-2.8, 1.2, 0), (2.8, 1.2, 0), (-1.8, 5.6, 0), (2.4, 5.4, 0)])  # cloak
+    # the cloak: seven heavy folds from the collar to a torn hem, a belt drawn over it
+    for i in range(7):
+        u = (i - 3) / 3
+        out, w = (0.0 if i % 2 else 0.55), 0.62
+        x1, y1 = u * 2.5, 1.35 - 0.7 * u * u + out * 0.6
+        x2, y2 = u * 2.2, 1.55 - 0.6 * u * u + out * 0.4
+        x3, y3, z3 = u * 4.0, 5.0 - 2.3 * u * u + out, (0.1, 0.9, 0, 0.5, 0.2, 1.1, 0)[i]
+        hull(D, [(x1 * 0.8 + a * 0.42, y1 - 1.0 + b, 8.8) for a in (-1, 1) for b in (0, 0.5)] + [(x1 + a * w * 0.8, y1 + b, 7.4) for a in (-1, 1) for b in (-0.8, 0.3)] + [(x2 + a * w * 0.7, y2 + b, 4.5) for a in (-1, 1) for b in (-0.9, 0)])
+        hull(D, [(x2 + a * w * 0.7, y2 + b, 4.2) for a in (-1, 1) for b in (-0.9, 0)] + [(x3 + a * w * 1.15, y3 + b, z3) for a in (-1, 1) for b in (-1.6, 0)] + [(x3 * 0.86, y3 + 0.35, z3 + 1.2)])
+    P = [(q * 1.0 * math.cos(math.radians(a)), 0.1 + q * 0.86 * math.sin(math.radians(a)), z) for q, z in ((2.75, 3.9), (3.0, 4.35), (2.75, 4.95)) for a in range(-30, 211, 30)]
+    faces(S, P, [(r * 9 + i, r * 9 + i + 1, r * 9 + i + 10, r * 9 + i + 9) for r in range(2) for i in range(8)])
+    hull(S, [(a, b, c) for a, c in ((-0.95, 3.7), (0.95, 3.7), (-0.95, 5.2), (0.95, 5.2)) for b in (2.2, 3.0)])
+    for sx in (-1, 1):                                                     # the belt's hanging ends
+        hull(S, [(sx * 0.5 + a, b + c * -0.32, c) for a in (-0.3, 0.3) for b, c in ((3.85, 3.9), (4.15, 3.9), (4.35, 1.6), (4.65, 1.6))])
+    for i in range(5):                                                     # the fur collar
+        a = math.radians(20 + 35 * i)
+        rock(W, (2.3 * math.cos(a), 0.0 + 1.35 * math.sin(a), 8.75), (1.0, 0.8, 0.6), i, 7)
     for sx in (-1, 1):
         rock(S, (sx * 3.3, -0.7, 7.9), (1.75, 1.7, 1.25), 4 + sx, 9)
         limb(D, (sx * 3.4, -0.9, 7.4), (sx * (3.2 if sx < 0 else 2.9), -3.2, 5.9), 0.85, 0.7, 5)
-    with place((0, -2.0, 9.2), rx=24):
-        hull(S, [(-1.25, -1.3, -1.0), (1.25, -1.3, -1.0), (-1.3, 1.0, -0.9), (1.3, 1.0, -0.9), (-1.2, -1.2, 0.9), (1.2, -1.2, 0.9), (-1.1, 1.0, 1.0), (1.1, 1.0, 1.0), (0, -0.7, 2.0), (0, 0.6, 1.9)])
-        hull(D, [(-1.0, -1.45, -0.1), (1.0, -1.45, -0.1), (0.8, -1.4, 0.35), (-0.8, -1.4, 0.35), (0, -1.0, 0.1)])
+    hull(D, [(x, y, z) for x, y, z in ((-2.3, -2.2, 7.3), (2.3, -2.2, 7.3), (-1.8, -3.0, 6.6), (1.8, -3.0, 6.6), (0, -2.7, 4.6), (-1.7, -1.3, 4.9), (1.7, -1.3, 4.9), (0, -1.2, 7.8))])   # the breastplate
+    hull(D, [(x, y, z) for x, y, z in ((-1.5, -1.3, 4.3), (1.5, -1.3, 4.3), (-1.7, -2.6, 2.0), (0.9, -3.2, 1.6), (-0.4, -2.3, 1.0), (-1.2, -0.6, 2.2), (1.0, -0.6, 2.2))])          # the tabard
+    with place((0, -2.6, 8.7), rx=34):                                     # the bowed head
+        hull(S, [(-1.3, -1.3, 0.1), (1.3, -1.3, 0.1), (-1.35, 1.1, -0.9), (1.35, 1.1, -0.9), (-1.2, -1.2, 1.1), (1.2, -1.2, 1.1), (-1.1, 1.0, 1.2), (1.1, 1.0, 1.2), (0, -0.7, 2.1), (0, 0.6, 2.0)])
+        hull(D, [(x, y, z) for x in (-1.0, 1.0) for y, z in ((-1.1, 0.3), (-1.15, -1.0), (0.6, -1.0), (0.6, 0.3))])                      # the face in the helm's shade
+        hull(S, [(x, y, z) for x, y, z in ((-0.26, -1.65, 0.5), (0.26, -1.65, 0.5), (-0.2, -1.7, -0.85), (0.2, -1.7, -0.85), (0, -1.2, 0.5), (0, -1.1, -0.85))])     # the nose guard
         for sx in (-1, 1):
-            tube(D, [(sx * 1.1, 0, 0.6), (sx * 2.5, -0.3, 1.3), (sx * 2.7, -0.6, 3.2)], [0.55, 0.45, 0], n=4, tip=True, cap=False)
-        drift(W, (0, 0.1, 1.0), (3.0, 3.0, 1.5), 6)
+            hull(S, [(sx * a, y, z) for a in (0.95, 1.4) for y, z in ((-1.35, 0.2), (0.4, 0.2), (-1.2, -1.2), (0.2, -1.3))])           # cheek plates
+            tube(D, [(sx * 1.1, 0, 0.8), (sx * 2.5, -0.3, 1.3), (sx * 2.8, -0.7, 3.3)], [0.58, 0.45, 0], n=5, tip=True, cap=False)
+        drift(W, (0, 0.3, 1.45), (2.3, 2.3, 0.9), 6)
+    for x, L in ((-0.8, 1.9), (0.0, 3.1), (0.78, 2.3)):                     # a beard frozen to icicles
+        hull(I, [(x + a, y, 7.6) for a in (-0.46, 0.46) for y in (-3.9, -2.9)] + [(x * 0.75, -3.75, 7.6 - L)])
+    for sx in (-1, 1):                                                     # knee cop and greave edge
+        rock(D, (1.7, -4.5, 5.2) if sx > 0 else (-1.6, -2.1, 1.0), (1.45, 1.15, 1.05), 9 + sx, 9)
+    limb(D, (-3.2, -3.0, 6.0), (-3.5, -3.3, 6.9), 0.8, 0.75, 5)              # a fist round the shaft
+    limb(D, (2.9, -3.2, 5.9), (1.6, -4.5, 6.2), 0.72, 0.62, 5)               # the other forearm on the knee
     x = -3.5
     if shield:                                                            # an axe with its head up, a round shield at the knee
         limb(D, (x, -3.4, 0), (x, -3.4, 12.4), 0.32, 0.3, 4)
@@ -838,8 +927,8 @@ def kneeler(shield):
     for (px, py, h, r, lx) in ((3.3 * s, 2.4, 6.2, 1.5, 1.2), (-3.4 * s, 3.0, 4.4, 1.3, -1.0), (0.4, 5.0, 5.0, 1.4, 0.2), (3.6 * s, -1.0, 3.2, 1.1, 1.2)):
         spike(I, (px, py, 0), h, r, (lx, 0.6), 5, int(h * 10))
     for sx in (-1, 1):
-        drift(W, (sx * 3.4, -0.6, 8.45), (4.0, 3.8, 1.35), 3 + sx)
-    drift(W, (0, 1.4, -0.4), (9.5, 11, 1.1), 9)
+        drift(W, (sx * 3.4, -0.7, 8.75), (3.0, 2.9, 0.9), 3 + sx)
+    drift(W, (0, 1.0, -0.4), (9.5, 11.5, 0.9), 9)
 
 
 # ---------------------------------------------------------------------------------------------- small things
@@ -867,9 +956,9 @@ def gate():
 
 
 def side_fire(d, k):
-    x, y = polar(122, d)
+    x, y = polar(111, d)
     a = math.radians(d)
-    x, y = x + 19 * k * math.cos(a), y - 19 * k * math.sin(a)
+    x, y = x + 18 * k * math.cos(a), y - 18 * k * math.sin(a)
     return (x, y, ground(x, y))
 
 
@@ -892,7 +981,7 @@ def rubble():
             continue
         rk.append(((x, y, ground(x, y) - 2), deg, (1.5,) * 3))
     for sx in (-1, 1):                      # the narrow cracks between the thrones by the gate: ice, no way in
-        for q, dd, k in ((97, 127.5, 1.5), (108, 128.5, 2.1), (119, 127.5, 1.7)):
+        for q, dd, k in ((96, 127, 1.4), (104, 130.5, 1.9), (111, 126, 2.0), (120, 130, 1.8)):
             x, y = polar(q, sx * dd)
             ice.append(((x, y, -2), q * 31, (k,) * 3))
     for sx in (-1, 1):
@@ -1201,8 +1290,8 @@ def figures(coll, fig):
 LAMPS = [                                            # the game's lamps: position, colour, range, brightness, watts here
     ((-30, -87, 17), '#FFA04A', 48, 2.4, 60000), ((30, -87, 17), '#FFA04A', 48, 2.4, 60000),
     *[((*side_fire(d, k)[:2], 15), '#FFA04A', 40, 2.2, 34000) for d, k in SIDE],
-    ((0, 124, 22), '#58C8FF', 60, 3.0, 110000), ((0, 90, 24), '#58C8FF', 55, 1.2, 11000),
-    ((0, 118, 150), '#7FD6FF', 40, 1.2, 9000),        # the stone at the top; nothing lights the niche behind his head
+    ((0, 122, 30), '#58C8FF', 60, 3.4, 210000), ((-34, 91, 24), '#58C8FF', 50, 2.6, 60000), ((34, 91, 24), '#58C8FF', 50, 2.6, 60000),
+    ((0, 116, 168), '#7FD6FF', 45, 2.0, 30000),        # the stone at the top; nothing lights the niche behind his head
 ]
 
 
@@ -1265,11 +1354,12 @@ def render_all(tlo):
     sc.camera = cam
     shots = [('droga', (-50, -460, 9), (2, 20, 72), 36), ('wejscie', (5, -118, 15), (0, 40, 54), 17), ('boss', (-70, -300, 330), (0, 40, 34), 25),
              ('zblizenie', (-34, -44, 9), (6, 96, 36), 27), ('boczne', (172, 38, 25), (0, -2, 25), 20), ('droga2', (-9, -326, 9), (0, 20, 64), 24),
-             ('plecy', (75, -215, 14), (55, -92, 48), 26)]
+             ('plecy', (75, -215, 14), (55, -92, 48), 26),
+             ('pusto', (-113.5, 15, 11), (-125, 40, 8.4), 25)]
     if arg('--cam'):
         v = [float(t) for t in arg('--cam').split(',')]
         shots = [(arg('--fig', 'boss'), v[:3], v[3:6], v[6])]
-    only = arg('--shots', '1234567')
+    only = arg('--shots', '12345678')
     for i, (fig, loc, tg, lens) in enumerate(shots, 1):
         if str(i) not in only:
             continue
@@ -1336,9 +1426,9 @@ def main():
     if '--no-export' not in argv:
         open(os.path.join(OUT, f'{VER}_stats.txt'), 'w').write('\n'.join(lines) + '\n')
         with open(os.path.join(OUT, f'teren_{VER}.csv'), 'w') as f:
-            f.write('# relief: Blender x -160..160 (columns), y -200..230 (rows), rot 108, step 5; studs over y 32\n')
-            for y in range(-200, 231, 5):
-                f.write(','.join(f'{ground(x, y):.1f}' for x in range(-160, 161, 5)) + '\n')
+            f.write('# relief: Blender x -240..160 (columns), y -460..230 (rows), rot 108, step 5; studs over y 32\n')
+            for y in range(-460, 231, 5):
+                f.write(','.join(f'{ground(x, y):.1f}' for x in range(-240, 161, 5)) + '\n')
         for o in obs:
             o.select_set(True)
         bpy.context.view_layer.objects.active = obs[0]
