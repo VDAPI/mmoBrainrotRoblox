@@ -1,0 +1,20 @@
+v1_brama: 1190 tris (limit 1200), 13 meshes, box x -6.52..6.52 y -3.03..3.87 z -0.60..13.49
+v1_mur: 226 tris (limit 250), 8 meshes, box x -5.00..5.00 y -0.84..0.84 z -0.60..2.60, end sections equal (37 points)
+v1_naroznik: 80 tris (limit 250), 6 meshes, box x -1.06..1.06 y -1.06..1.06 z -0.60..3.70
+v1_krypta: 2164 tris (limit 2200), 17 meshes, box x -4.72..4.72 y -5.00..4.80 z -0.60..13.57
+v1_grob_a: 218 tris (limit 220), 9 meshes, box x -1.00..1.00 y -1.76..1.77 z -0.30..2.62
+v1_grob_b: 217 tris (limit 220), 6 meshes, box x -0.93..1.11 y -1.75..1.75 z -0.30..2.84
+v1_grob_c: 202 tris (limit 220), 8 meshes, box x -1.13..1.09 y -1.80..1.99 z -0.33..2.78
+v1_grob_d: 219 tris (limit 220), 9 meshes, box x -1.04..1.09 y -1.90..1.81 z -0.20..2.21
+v1_grob_e: 218 tris (limit 220), 10 meshes, box x -0.92..0.86 y -1.73..1.91 z -0.33..3.17
+v1_aniol: 1490 tris (limit 1500), 12 meshes, box x -2.89..2.87 y -2.91..3.26 z -0.40..9.63
+v2_brama: 1177 tris (limit 1200), 14 meshes, box x -6.52..6.52 y -1.74..3.87 z -0.60..12.63
+v2_mur: 248 tris (limit 250), 8 meshes, box x -5.00..5.00 y -0.84..0.84 z -0.60..2.60, end sections equal (37 points)
+v2_naroznik: 160 tris (limit 250), 7 meshes, box x -1.03..1.03 y -1.03..1.03 z -0.60..4.11
+v2_kolumbarium: 2200 tris (limit 2200), 19 meshes, box x -4.53..4.53 y -4.70..5.17 z -0.60..10.82
+v2_grob_a: 220 tris (limit 220), 10 meshes, box x -0.93..0.87 y -1.72..1.76 z -0.30..2.46
+v2_grob_b: 217 tris (limit 220), 8 meshes, box x -1.03..1.05 y -1.78..1.77 z -0.25..2.57
+v2_grob_c: 217 tris (limit 220), 8 meshes, box x -1.10..1.04 y -1.73..1.85 z -0.34..2.30
+v2_grob_d: 219 tris (limit 220), 10 meshes, box x -0.95..0.95 y -1.75..1.80 z -0.20..2.10
+v2_grob_e: 218 tris (limit 220), 10 meshes, box x -0.96..0.97 y -1.79..1.90 z -0.33..2.97
+v2_aniol: 1357 tris (limit 1500), 11 meshes, box x -3.48..3.19 y -3.35..3.35 z -0.40..8.80
