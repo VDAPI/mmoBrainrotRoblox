@@ -1,0 +1,66 @@
+{
+ "id": "postac-R13",
+ "tytul": "Garderoba od nowa: runda 13, trzy kolejne stroje",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Kolejne trzy z 12 starych strojów, zrobione od nowa na smukłe ciało.",
+ "karty": [
+  {
+   "id": "postac.druid_jesieni",
+   "dzial": "Postacie i stroje",
+   "tytul": "Druid Jesieni (Mag)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Płaszcz z zachodzących liści dębu i klonu, od barków do pasa, a pod nim rdzawa szata z naszytymi liśćmi. Pas z korzeni, żołędzie, jarzębina i dwa grzyby na mchu.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,4). Do szlifu przy wgrywaniu: rzędy liści czytelniejsze z daleka i ładniejsza torba na zioła.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 500 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R13/druid_jesieni/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R13/druid_jesieni/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R13/druid_jesieni/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R13/druid_jesieni/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R13/druid_jesieni/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R13/druid_jesieni/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.cien",
+   "dzial": "Postacie i stroje",
+   "tytul": "Cień (każda klasa)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Zwiadowca w grafitowym kapturze i śliwkowym szalu, którego dwa postrzępione końce wiszą do kolan. Pikowana kurta, skrzyżowane pasy z nożami i owijki.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,0). Do szlifu przy wgrywaniu: kaptur odsłoni twarz do brwi i będzie bardziej z wełny, a śliwka trochę ciemniejsza.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 500 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R13/cien/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R13/cien/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R13/cien/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R13/cien/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R13/cien/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R13/cien/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.hrabia",
+   "dzial": "Postacie i stroje",
+   "tytul": "Hrabia (każda klasa)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wąski bordowy frak z dwiema długimi połami i jasną podszewką, którą widać zza pleców. Biały żabot, złote guziki, zegarek i monokl.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,0). Do szlifu przy wgrywaniu: niższy kołnierz, żeby nie ciął długich włosów, węższe barki i spokojniejszy aksamit.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 500 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R13/hrabia/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R13/hrabia/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R13/hrabia/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R13/hrabia/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R13/hrabia/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R13/hrabia/v2_wlosy_bron.png"
+   ]
+  }
+ ]
+}
