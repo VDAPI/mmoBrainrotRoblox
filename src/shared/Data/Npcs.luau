@@ -481,6 +481,26 @@ regionfolk(
 	"⚓",
 	{ services = { "talk", "voyage" } }
 )
+-- 2026-12-22 (PLAN §2, question 5): the port's merchants. The overseas trader's stock changes every week (Data/Shops
+-- "overseas", Logic/ShopStock); the shipwright only talks (the ships are in repair, the voyages come later); the
+-- fishmonger sells the angler's small things and buys the catch.
+regionfolk(
+	"coast",
+	"trader_idris",
+	"overseas",
+	{ body = "#5B4A6E", accent = "#C9A050" },
+	"⚖",
+	{ services = { "talk", "shop" }, shop = "overseas" }
+)
+regionfolk("coast", "shipwright_gniewko", "shipwright", { body = "#6E4A2E", accent = "#A8926A" }, "⚒")
+regionfolk(
+	"coast",
+	"fishmonger_dorota",
+	"fishmonger",
+	{ body = "#2F4652", accent = "#DCD0B2" },
+	"≈",
+	{ services = { "talk", "shop" }, shop = "fishmonger" }
+)
 meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "⊥")
 meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "⚖")
 meadowsfolk(
@@ -641,6 +661,9 @@ local OFFERS: { [string]: boolean } = {
 	trainer = true,
 	angler_master = true,
 	captain_maren = true,
+	trader_idris = true,
+	shipwright_gniewko = true,
+	fishmonger_dorota = true,
 }
 for id in OFFERS do
 	local def = byId[id]

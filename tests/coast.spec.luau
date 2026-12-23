@@ -5,18 +5,24 @@
 -- the cove road's bridge, Port Mgieł (its two model files, the placeholder, the outpost and wagon quest, the captain
 -- with the voyages "Wkrótce", the Master Angler), the two hunting grounds (10-16, 14-20) on dry land and the budget.
 
+local Ambience = require("../src/shared/Data/Ambience")
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local CoastGen = require("../src/shared/Logic/CoastGen")
 local Horizons = require("../src/shared/Data/Horizons")
+local ItemValue = require("../src/shared/Logic/ItemValue")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
+local MusicPick = require("../src/shared/Logic/MusicPick")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
+local PortalShop = require("../src/shared/Data/PortalShop")
 local Quests = require("../src/shared/Data/Quests")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
+local ShopStock = require("../src/shared/Logic/ShopStock")
+local Shops = require("../src/shared/Data/Shops")
 local Shapes = require("../src/shared/Data/Terrain")
 local Test = require("./Test")
 local Voyages = require("../src/shared/Data/Voyages")
@@ -326,6 +332,166 @@ describe("Wybrzeże Mgieł: Port Mgieł", function()
 		end
 		expect((pl :: any)[Voyages.SOON_KEY]).toBe("Wkrótce")
 		expect((pl :: any)["map.coast.name"]).toBe("Wybrzeże Mgieł")
+	end)
+end)
+
+describe("Port Mgieł: the merchants", function()
+	local FOLK = { "captain_maren", "angler_master", "trader_idris", "shipwright_gniewko", "fishmonger_dorota" }
+
+	-- Whether a map-relative point keeps `gap` studs off every solid piece of the port's two files that stands over the
+	-- decks (their tops are at 3 over the sea).
+	local function free(x: number, z: number, gap: number): boolean
+		for _, entry in WorldModels.active(true) do
+			if entry.placement.id ~= "port_mists" and entry.placement.id ~= "port_mists_town" then
+				continue
+			end
+			for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+				if piece.z[2] <= 3 then
+					continue
+				end
+				-- the distance to a convex piece: samples of a ring round the point
+				local pts = piece.pts
+				local function inside(px: number, pz: number): boolean
+					local sign = 0
+					for i = 1, #pts do
+						local a, b = pts[i], pts[i % #pts + 1]
+						local cross = (b[1] - a[1]) * (pz - a[2]) - (b[2] - a[2]) * (px - a[1])
+						if cross ~= 0 then
+							local s = math.sign(cross)
+							if sign ~= 0 and s ~= sign then
+								return false
+							end
+							sign = s
+						end
+					end
+					return true
+				end
+				for k = 0, 16 do
+					local r = if k == 0 then 0 else gap
+					if inside(x + O.x + r * math.cos(k * math.pi / 8), z + O.z + r * math.sin(k * math.pi / 8)) then
+						return false
+					end
+				end
+			end
+		end
+		return true
+	end
+
+	it("stands everyone on the town's level ground, off the model, with free ground where the player talks", function()
+		for _, id in FOLK do
+			local npc = assert(Npcs.get(id), id)
+			expect({ id, npc.map }).toEqual({ id, "coast" })
+			local x, z = npc.position.x, npc.position.z
+			-- the spot, and the way up to it: 3 and 6 studs ahead of the figure (front = (-sin, -cos))
+			local yaw = math.rad(npc.facing)
+			-- (the angler's stop at 3: the market's first stall begins beside his path)
+			for _, ahead in if id == "angler_master" then { 0, 3 } else { 0, 3, 6 } do
+				local px, pz = x - math.sin(yaw) * ahead, z - math.cos(yaw) * ahead
+				expect({ id, ahead, free(px, pz, if ahead == 0 then 2 else 1) }).toEqual({ id, ahead, true })
+				expect({ id, ahead, T.isWater(px, pz) }).toEqual({ id, ahead, false })
+				-- on the ground the town's file levels to the street's 3 over the sea (its pads' flat middles)
+				local level = false
+				for _, entry in WorldModels.active(true) do
+					if entry.placement.id == "port_mists_town" then
+						for _, pad in entry.placement.pads do
+							local bx, by = WorldModels.toLocal(entry.place, px + O.x, pz + O.z)
+							local d = math.sqrt((pad.x - bx) ^ 2 + (pad.y - by) ^ 2)
+							level = level or (d <= pad.rIn and pad.h == 3)
+						end
+					end
+				end
+				expect({ id, ahead, level }).toEqual({ id, ahead, true })
+			end
+			for _, other in FOLK do
+				local o = assert(Npcs.get(other), other)
+				if other ~= id then
+					expect(math.sqrt((o.position.x - x) ^ 2 + (o.position.z - z) ^ 2) > 10).toBe(true)
+				end
+			end
+		end
+	end)
+
+	it("sells only what another NPC sells, at exactly that price, nothing to resell", function()
+		for _, shopId in { "overseas", "fishmonger" } do
+			local shop = assert(Shops.get(shopId), shopId)
+			for _, entry in shop.entries do
+				for _, level in { 1, 20, 100 } do
+					local price = ItemValue.buyPrice(entry, shop, level)
+					expect({ entry.item, price > ItemValue.entryValue(entry) }).toEqual({ entry.item, true })
+					local elsewhere = 0
+					for otherId, other in Shops.byId do
+						if otherId ~= "overseas" and otherId ~= "fishmonger" then
+							for _, e in other.entries do
+								if e.item == entry.item then
+									elsewhere += 1
+									expect({ otherId, e.item, ItemValue.buyPrice(e, other, level) }).toEqual({
+										otherId,
+										e.item,
+										price,
+									})
+								end
+							end
+						end
+					end
+					local stone = PortalShop.get(entry.item)
+					if stone then
+						elsewhere += 1
+						expect({ entry.item, price }).toEqual({ entry.item, stone.gold })
+					end
+					expect({ entry.item, elsewhere > 0 }).toEqual({ entry.item, true })
+				end
+			end
+		end
+	end)
+
+	it("changes the overseas trader's stock every week, the same for everyone in one week", function()
+		local shop = assert(Shops.get("overseas"), "overseas")
+		local count = assert(shop.weekly, "weekly").count
+		local seen: { [string]: boolean } = {}
+		local before: { [string]: boolean } = {}
+		for week = 2900, 3000 do
+			local stock = ShopStock.forWeek(shop, week)
+			expect(#stock).toBe(count)
+			expect(ShopStock.forWeek(shop, week)).toEqual(stock)
+			local now: { [string]: boolean } = {}
+			local new = 0
+			for _, entry in stock do
+				expect(table.find(shop.entries, entry) ~= nil).toBe(true)
+				expect(now[entry.item]).toBeNil()
+				now[entry.item] = true
+				seen[entry.item] = true
+				if not before[entry.item] then
+					new += 1
+				end
+			end
+			expect({ week, new >= 1 }).toEqual({ week, true })
+			before = now
+		end
+		for _, entry in shop.entries do
+			expect({ entry.item, seen[entry.item] }).toEqual({ entry.item, true })
+		end
+		-- Monday 2026-12-21 00:00 UTC: the change is at midnight, not before
+		local monday = 1797811200
+		expect(ShopStock.at(shop, monday)).toEqual(ShopStock.at(shop, monday + 6 * 86400))
+		expect(ShopStock.at(shop, monday - 1)).toEqual(ShopStock.at(shop, monday - 86400))
+		-- every other shop sells all it has
+		local healer = assert(Shops.get("healer"), "healer")
+		expect(ShopStock.at(healer, monday)).toEqual(healer.entries)
+	end)
+
+	it("has music of its own over the Meadows' and the sound of the sea at the port and in the cove", function()
+		expect(MusicPick.mapPick("coast").track ~= MusicPick.mapPick("meadows").track).toBe(true)
+		local heard = 0
+		for _, p in Ambience.points.coast do
+			if p.sound.id ~= "" and math.abs(p.x - SITES.port.x) < 50 and math.abs(p.z - SITES.port.z) < 50 then
+				heard += 1
+			end
+		end
+		expect(heard >= 1).toBe(true)
+		local cove = assert(Ambience.moodOf("coast", "coast_crabcove"), "cove mood")
+		for _, list in { cove.sounds.day, cove.sounds.night } do
+			expect(list[1].id ~= "").toBe(true)
+		end
 	end)
 end)
 

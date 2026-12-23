@@ -717,7 +717,7 @@ local function port(id: string, model: string, extra: { [string]: any }): Types.
 		clear = 120,
 		persistent = false,
 		sites = { "port" },
-		spots = { "captain", "angler" },
+		spots = { "captain", "angler", "overseas", "shipwright", "fishmonger" },
 	}
 	for k, v in extra do
 		p[k] = v
@@ -752,6 +752,8 @@ table.insert(
 			{ x = 50, y = -62, rIn = 22, rOut = 30, h = 3, material = "Ground" },
 			{ x = 80, y = -60, rIn = 20, rOut = 28, h = 3, material = "Ground" },
 			{ x = 0, y = -82, rIn = 10, rOut = 14, h = 3, material = "Ground" },
+			-- the quay street by the shipyard, between two of the circles above (the shipwright stands there)
+			{ x = -64, y = -46, rIn = 7, rOut = 11, h = 3, material = "Ground" },
 		},
 	})
 )

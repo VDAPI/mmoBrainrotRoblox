@@ -13975,6 +13975,18 @@ for _, key in
 do
 	M.reasons[key] = { COAST }
 end
+M.reasons["Shops:byId.overseas*"] = {
+	{
+		session = "2026-12-22",
+		why = "new shop, Port Mgieł's overseas trader: 4 goods a week of what other NPCs always sell, at their prices",
+	},
+}
+M.reasons["Shops:byId.fishmonger*"] = {
+	{
+		session = "2026-12-22",
+		why = "new shop, Port Mgieł's fishmonger: the rod and potions of the fisher, the merchant and the healer, at their prices",
+	},
+}
 
 -- R12 (2026-12-22): the Misty Crossroads' Blender model stands on the roads' junction; the way shrine's site (the
 -- turncoat quest's reach point, Data/QuestPlaces duskwood.wayShrine) moved onto its stone ring's terrace

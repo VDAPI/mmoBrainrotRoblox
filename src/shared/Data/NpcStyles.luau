@@ -1788,6 +1788,9 @@ local NPCS: { [string]: { [string]: any } } = {
 	fisher_wit = { role = "fisher" },
 	angler_master = { role = "fisher" }, -- owner 2026-12-15
 	captain_maren = { role = "captain", pace = false }, -- Port Mgieł
+	trader_idris = { role = "merchant" },
+	shipwright_gniewko = { role = "laborer" },
+	fishmonger_dorota = { role = "merchant" },
 	woodcutter_gerwazy = { role = "laborer" },
 	merchant_lucjan = {
 		role = "merchant",

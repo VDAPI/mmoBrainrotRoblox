@@ -94,13 +94,13 @@ local function idsOf(name: string): { [string]: boolean }
 end
 
 T.describe("wikimap: files", function()
-	T.it("builds the world, the city, four regions and twelve caves", function()
+	T.it("builds the world, the city, five regions and twelve caves", function()
 		local names = {}
 		for name in files do
 			table.insert(names, name)
 		end
-		T.expect(#names).toBe(2 + 4 + #Areas.caves.list)
-		for _, name in { "world", "city", "meadows", "duskwood", "ashen", "frostpeak" } do
+		T.expect(#names).toBe(2 + 5 + #Areas.caves.list)
+		for _, name in { "world", "city", "meadows", "duskwood", "ashen", "frostpeak", "coast" } do
 			T.expect(files[name] ~= nil).toBe(true)
 		end
 	end)
@@ -189,7 +189,7 @@ end)
 T.describe("wikimap: reshaped regions (2026-12-09)", function()
 	T.it("lay every region on its relief picture with the land's free edge over it", function()
 		local relief = WikiMap.reliefMaps()
-		T.expect(#relief).toBe(4)
+		T.expect(#relief).toBe(5)
 		for _, id in relief do
 			local text = files[id]
 			local map = Maps.get(id) :: any
@@ -233,9 +233,6 @@ end)
 T.describe("wikimap: ids the wiki links to", function()
 	T.it("every area, portal, cave mouth and NPC of a map has its element", function()
 		for mapId, data in Areas.byMap do
-			if mapId == "coast" then
-				continue -- Wybrzeże Mgieł: not on the wiki yet (TODO: tools/WikiData/Places REGION_MAPS, its relief)
-			end
 			local set = idsOf(mapId)
 			for _, a in data.areas do
 				T.expect(set[`area-{a.id}`]).toBe(true)

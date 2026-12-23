@@ -37,6 +37,11 @@ local SITES: { [string]: Site } = {
 local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	captain = { x = -12, z = 252, facing = 0 }, -- by the main pier's root, facing the town (voyages: "Wkrótce")
 	angler = { x = 14, z = 252, facing = 0 }, -- the Master Angler's stall by the pier (rods, Data/Rods)
+	-- 2026-12-22: the merchants (art/zespol/swiat/port-mgiel/WPISY.md: map x = minus its x, map z = 300 + its y). The stalls
+	-- are solid boxes with their keeper's place inside, so the trader stands before the counter
+	overseas = { x = 6.6, z = 235.5, facing = 90 }, -- the market's cloth stall, facing the trakt's way in (west)
+	shipwright = { x = 65.7, z = 256, facing = 0 }, -- by the shipyard's corner, facing the quay street (north)
+	fishmonger = { x = 78, z = 255, facing = 70 }, -- the street before the fish market, facing the way up from the town
 }
 
 local function at(name: string, r: number): Types.Circle
