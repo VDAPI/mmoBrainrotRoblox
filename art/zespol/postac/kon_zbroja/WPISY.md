@@ -30,5 +30,8 @@ Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich ocz
   oryginalne ogłowie, wodze i kabłąki strzemion wewnątrz nowych.
 - Rozpiętość kryzy z kolcami to ok. 4,5 studa (koń ok. 2). Bez kolizji (sam wygląd), ale przy ciasnych bramach kolce
   wejdą w ścianę.
-@@POMIAR@@
+- Pomiar w 18 pozach (spoczynek, stanie, 6 klatek kłusa, 10 galopu): skóra i stare siodło konia nie wychodzą przez rząd
+  w żadnej (0 próbek); przy zawiniętych brzegach płyt 0–7 trafień, liczonych osobno. Grzywa leży na bokach kryzy
+  (do 0,30 studa). Rząd: 9940 trójkątów.
+- Czubki butów jeźdźca wchodzą w płyty łopatek, a uda w siodło i brzeg kryzy (`v3_pomiary.json`, `rzad_w_jezdzcu`).
 - Nie sprawdzone w Studio: ruch liczony tym samym `QuadMotion` poza grą.
