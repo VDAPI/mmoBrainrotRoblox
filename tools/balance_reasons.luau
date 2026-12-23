@@ -13912,6 +13912,12 @@ local M = {
 				why = "S6 new table: wake 300 / keep 360 studs (was sleepRadius 250: a group now spawns past the full-look range 160 and the 200-stud hide radius, so it walks into view; 60 studs of hysteresis stop flapping at the edge; 360 = ~1.5x the old area per player, 61 monsters p50); reserve 60 (a world event's waves of 25 overlapping, quest monsters, lures); 24 spawns per 1 s pass (a full ring of 61-85 in 3-4 s, no 100-monster hitch on arrival); sleepDespawn 90 (as before); hide radius 200 / cone cos 0.34 (~70 degrees each side of the facing) / wait 12 s (a camp never stays empty longer); arrival grace 6 s after a 120-stud jump (the loading hides spawns); adapt: AI pass > 4 ms per frame or physics < 45 FPS lowers the cap by 50 a minute down to 400, under 2.5 ms brings it back",
 			},
 		},
+		["Combat:bossFxRadius"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A6: a boss's telegraphs are sent to its whole hall (80 studs before: a fighter by the wall never saw the golden circle that kills); a view distance, no damage",
+			},
+		},
 		["Combat:sleepRadius"] = {
 			{
 				session = "2026-12-17",

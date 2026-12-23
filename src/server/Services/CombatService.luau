@@ -3138,6 +3138,11 @@ export type TelegraphOpts = {
 	travel: number?, -- bossy.pomysly A5: seconds the blow travels after the windup (ResolveOpts.sweep)
 }
 
+-- bossy.pomysly A6: who gets a boss's telegraph: its whole hall (an empty golden circle kills those far away too)
+local function bossReach(monster: any): number?
+	return if monster.isBoss then Combat.bossFxRadius else nil
+end
+
 local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: TelegraphOpts?)
 	local mechanic = if opts then opts.mechanic else nil
 	local moving = mechanic == "mark" or mechanic == "channel"
@@ -3181,7 +3186,7 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 		t0 = Workspace:GetServerTimeNow(), -- audit lochy R01 (P3): the client fills the area by the server's clock
 		ip = if opts and opts.interruptible then true else nil, -- walka-telegrafy P2: a stun breaks it
 		lt = if ability.light then true else nil, -- walka-ai P3: a normal monster's light ability (no banner)
-	})
+	}, bossReach(monster))
 	if not moving then
 		vigilance(monster, ability)
 	end
@@ -3440,7 +3445,7 @@ function CombatService.MonsterBlow(monster: any, ability: MonsterAbilities.Abili
 		cf = area,
 		r = ability.radius,
 		el = ability.element,
-	})
+	}, bossReach(monster))
 end
 
 -- S134: a mark gone before its blast (the marked one died or left, the boss died): the clients stop its following
@@ -3453,7 +3458,7 @@ function CombatService.MonsterTelegraphCancel(monster: any, ability: MonsterAbil
 		e = if monster.entity then monster.entity.id else nil,
 		a = ability.id,
 		f = if followEntity then followEntity.id else nil,
-	})
+	}, bossReach(monster))
 end
 
 -- Lets skills draw damage numbers / heals / swings with the same batching (S159: `radius` as queueFx).
