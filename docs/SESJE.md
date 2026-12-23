@@ -18336,3 +18336,11 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   ramp nie leży już na ostatnich stopniach. Plan: `plan.py ramp_flanks`, `extras.py RAMP_FLAMES`.
 - Paczka `art/zespol/miasto/do_importu/` (7 GLB + `CO-WGRAC-miasto-R19.txt`); do importu stoją bryły generatora. Testy:
   `townwall.spec` (kolizja bramy, chodnik, zejścia bez dziur), `townaudit.spec`. Bez Studio.
+
+## 2026-12-23 miasto R20: cmentarz v5 (gałąź `r20-do-gry`, nie na `main`)
+- Sztuka `art/zespol/miasto/cmentarz/` (`WPISY.md`; tylko 15 GLB do importu); `tools/kit/town_models.py` KIT → `Data/KitColors`;
+  `Data/Kit` (`prop:grave*`, 1:1, kolizja z brył generatora).
+- Nowe `Logic/TownGen/Graveyard` i `Data/Town/graveyard` (strona muru z obiegu wielokąta); `Props.cemetery` usunięte. Plan: `plan.py`
+  `CEMETERY`, `CEMETERY_LAID`, `CEMETERY_PAVING`; `TownLamps` i `TownFurniture` omijają działkę.
+- Paczka `art/zespol/miasto/do_importu/` (15 GLB + `CO-WGRAC-miasto-R20.txt`). Testy: `towngen.spec` „Graveyard” (mur bez przerw,
+  rozmieszczenie, kolizje w obrysie modeli, 5 studów wzdłuż ścieżek, wolna działka). Bez Studio.

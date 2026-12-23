@@ -284,6 +284,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:fill", -- miasto R10: the fillers' solid bodies (a well, a cart, a coop) are the generator's simple boxes
 	"prop:quay", -- miasto R11: a pier's deck, a stairs' ramp, a barge's hull, a crane's post (the generator's boxes)
 	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
+	"prop:grave", -- miasto R20: the graveyard's wall, gate piers, buildings, headstones, fences (the generator's boxes)
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
@@ -376,6 +377,19 @@ local function way(model: string, height: number, under: number, anchor: { numbe
 				sink = under / height,
 				anchor = anchor,
 			},
+		},
+	}
+end
+
+-- 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): a piece of the graveyard (Logic/TownGen/Graveyard), 1:1, its
+-- pivot (the middle of its foot) on the slot's foot, its front (Blender -Y) to the slot's +Z; `height` its box, `sink`
+-- the part of it under the ground, `anchor` the pivot off the box's middle.
+local function grave(model: string, height: number, sink: number, anchor: { number }, span: number?): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{ model = model, weight = 1, scale = { 1, 1 }, yaw = false, sink = sink, span = span, anchor = anchor },
 		},
 	}
 end
@@ -703,14 +717,24 @@ Kit.slots = {
 	["prop:fencePicket"] = { fit = "height", size = 3.8, default = { fixed("common_fencepicket_01", 0) } },
 	["prop:fenceWattle"] = { fit = "height", size = 3.8, default = { fixed("common_fencewattle_01", 0) } },
 	["prop:fencePost"] = { fit = "height", size = 3.8, default = { fixed("common_fencepost_01", 0) } },
-	-- 2026-12-08: the city cemetery's graves (TownGen/Props): the marker at the back (Roblox -Z), the mound toward +Z
-	["prop:graveStone"] = {
-		fit = "height",
-		size = 3,
-		default = { fixed("common_gravestone_01", 0), fixed("common_gravestone_02", 0) },
-	},
-	["prop:graveStele"] = { fit = "height", size = 3, default = { fixed("common_gravestele_01", 0) } },
-	["prop:graveWood"] = { fit = "height", size = 2.6, default = { fixed("common_gravewood_01", 0) } },
+	-- 2026-12-23 (miasto R20): the graveyard by the cathedral (Logic/TownGen/Graveyard): five graves, the lych gate, the
+	-- wall with its urn niches to the inside (its back, Blender +Y), the corner posts, the buildings, the oak, the fence
+	-- of the family plots and the raven on its pedestal
+	["prop:graveA"] = grave("city_grave_a_03", 2.92, 0.1027, { 0, 0.005 }),
+	["prop:graveB"] = grave("city_grave_b_03", 3.14, 0.0955, { -0.09, 0 }),
+	["prop:graveC"] = grave("city_grave_c_03", 3.11, 0.1061, { 0.02, 0.095 }),
+	["prop:graveD"] = grave("city_grave_d_03", 2.41, 0.083, { -0.025, -0.045 }),
+	["prop:graveE"] = grave("city_grave_e_03", 3.47, 0.0951, { 0.05, 0.055 }),
+	["prop:graveGate"] = grave("city_grave_gate_05", 14.09, 0.0426, { 0, 0.42 }),
+	["prop:graveWall"] = grave("city_grave_wall_05", 3.2, 0.1875, { 0, 0 }, 1),
+	["prop:graveCorner"] = grave("city_grave_corner_05", 4.35, 0.1379, { 0, 0 }),
+	["prop:graveMausoleum"] = grave("city_grave_mausoleum_05", 18.14, 0.0331, { 0, 0.375 }),
+	["prop:graveColumbarium"] = grave("city_grave_columbarium_05", 6.97, 0.0861, { 0, 0 }),
+	["prop:graveLantern"] = grave("city_grave_lantern_05", 5.27, 0.0759, { 0.015, -0.09 }),
+	["prop:graveOak"] = grave("city_grave_oak_04", 17.35, 0.0271, { 0.125, -0.845 }),
+	["prop:graveFence"] = grave("city_grave_fence_04", 2.22, 0.1802, { 0, 0 }),
+	["prop:graveCrypt"] = grave("city_grave_crypt_03", 14.17, 0.0423, { 0, -0.1 }),
+	["prop:graveWatcher"] = grave("city_grave_watcher_03", 10.03, 0.0399, { 0.01, 0.175 }),
 	-- 2026-12-08: the city's quest board (roofed, notes pinned, a lantern on its arm at the front right; front to -Z)
 	-- and the fire bowls: the arena's bowl on a post, Frostpeak's tripod brazier (the flames stay the game's)
 	["prop:questBoard"] = { fit = "height", size = 8.3, default = { fixed("city_questboard_01", 0) } },

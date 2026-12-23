@@ -17,7 +17,7 @@
 --                  R14 city_scriptorium_01, city_guildbanners_01, city_oblivionshrine_01, city_stallsign_*_01;
 --                  R15 city_wagonstation_01; R16 city_trainingyard_01; R17 city_wall_03, city_wall_04;
 --                  R18 city_retain_*_01/_02; R19 city_watergate_01, city_stairs_healer_01, city_ramprail_01/_02,
---                  city_ramppost_01, city_ramppaving_01, city_rampsill_01)
+--                  city_ramppost_01, city_ramppaving_01, city_rampsill_01; R20 city_grave_*_03/_04/_05)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)

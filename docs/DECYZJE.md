@@ -8460,3 +8460,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 miasto R19 murki ramp: pod balustradą krótkie odcinki z górą tuż pod brukiem (`plan.py ramp_flanks`); cztery słupki
   naroży R18 przy rampach odpadły. Latarnie l001-l006 to teraz światła koszy na słupach (bez masztów, ta sama liczba świateł);
   pozostałe latarnie liczą odstępy od dawnych miejsc (`TownLamps.RAMP_SPOTS`), więc żadna się nie przesunęła.
+- 2026-12-23 miasto R20 cmentarz (gałąź `r20-do-gry`, czeka na ocenę właściciela): wklęsła działka 109 x 44 z odnogą na aleję urn. Dom
+  `h042`, drzewo `gr05` i ogrody `g111`, `g138` wypadły, `g110`, `g154`, `g155` przycięte, latarnia `l077` stoi po drugiej stronie
+  Katedralnej. Ogrody i domy liczą się dalej od dawnej działki (`plan.py CEMETERY_LAID`), więc reszta miasta się nie przesunęła.
+- 2026-12-23 miasto R20 żwir cmentarza to `paving` planu (`Ground`); teren ma kolumny co 4, więc ścieżki węższe od 4 są malowane na 4.
+  Nagrobki starej kwatery chylą się tylko na bok (`tilt` slotu); pochylenie w przód (do 3 stopni) z projektu pominięte.
+- 2026-12-23 miasto R20: 5 świateł (dwie latarnie bramy, krypta, mauzoleum, koniec alei urn); 17 latarni nagrobnych świeci samym
+  Neonem i gaśnie za dnia. Bez importu stoją proste bryły bez poprzeczek; `common_gravestone_*`, `common_gravestele_01` i
+  `common_gravewood_01` nie są już używane.

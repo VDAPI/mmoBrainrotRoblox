@@ -109,6 +109,7 @@ end
 -- Everything a lamp must keep clear of, built once per `place` call.
 -- the closest a lamp stands to a channel's or the pond's edge
 TownLamps.WATER_MARGIN = 5
+TownLamps.CEMETERY_MARGIN = 2.5 -- off the graveyard's plot (its wall and corner posts reach 1 past it)
 
 local function makeChecker(city: any)
 	local points: { { number } } = {} -- { x, z, min distance }
@@ -270,6 +271,13 @@ local function makeChecker(city: any)
 			if TownGeom.lineDist(pts, x, z) < ramp.w / 2 + 1.5 then
 				return false
 			end
+		end
+		-- miasto R20: not in the graveyard nor against its wall (the gate's lanterns are its own)
+		if
+			TownGeom.inPoly(city.cemetery, x, z)
+			or TownGeom.edgeDist(city.cemetery, x, z) < TownLamps.CEMETERY_MARGIN
+		then
+			return false
 		end
 		for _, w in city.retaining do
 			local d = TownGeom.segDist(w.a[1], w.a[2], w.b[1], w.b[2], x, z)

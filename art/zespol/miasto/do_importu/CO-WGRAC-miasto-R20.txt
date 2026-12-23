@@ -1,0 +1,23 @@
+Miasto R20: cmentarz przy katedrze (15 modeli GLB)
+
+Jak: Import 3D w Studio, zostaw w Workspace, wątek miasta posortuje
+(tools/studio/sort_imports.luau -> ReplicatedStorage.Assets.Kit.city).
+
+Ogrodzenie:
+  city_grave_gate_05.glb           brama z daszkiem i dwiema latarniami
+  city_grave_wall_05.glb           odcinek muru z niszami
+  city_grave_corner_05.glb         słupek w rogu muru
+
+Budowle i drzewo:
+  city_grave_mausoleum_05.glb      ośmioboczne mauzoleum z urną
+  city_grave_crypt_03.glb          krypta z klepsydrą
+  city_grave_columbarium_05.glb    ściana urn z ławą
+  city_grave_watcher_03.glb        kruk na cokole
+  city_grave_oak_04.glb            stary dąb z okrągłą ławką
+
+Drobne:
+  city_grave_lantern_05.glb        kamienna latarnia
+  city_grave_fence_04.glb          płotek kwatery rodzinnej
+  city_grave_a_03.glb ... city_grave_e_03.glb   pięć nagrobków (a, b, c, d, e)
+
+Do czasu importu stoją proste bryły.

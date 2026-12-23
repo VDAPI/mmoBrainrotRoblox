@@ -210,6 +210,9 @@ function TownFurniture.checker(city: any): (kind: string, x: number, z: number, 
 				return false
 			end
 		end
+		if TownGeom.inPoly(city.cemetery, x, z) or TownGeom.edgeDist(city.cemetery, x, z) < 1.5 then
+			return false -- miasto R20: the graveyard and its wall
+		end
 		for _, v in city.paving or {} do
 			if v.pts and TownGeom.lineDist(v.pts, x, z) < v.w / 2 + 0.4 then
 				return false

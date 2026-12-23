@@ -6,6 +6,7 @@ local WorldLayout = require("../src/shared/Data/WorldLayout")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGen = require("../src/shared/Logic/TownGen")
+local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
 local city = Town.city
@@ -38,7 +39,7 @@ local BUDGET: { [string]: { number } } = {
 	farmland = { 60, 140, 0 }, -- owner 2026-12-17: one furlong (Logic/FarmBuild): its strips, hedges, walls and oaks
 	forest = { 140, 0, 0 },
 	outside = { 80, 260, 120 },
-	cemetery = { 40, 200, 160 },
+	cemetery = { 215, 120, 90 }, -- miasto R20: a collision box under each of the 82 graves, 35 wall pieces, fences...
 	fame = { 60, 300, 140 }, -- S124: the Hall of Fame board and four plinths with statues (S156: marble heroes)
 }
 
@@ -268,6 +269,298 @@ T.describe("Town generator", function()
 				local m = TownTerrain.materialAt(a.x + x, a.z + z, TownTerrain.heightAt(a.x + x, a.z + z), 0)
 				if m == "Grass" or m == "LeafyGrass" then
 					error(`grass at {a.x + x}, {a.z + z} under the Ristalle`)
+				end
+			end
+		end
+	end)
+end)
+
+-- miasto R20 (art/zespol/miasto/cmentarz v5): the graveyard by the cathedral
+T.describe("Graveyard", function()
+	local b = TownGen.Graveyard.build(city, ground)
+	local keys: { [string]: number } = {}
+	for _, slot in b.bp.kits do
+		keys[slot.key] = (keys[slot.key] or 0) + 1
+	end
+	local function kindOf(piece: any): string
+		return if piece.k then b.bp.kits[piece.k].key else ""
+	end
+	local function isGrave(key: string): boolean
+		return string.match(key, "^prop:grave%u$") ~= nil
+	end
+	-- the ground plan of a slot's frame: a rectangle x0..x1, z0..z1 turned with the slot
+	local function plan(slot: any, x0: number, x1: number, z0: number, z1: number): { { number } }
+		local r = math.rad(slot.ry or 0)
+		local out = {}
+		for _, c in { { x0, z0 }, { x1, z0 }, { x1, z1 }, { x0, z1 } } do
+			table.insert(out, {
+				slot.p[1] + c[1] * math.cos(r) + c[2] * math.sin(r),
+				slot.p[3] - c[1] * math.sin(r) + c[2] * math.cos(r),
+			})
+		end
+		return out
+	end
+	local function apart(p: { { number } }, q: { { number } }): boolean
+		for _, poly in { p, q } do
+			for i, a in poly do
+				local e = poly[i % #poly + 1]
+				local nx, nz = e[2] - a[2], a[1] - e[1]
+				local lo, hi, lo2, hi2 = math.huge, -math.huge, math.huge, -math.huge
+				for _, v in p do
+					local d = v[1] * nx + v[2] * nz
+					lo, hi = math.min(lo, d), math.max(hi, d)
+				end
+				for _, v in q do
+					local d = v[1] * nx + v[2] * nz
+					lo2, hi2 = math.min(lo2, d), math.max(hi2, d)
+				end
+				if hi <= lo2 or hi2 <= lo then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	T.it("stands complete: the wall, the buildings, 82 graves, five lights", function()
+		T.expect(keys).toEqual({
+			["prop:graveWall"] = 35,
+			["prop:graveCorner"] = 8,
+			["prop:graveGate"] = 1,
+			["prop:graveCrypt"] = 1,
+			["prop:graveMausoleum"] = 1,
+			["prop:graveOak"] = 1,
+			["prop:graveWatcher"] = 1,
+			["prop:graveColumbarium"] = 5,
+			["prop:graveLantern"] = 17,
+			["prop:graveFence"] = 12,
+			["prop:graveA"] = 27,
+			["prop:graveB"] = 10,
+			["prop:graveC"] = 24,
+			["prop:graveD"] = 13,
+			["prop:graveE"] = 8,
+			["tree:yew"] = 5,
+		})
+		T.expect(#b.bp.lights).toBe(5)
+		for _, l in b.bp.lights do
+			T.expect(l.tag).toBe("lamp")
+		end
+		local near = { ["prop:graveWatcher"] = true, ["prop:graveLantern"] = true, ["prop:graveFence"] = true }
+		for _, slot in b.bp.kits do
+			local detail = isGrave(slot.key) or near[slot.key]
+			T.expect({ slot.key, slot.lod }).toEqual({ slot.key, if detail then "detail" else "shell" })
+		end
+	end)
+
+	T.it("closes the plot with the wall pieces, their fronts outwards, but for the gate", function()
+		local poly = city.cemetery
+		for i, a in poly do
+			local c = poly[i % #poly + 1]
+			local len = math.sqrt((c[1] - a[1]) ^ 2 + (c[2] - a[2]) ^ 2)
+			local ux, uz = (c[1] - a[1]) / len, (c[2] - a[2]) / len
+			local spans = {}
+			for _, slot in b.bp.kits do
+				local half = if slot.key == "prop:graveWall"
+					then (slot.x :: number) / 2
+					elseif slot.key == "prop:graveGate" then TownGen.Graveyard.GATE_HALF
+					else nil
+				local rx, rz = b.at.x + slot.p[1] - a[1], b.at.z + slot.p[3] - a[2]
+				if half and math.abs(rx * uz - rz * ux) < 0.01 then
+					local t = rx * ux + rz * uz
+					table.insert(spans, { t - half, t + half })
+					local r = math.rad(slot.ry :: number)
+					local fx, fz = b.at.x + slot.p[1] + math.sin(r) * 2, b.at.z + slot.p[3] + math.cos(r) * 2
+					T.expect(TownGeom.inPoly(poly, fx, fz)).toBe(false)
+				end
+			end
+			table.sort(spans, function(p, q)
+				return p[1] < q[1]
+			end)
+			local reach = 0
+			for _, s in spans do
+				T.expect(math.abs(s[1] - reach) < 0.01).toBe(true)
+				reach = s[2]
+			end
+			T.expect(math.abs(reach - len) < 0.01).toBe(true)
+		end
+	end)
+
+	T.it("keeps the gate's passage free, 6 wide and 8 high, and faces it to the cathedral", function()
+		for _, slot in b.bp.kits do
+			if slot.key == "prop:graveGate" then
+				local gx, gz, y = b.at.x + slot.p[1], b.at.z + slot.p[3], slot.p[2]
+				T.expect({ gx, gz, slot.ry }).toEqual({ -127.5, -87.6, 0 })
+				for _, p in b.bp.pieces do
+					local dx, dz = math.abs(p.p[1] - slot.p[1]), p.p[3] - slot.p[3]
+					local hy = p.size[2] / 2
+					-- before and behind the gate too (nothing within 4 studs of the way in)
+					if
+						p.col
+						and dx - p.size[1] / 2 < 3
+						and math.abs(dz) - p.size[3] / 2 < 4
+						and p.p[2] - hy < y + 8
+					then
+						error(`a {p.s} of {kindOf(p)} in the passage`)
+					end
+				end
+			end
+		end
+	end)
+
+	-- the ground plans (local x0, x1, z0, z1) of everything inside the wall
+	local half = TownGen.Graveyard.GRAVE_HALF
+	local PLANS: { [string]: { number } } = {
+		["prop:graveCrypt"] = { -4.75, 4.75, -4.85, 5.05 },
+		["prop:graveMausoleum"] = { -6, 6, -7.2, 7.3 },
+		["prop:graveColumbarium"] = { -4.1, 4.1, -1.05, 1.35 },
+		["prop:graveWatcher"] = { -3, 3, -3.3, 3 },
+		["prop:graveOak"] = { -3.2, 3.2, -3.2, 3.2 },
+		["prop:graveLantern"] = { -0.7, 0.7, -0.7, 0.7 },
+		["prop:graveFence"] = { -2.8, 2.8, -0.3, 0.3 },
+		["tree:yew"] = { -1, 1, -1, 1 },
+	}
+	T.it("keeps every piece inside the wall and off the others", function()
+		local placed: { any } = {}
+		for _, slot in b.bp.kits do
+			local p = if isGrave(slot.key) then { -half[1], half[1], -half[2], half[2] } else PLANS[slot.key]
+			if p then
+				local shape = plan(slot, p[1], p[2], p[3], p[4])
+				for _, v in shape do
+					local x, z = b.at.x + v[1], b.at.z + v[2]
+					if not TownGeom.inPoly(city.cemetery, x, z) or TownGeom.edgeDist(city.cemetery, x, z) < 0.8 then
+						error(`{slot.key} at {x}, {z} in the wall`)
+					end
+				end
+				for _, other in placed do
+					-- (the fence's pieces share their posts)
+					local fences = slot.key == "prop:graveFence" and other.key == slot.key
+					if not fences and not apart(shape, other.shape) then
+						error(`{slot.key} at {slot.p[1]}, {slot.p[3]} on {other.key}`)
+					end
+				end
+				table.insert(placed, { key = slot.key, shape = shape })
+			end
+		end
+	end)
+
+	T.it("collides only inside each model's ground plan", function()
+		for _, p in b.bp.pieces do
+			local slot = if p.k then b.bp.kits[p.k] else nil
+			local area = if slot then PLANS[slot.key] else nil
+			if slot and area and p.col then
+				local r = math.rad(slot.ry or 0)
+				local dx, dz = p.p[1] - slot.p[1], p.p[3] - slot.p[3]
+				local lx, lz = dx * math.cos(r) - dz * math.sin(r), dx * math.sin(r) + dz * math.cos(r)
+				local hx, hz = p.size[if p.s == "cyl" then 2 else 1] / 2, p.size[3] / 2
+				if
+					lx - hx < area[1] - 0.2
+					or lx + hx > area[2] + 0.2
+					or lz - hz < area[3] - 0.2
+					or lz + hz > area[4] + 0.2
+				then
+					error(`{slot.key}: a solid {p.s} past the model ({lx}, {lz})`)
+				end
+			end
+		end
+	end)
+
+	T.it("leaves 5 studs to walk along every gravel path, from the gate to every building", function()
+		-- the distance of (x, z) to a solid piece's box in plan (the frames turn about Y but for a few leaning stones)
+		local function gap(p: any, x: number, z: number): number
+			local dx, dz = x - b.at.x - p.p[1], z - b.at.z - p.p[3]
+			local hx, hz = p.size[1] / 2, p.size[3] / 2
+			local lx, lz
+			if p.s == "cyl" then
+				return math.max(0, math.sqrt(dx * dx + dz * dz) - p.size[3] / 2)
+			else
+				lx, lz = dx * p.r[1] + dz * p.r[7], dx * p.r[3] + dz * p.r[9]
+			end
+			return math.sqrt(math.max(0, math.abs(lx) - hx) ^ 2 + math.max(0, math.abs(lz) - hz) ^ 2)
+		end
+		local paths = 0
+		for _, v in city.paving :: { any } do
+			local pts = v.pts
+			if v.mat ~= "Ground" or not pts then
+				continue
+			end
+			paths += 1
+			for i = 1, #pts - 1 do
+				local p, q = pts[i], pts[i + 1]
+				local len = math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2)
+				for t = 0, len, 0.5 do
+					local x, z = p[1] + (q[1] - p[1]) * t / len, p[2] + (q[2] - p[2]) * t / len
+					T.expect(TownTerrain.materialAt(x, z, 14, 0)).toBe("Ground")
+					-- (a path's last studs lead up to what it serves)
+					local first, last = pts[1], pts[#pts]
+					local ends = math.min(
+						math.sqrt((x - first[1]) ^ 2 + (z - first[2]) ^ 2),
+						math.sqrt((x - last[1]) ^ 2 + (z - last[2]) ^ 2)
+					)
+					if ends < 3 then
+						continue
+					end
+					-- the middle of a 5-stud walkway within 1 stud of the path's middle line
+					local best = 0
+					for _, ox in { 0, -1, 1 } do
+						for _, oz in { 0, -1, 1 } do
+							local least = math.huge
+							for _, piece in b.bp.pieces do
+								if piece.col and piece.p[2] - piece.size[2] / 2 < 6 then
+									least = math.min(least, gap(piece, x + ox, z + oz))
+								end
+							end
+							best = math.max(best, least)
+						end
+					end
+					if best < 2.5 then
+						error(`only {best * 2} studs at {x}, {z}`)
+					end
+				end
+			end
+		end
+		T.expect(paths).toBe(7)
+	end)
+
+	T.it("has its plot free of the plan's houses, gardens, greens, fillers, lamps and furniture", function()
+		local function off(what: string, x: number, z: number)
+			if TownGeom.inPoly(city.cemetery, x, z) or TownGeom.edgeDist(city.cemetery, x, z) < 1.5 then
+				error(`{what} in the graveyard at {x}, {z}`)
+			end
+		end
+		for _, lot in city.lots do
+			for _, v in TownGeom.rect(lot.x, lot.z, lot.w, lot.d, lot.rot) do
+				off(lot.id, v[1], v[2])
+			end
+		end
+		for _, g in city.gardens do
+			for _, v in g.poly do
+				off(g.id, v[1], v[2])
+			end
+		end
+		for _, list in { city.greens, city.fillers, city.lamps, city.furniture } :: { { any } } do
+			for _, s in list do
+				off(s.id, s.x, s.z)
+			end
+		end
+		for _, spot in Town.allNpcSpots() do
+			off("an NPC", spot.x, spot.z)
+		end
+	end)
+
+	T.it("draws no cross: no upright with a bar across it, in any stand-in of the graveyard", function()
+		for i, p in b.bp.pieces do
+			for j, q in b.bp.pieces do
+				-- `p` the upright, `q` the bar: it reaches past both sides, the upright over and under it
+				if i ~= j and p.k == q.k and kindOf(p) ~= "tree:yew" and p.p[2] + p.size[2] / 2 > 1 then
+					for axis = 1, 3, 2 do
+						local across = q.p[axis] - q.size[axis] / 2 < p.p[axis] - p.size[axis] / 2
+							and q.p[axis] + q.size[axis] / 2 > p.p[axis] + p.size[axis] / 2
+						local through = q.p[2] + q.size[2] / 2 < p.p[2] + p.size[2] / 2 - 0.3
+							and q.p[2] - q.size[2] / 2 > p.p[2] - p.size[2] / 2 + 0.6
+						if across and through and q.size[axis] < 4 * p.size[axis] and p.size[2] > p.size[axis] then
+							error(`{kindOf(p)} reads as a cross`)
+						end
+					end
 				end
 			end
 		end

@@ -781,7 +781,29 @@ PLAZA = [
     dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=118, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
 ]
-CEMETERY = [(-172, -132), (-100, -132), (-100, -92), (-172, -92)]
+# 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
+# concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
+# gardens, fillers and greens are laid round CEMETERY_LAID (the plot before) and the ones in its way are dropped or cut
+# after (_CLIP_ZONE), so the shared RNG keeps the rest of the city.
+CEMETERY_LAID = [(-172, -132), (-100, -132), (-100, -92), (-172, -92)]
+CEMETERY = [(-182, -87.6), (-73, -87.6), (-73, -129.5), (-90, -129.5), (-90, -157.7), (-103.4, -157.7),
+            (-103.4, -131.4), (-182, -131.4)]
+# its gravel (exported with the paving; the terrain draws 4-stud columns, so a path narrower than 4 is drawn 4 wide).
+# The gate stays on Katedralna's side; the grounds under the raven, the oak and at the end of the urns' walk are round.
+_GRAVE_PATHS = [
+    (6.4, [(-127.5, -87.6), (-127.2, -97.5), (-127.5, -108.5)]),  # the gate to the raven
+    (4.4, [(-121.5, -114.5), (-113.5, -112.9), (-103.5, -112.7), (-95.5, -113.8), (-88.3, -113.7)]),  # the mausoleum
+    (4, [(-133.5, -113.9), (-142.5, -114.5), (-153.5, -112.7), (-163.5, -113.5), (-173, -118.5)]),  # the crypt
+    (4, [(-97.5, -114.5), (-96.7, -122.5), (-97.3, -133.5), (-96.7, -149.5)]),  # the urns' walk
+    (4, [(-130.5, -100), (-137.5, -99.6), (-143.5, -100.9), (-149.5, -102.3)]),  # through the old quarter
+    (4, [(-159.3, -102.1), (-165.5, -100.3), (-172.1, -102.5), (-174.7, -108.9), (-173.3, -115.5)]),  # oak to crypt
+    (4, [(-124.5, -95.2), (-113.5, -95.1), (-99.5, -95.3), (-94.1, -97.3), (-93.1, -102.5), (-89.3, -104.9),
+         (-85.3, -104.3), (-83.5, -101.9), (-83.5, -99.3)]),  # the tidy rows to the family's plot
+]
+_GRAVE_ROUNDS = [(-127.5, -114, 7), (-96.7, -151.3, 3.2), (-154.5, -103, 5.2)]
+CEMETERY_PAVING = [dict(mat="Ground", pts=pts, w=w) for w, pts in _GRAVE_PATHS] + [
+    dict(mat="Ground", poly=[(round(x + r * math.cos(k * math.pi / 6), 1), round(z + r * math.sin(k * math.pi / 6), 1))
+                             for k in range(12)]) for x, z, r in _GRAVE_ROUNDS]
 
 # ---------------------------------------------------------------- districts (lot styles)
 DISTRICTS = [
@@ -871,7 +893,7 @@ def _blockers():
         if NPC_AT.get(k) not in LATE_IDS:
             out.append(Point(x, z).buffer(5))
     out.append(Point(SPAWN[0], SPAWN[1]).buffer(8))
-    out.append(Polygon(CEMETERY).buffer(2))
+    out.append(Polygon(CEMETERY_LAID).buffer(2))
     return unary_union(out)
 
 
@@ -976,14 +998,17 @@ _LATE_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("late
 # without them and drops the ones in their way), so the shared filler / green RNG keeps the rest of the city
 _POST_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("post")]
                          + [m["grid_poly"] for m in MODELS if m.get("post")])
-# R16: the part of the zone where the gardens are cut back instead of dropped (`clip` models and the POST_STREETS)
+# R16: the part of the zone where the gardens are cut back instead of dropped (`clip` models and the POST_STREETS);
+# R20: the graveyard's plot too, 2 studs past its wall
+_CEMETERY_ZONE = Polygon(CEMETERY).buffer(2, join_style=2)
 _CLIP_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("clip")]
                          + [m["grid_poly"] for m in MODELS if m.get("clip")]
-                         + [street_poly(st, 1.5) for st in POST_STREETS])
+                         + [street_poly(st, 1.5) for st in POST_STREETS] + [_CEMETERY_ZONE])
 _POST_ZONE = _POST_ZONE.union(_CLIP_ZONE)
 LOTS = [l for l in generate_lots()
         if not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_LATE_ZONE)
-        and not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_POST_ZONE)]
+        and not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(
+            _POST_ZONE.difference(_CEMETERY_ZONE))]
 
 
 # 2026-12-18 (miasto R10): corner lots take the corner house (art miasto.dom-patrycjusza `city_corner_01`, its entrance
@@ -1019,6 +1044,8 @@ mark_corners(LOTS)
 # lots before the cut), so the shared RNG keeps the rest of the city.
 LOT_TRIM = {"h012": (-1, 1.0), "h096": (-1, 0.5)}
 LOTS_LAID = [dict(l) for l in LOTS]
+# R20: the house in the graveyard's way (h042) goes, the gardens stay as laid round it
+LOTS = [l for l in LOTS if not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_CEMETERY_ZONE)]
 for _l in LOTS:
     if _l["id"] in LOT_TRIM:
         _side, _cut = LOT_TRIM[_l["id"]]
