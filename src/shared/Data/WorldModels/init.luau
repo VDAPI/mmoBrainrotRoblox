@@ -523,17 +523,27 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "troll_village",
+		-- 2026-12-23 (owner: no room in the places): enlarged and moved south-west in the swamp, off the sunken tower and
+		-- the map's rim: the trolls' plaza on the mud round the entrance boardwalk, the Elite's circle on a mud bank under
+		-- the western hut
+		scale = 1.45,
+		-- the first step of the chief's porch, too high at this size: a bank of mud before it
+		fill = { { kind = "ramp", x = { -2.2, 1.6 }, y = { 5.6, 9.5 }, z = { 1, 2.8 }, base = 0 } },
 		model = "world_troll_village_01",
 		map = "duskwood",
 		role = "camp",
-		at = { x = 714, z = 614 }, -- the trolls' island in the Troll Swamp (site trollVillage), clear of the sunken tower
+		at = { x = 698, z = 662 }, -- the trolls' island in the Troll Swamp (site trollVillage), clear of the sunken tower
 		rot = 11.3, -- the boardwalk north, in line with the causeway from the islands (676, 420)
 		ground = { y = -1 }, -- the swamp's water (Data/Terrain/duskwood: the Troll Swamp), the huts on stilts
 		pads = {
 			-- the island's mud just under the model's plaza (top 1.2), the shore under the boardwalk's end (2.8)
 			{ x = -8, y = -8, rIn = 26, rOut = 36, h = 1.0, material = "Mud" },
 			{ x = 0, y = -57, rIn = 5, rOut = 10, h = 1.8, material = "Mud" },
+			-- the mud between the island and the shore a step under the boardwalk's logs (2.8), the bank west of it
+			{ x = 0, y = -37, rIn = 15, rOut = 21, h = 1.9, material = "Mud" },
+			{ x = -32, y = -47, rIn = 15, rOut = 23, h = 1.0, material = "Mud" },
 		},
+		deck = 4.1, -- the entrance boardwalk and the first logs of its two branches: walked floors
 		clear = 62,
 		persistent = false,
 		replacesBuilds = { "trollVillage" },
@@ -541,9 +551,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "duskwood_swamp",
 			kind = "swampTroll",
-			plaza = { { -6, -24, 7 } },
+			plaza = { { -0.5, -37.6, 16.5 } },
 			gate = { 0, -50 },
 			door = { 0, -60 },
+			elite = { x = -31.8, y = -45.2, r = 12.9, variant = "elite" },
 		},
 	},
 	{

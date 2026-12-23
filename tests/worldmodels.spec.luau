@@ -834,7 +834,7 @@ describe("World models: R08 monster camps", function()
 	end
 
 	-- What a monster or a player cannot walk through: a collision piece rising over 3 studs from under 7 (a floor, a
-	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under).
+	-- boardwalk or a step is walked on, a roof or a hut on stilts walked under; an enlarged boardwalk: its `deck`).
 	local known: { [any]: { { { number } } } } = {}
 	local function obstacles(entry: any): { { { number } } }
 		if known[entry] then
@@ -843,7 +843,7 @@ describe("World models: R08 monster camps", function()
 		local out = {}
 		known[entry] = out
 		for _, piece in footprint(entry) do
-			if piece.z[2] > 3 and piece.z[1] < 7 then
+			if piece.z[2] > math.max(3, entry.placement.deck or 0) and piece.z[1] < 7 then
 				table.insert(out, piece.pts)
 			end
 		end

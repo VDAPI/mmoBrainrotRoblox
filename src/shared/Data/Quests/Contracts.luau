@@ -378,7 +378,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_swamp",
-		objectives = { { type = "kill", n = 15, monster = "swampTroll", area = "duskwood_swamp" } },
+		objectives = { { type = "kill", n = 25, monster = "swampTroll", area = "duskwood_swamp" } },
 		reward = { exp = 19144, gold = 156, marks = 5 },
 	},
 	{
@@ -405,7 +405,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_swamp",
-		objectives = { { type = "kill", n = 16, monster = "swampTroll", area = "duskwood_swamp" } },
+		objectives = { { type = "kill", n = 25, monster = "swampTroll", area = "duskwood_swamp" } },
 		reward = { exp = 22475, gold = 168, marks = 5 },
 	},
 	{
@@ -423,7 +423,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_swamp",
-		objectives = { { type = "kill", n = 16, monster = "swampTroll", area = "duskwood_swamp" } },
+		objectives = { { type = "kill", n = 26, monster = "swampTroll", area = "duskwood_swamp" } },
 		reward = { exp = 24835, gold = 176, marks = 5 },
 	},
 	{

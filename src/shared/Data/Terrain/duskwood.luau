@@ -353,12 +353,12 @@ local shape: Types.Shape = {
 			strength = 0.92,
 			theme = "bog",
 			islands = {
-				{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 30, h = 1.4 },
+				{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 44, h = 1.4 },
 				{ x = sites.swampJetty.x, z = sites.swampJetty.z - 14, r = 22, h = 1.2 },
 				{ x = 500, z = 456, r = 30, h = 1.5 },
 				{ x = 676, z = 420, r = 28, h = 1.4 },
 				{ x = 530, z = 668, r = 30, h = 1.5 },
-				{ x = 640, z = 716, r = 26, h = 1.3 },
+				{ x = 606, z = 716, r = 26, h = 1.3 },
 			},
 		},
 		{
@@ -424,7 +424,7 @@ local shape: Types.Shape = {
 		{ x = sites.cultVillage.x, z = sites.cultVillage.z, r = 100, material = "Ground" },
 		{ x = sites.ravagedCamp.x, z = sites.ravagedCamp.z, r = 14, material = "Ground" },
 		{ x = sites.lostCamp.x, z = sites.lostCamp.z, r = 12, material = "Ground" },
-		{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 20, material = "Ground" },
+		{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 29, material = "Ground" },
 		{ x = sites.moonstone.x, z = sites.moonstone.z, r = 11, material = "Ground" },
 		{ x = 742, z = 0, r = 24, material = "Sandstone" }, -- the Crypt's courtyard
 	},

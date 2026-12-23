@@ -42,7 +42,7 @@ local SITES: { [string]: Site } = {
 	-- shaped like a gallows)
 	wayShrine = { x = 398, z = -60, rot = 230 }, -- wayside shrine with a mossy figure and a lantern
 	-- Troll Swamp
-	trollVillage = { x = 702, z = 612, rot = 300 }, -- domed huts of logs, moss and bones on an island
+	trollVillage = { x = 690, z = 647, rot = 300 }, -- domed huts of logs, moss and bones on an island
 	sunkenTower = { x = 628, z = 580, rot = 20 }, -- half-sunk leaning watchtower
 	swampJetty = { x = 594, z = 506, rot = 180 }, -- jetty with a boat and a lantern (fishing)
 	stiltVillage = { x = 452, z = 586, rot = 90 }, -- abandoned village on stilts with walkways
@@ -151,7 +151,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("dw_trap_1", 572, 502, 296),
 	free("dw_trap_2", 606, 500, 45),
 	-- R08: on the troll village model's island between the great cauldron and the giant's bones (Blender (6, -21))
-	{ id = "dw_troll_hoard", x = 704, z = 594.6, y = 1.5, rot = 11.3 },
+	{ id = "dw_troll_hoard", x = 683.5, z = 631.8, y = 1.5, rot = 11.3 },
 	anchor("dw_charm_1", "hangingTree", 0, -6, 2), -- under the hanging tree
 	free("dw_charm_2", 143, 104, 306), -- the path through the Witch Marsh, west verge
 	free("dw_charm_3", 203, 119, 345), -- north verge, before the ford
@@ -322,7 +322,7 @@ local data: Types.MapAreas = {
 		{ x = SITES.serpentPond.x, z = SITES.serpentPond.z, r = 30 },
 		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 }, -- R12: inside the crossroads' circle below
 		{ x = 364, z = -30, r = 70 }, -- R12: the misty crossroads' bowl (Data/WorldModels misty_crossroads)
-		{ x = SITES.trollVillage.x, z = SITES.trollVillage.z, r = 74 }, -- R08: the village's model (Data/WorldModels)
+		{ x = 698, z = 662, r = 104 }, -- R08: the village's model (Data/WorldModels troll_village), its middle
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },
 		{ x = SITES.witchHut.x, z = SITES.witchHut.z, r = 34 },
