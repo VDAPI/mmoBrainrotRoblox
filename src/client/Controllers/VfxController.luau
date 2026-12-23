@@ -122,7 +122,7 @@ local HOLY = Color3.fromHex("#FFE7A0")
 local HEAL = Color3.fromHex("#4FD16B")
 -- S70: colours of Fortune's dice faces (looks only; the faces are effects in Data/Skills/Cleric).
 local FACE_COLORS: { [string]: Color3 } = {
-	blade = Color3.fromHex("#E2483A"),
+	blade = Color3.fromHex("#FF8E3C"), -- ember, not red (2026-12-23)
 	wind = Color3.fromHex("#9FE0FF"),
 	spring = HEAL,
 }
@@ -1921,6 +1921,13 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	end
 end
 
+-- 2026-12-23: an extra event can carry the skill's own name (Shatter's `v = "shatter"`: the freeze breaks): when the
+-- entry has pieces for it, it is that extra and not a second blow.
+local function hasExtra(skill: SkillData.SkillDef, v: string): boolean
+	local entry = SkillVfx[skill.id]
+	return entry ~= nil and entry.extras ~= nil and entry.extras[v] ~= nil
+end
+
 local function handle(data: { [string]: any })
 	local skill = SkillData.get(data.s or "")
 	if not skill then
@@ -1932,7 +1939,7 @@ local function handle(data: { [string]: any })
 		if caster then
 			onCast(data, skill, caster)
 		end
-	elseif v == nil or v == skill.vfx then
+	elseif v == nil or (v == skill.vfx and not hasExtra(skill, v)) then
 		onImpact(data, skill, caster)
 	else
 		onExtra(data, skill, caster)
