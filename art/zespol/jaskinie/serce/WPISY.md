@@ -1,11 +1,11 @@
 # jaskinie.serce v2 (frostpeak_cave): wpisy do integracji
 
 ## Pliki
-- `build.py` (bpy) → 43 GLB `cave_heart_<co>_01.glb` (oraz `colossus_02/03/04`, `cliff_02`, `cluster_02`, `mouth_02`, `ribs_02`, `nest_02`); `place.py <view.json>` → `place.json`;
+- `build.py` (bpy) → 45 GLB `cave_heart_<co>_01.glb` (oraz `colossus_02/03/04`, `cliff_02`, `cluster_02`, `mouth_02`, `ribs_02`, `nest_02`); `place.py <view.json>` → `place.json`;
   `light.json`; `montage.py`; `widok.py <view.json>` (tylko podgląd: dolna połowa ścian w materiale ściany, jak w silniku).
 - Nowe w v2: `colossus_04`, `strata` (warstwy starego lodu z kamieniami), `mouth_02`, `cradle` (jaja w ścianie), `gnawed` (filar starty przez wije), `prow` (dziób statku), `scales` (zrzucone łuski), `slit` (szpara nieba), `stumps` (złamane żebra przed czaszką). Usunięty `flow`.
 - **Liczby**: 131 ustawień, 432 siatki (limit 450), bez `fine` 329 (limit 335), 119,1 tys. trójkątów
-  ustawionych, 59,1 tys. unikalnych, największy model 4,1 tys., najwyżej 8 siatek na model, 25 nowych świateł, najwyżej 5 na salę.
+  ustawionych, 59,1 tys. unikalnych, największy model 4,0 tys., najwyżej 8 siatek na model, 25 nowych świateł, najwyżej 5 na salę.
 - `"lod": "fine"` (103 siatki): `floes`, `crack`, `prints`, `spill`, `treasure`, `druse`, `icicles`, `ledge`, `scales` i małe `cluster`.
 - Bez skał z zestawu: cała jaskinia jest z własnego lodu.
 

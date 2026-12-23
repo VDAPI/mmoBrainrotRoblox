@@ -699,7 +699,7 @@ def skull():
         for P in (((2.6, 3.2), (3.1, 2.9), (3.5, 3.2), (4.1, 2.8), (4.6, 3.05), (5.2, 2.7), (5.8, 2.9)), ((2.5, 5), (2.75, 4.4), (2.6, 3.8), (2.85, 3.3)), ((5.1, 2.7), (5.25, 2.0), (5.05, 1.3), (5.2, .5))):
             tube('horn', [f(s, h, .06) for s, h in P], [.12] + [.2] * (len(P) - 2) + [.08], 3, False, caps=False)
         # horns: the great pair out and up past the last rib, a lesser pair below, spikes on the cheek
-        Q = curve([(8.6, -12, 45), (14, -10, 49.4), (21, -13, 52), (28, -21, 53), (33, -31, 57.6)], 4); W = [3.3 * (1 - .93 * (i / 16) ** 1.25) + (.3 if i % 2 else -.08) for i in range(17)]; tube('horn', [m @ p for p in Q], W, 7, False)
+        Q = curve([(8.6, -12, 45), (14, -15, 47.8), (20.4, -21, 47.6), (27, -30, 48.6), (32.6, -41, 53.6)], 4); W = [3.3 * (1 - .93 * (i / 16) ** 1.25) + (.3 if i % 2 else -.08) for i in range(17)]; tube('horn', [m @ p for p in Q], W, 7, False)
         Tb('horn', [(12.6, -10, 41), (20, -11, 42.6), (26, -18, 42), (29, -26, 45)], (2.1, .12), 6); Tb('horn', [(13.4, -10, 32), (18.4, -9, 31), (22, -12, 28.4)], (1.6, .1), 5); Tb('horn', [(12.4, -17, 30.8), (15.6, -18, 29.4), (17.6, -20, 27)], (1.0, .08), 5)
         for i in range(12):  # upper teeth: two fangs, the rest tapering back
             s = 7.55 - i * .55; L = (2.6, 6.2, 3, 3.8, 5.4, 3.2, 3.9, 3, 3.4, 2.6, 2.6, 2)[i]; p = f(s, .12, -.5); r = .5 + L * .09; tube('tooth', [p + Vector((0, 0, 1)), p + Vector((k * .25, -.5, -L * .5)), p + Vector((k * -.1, .5, -L))], [r, r * .72, .05], 5, False)
@@ -961,7 +961,7 @@ def hoard():
     for i in range(13):
         coin(R.uniform(-4.6, 4.6), R.uniform(-2.6, 2.6), 2 + 12.5 * (i / 13) + R.uniform(-1, 1), R.uniform(.7, 1.0), R, 'goldl' if i % 3 else 'gold', q @ at(rx=0))
     goblet(q @ at(-1.6, -1, 8.6, rx=24, ry=30, s=1.3)); lathe('silver', [(2.6, 0), (2.4, .5), (.02, 1)], 10, q @ at(1.8, 0, 5.4, rx=70, rz=20)); lathe('gold', [(1.0, 0), (1.9, 1.6), (1.6, 3.6), (.8, 4.4), (1.1, 5.2), (.02, 5)], 8, q @ at(-2.6, 0, 11, rx=-30, ry=-24))
-    crownm(at(-20.4, -9.4, 1.9, rx=58, ry=14, rz=-24), 1.5)
+    crownm(at(-10.6, -11.2, 1.5, rx=52, ry=14, rz=-24), 1.5)
     chest(at(-14.6, -4.6, 5.4, rz=38, ry=-13, rx=-6, s=1.15)); q = at(8.8, -9.6, 1.4, rz=-58, rx=-64); chest(q @ Matrix.Scale(.8, 4))
     for M, m in ((at(3.2, -7.2, 3.4, rx=22), 'goldl'), (at(-9.4, -9.6, 1.4, ry=74, rz=30), 'silver'), (at(19, -10.4, .8, rx=66, rz=20), 'goldl')):
         goblet(M @ Matrix.Scale(1.15, 4), m)
