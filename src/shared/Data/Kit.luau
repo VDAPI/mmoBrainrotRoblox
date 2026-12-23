@@ -509,6 +509,17 @@ local function filler(model: string, height: number, anchor: { number }, sink: n
 	}
 end
 
+-- 2026-12-23 (miasto-lzejsze, art/zespol/miasto/lzejsze): the street lamp with 40% fewer triangles, the same box and look;
+-- the model of R03 (latarnia v1) stands until it is imported.
+local function streetLamp(anchor: { number }): Variant
+	local function lamp(model: string): Variant
+		return { model = model, weight = 1, scale = { 1, 1 }, yaw = false, anchor = anchor }
+	end
+	local out = lamp("city_streetlamp_lt_01")
+	out.fallback = lamp("city_streetlamp_01")
+	return out
+end
+
 -- the kinds of the plan's fillers (docs/miasto/tools/extras.py FILLERS) and their models
 Kit.fillerModel = table.freeze({
 	well = "city_fill_studnia",
@@ -752,7 +763,7 @@ Kit.slots = {
 	["prop:lamp"] = {
 		fit = "height",
 		size = 9,
-		default = { { model = "city_streetlamp_01", weight = 1, scale = { 1, 1 }, yaw = false, anchor = { -0.68, 0 } } },
+		default = { streetLamp({ -0.68, 0 }) },
 	},
 	["prop:well"] = { fit = "height", size = 7.6, default = { v("common_well_01", 1, 0.95, 1.05) } },
 	-- 2026-12-16 (miasto R05, art/zespol/miasto/stragany v03_b): one Blender stall per kind of goods (Kit.stallKind)
@@ -844,7 +855,7 @@ Kit.slots = {
 	["prop:lantern"] = {
 		fit = "height",
 		size = 6,
-		default = { { model = "city_streetlamp_01", weight = 1, scale = { 1, 1 }, yaw = false, anchor = { 0.39, 0 } } },
+		default = { streetLamp({ 0.39, 0 }) },
 	},
 	-- 2026-12-08: bridges over streams and lava (WorldGen/Structures, MeadowsGen/Water): built 24 / 26 long along their
 	-- X (the deck with its ends), stretched to the crossing; the deck top BRIDGE_DECK over the model's foot

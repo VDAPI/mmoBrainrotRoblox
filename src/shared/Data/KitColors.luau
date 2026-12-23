@@ -1444,6 +1444,12 @@ return table.freeze({
 		metal = "#1E1E22",
 		szklo = "#FFB35C",
 	}),
+	city_streetlamp_lt_01 = table.freeze({ -- lzejsze latarnia.glb
+		kamien = "#94928E",
+		kamien_ciemny = "#5E5C59",
+		metal = "#1E1E22",
+		szklo = "#FFB35C",
+	}),
 	city_sundial_01 = table.freeze({ -- ogrody-zamkowe v3_zegar.glb
 		ozk_zegar_kamien = "#86827A",
 		ozk_zegar_kamien_brud = "#57534D",

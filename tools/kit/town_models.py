@@ -1599,6 +1599,7 @@ PLAC_SITE = -0.5  # the upper town (12) under the plaza's paving (12.5)
 # Kit models (Data/Kit slots), the art file each comes from (art/zespol/miasto/<thing>/)
 KIT = {
     'city_streetlamp_01': 'latarnia v01_a.glb',
+    'city_streetlamp_lt_01': 'lzejsze latarnia.glb',
     'common_spruce_01': 'sosny v01_a.glb',
     'common_spruce_02': 'sosny v01_b.glb',
     'common_spruceclump_01': 'sosny v01_e.glb',
