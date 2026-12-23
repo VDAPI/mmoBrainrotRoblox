@@ -30,7 +30,8 @@ OUT = os.path.join(ART, 'do_importu')
 DATA = os.path.join(ROOT, 'src/shared/Data/CaveModels')
 
 # theme -> the art's folder (its cave_*.glb files)
-PACKS = {'rocks': 'skaly', 'smugglers': 'kryjowka', 'warren': 'kopiec', 'moss': 'mchy'}
+PACKS = {'rocks': 'skaly', 'smugglers': 'kryjowka', 'warren': 'kopiec', 'moss': 'mchy',
+         'den': 'nora', 'barrow': 'kurhan', 'crypt': 'krypta'}
 
 # map -> the art's folder with place.json and light.json, the pack of its own models, and the dressing's Builds
 # (Logic/CaveDress) the models stand for; a name ending in * is a prefix (the art's WPISY.md, "Co zastepuje")
@@ -45,6 +46,18 @@ MAPS = {
         'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
         'QueenAltar', 'QueenThreads', 'SpiderHall', 'GoblinBarricade', 'ShamanShrine', 'ShrineMarks', 'MossGlow_*',
         'TunnelMarks', 'MossWarningTotem']),
+    # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's gate and its boss lintel, the ore veins
+    'duskwood_den': ('nora', 'den', [
+        'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
+        'WetDen']),
+    'duskwood_barrow': ('kurhan', 'barrow', [
+        'Dolmen', 'FreshOffering', 'RiteCircle', 'Menhir_*', 'CultRobes', 'BurialNiches', 'Coffin_*', 'GhoulHoles',
+        'BarrowAltar', 'GhoulDen', 'FloodedCrypt', 'RoomTorch_*']),
+    'duskwood_cave': ('krypta', 'crypt', [
+        'CryptMourners', 'HallPillar_*', 'PillarTorch_*', 'AisleSarcophagus_*', 'FamilyCandles',
+        'EmptyNiche', 'DeadBier_*', 'GuardBanner', 'BarracksTorch', 'SoulWell', 'WellChains', 'SkullPyramid_*',
+        'BoneChandelier', 'SpecterGallery', 'NobleStatue_*', 'GreenBasket_*', 'NecroProp_*', 'SummoningRunes',
+        'SealKnights', 'CandlePath', 'MorvaneSeal', 'RoomTorch_*']),
 }
 
 # Collision: theme -> (parts that hold the player, models without any, how many boxes a model may take). `low` keeps
@@ -56,12 +69,30 @@ SOLID = {
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
              r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
+    'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
+            r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
+    'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
+               r'floor|drape|charms|roots|rootwall|rib_|ribs_|bowl|reeds', 8),
+    'crypt': (r'stone|dark|pale|wood|bone|iron',
+              r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
 }
-LOW = {'smugglers': (r'gallery', 10.0)}
+LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
+# Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
+BOXES = {
+    'cave_den_beast_01': [(-21, -1, -1, -12.6, 5, 8), (-22.3, -5.5, -1, -14.8, -1, 8), (-23, -8.5, -1, -18, -5.5, 6)],
+}
 
-# Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names
-CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06}
-FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam'}
+# Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names, or `<theme or model>:<part>`,
+# which wins (0 / '' = none)
+CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06,
+         'den:beam': 0.87, 'den:water': 0.25, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98}
+FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
+      'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
+      'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
+      'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
+      'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
+      'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
+      'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire'}
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own
 FIRES = {
     'cave_warren_cauldron_01': [(0, -1, 2)],
@@ -73,6 +104,13 @@ FIRES = {
 def srgb(c):
     v = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
     return max(0, min(255, round(v * 255)))
+
+
+def of(table, theme, model, part):
+    for key in (f'{model}:{part}', f'{theme}:{part}', part):
+        if key in table:
+            return table[key]
+    return None
 
 
 def num(v):
@@ -186,6 +224,19 @@ def boxes(tris, limit, low):
     return out
 
 
+HOLDS = set()  # models with collision
+
+
+def holds(name):
+    """Has the model collision? (its written data, when this run did not make it)"""
+    if not HOLDS:
+        for path in glob.glob(os.path.join(DATA, 'Models', '*.luau')):
+            for found, body in re.findall(r'^models\.(\w+) = \{(.*?)^\}', open(path).read(), re.S | re.M):
+                if re.search(r'collide = \{\s*\{', body):
+                    HOLDS.add(found)
+    return name in HOLDS
+
+
 # --- the models ------------------------------------------------------------------------------------------------------
 
 def load(theme):
@@ -229,18 +280,21 @@ def write_models(theme, models):
             lo, hi = m['v'].min(axis=0), m['v'].max(axis=0)
             row = [f'n = {quote(m["name"])}', f'part = {quote(m["part"])}', f'c = {vec((lo + hi) / 2)}',
                    f's = {vec(np.maximum(hi - lo, 0.05))}', f'color = {quote(m["color"])}', f'm = {quote(m["material"])}']
-            if m['part'] in CLEAR:
-                row.append(f't = {num(CLEAR[m["part"]])}')
-            if m['part'] in FX:
-                row.append(f'fx = {quote(FX[m["part"]])}')
+            clear, fx = of(CLEAR, theme, name, m['part']), of(FX, theme, name, m['part'])
+            if clear:
+                row.append(f't = {num(clear)}')
+            if fx:
+                row.append(f'fx = {quote(fx)}')
             out.append('\t\t\t{ ' + ', '.join(row) + ' } :: any,')
         out.append('\t\t},')
         solid = [m['t'] for m in meshes if re.fullmatch(parts, m['part'])]
-        found = []
-        if solid and not re.search(none, name):
+        found = BOXES.get(name, [])
+        if not found and solid and not re.search(none, name):
             low = low_z if low_name and re.search(low_name, name) else None
             found = boxes(np.concatenate(solid), limit, low)
         count += len(found)
+        if found:
+            HOLDS.add(name)
         out.append('\t\tcollide = {')
         out += [f'\t\t\t{vec(b)},' for b in found]
         out.append('\t\t},')
@@ -290,7 +344,7 @@ def write_map(map_id, known):
         if e.get('paint'):
             key = json.dumps(e['paint'], sort_keys=True)
             row.append(f'paint = {paints.setdefault(key, len(paints) + 1)}')
-        if e.get('lod') == 'fine':
+        if e.get('lod') == 'fine' and not holds(name):  # never an invisible wall at low detail
             row.append('fine = true')
         if e.get('lights'):
             row.append('lights = { ' + ', '.join(
@@ -342,6 +396,7 @@ def main():
         write_models(theme, models)
         if not a.no_glb:
             write_pack(theme, objects)
+    HOLDS.clear()  # the maps read every theme's written data
     known = {os.path.basename(p)[:-4] for d in PACKS.values() for p in glob.glob(os.path.join(ART, d, 'cave_*.glb'))}
     for map_id in MAPS:
         write_map(map_id, known)

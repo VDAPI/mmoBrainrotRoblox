@@ -18420,3 +18420,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/Cosmetics` (`bodyB`, ceny 600), `Logic/WardrobeShelf.isNew`, `Logic/UiArt.remadeOutfit`, `Logic/UiArtKeys`, `UI/UiArtState.cosmetic`,
   garderoba (`Model`, `Sets`), sklep premium (`Cosmetics`). Ikony: `ui_shop_09.png` (3 pola). Test: `wardrobeshelf.spec`.
 - Paczka: `garderoba/do_importu/R11-stroje` + `CO-WGRAC-R11-stroje.txt`. Bez Studio.
+## 2026-12-23 jaskinie R02: wnętrza trzech jaskiń Mrocznego Boru z Blendera
+- Sztuka `art/zespol/jaskinie/{nora,kurhan,krypta}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `den`, `barrow`, `crypt`; klucze
+  `motyw:część` i `model:część` w `CLEAR` / `FX`, ręczne bryły `BOXES`) → 3 GLB + `CO-WGRAC-jaskinie-R02.txt` w `do_importu/` i
+  `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
+  snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.
