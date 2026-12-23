@@ -1190,7 +1190,7 @@ byMap.frostpeak_grotto = {
 			w = 26,
 			top = 38,
 			pool = 7,
-			hole = { x = -53, z = -21, r = 3 },
+			hole = { x = -61.5, z = -28, r = 3 },
 			yaw = 292,
 		},
 		-- the frozen lake from the falls over half of the hall, ragged
