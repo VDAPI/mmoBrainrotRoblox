@@ -8441,3 +8441,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`Structures.retainSteps`), żeby ich lica i gzymsy nie leżały w jednej płaszczyźnie (migotanie).
 - 2026-12-23 miasto R18 słupki: 6 naroży 75-105 stopni (`Structures.retainPosts`); przy wylocie rampy słupek odsuwa się o 0,65
   od jezdni; naroże w schodach placu (rw131/rw132) bez słupka. W planie są tylko średnie, więc tylko taki model idzie do importu.
+
+- 2026-12-23 postac barwniki, blokada: strój na ciele B ma kolory namalowane w teksturach, więc barwnik nic na nim nie zmienia.
+  Serwer odmawia kupna (Odłamki, wędrowny kupiec, Łowczy) i założenia barwnika, gdy noszony strój go nie przyjmuje
+  (`CosmeticService.DyeRefusal`, `Util/BodyB.takesDye`); garderoba pokazuje to jednym zdaniem. Dopóki modelu stroju nie ma w
+  miejscu, nosi się zestaw zastępczy, który barwnik przyjmuje. Barwnik założony wcześniej zostaje zapisany.

@@ -51,6 +51,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
+local BodyB = require(ReplicatedStorage.Shared.Util.BodyB)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
@@ -823,6 +824,8 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					},
 			})
 		end
+		-- a dye the worn outfit does not take is neither bought nor put on (CosmeticService.DyeRefusal)
+		local noDye = k == "dye" and not BodyB.takesDye(CharacterLook.bodyBOf(CharacterLook.outfitOf(acc, mine), mine))
 		for _, def in Cosmetics.list do
 			if def.kind ~= k then
 				continue
@@ -880,6 +883,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			if onlyFor then
 				table.insert(notes, VendorShop.red(onlyFor))
 			end
+			if noDye then
+				table.insert(notes, VendorShop.red(Text.get(use, "wardrobe.error.noDye")))
+			end
 			local actions: { VendorShop.Action } = {}
 			-- S123: emotes and level-up effects also preview before buying
 			if (k == "emote" and not isOwned) or k == "levelup" then
@@ -914,7 +920,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 							else "wardrobe.wear"
 					),
 					Variant = "secondary",
-					Disabled = otherClass,
+					Disabled = otherClass or noDye,
 					Run = function()
 						if k == "look" then
 							local open = props and props.OpenLook -- owner 2026-12-07: worn through the look window
@@ -937,7 +943,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				end
 				table.insert(actions, {
 					Text = Text.get(use, "wardrobe.buy"),
-					Disabled = short,
+					Disabled = short or noDye,
 					Run = function()
 						-- S120: every purchase for Dragon Currency asks first.
 						PremiumConfirm.ask(buySpec(def, price, Fusion.peek(shards) or 0))
@@ -1400,6 +1406,10 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 								then Text.get(use, outfit.nameKey)
 								else Text.get(use, "wardrobe.try.worn")
 							local d = dye or wornDye
+							local shownLook = if outfit then outfit.id else CharacterLook.outfitOf(acc, use(classId))
+							if d and not BodyB.takesDye(CharacterLook.bodyBOf(shownLook, use(classId))) then
+								return `{outfitName}: {Text.get(use, "wardrobe.try.refused")}`
+							end
 							local dyeName = if d then Text.get(use, d.nameKey) else Text.get(use, "wardrobe.try.noDye")
 							return `{outfitName} + {dyeName}`
 						end),

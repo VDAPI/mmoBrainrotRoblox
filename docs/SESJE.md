@@ -18314,3 +18314,8 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - `Logic/TownGen/Structures`: `retainSlot`, `retainPosts`, `retainSteps`, `onWay`, `retaining`. Reszta miasta bez zmian.
 - Paczka `art/zespol/miasto/do_importu/` (7 GLB + `CO-WGRAC-miasto-R18.txt`); do importu stoją bryły generatora. Testy:
   `townwall.spec`. Bez Studio.
+
+## 2026-12-23 postac: blokada barwników na strojach B (R11)
+- `CharacterLook.bodyBOf`, `BodyB.takesDye`, `CosmeticService.DyeRefusal` (pytają: `equip`, `PremiumShopService`,
+  `WanderingMerchantService`, `HuntShopService`), `Wardrobe` (zdanie na karcie, przyciski wyłączone, linia przymiarki),
+  Localization. Test `outfitdyes.spec`.

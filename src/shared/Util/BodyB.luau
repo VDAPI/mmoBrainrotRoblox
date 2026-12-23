@@ -155,6 +155,12 @@ function BodyB.ready(outfit: string?): boolean
 	return true
 end
 
+-- Whether a dye shows on a look: the body B outfit's colours are painted in its textures, so a dye does nothing there.
+-- Until the outfit is in the place its kit stands in, and a kit takes every dye (as does a look without a body B one).
+function BodyB.takesDye(outfit: string?): boolean
+	return not BodyB.ready(outfit)
+end
+
 -- Whether `model` wears body B now.
 function BodyB.worn(model: Model): boolean
 	local torso = model:FindFirstChild("UpperTorso")
