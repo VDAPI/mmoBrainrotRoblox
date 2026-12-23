@@ -8702,3 +8702,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Liście Druida są jednostronne: `sort_imports.luau` włącza `DoubleSided` na każdej warstwie i w `kb_*`.
 - Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
   arkusz czeka na 3 ostatnie stroje.
+
+- 2026-12-23 jaskinie R04 (gałąź, przed oceną właściciela): Grota i Serce to dwa osobne commity na wspólnym (tag światła, `heartSoft`);
+  każdy wchodzi na `main` bez drugiego.
+- 2026-12-23 jaskinie R04: kryształy, jaja i żyły Serca biją jednym sercem (`heart`); duże świecące ściany za śpiącymi w kolosach
+  słabiej (`heartSoft`, 18% zamiast 50%), światło dnia wcale.
+- 2026-12-23 jaskinie R04: cztery filary skalne Kryształowej Hali mają promień 0 (stoją tam modele); stare kryształy dostały rdzeń z lodu.
+- 2026-12-23 jaskinie R04: scena `grottoTrappers` stoi przy nowej ścianie z mamutem, kamera omija traperów z modelu.

@@ -18525,3 +18525,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
 - `Data/Cosmetics` (`bodyB`, ceny), 3 pola w `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`, test `wardrobeshelf.spec`,
   barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_8.fbx`). Paczka: `garderoba/do_importu/R13-stroje` + `CO-WGRAC-R13-stroje.txt`. Bez Studio.
+
+## 2026-12-23 jaskinie R04: wnętrza Lodowej Groty i Serca Lodowca z Blendera (czeka na oceny)
+- Sztuka `art/zespol/jaskinie/{grota,serce}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `grotto`, `heart`; `LIGHT_FX`) → 2 GLB +
+  `CO-WGRAC-jaskinie-R04.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveModels` (`Light.tag`), `TownFxController` (`heartSoft`), `Data/CaveShapes.byMap` dwóch map i fixture, `Data/Ambience` (trzy
+  dźwięki Groty), `Data/Cutscenes` (`grottoTrappers`), `CaveDress/Heart` (rdzeń starych kryształów), `tools/PerfCells`. Bez Studio.
