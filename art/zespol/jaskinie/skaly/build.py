@@ -455,7 +455,7 @@ def arch_01():
         for x, y, k, h, n in piles:
             R.pile(lambda z, x=x, y=y: (s * (x - 0.5 + z * 0.02), y), lambda z, k=k: k * (1.1 - 0.014 * z), -3, h, n, (0.2, -0.08), sides=5,
                    crown=0.6 if h < 19 else 0, jut=0.35, plates=0.08)
-        R.core([(s * 11.2, -2.4), (s * 15, -2.4), (s * 15, 8), (s * 11.2, 8)], -3, 18, k=1.0, top=1.0)
+        R.core([(s * 11.2, -1.2), (s * 14, -1.2), (s * 14, 7), (s * 11.2, 7)], -3, 18, k=1.0, top=1.0)
     R.clear = [(Vector((0, 0, 17.2)), Vector((0, 0, -1)))]
     #         x0     x1     z0    top l  top r  front back
     for a, b, z0, tl, tr, f, k in ((-19.2, -10.0, 12.4, 18.6, 23.2, 4.2, 8.6), (-10.4, 0.8, 17.0, 23.2, 22.0, 5.0, 9.0),
