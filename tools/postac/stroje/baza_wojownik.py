@@ -21,10 +21,11 @@ Directions:
   v1a "Warta"    a cape slung over the shoulder and arm, long tail at the outer back; a round pauldron with 3 lames
   v1b "Zaciag"   a narrow cape hanging straight down the left half of the back to the knee; a two-plate pauldron with
                  a neck guard; a short breastplate with a keel
-  v2             see art/zespol/postac/baza_wojownik/WPISY.md
+  v3             v1a developed (the only variant kept up to date; v2 as rendered: commit 1d5318249); see
+                 art/zespol/postac/baza_wojownik/WPISY.md
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_wojownik.py --templates DIR --out DIR --variant v1a|v1b|v2
-     [--fast] [--no-render] [--no-check]   env BW_ONLY=sheet,close,player,front,roblox,sliders picks the renders
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_wojownik.py --templates DIR --out DIR --variant v3
+     [--fast] [--no-render] [--no-check]   env BW_ONLY=sheet,close,player,front,roblox,sliders,hair picks the renders
 The kit and generic painter layers come from uczen_akademii / zelazny_lord (imported, not copied).
 """
 
@@ -41,6 +42,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "layered
 
 import bpy  # noqa: E402,I001
 from mathutils import Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -61,7 +63,7 @@ VARIANT = "v1a"
 
 CREAM, CREAM_D, CREAM_L = "#968E7D", "#5F594E", "#B5AD9B"
 LINEN, LINEN_D = "#C9BD9F", "#968A6C"
-RED, RED_D, RED_L = "#87332E", "#4F1B1A", "#A87568"
+RED, RED_D, RED_L = "#73312B", "#461D1A", "#8E6459"
 STEEL, STEEL_D, STEEL_L = "#8C9298", "#4B5058", "#B9BFC5"
 LEATHER, LEATHER_D, LEATHER_L = "#5A3F2A", "#34241A", "#7D5B3E"
 WOOL, WOOL_D = "#45413F", "#2C2A2A"
@@ -77,7 +79,7 @@ K.SLOT_PROPS["leather"] = (0.62, 0.0, 0.0, 0.0)
 
 CAPE_CHAIN = [("Cape1", Vector((0.45, 0.46, 1.45)), Vector((0.55, 0.62, 0.60))),
               ("Cape2", Vector((0.55, 0.62, 0.60)), Vector((0.62, 0.78, -0.50)))]
-CAPE_SWING = {"rest": (0.0, 0.0), "walk": (9.0, 8.0), "run": (26.0, 18.0)}
+CAPE_SWING = {"rest": (0.0, 0.0), "walk": (9.0, 8.0), "run": (18.0, 13.0)}
 
 
 def is_b():
@@ -201,13 +203,12 @@ def lay_edge(col, width, amount=0.8, bottom=True, top=False, edges=True, stitch=
 
 
 def lay_fade(seed=5, amount=0.42, col=RED_L):
-    """Sun-faded wool: the ridges of the folds and the shoulder bleached toward a dusty rose, uneven."""
+    """Sun-faded wool: only the ridges of the folds bleached toward a dusty rose, uneven."""
     def f(cv):
         lum = cv.img.mean(axis=2)
         r = lum / max(1e-3, float(lum.mean()))
         n = noise(cv, 0.4, seed) * 0.5 + noise(cv, 0.1, seed + 1) * 0.3
-        m = np.clip((r - 0.98) * 2.4 + 0.25 * n, 0, 1) * amount
-        m = np.maximum(m, np.clip((cv.V - 0.66) * 2.2 + 0.4 * n, 0, 1) * amount * 0.75)
+        m = np.clip((r - 1.05) * 3.0 + 0.20 * n, 0, 1) * amount
         mix(cv, m, col)
     return f
 
@@ -485,15 +486,27 @@ def skirt_hem(t):
     """To mid-thigh, slit in front and (higher) at the back."""
     z = -0.60 - 0.03 * math.sin(math.radians(t))
     z += 0.40 * max(0.0, 1.0 - abs(t - 90.0) / 9.0) ** 0.8
+    z += 0.17 * max(0.0, 1.0 - (178.0 - abs(t - 90.0)) / 17.0) ** 2.2  # the front corners cut round
     return z
+
+
+def gam_w(p):
+    """The skirt on the LowerTorso and the thighs: one long bend from the belt to mid-thigh, every front panel on its
+    own leg up to the slit, the sides a little looser, the back shared by both legs. All blends are wide, so the
+    padded tubes bow over the striding thigh instead of folding into triangles."""
+    c = p.y / (math.hypot(p.x, p.y) or 1.0)
+    leg = ss(0.24, -0.50, p.z) * (interp(c, [-1.0, -0.75, -0.2, 0.35, 0.8, 1.0], [0.76, 0.75, 0.55, 0.56, 0.88, 0.90]))
+    left = ss(-1, 1, p.x / lerp(0.45, 0.07, ss(-0.05, -0.80, c)))
+    return {b: v for b, v in {"LowerTorso": 1 - leg, "LeftUpperLeg": leg * left,
+                              "RightUpperLeg": leg * (1 - left)}.items() if v > 1e-4}
 
 
 def gambeson():
     L = "L1_Przeszywanica"
     pcs = []
-    rows = [G.ring(Vector((0, cy, z)), a, b, n, 26) for z, a, b, cy, n in GP]
+    rows = [G.ring(Vector((0, cy, z)), a, b, n, 26) for z, a, b, cy, n in GP if z != 0.50]
     pcs.append(Piece("gam_torso", L, "linen", "gam_torso", torso_w, rows=rows, closed=True))
-    C, R = 49, 5
+    C, R = 49, 6
     rows, F = [], []
     ts = [90 + (-1 + 2 * i / (C - 1)) * (180 - 4.0) for i in range(C)]
     for j in range(R):
@@ -506,19 +519,19 @@ def gambeson():
             f = math.sin(math.radians(tt) * 8 + 0.4) * 0.6 + math.sin(math.radians(tt) * 5.0 + 1.9) * 0.4
             base = on_gam(tt, max(z, 0.30), 0.012)
             q = on_skirt(tt, z, 0.030 + skirt_at(z)[3] * f + 0.035 * ss(0.3, -0.6, z))
-            q = base.lerp(q, ss(0.46, 0.22, z)) if z > 0.22 else q
+            q = base.lerp(q, ss(0.36, 0.04, z))
             q.z = z
-            q += outward(tt) * ((0.012 if i % 2 else -0.008) * ss(0.42, 0.2, z))  # the padded tubes
+            q += outward(tt) * ((0.012 if i % 2 else -0.008) * ss(0.22, 0.0, z) * lerp(0.45, 1.0, ss(-0.60, -0.40, z)))  # the padded tubes
             q.x = math.copysign(min(abs(q.x), 0.80 + 0.14 * ss(-0.22, -0.5, z)), q.x)
             row.append(q)
             f2.append(f * ss(0.40, -0.1, z))
         rows.append(row)
         F.append(f2)
-    pcs.append(Piece("gam_skirt", L, "linen", "gam_skirt", skirt_w, rows=rows, closed=False, fold=F,
+    pcs.append(Piece("gam_skirt", L, "linen", "gam_skirt", gam_w, rows=rows, closed=False, fold=F,
                      double={"thick": 0.045, "style": "gam_lining", "slot": "linen", "density": 0.4},
                      inside=Vector((0, 0, 0))))
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
-        prof = [(0.105, 0.198), (0.12, 0.222), (0.32, 0.236), (0.55, 0.256), (0.70, 0.268), (0.80, 0.262),
+        prof = [(0.118, 0.130), (0.105, 0.198), (0.12, 0.222), (0.36, 0.240), (0.70, 0.268), (0.80, 0.262),
                 (0.92, 0.284), (1.08, 0.300), (1.24, 0.300)]
         rows, c = [], []
         for z, r in prof:
@@ -528,7 +541,7 @@ def gambeson():
                 cc.x = sx * lerp(0.965, 0.700 + rx, ss(0.8, 1.1, z))
             rows.append(G.ring(cc, rx, r * 0.98, 2.1, 18))
             c.append(cc)
-        for z in (1.40, 1.51, 1.595, 1.645):
+        for z in (1.40, 1.51, 1.595, 1.645) if sx > 0 else (1.40, 1.56, 1.645):  # the right one is under the dome
             e = math.sqrt(max(0.0, 1.0 - ((z - 1.32) / 0.355) ** 2))
             outer, inner = 0.89 + 0.31 * e, interp(z, [1.40, 1.51, 1.595, 1.645], [0.80, 0.79, 0.75, 0.71])
             cc = Vector((sx * (outer + inner) / 2, 0.0, z))
@@ -613,13 +626,13 @@ def breastplate():
             row.append(p)
         rows.append(row)
     pcs.append(Piece("breast", L, "steel", "breast", torso_w, rows=rows, closed=False, inside=Vector((0, 0, 1.0)),
-                     double={"thick": 0.028, "style": "steel_in", "slot": "steel", "density": 0.25}))
+                     double={"thick": 0.028, "style": "steel_in", "slot": "steel", "density": 0.05, "rim_only": True}))
     if not is_b():
         rows = []  # the fauld: one hoop over the belt's top
         for z, o in ((0.395, 0.080), (0.42, 0.090), (0.50, 0.070), (0.56, 0.046)):
             rows.append([on_gam(-90 + 74.0 * (2 * i / 14 - 1), z, o) for i in range(15)])
         pcs.append(Piece("fauld", L, "steel", "fauld", torso_w, rows=rows, closed=False, inside=Vector((0, 0, 0.5)),
-                         double={"thick": 0.022, "style": "steel_in", "slot": "steel", "density": 0.25}))
+                         double={"thick": 0.022, "style": "steel_in", "slot": "steel", "density": 0.05, "rim_only": True}))
     # straps: from the plate's shoulders over the back, crossed, to its sides
     for s in (1, -1):
         path = []
@@ -711,20 +724,39 @@ def pauldron(body):
                          double={"thick": 0.024, "style": "steel_in", "slot": "steel", "density": 0.3}))
     # its strap: from the dome's front and back edge to the breastplate and the back strap, a buckle in front
     bvh = K.grid_bvh(pcs[:len(bands)])
+    dome_w = surf_weights(pcs[len(bands) - 1])
     for s in (-1, 1):
         def on_dome(ang, z):
             d = Vector((math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0))
             h = bvh.ray_cast(Vector((C0.x, 0, z)) + d * 2, -d, 3)
-            return (h[0] if h[0] is not None else Vector((C0.x, 0, z)) + d * rx) + d * 0.016
+            return (h[0] if h[0] is not None else Vector((C0.x, 0, z)) + d * rx) + d * 0.032
         t1, t2 = (-122.0, -108.0) if s < 0 else (124.0, 112.0)
         ang = 180 - s * 72.0
-        path = [on_dome(ang, 1.50), on_dome(ang - s * 14.0, 1.475), on_gam(t1, 1.44, 0.118), on_gam(t2, 1.41, 0.112 if s < 0 else 0.05)]
-        path[2] = path[1].lerp(path[3], 0.45) + Vector((0, s * 0.03, 0))
-        pcs.append(strip(f"pauldron_strap_{s}", L, "leather", "strap", w_fixed({"UpperTorso": 1.0}), path, Z, 0.10, 0.014,
-                         Vector((-0.6, 0, 1.4)), share="pstrap"))
-        pcs.append(stud(path[0] + Vector((0, s * 0.012, 0)), Vector((-0.2, s, 0)), 0.030, f"pauldron_stud_{s}", L, w_cap))
+        ends = [on_dome(ang, 1.50), on_dome(ang - s * 14.0, 1.475), on_gam(t2, 1.41, 0.112 if s < 0 else 0.05)]
+        mid = ends[1].lerp(ends[2], 0.45) + Vector((0, s * 0.03, 0))
+        d0, d1 = (ends[0] - ends[1]).normalized(), (ends[2] - mid).normalized()
+        # both ends riveted down: a cut point past the rivet, its tip pressed into the plate
+        path = [ends[0] + d0 * 0.055 - Vector((0, s * 0.012, 0)), ends[0], ends[1], mid, ends[2],
+                ends[2] + d1 * 0.055 - Vector((0, s * 0.014, 0))]
+        x1, x2 = abs(ends[1].x), abs(ends[2].x)
+
+        def strap_w(p, x1=x1, x2=x2):
+            """The outer end lies on the dome and goes with it, the inner end with the chest."""
+            k = dome_w(p).get(side + "UpperArm", 0.0) * min(1.0, max(0.0, (abs(p.x) - x2 - 0.03) / (x1 - x2 - 0.03)))
+            return {"UpperTorso": 1 - k, side + "UpperArm": k}
+        # flat on the dome's slope, turning upright towards the chest
+        sides = [(on_dome(g_, 1.55) - on_dome(g_, 1.45)).normalized() for g_ in (ang, ang, ang - s * 14.0)]
+        sides += [(sides[2] + Z).normalized(), Z, Z]
+        ws = [0.042, 0.10, 0.10, 0.10, 0.10, 0.042]
+        pcs.append(strip(f"pauldron_strap_{s}", L, "leather", "strap",
+                         lambda p, path=path, sw=strap_w: sw(min(path, key=lambda q: (q - p).length)), path,
+                         lambda k: sides[k],
+                         lambda u: ws[round(u * 5)], 0.014, Vector((-0.6, 0, 1.4)), share="pstrap"))
+        for k, q in enumerate((ends[0], ends[2])):
+            pcs.append(stud(q + Vector((0, s * 0.008, 0)), Vector((-0.2 if k == 0 else 0.1, s, 0)), 0.034,
+                            f"pauldron_stud_{s}_{k}", L, w_fixed(strap_w(q))))
         if s < 0:
-            pcs += buckle(path[2] + Vector((0, -0.016, 0)), -Y, 0.10, 0.125, "pauldron_buckle", L, torso_w, 0.012)
+            pcs += buckle(path[3] + Vector((0, -0.012, 0)), -Y, 0.10, 0.125, "pauldron_buckle", L, w_fixed(strap_w(path[3])), 0.012)
     return pcs
 
 
@@ -737,7 +769,7 @@ BZ = 0.27
 
 def belt_pt(t, out=0.0, z=0.0):
     zz = BZ + z
-    p = on_gam(t, 0.30, 0.055 + out - 0.03 * math.cos(math.radians(t)) ** 2)
+    p = on_gam(t, 0.30, 0.055 + out - 0.018 * math.cos(math.radians(t)) ** 2)
     p.z = zz - 0.015 * math.cos(math.radians(t))
     return p
 
@@ -757,18 +789,18 @@ def belt():
     path = [belt_pt(-93, 0.020), belt_pt(-100, 0.034), belt_pt(-106, 0.045, -0.06), belt_pt(-107.5, 0.055, -0.22),
             belt_pt(-108, 0.075, -0.40), belt_pt(-107, 0.095, -0.53)]
     sides = [Z, (Z + X * 0.2).normalized(), (Z * 0.55 + X * 0.8).normalized(), X, X, X]
-    pcs.append(strip("belt_tongue", L, "leather", "tongue", skirt_w, path, lambda k: sides[k],
+    pcs.append(strip("belt_tongue", L, "leather", "tongue", gam_w, path, lambda k: sides[k],
                      lambda u: 0.125 if u < 0.95 else 0.06, 0.014, Vector((0, 0, 0.1))))
     # the weapon ring on a leather frog (left front, clear of the cape and the hand)
     t = -49.0
     o = outward(t)
     a = [belt_pt(t, 0.022, dz) for dz in (0.115, 0.0, -0.13)]
-    pcs.append(strip("frog", L, "leather", "strap", skirt_w, a, Z.cross(o).normalized() * -1, 0.115, 0.014,
+    pcs.append(strip("frog", L, "leather", "strap", gam_w, a, Z.cross(o).normalized() * -1, 0.115, 0.014,
                      Vector((0, 0, 0.1))))
     rc = belt_pt(t, 0.055, -0.225)
     u = Z.cross(o).normalized()
     ring_ = [rc + (u * math.cos(2 * math.pi * k / 10) + Z * math.sin(2 * math.pi * k / 10)) * 0.100 for k in range(10)]
-    wt = w_fixed(skirt_like(rc + Z * 0.15))
+    wt = w_fixed(gam_w(rc + Z * 0.03))
     pcs.append(tube(ring_, 0.021, 5, "weapon_ring", L, "iron", "iron", wt, closed=True, inside=rc))
     pcs.append(stud(a[1] + o * 0.012, o, 0.030, "frog_stud", L, torso_w))
     # the pouch: right front hip
@@ -776,7 +808,7 @@ def belt():
     o = outward(t)
     u = Z.cross(o).normalized()
     c = belt_pt(t, 0.085, -0.195)
-    wt = w_fixed(skirt_like(c + Z * 0.1))
+    wt = w_fixed(gam_w(c + Z * 0.03))
     v, f = G.rounded_box(c, (0.285, 0.145, 0.285), 0.045, None, 1)
     v = [c + u * (q.x - c.x) * (1 + 0.10 * ss(0.1, -0.15, q.z - c.z)) + o * -(q.y - c.y) + Z * (q.z - c.z) for q in v]
     pcs.append(Piece("pouch", L, "leather", "pouch", wt, verts=v, faces=f, inside=c))
@@ -791,26 +823,38 @@ def belt():
     t = 126.0
     o = outward(t)
     u = Z.cross(o).normalized()
-    c = belt_pt(t, 0.125, -0.27)
-    wt = w_fixed(skirt_like(c + Z * 0.12))
-    ax = (Z + u * 0.22).normalized()
-    prof = [(0.055, -0.225), (0.135, -0.195), (0.182, -0.10), (0.172, 0.01), (0.115, 0.105), (0.056, 0.165),
-            (0.046, 0.215)]
-    # flattened so the skin lies on the hip
-    rows = [[c + ax * d + (u * math.cos(2 * math.pi * k / 12) * r + o * math.sin(2 * math.pi * k / 12) * r * 0.70)
-             for k in range(12)] for r, d in prof]
-    pcs.append(Piece("skin", L, "leather", "skin", wt, rows=rows, closed=True, caps=(c - ax * 0.235, None), inside=c))
-    m = c + ax * 0.21
-    pcs.append(Piece("skin_cork", L, "wood", "cork", wt, rows=G.lathe(m, ax, [(0.044, 0), (0.052, 0.012), (0.052, 0.055)], 7),
-                     closed=True, uvmode="norm", caps=(None, m + ax * 0.062), inside=m))
-    for s in (-1, 1):
-        a_ = c + ax * 0.10 + u * (0.10 * s) + o * 0.02
-        b_ = belt_pt(t + s * 9, 0.022, 0.05)
-        pcs.append(tube([a_, (a_ + b_) / 2 + o * 0.035, b_], 0.016, 4, f"skin_cord_{s}", L, "leather", "cord", wt,
-                        share="cord"))
-    ring_ = [c + ax * 0.10 + (u * math.cos(2 * math.pi * k / 12) * 0.128 + o * math.sin(2 * math.pi * k / 12) * 0.092)
-             for k in range(12)]
-    pcs.append(tube(ring_, 0.015, 4, "skin_band", L, "leather", "cord", wt, closed=True, inside=c + ax * 0.10, share="cordr"))
+    c = belt_pt(t, 0.105, -0.33)
+    wt = w_fixed(gam_w(c + o * 0.05))
+    # a long skin, bowed like the hide it was cut from: a rounded bottom, a sloping shoulder, a stiff neck and a cork
+    line = [c + Z * dz + u * du for dz, du in ((-0.300, -0.075), (-0.270, -0.072), (-0.17, -0.050), (-0.04, -0.020),
+                                              (0.09, 0.010), (0.18, 0.045), (0.235, 0.078), (0.335, 0.140), (0.350, 0.150))]
+    rad = [(0.060, 0.050), (0.112, 0.078), (0.146, 0.098), (0.138, 0.094), (0.108, 0.078), (0.068, 0.056), (0.043, 0.041),
+           (0.040, 0.038), (0.052, 0.049)]
+    rows = []
+    for k, (q, (ra, rb)) in enumerate(zip(line, rad)):
+        ax = (line[min(k + 1, len(line) - 1)] - line[max(k - 1, 0)]).normalized()
+        ua = o.cross(ax).normalized()
+        rows.append([q + ua * math.cos(2 * math.pi * j / 10) * ra + o * math.sin(2 * math.pi * j / 10) * rb for j in range(10)])
+    pcs.append(Piece("skin", L, "leather", "skin", wt, rows=rows, closed=True, caps=(line[0] - Z * 0.012, line[-1]), inside=c))
+    ax = (line[-1] - line[-3]).normalized()
+    m = line[-1]
+    pcs.append(Piece("skin_cork", L, "wood", "cork", wt, rows=G.lathe(m, ax, [(0.034, 0), (0.040, 0.050)], 7),
+                     closed=True, uvmode="norm", caps=(None, m + ax * 0.056), inside=m))
+    # two straps round it and the loop that hangs it from the belt
+    for n_, (k, f) in enumerate(((2, 0.35), (4, 0.25))):
+        q = line[k].lerp(line[k + 1], f)
+        ra, rb = (lerp(rad[k][j], rad[k + 1][j], f) for j in (0, 1))
+        ax_ = (line[k + 1] - line[k]).normalized()
+        ua = o.cross(ax_).normalized()
+        rows = [[q + ax_ * dz + ua * math.cos(2 * math.pi * j / 10) * (ra + dr) + o * math.sin(2 * math.pi * j / 10) * (rb + dr)
+                 for j in range(10)] for dz, dr in ((-0.026, 0.002), (-0.022, 0.014), (0.022, 0.014), (0.026, 0.002))]
+        pcs.append(Piece(f"skin_strap_{n_}", L, "leather", "vstrap", wt, rows=rows, closed=True, inside=q, share="skstrap"))
+    lo, mid_ = line[2] + o * (rad[2][1] + 0.010), line[4] + o * (rad[4][1] + 0.018)
+    path = [lo, line[3] + o * (rad[3][1] + 0.014), mid_, belt_pt(t - 3, 0.075, -0.105), belt_pt(t - 3, 0.024, 0.0),
+            belt_pt(t - 3, 0.020, 0.105)]
+    pcs.append(strip("skin_hanger", L, "leather", "strap",
+                     lambda p: gam_w(p) if p.z > 0.10 else gam_w(c + o * 0.05), path, u, 0.062, 0.012, Vector((0, 0, 0.1))))
+    pcs.append(stud(line[3].lerp(line[2], 0.65) + o * (0.112), o, 0.024, "skin_stud", L, wt, style="brass", slot="metal", share="bstud"))
     return pcs
 
 
@@ -825,7 +869,7 @@ def vambraces():
         wt = side + "LowerArm"
         cc = Vector((sx * 0.962, 0, 0))
         rows = []
-        for z, r in ((0.165, 0.250), (0.172, 0.268), (0.38, 0.276), (0.60, 0.300), (0.625, 0.304),
+        for z, r in ((0.182, 0.200), (0.165, 0.243), (0.172, 0.264), (0.38, 0.276), (0.60, 0.300), (0.625, 0.304),
                      (0.63, 0.284)):
             row = G.ring(cc + Z * z, r * 0.97, r, 2.1, 14)
             for q in row:  # a point over the outside of the forearm at the elbow end
@@ -842,12 +886,13 @@ def vambraces():
             pcs.append(Piece(f"vam_strap_{side}_{k}", L, "leather", "vstrap", wt, rows=rows, closed=True,
                              inside=cc + Z * z, share="vstrap"))
             o = Vector((sx * 0.72, -0.70, 0)).normalized()
-            pcs += buckle(cc + Z * z + Vector((o.x * r * 0.97, o.y * r, 0)) + o * 0.004, o, 0.075, 0.088,
+            pcs += buckle(cc + Z * z + Vector((o.x * r * 0.97, o.y * r, 0)) - o * 0.004, o, 0.075, 0.088,
                           f"vam_buckle_{side}_{k}", L, wt, 0.010)
     # the right palm wrapped in linen under the grip
     h = cialo_b.J("RightWrist")
     rows = [G.ring(Vector((h.x, h.y - 0.005, h.z + dz)), a, b, 2.4, 12) for dz, a, b in
-            ((-0.21, 0.178, 0.218), (-0.17, 0.192, 0.232), (-0.06, 0.192, 0.232), (0.03, 0.180, 0.215))]
+            ((-0.185, 0.090, 0.140), (-0.205, 0.128, 0.182), (-0.16, 0.148, 0.204), (-0.07, 0.176, 0.224),
+             (0.03, 0.194, 0.228), (0.075, 0.186, 0.216), (0.075, 0.120, 0.150))]
     pcs.append(Piece("palm_wrap", L, "linen", "palm", "RightHand", rows=rows, closed=True, inside=h - Z * 0.1))
     return pcs
 
@@ -874,9 +919,9 @@ def cape_cfg():
         return dict(C=17, R=13, top=(-66.0, 100.0), hem=(12.0, 98.0), z_top=1.90, folds=6.0, amp=0.085, swing=0.35,
                     hem_ts=[12.0, 50.0, 98.0], hem_zs=[-0.70, -0.86, -0.80])
     if vnum() >= 2:  # ends at the spine (the cream back and the crossed straps show), a pointed tail at the outer back
-        return dict(C=27, R=11, top=(-90.0, 98.0), hem=(-78.0, 87.0), z_top=1.90, folds=7.0, amp=0.125, swing=1.0,
-                    hem_ts=[-78.0, -44.0, -10.0, 14.0, 30.0, 44.0, 55.0, 66.0, 87.0],
-                    hem_zs=[0.98, 0.76, 0.66, 0.60, 0.30, -0.22, -0.56, -0.34, 0.20])
+        return dict(C=27, R=11, top=(-93.0, 98.0), hem=(-84.0, 87.0), z_top=1.90, folds=7.0, amp=0.120, swing=1.0,
+                    hem_ts=[-84.0, -68.0, -44.0, -10.0, 14.0, 28.0, 40.0, 50.0, 60.0, 70.0, 87.0],
+                    hem_zs=[1.02, 0.86, 0.74, 0.65, 0.54, 0.24, -0.12, -0.33, -0.39, -0.24, 0.12])
     return dict(C=25, R=12, top=(-88.0, 112.0), hem=(-66.0, 104.0), z_top=1.90, folds=7.0, amp=0.080, swing=1.0,
                 hem_ts=[-66.0, -40.0, -8.0, 14.0, 34.0, 52.0, 68.0, 84.0, 104.0],
                 hem_zs=[1.12, 0.94, 0.80, 0.70, 0.36, -0.14, -0.44, -0.34, 0.02])
@@ -942,6 +987,7 @@ def cape(body):
             row.append(Vector((x, max([h.y for h in hits if h is not None] or [0.75]) + 0.020, z)))  # over the folds
         pr.append(row)
     pcs.append(Piece("cape_patch", L, "linen", "patch", cape_w, rows=pr, closed=False, inside=Vector((0.3, 0, 0.5))))
+    pcs[-1].cloth = p  # rides on the cape's own skinning (see outfit)
     # the rolled neck: the cape's top turned over into a thick fold round the left of the collar
     t0, t1 = cfg["top"]
     path, n = [], 15
@@ -1001,6 +1047,15 @@ def boots():
     for p in U.boots():
         if p.name.startswith("lace_"):
             continue
+        if p.name.startswith("boot_Left") or p.name.startswith("boot_Right"):
+            # what the shaft covers stays inside it: a clean line where the shaft meets the foot, not a zigzag
+            sx = 1.0 if p.name.endswith("Left") else -1.0
+            for row in p.rows:
+                for q in row:
+                    dx, dy = q.x - sx * a.x, q.y - (a.y + 0.025)
+                    dd = math.hypot(dx, dy)
+                    if q.z > g + 0.30 and 0.248 < dd < 0.36:
+                        q.x, q.y = sx * a.x + dx * 0.248 / dd, a.y + 0.025 + dy * 0.248 / dd
         pcs.append(p)
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         sc = Vector((sx * a.x, a.y + 0.025, 0))
@@ -1010,7 +1065,7 @@ def boots():
         pcs.append(Piece("boot_strap_" + side, "L6_Buty", "leather", "vstrap", side + "LowerLeg", rows=rows, closed=True,
                          inside=sc + Z * z, share="bstrap"))
         o = Vector((sx * 0.80, -0.60, 0)).normalized()
-        pcs += buckle(sc + Z * z + o * 0.330, o, 0.11, 0.115, "boot_buckle_" + side, "L6_Buty", side + "LowerLeg", 0.014)
+        pcs += buckle(sc + Z * z + o * 0.303, o, 0.105, 0.110, "boot_buckle_" + side, "L6_Buty", side + "LowerLeg", 0.014)
     # iron toe caps, scuffed
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         cx = sx * (a.x + 0.01)
@@ -1068,7 +1123,7 @@ def styles():
     st["tongue"] = dict(lea, density=1.1, layers=[lay_scuffs(0.18, 35), lay_stitches(LINEN_D, 0.026)])
     st["pouch"] = dict(kind="leather", col=LEATHER_L, layers=[lay_scuffs(0.2, 37)])
     st["pouch_flap"] = dict(kind="leather", col=LEATHER_L, density=1.3, layers=[lay_scuffs(0.22, 38), lay_stitches(LINEN, 0.028)])
-    st["skin"] = dict(kind="leather", col="#6C4A30", density=1.2, layers=[
+    st["skin"] = dict(kind="leather", col="#74512F", density=1.2, layers=[
         lay_scuffs(0.25, 39), lay_creases(9, 0.4, 40, 0.22), lay_sewn_seams((0.0,), 0.55, 1.2),
         lay_grime(LEATHER_D, 0.5, 0.18, 41, 0.4)])
     st["cork"] = dict(col="#A98C5E", weave=0.0, mottle=0.18, layers=[])
@@ -1080,14 +1135,14 @@ def styles():
     st["palm"] = dict(col=LINEN, weave=0.03, slub=0.05, mottle=0.08, layers=[lay_wrap(0.075), lay_grime("#6C5B45", 0.4, 0.12, 47), cap])
     st["cape"] = dict(col=RED, weave=0.09, weave_period=0.03, diag=True, slub=0.02, mottle=0.13, fold_amount=0.27, ridge=0.6,
                       relief=0.5, density=1.15, layers=[
-        lay_linen_folds(0.28, 0.05), lay_creases(8, 0.4, 51, 0.10), lay_fade(53, 0.62),
+        lay_linen_folds(0.28, 0.05), lay_creases(8, 0.4, 51, 0.10), lay_fade(53, 0.42),
         lay_stripe(0.155, 0.060, "#B7A88C", 0.62), lay_ash_dust(0.14, 55, 0.0, "#A5806F"),
         lay_threads(), lay_grime("#4A2A22", 0.5, 0.30, 59),
         lay_edge(RED_D, 0.040, 0.7, stitch="#C9A98C"), cap])
     st["patch"] = dict(col="#76543F", weave=0.13, weave_period=0.030, slub=0.08, mottle=0.12, density=1.5, relief=0.5, layers=[
         lay_ash_dust(0.2, 58, 0.0, "#94795F"), lay_patch_stitches("#D2C3A0"), cap])
     st["cape_lining"] = dict(col="#54221F", weave=0.05, slub=0.03, mottle=0.1, fold_amount=0.4, edge_light=0.0)
-    st["cape_roll"] = dict(col=RED, weave=0.05, diag=True, mottle=0.08, density=2.0, layers=[lay_roll(), lay_fade(61, 0.35)])
+    st["cape_roll"] = dict(col=RED, weave=0.05, diag=True, mottle=0.08, density=2.0, layers=[lay_roll(), lay_fade(61, 0.25)])
     st["iron"] = dict(kind="silver", col="#7F858C", tarnish=0.45)
     st["clasp"] = dict(kind="silver", col="#767C84", tarnish=0.40, density=1.4)
     st["toe"] = dict(kind="steel", col="#565B61", rims=False, grime=0.9, layers=[lay_hammer(63, 0.1, 0.06), lay_wear(64, 14)])
@@ -1171,6 +1226,84 @@ def grid_su_sv(p, q):
     return p.row_cum[j][i] - p.row_len[j] / 2, p.row_v[j] * p.H
 
 
+def surf_weights(cloth):
+    """The skinning of a grid piece at the spot nearest to q (blended over its triangle), for things that lie on it:
+    with their own weight function they sank between its points."""
+    C = len(cloth.rows[0])
+    vs = [q.copy() for row in cloth.rows for q in row]
+    tris = []
+    for j in range(len(cloth.rows) - 1):
+        for i in range(C - 1):
+            a, b, c, d = j * C + i, j * C + i + 1, (j + 1) * C + i + 1, (j + 1) * C + i
+            tris += [(a, b, c), (a, c, d)]
+    bvh = BVHTree.FromPolygons(vs, tris)
+    vw = [cloth.weights(q) for q in vs]
+
+    def f(q):
+        h, _, t, _ = bvh.find_nearest(q)
+        a, b, c = tris[t]
+        u, v, n = vs[b] - vs[a], vs[c] - vs[a], h - vs[a]
+        uu, uv, vv, nu, nv = u.dot(u), u.dot(v), v.dot(v), n.dot(u), n.dot(v)
+        den = uu * vv - uv * uv or 1e-9
+        kb, kc = (vv * nu - uv * nv) / den, (uu * nv - uv * nu) / den
+        w = {}
+        for k, x in ((a, 1 - kb - kc), (b, kb), (c, kc)):
+            for bone, y in vw[k].items():
+                w[bone] = w.get(bone, 0.0) + max(0.0, x) * y
+        return w
+    f.bvh = bvh
+    return f
+
+
+def ride_on(patch, cloth, lift=0.022):
+    """Lays the patch on the cloth's triangles; it keeps their skinning, so it stays on the cloth in every pose."""
+    f = surf_weights(cloth)
+    for row in patch.rows:
+        for k, q in enumerate(row):
+            h = f.bvh.ray_cast(Vector((q.x, 4.0, q.z)), -Y, 8.0)[0]
+            row[k] = Vector((q.x, max(h.y + lift, q.y - 0.02), q.z))
+    patch.weights = f
+
+
+def clear_of(rows, weights, under, frames, centre, margin=0.05, reach=0.16, step=0.01):
+    """Pushes the cloth's points away from `centre` until, in every pose, they lie `margin` outside the pieces `under`
+    (both skinned like in the game): the swung arm came through the cape's shoulder."""
+    bvhs = []
+    for _, mats in frames:
+        for u in under:
+            C = len(u.rows[0])
+            vs = [K.deform(q, u.weights(q), mats) for row in u.rows for q in row]
+            fs = [(j * C + i, j * C + (i + 1) % C, (j + 1) * C + (i + 1) % C, (j + 1) * C + i)
+                  for j in range(len(u.rows) - 1) for i in range(C)]
+            ax = [sum((vs[j * C + i] for i in range(C)), Vector()) / C for j in range(len(u.rows))]
+            bvhs.append((BVHTree.FromPolygons(vs, fs), ax, C, mats))
+
+    def ok(q):
+        w = weights(q)
+        for bvh, ax, C, mats in bvhs:
+            d = K.deform(q, w, mats)
+            h, _, f, dist = bvh.find_nearest(d, 0.5)
+            if h is None:
+                continue
+            c = ax[f // C]
+            if (d - c).length < (h - c).length + margin * 0.7 and (dist < margin or (d - c).length < (h - c).length):
+                return False
+        return True
+    n = 0
+    for row in rows:
+        for k, q in enumerate(row):
+            if q.x < 0.45 or q.z < 0.5:
+                continue
+            o = (q - centre).normalized()
+            a = 0
+            while a * step < reach and not ok(q + o * (a * step)):
+                a += 1
+            if a:
+                row[k] = q + o * (a * step)
+                n += 1
+    return n
+
+
 def outfit(body):
     K.CFG["glow"], K.CFG["neon"] = [], []
     pcs = gambeson() + trousers()
@@ -1200,10 +1333,17 @@ def outfit(body):
         K.push_out_body(al[nm].rows, fr, al[nm].weights, rad, reach=0.2, tol=0.0)
     pcs += br + pauldron(body) + belt() + vambraces() + cape(body) + boots()
     al = {p.name: p for p in pcs}
+    fr = K.pose_frames(body, ())
+    n = clear_of(al["cape"].rows, cape_w, [al["gam_sleeve_Left"]], fr, Vector((0.85, 0.0, 1.25)))
+    print("cape points moved off the sleeve:", n)
+    ride_on(al["cape_patch"], al["cape"])
     fr = K.pose_frames(body, ("RightHand", "RightLowerArm"), ("rest",))
     h = cialo_b.J("RightWrist")
     K.push_out_body(al["palm_wrap"].rows, fr, w_fixed({"RightHand": 1.0}),
                     lambda q: Vector((q.x - h.x, q.y - h.y, 0)).normalized(), reach=0.1, tol=0.0)
+    for row in al["palm_wrap"].rows[1:6]:  # the wound linen's own thickness over the skin
+        for k, q in enumerate(row):
+            row[k] = q + Vector((q.x - h.x, q.y - h.y, 0)).normalized() * 0.016
     DENT_UV[:] = grid_su_sv(al["breast"], on_gam(-115, 0.98, 0.08))
     b = al["breast"]
     q = min((q for row in b.rows for q in row), key=lambda q: (q.x - DENT.x) ** 2 + (q.z - DENT.z) ** 2)
@@ -1221,6 +1361,7 @@ def outfit(body):
 
 
 TITLES = {
+    "v3": "Rekrut Strazy v3 - peleryna do kregoslupa z ogonem na zewnatrz, szersza klapa na piersi",
     "v2": "Rekrut Strazy v2 - kierunek 'Warta': peleryna do kregoslupa z ogonem na zewnatrz, widac kremowe plecy i paski",
     "v1a": "Rekrut Strazy v1a 'Warta' - krotka peleryna przez lewy bark i ramie, ogon na zewnatrz; okragly naramiennik z 3 folgami",
     "v1b": "Rekrut Strazy v1b 'Zaciag' - waska peleryna prosto w dol do kolan; naramiennik z 2 plyt z oslona szyi, krotki napiersnik",
@@ -1287,6 +1428,81 @@ def sliders_render(body, objs, out, name):
     for i, im in enumerate(shots):
         sheet.paste(im, (i * 340, 0))
     sheet.save(os.path.join(out, name))
+
+
+def flat_mat(name, col, metal=0.0, rough=0.7):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = [(int(col[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)] + [1]
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Roughness"].default_value = rough
+    return m
+
+
+def hair_weapon_render(body, objs, out, name):
+    """Long hair and a weapon on the back, plain solids: the hair to the shoulder blades, the weapon with the sizes of
+    Data/WeaponLooks (sword1h, axe). The weapon lies flat on whatever sticks out most under it."""
+    hair = flat_mat("hair", "#4A2F1E", 0.0, 0.6)
+    rows = []
+    for z, a, b, cy, half in ((0.98, 0.42, 0.10, 0.70, 180.0), (1.30, 0.56, 0.13, 0.69, 180.0), (1.62, 0.62, 0.17, 0.62, 180.0),
+                              (1.86, 0.66, 0.24, 0.52, 180.0), (2.10, 0.70, 0.40, 0.33, 180.0), (2.50, 0.71, 0.52, 0.20, 180.0),
+                              (2.90, 0.71, 0.60, 0.10, 180.0), (3.10, 0.67, 0.62, 0.04, 180.0), (3.24, 0.52, 0.50, 0.02, 180.0)):
+        rows.append(G.ring(Vector((0, cy, z)), a, b, 2.6, 24))
+    n = len(rows[0])
+    vs = [q for row in rows for q in row] + [Vector((0, 0.72, 0.93)), Vector((0, 0.02, 3.28))]
+    fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(rows) - 1) for i in range(n)]
+    fs += [((i + 1) % n, i, len(vs) - 2) for i in range(n)] + [((len(rows) - 1) * n + i, (len(rows) - 1) * n + (i + 1) % n, len(vs) - 1) for i in range(n)]
+    me = bpy.data.meshes.new("hair")
+    me.from_pydata(vs, [], fs)
+    me.materials.append(hair)
+    for q in me.polygons:
+        q.use_smooth = True
+    h_ob = lclib.link(bpy.data.objects.new("hair", me))
+    steel, grip, wood = flat_mat("w_steel", "#C9CED6", 0.7, 0.35), flat_mat("w_grip", "#4A3324"), flat_mat("w_wood", "#5A4632")
+    # (size, position) in WeaponLooks' frame: x across the flat, y towards the edge, -z towards the tip
+    looks = {"miecz": ([((0.12, 0.32, 2.6), (0, 0, -1.75), steel), ((0.22, 0.9, 0.16), (0, 0, -0.42), steel),
+                        ((0.18, 0.18, 0.7), (0, 0, 0), grip), ((0.24, 0.24, 0.24), (0, 0, 0.42), steel)],
+                       Vector((0.62, 0, -0.78)).normalized(), Vector((-0.62, 0, 1.98))),
+             "topor": ([((0.1, 0.9, 0.75), (0, 0.4, -1.75), steel), ((0.12, 0.12, 0.85), (0, 0.85, -1.75), steel),
+                        ((0.18, 0.18, 2.4), (0, 0, -0.8), wood)],
+                       Vector((-0.50, 0, 0.87)).normalized(), Vector((0.30, 0, 0.62)))}
+    cam = K.setup_scene((420, 560), 24)
+    shots, info = [], {}
+    for wname, (parts, ax, at) in looks.items():
+        side = Vector((ax.z, 0, -ax.x)) * (1 if wname == "miecz" else -1)
+        for pose in ("rest", "run"):
+            K.set_pose(body, pose)
+            dg = bpy.context.evaluated_depsgraph_get()
+            top = 0.0
+            for size, pos, _ in parts:
+                for a in (-0.5, -0.25, 0, 0.25, 0.5):
+                    for b in (-0.5, 0, 0.5):
+                        q = at + ax * (-pos[2] + a * size[2]) + side * (pos[1] + b * size[1])
+                        hit = bpy.context.scene.ray_cast(dg, Vector((q.x, 6, q.z)), -Y, distance=6.0)
+                        if hit[0]:
+                            top = max(top, hit[1].y + size[0] / 2)
+            info[f"{wname}:{pose}"] = round(top, 3)
+        K.set_pose(body, "rest")
+        y = info[wname + ":rest"] + 0.02
+        tmp = []
+        for size, pos, mat in parts:
+            c = at + ax * -pos[2] + side * pos[1] + Y * y
+            vv = [c + ax * (sz * size[2] / 2) + side * (sy * size[1] / 2) + Y * (sx * size[0] / 2)
+                  for sz in (-1, 1) for sy in (-1, 1) for sx in (-1, 1)]
+            m = bpy.data.meshes.new(wname)
+            m.from_pydata(vv, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+            m.materials.append(mat)
+            tmp.append(lclib.link(bpy.data.objects.new(wname, m)))
+        for v, lab in (("back", "tyl"), ("side", "bok")):
+            shots.append(K.label(K.shoot(cam, v, os.path.join(out, "_t.png")), f"{lab}: dlugie wlosy + {wname}"))
+        lclib.remove(tmp)
+    lclib.remove([h_ob])
+    sheet = Image.new("RGB", (420 * len(shots), 560))
+    for i, im in enumerate(shots):
+        sheet.paste(im, (i * 420, 0))
+    sheet.save(os.path.join(out, name))
+    print("weapon depth behind the body (y):", info)
 
 
 def strip_lights():
@@ -1394,9 +1610,11 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
               "widths": K.silhouette_widths(objs),
               "clip": {pose: sum(v for k, v in clip.items() if k[0] == pose) for pose in ("rest", "walk", "run")},
               "clip_pieces": {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in sorted(clip.items(), key=lambda kv: -kv[1])}}
+    if os.environ.get("BW_BLEND"):
+        bpy.ops.wm.save_as_mainfile(filepath=os.environ["BW_BLEND"])
     if not render:
         return result
-    only = os.environ.get("BW_ONLY", "sheet,close,player,front,sliders,roblox").split(",")
+    only = os.environ.get("BW_ONLY", "sheet,close,player,front,sliders,hair,roblox").split(",")
     K.setup_scene((340, 500), 28)
     strip_lights()
     if "sheet" in only:
@@ -1421,6 +1639,9 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     if "sliders" in only:
         strip_lights()
         sliders_render(body, objs, out, f"{variant}_suwaki.png")
+    if "hair" in only:
+        strip_lights()
+        hair_weapon_render(body, objs, out, f"{variant}_wlosy_bron.png")
     if "roblox" in only:
         strip_lights()
         K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
@@ -1451,7 +1672,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
