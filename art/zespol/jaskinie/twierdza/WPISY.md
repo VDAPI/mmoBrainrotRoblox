@@ -1,13 +1,13 @@
 # jaskinie.twierdza v1 (frostpeak_hold): wpisy do integracji
 
 ## Pliki
-- `build.py` + `kit_hold.py` (bpy) → GLB `cave_hold_<co>_01.glb`; `place.py <view.json>` → `place.json` (124 modele i 2 same światła bez `glb`); `light.json`; `montage.py`; `widok.py` (tylko podgląd).
-- **Liczby**: 447 siatek (limit 450), bez `fine` 335 (≤ 335), 91,5 tys. trójkątów ustawionych, 47,7 tys. unikalnych, największy model `fallen` 6,6 tys. 25 nowych świateł, najwyżej 5 na salę, zasięg ≤ 40.
+- `build.py` + `kit_hold.py` (bpy) → GLB `cave_hold_<co>_01.glb`; `place.py <view.json>` → `place.json` (124 modele i 4 same światła bez `glb`); `light.json`; `montage.py`; `widok.py` (tylko podgląd).
+- **Liczby**: 450 siatek (limit 450), bez `fine` 335 (≤ 335), 92 tys. trójkątów ustawionych, 47,8 tys. unikalnych, największy model `fallen` 6,6 tys. 25 nowych świateł, najwyżej 5 na salę, zasięg ≤ 40.
 - `cavespots.py --check`: 0 złych. Skał wspólnych ta jaskinia nie używa (to budowla).
 - Znak Lodowej Straży: kwiat mrozu, trzy płatki z jednego kielicha.
 
 ## Lód: materiał, kolor, przezroczystość
-Wszystko nieprzezroczyste (`Ice`, przezroczystość 0): `deep` #12294A, `ice1` #1E4E74, `ice2` #2F7E9E, `ice3` #63B4C9, `vio` #46489C, `lil` #7F7CCB; postacie w lodzie `sh1`–`sh3` #081328 / #112542 / #23496A.
+Wszystko nieprzezroczyste (`Ice`, przezroczystość 0): `deep` #12294A, `ice1` #1E4E74, `ice2` #2F7E9E, `ice3` #63B4C9, `vio` #46489C, `lil` #7F7CCB; postacie w lodzie `sh1`–`sh3` #0E1E3A / #1B3A5C / #356A8C.
 Neon tylko: `glow`, `glowd`, `core` (wnętrze Kwiatu, szybki okien), `blue`, `blue2` (ogień Straży, jedno okno baszty), `fire`, `fire2`, `lamp`. W grze sam `Ice` w tych kolorach; jeśli wyjdzie za błyszczący, zmienić na `Glacier` / `SmoothPlastic`.
 - Tag `glow` (puls): części `glow`, `glowd`, `core` modelu `flower`. Iskry i śnieg (`Kit.life`) spod starego FrostFlower zostawić, punkt [9; 16; −7].
 

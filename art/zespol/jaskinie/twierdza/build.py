@@ -117,7 +117,7 @@ def arcade(ice_=False, sd=1):
     r = random.Random(sd); box('void', (0, 8.6, 15), (27, 1, 30)); box('dark', (0, 4.4, -1.3), (27, 9.4, 3.4))
     for i, x in enumerate((-13.5, -4.5, 4.5, 13.5)):
         e = 1 if 0 < i < 3 else .6; cx = x if 0 < i < 3 else x - math.copysign(.55, x)
-        hull('trim', [(cx + a * e, b, z) for z, a, b in ((.3, 1.7, -1.9), (.3, 1.7, 1.9), (.3, -1.7, -1.9), (.3, -1.7, 1.9), (2.0, 1.5, -1.6), (2.0, -1.5, -1.6), (2.0, 1.5, 1.6), (2.0, -1.5, 1.6))])
+        hull('trim', [(cx + a * e, b, z) for z, a, b in ((-3, 1.7, -1.9), (-3, 1.7, 1.9), (-3, -1.7, -1.9), (-3, -1.7, 1.9), (.6, 1.7, -1.9), (.6, -1.7, -1.9), (.6, 1.7, 1.9), (.6, -1.7, 1.9), (2.0, 1.5, -1.6), (2.0, -1.5, -1.6), (2.0, 1.5, 1.6), (2.0, -1.5, 1.6))])
         hull('slate', [(cx + math.cos(j * pi / 4 + .39) * 1.15 * e, math.sin(j * pi / 4 + .39) * 1.15, z) for j in range(8) for z in (1.6, 9.2)]); hull('trim', [(cx + a * e, b, z) for z, q in ((8.9, 1.15), (10.6, 2.0), (11.2, 2.0)) for a in (-q, q) for b in (-q * .95, q * .95)])
         hull('slate', [(cx + a * e, b, z) for z in (19.2, 25.4) for a in (-.95, .95) for b in (-1.1, 1.1)]); hull('trim', [(cx + a * e, b, z) for z, q in ((25, 1.0), (26.2, 1.6), (26.8, 1.6)) for a in (-q, q) for b in (-q, q)])
     for j, x in enumerate((-9, 0, 9)):
@@ -180,7 +180,7 @@ def flower():
     for i in range(5):  # the twisted stem: five strands
         a = i * 2 * pi / 5; tube('ICE', [(math.cos(a + z * .09) * q, math.sin(a + z * .09) * q, z) for z, q in ((54, 2.2), (60, 1.9), (65, 3.2), (71, 7))], [2.2, 1.7, 1.9, 2.6], 5)
     BIAS[0] = 0
-    A, B, IN = ('deep', 'ice1', 'ice1', 'ice2', 'ice2', 'ice3', 'ice3'), ('deep', 'deep', 'ice1', 'ice1', 'ice2', 'ice2', 'ice3'), ('deep', 'glowd', 'glowd', 'glowd', 'glow', 'ice3')  # every petal goes from navy to a light tip
+    A, B, IN = ('deep', 'ice1', 'ice1', 'ice2', 'ice2', 'ice3', 'ice3'), ('deep', 'deep', 'ice1', 'ice1', 'ice2', 'ice2', 'ice3'), ('deep', 'glowd', 'glowd', 'glowd', 'ice2', 'ice3')  # every petal goes from navy to a light tip
     for i in range(8): flowerpetal(at(0, 0, 53, rz=45 * i + 8 + 4 * (i % 2)), 30 + 2.5 * (i % 3), 7.2, 25, 1.25, (A, B, ('deep', 'deep', 'ice1', 'ice2'), ('deep', 'ice1', 'ice1', 'ice2')), i, seg=7)
     for i in range(7): flowerpetal(at(0, 0, 51.5, rz=51.4 * i + 30), 31 + 2 * (i % 2), 5.4, 14, .62, (A, B, IN, IN), 20 + i, seg=7)
     for i in range(5): flowerpetal(at(0, 0, 50.5, rz=72 * i + 12), 30, 3.3, 7.2, .3, (A, B, IN, IN), 40 + i, seg=7)

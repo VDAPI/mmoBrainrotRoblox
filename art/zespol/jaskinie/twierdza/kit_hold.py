@@ -10,7 +10,7 @@ C = {  # colour: hex, Roblox material, glow (Neon; .5 in the preview = the plain
     'wood': ('#5C4A3E', 'Wood'), 'timber': ('#7B6350', 'Wood'), 'hide': ('#7D6552', 'Fabric'), 'fur': ('#A8937C', 'Fabric'), 'paper': ('#B9A67E', 'Fabric'),
     'deep': ('#12294A', 'Ice'), 'ice1': ('#1E4E74', 'Ice'), 'ice2': ('#2F7E9E', 'Ice'), 'ice3': ('#63B4C9', 'Ice'), 'snow': ('#A3B6CC', 'Snow'),
     'vio': ('#46489C', 'Ice'), 'lil': ('#7F7CCB', 'Ice'), 'pane': ('#4FA3C0', 'Glass', None, .14),
-    'sh1': ('#081328', 'Ice'), 'sh2': ('#112542', 'Ice'), 'sh3': ('#23496A', 'Ice'),
+    'sh1': ('#0E1E3A', 'Ice'), 'sh2': ('#1B3A5C', 'Ice'), 'sh3': ('#356A8C', 'Ice'),
     'glow': ('#3FA6DC', 'Neon', .5), 'glowd': ('#2263A6', 'Neon', .5), 'core': ('#8A7BFF', 'Neon', .5), 'blue': ('#4C7DFF', 'Neon', .5), 'blue2': ('#8FB4FF', 'Neon', .5),
     'fire': ('#F0661C', 'Neon', .5), 'fire2': ('#FFB04A', 'Neon', .5), 'lamp': ('#FFB35C', 'Neon', .5),
 }
