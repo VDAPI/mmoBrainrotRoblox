@@ -8527,3 +8527,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
 - Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
 - Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.
+
+## 2026-12-23 miasto R22: skała zamkowa, ogrody, gospodarstwo (gałąź `r22-do-gry`, przed oceną)
+- Skała: 10 ścian `cliff` to 4 proste ciągi z 15 modułów (rozciąganie 0,94–1,10), narożnik na załamaniu i 6 końcach; kolizja to gładkie pudła
+  do lica skały. Do importu stoją dzisiejsze skały (`Structures.cliffs`).
+- Ogrody: krzewy, zegar i posąg tylko tam, gdzie zostają wolne koła i ławki; ogród ziół ma najwyżej 8 rabat (`Gardens.HERB_BEDS`),
+  najmniejsze zostają przy starych skrzynkach.
+- Stodoła z modelu tylko w mieście: na Łąkach zagrodę zastępuje model świata, a stodoły `FarmBuild` i `LandKit` to warsztaty 14–15 × 10. Ściany
+  i dach stodoły w mieście mają kolizję. Domy zagród biorą teraz slot domku (`city_cottage_02`, 9,6 × 12), wcześniej stały z klocków.
+- Zagroda północno-zachodnia przesunięta o 15 na zachód (−535, −250): stodoła stała na stoku wzgórza, 13 nad podwórzem.
+- Koło Kuźni kręci się odwrotnie niż inne koła, bo niewidoczna oś slotu jest obrócona o 180°; siatki do kręcenia wskazuje `Kit.SPIN`.
+- Kocioł stoi na (−240, 207,4), obrót 330: stopnie w stronę wolnego placu, 0,8 od muru tarasu, poza ulicą Leczniczą i schodami Apteki.

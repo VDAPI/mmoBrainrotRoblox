@@ -66,6 +66,9 @@ out dir art/zespol/miasto/do_importu).
 R21 A (2026-12-23): `city_tree_<kind>_01/_02`, `city_bush_01/_02` = art/zespol/miasto/drzewa-miejskie/v3_<...>.glb (kit).
 R21 B (2026-12-23): the drawbridges `city_drawbridge_01/_02` = art/zespol/miasto/mosty-zwodzone/v3.glb, v3_furtka.glb (kit).
 R21 C (2026-12-23): `city_fame_03`, `city_planter_a_03`, `city_planter_b_03` = art/zespol/miasto/rynek-dodatki/v3_<...>.glb (kit).
+R22 A (2026-12-23): `city_cliff_a/b/c_01`, `city_cliff_post_01` = art/zespol/miasto/skala-zamkowa/v3_<...>.glb (kit).
+R22 B (2026-12-23): the gardens' six = art/zespol/miasto/ogrody-zamkowe/v3_<...>.glb (kit).
+R22 C (2026-12-23): `city_barn_01`, `city_forgewheel_01`, `city_alchemy_cauldron_01` = art/zespol/miasto/gospodarstwo/v3_<...>.glb (kit).
 """
 import math
 import os
