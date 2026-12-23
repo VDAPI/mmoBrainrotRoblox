@@ -54,6 +54,7 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   `warStomp/tup.py` (przechył ciała na bok, broń na karku), `resurrection/dzwig.py` (pięta przy ziemi, start bez zapadania palców),
   `judgement/wyrok.py` (ręce z buławą), `wovenShields/splot.py` (szybsza wersja `burza.py`),
   `doubleShot/serie.py` (serie strzałów, oburęczny chwyt kuszy, `flow()`: ręka nie leci przez głowę ani żebra).
+- Kapłan: `python3 tools/anim/film/poza_t.py film.json` (film.json z `dump.luau`) szuka pozy „T” (krzyż) w każdej chwili ruchu.
 - Wysoki skok albo broń nad kadrem: `film.sh … --headroom 4` dla wszystkich filmów tej umiejętności, także obecnego (`earthquake` już tak ma).
 - Kamera `gra` stoi 30° w lewo od osi pleców: o widoczności dłoni decyduje ok. 0,87·x + 0,5·z, nie samo x.
 - Z kamery gracza (zza pleców) broń w chwili trafienia nie może się schować za ciałem: to najczęstszy zarzut krytyka.
