@@ -16,7 +16,7 @@ def put(n, x, y, w, t, h=None):
 y = 50
 for row in ((('o_q', 'DZIŚ: Gniazdo Wywerny'), ('f_q', 'NOWE: ta sama kamera')), (('f_w', 'Gniazdo Wywerny: pradawny smok owinięty wokół świecących jaj'),),
             (('o_ro', 'DZIŚ: Grzędy'), ('f_ro', 'NOWE: kamienna wywerna pod wielką dziurą')), (('f_e', 'Gniazdo: jaja, żebra, wał z pni i tarcz'), ('f_sa', 'Piaskowe Gniazda: żebra w wydmie, piasek ze stropu')),
-            (('f_la', 'Spiżarnia: spalony wóz zrzucony na bazalt'), ('f_ch', 'Kominy: iglice i nisza lawy')), (('f_in', 'Wejście: porzucona balista łowców'), ('f_ga', 'Wyjście: brama z żeber wywerny'))):
+            (('f_la', 'Spiżarnia: zwęglony wóz na bazalcie, szkielet wołu'), ('f_ch', 'Kominy: wyższe iglice i nisza lawy')), (('f_in', 'Wejście: porzucona balista łowców wywern'), ('f_ga', 'Wyjście: żebra wywerny w głazach, kości i łuski'))):
     for i, (n, t) in enumerate(row):
         put(n, i * 640, y, 1280 if len(row) == 1 else 640, t, 510 if len(row) == 1 else None)
     y += 510 if len(row) == 1 else 360

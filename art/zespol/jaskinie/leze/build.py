@@ -18,7 +18,7 @@ C = {
     'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF7420', 'Neon', 1.5), 'egg_m': ('#C24A16', 'Neon', .75), 'egg_d': ('#7A2E14', 'Neon', .4), 'eggshell': ('#322D33', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
     'crust': ('#564F4D', 'Slate'), 'stone': ('#403F45', 'Basalt'), 'stone_d': ('#29282D', 'Basalt'), 'stone_w': ('#37322F', 'Slate'),
     'scale': ('#4A504C', 'SmoothPlastic'), 'sulfur': ('#757060', 'Slate'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'),
-    'beam': ('#FFDDA2', 'Neon', 1.0, .011), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
+    'beam': ('#FFDDA2', 'Neon', 1.0, .006), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
 }
 G = {}
 NEST = (272.7, -218.7, -60, -6)  # game x, z, turn and y of the dragon's origin
@@ -569,10 +569,12 @@ def egg(c, s, tilt=0, rz=0, glow=0, broken=False, seed=0):
         for j in range(n):
             a = 2 * pi * (j + (i % 2) * .5) / n + q.uniform(-.05, .05); l = q.uniform(.95, 1.2)
             add('eggshell', [f(a, min(1.56, b + db * .85), .985), f(a - w, b, .985), f(a, b - db * l, 1.05), f(a + w, b, .975), f(a, b - db * .25, 1.04)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], False, M)
-    def crack(a, b, w, steps, up, dim):
+    def crack(a, b, w, steps, up, dim, d):
+        # a slow bend with a few kinks of uneven size; never an even zigzag or a crossing: it must not read as a sign
         P = []
         for i in range(steps + 1):
-            P.append((a, b, w * (1 - i / steps) ** .8 + .006)); a += q.choice((-1, 1)) * q.uniform(.06, .24) / max(.4, math.cos(b)); b += up * q.uniform(.6, 1.35)
+            P.append((a, b, w * (1 - i / steps) ** .7 + .007)); d = d * .75 + q.uniform(-.07, .07); kink = q.choice((0, 0, .13, -.13)) * q.uniform(.6, 1.3)
+            a += (d + kink) / max(.45, math.cos(b)); b += up * q.uniform(.45, 1.5) * (.6 if kink else 1)
         for (a0, b0, w0), (a1, b1, w1) in zip(P, P[1:]):
             if b1 > 1.2:
                 break
@@ -580,8 +582,10 @@ def egg(c, s, tilt=0, rz=0, glow=0, broken=False, seed=0):
             add(m, [f(a0 - c0, b0, k), f(a0 + c0, b0, k), f(a1 + c1, b1, k), f(a1 - c1, b1, k)], [(0, 1, 2, 3)], False, M)
         return P
     for k in range(glow):  # widths .1 .. .3 stud
-        a = 2 * pi * (k + q.uniform(-.28, .28)) / glow; P = crack(a, q.uniform(-.5, -.15), .15 / s * q.uniform(.85, 1.1), q.randint(6, 9), .165, glow < 4)
-        a, b, w = P[q.randint(2, 4)]; crack(a, b, w * .7, 3, .1, glow < 4)
+        a = 2 * pi * (k + q.uniform(-.22, .22)) / glow; d = q.choice((-1, 1)) * q.uniform(.03, .1); L = q.randint(5, 11)
+        P = crack(a, q.uniform(-.6, 0), .15 / s * q.uniform(.75, 1.1), L, .135, glow < 4, d)
+        for i in ((q.randint(2, 3), q.randint(4, L - 1)) if L > 6 else (2,)):  # side cracks leave it outwards
+            a, b, w = P[i]; crack(a, b, w * .6, q.randint(2, 4), .075, glow < 4, -.17 if d > 0 else .17)
 
 
 def ringnest(R, rows, seed, H=3.2, logs='char', n=5, wide=1.0):
@@ -646,12 +650,16 @@ def slag():
     used = []
     for a, x, y in sorted(E):
         r = math.hypot(x, y); inner = r < 16
-        if any(math.hypot(x - u, y - v) < (2.7 if inner else 2.3) for u, v in used):
+        if any(math.hypot(x - u, y - v) < (2.4 if inner else 2.3) for u, v in used):
             continue
         used.append((x, y)); z = ground(x * (1.06 if not inner else .94), y * (1.06 if not inner else .94)); front = y < -4
         big = not inner and not front and q.random() < .3; l, w, h = q.uniform(1.6, 2.3), q.uniform(.7, 1.0), q.uniform(.6, .95) * (2.4 if big else 1)
         if inner:
-            l, w, h = q.uniform(1.3, 1.8), q.uniform(.5, .8), .6
+            if q.random() < .3:
+                continue
+            l, w, h = q.uniform(.8, 2.3), q.uniform(.5, 1.0), q.uniform(.4, .9)
+        elif front:
+            l *= q.uniform(.6, 1.25)
         t = a + pi / 2 + q.uniform(-.35, .35); M = at(x, y, z - .1, rz=math.degrees(t))
         rock('crust' if q.random() < .6 else 'bas_d', (0, 0, 0), (l, w, h), len(used), 8, M=M)
     n = 60; O = []  # a thin apron of sand over the stepped edge between the sand and the rock, before the nest
