@@ -1,0 +1,77 @@
+{
+ "id": "postac-R06",
+ "tytul": "Garderoba od nowa: runda 6",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Stroje wspólne, które założy każda klasa, i pierwszy porządny towarzysz: wilk w dwóch wersjach. Głowa na modelach to goły klocek, twarze i fryzury są w grze.",
+ "karty": [
+  {
+   "id": "postac.mieszczanin",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Mieszczanin (wszystkie klasy)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Zamożny sukiennik z miasta. Podpis: duży ceglasty beret z pręgowanymi piórami, a z tyłu szeroka jasna kokarda fartucha. Kamizelka z rzędami guzików, łańcuch cechu z nożycami, miarka, szpilki, sakiewka.",
+   "zmiana": "Przeszedł 3 wersje (krytyk 4,2). Przód był jedną kremową plamą, a beret wyglądał jak kapelusz pirata: fartuch jest teraz szary, beret krótszy i okrągły.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, dla każdej klasy. Beret chowa włosy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/mieszczanin/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R06/mieszczanin/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/mieszczanin/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R06/mieszczanin/v3_barwienia.png"
+   ]
+  },
+  {
+   "id": "postac.szlachcic",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Szlachcic (wszystkie klasy)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Dworski strój w stonowanym szmaragdzie. Podpis: wielkie rozcinane bufy z jedwabiem i koronkowy kołnierz. Łańcuch z medalionem z przodu i z tyłu, pas z klamrą, rękawiczki, pierścienie.",
+   "zmiana": "Przeszedł 3 wersje (krytyk 4,0, na progu). Koronka ma okrągłe rozety, łańcuch jest większy, a pierścienie to złote obrączki. Krytyk dopracowałby jeszcze koronkę z bliska.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, dla każdej klasy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/szlachcic/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R06/szlachcic/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/szlachcic/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R06/szlachcic/v3_barwienia.png"
+   ]
+  },
+  {
+   "id": "postac.wedrowiec",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Wędrowiec (wszystkie klasy)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Podróżnik z długiej drogi. Podpis: sfatygowany kapelusz z podpiętym rondem i pamiątkami oraz skośna tuba na mapy. Zakurzony morski płaszcz z łatami, wyszyty na plecach szlak, koc, torba, kompas.",
+   "zmiana": "Przeszedł 4 wersje (krytyk 4,4, najlepszy z rundy). Kapelusz był zbyt kowbojski, a bagaż wisiał w powietrzu, oba poprawione.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, dla każdej klasy. Kapelusz chowa włosy. Długa broń na plecach może przecinać tubę, to sprawdzę w Studio.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/wedrowiec/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R06/wedrowiec/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/wedrowiec/v4_kapelusz.png",
+    "/mnt/project-files/zespol/postac/R06/wedrowiec/v4_barwy.png"
+   ]
+  },
+  {
+   "id": "postac.pet_wilk",
+   "dzial": "Zwierzaki",
+   "tytul": "Zwierzak: Lodowy Wilk i Wilk Zmierzchu",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v4",
+   "opis": "Prawdziwy wilk zamiast beagle'a. Lodowy ma sople w kryzie, granatową uprząż i lodowy kieł. Wilk Zmierzchu ma grafitowe futro, skórzany naramiennik i srebrny półksiężyc. Oba są dwa razy większe od dzisiejszego psa.",
+   "zmiana": "Czwarta wersja: węższe, nierówne kępy futra, jaśniejsza pierś i grubszy sierp u Wilka Zmierzchu, a w biegu łapy stoją na ziemi. Krytyk ocenił ją na 4,0.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi nagrody z przepustek: Sezon Szronu (poziom 50) i Wilcza Noc (poziom 50).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_widoki.png",
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/pet_wilk/v4_przed_po.png"
+   ]
+  }
+ ]
+}

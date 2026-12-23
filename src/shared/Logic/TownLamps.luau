@@ -109,6 +109,7 @@ end
 -- Everything a lamp must keep clear of, built once per `place` call.
 -- the closest a lamp stands to a channel's or the pond's edge
 TownLamps.WATER_MARGIN = 5
+TownLamps.CEMETERY_MARGIN = 2.5 -- off the graveyard's plot (its wall and corner posts reach 1 past it)
 
 local function makeChecker(city: any)
 	local points: { { number } } = {} -- { x, z, min distance }
@@ -271,6 +272,13 @@ local function makeChecker(city: any)
 				return false
 			end
 		end
+		-- miasto R20: not in the graveyard nor against its wall (the gate's lanterns are its own)
+		if
+			TownGeom.inPoly(city.cemetery, x, z)
+			or TownGeom.edgeDist(city.cemetery, x, z) < TownLamps.CEMETERY_MARGIN
+		then
+			return false
+		end
 		for _, w in city.retaining do
 			local d = TownGeom.segDist(w.a[1], w.a[2], w.b[1], w.b[2], x, z)
 			if d < 2.5 then
@@ -303,6 +311,16 @@ local function makeChecker(city: any)
 		return true
 	end
 end
+
+-- miasto R19: where the ramps' lanterns stood on their own poles, in the plan's order.
+TownLamps.RAMP_SPOTS = table.freeze({
+	{ -257, 66.6 },
+	{ -195, 45.4 },
+	{ -404.4, 17 },
+	{ -419.6, -33 },
+	{ -62.4, 149 },
+	{ -77.6, 121 },
+}) :: { { number } }
 
 function TownLamps.place(city: any): { Lamp }
 	local free = makeChecker(city)
@@ -371,10 +389,14 @@ function TownLamps.place(city: any): { Lamp }
 		return false
 	end
 
-	-- 1. the ramp lanterns of the plan stay as they were (low lanterns at the ends of the ramps)
+	-- 1. the ramp lanterns of the plan stay as they are (miasto R19: the fires on the ramps' posts); the street lamps
+	-- are laid round RAMP_SPOTS, so moving the lanterns onto the posts moved no other lamp of the city
+	local fires: { { number } } = {}
 	for _, l in city.lamps do
 		if l.kind == "rampLantern" then
-			table.insert(lamps, { id = "", kind = "rampLantern", x = l.x, z = l.z, rot = l.rot or 0 })
+			table.insert(fires, { l.x, l.z })
+			local spot = TownLamps.RAMP_SPOTS[#fires] or fires[#fires]
+			table.insert(lamps, { id = "", kind = "rampLantern", x = spot[1], z = spot[2], rot = l.rot or 0 })
 		end
 	end
 	-- 2. gates: a lamp on each side of the way in, a little inside the wall
@@ -537,6 +559,10 @@ function TownLamps.place(city: any): { Lamp }
 		end
 	end
 	for i, l in lamps do
+		local fire = fires[i]
+		if fire then
+			l.x, l.z = fire[1], fire[2]
+		end
 		l.id = string.format("l%03d", i)
 	end
 	return lamps

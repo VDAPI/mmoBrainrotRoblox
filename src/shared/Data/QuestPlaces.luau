@@ -60,6 +60,9 @@ local PLACES: { [string]: Place } = {
 	["meadows.stonecircle"] = { map = "meadows", site = "stonecircle" },
 	["meadows.burrowMouth"] = { map = "meadows", cave = "meadows_burrow", dz = 26 }, -- before the warren's mouth
 	["meadows.toadmire"] = { map = "meadows", x = -630, z = 430 }, -- the middle of the Toadmire
+	-- before the way in to the Toads' Mire, on its dry causeway (Data/WorldModels toad_mire: the toads' home, their
+	-- king's hall)
+	["meadows.toadHall"] = { map = "meadows", site = "toadHall", dx = -80 },
 	-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope
 	-- Q-zasadzki: the merchants' wagon (banditRoad): from the map stone of the Merchant Road east past the bandit
 	-- crossroads (via 6, the ambush) to the road below Bear Ravine
@@ -94,7 +97,7 @@ local PLACES: { [string]: Place } = {
 	["duskwood.stiltVillage"] = { map = "duskwood", spot = "ragna" },
 	["duskwood.cryptGate"] = { map = "duskwood", site = "cryptGate", dx = -26 }, -- the courtyard before the gate
 	["duskwood.boneTree"] = { map = "duskwood", site = "boneTree", dz = -14 },
-	["duskwood.cultCages"] = { map = "duskwood", site = "cultVillage", dx = -19.8, dz = 31.3 }, -- R08: the model's yard
+	["duskwood.cultCages"] = { map = "duskwood", site = "cultVillage", dx = -47.5, dz = -38.9 }, -- the model's west yard
 	["duskwood.trollVillage"] = { map = "duskwood", site = "trollVillage" },
 	["duskwood.witchHut"] = { map = "duskwood", site = "witchHut" },
 	["duskwood.batRoost"] = { map = "duskwood", site = "batRoost" },
@@ -120,7 +123,7 @@ local PLACES: { [string]: Place } = {
 	["ashen.scoutPost"] = { map = "ashen", x = -684, z = -26 },
 	["ashen.kesraCamp"] = { map = "ashen", spot = "runesmith", dx = 14, dz = 12 },
 	-- R09: in the Dead Oasis's open south field, between its well and the caravan trail (Data/WorldModels dead_oasis)
-	["ashen.caravanRemains"] = { map = "ashen", anchor = "ash_well_3", dx = 8, dz = -25 },
+	["ashen.caravanRemains"] = { map = "ashen", anchor = "ash_well_3", dx = 5, dz = -34 },
 	["ashen.orcCages"] = { map = "ashen", anchor = "orc_cage" },
 	["ashen.kasparThreshold"] = { map = "ashen", spot = "hermit" },
 	["ashen.mithrilVein"] = { map = "ashen", x = 31, z = 169 },

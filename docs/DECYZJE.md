@@ -8326,3 +8326,151 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   i ogrodów (wspólne RNG bez zmian), działki i ogrody na ich drodze odpadają (ogród g052); inaczej 75 domów miasta
   przestawiało się. Szyldy straganów: puste sloty detalu `prop:stallSign<Kind>` na kalenicy (Kit.STALL_RIDGE 11,6, 0,25
   pod szczytem, bo stopy sztuki są pod łagodniejszy dach), mgła bez cienia i lustro Reflectance 0,25 po nazwie w `KitAssets`.
+- 2026-12-22 miasto R15: Stacja Wozów `city_wagonstation_01` (art v3, ocena 82) na zachód od Stajni pod Podkową
+  (385; 92, brama na płn. do Karczemnej), Zoran (stablemaster) ze stajni na płytach przed rampą (o 0,7 dalej niż WPISY,
+  ciało poza stopą rampy); stajnia `npcs = { stablemaster = false }`, Treser zostaje. Nowa flaga planu `post` (z `late`):
+  ogrody, wypełniacze i zieleń kładzie się bez modelu, kolidujące odpadają (g346, g347, g361) – reszta miasta bez zmian.
+- 2026-12-22 miasto R15 (audyt statyczny): NPC z `floor` szuka podłogi promieniem od `floor + 3` (nie od planu + 6:
+  kapłanka stała na belce kramu); światła modeli to „Light” z Fx (`lamp` ciepłe – nocą, `light` zimne – cały dzień) w
+  budżecie świateł i w `PerfCells` (miasto liczone z modelami zamiast zastępczych budowli); płoty ogrodów słupek po
+  gruncie; środek ogrodu formalnego w obrysie (`Fill.innerPoint`), ławki tylko w obrysie; ścianki ramp poza obcymi
+  ulicami (niski uskok: brak, wysoki: 2,5 do środka rampy; ogrody kładzione po starych ścianach `RETAINING_LAID`); latarnie
+  ramp poza ulicami (`TownLamps.rampLanternSpot`); spadek płaskowyżu za murem niższy o 30% przy stopie muru (`WALL_FOOT`).
+- 2026-12-22 postac najemnik-fix: część sztywna stroju B rośnie z rozmiarem swojej części ciała od jej środka, a
+  warstwa idzie za klatką, więc przy suwakach ciała (szerokość, głębokość) sztywny łeb wilka odstawał od futrzanego
+  kołnierza. Łeb z uszami jest w `L3_Plaszcz`; `cage_skip` w `roblox_b.py` pomija go przy dopasowaniu klatki zewnętrznej
+  (klatki i warstwy nad płaszczem bez zmian). Ozdoby leżące na warstwie robić w tej warstwie, nie jako części sztywne.
+- 2026-12-22 miasto R15 (okapy, płoty): nachodzenie domów mierzy się na modelach z Blendera, nie na bryłach generatora
+  (22 pary z audytu to w większości okapy brył, których gracz nie widzi). Kamienica patrycjusza pasuje do działki szerokością
+  wysuniętych pięter i okapu (`foot` 17,5 zamiast parteru 16), dom narożny traci bok od sąsiada na gotowym planie
+  (`plan.LOT_TRIM`, ogrody i zieleń kładzione po `LOTS_LAID`). Płot ogrodu: brak przęsła na skarpie (uskok > 4,2),
+  nad dołkiem przęsło schodzi do gruntu (`Parts.FENCE_RISE`, `FENCE_DIP`).
+- 2026-12-22 miasto R16: Plac Próby `city_trainingyard_01` (art v5, ocena 100, 50 x 48 bez zmniejszania) na (-400; -104),
+  na płd.-zach. od Dziedzińca Żelaznej Przysięgi, brama na wsch.; taras (-235; -262) z NPC-MIEJSCA zajmuje w planie B Trakt
+  Wąwozu z domami. Bez usuwania domów. Dojście do Rycerskiej = `POST_STREETS` planu (ulice dokładane po zabudowie), flaga
+  `clip`: ogrody przy placu przycięte (g014, g016, g028, g041), resztki odpadają (g015, g027), studnia z bramy placu obok
+  dojścia (`WELLS_MOVED`, -362; -118). Podłoga, podest i stopnie to ręczne kolizje, bez NPC i bez szyldu.
+- 2026-12-22 miasto: miejsce bez własnego NPC dostaje tabliczkę przez `signpost = true` w `plan.py` MODELS (`Logic/TownSigns`):
+  Plac Próby i Dom Kompanii (jego tabliczka zniknęła, gdy Varek przeszedł na Dziedziniec Chorągwi w R14).
+- 2026-12-22 postac D1 pet_podglad: `scale` w `Data/PetRigs` mnoży model przy budowie (`CosmeticLook.skinnedPet`, atrybut
+  `PetScale`), a długości wpisu zostają w skali modelu (`PetMotion` mnoży je sam); to wygląd, bez wpisu w `balance_reasons`.
+  Odstęp od gracza, krąg spaceru, miejsce przy potworze i wysokość lotu rosną o przyrost bryły (`PetWander.room`), więc
+  luka jest jak przedtem; `Data/PetCombat` i smycz 30 bez zmian.
+- 2026-12-22 postac D1 pet_podglad: na zakładce zwierzaków gracz obraca samego zwierzaka (`PreviewTurn` `Spin`), a kamera i
+  postać za nim stoją; orbita kamery wokół zwierzaka wchodziłaby w postać. Kadr liczy `Logic/PetFrame`: zwierzak mieści się
+  w całości z każdej strony, dlatego długie (lis z ogonem) zajmują ok. 60% szerokości, a nie wysokości.
+- 2026-12-23 miasto R17: mur miejski to `city_wall_03` / `city_wall_04` (2:1, slot `wall:segment`), bo strzelnice
+  `city_wall_02` wyglądały jak krzyże; `city_wall_02` zostaje tylko jako `fallback` do importu. Odcinki ze schodami lub
+  wartownią mają slot `wall:segmentPlain` (bez pochodni). Suche odcinki nie dostają już płaskich płyt bluszczu z generatora.
+- 2026-12-23 postac R09: zwierzaki przepustek mają własne modele (`pet_wolf_ice`, `pet_wolf_dusk`, `pet_pup_snow`,
+  `pet_pup_wolf`, `pet_nightowl`), id kosmetyków bez zmian; przed importem `PetModels.FALLBACK` daje dotychczasowego
+  Charta lub Sowę. Wilki i szczenięta stoją w `scale` 1, więc odstęp od gracza i potwora liczy im `room` w `Data/PetRigs`
+  (ile razy są dłuższe od małego zwierzaka: 1,8 i 1,25; atrybut `PetRoom`).
+- 2026-12-23 postac R09: ikony tych zwierzaków mają własny arkusz `ui_shop_06.png`, choć `ui_shop_05` ma wolne komórki:
+  zmiana arkusza czyści jego id, a wgrane ikony z 05 zniknęłyby do czasu wgrania.
+- 2026-12-23 postac R06 (integracja): Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto jako `outfit_b_*` wspólne dla klas
+  (`sheetOutfit` z `bodyB`); zastępnik do importu: `kit_lc_tailcoat` / `_wanderer` / `_winter` w kolorach stroju. Zimowe
+  Święto w zwykłej ofercie (sezonowość do decyzji). Stary „Wędrowiec” (`outfit_lc_wanderer_rust`) zostaje, nazwa się powtarza.
+- 2026-12-23 postac, cennik strojów B (właściciel: nowe dopracowane rzadsze i droższe, 1200–1800 Odłamków; stare stroje bez
+  zmian): 1200 Uczeń Akademii, Tropiciel, Pielgrzym; 1300 Mieszczanin; 1400 Strażnik Bramy, Strażnik Lasu, Wędrowiec;
+  1500 Astrolog, Najemnik Północy, Wydmowy Biegacz, Szlachcic; 1600 Kapłan Świtu, Mag Szronu, Łowca Nocy, Zimowe Święto;
+  1700 Rycerz Zmierzchu, Zakon Lampy; 1800 Popielny Arcymag, Wyrocznia, Żelazny Lord. `Data/Cosmetics` to wygląd, nie
+  balans (`balance_reasons` NOT_BALANCE), więc bez wpisu powodu.
+- 2026-12-23 postac R06: beret i kapelusz sztywne na głowie z `hood`; girlanda w warstwie płaszcza + 3 Neony bez światła;
+  bufy i koronkowy kołnierz Szlachcica bez `cage_skip` (0 i 3 punkty poza klatką, warstwy nad nimi mieszczą się w klatkach).
+- 2026-12-23 sklep za Odłamki (właściciel: „rozważ dodanie czegoś, ale to twój wybór”): bez nowych mechanik. Dwa Wieczne
+  Kamienie Teodora stoją też w Smoczym Sklepie (sekcja `travel`), cena czytana z `Data/PortalShop`, więc zawsze ta sama.
+- 2026-12-23 sklep: plecak nie większy od noszonego lub niesionego jest zablokowany (`Premium.backpackOf`,
+  `premium.error.backpack`); opisy mówią, czego nie odwiąże Zwój Rozwiązania i że poniżej 20. poziomu reset jest darmowy.
+- 2026-12-23 (właściciel: „złoto za drogie”) paczki złota 50 / 100 / 300 → 20 / 50 / 120 ◆; ilość złota i limity bez zmian,
+  więc tygodniowy limit złota z zakupów (4 500 × poziom) zostaje.
+- 2026-12-23 dźwięki jaskiń: sale mieszają się wagą z odległości od ściany (moc, nie liniowo), a tło jaskini gra zawsze
+  (`Logic/CaveAmbience`, `Logic/SoundMix`). Współrzędne `Ambience.points` jaskiń zostają w jednostkach planu, skaluje je
+  `CavePlan.point`. Pętla, którą ma tylko jej sala, gra z miejsca i sięga całej sali; wspólna dla kilku sal gra bez miejsca.
+  Pętle z rytmem (`Ambience.BEATS`) nie grają w dwóch kopiach: na mapach krain cichnie źródło, przy bramie bossa serce bramy.
+- 2026-12-22 postac światła: nowy rodzaj kosmetyku `light` (slot `equipped.light`, noszony razem z aurą, bez statystyk).
+  Zapis bez migracji (brak pola = nic nie noszone, test starego zapisu). `Cosmetics.hidden = true` = zrobione, niewydane:
+  nigdy w sprzedaży ani w puli tygodnia, poza wiki, w garderobie tylko u konta, które to ma (`/cosmetic give <id>`);
+  zakładka „Światła” znika, gdy nie ma czego pokazać. Id: `light_ogniki`, `light_latarnia` (w planie były angielskie).
+- Ruch świateł to jedna czysta funkcja `Logic/LightMotion` dla gry, podglądu i renderów; `swing` też w niej, nie w
+  `ClothController` (jego panele liczą się od części ciała, a tu wisi rzecz, która sama się unosi, i podgląd musi liczyć tak samo).
+- Najwyżej 2 PointLight na gracza (telefon i niska jakość: 1) w kolejności światło, strój, aura, broń, zwierzak
+  (`Logic/WornLights`, `Config.WornLights`); reszta gaśnie, bryły zostają. Każde nowe światło na postaci: `Util/WornLight.mark`.
+- 2026-12-22 postac światła v2 (krytyk 3,6: „krople żelu”): świecące bryły bez Glass, z przezroczystych warstw Neon;
+  poświaty (`halos`) = BillboardGui w grze, kwadrat przodem do kamery w podglądzie, bez cząsteczek. Jedyne PointLight
+  siedzi w ogniku (`light.on`), nigdy w środku postaci. Ogony (`tails`, do 2) z małym LightEmission, żeby było je widać na bieli.
+- 2026-12-23 postac światła v3 (krytyk 3,8): bez przezroczystej kuli wokół rdzenia (skorupka), ciemny brzeg to poświata za
+  płomieniem; w podglądzie ogon = kwadraty `trailStreak`. Limit „5 brył” = 5 unoszących się rzeczy, Neon ≤ 15 części na
+  gracza. Pole `flame` bryły: miejsce PointLight i iskier (latarnia 0,59 studa pod hakiem).
+- 2026-12-23 postac światła v4 (krytyk 3,8): płomień ognika jaśniejszy od tła, 12 części Neon; wstążka znika, gdy bryła leci
+  wzdłuż osi kamery (`LightMotion.across`). Latarnia: przesunięcie ku ciału najwyżej 0,15 studa i pochył 8 stopni
+  (`inward`, `inwardTilt`): z 0,25 / 12 Pielgrzym i Tropiciel dotykali latarni w biegu na skos w lewo i w tył.
+  Garderoba ze światłem patrzy 0,5 studa niżej.
+- 2026-12-23 postac światła v5 (krytyk: „łokieć” w biegu): oś ognika = wypadkowa orbity i biegu (`reach`, `lift` w
+  `LightMotion.axis`), wstążka w tej samej osi (bieg i postój do ok. 10–15 stopni), przy załamaniu od 25 stopni gaśnie. Rusza i hamuje
+  miękko (`LightMotion.settle`). Widziany od końca z wysokości postaci płomień wstaje (`RISE`), stąd oś zależy od kamery widza.
+- **Wstęgi aur (2026-12-23)**: nowe pole `ribbons` w `Data/CosmeticStyles`: pasma pełznące po ziemi i owijające się do kolan.
+  Jeden ruch w `Logic/RibbonMotion` dla świata (`Util/RibbonLook`: płaskie `Beam`), garderoby (`Vfx/PreviewRibbons`:
+  miękkie pociągnięcia z `glow`, bo viewport nie rysuje `Beam`) i renderów (`tools/postac/aury`). Rusza
+  `RibbonController`: 10 najbliższych postaci do 90 studów, 4 na telefonie i przy niskiej jakości.
+- Aura Cienia (`aura_shadow`): trzy wstęgi dymu #1E1430 z przerywanym zewnętrznym brzegiem #7A3AB0; zacisk co 4 s
+  (zamyka 0,4 s, puszcza 2 s, średnica o 30% mniejsza). Wstęga = dwie połowy od środka, każda 2 `Beam` (dym, brzeg):
+  razem 12 zamiast 30. Bez dymu i wiru na postaci, bez światła.
+- Nowe tekstury `shadowBody` i `shadowRim` (512×128): z wgranych żadna nie ma postrzępionego końca ani brzegu z jednej
+  strony (`trailSoft` to równe rozmycie, `trailStreak` włosowe kreski, `beamPoison` ma bąble, `beamHoly` równe pasy).
+  Do wgrania rysuje się `trailSoft` (`stand`), szerzej, fiolet pod ciemnym.
+- 2026-12-23 postac Złota Aura: płatki folii zamiast brokatu. Tekstura `foil` jest malowana własnym kolorem (`VfxTextures.painted`),
+  barwi ją tylko kolor błysku; błysk jest w klatkach, na 1-2 fałdach (≤ 1/4 powierzchni, 0,16-0,21 s), a nie na całym płatku.
+  4 pół-obroty na życie cząsteczki (`oneShot`); garderoba (`foilOne`) przygasa między błyskami (`PAINTED_REST`), zapas
+  `iceShard` jaśnieje do połowy (`PLAIN_FLASH`).
+  Nowe pola warstwy: `shift, hold, vary, turns, influence, keep, even`; światło aury `feet` = przy ziemi.
+- `ParticleEmitter.Drag` = spadek prędkości o połowę: podgląd liczy teraz tak samo (dotyczy też aur z `drag`).
+- 2026-12-23 postac scalenie świateł i aur (R08, R09, właściciel: 100): światła są wydane (bez `hidden`). Ceny: Ogniki 400 (z
+  prostych części, próg wejścia), Latarnia 500 (jedna bryła, jak tania aura), Wieniec 600 (5 świec, podmuch), Nów 650 (jak
+  droższa aura), Sfera 800 (4 bryły z osobnym ruchem, najrzadsza). Światło z modelem wchodzi do sprzedaży samo, gdy model
+  jest w `Assets.CosmeticLights`; do tego czasu `wiki = false` i bez `weekly` (oferta tygodnia i wiki nie widzą modeli).
+- 2026-12-23 postac Złota Aura: płatki rodzą się na elipsie (nowe pole warstwy `deep` = promień przód–tył): 2,5 na boki, 0,7 w
+  głąb, 0,8 za środkiem. Z podpowiedzi krytyka (koło 2,1 cofnięte o 1,0) przód koła wychodził 1,1 studa przed pierś i twarz.
+- 2026-12-23 postac Aura Cienia: plama pod nogami żyje 7 s (4 naraz, krycie jednej 0,45) i ma `keep`: łączna ciemność
+  0,64–0,72 zamiast skoków 0,38–0,92, a na niskiej jakości 0–0,9.
+- 2026-12-23 miasto R18 mury oporowe (właściciel: 100): 124 ze 132 odcinków to modele `retain:*` (wysokość do 9 / do 14 / wyżej,
+  długość 22 / 9, rozciąganie 0,6-1,6; dwa za długie mają po dwa sloty), 8 krótszych niż 5 studów zostaje pudłem w kolorze
+  modeli. Slot sięga 0,5 nad `top` planu (jak dotychczasowy gzyms, ok. 3 nad tarasem). Modele nie mają tyłu, więc za każdym
+  stoi kamienna okładzina generatora. Kolizja: pudło generatora (`retain:` w `Kit.KEEP_PIECES`), bez przypór.
+- 2026-12-23 miasto R18 zakładki murów: stykające się odcinki cofają się i obniżają o różne wielokrotności 0,04 studa
+  (`Structures.retainSteps`), żeby ich lica i gzymsy nie leżały w jednej płaszczyźnie (migotanie).
+- 2026-12-23 miasto R18 słupki: 6 naroży 75-105 stopni (`Structures.retainPosts`); przy wylocie rampy słupek odsuwa się o 0,65
+  od jezdni; naroże w schodach placu (rw131/rw132) bez słupka. W planie są tylko średnie, więc tylko taki model idzie do importu.
+
+- 2026-12-23 postac barwniki, blokada: strój na ciele B ma kolory namalowane w teksturach, więc barwnik nic na nim nie zmienia.
+  Serwer odmawia kupna (Odłamki, wędrowny kupiec, Łowczy) i założenia barwnika, gdy noszony strój go nie przyjmuje
+  (`CosmeticService.DyeRefusal`, `Util/BodyB.takesDye`); garderoba pokazuje to jednym zdaniem. Dopóki modelu stroju nie ma w
+  miejscu, nosi się zestaw zastępczy, który barwnik przyjmuje. Barwnik założony wcześniej zostaje zapisany.
+- 2026-12-23 postac okno garderoby (R03, właściciel: 100): 1240×720 z własną skalą na małych ekranach PC (`WindowFrame.zoom`), jedna
+  scena bez ramki podglądu, działy Strój, Efekty, Towarzysze, Wyróżnienia, Gesty. Kliknięcie zestawu go pokazuje, zakłada „Załóż”;
+  „Zapisz” stoi zawsze przy zestawach. Awatar Roblox jest kafelkiem, nie przełącznikiem. Reszta różnic: `docs/zespol/postac/OKNO.md`.
+- Nowe stroje rozpoznaje przedrostek id `outfit_b_` (`WardrobeShelf.isNew`): stoją przed starymi, stare pod „Starsze stroje”.
+- Nazwa na kafelku ma najwyżej 17 znaków (`TextCaps` `wardrobeTile`); dłuższa rzecz dostaje `cosmetic.<id>.short`.
+- 2026-12-23 miasto R19 Brama Wodna (właściciel: 100): w dwóch miejscach, gdzie rzeka przechodzi pod murem, jeden element 32
+  (`wall:watergate`, z 0 = woda). Chodnik obok zaczyna się na jej wysokości i rośnie najwyżej o 1,2 na odcinek; zostają progi
+  tarasów (14 na zachód od bramy północnej, 5 na zachód od południowej, jeden odcinek dalej). Krata to pełna płyta do dna.
+- 2026-12-23 miasto R19 zejścia (właściciel: 100): sloty `ramp:*` z rozmieszczenia `Structures.RAMPS`. Rampa Zachodnia ma bruk i próg
+  w skali 2/3 (7 rzędów), nie ściśnięty tylko wszerz. Bruk leży 0,25, a schody 0,15 nad gruntem, bo teren z wokseli przebijał
+  pierwsze kamienie. Pudło i `sink` bruku i progu liczą znacznik importu (sięga 1 nad z 0; `WPISY.md` go pomija).
+- 2026-12-23 miasto R19 murki ramp: pod balustradą krótkie odcinki z górą tuż pod brukiem (`plan.py ramp_flanks`); cztery słupki
+  naroży R18 przy rampach odpadły. Latarnie l001-l006 to teraz światła koszy na słupach (bez masztów, ta sama liczba świateł);
+  pozostałe latarnie liczą odstępy od dawnych miejsc (`TownLamps.RAMP_SPOTS`), więc żadna się nie przesunęła.
+- 2026-12-23 miasto R20 cmentarz (gałąź `r20-do-gry`, czeka na ocenę właściciela): wklęsła działka 109 x 44 z odnogą na aleję urn. Dom
+  `h042`, drzewo `gr05` i ogrody `g111`, `g138` wypadły, `g110`, `g154`, `g155` przycięte, latarnia `l077` stoi po drugiej stronie
+  Katedralnej. Ogrody i domy liczą się dalej od dawnej działki (`plan.py CEMETERY_LAID`), więc reszta miasta się nie przesunęła.
+- 2026-12-23 miasto R20 żwir cmentarza to `paving` planu (`Ground`); teren ma kolumny co 4, więc ścieżki węższe od 4 są malowane na 4.
+  Nagrobki starej kwatery chylą się tylko na bok (`tilt` slotu); pochylenie w przód (do 3 stopni) z projektu pominięte.
+- 2026-12-23 miasto R20: 5 świateł (dwie latarnie bramy, krypta, mauzoleum, koniec alei urn); 17 latarni nagrobnych świeci samym
+  Neonem i gaśnie za dnia. Bez importu stoją proste bryły bez poprzeczek; `common_gravestone_*`, `common_gravestele_01` i
+  `common_gravewood_01` nie są już używane.
+- 2026-12-23 miasto, stare rzeczy na modele z oceną 100: 6 studni w murach, ławka Rynku, ławki ogrodów, kurniki, pranie, żywopłoty ogrodów
+  formalnych, część grządek (do 3 na ogród) i jabłoni (do 2 na sad). Model stoi tylko tam, gdzie mieści się cały 1,2 studa od granicy
+  działki, na równym gruncie, poza ulicami, latarniami i resztą ogrodu. Studnie farm i wsi zostają stare (`prop:well`).
+- Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
+- Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
+  rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.

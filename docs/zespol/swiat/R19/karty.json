@@ -1,0 +1,35 @@
+{
+ "id": "swiat-R19",
+ "tytul": "Otwarty świat: wielka Twierdza Olbrzymów i nowe Krucze Pole",
+ "obszar": "swiat",
+ "data": "2026-12-23",
+ "opis": "Dwa modele zrobione od nowa po Twoich uwagach, oba dużo większe. Postacie na obrazach pokazują tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.twierdza-olbrzymow",
+   "dzial": "Świat",
+   "tytul": "Twierdza Lodowych Olbrzymów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Od nowa, ponad dwa razy większa w każdą stronę: mury 293×298 st. (było 137×143) i donżon na 185. Brama to głowa króla olbrzymów z lodową brodą, za nią są dwa dziedzińce, kuźnia, zagroda mamutów, sala tronowa i mury, po których można chodzić. Donżon rozsadza lodowiec.",
+   "gdzie": "Lodowe Szczyty, przełęcz lodowych olbrzymów. Za twierdzą dojdzie góra.",
+   "obrazy": [
+    "twierdza-olbrzymow.png"
+   ]
+  },
+  {
+   "id": "swiat.krucze-pole",
+   "dzial": "Świat",
+   "tytul": "Krucze Pole",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Rozległa, zapuszczona okolica zamiast jednego pola: 13 rozrzuconych pól na ok. 280×225 st. (było 131×127) po obu stronach drogi, z rzednącymi brzegami. Między nimi stogi, zawalona stodoła, przechylona baszta i strachy na wróble. Wrony na obrazie to potwory dla skali, nie ozdoby.",
+   "gdzie": "Szepczące Łąki, poziomy 8–12.",
+   "obrazy": [
+    "krucze-pole.png"
+   ]
+  }
+ ]
+}

@@ -65,6 +65,26 @@ T.describe("Premium shop", function()
 		T.expect({ Premium.canBuy(oblivion, { dragonShards = 1 }, 0) }).toEqual({ false, "premium.error.shards" })
 	end)
 
+	T.it("no backpack that gives nothing, the everlasting stones at the Portal Master's price (2026-12-23)", function()
+		local pack = assert(Products.getShop("backpack_premium_150"))
+		local function buy(backpack: number?): (boolean, string?)
+			return Premium.canBuy(pack, { dragonShards = pack.price }, 0, false, backpack)
+		end
+		T.expect({ buy(nil) }).toEqual({ true, nil })
+		T.expect({ buy(130) }).toEqual({ true, nil })
+		T.expect({ buy(150) }).toEqual({ false, "premium.error.backpack" })
+		T.expect({ buy(200) }).toEqual({ false, "premium.error.backpack" })
+		local worn = { backpack = { id = "backpack_45" } }
+		T.expect(Premium.backpackOf(worn, { ["3"] = { id = "potion_hp_1" } })).toBe(45)
+		T.expect(Premium.backpackOf(worn, { ["3"] = { id = "backpack_premium_100" } })).toBe(100)
+		T.expect(Premium.backpackOf(nil, nil)).toBe(0)
+		local PortalShop = require("../src/shared/Data/PortalShop")
+		for _, stone in PortalShop.list do
+			T.expect({ stone.permId, (Products.getShop(stone.permId) :: any).price })
+				.toEqual({ stone.permId, stone.perm })
+		end
+	end)
+
 	T.it("limitsOf never mutates and resets on a new day / week", function()
 		local entry: Products.ShopEntry = {
 			key = "y",
@@ -473,7 +493,7 @@ end)
 
 T.describe("S128 arena cosmetics", function()
 	T.it("adds no cosmetic kind and sells no arena cosmetic for shards", function()
-		T.expect(#Cosmetics.kinds).toBe(12) -- owner 2026-12-07: "look"; 2026-12-12: chat frames removed
+		T.expect(#Cosmetics.kinds).toBe(13) -- owner 2026-12-07: "look"; 2026-12-12: chat frames removed; 2026-12-22: "light"
 		T.expect({ Premium.canBuyCosmetic("aura_gladiator", {}, 99999) }).toEqual({ false, "premium.error.notForSale" })
 		for _, def in Cosmetics.list do
 			if def.obtain and def.obtain.arena then

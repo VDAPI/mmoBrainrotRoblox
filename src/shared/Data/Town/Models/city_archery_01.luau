@@ -2093,7 +2093,7 @@ return {
 		{ kind = "point", p = { 13.9, 8.8, 29.7 }, range = 16, brightness = 1.8, color = "#FFBA6E" },
 	},
 	npcs = {
-		vendor_hunter = { p = { 25, -3, 0 }, look = { 25, -10 } },
+		vendor_hunter = { p = { 25, -2.2, 0 }, look = { 25, -10 } },
 	},
 	sign = { 6.5, -38, -4.6 },
 	arrive = { 0, -40, -4.6 },

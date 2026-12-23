@@ -113,20 +113,23 @@ GARDENS = gardens()
 
 # ---------------------------------------------------------------- ramp lanterns
 # W28: the street lamps come from src/shared/Logic/TownLamps.luau (lune run tools/town_lamps.luau writes them into
-# city.luau after an export); the plan keeps only the lanterns at the ramp ends.
+# city.luau after an export); the plan keeps only the lights at the ramp ends. miasto R19: each is the fire basket of one
+# of the ramp's own posts (Logic/TownGen/Structures RAMPS, rampFlames): (ramp, up the run, past the edge, side).
+RAMP_FLAMES = [("krolewska", 2, 0.9, 1), ("krolewska", 64, 0.9, -1), ("zachodnia", 2, 0.9, 1),
+               ("zachodnia", 48, 0.9, -1), ("lecznicza", 0.1, 0.95, 1), ("lecznicza", 28.3, 0.95, -1)]
+
+
 def lamps():
     res = []
-    for r in P.RAMPS:
-        pts = r["pts"]
-        for (ax, az, ay), (bx, bz, by) in ((pts[0], pts[1]), (pts[-1], pts[-2])):
-            L = math.hypot(bx - ax, bz - az)
-            ux, uz = (bx - ax) / L, (bz - az) / L
-            side = r["w"] / 2 + 1.6
-            # R06: the upper end's lantern stands past the ramp's end, on the terrace (beside the ramp's top the
-            # ground falls off the retaining wall)
-            inset = 3 if ay <= by else -3
-            x, z = ax + ux * inset - uz * side, az + uz * inset + ux * side
-            res.append(dict(x=round(x, 1), z=round(z, 1), kind="rampLantern", ramp=r["id"]))
+    ramps = {r["id"]: r for r in P.RAMPS}
+    for rid, t, off, side in RAMP_FLAMES:
+        r = ramps[rid]
+        (ax, az, _), (bx, bz, _) = r["pts"]
+        L = math.hypot(bx - ax, bz - az)
+        ux, uz = (bx - ax) / L, (bz - az) / L
+        d = (r["w"] / 2 + off) * side
+        res.append(dict(x=round(ax + ux * t - uz * d, 1), z=round(az + uz * t + ux * d, 1), kind="rampLantern",
+                        ramp=rid))
     for i, l in enumerate(res):
         l["id"] = f"l{i + 1:03d}"
     return res
@@ -251,7 +254,7 @@ def _avoid():
     """Where a filler's middle may not stand besides the gardens' edges (the patch's corners reach FILL_REACH): the
     houses' models, the plan's lamps and the hand-placed NPC spots (Data/Town/npcExtra), the wells, the models, the
     gates, the streets, the paving and the water."""
-    occ = [_lot_foot(l).buffer(FILL_REACH + 0.5) for l in P.LOTS]
+    occ = [_lot_foot(l).buffer(FILL_REACH + 0.5) for l in P.LOTS_LAID]
     text, re = _city_points("city.luau")
     for m in re.finditer(r'kind = "(post|rampLantern)", x = ([-\d.]+), z = ([-\d.]+)', text):
         occ.append(Point(float(m.group(2)), float(m.group(3))).buffer(FILL_REACH + 1.5))
@@ -261,6 +264,8 @@ def _avoid():
     for wx, wz in P.WELLS:
         occ.append(Point(wx, wz).buffer(14))
     for m in P.MODELS:
+        if m.get("post"):
+            continue  # R15: laid after the fillers (FILLERS drops the ones in its way)
         occ.append(m["core_poly"].buffer(FILL_REACH + 0.5))
         occ.append(m["box_poly"].buffer(2))
         occ.append(m["grid_poly"].buffer(m["blend"] + 2))  # the model's own ground (not in height_at)
@@ -295,7 +300,7 @@ def fillers():
     ways = _streets_line()
     stable = P.MODEL["stajnia"]
     gates = [Point(*g["arrive"]) for g in P.GATES]
-    lots = [(l, _lot_foot(l)) for l in P.LOTS]
+    lots = [(l, _lot_foot(l)) for l in P.LOTS_LAID]
     cands = []
     for gd in GARDENS:
         inner = gd["_p"].buffer(-FILL_R)
@@ -565,7 +570,7 @@ HEDGE_GARDENS = ("backGarden", "formal", "herbs", "yard", "orchard", "vegetables
 
 
 def _green_avoid():
-    occ = [_lot_foot(l).buffer(1.0) for l in P.LOTS]
+    occ = [_lot_foot(l).buffer(1.0) for l in P.LOTS_LAID]
     text, re = _city_points("npcExtra.luau")
     for m in re.finditer(r"x = ([-\d.]+), z = ([-\d.]+)", text):
         occ.append(Point(float(m.group(1)), float(m.group(2))).buffer(5))
@@ -574,6 +579,8 @@ def _green_avoid():
     for wx, wz in P.WELLS:
         occ.append(Point(wx, wz).buffer(6))
     for m in P.MODELS:
+        if m.get("post"):
+            continue  # R15: laid after the greens (GREENS drops the ones in its way)
         occ.append(m["core_poly"].buffer(1))
         occ.append(m["box_poly"].buffer(2))
         occ.append(m["grid_poly"].buffer(m["blend"] + 2))  # the model's own ground (not in height_at)
@@ -613,7 +620,7 @@ def greens():
     fr = random.Random(1122)
     avoid = _green_avoid()
     ways = _streets_line()
-    lots = [(l, _lot_foot(l)) for l in P.LOTS]
+    lots = [(l, _lot_foot(l)) for l in P.LOTS_LAID]
     inner_wall = P.WALL_POLY.buffer(-12)
     chosen = []
 
@@ -748,3 +755,26 @@ def greens():
 
 
 GREENS = greens()
+
+CLIP_MIN, CLIP_WIDE = 150, 8  # R16: the smallest garden a cut leaves, and how wide it must be somewhere
+# 2026-12-22 (R15): the `post` models (plan._POST_ZONE) come last: the gardens, fillers and greens in their way are
+# dropped (their ids stay unused), every other one stays where the shared RNG laid it
+if not P._POST_ZONE.is_empty:
+    _post_avoid = P._POST_ZONE.buffer(1)
+    # R16: a garden in the way of a `clip` model or its walk is cut back to it (its largest piece, id, kind and seed kept)
+    # when enough of it is left: no bare grass round the Trial Yard
+    for _g in GARDENS:
+        if not _g["_p"].intersects(P._CLIP_ZONE):
+            continue
+        _left = _g["_p"].difference(P._CLIP_ZONE.buffer(1, join_style=2))
+        _left = _left.buffer(-1.5, join_style=2).buffer(1.5, join_style=2)  # no slivers along the yard
+        _left = max(_left.geoms, key=lambda q: q.area) if hasattr(_left, "geoms") else _left
+        _left = Polygon(_left.exterior).simplify(1).buffer(0) if not _left.is_empty else _left
+        if _left.area >= CLIP_MIN and not _left.buffer(-CLIP_WIDE / 2).is_empty and not _left.intersects(P._POST_ZONE):
+            _pts = [(round(x, 1), round(z, 1)) for x, z in list(_left.exterior.coords)[:-1]]
+            _g.update(poly=_pts, area=round(_left.area), _p=_left)
+    GARDENS = [g for g in GARDENS if not g["_p"].intersects(P._POST_ZONE)]
+    _kept = {g["id"] for g in GARDENS}
+    FILLERS = [f for f in FILLERS if f["garden"] in _kept and Point(f["x"], f["z"]).distance(_post_avoid) > FILL_REACH]
+    GREENS = [g for g in GREENS if g["garden"] in _kept and not (LineString(g["_mods"]).buffer(HEDGE_HALF + 4) if g["kind"] == "hedge"
+                                        else Point(g["x"], g["z"]).buffer(g["_r"])).intersects(_post_avoid)]

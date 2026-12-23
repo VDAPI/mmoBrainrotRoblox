@@ -86,6 +86,8 @@ local LOOKS: { [string]: PropLook } = {
 	rope = { name = "BridgeRope", material = Enum.Material.Fabric, color = Color3.fromRGB(150, 124, 86) },
 	pier = { name = "BridgePier", material = Enum.Material.Slate, color = Color3.fromRGB(92, 88, 84) },
 	barrier = { name = "Boundary", material = Enum.Material.SmoothPlastic, color = Color3.new(1, 1, 1), hidden = true },
+	-- the bridge's own rails: hidden too, by their own name so a Blender bridge can take them (Data/WorldModels)
+	rail = { name = "BridgeRail", material = Enum.Material.SmoothPlastic, color = Color3.new(1, 1, 1), hidden = true },
 	stone = { name = "CairnStone", material = Enum.Material.Rock, color = Color3.fromRGB(118, 116, 110) },
 	log = { name = "HutWall", material = Enum.Material.WoodPlanks, color = Color3.fromRGB(104, 76, 50) },
 	roof = { name = "HutRoof", material = Enum.Material.WoodPlanks, color = Color3.fromRGB(66, 50, 40) },

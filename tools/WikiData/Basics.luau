@@ -1256,8 +1256,10 @@ end
 
 function Basics.cosmetics(ctx: any): any
 	local list = {}
+	local shown: { [string]: boolean } = {} -- a kind with nothing published stays off the wiki
 	for _, c in Cosmetics.list do
 		if not ctx.hidden[c.id] then
+			shown[c.kind] = true
 			-- Never the price (Robux / Dragon Currency).
 			table.insert(list, {
 				id = c.id,
@@ -1275,7 +1277,9 @@ function Basics.cosmetics(ctx: any): any
 	end
 	local kinds = {}
 	for _, kind in Cosmetics.kinds do
-		table.insert(kinds, { id = kind, name = Names.opt(`wardrobe.kind.{kind}`) })
+		if shown[kind] then
+			table.insert(kinds, { id = kind, name = Names.opt(`wardrobe.kind.{kind}`) })
+		end
 	end
 	return {
 		cosmetics = list,

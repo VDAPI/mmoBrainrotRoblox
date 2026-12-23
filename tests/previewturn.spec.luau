@@ -48,6 +48,23 @@ describe("PreviewOrbit", function()
 		expect(tz).toBeNear(-11, 1e-9)
 	end)
 
+	it("the camera stands as near as a thing fits its share of the frame", function()
+		local fov = math.rad(40)
+		local t = math.tan(fov / 2)
+		-- a tall thing in a wide frame: its height decides; a long one in a tall frame: its length
+		expect(1 / (PreviewOrbit.fit(1, 1, fov, 2, 0.9, 0.6) * t)).toBeNear(0.6, 1e-9)
+		expect(2 / (PreviewOrbit.fit(2, 1, fov, 0.75, 0.9, 0.6) * t * 0.75)).toBeNear(0.9, 1e-9)
+	end)
+
+	it("a preview that turns its model keeps the camera at its start, tilted and zoomed by the hand", function()
+		local s = PreviewOrbit.new(PreviewOrbit.THREE_QUARTER, PreviewOrbit.PITCH)
+		local x, y, z = PreviewOrbit.eye(s, 8)
+		PreviewOrbit.drag(s, 90, 0)
+		local x2, y2, z2 = PreviewOrbit.eye(s, 8, PreviewOrbit.THREE_QUARTER)
+		expect({ x2, y2, z2 }).toEqual({ x, y, z })
+		expect((PreviewOrbit.eye(s, 8)) ~= x).toBe(true)
+	end)
+
 	it("the starting views: a figure from its front and right hand, a mount mostly from its side", function()
 		local figure = PreviewOrbit.new(PreviewOrbit.THREE_QUARTER, 0)
 		local fx, _, fz = PreviewOrbit.eye(figure, 1)
@@ -194,6 +211,44 @@ describe("PreviewFxPlan", function()
 		-- the gold pillar of a character without a level-up cosmetic
 		expect(PreviewFxPlan.burst(CosmeticRules.levelUpStyle(nil).style).pillar).toBe(true)
 		expect(PreviewFxPlan.REPEAT > 2.2).toBe(true) -- one burst ends before the next
+	end)
+end)
+
+describe("PreviewOrbit.stand (the wardrobe's figure, mock-up R03)", function()
+	local fov = math.rad(40)
+	-- the frame's edges at the figure's depth
+	local function frame(top: number, half: number, aspect: number, whole: boolean?): (number, number, number)
+		local y, distance = PreviewOrbit.stand(top, half, fov, aspect, whole)
+		local reach = distance * math.tan(fov / 2)
+		return y - reach, y + reach, reach * aspect
+	end
+
+	it("keeps the whole figure, its dais and its sides in the frame, whatever the frame's shape", function()
+		for _, aspect in { 0.5, 0.79, 1.4 } do
+			for _, half in { 2.1, 3.7 } do
+				local low, high, side = frame(2.6, half, aspect)
+				expect(low <= PreviewOrbit.SOLE).toBe(true)
+				expect(high >= PreviewOrbit.HEAD - 1e-6).toBe(true)
+				expect(side >= half - 1e-6).toBe(true)
+			end
+		end
+	end)
+
+	it("moves back for a high headgear, never for a staff over it", function()
+		local _, plain = PreviewOrbit.stand(2.5, 1, fov, 0.79)
+		local _, horned = PreviewOrbit.stand(3.4, 1, fov, 0.79)
+		local _, staff = PreviewOrbit.stand(9, 1, fov, 0.79)
+		expect(horned > plain).toBe(true)
+		local _, most = PreviewOrbit.stand(PreviewOrbit.TOP_MAX, 1, fov, 0.79)
+		expect(staff).toBeNear(most)
+	end)
+
+	it("a mount fills the frame by its own height, low or high", function()
+		local _, low = PreviewOrbit.stand(1, 1, fov, 1, true)
+		local _, figure = PreviewOrbit.stand(1, 1, fov, 1)
+		expect(low < figure).toBe(true)
+		local _, high = frame(6, 1, 1, true)
+		expect(high >= 6).toBe(true)
 	end)
 end)
 

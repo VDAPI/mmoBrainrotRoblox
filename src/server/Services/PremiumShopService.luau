@@ -27,6 +27,7 @@ local Analytics = require(script.Parent.Parent.Analytics)
 local AutoGrind = require(Shared.Logic.AutoGrind)
 local AutoPotion = require(Shared.Logic.AutoPotion)
 local Clock = require(Shared.Util.Clock)
+local CosmeticLook = require(Shared.Util.CosmeticLook)
 local Cosmetics = require(Shared.Data.Cosmetics)
 local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -93,11 +94,13 @@ local function buyItem(player: Player, key: string): (boolean, string?)
 	if not data or not entry or entry.kind ~= "item" or not entry.itemId then
 		return false, "error.badRequest"
 	end
-	if not PlayerStateService.GetCharacter(player) then
+	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not char then
 		return false, "error.wrongPhase"
 	end
 	local now = os.time()
-	local ok, err = Premium.canBuy(entry, data, now, PlayerPolicyService.PaidRandomRestricted(player))
+	local owned = Premium.backpackOf(char.equipment, char.inventory)
+	local ok, err = Premium.canBuy(entry, data, now, PlayerPolicyService.PaidRandomRestricted(player), owned)
 	if not ok then
 		return false, err
 	end
@@ -266,9 +269,17 @@ local function buyCosmetic(player: Player, id: string, expected: number?): (bool
 		return false, "premium.error.priceChanged"
 	end
 	local owned = if def.kind == "pet" then data.pets.owned else data.cosmetics.owned
+	-- 2026-12-22: a worn light whose model is not in this place would be paid for and never seen
+	if not CosmeticLook.offered(def) then
+		return false, "premium.error.notForSale"
+	end
 	local ok, err = Premium.canBuyCosmetic(id, owned, data.dragonShards, now)
 	if not ok then
 		return false, err
+	end
+	local refusal = CosmeticService.DyeRefusal(player, id)
+	if refusal then
+		return false, refusal
 	end
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, price, id, `cosmetic_{def.kind}`)

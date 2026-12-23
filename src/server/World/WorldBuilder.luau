@@ -462,8 +462,16 @@ end
 -- Logic/KitCollision). Run once every map stands; a warning in the Output names what to look at.
 -- 2026-12-16 (Studio, plan B): the collision pieces of the whole Blender buildings and bridges ("Collide" in
 -- TownModelCollision_*, Util/TownModels) and the gates' barriers ("Barrier", Logic/TownGen/Structures) are intended too.
-local INTENDED_INVISIBLE: { [string]: boolean } =
-	{ Boundary = true, Pillar = true, Lintel = true, Post = true, Board = true, Collide = true, Barrier = true }
+local INTENDED_INVISIBLE: { [string]: boolean } = {
+	Boundary = true,
+	Pillar = true,
+	Lintel = true,
+	Post = true,
+	Board = true,
+	Collide = true,
+	Barrier = true,
+	BridgeRail = true,
+}
 
 function WorldBuilder.auditInvisible(root: Instance): { [string]: number }
 	local found: { [string]: number } = {}

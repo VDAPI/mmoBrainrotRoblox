@@ -24,7 +24,8 @@ local arr, map, rec = S.arr, S.map, S.rec
 
 local Places = {}
 
-Places.REGION_MAPS = { "meadows", "duskwood", "ashen", "frostpeak" }
+-- the first four in the order of Data/Quests objectives' `region` (1..4), then the coast (no region number)
+Places.REGION_MAPS = { "meadows", "duskwood", "ashen", "frostpeak", "coast" }
 
 -- Map search queries checked by the wiki's TypeScript copy of MapSearch (same results, same order).
 Places.QUERIES = {
@@ -94,6 +95,18 @@ local function round1(v: number): number
 	return math.floor(v * 10 + 0.5) / 10
 end
 
+-- 2026-12-22: a person in a land behind the city (Data/Lands: the Mill Village's wagoner) stands off the picture of their
+-- map: the pin goes to the picture's edge on that side. Everyone else keeps their place.
+local EDGE = 24
+function Places.onPicture(mapId: string, x: number, z: number): (number, number)
+	local map = Maps.get(mapId)
+	if not map or (math.abs(x) <= map.size.x / 2 and math.abs(z) <= map.size.z / 2) then
+		return x, z
+	end
+	local hx, hz = map.size.x / 2 - EDGE, map.size.z / 2 - EDGE
+	return math.clamp(x, -hx, hx), math.clamp(z, -hz, hz)
+end
+
 -- Map search ------------------------------------------------------------------------------------------------------
 
 local function translator(lang: string): MapSearch.Translate
@@ -121,12 +134,13 @@ function Places.mapsearch(_ctx: any): any
 		local list = {}
 		for _, item in index.entries do
 			local e = item.entry
+			local px, pz = Places.onPicture(e.map, e.x, e.z)
 			table.insert(list, {
 				kind = e.kind,
 				id = e.id,
 				map = e.map,
-				x = round1(e.x),
-				z = round1(e.z),
+				x = round1(px),
+				z = round1(pz),
 				texts = table.clone(e.texts),
 			})
 		end

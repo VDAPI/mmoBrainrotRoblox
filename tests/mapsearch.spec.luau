@@ -1,8 +1,10 @@
 --!strict
 -- S25: world map search (Logic/MapSearch) with the real Polish and English texts.
 
+local Lands = require("../src/shared/Data/Lands")
 local MapSearch = require("../src/shared/Logic/MapSearch")
 local Maps = require("../src/shared/Data/Maps")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
 local Test = require("./Test")
@@ -111,7 +113,10 @@ describe("MapSearch", function()
 		for _, item in plIndex.entries do
 			local entry = item.entry
 			local map = Maps.get(entry.map)
-			if not map or math.abs(entry.x) > map.size.x / 2 or math.abs(entry.z) > map.size.z / 2 then
+			-- 2026-12-22: in its square, or on a land of the map (the Mill Village's wagoner; the world map shows it)
+			local inSquare = map and math.abs(entry.x) <= map.size.x / 2 and math.abs(entry.z) <= map.size.z / 2
+			local land = if map then Lands.at(map.offset.x + entry.x, map.offset.z + entry.z) else nil
+			if not inSquare and not (land and WorldLayout.isOpen(entry.map) and land.map == entry.map) then
 				table.insert(outside, entry.id)
 			end
 		end
@@ -125,7 +130,7 @@ describe("MapSearch", function()
 
 	-- S134i: an Elite II hideout by its name and by its Elite II's name
 	it("finds an Elite II hideout by its name and by its Elite II", function()
-		local results = MapSearch.search(plIndex, "krag wisielcow")
+		local results = MapSearch.search(plIndex, "krag prochna")
 		expect(results[1].kind).toBe("lair")
 		expect(results[1].id).toBe("duskwood_hangedring")
 		expect(ids(plIndex, "serce zgnilizny").duskwood_hangedring).toBe(true)

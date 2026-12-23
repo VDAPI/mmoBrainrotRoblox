@@ -172,10 +172,11 @@ local function worldPosition(def: Npcs.NpcDef): Vector3
 	end
 	local planned = MapTerrain.height(def.map, def.position.x, def.position.z)
 	local fromY = if planned then planned + RAY_OVER_PLAN else nil
-	-- 2026-12-16 (Studio: the auctioneer stood inside her dais): the ray starts over a model's own floor under the figure
+	-- 2026-12-16 (Studio: the auctioneer stood inside her dais): the ray starts over a model's own floor under the figure;
+	-- 2026-12-22 (R15 audit): just over it, not over the plan + 6 (the cleric landed on her stall's roof beam between)
 	local floor = def.position.floor
 	if fromY and floor then
-		fromY = math.max(fromY, floor + RAY_OVER_FLOOR)
+		fromY = floor + RAY_OVER_FLOOR
 	end
 	return WorldService.FloorAt(def.map, def.position.x, def.position.z, fromY)
 end
@@ -526,10 +527,11 @@ function NpcService.Start()
 	-- W31: every figure in its own thread (the dressed body yields while its parts load); its place is set first
 	local late = 0
 	for _, def in Npcs.list do
-		if WorldService.IsBuilding(def.map) then
+		local at = def.position
+		if WorldService.IsBuildingAt(def.map, at.x, at.z) then
 			late += 1
 			task.spawn(function()
-				if not WorldService.WaitBuilt(def.map, 900) then
+				if not WorldService.WaitBuiltAt(def.map, at.x, at.z, 900) then
 					log:warn("map %s not built, placing %s anyway", def.map, def.id)
 				end
 				place(def)

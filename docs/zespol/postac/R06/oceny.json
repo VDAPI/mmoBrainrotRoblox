@@ -1,0 +1,29 @@
+{
+ "runda": "postac-R06",
+ "oceny": [
+  {
+   "rzecz": "postac.mieszczanin",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.szlachcic",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.wedrowiec",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.pet_wilk",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  }
+ ]
+}

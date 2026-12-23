@@ -42,10 +42,10 @@ local WayDangers = {
 				{ at = { 3, 0.1 }, off = 0, kinds = { "wasteHyena", "salamander" }, count = 5 },
 				-- the canyon's hollow below the bridge
 				{ at = { 5, 0.2 }, off = 0, kinds = { "salamander", "wasteHyena" }, count = 5 },
-				-- the west bridgehead's Elite
-				{ at = { 5, 0.85 }, off = 0, kinds = { "wasteHyena" }, count = 1, elite = true },
-				-- the east bridgehead's Elite, past the falling rocks the canyon's pack
-				{ at = { 9, 0.15 }, off = 0, kinds = { "salamander" }, count = 1, elite = true },
+				-- the west bridgehead's Elite, on the terrace before the bridge
+				{ at = { 6, 0.145 }, off = 0, kinds = { "wasteHyena" }, count = 1, elite = true },
+				-- the east bridgehead's Elite on its terrace, past the falling rocks the canyon's pack
+				{ at = { 7, 0.812 }, off = 0, kinds = { "salamander" }, count = 1, elite = true },
 				{ at = { 10, 0.75 }, off = 0, kinds = { "wasteHyena", "salamander" }, count = 5 },
 			},
 			rockfalls = {

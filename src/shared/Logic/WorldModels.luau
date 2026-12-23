@@ -23,10 +23,14 @@ export type Pad = WorldModelsData.Pad
 export type Hole = WorldModelsData.Hole
 export type Piece = WorldModelsData.Piece
 export type Fx = WorldModelsData.Fx
+export type Spin = WorldModelsData.Spin
+export type Relief = WorldModelsData.Relief
 
 -- A resolved placement: the world point of the model's Blender origin and its turn; on a way also the way position
 -- `s` and the direction of travel there.
-export type Place = ModelFrame.Place & { s: number?, dx: number?, dz: number? }
+-- 2026-12-23 `scale`: how many times the art's size the model stands (nil: 1), only noted: ModelFrame's points are studs
+-- of the placed model; a point read off the art goes through artPoint / artLocal.
+export type Place = ModelFrame.Place & { scale: number?, s: number?, dx: number?, dz: number? }
 
 local function use(on: boolean?): boolean
 	return if on == nil then true else on
@@ -86,7 +90,234 @@ local function facing(x: number, z: number, tx: number, tz: number): number
 	return math.deg(math.atan2(-fx / len, -fz / len)) % 360
 end
 
--- The placement in the world, nil when the layout has no open world (or the placement names an unknown way/map).
+-- 2026-12-23: a placement's `scale`. One rule: everything WorldModels.active gives (placement, place, geo) and everything
+-- made of it here (footprint, camp, fishingSpots, clearings, ...) is in WORLD studs of the placed model, so nobody who
+-- reads an entry multiplies anything. Only a number read off the art by hand (the tests' points) goes through
+-- artPoint / artLocal. The records of Data/WorldModels themselves stay in the art's studs.
+local function times(list: { number }, s: number): { number }
+	local out = table.create(#list)
+	for i, v in list do
+		out[i] = v * s
+	end
+	return out
+end
+
+local LIGHT_RANGE = 60 -- a PointLight's largest range
+
+local function scaledCollide(list: { any }, s: number): { any }
+	local out = table.create(#list)
+	for i, c in list do
+		local copy = table.clone(c)
+		for _, key in { "x", "y", "z", "c" } do
+			copy[key] = if c[key] then times(c[key], s) else nil
+		end
+		copy.r = if c.r then c.r * s else nil
+		copy.base = if c.base then c.base * s else nil
+		out[i] = copy
+	end
+	return out
+end
+
+local function scaledPoints<T>(list: { T }, s: number): { T }
+	local out = table.create(#list)
+	for i, item in list do
+		local copy: any = table.clone(item :: any)
+		copy.p = times(copy.p, s)
+		copy.range = if copy.range then math.min(LIGHT_RANGE, copy.range * s) else nil
+		out[i] = copy
+	end
+	return out
+end
+
+local function scaledBox(box: { min: { number }, max: { number } }, s: number): { min: { number }, max: { number } }
+	return { min = times(box.min, s), max = times(box.max, s) }
+end
+
+local geoCache: { [Geo]: { [number]: Geo } } = {}
+
+-- The geometry `s` times the art's size (the art's own table at 1).
+function WorldModels.scaledGeo(geo: Geo, s: number): Geo
+	if s == 1 then
+		return geo
+	end
+	local known = geoCache[geo] or {}
+	geoCache[geo] = known
+	if known[s] then
+		return known[s]
+	end
+	local out = table.clone(geo)
+	out.box = scaledBox(geo.box, s)
+	out.collide = scaledCollide(geo.collide, s)
+	out.lights = scaledPoints(geo.lights, s)
+	out.fx = if geo.fx then scaledPoints(geo.fx, s) else nil
+	out.spin = if geo.spin then scaledPoints(geo.spin, s) else nil
+	out.origin = if geo.origin then times(geo.origin, s) else nil
+	local relief = geo.relief
+	if relief then
+		local z = table.create(#relief.z)
+		for i, h in relief.z do
+			z[i] = if type(h) == "number" then h * s else h
+		end
+		out.relief = { x = relief.x * s, y = relief.y * s, step = relief.step * s, nx = relief.nx, z = z }
+	end
+	if geo.pieces then
+		local pieces: { [string]: Piece } = {}
+		for name, piece in geo.pieces do
+			local copy = table.clone(piece)
+			copy.origin = times(piece.origin, s)
+			copy.size = scaledBox(piece.size, s)
+			copy.collide = scaledCollide(piece.collide, s)
+			copy.lights = scaledPoints(piece.lights, s)
+			copy.fx = if piece.fx then scaledPoints(piece.fx, s) else nil
+			pieces[name] = copy
+		end
+		out.pieces = pieces
+	end
+	out.scale = s
+	known[s] = out
+	return out
+end
+
+local fillCache: { [Placement]: Geo } = {}
+
+-- The geometry a placement stands with: enlarged by its `scale`, its `fill` among the collision.
+local function geoOf(p: Placement, art: Geo): Geo
+	local s = p.scale or 1
+	local geo = WorldModels.scaledGeo(art, s)
+	local fill = p.fill
+	if not fill then
+		return geo
+	end
+	local cached = fillCache[p]
+	if cached then
+		return cached
+	end
+	local out = table.clone(geo)
+	out.collide = table.clone(geo.collide)
+	for _, c in scaledCollide(fill, s) do
+		table.insert(out.collide, c)
+	end
+	fillCache[p] = out
+	return out
+end
+
+local function opt(v: number?, s: number): number?
+	return if v then v * s else nil
+end
+
+local placementCache: { [Placement]: Placement } = {}
+
+-- The placement in world studs, its `scale` spent (nil; the place and the geometry keep it).
+function WorldModels.scaledPlacement(p: Placement): Placement
+	local s = p.scale or 1
+	if s == 1 then
+		return p
+	end
+	local cached = placementCache[p]
+	if cached then
+		return cached
+	end
+	local out = table.clone(p)
+	out.scale = nil
+	local ground = table.clone(p.ground)
+	ground.sink = opt(ground.sink, s)
+	if ground.samples then
+		local samples = {}
+		for i, q in ground.samples do
+			samples[i] = times(q, s)
+		end
+		ground.samples = samples
+	end
+	out.ground = ground
+	local pads: { Pad } = {}
+	for i, pad in p.pads do
+		local copy = table.clone(pad)
+		copy.x, copy.y, copy.rIn, copy.rOut, copy.h = pad.x * s, pad.y * s, pad.rIn * s, pad.rOut * s, pad.h * s
+		pads[i] = copy
+	end
+	out.pads = pads
+	if p.holes then
+		local holes: { Hole } = {}
+		for i, hole in p.holes do
+			local copy = table.clone(hole)
+			copy.x, copy.y, copy.rx, copy.ry = hole.x * s, hole.y * s, hole.rx * s, hole.ry * s
+			copy.depth, copy.bank = hole.depth * s, opt(hole.bank, s)
+			holes[i] = copy
+		end
+		out.holes = holes
+	end
+	out.clear, out.walk, out.deck = opt(p.clear, s), opt(p.walk, s), opt(p.deck, s)
+	local function circles(list: { { number } }?): { { number } }?
+		if not list then
+			return nil
+		end
+		local scaled = {}
+		for i, c in list do
+			scaled[i] = times(c, s)
+		end
+		return scaled
+	end
+	out.clears, out.keep = circles(p.clears), circles(p.keep)
+	if p.way then
+		local way = table.clone(p.way)
+		way.anchor = if way.anchor then times(way.anchor, s) else nil
+		out.way = way
+	end
+	local gate = p.gate
+	if gate then
+		out.gate = { width = gate.width * s, height = gate.height * s, approach = opt(gate.approach, s) }
+	end
+	if p.pieces then
+		local pieces: { WorldModelsData.SetPiece } = {}
+		for i, item in p.pieces do
+			local copy = table.clone(item)
+			copy.at = times(item.at, s)
+			pieces[i] = copy
+		end
+		out.pieces = pieces
+	end
+	local fishing = p.fishing
+	if fishing then
+		local spots = {}
+		for i, spot in fishing.spots do
+			spots[i] = times(spot, s)
+		end
+		out.fishing = { kind = fishing.kind, deck = fishing.deck * s, spots = spots, hole = opt(fishing.hole, s) }
+	end
+	local camp = p.camp
+	if camp then
+		local copy = table.clone(camp)
+		copy.plaza = {}
+		for i, q in camp.plaza do
+			copy.plaza[i] = times(q, s)
+		end
+		copy.gate, copy.door = times(camp.gate, s), times(camp.door, s)
+		copy.upper = if camp.upper then times(camp.upper, s) else nil
+		local elite = camp.elite
+		if elite then
+			copy.elite =
+				{ x = elite.x * s, y = elite.y * s, r = elite.r * s, variant = elite.variant, kind = elite.kind }
+		end
+		out.camp = copy
+	end
+	placementCache[p] = out
+	return out
+end
+
+-- The world point (x, z) of the point (bx, by) read off the ART of a placed model (its own, unenlarged studs).
+function WorldModels.artPoint(place: Place, bx: number, by: number): (number, number)
+	local s = place.scale or 1
+	return ModelFrame.point(place, bx * s, by * s)
+end
+
+-- The art's point (bx, by) of the world point (x, z).
+function WorldModels.artLocal(place: Place, x: number, z: number): (number, number)
+	local s = place.scale or 1
+	local bx, by = ModelFrame.toLocal(place, x, z)
+	return bx / s, by / s
+end
+
+-- The placement (as Data/WorldModels writes it) in the world, nil when the layout has no open world (or the placement names an unknown way/map).
 function WorldModels.resolve(p: Placement, on: boolean?): Place?
 	if not use(on) then
 		return nil
@@ -101,11 +332,11 @@ function WorldModels.resolve(p: Placement, on: boolean?): Place?
 		local x, z, dx, dz = TerrainLayers.pointAt(line, s)
 		-- the model's +Y along the way: sin rot = dx, cos rot = dz (ModelFrame.point of (0, 1))
 		local rot = math.deg(math.atan2(dx, dz)) % 360
-		local place: Place = { x = x, z = z, y = 0, rot = rot, s = s, dx = dx, dz = dz }
+		local place: Place = { x = x, z = z, y = 0, rot = rot, scale = p.scale, s = s, dx = dx, dz = dz }
 		local anchor = way.anchor
 		if anchor then
 			-- move the origin so the Blender point `anchor` stands on the way point
-			local ax, az = ModelFrame.point(place, anchor[1], anchor[2])
+			local ax, az = WorldModels.artPoint(place, anchor[1], anchor[2])
 			place.x, place.z = x - (ax - x), z - (az - z)
 		end
 		return place
@@ -124,20 +355,21 @@ function WorldModels.resolve(p: Placement, on: boolean?): Place?
 	end
 	local target = p.faceTo
 	local rot = if target then facing(x, z, target[1], target[2]) else (p.rot or 0)
-	return { x = x, z = z, y = 0, rot = rot }
+	return { x = x, z = z, y = 0, rot = rot, scale = p.scale }
 end
 
 local pieceCache: { [string]: Geo } = {}
 
 -- The geometry of one piece of a set's model (nil when the model has no such piece): the set's template, box and
--- colours, the piece's collision, lights and effects (in the piece's frame) and the meshes it keeps.
-function WorldModels.pieceGeo(model: string, name: string): Geo?
-	local key = `{model}/{name}`
+-- colours, the piece's collision, lights and effects (in the piece's frame) and the meshes it keeps; `scale` times its size.
+function WorldModels.pieceGeo(model: string, name: string, scale: number?): Geo?
+	local key = `{model}/{name}/{scale or 1}`
 	local cached = pieceCache[key]
 	if cached then
 		return cached
 	end
-	local geo = WorldModelsData.geo[model]
+	local art = WorldModelsData.geo[model]
+	local geo = if art then WorldModels.scaledGeo(art, scale or 1) else nil
 	local piece = geo and geo.pieces and geo.pieces[name]
 	if not geo or not piece then
 		return nil
@@ -155,6 +387,7 @@ function WorldModels.pieceGeo(model: string, name: string): Geo?
 		piece = piece.mesh,
 		origin = piece.origin,
 		yaw = piece.yaw,
+		scale = geo.scale,
 	}
 	pieceCache[key] = out
 	return out
@@ -172,26 +405,30 @@ local function footprintSamples(piece: Piece): { { number } }
 	}
 end
 
--- The pieces of a set's placement, each as its own placement with its place (the gate at the placement itself).
+-- The pieces of a set's placement, each as its own placement with its place (the gate at the placement itself, unless
+-- the placement is `gateless`).
 local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Placement, place: Place, geo: Geo } }
 	local out = {}
 	local pieces = geo.pieces
 	if not pieces then
 		return out
 	end
-	local list: { WorldModelsData.SetPiece } = { { piece = "brama", at = { 0, 0 }, yaw = 0 } }
+	local list: { WorldModelsData.SetPiece } = {}
+	if not p.gateless then
+		table.insert(list, { piece = "brama", at = { 0, 0 }, yaw = 0 })
+	end
 	local extra: { WorldModelsData.SetPiece } = p.pieces or {}
 	for _, item in extra do
 		table.insert(list, item)
 	end
 	for _, item in list do
 		local piece = pieces[item.piece]
-		local pgeo = WorldModels.pieceGeo(p.model, item.piece)
+		local pgeo = WorldModels.pieceGeo(p.model, item.piece, gate.scale)
 		if not piece or not pgeo then
 			continue
 		end
 		local x, z = ModelFrame.point(gate, item.at[1], item.at[2])
-		local place: Place = { x = x, z = z, y = 0, rot = (gate.rot + item.yaw) % 360 }
+		local place: Place = { x = x, z = z, y = 0, rot = (gate.rot + item.yaw) % 360, scale = gate.scale }
 		local lo, hi = piece.size.min, piece.size.max
 		local reach = math.sqrt(math.max(lo[1] ^ 2, hi[1] ^ 2) + math.max(lo[2] ^ 2, hi[2] ^ 2))
 		local isGate = item.piece == "brama"
@@ -210,6 +447,7 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			piece = item.piece,
 			fieldWatch = p.fieldWatch,
 			land = p.land,
+			prepared = p.prepared,
 			wall = item.wall,
 		}
 		table.insert(out, { placement = placement, place = place, geo = pgeo })
@@ -218,16 +456,17 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 end
 
 -- Every placement under the layout (none with the prototype off), with its resolved place; a set's placement as its
--- pieces' placements.
+-- pieces' placements. All of an entry is in world studs (an enlarged placement: scaledPlacement, scaledGeo).
 function WorldModels.active(on: boolean?): { { placement: Placement, place: Place, geo: Geo } }
 	local out = {}
 	if not use(on) then
 		return out
 	end
-	for _, p in WorldModelsData.placements do
-		local place = WorldModels.resolve(p, true)
-		local geo = WorldModelsData.geo[p.model]
-		if place and geo then
+	for _, data in WorldModelsData.placements do
+		local place = WorldModels.resolve(data, true)
+		local art = WorldModelsData.geo[data.model]
+		if place and art then
+			local p, geo = WorldModels.scaledPlacement(data), geoOf(data, art)
 			if geo.pieces then
 				for _, entry in expand(p, place, geo) do
 					table.insert(out, entry)
@@ -257,11 +496,12 @@ function WorldModels.outpostWagon(outpostId: string): (number?, number?, number?
 end
 
 -- R05: the generator's Build names on `mapId` that the imported models stand for (`present(model)`: the model is in
--- the place); the server's shell and the client's detail leave them out.
-function WorldModels.replacedBuilds(mapId: string, present: (string) -> boolean): { [string]: boolean }
+-- the place); the server's shell and the client's detail leave them out. 2026-12-23: `landId` the Builds of that land of
+-- the map (Logic/LandGen) instead of its square's: the two have names in common (a "WolfDen" each).
+function WorldModels.replacedBuilds(mapId: string, present: (string) -> boolean, landId: string?): { [string]: boolean }
 	local out: { [string]: boolean } = {}
 	for _, p in WorldModelsData.placements do
-		if p.map == mapId and p.replacesBuilds and present(p.model) then
+		if p.map == mapId and p.land == landId and p.replacesBuilds and present(p.model) then
 			for _, name in p.replacesBuilds do
 				out[name] = true
 			end
@@ -282,6 +522,71 @@ function WorldModels.fieldWatch(siteId: string): { { placement: Placement, place
 	return out
 end
 
+-- 2026-12-23: an elite's place in a camp (Data/WorldModels camp.elite), map-relative: the middle of its free circle.
+export type CampElite = {
+	placement: string,
+	area: string,
+	kind: string,
+	variant: "elite" | "elite2",
+	x: number,
+	z: number,
+	r: number,
+}
+
+local eliteCache: { [string]: { CampElite } } = {}
+
+-- The elites' places on `mapId`, in the placements' order.
+function WorldModels.elites(mapId: string): { CampElite }
+	local cached = eliteCache[mapId]
+	if cached then
+		return cached
+	end
+	local out: { CampElite } = {}
+	local offset = WorldLayout.offset(mapId)
+	for _, entry in WorldModels.active(true) do
+		local p = entry.placement
+		local camp = p.camp
+		local elite = camp and camp.elite
+		if offset and p.map == mapId and camp and elite then
+			local x, z = ModelFrame.point(entry.place, elite.x, elite.y)
+			table.insert(out, {
+				placement = p.id,
+				area = camp.area,
+				kind = elite.kind or camp.kind,
+				variant = elite.variant,
+				x = x - offset.x,
+				z = z - offset.z,
+				r = elite.r,
+			})
+		end
+	end
+	eliteCache[mapId] = out
+	return out
+end
+
+WorldModels.HIDEOUT_R = 26 -- a hideout's largest radius (Data/Areas/Types Lair)
+
+-- The hideout record `lair` with the circle of the place `e` (WorldModels.hideout).
+function WorldModels.hideoutIn(e: CampElite, lair: any): any
+	local out = table.clone(lair)
+	out.place = e.placement
+	out.x, out.z = math.floor(e.x + 0.5), math.floor(e.z + 0.5)
+	out.r = math.min(WorldModels.HIDEOUT_R, math.floor(e.r))
+	return out
+end
+
+-- 2026-12-23: the Elite II hideout `lair` (a Data/Areas `lairs` record without x, z, r) standing in the place of the camp
+-- `placementId` (its camp.elite, variant "elite2"): the record with that circle and `place` = the camp, for which
+-- Logic/WorldGen/Lairs builds no dressing (the model is its dressing).
+function WorldModels.hideout(mapId: string, placementId: string, lair: any): any
+	for _, e in WorldModels.elites(mapId) do
+		if e.placement == placementId and e.variant == "elite2" then
+			return WorldModels.hideoutIn(e, lair)
+		end
+	end
+	error(`no elite2 place in {placementId} on {mapId}`)
+end
+
 -- R08: a monster camp as its hunting ground sees it: the placement and, map-relative, its plazas { x, z, r } (the
 -- camp group stands in the first), its gate and the point before the gate where the way in starts.
 export type Camp = {
@@ -291,6 +596,7 @@ export type Camp = {
 	plazas: { { number } },
 	gate: { number },
 	door: { number },
+	upper: { x: number, y: number, z: number, r: number }?, -- the second group's place on an upper floor (Camp.upper)
 }
 
 local campCache: { [string]: Camp } = {}
@@ -317,6 +623,13 @@ function WorldModels.camp(areaId: string): Camp?
 				local pt = rel(q[1], q[2])
 				table.insert(plazas, { pt[1], pt[2], q[3] })
 			end
+			local up = c.upper
+			local level = p.ground.y
+			local upper = nil
+			if up and level then
+				local pt = rel(up[1], up[2])
+				upper = { x = pt[1], y = level - ((offset :: any).y or 0) + up[4], z = pt[2], r = up[3] }
+			end
 			found = {
 				entry = entry,
 				area = c.area,
@@ -324,6 +637,7 @@ function WorldModels.camp(areaId: string): Camp?
 				plazas = plazas,
 				gate = rel(c.gate[1], c.gate[2]),
 				door = rel(c.door[1], c.door[2]),
+				upper = upper,
 			}
 			break
 		end
@@ -401,6 +715,38 @@ end
 -- R09: the clearings { x, z, r } (map-relative) of the monster camps (role "camp") standing on `mapId`'s square:
 -- the generators' own homes of the hunting grounds (Logic/FrostpeakGen/Homes) keep off them.
 local campClearCache: { [string]: { { number } } } = {}
+
+-- The clearings of one placement, map-relative: the circle `clear` round its origin, or its `clears`.
+local function clearingsOf(p: Placement, place: Place, offset: { x: number, z: number }): { { number } }
+	if p.clears then
+		local out = {}
+		for _, c in p.clears do
+			local x, z = ModelFrame.point(place, c[1], c[2])
+			table.insert(out, { x - offset.x, z - offset.z, c[3] })
+		end
+		return out
+	end
+	return if p.clear then { { place.x - offset.x, place.z - offset.z, p.clear } } else {}
+end
+
+-- 2026-12-23: the circles { x, z, r } (map-relative) round the solid things of the placement `id` (its `keep`), for its
+-- map's `avoid` list (Data/Areas).
+function WorldModels.keepOff(id: string): { { x: number, z: number, r: number } }
+	local out = {}
+	for _, data: Placement in WorldModelsData.placements :: any do
+		local place = if data.id == id then WorldModels.resolve(data, true) else nil
+		local offset = WorldLayout.offset(data.map)
+		if place and offset then
+			local circles: { { number } } = WorldModels.scaledPlacement(data).keep or {}
+			for _, c in circles do
+				local x, z = ModelFrame.point(place, c[1], c[2])
+				table.insert(out, { x = x - offset.x, z = z - offset.z, r = c[3] })
+			end
+		end
+	end
+	return out
+end
+
 function WorldModels.campClearings(mapId: string): { { number } }
 	local cached = campClearCache[mapId]
 	if cached then
@@ -410,8 +756,10 @@ function WorldModels.campClearings(mapId: string): { { number } }
 	local offset = WorldLayout.offset(mapId)
 	for _, entry in WorldModels.active() do
 		local p = entry.placement
-		if offset and p.role == "camp" and p.map == mapId and p.clear and not p.land then
-			table.insert(keep, { entry.place.x - offset.x, entry.place.z - offset.z, p.clear })
+		if offset and p.role == "camp" and p.map == mapId and not p.land then
+			for _, c in clearingsOf(p, entry.place, offset) do
+				table.insert(keep, c)
+			end
 		end
 	end
 	campClearCache[mapId] = keep
@@ -426,12 +774,50 @@ function WorldModels.holeDepth(hole: Hole, bx: number, by: number): number
 	if q >= 1 then
 		return 0
 	end
+	local bank = hole.bank
+	if bank then
+		return hole.depth * math.clamp((hole.x + hole.rx - bx) / bank, 0, 1)
+	end
 	local edge = hole.edge or 0
 	if edge <= 0 or q <= 1 - edge then
 		return hole.depth
 	end
 	local t = (1 - q) / edge
 	return hole.depth * t * t * (3 - 2 * t)
+end
+
+-- 2026-12-23 (audit): how high a pad fills the column `r` studs from its middle, over a model at `base` (`old` the
+-- column's fill before). Roblox draws the ground TerrainLayers.LIFT over a column's fill, so the pad fills LIFT under
+-- the ground it stands for: before, every pad stood 2 studs too high and buried the floors, kerbs and steps on it.
+function WorldModels.padFill(pad: Pad, r: number, base: number, old: number): number
+	local target = base + pad.h - TerrainLayers.LIFT
+	return target + (old - target) * TerrainLayers.smoothstep((r - pad.rIn) / math.max(pad.rOut - pad.rIn, 1e-3))
+end
+
+-- The highest fill a hole leaves in the column at the Blender point (bx, by) (LIFT under its floor), nil outside it.
+function WorldModels.holeFill(hole: Hole, bx: number, by: number, base: number): number?
+	local depth = WorldModels.holeDepth(hole, bx, by)
+	return if depth > 0 then base - depth - TerrainLayers.LIFT else nil
+end
+
+-- The height (Blender z) the ground is drawn at under the model's own ground mesh at the Blender point (bx, by): the
+-- relief's grid between its four points, RELIEF_UNDER below the mesh (the art's grass shows, not the terrain's); nil
+-- where the model has no ground of its own.
+WorldModels.RELIEF_UNDER = 0.35
+function WorldModels.reliefHeight(relief: Relief, bx: number, by: number): number?
+	local fx, fy = (bx - relief.x) / relief.step, (by - relief.y) / relief.step
+	local i, j = math.floor(fx), math.floor(fy)
+	local nx = relief.nx
+	if i < 0 or j < 0 or i > nx - 2 or (j + 2) * nx > #relief.z then
+		return nil
+	end
+	local tx, ty = fx - i, fy - j
+	local at = j * nx + i + 1
+	local a, b, c, d = relief.z[at], relief.z[at + 1], relief.z[at + nx], relief.z[at + nx + 1]
+	if type(a) ~= "number" or type(b) ~= "number" or type(c) ~= "number" or type(d) ~= "number" then
+		return nil
+	end
+	return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty - WorldModels.RELIEF_UNDER
 end
 
 -- The Blender point (bx, by) of the world point (x, z) of a placed model.
@@ -489,10 +875,11 @@ function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 	end
 	for _, entry in WorldModels.active(on) do
 		local p = entry.placement
-		local r = p.clear
 		-- R06: a model on a land (the field watch) stands outside its map's square: the land's own generator
-		if r and p.map == mapId and not p.land then
-			table.insert(out, { entry.place.x - offset.x, entry.place.z - offset.z, r })
+		if p.map == mapId and not p.land then
+			for _, c in clearingsOf(p, entry.place, offset) do
+				table.insert(out, c)
+			end
 		end
 	end
 	return out

@@ -34,10 +34,12 @@ local function rigOf(model: string): Rig
 		return done
 	end
 	local raw = serde.decode("json", fs.readFile(`tools/anim/rigs/{model}.json`))
+	-- at the size it stands in the game (D1: Data/PetRigs `scale`)
+	local k = assert(PetRigs.get(model)).scale
 	local tails: { [string]: Vec } = {}
 	local parentOf: { [string]: boolean } = {}
 	for _, b in raw.bones do
-		tails[b.name] = { b.tail[1] - b.head[1], b.tail[2] - b.head[2], b.tail[3] - b.head[3] }
+		tails[b.name] = { (b.tail[1] - b.head[1]) * k, (b.tail[2] - b.head[2]) * k, (b.tail[3] - b.head[3]) * k }
 		if b.parent then
 			parentOf[b.parent] = true
 		end
@@ -48,7 +50,7 @@ local function rigOf(model: string): Rig
 			table.insert(leaves, b.name)
 		end
 	end
-	local rig = { dump = QuadRigFk.load(model), tails = tails, leaves = leaves }
+	local rig = { dump = QuadRigFk.load(model, k), tails = tails, leaves = leaves }
 	cache[model] = rig
 	return rig
 end
@@ -174,7 +176,7 @@ local function walks(rig: PetRigs.Rig): boolean
 end
 
 local function makeMotion(model: string, seed: number): PetMotion.Instance
-	return assert(PetMotion.new(rigOf(model).dump.bones, model, seed))
+	return assert(PetMotion.new(rigOf(model).dump.bones, model, seed, assert(PetRigs.get(model)).scale))
 end
 
 T.describe("Pets: every pet has a skinned rig", function()
@@ -210,15 +212,15 @@ for _, model in PetRigs.models() do
 			end
 		end)
 		T.it("the limb tips it keeps out of the ground are the dump's bone tips", function()
-			for name, tip in def.tips or {} do
+			for _, g in def.ground or {} do
 				for i = 1, 3 do
-					T.expect(tip[i]).toBeNear(rig.tails[name][i], 0.002)
+					T.expect(g.tip[i] * def.scale).toBeNear(rig.tails[g.chain[#g.chain]][i], 0.002 * def.scale)
 				end
 			end
 		end)
 		T.it("at rest it stands on the ground (the dump's feet at y = 0)", function()
 			local low = lowest(rig, {})
-			T.expect(low).toBeBetween(0, 0.06)
+			T.expect(low).toBeBetween(0, 0.06 * def.scale)
 		end)
 		T.it("a blink closes both lids and opens them again", function()
 			local m = makeMotion(model, 11)
@@ -297,9 +299,99 @@ for _, model in PetRigs.models() do
 	end)
 end
 
+-- D1 (2026-12-22): the pets grew (Data/PetRigs `scale`), nothing else about them did.
+T.describe("Pets: their size in the game", function()
+	T.it("each stands as tall as the plan says, never over the owner's waist but for ears and wings", function()
+		local want = {
+			pet_fox = 1.5,
+			pet_snowfox = 1.5,
+			pet_hound = 1.5,
+			pet_owl = 1.5,
+			pet_nightowl = 1.5,
+			pet_wisp = 1.5,
+			pet_cat = 1.4,
+			pet_dragon = 1.75,
+			pet_frog = 1.2,
+		}
+		for _, model in PetRigs.models() do
+			local scale = assert(PetRigs.get(model)).scale
+			if want[model] then
+				T.expect({ model, scale }).toEqual({ model, want[model] })
+			end
+			local raw = serde.decode("json", fs.readFile(`tools/anim/rigs/{model}.json`))
+			T.expect(raw.size[2] * scale <= 2.6).toBe(true)
+		end
+	end)
+
+	T.it("the motion of the grown pet is the model's own, scaled: the same turns at the same leg lengths", function()
+		for _, model in PetRigs.models() do
+			local scale = assert(PetRigs.get(model)).scale
+			-- (a flyer leans by studs per second, so it is compared in one place)
+			local pace = if walks(assert(PetRigs.get(model))) then 4 else 0
+			local big = run(makeMotion(model, 5), 3, pace * scale, false)
+			local small = run(assert(PetMotion.new(QuadRigFk.load(model).bones, model, 5)), 3, pace, false)
+			for name, e in small do
+				for i = 1, 9 do
+					T.expect(big[name].rot[i]).toBeNear(e.rot[i], 1e-4)
+				end
+				local o, p = e.offset, big[name].offset
+				if o and p then
+					for i = 1, 3 do
+						T.expect(p[i]).toBeNear(o[i] * scale, 1e-4)
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("a quad's room takes in its whole length: its gap to the owner stays a small pet's", function()
+		for _, model in PetRigs.models() do
+			local rig = PetRigs.get(model) :: PetRigs.Rig
+			if rig.kind == "quad" then
+				local file = fs.readFile(`tools/anim/rigs/{model}.json`)
+				local length = serde.decode("json", file).size[3] * rig.scale
+				T.expect(length / (rig.room or rig.scale) <= 2.6).toBe(true)
+			end
+		end
+	end)
+
+	T.it("a walking quad's planted feet do not slide: they go back at the ground speed", function()
+		for _, model in { "pet_fox", "pet_hound", "pet_cat", "pet_wolf_ice", "pet_pup_snow" } do
+			local rig = rigOf(model)
+			local m = makeMotion(model, 3)
+			run(m, 2, 3, false)
+			local last: number? = nil
+			local back: { number } = {}
+			run(m, 2, 3, false, function(posed)
+				local z = (joints(rig, posed)).PawL[3]
+				local was = last
+				if was and z > was then -- going back: on the ground
+					table.insert(back, (z - was) / DT)
+				end
+				last = z
+			end)
+			table.sort(back)
+			T.expect(#back > 30).toBe(true)
+			-- (the joint rolls over the planted paw, so it goes a little slower than the paw)
+			T.expect(back[#back // 2 + 1]).toBeBetween(2.4, 3.6)
+		end
+	end)
+end)
+
 T.describe("Pets: what the motions do", function()
 	T.it("a quad sits after standing: hips low, paws flat, tail along the ground; it gets up when it moves", function()
-		for _, model in { "pet_fox", "pet_snowfox", "pet_hound", "pet_cat" } do
+		for _, model in
+			{
+				"pet_fox",
+				"pet_snowfox",
+				"pet_hound",
+				"pet_cat",
+				"pet_wolf_ice",
+				"pet_wolf_dusk",
+				"pet_pup_snow",
+				"pet_pup_wolf",
+			}
+		do
 			local rig = rigOf(model)
 			local m = makeMotion(model, 9)
 			local stand = joints(rig, run(makeMotion(model, 9), 1, 0, false))
@@ -319,8 +411,8 @@ T.describe("Pets: what the motions do", function()
 		end
 	end)
 
-	T.it("the owl and the dragon beat their wings up and down", function()
-		for model, wing in { pet_owl = "Wing2R", pet_dragon = "WingA2R" } do
+	T.it("the owls and the dragon beat their wings up and down", function()
+		for model, wing in { pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R" } do
 			local rig = rigOf(model)
 			local m = makeMotion(model, 4)
 			local hi, lo = -math.huge, math.huge
@@ -342,7 +434,7 @@ T.describe("Pets: what the motions do", function()
 		local early = run(m, 0.05, 6, false)
 		local at, tips = joints(rig, early)
 		T.expect(at.Hips[2] > rest.Hips.pos[2]).toBe(true)
-		T.expect(tips.ToesL[2] - restToe).toBeBetween(-0.012 * 1.3, 0.03)
+		T.expect(tips.ToesL[2] - restToe).toBeBetween(-0.012 * 1.3 * m.scale, 0.03 * m.scale)
 		-- in the air: up, the toes well behind the hips
 		local top, back = -math.huge, -math.huge
 		run(m, 0.6, 6, false, function(posed)

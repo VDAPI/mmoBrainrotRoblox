@@ -38,16 +38,29 @@ local flats: { Types.Flat } = {
 	{ x = -900, z = 0, r = 18, blend = 24 }, -- Meadows portal
 	{ x = -900, z = 166, r = 18, blend = 24 }, -- city portal
 	{ x = 856, z = -856, r = 18, blend = 24 }, -- Ashen portal
-	{ x = -420, z = -745, r = 24, blend = 22 }, -- Wolf Den
+	-- Wolf Den (R13: the cave cliff's courtyard before its mouth, Data/WorldModels cave_cliff: the model's floor level,
+	-- the mouth's old height)
+	{ x = -420, z = -712, r = 58, blend = 18, y = 9 },
 	{ x = 180, z = -745, r = 24, blend = 22 }, -- Cultists' Barrow
 	{ x = 742, z = 0, r = 28, blend = 14, y = CLIFF_Y }, -- Crypt of the Forgotten (courtyard on the plateau)
+	-- prepared: bat_cliffs
+	-- 2026-12-23 (prepared): the bat cliffs' model on the plateau, in the open world only (Data/WorldModels bat_cliffs)
+	{ x = 738, z = -146, r = 82, blend = 12, y = CLIFF_Y, layout = "open" },
+	-- prepared: bear_hollow
+	-- 2026-12-23 (prepared): the bears' gully in the gorge's blind end, in the open world only (bear_hollow)
+	{ x = -736, z = 742, r = 106, blend = 14, y = -7.8, layout = "open" },
+	-- prepared: rotting_grove
+	-- 2026-12-23 (prepared): the rotting grove, in the open world only (rotting_grove)
+	{ x = 205, z = 622, r = 102, blend = 14, y = 7.8, layout = "open" },
 	{ x = -690, z = -36, r = 9, blend = 12 }, -- the scout
 	site("duskGate", 13, 16),
 	site("ravagedCamp", 18, 16),
 	site("moonstone", 20, 22),
 	site("lostCamp", 16, 10),
 	site("wayShrine", 9, 12), -- R12: on the misty crossroads' terrace (the gallows' flat gone with its site)
-	site("cultVillage", 62, 26),
+	{ x = 560, z = -560, r = 62, blend = 26, layout = "closed" },
+	-- 2026-12-23: the enlarged cultists' village (Data/WorldModels cult_village), in the open world only
+	{ x = sites.cultVillage.x, z = sites.cultVillage.z, r = 95, blend = 26, layout = "open" },
 	site("cultHall", 16, 14),
 	site("ritualCircle", 16, 14),
 	site("cemetery", 26, 18),
@@ -104,11 +117,16 @@ local rim = {
 		{ -610, -445 },
 		{ -525, -525 },
 		{ -500, -630 },
-		{ -490, -715 },
-		-- the Wolf Den at the cliff foot
-		{ -470, -774 },
+		-- the Wolf Den at the cliff foot (R13: the edge behind the cave cliff model's arc, its wings round to the courtyard,
+		-- Data/WorldModels cave_cliff)
+		{ -512, -700 },
+		{ -500, -736 },
+		{ -470, -752 },
+		{ -445, -762 },
 		{ -420, -765 },
-		{ -370, -774 },
+		{ -395, -762 },
+		{ -370, -752 },
+		{ -340, -736 },
 		-- north: a gully past the ruins
 		{ -310, -830 },
 		{ -250, -870 },
@@ -194,7 +212,7 @@ local rim = {
 		{ -900, 0, 90 },
 		{ -900, 166, 90 },
 		{ 856, -856, 90 },
-		{ -420, -752, 70, 6 },
+		{ -420, -752, 100, 6 }, -- R13: round the cave cliff model's wings
 		{ 180, -752, 70, 6 },
 		{ 758, 0, 70, 6 },
 	},
@@ -337,12 +355,12 @@ local shape: Types.Shape = {
 			strength = 0.92,
 			theme = "bog",
 			islands = {
-				{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 30, h = 1.4 },
+				{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 44, h = 1.4 },
 				{ x = sites.swampJetty.x, z = sites.swampJetty.z - 14, r = 22, h = 1.2 },
 				{ x = 500, z = 456, r = 30, h = 1.5 },
 				{ x = 676, z = 420, r = 28, h = 1.4 },
 				{ x = 530, z = 668, r = 30, h = 1.5 },
-				{ x = 640, z = 716, r = 26, h = 1.3 },
+				{ x = 606, z = 716, r = 26, h = 1.3 },
 			},
 		},
 		{
@@ -405,10 +423,10 @@ local shape: Types.Shape = {
 	patches = {
 		{ x = sites.manor.x, z = sites.manor.z + 40, r = 22, material = "Cobblestone" }, -- the manor's courtyard
 		{ x = sites.manor.x, z = sites.manor.z, r = 30, material = "Cobblestone" },
-		{ x = sites.cultVillage.x, z = sites.cultVillage.z, r = 66, material = "Ground" },
+		{ x = 560, z = -560, r = 66, material = "Ground" },
 		{ x = sites.ravagedCamp.x, z = sites.ravagedCamp.z, r = 14, material = "Ground" },
 		{ x = sites.lostCamp.x, z = sites.lostCamp.z, r = 12, material = "Ground" },
-		{ x = sites.trollVillage.x, z = sites.trollVillage.z, r = 20, material = "Ground" },
+		{ x = 702, z = 612, r = 20, material = "Ground" },
 		{ x = sites.moonstone.x, z = sites.moonstone.z, r = 11, material = "Ground" },
 		{ x = 742, z = 0, r = 24, material = "Sandstone" }, -- the Crypt's courtyard
 	},

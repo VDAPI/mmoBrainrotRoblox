@@ -64,11 +64,10 @@ local function lantern(bp: any, x: number, y: number, z: number, range: number, 
 	bp:light(x, y, z, LANTERN, range, brightness, "lamp")
 end
 
-function Furniture.build(f: any, i: number, ground: Ground): Build
-	local bp = Blueprint.new(15000 + i)
-	local y = KitSeat.seat(ground, f.x, f.z, Furniture.seatR(f.kind))
-	bp:beginProp(Furniture.key(f.kind), 0, y, 0, 1, "detail")
-	local kind = f.kind
+-- One piece with its foot at height `y` in the middle of `bp`'s frame (2026-12-23: the city's wells, the Rynek's bench,
+-- Logic/TownGen/Props).
+function Furniture.draw(bp: any, kind: string, y: number)
+	bp:beginProp(Furniture.key(kind), 0, y, 0, 1, "detail")
 	if kind == "signpost" then
 		-- the stone foot and the post up to the lantern (art v3: the lantern at (-0.07, 8.85, 0.05))
 		solid(bp, 1.6, 0.8, 1.6, 0, y + 0.4, 0, STONE)
@@ -76,6 +75,12 @@ function Furniture.build(f: any, i: number, ground: Ground): Build
 		lantern(bp, -0.07, y + 8.85, 0.05, 17, 0.9)
 	elseif kind == "well" then
 		upright(bp, 2.4, 5.2, 0, y + 1.2, 0, STONE)
+		-- the stand-in's winch and roof
+		for _, s in { -1, 1 } do
+			bp:box(0.4, 6, 0.4, s * 2.8, y + 3, 0, o(WOOD, "detail"))
+			bp:rbox(6.2, 0.3, 2.8, 0, y + 6.2, s * 1.15, s * 32, 0, 0, o(WOOD, "detail"))
+		end
+		bp:add("cyl", 5.2, 0.5, 0.5, 0, y + 4.4, 0, 0, 0, 0, o(WOOD, "detail"))
 	elseif kind == "trough" then
 		solid(bp, 5.6, 1.6, 1.8, 0, y + 0.8, 0, WOOD)
 	elseif kind == "bench" then
@@ -91,6 +96,11 @@ function Furniture.build(f: any, i: number, ground: Ground): Build
 		lantern(bp, -1.2, y + 3.02, 1.27, 12, 0.7)
 	end
 	bp:endKit()
+end
+
+function Furniture.build(f: any, i: number, ground: Ground): Build
+	local bp = Blueprint.new(15000 + i)
+	Furniture.draw(bp, f.kind, KitSeat.seat(ground, f.x, f.z, Furniture.seatR(f.kind)))
 	return { name = `Furniture_{f.id}`, bp = bp, at = { x = f.x, y = 0, z = f.z, rot = f.rot }, tag = "furniture" }
 end
 

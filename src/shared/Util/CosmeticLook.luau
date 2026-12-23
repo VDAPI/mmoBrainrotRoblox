@@ -9,13 +9,17 @@
 local Anatomy = require("../Logic/Anatomy")
 local AvatarBuild = require("./AvatarBuild")
 local CharacterLook = require("../Logic/CharacterLook")
+local CosmeticLights = require("../Data/CosmeticLights")
 local CosmeticStyles = require("../Data/CosmeticStyles")
 local Cosmetics = require("../Data/Cosmetics")
+local LightLook = require("./LightLook")
 local LookBuild = require("./LookBuild")
 local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
+local RibbonLook = require("./RibbonLook")
 local VfxTextures = require("../Data/VfxTextures")
+local WornLight = require("./WornLight")
 
 local CollectionService = game:GetService("CollectionService")
 
@@ -25,6 +29,9 @@ local OUTFIT_FOLDER = "VaelthornOutfit"
 local AURA = "VaelthornAura"
 local TRAIL = "VaelthornTrail"
 local WEAPON_FX = "VaelthornWeaponFx"
+local LIGHT = "VaelthornLight" -- 2026-12-22: the worn light
+-- whose PointLight a named effect's is (Logic/WornLights)
+local LIGHT_SLOTS: { [string]: string } = { [LIGHT] = "light", [AURA] = "aura", [WEAPON_FX] = "weapon" }
 -- S122: the Cloak of Luring cape (applyLure) and the outfit cape it covers. S132 (class looks) keeps this contract:
 -- the outfit cape part is named OUTFIT_CAPE and the model attribute LureCape says the lure cape is on.
 local LURE_FOLDER = "VaelthornLureCape"
@@ -201,16 +208,18 @@ local DIRECTIONS = {
 	up = Enum.NormalId.Top,
 	down = Enum.NormalId.Bottom,
 	back = Enum.NormalId.Back,
+	right = Enum.NormalId.Right,
 }
 
--- The texture `key` on an emitter (its uploaded stand-in while it has no id), with its flipbook.
-local function setTexture(e: ParticleEmitter, key: string)
+-- The texture `key` on an emitter (its uploaded stand-in while it has no id), with its flipbook. True when the picture
+-- brings its own colours.
+local function setTexture(e: ParticleEmitter, key: string): boolean
 	local entry = VfxTextures.get(key)
 	if entry and entry.id == "" and entry.stand then
 		entry = VfxTextures.get(entry.stand)
 	end
 	if not entry or entry.id == "" then
-		return
+		return false
 	end
 	e.Texture = entry.id
 	local grid = entry.grid
@@ -219,6 +228,7 @@ local function setTexture(e: ParticleEmitter, key: string)
 		e.FlipbookMode = MODES[entry.mode or "loop"] or Enum.ParticleFlipbookMode.Loop
 		e.FlipbookFramerate = NumberRange.new(18, 24)
 	end
+	return entry.painted == true
 end
 
 local function colorOf(which: number, c1: Color3, c2: Color3): ColorSequence
@@ -236,13 +246,17 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	e.Name = name
 	e.Color = colorOf(l.color, c1, c2)
 	e.LightEmission = l.light
-	e.LightInfluence = 1 - l.light
+	e.LightInfluence = l.influence or 1 - l.light
 	e.Rate = l.rate
 	e.Lifetime = NumberRange.new(l.life[1], l.life[2])
-	e.Speed = NumberRange.new(l.speed * 0.5, l.speed)
+	e.Speed = NumberRange.new(if l.even then l.speed else l.speed * 0.5, l.speed)
 	e.SpreadAngle = Vector2.new(l.spread, l.spread)
 	e.EmissionDirection = DIRECTIONS[l.dir] or Enum.NormalId.Top
-	e.Size = NumberSequence.new(l.size[1], l.size[2])
+	local vary = l.vary or 0
+	e.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, l.size[1], vary),
+		NumberSequenceKeypoint.new(1, l.size[2], vary),
+	})
 	if l.flat then
 		e.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
 		e.Transparency = NumberSequence.new({
@@ -251,11 +265,15 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 			NumberSequenceKeypoint.new(1, l.alpha[2]),
 		})
 	else
-		e.Transparency = NumberSequence.new({
+		local fade = {
 			NumberSequenceKeypoint.new(0, math.min(1, l.alpha[1] + 0.4)),
 			NumberSequenceKeypoint.new(0.12, l.alpha[1]),
 			NumberSequenceKeypoint.new(1, l.alpha[2]),
-		})
+		}
+		if l.hold then
+			table.insert(fade, 3, NumberSequenceKeypoint.new(l.hold, l.alpha[1]))
+		end
+		e.Transparency = NumberSequence.new(fade)
 	end
 	e.Acceleration = Vector3.new(0, l.rise, 0)
 	e.Drag = l.drag or 0
@@ -267,8 +285,21 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	if l.squash then
 		e.Squash = NumberSequence.new(l.squash)
 	end
-	setTexture(e, l.texture)
+	local painted = setTexture(e, l.texture)
+	if painted then
+		e.Color = ColorSequence.new(c2) -- the picture's folds flash by themselves
+	elseif l.turns then
+		local flashes = {}
+		for _, moment in CosmeticStyles.glints(l.turns) do
+			local share = moment[2] * CosmeticStyles.PLAIN_FLASH
+			table.insert(flashes, ColorSequenceKeypoint.new(moment[1], c1:Lerp(c2, share)))
+		end
+		e.Color = ColorSequence.new(flashes)
+	end
 	e:SetAttribute("VaelthornBaseRate", l.rate)
+	if l.keep then
+		e:SetAttribute("OwnRate", true) -- Controllers/SettingsController leaves it alone
+	end
 	return e
 end
 
@@ -293,6 +324,7 @@ end
 local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: BasePart, name: string): BasePart
 	local S = CosmeticStyles
 	local at = l.at
+	local shift = if l.shift then CFrame.new(l.shift[1], l.shift[2], l.shift[3]) else CFrame.identity
 	if at == "core" then
 		return root
 	elseif at == "shell" then
@@ -301,15 +333,15 @@ local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: Bas
 		local part = host(
 			root,
 			name,
-			Vector3.new(ring * 2, span[2] - span[1], ring * 2),
-			CFrame.new(0, (span[1] + span[2]) / 2, 0)
+			Vector3.new(ring * 2, span[2] - span[1], (l.deep or ring) * 2),
+			CFrame.new(0, (span[1] + span[2]) / 2, 0) * shift
 		)
 		e.Shape = Enum.ParticleEmitterShape.Cylinder
 		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
 		e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
 		return part
 	elseif at == "back" then
-		return host(root, name, Vector3.new(0.2, 0.2, 0.2), CFrame.new(S.BACK[1], S.BACK[2], S.BACK[3]))
+		return host(root, name, Vector3.new(0.2, 0.2, 0.2), CFrame.new(S.BACK[1], S.BACK[2], S.BACK[3]) * shift)
 	elseif at == "above" then
 		local ring = l.ring or 1.6
 		return host(root, name, Vector3.new(ring * 2, 0.4, ring * 2), CFrame.new(0, S.ABOVE, 0))
@@ -320,9 +352,9 @@ local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: Bas
 	local y = if at == "head" then S.HEAD else S.FEET
 	local ring = l.ring
 	if not ring then
-		return host(root, name, Vector3.new(0.4, 0.1, 0.4), CFrame.new(0, y, 0))
+		return host(root, name, Vector3.new(0.4, 0.1, 0.4), CFrame.new(0, y, 0) * shift)
 	end
-	local part = host(root, name, Vector3.new(ring * 2, 0.1, ring * 2), CFrame.new(0, y, 0))
+	local part = host(root, name, Vector3.new(ring * 2, 0.1, ring * 2), CFrame.new(0, y, 0) * shift)
 	e.Shape = Enum.ParticleEmitterShape.Disc
 	e.ShapeStyle = if l.edge then Enum.ParticleEmitterShapeStyle.Surface else Enum.ParticleEmitterShapeStyle.Volume
 	e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
@@ -351,6 +383,7 @@ local function addLight(
 	light.Brightness = spec.brightness
 	light.Range = spec.range
 	light.Shadows = false
+	WornLight.mark(light, LIGHT_SLOTS[name] or "other")
 	light.Parent = parent
 	return light
 end
@@ -373,7 +406,11 @@ local function buildStyle(model: Model, style: CosmeticStyles.Style, c1: Color3,
 		end
 		e.Parent = part
 	end
-	addLight(root, style, c1, c2, name)
+	local lamp = style.light
+	local at = if lamp and lamp.feet
+		then host(root, name, Vector3.one * 0.2, CFrame.new(0, CosmeticStyles.FEET + 0.5, 0))
+		else root
+	addLight(at, style, c1, c2, name)
 end
 
 -- The layers of a style on a character (aura and trail: on its root).
@@ -404,6 +441,114 @@ function CosmeticLook.applyAura(model: Model, id: string?)
 		return
 	end
 	buildLayers(model, def, "aura", AURA)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local c1, c2 = colorsOf(def)
+		RibbonLook.build(root, model:FindFirstChildOfClass("Humanoid"), def.id, c1, c2, AURA)
+	end
+end
+
+-- Whether `def` may be shown for sale here: not hidden (Data/Cosmetics) and, for a worn light, its models are in the
+-- place. The server asks before a purchase, the wardrobe before listing it.
+function CosmeticLook.offered(def: Cosmetics.Def): boolean
+	return def.hidden ~= true and (def.kind ~= "light" or LightLook.ready(def.id))
+end
+
+-- The ribbon behind a piece: FaceCamera, so its two ends only give the width.
+local function addTail(centre: BasePart, tail: CosmeticLights.Tail)
+	local ends: { Attachment } = {}
+	for i, side in { 1, -1 } do
+		local a = Instance.new("Attachment")
+		a.Name = "Tail"
+		a.Position = Vector3.new(0, (tail.up or 0) + side * tail.width / 2, 0)
+		a.Parent = centre
+		ends[i] = a
+	end
+	local trail = Instance.new("Trail")
+	trail.Name = "Tail"
+	trail.Attachment0, trail.Attachment1 = ends[1], ends[2]
+	trail.FaceCamera = true
+	trail.Lifetime = tail.life
+	trail.MaxLength = tail.most
+	trail.MinLength = 0.05
+	trail.LightEmission = CosmeticLights.TAIL_EMISSION
+	trail.LightInfluence = 0
+	trail.Color = ColorSequence.new(Color3.fromHex(tail.color))
+	local fade = CosmeticLights.TAIL_IN
+	trail:SetAttribute(LightLook.TAIL_ALPHA, tail.alpha)
+	LightLook.fadeTail(trail, 1)
+	trail.WidthScale = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.3),
+		NumberSequenceKeypoint.new(fade, 1),
+		NumberSequenceKeypoint.new(1, tail.taper),
+	})
+	trail.Texture = VfxTextures.idOf(tail.texture) or ""
+	trail.Parent = centre
+end
+
+-- 2026-12-22: the worn light (Data/CosmeticLights), next to the aura: its pieces welded to the root, where every client
+-- moves them (Controllers/CosmeticFxController), its layers and its one PointLight. A light whose model is not in the
+-- place draws nothing.
+function CosmeticLook.applyLight(model: Model, id: string?)
+	clear(model, LIGHT)
+	local def = id and Cosmetics.get(id)
+	local light = if def and def.kind == "light" then CosmeticLights.get(def.id) else nil
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not def or not light or not root or not root:IsA("BasePart") then
+		return
+	end
+	local function hold(name: string, to: BasePart, part: BasePart, offset: CFrame)
+		part.CFrame = to.CFrame * offset
+		local w = Instance.new("Weld")
+		w.Name = name
+		w.Part0, w.Part1 = to, part
+		w.C0 = offset
+		w.Parent = part
+	end
+	local built = LightLook.build(def.id)
+	if #built == 0 then
+		return
+	end
+	for i, piece in built do
+		local spec = light.pieces[i]
+		hold(LightLook.SEAT, root, piece.centre, LightLook.pose(spec.motion, 0))
+		for _, entry in piece.parts do
+			hold("Hold", piece.centre, entry.part, entry.offset)
+		end
+		for _, halo in (spec.halos or {}) :: { CosmeticLights.Halo } do
+			LightLook.halo(piece.centre, halo)
+		end
+		for _, tail in (spec.tails or {}) :: { CosmeticLights.Tail } do
+			addTail(piece.centre, tail)
+		end
+		piece.centre.Name = LIGHT
+		piece.centre.Parent = model
+		CollectionService:AddTag(piece.centre, LightLook.TAG)
+	end
+	local c1, c2 = colorsOf(def)
+	-- the piece `on` and the place in it where its light burns
+	local function source(on: number?): (BasePart, Instance)
+		local at = if on then built[on] else nil
+		if not on or not at then
+			return root, root
+		end
+		return at.centre, LightLook.source(at.centre, light.pieces[on].flame)
+	end
+	local layerPart, layerFlame = source(light.layersOn)
+	for _, l in (light.layers or {}) :: { CosmeticStyles.Layer } do
+		local e = layerEmitter(l, c1, c2, LIGHT)
+		local part = placeLayer(e, l, layerPart, LIGHT)
+		e.Parent = if part == layerPart then layerFlame else part
+	end
+	local spec = light.light
+	if spec then
+		local _, flame = source(spec.on)
+		local shine = { brightness = spec.brightness, range = spec.range, color = spec.color }
+		local lamp = addLight(flame, { layers = {}, light = shine }, c1, c2, LIGHT)
+		if lamp then
+			lamp:SetAttribute("GlowBright", lamp.Brightness)
+		end
+	end
 end
 
 function CosmeticLook.applyTrail(model: Model, id: string?)
@@ -693,6 +838,7 @@ local function blenderPet(template: Model, look: any): Model?
 		light.Color = Color3.fromHex(glow)
 		light.Range = 8
 		light.Brightness = 1.2
+		WornLight.mark(light, "pet")
 		light.Parent = first
 	end
 	clone.PrimaryPart = first
@@ -703,7 +849,9 @@ end
 -- Owner 2026-12-11 (pets remade in Blender, tools/pets): a skinned pet: one textured MeshPart on bones and the same
 -- three markers. The markers give the frame and scale; the mesh keeps its texture; an invisible "PetRoot" part at the
 -- pet's lowest point (the feet), front -Z, is the PrimaryPart the client moves and reads the bones from
--- (client/Anim/PetRig, Data/PetRigs by the attribute PetModel). Nil without bones, markers or a rig for `name`.
+-- (client/Anim/PetRig, Data/PetRigs by the attribute PetModel). D1 (2026-12-22): it stands `scale` of its rig times
+-- the model's size (attribute PetScale); PetSize and PetMiddle are its box at rest in the root's space (studs), for the
+-- previews' camera and the room it keeps from its owner. Nil without bones, markers or a rig for `name`.
 local function skinnedPet(template: Model, look: any, name: string): Model?
 	local rig = PetRigs.get(name)
 	if not rig then
@@ -722,7 +870,7 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 	if not boned or not ref or not up or not fwd then
 		return nil
 	end
-	local scale = 1 / math.max(1e-3, ref.Size.X)
+	local scale = rig.scale / math.max(1e-3, ref.Size.X)
 	local yAxis = (up.Position - ref.Position).Unit
 	local zAxis = -(fwd.Position - ref.Position).Unit
 	local frame = CFrame.fromMatrix(ref.Position, yAxis:Cross(zAxis), yAxis, zAxis)
@@ -759,12 +907,19 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		clone:Destroy()
 		return nil
 	end
-	local bottom, top = math.huge, -math.huge
+	local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
 	for _, part in meshes do
 		local cf = frame:ToObjectSpace(part.CFrame)
-		bottom = math.min(bottom, lowestY(cf, part.Size))
-		top = math.max(top, 2 * cf.Position.Y - lowestY(cf, part.Size))
+		local s = part.Size / 2
+		local x, y, z = cf.XVector * s.X, cf.YVector * s.Y, cf.ZVector * s.Z
+		local half = Vector3.new(
+			math.abs(x.X) + math.abs(y.X) + math.abs(z.X),
+			math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y),
+			math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z)
+		)
+		low, high = low:Min(cf.Position - half), high:Max(cf.Position + half)
 	end
+	local bottom, top = low.Y, high.Y
 	local root = Instance.new("Part")
 	root.Name = "PetRoot"
 	root.Size = Vector3.new(0.2, 0.2, 0.2)
@@ -793,6 +948,7 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		light.Range = g.range
 		light.Brightness = g.brightness
 		light.Shadows = false
+		WornLight.mark(light, "pet")
 		light.Parent = at
 		if rig.sparkle then
 			local e = Instance.new("ParticleEmitter")
@@ -809,6 +965,10 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		end
 	end
 	clone:SetAttribute("PetModel", name)
+	clone:SetAttribute("PetScale", rig.scale)
+	clone:SetAttribute("PetRoom", rig.room or rig.scale)
+	clone:SetAttribute("PetSize", (high - low) * scale)
+	clone:SetAttribute("PetMiddle", ((low + high) / 2 - Vector3.new(0, bottom, 0)) * scale)
 	return clone
 end
 
@@ -894,9 +1054,10 @@ function CosmeticLook.applyAll(model: Model, equipped: { [string]: string })
 	CosmeticLook.applyEffects(model, equipped)
 end
 
--- S132: everything but the outfit and the dye (aura, trail, weapon effect), after the class look.
+-- S132: everything but the outfit and the dye (aura, worn light, trail, weapon effect), after the class look.
 function CosmeticLook.applyEffects(model: Model, equipped: { [string]: string })
 	CosmeticLook.applyAura(model, equipped.aura)
+	CosmeticLook.applyLight(model, equipped.light)
 	CosmeticLook.applyTrail(model, equipped.trail)
 	CosmeticLook.applyWeapon(model, equipped.weapon)
 end

@@ -58,6 +58,14 @@
 
 ## Niedokończone (kod)
 
+- **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
+  (1280×720 i większe), telefon, tablet. Kółka barw przy podglądzie są puste (`Wardrobe/Model.tones`), „Wygląd broni” ma dawne
+  kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
+- **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
+  Nieobejrzane w Studio: ruch kości siatki w `ViewportFrame`, jasność, telefon, większe zwierzaki przy graczu i w walce.
+- **Zwierzaki z przepustek (postac R09, 2026-12-23):** dwa wilki, dwa szczenięta i Nocna Sowa w kodzie; do importu 5 GLB i
+  do wgrania `ui_shop_06.png` (`CO-WGRAC-zwierzaki.txt`). Do tego czasu Chart / Sowa i glify. Nieobejrzane w Studio.
+
 - **Straż pól (2026-12-17, noc/straznicy, PLAN §14):** 3 strażnice na krawędzi pól (Kupiecki Trakt z miejscem Kamienia
   Mapy, droga do Wilczego Wąwozu, Wilczy Trakt), 9 strażników (posterunki + patrole chodzone po stronie klienta),
   alarm i odsyłanie potworów z pasa pól. Niesprawdzone w Studio. Brak: model wieży `world_field_tower_01` (stoi wieża
@@ -83,6 +91,14 @@
   (`WagonController`). Od 2026-12-17 w grze (jeden świat); poza Studio niesprawdzone. Brak: okno wozu i ikony na mapie
   (wątek mapy), model wozu (zastępczy `QuestWagon` bez kolizji), zadania wozu dalej poza budżetem questów (do decyzji).
 
+- **Światła przy postaci i 2 aury (postac R08, R09, 2026-12-23):** w kodzie i w sprzedaży od razu Błędne Ogniki; Latarnia,
+  Wieniec Świec, Srebrny Nów i Sfera pojawią się same po imporcie modeli (`tools/studio/import_lights.luau`), wtedy w
+  `Data/Cosmetics` `weekly = true` zamiast `wiki = false` i `npm run data`. Czekają na wgranie: `foil`, `foilOne`, `shadowBody`,
+  `shadowRim` (puste ID w `Data/VfxTextures`, gra rysuje zapas; obie `shadow*` wpisać razem) i ikona Złotej Aury. Brak: ikon
+  5 świateł (glif) i nowej ikony Aury Cienia (stara pokazuje dawny dym). Nieobejrzane w Studio: bloom na Neon, poświaty
+  BillboardGui i ich kolejność z przezroczystymi bryłami, ogony `Trail`, siła PointLight, ruch w biegu i na wierzchowcu,
+  limit 2 świateł, telefon, garderoba; strona fioletowego brzegu (`SIDE`) i `ZOffset` wstęg w `Util/RibbonLook`.
+- Poświaty na ziemi wszystkich aur (`CosmeticStyles.FEET` = -2,85) wiszą ok. 0,3 studa nad podeszwami ciała B (-3,22).
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka
   `do_wgrania/postac-R02-poprawka` (3 warstwy: peleryny obu Strażników i kołczan, `POPRAWKA.txt`) czeka na wgranie.
   Klatki zewnętrzne pozostałych warstw nie obejmują wszystkich punktów (`raport.json`: do 0,1–0,28 studa, najwięcej
@@ -99,11 +115,19 @@
 
 - **4 stroje R04 na ciele B (postac R04, 2026-12-16):** Najemnik Północy, Popielny Arcymag, Wyrocznia, Wydmowy Biegacz
   w kodzie; paczka `do_wgrania/postac-R04` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
-  Studio: koniec zawoju (`swing` na głowie), łeb wilka jako część sztywna, maska Arcymaga a grzywki (włosy nie są
+  Studio: koniec zawoju (`swing` na głowie), maska Arcymaga a grzywki (włosy nie są
   chowane, od R05 `hood`), Neon kamienia księgi na udzie (księga w warstwie idzie w 61% z udem). Welony Wyroczni bez łańcucha kości
   (jedna płyta z tułowiem jak peleryny); buty Najemnika 8 punktów poza klatką (między łydkami i podeszwa, do 0,137).
+  Poprawka najemnik-fix (2026-12-22): łeb wilka z uszami wrócił do warstwy płaszcza (w grze odstawał od kołnierza);
+  paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
+  w grze bez łba wilka.
 
-- **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord (1500), Uczeń Akademii, Tropiciel, Pielgrzym (po 400)
+- **4 wspólne stroje R06 na ciele B (postac R06, 2026-12-23):** Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto w
+  kodzie; paczka `garderoba/do_importu/R06-stroje` i arkusz ikon `ui_shop_07.png` czekają na wgranie. Nieobejrzane w Studio:
+  bufy i kołnierz Szlachcica a długie fryzury, długa broń na plecach a tuba Wędrowca, buty Mieszczanina i Szlachcica
+  (3–7 punktów poza klatką, do 0,25), Neony girlandy przy suwakach. Brak: barwienia (maski gotowe w rundzie), sezonowość.
+
+- **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym
   w kodzie; paczka `do_wgrania/postac-R05` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
   Studio: kołysanie ogona kaptura Pielgrzyma (łańcuch HoodTail+HoodTailEnd jako jedna część, bez zgięcia w węźle),
   kolce Lorda w warstwach. Hełm Lorda nie jest osobnym elementem garderoby (WPISY chciały zdejmowany); buty Ucznia 24

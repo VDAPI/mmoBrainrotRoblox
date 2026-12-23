@@ -31,7 +31,7 @@ export function mainChapters(): { chapter: QuestChapter; quests: MainQuest[] }[]
 }
 
 /** Lands in the order of the game (the city first). */
-export const LANDS = ["city", "meadows", "duskwood", "ashen", "frostpeak"];
+export const LANDS = ["city", "meadows", "duskwood", "ashen", "frostpeak", "coast"];
 const landRank = (land: string) => (LANDS.indexOf(land) < 0 ? LANDS.length : LANDS.indexOf(land));
 
 /** The hunting contracts grouped by the land of their hunting ground, in land order (S109). */

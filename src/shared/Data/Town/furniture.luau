@@ -32,7 +32,7 @@ return {
 	{ id = "st27", kind = "rainbarrels", x = 206.5, z = 237.9, rot = 95 },
 	{ id = "st28", kind = "rainbarrels", x = 206.9, z = 169.5, rot = 180 },
 	{ id = "st29", kind = "rainbarrels", x = 209.3, z = 278.4, rot = 180 },
-	{ id = "st30", kind = "rainbarrels", x = 333.6, z = -20.1, rot = 355 },
+	{ id = "st30", kind = "rainbarrels", x = 353.2, z = 87.4, rot = 185 },
 	{ id = "st31", kind = "rainbarrels", x = 357, z = 137.5, rot = 75 },
 	{ id = "st32", kind = "signpost", x = -331, z = 62, rot = 25 },
 	{ id = "st33", kind = "signpost", x = -270.9, z = 72.6, rot = 340 },

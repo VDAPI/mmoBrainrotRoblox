@@ -923,6 +923,16 @@ local Config = {
 		-- up to hang plumb (Logic/ClothSway.hang)
 		gravity = 1,
 	},
+	-- 2026-12-22: the lights a player carries (Logic/WornLights: worn light, outfit, aura, weapon, pet): at most `max`
+	-- PointLights shine, `maxLow` on a phone or at low quality. The pieces of worn lights move for the `budget`
+	-- (`budgetLow`) characters within `radius` studs of the camera, farther ones stand still.
+	WornLights = {
+		max = 2,
+		maxLow = 1,
+		radius = 120,
+		budget = 24,
+		budgetLow = 8,
+	},
 	Companion = {
 		followDist = 6,
 		walkFrom = 10,

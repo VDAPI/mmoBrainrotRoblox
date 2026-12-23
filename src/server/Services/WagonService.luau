@@ -111,7 +111,7 @@ local function refusal(player: Player, to: Outposts.Outpost, level: number): str
 	if lock and level < lock then
 		return "portal.areaLocked"
 	end
-	if not WorldService.IsBuilt(to.map) then
+	if not WorldService.IsBuilt(to.map) or WorldService.IsBuildingAt(to.map, to.land.x, to.land.z) then
 		return "portal.closed"
 	end
 	return nil
@@ -171,7 +171,10 @@ local function buildWagons()
 			continue
 		end
 		task.spawn(function()
-			if WorldService.IsBuilding(outpost.map) and not WorldService.WaitBuilt(outpost.map, 900) then
+			if
+				WorldService.IsBuildingAt(outpost.map, spot.x, spot.z)
+				and not WorldService.WaitBuiltAt(outpost.map, spot.x, spot.z, 900)
+			then
 				log:warn("map %s not built, placing the wagon of %s anyway", outpost.map, outpost.id)
 			end
 			local floor = WorldService.FloorAt(outpost.map, spot.x, spot.z)

@@ -236,6 +236,26 @@ local function ravineAt(x: number, z: number): (number?, number, number)
 	return d, half, lerp(a.floor, b.floor, t)
 end
 
+-- R13: the quarry rim's height, fade and hold at the angle `a` (degrees), linear between its points round the circle.
+local RIM_FADE_MAX = 0
+for _, p in (Shape.quarry.rim or {}) :: { any } do
+	RIM_FADE_MAX = math.max(RIM_FADE_MAX, p.fade + (p.hold or 0))
+end
+local function rimAt(rim: { any }, a: number): (number, number, number)
+	a %= 360
+	local n = #rim
+	for i = 1, n do
+		local p, nx = rim[i], rim[i % n + 1]
+		local b = if i == n then nx.a + 360 else nx.a
+		local from = if i == n and a < p.a then a + 360 else a
+		if from >= p.a and from <= b then
+			local t = (from - p.a) / math.max(b - p.a, 1e-6)
+			return lerp(p.y, nx.y, t), lerp(p.fade, nx.fade, t), lerp(p.hold or 0, nx.hold or 0, t)
+		end
+	end
+	return rim[1].y, rim[1].fade, rim[1].hold or 0
+end
+
 local function quarryE(x: number, z: number): number
 	local q = Shape.quarry
 	return TerrainLayers.ellipse(q.x, q.z, q.rx, q.rz, 0, x, z)
@@ -311,7 +331,18 @@ local function raw(x: number, z: number): number
 		end
 	end
 	local e = quarryE(x, z)
-	local levels = Shape.quarry.levels
+	local q = Shape.quarry
+	local levels = q.levels
+	-- R13: the ground at the pit's edge as high as the old quarry model's rim, easing back outside it
+	local rim = q.rim
+	if rim and e < 1 + RIM_FADE_MAX then
+		local y, fade, hold = rimAt(rim, math.deg(math.atan2((z - q.z) / q.rz, (x - q.x) / q.rx)))
+		if e <= 1 + hold then
+			h = y
+		elseif e < 1 + hold + fade then
+			h = lerp(y, h, smoothstep((e - 1 - hold) / fade))
+		end
+	end
 	if e < levels[1].e then
 		for i = 1, #levels - 1 do
 			local a, b = levels[i], levels[i + 1]
@@ -326,7 +357,7 @@ local function raw(x: number, z: number): number
 				break
 			end
 		end
-		h += 0.35 * (fbm(x, z, 7, SEED + 8, 1) - 0.5)
+		h += (q.noise or 0.35) * (fbm(x, z, 7, SEED + 8, 1) - 0.5)
 	end
 	local m = Shape.marsh
 	local mw = marshWeight(x, z)
@@ -996,7 +1027,10 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 		return if n > 0.7 then "Salt" elseif n > 0.4 then "LeafyGrass" else "Ground"
 	end
 	for _, patch in Shape.patches do
-		local d = math.sqrt((x - patch.x) ^ 2 + (z - patch.z) ^ 2)
+		local x2, z2 = patch.x2, patch.z2
+		local d = if x2 and z2
+			then TerrainLayers.segDist(patch.x, patch.z, x2, z2, x, z)
+			else math.sqrt((x - patch.x) ^ 2 + (z - patch.z) ^ 2)
 		if d < patch.r + 4 * (n - 0.5) then
 			return patch.material
 		end

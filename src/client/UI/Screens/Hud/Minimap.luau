@@ -1393,6 +1393,11 @@ local function Minimap(scope: Scope, props: Props): Instance
 				local lx, lz = MinimapWorld.toLocal(pointMap, x, z, currentMap)
 				return if lx and lz then at(lx, lz) else nil
 			end
+			-- the way out from here towards a place no canvas shows (a cave): by the ground under the character
+			local function wayOut(toMap: string, x: number?, z: number?): MapRoute.Exit?
+				local from = { map = currentMap, x = relative.X, z = relative.Z }
+				return MapRoute.wayOut(from, toMap, x, z, MapSketch.isBuilt)
+			end
 			-- S3 (P2): the edge arrows shown this tick (open world: one budget, Logic/MinimapWorld.pickArrows)
 			local edgeArrows: { { key: string, kind: string, distance: number, object: GuiObject } } = {}
 			local function edgeArrow(key: string, kind: string, object: GuiObject, p: Vector2)
@@ -1429,7 +1434,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				elseif across then
 					questPoint, questHere = across, true -- S3: the target itself, on the next region
 				else
-					local exit = MapRoute.nextExit(currentMap, target.map, MapSketch.isBuilt)
+					local exit = wayOut(target.map, target.x, target.z)
 					if exit then
 						questPoint = at(exit.x, exit.z)
 					end
@@ -1488,7 +1493,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				elseif across then
 					navPoint, navAcross = across, true
 				else
-					local exit = MapRoute.nextExit(currentMap, nav.map, MapSketch.isBuilt)
+					local exit = wayOut(nav.map, nav.x, nav.z)
 					if exit then
 						navPoint = at(exit.x, exit.z)
 					end

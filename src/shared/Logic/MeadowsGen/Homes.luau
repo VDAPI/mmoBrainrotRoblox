@@ -155,6 +155,8 @@ end
 
 -- Farmstead: house and barn from the city generator, yard fence, well, haystacks, cart, woodpile, the fenced
 -- vegetable plot east of the barn (its corners are the quest anchors fence_1..4), beehives and a sheep pen.
+-- R13: the meadow farm model (Data/WorldModels meadow_farm) stands for the house, the barn and the yard; the plot's
+-- corners (fence_1..4) moved to its garden west of the yard, the generator's plot stays where it was for the fallback.
 local function farm(out: { Build })
 	local s = sites.farm
 	table.insert(out, cottage("Farmhouse", s.x - 16, s.z - 10, 180, 14, 10, 6101, 2))
@@ -247,7 +249,9 @@ local function farm(out: { Build })
 		Parts.fence(bp, a[1], gy(a[1], a[2]), a[2], c[1], gy(c[1], c[2]), c[2], "rail")
 	end
 	bp:box(4, 0.8, 1.4, -52, gy(-52, 25) + 0.4, 25, o(Kit.planks, "detail")) -- trough
-	local wx, wy, wz = Kit.worldOf(b, -52, gy(-52, 16), 16)
+	-- R13: the sheep graze on the mown meadow south of the yard (the meadow farm model, Data/WorldModels meadow_farm,
+	-- has no pen: its hay meadow at Blender (-36, -43))
+	local wx, wy, wz = Kit.worldOf(b, -36, gy(-36, 43), 43)
 	Kit.life("sheep", wx, wy, wz, 8)
 	Kit.life("butterflies", s.x + 30, b.at.y + 2, s.z + 10, 20)
 	table.insert(out, b)

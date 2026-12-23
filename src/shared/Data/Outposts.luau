@@ -1,6 +1,6 @@
 --!strict
--- Open world S2 (docs/zespol/swiat/PLAN.md §2 "Szybka podróż", owner 2026-12-15): one outpost per region with a wagon
--- (stable) and its wagoner. The city stable is open from the start; every other outpost opens for a character when its
+-- Open world S2 (docs/zespol/swiat/PLAN.md §2 "Szybka podróż", owner 2026-12-15): the outposts and villages with a wagon
+-- (stable) and its wagoner, one or more per map (every outpost or village has a wagon, owner 2026-12-22). The city stable is open from the start; every other outpost opens for a character when its
 -- wagoner's quest "Oczyść szlak wozu" (Data/Quests/Wagon: kill monsters on the road from the previous outpost) is handed
 -- in. Reaching the outpost alone opens nothing. Then a wagon takes the character between open outposts for a little
 -- gold by world distance (Logic/Wagon.price, PRICE below), behind a short fade (FADE_SECONDS), through TravelService.
@@ -8,7 +8,8 @@
 -- The one world (owner 2026-12-17): the wagons are built, the wagoners stand in the world (Data/Npcs `list`), their
 -- quests are offered (Data/Quests `npcList`) and the stablemaster has the wagon button.
 --
--- Every point is map-relative (x, z) on its own map (Data/Maps offsets place the maps; the S2 layout moved them).
+-- Every point is map-relative (x, z) on its own map (Data/Maps offsets place the maps; the S2 layout moved them); an
+-- outpost in a land of the map (Data/Lands: the Mill Village) has them outside the map's square.
 -- Spots: inside an existing avoid circle of Data/Areas (a respawn point by the region's west entry, where the walked way
 -- or the old portal canyon lands), so no monster group or gathering node moves; flat, dry ground (tests/outposts.spec).
 --   spot   where the wagoner stands (the city: the stablemaster's own place, Data/Town npcExtra) and its facing (yaw,
@@ -72,6 +73,36 @@ local LIST: { Outpost } = {
 		from = "city_stable",
 	},
 	{
+		-- Meadows: the Fisher's Haven on Toad Pond (Data/WorldModels fisher_haven): the wagon beside the end of the
+		-- haven's road (-546, 364), before the model's roofed stop, its horses up the road; the wagoner between the
+		-- wagon's back and the road (in the avoid circle of the haven, -506, 421 r 64)
+		id = "fisher_haven",
+		map = "meadows",
+		nameKey = "outpost.fisher_haven.name",
+		npc = "wagoner_radko",
+		spot = { x = -542.4, z = 368.9, facing = 60 },
+		wagon = { x = -534.4, z = 367.8, rot = 330.1 },
+		land = { x = -547, z = 374 },
+		quest = "wagon_haven",
+		from = "meadows_post",
+	},
+	{
+		-- Meadows: the Mill Village in the land south of the city (Data/Lands millvale, so the point is map-relative but
+		-- outside the Meadows' square; land-relative = this + (1808, -1400), world = this + (1608, 0)). At the village's
+		-- west edge, on the level grass south of the woodcutter's road, ~95 studs from the well and ~150 from the river:
+		-- the wagon along the road, its horses towards the village and the Mill Road; the wagoner by its back, facing the
+		-- road; Logic/LandGen keeps the spot clear of trees
+		id = "mill_village",
+		map = "meadows",
+		nameKey = "outpost.mill_village.name",
+		npc = "wagoner_lubawa",
+		spot = { x = -2127.6, z = 1151.1, facing = 20 },
+		wagon = { x = -2119, z = 1154.3, rot = 290 },
+		land = { x = -2134.2, z = 1153.5 },
+		quest = "wagon_mill",
+		from = "city_stable",
+	},
+	{
 		-- Duskwood: the forest settlement on the main road behind the Dusk Gate (respawn point -700, 52 r 40)
 		id = "duskwood_settlement",
 		map = "duskwood",
@@ -125,6 +156,8 @@ local LIST: { Outpost } = {
 
 local WAGONERS: { Wagoner } = {
 	{ id = "wagoner_jarek", outpost = "meadows_post", colors = { body = "#6B5A3A", accent = "#2E4A2E" }, icon = "Ω" },
+	{ id = "wagoner_radko", outpost = "fisher_haven", colors = { body = "#4F5E4A", accent = "#C9A574" }, icon = "Ω" },
+	{ id = "wagoner_lubawa", outpost = "mill_village", colors = { body = "#B8A888", accent = "#7A3B2E" }, icon = "Ω" },
 	{
 		id = "wagoner_mirko",
 		outpost = "duskwood_settlement",

@@ -1,0 +1,66 @@
+{
+ "id": "postac-R11",
+ "tytul": "Garderoba od nowa: runda 11, stare stroje na nowym ciele",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Pierwsze z 12 starych strojów, które zostają. Pomysł i kolory są te same, reszta zrobiona od nowa na smukłe ciało. Na obrazku „obok” stoi stary strój dla porównania.",
+ "karty": [
+  {
+   "id": "postac.pan_choragwi",
+   "dzial": "Postacie i stroje",
+   "tytul": "Pan Chorągwi (Wojownik)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Rycerz w starym, porysowanym złocie z granatową chorągwią rodu za prawym barkiem. Tabard z szewronem i gwiazdą, krótka peleryna, róg sygnałowy i rozkaz z pieczęcią.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,2). Do szlifu przy wgrywaniu: ciemniejszy granat i chorągiew trochę dalej od głowy.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 600 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R11/pan_choragwi/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R11/pan_choragwi/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R11/pan_choragwi/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R11/pan_choragwi/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R11/pan_choragwi/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R11/pan_choragwi/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.pogromca",
+   "dzial": "Postacie i stroje",
+   "tytul": "Pogromca (Kapłan)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Łowca potworów: szeroki czarny kapelusz z klamrą, czerwona pelerynka ze słońcem na plecach i długi czarny płaszcz. Przy pasie księga, trzy fiolki i trzy kołki.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,0). Do szlifu przy wgrywaniu: ciemniejsza czerwień, bardziej matowy filc i miejsce na kostur, który dziś zahacza o rondo.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 600 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R11/pogromca/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R11/pogromca/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R11/pogromca/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R11/pogromca/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R11/pogromca/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R11/pogromca/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.straz_switu",
+   "dzial": "Postacie i stroje",
+   "tytul": "Straż Świtu (Kapłan)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Kapłan w zbroi z dwoma skrzydełkami z orlich piór na barkach. Kilka piór jest złamanych i związanych rzemykiem. Biała tunika z ochrowym pasem, lampka oliwna i sznur modlitewny.",
+   "zmiana": "Zrobiona od nowa, 3 wersje (krytyk 4,0). Skrzydła są większe i jaśniejsze, żeby było je widać z kamery gracza.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 600 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R11/straz_switu/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R11/straz_switu/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R11/straz_switu/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R11/straz_switu/v3_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R11/straz_switu/v3_obok.png",
+    "/mnt/project-files/zespol/postac/R11/straz_switu/v3_wlosy_bron.png"
+   ]
+  }
+ ]
+}

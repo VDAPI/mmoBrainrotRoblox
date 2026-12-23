@@ -187,3 +187,289 @@ fosa ruin) robią się tylko z plikiem. Droga do ruin idzie przez most i bramę 
 rozstaju (główna i do wioski) spotykają się przy totemie. Grupy (impy ognia) stoją na rynku ruin.
 Kapliczka (cel zadania), Jorund i strażnik stoją w modelu rozstaju: bez pliku na gołym terenie
 (trzeba wgrać ten plik razem z resztą).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-22, R13: Stare Wyrobisko, Urwisko z Jaskinią, Farma na Łąkach, Postój Kupców)
+
+Import 3D w Studio (wszystkie naraz; każdy poniżej 30 tys. trójkątów, siatki połączone po
+materiale, każda poniżej limitu jednej siatki, bez dzielenia):
+  world_old_quarry_01.glb       Stare Wyrobisko v02 (Szepczące Łąki, Wykopaliska): podkowa
+                                czterech tarasów z ciętego kamienia i dzikie urwisko z nawisami,
+                                ostroga, strumyk z kaskadą, sztolnia z wózkami i torem, trzy
+                                rusztowania, rampa, 7 drabin, chata robotnika, latarnie;
+                                29 700 trójkątów, 45 siatek
+  world_cave_cliff_01.glb       Urwisko z Jaskinią (Mroczna Puszcza, Wilcza Nora): łupkowe urwisko
+                                łukiem wokół dziedzińca, ogromny wylot jaskini (bez czarnej
+                                zasłony: korytarz jaskini idzie dalej w teren), trzy drzewa na
+                                koronie, korzenie, mech, grzyby i kryształy, resztki palisady,
+                                strumień; 25 152 trójkąty, 39 siatek
+  world_meadow_farm_01.glb      Farma na Łąkach (Szepczące Łąki, farma Bartosza): dom, stodoła,
+                                spichlerz, kurnik i chlew, podwórze ze studnią, ogród z płotem,
+                                pola pszenicy i skoszona łąka, sad z pasieką, kąt szkód, dym
+                                z komina; 25 966 trójkątów, 72 siatki
+  world_merchant_waystation_01.glb  Postój Kupców (Szepczące Łąki, Kupiecki Trakt): karczma
+                                z piętrem, drewutnia, dwa wozy kupców, kramy, koniowiąz z końmi,
+                                zagroda, ognisko, ławy i stoły, kamień milowy, drogowskaz,
+                                latarnie, dym z komina; 26 464 trójkąty, 74 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
+modele stoją od razu. Bez plików zostają zastępcze: rusztowania, tory, kupki rudy, latarnie
+koboldów, kołowrót i pierwsza zabita sztolnia w wyrobisku; dąb z korzeniami nad Wilczą Norą;
+dom, stodoła i podwórze farmy (z zagrodą owiec i ogródkiem). Teren jest zmieniony z plikiem i bez:
+wyrobisko to jedno dno na -12.5 pod całym modelem, wokół krawędź tak wysoka jak krawędź modelu
+(z tyłu pagór do +36, wylot na zachód łagodnym stokiem), rampa z drogi bandytów schodzi na dno
+przed wylotem, dwie stare rampy wokół tarasów zniknęły; dziedziniec przed Wilczą Norą jest płaski,
+a skała krawędzi mapy obchodzi łuk urwiska od tyłu; farma i postój stoją na płaskim. Drabiny
+i słupy rusztowań w wyrobisku mają niewidoczne TrussPart (da się po nich wspinać). Dwie pozostałe
+zabite sztolnie (zadanie z koboldami) stoją pod najniższym licem modelu, pierwsza przy sztolni
+modelu; płot do naprawy (zadanie Bartosza) to narożniki ogrodu modelu, na zachód od podwórza; owce
+pasą się na skoszonej łące. Punkt odrodzenia przy trakcie jest na placu postoju, przy ognisku.
+Grupy: koboldy na dnie wyrobiska, wilkołaki na dziedzińcu Wilczej Nory. Wejście do Nory działa
+jak dotąd (korytarz jaskini zaczyna się w wylocie modelu).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Dębowy Las)
+
+Import 3D w Studio:
+  world_old_oakwood_01.glb
+      Dębowy Las (Szepczące Łąki, Stary Las): Dziadek Dąb z łukiem w pniu i hubami jak schody, siedem omszałych
+      skałek do obejścia górą, kąpielisko i nora dzików, zapomniany sąg drwala
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostaje dawne kąpielisko dzików (BoarWallow).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Dolina Lodowych Wilków)
+
+Import 3D w Studio (jeden plik, siatki połączone po materiale, bez dzielenia):
+  world_ice_wolf_valley_01.glb  Dolina Lodowych Wilków (Lodowe Szczyty, 70-75): wyjący wilk z lodu wysoki na 61
+                                studów, pęknięty lodowiec z rozpadliną i lodowym mostem, śnieżna rampa,
+                                trzy jamy pod płytami łupku, czatownia pantery, zgubiona skrytka trapera,
+                                stare drogowskazy; 20 302 trójkąty, 31 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar. Zapisać miejsce. Bez pliku zostaje samo
+zbocze (jamy i kości wilków stoją obok); z plikiem serwer wycina w nim półkę. Skała Wycia zostaje.
+Grupa wilków stoi na placu.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Gawra Czarnych Niedźwiedzi)
+
+Import 3D w Studio:
+  world_bear_hollow_01.glb      Gawra Czarnych Niedźwiedzi (Mroczna Puszcza, Niedźwiedzi Jar): parów z powalonym
+                                olbrzymem w poprzek, bryła korzeni z główną gawrą, trzy gawry pod żywymi
+                                olbrzymami, półki i rampy z ziemi, ambona z drabiną, grzyby; 29 597 trójkątów,
+                                47 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostają trzy małe legowiska z generatora.
+Teren zmienia się z plikiem i bez: ślepy koniec wąwozu ma równe dno (-7.8). Niedźwiedzie stoją na placu przed gawrą.
+Drabina ambony ma niewidoczny TrussPart (da się po niej wejść).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Gniazda Skorpionów)
+
+Import 3D w Studio:
+  world_scorpion_nests_01.glb   Gniazda Skorpionów (Spalone Pustkowia, Wydmy Skorpionów): niecka w kręgu skalnych
+                                płetw z norami, olbrzymi zrzucony pancerz skorpiona, świecące jaja, zasypany wóz
+                                karawany, kamień ostrzegawczy; 25 134 trójkąty, 47 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje płaska dolina na końcu drogi.
+Teren zmienia się z plikiem i bez: dolina wydm na poziomie 10, odnoga drogi (420, 360) - (404, 422). Dwa stada
+skorpionów stoją na placu.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Jaskinie Yeti)
+
+Import 3D w Studio (jeden plik, siatki połączone po materiale, bez dzielenia):
+  world_yeti_caves_01.glb       Jaskinie Yeti (Lodowe Szczyty, Zbocza Yeti): łupkowe urwisko z koroną
+                                rogów, lodowa grota i dwie wysokie jaskinie, śnieżna rampa na oba
+                                tarasy, śnieżki i głazy, zamarznięty wodospad, rozbity obóz wyprawy
+                                przy lodowej bramie; 22 549 trójkątów, 36 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar. Zapisać miejsce. Bez pliku stoi wygenerowane
+Legowisko Yeti (w nowym miejscu, w środku niecki); z plikiem znika. Od drogi do Lodowej Groty odchodzi
+krótka ścieżka do lodowej bramy (z plikiem i bez). Grupa yeti stoi na placu przed grotą.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Klify Nietoperzy)
+
+Import 3D w Studio:
+  world_bat_cliffs_01.glb       Klify Nietoperzy (Mroczna Puszcza, Krwawe Urwiska): pierścień rdzawych
+                                i łupkowych iglic wokół niecki, łuk bramy, okno skalne, gniazda
+                                w ścianach, półka na punkt widokowy, latarnie; 29 032 trójkąty, 35 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje płaski, pusty plac na płaskowyżu.
+Teren zmienia się z plikiem i bez: plac na poziomie 21, źródło Czarnego Strumienia dalej na północ, odnoga drogi od
+traktu do bramy. Grupa nietoperzy stoi w niecce.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Kryjówka Przemytników)
+
+Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_smuggler_den_01.glb   Kryjówka Przemytników v02 (tunel Szepczące Łąki -> Mroczna Puszcza): dwumasztowy
+                              statek w lagunie, nabrzeże, dźwig z siecią, trzy poziomy galerii, cztery mosty
+                              linowe, kajuta herszta, towary, wodospad; 29 638 trójkątów, 45 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoją w hali skrzynie, hamaki, pomost
+i łódka z gry; większa hala i laguna są z plikiem i bez.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Kryształowe Serce Jeziora)
+
+Import 3D w Studio (jeden plik, siatki połączone po materiale, bez dzielenia):
+  world_crystal_heart_01.glb    Kryształowe Serce Jeziora (Lodowe Szczyty, Zamarznięte Jezioro): olbrzymie
+                                kryształy przebijające lód (do 76 studów), blade serce w lodowych
+                                szponach, jaskinia na wylot, pętla po krach z dziobem widokowym,
+                                wmarznięty kuter, nienarodzone żywiołaki, okna w lodzie z rybami;
+                                15 001 trójkątów, 38 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar. Zapisać miejsce. Bez pliku stoi wygenerowany ogród
+kryształów (w nowym miejscu, 12 studów od starego); z plikiem znika. Zadanie "Serce pod lodem"
+i zejście z brzegu są w tym samym miejscu z plikiem i bez.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Leże Bazyliszka)
+
+Import 3D w Studio:
+  world_basilisk_lair_01.glb    Leże Bazyliszka (Spalone Pustkowia, Szlak Popiołu): podkowa bazaltowych kolumn,
+                                skalna głowa węża z otwartą paszczą, spirala na punkt widokowy, tarasy, gniazdo
+                                z jajami, skamieniali podróżni i zwierzęta, kominy siarkowe; 26 193 trójkąty,
+                                39 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje stara jama z generatora (skałki,
+wylinka, trzy skamieniałe woły) na wyrównanym gruncie. Teren zmienia się z plikiem i bez: plac na poziomie 1.4, droga od
+starej drogi królewskiej. Cel zadania z lustrem stoi przed paszczą węża. Bazyliszki stoją na placu.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Niedźwiedzi Jar)
+
+Import 3D w Studio:
+  world_bear_ravine_01.glb
+      Niedźwiedzi Jar (Szepczące Łąki): klify podkową wokół misy jaru, wodospad, gawra niedźwiedzi,
+      mszysty łuk nad wejściem do Jaskini Mchów, dąb z miodem, pnie z pazurami
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostaje dawny wodospad z generatora.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Polana Królików)
+
+Import 3D w Studio:
+  world_rabbit_glade_01.glb
+      Polana Królików (Szepczące Łąki, pierwsze łowisko w grze): Króliczy Kopiec ze ścieżką na szczyt i kwitnącą
+      wiśnią, wielka nora do wejścia, splądrowany warzywnik, źródło z potokiem, zapomniany piknik
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostają dawne norki (Warren_3, Warren_5) i kosz pasterza (PastureBasket).
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Ropuszy Mokradeł)
+
+Import 3D w Studio:
+  world_toad_mire_01.glb
+      Ropuszy Mokradeł (za Żabim Oczkiem, Szepczące Łąki): staw podkową wokół wyspy ropuch, pusty pień
+      z salą Króla Ropuch, liście do skakania, kładka, wierzby, wielkie muchomory przy wejściu
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostaje pusta, równa polana za stawem z grupą ropuch.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Równiny Salamander)
+
+Import 3D w Studio:
+  world_salamander_springs_01.glb    Równiny Salamander (Spalone Pustkowia): góra trawertynowych basenów z kaskadami,
+                                     stożek gejzeru (59 studów), bazaltowy klif ze schodami, ciepłe płyty nad żarem,
+                                     nory i gniazda, łaźnia królestwa popiołu z mozaiką, kąt hien, brama z dwiema
+                                     kamiennymi salamandrami; 29 831 trójkątów, 42 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostają losowe siedliska generatora na
+wyrównanym gruncie. Teren zmienia się z plikiem i bez: równy plac i krótka odnoga od drogi miasta. Salamandry stoją na
+placu.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Stara Sztolnia)
+
+Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_old_adit_01.glb   Stara Sztolnia v02 (tunel Szepczące Łąki -> Spalone Pustkowia): koło wyciągowe
+                          o średnicy 50 w szybie z żarem, wieża windy, pochylnia i pomost, zerwany most ze
+                          składem rudy, kruszarka, chata sztygara, kryształowa ściana, zawał; 29 756
+                          trójkątów, 49 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoją w hali kołowrót, szyny i kryształy
+z gry; większa hala jest z plikiem i bez, szyb tylko z plikiem.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Wieś Młyńska)
+
+Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_mill_village_01.glb   Wieś Młyńska v01 (Dolina Młyńska na południe od stolicy): młyn wodny, sześć
+                              krzywych chat, piekarnia, plac z lipą, studnia, stoły, pomost z pralnią;
+                              29 860 trójkątów, 89 siatek (koła wies_kolo_1 i wies_kolo_2 osobno, bo się
+                              obracają: nie łączyć ich z resztą)
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoi wieś z gry wokół rozstaju.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Wilcze Legowisko)
+
+Import 3D w Studio:
+  world_wolf_den_01.glb
+      Wilcze Legowisko (Wilcze Wzgórza, Szepczące Łąki): turnia ze Skałą Wycia i rampą, trzy jamy,
+      źródło z sadzawką, samotna sosna, wydeptany plac watahy z bramą z dwóch głazów
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostaje dawna nora 3 z generatora na spłaszczonym pagórku.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Wiszący Most)
+
+Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_hanging_bridge_01.glb   Wiszący Most v01 (skrót Mroczna Puszcza -> Spalone Pustkowia): most
+                                z pni i lin nad przepaścią, dwie wieże-strażnicy, dwie iglice bazaltu,
+                                skalna iglica z placem i ogniem strażniczym, chata myta, dzwony,
+                                zerwany stary most, rozbity wóz; 29 816 trójkątów, 38 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoi most z desek i lin z gry, w tym
+samym miejscu i tej samej szerokości; szerszy kanion i ściany przy krawędziach są z plikiem i bez.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Zgniły Gaj)
+
+Import 3D w Studio:
+  world_rotting_grove_01.glb    Zgniły Gaj (Mroczna Puszcza, Serce Lasu): krąg ośmiu martwych olbrzymów, rozłupany
+                                pniak ze stawem świecącej żywicy, huby jak stopnie, łuki korzeni, nory ghuli, urny
+                                i płyty ze znakami; 29 826 trójkątów, 41 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje płaska polana na końcu ścieżki.
+Teren zmienia się z plikiem i bez: plac na poziomie 7.8, wąska ścieżka od Prastarego Drzewa. Zgniłe enty stoją na
+placu przed stawem.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-23, po ocenie właściciela 100: Krucze Pole v02)
+
+Import 3D w Studio, OBA pliki (jeden model w dwóch częściach, stają w tym samym miejscu):
+  world_crow_field_01.glb         Krucze Pole (Szepczące Łąki, 8-12): ziemia trzynastu pól, ścieżki i rowy, martwy dąb
+                                  na skale z rampą i gniazdami, przechylona baszta, zawalona stodoła, strachy na
+                                  wróble, stogi, martwe drzewa, wóz, płoty; 27 619 trójkątów, 68 siatek
+  world_crow_field_grain_01.glb   rośliny tych pól: zboże, ściernisko, chwasty, suche trawy (bez kolizji);
+                                  17 216 trójkątów, 11 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar (nowa wersja z repozytorium: sama włącza roślinom widoczność z obu
+stron) i zapis miejsca. Bez plików stoją dwa dawne pola z generatora. W modelu nie ma ozdobnych wron.
+
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Twierdza Lodowych Olbrzymów)
+
+Import 3D w Studio (dwa pliki jednej twierdzy, oba naraz; siatki połączone po materiale, bez dzielenia):
+  world_giants_hold_01.glb        Twierdza Lodowych Olbrzymów (Lodowe Szczyty, Przełęcz Olbrzymów): mury z basztami,
+                                  brama z półotwartymi wrotami, dziedziniec, kuźnia, zagroda, schody i rampy;
+                                  31 578 trójkątów, 23 siatki (największa 8 246)
+  world_giants_hold_keep_01.glb   ta sama twierdza: górny dwór, donżon z salą tronową, góra za nim;
+                                  18 353 trójkąty, 24 siatki (największa 3 160)
+
+Potem tools/studio/sort_imports.luau w Command Bar: przeniesie oba (po znacznikach <nazwa>__ref) do
+ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Wgrać trzeba oba: jeden bez drugiego to pół twierdzy.
+Bez plików stoją dawne trony i ognisko z gry, na nowym miejscu. Teren (plac na poziomie 33, przedłużona
+Południowa Grań, odnoga drogi do bramy) zmienia się z plikami i bez.

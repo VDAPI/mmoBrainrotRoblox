@@ -14,7 +14,10 @@
 --                  R11 city_quay_*_01, city_garden_*_01, city_wallstairs_01, city_wallguard_01;
 --                  R12 city_gate_03, city_guardhouse_01, city_granary_01;
 --                  R13 city_tower_03, city_tower_04, city_gate_04, city_street_*_01;
---                  R14 city_scriptorium_01, city_guildbanners_01, city_oblivionshrine_01, city_stallsign_*_01)
+--                  R14 city_scriptorium_01, city_guildbanners_01, city_oblivionshrine_01, city_stallsign_*_01;
+--                  R15 city_wagonstation_01; R16 city_trainingyard_01; R17 city_wall_03, city_wall_04;
+--                  R18 city_retain_*_01/_02; R19 city_watergate_01, city_stairs_healer_01, city_ramprail_01/_02,
+--                  city_ramppost_01, city_ramppaving_01, city_rampsill_01; R20 city_grave_*_03/_04/_05)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
@@ -52,6 +55,13 @@ local ROUTES: { { prefix: string, folder: string } } = {
 
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
 local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fern_01 = true }
+
+-- World models with single blades and leaves (Data/WorldModels): their meshes drawn from both sides, by the start of the
+-- mesh's name (2026-12-23: the Crows' Field's grain and weeds; the reeds of its ditches, the coins in its nests).
+local BOTH_SIDES: { [string]: { string } } = {
+	world_crow_field_grain_01 = { "lany_" },
+	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
+}
 
 -- Layered clothing (Data/LayeredLooks): every layer's file is named lc_<look>[_<layer>].
 local function layered(name: string): boolean
@@ -369,6 +379,21 @@ for _, item in workspace:GetChildren() do
 		for _, d in item:GetDescendants() do
 			if d:IsA("MeshPart") and string.sub(d.Name, 1, 3) == "lr_" then
 				d.DoubleSided = true
+			end
+		end
+		for _, d in item:GetDescendants() do
+			-- the mesh may be a "<piece>_Node" Model's only part (Import 3D)
+			local holder = if d:IsA("MeshPart") then d.Parent else nil
+			for _, prefix in BOTH_SIDES[name] or {} do
+				if
+					d:IsA("MeshPart")
+					and (
+						string.sub(d.Name, 1, #prefix) == prefix
+						or (holder ~= nil and string.sub(holder.Name, 1, #prefix) == prefix)
+					)
+				then
+					d.DoubleSided = true
+				end
 			end
 		end
 		if target == "BodyB" then

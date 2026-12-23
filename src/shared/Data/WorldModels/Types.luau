@@ -4,6 +4,9 @@
 -- The model's own data (Data/WorldModels/Models/<name>.luau), Blender units and axes: x right, y back, z up, the
 -- front faces -Y; the origin is where the placement stands (Logic/ModelFrame turns it into the world).
 export type Light = { p: { number }, range: number, brightness: number, color: string, lamp: boolean }
+-- 2026-12-23: a turning group: the meshes named `prefix...` turn about the axis along Blender y through `p`, `speed`
+-- degrees a second (TownFxController; default the sails' own; negative turns the other way)
+export type Spin = { prefix: string, p: { number }, speed: number? }
 -- R05: a client effect at a Blender point (TownFxController: "smoke" a chimney's smoke in `color`, "fire" flames)
 export type Fx = { kind: string, p: { number }, color: string? }
 -- R05: one piece of a set (the outposts' gate, wagon, stable, board, signpost, campfire): its meshes are the template's
@@ -18,6 +21,10 @@ export type Piece = {
 	lights: { Light },
 	fx: { Fx }?,
 }
+-- 2026-12-23: the model's own ground mesh as heights (Blender z) at the grid points (x + i * step, y + j * step), row by
+-- row (`nx` points a row, false: no ground there). The terrain under the model is drawn along it (after the pads:
+-- Logic/WorldModels.reliefHeight), so a player walks the model's banks, mounds and pond beds on real ground.
+export type Relief = { x: number, y: number, step: number, nx: number, z: { number | boolean } }
 export type Geo = {
 	model: string, -- ReplicatedStorage.Assets.Kit.world.<model> (Import 3D, sorted by tools/studio/sort_imports)
 	box: { min: { number }, max: { number } }, -- the imported model's bounds (scale and pivot come from it)
@@ -28,10 +35,13 @@ export type Geo = {
 	colors: { [string]: string }, -- mesh name (without "__<Material>") -> colour
 	transparent: { [string]: number },
 	shadowless: { string }, -- mesh names that cast no shadow (the volcano's plume)
-	collide: { any }, -- { kind = "box" | "ramp" | "cyl", ... } as Data/Town/Types (Util/TownModels.collide)
+	-- { kind = "box" | "ramp" | "cyl", ... } as Data/Town/Types (Util/TownModels.collide); R13: "truss" a box that is a
+	-- climbable TrussPart (the old quarry's ladders and scaffold posts)
+	collide: { any },
 	lights: { Light }, -- lamp = true: a lantern, lit at night only (TownFxController "lamp", Util/LightBudget)
-	spin: { prefix: string, p: { number } }?, -- meshes turning about the axis along Blender y through `p` (sails)
+	spin: { Spin }?, -- meshes turning about an axis along Blender y (sails, mill wheels)
 	fx: { Fx }?,
+	relief: Relief?,
 	-- R05: a set's pieces (the template holds them all in the art's layout; each piece is placed on its own)
 	pieces: { [string]: Piece }?,
 	-- R05: the geometry of one piece (Logic/WorldModels.pieceGeo): only the meshes named `piece...` stay, the template
@@ -39,6 +49,7 @@ export type Geo = {
 	piece: string?,
 	origin: { number }?,
 	yaw: number?,
+	scale: number?, -- 2026-12-23: how many times the art's size its numbers are (Logic/WorldModels.scaledGeo; nil: 1)
 }
 
 -- How the model meets the ground (World/WorldModelWriter): the base height is the lowest terrain (a ray down, water
@@ -48,13 +59,25 @@ export type Ground = { samples: { { number } }?, water: boolean?, sink: number?,
 
 -- A terrain pad round the Blender point (x, y): the ground is set to `h` studs over the base within `rIn` and eases
 -- back into the existing ground by `rOut` (a knoll, a levelled foot, a bank under a ramp's end).
-export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, material: string }
+-- 2026-12-23 `keep`: the ground keeps the material it has (a road through a village's levelled green stays a road);
+-- `material` then only where nothing solid was found
+export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, material: string, keep: boolean? }
 
 -- R09: a hole cut into the terrain round the Blender point (x, y) (after the pads): an ellipse of the semi-axes rx, ry
 -- (or with `rect` the rectangle of those half-sizes) where the ground goes down to `depth` studs under the base,
 -- rising back to the old ground over the outer `edge` part of its radius (0..1; 0: a sheer cut), so a model's own
 -- floor below its base shows (the oasis's dried basin, the crypt's stairs down a cut in the ruins' ground).
-export type Hole = { x: number, y: number, rx: number, ry: number, depth: number, rect: boolean?, edge: number? }
+-- `bank` (a rect hole): the last studs before its +x end rise from the floor to the ground, a way out on foot.
+export type Hole = {
+	x: number,
+	y: number,
+	rx: number,
+	ry: number,
+	depth: number,
+	rect: boolean?,
+	edge: number?,
+	bank: number?,
+}
 
 -- Where it stands. Exactly one of `at` (map-relative studs on `map`, its open-world offset), `world` (world studs) or
 -- `way` (on a walked way of Data/WorldWays: at the position { segment, t } or where its pass's river crosses it; the
@@ -64,18 +87,42 @@ export type Placement = {
 	id: string,
 	model: string,
 	map: string, -- the region it belongs to (Data/Maps id)
-	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp",
+	-- 2026-12-23 "hall": the inside of a tunnel way's hall under the mountains (`tunnel`), on the hall's floor (a fixed
+	-- `ground.y`: a ray from above meets the mountain); no pads, holes or clearing: the hall's own pits are cut by
+	-- World/TunnelWriter (Data/Terrain/Tunnels Hall.shafts)
+	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp" | "hall",
+	tunnel: string?, -- role "hall": the tunnel (Data/Terrain/Tunnels id) with the hall whose `model` this is
+	-- 2026-12-23: wired before the owner's rating (docs/zespol/swiat/PRZYGOTOWANE.md): its GLB waits in
+	-- art/zespol/swiat/<model>/import, not in do_importu; counted apart in tests/worldmodels.spec
+	-- (tests/fixtures/preparedModels), so each such model can be dropped alone; the mark goes when the model is accepted (tools/swiat/wydaj_przygotowane.py)
+	prepared: boolean?,
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,
 	rot: number?,
 	faceTo: { number }?,
+	-- 2026-12-23: the whole placed model this many times the art's size (default 1): its mesh, collision, ladders, lights,
+	-- relief, and every art length of this record (samples, sink, anchor, pads, holes, clear, gate, walk, deck, fishing,
+	-- camp, the set's pieces). Everything here stays in the ART'S studs; Logic/WorldModels.active hands it out in world
+	-- studs (docs/zespol/swiat/WIEKSZE-MIEJSCA.md). Not for role "hall" (its pits are cut by World/TunnelWriter).
+	scale: number?,
+	-- 2026-12-23: collision pieces more than the art's (as Geo.collide, the art's studs), for what an enlarged model gets: a
+	-- ramp before a step over 2.2 now, a box in a hollow nobody jumps out of any more. Invisible: only where the player
+	-- does not see a gap under it.
+	fill: { any }?,
 	ground: Ground,
 	pads: { Pad },
 	-- R09: holes cut into the terrain (Hole)
 	holes: { Hole }?,
 	-- the generators keep trees, rocks and props this many studs from the origin (Logic/WorldModels.clearings)
 	clear: number?,
+	-- 2026-12-23: a place of a crooked shape (the Crows' Field): these circles { x, y, r } (Blender) instead of the one
+	-- round its origin (Logic/WorldModels.clearings)
+	clears: { { number } }?,
+	-- 2026-12-23: a place monsters roam through between its solid things: a circle { x, y, r } (Blender) round each of
+	-- them, 6 studs and more past its walls, where no group spawns and no pack walks (Data/Areas `avoid` takes them:
+	-- Logic/WorldModels.keepOff) instead of one circle over the whole place
+	keep: { { number } }?,
 	-- streamed to every player wherever they are (a backdrop seen from across the world; Roblox streaming radius 512)
 	persistent: boolean,
 	-- pass models: the half-width of the way's floor the collision keeps free (default: the way's `half`), or for a
@@ -108,6 +155,8 @@ export type Placement = {
 	-- (degrees, counter-clockwise from above) on the ground under its own footprint
 	outpost: string?,
 	pieces: { SetPiece }?,
+	-- the set stands without its gate, only its `pieces` round the placement's point (the Fisher's Haven's wagon)
+	gateless: boolean?,
 	piece: string?, -- an expanded piece's own placement (Logic/WorldModels.active)
 	-- R06 the field watch (role "watch"): the site (Data/FieldWatch id) whose tower the set is, the land (Data/Lands id)
 	-- it stands on (nil: the city's square), and for an expanded piece whether it is a wall run of the gate (`wall`):
@@ -136,7 +185,17 @@ export type Camp = {
 	plaza: { { number } },
 	gate: { number },
 	door: { number },
+	elite: CampElite?,
+	-- 2026-12-23: an open place { x, y, r, h } (Blender) on a floor of the model `h` studs over the base (the giants' upper
+	-- court): the area's second own group waits there as the first does in the plaza (Logic/SpawnerPlan). Only for a
+	-- placement on a fixed `ground.y`.
+	upper: { number }?,
 }
+
+-- 2026-12-23: the elite's own place in the camp: the free circle { x, y, r } (Blender) round it. "elite": one Elite of
+-- `kind` (default the camp's) more in the area (Logic/AreaSpawns.placeElites); "elite2": the area's Elite II hideout
+-- stands here (Data/Areas `lairs`: WorldModels.hideout gives it this circle), no monster more.
+export type CampElite = { x: number, y: number, r: number, variant: "elite" | "elite2", kind: string? }
 
 -- R05: one piece of a set's placement besides its gate: the gate frame's Blender point `at` it stands on, turned by
 -- `yaw` (degrees, counter-clockwise from above); R06 `wall`: a wall run of the gate (Placement.wall).

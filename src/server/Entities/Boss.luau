@@ -58,8 +58,9 @@ export type Services = {
 	resolve: (monster: any, ability: any, area: CFrame, opts: any?) -> (),
 	-- S134: an unbroken channel's blast on the clients (CombatService.MonsterBlow)
 	blow: (monster: any, ability: any, area: CFrame) -> (),
-	-- S134: a mark gone before its blast: its circle and glow stop on the clients (CombatService.MonsterTelegraphCancel)
-	cancelMark: (monster: any, ability: any, player: Player) -> (),
+	-- S134: a mark gone before its blast: its circle and glow stop on the clients (CombatService.MonsterTelegraphCancel);
+	-- without a player: a channel that ended early (broken, faded), its cast bar breaks
+	cancelMark: (monster: any, ability: any, player: Player?) -> (),
 	-- S159: a dodgeable hazard pattern (CombatService.MonsterHazard -> HazardService.Cast); nil = no hazards (the
 	-- attack falls back to its area)
 	hazard: ((monster: any, patternId: string, opts: any) -> number?)?,
@@ -206,6 +207,9 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 	local monster = services.spawnCustom(kindFor(def, partyHp), "boss", def.level, centre)
 	monster.isBoss = true
 	monster.leashRange = 400
+	if not def.world then
+		monster.arenaFighters = services.fighters -- bossy.walka: no walk home at full HP while somebody still fights
+	end
 	local self = setmetatable({
 		def = def,
 		monster = monster,
@@ -279,7 +283,8 @@ end
 local function applySpeed(self: Boss)
 	local haste = (self.def.haste or {})[self.phase] or 1
 	self.monster.stats.attackInterval = self.baseInterval / haste
-	self.monster:RefreshSpeed(haste)
+	self.monster.haste = haste
+	self.monster:RefreshSpeed(self.monster.speedFactor) -- a slow on it stays
 	self.monster.stats.attack = self.baseAttack
 		* (if self.enraged then self.def.enrageDamage else 1)
 		* (self.fewDamage or 1)
@@ -487,41 +492,21 @@ local function tuningOf(self: Boss): any
 	return (BossTuning.patterns :: any)[self.def.id]
 end
 
-local function targetsFor(self: Boss, attack: Bosses.Attack): { Vector3? }
-	local fighters = self.services.fighters()
-	if #fighters == 0 then
-		return {}
-	end
-	if attack.target == "self" then
-		return { nil }
-	elseif attack.target == "threat" then
-		local target = self.monster.target
-		return { if target then self.services.position(target) else nil }
-	elseif attack.target == "all" then
-		local list = {}
-		for _, player in fighters do
-			table.insert(list, self.services.position(player))
-		end
-		return list
-	elseif attack.target == "nearest" then
-		local root = self.monster.root :: BasePart
-		local best, bestDistance = nil, math.huge
-		for _, player in fighters do
+-- The ground points of an attack's areas (Logic/BossMechanics.aimPoints): a `self` attack always has one, the boss's
+-- own spot (bossy.walka: it returned { nil }, which a loop skips, so no ring, whirlwind or stomp ever landed).
+local function targetsFor(self: Boss, attack: Bosses.Attack): { Vector3 }
+	local positions: { Vector3 } = {}
+	if attack.target ~= "self" then
+		for _, player in targetPlayersFor(self, attack.target, attack.count) do
 			local p = self.services.position(player)
-			if p and (p - root.Position).Magnitude < bestDistance then
-				best, bestDistance = p, (p - root.Position).Magnitude
+			if p then
+				table.insert(positions, p)
 			end
 		end
-		return { best }
+	elseif #self.services.fighters() == 0 then
+		return {}
 	end
-	-- random (without repeats)
-	local pool = table.clone(fighters)
-	local list = {}
-	for _ = 1, math.min(attack.count or 1, #pool) do
-		local player = table.remove(pool, self.random:NextInteger(1, #pool)) :: Player
-		table.insert(list, self.services.position(player))
-	end
-	return list
+	return BossMechanics.aimPoints(attack.target, groundOf(self), positions)
 end
 
 -- S134 mark: a random fighter carries a circle for `mark.seconds` (the telegraph follows the character, `f` in the
@@ -599,13 +584,22 @@ local function cancelMark(self: Boss, mark: Mark)
 	self.services.cancelMark(self.monster, mark.ability, mark.player)
 end
 
+-- bossy.walka: the channel ends before its time (broken, faded): the clients' cast bar over the boss breaks with it.
+local function endChannel(self: Boss)
+	local channel = self.channel
+	if channel then
+		self.channel = nil
+		self.services.cancelMark(self.monster, channel.ability, nil)
+	end
+end
+
 -- S134: drops every mark in flight and the channel (the boss died, won or removed: no blast, no spell).
 function Boss.ClearMechanics(self: Boss)
 	for _, mark in self.marks do
 		cancelMark(self, mark)
 	end
 	self.marks = {}
-	self.channel = nil
+	endChannel(self)
 	-- lochy-R01: the lingering ground and the falter go with them
 	for _, linger in self.lingers do
 		dropLinger(linger)
@@ -664,9 +658,9 @@ local function stepMechanics(self: Boss, now: number)
 		local spec = channel.attack.channel :: Bosses.ChannelSpec
 		if #self.shielded > 0 then
 			-- a shield wave began in the spell: it fizzles
-			self.channel = nil
+			endChannel(self)
 		elseif BossMechanics.channelBroken(channel.startHp, monster.hp, self.channelHp, spec.breakPct) then
-			self.channel = nil
+			endChannel(self)
 			self.broken += 1
 			-- lochy-R01 (ChannelSpec.finale): broken in the finale's phase = a longer stagger with more damage taken
 			local finale = spec.finale
@@ -698,6 +692,15 @@ local function stepMechanics(self: Boss, now: number)
 	if self.staggerUntil > 0 and now >= self.staggerUntil then
 		self.staggerUntil = 0
 		monster.model:SetAttribute("Staggered", nil)
+	end
+	-- bossy.walka: a player's stun ends in a chase (Entities/Monster): a boss that channels, staggers or stands in the
+	-- Chains goes on standing until its own time is up
+	local standsUntil = if self.channel then self.channel.endsAt else self.staggerUntil
+	if monster.state == "chase" and now < standsUntil then
+		monster.state = "cast"
+		monster.castArea = nil
+		monster.castEnd = standsUntil
+		monster.humanoid:MoveTo(monster.root.Position)
 	end
 	if self.falterUntil > 0 and now >= self.falterUntil then
 		self.falterUntil = 0
@@ -742,7 +745,8 @@ local function startLinger(self: Boss, attack: Bosses.Attack, area: CFrame)
 		return
 	end
 	local radius = attack.radius
-	local at = area.Position + Vector3.new(0, 0.12, 0)
+	-- bossy.walka: tops at 0.13 / 0.17: over a hall's floor pattern (0.1), under the filled telegraphs (0.26 and up)
+	local at = area.Position + Vector3.new(0, 0.03, 0)
 	local parts: { Instance } = {
 		disc(radius, at, LINGER_RIM, 0.35),
 		disc(
@@ -918,7 +922,8 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 				startLinger(self, attack, area) -- lochy-R01
 			end
 		end
-		if attack.leap and areas[1] then
+		-- bossy.walka: a shield raised in the leap keeps him at the centre (holdStill puts him there only once)
+		if attack.leap and areas[1] and #self.shielded == 0 then
 			local root = monster.root :: BasePart
 			local humanoid = monster.humanoid :: Humanoid
 			monster.model:PivotTo(
@@ -1305,9 +1310,11 @@ function Boss.FeatStats(self: Boss): BossFeats.Stats
 	}
 end
 
--- Hits every fighter standing in `area` with a telegraph-less attack (scripted hazards).
-function Boss.Hazard(self: Boss, ability: any, area: CFrame)
-	self.services.resolve(self.monster, ability, area)
+-- A scripted hazard (the lava, the storm) hits exactly `player`: the script has already decided who stands in it. It is no
+-- area (bossy.walka): two fighters side by side took each other's blow too, and a runner over 16.7 studs/s was spared by
+-- the ping grace of the telegraphs (Combat.areaGrace).
+function Boss.Hazard(self: Boss, ability: any, player: Player, area: CFrame)
+	self.services.resolve(self.monster, ability, area, { all = true, fighters = { player } })
 end
 
 -- Removes the boss and every summon (reset or cleanup after the kill).

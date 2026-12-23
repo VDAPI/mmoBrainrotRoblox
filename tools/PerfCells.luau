@@ -15,6 +15,8 @@ local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local WorldGen = require("../src/shared/Logic/WorldGen")
 local ArenaPit = require("../src/shared/Data/ArenaPit")
 local GraphicsLevel = require("../src/shared/Logic/GraphicsLevel")
+local ModelFrame = require("../src/shared/Logic/ModelFrame")
+local TownModels = require("../src/shared/Logic/TownModels")
 
 local PerfCells = {}
 
@@ -340,15 +342,72 @@ function PerfCells.clientParts(report: Report, quality: string, decor: string): 
 	return math.floor(best + 0.5)
 end
 
+-- 2026-12-22 (R15 audit): the city as the players get it, every Blender model imported: the generator's buildings,
+-- props and bridges the models replace left out (Util/TownModels.skip) and the lights of the models and the Blender
+-- bridges in (Util/TownModels lights(): "Light" holders, Fx by Logic/TownModels.lightTag, the bridges' all lamps),
+-- one Build of lights per model (`at` the map origin, the light points in map studs). Their meshes are kit models.
+local function cityBuilds(): { any }
+	local replaced: { [string]: boolean } = {}
+	local props: { [string]: boolean } = {}
+	local bridges: { [string]: boolean } = {}
+	local extra: { any } = {}
+	local function lightsBuild(name: string, lights: { any })
+		table.insert(extra, {
+			name = name,
+			tag = "model",
+			at = { x = 0, y = 0, z = 0, rot = 0 },
+			bp = { pieces = {}, lights = lights, kits = {} },
+		})
+	end
+	for _, model in Town.models do
+		replaced[model.id] = true
+		for _, tag in (model.props or {}) :: { string } do
+			props[tag] = true
+		end
+		local lights = {}
+		for _, l in model.geo.lights do
+			local x, z = ModelFrame.point(model, l.p[1], l.p[2])
+			local tag = if l.kind == "spot" then "light" else TownModels.lightTag(l.color)
+			table.insert(lights, { p = { x, model.y + l.p[3], z }, range = l.range, tag = tag })
+		end
+		lightsBuild(`TownModel_{model.id}`, lights)
+	end
+	for _, bridge in Town.city.bridges do
+		local data = Town.bridgeModels[bridge.id]
+		if data then
+			bridges[`Bridge_{bridge.id}`] = true
+			local place = ModelFrame.bridge(bridge)
+			local lights = {}
+			for _, l in data.lights do
+				local x, z = ModelFrame.point(place, l.p[1], l.p[2])
+				table.insert(lights, { p = { x, place.y + l.p[3], z }, range = l.range, tag = "lamp" })
+			end
+			lightsBuild(`TownBridge_{bridge.id}`, lights)
+		end
+	end
+	local out = {}
+	for _, build in TownGen.all(Town.city, TownTerrain.heightAt) :: { any } do
+		if
+			not (build.tag == "special" and replaced[build.name])
+			and not (build.tag and props[build.tag])
+			and not (build.tag == "bridge" and bridges[build.name])
+		then
+			table.insert(out, build)
+		end
+	end
+	for _, build in extra do
+		table.insert(out, build)
+	end
+	return out
+end
+
 -- Builds of every generated map: the city, each Logic/WorldGen map (regions, caves, boss chambers) and the arena
 -- server's layouts ("arena_pit:<mode>").
 function PerfCells.maps(): { { id: string, builds: () -> { any } } }
 	local list: { { id: string, builds: () -> { any } } } = {}
 	table.insert(list, {
 		id = "city",
-		builds = function()
-			return TownGen.all(Town.city, TownTerrain.heightAt) :: any
-		end,
+		builds = cityBuilds,
 	})
 	for _, mapId in WorldGen.maps() do
 		local gen = WorldGen.get(mapId)

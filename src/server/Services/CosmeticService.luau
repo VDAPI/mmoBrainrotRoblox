@@ -22,6 +22,8 @@
 -- when a catalog id or the mode changed (model attribute VaelthornLookKey). SetCharacterLook: the free change, then gold
 -- at the barber. Class outfits of a quest (GrantQuestOutfits) and of a boss win (GrantBossWin), given back on entering
 -- the world when the save proves them. The mannequin of the client previews (ReplicatedStorage.VaelthornMannequin).
+-- 2026-12-22: the worn light (slot equipped.light, next to the aura; Data/CosmeticLights): owned, equipped and drawn the
+-- way the aura is.
 -- Catalog clothing 2026-11-01: the dev try-on (/trylook, Logic/TryLook) keeps a trial per player for the session,
 -- worn over the look through every respawn until it is cleared.
 
@@ -398,6 +400,20 @@ local function onModel(player: Player, model: Model, described: boolean?)
 	end
 end
 
+-- Why the dye `id` cannot be bought or put on now: the look worn by the active character does not take dyes
+-- (Util/BodyB.takesDye; the player would pay for nothing). Nil for any other cosmetic. Asked by every purchase of a dye
+-- (shop, wandering merchant, Huntmaster) and by the slot.
+function CosmeticService.DyeRefusal(player: Player, id: string?): string?
+	local def = if id then Cosmetics.get(id) else nil
+	local data = account(player)
+	local char = PlayerStateService.GetCharacter(player)
+	if not def or def.kind ~= "dye" or not data or not char then
+		return nil
+	end
+	local look = CharacterLook.bodyBOf(CharacterLook.outfitOf(data, char.class), char.class)
+	return if BodyB.takesDye(look) then nil else "wardrobe.error.noDye"
+end
+
 -- owner 2026-12-13: a mount look goes on the mount it fits (account.cosmetics.mountSkins[def.mount]); taking one off
 -- names the mount (`mount`).
 local function equip(player: Player, kind: string, id: string?, mount: string?): (boolean, string?)
@@ -413,6 +429,10 @@ local function equip(player: Player, kind: string, id: string?, mount: string?):
 	local ok, err = Premium.canEquip(kind, id, owned, if char then char.class else nil)
 	if not ok then
 		return false, err
+	end
+	local refusal = CosmeticService.DyeRefusal(player, id)
+	if refusal then
+		return false, refusal
 	end
 	if kind == "outfit" and char then
 		PlayerStateService.Set(player, { "account", "cosmetics", "classOutfits", char.class }, id)

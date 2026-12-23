@@ -644,12 +644,15 @@
 - **Pet ze szkieletem (Blender)** (2026-12-11): specyfikacja `tools/pets/spec_<id>.py` (kształty SDF, kości, malowanie;
   czworonóg dziedziczy `quad.py`), budowa `cd /tmp && python <repo>/tools/pets/build.py <id...>` (bpy 5.3.1 jako moduł,
   Python 3.13; wyjście `/tmp/pets_out/build`: `pet_<id>.glb`, tekstury, `pet_<id>.json`, podgląd). GLB do `art/pets/`,
-  zrzut do `tools/anim/rigs/`. Ruch: wpis w `Data/PetRigs` (`kind` quad / owl / dragon / frog / wisp; `lids` = kierunek
+  zrzut do `tools/anim/rigs/`. Ruch: wpis w `Data/PetRigs` (`kind` quad / owl / dragon / frog / wisp; `scale` = ile razy
+  większy od modelu stoi w grze, długości wpisu zostają w skali modelu; `room` = odstęp zwierzaka modelowanego od razu w
+  wielkości z gry, ile razy jest dłuższy od małego; `lids` = kierunek
   kości `LidL` / `LidR` ze zrzutu; `ground` = łańcuchy nad ziemią z końcówką ostatniej kości ze zrzutu; czworonóg:
   `sitPose`, ogon i podwinięcie łap dopasowane do zrzutu), id kosmetyku → model w `Data/PetModels.MODEL`. QA:
   `lune run tools/pets/qa_motion.luau <model> <scenariusz> <czasy> > f.json`, potem `python tools/pets/qa_render.py
   <glb> f.json out.png` (podłoga łapie tylko cień: co jest pod ziemią, znika z obrazka, liczby sprawdza
-  `petrigs.spec`). Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
+  `petrigs.spec`, kadr podglądu `petframe.spec`). Podgląd w oknie: `Components/PetPreview`, we własnym viewporcie
+  `Anim/PetActor`. Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
   na wiki: `python tools/pets/wiki_render.py wiki/public/img/mobs art/pets/pet_<id>.glb` i wpis `{ "fixed": true }`
   w `tools/wiki-renders/overrides.json` (wtedy `npm run renders` go nie nadpisuje), potem `npm run renders` (manifest).
 
@@ -733,3 +736,33 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   w `pl.luau` i `en.luau`), `major = true`, gdy nazwa ma być widać przy każdym przybliżeniu i budynek ma się rysować na
   minimapie. Pozycja, drzwi do „Idź do” i ludzie w środku (NPC z `at`) przychodzą z planu miasta (`Logic/CityLandmarks`);
   mapa M, minimapa, karta i wyszukiwarka biorą je same. `tests/citylandmarks.spec` sprawdza, że budynek jest w planie.
+
+## Światło przy postaci (kosmetyk `light`, 2026-12-22)
+1. Wpis w `Data/CosmeticLights`: do 5 brył (`pieces`), każda z `motion` (`orbit` / `hover` / `swing`, pola w
+   `Logic/LightMotion`) i `parts` (do 4 prostych części, Neon razem najwyżej 15 na gracza) albo `model`; opcjonalnie `halos` (do 4 poświat
+   zawsze przodem do kamery), `tails` (do 2 wstążek), `layers` (format `CosmeticStyles`, najwyżej jedna warstwa) i jedno
+   `light` (≤ 2 / ≤ 12) w bryle `on` poza ciałem. Rytm: `motion.beat`; część rośnie w błysku o udział `glow`, poświata o
+   `flare`. Świecąca bryła z warstw = Neon z przezroczystością, nie Glass (odblaski jak na żelu). Bez przezroczystej kuli wokół rdzenia
+   (twarda skorupka): ciemny brzeg to poświata za płomieniem.
+2. Model: `ReplicatedStorage.Assets.CosmeticLights.<nazwa>` ze znacznikami `__ref`, `__up`, `__fwd`; `__ref` stoi w środku
+   bryły, a przy `swing` w haku. Część z „glow” w nazwie błyska z rytmem. Bez modelu rzecz nie jest oferowana.
+   `flame = { x, y, z }` w bryle = miejsce płomienia od środka (od haka): tam siedzą PointLight i cząsteczki `core`.
+3. `add("light_<x>", "light", 0, "✽", kolor, { hidden = true, color2 = … })` w `Data/Cosmetics` i `cosmetic.light_<x>` w
+   `pl.luau` i `en.luau`. Oglądanie w grze: `/cosmetic give light_<x>`. Po ocenie: cena 300–800 zamiast 0 i bez `hidden`;
+   z modelem `wiki = false`, a po jego imporcie (nowe części dopisz w `tools/studio/import_lights.luau`) `weekly = true`
+   zamiast `wiki = false`. Potem `npm run data` w `wiki/`.
+4. Klatki do oceny: `lune run tools/postac/swiatla/pozy.luau light_<x> 0.5,5.5 > p.json`, potem `render.py p.json STRÓJ.glb …`
+   (na razie tylko bryły z prostych części).
+- Nowy PointLight na postaci albo zwierzaku (nie tylko tu): `Util/WornLight.mark(light, slot)`, slot z `Logic/WornLights.ORDER`.
+
+## Aura ze wstęgami (2026-12-23)
+- W stylu aury w `Data/CosmeticStyles` pole `ribbons`: do 3 wstęg (`from`, `turn`, `outer`, `knee`), wspólne `inner`,
+  `shut`, `width`, `rim`, rytm `every` / `close` / `hold` / `open`, `creep`, kolory `core` / `edge` (1 albo 2). Test:
+  `tests/ribbonmotion.spec`. Klatki: `tools/postac/aury/klatki.luau` → `render.py` → `plansza_wstegi.py`.
+
+## Rzecz na kafelku garderoby (2026-12-23)
+- Wpis w `Data/Cosmetics` wystarcza: kafelek, karta i przyciski biorą się z niego. Do tego `cosmetic.<id>.sign` (jedno zdanie do 60
+  znaków, co widać; bez niego zdanie rodzaju `wardrobe.sign.<rodzaj>`), a przy nazwie dłuższej niż 17 znaków `cosmetic.<id>.short`.
+- Nowy sposób zdobycia (`obtain.<pole>`): słowo w `WardrobeShelf.from` i `wardrobe.from.<słowo>`, zdanie w `Wardrobe/Obtain`.
+- Barwy stroju przy podglądzie: `tones` i `tone` w `Wardrobe/Model` (lista `{ id, color }`); kółka pokażą się same.
+- Test: `tests/wardrobeshelf.spec`.

@@ -84,6 +84,7 @@ local EXCEPTIONS: { [string]: string } = {
 local ALLOWED_COSMETIC_KINDS: { [string]: string } = {
 	outfit = "looks",
 	aura = "looks",
+	light = "looks (2026-12-22)",
 	trail = "looks",
 	weapon = "looks",
 	pet = "looks",
@@ -115,6 +116,7 @@ local COSMETIC_FIELDS = {
 	gear = true, -- its gear model (Assets.MountGear)
 	obtain = true,
 	wiki = true,
+	hidden = true, -- 2026-12-22: not released: never sold
 	-- S123
 	frame = true,
 	chat = true,
@@ -1523,7 +1525,7 @@ end)
 
 -- S131 (DESIGN-17 §9): the audit of the whole series. The S120-S130 blocks above stay; these cases close what they
 -- did not cover. Every list here is an allowlist: a new entry needs the owner's decision and a change of the list.
-local SHOP_CATS_ALLOWED = { "gold", "scroll", "service", "consumable", "backpack" } -- new entry: owner's decision
+local SHOP_CATS_ALLOWED = { "gold", "scroll", "service", "travel", "consumable", "backpack" } -- new entry: owner's decision (travel 2026-12-23)
 -- shop entries that are not items (kind ~= "item"), by key: new entry: owner's decision
 local SERVICE_KEYS: { [string]: string } = {
 	rename = "a new name for the active character",

@@ -1,0 +1,29 @@
+{
+ "runda": "postac-R10",
+ "oceny": [
+  {
+   "rzecz": "postac.baza_wojownik",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.baza_mag",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.baza_kaplan",
+   "wersja": "v4",
+   "ocena": 100,
+   "notatka": ""
+  },
+  {
+   "rzecz": "postac.baza_lowca",
+   "wersja": "v3",
+   "ocena": 100,
+   "notatka": ""
+  }
+ ]
+}

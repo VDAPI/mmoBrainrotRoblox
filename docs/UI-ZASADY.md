@@ -70,7 +70,8 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - wskazówka ekranu ładowania: 80;
   - kwestia przerywnika: 140;
   - placeholder pola: 20;
-  - nazwa klawisza: 18.
+  - nazwa klawisza: 18;
+  - nazwa na kafelku garderoby (`wardrobeTile`): 17; dłuższa rzecz dostaje klucz `cosmetic.<id>.short`.
 
 ## 3. Jak piszemy
 

@@ -13,8 +13,10 @@ local spots: { [string]: Types.Spot } = {
 	fishwife = { x = -0.8, z = 121, facing = 300, at = "stall_fish" }, -- before the counter, in the market's west aisle
 	innkeeper = { x = 306.4, z = 106.4, facing = 0, at = "karczma" }, -- (the inn's spot, Town/models)
 	miller_widow = { x = 3.4, z = 298.6, facing = 180, at = "mlyn" }, -- (the watermill's porch, Town/models, R08)
-	-- the stable and wagon station inside the Merchants' Gate: before its door, facing the street
-	stablemaster = { x = 418, z = 88, facing = 0, at = "stajnia" },
+	-- the stable and wagon station inside the Merchants' Gate; 2026-12-22 (miasto R15): on the plates before the Wagon
+	-- Station's loading ramp beside the stable (the model's spot, Town/models stacja, takes this one's place; x and z
+	-- stay the old ones: the plan's fillers and greens keep off them, docs/miasto/tools/extras.py)
+	stablemaster = { x = 418, z = 88, facing = 0, at = "stacja" },
 	-- owner 2026-12-15 (pets variant A): the Trainer beside the stablemaster, the same way
 	trainer = { x = 430, z = 88, facing = 0, at = "stajnia" },
 	sergeant = { x = 430.5, z = 20, facing = 180, at = "wartownia" }, -- (before the guardhouse, Town/models, R12)

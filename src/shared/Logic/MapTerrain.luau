@@ -13,6 +13,7 @@ local Maps = require("../Data/Maps")
 local MeadowsTerrain = require("./MeadowsTerrain")
 local RegionTerrain = require("./RegionTerrain")
 local TownTerrain = require("./TownTerrain")
+local TunnelWay = require("./TunnelWay")
 
 local MapTerrain = {}
 
@@ -63,8 +64,38 @@ end
 -- point and the height of its roof over that floor; nil away from them. The height function there is the rock of the
 -- cliff over them (Logic/TunnelCover): the fall rescue, the click-to-walk and the weather read the floor where a
 -- player inside stands (Studio: a player in a hall under the glacier was "rescued" onto it).
+-- 2026-12-23: the tunnel ways of the open world too (Logic/TunnelWay: Ścieżka Przemytników, Stara Sztolnia). Their
+-- halls lie 60 studs and more under the mountain, past the rescue's depth: a player inside was "rescued" onto its top.
 local BOXES: { [any]: { number } } = {}
+local function wayFloor(mapId: string, x: number, z: number): (number?, number?)
+	local ways = TunnelWay.forMap(mapId)
+	if #ways == 0 then
+		return nil, nil
+	end
+	local origin = Maps.origin(mapId)
+	if not origin then
+		return nil, nil
+	end
+	local wx, wz = origin.x + x, origin.z + z
+	for _, t in ways do
+		local box = t.line.box
+		local reach = 60 -- the halls and the niches past the way's line
+		if wx >= box[1] - reach and wx <= box[3] + reach and wz >= box[2] - reach and wz <= box[4] + reach then
+			local f = TunnelWay.floorOf(t, wx, wz)
+			local roof = TunnelWay.roofOf(t, wx, wz, TunnelWay.FLOOR_PAD)
+			if f and roof then
+				return f - ((origin :: any).y or 0), roof - f
+			end
+		end
+	end
+	return nil, nil
+end
+
 function MapTerrain.tunnelFloor(mapId: string, x: number, z: number): (number?, number?)
+	local wayY, wayRoof = wayFloor(mapId, x, z)
+	if wayY then
+		return wayY, wayRoof
+	end
 	local tunnels = CaveTunnel.onMap(mapId)
 	if #tunnels == 0 then
 		return nil, nil
@@ -126,6 +157,20 @@ end
 -- and (S46) no lava or glowing crack within RegionTerrain.LAVA_CLEARANCE (region.walkable) or on the ring.
 -- Maps without a height function: always true.
 function MapTerrain.walkable(mapId: string, x: number, z: number, radius: number?): boolean
+	local land, lx, lz = landAt(mapId, x, z)
+	if land then
+		-- a land of the map (Data/Lands): its own ground, dry and not steep on the point and the ring
+		local r = radius or 4
+		for i = 0, 8 do
+			local a = i * math.pi / 4
+			local d = if i == 0 then 0 else r
+			local px, pz = lx + math.cos(a) * d, lz + math.sin(a) * d
+			if land.isWater(px, pz) or land.slope(px, pz, 2) > land.T.WALKABLE_SLOPE then
+				return false
+			end
+		end
+		return true
+	end
 	if mapId == "meadows" then
 		if not MeadowsTerrain.walkable(x, z) then
 			return false

@@ -27,6 +27,10 @@ export type Props = {
 	Parent: GuiObject?,
 	Scrolling: boolean?, -- true: the preview sits in a scrolling list
 	Surface: Theme.SurfaceName?, -- the buttons' background
+	Buttons: boolean?, -- false: no ◀ ▶ (a tile too small for them; it still turns by a drag)
+	-- while it returns a function, the player's hand turns the model by it (radians round the up axis) and the camera
+	-- keeps its starting side: a pet in front of its owner (Anim/PetActor.closeUp)
+	Spin: (() -> ((radians: number) -> ())?)?,
 }
 
 export type Turn = {
@@ -53,7 +57,8 @@ local function PreviewTurn(scope: Scope, props: Props): Turn
 		ZIndex = 0,
 		Parent = parent,
 	}) :: Frame
-	for _, side in { -1, 1 } do
+	local sides: { number } = if props.Buttons == false then {} else { -1, 1 }
+	for _, side in sides do
 		local button = Button(scope, {
 			Name = if side < 0 then "TurnLeft" else "TurnRight",
 			Text = if side < 0 then "◀" else "▶",
@@ -131,8 +136,12 @@ local function PreviewTurn(scope: Scope, props: Props): Turn
 		scope,
 		RunService.RenderStepped:Connect(function(dt: number)
 			PreviewOrbit.step(state, dt)
+			local spin = if props.Spin then props.Spin() else nil
+			if spin then
+				spin(start - state.yaw) -- the camera going round one way is the model turning the other
+			end
 			local target, distance = props.Aim()
-			local x, y, z = PreviewOrbit.eye(state, distance)
+			local x, y, z = PreviewOrbit.eye(state, distance, if spin then start else nil)
 			local cf = CFrame.lookAt(target + Vector3.new(x, y, z), target)
 			if cf ~= shot then
 				shot = cf

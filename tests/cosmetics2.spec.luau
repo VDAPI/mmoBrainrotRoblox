@@ -28,6 +28,7 @@ local RANGES: { [string]: { number } } = {
 	emote = { 50, 150 },
 	levelup = { 250, 600 },
 	dye = { 30, 60 },
+	light = { 300, 800 },
 }
 local STYLES = { pillar = true, rings = true, runes = true, embers = true, frost = true }
 local HEX = "^#%x%x%x%x%x%x$"
@@ -91,8 +92,10 @@ T.describe("Cosmetics 2: kinds and groups (S123)", function()
 				local d = def.dye :: Cosmetics.Dye
 				T.expect({ def.id, hex(d.main), d.second == nil or hex(d.second) }).toEqual({ def.id, true, true })
 			end
-			-- price 0 exactly when free or earned somewhere else
-			T.expect({ def.id, def.price == 0 }).toEqual({ def.id, def.free == true or def.obtain ~= nil })
+			-- price 0 exactly when free, earned somewhere else or hidden (2026-12-22: not priced yet, never sold)
+			if def.hidden ~= true then
+				T.expect({ def.id, def.price == 0 }).toEqual({ def.id, def.free == true or def.obtain ~= nil })
+			end
 			local range = RANGES[def.kind]
 			if range and def.obtain == nil and def.free ~= true then
 				T.expect({ def.id, def.price >= range[1] and def.price <= range[2] }).toEqual({ def.id, true })

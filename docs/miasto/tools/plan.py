@@ -191,6 +191,7 @@ def in_water(x, z, pad=0.0):
 INSIDE = dict(base=2.0, amp=1.2, scale=45, seed=3)
 OUTSIDE = dict(fade=30, base=1.5, amp=5, scale=70, seed=7, riseFrom=520, rise=0.35)
 MOAT = dict(center=13, half=7, bed=-4.5)
+WALL_FOOT = 0.3  # R15 audit: how much a plateau's fall-off sinks at the outer wall's foot (height_at)
 
 
 def _clean(poly, minus=None):
@@ -296,13 +297,16 @@ def height_at(x, z, ramps=True):
     else:
         n = INSIDE
         h = max(h, n["base"] + n["amp"] * value_noise(x / n["scale"], z / n["scale"], n["seed"]))
+    # R15 audit (2026-12-22): outside, a plateau's fall-off sinks by up to WALL_FOOT at the wall's foot (gone 20 out,
+    # where the moat has passed): the castle hill's bank stood 25-28 high before a wall topped at 30 (TownTerrain)
+    foot = 1.0 if inside else 1 - WALL_FOOT * (1 - smoothstep(dwall / 20))
     for pl, poly in _plateau_polys:
         d = poly.exterior.distance(p) if not poly.contains(p) else 0.0
         blend = pl["blend"] if inside else max(pl["blend"], OUTSIDE["fade"])
         if d <= 0:
             h = max(h, pl["y"])
         elif d < blend:
-            h = max(h, pl["y"] * (1 - smoothstep(d / blend)))
+            h = max(h, pl["y"] * (1 - smoothstep(d / blend)) * foot)
     if not inside:
         m = 1 - smoothstep(abs(dwall - MOAT["center"]) / MOAT["half"])
         h = h + (MOAT["bed"] - h) * m
@@ -376,8 +380,10 @@ MODELS = [
     # pawnshop of Bertold the buyer (his old workshop had no stairs) on the Rynek's north-west corner
     dict(id="ratusz", model="city_townhall_01", x=226, z=-58, rot=180, blend=8, special=(36, 28, 0, 0),
          sign=(11, -28.5), note="the Town Hall with the Treasury on the Rynek's north side, its arcade south"),
+    # R15: Zoran (stablemaster) leaves the stable for the Wagon Station beside it (`false`: the stable's spot dropped)
     dict(id="stajnia", model="city_stable_01", x=424, z=102, rot=0, blend=8, special=(34, 22, 0, 1.5),
-         sign=(-11.5, -12), note="the Stable under the Horseshoe on Karczemna, its gate north to the lane"),
+         sign=(-11.5, -12), npcs={"stablemaster": False},
+         note="the Stable under the Horseshoe on Karczemna, its gate north to the lane"),
     dict(id="zbrojownia", model="city_pawnshop_01", x=128, z=-24, rot=180, blend=6, special=(20, 18, 0, -1),
          sign=(6, -17), note="the Pawnshop of Bertold on the Rynek's north-west corner, its porch south"),
     # 2026-12-17 (R08, owner 100): the Mill under the Wheel (miasto.mlyn vA4) on the west bank south of the Mill
@@ -426,13 +432,14 @@ MODELS = [
     dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0), **{"raise": True},
          note="the Cloth Hall on the Isle, its arcade south to the market of the stalls"),
     dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=8, special=(34, 60, 0, 10.75),
-         sign=(17, -60), npcs={"brother_anzelm": dict(p=[-5, 26, 10], look=[0, 26])},
+         # R15 audit: Anzelm on the nave floor slab, off the seam at (-5, 26) where he fell to the terrain
+         sign=(17, -60), npcs={"brother_anzelm": dict(p=[-6, 26.7, 10], look=[0, 26.7])},
          note="the Cathedral of Dawn on the high bank over the Royal Bridge, its stairs south to Ulica Królewska"),
     dict(id="choragwie", model="city_guildbanners_01", x=-310, z=26, rot=180, blend=6, late=True,
          note="the Courtyard of Banners at the foot of the House of Companies, open south to Ulica Wilcza"),
     # R14: before `gildia`, so its own ground wins where the hall's slope reaches it; Varek leaves the hall (`false`)
     dict(id="gildia", model="city_guildhall_01", x=-336, z=-24, rot=180, blend=8, special=(30, 24, 0, -4.1),
-         sign=(11.2, -44), npcs={"guildmaster": False},
+         sign=(11.2, -44), signpost=True, npcs={"guildmaster": False},
          note="the House of Companies on the edge of the upper town, its stairs down to Ulica Wilcza"),
     # 2026-12-22 (R14, owner 100): the Hourglass Scriptorium (miasto.skryptorium v3) north-east of the Square of the Four
     # Paths, its front south to the square's north stairs (Master Eldwin before its door); the Courtyard of Banners
@@ -445,6 +452,18 @@ MODELS = [
          note="the Hourglass Scriptorium by the Square of the Four Paths, its door south to the square"),
     dict(id="kapliczka", model="city_oblivionshrine_01", x=234, z=70, rot=0, blend=4, late=True,
          note="the Well of Mist on the Rynek across the walk from the Ring of the Waystones, facing it"),
+    # 2026-12-22 (R15, owner 82): the Wagon Station (miasto.stacja-wozow v3, the Wagon Gate) west of the Stable under
+    # the Horseshoe, its gate north to Karczemna like the stable's; Zoran (stablemaster) on the plates before its
+    # loading ramp (the model's spot, the west half: the model's +X). `late` and `post`: the lots, gardens, fillers and
+    # greens stay as they were laid, the ones in its way dropped.
+    dict(id="stacja", model="city_wagonstation_01", x=385, z=92, rot=0, blend=6, late=True, post=True,
+         note="the Wagon Station beside the Stable under the Horseshoe, its gate north to Karczemna"),
+    # 2026-12-22 (R16, owner 100): the Trial Yard of the warriors (miasto.plac-proby v5) on the level of the upper town
+    # south-west of the Courtyard of the Iron Oath, its gate east, a walk (POST_STREETS) to Rycerska at the foot of the
+    # Courtyard's stairs. NPC-MIEJSCA's terrace (-235, -262) holds Trakt Wawozu and its houses in plan B. No lot in its
+    # way; `clip`: the gardens it touches are cut back to it, the scraps dropped.
+    dict(id="placProby", model="city_trainingyard_01", x=-400, z=-104, rot=270, blend=6, late=True, post=True,
+         clip=True, signpost=True, note="the Trial Yard by the Courtyard of the Iron Oath, its gate east to Rycerska"),
 ]
 MODEL = {m["id"]: m for m in MODELS}
 for _m in MODELS:
@@ -533,6 +552,11 @@ STREETS = [
     dict(id="schodyPlacu", name="Schody Placu", pts=[(-236, 4), (-236, 41), (-268, 44)], w=7, kind="alley"),
 ]
 STREET = {s["id"]: s for s in STREETS}
+# 2026-12-22 (R16): walks to the `post` models, exported with the streets but laid after the lots, gardens, fillers and
+# greens (the ones in their way cut or dropped by extras.py), so the rest of the city stays as it was
+POST_STREETS = [
+    dict(id="dojsciePlacuProby", name="Dojście", pts=[(-376, -104), (-360, -108), (-340, -119)], w=7, kind="alley"),
+]
 
 # Bridges (generator decks until the Blender bridges come): y1 / y2 = deck height at the local -Z / +Z end (west /
 # east for rot 90). Lengths, widths and abutment heights of WPISY.md (Kupiecki 18 wide by the spawn, UKLAD §6).
@@ -733,6 +757,9 @@ MAGE_BOULDERS = _boulders()
 
 FOUNTAIN = (176, 20)  # R09: the Founder's Monument stands here (MODELS `pomnik`); the generator's fountain is its fallback
 WELLS = [(300, 180), (-300, 110), (-200, 260), (-380, -110), (104, 292), (238, 100)]
+# 2026-12-22 (R16): the well of the upper town's west stood where the Trial Yard's gate is now: exported beside its walk
+# (the gardens, fillers and greens are still laid round the old place, so the rest of the city stays)
+WELLS_MOVED = {(-380, -110): (-362, -118)}
 
 # 2026-12-16 (Studio, plan B: the Rynek was a bare plain of sand before the spawn): its paving in three tones (the
 # square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska;
@@ -754,7 +781,29 @@ PLAZA = [
     dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=118, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
 ]
-CEMETERY = [(-172, -132), (-100, -132), (-100, -92), (-172, -92)]
+# 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
+# concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
+# gardens, fillers and greens are laid round CEMETERY_LAID (the plot before) and the ones in its way are dropped or cut
+# after (_CLIP_ZONE), so the shared RNG keeps the rest of the city.
+CEMETERY_LAID = [(-172, -132), (-100, -132), (-100, -92), (-172, -92)]
+CEMETERY = [(-182, -87.6), (-73, -87.6), (-73, -129.5), (-90, -129.5), (-90, -157.7), (-103.4, -157.7),
+            (-103.4, -131.4), (-182, -131.4)]
+# its gravel (exported with the paving; the terrain draws 4-stud columns, so a path narrower than 4 is drawn 4 wide).
+# The gate stays on Katedralna's side; the grounds under the raven, the oak and at the end of the urns' walk are round.
+_GRAVE_PATHS = [
+    (6.4, [(-127.5, -87.6), (-127.2, -97.5), (-127.5, -108.5)]),  # the gate to the raven
+    (4.4, [(-121.5, -114.5), (-113.5, -112.9), (-103.5, -112.7), (-95.5, -113.8), (-88.3, -113.7)]),  # the mausoleum
+    (4, [(-133.5, -113.9), (-142.5, -114.5), (-153.5, -112.7), (-163.5, -113.5), (-173, -118.5)]),  # the crypt
+    (4, [(-97.5, -114.5), (-96.7, -122.5), (-97.3, -133.5), (-96.7, -149.5)]),  # the urns' walk
+    (4, [(-130.5, -100), (-137.5, -99.6), (-143.5, -100.9), (-149.5, -102.3)]),  # through the old quarter
+    (4, [(-159.3, -102.1), (-165.5, -100.3), (-172.1, -102.5), (-174.7, -108.9), (-173.3, -115.5)]),  # oak to crypt
+    (4, [(-124.5, -95.2), (-113.5, -95.1), (-99.5, -95.3), (-94.1, -97.3), (-93.1, -102.5), (-89.3, -104.9),
+         (-85.3, -104.3), (-83.5, -101.9), (-83.5, -99.3)]),  # the tidy rows to the family's plot
+]
+_GRAVE_ROUNDS = [(-127.5, -114, 7), (-96.7, -151.3, 3.2), (-154.5, -103, 5.2)]
+CEMETERY_PAVING = [dict(mat="Ground", pts=pts, w=w) for w, pts in _GRAVE_PATHS] + [
+    dict(mat="Ground", poly=[(round(x + r * math.cos(k * math.pi / 6), 1), round(z + r * math.sin(k * math.pi / 6), 1))
+                             for k in range(12)]) for x, z, r in _GRAVE_ROUNDS]
 
 # ---------------------------------------------------------------- districts (lot styles)
 DISTRICTS = [
@@ -844,7 +893,7 @@ def _blockers():
         if NPC_AT.get(k) not in LATE_IDS:
             out.append(Point(x, z).buffer(5))
     out.append(Point(SPAWN[0], SPAWN[1]).buffer(8))
-    out.append(Polygon(CEMETERY).buffer(2))
+    out.append(Polygon(CEMETERY_LAID).buffer(2))
     return unary_union(out)
 
 
@@ -943,10 +992,23 @@ def generate_lots(seed=2026):
 
 # 2026-12-22 (R14): the `late` models drop the lots in their way after the plan is laid (box + 2, their grid)
 LATE_IDS = {m["id"] for m in MODELS if m.get("late")}
-_LATE_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("late")]
-                         + [m["grid_poly"] for m in MODELS if m.get("late")])
+_LATE_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("late") and not m.get("post")]
+                         + [m["grid_poly"] for m in MODELS if m.get("late") and not m.get("post")])
+# 2026-12-22 (R15): `post` models (late too) come after the gardens' fillers and greens as well (extras.py lays those
+# without them and drops the ones in their way), so the shared filler / green RNG keeps the rest of the city
+_POST_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("post")]
+                         + [m["grid_poly"] for m in MODELS if m.get("post")])
+# R16: the part of the zone where the gardens are cut back instead of dropped (`clip` models and the POST_STREETS);
+# R20: the graveyard's plot too, 2 studs past its wall
+_CEMETERY_ZONE = Polygon(CEMETERY).buffer(2, join_style=2)
+_CLIP_ZONE = unary_union([m["box_poly"].buffer(2) for m in MODELS if m.get("clip")]
+                         + [m["grid_poly"] for m in MODELS if m.get("clip")]
+                         + [street_poly(st, 1.5) for st in POST_STREETS] + [_CEMETERY_ZONE])
+_POST_ZONE = _POST_ZONE.union(_CLIP_ZONE)
 LOTS = [l for l in generate_lots()
-        if not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_LATE_ZONE)]
+        if not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_LATE_ZONE)
+        and not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(
+            _POST_ZONE.difference(_CEMETERY_ZONE))]
 
 
 # 2026-12-18 (miasto R10): corner lots take the corner house (art miasto.dom-patrycjusza `city_corner_01`, its entrance
@@ -975,6 +1037,22 @@ def mark_corners(lots):
 
 
 mark_corners(LOTS)
+
+# 2026-12-22 (R15 audit): the corner house's roof reaches past its 14-stud footprint on the neighbour's side too. Where it went
+# into the next house, that side of the corner lot is cut on the finished plan: id -> (local x side, studs); the other
+# side (the crossing) and the front stay. extras.py and free.py lay the gardens, fillers and greens round LOTS_LAID (the
+# lots before the cut), so the shared RNG keeps the rest of the city.
+LOT_TRIM = {"h012": (-1, 1.0), "h096": (-1, 0.5)}
+LOTS_LAID = [dict(l) for l in LOTS]
+# R20: the house in the graveyard's way (h042) goes, the gardens stay as laid round it
+LOTS = [l for l in LOTS if not rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).intersects(_CEMETERY_ZONE)]
+for _l in LOTS:
+    if _l["id"] in LOT_TRIM:
+        _side, _cut = LOT_TRIM[_l["id"]]
+        _r = math.radians(_l["rot"])
+        _l["w"] -= _cut
+        _l["x"] = round(_l["x"] - _side * _cut / 2 * math.cos(_r), 2)
+        _l["z"] = round(_l["z"] + _side * _cut / 2 * math.sin(_r), 2)
 
 
 # ---------------------------------------------------------------- quays (miasto R11, 2026-12-22)
@@ -1099,7 +1177,9 @@ def _skip_wall(x, z):
     return math.hypot(x - mill["x"], z - mill["z"]) < 18
 
 
-def compute_retaining():
+def compute_retaining(off_streets=True):
+    """`off_streets` (R15 audit): the ramps' side walls kept out of the streets (below); False: as they were laid before,
+    for the gardens (free.py), so the shared garden RNG keeps every garden of the city."""
     walls = []
     city_inner = WALL_POLY.buffer(-5)
     for pl, poly in _plateau_polys:
@@ -1144,6 +1224,12 @@ def compute_retaining():
     walls += compute_quays(city_inner)
     for r in RAMPS:
         pts = r["pts"]
+        # R15 audit (2026-12-22): a side wall stays out of the streets crossing or skirting the ramp (not its own): over
+        # a low drop (1.6) it stops there (the Healing Stairs' foot in Lecznicza), over a higher one it stands 2.5 in,
+        # on the ramp's own edge (the Royal Ramp's south wall along the Schody Placu alley)
+        mid = Point(sum(p_[0] for p_ in pts) / len(pts), sum(p_[1] for p_ in pts) / len(pts))
+        foreign = unary_union([street_poly(st_, 1.25) for st_ in STREETS if not street_poly(st_).contains(mid)]) \
+            if off_streets else Polygon()
         for i in range(len(pts) - 1):
             (ax, az, ay), (bx, bz, by) = pts[i], pts[i + 1]
             L = math.hypot(bx - ax, bz - az)
@@ -1152,6 +1238,7 @@ def compute_retaining():
                 nx_, nz_ = -uz * side, ux * side
                 n = max(2, int(L / 2))
                 samples = []
+                prev_in = None  # the last sample's offset (True: on the ramp's edge, inside)
                 for k in range(n + 1):
                     t = k / n * L
                     cx, cz = ax + ux * t, az + uz * t
@@ -1159,15 +1246,31 @@ def compute_retaining():
                     ox, oz = cx + nx_ * (r["w"] / 2 + 3), cz + nz_ * (r["w"] / 2 + 3)
                     if ramp_height(ox, oz)[0] is not None:
                         samples.append(None)
+                        prev_in = None
                         continue
                     h_o = height_at(ox, oz)
-                    sx, sz = cx + nx_ * (r["w"] / 2 + 1.25), cz + nz_ * (r["w"] / 2 + 1.25)
+                    out_ = (cx + nx_ * (r["w"] / 2 + 1.25), cz + nz_ * (r["w"] / 2 + 1.25))
+                    in_ = (cx + nx_ * (r["w"] / 2 - 1.25), cz + nz_ * (r["w"] / 2 - 1.25))
+                    inside = foreign.contains(Point(*out_))
+                    if inside and (abs(y - h_o) <= 1.6 or foreign.contains(Point(*in_))):
+                        samples.append(None)
+                        prev_in = None
+                        continue
                     if y - h_o > 1.2:
-                        samples.append((sx, sz, y + 2.2, h_o - 2, True))
+                        rest = (y + 2.2, h_o - 2, True)
                     elif h_o - y > 1.2:
-                        samples.append((sx, sz, h_o + (2.5 if h_o - y > 4 else 0.3), y - 1, h_o - y > 4))
+                        rest = (h_o + (2.5 if h_o - y > 4 else 0.3), y - 1, h_o - y > 4)
                     else:
                         samples.append(None)
+                        prev_in = None
+                        continue
+                    sx, sz = in_ if inside else out_
+                    if prev_in is not None and prev_in != inside:
+                        # the step between the two offsets: the old run ends here, a short cross wall, the new run
+                        old_ = out_ if inside else in_
+                        samples += [(old_[0], old_[1]) + rest, None, (old_[0], old_[1]) + rest, (sx, sz) + rest, None]
+                    samples.append((sx, sz) + rest)
+                    prev_in = inside
                 walls += _merge_samples(samples, "rampSide")
     for i, w in enumerate(walls):
         w["id"] = f"rw{i + 1:03d}"
@@ -1220,7 +1323,47 @@ def compute_quays(city_inner):
     return walls
 
 
-RETAINING = compute_retaining()
+def ramp_flanks(walls):
+    """miasto R19 (2026-12-23, art/zespol/miasto/zejscia v3): the ramps' balustrades and posts and the Healing Stairs'
+    own cheeks (Logic/TownGen/Structures RAMPS) take the place of the computed side walls, which stood 2-5 over the
+    ramps: under a balustrade the wall is now short pieces, each topped (coping 0.5 over `top`) just under the paving at
+    its low end, its axis under the balustrade's inner half; the Western Ramp's cut in the terrace keeps its parapet
+    from the post on 22 up. (ramp, from, to, axis past the ramp's edge, top or None, bottom or None, parapet)"""
+    ramps = {r["id"]: r for r in RAMPS}
+    out = [w for w in walls if w["kind"] != "rampSide"]
+    for w in out:  # the terrace's walls stop inside the stairs' cheeks, not in their hedges
+        for k in ("x1", "x2"):
+            if abs(w["z1"] - 129.2) < 0.05 and abs(w["z2"] - 129.2) < 0.05:
+                w[k] = {-77.2: -78.1, -63.2: -61.9}.get(w[k], w[k])
+    for rid, runs in (
+            ("krolewska", [(12, 22.7), (22.7, 33), (33, 43.3), (43.3, 53.7), (53.7, 62.8)]),
+            ("zachodnia", [(9, 19.4)])):
+        r = ramps[rid]
+        for side in (-1, 1):
+            for t0, t1 in runs:
+                out.append(_flank(r, side, t0, t1, 0.35, None, 3, False))
+            if rid == "zachodnia":
+                out.append(_flank(r, side, 22, 32, 1.2, 16.5, 7.5, True))
+                out.append(_flank(r, side, 32, 42, 1.2, 14.3, 9.8, False))
+    return out
+
+
+def _flank(r, side, t0, t1, off, top, bottom, parapet):
+    (ax, az, ay), (bx, bz, by) = r["pts"]
+    L = math.hypot(bx - ax, bz - az)
+    ux, uz = (bx - ax) / L, (bz - az) / L
+    d = (r["w"] / 2 + off) * side
+    if top is None:
+        top = ay + (by - ay) * t0 / L - 0.6
+    return dict(kind="rampSide", x1=round(ax + ux * t0 - uz * d, 1), z1=round(az + uz * t0 + ux * d, 1),
+                x2=round(ax + ux * t1 - uz * d, 1), z2=round(az + uz * t1 + ux * d, 1),
+                top=math.floor(top * 10) / 10, bottom=bottom, parapet=parapet)
+
+
+RETAINING = ramp_flanks(compute_retaining())
+for _i, _w in enumerate(RETAINING):
+    _w["id"] = f"rw{_i + 1:03d}"
+RETAINING_LAID = compute_retaining(False)  # R15: what the gardens were laid round (free.py)
 
 if __name__ == "__main__":
     from collections import Counter

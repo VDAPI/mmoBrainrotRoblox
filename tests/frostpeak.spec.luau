@@ -854,7 +854,7 @@ describe("Frost Peaks: story places (S105)", function()
 		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay (R09: one
 		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks; R10: the trappers' camp's; R11:
 		-- Gunnar's, out of the mammoth graveyard's moved circle)
-		expect(#DATA.avoid).toBe(39 + 1 + 1)
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1) -- prepared: + the Ice Wolves' Valley's
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1014,7 +1014,24 @@ describe("Frost Peaks: story places (S105)", function()
 		-- and 65, 509 rolled anew)
 		-- R11: the mammoth graveyard's model and its wider circle: a frostleaf bush (123, -510) and three tundra groups
 		-- (199, -425; 146, -741; 44, -639) rolled anew (-5834 / 3584, groups 2719 / 169 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5537, 3753, 3229, 263
+		-- prepared: the Yeti Caves' circle: two groups of the slopes rolled anew (-181, -672 and -223, -744 before; the
+		-- groups 3229 / 263 before)
+		-- prepared: the Ice Wolves' Valley's circle: the valley's groups and nodes on its field rolled anew (before: nodes
+		-- -5537 / 3753, groups 3270 / 885)
+		-- prepared: the Crystal Heart's circle on the lake: its groups rolled anew (2872 / -47 before)
+		-- (2026-12-23, bigger places: the Mammoth Graveyard twice the size, the hunting camp 50 studs north, the tusk hunters' hideout in it: nodes -5758 / 3744,
+		-- groups 3089 / -210 before)
+		-- (2026-12-23, bigger places: the Ice Wolves' Valley 1.5 times the size, the snow leopard's hideout in it: nodes -5610 / 3024,
+		-- groups 3734 / -530 before)
+		-- (2026-12-23, bigger places: the Yeti Caves 1.32 times the size, an Elite in them, their road spur off the walls: nodes -5610 / 3024,
+		-- groups 3680 / -628 before)
+		-- (2026-12-23, bigger places: the Crystal Heart 1.28 times the size, an Elite on its ice: nodes -5610 / 3024,
+		-- groups 3680 / -628 before)
+		-- (2026-12-23, bigger places: the Harpies' Rocks 1.3 times the size, an Elite on their plaza, a flat under them: nodes -5610 / 3024,
+		-- groups 3414 / -649 before)
+		-- 2026-12-23, the Giants' Hold: its circle moved four bushes and a vein off, the pass's wider ground its groups
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5512, 2909, 3900, -311
+
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1285,7 +1302,7 @@ describe("Frost Peaks: side quest places (S108)", function()
 		end
 		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
 		-- Gunnar's by the mammoth graveyard)
-		expect(#DATA.avoid).toBe(39 + 1 + 1)
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1) -- prepared: + the Ice Wolves' Valley's
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()
@@ -1331,7 +1348,17 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- valley's side by the narrower tongue of the little glacier
 			-- 2026-12-17 (one world): two rocks fewer on the walked passes' floors (Logic/PassTerrain clearings)
 			-- R05: two fewer in the clearings of the Ice Watch's model and the outpost's set (Data/WorldModels)
-			expect(others).toBe(363 + 11 - 2 - 2)
+			-- prepared: one rock fewer round the Yeti Caves' moved den
+			-- prepared: two more, the wolves' homes on ground outside the Ice Wolves' Valley
+			-- prepared: three fewer, the lake's things in the Crystal Heart's circle
+			-- 2026-12-23, bigger places: four fewer in the graveyard's circle: three erratic boulders, a rock
+			-- 2026-12-23, bigger places: two tree tiles and a run of snow poles fewer in the wolves' circle
+			-- 2026-12-23, bigger places: a tree tile fewer in the Crystal Heart's circle
+			-- 2026-12-23, bigger places: a tree tile and a run of snow poles fewer in the harpies' circle
+			-- 2026-12-23, the Giants' Hold: five tree tiles, two camps' traces and a line of poles in its circle gone, one tree tile and one
+			-- rock found new ground beside it (the generator keeps every Build off the circle)
+			-- (and one more tree tile between the enlarged places)
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

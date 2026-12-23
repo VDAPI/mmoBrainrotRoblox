@@ -12,6 +12,7 @@ local CharacterLook = require("./CharacterLook")
 local Config = require("../Config")
 local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
+local Items = require("../Data/Items")
 local Products = require("../Data/Products")
 local Time = require("./Time")
 local Types = require("../Types")
@@ -75,14 +76,34 @@ function Premium.usedOf(
 	return limits.daily[entry.key] or 0, limits.weekly[entry.key] or 0
 end
 
+-- 2026-12-23: slots of the biggest backpack the character wears or carries (0 without one).
+function Premium.backpackOf(equipment: any, inventory: any): number
+	local best = 0
+	local function look(item: any)
+		local def = if type(item) == "table" and type(item.id) == "string" then Items.get(item.id) else nil
+		if def and def.category == "backpack" then
+			best = math.max(best, def.capacity or 0)
+		end
+	end
+	look(if type(equipment) == "table" then equipment.backpack else nil)
+	if type(inventory) == "table" then
+		for _, item in inventory do
+			look(item)
+		end
+	end
+	return best
+end
+
 -- The one purchase rule for Dragon Currency entries (shop window and server). The limit goes before the price: a
 -- player who used up the limit learns that first.
 -- `randomRestricted`: the player's PolicyService ArePaidRandomItemsRestricted (2026-12-09): no paid random items.
+-- `backpack`: slots of the biggest backpack the active character has (Premium.backpackOf, 2026-12-23), nil = not checked.
 function Premium.canBuy(
 	entry: Products.ShopEntry?,
 	account: ShopAccount,
 	now: number,
-	randomRestricted: boolean?
+	randomRestricted: boolean?,
+	backpack: number?
 ): (boolean, string?)
 	if entry == nil then
 		return false, "error.badRequest"
@@ -107,6 +128,13 @@ function Premium.canBuy(
 		local ok, err = AutoPotion.canBuy(entry, account.autoPotion, now)
 		if not ok then
 			return false, err
+		end
+	end
+	-- 2026-12-23: no backpack that gives nothing (the character has one as big or bigger)
+	if entry.cat == "backpack" and backpack ~= nil then
+		local def = if entry.itemId then Items.get(entry.itemId) else nil
+		if def and (def.capacity or 0) <= backpack then
+			return false, "premium.error.backpack"
 		end
 	end
 	if (account.dragonShards or 0) < entry.price then
@@ -143,6 +171,8 @@ function Premium.blockedText(
 		return "premium.limit.monday", "premium.note.weekly", { used = week, max = entry.weeklyLimit or week }
 	elseif err == "premium.error.shards" then
 		return nil, "premium.note.shards", { n = math.max(0, entry.price - (account.dragonShards or 0)) }
+	elseif err == "premium.error.backpack" then
+		return nil, "premium.note.backpack", {}
 	elseif err == "premium.error.randomRestricted" then
 		return "premium.unavailableHere", "premium.note.region", {}
 	end
@@ -375,7 +405,8 @@ function Premium.balanceAfter(shards: number, price: number): number
 end
 
 -- `now` (S123): the price of that moment (the offer of the week, Logic/WeeklyOffer.priceOf); without it the list
--- price. A free cosmetic is owned already; one earned in the game or in a starter pack (obtain) is not for sale.
+-- price. A free cosmetic is owned already; one earned in the game or in a starter pack (obtain) is not for sale, nor is
+-- a hidden one (Data/Cosmetics `hidden`).
 function Premium.canBuyCosmetic(
 	id: string,
 	owned: { [string]: boolean },
@@ -389,7 +420,7 @@ function Premium.canBuyCosmetic(
 	if CosmeticRules.ownsIn(def, owned) then
 		return false, "premium.error.owned"
 	end
-	if def.obtain ~= nil then
+	if def.obtain ~= nil or def.hidden == true then
 		return false, "premium.error.notForSale"
 	end
 	local price = if now then WeeklyOffer.priceOf(id, now) or def.price else def.price

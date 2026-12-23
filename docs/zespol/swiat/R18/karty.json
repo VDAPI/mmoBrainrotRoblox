@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R18",
+ "tytul": "Otwarty świat: skróty przez góry i Wieś Młyńska",
+ "obszar": "swiat",
+ "data": "2026-12-23",
+ "opis": "3 trudniejsze przejścia między krainami i wieś w drodze nad morze. Postacie na obrazach pokazują tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.wiszacy-most",
+   "dzial": "Świat",
+   "tytul": "Wiszący Most",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Wielki most z pni i lin nad przepaścią między Mrocznym Borem a Spalonymi Pustkowiami: rzeźbione wieże strażników lasu, bazaltowe iglice, a w połowie drogi skalna iglica z placem do walki i punktem widokowym. 102×162 st., wieże do 61. Przy wstawianiu poszerzę kanion pod mostem.",
+   "gdzie": "Skrót z Mrocznego Boru na Spalone Pustkowia (od 45 poziomu).",
+   "obrazy": [
+    "wiszacy-most.png"
+   ]
+  },
+  {
+   "id": "swiat.wies-mlynska",
+   "dzial": "Świat",
+   "tytul": "Wieś Młyńska",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Przytulna wieś w drodze nad morze: wysoki krzywy młyn z dwoma kołami na rzece, sześć różnych chat, piekarnia z wielkim piecem i stara lipa, pod którą czekają dożynkowe stoły w świetle lampionów. 147×120 st., młyn 57.",
+   "gdzie": "Dolina Młyńska, na południe od stolicy. Bezpieczne miejsce.",
+   "obrazy": [
+    "wies-mlynska.png"
+   ]
+  },
+  {
+   "id": "swiat.kryjowka-przemytnikow",
+   "dzial": "Świat",
+   "tytul": "Kryjówka Przemytników",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Podziemna przystań w tunelu: wielka laguna, dwumasztowy statek, trzy piętra galerii, mosty linowe, wodospad i kajuta herszta, do której prowadzą schody. Pierwsza wersja wyszła za mała, więc halę powiększyłem z 60 do 90 studów szerokości i do 40 wysokości.",
+   "gdzie": "Ścieżka Przemytników, tunel ze Szepczących Łąk do Mrocznego Boru (od 20 poziomu).",
+   "obrazy": [
+    "kryjowka-przemytnikow.png"
+   ]
+  },
+  {
+   "id": "swiat.stara-sztolnia",
+   "dzial": "Świat",
+   "tytul": "Stara Sztolnia",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Opuszczona kopalnia z kołem wyciągowym na 50 studów w żarzącym się szybie. Tory biegną na trzech poziomach i można po nich wejść na pomost nad szybem, skład wisi z urwanego mostu, a kryształowa ściana sięga stropu. Pierwsza wersja wyszła za mała, więc halę powiększyłem z 48 do 84 studów szerokości i do 42 wysokości.",
+   "gdzie": "Stara Sztolnia, tunel ze Szepczących Łąk na Spalone Pustkowia (od 45 poziomu).",
+   "obrazy": [
+    "stara-sztolnia.png"
+   ]
+  }
+ ]
+}

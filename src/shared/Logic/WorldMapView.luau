@@ -146,6 +146,13 @@ function WorldMapView.toWorld(mapId: string, x: number, z: number): (number?, nu
 	return x + at.x, z + at.z
 end
 
+-- 2026-12-22: whether a map-relative point of an open map lies off its own canvas (in a land of the map, Data/Lands:
+-- the Mill Village's wagon): only the world canvas shows it on its ground.
+function WorldMapView.offCanvas(mapId: string, x: number, z: number): boolean
+	local region = WorldMapView.region(mapId)
+	return region ~= nil and (math.abs(x) > region.side / 2 or math.abs(z) > region.side / 2)
+end
+
 -- The region whose square holds (or lies nearest to) the world point.
 function WorldMapView.regionAt(x: number, z: number): string
 	return WorldRegions.nearest(x, z)

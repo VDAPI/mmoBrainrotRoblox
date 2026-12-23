@@ -8,7 +8,7 @@
 -- "shell" (seen from afar: tent, stakes, standing stones, a fallen column, a banner), the small ones "detail" / "fine"
 -- (bones, candles, a weapon rack). Every hideout has one chest as a prop (no loot: the Elite II and the nodes give it).
 -- Themes (one per region, colours of the region): "poachers" (Meadows: tent, stake fence, campfire, drying hides),
--- "gallows" (Duskwood: dead gallows trees with ropes, a stone ring, candles, bones), "bonepit" (Wastes: bones, skulls,
+-- "deadring" (Duskwood: dead forked trees, a stone ring, candles, bones), "bonepit" (Wastes: bones, skulls,
 -- a fallen column, embers), "frozencamp" (Peaks: a snowed-in tent, icicles, a dead campfire, a torn banner).
 
 local AreaTypes = require("../../Data/Areas/Types")
@@ -187,7 +187,7 @@ local function poachers(ctx: Kit.Ctx, b: Build, lair: Lair)
 end
 
 -- Hanged men's ring (Duskwood): standing stones in a broken ring, dead gallows trees with ropes, candles and bones.
-local function gallows(ctx: Kit.Ctx, b: Build, lair: Lair)
+local function deadring(ctx: Kit.Ctx, b: Build, lair: Lair)
 	local bp, r = b.bp, lair.r
 	for k = 0, 8 do
 		local angle = 30 + k * 37.5
@@ -200,11 +200,10 @@ local function gallows(ctx: Kit.Ctx, b: Build, lair: Lair)
 		local gy = Kit.gy(ctx, b, gx, gz)
 		bp:push(gx, gy, gz, 0, angle + 90, 0)
 		bp:box(0.9, 7.5, 0.9, 0, 3.6, 0, o(Kit.deadBark, "shell"))
-		bp:rbox(4.2, 0.6, 0.6, 1.7, 6.9, 0, 0, 0, 8, o(Kit.deadBark, "shell"))
-		bp:rbox(0.5, 1.6, 0.5, -0.6, 5.8, 0, 0, 0, -35, o(Kit.deadBark, "detail", { col = false }))
-		-- the rope and its frayed end
-		bp:box(0.14, 2.6, 0.14, 3.2, 5.6, 0, o(Kit.rope, "detail", { col = false }))
-		bp:rbox(0.5, 0.18, 0.5, 3.2, 4.2, 0, 0, 45, 0, o(Kit.rope, "fine", { col = false }))
+		-- its boughs, every one up and out (2026-12-23: no arm across, no rope: nothing shaped like a gallows)
+		bp:rbox(0.6, 4.2, 0.6, 1.2, 8.4, 0.2, 0, 0, -35, o(Kit.deadBark, "shell"))
+		bp:rbox(0.55, 3.4, 0.55, -0.9, 7.6, 0.3, 0, 0, 32, o(Kit.deadBark, "shell"))
+		bp:rbox(0.45, 2.8, 0.45, 0.1, 6.6, -0.9, -38, 0, 0, o(Kit.deadBark, "detail", { col = false }))
 		bp:pop()
 		Kit.lifeAt(ctx, b, "perch", gx, gy + 7.4, gz)
 		local cx, cz = polar(angle + 25, inner(r, 0.5))
@@ -341,11 +340,11 @@ end
 
 local THEMES: { [string]: (ctx: Kit.Ctx, b: Build, lair: Lair) -> () } = {
 	poachers = poachers,
-	gallows = gallows,
+	deadring = deadring,
 	bonepit = bonepit,
 	frozencamp = frozencamp,
 }
-Lairs.THEMES = { "poachers", "gallows", "bonepit", "frozencamp" }
+Lairs.THEMES = { "poachers", "deadring", "bonepit", "frozencamp" }
 
 -- The Build of one hideout: its theme's dressing and the chest.
 function Lairs.build(ctx: Kit.Ctx, lair: Lair): Build
@@ -359,11 +358,14 @@ function Lairs.build(ctx: Kit.Ctx, lair: Lair): Build
 	return b
 end
 
--- Every hideout of a region map, in data order.
+-- Every hideout of a region map, in data order; 2026-12-23: a hideout in a monster camp's model (`place`) has none: the
+-- model is its dressing.
 function Lairs.all(ctx: Kit.Ctx, def: AreaTypes.MapAreas): { Build }
 	local out: { Build } = {}
 	for _, lair in (def.lairs or {}) :: { Lair } do
-		table.insert(out, Lairs.build(ctx, lair))
+		if not lair.place then
+			table.insert(out, Lairs.build(ctx, lair))
+		end
 	end
 	return out
 end

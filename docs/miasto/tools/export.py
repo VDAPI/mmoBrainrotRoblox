@@ -88,7 +88,7 @@ for r in P.RAMPS:
                                      pts=[[x, z, y] for x, z, y in r["pts"]])) + ",")
 lines += ["\t\t},", "\t},"]
 lines += block("streets", [dict(id=s["id"], name=s["name"], kind=s["kind"], w=s["w"], pts=pts2(s["pts"]))
-                           for s in P.STREETS], "kind: main = Cobblestone 18, lane = Pavement 10, alley = Ground 5")
+                           for s in P.STREETS + P.POST_STREETS], "kind: main = Cobblestone 18, lane = Pavement 10, alley = Ground 5")
 lines += block("bridges", [dict(id=b["id"], kind=b["kind"], x=b["x"], z=b["z"], rot=b["rot"], len=b["len"], w=b["w"],
                                 y1=b["y1"], y2=b["y2"]) for b in P.BRIDGES],
                "y1 / y2: deck height at the local -Z / +Z end (the banks of WPISY.md: the Blender bridges fit 1:1)")
@@ -105,8 +105,9 @@ lines += block("market", [dict(kind=m["kind"], x=m["x"], z=m["z"], rot=m["rot"],
 lines += block("marketWays", [dict(id=w["id"], a=list(w["a"]), b=list(w["b"]), w=w["w"]) for w in P.MARKET_WAYS],
                "the market's walkways (centre line a..b, width w): no stall or prop on them")
 lines += block("paving", [dict(mat=v["mat"], poly=pts2(v["poly"]) if "poly" in v else None,
-                                pts=pts2(v["pts"]) if "pts" in v else None, w=v.get("w")) for v in P.PAVING],
-               "the paving of the Rynek in three tones (poly, or a walk pts + w), before the squares' material", " :: any")
+                                pts=pts2(v["pts"]) if "pts" in v else None, w=v.get("w"))
+                          for v in P.PAVING + P.CEMETERY_PAVING],
+               "the paving of the Rynek in three tones and the graveyard's gravel (poly, or a walk pts + w), before the squares", " :: any")
 lines += block("plaza", [dict(kind=v["kind"], x=v["x"], z=v["z"], rot=v.get("rot", 0)) for v in P.PLAZA],
                "the Rynek's furniture (Logic/TownGen/Props plaza): planter, bench, Cart / Barrels / Crates")
 lines += ["\t-- boulders in the pond round the Mage's Rock: { x, z, size } (Logic/TownGen/Props boulder)",
@@ -128,7 +129,7 @@ a = P.ARENA
 lines += ["\tarena = " + lua(dict(x=a["x"], z=a["z"], half=a["half"], stands=a["stands"], exit=list(a["exit"]),
                                   duel=[list(a["duel"][0]), list(a["duel"][1])])) + ","]
 lines += ["\tselectCamera = " + lua(dict(eye=list(P.SELECT_CAMERA["eye"]), look=list(P.SELECT_CAMERA["look"]))) + ","]
-lines += [f"\tfountain = {lua(list(P.FOUNTAIN))},", f"\twells = {lua([list(w) for w in P.WELLS])},"]
+lines += [f"\tfountain = {lua(list(P.FOUNTAIN))},", f"\twells = {lua([list(P.WELLS_MOVED.get(w, w)) for w in P.WELLS])},"]
 lines += ["\tcemetery = " + lua(pts2(P.CEMETERY)) + ","]
 lines += block("districts", [dict(id=d["id"], style=d["style"], poly=pts2(d["poly"])) for d in P.DISTRICTS])
 lines += block("lots", [dict(id=l["id"], kind=l["kind"], style=l["style"], x=l["x"], z=l["z"], w=l["w"], d=l["d"],
@@ -202,6 +203,8 @@ for m in P.MODELS:
         item["npcs"] = m["npcs"]
     if m.get("noSign"):
         item["noSign"] = True
+    if m.get("signpost"):
+        item["signpost"] = True
     if m.get("props"):
         item["props"] = m["props"]
     item["clear"] = {}

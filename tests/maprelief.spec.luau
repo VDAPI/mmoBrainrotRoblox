@@ -112,7 +112,7 @@ T.describe("Relief of the land (2026-12-08)", function()
 		local corner, centre = 0, 0
 		for k = 0, 4 do
 			corner += luma(x0 + 20 + k * 8, z0 + 20)
-			centre += luma(-100 + k * 40, 40)
+			centre += luma(-100 + k * 40, 170) -- (2026-12-23: north of it lies the Crows' Field, bare dark soil)
 		end
 		T.expect(corner < centre * 0.8).toBe(true)
 	end)

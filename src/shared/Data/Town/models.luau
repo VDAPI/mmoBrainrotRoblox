@@ -84,6 +84,7 @@ local models: { any } = {
 		blend = 8,
 		special = { x = 424, z = 103.5, w = 34, d = 22 },
 		sign = { -11.5, -12 },
+		npcs = { stablemaster = false },
 		clear = {},
 	},
 	-- the Pawnshop of Bertold on the Rynek's north-west corner, its porch south
@@ -300,7 +301,7 @@ local models: { any } = {
 		blend = 8,
 		special = { x = -128, z = -22.8, w = 34, d = 60 },
 		sign = { 17, -60 },
-		npcs = { brother_anzelm = { p = { -5, 26, 10 }, look = { 0, 26 } } },
+		npcs = { brother_anzelm = { p = { -6, 26.7, 10 }, look = { 0, 26.7 } } },
 		clear = {},
 	},
 	-- the Courtyard of Banners at the foot of the House of Companies, open south to Ulica Wilcza
@@ -317,6 +318,7 @@ local models: { any } = {
 		special = { x = -336, z = -19.9, w = 30, d = 24 },
 		sign = { 11.2, -44 },
 		npcs = { guildmaster = false },
+		signpost = true,
 		clear = {},
 	},
 	-- the Hourglass Scriptorium by the Square of the Four Paths, its door south to the square
@@ -332,6 +334,20 @@ local models: { any } = {
 	},
 	-- the Well of Mist on the Rynek across the walk from the Ring of the Waystones, facing it
 	{ id = "kapliczka", model = "city_oblivionshrine_01", x = 234, z = 70, y = 3, rot = 0, blend = 4, clear = {} },
+	-- the Wagon Station beside the Stable under the Horseshoe, its gate north to Karczemna
+	{ id = "stacja", model = "city_wagonstation_01", x = 385, z = 92, y = 2.1, rot = 0, blend = 6, clear = {} },
+	-- the Trial Yard by the Courtyard of the Iron Oath, its gate east to Rycerska
+	{
+		id = "placProby",
+		model = "city_trainingyard_01",
+		x = -400,
+		z = -104,
+		y = 14.1,
+		rot = 270,
+		blend = 6,
+		signpost = true,
+		clear = {},
+	},
 }
 
 return models :: { Types.TownModelPlace }

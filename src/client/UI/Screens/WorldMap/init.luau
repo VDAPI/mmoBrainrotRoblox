@@ -343,7 +343,19 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 	end
 
+	-- 2026-12-22: a place in a land of the map (Mill Vale, behind the city) is off the map's own canvas: on the world's.
 	local function centerOn(map: string, x: number, z: number, zoomTo: number?)
+		if WorldMapView.offCanvas(map, x, z) and Canvas.get(WORLD) then
+			if Fusion.peek(selected) ~= WORLD then
+				selected:set(WORLD)
+			end
+			zoomIndex:set(Canvas.WORLD_TOP)
+			local at = if current then Canvas.project(current, map, x, z) else nil
+			if at then
+				center:set(at)
+			end
+			return
+		end
 		if Fusion.peek(selected) ~= map then
 			selected:set(map)
 		end
@@ -1123,6 +1135,13 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 		NavTarget.MapFocus:set(nil)
 		local map = focus.map or Fusion.peek(mapId) or "city"
+		if focus.x and focus.z and WorldMapView.offCanvas(map, focus.x, focus.z) then
+			centerOn(map, focus.x, focus.z)
+			if focus.card then
+				selectCard(focus.card.kind, focus.card.id, (focus.card :: any).extra)
+			end
+			return
+		end
 		if Fusion.peek(selected) ~= map then
 			selected:set(map)
 		end

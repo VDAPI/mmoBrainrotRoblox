@@ -7,6 +7,7 @@
 -- The layout draws the roads from here; Logic/AreaSpawns places the monster groups.
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east).
@@ -25,12 +26,24 @@ local SITES: { [string]: Site } = {
 	stonecircle = { x = -340, z = -150, rot = 0 }, -- on the Wolf Hills ridge
 	mill = { x = 40, z = -150, rot = 200 }, -- burnt post mill on Crow Field
 	wagon = { x = 172, z = 262, rot = 30 }, -- wrecked merchant wagon by the merchant road
+	-- R13: the Merchants' Waystation (Data/WorldModels merchant_waystation): the yard's middle by the campfire, the inn
+	-- north-west of it, the merchant road along its south-east kerb
+	waystation = { x = 111, z = 311, rot = 322 },
 	banditCamp = { x = 350, z = 470, rot = 0 },
-	quarry = { x = 560, z = -120, rot = 0 }, -- centre of the Old Quarry pit
+	quarry = { x = 560, z = -120, rot = 0 }, -- centre of the Old Quarry pit (R13: of its model's floor and horseshoe)
 	minerShed = { x = 462, z = -206, rot = 50 }, -- miner's shed on the quarry rim
 	goblinCamp = { x = 665, z = -410, rot = 0 },
 	hunterCamp = { x = 618, z = 376, rot = 330 }, -- hunter's camp on the plateau south of Bear Ravine
 	waterfall = { x = 742, z = 270, rot = 0 }, -- pool under the waterfall (the lip is north-east of it)
+	-- prepared: wolf_den
+	wolfTor = { x = -365, z = 190, rot = 0 }, -- the Wolves' Lair (Data/WorldModels wolf_den): its trodden bowl's middle
+	-- prepared: bear_ravine
+	-- prepared: toad_mire
+	toadHall = { x = -330, z = 636, rot = 90 }, -- the Toads' Mire south-east of Toad Pond (Data/WorldModels toad_mire)
+	crowOak = { x = 6, z = -16, rot = 180 }, -- the Crows' Field (Data/WorldModels crow_field): the middle of its fields
+	-- prepared: old_oakwood
+	-- prepared: rabbit_glade
+	rabbitHill = { x = -625, z = 190, rot = 0 }, -- the Rabbits' Glade (Data/WorldModels rabbit_glade): the burrow hill
 }
 
 -- Point `d` studs in front of a site (its front direction turned by `turn` degrees).
@@ -66,11 +79,13 @@ end
 
 local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("shrine_candles", SITES.shrine, 2.5, 0, 1.5),
-	-- the farm fence: corners of the vegetable plot east of the yard
-	{ id = "fence_1", x = -621, z = -214 },
-	{ id = "fence_2", x = -621, z = -176 },
-	{ id = "fence_3", x = -601, z = -176 },
-	{ id = "fence_4", x = -601, z = -214 },
+	-- the farm fence: corners of the vegetable plot (R13: the meadow farm model's garden west of the yard, Data/WorldModels
+	-- meadow_farm, Blender x -51..-31, y -20..18, each 1.5 studs out past its corner post; its torn stretch on the
+	-- north side between fence_1 and fence_4)
+	{ id = "fence_1", x = -704.5, z = -215.5 },
+	{ id = "fence_2", x = -704.5, z = -174.5 },
+	{ id = "fence_3", x = -681.5, z = -174.5 },
+	{ id = "fence_4", x = -681.5, z = -215.5 },
 	{ id = "net_shore", x = -496, z = 414 }, -- R09: on the Fisher's Haven's shore, off its cottage
 	{ id = "logpile_1", x = 120, z = -440 },
 	{ id = "logpile_2", x = 116, z = -470 },
@@ -80,11 +95,13 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("mill_ruin", SITES.mill, 9, 0, 1),
 	anchor("wagon_goods", SITES.wagon, 6, 180, 1),
 	-- boarded tunnels in the wall between the first and the second terrace of the quarry (World/Meadows)
-	{ id = "tunnel_1", x = 620, z = -176 },
-	{ id = "tunnel_2", x = 647, z = -95 },
-	{ id = "tunnel_3", x = 480, z = -84 },
+	-- R13: in the old quarry model's floor (Data/WorldModels old_quarry): the first before its adit (Blender (4.3, 30)),
+	-- the other two boarded mouths against its lowest face west and east of it (Logic/MeadowsGen/Quarry)
+	{ id = "tunnel_1", x = 582, z = -115.7 },
+	{ id = "tunnel_2", x = 584.2, z = -125.2 },
+	{ id = "tunnel_3", x = 582.5, z = -107.8 },
 	-- R08: before the totem (Logic/MeadowsGen/Camps GOBLIN_TOTEM), on the yard of the goblin camp's model
-	{ id = "totem_goblin", x = SITES.goblinCamp.x + 2.8, z = SITES.goblinCamp.z - 8.8, y = 2 },
+	{ id = "totem_goblin", x = SITES.goblinCamp.x + 5.4, z = SITES.goblinCamp.z - 15.3, y = 2 },
 	{ id = "bear_den", x = 700, z = 470 },
 	-- S96: the stable arc: open grass at the edge of Bear Ravine where the wild stallion grazes
 	{ id = "wild_stallion", x = 560, z = 200 },
@@ -102,12 +119,13 @@ local function avoidSpots(): { Types.Circle }
 		-- respawn points
 		{ x = -700, z = 30, r = 40 },
 		{ x = -60, z = -250, r = 35 },
-		{ x = 120, z = 300, r = 35 },
+		-- (R13: the one at (120, 300) in the merchants' waystation's yard: its circle below)
 		{ x = 395, z = -150, r = 35 },
-		{ x = 680, z = 322, r = 35 },
+		{ x = 590, z = 284, r = 35 }, -- (2026-12-23: from (680, 322), the way into the Bears' Ravine's model)
 		-- buildings and landmarks
 		{ x = SITES.shrine.x, z = SITES.shrine.z, r = 30 },
-		{ x = SITES.farm.x, z = SITES.farm.z, r = 58 },
+		-- R13: the meadow farm's model (Data/WorldModels meadow_farm) reaches ~70 from its yard: its fields and orchard
+		{ x = SITES.farm.x, z = SITES.farm.z, r = 80 },
 		-- R09: the Fisher's Haven (its cottages and yard; the jetty)
 		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 64 },
 		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 30 },
@@ -116,13 +134,31 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 22 },
 		{ x = SITES.mill.x, z = SITES.mill.z, r = 32 },
 		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
-		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach ~76 / ~80 studs from their sites
-		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 78 },
+		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach their circles' edges from their sites
+		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 120 },
 		{ x = SITES.minerShed.x, z = SITES.minerShed.z, r = 26 },
-		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 84 },
+		-- R13: the old quarry's model (Data/WorldModels old_quarry, the diggings' camp): its horseshoe and the mouth
+		{ x = SITES.quarry.x, z = SITES.quarry.z, r = 86 },
+		-- R13: the merchants' waystation (Data/WorldModels merchant_waystation; the respawn point in its yard)
+		{ x = SITES.waystation.x, z = SITES.waystation.z, r = 66 },
+		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 124 },
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
+		-- prepared: wolf_den
+		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 117 },
+		-- prepared: bear_ravine
+		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
+		-- prepared: toad_mire
+		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 90 },
+		-- prepared: old_oakwood
+		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 108 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
+		-- prepared: rabbit_glade
+		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 100 },
 	}
+	-- the Crows' Field (Data/WorldModels crow_field `keep`): only its solid things, so the groups roam its fields
+	for _, c in WorldModels.keepOff("crow_field") do
+		table.insert(list, c)
+	end
 	for _, s in NPC_SPOTS do
 		table.insert(list, { x = s.x, z = s.z, r = 22 })
 	end
@@ -233,6 +269,12 @@ local data: Types.MapAreas = {
 		{ points = { 300, 370, 250, 450, 180, 560, 100, 660, 64, 704 }, width = 10, material = "Ground" },
 		-- to the Goblin Warren
 		{ points = { 600, -470, 520, -560, 450, -640, 425, -712 }, width = 10, material = "Ground" },
+		-- prepared: old_oakwood
+		-- off the forest path to the Old Oakwood's gate (Data/WorldModels old_oakwood)
+		{ points = { -28, -363, -62, -420, -100, -475, -133, -502 }, width = 8, material = "Ground" },
+		-- prepared: rabbit_glade
+		-- from the merchant road by the gate to the Rabbits' Glade (Data/WorldModels rabbit_glade)
+		{ points = { -620, 4, -617, 30, -615, 60, -620, 94 }, width = 8, material = "Ground" },
 		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
 		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},
@@ -300,7 +342,11 @@ local data: Types.MapAreas = {
 			bank = 5,
 			depth = 2.6,
 			into = "lake",
-			shallows = { { x = 600, z = 264, r = 30, depth = 1.2 }, { x = 125, z = 172, r = 24, depth = 1.4 } },
+			shallows = {
+				{ x = 672, z = 265, r = 34, depth = 1 }, -- a ford along the Bears' Ravine's model (bear_ravine)
+				{ x = 600, z = 264, r = 30, depth = 1.2 },
+				{ x = 125, z = 172, r = 24, depth = 1.4 },
+			},
 		},
 		{
 			id = "forestBrook",
@@ -410,10 +456,10 @@ local data: Types.MapAreas = {
 			nameKey = "area.meadows_crowfield",
 			lv = { 8, 12 },
 			kinds = { "carrionCrow", "boar", "bandit" },
-			rect = { -180, -330, 260, 40 },
-			groups = 5,
+			rect = { -180, -330, 260, 105 }, -- 2026-12-23: from 40, over all the Crows' Field
+			groups = 7, -- (5 on the smaller ground)
 			profile = "gold", -- S33: old battlefield, crows carry off trinkets
-			arrive = { x = -110, z = 24 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -164, z = 71 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.mill.x, z = SITES.mill.z },
 			decor = "field",
 		},
@@ -475,38 +521,33 @@ local data: Types.MapAreas = {
 	-- buildings and every area group (no group moved), facing the nearest road. Two, not three: the other open
 	-- Meadows kinds with Elites (wolf, lynx, brown bear) are too strong as an Elite II for the S32 targets (DECYZJE S134i).
 	lairs = {
-		{
-			-- a dry hummock west of Toad Pond's mire, past the end of the haven road (R09: moved from (-426, 400) when the
-			-- road turned to the Fisher's Haven and left it 117 studs off; clear of the haven and its groups)
+		-- 2026-12-23: on the Toads' Mire's dry meadow beside the way in (Data/WorldModels toad_mire; before: a hummock at
+		-- (-608, 368) west of Toad Pond)
+		WorldModels.hideout("meadows", "toad_mire", {
 			id = "meadows_snarecamp",
 			nameKey = "lair.meadows_snarecamp.name",
 			area = "meadows_toadmire",
-			x = -608,
-			z = 368,
-			r = 18,
-			rot = 274,
+			rot = 90,
 			lv = { 7, 8 },
 			elite2 = "swampToad",
 			guards = { "swampToad", "lynx" },
 			guardGroups = 2,
 			nodes = { "bush_meadowsweet", "vein_copper" },
 			theme = "poachers",
-		},
-		{
-			id = "meadows_poacherspen", -- a glade deep in the Old Forest, off the forest path
+		}),
+		-- 2026-12-23: on the Old Oakwood's glade (Data/WorldModels old_oakwood; before: a glade at (-18, -478))
+		WorldModels.hideout("meadows", "old_oakwood", {
+			id = "meadows_poacherspen",
 			nameKey = "lair.meadows_poacherspen.name",
 			area = "meadows_oldforest",
-			x = -18,
-			z = -478,
-			r = 22,
-			rot = 240,
+			rot = 230,
 			lv = { 9, 11 },
 			elite2 = "boar",
 			guards = { "boar", "carrionCrow" },
 			guardGroups = 3,
 			nodes = { "bush_nightshade", "vein_copper" },
 			theme = "poachers",
-		},
+		}),
 	},
 }
 

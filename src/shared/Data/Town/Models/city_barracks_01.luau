@@ -764,7 +764,7 @@ return {
 		{ kind = "point", p = { -22, 26.4, 6.6 }, range = 16, brightness = 1.5, color = "#FFBA6E" },
 	},
 	npcs = {
-		vendor_warrior = { p = { 20.2, -7, 0 }, look = { 0, -7 } },
+		vendor_warrior = { p = { 20.8, -7, 0 }, look = { 0, -7 } },
 	},
 	sign = { 10.5, -55.9, -9.5 },
 	arrive = { 0, -57.9, -9.5 },

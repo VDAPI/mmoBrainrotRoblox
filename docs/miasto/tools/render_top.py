@@ -41,14 +41,15 @@ def poly(pts, fill=None, outline=None, width=1):
 d.line([px(x, z) for x, z in P.WALL + [P.WALL[0]]], fill=(70, 60, 60), width=int(4 * S))
 for g in E.GARDENS:
     poly(g["poly"], fill=(80, 140, 60, 90))
-for st in P.STREETS:
+for st in P.STREETS + P.POST_STREETS:
     col = {"main": (200, 190, 170), "lane": (175, 170, 160), "alley": (150, 130, 100)}[st["kind"]]
     d.line([px(x, z) for x, z in st["pts"]], fill=col, width=max(1, int(st["w"] * S)))
 for sq in P.SQUARES:
     poly(sq["poly"], fill=(190, 185, 175, 220) if sq["mat"] == "Cobblestone" else (220, 210, 185, 200))
 # 2026-12-16: the Rynek's paving tones, its furniture, the pond's boulders, the Forge's mill race, the street lamps
-TONE = dict(Limestone=(232, 224, 200), Pavement=(160, 160, 165), Cobblestone=(150, 145, 140))
-for v in P.PAVING:
+TONE = dict(Limestone=(232, 224, 200), Pavement=(160, 160, 165), Cobblestone=(150, 145, 140),
+            Ground=(150, 130, 100))
+for v in P.PAVING + P.CEMETERY_PAVING:
     if "poly" in v:
         poly(v["poly"], fill=TONE[v["mat"]])
     else:

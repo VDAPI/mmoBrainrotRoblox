@@ -21,6 +21,7 @@ local Farmland = require("./Farmland")
 local Flora = require("./WorldGen/Flora")
 local LandTerrain = require("./LandTerrain")
 local Palette = require("./TownGen/Palette")
+local Scarecrow = require("./Scarecrow")
 local Structures = require("./WorldGen/Structures")
 local WorldKit = require("./WorldGen/Kit")
 
@@ -90,6 +91,8 @@ local function millvale(): Gen
 	table.insert(out, green)
 	keep(V.x, V.z, 16)
 	sign(V.x + 48, V.z - 40, "zone.millvale.village")
+	keep(-310.7, -247.9, 22) -- 2026-12-22: the wagon stop at the west edge (Data/Outposts mill_village)
+	keep(-160, -258, 84) -- 2026-12-23: the Mill Village's model (Data/WorldModels mill_village), prepared
 
 	-- seven cottages round the green between the roads, fronts to the well
 	local angles = { 82, 145, 172, 225, 320, 350, 18 }
@@ -332,16 +335,14 @@ local function millvale(): Gen
 		fence(field, 26, -18, 26, 18)
 		fence(field, 26, 18, -26, 18)
 		fence(field, -26, 18, -26, 4)
-		prop(field, "prop:scarecrow", 0, 0, 1, function(bp, y)
-			bp:box(0.4, 5, 0.4, 0, y + 2.5, 0, o(Palette.timber[1], "shell", { q = false }))
-			bp:box(4, 0.3, 0.3, 0, y + 3.8, 0, o(Palette.timber[1], "detail"))
-			bp:add("ball", 1.2, 1.2, 1.2, 0, y + 5.2, 0, 0, 0, 0, o(WorldKit.straw, "detail"))
-		end)
+		Scarecrow.draw(field.bp, 0, WorldKit.gy(ctx, field, 0, 0), 0, {
+			post = o(Palette.timber[1], "shell", { q = false }),
+		})
 		for row = -3, 3 do
 			local y = WorldKit.gy(ctx, field, 0, row * 4.5)
 			field.bp:box(46, 0.5, 1.6, 0, y + 0.15, row * 4.5, o(WorldKit.straw, "detail", { col = false }))
 		end
-		WorldKit.life(ctx, "perch", S.scarecrow.x, field.at.y + 5.6, S.scarecrow.z)
+		WorldKit.life(ctx, "perch", S.scarecrow.x, field.at.y + Scarecrow.TOP, S.scarecrow.z)
 	end
 	table.insert(out, field)
 	keep(S.scarecrow.x, S.scarecrow.z, 32)

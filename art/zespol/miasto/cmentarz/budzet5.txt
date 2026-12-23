@@ -1,0 +1,6 @@
+v5_brama: 1132 tris (limit 1200), 12 meshes, box x -6.52..6.52 y -3.03..3.87 z -0.60..13.49
+v5_mur: 229 tris (limit 250), 8 meshes, box x -5.00..5.00 y -0.84..0.84 z -0.60..2.60, end sections equal (37 points)
+v5_naroznik: 92 tris (limit 250), 6 meshes, box x -1.06..1.06 y -1.06..1.06 z -0.60..3.75
+v5_kolumbarium: 768 tris (limit 900), 12 meshes, box x -4.35..4.35 y -1.42..1.42 z -0.60..6.37
+v5_mauzoleum: 2995 tris (limit 3000), 14 meshes, box x -6.45..6.45 y -7.30..8.05 z -0.60..17.54
+v5_latarnia: 182 tris (limit 250), 5 meshes, box x -0.72..0.69 y -0.88..0.70 z -0.40..4.87

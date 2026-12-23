@@ -12,7 +12,7 @@
     {"desc":{"en":"+10 slots in every backpack, including the ones you have yet to find.","pl":"+10 miejsc w każdym plecaku, także w tym, który dopiero zdobędziesz."},"icon":"▣","key":"pockets","name":{"en":"Merchant's Pockets","pl":"Kieszenie Kupca"}},
     {"desc":{"en":"A fourth character slot on your account.","pl":"Czwarte miejsce na postać na koncie."},"icon":"♟","key":"slot4","name":{"en":"Character Slot 4","pl":"Miejsce na postać 4"}},
     {"desc":{"en":"A fifth character slot. Requires slot 4.","pl":"Piąte miejsce na postać. Wymaga miejsca 4."},"icon":"♟","key":"slot5","name":{"en":"Character Slot 5","pl":"Miejsce na postać 5"}},
-    {"desc":{"en":"Five saved looks instead of one.","pl":"Pięć zapisanych zestawów wyglądu zamiast jednego."},"icon":"❖","key":"wardrobePlus","name":{"en":"Wardrobe+","pl":"Garderoba+"}}
+    {"desc":{"en":"Five saved sets instead of one.","pl":"Pięć zapisanych zestawów wyglądu zamiast jednego."},"icon":"❖","key":"wardrobePlus","name":{"en":"Wardrobe+","pl":"Garderoba+"}}
   ],
   "shop": [
     {"cat":"scroll","item":"scroll_oblivion","key":"scroll_oblivion","kind":"item","name":{"en":"Scroll of Oblivion","pl":"Zwój Zapomnienia"}},
@@ -23,6 +23,8 @@
     {"cat":"scroll","dailyLimit":10,"item":"effect_stone","key":"effect_stone","kind":"item","name":{"en":"Stone of Effect Transmutation","pl":"Kamień Przemiany Efektu"}},
     {"cat":"scroll","dailyLimit":1,"item":"transmute_scroll","key":"transmute_scroll","kind":"item","name":{"en":"Scroll of Transformation","pl":"Zwój Przemiany"}},
     {"cat":"service","desc":{"en":"A new unique name for the active character.","pl":"Nowe, unikalne imię aktywnej postaci."},"key":"rename","kind":"rename","name":{"en":"Rename character","pl":"Zmiana imienia"}},
+    {"cat":"travel","item":"stone_return_perm","key":"stone_return_perm","kind":"item","name":{"en":"Everlasting Stone of Return","pl":"Wieczny Kamień Powrotu"}},
+    {"cat":"travel","item":"stone_map_perm","key":"stone_map_perm","kind":"item","name":{"en":"Everlasting Stone of Travel","pl":"Wieczny Kamień Podróży"}},
     {"cat":"backpack","item":"backpack_premium_100","key":"backpack_premium_100","kind":"item","name":{"en":"Wanderer's Backpack (100)","pl":"Plecak Wędrowca (100)"}},
     {"cat":"backpack","item":"backpack_premium_150","key":"backpack_premium_150","kind":"item","name":{"en":"Caravan Backpack (150)","pl":"Plecak Kupca Karawan (150)"}},
     {"cat":"backpack","item":"backpack_premium_200","key":"backpack_premium_200","kind":"item","name":{"en":"Dragon Chest (200)","pl":"Smoczy Kufer (200)"}},

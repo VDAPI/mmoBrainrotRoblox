@@ -375,8 +375,9 @@ for _, ID in IDS do
 					breaks += 1
 				end
 			end
-			-- the step from one side's list to the other's; pieces left out at the inside of a sharp turn
-			expect(breaks >= 1).toBe(true)
+			-- only the step from one side's list to the other's
+			-- (2026-12-23: a hollow's fast opening left 66-stud holes there)
+			expect(breaks).toBe(1)
 		end)
 
 		it(
@@ -553,7 +554,7 @@ describe("Wiszący Most: the bridge over the chasm", function()
 			return s0 + (x - ax) * dx + (z - az) * dz
 		end
 		local planks: { number } = {}
-		local barriers, ropes, posts = 0, 0, 0
+		local rails, rims, ropes, posts = 0, 0, 0, 0
 		for _, prop in pass.props() do
 			local mx, mz = (prop.a[1] + prop.b[1]) / 2, (prop.a[3] + prop.b[3]) / 2
 			local d, s = pass.near(mx, mz)
@@ -563,7 +564,15 @@ describe("Wiszący Most: the bridge over the chasm", function()
 				expect(d < 0.5).toBe(true)
 				expect((prop.a[2] + (prop.h or prop.w) / 2) - assert(pass.deckAt(mx, mz))).toBeNear(0, 0.3)
 			elseif prop.kind == "barrier" then
-				barriers += 1
+				-- along the chasm's rims (2026-12-23): off the deck, on the ground's edge
+				rims += 1
+				for _, p in { prop.a, prop.b } do
+					local off, sp = pass.near(p[1], p[3])
+					expect(off >= bridge.half + 1).toBe(true)
+					expect(math.min(math.abs(sp - s0), math.abs(sp - s1)) < 20).toBe(true)
+				end
+			elseif prop.kind == "rail" then
+				rails += 1
 				for _, p in { prop.a, prop.b } do
 					expect((pass.near(p[1], p[3])) >= bridge.half + 0.5).toBe(true)
 				end
@@ -582,9 +591,54 @@ describe("Wiszący Most: the bridge over the chasm", function()
 		for i = 2, #planks do
 			expect(planks[i] - planks[i - 1] - 1.7 <= 0.5).toBe(true)
 		end
-		expect(barriers).toBe(2)
+		expect(rails).toBe(2)
+		expect(rims >= 4).toBe(true)
 		expect(ropes >= 8 and posts >= 8).toBe(true)
 	end)
+
+	it(
+		"nobody steps off the chasm's rims: an invisible wall before the drop between the rails and the pass's walls",
+		function()
+			local walls: { { number } } = {}
+			for _, prop in pass.props() do
+				if prop.kind == "barrier" or prop.kind == "rail" then
+					table.insert(walls, { prop.a[1], prop.a[3], prop.b[1], prop.b[3] })
+				end
+			end
+			for _, w in pass.walls() do
+				table.insert(walls, w)
+			end
+			local function crosses(a: { number }, b: { number }): boolean
+				for _, w in walls do
+					local function side(ax: number, az: number, bx: number, bz: number, x: number, z: number): number
+						return (bx - ax) * (z - az) - (bz - az) * (x - ax)
+					end
+					local p, q = side(w[1], w[2], w[3], w[4], a[1], a[2]), side(w[1], w[2], w[3], w[4], b[1], b[2])
+					local r, t = side(a[1], a[2], b[1], b[2], w[1], w[2]), side(a[1], a[2], b[1], b[2], w[3], w[4])
+					if p * q <= 0 and r * t <= 0 then
+						return true
+					end
+				end
+				return false
+			end
+			-- from the floor before each end of the bridge towards the chasm, every 2 studs across the pass's floor
+			for _, e in { { s0, 1 }, { s1, -1 } } do
+				local s, into = e[1], e[2]
+				local x, z, dx, dz = TerrainLayers.pointAt(pass.line, s - into * 8)
+				local half = pass.halfAt(s - into * 8)
+				for lat = -half + 1, half - 1, 2 do
+					if math.abs(lat) <= bridge.half + 1.2 then
+						continue
+					end
+					local a = { x - dz * lat, z + dx * lat }
+					local b = { a[1] + dx * into * 34, a[2] + dz * into * 34 }
+					if bare(b[1], b[2]) < pass.floorAt(s) - 12 then
+						expect({ lat, crosses(a, b) }).toEqual({ lat, true })
+					end
+				end
+			end
+		end
+	)
 end)
 
 describe("Szlak Olbrzymów: the ledge, the cairns and the Schronisko", function()

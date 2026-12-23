@@ -830,16 +830,6 @@ local function speed(h: Humanoid): number
 	return math.max(h.WalkSpeed, 1)
 end
 
--- Open world S3: the unlocked outpost on a map, if any (Data/Outposts: one per land).
-local function outpostOn(mapId: string, quests: any): Outposts.Outpost?
-	for _, outpost in Outposts.list do
-		if outpost.map == mapId and Wagon.unlocked(outpost, quests) then
-			return outpost
-		end
-	end
-	return nil
-end
-
 -- Open world S3: a faster way by wagon for the route from `here` (map-relative on `mapId`) to `target`, or nil.
 local function wagonOffer(
 	mapId: string,
@@ -853,14 +843,15 @@ local function wagonOffer(
 		return nil
 	end
 	local quests = State.Get({ "character", "quests" })
-	local start = outpostOn(mapId, quests)
+	local start = Wagon.nearestOn(mapId, quests, here.X, here.Z)
 	if not start then
 		return nil
 	end
-	-- the last land on the route with an unlocked outpost (a cave's target: its region's)
+	-- the last land on the route with an unlocked outpost (a cave's target: its region's), the one nearest the route's
+	-- last point there
 	local finish: Outposts.Outpost? = nil
 	for i = #list, 1, -1 do
-		finish = outpostOn(list[i].map, quests)
+		finish = Wagon.nearestOn(list[i].map, quests, list[i].x, list[i].z)
 		if finish then
 			break
 		end
@@ -958,7 +949,9 @@ local function step()
 	local npcPosition: Vector3? = nil
 	local exit: MapRoute.Exit? = nil
 	local roadExit: MapRoute.Exit? = nil -- S3: the route's next way out (the leg may end at a road bend before it)
-	if target.map == mapId then
+	-- (2026-12-22: a land of this map behind the city, Mill Vale, is walked to like another map: over its gate)
+	local from = { map = mapId, x = r.Position.X - offset.X, z = r.Position.Z - offset.Z }
+	if MapRoute.sameGround(from, { map = target.map, x = target.x, z = target.z }) then
 		finalGoal = true
 		if target.npc then
 			local stand, position = npcStand(target.npc)

@@ -4,11 +4,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CameraClear = require(ReplicatedStorage.Shared.Logic.CameraClear)
+local Lands = require(ReplicatedStorage.Shared.Data.Lands)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Respawn = require(ReplicatedStorage.Shared.Logic.Respawn)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldRegions = require(ReplicatedStorage.Shared.Logic.WorldRegions)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
@@ -165,11 +167,24 @@ local STEP_UP = 7
 local FLOOR_SLACK = 0.5
 local SEARCH_RADIUS = 30
 
--- Terrain plus this map's own geometry: no NPCs (World.Npcs), gathering nodes, monsters or characters.
+-- Terrain plus this map's own geometry, its lands' too (World/LandWriter `Land_<id>`): no NPCs (World.Npcs), gathering
+-- nodes, monsters or characters.
 local function mapGeometry(mapId: string): { Instance }
+	local list: { Instance } = { workspace.Terrain }
 	local world = workspace:FindFirstChild("World")
-	local folder = world and world:FindFirstChild(mapId)
-	return if folder then { workspace.Terrain, folder } else { workspace.Terrain }
+	if world then
+		local folder = world:FindFirstChild(mapId)
+		if folder then
+			table.insert(list, folder)
+		end
+		for _, land in Lands.active() do
+			local built = if land.map == mapId then world:FindFirstChild(`Land_{land.id}`) else nil
+			if built then
+				table.insert(list, built)
+			end
+		end
+	end
+	return list
 end
 
 local function castDown(from: Vector3, length: number, include: { Instance }, water: boolean): RaycastResult?
@@ -250,16 +265,10 @@ local function standable(mapId: string, feet: Vector3): boolean
 		return false
 	end
 	local world = workspace:FindFirstChild("World")
-	local include: { Instance } = { workspace.Terrain }
-	if world then
-		local folder = world:FindFirstChild(mapId)
-		local npcs = world:FindFirstChild("Npcs")
-		if folder then
-			table.insert(include, folder)
-		end
-		if npcs then
-			table.insert(include, npcs)
-		end
+	local include = mapGeometry(mapId)
+	local npcs = world and world:FindFirstChild("Npcs")
+	if npcs then
+		table.insert(include, npcs)
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -297,7 +306,7 @@ function WorldService.SafeSpot(mapId: string, x: number, z: number, radius: numb
 	for _, offset in candidates do
 		local px, pz = x + offset[1], z + offset[2]
 		local feet = if offset[1] == 0 and offset[2] == 0 then first else WorldService.FloorAt(mapId, px, pz)
-		if WorldService.IsInsideMap(mapId, feet) and math.abs(feet.Y - first.Y) < 12 and standable(mapId, feet) then
+		if WorldService.IsInsideRegion(mapId, feet) and math.abs(feet.Y - first.Y) < 12 and standable(mapId, feet) then
 			return CFrame.new(feet + Vector3.new(0, 4, 0)) * CFrame.Angles(0, math.atan2(px, pz), 0), true
 		end
 	end
@@ -337,6 +346,26 @@ WorldService.MapBuilt = WorldBuilder.MapBuilt
 -- Whether a map is still waiting for (or in) its background build.
 function WorldService.IsBuilding(mapId: string): boolean
 	return table.find(WorldBuilder.late, mapId) ~= nil and not WorldService.IsBuilt(mapId)
+end
+
+-- 2026-12-22: whether the ground under a map-relative point still waits for the background build: its map, or the land
+-- of the map it lies on (Data/Lands: written after the start, World/LandWriter, while the map itself is built).
+function WorldService.IsBuildingAt(mapId: string, x: number, z: number): boolean
+	local map = Maps.get(mapId)
+	local land = if map and WorldLayout.isOpen(mapId) then Lands.at(map.offset.x + x, map.offset.z + z) else nil
+	if land and land.map == mapId and WorldBuilder.lateSeconds.lands == nil then
+		return true
+	end
+	return WorldService.IsBuilding(mapId)
+end
+
+-- WaitBuilt for that ground.
+function WorldService.WaitBuiltAt(mapId: string, x: number, z: number, timeout: number): boolean
+	local deadline = os.clock() + timeout
+	while WorldService.IsBuildingAt(mapId, x, z) and os.clock() < deadline do
+		task.wait(0.25)
+	end
+	return WorldService.IsBuilt(mapId) and not WorldService.IsBuildingAt(mapId, x, z)
 end
 
 -- S45: waits (yields) until a map built in the background is ready, at most `timeout` seconds. True when built.

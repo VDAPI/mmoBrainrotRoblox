@@ -58,6 +58,10 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_scriptorium_01 = require("@self/Models/city_scriptorium_01") :: any,
 	city_guildbanners_01 = require("@self/Models/city_guildbanners_01") :: any,
 	city_oblivionshrine_01 = require("@self/Models/city_oblivionshrine_01") :: any,
+	-- 2026-12-22 (round miasto-R15): the Wagon Station (miasto.stacja-wozow v3) beside the Stable under the Horseshoe
+	city_wagonstation_01 = require("@self/Models/city_wagonstation_01") :: any,
+	-- 2026-12-22 (round miasto-R16): the Trial Yard (miasto.plac-proby v5) before the Courtyard of the Iron Oath
+	city_trainingyard_01 = require("@self/Models/city_trainingyard_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in

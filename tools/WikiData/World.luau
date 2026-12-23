@@ -188,6 +188,7 @@ S.file(
 			id = "string",
 			npcs = arr("ref:npcs"),
 			classTabs = "bool",
+			["weekly?"] = "int", -- the shop sells only this many of its entries, others every week (Logic/ShopStock)
 			entries = arr(rec("ShopEntry", {
 				item = "ref:items",
 				gold = "int",
@@ -297,7 +298,8 @@ local function spawnTotals(): { [string]: any }
 	local out: { [string]: any } = {}
 	for _, mapId in Clean.keys(Spawns.byMap) do
 		for _, s in Spawns.byMap[mapId] do
-			if s.areaId then
+			-- (2026-12-23: a camp's own Elite, AreaSpawns.placeElites, is no group of the area with its respawn)
+			if s.areaId and not (s.variant == "elite" and s.post) then
 				local t = out[s.areaId]
 				if not t then
 					t = { groups = 0, monsters = 0, respawnMin = s.respawn.min, respawnMax = s.respawn.max }
@@ -596,7 +598,13 @@ function World.shops(ctx: any): any
 			end
 		end
 		-- S95: class vendors (key kept for the wiki shape)
-		table.insert(list, { id = id, npcs = npcsOf[id] or {}, classTabs = shop.class ~= nil, entries = entries })
+		table.insert(list, {
+			id = id,
+			npcs = npcsOf[id] or {},
+			classTabs = shop.class ~= nil,
+			weekly = if shop.weekly then shop.weekly.count else nil,
+			entries = entries,
+		})
 	end
 	return {
 		shops = list,

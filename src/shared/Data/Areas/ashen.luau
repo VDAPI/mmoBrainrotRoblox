@@ -10,6 +10,7 @@
 -- Data/Terrain/ashen (`lava`), `lakes` holds only the two hot pools.
 
 local Types = require("./Types")
+local WorldModels = require("../../Logic/WorldModels")
 
 -- Building and landmark sites: x, z (map-relative), rot (yaw in degrees; the front of a building is local -Z,
 -- facing (-sin rot, -cos rot): 0 north, 90 west, 180 south, 270 east). Names are unique across all maps (/tparea).
@@ -26,13 +27,13 @@ local SITES: { [string]: Site } = {
 	strandedBoat = { x = -652, z = 650, rot = 30 }, -- a boat stranded on the dry bed far from the water
 	oasisJetty = { x = -560, z = 536, rot = 0 }, -- the old jetty running over the dry bed to the last pond
 	-- R09: the caravan rest of the Dead Oasis (Data/WorldModels dead_oasis, Blender (43, -27)): its carts and awnings
-	caravanGrave = { x = -512, z = 596, rot = 200 }, -- torn tents, overturned wagons, pack animal skeletons
+	caravanGrave = { x = -507, z = 594, rot = 200 }, -- torn tents, overturned wagons, pack animal skeletons
 	-- R09: in the caravan rest of the Dead Oasis (Data/WorldModels dead_oasis), off its carts and walls
-	caravanChest = { x = -512, z = 588, rot = 160 }, -- the chest in the middle of the bed the vultures circle
+	caravanChest = { x = -507, z = 583, rot = 160 }, -- the chest in the middle of the bed the vultures circle
 	-- Ash Orc Warcamp
 	warcampGate = { x = -300, z = -480, rot = 205 }, -- gate of tusks and logs over the ramp
-	bloodPit = { x = -250, z = -570, rot = 0 }, -- the Blood Ring: a sunken arena with stakes
-	orcForge = { x = -166, z = -540, rot = 270 }, -- forge with an ember hearth, anvils, racks of axes
+	bloodPit = { x = -217, z = -545, rot = 0 }, -- the Blood Ring: a sunken arena with stakes
+	orcForge = { x = -345, z = -575, rot = 90 }, -- forge with an ember hearth, anvils, racks of axes
 	warDrum = { x = -250, z = -640, rot = 180 }, -- the great war drum on its dais
 	orcCages = { x = -350, z = -520, rot = 90 }, -- cages with the bones of captives
 	chiefTent = { x = -340, z = -628, rot = 135 }, -- the warchief's tent
@@ -42,15 +43,16 @@ local SITES: { [string]: Site } = {
 	lavafall = { x = 92, z = 138, rot = 135 }, -- the Fire Vein falling from the crater's lip
 	-- stone bridge over the Fire Vein on the road to the ruins (R11: Kuźnia przy Lawie, Data/WorldModels lava_forge: the
 	-- model's origin, the courtyard's middle; its bridge over the Fire Vein north to the hall's porch)
-	lavaBridge = { x = -56.6, z = 298.7, rot = 191 },
+	lavaBridge = { x = -55.8, z = 302.6, rot = 191 },
 	colossus = { x = -150, z = 150, rot = 80 }, -- the Sleeping Colossus: a hill shaped like a lying golem
 	basaltColumns = { x = 214, z = 330, rot = 0 }, -- field of basalt columns
 	impChimneys = { x = -10, z = 60, rot = 0 }, -- fumaroles and charcoal nests of the imps
 	-- Burnt Ruins
 	-- R12: Spalone Ruiny (Data/WorldModels burnt_ruins, the model's origin on the square): the gate's site at the
-	-- foot of the moat's bridge (the gate itself 15 studs on, the road from the lava forge's bridge through both)
-	ruinsGate = { x = -12, z = 536, rot = 11 }, -- the town gate by the road from the bridge
-	ruinsSquare = { x = 0, z = 600, rot = 0 }, -- square with the dry fountain full of embers
+	-- foot of the moat's bridge (the gate itself 27 studs on, the road from the lava forge's bridge through both)
+	-- (2026-12-23: the model 1.7 times as large and 36 studs west: -12, 536 and 0, 600 before)
+	ruinsGate = { x = -57.4, z = 494.9, rot = 11 }, -- the town gate by the road from the bridge
+	ruinsSquare = { x = -36, z = 605, rot = 0 }, -- square with the dry fountain full of embers
 	chimneyRow = { x = 96, z = 600, rot = 90 }, -- alley of lone chimneys
 	burntTemple = { x = 196, z = 640, rot = 90 }, -- temple with a fallen dome
 	belltower = { x = 214, z = 604, rot = 90 }, -- the bell tower that still smoulders
@@ -62,21 +64,30 @@ local SITES: { [string]: Site } = {
 	wyvernStone = { x = 574, z = -360, rot = 250 }, -- a stone wyvern roaring on a low spire by the road
 	nestMesa = { x = 724, z = -500, rot = 270 }, -- the low mesa with the great nest
 	-- R10: Turnie Wywern (Data/WorldModels wyvern_crags): the model's origin, the ash plaza at the crags' foot, the way
-	-- in east-north-east from the lair road's bend
-	wyvernCrags = { x = 390, z = -540, rot = 300 },
+	-- in east-north-east from the lair road's bend (2026-12-23: enlarged, 390, -540 before)
+	wyvernCrags = { x = 362, z = -515, rot = 300 },
 	stoneArch = { x = 678, z = -590, rot = 339 }, -- natural rock arch over the road
 	-- Ash Road
 	kingsAvenue = { x = 220, z = -153, rot = 293 }, -- colossal kings along the old road
 	stoneCaravan = { x = 352, z = -168, rot = 290 }, -- a wagon, oxen and people turned to stone
 	robbedWagons = { x = 450, z = -196, rot = 250 }, -- robbed and burnt wagons, scattered coins
-	basiliskDen = { x = 120, z = -252, rot = 0 }, -- the basilisk's rocky pit
+	-- prepared: basilisk_lair
+	-- the basilisks' lair (2026-12-23, prepared: Leże Bazyliszka, Data/WorldModels basilisk_lair, open to the south; the
+	-- rocky pit at 120, -252 before) and the inside of its serpent's jaw
+	basiliskDen = { x = 118, z = -246, rot = 203 },
+	basiliskJaw = { x = 101, z = -285, rot = 203 },
+	-- prepared: salamander_springs
+	-- the Salamander Springs (2026-12-23, prepared: Równiny Salamander, Data/WorldModels salamander_springs, open north)
+	salamanderSprings = { x = -618.5, z = 180, rot = 12 },
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
 	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
-	-- forecourt; the sunken avenue's mouth west to the arrival, the great tomb east)
-	courtyardWest = { x = 450, z = 178, rot = 90 },
+	-- forecourt; the sunken avenue's mouth west to the arrival, the great tomb east; 2026-12-23: enlarged, 450, 178 before)
+	courtyardWest = { x = 480, z = 163, rot = 90 },
 	courtyardEast = { x = 724, z = 214, rot = 0 }, -- sunken courtyard with altars
 	rockTombs = { x = 520, z = 286, rot = 0 }, -- tombs carved in the scarp under the dunes
+	-- 2026-12-23 (prepared): Gniazda Skorpionów (Data/WorldModels scorpion_nests), the way in to the north
+	dunesNests = { x = 404, z = 492, rot = 0 },
 	forgeGate = { x = 752, z = 0, rot = 90 }, -- the dwarven gate of Deepforge in the Forge Mountain
 	-- Cave mouths
 	mineMouth = { x = -560, z = -745, rot = 180 }, -- the Abandoned Mine's adit in the ridge
@@ -150,7 +161,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_stranded_boat", -640, 642, 30), -- beside the stranded boat's hull
 	free("ash_well_1", -662, 636, 30), -- the boat's side of the dry bed
 	free("ash_well_2", -584, 548, 0), -- by the old jetty
-	free("ash_well_3", -495, 616, 200), -- R09: beside the Dead Oasis's well (Data/WorldModels dead_oasis)
+	free("ash_well_3", -483, 622, 200), -- R09: beside the Dead Oasis's well (Data/WorldModels dead_oasis)
 	free("ash_spring_stones", -646, 286, 270), -- the Hot Spring's sulphur rim, south of Ghasha
 	free("ash_war_drum", -240, -631, 180), -- before the war drum's dais
 	free("ash_chief_tent", -350, -618, 135), -- before the warchief's tent
@@ -161,7 +172,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_hearth_3", 106, 604, 0),
 	-- R12: by the dry fountain's rim in the model's market (Data/WorldModels burnt_ruins, Blender (9.5, 2): west of
 	-- the fountain), off its cracked bell and its stalls
-	free("ash_dry_fountain", -9, 604, 0), -- the rim of the dry fountain on the square
+	free("ash_dry_fountain", -51, 611, 0), -- the rim of the dry fountain on the square
 	free("ash_wyvern_lookout", 590, -352, 250), -- at the foot of the Stone Wyvern's spire
 	-- on the nest mesa's top (its cap is rock: walkable, the rock rule of the other places waived), by the great nest
 	free("ash_great_nest", 712, -492, 270),
@@ -173,7 +184,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_wagon_1", 445, -184, 250), -- by the robbed wagons
 	free("ash_wagon_2", 460, -204, 250),
 	free("ash_wagon_3", 444, -206, 250),
-	free("ash_basilisk_den", 146, -246, 0), -- the east rim of the basilisk's pit, by its rocks
+	free("ash_basilisk_den", 113.6, -256.3, 0), -- before the jaw of the basilisks' lair (2026-12-23; 146, -246 before)
 }
 
 local data: Types.MapAreas = {
@@ -234,26 +245,35 @@ local data: Types.MapAreas = {
 				-60,
 				-56,
 				120,
-				-105.7,
-				226.8,
-				-96.3,
-				275.2,
-				-62.4,
-				268.7,
-				-42.3,
-				372.3,
+				-114.2,
+				230.5,
+				-104.3,
+				273.9,
+				-62.9,
+				266.0,
+				-38.3,
+				392.4,
 				-40,
 				400,
-				-26,
+				-62,
 				470,
-				-4.4, -- R12: through the burnt ruins' gate to the market's kerb (Data/WorldModels burnt_ruins)
-				577.4,
+				-43.5, -- R12: through the burnt ruins' gate to the market's kerb (Data/WorldModels burnt_ruins)
+				566.6,
 			},
 			width = 10,
 			material = "Cobblestone",
 		},
 		{ points = { -520, 0, -526, 200, -520, 380, -548, 480 }, width = 8, material = "Ground" },
 		{ points = { 600, 0, 606, 132 }, width = 12, material = "Pavement" },
+		-- prepared: scorpion_nests
+		-- 2026-12-23 (prepared): from the dunes' road's end to the scorpions' nests (Data/WorldModels scorpion_nests)
+		{ points = { 420, 360, 413, 380, 404, 404.5 }, width = 10, material = "Sand" },
+		-- prepared: basilisk_lair
+		-- 2026-12-23 (prepared): from the old royal road to the basilisks' lair (Data/WorldModels basilisk_lair)
+		{ points = { 166.8, -131, 156.3, -155.8 }, width = 10, material = "Ground" },
+		-- prepared: salamander_springs
+		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
+		{ points = { -637, 81, -634.2, 94.4 }, width = 8, material = "Ground" },
 	},
 	lakes = {
 		{ x = -560, z = 612, r = 24 }, -- the last pond of the oasis
@@ -282,11 +302,11 @@ local data: Types.MapAreas = {
 		at("oasisJetty", 30),
 		-- R09: the Dead Oasis (Data/WorldModels dead_oasis) over the caravans' graveyard: its palms, walls, carts and
 		-- the gate's ruin (the graveyard's own circle before)
-		{ x = -465, z = 610, r = 92 },
+		{ x = -440, z = 614, r = 122 },
 		at("caravanChest", 14),
 		at("warcampGate", 30),
 		-- R08: the orcs' camp (Data/WorldModels orc_camp) over the Blood Ring: its palisade and yurts
-		{ x = -268, z = -562, r = 72 },
+		{ x = -217, z = -545, r = 84 },
 		at("orcForge", 22),
 		at("warDrum", 16),
 		at("orcCages", 16),
@@ -298,8 +318,9 @@ local data: Types.MapAreas = {
 		at("basaltColumns", 26),
 		at("impChimneys", 20),
 		at("ruinsGate", 22),
-		at("ruinsSquare", 88), -- R12: the burnt ruins' walls and corner towers (Data/WorldModels burnt_ruins)
+		at("ruinsSquare", 146), -- R12: the burnt ruins' walls and corner towers (Data/WorldModels burnt_ruins)
 		at("chimneyRow", 30),
+		at("dunesNests", 107), -- 2026-12-23 (prepared): the scorpions' nests
 		at("burntTemple", 34),
 		at("belltower", 16),
 		at("scorpionNests", 14),
@@ -307,15 +328,18 @@ local data: Types.MapAreas = {
 		at("sarcophagi", 18),
 		at("wyvernStone", 24),
 		at("nestMesa", 60),
-		at("wyvernCrags", 84), -- R10: the crags, the mesa and its ramp (Data/WorldModels wyvern_crags)
+		at("wyvernCrags", 113), -- R10: the crags, the mesa and its ramp (Data/WorldModels wyvern_crags)
 		at("stoneArch", 20),
 		at("kingsAvenue", 30),
 		at("stoneCaravan", 20),
 		at("robbedWagons", 20),
-		at("basiliskDen", 30),
-		at("pyramid", 56),
-		at("courtyardWest", 92), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
-		at("lavaBridge", 97), -- R11: the lava forge's model (Data/WorldModels lava_forge)
+		-- prepared: salamander_springs
+		at("salamanderSprings", 113), -- 2026-12-23 (prepared): the springs, the cone and the cliffs
+		-- prepared: basilisk_lair
+		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
+		at("pyramid", 46), -- (its walls end 38 out; 2026-12-23: 56 before, the enlarged tombs reach to 47)
+		at("courtyardWest", 134), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
+		at("lavaBridge", 119), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),
 		at("rockTombs", 30),
 		at("forgeGate", 40),
@@ -387,7 +411,7 @@ local data: Types.MapAreas = {
 			rect = { -280, 440, 280, 780 },
 			groups = 6,
 			profile = "exp", -- S33: swarms of imps
-			arrive = { x = -29, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -58, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.belltower.x, z = SITES.belltower.z },
 			decor = "burnt",
 			packs = { homePacks = 4, patrols = 4, size = { 5, 8 }, pause = { 6, 12 } }, -- 2026-12-17 (PLAN §11)
@@ -399,6 +423,11 @@ local data: Types.MapAreas = {
 			kinds = { "desertScorpion", "desertMummy" },
 			rect = { 330, 300, 780, 780 },
 			groups = 7,
+			-- prepared: gniazda-skorpionow
+			-- the nests' circle lies on the first group; without another roll 0.70 of the ground are mummies (0.33 before),
+			-- live and in the contracts
+			roll = 42,
+			-- (end gniazda-skorpionow)
 			profile = "gold", -- S33: mummies buried with their gold
 			arrive = { x = 401, z = 316 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.buriedKing.x, z = SITES.buriedKing.z },
@@ -436,7 +465,8 @@ local data: Types.MapAreas = {
 			nameKey = "area.ashen_tombs",
 			lv = { 66, 70 },
 			kinds = { "desertMummy", "basilisk" },
-			rect = { 340, 40, 780, 280 },
+			-- (2026-12-23: from 40 north to the edge of the ash road's ground: the enlarged tombs' model takes a third of it)
+			rect = { 340, -76, 780, 280 },
 			groups = 5,
 			arrive = { x = 346, z = 185 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.pyramid.x, z = SITES.pyramid.z },
@@ -464,13 +494,12 @@ local data: Types.MapAreas = {
 			nodes = { "vein_silver", "bush_firebloom" },
 			theme = "bonepit",
 		},
-		{
-			id = "ashen_bonenest", -- a shelf among the crags where the basilisks drag their prey
+		-- before the crags' foot, where the basilisks drag their prey (2026-12-23: moved into the wyvern crags' model, its
+		-- circle is the model's; 524, -580 before)
+		WorldModels.hideout("ashen", "wyvern_crags", {
+			id = "ashen_bonenest",
 			nameKey = "lair.ashen_bonenest.name",
 			area = "ashen_crags",
-			x = 524,
-			z = -580,
-			r = 22,
 			rot = 140,
 			lv = { 62, 64 },
 			elite2 = "basilisk",
@@ -478,15 +507,13 @@ local data: Types.MapAreas = {
 			guardGroups = 3,
 			nodes = { "vein_mithril", "vein_silver", "bush_firebloom" },
 			theme = "bonepit",
-		},
-		{
-			id = "ashen_sunkengrave", -- a fallen-in grave west of the pyramid
+		}),
+		-- a fallen-in grave west of the pyramid (2026-12-23: moved into the desert tombs' model, its circle is the model's;
+		-- 546, 112 before)
+		WorldModels.hideout("ashen", "desert_tombs", {
+			id = "ashen_sunkengrave",
 			nameKey = "lair.ashen_sunkengrave.name",
 			area = "ashen_tombs",
-			-- (R11: 26 studs north of where it was, out of the desert tombs' circle, Data/WorldModels desert_tombs)
-			x = 546,
-			z = 112,
-			r = 22,
 			rot = 275,
 			lv = { 67, 69 },
 			elite2 = "desertMummy",
@@ -494,7 +521,7 @@ local data: Types.MapAreas = {
 			guardGroups = 3,
 			nodes = { "vein_mithril", "bush_firebloom" },
 			theme = "bonepit",
-		},
+		}),
 	},
 }
 

@@ -179,13 +179,14 @@ local function npcMarkers(mapId: string): { string }
 	for _, n in Npcs.list do
 		-- S103: NPCs hidden from the wiki (wiki = false; none since S109) get no marker
 		if n.map == mapId and not n.decoration and n.wiki ~= false then
+			local px, pz = Places.onPicture(mapId, n.position.x, n.position.z)
 			table.insert(
 				out,
 				Svg.marker({
 					id = `npc-{n.id}`,
 					dataId = n.id,
-					x = n.position.x,
-					z = n.position.z,
+					x = px,
+					z = pz,
 					cls = "m-npc",
 					shape = "circle",
 					r = 7,

@@ -11,6 +11,8 @@ local Nature = require("./Nature")
 local Outside = require("../TownGen/Outside")
 local Palette = require("../TownGen/Palette")
 local Parts = require("../TownGen/Parts")
+local Scarecrow = require("../Scarecrow")
+local Shape = require("../../Data/Terrain/meadows")
 local TerrainLayers = require("../TerrainLayers")
 
 local o = Kit.o
@@ -160,16 +162,12 @@ local function fields(out: { Build })
 		-- a scarecrow in every field (owner 2026-11-01: no crows hanging over them, or on the mill)
 		local sx, sz = bp.rng:float(-f.w / 4, f.w / 4), bp.rng:float(-f.d / 4, f.d / 4)
 		local gy = Kit.gy(b, sx, sz)
-		bp:box(0.45, 7, 0.45, sx, gy + 3.2, sz, o(Kit.timber, "shell", { q = false }))
-		bp:box(5, 0.4, 0.4, sx, gy + 5, sz, o(Kit.timber, "shell", { q = false }))
-		bp:box(2.2, 3, 1, sx, gy + 4.4, sz, o({ c = "#5A4A3A", m = "Fabric" }, "detail"))
-		bp:box(4.4, 0.8, 0.9, sx, gy + 5, sz, o({ c = "#4A3E30", m = "Fabric" }, "detail"))
-		bp:add("ball", 1.6, 1.8, 1.6, sx, gy + 6.9, sz, 0, 0, 0, o({ c = "#B8A070", m = "Fabric" }, "detail"))
-		bp:add("cyl", 0.3, 2.8, 2.8, sx, gy + 7.7, sz, 0, 0, 90, o({ c = "#3A3026", m = "Fabric" }, "fine"))
-		bp:add("cyl", 1, 1.6, 1.6, sx, gy + 8.2, sz, 0, 0, 90, o({ c = "#3A3026", m = "Fabric" }, "fine"))
-		for _, side in { -1, 1 } do
-			bp:box(0.4, 1.2, 0.4, sx + side * 2.4, gy + 4.6, sz, o(Kit.straw, "fine"))
-		end
+		Scarecrow.draw(bp, sx, gy, sz, {
+			s = 1.35,
+			mirror = i % 2 == 0,
+			coat = "#5A4A3A",
+			post = o(Kit.timber, "shell", { q = false }),
+		})
 		table.insert(out, b)
 	end
 	-- an abandoned hand cart by the field road (bandits were here)
@@ -740,7 +738,8 @@ end
 local function quarryCrane(out: { Build })
 	local q = sites.quarry
 	local a = math.rad(45)
-	local x, z = q.x + math.sin(a) * 122 * 1.1, q.z - math.cos(a) * 96 * 1.1
+	-- R13: just outside the old quarry model's rim (Data/Terrain/meadows quarry: the model's outline)
+	local x, z = q.x + math.sin(a) * Shape.quarry.rx * 1.12, q.z - math.cos(a) * Shape.quarry.rz * 1.12
 	local b = Kit.build("QuarryCrane", "quarry", x, z, 135) -- local -Z toward the pit
 	local bp = b.bp
 	local wood = Kit.timber

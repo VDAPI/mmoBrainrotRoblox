@@ -26,7 +26,10 @@ local SITES: { [string]: Site } = {
 	crabCove = { x = -440, z = 146, rot = 0 },
 	-- R10: Wrak Przemytników (Data/WorldModels smuggler_wreck): the model's origin, the water's level at the bow's break;
 	-- the beach north-east, the cliff with the sea cave east-south-east where the cape begins
-	smugglerWreck = { x = 366, z = 344, rot = 333 },
+	smugglerWreck = { x = 356, z = 344, rot = 333 },
+	-- (2026-12-23: the two back corners of that cliff, past the wreck's own avoid circle)
+	wreckCliffSouth = { x = 405, z = 427, rot = 333 },
+	wreckCliffNorth = { x = 446, z = 333, rot = 333 },
 	bridge = { x = -251, z = 118, rot = 74 }, -- the stone bridge of the cove road over the river (Data/Terrain crossings)
 	traktCairn = { x = 334, z = -538, rot = 250 }, -- the trakt's milestone cairn where the road leaves the canyon
 	watchpost = { x = -20, z = 152, rot = 180 }, -- the port's wagon stop by the trakt above the town (its plaza)
@@ -37,6 +40,11 @@ local SITES: { [string]: Site } = {
 local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	captain = { x = -12, z = 252, facing = 0 }, -- by the main pier's root, facing the town (voyages: "Wkrótce")
 	angler = { x = 14, z = 252, facing = 0 }, -- the Master Angler's stall by the pier (rods, Data/Rods)
+	-- 2026-12-22: the merchants (art/zespol/swiat/port-mgiel/WPISY.md: map x = minus its x, map z = 300 + its y). The stalls
+	-- are solid boxes with their keeper's place inside, so the trader stands before the counter
+	overseas = { x = 6.6, z = 235.5, facing = 90 }, -- the market's cloth stall, facing the trakt's way in (west)
+	shipwright = { x = 65.7, z = 256, facing = 0 }, -- by the shipyard's corner, facing the quay street (north)
+	fishmonger = { x = 78, z = 255, facing = 70 }, -- the street before the fish market, facing the way up from the town
 }
 
 local function at(name: string, r: number): Types.Circle
@@ -77,7 +85,7 @@ local data: Types.MapAreas = {
 		-- 2 the cove road west over the river's stone bridge to Zatoka Krabów (R10: it ends before the gully down into
 		-- the cove, Data/WorldModels crab_cove)
 		{
-			points = { 0, 192, -24, 192, -60, 190, -140, 172, -251, 118, -350, 96, -400, 76, -434, 60 },
+			points = { 0, 192, -24, 192, -60, 190, -140, 172, -251, 118, -300, 98, -335, 64, -385, 36, -432, 28 },
 			width = 10,
 			material = "Ground",
 		},
@@ -139,8 +147,12 @@ local data: Types.MapAreas = {
 		{ x = 318, z = -560, r = 35 }, -- the respawn point where the trakt leaves the canyon
 		at("lighthouse", 72), -- R11: the cape, its cliffs, stairs and jetty (Data/WorldModels cape_lighthouse)
 		at("bridge", 24),
-		at("crabCove", 84), -- R10: the cove's cliffs, stacks and arch (Data/WorldModels crab_cove)
-		at("smugglerWreck", 100), -- R10: the wreck, its reef and the cliff with the cave (Data/WorldModels smuggler_wreck)
+		at("crabCove", 115), -- R10: the cove's cliffs, stacks and arch (Data/WorldModels crab_cove)
+		-- R10: the wreck, its reef and the cliff with the cave (Data/WorldModels smuggler_wreck). 2026-12-23: 100 and the
+		-- cliff's two back corners, not one wider circle, which took the corner of the lighthouse's own table
+		at("smugglerWreck", 100),
+		at("wreckCliffSouth", 23),
+		at("wreckCliffNorth", 41), -- (wide: the area's arrival point stays off the path behind the cliff)
 		at("traktCairn", 10),
 	},
 	caves = {},
@@ -157,7 +169,7 @@ local data: Types.MapAreas = {
 			kinds = { "swampToad", "carrionCrow" },
 			rect = { -640, -60, -290, 150 },
 			groups = 5,
-			arrive = { x = -306, z = 106 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -304, z = 94 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.crabCove.x, z = SITES.crabCove.z },
 			decor = "crabcove",
 		},

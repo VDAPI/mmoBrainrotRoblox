@@ -5912,8 +5912,45 @@ local LION: Style = {
 	},
 }
 
+---------------------------------------------------------------- the pet wolf (postac.pet_wilk, 2026-12-23)
+
+-- The canine's idle and fidgets on long legs whose feet stay on the ground: planted by the foot solver, the paws kept
+-- flat (Data/PetRigs' wolf map plants the toes, so a paw peels heel first). The canine's own swing and fold put a
+-- running wolf's paws 0.12 studs into it.
+local WOLF_FEET = merge(PLANTED, { FLl = 1, FRl = 1, HLl = 1, HRl = 1 })
+local function planted(gait: Gait, lift: number, liftFront: number, drop: number, level: number, over: any): Gait
+	local out: any = table.clone(gait)
+	out.plant, out.lift, out.liftFront, out.drop, out.level, out.levelIn = true, lift, liftFront, drop, level, 0.6
+	for k, v in over do
+		out[k] = v
+	end
+	return out
+end
+local WOLF: Style = table.clone(CANINE)
+WOLF.gaits = {
+	walk = planted(CANINE.gaits.walk, 0.1, 0.12, 0.02, 1, { bob = 0.01, pawFront = deg(-12), pawHind = deg(-8) }),
+	trot = planted(
+		CANINE.gaits.trot,
+		0.15,
+		0.18,
+		0.03,
+		0.9,
+		{ bob = 0.025, tail = deg(18), pawFront = deg(-20), pawHind = deg(-10) }
+	),
+	gallop = planted(
+		CANINE.gaits.gallop,
+		0.24,
+		0.3,
+		0.05,
+		1,
+		{ bob = 0.05, tail = deg(28), pitch = deg(2), flex = deg(4), pawFront = deg(-30), pawHind = deg(-15) }
+	),
+}
+WOLF.ground = WOLF_FEET
+
 local STYLES: { [string]: Style } = {
 	canine = CANINE,
+	wolf = WOLF,
 	bear = BEAR,
 	boar = BOAR,
 	mammoth = MAMMOTH,

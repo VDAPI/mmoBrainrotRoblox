@@ -41,5 +41,5 @@ return {
 		{ p = { -4.53, 0, 17.4 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { 1.15, -24.8, 3.51 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 	},
-	spin = { prefix = "wiatrak_skrzydla", p = { 0, -7.6, 30.1 } },
+	spin = { { prefix = "wiatrak_skrzydla", p = { 0, -7.6, 30.1 } } },
 }

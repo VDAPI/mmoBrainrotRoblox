@@ -60,6 +60,13 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | `postac.uczen_akademii` | modelarz-postaci | `tools/postac/stroje/uczen_akademii*.py`; `zespol/postac/uczen_akademii-v1` (v2) | v2 | 4.0 | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_uczen_akademii`, 400), paczka `postac-R05` czeka na wgranie; pióro i torba ze zwojami sztywne |
 | `postac.tropiciel` | modelarz-postaci | `tools/postac/stroje/tropiciel*.py`; `zespol/postac/tropiciel-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_tropiciel`, 400), paczka `postac-R05` czeka na wgranie; kołczan sztywny |
 | `postac.pielgrzym` | modelarz-postaci | `tools/postac/stroje/pielgrzym*.py`; `zespol/postac/pielgrzym-v7` | v7 | 4.0 (v2–v6 3.6–3.8) | **zaakceptowane 100** (R05); zintegrowane 2026-12-17 (`outfit_b_pielgrzym`, 400), paczka `postac-R05` czeka na wgranie; ogon kaptura kołysany (HoodTail+HoodTailEnd jako jedna część), kij sztywny |
+| `postac.pet_wilk` (2 wilki) | modelarz-postaci | `tools/pets/spec_wolf.py`; `zespol/postac/pet_wilk-v1` | v4 | 4.0–4.2 | **zaakceptowane 100** (R06); zintegrowane 2026-12-23, paczka `R09-zwierzaki` czeka na import |
+| `postac.pet_szczenie` (2 szczenięta) | modelarz-postaci | `tools/pets/spec_pup.py`; `zespol/postac/pet_szczenie-v1` | v4 | 4.0–4.2 | **zaakceptowane 100** (R09); zintegrowane 2026-12-23, paczka `R09-zwierzaki` czeka na import |
+| `postac.pet_nocna_sowa` | modelarz-postaci | `tools/pets/spec_nightowl.py`; `zespol/postac/pet_nocna_sowa-v1` | v3 | 4.0–4.2 | **zaakceptowane 100** (R09); zintegrowane 2026-12-23, paczka `R09-zwierzaki` czeka na import |
+| `postac.mieszczanin` | modelarz-postaci | `tools/postac/stroje/mieszczanin.py`; `zespol/postac/mieszczanin-v1` (v3) | v3 | – | **zaakceptowane 100** (R06); zintegrowane 2026-12-23 (`outfit_b_mieszczanin`, 1300, każda klasa), paczka `garderoba/do_importu/R06-stroje` czeka na wgranie |
+| `postac.szlachcic` | modelarz-postaci | `tools/postac/stroje/szlachcic.py`; `zespol/postac/szlachcic-v1` (v3) | v3 | – | **zaakceptowane 100** (R06); zintegrowane 2026-12-23 (`outfit_b_szlachcic`, 1500, każda klasa), paczka `garderoba/do_importu/R06-stroje` czeka na wgranie |
+| `postac.wedrowiec` | modelarz-postaci | `tools/postac/stroje/wedrowiec.py`; `zespol/postac/wedrowiec-v1` (v4) | v4 | – | **zaakceptowane 100** (R06); zintegrowane 2026-12-23 (`outfit_b_wedrowiec`, 1400, każda klasa), paczka `garderoba/do_importu/R06-stroje` czeka na wgranie |
+| `postac.zimowe_swieto` | modelarz-postaci | `tools/postac/stroje/zimowe_swieto.py`; `zespol/postac/zimowe_swieto-v1` (v5) | v5 | – | **zaakceptowane 100** (R06); zintegrowane 2026-12-23 (`outfit_b_zimowe_swieto`, 1600, każda klasa), paczka `garderoba/do_importu/R06-stroje` czeka na wgranie |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.
@@ -84,3 +91,12 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 - R05 (2026-12-17): Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym w kodzie (`outfit_b_<id>`); paczka
   /mnt/project-files/zespol/postac/do_wgrania/postac-R05/ (`LISTA.md`, import po jednym stroju). Poprawki Studio
   (tylko dane): Neon Maga Szronu #4FB6FF 0,11, maska Arcymaga chowa włosy.
+
+## Decyzje właściciela 2026-12-23
+- R06–R09 i okno garderoby (R07): wszystko 100, wchodzi do gry.
+- Nowe, dopracowane stroje B są rzadsze i droższe (1200–1800 Odłamków, także dotychczasowe po 400).
+- Ze starych zostaje 12 wybranych przez producenta, przerobionych na ciało B jako tańsze (400–600): `outfit_warrior_bannerlord`,
+  `outfit_cleric_inquisitor`, `outfit_cleric_dawnguard`, `outfit_hunter_wolfpelt`, `outfit_mage_warlock`,
+  `outfit_mage_autumn`, `outfit_lc_wizard_star`, `outfit_lc_shade_night`, `outfit_lc_tailcoat_count`,
+  `outfit_lc_nightlord_black`, `outfit_lc_wanderer_indigo`, `outfit_lc_rose_starry`. Reszta znika dopiero, gdy te są gotowe.
+- Zwierzaki: nowe lepsze niż stare. Zbroje i rzędy wierzchowców: zrobić coś lepszego (karty STARE-R01 bez ocen).

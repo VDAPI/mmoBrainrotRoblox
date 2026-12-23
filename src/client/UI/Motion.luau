@@ -3,7 +3,7 @@
 -- bouncy spring from Theme.Anim.WindowFrom scale and WindowRise pixels lower; closing (when `closing` turns true):
 -- the same path backwards on a short accelerating tween (Theme.Anim.WindowClose), after which the owner removes it.
 --   local p = Motion.progress(scope, closing?)   0 = hidden, 1 = in place (may overshoot 1 a little)
---   Motion.scale(scope, p)                       a UIScale child following p
+--   Motion.scale(scope, p, zoom?)                a UIScale child following p (times `zoom`, a window's own scale)
 --   Motion.rise(p)                               pixels to add to the Y offset (inside a Computed: rise(use(p)))
 --   Motion.popWhen(scope, shown)                 a UIScale child that springs open each time `shown` turns true
 --                                                (popups that stay mounted and only toggle Visible)
@@ -46,10 +46,11 @@ function Motion.progress(scope: Scope, closing: Fusion.Value<boolean>?): Fusion.
 	end)
 end
 
-function Motion.scale(scope: Scope, progress: Fusion.UsedAs<number>): Instance
+function Motion.scale(scope: Scope, progress: Fusion.UsedAs<number>, zoom: Fusion.UsedAs<number>?): Instance
 	return scope:New("UIScale")({
 		Scale = scope:Computed(function(use): number
-			return Theme.Anim.WindowFrom + (1 - Theme.Anim.WindowFrom) * use(progress)
+			local own: number = if zoom ~= nil then use(zoom) else 1
+			return own * (Theme.Anim.WindowFrom + (1 - Theme.Anim.WindowFrom) * use(progress))
 		end),
 	})
 end

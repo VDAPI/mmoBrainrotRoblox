@@ -18172,3 +18172,181 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Testy: `townmodels.spec` (R14: miejsca, NPC w rdzeniu, poza kolizją, przed frontem, dojście z zewnątrz, skryptorium
   zamknięte, ulice / wejścia innych modeli / punkty dojścia wolne, jeden NPC na miejsce), nowy `stallsigns.spec`. Miasto:
   shell 4591, najgorsza komórka 197 / 2925 / 14 świateł (limity 300 / 3650 / 40). Dane wiki.
+
+## 2026-12-22 miasto R15: Stacja Wozów i poprawki audytu statycznego miasta
+- Sztuka `art/zespol/miasto/stacja-wozow/` (`build.py`, `v3.glb`, `WPISY.md`); `tools/kit/town_models.py` SPEC
+  `city_wagonstation_01` → `Data/Town/Models/city_wagonstation_01.luau`, `Data/Town/init` (GEO), `models_geo.json`;
+  paczka `art/zespol/miasto/do_importu/` (`city_wagonstation_01.glb` z `__ref` + `CO-WGRAC-miasto-R15.txt`, R14 usunięta).
+- Plan: `plan.py` (`stacja` z `late` + `post`, `stajnia` bez Zorana, Anzelm na płycie posadzki, ścianki ramp poza
+  ulicami, `WALL_FOOT`, `RETAINING_LAID`), `extras.py` (modele `post` po wypełniaczach i zieleni), `free.py`; regen
+  (`city.luau`, `models.luau`, `furniture.luau` – 1 beczka, 151 lamp). `npcExtra` (Zoran `at = "stacja"`).
+- Audyt: `NpcService` (promień od podłogi), `Data/Town/Models/*` + SPECS (kapłanka za ladą, bankier, sprzedawcy
+  wojownika / maga / łowcy, uzdrowicielka, wdowa młynarza 0,5–1 od kolizji), `Util/TownModels` + `Logic/TownModels.lightTag`
+  (światła modeli z Fx), `tools/PerfCells` (miasto z modelami), `Logic/TownGen/{Parts,Gardens,Fill}` (płoty po gruncie,
+  ogród formalny, skrzynie i beczki na własnym gruncie, kwiaty łąk niżej), `Logic/TownLamps` (latarnie ramp),
+  `Logic/TownTerrain` (stopa muru). Audyt: lewitujące 343 → 6, sloty nad gruntem 66 → 23, ulice 2 → 0, NPC 17 → 12
+  (reszta to zastępcze budowle), latarnie w ulicy 1 → 0, niski mur 1 → 0, ławki w działkach 1 → 0.
+- Testy: `townmodels.spec` (R15), `questplace.spec` (stajnia), nowy `townaudit.spec`. Miasto z modelami: najgorsza
+  komórka 24 świateł (limit 40), świecące L/M/H 12/32/64. Dane wiki.
+### zespol/postac/najemnik-fix: łeb wilka przylega do kołnierza w grze (2026-12-22)
+- Zgłoszenie właściciela (R04): w garderobie łeb wilka na kapturze dobrze, w grze szczelina między futrem a łbem.
+  Przyczyna: `L3_Leb` (wycięty boksem z `L3_Plaszcz`) był częścią sztywną na `UpperTorso`, przesuwaną w
+  `AvatarBuild.placeOutfitB` o offset × rozmiar części / rozmiar spoczynkowy (od środka tułowia, ~0,9 za nim), a kołnierz
+  (warstwa) idzie za klatką ciała i głowy; podgląd (wszystko sztywne) rośnie jednakowo, gra nie.
+- `tools/postac/roblox_b.py`: najemnik bez `extract`/`rigid`, nowa opcja `cage_skip` (kawałki warstwy w boksie poza
+  dopasowaniem klatki zewnętrznej): płaszcz 3520 trójkątów (było 3280 + łeb 240), klatki wszystkich 6 warstw bajt w bajt
+  jak R04. `Data/OutfitsB.luau`: bez `lb_najemnik_polnocy_leb__UpperTorso`.
+- Paczka `do_wgrania/najemnik-fix` (`LISTA.md`): `lb_najemnik_polnocy_plaszcz.fbx` (Layered) i `kb_najemnik_polnocy.fbx`;
+  rendery bpy z tyłu i z boku na ciele B, spoczynek i suwaki (szer. 1,1, głęb. 1,2) przed / po.
+
+## 2026-12-22 miasto R15: okapy domów i płoty ogrodów
+- Pomiar na siatkach GLB (przecięcia trójkątów sąsiadów w miejscach z `KitPick` + `KitSeat.houseFit`): 9 par faktycznie
+  wchodziło w siebie (7 par kamienic patrycjusza po 1,0–1,4; h011×h012 1,1; h096×h097 0,2), po poprawce 0.
+- `Data/Kit` (`city_patrician_01` `foot` 17,5), `docs/miasto/tools/{plan,extras,free}.py` (`LOT_TRIM`, `LOTS_LAID`);
+  regen: w `city.luau` zmienione tylko działki h012 (w 16 → 15) i h096 (w 18 → 17,5), reszta miasta bez zmian.
+- `Logic/TownGen/Parts.fence`: skarpy i dołki; g139, g157, g042 bez przęsła na skarpie, g029 i g057 niżej.
+- Testy: `townaudit.spec` (płot na skarpie i nad dołkiem, okapy domów w rzędzie nie wchodzą w sąsiada).
+
+## 2026-12-22 miasto R16: Plac Próby wojownika
+- Sztuka `art/zespol/miasto/plac-proby/` (`build.py`, `v5.glb`, `WPISY.md`); `tools/kit/town_models.py` SPEC
+  `city_trainingyard_01` → `Data/Town/Models/city_trainingyard_01.luau`, `Data/Town/init` (GEO), `models_geo.json`; paczka
+  `art/zespol/miasto/do_importu/` (`city_trainingyard_01.glb` z `__ref` + `CO-WGRAC-miasto-R16.txt`, R15 zostaje).
+- Plan: `plan.py` (`placProby` z `late` + `post` + `clip`, `POST_STREETS`, `WELLS_MOVED`), `extras.py` (przycinanie
+  ogrodów), `export.py`, `render_top.py`; regen: jedna latarnia więcej, jedna przesunięta o 6, reszta miasta bez zmian.
+- Grunt 0,3 pod piaskiem (rów toru 0,8), kosze ognia jako dwa światła `lamp`. Testy: `townmodels.spec` (R16). Audyt
+  statyczny miasta bez nowych znalezisk.
+- Potem: tabliczki Placu Próby i Domu Kompanii (`signpost`, klucz `town.sign.placProby`, test w `townsigns.spec`).
+
+## 2026-12-22 postac D1: żywy podgląd zwierzaka (`postac.pet_podglad` v1)
+- `Anim/PetActor` (żywy zwierzak w dowolnym `ViewportFrame`: `PetRig`, oddech, mruganie, siad, skrzydła; `closeUp` = kamera
+  do zwierzaka i z powrotem), `Components/PetPreview` (samodzielny podgląd `whole` / `bust`, PNG przy `Icon`, glif bez
+  modelu), `Logic/PetFrame` (kadr). Praca klatkowa stoi, gdy podglądu nie widać, a znika ze scope okna.
+- Podpięte: garderoba (zakładka zwierzaków: z bliska, postać z tyłu; inne zakładki: żywy obok postaci), okno zwierzaka
+  (głowa zamiast glifu, na telefonie PNG, gdy jest). `PreviewTurn`: `Buttons`, `Spin`; `PreviewOrbit.fit`.
+- `Data/PetRigs` `scale` (psowate, sowa, duszek 1,5; kotek 1,4; smoczek 1,75; żaba 1,2), `PetMotion`, `PetRig`,
+  `CosmeticLook.skinnedPet` (`PetScale`, `PetSize`, `PetMiddle`), `PetController` i `PetWander` (`room`, `tuned`).
+- Testy: nowy `petframe.spec`; `petrigs.spec` w rozmiarze z gry (stopy na ziemi, krok, ten sam ruch w skali); `petwander`,
+  `previewturn`. Plansza bpy z tym samym kadrem: `art/zespol/postac/pet_podglad/`.
+- Bez Studio: nie sprawdzono w grze, m.in. czy `ViewportFrame` rusza kośćmi siatki (zwierzak stoi w `WorldModel`),
+  jasności, płynności na telefonie ani zderzeń większych zwierzaków z peleryną i terenem. Po drodze: nieużywana zmienna w
+  `townmodels.spec` (blokowała selene na `main`).
+- Scalenie do `main` (przegląd): w garderobie ten sam zwierzak w tym samym miejscu zostaje przy przebudowie podglądu
+  (`showPet`; konto zmienia się co chwilę i zwierzak wstawał od nowa), a kamera nie trzyma się usuniętego zwierzaka, gdy
+  podgląd nie ma postaci.
+
+## 2026-12-23 miasto R17: nowy mur miejski
+- Sztuka `art/zespol/miasto/mur/` (`build.py`, `v2_a.glb`, `v2_b.glb`, `WPISY.md`); `tools/kit/town_models.py` KIT →
+  `Data/KitColors`; `Data/Kit` (`wallPiece`, `wall:segment`, `wall:segmentPlain`), `Logic/TownGen/Structures.wallPiece`.
+- Paczka `art/zespol/miasto/do_importu/` (2 GLB + `CO-WGRAC-miasto-R17.txt`). Test: `townwall.spec` („Wall pieces”).
+
+## 2026-12-23 postac R09: zwierzaki z przepustek w grze (dwa wilki, dwa szczenięta, Nocna Sowa; właściciel: 100)
+- `art/pets/pet_{wolf_ice,wolf_dusk,pup_snow,pup_wolf,nightowl}.glb`, zrzuty `tools/anim/rigs/`, `Data/PetModels` (`MODEL`,
+  `FALLBACK`), `Data/PetRigs` (`wolf()`, `pup()`, `pet_nightowl`, pole `room`), `Data/QuadStyles` (`wolf`: łapy trzymane na
+  ziemi), `CosmeticLook` (`PetRoom`), `PetController`. Testy: `petrigs.spec` (siad, krok, skrzydła, odstęp).
+- Narzędzia `tools/pets/`: `spec_wolf`, `spec_pup`, `spec_nightowl`, plansze i pomiary; `art/zespol/postac/pet_*/WPISY.md`.
+- Ikony: `ui_shop_06.png` (5 komórek, id do wgrania); Szczenię Wilka w 3/4 z przodu (widać oboje uszu i patyk).
+- Paczka: `/mnt/project-files/garderoba/do_importu/R09-zwierzaki/` + `CO-WGRAC-zwierzaki.txt`. Bez Studio.
+
+## 2026-12-23 postac R06: 4 wspólne stroje na ciele B i cennik
+- `tools/postac/roblox_b.py` (OUTFITS), `Data/OutfitsB`, `Data/Cosmetics` (`sheetOutfit` przyjmuje `bodyB`), nazwy pl/en,
+  skrypty `tools/postac/stroje/{mieszczanin,szlachcic,wedrowiec,zimowe_swieto}.py`, `art/zespol/postac/<id>/` (WPISY, pomiary).
+- Trójkąty 11657 / 11558 / 11404 / 9660. Punkty poza klatką: buty Mieszczanina 7 (do 0,22), Szlachcica 3 (0,25), Zimowego
+  Święta 24 (0,06), płaszcz Wędrowca 7 (0,08), reszta najwyżej 3 (0,04).
+- Ikony garderoby 20 strojów B (z planszy okna R03, Zimowe Święto wyrenderowane z v5): osobny arkusz `ui_shop_07.png` (jak zwierzaki 06: wgrane arkusze zostają).
+- Paczka: `/mnt/project-files/garderoba/do_importu/R06-stroje/` + `CO-WGRAC-R06-stroje.txt`.
+
+## 2026-12-23 sklep za Odłamki: przegląd i drobne poprawki
+- `Data/Products` (`stone_return_perm`, `stone_map_perm`), `Logic/Premium` (`backpack`), `PremiumShopService`,
+  `PremiumShop/Items`, teksty PL/EN, `cos.cat.travel` na wiki, tańsze paczki złota. Testy: `premium.spec`, `paywall.spec`. Bez Studio.
+
+## 2026-12-23 dźwięki: przejścia w jaskiniach i przegląd
+- Przyczyny: zestaw pętli zmieniał się w jednym punkcie (granica sali), źródła dźwięku stały w starych miejscach sprzed
+  powiększenia jaskiń (S134h, część w skale), ta sama pętla grała w 2-3 kopiach nie w takt, a tween głośności kończył się,
+  zanim plik się wczytał (dźwięk wpadał od razu głośno).
+- Nowe: `Logic/CaveAmbience`, `Logic/SoundMix`, `client/Util/SoundFader`, test `caveambience.spec`. Zmienione:
+  `AmbienceController`, `MusicController` (każdy utwór ma własny `Sound`, bez ucinania przy szybkiej zmianie),
+  `BossGateController` (serce bramy), `Data/Ambience.BEATS`.
+- Nieme umiejętności pożyczają plik (`Sfx.FALLBACK`): naciąg Celnego Strzału i Strzału w Serce, Anioł Stróż (wezwanie i
+  ratunek), Serce Feniksa. Bez Studio: nieodsłuchane w grze.
+
+## 2026-12-22 postac: światła przy postaci (rodzaj `light`) i Błędne Ogniki
+- Dane `Data/CosmeticLights` (bryły albo model z `Assets.CosmeticLights`, ruch, ogon, warstwy z `CosmeticStyles`, jedno
+  światło), ruch `Logic/LightMotion` (orbit, hover, swing, rytm `beat`), bryły `Util/LightLook`,
+  `CosmeticLook.applyLight` / `offered`, limit `Logic/WornLights` + `Util/WornLight` (oznaczone: aura, broń, poświata
+  rzadkiej broni, strój B, zwierzak), ruch i limit w `CosmeticFxController`, podgląd w `PreviewFx`, `Config.WornLights`.
+- `light_ogniki` „Błędne Ogniki” (3 ogniki z prostych części) i `light_latarnia` „Latarnia Przewodnika” (kształt danych pod
+  model z importu; bez modelu nic się nie rysuje i nie jest oferowana). Obie `hidden`, bez ceny.
+- Garderoba: zakładka „Światła” tylko gdy jest co pokazać; sklep, pula tygodnia i serwer odmawiają ukrytych. Wiki pomija
+  rodzaj bez opublikowanych rzeczy (`WikiData/Basics`).
+- Klatki do oceny: `tools/postac/swiatla/{pozy.luau,render.py}`. Testy: `cosmeticlights.spec`; lint w `townmodels.spec`.
+
+- v2 „Błędnych Ogników”: rdzeń i płomień z Neon, 3 poświaty, 2 ogony, błysk (rdzeń ×1,5, poświata ×1,9, język `flame`).
+  Podgląd: `LightMotion.streak` (v3), `LightMotion.halo`. Pliki: `CosmeticLights`, `LightMotion`,
+  `LightLook`, `CosmeticLook.addTail`, `CosmeticFxController`, `PreviewFx`, `tools/postac/swiatla/`, `cosmeticlights.spec`.
+- v3: 9 części Neon (było 12), 4 poświaty, `lean` 48–52, ogon zaczyna się w płomieniu (`Tail.up`), światło 0,7 / 6,5, `LightLook.source` + `flame`, garderoba z
+  założonym światłem z 12,1 studa (było 11), wpis latarni `{ -2.2, 2.45, 1.2 }`, `yaw = -15`. Test `LightLook.glow` w Lune.
+- v4: kształt płonącej kropli, 3 poświaty (było 4), fazy i wysokości ogników, krótsze ogony (2,3 / 2,6), `LightLook.fadeTail`,
+  `LIGHT_LOOK_AT` w `Wardrobe`, id świateł w DODATKI. Narzędzia: `render.py --bg`, `zwis.luau` + `odstepy.py` (odstęp
+  latarni od strojów na ruchu z gry; najmniej 0,13 studa na 19 strojach).
+- v5: `LightMotion.axis/tip/rope/straight/show/settle/upright`, `lean` i `tailShown` usunięte, `Halo.upright` (język błysku
+  tylko przy stojącym płomieniu), łagodniejsze zejście górnego ognika przed twarzą, faza środkowego 0,75. `pozy.luau` bierze bieg `VX,VZ` i oko
+  (`render.py --eye WIDOK`).
+
+## 2026-12-23 postac: scalenie świateł i dwóch aur (R08, R09)
+- Światła `light_swiece`, `light_now`, `light_sfera` w `Data/CosmeticLights`, `Data/Cosmetics` (ceny 400–800), Localization;
+  modele i źródła w `art/zespol/postac/swiatlo_*`. Import: `tools/studio/import_lights.luau` (12 modeli z 4 plików, Neon i
+  szkło; sprawdzony w Lune na atrapie). Paczki R08 i R09 z opisem są w plikach projektu (`garderoba/do_importu`).
+- Aura Cienia v2 (`Logic/RibbonMotion`, `Util/RibbonLook`, `RibbonController`, `Vfx/PreviewRibbons`) i Złota Aura v2 (`foil`).
+  Szlif: `deep` w `CosmeticStyles` / `CosmeticLook` / `PreviewFx`, plama cienia bez migania. Plansza wstęg to teraz
+  `tools/postac/aury/plansza_wstegi.py` (obie gałęzie miały `plansza.py`).
+- Garderoba: `RIBBON_ORBIT` ustawiane po `LIGHT_ORBIT`. Testy: `ribbonmotion.spec`, `cosmeticlights.spec` (dzwonki i księżyc
+  razem, pierścienie sfery w jednej płaszczyźnie), `cosmeticstyles.spec` (płatki za piersią, plama).
+
+## 2026-12-23 bossowie R01: naprawa walk (`bossy.walka`)
+- 10 błędów bez zmiany liczb (lista z commitami i to, co czeka na decyzję: `docs/zespol/bossy/R01/walka.md`). Najważniejszy:
+  ciosy `target = "self"` (Wir ostrzy, pierścienie, Uderzenie skrzydeł, Tąpnięcie) nigdy nie padały (`Boss.targetsFor`
+  zwracało `{ nil }`), teraz `BossMechanics.aimPoints`. Walki są przez to trudniejsze, zgodnie z modelem balansu.
+- `Monster.haste` (osobno od `speedFactor`), `Monster.arenaFighters` (boss lochu nie wraca z pełnym HP, póki ktoś walczy).
+
+## 2026-12-23 miasto R18: mury oporowe
+- Sztuka `art/zespol/miasto/mur-oporowy/` (`build.py`, GLB v3, `WPISY.md`); `tools/kit/town_models.py` KIT →
+  `Data/KitColors`; `Data/Kit` (`retain`).
+- `Logic/TownGen/Structures`: `retainSlot`, `retainPosts`, `retainSteps`, `onWay`, `retaining`. Reszta miasta bez zmian.
+- Paczka `art/zespol/miasto/do_importu/` (7 GLB + `CO-WGRAC-miasto-R18.txt`); do importu stoją bryły generatora. Testy:
+  `townwall.spec`. Bez Studio.
+
+## 2026-12-23 postac: blokada barwników na strojach B (R11)
+- `CharacterLook.bodyBOf`, `BodyB.takesDye`, `CosmeticService.DyeRefusal` (pytają: `equip`, `PremiumShopService`,
+  `WanderingMerchantService`, `HuntShopService`), `Wardrobe` (zdanie na karcie, przyciski wyłączone, linia przymiarki),
+  Localization. Test `outfitdyes.spec`.
+
+## 2026-12-23 postac: nowe okno garderoby (R03)
+- `UI/Screens/Wardrobe.luau` (1843 linie) podzielone na `Wardrobe/`: `init`, `Model`, `Depts`, `Pills`, `Preview`, `Shelf`, `Picked`,
+  `Sets`, `Obtain`. Nowe: `Components/LookTile`, `Logic/WardrobeShelf`, `GearLayout.wardrobe` (od nowa), `WindowFrame.WARDROBE` i
+  `zoom`, `PreviewOrbit.stand`. `Window` i `WindowManager`: części okna `Title`, `Corner`, `Scene`, `Zoom`; `Wood.board`: `Left`,
+  `Shade`; `Motion.scale`: `zoom`.
+- `Data/Cosmetics` grupy: Efekty osobno (aury, światła, ślady, broń, awans). Localization: podpisy `cosmetic.<id>.sign`, krótkie nazwy
+  `.short`, stany, źródła; usunięte 15 nieużywanych kluczy `wardrobe.*` i pomoc „(?)” okna (jest pod (i) karty).
+- Testy: nowy `wardrobeshelf.spec`; `gearlayout`, `uiframe` (zoom), `previewturn` (kadr), `textcaps`. Źródła makiet: `tools/postac/okno/`.
+
+## 2026-12-23 miasto R19: Brama Wodna i zejścia
+- Sztuka `art/zespol/miasto/brama-wodna/`, `art/zespol/miasto/zejscia/` (v3, `WPISY.md`); `tools/kit/town_models.py` KIT →
+  `Data/KitColors`; `Data/Kit` (`wall:watergate`, `ramp:*`). Slot może leżeć na spadku: `beginKit(..., tilt)`, `Util/KitAssets`.
+- `Logic/TownGen/Structures`: `walls` (chodnik przy bramie), `waterGateCollision`, `RAMPS`, `rampFlames`, `ramps`, `lamps`; płyta u góry
+  ramp nie leży już na ostatnich stopniach. Plan: `plan.py ramp_flanks`, `extras.py RAMP_FLAMES`.
+- Paczka `art/zespol/miasto/do_importu/` (7 GLB + `CO-WGRAC-miasto-R19.txt`); do importu stoją bryły generatora. Testy:
+  `townwall.spec` (kolizja bramy, chodnik, zejścia bez dziur), `townaudit.spec`. Bez Studio.
+
+## 2026-12-23 miasto R20: cmentarz v5 (gałąź `r20-do-gry`, nie na `main`)
+- Sztuka `art/zespol/miasto/cmentarz/` (`WPISY.md`; tylko 15 GLB do importu); `tools/kit/town_models.py` KIT → `Data/KitColors`;
+  `Data/Kit` (`prop:grave*`, 1:1, kolizja z brył generatora).
+- Nowe `Logic/TownGen/Graveyard` i `Data/Town/graveyard` (strona muru z obiegu wielokąta); `Props.cemetery` usunięte. Plan: `plan.py`
+  `CEMETERY`, `CEMETERY_LAID`, `CEMETERY_PAVING`; `TownLamps` i `TownFurniture` omijają działkę.
+- Paczka `art/zespol/miasto/do_importu/` (15 GLB + `CO-WGRAC-miasto-R20.txt`). Testy: `towngen.spec` „Graveyard” (mur bez przerw,
+  rozmieszczenie, kolizje w obrysie modeli, 5 studów wzdłuż ścieżek, wolna działka). Bez Studio.
+
+## 2026-12-23 miasto: stare rzeczy na ocenione modele
+- Nowe `Logic/TownGen/GardenKit` (dopasowanie do działki, linie żywopłotu). `Gardens.build` zwraca drugą wartość: osobne Buildy modeli
+  (`Fillers`, `Greens`, `Furniture`), `Gardens.all` dokłada je do listy. `Greens.hedgeRow`, `Furniture.draw`; `Props` (studnie, ławka
+  Rynku), `TownTerrain.PLAZA_SIZE.bench`. `city.luau` bez zmian. Zapas z brył w każdym slocie (niskie grządki: sama ziemia, jak dotąd).
+- Testy: nowy `gardenkit.spec`; `townaudit.spec`, `lotpads.spec` dopasowane. Bez Studio.

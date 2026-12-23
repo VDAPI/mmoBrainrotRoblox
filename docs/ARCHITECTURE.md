@@ -452,7 +452,7 @@ type CharacterData = {
   - klient: `RegionLightController` w jaskiniach jest jedynym właścicielem świateł mapy (`Config.CaveLights`),
     `TownFxController` zapala lampy pod ziemią, `WorldLifeController` (krople, pył w smugach, robaczki, pająki,
     nietoperze; pod ziemią zawsze „noc”), `AmbienceController` (nastrój sali z `CaveTerrain.roomAt`,
-    `Ambience.rooms`), `DecorController` (podłoga z silnika, motyw z `decor` sali), `NavController`;
+    `Ambience.rooms`; dźwięk sal i przejścia: `Logic/CaveAmbience`), `DecorController` (podłoga z silnika, motyw z `decor` sali), `NavController`;
   - **kontrakt aren** (komnaty bossów na silniku): środek walki (0, −10); w promieniu 74 st. podłoga płaska na y 0;
     przeszkody z kolizją tylko ≥ 50 st. od środka; pas wejścia |x| < 14 wolny; wnęka (0, 70), wyjście (0, 78), odrodzenie
     (0, 60), lądowanie drużyny (x, 55), ikona bossa (0, −10) bez zmian (`tests/caveterrain.spec`);

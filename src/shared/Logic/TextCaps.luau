@@ -86,6 +86,7 @@ TextCaps.SURFACES = table.freeze({
 	cutscene = { chars = 140 },
 	placeholder = { chars = 20 }, -- an input field's placeholder
 	keyName = { chars = 18 },
+	wardrobeTile = { chars = 17, lines = 1 }, -- a thing's name on its tile (Components/LookTile, 17 to 15 px)
 } :: { [string]: Surface })
 
 -- Sample lengths of the placeholders: names of their kind, numbers 6, anything else OTHER.

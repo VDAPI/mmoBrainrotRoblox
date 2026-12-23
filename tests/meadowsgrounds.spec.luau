@@ -62,7 +62,8 @@ describe("Meadows grounds: groups (open world)", function()
 				n += 1
 			end
 		end
-		expect(n).toBe(#ON)
+		-- (2026-12-23: and the Elites with their own place in the monster camps' models)
+		expect(n).toBe(#ON + #AreaSpawns.placeElites(DATA))
 	end)
 
 	it("gives every ruled ground exactly its count, ~1.5-2x today's monsters (§11)", function()
@@ -127,7 +128,7 @@ describe("Meadows grounds: groups (open world)", function()
 		end
 		expect(first.meadows_banditroad.role).toBe("camp")
 		expect(first.meadows_goblincamp.role).toBe("camp")
-		expect(first.meadows_wolfhills.role).toBe("pack")
+		expect(first.meadows_wolfhills.role).toBe("camp") -- the wolves in their lair (wolf_den)
 	end)
 
 	it("finds a loop for every pack and two ambush pairs on the merchant road", function()

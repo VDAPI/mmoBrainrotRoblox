@@ -388,7 +388,7 @@ end
 -- R08: the goblins' totem, its own Build so it stays when the camp's model (Data/WorldModels goblin_camp) stands for
 -- the camp: on the model's yard left of the chief's throne (Blender (-14, -2)), the quest anchor totem_goblin before it
 -- (Data/Areas meadows); a map offset from the site
-local GOBLIN_TOTEM = { 5.3, -13.1 }
+local GOBLIN_TOTEM = { 8, -19.6 }
 
 local function goblinTotem(out: { Build })
 	local s = sites.goblinCamp

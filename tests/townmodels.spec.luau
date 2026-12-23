@@ -490,3 +490,223 @@ describe("Town models of round R14", function()
 		end
 	end)
 end)
+
+-- 2026-12-22 (R15): the Wagon Station (miasto.stacja-wozow v3) beside the Stable under the Horseshoe: Zoran
+-- (stablemaster) out of the stable onto the station's spot (in the footprint, off the collision, before the front,
+-- reachable), the trainer stays in the stable; the gate's passage walks through; no street, other model or arrival in it.
+describe("Town model of round R15", function()
+	it("places the Wagon Station by the stable with Zoran on its spot", function()
+		local m = Town.model("stacja") :: Town.TownModel
+		expect(m ~= nil).toBe(true)
+		expect(m.geo.model).toBe("city_wagonstation_01")
+		local stable = Town.model("stajnia") :: Town.TownModel
+		expect(math.sqrt((m.x - stable.x) ^ 2 + (m.z - stable.z) ^ 2) < 45).toBe(true)
+		local spot = Town.npcSpot("stablemaster") :: Town.Spot
+		expect(spot.at).toBe("stacja")
+		expect((Town.npcSpot("trainer") :: Town.Spot).at).toBe("stajnia")
+		local floor = m.geo.npcs.stablemaster.p[3]
+		local bx, by = ModelFrame.toLocal(m, spot.x, spot.z)
+		expect(math.abs(bx - 8.0) < 0.1 and math.abs(by + 9.6) < 0.1).toBe(true)
+		expect(inCoreOf(m.geo, bx, by)).toBe(true)
+		for _, c in m.geo.collide do
+			for _, d in { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+				expect({ c, blocks(c, bx + d[1], by + d[2], floor + 0.5, floor + 4.5) }).toEqual({ c, false })
+			end
+		end
+		expect(by < m.geo.box.min[2] + 9).toBe(true)
+		expect(reachable(m.geo, floor, bx, by, {})).toBe(true)
+		-- the passage under the gate (between the pillars, x -1.5..3) walks through to the back
+		expect(reachable(m.geo, 0, 0.7, 8, {})).toBe(true)
+		for _, st in Town.city.streets do
+			for k = 1, #st.pts - 1 do
+				local a, b = st.pts[k], st.pts[k + 1]
+				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+				for s = 0, len, 1 do
+					local t = if len > 0 then s / len else 0
+					local px, py = ModelFrame.toLocal(m, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+					expect({ st.id, inCoreOf(m.geo, px, py) }).toEqual({ st.id, false })
+				end
+			end
+		end
+		for _, other in Town.models do
+			if other ~= m then
+				for _, poly in TownModels.corePolys(other) do
+					for _, c in poly do
+						local px, py = ModelFrame.toLocal(m, c[1], c[2])
+						expect({ other.id, inCoreOf(m.geo, px, py) }).toEqual({ other.id, false })
+					end
+				end
+			end
+		end
+		local ax, az = ModelFrame.point(m, m.geo.arrive[1], m.geo.arrive[2])
+		expect(TownTerrain.isOpen(ax, az)).toBe(true)
+	end)
+end)
+
+-- 2026-12-22 (R16): the Trial Yard (miasto.plac-proby v5) south-west of the Courtyard of the Iron Oath: an open yard on
+-- level ground, off the streets, houses, gardens, lamps and other models, a walk from the Courtyard's stairs to its gate;
+-- walked all over (the track, the platform), its turrets, palisade and masts solid.
+describe("Town model of round R16", function()
+	local m = Town.model("placProby") :: Town.TownModel
+	local barracks = Town.model("donzon") :: Town.TownModel
+
+	it("places the Trial Yard by the barracks, clear of everything of the city", function()
+		expect(m ~= nil).toBe(true)
+		expect(m.geo.model).toBe("city_trainingyard_01")
+		local bx, bz = ModelFrame.point(barracks, barracks.geo.arrive[1], barracks.geo.arrive[2])
+		local gx, gz = ModelFrame.point(m, m.geo.arrive[1], m.geo.arrive[2])
+		expect(math.sqrt((bx - gx) ^ 2 + (bz - gz) ^ 2) < 45).toBe(true)
+		local yard = TownModels.corePolys(m)[1]
+		local function off(id: string, x: number, z: number)
+			local px, py = ModelFrame.toLocal(m, x, z)
+			expect({ id, inCoreOf(m.geo, px, py) }).toEqual({ id, false })
+		end
+		-- both ways: the other outline's points off the yard, the yard's points off the other outline
+		local function apart(id: string, poly: { { number } })
+			for i, p in poly do
+				local q = poly[i % #poly + 1]
+				for t = 0, 1, 0.05 do
+					off(id, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t)
+				end
+			end
+			for _, c in yard do
+				expect({ id, TownGeom.inPoly(poly, c[1], c[2]) }).toEqual({ id, false })
+			end
+		end
+		for _, st in Town.city.streets do
+			for k = 1, #st.pts - 1 do
+				local a, b = st.pts[k], st.pts[k + 1]
+				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+				local nx, nz = (b[2] - a[2]) / len * st.w / 2, -(b[1] - a[1]) / len * st.w / 2
+				-- (the walk to its own gate ends at the threshold)
+				for s = if st.id == "dojsciePlacuProby" and k == 1 then 1 else 0, len, 1 do
+					local x, z = a[1] + (b[1] - a[1]) * s / len, a[2] + (b[2] - a[2]) * s / len
+					for _, side in { -1, 0, 1 } do
+						off(st.id, x + nx * side, z + nz * side)
+					end
+				end
+			end
+		end
+		for _, lot in Town.city.lots do
+			apart(lot.id, TownGeom.rect(lot.x, lot.z, lot.w, lot.d, lot.rot))
+		end
+		for _, g in Town.city.gardens do
+			apart(g.id, g.poly)
+		end
+		for _, other in Town.models do
+			if other ~= m then
+				for _, poly in TownModels.corePolys(other) do
+					apart(other.id, poly)
+				end
+				for _, p in { other.geo.arrive, (other :: any).sign or other.geo.sign } do
+					off(other.id, ModelFrame.point(other, p[1], p[2]))
+				end
+			end
+		end
+		for _, w in Town.city.wells do
+			off("well", w[1], w[2])
+			expect(not TownModels.inEntrance(w[1], w[2], 3)).toBe(true)
+		end
+		for _, list in { Town.city.lamps :: any, Town.city.furniture, Town.city.fillers, Town.city.greens } do
+			for _, o in list do
+				off(o.id or o.kind, o.x, o.z)
+			end
+		end
+	end)
+
+	it("lies on level ground, its gate reached on foot from the Courtyard's stairs", function()
+		-- the ground under and 6 studs round it: no hanging edge (the plinth sinks to -0.9), no bank over the wall
+		for bx = m.geo.box.min[1] - 6, m.geo.box.max[1] + 6, 2 do
+			for by = m.geo.box.min[2] - 6, m.geo.box.max[2] + 6, 2 do
+				local x, z = ModelFrame.point(m, bx, by)
+				local rel = TownTerrain.heightAt(x, z) - m.y
+				local ok = rel <= 0.05 and rel >= -0.85
+				expect({ bx, by, if ok then true else rel }).toEqual({ bx, by, true })
+			end
+		end
+		-- barracks' arrival -> its walk -> Rycerska -> the yard's walk -> the gate -> the platform's steps
+		local way = { { ModelFrame.point(barracks, barracks.geo.arrive[1], barracks.geo.arrive[2]) } }
+		local walk
+		for _, st in Town.city.streets do
+			if st.id == "dojsciePlacuProby" then
+				walk = st.pts
+			end
+		end
+		for k = #walk, 1, -1 do
+			table.insert(way, walk[k])
+		end
+		table.insert(way, { ModelFrame.point(m, 0, -10) })
+		local last: number? = nil
+		for k = 1, #way - 1 do
+			local a, b = way[k], way[k + 1]
+			local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+			for s = 0, len, 0.5 do
+				local x, z = a[1] + (b[1] - a[1]) * s / len, a[2] + (b[2] - a[2]) * s / len
+				local h = TownTerrain.heightAt(x, z)
+				local _, py = ModelFrame.toLocal(m, x, z)
+				if py > -22 then
+					h = m.y -- the yard's floor
+				elseif py < -25 then -- (isOpen keeps 1.5 off the footprint)
+					expect({ k, s, TownTerrain.isOpen(x, z) }).toEqual({ k, s, true })
+				end
+				expect({ k, s, last == nil or math.abs(h - last) <= 0.4 }).toEqual({ k, s, true })
+				last = h
+				for _, lot in Town.city.lots do
+					local poly = TownGeom.rect(lot.x, lot.z, lot.w, lot.d, lot.rot)
+					expect({ lot.id, TownGeom.inPoly(poly, x, z) }).toEqual({ lot.id, false })
+				end
+				for _, lamp in Town.city.lamps do
+					expect({ lamp.id, (lamp.x - x) ^ 2 + (lamp.z - z) ^ 2 > 4 }).toEqual({ lamp.id, true })
+				end
+			end
+		end
+	end)
+
+	it("is walked all over; the turrets, the palisade and the masts are solid", function()
+		-- the path, the track (between the hurdles, beside the ditch), the charge lane, the dummies, the shooting line
+		for _, p in { { 0, -12 }, { -18.6, -12.9 }, { -15, 5 }, { 18.5, -11.5 }, { 18.2, 6 }, { 12.5, 3 } } do
+			expect({ p[1], p[2], reachable(m.geo, 0, p[1], p[2], {}) }).toEqual({ p[1], p[2], true })
+		end
+		-- the platform: a ramp over its steps up to its top, the top clear
+		local up = false
+		local top = false
+		for _, c in m.geo.collide :: { any } do
+			if c.kind == "ramp" and near(c.z[1], 0) and near(c.z[2], 2.25) and c.y[1] < c.y[2] and c.y[2] >= -4.6 then
+				up = true
+			end
+			top = top or (c.kind == "box" and near(c.z[2], 2.25) and blocks(c, 0, 4.6, 0, 2))
+		end
+		expect(up and top).toBe(true)
+		expect(reachable(m.geo, 2.25, 0, 4.6, {})).toBe(true)
+		local function solid(x: number, y: number, z0: number, z1: number): boolean
+			for _, c in m.geo.collide do
+				if blocks(c, x, y, z0, z1) then
+					return true
+				end
+			end
+			return false
+		end
+		for _, s in { -1, 1 } do
+			for _, p in { { s * 10.2, -21 }, { s * 12.2, -3.4 }, { s * 12.6, 8.6 }, { s * 6, -22.8 } } do
+				expect({ p[1], p[2], solid(p[1], p[2], 0.5, 3) }).toEqual({ p[1], p[2], true })
+			end
+			for x = 0, 23 do
+				expect({ s * x, solid(s * x, 22.3, 0.5, 5) }).toEqual({ s * x, true })
+			end
+			-- the inside of a turret is shut
+			expect(reachable(m.geo, 0, s * 10.2, -19.4, {})).toBe(false)
+		end
+		-- the banners on the masts let a body through
+		for _, s in { -1, 1 } do
+			expect(solid(s * 14.2, -3.4, 9.3, 14)).toBe(false)
+		end
+	end)
+
+	it("lights its two fire baskets through the light budget", function()
+		expect(#m.geo.lights).toBe(2)
+		for _, l in m.geo.lights :: { any } do
+			expect(TownModels.lightTag(l.color)).toBe("lamp")
+			expect(math.abs(math.abs(l.p[1]) - 5.6) < 0.1 and math.abs(l.p[2] + 7.47) < 0.1).toBe(true)
+		end
+	end)
+end)

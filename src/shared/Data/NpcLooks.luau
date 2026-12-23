@@ -350,6 +350,15 @@ local NPCS: { [string]: Npc } = {
 	fisher_wit = npc("worker"),
 	angler_master = npc("worker"), -- owner 2026-12-15
 	captain_maren = npc("noble", { add = { g("cape", "second") }, look = { beard = "beard_short" } }), -- Port Mgieł
+	trader_idris = npc(
+		"merchant",
+		{ add = { g("sash", "trim"), g("cape", "main") }, look = { beard = "beard_goatee" } }
+	),
+	shipwright_gniewko = npc(
+		"worker",
+		{ add = { g("bracers", "leather") }, look = { build = "build_strong", beard = "beard_full" } }
+	),
+	fishmonger_dorota = npc("dress", F),
 	woodcutter_gerwazy = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),
 	merchant_lucjan = npc("merchant"),
 	miner_dobromir = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),
@@ -378,6 +387,8 @@ local NPCS: { [string]: Npc } = {
 	wagoner_bogna = npc("worker", F),
 	-- open world S2 (Data/Outposts): the outposts' wagoners (they stand only in the prototype, Data/Npcs OUTPOST_NPCS)
 	wagoner_jarek = npc("worker", { add = { g("hood", "trim") } }),
+	wagoner_radko = npc("worker", { old = true, add = { g("bracers", "leather") } }), -- the Fisher's Haven
+	wagoner_lubawa = npc("worker", { female = true, add = { g("sash", "trim") } }), -- the Mill Village
 	wagoner_mirko = npc("worker", { old = true, add = { g("hood", "main") } }),
 	wagoner_tamir = npc("worker", { add = { g("bracers", "leather") } }),
 	wagoner_ulfa = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),

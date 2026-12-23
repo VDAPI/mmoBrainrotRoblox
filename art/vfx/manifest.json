@@ -419,6 +419,50 @@
       "frames": null,
       "hash": "9bb429b5f7fd4139",
       "custom": false
+    },
+    {
+      "key": "shadowBody",
+      "file": "shadow_body.png",
+      "w": 512,
+      "h": 128,
+      "kind": "trail",
+      "grid": null,
+      "frames": null,
+      "hash": "207dc6e144255743",
+      "custom": false
+    },
+    {
+      "key": "shadowRim",
+      "file": "shadow_rim.png",
+      "w": 512,
+      "h": 128,
+      "kind": "trail",
+      "grid": null,
+      "frames": null,
+      "hash": "4e62ce72d4e818d2",
+      "custom": false
+    },
+    {
+      "key": "foil",
+      "file": "foil.png",
+      "w": 1024,
+      "h": 1024,
+      "kind": "particle",
+      "grid": "8x8",
+      "frames": 64,
+      "hash": "c72b89c86df64c20",
+      "custom": false
+    },
+    {
+      "key": "foilOne",
+      "file": "foil_one.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "d301d6d111213343",
+      "custom": false
     }
   ]
 }

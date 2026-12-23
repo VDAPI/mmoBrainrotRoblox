@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R16",
+ "tytul": "Otwarty świat: kruki, dziki, salamandry i lodowe wilki",
+ "obszar": "swiat",
+ "data": "2026-12-22",
+ "opis": "4 nowe domy potworów. Potwory i postacie na obrazach pokazują tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.krucze-pole",
+   "dzial": "Świat",
+   "tytul": "Krucze Pole",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Olbrzymi martwy dąb na skale (razem 76 studów), pełen kruczych gniazd z kradzionymi błyskotkami, a pod nim zdziczałe zboże, wielkie połatane strachy na wróble i zrujnowana baszta, na którą można wejść. 131×127 st. Kruki z obrazów nie trafią do gry, bo w listopadzie kazałeś usunąć ozdobne kruki z tego pola; zostaną tylko żywe, jako potwory.",
+   "gdzie": "Szepczące Łąki, Krucze Pole (poziom 8–12).",
+   "obrazy": [
+    "krucze-pole.png"
+   ]
+  },
+  {
+   "id": "swiat.debowy-las",
+   "dzial": "Świat",
+   "tytul": "Dębowy Las: Ostoja Dzików",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Olbrzymi pusty Dziadek Dąb (75 studów) z przejściem na wylot w korzeniach, wokół podkowa starych dębów na omszałych skałkach połączonych korzeniami, po których można chodzić, a pod nimi polana do szarż, wielkie błotne kąpielisko ze strumieniem i nora pod wykrotem. 143×142 st.",
+   "gdzie": "Szepczące Łąki, Dębowy Las (poziom 6–11).",
+   "obrazy": [
+    "debowy-las.png"
+   ]
+  },
+  {
+   "id": "swiat.rowniny-salamander",
+   "dzial": "Świat",
+   "tytul": "Równiny Salamander",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Góra gorących źródeł z turkusowo-bursztynowymi basenami i kaskadami, 59-studowy stożek gejzeru, bazaltowe schody na sam szczyt, płyty nad żarem z norami salamander, zrujnowana łaźnia królestwa popiołu i kąt hien przy szerokim placu. 136×135 st.",
+   "gdzie": "Spalone Pustkowia, Równiny (poziom 45–50).",
+   "obrazy": [
+    "rowniny-salamander.png"
+   ]
+  },
+  {
+   "id": "swiat.dolina-wilkow",
+   "dzial": "Świat",
+   "tytul": "Dolina Lodowych Wilków",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "61-studowy wilk z lodu wycięty przez wiatr wyje nad placem watahy, a za nim pęknięty lodowiec z niebieską rozpadliną i lodowym mostem, trzy jamy, czatownia śnieżnej pantery i zgubiona skrytka trapera z palącą się latarnią. 136×140 st.",
+   "gdzie": "Lodowe Szczyty, Dolina (poziom 70–75).",
+   "obrazy": [
+    "dolina-wilkow.png"
+   ]
+  }
+ ]
+}

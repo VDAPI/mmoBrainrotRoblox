@@ -18,6 +18,8 @@
 -- Owner 2026-12-15 (pets variant A, PetService): a fighting pet runs to the monster named by its model's PetTarget
 -- (melee pets to Data/PetCombat STYLE reach, ranged ones keep their place by the owner) and on every new PetStrike hops
 -- at it with a small flash (ranged: a short beam), larger for a skill (PetSkill). The damage is the server's.
+-- D1 (2026-12-22): the pets grew (Data/PetRigs `scale`): each keeps the gap it had to its owner, a stroll's ring and a
+-- monster (Logic/PetWander.room), a flyer hovers with its middle where it was. Data/PetCombat is unchanged.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -57,7 +59,7 @@ function PetController.Init(registry)
 	})
 end
 
-local FOLLOW_OFFSET = Vector3.new(2.6, 0, 2.4) -- the owner's back right, in the owner's space
+local FOLLOW_OFFSET = Vector3.new(2.6, 0, 2.4) -- the owner's back right, in the owner's space (plus the pet's room)
 local TELEPORT_DISTANCE = 60
 local ANIMATED = { flap = true, orbit = true, tail = true }
 -- skinned pets: studs from the camera beyond which the bones update ANIM_FAR_RATE times a second, and not at all
@@ -110,6 +112,8 @@ type PetState = {
 	animAt: number, -- the clock of the bones' last update
 	strike: number, -- the last PetStrike seen
 	leap: number, -- seconds left of the strike hop
+	room: PetWander.Room, -- what its size takes more (none for a rigid look)
+	tuning: PetWander.Tuning,
 }
 
 -- the fight look (owner 2026-12-15)
@@ -276,6 +280,10 @@ function PetController.Start()
 		local at = pet:GetPivot()
 		local look = at.LookVector
 		local seed = Rng.seedOf(pet.Name) + math.floor(os.clock() * 1000)
+		local size, scale = pet:GetAttribute("PetSize"), pet:GetAttribute("PetRoom")
+		local room = if typeof(size) == "Vector3" and type(scale) == "number"
+			then PetWander.room(size.X, size.Y, size.Z, scale)
+			else PetWander.room(0, 0, 0, 1)
 		local created: PetState = {
 			brain = PetWander.new(seed),
 			x = at.Position.X,
@@ -295,6 +303,8 @@ function PetController.Start()
 			animAt = 0,
 			strike = (pet:GetAttribute("PetStrike") :: number?) or 0,
 			leap = 0,
+			room = room,
+			tuning = PetWander.tuned(room),
 		}
 		states[pet] = created
 		return created
@@ -334,7 +344,7 @@ function PetController.Start()
 			state.ownerSpeed += (instant - state.ownerSpeed) * math.min(1, dt * 8)
 			local ownerMoving = state.ownerSpeed > MOVE.ownerMoving
 
-			local follow = root.CFrame * CFrame.new(FOLLOW_OFFSET)
+			local follow = root.CFrame * CFrame.new(FOLLOW_OFFSET + Vector3.new(state.room.side, 0, state.room.along))
 			local fx, fz = follow.Position.X, follow.Position.Z
 			if Vector3.new(state.x - fx, 0, state.z - fz).Magnitude > TELEPORT_DISTANCE then
 				state.x, state.z, state.vx, state.vz = fx, fz, 0, 0
@@ -352,8 +362,19 @@ function PetController.Start()
 				local to = Vector3.new(x, math.max(y + 1, eye.Y), z)
 				return Workspace:Raycast(eye, to - eye, sightParams) == nil
 			end
-			local mode =
-				PetWander.think(state.brain, dt, state.x, state.z, rootAt.X, rootAt.Z, ownerMoving, fx, fz, valid)
+			local mode = PetWander.think(
+				state.brain,
+				dt,
+				state.x,
+				state.z,
+				rootAt.X,
+				rootAt.Z,
+				ownerMoving,
+				fx,
+				fz,
+				valid,
+				state.tuning
+			)
 
 			-- owner 2026-12-15: the fight (PetService's attributes): a melee pet runs to the monster, then hops on a strike
 			local petId = pet:GetAttribute("PetId")
@@ -369,7 +390,8 @@ function PetController.Start()
 			end
 			if targetAt and style and not style.ranged then
 				local away = Vector3.new(state.x - targetAt.X, 0, state.z - targetAt.Z)
-				local stand = math.max(1, style.reach - FIGHT.meleeGap)
+				-- (its nose as far from the monster as before, never out of the reach)
+				local stand = math.clamp(style.reach - FIGHT.meleeGap + state.room.along, 1, style.reach)
 				local dir = if away.Magnitude > 1e-3 then away.Unit else Vector3.xAxis
 				state.brain.tx, state.brain.tz = targetAt.X + dir.X * stand, targetAt.Z + dir.Z * stand
 				mode = "follow"
@@ -446,7 +468,7 @@ function PetController.Start()
 			local height: number
 			local up: Vector3
 			if flying then
-				height = state.y + MOVE.hover + math.sin(clock * 2.5 + state.phase) * MOVE.hoverBob
+				height = state.y + MOVE.hover - state.room.up + math.sin(clock * 2.5 + state.phase) * MOVE.hoverBob
 				up = Vector3.yAxis
 			else
 				state.stride += pace * dt / MOVE.strideLength

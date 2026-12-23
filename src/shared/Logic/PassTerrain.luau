@@ -451,22 +451,63 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 			local d, s = near(x, z)
 			return d >= halfAt(s) + gap * 0.5
 		end
+		local function edgeAt(s: number, side: number, half: number?): { number }
+			local x, z = pointAt(s)
+			local ax, az = pointAt(s - 24)
+			local bx, bz = pointAt(s + 24)
+			local dx, dz = bx - ax, bz - az
+			local len = math.max(1e-6, math.sqrt(dx * dx + dz * dz))
+			dx, dz = dx / len, dz / len
+			local off = ((half or halfAt(s)) + gap) * side
+			return { x - dz * off, z + dx * off, floorAt(s) - 10 }
+		end
+		local function add(a: { number }, b: { number }): boolean
+			if ok(a[1], a[2]) and ok(b[1], b[2]) and ok((a[1] + b[1]) / 2, (a[2] + b[2]) / 2) then
+				table.insert(out, { a[1], a[2], b[1], b[2], math.min(a[3], b[3]) })
+				return true
+			end
+			return false
+		end
+		-- 2026-12-23: a hole in the wall where a hollow opens fast (the straight pieces there cut its corner, so none
+		-- stands): closed in short pieces round the widest floor nearby; where they would still stand on the floor (the
+		-- inside of a hairpin) the hole stays
+		local function close(from: number, to: number, side: number, a: { number }, b: { number })
+			if to - from > 8 * STEP then
+				return
+			end
+			local last = a
+			local n = math.max(1, math.ceil((to - from) / 2))
+			for i = 1, n - 1 do
+				local s = from + (to - from) * i / n
+				local wide = halfAt(s)
+				for ds = -14, 14, 2 do
+					wide = math.max(wide, halfAt(math.clamp(s + ds, from, to)))
+				end
+				local p = edgeAt(s, side, wide)
+				if add(last, p) then
+					last = p
+				end
+			end
+			add(last, b)
+		end
 		for _, side in { -1, 1 } do
 			local prev: { number }? = nil
+			local open: { number }? = nil -- where the wall has a hole: the last piece's end and its way position
+			local openS = 0
 			for k = 0, count do
 				local s = s0 + (s1 - s0) * k / count
-				local x, z = pointAt(s)
-				local ax, az = pointAt(s - 24)
-				local bx, bz = pointAt(s + 24)
-				local dx, dz = bx - ax, bz - az
-				local len = math.max(1e-6, math.sqrt(dx * dx + dz * dz))
-				dx, dz = dx / len, dz / len
-				local off = (halfAt(s) + gap) * side
-				local p = { x - dz * off, z + dx * off, floorAt(s) - 10 }
+				local p = edgeAt(s, side)
 				if prev then
-					local mx, mz = (prev[1] + p[1]) / 2, (prev[2] + p[2]) / 2
-					if ok(prev[1], prev[2]) and ok(p[1], p[2]) and ok(mx, mz) then
-						table.insert(out, { prev[1], prev[2], p[1], p[2], math.min(prev[3], p[3]) })
+					local ds = (s1 - s0) / count
+					local a = prev
+					if ok(a[1], a[2]) and ok(p[1], p[2]) and ok((a[1] + p[1]) / 2, (a[2] + p[2]) / 2) then
+						if open then
+							close(openS, s - ds, side, open, a)
+							open = nil
+						end
+						add(a, p)
+					elseif not open and k > 1 then
+						open, openS = a, s - ds
 					end
 				end
 				prev = p
@@ -618,14 +659,71 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 						w = if i == 0 or i == posts then 1 else 0.6,
 					})
 				end
-				-- an invisible rail outside the ropes, a little past both ends
+				-- an invisible rail outside the ropes, a little past both ends (its own kind: a Blender bridge brings its
+				-- own rails and takes these away, Data/WorldModels `replaces`)
 				table.insert(out, {
-					kind = "barrier",
+					kind = "rail",
 					a = across(s0 - 2, side * (bh + 1.2), deckY(s0) + 4),
 					b = across(s1 + 2, side * (bh + 1.2), deckY(s1) + 4),
 					w = 1,
 					h = 14,
 				})
+			end
+			-- 2026-12-23: an invisible wall along both of the chasm's rims, from the rails to the pass's own walls: there
+			-- is no way back up from the stream
+			local r = shape.river
+			if r then
+				local rl = TerrainLayers.line(r.pts)
+				local reach = r.half + (r.below or 0) / 2.5 + 2 -- the wall's slope over the water, and a step back
+				local STEP = 6
+				for side = -1, 1, 2 do
+					local prev: { number }? = nil
+					for k = 0, math.ceil(rl.length / STEP) do
+						local rx, rz, rdx, rdz = TerrainLayers.pointAt(rl, math.min(k * STEP, rl.length))
+						local x, z = rx - rdz * reach * side, rz + rdx * reach * side
+						local d, s = near(x, z)
+						local p: { number }? = nil
+						if d <= halfAt(s) + shape.walls.gap + STEP then
+							p = { x, floorAt(s) + 4, z }
+						end
+						if p and prev then
+							local a, b = prev, p
+							-- cut at the bridge: from the rail outwards
+							local da, sa = near(a[1], a[3])
+							local db, sb = near(b[1], b[3])
+							local la, lb = da * sideOf(a[1], a[3], sa), db * sideOf(b[1], b[3], sb)
+							local edge = bh + 1.2
+							local function cut(from: number, to: number)
+								if to - from > 0.02 then
+									local function mix(i: number, t: number): number
+										return a[i] + (b[i] - a[i]) * t
+									end
+									table.insert(out, {
+										kind = "barrier",
+										a = { mix(1, from), mix(2, from), mix(3, from) },
+										b = { mix(1, to), mix(2, to), mix(3, to) },
+										w = 1,
+										h = 16,
+									})
+								end
+							end
+							-- where across the way (0..1 between the two points) the deck's edges lie
+							local span = lb - la
+							local t0 = if math.abs(span) < 1e-6 then 2 else (-edge - la) / span
+							local t1 = if math.abs(span) < 1e-6 then 2 else (edge - la) / span
+							if t0 > t1 then
+								t0, t1 = t1, t0
+							end
+							if t1 <= 0 or t0 >= 1 then
+								cut(0, 1)
+							else
+								cut(0, math.clamp(t0, 0, 1))
+								cut(math.clamp(t1, 0, 1), 1)
+							end
+						end
+						prev = p
+					end
+				end
 			end
 			-- a stone pier under each end, standing out of the chasm's wall below its lip
 			for _, sp in { s0 + 10, s1 - 10 } do
@@ -680,7 +778,8 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 			local sgn = if hut.off >= 0 then 1 else -1
 			local fx, fz = -rx * sgn, -rz * sgn
 			local gx, gz = dx, dz
-			local W, D, H = 12, 10, 7
+			-- 8 high: with 7 the lintel left 4.4 over the ground, a body needs 5 (2026-12-23 audit)
+			local W, D, H = 12, 10, 8
 			local y0 = math.huge
 			for _, corner in { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do
 				local px = cx + gx * corner[1] * W / 2 + fx * corner[2] * D / 2

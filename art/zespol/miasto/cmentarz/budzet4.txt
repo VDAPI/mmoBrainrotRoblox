@@ -1,0 +1,5 @@
+v4_mauzoleum: 2959 tris (limit 3000), 16 meshes, box x -6.40..6.40 y -7.30..8.00 z -0.60..17.54
+v4_kolumbarium: 816 tris (limit 900), 12 meshes, box x -4.35..4.35 y -1.42..1.42 z -0.60..6.37
+v4_drzewo: 1322 tris (limit 1500), 8 meshes, box x -8.74..8.49 y -9.54..7.85 z -0.47..16.88
+v4_latarnia: 182 tris (limit 250), 7 meshes, box x -0.72..0.69 y -0.88..0.70 z -0.40..4.87
+v4_plotek: 106 tris (limit 150), 4 meshes, box x -2.88..2.88 y -0.38..0.38 z -0.40..1.82

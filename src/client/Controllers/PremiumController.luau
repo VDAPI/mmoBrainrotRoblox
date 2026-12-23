@@ -83,7 +83,7 @@ function PremiumController.Init(registry)
 	WindowManager.Register({
 		id = "wardrobe",
 		titleKey = "window.wardrobe.title",
-		size = WindowManager.Size("L"), -- HUD R02: was 980 x 640
+		size = Vector2.new(1240, 720), -- Logic/WindowFrame.WARDROBE, grown on a small PC screen by its `zoom`
 		build = function(s)
 			return Wardrobe(s, {
 				OpenShop = function(tab: string?)

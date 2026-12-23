@@ -30,6 +30,16 @@ describe("Town signs", function()
 		end
 	end)
 
+	it("name the places without an NPC of their own", function()
+		for _, id in { "gildia", "placProby" } do
+			local n = 0
+			for _, sign in signs do
+				n += if sign.at == id then 1 else 0
+			end
+			expect({ id, n }).toEqual({ id, 1 })
+		end
+	end)
+
 	it("stand on open ground, clear of the NPCs, near their NPC", function()
 		for _, sign in signs do
 			expect(TownTerrain.isOpen(sign.x, sign.z, 1.5)).toBe(true)

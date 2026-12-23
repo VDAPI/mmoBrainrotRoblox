@@ -18,10 +18,15 @@ export type Flat = { x: number, z: number, r: number, blend: number, y: number? 
 -- Ramp point: { x, z, y? } (y = nil: the ground height there before the ramp).
 export type Ramp = { w: number, pts: { { number } } }
 export type Theme = { rect: { number }, theme: string }
-export type Patch = { x: number, z: number, r: number, material: string }
+-- A painted circle, or with `x2`, `z2` a band `r` either side of the line from (x, z) to (x2, z2) with round ends.
+export type Patch = { x: number, z: number, r: number, material: string, x2: number?, z2: number? }
 export type Crossing = { x: number, z: number, kind: "stone" | "wood" | "ford" }
 -- Quarry profile breakpoint: normalised radius e and terrace height y (nil = the ground around the pit).
 export type Level = { e: number, y: number? }
+-- R13: the old quarry's rim (Data/WorldModels old_quarry): at the map angle `a` (degrees, 0 = +x, 90 = +z) the ground
+-- at the pit's edge (e = 1) is at `y`, stays there `hold` (in e, default 0) further out and eases back into the ground
+-- around over `fade` (in e) past that.
+export type RimPoint = { a: number, y: number, fade: number, hold: number? }
 
 local sites = assert(Areas.sites, "meadows sites")
 
@@ -40,24 +45,44 @@ local flats: { Flat } = {
 	{ x = 745, z = 330, r = 16, blend = 8 },
 	{ x = -700, z = 30, r = 10, blend = 12 }, -- respawn points
 	{ x = -60, z = -250, r = 10, blend = 12 },
-	{ x = 120, z = 300, r = 10, blend = 12 },
+	{ x = 120, z = 300, r = 10, blend = 12 }, -- (R13: in the merchants' waystation's yard, its flat below)
 	{ x = 395, z = -150, r = 10, blend = 12 },
 	site("gate", 14, 16),
 	site("shrine", 13, 22),
-	site("farm", 44, 30),
+	site("farm", 66, 24), -- R13: under the whole meadow farm model (Data/WorldModels meadow_farm: fields, orchard)
 	site("fisher", 16, 18, 1.2),
 	site("woodcutter", 22, 22),
 	site("ruins", 18, 18),
 	site("stonecircle", 16, 20),
 	site("mill", 18, 24),
 	site("wagon", 12, 14),
-	site("banditCamp", 52, 30),
+	site("banditCamp", 106, 24),
 	site("minerShed", 14, 16),
-	site("goblinCamp", 56, 30),
+	site("goblinCamp", 106, 24),
 	site("hunterCamp", 15, 14),
+	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
+	-- prepared: wolf_den
+	site("wolfTor", 106, 30, 14), -- the Wolves' Lair (Data/WorldModels wolf_den): the knoll's top cut, its tor stands there
+	-- prepared: bear_ravine
+	{ x = 590, z = 284, r = 10, blend = 12 }, -- the ravine's respawn point, out before the Bears' Ravine (bear_ravine)
+	-- prepared: toad_mire
+	site("toadHall", 74, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
+	{ x = -387, z = 693, r = 27, blend = 16, y = -0.4 }, -- its Elite II's meadow beside the way in (camp.elite)
+	-- prepared: old_oakwood
+	site("wallow", 84, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
+	-- prepared: rabbit_glade
+	site("rabbitHill", 80, 24), -- the Rabbits' Glade (Data/WorldModels rabbit_glade)
 }
 for _, s in assert(Areas.npcSpots, "meadows npc spots") do
-	table.insert(flats, { x = s.x, z = s.z, r = 8, blend = 10 })
+	-- R13: a spot on a big site's flat keeps that flat's level (the farmer in the meadow farm model's yard: its own
+	-- flat stood 2 studs over the yard's, a bump through the model's floor)
+	local onSite = false
+	for _, f in flats do
+		onSite = onSite or (f.r >= 30 and (s.x - f.x) ^ 2 + (s.z - f.z) ^ 2 < (f.r - 8) ^ 2)
+	end
+	if not onSite then
+		table.insert(flats, { x = s.x, z = s.z, r = 8, blend = 10 })
+	end
 end
 
 -- Owner 2026-12-08 ("the maps are square, make them more interesting, portals in canyons or at real cave mouths"):
@@ -180,19 +205,12 @@ local rim = {
 local MAP_HALF = 1008 -- Data/Maps meadows size / 2
 local SEAM_RUN = 52
 local BASE_RAMPS: { Ramp } = {
-	{ w = 9, pts = { { 676, 346 }, { 640, 336, 15 }, { 600, 326, 9.5 }, { 556, 316, 4.6 }, { 522, 300 } } },
-	{ w = 9, pts = { { 428, -126 }, { 448, -150, -1.5 }, { 470, -176, -1.5 } } },
-	{ w = 9, pts = { { 488, -186, -1.5 }, { 530, -196, -4.2 }, { 575, -192, -7 }, { 600, -180, -7 } } },
-	{
-		w = 9,
-		pts = {
-			{ 600, -180, -7 },
-			{ 630, -160, -7 },
-			{ 640, -125, -9.5 },
-			{ 622, -100, -12.5 },
-			{ 600, -95, -12.5 },
-		},
-	},
+	{ w = 9, pts = { { 670, 354 }, { 640, 336, 15 }, { 600, 326, 9.5 }, { 556, 316, 4.6 }, { 522, 300 } } },
+	-- R13: from the bandit road down to the old quarry's floor before its mouth, where the model's own road starts
+	-- (Data/WorldModels old_quarry, Blender (-1, -68)); the two ramps round the old pit's terraces went with them
+	{ w = 9, pts = { { 428, -126 }, { 454, -124, -6 }, { 484, -121, -12.5 } } },
+	-- the dry causeway from the Toadmire's arrival to the Toads' Mire (Data/WorldModels toad_mire: its way in)
+	{ w = 9, pts = { { -456, 632 }, { -438, 634, 0.3 }, { -400, 636, 0 } } },
 }
 
 export type Variant = {
@@ -309,7 +327,7 @@ return table.freeze({
 	hills = {
 		-- Wolf Hills: the ridge with the stone circle, a southern knoll, smaller hills
 		{ x = -340, z = -150, rx = 66, rz = 150, rot = 8, h = 15, flat = 0.22 },
-		{ x = -355, z = 205, rx = 70, rz = 86, rot = -10, h = 10, flat = 0.1 },
+		{ x = -355, z = 205, rx = 70, rz = 86, rot = -10, h = 5, flat = 0.1 },
 		{ x = -425, z = -275, rx = 46, rz = 40, rot = 0, h = 7, flat = 0 },
 		{ x = -290, z = -290, rx = 34, rz = 30, rot = 0, h = 5, flat = 0 },
 		{ x = -420, z = 120, rx = 40, rz = 50, rot = 0, h = 6, flat = 0 },
@@ -334,6 +352,8 @@ return table.freeze({
 		{ x = 705, z = -10, rx = 60, rz = 55, rot = 0, h = 8, flat = 0 },
 		{ x = 330, z = -240, rx = 50, rz = 45, rot = 0, h = 5, flat = 0 },
 		{ x = 520, z = -660, rx = 60, rz = 55, rot = 0, h = 8, flat = 0 },
+		-- R13: the slope the old quarry is cut into (Data/WorldModels old_quarry), up to its rim behind the horseshoe
+		{ x = 640, z = -120, rx = 95, rz = 125, rot = 0, h = 36, flat = 0.35 },
 		{ x = 760, z = -560, rx = 50, rz = 70, rot = 0, h = 10, flat = 0 },
 	} :: { Hill },
 	-- Eastern highland: Bear Ridge stands ~20 studs over the plains; Bear Ravine is cut into it.
@@ -365,21 +385,40 @@ return table.freeze({
 	-- in the shallows and grey gravel in the deep, its dry shore a ring of sand (Logic/MeadowsTerrain).
 	pond = { x = 738, z = 278, r = 16, ragged = 1.8, blend = 6, deep = 4.5, shore = 0.3 },
 	-- Old Quarry: elliptic pit, three terraces (outer ring -> bottom), each `y` deep, walls between them.
+	-- R13 (Data/WorldModels old_quarry, its origin at the mouth's floor (552, -120) on -12.5): the pit is the model's
+	-- outline (its floor ellipse round Blender (0, 8): 63 across the mouth's axis, 69 along it), one floor at -12.5 under
+	-- the model's terraces (the model stands on it and its walls reach the ground), the ground at its edge as high as the
+	-- model's rim (`rim`: the horseshoe's back at +36, its ends down to the floor in the open mouth to the west).
 	quarry = {
 		x = sites.quarry.x,
 		z = sites.quarry.z,
-		rx = 122,
-		rz = 96,
+		rx = 63,
+		rz = 69,
 		-- breakpoints of the profile by normalised radius e (1 = rim): ground outside, terraces inside
 		levels = {
-			{ e = 1.07, y = nil },
-			{ e = 1.0, y = -1.5 },
-			{ e = 0.83, y = -1.5 },
-			{ e = 0.78, y = -7 },
-			{ e = 0.56, y = -7 },
-			{ e = 0.51, y = -12.5 },
+			{ e = 1.0, y = nil },
+			{ e = 0.97, y = -12.5 },
 			{ e = 0, y = -12.5 },
 		} :: { Level },
+		noise = 0, -- the floor level under the model's gravel (no bumps through it)
+		-- the model's rim by angle (Blender rim height - 12.5 a stud under its top, the mouth at the floor), easing
+		-- into the hill behind and the slopes beside it; the mouth's floor on out under the model's road (`hold`), then
+		-- up into the meadow over a whole radius (the ramp's slope)
+		rim = {
+			{ a = 0, y = 35.5, fade = 0.4 },
+			{ a = 40, y = 35.5, fade = 0.5 },
+			{ a = 62, y = 35.5, fade = 0.8 },
+			{ a = 76, y = 30.5, fade = 0.8 },
+			{ a = 90, y = 14.5, fade = 0.8 },
+			{ a = 105, y = -2, fade = 0.9 },
+			{ a = 118, y = -12.5, fade = 1, hold = 0.22 },
+			{ a = 242, y = -12.5, fade = 1, hold = 0.22 },
+			{ a = 255, y = -2, fade = 0.9 },
+			{ a = 270, y = 14.5, fade = 0.8 },
+			{ a = 284, y = 30.5, fade = 0.8 },
+			{ a = 298, y = 35.5, fade = 0.8 },
+			{ a = 320, y = 35.5, fade = 0.5 },
+		} :: { RimPoint },
 	},
 	-- Paths with their own height: down into Bear Ravine by the hunter's camp, the quarry ramps (open world S1: and the
 	-- way up the west canyon to the seam with the city, `variant`).
@@ -422,11 +461,50 @@ return table.freeze({
 	-- Ground patches painted over the theme (first match wins).
 	patches = {
 		{ x = sites.wallow.x, z = sites.wallow.z, r = 18, material = "Mud" }, -- boar wallow
-		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 46, material = "Ground" },
-		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 50, material = "Ground" },
+		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 72, material = "Ground" },
+		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 76, material = "Ground" },
 		{ x = sites.hunterCamp.x, z = sites.hunterCamp.z, r = 10, material = "Ground" },
-		{ x = -611, z = -195, r = 13, material = "Ground" }, -- vegetable plot of the farm
+		-- vegetable plot of the farm (R13: under the meadow farm model's garden west of its yard)
+		{ x = -693, z = -195, r = 13, material = "Ground" },
 		{ x = sites.mill.x, z = sites.mill.z, r = 15, material = "Ground" },
 		{ x = sites.woodcutter.x, z = sites.woodcutter.z, r = 16, material = "Ground" },
+		-- the Crows' Field (Data/WorldModels crow_field: X = 6 + x, Z = -16 - y): bare soil under its fields, tracks and
+		-- trodden spots, mud under the ditches and the flooded field, so no terrain grass grows through the model's soil
+		{ x = -94, z = 48, x2 = -54, z2 = 50, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -54, z = 50, x2 = -34, z2 = 47, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -34, z = 47, x2 = -20, z2 = 38, r = 3.5, material = "Mud" }, -- ditch
+		{ x = 89, z = 12, x2 = 90, z2 = -6, r = 3.5, material = "Mud" }, -- ditch
+		{ x = 90, z = -6, x2 = 93, z2 = -44, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -48, z = -99, x2 = 2, z2 = -102, r = 3.5, material = "Mud" }, -- ditch
+		{ x = -77, z = 26, x2 = -41, z2 = 22, r = 26.2, material = "Ground" }, -- zboze_a
+		{ x = -23, z = -83, x2 = 3, z2 = -73, r = 22.8, material = "Ground" }, -- zboze_b
+		{ x = 38, z = 34, x2 = 74, z2 = 24, r = 34.2, material = "Ground" }, -- pole_c
+		{ x = 113, z = -8, x2 = 115, z2 = -32, r = 26.2, material = "Mud" }, -- pole_d
+		{ x = -82, z = -55, x2 = -74, z2 = -61, r = 25.1, material = "Ground" }, -- pole_e
+		{ x = -52, z = -111, x2 = -4, z2 = -119, r = 14.8, material = "Ground" }, -- zboze_f
+		{ x = 98, z = -90, x2 = 118, z2 = -102, r = 21.7, material = "Ground" }, -- zboze_g
+		{ x = -60, z = 71, x2 = -20, z2 = 81, r = 18.2, material = "Ground" }, -- zboze_h
+		{ x = -128, z = 4, x2 = -124, z2 = -40, r = 14.8, material = "Ground" }, -- pole_i
+		{ x = 35, z = 83, x2 = 73, z2 = 79, r = 13.7, material = "Ground" }, -- zboze_j
+		{ x = -125, z = -75, x2 = -119, z2 = -81, r = 14.8, material = "Ground" }, -- pole_k
+		{ x = 60, z = -6, x2 = 66, z2 = -22, r = 11.4, material = "Ground" }, -- zboze_l
+		{ x = 17, z = -96, x2 = 47, z2 = -100, r = 12.5, material = "Ground" }, -- zboze_m
+		{ x = -24, z = -20, r = 23, material = "Ground" },
+		{ x = -60, z = -93, r = 12, material = "Ground" },
+		{ x = 84, z = -63, r = 14, material = "Ground" },
+		{ x = -74, z = 64, r = 11, material = "Ground" },
+		{ x = -28, z = -20, x2 = -78, z2 = -16, r = 6, material = "Ground" }, -- track
+		{ x = -78, z = -16, x2 = -94, z2 = -15, r = 6, material = "Ground" }, -- track
+		{ x = -16, z = -4, x2 = -4, z2 = 22, r = 4.5, material = "Ground" }, -- track
+		{ x = -4, z = 22, x2 = 6, z2 = 40, r = 4.5, material = "Ground" }, -- track
+		{ x = 6, z = 40, x2 = 9, z2 = 54, r = 4.5, material = "Ground" }, -- track
+		{ x = -3, z = 21, x2 = 20, z2 = 26, r = 4.5, material = "Ground" }, -- track
+		{ x = 20, z = 26, x2 = 58, z2 = 30, r = 4.5, material = "Ground" }, -- track
+		{ x = 58, z = 30, x2 = 86, z2 = 35, r = 4.5, material = "Ground" }, -- track
+		{ x = 60, z = 19, x2 = 74, z2 = 6, r = 4.2, material = "Ground" }, -- track
+		{ x = 74, z = 6, x2 = 81, z2 = -12, r = 4.2, material = "Ground" }, -- track
+		{ x = 81, z = -12, x2 = 84, z2 = -60, r = 4.2, material = "Ground" }, -- track
+		{ x = -34, z = -38, x2 = -44, z2 = -58, r = 4.2, material = "Ground" }, -- track
+		{ x = -44, z = -58, x2 = -60, z2 = -92, r = 4.2, material = "Ground" }, -- track
 	} :: { Patch },
 })
