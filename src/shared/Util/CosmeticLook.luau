@@ -19,6 +19,8 @@ local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
 local RibbonLook = require("./RibbonLook")
 local VfxTextures = require("../Data/VfxTextures")
+local WeaponFx = require("../Data/WeaponFx")
+local WeaponFxLook = require("./WeaponFxLook")
 local WornLight = require("./WornLight")
 
 local CollectionService = game:GetService("CollectionService")
@@ -577,7 +579,7 @@ end
 -- Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
 function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 	local out = {}
-	local style = CosmeticStyles.get(def.id, "weapon")
+	local style = WeaponFxLook.styleOf(def.id)
 	local glow = style and style.glow
 	if not glow then
 		return out
@@ -671,15 +673,31 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 	if not def or def.kind ~= "weapon" or not weapon or not weapon:IsA("BasePart") then
 		return
 	end
-	local style = CosmeticStyles.get(def.id, "weapon")
+	local style = WeaponFxLook.styleOf(def.id)
 	if not style then
 		return
 	end
 	local c1, c2 = colorsOf(def)
 	CosmeticLook.glowWeapon(weapon, def)
+	-- 2026-12-23: the solid signature (Data/WeaponFx), and the layers born at its heart
+	WeaponFxLook.attach(weapon, def.id, WEAPON_FX)
+	local hold = WeaponFxLook.hold(weapon)
+	local at = if hold then WeaponFxLook.heart(def.id, hold) else nil
+	local heart: Attachment? = nil
 	for _, l in style.layers do
 		local e = layerEmitter(l, c1, c2, WEAPON_FX)
-		e.Parent = weapon
+		if l.sign and at then
+			if not heart then
+				local made = Instance.new("Attachment")
+				made.Name = WEAPON_FX
+				made.Position = at
+				made.Parent = weapon
+				heart = made
+			end
+			e.Parent = heart
+		else
+			e.Parent = weapon
+		end
 	end
 	local light = addLight(weapon, style, c1, c2, WEAPON_FX)
 	local glow = style.glow
@@ -713,7 +731,8 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		trail.Lifetime = SWING.life
 		trail.LightEmission = 1
 		trail.Color = ColorSequence.new(c1, c2)
-		trail.Transparency = NumberSequence.new(SWING.alpha[1], SWING.alpha[2])
+		local sheet = if WeaponFxLook.ready(def.id) then WeaponFx.SHEET_ALPHA else SWING.alpha[1]
+		trail.Transparency = NumberSequence.new(sheet, SWING.alpha[2])
 		trail.MinLength = 0.1
 		trail.Parent = weapon
 	end

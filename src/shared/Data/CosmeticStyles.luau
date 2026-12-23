@@ -23,6 +23,7 @@
 -- (CosmeticStyles.glint); `influence` how much the scene lights it (else 1 - light); `keep` = low graphics leave its rate;
 -- `even` = every particle at the full `speed`; `deep` = the shell's radius front to back (else `ring`): scraps at both sides,
 -- none before the chest.
+-- `sign` (blade) = born at the heart of the weapon's signature (Data/WeaponFx) instead of all over the weapon.
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local RibbonMotion = require("../Logic/RibbonMotion")
@@ -58,6 +59,7 @@ export type Layer = {
 	influence: number?,
 	keep: boolean?,
 	even: boolean?,
+	sign: boolean?,
 }
 
 -- The held weapon's own glow (weapon effects): a copy of every part of the weapon, `grow` times bigger, of `material`
@@ -118,6 +120,7 @@ local function layer(t: { [string]: any }): Layer
 		influence = t.influence,
 		keep = t.keep,
 		even = t.even,
+		sign = t.sign,
 	}
 	return table.freeze(out) :: Layer
 end
@@ -1316,21 +1319,36 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1.2, range = 7, color = 1 },
 	}),
-	-- a holy blade: white-gold light breathing slowly, a turning sunburst, motes of light
+	-- a holy blade: two wings of light at the guard (Data/WeaponFx) that breathe and beat once every four seconds, long rays
+	-- behind them; the light over the blade is thin enough to leave its carving to see
 	weapon_holy = style({
-		glow = { material = "Neon", alpha = 0.12, dim = 0.45, grow = 1.05, pulse = "breathe", color = 1 },
+		glow = { material = "Neon", alpha = 0.35, dim = 0.62, grow = 1.05, pulse = "breathe", color = 1 },
 		layers = {
 			{
 				at = "blade",
+				sign = true,
 				texture = "rays",
-				rate = 1.5,
-				life = { 1.4, 1.4 },
+				rate = 1,
+				life = { 2, 2 },
 				speed = 0.01,
-				size = { 2.4, 3 },
-				alpha = { 0.6, 1 },
-				spin = 30,
+				size = { 2.8, 3.8 },
+				alpha = { 0.3, 1 },
+				spin = 24,
 				locked = true,
+				keep = true,
 				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "feather",
+				rate = 2.5,
+				life = { 1.2, 1.7 },
+				speed = 0.5,
+				size = { 0.42, 0.3 },
+				light = 0.6,
+				rise = -0.9,
+				spin = 80,
+				color = 1,
 			},
 			{
 				at = "blade",
@@ -1338,12 +1356,12 @@ local STYLES: { [string]: Style } = {
 				rate = 6,
 				life = { 1, 1.4 },
 				speed = 0.2,
-				size = { 0.5, 0 },
+				size = { 0.45, 0 },
 				rise = 0.8,
 				color = 1,
 			},
 		} :: { any },
-		light = { brightness = 2.4, range = 10, color = 1 },
+		light = { brightness = 1.8, range = 10, color = 1 },
 	}),
 	-- starlight: a moving night-sky shimmer over the blade and twinkling stars
 	weapon_vip_starlight = style({
@@ -1515,31 +1533,33 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1, range = 7, color = 1 },
 	}),
-	-- the spearhead: cold blue shards flickering off the point, gold sparks
+	-- the spearhead: three great shards of blue ice make a head of their own over the tip (Data/WeaponFx), burst apart round
+	-- a gold vein and slam shut every 2.6 s; gold sparks from the crack, cold breath off the ice
 	weapon_thorn_head = style({
 		glow = { material = "Ice", alpha = 0.2, dim = 0.35, grow = 1.07, pulse = "flicker", color = 1 },
 		layers = {
 			{
 				at = "blade",
-				texture = "iceShard",
-				rate = 8,
-				life = { 0.5, 0.9 },
-				speed = 0.6,
-				dir = "up",
-				spread = 25,
-				size = { 0.3, 0.1 },
-				color = 1,
+				sign = true,
+				texture = "spark",
+				rate = 9,
+				life = { 0.45, 0.8 },
+				speed = 2.6,
+				size = { 0.34, 0 },
+				rise = -3,
+				color = 2,
 			},
 			{
 				at = "blade",
-				texture = "spark",
-				rate = 6,
-				life = { 0.5, 0.8 },
-				speed = 1,
-				dir = "up",
-				spread = 40,
-				size = { 0.15, 0 },
-				color = 2,
+				texture = "dust",
+				rate = 5,
+				life = { 0.9, 1.3 },
+				speed = 0.3,
+				size = { 0.4, 1 },
+				alpha = { 0.6, 1 },
+				light = 0.3,
+				rise = -0.8,
+				color = 1,
 			},
 		} :: { any },
 		light = { brightness = 1.6, range = 8, color = 1 },
@@ -1933,6 +1953,100 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1.2, range = 7, color = 1 },
 	}),
+	-- ice edge: a row of crystals grows along the edge from the grip to the tip and breaks off (Data/WeaponFx), big flakes
+	-- drift down from them and a cold mist pours over the edge
+	weapon_s2_iceedge = style({
+		glow = { material = "ForceField", alpha = 0.1, dim = 0.4, grow = 1.08, pulse = "shift", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "snowflake",
+				rate = 7,
+				life = { 1, 1.5 },
+				speed = 0.6,
+				size = { 0.45, 0.2 },
+				rise = -1.3,
+				spin = 90,
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "dust",
+				rate = 8,
+				life = { 1, 1.4 },
+				speed = 0.25,
+				size = { 0.5, 1.3 },
+				alpha = { 0.45, 1 },
+				light = 0.4,
+				rise = -2,
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 1.4, range = 8, color = 1 },
+	}),
+}
+
+-- The weapon effects as they looked before their signatures (Data/WeaponFx): drawn while the signature's models are not in
+-- the place (Util/WeaponFxLook.ready), so the game never shows half of an effect.
+local BEFORE: { [string]: Style } = {
+	-- a holy blade: white-gold light breathing slowly, a turning sunburst, motes of light
+	weapon_holy = style({
+		glow = { material = "Neon", alpha = 0.12, dim = 0.45, grow = 1.05, pulse = "breathe", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "rays",
+				rate = 1.5,
+				life = { 1.4, 1.4 },
+				speed = 0.01,
+				size = { 2.4, 3 },
+				alpha = { 0.6, 1 },
+				spin = 30,
+				locked = true,
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 6,
+				life = { 1, 1.4 },
+				speed = 0.2,
+				size = { 0.5, 0 },
+				rise = 0.8,
+				color = 1,
+			},
+		} :: { any },
+		light = { brightness = 2.4, range = 10, color = 1 },
+	}),
+	-- the spearhead: cold blue shards flickering off the point, gold sparks
+	weapon_thorn_head = style({
+		glow = { material = "Ice", alpha = 0.2, dim = 0.35, grow = 1.07, pulse = "flicker", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "iceShard",
+				rate = 8,
+				life = { 0.5, 0.9 },
+				speed = 0.6,
+				dir = "up",
+				spread = 25,
+				size = { 0.3, 0.1 },
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "spark",
+				rate = 6,
+				life = { 0.5, 0.8 },
+				speed = 1,
+				dir = "up",
+				spread = 40,
+				size = { 0.15, 0 },
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 1.6, range = 8, color = 1 },
+	}),
 	-- ice edge: a shimmering blue edge, snowflakes and sparks whirling off it
 	weapon_s2_iceedge = style({
 		glow = { material = "ForceField", alpha = 0.1, dim = 0.4, grow = 1.08, pulse = "shift", color = 1 },
@@ -1983,6 +2097,7 @@ function CosmeticStyles.has(id: string): boolean
 end
 
 CosmeticStyles.list = table.freeze(STYLES)
+CosmeticStyles.before = table.freeze(BEFORE)
 -- alchemia: kociol (2026-12-15): the same layer format for the Strange Potions' looks (Data/Experiments)
 CosmeticStyles.style = style
 

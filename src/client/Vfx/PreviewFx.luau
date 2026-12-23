@@ -15,6 +15,7 @@
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
 --     placed on their parts every frame (a viewport solves no welds) and pulsing as in the world;
+--   * the weapon's signature (2026-12-23): its own pieces (Util/WeaponFxLook), placed by Logic/WeaponFxMotion as in the game;
 --   * the worn light (2026-12-22): its own pieces (Util/LightLook), placed every frame by the function that moves them in
 --     the game (Logic/LightMotion), its halos as squares turned to the camera, long ones with the ribbon's texture in place of the ribbons;
 --   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
@@ -34,6 +35,9 @@ local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
 local PreviewRibbons = require(script.Parent.PreviewRibbons)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
+local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
+local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
+local WeaponFxMotion = require(ReplicatedStorage.Shared.Logic.WeaponFxMotion)
 
 local PreviewFx = {}
 
@@ -163,6 +167,8 @@ function PreviewFx.start(
 	local sources: { Source } = {}
 	local trails: { Source } = {}
 	local glows: { { BasePart } } = {}
+	local signId: string? = nil
+	local pieces: { WeaponFxLook.Piece } = {}
 	local clock = 0
 	local stopped = false
 
@@ -436,7 +442,10 @@ function PreviewFx.start(
 	for _, kind in { "aura", "trail", "weapon" } do
 		local id = equipped[kind]
 		local def = if type(id) == "string" then Cosmetics.get(id) else nil
-		local style = if def and def.kind == kind then CosmeticStyles.get(def.id, kind) else nil
+		local style = if not def or def.kind ~= kind
+			then nil
+			elseif kind == "weapon" then WeaponFxLook.styleOf(def.id)
+			else CosmeticStyles.get(def.id, kind)
 		if def and style then
 			local c1, c2 = colorsOf(def)
 			for _, l in style.layers do
@@ -446,6 +455,14 @@ function PreviewFx.start(
 			local weapon = weaponPart()
 			if kind == "weapon" and weapon then
 				glows = CosmeticLook.glowWeapon(weapon, def)
+				signId, pieces = def.id, WeaponFxLook.build(def.id, "Sign")
+				for _, piece in pieces do
+					piece.root.Anchored = true
+					for _, entry in piece.parts do
+						entry.part.Anchored = true
+					end
+					piece.root.Parent = folder
+				end
 			end
 		end
 	end
@@ -553,6 +570,11 @@ function PreviewFx.start(
 					rng:NextNumber(-half.Z, half.Z)
 				)
 			)
+			local hold = if l.sign then WeaponFxLook.hold(weapon) else nil
+			local heart = if hold and signId then WeaponFxLook.heart(signId, hold) else nil
+			if heart then
+				at = weapon.CFrame * heart
+			end
 			vel = direction(l, root) * speed
 		else -- core
 			local half = root.Size / 2
@@ -706,6 +728,20 @@ function PreviewFx.start(
 			if copy.Parent then
 				copy.CFrame = source.CFrame
 				CosmeticLook.pulseGlow(copy, clock)
+			end
+		end
+		local weapon = if #pieces > 0 then weaponPart() else nil
+		local hold = if weapon then WeaponFxLook.hold(weapon) else nil
+		local sign = if signId then WeaponFx.get(signId) else nil
+		if weapon and hold and sign then
+			for i, piece in pieces do
+				local pose = WeaponFxMotion.pose(sign, hold.seat, hold.long, i, clock)
+				local cf = weapon.CFrame * WeaponFxLook.cframe(hold, pose)
+				piece.root.CFrame = cf
+				WeaponFxLook.resize(piece, pose.size)
+				for _, entry in piece.parts do
+					entry.part.CFrame = cf * CFrame.new(entry.offset.Position * pose.size) * entry.offset.Rotation
+				end
 			end
 		end
 		if look and clock >= nextBurst then

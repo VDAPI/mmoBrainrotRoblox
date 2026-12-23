@@ -1,0 +1,103 @@
+--!strict
+-- The weapon signatures at given moments, from the game's own data and functions, as JSON for render.py.
+--   lune run tools/postac/bron/klatki.luau IN.json OUT.json
+-- IN: { { id, weapon, long, t, dt?, path? = { { speed, x, y, z } } } }: `path` = the speed of the weapon's tip and its way
+-- in the weapon's frame, frame after frame `dt` seconds apart, the last one at `t`. OUT: `jobs` with the pieces' poses at every
+-- frame of the path (only the last without one), and what the renders need of the data (`styles`, `weapons`, `attacks`).
+
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+
+local AttackPose = require("../../../src/shared/Logic/AttackPose")
+local CharacterLife = require("../../../src/shared/Data/CharacterLife")
+local CosmeticStyles = require("../../../src/shared/Data/CosmeticStyles")
+local Cosmetics = require("../../../src/shared/Data/Cosmetics")
+local WeaponFx = require("../../../src/shared/Data/WeaponFx")
+local WeaponFxMotion = require("../../../src/shared/Logic/WeaponFxMotion")
+local WeaponLooks = require("../../../src/shared/Data/WeaponLooks")
+local WeaponMount = require("../../../src/shared/Logic/WeaponMount")
+
+local jobs = serde.decode("json", fs.readFile(process.args[1])) :: { any }
+local out = {}
+for n, job in jobs do
+	local sign = WeaponFx.get(job.id)
+	local seat = WeaponFx.seatOf(job.weapon)
+	local row: any = { frames = {}, swing = 0 }
+	if sign then
+		local names = WeaponFx.modelsOf(sign)
+		row.models = names
+		row.heart = WeaponFxMotion.heart(sign, seat, job.long)
+		local swing, dt = 0, job.dt or 1 / 60
+		local path = job.path or { { 0, 0, 0, 0 } }
+		for k, step in path do
+			swing = WeaponFxMotion.swing(swing, step[1], dt)
+			local poses = {}
+			for i in names do
+				local way = { step[2], step[3], step[4] }
+				poses[i] = WeaponFxMotion.pose(sign, seat, job.long, i, job.t + (k - #path) * dt, swing, way)
+			end
+			row.frames[k] = { swing = swing, poses = poses }
+		end
+		row.swing = swing
+	end
+	out[n] = row
+end
+
+local styles = {}
+for _, def in Cosmetics.list do
+	if def.kind == "weapon" then
+		local style = CosmeticStyles.get(def.id, "weapon") :: any
+		local pulses = {}
+		for k = 0, 600 do
+			local f, mix = CosmeticStyles.pulse(style.glow.pulse, k / 60)
+			pulses[k + 1] = { f, mix }
+		end
+		styles[def.id] = {
+			color = def.color,
+			color2 = def.color2 or def.color,
+			style = style,
+			before = CosmeticStyles.before[def.id],
+			pulses = pulses,
+			sign = WeaponFx.get(def.id),
+		}
+	end
+end
+local weapons = {}
+for id, look in WeaponLooks.list do
+	local mount = WeaponLooks.MOUNTS[id]
+	if mount and WeaponFx.SEATS[id] then
+		local x, y, z = WeaponMount.basis(mount)
+		local asset = WeaponLooks.assets[`{id}_20`]
+		-- the first blow of its basic attack, 60 frames a second
+		local motion = AttackPose.motionFor(id)
+		local blow = {}
+		for k = 0, math.floor(AttackPose.timing(motion).total * 60) do
+			local pose, _, weight = AttackPose.sample(motion, k / 60)
+			blow[k + 1] = { pose = pose, weight = weight }
+		end
+		weapons[id] = {
+			hand = look.hand,
+			basis = { x, y, z },
+			length = asset.length,
+			grip = asset.grip,
+			rest = WeaponLooks.REST_POSES[WeaponLooks.restOf(id) or ""],
+			stance = CharacterLife.STANCES[CharacterLife.FAMILY[id]],
+			seat = WeaponFx.SEATS[id],
+			blow = blow,
+			hit = AttackPose.timing(motion).hitAt,
+		}
+	end
+end
+fs.writeFile(
+	process.args[2],
+	serde.encode("json", {
+		jobs = out,
+		styles = styles,
+		weapons = weapons,
+		models = WeaponFx.models,
+		tail = WeaponFx.TAIL,
+		sheet = WeaponFx.SHEET_ALPHA,
+		tailsFrom = WeaponFx.SWING.tails,
+	})
+)

@@ -7,6 +7,8 @@
 --   * the pieces of a worn light (Util/LightLook.TAG, 2026-12-22) circle, float or swing round their character: the C0 of
 --     their weld from Logic/LightMotion at the server's time, so everyone sees the same moment (Config.WornLights: the
 --     characters near the camera only, fewer and without tails on a phone or at low quality);
+--   * the signature of a weapon effect (Util/WeaponFxLook.TAG, 2026-12-23) moves round its weapon by Logic/WeaponFxMotion,
+--     which feels how the weapon is swung, and leaves its ribbons in a swing (Data/WeaponFx.MOVING: the nearest only);
 --   * the limit of the PointLights one player carries, the pet's among them (Logic/WornLights).
 
 local CollectionService = game:GetService("CollectionService")
@@ -23,6 +25,9 @@ local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local Pool = require(script.Parent.Parent.Vfx.Pool)
 local State = require(script.Parent.Parent.UI.State)
+local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
+local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
+local WeaponFxMotion = require(ReplicatedStorage.Shared.Logic.WeaponFxMotion)
 local WornLight = require(ReplicatedStorage.Shared.Util.WornLight)
 local WornLights = require(ReplicatedStorage.Shared.Logic.WornLights)
 
@@ -205,6 +210,136 @@ local function moveLights(dt: number, frame: number, low: boolean)
 	end
 end
 
+-- A weapon with a signature: its pieces by number, its hold, and how it is swung now.
+type Signed = {
+	id: string,
+	hold: WeaponFxLook.Hold,
+	pieces: { [number]: WeaponFxLook.Piece },
+	tails: { Trail },
+	tip: Vector3?, -- last frame, from the character's root
+	swing: number,
+	way: Vector3, -- in the weapon's frame
+	phase: number,
+}
+local signed: { [BasePart]: Signed } = setmetatable({}, { __mode = "k" }) :: any
+local near: { BasePart } = {}
+local phases = Random.new()
+
+-- The weapons whose signatures move now: the nearest ones to the camera.
+local function pickSigned(low: boolean)
+	local camera = Workspace.CurrentCamera
+	local eye = if camera then camera.CFrame.Position else Vector3.zero
+	local byWeapon: { [BasePart]: { Part } } = {}
+	for _, root in CollectionService:GetTagged(WeaponFxLook.TAG) do
+		local weapon = root.Parent
+		if weapon and weapon:IsA("BasePart") and root:IsA("Part") and weapon:IsDescendantOf(Workspace) then
+			local list = byWeapon[weapon] or {}
+			byWeapon[weapon] = list
+			table.insert(list, root)
+		end
+	end
+	local before = near
+	near = {}
+	for weapon in byWeapon do
+		if (weapon.Position - eye).Magnitude <= WeaponFx.MOVING.radius then
+			table.insert(near, weapon)
+		end
+	end
+	table.sort(near, function(a, b)
+		return (a.Position - eye).Magnitude < (b.Position - eye).Magnitude
+	end)
+	for i = #near, (if low then WeaponFx.MOVING.countLow else WeaponFx.MOVING.count) + 1, -1 do
+		table.remove(near, i)
+	end
+	for _, weapon in before do
+		local old = signed[weapon]
+		if old and not table.find(near, weapon) then
+			for _, tail in old.tails do
+				tail.Enabled = false
+			end
+		end
+	end
+	for i = #near, 1, -1 do
+		local weapon = near[i]
+		local roots = byWeapon[weapon]
+		local old = signed[weapon]
+		local id = roots[1]:GetAttribute("FxId")
+		-- (another effect put on, or pieces that came later: read them again)
+		local fresh = not old or old.id ~= id
+		for _, root in roots do
+			local n = root:GetAttribute("FxPiece")
+			fresh = fresh or (type(n) == "number" and (not old.pieces[n] or old.pieces[n].root ~= root))
+		end
+		if not fresh then
+			continue
+		end
+		local hold = WeaponFxLook.hold(weapon)
+		if type(id) ~= "string" or not hold then
+			signed[weapon] = nil
+			table.remove(near, i)
+			continue
+		end
+		local entry: Signed = {
+			id = id,
+			hold = hold,
+			pieces = {},
+			tails = {},
+			swing = 0,
+			way = Vector3.zero,
+			phase = if old then old.phase else phases:NextNumber(0, 60),
+		}
+		for _, root in roots do
+			local n = root:GetAttribute("FxPiece")
+			if type(n) == "number" then
+				entry.pieces[n] = WeaponFxLook.read(root)
+			end
+			for _, child in root:GetChildren() do
+				if child:IsA("Trail") then
+					table.insert(entry.tails, child)
+				end
+			end
+		end
+		signed[weapon] = entry
+	end
+end
+
+local function moveSigned(dt: number, clock: number, low: boolean)
+	for _, weapon in near do
+		local s = signed[weapon]
+		local sign = if s then WeaponFx.get(s.id) else nil
+		if not s or not sign or not weapon:IsDescendantOf(Workspace) then
+			continue
+		end
+		local frame = weapon.CFrame * s.hold.frame
+		local root = rootOf(weapon)
+		local tip = frame * Vector3.new(0, s.hold.long, 0) - (if root then root.Position else Vector3.zero)
+		local last = s.tip
+		s.tip = tip
+		if last and dt > 1e-4 then
+			local fly = (tip - last) / dt
+			s.swing = WeaponFxMotion.swing(s.swing, fly.Magnitude, dt)
+			if fly.Magnitude > WeaponFx.SWING.from then
+				s.way = frame:VectorToObjectSpace(fly.Unit)
+			end
+		end
+		local way = { s.way.X, s.way.Y, s.way.Z }
+		for i, piece in s.pieces do
+			local seat = piece.root:FindFirstChild(WeaponFxLook.SEAT)
+			if seat and seat:IsA("Weld") then
+				local pose = WeaponFxMotion.pose(sign, s.hold.seat, s.hold.long, i, clock + s.phase, s.swing, way)
+				seat.C0 = WeaponFxLook.cframe(s.hold, pose)
+				WeaponFxLook.resize(piece, pose.size)
+			end
+		end
+		local on = not low and s.swing > WeaponFx.SWING.tails
+		for _, tail in s.tails do
+			if tail.Enabled ~= on then
+				tail.Enabled = on
+			end
+		end
+	end
+end
+
 function CosmeticFxController.Init(_registry) end
 
 function CosmeticFxController.Start()
@@ -232,7 +367,9 @@ function CosmeticFxController.Start()
 			untilLimit = LIMIT_CHECK
 			low = isLow()
 			limitLights()
+			pickSigned(low)
 		end
+		moveSigned(dt, clock, low)
 		frame += 1
 		moveLights(dt, frame, low)
 		untilCheck -= dt
