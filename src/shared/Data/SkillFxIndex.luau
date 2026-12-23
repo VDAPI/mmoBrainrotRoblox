@@ -5,8 +5,34 @@
 local SkillFxTypes = require("./SkillFxTypes")
 
 local index: { [string]: SkillFxTypes.SkillFx } = {
+	aimedShot = require("./SkillFx/aimedShot"),
+	bladeWhirl = require("./SkillFx/bladeWhirl"),
+	bloodlust = require("./SkillFx/bloodlust"),
+	brutalStrike = require("./SkillFx/brutalStrike"),
+	carnage = require("./SkillFx/carnage"),
+	chainLightning = require("./SkillFx/chainLightning"),
 	cleave = require("./SkillFx/cleave"),
+	consecrate = require("./SkillFx/consecrate"),
+	counterspell = require("./SkillFx/counterspell"),
+	doubleShot = require("./SkillFx/doubleShot"),
+	duel = require("./SkillFx/duel"),
+	elementalBurst = require("./SkillFx/elementalBurst"),
 	fireball = require("./SkillFx/fireball"),
+	firebolt = require("./SkillFx/firebolt"),
+	hailstorm = require("./SkillFx/hailstorm"),
+	heal = require("./SkillFx/heal"),
+	heavyBolt = require("./SkillFx/heavyBolt"),
+	holyStrike = require("./SkillFx/holyStrike"),
+	iceShard = require("./SkillFx/iceShard"),
+	lightRay = require("./SkillFx/lightRay"),
+	lightningBolt = require("./SkillFx/lightningBolt"),
+	mightyStrike = require("./SkillFx/mightyStrike"),
+	sealCage = require("./SkillFx/sealCage"),
+	shieldSweep = require("./SkillFx/shieldSweep"),
+	venomArrow = require("./SkillFx/venomArrow"),
+	vindicate = require("./SkillFx/vindicate"),
+	weaveRune = require("./SkillFx/weaveRune"),
+	wovenShields = require("./SkillFx/wovenShields"),
 }
 
 return index
