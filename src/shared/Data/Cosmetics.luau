@@ -102,8 +102,9 @@ export type Obtain = {
 export type Frame = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
 export type LevelUpStyle = "pillar" | "rings" | "runes" | "embers" | "frost"
 export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
--- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour).
-export type Dye = { main: string, second: string? }
+-- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour). bodyB: the colour on a painted
+-- body B outfit (BODY_B_DYES below), nil = `main`.
+export type Dye = { main: string, second: string?, bodyB: string? }
 
 export type Def = {
 	id: string,
@@ -2443,8 +2444,37 @@ for _, def in LIST do
 	end
 end
 
+-- R11 v2: the dyes on a painted body B outfit (Data/OutfitDyes). There only the main cloth takes the dye and the second
+-- colour is not seen, so dyes whose main colours are close would look alike; these get a colour of their own on body B.
+-- The kit outfits and the swatches keep `dye.main`. tests/outfitdyes.spec keeps every two dyes apart.
+local BODY_B_DYES: { [string]: string } = {
+	dye_crimson = "#8A2434",
+	dye_ivory = "#DDD0B0",
+	dye_gold = "#A4791A",
+	dye_huntgreen = "#6B7A2E",
+	dye_trophybronze = "#6E4A2A",
+	dye_falconblue = "#4C6C98",
+	dye_s1_glacier = "#76ACCE",
+	dye_s1_midnight = "#0A424E",
+	dye_s1_icicle = "#A6E0DC",
+	dye_s1_aurora = "#4CB48C",
+	dye_s2_silverfur = "#94908A",
+	dye_s2_bloodmoon = "#4A0E20",
+	dye_s2_frostfur = "#DDE4F0",
+	dye_s2_shadow = "#56565E",
+	dye_s2_navy = "#101C4E",
+	dye_s2_eclipse = "#4A1A5C",
+	dye_s2_starlight = "#F8D47C",
+	dye_caravan_saffron = "#D9822B",
+	dye_caravan_plum = "#86406A",
+	dye_caravan_teal = "#2A7E84",
+}
+
 local byId: { [string]: Def } = {}
 for _, def in LIST do
+	if def.dye then
+		def.dye.bodyB = BODY_B_DYES[def.id]
+	end
 	byId[def.id] = def
 end
 

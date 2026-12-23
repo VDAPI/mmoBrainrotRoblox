@@ -8584,3 +8584,38 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Pioruny tylko przez `Vfx/SkillBolt`. Kręgi z gwiazdą, trójkątem, krzyżem ani gładkie półksiężyce nie wchodzą do efektów umiejętności.
 - Umiejętność, która sama pokazuje cały czas działania, wyłącza ogólną aurę w `StatusAuras.own`. Krąg zasięgu (`Library.telegraph`)
   jest o połowę słabszy i gaśnie po 0,3 s. Chorągiew Wojownika stoi obok postaci, obrócona z nią.
+## 2026-12-23 postac R11: barwniki na strojach B
+- 2026-12-23 postac barwniki na strojach B (R11): `SurfaceAppearance` z `AlphaMode.TintMask` (creator-docs
+  `art/modeling/surface-appearance.md`, „Tint mask”): `Color` mnoży tylko teksele z alfą. Skrypt gry może zmieniać `Color` i
+  `AlphaMode`, ale nie mapy (zapis `PluginSecurity`), więc mapa barwienia jest gotowym `SurfaceAppearance` w `Assets.BodyB`,
+  klonowanym na warstwy i części. Jedna nowa tekstura na strój; normal, metal i rough bez zmian. Bez barwnika strój
+  nosi swój pierwotny atlas.
+- Odrzucone: sam `Color` na obecnym atlasie (barwi też skórę, metal i haft, a ciemnej tkaniny nie rozjaśni), `EditableImage`
+  w grze (domyślnie wyłączone w opublikowanych grach, nie replikuje się z serwera, limit pamięci klienta), osobna tekstura na każdy barwnik
+  (26 × 20 plików).
+- Barwnik barwi tylko główną tkaninę swoim pierwszym kolorem; drugi kolor barwnika działa dalej tylko na strojach z zestawów.
+  Tkanina jest odrobinę mniej nasycona niż próbka (`OutfitDyes.SOFT`, `DEPTH`).
+- 2026-12-23 barwniki na strojach B, v2: barwnik ma na strojach B własny kolor (`dye.bodyB`, tabela `BODY_B_DYES`), bo widać tam tylko
+  jedną barwę i podobne `main` zlewały się ze sobą. `main` bez zmian, więc stare stroje wyglądają jak dotąd. Każde dwie barwy
+  dzieli co najmniej `OutfitDyes.APART` (12, `HairTint.distance`).
+- Jasne barwy: tkanina najwyżej 85% jasności ekranu (`TOP`), fałdy głębsze (`FOLD`), ciemniejszy brzeg tkaniny przy haftach (`RIM`).
+  Kurz na płaszczu Wędrowca bierze 35% barwy. Cztery stroje barwią też drugą tkaninę: Łowca Nocy (koszula pod kubrakiem), Zimowe
+  Święto (pikowany kaftan), Wydmowy Biegacz (kaftan, 75% barwy), Żelazny Lord (cała szata i spód peleryny).
+- Kółka barw przy podglądzie są na półce strojów: klik przymierza barwnik i pokazuje jego kartę. Reguły kupna i zakładania te same
+  co na półce barwników (liczy się strój noszony, serwer bez zmian).
+- 2026-12-23 barwniki na strojach B, v3 (krytyk 3,8): turban i kaftan Wydmowego Biegacza biorą barwę w całości i w tej samej
+  jasności. Zimowe Święto barwi tylko narzutę, pikowany płaszcz zostaje niebieski (farbowany ciemniej zlewał się albo szarzał).
+  Łowca Nocy: plamy na pelerynie mają połowę kontrastu, księżyc ma ciemniejszy obrys dookoła, granatowy szlak bez barwy.
+  Wędrowiec: w kurzu zostaje 40% barwy, czysty kurz tylko na ostatnich 5% materiału.
+- `BODY_B_DYES`: jaśniejsze Zaćmienie, Gwiezdny Blask i Złoto. Granat Nocy to `#101C4E` zamiast zamówionego `#1C2C5E`, bo ten leży za
+  blisko Lazuru (9,5) i Zmierzchu (10,3) przy progu 12.
+- Barwnik pokazuje się w kolorze stroju: na ciele B `bodyB`, poza tym `main` (`BodyB.dyeColor`; sklepy przez `UI/DyeLook` pytają o
+  noszony strój, garderoba o pokazany). Obrazek barwnika to butelka w kolorze `main`, więc na ciele B zastępuje go krążek barwy.
+- 2026-12-23 barwniki na strojach B w grze (v3 oceniona na 100): Złoto o 12% ciemniejsze (`#A4791A`), Gwiezdny Blask cieplejszy
+  (`#F8D47C`), Morska zieleń z karawany o 10° bardziej niebieska i jaśniejsza (`#2A7E84`; przy pełnych 15° była za blisko Zimowej Północy).
+  Wydmowy Biegacz: głębsze fałdy (`fold`, `calm` ponad 1) i domalowane fałdy na płasko malowanym dole kaftana (`pleats`), tylko w mapie barwienia.
+- Barwniki przyjmują też 4 stroje klas i 3 stroje R11. Barwi się: Rekrut peleryna, Adept płaszcz z kołnierzem, Nowicjusz szata, Gajowy
+  peleryna i spodnie, Pan Chorągwi chorągiew z tabardem i nogawicami, Pogromca pelerynka i podszewka, Straż Świtu tunika. Maska Straży obejmuje
+  hafty, więc jej tkaninę wybiera kolor z atlasu, tak jak w strojach R10 bez masek.
+- Garderoba pokazuje przymierzaną barwę od tyłu, gdy tkanina wisi na plecach (`OutfitDyes.back`: Zimowe Święto, Rekrut Straży).
+- Blokada barwników znika osobno dla każdego stroju (`BodyB.dyeMap`: jest mapa i ma teksturę); strój bez wpisu w `OutfitDyes.cloth` jest dozwolony.

@@ -56,6 +56,7 @@ local function tileLook(use: Use, item: Model.Item?): LookTile.Look?
 		art = item.art,
 		icon = item.icon,
 		color = item.color,
+		swatch = item.swatch,
 	}
 end
 

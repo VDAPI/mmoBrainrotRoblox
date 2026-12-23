@@ -18445,3 +18445,14 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `BRIEF-EFEKTY.md`, `E00/`; krytyka `E01`–`E03`, przegląd końcowy `E03/przeglad-koncowy.md`.
 - Usunięty stary kod efektów (ok. 17 tys. linii); testy `sgvfx`, `skillmotion`, `skilljuice`, `lmvfx`, `wkfx` dopasowane.
 - `VfxController`: zdarzenie o nazwie umiejętności (`shatter`) gra `extras`, `dieFace` ma własny kawałek, leżąca runa bez trójkątów.
+
+## 2026-12-23 postac: barwniki na strojach B (R11, gałąź `zespol/postac/barwniki`)
+- `tools/postac/barwniki.py` (maski z atlasu albo gotowe, mapy, paczka 4 FBX, plansza), `tools/studio/import_dyes.luau`,
+  `Data/OutfitDyes`, `Logic/OutfitDye`, `BodyB.dyeMap` / `takesDye` / `dye`, `AvatarBuild.placeOutfitB` (`tint`),
+  `CharacterLook` (`bodyBTint`). Test `outfitdyes.spec`. Przepis w `docs/JAK-DODAC.md` („Barwnik na stroju B”).
+- v2: `BODY_B_DYES` (19 barwników), nowe mapy, `Wardrobe/Model` (`tones`, `tone`, `pickTone`, ostrzeżenie `wardrobe.dye.same`),
+  `Preview` (kolumna kółek przewijana, pod paskiem przymiarki), klucz `wardrobe.dye.refused` scalony z `wardrobe.error.noDye`.
+- v3: `tools/postac/barwniki.py` (`calm`, `outline`, nowy `dusty`), nowe mapy, 4 barwy w `BODY_B_DYES`, `BodyB.dyeColor`, `UI/DyeLook`
+  (sklep premium, wędrowny kupiec, Łowczy), kafelki barwników w garderobie (`LookTile` `swatch`), komentarze przy `BodyB.takesDye`.
+- W grze (po ocenie 100): 3 barwy w `BODY_B_DYES`, 7 nowych strojów w `barwniki.py` i `OutfitDyes`, `DyeLook` w przepustce i arenie
+  (`SeasonPass`, `ArenaWindow/Shop`, `RewardChips`), widok od tyłu w `Wardrobe/Preview`. Paczka: 6 plików `dyes_*.fbx`. Bez Studio.
