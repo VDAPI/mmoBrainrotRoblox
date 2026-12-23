@@ -455,7 +455,7 @@ local data: Types.MapAreas = {
 			decor = "cliffs",
 		},
 	},
-	-- S134i: Elite II hideouts, the hanged men's rings (Logic/WorldGen/Lairs "gallows"); places picked off roads, water,
+	-- S134i: Elite II hideouts, the rings of dead trees (Logic/WorldGen/Lairs "deadring"); places picked off roads, water,
 	-- buildings and every area group (no group moved), facing the nearest road.
 	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
 	spawnFrame = 1600,
@@ -471,7 +471,7 @@ local data: Types.MapAreas = {
 			guards = { "rotEnt", "ghoul" },
 			guardGroups = 2,
 			nodes = { "bush_nightshade", "vein_iron" },
-			theme = "gallows",
+			theme = "deadring",
 		}),
 		{
 			id = "duskwood_drownedring", -- a dry islet between the Troll Swamp's pools
@@ -486,7 +486,7 @@ local data: Types.MapAreas = {
 			guards = { "bogSerpent", "swampTroll" },
 			guardGroups = 3,
 			nodes = { "bush_moonpetal", "vein_iron", "bush_nightshade" },
-			theme = "gallows",
+			theme = "deadring",
 		},
 		-- 2026-12-23: in the bat cliffs' bowl (Data/WorldModels bat_cliffs camp.elite; on a knoll at (564, 50) before)
 		WorldModels.hideout("duskwood", "bat_cliffs", {
@@ -499,7 +499,7 @@ local data: Types.MapAreas = {
 			guards = { "bloodBat", "marshWitch" },
 			guardGroups = 2,
 			nodes = { "vein_silver", "bush_moonpetal" },
-			theme = "gallows",
+			theme = "deadring",
 		}),
 	},
 }
