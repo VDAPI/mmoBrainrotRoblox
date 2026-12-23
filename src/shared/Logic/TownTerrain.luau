@@ -368,7 +368,7 @@ TownTerrain.blockTop = if #PASSES > 0
 -- 2026-12-16: the footprint (w along local X, d along local Z) of a piece of the Rynek's furniture (Data/Town plaza;
 -- Logic/TownGen/Props plaza builds it to these sizes)
 local PLAZA_SIZE: { [string]: { number } } = {
-	planter = { 4, 4 },
+	planter = { 6, 6 }, -- miasto R21: with the bench round it
 	bench = { 6.8, 3.2 },
 	Cart = { 10.5, 4.4 },
 	Barrels = { 6, 4.4 },

@@ -19,6 +19,8 @@ type Box = { id: string, poly: { Vec2 }, model: boolean? }
 
 -- S124: footprint of the Hall of Fame board (its stone step) and of a plinth's lowest step
 local FAME_BOARD_W, FAME_BOARD_D = 15, 2.4
+-- miasto R21: the pavilion by the town hall, its floor's middle PAVILION_OFF before the board
+local PAVILION_W, PAVILION_D, PAVILION_OFF = 18.6, 6.35, 1.43
 local FAME_PLINTH = 4.4
 
 -- Footprints of everything solid on the ground: houses, special buildings (the arena only by its stands, which
@@ -76,7 +78,7 @@ local function footprints(): { Box }
 	local fame = Town.fame
 	table.insert(out, {
 		id = "fameBoard",
-		poly = TownGeom.rect(fame.board.x, fame.board.z, FAME_BOARD_W, FAME_BOARD_D, fame.board.facing),
+		poly = TownGeom.rect(fame.board.x, fame.board.z + PAVILION_OFF, PAVILION_W, PAVILION_D, fame.board.facing),
 	})
 	for i, p in fame.plinths do
 		table.insert(out, { id = `famePlinth{i}`, poly = TownGeom.rect(p.x, p.z, FAME_PLINTH, FAME_PLINTH, p.facing) })
@@ -503,7 +505,8 @@ T.describe("Town plan", function()
 		for i, p in plaza do
 			local what = `plaza {i} {p.kind}`
 			local w, d = TownTerrain.plazaSize(p.kind)
-			local reach = math.sqrt(w * w + d * d) / 2
+			-- miasto R21: a planter's bench is an octagon (the model's corners 3.15 off its middle)
+			local reach = if p.kind == "planter" then 3.15 else math.sqrt(w * w + d * d) / 2
 			T.expect({ what, TownGeom.inPoly(rynek.poly, p.x, p.z) }).toEqual({ what, true })
 			T.expect({ what, TownModels.inCore(p.x, p.z, reach) }).toEqual({ what, false })
 			for _, v in city.paving or {} do

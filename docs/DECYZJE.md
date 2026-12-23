@@ -8474,6 +8474,19 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
 - Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
   rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.
+- 2026-12-23 miasto R21 A drzewa (gałąź `r21-do-gry`, czeka na ocenę właściciela): nowe drzewa i krzaki mają w `Data/Kit` osobną listę
+  `town`. Bierze ją tylko slot z polem `room` (studia do najbliższej ściany), a nadają je ogrody i Rynek. Lista `city` zostaje dla
+  farm, pól i lasu za murami, bo cały kwadrat miasta ma biom `city`. Łąki mają biom `grass` i klucza `city` nie używają.
+- 2026-12-23 miasto R21 A: szeroki dąb tylko od 6 studów od budynku, bliżej wąski; korona, która by weszła w ścianę, maleje do wolnego
+  miejsca (`KitPick`). Do importu stoją dotychczasowe drzewa (`fallback`), nie kule generatora.
+- 2026-12-23 miasto R21 B mosty: droga skręca dopiero 20 studów za środkiem mostu (przy Bramie Kupieckiej 16: dalej weszłaby w pole i wóz
+  straży). Pas siana przy północnej drodze jest o 6 studów krótszy, wpisany ręcznie w `Data/Farmland`: plik już przed R21 odbiegał od
+  wyniku `farmland_gen.luau`, pełne przeliczenie przestawiłoby pola w całej okolicy. Ten sam punkt jest w `city.outside.roads` i w
+  `Data/WorldWays`, bo teren maluje obie linie, a Go-to prowadzi po drugiej. Wilczy Wąwóz ma przez to o jeden punkt więcej
+  (indeksy w `Terrain/Passes` i wieży wąwozu przesunięte), a skały jego kanionu w Borze drgnęły o najwyżej 0,4 studa.
+- 2026-12-23 miasto R21 B: każdy most ma 2 światła na latarniach; bramy zostają bez ponownego importu, ich latarnie się nie przesuwają.
+- 2026-12-23 miasto R21 C: tablica i tabliczki Sali Sław zostają osobnymi częściami poza slotem pawilonu, więc teksty i posągi działają
+  bez zmian. `anchor` pawilonu to -4,79 (w `WPISY.md` znak był odwrotny). Donica zajmuje 6 x 6.
 
 - 2026-12-23 ruchy umiejętności (właściciel): bez rundy ocen, najlepszą z dwóch wersji wybiera krytyk, błędy zgłasza właściciel po grze.
   Ruch = plik `Data/SkillKeys/<id>`; czasy zdarzeń (hit, release, land, loop, lock) bez zmian, więc balans się nie ruszył.
