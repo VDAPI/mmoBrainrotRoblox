@@ -683,6 +683,15 @@ local function stepMechanics(self: Boss, now: number)
 		self.staggerUntil = 0
 		monster.model:SetAttribute("Staggered", nil)
 	end
+	-- bossy.walka: a player's stun ends in a chase (Entities/Monster): a boss that channels, staggers or stands in the
+	-- Chains goes on standing until its own time is up
+	local standsUntil = if self.channel then self.channel.endsAt else self.staggerUntil
+	if monster.state == "chase" and now < standsUntil then
+		monster.state = "cast"
+		monster.castArea = nil
+		monster.castEnd = standsUntil
+		monster.humanoid:MoveTo(monster.root.Position)
+	end
 	if self.falterUntil > 0 and now >= self.falterUntil then
 		self.falterUntil = 0
 		monster.damageTakenMul = nil
