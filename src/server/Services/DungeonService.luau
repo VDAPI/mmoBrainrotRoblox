@@ -665,7 +665,7 @@ local function services(run: Run): Boss.Services
 		blow = function(monster: any, ability: any, area: CFrame)
 			CombatService.MonsterBlow(monster, ability, area)
 		end,
-		cancelMark = function(monster: any, ability: any, player: Player)
+		cancelMark = function(monster: any, ability: any, player: Player?)
 			CombatService.MonsterTelegraphCancel(monster, ability, player)
 		end,
 		hazard = function(monster: any, patternId: string, opts: any): number?
