@@ -17,8 +17,8 @@ local fx: SkillFxTypes.SkillFx = {
 		sg = true,
 	},
 	pieces = {
-		elementalVortex_wind = spec("body", "cast", { 2, 4, 0, 0 }), -- four short bands wound tight round the knees like a spring
-		elementalVortex_ribbons = spec("body", "impact", { 0, 8, 0, 1 }), -- four ribbons winding up from the feet to the rim over the head, a pool turning under them
+		elementalVortex_wind = spec("body", "cast", { 4, 4, 0, 0 }), -- four torn bands wound tight round the knees like a spring; it lets go as the blow lands, with a flash
+		elementalVortex_ribbons = spec("body", "impact", { 0, 8, 0, 2 }), -- four torn ribbons, dark with a bright edge, from the feet to the rim over the head, a pool turning under them; at the end they fly off along the tangent and the pool runs out in a spiral
 		elementalVortex_matter = spec("trail", "impact", { 6, 0, 0, 0 }), -- the element running along the main ribbon and round the rim, dust lifted, thrown off at the end
 		elementalVortex_lash = spec("core", "impact", { 3, 0, 1, 0 }), -- every wave: the next quarter of the rim lashes out
 	},

@@ -43,16 +43,12 @@ pieces.windstep_lean = function(ctx: Fx.Ctx)
 		rot = { 0, 360 },
 		rotSpeed = { -240, 240 },
 	})
-	Fx.stream(ctx, Fx.follow(ctx, "chest"), "spark", PALE, 90, math.max(0.05, ctx.seconds - 0.05), {
-		area = V(2, 4, 3),
-		dir = right,
-		spread = 6,
-		speed = { 14, 24 },
-		life = { 0.12, 0.2 },
-		size = { 2.4, 0.6 },
-		alpha = { 0.3, 0.8 },
-		parallel = true,
-		squash = -0.4,
+	Fx.dust(ctx, feet + right * 0.6, c.DUST:Lerp(AIR, 0.35), 8, 1.6, {
+		area = V(2, 0.2, 2),
+		dir = right + UP * 0.2,
+		spread = 20,
+		speed = { 6, 12 },
+		life = { 0.25, 0.4 },
 	})
 end
 
@@ -61,24 +57,47 @@ pieces.windstep_push = function(ctx: Fx.Ctx)
 	local right = body.RightVector
 	local foot = SgKit.partOf(ctx.caster, "RightFoot")
 	local g = SgKit.ground(if foot then foot.Position else body.Position + right) + UP * 0.4
-	-- a crescent of air bursts off the sole, slanted away from the glide
-	SgKit.standDisc(g + right * 1.2 + UP * 0.8, "swirl", 4.6, AIR, {
-		normal = (UP - right * 0.55).Unit,
-		seconds = 0.42,
-		from = 0.25,
-		grow = 0.4,
-		roll = -10,
-		alpha = 0.05,
-		hold = 0.35,
-	})
-	Fx.pop(ctx, g + right * 0.6 + UP * 0.4, "glow", AIR, 5.5, 0.14, { emission = 0.5 })
+	-- the gust: three streams of air off the sole, 5-6 studs over the ground to the right, their ends curling up
+	for i, s in { { 6, 1.3, -0.5, 1.5 }, { 5.2, 2.5, 1.5, 1.15 }, { 4.6, 0.5, -2.1, 0.95 } } do
+		if ctx.simple and i > 1 then
+			break
+		end
+		local ahead = body.LookVector
+		local path = SgKit.curve({
+			g + right * 0.2,
+			g + right * s[1] * 0.45 + ahead * s[3] * 0.5 + UP * 0.1,
+			g + right * s[1] * 0.85 + ahead * s[3] + UP * s[2] * 0.45,
+			g + right * s[1] * 0.95 + ahead * s[3] * 1.25 + UP * s[2] * 1.1,
+		})
+		local holder = SgKit.beam(Vector3.zero, UP, "trailSoft", if i == 1 then AIR else AIR:Lerp(c.LEAF, 0.35), {
+			core = true,
+			width = s[4],
+			width1 = 0.05,
+			seconds = 0.36,
+			hold = 0.3,
+			alpha = 0.1,
+			emission = 0.35,
+			brightness = 1.15,
+			segments = 18,
+			age = 0.08,
+			path = { fn = path, u0 = 0, u1 = 1, grow = 0.08 },
+		})
+		-- (a beam shows from its second frame; this one is there with the hit)
+		local beam = if holder then holder:FindFirstChildWhichIsA("Beam") else nil
+		if beam then
+			beam.Transparency = NumberSequence.new(0.1)
+		end
+	end
+	Fx.pop(ctx, g + right * 0.6 + UP * 0.4, "glow", AIR, 4, 0.14, { emission = 0.5 })
 	Fx.light(ctx, g + UP * 1.5, AIR, 14, 1.4, 0.3)
-	Fx.dust(ctx, CFrame.lookAt(g, g + right), c.DUST:Lerp(PALE, 0.35), 18, 2.4, {
+	Fx.dust(ctx, CFrame.lookAt(g, g + right), c.DUST:Lerp(PALE, 0.35), 22, 3, {
 		normal = Enum.NormalId.Front,
 		yawSpread = 50,
 		spread = 8,
 		speed = { 12, 26 },
 		life = { 0.4, 0.7 },
+		sizeSeq = ns(0, 2, 0.3, 3, 1, 3.8),
+		alphaSeq = ns(0, 0.1, 0.4, 0.35, 1, 1),
 	})
 	Fx.spray(ctx, g, "leafOne", c.LEAF, 18, {
 		dir = right + UP * 0.45,
@@ -91,26 +110,15 @@ pieces.windstep_push = function(ctx: Fx.Ctx)
 		rot = { 0, 360 },
 		rotSpeed = { -360, 360 },
 	})
-	Fx.spray(ctx, (body * CFrame.new(1, 0, 0)).Position, "spark", PALE, 18, {
-		area = V(2, 4.4, 1),
-		dir = right,
-		spread = 10,
-		speed = { 30, 52 },
-		drag = 4,
-		life = { 0.16, 0.28 },
-		size = { 3, 0.8 },
-		alpha = { 0.1, 0.8 },
-		parallel = true,
-		squash = -0.4,
-	})
-	Fx.spray(ctx, (body * CFrame.new(1.2, 0.4, 0)).Position, "feather", PALE, 6, {
+	Fx.spray(ctx, (body * CFrame.new(1.2, 0.4, 0)).Position, "feather", PALE, 5, {
+		area = V(1.5, 3, 1.5),
 		dir = right + UP * 0.4,
 		spread = 40,
 		speed = { 10, 20 },
 		drag = 3,
 		accel = V(0, -6, 0),
 		life = { 0.8, 1.3 },
-		size = { 1.5, 1.1 },
+		sizeSeq = ns(0, 0.2, 0.25, 1.5, 1, 1.1),
 		rot = { 0, 360 },
 		rotSpeed = { -200, 200 },
 		emission = 0.2,
@@ -162,9 +170,8 @@ pieces.windstep_scarf = function(ctx: Fx.Ctx)
 		}
 	end
 	local bands = {
-		band(part("RightHand", V(2, 0.5, 0)), V(0.75, 1.5, 0.55), 13, 1.15, c.WIND:Lerp(AIR, 0.45), 0),
-		band(part("RightFoot", V(1, -2.6, 0)), V(0, 1.2, 0.7), 10, 0.95, c.LEAF:Lerp(AIR, 0.35), 2.1),
-		band(part("LowerTorso", V(0.6, -0.6, 0)), V(-0.75, 1.5, 0.55), 11.5, 1.05, AIR, 4.2),
+		band(part("RightHand", V(2, 0.5, 0)), V(0.55, 1.5, 0.55), 5, 0.8, c.WIND:Lerp(AIR, 0.45), 0),
+		band(part("LowerTorso", V(0.6, -0.6, 0)), V(-0.55, 1.5, 0.55), 4.4, 0.8, c.LEAF:Lerp(AIR, 0.55), 2.4),
 	}
 	if ctx.simple then
 		bands = { bands[1] }
@@ -204,7 +211,7 @@ pieces.windstep_scarf = function(ctx: Fx.Ctx)
 		local run = math.clamp(V(speed.X, 0, speed.Z).Magnitude / 16, 0, 1)
 		local away = math.clamp((t - ending) / AWAY, 0, 1)
 		for _, b in bands do
-			local grown = math.clamp(t / 0.09, 0.08, 1) * (1 - 0.5 * settle * (1 - 0.35 * run))
+			local grown = math.clamp(t / 0.09, 0.08, 1) * (1.3 - 0.3 * settle)
 			local seg = b.long * grown / (JOINTS - 1)
 			local anchor = b.start(root):Lerp(frame:PointToWorldSpace(b.rest), settle)
 			if away > 0 then
@@ -213,12 +220,12 @@ pieces.windstep_scarf = function(ctx: Fx.Ctx)
 			b.points[1] = anchor
 			-- the wind: to the right in the glide, then from the front; on the spot the bands sink and lick
 			local wind = frame.RightVector * (1 - settle)
-				+ (frame.LookVector * -1 + UP * (-0.25 + 0.2 * run)) * settle
+				+ (frame.LookVector * -1 + UP * (-0.3 + 0.25 * run)) * settle
 				+ frame.RightVector * b.rest.X * 0.22 * settle
 			for i = 2, JOINTS do
-				local wave = math.sin(t * 8 - i * 1.25 + b.phase) * (0.35 + 0.1 * i) * (0.7 + 0.5 * settle)
+				local wave = math.sin(t * 9 - i * 1.5 + b.phase) * (0.6 + 0.12 * i)
 				local side = frame.LookVector:Lerp(frame.RightVector, settle)
-				local want = wind + UP * wave * 0.75 + side * math.cos(t * 6 - i + b.phase) * 0.3
+				local want = wind + UP * wave * 0.75 + side * math.cos(t * 6 - i * 1.2 + b.phase) * 0.5
 				local now = b.points[i] - b.points[i - 1]
 				local pull = math.clamp(dt * (if settle < 1 then 26 else 11), 0, 1)
 				local dir = (if now.Magnitude > 0.05 then now.Unit else want.Unit):Lerp(want.Unit, pull)
@@ -232,8 +239,8 @@ pieces.windstep_scarf = function(ctx: Fx.Ctx)
 	end)
 	for k, b in bands do
 		for half = 0, 1 do
-			local w0 = b.wide * (if half == 0 then 0.55 else 1)
-			local w1 = if half == 0 then b.wide else 0.05
+			local w0 = b.wide * (if half == 0 then 1 else 0.55)
+			local w1 = if half == 0 then b.wide * 0.55 else 0
 			local holder = SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", b.color, {
 				core = true,
 				width = w0,

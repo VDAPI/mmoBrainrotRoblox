@@ -35,6 +35,20 @@ local function rift(ctx: Fx.Ctx, g: Vector3): Vector3
 	return g + look * 25 - look:Cross(UP) * 10 + UP * 13.5
 end
 
+-- The chain: long, flattened links with a stroke 0.3 thick (two images of a link, one inside the other) on a dark ember line.
+local function links(ends: () -> (Vector3?, Vector3?), seconds: number)
+	SgKit.chain(ends, c.HEAT, { seconds = seconds, link = 1.5, gap = 2.5, core = c.EMBER, coreWidth = 0.22, hold = 1 })
+	SgKit.beam(Vector3.zero, Vector3.zero, "ring", c.SPARK, {
+		width = 1.15,
+		wrap = 2.5,
+		seconds = seconds,
+		hold = 1,
+		brightness = 1.3,
+		emission = 0.7,
+		follow = ends,
+	})
+end
+
 pieces.meteor_hook = function(ctx: Fx.Ctx)
 	local aim = ctx.aim
 	if not aim then
@@ -63,24 +77,16 @@ pieces.meteor_hook = function(ctx: Fx.Ctx)
 			born = t
 			return nil
 		end)
-		SgKit.chain(
-			function(): (Vector3?, Vector3?)
-				local p = tip()
-				-- it shakes while he hangs on it
-				local strain = math.clamp((born - 0.15) / 0.1, 0, 1) * 0.35
-				return p, if p then sky + UP * math.sin(born * 70) * strain else nil
-			end,
-			c.HEAT,
-			{
-				seconds = live - 0.23 + 0.04,
-				link = 1.5,
-				gap = 1.9,
-				throw = 0.08,
-				core = c.SPARK,
-				coreWidth = 0.2,
-				hold = 1,
-			}
-		)
+		links(function(): (Vector3?, Vector3?)
+			local p = tip()
+			if not p then
+				return nil, nil
+			end
+			-- thrown up in 0.08 s; it shakes while he hangs on it
+			local strain = math.clamp((born - 0.15) / 0.1, 0, 1) * 0.35
+			local far = sky + UP * math.sin(born * 70) * strain
+			return p, p:Lerp(far, math.clamp(born / 0.08, 0.02, 1))
+		end, live - 0.23 + 0.04)
 	end)
 	SgKit.after(0.31, function()
 		-- it bites: a wound in the sky, gravel out of it
@@ -268,17 +274,13 @@ pieces.meteor_fall = function(ctx: Fx.Ctx)
 	Fx.pop(ctx, from, "rays", c.HOT, 18, 0.12)
 	-- still on the chain: he drags it down until it snaps
 	local tip = Fx.point(ctx, "tip")
-	SgKit.chain(
-		function(): (Vector3?, Vector3?)
-			local p = tip()
-			if not p or done then
-				return nil, nil
-			end
-			return p, spot()
-		end,
-		c.HEAT,
-		{ seconds = math.min(SNAP, fall * 0.5), link = 1.5, gap = 1.9, core = c.SPARK, coreWidth = 0.24, hold = 1 }
-	)
+	links(function(): (Vector3?, Vector3?)
+		local p = tip()
+		if not p or done then
+			return nil, nil
+		end
+		return p, spot()
+	end, math.min(SNAP, fall * 0.5))
 end
 
 pieces.meteor_flash = function(ctx: Fx.Ctx)

@@ -52,6 +52,8 @@ bash tools/vfx/film/film.sh /tmp/proba --night --label noc -- meteor
 - **Postać** to klocki R15 z ciałem mniej więcej jak B, broń z części z `WeaponLooks` (bez modeli). Kukły odchylają się po
   trafieniu, żeby było widać chwilę ciosu; tego odchylenia nie ma w grze.
 - **Dźwięk** jest tylko na liście w `.json`. Napisy z obrażeniami, interfejs i efekty innych graczy pominięte.
+- Pułapka leży tam, gdzie kładzie ją serwer (Frost Trap pod stopami, reszta w punkcie), a kukła wchodzi w nią z daleka i
+  odpala ją po 1,2 s. Dive to jedno zdarzenie na celu w chwili ciosu, ptak krąży już wcześniej.
 - Runa i sztandar stoją jako obiekty świata, tak jak stawia je serwer (`Vaelthorn_Runes`, `Vaelthorn_Banners`), więc widać
   też ich trwały krąg.
 - Długie aury: na filmie początek i końcówka, środek wycięty (koszt liczony z całości).

@@ -16,6 +16,7 @@ local RUN = 0.14 -- seconds it takes to the edge of the cone
 local SWEEP = 0.04 -- seconds from the right edge to the left one...
 local LIFE = 0.5
 local TALL = 5
+local MIDDLE = 1.9 -- studs more in the middle, over the heads of those it pushes
 local BARS = 7
 
 pieces.rebuke_breath = function(ctx: Fx.Ctx)
@@ -23,6 +24,7 @@ pieces.rebuke_breath = function(ctx: Fx.Ctx)
 	local live = math.max(0.05, ctx.seconds - 0.07)
 	-- the air is drawn in from the front to the fist
 	Fx.gather(ctx, hand, "smoke", c.HOLY_CREAM, 4.5, 46, live, {
+		spread = 0,
 		life = { 0.13, 0.18 },
 		size = { 1.9, 0.5 },
 		alpha = { 0.8, 0.35 },
@@ -30,6 +32,7 @@ pieces.rebuke_breath = function(ctx: Fx.Ctx)
 		emission = 0.35,
 	})
 	Fx.gather(ctx, hand, "spark", c.HOLY_PALE, 4, 70, live, {
+		spread = 0,
 		life = { 0.12, 0.16 },
 		size = { 1.2, 0.5 },
 		squash = -0.4,
@@ -70,11 +73,12 @@ pieces.rebuke_gate = function(ctx: Fx.Ctx)
 	for i = 1, n do
 		local u = (i - 0.5) / n
 		local late = SWEEP * u
-		local tall = TALL * (1 - 0.22 * (2 * u - 1) ^ 2) * (if i % 2 == 0 then 1 else 0.88)
+		local tall = (TALL * (1 - 0.22 * (2 * u - 1) ^ 2) + MIDDLE * math.max(0, 1 - (2 * u - 1) ^ 2 * 2))
+			* (if i % 2 == 0 then 1 else 0.92)
 		SgKit.after(late, function()
 			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.HOLY_PALE:Lerp(c.HOLY_CREAM, 0.25), {
-				width = 2.6,
-				width1 = 1.9,
+				width = 3.1,
+				width1 = 2.3,
 				seconds = LIFE - late - 0.06,
 				hold = 0.6,
 				alpha = 0,

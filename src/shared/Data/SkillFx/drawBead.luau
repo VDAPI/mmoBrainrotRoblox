@@ -18,8 +18,8 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		drawBead_climb = spec("body", "cast", { 2, 2, 0, 0 }), -- the bead rises from the prey's feet to its heart, drawing a line of light up it
 		drawBead_mark = spec("core", "impact", { 3, 1, 1, 0 }), -- it stops: one glint; the sight line from the weapon, held as he follows the prey
-		drawBead_iris = spec("body", "impact", { 0, 6, 0, 1 }), -- six curved blades turning shut round the heart, a ring at their edge
-		drawBead_breath = spec("trail", "impact", { 4, 0, 0, 1 }), -- leaves hang still and then fall, the ring lets go; a small bead beats on the chest while it lasts
+		drawBead_iris = spec("body", "impact", { 0, 6, 0, 1 }), -- a ring drawn shut round the heart, six blades growing in from it to a point
+		drawBead_breath = spec("trail", "impact", { 4, 0, 0, 1 }), -- leaves hang still and then fall, the ring lets go; a small bead stays on the chest while it lasts
 	},
 }
 

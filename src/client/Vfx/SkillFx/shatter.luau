@@ -45,6 +45,7 @@ pieces.shatter_pick = function(ctx: Fx.Ctx)
 			)
 		end
 		Fx.gather(ctx, Fx.follow(ctx, "tip"), "iceShard", LIGHT, 3.2, 60, math.max(0.05, live - 0.1), {
+			spread = 0,
 			life = { 0.1, 0.16 },
 			size = { 1, 1.3 },
 			rot = { 0, 360 },
@@ -221,7 +222,6 @@ pieces.shatter_frozen = function(ctx: Fx.Ctx)
 	end
 	local g = SgKit.ground(at)
 	SgKit.after(STUCK, function()
-		SgKit.standDisc(at + UP * 0.6, "ring", 8, LIGHT, { seconds = 0.28, from = 0.2, grow = 0.7, alpha = 0.1 })
 		Fx.pop(ctx, at + UP, "hitStar", c.ICE_WHITE, 13, 0.1)
 		Fx.spray(ctx, at, "iceShard", LIGHT, 20, {
 			colorSeq = Fx.cs(c.ICE_WHITE, c.ICE, c.ICE_DEEP),

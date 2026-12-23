@@ -26,6 +26,7 @@ end
 local PULL = 0.18 -- seconds the shroud takes to be gone
 local CLOTH = Color3.fromRGB(59, 49, 80)
 local FOLD = Color3.fromRGB(98, 84, 128)
+local RAG = Color3.fromRGB(96, 80, 136) -- torn scraps (the texture is gold: this makes it the cloth)
 local LIGHT = c.HOLY_CREAM
 local GOLD = c.HOLY_PALE
 
@@ -152,14 +153,26 @@ pieces.purify_pull = function(ctx: Fx.Ctx)
 			})
 		end)
 	end
-	SgKit.ribbon(strip(0.4, 1.9), PULL, GOLD, {
-		beams = 2,
-		band = 0.05,
-		width = 0.42,
-		life = 0.22,
-		emission = 0.7,
-		brightness = 1.3,
-	})
+	-- the golden seam runs before the cloth, two halves drawn out to points
+	local seam = strip(0.4, 1.9)
+	local ran = timer(PULL + 0.2)
+	local function thread(v: number): Vector3?
+		local from, to = math.clamp((ran() - 0.1) / PULL, 0, 1), math.clamp((ran() + 0.03) / PULL, 0, 1)
+		return seam(from + (to - from) * v)
+	end
+	for half = 0, 1 do
+		SgKit.beam(base.Position, base.Position + UP, "trailSoft", GOLD, {
+			core = true,
+			width = if half == 0 then 0.02 else 0.5,
+			width1 = if half == 0 then 0.5 else 0.02,
+			seconds = PULL + 0.16,
+			hold = 0.8,
+			alpha = 0.05,
+			emission = 0.7,
+			brightness = 1.3,
+			path = { fn = thread, u0 = half * 0.5, u1 = half * 0.5 + 0.5, grow = 0 },
+		})
+	end
 	-- it tears on the way: smoke and scraps along the course
 	local now = timer(PULL + 0.08)
 	local course = strip(0.6, 0.4)
@@ -177,11 +190,11 @@ pieces.purify_pull = function(ctx: Fx.Ctx)
 		accel = V(0, -7, 0),
 		emission = 0,
 	})
-	Fx.stream(ctx, front, "petal", CLOTH, 90, PULL + 0.06, {
+	Fx.stream(ctx, front, "foilOne", RAG, 90, PULL + 0.06, {
 		area = Vector3.one * 1.4,
 		speed = { 4, 12 },
 		life = { 0.5, 0.9 },
-		size = { 1.5, 0.7 },
+		size = { 1.7, 0.9 },
 		alphaSeq = ns(0, 0, 0.6, 0.2, 1, 1),
 		rot = { 0, 360 },
 		rotSpeed = { -300, 300 },
@@ -260,13 +273,13 @@ pieces.purify_shreds = function(ctx: Fx.Ctx)
 	end
 	local where = f * CFrame.new(5.6, 4.6, 1.2)
 	SgKit.after(PULL, function()
-		Fx.spray(ctx, where.Position, "petal", FOLD, 14, {
+		Fx.spray(ctx, where.Position, "foilOne", RAG, 14, {
 			area = V(3.5, 2.5, 3),
 			speed = { 1, 5 },
 			drag = 1,
 			accel = V(0, -6, 0),
 			life = { 0.7, 1.05 },
-			size = { 1.3, 0.5 },
+			size = { 1.6, 0.8 },
 			alphaSeq = ns(0, 0.05, 0.6, 0.3, 1, 1),
 			rot = { 0, 360 },
 			rotSpeed = { -200, 200 },

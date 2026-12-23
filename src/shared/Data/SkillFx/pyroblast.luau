@@ -25,8 +25,8 @@ local fx: SkillFxTypes.SkillFx = {
 		pyroblast_heat = spec("body", "cast", { 3, 4, 1, 0 }), -- strands of embers over the ground into it, the light growing
 		pyroblast_sling = spec("core", "release", { 3, 0, 1, 0 }), -- the flash of the throw, sparks after it
 		pyroblast_flight = spec("body", "flight", { 5, 1, 0, 1 }), -- the sun: dark rim, rays, a long tail, the leash tearing
-		pyroblast_collapse = spec("core", "impact", { 2, 0, 1, 0 }), -- it falls in on itself: a bright point, then the flash
-		pyroblast_corona = spec("body", "impact", { 1, 8, 0, 1 }), -- the standing corona: rays and horns of fire bent one way
+		pyroblast_collapse = spec("core", "impact", { 3, 0, 1, 0 }), -- the sun arrives whole and falls in on itself: a bright point, then the flash
+		pyroblast_corona = spec("body", "impact", { 1, 8, 0, 1 }), -- the standing corona: rays and ragged tongues of fire, no two as long
 		pyroblast_shell = spec("body", "impact", { 5, 0, 1, 0 }), -- the sun bursts: a shell of fire, tongues, sparks, dust
 		pyroblast_scorch = spec("trail", "impact", { 4, 0, 0, 1 }), -- a black spot with a glowing edge, smoke, falling embers
 	},

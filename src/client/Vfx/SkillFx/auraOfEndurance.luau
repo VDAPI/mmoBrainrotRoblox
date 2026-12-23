@@ -2,6 +2,7 @@
 -- Aura of Endurance's pieces (Data/SkillFx/auraOfEndurance). The motion: 0.29 the mace up and the left fist far out, at the
 -- hit (0.40) the stamp and the fist on the chest, a second, smaller beat at 0.65.
 
+local Clock = require(script.Parent.Parent.Clock)
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
 
@@ -25,6 +26,8 @@ end
 
 local SECOND = 0.25 -- seconds from the first beat to the second
 local RUN = 0.45 -- the wave runs to its edge
+local BAND = 1.5 -- its height
+local CHEST = 3.4
 local AMBER = c.HOLY
 local EMBER = c.HEAT
 local PALE = c.HOLY_PALE
@@ -103,58 +106,65 @@ end
 
 pieces.auraOfEndurance_beat = function(ctx: Fx.Ctx)
 	local g = SgKit.ground(ctx.at or Fx.feetOf(ctx))
+	-- One beat: a band of light at the height of the chest runs out to `reach`, sparks thrown along with it. The first is
+	-- `band` studs thick (four beams with a hot line over them), the second only the line and its sparks.
 	local function beat(reach: number, strong: boolean)
-		local at = g + UP * 3.4
-		-- the wave at the height of the chest, a thick band of sparks in it
-		SgKit.standDisc(at, "ring", reach, if strong then AMBER else PALE, {
+		local at = g + UP * CHEST
+		local started = Clock.now() -- (read as it is drawn: a frame late is a stud and a half behind the line)
+		local function radius(): number
+			local k = math.clamp((Clock.now() - started) / RUN, 0, 1)
+			return 1.2 + (reach - 1.2) * k * (2 - k)
+		end
+		if strong then
+			local pieces4 = if ctx.simple then 3 else 4
+			for i = 1, pieces4 do
+				SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", AMBER, {
+					core = true,
+					width = BAND,
+					seconds = RUN + 0.1,
+					hold = 0.45,
+					alpha = 0.45,
+					emission = 0.5,
+					brightness = 1.1,
+					path = {
+						fn = function(u: number): Vector3?
+							local a = (i + u) / pieces4 * math.pi * 2
+							local r = radius()
+							return at + V(math.cos(a) * r, 0, math.sin(a) * r)
+						end,
+						u0 = 0,
+						u1 = 1.002,
+						grow = 0,
+					},
+				})
+			end
+		end
+		SgKit.standDisc(at, "ring", reach, PALE, {
 			normal = UP,
-			seconds = RUN * 1.25,
-			from = 0.05,
-			grow = 0.8,
-			alpha = 0.02,
+			seconds = RUN + 0.1,
+			from = 1.2 / reach,
+			grow = RUN / (RUN + 0.1),
+			alpha = if strong then 0.05 else 0.25,
 			hold = 0.45,
 			edge = true,
 		})
-		Fx.ring(ctx, at, "smoke", AMBER, if strong then 40 else 24, reach * 2.9, {
-			colorSeq = Fx.cs(PALE, AMBER, EMBER, 0.35),
-			drag = 1.6,
-			spread = 4,
-			life = { RUN, RUN * 1.25 },
-			sizeSeq = ns(0, 1.6, 0.4, if strong then 5 else 3.4, 1, 6),
-			alphaSeq = ns(0, 0.35, 0.5, 0.55, 1, 1),
-			rot = { 0, 360 },
-			emission = 0.45,
+		-- sparks in the band, flying as fast as it runs
+		Fx.ring(ctx, at, "spark", PALE, if strong then 44 else 22, reach * 2.6, {
+			colorSeq = Fx.cs(PALE, AMBER, EMBER, 0.4),
+			area = V(1.6, BAND, 1.6),
+			drag = 1.9,
+			spread = 5,
+			speed = { reach * 2.2, reach * 3.4 },
+			life = { RUN * 0.8, RUN * 1.4 },
+			sizeSeq = ns(0, 1.4, 0.3, if strong then 3 else 2.2, 1, 0.8),
+			alphaSeq = ns(0, 0, 0.6, 0.15, 1, 1),
+			parallel = true,
+			emission = 0.7,
 		})
-		-- the beat itself, for whoever sees him from afar: a bow of light springs off each side of the chest
-		local right = SgKit.viewRight(Fx.body(ctx).RightVector)
-		local go = if strong then 7 else 5
-		local now = timer(0.4)
-		for _, sign in { -1, 1 } do
-			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if strong then PALE else AMBER, {
-				core = true,
-				width = if strong then 0.75 else 0.5,
-				seconds = 0.4,
-				hold = 0.35,
-				alpha = 0.05,
-				emission = 0.6,
-				brightness = 1.2,
-				path = {
-					fn = function(u: number): Vector3?
-						local k = math.clamp(now() / 0.4, 0, 1)
-						local r = 1.4 + (go - 1.4) * k * (2 - k)
-						local a = (u - 0.5) * math.rad(105)
-						return at + right * sign * math.cos(a) * r + UP * (0.4 + math.sin(a) * r * 0.9)
-					end,
-					u0 = 0,
-					u1 = 1,
-					grow = 0,
-				},
-			})
-		end
 	end
 	beat(ctx.radius, true)
 	SgKit.after(SECOND, function()
-		beat(ctx.radius / 2, false)
+		beat(ctx.radius * 0.6, false)
 		local chest = SgKit.point(ctx.caster, "chest")
 		if chest then
 			Fx.pop(ctx, chest, "rays", PALE, 6, 0.1, { emission = 0.6 })
@@ -163,7 +173,7 @@ pieces.auraOfEndurance_beat = function(ctx: Fx.Ctx)
 	end)
 end
 
--- A hoop that lights up round the ribs and settles at the belt.
+-- A hoop of light closes on the belt and beats twice there, like the heart it answers.
 local function gird(ctx: Fx.Ctx, who: Model?, reach: number)
 	local feet = SgKit.follow(who, "feet")
 	local now = timer(1)
@@ -173,11 +183,11 @@ local function gird(ctx: Fx.Ctx, who: Model?, reach: number)
 			return nil
 		end
 		local t = now()
-		local k = math.clamp((t - 0.1) / 0.3, 0, 1)
-		-- the second beat swells it once more
-		local swell = 0.5 * math.max(0, math.sin(math.clamp((t - SECOND) / 0.25, 0, 1) * math.pi))
-		local r = reach * (1.5 - 0.5 * math.clamp(t / 0.12, 0, 1)) + swell
-		return f.Position + V(math.cos(a) * r, 3.5 - 0.9 * k * k, math.sin(a) * r)
+		local function pulse(from: number, much: number): number
+			return much * math.sin(math.clamp((t - from) / 0.22, 0, 1) * math.pi)
+		end
+		local r = reach * (1.7 - 0.7 * math.clamp(t / 0.1, 0, 1)) + pulse(0.12, 0.55) + pulse(0.12 + SECOND, 0.4)
+		return f.Position + V(math.cos(a) * r, 2.5, math.sin(a) * r)
 	end
 	for i = 0, 1 do
 		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", AMBER, {
@@ -258,9 +268,9 @@ pieces.auraOfEndurance_gird = function(ctx: Fx.Ctx)
 		gird(ctx, who, 2.2)
 		Fx.spray(ctx, chest, "glow", AMBER, 1, {
 			speed = { 0, 0 },
-			life = { 0.8, 0.8 },
-			sizeSeq = ns(0, 3.5, 0.15, 6, 0.3, 4.6, 0.42, 6.4, 1, 7),
-			alphaSeq = ns(0, 0.35, 0.3, 0.6, 0.4, 0.4, 1, 1),
+			life = { 0.3, 0.3 },
+			size = { 4.4, 5.4 },
+			alphaSeq = ns(0, 0.15, 0.4, 0.35, 1, 1),
 			exact = true,
 			emission = 0.5,
 		})

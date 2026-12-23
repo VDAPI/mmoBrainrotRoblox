@@ -17,9 +17,9 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		renew_cup = spec("body", "cast", { 3, 0, 0, 0 }), -- leaves turn in the cup of both hands
-		renew_breath = spec("trail", "impact", { 3, 1, 0, 0 }), -- they fly to the ally on a breath
-		renew_wreath = spec("body", "impact", { 2, 4, 0, 0 }), -- the wreath closes, sinks to the waist and turns there
-		renew_bloom = spec("core", "impact", { 4, 0, 1, 1 }), -- the flash of leaf green as it closes
+		renew_breath = spec("trail", "impact", { 2, 1, 0, 0 }), -- they fly to the ally on a breath
+		renew_wreath = spec("body", "impact", { 3, 2, 0, 0 }), -- the wreath closes at the chest, sinks to the waist and turns there
+		renew_bloom = spec("core", "impact", { 5, 0, 1, 1 }), -- light runs down the body, a flash of leaf green as it closes
 	},
 }
 

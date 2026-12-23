@@ -515,6 +515,7 @@ function SgKit.gather(
 	o.shape = "sphere"
 	o.surface = true
 	o.inward = true
+	o.spread = o.spread or 0 -- (2026-12-23: the default 180 sent the motes every way instead of in)
 	o.locked = if o.locked == nil then true else o.locked
 	local travel = radius / ((life[1] + (life[2] or life[1])) / 2)
 	o.speed = o.speed or { travel * 0.9, travel * 1.05 }

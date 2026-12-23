@@ -20,10 +20,10 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		wheelOfFortune_strain = spec("body", "cast", { 5, 8, 0, 0 }), -- the wheel draws itself before him, creaks and gives
 		wheelOfFortune_throw = spec("core", "impact", { 3, 0, 1, 0 }), -- it is thrown round: sparks along the rim, dust
-		wheelOfFortune_spin = spec("body", "impact", { 6, 8, 0, 1 }), -- the wheel runs, clicks, slows and stops
-		wheelOfFortune_gift = spec("body", "impact", { 4, 0, 1, 0 }), -- its three colours fly to the caster
+		wheelOfFortune_spin = spec("body", "impact", { 7, 8, 0, 1 }), -- the wheel runs, clicks, slows, stops; its fields leave as three comets
+		wheelOfFortune_gift = spec("body", "impact", { 4, 0, 1, 0 }), -- light where the three comets reach the caster
 		wheelOfFortune_doom = spec("trail", "impact", { 2, 0, 0, 1 }), -- the grey wave of misfortune to its true edge
-		wheelOfFortune_share = spec("body", "impact", { 3, 3, 0, 0 }), -- the three colours fly to an ally
+		wheelOfFortune_share = spec("body", "impact", { 3, 3, 0, 0 }), -- three comets of their own fly to an ally
 	},
 }
 

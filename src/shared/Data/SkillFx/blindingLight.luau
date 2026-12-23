@@ -18,8 +18,8 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		blindingLight_hide = spec("body", "cast", { 2, 0, 0, 0 }), -- a thin warm rim behind the hip, out before the blow
 		blindingLight_bare = spec("core", "impact", { 3, 0, 1, 0 }), -- the light bared at the head of the weapon
-		blindingLight_fan = spec("body", "impact", { 3, 8, 0, 1 }), -- six blades of light opening to the true edge
-		blindingLight_afterimage = spec("trail", "impact", { 3, 0, 0, 0 }), -- bars left in the eyes, drifting motes
+		blindingLight_fan = spec("body", "impact", { 2, 6, 0, 1 }), -- six low blades of light opening to the true edge, soft at their ends
+		blindingLight_afterimage = spec("trail", "impact", { 6, 0, 0, 0 }), -- a bar left before the eyes of each enemy, drifting motes
 	},
 }
 

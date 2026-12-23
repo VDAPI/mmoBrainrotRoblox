@@ -15,6 +15,8 @@ local flights: { [string]: Fx.Flight } = {}
 local BEAT = 0.25 -- seconds between the pulses of the sun
 local HUSH = 0.08 -- it shrinks and darkens this long before it leaves
 local OPEN = 0.07 -- at the target: silence between the arrival and the corona
+local TONGUE = 0.5 -- the life of the corona's tongues
+local LONG = { 1.3, 0.85, 1.1, 0.75, 1.4, 0.9, 1.2, 0.8 } -- their lengths, shares of REACH (the last fifth is frayed to nothing)
 local REACH = 7.5 -- studs of the corona (one target: no true radius to show)
 
 local function flame(color: Color3): ColorSequence
@@ -325,6 +327,20 @@ pieces.pyroblast_collapse = function(ctx: Fx.Ctx)
 		rot = { 0, 360 },
 		emission = 0.6,
 	})
+	-- the sun itself, whole in the frame it arrives, shrinking to the point
+	Fx.spray(ctx, at, "fire", ctx.color, 12, {
+		colorSeq = Fx.cs(c.HOT, c.SPARK, ctx.color),
+		shape = "sphere",
+		area = Vector3.one * 1.6,
+		speed = { 0, 0 },
+		life = { OPEN, OPEN + 0.02 },
+		size = { 4.4, 1.2 },
+		alpha = { 0.05, 0.2 },
+		rot = { 0, 360 },
+		emission = 0.7,
+		zOffset = 1.5,
+		exact = true,
+	})
 	SgKit.after(OPEN, function()
 		Fx.pop(ctx, at, "glow", c.HOT, 13, 0.1, { emission = 0.8 })
 		Fx.light(ctx, at + UP * 2, ctx.color, 34, 2.8, 0.6)
@@ -346,44 +362,62 @@ pieces.pyroblast_corona = function(ctx: Fx.Ctx)
 			hold = 0.45,
 			to = ctx.color,
 		})
-		-- prominences: horns of fire thrown out of the disc, all bent the same way, long and short by turns
+		-- prominences: ragged tongues of fire torn out of the disc, none as long as the next, all bent a little one way; pale
+		-- at the root, dark ember where they fray (the texture's whole end lies at the beam's far end: u runs tip to root)
 		local side = SgKit.viewRight(Vector3.xAxis)
-		local n = if ctx.simple then 4 else 8
+		local n = if ctx.simple then 5 else 8
+		local born = 0
+		SgKit.over(TONGUE, function(_u: number, t: number): boolean?
+			born = t
+			return nil
+		end)
 		for i = 1, n do
-			local a = i / n * math.pi * 2 + 0.2
-			local tall = REACH * (if i % 2 == 0 then 1.4 else 1) * SgKit.rng:NextNumber(0.92, 1.1)
-			SgKit.beam(at, at, "trailSoft", if i % 2 == 0 then c.HEAT else c.SPARK, {
-				core = true,
-				width = 2.4,
-				width1 = 0.05,
-				seconds = 0.36,
-				hold = 0.4,
-				alpha = 0.08,
-				brightness = 1.2,
-				emission = 0.55,
+			local a = (i + SgKit.rng:NextNumber(-0.25, 0.25)) / n * math.pi * 2 + 0.2
+			local tall = LONG[(i - 1) % #LONG + 1] * REACH * SgKit.rng:NextNumber(0.94, 1.06)
+			local late = SgKit.rng:NextNumber(0, 0.05)
+			local wide = 2.4 + 0.1 * tall
+			local holder = SgKit.beam(at, at, "shadowBody", ctx.color, {
+				width = wide * 0.6,
+				width1 = wide,
+				seconds = TONGUE,
+				hold = 0.45,
+				brightness = 1.25,
+				emission = 0.5,
 				path = {
 					fn = function(u: number): Vector3?
-						local turn = a + u * u * 0.75
-						local r = 1.2 + (tall - 1.2) * u
+						-- shot out, then slowly on
+						local g = 1 - math.exp(-math.max(0.012, born - late + 0.02) * 22) + born * 0.35
+						local v = 1 - u
+						local turn = a + v * v * math.rad(22)
+						local r = 0.4 + (tall * g - 0.4) * v
 						return at + side * math.cos(turn) * r + UP * math.sin(turn) * r
 					end,
 					u0 = 0,
 					u1 = 1,
-					grow = 0.1,
+					grow = 0,
 				},
 			})
+			local beam = if holder then holder:FindFirstChildWhichIsA("Beam", true) else nil
+			if beam then
+				beam.Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, c.FIRE_DEEP),
+					ColorSequenceKeypoint.new(0.45, ctx.color),
+					ColorSequenceKeypoint.new(0.8, c.SPARK),
+					ColorSequenceKeypoint.new(1, c.HOT),
+				})
+			end
 		end
 		-- fire running along them
-		Fx.spray(ctx, at, "fire", ctx.color, 26, {
+		Fx.spray(ctx, at, "fire", ctx.color, 32, {
 			colorSeq = flame(ctx.color),
 			spread = 180,
-			speed = { REACH * 5, REACH * 7.5 },
+			speed = { REACH * 2, REACH * 7 },
 			drag = 5,
 			life = { 0.35, 0.6 },
-			sizeSeq = ns(0, 1.4, 0.35, 3, 1, 0.6),
+			sizeSeq = ns(0, 1.6, 0.35, 3.2, 1, 0.6),
 			alphaSeq = ns(0, 0.05, 0.6, 0.3, 1, 1),
-			rot = { 0, 360 },
-			rotSpeed = { -200, 200 },
+			parallel = true, -- tongues point the way they fly
+			squash = -0.25,
 			emission = 0.55,
 		})
 	end)

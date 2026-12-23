@@ -5,6 +5,8 @@
 
 local Clock = require(script.Parent.Parent.Clock)
 local Fx = require(script.Parent.Parent.SkillFxKit)
+local MeshFx = require(script.Parent.Parent.MeshFx)
+local Pool = require(script.Parent.Parent.Pool)
 local SgKit = require(script.Parent.Parent.SgKit)
 
 local c = Fx.colors
@@ -17,7 +19,7 @@ local rng = SgKit.rng
 
 local BLOWS = { 0, 0.185, 0.345 } -- seconds after the hit the fist strikes
 local FALL = V(6, -16, 3).Unit -- the way the shared rock of a storm falls (Vfx/Library.meteor)
-local HIGH = 11.5 -- studs from the ground to the rifts: still in the camera's picture
+local HIGH = 10 -- studs from the ground to the rifts: still in the camera's picture
 
 -- What the strikes of a cast need to know of it: which rock this is, the circle they fill.
 type Storm = { at: Vector3, r: number, first: number, step: number, count: number, struck: number }
@@ -182,55 +184,96 @@ pieces.meteorStorm_sky = function(ctx: Fx.Ctx)
 	local all = ctx.seconds + 0.25
 	local side = SgKit.viewRight(Vector3.xAxis)
 	local back = UP:Cross(side)
-	local places: { { where: Vector3, share: number } } = {
-		{ where = side * -0.35 + back * 0.1, share = 8 / 16 },
-		{ where = side * 0.42 - back * 0.25, share = 11 / 16 },
-		{ where = back * -0.35 - side * 0.05, share = 14 / 16 },
+	local places: { { where: Vector3, share: number, turn: number } } = {
+		{ where = side * -0.62 + back * 0.4, share = 8 / 16, turn = 38 },
+		{ where = side * 0.6 + back * 0.45, share = 11 / 16, turn = -30 },
+		{ where = back * 0.12, share = 14 / 16, turn = 7 },
 	}
 	for i, t in BLOWS do
-		if ctx.simple and i > 1 then
-			break
+		-- (far away or on low: the last one alone, the widest)
+		if ctx.simple and i < 3 then
+			continue
 		end
 		SgKit.after(t, function()
-			local where = up + places[i].where * r + UP * (i - 1) * 0.8
-			-- leaning toward the camera, or it is seen edge on
-			local facing = (UP + (SgKit.viewRight(Vector3.xAxis):Cross(UP)) * -0.55).Unit
-			SgKit.standDisc(where, "swirl", r * places[i].share * (if ctx.simple then 1.5 else 0.95), c.HEAT, {
-				seconds = math.max(0.4, all - t),
-				normal = facing,
-				from = 0.05,
-				grow = 0.1,
-				roll = if i == 2 then -1.6 else 1.4,
-				alpha = 0.1,
-				hold = 0.85,
-				to = c.EMBER,
-			})
+			local where = up + places[i].where * r
+			local long = r * places[i].share
+			local a = math.rad(places[i].turn)
+			local along = (side * math.cos(a) + back * math.sin(a) + UP * 0.06 * (i - 2)).Unit
+			local bend = UP:Cross(along)
+			local wide = long * 0.3
+			local live = math.max(0.4, all - t)
+			-- the sky torn open: a black gap frayed at both ends, ripped from the middle outwards (the texture is whole at the
+			-- beam's far end: both halves run from their tip to the middle)
+			local born = 0
+			SgKit.over(live, function(_u: number, now: number): boolean?
+				born = now
+				return nil
+			end)
+			for _, s in { -1, 1 } do
+				local gap = SgKit.beam(Vector3.zero, Vector3.zero, "shadowBody", c.SMOKE, {
+					width = wide * 0.3,
+					width1 = wide,
+					seconds = live,
+					hold = 0.85,
+					emission = 0,
+					brightness = 1,
+					path = {
+						fn = function(u: number): Vector3?
+							local open = math.max(0.1, 1 - math.exp(-born * 14))
+							local v = (1 - u) * 1.005 - 0.005
+							-- bent the other way on the other side: a tear, not a plank
+							return where + along * s * long * 0.62 * v * open + bend * s * long * 0.2 * v * v
+						end,
+						u0 = 0,
+						u1 = 1,
+						grow = 0,
+					},
+				})
+				local beam = if gap then gap:FindFirstChildWhichIsA("Beam", true) else nil
+				if beam then
+					beam.Color = Fx.cs(c.EMBER, c.SMOKE, c.SMOKE, 0.45)
+					beam.ZOffset = 1.5
+				end
+			end
+			-- what burns behind it: seen only past its lips, dripping
+			local frame = CFrame.fromMatrix(where, along, UP)
+			Fx.stream(
+				ctx,
+				function(): CFrame?
+					return frame
+				end,
+				"fire",
+				ctx.color,
+				34 + 14 * i,
+				live - 0.25,
+				{
+					colorSeq = flame(ctx.color),
+					area = V(long * 0.95, wide * 0.35, 0.6),
+					normal = Enum.NormalId.Bottom,
+					speed = { 1, 5 },
+					spread = 25,
+					life = { 0.25, 0.5 },
+					sizeSeq = ns(0, wide * 0.7, 0.4, wide * 1.15, 1, wide * 0.3),
+					alpha = { 0.05, 0.9 },
+					rot = { 0, 360 },
+					emission = 0.55,
+					zOffset = -1.5,
+				}
+			)
 		end)
 	end
-	-- the smoke they hang in and the fire at their edges
-	Fx.stream(ctx, SgKit.fixedFrame(up + UP * 1.5), "smoke", c.SMOKE, 30, all - 0.4, {
+	-- the smoke they hang in, thicker behind
+	Fx.stream(ctx, SgKit.fixedFrame(up + UP * 1.5), "smoke", c.SMOKE, 34, all - 0.4, {
 		shape = "cylinder",
-		area = V(r * 1.7, 1, r * 1.7),
+		area = V(r * 1.6, 1, r * 1.3),
 		speed = { 0.2, 1 },
-		life = { 0.7, 1 },
-		sizeSeq = ns(0, r * 0.3, 1, r * 0.62),
+		life = { 0.8, 1.1 },
+		sizeSeq = ns(0, r * 0.35, 1, r * 0.7),
 		alphaSeq = ns(0, 1, 0.3, 0.3, 0.7, 0.4, 1, 1),
 		rot = { 0, 360 },
 		rotSpeed = { -30, 30 },
 		emission = 0.05,
-		zOffset = -3,
-	})
-	Fx.stream(ctx, SgKit.fixedFrame(up), "fire", ctx.color, 60, all - 0.2, {
-		colorSeq = flame(ctx.color),
-		shape = "cylinder",
-		area = V(r * 1.5, 0.5, r * 1.5),
-		speed = { 1, 5 },
-		spread = 180,
-		life = { 0.25, 0.5 },
-		sizeSeq = ns(0, r * 0.06, 0.4, r * 0.18, 1, r * 0.03),
-		alpha = { 0.15, 1 },
-		rot = { 0, 360 },
-		emission = 0.55,
+		zOffset = -4,
 	})
 end
 
@@ -294,37 +337,6 @@ pieces.meteorStorm_rain = function(ctx: Fx.Ctx)
 				emission = 0.55,
 			}
 		)
-		if ctx.simple then
-			return
-		end
-		-- long streaks far between, one at a time
-		local n = math.floor(seconds / 0.17)
-		for i = 0, n do
-			SgKit.after(i * 0.17, function()
-				local a = i * 2.4
-				local to = g + V(math.cos(a), 0, math.sin(a)) * r * (0.35 + 0.55 * ((i * 0.618) % 1))
-				local from = to - FALL * long
-				SgKit.beam(from, to, "trailSoft", c.HEAT, {
-					core = true,
-					width = 0.1,
-					width1 = 1,
-					seconds = 0.3,
-					brightness = 1.2,
-					emission = 0.6,
-					path = {
-						fn = function(u: number): Vector3?
-							return from:Lerp(to, u)
-						end,
-						u0 = 0,
-						u1 = 1,
-						grow = 0.16,
-					},
-					trail = 0.12,
-					tip = 0.35,
-					to = c.FIRE_DEEP,
-				})
-			end)
-		end
 	end)
 end
 
@@ -350,26 +362,64 @@ pieces.meteorStorm_blaze = function(ctx: Fx.Ctx)
 	local r = math.clamp(ctx.radius, 3, 8) * (if last then 1.8 else 1.15)
 	Fx.pop(ctx, g + UP * 1.2, "rays", c.HOT, r * 2.7, 0.09)
 	Fx.light(ctx, g + UP * 3, ctx.color, r * 4, 2.4, 0.3)
-	-- the streak it came along burns out behind it
-	local from = g - FALL * (HIGH / -FALL.Y)
-	SgKit.beam(from, g, "trailSoft", ctx.color, {
-		core = true,
-		width = r * 0.1,
-		width1 = r * 0.42,
-		seconds = 0.24,
-		hold = 0.15,
-		alpha = 0.45,
-		brightness = 1.1,
+	-- the rock itself, far heavier than the shared one it takes over from: it drives in, glows in its pit and sinks
+	local wide = if last then 5.6 else rng:NextNumber(2.6, 3.1)
+	local stays = if last then 1.5 else 0.75
+	local rock = MeshFx.take("fx_meteor", CFrame.new(g), wide / 2, c.ASH)
+		or Pool.part("Ball", c.ASH, Vector3.one * wide, Enum.Material.Basalt, 0)
+	local tumble = CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), 0)
+	local rest = g + UP * wide * 0.16
+	local function put(t: number)
+		local out = math.max(0, 1 - t / 0.05)
+		local sunk = math.clamp((t - stays + 0.3) / 0.3, 0, 1)
+		MeshFx.place(
+			rock,
+			CFrame.new(rest - FALL * out * 5 - UP * sunk * sunk * wide) * tumble * CFrame.Angles(out, 0, 0)
+		)
+	end
+	put(0)
+	SgKit.over(stays, function(_u: number, t: number): boolean?
+		put(t)
+		return nil
+	end, function()
+		Pool.release(rock)
+	end)
+	-- its glowing face, until the ground has cooled it
+	Fx.stream(ctx, SgKit.fixedFrame(rest), "fire", ctx.color, if last then 90 else 40, stays - 0.3, {
+		colorSeq = flame(ctx.color),
+		shape = "sphere",
+		surface = true,
+		area = Vector3.one * wide,
+		speed = { 0.5, 2 },
+		life = { 0.18, 0.34 },
+		size = { wide * 0.36, wide * 0.14 },
+		alpha = { 0.1, 0.95 },
+		rot = { 0, 360 },
+		emission = 0.55,
+	})
+	-- the tail it came down with burns out behind it: torn, dark at its end
+	local long = if last then 14 else 8.5
+	local tail = SgKit.beam(g - FALL * long, g, "shadowBody", ctx.color, {
+		width = wide * 0.9,
+		width1 = wide * 1.35,
+		seconds = 0.3,
+		hold = 0.3,
+		alpha = 0.05,
+		brightness = 1.2,
 		emission = 0.5,
 	})
-	Fx.spray(ctx, CFrame.lookAt(g:Lerp(from, 0.5), g), "fire", ctx.color, if last then 26 else 16, {
+	local beam = if tail then tail:FindFirstChildWhichIsA("Beam", true) else nil
+	if beam then
+		beam.Color = Fx.cs(c.FIRE_DEEP, ctx.color, c.HOT, 0.5)
+	end
+	Fx.spray(ctx, CFrame.lookAt(g - FALL * long * 0.5, g), "fire", ctx.color, if last then 26 else 16, {
 		colorSeq = flame(ctx.color),
-		area = V(r * 0.2, r * 0.2, (from - g).Magnitude * 0.9),
+		area = V(wide * 0.5, wide * 0.5, long * 0.9),
 		normal = Enum.NormalId.Front,
 		spread = 12,
 		speed = { 2, 10 },
 		life = { 0.2, 0.45 },
-		sizeSeq = ns(0, r * 0.42, 0.3, r * 0.36, 1, r * 0.08),
+		sizeSeq = ns(0, wide * 0.8, 0.3, wide * 0.7, 1, wide * 0.15),
 		alphaSeq = ns(0, 0.1, 0.5, 0.35, 1, 1),
 		rot = { 0, 360 },
 		emission = 0.5,
@@ -468,13 +518,22 @@ pieces.meteorStorm_pit = function(ctx: Fx.Ctx)
 			})
 		end)
 		-- the last one: a wave of heat over the whole circle
-		Fx.ring(ctx, storm.at + UP * 0.9, "fire", ctx.color, 44, storm.r * 3.9, {
+		SgKit.disc(storm.at, "glow", storm.r * 1.25, c.EMBER, {
+			seconds = 0.9,
+			from = 0.25,
+			grow = 0.45,
+			fadeIn = 0.02,
+			alpha = 0.3,
+			hold = 0.4,
+			to = c.FIRE_DEEP,
+		})
+		Fx.ring(ctx, storm.at + UP * 0.9, "fire", ctx.color, 56, storm.r * 3.9, {
 			colorSeq = flame(ctx.color),
 			drag = 3,
 			spread = 4,
 			speed = { storm.r * 3.4, storm.r * 4 },
 			life = { 0.42, 0.55 },
-			sizeSeq = ns(0, 1.6, 0.5, 4.2, 1, 1),
+			sizeSeq = ns(0, 2, 0.5, 5.4, 1, 1.6),
 			alphaSeq = ns(0, 0.1, 0.6, 0.35, 1, 1),
 			rot = { -20, 20 },
 			emission = 0.5,

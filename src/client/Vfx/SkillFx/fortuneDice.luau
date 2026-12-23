@@ -203,25 +203,32 @@ local function leap(ctx: Fx.Ctx, who: Model?)
 	SgKit.after(ROLL + PAUSE + 0.05, function()
 		for i, lot in LOTS do
 			SgKit.after((i - 1) * 0.06, function()
-				SgKit.ribbon(
-					function(u: number): Vector3?
-						local to = chest()
-						return if to
-							then SgKit.arc(from, to.Position, (to.Position - from).Magnitude * (0.18 + i * 0.07))(u)
-							else nil
-					end,
-					0.26,
-					lot,
-					{
-						beams = 1,
-						band = 0.1,
-						width = 0.8,
-						life = 0.28,
-						emission = 0.55,
-						brightness = 1.2,
-						head = 0.25,
-					}
-				)
+				local ran = 0
+				SgKit.over(0.6, function(_u: number, t: number): boolean?
+					ran = t
+					return nil
+				end)
+				-- a comet of light: v = 0 its head, 1 its end, both soft
+				SgKit.beam(from, from + UP, "trailSoft", lot, {
+					width = 2.2,
+					width1 = 0.6,
+					seconds = 0.46,
+					emission = 0.55,
+					brightness = 1.3,
+					alphaSeq = ns(0, 1, 0.12, 0, 0.6, 0.1, 1, 1),
+					path = {
+						fn = function(v: number): Vector3?
+							local to = chest()
+							local u = math.clamp((ran + 0.03) / 0.26 - 0.7 * v, 0, 1)
+							return if to
+								then SgKit.arc(from, to.Position, (to.Position - from).Magnitude * (0.18 + i * 0.07))(u)
+								else nil
+						end,
+						u0 = 0,
+						u1 = 1,
+						grow = 0,
+					},
+				})
 			end)
 		end
 		SgKit.after(0.32, function()

@@ -17,6 +17,7 @@ local BODY = c.ARC_DEEP:Lerp(c.ARC_VIOLET, 0.3)
 local SEQ = Fx.cs(c.ARC_PALE, c.ARC_VIOLET, c.ARC_DEEP, 0.35)
 local DRAIN = 0.14 -- the end: the stream's tail runs into the target
 local LAST = 0.3 -- seconds it flows on after the last tick, the drain in them
+local SPURTS = { 1, 0.6, 0.85, 0.5, 0.95, 0.4, 0.75 } -- lengths of the splash's spurts, shares of its reach
 local LATE = 0.14 -- how late a tick may come before the stream counts as cut short
 
 type Hose = {
@@ -43,7 +44,7 @@ local function hoseOf(ctx: Fx.Ctx): Hose?
 	local axis = Fx.look(ctx)
 	return {
 		interval = interval,
-		width = math.min(5, 2.5 + 0.36 * (math.max(1, ctx.wave) - 1)),
+		width = math.min(4.2, 2 + 0.26 * (math.max(1, ctx.wave) - 1)),
 		last = ctx.wave >= ticks,
 		ends = ends,
 		axis = function(): Vector3
@@ -136,18 +137,59 @@ pieces.arcaneTorrent_hose = function(ctx: Fx.Ctx)
 		end
 	end
 	-- a dark body, darker than the ground behind it, then light in it; narrow at the weapon, swelling to the target
-	layer("trailSoft", BODY, 0.35, 1.15, { core = true, alpha = 0.12, emission = 0.15, brightness = 1 })
-	layer("trailSoft", c.ARC_VIOLET, 0.2, 0.7, { core = true, alpha = 0.35, emission = 0.5, brightness = 1.1 })
+	layer("trailSoft", BODY, 0.4, 1.15, { core = true, alpha = 0.12, emission = 0.15, brightness = 1 })
 	layer("beamArcane", c.ARC_PALE, 0.6, 1.9, { wrap = 9, speed = 3.4, brightness = 2, emission = 1 })
 	if not ctx.simple then
 		layer(
 			"beamHoly",
 			c.ARC_VIOLET,
-			0.7,
-			2.4,
-			{ wrap = 14, speed = 4.5, alpha = 0.1, brightness = 1.3, emission = 0.6 }
+			0.8,
+			2.6,
+			{ wrap = 14, speed = 4.5, alpha = 0.05, brightness = 1.5, emission = 0.65 }
 		)
-		layer("trailSoft", c.ARC_PALE, 0.08, 0.22, { core = true, brightness = 1.3, emission = 0.9 })
+	end
+	-- its head, round and bright, wherever it has got to (the beams' end is a flat cut)
+	Fx.stream(
+		ctx,
+		function(): CFrame?
+			local _, q = span()
+			local a = h.ends()
+			return if q and a and (q - a).Magnitude > 0.5 then CFrame.new(q - h.axis() * 0.3) else nil
+		end,
+		"glow",
+		c.ARC_PALE,
+		50,
+		seconds,
+		{
+			speed = { 0, 0 },
+			life = { 0.05, 0.07 },
+			size = { 2.8, 3.4 },
+			alpha = { 0.25, 0.6 },
+			to = c.ARC_VIOLET,
+			locked = true,
+			emission = 0.7,
+			zOffset = 0.8,
+		}
+	)
+	-- the furrow it ploughs under itself, cooling for a second after it
+	local a0, b0 = h.ends()
+	local ga = if a0 and b0 then SgKit.ground(a0:Lerp(b0, 0.14)) + UP * 0.2 else nil
+	local gb = if b0 then SgKit.ground(b0 + h.axis() * 2.5) + UP * 0.2 else nil
+	if ga and gb then
+		SgKit.beam(ga, gb, "shadowRim", c.ARC_VIOLET, {
+			width = 3,
+			wrap = 12,
+			seconds = seconds,
+			hold = 1,
+			emission = 0.7,
+			brightness = 1.8,
+			follow = function(): (Vector3?, Vector3?)
+				if flow.now >= flow.stop then
+					return nil, nil
+				end
+				return ga:Lerp(gb, math.clamp(flow.now / 0.12, 0.08, 1)), ga
+			end,
+		})
 	end
 	local w = h.width
 	SgKit.over(seconds, function(_u: number, t: number): boolean?
@@ -167,6 +209,16 @@ pieces.arcaneTorrent_hose = function(ctx: Fx.Ctx)
 		return nil
 	end, function()
 		flow.now = math.max(flow.now, flow.stop)
+		if ga and gb then
+			SgKit.beam(gb, ga, "shadowRim", c.ARC_VIOLET, {
+				width = 3,
+				wrap = 12,
+				seconds = 1,
+				hold = 0.1,
+				emission = 0.7,
+				brightness = 1.6,
+			})
+		end
 	end)
 end
 
@@ -250,6 +302,54 @@ pieces.arcaneTorrent_swell = function(ctx: Fx.Ctx)
 	)
 end
 
+-- A spurt that would drive into the ground sprays along it instead.
+local function level(out: Vector3): Vector3
+	return if out.Y < -0.2 then V(out.X, out.Y * 0.3, out.Z) else out
+end
+
+-- One ragged spurt of mana torn out of `from` along `dir`, drooping as it dies: pale at the root, deep where it frays (the
+-- texture frays at the beam's near end: u runs tip to root).
+local function spurt(from: () -> Vector3?, dir: Vector3, long: number, wide: number, seconds: number)
+	local t = 0
+	SgKit.over(seconds, function(_u: number, now: number): boolean?
+		t = now
+		return nil
+	end)
+	local beat = SgKit.rng:NextNumber(0, 6)
+	local holder = SgKit.beam(Vector3.zero, Vector3.zero, "shadowBody", c.ARC_VIOLET, {
+		width = wide * 0.7,
+		width1 = wide,
+		seconds = seconds,
+		hold = 0.6,
+		alpha = 0,
+		emission = 0.4,
+		brightness = 1.2,
+		path = {
+			fn = function(u: number): Vector3?
+				local q = from()
+				if not q then
+					return nil
+				end
+				local v = 1 - u
+				local r = long * v * (1 - math.exp(-(t + 0.03) * 22)) * (0.95 + 0.05 * math.sin(t * 31 + beat))
+				return q + dir * r - UP * (r * v * (0.1 + 0.6 * t))
+			end,
+			u0 = 0,
+			u1 = 1,
+			grow = 0,
+		},
+	})
+	local beam = if holder then holder:FindFirstChildWhichIsA("Beam", true) else nil
+	if beam then
+		beam.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, c.ARC_DEEP),
+			ColorSequenceKeypoint.new(0.45, c.ARC_DEEP:Lerp(c.ARC_VIOLET, 0.6)),
+			ColorSequenceKeypoint.new(0.85, c.ARC_VIOLET),
+			ColorSequenceKeypoint.new(1, c.ARC_PALE),
+		})
+	end
+end
+
 pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 	local h = hoseOf(ctx)
 	if not h then
@@ -260,7 +360,7 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 	if not b then
 		return
 	end
-	local reach = math.min(9, 5 + 0.55 * (n - 1))
+	local reach = math.min(8.5, 5 + 0.5 * (n - 1))
 	local live = if h.last then LAST else h.interval
 	-- (the first tick's stream is still on its way)
 	SgKit.after(if n == 1 then 0.07 else 0, function()
@@ -268,43 +368,22 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 		local side = axis:Cross(UP)
 		side = if side.Magnitude > 1e-3 then side.Unit else Vector3.xAxis
 		local up = side:Cross(axis)
-		local t = 0
-		SgKit.over(h.interval, function(_u: number, now: number): boolean?
-			t = now
-			return nil
-		end)
 		local function hit(): Vector3?
 			local _, q = h.ends()
 			return q
 		end
-		-- the umbrella's ribs: out from the target and back toward the mage, turning with the strands
-		for i = 0, 2 do
-			local function rib(u: number): Vector3?
-				local q = hit()
-				if not q then
-					return nil
-				end
-				local a = i * math.pi * 2 / 3 + n * 1.1 + t * 7 - u * 0.9
-				local out = side * math.cos(a) + up * math.sin(a)
-				local open = 0.8 + 0.2 * math.sin(t * 20)
-				return q + out * reach * open * math.sin(u * 1.75) - axis * (0.5 + reach * 0.85 * u * u)
-			end
-			SgKit.beam(
-				Vector3.zero,
-				Vector3.zero,
-				"trailSoft",
-				if i == 0 then c.ARC_PALE:Lerp(c.ARC_VIOLET, 0.35) else c.ARC_VIOLET,
-				{
-					core = true,
-					width = h.width * 0.55,
-					width1 = 0.08,
-					seconds = live,
-					hold = 0.85,
-					alpha = 0.15,
-					emission = 0.6,
-					brightness = 1.2,
-					path = { fn = rib, u0 = 0, u1 = 1, grow = 0.05 },
-				}
+		-- it splashes back in ragged spurts, other ones with every tick, none as long as the next: out from the target, back
+		-- toward the mage and down
+		local spurts = if ctx.simple then 3 else 4
+		for i = 1, spurts do
+			local a = (i + n * 0.37 + SgKit.rng:NextNumber(-0.22, 0.22)) / spurts * math.pi * 2
+			local out = side * math.cos(a) + up * math.sin(a)
+			spurt(
+				hit,
+				level(out) - axis * SgKit.rng:NextNumber(0.2, 0.55),
+				reach * 1.5 * SPURTS[(i + n) % #SPURTS + 1],
+				h.width * 0.55 + 1.2,
+				live - (if n == 1 then 0.09 else 0.02)
 			)
 		end
 		SgKit.standDisc(
@@ -325,7 +404,7 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 				to = c.ARC_DEEP,
 			}
 		)
-		Fx.pop(ctx, b - axis, "glow", c.ARC_PALE, h.width * 1.9, 0.08, { emission = 0.7 })
+		Fx.pop(ctx, b - axis, "glow", c.ARC_PALE, h.width * 1.6, 0.06, { emission = 0.6 })
 		local mouth = CFrame.new(b - axis * 0.8)
 		Fx.stream(
 			ctx,
@@ -361,16 +440,23 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 			{
 				dir = -axis,
 				spread = 70,
-				speed = { reach * 4, reach * 7 },
-				life = { 0.22, 0.4 },
-				size = { 1.7, 0.4 },
+				speed = { reach * 3, reach * 7 },
+				drag = 2,
+				life = { 0.22, 0.42 },
+				size = { 3.4, 1 },
 				to = c.ARC_VIOLET,
 				parallel = true,
 				squash = -0.5,
 				accel = V(0, -30, 0),
 			}
 		)
-		if n % 2 == 1 or h.last then
+		if n % 2 == 0 and not h.last then
+			-- the grass under the stream
+			local a = h.ends()
+			if a then
+				Fx.light(ctx, a:Lerp(b, 0.55) - UP * 1.2, ctx.color, 15 + n, 1.8, h.interval * 1.6)
+			end
+		else
 			Fx.light(ctx, b - axis * 2, ctx.color, 18 + n, 2.2 + 0.1 * n, h.interval * 1.6)
 		end
 		if h.last then
@@ -396,12 +482,19 @@ pieces.arcaneTorrent_splash = function(ctx: Fx.Ctx)
 					parallel = true,
 					squash = -0.5,
 				})
-				SgKit.standDisc(q, "ring", 12, c.ARC_VIOLET, {
-					normal = axis,
-					seconds = 0.4,
-					from = 0.2,
-					grow = 0.7,
-					alpha = 0.1,
+				-- the last spurts, all the way round, and the ground cracked under them
+				local all = if ctx.simple then 4 else 6
+				for i = 1, all do
+					local a = (i + SgKit.rng:NextNumber(-0.25, 0.25)) / all * math.pi * 2
+					local out = side * math.cos(a) + up * math.sin(a)
+					spurt(SgKit.fixed(q), level(out) - axis * 0.25, 11 * SPURTS[(i - 1) % #SPURTS + 1], 3.4, 0.45)
+				end
+				SgKit.disc(SgKit.ground(q), "cracks", 6.5, c.ARC_VIOLET, {
+					seconds = 1.3,
+					from = 0.3,
+					grow = 0.06,
+					fadeIn = 0.02,
+					hold = 0.35,
 					to = c.ARC_DEEP,
 				})
 			end)
