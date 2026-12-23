@@ -474,11 +474,18 @@ function WorldBoss.inArena(spot: Spot, x: number, z: number): boolean
 	return flatDistance(spot, x, z) <= spot.r + Data.fighterReach
 end
 
+-- kurhan R07: the middle of the barrow's vestibule, map-relative (Data/WorldBoss.antechamber: r + d from the spot's
+-- centre towards the main entrance).
+function WorldBoss.antechamberAt(spot: Spot): (number, number)
+	local a = Data.antechamber
+	local out = spot.r + a.d
+	return spot.x + a.dirX * out, spot.z + a.dirZ * out
+end
+
 -- S156: whether a map-relative point is in the barrow's vestibule (Data/WorldBoss.antechamber, in front of the opening).
 function WorldBoss.inAntechamber(spot: Spot, x: number, z: number): boolean
-	local a = Data.antechamber
-	local cz = spot.z - (spot.r + a.d)
-	return math.sqrt((x - spot.x) ^ 2 + (z - cz) ^ 2) <= a.r
+	local cx, cz = WorldBoss.antechamberAt(spot)
+	return math.sqrt((x - cx) ^ 2 + (z - cz) ^ 2) <= Data.antechamber.r
 end
 
 -- S149 (C5): whether PvP is off at a map-relative point: pvpSafe, the boss alive and the point in the circle. S156: the
