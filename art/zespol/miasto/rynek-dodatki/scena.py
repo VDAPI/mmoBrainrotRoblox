@@ -71,7 +71,8 @@ HALL = os.path.join(ART, 'ratusz/vA2.glb')
 KAM = os.path.join(ART, 'kamienice/v3.glb')
 PAT = os.path.join(ART, 'dom-patrycjusza/v3.glb')
 if '--bare' not in sys.argv:
-    glb(HALL, (-14, 32, 1.6))
+    if '4' not in SHOTS:    # behind that camera, its flag would cover the pavilion
+        glb(HALL, (-14, 32, 1.6))
     for (keep, sh, x, y, yaw) in (('city_townhouse_3f', -10, 32, 4.5, -90), ('city_townhouse_narrow', 12, 34, -11, -90),
                                   ('city_townhouse_2f', 2, 33, -24, -90), ('city_townhouse_2f', 2, 18, 38, 0),
                                   ('city_townhouse_3f', -10, 31, 38, 0), ('city_townhouse_narrow', 12, 46, 36, 0),
@@ -118,6 +119,9 @@ F = lambda px, py: (-6 + px * P, 8 - py * P, -0.215)
 def row(s, px, py, h, m, font=None, align='LEFT'):
     x, z, y = F(px, py)
     text(s, x, z, y, h * P * 1.0, m, align, font)
+    if '4' in SHOTS:        # the code writes on both faces
+        text(s, -x, z, -y, h * P * 1.0, m, align, font)
+        SC.collection.objects[-1].rotation_euler = (PI / 2, 0, PI)
 
 
 row('Sala Sław', 300, 8, 32, gold, FONT, 'CENTER')
@@ -167,7 +171,7 @@ for x, y in ((-31, 4), (20, 11.8), (30, -34), (-52, -16)):      # street lamps o
     bm_obj(b, material('gl', '#FFB35C', 0.4, 5.0))
     lamp((x, y - 0.9, 7.2), 700)
 # spill of the model's own neon (render only)
-if VAR == 1:
+if VAR != 2:
     for s in (-1, 1):
         lamp((s * 7.45, -5.3, 6.2), 170, 0.3)
     lamp((0, -3.0, 9.0), 90, 0.8)
@@ -176,6 +180,13 @@ else:
         lamp((s * 8.0, -2.9, 6.0), 170, 0.3)
         lamp((s * 11, -11.6, 3.6), 60, 0.2)
     lamp((0, -2.6, 9.2), 80, 0.8)
+
+if '4' in SHOTS:            # the back: the light of the town hall's arcade, houses over the square (stand-ins)
+    lamp((-7, 9, 8), 900, 2.0)
+    lamp((8, 12, 9), 500, 2.0)
+    for keep, sh, x in (('city_townhouse_3f', -10, -46), ('city_townhouse_narrow', 12, -33), ('city_townhouse_2f', 2, -20),
+                        ('city_townhouse_3f', -10, -5), ('city_townhouse_narrow', 12, 9), ('city_townhouse_2f', 2, 22)):
+        glb(KAM, (x, -82, 0.0), PI, keep, (sh, 0))
 
 # where the planters stand
 A, B = MODELS['donica_a'], MODELS['donica_b']
@@ -248,7 +259,7 @@ cam = add(bpy.data.objects.new('c', cd))
 SC.camera = cam
 cd.clip_end = 3000
 VIEWS = {'1': (-33, -47, 8.0, 2, -2, 11.5, 25), '2': (-6.0, -33, 7.6, 0.6, -4, 10.4, 25),
-         '3': (-1.5, -66.5, 7.2, 0.1, -50, 4.3, 32), 'tyl': (19, 17, 8, 0, -1, 8.5, 24),
+         '3': (-1.5, -66.5, 7.2, 0.1, -50, 4.3, 32), '4': (9.5, 23, 7.0, 0.2, -1, 10.6, 24),
          'gora': (-20, -34, 30, 0, -4, 6, 30)}
 for s in SHOTS:
     v = [float(t) for t in os.environ['CAM'].split(',')] if s == 'cam' else VIEWS[s]

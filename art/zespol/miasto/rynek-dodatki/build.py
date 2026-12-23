@@ -1,11 +1,14 @@
-"""Rynek: the Hall of Fame pavilion and the planters (miasto.rynek-dodatki, R21), versions v1 and v2.
+"""Rynek: the Hall of Fame pavilion and the planters (miasto.rynek-dodatki, R21), versions v1, v2 and v3.
 
-    python3 build.py --variant 1|2 [--render 1,2,3|cam] [--samples 24] [--pct 100] [--no-glb]
+    python3 build.py --variant 1|2|3 [--render 1,2,4 | 3 | cam] [--samples 24] [--pct 100] [--no-glb]
 
 v1 "wiata kupiecka": a timber hall with a steep front gable in slate over the board, a gilt laurel in the gable, stepped
    square plinths; octagonal planters with a plank bench round them (a: two clipped balls, b: a clipped cone).
 v2 "kamienny portal": the board in a dressed-stone portal between two octagonal turrets with slate spires, class banners
    on the turrets, plinths with corner columns; round carved stone bowls (a: three clipped plates, b: a clipped cube).
+
+v3 = v1 without the louvre: the wall over the board closed with planks, lighter gable planks, plinths with corner columns
+   and coursed stones, smaller two-coloured flowers, a round-topped clipped cone.
 
 1 Blender unit = 1 stud, Z up, front = -Y. Pavilion: origin = Data/Town/fame `board` on the ground (Blender x = world x,
 Blender y = -world z for facing 180); planter: origin = the plaza spot. GLB is Y up. One mesh per material,
@@ -25,6 +28,7 @@ def arg(n, d=None):
 
 VAR = int(arg('--variant', '1'))
 SHOTS = [s for s in (arg('--render', '') or '').split(',') if s]
+V3 = VAR == 3
 rng = random.Random(2100 + VAR)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SC = bpy.context.scene
@@ -57,6 +61,9 @@ COL = {  # part: (Roblox material, colour, roughness)
     'lisc_ciemny': ('Grass', '#2E4A2C', 0.95),
     'kwiaty': ('SmoothPlastic', '#B5524A', 0.85),
 }
+if V3:
+    COL['deski'] = ('WoodPlanks', '#6A5139', 0.9)
+    COL['zolte'] = ('SmoothPlastic', '#D9B44A', 0.85)
 KLASY = ['klasa_wojownik', 'klasa_lowca', 'klasa_mag', 'klasa_kaplan']  # Data/Classes.order = plinths 1..4
 MATS = {}
 
@@ -238,7 +245,10 @@ def shield(m, x, y, z, w, h, d=0.1, rim=True):
                 ((-1, 1), (-1, -0.1), (-0.62, -0.62), (0, -1), (0.62, -0.62), (1, -0.1), (1, 1))]
     if rim:
         prism('zloto', pts(1.0), y - d * 0.6, y, back)
-        prism(m, pts(0.76), y - d, y, back)
+        if V3:      # the field lies on the rim: its face only
+            prism(m, pts(0.76), y - d * 0.6 - 0.012, y, lambda n, c: n.y > -0.9)
+        else:
+            prism(m, pts(0.76), y - d, y, back)
     else:
         prism(m, pts(1.0), y - d, y, back)
 
@@ -325,7 +335,7 @@ def face_dir(m, pts, nrm):
 
 def board_frame():
     """The model's own field behind the code's 12 x 6 x 0.4 board (thinner, so it never fights it), and the gilt frame."""
-    box('deski', -6.02, 6.02, -0.17, 0.17, 1.98, 8.02, drop=lambda n, c: abs(n.y) < 0.9)
+    box('belki' if V3 else 'deski', -6.02, 6.02, -0.17, 0.17, 1.98, 8.02, drop=lambda n, c: abs(n.y) < 0.9)
     for z0, z1 in ((1.62, 2.0), (8.0, 8.38)):
         box('zloto', -6.42, 6.42, -0.32, 0.32, z0, z1, bottom=True)
     for s in (-1, 1):
@@ -354,6 +364,22 @@ def no_ends(n, c):
 
 
 # =================================================================================================== v1 pavilion
+def louvre_1(AZ, Yf, Yb):
+    poly('zloto', 6, [(0.2, AZ + 0.2), (0.16, AZ + 0.7), (0.42, AZ + 1.05), (0.16, AZ + 1.4), (0.0, AZ + 2.5)], cy=Yf + 0.35)
+    poly('zloto', 6, [(0.2, AZ + 0.2), (0.3, AZ + 0.7), (0.0, AZ + 1.3)], cy=Yb - 0.35)
+    # the lit louvre on the ridge: a slate box, warm glass between four posts, a small pyramid roof
+    with at(0, -0.9):
+        box('dach_listwy', -0.95, 0.95, -0.95, 0.95, AZ - 1.1, AZ + 0.75)
+        box('belki', -1.05, 1.05, -1.05, 1.05, AZ + 0.75, AZ + 0.95, bottom=True)
+        box('okna', -0.62, 0.62, -0.62, 0.62, AZ + 0.95, AZ + 2.2, drop=no_ends)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                beam('belki', (sx * 0.74, sy * 0.74, AZ + 0.9), (sx * 0.74, sy * 0.74, AZ + 2.25), 0.28, 0.28, drop=no_ends)
+        poly('dach_listwy', 4, [(1.32, AZ + 2.15), (1.32, AZ + 2.32)], drop=lambda n, c: n.z > 0.9)
+        poly('dach', 4, [(1.3, AZ + 2.32), (0.62, AZ + 3.4), (0.0, AZ + 5.4)])
+        poly('zloto', 5, [(0.16, AZ + 5.0), (0.34, AZ + 5.5), (0.0, AZ + 6.7)])
+
+
 def pavilion_1():
     # a low floor of worn slabs (its top at 0.4), the step the old board had
     X, Y0, Y1 = 9.3, -4.6, 1.75
@@ -387,6 +413,14 @@ def pavilion_1():
     board_frame()
     box('belki', -7.1, 7.1, -0.0, 0.7, 8.55, 9.25, bottom=True)
     box('belki', -7.1, 7.1, 0.0, 0.7, 0.95, 1.55, bottom=True)
+    if V3:      # the wall over the board and beside it, closed with dark planks in the board's own plane
+        hid = lambda n, c: abs(n.z) > 0.9 or abs(c.x) > 6.99     # inside the posts
+        for i in range(8):
+            d = (0.0, 0.07, 0.02, 0.09)[i % 4] + rng.uniform(0, 0.02)
+            box('belki', -7.0 + 1.75 * i, -5.25 + 1.75 * i, 0.12 - d, 0.55 + d, 9.2, 10.75, drop=hid)
+        box('belki', -7.1, 7.1, 0.02, 0.62, 8.3, 8.6, bottom=True)
+        for s in (-1, 1):
+            box('belki', *sorted((s * 6.3, s * 7.0)), 0.1, 0.5, 1.5, 8.6, drop=hid)
     # the front tie beam: bowed a little up in the middle, four class shields on it, a gilt line below
     pts = [(-8.4, 9.95), (8.4, 9.95), (8.4, 10.75), (4, 10.92), (0, 11.0), (-4, 10.92), (-8.4, 10.75)]
     prism('belki', pts, -4.05, -3.2)
@@ -402,28 +436,22 @@ def pavilion_1():
         for a, b in (((EX, EZ), (KX, KZ)), ((KX, KZ), (0, AZ))):
             P = [Vector((s * a[0], Yf, a[1] - 0.02)), Vector((s * a[0], Yb, a[1] - 0.02)),
                  Vector((s * b[0], Yb, b[1] - 0.02)), Vector((s * b[0], Yf, b[1] - 0.02))]
-            face_dir('deski', P, Vector((-s * 0.7, 0, -0.7)))
+            face_dir('belki' if V3 else 'deski', P, Vector((-s * 0.7, 0, -0.7)))
         # barge boards, front and back
         for y in (Yf, Yb):
             y0, y1 = (y - 0.12, y + 0.22) if y < 0 else (y - 0.22, y + 0.12)
+            inner = (lambda n, c: abs(n.x) > 0.99 and min(abs(c.x), abs(abs(c.x) - KX)) < 0.01) if V3 else None
             prism('belki', [(s * (EX + 0.1), EZ - 0.35), (s * (EX + 0.05), EZ + 0.22), (s * KX, KZ + 0.24),
-                            (s * KX * 1.0, KZ - 0.5)], y0, y1)
-            prism('belki', [(s * KX, KZ - 0.5), (s * KX, KZ + 0.24), (0, AZ + 0.3), (0, AZ - 0.85)], y0, y1)
+                            (s * KX * 1.0, KZ - 0.5)], y0, y1, inner)
+            prism('belki', [(s * KX, KZ - 0.5), (s * KX, KZ + 0.24), (0, AZ + 0.3), (0, AZ - 0.85)], y0, y1, inner)
     # ridge, finials
     prism('dach_listwy', [(-0.34, AZ - 0.15), (0, AZ + 0.42), (0.34, AZ - 0.15)], Yf - 0.05, Yb + 0.05)
-    poly('zloto', 6, [(0.2, AZ + 0.2), (0.16, AZ + 0.7), (0.42, AZ + 1.05), (0.16, AZ + 1.4), (0.0, AZ + 2.5)], cy=Yf + 0.35)
-    poly('zloto', 6, [(0.2, AZ + 0.2), (0.3, AZ + 0.7), (0.0, AZ + 1.3)], cy=Yb - 0.35)
-    # the lit louvre on the ridge: a slate box, warm glass between four posts, a small pyramid roof
-    with at(0, -0.9):
-        box('dach_listwy', -0.95, 0.95, -0.95, 0.95, AZ - 1.1, AZ + 0.75)
-        box('belki', -1.05, 1.05, -1.05, 1.05, AZ + 0.75, AZ + 0.95, bottom=True)
-        box('okna', -0.62, 0.62, -0.62, 0.62, AZ + 0.95, AZ + 2.2, drop=no_ends)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                beam('belki', (sx * 0.74, sy * 0.74, AZ + 0.9), (sx * 0.74, sy * 0.74, AZ + 2.25), 0.28, 0.28, drop=no_ends)
-        poly('dach_listwy', 4, [(1.32, AZ + 2.15), (1.32, AZ + 2.32)], drop=lambda n, c: n.z > 0.9)
-        poly('dach', 4, [(1.3, AZ + 2.32), (0.62, AZ + 3.4), (0.0, AZ + 5.4)])
-        poly('zloto', 5, [(0.16, AZ + 5.0), (0.34, AZ + 5.5), (0.0, AZ + 6.7)])
+    if V3:      # smooth gilt buds, no side points
+        for yy, q in ((Yf + 0.35, 1.0), (Yb - 0.35, 0.85)):
+            poly('zloto', 7 if yy < 0 else 6, [(0.26 * q, AZ + 0.1), (0.2 * q, AZ + 0.55 * q), (0.46 * q, AZ + 0.85 * q), (0.53 * q, AZ + 1.2 * q),
+                              (0.38 * q, AZ + 1.62 * q), (0.17 * q, AZ + 1.95 * q)][:9 if yy < 0 else 5] + [(0.0, AZ + 2.15 * q)], cy=yy)
+    else:
+        louvre_1(AZ, Yf, Yb)
     # low plank sides between the posts, a rail on top
     for s in (-1, 1):
         for i in range(4):
@@ -450,12 +478,20 @@ def pavilion_1():
     box('belki', -7.0, 7.0, 0.55, 0.95, 10.6, 11.1, bottom=True)
     for s in (-1, 1):
         beam('belki', (s * 5.7, -4.0, 10.9), (s * 2.35, -4.0, 14.6), 0.42, 0.4, up=(0, 1, 0))
+    if V3:      # the back gable: the same struts and a gilt rhomb
+        for s in (-1, 1):
+            beam('belki', (s * 5.7, 1.05, 11.0), (s * 2.35, 1.05, 14.7), 0.42, 0.3, up=(0, 1, 0), drop=lambda n, c: n.y < -0.9)
+        prism('zloto', [(-0.72, 13.5), (0, 12.5), (0.72, 13.5), (0, 14.5)], 0.95, 1.2, lambda n, c: n.y < -0.9)
+        prism('klasa_mag', [(-0.46, 13.5), (0, 12.86), (0.46, 13.5), (0, 14.14)], 1.0, 1.215, lambda n, c: n.y < 0.9)
     beam('belki', (-3.6, -4.02, 16.25), (3.6, -4.02, 16.25), 0.4, 0.45)
     wreath(0, -4.02, 13.45, 1.62, n=8, s=1.1)
     prism('zloto', [(-0.72, 13.5), (0, 12.5), (0.72, 13.5), (0, 14.5)], -4.2, -3.9, back)
     prism('klasa_mag', [(-0.46, 13.5), (0, 12.86), (0.46, 13.5), (0, 14.14)], -4.27, -3.9, back)
     # plinths: two worn steps, a panelled shaft, a gilt band under a heavy cornice (standing height 3.7)
     for i, (px, py) in enumerate(PLINTHS):
+        if V3:
+            plinth_3(i, px, py)
+            continue
         with at(px, py):
             box('kamien_ciemny', -2.2, 2.2, -2.2, 2.2, 0, 0.5, ch=0.09, jt=0.03)
             box('kamien', -1.85, 1.85, -1.85, 1.85, 0.5, 0.92, ch=0.12, jt=0.02)
@@ -469,6 +505,42 @@ def pavilion_1():
                                   rect(-1.95, 1.95, -1.95, 1.95, 3.6), rect(-1.85, 1.85, -1.85, 1.85, 3.7)], None)
             plaque_frame()
             shield(KLASY[i], 0, -1.4, 2.84, 0.6, 0.5, 0.24, rim=True)
+
+
+def plinth_3(i, px, py):
+    """Cut corners with columns; the shaft is laid of whole stones, the darker ones at the ground and under the cornice."""
+    cut = lambda r, c, z: [(-r + c, -r, z), (r - c, -r, z), (r, -r + c, z), (r, r - c, z), (r - c, r, z),
+                           (-r + c, r, z), (-r, r - c, z), (-r, -r + c, z)]
+    with at(px, py):
+        loft('kamien_ciemny', [cut(2.2, 0.42, 0), cut(2.14, 0.42, 0.5)], down)
+        loft('kamien', [cut(1.92, 0.38, 0.5), cut(1.72, 0.3, 0.95)], down)
+        box('kamien_brudny', -1.42, 1.42, -1.4, 1.4, 0.9, 3.15, drop=lambda n, c: n.y > -0.9)
+        # stones: (from, to, z0, z1, tone) on a face; every one stands a little proud and is bevelled
+        T = ('kamien_ciemny', 'kamien_brudny', 'kamien', 'kamien_ciemny', 'kamien_brudny')
+        side = [(-1.3, 0.15, 0.94, 1.66), (0.15, 1.3, 0.94, 1.66), (-1.3, 1.3, 1.66, 2.42), (-1.3, -0.2, 2.42, 3.1),
+                (-0.2, 1.3, 2.42, 3.1)]
+        for f, yaw in enumerate((PI / 2, -PI / 2, PI)):
+            with at(0, 0, 0, yaw):
+                tone = {0: (0, 2, 2, 1, 0), 1: (2, 0, 2, 0, 2), 2: (0, 2, 2, 2, 1)}[(f + i) % 3]
+                for (x0, x1, z0, z1), t in zip(side, tone):
+                    stone(T[t], x0, x1, z0, z1, -1.4 if yaw == PI else -1.42)
+        for (x0, x1), t in zip(((-1.3, -0.36), (0.36, 1.3)), ((0, 2) if i % 2 else (2, 0))):
+            stone(T[t], x0, x1, 2.6, 3.1, -1.4)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                poly('kamien_jasny', 5 if sy < 0 else 4, [(0.25, 0.92), (0.21, 3.12)], cx=sx * 1.56, cy=sy * 1.52, drop=no_ends)
+        loft('zloto', [cut(1.84, 0.3, 3.1), cut(1.84, 0.3, 3.24)], no_ends)
+        loft('kamien_jasny', [cut(1.78, 0.3, 3.24), cut(2.0, 0.36, 3.45), cut(1.93, 0.34, 3.7)], down)
+        plaque_frame()
+        shield(KLASY[i], 0, -1.4, 2.84, 0.6, 0.5, 0.24, rim=True)
+
+
+def stone(m, x0, x1, z0, z1, y):
+    """One dressed stone in a wall looking to -Y: a bevelled face, closed joints behind it."""
+    g, d = 0.05, rng.uniform(0.045, 0.07)
+    A = [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]
+    B = [(x0 + g, y - d, z0), (x1 - g, y - d, z0), (x1 - g, y - d, z1 - g), (x0 + g, y - d, z1 - g)]
+    loft(m, [A, B], lambda n, c: n.y > 0.9 or n.z < -0.9)
 
 
 # =================================================================================================== v2 pavilion
@@ -598,9 +670,26 @@ def flowers(r, z, n, size, ph=0.0, leaf='lisc', bloom='kwiaty'):
                   lambda n, c: n.z < 0)
 
 
+def flowers_3(r, z, n, size, ph, first):
+    """Leafy tufts with two small round buds on each, red and yellow."""
+    for i in range(n):
+        a = ph + 2 * PI * i / n + rng.uniform(-0.1, 0.1)
+        s = size * rng.uniform(0.85, 1.15)
+        with at(r * math.cos(a), r * math.sin(a), z, a + rng.uniform(-0.25, 0.25)):
+            poly('lisc', 4, [(s * 0.62, 0), (s * 0.3, s * 0.45)], jt=0.12)
+            for k, (x, y, h) in enumerate(((0.16, -0.3, 0.6), (0.06, 0.32, 0.46))):
+                t = s * 0.21 * rng.uniform(0.9, 1.1)
+                x, y, h, w = x * s, y * s, h * s, rng.uniform(0, 1.5)
+                # an octahedron lying on a face: a flat top, no point, reads round
+                V = [(x + t * 1.05 * math.cos(w + q * PI / 3), y + t * 1.05 * math.sin(w + q * PI / 3), h + t * (0.6, -0.6)[q % 2])
+                     for q in range(6)]
+                solid('zolte' if (i + k + first) % 3 == 0 else 'kwiaty', V,
+                      [[0, 2, 4], [1, 3, 5]] + [[q, (q + 1) % 6, (q + 2) % 6] for q in range(6)])
+
+
 def planter_1(kind):
     # the octagonal trough: a dark foot, the wall, a worn light rim, earth
-    poly('kamien_ciemny', 8, [(2.0, 0), (2.0, 0.32), (1.88, 0.42)], drop=no_ends, cap1=False)
+    poly('kamien' if V3 else 'kamien_ciemny', 8, [(2.0, 0), (2.0, 0.32), (1.88, 0.42)], drop=no_ends, cap1=False)
     poly('kamien', 8, [(1.86, 0.3), (1.82, 1.75)], drop=no_ends, jt=0.004)
     poly('kamien', 8, [(1.8, 1.72), (2.02, 1.84), (2.02, 2.02), (1.9, 2.1), (1.55, 2.1), (1.52, 1.9)],
          drop=lambda n, c: abs(n.z) > 0.999 and (c.x ** 2 + c.y ** 2) < 0.1)
@@ -612,18 +701,24 @@ def planter_1(kind):
             dz = rng.uniform(-0.03, 0.03)
             r0, r1, z0, z1 = 1.84, 2.93, 1.12, 1.34
             loft('lawka', [[(-r0 * k + 0.05, -r0, z), (r0 * k - 0.05, -r0, z), (r1 * k - 0.05, -r1, z),
-                            (-r1 * k + 0.05, -r1, z)] for z in (z0, z1 + dz)], back)
+                            (-r1 * k + 0.05, -r1, z)] for z in (z0, z1 + dz)], back if not V3 else lambda n, c: abs(n.y) > 0.9 and c.y > -2 or n.z < -0.9)
         with at(0, 0, 0, (i + 0.5) * PI / 4):
-            loft('kamien_ciemny', [[(dx, -2.0, 0.0), (dx, -2.0, 1.12), (dx, -2.95, 1.12), (dx, -2.55, 0.0)]
+            loft('lawka' if V3 else 'kamien_ciemny', [[(dx, -2.0, 0.0), (dx, -2.0, 1.12), (dx, -2.95, 1.12), (dx, -2.55, 0.0)]
                                    for dx in (-0.2, 0.2)], lambda n, c: n.y > 0.9 or abs(n.z) > 0.9)
-    poly('lawka', 5, [(0.26, 1.9), (0.17, 2.4), (0.15, 3.9)], drop=no_ends)
+    poly('lawka', 5, [(0.24, 1.9), (0.14, 3.9)] if V3 else [(0.26, 1.9), (0.17, 2.4), (0.15, 3.9)], drop=no_ends)
     if kind == 'a':
-        ball('lisc', 0, 0, 5.0, 1.75, 8, 5, 0.94, 'lisc_ciemny')
+        ball('lisc', 0, 0, 5.0, 1.75, 8, 5, 0.94, 'lisc_ciemny', jt=0.17 if V3 else 0.05)
         poly('lawka', 4, [(0.13, 6.3), (0.12, 7.0)], drop=no_ends)
         ball('lisc', 0, 0, 7.55, 1.02, 7, 4, 0.94, 'lisc_ciemny', ph=0.3)
+    elif V3:    # a clipped sugar loaf, its top cut and rounded
+        lathe_green(8, [(1.0, 2.9), (1.68, 3.5), (1.52, 5.2), (1.1, 7.0), (0.74, 7.95), (0.3, 8.3)], jt=0.045,
+                    twist=0.22)
     else:
         # a tall clipped cone, its facets wound round it
         lathe_green(8, [(1.0, 2.9), (1.7, 3.5), (1.42, 5.0), (1.02, 6.6), (0.56, 8.0), (0.06, 9.2)], twist=0.3)
+    if V3:
+        flowers_3(1.12, 1.94, 5, 0.8, 0.2 if kind == 'a' else 0.7, 0 if kind == 'a' else 1)
+        return
     flowers(1.08, 1.94, 6, 0.8, 0.2 if kind == 'a' else 0.7)
 
 
@@ -701,9 +796,9 @@ def export(root, name):
 
 
 MODELS = {}
-for name, fn, n in (('pawilon', pavilion_1 if VAR == 1 else pavilion_2, 'city_fame_%02d' % VAR),
-                    ('donica_a', lambda: (planter_1 if VAR == 1 else planter_2)('a'), 'city_planter_a_%02d' % VAR),
-                    ('donica_b', lambda: (planter_1 if VAR == 1 else planter_2)('b'), 'city_planter_b_%02d' % VAR)):
+for name, fn, n in (('pawilon', pavilion_2 if VAR == 2 else pavilion_1, 'city_fame_%02d' % VAR),
+                    ('donica_a', lambda: (planter_2 if VAR == 2 else planter_1)('a'), 'city_planter_a_%02d' % VAR),
+                    ('donica_b', lambda: (planter_2 if VAR == 2 else planter_1)('b'), 'city_planter_b_%02d' % VAR)):
     fn()
     MODELS[name] = flush(n, {'pawilon': 'pawilon'}.get(name, name.replace('_', '')))
     if '--no-glb' not in sys.argv:
