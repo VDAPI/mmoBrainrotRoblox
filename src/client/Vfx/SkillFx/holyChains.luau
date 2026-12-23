@@ -62,7 +62,7 @@ local PLAIN: { { from: Vector3, to: Vector3 } } = {
 local function forge(n: number, seconds: number, fade: boolean, place: (k: number, t: number) -> CFrame?)
 	local parts: { { BasePart } } = {}
 	local last: { Vector3 } = {}
-	local bars = if SgKit.low() then PLAIN else BARS
+	local bars: { { from: Vector3, to: Vector3 } } = if SgKit.low() then PLAIN else BARS
 	for k = 1, n do
 		local link = {}
 		for i, bar in bars do
