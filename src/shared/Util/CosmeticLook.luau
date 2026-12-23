@@ -15,6 +15,7 @@ local LookBuild = require("./LookBuild")
 local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
+local RibbonLook = require("./RibbonLook")
 local VfxTextures = require("../Data/VfxTextures")
 
 local CollectionService = game:GetService("CollectionService")
@@ -404,6 +405,11 @@ function CosmeticLook.applyAura(model: Model, id: string?)
 		return
 	end
 	buildLayers(model, def, "aura", AURA)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local c1, c2 = colorsOf(def)
+		RibbonLook.build(root, model:FindFirstChildOfClass("Humanoid"), def.id, c1, c2, AURA)
+	end
 end
 
 function CosmeticLook.applyTrail(model: Model, id: string?)

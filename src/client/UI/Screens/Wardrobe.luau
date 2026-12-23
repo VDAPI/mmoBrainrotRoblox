@@ -58,6 +58,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Button = require(script.Parent.Parent.Components.Button)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
+local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Device = require(script.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -123,6 +124,7 @@ export type Props = {
 local OUTFIT_TILE = 44
 -- the content on PC (GearLayout.area of the 980 x 640 window), until the view has measured its own
 local AREA_PC = GearLayout.area({ w = 1920, h = 1080 }, { w = 980, h = 640 }, false)
+local RIBBON_ORBIT = 13 -- an aura whose ribbons lie wide round the feet (CosmeticStyles `ribbons`): none is cut
 local MOUNT_ORBIT = 15 -- S97: the camera further out for a mount
 local CHARACTER_ORBIT = 11
 local LOOK_AT = Vector3.new(0, 0.2, 0) -- the point the camera looks at (the figure's root at the origin)
@@ -663,6 +665,10 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			rig.play(def.emote)
 		end
 		fx = PreviewFx.start(viewport, shown, look, if def and def.kind == "levelup" then def.id else nil)
+		local aura = CosmeticStyles.list[look.aura or ""]
+		if aura and aura.ribbons then
+			orbit = RIBBON_ORBIT
+		end
 		showPet(petId, Fusion.peek(kind) == "pet")
 	end
 	rebuild()

@@ -8,6 +8,7 @@
 --     weapon), moving, rising, turning, growing or shrinking and fading as they do; a flipbook texture (fire, smoke,
 --     leaves) shows a single image of it (CosmeticStyles.STILL);
 --   * a flat layer: a decal lying on the ground, growing and fading (rings, glows over the ground);
+--   * the ribbons of an aura: small parts along the same curves as in the world (Vfx/PreviewRibbons);
 --   * the trail: the figure stands still, so its particles are born along a path behind it as if it had just run
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
@@ -24,6 +25,7 @@ local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
+local PreviewRibbons = require(script.Parent.PreviewRibbons)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local PreviewFx = {}
@@ -268,7 +270,8 @@ function PreviewFx.start(
 		to: number,
 		life: number,
 		alpha: number,
-		spin: number
+		spin: number,
+		light: number?
 	)
 		local image = imageOf(key)
 		if not image then
@@ -280,7 +283,7 @@ function PreviewFx.start(
 		local decal = Instance.new("Decal")
 		decal.Face = Enum.NormalId.Top
 		decal.Texture = image
-		decal.Color3 = color:Lerp(WHITE, 0.15)
+		decal.Color3 = color:Lerp(WHITE, 0.15 * (light or 1)) -- a dark one (no light) stays dark
 		decal.Transparency = 1
 		decal.Parent = part
 		part.Parent = folder
@@ -408,6 +411,7 @@ function PreviewFx.start(
 		local c1 = Color3.fromHex(def.color)
 		return c1, Color3.fromHex(def.color2 or def.color)
 	end
+	local moveRibbons = nil
 	for _, kind in { "aura", "trail", "weapon" } do
 		local id = equipped[kind]
 		local def = if type(id) == "string" then Cosmetics.get(id) else nil
@@ -417,6 +421,7 @@ function PreviewFx.start(
 			for _, l in style.layers do
 				table.insert(if style.run then trails else sources, { layer = l, c1 = c1, c2 = c2, carry = 0 })
 			end
+			moveRibbons = moveRibbons or PreviewRibbons.make(folder, style, c1, c2)
 			local weapon = weaponPart()
 			if kind == "weapon" and weapon then
 				glows = CosmeticLook.glowWeapon(weapon, def)
@@ -504,7 +509,8 @@ function PreviewFx.start(
 				l.size[2] / 2,
 				life,
 				l.alpha[1],
-				math.rad(l.spin or 0)
+				math.rad(l.spin or 0),
+				l.light
 			)
 			return
 		end
@@ -539,6 +545,9 @@ function PreviewFx.start(
 		local camera = viewport.CurrentCamera
 		local eye = if camera then camera.CFrame.Position else Vector3.new(0, 1.5, -11)
 		local root = rootPart()
+		if root and moveRibbons then
+			moveRibbons(root, model:FindFirstChildOfClass("Humanoid"), clock, eye)
+		end
 		if root then
 			for _, source in sources do
 				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
