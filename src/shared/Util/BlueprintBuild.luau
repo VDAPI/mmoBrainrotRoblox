@@ -12,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitAssets = require(script.Parent.KitAssets)
 local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
 
@@ -278,6 +279,20 @@ function BlueprintBuild.build(
 			local placedModel = KitAssets.place(placement, ensureModel())
 			result.parts += #placedModel:GetChildren()
 			BlueprintBuild.fitCollision(placedModel, solidModel[i] == true, hiddenSolid[i])
+			-- miasto R22: the turning meshes of a wheel's model (Data/Kit.SPIN), like the generator's "wheel" pieces
+			local spin = Kit.SPIN[(slots :: any)[i].key]
+			if spin then
+				local list: { BasePart } = result.tagged.wheel or {}
+				result.tagged.wheel = list
+				for _, d in placedModel:GetDescendants() do
+					if d:IsA("BasePart") and string.sub(KitAssets.meshName(d), 1, #spin) == spin then
+						d:SetAttribute("Fx", "wheel")
+						d:SetAttribute("Build", build.name)
+						CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+						table.insert(list, d)
+					end
+				end
+			end
 			-- 2026-12-08: a prop around a lamp (Blueprint.beginProp over a piece tagged "lamp", the generators'
 			-- lanterns): the model's glowing (Neon) parts take the lamp's colour and its tag, so they glow at night and
 			-- dim by day like the generator's lamp did (TownFxController); the lamp piece stays the invisible anchor.

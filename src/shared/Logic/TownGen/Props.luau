@@ -797,7 +797,24 @@ end
 local function waterWheel(w: any): Build
 	local bp = Blueprint.new(7310)
 	local r, y = w.r, w.y
-	bp:add("cyl", 7, 1.4, 1.4, -2, y, 0, 0, 0, 0, { c = "#3A2C22", m = "Wood", lod = "detail", tag = "wheelAxle" })
+	-- miasto R22 (art gospodarstwo v3): one kit slot, z 0 the water's level; its wheel's meshes turn (Data/Kit.SPIN), its
+	-- pier, trestle and chute stand. The axle's own piece is unseen and turned half round: the wheel's top comes to the
+	-- front (local -Z), the way the water falls from the chute behind and the art's paddles lean.
+	bp:add(
+		"box",
+		0.2,
+		0.2,
+		0.2,
+		0,
+		y,
+		0,
+		0,
+		180,
+		0,
+		{ c = "#3A2C22", m = "Wood", lod = "shell", tag = "wheelAxle", t = 1, col = false, q = false, jitter = 0 }
+	)
+	bp:beginKit("prop:forgeWheel", 0, 0, 0, 1, "shell")
+	bp:add("cyl", 7, 1.4, 1.4, -2, y, 0, 0, 0, 0, { c = "#3A2C22", m = "Wood", lod = "detail" })
 	for _, s in { -1, 1 } do
 		bp:add(
 			"cyl",
@@ -845,6 +862,9 @@ local function waterWheel(w: any): Build
 	-- the bearing: a timber block on the wall and an iron cap
 	bp:box(1.6, 3, 3, -4.6, y, 0, o(Palette.timber[1], "detail"))
 	bp:add("cyl", 0.6, 1.8, 1.8, -3.6, y, 0, 0, 0, 0, { c = "#4A4A4E", m = "Metal", lod = "detail" })
+	-- the pier under the bearing, against the quay's wall
+	bp:box(2.1, 8.4, 3.2, -3.25, 0.2, 0, o({ c = "#827C72", m = "Slate" }, "shell", { q = true }))
+	bp:endKit()
 	return { name = "ForgeWheel", bp = bp, at = { x = w.x, y = 0, z = w.z, rot = w.rot }, tag = "waterwheel" }
 end
 

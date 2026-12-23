@@ -2,6 +2,7 @@
 -- W02: the asset kit (Data/Kit, Logic/KitPick) and the kit slots of the generators (Logic/TownGen/Blueprint).
 
 local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
+local CauldronShape = require("../src/shared/Logic/CauldronShape")
 local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
 local KitPick = require("../src/shared/Logic/KitPick")
@@ -131,6 +132,7 @@ describe("Blender kit models (miasto R03)", function()
 		for _, bridge in Town.bridgeModels do
 			used[bridge.model] = true
 		end
+		used[CauldronShape.MODEL] = true -- miasto R22: World/Cauldron
 		for model, colors in KitColors do
 			expect(`{model} {used[model] == true}`).toBe(`{model} true`)
 			for part, hex in colors do
