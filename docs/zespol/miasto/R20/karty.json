@@ -1,0 +1,14 @@
+{
+ "id": "miasto-R20",
+ "tytul": "Miasto R20: większy cmentarz przy katedrze",
+ "obszar": "miasto",
+ "data": "2026-12-23",
+ "opis": "Cmentarz powiększony na całe wolne miejsce, po Twojej uwadze z R18.",
+ "karty": [
+  {"id": "miasto.cmentarz", "tytul": "Cmentarz przy katedrze", "wersja": "v5",
+   "opis": "Szeroka aleja od bramy do kruka, stary dąb z ławką wokół pnia, krypta, nowe mauzoleum, aleja urn między budynkami i 82 groby w kwaterach.",
+   "zmiana": "1,8 raza większy: 109 x 44 zamiast 72 x 40, plus aleja urn. Zajmuje całe miejsce między ulicą Katedralną, lecznicą i placem. Ustępuje mu jeden mały dom obok. Budynki w tle to tylko proste bryły do podglądu.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R18/cmentarz/v5_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: obok katedry, w miejscu dzisiejszego cmentarza."}
+ ]
+}
