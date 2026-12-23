@@ -1,7 +1,7 @@
 """Renders a hairstyle / beard / face on head B and body B.
 
     python -I podglad.py --out DIR [--face ID] [--brows ID] [--hair ID] [--beard ID] [--color HEX] [--skin HEX]
-        [--eyes HEX] [--outfit GLB] [--views glowa|twarz|gra|kolory|wszystko] [--name PREFIX]
+        [--eyes HEX] [--outfit GLB] [--views glowa|twarz|broda|karta|gra|kolory|wszystko] [--name PREFIX]
 
 glowa: 5 views round the head (0, 40, 90, 150, 180 deg); gra: the game's camera (from behind, 35 studs) at 1x and 3x and
 a preview shot of the whole figure; kolory: three hair colours with three skins. Prints the kit's report as JSON.
@@ -16,9 +16,11 @@ import os
 import sys
 
 import bpy  # noqa: F401,I001
+from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import dopasowanie  # noqa: E402
 import rzezba as rz  # noqa: E402
 import scena  # noqa: E402
 import wlosy  # noqa: E402
@@ -66,7 +68,9 @@ def main():
         scena.head(s, look, skin, eyes)
         scena.brows(s, o.brows, color)
         for n, k in kits.items():
-            wlosy.to_blender(k, n, color)
+            for ob in wlosy.to_blender(k, n, color).values():
+                if n == o.beard:  # made on the middle face, moved to this one as the game does
+                    ob.data.transform(Matrix(dopasowanie.matrix(o.face, dopasowanie.feature_of(n))))
         _, root = scena.body(TEMPLATES, skin)
         if o.outfit:
             load_glb(o.outfit, root)
@@ -79,6 +83,18 @@ def main():
     if o.views == "twarz":
         scene(o.color, o.skin, o.eyes, (n, n))
         scena.sheet([scena.shots(scena.FACE_VIEWS, dist=4.2, target=(0, 0, -0.03))], f"{o.out}/{name}_twarz.png")
+    if o.views == "broda":  # the beard on a broad, a narrow and a long face, front, 3/4, side and from below
+        rows = []
+        for f, c, sk in (("face_calm", "#5A3A24", "#D6A57C"), ("face_stern", "#1C1A1E", "#8E5A3C"),
+                         ("face_weary", "#A9A9AE", "#E3B48E"), ("face_bearded", "#9A4A22", "#F0CDB0")):
+            o.face = f
+            scene(c, sk, o.eyes, (n, n))
+            rows.append(scena.shots(((0, 2), (38, 5), (90, 2), (25, -28), (150, 8)), dist=4.4, target=(0, 0, -0.16)))
+        scena.sheet(rows, f"{o.out}/{name}_broda.png")
+    if o.views == "karta":  # the owner's card: the outfit row of a hairstyle or a face
+        scene(o.color, o.skin, o.eyes, (n, int(n * 1.25)))
+        scena.sheet([scena.shots(((25, 6), (90, 6), (145, 14), (180, 14)), dist=8.2, target=(0, 0, -0.75))],
+                    f"{o.out}/{name}_karta.png")
     if o.views in ("kolory", "wszystko"):
         rows = []
         for c, sk, ey in (("#1C1A1E", "#F0CDB0", "#4F6F8F"), ("#B98A4A", "#C68F63", "#5E7A46"),
