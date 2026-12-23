@@ -23,7 +23,8 @@ function StatusAuraPick.pick(kinds: { string }, sources: { [string]: string }, m
 		if def and (own or not def.ownOnly) then
 			local skill = sources[kind]
 			local style = (skill and StatusAuras.skills[skill]) or def.style
-			if StatusAuras.styles[style] then
+			local shown = skill and StatusAuras.own[skill]
+			if StatusAuras.styles[style] and not (shown and shown[kind]) then
 				table.insert(list, {
 					key = `{kind}/{style}/{skill or "-"}`,
 					kind = kind,

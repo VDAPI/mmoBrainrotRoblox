@@ -8527,6 +8527,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
 - Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
 - Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.
+- 2026-12-23 jaskinie R01 (właściciel: 100 za Kryjówkę, Kopiec, Mchy i skały): modele jaskiń idą paczkami po motywie (4 GLB zamiast
+  75). Miejsce i rozmiar każdej siatki są w danych (`Data/CaveModels`), więc skala i środek z importu nie mają znaczenia.
+- 2026-12-23 jaskinie R01: model stoi na serwerze, ozdoby `fine` stawia klient (na niskich detalach wcale). Kolizja to najwyżej 8
+  niewidzialnych brył na model; mosty, podesty galerii, słupki mostów i drabiny są ozdobą. Bez paczek zostają stare klocki i
+  światło; nowy kształt terenu trzech jaskiń działa od razu.
+- 2026-12-23 jaskinie R01: sztandary bez ruchu (jedna siatka na kilka sztuk, obrót odrywałby je od żerdzi), modele nie rzucają cienia.
 
 ## 2026-12-23 okno kreatora (runda kreator-R01, ocena 100)
 - „Nowy bohater” i „Wygląd” to jedno okno z tych samych części (`UI/Components/LookPicker`). Telefon ma ten sam wygląd co komputer,

@@ -552,4 +552,10 @@ StatusAuras.skills = table.freeze({
 	auraOfEndurance = "holy",
 } :: { [string]: string })
 
+-- 2026-12-23: kinds that take no aura when this skill put them on, because the skill's own pieces already show the whole
+-- effect on everyone it reaches, for as long as it lasts (Woven Shields' crossed threads instead of the glass dome).
+StatusAuras.own = table.freeze({
+	wovenShields = { shield = true },
+} :: { [string]: { [string]: boolean } })
+
 return StatusAuras

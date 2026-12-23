@@ -158,6 +158,7 @@ end
 local function landedCounter(ctx: any, entity: any)
 	local player = ctx.player
 	services.Toast(player, "skill.counterspell.landed", nil, "info")
+	ctx.fx({ v = "counter", t = entity.id, p = services.Entity.Position(entity) }) -- the clients: its own pieces
 	-- 10B: a landed counter gives part of the cooldown back
 	local refund = ctx.skill.values.counterRefund
 	if refund ~= nil and ctx.cooldown > 0 then

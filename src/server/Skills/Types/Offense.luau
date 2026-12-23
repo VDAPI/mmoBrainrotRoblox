@@ -200,7 +200,15 @@ Offense.target = function(ctx)
 		return true, nil
 	end
 	local delay = ctx.skill.delay or 0
-	ctx.fx(if delay > 0 then { t = target.id, d = delay } else { t = target.id })
+	-- 2026-12-23, looks only: the blocks behind Vindicate (`bl`) and a finisher on a target under its threshold (`fin`)
+	local finisher: any = ctx.skill.finisher
+	local fraction = if finisher then Context.hpFraction(target) else nil
+	ctx.fx({
+		t = target.id,
+		d = if delay > 0 then delay else nil,
+		bl = if ctx.skill.values.perBlock ~= nil then ctx.services.Combat.RecentBlocks(ctx.player) else nil,
+		fin = if fraction and fraction * 100 < finisher.hp then true else nil,
+	})
 	local percent = ctx.value("dmg")
 	if ctx.skill.furyConsume then
 		-- spent even when the blow is dodged (the cast happened)
