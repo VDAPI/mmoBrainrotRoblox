@@ -7,16 +7,18 @@ Layers (one 1024 atlas; each a future layered accessory):
   L1_Spodnia   graphite tunic (body, front skirt), trousers, tight sleeves with linen cuffs stained with ink
   L2_Szata     the wine robe: V front with lapels, a skirt split in front (hem above the ankle), shoulder wings, bell
                sleeves from the elbow with a violet lining and a turned violet cuff
-  L3_Kolnierz  the wide standing collar (violet inside; v1a/v2 notched at the back, v1b round and taller)
-  L4_Szarfa    the blue sash: v1a/v2 over the left shoulder, across the chest to the right hip, down the back and from
+  L3_Kolnierz  the wide standing collar (violet inside; v1a/v3 two wings, low behind the neck for long
+               hair, v1b round and taller)
+  L4_Szarfa    the blue sash: v1a/v3 over the left shoulder, across the chest to the right hip, down the back and from
                the belt to the calves; v1b wrapped round the waist, knotted behind, two ends
   L5_Pas       the belt, the book on a chain with a bookmark, two vials, the chalk in its loop, the adept's pin
   L6_Buty      laced boots
 
-Versions: v1a, v1b (two directions), v2 (default; v1a refined, see WPISY.md in the delivery folder).
+Versions: v1a, v1b (two directions), v3 (default; v1a refined twice, see WPISY.md in the delivery folder; v2 as it was
+is commit f45cab7e2).
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_mag.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2|both] [--no-render] [--fast]
+     [--variant v1a|v1b|v3|both] [--no-render] [--fast]
 The generic painter layers, the geometry kit and the renders are the Uczeń Akademii ones, imported (not copied).
 """
 
@@ -43,11 +45,12 @@ import lclib  # noqa: E402
 G, P, K = U.G, U.P, U.K
 Piece, X, Y, Z, ss, interp, lerp = G.Piece, G.X, G.Y, G.Z, G.ss, G.interp, G.lerp
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 
-WINE, WINE_D, WINE_L = "#5A1E1E", "#3A1417", "#64272A"
+WINE, WINE_D, WINE_L = "#562226", "#3A1417", "#5F272B"
+WINE_FLOOR = WINE_D  # no fold, AO or shadow in the wine cloth goes under it (v2's hollows read as soot)
 GRAPH, GRAPH_D, GRAPH_L = "#3A3D47", "#282A32", "#50545F"
-BLUE, BLUE_D, BLUE_L = "#5C7CA2", "#364E72", "#93AFCB"
+BLUE, BLUE_D, BLUE_L = "#6985A7", "#425A78", "#93AFCB"
 VIOLET, VIOLET_D = "#544882", "#3A325E"
 BRASS, BRASS_D, BRASS_L = "#B8A060", "#857240", "#D2BC7E"
 THREAD = "#E4D6A6"
@@ -60,12 +63,14 @@ def v1b():
     return VARIANT == "v1b"
 
 
-def v2():
-    return VARIANT == "v2"
+def low_collar():
+    return VARIANT in ("v2", "v3")
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # painter layers of this outfit
+
+WINE_STYLES = ("robe_body", "robe_skirt", "sleeve", "bell", "wing", "collar", "lapel", "welt")
 
 
 def lay_runes(items, col=THREAD, dark="#22344F", weight=1.0):
@@ -130,6 +135,20 @@ def lay_silk_folds(n=5, amount=0.20, seed=1):
             k += 0.7 * np.exp(-((u - c - 1.6 * w) / (w * 1.1)) ** 2) * env
         cv.mul(1 + amount * k)
         cv.hgt = np.maximum(cv.hgt, np.clip(k, 0, 1) * 0.25)
+    return f
+
+
+def lay_gather(n, reach, amount, top=False):
+    """Where the belt pulls the sash together: n folds running out of the strip's end, wide soft valleys that open and
+    fade over `reach`, lit ridges between them, a shade right at the belt."""
+    def f(cv):
+        d = (cv.H - cv.sv) if top else cv.sv
+        u = cv.su / np.maximum(cv.half, 1e-3) / 2
+        env = np.clip(1 - d / reach, 0, 1) ** 1.2
+        k = np.cos(u * 2 * math.pi * n) * env
+        cv.mul(1 + amount * np.where(k > 0, -k ** 1.5, -0.35 * k))
+        cv.mul(1 - 0.22 * np.exp(-(d / 0.10) ** 2))
+        cv.hgt = np.minimum(cv.hgt, -0.3 * np.clip(k, 0, 1))
     return f
 
 
@@ -201,6 +220,75 @@ def on_skirt(t_deg, z, out=0.0):
 
 
 skirt_w = U.skirt_like
+
+
+# The sash's end hangs on two bones of its own under the belt and swings back, bending (in game: Logic/ClothSway, like
+# the Pilgrim's hood tail): on the legs' weights the run folded it askew over the kicked-up leg and crushed the runes.
+SASH_BONES = [("SashTail", (0.0, 0.50, 0.46), "LowerTorso", {"walk": 19.0, "run": 34.0}),
+              ("SashEnd", (0.0, 0.66, -0.42), "SashTail", {"walk": 12.0, "run": 20.0})]
+
+
+def sash_w(p):
+    k = ss(-0.05, -0.80, p.z)
+    return {"SashTail": 1 - k, "SashEnd": k}
+
+
+def add_sash_bone(body):
+    arm = body.arm
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, head, parent, _ in SASH_BONES:
+        eb = arm.data.edit_bones.new(name)
+        eb.head, eb.tail = Vector(head), Vector(head) + Z * 0.3
+        eb.align_roll(Vector((0, -1, 0)))
+        eb.parent = arm.data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    arm.select_set(False)
+    plain = K.set_pose
+
+    def posed(b_, pose):  # the kit's poses, with the sash's swing
+        plain(b_, pose)
+        for name, _, _, swing in SASH_BONES:
+            ax = (arm.data.bones[name].matrix_local.to_3x3().inverted() @ X).normalized()
+            arm.pose.bones[name].matrix_basis = Matrix.Rotation(math.radians(swing.get(pose, 0.0)), 4, ax)
+        bpy.context.view_layer.update()
+    if getattr(plain, "__name__", "") != "posed":
+        K.set_pose = posed
+
+
+def check_sash(body, objs):
+    """Points of the sash's end with the robe or a leg outside them, per pose."""
+    from mathutils.bvhtree import BVHTree
+    out = {}
+    for pose in ("rest", "walk", "run"):
+        K.set_pose(body, pose)
+        dg = bpy.context.evaluated_depsgraph_get()
+
+        def tree(ob):
+            ev = ob.evaluated_get(dg)
+            me = ev.to_mesh()
+            vs = [ev.matrix_world @ v.co for v in me.vertices]
+            t = BVHTree.FromPolygons(vs, [tuple(q.vertices) for q in me.polygons])
+            ev.to_mesh_clear()
+            return t, vs
+        sash = next(o for o in objs if o.name == "L4_Szarfa")
+        g = sash.vertex_groups["SashEnd"].index
+        idx = [v.index for v in sash.data.vertices if any(e.group == g and e.weight > 0.5 for e in v.groups)]
+        pts = tree(sash)[1]
+        a = math.radians(sum(q[3].get(pose, 0.0) for q in SASH_BONES) + 12)
+        d = Vector((0, math.cos(a), math.sin(a)))
+        for nm, ob in [("szata", next(o for o in objs if o.name == "L2_Szata"))] + [
+                (n, o) for n, o in body.parts.items() if "Leg" in n or "Foot" in n]:
+            t = tree(ob)[0]
+            n = sum(1 for i in idx if t.ray_cast(pts[i] + d * 0.004, d, 3.0)[0] is not None)
+            if n:
+                out[f"{pose}:{nm}"] = n
+    K.set_pose(body, "rest")
+    print("  sash end covered by:", out or "nothing")
+    return out
+
+
 torso_w = U.torso_w
 
 
@@ -340,24 +428,28 @@ def robe():
                 for z, d in ((0.745, -0.004), (0.755, 0.012), (0.815, 0.012), (0.825, -0.006))]
         pcs.append(Piece("welt_" + side, "L2_Szata", "linen", "welt", wt, rows=rows, closed=True,
                          inside=Vector((sx * 0.957, 0, 0.78))))
-        # the shoulder wing: a short flared cap over the sleeve (outer half only)
-        rows = []
-        for j, (z, o) in enumerate(((1.17, 0.108), (1.28, 0.076), (1.40, 0.050), (1.52, 0.034), (1.60, 0.024),
-                                    (1.65, 0.016))):
-            if z < 1.42:
-                cc, a, b = Vector((sx * 0.93, 0, z)), 0.262, 0.272
+        # the shoulder wing: a short soft cap over the sleeve (outer half only): the hem hangs in a bow, rounded up at
+        # both ends, with two soft folds
+        rows, F, N = [], [], 17
+        for j, (z, o, amp) in enumerate(((1.15, 0.082, 0.026), (1.23, 0.072, 0.022), (1.32, 0.060, 0.014),
+                                         (1.42, 0.046, 0.006), (1.52, 0.034, 0.0), (1.60, 0.024, 0.0),
+                                         (1.65, 0.016, 0.0))):
+            if z < 1.45:
+                cc, a, b = Vector((sx * lerp(0.93, 0.87, ss(1.30, 1.45, z)), 0, z)), 0.265, 0.270
             else:
                 e = math.sqrt(max(0.0, 1.0 - ((z - 1.36) / 0.33) ** 2))
-                a = 0.30 * e if z > 1.45 else 0.27
+                a = 0.30 * e
                 cc, b = Vector((sx * 0.87, 0, z)), 0.262 * e
             t0, t1 = (-100, 100) if sx > 0 else (80, 280)
-            row = G.ring(cc, a + o, b + o, 2.1, 13, t0, t1)
-            if j < 2:  # the hem dips at the outside
-                for q in row:
-                    q.z -= (0.07 if j == 0 else 0.035) * max(0.0, (q.x * sx - 0.93) / 0.37) ** 2
+            row, f_ = G.ring(cc, a + o, b + o, 2.1, N, t0, t1), []
+            for i, q in enumerate(row):
+                u = 2 * i / (N - 1) - 1
+                f = math.cos(2 * math.pi * u) * ss(1.0, 0.8, abs(u))
+                q += radial(q - cc) * amp * f
+                q.z += (-0.05 * (1 - u * u) + 0.16 * abs(u) ** 3) * (1 - j / 3) ** 1.3 if j < 3 else 0.0
+                f_.append(f * ss(4, 1, j))
             rows.append(row)
-        rows, F = K.fold_rows(rows, [Vector((sx * 0.93, 0, r_[0].z)) for r_ in rows],
-                              [0.018, 0.012, 0.006, 0, 0, 0], 7, phase=0.3 * sx, closed=False)
+            F.append(f_)
         pcs.append(Piece("wing_" + side, "L3_Kolnierz", "linen", "wing", wt, rows=rows, closed=False, fold=F,
                          double={"thick": 0.022, "style": "bell_in", "slot": "silk", "density": 0.35},
                          inside=Vector((sx * 0.8, 0, 1.3))))
@@ -400,28 +492,31 @@ def lapels(body_piece):
 def collar(hb):
     pcs = []
     C, g = 41, 36.0
-    base_, top = (0.560, 0.390, 0.0), (1.010, 0.780, 0.07) if v2() else (0.930, 0.720, 0.07)
-    prof = [(0.0, 0.0), (0.22, 0.16), (0.48, 0.42), (0.76, 0.74), (0.93, 0.95), (1.0, 1.10)]  # height, flare
-    rows = []
+    base_, top = (0.560, 0.390, 0.0), (1.030, 0.790, 0.05) if low_collar() else (0.930, 0.720, 0.07)
+    # height, flare: a bowl (the hair comes off the head's sides at x 0.74, z 1.93, inside it)
+    prof = [(0.0, 0.0), (0.17, 0.36), (0.36, 0.64), (0.66, 0.84), (0.93, 0.97), (1.0, 1.06)]
+    rows, low = [], []
     for hgt, fl in prof:
         row = []
         for i in range(C):
             t = -90 + g + (360 - 2 * g) * i / (C - 1)
             s_ = math.sin(math.radians(t))
-            back = max(s_, 0.0)
-            zt = (2.21 if v2() else 2.30) - 0.02 * back ** 2 - 0.10 * max(-s_, 0.0) ** 2
+            back, off = max(s_, 0.0), abs(t - 90)
             if v1b():
-                zt = 2.24 + 0.24 * back ** 1.5
-            else:  # the notch at the back: two wings
-                zt -= 0.21 * math.exp(-((t - 90) / 12.0) ** 2)
+                zt, k, kf = 2.24 + 0.24 * back ** 1.5, 0.0, 0.0
+            else:  # two wings; behind the neck a low band the long hair falls over (it runs at y 0.54-0.72)
+                k, kf = ss(97.0, 68.0, off), ss(76.0, 56.0, off)  # its height; its flare (the wings' roots lie flat)
+                zt = (2.20 if low_collar() else 2.30) - 0.10 * max(-s_, 0.0) ** 2
+                zt += 0.05 * math.exp(-((off - 104) / 15.0) ** 2)
+                zt = lerp(zt, 1.875 - 0.055 * math.exp(-((off - 64) / 16.0) ** 2), k)
             z0 = 1.775 + 0.02 * back
-            a = lerp(base_[0], top[0], fl) if not v1b() else lerp(base_[0], 0.86, fl)
-            b = lerp(base_[1], top[1], fl) if not v1b() else lerp(base_[1], 0.68, fl)
+            ta, tb = (0.86, 0.68) if v1b() else (lerp(top[0], 0.64, kf), lerp(top[1], 0.465, kf))
+            a, b = lerp(base_[0], ta, fl), lerp(base_[1], tb, fl)
             x, y = G.se(math.radians(t), a, b, 2.25)
             zz = lerp(z0, zt, hgt)
             if hgt == 1.0:
                 zz -= 0.012  # the rolled lip
-            row.append(Vector((x, y + lerp(base_[2], top[2], fl), zz)))
+            row.append(Vector((x, y + lerp(base_[2], top[2], fl) * (1 - kf), zz)))
         rows.append(row)
     K.push_out_head(rows, hb, 0.07)
     pcs.append(Piece("collar", "L3_Kolnierz", "linen", "collar", "UpperTorso", rows=rows, closed=False,
@@ -433,17 +528,11 @@ def collar(hb):
         c = (p0 + p1 * 2 + p2) / 4
         o = (radial(c) * 0.7 + Vector((0, -0.7, -0.25))).normalized()
         pcs.append(stud("collar_stud_" + nm, c + o * 0.012, o, 0.040, "L3_Kolnierz", "UpperTorso"))
-    if not v1b():
-        for nm, i in (("c", C // 2 - 2), ("d", C // 2 + 2)):
+    if not v1b():  # studs at the roots of the wings, behind
+        for nm, i in (("c", C // 2 - 10), ("d", C // 2 + 10)):
             c = rows[3][i]
             o = (radial(c) + Vector((0, 0, -0.4))).normalized()
             pcs.append(stud("collar_stud_" + nm, c + o * 0.012, o, 0.040, "L3_Kolnierz", "UpperTorso"))
-        # a cord through the studs across the notch
-        a, b = rows[3][C // 2 - 2] + Y * 0.04, rows[3][C // 2 + 2] + Y * 0.04
-        path = [a, a.lerp(b, 0.33) + Vector((0, 0.01, -0.03)), a.lerp(b, 0.67) + Vector((0, 0.01, -0.03)), b]
-        pcs.append(Piece("collar_cord", "L3_Kolnierz", "metal", "cord", "UpperTorso",
-                         rows=G.tube_rows(path, 0.014, 5, closed_path=False), closed=True, uvmode="norm",
-                         inside=a.lerp(b, 0.5)))
     return pcs
 
 
@@ -457,11 +546,13 @@ def stud(name, c, o, r, layer, wt):
 # L4 the sash
 
 
-def drape(bvh, centre, widths, cols, lift, waves=(), smooth=1):
+def drape(bvh, centre, widths, cols, lift, level=None, gather=None, smooth=1):
     """Lays a strip on the cloth. centre: [(x, z, phi)]: phi 0 = cast from the front, 180 = from behind, between = over
     the shoulder (z = the pivot's height). Columns are offset across the path in its own plane; every point goes
-    onto the outermost cloth (+ lift), plus a small gather wave."""
+    onto the outermost cloth (+ lift), plus a small gather wave. level: per row, how far its line is turned level (1 at
+    the belt, so the end goes under it straight); gather: per row, the depth of the two folds the belt pulls in."""
     R = len(centre)
+    level, gather = level or [0.0] * R, gather or [0.0] * R
     hits = []
     for x, z, ph in centre:
         hits.append(_cast(bvh, x, z, ph, lift))
@@ -472,6 +563,8 @@ def drape(bvh, centre, widths, cols, lift, waves=(), smooth=1):
         tg = (b - a).normalized()
         nrm = Vector((0, -math.cos(math.radians(ph)), math.sin(math.radians(ph))))
         sd = tg.cross(nrm).normalized()
+        if level[k] > 0:
+            sd = sd.lerp(X, level[k]).normalized()
         row = []
         for i in range(cols):
             u = i / (cols - 1) - 0.5
@@ -479,6 +572,7 @@ def drape(bvh, centre, widths, cols, lift, waves=(), smooth=1):
             q = _cast(bvh, x + sd.x * w, z + (sd.z * w if ph in (0.0, 180.0) else 0.0), ph, lift,
                       0.0 if ph in (0.0, 180.0) else sd.y * w)
             g_ = 0.024 * math.sin(u * 15.0 + 0.9 * math.sin(k * 0.45)) if 0 < i < cols - 1 else -0.006
+            g_ = lerp(g_, 0.0, min(1.0, gather[k] / 0.03)) + gather[k] * math.cos(u * 4 * math.pi + math.pi)
             row.append(q + nrm * g_)
         rows.append(row)
     for _ in range(smooth):
@@ -540,7 +634,7 @@ def tail_rows(t0, z0, z1, w0, w1, n=11, cols=7, out=0.045, sway=0.03, seed=0.0):
     return rows[::-1]  # rows[0] = the hem
 
 
-def on_skirt_grid(skirt, col, js, half, cols, out=0.040, wave=0.022, seed=0.0):
+def on_skirt_grid(skirt, col, js, half, cols, out=0.040, wave=0.022, seed=0.0, pleat=0.0):
     """A sash end that lies on the robe's own grid: its points are the skirt's (rows js, columns col +- half) lifted
     along the skirt's normal, with the skirt's weights, so in no pose can the skirt come through. Returns (rows from
     the hem up, weight function)."""
@@ -569,7 +663,9 @@ def on_skirt_grid(skirt, col, js, half, cols, out=0.040, wave=0.022, seed=0.0):
             nm = du.cross(dv).normalized()
             nm = nm if nm.dot(radial(q)) > 0 else -nm
             k = ss(6.7, 5.6, j)  # flat under the belt
-            q = q + nm * (lerp(0.018, out, k) + 0.030 * (1 - n / (len(js) - 1)) + (0.25 + 0.75 * k) * wave * math.sin(u * 14 + 0.9 * math.sin(n * 0.7 + seed)))
+            q = q + nm * (lerp(0.018, out, k) + 0.030 * (1 - n / (len(js) - 1))
+                          + (0.25 + 0.75 * k) * wave * math.sin(u * 14 + 0.9 * math.sin(n * 0.7 + seed)))
+            q = q + nm * (pleat * ss(4.6, 6.0, j) * (0.4 + 0.6 * k) * math.cos(u * 4 * math.pi + math.pi))
             row.append(q)
             pts.append(q)
             wts.append(w)
@@ -598,23 +694,37 @@ def fringe(rows, name, layer, wt, count=9, ln=0.15, share="fringe"):
 
 
 def sash_shoulder(under_, skirt):
-    """v1a/v2: from the right hip across the chest, over the left shoulder, down the back to the belt; the end below
+    """v1a/v3: from the right hip across the chest, over the left shoulder, down the back to the belt; the end below
     the belt to the calves; the short starting end at the right hip."""
     bvh = K.grid_bvh(under_)
     pcs = []
-    cen, wid = [], []
-    for k in range(9):  # front: right hip -> left shoulder
-        t = k / 8
-        cen.append((lerp(-0.48, 0.48, t ** 0.92), lerp(0.47, 1.46, t), 0.0))
-        wid.append(interp(t, [0, 0.45, 1], [0.27, 0.45, 0.37]))
+    back = on_skirt_grid(skirt, 22.0, (1.05, 1.5, 2, 2.5, 3, 4, 5, 6, 6.8), lambda s_: lerp(3.3, 2.2, s_ ** 1.5),
+                         12, 0.048)
+    front = on_skirt_grid(skirt, 39.6, (4.0, 4.5, 5, 6, 6.8), lambda s_: lerp(2.3, 2.0, s_), 9, 0.036, 0.018, 1.4,
+                          0.020)
+
+    def under_belt(rows):  # the middle and the width of an end where it leaves the belt
+        xs = [q.x for q in rows[-1]]
+        return (min(xs) + max(xs)) / 2, max(xs) - min(xs)
+    (fx, fw), (bx, bw) = under_belt(front[0]), under_belt(back[0])
+    cen, wid = [(fx, 0.43, 0.0), (fx, 0.50, 0.0)], [fw, fw]
+    level, gather = [1.0, 1.0], [0.006, 0.010]
+    for k in range(9):  # front: from under the belt at the right hip to the left shoulder
+        t = (k + 1) / 9
+        cen.append((lerp(fx, 0.48, t ** 1.12), lerp(0.50, 1.46, t), 0.0))
+        wid.append(interp(t, [0, 0.12, 0.5, 1], [fw, fw * 1.02, 0.45, 0.37]))
+        level.append(ss(0.60, 0.05, t))
+        gather.append(0.050 * ss(0.60, 0.08, t))
     for ph in (22.0, 44.0, 67.0, 90.0, 113.0, 136.0, 158.0):  # over the shoulder
         cen.append((0.53, 1.40, ph))
         wid.append(0.35)
     for k in range(9):  # back: left shoulder -> the middle of the belt
         t = k / 8
-        cen.append((lerp(0.48, 0.05, t), lerp(1.46, 0.48, t), 180.0))
-        wid.append(interp(t, [0, 0.45, 1], [0.38, 0.52, 0.36]))
-    rows = drape(bvh, cen, wid, 8, 0.032)
+        cen.append((lerp(0.48, bx, t), lerp(1.46, 0.45, t), 180.0))
+        wid.append(interp(t, [0, 0.45, 1], [0.38, 0.52, bw]))
+    level += [0.0] * 7 + [ss(0.6, 0.95, k / 8) for k in range(9)]
+    gather += [0.0] * 7 + [0.026 * ss(0.45, 0.8, k / 8) * (1.0 if k < 8 else 0.3) for k in range(9)]
+    rows = drape(bvh, cen, wid, 11, 0.032, level, gather)
 
     def wt(p):
         w = torso_w(p)
@@ -623,16 +733,16 @@ def sash_shoulder(under_, skirt):
         w["LeftUpperArm"] = k
         return w
     pcs.append(strip("sash_main", "L4_Szarfa", "silk", "sash", wt, rows, 0.028, Vector((0, 0, 1.0)), ""))
-    rows, tw = on_skirt_grid(skirt, 22.0, (1.05, 1.5, 2, 2.5, 3, 4, 5, 6, 6.8), lambda s_: lerp(3.3, 2.1, s_ ** 1.5), 12, 0.048)
+    rows, tw = back[0], (skirt_w if v1b() else sash_w)
     pcs.append(strip("sash_tail", "L4_Szarfa", "silk", "sash_tail", tw, rows, 0.045, Vector((0, 0, -0.4)),
                      ""))
     pcs += fringe(rows, "fringe_a", "L4_Szarfa", tw, 12)
-    rows, tw = on_skirt_grid(skirt, 39.2, (4.0, 4.5, 5, 6, 6.8), lambda s_: lerp(2.1, 1.7, s_), 7, 0.036, 0.016, 1.4)
+    rows, tw = front
     pcs.append(strip("sash_short", "L4_Szarfa", "silk", "sash_short", tw, rows, 0.016, Vector((0, 0, 0.0)),
                      ""))
-    pcs += fringe(rows, "fringe_b", "L4_Szarfa", tw, 6, 0.12)
+    pcs += fringe(rows, "fringe_b", "L4_Szarfa", tw, 8, 0.12)
     # the adept's pin on the chest where the sash meets the left shoulder
-    m = (pcs[0].rows[7][3] + pcs[0].rows[7][4]) / 2 + Vector((0, -0.02, 0))
+    m = pcs[0].rows[9][5] + Vector((0, -0.02, 0))
     o = Vector((0.15, -1.0, 0.25)).normalized()
     c = m + o * 0.012
     prof = [(0.105, 0.0), (0.108, 0.016), (0.090, 0.030), (0.078, 0.024), (0.040, 0.030)]
@@ -773,9 +883,9 @@ def book():
     pcs.append(strip("book_strap", "L5_Pas", "leather", "strap", wt, rows, 0.008, c))
     pcs.append(stud("book_stud", at(0.045, q - 0.012, 0), rot @ Vector((0, -1, 0)), 0.030, "L5_Pas", wt))
     # the bookmark
-    rows = [[at(x + dx, -0.01, z) for dx in (-0.030, 0.030)] for x, z in
-            ((0.030, -H / 2 - 0.24), (0.045, -H / 2 - 0.12), (0.035, -H / 2 + 0.03))]
-    rows[0][0].z -= 0.035
+    rows = [[at(x + dx, -0.01 - 0.012 * abs(dx) / 0.034, z) for dx in (-0.034, 0.0, 0.034)] for x, z in
+            ((0.036, -H / 2 - 0.155), (0.042, -H / 2 - 0.07), (0.035, -H / 2 + 0.03))]
+    rows[0][1].z += 0.055  # a swallowtail
     pcs.append(strip("bookmark", "L5_Pas", "silk", "bookmark", wt, rows, 0.008, c + o * -0.3))
     # the chain from the belt to the book's upper corners
     ring = [top + rot @ Vector((math.cos(a) * 0.045, -0.02, math.sin(a) * 0.045)) for a in
@@ -854,10 +964,10 @@ def styles():
     # wine
     edge = [U.lay_band("edges", 0.045, WINE_D, th, motif="dots", motif_col=th, spacing=0.09, motif_size=0.20, lines=1)]
     st["robe_body"] = dict(cloth, col=WINE, fold_amount=0.2, layers=[
-        U.lay_linen_folds(0.34, 0.08), dust, U.lay_sewn_seams((-0.48, 0.0, 0.48), 0.72, 1.16),
+        U.lay_linen_folds(0.34, 0.06), dust, U.lay_sewn_seams((-0.48, 0.0, 0.48), 0.72, 1.16),
         lay_yoke(), U.lay_side_fold((-0.48, 0.48), top_frac=0.24), U.lay_creases(6, 0.3, 23, 0.14),
         U.lay_band_shadows([], edges=0.06), cap])
-    st["robe_skirt"] = dict(cloth, col=WINE, fold_amount=0.42, layers=[
+    st["robe_skirt"] = dict(cloth, col=WINE, fold_amount=0.32, layers=[
         U.lay_linen_folds(0.36, 0.08), dust, U.lay_sewn_seams((-0.66, -0.36, 0.36, 0.66), 0.74, 1.14),
         U.lay_creases(10, 0.5, 25, 0.16),
         U.lay_band("bottom", 0.13, WINE_D, th, motif="dots", motif_col=WINE_D, spacing=0.5, offset=0.03,
@@ -868,10 +978,10 @@ def styles():
         U.lay_hem_wear(0.5, 0.13, 29), U.lay_frayed(31, 0.03)] + edge + [
         U.lay_band_shadows([(0.03, 0.16)], edges=0.06), cap])
     st["lining"] = dict(col=WINE_D, weave=0.03, slub=0.0, mottle=0.08, fold_amount=0.2, edge_light=0.0, layers=[])
-    st["sleeve"] = dict(cloth, col=WINE, fold_amount=0.34, density=0.85, layers=[
+    st["sleeve"] = dict(cloth, col=WINE, fold_amount=0.26, density=0.85, layers=[
         U.lay_linen_folds(0.24, 0.08), dust, U.lay_sewn_seams((0.0,), 0.74, 1.14), U.lay_creases(6, 0.4, 33, 0.14),
         cap])
-    st["bell"] = dict(cloth, col=WINE, fold_amount=0.45, layers=[
+    st["bell"] = dict(cloth, col=WINE, fold_amount=0.32, layers=[
         U.lay_linen_folds(0.24, 0.08), dust, U.lay_sewn_seams((0.0,), 0.74, 1.14), U.lay_creases(5, 0.5, 35, 0.14),
         cap])
     st["bell_in"] = dict(col=VIOLET, weave=0.03, slub=0.0, mottle=0.07, fold_amount=0.3, edge_light=0.0, layers=[
@@ -881,7 +991,7 @@ def styles():
                                                            spacing=1),
         lay_hem_marks(0.075, 0.16, BRASS_L, 0.026), U.lay_ink(8, 0.13, 37, (0.016, 0.045), alpha=(200, 240)), cap])
     st["welt"] = dict(cloth, col=WINE_D, layers=[lay_rows([0.022, 0.088], th, 0.010)])
-    st["wing"] = dict(cloth, col=WINE_L, fold_amount=0.32, layers=[
+    st["wing"] = dict(cloth, col=WINE_L, fold_amount=0.26, layers=[
         U.lay_linen_folds(0.20, 0.08), U.lay_creases(6, 0.4, 39, 0.12), U.lay_sewn_seams((-0.5, 0.0, 0.5), 0.72, 1.16),
         U.lay_band("bottom", 0.07, WINE_D, th, motif="dots", motif_col=th, spacing=0.07, offset=0.012, motif_size=0.20,
                    lines=2), U.lay_hem_wear(0.2, 0.08, 41), cap])
@@ -900,22 +1010,24 @@ def styles():
     silk = dict(weave=0.025, slub=0.03, mottle=0.06, relief=0.5, ridge=0.5, fold_amount=0.0)
     hem = [U.lay_band("edges", 0.030, BLUE_D, THREAD, motif="dots", motif_col=BLUE_D, lines=1, spacing=1)]
     st["sash"] = dict(silk, col=BLUE, density=1.1, layers=[
-        lay_silk_folds(5, 0.32, 47), U.lay_creases(9, 0.5, 48, 0.10)] + hem + [cap])
+        lay_silk_folds(5, 0.26, 47), lay_gather(2, 0.75, 0.80), lay_gather(2, 0.50, 0.60, True),
+        U.lay_creases(9, 0.5, 48, 0.10)] + hem + [cap])
     end = 0.80
     st["sash_tail"] = dict(silk, col=BLUE, density=1.15, layers=[
-        lay_silk_folds(4, 0.24, 49), U.lay_creases(5, 0.3, 50, 0.08)] + hem + [
+        lay_silk_folds(4, 0.20, 49), lay_gather(3, 0.50, 0.50, True), U.lay_creases(5, 0.3, 50, 0.08)] + hem + [
         lay_field(0.03, end, BLUE_D, 0.62), lay_rows([0.05, 0.09, end - 0.06, end - 0.02], THREAD, 0.014, "#22344F"),
         lay_runes([(0.0, 0.42, 0.235, 5), (0.0, 0.42, 0.075, 2), (-0.265, 0.42, 0.115, 1), (0.265, 0.42, 0.115, 3)]),
         lay_runes([(0.0, 1.02, 0.125, 0), (0.0, 1.32, 0.095, 4), (0.0, 1.55, 0.07, 1)]),
         U.lay_hem_wear(0.25, 0.07, 51), cap])
     st["sash_short"] = dict(silk, col=BLUE, density=1.1, layers=[
-        lay_silk_folds(3, 0.20, 53)] + hem + [
+        lay_silk_folds(3, 0.16, 53), lay_gather(2, 0.52, 0.80, True)] + hem + [
         lay_rows([0.05, 0.27], THREAD, 0.013, "#22344F"),
-        lay_runes([(-0.095, 0.16, 0.062, 1), (0.0, 0.16, 0.062, 0), (0.095, 0.16, 0.062, 4)]), cap])
+        lay_runes([(-0.11, 0.16, 0.066, 1), (0.0, 0.16, 0.066, 0), (0.11, 0.16, 0.066, 4)]), cap])
     st["sash_wrap"] = dict(silk, col=BLUE, layers=[lay_wrap_folds(55), U.lay_creases(12, 0.6, 56, 0.12), cap])
     st["sash_knot"] = dict(silk, col=BLUE, layers=[U.lay_linen_folds(0.07, 0.16)])
     st["fringe"] = dict(col=THREAD, weave=0.0, slub=0.0, mottle=0.08, layers=[U.lay_lines_v(0.02, BRASS_D, 0.005)])
-    st["bookmark"] = dict(silk, col=BLUE_L, layers=[])
+    st["bookmark"] = dict(silk, col="#75689F", density=1.6, layers=[
+        U.lay_band("edges", 0.008, THREAD, THREAD, motif="dots", motif_col=THREAD, lines=0, spacing=1)])
     # leather, metal, small things
     st["cord"] = dict(kind="brass", col=BRASS_L, patina=0.05)
     st["brass"] = dict(kind="brass", col=BRASS, patina=0.18)
@@ -1054,6 +1166,7 @@ def outfit(body):
 
 TITLES = {"v1a": "Adept v1a - szarfa przez lewy bark i plecy do lydek, kolnierz z wcieciem z tylu",
           "v1b": "Adept v1b - szarfa owinieta w pasie, wezel i dwa konce z tylu, kolnierz pelny",
+          "v3": "Adept v3 - szarfa zebrana pod pasem, miekkie skrzydelka barkow, kolnierz z miejscem na dlugie wlosy",
           "v2": "Adept v2 - winna szata, szeroki stojacy kolnierz, blekitna szarfa z runami przez bark do lydek"}
 
 
@@ -1065,6 +1178,8 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     lclib.clear()
     body = cialo_b.build(templates)
     pcs = outfit(body)
+    if not v1b():
+        add_sash_bone(body)
     sty = styles()
     K.SLOT_PROPS["silk"] = (0.62, 0.0, 0.0, 0.0)
     K.SLOT_PROPS["thread"] = (0.6, 0.15, 0.0, 0.0)
@@ -1110,16 +1225,30 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
                 n.image = bpy.data.images.load(mrpath)
                 n.image.colorspace_settings.name = "Non-Color"
     clip = K.check_clipping(body, objs) if check else {}
+    sash_over = check_sash(body, objs) if check and not v1b() else {}
     K.bake_ao(objs, ao_img, 12 if fast else 32)
     ao = np.clip(K.read_image(ao_img)[..., 0], 0, 1)
     shade = 0.62 + 0.38 * K.blur(ao, 1.6) ** 0.9
+    soft = K.blur(ao, 6.0)
     for p in pcs:  # the violet lining is meant to be seen: a lighter AO
+        if p.style in WINE_STYLES:  # wool scatters: shallow, wide AO (no black smears in the folds)
+            x, y, w, h = [int(v) for v in p.rect]
+            sl = (slice(max(0, y - 4), y + h + 4), slice(max(0, x - 4), x + w + 4))
+            shade[sl] = 0.80 + 0.20 * soft[sl]
         if p.double and p.double.get("style") in ("bell_in", "collar_in") and p.rect_in is not None:
             x, y, w, h = [int(v) for v in p.rect_in]
             sl = (slice(max(0, y - 4), y + h + 4), slice(max(0, x - 4), x + w + 4))
             shade[sl] = 0.76 + 0.24 * K.blur(ao, 3.0)[sl]
     final = albedo * shade[..., None]
     final = final * (1 - K.contact_shadows(pcs, objs, density))[..., None]
+    floor = P.hexf(WINE_FLOOR)
+    for p in pcs:  # the wine cloth's soft floor
+        if p.style in WINE_STYLES:
+            x, y, w, h = [int(v) for v in p.rect]
+            sl = (slice(max(0, y - 4), y + h + 4), slice(max(0, x - 4), x + w + 4))
+            lum, f0 = final[sl].mean(axis=2, keepdims=True), floor.mean()
+            up = (np.maximum(lum, 1e-3) ** 6 + f0 ** 6) ** (1 / 6)
+            final[sl] = final[sl] + floor * (up - lum) / f0
     apath = os.path.join(out, f"{variant}_atlas.png")
     Image.fromarray((np.clip(final, 0, 1) * 255).astype(np.uint8), "RGB").save(apath)
     atlas = bpy.data.images.load(apath)
@@ -1137,7 +1266,7 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     rects = {r_ for p in pcs for r_ in (p.rect, p.rect_in if p.double else None) if r_ is not None}
     r = {"tris": tris, "total": total, "density": density, "pieces": [p.name for p in pcs],
          "atlas_use": round(sum(q[2] * q[3] for q in rects) / float(ATLAS * ATLAS), 3),
-         "widths": K.silhouette_widths(objs), "widths_trunk": U.trunk_widths(objs), "clip": clip}
+         "widths": K.silhouette_widths(objs), "widths_trunk": U.trunk_widths(objs), "clip": clip, "sash": sash_over}
     if render:
         K.sheet_render(body, out, f"{variant}_widoki.png", TITLES[variant])
         if os.environ.get("MS_SHEET_ONLY"):  # a quick look while iterating
@@ -1168,7 +1297,9 @@ def measurements(variant, r):
         "szerokosci_studs": r["widths"], "szerokosci_bez_rak_studs": r["widths_trunk"],
         "gestosc_tekseli_px_na_stud": round(r["density"], 1),
         "przebicia_wierzcholki": {**by, "elementy": {":".join(k): v for k, v in
-                                                     sorted(r["clip"].items(), key=lambda kv: -kv[1])}}}
+                                                     sorted(r["clip"].items(), key=lambda kv: -kv[1])}},
+        "szarfa_koniec": {"kosci": [{"nazwa": n, "zawias": h, "rodzic": q, "wychylenie_st": w}
+                                    for n, h, q, w in SASH_BONES], "zakryte_punkty": r["sash"]}}
 
 
 def main():
@@ -1176,7 +1307,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
