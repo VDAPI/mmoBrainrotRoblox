@@ -19,7 +19,7 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		meteor_hook = spec("body", "cast", { 4, 3, 0, 1 }), -- the chain thrown into the sky, the rift it tears, gravel falling
-		meteor_fall = spec("body", "impact", { 5, 2, 1, 3 }, true), -- the rock with its tail and shadow, on the chain until it snaps
+		meteor_fall = spec("body", "impact", { 5, 3, 1, 3 }, true), -- the rock with its tail and shadow, on the chain until it snaps
 		meteor_flash = spec("core", "impact", { 2, 0, 1, 0 }), -- one bright frame, light over the whole circle
 		meteor_crater = spec("body", "impact", { 3, 0, 0, 1 }), -- slabs of earth heaved outwards, splinters, dust to the true edge
 		meteor_geyser = spec("body", "impact", { 3, 0, 0, 0 }), -- a geyser of fire out of the hole, burning lumps raining

@@ -11,7 +11,7 @@ local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
-local OPEN = 0.14 -- seconds from the crush to the hand thrown open
+local OPEN = 0.1 -- seconds from the crush to the first jet: full (0.04 later) as the hand is thrown open
 
 local function flame(color: Color3): ColorSequence
 	return Fx.cs(color:Lerp(c.FIRE_HOT, 0.45), color, c.FIRE_DEEP, 0.3)
@@ -30,8 +30,8 @@ end
 local function jet(ctx: Fx.Ctx, from: Vector3, dir: Vector3, long: number, thick: number, bare: boolean?)
 	local d = dir.Unit
 	SgKit.spike(from + d * 0.5, d, long, thick, c.HEAT, {
-		seconds = 0.22,
-		grow = 0.05,
+		seconds = 0.24,
+		grow = 0.03,
 		hold = 0.7,
 		alpha = 0.1,
 		emission = 0.7,
@@ -44,10 +44,11 @@ local function jet(ctx: Fx.Ctx, from: Vector3, dir: Vector3, long: number, thick
 		colorSeq = flame(ctx.color),
 		dir = d,
 		spread = 4,
-		speed = { long * 3, long * 7.5 },
-		drag = 6,
-		life = { 0.26, 0.5 },
-		sizeSeq = ns(0, thick * 1.2, 0.35, thick * 2.5, 1, thick * 0.5),
+		speed = { long * 4, long * 12 },
+		drag = 10,
+		life = { 0.24, 0.44 },
+		-- (full on the frame the hand opens, not when the jet is already dying)
+		sizeSeq = ns(0, thick * 2, 0.12, thick * 2.6, 0.5, thick * 2.2, 1, thick * 0.4),
 		alphaSeq = ns(0, 0.05, 0.6, 0.3, 1, 1),
 		rot = { 0, 360 },
 		rotSpeed = { -160, 160 },

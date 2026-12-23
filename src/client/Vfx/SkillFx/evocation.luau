@@ -16,8 +16,9 @@ local PALE = Color3.fromHex("#E2EEFF")
 local DEEP = Color3.fromHex("#3E5BE0")
 local SEQ = Fx.cs(PALE, BLUE, DEEP, 0.35)
 
-local STREAMS = 7
+local STREAMS = 6
 local RADIUS = 3.4
+local POOL = 5 -- the sheet of mana under the mage
 local TALL = 13
 local GATHER = 0.4 -- the hit
 local START = 0.36 -- the streams let go with the body
@@ -78,20 +79,12 @@ pieces.evocation_puddle = function(ctx: Fx.Ctx)
 	})
 	SgKit.after(0.1, function()
 		Fx.gather(ctx, around(ctx, "chest", 0.3), "glow", PALE, 5, 60, math.max(0.05, GATHER - 0.17), {
+			spread = 0,
 			colorSeq = Fx.cs(DEEP, BLUE, PALE),
 			life = { 0.16, 0.24 },
 			size = { 1.2, 0.5 },
 		})
 	end)
-	SgKit.disc(Fx.feetOf(ctx), "ring", RADIUS * 1.5, BLUE, {
-		seconds = GATHER,
-		from = 0.2,
-		grow = 1,
-		fadeIn = 0.05,
-		alpha = 0.1,
-		to = PALE,
-		edge = true,
-	})
 end
 
 pieces.evocation_rain = function(ctx: Fx.Ctx)
@@ -116,21 +109,52 @@ pieces.evocation_rain = function(ctx: Fx.Ctx)
 		end
 		return most
 	end
+	local function under(): Vector3?
+		local f = feet()
+		return if f then f.Position else nil
+	end
+	-- a sheet of mana: a deep middle, an uneven shore
+	for i, key in { "glow", "dustRing" } do
+		SgKit.disc(ctx.at or Vector3.zero, key, if i == 1 then POOL * 1.3 else POOL, if i == 1 then DEEP else BLUE, {
+			seconds = seconds,
+			from = 0.1,
+			grow = GATHER / seconds,
+			fadeIn = 0.08,
+			alpha = if i == 1 then 0.05 else 0.35,
+			spin = if i == 1 then 0 else 0.25,
+			hold = 0.93,
+			follow = under,
+			lift = 0.08 + i * 0.04,
+		})
+	end
+	-- waves on it: one runs out as he lets go of the ground and after every breath, one runs in to him with the breath
+	local function wave(at: number, inward: boolean)
+		SgKit.after(at, function()
+			local p = under()
+			if not p then
+				return
+			end
+			SgKit.disc(p, "ring", if inward then 0.8 else POOL, PALE, {
+				seconds = if inward then 0.4 else 0.75,
+				from = if inward then POOL / 0.8 else 0.12,
+				grow = 0.95,
+				fadeIn = 0.06,
+				alpha = 0.35,
+				hold = 0.4,
+				to = BLUE,
+				follow = under,
+				edge = true,
+				lift = 0.2,
+			})
+		end)
+	end
+	wave(0, false)
+	for _, b in breaths do
+		wave(b.at - 0.4, true)
+		wave(b.at + 0.05, false)
+	end
 	SgKit.after(START, function()
 		local left = seconds - START
-		SgKit.disc(ctx.at or Vector3.zero, "magicCircle", RADIUS * 1.75, BLUE, {
-			seconds = left,
-			from = 0.4,
-			grow = math.min(0.5, 0.25 / left),
-			fadeIn = 0.05,
-			alpha = 0.1,
-			spin = -0.9,
-			hold = 0.9,
-			follow = function(): Vector3?
-				local f = feet()
-				return if f then f.Position else nil
-			end,
-		})
 		for i = 1, STREAMS do
 			if ctx.simple and i % 2 == 0 then
 				continue
@@ -152,15 +176,16 @@ pieces.evocation_rain = function(ctx: Fx.Ctx)
 				return free:Lerp(drunk, bent())
 			end
 			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if i % 3 == 0 then PALE else BLUE, {
-				width = 1.7,
-				width1 = 1,
+				-- thinning to nothing at its end
+				width = 0.8,
+				width1 = 0,
 				seconds = left,
 				-- drops running up: each a bright head and a thinning tail
 				wrap = 3.4,
 				speed = 2.6 + 0.35 * (i % 3),
 				brightness = 1.35,
 				emission = 0.7,
-				alphaSeq = ns(0, 0.35, 0.1, 0, 0.75, 0.15, 1, 1),
+				alphaSeq = ns(0, 1, 0.09, 0.05, 0.85, 0.1, 1, 1),
 				path = { fn = stream, u0 = 0, u1 = 1, grow = 0.22 },
 			})
 		end
@@ -171,29 +196,34 @@ pieces.evocation_breath = function(ctx: Fx.Ctx)
 	local seconds = secondsOf(ctx)
 	local chest = around(ctx, "chest", 0.3)
 	for _, b in breathsOf(seconds) do
-		-- everything near is drawn in...
-		SgKit.after(b.at - 0.3, function()
-			Fx.gather(ctx, chest, "glow", BLUE, 6.5 * b.k + 1, 90, 0.2, {
-				colorSeq = Fx.cs(DEEP, BLUE, PALE),
-				life = { 0.2, 0.28 },
-				size = { 1.6 * b.k, 0.7 },
-			})
+		-- the drops round him stop in the air for a moment...
+		SgKit.after(b.at - 0.24, function()
 			local f = chest()
 			if f then
-				SgKit.disc(f.Position, "ring", 7.5 * b.k, PALE, {
-					seconds = 0.32,
-					from = 1.5,
-					grow = 0.01,
-					fadeIn = 0.06,
-					alpha = 0.15,
-					hold = 0.7,
-					to = BLUE,
-					follow = function(): Vector3?
-						local q = chest()
-						return if q then q.Position else nil
-					end,
+				Fx.spray(ctx, f.Position, "glow", BLUE, 30, {
+					colorSeq = ColorSequence.new(PALE, BLUE),
+					shape = "sphere",
+					surface = true,
+					area = Vector3.one * (9 * b.k + 1),
+					speed = { 0, 0 },
+					life = { 0.11, 0.13 },
+					size = { 1.9, 1.9 },
+					alphaSeq = ns(0, 0.2, 0.2, 0, 1, 0),
+					emission = 0.7,
 				})
 			end
+		end)
+		-- ...then all pour into his chest
+		SgKit.after(b.at - 0.13, function()
+			Fx.gather(ctx, chest, "glow", BLUE, 4.5 * b.k + 0.5, 340, 0.08, {
+				spread = 0,
+				colorSeq = Fx.cs(BLUE, PALE, PALE),
+				life = { 0.1, 0.15 },
+				size = { 1.8, 0.8 },
+				parallel = true,
+				squash = -0.6,
+				emission = 0.7,
+			})
 		end)
 		-- ...and swallowed
 		SgKit.after(b.at, function()
@@ -201,7 +231,7 @@ pieces.evocation_breath = function(ctx: Fx.Ctx)
 			if not f then
 				return
 			end
-			Fx.pop(ctx, f.Position, "glow", PALE, 9 * b.k, 0.12, { emission = 0.7 })
+			Fx.pop(ctx, f.Position, "glow", PALE, 8 * b.k, 0.12, { emission = 0.6 })
 			Fx.light(ctx, f.Position + UP, ctx.color, 16, 2.2 * b.k, 0.5)
 			Fx.spray(ctx, f.Position, "spark", PALE, 16, {
 				speed = { 9, 18 },
@@ -222,7 +252,7 @@ pieces.evocation_drops = function(ctx: Fx.Ctx)
 		local left = seconds - START
 		local feet = around(ctx, "feet", 0.3)
 		-- single drops between the streams
-		Fx.stream(ctx, feet, "glow", BLUE, 62, left, {
+		Fx.stream(ctx, feet, "glow", BLUE, 80, left, {
 			colorSeq = SEQ,
 			shape = "disc",
 			area = V(RADIUS * 2.6, 0.1, RADIUS * 2.6),
@@ -233,13 +263,13 @@ pieces.evocation_drops = function(ctx: Fx.Ctx)
 			alphaSeq = ns(0, 0.2, 0.7, 0.3, 1, 1),
 			emission = 0.7,
 		})
-		Fx.stream(ctx, feet, "spark", PALE, 48, left, {
+		Fx.stream(ctx, feet, "spark", PALE, 60, left, {
 			shape = "disc",
 			area = V(RADIUS * 2.2, 0.1, RADIUS * 2.2),
 			spread = 2,
 			speed = { 14, 24 },
 			life = { 0.4, 0.6 },
-			size = { 2.4, 0.6 },
+			size = { 3, 0.6 },
 			to = BLUE,
 			parallel = true,
 			squash = -0.6,

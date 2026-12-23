@@ -16,7 +16,9 @@ local SPEED = 6.5 -- rad/s
 local OPEN = 0.4 -- seconds the whirl takes to reach its size
 local LET_GO = 0.45 -- the end: the ribbons fly off
 local TALL = 9
-local WIND = math.rad(290) -- how far a ribbon winds from its foot to its top
+local WIND = math.rad(170) -- how far a ribbon winds from its foot to its top
+local FLY = 7 -- studs a ribbon flies off along the tangent when it lets go
+local EARLY = 0.07 -- before the hit the bands are already flung out, so that the hit's own frame is wide open
 
 -- The whirl's clock, shared by the pieces of one cast (each builds its own from the same moment).
 type Whirl = {
@@ -44,14 +46,16 @@ local function whirlOf(ctx: Fx.Ctx): Whirl
 		seconds = seconds,
 		r = r,
 		open = function(): number
-			local g = math.clamp((t + 0.14) / OPEN, 0, 1)
+			local g = math.clamp((t + 0.2) / OPEN, 0, 1)
 			return 1 - (1 - g) * (1 - g)
 		end,
 		gone = function(): number
 			return math.clamp((t - seconds + LET_GO) / LET_GO, 0, 1)
 		end,
 		angle = function(): number
-			return right + SPEED * t + 3.5 * (1 - math.exp(-3 * t))
+			-- (it stops turning as it lets go: what turned flies straight on)
+			local turned = math.min(t, seconds - LET_GO + 0.05)
+			return right + SPEED * turned + 3.5 * (1 - math.exp(-3 * turned))
 		end,
 		at = function(a: number, radius: number, up: number): Vector3?
 			local f = feet()
@@ -65,11 +69,17 @@ local function ribbon(w: Whirl, i: number): (u: number) -> Vector3?
 	return function(u: number): Vector3?
 		local open, gone = w.open(), w.gone()
 		local v = 1 - u
-		local far = 1.3 + (w.r * (if i == 0 then 0.98 else 0.8) - 1.3) * v ^ 1.3
-		local a = w.angle() + i * math.pi / 2 - WIND * u * (1 - 0.45 * gone)
+		local far = 1.3 + (w.r * (if i % 2 == 0 then 0.98 else 0.8) - 1.3) * v ^ 1.1
+		local a = w.angle() + i * math.pi / 2 - WIND * u
 		-- it breathes, every ribbon on its own beat
-		local up = 0.4 + (TALL - (i % 2) * 2) * v * (0.9 + 0.1 * math.sin(w.angle() * 0.6 + i * 1.7))
-		return w.at(a, far * (0.3 + 0.7 * open) * (1 + 0.9 * gone), up * (0.35 + 0.65 * open))
+		local up = 0.4 + (TALL - (i % 2) * 2.5) * v * (0.9 + 0.1 * math.sin(w.angle() * 0.6 + i * 1.7))
+		local p = w.at(a, far * (0.3 + 0.7 * open), up * (0.35 + 0.65 * open))
+		if not p or gone <= 0 then
+			return p
+		end
+		-- let go: on along the tangent and a little out, the head first, the foot dragged after it
+		local fly = FLY * (1 - (1 - gone) ^ 2) * (0.45 + 0.55 * v)
+		return p + V(-math.sin(a), 0, math.cos(a)) * fly + V(math.cos(a), 0, math.sin(a)) * fly * 0.45
 	end
 end
 
@@ -82,7 +92,8 @@ pieces.elementalVortex_wind = function(ctx: Fx.Ctx)
 	SgKit.after(start, function()
 		local seconds = ctx.seconds - start
 		local t = 0
-		SgKit.over(seconds, function(_u: number, now: number): boolean?
+		-- (a little past the hit: the great ribbons take over from them)
+		SgKit.over(seconds + 0.05, function(_u: number, now: number): boolean?
 			t = now
 			return nil
 		end)
@@ -93,21 +104,30 @@ pieces.elementalVortex_wind = function(ctx: Fx.Ctx)
 					return nil
 				end
 				-- wound to the left against the turn, tighter and tighter
-				local k = t / seconds
+				local k = math.min(1, t / seconds)
 				local a = left - i * math.pi / 2 - 2.4 * u - 2.6 * k
-				local r = 3.4 - 1.5 * k - 0.6 * u
+				local late = seconds - t - 0.02
+				-- the spring lets go just before the hit
+				local burst = math.clamp(1 - late / EARLY, 0, 1)
+				local r = 3.4 - 1.5 * k - 0.6 * u + burst * (3.2 + 1.6 * u)
 				return f.Position + V(math.cos(a) * r, 0.5 + 0.7 * i + 0.8 * u, math.sin(a) * r)
 			end
-			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", if i % 2 == 0 then m.body else m.pale, {
-				core = true,
-				width = 0.12,
-				width1 = 0.8,
-				seconds = seconds,
+			-- (its broad, frayed end leads: the path runs from there)
+			SgKit.beam(Vector3.zero, Vector3.zero, "shadowBody", if i % 2 == 0 then m.body else m.pale, {
+				width = 1.5,
+				width1 = 0.3,
+				seconds = seconds + 0.05,
 				hold = 0.9,
-				alphaSeq = ns(0, 1, 0.5, 0.35, 1, 0.1),
 				emission = 0.55,
 				brightness = 1.2,
-				path = { fn = band, u0 = 0, u1 = 1, grow = 0.1 },
+				path = {
+					fn = function(u: number): Vector3?
+						return band((1 - u) * math.clamp((t + 0.02) / 0.1, 0.1, 1))
+					end,
+					u0 = 0,
+					u1 = 1,
+					grow = 0,
+				},
 			})
 		end
 		Fx.gather(ctx, Fx.follow(ctx, "feet"), m.key, m.body, 5, 60, seconds - 0.05, {
@@ -118,6 +138,14 @@ pieces.elementalVortex_wind = function(ctx: Fx.Ctx)
 			rot = m.rot,
 			emission = m.emission,
 		})
+		SgKit.after(math.max(0, seconds - 0.03), function()
+			local p = feet()
+			if p then
+				-- the element flashes in the very frame of the hit
+				Fx.pop(ctx, p.Position + UP * 3, "rays", m.body:Lerp(m.pale, 0.35), 10, 0.12, { emission = 0.7 })
+				Fx.pop(ctx, p.Position + UP * 3, "glow", m.body, 9, 0.14, { emission = 0.6 })
+			end
+		end)
 		local under = feet()
 		if under then
 			Fx.dust(ctx, CFrame.new(under.Position + UP * 0.4), c.DUST, 14, 2.2, { spread = 70, speed = { 4, 8 } })
@@ -129,37 +157,68 @@ pieces.elementalVortex_ribbons = function(ctx: Fx.Ctx)
 	local m = Fx.school(ctx)
 	local w = whirlOf(ctx)
 	SgKit.disc(ctx.at or Vector3.zero, "swirl", w.r * 1.05, m.deep:Lerp(m.body, 0.4), {
-		seconds = w.seconds,
+		seconds = w.seconds - LET_GO + 0.05,
 		from = 0.3,
 		grow = 0.1,
 		fadeIn = 0.05,
 		alpha = 0.15,
 		spin = -SPEED * 0.6,
-		hold = 0.88,
+		hold = 0.95,
 		follow = Fx.point(ctx, "feet"),
 	})
+	-- as they let go, the pool runs out into a spiral past the rim and stays a moment
+	SgKit.after(w.seconds - LET_GO, function()
+		local p = w.at(0, 0, 0)
+		if p then
+			SgKit.disc(p, "swirl", w.r * 1.45, m.body, {
+				seconds = 0.85,
+				from = 0.55,
+				grow = 0.35,
+				fadeIn = 0.02,
+				alpha = 0.05,
+				spin = -SPEED * 0.35,
+				hold = 0.4,
+				to = m.deep,
+			})
+		end
+	end)
 	for i = 0, 3 do
 		if ctx.simple and i > 1 then
 			continue
 		end
-		local main = i == 0
+		-- a dark, torn body with a thin bright edge (the pair of textures drawn for it), broad and frayed at the head,
+		-- narrow by the feet: the textures fray at the beam's near end, so the path runs from the head (u = 0)
 		local line = ribbon(w, i)
-		local color = if main then m.body elseif i == 2 then m.pale:Lerp(m.body, 0.3) else m.deep:Lerp(m.body, 0.55)
-		local wide = if main then 2.3 elseif i == 2 then 0.8 else 1.4
-		for half = 0, 1 do
-			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, {
-				core = true,
-				-- a sharp head, broad behind it, thinning toward the feet
-				width = if half == 0 then 0.1 else wide,
-				width1 = if half == 0 then wide else 0.25,
-				seconds = w.seconds,
-				hold = 0.88,
-				alpha = if main then 0.12 elseif i == 2 then 0.05 else 0.3,
-				emission = if main then 0.45 else 0.55,
-				brightness = 1.15,
-				path = { fn = line, u0 = half * 0.42, u1 = if half == 0 then 0.42 else 1, grow = 0 },
-			})
+		local wide = if i == 0 then 3.4 elseif i == 2 then 2.8 else 2.2
+		local body = SgKit.beam(Vector3.zero, Vector3.zero, "shadowBody", m.body, {
+			width = wide,
+			width1 = wide * 0.35,
+			seconds = w.seconds,
+			hold = 0.92,
+			alpha = 0.08,
+			emission = if i == 0 then 0.35 else 0.45,
+			brightness = 1.05,
+			segments = 24,
+			path = { fn = line, u0 = 0, u1 = 1, grow = 0 },
+		})
+		local beam = if body then body:FindFirstChildWhichIsA("Beam", true) else nil
+		if beam then
+			beam.Color = Fx.cs(m.body, m.deep:Lerp(m.body, if i % 2 == 0 then 0.25 else 0.05), m.body, 0.55)
 		end
+		-- (the edge lights up once the bands of the wind-up are gone: never more than eight lines at a time)
+		SgKit.after(0.06, function()
+			SgKit.beam(Vector3.zero, Vector3.zero, "shadowRim", m.pale, {
+				width = wide * 1.05,
+				width1 = wide * 0.4,
+				seconds = w.seconds - 0.06,
+				hold = 0.92,
+				alpha = 0,
+				emission = 0.9,
+				brightness = 1.4,
+				segments = 24,
+				path = { fn = line, u0 = 0, u1 = 1, grow = 0 },
+			})
+		end)
 	end
 end
 

@@ -3,7 +3,9 @@
 -- rake it together (0.545), both hands clench it at the hit (0.60) and the weapon is slammed down 0.2 s later.
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
+local Pool = require(script.Parent.Parent.Pool)
 local SgKit = require(script.Parent.Parent.SgKit)
+local SkillBolt = require(script.Parent.Parent.SkillBolt)
 
 local c = Fx.colors
 local ns = Fx.ns
@@ -12,11 +14,14 @@ local UP = Vector3.yAxis
 local rng = SgKit.rng
 local pieces: { [string]: Fx.Piece } = {}
 
-local ARMS = 5
+local ARMS = 3
+local PLATES = 10 -- slabs of the ground round the hole
 local QUIET = 0.08 -- seconds of nothing after the hit
 local SLAM = 0.2 -- the first fang waits for the weapon
 local SPIN = -5 -- rad/s of the whirlpool, the way the streams turn
 local HOLE = Color3.fromHex("#15100F")
+local ICE_LIGHT = Color3.fromHex("#C4ECFF") -- the two faces of a fang of ice
+local ICE_SHADE = Color3.fromHex("#2F78C4")
 
 local function sizes(ctx: Fx.Ctx, at: Vector3?): (Vector3, number)
 	return SgKit.ground(at or Vector3.zero), math.clamp(ctx.radius, 6, 20)
@@ -73,10 +78,10 @@ pieces.cataclysm_crumble = function(ctx: Fx.Ctx)
 			"glow",
 			r * 0.75,
 			HOLE,
-			{ seconds = left + 0.05, from = 0.2, grow = 1, fadeIn = 0.1, alpha = 0.25, hold = 0.95 }
+			{ seconds = left, from = 0.2, grow = 1, fadeIn = 0.1, alpha = 0.25, hold = 0.95 }
 		)
 		SgKit.disc(g, "cracks", r * 1.05, m.body, {
-			seconds = left + 0.05,
+			seconds = left,
 			from = 1.25,
 			grow = 0.7,
 			fadeIn = 0.05,
@@ -114,6 +119,73 @@ pieces.cataclysm_crumble = function(ctx: Fx.Ctx)
 	end)
 end
 
+-- The ground round the hole, broken into slabs that lean in and slip a step down with every wave; the last wave throws them
+-- out again.
+local function plates(ctx: Fx.Ctx, g: Vector3, r: number, seconds: number)
+	type Plate = { a: number, far: number, tall: number, wide: number, twist: number, parts: { BasePart } }
+	local step = interval(ctx)
+	local list: { Plate } = {}
+	local n = if ctx.simple then PLATES // 2 else PLATES
+	for i = 1, n do
+		local tint = c.DUST_DARK:Lerp(c.ROCK, rng:NextNumber(0, 0.7))
+		list[i] = {
+			a = (i + rng:NextNumber(-0.2, 0.2)) / n * math.pi * 2,
+			far = r * (if i % 2 == 0 then 0.98 else 0.8),
+			tall = rng:NextNumber(1.9, 2.9) * r / 12,
+			wide = rng:NextNumber(3, 4.4) * r / 12,
+			twist = rng:NextNumber(-0.35, 0.35),
+			parts = {
+				Pool.part("Block", tint, Vector3.one, Enum.Material.Slate, 0),
+				Pool.part("Wedge", tint:Lerp(c.ASH, 0.3), Vector3.one, Enum.Material.Slate, 0),
+			},
+		}
+	end
+	local last = (ctx.waves - 1) * step
+	local flight = 0.75
+	SgKit.over(math.max(seconds, last + flight), function(_u: number, t: number): boolean?
+		-- waves slipped so far, each a quick jerk
+		local k = math.min(math.floor(t / step), ctx.waves - 1)
+		local slip = math.clamp((t - k * step) / 0.22, 0, 1)
+		local down = (k + slip * slip * (3 - 2 * slip)) / ctx.waves
+		local fly = if ctx.waves > 1 then math.clamp((t - last) / flight, 0, 1) else 0
+		for i, p in list do
+			local a = p.a - down * 0.9 -- (round with the whirlpool)
+			local out = V(math.cos(a), 0, math.sin(a))
+			local far = p.far * (1 - 0.6 * down)
+			local lean = -(0.25 + 0.75 * down)
+			local high = p.tall * (-0.12 - 0.25 * down)
+			if fly > 0 then
+				local s = fly * flight
+				far += (9 + i % 3 * 4) * s * r / 12
+				high += (17 + i % 4 * 3) * s - 34 * s * s
+				lean += (5 + i % 3 * 2) * s
+			end
+			local at = g + out * far
+			local f = CFrame.lookAt(at, at + out)
+				* CFrame.Angles(0, p.twist, 0)
+				* CFrame.new(0, high, 0)
+				* CFrame.Angles(-lean, 0, 0)
+			local split = 0.56 + 0.14 * math.sin(i * 1.3)
+			for h, part in p.parts do
+				local side = if h == 1 then 1 else -1
+				local w = p.wide * (if h == 1 then split else 1 - split)
+				part.Size = V(0.8, p.tall * (if h == 1 then 1 else 0.84), w)
+				part.CFrame = f
+					* CFrame.new(side * w / 2, part.Size.Y / 2, 0)
+					* CFrame.Angles(0, -side * math.pi / 2, 0)
+				part.Transparency = math.clamp((fly - 0.75) / 0.25, 0, 1)
+			end
+		end
+		return nil
+	end, function()
+		for _, p in list do
+			for _, part in p.parts do
+				Pool.release(part)
+			end
+		end
+	end)
+end
+
 pieces.cataclysm_funnel = function(ctx: Fx.Ctx)
 	local m = Fx.school(ctx)
 	local g, r = sizes(ctx, ctx.at)
@@ -136,19 +208,33 @@ pieces.cataclysm_funnel = function(ctx: Fx.Ctx)
 		hold = 0.8,
 		to = m.deep,
 	})
-	SgKit.disc(g, "glow", r * 0.85, HOLE, {
-		seconds = seconds + 0.6,
-		from = 0.5,
+	SgKit.disc(g, "glow", r * 0.8, HOLE, {
+		seconds = seconds + 0.5,
+		from = 0.4,
 		grow = 0.08,
 		fadeIn = 0.02,
 		alpha = 0,
-		hold = 0.8,
-		lift = 0.35,
+		hold = 0.85,
+		lift = 0.45,
+	})
+	plates(ctx, g, r, seconds)
+	-- the dark in it: something thick and black turning under the edge
+	Fx.stream(ctx, SgKit.fixedFrame(g + UP * 0.2), "smoke", HOLE, 38, seconds - 0.2, {
+		area = V(r * 0.62, 0.2, r * 0.62),
+		shape = "disc",
+		speed = { 0, 0.3 },
+		life = { 0.5, 0.7 },
+		sizeSeq = ns(0, r * 0.2, 1, r * 0.34),
+		alphaSeq = ns(0, 1, 0.2, 0.05, 0.7, 0.15, 1, 1),
+		rot = { 0, 360 },
+		rotSpeed = { 60, 160 },
+		emission = 0,
+		zOffset = -1.5,
 	})
 	SgKit.after(QUIET, function()
 		local left = seconds - QUIET
 		for i = 1, ARMS do
-			if ctx.simple and i % 2 == 0 then
+			if ctx.simple and i == 2 then
 				continue
 			end
 			local base = i / ARMS * math.pi * 2
@@ -158,7 +244,8 @@ pieces.cataclysm_funnel = function(ctx: Fx.Ctx)
 				local v = gone + (1 - gone) * u
 				local a = base + turned + math.rad(135) * v
 				local far = (1 - v) ^ 1.25
-				return g + V(math.cos(a) * (0.5 + r * far), 0.35 + 3 * far * far, math.sin(a) * (0.5 + r * far))
+				local at = 2.2 + (r - 2.2) * far -- (into the dark, not across it)
+				return g + V(math.cos(a) * at, 0.45 + 2.6 * far * far, math.sin(a) * at)
 			end
 			SgKit.beam(
 				Vector3.zero,
@@ -167,10 +254,10 @@ pieces.cataclysm_funnel = function(ctx: Fx.Ctx)
 				if i % 2 == 0 then m.pale:Lerp(m.body, 0.45) else m.body,
 				{
 					core = true,
-					width = 1.5,
-					width1 = 0.35,
+					width = 1.6,
+					width1 = 0.3,
 					seconds = left,
-					alphaSeq = ns(0, 1, 0.3, 0.35, 0.8, 0.1, 1, 0.6),
+					alphaSeq = ns(0, 1, 0.3, 0.35, 0.75, 0.1, 1, 1),
 					brightness = 1.2,
 					emission = 0.55,
 					path = { fn = arm, u0 = 0, u1 = 1, grow = 0.16 },
@@ -208,6 +295,55 @@ pieces.cataclysm_funnel = function(ctx: Fx.Ctx)
 	end)
 end
 
+-- A whole bolt a -> b: `parts` pieces of the common lightning (3 straight runs each) and `twigs` forks off its kinks,
+-- running out to nothing. Beams: 2 a piece and 1 a fork.
+local function forked(
+	ctx: Fx.Ctx,
+	a: Vector3,
+	b: Vector3,
+	parts: number,
+	twigs: number,
+	width: number,
+	seconds: number,
+	reach: number, -- studs of a fork
+	tip: number? -- its width at b, a share
+)
+	local way = b - a
+	if way.Magnitude < 1 then
+		return
+	end
+	local side = SkillBolt.sideOf(a, b)
+	local sign = if rng:NextNumber() < 0.5 then -1 else 1
+	local throw = math.clamp(way.Magnitude * 0.09, 0.5, 2.2)
+	local last = tip or 0.6
+	local from = a
+	for i = 1, parts do
+		local to = if i == parts then b else a + way * (i / parts + rng:NextNumber(-0.06, 0.06)) + side * sign * throw
+		local w = width * (1 - (1 - last) * (i - 1) / parts)
+		SkillBolt.stroke(from, to, 1, throw * 0.6, w, seconds, ctx.simple, 1 - (1 - last) / parts, 0.7)
+		if i <= twigs and not ctx.simple then
+			local root = if i == parts then from:Lerp(to, 0.4) else to
+			local dir = (way.Unit * 0.8 + side * sign).Unit
+			local long = reach * rng:NextNumber(0.8, 1.15)
+			SkillBolt.shard(
+				root,
+				root + dir * long,
+				side,
+				long * 0.14,
+				w * 0.5,
+				0.04,
+				seconds,
+				c.STORM_VIOLET,
+				0.75,
+				0,
+				0.6
+			)
+		end
+		from = to
+		sign = -sign
+	end
+end
+
 -- A tongue out of the hole that bends round as it climbs.
 local function tongue(g: Vector3, h: number, width: number, a: number, lean: number, color: Color3, to: Color3, o: any)
 	local out = V(math.cos(a), 0, math.sin(a))
@@ -241,43 +377,40 @@ pieces.cataclysm_fang = function(ctx: Fx.Ctx)
 	local m = Fx.school(ctx)
 	local g, r = sizes(ctx, ctx.at)
 	local p = progress(ctx)
-	local h = r * (0.7 + 0.8 * p) -- 8.4 -> 18 studs of a 12-stud circle
-	local wide = h * 0.3
+	local h = (5 + 8 * p) * r / 12 -- 5, 7, 9, 11, 13 studs of a 12-stud circle
+	local wide = 1.6 + h * 0.24
 	local turn = rng:NextNumber(0, math.pi * 2)
 	SgKit.after(if ctx.wave == 1 then SLAM else 0, function()
 		if m.el == "lightning" then
-			-- struck upwards, twice, the second brighter
+			-- struck upwards, twice from the same root: a forked trunk, taller than the other fangs
 			for k = 0, 1 do
-				SgKit.after(k * 0.15, function()
-					local top = g + UP * (h + 5) + V(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
-					SgKit.zigzag(g, top, if k == 0 then m.body else m.pale, {
-						pieces = 3,
-						width = wide * 0.42,
-						jag = h * 0.18,
-						seconds = 0.13,
-						brightness = 1.3,
-						simple = ctx.simple,
-					})
+				SgKit.after(k * 0.16, function()
+					local top = g + UP * (h * 1.35 + 2) + V(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
+					local thick = if k == 0 then 1.7 + 0.8 * p else 1.2
+					forked(ctx, g, top, 2, 1, thick, 0.14, h * 0.4, 0.06)
 				end)
 			end
 		elseif m.el == "ice" then
-			for i = 0, 2 do
+			-- a sheaf of fangs with a lit face and a shaded one
+			for i = 0, if ctx.simple then 0 else 2 do
 				local a = turn + i * 2.1
-				local dir = UP + V(math.cos(a), 0, math.sin(a)) * (if i == 0 then 0.06 else 0.5)
-				SgKit.spike(
-					g - UP * 0.5,
-					dir,
-					h * (if i == 0 then 1 else 0.72),
-					wide * (if i == 0 then 1 else 0.75),
-					if i == 0 then m.body else m.deep,
-					{
-						seconds = 0.5,
-						grow = 0.06,
-						shoulder = nil,
-						emission = 0.3,
-						alpha = 0.1,
-					}
-				)
+				local out = V(math.cos(a), 0, math.sin(a))
+				local dir = (UP + out * (if i == 0 then 0.1 else 0.55)).Unit
+				local long = h * (if i == 0 then 1.1 else 0.7)
+				local w = wide * (if i == 0 then 1 else 0.7)
+				local across = SgKit.viewRight(Vector3.xAxis)
+				across = (across - dir * across:Dot(dir)).Unit
+				local faces: { number } = if i == 2 then { 1 } else { -1, 1 }
+				for _, side in faces do
+					SgKit.spike(
+						g + out * (if i == 0 then 0 else 1) - UP * 0.5 + across * side * w * 0.22,
+						dir - across * side * w * 0.22 / long,
+						long,
+						w * 0.62,
+						if side < 0 then ICE_LIGHT else ICE_SHADE,
+						{ seconds = 0.5, grow = 0.06, hold = 0.95, emission = if side < 0 then 0.4 else 0.2 }
+					)
+				end
 			end
 		elseif m.el == "arcane" then
 			for i = 0, 2 do
@@ -310,8 +443,8 @@ pieces.cataclysm_fang = function(ctx: Fx.Ctx)
 					turn + i * 2.1,
 					if i == 0 then h * 0.12 else h * 0.32,
 					if i == 0 then m.pale else m.body,
-					m.deep,
-					{ trail = 0.42, seconds = 0.52 }
+					m.body,
+					{ trail = 0.55, seconds = 0.5, alpha = 0.02, emission = 0.45 }
 				)
 			end
 		end

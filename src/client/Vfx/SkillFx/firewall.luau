@@ -6,6 +6,7 @@
 local Clock = require(script.Parent.Parent.Clock)
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
+local SkillBolt = require(script.Parent.Parent.SkillBolt)
 
 local c = Fx.colors
 local ns = Fx.ns
@@ -18,7 +19,8 @@ local rng = SgKit.rng
 local HIGH = 11.8 -- studs from the ground to the cloud: under the game's camera, so it is seen from above
 local TILT = 0.2 -- radians the cloud leans toward the mage: its eye shows
 local SPIN = -1.1 -- rad/s: clockwise from above, the way the weapon stirred
-local WARN = 0.15 -- the rim lights up this long before a bolt
+local WARN = 0.15 -- the cloud lights up from inside this long before a bolt
+local THICK = 3.4 -- studs of the cloud, seen from the side
 local CLOUD = c.STORM_DEEP:Lerp(c.SMOKE, 0.74)
 local PALE = c.STORM_DEEP:Lerp(c.SMOKE, 0.35)
 
@@ -131,54 +133,52 @@ pieces.firewall_brew = function(ctx: Fx.Ctx)
 	end)
 end
 
--- A hard, broken bolt from a to b in `n` straight pieces: a violet body and, with `heart`, a pale line along the same kinks.
-local function strike(
+-- A whole bolt a -> b: `parts` pieces of the common lightning (3 straight runs each) and `twigs` forks off its kinks,
+-- running out to nothing. Beams: 2 a piece and 1 a fork.
+local function forked(
 	ctx: Fx.Ctx,
 	a: Vector3,
 	b: Vector3,
-	n: number,
+	parts: number,
+	twigs: number,
 	width: number,
 	seconds: number,
-	heart: boolean,
-	turn: number?
+	reach: number, -- studs of a fork
+	tip: number? -- its width at b, a share
 )
-	local dir = b - a
-	if dir.Magnitude < 0.5 then
+	local way = b - a
+	if way.Magnitude < 1 then
 		return
 	end
-	-- the kinks lie across the camera's view, or half of the bolts look straight
-	local side = SgKit.viewRight(Vector3.xAxis)
-	side -= dir.Unit * side:Dot(dir.Unit)
-	side = if side.Magnitude > 0.3 then side.Unit else dir:Cross(Vector3.zAxis).Unit
-	local up = side:Cross(dir.Unit)
-	local sign = turn or (if rng:NextNumber() < 0.5 then -1 else 1)
+	local side = SkillBolt.sideOf(a, b)
+	local sign = if rng:NextNumber() < 0.5 then -1 else 1
+	local throw = math.clamp(way.Magnitude * 0.09, 0.5, 2.2)
+	local last = tip or 0.6
 	local from = a
-	for i = 1, n do
-		local to = b
-		if i < n then
-			to = a
-				+ dir * (i / n + rng:NextNumber(-0.07, 0.07))
-				+ (side * sign + up * rng:NextNumber(-0.6, 0.6)) * rng:NextNumber(1, 1.7)
-			sign = -sign
-		end
-		local function line(w0: number, w1: number, color: Color3, emission: number, lift: number)
-			SgKit.beam(from, to, "trailSoft", color, {
-				core = true,
-				width = w0,
-				width1 = w1,
-				seconds = seconds,
-				hold = 0.6,
-				alpha = lift,
-				brightness = 1.3,
-				emission = emission,
-			})
-		end
-		local w0, w1 = width * (1 - 0.4 * (i - 1) / n), width * (1 - 0.4 * i / n)
-		line(w0, w1, c.STORM_DEEP:Lerp(if ctx.simple then c.STORM_WHITE else ctx.color, 0.4), 0.65, 0.12)
-		if heart and not ctx.simple then
-			line(w0 * 0.36, w1 * 0.36, c.STORM_WHITE, 0.9, 0)
+	for i = 1, parts do
+		local to = if i == parts then b else a + way * (i / parts + rng:NextNumber(-0.06, 0.06)) + side * sign * throw
+		local w = width * (1 - (1 - last) * (i - 1) / parts)
+		SkillBolt.stroke(from, to, 1, throw * 0.6, w, seconds, ctx.simple, 1 - (1 - last) / parts, 0.7)
+		if i <= twigs and not ctx.simple then
+			local root = if i == parts then from:Lerp(to, 0.4) else to
+			local dir = (way.Unit * 0.8 + side * sign).Unit
+			local long = reach * rng:NextNumber(0.8, 1.15)
+			SkillBolt.shard(
+				root,
+				root + dir * long,
+				side,
+				long * 0.14,
+				w * 0.5,
+				0.04,
+				seconds,
+				c.STORM_VIOLET,
+				0.75,
+				0,
+				0.6
+			)
 		end
 		from = to
+		sign = -sign
 	end
 end
 
@@ -189,8 +189,8 @@ pieces.firewall_point = function(ctx: Fx.Ctx)
 		return
 	end
 	local frame = disc(ctx, at)
-	strike(ctx, tip, frame.Position - UP * 0.4, 2, 0.8, 0.12, false)
-	Fx.pop(ctx, tip, "hitStar", c.STORM_WHITE, 4, 0.1)
+	SkillBolt.stroke(tip, frame.Position - UP * 0.4, 1, 1, 0.9, 0.04, ctx.simple, 0.6)
+	Fx.pop(ctx, tip, "hitStar", c.STORM_WHITE, 3, 0.09)
 	Fx.light(ctx, tip, ctx.color, 14, 1.8, 0.16)
 end
 
@@ -225,9 +225,9 @@ pieces.firewall_cauldron = function(ctx: Fx.Ctx)
 		end
 	end
 	for _, side in { 1, -1 } do
-		Fx.stream(ctx, lump(side), "smoke", CLOUD, 62, seconds - 0.3, {
+		Fx.stream(ctx, lump(side), "smoke", CLOUD, 78, seconds - 0.3, {
 			shape = "sphere",
-			area = V(r * 0.7, 1.6, r * 1.5),
+			area = V(r * 0.75, THICK, r * 1.5),
 			speed = { 0.1, 0.6 },
 			life = { 0.7, 1 },
 			sizeSeq = ns(0, r * 0.4 * bulk, 0.5, r * 0.66 * bulk, 1, r * 0.72 * bulk),
@@ -271,13 +271,13 @@ pieces.firewall_cauldron = function(ctx: Fx.Ctx)
 			hold = 0.9,
 		})
 	end
-	-- the rim glows on the side the next bolt will come from
+	-- it lights up from inside on the side the next bolt will come from
 	for k = 0, count - 1 do
 		SgKit.after(math.max(0, k * step - WARN), function()
 			local p = rim(storm, k)
-			Fx.pop(ctx, p + UP * 0.8, "glow", c.STORM_VIOLET, r * 0.75, if k == 0 then 0.12 else WARN + 0.08, {
-				sizeSeq = ns(0, r * 0.2, 0.7, r * 0.75, 1, r * 0.9),
-				alphaSeq = ns(0, 0.8, 0.65, 0.1, 1, 1),
+			Fx.pop(ctx, p + UP * 0.3, "glow", c.STORM_VIOLET, r, if k == 0 then 0.14 else WARN + 0.12, {
+				sizeSeq = ns(0, r * 0.4, 0.55, r * 0.9, 1, r * 1.05),
+				alphaSeq = ns(0, 0.7, 0.45, 0, 0.7, 0.1, 1, 1),
 				emission = 0.75,
 				zOffset = 3,
 			})
@@ -332,7 +332,7 @@ pieces.firewall_glare = function(ctx: Fx.Ctx)
 	if not at then
 		return
 	end
-	Fx.pop(ctx, at, "hitStar", c.STORM_WHITE, 7, 0.1)
+	Fx.pop(ctx, at, "rays", c.STORM_WHITE, 5, 0.1)
 	Fx.light(ctx, at + UP * 2, ctx.color, 20, 2.4, 0.2)
 end
 
@@ -342,12 +342,13 @@ pieces.firewall_bolt = function(ctx: Fx.Ctx)
 		return
 	end
 	local from, first = falling(ctx, at)
+	from += UP * 1.2 -- out of the cloud, not from under it
 	local g = SgKit.ground(at)
-	local width = if first then 2 else 1.6
-	-- once thin, dark for a moment, then in full, from the same place another way
-	strike(ctx, from, at, 3, width * 0.35, 0.04, false, 1)
-	SgKit.after(0.07, function()
-		strike(ctx, from, g, 3, width, 0.18, true, -1)
+	local width = if first then 1.5 else 1.3
+	-- in full at once, dark for a moment, then once more from the same place another way, weaker
+	forked(ctx, from, g + UP * 0.2, if ctx.simple then 2 else 3, 2, width, 0.09, 2.8, 0.7)
+	SgKit.after(0.13, function()
+		forked(ctx, from, g + UP * 0.2, 2, 1, width * 0.7, 0.1, 2.2, 0.6)
 	end)
 end
 
@@ -357,27 +358,38 @@ pieces.firewall_wet = function(ctx: Fx.Ctx)
 		return
 	end
 	local g = SgKit.ground(at)
-	SgKit.after(0.07, function()
-		Fx.spray(ctx, g + UP * 0.4, "spark", c.STORM_VIOLET, 20, {
-			spread = 70,
-			speed = { 14, 32 },
-			drag = 1.5,
-			accel = V(0, -52, 0),
-			life = { 0.3, 0.6 },
-			size = { 2, 0.5 },
-			parallel = true,
-			squash = -0.4,
-		})
-		Fx.ring(ctx, g + UP * 0.5, "smoke", c.MIST, 11, 15, {
-			drag = 4,
-			spread = 10,
-			life = { 0.4, 0.7 },
-			sizeSeq = ns(0, 0.9, 0.4, 2, 1, 2.8),
-			alphaSeq = ns(0, 0.35, 0.4, 0.55, 1, 1),
-			rot = { 0, 360 },
-			emission = 0.15,
-		})
-	end)
+	-- a crown of water thrown up where it goes in, and steam along the ground
+	Fx.spray(ctx, g + UP * 0.3, "spark", c.MIST, 26, {
+		dir = UP,
+		spread = 38,
+		speed = { 14, 30 },
+		drag = 1,
+		accel = V(0, -70, 0),
+		life = { 0.35, 0.6 },
+		size = { 2, 0.7 },
+		parallel = true,
+		squash = -0.3,
+		emission = 0.5,
+	})
+	Fx.ring(ctx, g + UP * 0.5, "smoke", c.MIST, 12, 16, {
+		drag = 4,
+		spread = 10,
+		life = { 0.4, 0.7 },
+		sizeSeq = ns(0, 0.9, 0.4, 2.2, 1, 3),
+		alphaSeq = ns(0, 0.25, 0.4, 0.5, 1, 1),
+		rot = { 0, 360 },
+		emission = 0.15,
+	})
+	-- the forked burn it leaves
+	SgKit.disc(g, "cracks", 3.2, c.STORM_WHITE, {
+		seconds = 0.6,
+		from = 0.4,
+		grow = 0.1,
+		fadeIn = 0.02,
+		alpha = 0,
+		hold = 0.35,
+		to = c.STORM_DEEP,
+	})
 end
 
 return { pieces = pieces }

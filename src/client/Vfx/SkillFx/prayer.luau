@@ -128,7 +128,7 @@ pieces.prayer_breath = function(ctx: Fx.Ctx)
 				return
 			end
 			-- the circle that a breath sends over the water
-			SgKit.disc(s.at, "ring", reach, c.HOLY_CREAM, {
+			SgKit.disc(s.at, "ring", reach, PALE:Lerp(WATER, 0.5), {
 				seconds = 0.72,
 				from = 0.1,
 				grow = 0.95,

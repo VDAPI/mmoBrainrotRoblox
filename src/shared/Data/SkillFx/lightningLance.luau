@@ -1,7 +1,7 @@
 --!strict
 -- Lightning Lance (E00 efekty-Mage): the mage and the lance are one straight line. A thread names the line, its charge
--- runs back to the weapon; at the hit the whole lance is there at once with a long blade at its end, tearing three hoops in
--- the air and splitting the ground under it. Pieces: client/Vfx/SkillFx/lightningLance.
+-- runs back to the weapon; at the hit the whole lance is there at once, broad at the weapon and a point at the far end, dark violet between bright
+-- edges, tearing three hoops in the air and splitting the ground under it. Pieces: client/Vfx/SkillFx/lightningLance.
 
 local SkillFxTypes = require("../SkillFxTypes")
 
@@ -20,8 +20,8 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		lightningLance_aim = spec("body", "cast", { 3, 1, 0, 0 }), -- a thread along the line, its charge running back to the weapon
 		lightningLance_flash = spec("core", "impact", { 2, 0, 2, 0 }), -- a flash at the weapon and one at the far end
-		lightningLance_shaft = spec("body", "impact", { 1, 5, 0, 3 }), -- the lance and its blade, three hoops, sparks, last snaps
-		lightningLance_scar = spec("trail", "impact", { 4, 1, 0, 0 }), -- the split ground glowing, dust to both sides, stones, crackling
+		lightningLance_shaft = spec("body", "impact", { 2, 5, 0, 2 }), -- the lance, lightning wound along it, two hoops, sparks
+		lightningLance_scar = spec("trail", "impact", { 4, 2, 0, 1 }), -- a jagged rent in the ground, cracks, dust to both sides, stones, crackling
 	},
 }
 

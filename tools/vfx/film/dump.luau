@@ -813,7 +813,8 @@ local function run(skillId)
 			M.addPlayer("Sojusznik", allyTarget.model, false)
 		end
 	elseif not support then
-		dummy(0, -dist)
+		-- (a trap's prey starts outside it and walks in: HANDLE.trap)
+		dummy(0, if kind == "trap" then -(if skill.target == "point" then dist else 0) - radius - 6 else -dist)
 		if kind == "chain" then
 			dummy(4.5, -dist - 3.5)
 			dummy(-2.5, -dist - 7)
@@ -1031,7 +1032,9 @@ local function run(skillId)
 			or kind == "rune"
 		then ground(front)
 		else nil
-	if kind == "healZone" then
+	-- a trap without a point (Frost Trap) lies at the caster's feet (Types/Movement.trap); its cast event has no `p`
+	local atFeet = kind == "trap" and skill.target ~= "point"
+	if kind == "healZone" or atFeet then
 		aimed = ground(origin)
 	elseif kind == "banner" then
 		aimed = ground(origin + Vector3.new(1.45, 0, -0.6)) -- (beside the Warrior's foot, SkillService)
@@ -1040,11 +1043,9 @@ local function run(skillId)
 	local HANDLE = {}
 	HANDLE.target = function()
 		if skillId == "falconDive" then
-			impact({ t = "p1", d = 4 })
-			M.task.delay(0.5, function()
-				fx({ v = "falconDive", t = "m1", d = 4 })
-				hurt({ target })
-			end)
+			-- one event, on the prey, with the damage (Companion.flyDive)
+			impact({ v = "falconDive", t = "m1", d = 4 })
+			hurt({ target })
 			return
 		end
 		local delay = skill.delay or 0
@@ -1293,9 +1294,26 @@ local function run(skillId)
 		for i, at in spots do
 			impact({ p = at, r = skill.radius or 6, d = d, n = if #spots > 1 then i else nil })
 		end
-		-- an enemy steps in: the first snare springs 1.2 s later (the rest are left to lie)
-		M.task.delay(1.2, function()
-			fx({ v = "trapTrigger", p = spots[1], r = skill.radius or 6 })
+		-- the dummy walks in from beyond: the farthest snare springs under it 1.2 s later (the rest are left to lie)
+		local spot = spots[1]
+		for _, at in spots do
+			if at.Z < spot.Z - 0.01 then
+				spot = at
+			end
+		end
+		local r, springs = skill.radius or 6, 1.2
+		local inside = math.max(1.5, r - 2)
+		local from, started = target.base.Position, M.now
+		M.task.spawn(function()
+			while M.now - started < springs do
+				local u = (M.now - started) / springs
+				local at = from:Lerp(Vector3.new(spot.X, ROOT_Y, spot.Z - inside), u)
+				target.base = CFrame.lookAt(at, at + Vector3.new(0, 0, 10))
+				M.task.wait()
+			end
+		end)
+		M.task.delay(springs, function()
+			fx({ v = "trapTrigger", p = spot, r = r })
 			hurt({ target })
 		end)
 	end
@@ -1384,7 +1402,7 @@ local function run(skillId)
 		fx({
 			v = "cast",
 			t = tid,
-			p = aimed,
+			p = if atFeet then nil else aimed,
 			d = if kind == "beam" then Skills.beamTicks(skill) * interval else nil,
 			w = skill.hits,
 		})
@@ -1394,6 +1412,10 @@ local function run(skillId)
 		error(`{skillId}: no event list for the type {kind} (dump.luau HANDLE)`, 0)
 	end
 	M.task.delay(PRE, cast)
+	if skillId == "falconDive" then
+		-- the Falconer's own bird is already circling (Dive needs one)
+		fx({ v = "falconCircle", d = 3 })
+	end
 	if opt.extras and entry and entry.extras then
 		local k = 0
 		for v in entry.extras do
@@ -1421,7 +1443,7 @@ local function run(skillId)
 	-- (the film shows the middle of the 70 degree picture, larger)
 	-- the side view: level, far enough for the caster, the target and most of the area
 	local reach = if allyTarget then -allyTarget.base.Position.Z elseif support then 0 else dist
-	local area = math.min(skill.radius or 3, 10)
+	local area = math.min((skill.radius or 3) + (skill.ringRadius or 0) * 1.5, 16)
 	local span = math.max(15, reach + area * (if support or kind == "circleSelf" then 2 else 1) + 7)
 	local mid = -reach / 2
 	if kind == "circleSelf" or kind == "shout" then

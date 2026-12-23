@@ -387,14 +387,16 @@ pieces.venomSnare_dome = function(ctx: Fx.Ctx)
 			rotSpeed = { -40, 40 },
 			emission = 0,
 		})
-		Fx.spray(ctx, CFrame.new(g + UP * 1), "smoke", VENOM, 22, {
+		-- the mist that fills it between the ribs, seen through
+		Fx.spray(ctx, CFrame.new(g + UP * r * 0.24), "smoke", VENOM:Lerp(MURK, 0.1), 30, {
+			area = V(r * 0.9, r * 0.35, r * 0.9),
 			normal = Enum.NormalId.Top,
-			spread = 78,
-			speed = { r * 2, r * 3.6 },
+			spread = 80,
+			speed = { r * 0.4, r * 1.8 },
 			drag = 5,
-			life = { 0.6, 1.05 },
-			sizeSeq = ns(0, 1.6, 0.25, 3.8, 1, 4.8),
-			alphaSeq = ns(0, 0, 0.3, 0.2, 0.55, 0.5, 1, 1),
+			life = { 0.75, 1.1 },
+			sizeSeq = ns(0, r * 0.2, 0.28, r * 0.7, 1, r * 0.8),
+			alphaSeq = ns(0, 0.6, 0.25, 0.4, 0.65, 0.5, 1, 1),
 			rot = { 0, 360 },
 			rotSpeed = { -50, 50 },
 			emission = 0.12,

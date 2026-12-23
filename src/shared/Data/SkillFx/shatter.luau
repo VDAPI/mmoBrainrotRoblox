@@ -22,7 +22,7 @@ local fx: SkillFxTypes.SkillFx = {
 		shatter_bite = spec("core", "impact", { 2, 0, 2, 0 }), -- the white point of the bite, the flash of the wrench
 		shatter_slabs = spec("body", "impact", { 2, 8, 0, 1 }), -- four two-faced slabs: they stand, crack, fly off turning; panes, chips
 		shatter_litter = spec("trail", "impact", { 2, 0, 0, 1 }), -- cold dust, frost, pieces lying on the ground
-		shatter_frozen = spec("body", "impact", { 3, 0, 0, 2 }), -- a real freeze broken: panes to every side, a wave of cold
+		shatter_frozen = spec("body", "impact", { 3, 0, 0, 1 }), -- a real freeze broken: panes to every side, a wave of cold
 	},
 }
 

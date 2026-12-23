@@ -25,8 +25,11 @@ end
 
 local FLY = 0.18 -- seconds the leaves fly
 local CLOSE = 0.17 -- the wreath closes
-local WIDE = 2.6 -- its radius
-local SHOULDERS, WAIST = 4.9, 3 -- its height, closing and then turning
+local WIDE = 2.45 -- its radius
+local CHEST, WAIST = 3.4, 2.4 -- its height, closing and then turning (never at the head: that reads as a halo)
+local SETTLED = 0.9 -- seconds after the cast began by which it hangs at the waist
+local HIT = 0.35
+local DOWN = 0.3 -- the light runs down the body
 local LEAVE = 0.25 -- it comes apart at the end
 
 local GREEN = c.HEAL
@@ -102,7 +105,7 @@ pieces.renew_breath = function(ctx: Fx.Ctx)
 		if not to then
 			return nil
 		end
-		local goal = to + UP * SHOULDERS
+		local goal = to + UP * CHEST
 		if self then
 			local a = math.pi * 1.6 * u
 			return from:Lerp(goal, u)
@@ -168,64 +171,73 @@ pieces.renew_wreath = function(ctx: Fx.Ctx)
 				return nil
 			end
 			local t = now()
-			local k = math.clamp((t - CLOSE - 0.12) / 0.5, 0, 1)
-			local h = SHOULDERS + (WAIST - SHOULDERS) * k * k * (3 - 2 * k)
+			local k = math.clamp((t - CLOSE) / (SETTLED - HIT - FLY + 0.05 - CLOSE), 0, 1)
+			local h = CHEST + (WAIST - CHEST) * k * k * (3 - 2 * k)
 			-- it breathes with the healing, once a second
-			local beat = 1 + 0.07 * math.max(0, math.sin(t * math.pi * 2)) ^ 3
-			local r = wide * (1.25 - 0.25 * math.clamp(t / CLOSE, 0, 1)) * beat
+			local beat = 1 + 0.08 * math.max(0, math.sin(t * math.pi * 2)) ^ 3
+			local r = wide * (1.35 - 0.35 * math.clamp(t / CLOSE, 0, 1)) * beat
 			local a = first + u + t * 0.7
 			return f + V(math.cos(a) * r, h + dy, math.sin(a) * r)
 		end
-		-- two branches from one point, one each way; sprigs of laurel stand along them
+		-- the stem: two halves growing from one point, one each way
 		for _, sign in { -1, 1 } do
-			local function branch(dy: number): (u: number) -> Vector3?
-				return function(u: number): Vector3?
-					return where(sign * u * math.pi * 1.01, dy, WIDE)
-				end
-			end
 			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", GREEN_DEEP, {
 				core = true,
-				width = 0.36,
+				width = 0.3,
 				seconds = live,
 				hold = 1 - LEAVE / live,
 				alpha = 0,
 				emission = 0.15,
 				brightness = 1,
-				path = { fn = branch(-0.6), u0 = 0, u1 = 1, grow = CLOSE },
-			})
-			SgKit.beam(Vector3.zero, Vector3.zero, "laurel", GREEN:Lerp(GREEN_PALE, 0.35), {
-				width = 2.5,
-				wrap = 0.95,
-				seconds = live,
-				hold = 1 - LEAVE / live,
-				alpha = 0,
-				emission = 0.4,
-				brightness = 1.2,
-				path = { fn = branch(0.2), u0 = 0, u1 = 1, grow = CLOSE },
+				path = {
+					fn = function(u: number): Vector3?
+						return where(sign * u * math.pi * 1.01, 0, WIDE)
+					end,
+					u0 = 0,
+					u1 = 1,
+					grow = CLOSE,
+				},
 			})
 		end
-		-- a leaf now and then, all of them when it comes apart
-		Fx.stream(
-			ctx,
-			function(): CFrame?
-				local p = where(SgKit.rng:NextNumber(0, math.pi * 2), 0, WIDE)
-				return if p then CFrame.new(p) else nil
-			end,
-			"leafOne",
-			GREEN,
-			3.5,
-			live - 0.1,
+		-- its leaves lie along the stem, one over the next: each row pours from a point running round and round, every leaf
+		-- drifts on the way it points, opens, and is covered by its neighbour before it goes
+		for row, look in
 			{
-				speed = { 0.3, 1.2 },
-				life = { 0.8, 1.3 },
-				size = { 1, 0.6 },
-				alphaSeq = ns(0, 0.1, 0.6, 0.25, 1, 1),
-				accel = V(0, -3, 0),
-				rot = { 0, 360 },
-				rotSpeed = { -120, 120 },
-				emission = 0.35,
+				{ dy = 0.24, r = WIDE + 0.12, seq = Fx.cs(GREEN_PALE, GREEN, GREEN_DEEP, 0.5), size = 1.5 },
+				{
+					dy = -0.24,
+					r = WIDE - 0.1,
+					seq = Fx.cs(GREEN, GREEN:Lerp(GREEN_DEEP, 0.5), GREEN_DEEP, 0.5),
+					size = 1.35,
+				},
 			}
-		)
+		do
+			local spin = 13 + row * 1.7 -- rad/s of the pouring point
+			Fx.stream(
+				ctx,
+				function(): CFrame?
+					local a = now() * spin + row * 2
+					local p, q =
+						where(a, look.dy, look.r), where(a + 0.1, look.dy + 0.03 * (if row == 1 then 1 else -1), look.r)
+					return if p and q then CFrame.lookAt(p, q) else nil
+				end,
+				"leafOne",
+				GREEN,
+				46,
+				live - 0.35,
+				{
+					normal = Enum.NormalId.Front,
+					spread = 7,
+					speed = { 1.4, 2 },
+					life = { 0.5, 0.7 },
+					sizeSeq = ns(0, 0.6, 0.2, look.size, 0.8, look.size, 1, 0.7),
+					alphaSeq = ns(0, 0.5, 0.15, 0, 0.75, 0, 1, 1),
+					colorSeq = look.seq,
+					parallel = true,
+					emission = 0.3,
+				}
+			)
+		end
 		SgKit.after(live - LEAVE, function()
 			local p = where(0, 0, 0)
 			if p then
@@ -251,36 +263,42 @@ pieces.renew_bloom = function(ctx: Fx.Ctx)
 	if not at then
 		return
 	end
-	-- the first healing shows at the hit
-	Fx.stream(
-		ctx,
-		function(): CFrame?
-			local p = chest()
-			return if p then CFrame.new(p.Position) else nil
-		end,
-		"glow",
-		GREEN,
-		26,
-		0.6,
-		{
-			speed = { 0, 0 },
-			life = { 0.18, 0.26 },
-			size = { 5.4, 6.4 },
-			alpha = { 0.65, 1 },
-			locked = true,
-			emission = 0.45,
-		}
-	)
+	-- the first healing shows at the hit: light runs down the body, shoulders to feet
+	local feet = SgKit.follow(model, "feet")
+	local now = timer(DOWN + 0.05)
+	local function running(): CFrame?
+		local f = feet()
+		return if f then CFrame.new(f.Position + UP * (4.3 - 3.9 * math.clamp(now() / DOWN, 0, 1))) else nil
+	end
+	Fx.stream(ctx, running, "glow", GREEN, 60, DOWN, {
+		colorSeq = Fx.cs(GREEN_PALE, GREEN, GREEN, 0.3),
+		speed = { 0, 0.2 },
+		life = { 0.26, 0.36 },
+		size = { 3.6, 4.4 },
+		alpha = { 0.6, 1 },
+		emission = 0.55,
+		zOffset = 0.8,
+	})
+	Fx.stream(ctx, running, "spark", GOLD, 80, DOWN, {
+		area = V(2.6, 0.4, 2.6),
+		dir = -UP,
+		spread = 4,
+		speed = { 5, 9 },
+		life = { 0.2, 0.35 },
+		size = { 2, 0.6 },
+		parallel = true,
+		emission = 0.7,
+	})
 	SgKit.after(FLY + CLOSE - 0.05, function()
 		local p = chest()
 		local f = SgKit.point(model, "feet")
 		if not p or not f then
 			return
 		end
-		Fx.pop(ctx, p.Position + UP * 1.2, "rays", GREEN_PALE, 8, 0.12, { emission = 0.6 })
+		Fx.pop(ctx, p.Position - UP * 0.6, "rays", GREEN_PALE, 5.5, 0.1, { emission = 0.6 })
 		Fx.light(ctx, p.Position + UP, GREEN_PALE, 17, 1.6, 0.6)
 		SgKit.disc(f, "glow", 5, GREEN, { seconds = 1, from = 0.4, grow = 0.2, fadeIn = 0.02, alpha = 0.35 })
-		Fx.ring(ctx, f + UP * SHOULDERS, "leafOne", GREEN_PALE, 14, 15, {
+		Fx.ring(ctx, f + UP * CHEST, "leafOne", GREEN_PALE, 14, 15, {
 			colorSeq = Fx.cs(GREEN_PALE, GREEN, GREEN_DEEP, 0.4),
 			drag = 3.5,
 			accel = V(0, -5, 0),
@@ -295,8 +313,8 @@ pieces.renew_bloom = function(ctx: Fx.Ctx)
 			area = V(4, 1.5, 4),
 			dir = UP,
 			spread = 6,
-			speed = { 6, 13 },
-			drag = 1,
+			speed = { 5, 10 },
+			drag = 1.6,
 			life = { 0.5, 0.9 },
 			size = { 1.8, 0.3 },
 			parallel = true,

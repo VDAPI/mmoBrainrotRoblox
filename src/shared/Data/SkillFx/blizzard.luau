@@ -22,10 +22,10 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		blizzard_sway = spec("body", "cast", { 6, 0, 0, 0 }), -- a gust left, a wider one right; snow over the target, the wall banking up
 		blizzard_flare = spec("core", "impact", { 1, 0, 1, 0 }), -- cold glints over the circle
-		blizzard_gust = spec("body", "impact", { 4, 6, 0, 0 }), -- the white wall, flakes, splinters, level bands across the circle; at the freezing wave three great fins instead
+		blizzard_gust = spec("body", "impact", { 6, 6, 0, 0 }), -- the front as wide as the circle (blue mass, white crest), driven snow, flakes, splinters, four slanting bands; at the freezing wave three great fins instead
 		blizzard_ground = spec("trail", "impact", { 1, 0, 0, 2 }), -- whitened ground, a bank of snow on the true edge
 		blizzard_still = spec("body", "impact", { 4, 0, 0, 1 }), -- the freezing wave: hanging snow, a frost seal, small ice, the burst
-		blizzard_settle = spec("trail", "impact", { 1, 0, 0, 0 }), -- the last flakes falling straight down
+		blizzard_settle = spec("trail", "impact", { 3, 0, 0, 0 }), -- after the last gust: drifts on the edge, flakes falling straight down
 	},
 }
 

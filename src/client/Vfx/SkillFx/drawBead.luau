@@ -20,7 +20,7 @@ local GILT = Color3.fromHex("#FFE3A0")
 local BURNT = Color3.fromHex("#D9791E")
 local SHUT = 0.34 -- seconds the iris takes to close
 local BREATH = 0.54 -- after the hit he breathes out
-local BEAT = 1.2
+local PUPIL = 1.4 -- studs: the ring round the heart when the iris is shut
 
 -- The prey's heart now; the point aimed at once it is gone (a preview has none).
 local function heart(ctx: Fx.Ctx): () -> Vector3?
@@ -104,8 +104,21 @@ pieces.drawBead_mark = function(ctx: Fx.Ctx)
 		return
 	end
 	local near = at - Fx.look(ctx) * 1.4
-	Fx.pop(ctx, near, "star", c.HOT, 6, 0.12, { rot = { 0, 0 } })
-	Fx.pop(ctx, near, "glow", AMBER, 5, 0.18, { emission = 0.4 })
+	-- one glint: a round point and seven uneven rays round it (an odd number: never a cross)
+	Fx.pop(ctx, near, "glow", c.HOT, 2.4, 0.07, { emission = 1 })
+	Fx.spray(ctx, CFrame.lookAt(near, near + UP, Fx.look(ctx) * -1), "spark", c.HOT, 7, {
+		normal = Enum.NormalId.Front,
+		yawSpread = 180,
+		spread = 7,
+		speed = { 14, 44 },
+		life = { 0.05, 0.06 },
+		size = { 2.4, 1.6 },
+		alpha = { 0, 0.4 },
+		parallel = true,
+		squash = -0.3,
+		exact = true,
+		zOffset = 1,
+	})
 	Fx.light(ctx, near, AMBER, 14, 1.6, 0.4)
 	local tip = SgKit.follow(ctx.caster, "tip")
 	local clock = 0
@@ -145,75 +158,80 @@ end
 
 pieces.drawBead_iris = function(ctx: Fx.Ctx)
 	local goal = heart(ctx)
-	if not goal() then
+	local first = goal()
+	if not first then
 		return
 	end
-	-- (its rim stays off the ground, whatever the prey's height)
-	local first = goal() :: Vector3
-	local size = math.clamp((first.Y - SgKit.ground(first).Y) * 0.95, 3, 7)
+	local wide = math.clamp((first.Y - SgKit.ground(first).Y) * 1.6, 4, 6)
 	local clock = 0
 	local live = BREATH + 0.28
+	local n = if ctx.simple then 3 else 6
+	local blades: { Beam } = {}
+	-- the ring's radius now (the same course as the disc's `from` / `grow`); it lets go with the breath
+	local function reach(): number
+		local u = math.clamp(clock / SHUT, 0, 1)
+		return PUPIL + (wide - PUPIL) * (1 - u) * (1 - u)
+	end
 	SgKit.over(live, function(_u: number, t: number): boolean?
 		clock = t
+		for _, blade in blades do
+			blade.Width0 = reach() * (if ctx.simple then 0.75 else 0.6)
+		end
 		return nil
 	end)
-	-- 1 = wide open, 0 = shut; it opens softly with the breath
-	local function open(): number
-		local u = math.clamp(clock / SHUT, 0, 1)
-		local shut = (1 - u) ^ 2.4
-		local out = math.clamp((clock - BREATH) / 0.28, 0, 1)
-		return shut + 0.55 * out
-	end
 	local function plane(): (Vector3?, Vector3, Vector3)
 		local p = goal()
 		if not p then
 			return nil, Vector3.xAxis, UP
 		end
 		local x = SgKit.viewRight(Fx.look(ctx):Cross(UP))
-		local n = x:Cross(UP)
+		local out = x:Cross(UP)
 		-- (tilted a little toward a camera above)
-		local y = (UP + n * -0.45).Unit
-		if n:Dot(Fx.look(ctx)) > 0 then
-			y = (UP + n * 0.45).Unit
-		end
-		return p - Fx.look(ctx) * 1.3, x, y
+		local y = (UP + out * (if out:Dot(Fx.look(ctx)) > 0 then 0.45 else -0.45)).Unit
+		-- (still wide, it hangs higher, so that its rim clears the ground; shut, it is on the heart)
+		local rim = math.max(0, reach() * 0.93 + 0.3 - (p.Y - SgKit.ground(p).Y))
+		return p - Fx.look(ctx) * 1.3 + UP * rim, x, y
 	end
-	local n = if ctx.simple then 3 else 6
 	for i = 1, n do
-		SgKit.beam(Vector3.zero, UP, "trailSoft", if i % 2 == 0 then AMBER else BURNT, {
+		local holder = SgKit.beam(Vector3.zero, UP, "trailSoft", if i % 2 == 0 then AMBER else BURNT, {
 			core = true,
-			width = 0.12,
-			width1 = size * 0.27,
+			width = wide * 0.6,
+			width1 = 0,
 			seconds = live,
 			hold = 0.7,
 			alpha = 0.08,
 			emission = if i % 2 == 0 then 0.45 else 0.2,
 			brightness = 1.2,
-			segments = 16,
+			segments = 18,
 			path = {
 				fn = function(u: number): Vector3?
 					local p, x, y = plane()
 					if not p then
 						return nil
 					end
-					local k = open()
-					-- a blade: its point on the inner rim, sweeping out to its broad back
-					local a = (i / n) * math.pi * 2 + k * 2.6 + clock * 0.35 + u * 1.15
-					local r = size * ((0.42 + 0.5 * k) + (0.62 + 0.15 * k) * u ^ 1.3)
-					return p + x * math.cos(a) * r + y * math.sin(a) * r
+					local r = reach()
+					local shut = (wide - r) / (wide - PUPIL)
+					-- a blade: its broad root lies inside the ring, its point sweeps round the hole that is left
+					local a = (i / n) * math.pi * 2 - shut * 2.4 - clock * 0.3 + u * u * 1.5
+					local d = r * (0.88 - (0.34 + 0.2 * shut) * math.sin(u * math.pi / 2))
+					return p + x * math.cos(a) * d + y * math.sin(a) * d
 				end,
 				u0 = 0,
 				u1 = 1,
 				grow = 0,
 			},
 		})
+		local blade = if holder then holder:FindFirstChildWhichIsA("Beam") else nil
+		if blade then
+			table.insert(blades, blade)
+		end
 	end
 	SgKit.standDisc(
 		function(): Vector3?
 			return (plane())
 		end,
 		"ring",
-		size,
+		PUPIL,
 		GILT,
 		{
 			normal = function(): Vector3?
@@ -221,11 +239,10 @@ pieces.drawBead_iris = function(ctx: Fx.Ctx)
 				return x:Cross(y)
 			end,
 			seconds = live,
-			from = 1.35,
+			from = wide / PUPIL,
 			grow = SHUT / live,
-			fadeIn = 0.08,
-			alpha = 0.25,
-			hold = 0.65,
+			alpha = 0.1,
+			hold = 0.7,
 			edge = true,
 		}
 	)
@@ -267,33 +284,39 @@ pieces.drawBead_breath = function(ctx: Fx.Ctx)
 			})
 		end
 	end)
-	-- the bead stays on the chest, beating, until the mark is off
+	-- the bead stays on the chest, a small steady point, until the mark is off
 	local target = ctx.target
 	if not target then
 		return
 	end
 	local ends = (tonumber(ctx.data.d) or 14) -- (longer than any rank: the mark's own effect puts it out)
-	local clock = 0
-	SgKit.over(ends, function(_u: number, t: number): boolean?
-		clock = t
-		return nil
+	SgKit.after(BREATH, function()
+		Fx.stream(
+			ctx,
+			function(): CFrame?
+				if EffectStack.decodeSources(target:GetAttribute("EffectSources")).sighted ~= "drawBead" then
+					return nil
+				end
+				local p = goal()
+				return if p then CFrame.new(p - Fx.look(ctx) * 1.3) else nil
+			end,
+			"glow",
+			AMBER,
+			12,
+			ends - BREATH,
+			{
+				colorSeq = Fx.cs(GILT, GILT, AMBER, 0.6),
+				speed = { 0, 0 },
+				life = { 0.3, 0.3 },
+				sizeSeq = ns(0, 1.1, 0.5, 1.5, 1, 1.1),
+				alphaSeq = ns(0, 0.6, 0.3, 0.05, 0.7, 0.05, 1, 0.8),
+				emission = 0.7,
+				locked = true,
+				zOffset = 1,
+				exact = true,
+			}
+		)
 	end)
-	local function beat()
-		if not target.Parent or clock >= ends - 0.1 then
-			return
-		end
-		if EffectStack.decodeSources(target:GetAttribute("EffectSources")).sighted ~= "drawBead" then
-			return
-		end
-		local p = goal()
-		if p then
-			local front = p - Fx.look(ctx) * 1.3
-			Fx.pop(ctx, front, "star", GILT, 2.6, 0.4, { rot = { 0, 0 } })
-			Fx.pop(ctx, front, "glow", AMBER, 2.2, 1.15, { emission = 0.5 })
-		end
-		SgKit.after(BEAT, beat)
-	end
-	SgKit.after(BREATH + 0.4, beat)
 end
 
 return { pieces = pieces }

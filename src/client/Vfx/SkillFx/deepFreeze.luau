@@ -55,6 +55,7 @@ pieces.deepFreeze_inhale = function(ctx: Fx.Ctx)
 	-- the breath in: the cold of the air is drawn to the lips
 	SgKit.after(0.1, function()
 		Fx.gather(ctx, Fx.follow(ctx, "head"), "snowflake", c.ICE_WHITE, 5, 80, math.max(0.05, ctx.seconds - 0.3), {
+			spread = 0,
 			life = { 0.16, 0.22 },
 			size = { 1.5, 0.5 },
 			alpha = { 0.3, 0 },
@@ -243,7 +244,8 @@ pieces.deepFreeze_block = function(ctx: Fx.Ctx)
 					end
 					local camera = workspace.CurrentCamera
 					local to = if camera then camera.CFrame.Position - base - UP * tall else UP
-					lid.Width1 = math.max(0.05, half * 2.8 * math.max(0, to.Unit.Y))
+					-- (as deep as this camera sees it: flat from the side, so nothing stands on the block)
+					lid.Width1 = math.max(0.02, half * 2.8 * math.max(0, to.Unit.Y))
 					return nil
 				end)
 			end

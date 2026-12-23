@@ -11,10 +11,10 @@ local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
-local SWEEP = 0.42 -- seconds a gust takes to cross the circle
+local SWEEP = 0.52 -- seconds a gust takes to cross the circle
 local LIGHT = Color3.fromHex("#C4ECFF")
 local SHADE = Color3.fromHex("#2F78C4")
-local DRIFT = Color3.fromHex("#9FC6E4") -- snow in shadow
+local DRIFT = Color3.fromHex("#8FB8D8") -- snow in shadow
 local SNOW = Color3.fromHex("#E6F5FF")
 
 local function sizes(ctx: Fx.Ctx): (Vector3, number, number, number)
@@ -31,7 +31,9 @@ end
 
 -- Odd waves blow to the left, even ones to the right.
 local function windOf(ctx: Fx.Ctx, wave: number): Vector3
-	return Fx.look(ctx):Cross(UP).Unit * (if wave % 2 == 1 then -1 else 1)
+	local look = Fx.look(ctx)
+	-- slanting away from the caster: the camera behind him sees the whole front, not only its end
+	return (look:Cross(UP).Unit * (if wave % 2 == 1 then -1 else 1) + look * 0.7).Unit
 end
 
 -- Where a gust starts: just outside the upwind edge, looking down the wind.
@@ -183,7 +185,7 @@ local function finsOf(ctx: Fx.Ctx, g: Vector3, r: number)
 end
 
 pieces.blizzard_gust = function(ctx: Fx.Ctx)
-	local g, r, waves = sizes(ctx)
+	local g, r, waves, interval = sizes(ctx)
 	local wave = ctx.wave
 	if wave == stillWave(ctx) then
 		-- no wind: the ice stands up instead
@@ -193,37 +195,81 @@ pieces.blizzard_gust = function(ctx: Fx.Ctx)
 		return
 	end
 	local dir = windOf(ctx, wave)
-	local strong = wave > stillWave(ctx) or wave == waves
-	local speed = r * 2.1 / SWEEP
-	local bulk = if ctx.simple then 1.3 else 1
-	-- a white wall as wide as the circle crosses it
-	Fx.spray(ctx, gustFrame(g, r, dir, 3.4), "smoke", SNOW, if strong then 64 else 52, {
-		area = V(r * 1.75, if strong then 7 else 5.5, 4),
+	local last = wave == waves
+	local strong = wave > stillWave(ctx) or last
+	local k = if last then 1.5 elseif strong then 1.2 else 1 -- how much greater this gust is
+	local speed = r * 1.75 / SWEEP
+	local across = dir:Cross(UP).Unit
+	-- the front as wide as the circle, already over its edge: a blue mass low down...
+	local function front(high: number, ahead: number): CFrame
+		return gustFrame(g + dir * (r * 0.18 + ahead), r, dir, high)
+	end
+	Fx.spray(ctx, front(2.1 * k, 0), "smoke", DRIFT, if strong then 56 else 48, {
+		area = V(r * 1.75, 3 * k, 4),
 		normal = Enum.NormalId.Front,
 		spread = 2,
-		speed = { speed * 0.82, speed * 1.02 },
-		life = { SWEEP * 0.85, SWEEP * 1.1 },
-		sizeSeq = ns(0, r * 0.42 * bulk, 1, r * 0.62 * bulk),
-		alphaSeq = ns(0, 0, 0.75, 0.2, 1, 1),
+		speed = { speed * 0.8, speed },
+		life = { SWEEP * 0.85, SWEEP * 1.15 },
+		sizeSeq = ns(0, r * 0.4 * k, 1, r * 0.55 * k),
+		alphaSeq = ns(0, 0.05, 0.7, 0.2, 1, 1),
 		rot = { 0, 360 },
 		rotSpeed = { -50, 50 },
-		to = DRIFT,
-		emission = 0.12,
+		emission = 0.05,
+		zOffset = -1,
 	})
-	Fx.spray(ctx, gustFrame(g, r, dir, 4), "snowflake", c.ICE_WHITE, if strong then 46 else 36, {
-		area = V(r * 1.8, 8, 7),
+	-- ...and a white crest breaking over it
+	Fx.spray(ctx, front(4.6 * k, 1), "smoke", SNOW, if strong then 52 else 44, {
+		area = V(r * 1.8, 2.2 * k, 3),
 		normal = Enum.NormalId.Front,
-		spread = 4,
-		speed = { speed * 0.75, speed * 1.15 },
-		life = { SWEEP * 0.9, SWEEP * 1.3 },
-		size = { 1.3, 0.9 },
-		alphaSeq = ns(0, 0, 0.8, 0.1, 1, 1),
+		spread = 3,
+		speed = { speed * 0.88, speed * 1.06 },
+		accel = V(0, -8, 0),
+		life = { SWEEP * 0.75, SWEEP * 1.05 },
+		sizeSeq = ns(0, r * 0.26 * k, 0.6, r * 0.38 * k, 1, r * 0.46 * k),
+		alphaSeq = ns(0, 0, 0.65, 0.15, 1, 1),
 		rot = { 0, 360 },
-		rotSpeed = { -400, 400 },
-		emission = 0.55,
+		rotSpeed = { -120, 120 },
+		emission = 0.3,
 	})
+	-- snow driven level with the wind, long streaks
+	Fx.spray(ctx, front(3.6 * k, -r * 0.2), "spark", c.ICE_WHITE, if strong then 32 else 26, {
+		area = V(r * 1.8, 6.5 * k, r * 0.7),
+		normal = Enum.NormalId.Front,
+		spread = 2,
+		speed = { speed * 0.95, speed * 1.35 },
+		life = { SWEEP * 0.8, SWEEP * 1.2 },
+		sizeSeq = ns(0, 2.4, 0.4, 4.6, 1, 2),
+		alphaSeq = ns(0, 0.1, 0.7, 0.2, 1, 1),
+		parallel = true,
+		squash = -0.4,
+		emission = 0.5,
+	})
+	-- flakes over the whole circle: they go on blowing after the front, until the next one
+	local over = CFrame.lookAt(g + UP * 4.5 - dir * r * 0.4, g + UP * 4.5)
+	Fx.stream(
+		ctx,
+		function(): CFrame?
+			return over
+		end,
+		"snowflake",
+		c.ICE_WHITE,
+		85,
+		if last then SWEEP else interval - 0.2,
+		{
+			area = V(r * 1.7, 7 * k, r * 1.3),
+			normal = Enum.NormalId.Front,
+			spread = 4,
+			speed = { speed * 0.4, speed * 0.7 },
+			life = { 0.35, 0.5 },
+			size = { 1.3, 1 },
+			alphaSeq = ns(0, 0.5, 0.1, 0, 0.8, 0.1, 1, 1),
+			rot = { 0, 360 },
+			rotSpeed = { -400, 400 },
+			emission = 0.55,
+		}
+	)
 	-- splinters of ice in it
-	Fx.spray(ctx, gustFrame(g, r, dir, 3), "iceShard", LIGHT, if strong then 16 else 9, {
+	Fx.spray(ctx, front(3 * k, 0), "iceShard", LIGHT, if strong then 16 else 9, {
 		colorSeq = ColorSequence.new(LIGHT, c.ICE),
 		area = V(r * 1.5, 5, 6),
 		normal = Enum.NormalId.Front,
@@ -234,38 +280,35 @@ pieces.blizzard_gust = function(ctx: Fx.Ctx)
 		parallel = true,
 		emission = 0.3,
 	})
-	-- level bands of driven snow, each ending on the circle's edge
-	local across = dir:Cross(UP).Unit
-	local head = 0
-	SgKit.over(SWEEP + 0.12, function(_u: number, t: number): boolean?
-		head = t
-		return nil
-	end)
-	local bands = { { -0.62, 1.6, 1.6 }, { -0.18, 5.2, 2.2 }, { 0.26, 3, 1.9 }, { 0.68, 6.2, 1.5 } }
-	for i, s in bands do
+	-- four bands of wind slanting down through it, sharp at both ends; { across, height, width, seconds later }
+	local bands =
+		{ { -0.62, 3.6, 2.7, 0.02 }, { -0.2, 6.4, 3.1, 0 }, { 0.24, 4.8, 2.8, 0.05 }, { 0.64, 7.2, 2.6, 0.03 } }
+	for i, b in bands do
 		if ctx.simple and i > 2 then
 			continue
 		end
-		local chord = r * math.sqrt(1 - s[1] * s[1])
-		local mid = g + across * s[1] * r + UP * s[2]
-		SgKit.beam(mid - dir * chord, mid, "trailSoft", SNOW, {
-			width = s[3] * 1.1,
-			width1 = s[3] * 2.2,
-			seconds = SWEEP + 0.1,
-			hold = 0.7,
-			alpha = 0.1,
-			ends = 0.3,
-			emission = 0.4,
-			brightness = 1.1,
-			follow = function(): (Vector3?, Vector3?)
-				local front = math.min(-chord + (head + 0.05) / SWEEP * chord * 2.1, chord)
-				local back = math.max(front - chord * 1.2, -chord)
-				if head > SWEEP * 0.9 then
-					back = math.min(chord - 0.2, back + (head - SWEEP * 0.9) * 60)
-				end
-				-- (trailSoft is bright at its start: the front of the band)
-				return mid + dir * front, mid + dir * back
-			end,
+		local chord = r * math.sqrt(1 - b[1] * b[1])
+		local mid = g + across * b[1] * r
+		local top = b[2] * (0.5 + 0.5 * k)
+		local head = 0
+		SgKit.over(SWEEP * 1.5, function(_u: number, t: number): boolean?
+			head = (t + 0.08 - b[4]) / SWEEP
+			return nil
+		end)
+		-- it comes in high, dips, and lifts off the ground again at the far edge; v = 0 its front, 1 its end
+		local function gust(v: number): Vector3?
+			local u = math.clamp(head * 1.1 - 0.6 * v, 0, 1)
+			local h = top * (1 - 0.72 * math.sin(math.min(1, u * 1.25) * math.pi / 2) ^ 2) + 1.6 * u * u
+			return mid + dir * chord * (2 * u - 1) + UP * h + across * math.sin(u * math.pi) * 1.4
+		end
+		SgKit.beam(mid, mid + dir, "trailSoft", c.ICE_WHITE, {
+			width = b[3] * k,
+			width1 = b[3] * k * 1.3,
+			seconds = SWEEP * 1.3,
+			alphaSeq = ns(0, 1, 0.12, 0.1, 0.5, 0.25, 1, 1),
+			emission = 0.45,
+			brightness = 1.15,
+			path = { fn = gust, u0 = 0, u1 = 1, grow = 0 },
 		})
 	end
 	-- the snow heaps up where the wind leaves
@@ -279,7 +322,8 @@ pieces.blizzard_gust = function(ctx: Fx.Ctx)
 			sizeSeq = ns(0, r * 0.18, 1, r * 0.4),
 			alphaSeq = ns(0, 0.2, 0.5, 0.45, 1, 1),
 			rot = { 0, 360 },
-			emission = 0.2,
+			to = DRIFT,
+			emission = 0.15,
 		})
 	end)
 end
@@ -387,6 +431,30 @@ pieces.blizzard_settle = function(ctx: Fx.Ctx)
 		return
 	end
 	local g, r = sizes(ctx)
+	-- the last gust leaves drifts lying on the true edge: blue in their shadow, white on top
+	SgKit.after(SWEEP * 0.75, function()
+		for i, tint in { DRIFT, c.ICE_WHITE } do
+			Fx.spray(ctx, g + UP * (if i == 1 then 0.7 else 1.6), "smoke", tint, if i == 1 then 44 else 34, {
+				area = V(r * 1.88, 0.1, r * 1.88),
+				shape = "disc",
+				surface = true,
+				speed = { 0, 0.15 },
+				life = { 1.8, 2.1 },
+				sizeSeq = ns(
+					0,
+					r * 0.12,
+					0.12,
+					r * (if i == 1 then 0.42 else 0.27),
+					1,
+					r * (if i == 1 then 0.36 else 0.2)
+				),
+				alphaSeq = ns(0, 0.6, 0.1, 0.05, 0.75, 0.15, 1, 1),
+				rot = { 0, 360 },
+				zOffset = if i == 1 then -0.5 else 0.3,
+				emission = if i == 1 then 0.05 else 0.3,
+			})
+		end
+	end)
 	SgKit.after(SWEEP, function()
 		-- silence: the last flakes come straight down
 		Fx.spray(ctx, g + UP * 7, "snowflake", c.ICE_WHITE, 34, {

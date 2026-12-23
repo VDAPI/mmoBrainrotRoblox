@@ -81,8 +81,8 @@ pieces.glacialSpike_forge = function(ctx: Fx.Ctx)
 				return
 			end
 			local tip = (f * CFrame.new(0, 0, BEHIND - (AHEAD + BEHIND) * grown / 4)).Position
-			Fx.pop(ctx, tip, "hitStar", c.ICE_WHITE, 3 + i * 0.8, 0.08)
-			Fx.spray(ctx, tip, "debris", LIGHT, 7, {
+			Fx.pop(ctx, tip, "hitStar", c.ICE_WHITE, 1.2 + i * 0.1, 0.08)
+			Fx.spray(ctx, tip, "debris", LIGHT, 9, {
 				spread = 180,
 				speed = { 6, 15 },
 				accel = V(0, -40, 0),
@@ -106,6 +106,7 @@ pieces.glacialSpike_forge = function(ctx: Fx.Ctx)
 		face(spear, live, neck, front, WIDE * 0.62, 0.04, 1, LIGHT, 0.5)
 		face(spear, live, neck, front, WIDE * 0.62, 0.04, -1, SHADE, 0.3)
 		Fx.gather(ctx, spear, "snowflake", c.ICE_WHITE, 5, 46, math.max(0.05, live - 0.3), {
+			spread = 0,
 			life = { 0.2, 0.3 },
 			size = { 1.6, 0.6 },
 			rot = { 0, 360 },

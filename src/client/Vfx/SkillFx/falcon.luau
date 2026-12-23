@@ -18,9 +18,9 @@ local AIR = c.WIND:Lerp(GOLDEN, 0.25)
 local HONEY = Color3.fromHex("#FFCF78")
 local PUFF = c.DUST:Lerp(GOLDEN, 0.35)
 local SHADE = Color3.fromHex("#141810")
-local BEAT = 0.2 -- seconds of the downstroke
-local LIFT = 0.32 -- when the wings fold and go up
-local GONE = 0.58
+local BEAT = 0.14 -- seconds of the downstroke
+local GONE = 0.2 -- the wings fade as the stroke ends
+local LIFT = 0.18 -- the bird goes up
 
 pieces.falcon_perch = function(ctx: Fx.Ctx)
 	local hand = Fx.follow(ctx, "r")
@@ -118,15 +118,8 @@ pieces.falcon_wings = function(ctx: Fx.Ctx)
 	local side = SgKit.viewRight(Fx.look(ctx):Cross(UP))
 	local ahead = Fx.look(ctx)
 	local clock = 0
-	local sheets: { { beam: Beam, wide: number } } = {}
-	SgKit.over(GONE - 0.02, function(_u: number, t: number): boolean?
+	SgKit.over(GONE, function(_u: number, t: number): boolean?
 		clock = t
-		-- (folding, the pinions close like a fan: no broad root is left standing)
-		local fold = math.clamp((t - LIFT) / 0.1, 0, 1)
-		for _, sheet in sheets do
-			sheet.beam.Width0 = sheet.wide * (1 - 0.88 * fold)
-			sheet.beam.Width1 = 0.12 + 0.5 * fold
-		end
 		return nil
 	end)
 	-- (reach, height at the tip, droop back, width)
@@ -142,7 +135,7 @@ pieces.falcon_wings = function(ctx: Fx.Ctx)
 				V(p[1] * 0.7, 1.4 + p[2] * 1.02, p[3] * 0.7),
 				V(p[1], p[2], p[3]),
 			})
-			local holder = SgKit.beam(
+			SgKit.beam(
 				Vector3.zero,
 				UP,
 				"trailSoft",
@@ -160,18 +153,14 @@ pieces.falcon_wings = function(ctx: Fx.Ctx)
 					path = {
 						fn = function(u: number): Vector3?
 							local q = curve(u)
-							-- they stand high, strike down past the level, fold and shoot up
+							-- they stand high and strike down past the level
 							local beat = math.clamp(clock / BEAT, 0, 1)
 							local tilt = math.rad(40 - 50 * beat * beat * (3 - 2 * beat))
-							local up = math.clamp((clock - LIFT) / (GONE - LIFT), 0, 1)
-							local lift = 1.4 + 1.2 * math.sin(beat * math.pi / 2) + 15 * up * up
+							local lift = 1.4 + 1.2 * math.sin(beat * math.pi / 2)
 							local a = tilt * (q.X / 9)
 							local spread =
 								V(q.X * math.cos(a) - q.Y * math.sin(a) * 0.3, q.Y + q.X * math.sin(a) * 1.25, q.Z)
-							-- folded: one long drop, the tips trailing under it
-							local shut = V(0.5 + 0.09 * i * u, 0.5 - q.X * 0.95, 0)
-							local p1 = spread:Lerp(shut, math.min(1, up * 1.8))
-							return palm + side * s * p1.X + UP * (p1.Y + lift) - ahead * p1.Z
+							return palm + side * s * spread.X + UP * (spread.Y + lift) - ahead * spread.Z
 						end,
 						u0 = 0,
 						u1 = 1,
@@ -179,10 +168,6 @@ pieces.falcon_wings = function(ctx: Fx.Ctx)
 					},
 				}
 			)
-			local beam = if holder then holder:FindFirstChildWhichIsA("Beam") else nil
-			if beam then
-				table.insert(sheets, { beam = beam, wide = p[4] })
-			end
 		end
 	end
 	SgKit.after(BEAT * 0.5, function()

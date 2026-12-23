@@ -174,6 +174,40 @@ pieces.camouflage_prowl = function(ctx: Fx.Ctx)
 			}
 		)
 	end)
+	-- three or four leaves stay caught on his back all the while
+	SgKit.after(0.35, function()
+		local back = SgKit.follow(caster, "chest")
+		Fx.stream(
+			ctx,
+			function(): CFrame?
+				local f = back()
+				local root = SgKit.root(caster)
+				return if f
+						and root
+						and hidden()
+					then root.CFrame.Rotation + f.Position + root.CFrame.LookVector * -0.75
+					else nil
+			end,
+			"leafOne",
+			MOSS,
+			2.6,
+			cap,
+			{
+				area = V(1.7, 1.9, 0.2),
+				speed = { 0, 0 },
+				life = { 1.3, 1.6 },
+				sizeSeq = ns(0, 1.2, 0.15, 1.6, 1, 1.5),
+				alphaSeq = ns(0, 0.2, 0.1, 0, 0.85, 0, 1, 1),
+				colorSeq = ColorSequence.new(FERN:Lerp(SgKit.WHITE, 0.15), RUST),
+				rot = { 0, 360 },
+				rotSpeed = { -15, 15 },
+				emission = 0.1,
+				locked = true,
+				zOffset = 0.5,
+				exact = true,
+			}
+		)
+	end)
 	-- prints: the paw's first step ahead, then one every couple of studs
 	local count = 0
 	local function print(at: Vector3)
@@ -217,7 +251,7 @@ pieces.camouflage_prowl = function(ctx: Fx.Ctx)
 		-- out of hiding: the sure hit waits on the point of the arrow
 		local tip = SgKit.point(caster, "tip")
 		if tip then
-			Fx.pop(ctx, tip, "star", AMBER, 4.5, 0.3, { rot = { 0, 0 } })
+			Fx.pop(ctx, tip, "hitStar", AMBER, 3.5, 0.25)
 		end
 	end)
 end

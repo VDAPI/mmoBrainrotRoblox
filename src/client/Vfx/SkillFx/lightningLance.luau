@@ -4,15 +4,16 @@
 
 local Fx = require(script.Parent.Parent.SkillFxKit)
 local SgKit = require(script.Parent.Parent.SgKit)
+local SkillBolt = require(script.Parent.Parent.SkillBolt)
 
 local c = Fx.colors
 local ns = Fx.ns
 local V = Vector3.new
 local UP = Vector3.yAxis
-local rng = SgKit.rng
 local pieces: { [string]: Fx.Piece } = {}
 
 local HELD = 0.16 -- seconds the lance is there (as long as the pose)
+local DARK = Color3.fromHex("#2A1668") -- the heart of the lance
 
 -- The lance's line at the height of the weapon: from the tip to the true end of the blow.
 local function line(ctx: Fx.Ctx): (Vector3, Vector3, Vector3, number, number)
@@ -79,66 +80,86 @@ end
 
 pieces.lightningLance_flash = function(ctx: Fx.Ctx)
 	local a, b = line(ctx)
-	Fx.pop(ctx, a, "rays", c.STORM_WHITE, 9, 0.08)
-	Fx.pop(ctx, b, "hitStar", c.STORM_WHITE, 9, 0.12)
+	Fx.pop(ctx, a, "rays", c.STORM_WHITE, 7, 0.08)
+	Fx.pop(ctx, b, "hitStar", c.STORM_WHITE, 5, 0.1)
 	Fx.light(ctx, a:Lerp(b, 0.3), c.STORM_VIOLET, 24, 2.4, 0.25)
 	Fx.light(ctx, a:Lerp(b, 0.85), c.STORM_VIOLET, 24, 2.4, 0.35)
 end
 
 pieces.lightningLance_shaft = function(ctx: Fx.Ctx)
 	local a, b, look, long, wide = line(ctx)
-	local function shaft(
-		u0: number,
-		u1: number,
-		w0: number,
-		w1: number,
-		color: Color3,
-		alpha: number,
-		emission: number,
-		seconds: number
-	)
-		SgKit.beam(a:Lerp(b, u0), a:Lerp(b, u1), "trailSoft", color, {
-			core = true,
-			width = w0,
-			width1 = w1,
-			seconds = seconds,
-			hold = 0.6,
-			alpha = alpha,
-			brightness = 1.25,
-			emission = emission,
-		})
-	end
-	-- a violet body as wide as the blow, a white line in it, a long blade at its end
-	shaft(0, 0.74, wide * 0.12, wide * 0.85, c.STORM_DEEP, 0.15, 0.5, HELD)
-	shaft(0.74, 1, wide * 1.7, 0.05, c.STORM_DEEP, 0.1, 0.55, HELD)
-	shaft(0, 0.76, 0.35, 0.75, c.STORM_WHITE, 0, 1, HELD + 0.05)
-	shaft(0.76, 0.98, wide * 0.95, 0.05, c.STORM_WHITE, 0, 0.9, HELD + 0.02)
-	-- crackling round it, twice
-	for k = 0, 1 do
-		SgKit.after(k * 0.08, function()
-			SgKit.beam(a, a:Lerp(b, 0.9), "beamLightning", c.STORM_VIOLET, {
-				width = wide * (1.7 - k * 0.5),
-				seconds = 0.08,
-				hold = 0.8,
-				length = 9,
-				brightness = 1.3,
+	-- one great lance: broad at the weapon, a point at the far end; a dark violet heart between two bright edges
+	local _, eye = SkillBolt.sideOf(a, b)
+	local function shaft(share: number, color: Color3, emission: number, near: number, seconds: number)
+		local neck = 0.07 -- its blunt end sharpens toward the weapon
+		local lift = eye * near
+		for _, s in { { 0, neck, 0.12, 0.93 }, { neck, 1, 0.93, 0.2 } } do
+			SgKit.beam(a:Lerp(b, s[1]) + lift, a:Lerp(b, s[2]) + lift, "trailSoft", color, {
+				core = true,
+				segments = 1, -- (more would interleave the two layers into rungs)
+				width = wide * s[3] * share,
+				width1 = wide * s[4] * share,
+				seconds = seconds,
+				hold = 0.7,
+				alpha = 0.02,
+				brightness = 1.25,
+				emission = emission,
 			})
+		end
+	end
+	shaft(1, c.STORM_WHITE, 0.7, 0, HELD)
+	shaft(0.62, DARK, 0.05, 0.25, HELD)
+	-- lightning wound along it, twice
+	for k = 0, 1 do
+		SgKit.after(k * 0.09, function()
+			local side = SkillBolt.sideOf(a, b) * (if k == 0 then 1 else -1)
+			local lift = eye * 0.5
+			SkillBolt.shard(
+				a:Lerp(b, 0.08) + lift,
+				a:Lerp(b, 0.96) + lift,
+				side,
+				wide * 0.4,
+				0.5,
+				0.12,
+				0.08,
+				SkillBolt.HEART,
+				0.9,
+				0
+			)
 		end)
 	end
-	-- hoops of torn air, one after another
-	for i, u in { 0.26, 0.5, 0.74 } do
-		if ctx.simple and i ~= 2 then
+	-- hoops of torn air, one after another, narrower with the lance
+	for i, h in { { 0.2, 2.9 }, { 0.58, 2 } } do
+		if ctx.simple and i ~= 1 then
 			continue
 		end
 		SgKit.after((i - 1) * 0.025, function()
-			local p = a:Lerp(b, u)
-			SgKit.standDisc(p, "ring", wide * (1 + i * 0.36), c.STORM_VIOLET, {
+			local p = a:Lerp(b, h[1])
+			SgKit.standDisc(p, "ring", h[2] * wide / 3, c.STORM_VIOLET, {
 				normal = look,
-				seconds = 0.3,
-				from = 0.2,
-				grow = 0.6,
+				seconds = 0.26,
+				from = 0.5,
+				grow = 0.3,
 				hold = 0.4,
 				alpha = 0,
+				edge = true,
+			})
+		end)
+	end
+	if not ctx.simple then
+		SgKit.after(0.03, function()
+			local p = a:Lerp(b, 0.2)
+			Fx.spray(ctx, CFrame.lookAt(p, p + look), "spark", c.STORM_WHITE, 16, {
+				area = V(4, 4, 0.3),
+				normal = Enum.NormalId.Front,
+				spread = 70,
+				speed = { 12, 30 },
+				drag = 2,
+				accel = V(0, -20, 0),
+				life = { 0.2, 0.45 },
+				size = { 1.9, 0.4 },
+				parallel = true,
+				squash = -0.6,
 			})
 		end)
 	end
@@ -154,38 +175,31 @@ pieces.lightningLance_shaft = function(ctx: Fx.Ctx)
 		parallel = true,
 		squash = -0.8,
 	})
-	-- when it is gone, its last charge snaps along the line
-	SgKit.after(HELD + 0.07, function()
-		for k = 0, if ctx.simple then 1 else 3 do
-			SgKit.after(k * 0.1, function()
-				local u = rng:NextNumber(0.05, 0.6)
-				local side = look:Cross(UP) * rng:NextNumber(-0.8, 0.8)
-				SgKit.zigzag(a:Lerp(b, u) + side, a:Lerp(b, u + 0.36) - side, c.STORM_VIOLET, {
-					pieces = 3,
-					jag = 1.1,
-					width = 0.5,
-					seconds = 0.08,
-					simple = ctx.simple,
-				})
-			end)
-		end
-	end)
 end
 
 pieces.lightningLance_scar = function(ctx: Fx.Ctx)
 	local a, b, look, long = line(ctx)
 	local g0, g1 = SgKit.ground(a), SgKit.ground(b)
-	-- the ground split under it, smoke and grass thrown to both sides
-	SgKit.beam(g0 + UP * 0.12, g1 + UP * 0.12, "trailSoft", c.STORM_VIOLET, {
-		core = true,
-		width = 0.7,
-		width1 = 0.1,
-		seconds = 0.85,
-		hold = 0.25,
-		alpha = 0.1,
-		emission = 0.7,
-		brightness = 1.2,
-	})
+	-- as the lance goes out the ground is torn under it: a jagged rent with forks, dying to violet; smoke and grass to both sides
+	SgKit.after(HELD * 0.7, function()
+		local side = look:Cross(UP).Unit
+		local from = g0 + UP * 0.3
+		local mid = g0:Lerp(g1, 0.48) + UP * 0.3 + side * 0.8
+		local to = g1 + UP * 0.3
+		SkillBolt.shard(from, mid, side, 1.1, 0.15, 0.7, 1, SkillBolt.EDGE, 0.45, 0, 0.45)
+		SkillBolt.shard(mid, to, side, -1.1, 0.7, 0.08, 1, SkillBolt.EDGE, 0.45, 0, 0.45)
+		if not ctx.simple then
+			SgKit.disc(g0:Lerp(g1, 0.6), "cracks", 4.5, c.STORM_VIOLET, {
+				seconds = 1.3,
+				from = 0.4,
+				grow = 0.08,
+				fadeIn = 0.02,
+				alpha = 0,
+				hold = 0.4,
+				to = SkillBolt.EDGE,
+			})
+		end
+	end)
 	local right = look:Cross(UP).Unit
 	for _, side in { -1, 1 } do
 		local at = g0:Lerp(g1, 0.5) + UP * 0.7
