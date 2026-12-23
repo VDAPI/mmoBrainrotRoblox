@@ -436,29 +436,26 @@ byMap.duskwood_barrow = {
 	masonry = true,
 	tunnelH = 15,
 	rooms = {
-		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 22 }),
-		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 34 }),
-		room({ role = "burial", decor = "barrow", plan = "rect", hx = 48, hz = 46, flat = true, h = 20 }),
-		room({ role = "altar", decor = "barrow", plan = "octagon", ceil = "corbel", dy = 2, h = 40 }),
+		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 26 }),
+		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 44 }),
+		room({ role = "burial", decor = "barrow", plan = "rect", hx = 48, hz = 46, ceil = "corbel", h = 36 }),
+		room({ role = "altar", decor = "barrow", plan = "octagon", ceil = "corbel", dy = 2, h = 52 }),
 		room({ role = "ghoulden", decor = "den" }),
-		room({ role = "flooded", decor = "barrow", plan = "octagon", ceil = "corbel", dy = -5, h = 24 }),
+		room({ role = "flooded", decor = "barrow", plan = "octagon", ceil = "corbel", dy = -5, h = 42 }),
 	},
 	features = {
-		-- the rite circle's mosaic
-		{
-			kind = "ring",
-			x = -86,
-			z = -18,
-			bands = { band(10, 14, "Basalt") },
-			spokes = { n = 6, width = 4, material = "Basalt", from = 0, to = 10 },
-		},
+		-- the rite circle's paving and the old procession way of cobbles (entry, rite circle, burial chamber, altar)
+		{ kind = "ring", x = -86, z = -18, bands = { band(20, 25, "Basalt") } },
+		{ kind = "paint", points = { -214, 0, -185, 0, -112, -13 }, width = 9, material = "Cobblestone" },
+		{ kind = "paint", points = { -61, -18, 27.8, -20, 134, 50 }, width = 9, material = "Cobblestone" },
+		{ kind = "paint", points = { 134, 50, 180, 50 }, width = 14, material = "Cobblestone" },
 		{ kind = "niches", room = 3, spacing = 7, tiers = 3, w = 5, h = 5 },
-		-- the Heart of the Barrow: the apse behind the east wall with the altar's dais and the black pool
-		{ kind = "niche", x = 190, z = 50, r = 18, h = 26, dy = 2, plan = "octagon", ceil = "corbel" },
-		{ kind = "dais", x = 188, z = 50, r = 8, h = 4, dir = 180 },
-		{ kind = "pool", x = 200, z = 50, r = 5, level = 1.2, depth = 1.4 },
+		-- the Heart of the Barrow: the apse behind the east wall, wide open to the hall, all of it a black mirror of
+		-- water with the drowned head of the forgotten king (team model `head`)
+		{ kind = "niche", x = 198, z = 50, r = 26, h = 44, dy = 2, plan = "octagon", ceil = "corbel" },
+		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
-		{ kind = "niche", x = -69, z = 170, r = 18, h = 22, dy = -5, plan = "rect", hx = 16, hz = 14 },
+		{ kind = "niche", x = -69, z = 170, r = 18, h = 38, dy = -5, plan = "rect", hx = 16, hz = 14, ceil = "corbel" },
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
 	},
