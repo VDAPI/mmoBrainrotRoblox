@@ -1,0 +1,43 @@
+{
+ "id": "postac-R07",
+ "tytul": "Garderoba od nowa: runda 7",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Ostatni ze strojów wspólnych i makieta nowego okna garderoby. Nowe światła noszone z aurą dojdą, gdy przejdą krytyka.",
+ "karty": [
+  {
+   "id": "postac.zimowe_swieto",
+   "dzial": "Postacie i stroje",
+   "tytul": "Strój: Zimowe Święto (wszystkie klasy)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v5",
+   "opis": "Zimowy strój świąteczny bez kreskówki. Podpis: świerkowa girlanda ze światełkami, szyszkami i dzwoneczkami, na skos przez jasną pelerynę z futrem. Granatowy kaftan i musztardowy szal.",
+   "zmiana": "Przeszedł 5 wersji (krytyk 4,2). Girlanda sterczała z barku jak krzak, teraz leży na piersi, barku i plecach i opada razem z peleryną.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji: garderoba, dla każdej klasy. Broń na plecach przy girlandzie sprawdzę w Studio.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R06/zimowe_swieto/v5_widoki.png",
+    "/mnt/project-files/zespol/postac/R06/zimowe_swieto/v5_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R06/zimowe_swieto/v5_zblizenie_girlanda.png",
+    "/mnt/project-files/zespol/postac/R06/zimowe_swieto/v5_barwienia.png"
+   ]
+  },
+  {
+   "id": "postac.garderoba_okno",
+   "dzial": "Interfejs: okna",
+   "tytul": "Okno garderoby: nowy układ",
+   "autor": "Projektant UI",
+   "etap": "Makieta",
+   "wersja": "v3",
+   "opis": "Całe okno od nowa: duża postać na podeście, półka z dużymi obrazkami i jeden główny przycisk. Zwierzaki i wierzchowce mają własny podest, a w Efektach są osobno aury, światła, ślady, broń i awans.",
+   "zmiana": "Trzecia wersja (krytyk 4,0, na progu). Zwierzęta stoją całe na podeście, a na małym ekranie okno jest większe i czytelne. Ceny na obrazkach są przykładowe.",
+   "gdzie": "To makieta, jeszcze nie w grze. Po akceptacji: nowe okno garderoby na PC, telefonie i tablecie.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/okno-R03/plansza_pc.png",
+    "/mnt/project-files/zespol/postac/okno-R03/plansza_telefon.png",
+    "/mnt/project-files/zespol/postac/okno-R03/pc_zwierzaki.png",
+    "/mnt/project-files/zespol/postac/okno-R03/pc1280_stroj.png"
+   ]
+  }
+ ]
+}
