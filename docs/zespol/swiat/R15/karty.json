@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R15",
+ "tytul": "Otwarty świat: skorpiony, bazyliszek, ropuchy i czarne niedźwiedzie",
+ "obszar": "swiat",
+ "data": "2026-12-22",
+ "opis": "4 nowe domy potworów. Potwory i postacie na obrazach pokazują tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.gniazda-skorpionow",
+   "dzial": "Świat",
+   "tytul": "Gniazda Skorpionów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Piaszczysta niecka w kręgu pochylonych skał do 63 studów, podziurawionych 95 norami, a w środku olbrzymi zrzucony pancerz skorpiona, pod którego kleszczami przechodzi się jak pod łukiem. 138×133 st.",
+   "gdzie": "Spalone Pustkowia, wydmy (poziom 55–63).",
+   "obrazy": [
+    "gniazda-skorpionow.png"
+   ]
+  },
+  {
+   "id": "swiat.leze-bazyliszka",
+   "dzial": "Świat",
+   "tytul": "Leże Bazyliszka",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Amfiteatr z czarnych bazaltowych kolumn do 65 studów ze skalną paszczą węża świecącą na zielono, dwanaście skamieniałych ofiar, gniazdo z nakrapianymi jajami, wielkie wylinki i spirala kolumn, po której wchodzi się na punkt widokowy. 128×130 st.",
+   "gdzie": "Spalone Pustkowia, Szlak Popiołu (poziom 61–69).",
+   "obrazy": [
+    "leze-bazyliszka.png"
+   ]
+  },
+  {
+   "id": "swiat.ropuszy-mokradel",
+   "dzial": "Świat",
+   "tytul": "Mokradło Ropuch",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Bajkowe, jasnozielone mokradło z ogromnym pustym pniem, w którym mieszka Król Ropuch, z wielkimi liśćmi grzybieni do skakania, krzywą kładką, płaczącymi wierzbami i czerwonymi muchomorami zamiast bramy. 131×124 st.",
+   "gdzie": "Szepczące Łąki, okolice Żabiego Oczka (poziom 4–8).",
+   "obrazy": [
+    "ropuszy-mokradel.png"
+   ]
+  },
+  {
+   "id": "swiat.gawra-czarnych",
+   "dzial": "Świat",
+   "tytul": "Gawra Czarnych Niedźwiedzi",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "W ciemnym, zamglonym parowie leży powalony olbrzym, po którego pniu można chodzić. Pod ścianą korzeni wysoką na 50 studów i pod trzema żywymi olbrzymami kryją się cztery gawry, oświetlone świecącymi grzybami i porzuconą latarnią myśliwego. 138×141 st.",
+   "gdzie": "Mroczny Bór, Niedźwiedzia Kotlina (poziom 21–27).",
+   "obrazy": [
+    "gawra-czarnych.png"
+   ]
+  }
+ ]
+}

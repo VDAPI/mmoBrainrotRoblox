@@ -54,6 +54,9 @@ end
 
 -- Meadows (from the city stable through the east gate and the west canyon): the Rabbit Fields at the canyon's mouth.
 wagon("wagon_meadows", "meadows_post", 3, { kill(8, "meadows_rabbitfields") }, "meadows_rabbitfields")
+-- The Fisher's Haven (from the merchant post along the merchant road and south to Toad Pond): the pond's own grounds, where
+-- the haven's road comes down to the water.
+wagon("wagon_haven", "fisher_haven", 6, { kill(10, "meadows_toadmire") }, "meadows_toadmire")
 -- Duskwood (from the city through Wilczy Wąwóz into the south canyon and west to the Dusk Gate): Bear Hollow on the way
 -- down from the canyon, then the Werewolf Thicket round the settlement.
 wagon(

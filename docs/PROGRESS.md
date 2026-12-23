@@ -58,6 +58,9 @@
 
 ## Niedokończone (kod)
 
+- **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
+  Nieobejrzane w Studio: ruch kości siatki w `ViewportFrame`, jasność, telefon, większe zwierzaki przy graczu i w walce.
+
 - **Straż pól (2026-12-17, noc/straznicy, PLAN §14):** 3 strażnice na krawędzi pól (Kupiecki Trakt z miejscem Kamienia
   Mapy, droga do Wilczego Wąwozu, Wilczy Trakt), 9 strażników (posterunki + patrole chodzone po stronie klienta),
   alarm i odsyłanie potworów z pasa pól. Niesprawdzone w Studio. Brak: model wieży `world_field_tower_01` (stoi wieża

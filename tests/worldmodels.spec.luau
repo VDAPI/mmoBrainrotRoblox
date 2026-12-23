@@ -152,15 +152,15 @@ local function squareOf(mapId: string): (number, number, number)
 end
 
 describe("World models: placements", function()
-	it("are forty-five, each with its generated model, and none with the open world off", function()
+	it("are forty-six, each with its generated model, and none with the open world off", function()
 		-- seven of R03/R04, R05: four outposts' sets (six pieces each) and three landmarks, R06: the three field
 		-- watchtowers (11, 10 and 8 pieces), R08: the five monster camps, R09: three more camps and the fisher's haven,
 		-- the Dragon Temple; Wybrzeże Mgieł: Port Mgieł's outpost and its two files (the harbour, the town); R10: the
 		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags; R11: the cape's lighthouse, the mammoth
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
-		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation
-		expect(#WorldModelsData.placements).toBe(45)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4)
+		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the Fisher's Haven's wagon
+		expect(#WorldModelsData.placements).toBe(46)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 1)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -480,8 +480,8 @@ describe("World models: placements", function()
 		end
 		expect(sails >= 2).toBe(true)
 		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps,
-		-- R09: the fisher's haven, R13: the old quarry, the meadow farm, the merchants' waystation
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3)
+		-- R09: the fisher's haven, R13: the old quarry, the meadow farm, the merchants' waystation, the haven's wagon
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1)
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
 		expect(#WorldModels.clearings("duskwood", true)).toBe(1 + 1 + 6 + 2 + 1 + 1 + 1)
@@ -500,7 +500,7 @@ describe("World models: R05 outposts and landmarks", function()
 		end
 	end
 
-	it("give every outpost with a wagon one set: all six pieces, one wagon, on Data/Outposts' wagon spot", function()
+	it("give every outpost with a wagon one set and one wagon, on Data/Outposts' wagon spot", function()
 		local count = 0
 		for _, outpost in Outposts.list do
 			local entries = byOutpost[outpost.id]
@@ -523,9 +523,12 @@ describe("World models: R05 outposts and landmarks", function()
 				end
 				expect(named).toBe(true)
 			end
-			for _, name in { "brama", "woz", "stajnia", "tablica", "ognisko", "drogowskaz" } do
-				expect(`{outpost.id} {name} {pieces[name]}`).toBe(`{outpost.id} {name} 1`)
+			-- all six pieces; the Fisher's Haven's own model has the stop's roof, board and signpost: only the wagon
+			local want = if outpost.id == "fisher_haven" then 0 else 1
+			for _, name in { "brama", "stajnia", "tablica", "ognisko", "drogowskaz" } do
+				expect(`{outpost.id} {name} {pieces[name] or 0}`).toBe(`{outpost.id} {name} {want}`)
 			end
+			expect(`{outpost.id} woz {pieces.woz}`).toBe(`{outpost.id} woz 1`)
 			-- one wagon: the set's, where the outpost (and WagonService's marker) keeps it
 			local x, z, rot = WorldModels.outpostWagon(outpost.id)
 			expect(math.abs(assert(x, "x missing") - spot.x) < 0.2 and math.abs(assert(z, "z missing") - spot.z) < 0.2).toBe(
@@ -534,7 +537,7 @@ describe("World models: R05 outposts and landmarks", function()
 			local turn = (assert(rot, "rot missing") - spot.rot) % 360
 			expect(math.min(turn, 360 - turn) < 0.2).toBe(true)
 		end
-		expect(count).toBe(5)
+		expect(count).toBe(6)
 	end)
 
 	it("keep the wagoner, the landing, the respawn points, the merchant's stop and every NPC off the pieces", function()
@@ -1203,6 +1206,36 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		expect(clearance(haven, net.x + ox, net.z + oz) >= 2).toBe(true)
 	end)
 
+	it("stop the wagon beside the end of the haven's road, off its floor, the way from it to the bay free", function()
+		local haven = byId.fisher_haven
+		local outpost = assert(Outposts.byId.fisher_haven, "fisher_haven")
+		local ox, oz = squareOf("meadows")
+		local road = Areas.byMap.meadows.roads[#Areas.byMap.meadows.roads]
+		local n = #road.points
+		local ex, ez = road.points[n - 1], road.points[n]
+		for _, p in { outpost.spot, outpost.land, outpost.wagon } :: { any } do
+			expect(math.sqrt((p.x - ex) ^ 2 + (p.z - ez) ^ 2) < 20).toBe(true)
+			-- off the haven's own collision
+			expect(clearance(haven, p.x + ox, p.z + oz) >= 4).toBe(true)
+		end
+		expect(flatDist(road.points, outpost.spot.x, outpost.spot.z) > road.width / 2).toBe(true)
+		-- the player lands on the way the road's test walks into the haven, clear of the wagon's collision
+		for _, entry in active do
+			if entry.placement.outpost == "fisher_haven" then
+				local path =
+					{ { ex + ox, ez + oz }, { outpost.land.x + ox, outpost.land.z + oz }, world(haven, 26, -46) }
+				for i = 1, #path - 1 do
+					for k = 0, 10 do
+						local t = k / 10
+						local x = path[i][1] + (path[i + 1][1] - path[i][1]) * t
+						local z = path[i][2] + (path[i + 1][2] - path[i][2]) * t
+						expect(offCollision(entry, x, z, 3)).toBe(true)
+					end
+				end
+			end
+		end
+	end)
+
 	it("give the jetty its four fishing spots on the deck over the water", function()
 		local haven = byId.fisher_haven
 		local spots = WorldModels.fishingSpots("meadows")
@@ -1252,6 +1285,9 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 			for _, other in active do
 				if other == entry or other.placement.map ~= entry.placement.map then
 					continue
+				end
+				if id == "fisher_haven" and other.placement.outpost == "fisher_haven" then
+					continue -- its own wagon by its road's end (the wagon stop's test above)
 				end
 				local near = math.huge
 				for _, a in mine do

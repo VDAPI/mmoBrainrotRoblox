@@ -562,6 +562,7 @@ export const en: Record<Key, string> = {
   "item.gold": "gold",
   "item.src.personal": "personal roll",
   "item.src.shop": "shop",
+  "item.src.weekly": "not every week",
   "item.src.alchemy": "Alchemy",
   "item.src.quest": "quest reward",
   "item.src.gathering": "gathering",

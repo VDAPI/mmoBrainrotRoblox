@@ -9,6 +9,7 @@ local Fill = require("./Fill")
 local Furniture = require("./Furniture")
 local Palette = require("./Palette")
 local Parts = require("./Parts")
+local Scarecrow = require("../Scarecrow")
 local Structures = require("./Structures")
 local TownGeom = require("../TownGeom")
 
@@ -153,17 +154,9 @@ local function vegetables(c: Ctx)
 	local pts = scatter(c, bp.rng, 9, 3)
 	if #pts > 0 and bp.rng:chance(0.6) then
 		local p = pts[bp.rng:int(1, #pts)]
-		local y = c.gy(p[1], p[2])
-		-- 2026-12-08: Blender scarecrow (Data/Kit), turned by its place (no extra draw)
-		bp:push(p[1], y, p[2], 0, (p[1] * 7 + p[2] * 13) % 360, 0)
-		bp:beginProp("prop:scarecrow", 0, 0, 0, 1, "detail")
-		bp:pop()
-		bp:box(0.3, 5, 0.3, p[1], y + 2.5, p[2], o(Palette.timber[1]))
-		bp:box(3.4, 0.3, 0.3, p[1], y + 3.6, p[2], o(Palette.timber[1]))
-		bp:box(1.4, 2, 0.6, p[1], y + 3.2, p[2], { c = "#6A5A3A", m = "Fabric", lod = "detail" })
-		bp:add("ball", 1, 1, 1, p[1], y + 4.8, p[2], 0, 0, 0, { c = "#C8A85A", m = "Fabric", lod = "detail" })
-		bp:add("cyl", 0.2, 1.8, 1.8, p[1], y + 5.3, p[2], 0, 0, 90, { c = "#4A3A2A", m = "Fabric", lod = "detail" })
-		bp:endKit()
+		-- turned by its place (no extra draw)
+		local turn = (p[1] * 7 + p[2] * 13) % 360
+		Scarecrow.draw(bp, p[1], c.gy(p[1], p[2]), p[2], { yaw = turn, simple = true, mirror = turn > 180 })
 	end
 	fenceAround(c, "wattle", true)
 end

@@ -28,6 +28,7 @@ local Rarities = require(Shared.Data.Rarities)
 local Rng = require(Shared.Logic.Rng)
 local ShopPrice = require(Shared.Logic.ShopPrice)
 local ShopSell = require(Shared.Logic.ShopSell)
+local ShopStock = require(Shared.Logic.ShopStock)
 local Shops = require(Shared.Data.Shops)
 local Tidy = require(Shared.Logic.Tidy)
 local Types = require(Shared.Types)
@@ -104,7 +105,7 @@ local function buy(player: Player, npcId: string, itemId: string, n: number): (b
 		return false, "npc.error.tooFar"
 	end
 	local entry: Shops.Entry? = nil
-	for _, candidate in shop.entries do
+	for _, candidate in ShopStock.at(shop, Clock.now()) do
 		if (candidate.key or candidate.item) == itemId then
 			entry = candidate
 		end

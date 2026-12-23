@@ -84,9 +84,16 @@ nabrzeże portu (wędki z `Data/Rods`), woźniczka Morwen. Expowiska: Zatoka Kra
 *Zastępcze / do zrobienia:* potwory zatoki i wraku to ropuchy i kruki oraz bandyci i goblini zwiadowcy (TODO: kraby
 i przemytnicy); miejsca `crabCove` i `smugglerWreck` mają proste bryły z generatora do podmiany na modele R10;
 latarnia na wschodnim cyplu jest proceduralna (model portu ma też własną latarnię na zachodnim końcu falochronu);
-kupiec zamorski, kupcy kramów i karczmarz bez NPC; brak jaskiń, własnej muzyki (gra muzyka Łąk) i malowanego nieba;
-wybrzeże nie jest jeszcze w wiki (`tools/WikiData/Places`), w kontraktach (`ContractGen.REGION_MAPS`) ani w
-bestiariuszu miejsc; Kamień Mapy i portal z miasta nie prowadzą na wybrzeże (tylko pieszo i wozem).
+karczmarz i pozostałe kramy bez NPC; brak jaskiń i malowanego nieba; wybrzeża nie ma jeszcze w
+kontraktach (`ContractGen.REGION_MAPS`) ani w bestiariuszu miejsc; Kamień Mapy i portal z miasta nie prowadzą na wybrzeże (tylko pieszo i wozem).
+
+**Kupcy w Porcie Mgieł (2026-12-22, gałąź `noc/port-kupcy`):** kupiec zamorski Idris (rynek, kram z tkaninami; 4 z 11
+towarów, zmiana w każdy poniedziałek 00:00 UTC, `Data/Shops overseas` + `Logic/ShopStock`; tylko rzeczy, które stale
+sprzedaje inny NPC, w tej samej cenie), handlarka ryb Dorota (przed targiem rybnym: wędka i mikstury, skup połowu),
+szkutnik Gniewko (przy narożniku warsztatu, tylko rozmowa: statki w naprawie, rejsy wkrótce). Muzyka: „Medieval: Exploration”
+(ta z ekranu postaci) zamiast muzyki Łąk; wiatr na wrzosowiskach, plusk wody przy molach, w zatoce i przy wraku (nagranie
+jeziora; mewy nadal bez dźwięku). Wybrzeże ma mapę i postacie w wiki. *Do decyzji:* prawdziwie unikalne towary (nowe
+przedmioty z ikonami i cenami). Uwaga: przy `rot = 0` x modelu portu jest odbity (x mapy = −x z `WPISY.md`).
 
 **Miejsce na rozwój:** morze (rejsy z Portu Mgieł) i 2 miejsca na brzegach (Zachodnie Bagniska za Borem,
 Wschodnie Stepy za Pustkowiami). Nowa kraina = nowe przejście w istniejącej granicy gór albo nowy rejs, bez
@@ -102,6 +109,17 @@ zabij N potworów na odcinku drogi od poprzedniego posterunku (zwykle 8–15 szt
 licznik w trackerze, nagroda: odblokowany wóz + trochę EXP i złota). Potem wóz wozi między wszystkimi odblokowanymi
 posterunkami za drobne złoto. Pierwszy raz zawsze idziesz pieszo. Okno wozu i jego ikony na mapie robi wątek
 „Ulepsz mapę świata i minimapę”; ten plan daje listę posterunków i zadań.
+
+**Przystań Rybaka ma wóz (2026-12-22, gałąź `noc/przystanek`):** drugi posterunek na mapie Łąk (`Data/Outposts
+fisher_haven`). Wóz z zestawu posterunku (bez bramy i stajni, bo przystań ma własną wiatę, `gateless` w
+`Data/WorldModels`) stoi obok końca drogi z traktu do przystani, woźnica Radko między wozem a drogą. Zadanie
+`wagon_haven`: 10 potworów nad Żabim Oczkiem, poziom 6. Mapa może mieć kilka wozów: podpowiedź jazdy w nawigacji
+bierze najbliższy odblokowany (`Wagon.nearestOn`). Z wiosek Łąk bez wozu zostaje Wieś Młyńska.
+
+**Strachy na wróble (2026-12-22, gałąź `noc/przystanek`):** wszystkie strachy z generatorów (pola, Krucze Pole, ogródki
+miasta, manekin goblinów w jaskini) rysuje jeden plik `Logic/Scarecrow`: pochylona, wypchana postać z opuszczonymi
+rękami, słomianą spódnicą i kapeluszem, nigdy krzyż. Slot `prop:scarecrow` z modelem `common_scarecrow_01` usunięty,
+bo model ma ręce na poprzeczce.
 
 ## 3. Jak wygląda droga w krainie (zasady dla `dyrektor-swiat` i `teren-kompozytor`)
 

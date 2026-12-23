@@ -1,0 +1,61 @@
+{
+ "id": "swiat-R17",
+ "tytul": "Otwarty świat: króliki, zgniły gaj, olbrzymi i kryształy",
+ "obszar": "swiat",
+ "data": "2026-12-22",
+ "opis": "4 nowe domy potworów. Potwory i postacie na obrazach pokazują tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.polana-krolikow",
+   "dzial": "Świat",
+   "tytul": "Polana Królików",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Słoneczna łąka na pierwsze polowanie, z wielkim trawiastym kopcem pełnym nor, ścieżką na szczyt pod kwitnącą wiśnię, wielką norą, do której można wejść, i ogrodem olbrzymich marchwi splądrowanym przez króliki. 135×135 st., z drzewem 70 wysokości.",
+   "gdzie": "Szepczące Łąki, Polana Królików (poziom 1–4), pierwsze expowisko w grze.",
+   "obrazy": [
+    "polana-krolikow.png"
+   ]
+  },
+  {
+   "id": "swiat.zgnily-gaj",
+   "dzial": "Świat",
+   "tytul": "Zgniły Gaj",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Krąg martwych, pustych olbrzymów ze śpiącymi twarzami entów pochyla się nad rozłupanym pniakiem, z którego świecąca żywica spływa do stojącego stawu, a po wielkich hubach można wspiąć się nad nory ghuli. 135×137 st.",
+   "gdzie": "Mroczny Bór, Serce Puszczy (poziom 26–33).",
+   "obrazy": [
+    "zgnily-gaj.png"
+   ]
+  },
+  {
+   "id": "swiat.twierdza-olbrzymow",
+   "dzial": "Świat",
+   "tytul": "Twierdza Lodowych Olbrzymów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Dwór bez dachu z megalitów i całych pni, z czaszką mamuta nad wejściem, paleniskiem wielkości pokoju i kamiennym tronem. Pod stołem olbrzymów przejdziesz na stojąco, a na półkę do rzucania głazów wejdziesz śnieżną rampą obok olbrzymich schodów. 137×143 st.",
+   "gdzie": "Lodowe Szczyty, przełęcz olbrzymów (poziom 78–86).",
+   "obrazy": [
+    "twierdza-olbrzymow.png"
+   ]
+  },
+  {
+   "id": "swiat.krysztaly-jeziora",
+   "dzial": "Świat",
+   "tytul": "Kryształy Zamarzniętego Jeziora",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v1",
+   "opis": "Z tafli jeziora wystrzeliły olbrzymie kryształy (76 studów) ze świecącym bladym sercem, w którym rodzą się lodowe żywiołaki. Pod nim jaskinia na wylot, wokół pętla po spiętrzonych krach z punktem widokowym, a obok uniesiony przez lód kuter z palącą się latarnią. 134×131 st.",
+   "gdzie": "Lodowe Szczyty, Zamarznięte Jezioro (poziom 82–90).",
+   "obrazy": [
+    "krysztaly-jeziora.png"
+   ]
+  }
+ ]
+}

@@ -48,6 +48,23 @@ describe("PreviewOrbit", function()
 		expect(tz).toBeNear(-11, 1e-9)
 	end)
 
+	it("the camera stands as near as a thing fits its share of the frame", function()
+		local fov = math.rad(40)
+		local t = math.tan(fov / 2)
+		-- a tall thing in a wide frame: its height decides; a long one in a tall frame: its length
+		expect(1 / (PreviewOrbit.fit(1, 1, fov, 2, 0.9, 0.6) * t)).toBeNear(0.6, 1e-9)
+		expect(2 / (PreviewOrbit.fit(2, 1, fov, 0.75, 0.9, 0.6) * t * 0.75)).toBeNear(0.9, 1e-9)
+	end)
+
+	it("a preview that turns its model keeps the camera at its start, tilted and zoomed by the hand", function()
+		local s = PreviewOrbit.new(PreviewOrbit.THREE_QUARTER, PreviewOrbit.PITCH)
+		local x, y, z = PreviewOrbit.eye(s, 8)
+		PreviewOrbit.drag(s, 90, 0)
+		local x2, y2, z2 = PreviewOrbit.eye(s, 8, PreviewOrbit.THREE_QUARTER)
+		expect({ x2, y2, z2 }).toEqual({ x, y, z })
+		expect((PreviewOrbit.eye(s, 8)) ~= x).toBe(true)
+	end)
+
 	it("the starting views: a figure from its front and right hand, a mount mostly from its side", function()
 		local figure = PreviewOrbit.new(PreviewOrbit.THREE_QUARTER, 0)
 		local fx, _, fz = PreviewOrbit.eye(figure, 1)

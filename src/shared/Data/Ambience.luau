@@ -580,11 +580,12 @@ for id, mood in FROST_AREAS do
 end
 
 -- Wybrzeże Mgieł (2026-12-22): the surf and the gulls, a misty grey-blue over the cove, the wreck's timbers in the
--- waves (sounds to find: the ids empty but the hull's; in a block: the chunk is at Luau's 200 locals)
+-- waves (the lake's lapping stands in for the surf and the night sea, the gulls are still to find; in a
+-- block: the chunk is at Luau's 200 locals)
 do
-	local SURF = s("sea surf on a sandy beach loop (gentle waves, foam hiss)", 0.45)
+	local SURF = s("sea surf on a sandy beach loop (gentle waves, foam hiss)", 0.45, IDS.LAKE_LAP)
 	local GULLS = s("seagulls calling over the shore loop (sparse, distant)", 0.3)
-	local NIGHT_SEA = s("calm night sea on rocks loop (slow waves, quiet)", 0.35)
+	local NIGHT_SEA = s("calm night sea on rocks loop (slow waves, quiet)", 0.35, IDS.LAKE_LAP)
 	local HULL_CREAK = s("old wrecked hull creaking in the surf loop (timbers, waves)", 0.35, IDS.TIMBERS)
 	areas.coast_crabcove = {
 		fogColor = "#C8D4DA",
@@ -1046,11 +1047,21 @@ local maps: { [string]: Mood } = {
 	dungeon_duskwood = { tint = "#DCD0FF", tintMix = 0.3, sounds = { day = { ROYAL_DRONE }, night = {} } },
 }
 
--- Wybrzeże Mgieł: the cove's surf and gulls over the whole coast, its night sea
-maps.coast = { sounds = { day = areas.coast_crabcove.sounds.day, night = areas.coast_crabcove.sounds.night } }
+-- Wybrzeże Mgieł: the wind over the heath and the gulls; the water's lapping comes from the shore and the port's piers
+-- (points.coast), so the uplands 700 studs inland stay dry
+maps.coast = { sounds = { day = { WIND_HILLS, areas.coast_crabcove.sounds.day[2] }, night = { WIND_HILLS } } }
 
 -- Positional loops (map-relative).
 local points: { [string]: { Point } } = {
+	-- Wybrzeże Mgieł: the sea along the port's piers and the beach either side (the cove and the wreck have it in their
+	-- areas' moods), the ships' timbers at the main pier
+	coast = {
+		{ x = 0, z = 310, radius = 130, y = 2, sound = s("harbour water lapping on piles loop", 0.5, IDS.LAKE_LAP) },
+		{ x = -90, z = 290, radius = 100, y = 2, sound = s("harbour water lapping on piles loop", 0.4, IDS.LAKE_LAP) },
+		{ x = 110, z = 290, radius = 100, y = 2, sound = s("harbour water lapping on piles loop", 0.4, IDS.LAKE_LAP) },
+		{ x = -8, z = 320, radius = 45, y = 4, sound = s("moored ship timbers creaking loop", 0.3, IDS.TIMBERS) },
+		{ x = -251, z = 118, radius = 60, sound = STREAM }, -- the river under the cove road's bridge
+	},
 	meadows = {
 		{ x = 742, z = 268, radius = 160, sound = s("waterfall loop (medium, steady roar)", 0.7, IDS.WATERFALL_MED) },
 		{ x = 600, z = 266, radius = 70, sound = STREAM },

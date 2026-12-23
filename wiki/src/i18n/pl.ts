@@ -560,6 +560,7 @@ export const pl = {
   "item.gold": "złota",
   "item.src.personal": "rzut osobisty",
   "item.src.shop": "sklep",
+  "item.src.weekly": "nie w każdym tygodniu",
   "item.src.alchemy": "Alchemia",
   "item.src.quest": "nagroda za zadanie",
   "item.src.gathering": "zbieractwo",

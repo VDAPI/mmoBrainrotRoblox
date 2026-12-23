@@ -67,7 +67,7 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
       kind: "shop",
       title: npc ? name(npc.name, lang) : src.shop,
       href: npc ? mapHref(lang, mapLinkFor(npc.id)) : null,
-      line: `${t(lang, "item.src.shop")} · ${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}`,
+      line: `${t(lang, "item.src.shop")} · ${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}${shop?.weekly ? ` · ${t(lang, "item.src.weekly")}` : ""}`,
       sort: 3,
     });
   }

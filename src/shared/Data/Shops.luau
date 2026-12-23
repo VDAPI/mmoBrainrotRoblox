@@ -30,6 +30,9 @@ export type ShopDef = {
 	entries: { Entry },
 	class: string?, -- class vendor (S95): the class whose gear this shop sells; nil for every other shop
 	buyMul: number?, -- price = value x buyMul for entries without a fixed price (default Data/ItemValue.buyMul)
+	-- the shop sells only `count` of its entries, drawn anew every Monday 00:00 UTC (Logic/ShopStock; `salt` moves the
+	-- seed away from other seeded rolls)
+	weekly: { count: number, salt: number }?,
 }
 
 -- Tiers of the class vendors (name kept for the wiki key `weaponsmithTiers` and tests/balance.spec `shopTier`):
@@ -123,6 +126,31 @@ local SHOPS: { [string]: ShopDef } = {
 	-- S27: tools sold where they are needed (Wit by Toad Pond, Dobromir at the Old Quarry).
 	fisher = { id = "fisher", entries = { { item = "fishing_rod" }, { item = "potion_hp_1" } } },
 	miner = { id = "miner", entries = { { item = "pickaxe" }, { item = "potion_hp_2" } } },
+	-- Port Mgieł (docs/zespol/swiat/PLAN.md §2, question 5): the overseas trader's hold: 4 of these a week, only goods
+	-- another NPC always sells, each at exactly that NPC's price (tests/coast.spec): nothing to resell. No rods (the Master
+	-- Angler on the pier) and no ore (owner 2026-12-10).
+	overseas = {
+		id = "overseas",
+		weekly = { count = 4, salt = 5227 },
+		entries = {
+			{ item = "stone_return" },
+			{ item = "essence_dust", price = 40 },
+			{ item = "scroll_oblivion", pricePerLevel = 500 },
+			{ item = "scroll_skillreset", pricePerLevel = 400, level = 20, needsPaths = true },
+			{ item = "pickaxe" },
+			{ item = "potion_hp_2" },
+			{ item = "potion_mana_2" },
+			{ item = "potion_energy_2" },
+			{ item = "potion_hp_3" },
+			{ item = "potion_mana_3" },
+			{ item = "potion_energy_3" },
+		},
+	},
+	-- the port's fish market: what an angler runs out of on the pier; she buys the catch like every shop
+	fishmonger = {
+		id = "fishmonger",
+		entries = { { item = "fishing_rod" }, { item = "potion_hp_1" }, { item = "potion_hp_2" } },
+	},
 	trainer = { id = "trainer", entries = trainer() },
 	teacher = {
 		id = "teacher",

@@ -34,6 +34,26 @@ PetWander.TUNING = table.freeze({
 	tries = 6,
 } :: Tuning)
 
+-- D1 (2026-12-22): the room a pet `scale` times its model's size needs more than the model did, so it keeps the same gap
+-- to its owner and its target as before: half of what its box (studs, at its size now) grew by.
+export type Room = {
+	side: number, -- across
+	along: number, -- nose to tail
+	up: number, -- of its height
+}
+
+function PetWander.room(width: number, height: number, length: number, scale: number): Room
+	local grown = (1 - 1 / math.max(scale, 1e-3)) / 2
+	return { side = width * grown, along = length * grown, up = height * grown }
+end
+
+-- The strolls' tuning of a pet with that room: the ring starts farther out by the most it reaches any way.
+function PetWander.tuned(room: Room): Tuning
+	local t = table.clone(PetWander.TUNING) :: Tuning
+	t.ringMin = math.clamp(t.ringMin + math.max(room.side, room.along, 0), 0, t.ringMax - 1)
+	return t
+end
+
 export type Brain = {
 	mode: Mode,
 	tx: number, -- target X (world)

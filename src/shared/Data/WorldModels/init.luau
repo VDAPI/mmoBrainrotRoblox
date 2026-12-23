@@ -349,6 +349,22 @@ local PLACEMENTS: { Placement } = {
 	outpost("outpost_frostpeak", "frostpeak", "frostpeak_camp", -744, 2.97, 266.31), -- road -790,0 -> -480,20
 	outpost("outpost_coast", "coast", "coast_port", 0, 126, 180), -- the trakt above Port Mgieł, the plaza south
 	{
+		-- 2026-12-22: the Fisher's Haven has its own roofed stop, signpost and notice board (fisher_haven below): of the
+		-- set only the wagon, beside the end of the haven's road, turned along it
+		id = "outpost_haven",
+		model = "world_outpost_set_01",
+		map = "meadows",
+		role = "outpost",
+		outpost = "fisher_haven",
+		at = { x = -534.4, z = 367.8 },
+		rot = 330.1,
+		ground = { sink = 0.3 },
+		pads = {},
+		persistent = false,
+		gateless = true,
+		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
+	},
+	{
 		id = "witch_hut",
 		model = "world_witch_hut_01",
 		map = "duskwood",
@@ -701,7 +717,7 @@ local function port(id: string, model: string, extra: { [string]: any }): Types.
 		clear = 120,
 		persistent = false,
 		sites = { "port" },
-		spots = { "captain", "angler" },
+		spots = { "captain", "angler", "overseas", "shipwright", "fishmonger" },
 	}
 	for k, v in extra do
 		p[k] = v
@@ -736,6 +752,8 @@ table.insert(
 			{ x = 50, y = -62, rIn = 22, rOut = 30, h = 3, material = "Ground" },
 			{ x = 80, y = -60, rIn = 20, rOut = 28, h = 3, material = "Ground" },
 			{ x = 0, y = -82, rIn = 10, rOut = 14, h = 3, material = "Ground" },
+			-- the quay street by the shipyard, between two of the circles above (the shipwright stands there)
+			{ x = -64, y = -46, rIn = 7, rOut = 11, h = 3, material = "Ground" },
 		},
 	})
 )

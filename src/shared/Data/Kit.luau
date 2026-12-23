@@ -612,10 +612,10 @@ Kit.slots = {
 	["prop:archeryTarget"] = { fit = "height", size = 4.9, default = { fixed("common_archerytarget_01", 0) } },
 	["prop:hideRack"] = { fit = "height", size = 3.45, default = { fixed("common_hiderack_01", 0) } },
 	["prop:quiver"] = { fit = "height", size = 2.85, default = { fixed("common_quiver_01", 0) } },
-	-- 2026-12-08: the training yards' straw dummies and spear racks, the gardens' scarecrows (TownGen/Gardens)
+	-- 2026-12-08: the training yards' straw dummies and spear racks (TownGen/Gardens). 2026-12-22: no slot for the
+	-- scarecrows: common_scarecrow_01 has its arms along a cross bar; Logic/Scarecrow draws them
 	["prop:dummy"] = { fit = "height", size = 5.95, default = { fixed("common_dummy_01", 0) } },
 	["prop:weaponRack"] = { fit = "height", size = 5.14, default = { fixed("common_weaponrack_01", 0) } },
-	["prop:scarecrow"] = { fit = "height", size = 5.9, default = { fixed("common_scarecrow_01", 0) } },
 	-- 2026-12-08: the farmland's post mill (TownGen/Outside, sails kept from the game), the hunters' antlers
 	-- (TownGen/ClassHalls, scaled with the pair) and the spring maypole (TownGen/Spring)
 	["prop:postMill"] = { fit = "height", size = 19.94, default = { fixed("city_postmill_01", 0) } },
