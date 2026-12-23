@@ -120,10 +120,10 @@ return {
 	spawn = "spawn",
 	-- a hit knocks the trunk back and the head after it, the feet stay
 	flinch = {
-		front = { spitch = -0.32, hpitch = -0.24, syaw = -0.12, pz = 0.03 },
-		back = { spitch = 0.3, hpitch = 0.22, pz = -0.03 },
-		left = { sroll = -0.26, hroll = -0.2, syaw = 0.16, px = 0.03 },
-		right = { sroll = 0.26, hroll = 0.2, syaw = -0.16, px = -0.03 },
+		front = { spitch = -0.42, hpitch = -0.34, syaw = -0.18, pz = 0.05 },
+		back = { spitch = 0.38, hpitch = 0.3, pz = -0.05 },
+		left = { sroll = -0.34, hroll = -0.28, syaw = 0.22, px = 0.05 },
+		right = { sroll = 0.34, hroll = 0.28, syaw = -0.22, px = -0.05 },
 	},
 	boss = {
 		dip = 0, -- (the mocap walk's: the tread above carries its own)
