@@ -8664,3 +8664,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   zestaw `kit_*` zostaje zastępnikiem do wgrania modeli (przepis z R11). Cena 500, 600, 600 (było 650, 900, 1300).
 - Ikony `<id>_b` w tym samym arkuszu `ui_shop_09.png` (nie miał jeszcze id): plik podmieniony, 6 pól, wgrywa się raz.
 - Włosy: Gwiezdny Mag tylko pod rondem (`hood`, `hair = "low"`), dwa pozostałe z gołą głową (`all`).
+
+## 2026-12-23 postac R12: ikony i barwniki trzech strojów
+- `ui_shop_09.png` wrócił do wersji z 3 polami R11, bo tę wgrał właściciel (id 118795682586240). Pola R12 są w `ui_shop_10.png` (bez id);
+  nowe ikony dochodzą do tego arkusza, dopóki nie ma id. Arkusza oddanego do wgrania nie podmienia się w miejscu.
+- Barwi się: Wilcza Skóra koszula i szarfa (szarfa ciemniejsza, inaczej zlewa się z koszulą), Czarnoksiężnik szata i rękawy, Gwiezdny Mag
+  szata, kołnierz i kapelusz. Na dwóch magach plamy tkaniny osłabione (`calm`), bo jasna barwa je wyciągała.
