@@ -18246,3 +18246,11 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Narzędzia `tools/pets/`: `spec_wolf`, `spec_pup`, `spec_nightowl`, plansze i pomiary; `art/zespol/postac/pet_*/WPISY.md`.
 - Ikony: `ui_shop_06.png` (5 komórek, id do wgrania); Szczenię Wilka w 3/4 z przodu (widać oboje uszu i patyk).
 - Paczka: `/mnt/project-files/garderoba/do_importu/R09-zwierzaki/` + `CO-WGRAC-zwierzaki.txt`. Bez Studio.
+
+## 2026-12-23 postac R06: 4 wspólne stroje na ciele B i cennik
+- `tools/postac/roblox_b.py` (OUTFITS), `Data/OutfitsB`, `Data/Cosmetics` (`sheetOutfit` przyjmuje `bodyB`), nazwy pl/en,
+  skrypty `tools/postac/stroje/{mieszczanin,szlachcic,wedrowiec,zimowe_swieto}.py`, `art/zespol/postac/<id>/` (WPISY, pomiary).
+- Trójkąty 11657 / 11558 / 11404 / 9660. Punkty poza klatką: buty Mieszczanina 7 (do 0,22), Szlachcica 3 (0,25), Zimowego
+  Święta 24 (0,06), płaszcz Wędrowca 7 (0,08), reszta najwyżej 3 (0,04).
+- Ikony garderoby 20 strojów B (z planszy okna R03, Zimowe Święto wyrenderowane z v5): arkusz `ui_shop_07.png`.
+- Paczka: `/mnt/project-files/garderoba/do_importu/R06-stroje/` + `CO-WGRAC-R06-stroje.txt`.

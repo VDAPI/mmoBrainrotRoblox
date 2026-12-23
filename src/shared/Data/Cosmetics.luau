@@ -1484,7 +1484,11 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 -- Owner 2026-12-16 (postac R01/R02, accepted at 100): the outfits made on body B (tools/postac/stroje, Data/OutfitsB):
 -- layered clothing with painted textures on the slim body, one per class. Until the body and the outfit are in the
 -- place (Util/BodyB.ready) the class's base kit and these garments stand in.
-classOutfit("outfit_b_straznik_bramy", "Warrior", 1300, "⬢", {
+-- Prices of all body B outfits (owner 2026-12-23: the new polished outfits are rarer and dearer, 1200-1800), by how much
+-- an outfit carries: 1200 the three starting outfits, 1300 Burgher, 1400 the two Guards and the Wanderer, 1500 Astrologer,
+-- Mercenary, Dune Runner, Nobleman, 1600 lit or armed (Dawn Priest, Frost Mage, Night Hunter, Winter Feast), 1700 the
+-- swinging lanterns (Dusk Knight, Lamp Order), 1800 the masks and crowns (Archmage, Oracle, Iron Lord).
+classOutfit("outfit_b_straznik_bramy", "Warrior", 1400, "⬢", {
 	main = "#2F4652",
 	second = "#8A3A2A",
 	trim = "#B08A4A",
@@ -1499,7 +1503,7 @@ classOutfit("outfit_b_straznik_bramy", "Warrior", 1300, "⬢", {
 	wear("fur_collar", "leather"),
 	wear("cape", "second"),
 }, { bodyB = "straznik_bramy" })
-classOutfit("outfit_b_astrolog", "Mage", 1300, "★", {
+classOutfit("outfit_b_astrolog", "Mage", 1500, "★", {
 	main = "#1E2A44",
 	second = "#2F4652",
 	trim = "#D9B45E",
@@ -1511,7 +1515,7 @@ classOutfit("outfit_b_astrolog", "Mage", 1300, "★", {
 	wear("high_collar", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "astrolog" })
-classOutfit("outfit_b_kaplan_switu", "Cleric", 1300, "☀", {
+classOutfit("outfit_b_kaplan_switu", "Cleric", 1600, "☀", {
 	main = "#E2DBCB",
 	second = "#2F4652",
 	trim = "#D9B45E",
@@ -1523,7 +1527,7 @@ classOutfit("outfit_b_kaplan_switu", "Cleric", 1300, "☀", {
 	wear("tabard", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "kaplan_switu" })
-classOutfit("outfit_b_straznik_lasu", "Hunter", 1300, "☘", {
+classOutfit("outfit_b_straznik_lasu", "Hunter", 1400, "☘", {
 	main = "#1E3A3A",
 	second = "#7A5A2E",
 	trim = "#CFC7B6",
@@ -1538,7 +1542,7 @@ classOutfit("outfit_b_straznik_lasu", "Hunter", 1300, "☘", {
 }, { bodyB = "straznik_lasu" })
 -- Postac R03 (owner 2026-12-16, accepted at 100): four more body B outfits, one per class; their lanterns and scarf ends
 -- swing (Data/OutfitsB swing), the lanterns and the frost crystals glow.
-classOutfit("outfit_b_rycerz_zmierzchu", "Warrior", 1300, "⚜", {
+classOutfit("outfit_b_rycerz_zmierzchu", "Warrior", 1700, "⚜", {
 	main = "#1E2A44",
 	second = "#15182E",
 	trim = "#C9A24E",
@@ -1554,7 +1558,7 @@ classOutfit("outfit_b_rycerz_zmierzchu", "Warrior", 1300, "⚜", {
 	wear("belt", "leather"),
 	wear("cape", "second"),
 }, { bodyB = "rycerz_zmierzchu" })
-classOutfit("outfit_b_mag_szronu", "Mage", 1300, "❄", {
+classOutfit("outfit_b_mag_szronu", "Mage", 1600, "❄", {
 	main = "#3E2F52",
 	second = "#6E9CB8",
 	trim = "#C9CED6",
@@ -1566,7 +1570,7 @@ classOutfit("outfit_b_mag_szronu", "Mage", 1300, "❄", {
 	wear("fur_collar", "trim"),
 	wear("sash", "second"),
 }, { bodyB = "mag_szronu" })
-classOutfit("outfit_b_zakon_lampy", "Cleric", 1300, "◉", {
+classOutfit("outfit_b_zakon_lampy", "Cleric", 1700, "◉", {
 	main = "#878369",
 	second = "#1E2A44",
 	trim = "#C9A55A",
@@ -1578,7 +1582,7 @@ classOutfit("outfit_b_zakon_lampy", "Cleric", 1300, "◉", {
 	wear("tabard", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "zakon_lampy" })
-classOutfit("outfit_b_lowca_nocy", "Hunter", 1300, "↗", {
+classOutfit("outfit_b_lowca_nocy", "Hunter", 1600, "↗", {
 	main = "#2A3A5C",
 	second = "#9A7A52",
 	trim = "#C9CED6",
@@ -1591,9 +1595,9 @@ classOutfit("outfit_b_lowca_nocy", "Hunter", 1300, "↗", {
 	wear("boots", "leather"),
 }, { bodyB = "lowca_nocy" })
 -- Postac R04 (owner 2026-12-16, accepted at 100): four more, one per class; the Archmage and the Oracle are their
--- classes' dearest (1500, like the sheet's dearest variants); the turban's tail swings, the turban and the Oracle's cap
+-- classes' dearest; the turban's tail swings, the turban and the Oracle's cap
 -- hide the hair (Data/OutfitsB hood), the Archmage's two embers are Neon only.
-classOutfit("outfit_b_najemnik_polnocy", "Warrior", 1300, "⚒", {
+classOutfit("outfit_b_najemnik_polnocy", "Warrior", 1500, "⚒", {
 	main = "#7A3A2C",
 	second = "#B8B0A2",
 	trim = "#A2442F",
@@ -1607,7 +1611,7 @@ classOutfit("outfit_b_najemnik_polnocy", "Warrior", 1300, "⚒", {
 	wear("belt", "leather"),
 	wear("cape", "main"),
 }, { bodyB = "najemnik_polnocy" })
-classOutfit("outfit_b_popielny_arcymag", "Mage", 1500, "♨", {
+classOutfit("outfit_b_popielny_arcymag", "Mage", 1800, "♨", {
 	main = "#413833",
 	second = "#4E2522",
 	trim = "#FFB35C",
@@ -1619,7 +1623,7 @@ classOutfit("outfit_b_popielny_arcymag", "Mage", 1500, "♨", {
 	wear("high_collar", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "popielny_arcymag" })
-classOutfit("outfit_b_wyrocznia", "Cleric", 1500, "◎", {
+classOutfit("outfit_b_wyrocznia", "Cleric", 1800, "◎", {
 	main = "#21585B",
 	second = "#653D55",
 	trim = "#DDBF72",
@@ -1631,7 +1635,7 @@ classOutfit("outfit_b_wyrocznia", "Cleric", 1500, "◎", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "wyrocznia" })
-classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1300, "♣", {
+classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1500, "♣", {
 	main = "#A8783C",
 	second = "#5F5242",
 	trim = "#CFC7B6",
@@ -1643,11 +1647,11 @@ classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1300, "♣", {
 	wear("belt", "second"),
 	wear("boots", "leather"),
 }, { bodyB = "wydmowy_biegacz" })
--- Postac R05 (owner 2026-12-17, accepted at 100): the Iron Lord is the Warrior's dearest (1500, like the Archmage and the
--- Oracle); the Academy Student, the Tracker and the Pilgrim are their classes' starting outfits, priced like the
--- cheapest class outfits for shards (400: Scholar, Tracker, Pilgrim of S132). The helm and the Archmage's mask hide the
+-- Postac R05 (owner 2026-12-17, accepted at 100): the Iron Lord is the Warrior's dearest, like the Archmage and the
+-- Oracle; the Academy Student, the Tracker and the Pilgrim are their classes' starting outfits, the cheapest of body B.
+-- The helm and the Archmage's mask hide the
 -- hair (Data/OutfitsB hood); the Pilgrim's hood tail swings, the Student's scroll bag and the Tracker's quiver are rigid.
-classOutfit("outfit_b_zelazny_lord", "Warrior", 1500, "⚔", {
+classOutfit("outfit_b_zelazny_lord", "Warrior", 1800, "⚔", {
 	main = "#4A4F57",
 	second = "#5E1B26",
 	trim = "#A07C3E",
@@ -1662,7 +1666,7 @@ classOutfit("outfit_b_zelazny_lord", "Warrior", 1500, "⚔", {
 	wear("cape", "second"),
 	wear("helm_crest", "metal"),
 }, { bodyB = "zelazny_lord" })
-classOutfit("outfit_b_uczen_akademii", "Mage", 400, "✏", {
+classOutfit("outfit_b_uczen_akademii", "Mage", 1200, "✏", {
 	main = "#5C2430",
 	second = "#D5C7A4",
 	trim = "#A2442F",
@@ -1674,7 +1678,7 @@ classOutfit("outfit_b_uczen_akademii", "Mage", 400, "✏", {
 	wear("belt_book", "leather"),
 	wear("sash", "trim"),
 }, { bodyB = "uczen_akademii" })
-classOutfit("outfit_b_tropiciel", "Hunter", 400, "↗", {
+classOutfit("outfit_b_tropiciel", "Hunter", 1200, "↗", {
 	main = "#585E3C",
 	second = "#77482A",
 	trim = "#D8CCAC",
@@ -1687,7 +1691,7 @@ classOutfit("outfit_b_tropiciel", "Hunter", 400, "↗", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 }, { bodyB = "tropiciel" })
-classOutfit("outfit_b_pielgrzym", "Cleric", 400, "☀", {
+classOutfit("outfit_b_pielgrzym", "Cleric", 1200, "☀", {
 	main = "#6B5641",
 	second = "#526C85",
 	trim = "#CDBF9F",
@@ -1712,7 +1716,8 @@ local function sheetOutfit(
 	icon: string,
 	colors: ClassLooks.Colors,
 	body: { [string]: string }?,
-	garments: { Garment }
+	garments: { Garment },
+	bodyB: string? -- its body B look (Data/OutfitsB); the kit is then the stand-in until the models are in the place
 )
 	add(id, "outfit", price, icon, colors.main, {
 		color2 = colors.second,
@@ -1724,6 +1729,7 @@ local function sheetOutfit(
 			shirt = 0,
 			pants = 0,
 			kit = kit,
+			bodyB = bodyB,
 		} :: ClassLooks.OutfitSpec,
 	})
 end
@@ -1776,6 +1782,41 @@ local NIGHTLORD_GEAR = {
 	wear("amulet", "trim"),
 }
 local WANDERER_GEAR = { wear("robe_skirt", "main"), wear("sash", "second") }
+
+-- Postac R06 (owner 2026-12-23, all accepted at 100): body B outfits every class may wear, no class marks. The kits are
+-- the stand-ins until the models are in the place. The beret and the hat hide the hair (Data/OutfitsB hood).
+sheetOutfit("outfit_b_mieszczanin", "kit_lc_tailcoat", 1300, "✂", {
+	main = "#2F5A6B",
+	second = "#A2442F",
+	trim = "#D8CCAC",
+	leather = "#4A3022",
+	metal = "#B08A4A",
+	gilt = "#B08A4A",
+}, nil, TAILCOAT_GEAR, "mieszczanin")
+sheetOutfit("outfit_b_szlachcic", "kit_lc_tailcoat", 1500, "❖", {
+	main = "#285A48",
+	second = "#DDBE82",
+	trim = "#E8E2D2",
+	leather = "#4A3022",
+	metal = "#8A7A5A",
+	gilt = "#C0924A",
+}, nil, TAILCOAT_GEAR, "szlachcic")
+sheetOutfit("outfit_b_wedrowiec", "kit_lc_wanderer", 1400, "☀", {
+	main = "#475B5C",
+	second = "#A8824A",
+	trim = "#D5C7A4",
+	leather = "#584A41",
+	metal = "#B08A4A",
+}, ROBE_BODY, WANDERER_GEAR, "wedrowiec")
+sheetOutfit("outfit_b_zimowe_swieto", "kit_lc_winter", 1600, "❄", {
+	main = "#2F4F6B",
+	second = "#B9AA8C",
+	trim = "#B87A34",
+	leather = "#5A4030",
+	metal = "#B08A4A",
+	gilt = "#B08A4A",
+	fur = "#5A4434",
+}, ROBE_BODY, WINTER_GEAR, "zimowe_swieto")
 
 -- plate (kit_lc_plate)
 sheetOutfit("outfit_lc_plate_azure", "kit_lc_plate", 1200, "⬢", {

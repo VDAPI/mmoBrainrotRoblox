@@ -8368,3 +8368,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (ile razy są dłuższe od małego zwierzaka: 1,8 i 1,25; atrybut `PetRoom`).
 - 2026-12-23 postac R09: ikony tych zwierzaków mają własny arkusz `ui_shop_06.png`, choć `ui_shop_05` ma wolne komórki:
   zmiana arkusza czyści jego id, a wgrane ikony z 05 zniknęłyby do czasu wgrania.
+- 2026-12-23 postac R06 (integracja): Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto jako `outfit_b_*` wspólne dla klas
+  (`sheetOutfit` z `bodyB`); zastępnik do importu: `kit_lc_tailcoat` / `_wanderer` / `_winter` w kolorach stroju. Zimowe
+  Święto w zwykłej ofercie (sezonowość do decyzji). Stary „Wędrowiec” (`outfit_lc_wanderer_rust`) zostaje, nazwa się powtarza.
+- 2026-12-23 postac, cennik strojów B (właściciel: nowe dopracowane rzadsze i droższe, 1200–1800 Odłamków; stare stroje bez
+  zmian): 1200 Uczeń Akademii, Tropiciel, Pielgrzym; 1300 Mieszczanin; 1400 Strażnik Bramy, Strażnik Lasu, Wędrowiec;
+  1500 Astrolog, Najemnik Północy, Wydmowy Biegacz, Szlachcic; 1600 Kapłan Świtu, Mag Szronu, Łowca Nocy, Zimowe Święto;
+  1700 Rycerz Zmierzchu, Zakon Lampy; 1800 Popielny Arcymag, Wyrocznia, Żelazny Lord. `Data/Cosmetics` to wygląd, nie
+  balans (`balance_reasons` NOT_BALANCE), więc bez wpisu powodu.
+- 2026-12-23 postac R06: beret i kapelusz sztywne na głowie z `hood`; girlanda w warstwie płaszcza + 3 Neony bez światła;
+  bufy i koronkowy kołnierz Szlachcica bez `cage_skip` (0 i 3 punkty poza klatką, warstwy nad nimi mieszczą się w klatkach).
