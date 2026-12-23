@@ -136,7 +136,7 @@ local function stepLava(boss: any, now: number)
 				cooldown = TICK,
 				element = "fire",
 				damageKind = "magic",
-			}, CFrame.new(position - Vector3.new(0, 3, 0)))
+			}, player, CFrame.new(position - Vector3.new(0, 3, 0)))
 		end
 	end
 end
