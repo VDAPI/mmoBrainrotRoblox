@@ -1,7 +1,7 @@
 --!strict
 -- Hammer of Heaven v1a (animacje.hammerOfHeaven, R01): "the smith of the sky". 0.13: low, both fists on the shaft, the weight before the
 -- knees. 0.19: the legs drive, the mace comes up late. 0.31: the top of the leap (1.7 studs), a body bent like a drawn bow, the mace up behind the head.
--- It hangs until 0.36 like the hammer of light over the circle and falls with it (SgCleric.sgcHammer: its last 0.18 s, faster and faster).
+-- It hangs until 0.36 like the hammer of light over the circle and falls with it (Vfx/SkillFx/hammerOfHeaven: its last 0.18 s, faster and faster).
 -- 0.50 (hit, land): a wide straddle, both fists drive the mace into the ground ahead, a little to the left, where the player's camera sees it.
 -- 0.54 the weight goes on through the knees, 0.61 the ground throws the mace back, 0.68 it drops again, then the feet step home.
 -- For maces and flails only (pool "hammer"). Arms by kowal.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.

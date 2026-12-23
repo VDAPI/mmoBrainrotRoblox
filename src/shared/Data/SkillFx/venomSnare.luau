@@ -12,7 +12,6 @@ local fx: SkillFxTypes.SkillFx = {
 		sound = "",
 		impact = { "venomSnare_lie" },
 		trigger = { "venomSnare_swell", "venomSnare_dome", "venomSnare_spores", "venomSnare_mist" },
-		flash = 1.4,
 		size = 0.5,
 		castFx = { "venomSnare_skim" },
 		sg = true,

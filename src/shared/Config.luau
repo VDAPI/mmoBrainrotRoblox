@@ -1019,19 +1019,14 @@ local Config = {
 		decalFade = 0.35,
 		spinStep = 0.6,
 		-- S114 (DESIGN-16 §2.8): what one cast's impact may hold at once at its peak (holders and lights of
-		-- Vfx/Library, tests/SkillLooks.PIECE_COST); a skill over it loses trail pieces first, never its core. The
+		-- Vfx/Library, Data/SkillFx pieces' cost); a skill over it loses trail pieces first, never its core. The
 		-- skill juice on top has a budget of its own (juice.perCast below)
 		-- owner 2026-12-08 ("mało particlow"): the limits above and perCast raised for the skill signatures (sg pieces,
 		-- Vfx/SgKit: textured particles instead of neon parts)
 		perCast = { emitters = 16, beams = 8, lights = 3, decals = 4 },
-		-- S115 (Hunter and Mage, looks only): Thunderstorm's cloud height over the ground (its bolts start there), the
-		-- lob of a thrown snare, how long an arrow of Arrow Rain stays stuck in the ground and its fall speed (studs/s),
-		-- the cap of a projectile skill's flight (server/Skills/Types/Offense: 90 studs/s up to 0.6 s), the fall of a
-		-- storm meteor after its event (the server's points are random: the rock falls after the damage)
-		cloudHeight = 14,
-		tossArc = 2.5,
-		rainStick = 0.6,
-		rainSpeed = 180,
+		-- S115 (Hunter and Mage, looks only): the cap of a projectile skill's flight (server/Skills/Types/Offense: 90
+		-- studs/s up to 0.6 s), the fall of a storm meteor after its event (the server's points are random: the rock falls
+		-- after the damage)
 		shotMaxTime = 0.6,
 		stormFall = 0.15,
 		-- owner 2026-11-10 (skill juice: Data/SkillJuice, Logic/SkillJuice, Vfx/Juice; looks only): another player's

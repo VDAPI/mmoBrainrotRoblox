@@ -20,7 +20,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 | `src/client/UI/` | | `Theme`, `State` (stan gracza jako Fusion Value), `Text`, `Scale`, `Notify` (jedyne drzwi komunikatów), `NetCall` (wołanie serwera + toast błędu) i drobne stany HUD |
 | `src/client/UI/Components/` | | wspólne klocki okien: `Button`, `Toast`, `InfoTip`, `Details`, `VendorShop`, `FoldRow`, `LookPreview`… |
 | `src/client/UI/Screens/` | | okna i HUD (`Hud/`, `WorldMap/`, `BlacksmithWindow/`, `SkillsWindow/`, `PremiumShop/`…) |
-| `src/client/Vfx/` | | efekty: `Library` (klocki), `Sg*` (podpisy umiejętności klas), `Lm*`/`WkFx` (starsze klocki, dalej używane przez aury statusów), `GroundTelegraph`, `HazardFx` |
+| `src/client/Vfx/` | | efekty: `Library` (klocki), `SkillFx/<id>` (własne efekty każdej umiejętności, dane `Data/SkillFx/<id>`), `SgKit`/`LmKit`/`SkillFxKit` (narzędzia), `SgExtra` (efekty przełomów), `WkFx` (pętle aur, krytyk), `GroundTelegraph`, `HazardFx` |
 | `src/client/Anim/` | | rigi i klipy kości: gracz (`BipedRig`), potwory (`QuadRig`, `FlyerRig`, `RigidRig`), NPC, pety, podglądy |
 
 ### Gdzie szukać systemu (serwer → klient → dane)

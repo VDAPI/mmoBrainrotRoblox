@@ -1,7 +1,7 @@
 --!strict
 -- Skill signatures (owner 2026-12-08: "w umiejętnościach zrobione są na jedno kopyto, wszystko podobne, mało
--- particlow ... nie kwadraty pobugowane"): the building blocks of the `sg` pieces (Vfx/SgWarrior, SgCleric, SgHunter,
--- SgMage, registered through Vfx/LmPieces, described in Data/SgVfxPieces). Everything here is textured particles,
+-- particlow ... nie kwadraty pobugowane"): the building blocks of the skills' own pieces (Vfx/SkillFx/<id>,
+-- registered through Vfx/LmPieces, described in Data/SkillFx/<id>). Everything here is textured particles,
 -- textured beams, trails on invisible carriers and glowing ground images: no visible neon blocks. Emitters use the
 -- ParticleEmitter shapes (a sphere's surface converging on a hand, a flat ring thrown out over the ground, a column),
 -- continuous streams that follow a hand, a weapon's tip or a path, and one-shot sprays. Every holder comes from

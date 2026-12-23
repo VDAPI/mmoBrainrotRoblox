@@ -489,7 +489,8 @@ i koszt (`PIECE_COST`) w `tests/SkillLooks.luau`, inaczej test pada. Jeden rzut 
 | `auraOfEndurance` | ramiona powoli w górę | 0,4 | błysk / fala, aura / iskierki | — |
 | `hammerOfHeaven` | długi skok, cios z nieba; młot po `delay` | 0,5 (+0,5 lot) | koło od razu; po `d`: błysk / promień nieba, fala / pęknięcia, pył | bass; zamach whoosh |
 
-**Walka-wk (2026-10-20, „wow” Wojownika i Kapłana).** Nowe składniki `wk*` w `client/Vfx/WkFx.luau` (tylko z
+**Walka-wk (2026-10-20, „wow” Wojownika i Kapłana).** (Od 2026-12-23 umiejętności mają własne pliki `SkillFx/<id>`;
+w `WkFx` zostały pętle aur, krytyk, odłamki i `holyTap`, reszta niżej to historia.) Nowe składniki `wk*` w `client/Vfx/WkFx.luau` (tylko z
 `Vfx/Library.kit`: pula, limity urządzenia, zegar efektów, niska jakość), wołane z `VfxController.piece` przez
 `WkFx.pieces[name](ctx)`. Wojownik: `wkSlam` (kolce skał wyrastające na pierścieniu, odłamki lecące po łukach z jednym
 odbiciem, pierścień i pył), `wkFissureStar` / `wkFissure` (świecące pęknięcia), `wkChargeTrail` (pył, ślady stóp, linie
@@ -685,6 +686,10 @@ wierzchowcu. Podnosi stopę, pod którą ziemia jest wyżej niż podłoga postac
 (bez zmian `HipHeight` i fizyki).
 
 ## 15. Łowca i Mag: własne składniki `lm*` (W30)
+
+Od 2026-12-23 każda umiejętność ma własne pliki (`Data/SkillFx/<id>`, `client/Vfx/SkillFx/<id>`); `LmVfxPieces`,
+`LmHunterMage` i składniki `lm*` usunięto. Zostały `LmKit`, `LmTypes`, rejestr `LmPieces` i znaczenie faz; reszta to
+historia.
 
 Każda aktywna umiejętność Łowcy i Maga ma co najmniej jeden własny składnik (test `tests/lmvfx.spec.luau`). Opis
 składników (warstwa, faza, koszt w limitach `Config.Vfx.perCast`): `src/shared/Data/LmVfxPieces.luau`; kod:
