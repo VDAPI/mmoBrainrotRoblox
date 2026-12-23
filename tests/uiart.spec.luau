@@ -9,6 +9,7 @@ local Families = require("../src/shared/Data/Families")
 local Npcs = require("../src/shared/Data/Npcs")
 local PathData = require("../src/shared/Data/Paths")
 local Registry = require("../src/shared/Data/UiArt")
+local LookTiles = require("../src/shared/Data/LookTiles")
 local Sheets = require("../src/shared/Data/UiArtSheets")
 local T = require("./Test")
 local UiArt = require("../src/shared/Logic/UiArt")
@@ -139,6 +140,9 @@ T.describe("UiArt registry (S119)", function()
 			if w ~= single.w or h ~= single.h then
 				error(`{key}: {pathOf(single.file)} is {w}x{h}, registry {single.w}x{single.h}`)
 			end
+		end
+		for _, file in LookTiles.SHEETS do
+			files[file] = true
 		end
 		for file, id in Sheets do
 			T.expect(files[file]).toBe(true)
