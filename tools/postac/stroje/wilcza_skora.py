@@ -14,7 +14,9 @@ Fur: strands painted along the lie of the hair (fur_paint) and tufts cut from th
 hide where it grows and takes the hide's own normals, so it breaks the outline without reading as a stuck-on petal.
 
 Versions: v1a the hide straight over both shoulders, moss sash; v1b the hide on a slant over the left shoulder only,
-rust sash; v2.. (default) see WPISY.md.
+rust sash; v2 the straight hide with
+v1b's bent stripe; v3 (default) a deeper wolf's head with a stop and cheek locks, a shorter tail and hind legs that keep
+off the legs, a darker boot fur (v2 as it was: git 55a3b3fc8).
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/wilcza_skora.py --templates DIR --out DIR [--variant V]
      [--no-render] [--quick] [--only sheet,close,...] [--old PNG --other GLB]
@@ -45,7 +47,7 @@ import zimowe_swieto as ZS  # noqa: E402
 from uczen_akademii import G, K, P, Piece, X, Y, Z, ss, interp, lerp  # noqa: E402
 
 ATLAS = K.ATLAS
-LAST = "v2"
+LAST = "v3"
 VARIANT = LAST
 
 GREY, SADDLE, CREAM, TAN = "#8E8A84", "#4E4A48", "#CDC3B0", "#9A8468"
@@ -53,7 +55,8 @@ WOOL, WOOL_D, WOOL_L = "#8B8882", "#585653", "#B3AFA5"
 VEST, VEST_D, VEST_L = "#54402F", "#30231A", "#7E644C"
 LEATHER, LEATHER_L = "#43301F", "#6B4C34"
 TROUSER = "#434C46"
-MOSS, MOSS_D, MOSS_L = "#66703A", "#3C4425", "#A3A568"
+MOSS, MOSS_D, MOSS_L = "#5F6B3A", "#353B22", "#83836A"
+EAR_IN = "#4E4A48"
 RUST, RUST_D, RUST_L = "#9A4A2A", "#5E2A1A", "#C98A58"
 BONE = "#D6C9A9"
 BRASS = "#A8843C"
@@ -163,6 +166,8 @@ def hide_zone(U_, V_):
     col = mixc(col, cream * 0.92, np.clip((0.075 + 0.03 * n - V_) / 0.07, 0, 1) * 0.6 * np.clip((x - 0.30) / 0.15, 0, 1))
     ruff = np.exp(-((V_ - 0.90 - 0.03 * n) / 0.055) ** 2)
     col = mixc(col, cream * 0.9, ruff * 0.55 * np.clip(x / 0.3, 0.25, 1))
+    if not slant():  # the left shoulder darker round the wolf's head: its pale cheeks stand out on it
+        col = mixc(col, dark * 1.12, np.exp(-((U_ - 0.09) / 0.17) ** 2) * np.clip((V_ - 0.60 + 0.05 * n) / 0.14, 0, 1) * 0.72)
     return col
 
 
@@ -242,60 +247,74 @@ def lay_trim_fur(base=CREAM, dark=GREY, along="v", seed=21, size=(0.09, 0.17)):
     return f
 
 
+FACE = {"v": None}  # V of every ring of the head (nape first), set by wolf_head
+
+
 def lay_face():
-    """The wolf's face from above (V 1 nape .. 0 nose, U across): dark crown and ears' roots, a dark line down the
-    bridge, pale brows and cheeks, closed eyes (a dark lid line with short lashes), black nose, the lip line."""
+    """The wolf's face in ring coordinates k (0 the nape, 4 the brow, 5 the foot of the stop, 8 the nose) and a (0 the
+    bridge, 1 the jaw): dark crown and bridge, pale brows, cheeks and lips, a closed eye (one dark slit in the shadow
+    of its socket), the nose, a soft lip line."""
     def f(cv):
+        vk = FACE["v"]
+        KK = np.interp(cv.V, vk[::-1], np.arange(len(vk))[::-1].astype(float))
+        a = np.abs(cv.U - 0.5) * 2
+
         def zone(U_, V_):
             rng = np.random.default_rng(31)
             n = P.value_noise(*U_.shape, max(5, U_.shape[1] * 0.08), rng)
             g, d_, c, t = (P.hexf(q) for q in (GREY, SADDLE, CREAM, TAN))
-            a = np.abs(U_ - 0.5) * 2
             col = np.broadcast_to(g, U_.shape + (3,)).copy()
-            col = mixc(col, d_, np.clip((0.66 - a + 0.10 * n) / 0.16, 0, 1) * np.clip((V_ - 0.45) / 0.08, 0, 1))
-            col = mixc(col, t, np.exp(-((V_ - 0.45) / 0.10) ** 2) * np.clip(1 - a / 0.4, 0, 1) * 0.6)
-            col = mixc(col, d_, np.clip((0.15 - a + 0.05 * n) / 0.12, 0, 1) * np.clip((0.62 - V_) / 0.1, 0, 1) * 0.65)
-            col = mixc(col, c, np.clip((a - (0.34 + 0.30 * np.clip((V_ - 0.45) / 0.15, 0, 1)) + 0.08 * n) / 0.14, 0, 1) * np.clip((0.90 - V_) / 0.15, 0, 1))
-            col = mixc(col, c, np.exp(-((a - 0.30) / 0.10) ** 2) * np.exp(-((V_ - 0.485) / 0.032) ** 2) * 0.9)
-            col = mixc(col, d_ * 0.92, np.clip((V_ - 0.72 + 0.05 * n) / 0.12, 0, 1))  # the nape runs into the stripe of the hide
+            col = mixc(col, d_ * 0.70, np.clip((0.62 - a + 0.10 * n) / 0.12, 0, 1) * np.clip((4.5 - KK) / 0.5, 0, 1))
+            col = mixc(col, t, np.exp(-((KK - 5.2) / 0.7) ** 2) * np.clip(1 - a / 0.4, 0, 1) * 0.5)
+            col = mixc(col, d_, np.clip((0.26 - a + 0.05 * n) / 0.10, 0, 1) * np.clip((KK - 4.0) / 0.5, 0, 1) * 0.95)
+            edge = np.interp(KK, [2.0, 4.0, 5.0, 8.0], [0.66, 0.62, 0.42, 0.34])
+            col = mixc(col, c * 1.05, np.clip((a - edge + 0.08 * n) / 0.12, 0, 1) * np.clip((KK - 0.7) / 0.6, 0, 1))
+            col = mixc(col, c, np.exp(-((a - 0.34) / 0.11) ** 2) * np.exp(-((KK - 3.85) / 0.30) ** 2) * 0.9)
+            col = mixc(col, d_ * 0.92, np.clip((1.7 - KK + 0.4 * n) / 0.8, 0, 1))  # the nape runs into the stripe of the hide
             return col
         fur_paint(cv, zone, lambda u, v: ((u - 0.5) * 1.6, -1.0), (0.04, 0.09), 5.0, root=0.68, tip=1.12, seed=33, relief=0.6)
         W, H = cv.w, cv.h
 
-        def draw(d):
-            dk = (34, 27, 25, 255)
-            for s in (-1, 1):
-                pts = []
-                for k in range(9):  # the closed lid: an arc sagging towards the cheek, slanted to the nose
-                    q = k / 8
-                    uu = 0.5 + s * (0.15 + 0.20 * q)
-                    vv = 0.405 + 0.050 * q - 0.030 * math.sin(math.pi * q)
-                    pts.append((uu * W, (1 - vv) * H))
-                d.line(pts, fill=dk, width=max(3, int(0.030 * cv.ppu)), joint="curve")
-                for k in (5, 6, 7):
-                    x, y = pts[k]
-                    d.line((x, y, x + s * 0.020 * cv.ppu, y + 0.032 * cv.ppu), fill=dk, width=max(1, int(0.010 * cv.ppu)))
-                lip = [((0.5 + s * q) * W, (1 - v) * H) for q, v in ((0.02, 0.085), (0.22, 0.10), (0.37, 0.18), (0.43, 0.32))]
-                d.line(lip, fill=(52, 40, 36, 255), width=max(2, int(0.018 * cv.ppu)), joint="curve")
-                for k in range(5):  # whisker dots
-                    x, y = (0.5 + s * (0.20 + 0.035 * (k % 3))) * W, (1 - 0.17 - 0.022 * (k // 2)) * H
-                    e = 0.007 * cv.ppu
-                    d.ellipse((x - e, y - e, x + e, y + e), fill=dk)
-        cv.overlay(draw, -0.4)
-        a = np.abs(cv.U - 0.5) * 2
-        nose = np.clip((0.42 - a) / 0.06, 0, 1) * np.clip((0.050 - cv.V) / 0.015, 0, 1)
+        def at(sd, a_, k_):
+            return (0.5 + sd * a_ / 2) * W, (1 - float(np.interp(k_, np.arange(len(vk)), vk))) * H
+
+        def painted(shapes, blur):
+            m = Image.new("L", (W * 3, H * 3), 0)
+            d = ImageDraw.Draw(m)
+            for pts, wd in shapes:
+                for q in range(len(pts) - 1):
+                    for e in range(12):
+                        r = lerp(wd[q], wd[q + 1], e / 12) * cv.ppu * 1.5
+                        x, y = lerp(pts[q][0], pts[q + 1][0], e / 12) * 3, lerp(pts[q][1], pts[q + 1][1], e / 12) * 3
+                        d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+            return np.asarray(m.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(blur * cv.ppu)), np.float32) / 255
+        slit, sock, lip = [], [], []
+        for sd in (-1, 1):
+            arc = [at(sd, 0.32 + 0.32 * q + 0.03 * math.sin(math.pi * q), 5.06 - 0.66 * q + 0.09 * math.sin(math.pi * q)) for q in [k / 8 for k in range(9)]]
+            slit.append((arc, [0.007 + 0.017 * math.sin(math.pi * min(1, 0.12 + k / 9)) for k in range(9)]))
+            sock.append((arc, [0.030 + 0.045 * math.sin(math.pi * k / 8) for k in range(9)]))
+            lip.append(([at(sd, *q) for q in ((0.03, 7.95), (0.42, 7.85), (0.70, 7.3), (0.80, 6.5), (0.84, 5.8))], [0.012, 0.011, 0.010, 0.009, 0.004]))
+        dk = P.hexf("#1F1917")
+        cv.img = mixc(cv.img, P.hexf("#3A3331"), painted(sock, 0.028) * 0.50)
+        m = painted(slit, 0.003)
+        cv.img = mixc(cv.img, dk, m)
+        cv.hgt = np.minimum(cv.hgt, 1 - m * 1.4).astype(np.float32)
+        cv.img = mixc(cv.img, P.hexf("#5A4A42"), painted(lip, 0.007) * 0.80)
+        nose = np.clip((0.46 - a) / 0.06, 0, 1) * np.clip((KK - 7.45) / 0.15, 0, 1)
         cv.img = mixc(cv.img, P.hexf("#231C1B"), nose)
     return f
 
 
 def lay_ear():
-    """An ear: dark fur outside and at the rim, a dusty inside on the face turned out (U 0.25)."""
+    """An ear: pale fur outside with a black tip (it stands out on the dark crown from afar), the dark inside on the face turned out (U 0.25)."""
     def f(cv):
         def zone(U_, V_):
-            col = np.broadcast_to(P.hexf(SADDLE) * 0.66, U_.shape + (3,)).copy()
-            inn = np.clip((0.17 - np.abs(U_ - 0.25)) / 0.05, 0, 1) * np.clip((0.85 - V_) / 0.12, 0, 1)
-            return mixc(col, P.hexf("#B39C88"), inn)
-        fur_paint(cv, zone, lambda u, v: (0.0, -1.0), (0.05, 0.10), 5.0, seed=41, relief=0.6)
+            col = np.broadcast_to(P.hexf("#A79F94"), U_.shape + (3,)).copy()
+            col = mixc(col, P.hexf("#2C2826"), np.clip((V_ - 0.60) / 0.12, 0, 1) * 0.92)
+            inn = np.clip((0.19 - np.abs(U_ - 0.25)) / 0.03, 0, 1) * np.clip((0.88 - V_) / 0.10, 0, 1)
+            col = mixc(col, P.hexf(CREAM) * 0.95, np.exp(-((np.abs(U_ - 0.25) - 0.21) / 0.035) ** 2) * 0.8)
+            return mixc(col, P.hexf(EAR_IN) * 1.08, inn)
+        fur_paint(cv, zone, lambda u, v: (0.0, -1.0), (0.05, 0.10), 5.0, root=0.74, seed=41, relief=0.6)
     return f
 
 
@@ -634,11 +653,70 @@ def pelt_w():
     return f
 
 
-HEM = [(0.0, 0.10), (0.10, 0.02), (0.22, -0.16), (0.34, -0.10), (0.44, 0.13), (0.5, 0.20), (0.56, 0.13), (0.66, -0.10),
-       (0.78, -0.18), (0.90, 0.02), (1.0, 0.10)]  # two lobes (the haunches) and the loins between them
+HEM = [(0.0, 0.16), (0.07, 0.07), (0.15, -0.03), (0.24, 0.0), (0.35, 0.05), (0.44, 0.15), (0.5, 0.20), (0.56, 0.15), (0.65, 0.04),
+       (0.76, 0.0), (0.85, -0.04), (0.93, 0.07), (1.0, 0.16)]  # two lobes (the haunches), set wide, and the loins between them
 
 
-def pelt(body, under, inside_pcs, quiver_p):
+def worn_frames(body, names, pcs, poses=("rest", "walk", "run")):
+    """K.pose_frames of body parts plus garments, deformed like the armature does it."""
+    frames = K.pose_frames(body, names, poses)
+    for bvhs, mats in frames:
+        for p in pcs:
+            vs = [K.deform(q, p.weights(q) if callable(p.weights) else {p.weights: 1.0}, mats) for row in p.rows for q in row]
+            n = len(p.rows[0])
+            fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(p.rows) - 1)
+                  for i in range(n if p.closed else n - 1)]
+            bvhs[p.name] = K.BVHTree.FromPolygons(vs, fs)
+    return frames
+
+
+def edge_clear(rows, wt, body, sleeves):
+    """The hide's edges keep behind the arms when these swing back (either arm: the shift is mirrored)."""
+    R, C = len(rows), len(rows[0])
+    old = [[q.copy() for q in row] for row in rows]
+    fr = worn_frames(body, ("LeftUpperArm", "LeftLowerArm"), [p for p in sleeves if p.name.endswith("Left")])
+    js = [j for j in range(R) if -0.45 < rows[j][0].z < 1.18]
+    part = [rows[j][:7] for j in js]
+    K.push_out_body(part, fr, wt, lambda q: Vector((-0.75, 0.65, 0)), tol=0.004, reach=0.30, step=0.012)
+    mv = np.zeros((R, C, 3))
+    for j, row in zip(js, part):
+        for i, q in enumerate(row):
+            mv[j, i] = (q - old[j][i]) * ss(1.20, 0.92, old[j][i].z)
+    n = np.linalg.norm(mv, axis=2)
+    for _ in range(2):  # the neighbours follow, no kinks
+        for dj, di, k in ((1, 0, 0.6), (-1, 0, 0.6), (0, 1, 0.7), (0, -1, 0.7)):
+            sh = np.roll(mv, (dj, di), (0, 1)) * k
+            sn = np.linalg.norm(sh, axis=2)
+            take = sn > n
+            mv[take], n[take] = sh[take], sn[take]
+    for j in range(R):
+        for i in range(C):
+            m = Vector(mv[j, min(i, C - 1 - i)])
+            rows[j][i] = old[j][i] + (m if i < C / 2 else Vector((-m.x, m.y, 0)))
+    print("  hide edges moved by up to", round(float(n.max()), 3), flush=True)
+
+
+def prune(T_, frames, tol=0.015):
+    """Drops the locks whose tip (or middle) runs into the body, a sleeve or a boot in any pose; T_ a Tufts or its Piece-to-be."""
+    n = len(T_.vs) // 5
+    good = []
+    for k in range(n):
+        vs = T_.vs[k * 5 + 2:k * 5 + 5]
+        ws = [T_.ws[id(q)] for q in vs]
+        if all(K.depth_inside(b, K.deform(q, w, mats)) <= tol for bvhs, mats in frames for b in bvhs.values() for q, w in zip(vs, ws)):
+            good.append(k)
+    vs, fs, uv, nr = [], [], [], []
+    for m, k in enumerate(good):
+        vs += T_.vs[k * 5:k * 5 + 5]
+        uv += T_.uv[k * 5:k * 5 + 5]
+        nr += T_.nr[k * 5:k * 5 + 5]
+        fs += [tuple(i - k * 5 + m * 5 for i in f) for f in T_.fs[k * 2:k * 2 + 2]]
+    print(f"  {T_.name}: {n - len(good)} of {n} locks dropped", flush=True)
+    T_.vs, T_.fs, T_.uv, T_.nr = vs, fs, uv, nr
+    return T_
+
+
+def pelt(body, under, inside_pcs, quiver_p, sleeves):
     C = 27
     zs = [-0.62, -0.46, -0.28, -0.08, 0.14, 0.38, 0.62, 0.86, 1.08, 1.28, 1.46, 1.62, 1.74, 1.835]
     bvh, bare = K.grid_bvh(inside_pcs + [quiver_p]), K.grid_bvh(inside_pcs)
@@ -676,6 +754,7 @@ def pelt(body, under, inside_pcs, quiver_p):
     wt = pelt_w()
     ZS.PUSH_MAX = 0.10
     ZS.clear_under(rows, wt, body, under, margin=0.05, cap=0.35, passes=4)
+    edge_clear(rows, wt, body, sleeves)
     r = random.Random(4)
     for row in rows[:1]:
         for i, q in enumerate(row):
@@ -692,7 +771,7 @@ def pelt(body, under, inside_pcs, quiver_p):
     return p, wt
 
 
-def pelt_tufts(p, seed=8):
+def pelt_tufts(p, frames, seed=8):
     s = Surf(p)
     s.w = p.weights
     r = random.Random(seed)
@@ -740,14 +819,14 @@ def pelt_tufts(p, seed=8):
         L = lerp(0.12, 0.30, r.random() ** 1.4)
         d = (down + Vector((r.uniform(-0.35, 0.35), 0.06, 0))).normalized()
         T_.add(0.10, i, d, L, r.uniform(0.022, 0.040), 0.04, r.uniform(-0.16, 0.16), 0.012, (0.0, 0.05))
-    return T_.piece("L3_Skora", Vector((0, 0.05, 0.7)))
+    return prune(T_, frames).piece("L3_Skora", Vector((0, 0.05, 0.7)))
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # L4 the head, the legs, the knot
 
 
-def strap_leg(name, path, nor, half, thick, wt, seed, style="leg"):
+def strap_leg(name, path, nor, half, thick, wt, seed, style="leg", frames=None):
     """A leg of the hide: a flat, soft tube along path (root first), uneven, with a paw (4 toes, claws) at its end."""
     r = random.Random(seed)
     N = 8
@@ -771,6 +850,8 @@ def strap_leg(name, path, nor, half, thick, wt, seed, style="leg"):
         ax = (path[m - 1 - jj] - path[m - 2 - jj]).normalized()
         T_.add(j, i % N, (ax + s.n(j, i % N) * 0.35 + s.n(j, (i + 2) % N) * r.uniform(-0.3, 0.3)).normalized(), r.uniform(0.09, 0.17), r.uniform(0.022, 0.036),
                0.18, r.uniform(-0.2, 0.2), 0.012)
+    if frames:
+        prune(T_, frames)
     # the paw
     e, t = path[-1], (path[-1] - path[-2]).normalized()
     n = (nor[-1] - t * nor[-1].dot(t)).normalized()
@@ -842,32 +923,46 @@ def bead(c, r, name, layer, w, style="bone"):
                  caps=(c - Z * r * 0.75, c + Z * r * 0.75), share="bead", inside=c)
 
 
-def hind_legs(p):
-    """The hind legs hang from the two lobes of the hem."""
+def hind_legs(p, frames):
+    """The hind legs hang from the two lobes of the hem, out to the sides, their paws at the knees. Below the hem they go
+    with the wearer's leg (thigh, then shin), so the raised heel of a run never strikes through them."""
     s = Surf(p)
     pcs = []
-    for nm, f in (("L", 0.205), ("R", 0.795)):
+    for nm, f in (("L", 0.15), ("R", 0.85)):
         i = f * (s.C - 1)
         sx = 1 if nm == "L" else -1
-        q0, q1 = s.pt(1.7, i), s.pt(0.3, i)
+        q0, q1 = s.pt(1.8, i), s.pt(0.3, i)
         o = Vector((q1.x, q1.y, 0)).normalized()
-        ln = 0.42 if nm == "L" else 0.36
-        path = [q0 - o * 0.075, q1 - o * 0.020]
+        ln = LEG_LN[nm]
+        path = [q0 - o * 0.070, q1 - o * 0.015]
         for k in (0.4, 0.75, 1.0):
-            path.append(q1 + o * (0.015 + 0.02 * k) + Vector((0.05 * sx * k, 0.0, -ln * k)))
+            path.append(q1 + o * (0.015 + 0.03 * k) + Vector((LEG_OUT * sx * k, 0.0, -ln * k)))
         wt = p.weights
-        flat = K.w_fixed(wt(q1))
+        top = wt(q1)
+        side = "Left" if sx > 0 else "Right"
 
-        def w(q, wt=wt, flat=flat, z=q1.z):
-            return wt(q) if q.z > z + 0.02 else flat(q)
-        pcs += strap_leg("hleg_" + nm, path, [o] * 5, [0.20, 0.17, 0.125, 0.095, 0.090], 0.050, w, 11 if sx > 0 else 12)
+        def w(q, wt=wt, top=top, side=side, z1=q1.z):
+            if q.z > z1 + 0.02:
+                return wt(q)
+            e = ss(0.0, 0.40, z1 - q.z)
+            goal = {"UpperTorso": 0.0, "LowerTorso": 0.12, side + "UpperLeg": 0.60, side + "LowerLeg": 0.28}
+            r = {b: v * (1 - e) for b, v in top.items()}
+            for b, v in goal.items():
+                r[b] = r.get(b, 0.0) + v * e
+            return {b: v for b, v in r.items() if v > 1e-4}
+        pcs += strap_leg("hleg_" + nm, path, [o] * 5, [0.20, 0.17, 0.125, 0.095, 0.090], 0.050, w, 11 if sx > 0 else 12, frames=frames)
     return pcs
 
 
-H_PATH = [(0.40, 0.40, 1.70), (0.60, 0.30, 1.74), (0.80, 0.18, 1.745), (0.97, 0.09, 1.72), (1.10, 0.015, 1.65), (1.22, -0.045, 1.555),
-          (1.315, -0.095, 1.445), (1.37, -0.125, 1.345)]
-H_W = [0.31, 0.365, 0.385, 0.345, 0.255, 0.205, 0.185, 0.145]
-H_H = [0.10, 0.165, 0.225, 0.235, 0.195, 0.162, 0.146, 0.118]
+LEG_LN, LEG_OUT = {"L": 0.28, "R": 0.23}, 0.10
+
+# the head's rings, nape to nose: centre, half width, height over the centre, depth under it, how far round it goes (x pi)
+H_RINGS = [((0.42, 0.40, 1.700), 0.31, 0.100, 0.10, 0.54), ((0.61, 0.30, 1.742), 0.37, 0.175, 0.17, 0.54),
+           ((0.80, 0.18, 1.750), 0.40, 0.240, 0.23, 0.54), ((0.95, 0.10, 1.735), 0.375, 0.275, 0.26, 0.54),
+           ((1.055, 0.045, 1.705), 0.310, 0.255, 0.24, 0.55), ((1.130, 0.005, 1.672), 0.225, 0.165, 0.10, 0.62),
+           ((1.240, -0.045, 1.620), 0.190, 0.165, 0.095, 0.66), ((1.350, -0.095, 1.560), 0.172, 0.158, 0.090, 0.66),
+           ((1.425, -0.130, 1.512), 0.132, 0.125, 0.065, 0.66)]
+EAR_LN = 0.34
 
 
 def head_w(p):
@@ -875,100 +970,123 @@ def head_w(p):
     return {"UpperTorso": 1 - k, "LeftUpperArm": k}
 
 
-def wolf_head(hb):
-    """The wolf's head flat on the left shoulder: broad cheeks, a clear stop, a long muzzle hanging over the arm,
-    the ears laid back."""
-    pts = [Vector(q) for q in H_PATH]
+def wolf_head(hb, frames):
+    """The wolf's head flat on the left shoulder: broad cheeks with long locks, a brow and a clear stop, a deep blunt
+    muzzle with side walls reaching over the arm, the ears laid back."""
+    pts = [Vector(q[0]) for q in H_RINGS]
     n_ = len(pts)
     C = 13
     rows = []
     fr = []
     for k in range(n_):
+        _, W, H, D, A = H_RINGS[k]
         t = (pts[min(k + 1, n_ - 1)] - pts[max(k - 1, 0)]).normalized()
         up = Vector((0.42, -0.10, 1.0)).normalized() if k > 3 else Vector((0.12, 0.05, 1.0)).normalized()
         nn = (up - t * up.dot(t)).normalized()
         sd = t.cross(nn).normalized()
         fr.append((t, nn, sd))
         row = []
+        box = 0.80 if k >= 5 else 1.0  # the muzzle squarer than the skull
         for i in range(C):
             f = i / (C - 1) * 2 - 1  # -1 .. 1 across
-            an = f * math.pi * 0.54
-            x, h = math.sin(an) * H_W[k], math.cos(an) * H_H[k]
-            if 2 <= k <= 3:  # brows either side of a shallow groove, hollows for the eyes in front of them
-                h += 0.030 * math.exp(-((abs(f) - 0.36) / 0.16) ** 2) - 0.018 * math.exp(-(f / 0.12) ** 2)
-            if k == 4:
-                h -= 0.045 * math.exp(-((abs(f) - 0.52) / 0.18) ** 2)
-            if k in (5, 6):  # a flat bridge
-                h = min(h, H_H[k] * 0.93)
+            an = f * math.pi * A
+            s_, c_ = math.sin(an), math.cos(an)
+            x = math.copysign(abs(s_) ** box, s_) * W
+            h = c_ ** box * H if c_ > 0 else -abs(c_) * D
+            if 2 <= k <= 4:  # brows either side of a shallow groove
+                h += 0.034 * math.exp(-((abs(f) - 0.36) / 0.16) ** 2) - 0.020 * math.exp(-(f / 0.12) ** 2)
+            if k == 5:  # the hollows of the eyes under them
+                h -= 0.035 * math.exp(-((abs(f) - 0.52) / 0.18) ** 2)
             row.append(pts[k] + sd * x + nn * h)
         rows.append(row)
     rows = rows[::-1]  # V 0 at the nose
     e, (t, nn, sd) = pts[-1], fr[-1]
-    K.push_out_head(rows, hb, 0.06)
-    tip = e + t * 0.045 + nn * 0.045
+    K.push_out_head(rows, hb, 0.09)
+    tip = e + t * 0.050 + nn * 0.030
     p = Piece("wolf_head", "L4_Leb", "fur", "face", head_w, rows=rows, closed=False, uvmode="norm", caps=(tip, None),
               inside=pts[4] - fr[4][1] * 0.3)
+    cum = np.mean([[c / col[-1] for c in col] for col in p.col_cum], axis=0)
+    FACE["v"] = np.array(cum[::-1])
     pcs = [p]
-    v, f = G.rounded_box(e + t * 0.03 + nn * 0.082, (0.125, 0.075, 0.085), 0.026, Matrix((sd, -t, nn)).transposed())
-    pcs.append(Piece("wolf_nose", "L4_Leb", "gem", "nose", head_w, verts=v, faces=f, inside=e + t * 0.03 + nn * 0.082))
+    c = e + t * 0.030 + nn * 0.080
+    v, f = G.rounded_box(c, (0.175, 0.095, 0.110), 0.036, Matrix((sd, -t, nn)).transposed())
+    pcs.append(Piece("wolf_nose", "L4_Leb", "gem", "nose", head_w, verts=v, faces=f, inside=c))
     s = Surf(p)
     T_ = Tufts(s, "head_tufts", 17)
     r = T_.r
-    back = {}
-    for k in range(n_):
-        back[k] = -fr[n_ - 1 - k][0]
-    for k in range(66):  # the ruff of the cheeks and the nape, swept back from the face
-        if k < 40:
-            j, i = r.uniform(2.6, 6.9), r.choice((r.uniform(0.15, 2.6), r.uniform(C - 3.6, C - 1.15)))
-        else:
-            j, i = r.uniform(5.2, 6.95), r.uniform(1.5, C - 2.5)
-        out = s.n(j, i)
-        side = (s.pt(j, i) - pts[n_ - 1 - int(j)])
-        d = (back[int(j)] * 0.8 + side.normalized() * 0.55 + Z * -0.25).normalized()
-        T_.add(j, i, d, r.uniform(0.08, 0.145), r.uniform(0.022, 0.036), 0.10, r.uniform(-0.2, 0.2), 0.012, own=0.2)
-        del out
-    for k in range(18):  # over the seam between the head's back edge and the hide
+    back = {k: -fr[n_ - 1 - k][0] for k in range(n_)}
+
+    def out_of(j, i):
+        return (s.pt(j, i) - pts[n_ - 1 - int(j)]).normalized()
+    for k in range(40):  # the hair of the crown and the nape, swept back from the face
+        j, i = (r.uniform(4.2, 7.9), r.choice((r.uniform(1.4, 3.4), r.uniform(C - 4.4, C - 2.4)))) if k < 24 else (r.uniform(5.6, 7.95), r.uniform(2.5, C - 3.5))
+        d = (back[int(j)] * 0.8 + out_of(j, i) * 0.5 - Z * 0.15).normalized()
+        T_.add(j, i, d, r.uniform(0.08, 0.145), r.uniform(0.022, 0.036), 0.12, r.uniform(-0.2, 0.2), 0.012, own=0.2)
+    for sg in (0, 1):  # the cheeks: three rows of long pale locks fanning out and back from the jaw
+        for m, (j0, n, ln) in enumerate(((3.6, 7, (0.13, 0.19)), (4.5, 9, (0.19, 0.28)), (5.5, 8, (0.20, 0.30)))):
+            for k in range(n):
+                i = lerp(0.15, 2.7, (k + r.random()) / n)
+                i = C - 1 - i if sg else i
+                j = j0 + r.uniform(-0.35, 0.35)
+                o = s.n(j, i)
+                d = (back[int(j)] * r.uniform(0.75, 1.0) + out_of(j, i) * 0.45 - Z * 0.30).normalized()
+                T_.add(j, i, d, r.uniform(*ln), r.uniform(0.030, 0.046), 0.42, r.uniform(-0.15, 0.15), 0.012, own=0.25)
+                del o
+    for k in range(12):  # over the seam between the head's back edge and the hide
         i = r.uniform(0.05, 0.5) if k % 2 else r.uniform(C - 1.5, C - 1.05)
-        j = r.uniform(3.2, 6.9)
-        d = (back[int(j)] * 0.7 + (s.pt(j, i) - pts[n_ - 1 - int(j)]).normalized() * 0.6 - Z * 0.5).normalized()
+        j = r.uniform(5.6, 7.9)
+        d = (back[int(j)] * 0.7 + out_of(j, i) * 0.6 - Z * 0.5).normalized()
         T_.add(j, i, d, r.uniform(0.12, 0.22), r.uniform(0.024, 0.040), 0.10, r.uniform(-0.2, 0.2), 0.0, own=0.2)
-    pcs.append(T_.piece("L4_Leb", p.inside))
-    # the ears: a folded leaf each, laid back and out
+    pcs.append(prune(T_, frames).piece("L4_Leb", p.inside))
+    # the ears: a folded leaf each, laid back by 45 degrees and out
     t, nn, sd = fr[2]
+    gap = 9.0
     for sg, nm in ((-1, "a"), (1, "b")):
-        root = pts[2] + sd * (sg * 0.240) + nn * 0.165 - t * 0.02
-        up = (nn * 0.74 - t * 0.50 + sd * (sg * 0.46)).normalized()
-        face = (sd * (sg * 0.55) + nn * 0.30 + t * 0.65)
+        root = pts[2] + t * (0.20 if sg > 0 else 0.13) + sd * (sg * 0.255) + nn * 0.170
+        # 45 degrees back; the front one leans off the wearer's head
+        up = (nn * 0.62 - t * 0.68 + (Vector((0.24, -0.30, 0.0)) if sg > 0 else sd * -0.30)).normalized()
+        face = (sd * (sg * 0.62) + nn * 0.45 + t * 0.45)
         face = (face - up * face.dot(up)).normalized()
         ac = up.cross(face).normalized()
         rows_ = []
-        for u_, a, b in ((0.0, 0.160, 0.056), (0.35, 0.160, 0.046), (0.72, 0.095, 0.030), (1.0, 0.012, 0.010)):
-            c = root + up * (0.46 * u_)
+        for u_, a, b in ((0.0, 0.150, 0.060), (0.35, 0.150, 0.050), (0.72, 0.092, 0.032), (1.0, 0.014, 0.012)):
+            c = root + up * ((EAR_LN - 0.03) * u_)
             rw = []
             for i in range(8):
                 an = 2 * math.pi * i / 8
                 y_ = math.sin(an)
-                rw.append(c + ac * (math.cos(an) * a) + face * (y_ * b - (0.030 * (1 - u_) if y_ > 0.9 else 0.0)))
+                rw.append(c + ac * (math.cos(an) * a) + face * (y_ * b - (0.055 * (1 - u_ * 0.8) if y_ > 0.9 else 0.0)))
             rows_.append(rw)
-        pcs.append(Piece("wolf_ear_" + nm, "L4_Leb", "fur", "ear", head_w, rows=rows_, closed=True, uvmode="norm", caps=(None, root + up * 0.49),
+        pcs.append(Piece("wolf_ear_" + nm, "L4_Leb", "fur", "ear", head_w, rows=rows_, closed=True, uvmode="norm", caps=(None, root + up * EAR_LN),
                          share="ear", inside=root + up * 0.12))
+        near = min((hb.find_nearest(q)[3], tuple(round(x, 2) for x in q)) for q in [q for rw in rows_[1:] for q in rw] + [root + up * EAR_LN])
+        print("  ear", nm, "to the wearer's head", near, flush=True)
+        gap = min(gap, near[0])
+    GAPS["ucho"] = round(gap, 3)
+    GAPS["leb"] = round(min(hb.find_nearest(q)[3] for row in rows for q in row), 3)
     return pcs
+
+
+GAPS = {}
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # L5 the tail
 
 TAIL = {"root": None}
-TAIL_SW = {"rest": (0, 0, 0), "walk": (17.0, 14.0, 7.0), "run": (40.0, 20.0, -9.0)}
+TAIL_SW = {"rest": (0, 0, 0), "walk": (15.0, 10.0, -9.0), "run": (27.0, 10.0, -18.0)}
 
 
-def tail(p):
+def tail_root(p):
     s = Surf(p)
     q = s.pt(1.3, (s.C - 1) / 2)
     TAIL["root"] = Vector((0.0, q.y - 0.05, q.z + 0.03))
+
+
+def tail(frames):
     base = TAIL["root"]
-    L = [0.0, 0.12, 0.30, 0.52, 0.76, 0.98, 1.17, 1.31]
-    a = [0.10, 0.140, 0.195, 0.240, 0.245, 0.210, 0.145, 0.055]
+    L = [0.0, 0.10, 0.23, 0.40, 0.58, 0.75, 0.90, 1.01]
+    a = [0.10, 0.135, 0.180, 0.215, 0.220, 0.190, 0.130, 0.050]
     path = [base + Vector((0.035 * math.sin(l_ * 3.2), 0.13 * ss(0, 0.3, l_) + 0.075 * l_ * l_, 0.05 - l_)) for l_ in L]
     N = 10
     rows = []
@@ -977,20 +1095,20 @@ def tail(p):
         rows.append([path[k] + Vector((-math.sin(2 * math.pi * i / N) * a[k], -math.cos(2 * math.pi * i / N) * a[k] * 0.80, 0)) for i in range(N)])
 
     def wt(q_):
-        e = ss(0.40, 0.68, base.z - q_.z)
+        e = ss(0.30, 0.55, base.z - q_.z)
         return {"Tail": 1 - e, "TailEnd": e} if e > 0 else {"Tail": 1.0}
     t = Piece("tail", "L5_Ogon", "fur", "tail", wt, rows=rows, closed=True, uvmode="norm", caps=(path[-1] - Z * 0.06, path[0] + Z * 0.02), inside=path[3])
     st = Surf(t)
     st.nor = [[(q_ - path[len(L) - 1 - j]).normalized() for q_ in row] for j, row in enumerate(rows)]
     T_ = Tufts(st, "tail_tufts", 23)
     r = T_.r
-    for k in range(118):
+    for k in range(104):
         j = r.uniform(0.2, 6.6)
         i = r.uniform(0, N)
         n = st.n(j, i)
         d = (-Z + n * r.uniform(0.18, 0.42) + X * r.uniform(-0.2, 0.2)).normalized()
-        T_.add(j, i, d, lerp(0.13, 0.27, r.random() ** 1.3), r.uniform(0.022, 0.038), 0.16, r.uniform(-0.18, 0.18), 0.015)
-    return [t, T_.piece("L5_Ogon", path[3])]
+        T_.add(j, i, d, lerp(0.12, 0.23, r.random() ** 1.3), r.uniform(0.022, 0.038), 0.16, r.uniform(-0.18, 0.18), 0.015)
+    return [t, prune(T_, frames).piece("L5_Ogon", path[3])]
 
 
 def add_tail_bones(body):
@@ -998,7 +1116,7 @@ def add_tail_bones(body):
     bpy.context.view_layer.objects.active = arm
     arm.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
-    for bn, h, par in (("Tail", b, "LowerTorso"), ("TailEnd", b + Vector((0, 0.10, -0.48)), "Tail")):
+    for bn, h, par in (("Tail", b, "LowerTorso"), ("TailEnd", b + Vector((0, 0.10, -0.38)), "Tail")):
         eb = arm.data.edit_bones.new(bn)
         eb.head, eb.tail = h, h + Vector((0, 0, 0.3))
         eb.align_roll(Vector((0, -1, 0)))
@@ -1255,7 +1373,7 @@ def styles():
     st["ear"] = dict(col=SADDLE, fold_amount=0, edge_light=0.0, density=1.4, layers=[lay_ear()])
     st["tail"] = dict(col=GREY, fold_amount=0, edge_light=0.0, density=1.35, layers=[lay_tail_fur()])
     st["cuff"] = dict(col=CREAM, fold_amount=0, edge_light=0.0, density=1.2, layers=[lay_trim_fur()])
-    st["bootfur"] = dict(col=CREAM, fold_amount=0, edge_light=0.0, density=1.1, layers=[lay_trim_fur(GREY, SADDLE, seed=22, size=(0.12, 0.22))])
+    st["bootfur"] = dict(col=CREAM, fold_amount=0, edge_light=0.0, density=1.1, layers=[lay_trim_fur("#66615B", "#332F2D", seed=22, size=(0.12, 0.22))])
     st["nose"] = dict(col="#28201F", weave=0, mottle=0.1, fold_amount=0, edge_light=0.5, density=1.2, layers=[])
     st["claw"] = dict(col="#3A302A", weave=0, mottle=0.1, fold_amount=0, edge_light=0.2, density=1.0, layers=[])
     st["bone"] = dict(col=BONE, weave=0, mottle=0.08, fold_amount=0, edge_light=0.1, density=1.3, layers=[lay_bone()])
@@ -1278,7 +1396,8 @@ def styles():
     st["sash_knot"] = dict(col=A, weave=0.06, mottle=0.10, density=1.2, layers=[U.lay_creases(5, 0.9, 88, 0.3)])
     st["sash_end"] = dict(col=A, weave=0.06, slub=0.08, mottle=0.10, fold_amount=0, density=1.1, layers=[
         lay_stripes_v([(0.04, 0.09, AD), (0.11, 0.14, AL), (0.16, 0.24, AD), (0.26, 0.29, AL)]), lay_herring(AL, 0.05), U.lay_creases(3, 0.9, 89, 0.16)])
-    st["fringe"] = dict(col=AL, weave=0.0, mottle=0.1, fold_amount=0, density=0.6, layers=[])
+    st["fringe"] = dict(col=A, weave=0.0, mottle=0.1, fold_amount=0, density=0.6, layers=[
+        lambda cv: cv.__setattr__("img", mixc(cv.img, P.hexf(AD) * 0.72, np.clip((cv.V - 0.25) / 0.45, 0, 1)))])
     st["belt"] = dict(kind="leather", col=LEATHER, density=0.9, layers=[U.lay_scuffs(0.16, 69)])
     st["sheath"] = dict(kind="leather", col=LEATHER_L, density=1.3, layers=[U.lay_scuffs(0.14, 65), lay_whip(-0.5, 0.05, 0.95, "#B0946C", 8, 0.05), lay_zigzag((0.36,), AL, 0.016, 0.06, 0.012)])
     st["wire"] = dict(kind="silver", col="#8C9298", tarnish=0.5, density=0.6)
@@ -1302,13 +1421,18 @@ def outfit(body):
     bt = boots()
     sash = [p for p in wa if p.name in ("sash", "belt")]
     under = [p for p in pcs + bt + sash if p.kind == "grid" and p.name.startswith(("vest", "shirt_tail", "trousers", "sleeve", "boot_shaft", "bootfur", "sash", "belt"))]
-    pl, _ = pelt(body, [p for p in under if not p.name.startswith("sleeve")], under, qv[0])
+    ar = arms()
+    pl, _ = pelt(body, [p for p in under if not p.name.startswith("sleeve")], under, qv[0],
+                 [p for p in pcs + ar if p.name.startswith(("sleeve", "bracer_L", "bracer_R", "cuff")) and p.kind == "grid"])
+    limbs = [sd + n for sd in ("Left", "Right") for n in ("UpperArm", "LowerArm", "UpperLeg", "LowerLeg", "Foot")]
     chest = K.grid_bvh([p for p in pcs if p.name in ("vest_torso", "shirt_torso")] + sash)
-    pcs += [pl, pelt_tufts(pl)] + wolf_head(hb) + front_legs(chest) + hind_legs(pl) + tail(pl) + qv + wa + necklace(chest) + arms() + bt
+    tail_root(pl)
+    add_tail_bones(body)
+    fr = worn_frames(body, limbs, [p for p in under if p.name.startswith(("sleeve", "bootfur", "boot_shaft"))])
+    pcs += [pl, pelt_tufts(pl, fr)] + wolf_head(hb, K.pose_frames(body, ("UpperTorso",), ("rest",))) + front_legs(chest) + hind_legs(pl, fr) + tail(fr) + qv + wa + necklace(chest) + ar + bt
     for p in pcs:
         if p.kind == "grid":
             p.measure()
-    add_tail_bones(body)
     return pcs
 
 
@@ -1349,7 +1473,7 @@ def soft_normals(ob, pcs):
 TITLES = {
     "v1a": "Wilcza Skora v1a - skora prosto przez oba barki, leb na lewym, oliwkowa szarfa",
     "v1b": "Wilcza Skora v1b - skora na skos przez lewy bark, rdzawa szarfa",
-    "v2": "Wilcza Skora v2 - cala skora wilka na plecach, leb na lewym barku, lapy zwiazane na piersi, puszysty ogon",
+    "v3": "Wilcza Skora v3 - cala skora wilka na plecach, leb na lewym barku, lapy zwiazane na piersi, puszysty ogon",
 }
 FUR = ("pelt", "leg", "paw", "face", "ear", "tail", "cuff", "bootfur")
 
@@ -1459,7 +1583,7 @@ def build_variant(variant, templates, out, opt):
     ZS.cull_backfaces(mats)
     r = {"tris": tris, "total": total, "density": density, "pieces": [p.name for p in pcs], "widths": K.silhouette_widths(objs), "clip": clip}
     want = opt.only.split(",") if opt.only else (["sheet", "back", "player"] if opt.quick else
-                                                 ["sheet", "close", "back", "player", "front", "beside", "hair", "roblox"])
+                                                 ["sheet", "close", "head", "back", "player", "front", "beside", "hair", "roblox"])
     if opt.no_render:
         return r
     if "sheet" in want:
@@ -1469,7 +1593,7 @@ def build_variant(variant, templates, out, opt):
     if "close" in want:
         K.closeup_render(out, f"{variant}_zblizenie.png", -28.0, Vector((0.05, -0.2, 1.05)), 7.0)
     if "head" in want:
-        K.closeup_render(out, f"{variant}_zblizenie_leb.png", 40.0, Vector((0.9, 0.0, 1.55)), 3.6)
+        head_render(body, out, f"{variant}_zblizenie_leb.png")
     if "back" in want:
         K.closeup_render(out, f"{variant}_zblizenie_tyl.png", 156.0, Vector((0.05, 0.2, 0.75)), 9.0)
     if "player" in want:
@@ -1491,6 +1615,20 @@ def ortho(cam, yaw, centre, up=0.18):
     cam.data.type = "ORTHO"
     cam.location = centre + d * 14
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+
+
+def head_render(body, out, name):
+    """The wolf's head: its profile (the wearer from the front), its face, and from behind as the player sees it."""
+    tiles = []
+    for lab, yaw, dist in (("leb z boku (postac od przodu)", 8.0, 3.3), ("leb od przodu (postac z boku)", 82.0, 3.3), ("leb zza plecow", 158.0, 3.9)):
+        n = f"_{name}_{len(tiles)}.png"
+        K.closeup_render(out, n, yaw, Vector((0.95, 0.0, 1.62)), dist)
+        tiles.append(K.label(Image.open(os.path.join(out, n)).convert("RGB").resize((720, 800), Image.LANCZOS), lab))
+        os.remove(os.path.join(out, n))
+    sheet = Image.new("RGB", (720 * 3, 800))
+    for i, im in enumerate(tiles):
+        sheet.paste(im, (i * 720, 0))
+    sheet.save(os.path.join(out, name))
 
 
 def beside_render(body, objs, out, name, old, other):
@@ -1596,7 +1734,7 @@ def measurements(v, r):
                           "karwasze z futrzanymi mankietami", "futrzane cholewy z rzemieniem"],
             "kosci": {"ogon": ["Tail (rodzic LowerTorso)", "TailEnd"], "zawias": [round(c, 3) for c in TAIL["root"]], "wychylenie_stopnie": TAIL_SW},
             "tekstury": {"atlas": 1024, "normal": 1024, "mr": 512, "maska": f"{v}_maska.png"}, "szerokosci_studs": r["widths"],
-            "gestosc_tekseli_px_na_stud": round(r["density"], 1), "bron_na_plecach_y": BACK_Y,
+            "gestosc_tekseli_px_na_stud": round(r["density"], 1), "bron_na_plecach_y": BACK_Y, "odstep_od_glowy_studs": GAPS,
             "przebicia": dict({pose: sum(n for k, n in clip.items() if k[0] == pose) for pose in ("rest", "walk", "run")},
                               elementy={f"{k[0]}:{k[1]}>{k[2]}": n for k, n in clip.items()},
                               metoda="wierzcholki stroju w ciele glebiej niz 0.012 (rest, walk, run)")}
