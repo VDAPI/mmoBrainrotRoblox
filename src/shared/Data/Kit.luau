@@ -316,6 +316,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
 	"prop:grave", -- miasto R20: the graveyard's wall, gate piers, buildings, headstones, fences (the generator's boxes)
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
+	"outside:drawbridge", -- miasto R21: a gate's drawbridge (the generator's deck, ramps, low walls and posts)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
 	"landmark:frozenFalls",
@@ -1040,6 +1041,39 @@ Kit.slots = {
 					yaw = false,
 					sink = 0.052,
 				},
+			},
+		},
+	},
+	-- 2026-12-23 (miasto R21, art/zespol/miasto/mosty-zwodzone v3): the drawbridges at the gate towers and the postern's
+	-- narrow one (Logic/TownGen/Outside drawbridge), 1:1, their z 0 (the deck's top) on the slot's foot, the road's end
+	-- (Blender -Y) to the slot's -Z.
+	["outside:drawbridge"] = {
+		fit = "height",
+		size = 31.2,
+		city = {
+			{
+				model = "city_drawbridge_01",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 18.5 / 31.2,
+				anchor = { 0, -2.05 },
+			},
+		},
+	},
+	["outside:drawbridgeSmall"] = {
+		fit = "height",
+		size = 19.3,
+		city = {
+			{
+				model = "city_drawbridge_02",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 9.8 / 19.3,
+				anchor = { 0, -0.95 },
 			},
 		},
 	},

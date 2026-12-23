@@ -303,7 +303,7 @@ local PLACEMENTS: { Placement } = {
 		model = "world_gorge_tower_01",
 		map = "duskwood",
 		role = "pass",
-		way = { id = "wilczy_wawoz", at = { 10, 0.3 } },
+		way = { id = "wilczy_wawoz", at = { 11, 0.3 } },
 		ground = { samples = { { 0, -6 }, { 0, 0 }, { 0, 6 } }, sink = 0.2 },
 		-- the tower's and the booth's feet cut level into the gorge's walls
 		pads = {
