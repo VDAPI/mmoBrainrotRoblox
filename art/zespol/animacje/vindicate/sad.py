@@ -23,7 +23,7 @@ def put(pose, x):
     pose["rShoulder"], pose["rElbow"], pose["rWrist"] = x[:3], [x[3], 0, 0], [x[4], x[6], x[5]]
 
 
-def swing(poses, goals, X=None, us=(.25, .5, .75), rounds=150):
+def swing(poses, goals, X=None, us=(.25, .5, .75), rounds=150, straight=.6):
     n, lo, hi = len(poses), *(np.array(v, float) for v in zip(*ARM))
     grips = [np.array(g[0], float) for g in goals]
     aims = [np.array(kin.direction(*g[1:3])) for g in goals]
@@ -50,7 +50,7 @@ def swing(poses, goals, X=None, us=(.25, .5, .75), rounds=150):
         for u in us:
             g, d, _ = hand(mid[i, u], x + (y - x) * u)
             e = aims[i] + (aims[i + 1] - aims[i]) * u
-            out += [.6 * (g - grips[i] - (grips[i + 1] - grips[i]) * u), .4 * (d - e / np.linalg.norm(e))]
+            out += [straight * (g - grips[i] - (grips[i + 1] - grips[i]) * u), .4 * (d - e / np.linalg.norm(e))]
         return np.concatenate(out)
 
     def res(X):
@@ -85,19 +85,35 @@ def swing(poses, goals, X=None, us=(.25, .5, .75), rounds=150):
     return X, float(sum(r @ r for r in R))
 
 
-def solve(keys, fresh=()):
+def ends(X, keys):
+    """How much further than straight the sword hand goes from rest to the first key and home from the last one: between two
+    ways that are as good through the swing, the one that does not whirl the arm at the start or the end."""
+    out = 0
+    for x, (*_, sp) in ((X[0], keys[0]), (X[-1], keys[-1])):
+        way = []
+        for u in np.linspace(0, 1, 9):
+            p = {j: [v * u for v in sp["pose"][j]] for j in ("root", "waist")}
+            put(p, np.array(x) * u)
+            way.append(kin.grip(p))
+        out += sum(math.dist(a, b) for a, b in zip(way, way[1:])) - math.dist(way[0], way[-1])
+    return out
+
+
+def solve(keys, fresh=(), straight=.6):
     """fresh: keys whose arm is also tried as the start of every other key (one way of the arm through the whole swing)."""
     goals = [(*sp["arm"], sp.pop("face", 1)) for *_, sp in keys]
     runs = []
     for tie in (1.0, 8.0):
         ks = tarcza.solve_keys(keys, tie)
-        runs.append((*swing([sp["pose"] for *_, sp in ks], goals), ks))
+        runs.append((*swing([sp["pose"] for *_, sp in ks], goals, straight=straight), ks))
         print("swing", tie, round(runs[-1][1], 3))
     for k in fresh:
         for X, _, ks in runs[:2]:
-            runs.append((*swing([sp["pose"] for *_, sp in ks], goals, [X[k]] * len(ks)), ks))
+            runs.append((*swing([sp["pose"] for *_, sp in ks], goals, [X[k]] * len(ks), straight=straight), ks))
             print("swing", k, round(runs[-1][1], 3))
-    X, _, keys = min(runs, key=lambda r: r[1])
+    for r in runs:
+        print("run", round(r[1], 2), "ends", round(ends(r[0], r[2]), 2), [round(float(v)) for v in r[0][0][:3]], [round(float(v)) for v in r[0][-1][:3]])
+    X, _, keys = min(runs, key=lambda r: r[1] + .6 * ends(r[0], r[2]))
     for x, (t, _, _, sp), g in zip(X, keys, goals):
         put(sp["pose"], x)
         a = kin.aim(sp["pose"])

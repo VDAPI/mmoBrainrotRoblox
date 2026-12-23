@@ -22,19 +22,19 @@ KEYS = solve([
         "root": (-1, 2, -0.14), "chest": (-5, 8), "arm": ((0.12, 1.98, -0.9), 72, 2), "flat": True,
         "shield": ((-0.62, 0.92, -1.1), 4, 8, UP), "rAnk": RO, "rOut": 25, "lAnk": (-0.4, -1.65, -0.4)}),
     (0.255, "both feet leave, the blade falls level over the rim", "linear", {
-        "root": (5, 6, -0.12), "chest": (4, 22), "arm": ((0.0, 1.85, -1.3), 24, 4), "flat": True, "face": 0,
+        "root": (5, 6, -0.12), "chest": (4, 22), "arm": ((0.0, 1.85, -1.3), 24, 4), "flat": True, "face": 1,
         "shield": ((-0.72, 0.72, -1.15), 3, 8, UP), "rAnk": (0.48, -1.52, 1.0), "rOut": 16, "lAnk": (-0.42, -1.68, -0.85)}),
     (0.3, "HIT: the lunge, the point at the eyes", "linear", {
-        "root": (9, 16, -0.32), "chest": (12, 47), "arm": ((-0.15, 1.5, -1.85), 0, 3), "flat": True, "face": 0,
+        "root": (9, 16, -0.32), "chest": (12, 47), "arm": ((-0.15, 1.5, -1.85), 0, 3), "flat": True, "face": 1,
         "shield": ((-0.98, 0.4, -0.9), 3, 12, UP), "rAnk": RB, "rOut": 12, "lAnk": LF}),
     (0.36, "driven through", "out", {
-        "root": (12, 18, -0.4), "chest": (17, 50), "arm": ((-0.2, 1.3, -1.88), -2, 3), "flat": True, "face": 0,
+        "root": (12, 18, -0.5), "chest": (17, 50), "arm": ((-0.2, 1.3, -1.88), -2, 3), "flat": True, "face": 0,
         "shield": ((-1.03, 0.22, -0.9), 3, 12, UP), "rAnk": RB, "rOut": 12, "lAnk": LF}),
     (0.47, "held behind the rim", "inOut", {
-        "root": (11, 16, -0.37), "chest": (12, 48), "arm": ((-0.17, 1.4, -1.85), -1, 3), "flat": True, "face": 0,
+        "root": (11, 16, -0.4), "chest": (12, 48), "arm": ((-0.17, 1.4, -1.85), -1, 3), "flat": True, "face": 0,
         "shield": ((-0.98, 0.32, -0.9), 3, 12, UP), "rAnk": RB, "rOut": 12, "lAnk": LF}),
     (0.57, "drawn back over the shield, the front foot leaves", "linear", {
-        "root": (4, 6, -0.31), "chest": (6, 16), "arm": ((0.4, 1.0, -1.1), 14, -2), "flat": True, "face": 0,
+        "root": (4, 6, -0.31), "chest": (6, 16), "arm": ((0.4, 1.0, -1.1), 14, -2), "flat": True, "face": 1,
         "shield": ((-1.05, 0.55, -0.95), 2, 35, UP), "rAnk": RB, "rOut": 12, "lAnk": (-0.4, -1.68, -0.55)}),
     (0.67, "back to the guard", "linear", {
         "root": (0, 0, -0.05), "chest": (0, 0), "arm": ((1.02, 0.12, -0.85), 28, -4), "flat": True,

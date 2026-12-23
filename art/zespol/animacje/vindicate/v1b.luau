@@ -2,7 +2,7 @@
 -- Vindicate v1b "szala" (animacje.vindicate, R01): the scales tip. He takes the blows behind the shield, wound up to the left, the
 -- sword raised over the left shoulder (0.17). Then the shield opens like a gate and the blade falls backhanded over it to the height of
 -- the neck: at the hit (0.3) the right foot stamps wide to the side and the point crosses the target. The cut runs on to the right and
--- stops like a pair of scales: the sword high on the right, the shield low on the left (0.41), held to 0.52.
+-- stops like a pair of scales: the blade level out to the right like a beam, the shield low on the left (0.42), held to 0.52.
 -- Solved by tools/anim/film/kin.py and vindicate/sad.py from v1b.spec.py.
 
 return {
@@ -13,9 +13,9 @@ return {
 			pose = {
 				root = { -4.9, 10, -0.9, -0.2 },
 				waist = { -6.7, 8.1, -2.2 },
-				rShoulder = { 116.6, 19, -13 },
-				rElbow = { 0, 0, 0 },
-				rWrist = { -51.3, -3.7, -57 },
+				rShoulder = { 47.8, 2, -81.1 },
+				rElbow = { 67.6, 0, 0 },
+				rWrist = { -57, 57, 44.7 },
 				lShoulder = { 45.6, -66.7, -40.1 },
 				lElbow = { 23.3, 0, 0 },
 				lWrist = { -20.5, -50.5, 55 },
@@ -33,9 +33,9 @@ return {
 			pose = {
 				root = { -4.6, 22.1, -1.9, -0.36 },
 				waist = { -5.2, 20.2, -4.7 },
-				rShoulder = { 140.7, -1.2, -35 },
+				rShoulder = { 55.8, -91.4, -158.7 },
 				rElbow = { 0, 0, 0 },
-				rWrist = { -57, 10.4, -50.7 },
+				rWrist = { -57, 37.4, 57 },
 				lShoulder = { 14.8, -112.9, -64.1 },
 				lElbow = { 0, 0, 0 },
 				lWrist = { -5.9, -11.2, 55 },
@@ -53,9 +53,9 @@ return {
 			pose = {
 				root = { -4.8, 16.1, -1.4, -0.38 },
 				waist = { -3.9, 22.1, -3.1 },
-				rShoulder = { 127.8, 35.6, 0.6 },
+				rShoulder = { 29, -72.8, -134.9 },
 				rElbow = { 0, 0, 0 },
-				rWrist = { -57, 30.5, -32.5 },
+				rWrist = { -57, 49.6, 25.4 },
 				lShoulder = { 17.3, -89.1, -49.4 },
 				lElbow = { 0, 0, 0 },
 				lWrist = { -15.3, -2.2, 41.8 },
@@ -73,9 +73,9 @@ return {
 			pose = {
 				root = { -5.9, 10.1, -1, -0.42 },
 				waist = { -4.4, 18.1, -2.4 },
-				rShoulder = { 142.6, 94.1, 36.9 },
+				rShoulder = { -15.4, -39.2, -132.9 },
 				rElbow = { 0, 0, 0 },
-				rWrist = { -57, -31.8, 57 },
+				rWrist = { -57, 23, 57 },
 				lShoulder = { 22.3, -63.4, -37.8 },
 				lElbow = { 0, 0, 0 },
 				lWrist = { -15.6, 1.6, 28.6 },
@@ -93,9 +93,9 @@ return {
 			pose = {
 				root = { -7, 4, -0.5, -0.45 },
 				waist = { -4.8, 14.1, -1.5 },
-				rShoulder = { 180, 123.4, 64.1 },
+				rShoulder = { 23.1, -83.1, -130.2 },
 				rElbow = { 0, 0, 0 },
-				rWrist = { -57, -30.7, -43.7 },
+				rWrist = { -57, -49.3, 57 },
 				lShoulder = { -4.7, -24.1, -24.9 },
 				lElbow = { 47.4, 0, 0 },
 				lWrist = { -29.9, 3.9, 20.4 },
@@ -107,15 +107,35 @@ return {
 			},
 			ease = "linear",
 		},
+		-- the blow bites: the blade hangs in the target for a beat
+		{
+			t = 0.322,
+			pose = {
+				root = { -7, 2, -0.2, -0.46 },
+				waist = { -4.9, 11, -1.1 },
+				rShoulder = { 20.2, -56.1, -114.1 },
+				rElbow = { 10.1, 0, 0 },
+				rWrist = { -57, -57, -57 },
+				lShoulder = { -13.8, -15.4, -23.7 },
+				lElbow = { 56.6, 0, 0 },
+				lWrist = { -29.6, 4.5, 18.3 },
+				rHip = { 59.4, -12, 22.3 },
+				lHip = { 46.2, 22.9, -11.2 },
+				rKnee = { 64.1 },
+				lKnee = { 79.9 },
+				neck = { 12, -13, 0 },
+			},
+			ease = "linear",
+		},
 		-- it runs on to the right
 		{
-			t = 0.35,
+			t = 0.365,
 			pose = {
 				root = { -4, -8, 0.6, -0.44 },
 				waist = { 1, -10, -0.3 },
-				rShoulder = { 180, 93.3, 62.2 },
-				rElbow = { 0, 0, 0 },
-				rWrist = { -57, -45.2, 23.8 },
+				rShoulder = { 22.7, -61.6, -106.1 },
+				rElbow = { 63.7, 0, 0 },
+				rWrist = { -57, -57, 14.1 },
 				lShoulder = { -30.1, 31.9, -24 },
 				lElbow = { 33.8, 0, 0 },
 				lWrist = { 0, 4.4, 20.6 },
@@ -127,15 +147,15 @@ return {
 			},
 			ease = "linear",
 		},
-		-- the scales: the sword high right, the shield low left
+		-- the scales: the blade level on the right, the shield low left
 		{
-			t = 0.41,
+			t = 0.42,
 			pose = {
 				root = { 0, -14, 0, -0.38 },
 				waist = { 5.2, -16.1, -3 },
-				rShoulder = { 180, 68.9, 61.6 },
-				rElbow = { 0, 0, 0 },
-				rWrist = { -57, -25.7, -5 },
+				rShoulder = { 24.8, -71, -73.4 },
+				rElbow = { 73.2, 0, 0 },
+				rWrist = { -57, -57, -43.6 },
 				lShoulder = { -19.9, 45.5, -25.5 },
 				lElbow = { 1.6, 0, 0 },
 				lWrist = { 14, 1.9, 25.2 },
@@ -153,9 +173,9 @@ return {
 			pose = {
 				root = { -1, -12, 0.2, -0.42 },
 				waist = { 3.6, -13.1, -1.7 },
-				rShoulder = { 144.3, 49.9, 65 },
-				rElbow = { 0, 0, 0 },
-				rWrist = { -57, -56.9, -28.1 },
+				rShoulder = { 28.9, -80, -70.7 },
+				rElbow = { 71.2, 0, 0 },
+				rWrist = { -57, -57, -57 },
 				lShoulder = { -30.8, 40.2, -25.5 },
 				lElbow = { 24.3, 0, 0 },
 				lWrist = { 4.2, 4, 21.9 },
@@ -173,9 +193,9 @@ return {
 			pose = {
 				root = { -2, -5, 0.2, -0.25 },
 				waist = { 0, -5, 0 },
-				rShoulder = { 62.2, 30.8, 60.4 },
-				rElbow = { 0, 0, 0 },
-				rWrist = { -57, -29.4, -57 },
+				rShoulder = { 23, -28.2, 11.1 },
+				rElbow = { 69.1, 0, 0 },
+				rWrist = { -57, -57, -57 },
 				lShoulder = { -32.5, 16.8, -13.9 },
 				lElbow = { 52.4, 0, 0 },
 				lWrist = { -17.4, 3.2, 10.5 },
@@ -193,9 +213,9 @@ return {
 			pose = {
 				root = { 0, 0, 0, -0.03 },
 				waist = { 0, 0, 0 },
-				rShoulder = { 34.1, 1.1, 13.4 },
-				rElbow = { 0, 0, 0 },
-				rWrist = { -7.5, -6.7, -52.5 },
+				rShoulder = { 19.6, -6.3, 11.1 },
+				rElbow = { 27.5, 0, 0 },
+				rWrist = { -20.5, -2.4, -50.1 },
 				lShoulder = { -11, -1.8, -3.1 },
 				lElbow = { 30.2, 0, 0 },
 				lWrist = { -18.7, 0.4, 2.8 },

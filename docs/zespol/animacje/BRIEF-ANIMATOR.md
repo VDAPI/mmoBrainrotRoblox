@@ -42,6 +42,8 @@ kluczami: tam broń potrafi przejść przez głowę). `root` ma dokładnie 4 war
   `stormArmor/burza.py` (obie ręce z łokciem i pomiar przeskoków; mierz `dump.luau` z fps 120, bo 30 ukrywa przeskoki),
   `battleCry/v1b.spec.py` (machanie mieczem bez kantu do kamery: `side=-1`), `drawBead/muszka.py` (broń na linii oka), `vindicate/sad.py` (szybkie cięcie bez zapadania między kluczami), `counterspell/palm.py` (otwarta dłoń),
   `shieldWall/mur.py` (tarcza przed ciałem, noga bez wykopu przy powrocie), `arcaneTorrent/strumien.py` (ruch z pętlą, dwie ręce na broni),
+  `warBanner/drzewce.py` (pięść z tarczą na pionowym drzewcu), `heartseeker/bicie.py` (żywa pętla bez skoku, stopa nie tonie),
+  `judgement/wyrok.py` (ręce z buławą), `wovenShields/splot.py` (szybsza wersja `burza.py`),
   `doubleShot/serie.py` (serie strzałów, oburęczny chwyt kuszy, `flow()`: ręka nie leci przez głowę ani żebra).
 - Wysoki skok albo broń nad kadrem: `film.sh … --headroom 4` dla wszystkich filmów tej umiejętności, także obecnego (`earthquake` już tak ma).
 - Kamera `gra` stoi 30° w lewo od osi pleców: o widoczności dłoni decyduje ok. 0,87·x + 0,5·z, nie samo x.
