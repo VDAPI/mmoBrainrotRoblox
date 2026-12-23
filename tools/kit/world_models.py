@@ -4358,6 +4358,7 @@ def wolf_collision(objs, spec):
     out += walk_path(up, 4.3) + walk_path(rock, 4.4)
     out.append(cyl((4.0, 22.0), 4.4, (23.2, 24.9)))
     out.append(box((0.0, 9.0), (26.0, 30.0), (0.0, 20.0)))  # the cleft behind the ramp's top: a pit without a way out
+    out.append(box((-24.0, -20.0), (32.0, 36.0), (0.0, 9.5)))  # a slot between two blocks: its floor a jump under the rim
     for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -37.0, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0)):
         z = top_at(grass, x, y) or 0.0
         out.append(cyl((x, y), 1.2, (round(z - 1.0, 1), round(z + h, 1))))
@@ -6398,7 +6399,7 @@ def wolves_collision(objs, spec):
     for x0, x1, y0, y1, z in ((-2, 6, 32, 38, 23.4), (-28, -26, -2, 4, 10.0), (-32, -28, -2, 4, 7.9), (48, 50, -26, -18, 5.5),
                               (50, 52, -12, -4, 12.2), (46, 50, -8, -2, 8.0), (50, 56, 36, 42, 19.0),
                               (-22, -10, 16, 22, 31.0), (10, 24, 60, 62, 28.0), (-20, -10, 54, 56, 30.5), (-60, -58, -22, -20, 4.0),
-                              (-32, -24, 14, 20, 9.0)):
+                              (-32, -24, 12, 20, 16.2)):
         out.append(box((x0, x1), (y0, y1), (0.0, z)))
     out += pit_fill(out, 2.0, 5.0, lambda x, y: way_level(ways, x, y))
     rec = record_steps(ns, ['ice_boulder', 'pine'], lambda n: n['build_scene']())
@@ -6434,93 +6435,6 @@ PREPARED['world_ice_wolf_valley_01'] = {
     'collide_fn': wolves_collision,
 }
 # (end dolina-wilkow)
-
-# prepared: twierdza-olbrzymow
-def giants_hold_collision(objs, spec):
-    """The hall's megaliths, the ring's boulders, the gate, the crag, the throne and the woodpile from their meshes
-    (storey_boxes), the giants' five steps and the throwing ledge flat, the snow ramp as wedges; the table and the
-    benches with the way under them open, the hearth's ring of stones round its embers, the cauldron, the club rack,
-    the great tusks' feet, the boulders, the pines' trunks. No collision: the skull, the nests, the ice on the walls,
-    the snow-shoes, the clubs, the axe, bones, tankards, tracks, drifts."""
-    ns = art_namespace(spec['art_build'])
-    HX, HY0, HY1, HW, RAMP, LZ, TX, TY = (ns[k] for k in ('HX', 'HY0', 'HY1', 'HW', 'RAMP', 'LZ', 'TX', 'TY'))
-    ledge = [(-62.5, -7), (-38, -6), (-29, -3.5), (-28, 9), (-33, 20.5), (-46, 24.5), (-60, 22), (-65, 9)]
-    ledge = [(-47 + (x + 47) * 0.96, 8 + (y - 8) * 0.96) for x, y in ledge]
-    stones = [(-63, 2, 3.0), (-63.5, 11, 3.4), (-60, 20, 3.1), (-51, 24, 2.8), (-41, 23, 2.6), (-32.5, 18.5, 2.4)]
-
-    def on_ledge(x, y):
-        return all((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0 for a, b in zip(ledge, ledge[1:] + ledge[:1]))
-
-    def on_steps(x, y):
-        return -56.5 < x < -38.2 and -44 < y < -4
-    ways = [{'pts': RAMP, 'half': 4.6}]
-
-    def level(x, y):
-        z = way_level(ways, x, y)
-        return LZ if z is None and on_ledge(x, y) else z
-    # the hall's walls between their middle lines (the megaliths 6 thick, the trunks in their gaps), the jambs, the lintel
-    hall = [box((HX + s_ * HW - 3.1, HX + s_ * HW + 3.1), (HY0 + 4.0, HY1 + 3.2), (0.0, 49.0)) for s_ in (-1, 1)]
-    hall += [box((HX - HW + 3.1, HX + HW - 3.1), (HY1 - 3.2, HY1 + 3.2), (0.0, 56.0)),
-             box((HX - 29.6, HX - 13.3), (HY0 - 4.5, HY0 + 4.0), (0.0, 50.0)), box((HX + 13.3, HX + 29.6), (HY0 - 4.5, HY0 + 4.0), (0.0, 48.0)),
-             box((HX - 13.3, HX + 13.3), (HY0 - 4.5, HY0 + 4.0), (47.2, 57.0))]
-
-    def outside(x, y):
-        # (the wedge stones in the alley between the hall and the crag, a way out, are left out)
-        return not on_steps(x, y) and not (38 < x < 42 and 24 < y < 56) and not any(b['x'][0] < x < b['x'][1] and b['y'][0] < y < b['y'][1] for b in hall)
-    walls = ['twierdza_sciana_', 'twierdza_mur_', 'twierdza_brama', 'twierdza_turnia', 'twierdza_stos', 'twierdza_rampa']
-    out = hall + storey_boxes(objs, {'names': walls, 'step': 2.0, 'tol': 4.0, 'high': (9.0, 14.0), 'thin': 1.0, 'zmin': 1.6,
-                                    'below': 10.0, 'level': level, 'clip': outside})
-    out += storey_boxes(objs, {'names': ['twierdza_tron'], 'step': 2.0, 'tol': 4.0, 'zmin': 1.6, 'below': 20.0,
-                              'high': (22.0, 30.0)})
-    for k in range(5):
-        out.append(box((-59.0, -38.3), (round(-43.8 + 7.5 * k, 2), -13.8 if k < 4 else -4.0), (0.0, 5.0 * (k + 1) - 0.2)))
-    out += pit_fill(out, 2.0, 5.0, level)
-    out += path_ramps(RAMP, 4.0, 1.2)
-    out += outline_rows(on_ledge, -7.0, 24.5, -66.0, -27.0, 3.5, (0.0, LZ - 0.1))
-    out += [cyl((x, y), round(s_ * 0.92, 2), (LZ - 1.0, round(LZ + 1.0 + s_ * 0.9, 1))) for x, y, s_ in stones]
-    for x, y, z, s_ in ((-55, 11.5, 0, 3.5), (-48.4, 14.2, 0, 3.3), (-54, 17.6, 0, 3.0), (-52, 13.6, 4.9, 3.1), (-57, 3.5, 0, 2.7),
-                        (-41.5, 14.5, 0, 2.2)):
-        out.append(cyl((x, y), round(s_ * 0.92, 2), (LZ + z - 0.2, round(LZ + s_ * 1.7 + z, 1))))
-    # the table 15 up on four legs, the benches 8 up on their stones: walked under
-    out.append(box((TX - 6.8, TX + 6.8), (TY - 18.0, TY + 18.0), (13.0, 15.2)))
-    out += [cyl((TX + sx * 4.9, TY + sy * 13.6), 1.6, (0.0, 13.2)) for sx in (-1, 1) for sy in (-1, 1)]
-    for s_ in (-1, 1):
-        x = TX + s_ * 11.0
-        out.append(box((x - 2.5, x + 2.5), (TY - 15.6, TY + 15.6), (5.3, 7.95)))
-        out += [box((x - 1.9, x + 1.9), (TY + dy - 2.4, TY + dy + 2.4), (0.0, 5.4)) for dy in (-10, 10)]
-    # the hearth: a ring of stones a body jumps over, the embers, the cauldron
-    out.append(cyl((HX, 26.0), 9.0, (0.0, 1.1)))
-    out += [cyl((HX + 10.0 * math.cos(2 * math.pi * k / 13), 26.0 + 10.0 * math.sin(2 * math.pi * k / 13)), 2.4, (0.0, 3.3))
-            for k in range(13)]
-    out.append(cyl((HX - 4.6, 27.4), 5.0, (0.0, 10.3)))
-    out += [cyl((HX + s_ * 14.6, -4.4), 2.3, (0.0, 11.0)) for s_ in (-1, 1)]
-    out += [cyl((31.5 + s_ * 7.4, -4.6), 2.5, (0.0, 5.6)) for s_ in (-1, 1)]
-    out.append(box((22.6, 40.4), (-5.8, -3.5), (5.6, 7.9)))
-    for x, y, s_ in ((-27, -60, 3.4), (33, -62, 3.0), (20.5, -51.0, 2.0), (-20, -52, 1.8)):
-        out.append(cyl((x, y), round(s_ * 0.92, 2), (0.0, round(s_ * 1.42, 1))))
-    out += [cyl((x, y), 0.7, (0.0, h)) for x, y, h in ((-63, -59, 6.0), (58, -62, 6.4), (47, -64, 4.4), (-52, -64, 4.4))]
-    return out
-
-
-PREPARED['world_giants_hold_01'] = {
-    # Lodowe Szczyty, the Frost Giants' Hold (frostpeak_pass, 78-86; the Hall of Thrones): a roofless hall of megaliths
-    # and whole pines 45-60 high, its doorway 26 x 47 under a mammoth's skull, the hearth a room wide, the throne 45, the
-    # yard with a table 15 up, the throwing ledge at 25 with five giants' steps and a snow ramp beside them, the ring of
-    # boulders and ice, the crag of 60 with a frozen fall. The origin is the model's middle, the way in at -Y.
-    'art': 'twierdza-olbrzymow/v01.glb', 'source': 'swiat.twierdza-olbrzymow v01', 'prefix': 'twierdza',
-    'art_build': 'twierdza-olbrzymow/build.py',
-    'drop': ['world_giants_hold_01__ref'],
-    'mats': dict(PREPARED_MATS, megalit='Slate', megalit2='Slate', megalit3='Slate', plyta='Slate', plyta2='Slate',
-                 runa='Slate', udeptany='Snow', slad='Snow', lod_g='Ice', sloj='Wood', metal2='Metal', ser='SmoothPlastic',
-                 chleb='SmoothPlastic', piana='SmoothPlastic', zupa='SmoothPlastic', pioro='SmoothPlastic', jajo='SmoothPlastic',
-                 wegiel='Slate', zar='Neon', ogien2='Neon'),
-    'shadowless': ['twierdza_zar', 'twierdza_ogien', 'twierdza_ogien2', 'twierdza_slad', 'twierdza_udeptany', 'twierdza_runa',
-                   'twierdza_lina'],
-    'lights': [fire((12, 25, 9.5), 45, 2.0, '#FF8033'), fire((12, 32, 25), 45, 1.0, '#FF8033'), fire((-20, -69, 14), 24, 1.4, '#FF8033'),
-               fire((24, -69, 14), 24, 1.4, '#FF8033'), light((45, 13, 9), 24, 1.2, '#59ADFF', lamp=False)],
-    'collide_fn': giants_hold_collision,
-}
-# (end twierdza-olbrzymow)
 
 # prepared: krysztaly-jeziora
 def crystal_heart_collision(objs, spec):

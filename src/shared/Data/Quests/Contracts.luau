@@ -794,7 +794,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_pass",
-		objectives = { { type = "kill", n = 33, monster = "frostGiant", area = "frostpeak_pass" } },
+		objectives = { { type = "kill", n = 36, monster = "frostGiant", area = "frostpeak_pass" } },
 		reward = { exp = 92593, gold = 332, marks = 9 },
 	},
 	{
@@ -826,7 +826,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_pass",
-		objectives = { { type = "kill", n = 34, monster = "frostGiant", area = "frostpeak_pass" } },
+		objectives = { { type = "kill", n = 37, monster = "frostGiant", area = "frostpeak_pass" } },
 		reward = { exp = 99474, gold = 344, marks = 10 },
 	},
 	{
@@ -853,7 +853,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_pass",
-		objectives = { { type = "kill", n = 34, monster = "frostGiant", area = "frostpeak_pass" } },
+		objectives = { { type = "kill", n = 38, monster = "frostGiant", area = "frostpeak_pass" } },
 		reward = { exp = 106588, gold = 356, marks = 10 },
 	},
 	{

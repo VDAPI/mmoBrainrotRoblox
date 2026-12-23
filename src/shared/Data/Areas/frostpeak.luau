@@ -43,8 +43,7 @@ local SITES: { [string]: Site } = {
 	climbersCamp = { x = -470, z = 604, rot = 250 }, -- the fallen climbers' camp at its foot
 	-- Giants' Pass
 	giantsGate = { x = 94, z = -14, rot = 90 }, -- two seated colossi on the spurs by the road
-	-- the Hall of Thrones: the yard of the Frost Giants' Hold (Data/WorldModels giants_hold at 222, 106)
-	thrones = { x = 220, z = 78, rot = 0 },
+	thrones = { x = 196, z = 104, rot = 0 }, -- the Hall of Thrones round the giants' fire
 	boulderField = { x = 10, z = 130, rot = 0 }, -- a field of boulders and craters of the giants' throws
 	-- Frozen Lake
 	-- R10: the trappers' camp on the lake's north shore (Data/WorldModels trapper_camp): the model's origin, the shore at
@@ -207,8 +206,6 @@ local data: Types.MapAreas = {
 		{ points = { 290, -560, 420, -540, 540, -522, 624, -500 }, width = 8, material = "Salt" },
 		-- the spur from the Grotto road to the Yeti Caves' gate of ice (Data/WorldModels yeti_caves), on the top bench
 		{ points = { -244, -656, -264, -694, -278, -714, -300, -718 }, width = 8, material = "Salt" },
-		-- the spur from the pass road to the Frost Giants' Hold's gate (Data/WorldModels giants_hold)
-		{ points = { 220, -34, 220, 20 }, width = 10, material = "Salt" },
 		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
 		{ points = { 289, 442, 289, 556 }, width = 8, material = "Salt" },
 	},
@@ -279,7 +276,7 @@ local data: Types.MapAreas = {
 		at("trapperLodge", 72), -- R10: the trappers' camp, a safe place (Data/WorldModels trapper_camp)
 		at("climbersCamp", 22),
 		at("giantsGate", 36),
-		{ x = 222, z = 106, r = 94 }, -- the Hall of Thrones, the whole of the giants' hold (giants_hold)
+		at("thrones", 30),
 		at("boulderField", 16),
 		at("frozenBoat", 16),
 		at("frozenFalls", 30),

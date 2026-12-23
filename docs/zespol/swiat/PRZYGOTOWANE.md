@@ -20,7 +20,6 @@ terenu, dróg i łowisk działają od razu po wejściu gałęzi na `main`.
 | `rowniny-salamander` | `world_salamander_springs_01` | `salamander_springs` | `ec17ea89` | Pustkowia | wspólna baza (b6bcf9ed); miejsce `salamanderSprings`, odnoga drogi, sumy w `tests/ashen` | czeka |
 | `jaskinie-yeti` | `world_yeti_caves_01` | `yeti_caves` | `c16243bc` | Szczyty | kolizja piętrami (7d3fae8d, ae1b63ec, aff36301); przesunięte `yetiDen`, sumy w `tests/frostpeak`; kontrakty `slopes` | czeka |
 | `dolina-wilkow` | `world_ice_wolf_valley_01` | `ice_wolf_valley` | `54f097c6` | Szczyty | kolizja piętrami (jw.); miejsce `iceWolfValley`, sumy w `tests/frostpeak`; kontrakty `valley` | czeka |
-| `twierdza-olbrzymow` | `world_giants_hold_01` | `giants_hold` | `75f596ea` | Szczyty | kolizja piętrami (jw.); przesunięte `thrones` (cel `side_fp_thrones`), `Ambience`, `tests/sidequests`, `tests/questplace`; kontrakty `pass` | czeka |
 | `krysztaly-jeziora` | `world_crystal_heart_01` | `crystal_heart` | `f93f06e9` | Szczyty | kolizja piętrami (jw.); kotwica `crystal_garden`, rampa na lód, `tests/questplace`, sumy w `tests/frostpeak`; kontrakty `lake` | czeka |
 | `wiszacy-most` | `world_hanging_bridge_01` | `hanging_bridge` | `a4b2da0e` | Bór/Pustkowia | a525483e, 642de1d3; tarasy ±44 na `wiszacy_most` (`Data/Terrain/Passes`), `WayDangers` | czeka |
 | `kryjowka-przemytnikow` | `world_smuggler_den_01` | `smuggler_den` | `7f90c8c2` | tunel Łąki/Bór | a525483e; hala r 45 i laguna r 22 w `Data/Terrain/Tunnels` | czeka |

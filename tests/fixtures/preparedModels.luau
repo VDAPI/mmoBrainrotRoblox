@@ -88,10 +88,6 @@ PREPARED.yeti_caves = { flat = 80, bad = { 0, 40 } } -- its back in the slope be
 PREPARED.ice_wolf_valley = { replaces = false, flat = 70, bad = { 0, 0 } } -- its back in the valley's side; no camp stood there
 -- (end dolina-wilkow)
 
--- prepared: twierdza-olbrzymow
-PREPARED.giants_hold = { bad = { -40, 0 } }
--- (end twierdza-olbrzymow)
-
 -- prepared: krysztaly-jeziora
 PREPARED.crystal_heart = { bad = { 0, -40 } }
 -- (end krysztaly-jeziora)

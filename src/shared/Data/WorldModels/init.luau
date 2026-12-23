@@ -1759,47 +1759,6 @@ table.insert(PLACEMENTS, {
 })
 -- (end dolina-wilkow)
 
--- prepared: twierdza-olbrzymow
-GEO.world_giants_hold_01 = require("@self/Models/world_giants_hold_01") :: any
-table.insert(PLACEMENTS, {
-	id = "giants_hold",
-	model = "world_giants_hold_01",
-	prepared = true,
-	map = "frostpeak",
-	role = "camp",
-	at = { x = 222, z = 106 }, -- the hold's middle; Data/Areas/frostpeak sites.thrones is its yard (220, 78)
-	rot = 0, -- the gate (Blender -Y) north to the pass road, the hall's back to the South Ridge
-	ground = {
-		samples = { { 0, 0 }, { 0, -40 }, { -40, -20 }, { 40, -20 }, { -40, 40 }, { 40, 40 }, { 2, -66 } },
-		sink = 0,
-	},
-	pads = { { x = 0, y = 0, rIn = 68, rOut = 78, h = 0, material = "Snow" } },
-	clear = 90,
-	persistent = false,
-	replacesBuilds = {
-		"giantsFire",
-		"thrones",
-		"Throne_1",
-		"Throne_2",
-		"GiantsMeal",
-		"RuneStone_0",
-		"RuneStone_1",
-		"RuneStone_2",
-		"RuneStone_3",
-		"RuneStone_4",
-		"RuneStone_5",
-	},
-	sites = { "thrones" },
-	camp = {
-		area = "frostpeak_pass",
-		kind = "frostGiant",
-		plaza = { { 2, -28, 16 } },
-		gate = { 2, -62 },
-		door = { 2, -76 },
-	},
-})
--- (end twierdza-olbrzymow)
-
 -- prepared: krysztaly-jeziora
 GEO.world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: any
 table.insert(PLACEMENTS, {
