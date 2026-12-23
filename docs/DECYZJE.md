@@ -8564,3 +8564,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 bossy R06: sala Grimroka i Azgora wyższa niż 56 z karty (komin 70, Paszcza 78). Nisza pieca to (0, -116) r 50 zamiast
   (0, -124), żeby skała domykała się w zapisanym terenie (±182); nisze sięgające areny nie mają falowania podłogi (`still`).
 - 2026-12-23 bossy R06: lawa fosy Azgora świeci samym terenem (`LavaMoat_*` z 14 lampami zastąpiony), żeby sala trzymała 10 lamp.
+- 2026-12-23 bossy ruchy (właściciel: ruchów nie ocenia, po krytyku prosto do gry): każdy boss ma styl w osobnym pliku
+  (`Data/{Grimrok,Morvane,Azgor,Vaelgrath,Hrimvald}Style`), `Data/BossStyles` to tylko rejestr. Chwile ciosów serwera bez zmian.
+- 2026-12-23 bossy ruchy: ruchy pisane pod zmierzoną broń i kości prawdziwych siatek (Grimrok: topór w lewej dłoni; Morvane nie ma berła);
+  zwykły wyvern zostaje przy swoim stylu.

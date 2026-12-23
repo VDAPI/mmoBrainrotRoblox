@@ -18423,3 +18423,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Przegląd sal w `caveview` (tester): płomienie, oczy i runa Grimroka były czarne (emisja na czarnym → `boss_halls.py` bierze kolor
   emisji); kosze ognia przy bębnach i kamień z runą wisiały; ściany krypty i pieca zjadały nisze królów, piece i rury (`CaveShapes`:
   spokojniejsza ściana, nieco większe sale, dwa sklepienia nad rurami); dwa pęki świec Morvane stały pod galerią.
+
+## 2026-12-23 bossy: ruchy pięciu bossów od nowa
+- `Data/*Style.luau` pięciu bossów, `Data/BossMotions` (ryk Grimroka 2,3 s, śmierć Morvane i Vaelgratha), `Data/MotionFx` (Azgor, Vaelgrath),
+  `Data/BipedRigs` (pysk). Źródła i film bossa na prawdziwej siatce: `art/zespol/bossy/anim-<boss>/` (`film.luau`, `WPISY.md` z prośbami do
+  silnika: ręce w biegu, ogon smoka, wejście bez mignięcia postawy). Bez Studio.

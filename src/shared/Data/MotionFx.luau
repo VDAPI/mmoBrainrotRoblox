@@ -557,7 +557,6 @@ end
 -- Style id -> action name -> its effects.
 MotionFx.STYLES = table.freeze({
 	azgor = freezeAll(AZGOR),
-	wyvern = freezeAll(WYVERN),
 	wyvern = freezeAll(VAELGRATH),
 	wyvernRegular = freezeAll(WYVERN_REGULAR),
 	dragon = freezeAll(DRAGON),
