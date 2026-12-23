@@ -3,7 +3,8 @@ import os, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 TXT = {'v1': 'brama wodna v1   trzy łuki na filarach, strażnica kołowrotu krat   dół: od zewnątrz, z chodnika muru',
-       'v2': 'brama wodna v2   jeden szeroki łuk, dwie okrągłe basztki   dół: od zewnątrz, z chodnika muru'}
+       'v2': 'brama wodna v2   jeden szeroki łuk, dwie okrągłe basztki   dół: od zewnątrz, z chodnika muru',
+       'v3': 'brama wodna v3   zacieki spod wsporników, krokwie ganku, ciemniejsza dachówka   dół: od zewnątrz, z chodnika muru'}
 v = sys.argv[1]
 im = lambda s: Image.open(os.path.join(HERE, f'{v}_{s}.png')).convert('RGB')
 card = Image.new('RGB', (1280, 1080), (20, 24, 36))

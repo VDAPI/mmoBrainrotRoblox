@@ -1,9 +1,10 @@
 """miasto.brama-wodna (R19): the river's passage under the town wall, one model for the whole 32 studs.
 
-    python3 build.py              -> v1.glb, v2.glb, budzet.txt (triangles, boxes, end-section and hole checks)
+    python3 build.py              -> v1.glb .. v3.glb, budzet.txt (triangles, boxes, end-section and hole checks)
     python3 scene.py v1 1,2,3 28  -> v1_1.png ..; python3 karta.py v1
 
 v1  three arches on two piers with cutwaters, a jettied windlass house (red tile) over the middle arch.
+v3  v1 with ragged damp from the corbels' feet, rafters under the walk's roof, darker mixed tiles, no moss on the town face.
 v2  one wide arch between two low round turrets (slate cones), the windlass on the walk under a cross gable.
 
 Axes: 1 unit = 1 stud, Z up, wall along X (x -16..16), outside of the town = +Y, wall axis y 0, walk z 16.
@@ -452,8 +453,8 @@ def window(g, o, u, s, z0, z1, w, off, bars=2):
         rect_on(g, 'drewno', o, u, x - 0.06, x + 0.06, z0, z1, off + 0.05)
 
 
-# ---------------------------------------------------------------- v1
-def var1():
+# ---------------------------------------------------------------- v1, v3
+def var1(v3=False):
     g = B.Geo('wod')
     rng = random.Random(1907)
     B.BLOCKS.clear()
@@ -471,6 +472,8 @@ def var1():
     W, Y0, Y1 = 5.3, 1.95, 6.5            # the windlass house: half width, its open back to the walk, its front
     parapet(g, rng, ((-HX, -W), (W, HX)), [s * (13.68 - k * STEP) for s in (-1, 1) for k in (0, 1)])
     walk(g, rng)
+    if v3:
+        rafters(g, W, Y0 - 0.12)
     for x in (-7.2, 7.2):                 # over the piers: never on a keystone's axis
         B.arrow_slit(g, rng, OUT, x, 10.75)
     # jetty: five stepped corbels, floor slab, stone breast
@@ -520,8 +523,12 @@ def var1():
     ox, y0, y1, ym, zr = W + 1.1, Y0 - 1.25, Y1 + 1.25, (Y0 + Y1) / 2, 29.0
     ze = EV - 0.3
     kw = dict(bands=5, key='dachowka', lkey='dachowka_l')
-    roof_plane(g, (-ox, y0, ze), (ox, y0, ze), (-ox, ym, zr), (ox, ym, zr), **kw)
-    roof_plane(g, (ox, y1, ze), (-ox, y1, ze), (ox, ym, zr), (-ox, ym, zr), **kw)
+    if v3:
+        tiles(g, (-ox, y0, ze), (ox, y0, ze), (-ox, ym, zr), (ox, ym, zr), (1, 4, 5))
+        tiles(g, (ox, y1, ze), (-ox, y1, ze), (ox, ym, zr), (-ox, ym, zr), (2, 5))
+    else:
+        roof_plane(g, (-ox, y0, ze), (ox, y0, ze), (-ox, ym, zr), (ox, ym, zr), **kw)
+        roof_plane(g, (ox, y1, ze), (-ox, y1, ze), (ox, ym, zr), (-ox, ym, zr), **kw)
     for y in (y0, y1):
         q = [(-ox, y, ze - 0.06), (ox, y, ze - 0.06), (ox, ym, zr - 0.06), (-ox, ym, zr - 0.06)]
         g.poly('drewno', q if y == y1 else q[::-1])
@@ -546,8 +553,95 @@ def var1():
             q = [(s * (ox + 0.02), y, ze - d * 0.6), (s * (ox - 0.22), y, ze - d * 0.6), (s * (ox - 0.22), ym, zr - d), (s * (ox + 0.02), ym, zr - d)]
             n = (Vector(q[1]) - Vector(q[0])).cross(Vector(q[3]) - Vector(q[0]))
             g.poly('drewno', q if n.z < 0 else q[::-1])
-    marks(g, rng, (-14.62, -8.94, 10.84, 12.73), (-12.3, 9.0, 13.0), (-12.4, -3.4, 3.1, 12.3))
+    if v3:
+        marks3(g, rng)
+    else:
+        marks(g, rng, (-14.62, -8.94, 10.84, 12.73), (-12.3, 9.0, 13.0), (-12.4, -3.4, 3.1, 12.3))
     plaque(g, 0.0)
+    return g
+
+
+def tiles(g, lo0, lo1, hi0, hi1, second, bands=7):
+    """roof_plane row by row, the rows in `second` in the second tile."""
+    lo0, lo1, hi0, hi1 = map(Vector, (lo0, lo1, hi0, hi1))
+    down = (lo0 - hi0).normalized()
+    sn = (lo1 - lo0).cross(hi0 - lo0).normalized()
+    sn = sn if sn.z > 0 else -sn
+    for k in range(bands):
+        key = 'dachowka2' if k in second else 'dachowka'
+        a0, a1, b0, b1 = (p.lerp(q, t) for t in (k / bands, (k + 1) / bands) for p, q in ((lo0, hi0), (lo1, hi1)))
+        if k:
+            dn = sn * 0.16 + down * 0.05
+            q = [a0 + dn, a1 + dn, a1, a0]
+            g.poly(key, [tuple(v) for v in (q if (q[1] - q[0]).cross(q[3] - q[0]).dot(down) > 0 else q[::-1])])
+            a0, a1 = a0 + dn, a1 + dn
+        q = [a0, a1, b1, b0]
+        g.poly(key, [tuple(v) for v in (q if (q[1] - q[0]).cross(q[3] - q[0]).z > 0 else q[::-1])])
+
+
+def rafters(g, house, yh):
+    """Seven rafters under the walk's roof, from the top of the long beam to the merlons, the house's flank or header (yh):
+    they stop on the beam, off the posts, so no timber passes through another."""
+    y0 = -HY + 0.65
+    top = lambda y: 19.13 + 1.3 * (y + 4.2) / 7.25
+    for x in (-13.9, -10.0, -5.62, 0.0, 5.62, 10.0, 13.9):
+        y1 = yh if abs(x) < house else 3.03
+        z0, z1, w = 19.31, top(y1) - 0.34, 0.2
+        g.poly('drewno2', [(x - w, y0, z0), (x - w, y1, z1), (x + w, y1, z1), (x + w, y0, z0)])
+        for s in (-1, 1):
+            q = [(x + s * w, y0, z0), (x + s * w, y1, z1), (x + s * w, y1, top(y1)), (x + s * w, y0, top(y0))]
+            g.poly('drewno2', q if s > 0 else q[::-1])
+        if abs(x) > house:
+            g.poly('drewno2', [(x + w, y1, z1), (x - w, y1, z1), (x - w, y1, top(y1)), (x + w, y1, top(y1))])
+
+
+def stain3(g, rng, side, x, z, length, w, m):
+    """mur-oporowy v3's damp: a patch from the corbel's foot running out in blunt tongues of unlike lengths."""
+    j = lambda a: a + rng.uniform(-0.035, 0.035)
+    l0, l1, l2 = j(-0.8), j(-1.0), j(-0.7)
+    c = [(-0.5, j(-0.3)), (-0.2, -0.56), (j(-0.16), -0.58), (0.06, -0.6), (0.1, j(-0.58)), (0.5, j(-0.4))]
+    n = 0
+    for p in ([(-0.44, 0), (0.42, 0), *c[::-1]],
+              [c[0], c[1], (-0.26, l0), (-0.44, l0 + 0.05)],
+              [c[2], c[3], (0.0, l2), (-0.1, l2 + 0.03)],
+              [c[4], c[5], (0.45, l1 + 0.1), (0.36, l1), (0.17, l1 + 0.04)]):
+        pts = [(x + m * a * w, z + b * length) for a, b in p]
+        for sd, fy, x0, x1, z0, z1, off, key in B.BLOCKS:
+            if sd != side or fy != HY or key == 'k_dark':
+                continue
+            q = pts
+            for ax, at, sg in ((0, x0, 1), (0, x1, -1), (1, z0, 1), (1, z1, -1)):
+                q = B.clip(q, ax, at, sg) if q else q
+            if len(q) > 2 and abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1]))) / 2 > 0.02:
+                P(g, 'zacieki', side, q, off + 0.025)
+                n += 1
+    if n < 3:
+        print('stain hidden', side, x, z)
+
+
+def marks3(g, rng):
+    """v3: damp only right under a corbel, a strut's foot or the string course; moss only where a ledge carries it."""
+    for i, (side, x, z, ln, w) in enumerate((
+            (OUT, -14.62, 14.4, 1.7, 0.56), (OUT, -8.94, 14.4, 2.9, 0.6), (OUT, 7.05, 14.4, 1.4, 0.52), (OUT, 10.84, 14.4, 3.5, 0.62), (OUT, 12.73, 14.4, 2.1, 0.55),
+            (OUT, -5.1, 9.5, 2.7, 0.55), (OUT, 13.7, 9.5, 1.3, 0.5),
+            (TOWN, -11.36, 13.35, 3.3, 0.6), (TOWN, -6.32, 13.35, 1.5, 0.52), (TOWN, 4.64, 13.35, 2.0, 0.54), (TOWN, 9.68, 13.35, 3.8, 0.62), (TOWN, 11.36, 13.35, 1.7, 0.5))):
+        stain3(g, rng, side, x, z, ln, w, (-1, 1, 1, -1, 1)[i % 5])
+    for side, x, z, w, off in ((OUT, -13.2, 10.0, 0.9, 0.2), (OUT, 10.6, 10.0, 1.3, 0.2), (TOWN, -14.0, 2.3, 0.8, 0.31), (OUT, 14.0, 2.3, 0.7, 0.31)):
+        n = 7
+        top = [(x - w + 2 * w * k / n, z + (0.0 if k in (0, n) else rng.uniform(0.12, 0.5))) for k in range(n + 1)]
+        low = [(x - w * 0.8 + 1.6 * w * k / 4, z - rng.uniform(0.03, 0.3)) for k in range(5)]
+        P(g, 'mech', side, low + top[::-1], off)
+
+
+def var3():
+    """v1 with the critic's points; the plinth shares the mortar's mesh (two near-equal greys), the second tile takes its place."""
+    alias = dict(B.ALIAS)
+    kit.MATS.update({'dachowka': ('5A2F23', 'Slate', 0.9), 'dachowka2': ('47302A', 'Slate', 0.92)})
+    B.ALIAS.update({'k_cokol': 'fuga', 'rock': 'fuga', 'rock2': 'fuga'})
+    kit.NEON_STRENGTH = 1.0               # amber in any viewer, not white; Roblox takes the colour
+    g = var1(True)
+    B.ALIAS.clear()
+    B.ALIAS.update(alias)
     return g
 
 
@@ -740,7 +834,7 @@ def var2():
     return g
 
 
-VARIANTS = {'v1': var1, 'v2': var2}
+VARIANTS = {'v1': var1, 'v2': var2, 'v3': var3}        # v3 last: it changes kit's tile and Neon
 
 
 # ---------------------------------------------------------------- export and checks
@@ -790,7 +884,7 @@ def export():
         bpy.context.view_layer.update()
         for s in (-1, 1):
             for dx in (0.2, 0.9, 1.5):
-                a, b = section(objs, s * (HX - dx), zs), [(*q[:3], q[3] and q[3].replace('otwor__Slate', 'krata__CorrodedMetal').replace('rock__Basalt', 'k_cokol__Slate')) for q in section(mu, s * (8 - dx), zs)]
+                a, b = section(objs, s * (HX - dx), zs), [(*q[:3], q[3] and q[3].replace('otwor__Slate', 'krata__CorrodedMetal').replace('rock__Basalt', 'fuga__Slate' if vn == 'v3' else 'k_cokol__Slate')) for q in section(mu, s * (8 - dx), zs)]
                 bad = [(p, q) for p, q in zip(a, b) if (p[2] is None) != (q[2] is None) or (p[2] is not None and (abs(p[2] - q[2]) > 0.06))]
                 tone = [(p, q) for p, q in zip(a, b) if p not in [x for x, _ in bad] and p[3] != q[3]]
                 lines.append(f'    end x {s * (HX - dx):+.1f}: {len(bad)} depth, {len(tone)} tone differences of {len(a)} rays' + (f' e.g. {bad[:2]}' if bad else '') + (f' tone {tone[:2]}' if tone else ''))

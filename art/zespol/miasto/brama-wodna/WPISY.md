@@ -1,4 +1,4 @@
-# miasto.brama-wodna v1, v2: wpisy
+# miasto.brama-wodna v1, v2, v3: wpisy
 
 `python3 build.py` (GLB, `budzet.txt`: trójkąty, pudła, porównanie końców z `../mur/v2_a.glb`), `python3 scene.py v1 1,2,3 24`,
 `python3 karta.py v1`. Kamień, daszek ganku, blanki i belki z `../mur` (v2), bez kopii: `build.py` ładuje `../mur/build.py`.
@@ -7,6 +7,12 @@
 |---|---|---|---|---|
 | `v1.glb` | trzy łuki na dwóch filarach z ostrogami, nad środkowym wykusz-strażnica z kołowrotem, czerwona dachówka | 4174 | 16 | ±16 / −6,270..7,750 / −8..29,220 |
 | `v2.glb` | jeden szeroki łuk między dwiema niskimi okrągłymi basztkami (łupek), kołowrót na chodniku, szczyt nad nim | 4522 | 15 | ±16 / −5,650..9,750 / −8..29,500 |
+| `v3.glb` | v1 z poprawkami krytyka (niżej); bryła, osie, kolizje i końce x ±16 jak w v1 | 4351 | 16 | jak v1 |
+
+v3 względem v1: bez mchu na ścianie od miasta; 12 węższych, postrzępionych zacieków różnej długości, każdy od stopy wspornika,
+zastrzału albo gzymsu; 7 krokwi pod daszkiem chodnika (od wierzchu belki do blanek, boku i nadproża strażnicy, żadna nie nad słupem);
+dachówka ciemniejsza w dwóch odcieniach, 7 rzędów; szyby #FFB35C także na renderze. Cokół ma teraz siatkę i kolor `wod_fuga`
+(#3F3D3A zamiast #403E3B), dzięki czemu drugi odcień dachówki mieści się w 16 siatkach.
 
 0 PointLight, światło tylko Neon (`wod_ogien`).
 
@@ -26,19 +32,20 @@
 ["wall:watergate"] = {
 	fit = "height",
 	size = 1,
-	city = { -- v1 (albo v2: sink = 8 / 37.5, anchor = { 0, 2.05 })
+	city = { -- v1 i v3 (albo v2: sink = 8 / 37.5, anchor = { 0, 2.05 })
 		{ model = "city_watergate_01", weight = 1, scale = { 1, 1 }, yaw = false, sink = 8 / 37.22, anchor = { 0, 0.74 }, span = 1 },
 	},
 },
 ```
 Bez obrotu (Blender +Y = −Z slotu, jak odcinek muru). W `Structures.walls` jeden kawałek 32 zamiast dwóch po 16 (dziś odcinek
 dzieli `PIECE` 24), `beginKit("wall:watergate", 0, 0, 0, 37.22, "shell", 33.2)` (v2: 37.5), stopa = wysokość 0 mapy, `kitLen` = 32 + 2 x
-`OVERLAP`. Dopóki modelu nie ma, zostają dzisiejsze pudełka. `tools/kit/town_models.py`: `'city_watergate_01': 'brama-wodna v1.glb'`.
+`OVERLAP`. Dopóki modelu nie ma, zostają dzisiejsze pudełka. `tools/kit/town_models.py`: `'city_watergate_01': 'brama-wodna v1.glb'` (albo `v3.glb`).
 
 ## `Data/KitColors.luau`
 wod_dach #343B47, wod_dachowka #6E392B (tylko v1), wod_drewno #3B2A1F, wod_drewno2 #4D3A2B, wod_fuga #3F3D3A, wod_glon #2C3A22,
 wod_k_cokol #403E3B, wod_k_dark #5E5C59, wod_k_light #8E8B85, wod_k_mid #817E79, wod_krata #211F1E, wod_mech #3F6136,
 wod_mokry #2B2D29, wod_ogien #FFB35C (Neon), wod_tynk #A69E8C, wod_zacieki #686560.
+v3: wod_dachowka #5A2F23, nowy wod_dachowka2 #47302A, bez wod_k_cokol; reszta jak wyżej.
 
 ## Kolizje (generator, pudła; x / y Blendera / z)
 1. Mur nad łukiem: ±16 / −3..3 / 8,5..16 (dziś zaczyna się na 6,5).

@@ -21,6 +21,9 @@ SHOTS = {
     'e': ((26.0, -30.0, 40.0), (0.0, 0.0, 14.0), 26),      # from above
     'f': ((-3.6, -2.2, 18.9), (0.6, 4.6, 17.3), 17),       # windlass
     'w': ((14.5, -0.9, 18.6), (-3.0, 0.8, 17.5), 18),       # the walk from the other end
+    'r': ((-9.4, -1.6, 17.6), (-3.5, -0.9, 19.3), 18),     # the walk's roof from below
+    'g': ((-14.0, -15.0, 9.0), (-8.0, -3.0, 12.0), 22),    # damp under the struts, town
+    'h': ((10.0, -14.0, 24.0), (0.0, 2.0, 24.5), 28),      # the house's roof, town
     's': ((0.0, 46.0, 11.0), (0.0, 0.0, 12.5), 24),        # square on, outside
     't': ((0.0, -46.0, 11.0), (0.0, 0.0, 12.5), 24),       # square on, town
 }
@@ -158,7 +161,7 @@ def render(vn, shots, samples, pct):
             bmesh.ops.translate(b, vec=Vector((dd * math.sin(a), dd * math.cos(a), dz)), verts=b.verts)
             mesh(b, m, 'peak')
     coat, skin = flat('coat', '#1E2A44'), flat('skin', '#B99A80')
-    for x, y, z in ((9.6 if vn == 'v1' else 6.2, -0.4, 16.0), (-26.0, -9.0, gh(-26, -9)), (27.0, 9.0, gh(27, 9))):
+    for x, y, z in ((6.2 if vn == 'v2' else 9.6, -0.4, 16.0), (-26.0, -9.0, gh(-26, -9)), (27.0, 9.0, gh(27, 9))):
         b = bmesh.new()
         rbox(b, (0, 0, 1.0), (1.5, 0.8, 2.0))
         rbox(b, (0, 0, 2.95), (1.8, 1.0, 1.9))
@@ -173,12 +176,12 @@ def render(vn, shots, samples, pct):
         light('POINT', p, 220, (1.0, 0.7, 0.4), size=0.6)
     for p in torches:
         light('POINT', p, 160, (1.0, 0.7, 0.4))
-    if vn == 'v1':
+    if vn != 'v2':
         light('POINT', (0, 5.6, 19.3), 60, (1.0, 0.7, 0.4))
     else:
         light('POINT', (-10.85, 5.0, 19.0), 40, (1.0, 0.7, 0.4))
         light('POINT', (10.85, 5.0, 19.0), 40, (1.0, 0.7, 0.4))
-    if shots[0] in '3wf':                 # Roblox ambient under the walk's roof (render only)
+    if shots[0] in '3wfr':                 # Roblox ambient under the walk's roof (render only)
         for x in (-11, -5, 1, 7, 13):
             light('POINT', (x, -0.4, 18.9), 26, (0.72, 0.76, 1.0), size=1.2)
     world(sc, outside)
@@ -200,7 +203,15 @@ def render(vn, shots, samples, pct):
         cam.location = loc
         cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         cd.lens = lens
-        sc.view_settings.exposure = 1.2 if s in '3wf' else 0.75 if s in '2sbc' else 0.6
+        sc.view_settings.exposure = 1.2 if s in '3wfr' else 0.75 if s in '2sbc' else 0.6
+        if vn != 'v1' and vn != 'v2':     # Neon shows its own colour (#FFB35C) instead of burning out to white
+            for m in bpy.data.materials:
+                bs = m.node_tree.nodes['Principled BSDF'].inputs if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes else None
+                if bs and bs['Emission Strength'].default_value > 0 and max(bs['Emission Color'].default_value[:3]) > 0:
+                    bs['Emission Color'].default_value = (*srgb('#FFB35C'), 1)
+                    bs['Emission Strength'].default_value = 2 ** -sc.view_settings.exposure
+                    bs['Base Color'].default_value = (0, 0, 0, 1)
+                    bs['Specular IOR Level'].default_value = 0
         sc.render.filepath = os.path.join(HERE, f'{vn}_{s}.png') if s in '123' else f'/tmp/wod_{vn}_{s}.png'
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)
