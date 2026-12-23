@@ -6,7 +6,7 @@ HEADER = """Volley v1a (animacje.volley): "the scythe". A broad straddle, the bo
 to 30 right in four hard beats (0.22, 0.34, 0.46, 0.58 = arrows 1, 3, 5, 7). At every beat the hips drop, the string hand
 strikes the chest and bounces open to the right (+0.045), then lays the next arrow on while the body swings on. After the
 last one the swing runs out and the hand stays open (0.70). Eight arrows (5A): the same beats on a clock that ends at 0.64.
-Crossbow: held flat at the hip in both hands, a kick after every beat, the right hand hauls the lever, 36 left to 9 right.
+Crossbow: held flat at the hip in both hands, a kick after every beat, the right hand hauls the lever out to the right, 36 left to 9 right.
 Generated: tools/anim/film/kin.py build v1a.spec.py (arms: ../doubleShot/serie.py, legs: ../frostTrap/noga.py, fan.py)."""
 META = {"recover": 0.25, "release": 0.22, "hit": 0.22, "run": True}
 MODE = "upright"
@@ -30,8 +30,8 @@ def bow(t, name, ease, b, lift, lean, hand, elbow, pitch=0, hl=-3, fore=-18, rf=
 
 FAR, OPEN, NOCK = ("draw", 1.0, 0.2), (1.5, 1.4, 0.35), ("draw", 0.22, 0.0)
 rows = [
- (0.07, "drops into the straddle, the bow swings flat to the left", "out", (6, -2, -0.2, 0), (4, -8, -4), ("arm", -38, 0, 30), (4, -60, 25), (0.1, 0.7, -0.85), (1.05, 1.0, -0.3), RU, LU),
- bow(0.15, "the first arrow drawn at the left edge", "out", BEATS[0], -0.42, -10, ("draw", 0.6, 0.05), (0.95, 1.5, 0.1)),
+ (0.07, "drops into the straddle, the bow swings flat to the left", "out", (6, -2, -0.1, 0), (4, -8, -4), ("arm", -38, 0, 30), (4, -60, 25), (0.1, 0.7, -0.85), (1.05, 1.0, -0.3), RU, LU),
+ bow(0.15, "the first arrow drawn at the left edge, the hips still high", "out", BEATS[0], -0.17, -8, ("draw", 0.6, 0.05), (0.95, 1.5, 0.1)),
  bow(0.22, "RELEASE 1", "inOut", BEATS[0], -0.52, -11, FAR, (1.2, 1.35, 0.45)),
 ]
 for i in range(3):
@@ -57,26 +57,28 @@ ST = ("stock", -0.42, -0.06)
 def xb(t, name, ease, b, lift, lean, hand, elbow, pitch=0, rf=RF, lf=LF):
     a, h, c, r = b
     at = ("stock", 0.65 + a / 90, -0.38)
-    return (t, name, ease, (h, -3, lift, r * .4), (c, lean, r), at, (pitch, 6, a), turn(hand, a), turn(elbow, a), rf, lf)
+    free = hand is LEVER  # the lever's place is given in the world, not in the frame of the shot
+    return (t, name, ease, (h, -3, lift, r * .4), (c, lean, r), at, (pitch, 6, a), hand if free else turn(hand, a), elbow if free else turn(elbow, a), rf, lf)
 
 
 print("== crossbow")
-LEVER = (1.3, 1.05, 0.05)
+LEVER, LELB = (1.5, 0.65, -0.05), (1.3, 1.0, 0.5)  # out to the right, in the player's sight
 xrows = [
- (0.07, "drops into the straddle, the crossbow swings to the left", "out", (6, -2, -0.2, 0), (4, -8, -4), ("stock", 1.45), (10, 0, 20), (0.4, 0.5, -0.8), (1.15, 0.75, 0.0), RU, LU),
- xb(0.15, "levelled at the left edge", "out", XB[0], -0.42, -9, ST, (1.2, 0.9, 0.0), 3),
+ (0.07, "drops into the straddle, the crossbow swings to the left", "out", (6, -2, -0.1, 0), (4, -8, -4), ("stock", 1.45), (10, 0, 20), (0.4, 0.5, -0.8), (1.15, 0.75, 0.0), RU, LU),
+ xb(0.15, "levelled at the left edge, the hips still high", "out", XB[0], -0.17, -7, ST, (1.2, 0.9, 0.0), 3),
  xb(0.22, "RELEASE 1", "inOut", XB[0], -0.52, -11, ST, (1.2, 0.9, 0.05)),
 ]
 for i in range(3):
     t, n = T[i], T[i + 1]
     xrows += [
      xb(t + 0.03, "the kick", "linear", XB[i], -0.58, -4, ST, (1.25, 1.0, 0.1), -12),
-     xb(t + 0.075, "the lever hauled back", "linear", mix(XB[i], XB[i + 1], .5), -0.42, -7, LEVER, (1.2, 1.3, 0.15), 4),
+     xb(t + 0.075, "the lever hauled back", "linear", mix(XB[i], XB[i + 1], .5), -0.42, -7, LEVER, LELB, 4),
      xb(n, f"RELEASE {i + 2}", "linear", XB[i + 1], -0.52, -11, ST, (1.2, 0.9, 0.05)),
     ]
 xrows += [
- xb(0.63, "the last kick, the swing runs on", "out", (-12, -16, -39, 9), -0.6, -4, ST, (1.25, 1.0, 0.15), -15),
- xb(0.7, "held", "inOut", (-10, -15, -37, 8), -0.54, -8, ST, (1.2, 0.8, 0.1), 6),
+ xb(0.61, "the last kick, the swing runs on", "linear", (-11, -15, -38, 8), -0.6, -4, ST, (1.25, 1.0, 0.15), -15),
+ xb(0.655, "the lever hauled once more", "out", (-12, -16, -39, 9), -0.55, -5, LEVER, LELB, 2),
+ xb(0.72, "held", "inOut", (-10, -15, -37, 8), -0.54, -8, LEVER, LELB, 6),
  (0.79, "up", "inOut", (-10, -1, -0.16, 0), (-16, -3, 3), ("stock", 1.45), (12, 0, -6), (0.8, 0.2, -0.4), (1.15, 0.7, 0.05), (0.6, -1.85, 0.15), (-0.55, -1.8, -0.12), 0.2),
  (0.87, "feet home", "inOut", (-2, 0, -0.04, 0), (-3, 0, 0), (-0.92, -0.08, -0.4), (8, 0, 0), (1.02, -0.1, -0.1), (1.05, 0.75, 0.1), R0, L0, 0.6),
 ]

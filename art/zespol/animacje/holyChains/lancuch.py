@@ -1,5 +1,5 @@
 """Keys of the holyChains specs: fortuneDice/kosci.py (feet on the ground, both arms from their targets, mace by its aim).
-cross() prints how near the two forearms come between the keys (they are 0.16 thick each: under 0.32 they touch)."""
+cross() prints how near the two forearms come between the keys (they are 0.16 thick each: under 0.32 they touch); upright() takes some of the lean off the head."""
 import math
 import os
 import sys
@@ -11,6 +11,22 @@ from kosci import key, kin, solve  # noqa: E402,F401
 def segments(a, b, c, d, n=14):
     at = lambda p, q, u: [x + (y - x) * u for x, y in zip(p, q)]
     return min(math.dist(at(a, b, i / n), at(c, d, j / n)) for i in range(n + 1) for j in range(n + 1))
+
+
+def upright(keys, roll):
+    """Rolls the head on the chest by roll[t] degrees (+ = towards the left shoulder); the face keeps pointing at the target."""
+    for t, _, _, sp in keys:
+        if t in roll:
+            sp["pose"]["neck"] = [*kin.neck_to(sp["pose"], sp.get("look", (0, 0)))[:2], roll[t]]
+    return keys
+
+
+def right(keys, angles):
+    """The right arm (shoulder, elbow, wrist x and z) given outright: found by stormArmor/burza.py solve(), least turning between the keys."""
+    for (_, _, _, sp), a in zip(keys, angles):
+        sp.pop("arm", None)
+        sp["pose"].update(rShoulder=list(a[:3]), rElbow=[a[3], 0, 0], rWrist=[a[4], 0, a[5]])
+    return keys
 
 
 def cross(keys):

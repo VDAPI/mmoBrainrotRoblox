@@ -7,12 +7,12 @@ import os  # noqa: E402
 import sys  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lancuch import cross, key, solve  # noqa: E402
+from lancuch import cross, key, solve, upright  # noqa: E402
 
 META = {"recover": 0.28, "hit": 0.25, "run": True}
 R = dict(at=(0.6, -1.05), out=6); L = dict(at=(-1.0, 0.15), out=55)
 
-KEYS = cross(solve([
+KEYS = upright(cross(solve([
     key(0.09, "the fist rises back beside the left shoulder, the right foot leaves the ground", "out", ((1.25, 0.2, -0.75), 22, -20),
         [2, 14, 0, -0.12], [2, 14, 0], (-1.6, 1.15, 0.2), (1, 0, 0), (-1.6, 0.6, 0.55), dict(air=(0.42, -1.8, -0.25)),
         dict(at=(-0.6, 0.05), out=25)),
@@ -21,9 +21,9 @@ KEYS = cross(solve([
     key(0.21, "the hips turn, the arm comes over", "linear", ((1.45, 0.25, -0.2), -18, -45),
         [-5, 2, 0, -0.42], [-10, -2, 0], (-1.5, 1.6, -0.95), (0.6, 0, -1), (-1.65, 1.3, -0.2), dict(air=(0.6, -1.82, -0.95)), L),
     key(0.25, "HIT: the link driven down at the target's feet, long lunge on the right leg, the mace low behind", "linear", ((1.45, 0.2, 0.7), -48, -70),
-        [-17, -14, 0, -0.66], [-28, -20, 0], (-1.2, -0.55, -1.9), (0.5, 0.2, -1), (-1.15, 0.1, -1.4), R, L),
+        [-17, -14, 0, -0.66], [-28, -20, 0], (-1.05, -0.78, -2.0), (0.5, 0.2, -1), (-1.05, -0.1, -1.45), R, L),
     key(0.30, "the chain bites, the hand closes on it", "out", ((1.45, 0.25, 0.8), -52, -76),
-        [-18, -16, 0, -0.72], [-30, -22, 0], (-1.15, -0.7, -1.95), (1, 0, -0.3), (-1.1, -0.05, -1.5), R, L),
+        [-18, -16, 0, -0.72], [-30, -22, 0], (-1.05, -0.92, -1.95), (1, 0, -0.3), (-1.05, -0.25, -1.45), R, L),
     key(0.36, "the weight goes back, the arm is dragged after it", "in", ((1.55, 0.2, 0.05), -5, -70),
         [-3, 2, 0, -0.55], [-6, 2, 0], (-1.5, 0.15, -0.75), (1, 0, 0), (-1.75, 0.65, -0.05), R, L),
     key(0.42, "YANK: the fist to the left hip, elbow far back, the body thrown back over the rear leg", "out", ((1.6, 0.4, -0.25), 28, -72),
@@ -34,4 +34,4 @@ KEYS = cross(solve([
         [15, 20, 0, -0.84], [15, 26, 0], (-1.55, 0.2, 0.65), (1, 0, 0), (-1.75, 0.65, 1.55), R, L),
     key(0.74, "the feet come back together", "inOut", ((1.15, 0.05, -0.6), 30, -14),
         [1, 3, 0, -0.14], [2, 4, 0], (-1.25, 0.0, -0.1), (1, 0.1, 0), (-1.25, 0.65, 0.3), dict(air=(0.45, -1.82, -0.3)), dict(air=(-0.6, -1.86, 0.05), out=25)),
-], [0, 0, 8, 40, -30, 0], [0, 0, -20, 30, 0, 0, 0]))
+], [0, 0, 8, 40, -30, 0], [0, 0, -20, 30, 0, 0, 0])), {0.25: 10, 0.30: 12, 0.36: 4})
