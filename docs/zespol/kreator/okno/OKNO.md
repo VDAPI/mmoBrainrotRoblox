@@ -1,29 +1,36 @@
-# Okno kreatora: projekt R01, v2 (2026-12-23)
+# Okno kreatora: projekt R01, v2 (2026-12-23), w kodzie od v3
 
-Makieta, kod gry bez zmian. Obrazy: `/mnt/project-files/zespol/kreator/R01/okno/` (`okno_pc_*`, `okno_telefon_*`,
-`okno_pc_w_grze` = to samo jako okno „Wygląd”). Źródła tutaj: `rendery.py` (Blender: warstwy miniatur, podgląd,
-sylwetki) → `zloz.py` (nakłada i barwi warstwy) → `makieta.html` + `renderuj.sh` (zrzuty i samokontrola: cele dotyku,
-ucięcia, nakładanie). Styl i części jak w przyjętej garderobie (okno-R03).
+Przyjęte (100) dla PC. **Telefon ma wyglądać tak samo jak PC** (uwaga właściciela: makiety `okno_telefon_*` z ikonami z
+boku wyglądały „jak inne UI”, nie używać ich): ta sama rama z okuciami, tabliczka „Nowy bohater”, zakładki u góry z ikoną
+i nazwą, lewa tablica z klasami i podglądem, prawa z miniaturami, dolna belka z imieniem. Tylko ciaśniej.
+
+- Obrazy makiety: `/mnt/project-files/zespol/kreator/R01/okno/okno_pc_*`. **Obrazy układu z kodu** (PC, w grze, telefon):
+  `/mnt/project-files/zespol/kreator/R02/okno/`, robi je `uklad.sh` z prawdziwych liczb `Logic/LookLayout`.
+- Źródła tutaj: `rendery.py` (Blender: warstwy miniatur, podgląd, sylwetki) → `zloz.py` (nakłada i barwi warstwy) →
+  `makieta.html` + `renderuj.sh`. Styl i części jak w przyjętej garderobie (okno-R03).
 
 ## Układ (piksele gry, 1920×1080)
 
-| Część | Kreator PC | „Wygląd” w grze PC | Telefon 998×461 (cele 52 = 44 px) |
+| Część | Kreator PC | „Wygląd” w grze PC | Telefon 998×461 (cele 52 = 44 pt) |
 |---|---|---|---|
 | Okno | 1400×810 na środku | 1240×720, jak garderoba | cały ekran pod paskiem Robloxa |
-| Nagłówek | „‹ Wróć”, „Nowy bohater” | „Wygląd”, × | ‹, imię, kostka, „Utwórz i graj” |
-| Lewa tablica | 544: klasy 70, przełącznik stroju 36, podgląd 524×524 | 434: sam podgląd | 264: klasy 52, podgląd z przełącznikiem u góry |
-| Zakładki | 5 u góry, ikona i nazwa | to samo | 5 ikon z lewej |
-| Prawa tablica | nazwa wybranej rzeczy, miniatury, kolory | to samo | miniatury przewijane, kolory przypięte |
-| Stopka | imię, kostka, „Utwórz i graj” | koszt, „Zmień wygląd” | brak (jest w nagłówku) |
+| Nagłówek | „‹ Wróć”, tabliczka „Nowy bohater” | „Wygląd”, × | jak PC, pas 44 (jak każde okno) |
+| Lewa tablica | 544: klasy 70, przełącznik stroju 36, podgląd 524×546 | sam podgląd | 280: klasy 54×52 bez nazw (nazwa nad postacią), podgląd 268×246 z przełącznikiem u góry |
+| Zakładki | 5 u góry, ikona i nazwa, 48 | to samo | to samo, 52, mniejsze odstępy |
+| Prawa tablica | nazwa wybranej rzeczy, miniatury, kolory na dole | to samo | nazwa, „Kup” i kolory w jednym rzędzie, pod nimi miniatury przewijane |
+| Belka | imię, kostka, „Utwórz i graj” | koszt, „Zmień wygląd” | jak PC, 52 |
+
+Jedna funkcja dla wszystkich rozmiarów: `Logic/LookLayout` (`window`, `page`, `nameRow`, `tabWidths`); gdy brakuje
+miejsca, najpierw maleją marginesy, potem znikają nazwy klas i podpis „Imię bohatera”.
 
 - **Pod podglądem:** „Losuj”, „Cofnij”, a po prawej dwa okrągłe przyciski: miecz (dymek „Pokaż atak”, raz pierwsza
   umiejętność klasy, jak dziś) i obrót. **Pod klasami:** mały przełącznik „Strój gry | Mój awatar”, działa jak dziś
   (ustawienie konta `robloxAvatar`). Oba są tylko w kreatorze; w oknie „Wygląd” ich nie ma, strój przełącza garderoba.
 - **Twarz:** 8 twarzy (4×2, kadr od brwi do brody, prawie na wprost), 6 brwi (sam pas oczu), 8 kolorów oczu, 16 odcieni skóry. Na telefonie przewija się całość.
-- **Telefon:** następny rząd widać w ok. połowie, żeby było jasne, że lista się przewija. Kafelek fryzury 98×87.
+- **Telefon:** widać kawałek następnego rzędu, żeby było jasne, że lista się przewija. Kafelek fryzury ok. 106×122, 6 w rzędzie.
+  Lista otwiera się na wybranej rzeczy. Sylwetki przewijają się w bok, suwaki stoją obok nich.
 - **Włosy:** 16 fryzur (6 w rzędzie, 125×146), 12 kolorów. **Zarost:** 16, te same kolory (kolor jest wspólny).
-- **Ozdoby:** 8 ozdób, 10 malunków, 6 kolorów malunku; ten sam kafelek, dwa podpisane rzędy. Bez makiety, bo modeli
-  ozdób na nowej głowie jeszcze nie ma.
+- **Ozdoby:** 8 ozdób, 10 malunków, 6 kolorów malunku; ten sam kafelek, dwa podpisane rzędy.
 - **Sylwetka:** 6 gotowych i trzy suwaki: wzrost, budowa (szerokość i grubość razem), głowa. Bez liczb: kreska na
   środku znaczy „zwykła”, a wynik widać na postaci.
 - Na wierzchu tylko nazwa wybranej rzeczy. Nazwy pozostałych w dymku (PC). (i) przy klasach: jak gra klasa, trzy paski,
@@ -33,7 +40,7 @@ ucięcia, nakładanie). Styl i części jak w przyjętej garderobie (okno-R03).
 - **Losuj** losuje wygląd (kostka przy imieniu losuje imię). **Cofnij** cofa ostatnią zmianę, także losowanie, do 20
   kroków; na początku jest szary. Zastępuje „Domyślny”. Przeciąganie suwaka to jeden krok.
 
-## Co znika z wierzchu (do potwierdzenia przez właściciela)
+## Co zniknęło z wierzchu
 
 - Pasek „jak gra klasa” pod sceną: zdanie i paski przechodzą pod (i). Pokaz ataku i „Strój gry | Mój awatar”
   **zostają** (właściciel już je przyjął), tylko mniejsze.
@@ -50,6 +57,10 @@ FOV 40, cel na osi postaci. Kąt 0 = twarz na wprost.
 | Włosy | 2,8 | 3,8 | 38° | cała fryzura, bok i końce |
 | Zarost, Ozdoby | 2,6 | 3,6 | 20° | głowa i pierś (długie brody) |
 | Sylwetka | 6,9 | 9,4 | 25° | cała postać na podeście |
+
+- Telefon: przełącznik i przyciski stoją na podglądzie, więc kamera cofa się tyle, żeby włosy były pod przełącznikiem, a
+  w Sylwetce stopy nad przyciskami (`LookLayout.cover` → `LookShots.view`).
+- „Mój awatar”: na każdej zakładce cała postać, bo wybory z listy na niej nie widać.
 
 - Zmiana zakładki: 0,35 s, łagodny start i koniec, naraz odległość, cel i kąt. Potem stoi; nic nie kręci się samo.
 - Przeciąganie obraca (jak dziś), przycisk ↷ obraca o pół obrotu i z powrotem. Kółko i szczypanie przybliżają.
@@ -83,24 +94,35 @@ renderów w kolorze, więc jakość jest sprawdzona.
   komórki, malunki 9, ozdoby 7. Razem ok. 131, po 42 w atlasie: 3 atlasy tylko z brwiami po dwie w komórce (4 komórki mniej).
 - Uproszczenia: miniatury włosów i zarostu są zawsze na twarzy Ardena, twarze zawsze w krótkich włosach, tęczówki w
   jednym kolorze. Dokładny wygląd pokazuje duży podgląd, jedyna rzutnia 3D w oknie.
-- Zanim atlas będzie wgrany, kafelek pokazuje nazwę (`ArtIcon` już umie zastępnik).
+- Zanim atlas będzie wgrany, kafelek pokazuje nazwę, a zakładka samą nazwę bez ikony.
 
-## Zmiany w kodzie
+### Kontrakt `Data/LookTiles` (generowany)
 
-| Plik | Zmiana |
+```lua
+SHEETS = { "ui_looks_01.png", ... }                -- arkusze 1024; id w Data/UiArtSheets, brak albo "" = niewgrany
+frames[kadr] = { under = {Layer}, over = {Layer}, focus = 0..1 } -- baza pod i nad warstwami; focus = co zostaje przy cięciu wysokości
+tiles[id] = { frame = kadr, layers = {Layer} }     -- id z ClassLooks / BodyLooks; hair_shaved i beard_none: layers = {}
+tabs[zakładka] = Layer                             -- face, hair, beard, extras, body
+Layer = { sheet = "ui_looks_01.png", x, y, w, h, tint = "skin" | "hair" | "paint" | nil }
+```
+
+Kadry: `face`, `hair`, `beard`, `brows` (2:1), `body`, `detail`, `paint`. Wszystkie warstwy jednego kafelka mają ten sam
+rozmiar. Barwione warstwy w szarości `#DCDCDC`. Przeliczenie barwy: `Logic/LookTileArt`.
+
+## Kod
+
+| Plik | Co robi |
 |---|---|
-| `UI/Components/LookPicker.luau` (741 l.) | zostaje składaniem: zakładki, nazwa, zakup. Kafelki do `LookPicker/Tile`, próbki do `LookPicker/Swatches`, sylwetki i suwaki do `LookPicker/Body`; `stepper` znika |
-| `UI/Components/LookPreview.luau` | `Focus` = zakładka zamiast `"face"`; kadry z nowego modułu; podest |
-| `Logic/LookShots.luau` (nowy) + spec | cztery kadry (odległość, cel, kąt) i czas przejścia |
-| `Logic/LookHistory.luau` (nowy) + spec | cofanie: stos 20, suwak jako jeden krok |
-| `Data/LookTiles.luau` (generowany) | id wyboru → atlas i prostokąt; `tools/postac/glowa/` dostaje `kafle.py` z `rendery.py` |
-| `UI/Screens/CharacterSelect/Creator.luau` (1093 l.) | okno z `Components/Window` w miejsce trzech kolumn; klasy jako cztery przyciski; bez paska; „Pokaż atak” jako okrągły przycisk, przełącznik stroju pod klasami; scenę rysuje `LookPreview`, a pokaz ataku i figura awatara przechodzą do niego z `ClassScene` |
-| `UI/Screens/LookWindow.luau` | te same części; rozmiar 1240×720; koszt i powód w stopce jak dziś |
-| `Logic/WorldLayout.CREATOR`, `Logic/GearLayout.look` | jedna funkcja układu dla obu okien (z klasami lub bez); `worldlayout.spec`, `gearlayout.spec` |
-| `Logic/UiArt`, `Data/UiArtSheets` | atlas `looks`, 5 ikon zakładek (`ikony/*.svg` stąd) |
-| `Localization/pl`, `en` | zakładki `look.tab.beard` „Zarost”, `.extras` „Ozdoby”, `.body` „Sylwetka”; `look.undo` „Cofnij” (en: Beard, Extras, Body, Undo) |
+| `Logic/LookLayout` | układ obu okien i stron, na PC, tablecie i telefonie |
+| `Logic/LookShots`, `Logic/LookHistory` | kadry kamery i przejście; „Cofnij”, 20 kroków, suwak jako jeden krok |
+| `Logic/LookTileArt`, `Data/LookTiles` | warstwy i barwa kafelka; atlas |
+| `UI/Components/LookPicker/` | `Model` (wybór, ceny, losowanie, cofanie, zakup), `Tile`, `Swatches`, `Body`, `Tools`, `init` (zakładki i strona) |
+| `UI/Components/LookPreview` | jedyna rzutnia 3D: podest, kadry, obrót, pokaz ataku i figura awatara (dawny `ClassScene`) |
+| `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` | dwa okna z tych części |
+| `Util/AvatarBuild` (`eyePaint`) | kolor oczu ×1,35 / ×1,15, tylko głowa B |
 
-Serwer, zapis postaci i ceny bez zmian. Kolejność: atlas i `LookTiles` → `LookPicker` → kadry → oba okna.
+Serwer, zapis postaci i ceny bez zmian. Zostało: atlas (`tools/postac/glowa/kafle.py` z `rendery.py`) z ikonami zakładek
+(`ikony/*.svg`) i wygenerowany `Data/LookTiles`.
 
 ## Obiegi i słabe strony
 
@@ -110,6 +132,5 @@ Serwer, zapis postaci i ceny bez zmian. Kolejność: atlas i `LookTiles` → `Lo
    a wybrana broda była poza widokiem; lista otwiera się teraz na wybranej rzeczy.
 4. v2, po uwagach: twarze z bliska i na wprost, oczy w kolorze próbki, suwaki bez „0%”, całe długie brody, wyraźny trzeci
    rząd na telefonie, powrót pokazu ataku i przełącznika stroju.
-
-- Na telefonie w Zaroście przycisk „Kup” zabiera wysokość, więc obok dwóch pełnych rzędów widać tylko skrawek trzeciego.
-- Czcionka Inter zamiast Builder Sans; w grze szerokości zmierzyć `TextMeasure`.
+5. v3, w kodzie: telefon w wyglądzie PC; „Losuj” i „Cofnij” bez ikon; na telefonie postać schodzi spod przełącznika i
+   przycisków.
