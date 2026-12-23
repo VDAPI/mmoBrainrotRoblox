@@ -323,6 +323,7 @@ local function stepFlight(boss: any, now: number): boolean
 	end
 	local monster = boss.monster
 	monster.invulnerable = true
+	hold(monster) -- a stun would send it chasing in the air
 	-- every tick: any status on the dragon (a burn, a slow) sets its walking pace again
 	local humanoid = monster.humanoid :: Humanoid
 	humanoid.WalkSpeed = flight.speed
@@ -371,6 +372,7 @@ local function stepFinisher(boss: any, now: number): boolean
 			local fall = if short then FINISH_FALL_SHORT else FINISH_FALL
 			st.finisher = { opensAt = now + fall, closesAt = now + fall + FINISH_WINDOW, open = false }
 			boss:ClearMechanics()
+			boss.staggerUntil = 0 -- a stagger from a broken channel would end the fall's
 			monster.invulnerable = true
 			hold(monster);
 			(monster.humanoid :: Humanoid):MoveTo((monster.root :: BasePart).Position)
@@ -381,6 +383,7 @@ local function stepFinisher(boss: any, now: number): boolean
 		end
 		return false
 	end
+	hold(monster) -- a stun would stand it up
 	if not fin.open and now >= fin.opensAt then
 		fin.open = true
 		monster.model:SetAttribute("FinisherUntil", Workspace:GetServerTimeNow() + math.max(0, fin.closesAt - now))
