@@ -32,6 +32,10 @@ return table.freeze({
 	-- bossy.pomysly A7: the Thorn of Vael: studs of the client's prompt on the fallen dragon and how much farther the
 	-- server still takes it (the way the fighter ran since)
 	thorn = table.freeze({ range = 30, slack = 8 }),
+	-- bossy.pomysly B2 (Vaelgrath's storm, Logic/VaelgrathFight.brazier): `lit` of the four braziers burn at a time; every
+	-- `every` s the oldest one freezes over (it flickers `fade` s before) and the next one round the hall flares up.
+	-- Whoever runs to the newest fire stands there for lit x every seconds.
+	braziers = table.freeze({ lit = 2, every = 10, fade = 3 }),
 	-- FIX 2026-10-15 (owner): bosses outside the S87 schedule (the balance model counts only Data/Bosses.attacks).
 	-- `shield`: while the summoned helpers shield it, the boss stays at the centre but keeps casting this at a random
 	-- fighter every `every` seconds. `far`: no fighter within farRange for farAfter seconds (kiting) = this ranged

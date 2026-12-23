@@ -119,6 +119,27 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 		T.expect(pl["boss.vaelgrath.phase3"]).toBe("Burza mrozu! Stań przy ogniu")
 	end)
 
+	T.it("two neighbouring fires burn; the older one flickers and the turn moves on (B2)", function()
+		local c = consts("vaelgrath")
+		local rule = BossTuning.braziers
+		for turn = 0, 7 do
+			for slot = 0, 3 do
+				local at = turn * rule.every + 0.5
+				local lit, fading = VaelgrathFight.brazier(slot, 4, at, rule)
+				T.expect(lit).toBe((slot - turn) % 4 < rule.lit)
+				T.expect(fading).toBe(false)
+				local _, dying = VaelgrathFight.brazier(slot, 4, at + rule.every - 1, rule)
+				T.expect(dying).toBe(slot == turn % 4)
+				-- a fire about to die always has a neighbour that burns on through the next turn
+				if dying then
+					T.expect((VaelgrathFight.brazier((slot + 1) % 4, 4, (turn + 1) * rule.every, rule))).toBe(true)
+				end
+			end
+		end
+		-- the run between two neighbours (64 studs, warm edge to warm edge) ends before the freezing third mark
+		T.expect((64 - 2 * c.WARM_RADIUS) / 16 < (c.CHILL_PIPS - 1) * c.STORM_TICK).toBe(true)
+	end)
+
 	T.it("the flight: two passes and a landing within FLIGHT_SECONDS", function()
 		local c = consts("vaelgrath")
 		local plan = VaelgrathFight.flightPlan(c.FLIGHT_PASSES, c.PASS_GAP, c.LAND_WARN)

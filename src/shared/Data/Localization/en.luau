@@ -2317,6 +2317,7 @@ return {
 	["zone.frostpeak.pass"] = "Giants' Pass",
 	["zone.frostpeak.lake"] = "Frozen Lake",
 	["zone.frostpeak.temple"] = "Dragon Temple Ruins",
+	["boss.vaelgrath.fireDies"] = "Fire dies! Run to the next!",
 	["boss.vaelgrath.landed"] = "Vaelgrath lands: strike now!",
 	["boss.vaelgrath.falls"] = "It falls! Drive the Thorn!",
 	["boss.vaelgrath.rises"] = "It rises! Finish it!",

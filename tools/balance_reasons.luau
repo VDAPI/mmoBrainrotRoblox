@@ -10828,6 +10828,12 @@ local M = {
 				why = "audyt-lochy Vaelgrath P3: the flight's breath pass (a line to step out of), like the tail swipe's blow",
 			},
 		},
+		["BossTuning:braziers*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B2: 2 of the 4 braziers burn, every 10 s the older one goes out (3 s of flicker) and the next flares: one run of ~46 studs (~3 s, two chill marks at most) every 20 s instead of standing by one fire to the end",
+			},
+		},
 		["BossTuning:hazards.vaelgrath.landing"] = {
 			{
 				session = "2026-12-15",

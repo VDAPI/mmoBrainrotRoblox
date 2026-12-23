@@ -18,6 +18,19 @@ function VaelgrathFight.chill(marks: number, warm: boolean, pips: number): (numb
 	return next, next >= pips
 end
 
+-- The braziers of the storm, `elapsed` s into it: `slot` (0-based, in the order round the hall) of `n` burns, and
+-- whether it is about to go out (the last `fade` s of its turn). `lit` neighbours burn; every `every` s the turn moves on.
+function VaelgrathFight.brazier(
+	slot: number,
+	n: number,
+	elapsed: number,
+	rule: { lit: number, every: number, fade: number }
+): (boolean, boolean)
+	local turn = math.floor(elapsed / rule.every)
+	local place = (slot - turn) % n
+	return place < rule.lit, place == 0 and rule.every - elapsed % rule.every <= rule.fade
+end
+
 export type FlightPlan = {
 	rise: number, -- seconds to the full height
 	passes: { number }, -- the start of each pass's warning

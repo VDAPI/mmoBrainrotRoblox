@@ -2317,6 +2317,7 @@ return {
 	["zone.frostpeak.pass"] = "Przełęcz Olbrzymów",
 	["zone.frostpeak.lake"] = "Zamarznięte Jezioro",
 	["zone.frostpeak.temple"] = "Ruiny Smoczej Świątyni",
+	["boss.vaelgrath.fireDies"] = "Ogień gaśnie! Do następnego!",
 	["boss.vaelgrath.landed"] = "Vaelgrath ląduje: atakuj!",
 	["boss.vaelgrath.falls"] = "Smok pada! Wbij Cierń!",
 	["boss.vaelgrath.rises"] = "Smok wstaje! Dobijcie go!",
