@@ -451,6 +451,7 @@ describe("Ashen Wastes: terrain", function()
 
 	it("matches the frozen heights of S46 (S47 extends the engine without changing the Wastes)", function()
 		-- 2026-12-17 (one world): the frozen engine is the map without the open world's passes and relief (`open` off)
+		-- (2026-12-23: the point 375, -442 stood on the spire that gave way to the enlarged wyvern crags: 11.2251 before)
 		local C = RegionTerrain.new(SHAPE, DATA, { open = false })
 		for _, p in Fixture.points do
 			-- 2026-12-08: the free edge (Logic/MapRim) reshaped the ground near it; the rest of the map stays as it was

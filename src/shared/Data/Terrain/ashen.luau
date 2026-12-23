@@ -81,6 +81,8 @@ local flats: { Types.Flat } = {
 	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
 	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
 	{ x = -36, z = 605, r = 142, blend = 20, layout = "open" },
+	-- 2026-12-23: the enlarged wyvern crags on the crags' rough floor (Data/WorldModels wyvern_crags)
+	{ x = 362, z = -515, r = 80, blend = 12, layout = "open" },
 	-- prepared: scorpion_nests
 	-- 2026-12-23 (prepared): the scorpions' nests' model in the dunes' valley (Data/WorldModels scorpion_nests)
 	{ x = 404, z = 492, r = 98, blend = 16, y = 10, layout = "open" },
@@ -161,7 +163,7 @@ local spires: { Types.Spire } = {
 	{ x = 700, z = -440, r = 12, h = 46, lean = 90, asym = 0.25 },
 	{ x = 520, z = -420, r = 14, h = 38, lean = 300, asym = 0.3 },
 	{ x = 470, z = -350, r = 12, h = 32, lean = 20, asym = 0.2 },
-	{ x = 390, z = -430, r = 15, h = 44, lean = 160, asym = 0.3 },
+	{ x = 390, z = -430, r = 0, h = 0 }, -- (2026-12-23: gave way to the enlarged wyvern crags, as the next one)
 	-- R10: the spire at (340, -520) gave way to the wyvern crags' highest crag (Data/WorldModels wyvern_crags); its entry
 	-- stays with no body (r 0) so the spires after it keep their seeds (Logic/RegionTerrain spireHeight)
 	{ x = 340, z = -520, r = 0, h = 0 },

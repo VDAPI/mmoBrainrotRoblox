@@ -288,7 +288,7 @@ return {
 		{ 375, -688, 3.2143, false, "Ground" },
 		{ 382, -606, 4.4435, false, "Ground" },
 		{ 368, -524, 3.3033, false, "Ground" },
-		{ 375, -442, 11.2251, false, "Basalt" },
+		{ 375, -442, 1.9527, false, "Ground" },
 		{ 382, -360, 3.7024, false, "Rock" },
 		{ 368, -278, 3.5635, false, "Asphalt" },
 		{ 375, -196, 2.3885, false, "Ground" },

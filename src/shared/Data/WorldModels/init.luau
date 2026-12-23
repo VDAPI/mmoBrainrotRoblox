@@ -917,16 +917,25 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "wyvern_crags",
+	-- 2026-12-23 (owner: no room in the places): enlarged, and moved off the lair road and the spire east of it (another
+	-- gave way, Data/Terrain/ashen); the area's
+	-- Elite II (Data/Areas/ashen ashen_bonenest) lies before the crags' foot, the wyverns' packs beside it
+	scale = 1.33,
+	-- two hollows among the columns a jump does not lead out of at this size (world_audit TRAP)
+	fill = {
+		{ kind = "box", x = { -27, -24 }, y = { 3, 6 }, z = { 0, 4 } },
+		{ kind = "box", x = { 24, 27 }, y = { 3, 6 }, z = { 5, 9 } },
+	},
 	model = "world_wyvern_crags_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = 390, z = -540 }, -- Data/Areas/ashen sites.wyvernCrags: the ash plaza at the crags' foot
+	at = { x = 362, z = -515 }, -- Data/Areas/ashen sites.wyvernCrags: the ash plaza at the crags' foot
 	rot = 300, -- the plaza and the way in (Blender -Y) east-north-east towards the lair road's bend
 	ground = {
 		samples = { { 8, -40 }, { -30, -33 }, { 40, -30 }, { 8, -56 }, { 0, 16 }, { -40, 20 }, { 40, 20 } },
-		sink = 0.3,
+		sink = 0.7,
 	},
-	pads = {}, -- the crags' ash is flat here (the plaza's edge is 9 studs off the lair road)
+	pads = {}, -- (2026-12-23: on its flat, Data/Terrain/ashen, the open world only)
 	clear = 92,
 	persistent = false,
 	replacesBuilds = {},
@@ -934,9 +943,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_crags",
 		kind = "wyvern",
-		plaza = { { 8, -40, 12 } },
-		gate = { 8, -56 },
-		door = { 8, -70 },
+		plaza = { { 29, -40.5, 14 } },
+		elite = { x = -4, y = -40.8, r = 18.4, variant = "elite2" },
+		gate = { 20, -58 },
+		door = { 16, -72 },
 	},
 })
 
