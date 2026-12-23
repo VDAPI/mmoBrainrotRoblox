@@ -745,7 +745,8 @@ local function startLinger(self: Boss, attack: Bosses.Attack, area: CFrame)
 		return
 	end
 	local radius = attack.radius
-	local at = area.Position + Vector3.new(0, 0.12, 0)
+	-- bossy.walka: tops at 0.13 / 0.17: over a hall's floor pattern (0.1), under the filled telegraphs (0.26 and up)
+	local at = area.Position + Vector3.new(0, 0.03, 0)
 	local parts: { Instance } = {
 		disc(radius, at, LINGER_RIM, 0.35),
 		disc(
