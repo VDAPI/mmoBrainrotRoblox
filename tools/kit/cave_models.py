@@ -211,6 +211,10 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
       'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire',
       'cave_mine_vein_1:mith': 'glow', 'cave_mine_vein_2:mith': 'glow', 'cave_mine_pump_01:fire': 'glow'}
+# The behaviour of a model's lights (TownFx; else by their colour, Logic/TownModels.lightTag); daylight never beats
+LIGHT_FX = {
+}
+DAYLIGHT = '#B8DCF2'
 # Particles beside the models: the dressing's life points that go with the old pieces (map -> kinds
 # or names of Builds), and the
 # points a model brings instead (model -> (kind of WorldLifeController, x, y, z, radius) in model points; a copy scaled
@@ -518,7 +522,8 @@ def write_map(map_id, known):
             life.append(f'\t\t{{ kind = {quote(q)}, x = {num(p[0])}, y = {num(p[1])}, z = {num(p[2])}, r = {num(r * s[0])} }},')
         if e.get('lights'):
             row.append('lights = { ' + ', '.join(
-                f'{{ p = {vec(l["p"])}, color = {quote(l["c"])}, range = {num(l["range"])}, brightness = {num(l["b"])} }}'
+                f'{{ p = {vec(l["p"])}, color = {quote(l["c"])}, range = {num(l["range"])}, brightness = {num(l["b"])}'
+                + (f', tag = {quote(LIGHT_FX[name])}' if name in LIGHT_FX and l['c'] != DAYLIGHT else '') + ' }'
                 for l in e['lights']) + ' }')
         rows.append('\t\t{ ' + ', '.join(row) + ' } :: any,')
     packs = ['cave_pack_rocks_01', f'cave_pack_{theme}_01']

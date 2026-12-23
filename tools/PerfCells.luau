@@ -415,7 +415,7 @@ local function caveBuilds(mapId: string, builds: { any }): { any }
 		local lights, pieces, kits = {}, {}, {}
 		for _, l in place.lights or {} do
 			local x, y, z = CaveModels.point(place, l.p)
-			table.insert(lights, { p = { x, y, z }, range = l.range, tag = TownModels.lightTag(l.color) })
+			table.insert(lights, { p = { x, y, z }, range = l.range, tag = l.tag or TownModels.lightTag(l.color) })
 		end
 		for _, p in data.fires or {} :: { { number } } do
 			local x, y, z = CaveModels.point(place, p)
