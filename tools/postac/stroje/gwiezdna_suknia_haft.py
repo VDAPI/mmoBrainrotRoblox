@@ -1,0 +1,202 @@
+"""The embroidery of "Gwiezdna suknia" (postac.gwiezdna_suknia): stars sewn by hand on dark cloth, few at the waist, a drift
+of them at the hem. Nothing repeats: sizes follow a power law, the crowd follows a cloudy field, every star has its own
+points, turn, thread and wear. Layers for the painter (uczen_akademii_paint.Canvas)."""
+
+import math
+import random
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from gwiezdna_suknia_kit import mix, noise
+from uczen_akademii import K, P
+
+CREAM, GOLD, GOLD_D, LILAC, PALE = "#D8CBA6", "#B4935A", "#5B4526", "#9C96BE", "#E4DCC6"
+
+
+def rgb(col, k=1.0):
+    return tuple(int(max(0, min(255, q * 255 * k))) for q in P.hexf(col))
+
+
+def cloud(cv, seed, cells=(0.95, 0.42, 0.17)):
+    """A drifting field 0..1: big patches with smaller ones in them."""
+    n = sum(w * noise(cv, c, seed + i) for i, (c, w) in enumerate(zip(cells, (0.55, 0.32, 0.18))))
+    return np.clip(0.5 + 0.62 * n, 0, 1)
+
+
+def star(d, x, y, r, n, rot, col, inner=0.40, tilt=0.0):
+    """One star in satin stitch: each ray two halves, one side of the thread lit, the other in shade."""
+    a0 = rot
+    pts = []
+    for k in range(2 * n):
+        q = r * ((1.0 if n != 8 or (k // 2) % 2 == 0 else 0.62) if k % 2 == 0 else inner)
+        a = a0 + math.pi * k / n
+        pts.append((x + math.cos(a) * q, y + math.sin(a) * q))
+    for k in range(2 * n):
+        b, c = pts[k], pts[(k + 1) % (2 * n)]
+        am = math.atan2((b[1] + c[1]) / 2 - y, (b[0] + c[0]) / 2 - x)
+        lit = 0.86 + 0.24 * math.cos(am + 2.2) + (0.10 if k % 2 else -0.08)
+        d.polygon([(x, y), b, c], fill=rgb(col, lit))
+
+
+def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#737AA6"):
+    """The cloth's own dye: night blue at the waist, paling to dusk at the hem in uneven clouds, with a milky band."""
+    def f(cv):
+        c = cloud(cv, seed)
+        t = np.clip(1 - cv.V / reach, 0, 1)
+        m = t ** 1.25 * (0.30 + 0.95 * c) * amount
+        path = 0.20 + 0.10 * np.sin(cv.su * 1.7 + seed) + 0.05 * np.sin(cv.su * 4.1)
+        m = m + 0.30 * np.exp(-((cv.V - path) / 0.075) ** 2) * c ** 1.5
+        mix(cv, np.clip(m, 0, 0.72), col)
+        cv.mul(1 + 0.16 * np.clip(m, 0, 1))
+        cv.mul(1 - 0.12 * np.clip((cv.V - 0.45) / 0.55, 0, 1))
+    return f
+
+
+def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45):
+    """The night sky: seed stitches, knots, stars and falling stars (a running stitch that ends in a star). The crowd
+    grows to the hem: the chance of a star at height V is (1 - V) ** power times the cloudy field."""
+    def f(cv):
+        r = random.Random(seed)
+        c = cloud(cv, seed + 40, (0.70, 0.30, 0.12))
+        old = cv.img.copy()
+
+        def dens(su, sv):
+            x, y = cv.px(su, sv)
+            i, j = min(cv.h - 1, max(0, int(y))), min(cv.w - 1, max(0, int(x)))
+            v = sv / cv.H
+            return max(0.0, 1 - v / top) ** power * (0.10 + 1.25 * c[i, j] ** 1.6)
+
+        def spot(lim=60):
+            for _ in range(lim):
+                sv = cv.H * top * r.random() ** 1.6
+                h = cv.half_at(sv) - edge
+                if h <= 0.02:
+                    continue
+                su = r.uniform(-h, h) if not cv.closed else r.uniform(-cv.W / 2, cv.W / 2)
+                if sv > edge * 0.7 and r.random() < dens(su, sv) and not any(a < su / max(h, 0.01) < b for a, b in clear):
+                    return su, sv
+            return None
+        placed = []
+
+        def free(su, sv, q):
+            return all(math.hypot(su - a, sv - b) > 0.86 * (q + s) for a, b, s in placed)
+        stars, dusty = [], []
+        for k in range(n):
+            q = spot()
+            if q is None:
+                continue
+            u = r.random()
+            size = small + (big - small) * u ** 3.4 * (size_top + (1 - size_top) * (1 - q[1] / cv.H))
+            if k < n * 0.035:  # the few great ones first
+                size = big * r.uniform(0.72, 1.15) * (size_top + (1 - size_top) * (1 - q[1] / cv.H))
+            if free(*q, size):
+                placed.append((*q, size))
+                pts = r.choices((4, 5, 6, 8), (5, 4, 3, 2 if size > 0.05 else 0))[0]
+                stars.append((*q, size, pts, r.uniform(-0.5, 0.5) - math.pi / 2, r.choices((CREAM, GOLD, LILAC, PALE), (6, 4, 2.2, 1.6))[0],
+                              r.uniform(0.30, 0.42) if pts > 4 else r.uniform(0.20, 0.30)))
+        for _ in range(dust):
+            q = spot(12)
+            if q:
+                dusty.append((*q, r.uniform(0.006, 0.016), r.uniform(0, math.pi), r.choice((CREAM, CREAM, LILAC, GOLD)), r.uniform(0.6, 1.0)))
+        trails = []
+        for k in range(falls):  # falling stars: they start high, lean, and end among the others
+            h0 = cv.H * r.uniform(0.60, 0.93)
+            h1 = cv.H * r.uniform(0.16, 0.50)
+            if h0 - h1 < 0.35:
+                continue
+            fr = -0.86 + 1.72 * (k + r.uniform(0.2, 0.8)) / falls
+            lean = r.uniform(-0.16, 0.16)
+            pts = []
+            for i in range(26):
+                t = i / 25
+                sv = h0 + (h1 - h0) * t
+                pts.append(((fr + lean * t * t) * (cv.half_at(sv) - edge), sv))
+            trails.append((pts, r.uniform(0.055, 0.100), r.choice((4, 5, 6)), r.choice((GOLD, CREAM)), r.uniform(-0.3, 0.3) - math.pi / 2))
+        o = max(2.0, 0.008 * cv.ppu)
+
+        def shadow(d):
+            for su, sv, q, pts, rot, _, inn in stars:
+                x, y = cv.px(su, sv)
+                if q > 0.03:
+                    star(d, x + o * 0.8, y + o, q * cv.ppu * 1.10, pts, rot, "#0E0F1C", inn * 1.2)
+        cv.overlay(shadow, relief=0.0)
+        dark = cv.img.copy()
+        cv.img = old * 0.45 + dark * 0.55  # the pressed cloth round the stitches, not a black outline
+        base = cv.img.copy()
+
+        def threads(d):
+            for su, sv, ln, a, col, k in dusty:
+                x, y = cv.px(su, sv)
+                dx, dy = math.cos(a) * ln * cv.ppu, math.sin(a) * ln * cv.ppu
+                d.line((x - dx, y - dy, x + dx, y + dy), fill=rgb(col, k), width=max(1, int(0.008 * cv.ppu)))
+            for pts, q, n_, col, rot in trails:
+                for i in range(len(pts) - 1):
+                    t = i / len(pts)
+                    if i % 3 == 2 and i > 3:
+                        continue
+                    (a, b), (e, g) = cv.px(*pts[i]), cv.px(*pts[i + 1])
+                    d.line((a, b, a + (e - a) * 0.8, b + (g - b) * 0.8), fill=rgb(col, 0.55 + 0.45 * t), width=max(2, int((0.006 + 0.010 * t) * cv.ppu)))
+                x, y = cv.px(*pts[-1])
+                star(d, x, y, q * cv.ppu, n_, rot, col, 0.34)
+            for su, sv, q, pts, rot, col, inn in stars:
+                x, y = cv.px(su, sv)
+                if q < 0.028:  # a French knot
+                    e = q * 0.55 * cv.ppu
+                    d.ellipse((x - e, y - e, x + e, y + e), fill=rgb(col, 0.82))
+                    d.ellipse((x - e * 0.8, y - e * 0.9, x + e * 0.2, y + e * 0.1), fill=rgb(col, 1.08))
+                else:
+                    star(d, x, y, q * cv.ppu, pts, rot, col, inn)
+                    if q > 0.085:  # the big ones have rays of single stitches between their points
+                        for k in range(pts):
+                            a = rot + math.pi * (2 * k + 1) / pts
+                            r0, r1 = q * 0.55 * cv.ppu, q * (0.80 + 0.12 * ((k * 7) % 3)) * cv.ppu
+                            d.line((x + math.cos(a) * r0, y + math.sin(a) * r0, x + math.cos(a) * r1, y + math.sin(a) * r1), fill=rgb(col, 0.9),
+                                   width=max(1, int(0.007 * cv.ppu)))
+        cv.overlay(threads, relief=0.85)
+        m = np.clip(np.abs(cv.img - base).sum(axis=2) / 0.10, 0, 1)
+        lum = K.blur(old.mean(axis=2), 2.0)  # the folds go on over the thread
+        cv.mul(1 + m * (np.clip(lum / max(1e-3, float(lum.mean())), 0.62, 1.22) - 1) * 0.8)
+        n1, n2 = noise(cv, 0.10, seed + 9), noise(cv, 0.020, seed + 10)
+        cv.mul(1 + m * 0.10 * n2)
+        k = np.clip((n1 - 0.42) * 2.4, 0, 0.75) * m  # worn thread
+        cv.img = cv.img * (1 - k[..., None]) + old * k[..., None]
+    return f
+
+
+def lay_hem_braid(width=0.052, col=GOLD, seed=8, edges=False):
+    """A narrow couched braid at the very hem: two twisted cords, rubbed through where the hem meets the ground."""
+    def f(cv):
+        d = cv.sv if not edges else np.minimum(cv.sv, np.clip(cv.edge, 0, None))
+        run = cv.su
+        n = noise(cv, 0.08, seed)
+        for at, w in ((width * 0.30, width * 0.24), (width * 0.86, width * 0.15)):
+            m = np.clip((w - np.abs(d - at)) / (w * 0.45), 0, 1) * np.clip(1.25 - np.clip(n - 0.35, 0, 1) * 2.0, 0.15, 1)
+            tw = 0.72 + 0.50 * (np.sin((run + d * 1.2) * 2 * math.pi / 0.034) > 0)
+            cv.img = cv.img * (1 - m[..., None]) + P.hexf(col)[None, None, :] * tw[..., None] * m[..., None]
+            cv.hgt = np.maximum(cv.hgt, m * 0.8)
+        cv.mul(1 - 0.30 * np.exp(-((d - width * 1.25) / 0.018) ** 2))
+    return f
+
+
+def lay_damask(seed=4, cell=0.34, amount=0.16):
+    """Tone on tone: moons and sprigs woven into the violet lining, each a little different, set unevenly."""
+    def f(cv):
+        r = random.Random(seed)
+        lay = Image.new("L", (cv.w, cv.h), 0)
+        d = ImageDraw.Draw(lay)
+        for j in range(int(cv.H / cell) + 2):
+            for i in range(int(cv.W / cell) + 2):
+                x, y = cv.px(-cv.W / 2 + (i + 0.5 * (j % 2)) * cell + r.uniform(-.05, .05), j * cell + r.uniform(-.05, .05))
+                q = cell * r.uniform(0.17, 0.25) * cv.ppu
+                a = r.uniform(0, 360)
+                if (i + j) % 3:
+                    d.arc((x - q, y - q, x + q, y + q), a, a + 235, fill=255, width=max(2, int(q * 0.34)))
+                else:
+                    for k in range(4):
+                        t = math.radians(a) + k * math.pi / 2
+                        d.line((x, y, x + math.cos(t) * q * 1.2, y + math.sin(t) * q * 1.2), fill=255, width=max(2, int(q * 0.22)))
+        m = np.asarray(lay, np.float32) / 255.0
+        cv.mul(1 + amount * m)
+        cv.mul(1 + 0.05 * np.sin(cv.su * 2 * math.pi / 0.022))
+    return f
