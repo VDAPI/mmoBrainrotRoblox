@@ -79,12 +79,12 @@ def toward(x, z, tx, tz):
 
 
 VX, VZ = -160, 12  # where the falls look: the player on the way in
-for g, x, z, s, L in (('fall_great', -40, -24, 1, [((-8, -19, 10), TEAL, 52, 1.7), ((8, -20, 27), TEAL, 52, 1.55)]), ('fall_left', -72, -62, 1, [((0, -17, 15), TEAL, 46, 1.55)]), ('fall_right', -41, 8.5, 1, [((-1, -17, 15), TEAL, 44, 1.25)])):
+for g, x, z, s, L in (('fall_great', -40, -24, 1, [((-6, -17, 7), TEAL, 40, 1.5), ((5, -16, 30), TEAL, 40, 1.5)]), ('fall_left', -72, -62, 1, [((0, -14, 12), TEAL, 36, 1.4)]), ('fall_right', -41, 8.5, 1, [((2, -14, 11), TEAL, 34, 1.1)])):
     put(g, x, z, toward(x, z, VX, VZ), s, L, y=-.8)
 put('arch', -99.5, 9, math.degrees(math.atan2(-(62 + 44), -76 + 123)) + 180, [1.05, 1, 1], y=0)
 put('icehole', -83, -38, toward(-83, -38, -115, 14), 1, [((7, -6, 4), WARM, 36, 2.6)], y=0)
 put('floe_01', -112, 8, 20, 1.1, y=.03); put('floe_02', -94, 2, 200, 1.1, y=.03); put('floe_03', -128, -8, 70, 1.0, y=.03); put('floe_03', -100, 24, 130, 1.1, y=.03)
-wall('serac_01', 2, 317, 3); wall('column', 2, 283, 7, s=1.0); wall('serac_02', 2, 60, 4); wall('column', 2, 72, 10); wall('serac_01', 2, 84, 6, s=1.1); wall('serac_03', 2, 138, 5); wall('curtain', 2, 162, 6, s=1.2); wall('column', 2, 214, 7, s=.9); wall('curtain', 2, 238, 5, s=1.1); wall('rock_buttress_01', 2, 262, 8, s=[1, .8, .9]); wall('rock_buttress_01', 2, 122, 6, s=[1, .8, 1])
+wall('serac_01', 2, 317, 3); wall('column', 2, 283, 7, s=1.0); wall('column', 2, 72, 10); wall('serac_02', 2, 84, 6, s=1.2); wall('curtain', 2, 162, 6, s=1.2); wall('column', 2, 214, 7, s=.9); wall('curtain', 2, 238, 5, s=1.1); wall('rock_buttress_01', 2, 262, 8, s=[1, .8, .9]); wall('rock_buttress_01', 2, 122, 6, s=[1, .8, 1])
 for b, d, v in ((225, 48, 1), (120, 50, 1), (90, 44, 2), (285, 40, 2), (160, 40, 2), (30, 40, 2)):
     ice(2, b, d, v)
 ring('shards', 2, 40, 61, turn=30); ring('shards', 2, 250, 63, turn=10); put('tracks', -150, 34, 60, 1.2, dy=.03)
@@ -112,38 +112,40 @@ door(1, 2, 58, lights=[((0, -7, 12), DEEP, 34, 1.4)])
 # 1 the way in: the trappers' camp, the Mouth of Icicles ---------------------------------------------------------------
 ring('camp', 1, 316, 35, turn=6, s=1.15, lights=[((-2.6, -7.2, 3.4), WARM, 40, 2.6), ((3.5, -4, 4.6), WARM, 26, 1.4)])
 put('fangs', -288, 0, 90, y=0, lights=[((0, -9, 14), DEEP, 38, 1.5)])
-wall('serac_01', 1, 42, 5); wall('curtain', 1, 75, 5); wall('column', 1, 105, 6, s=.8); wall('serac_03', 1, 128, 5); wall('rock_buttress_01', 1, 232, 5, s=[1, .8, .8]); wall('curtain', 1, 256, 5); wall('column', 1, 285, 5, s=.8); put('serac_01', -212, 33, -130, [.8, .8, .8])
+wall('serac_01', 1, 42, 5); wall('curtain', 1, 75, 5); wall('column', 1, 105, 6, s=.8); wall('rock_buttress_01', 1, 232, 5, s=[1, .8, .8]); wall('curtain', 1, 256, 5); wall('column', 1, 285, 5, s=.8); put('serac_02', -212, 33, -130, .8)
 ice(1, 60, 30, 1, .9); ice(1, 250, 28, 1, .9); ice(1, 300, 14, 2); ice(1, 120, 36, 2)
 put('tracks', -240, 3, 90, 1.2, dy=.03); put('tracks', -212, -2, 80, 1.2, dy=.03); ring('shards', 1, 40, 38)
 
 # 3 the Harpies' Chimney ----------------------------------------------------------------------------------------------
 HX, HZ = 90.5, 106.7
-put('shaft', HX, HZ, 0, 1, [((6, -4, -20), SKY, 60, 3.2), ((-10, 6, -34), SKY, 54, 2.6), ((-14, 20, -30), SKY, 44, 1.6)], y=57)
-put('shaft', 27, 108, 40, [.4, .4, 1], y=46, fine=True)
-put('needles', 90, 99, toward(90, 99, -45, 42), 1.15, y=11.4)
+put('shaft', HX, HZ, 0, 1, [((6, -4, -20), SKY, 40, 3.0), ((-10, 6, -34), SKY, 40, 2.6), ((-14, 20, -30), SKY, 40, 1.8)], y=57)
+put('needles', 90, 99, toward(90, 99, -45, 42), 1.1, y=11.4); put('rift', 109, 118.5, toward(109, 118.5, 30, 69), 1, y=11)
 ring('bivouac', 3, 4, 68, turn=6, s=1.1, lights=[((-5.4, -8.4, 14), WARM, 40, 3.0)])
 ring('crag', 3, 58, 64, turn=0, s=1.1); ring('crag', 3, 170, 64, s=1.0)
-wall('serac_01', 3, 77, 5); wall('column', 3, 88, 6); wall('curtain', 3, 112, 5, s=1.2); wall('column', 3, 130, 6); wall('serac_03', 3, 148, 5); wall('curtain', 3, 229, 5, s=.95); wall('column', 3, 243, 6, s=.9); wall('serac_02', 3, 300, 4, s=.9, lights=[((0, -10, 12), DEEP, 38, 1.5)]); wall('column', 3, 18, 5, s=.9)
+wall('stone', 3, 77, 5); wall('column', 3, 88, 6); wall('curtain', 3, 112, 5, s=1.2); wall('column', 3, 130, 6); wall('stone', 3, 150, 5, s=[1.2, 1, .7]); wall('curtain', 3, 229, 5, s=.95); wall('column', 3, 243, 6, s=.9); wall('stone', 3, 300, 4, s=1.1, lights=[((0, -10, 12), DEEP, 38, 1.5)]); wall('column', 3, 18, 5, s=.9)
 for b, d, v in ((0, 40, 2), (130, 44, 1), (235, 44, 1), (300, 42, 1), (180, 40, 2), (75, 46, 2)):
     ice(3, b, d, v)
 put('floe_01', 20, 60, 10, 1.1, dy=.03); ring('shards', 3, 50, 67, turn=60); put('bones', 44, 128, 30, 1.2); put('tracks', -14, 52, 60, 1.2, dy=.03)
 
 # 4 the Yeti King's Den -----------------------------------------------------------------------------------------------
-put('throne', 241, -19, toward(241, -19, 120, 0), 1.12, [((-9, -9, 6), WARM, 40, 1.5), ((8, -9, 6), WARM, 34, 1.0), ((0, 1.5, 21), TEAL, 40, 2.0)], y=4)
-put('mammoth', 227, 34, toward(227, 34, 150, -10), 1.12, [((0, -9, 13), TEAL, 44, 2.0)], y=3.6)
+put('throne', 241, -19, toward(241, -19, 120, 0), 1.12, [((-8, -8.5, 5), WARM, 38, 2.2), ((3, 2, 18), TEAL, 30, 1.4)], y=4)
+put('mammoth', 227, 34, toward(227, 34, 150, -10), 1.0, [((3, -1.5, 22), TEAL, 26, 1.6), ((-8, -14, 9), DEEP, 34, 1.1), ((17.4, -6, 2.4), WARM, 16, 1.4)], y=3.6)
 ring('furbed', 4, 283, 60, s=1.3); ring('furbed', 4, 120, 57, turn=40, s=1.1); ring('bones', 4, 296, 56, s=1.2); ring('bones', 4, 18, 57, turn=50, s=1.2)
-wall('serac_01', 4, 330, 3); wall('serac_02', 4, 262, 6, lights=[((0, -10, 12), DEEP, 40, 1.4)]); wall('column', 4, 296, 4, s=.9); wall('curtain', 4, 246, 5, s=1.1); wall('column', 4, 68, 5, s=.9); wall('serac_03', 4, 82, 6); wall('curtain', 4, 103, 4, s=1.1); wall('column', 4, 182, 8); wall('rock_buttress_01', 4, 172, 6, s=[.8, .8, 1]); wall('rock_buttress_01', 4, 272, 4, s=[.9, .8, .9])
+wall('serac_01', 4, 330, 3); wall('serac_02', 4, 262, 6, lights=[((0, -10, 12), DEEP, 40, 1.4)]); wall('column', 4, 296, 4, s=.9); wall('curtain', 4, 246, 5, s=1.1); wall('column', 4, 68, 5, s=.9); wall('hump', 4, 82, 6); wall('curtain', 4, 103, 4, s=1.1); wall('column', 4, 182, 8); wall('rock_buttress_01', 4, 172, 6, s=[.8, .8, 1]); wall('rock_buttress_01', 4, 272, 4, s=[.9, .8, .9])
 for b, d, v in ((340, 42, 1), (280, 42, 1), (100, 42, 1), (15, 44, 2), (200, 42, 2)):
     ice(4, b, d, v)
 put('floe_02', 205, 17, 140, 1.1, dy=-.1); put('tracks', 140, 6, 100, 1.3, dy=.03); ring('shards', 4, 62, 56)
 
 # 5 the Wolf Den ------------------------------------------------------------------------------------------------------
-ring('packden', 5, 268, 63, s=[1.35, 1.2, 1.12], lights=[((-12.5, -5.5, 4), WARM, 32, 3.0), ((2, -13, 12), TEAL, 36, 1.7)])
+ring('packden', 5, 268, 63, s=1, lights=[((-18.6, -8, 3.6), WARM, 30, 2.4), ((3, -12, 9), TEAL, 32, 1.4)])
 ring('burrow', 5, 322, 56, s=1.15); ring('burrow', 5, 3, 57, s=1.0, turn=-8); ring('burrow', 5, 205, 57, s=1.1); ring('burrow', 5, 143, 54, s=1.0, lights=[((0, -9, 8), DEEP, 34, 1.3)])
-wall('serac_03', 5, 300, 4); wall('serac_02', 5, 238, 4, s=[.9, .9, .7]); wall('column', 5, 345, 4, s=.8, lights=[((0, -9, 10), DEEP, 34, 1.2)]); wall('curtain', 5, 178, 6); wall('rock_buttress_01', 5, 160, 6, s=[.9, .7, .6]); wall('column', 5, 120, 5, s=.8); wall('curtain', 5, 58, 3, s=.9)
+wall('hump', 5, 300, 4); wall('hump', 5, 238, 4, s=[1.1, 1, 1.4]); wall('column', 5, 345, 4, s=.8, lights=[((0, -9, 10), DEEP, 34, 1.2)]); wall('curtain', 5, 178, 6); wall('rock_buttress_01', 5, 160, 6, s=[.9, .7, .6]); wall('column', 5, 120, 5, s=.8); wall('curtain', 5, 58, 3, s=.9)
 for b, d, v in ((0, 36, 2), (90, 30, 2), (180, 38, 2), (225, 36, 1), (300, 38, 1)):
     ice(5, b, d, v)
 ring('furbed', 5, 285, 49.5 + 6, s=.9); ring('bones', 5, 222, 51, s=1.1); ring('bones', 5, 330, 50, s=1.0, turn=80); put('floe_03', 26, -112, 110, 1, dy=.03); ring('shards', 5, 250, 51)
+
+for k in ('lake', 'brook', 'pond', 'path'):
+    put('ground_' + k, 0, 0, y=0, fine=True)
 
 json.dump(OUT, open(os.path.join(HERE, 'place.json'), 'w'), indent=0)
 
