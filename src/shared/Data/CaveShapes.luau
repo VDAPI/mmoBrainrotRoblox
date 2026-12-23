@@ -1201,21 +1201,23 @@ byMap.frostpeak_grotto = {
 	edgeFloors = true,
 	wall = { amp = 12, scale = 24 },
 	ceiling = { amp = 3, scale = 20 },
-	materials = { wall = "Glacier", floor = "Glacier", accent = "Slate", bed = "Salt" },
+	-- jaskinie R04: snow on the ground between walls of blue ice without bands (it was one pale colour everywhere)
+	materials = { wall = "Glacier", floor = "Snow", accent = "Glacier", bed = "Salt" },
 	wiggle = 6,
 	rooms = {
 		room({ role = "entrance", decor = "icecave", plan = "octagon", flat = true, h = 22 }), -- straight faces: the exit stays flat
-		room({ role = "icefalls", decor = "icecave", h = 32 }),
-		room({ role = "chimney", decor = "harpynest", h = 36 }),
-		room({ role = "kingden", decor = "yetiden", dy = 4, h = 32 }),
-		room({ role = "wolfden", decor = "wolfden", dy = -3, h = 18 }),
+		room({ role = "icefalls", decor = "icecave", h = 42 }),
+		room({ role = "chimney", decor = "harpynest", h = 40 }),
+		room({ role = "kingden", decor = "yetiden", dy = 4, h = 36 }),
+		room({ role = "wolfden", decor = "wolfden", dy = -3, h = 23 }),
 	},
 	features = {
 		-- the Mouth of Icicles: a drift blown in from the exit
 		{ kind = "drift", x = -200, z = -16, r = 10, h = 3 },
-		-- the Hall of Icefalls: three frozen waterfalls in bays of the wall, the yeti's ice hole by the northern one
+		-- the Hall of Icefalls: a small one by the yeti's old ice hole; the three great ones stand opposite the way in
+		-- (jaskinie R04), the biggest at the end of the list
 		{ kind = "niche", x = -95, z = -46, r = 11, h = 30 },
-		{ kind = "niche", x = -56, z = -38, r = 10, h = 28 },
+		{ kind = "niche", x = -56, z = -38, r = 13, h = 44 },
 		{ kind = "niche", x = -107, z = 60, r = 11, h = 30 },
 		{
 			kind = "icefall",
@@ -1227,24 +1229,52 @@ byMap.frostpeak_grotto = {
 			hole = { x = -90, z = -42, r = 2.5 },
 			yaw = 0,
 		},
-		{ kind = "icefall", x = -55, z = -40, w = 12, top = 26, pool = 6, yaw = 330 },
-		{ kind = "icefall", x = -107, z = 62, w = 14, top = 28, pool = 6, yaw = 180 },
-		-- the Harpies' Chimney: the shaft to the sky, the drift under it, the nests on unreachable ledges
-		{ kind = "skyhole", x = 20, z = 80, r = 11 },
-		{ kind = "drift", x = 20, z = 82, r = 12, h = 3 },
+		{ kind = "icefall", x = -58, z = -40, w = 18, top = 36, pool = 6, yaw = 330 },
+		{ kind = "icefall", x = -38, z = 6, w = 16, top = 34, pool = 6, yaw = 270 },
+		-- the Harpies' Chimney: a crack to the sky with a drift under it, unreachable ledges; the great shaft is at the end
+		{ kind = "skyhole", x = 20, z = 80, r = 4.5 },
+		{ kind = "drift", x = 20, z = 82, r = 9, h = 2 },
 		{ kind = "terrace", x = -29, z = 59, r = 9, dy = 12, blend = 1.5, unreachable = true },
 		{ kind = "terrace", x = 68, z = 74, r = 9, dy = 12, blend = 1.5, unreachable = true },
 		{ kind = "terrace", x = 50, z = 95, r = 9, dy = 12, blend = 1.5, unreachable = true },
-		-- the Mountain King's Den: the throne niche with its dais, the ice window with the frozen mammoth calf
-		{ kind = "niche", x = 172, z = -14, r = 12, h = 26, dy = 4 },
+		-- the Mountain King's Den: the throne niche with its dais, the wall of ice with the frozen mammoth
+		{ kind = "niche", x = 172, z = -14, r = 15, h = 36, dy = 4 },
 		{ kind = "dais", x = 175, z = -14, r = 5, h = 2, dir = 180 },
-		{ kind = "window", x = 129, z = -54, w = 12, h = 12, yaw = 0 },
+		{ kind = "window", x = 168, z = 26, w = 24, h = 22, yaw = 225 },
 		-- the Wolf Den: four burrows in the walls, a frozen brook across the floor
 		{ kind = "niche", x = -22, z = -70, r = 5, h = 10, dy = -3 },
 		{ kind = "niche", x = 5, z = -104, r = 5, h = 10, dy = -3 },
 		{ kind = "niche", x = 52, z = -90, r = 5, h = 10, dy = -3 },
 		{ kind = "niche", x = 58, z = -62, r = 5, h = 10, dy = -3 },
-		{ kind = "paint", points = { -12, -48, 20, -60, 52, -80 }, width = 5, material = "Ice" },
+		{
+			kind = "paint",
+			points = { 22, -106, 14, -92, 20, -78, 14, -62, 2, -52, -8, -40 },
+			width = 6,
+			material = "Ice",
+		},
+		-- jaskinie R04, always last: a niche's noise seed is its index in this list
+		{ kind = "niche", x = -36, z = -15, r = 18, h = 45 }, -- the great fall
+		{ kind = "niche", x = -36, z = 7, r = 10, h = 42 }, -- the right fall
+		{ kind = "niche", x = 66, z = 80, r = 18, h = 52 }, -- the shaft
+		{ kind = "niche", x = 162, z = 22, r = 14, h = 34, dy = 4 }, -- the wall with the mammoth
+		{ kind = "niche", x = 22, z = -110, r = 13, h = 22, dy = -3 }, -- the pack's great burrow
+		{ kind = "skyhole", x = 67, z = 79, r = 11 },
+		{
+			kind = "icefall",
+			x = -40,
+			z = -18,
+			w = 26,
+			top = 38,
+			pool = 7,
+			hole = { x = -61.5, z = -28, r = 3 },
+			yaw = 292,
+		},
+		-- the frozen lake from the falls over half of the hall, ragged
+		{ kind = "paint", points = { -46, -16, -62, -8, -80, 2, -96, 6 }, width = 26, material = "Ice" },
+		{ kind = "paint", points = { -58, -32, -74, -22, -92, -12 }, width = 15, material = "Ice" },
+		{ kind = "paint", points = { -48, 4, -66, 14, -84, 22 }, width = 14, material = "Ice" },
+		-- the ice before the mammoth and round the throne
+		{ kind = "paint", points = { 158, 18, 148, 8, 138, 4 }, width = 13, material = "Ice" },
 	},
 }
 

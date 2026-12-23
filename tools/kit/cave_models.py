@@ -34,6 +34,7 @@ PACKS = {
     'rocks': 'skaly',
     'forge': 'kuznia',
     'smugglers': 'kryjowka',
+    'grotto': 'grota',
     'warren': 'kopiec',
     'moss': 'mchy',
     'lair': 'leze',
@@ -56,6 +57,10 @@ MAPS = {
     'meadows_hideout': ('kryjowka', 'smugglers', [
         'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
         'CouncilLantern', 'ChiefLoot_*', 'ChiefChandelier', 'BoarPen', 'PenLantern']),
+    # R04 (Frost Peaks). Left standing: the ore veins; the haunches on the hooks go with KingDen_1
+    'frostpeak_grotto': ('grota', 'grotto', [
+        'Icefall_*', 'YetiIceHole', 'HarpyChimney', 'HarpyNests', 'MountainThrone', 'MammothWindow', 'KingDen_*',
+        'WolfBurrows', 'TrappersCamp', 'IcicleFangs', 'SnowTracks', 'RoomTorch_*']),
     'meadows_burrow': ('kopiec', 'warren', [
         'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
         'ChoppingStump', 'ScrapThrone', 'SpiderPit', 'RoomTorch_5']),
@@ -93,6 +98,8 @@ SOLID = {
               r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers', 6),
     'rocks': (r'skala', r'rubble|hang', 4),
     'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
+    'grotto': (r'ice|ice_d|rock|rock_d|wood',
+               r'icicles|floe|ground|bankdrift|shards|tracks|bones|furbed|rift|shaft', 6),
     'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
@@ -148,6 +155,33 @@ BOXES = {
                               (17, -1.5, -1, 23.5, 3.6, 20), (12.6, -4.6, -1, 19, 0, 19), (19, -7.6, -1, 25, -2.6, 19),
                               (25, -11, -1, 31.5, -5.6, 18), (-21, 5, -1, -16, 20, 27), (-17, 17, -1, -3, 26, 27),
                               (-3, 15, -1, 4, 25, 27), (4, 9.5, -1, 21.5, 14, 27)],
+    # the Ice Grotto: most models lean on a wall, their backs open in the rock: a wall of boxes, then what stands before it
+    'cave_grotto_arch_01': [(-67, -8, -1, -53, 8, 20), (53, -8, -1, 67, 8, 20)],
+    'cave_grotto_bivouac_01': [(-13.5, -1.5, -1, 12.5, 8.5, 12), (-9, -4, -1, 10, -1.5, 10)],
+    'cave_grotto_burrow_01': [(-11, -4, -1, 11, 7.5, 11)],
+    # the sledge, the tent, the crates, the hide on its frame
+    'cave_grotto_camp_01': [(-11.3, -6, -1, -8.4, 3, 3), (-13.9, -6, -1, -11.3, -3, 2.4), (-8.4, 0, -1, -5.4, 4.8, 3),
+                            (-1, -3, -1, 9.6, 8.6, 9), (-5.4, 5.9, -1, -1, 8.4, 3.6), (12.8, -0.2, -1, 15.6, 2.4, 2.2)],
+    'cave_grotto_column_01': [(-5.6, -3.2, -1, 5.6, 3.2, 20), (-3.2, -5.6, -1, 3.2, 5.6, 20)],
+    'cave_grotto_crag_01': [(-9.5, -2.5, -1, 9.5, 6, 14), (-6, -5.5, -1, 6, -2.5, 7)],
+    'cave_grotto_curtain_01': [(-12.5, -7, -1, 12.5, 2, 20)],
+    # the ways in and out: their middle stays free (32 and 29 wide)
+    'cave_grotto_door_01': [(-26, -6.5, -1, -16.5, 6.5, 20), (16.5, -6.5, -1, 26, 6.5, 20)],
+    'cave_grotto_fangs_01': [(-27, -7.5, -1, -15, 5, 15), (15, -7.5, -1, 27, 5, 15)],
+    'cave_grotto_fall_great_01': [(-29.5, -12.5, -1, 30, 0, 20)],
+    'cave_grotto_fall_left_01': [(-15, -6, -1, 15.5, 2, 20), (-13, -10.5, -1, 12, -6, 14)],
+    'cave_grotto_fall_right_01': [(-15, -7, -1, 16.5, 3, 20), (4, -10.5, -1, 16, -7, 14), (-10, -9.5, -1, -5, -7, 8)],
+    'cave_grotto_hump_01': [(-13, -2.8, -1, 14, 5, 12), (-10, -5, -1, 10, -2.8, 5)],
+    'cave_grotto_mammoth_01': [(-30, -4, -1, 30, 6.5, 30), (-22, -8, -1, -14, -4, 7)],
+    # the pack's wall: its holes are closed (the beds in them are only seen)
+    'cave_grotto_packden_01': [(-32, -4, -1, 32.5, 14, 30), (-2.5, -11.5, -1, 7.5, -4, 10), (-32, -7.5, -1, -23, -4, 9),
+                               (28, -7, -1, 32.5, -4, 9)],
+    'cave_grotto_serac_01': [(-13, -2, -1, 15.5, 4.5, 14), (-12, -5, -1, -5, -2, 6), (1, -7.5, -1, 11, -2, 10)],
+    'cave_grotto_serac_02': [(-12.5, -3, -1, 15, 5, 14), (-10.5, -6, -1, -4, -3, 5), (2, -6, -1, 12, -3, 6)],
+    'cave_grotto_stone_01': [(-11, -3.5, -1, 10.5, 5.5, 14), (-5, -6.5, -1, 7, -3.5, 8)],
+    # the heap in three ledges, the wall behind the seat; the tusks hold nobody
+    'cave_grotto_throne_01': [(-11, -6.5, -1, 13, 5.5, 2.2), (-9, -3.5, -1, 8, 5.5, 4.4), (-6.5, -1, -1, 7.5, 5.5, 7.2),
+                              (-17, 5.5, -1, 18.5, 9.7, 18)],
     'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
     'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],
     'cave_mine_firepit_01': [(-3, -3, -1, 3, 3, 2.9)],
@@ -224,12 +258,16 @@ STILL = {
     'ashen_mine': ['CampFire'],
     # the Wyvern Lair
     'ashen_lair': ['ImpNest_*'],
+    # the Ice Grotto: the snow falls through the new shaft
+    'frostpeak_grotto': ['HarpyChimney'],
     # Deepforge
     'ashen_cave': ['ForgeBay_*', 'SmelterChimney', 'Armoury_*'],
 }
 LIFE = {
     # the Abandoned Mine
     'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
+    # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor
+    'cave_grotto_shaft_01': [('snowBeam', 0, 0, -20, 11), ('dustBeam', 0, 0, -42, 9)],
     # the Wyvern Lair
     'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 20.5, 0.8), ('fumarole', 7.8, 0, 17, 0.8)],
     'cave_lair_chimney_02': [('fumarole', -1.8, 0, 20, 0.8), ('fumarole', 6.6, 1.4, 17.6, 0.8)],

@@ -69,6 +69,7 @@ local CaveModels = {}
 local MODELS: { { [string]: Model } } = {
 	require("@self/Models/rocks") :: any,
 	require("@self/Models/smugglers") :: any,
+	require("@self/Models/grotto") :: any, -- R04
 	require("@self/Models/warren") :: any,
 	require("@self/Models/moss") :: any,
 	require("@self/Models/lair") :: any, -- R03
@@ -85,6 +86,7 @@ local MODELS: { { [string]: Model } } = {
 
 CaveModels.maps = {
 	meadows_hideout = require("@self/Maps/meadows_hideout") :: any,
+	frostpeak_grotto = require("@self/Maps/frostpeak_grotto") :: any, -- R04
 	meadows_burrow = require("@self/Maps/meadows_burrow") :: any,
 	meadows_cave = require("@self/Maps/meadows_cave") :: any,
 	ashen_lair = require("@self/Maps/ashen_lair") :: any, -- R03

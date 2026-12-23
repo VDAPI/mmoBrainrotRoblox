@@ -711,6 +711,7 @@ local list: { Scene } = {
 	},
 	{
 		-- the ice window of the Mountain King's Den: three trappers frozen in it, a lantern still glowing at their feet
+		-- (jaskinie R04: the window with the mammoth stands beside the throne now)
 		id = "grottoTrappers",
 		kind = "scene",
 		quest = "iceGrotto",
@@ -719,9 +720,9 @@ local list: { Scene } = {
 		shot = {
 			kind = "point",
 			map = "frostpeak_grotto",
-			x = 129,
-			z = -52,
-			yaw = 180,
+			x = 164.5,
+			z = 22.7,
+			yaw = 76, -- the model's own trappers stay out of the shot
 			dist = 16,
 			height = 3,
 			lift = 4,
@@ -729,11 +730,11 @@ local list: { Scene } = {
 			push = 4,
 		},
 		figures = {
-			figure("trapper", 125, -52, 180, "none", false, true),
-			figure("trapper", 129, -51.5, 180, "none", false, true),
-			figure("trapper", 133, -52, 160, "none", false, true),
+			figure("trapper", 162.5, 26.2, 60, "none", false, true),
+			figure("trapper", 164, 22.4, 60, "none", false, true),
+			figure("trapper", 166.5, 19.2, 40, "none", false, true),
 		},
-		props = { prop("lantern", 130.5, -49.5, 0, 20, true) },
+		props = { prop("lantern", 163.1, 20.2, 0, 260, true) },
 		light = { color = "#FFB46E", range = 10 },
 		lines = {
 			line(nil, "cutscene.grottoTrappers.l1"),
