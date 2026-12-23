@@ -147,6 +147,16 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 		T.expect(plan.passes[1] > plan.rise).toBe(true)
 		T.expect(plan.land > plan.passes[2] + c.PASS_WARN).toBe(true)
 		T.expect(plan.total <= c.FLIGHT_SECONDS).toBe(true)
+		-- B3: the hail falls after each run (warning and flight over) and has landed before the next warning
+		local hailWindup = 0
+		for _, attack in Bosses.byId.vaelgrath.attacks do
+			hailWindup = if attack.id == "blizzard" then attack.windup else hailWindup
+		end
+		T.expect(#plan.hails).toBe(2)
+		for i, at in plan.hails do
+			T.expect(at > plan.passes[i] + c.PASS_WARN + 1.15).toBe(true)
+			T.expect(at + hailWindup < (plan.passes[i + 1] or plan.land)).toBe(true)
+		end
 		T.expect(c.FLIGHT_SECONDS - plan.total < 1).toBe(true)
 		-- a pass crosses the arena through its aim
 		local from, to = VaelgrathFight.passLine(40, 0, nil)

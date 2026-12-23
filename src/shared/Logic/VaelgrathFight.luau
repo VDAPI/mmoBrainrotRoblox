@@ -34,6 +34,7 @@ end
 export type FlightPlan = {
 	rise: number, -- seconds to the full height
 	passes: { number }, -- the start of each pass's warning
+	hails: { number }, -- bossy.pomysly B3: the hail of ice in the lap after each pass
 	land: number, -- the start of the landing's warning
 	total: number, -- touchdown
 }
@@ -41,13 +42,14 @@ export type FlightPlan = {
 -- The flight's beats: the rise, `passes` runs `gap` seconds apart after a lap, the landing `warn` seconds long.
 function VaelgrathFight.flightPlan(passes: number, gap: number, warn: number): FlightPlan
 	local rise = 2
-	local list = {}
+	local list, hails = {}, {}
 	for i = 1, passes do
 		table.insert(list, rise + 3 + (i - 1) * gap)
+		table.insert(hails, list[i] + gap / 2)
 	end
 	local last = list[#list] or rise
 	local land = last + gap
-	return { rise = rise, passes = list, land = land, total = land + warn }
+	return { rise = rise, passes = list, hails = hails, land = land, total = land + warn }
 end
 
 export type Spot = { x: number, z: number }

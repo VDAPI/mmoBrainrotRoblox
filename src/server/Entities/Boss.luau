@@ -941,6 +941,16 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 	end)
 end
 
+-- bossy.pomysly B3: casts one of the boss's own attacks now, outside the schedule (a script that holds the boss keeps
+-- holding it).
+function Boss.CastNow(self: Boss, attackId: string)
+	for _, attack in self.def.attacks do
+		if attack.id == attackId then
+			cast(self, attack, true)
+		end
+	end
+end
+
 -- A BossTuning.extra entry as a Data/Bosses attack aimed at a random fighter (the id is the look's attack id).
 local function extraAttack(spec: any): Bosses.Attack
 	return {

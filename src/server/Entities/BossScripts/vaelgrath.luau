@@ -4,7 +4,7 @@
 -- "fire and ice" (the glacial ring, Absolute Zero, a second shield wave). The script adds (audit lochy 2026-12-15,
 -- Logic/VaelgrathFight):
 --   * phase 2: a real flight of FLIGHT_SECONDS: the dragon rises FLIGHT_HEIGHT studs, circles the arena, makes
---     FLIGHT_PASSES breath runs across it along a strip through a fighter (a line to step out of) and lands on a
+--     FLIGHT_PASSES breath runs across it along a strip through a fighter (a line to step out of), the hail of ice after each, and lands on a
 --     random spot with a shock wave; it cannot be hit in the air,
 --   * phase 3: the frost storm. Two neighbouring braziers burn with a blue rim (blue = a safe place), the others are
 --     frozen over; every few seconds the older fire freezes and the next one round the hall flares up
@@ -287,6 +287,7 @@ local function startFlight(boss: any, now: number)
 		hip = humanoid.HipHeight,
 		step = 0,
 		done = 0,
+		hailed = 0,
 		landing = false,
 		speed = FLIGHT_SPEED,
 	}
@@ -427,6 +428,12 @@ local function stepFlight(boss: any, now: number): boolean
 		flight.done += 1
 		pass(boss)
 		return true
+	end
+	-- bossy.pomysly B3: the hail of ice (its own attack) falls in the lap between two runs
+	local hail = plan.hails[flight.hailed + 1]
+	if hail and t >= hail then
+		flight.hailed += 1
+		boss:CastNow("blizzard")
 	end
 	if not flight.passing and t >= plan.rise then
 		-- the lap: on to the next point of the circle once near the current one
