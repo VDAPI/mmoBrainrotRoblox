@@ -30,6 +30,7 @@ export type Light = {
 	kind: string?,
 	to: { number }?,
 	angle: number?,
+	tag: string?, -- behaviour (TownFxController "heart"); default by the colour (Logic/TownModels.lightTag)
 }
 export type Place = {
 	model: string,
