@@ -451,22 +451,63 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 			local d, s = near(x, z)
 			return d >= halfAt(s) + gap * 0.5
 		end
+		local function edgeAt(s: number, side: number, half: number?): { number }
+			local x, z = pointAt(s)
+			local ax, az = pointAt(s - 24)
+			local bx, bz = pointAt(s + 24)
+			local dx, dz = bx - ax, bz - az
+			local len = math.max(1e-6, math.sqrt(dx * dx + dz * dz))
+			dx, dz = dx / len, dz / len
+			local off = ((half or halfAt(s)) + gap) * side
+			return { x - dz * off, z + dx * off, floorAt(s) - 10 }
+		end
+		local function add(a: { number }, b: { number }): boolean
+			if ok(a[1], a[2]) and ok(b[1], b[2]) and ok((a[1] + b[1]) / 2, (a[2] + b[2]) / 2) then
+				table.insert(out, { a[1], a[2], b[1], b[2], math.min(a[3], b[3]) })
+				return true
+			end
+			return false
+		end
+		-- 2026-12-23: a hole in the wall where a hollow opens fast (the straight pieces there cut its corner, so none
+		-- stands): closed in short pieces round the widest floor nearby; where they would still stand on the floor (the
+		-- inside of a hairpin) the hole stays
+		local function close(from: number, to: number, side: number, a: { number }, b: { number })
+			if to - from > 8 * STEP then
+				return
+			end
+			local last = a
+			local n = math.max(1, math.ceil((to - from) / 2))
+			for i = 1, n - 1 do
+				local s = from + (to - from) * i / n
+				local wide = halfAt(s)
+				for ds = -14, 14, 2 do
+					wide = math.max(wide, halfAt(math.clamp(s + ds, from, to)))
+				end
+				local p = edgeAt(s, side, wide)
+				if add(last, p) then
+					last = p
+				end
+			end
+			add(last, b)
+		end
 		for _, side in { -1, 1 } do
 			local prev: { number }? = nil
+			local open: { number }? = nil -- where the wall has a hole: the last piece's end and its way position
+			local openS = 0
 			for k = 0, count do
 				local s = s0 + (s1 - s0) * k / count
-				local x, z = pointAt(s)
-				local ax, az = pointAt(s - 24)
-				local bx, bz = pointAt(s + 24)
-				local dx, dz = bx - ax, bz - az
-				local len = math.max(1e-6, math.sqrt(dx * dx + dz * dz))
-				dx, dz = dx / len, dz / len
-				local off = (halfAt(s) + gap) * side
-				local p = { x - dz * off, z + dx * off, floorAt(s) - 10 }
+				local p = edgeAt(s, side)
 				if prev then
-					local mx, mz = (prev[1] + p[1]) / 2, (prev[2] + p[2]) / 2
-					if ok(prev[1], prev[2]) and ok(p[1], p[2]) and ok(mx, mz) then
-						table.insert(out, { prev[1], prev[2], p[1], p[2], math.min(prev[3], p[3]) })
+					local ds = (s1 - s0) / count
+					local a = prev
+					if ok(a[1], a[2]) and ok(p[1], p[2]) and ok((a[1] + p[1]) / 2, (a[2] + p[2]) / 2) then
+						if open then
+							close(openS, s - ds, side, open, a)
+							open = nil
+						end
+						add(a, p)
+					elseif not open and k > 1 then
+						open, openS = a, s - ds
 					end
 				end
 				prev = p
