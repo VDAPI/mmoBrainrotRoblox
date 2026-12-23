@@ -1,0 +1,113 @@
+{
+ "id": "postac-R14",
+ "tytul": "Garderoba od nowa: runda 14, dwa stroje, ślady i efekty broni",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Dwa kolejne stare stroje na smukłym ciele oraz pierwsze ślady i efekty broni zrobione od nowa. Obrazy efektów to rendery bez poświaty z gry, w Studio jeszcze ich nie oglądałem.",
+ "karty": [
+  {
+   "id": "postac.wladca_nocy",
+   "dzial": "Postacie i stroje",
+   "tytul": "Władca Nocy (każda klasa)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Czarny mundur ze starym złotem, ogromny kołnierz jak skrzydła nietoperza z karminowym wnętrzem i peleryna wycięta u dołu w łuki.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,4). Do szlifu przy wgrywaniu: wyraźniejszy haft nietoperzy w podszewce i ładniejszy styk kołnierza z peleryną.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 600 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R13/wladca_nocy/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R13/wladca_nocy/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R13/wladca_nocy/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R13/wladca_nocy/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R13/wladca_nocy/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R13/wladca_nocy/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.wedrowiec_zmierzchu",
+   "dzial": "Postacie i stroje",
+   "tytul": "Wędrowiec Zmierzchu (każda klasa)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Stary pleciony kapelusz z postrzępionym rondem, długi czerwony pas zawiązany z tyłu i nierówno farbowane indygo z wzorem fal. Na plecach zwinięta mata, przy pasie pojemnik na lekarstwa.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,4). Do szlifu przy wgrywaniu: rondo odsłoni twarz, a słoma będzie jaśniejsza i cieplejsza.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 500 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R13/wedrowiec_zmierzchu/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R13/wedrowiec_zmierzchu/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R13/wedrowiec_zmierzchu/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R13/wedrowiec_zmierzchu/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R13/wedrowiec_zmierzchu/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R13/wedrowiec_zmierzchu/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.weapon_thorn_head",
+   "dzial": "Efekty broni",
+   "tytul": "Cierń Vaela: Grot",
+   "autor": "Artysta VFX",
+   "etap": "Efekt",
+   "wersja": "v1",
+   "opis": "Trzy lodowe odłamki ze złotą żyłą tworzą wielki grot nad czubkiem broni. Co kilka sekund grot pęka, odłamki się obracają i zatrzaskują z powrotem.",
+   "zmiana": "Dotąd był to drobny pył na klindze (krytyk 4,2). Do szlifu: odłamki bliżej łuku i cieńsza złota żyła.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi obecny wygląd, id i posiadacze bez zmian.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_thorn_head/v1_przed_po.png",
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_thorn_head/v1_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_thorn_head/v1_rytm.png",
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_thorn_head/v1_zamach.png"
+   ]
+  },
+  {
+   "id": "postac.weapon_s2_iceedge",
+   "dzial": "Efekty broni",
+   "tytul": "Lodowe Ostrze",
+   "autor": "Artysta VFX",
+   "etap": "Efekt",
+   "wersja": "v1",
+   "opis": "Grzebień kryształów rośnie falą od chwytu do czubka i co kilka sekund odpryskuje, a zimna mgła spływa w dół. Na toporze i kosturze to lodowa korona.",
+   "zmiana": "Dotąd broń była prawie bez efektu (krytyk 4,0). Do szlifu: prawdziwa mgła zamiast krążków i większe odpryski.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi obecny wygląd, id i posiadacze bez zmian.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_s2_iceedge/v1_przed_po.png",
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_s2_iceedge/v1_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_s2_iceedge/v1_rytm.png",
+    "/mnt/project-files/zespol/postac/R14/bron_podpis/weapon_s2_iceedge/v1_zamach.png"
+   ]
+  },
+  {
+   "id": "postac.trail_s2_pawprints",
+   "dzial": "Ślady",
+   "tytul": "Wilczy Trop",
+   "autor": "Artysta VFX",
+   "etap": "Efekt",
+   "wersja": "v2",
+   "opis": "W biegu zostają świecące odciski łap. Po kilku krokach dołącza trop drugiego wilka, potem trzeciego, jakby biegła z Tobą niewidzialna wataha.",
+   "zmiana": "Dotąd był to kurz i kółka, bez łap (krytyk 4,2). Do szlifu: odciski mniej równe, kurz tylko za piętą.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi obecny wygląd, id i posiadacze bez zmian.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R14/slady_ksztalt/trail_s2_pawprints_1_przed_po.png",
+    "/mnt/project-files/zespol/postac/R14/slady_ksztalt/trail_s2_pawprints_2_bieg.png",
+    "/mnt/project-files/zespol/postac/R14/slady_ksztalt/trail_s2_pawprints_3_zblizenie.png"
+   ]
+  },
+  {
+   "id": "postac.trail_s1_aurora",
+   "dzial": "Ślady",
+   "tytul": "Ślad Zorzy",
+   "autor": "Artysta VFX",
+   "etap": "Efekt",
+   "wersja": "v2",
+   "opis": "Za nogami ciągną się dwie fałdowane kurtyny zorzy, zielona i lodowa, z iskrami i płatkami śniegu.",
+   "zmiana": "Dotąd było to kilka cienkich smużek (krytyk 4,2). Do szlifu: gładszy początek wstęgi i mocniejszy błękit w dzień.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi obecny wygląd, id i posiadacze bez zmian.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R14/slady_ksztalt/trail_s1_aurora_1_przed_po.png",
+    "/mnt/project-files/zespol/postac/R14/slady_ksztalt/trail_s1_aurora_2_bieg.png",
+    "/mnt/project-files/zespol/postac/R14/slady_ksztalt/trail_s1_aurora_3_zblizenie.png"
+   ]
+  }
+ ]
+}
