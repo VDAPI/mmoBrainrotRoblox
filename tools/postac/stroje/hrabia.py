@@ -56,7 +56,7 @@ ATLAS = K.ATLAS
 VARIANT = "v2"
 
 # --- palette: burgundy velvet, black, old gold, ivory --------------------------------------------------------------
-VEL, VEL_D, VEL_L = "#4E2B2E", "#2B1719", "#85595A"
+VEL, VEL_D, VEL_L = "#502A2B", "#2B1719", "#85595A"
 BLACK, BLACK_D, BLACK_L = "#2B2729", "#171416", "#615A58"
 GOLD, GOLD_D, GOLD_L = "#A8854B", "#5B4526", "#D0B071"
 WHITE, WHITE_D = "#D3CCBC", "#8F8674"
@@ -77,7 +77,7 @@ for _s, _q in (("linen", (0.93, 0.0, 0.0, 0.0)), ("silk", (0.68, 0.0, 0.0, 0.0))
 CAPE_CHAIN = [("Cape1", Vector((0.0, 0.42, 0.34)), Vector((0.0, 0.62, -0.55))),
               ("Cape2", Vector((0.0, 0.62, -0.55)), Vector((0.0, 0.72, -1.15))),
               ("Cape3", Vector((0.0, 0.72, -1.15)), Vector((0.0, 0.82, -1.80)))]
-CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (13.0, 16.0, -12.0), "run": (40.0, 34.0, -58.0)}
+CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (13.0, 16.0, -12.0), "run": (40.0, 36.0, -66.0)}
 
 
 def main_col():
@@ -161,10 +161,10 @@ def legs(hb):
         p.layer, p.style = L, "breeches_" + p.name.split("_")[1]
         p.rows = p.rows[1:]  # they end in the boots' tops
         sx = 1.0 if p.name.endswith("Left") else -1.0
-        p.rows.append(G.ring(Vector((sx * 0.335, 0.0, -0.13)), 0.336, 0.352, 2.1, len(p.rows[0])))
+        p.rows.append(G.ring(Vector((sx * 0.335, 0.0, -0.10)), 0.285, 0.285, 2.1, len(p.rows[0])))
         p.measure()
     rows = [G.ring(Vector((0, 0, z)), a, b, 2.4, 16) for z, a, b in
-            ((-0.40, 0.560, 0.280), (-0.20, 0.655, 0.345), (-0.04, 0.672, 0.392), (0.12, 0.674, 0.400), (0.42, 0.660, 0.398))]
+            ((-0.42, 0.540, 0.260), (-0.27, 0.640, 0.338), (-0.08, 0.674, 0.394), (0.12, 0.674, 0.400), (0.42, 0.660, 0.398))]
     pcs.append(Piece("trousers_seat", L, "linen", "breeches_seat", U.w_trunk, rows=rows, closed=True))
     r, rows = random.Random(9), []
     for z, a, b in ((1.70, 0.545, 0.350), (1.80, 0.470, 0.345), (1.86, 0.482, 0.362), (1.94, 0.462, 0.360)):
@@ -175,7 +175,7 @@ def legs(hb):
     pcs.append(Piece("stock", L, "linen", "stock", "UpperTorso", rows=rows, closed=True, inside=Vector((0, 0, 1.8))))
     # the shirt's collar: stands over the coat's at the back, its two points beside the chin
     C, rows = 17, []
-    for j, (z, a, b) in enumerate(((1.84, 0.600, 0.480), (1.98, 0.660, 0.620), (2.16, 0.700, 0.700), (2.33, 0.722, 0.722))):
+    for j, (z, a, b) in enumerate(((1.84, 0.555, 0.430), (1.98, 0.625, 0.590), (2.16, 0.700, 0.700), (2.33, 0.722, 0.722))):
         g = lerp(30.0, 40.0, j / 3)
         row = G.ring(Vector((0, 0.01, z)), a, b, 2.6, C, -90 + g, 270 - g)
         for i, q in enumerate(row):
@@ -199,7 +199,7 @@ def on_vest(x, z, out=0.0):
 def waistcoat():
     L, C, rows = "L2_Kamizelka", 15, []
     for j, z in enumerate((0.05, 0.20, 0.36, 0.55, 0.78, 1.02, 1.28, 1.52, 1.74)):
-        half = interp(z, [0.05, 0.40, 1.74], [74.0, 80.0, 84.0])
+        half = interp(z, [0.05, 0.36, 0.95, 1.74], [66.0, 66.0, 58.0, 60.0])
         row = []
         for i in range(C):
             e = 2 * i / (C - 1) - 1
@@ -249,14 +249,14 @@ def waistcoat():
     pcs.append(stud(top, Z, 0.022, "watch_crown", L, wt, "gold", "metal", 5, "button"))
     p0 = on_vest(0.0, 0.58, 0.045)
     pcs += U.chain_tube(p0, top, Vector((-0.01, -0.02, -0.15)), "chain_watch", L, vw, 0.013, 8)
-    p2 = on_vest(0.27, 0.55, 0.030)
+    p2 = on_vest(0.27, 0.42, 0.030)
     pcs += U.chain_tube(p0, p2, Vector((0.02, -0.02, -0.19)), "chain_watch_2", L, vw, 0.013, 8)
     c = on_vest(0.12, 0.50, 0.050)
     c.z = 0.42
     pcs.append(Piece("fob", L, "metal", "brooch", U.w_fixed(vw(c)), rows=G.lathe(c, -Z, [(0.012, -0.05), (0.030, -0.01), (0.026, 0.02), (0.036, 0.055)], 6),
                      closed=True, uvmode="norm", caps=(None, c - Z * 0.060), inside=c, share="fob"))
     # the monocle on a silk cord, let down from the lapel
-    c = on_vest(0.255, 0.86, 0.060)
+    c = on_vest(0.205, 0.655, 0.045)
     o = Vector((0.25, -1, 0.05)).normalized()
     wt = U.w_fixed(vw(c))
     u, v = o.cross(Z).normalized(), Z
@@ -331,6 +331,7 @@ def coat():
         for q in row:
             if z > 0.4:
                 q.z += 0.055 * max(0.0, (q.x - cc.x) / r) ** 2
+            q.x = max(q.x, 0.748)  # flat where it lies against the hip
         rows.append(row)
     p = Piece("cuff_Left", L, "linen", "cuff", "LeftLowerArm", rows=rows, closed=True, inside=U.sleeve_centre(sx, 0.32))
     pcs += [p, mirror(p)]
@@ -346,7 +347,7 @@ def collar(hb):
     """The coat's collar: stands high round the back of the neck and folds over, its ends on the lapels."""
     L, C, rows = "L3_Frak", 21, []
     prof = (((1.76, 0.630, 0.420, 0), (1.92, 0.655, 0.560, 0), (2.09, 0.710, 0.690, 1), (2.215, 0.738, 0.742, 1), (2.225, 0.768, 0.774, 1),
-             (2.08, 0.800, 0.785, 1), (1.90, 0.830, 0.730, 0)) if not is_b() else
+             (2.05, 0.805, 0.785, 1), (1.80, 0.830, 0.615, 0)) if not is_b() else
             ((1.78, 0.650, 0.440, 0), (1.90, 0.680, 0.580, 0), (2.02, 0.735, 0.680, 1), (2.035, 0.775, 0.715, 1), (1.94, 0.840, 0.740, 1),
              (1.84, 0.900, 0.730, 0)))
     for j, (z, a, b, up) in enumerate(prof):
@@ -377,8 +378,8 @@ def tail_cfg():
     if is_b():
         return dict(front=[-52.0, -52.0, -52.0, -53.0, -54.0, -56.0, -59.0, -61.0, -62.0], vent=[81.0, 82.5, 84.5, 86.5, 88.0, 89.0, 90.0, 91.0, 91.0],
                     hem=lambda u: -1.24 - 0.06 * math.sin(u * 3), amp=0.085, folds=5.2, C=27)
-    return dict(front=[31.0, 32.0, 32.0, 31.0, 30.0, 26.0, 8.0, -20.0, -30.0], vent=[72.0, 76.0, 79.5, 83.0, 86.0, 88.5, 90.0, 91.0, 91.0],
-                hem=lambda u: interp(u, [0.0, 0.30, 0.48, 1.0], [-1.30, -1.70, -1.72, -1.34]), amp=0.095, folds=2.6, C=23)
+    return dict(front=[31.0, 32.0, 32.0, 31.0, 30.0, 27.0, 16.0, 2.0, -8.0], vent=[72.0, 76.0, 79.5, 83.0, 86.0, 88.5, 90.0, 91.0, 91.0],
+                hem=lambda u: interp(u, [0.0, 0.30, 0.48, 1.0], [-1.30, -1.70, -1.72, -1.34]), amp=0.115, folds=2.6, C=23)
 
 
 def tail_fold(u, z):
@@ -392,6 +393,7 @@ def tail_pt(u, z, out=0.0):
     t = lerp(interp(z, TZ, cfg["front"]), interp(z, TZ, cfg["vent"]), u)
     a, b, cy = (interp(z, TZ, q) for q in (TA, TB, TC))
     k = cfg["amp"] * ss(0.36, -1.1, z) ** 0.85 * tail_fold(u, z)
+    k += 0.022 * math.sin(z * 4.6 + u * 5.0) * ss(-0.1, -0.8, z)  # the cloth hangs in a slow wave down its length
     x, y = G.se(math.radians(t), a + k + out, b + k + out, 2.35)
     return Vector((x, y + cy, z))
 
@@ -813,7 +815,7 @@ def styles():
     st["shirt_collar"] = dict(lawn, density=0.8, layers=[Q.lay_edge("#E0DACB", 0.040, 0.5, bottom=False, top=True, stitch=WHITE_D), cap])
     for sd, k in (("Left", 1), ("Right", -1)):
         st["breeches_" + sd] = dict(col=BREECH, weave=0.06, weave_period=0.028, diag=True, mottle=0.09, relief=0.4, layers=[
-            U.lay_linen_folds(0.16, 0.10), U.lay_creases(9, 0.5, 21 + k, 0.13), lay_cords([[(0.5 * k, 0.0), (0.5 * k, 0.93)]], 0.012), U.lay_ash_dust(0.15, 23, 0.0, "#6A5F50"), cap])
+            U.lay_linen_folds(0.16, 0.10), lay_cords([[(0.5 * k, 0.0), (0.5 * k, 0.93)]], 0.012), U.lay_ash_dust(0.15, 23, 0.0, "#6A5F50"), cap])
     st["breeches_seat"] = dict(col=BREECH, weave=0.06, weave_period=0.028, diag=True, mottle=0.08, density=0.6, layers=[U.lay_linen_folds(0.16, 0.08)])
     # metal
     brass = dict(kind="brass", col=GOLD, patina=0.25)
@@ -857,6 +859,7 @@ def outfit(body):
         fit(al["trousers_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg"),
             lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.12, 0.01)
     fit(al["coat_torso"], ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), 0.16, 0.01)
+    fit(al["coat_torso"], ("UpperTorso",), rad, 0.10, 0.004, ("rest",))
     fit(al["trousers_seat"], ("LowerTorso",) + leg, rad, 0.12, 0.008)
     fit(vest[0], ("LowerTorso", "UpperTorso") + leg, rad, 0.16, 0.0)
     fit(al["stock"], ("UpperTorso",), rad, 0.2, 0.0, ("rest",))
@@ -954,7 +957,7 @@ def check_layers(body, objs):
     """Cloth through cloth: pairs of pieces whose triangles cut each other in the rest, the walk and the run (pieces
     sewn or pinned together on purpose are left out)."""
     sewn = ({"coat", "sleeve"}, {"coat", "collar"}, {"coat", "lapel"}, {"coat", "tail"}, {"coat", "half"}, {"tail", "half"}, {"lapel", "collar"},
-            {"stock", "vest"}, {"stock", "jabot"}, {"vest", "jabot"}, {"cuff", "sleeve"}, {"cuff", "ruffle"}, {"glove", "ruffle"}, {"sleeve", "ruffle"},
+            {"stock", "vest"}, {"stock", "coat"}, {"stock", "jabot"}, {"vest", "jabot"}, {"cuff", "sleeve"}, {"cuff", "ruffle"}, {"glove", "ruffle"}, {"sleeve", "ruffle"},
             {"boot", "trousers"}, {"shirt", "stock"}, {"sleeve", "glove"}, {"vest", "watch"}, {"trousers", "vest"})
 
     def fam(n):
