@@ -6,4 +6,3 @@ tools/studio/sort_imports.luau w Command Bar (-> ReplicatedStorage.Assets.Kit.wo
   world_hrimvald_barrow_01.glb  Kurhan Hrimvalda: krąg tronów, tron króla 392 st., brama i komora (23 siatki, 2,8 MB)
 
 Do czasu importu stoją tam proste kamienne trony i zamknięta brama w tych samych miejscach.
-Pozostałe pliki w tym folderze (sale bossów) są z rundy R01 i są już w grze: nie importuj ich drugi raz.
