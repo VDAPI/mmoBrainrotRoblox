@@ -1,18 +1,20 @@
-# jaskinie.kurhan v1: wpisy do integracji
+# jaskinie.kurhan v2: wpisy do integracji
 
 ## Pliki
-- `build.py` (bpy) → 32 GLB `cave_barrow_*.glb`; `place.py <view.json>` → `place.json`; `light.json`; `montage.py` (karta).
+- `build.py` (bpy) → 36 GLB `cave_barrow_*.glb`; `place.py <view.json>` → `place.json`; `light.json`; `montage.py` (karta).
 - `view.json` trzeba wyeksportować **z tej gałęzi** (teren mapy zmieniony): `lune run tools/maps/caveview.luau duskwood_barrow view.json`.
-- Skały z zestawu mają `paint` (paleta `granat`, ciemniejsza). `"lod": "fine"`: `charms`, `urns`, `floor`, `roots`, `reeds`.
+- Skały z zestawu mają `paint` (paleta `granat`, ciemniejsza). `"lod": "fine"`: `charms`, `urns`, `floor`, `roots`, `reeds`, `drape`, `cages`, `tomb`, `boat_02`.
+- Nowe w v2: `king_04` (król złamany, przechylony), `boat_02` (łódź bez ognia), `hoard` (legowisko z kości), `rootwall` (korzenie po ścianie).
 - `roots` i `charms` mają początek na stropie, `bowl` i żebra `rib_*` na poziomie podłogi sali.
-- `rib_02/03/04/06` są policzone ze wzoru sklepienia `corbel` (`Logic/CaveTerrain`) dla wysokości sal 2, 3, 4, 6: zmiana `h` sali = nowe
+- `rib_02/03/04/06` mają wbudowany schodkowy wspornik (4 st. w ścianie) i są policzone ze wzoru sklepienia `corbel` (`Logic/CaveTerrain`) dla wysokości sal 2, 3, 4, 6: zmiana `h` sali = nowe
   liczby w `MODELS`.
 
 ## Teren: `CaveShapes.byMap.duskwood_barrow`
-- wyższe sale (wejście 26, krąg 44, komora 36 ze sklepieniem schodkowym zamiast płaskiego stropu, ołtarz 52, krypta 42);
-- apsyda Sali Ołtarza r 26 otwarta na salę, cała pod czarną wodą; podest (`dais`) usunięty; nawa krypty wyższa;
+- wyższe sale (wejście 26, krąg 44, komora 36 ze sklepieniem schodkowym zamiast płaskiego stropu, ołtarz 52, krypta 42, legowisko 30); `wall.amp` 9 → 4;
+- nowe wnęki (`niche`): zatoka szkieletu, trzy proste wnęki pod przebite mury i dwie pod legowiska (sala 5), cztery za posągami (sala 4); stoją na końcu listy `features`, bo `Data/Ambience` liczy sale po kolei;
+- apsyda Sali Ołtarza r 26, wysokość 50, otwarta na salę, cała pod czarną wodą; podest (`dais`) usunięty; nawa krypty wyższa;
 - szprychy mozaiki w kręgu zastąpione pierścieniem, droga procesji z `Cobblestone` (3 pasy `paint`).
-- Rdzenie sal, nazwy, liczba sal i spawnery bez zmian. Dwie żyły rudy przesunęły się same: żelazo z (233, 52) na (248, 48), srebro o 4 st.
+- Rdzenie sal, nazwy, liczba sal i spawnery bez zmian. Dwie żyły rudy przesunęły się same: żelazo z (233, 52) na (248, 48), srebro z sali 5 na (−130, −231).
 - **Trzeba odświeżyć `tests/fixtures/caveShapes.luau`** (`lune run tools/maps/fixture_caveshapes.luau`); do tego czasu pada jeden test
   („matches the frozen shapes”). Plik spoza briefu, więc nie ruszany.
 
@@ -26,20 +28,20 @@
 | floor, bowl, rib_02, pier, wall, menhirs, scribe, drape (sala 2) | RiteCircle, Menhir_1–9, CultRobes |
 | niches, king_03, offering, tomb, rib_03 (sala 3) | BurialNiches (702 klocki), Coffin_1–4, GhoulHoles, RoomTorch_3 |
 | head, altar, king_01/02, wall, drape, coffin (sala 4) | BarrowAltar, RoomTorch_4 |
-| ribs, burrow, roots, lantern (sala 5) | GhoulDen |
-| king_01/02, boat, niches, reeds, rib_06 (sala 6) | FloodedCrypt, RoomTorch_6 |
+| ribs, burrow, hoard, rootwall, king_04, roots, lantern (sala 5) | GhoulDen |
+| king_01/02/04, boat, boat_02, niches, reeds, rib_06 (sala 6) | FloodedCrypt, RoomTorch_6 |
 
 Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
 - Sekrety W22: trumna królowej z cierniem w pierścieniu na wieku = `coffin` (sala 4, przy filarze apsydy, część `crest`); monety z cierniem
-  = część `coin` w każdym `burrow` (do sekretu użyć tego na (−173, −233)).
+  = część `coin` w każdym `burrow` (do sekretu użyć tego na (−171, −233)).
 - Scena `barrow` (`Cutscenes`) ma kamerę `self`, więc nie zależy od miejsca trumny.
 
 ## Kolizje
 - Pełne (Hull/Box): kamienie, posągi, mury, nisze, głowa, ołtarz, stoły, grobowce, łodzie, skały.
-- Bez kolizji: `floor`, `drape`, `charms`, `roots`, `rib_*`, `bowl`, płomienie, świece, korzenie na głowie, płótno, kości na ziemi, trzciny.
+- Bez kolizji: `floor`, `drape`, `charms`, `roots`, `rootwall`, `rib_*`, `bowl`, płomienie, świece, korzenie na głowie, płótno, kości na ziemi, trzciny.
 - `gate`: kolizja z dwóch filarów i nadproża osobno (nie jeden Hull na siatkę), inaczej zamknie przejście.
 - Płomienie (`violet`, `violet_l`, `warm`): tag `fire`; żyły na głowie (`vein`): tag `glow`; płachty: tag `flag`.
 
 ## Ryzyka
-- Siatki prawie na limicie briefu (496 z 500, bez `fine` 453); test `lowParts` tej mapy (970) ma zapas, bo znika ok. 1000 klocków.
+- Siatki: 418 z 500, bez `fine` 340; trójkąty blisko limitu (144,3 tys. ze 145); test `lowParts` tej mapy (970) ma zapas, bo znika ok. 1000 klocków.
 - Czarne lustro wody i odbicia widać dopiero w Studio; podgląd rysuje wodę jako kratkę.

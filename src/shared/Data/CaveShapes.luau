@@ -430,7 +430,7 @@ byMap.duskwood_den = {
 byMap.duskwood_barrow = {
 	theme = "Barrow",
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
-	wall = { amp = 9, scale = 20 },
+	wall = { amp = 4, scale = 20 },
 	ceiling = { amp = 1.5, scale = 18 },
 	materials = { wall = "Slate", floor = "Ground", accent = "Basalt", bed = "Mud" },
 	masonry = true,
@@ -440,7 +440,7 @@ byMap.duskwood_barrow = {
 		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 44 }),
 		room({ role = "burial", decor = "barrow", plan = "rect", hx = 48, hz = 46, ceil = "corbel", h = 36 }),
 		room({ role = "altar", decor = "barrow", plan = "octagon", ceil = "corbel", dy = 2, h = 52 }),
-		room({ role = "ghoulden", decor = "den" }),
+		room({ role = "ghoulden", decor = "den", h = 30 }),
 		room({ role = "flooded", decor = "barrow", plan = "octagon", ceil = "corbel", dy = -5, h = 42 }),
 	},
 	features = {
@@ -452,12 +452,27 @@ byMap.duskwood_barrow = {
 		{ kind = "niches", room = 3, spacing = 7, tiers = 3, w = 5, h = 5 },
 		-- the Heart of the Barrow: the apse behind the east wall, wide open to the hall, all of it a black mirror of
 		-- water with the drowned head of the forgotten king (team model `head`)
-		{ kind = "niche", x = 198, z = 50, r = 26, h = 44, dy = 2, plan = "octagon", ceil = "corbel" },
+		{ kind = "niche", x = 198, z = 50, r = 26, h = 50, dy = 2, plan = "octagon", ceil = "corbel" },
 		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
 		{ kind = "niche", x = -69, z = 170, r = 18, h = 38, dy = -5, plan = "rect", hx = 16, hz = 14, ceil = "corbel" },
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
+		-- the bays below stay after the two old niches: Data/Ambience counts rooms by their order
+		-- flat bays behind the four kings of the Altar Hall, so that they stand clear of the wall
+		{ kind = "niche", x = 163.8, z = 79.8, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 45 },
+		{ kind = "niche", x = 134.1, z = 92.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 0 },
+		{ kind = "niche", x = 134.1, z = 8.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -180 },
+		{ kind = "niche", x = 163.8, z = 20.4, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -225 },
+		-- the ghouls' den: the bay where the old beast lies (team model `ribs`)
+		{ kind = "niche", x = -145, z = -151, r = 25, h = 28 },
+		-- and three straight bays for the walls the ghouls broke through (team model `burrow`)
+		{ kind = "niche", x = -72.8, z = -163.4, r = 16, h = 30, plan = "rect", hx = 15.5, hz = 5.8, rot = 127 },
+		{ kind = "niche", x = -127.3, z = -174, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = -149 },
+		{ kind = "niche", x = -72.3, z = -114, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = 54 },
+		-- two hollows with their beds of bones (team model `hoard`)
+		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
+		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
 	},
 }
 
