@@ -272,7 +272,7 @@ local data: Types.MapAreas = {
 		{ points = { 166.8, -131, 156.3, -155.8 }, width = 10, material = "Ground" },
 		-- prepared: salamander_springs
 		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
-		{ points = { -637, 81, -631, 111 }, width = 8, material = "Ground" },
+		{ points = { -637, 81, -634.2, 94.4 }, width = 8, material = "Ground" },
 	},
 	lakes = {
 		{ x = -560, z = 612, r = 24 }, -- the last pond of the oasis
@@ -333,7 +333,7 @@ local data: Types.MapAreas = {
 		at("stoneCaravan", 20),
 		at("robbedWagons", 20),
 		-- prepared: salamander_springs
-		at("salamanderSprings", 90), -- 2026-12-23 (prepared): the springs, the cone and the cliffs
+		at("salamanderSprings", 113), -- 2026-12-23 (prepared): the springs, the cone and the cliffs
 		-- prepared: basilisk_lair
 		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
 		at("pyramid", 56),

@@ -1701,6 +1701,15 @@ table.insert(PLACEMENTS, {
 GEO.world_salamander_springs_01 = require("@self/Models/world_salamander_springs_01") :: any
 table.insert(PLACEMENTS, {
 	id = "salamander_springs",
+	-- 2026-12-23 (owner: no room in the places): enlarged; the Elite basks west of the plaza
+	scale = 1.25,
+	-- hollows between the rocks of the cliffs and the cone a jump does not lead out of at this size (world_audit TRAP)
+	fill = {
+		{ kind = "box", x = { 15, 21 }, y = { 45, 48 }, z = { 18, 28.5 } },
+		{ kind = "box", x = { -63, -57 }, y = { -33, -30 }, z = { 0, 9 } },
+		{ kind = "box", x = { 42, 48 }, y = { 36, 42 }, z = { 6, 11 } },
+		{ kind = "box", x = { 48, 51 }, y = { 30, 35 }, z = { 3, 7.5 } },
+	},
 	model = "world_salamander_springs_01",
 	map = "ashen",
 	role = "camp",
@@ -1716,7 +1725,8 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_flats",
 		kind = "salamander",
-		plaza = { { 0, -30, 13 } },
+		plaza = { { 2, -29, 18.8 } },
+		elite = { x = -32, y = -32, r = 14.6, variant = "elite" },
 		gate = { 0, -56 },
 		door = { 0, -70 },
 	},
