@@ -7,24 +7,24 @@ terenu, dróg i łowisk działają od razu po wejściu gałęzi na `main`.
 
 | Nazwa (folder) | Model | Id w `Data/WorldModels` | Commit | Gdzie | Od czego zależy i co zmienia | Stan |
 |---|---|---|---|---|---|---|
-| `wilcze-legowisko` | `world_wolf_den_01` | `wolf_den` | `c124df40` | Łąki | relief gruntu (af713bb3); miejsce `wolfTor`, ścięty pagórek, `MeadowsGen/Grounds` (ścieżka watahy), dom watahy w `MeadowsGrounds`, `tests/meadowsgrounds` | czeka |
-| `matecznik-niedzwiedzi` | `world_bear_ravine_01` | `bear_ravine` | `9a3c793a` | Łąki | relief (af713bb3); punkt odrodzenia (590, 284), bród, dom niedźwiedzi; kontrakty `bearridge` | czeka |
-| `ropuszy-mokradel` | `world_toad_mire_01` | `toad_mire` | `5c253e58` | Łąki | relief (af713bb3); miejsce `toadHall`, wskazówka i tekst (pl, en) w `side_venom`, `QuestPlaces`, `tests/questplace`; kontrakt `toadmire` | czeka |
-| `debowy-las` | `world_old_oakwood_01` | `old_oakwood` | `f7ad86b3` | Łąki | relief (af713bb3); miejsce `wallow`, dróżka od leśnej ścieżki, dom dzików | czeka |
-| `polana-krolikow` | `world_rabbit_glade_01` | `rabbit_glade` | `7b59a6cb` | Łąki | relief (af713bb3); miejsce `rabbitHill`, dom królików; kontrakty `rabbitfields` | czeka |
-| `klify-nietoperzy` | `world_bat_cliffs_01` | `bat_cliffs` | `86049610` | Bór | wspólna baza (b6bcf9ed); źródło Czarnego Strumienia, odnoga drogi, suma węzłów i wysokości w `tests/duskwood` | czeka |
-| `gawra-czarnych` | `world_bear_hollow_01` | `bear_hollow` | `63e5dc27` | Bór | wspólna baza (b6bcf9ed); dno wąwozu, `DuskwoodGen/Hollow`, suma węzłów w `tests/duskwood` | czeka |
-| `zgnily-gaj` | `world_rotting_grove_01` | `rotting_grove` | `2c46b57a` | Bór | wspólna baza (b6bcf9ed); ścieżka omijająca krater, `DuskwoodGen/Heart`, suma węzłów w `tests/duskwood` | czeka |
-| `gniazda-skorpionow` | `world_scorpion_nests_01` | `scorpion_nests` | `56bddf6b` | Pustkowia | wspólna baza (b6bcf9ed); dolina wydm, odnoga drogi, `roll = 42` wydm w `Data/Areas/ashen`, liczby w `tests/ashen` | czeka |
-| `leze-bazyliszka` | `world_basilisk_lair_01` | `basilisk_lair` | `7b374add` | Pustkowia | wspólna baza (b6bcf9ed); przesunięte `basiliskDen` i kotwica `ash_basilisk_den`, lustro (`QuestAnchorController`) | czeka |
-| `rowniny-salamander` | `world_salamander_springs_01` | `salamander_springs` | `ec17ea89` | Pustkowia | wspólna baza (b6bcf9ed); miejsce `salamanderSprings`, odnoga drogi, sumy w `tests/ashen` | czeka |
-| `jaskinie-yeti` | `world_yeti_caves_01` | `yeti_caves` | `c16243bc` | Szczyty | kolizja piętrami (7d3fae8d, ae1b63ec, aff36301); przesunięte `yetiDen`, sumy w `tests/frostpeak`; kontrakty `slopes` | czeka |
-| `dolina-wilkow` | `world_ice_wolf_valley_01` | `ice_wolf_valley` | `54f097c6` | Szczyty | kolizja piętrami (jw.); miejsce `iceWolfValley`, sumy w `tests/frostpeak`; kontrakty `valley` | czeka |
-| `krysztaly-jeziora` | `world_crystal_heart_01` | `crystal_heart` | `f93f06e9` | Szczyty | kolizja piętrami (jw.); kotwica `crystal_garden`, rampa na lód, `tests/questplace`, sumy w `tests/frostpeak`; kontrakty `lake` | czeka |
-| `wiszacy-most` | `world_hanging_bridge_01` | `hanging_bridge` | `a4b2da0e` | Bór/Pustkowia | a525483e, 642de1d3; tarasy ±44 na `wiszacy_most` (`Data/Terrain/Passes`), `WayDangers` | czeka |
-| `kryjowka-przemytnikow` | `world_smuggler_den_01` | `smuggler_den` | `7f90c8c2` | tunel Łąki/Bór | a525483e; hala r 45 i laguna r 22 w `Data/Terrain/Tunnels` | czeka |
-| `stara-sztolnia` | `world_old_adit_01` | `old_adit` | `7f14f52f` | tunel Łąki/Pustkowia | a525483e; hala r 42 i szyb (`Hall.shafts`) w `Data/Terrain/Tunnels`, dwie pułapki | czeka |
-| `wies-mlynska` | `world_mill_village_01` | `mill_village` | `9fce61c8` | Dolina Młyńska | a04e9da7 (koła), 11a89685 (`keep`), a525483e (`replacesBuilds` na ziemi) | czeka |
+| `wilcze-legowisko` | `world_wolf_den_01` | `wolf_den` | `c124df40` | Łąki | relief gruntu (af713bb3); miejsce `wolfTor`, ścięty pagórek, `MeadowsGen/Grounds` (ścieżka watahy), dom watahy w `MeadowsGrounds`, `tests/meadowsgrounds` | wydany |
+| `matecznik-niedzwiedzi` | `world_bear_ravine_01` | `bear_ravine` | `9a3c793a` | Łąki | relief (af713bb3); punkt odrodzenia (590, 284), bród, dom niedźwiedzi; kontrakty `bearridge` | wydany |
+| `ropuszy-mokradel` | `world_toad_mire_01` | `toad_mire` | `5c253e58` | Łąki | relief (af713bb3); miejsce `toadHall`, wskazówka i tekst (pl, en) w `side_venom`, `QuestPlaces`, `tests/questplace`; kontrakt `toadmire` | wydany |
+| `debowy-las` | `world_old_oakwood_01` | `old_oakwood` | `f7ad86b3` | Łąki | relief (af713bb3); miejsce `wallow`, dróżka od leśnej ścieżki, dom dzików | wydany |
+| `polana-krolikow` | `world_rabbit_glade_01` | `rabbit_glade` | `7b59a6cb` | Łąki | relief (af713bb3); miejsce `rabbitHill`, dom królików; kontrakty `rabbitfields` | wydany |
+| `klify-nietoperzy` | `world_bat_cliffs_01` | `bat_cliffs` | `86049610` | Bór | wspólna baza (b6bcf9ed); źródło Czarnego Strumienia, odnoga drogi, suma węzłów i wysokości w `tests/duskwood` | wydany |
+| `gawra-czarnych` | `world_bear_hollow_01` | `bear_hollow` | `63e5dc27` | Bór | wspólna baza (b6bcf9ed); dno wąwozu, `DuskwoodGen/Hollow`, suma węzłów w `tests/duskwood` | wydany |
+| `zgnily-gaj` | `world_rotting_grove_01` | `rotting_grove` | `2c46b57a` | Bór | wspólna baza (b6bcf9ed); ścieżka omijająca krater, `DuskwoodGen/Heart`, suma węzłów w `tests/duskwood` | wydany |
+| `gniazda-skorpionow` | `world_scorpion_nests_01` | `scorpion_nests` | `56bddf6b` | Pustkowia | wspólna baza (b6bcf9ed); dolina wydm, odnoga drogi, `roll = 42` wydm w `Data/Areas/ashen`, liczby w `tests/ashen` | wydany |
+| `leze-bazyliszka` | `world_basilisk_lair_01` | `basilisk_lair` | `7b374add` | Pustkowia | wspólna baza (b6bcf9ed); przesunięte `basiliskDen` i kotwica `ash_basilisk_den`, lustro (`QuestAnchorController`) | wydany |
+| `rowniny-salamander` | `world_salamander_springs_01` | `salamander_springs` | `ec17ea89` | Pustkowia | wspólna baza (b6bcf9ed); miejsce `salamanderSprings`, odnoga drogi, sumy w `tests/ashen` | wydany |
+| `jaskinie-yeti` | `world_yeti_caves_01` | `yeti_caves` | `c16243bc` | Szczyty | kolizja piętrami (7d3fae8d, ae1b63ec, aff36301); przesunięte `yetiDen`, sumy w `tests/frostpeak`; kontrakty `slopes` | wydany |
+| `dolina-wilkow` | `world_ice_wolf_valley_01` | `ice_wolf_valley` | `54f097c6` | Szczyty | kolizja piętrami (jw.); miejsce `iceWolfValley`, sumy w `tests/frostpeak`; kontrakty `valley` | wydany |
+| `krysztaly-jeziora` | `world_crystal_heart_01` | `crystal_heart` | `f93f06e9` | Szczyty | kolizja piętrami (jw.); kotwica `crystal_garden`, rampa na lód, `tests/questplace`, sumy w `tests/frostpeak`; kontrakty `lake` | wydany |
+| `wiszacy-most` | `world_hanging_bridge_01` | `hanging_bridge` | `a4b2da0e` | Bór/Pustkowia | a525483e, 642de1d3; tarasy ±44 na `wiszacy_most` (`Data/Terrain/Passes`), `WayDangers` | wydany |
+| `kryjowka-przemytnikow` | `world_smuggler_den_01` | `smuggler_den` | `7f90c8c2` | tunel Łąki/Bór | a525483e; hala r 45 i laguna r 22 w `Data/Terrain/Tunnels` | wydany |
+| `stara-sztolnia` | `world_old_adit_01` | `old_adit` | `7f14f52f` | tunel Łąki/Pustkowia | a525483e; hala r 42 i szyb (`Hall.shafts`) w `Data/Terrain/Tunnels`, dwie pułapki | wydany |
+| `wies-mlynska` | `world_mill_village_01` | `mill_village` | `9fce61c8` | Dolina Młyńska | a04e9da7 (koła), 11a89685 (`keep`), a525483e (`replacesBuilds` na ziemi) | wydany |
 
 Commity bez modelu to wspólna baza: zostają, nawet gdy odpada model, który z nich korzysta. Od modelu do modelu nie ma
 zależności, poza sumami w testach (niżej).

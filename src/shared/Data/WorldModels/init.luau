@@ -1264,7 +1264,6 @@ table.insert(PLACEMENTS, {
 	model = "world_hanging_bridge_01",
 	map = "duskwood",
 	role = "pass",
-	prepared = true,
 	way = { id = "wiszacy_most", river = true },
 	-- the terraces before both ends (the pass's hollow there: level across it)
 	ground = { samples = { { 0, -44 }, { 0, 44 } }, sink = 0 },
@@ -1289,7 +1288,6 @@ table.insert(PLACEMENTS, {
 	map = "meadows",
 	land = "millvale",
 	role = "landmark",
-	prepared = true,
 	world = { x = -360, z = 1142 },
 	rot = 45,
 	ground = { y = 3.9 },
@@ -1342,7 +1340,6 @@ table.insert(PLACEMENTS, {
 	model = "world_smuggler_den_01",
 	map = "meadows",
 	role = "hall",
-	prepared = true,
 	tunnel = "sciezka_przemytnikow",
 	world = { x = 690, z = -762 },
 	rot = 227,
@@ -1362,7 +1359,6 @@ table.insert(PLACEMENTS, {
 	model = "world_old_adit_01",
 	map = "meadows",
 	role = "hall",
-	prepared = true,
 	tunnel = "stara_sztolnia",
 	world = { x = 2478, z = -1010 },
 	rot = 180,
@@ -1381,7 +1377,6 @@ GEO.world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any
 table.insert(PLACEMENTS, {
 	id = "wolf_den",
 	model = "world_wolf_den_01",
-	prepared = true,
 	map = "meadows",
 	role = "camp",
 	at = { x = -365, z = 190 },
@@ -1411,7 +1406,6 @@ GEO.world_bear_ravine_01 = require("@self/Models/world_bear_ravine_01") :: any
 table.insert(PLACEMENTS, {
 	id = "bear_ravine",
 	model = "world_bear_ravine_01",
-	prepared = true,
 	map = "meadows",
 	role = "camp",
 	at = { x = 716, z = 300 },
@@ -1454,7 +1448,6 @@ GEO.world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any
 table.insert(PLACEMENTS, {
 	id = "toad_mire",
 	model = "world_toad_mire_01",
-	prepared = true,
 	map = "meadows",
 	role = "camp",
 	at = { x = -330, z = 636 },
@@ -1484,7 +1477,6 @@ GEO.world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any
 table.insert(PLACEMENTS, {
 	id = "old_oakwood",
 	model = "world_old_oakwood_01",
-	prepared = true,
 	map = "meadows",
 	role = "camp",
 	at = { x = -205, z = -560 },
@@ -1512,7 +1504,6 @@ GEO.world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any
 table.insert(PLACEMENTS, {
 	id = "rabbit_glade",
 	model = "world_rabbit_glade_01",
-	prepared = true,
 	map = "meadows",
 	role = "camp",
 	at = { x = -625, z = 190 },
@@ -1540,7 +1531,6 @@ GEO.world_bat_cliffs_01 = require("@self/Models/world_bat_cliffs_01") :: any
 table.insert(PLACEMENTS, {
 	id = "bat_cliffs",
 	model = "world_bat_cliffs_01",
-	prepared = true,
 	map = "duskwood",
 	role = "camp",
 	at = { x = 738, z = -120 },
@@ -1568,7 +1558,6 @@ GEO.world_bear_hollow_01 = require("@self/Models/world_bear_hollow_01") :: any
 table.insert(PLACEMENTS, {
 	id = "bear_hollow",
 	model = "world_bear_hollow_01",
-	prepared = true,
 	map = "duskwood",
 	role = "camp",
 	at = { x = -736, z = 745.6 },
@@ -1597,7 +1586,6 @@ GEO.world_rotting_grove_01 = require("@self/Models/world_rotting_grove_01") :: a
 table.insert(PLACEMENTS, {
 	id = "rotting_grove",
 	model = "world_rotting_grove_01",
-	prepared = true,
 	map = "duskwood",
 	role = "camp",
 	at = { x = 205, z = 622 },
@@ -1626,7 +1614,6 @@ GEO.world_scorpion_nests_01 = require("@self/Models/world_scorpion_nests_01") ::
 table.insert(PLACEMENTS, {
 	id = "scorpion_nests",
 	model = "world_scorpion_nests_01",
-	prepared = true,
 	map = "ashen",
 	role = "camp",
 	at = { x = 404, z = 492 },
@@ -1654,7 +1641,6 @@ GEO.world_basilisk_lair_01 = require("@self/Models/world_basilisk_lair_01") :: a
 table.insert(PLACEMENTS, {
 	id = "basilisk_lair",
 	model = "world_basilisk_lair_01",
-	prepared = true,
 	map = "ashen",
 	role = "camp",
 	at = { x = 118, z = -246 },
@@ -1683,7 +1669,6 @@ GEO.world_salamander_springs_01 = require("@self/Models/world_salamander_springs
 table.insert(PLACEMENTS, {
 	id = "salamander_springs",
 	model = "world_salamander_springs_01",
-	prepared = true,
 	map = "ashen",
 	role = "camp",
 	at = { x = -616, z = 180 },
@@ -1710,7 +1695,6 @@ GEO.world_yeti_caves_01 = require("@self/Models/world_yeti_caves_01") :: any
 table.insert(PLACEMENTS, {
 	id = "yeti_caves",
 	model = "world_yeti_caves_01",
-	prepared = true,
 	map = "frostpeak",
 	role = "camp",
 	at = { x = -168, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
@@ -1736,7 +1720,6 @@ GEO.world_ice_wolf_valley_01 = require("@self/Models/world_ice_wolf_valley_01") 
 table.insert(PLACEMENTS, {
 	id = "ice_wolf_valley",
 	model = "world_ice_wolf_valley_01",
-	prepared = true,
 	map = "frostpeak",
 	role = "camp",
 	at = { x = -470, z = 245 }, -- Data/Areas/frostpeak sites.iceWolfValley: the pack's field and the glacier's middle
@@ -1764,7 +1747,6 @@ GEO.world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: a
 table.insert(PLACEMENTS, {
 	id = "crystal_heart",
 	model = "world_crystal_heart_01",
-	prepared = true,
 	map = "frostpeak",
 	role = "camp",
 	at = { x = 289, z = 634 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe

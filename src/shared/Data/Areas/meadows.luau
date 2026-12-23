@@ -39,7 +39,6 @@ local SITES: { [string]: Site } = {
 	-- prepared: bear_ravine
 	-- prepared: toad_mire
 	toadHall = { x = -330, z = 636, rot = 90 }, -- the Toads' Mire south-east of Toad Pond (Data/WorldModels toad_mire)
-	-- prepared: crow_field
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
 	rabbitHill = { x = -625, z = 190, rot = 0 }, -- the Rabbits' Glade (Data/WorldModels rabbit_glade): the burrow hill
@@ -149,7 +148,6 @@ local function avoidSpots(): { Types.Circle }
 		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire
 		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 76 },
-		-- prepared: crow_field
 		-- prepared: old_oakwood
 		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 86 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
 		-- prepared: rabbit_glade
