@@ -8688,3 +8688,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
 - Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
 - W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.
+- 2026-12-23 jaskinie R03 (gałąź, przed oceną właściciela): Kopalnia, Leże i Kuźnia to trzy osobne commity; nieprzyjętą pomija się
+  bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
+- 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
+- 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
+  wychodzić z komina nowego modelu.
