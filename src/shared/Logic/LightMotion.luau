@@ -100,6 +100,11 @@ function LightMotion.glow(motion: Motion, t: number): number
 	return beat.glow * math.sin(math.pi * u / beat.hold) ^ 2
 end
 
+-- A halo of a piece (Data/CosmeticLights.Halo) at glow `amount`: its size in studs and its transparency.
+function LightMotion.halo(size: number, alpha: number, flare: number, flash: number?, amount: number): (number, number)
+	return size * math.max(0.1, 1 + flare * amount), math.clamp(alpha - (flash or 0.3) * amount, 0, 1)
+end
+
 -- Where the piece is at `t` on a character moving with `vx`, `vz` studs per second in its own frame (0, 0 = standing):
 -- its position (x, y, z) and its turn (pitch, yaw, roll in radians, applied yaw first).
 function LightMotion.at(
@@ -169,6 +174,38 @@ function LightMotion.at(
 		z += pz * cy - ox * sy
 	end
 	return x, y, z, pitch, yaw, roll
+end
+
+-- The ribbon of a piece where none can be drawn (the preview): shred `k` of SHREDS along the way the piece has just come,
+-- the older the thinner and the farther off the line, so the end is torn. Its centre, the direction it lies in, its
+-- length and thickness in studs and its transparency; the length shrinks to 0 while the piece stands.
+LightMotion.SHREDS = 7
+function LightMotion.shred(
+	motion: Motion,
+	life: number,
+	width: number,
+	t: number,
+	k: number
+): (number, number, number, number, number, number, number, number, number)
+	local u = k / (LightMotion.SHREDS + 1)
+	local half = 0.62 / (LightMotion.SHREDS + 1)
+	local ax, ay, az = LightMotion.at(motion, t - life * (u - half))
+	local bx, by, bz = LightMotion.at(motion, t - life * (u + half))
+	local dx, dy, dz = ax - bx, ay - by, az - bz
+	local long = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local even = k % 2 == 0
+	local side = (if even then -1 else 1) * width * (0.12 + 0.4 * u) * math.min(1, long / 0.05)
+	local wave = 1 + 0.35 * math.sin(t * 5 + k * 2.1)
+	local scale = if long > 1e-4 then 1 / long else 0
+	return (ax + bx) / 2,
+		(ay + by) / 2 + side * wave,
+		(az + bz) / 2,
+		dx * scale,
+		if long > 1e-4 then dy * scale else 1,
+		dz * scale,
+		long * (if even then 1.5 else 1.15),
+		width * (1 - u) ^ 0.8 * (if even then 0.32 else 0.6),
+		0.3 + 0.6 * u
 end
 
 return table.freeze(LightMotion)

@@ -102,10 +102,13 @@ zależy. Cenę nowej rzeczy pytamy w tle, praca nie czeka.
 
 **`postac.swiatlo_ogniki` „Błędne Ogniki”** · vfx-artysta · wpis w `CosmeticLights`
 1. Trzy ogniki krążą na różnych wysokościach (kolano, pas, bark), promień 1,9–2,4 studa, różne prędkości, jeden pod prąd.
-2. Bryła: łza Neon 0,22 studa w większej łzie Glass; ogon `trailSoft` 0,4 s. Bez cząsteczek też czytelne.
-3. Kolor: zgniła zieleń #A8D88A + ciepły rdzeń #FFE3A0; mają wyglądać na bagno, nie na neony.
-4. Rytm: co 5 s jeden zatrzymuje się, rozbłyska i dogania resztę.
-5. Jedno PointLight na środku postaci (0,9 / 8), nie na każdym ogniku.
+2. Bryła (v2): ciepły rdzeń Neon 0,25 studa na przedzie płomienia z trzech przezroczystych warstw Neon, najciemniejsza na
+   zewnątrz. Bez Glass: daje odblaski i czyta się jak żel. Poświata = billboard `glow`, zawsze za płomieniem, a mała ciepła
+   przed nim. Ogon 0,85–0,95 s: miękki `trailSoft` i postrzępiony `trailStreak`. W podglądzie to samo z brył i kwadratów.
+3. Kolor: rdzeń #FFE3A0 najjaśniejszy, zgaszona zieleń #8CA064 → brzeg #465938 (czytelny na białej szacie), nie mięta.
+4. Rytm: co 5 s jeden zatrzymuje się, rozbłyska (rdzeń ×1,5, poświata ×1,9, na ok. 0,5 s język ognia) i dogania resztę.
+5. Jedno PointLight **w dolnym ogniku** (0,7 / 8, ciepłe #FFE3A0), nigdy w środku postaci: stamtąd świeci spod brody i
+   przez szpary przy rękach.
 6. Mijają twarz: z przodu postaci żaden nie jest wyżej niż mostek.
 
 **`postac.swiatlo_swiece` „Wieniec Świec”** · modelarz-blender · `art/zespol/postac/swiatlo_swiece/`
@@ -293,7 +296,7 @@ stojąc i w biegu. Źródła: `art/zespol/postac/swiatlo_<nazwa>/`.
 | # | Id, nazwa | Podpis i ruch | Światło | Runda |
 |---|---|---|---|---|
 | 1 | `light_lantern` Latarnia Przewodnika | kuta latarnia za lewym barkiem, `hover` + `swing` | 1,6 / 11 #FFB35C | D1 |
-| 2 | `light_wisps` Błędne Ogniki | 3 łzy na różnych wysokościach, `orbit` | 0,9 / 8 #A8D88A | D1 |
+| 2 | `light_wisps` Błędne Ogniki | 3 łzy na różnych wysokościach, `orbit` | 0,7 / 8 #FFE3A0, w dolnym ogniku | D1 |
 | 3 | `light_candles` Wieniec Świec | łuk 5 świec za głową, `hover` po kolei | 1,4 / 10 #FFC878 | D1 |
 | 4 | `light_runes` Kamienne Runy | 4 płytki łupku z wykutym znakiem krążą na wysokości pasa, twarzą na zewnątrz; co 4 s zapala się kolejna | 0,8 / 7 #8FB8FF | D4 |
 | 5 | `light_moon` Srebrny Nów | wielki porysowany półksiężyc ze srebra za plecami, na nim 3 dzwonki, powolny przechył | 1,0 / 9 #D8E0F8 | D4 |
@@ -305,6 +308,7 @@ stojąc i w biegu. Źródła: `art/zespol/postac/swiatlo_<nazwa>/`.
 - `Data/CosmeticLights.luau`: `{ pieces = { { model | shape, size, material, color, at, motion } }, layers?, light? }`;
   `layers` w formacie `CosmeticStyles.style` (jak wygląd mikstur w `Data/Experiments`), więc cząsteczki daje gotowe
   `CosmeticLook.addStyle` pod nazwą `VaelthornLight` i `clearNamed` przy zdjęciu.
+- Jedyne światło siedzi w bryle poza ciałem (`light.on`), nie w korzeniu postaci: ze środka ciała świecą szpary stroju.
 - `CosmeticLook.applyLight(model, id)` obok `applyAura`, wołane w `applyEffects`. Bryły: Massless, bez kolizji i cienia,
   `Weld` do `HumanoidRootPart` (nie do głowy, żeby nie trzęsły się w animacjach). Modele w `Assets.CosmeticLights`;
   brak modelu = proste części zapasowe + ostrzeżenie.

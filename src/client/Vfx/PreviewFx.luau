@@ -13,7 +13,7 @@
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
 --     placed on their parts every frame (a viewport solves no welds) and pulsing as in the world;
 --   * the worn light (2026-12-22): its own pieces (Util/LightLook), placed every frame by the function that moves them in
---     the game (Logic/LightMotion), a few fading beads in place of the ribbon behind each;
+--     the game (Logic/LightMotion), its halos as squares turned to the camera, torn shreds in place of the ribbons;
 --   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
 --     circle, embers, ice shards) again every few seconds while it is tried on.
 -- Everything lives in a folder of the viewport and stops with the handle (a rebuild of the figure, the window closing).
@@ -87,7 +87,6 @@ type Source = {
 
 local WHITE = Color3.new(1, 1, 1)
 local MAX_MOTES = 220 -- motes alive at once in the preview
-local BEADS = 4 -- beads of the ribbon behind a worn light's piece
 local THIN = 0.05 -- studs: the depth of a mote's square, a ribbon piece's width
 local FEET = 3 -- studs from the root's centre down to the soles
 local DIRS = { up = Vector3.yAxis, down = -Vector3.yAxis }
@@ -430,31 +429,44 @@ function PreviewFx.start(
 		end
 	end
 
-	-- the worn light's pieces, anchored, with their beads
-	local floating: { { piece: CosmeticLights.Piece, built: LightLook.Built, beads: { Part } } } = {}
+	-- the worn light's pieces, anchored, with their halos and the shreds of the ribbon
+	type Shown = { spec: CosmeticLights.Halo, part: Part, decal: Decal }
+	local floating: { { piece: CosmeticLights.Piece, built: LightLook.Built, halos: { Shown }, shreds: { Part } } } = {}
 	local lightDef = if type(equipped.light) == "string" then Cosmetics.get(equipped.light) else nil
 	local light = if lightDef then CosmeticLights.get(lightDef.id) else nil
 	if light then
 		for i, built in LightLook.build((lightDef :: Cosmetics.Def).id) do
 			local piece = light.pieces[i]
-			local beads: { Part } = {}
-			local tail = piece.tail
-			for k = 1, if tail then BEADS else 0 do
-				local bead = bare()
-				bead.Shape = Enum.PartType.Ball
-				bead.Material = Enum.Material.Neon
-				bead.Color = Color3.fromHex((tail :: CosmeticLights.Tail).color)
-				bead.Size = Vector3.one * (tail :: CosmeticLights.Tail).width * (1 - k / (BEADS + 1))
-				bead.Transparency = 0.35 + 0.5 * k / BEADS
-				bead.Parent = folder
-				beads[k] = bead
+			local halos: { Shown } = {}
+			for _, spec in (piece.halos or {}) :: { CosmeticLights.Halo } do
+				local part = bare()
+				part.Transparency = 1
+				local decal = Instance.new("Decal")
+				decal.Face = Enum.NormalId.Front
+				decal.Texture = imageOf(spec.texture) or ""
+				decal.Color3 = Color3.fromHex(spec.color)
+				decal.Parent = part
+				part.Parent = folder
+				table.insert(halos, { spec = spec, part = part, decal = decal })
+			end
+			local shreds: { Part } = {}
+			local tail = if piece.tails then piece.tails[1] else nil
+			for k = 1, if tail then LightMotion.SHREDS else 0 do
+				local shred = bare()
+				local mesh = Instance.new("SpecialMesh")
+				mesh.MeshType = Enum.MeshType.Sphere
+				mesh.Parent = shred
+				shred.Material = Enum.Material.Neon
+				shred.Color = Color3.fromHex((tail :: CosmeticLights.Tail).color)
+				shred.Parent = folder
+				shreds[k] = shred
 			end
 			built.centre.Anchored = true
 			for _, entry in built.parts do
 				entry.part.Anchored = true
 			end
 			built.centre.Parent = folder
-			table.insert(floating, { piece = piece, built = built, beads = beads })
+			table.insert(floating, { piece = piece, built = built, halos = halos, shreds = shreds })
 		end
 	end
 
@@ -597,16 +609,33 @@ function PreviewFx.start(
 			if not root then
 				break
 			end
-			local motion, tail = item.piece.motion, item.piece.tail
+			local motion = item.piece.motion
 			local base = root.CFrame
 			local cf = base * LightLook.pose(motion, clock)
 			item.built.centre.CFrame = cf
 			for _, entry in item.built.parts do
 				entry.part.CFrame = cf * entry.offset
 			end
-			LightLook.glow(item.built.centre, LightMotion.glow(motion, clock))
-			for k, bead in item.beads do
-				bead.CFrame = base * LightLook.pose(motion, clock - (if tail then tail.life else 0) * k / BEADS)
+			local glow = LightMotion.glow(motion, clock)
+			LightLook.glow(item.built.centre, glow)
+			for _, halo in item.halos do
+				local spec = halo.spec
+				local size, alpha = LightMotion.halo(spec.size, spec.alpha, spec.flare, spec.flash, glow)
+				local to = (eye - cf.Position).Unit
+				halo.part.Size = Vector3.new(size, size, THIN)
+				local facing = CFrame.lookAt(cf.Position + to * spec.toward, eye)
+				halo.part.CFrame = facing + facing.UpVector * (spec.up or 0)
+				halo.decal.Transparency = alpha
+			end
+			local tail = if item.piece.tails then item.piece.tails[1] else nil
+			for k, shred in item.shreds do
+				local t = tail :: CosmeticLights.Tail
+				local x, y, z, dx, dy, dz, long, thick, alpha = LightMotion.shred(motion, t.life, t.width, clock, k)
+				local at, along = Vector3.new(x, y, z), Vector3.new(dx, dy, dz)
+				local up = if math.abs(dy) < 0.95 then Vector3.yAxis else Vector3.xAxis
+				shred.Size = Vector3.new(thick, thick, math.max(THIN, long))
+				shred.CFrame = base * CFrame.lookAt(at, at + along, up)
+				shred.Transparency = if long < THIN then 1 else alpha
 			end
 		end
 		-- the weapon's glow on its parts (a viewport solves no welds), pulsing as in the world

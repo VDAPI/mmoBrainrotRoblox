@@ -1,7 +1,13 @@
 """Review frames of a worn light on a dressed character: the pieces from pozy.luau (the game's own data and motion) in
-Cycles, front and back, on a night or day ground. The ribbon is drawn as the game's Trail: a camera-facing strip.
+Cycles, front and back, on a night or day ground. Only what the engine has, and no bloom (the game adds its own):
+  * Neon = its flat colour, lit by nothing; with transparency a plain blend, front faces only (Roblox draws no back ones);
+  * a halo (BillboardGui) = art/vfx's own texture on a square facing the camera, plain blend, lit by nothing;
+  * a Trail = a strip facing the camera with its texture, blended by its LightEmission (0 = plain, 1 = added);
+  * the PointLight: no shadows, fades to nothing at its Range, does not blow up close to it.
+`--sky garderoba` = the wardrobe's viewport: no light, and shreds in place of the ribbons (Vfx/PreviewFx).
 
-    bpy-python -I render.py POSES.json OUTFIT.glb OUT_DIR PREFIX [--sky noc|dzien] [--view przod,tyl,gra] [--res 420x560]
+    bpy-python -I render.py POSES.json OUTFIT.glb OUT_DIR PREFIX [--sky noc|dzien|garderoba] [--view przod,tyl,gra]
+        [--res 420x560] [--samples 32]
 
 Root frame of the game -> Blender: x right -> -x, y up -> z + 1 (the root's centre on body B), z back -> +y.
 """
@@ -23,6 +29,7 @@ AXES = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 1), (0, 0, 0, 1)))
 SKIN, HAIR, HAIR_HEX = "#DDB08C", "hair_short", "#6A4428"
 HEAD_Z = 2.54
 SOLE_Z = -2.223
+LAMP = 26.0  # strength of a PointLight of brightness 1; by eye, the engine's own is not measured
 VIEWS = {"przod": (0, 0.16, 6.6), "tyl": (180, 0.16, 6.6), "gra": (150, 0.7, 14), "bok": (-65, 0.1, 3.2)}
 
 
@@ -36,21 +43,97 @@ def pose(p):
             @ Matrix.Rotation(roll, 4, "Z"))
 
 
-def material(name, color, kind, alpha, strength=1.0):
+def material(name, color, kind="", alpha=0, strength=1.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*color, 1)
     b.inputs["Alpha"].default_value = 1 - alpha
     b.inputs["Roughness"].default_value = 0.15
-    if kind == "Neon":
-        b.inputs["Emission Color"].default_value = (*color, 1)
-        b.inputs["Emission Strength"].default_value = 1.5 * strength
-    elif kind == "Glass":
+    if kind == "Glass":
         # Roblox glass is a flat tint; the ember inside is what lights it
         b.inputs["Emission Color"].default_value = (*color, 1)
         b.inputs["Emission Strength"].default_value = 0.1 * strength
     return m
+
+
+def flat(name, color, alpha, texture=None, emission=0.0, fade=False, double=False):
+    """An unlit surface: `alpha` = transparency, times the texture's and (`fade`) the mesh's attribute "a"."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+
+    def node(kind, **inputs):
+        n = nt.nodes.new(kind)
+        for key, value in inputs.items():
+            n.inputs[int(key[1:])].default_value = value
+        return n
+
+    def times(a, b):
+        n = node("ShaderNodeMath")
+        n.operation = "MULTIPLY"
+        nt.links.new(a, n.inputs[0])
+        if isinstance(b, float):
+            n.inputs[1].default_value = b
+        else:
+            nt.links.new(b, n.inputs[1])
+        return n.outputs[0]
+
+    value = node("ShaderNodeValue")
+    value.outputs[0].default_value = 1 - alpha
+    cover = value.outputs[0]
+    if texture:
+        img = node("ShaderNodeTexImage")
+        img.image = bpy.data.images.load(texture, check_existing=True)
+        img.image.colorspace_settings.name = "Non-Color"
+        img.extension = "EXTEND"
+        cover = times(cover, img.outputs["Alpha"])
+    if fade:
+        at = node("ShaderNodeAttribute")
+        at.attribute_name = "a"
+        cover = times(cover, at.outputs["Fac"])
+    if not double:
+        geo = node("ShaderNodeNewGeometry")
+        front = node("ShaderNodeMath", _0=1.0)
+        front.operation = "SUBTRACT"
+        nt.links.new(geo.outputs["Backfacing"], front.inputs[1])
+        cover = times(cover, front.outputs[0])
+    emit = node("ShaderNodeEmission", _0=(*color, 1))
+    nt.links.new(cover, emit.inputs[1])
+    hide = times(cover, 1.0 - emission)
+    keep = node("ShaderNodeMath", _0=1.0)
+    keep.operation = "SUBTRACT"
+    nt.links.new(hide, keep.inputs[1])
+    clear = node("ShaderNodeBsdfTransparent")
+    nt.links.new(keep.outputs[0], clear.inputs[0])
+    both, out = node("ShaderNodeAddShader"), node("ShaderNodeOutputMaterial")
+    nt.links.new(emit.outputs[0], both.inputs[0])
+    nt.links.new(clear.outputs[0], both.inputs[1])
+    nt.links.new(both.outputs[0], out.inputs[0])
+    return m
+
+
+def show(name, verts, faces, uvs, mat, shades=None):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    layer = me.uv_layers.new(name="uv")
+    for loop in me.loops:
+        layer.data[loop.index].uv = uvs[loop.vertex_index]
+    if shades:
+        col = me.color_attributes.new("a", "FLOAT_COLOR", "POINT")
+        for i, a in enumerate(shades):
+            col.data[i].color = (a, a, a, 1)
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me)
+    camera_only(ob)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def camera_only(ob):
+    """Neon, halos and ribbons light nothing round them in Roblox."""
+    ob.visible_shadow = ob.visible_diffuse = ob.visible_glossy = ob.visible_transmission = False
 
 
 def head(with_hair):
@@ -85,14 +168,14 @@ def character(glb, with_hair):
     head(with_hair)
 
 
-def scene(sky, res):
+def scene(sky, res, samples):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.render.threads_mode, sc.render.threads = "FIXED", 1
-    sc.cycles.samples, sc.cycles.use_denoising = 32, True
-    sc.cycles.transparent_max_bounces = 12
+    sc.cycles.samples, sc.cycles.use_denoising = samples, True
+    sc.cycles.transparent_max_bounces = 48
     sc.render.resolution_x, sc.render.resolution_y = res
-    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.view_transform = "Standard"  # flat colours come out as in the data
     night = sky == "noc"
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
@@ -119,74 +202,127 @@ def scene(sky, res):
     return cam
 
 
-def ribbon(points, tail, eye):
-    """The Trail: from its newest point to its oldest, narrowing and fading."""
+def texture(data, key):
+    return f"{REPO}/art/vfx/{data['textures'][key]}"
+
+
+def ribbon(data, points, tail, eye):
+    """The Trail: from its newest point to its oldest, narrowing to `taper` and fading, cut at its MaxLength."""
     pts = [AXES @ Vector(p) for p in points]
-    verts, faces, shades = [], [], []
-    far = 0.0
+    far = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        far.append(far[-1] + (b - a).length)
+    if far[-1] < 0.05:
+        return None
+    verts, faces, uvs, shades = [], [], [], []
     for i, p in enumerate(pts):
         step = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)])
-        if i:
-            far += (p - pts[i - 1]).length
         side = step.cross(eye - p)
         side = side.normalized() if side.length > 1e-6 else Vector((0, 0, 1))
-        u = max(i / (len(pts) - 1), min(1, far / tail["most"]))
-        w = tail["width"] / 2 * (1 - u)
+        u = max(i / (len(pts) - 1), min(1, far[i] / tail["most"]))
+        w = tail["width"] / 2 * (1 + (tail["taper"] - 1) * u)
         verts += [p + side * w, p - side * w]
-        shades += [(1 - tail["alpha"]) * (1 - u)] * 2
+        uvs += [(far[i] / far[-1], 1), (far[i] / far[-1], 0)]
+        shades += [1 - u] * 2
         if i:
             k = 2 * i
             faces.append((k - 2, k - 1, k + 1, k))
-    me = bpy.data.meshes.new("tail")
-    me.from_pydata(verts, [], faces)
-    col = me.color_attributes.new("a", "FLOAT_COLOR", "POINT")
-    for i, a in enumerate(shades):
-        col.data[i].color = (a, a, a, 1)
-    m = material("tail", lin(tail["color"]), "Neon", 0, 0.35)
-    nt = m.node_tree
-    at = nt.nodes.new("ShaderNodeAttribute")
-    at.attribute_name = "a"
-    nt.links.new(at.outputs["Fac"], nt.nodes["Principled BSDF"].inputs["Alpha"])
-    me.materials.append(m)
-    ob = bpy.data.objects.new("tail", me)
-    ob.visible_shadow = False
+    m = flat("tail", lin(tail["color"]), tail["alpha"], texture(data, tail["texture"]), data["emission"], True, True)
+    return show("tail", verts, faces, uvs, m, shades)
+
+
+def halo(data, spec, now, centre, cam):
+    size, alpha = now
+    if alpha >= 1:
+        return None
+    to = cam.location - centre if cam.data.type == "PERSP" else cam.matrix_world.to_3x3().col[2]
+    rot = cam.matrix_world.to_3x3()
+    at = centre + to.normalized() * spec["toward"] + rot.col[1] * spec.get("up", 0)
+    x, y = rot.col[0] * size / 2, rot.col[1] * size / 2
+    m = flat("halo", lin(spec["color"]), alpha, texture(data, spec["texture"]), double=True)
+    return show("halo", [at - x - y, at + x - y, at + x + y, at - x + y], [(0, 1, 2, 3)],
+                [(0, 0), (1, 0), (1, 1), (0, 1)], m)
+
+
+def ball(matrix, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=0.5)
+    bpy.ops.object.shade_smooth()
+    ob = bpy.context.object
+    ob.matrix_world = matrix
+    ob.data.materials.append(mat)
+    camera_only(ob)
+    return ob
+
+
+def point_light(lamp, color, at):
+    """A PointLight: brightness times a smooth fade to 0 at the range, the same close to it (no inverse square)."""
+    ob = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "POINT"))
+    ob.data.color, ob.data.energy, ob.data.shadow_soft_size = color, 1, 0.1
+    ob.data.use_shadow = False  # PointLight.Shadows = false
+    ob.data.use_nodes = True
+    nt = ob.data.node_tree
+    emit = nt.nodes["Emission"]
+    fall, path = nt.nodes.new("ShaderNodeLightFalloff"), nt.nodes.new("ShaderNodeLightPath")
+    fade = nt.nodes.new("ShaderNodeMapRange")
+    fade.interpolation_type = "SMOOTHSTEP"
+    fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = 0, lamp["range"]
+    fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = 1, 0
+    fall.inputs["Strength"].default_value = LAMP * lamp["brightness"]
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    nt.links.new(path.outputs["Ray Length"], fade.inputs["Value"])
+    nt.links.new(fall.outputs["Constant"], mul.inputs[0])
+    nt.links.new(fade.outputs["Result"], mul.inputs[1])
+    nt.links.new(mul.outputs[0], emit.inputs["Strength"])
+    ob.location = at
     bpy.context.scene.collection.objects.link(ob)
     return ob
 
 
-def light(data, frame, eye):
+def light(data, frame, cam, preview):
     made = []
     for i, piece in enumerate(frame["pieces"]):
         at = pose(piece["pose"])
         for spec in data["parts"][i]:
-            flare = 1 + data["flare"] * piece["glow"] if spec.get("glow") else 1
+            flare = 1 + spec.get("glow", 0) * piece["glow"]
             turn = [math.radians(v) for v in spec.get("turn", (0, 0, 0))]
             local = (Matrix.Translation(spec.get("at", (0, 0, 0))) @ Matrix.Rotation(turn[1], 4, "Y")
                      @ Matrix.Rotation(turn[0], 4, "X") @ Matrix.Rotation(turn[2], 4, "Z"))
+            matrix = AXES @ at @ local @ Matrix.Diagonal((*[s * flare for s in spec["size"]], 1))
+            if spec["material"] == "Neon":
+                mat = flat("p", lin(spec["color"]), spec.get("alpha", 0))
+            else:
+                mat = material("p", lin(spec["color"]), spec["material"], spec.get("alpha", 0))
             if spec["shape"] == "ball":
-                bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=0.5)
-                bpy.ops.object.shade_smooth()
+                made.append(ball(matrix, mat))
             else:
                 bpy.ops.mesh.primitive_cube_add(size=1)
-            ob = bpy.context.object
-            ob.matrix_world = AXES @ at @ local @ Matrix.Diagonal((*[s * flare for s in spec["size"]], 1))
-            ob.data.materials.append(material("p", lin(spec["color"]), spec["material"], spec.get("alpha", 0),
-                                              1 + 1.2 * max(0, piece["glow"])))
-            ob.visible_shadow = False
-            made.append(ob)
-        if data["tails"][i]:
-            made.append(ribbon(piece["tail"], data["tails"][i], eye))
+                ob = bpy.context.object
+                ob.matrix_world = matrix
+                ob.data.materials.append(mat)
+                ob.visible_shadow = False
+                made.append(ob)
+        centre = (AXES @ at).translation
+        for spec, now in zip(data["halos"][i], piece["halos"]):
+            made.append(halo(data, spec, now, centre, cam))
+        if preview:
+            for x, y, z, dx, dy, dz, long, thick, alpha in piece["shreds"]:
+                if long < 0.05:
+                    continue
+                turn = Vector((dx, dy, dz)).to_track_quat("Z", "Y").to_matrix().to_4x4()
+                matrix = AXES @ Matrix.Translation((x, y, z)) @ turn @ Matrix.Diagonal((thick, thick, long, 1))
+                made.append(ball(matrix, flat("shred", lin(data["tails"][i][0]["color"]), alpha)))
+        else:
+            made += [ribbon(data, p, t, cam.location) for p, t in zip(piece["tails"], data["tails"][i])]
     lamp = data["light"]
-    if lamp:
-        ob = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "POINT"))
-        ob.data.color = lin(data["colors"][int(lamp["color"]) - 1])
-        ob.data.energy = 14 * lamp["brightness"] * lamp["range"]
-        ob.data.shadow_soft_size = 0.5
-        ob.data.use_shadow = False  # PointLight.Shadows = false
-        ob.location = AXES @ Vector((0, 0, 0))
-        bpy.context.scene.collection.objects.link(ob)
-        made.append(ob)
-    return made
+    if lamp and not preview:
+        on = lamp.get("on")
+        at = AXES @ (pose(frame["pieces"][int(on) - 1]["pose"]).translation if on else Vector((0, 0, 0)))
+        bright = dict(lamp)
+        if on:  # LightLook.glow
+            bright["brightness"] *= max(0, 1 + 0.5 * frame["pieces"][int(on) - 1]["glow"])
+        made.append(point_light(bright, lin(data["colors"][int(lamp["color"]) - 1]), at))
+    return [ob for ob in made if ob]
 
 
 def main():
@@ -197,7 +333,7 @@ def main():
     data = json.load(open(poses))
     fb.clear()
     character(glb, opt.get("--hair", "1") == "1")
-    cam = scene(opt.get("--sky", "noc"), res)
+    cam = scene(opt.get("--sky", "noc"), res, int(opt.get("--samples", 32)))
     os.makedirs(out, exist_ok=True)
     for frame in data["frames"]:
         for view in opt.get("--view", "przod,tyl").split(","):
@@ -212,7 +348,8 @@ def main():
                 cam.data.type, cam.data.ortho_scale = "ORTHO", reach
                 cam.location = target + d * 20
             cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
-            made = light(data, frame, cam.location)
+            bpy.context.view_layer.update()
+            made = light(data, frame, cam, opt.get("--sky") == "garderoba")
             bpy.context.scene.render.filepath = f"{out}/{prefix}_{view}_{frame['t']:05.2f}.png"
             bpy.ops.render.render(write_still=True)
             print("done", bpy.context.scene.render.filepath, flush=True)

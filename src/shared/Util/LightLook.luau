@@ -10,6 +10,7 @@ local CosmeticLights = require("../Data/CosmeticLights")
 local LightMotion = require("../Logic/LightMotion")
 local LookBuild = require("./LookBuild")
 local MarkerFrame = require("./MarkerFrame")
+local VfxTextures = require("../Data/VfxTextures")
 
 local LightLook = {}
 
@@ -17,8 +18,11 @@ local LightLook = {}
 LightLook.TAG = "VaelthornLightPiece"
 -- The weld that holds a piece on the root (its C0 is what moves) and the one of every part under it.
 LightLook.SEAT = "Seat"
--- A flaring part's size at rest (attribute).
+-- A flaring part's size at rest and the share it grows by (attributes); a halo's numbers (LightMotion.halo).
 local REST = "GlowRest"
+local FLARE = "GlowFlare"
+local HALO = "HaloRest"
+local FLASH = "HaloFlash"
 
 export type Built = { centre: Part, parts: { { part: BasePart, offset: CFrame } } }
 
@@ -78,6 +82,7 @@ local function simple(spec: CosmeticLights.Part): (BasePart, CFrame)
 	part.Transparency = spec.alpha or 0
 	if spec.glow then
 		part:SetAttribute(REST, size)
+		part:SetAttribute(FLARE, spec.glow)
 	end
 	local at, turn = spec.at or { 0, 0, 0 }, spec.turn or { 0, 0, 0 }
 	return part,
@@ -122,6 +127,7 @@ function LightLook.build(id: string): { Built }
 				local localCf = frame:ToObjectSpace(source.CFrame)
 				if string.find(string.lower(source.Name), "glow", 1, true) then
 					copy:SetAttribute(REST, copy.Size)
+					copy:SetAttribute(FLARE, CosmeticLights.FLARE)
 				end
 				table.insert(parts, { part = copy, offset = CFrame.new(localCf.Position * scale) * localCf.Rotation })
 			end
@@ -145,12 +151,47 @@ function LightLook.pose(motion: LightMotion.Motion, t: number, vx: number?, vz: 
 	return CFrame.new(x, y, z) * CFrame.fromEulerAnglesYXZ(pitch, yaw, roll)
 end
 
--- The flare of a piece's glowing parts and of the light at it (LightMotion.glow; 0 = at rest).
+-- A halo in the world: an unlit image that always faces the camera (a viewport draws none: Vfx/PreviewFx has its own).
+function LightLook.halo(centre: BasePart, spec: CosmeticLights.Halo)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Halo"
+	gui.Active = false
+	gui.AlwaysOnTop = false
+	gui.LightInfluence = 0
+	gui.MaxDistance = CosmeticLights.HALO_DISTANCE
+	gui.StudsOffset = Vector3.new(0, spec.up or 0, spec.toward)
+	gui.Size = UDim2.fromScale(spec.size, spec.size)
+	gui.Enabled = spec.alpha < 1
+	gui:SetAttribute(FLASH, spec.flash)
+	gui:SetAttribute(HALO, Vector3.new(spec.size, spec.alpha, spec.flare))
+	local image = Instance.new("ImageLabel")
+	image.Name = "Glow"
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.fromScale(1, 1)
+	image.Image = VfxTextures.idOf(spec.texture) or ""
+	image.ImageColor3 = Color3.fromHex(spec.color)
+	image.ImageTransparency = spec.alpha
+	image.Parent = gui
+	gui.Adornee = centre
+	gui.Parent = centre
+end
+
+-- The flare of a piece's glowing parts, of its halos and of the light at it (LightMotion.glow; 0 = at rest).
 function LightLook.glow(centre: Instance, amount: number)
 	for _, child in centre:GetChildren() do
 		local rest = child:GetAttribute(REST)
 		if child:IsA("BasePart") and typeof(rest) == "Vector3" then
-			child.Size = rest * (1 + CosmeticLights.FLARE * amount)
+			child.Size = rest * (1 + (child:GetAttribute(FLARE) :: number) * amount)
+		elseif child:IsA("BillboardGui") then
+			local halo = child:GetAttribute(HALO)
+			local image = child:FindFirstChildOfClass("ImageLabel")
+			if typeof(halo) == "Vector3" and image then
+				local flash = child:GetAttribute(FLASH) :: number?
+				local size, alpha = LightMotion.halo(halo.X, halo.Y, halo.Z, flash, amount)
+				child.Enabled = alpha < 1
+				child.Size = UDim2.fromScale(size, size)
+				image.ImageTransparency = alpha
+			end
 		elseif child:IsA("PointLight") then
 			local base = child:GetAttribute("GlowBright")
 			if type(base) == "number" then

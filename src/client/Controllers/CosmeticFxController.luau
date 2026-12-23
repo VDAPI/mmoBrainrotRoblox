@@ -156,9 +156,10 @@ local function moveLights(dt: number, frame: number, low: boolean)
 			glowing[centre] = glow
 			LightLook.glow(centre, glow)
 		end
-		local tail = centre:FindFirstChildOfClass("Trail")
-		if tail and tail.Enabled == low then
-			tail.Enabled = not low
+		for _, tail in centre:GetChildren() do
+			if tail:IsA("Trail") and tail.Enabled == low then
+				tail.Enabled = not low
+			end
 		end
 	end
 end

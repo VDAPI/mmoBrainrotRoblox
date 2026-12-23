@@ -436,10 +436,11 @@ local function addTail(centre: BasePart, tail: CosmeticLights.Tail)
 	trail.Lifetime = tail.life
 	trail.MaxLength = tail.most
 	trail.MinLength = 0.05
-	trail.LightEmission = 0.6
+	trail.LightEmission = CosmeticLights.TAIL_EMISSION
+	trail.LightInfluence = 0
 	trail.Color = ColorSequence.new(Color3.fromHex(tail.color))
 	trail.Transparency = NumberSequence.new(tail.alpha, 1)
-	trail.WidthScale = NumberSequence.new(1, 0)
+	trail.WidthScale = NumberSequence.new(1, tail.taper)
 	trail.Texture = VfxTextures.idOf(tail.texture) or ""
 	trail.Parent = centre
 end
@@ -473,8 +474,11 @@ function CosmeticLook.applyLight(model: Model, id: string?)
 		for _, entry in piece.parts do
 			hold("Hold", piece.centre, entry.part, entry.offset)
 		end
-		if spec.tail then
-			addTail(piece.centre, spec.tail)
+		for _, halo in (spec.halos or {}) :: { CosmeticLights.Halo } do
+			LightLook.halo(piece.centre, halo)
+		end
+		for _, tail in (spec.tails or {}) :: { CosmeticLights.Tail } do
+			addTail(piece.centre, tail)
 		end
 		piece.centre.Name = LIGHT
 		piece.centre.Parent = model

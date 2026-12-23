@@ -59,8 +59,19 @@ describe("CosmeticLights data", function()
 					})
 					expect({ id, string.match(part.color, HEX) ~= nil }).toEqual({ id, true })
 				end
-				if piece.tail then
-					expect({ id, VfxTextures.get(piece.tail.texture) ~= nil }).toEqual({ id, true })
+				local tails, halos = piece.tails or {}, piece.halos or {}
+				expect({ id, #tails <= CosmeticLights.MAX_TAILS, #halos <= CosmeticLights.MAX_HALOS }).toEqual({
+					id,
+					true,
+					true,
+				})
+				for _, tail in tails do
+					expect({ id, (VfxTextures.get(tail.texture) :: any).kind }).toEqual({ id, "trail" })
+				end
+				for _, halo in halos do
+					-- one image, not a flipbook: a BillboardGui and a decal show the whole file
+					local texture = VfxTextures.get(halo.texture)
+					expect({ id, texture ~= nil and texture.grid == nil and texture.id ~= "" }).toEqual({ id, true })
 				end
 				local beat = piece.motion.beat
 				if beat then
@@ -89,6 +100,44 @@ describe("CosmeticLights data", function()
 				}).toEqual({ id, true, true, true })
 			end
 		end
+	end)
+
+	it("a wisp: the warm ember the brightest, the flame darkest at its rim, a visible flare", function()
+		local light = CosmeticLights.get("light_ogniki") :: any
+		local function luminance(hex: string): number
+			local n = tonumber(string.sub(hex, 2), 16) :: number
+			return (
+				0.299 * bit32.rshift(n, 16)
+				+ 0.587 * bit32.band(bit32.rshift(n, 8), 255)
+				+ 0.114 * bit32.band(n, 255)
+			) / 255
+		end
+		for _, piece in light.pieces do
+			local ember, widest = piece.parts[1], piece.parts[1]
+			for i, part in piece.parts do
+				expect(part.material).toBe("Neon") -- Glass takes highlights and hides what is behind it
+				if i > 1 then
+					expect(luminance(part.color) < luminance(ember.color) - 0.2).toBe(true)
+					expect((part.alpha or 0) >= 0.5).toBe(true)
+				end
+				if part.size[1] > widest.size[1] then
+					widest = part
+				end
+			end
+			for _, part in piece.parts do
+				expect(luminance(part.color) >= luminance(widest.color)).toBe(true)
+			end
+			expect(ember.glow >= 0.5).toBe(true)
+			local grown = false
+			for _, halo in piece.halos do
+				local size, alpha = LightMotion.halo(halo.size, halo.alpha, halo.flare, halo.flash, 1)
+				expect(size > halo.size and alpha < halo.alpha).toBe(true)
+				grown = grown or size >= 1.5 * halo.size
+			end
+			expect(grown).toBe(true)
+		end
+		-- the PointLight in a wisp, never inside the body
+		expect(light.light.on ~= nil).toBe(true)
 	end)
 
 	it("the wisps need no model, the lantern does", function()
@@ -175,6 +224,24 @@ describe("LightMotion", function()
 				expect({ i, y > -2.6 }).toEqual({ i, true }) -- over the ground
 			end
 		end
+	end)
+
+	it("the preview's shreds lie behind a flying piece and vanish when it stands", function()
+		local piece = (CosmeticLights.get("light_ogniki") :: any).pieces[1]
+		local tail = piece.tails[1]
+		local last = 0
+		for k = 1, LightMotion.SHREDS do
+			local px, _, pz = LightMotion.at(piece.motion, 4)
+			local x, _, z, dx, dy, dz, long, thick, alpha = LightMotion.shred(piece.motion, tail.life, tail.width, 4, k)
+			local far = math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
+			expect(far > last and far < tail.most).toBe(true)
+			last = far
+			expect(near(dx * dx + dy * dy + dz * dz, 1, 1e-6)).toBe(true)
+			expect(long > 0.05 and thick > 0 and thick < tail.width and alpha > 0 and alpha < 1).toBe(true)
+		end
+		local still: LightMotion.Motion = { kind = "hover", at = { 0, 0, 0 }, period = 4 }
+		local _, _, _, _, _, _, long = LightMotion.shred(still, tail.life, tail.width, 4, 1)
+		expect(long).toBe(0)
 	end)
 
 	it("follow and tilt: left behind by a run forwards, no farther than a full run", function()
