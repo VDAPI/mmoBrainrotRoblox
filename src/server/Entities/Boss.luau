@@ -104,6 +104,8 @@ export type Script = {
 	stats: ((boss: any) -> { [string]: number })?,
 	-- lochy-R01: a summon wave rose (`helpers` = its monsters, `summon` = its Data/Bosses entry)
 	onSummon: ((boss: any, summon: Bosses.Summon, helpers: { any }) -> ())?,
+	-- bossy.pomysly B4: whether a helper may rise at `anchor` now (Grimrok's drums); nil = always
+	calls: ((boss: any, anchor: { number }) -> boolean)?,
 }
 
 export type Boss = typeof(setmetatable(
@@ -338,6 +340,9 @@ local function spawnSummons(self: Boss, summon: Bosses.Summon)
 	for i = 1, count do
 		local at: CFrame
 		local anchor = anchors and anchors[(i - 1) % #anchors + 1]
+		if anchor and summon.drums and self.script.calls and not self.script.calls(self, anchor) then
+			continue
+		end
 		if anchor then
 			-- lochy-R01: in front of its anchor (16 studs towards the centre), facing the arena
 			local offset = Vector3.new(anchor[1], 0, anchor[2])
@@ -366,6 +371,9 @@ local function spawnSummons(self: Boss, summon: Bosses.Summon)
 		self.monster.model:SetAttribute("Shielded", true)
 		holdStill(self, true)
 		teach(self, "shield")
+	end
+	if summon.drums then
+		teach(self, "drums")
 	end
 	if self.script.onSummon and #helpers > 0 then
 		self.script.onSummon(self, summon, helpers)

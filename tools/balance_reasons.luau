@@ -5520,6 +5520,10 @@ local M = {
 				session = "S134",
 				why = "10 -> 8 for every party (was 10 + 2 per extra player): a party of 3 loses <= 0.91 HP per member per wave (<= 1.10), a lone player does not survive a wave on equal gear (S134 A2)",
 			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: phase 3 is no second identical shield wave: two war drums call scouts every 8 s until silenced: 2 a call solo, 4 for a party (old wave 4 / 8 behind a shield)",
+			},
 		},
 		["Bosses:byId.morvane.summons[1].count"] = {
 			{
@@ -11146,6 +11150,22 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo, 4 goblins (8 from two: the pair keeps the 6-8 min goal)",
+			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: phase 3 is no second identical shield wave: two war drums call scouts every 8 s until silenced: 2 a call solo, 4 for a party (old wave 4 / 8 behind a shield)",
+			},
+		},
+		["Bosses:byId.grimrok.summons[2].every"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: phase 3 is no second identical shield wave: two war drums call scouts every 8 s until silenced: 2 a call solo, 4 for a party (old wave 4 / 8 behind a shield)",
+			},
+		},
+		["BossTuning:drums*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly B4: the drums stand 80 studs east and west (foot of the galleries), silenced within 6 studs, and rest while 8 called scouts live",
 			},
 		},
 		["Bosses:byId.morvane.attacks[curseField].linger"] = {

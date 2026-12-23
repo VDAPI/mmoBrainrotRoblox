@@ -36,6 +36,10 @@ return table.freeze({
 	-- `every` s the oldest one freezes over (it flickers `fade` s before) and the next one round the hall flares up.
 	-- Whoever runs to the newest fire stands there for lit x every seconds.
 	braziers = table.freeze({ lit = 2, every = 10, fade = 3 }),
+	-- bossy.pomysly B4 (Grimrok's war drums in phase 3, Data/Bosses Summon.drums): one drum at the foot of each gallery,
+	-- `out` studs east and west of the middle; a fighter within `reach` silences it for good; the drums rest while `most`
+	-- called scouts are alive
+	drums = table.freeze({ out = 80, reach = 6, most = 8 }),
 	-- FIX 2026-10-15 (owner): bosses outside the S87 schedule (the balance model counts only Data/Bosses.attacks).
 	-- `shield`: while the summoned helpers shield it, the boss stays at the centre but keeps casting this at a random
 	-- fighter every `every` seconds. `far`: no fighter within farRange for farAfter seconds (kiting) = this ranged

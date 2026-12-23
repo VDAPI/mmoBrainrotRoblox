@@ -90,6 +90,7 @@ local BossSummon = rec("BossSummon", {
 	["variant?"] = "string",
 	["nameKey?"] = "string",
 	["anchors?"] = arr(arr("number")),
+	["drums?"] = "bool", -- bossy.pomysly B4: called by war drums until a player silences them
 })
 
 local BossMaterial = rec("BossMaterial", { id = "ref:items", chance = "number", min = "int", max = "int" })
