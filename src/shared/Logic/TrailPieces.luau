@@ -1,0 +1,327 @@
+--!strict
+-- A trail with a shape of its own (Logic/TrailWalk) as a list of flat pieces, with nothing left to work out: for the
+-- wardrobe's preview (Vfx/PreviewTrail) and the review renders (tools/postac/slady). The world draws the same things from
+-- the same functions with Beams, Trails and small parts (Vfx/TrailFx). Pure.
+
+local TrailWalk = require("./TrailWalk")
+
+local TrailPieces = {}
+
+type Point = { x: number, y: number, z: number }
+
+-- kind: ground = a picture lying round its middle `at`, `ax`..`az` = its side along U (whole), `bx`..`bz` = along V, `n` =
+-- the ground's normal; wall = the same standing upright; line = a band from `from` to `to` turned to the camera, `width`
+-- wide; star = a square turned to the camera, `width` wide.
+export type Piece = {
+	kind: "ground" | "wall" | "line" | "star",
+	texture: string?, -- none: a plain line
+	soft: boolean?, -- a line that fades to its edges and is one of a splinter's tail
+	x: number,
+	y: number,
+	z: number,
+	a: Point?, -- along U, or the line's start
+	b: Point?, -- along V (down), or the line's end
+	n: Point?,
+	u: { number }?, -- the span of its picture along U
+	width: number,
+	color: { number }, -- 0..1
+	seen: number, -- 0..1
+	light: number,
+	bright: number,
+	neon: boolean?, -- a solid splinter
+}
+
+-- Where the curtains ran: a point a frame, the oldest first.
+export type Path = { { x: number, y: number, z: number, at: number, run: number } }
+
+local SPARK_TAIL = 8 -- pieces of a splinter's tail
+local GAP = 0.3 -- studs between two points of a curtain at least
+local GLOW = 0.55 -- how much of a star's glow is seen
+TrailPieces.GLOW = GLOW
+TrailPieces.STAR_NEAR = 0.5 -- studs a star is drawn nearer to the camera: the ground does not cut its glow
+TrailPieces.VEIL_UP = 0.38 -- a veil's middle over its line, share of its height: its hem lies on the line
+TrailPieces.BRANCH = 0.6 -- a star aside is that much smaller
+
+local parsed: { [string]: { number } } = {}
+local function rgb(hex: string): { number }
+	local known = parsed[hex]
+	if known then
+		return known
+	end
+	local out: { number } = {}
+	for i = 0, 2 do
+		out[i + 1] = (tonumber(string.sub(hex, 2 + 2 * i, 3 + 2 * i), 16) or 0) / 255
+	end
+	parsed[hex] = out
+	return out
+end
+
+-- The colour of a list at `u` of a life.
+function TrailPieces.tint(colors: { string }, u: number): { number }
+	local i, j, f = TrailWalk.tint(#colors, u)
+	local a, b = rgb(colors[i]), rgb(colors[j])
+	return { a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f }
+end
+
+-- The sides of a mark on the ground of `step`: along the run and across it, both in the ground, 1 stud long.
+function TrailPieces.lay(step: TrailWalk.Step): (Point, Point)
+	local dot = step.dx * step.nx + step.dz * step.nz
+	local ax, ay, az = step.dx - step.nx * dot, -step.ny * dot, step.dz - step.nz * dot
+	local size = math.max(1e-6, math.sqrt(ax * ax + ay * ay + az * az))
+	ax, ay, az = ax / size, ay / size, az / size
+	-- along x normal: to the right of the run
+	return { x = ax, y = ay, z = az }, {
+		x = ay * step.nz - az * step.ny,
+		y = az * step.nx - ax * step.nz,
+		z = ax * step.ny - ay * step.nx,
+	}
+end
+
+-- Whether `mark` is left by `step`.
+function TrailPieces.leaves(mark: TrailWalk.Mark, step: TrailWalk.Step, low: boolean): boolean
+	return not (mark.soft and (low or step.runner > 0))
+end
+
+local function marks(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Step)
+	local spec = state.spec
+	local age = state.clock - step.born
+	local a, b = TrailPieces.lay(step)
+	for _, mark in spec.marks do
+		if not TrailPieces.leaves(mark, step, state.low) then
+			continue
+		end
+		local size, seen, bright = TrailWalk.mark(mark, spec.life, age)
+		local wide, long = size * step.size, size * step.size * (mark.long or 1)
+		table.insert(out, {
+			kind = "ground" :: any,
+			texture = mark.texture,
+			x = step.x + step.nx * mark.lift,
+			y = step.y + step.ny * mark.lift,
+			z = step.z + step.nz * mark.lift,
+			a = { x = a.x * long, y = a.y * long, z = a.z * long },
+			b = { x = b.x * wide, y = b.y * wide, z = b.z * wide },
+			n = { x = step.nx, y = step.ny, z = step.nz },
+			width = wide,
+			color = TrailPieces.tint(mark.colors, age / spec.life),
+			seen = seen * step.seen,
+			light = mark.light,
+			bright = bright,
+		})
+	end
+end
+
+local function star(out: { Piece }, links: TrailWalk.Links, at: Point, share: number, seen: number)
+	for _, part in
+		{
+			{ "glow", links.star.glow, links.star.glowColor, GLOW },
+			{ "star", links.star.size, links.star.color, 1 },
+		} :: { { any } }
+	do
+		table.insert(out, {
+			kind = "star" :: any,
+			texture = part[1],
+			x = at.x,
+			y = at.y,
+			z = at.z,
+			width = part[2] * share,
+			color = rgb(part[3]),
+			seen = seen * part[4],
+			light = 1,
+			bright = 1,
+		})
+	end
+end
+
+local function tie(out: { Piece }, links: TrailWalk.Links, from: Point, to: Point, reach: number, much: number): Point
+	local tip = {
+		x = from.x + (to.x - from.x) * reach,
+		y = from.y + (to.y - from.y) * reach,
+		z = from.z + (to.z - from.z) * reach,
+	}
+	table.insert(out, {
+		kind = "line" :: any,
+		x = (from.x + tip.x) / 2,
+		y = (from.y + tip.y) / 2,
+		z = (from.z + tip.z) / 2,
+		a = from,
+		b = tip,
+		width = links.line.width,
+		color = rgb(links.line.color),
+		seen = (1 - links.line.alpha) * much,
+		light = 1,
+		bright = 1,
+	})
+	return tip
+end
+
+local function constellation(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Step)
+	local spec = state.spec
+	local links, at = spec.links, step.star
+	if not links or not at then
+		return
+	end
+	local age = state.clock - step.born
+	local grow, seen = TrailWalk.star(spec.life, age)
+	star(out, links, at, grow, seen)
+	if step.branch and not state.low then
+		star(out, links, step.branch, grow * TrailPieces.BRANCH, seen)
+		tie(out, links, at, step.branch, TrailWalk.tie(links, spec.life, age, age))
+	end
+	local before = step.tied
+	local old = if before then state.clock - before.born else 0
+	if not before or not before.star or old >= spec.life then
+		return
+	end
+	local reach, much = TrailWalk.tie(links, spec.life, age, old)
+	local from = before.star :: Point
+	local tip = tie(out, links, from, at, reach, much)
+	local veil = links.veil
+	if veil then
+		local long = math.sqrt((tip.x - from.x) ^ 2 + (tip.z - from.z) ^ 2)
+		table.insert(out, {
+			kind = "wall" :: any,
+			texture = veil.texture,
+			x = (from.x + tip.x) / 2,
+			y = (from.y + tip.y) / 2 + veil.height * TrailPieces.VEIL_UP,
+			z = (from.z + tip.z) / 2,
+			a = { x = tip.x - from.x, y = tip.y - from.y, z = tip.z - from.z },
+			b = { x = 0, y = -veil.height, z = 0 },
+			u = { 0, long / veil.tile },
+			width = veil.height,
+			color = rgb(veil.color),
+			seen = (1 - veil.alpha) * much,
+			light = veil.light,
+			bright = veil.bright,
+		})
+	end
+end
+
+local function splinters(out: { Piece }, state: TrailWalk.State, spec: TrailWalk.Sparks)
+	for _, spark in state.sparks do
+		local age = state.clock - spark.born
+		local x, y, z, vx, vy, vz, left, flare = TrailWalk.fly(spec, spark, age)
+		local px, py, pz = x, y, z
+		for k = 1, SPARK_TAIL do
+			local back = k / SPARK_TAIL * spec.tail.life
+			if back > age then
+				break
+			end
+			local qx, qy, qz = TrailWalk.fly(spec, spark, age - back)
+			local u = (k - 0.5) / SPARK_TAIL
+			table.insert(out, {
+				kind = "line" :: any,
+				soft = true,
+				x = (px + qx) / 2,
+				y = (py + qy) / 2,
+				z = (pz + qz) / 2,
+				a = { x = px, y = py, z = pz },
+				b = { x = qx, y = qy, z = qz },
+				width = spec.tail.width * (1 - 0.8 * u),
+				color = rgb(spec.tail.color),
+				seen = (1 - spec.tail.alpha) * (1 - u),
+				light = 1,
+				bright = 1,
+			})
+			px, py, pz = qx, qy, qz
+		end
+		if left > 0.02 then
+			local half = spec.size[2] / 2 / math.max(0.1, math.sqrt(vx * vx + vy * vy + vz * vz))
+			table.insert(out, {
+				kind = "line" :: any,
+				neon = true,
+				x = x,
+				y = y,
+				z = z,
+				a = { x = x - vx * half, y = y - vy * half, z = z - vz * half },
+				b = { x = x + vx * half, y = y + vy * half, z = z + vz * half },
+				width = spec.size[1] * flare * left,
+				color = TrailPieces.tint(spec.colors, age / spark.life),
+				seen = 1,
+				light = 0,
+				bright = 1,
+			})
+		end
+	end
+end
+
+-- Remembers where the curtains of a character at x, z (running dx, dz) are now; `hem` = the height of the ground.
+function TrailPieces.track(
+	state: TrailWalk.State,
+	paths: { Path },
+	x: number,
+	hem: number,
+	z: number,
+	dx: number,
+	dz: number
+)
+	for i, curtain in state.spec.curtains do
+		local path = paths[i]
+		if not path then
+			path = {}
+			paths[i] = path
+		end
+		while path[1] and state.clock - path[1].at > curtain.life do
+			table.remove(path, 1)
+		end
+		local side = TrailWalk.sway(curtain, state.run)
+		local before = if #path > 1 then path[#path - 1] else nil
+		if before and state.run - before.run < GAP then
+			table.remove(path) -- the last point goes along until it is far enough
+		end
+		table.insert(path, {
+			x = x - dz * side - dx * curtain.behind,
+			y = hem + curtain.low + curtain.height / 2,
+			z = z + dx * side - dz * curtain.behind,
+			at = state.clock,
+			run = state.run,
+		})
+	end
+end
+
+local function curtains(out: { Piece }, state: TrailWalk.State, paths: { Path })
+	for i, curtain in state.spec.curtains do
+		local path = paths[i]
+		if not path or (curtain.soft and state.low) then
+			continue
+		end
+		for k = 2, #path do
+			local a, b = path[k - 1], path[k]
+			local u = (state.clock - (a.at + b.at) / 2) / curtain.life
+			if u >= 1 then
+				continue
+			end
+			local tall, seen = TrailWalk.fold(curtain, math.max(0, u))
+			table.insert(out, {
+				kind = "wall" :: any,
+				texture = curtain.texture,
+				x = (a.x + b.x) / 2,
+				y = (a.y + b.y) / 2,
+				z = (a.z + b.z) / 2,
+				a = { x = b.x - a.x, y = b.y - a.y, z = b.z - a.z },
+				b = { x = 0, y = -curtain.height * tall, z = 0 },
+				u = { a.run / curtain.tile, b.run / curtain.tile },
+				width = curtain.height * tall,
+				color = TrailPieces.tint(curtain.colors, u),
+				seen = seen,
+				light = curtain.light,
+				bright = 1,
+			})
+		end
+	end
+end
+
+-- Everything that is there now, but the particles.
+function TrailPieces.list(state: TrailWalk.State, paths: { Path }): { Piece }
+	local out: { Piece } = {}
+	for _, step in state.steps do
+		marks(out, state, step)
+		constellation(out, state, step)
+	end
+	if state.spec.sparks then
+		splinters(out, state, state.spec.sparks)
+	end
+	curtains(out, state, paths)
+	return out
+end
+
+return TrailPieces

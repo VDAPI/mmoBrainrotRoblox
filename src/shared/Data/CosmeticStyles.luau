@@ -26,6 +26,7 @@
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local RibbonMotion = require("../Logic/RibbonMotion")
+local TrailWalk = require("../Logic/TrailWalk")
 
 local CosmeticStyles = {}
 
@@ -78,6 +79,10 @@ export type Style = {
 	run: boolean?, -- only while the character runs (trails)
 	-- bands that crawl round the feet (auras; Logic/RibbonMotion, drawn by Util/RibbonLook and Vfx/PreviewRibbons)
 	ribbons: RibbonMotion.Ribbons?,
+	-- 2026-12-23: a trail with a shape of its own: marks, sparks, a constellation or curtains of light left by the steps
+	-- (Logic/TrailWalk, drawn by Vfx/TrailFx and Vfx/PreviewTrail). `layers` over it = the look until its textures
+	-- (`needs`) are uploaded.
+	walk: TrailWalk.Walk?,
 }
 
 -- Heights over the root's centre (an R15 figure: the soles 3 studs under it, the head's top about 2.4 over it).
@@ -122,6 +127,26 @@ local function layer(t: { [string]: any }): Layer
 	return table.freeze(out) :: Layer
 end
 
+local function walkOf(t: { [string]: any }): TrailWalk.Walk
+	local out = table.clone(t)
+	local layers, bursts = {} :: { any }, {} :: { any }
+	for _, l in t.layers do
+		table.insert(layers, layer(l))
+	end
+	for _, burst in t.bursts or {} do
+		table.insert(bursts, table.freeze({ layer = layer(burst.layer), count = burst.count, at = burst.at }))
+	end
+	if t.sparks and t.sparks.hit then
+		out.sparks = table.clone(t.sparks)
+		out.sparks.hit = layer(t.sparks.hit)
+	end
+	out.layers, out.bursts = table.freeze(layers), table.freeze(bursts)
+	for _, list in { "marks", "curtains", "pack" } do
+		out[list] = table.freeze(out[list] or {})
+	end
+	return table.freeze(out) :: any
+end
+
 local function style(t: { [string]: any }): Style
 	local layers = {} :: { any }
 	for _, l in t.layers do
@@ -133,6 +158,7 @@ local function style(t: { [string]: any }): Style
 		glow = if t.glow then table.freeze(t.glow) else nil,
 		run = t.run,
 		ribbons = if t.ribbons then table.freeze(t.ribbons) else nil,
+		walk = if t.walk then walkOf(t.walk) else nil,
 	}) :: Style
 end
 
@@ -1049,6 +1075,83 @@ local STYLES: { [string]: Style } = {
 	-- sparks spraying from the steps and falling back, a few twinkles
 	trail_spark = style({
 		run = true,
+		walk = {
+			needs = { "hotStep" },
+			life = 1.15,
+			side = 0.5,
+			marks = {
+				{
+					texture = "glow",
+					size = 2.5,
+					long = 1.3,
+					pop = 1,
+					colors = { "#1A110C" },
+					alpha = 0.15,
+					light = 0,
+					fade = 0.6,
+					lift = 0.04,
+					soft = true,
+				},
+				{
+					texture = "glow",
+					size = 2.8,
+					pop = 1.3,
+					colors = { "#FFB23A", "#FF7A1C" },
+					alpha = 0.45,
+					light = 0.9,
+					fade = 0.1,
+					lift = 0.05,
+					soft = true,
+				},
+				{
+					texture = "hotStep",
+					size = 2.4,
+					long = 1.4,
+					pop = 1.2,
+					colors = { "#FFF3C4", "#FFB23E", "#FF8A24" },
+					alpha = 0,
+					light = 0.6,
+					fade = 0.3,
+					lift = 0.07,
+					flash = 1.8,
+				},
+			} :: { any },
+			sparks = {
+				count = 4,
+				low = 2,
+				up = { 6, 8.4 },
+				side = 4.6,
+				back = { -1.5, 3.5 },
+				gravity = 31,
+				bounce = 0.58,
+				keep = 0.7,
+				size = { 0.12, 0.34 },
+				colors = { "#FFF6D8", "#FFD36A", "#FF9F1C" },
+				tail = { life = 0.22, width = 0.34, color = "#FFB03A", alpha = 0.05 },
+				hit = {
+					at = "heels",
+					texture = "star",
+					life = { 0.16, 0.24 },
+					speed = 0.01,
+					size = { 0.9, 0.2 },
+					color = 1,
+				},
+			},
+			layers = {
+				{
+					at = "heels",
+					texture = "glow",
+					rate = 6,
+					life = { 0.5, 0.8 },
+					speed = 1,
+					dir = "up",
+					spread = 40,
+					size = { 0.16, 0 },
+					rise = 1,
+					color = 2,
+				},
+			} :: { any },
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1798,6 +1901,71 @@ local STYLES: { [string]: Style } = {
 	-- aurora: a streak of green and violet light from the steps with sparks in it
 	trail_s1_aurora = style({
 		run = true,
+		walk = {
+			needs = { "aurora" },
+			life = 1,
+			side = 0.5,
+			curtains = {
+				{
+					side = -0.6,
+					low = 0.25,
+					height = 1.55,
+					behind = 0.7,
+					sway = 0.8,
+					wave = 7,
+					phase = 0,
+					texture = "aurora",
+					tile = 5,
+					colors = { "#B8FFD8", "#6CF2B4", "#5CC8F0" },
+					alpha = 0.05,
+					light = 0.7,
+					life = 1,
+				},
+				{
+					side = 0.6,
+					low = 0.25,
+					height = 1.3,
+					behind = 0.7,
+					sway = 0.75,
+					wave = 5.6,
+					phase = 0.45,
+					texture = "aurora",
+					tile = 4,
+					colors = { "#C8F4FF", "#6FCBFF", "#6A8CFF" },
+					alpha = 0.1,
+					light = 0.7,
+					life = 0.8,
+				},
+			} :: { any },
+			layers = {
+				{
+					at = "heels",
+					texture = "star",
+					rate = 12,
+					life = { 0.6, 1 },
+					speed = 0.7,
+					dir = "up",
+					spread = 60,
+					size = { 0.34, 0 },
+					rise = 0.4,
+					spin = 60,
+					color = 1,
+				},
+				{
+					at = "heels",
+					texture = "snowflake",
+					rate = 5,
+					life = { 0.8, 1.2 },
+					speed = 0.8,
+					dir = "up",
+					spread = 60,
+					size = { 0.4, 0.2 },
+					rise = -0.4,
+					spin = 90,
+					color = 2,
+				},
+			} :: { any },
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1829,6 +1997,88 @@ local STYLES: { [string]: Style } = {
 	-- wolf tracks: dust kicked from the paws and a print of dust left on the ground
 	trail_s2_pawprints = style({
 		run = true,
+		walk = {
+			needs = { "paw" },
+			life = 1.5,
+			side = 0.6,
+			pack = {
+				{ side = -2.6, back = 1.2, after = 4, size = 0.8, seen = 0.75 },
+				{ side = 2.7, back = 2.4, after = 9, size = 0.8, seen = 0.75 },
+			},
+			marks = {
+				{
+					texture = "glow",
+					size = 3,
+					long = 1.2,
+					pop = 1.2,
+					colors = { "#8C74F0", "#5A48C0" },
+					alpha = 0.55,
+					light = 0.9,
+					fade = 0.2,
+					lift = 0.03,
+					soft = true,
+				},
+				{
+					texture = "paw",
+					size = 2.2,
+					long = 1.35,
+					pop = 1,
+					colors = { "#1A1430" },
+					alpha = 0.2,
+					light = 0,
+					fade = 0.55,
+					lift = 0.04,
+					soft = true,
+				},
+				{
+					texture = "paw",
+					size = 1.95,
+					long = 1.35,
+					pop = 1.35,
+					colors = { "#F2EEFF", "#BFB2FF", "#7A62E0" },
+					alpha = 0,
+					light = 0.5,
+					fade = 0.5,
+					lift = 0.07,
+					flash = 1.7,
+				},
+			} :: { any },
+			bursts = {
+				{
+					at = "step",
+					count = 3,
+					layer = {
+						at = "heels",
+						texture = "dust",
+						life = { 0.45, 0.7 },
+						speed = 2.2,
+						dir = "back",
+						spread = 45,
+						size = { 0.5, 1.3 },
+						alpha = { 0.45, 1 },
+						light = 0.1,
+						rise = 0.6,
+						color = 1,
+					},
+				},
+				{
+					at = "fade",
+					count = 2,
+					layer = {
+						at = "heels",
+						texture = "spark",
+						life = { 0.5, 0.8 },
+						speed = 0.5,
+						dir = "up",
+						spread = 30,
+						size = { 0.3, 0 },
+						rise = 1.2,
+						color = 1,
+					},
+				},
+			} :: { any },
+			layers = {},
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1861,6 +2111,45 @@ local STYLES: { [string]: Style } = {
 	-- a night aurora: a soft ribbon behind the steps, stars falling out of it, a violet glow on the ground
 	trail_s2_aurora = style({
 		run = true,
+		walk = {
+			needs = { "aurora" },
+			life = 1.5,
+			side = 0.5,
+			links = {
+				out = 0.45,
+				wander = 0.35,
+				high = 0.65,
+				line = { width = 0.08, color = "#FFD0F0", alpha = 0.2 },
+				veil = {
+					texture = "aurora",
+					height = 1.3,
+					tile = 3.4,
+					color = "#FF8FD8",
+					alpha = 0,
+					light = 0.6,
+					bright = 1.5,
+				},
+				draw = 0.14,
+				branch = 3,
+				star = { size = 0.95, glow = 1.35, color = "#FFFFFF", glowColor = "#D08FE0" },
+				reach = 8,
+			},
+			layers = {
+				{
+					at = "heels",
+					texture = "star",
+					rate = 9,
+					life = { 0.7, 1.1 },
+					speed = 0.8,
+					dir = "up",
+					spread = 70,
+					size = { 0.28, 0 },
+					rise = -0.8,
+					spin = 120,
+					color = 1,
+				},
+			} :: { any },
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1976,6 +2265,19 @@ function CosmeticStyles.get(id: string, kind: string): Style?
 	end
 	local fallback = FALLBACK[kind]
 	return if fallback then STYLES[fallback] else nil
+end
+
+-- The shape of a trail (`walk`) once every texture it needs is `uploaded`; nil until then: its `layers` are drawn.
+function CosmeticStyles.walkOf(style: Style, uploaded: (key: string) -> boolean): TrailWalk.Walk?
+	local walk = style.walk
+	if walk then
+		for _, key in walk.needs do
+			if not uploaded(key) then
+				return nil
+			end
+		end
+	end
+	return walk
 end
 
 function CosmeticStyles.has(id: string): boolean

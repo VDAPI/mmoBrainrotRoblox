@@ -463,6 +463,39 @@
       "frames": null,
       "hash": "d301d6d111213343",
       "custom": false
+    },
+    {
+      "key": "paw",
+      "file": "paw.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "00e4af25254c9984",
+      "custom": false
+    },
+    {
+      "key": "hotStep",
+      "file": "hot_step.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "17e8b9d162e18887",
+      "custom": false
+    },
+    {
+      "key": "aurora",
+      "file": "aurora.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "8e64b812a2c6c839",
+      "custom": false
     }
   ]
 }

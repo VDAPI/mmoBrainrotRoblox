@@ -36,6 +36,7 @@ from vfx_draw import (  # noqa: E402
     place,
     polyline,
     rng_for,
+    rotate_point,
     scale,
     smoothstep,
     supersample,
@@ -1317,6 +1318,111 @@ def draw_foil_one(key, w, h):
     return foil_frame(0, 0.19, w, 1.0)
 
 
+# 2026-12-23: the trails with a shape of their own (Data/CosmeticStyles `walk`). A mark on the ground is a flat Beam laid
+# along the run: +U = the way the character runs, so the toes of the paw look right.
+PAW_PADS = (  # along the run, across it, half length, half width, turn: the four toes of a wolf, the inner two ahead
+    (0.70, 0.385, 0.125, 0.073, -0.10),
+    (0.70, 0.615, 0.125, 0.073, 0.10),
+    (0.545, 0.215, 0.115, 0.070, -0.34),
+    (0.545, 0.785, 0.115, 0.070, 0.34),
+)
+PAW_HEEL = ((0.30, 0.5, 0.150, 0.150), (0.215, 0.365, 0.095, 0.100), (0.215, 0.635, 0.095, 0.100), (0.38, 0.5, 0.115, 0.095))
+
+
+def draw_paw(key, w, h):
+    """A wolf's print pressed into the ground: a three-lobed pad, four long toes, claws ahead of them; the rim of every
+    pad is brighter than its middle, so it reads as pressed in, not painted."""
+    n = noise_sampler(value_noise(rng_for(key), w, h, 14, 3), w, h)
+
+    def pad(x, y, cx, cy, a, b, turn=0.0):
+        """How deep inside an oval: 1 in its middle, 0 on its edge."""
+        dx, dy = rotate_point(x - cx, y - cy, -turn)
+        return 1 - math.hypot(dx / a, dy / b * (1 + 0.35 * dx / a))  # a toe narrows ahead
+
+    def fn(px, py):
+        x, y = px / w, py / h
+        best = 0.0
+        heel = max(pad(x, y, *p) for p in PAW_HEEL)
+        deeps = [(heel, 0.13)] + [(pad(x, y, *p), 0.075) for p in PAW_PADS]
+        rough = (n(px, py) - 0.5) * 0.16
+        for deep, unit in deeps:
+            d = (deep + rough) * unit
+            inside = smoothstep(-0.004, 0.012, d)
+            rim = 1 - smoothstep(0.012, 0.045, d)
+            best = max(best, inside * (0.42 + 0.58 * rim))
+        for cx, cy, a, _b, turn in PAW_PADS:  # the claws: a short stroke ahead of every toe
+            dx, dy = rotate_point(x - cx, y - cy, -turn)
+            t = (dx - a - 0.014) / 0.105
+            if 0 <= t <= 1:
+                best = max(best, smoothstep(0, 0.008, 0.024 * (1 - t) ** 0.8 - abs(dy)))
+        return best
+
+    return multiply(blur(field(w, h, fn), 0.8), edge_window(w, h, 0.01, 0.01))
+
+
+def draw_hot_step(key, w, h):
+    """The ground struck like a flint: it breaks into plates round the step and the heat shows in the gaps, wide and
+    white in the middle, hairlines at the rim; longer along the run (U)."""
+    rng = rng_for(key)
+    seeds = []
+    while len(seeds) < 40:  # the plates: small under the foot, bigger further out
+        r, a = math.sqrt(rng.random()) ** 1.35 * 0.56, rng.uniform(0, TAU)
+        x, y = 0.5 + r * math.cos(a), 0.5 + 0.82 * r * math.sin(a)
+        if all(math.hypot(x - p, y - q) > 0.04 + 0.13 * r for p, q in seeds):
+            seeds.append((x, y))
+    bias = noise_sampler(value_noise(rng, w, h, 5, 2), w, h)
+
+    def fn(px, py):
+        x, y = px / w, py / h
+        near = sorted((math.hypot(x - p, y - q), p, q) for p, q in seeds)[:2]
+        (d1, p1, q1), (d2, p2, q2) = near
+        apart = max(1e-6, math.hypot(p1 - p2, q1 - q2))
+        gap = (d2 * d2 - d1 * d1) / (2 * apart)  # studs to the edge between the two plates
+        out = math.hypot(x - 0.5, (y - 0.5) / 0.8) / (0.36 + 0.2 * bias(px, py))  # a ragged rim
+        if out >= 1:
+            return 0.0
+        wide = 0.034 * (1 - out) ** 1.1 * (0.45 + 1.1 * bias(py * 1.7, px)) + 0.001
+        crack = 1 - smoothstep(0.45 * wide, wide, gap)
+        heat = 0.62 * math.exp(-((gap / (0.05 * (1.1 - out))) ** 2)) * (1 - out)
+        core = 1 - smoothstep(0.12, 0.5, out)
+        return max(crack, heat, core) * (1 - smoothstep(0.45, 0.95, out))
+
+    return multiply(blur(field(w, h, fn), 0.7), edge_window(w, h, 0.03, 0.03))
+
+
+def draw_aurora(key, w, h):
+    """The curtain of an aurora, tiling along U: a sharp bright hem at the bottom, rays of light of uneven height rising
+    from it and going out; the hem is white, the rays turn towards blue, so one tint gives two colours."""
+    rng = rng_for(key)
+    waves = [(f, rng.uniform(0.5, 1) / f**0.35, rng.uniform(0, TAU)) for f in (2, 3, 5, 7, 11, 17, 23, 31)]
+    slow = [(f, rng.uniform(0.6, 1), rng.uniform(0, TAU)) for f in (1, 2, 3, 5)]
+
+    def mix(parts, u):
+        return 0.5 + 0.5 * sum(a * math.cos(TAU * f * u + p) for f, a, p in parts) / sum(a for _, a, _ in parts) * 1.9
+
+    ray = [clamp01(mix(waves, (x + 0.5) / w)) for x in range(w)]
+    tall = [clamp01(mix(slow, (x + 0.5) / w)) for x in range(w)]
+    mask, tint = canvas(w, h), Image.new("RGB", (w, h))
+    a, c = mask.load(), tint.load()
+    for y in range(h):
+        v = (y + 0.5) / h
+        for x in range(w):
+            hem = 0.88 - 0.035 * math.sin(TAU * 2 * (x + 0.5) / w) * tall[x]
+            up = (hem - v) / hem  # 0 at the hem, 1 at the top
+            if up < 0:
+                value = 1 - smoothstep(0, 0.07, -up)
+            else:
+                reach = 0.35 + 0.65 * tall[x]
+                body = math.exp(-1.7 * up / reach) * (0.2 + 0.8 * ray[x] ** 1.5)
+                line = math.exp(-((up / 0.045) ** 2))
+                value = max(0.92 * body, line) * (1 - smoothstep(0.45, 0.97, up))
+            a[x, y] = int(round(255 * clamp01(value)))
+            t = smoothstep(0.02, 0.6, up)
+            c[x, y] = tuple(int(round(255 * (1 + (q - 1) * t))) for q in (0.5, 0.62, 1.0))
+    mask = multiply(wrap_blur(mask, 0.7), edge_window(w, h, 0, 0.04))
+    return Image.merge("RGBA", (*tint.split(), mask))
+
+
 TEXTURES = [
     ("glow", "glow.png", 256, 256, "particle", None, None, False, draw_glow),
     ("spark", "spark.png", 128, 128, "particle", None, None, False, draw_spark),
@@ -1363,6 +1469,10 @@ TEXTURES = [
     # 2026-12-23 the Golden Aura: painted in its own colours (folds, glints), tinted only by the light of its flash
     ("foil", "foil.png", 1024, 1024, "particle", "8x8", 64, False, draw_foil),
     ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
+    # 2026-12-23 the trails (Data/CosmeticStyles `walk`)
+    ("paw", "paw.png", 256, 256, "beam", None, None, False, draw_paw),
+    ("hotStep", "hot_step.png", 256, 256, "beam", None, None, False, draw_hot_step),
+    ("aurora", "aurora.png", 512, 256, "beam", None, None, True, draw_aurora),
 ]
 
 

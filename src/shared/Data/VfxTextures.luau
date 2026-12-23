@@ -406,6 +406,11 @@ local list: { [string]: Texture } = {
 		stand = "iceShard",
 		painted = true,
 	}),
+	-- 2026-12-23 the trails with a shape of their own (Data/CosmeticStyles `walk`); until all a trail needs are uploaded
+	-- the game draws its old particles. +U of paw and hotStep = the way of the run, the bottom of aurora = its hem.
+	paw = t({ id = "", file = "paw.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	hotStep = t({ id = "", file = "hot_step.png", w = 256, h = 256, kind = "beam", emission = 1 }),
+	aurora = t({ id = "", file = "aurora.png", w = 512, h = 256, kind = "beam", emission = 1, wrap = true }),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -452,6 +457,9 @@ local ORDER = {
 	"shadowRim",
 	"foil",
 	"foilOne",
+	"paw",
+	"hotStep",
+	"aurora",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

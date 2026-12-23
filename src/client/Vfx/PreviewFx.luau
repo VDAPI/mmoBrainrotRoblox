@@ -11,6 +11,8 @@
 --     turns over and flashes at the same moments as in the world;
 --   * a flat layer: a decal lying on the ground, growing and fading (rings, glows over the ground);
 --   * the ribbons of an aura: soft strokes along the same curves as in the world (Vfx/PreviewRibbons);
+--   * a trail with a shape of its own (`walk`): the marks, sparks, stars and curtains its steps leave, as if the figure
+--     ran on in a wide bend (Vfx/PreviewTrail);
 --   * the trail: the figure stands still, so its particles are born along a path behind it as if it had just run
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
@@ -33,6 +35,7 @@ local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
 local PreviewRibbons = require(script.Parent.PreviewRibbons)
+local PreviewTrail = require(script.Parent.PreviewTrail)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local PreviewFx = {}
@@ -433,13 +436,19 @@ function PreviewFx.start(
 		return c1, Color3.fromHex(def.color2 or def.color)
 	end
 	local moveRibbons = nil
+	local moveTrail: PreviewTrail.Move? = nil
 	for _, kind in { "aura", "trail", "weapon" } do
 		local id = equipped[kind]
 		local def = if type(id) == "string" then Cosmetics.get(id) else nil
 		local style = if def and def.kind == kind then CosmeticStyles.get(def.id, kind) else nil
 		if def and style then
 			local c1, c2 = colorsOf(def)
-			for _, l in style.layers do
+			local walk = if kind == "trail" then CosmeticLook.walkOf(def.id) else nil
+			if walk then
+				moveTrail = PreviewTrail.make(folder, walk)
+			end
+			local layers: { CosmeticStyles.Layer } = if walk then walk.layers else style.layers
+			for _, l in layers do
 				table.insert(if style.run then trails else sources, { layer = l, c1 = c1, c2 = c2, carry = 0 })
 			end
 			moveRibbons = moveRibbons or PreviewRibbons.make(folder, style, c1, c2)
@@ -630,6 +639,9 @@ function PreviewFx.start(
 		if root and moveRibbons then
 			moveRibbons(root, model:FindFirstChildOfClass("Humanoid"), clock, eye)
 		end
+		if root and moveTrail then
+			moveTrail(root, model:FindFirstChildOfClass("Humanoid"), dt, eye)
+		end
 		if root then
 			for _, source in sources do
 				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
@@ -644,7 +656,12 @@ function PreviewFx.start(
 				source.carry = carry
 				for _ = 1, n do
 					local u = rng:NextNumber(0, 1)
-					local x, z = PreviewFxPlan.trailPoint(u, clock)
+					local x, z
+					if moveTrail then
+						x, z = PreviewTrail.behind(u * PreviewTrail.LENGTH)
+					else
+						x, z = PreviewFxPlan.trailPoint(u, clock)
+					end
 					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, CosmeticStyles.FEET + 0.25, z))
 					spawn(source, root, place, u * source.layer.life[2] * 0.8)
 				end

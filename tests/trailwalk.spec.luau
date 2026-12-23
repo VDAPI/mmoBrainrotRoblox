@@ -1,0 +1,280 @@
+--!strict
+-- The trails with a shape of their own (Data/CosmeticStyles `walk`, Logic/TrailWalk, Logic/TrailPieces, 2026-12-23): the
+-- old particles until the textures are uploaded, the steps left and right on the ground and nowhere else, sparks that
+-- bounce, and the budget of a phone (docs/zespol/postac/DODATKI.md, part 2).
+
+local Test = require("./Test")
+local CosmeticStyles = require("../src/shared/Data/CosmeticStyles")
+local Cosmetics = require("../src/shared/Data/Cosmetics")
+local TrailPieces = require("../src/shared/Logic/TrailPieces")
+local TrailWalk = require("../src/shared/Logic/TrailWalk")
+local VfxTextures = require("../src/shared/Data/VfxTextures")
+
+local describe, it, expect = Test.describe, Test.it, Test.expect
+
+local KNEE = 1.35 -- studs over the ground (body B)
+
+local function flat(): (number?, number?, number?, number?)
+	return 0, 0, 1, 0
+end
+
+local function walks(): { { id: string, walk: TrailWalk.Walk } }
+	local out = {}
+	for id, style in CosmeticStyles.list do
+		if style.walk then
+			table.insert(out, { id = id, walk = style.walk })
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.id < b.id
+	end)
+	return out
+end
+
+-- Runs `seconds` at `speed`, calling `each` a frame.
+local function run(
+	walk: TrailWalk.Walk,
+	speed: number,
+	seconds: number,
+	low: boolean,
+	each: (state: TrailWalk.State, came: { TrailWalk.Step }, paths: { TrailPieces.Path }) -> ()
+)
+	local state = TrailWalk.new(walk, 3, low)
+	local paths = {}
+	local z = 0
+	for _ = 1, seconds * 60 do
+		z -= speed / 60
+		local came = TrailWalk.advance(state, 1 / 60, 0, z, 0, -speed, flat)
+		TrailPieces.track(state, paths, 0, 0, z, 0, -1)
+		each(state, came, paths)
+	end
+end
+
+describe("TrailWalk", function()
+	it("the four trails of the brief have one, drawn only once their textures are in the game", function()
+		local ids = {}
+		for _, entry in walks() do
+			table.insert(ids, entry.id)
+			expect((Cosmetics.get(entry.id) :: any).kind).toBe("trail")
+			local style = CosmeticStyles.list[entry.id]
+			expect(#style.layers >= 2).toBe(true) -- the look until then
+			expect(CosmeticStyles.walkOf(style, function()
+				return false
+			end)).toBe(nil)
+			expect(CosmeticStyles.walkOf(style, function()
+				return true
+			end)).toBe(entry.walk)
+			expect(#entry.walk.needs >= 1).toBe(true)
+		end
+		expect(ids).toEqual({ "trail_s1_aurora", "trail_s2_aurora", "trail_s2_pawprints", "trail_spark" })
+	end)
+
+	it("every texture it draws is known, and one that waits for its upload is in `needs`", function()
+		for _, entry in walks() do
+			local walk = entry.walk
+			local used: { string } = {}
+			for _, l in walk.layers do
+				table.insert(used, l.texture)
+			end
+			for _, burst in walk.bursts do
+				table.insert(used, burst.layer.texture)
+			end
+			for _, mark in walk.marks do
+				table.insert(used, mark.texture)
+			end
+			for _, curtain in walk.curtains do
+				table.insert(used, curtain.texture)
+			end
+			if walk.links and walk.links.veil then
+				table.insert(used, walk.links.veil.texture)
+			end
+			for _, key in used do
+				local texture = VfxTextures.get(key)
+				expect({ entry.id, key, texture ~= nil }).toEqual({ entry.id, key, true })
+				if (texture :: any).id == "" then
+					expect({ entry.id, key, table.find(walk.needs, key) ~= nil }).toEqual({ entry.id, key, true })
+				end
+			end
+		end
+	end)
+
+	it("no colour of it reads as blood", function()
+		local function look(value: any, where: string)
+			if type(value) == "table" then
+				for _, v in value do
+					look(v, where)
+				end
+			elseif type(value) == "string" and string.match(value, "^#%x%x%x%x%x%x$") then
+				local r = tonumber(string.sub(value, 2, 3), 16) :: number
+				local g = tonumber(string.sub(value, 4, 5), 16) :: number
+				local b = tonumber(string.sub(value, 6, 7), 16) :: number
+				expect({ where, value, r > 1.6 * g and r > 1.6 * b and math.max(r, g, b) < 204 }).toEqual({
+					where,
+					value,
+					false,
+				})
+			end
+		end
+		for _, entry in walks() do
+			look(entry.walk, entry.id)
+		end
+	end)
+
+	it("the feet come down in turn, a stride apart, and nothing without ground, on a wall or standing", function()
+		local walk = (CosmeticStyles.list.trail_s2_pawprints :: any).walk
+		local own: { TrailWalk.Step } = {}
+		run(walk, 16, 4, true, function(_, came)
+			for _, step in came do
+				table.insert(own, step)
+			end
+		end)
+		expect(#own >= 12).toBe(true)
+		for i = 2, #own do
+			expect(own[i].side).toBe(-own[i - 1].side)
+			expect(math.abs((own[i - 1].z - own[i].z) - TrailWalk.stride(16)) < 0.6).toBe(true)
+			expect(own[i].x * own[i].side > 0).toBe(true) -- the right foot on the right of a run along -z
+		end
+		for _, ground in
+			{
+				function(): (number?, number?, number?, number?)
+					return nil
+				end,
+				function(): (number?, number?, number?, number?)
+					return 0, 1, 0.1, 0
+				end,
+			}
+		do
+			local state = TrailWalk.new(walk, 1)
+			for i = 1, 120 do
+				expect(#TrailWalk.advance(state, 1 / 60, 0, -i / 4, 0, -16, ground)).toBe(0)
+			end
+		end
+		local state = TrailWalk.new(walk, 1)
+		for _ = 1, 120 do
+			expect(#TrailWalk.advance(state, 1 / 60, 0, 0, 0, -1, flat)).toBe(0)
+		end
+	end)
+
+	it("the pack joins one by one on an unbroken run and leaves with it", function()
+		local walk = (CosmeticStyles.list.trail_s2_pawprints :: any).walk
+		local pack = walk.pack
+		local first: { number } = {}
+		run(walk, 16, 5, false, function(state, came)
+			for _, step in came do
+				first[step.runner + 1] = first[step.runner + 1] or state.n
+			end
+		end)
+		expect(first).toEqual({ 1, pack[1].after + 1, pack[2].after + 1 })
+		run(walk, 16, 5, true, function(_, came)
+			for _, step in came do
+				expect(step.runner).toBe(0)
+			end
+		end)
+	end)
+
+	it("a splinter bounces once, never sinks and stays under the knee", function()
+		local walk = (CosmeticStyles.list.trail_spark :: any).walk
+		local spec = walk.sparks
+		run(walk, 16, 1, false, function(state)
+			for _, spark in state.sparks do
+				local last, falls, turns = -1, false, 0
+				for k = 0, 60 do
+					local _, y = TrailWalk.fly(spec, spark, spark.life * k / 60)
+					expect(y >= 0).toBe(true)
+					expect(y <= KNEE + 0.1).toBe(true)
+					if y > last + 1e-6 and falls then
+						falls, turns = false, turns + 1
+					elseif y < last - 1e-6 then
+						falls = true
+					end
+					last = y
+				end
+				expect(turns).toBe(1)
+			end
+		end)
+	end)
+
+	it("a constellation ties a star to the one before it, never across a teleport", function()
+		local walk = (CosmeticStyles.list.trail_s2_aurora :: any).walk
+		local tied = 0
+		run(walk, 16, 3, false, function(state, came)
+			for _, step in came do
+				tied += if step.tied then 1 else 0
+				expect(step.star ~= nil).toBe(true)
+			end
+			if #came > 0 and state.n == 5 then
+				TrailWalk.cut(state)
+			elseif #came > 0 and state.n == 6 then
+				expect(came[1].tied).toBe(nil)
+			end
+		end)
+		expect(tied >= 6).toBe(true)
+	end)
+
+	it("the curtains stay at the calves and end clear", function()
+		for _, curtain in (CosmeticStyles.list.trail_s1_aurora :: any).walk.curtains do
+			-- the picture is clear over 0.78 of its height
+			expect(curtain.low + 0.78 * curtain.height <= KNEE + 0.15).toBe(true)
+			local _, born = TrailWalk.fold(curtain, 0)
+			local _, gone = TrailWalk.fold(curtain, 1)
+			expect({ born, gone }).toEqual({ 0, 0 })
+			for s = 0, 40 do
+				expect(math.abs(TrailWalk.sway(curtain, s) - curtain.side) <= curtain.sway + 1e-6).toBe(true)
+			end
+		end
+	end)
+
+	it(
+		"the budget: 30 particles, 30 pictures on the ground, 15 Neon parts, running and riding, less at low quality",
+		function()
+			for _, entry in walks() do
+				local walk = entry.walk
+				for _, speed in { 16, 32 } do
+					local most = { 0, 0 }
+					for k, low in { false, true } do
+						run(walk, speed, 6, low, function(state, _, paths)
+							local lying, neon = 0, 0
+							for _, piece in TrailPieces.list(state, paths) do
+								lying += if piece.kind == "ground" then 1 else 0
+								neon += if piece.neon then 1 else 0
+							end
+							expect(lying <= 30).toBe(true)
+							expect(neon <= 15).toBe(true)
+							most[k] = math.max(most[k], lying + neon)
+						end)
+					end
+					if most[1] > 0 then
+						expect(most[2] < most[1]).toBe(true)
+					end
+					-- the particles alive at once, on average
+					local steps = speed / TrailWalk.stride(speed)
+					local alive = 0
+					for _, l in walk.layers do
+						alive += l.rate * (l.life[1] + l.life[2]) / 2
+					end
+					for _, burst in walk.bursts do
+						local each = burst.count + #walk.pack * math.floor(burst.count / 2)
+						alive += steps * each * (burst.layer.life[1] + burst.layer.life[2]) / 2
+					end
+					if walk.links then
+						alive += steps * walk.life * 2 * (1 + 1 / walk.links.branch)
+					end
+					if walk.sparks and walk.sparks.hit then
+						alive += steps * walk.sparks.count * walk.sparks.hit.life[2]
+					end
+					expect({ entry.id, speed, alive <= 30 }).toEqual({ entry.id, speed, true })
+				end
+			end
+		end
+	)
+
+	it("a mark lies in the ground of its slope, square to it", function()
+		local step = { dx = 0, dz = -1, nx = 0, ny = 0.8, nz = 0.6 } :: any
+		local a, b = TrailPieces.lay(step)
+		for _, side in { a, b } do
+			expect(math.abs(side.x * step.nx + side.y * step.ny + side.z * step.nz) < 1e-6).toBe(true)
+			expect(math.abs(math.sqrt(side.x ^ 2 + side.y ^ 2 + side.z ^ 2) - 1) < 1e-6).toBe(true)
+		end
+		expect(a.z < 0 and b.x > 0.9).toBe(true) -- along the run, to its right
+	end)
+end)
