@@ -16,8 +16,10 @@
 --   avalanche   both wrists together over the head, hammered into the ice (snowballs)
 --   frostOrbs   a cobra: the neck coiled back, three gulps, three spits   (the orbs)
 --   skyShards   up on a wingbeat, the wings beaten down over the arena    (the shards)
--- What the real mesh still has to confirm (no dump of his 55 bones in the repo) is in
--- art/zespol/bossy/anim-vaelgrath/WPISY.md, with the entries for his jaw and effects (Data/BipedRigs, Data/MotionFx).
+-- v2 (2026-12-23) is fitted on his real mesh (tools/anim/film/mobs): the raised sails face the fighters, the snout looks
+-- ahead in the low poses, the wrists rest on the ice instead of under it, he dies flat on his belly. His tail is skinned
+-- to the left foot: that foot stays calm. His jaw: Data/BipedRigs; his effects: Data/MotionFx VAELGRATH; the rest open
+-- is in art/zespol/bossy/anim-vaelgrath/WPISY.md.
 
 type Pose = { [string]: number }
 type Key = { seg: string, u: number, ease: string?, pose: Pose }
@@ -50,12 +52,23 @@ local function key(seg: string, u: number, ease: string, pose: Pose): Key
 	return { seg = seg, u = u, ease = ease, pose = pose }
 end
 
--- Both wings alike: out from the body, raised forward, swept across the front, the elbow's fold; `one`: one side.
-local function wings(o: number, p: number, y: number, e: number): Pose
-	return { aRo = o, aLo = o, aRp = p, aLp = p, aRy = y, aLy = y, eR = e, eL = e }
+-- One wing: out from the body, raised forward, swept across the front, the elbow's fold; then how the sail stands (v2,
+-- off the real mesh): `t` turns it about the arm (about 0.9 the sail faces the fighters, its fingers up; below 0 it lies
+-- back along the body), `wr` the wrist opens it up (below 0), `wp` the wrist bent forward (over the head).
+local function one(side: string, o: number, p: number, y: number, e: number, t: number?, wr: number?, wp: number?): Pose
+	return {
+		["a" .. side .. "o"] = o,
+		["a" .. side .. "p"] = p,
+		["a" .. side .. "y"] = y,
+		["e" .. side] = e,
+		["a" .. side .. "t"] = t or 0,
+		["w" .. side .. "r"] = wr or 0,
+		["w" .. side .. "p"] = wp or 0,
+	}
 end
-local function one(side: string, o: number, p: number, y: number, e: number): Pose
-	return { ["a" .. side .. "o"] = o, ["a" .. side .. "p"] = p, ["a" .. side .. "y"] = y, ["e" .. side] = e }
+-- Both wings alike.
+local function wings(o: number, p: number, y: number, e: number, t: number?, wr: number?, wp: number?): Pose
+	return from(one("R", o, p, y, e, t, wr, wp), one("L", o, p, y, e, t, wr, wp))
 end
 -- The feet: how far apart (fore and aft, to the sides).
 local function feet(l: number, r: number, wide: number): Pose
@@ -112,13 +125,13 @@ end
 -- out low, onto a player on the ground; he worries what he has caught and drags it back
 do
 	local out = g(
-		{ py = -0.36, pz = -0.42, ppitch = 0.86, spitch = 0.72, hpitch = -0.92, cRu = 0, cLu = 0 },
-		wings(1.0, -0.35, -0.6, 0.9),
+		{ py = -0.36, pz = -0.42, ppitch = 0.86, spitch = 0.72, hpitch = -1.5, cRu = 0, cLu = 0 },
+		wings(1.0, -0.6, -0.6, 0.5, -0.4),
 		feet(-0.5, 0.1, 0.13)
 	)
 	local coil = g(
 		{ py = -0.14, pz = 0.16, ppitch = 0.2, spitch = -0.22, hpitch = 0.12, syaw = -0.16 },
-		wings(1.15, 0.4, -0.5, 0.8),
+		wings(1.4, 0.3, -0.45, 0.45, 0.75, -0.4),
 		feet(-0.12, 0.12, 0.11)
 	)
 	A.bite = {
@@ -133,7 +146,7 @@ do
 				"out",
 				g(
 					{ py = -0.1, pz = 0.1, ppitch = 0.3, spitch = -0.05, hpitch = -0.1, syaw = -0.12 },
-					wings(1.05, 0.3, -0.45, 0.9),
+					wings(1.15, 0.3, -0.45, 0.8, 0.4, -0.2),
 					feet(-0.12, 0.12, 0.11)
 				)
 			),
@@ -142,7 +155,7 @@ do
 			key("S", 1, "lin", out),
 			key("F", 0.35, "out", from(out, { hyaw = 0.3, hroll = 0.35, pz = -0.4 })),
 			key("F", 0.7, "inout", from(out, { hyaw = -0.28, hroll = -0.3, pz = -0.36, py = -0.33 })),
-			key("F", 1, "inout", from(out, { hyaw = 0.05, hpitch = -0.8, pz = -0.3, py = -0.3, spitch = 0.6 })),
+			key("F", 1, "inout", from(out, { hyaw = 0.05, hpitch = -1.35, pz = -0.3, py = -0.3, spitch = 0.6 })),
 			key("R", 0.45, "in", mid(out, GUARD, 0.4, { fLy = 0.14 })),
 			key("R", 1, "out", GUARD),
 		},
@@ -153,9 +166,9 @@ end
 -- front of him, onto the player
 do
 	local hit = g(
-		{ py = -0.38, pz = -0.5, pyaw = 0.25, ppitch = 0.8, syaw = 0.3, spitch = 0.42, hyaw = -0.35, hpitch = -0.75 },
-		one("R", 0.25, 2.15, 0.25, 0.2),
-		one("L", 1.2, -0.3, -0.6, 0.8),
+		{ py = -0.38, pz = -0.5, pyaw = 0.25, ppitch = 0.8, syaw = 0.3, spitch = 0.42, hyaw = -0.35, hpitch = -1.2 },
+		one("R", 0.3, 2.15, 0.25, 0.6, 0, 0, -0.35),
+		one("L", 1.3, -0.2, -0.6, 0.6, 0.1),
 		feet(-0.6, 0.08, 0.13)
 	)
 	local high = g({
@@ -167,7 +180,7 @@ do
 		spitch = 0.0,
 		hyaw = 0.6,
 		sroll = -0.15,
-	}, one("R", 2.75, 0.45, -0.35, 0.55), one("L", 0.9, 0.2, -0.2, 1.1), feet(-0.12, 0.12, 0.11))
+	}, one("R", 2.7, 0.45, -0.35, 0.4, 0.2), one("L", 0.9, 0.2, -0.2, 1.1, 0.3), feet(-0.12, 0.12, 0.11))
 	A.claw = {
 		strike = 0.2,
 		follow = 0.28,
@@ -181,21 +194,30 @@ do
 				"out",
 				g(
 					{ pyaw = -0.25, syaw = -0.3, spitch = 0.05, hyaw = 0.45, sroll = -0.1 },
-					one("R", 2.0, 0.4, -0.4, 0.7),
+					one("R", 1.8, 0.4, -0.4, 0.6, 0.5, -0.3),
 					feet(-0.12, 0.12, 0.11)
 				)
 			),
 			key("A", 1, "inout", high),
 			key("S", 0.65, "in", mid(high, hit, 0.35, { fLy = 0.16 })),
 			key("S", 1, "lin", hit),
-			key("F", 0.5, "out", from(hit, { pyaw = 0.4, syaw = 0.5 }, one("R", 0.2, 1.8, 0.8, 0.45))),
+			key("F", 0.5, "out", from(hit, { pyaw = 0.4, syaw = 0.5 }, one("R", 0.25, 2.1, 0.8, 0.85, 0, -0.2, -0.55))),
 			key(
 				"F",
 				1,
 				"inout",
-				from(hit, { pyaw = 0.4, syaw = 0.48, py = -0.34, pz = -0.42 }, one("R", 0.25, 1.4, 0.95, 0.8))
+				from(
+					hit,
+					{ pyaw = 0.4, syaw = 0.48, py = -0.34, pz = -0.42 },
+					one("R", 0.3, 1.85, 0.95, 1.05, 0, -0.2, -0.55)
+				)
 			),
-			key("R", 0.45, "in", mid(hit, GUARD, 0.4, { fLy = 0.14 })),
+			key(
+				"R",
+				0.45,
+				"in",
+				mid(hit, GUARD, 0.4, from(one("R", 0.6, 1.5, 0.3, 1.25, 0, -0.2, -0.5), { fLy = 0.14 }))
+			),
 			key("R", 1, "out", GUARD),
 		},
 	}
@@ -217,8 +239,8 @@ end
 -- and sweeps the head across the cone while the frost streams (Data/MotionFx: W to F0.85)
 do
 	local blow = g(
-		{ py = -0.22, pz = -0.2, ppitch = 0.62, spitch = 0.5, hpitch = -0.55 },
-		wings(1.35, 0.1, -0.3, 0.5),
+		{ py = -0.22, pz = -0.2, ppitch = 0.62, spitch = 0.5, hpitch = -1.05 },
+		wings(1.45, 0.05, -0.4, 0.4, 0, -0.1),
 		feet(-0.35, 0.12, 0.13)
 	)
 	A.breath = {
@@ -270,7 +292,7 @@ A.buffet = {
 			"out",
 			g(
 				{ py = -0.2, ppitch = 0.55, spitch = 0.2, hpitch = -0.55 },
-				wings(1.35, 0.1, -0.6, 0.6),
+				wings(1.35, 0.1, -0.6, 0.6, 0.4),
 				feet(-0.12, 0.12, 0.14)
 			)
 		),
@@ -280,7 +302,7 @@ A.buffet = {
 			"inout",
 			g(
 				{ py = -0.02, pz = 0.1, ppitch = 0.15, spitch = -0.25, hpitch = -0.35 },
-				wings(1.7, 0.5, -1.05, 0.15),
+				wings(1.75, 0.35, -0.8, 0.1, 0.9, -0.6),
 				feet(-0.12, 0.12, 0.14)
 			)
 		),
@@ -289,7 +311,7 @@ A.buffet = {
 			1,
 			"in",
 			g(
-				{ py = -0.2, pz = -0.1, ppitch = 0.55, spitch = 0.35, hpitch = -0.45 },
+				{ py = -0.2, pz = -0.1, ppitch = 0.55, spitch = 0.35, hpitch = -0.95 },
 				wings(1.15, 0.5, 0.75, 0.45),
 				feet(-0.12, 0.12, 0.14)
 			)
@@ -300,7 +322,7 @@ A.buffet = {
 			"inout",
 			g(
 				{ py = -0.06, ppitch = 0.3, spitch = 0.05, hpitch = -0.4 },
-				wings(1.6, 0.45, -0.6, 0.3),
+				wings(1.65, 0.35, -0.6, 0.25, 0.8, -0.45),
 				feet(-0.12, 0.12, 0.14)
 			)
 		),
@@ -309,7 +331,7 @@ A.buffet = {
 			1,
 			"inout",
 			g(
-				{ py = -0.16, ppitch = 0.5, spitch = 0.28, hpitch = -0.5 },
+				{ py = -0.16, ppitch = 0.5, spitch = 0.28, hpitch = -0.85 },
 				wings(1.2, 0.4, 0.45, 0.6),
 				feet(-0.12, 0.12, 0.14)
 			)
@@ -369,7 +391,7 @@ do
 				"in",
 				from(
 					whirl(-0.45, -0.35, { py = -0.16, air = 0.14, syaw = -0.1, hyaw = -0.1 }),
-					wings(1.3, 0.1, -0.5, 0.6)
+					wings(1.4, 0.1, -0.5, 0.45, 0.5, -0.3)
 				)
 			),
 			key(
@@ -378,7 +400,7 @@ do
 				"lin",
 				from(
 					whirl(-math.pi, -1.0, { py = -0.26, air = 0.22, ppitch = 0.02, syaw = -0.35, hyaw = -0.3 }),
-					wings(1.5, 0.0, -0.4, 0.4)
+					wings(1.6, 0.1, -0.4, 0.2, 0.8, -0.5)
 				)
 			),
 			key(
@@ -480,7 +502,7 @@ A.iceComet = {
 			"inout",
 			g(
 				{ py = 0.03, pz = 0.12, ppitch = -0.12, spitch = -0.35, hpitch = -0.95 },
-				wings(2.1, 0.35, -0.2, 0.5),
+				wings(1.8, 0.3, -0.3, 0.45, 0.6, -0.35),
 				feet(-0.1, 0.1, 0.12)
 			)
 		),
@@ -490,7 +512,7 @@ A.iceComet = {
 			"inout",
 			g(
 				{ py = 0.06, pz = 0.14, ppitch = -0.2, spitch = -0.42, hpitch = -1.0, hyaw = 0.14, sroll = 0.06 },
-				wings(2.35, 0.3, -0.15, 0.3),
+				wings(1.9, 0.2, -0.3, 0.25, 0.8, -0.6),
 				feet(-0.1, 0.1, 0.12)
 			)
 		),
@@ -507,14 +529,14 @@ A.iceComet = {
 				hyaw = -0.08,
 				cRu = 0.25,
 				cLu = 0.25,
-			}, wings(2.5, 0.25, -0.15, 0.15), feet(-0.1, 0.1, 0.12))
+			}, wings(1.95, 0.2, -0.3, 0.1, 0.95, -0.85), feet(-0.1, 0.1, 0.12))
 		),
 		key(
 			"S",
 			1,
 			"in",
 			g(
-				{ py = -0.36, pz = -0.12, ppitch = 0.72, spitch = 0.55, hpitch = -0.35 },
+				{ py = -0.36, pz = -0.12, ppitch = 0.72, spitch = 0.55, hpitch = -0.95 },
 				wings(1.0, 0.2, -0.1, 0.7),
 				feet(-0.25, 0.15, 0.15)
 			)
@@ -524,7 +546,7 @@ A.iceComet = {
 			0.5,
 			"out",
 			g(
-				{ py = -0.4, pz = -0.12, ppitch = 0.76, spitch = 0.6, hpitch = -0.5 },
+				{ py = -0.4, pz = -0.12, ppitch = 0.76, spitch = 0.6, hpitch = -1.1 },
 				wings(1.05, 0.1, -0.2, 0.9),
 				feet(-0.25, 0.15, 0.15)
 			)
@@ -534,7 +556,7 @@ A.iceComet = {
 			1,
 			"inout",
 			g(
-				{ py = -0.32, pz = -0.1, ppitch = 0.7, spitch = 0.5, hpitch = -0.7 },
+				{ py = -0.32, pz = -0.1, ppitch = 0.7, spitch = 0.5, hpitch = -0.95 },
 				wings(0.95, 0.1, -0.3, 1.0),
 				feet(-0.25, 0.15, 0.15)
 			)
@@ -564,7 +586,7 @@ A.comets = {
 				sroll = 0.2,
 				hpitch = -0.7,
 				hyaw = 0.2,
-			}, one("L", 2.5, 0.3, -0.1, 0.2), one("R", 0.6, -0.2, -0.4, 1.5))
+			}, one("L", 2.0, 0.25, -0.25, 0.15, 0.95, -0.8), one("R", 0.6, -0.2, -0.4, 1.5))
 		),
 		key(
 			"A",
@@ -579,7 +601,7 @@ A.comets = {
 				sroll = -0.28,
 				hpitch = -0.7,
 				hyaw = 0.1,
-			}, one("R", 2.65, 0.3, -0.1, 0.1), one("L", 1.2, 0.0, -0.5, 1.0))
+			}, one("R", 2.1, 0.25, -0.25, 0.1, 0.95, -0.85), one("L", 1.2, 0.0, -0.5, 0.9, 0.3))
 		),
 		key(
 			"S",
@@ -592,18 +614,18 @@ A.comets = {
 				syaw = 0.4,
 				spitch = 0.45,
 				sroll = 0.1,
-				hpitch = -0.65,
+				hpitch = -1.05,
 				hyaw = -0.3,
-			}, one("R", 0.5, 2.0, 0.2, 0.15), one("L", 1.5, -0.1, -0.7, 0.6), feet(-0.32, 0.12, 0.12))
+			}, one("R", 0.5, 2.0, 0.2, 0.15), one("L", 1.6, 0.0, -0.6, 0.4, 0, -0.1), feet(-0.32, 0.12, 0.12))
 		),
 		key(
 			"F",
 			1,
 			"out",
 			g(
-				{ py = -0.24, pz = -0.14, ppitch = 0.6, syaw = 0.48, spitch = 0.45, hpitch = -0.7, hyaw = -0.35 },
-				one("R", 0.45, 1.6, 0.55, 0.4),
-				one("L", 1.3, -0.1, -0.6, 0.8),
+				{ py = -0.24, pz = -0.14, ppitch = 0.6, syaw = 0.48, spitch = 0.45, hpitch = -1.05, hyaw = -0.35 },
+				one("R", 0.45, 1.95, 0.55, 0.5, 0, 0, -0.4),
+				one("L", 1.4, 0.0, -0.6, 0.6),
 				feet(-0.32, 0.12, 0.12)
 			)
 		),
@@ -615,8 +637,8 @@ A.comets = {
 -- over his head, then throws his whole weight down and hammers them into the ice in front of him
 do
 	local down = g(
-		{ py = -0.42, pz = -0.3, ppitch = 0.92, spitch = 0.5, hpitch = -0.95 },
-		wings(0.5, 1.75, 0.0, 0.15),
+		{ py = -0.36, pz = -0.3, ppitch = 0.8, spitch = 0.4, hpitch = -1.3 },
+		wings(0.7, 1.75, 0.0, 0.65, 0, -0.35, -0.4),
 		feet(-0.3, 0.25, 0.16)
 	)
 	A.avalanche = {
@@ -637,8 +659,8 @@ do
 				0.75,
 				"inout",
 				g(
-					{ py = 0.03, pz = 0.12, ppitch = -0.05, spitch = -0.3, hpitch = -0.05 },
-					wings(0.5, 2.6, 0.0, 0.35),
+					{ py = 0.03, pz = 0.12, ppitch = -0.05, spitch = -0.3, hpitch = -0.25 },
+					wings(0.4, 2.9, 0.0, 0.25, 0, 0, 0.5),
 					feet(-0.1, 0.1, 0.13)
 				)
 			),
@@ -647,14 +669,14 @@ do
 				1,
 				"inout",
 				g(
-					{ py = 0.06, pz = 0.16, ppitch = -0.16, spitch = -0.4, hpitch = 0.0, cRu = 0.3, cLu = 0.3 },
-					wings(0.48, 2.8, 0.0, 0.45),
+					{ py = 0.06, pz = 0.16, ppitch = -0.16, spitch = -0.4, hpitch = -0.25, cRu = 0.3, cLu = 0.3 },
+					wings(0.3, 3.25, 0.0, 0.05, 0, 0, 0.85),
 					feet(-0.1, 0.1, 0.13)
 				)
 			),
 			key("S", 1, "in", down),
-			key("F", 0.35, "out", from(down, { py = -0.36, ppitch = 0.88, hpitch = -1.05 })),
-			key("F", 1, "inout", from(down, { py = -0.4, hpitch = -1.0 }, wings(0.5, 1.65, 0.0, 0.25))),
+			key("F", 0.35, "out", from(down, { py = -0.33, ppitch = 0.77, hpitch = -1.45 })),
+			key("F", 1, "inout", from(down, { hpitch = -1.35 }, wings(0.7, 1.75, 0.0, 0.7, 0, -0.35, -0.45))),
 			key(
 				"R",
 				0.45,
@@ -672,12 +694,12 @@ end
 do
 	local hood = g(
 		{ py = -0.1, pz = 0.14, ppitch = 0.1, spitch = -0.45, hpitch = 0.85 },
-		wings(1.0, -0.55, -0.25, 1.05),
+		wings(1.25, -0.15, -0.3, 0.55, 0.95, -0.35),
 		feet(-0.12, 0.12, 0.11)
 	)
 	local spit = g(
-		{ py = -0.16, pz = -0.16, ppitch = 0.45, spitch = 0.4, hpitch = -0.5 },
-		wings(1.05, -0.1, -0.35, 0.95),
+		{ py = -0.16, pz = -0.16, ppitch = 0.45, spitch = 0.4, hpitch = -0.8 },
+		wings(1.1, -0.1, -0.45, 0.8, 0.3),
 		feet(-0.3, 0.12, 0.12)
 	)
 	A.frostOrbs = {
@@ -693,9 +715,9 @@ do
 			key("A", 0.86, "inout", from(hood, { hpitch = 1.0, pz = 0.17 })),
 			key("A", 1, "inout", from(hood, { hpitch = 0.55, spitch = -0.62, pz = 0.2, cRu = 0.3, cLu = 0.3 })),
 			key("S", 1, "in", from(spit, { hyaw = 0.4, syaw = 0.12 })),
-			key("F", 0.2, "inout", from(spit, { hyaw = 0.2, spitch = 0.12, hpitch = -0.3 })),
+			key("F", 0.2, "inout", from(spit, { hyaw = 0.2, spitch = 0.12, hpitch = -0.55 })),
 			key("F", 0.42, "in", from(spit, { hyaw = 0.0 })),
-			key("F", 0.64, "inout", from(spit, { hyaw = -0.2, spitch = 0.14, hpitch = -0.3 })),
+			key("F", 0.64, "inout", from(spit, { hyaw = -0.2, spitch = 0.14, hpitch = -0.55 })),
 			key("F", 0.86, "in", from(spit, { hyaw = -0.42, syaw = -0.12 })),
 			key("F", 1, "out", from(spit, { hyaw = -0.4, syaw = -0.1 })),
 			key("R", 1, "inout", GUARD),
@@ -708,10 +730,13 @@ end
 -- on till the last one, then comes down onto his feet. In the air already (the flight) the same beat with tucked legs
 do
 	local tuck: Pose = { fLy = 0.42, fRy = 0.42, fLz = 0.34, fRz = 0.34, fLx = -0.08, fRx = 0.08, tL = 0.7, tR = 0.7 }
-	local high =
-		g({ air = 0.85, py = 0.05, ppitch = 0.42, spitch = -0.1, hpitch = -0.35 }, wings(2.6, 0.3, -0.3, 0.2), tuck)
+	local high = g(
+		{ air = 0.85, py = 0.05, ppitch = 0.42, spitch = -0.1, hpitch = -0.35 },
+		wings(2.0, 0.25, -0.35, 0.15, 0.65, -0.55),
+		tuck
+	)
 	local low =
-		g({ air = 0.95, py = 0.05, ppitch = 0.72, spitch = 0.25, hpitch = -0.5 }, wings(0.55, 0.45, 0.15, 0.15), tuck)
+		g({ air = 0.95, py = 0.05, ppitch = 0.72, spitch = 0.25, hpitch = -0.95 }, wings(0.6, 0.45, 0.1, 0.2), tuck)
 	A.skyShards = {
 		strike = 0.24,
 		follow = 0.4,
@@ -738,7 +763,12 @@ do
 			),
 			key("A", 1, "inout", high),
 			key("S", 1, "in", low),
-			key("H", 0.5, "inout", from(high, { ppitch = 0.5, spitch = 0.05 }, wings(2.2, 0.3, -0.3, 0.4))),
+			key(
+				"H",
+				0.5,
+				"inout",
+				from(high, { ppitch = 0.5, spitch = 0.05 }, wings(1.9, 0.25, -0.35, 0.3, 0.5, -0.4))
+			),
 			key("H", 1, "inout", from(low, { air = 0.8 })),
 			key(
 				"F",
@@ -746,7 +776,7 @@ do
 				"inout",
 				g(
 					{ air = 0.25, py = 0, ppitch = 0.45, spitch = 0.1 },
-					wings(1.9, 0.4, -0.3, 0.4),
+					wings(1.7, 0.3, -0.35, 0.35, 0.7, -0.45),
 					feet(-0.12, 0.12, 0.13)
 				)
 			),
@@ -755,7 +785,7 @@ do
 				0.35,
 				"in",
 				g(
-					{ py = -0.36, ppitch = 0.72, spitch = 0.5, hpitch = -0.7 },
+					{ py = -0.36, ppitch = 0.72, spitch = 0.5, hpitch = -1.0 },
 					wings(1.1, 0.2, -0.2, 0.8),
 					feet(-0.16, 0.14, 0.15)
 				)
@@ -770,7 +800,7 @@ end
 -- the stomp (the glacial ring, W 2.5; his landing): he rears with the wings spread high, then crashes down on his legs
 do
 	local crash = g(
-		{ py = -0.42, pz = -0.05, ppitch = 0.72, spitch = 0.48, hpitch = -0.5 },
+		{ py = -0.42, pz = -0.05, ppitch = 0.72, spitch = 0.48, hpitch = -1.1 },
 		wings(1.15, 0.05, 0.0, 0.7),
 		feet(-0.12, 0.12, 0.2)
 	)
@@ -793,7 +823,7 @@ do
 				"inout",
 				g(
 					{ py = 0.04, pz = 0.1, ppitch = -0.15, spitch = -0.25, hpitch = -0.35 },
-					wings(1.75, 0.9, -0.3, 0.3),
+					wings(1.8, 0.35, -0.35, 0.3, 0.7, -0.45),
 					feet(-0.1, 0.1, 0.13)
 				)
 			),
@@ -804,14 +834,14 @@ do
 				"inout",
 				g(
 					{ py = 0.05, px = 0.08, pz = 0.12, ppitch = -0.24, spitch = -0.34, hpitch = -0.35, proll = -0.12 },
-					wings(1.95, 1.0, -0.35, 0.2),
+					wings(1.95, 0.3, -0.35, 0.1, 0.95, -0.85),
 					feet(-0.25, 0.1, 0.13),
 					{ fLy = 0.38, tL = -0.4 }
 				)
 			),
 			key("S", 1, "in", crash),
 			key("F", 0.3, "out", from(crash, { py = -0.32, spitch = 0.4 })),
-			key("F", 1, "inout", from(crash, { py = -0.38, hpitch = -0.65 }, wings(1.05, 0.1, -0.1, 0.9))),
+			key("F", 1, "inout", from(crash, { py = -0.38, hpitch = -1.15 }, wings(1.05, 0.1, -0.1, 0.9))),
 			key("R", 1, "inout", GUARD),
 		},
 	}
@@ -822,15 +852,15 @@ end
 -- everything is flung open
 do
 	local shut = g(
-		{ py = -0.28, ppitch = 0.2, spitch = 0.4, hpitch = 0.75 },
+		{ py = -0.28, ppitch = 0.2, spitch = 0.4, hpitch = 0.45 },
 		wings(0.2, 0.85, 0.35, 0.3),
 		feet(-0.06, 0.06, 0.14)
 	)
 	local function squeeze(k: number, shake: number): Pose
 		return from(
 			shut,
-			{ py = -0.28 - 0.12 * k, spitch = 0.4 + 0.2 * k, hpitch = 0.75 + 0.4 * k, tremble = shake },
-			wings(0.2 - 0.12 * k, 0.85 - 0.08 * k, 0.35 + 0.35 * k, 0.3 + 0.2 * k)
+			{ py = -0.28 - 0.12 * k, spitch = 0.4 + 0.2 * k, hpitch = 0.45 + 0.35 * k, tremble = shake },
+			wings(0.2 - 0.1 * k, 0.85 + 0.08 * k, 0.35 + 0.08 * k, 0.3 + 0.25 * k)
 		)
 	end
 	A.absoluteZero = {
@@ -845,7 +875,7 @@ do
 				"inout",
 				g(
 					{ py = 0.0, pz = 0.06, ppitch = 0.2, spitch = -0.2, hpitch = -0.5 },
-					wings(1.75, 0.5, -0.6, 0.2),
+					wings(1.75, 0.4, -0.6, 0.15, 0.85, -0.5),
 					feet(-0.06, 0.06, 0.14)
 				)
 			),
@@ -862,8 +892,8 @@ do
 				1,
 				"in",
 				g(
-					{ py = 0.0, pz = 0.04, ppitch = -0.05, spitch = -0.4, hpitch = -0.75, cRu = 0.25, cLu = 0.25 },
-					wings(1.75, 0.15, -0.55, 0.05),
+					{ py = 0.0, pz = 0.04, ppitch = -0.05, spitch = -0.4, hpitch = -0.3, cRu = 0.25, cLu = 0.25 },
+					wings(1.75, 0.15, -0.5, 0.05, 0.95, -0.7),
 					feet(-0.06, 0.06, 0.14)
 				)
 			),
@@ -876,11 +906,11 @@ do
 					pz = 0.06,
 					ppitch = -0.1,
 					spitch = -0.46,
-					hpitch = -0.85,
+					hpitch = -0.4,
 					cRu = 0.25,
 					cLu = 0.25,
 					tremble = 0.02,
-				}, wings(1.9, 0.15, -0.65, 0.05), feet(-0.06, 0.06, 0.14))
+				}, wings(1.9, 0.15, -0.5, 0.05, 1.0, -0.85), feet(-0.06, 0.06, 0.14))
 			),
 			key(
 				"F",
@@ -888,7 +918,7 @@ do
 				"inout",
 				g(
 					{ py = -0.12, ppitch = 0.35, spitch = 0.1, hpitch = -0.55 },
-					wings(1.45, 0.15, -0.5, 0.5),
+					wings(1.45, 0.15, -0.5, 0.45, 0.6, -0.35),
 					feet(-0.06, 0.06, 0.14)
 				)
 			),
@@ -897,7 +927,7 @@ do
 				0.4,
 				"inout",
 				g(
-					{ py = -0.26, ppitch = 0.66, spitch = 0.52, hpitch = -0.45 },
+					{ py = -0.26, ppitch = 0.66, spitch = 0.52, hpitch = -0.85 },
 					wings(0.8, 0.1, -0.35, 1.2),
 					feet(-0.1, 0.09, 0.12)
 				)
@@ -918,19 +948,32 @@ A.roar = {
 	legs = false,
 	lag = { head = 0.07 },
 	keys = {
-		key("A", 1, "inout", g({ spitch = -0.75, hpitch = -0.55, cRu = 0.3, cLu = 0.3 }, wings(1.75, 0.7, -0.45, 0.3))),
-		key("S", 1, "in", g({ spitch = -0.12, hpitch = -0.55, cRu = 0.1, cLu = 0.1 }, wings(1.85, 0.4, -0.35, 0.2))),
+		key(
+			"A",
+			1,
+			"inout",
+			g({ spitch = -0.75, hpitch = -0.55, cRu = 0.3, cLu = 0.3 }, wings(1.75, 0.45, -0.45, 0.25, 0.7, -0.4))
+		),
+		key(
+			"S",
+			1,
+			"in",
+			g({ spitch = -0.12, hpitch = -0.95, cRu = 0.1, cLu = 0.1 }, wings(1.85, 0.25, -0.35, 0.12, 0.4, -0.4))
+		),
 		key(
 			"F",
 			0.35,
 			"out",
-			g({ spitch = -0.05, hpitch = -0.6, hyaw = 0.22, tremble = 0.012 }, wings(1.8, 0.4, -0.3, 0.25))
+			g(
+				{ spitch = -0.05, hpitch = -0.95, hyaw = 0.22, tremble = 0.012 },
+				wings(1.82, 0.25, -0.33, 0.18, 0.35, -0.35)
+			)
 		),
 		key(
 			"F",
 			1,
 			"inout",
-			g({ spitch = 0.0, hpitch = -0.62, hyaw = -0.24, tremble = 0.006 }, wings(1.65, 0.35, -0.3, 0.4))
+			g({ spitch = 0.0, hpitch = -0.95, hyaw = -0.24, tremble = 0.006 }, wings(1.7, 0.25, -0.33, 0.3, 0.25, -0.2))
 		),
 		key("R", 1, "inout", GUARD),
 	},
@@ -940,8 +983,8 @@ A.heavy = A.roar
 -- the rage (the third phase, the enrage): down on both wrists, two heaves of the shoulders, then up into the longest roar
 do
 	local down = g(
-		{ py = -0.42, pz = -0.22, ppitch = 0.9, spitch = 0.48, hpitch = -0.95 },
-		wings(0.5, 1.5, 0.0, 0.3),
+		{ py = -0.37, pz = -0.22, ppitch = 0.82, spitch = 0.4, hpitch = -1.25 },
+		wings(0.75, 1.72, 0.0, 0.76, 0, -0.45, -0.5),
 		feet(-0.2, 0.2, 0.16)
 	)
 	A.rage = {
@@ -952,15 +995,15 @@ do
 		lag = { head = 0.08 },
 		keys = {
 			key("A", 1, "inout", down),
-			key("S", 0.5, "inout", from(down, { py = -0.36, cRu = 0.3, cLu = 0.3 })),
-			key("S", 1, "in", from(down, { py = -0.44 })),
+			key("S", 0.5, "inout", from(down, { py = -0.3, cRu = 0.3, cLu = 0.3 })),
+			key("S", 1, "in", from(down, { py = -0.375, spitch = 0.42 })),
 			key(
 				"F",
 				0.35,
 				"inout",
 				g(
 					{ py = 0.03, pz = 0.1, ppitch = -0.12, spitch = -0.35, hpitch = -0.9, cRu = 0.25, cLu = 0.25 },
-					wings(2.1, 0.4, -0.4, 0.2),
+					wings(1.9, 0.25, -0.35, 0.15, 0.9, -0.75),
 					feet(-0.12, 0.14, 0.14)
 				)
 			),
@@ -969,8 +1012,8 @@ do
 				0.55,
 				"inout",
 				g(
-					{ py = -0.06, ppitch = 0.3, spitch = 0.1, hpitch = -0.6, hyaw = 0.25, tremble = 0.02 },
-					wings(1.95, 0.35, -0.25, 0.2),
+					{ py = -0.06, ppitch = 0.3, spitch = 0.1, hpitch = -1.0, hyaw = 0.25, tremble = 0.02 },
+					wings(1.9, 0.2, -0.3, 0.1, 0.4, -0.4),
 					feet(-0.12, 0.14, 0.14)
 				)
 			),
@@ -979,8 +1022,8 @@ do
 				1,
 				"inout",
 				g(
-					{ py = -0.08, ppitch = 0.34, spitch = 0.14, hpitch = -0.6, hyaw = -0.3, tremble = 0.012 },
-					wings(1.8, 0.35, -0.25, 0.3),
+					{ py = -0.08, ppitch = 0.34, spitch = 0.14, hpitch = -1.0, hyaw = -0.3, tremble = 0.012 },
+					wings(1.8, 0.2, -0.3, 0.2, 0.35, -0.3),
 					feet(-0.12, 0.14, 0.14)
 				)
 			),
@@ -993,9 +1036,9 @@ end
 -- the head hanging, a try to rise that gives way
 do
 	local slump = g(
-		{ py = -0.52, pz = -0.05, px = 0.05, ppitch = 0.8, spitch = 0.5, sroll = 0.2, hpitch = 0.1, hroll = 0.25 },
-		one("R", 0.7, 1.45, 0, 0.4),
-		one("L", 1.1, 0.0, -0.5, 1.3),
+		{ py = -0.45, pz = -0.05, px = 0.05, ppitch = 0.8, spitch = 0.5, sroll = 0.2, hpitch = -0.25, hroll = 0.25 },
+		one("R", 0.75, 1.7, 0, 0.98, 0, -0.5, -0.5),
+		one("L", 1.15, 0.0, -0.5, 1.1, 0.4),
 		feet(-0.2, 0.2, 0.18)
 	)
 	A.stagger = {
@@ -1011,14 +1054,19 @@ do
 				"out",
 				g(
 					{ py = -0.06, pz = 0.16, ppitch = 0.1, spitch = -0.35, hpitch = -0.6, syaw = 0.2 },
-					wings(1.6, 0.4, -0.5, 0.4),
+					wings(1.7, 0.3, -0.45, 0.25, 0.8, -0.5),
 					feet(-0.05, 0.25, 0.14)
 				)
 			),
 			key("F", 0.3, "in", slump),
-			key("F", 0.6, "inout", from(slump, { py = -0.4, spitch = 0.4, hpitch = -0.2, hyaw = 0.2, sroll = 0.05 })),
-			key("F", 0.8, "inout", from(slump, { py = -0.54, hpitch = 0.2, hyaw = -0.1 })),
-			key("F", 1, "inout", from(slump, { py = -0.5, hpitch = 0.12 })),
+			key(
+				"F",
+				0.6,
+				"inout",
+				from(slump, { py = -0.34, spitch = 0.36, hpitch = -0.75, hyaw = 0.2, sroll = 0.05 })
+			),
+			key("F", 0.8, "inout", from(slump, { py = -0.47, hpitch = -0.1, hyaw = -0.1 })),
+			key("F", 1, "inout", from(slump, { py = -0.44, hpitch = -0.2 })),
 			key("R", 1, "inout", GUARD),
 		},
 	}
@@ -1030,8 +1078,8 @@ end
 -- hits the ice on his legs and both wrists, sinks under his own weight, rises slowly looking the arena over, and roars
 do
 	local land = g(
-		{ py = -0.56, pz = -0.05, ppitch = 0.95, spitch = 0.55, hpitch = -0.55 },
-		wings(0.75, 1.35, -0.1, 0.35),
+		{ py = -0.39, pz = -0.05, ppitch = 0.84, spitch = 0.42, hpitch = -1.05 },
+		wings(0.85, 1.65, 0.0, 0.85, 0, -0.5, -0.5),
 		feet(-0.18, 0.18, 0.2)
 	)
 	A.spawnDragon = {
@@ -1047,14 +1095,14 @@ do
 				"lin",
 				g(
 					{ air = 2.4, pz = 1.0, ppitch = 0.35, spitch = 0.05, hpitch = -0.35 },
-					wings(2.35, 0.2, -0.4, 0.35),
+					wings(1.95, 0.25, -0.35, 0.2, 0.95, -0.75),
 					feet(0.75, 0.85, 0.12),
 					{ tL = -0.4, tR = -0.4 }
 				)
 			),
-			key("S", 1, "in", from(land, { py = -0.42 })),
+			key("S", 1, "in", from(land, { py = -0.33, hpitch = -1.2 })),
 			key("F", 0.08, "out", land),
-			key("F", 0.22, "inout", from(land, { py = -0.48, spitch = 0.48, hpitch = -0.75 })),
+			key("F", 0.22, "inout", from(land, { py = -0.38, spitch = 0.38, hpitch = -1.3 })),
 			key(
 				"F",
 				0.45,
@@ -1081,7 +1129,7 @@ do
 				"inout",
 				g(
 					{ py = 0.03, pz = 0.12, ppitch = -0.1, spitch = -0.4, hpitch = -0.7, cRu = 0.3, cLu = 0.3 },
-					wings(1.8, 0.6, -0.5, 0.25),
+					wings(1.75, 0.35, -0.45, 0.2, 0.8, -0.5),
 					feet(-0.18, 0.18, 0.16)
 				)
 			),
@@ -1090,8 +1138,8 @@ do
 				0.86,
 				"in",
 				g(
-					{ py = -0.12, pz = -0.08, ppitch = 0.42, spitch = 0.18, hpitch = -0.62 },
-					wings(1.85, 0.3, -0.3, 0.2),
+					{ py = -0.12, pz = -0.08, ppitch = 0.42, spitch = 0.18, hpitch = -1.0 },
+					wings(1.9, 0.2, -0.3, 0.1, 0.35, -0.35),
 					feet(-0.18, 0.18, 0.16)
 				)
 			),
@@ -1100,8 +1148,8 @@ do
 				1,
 				"inout",
 				g(
-					{ py = -0.12, pz = -0.08, ppitch = 0.44, spitch = 0.2, hpitch = -0.64, hyaw = 0.2, tremble = 0.014 },
-					wings(1.8, 0.3, -0.3, 0.25),
+					{ py = -0.12, pz = -0.08, ppitch = 0.44, spitch = 0.2, hpitch = -1.0, hyaw = 0.2, tremble = 0.014 },
+					wings(1.85, 0.2, -0.3, 0.15, 0.35, -0.35),
 					feet(-0.18, 0.18, 0.16)
 				)
 			),
@@ -1112,41 +1160,36 @@ end
 
 -- the death of the finale (6 s; the look's clone plays it on, Data/BossMotions death.hold): a last cry to the dome, the
 -- wings beating to stay up; the legs go one after the other, a wing props him, the head lifts once more and looks at the
--- fighters; the wing gives way and he crashes onto his side (F1, the dust), the head falling last; a long last breath
+-- fighters; the wing gives way and he crashes onto his belly (F1, the dust), the wings spread, the head falling last; a long last breath
 do
 	local kneel = g(
-		{ py = -0.58, pz = -0.05, px = -0.06, ppitch = 0.72, spitch = 0.45, sroll = 0.15, hpitch = 0.0, hroll = 0.2 },
-		one("L", 0.65, 1.4, 0, 0.35),
-		one("R", 1.2, 0.0, -0.4, 1.0),
+		{ py = -0.45, pz = -0.05, px = -0.06, ppitch = 0.72, spitch = 0.45, sroll = 0.15, hpitch = -0.5, hroll = 0.2 },
+		one("L", 0.75, 1.7, 0, 0.9, 0, -0.5, -0.5),
+		one("R", 1.4, 0.1, -0.45, 0.6),
 		feet(-0.12, 0.3, 0.16),
 		{ fRp = -0.35, fRy = 0.08 }
 	)
-	local lie: Pose = {
-		py = -0.92,
-		px = -0.3,
-		proll = 1.25,
-		ppitch = 0.2,
-		spitch = 0.1,
-		sroll = 0.15,
-		hpitch = 0.0,
-		hroll = 0.1,
-		aRo = 0.2,
-		aRp = 1.4,
-		aRy = 1.2,
-		eR = 0.2,
-		aLo = 1.6,
-		aLp = 0.2,
-		aLy = 0.0,
-		eL = 0.4,
-		fLz = -0.3,
-		fRz = 0.1,
-		fLx = -0.2,
-		fRx = 0.1,
-		fLy = 0.16,
-		fRy = 0.24,
-		fLp = 0.6,
-		fRp = 0.8,
-	}
+	-- down on the belly, the legs splayed, both wings sunk flat on the ice beside him, the head laid over to one side
+	local lie = from(kneel, {
+		py = -0.56,
+		px = 0,
+		pz = -0.1,
+		proll = 0.12,
+		ppitch = 0.85,
+		spitch = 0.8,
+		sroll = 0.12,
+		hpitch = -1.25,
+		hyaw = 0.5,
+		hroll = 0.4,
+		fLz = 0.1,
+		fRz = 0.3,
+		fLx = -0.25,
+		fRx = 0.3,
+		fLy = 0.03,
+		fRy = 0.05,
+		fLp = 0.8,
+		fRp = 0.35,
+	}, wings(1.8, 0.4, 0, 0.3, -1.6))
 	A.deathDragon = {
 		strike = 0.8,
 		follow = 3.2,
@@ -1162,7 +1205,7 @@ do
 				"inout",
 				g(
 					{ py = 0.04, pz = 0.12, ppitch = -0.15, spitch = -0.42, hpitch = -0.95, tremble = 0.02 },
-					wings(2.1, 0.4, -0.4, 0.2),
+					wings(1.95, 0.2, -0.35, 0.1, 0.95, -0.85),
 					feet(-0.12, 0.14, 0.13)
 				)
 			),
@@ -1172,7 +1215,7 @@ do
 				"inout",
 				g(
 					{ py = -0.06, pz = 0.08, px = 0.05, ppitch = 0.1, spitch = -0.1, hpitch = -0.5, sroll = -0.15 },
-					wings(1.2, 0.3, 0.1, 0.5),
+					wings(1.1, 0.3, 0.1, 0.5),
 					feet(-0.12, 0.14, 0.13)
 				)
 			),
@@ -1182,42 +1225,31 @@ do
 				"inout",
 				g(
 					{ py = -0.12, pz = 0.1, px = -0.06, ppitch = 0.2, spitch = 0.0, hpitch = -0.4, sroll = 0.15 },
-					wings(1.9, 0.3, -0.3, 0.4),
+					wings(1.8, 0.25, -0.3, 0.3, 0.8, -0.5),
 					feet(-0.12, 0.3, 0.16)
 				)
 			),
 			key("F", 0.38, "in", kneel),
-			key("F", 0.46, "out", from(kneel, { py = -0.54, hpitch = 0.12 })),
+			key("F", 0.46, "out", from(kneel, { py = -0.43, hpitch = -0.35 })),
 			key(
 				"F",
 				0.7,
 				"inout",
-				from(kneel, { py = -0.5, spitch = 0.25, hpitch = -0.75, hroll = 0.05, sroll = 0.08 })
+				from(kneel, { py = -0.38, spitch = 0.25, hpitch = -1.2, hroll = 0.05, sroll = 0.08 })
 			),
 			key(
 				"F",
 				0.82,
 				"inout",
-				from(kneel, { py = -0.54, spitch = 0.35, hpitch = -0.45, hroll = 0.15, sroll = 0.2 })
+				from(kneel, { py = -0.44, spitch = 0.35, hpitch = -0.8, hroll = 0.15, sroll = 0.2 })
 			),
-			key("F", 1, "in", lie),
-			key("R", 0.12, "out", from(lie, { py = -0.88, proll = 1.2, hpitch = 0.1 })),
-			key("R", 0.25, "in", from(lie, { proll = 1.27, hpitch = 0.45, hroll = 0.3, aRo = 0.15 })),
-			key(
-				"R",
-				0.6,
-				"inout",
-				from(
-					lie,
-					{ py = -0.9, proll = 1.22, spitch = 0.16, hpitch = 0.45, hroll = 0.3, aRo = 0.28, aRp = 1.36 }
-				)
-			),
-			key(
-				"R",
-				1,
-				"inout",
-				from(lie, { py = -0.93, proll = 1.29, spitch = 0.08, hpitch = 0.5, hroll = 0.35, aRo = 0.16, eR = 0.3 })
-			),
+			-- (the propping wing slides out from under him before the chest comes down)
+			key("F", 0.92, "in", mid(kneel, lie, 0.4, one("L", 1.45, 1.35, 0, 1.0, -1.3, -0.4, -0.4))),
+			key("F", 1, "lin", lie),
+			key("R", 0.12, "out", from(lie, { py = -0.52, hpitch = -1.35 })),
+			key("R", 0.25, "in", from(lie, { hpitch = -1.05, hroll = 0.55 })),
+			key("R", 0.6, "inout", from(lie, { py = -0.54, spitch = 0.74, hpitch = -1.0, hroll = 0.55 })),
+			key("R", 1, "inout", from(lie, { py = -0.57, spitch = 0.82, hpitch = -1.05, hroll = 0.6 })),
 		},
 	}
 end
@@ -1289,8 +1321,8 @@ local STYLE = {
 		castDamp = 0.8,
 		-- low, the wings half open, the head thrust out
 		rage = g(
-			{ py = -0.2, ppitch = 0.68, spitch = 0.46, hpitch = -0.85 },
-			wings(1.15, 0.1, -0.5, 0.8),
+			{ py = -0.2, ppitch = 0.68, spitch = 0.46, hpitch = -1.05 },
+			wings(1.4, 0.05, -0.4, 0.45, 0, -0.1),
 			feet(-0.18, 0.15, 0.13)
 		),
 		-- behind his spawn's shield: up, looking down at them, the wings drawn round him
