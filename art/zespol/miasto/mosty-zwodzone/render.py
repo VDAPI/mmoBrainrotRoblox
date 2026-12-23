@@ -5,6 +5,7 @@ import bpy, json, math, os, random, sys
 from mathutils import Vector
 sys.argv, ARG = [sys.argv[0]], sys.argv
 import build as B
+import brama_latarnie as BL
 
 def arg(n, d):
     return ARG[ARG.index(n) + 1] if n in ARG else d
@@ -18,6 +19,22 @@ B.build(VER, KN)
 B.emit()
 T = json.load(open(os.path.join(B.HERE, 'teren.json')))[GATE]
 WATER = -T['top']
+if VER == 3:                                # the road brought onto the bridge's axis (WPISY: the new road point, y -20)
+    HALF = 3 if KN == 'furtka' else 6
+    LINE = [(0, 7), (0, -20), (14.2, -45.3), (0, -97.3)]
+    def on_road(x, y):
+        for (ax, ay), (bx_, by) in zip(LINE, LINE[1:]):
+            dx, dy = bx_ - ax, by - ay
+            t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+            if math.hypot(x - ax - t * dx, y - ay - t * dy) <= HALF:
+                return True
+    M = [list(r) for r in T['m']]
+    for j, r in enumerate(M):
+        for i in range(len(r)):
+            x, y = -90 + 2 * i + 1, -130 + 2 * j + 1
+            if y < -11 and abs(x) < 24:
+                r[i] = '3' if on_road(x, y) else '0' if r[i] == '3' else r[i]
+    T['m'] = [''.join(r) for r in M]
 NX, NY = len(T['h'][0]), len(T['h'])
 
 
@@ -90,6 +107,8 @@ mesh('far', [(-1500, -1500, -8), (1500, -1500, -8), (1500, 1500, -8), (-1500, 15
 g = os.path.join(B.HERE, '..', 'furtka' if KN == 'furtka' else 'brama-kupiecka', 'v3.glb')
 bpy.ops.import_scene.gltf(filepath=g)
 for ob in bpy.context.selected_objects:
+    if VER == 3 and ob.type == 'MESH':
+        BL.shift(ob, KN)
     if ob.parent is None:
         ob.location = (0, 13, T['step'])
     if ob.type == 'MESH' and 'Neon' in ob.name:
@@ -181,6 +200,7 @@ hw = B.KIND[KN]['hw']
 for s in (-1, 1):
     lamp('POINT', (s * (hw + .8), -13.1, 6.7), 170, WARM)                                # Neon's glow (the game: LightBudget)
     px, py = (8.6, .8) if KN == 'brama' else (8, 4.1)
+    px += VER == 3
     lamp('POINT', (s * px, py, T['step'] + 6.8), 170, WARM)
 lamp('POINT', (0, 14, T['step'] + 9), 200, WARM)
 w = bpy.data.worlds.new('sky')
@@ -209,8 +229,9 @@ sc.render.resolution_x, sc.render.resolution_y = int(SIZE[0]), int(SIZE[1])
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
 sc.view_settings.exposure = .95
+CX = -4.0 if VER == 3 else -6.5
 SHOTS = {  # location, target, lens
-    '1': ((-6.5, -34, gh(-6.5, -34) + 8), (0.5, -2, 4.4), 25), '2': ((30, -12.5, 4.6), (1.5, -1.6, .6), 25),
+    '1': ((CX, -34, gh(CX, -34) + 8), (0.5, -2, 4.4), 25), '2': ((30, -12.5, 4.6), (1.5, -1.6, .6), 25),
     '3': ((-1.5, 10.5, 8.4), (.6, -14, -1.2), 21), '4': ((13.5, -17.5, 6), (3, -2, 0), 26),
     '5': ((23, -2.5, 2.0), (0, -1.5, -1.2), 26), '6': ((-6, -10, 7), (3, 2, .5), 22), '7': ((0, -40, 40), (0, -2, 0), 30)}
 man(3.5, -30, 0.1)

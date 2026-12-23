@@ -1,6 +1,6 @@
 # miasto.mosty-zwodzone (R21): wpisy dla integracji
 
-Jedno źródło: `build.py --version 1|2 [--kind brama|furtka]`; sceny `render.py --version … --shots 1,2,3 --gate east|north|west|south|southeast`
+Jedno źródło: `build.py --version 1|2|3 [--kind brama|furtka]`; sceny `render.py --version … --shots 1,2,3 --gate east|north|west|south|southeast`
 na prawdziwym terenie gry (`teren.json`: wysokości i materiały z `Logic/TownTerrain` + `KitSeat.drawn` w układzie mostu), montaż `karta.py`.
 
 ## Co jest dziś w grze (`TownGen/Outside.luau` drawbridge, `city.outside.roads[].bridge`)
@@ -33,6 +33,13 @@ Wszystkie 5 mostów ma tę samą długość 22 i stoi 13 od osi muru, zgodnie ob
 | `v2.glb` | 1796 | 10 | jak v1 |
 | `v2_furtka.glb` | 1592 | 10 | jak v1_furtka |
 
+| **`v3.glb`** | 1739 | 10 | jak v1 |
+| **`v3_furtka.glb`** | 1643 | 10 | jak v1_furtka |
+
+- **v3 = v1 po krytyku (do gry idzie ta)**: koleiny zamienione na 3 płaskie plamy błota na najeździe (y −14,8…−12); kamienie przy
+  latarniach w `kamien_cokol`, wierzch −0,02 → −0,22; dwie deski inne (cała ciemna i krótsza; `belki`, krótsza z drugiej strony);
+  połowa płyt od drogi w `kamien_cokol`, ćwierć w `kamien_ciemny`; dół trzonów latarni (1 stud) w `kamien_cokol`. Wymiary,
+  pivot, kolizje i Kit bez zmian względem v1.
 - **v1 „Opuszczony pomost”**: drewniana klapa 14 × 9,4 (furtka 8 × 12,1) z nierównych desek z wytartym środkiem, okute pasy, krawężniki,
   belki pod spodem, łańcuchy od jej końca do lica bramy; od drogi kamienny przyczółek z murkami i dwiema latarniami, ślady kół w błocie.
 - **v2 „Kamienny most z klapą”**: stały most z płyt, jeden łuk, filar z ostrym łamaczem wody i dwoma słupami pod kamiennymi
@@ -43,7 +50,8 @@ Wszystkie 5 mostów ma tę samą długość 22 i stoi 13 od osi muru, zgodnie ob
 ## Siatki `zwo_<materiał>__<Roblox>` i KitColors
 kamien Slate #837B6E, kamien_ciemny Slate #6F6D69, kamien_cokol Slate #575148, deski WoodPlanks #46352A, deski_wytarte WoodPlanks
 #675342, belki Wood #3B2A1F, zelazo Metal #3A3B40, latarnia Neon #FFB35C, mech Grass #3F5B33, v1: bloto Ground #51463A,
-v2: bruk Cobblestone #6A655C. 0 PointLight, bez tekstur. Światła gry (LightBudget): latarnie (±(hw + 0,78); −13,15; 5,0).
+v2: bruk Cobblestone #6A655C.
+**v3: deski_wytarte #574638, bloto #5A4D3E** (reszta bez zmian). 0 PointLight, bez tekstur. Światła gry (LightBudget): latarnie (±(hw + 0,78); −13,15; 5,0).
 
 ## Kolizje (generator zostaje kolizją, nowy prefiks `outside:` w `Kit.KEEP_PIECES`)
 hw = 7 (furtka 4). Współrzędne modelu (x, y wzdłuż mostu, z od wierzchu desek):
@@ -60,6 +68,23 @@ hw = 7 (furtka 4). Współrzędne modelu (x, y wzdłuż mostu, z od wierzchu des
 `anchor` = środek pudła względem pivotu po y: −2,05 i −0,95 (znak jak w `wall:gatetower`).
 Dzisiejsze deski, belki i „łańcuchy” generatora zostają jako zastępstwo do importu.
 
-## Uwaga do terenu
-Malowana droga (`roads[].pts`) schodzi w bok od osi mostu, więc przed wschodnim najazdem połowa szerokości to trawa.
-Warto dodać punkt drogi na osi, ok. 16 studów przed mostem (y −16).
+## Droga na oś mostu (v3, `city.outside.roads[].pts`)
+Malowana droga schodzi dziś w bok od osi mostu zaraz za bramą. Wstaw nowy punkt między pierwszym a drugim: na osi, 20 studów od środka
+mostu (model y −20), czyli 5 za stopą najazdu; przy 16 (stopa najazdu) skręt zaczynałby się już na płytach. Reszta punktów bez zmian
+(`WorldWays` łączy się dalej z ostatnimi). Wartość dla 16 podana, gdyby trzeba było skrócić.
+
+| brama | nowy punkt (x, z), 20 od środka | przy 16 | `pts` po zmianie |
+|---|---|---|---|
+| east | 499,9; 57,3 | 495,9; 57,6 | `{ { 473, 60 }, { 499.9, 57.3 }, { 524, 41 }, { 577, 51 } }` |
+| north | −437,3; −301,0 | −433,6; −299,5 | `{ { -413, -290 }, { -437.3, -301 }, { -466, -298 }, { -508, -332 } }` |
+| west | −490,8; 48,0 | −486,8; 47,5 | `{ { -464, 45 }, { -490.8, 48 }, { -514, 65 }, { -567, 57 } }` |
+| south | −71,0; 489,7 | −69,9; 485,9 | `{ { -64, 464 }, { -71, 489.7 }, { -64, 518 }, { -91, 564 } }` |
+| southeast | 379,8; 358,9 | 376,9; 356,1 | `{ { 360, 340 }, { 379.8, 358.9 }, { 408, 366 }, { 436, 412 } }` |
+
+Rendery v3 pokazują drogę z tym punktem (render.py maluje ją w układzie mostu, siatka 2 studów).
+
+## Latarnie bramy 1 stud na zewnątrz (v3)
+Należą do GLB bram, nie mostu. Mieszczą się na filarach mostu: brama ±8,6 → ±9,6 (czapa do 10,55, płyta filara do 10,7), furtka ±8 → ±9
+(czapa do 9,6, płyta do 9,7). `brama_latarnie.py` przesuwa tylko je w przyjętych GLB (trójkąty i reszta bez zmian):
+`brama-kupiecka_latarnie.glb`, `furtka_latarnie.glb`. **Wymaga ponownego importu obu bram**; bez niego most działa tak samo, tylko łańcuch
+zachodzi na latarnię w widoku od drogi. Punkty świateł tych latarni przesunąć o 1 razem z modelem.

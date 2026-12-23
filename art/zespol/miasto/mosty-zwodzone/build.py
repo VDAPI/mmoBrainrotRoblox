@@ -2,6 +2,7 @@
 `drawbridge`). One source for both versions and both widths (Blender 5.3 bpy).
 
 v1  the whole crossing is a lowered timber leaf between a stone abutment on the road side and two piers at the gate.
+v3  v1 after the critic (owner's round R21): older stone and wood, mud in flat patches at the road, low kerb stones.
 v2  a fixed stone bridge: one arch, a pier with pointed cutwaters and two capped pylons, only the last span is a leaf.
 
 Kinds: `brama` (14 wide: east, north, west, south) and `furtka` (8 wide: southeast, the Rabbit Postern).
@@ -9,7 +10,7 @@ Axes: 1 unit = 1 stud, Z up, front (the road, out of the city) = -Y, town = +Y; 
 generator's Drawbridge `at`), z 0 = the walked top of the planks (today's deck top). Gate models (brama-kupiecka,
 furtka) stand at y = +13 with their floor `step` under z 0. Meshes `zwo_<material>__<RobloxMaterial>`.
 
-    python3 build.py --version 1|2 [--kind brama|furtka] [--no-glb]        (render.py draws the scenes)
+    python3 build.py --version 1|2|3 [--kind brama|furtka] [--no-glb]        (render.py draws the scenes)
 """
 import bpy, math, os, random, sys
 from mathutils import Vector
@@ -22,7 +23,9 @@ MATDEF = {  # colours of the gates (brama-kupiecka v3 WPISY)
     'deski_wytarte': ('WoodPlanks', '#675342', 0.88), 'belki': ('Wood', '#3B2A1F', 0.88),
     'zelazo': ('Metal', '#3A3B40', 0.5), 'latarnia': ('Neon', '#FFB35C', 0.4), 'mech': ('Grass', '#3F5B33', 1.0)}
 GEO = {}
-SEED = {1: 217, 2: 230}
+SEED = {1: 217, 2: 230, 3: 217}
+V3 = [False]
+V3_COLOR = {'deski_wytarte': '#574638', 'bloto': '#5A4D3E'}
 
 # hw: half the walked width; hinge: the leaf's town end; ramp: its foot in the passage and its drop; face: the gate's
 # front face; anchor: the chain's upper end on it; pier: (x0, x1, y front, top) carrying the gate's lantern posts;
@@ -148,7 +151,11 @@ def courses(rng, F, a0, a1, zt, zb, out, size=(2.7, 1.75), hole=None, wet=-7.5):
 def lantern(x, y, z, h=3.4):
     """Stone post with a lantern standing on it."""
     bx('kamien_cokol', x - .93, x + .93, y - .95, y + .93, z - 2.7, z + .5, '-z')
-    bx('kamien_ciemny', x - .55, x + .55, y - .55, y + .55, z + .5, z + h, '-z+z')
+    if V3[0]:                                                                             # damp and soot low on the shaft
+        bx('kamien_cokol', x - .6, x + .6, y - .6, y + .6, z + .5, z + 1.55, '-z')
+        bx('kamien_ciemny', x - .54, x + .54, y - .54, y + .54, z + 1.55, z + h, '-z+z')
+    else:
+        bx('kamien_ciemny', x - .55, x + .55, y - .55, y + .55, z + .5, z + h, '-z+z')
     bx('kamien', x - .78, x + .78, y - .78, y + .78, z + h, z + h + .35)
     t = z + h + .35
     frustum('latarnia', (x, y), .42, .62, t + .08, t + 1.25, top=False)
@@ -184,11 +191,15 @@ def leaf(rng, hw, y0, y1, straps):
     """The lowered leaf: uneven planks across, worn in the middle, on beams, with curbs, iron straps and studs."""
     n = round((y1 - y0) / .98)
     ys = [y0] + [y0 + (y1 - y0) * (i + rng.uniform(-.14, .14)) / n for i in range(1, n)] + [y1]
-    for a, b in zip(ys, ys[1:]):
+    for k, (a, b) in enumerate(zip(ys, ys[1:])):
         g, z = .05, -rng.uniform(0, .05)
         e0, e1 = hw - rng.uniform(0, .3), hw - rng.uniform(0, .3)
         w0, w1 = hw * rng.uniform(.42, .62), hw * rng.uniform(.42, .62)
-        for m, u0, u1, dz in (('deski', -e0, -w0, 0), ('deski_wytarte', -w0, w1, -.04), ('deski', w1, e1, 0)):
+        new = V3[0] and {n // 3: 'deski', n - 3: 'belki'}.get(k)                             # two planks put in later
+        if new:
+            e0, e1 = (e0, hw - 1.15) if new == 'deski' else (hw - 1.2, e1)
+        for m, u0, u1, dz in ([(new, -e0, e1, 0)] if new else
+                              [('deski', -e0, -w0, 0), ('deski_wytarte', -w0, w1, -.04), ('deski', w1, e1, 0)]):
             poly(m, [(u0, a + g, z + (0 if u0 == -e0 else dz)), (u1, a + g, z + (0 if u1 == e1 else dz)),
                      (u1, b - g, z + (0 if u1 == e1 else dz)), (u0, b - g, z + (0 if u0 == -e0 else dz))], (0, 0, 1))
         for y, s in ((a + g, -1), (b - g, 1)):
@@ -271,6 +282,10 @@ def road_side(rng, K, y1, V, mud):
     # the walked slabs, uneven joints, the middle worn
     ny = max(3, round((y1 - y0) / 1.75))
     bx('kamien_cokol', -hw - .1, hw + .1, y0, y1, -.8, -.07, '-z-x+x-y+y')
+    slab = [i for i in ('kamien_cokol', 'kamien', 'kamien_cokol', 'kamien_ciemny') for _ in range(3)]
+    if V3[0]:
+        slab = [slab[i] for i in (0, 3, 9, 6, 1, 4, 10, 7, 2, 5, 11, 8)]        # half of them dark, mixed
+    q = 0
     for j in range(ny):
         a, b = y0 + (y1 - y0) * j / ny, y0 + (y1 - y0) * (j + 1) / ny
         nx = (4 if hw > 5 else 3) - j % 2
@@ -278,6 +293,8 @@ def road_side(rng, K, y1, V, mud):
         for u0, u1 in zip(c, c[1:]):
             m = V if abs(u0 + u1) < hw * .8 else rng.choice(('kamien_ciemny', V))
             z = -rng.uniform(0, .04)
+            if V3[0]:
+                m, q = slab[q % len(slab)], q + 1
             poly(m, [(u0 + .06, a + .06, z), (u1 - .06, a + .06, z), (u1 - .06, b - .06, z), (u0 + .06, b - .06, z)],
                  (0, 0, 1))
     # the apron: slabs sinking into the road
@@ -288,28 +305,44 @@ def road_side(rng, K, y1, V, mud):
         for i in range(nx):
             u0, u1 = -hw + 2 * hw * i / nx, -hw + 2 * hw * (i + 1) / nx
             e = 0 if j < 2 else rng.uniform(-.5, .3)
-            poly(V if (i + j) % 2 else 'kamien_ciemny', [(u0 + .07, a - .06, Z(a)), (u1 - .07, a - .06, Z(a)),
+            m = V if (i + j) % 2 else 'kamien_ciemny'
+            if V3[0]:
+                m = (('kamien_ciemny', 'kamien', 'kamien_cokol'), ('kamien', 'kamien_ciemny'),
+                     ('kamien_cokol', 'kamien_ciemny', 'kamien_cokol'))[j][i]
+            poly(m, [(u0 + .07, a - .06, Z(a)), (u1 - .07, a - .06, Z(a)),
                  (u1 - .07, b + e, Z(b + e)), (u0 + .07, b + e, Z(b + e))], (0, 0, 1))
     poly('kamien_cokol', [(-hw, y0, -.1), (hw, y0, -.1), (hw, ye + .3, -1.18), (-hw, ye + .3, -1.18)], (0, 0, 1))
     for s in (-1, 1):
         # the parapet: solid core, blocks on both sides, uneven coping
         bx('kamien_cokol', s * hw, s * out, ye + 1.2, y1, low if V != 'bruk' else -1.6, 1.0, '-z+z')
         # its end towards the road drops to a kerb stone
-        bx('kamien_ciemny', s * (hw + .1), s * (out - .1), ye - .5, ye + 1.2, -1.8, .35, '-z',
-           tilt=lambda p: (p[0], p[1], p[2] - (.5 if p[1] < ye and p[2] > 0 else 0)))
+        kt, kd, km = (-.02, .2, 'kamien_cokol') if V3[0] else (.35, .5, 'kamien_ciemny')
+        bx(km, s * (hw + .1), s * (out - .1), ye - .5, ye + 1.2, -1.8, kt, '-z',
+           tilt=lambda p: (p[0], p[1], p[2] - (kd if p[1] < ye and p[2] > -1 else 0)))
         courses(rng, lambda a, z, d: Vector((s * (hw - d * .4), a, z)), ye + 1.2, y1, 1.0, -.1, (-s, 0, 0),
                 size=(2.6, 1.0))
         c = [ye + 2.9] + [ye + 2.9 + (y1 + .1 - ye - 2.9) * (i + rng.uniform(-.1, .1)) / 3 for i in (1, 2)] + [y1 + .1]
         for a, b in zip(c, c[1:]):
             h = 1.32 + rng.uniform(-.06, .06)
-            bx(rng.choice(('kamien', 'kamien', 'kamien_ciemny')), s * (hw - .22), s * (out + .22), a + .04, b - .04,
+            m = rng.choice(('kamien', 'kamien', 'kamien_ciemny'))
+            if V3[0]:
+                m = {0: 'kamien_ciemny', 1: 'kamien', 2: 'kamien_cokol'}[(c.index(a) + (s > 0)) % 3]
+            bx(m, s * (hw - .22), s * (out + .22), a + .04, b - .04,
                1.0, h, '')
         lantern(s * (hw + .78), ye + 2.05, 1.0, 2.9)
         tuft(rng, s * (hw - .35), y0 - 1.6, Z(y0 - 1.6) - .05)
         tuft(rng, s * (out + .3), ye + 3.4, -1.1, 1.4)
         if mud:
             tuft(rng, s * (hw - .3), y1 - 1.1, -.08, .8)
-    if mud:                                                                                # wheel ruts dragged in from the road
+    if V3[0]:                                                                              # mud carried in from the road
+        for x, y, rx, ry, a0 in ((-hw * .45, -13.5, 1.9, 1.25, .3), (hw * .16, -13.9, 1.3, .95, 1.1),
+                                 (hw * .6, -13.4, 1.5, 1.2, .7)):
+            P = []
+            for i in range(9):
+                t, q = a0 + i * 6.283 / 9, rng.uniform(.72, 1.08)
+                P.append([x + rx * q * math.cos(t), min(-12.0, y + ry * q * math.sin(t))])
+            poly('bloto', [(u, v, Z(v) + .035) for u, v in P], (0, 0, 1))
+    elif mud:                                                                              # wheel ruts dragged in from the road
         for x, ends in ((-hw * .4, (y1 + .1, ye + 1.2)), (hw * .42, (y0 + 2.6, ye + .6))):
             yt, yb = ends
             w = [(yb, .75), ((yb + y0) / 2, .42), (y0, .55), ((y0 + yt) / 2, .3), (yt, .05)]
@@ -322,12 +355,13 @@ def road_side(rng, K, y1, V, mud):
 
 def build(ver, kind):
     GEO.clear()
+    V3[0] = ver == 3
     K = KIND[kind]
     rng = random.Random(SEED[ver] + len(kind))
     hw = K['hw']
     town_side(rng, K)
     ramp(rng, K, K['hinge'] if hw > 5 else 8.5)
-    if ver == 1:
+    if ver != 2:
         ya = -5.6
         low, out = road_side(rng, K, ya, 'kamien', True)
         bx('kamien_cokol', -out, out, ya - 2.0, ya, low, -.1, '-z-y+z')
@@ -342,7 +376,7 @@ def build(ver, kind):
     leaf(rng, hw, y0, K['hinge'], hw * .72)
     for s in (-1, 1):
         ax, ay, az = K['anchor']
-        chain((s * (hw - .1), y0 + .45, .8), (s * ax, ay - .3, az - .15), 1.6 if ver == 1 else 1.8)
+        chain((s * (hw - .1), y0 + .45, .8), (s * ax, ay - .3, az - .15), 1.8 if ver == 2 else 1.6)
 
 
 def stone_span(rng, K, kind):
@@ -428,6 +462,7 @@ def emit(prefix='zwo'):
     obs = []
     for m, (vs, fs) in sorted(GEO.items()):
         rbx, hexc, rough = MATDEF[m]
+        hexc = V3_COLOR.get(m, hexc) if V3[0] else hexc
         mt = bpy.data.materials.get(m) or bpy.data.materials.new(m)
         mt.use_nodes = True
         p = mt.node_tree.nodes['Principled BSDF']
