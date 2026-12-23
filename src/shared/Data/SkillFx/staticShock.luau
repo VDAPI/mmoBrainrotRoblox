@@ -19,9 +19,9 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		staticShock_hairs = spec("body", "cast", { 2, 2, 0, 0 }), -- hairs of sparks on the cocked left hand, then quiet
 		staticShock_snap = spec("core", "impact", { 2, 0, 1, 0 }), -- the snap on the target
-		staticShock_bridge = spec("body", "impact", { 1, 4, 0, 0 }), -- the held bridge, the earth behind the mage
-		staticShock_net = spec("body", "impact", { 5, 4, 0, 1 }), -- the net round the whole body, three jumps
-		staticShock_static = spec("trail", "impact", { 3, 0, 0, 0 }), -- current crawling until the stun ends, sparks off the fingers
+		staticShock_bridge = spec("body", "impact", { 2, 4, 0, 0 }), -- the held bridge, the earth behind the mage
+		staticShock_net = spec("body", "impact", { 5, 4, 0, 1 }), -- the net thrown over the whole body and drawn tight, three jumps
+		staticShock_static = spec("trail", "impact", { 3, 0, 0, 1 }), -- scored ground, current crawling until the stun ends, sparks off the fingers
 	},
 }
 

@@ -19,9 +19,9 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		charge_push = spec("body", "cast", { 2, 0, 0, 0 }), -- soil and stones kicked out behind the push off
 		charge_ram = spec("core", "impact", { 2, 0, 1, 0 }), -- the shoulder's blow, sparks flying on past the enemy
-		charge_corridor = spec("body", "impact", { 3, 4, 0, 0 }), -- four lines closing on the shoulder, wind, the wake
-		charge_bow = spec("body", "impact", { 3, 0, 0, 2 }), -- two wings of soil like a bow wave, stones, a ring of dust, cracks
-		charge_scrape = spec("trail", "impact", { 1, 4, 0, 0 }), -- the glowing furrow of the dragged weapon
+		charge_corridor = spec("body", "impact", { 3, 4, 0, 0 }), -- four lines from the start to the shoulder, wind, the wake
+		charge_bow = spec("body", "impact", { 3, 2, 0, 1 }), -- the bow of torn air, a great puff of soil to each side, stones flung ahead, cracks
+		charge_scrape = spec("trail", "impact", { 1, 2, 0, 0 }), -- the glowing furrow of the dragged weapon
 	},
 }
 

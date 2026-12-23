@@ -11,7 +11,7 @@ local V = Vector3.new
 local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
-local R = 2.2 -- the ball
+local R = 1.8 -- the ball
 local LUMP = c.ICE:Lerp(c.ICE_WHITE, 0.25)
 
 -- The rolling ball. The server only says where each wave strikes; the ball rolls through those points without a stop: made by
@@ -102,7 +102,6 @@ local SPIKES = {
 	V(0.35, -0.5, -0.85),
 	V(-0.2, -1, 0.2),
 	V(0.3, -0.35, 0.95),
-	V(-0.35, 0.6, 0.8),
 }
 
 pieces.frozenOrb_palm = function(ctx: Fx.Ctx)
@@ -159,28 +158,27 @@ pieces.frozenOrb_ball = function(ctx: Fx.Ctx)
 	local function centre(): CFrame?
 		return if roll.gone then nil else CFrame.new(roll.at + UP * R)
 	end
-	-- its body: a boulder of ice lumps round a deep blue heart
-	Fx.stream(ctx, centre, "glow", c.ICE_DEEP, 20, all, {
-		speed = { 0, 0 },
-		life = { 0.2, 0.26 },
-		size = { R * 2.6, R * 2.8 },
-		alpha = { 0.45, 0.8 },
-		locked = true,
-		emission = 0.35,
-	})
-	Fx.stream(ctx, centre, "debris", LUMP, 60, all, {
-		shape = "sphere",
-		area = Vector3.one * R * 1.25,
-		speed = { 0, 0.2 },
-		life = { 0.2, 0.3 },
-		size = { R * 1.35, R * 1.2 },
-		alphaSeq = ns(0, 0.3, 0.2, 0, 0.7, 0, 1, 1),
-		rot = { 0, 360 },
-		rotSpeed = { -90, 90 },
-		locked = true,
-		emission = 0.15,
-		zOffset = 1,
-	})
+	-- its body: one faceted block of ice, whole on every graphics level; a new face of it comes up as it rolls. A darker
+	-- one a little behind gives it an edge and a shadow side.
+	local full = 100 / SgKit.amount(100, ctx.simple) -- (the level thins emitters out: here it would leave gaps)
+	for i, layer in
+		{
+			{ size = R * 3.5, color = c.ICE_DEEP, z = -0.6, rate = 14, life = 0.3 },
+			{ size = R * 2.95, color = c.ICE:Lerp(c.ICE_WHITE, 0.4), z = 1, rate = 9, life = 0.34 },
+		}
+	do
+		Fx.stream(ctx, centre, "debris", layer.color, layer.rate * full, all, {
+			speed = { 0, 0 },
+			life = { layer.life, layer.life },
+			size = { layer.size, layer.size },
+			alphaSeq = ns(0, 0, 0.75, 0, 1, 1),
+			rot = { 0, 360 },
+			rotSpeed = if i == 1 then { 0, 0 } else { -80, -80 },
+			locked = true,
+			emission = if i == 1 then 0.15 else 0.12,
+			zOffset = layer.z,
+		})
+	end
 	for i, dir in SPIKES do
 		if ctx.simple and i % 2 == 0 then
 			continue
@@ -193,7 +191,7 @@ pieces.frozenOrb_ball = function(ctx: Fx.Ctx)
 			if i % 2 == 0 then ctx.color:Lerp(c.ICE_WHITE, 0.5) else ctx.color:Lerp(c.ICE_DEEP, 0.35),
 			{
 				core = true,
-				width = 1.3,
+				width = 0.7,
 				width1 = 0.05,
 				seconds = all,
 				hold = 0.98,
@@ -206,7 +204,7 @@ pieces.frozenOrb_ball = function(ctx: Fx.Ctx)
 					end
 					local turned = CFrame.lookAt(f.Position, f.Position + roll.dir)
 						* CFrame.Angles(-roll.dist / R, 0, 0)
-					return turned:PointToWorldSpace(d * R * 0.5), turned:PointToWorldSpace(d * R * 1.62)
+					return turned:PointToWorldSpace(d * R * 0.75), turned:PointToWorldSpace(d * (R + 0.85))
 				end,
 			}
 		)
@@ -223,25 +221,25 @@ pieces.frozenOrb_ball = function(ctx: Fx.Ctx)
 		rot = { 0, 360 },
 		emission = 0.2,
 	})
-	-- the track: a sheet of ice laid behind, crystals standing up out of it
-	Fx.stream(ctx, behind, "iceShard", ctx.color:Lerp(c.ICE_WHITE, 0.3), 26, all, {
-		area = V(2.6, 0.1, 2.6),
+	-- the track: a smooth sheet of ice laid behind, a few crystals standing at its edges
+	Fx.stream(ctx, behind, "iceShard", ctx.color:Lerp(c.ICE_WHITE, 0.3), 8, all, {
+		area = V(3, 0.1, 3),
 		speed = { 0, 0.05 },
-		life = { 1.2, 1.5 },
-		sizeSeq = ns(0, 0.2, 0.08, 1.6, 0.85, 1.5, 1, 0),
+		life = { 1, 1.3 },
+		sizeSeq = ns(0, 0.2, 0.08, 1.4, 0.85, 1.3, 1, 0),
 		alphaSeq = ns(0, 0, 0.8, 0.1, 1, 1),
 		rot = { -35, 35 },
 		emission = 0.35,
 	})
 	local start = roll.first
 	local trail = 6.5 -- studs of ice behind the ball
-	SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", ctx.color, {
+	SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", ctx.color:Lerp(c.ICE_WHITE, 0.35), {
 		core = true,
-		width = 1.2,
-		width1 = 2.8,
+		width = 0.5,
+		width1 = 2,
 		seconds = all + 0.9,
 		hold = all / (all + 0.9),
-		alpha = 0.45,
+		alpha = 0.2,
 		brightness = 1,
 		emission = 0.3,
 		follow = function(): (Vector3?, Vector3?)
@@ -310,7 +308,41 @@ pieces.frozenOrb_wave = function(ctx: Fx.Ctx)
 			)
 		end
 	end)
-	Fx.spray(ctx, g + UP * R, "debris", LUMP, 30, {
+	-- its two halves, rolled apart
+	local right = SgKit.viewRight(Vector3.xAxis)
+	for _, side in { -1, 1 } do
+		Fx.spray(ctx, g + UP * 1.6 + right * side * 0.9, "debris", c.ICE:Lerp(c.ICE_WHITE, 0.5), 1, {
+			dir = right * side + UP * 0.7,
+			spread = 0,
+			speed = { 9, 9 },
+			drag = 3.5,
+			accel = V(0, -16, 0),
+			life = { 0.95, 0.95 },
+			size = { R * 2.2, R * 2 },
+			alphaSeq = ns(0, 0, 0.8, 0, 1, 1),
+			rot = { 0, 360 },
+			rotSpeed = { -side * 110, -side * 110 },
+			exact = true,
+			emission = 0.35,
+			zOffset = 1,
+		})
+	end
+	-- plates of its shell, tumbling
+	Fx.spray(ctx, g + UP * R, "iceShard", ctx.color:Lerp(c.ICE_WHITE, 0.45), 10, {
+		area = Vector3.one * R,
+		dir = UP,
+		spread = 60,
+		speed = { 16, 27 },
+		accel = V(0, -55, 0),
+		life = { 0.7, 1 },
+		size = { 2.6, 1.9 },
+		alphaSeq = ns(0, 0, 0.85, 0.05, 1, 1),
+		rot = { 0, 360 },
+		rotSpeed = { -380, 380 },
+		exact = true,
+		emission = 0.3,
+	})
+	Fx.spray(ctx, g + UP * R, "debris", LUMP, 20, {
 		area = Vector3.one * R,
 		dir = UP,
 		spread = 70,

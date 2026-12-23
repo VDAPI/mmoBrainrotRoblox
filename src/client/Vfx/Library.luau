@@ -2979,7 +2979,7 @@ end
 -- loop waves the cloth and pulses the line (not when simple). Returns the stop function.
 local RING_LINE = 0.883 -- the ring image glows at this share of its half size
 function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color: Color3, simple: boolean?): () -> ()
-	local origin = CFrame.new(anchor.Position)
+	local origin = anchor.CFrame -- (turned with the Warrior, so the cloth never flies in their face)
 	local parts: { BasePart } = {}
 	local cloth: BasePart? = nil
 	local clothFrame = CFrame.identity

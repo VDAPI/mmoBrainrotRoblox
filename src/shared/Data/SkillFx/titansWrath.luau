@@ -27,7 +27,7 @@ local fx: SkillFxTypes.SkillFx = {
 			"titansWrath_cool",
 		},
 		telegraph = "circle",
-		shake = 0.7,
+		shake = 0.8,
 	},
 	pieces = {
 		titansWrath_raise = spec("body", "cast", { 1, 5, 0, 0 }), -- the first giant blade stands up behind him and falls

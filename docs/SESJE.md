@@ -18423,3 +18423,18 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   poziom `near` (`Blueprint`, `TownGen.all`, `Kit.NEAR`, `BlueprintBuild`, `TownDetailController`), `Logic/KitShadow`, `KitAssets.prepare` (cień,
   niewidoczny znacznik `__ref` usuwany z modeli miasta), `KitCollision.meshCollides`, `TownModels.statueSpots`, `FarmBuild`. Test `townperf.spec`.
 - Zostało (wymaga ponownego importu): arena 155,8 tys. trójkątów stale u klienta i posąg po ok. 2,5 tys.; żywopłot 10 siatek na moduł.
+- Runda 3 (ocena 100): 7 ozdób (`tools/postac/glowa/detale/`), 9 malunków (`malunki.py`), kozia bródka i broda wzdłuż żuchwy. Paczka
+  `art/zespol/kreator/do_importu/` (`face_b_heads`, `face_b_beards`), miniatury `tools/postac/glowa/atlas.py` → `art/ui/ui_looks_*`.
+
+## 2026-12-23 postac R11: Pan Chorągwi, Pogromca, Straż Świtu w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/pan_choragwi.py` v3, `pogromca.py` v3, `straz_switu.py` v4); `roblox_b.py`: 3 wpisy,
+  `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `vN_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny 600), `Logic/WardrobeShelf.isNew`, `Logic/UiArt.remadeOutfit`, `Logic/UiArtKeys`, `UI/UiArtState.cosmetic`,
+  garderoba (`Model`, `Sets`), sklep premium (`Cosmetics`). Ikony: `ui_shop_09.png` (3 pola). Test: `wardrobeshelf.spec`.
+- Paczka: `garderoba/do_importu/R11-stroje` + `CO-WGRAC-R11-stroje.txt`. Bez Studio.
+## 2026-12-23 jaskinie R02: wnętrza trzech jaskiń Mrocznego Boru z Blendera
+- Sztuka `art/zespol/jaskinie/{nora,kurhan,krypta}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `den`, `barrow`, `crypt`; klucze
+  `motyw:część` i `model:część` w `CLEAR` / `FX`, ręczne bryły `BOXES`) → 3 GLB + `CO-WGRAC-jaskinie-R02.txt` w `do_importu/` i
+  `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveShapes.byMap` trzech map i fixture `caveShapes`, `Data/Ambience` (pszczoły i wiatr Nory), `CaveDress/Den` (pył w nowym
+  snopie), `CaveDress/Crypt` (`HallPillar_*`), `Util/CaveModels` (płomień z modelu w swoim kolorze). Bez Studio.

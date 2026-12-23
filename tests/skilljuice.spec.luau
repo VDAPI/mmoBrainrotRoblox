@@ -267,7 +267,7 @@ describe("Skill juice of every class (owner 2026-11-10)", function()
 	)
 
 	it("later waves shake half as hard, the last blow of Titan's Wrath in full; its caster hardly stops", function()
-		expect(SkillJuice.waveShake("titansWrath", 0.7, 1, 3)).toBe(0.7)
+		expect(SkillJuice.waveShake("titansWrath", 0.7, 1, 3)).toBeNear(0.2625, 1e-9)
 		expect(SkillJuice.waveShake("titansWrath", 0.7, 2, 3)).toBeNear(0.35, 1e-9)
 		expect(SkillJuice.waveShake("titansWrath", 0.7, 3, 3)).toBe(0.7)
 		expect(SkillJuice.waveShake("titansWrath", 0.7, 3, 4)).toBeNear(0.35, 1e-9) -- the fourth blow is the last

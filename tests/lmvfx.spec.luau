@@ -152,8 +152,9 @@ describe("Hunter and Mage lm pieces (W30)", function()
 						or (skill.type == "circleTarget" and entry.projectile ~= nil)
 					expect({ id, projectile }).toEqual({ id, true })
 				end
+				-- (2026-12-23: a beam winds up too, Arcane Torrent's motion gathers before the first tick)
 				if entry.castFx then
-					expect({ id, skill.type ~= "channel" and skill.type ~= "beam" }).toEqual({ id, true })
+					expect({ id, skill.type ~= "channel" }).toEqual({ id, true })
 				end
 			end
 		end

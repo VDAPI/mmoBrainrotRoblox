@@ -15,9 +15,12 @@ local pieces: { [string]: Fx.Piece } = {}
 local STEP = 0.06 -- seconds between two arrows (as the server's)
 local FLY = 0.16
 local STAND = 1.1 -- seconds an arrow stands in the ground
-local LENGTH = 5.6
+local LENGTH = 3.4
 local PALE = c.WIND:Lerp(SgKit.WHITE, 0.3)
 local EARTH = c.WOOD:Lerp(c.DUST, 0.35)
+local CLOD = Color3.fromHex("#5A432C")
+local CREAM = Color3.fromHex("#FFF6D8")
+local MOSS = Color3.fromHex("#2F5A2C") -- the dark edge that keeps the crescent readable on grass
 local PUFF = c.DUST:Lerp(c.WIND, 0.45)
 
 -- Where arrow `i` of `n` goes: degrees from the look (+ left), from the left edge to the right one.
@@ -30,7 +33,7 @@ local function arrow(vanes: number): ((point: CFrame, alpha: number) -> (), () -
 	local shaft = Pool.part("Cylinder", c.WOOD:Lerp(c.HOT, 0.25), V(LENGTH, 0.34, 0.34), Enum.Material.Wood, 0)
 	local feathers = {}
 	for i = 1, vanes do
-		feathers[i] = Pool.part("Wedge", c.LEAF:Lerp(PALE, 0.5), V(0.1, 0.8, 1.7), Enum.Material.SmoothPlastic, 0)
+		feathers[i] = Pool.part("Wedge", c.LEAF:Lerp(PALE, 0.5), V(0.12, 0.75, 1.3), Enum.Material.SmoothPlastic, 0)
 	end
 	return function(point: CFrame, alpha: number)
 		shaft.CFrame = point * CFrame.new(0, 0, LENGTH / 2) * CFrame.Angles(0, math.pi / 2, 0)
@@ -48,6 +51,46 @@ local function arrow(vanes: number): ((point: CFrame, alpha: number) -> (), () -
 			Pool.release(vane)
 		end
 	end
+end
+
+-- Earth torn up: `list` = foot points and the way each clod leans. Plain wedges in pairs, up in a blink, sunk after `stay`.
+local function clods(list: { { at: Vector3, out: Vector3 } }, tall: number, stay: number)
+	type Clod = { part: BasePart, frame: CFrame, tall: number }
+	local all: { Clod } = {}
+	for _, spot in list do
+		local lean = CFrame.lookAt(spot.at, spot.at + spot.out)
+		for k = 1, 2 do
+			local h = tall * SgKit.rng:NextNumber(0.75, 1.1) * (if k == 1 then 1 else 0.65)
+			local wide = h * SgKit.rng:NextNumber(0.6, 0.85)
+			table.insert(all, {
+				part = Pool.part(
+					"Wedge",
+					if k == 1 then CLOD else CLOD:Lerp(EARTH, 0.6),
+					V(wide, h, h * 0.7),
+					Enum.Material.Ground,
+					0
+				),
+				frame = lean
+					* CFrame.new((k - 1.5) * h * 0.7, 0, (k - 1.5) * h * 0.3)
+					* CFrame.Angles(math.rad(-24), math.rad(SgKit.rng:NextNumber(-50, 50)), 0),
+				tall = h,
+			})
+		end
+	end
+	local function pose(_u: number, t: number): boolean?
+		local up = math.min(1, t / 0.05)
+		local down = math.clamp((t - stay) / 0.25, 0, 1)
+		for _, clod in all do
+			clod.part.CFrame = clod.frame * CFrame.new(0, clod.tall * (0.4 * up - 0.9 * down - 0.1), 0)
+		end
+		return nil
+	end
+	pose(0, 0)
+	SgKit.over(stay + 0.25, pose, function()
+		for _, clod in all do
+			Pool.release(clod.part)
+		end
+	end)
 end
 
 pieces.volley_lay = function(ctx: Fx.Ctx)
@@ -122,8 +165,8 @@ pieces.volley_arrows = function(ctx: Fx.Ctx)
 			local out = frame:VectorToWorldSpace(Fx.polar(bearing(i, n, angle), 1))
 			local goal = SgKit.ground(at + out * (r - 0.6))
 			-- it comes in low and stands leaning back at the bow
-			local sunk = goal - UP * 0.5
-			local stood = CFrame.lookAt(sunk, sunk + out * 0.75 - UP)
+			local sunk = goal - UP * 0.25
+			local stood = CFrame.lookAt(sunk, sunk + out * 0.45 - UP)
 			local put, free = arrow(if ctx.simple then 2 else 3)
 			SgKit.over(FLY + STAND, function(_u: number, t: number)
 				if t < FLY then
@@ -139,94 +182,65 @@ pieces.volley_arrows = function(ctx: Fx.Ctx)
 				end
 				return nil
 			end, free)
-			if i % 2 == 0 then
-				return
-			end
-			SgKit.ribbon(
-				function(u: number): Vector3?
-					return from:Lerp(goal, u) + UP * 0.6 * math.sin(math.pi * u)
-				end,
-				FLY,
-				PALE,
-				{
-					beams = 1,
-					band = 0.25,
-					width = 0.55,
-					life = 0.1,
-					to = c.LEAF,
-					emission = 0.4,
-					brightness = 1.2,
-					simple = ctx.simple :: boolean?,
-				}
-			)
+			SgKit.after(FLY, function()
+				clods({ { at = goal, out = out } }, 1.8, STAND - 0.3)
+			end)
 		end)
 	end
 end
 
 pieces.volley_scythe = function(ctx: Fx.Ctx)
 	local frame, r, angle = Fx.cone(ctx)
-	local low = CFrame.new(V(frame.Position.X, SgKit.ground(frame.Position).Y + 1.1, frame.Position.Z)) * frame.Rotation
+	local low = CFrame.new(V(frame.Position.X, SgKit.ground(frame.Position).Y + 1.3, frame.Position.Z)) * frame.Rotation
 	local seconds = ctx.waves * STEP
 	local clock = 0
-	local live = seconds + 0.14
+	local live = seconds + 0.2
 	SgKit.over(live, function(_u: number, t: number)
 		clock = t
 		return nil
 	end)
-	-- the point of the blade; the heel follows it, the snath runs back to the hands
-	local long = math.min(50, angle * 0.75)
+	local far = r * 0.6
+	-- the point of the blade runs from the cone's left edge to its right one; the heel stays, so at the end the crescent
+	-- lies across the whole angle
 	local function lead(): number
-		local u = math.clamp((clock + 0.03) / seconds, 0, 1.12)
-		return angle / 2 - 12 - (angle - 12) * u
+		return angle / 2 - angle * math.clamp((clock + 0.05) / seconds, 0, 1)
 	end
-	-- never past the cone's true edges
-	local function inside(deg: number): number
-		return math.clamp(deg, -angle / 2, angle / 2)
+	-- a crescent: fat in the middle, sharp at both ends (two beams back to back)
+	local function blade(width: number, color: Color3, emission: number, out: number, up: number)
+		for _, stop in { 0, 1 } do
+			SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, {
+				core = true,
+				width = width,
+				width1 = 0.05,
+				seconds = live,
+				hold = 0.8,
+				alpha = 0,
+				emission = emission,
+				brightness = 1.15,
+				segments = 20,
+				path = {
+					fn = function(u: number): Vector3?
+						local to = lead()
+						local deg = angle / 2 + (to - angle / 2) * u
+						return low:PointToWorldSpace(Fx.polar(deg, far + out * math.sin(math.pi * u), up))
+					end,
+					u0 = 0.55,
+					u1 = stop,
+					grow = 0,
+				},
+			})
+		end
 	end
-	local function blade(width: number, width1: number, color: Color3, alpha: number, emission: number, off: number)
-		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, {
-			core = true,
-			width = width,
-			width1 = width1,
-			seconds = live,
-			hold = 0.75,
-			alpha = alpha,
-			emission = emission,
-			brightness = 1.15,
-			segments = 24,
-			path = {
-				fn = function(u: number): Vector3?
-					local far = r * (0.62 + 0.1 * math.sin(math.pi * u * 0.8)) + off * (1 - u)
-					return low:PointToWorldSpace(Fx.polar(inside(lead() + long * (1 - u)), far, 0.2))
-				end,
-				u0 = 0,
-				u1 = 1,
-				grow = 0,
-			},
-		})
+	if not ctx.simple then
+		blade(3.3, MOSS, 0, 1, -0.35)
 	end
-	blade(4, 0.1, c.WIND:Lerp(c.LEAF, 0.45), 0.25, 0.3, 0)
-	blade(0.9, 0.1, PALE, 0, 0.6, 1.5)
-	SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.LEAF:Lerp(PALE, 0.3), {
-		core = true,
-		width = 0.2,
-		width1 = 0.75,
-		seconds = live,
-		hold = 0.7,
-		alpha = 0.35,
-		emission = 0.3,
-		brightness = 1.1,
-		follow = function(): (Vector3?, Vector3?)
-			return low:PointToWorldSpace(Fx.polar(inside(lead() + long), 2.5, 0.8)),
-				low:PointToWorldSpace(Fx.polar(inside(lead() + long), r * 0.62 + 1.5, 0.3))
-		end,
-	})
+	blade(2, CREAM, 0.5, 1.2, 0.2)
 	-- grass flung off the whole edge
 	Fx.stream(
 		ctx,
 		function(): CFrame?
-			local deg = inside(lead() + long * SgKit.rng:NextNumber(0, 1))
-			local p = low:PointToWorldSpace(Fx.polar(deg, r * 0.68, 0))
+			local deg = lead() + math.min(angle / 2 - lead(), SgKit.rng:NextNumber(0, 25))
+			local p = low:PointToWorldSpace(Fx.polar(deg, far + 1, 0))
 			return CFrame.lookAt(p, p + low:VectorToWorldSpace(Fx.polar(deg - 50, 1)) + UP * 0.8)
 		end,
 		"leafOne",
@@ -310,18 +324,35 @@ pieces.volley_mown = function(ctx: Fx.Ctx)
 			emission = 0,
 		}
 	)
-	-- a gust off the bow on every beat, each turned with the body, each a little stronger
+	-- a gust off the bow on every beat, each turned with the body, each stronger: a wedge of air driven out at the grass
 	for beat = 0, 3 do
 		SgKit.after(beat * seconds / 4, function()
 			local deg = angle * (0.375 - 0.25 * beat)
 			local out = frame:VectorToWorldSpace(Fx.polar(deg, 1))
-			Fx.spray(ctx, frame.Position + out * 2.4 + UP * 0.4, "spark", PALE, 9 + beat * 2, {
+			local from = frame.Position + UP * 0.2
+			local k = 0.75 + 0.25 * beat
+			local flown = 0
+			SgKit.over(0.17, function(u: number)
+				flown = u
+				return nil
+			end)
+			SgKit.spike(
+				function(): Vector3?
+					return from + out * (1.6 + (r * 0.3) * (1 - (1 - flown) ^ 2))
+				end,
+				out,
+				5.6,
+				1.45 * k,
+				PALE:Lerp(c.LEAF, 0.45 - 0.13 * beat),
+				{ seconds = 0.16, hold = 0.45, shoulder = 0.6, alpha = 0.2, emission = 0.5, brightness = 1.15 }
+			)
+			Fx.spray(ctx, from + out * 2.4, "spark", PALE, 6 + beat * 4, {
 				dir = out,
-				spread = 12,
-				speed = { 40, 70 + beat * 8 },
+				spread = 14,
+				speed = { 40, 66 + beat * 10 },
 				drag = 3,
 				life = { 0.14, 0.24 },
-				size = { 2.4, 0.5 },
+				size = { 1.6 + 0.35 * beat, 0.5 },
 				parallel = true,
 				squash = -1.5,
 				emission = 0.6,
@@ -350,7 +381,7 @@ pieces.volley_fan = function(ctx: Fx.Ctx)
 			spread = 38,
 			speed = { 10, 24 },
 			life = { 0.4, 0.7 },
-			size = { 1.3, 0.8 },
+			size = { 1.6, 1 },
 			accel = V(0, -48, 0),
 			rot = { 0, 360 },
 			emission = 0,
@@ -361,7 +392,7 @@ pieces.volley_fan = function(ctx: Fx.Ctx)
 			speed = { 3, 10 },
 			drag = 3,
 			life = { 0.5, 0.9 },
-			sizeSeq = ns(0, 1.2, 0.4, 2.8, 1, 3.6),
+			sizeSeq = ns(0, 1, 0.4, 2, 1, 2.8),
 			alphaSeq = ns(0, 0.2, 0.4, 0.45, 1, 1),
 			rot = { 0, 360 },
 			emission = 0,

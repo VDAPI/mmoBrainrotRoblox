@@ -1033,6 +1033,8 @@ local function run(skillId)
 		else nil
 	if kind == "healZone" then
 		aimed = ground(origin)
+	elseif kind == "banner" then
+		aimed = ground(origin + Vector3.new(1.45, 0, -0.6)) -- (beside the Warrior's foot, SkillService)
 	end
 
 	local HANDLE = {}

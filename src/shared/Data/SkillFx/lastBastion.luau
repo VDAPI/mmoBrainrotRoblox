@@ -12,7 +12,13 @@ local fx: SkillFxTypes.SkillFx = {
 		sound = "",
 		sg = true,
 		castFx = { "lastBastion_call" },
-		impact = { "lastBastion_flash", "lastBastion_swords", "lastBastion_blow", "lastBastion_embers" },
+		impact = {
+			"lastBastion_flash",
+			"lastBastion_swords",
+			"lastBastion_blow",
+			"lastBastion_embers",
+			"lastBastion_hold",
+		},
 		allies = { "lastBastion_cover" }, -- S73 bastionCover: allies behind the back (al of the buff event)
 	},
 	pieces = {
@@ -21,6 +27,7 @@ local fx: SkillFxTypes.SkillFx = {
 		lastBastion_swords = spec("body", "impact", { 2, 6, 0, 2 }), -- six giant swords (parts), light in them, their circle
 		lastBastion_blow = spec("body", "impact", { 4, 0, 0, 0 }), -- sparks off the blades, then the shove over the ground
 		lastBastion_embers = spec("trail", "impact", { 1, 0, 0, 0 }), -- the steel comes apart into gold leaf
+		lastBastion_hold = spec("trail", "impact", { 0, 0, 0, 1 }), -- small swords (parts) on guard round him until it ends, their circle
 		lastBastion_cover = spec("body", "impact", { 2, 0, 0, 0 }), -- one of the swords behind a covered ally
 	},
 }

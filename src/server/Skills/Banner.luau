@@ -34,7 +34,10 @@ function Banner.spawn(owner: Player, skillId: string, at: Vector3, radius: numbe
 	anchor.CanCollide = false
 	anchor.CanQuery = false -- Charge's clearPath and clicks pass through
 	anchor.CanTouch = false
-	anchor.CFrame = CFrame.new(at)
+	-- turned the way the owner looks: the cloth flies to their side (2026-12-23)
+	local character = owner.Character
+	local look = if character then character:GetPivot().LookVector * Vector3.new(1, 0, 1) else Vector3.zero
+	anchor.CFrame = if look.Magnitude > 0.1 then CFrame.lookAt(at, at + look) else CFrame.new(at)
 	anchor.Parent = model
 	model.PrimaryPart = anchor
 	model:SetAttribute("Owner", owner.UserId)

@@ -391,13 +391,15 @@ end
 -- The camera kick of wave `wave` of `waves` whose first one kicks with `base` (nil = none): later waves half, the last one
 -- of a Data/SkillJuice.LAST_WAVE_FULL skill in full (an unknown `waves` counts as not the last).
 function SkillJuice.waveShake(skillId: string, base: number?, wave: number, waves: number?): number?
-	if not base or wave <= 1 then
+	local lastFull = SkillJuiceData.LAST_WAVE_FULL[skillId]
+	if not base or (wave <= 1 and not lastFull) then
 		return base
 	end
-	if SkillJuiceData.LAST_WAVE_FULL[skillId] and wave == waves then
+	if lastFull and wave == waves then
 		return base
 	end
-	return base * 0.5
+	-- (2026-12-23: a skill saving itself for the last blow opens lightest)
+	return base * (if wave <= 1 then 0.375 else 0.5)
 end
 
 -- Whether the cast voice skill.<id>.voice plays: it has an id, the skill has no wind-up sound of its own

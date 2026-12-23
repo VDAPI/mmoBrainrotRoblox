@@ -21,7 +21,7 @@ local fx: SkillFxTypes.SkillFx = {
 		flameWave_kindle = spec("core", "impact", { 1, 0, 1, 0 }), -- one pale tongue where the scythe crosses the middle
 		flameWave_scythe = spec("body", "impact", { 1, 4, 0, 0 }), -- the scythe of fire, right to left across the cone
 		flameWave_stubble = spec("body", "impact", { 8, 0, 0, 0 }), -- tongues rising behind it step by step, sparks thrown on
-		flameWave_embers = spec("trail", "impact", { 3, 2, 0, 0 }), -- the glowing edge, burning stubble, smoke
+		flameWave_embers = spec("trail", "impact", { 3, 4, 0, 0 }), -- the glowing edge and an inner swath, burning stubble, smoke
 	},
 }
 

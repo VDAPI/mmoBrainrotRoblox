@@ -8564,3 +8564,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   i bruzdy. Szyby, kwiaty i złocenia modeli, które kolidują same, już nie kolidują (`KitCollision.meshCollides`).
 - Budynki miasta niższe niż 30 studów i trzy niskie mosty nie są już `Persistent` (widać je do 512 studów). 56 posągów areny stawia klient w promieniu detali.
 - Budżet pilnuje `tests/townperf.spec.luau`; więcej = świadomie podniesiona liczba z powodem tutaj.
+## 2026-12-23 postac R11: trzy stare stroje na ciele B (Pan Chorągwi, Pogromca, Straż Świtu)
+- Id, źródło (sklep i oferta tygodnia) i posiadacze bez zmian; `outfit_warrior_bannerlord`, `outfit_cleric_inquisitor` i
+  `outfit_cleric_dawnguard` dostały `bodyB`, a zestaw `kit_*` zostaje zastępnikiem do wgrania modeli. Nazwy bez zmian (en „Slayer”).
+- Cena 600 za każdy (było 1200, 900, 1200); `Data/Cosmetics` to wygląd, nie balans, więc bez wpisu w `balance_reasons`.
+- „Nowy” strój w garderobie to ten z `bodyB` (`WardrobeShelf.isNew`), nie ten z id `outfit_b_*`: przerobione stare stoją wśród nowych.
+- Obraz przerobionego stroju to osobne pole `kosmetyki/<id>_b` (`UiArt.remadeOutfit`, `UiArtState.cosmetic`): do wgrania
+  arkusza kafelek pokazuje stary obraz. Nowy arkusz `ui_shop_09.png`, bo `ui_shop_08.png` jest już wgrany.
+- Chorągiew Pana Chorągwi: drzewce sztywne na UpperTorso, płótno z chwostami jako jedna część na kości `Banner` (zawias na poprzeczce).
+- 2026-12-23 jaskinie R02 (właściciel: 100 za Wilczą Norę, Kurhan i Kryptę): trzy nowe paczki, skały z R01 wspólne. Model z kolizją nigdy
+  nie jest ozdobą `fine` (na niskich detalach zostałaby niewidzialna ściana), więc kilka głazów, grobów i łodzi stoi zawsze.
+- 2026-12-23 jaskinie R02: Sala Kolumn nie ma już filarów w terenie; bez paczki stoją w niej proste kamienne walce (`HallPillar_*`).
+  Stara runa na kamieniu Nory zostaje tylko w starych klockach; nowy znak (sopel pod łukiem) jest wyryty w modelu.

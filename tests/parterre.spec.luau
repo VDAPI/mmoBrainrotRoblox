@@ -12,7 +12,6 @@ local KitCollision = require("../src/shared/Logic/KitCollision")
 local Parterre = require("../src/shared/Logic/TownGen/Parterre")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
-local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
 local city = Town.city

@@ -35,9 +35,11 @@ local BEAT = 0.035 -- ...and the wait before the next one
 local PART = 0.75 -- when they part and begin to wheel
 local WHEEL = 0.75 -- rad/s
 
--- The level way to the camera: the slabs always show their face.
+-- The level way to the camera, turned aside a little: the slabs always show their face and never stand edge on, to
+-- someone looking across the camera's view either (a slab there was one thin upright line).
+local ASIDE = CFrame.Angles(0, math.rad(38), 0)
 local function level(): Vector3
-	return SgKit.viewRight(Vector3.xAxis):Cross(UP)
+	return ASIDE * SgKit.viewRight(Vector3.xAxis):Cross(UP)
 end
 
 pieces.iceBarrier_frost = function(ctx: Fx.Ctx)

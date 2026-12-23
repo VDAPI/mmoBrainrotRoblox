@@ -1,6 +1,6 @@
 --!strict
--- Chains of Light (E00 efekty-Cleric): a heavy chain harpooned from the left fist; two pulls draw it and a hoop tight on the
--- enemy, three short ones out of the ground hold it. Pieces: client/Vfx/SkillFx/holyChains.
+-- Chains of Light (E00 efekty-Cleric): a heavy chain harpooned from the left fist; two pulls draw a hoop of links tight on
+-- the enemy, chains out of the ground hold it by the shoulders. Pieces: client/Vfx/SkillFx/holyChains.
 
 local SkillFxTypes = require("../SkillFxTypes")
 
@@ -18,9 +18,9 @@ local fx: SkillFxTypes.SkillFx = {
 	},
 	pieces = {
 		holyChains_link = spec("body", "cast", { 2, 0, 0, 1 }), -- one great link over the fist
-		holyChains_throw = spec("body", "impact", { 3, 2, 0, 0 }), -- the chain flies, hangs, is yanked taut, breaks into links
-		holyChains_seize = spec("trail", "impact", { 1, 6, 0, 2 }), -- the hoop and three short chains, as long as it is held
-		holyChains_bite = spec("core", "impact", { 5, 0, 1, 0 }), -- stone and dust of the pegs, a flash with each pull
+		holyChains_throw = spec("body", "impact", { 3, 2, 0, 0 }), -- the chain flies, hangs, is yanked taut, breaks into links; the last ground chain takes its place
+		holyChains_seize = spec("trail", "impact", { 3, 6, 0, 1 }), -- the hoop of links and two chains from the ground, as long as it is held
+		holyChains_bite = spec("core", "impact", { 6, 0, 1, 0 }), -- stone and dust of the pegs, links and sparks burst off with each pull
 	},
 }
 

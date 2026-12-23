@@ -18,6 +18,7 @@ local ORDER = 0.035 -- seconds between one and the next, from the middle outward
 local RISE = 0.09
 local SHOCK = 0.2 -- the blow on the wall
 local BACK = 0.31
+local THIN = 0.24 -- from here the enemy shows through
 local SINK = 0.95 -- they go back into the ground...
 local GONE = 1.25
 local WIDE = 2.9
@@ -58,7 +59,8 @@ local function stand(parts: { BasePart }, f: CFrame, tall: number, wide: number,
 	}
 	for k, part in parts do
 		part.CFrame = f * at[k]
-		part.Transparency = clear
+		-- the gold board behind thins first: through the steel it would be an orange wall
+		part.Transparency = if k >= 4 and k <= 6 and clear > 0 then math.min(1, 0.65 + clear) else clear
 	end
 end
 
@@ -134,7 +136,7 @@ pieces.shieldWall_rampart = function(ctx: Fx.Ctx)
 			local f = s.foot * CFrame.Angles(math.rad(tip), 0, 0) * CFrame.new(0, s.tall * (up - 1), 0)
 			s.frame = f
 			-- solid for the blow, then the enemy shows through
-			stand(s.parts, f, s.tall, WIDE, RIM, math.clamp((t - BACK) / 0.15, 0, 1) * 0.55)
+			stand(s.parts, f, s.tall, WIDE, RIM, math.clamp((t - THIN) / 0.12, 0, 1) * 0.6)
 		end
 	end
 	put(0)

@@ -1,0 +1,107 @@
+{
+  "rzecz": "postac.pan_choragwi",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spod": 1390,
+    "L2_Napiersnik": 1268,
+    "L3_Naramienniki": 2188,
+    "L3_Rece": 884,
+    "L4_Tabard": 732,
+    "L5_Pas": 1200,
+    "L5_Peleryna": 1530,
+    "L6_Buty": 1072,
+    "L7_Choragiew": 1628
+  },
+  "trojkaty_razem": 11892,
+  "limity": {
+    "stroj": 12000,
+    "cel": "9000-11000",
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spod": "kolczuga (rekawy, korpus, fartuch), granatowe pikowane nogawice",
+    "L2_Napiersnik": "zlocony napiersnik i naplecznik, obojczyk, dwie folgi",
+    "L3_Naramienniki": "dwa zlobkowane naramienniki z gwiazda, folgi, sznury z chwostami",
+    "L3_Rece": "nalokietniki, karwasze, skorzane rekawice ze zlocona plytka",
+    "L4_Tabard": "tabard z szewronem i gwiazda, zwisajacy pas z przodu, nabiodrki",
+    "L5_Pas": "pas z klamra i kolkami, rog sygnalowy, zwiniety rozkaz z pieczecia",
+    "L5_Peleryna": "zlotobrazowa peleryna do pol uda z granatowym rabkiem, walek przy szyi, dwie zapinki",
+    "L6_Buty": "nakolanniki, nagolenniki, trzewiki plytowe",
+    "L7_Choragiew": "drzewce w skorzanym gniezdzie, poprzeczka, choragiew ze zlota gwiazda, dwa chwosty"
+  },
+  "materialy": {
+    "stare zloto na stali": "#A8843C",
+    "granatowe sukno": "#272F54",
+    "zlotobrazowa welna": "#74522A",
+    "kolczuga": "#8A9097",
+    "skora": "#54382A",
+    "zlota nic": "#C39A48",
+    "rog i pergamin": "#8A6540"
+  },
+  "akcesoria": [
+    "choragiew na drzewcu",
+    "rog sygnalowy",
+    "zwiniety rozkaz z pieczecia",
+    "sznury z chwostami (bark i poprzeczka)",
+    "3 kolka przy pasie",
+    "klamra z gwiazda",
+    "2 zapinki-gwiazdy",
+    "gwiazdy na naramiennikach"
+  ],
+  "neon_poza_warstwami": [],
+  "pointlight": "brak",
+  "kosci": [
+    "Cape1",
+    "Cape2",
+    "Cape3",
+    "Banner"
+  ],
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "wykorzystanie_atlasu": 0.798
+  },
+  "gestosc_px_na_stud": 117.1,
+  "szerokosci_studs": {
+    "barki": 3.034,
+    "talia": 2.404,
+    "dol": 1.296
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele (3 promienie, glebiej niz 0.012), rest / walk / run",
+    "rest": 11,
+    "walk": 14,
+    "run": 15,
+    "elementy": {
+      "rest:sabaton_Left_2>LeftFoot": 3,
+      "rest:sabaton_Right_2>RightFoot": 3,
+      "walk:sabaton_Left_2>LeftFoot": 3,
+      "walk:sabaton_Right_2>RightFoot": 3,
+      "run:sabaton_Left_2>LeftFoot": 3,
+      "run:sabaton_Right_2>RightFoot": 3,
+      "walk:hose_Left>LowerTorso": 2,
+      "run:hose_Left>LowerTorso": 2,
+      "run:hose_Right>LowerTorso": 2,
+      "rest:hose_seat>LowerTorso": 1,
+      "rest:hose_Left>LowerTorso": 1,
+      "rest:hose_Right>LowerTorso": 1,
+      "rest:sabaton_Left_2>LeftLowerLeg": 1,
+      "rest:sabaton_Right_2>RightLowerLeg": 1,
+      "walk:hose_seat>LowerTorso": 1,
+      "walk:hose_Left>RightUpperLeg": 1,
+      "walk:hose_Right>LowerTorso": 1,
+      "walk:hose_Right>LeftUpperLeg": 1,
+      "walk:sabaton_Left_2>LeftLowerLeg": 1,
+      "walk:sabaton_Right_2>RightLowerLeg": 1,
+      "run:hose_seat>LowerTorso": 1,
+      "run:hose_Left>RightUpperLeg": 1,
+      "run:hose_Right>LeftUpperLeg": 1,
+      "run:sabaton_Left_2>LeftLowerLeg": 1,
+      "run:sabaton_Right_2>RightLowerLeg": 1
+    }
+  }
+}

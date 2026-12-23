@@ -15,11 +15,11 @@ local fx: SkillFxTypes.SkillFx = {
 		impact = { "bloodlust_snap", "bloodlust_whip", "bloodlust_links", "bloodlust_arm" },
 	},
 	pieces = {
-		bloodlust_grip = spec("body", "cast", { 2, 2, 0, 1 }), -- the chain rising from the burning ground into the fist, taut, trembling, heat drawn into him
+		bloodlust_grip = spec("body", "cast", { 2, 1, 0, 1 }), -- the iron chain rising from the burning ground into the fist, taut, trembling, heat drawn into him
 		bloodlust_snap = spec("core", "impact", { 2, 0, 1, 1 }), -- the ground lets go: a flash and clods where the chain was held
-		bloodlust_whip = spec("body", "impact", { 0, 6, 0, 0 }), -- the chain whipped up from the right knee over the left shoulder, the heat it drags along
-		bloodlust_links = spec("body", "impact", { 5, 1, 1, 0 }), -- it bursts: a pillar of ember, a wave of fire over the ground, links falling and cooling
-		bloodlust_arm = spec("trail", "impact", { 2, 0, 0, 0 }), -- while it lasts: tongues of fire blown back off both shoulders, embers rising
+		bloodlust_whip = spec("body", "impact", { 0, 2, 0, 0 }), -- the chain whipped up from the right knee over the left shoulder; its links burst apart, cool and drop
+		bloodlust_links = spec("body", "impact", { 4, 1, 1, 0 }), -- it bursts: a pillar of ember, a wave of fire over the ground, sparks
+		bloodlust_arm = spec("trail", "impact", { 2, 0, 0, 0 }), -- while it lasts: tongues of fire on both shoulders, links hanging from the left fist, embers rising
 	},
 }
 

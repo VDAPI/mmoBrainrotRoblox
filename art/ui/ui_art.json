@@ -4050,6 +4050,12 @@
    "i": 199,
    "src": "tylko_2d/kosmetyki/outfit_cleric_dawnguard.png"
   },
+  "kosmetyki/outfit_cleric_dawnguard_b": {
+   "atlas": "shop",
+   "h": "8c9b15582681",
+   "i": 512,
+   "src": "tylko_2d/kosmetyki/outfit_cleric_dawnguard_b.png"
+  },
   "kosmetyki/outfit_cleric_duskwood": {
    "atlas": "shop",
    "h": "5866819fce3c",
@@ -4061,6 +4067,12 @@
    "h": "71294d307b51",
    "i": 106,
    "src": "tylko_2d/kosmetyki/outfit_cleric_inquisitor.png"
+  },
+  "kosmetyki/outfit_cleric_inquisitor_b": {
+   "atlas": "shop",
+   "h": "9d7799f5b6ec",
+   "i": 513,
+   "src": "tylko_2d/kosmetyki/outfit_cleric_inquisitor_b.png"
   },
   "kosmetyki/outfit_cleric_oracle": {
    "atlas": "shop",
@@ -4505,6 +4517,12 @@
    "h": "baec1a6b6da6",
    "i": 193,
    "src": "tylko_2d/kosmetyki/outfit_warrior_bannerlord.png"
+  },
+  "kosmetyki/outfit_warrior_bannerlord_b": {
+   "atlas": "shop",
+   "h": "523ce51b39ad",
+   "i": 514,
+   "src": "tylko_2d/kosmetyki/outfit_warrior_bannerlord_b.png"
   },
   "kosmetyki/outfit_warrior_berserk": {
    "atlas": "shop",
@@ -7283,6 +7301,7 @@
   "ui_shop_06.png": "4ad7578cf2e1",
   "ui_shop_07.png": "747121fa3d95",
   "ui_shop_08.png": "99c270c6c6bb",
+  "ui_shop_09.png": "aaf8e3253c77",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

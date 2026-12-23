@@ -23,7 +23,7 @@ pieces.lightRay_draw = function(ctx: Fx.Ctx)
 		return
 	end
 	local born = 0
-	local live = ctx.seconds - 0.07 - 0.03
+	local live = ctx.seconds - 0.07 + 0.02 -- (until the needle itself is there: no empty frame at the release)
 	SgKit.after(0.07, function()
 		SgKit.over(math.max(0.05, live), function(u: number): boolean?
 			born = u
@@ -305,7 +305,7 @@ end
 
 -- Zenith: one tick of the ray between two moving points.
 local function ray(
-	ctx: Fx.Ctx,
+	_ctx: Fx.Ctx,
 	ends: () -> (Vector3?, Vector3?),
 	width: number,
 	seconds: number,

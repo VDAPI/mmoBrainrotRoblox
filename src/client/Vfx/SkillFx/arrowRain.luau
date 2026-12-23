@@ -18,6 +18,8 @@ local HIGH = 21
 local LENGTH = 5.2
 local PALE = c.WIND:Lerp(SgKit.WHITE, 0.3)
 local EARTH = c.WOOD:Lerp(c.DUST, 0.35)
+local CLOD = Color3.fromHex("#5A432C")
+local TRAIL = 7 -- studs of the streak behind a falling arrow
 local PUFF = c.DUST:Lerp(c.HOT, 0.2)
 local CLOUD = Color3.fromHex("#33403A")
 local SHADOW = Color3.fromHex("#10180F")
@@ -56,6 +58,46 @@ local function arrow(vanes: number): ((point: CFrame, alpha: number) -> (), () -
 			Pool.release(vane)
 		end
 	end
+end
+
+-- Earth torn up: `list` = foot points and the way each clod leans. Plain wedges in pairs, up in a blink, sunk after `stay`.
+local function clods(list: { { at: Vector3, out: Vector3 } }, tall: number, stay: number)
+	type Clod = { part: BasePart, frame: CFrame, tall: number }
+	local all: { Clod } = {}
+	for _, spot in list do
+		local lean = CFrame.lookAt(spot.at, spot.at + spot.out)
+		for k = 1, 2 do
+			local h = tall * SgKit.rng:NextNumber(0.75, 1.1) * (if k == 1 then 1 else 0.65)
+			local wide = h * SgKit.rng:NextNumber(0.6, 0.85)
+			table.insert(all, {
+				part = Pool.part(
+					"Wedge",
+					if k == 1 then CLOD else CLOD:Lerp(EARTH, 0.6),
+					V(wide, h, h * 0.7),
+					Enum.Material.Ground,
+					0
+				),
+				frame = lean
+					* CFrame.new((k - 1.5) * h * 0.7, 0, (k - 1.5) * h * 0.3)
+					* CFrame.Angles(math.rad(-24), math.rad(SgKit.rng:NextNumber(-50, 50)), 0),
+				tall = h,
+			})
+		end
+	end
+	local function pose(_u: number, t: number): boolean?
+		local up = math.min(1, t / 0.05)
+		local down = math.clamp((t - stay) / 0.25, 0, 1)
+		for _, clod in all do
+			clod.part.CFrame = clod.frame * CFrame.new(0, clod.tall * (0.4 * up - 0.9 * down - 0.1), 0)
+		end
+		return nil
+	end
+	pose(0, 0)
+	SgKit.over(stay + 0.25, pose, function()
+		for _, clod in all do
+			Pool.release(clod.part)
+		end
+	end)
 end
 
 pieces.arrowRain_handful = function(ctx: Fx.Ctx)
@@ -149,15 +191,22 @@ pieces.arrowRain_curtain = function(ctx: Fx.Ctx)
 	for wave = 1, waves do
 		SgKit.after((wave - 1) * step(ctx), function()
 			local last = wave == waves
-			local count = if ctx.simple then 4 + (if last then 2 else 0) else 6 + 2 * wave
+			local count = if ctx.simple then 4 + (if last then 2 else 0) else if last then 12 else 5 + 2 * wave
 			local stand = if last then 1.5 else 0.75
 			local turn = SgKit.rng:NextNumber(0, math.pi * 2)
+			local torn = {}
 			for i = 1, count do
 				-- spread evenly over the whole disc (a sunflower's seeds), never one heap
 				local a = turn + i * 2.39996
 				local d = r * 0.94 * math.sqrt((i - 0.5) / count)
 				local foot = SgKit.ground(g + V(math.cos(a) * d, 0, math.sin(a) * d)) - UP * 0.4
 				local tilt = (fall + V(SgKit.rng:NextNumber(-1, 1), 0, SgKit.rng:NextNumber(-1, 1)) * 0.06).Unit
+				if #torn < (if ctx.simple then 4 else 8) and (i % 2 == 0 or count < 12) then
+					table.insert(torn, {
+						at = foot + UP * 0.4 + V(math.cos(a), 0, math.sin(a)) * 0.9,
+						out = V(math.cos(a), 0, math.sin(a)),
+					})
+				end
 				local wait = LAND - FALL + (i / count - 0.5) * 0.04
 				SgKit.after(wait, function()
 					local put, free = arrow(if ctx.simple then 2 else 3)
@@ -180,29 +229,36 @@ pieces.arrowRain_curtain = function(ctx: Fx.Ctx)
 						return nil
 					end, free)
 				end)
-				-- the inner ones draw their slanting strokes through the air
-				if i <= 5 and not (ctx.simple and i > 3) then
+				-- a streak hangs behind the fletching all the way down
+				if i <= (if wave == 1 then 5 else 7) and not (ctx.simple and i > 3) then
 					SgKit.after(wait, function()
-						SgKit.ribbon(
-							function(u: number): Vector3?
-								return foot - tilt * HIGH * (1 - u)
+						local clock = 0
+						SgKit.over(FALL + 0.07, function(_u: number, t: number)
+							clock = t
+							return nil
+						end)
+						SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", PALE, {
+							core = true,
+							width = 0.6,
+							width1 = 0.08,
+							seconds = FALL + 0.06,
+							hold = 0.75,
+							alpha = 0.05,
+							emission = 0.4,
+							brightness = 1.15,
+							follow = function(): (Vector3?, Vector3?)
+								local tail = foot - tilt * (HIGH * math.max(0, 1 - clock / FALL) + LENGTH)
+								-- (it runs into the standing arrow and is gone)
+								local long = TRAIL * math.clamp(1 - (clock - FALL) / 0.07, 0.1, 1)
+								return tail, tail - tilt * long
 							end,
-							FALL,
-							PALE,
-							{
-								beams = 1,
-								band = 0.3,
-								width = 0.7,
-								life = 0.13,
-								to = c.WIND:Lerp(c.LEAF, 0.4),
-								emission = 0.35,
-								brightness = 1.15,
-								simple = ctx.simple :: boolean?,
-							}
-						)
+						})
 					end)
 				end
 			end
+			SgKit.after(LAND, function()
+				clods(torn, if last then 2 else 1.7, if last then 1.2 else 0.3)
+			end)
 		end)
 	end
 end
@@ -238,15 +294,6 @@ pieces.arrowRain_strike = function(ctx: Fx.Ctx)
 				alphaSeq = ns(0, 0, 0.4, 0.3, 1, 1),
 				rot = { 0, 360 },
 				emission = 0,
-			})
-			-- the bite of the points: hard little lights all over the circle
-			Fx.spray(ctx, CFrame.new(g + UP * 1), "hitStar", PALE, 6 + wave * 2, {
-				area = V(r * 1.4, 0.3, r * 1.4),
-				speed = { 0, 0 },
-				life = { 0.08, 0.13 },
-				size = { 2.6, 3 },
-				alpha = { 0, 0.7 },
-				rot = { 0, 360 },
 			})
 			if wave == 1 or wave == ctx.waves then
 				Fx.light(ctx, g + UP * 5, c.WIND, r * 2, 1.3, 0.3)
@@ -291,6 +338,21 @@ pieces.arrowRain_last = function(ctx: Fx.Ctx)
 	local g = SgKit.ground(at)
 	local r = ctx.radius
 	SgKit.after((ctx.waves - 1) * step(ctx) + LAND, function()
+		-- one flash of the whole circle, and dust from its middle to the true edge
+		SgKit.disc(
+			g,
+			"glow",
+			r * 1.15,
+			PALE,
+			{ seconds = 0.2, from = 0.5, grow = 0.4, fadeIn = 0.02, alpha = 0.3, hold = 0.3 }
+		)
+		SgKit.disc(
+			g,
+			"dustRing",
+			r,
+			PUFF,
+			{ seconds = 0.8, from = 0.15, grow = 0.35, fadeIn = 0.02, alpha = 0.05, edge = true }
+		)
 		Fx.ring(ctx, g + UP * 0.7, "smoke", PUFF, 34, r * 3.7, {
 			drag = 3,
 			spread = 3,

@@ -21,10 +21,10 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		arrowRain_handful = spec("body", "cast", { 2, 0, 0, 0 }), -- a glint of the handful at the quiver, wind drawn up behind the rising bow
 		arrowRain_loose = spec("body", "release", { 2, 3, 0, 1 }), -- a sheaf of arrows thrown apart into the sky
-		arrowRain_curtain = spec("body", "impact", { 0, 5, 0, 0 }), -- slanting streaks and the arrows themselves, more with every wave; they stay stuck
-		arrowRain_strike = spec("core", "impact", { 5, 0, 1, 0 }), -- earth and dust over the whole circle with every wave
+		arrowRain_curtain = spec("body", "impact", { 0, 7, 0, 0 }), -- the arrows with a streak behind each, more with every wave; turf torn up round them
+		arrowRain_strike = spec("core", "impact", { 4, 0, 1, 0 }), -- earth and dust over the whole circle with every wave
 		arrowRain_cloud = spec("body", "impact", { 1, 0, 0, 1 }), -- the cloud overhead and its shadow on the circle
-		arrowRain_last = spec("trail", "impact", { 2, 0, 0, 0 }), -- the last wave drives the dust out to the true edge, leaves come down
+		arrowRain_last = spec("trail", "impact", { 2, 0, 0, 2 }), -- the last wave flashes and drives the dust out to the true edge, leaves come down
 	},
 }
 

@@ -19,9 +19,9 @@ local fx: SkillFxTypes.SkillFx = {
 	pieces = {
 		rebuke_breath = spec("body", "cast", { 3, 0, 0, 0 }), -- the air drawn in to the left fist
 		rebuke_slam = spec("core", "impact", { 1, 0, 1, 0 }), -- one bright frame at the middle of the cone
-		rebuke_gate = spec("body", "impact", { 1, 4, 0, 0 }), -- the curved wall, drawn with the hand, running out to the edge
+		rebuke_gate = spec("body", "impact", { 0, 8, 0, 0 }), -- a wall of upright bars, drawn with the hand, running out to the edge, light at its foot
 		rebuke_gust = spec("body", "impact", { 3, 0, 0, 0 }), -- dust, streaks of wind and turf before it
-		rebuke_wake = spec("trail", "impact", { 2, 0, 0, 0 }), -- a bank of glowing dust where it stopped
+		rebuke_wake = spec("trail", "impact", { 2, 0, 0, 0 }), -- a low bank of dust on the edge where it stopped
 	},
 }
 

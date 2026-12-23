@@ -118,16 +118,24 @@ end
 pieces.staticShock_bridge = function(ctx: Fx.Ctx)
 	local hand, centre = SgKit.follow(ctx.caster, "l"), SgKit.centreOf(ctx.target)
 	local at = ctx.at
-	-- one line from the finger, held and shivering in place
-	local seconds = 0.12
-	local knees: { Vector3 } = { rng:NextUnitVector() * 0.9, rng:NextUnitVector() * 0.9 }
-	local nextAt = 0.035
+	-- one line from the finger, held and shivering in place: hard kinks, a thin white heart
+	local seconds = 0.13
+	local n = if ctx.simple then 3 else 4
+	local across = SgKit.viewRight(Vector3.xAxis)
+	local knees: { Vector3 } = {}
+	local function jolt()
+		local sign = if rng:NextNumber() < 0.5 then -1 else 1
+		for i = 1, n - 1 do
+			knees[i] = (across * sign * 0.8 + UP * sign * rng:NextNumber(0.5, 0.8)) * rng:NextNumber(0.8, 1.2)
+			sign = -sign
+		end
+	end
+	jolt()
+	local nextAt = 0.045
 	SgKit.over(seconds, function(_u: number, t: number): boolean?
 		if t >= nextAt then
-			nextAt = t + 0.035
-			for i = 1, 2 do
-				knees[i] = rng:NextUnitVector() * 0.9
-			end
+			nextAt = t + 0.045
+			jolt()
 		end
 		return nil
 	end)
@@ -137,29 +145,40 @@ pieces.staticShock_bridge = function(ctx: Fx.Ctx)
 		if not h or not to then
 			return nil
 		end
-		return h.Position:Lerp(to, i / 3) + (if i == 1 or i == 2 then knees[i] else Vector3.zero)
+		return h.Position:Lerp(to, i / n) + (knees[i] or Vector3.zero)
 	end
-	for i = 0, 2 do
-		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.STORM_WHITE:Lerp(c.STORM_VIOLET, 0.35), {
+	for i = 0, n - 1 do
+		SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", c.STORM_WHITE, {
 			core = true,
-			width = 0.42,
+			width = if ctx.simple then 0.5 else 0.34,
 			seconds = seconds,
-			hold = 0.75,
-			brightness = 1.35,
+			hold = 0.8,
+			brightness = 1.4,
 			emission = 0.9,
 			follow = function(): (Vector3?, Vector3?)
 				return point(i), point(i + 1)
 			end,
 		})
 	end
+	-- the violet haze round it
+	local a, b = point(0), point(n)
+	if a and b and (b - a).Magnitude > 1 then
+		Fx.spray(ctx, CFrame.lookAt((a + b) / 2, b), "glow", c.STORM_DEEP, 40, {
+			area = V(0.4, 0.7, (b - a).Magnitude),
+			speed = { 0, 0 },
+			life = { 0.11, 0.13 },
+			size = { 1.9, 1.5 },
+			alpha = { 0.3, 0.8 },
+			emission = 0.5,
+			zOffset = -0.5,
+		})
+	end
 	-- the earth: out of the low weapon into the ground behind
 	local tip = SgKit.point(ctx.caster, "tip")
 	if tip and not ctx.simple then
-		local g = SgKit.ground(tip - Fx.look(ctx) * 1.6)
-		zigzag(tip, g, 1, 0, 0.35, 0.1, 0.1, c.STORM_VIOLET)
 		Fx.sparks(
 			ctx,
-			g + UP * 0.2,
+			SgKit.ground(tip - Fx.look(ctx) * 1.6) + UP * 0.2,
 			c.STORM_VIOLET,
 			12,
 			16,
@@ -170,36 +189,70 @@ end
 
 pieces.staticShock_net = function(ctx: Fx.Ctx)
 	local base = feet(ctx)
-	-- strands from the ground over the body and down, drawn tighter with every jump
-	local function net(wide: number, strands: number, seconds: number, color: Color3, width: number)
-		local g = base()
-		if not g then
-			return
-		end
+	-- hoops from the ground over the whole body and down again, every one two strands of the net: thrown wide and drawn
+	-- tight in `pull` seconds
+	local function net(wide: number, tight: number, tall: number, pull: number, seconds: number, heavy: number)
 		local turn = rng:NextNumber(0, math.pi)
-		for i = 1, if ctx.simple then 1 else strands do
-			local a = turn + i / strands * math.pi
-			local out = V(math.cos(a), 0, math.sin(a)) * wide
-			local across = V(-math.sin(a), 0, math.cos(a)) * wide * 0.35
-			local from = g + out + UP * 0.2
-			local top = g + UP * rng:NextNumber(5.4, 6.8) + across
-			zigzag(from, top, 2, 1.7, width, width * 0.8, seconds, color)
-			zigzag(top, g - out * 0.9 + UP * rng:NextNumber(0.2, 1.4), 2, 1.5, width * 0.8, 0.06, seconds, color)
+		local n = if ctx.simple then 2 else 4
+		local now = 0
+		SgKit.over(seconds, function(_u: number, t: number): boolean?
+			now = t
+			return nil
+		end)
+		for i = 1, n do
+			local a = turn + i / n * math.pi
+			local out = V(math.cos(a), 0, math.sin(a))
+			local lean = V(-out.Z, 0, out.X) * rng:NextNumber(-0.9, 0.9)
+			SgKit.beam(
+				Vector3.zero,
+				Vector3.zero,
+				"beamLightning",
+				if i % 2 == 0 then c.STORM_WHITE else c.STORM_VIOLET,
+				{
+					width = heavy,
+					seconds = seconds,
+					hold = 0.75,
+					brightness = 1.4,
+					emission = 0.85,
+					path = {
+						fn = function(u: number): Vector3?
+							local g = base()
+							if not g then
+								return nil
+							end
+							local k = math.clamp(now / pull, 0, 1)
+							local r = wide + (tight - wide) * k * k
+							local h = tall * (1 - 0.18 * k * k)
+							local t = math.rad(-8 + 196 * u)
+							return g + out * math.cos(t) * r + lean * math.sin(t) + UP * (0.5 + math.sin(t) * h)
+						end,
+						u0 = 0.05,
+						u1 = 0.95,
+						grow = 0,
+					},
+				}
+			)
 		end
 	end
-	local function star(radius: number, color: Color3, seconds: number, alpha: number)
+	local function star(radius: number, seconds: number, alpha: number)
 		-- branching discharge standing over the whole body
-		SgKit.standDisc(function(): Vector3?
-			local g = base()
-			return if g then g + UP * 2.8 else nil
-		end, "cracks", radius, color, { seconds = seconds, angle = rng:NextNumber(0, 360), from = 0.6, alpha = alpha })
+		SgKit.standDisc(
+			function(): Vector3?
+				local g = base()
+				return if g then g + UP * 3 else nil
+			end,
+			"cracks",
+			radius,
+			c.STORM_VIOLET,
+			{ seconds = seconds, angle = rng:NextNumber(0, 360), from = 0.6, alpha = alpha }
+		)
 	end
-	net(2.8, 1, 0.11, c.STORM_VIOLET, 0.34)
-	star(5, c.STORM_VIOLET, 0.12, 0.05)
+	net(4.2, 2.6, 9, 0.08, 0.13, 2)
+	star(5, 0.12, 0.1)
 	for i, wait in TWITCHES do
 		SgKit.after(wait, function()
-			net(2.7 - i * 0.3, 1, 0.05, if i == 1 then c.STORM_WHITE else c.STORM_VIOLET, 0.34 - i * 0.03)
-			star(5.2 - i * 0.5, c.STORM_VIOLET, 0.055, 0)
+			net(3 - i * 0.2, 2.4 - i * 0.2, 8 - i * 0.4, 0.04, 0.055, 1.8)
+			star(5.4 - i * 0.4, 0.055, 0)
 			local g = base()
 			if g then
 				Fx.sparks(
@@ -240,6 +293,18 @@ pieces.staticShock_static = function(ctx: Fx.Ctx)
 		local g = base()
 		return if g then CFrame.new(g + UP * 2.8) else nil
 	end
+	-- it scores the ground round the feet
+	local ground = base()
+	if ground then
+		SgKit.disc(ground, "cracks", 3.8, c.STORM_VIOLET, {
+			seconds = math.max(0.9, stun + 0.1),
+			from = 0.5,
+			grow = 0.08,
+			fadeIn = 0.02,
+			alpha = 0,
+			hold = 0.6,
+		})
+	end
 	-- the current crawls over the body until the stun ends
 	Fx.stream(ctx, body, "spark", c.STORM_VIOLET, 46, stun, {
 		area = V(3, 5.4, 3),
@@ -257,7 +322,7 @@ pieces.staticShock_static = function(ctx: Fx.Ctx)
 		alpha = { 0.72, 1 },
 		emission = 0.5,
 	})
-	for wait = 0.4, stun - 0.05, 0.13 do
+	for wait = 0.4, stun - 0.05, 0.18 do
 		SgKit.after(wait + rng:NextNumber(0, 0.04), function()
 			SgKit.standDisc(
 				function(): Vector3?
@@ -265,10 +330,10 @@ pieces.staticShock_static = function(ctx: Fx.Ctx)
 					return if f then f.Position else nil
 				end,
 				"cracks",
-				rng:NextNumber(2.8, 3.8),
+				rng:NextNumber(3.6, 4.6),
 				c.STORM_VIOLET,
 				{
-					seconds = 0.1,
+					seconds = 0.12,
 					angle = rng:NextNumber(0, 360),
 					alpha = 0.05,
 				}
