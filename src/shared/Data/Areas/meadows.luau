@@ -43,6 +43,7 @@ local SITES: { [string]: Site } = {
 	crowOak = { x = 6, z = -16, rot = 100 }, -- the Crows' Field (Data/WorldModels crow_field): the dead oak and its tower
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
+	rabbitHill = { x = -625, z = 190, rot = 0 }, -- the Rabbits' Glade (Data/WorldModels rabbit_glade): the burrow hill
 }
 
 -- Point `d` studs in front of a site (its front direction turned by `turn` degrees).
@@ -154,6 +155,7 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: old_oakwood
 		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 86 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
 		-- prepared: rabbit_glade
+		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 80 },
 	}
 	for _, s in NPC_SPOTS do
 		table.insert(list, { x = s.x, z = s.z, r = 22 })
@@ -269,6 +271,8 @@ local data: Types.MapAreas = {
 		-- off the forest path to the Old Oakwood's gate (Data/WorldModels old_oakwood)
 		{ points = { -28, -363, -62, -420, -100, -475, -133, -502 }, width = 8, material = "Ground" },
 		-- prepared: rabbit_glade
+		-- from the merchant road by the gate to the Rabbits' Glade (Data/WorldModels rabbit_glade)
+		{ points = { -620, 4, -617, 30, -615, 60, -620, 94 }, width = 8, material = "Ground" },
 		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
 		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},

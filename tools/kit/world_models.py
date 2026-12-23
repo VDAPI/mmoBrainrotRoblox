@@ -4566,3 +4566,146 @@ prepared_model('world_old_oakwood_01', {
 })
 
 # prepared: rabbit_glade
+# Szepczące Łąki, the Rabbits' Glade (meadows_rabbitfields, 1-4, the game's first hunting ground): the burrow hill with its
+# path winding twice round it up to the cherry on the crest, the great burrow at its foot open to walk in, the plundered
+# garden with the gaps in its fence, the spring and its brook with stepping stones, the forgotten picnic, three lesser
+# mounds, birches. The origin is the glade's level, the way in at -Y. The lesser mounds are the terrain's (Geo.relief),
+# the hill is the collision's.
+KROLIK_MATS = {'brzoza2': 'Wood', 'chaber': 'SmoothPlastic', 'jaskier': 'SmoothPlastic', 'platek': 'SmoothPlastic',
+               'srodek': 'SmoothPlastic', 'kon_k': 'SmoothPlastic', 'kon_k2': 'SmoothPlastic', 'drewno_j': 'WoodPlanks',
+               'gleb': 'Ground', 'grzadka': 'Ground', 'nora': 'Ground', 'nora2': 'Ground', 'gliniany': 'SmoothPlastic',
+               'kapusta3': 'SmoothPlastic', 'marchew2': 'SmoothPlastic', 'nac2': 'Grass', 'koc_k': 'Fabric',
+               'koc_n': 'Fabric', 'korzen2': 'Wood', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'trawa_j': 'Grass',
+               'plot': 'WoodPlanks', 'plot2': 'WoodPlanks'}
+# polana-krolikow/build.py: the hill's middle, its path (HX, HY, SY, A0, RHO0, PITCH, HW, TURN), the great burrow's rings
+# (depth, half width, height)
+KROLIK_RINGS = [(-1.0, 6.1, 11.2), (2.5, 5.7, 10.4), (6.5, 7.6, 11.6), (12.0, 8.6, 12.2), (17.0, 7.2, 10.2),
+                (20.5, 3.6, 5.6)]
+KROLIK_STONES = [(22.5, -9.0, 2.6), (26.0, -11.0, 1.5), (-19.0, -7.5, 2.2), (-49.0, -9.0, 2.4), (-59.0, -30.5, 2.8),
+                 (62.0, 2.0, 2.2), (44.0, 12.0, 2.7), (47.5, 9.5, 1.5), (-12.0, -61.0, 2.0), (12.5, -60.5, 1.6),
+                 (30.0, 58.0, 2.6), (-37.0, 58.0, 2.2), (62.5, 27.0, 1.9), (-61.0, 28.0, 2.4), (24.0, -58.0, 2.1),
+                 (-20.5, -10.5, 1.2)]
+
+
+def krolik_hill(phi, rho):
+    """The plan point `rho` from the hill's middle, `phi` degrees along the winding path."""
+    a = math.radians(phi - 62.0)
+    k = rho * (1 + 0.028 * math.sin(3 * a + 0.5) + 0.02 * math.sin(5 * a + 2))
+    return -2.0 + k * math.cos(a), 26.0 + k * 0.85 * math.sin(a)
+
+
+def krolik_bank(kind, phi, run):
+    """A point of a bank between the path's turns (build.py bank): kind 0 the meadow up to the path (phi 0..360), 1 the
+    path up to its next turn (0..360), 2 the path up to the crest (360..720); `run` 0 its foot, 1 its head."""
+    u = phi / 360.0
+
+    def rho(p, side):
+        return 39.0 - 13.6 * p / 360.0 + 2.9 * side
+    if kind == 0:
+        lo, hi = (rho(0, 1) - 5.8 * u, 0.0), (rho(phi, 1), 21.0 * u)
+    elif kind == 1:
+        lo, hi = (rho(phi, -1), 21.0 * u), (rho(phi + 360, 1), 21.0 * (u + 1))
+    else:
+        lo, hi = (rho(phi, -1), 21.0 * u), (rho(720, 1) - 5.8 * (u - 1), 42.0)
+    rise = {0.0: 0.0, 0.36: 0.66, 1.0: 1.0}[run]
+    x, y = krolik_hill(phi, lo[0] + (hi[0] - lo[0]) * run)
+    return x, y, lo[1] + (hi[1] - lo[1]) * rise
+
+
+def krolik_collision(objs, spec):
+    """The winding path as ramps, the banks between its turns as two wedges every 15 degrees (their cushions' profile), the
+    crest, the great burrow's walls and vault (the burrow open), the fence with its gaps, the garden's beds, carrots and
+    cabbages, the stepping stones, the boulders, the trunks, the carrots' store."""
+    grass = ray_trees(objs, ['krolik_grunt_p', 'krolik_grunt_t'])
+    path = []
+    for k in range(49):
+        x, y = krolik_hill(15.0 * k, 39.0 - 13.6 * 15.0 * k / 360)
+        path.append((round(x, 2), round(y, 2), round(21.0 * 15.0 * k / 360 - (0.15 if 0 < k < 48 else 0.0), 2)))
+
+    def under(phi):
+        """How far down the hill is solid at `phi`: to the ground, over the great burrow only to its vault."""
+        return 17.0 if 308.0 < phi % 360 < 360.0 and phi > 308.0 else -1.0
+    out = []
+    for k, (a, b) in enumerate(zip(path, path[1:])):
+        out.append(ramp_between(a, b, 3.4, a[2], b[2], under(15.0 * k + 7.5)))
+        out.append(cyl(b[:2], 3.4, (max(under(15.0 * k + 15.0), under(15.0 * k + 7.5)), b[2])))
+    out += [cyl((-2.0, 26.0), 7.6, (39.0, 43.0)), cyl((-1.7, 27.3), 2.3, (42.0, 53.0))]
+    for kind, first in ((0, 0), (1, 0), (2, 360)):
+        for k in range(24):
+            phi = first + 15.0 * k + 7.5
+            if kind == 0 and 318.0 < phi < 352.0:
+                continue  # the great burrow's mouth
+            p = [krolik_bank(kind, phi, run) for run in (0.0, 0.36, 1.0)]
+            for a, b in ((p[0], p[1]), (p[1], p[2])):
+                if b[2] - a[2] < 0.3 or p[2][2] - p[0][2] < 1.0:
+                    continue
+                half = round(math.hypot(a[0] + 2.0, (a[1] - 26.0) / 0.85) * math.tan(math.radians(7.5)) * 1.06 + 0.6, 2)
+                out.append(ramp_between(a, b, half, round(a[2], 2), round(b[2], 2), under(phi) if kind else -1.0))
+    # the great burrow: its middle line runs from its mouth's foot straight at the hill's middle
+    mx, my = krolik_hill(335, 41.9 - 5.8 * 335 / 360)
+    ix, iy = krolik_bank(0, 335, 1.0)[:2]
+    n = math.hypot(ix - mx, iy - my)
+    ix, iy = (ix - mx) / n, (iy - my) / n
+
+    def inside(d, s):
+        return round(mx + ix * d - iy * s, 2), round(my + iy * d + ix * s, 2)
+    for (d0, w0, h0), (d1, w1, h1) in zip(KROLIK_RINGS, KROLIK_RINGS[1:]):
+        for side in (-1, 1):
+            out.append(seg_box(inside(d0, side * (w0 + 0.9)), inside(d1, side * (w1 + 0.9)), 1.0, (-1.0, 12.0)))
+        if d1 < 3.0:
+            continue
+        # the vault: across the burrow, so it ends over its mouth
+        roof, half, mid = max(w0, w1) + 1.8, (d1 - d0) / 2, (d1 + d0) / 2
+        a, b = inside(mid, half - roof), inside(mid, roof - half)
+        out.append(seg_box(a, b, round(half, 2), (round(max(h0, h1), 1), 17.0)))
+    for side in (-1, 1):  # the mouth's cheeks, up to the banks beside it
+        out.append(seg_box(inside(4.0, side * 8.6), inside(4.0, side * 10.4), 1.8, (-1.0, 11.0)))
+    out.append(seg_box(inside(21.4, -4.5), inside(21.4, 4.5), 1.0, (-1.0, 12.0)))
+    out += [box((-20.0, 16.0), (15.0, 37.0), (-1.0, 19.0)), box((-13.0, 12.0), (16.5, 35.5), (19.0, 39.0))]  # its heart
+    for k in range(24):  # the crest out to its rim, which runs in from the path's outer edge to its inner one
+        x, y, _ = krolik_bank(2, 367.5 + 15.0 * k, 1.0)
+        far = math.hypot(x + 2.0, y - 26.0)
+        fx, fy = (x + 2.0) / far, (y - 26.0) / far
+        half = round(far * math.tan(math.radians(7.5)) + 0.5, 2)
+        out.append(seg_box((-2.0 + fx * half, 26.0 + fy * half), (x - fx * half, y - fy * half), half, (38.0, 42.0)))
+    # the lesser mounds' round tops (a terrain voxel cuts them off): discs just under their grass
+    for x, y, r in ((-54.0, 4.0, 11.5), (50.0, 38.0, 14.0), (-49.0, 46.0, 14.0), (-26.0, -54.0, 8.5)):
+        n = round(r)
+        tops = {(i, j): top_at(grass, x + i, y + j) or 0.0 for i in range(-n, n + 1) for j in range(-n, n + 1)}
+        high = max(tops.values())
+        for less in (0.3, 1.2, 2.4, 4.0):
+            level = high - less
+            on = [p for p, z in tops.items() if z >= level]
+            cx, cy = sum(p[0] for p in on) / len(on), sum(p[1] for p in on) / len(on)
+            rim = min(math.hypot(p[0] - cx, p[1] - cy) for p, z in tops.items() if z < level) - 0.4
+            if rim > 1.0:
+                out.append(cyl((round(x + cx, 1), round(y + cy, 1)), round(rim, 1),
+                               (round(level - 2.0, 1), round(level, 1))))
+    out += rail_boxes(objs, ['krolik_plotek'])
+    out += solid_boxes(objs, {'names': ['krolik_warzywnik'], 'step': 1.5, 'tol': 0.5, 'zmin': 0.5})
+    out += solid_boxes(objs, {'names': ['krolik_kapusty', 'krolik_marchewki'], 'step': 1.5, 'tol': 2.0, 'zmin': 1.6,
+                              'fuse': 1.0, 'top': 6.0, 'keep_out': lambda x, y, lo, hi: lo > 2.0})
+    out += solid_boxes(objs, {'names': ['krolik_spizarnia'], 'step': 1.5, 'tol': 1.5, 'zmin': 1.3,
+                              'keep_out': lambda x, y, lo, hi: lo > 2.0})
+    out += [cyl((x, y), r, (-1.9, 0.35)) for x, y, r in ((-26.6, -21.2, 1.5), (-29.6, -20.6, 1.6), (-32.8, -21.2, 1.6),
+                                                       (-36.0, -20.8, 1.5))]
+    for x, y, r in KROLIK_STONES:
+        z = top_at(grass, x, y) or 0.0
+        out.append(cyl((x, y), round(r * 0.95, 1), (round(z - 1.0, 1), round(z + r * 1.15, 1))))
+    for x, y, h in ((-61.0, -9.0, 9.0), (-57.0, 10.0, 10.0), (-49.0, 53.0, 9.0), (-57.5, 45.0, 8.0), (55.0, 44.0, 10.0),
+                    (49.5, 48.0, 8.0), (-41.0, -57.5, 8.0)):
+        z = top_at(grass, x, y) or 0.0
+        out.append(cyl((x, y), 0.9, (round(z - 1.0, 1), round(z + h, 1))))
+    return out
+
+
+prepared_model('world_rabbit_glade_01', {
+    'art': 'polana-krolikow/v01.glb', 'source': 'swiat.polana-krolikow v01', 'prefix': 'krolik',
+    'drop': ['world_rabbit_glade_01__ref'],
+    'mats': dict(R13_MATS, **KROLIK_MATS),
+    'relief': {'names': ['krolik_grunt_p', 'krolik_grunt_t'], 'least': -3.0},
+    'transparent': {'krolik_woda': 0.3, 'krolik_piana': 0.2},
+    'shadowless': ['krolik_woda', 'krolik_piana', 'krolik_ogien', 'krolik_platki'],
+    'lights': [light((5.5, 1.5, 1.6), 18, 1.4, '#FFAD5C')],
+    'collide_fn': krolik_collision,
+})

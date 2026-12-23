@@ -66,7 +66,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_rabbitfields",
-		objectives = { { type = "kill", n = 4, monster = "rabbit", area = "meadows_rabbitfields" } },
+		objectives = { { type = "kill", n = 5, monster = "rabbit", area = "meadows_rabbitfields" } },
 		reward = { exp = 0, gold = 24, marks = 2 },
 	},
 	{
@@ -75,7 +75,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_rabbitfields",
-		objectives = { { type = "kill", n = 8, monster = "wolf", area = "meadows_rabbitfields" } },
+		objectives = { { type = "kill", n = 6, monster = "wolf", area = "meadows_rabbitfields" } },
 		reward = { exp = 0, gold = 28, marks = 2 },
 	},
 	{

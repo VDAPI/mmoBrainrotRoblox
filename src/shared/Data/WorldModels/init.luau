@@ -185,6 +185,7 @@ local GEO: { [string]: Geo } = {
 	-- prepared: old_oakwood
 	world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any,
 	-- prepared: rabbit_glade
+	world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any,
 }
 
 -- R05: the outposts' arrangement in the gate's frame (Blender x across the road, the plaza at -y): the wagon on the
@@ -1414,6 +1415,30 @@ table.insert(PLACEMENTS, {
 })
 
 -- prepared: rabbit_glade
+-- The Rabbits' Glade south of the merchant road (site rabbitHill), its gate north towards the road and the ground's
+-- arrival (-672, 0). Stands for the generator's warrens in its outline and the shepherd's basket.
+table.insert(PLACEMENTS, {
+	id = "rabbit_glade",
+	model = "world_rabbit_glade_01",
+	prepared = true,
+	map = "meadows",
+	role = "camp",
+	at = { x = -625, z = 190 },
+	rot = 0,
+	ground = { samples = { { 0, -27 }, { -45, -45 }, { 45, -55 }, { -30, 60 }, { 40, 60 } }, sink = 0 },
+	pads = { { x = 0, y = 0, rIn = 72, rOut = 88, h = 0, material = "Grass" } },
+	clear = 76,
+	persistent = false,
+	replacesBuilds = { "Warren_3", "Warren_5", "PastureBasket" },
+	sites = { "rabbitHill" },
+	camp = {
+		area = "meadows_rabbitfields",
+		kind = "rabbit",
+		plaza = { { 0, -27, 15 } },
+		gate = { 0, -44 },
+		door = { 0, -66 },
+	},
+})
 
 return table.freeze({
 	placements = PLACEMENTS,

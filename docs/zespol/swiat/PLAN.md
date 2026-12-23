@@ -534,3 +534,9 @@ lesie (kontrakty bez zmian). Sągi drwala z zadania leżą poza modelem. Do spra
 modelu jest nieruchomy.
 
 <!-- prepared: rabbit_glade -->
+**Polana Królików** (`world_rabbit_glade_01`, (−625, 190), rot 0, na południe od Kupieckiego Traktu). Nowe miejsce
+`rabbitHill`, dróżka od traktu do bramy. Zastępuje `Warren_3`, `Warren_5` i `PastureBasket`. Ścieżką wchodzi się na szczyt
+Kopca, do wielkiej nory da się wejść. Pierwsza godzina bez zmian: przybycie (−672, 0), odrodzenie (−700, 30) i truchło
+`frost_carcass` stoją jak dotąd. Grupa królików mieszka na polanie; liczba grup i potworów łowiska ta sama, królików jest
+teraz mniej więcej tyle, ile wilków, dawniej było ich mniej (dwa kontrakty przeliczone: króliki 4 → 5, wilki 8 → 6). Do sprawdzenia w grze: stoki kopca
+(kolizja to kliny co 15 stopni), źródło w modelu jest nieruchome.

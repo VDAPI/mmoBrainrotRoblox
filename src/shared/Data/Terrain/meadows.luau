@@ -70,6 +70,7 @@ local flats: { Flat } = {
 	-- prepared: old_oakwood
 	site("wallow", 66, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
 	-- prepared: rabbit_glade
+	site("rabbitHill", 66, 24), -- the Rabbits' Glade (Data/WorldModels rabbit_glade)
 }
 for _, s in assert(Areas.npcSpots, "meadows npc spots") do
 	-- R13: a spot on a big site's flat keeps that flat's level (the farmer in the meadow farm model's yard: its own
