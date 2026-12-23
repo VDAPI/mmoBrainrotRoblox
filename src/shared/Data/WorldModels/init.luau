@@ -1333,6 +1333,31 @@ table.insert(PLACEMENTS, {
 -- (end zgnily-gaj)
 
 -- prepared: gniazda-skorpionow
+-- Gniazda Skorpionów (Ashen, the Scorpion Dunes' western valley): the bowl's middle at the sand, the way in to the
+-- north (its road branch from the dunes' road). The generator's broken columns there (Dunes_column_1) give way to its
+-- avoid circle.
+GEO.world_scorpion_nests_01 = require("@self/Models/world_scorpion_nests_01") :: any
+table.insert(PLACEMENTS, {
+	id = "scorpion_nests",
+	model = "world_scorpion_nests_01",
+	map = "ashen",
+	role = "camp",
+	at = { x = 404, z = 492 },
+	rot = 0,
+	-- on its flat (Data/Terrain/ashen, the open world only)
+	ground = { samples = { { 0, -20 }, { -12, -20 }, { 12, -20 }, { 0, -46 }, { 0, 8 } }, sink = 0 },
+	pads = {},
+	clear = 86,
+	persistent = false,
+	sites = { "dunesNests" },
+	camp = {
+		area = "ashen_dunes",
+		kind = "desertScorpion",
+		plaza = { { 0, -20, 15 } },
+		gate = { 0, -46 },
+		door = { 0, -70 },
+	},
+})
 -- (end gniazda-skorpionow)
 
 -- prepared: leze-bazyliszka

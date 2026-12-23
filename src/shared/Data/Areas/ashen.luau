@@ -79,6 +79,8 @@ local SITES: { [string]: Site } = {
 	courtyardWest = { x = 450, z = 178, rot = 90 },
 	courtyardEast = { x = 724, z = 214, rot = 0 }, -- sunken courtyard with altars
 	rockTombs = { x = 520, z = 286, rot = 0 }, -- tombs carved in the scarp under the dunes
+	-- 2026-12-23 (prepared): Gniazda Skorpionów (Data/WorldModels scorpion_nests), the way in to the north
+	dunesNests = { x = 404, z = 492, rot = 0 },
 	forgeGate = { x = 752, z = 0, rot = 90 }, -- the dwarven gate of Deepforge in the Forge Mountain
 	-- Cave mouths
 	mineMouth = { x = -560, z = -745, rot = 180 }, -- the Abandoned Mine's adit in the ridge
@@ -257,6 +259,8 @@ local data: Types.MapAreas = {
 		{ points = { -520, 0, -526, 200, -520, 380, -548, 480 }, width = 8, material = "Ground" },
 		{ points = { 600, 0, 606, 132 }, width = 12, material = "Pavement" },
 		-- prepared: scorpion_nests
+		-- 2026-12-23 (prepared): from the dunes' road's end to the scorpions' nests (Data/WorldModels scorpion_nests)
+		{ points = { 420, 360, 414, 385, 404, 422 }, width = 10, material = "Sand" },
 		-- prepared: basilisk_lair
 		-- prepared: salamander_springs
 	},
@@ -305,6 +309,7 @@ local data: Types.MapAreas = {
 		at("ruinsGate", 22),
 		at("ruinsSquare", 88), -- R12: the burnt ruins' walls and corner towers (Data/WorldModels burnt_ruins)
 		at("chimneyRow", 30),
+		at("dunesNests", 86), -- 2026-12-23 (prepared): the scorpions' nests
 		at("burntTemple", 34),
 		at("belltower", 16),
 		at("scorpionNests", 14),

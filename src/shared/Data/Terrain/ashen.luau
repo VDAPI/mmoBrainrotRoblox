@@ -80,6 +80,8 @@ local flats: { Types.Flat } = {
 	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
 	{ x = 0, z = 600, r = 84, blend = 20, layout = "open" },
 	-- prepared: scorpion_nests
+	-- 2026-12-23 (prepared): the scorpions' nests' model in the dunes' valley (Data/WorldModels scorpion_nests)
+	{ x = 404, z = 492, r = 78, blend = 16, y = 10, layout = "open" },
 	-- prepared: basilisk_lair
 	-- prepared: salamander_springs
 }

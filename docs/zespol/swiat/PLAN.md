@@ -366,6 +366,11 @@ i opis wgrywania leżą w `art/zespol/swiat/<nazwa>/import/`, nie w `do_importu/
 <!-- (end zgnily-gaj) -->
 
 <!-- prepared: gniazda-skorpionow -->
+- **Gniazda Skorpionów** (`world_scorpion_nests_01`, Spalone Pustkowia, Wydmy Skorpionów): (404, 492), obrót 0, poziom 10
+  w zachodniej dolinie wydm, wyrównanej tylko w otwartym świecie. Złamane kolumny (`Dunes_column_1`) ustępują przed kręgiem
+  modelu; małe nory przy Spalonych Ruinach i na wydmach zostają. Droga od końca drogi na wydmy (420, 360) do wejścia.
+  Pancerz jest pusty: przechodzi się między kleszczami i wchodzi pod grzbiet do lęgu. Liczba potworów bez zmian (8 stad),
+  ale trzy patrole wylosowały mumie zamiast skorpionów, więc kontrakt na mumie rośnie z 15 do 31.
 <!-- (end gniazda-skorpionow) -->
 
 <!-- prepared: leze-bazyliszka -->

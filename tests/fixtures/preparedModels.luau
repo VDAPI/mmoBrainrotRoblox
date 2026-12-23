@@ -22,6 +22,7 @@ PREPARED.rotting_grove = { replaces = false, flat = 62 } -- no generated camp st
 -- (end zgnily-gaj)
 
 -- prepared: gniazda-skorpionow
+PREPARED.scorpion_nests = { home = 2, replaces = false } -- the dunes' five packs over four homes
 -- (end gniazda-skorpionow)
 
 -- prepared: leze-bazyliszka

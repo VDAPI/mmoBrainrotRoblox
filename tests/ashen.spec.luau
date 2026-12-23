@@ -951,7 +951,8 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			end
 			-- the S46 data (tests above pin the areas and their 56 groups): the avoid circles stay 52
 			-- (R10: one more, round the Wyvern Crags' world model; R11: and the lava forge's)
-			expect(#DATA.avoid).toBe(52 + 1 + 1)
+			-- (2026-12-23, prepared: the scorpions' nests')
+			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1)
 			expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 			-- NPC places are named apart from every site of every map (/tparea looks at npcSpots first)
 			for name in spots do
@@ -1136,7 +1137,8 @@ describe("Ashen Wastes: side quest places (S107)", function()
 				end
 			end
 		end
-		expect(#DATA.avoid).toBe(52 + 1 + 1) -- R10: the Wyvern Crags' circle, R11: the lava forge's
+		-- R10: the Wyvern Crags' circle, R11: the lava forge's, 2026-12-23 (prepared): the scorpions' nests'
+		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1)
 		expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
 	end)
 
@@ -1174,7 +1176,8 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			-- its clearing (444,-572)
 			-- R11: the lava forge's model: the tree tile in its clearing (Trees_-1_2, -64,320) and a road brazier fewer
 			-- on the road to the ruins rerouted through it
-			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2)
+			-- 2026-12-23 (prepared): the scorpions' nests' model: a group of broken columns in its circle (Dunes_column_1)
+			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2 - 1)
 			expect(props).toBe(9)
 			for _, id in S107_ANCHORS do
 				local a = assert(Areas.anchorById(id), id)
