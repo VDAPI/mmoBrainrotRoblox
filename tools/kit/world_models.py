@@ -4002,7 +4002,8 @@ for _name, _spec in R13.items():
 # itself, storey by storey: a cave stays open under its roof, a ledge stays thin over the way under it.
 def mesh_spans(objs, names, step):
     """{(i, j): [(z0, z1), ...]}: the solid heights of the named objects over each cell of `step` studs (a ray down the
-    cell's middle; inside from a face that looks up to the face that looks down under it)."""
+    cell's middle through every connected piece on its own: inside from a face that looks up to the face that looks
+    down under it)."""
     from mathutils.bvhtree import BVHTree
     cells = {}
     down = Vector((0, 0, -1))
@@ -4012,24 +4013,47 @@ def mesh_spans(objs, names, step):
         bm = bmesh.new()
         bm.from_mesh(ob.data)
         bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
-        xs, ys = [v.co.x for v in bm.verts], [v.co.y for v in bm.verts]
-        tree = BVHTree.FromBMesh(bm)
-        for i in range(math.floor(min(xs) / step), math.ceil(max(xs) / step)):
-            for j in range(math.floor(min(ys) / step), math.ceil(max(ys) / step)):
-                p = Vector(((i + 0.5) * step + 0.0137, (j + 0.5) * step + 0.0071, 200.0))
-                depth, top = 0, None
-                while True:
-                    hit, normal, _, _ = tree.ray_cast(p, down)
-                    if hit is None:
-                        break
-                    if normal.z > 0:
-                        depth += 1
-                        top = hit.z if depth == 1 else top
-                    elif depth > 0:
-                        depth -= 1
-                        if depth == 0:
-                            cells.setdefault((i, j), []).append((hit.z, top))
-                    p = hit + down * 1e-3
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
+        bm.verts.index_update()
+        seen = set()
+        for start in bm.verts:
+            if start.index in seen:
+                continue
+            seen.add(start.index)
+            stack, verts, faces = [start], [], set()
+            while stack:
+                v = stack.pop()
+                verts.append(v)
+                faces.update(v.link_faces)
+                for e in v.link_edges:
+                    w = e.other_vert(v)
+                    if w.index not in seen:
+                        seen.add(w.index)
+                        stack.append(w)
+            if not faces:
+                continue
+            at = {v.index: k for k, v in enumerate(verts)}
+            tree = BVHTree.FromPolygons([v.co for v in verts], [[at[v.index] for v in f.verts] for f in faces])
+            xs, ys = [v.co.x for v in verts], [v.co.y for v in verts]
+            for i in range(math.floor(min(xs) / step), math.ceil(max(xs) / step)):
+                for j in range(math.floor(min(ys) / step), math.ceil(max(ys) / step)):
+                    p = Vector(((i + 0.5) * step + 0.0137, (j + 0.5) * step + 0.0071, 200.0))
+                    depth, top, last = 0, None, None
+                    while True:
+                        hit, normal, _, _ = tree.ray_cast(p, down)
+                        if hit is None:
+                            break
+                        last = hit.z
+                        if normal.z > 0:
+                            depth += 1
+                            top = hit.z if depth == 1 else top
+                        elif depth > 0:
+                            depth -= 1
+                            if depth == 0:
+                                cells.setdefault((i, j), []).append((hit.z, top))
+                        p = hit + down * 1e-3
+                    if depth > 0:  # two faces in one place: down to the last of them
+                        cells.setdefault((i, j), []).append((last, top))
         bm.free()
     return cells
 
@@ -4055,7 +4079,7 @@ def solid_boxes(objs, opts):
     stands in the walker's way: the rock ends 0.3 under it and starts again over a head. `clip` (x, y) -> False leaves
     a cell out."""
     step, tol, head = opts['step'], opts.get('tol', 1.2), opts.get('head', 5.0)
-    items = {}
+    items, walked = {}, set()
     for (i, j), spans in mesh_spans(objs, opts['names'], step).items():
         x, y = (i + 0.5) * step, (j + 0.5) * step
         if opts.get('clip') and not opts['clip'](x, y):
@@ -4069,6 +4093,7 @@ def solid_boxes(objs, opts):
                 out.append([z0, z1])
         level = opts['level'](x, y) if opts.get('level') else None
         if level is not None:
+            walked.add((i, j))
             cut_ = []
             for z0, z1 in out:
                 if z0 < level - 0.3:
@@ -4117,8 +4142,10 @@ def solid_boxes(objs, opts):
             if grow[1]:
                 grow[1] = take([(i + k, j + d) for k in range(w)])
                 d += grow[1]
+        # under a way the lowest of the taken tops: no edge stands up through it
+        under = any((i + k, j + m) in walked for k in range(w) for m in range(d))
         boxes.append(box((round(i * step, 2), round((i + w) * step, 2)), (round(j * step, 2), round((j + d) * step, 2)),
-                         (round(lo[1] if lo[1] else 0.0, 1), round((hi[0] + hi[1]) / 2, 1))))
+                         (round(lo[1] if lo[1] else 0.0, 1), round(hi[0] if under else (hi[0] + hi[1]) / 2, 1))))
     return boxes
 
 

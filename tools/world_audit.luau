@@ -628,6 +628,37 @@ local function audit(list: { any })
 			end
 		end
 	end
+	-- 2026-12-23: a drop beside a wall: no body stands within its radius of the wall under a ledge, so the floor below is
+	-- a cell further out: whoever steps off the ledge slides past the wall onto it
+	local slides: { [number]: { number } }, slidesBack: { [number]: { number } } = {}, {}
+	for node = 1, n do
+		local cell, y = nodeCell[node], nodeY[node]
+		local i, k = cell // nz, cell % nz
+		for side = 1, 4 do
+			local di = if side == 1 then 1 elseif side == 2 then -1 else 0
+			local dk = if side == 3 then 1 elseif side == 4 then -1 else 0
+			local a, b = i + 2 * di, k + 2 * dk
+			if a < 0 or b < 0 or a >= nx or b >= nz then
+				continue
+			end
+			local x, z = x1 + i + 0.5, z1 + k + 0.5
+			if blocked(x + di, z + dk, y, 0.3) or blocked(x + 2 * di, z + 2 * dk, y, RADIUS) then
+				continue
+			end
+			local under: number? = nil
+			for _, other in cells[a * nz + b + 1] do
+				if nodeY[other] < y and (not under or nodeY[other] > nodeY[under]) then
+					under = other
+				end
+			end
+			if under then
+				local down, up = slides[node] or {}, slidesBack[under] or {}
+				slides[node], slidesBack[under] = down, up
+				table.insert(down, under)
+				table.insert(up, node)
+			end
+		end
+	end
 	local function flood(start: { number }, up: number, back: boolean, fall: number): { boolean }
 		local seen: { boolean } = table.create(n, false)
 		local queue: { number } = {}
@@ -658,6 +689,13 @@ local function audit(list: { any })
 						seen[other] = true
 						table.insert(queue, other)
 					end
+				end
+			end
+			local slide = if fall == math.huge then (if back then slidesBack else slides)[node] else nil
+			for _, other in slide or {} do
+				if not seen[other] then
+					seen[other] = true
+					table.insert(queue, other)
 				end
 			end
 			if ladder[node] then

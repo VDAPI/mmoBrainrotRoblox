@@ -338,6 +338,10 @@ rogiem i pod półką trawy na zachodzie (koło `avoid` wraku 91 zamiast 100 plu
 23 małe `pads` dopasowane do siatki gruntu (brodzenie z ok. 3000 kratek do 29, najgłębiej 1,4). Pilnuje tego
 `tests/worldmodels.spec`. Do sprawdzenia w grze: wchodzenie po drabinach i zejście na pokład.
 
+**Modele przygotowane, czekają na ocenę właściciela (gałąź `przygotowane/szczyty`, 2026-12-23; w grze ich nie ma):**
+każdy ma swój commit, plik GLB i opis importu leżą w `art/zespol/swiat/<nazwa>/import/`. Kolizja skał czytana z siatki
+piętrami (`solid_boxes` w `tools/kit/world_models.py`), chodzenie sprawdza `tests/world_*.spec` (`tests/ModelWalk`).
+
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 
 Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z

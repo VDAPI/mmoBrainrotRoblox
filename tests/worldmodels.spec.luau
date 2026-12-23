@@ -38,6 +38,15 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local active = WorldModels.active(true)
 
+-- 2026-12-23: the prepared models (placement ids; not rated by the owner yet, on a branch), over the counts below;
+-- those that stand over no generated camp are named `free` in the R08 block
+local PREPARED: { string } = {
+	-- prepared: jaskinie-yeti
+	-- prepared: dolina-wilkow
+	-- prepared: twierdza-olbrzymow
+	-- prepared: krysztaly-jeziora
+}
+
 local function wayOf(id: string): WorldWays.Way
 	for _, way in WorldWays do
 		if way.id == id then
@@ -162,8 +171,8 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		expect(#WorldModelsData.placements).toBe(47)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2)
+		expect(#WorldModelsData.placements).toBe(47 + #PREPARED)
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + #PREPARED)
 		expect(#WorldModels.active(false)).toBe(0)
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
@@ -773,7 +782,7 @@ describe("World models: R08 monster camps", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
 		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins,
 		-- R13: the old quarry, the cave cliff
-		expect(#camps).toBe(17)
+		expect(#camps).toBe(17 + #PREPARED)
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -802,6 +811,15 @@ describe("World models: R08 monster camps", function()
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts)
 			if not p.ground.y then
 				local lo, hi = math.huge, -math.huge
+				-- prepared: the yeti's cliff and the wolves' glacier cut their shelf into the slope with their pads: the
+				-- ground as the pads leave it, their rock behind the shelf stands in the slope
+				local cut = table.find(PREPARED, p.id) ~= nil
+				local LIFT = TerrainLayers.LIFT
+				local base = math.huge
+				for _, s in p.ground.samples or {} do
+					local at = world(entry, s[1], s[2])
+					base = math.min(base, assert(MapTerrain.height(p.map, at[1] - ox, at[2] - oz)))
+				end
 				for _, pts in obstacles(entry) do
 					for _, pt in pts do
 						-- R13: the cave cliff's rock stands in the edge's cliff behind its face (the arc y = -0.0055 x^2,
@@ -818,6 +836,18 @@ describe("World models: R08 monster camps", function()
 							continue
 						end
 						local h = assert(MapTerrain.height(p.map, pt[1] - ox, pt[2] - oz))
+						if cut then
+							local bx, by = WorldModels.toLocal(entry.place, pt[1], pt[2])
+							for _, pad in p.pads do
+								local r = math.sqrt((bx - pad.x) ^ 2 + (by - pad.y) ^ 2)
+								if r <= pad.rOut then
+									h = WorldModels.padFill(pad, r, base - (p.ground.sink or 0), h - LIFT) + LIFT
+								end
+							end
+							if by > 0 and h > base then
+								continue
+							end
+						end
 						lo, hi = math.min(lo, h), math.max(hi, h)
 					end
 				end
