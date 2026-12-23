@@ -11901,7 +11901,7 @@ return {
 	["ach.feat_vg_zero.name"] = "Frostbreaker",
 	["ach.feat_vg_zero.desc"] = "Defeat Vaelgrath breaking every Absolute Zero.",
 	["ach.feat_vg_swift.name"] = "Dragon's Bane",
-	["ach.feat_vg_swift.desc"] = "Defeat Vaelgrath in under 3.5 minutes.",
+	["ach.feat_vg_swift.desc"] = "Defeat Vaelgrath in under 4.5 minutes.",
 	["ach.grimrok_fast.name"] = "Warchief in Four",
 	["ach.grimrok_fast.desc"] = "Defeat Grimrok within 4 minutes.",
 	["ach.grimrok_flawless.name"] = "Nobody Fell",

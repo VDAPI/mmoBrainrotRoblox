@@ -11899,7 +11899,7 @@ return {
 	["ach.feat_vg_zero.name"] = "Łamacz Mrozu",
 	["ach.feat_vg_zero.desc"] = "Pokonaj Vaelgratha, przerywając każde Zero Absolutne.",
 	["ach.feat_vg_swift.name"] = "Zguba Smoka",
-	["ach.feat_vg_swift.desc"] = "Pokonaj Vaelgratha w mniej niż 3,5 minuty.",
+	["ach.feat_vg_swift.desc"] = "Pokonaj Vaelgratha w mniej niż 4,5 minuty.",
 	["ach.grimrok_fast.name"] = "Wódz w cztery minuty",
 	["ach.grimrok_fast.desc"] = "Pokonaj Grimroka w 4 minuty.",
 	["ach.grimrok_flawless.name"] = "Nikt nie padł",
