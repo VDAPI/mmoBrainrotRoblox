@@ -8693,3 +8693,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
 - 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
   wychodzić z komina nowego modelu.
+
+## 2026-12-23 miasto: chaty siół pod murami to domy z miasta
+- Sześć chat `ringHamlet*_Cottage` to jeden slot `house:cottage:<piętra>` (ocenione `city_cottage_lt_01`, zapas jak w mieście) zamiast 519 klocków.
+  Działka 8 × 8–9 → ok. 9,4–10,2 × 12,6–13,2, żeby dom stał w swojej skali; najbliższy sąsiad 16 studów, łan 2, miedza 7. Zagrody przy fosie i
+  krainy bez zmian. Jedna chata (`ringHamletE_Cottage2`) stoi na skarpie: przed progiem 1,2 studa kamiennej podmurówki.

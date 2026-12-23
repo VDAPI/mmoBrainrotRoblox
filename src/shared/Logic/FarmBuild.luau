@@ -263,7 +263,8 @@ local function toWorld(x: number, z: number, rot: number, lx: number, lz: number
 	return x + c * lx + sn * lz, z - sn * lx + c * lz
 end
 
--- A thatched cottage of the city generator, front (-Z) facing `rot`.
+-- A thatched cottage of the city generator, front (-Z) facing `rot`. `slot` (2026-12-23): one kit slot, the whole Blender
+-- house of the city's lots (Data/Kit "house:cottage:<floors>").
 local function cottage(
 	name: string,
 	x: number,
@@ -275,7 +276,8 @@ local function cottage(
 	style: string,
 	seed: number,
 	ground: Ground,
-	tag: string
+	tag: string,
+	slot: boolean?
 ): Build
 	local bp, at = Houses.build(
 		{
@@ -290,7 +292,8 @@ local function cottage(
 			floors = floors,
 			seed = seed,
 		} :: any,
-		ground
+		ground,
+		slot
 	)
 	return { name = name, bp = bp, at = at, tag = tag }
 end
@@ -351,6 +354,10 @@ local function hamlet(site: Farmland.Site, ground: Ground, o: Options, out: { Bu
 		end
 		local w = 10 + (i % 3) * 1.2
 		local d = 8 + (i % 2)
+		if not lean then
+			-- the plan of the city's Blender cottage (8 x 12, its gable to the green), at its own size
+			w, d = 9.4 + (i % 3) * 0.4, 12.6 + (i % 2) * 0.6
+		end
 		local rot = a + 180 -- facing the green
 		local b = cottage(
 			`{site.id}_Cottage{i}`,
@@ -363,7 +370,8 @@ local function hamlet(site: Farmland.Site, ground: Ground, o: Options, out: { Bu
 			"cottage",
 			site.seed + i * 13,
 			ground,
-			o.tags.home
+			o.tags.home,
+			not lean
 		)
 		local y0 = b.at.y
 		local function gy(lx: number, lz: number): number
