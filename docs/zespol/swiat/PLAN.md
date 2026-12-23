@@ -619,6 +619,7 @@ trzeba od nowa wygenerować dane zależne od miejsc (kontrakty, przybycia, zrzut
 ścięty do poziomu 14. Zastępuje norę `WolfDen_3`, ścieżka watahy `WolfTrail_3` prowadzi teraz od bramy legowiska.
 Samotne drzewo do wycia stoi tylko w modelu. Jedna z trzech watah łowiska mieszka na placu legowiska, liczba grup i
 wilków bez zmian. Na Skałę Wycia wchodzi się rampą. To nie to samo co Wilcza Jama w Mrocznym Borze (klif z jaskinią).
+2026-12-23: powiększone 1,5 raza (`scale`): wataha w bramie, Elita (Wilk) pod Skałą Wycia. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end wilcze-legowisko) -->
 
 <!-- prepared: matecznik-niedzwiedzi -->
@@ -628,6 +629,7 @@ i `UpperFalls`; z plikiem modelu gra zasypuje górny strumień za klifami, bez p
 Punkt odrodzenia przeniesiony z (680, 322) na (590, 284), przed wejście do jaru. Strumień przy jarze jest do przejścia w
 bród. Grupa niedźwiedzi mieszka na dnie misy. Do sprawdzenia w grze: woda wodospadu w modelu jest nieruchoma; styk prawego
 ramienia z rampą od obozu myśliwego; skały czoła przejścia do jaskini przy łuku modelu.
+2026-12-23: bez powiększania (stoi w nim wejście do Jaskini Mchów); Elita (Niedźwiedź Brunatny) przy potoku, z boku drogi do jaskini. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end matecznik-niedzwiedzi) -->
 
 <!-- prepared: ropuszy-mokradel -->
@@ -636,6 +638,7 @@ poziomie jeziora (do przejścia w bród), od punktu przybycia prowadzi sucha gro
 wóz bez zmian (najbliżej 89 studów od jeziora). Ropuchy łowiska mają dom na wyspie. Wskazówka Wita w `side_venom` prowadzi
 teraz przed mokradeł (`meadows.toadHall`), bo tam stoją ropuchy; Król Ropuch z `side_toads` nadal wychodzi graczowi
 naprzeciw w dowolnym miejscu łowiska.
+2026-12-23: powiększone 1,15 raza (`scale`): na suchej łące obok wejścia stoi kryjówka Elity II „Obóz Wnykarzy” (przedtem (−608, 368)). Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end ropuszy-mokradel) -->
 
 <!-- prepared: debowy-las -->
@@ -644,6 +647,7 @@ naprzeciw w dowolnym miejscu łowiska.
 się obejść górą, po hubach wskakuje się pod dziuplę sowy. Wataha dzików łowiska mieszka na polanie zamiast krążyć po
 lesie (kontrakty bez zmian). Sągi drwala z zadania leżą poza modelem. Do sprawdzenia w grze: skoki po hubach, wodospad
 modelu jest nieruchomy.
+2026-12-23: powiększony 1,25 raza (`scale`): stado dzików w bramie, na polanie przed wielkim pniem kryjówka Elity II „Kłusownicza Zagroda” (przedtem (−18, −478)). Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end debowy-las) -->
 
 <!-- prepared: polana-krolikow -->
@@ -653,4 +657,5 @@ Kopca, do wielkiej nory da się wejść. Pierwsza godzina bez zmian: przybycie (
 `frost_carcass` stoją jak dotąd. Grupa królików mieszka na polanie; liczba grup i potworów łowiska ta sama, królików jest
 teraz mniej więcej tyle, ile wilków, dawniej było ich mniej (dwa kontrakty przeliczone: króliki 4 → 5, wilki 8 → 6). Do sprawdzenia w grze: stoki kopca
 (kolizja to kliny co 15 stopni), źródło w modelu jest nieruchome.
+2026-12-23: powiększona 1,2 raza (`scale`): Elita (Wilk, bo króliki nie mają Elit) między ogrodem a wzgórzem. Opis: `WIEKSZE-MIEJSCA.md`.
 <!-- (end polana-krolikow) -->

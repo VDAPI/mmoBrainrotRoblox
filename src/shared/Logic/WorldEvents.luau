@@ -166,7 +166,7 @@ end
 -- Elite II hideout: in a monster camp's model the camp's own group stands beside it, an event keeps away.
 local pointsByArea: { [string]: { Point } }? = nil
 
-local function nearHideout(circles: { Areas.Circle }, at: { x: number, z: number }): boolean
+local function nearHideout(circles: { { x: number, z: number, r: number } }, at: { x: number, z: number }): boolean
 	for _, c in circles do
 		if (at.x - c.x) ^ 2 + (at.z - c.z) ^ 2 < c.r * c.r then
 			return true
