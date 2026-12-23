@@ -65,7 +65,7 @@
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
   (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
-- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (27 strojów), do importu 6 plików `dyes_*.fbx`
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (30 strojów), do importu 7 plików `dyes_*.fbx`; `dyes_7` po strojach R12
   (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
   Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
@@ -130,13 +130,13 @@
   w grze bez łba wilka.
 
 - **3 kolejne stare stroje na ciele B (postac R12, 2026-12-23):** Wilcza Skóra (500), Czarnoksiężnik i Gwiezdny Mag (600) w kodzie;
-  paczka `garderoba/do_importu/R12-stroje` czeka na wgranie, ikony są w podmienionym `ui_shop_09.png` (6 pól). Do tego czasu stary wygląd.
+  paczka `garderoba/do_importu/R12-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id, do wgrania z następnymi strojami; do tego czasu stare obrazy).
   Nieobejrzane w Studio: ogon wilka w biegu (buja tylko przód-tył) a futro buta, pióra Czarnoksiężnika przy krawędzi klatki, długie włosy
-  a ciernie, włosy pod rondem Gwiezdnego Maga. Maski do barwników zapisane przy renderach rundy, barwniki tych strojów jeszcze nie działają.
+  a ciernie, włosy pod rondem Gwiezdnego Maga.
 - **3 stare stroje przerobione na ciało B (postac R11, 2026-12-23):** Pan Chorągwi, Pogromca, Straż Świtu (po 600) w kodzie; paczka
-  `garderoba/do_importu/R11-stroje` i arkusz ikon `ui_shop_09.png` czekają na wgranie, do tego czasu stary wygląd i stare obrazy.
+  `garderoba/do_importu/R11-stroje` czeka na wgranie (arkusz ikon `ui_shop_09.png` już jest), do tego czasu stary wygląd.
   Nieobejrzane w Studio: ruch chorągwi i jej wysokość a tabliczka z imieniem, włosy pod rondem Pogromcy, rogi jego kołnierza przy
-  obrocie głowy, skrzydła a szerokie fryzury. Maski do barwników zapisane przy renderach rundy, barwniki tych strojów jeszcze nie działają.
+  obrocie głowy, skrzydła a szerokie fryzury.
 - **4 podstawowe stroje klas na ciele B (postac R10, 2026-12-23):** Rekrut Straży, Adept, Nowicjusz, Gajowy w kodzie; paczka
   `garderoba/do_importu/R10-stroje-klas` czeka na wgranie (arkusz ikon `ui_shop_08.png` już jest), do tego czasu stare stroje klas.
   Nieobejrzane w Studio: wszystko, najpierw kreator (pokaz ataku), suwaki budowy, koniec szarfy Adepta w biegu, prawa ręka Gajowego

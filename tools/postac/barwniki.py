@@ -88,6 +88,12 @@ OUTFITS = {
     "pan_choragwi": {"name": "Pan Chorągwi", "mask": 0},
     "pogromca": {"name": "Pogromca", "mask": 0},
     "straz_switu": {"name": "Straż Świtu", "seed": "#BFB49F", "layers": ["L2_Tunika"], "near": 0.05, "skip": [(0, 800, 70, 1024)]},
+    # the sash (own) a shade darker than the shirt, or the two are one plain in any dye
+    "wilcza_skora": {"name": "Wilcza Skóra", "mask": 0,
+                     "own": [([(0, 785, 466, 830), (724, 345, 766, 458), (952, 400, 1018, 450), (960, 685, 978, 706),
+                               (862, 920, 900, 1002)], 0.55)]},
+    "czarnoksieznik": {"name": "Czarnoksiężnik", "mask": 0, "calm": 0.55},
+    "gwiezdny_mag": {"name": "Gwiezdny Mag", "mask": 0, "calm": 0.35, "fold": 0.8},
 }
 ORDER = list(OUTFITS)
 

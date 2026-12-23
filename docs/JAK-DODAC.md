@@ -648,7 +648,8 @@
      kolorze), `parts` (druga tkanina: `level`, `hold`), `fold` (głębsze fałdy), `pleats` (fałdy na płaskiej spódnicy), `calm` (plamy), `outline` (obrys haftu), `dust` (kurz u dołu).
   3. `maps --only <id> --peek plik.png` (różowe = barwione), potem `board` z barwą ciemną, jasną i czerwoną, przód i tył.
   4. Wydrukowany średni kolor do `Data/OutfitDyes.cloth`; tkanina tylko na plecach: także `OutfitDyes.back` (garderoba pokazuje barwę od tyłu).
-  5. `pack --only <id>,... --name dyes_rNN`: po jednym kwadracie `dye_<id>` na strój. W Studio Import 3D i `tools/studio/import_dyes.luau`.
+  5. `pack --only <id>,... --name dyes_rNN`: po jednym kwadracie `dye_<id>` na strój; pliki już przekazane do importu zostają, nowy
+     dostaje kolejny numer (`dyes_7.fbx`). W Studio Import 3D i `tools/studio/import_dyes.luau`.
   Blokady nie trzeba zdejmować: strój przyjmuje barwniki (`BodyB.takesDye`), gdy jest `Assets.BodyB.dye_<id>` z teksturą, a do tego czasu
   serwer i okno odmawiają. Gra: `Util/BodyB.dye`, kolor z `Logic/OutfitDye.tint`. Próbka barwnika w oknie: `BodyB.dyeColor` (pokazany
   strój) albo `UI/DyeLook` (noszony), nie `def.color`. `OutfitDye.same(bodyB, dye)` = barwa prawie taka jak tkanina stroju.
