@@ -35,6 +35,7 @@ PACKS = {
     'smugglers': 'kryjowka',
     'warren': 'kopiec',
     'moss': 'mchy',
+    'lair': 'leze',
     'den': 'nora',
     'barrow': 'kurhan',
     'crypt': 'krypta',
@@ -54,6 +55,11 @@ MAPS = {
         'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
         'QueenAltar', 'QueenThreads', 'SpiderHall', 'GoblinBarricade', 'ShamanShrine', 'ShrineMarks', 'MossGlow_*',
         'TunnelMarks', 'MossWarningTotem']),
+    # R03 (Ashen Wastes). Left standing: the lava with its lights, the vents, the crack, the ore veins
+    'ashen_lair': ('leze', 'lair', [
+        'QueenNest', 'QueenTreasure', 'WyvernNests', 'ClawPillar_*', 'RoomTorch_*', 'WyvernSkeleton', 'ScorpionBurrows',
+        'SandFall', 'CultHarnesses', 'Larder_*', 'ImpNest_*', 'SootPrints', 'ScorchedMaw', 'CrackedEgg', 'BlownSand',
+        'WyvernRibs']),
     # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's gate and its boss lintel, the ore veins
     'duskwood_den': ('nora', 'den', [
         'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
@@ -81,6 +87,8 @@ SOLID = {
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
              r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
+    'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
+             r'causeway|gate|hang|litter|ribs|nest|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
             r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
     'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
@@ -135,6 +143,16 @@ BOXES = {
     'cave_mine_firepit_01': [(-3, -3, -1, 3, 3, 2.9)],
     'cave_mine_lamppost_01': [(-0.8, -0.8, -1, 0.8, 0.8, 11)],
     # the Wyvern Lair
+    # the Wyvern Lair: a passage's two sides (its middle stays free), the tower of the stone wyvern, the crate of the cult
+    'cave_lair_arch_01': [(-22, -5, -1, -12, 5, 20), (12, -5, -1, 22, 5, 20)],
+    'cave_lair_sentinel_01': [(-7.6, -7.6, -1, 7.6, 7.6, 20)],
+    'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
+    'cave_lair_carcass_01': [(-11, -6, -1, 11, 5, 6)],
+    # the great skeleton: its hip; the columns under the skull and the skull (askew: three steps); the wall of the nest
+    'cave_lair_dragon_body_01': [(-33, 4, -1, -20, 20, 14)],
+    'cave_lair_dragon_head_01': [(20.5, -12, -1, 35.5, 2, 10), (10.5, -22, 7, 17, -14.5, 19), (15.5, -19, 7, 22.5, -11.5, 19),
+                                 (21, -15, 7, 28, -8, 19)],
+    'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
     # Deepforge
 }
 
@@ -145,9 +163,11 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          # the Abandoned Mine
          'cave_mine_shaftlight_01:beam': 0.965, 'cave_mine_airshaft_01:ray': 0.98,
          # the Wyvern Lair
+         'cave_lair_shaft_01:beam': 0.98,
          # Deepforge
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
+      'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
       'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
@@ -163,12 +183,15 @@ STILL = {
     # the Abandoned Mine
     'ashen_mine': ['CampFire'],
     # the Wyvern Lair
+    'ashen_lair': ['ImpNest_*'],
     # Deepforge
 }
 LIFE = {
     # the Abandoned Mine
     'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
     # the Wyvern Lair
+    'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 20.5, 0.8), ('fumarole', 7.8, 0, 17, 0.8)],
+    'cave_lair_chimney_02': [('fumarole', -1.8, 0, 20, 0.8), ('fumarole', 6.6, 1.4, 17.6, 0.8)],
     # Deepforge
 }
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own

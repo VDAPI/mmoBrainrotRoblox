@@ -1197,6 +1197,7 @@ local points: { [string]: { Point } } = {
 		{ x = 13, z = 116, radius = 50, sound = SAND_POUR },
 		{ x = 174, z = -14, radius = 70, sound = WIND_HOLE },
 		{ x = 202, z = -162, radius = 50, sound = EGG_THROB },
+		{ x = -96, z = -206, radius = 40, sound = WIND_HOLE }, -- R03: the hole over the Larder
 	},
 	ashen_cave = {
 		{ x = -100, z = 0, radius = 80, sound = ANVILS },
