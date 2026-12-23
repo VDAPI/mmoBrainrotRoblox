@@ -835,15 +835,21 @@ table.insert(
 -- Lake (role "landmark") and the wyvern crags (role "camp")
 table.insert(PLACEMENTS, {
 	id = "smuggler_wreck",
+	-- 2026-12-23 (owner: no room in the places): enlarged as far as the lighthouse's cape leaves room, 10 studs west;
+	-- the Elite lies on the beach between the stern and the cliff, the group before the bow
+	scale = 1.15,
 	model = "world_smuggler_wreck_01",
 	map = "coast",
 	role = "camp",
-	at = { x = 366, z = 344 }, -- Data/Areas/coast sites.smugglerWreck: the water's level at the bow's break
+	at = { x = 356, z = 344 }, -- Data/Areas/coast sites.smugglerWreck: the water's level at the bow's break
 	rot = 333, -- the beach and its land (Blender -Y) north-east, the cliff east-south-east where the cape begins
 	ground = { y = -1 }, -- the sea's level (Data/Terrain/coast lakeLevel), the beach 3 over it
 	pads = {
 		{ x = 28, y = -36, rIn = 20, rOut = 28, h = 3, material = "Sand" },
 		{ x = -12, y = -34, rIn = 18, rOut = 26, h = 3, material = "Sand" },
+		-- (2026-12-23) the Elite's beach and the group's
+		{ x = -19, y = -31, rIn = 19, rOut = 25, h = 3, material = "Sand" },
+		{ x = 46, y = -35, rIn = 17, rOut = 25, h = 3, material = "Sand" },
 		-- the beach falls to the water between the hull's halves: their holds' floors stay over the sand (audit 2026-12-23)
 		{ x = 3, y = -15, rIn = 8, rOut = 13, h = 2.1, material = "Sand" },
 		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.6, material = "Sand" },
@@ -858,7 +864,8 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "coast_wreck",
 		kind = "bandit",
-		plaza = { { 30, -36, 9 } },
+		plaza = { { 46, -35, 16 } },
+		elite = { x = -19, y = -31, r = 18, variant = "elite" },
 		gate = { 30, -48 },
 		door = { 30, -62 },
 	},
