@@ -2056,7 +2056,7 @@ return {
 	["boss.grimrok.phase2"] = "Grimrok calls his scouts!",
 	["boss.grimrok.phase3"] = "Grimrok flies into a rage!",
 	["boss.grimrok.enrage"] = "Grimrok is unstoppable!",
-	["boss.grimrok.shieldDown"] = "Grimrok has no shield: strike!",
+	["boss.grimrok.shieldDown"] = "Grimrok is exposed: strike!",
 	["boss.grimrok.phase2.tip"] = "New: Ground Splitter and bombs",
 	["boss.grimrok.phase3.tip"] = "New: Chieftain's Boulder and Blade Whirl",
 	["boss.grimrok.hint.sweep"] = "Sweep: don't stand in front",
@@ -2085,7 +2085,7 @@ return {
 	["boss.vaelgrath.phase2"] = "The dragon takes to the air!",
 	["boss.vaelgrath.phase3"] = "Frost storm! Stand by a fire",
 	["boss.vaelgrath.enrage"] = "Vaelgrath is furious!",
-	["boss.vaelgrath.shieldDown"] = "The dragon is exposed: strike!",
+	["boss.vaelgrath.shieldDown"] = "Dragon exposed: strike!",
 	-- S39: names of Elite II abilities and boss attacks (wiki, telegraphs)
 	["ability.leap.name"] = "Leap",
 	["ability.charge.name"] = "Charge",
