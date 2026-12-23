@@ -18350,3 +18350,9 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   (`Fillers`, `Greens`, `Furniture`), `Gardens.all` dokłada je do listy. `Greens.hedgeRow`, `Furniture.draw`; `Props` (studnie, ławka
   Rynku), `TownTerrain.PLAZA_SIZE.bench`. `city.luau` bez zmian. Zapas z brył w każdym slocie (niskie grządki: sama ziemia, jak dotąd).
 - Testy: nowy `gardenkit.spec`; `townaudit.spec`, `lotpads.spec` dopasowane. Bez Studio.
+
+## 2026-12-23 nowe ruchy wszystkich 113 umiejętności
+- `Data/SkillKeys/*` (113), `Data/SkillMotionTypes`, `Data/SkillMotions` (spis), `Logic/SkillPose` (`withGrip`, `neck`, `run`), `AnimationController`.
+  Efekty dopasowane do nowej dłoni: `SgMage`, `SgHunter`, `SkillVfx.launch`; sztandar `SkillController`, `SkillService`.
+- Narzędzia `tools/anim/film` (filmy ruchów w chmurze, solver póz `kin.py`), źródła `art/zespol/animacje/`, wybór wersji i reszta prac
+  `docs/zespol/animacje/INTEGRACJA.md`. Bez Studio.

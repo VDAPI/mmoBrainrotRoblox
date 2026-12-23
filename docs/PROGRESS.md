@@ -209,6 +209,8 @@
 - **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).
   Osiągnięcia wstrzymane (`Config.Achievements.paused`) do przebudowy mechanizmu przez właściciela; stare klucze
   `ach.*` okna zostały w Locale.
+- **Nowe ruchy umiejętności (2026-12-23):** wszystkie 113 w `Data/SkillKeys` (`docs/zespol/animacje/INTEGRACJA.md`); nieobejrzane w Studio.
+  Trwa etap 2: efekty, dźwięk, siła uderzenia i reakcja wroga dopasowane do nowych ruchów.
 - **Podpisy umiejętności (2026-12-08/09):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
   `Data/SgVfxPieces`), także momenty dodatkowe (`SkillVfx.extras`), sokół jest ptakiem ze światła; nieobejrzane w
   Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po

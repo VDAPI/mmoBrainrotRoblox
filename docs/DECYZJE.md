@@ -8474,3 +8474,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
 - Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
   rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.
+
+- 2026-12-23 ruchy umiejętności (właściciel): bez rundy ocen, najlepszą z dwóch wersji wybiera krytyk, błędy zgłasza właściciel po grze.
+  Ruch = plik `Data/SkillKeys/<id>`; czasy zdarzeń (hit, release, land, loop, lock) bez zmian, więc balans się nie ruszył.
+- 2026-12-23 `Motion.run`: rzucanie w biegu zostawia nogi chodowi; sztandar wbija się przy prawej stopie (1,45; −0,6), nie w środku postaci.

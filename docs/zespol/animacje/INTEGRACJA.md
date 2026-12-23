@@ -25,3 +25,10 @@ Lista dla osoby, która wstawia ocenione wersje do `src/shared/Data/SkillMotions
   rebuke a + brandOfLight a, tempest b + wovenShields a, sanctuary a + holyChains a, warStomp b + warBanner a, advanceOrder b + titansWrath b,
   meteor b + fireball a, windstep a + stormArrow b, meteorStorm b + tempest b, manaShield a + elementalVortex, shieldBash a + shieldSweep a, blizzard b + tempest a, arcaneDischarge b + meteor b.
 - Po wstawieniu: pełny `scripts/check.sh`, `tools/wikidump.luau --check`, przegląd w Studio (także rzucanie w biegu, `run = true`).
+
+## Wstawione 2026-12-23 (decyzja właściciela: ruchy bez rundy ocen)
+- `src/shared/Data/SkillKeys/<id>.luau`, jeden plik na umiejętność. Wersja b: aimedShot, ballLightning, bloodlust, camouflage, carnage, consecrate, crushingBlow, deadlyBolt, deepFreeze, doubleShot, drawBead, drive, duel, falcon, falconDive, firebolt, fortuneDice, guardianAngel, heal, holyStrike, lastBastion, lightningBolt, manaShield, meteorStorm, miracle, prayer, purify, rebuke, resurrection, sanctuary, shieldSweep, snarefield, stormArmor, thunderStrike, titansWrath, venomSnare, warBanner, weaveRune, windstep. Reszta: wersja a.
+- Zrobione w kodzie: sztandar, punkty startu pocisków (pyroblast, fortuneDice, elementalBurst), sokół, combustion, frozenOrb, ballLightning.
+- Zostaje na etap efektów: kierunek cięcia rend i vindicate, bladeWhirl (ostrze jest teraz na wprost ciała, efekt liczy je z prawej), `sgmVortex`,
+  trzecia fala hailstorm, ślad crushingBlow, judgement. W Studio: powroty z obrotów 360°, disengage, thunderStrike, rzucanie w biegu.
+- Powrót do drugiej wersji: skopiować `art/zespol/animacje/<id>/v1a|b.luau` i dodać typy jak w pozostałych plikach.
