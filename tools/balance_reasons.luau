@@ -290,6 +290,7 @@ local M = {
 		["Data/GrimrokStyle"] = "wygląd", -- template animation: the boss Grimrok's poses and timelines
 		["Data/MorvaneStyle"] = "wygląd", -- template animation: the boss Morvane's poses and timelines
 		["Data/VaelgrathStyle"] = "wygląd", -- template animation: the boss Vaelgrath's poses and timelines
+		["Data/HrimvaldStyle"] = "wygląd", -- template animation: the boss Hrimvald's poses and timelines
 		["Data/BossStyles"] = "wygląd", -- template animation: the bosses' keyed actions on the biped template
 		["Data/AzgorStyle"] = "wygląd", -- template animation: the boss Azgor's poses and timelines
 		["Data/BipedRigs"] = "wygląd", -- template animation: bone maps of the bipeds the name rules miss
