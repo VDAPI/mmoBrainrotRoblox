@@ -39,3 +39,7 @@
 Strach: stoi na snopie słomy sięgającym ziemi, oparty o tyczkę z tyłu, która kończy się pod barkami; jedna ręka zwisa, druga zgięta na brzuchu; żadnej
 poziomej belki, żadnego sznura przy szyi (pas w talii). Twarz: worek, dwa różne guziki i jeden szew na policzku. Sprawdzony z 45 studów w 5 obrotach.
 Furtka bez zastrzału: same poziome żerdzie między dwoma pionami.
+
+## Poprawki v3 przy wpięciu do gry (bez nowej wersji; `v3_1–3.png` są sprzed nich)
+Spadłe kamienie `murek_a` dalej od środka (przełaz), w `murek_b` niższy kamień na lewo od środka (1,8), 2–3 dolne kamienie podzielone na 1,5–2;
+stopnie przełazu #8A8578; owoce większe o 40%, #A33A2C; kliny żywopłotu do 0,9, szersze u nasady.

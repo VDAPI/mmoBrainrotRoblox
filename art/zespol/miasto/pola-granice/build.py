@@ -19,8 +19,8 @@ COL = {
 }
 # v3: what differs from the key above
 COL3 = {
-    'lisc_jasny': ('#5F7743', 'SmoothPlastic'), 'lisc_ciemny': ('#2E4429', 'SmoothPlastic'), 'owoce': ('#8E2F26', 'SmoothPlastic'),
-    'kamien_jasny': ('#837F74', 'Slate'), 'kamien_ciemny': ('#55524B', 'Slate'), 'mech': ('#4A5A34', 'Grass'), 'stopien': ('#9A958A', 'Slate'),
+    'lisc_jasny': ('#5F7743', 'SmoothPlastic'), 'lisc_ciemny': ('#2E4429', 'SmoothPlastic'), 'owoce': ('#A33A2C', 'SmoothPlastic'),
+    'kamien_jasny': ('#837F74', 'Slate'), 'kamien_ciemny': ('#55524B', 'Slate'), 'mech': ('#4A5A34', 'Grass'), 'stopien': ('#8A8578', 'Slate'),
     'drewno_jasne': ('#6A5642', 'Wood'), 'sloma': ('#B0904C', 'Grass'),
 }
 PITCH = 24
@@ -191,7 +191,7 @@ class M:
             o = V(0, math.sin(a), math.cos(a))
             p = bvh.ray_cast(V(x, 0, 1.2) + o * 9, -o)[0]
             d = (o + V(r.choice((-1, 1)) * r.uniform(0.35, 0.9), 0, 0.35)).normalized()
-            l, w = ((1.35, 0.5), (0.95, 0.4), (1.15, 0.46))[i % 3]
+            l, w = ((0.9, 0.62), (0.78, 0.5), (0.86, 0.56))[i % 3]
             l = min(l, max(0.45, (zmax - p.z) / max(d.z, 0.2)))
             u = d.cross(V(0, 0, 1) if abs(d.z) < 0.8 else V(0, 1, 0)).normalized()
             v, t = d.cross(u), r.uniform(0, 6)
@@ -214,8 +214,8 @@ class M:
             e = V(0, math.cos(a), -math.sin(a))
             t = r.uniform(0, 6)
             for k in range(3):
-                h = bvh.ray_cast(V(x, 0, 1.4) + V(1, 0, 0) * 0.23 * math.cos(t + k * 2.094) + e * 0.23 * math.sin(t + k * 2.094) + o * 9, -o)
-                p, n, s = h[0], h[1] if h[1].dot(o) > 0 else -h[1], r.uniform(0.12, 0.17)
+                h = bvh.ray_cast(V(x, 0, 1.4) + V(1, 0, 0) * 0.32 * math.cos(t + k * 2.094) + e * 0.32 * math.sin(t + k * 2.094) + o * 9, -o)
+                p, n, s = h[0], h[1] if h[1].dot(o) > 0 else -h[1], r.uniform(0.17, 0.24)
                 u = n.orthogonal().normalized()
                 w, q = n.cross(u), r.uniform(0, 6)
                 E = [p - n * 0.02 + (u * math.cos(q + j * 2.094) + w * math.sin(q + j * 2.094)) * s for j in range(3)]
@@ -377,12 +377,12 @@ def v1_murek_b():
 
 
 def v3_murek_a():
-    return wall1(3, (-8.6, -5.2, -1.6, 2.2, 5.6, 9.0), ((-12, 1.85), (-9.5, 2.1), (-5.8, 1.72), (-4.5, 2.0), (-1.2, 1.55), (1.0, 1.5), (2.3, 1.95), (6.1, 1.75), (8.3, 2.05)), {1: 0.6, 3: -0.5, 7: 0.7},
-                 ((1.7, -1.75, 1.35, 1.0, 0.72, 0.5, 0), (3.6, -1.6, 0.85, 0.75, 0.45, 1.2, 1)), True)
+    return wall1(3, (-8.6, -6.3, -4.5, -2.7, 1.0, 4.4, 6.1, 9.0), ((-12, 1.85), (-9.5, 2.1), (-5.8, 1.72), (-4.5, 2.0), (-1.2, 1.55), (1.0, 1.5), (2.3, 1.95), (6.1, 1.75), (8.3, 2.05)), {1: 0.6, 3: -0.5, 7: 0.7},
+                 ((2.7, -1.75, 1.35, 1.0, 0.72, 0.5, 0), (4.4, -1.6, 0.85, 0.75, 0.45, 1.2, 1)), True)
 
 
 def v3_murek_b():
-    return wall1(8, (-9.0, -5.4, -2.2, 1.9, 5.3, 8.4), ((-12, 1.8), (-8.4, 2.1), (-7.1, 1.75), (-4.0, 2.0), (-0.3, 1.65), (1.2, 1.95), (3.4, 2.15), (7.1, 1.7), (8.5, 1.9)), {2: -0.65, 6: 0.55, 8: -0.5},
+    return wall1(8, (-9.0, -7.1, -5.4, -2.2, 1.9, 3.4, 5.3, 8.5), ((-12, 1.8), (-8.4, 2.1), (-7.1, 1.75), (-4.0, 1.8), (-0.3, 1.65), (1.2, 1.95), (3.4, 2.15), (7.1, 1.7), (8.5, 1.9)), {2: -0.65, 6: 0.55, 8: -0.5},
                  ((-6.2, 1.7, 1.25, 1.0, 0.65, 0.9, 1), (6.6, -1.7, 1.0, 0.85, 0.5, 0.2, 0)), True)
 
 
