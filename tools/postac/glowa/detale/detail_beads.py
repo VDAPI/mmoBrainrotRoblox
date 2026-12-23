@@ -1,7 +1,7 @@
 """detail_beads: thin temple braids in the hair's colour with carved gold and silver beads: two on the character's left, a
-long one with a stone set in its big bead and a short one by the ear, and one on the right. They grow out of the skin
-at the temple (under every hairline there is), clear the cheekbone and hang from it plumb beside the jaw, so no face,
-narrow or broad, touches them.
+long one with a stone set in its big bead and a short one by the ear, and one on the right. Each starts as a flat fan of
+hair combed off the temple, its rim under the skin (it holds on a bald or shaven head too), gathered in a small knot; the
+braid lies along the cheek and curves in under the jaw, just clear of the broadest of the eight faces.
 
 A braid is an ear of plump lobes, left and right in turns, each tucked under the one before: two chains of cheap closed
 pieces that read as a plait from every side."""
@@ -9,11 +9,11 @@ pieces that read as a plait from every side."""
 import math
 
 import numpy as np
-from wlosy import Kit, V, smooth, unit, vertex_normals
+from wlosy import HEAD, Kit, V, smooth, unit, vertex_normals
 
 from fryzury.hair_long import spline
 
-WIDTH, PITCH = 0.088, 0.074  # a braid's width; how far down the next pair of lobes sits
+WIDTH, PITCH = 0.088, 0.091  # a braid's width; how far down the next pair of lobes sits
 
 
 class Line:
@@ -49,6 +49,37 @@ def lobe(k, A, B, U, half, deep, u0, v0, v1):
     k.closed("hair", v, uv, f)
 
 
+def root(k, line, half, back=0.03, high=0.155):
+    """Where a braid starts: hair combed flat off the skin from a rounded, sunk rim into a knot at the line's start."""
+    C, T, U, S = line(0.0)
+    skin = HEAD.snap(C[None])[0]
+    top = skin + V(0, -back, high)
+    cols, rows = (-1, -0.8, -0.4, 0, 0.4, 0.8, 1), (0.0, 0.16, 0.58, 1.0)
+    P, lift, uv = [], [], []
+    for t in rows:
+        for j, c in enumerate(cols):
+            w = half * (1 - 0.66 * smooth(t))
+            rim = abs(c) == 1 or t == 0
+            P.append(top + (skin - top) * t + V(0, c * w, (0.022 * (j % 2) - 0.060 * c * c) * (1 - t)))
+            lift.append(-0.025 if rim else (0.020 if j % 2 else 0.006) * smooth(t / 0.5 + 0.1) + 0.016 * t)
+            uv.append((0.5 + c * half * 2.4, 0.86 - 0.12 * t))
+    P = HEAD.snap(np.array(P))
+    P = P + HEAD.normal(P, 0.03) * np.array(lift)[:, None]
+    f = [(i * 7 + j, i * 7 + j + 1, i * 7 + j + 8, i * 7 + j + 7) for i in range(3) for j in range(6)]
+    q = P[list(f[9])]
+    if np.cross(q[1] - q[0], q[2] - q[0]) @ U < 0:
+        f = [a[::-1] for a in f]
+    k.add("hair", P, vertex_normals(P, f), np.array(uv), f)
+    v, uv = [], []  # the knot: a strand wound once round, a little askew
+    for h, q in ((-0.026, 0.55), (-0.010, 1.0), (0.012, 1.0), (0.030, 0.55)):
+        for j in range(7):
+            a = j * 2 * math.pi / 7
+            v.append(C + T * (h + 0.008 * math.sin(a)) + (U * math.cos(a) * 0.036 + S * math.sin(a) * 0.044) * q)
+            uv.append((0.3 + h * 4, 0.30 + 0.06 * abs(j - 3)))
+    f = [(i * 7 + j, i * 7 + (j + 1) % 7, i * 7 + 7 + (j + 1) % 7, i * 7 + 7 + j) for i in range(3) for j in range(7)]
+    k.closed("hair", np.array(v), np.array(uv), f)
+
+
 def plait(k, line, width, beads):
     """The braid down to the last bead, a tuft under it; lobes that a bead would hide are left out."""
     end = beads[-1][0]
@@ -57,13 +88,13 @@ def plait(k, line, width, beads):
     for i in range(n):
         for h, a in ((0, 1), (0.5, -1)):
             s = (i + h) * step
-            if any(b - l / 2 < s + 0.1 * step and s + 1.45 * step < b + l / 2 for b, l in beads):
+            if any(b - l / 2 < s + 0.35 * step and s + 1.25 * step < b + l / 2 for b, l in beads):
                 continue
-            w = width * (0.42 + 0.58 * smooth(s / 0.20))
+            w = width * (0.66 + 0.34 * smooth(s / 0.16))
             C, _, U, S = line(s)
             D = line(min(s + 1.75 * step, end + 0.02))[0]
             v = 0.80 - 0.45 * s / line.len
-            lobe(k, C + S * a * w * 0.30, D - S * a * w * 0.10, U, w * 0.35, w * 0.38, 0.21 * i + h, v, v - 0.10)
+            lobe(k, C + S * a * w * 0.30, D + S * a * w * 0.04, U, w * 0.42, w * 0.42, 0.21 * i + h, v, v - 0.10)
     C, T, U, S = line(end)
     r = width * 0.5
     v, uv = [], []
@@ -76,7 +107,7 @@ def plait(k, line, width, beads):
     k.closed("hair", np.array(v), np.array(uv), f)
 
 
-def bead(k, line, s, radius, height, role, profile, n=8, cut=False):
+def bead(k, line, s, radius, height, role, profile, n=7, cut=False):
     """A turned bead round the braid, its bands crisp; `cut` = every row turned half a step: carved into diamonds."""
     C, T, U, S = line(s)
     R = []
@@ -140,24 +171,27 @@ def stone(k, line, s, off, w, h):
 def build():
     k = Kit(7)
     # the left, long: a spacer, the big bead with the stone, a carved silver one over the tuft
-    a = Line(-1, ((0.208, 0.29, 0.380), (0.204, 0.20, 0.465), (0.198, 0.06, 0.525), (0.196, -0.14, 0.538),
-                  (0.198, -0.34, 0.524), (0.202, -0.56, 0.500)))
-    plait(k, a, WIDTH, ((0.350, 0.04), (0.560, 0.120), (0.800, 0.085)))
-    bead(k, a, 0.350, 0.056, 0.040, "silver", SPACER, n=7)
-    bead(k, a, 0.560, 0.064, 0.120, "gold", WAISTED)
-    stone(k, a, 0.560, 0.062, 0.026, 0.034)
-    bead(k, a, 0.800, 0.058, 0.085, "silver", CARVED, cut=True)
+    a = Line(-1, ((0.205, 0.255, 0.478), (0.190, 0.150, 0.522), (0.174, 0.000, 0.550), (0.170, -0.140, 0.534),
+                  (0.180, -0.280, 0.494), (0.200, -0.420, 0.436), (0.226, -0.560, 0.384)))
+    root(k, a, 0.088)
+    plait(k, a, WIDTH, ((0.250, 0.04), (0.440, 0.120), (0.670, 0.085)))
+    bead(k, a, 0.250, 0.056, 0.040, "silver", SPACER, n=6)
+    bead(k, a, 0.440, 0.064, 0.120, "gold", WAISTED)
+    stone(k, a, 0.440, 0.062, 0.026, 0.034)
+    bead(k, a, 0.670, 0.058, 0.085, "silver", CARVED, cut=True)
     # the left, short, before the ear
-    b = Line(-1, ((0.095, 0.27, 0.420), (0.082, 0.18, 0.498), (0.070, 0.04, 0.552), (0.064, -0.12, 0.562),
-                  (0.060, -0.40, 0.550)))
-    plait(k, b, WIDTH * 0.86, ((0.330, 0.090), (0.560, 0.062)))
-    bead(k, b, 0.330, 0.053, 0.090, "silver", WAISTED)
-    bead(k, b, 0.560, 0.050, 0.062, "gold", CARVED, cut=True)
+    b = Line(-1, ((0.092, 0.225, 0.518), (0.080, 0.130, 0.549), (0.068, 0.000, 0.566), (0.064, -0.140, 0.548),
+                  (0.072, -0.280, 0.526), (0.088, -0.420, 0.474)))
+    root(k, b, 0.076)
+    plait(k, b, WIDTH * 0.86, ((0.240, 0.090), (0.470, 0.062)))
+    bead(k, b, 0.240, 0.053, 0.090, "silver", WAISTED)
+    bead(k, b, 0.470, 0.050, 0.062, "gold", CARVED, cut=True)
     # the right one
-    c = Line(1, ((0.165, 0.29, 0.397), (0.158, 0.20, 0.478), (0.150, 0.06, 0.538), (0.146, -0.14, 0.548),
-                 (0.150, -0.34, 0.533), (0.158, -0.50, 0.515)))
-    plait(k, c, WIDTH, ((0.430, 0.085), (0.505, 0.04), (0.730, 0.085)))
-    bead(k, c, 0.430, 0.061, 0.085, "gold", CARVED, cut=True)
-    bead(k, c, 0.500, 0.055, 0.040, "silver", SPACER, n=7)
-    bead(k, c, 0.730, 0.060, 0.085, "gold", WAISTED)
+    c = Line(1, ((0.165, 0.250, 0.496), (0.150, 0.150, 0.536), (0.136, 0.000, 0.560), (0.132, -0.140, 0.542),
+                 (0.142, -0.280, 0.514), (0.162, -0.420, 0.456), (0.188, -0.540, 0.402)))
+    root(k, c, 0.100)
+    plait(k, c, WIDTH, ((0.330, 0.085), (0.405, 0.04), (0.640, 0.085)))
+    bead(k, c, 0.330, 0.061, 0.085, "gold", CARVED, cut=True)
+    bead(k, c, 0.400, 0.055, 0.040, "silver", SPACER, n=6)
+    bead(k, c, 0.640, 0.060, 0.085, "gold", WAISTED)
     return k

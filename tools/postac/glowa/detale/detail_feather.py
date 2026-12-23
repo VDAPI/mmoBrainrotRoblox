@@ -2,10 +2,10 @@
 end and a dark bar, bent back over the head, and a small one leaning further back; a leather thong binds their quills
 under a gold cuff, its end hangs with a bead.
 
-The quills start behind the top of the ear, under the skin, and lean outward: over shaved sides (hair at x 0.51) the whole
-binding shows, over long hair (x 0.66) the cuff and the feathers still stand clear of it. The big vane looks back and a
-little outward and stays upright enough for the game's camera (behind and 35 degrees above); the small one
-looks outward and up: one of them is broad from every side."""
+The binding lies on the scalp behind the top of the ear: over shaved sides (skin at x 0.50) it touches the skin, in thick
+hair (x 0.58-0.62 there) it is half sunk and the cuff looks out. The quills' ends are under the skin, inside the thong.
+Both feathers follow the head up and back; the big vane looks back and a little outward and stays upright enough for the
+game's camera (behind and 35 degrees above), the small one looks outward and up: one is broad from every side."""
 
 import math
 
@@ -14,7 +14,7 @@ from detale.detail_circlet import tube
 from scipy.interpolate import CubicSpline
 from wlosy import Kit, V, smooth, unit, vertex_normals
 
-FOOT, NECK = V(0.470, -0.085, 0.085), V(0.668, -0.185, 0.330)  # where the quills go in, where the cuff sits
+FOOT, NECK = V(0.474, -0.180, 0.198), V(0.564, -0.235, 0.330)  # where the quills go in, where the cuff sits
 AXIS = unit(NECK - FOOT)
 
 
@@ -116,14 +116,14 @@ def lathe(k, role, c, axis, prof, n=8):
 def build():
     k = Kit(17)
     side = unit(np.cross(AXIS, V(0.7, -0.7, 0)))
-    feather(k, [FOOT, NECK, V(0.742, -0.215, 0.520), V(0.790, -0.270, 0.715), V(0.800, -0.365, 0.885),
-                V(0.770, -0.490, 1.000)],
+    feather(k, [FOOT, NECK, V(0.612, -0.300, 0.520), V(0.630, -0.375, 0.710), V(0.612, -0.470, 0.875),
+                V(0.565, -0.585, 0.995)],
             unit(V(0.50, -0.86, -0.05)), 0.160, 13, {7, 10, 11, 12}, {(1, 5): 1.5, (-1, 8): 1.7, (1, 9): 1.2}, 0.35, 0.10)
     o = side * 0.020
     if o[1] > 0:
         o = -o
-    feather(k, [FOOT + o, NECK + o, V(0.775, -0.295, 0.440), V(0.865, -0.415, 0.530), V(0.930, -0.560, 0.570)],
-            unit(V(0.62, -0.05, 0.60)), 0.105, 9, {7, 8}, {(-1, 4): 1.5, (1, 6): 1.2}, 0.46, 0.0, stem=0.010)
+    feather(k, [FOOT + o, NECK + o, V(0.640, -0.365, 0.410), V(0.705, -0.510, 0.460), V(0.750, -0.660, 0.465)],
+            unit(V(0.60, -0.30, 0.72)), 0.105, 9, {7, 8}, {(-1, 4): 1.5, (1, 6): 1.2}, 0.46, 0.0, stem=0.010)
     # the thong round both quills, the cuff over it
     mid = o * 0.5
     for i in range(4):
@@ -135,10 +135,10 @@ def build():
           [(-0.030, r * 0.6), (-0.030, r * 1.18), (-0.017, r * 1.18), (-0.012, r * 0.92), (0.014, r * 0.92),
            (0.019, r * 1.22), (0.033, r * 1.22), (0.030, r * 0.5)], 10)
     # the thong's end with the bead
-    top = NECK + mid - AXIS * 0.060 + V(0.030, -0.012, -0.004)
-    line = np.array([top, top + V(0.022, -0.010, -0.020), top + V(0.030, -0.014, -0.070), top + V(0.028, -0.014, -0.200)])
+    top = NECK + mid - AXIS * 0.050 + V(0.030, -0.012, 0)
+    line = np.array([top, top + V(0.030, -0.012, -0.018), top + V(0.042, -0.018, -0.070), top + V(0.038, -0.018, -0.200)])
     tube(k, line, np.repeat(V(1, 0, 0)[None], 4, 0), 0.0085, "leather", 3)
-    b = top + V(0.029, -0.014, -0.130)
+    b = top + V(0.040, -0.018, -0.130)
     lathe(k, "gem", b, V(0, 0, 1), [(-0.026, 0.010), (-0.013, 0.027), (0.013, 0.027), (0.026, 0.010)])
     lathe(k, "gold", b + V(0, 0, 0.031), V(0, 0, 1), [(-0.008, 0.012), (0, 0.019), (0.008, 0.012)], 6)
     lathe(k, "gold", b - V(0, 0, 0.031), V(0, 0, 1), [(-0.008, 0.012), (0, 0.019), (0.008, 0.012)], 6)

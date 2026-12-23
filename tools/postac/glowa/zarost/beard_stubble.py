@@ -48,6 +48,7 @@ def sheet(v, az):
 def build_face(face_id):
     v, n, uv, quads, _ = grids()[face_id]
     cols = rz.COLS // 2 * 2 + 1
+    v, n = v[: cols * rz.ROWS], n[: cols * rz.ROWS]  # without the second points of the neck's seam
     P = v.reshape(cols, -1, 3)
     az = np.arctan2(P[:, 14, 0], P[:, 14, 1])
     az[0], az[-1] = -math.pi, math.pi
@@ -58,7 +59,7 @@ def build_face(face_id):
     at = np.stack([uv[:, 0], 1 - uv[:, 1]], -1) * SIZE
     used = []
     for q in quads:
-        if not front[q].all():
+        if max(q) >= len(front) or not front[list(q)].all():
             continue
         lo, hi = np.clip([at[q].min(0) - 1, at[q].max(0) + 2], 0, SIZE).astype(int)
         if a[lo[1]:hi[1], lo[0]:hi[0]].max(initial=0) > 3:  # something is drawn there
