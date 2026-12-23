@@ -1,0 +1,19 @@
+{
+ "id": "miasto-R23",
+ "tytul": "Miasto R23: płoty i podwórka, kwiaty i głazy",
+ "obszar": "miasto",
+ "data": "2026-12-23",
+ "opis": "Drobne rzeczy, które stoją w całym mieście i dziś są z prostych brył.",
+ "karty": [
+  {"id": "miasto.podworka", "tytul": "Płoty i podwórka", "wersja": "v3",
+   "opis": "Trzy płoty (z żerdzi, z desek i z wikliny), wóz, stos polan pod daszkiem, stóg siana i drogowskaz na rozwidlonym pniu.",
+   "zmiana": "Zastąpią płoty i sprzęty z prostych brył. Po krytyku: jeden kolor drewna w całym zestawie i grubsze słupki.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R23/podworka/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: podwórka i ogrody w całym mieście."},
+  {"id": "miasto.kwiaty-glazy", "tytul": "Kwiaty i głazy", "wersja": "v3",
+   "opis": "Kępy białych, żółtych, czerwonych i fioletowych kwiatów, kłosy, trzy głazy, trzciny i białe lilie na staw.",
+   "zmiana": "Zastąpią kwiaty i głazy z prostych brył. Po krytyku: maki mają głębszy kielich, fiolet jest niższy, a głaz ma ściętą krawędź.",
+   "obrazy": ["/mnt/project-files/zespol/miasto/R23/kwiaty-glazy/v3_karta.jpg"], "dzial": "Miasto", "autor": "Modelarz Blender", "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: łąki w mieście i staw przy Skale Maga."}
+ ]
+}
