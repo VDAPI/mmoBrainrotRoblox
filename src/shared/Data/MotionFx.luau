@@ -358,6 +358,54 @@ local CAT: { [string]: { Fx } } = {
 	deathSlump = { fx("dust", "body", "F1", nil, { size = 0.5 }) },
 }
 
+---------------------------------------------------------------- the kinds given a skeleton on 2026-12-23 (Data/MonsterStyles)
+
+local function dust(on: "body" | "feet" | "front", from: string, size: number): { Fx }
+	return { fx("dust", on, from, nil, { size = size }) }
+end
+
+-- The actions `kept` of `base` (those the new style has too) beside its `own`.
+local function grown(base: { [string]: { Fx } }, kept: { string }, own: { [string]: { Fx } }): { [string]: { Fx } }
+	local out = table.clone(own)
+	for _, action in kept do
+		out[action] = base[action]
+	end
+	return out
+end
+
+local FELID = grown(CAT, { "leap", "pounce" }, {
+	hammer = dust("front", "W", 0.6),
+	heavy = dust("front", "W", 0.6),
+	crush = dust("front", "W", 0.7),
+	deathL = dust("body", "F1", 0.5),
+	deathR = dust("body", "F1", 0.5),
+})
+local HOPPER = grown(HARE, {}, {
+	deathL = dust("body", "F1", 0.4),
+	deathR = dust("body", "F1", 0.4),
+})
+local TOADLING = grown(TOAD, { "spit", "spitShot", "squash", "crush", "pounce", "deathFlip" }, {
+	heavy = dust("front", "W", 0.6),
+})
+local BASILISK = grown(LIZARD, { "breath", "spit", "spitShot", "crush", "pounce" }, {
+	heavy = dust("front", "W", 0.6),
+	deathFall = dust("body", "F0.52", 0.6),
+})
+local SALAMANDER = grown(LIZARD, { "breath", "spit", "spitShot", "crush", "pounce" }, {
+	heavy = dust("front", "W", 0.6),
+	whirl = dust("feet", "W", 0.5),
+	deathProne = dust("body", "F1", 0.6),
+})
+local BOG_SERPENT = grown(SERPENT, { "breath", "spit", "spitShot", "crush", "pounce", "deathWrithe" }, {
+	heavy = dust("front", "W", 0.7),
+	deathFall = dust("body", "F0.6", 0.8),
+})
+local ROT_ENT = grown(ENT, { "sweep", "slam", "crush", "fling", "rustle", "creak" }, {
+	axe = ENT.sweep,
+	heavy = ENT.slam,
+	deathRotten = ENT.deathFallForward,
+})
+
 ---------------------------------------------------------------- flyers (Data/FlyerStyles)
 
 -- The vulture: feathers on its blows and its fall, the wail's rings from the beak.
@@ -498,6 +546,13 @@ MotionFx.STYLES = table.freeze({
 	hare = freezeAll(HARE),
 	ent = freezeAll(ENT),
 	cat = freezeAll(CAT),
+	felid = freezeAll(FELID),
+	hopper = freezeAll(HOPPER),
+	toadling = freezeAll(TOADLING),
+	basilisk = freezeAll(BASILISK),
+	salamander = freezeAll(SALAMANDER),
+	bogSerpent = freezeAll(BOG_SERPENT),
+	rotEnt = freezeAll(ROT_ENT),
 	vulture = freezeAll(VULTURE),
 	harpy = freezeAll(HARPY),
 	humanoid1h = freezeAll(HUMANOID),
@@ -520,6 +575,7 @@ MotionFx.HIT = table.freeze({
 	vulture = fx("feathers", "body", "W", nil, { size = 0.5 }),
 	harpy = fx("feathers", "body", "W", nil, { size = 0.5 }),
 	ent = fx("splinters", "body", "W", nil, { size = 0.5 }),
+	rotEnt = fx("splinters", "body", "W", nil, { size = 0.5 }),
 	iceElemental = fx("snow", "chest", "W", nil, { size = 0.5 }),
 	specter = fx("wisps", "chest", "W", nil, { size = 0.5 }),
 } :: { [string]: Fx })

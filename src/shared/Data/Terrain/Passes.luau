@@ -88,23 +88,23 @@ local passes: { [string]: Pass } = {
 		-- owner 2026-12-17 (Szepczące Łąki round the city): the pass shapes only Duskwood's side now. From the gate
 		-- the way runs in the city's own cutting (Logic/TownWays, the way's seamY) through the low northern ridge, then
 		-- over Podgórze (Data/Lands foothills, its road 1) to the canyon in Duskwood's rim; the overlay takes the ground
-		-- from Duskwood's south edge (z -976, past point 10) on, down to Duskwood's forest floor (points 11-14, its
-		-- ground in the new canyon, tests/passterrain.spec). The floor heights of points 1-10 are the cutting's and the
+		-- from Duskwood's south edge (z -976, past point 11) on, down to Duskwood's forest floor (points 12-15, its
+		-- ground in the new canyon, tests/passterrain.spec). The floor heights of points 1-11 are the cutting's and the
 		-- land's road's, kept for the profile.
-		floor = { 14, 14, 5, 6, 9, 12, 12.6, 12.6, 12.6, 13, 11.5, 11, 12, 6 },
+		floor = { 14, 14, 14, 5, 6, 9, 12, 12.6, 12.6, 12.6, 13, 11.5, 11, 12, 6 },
 		dish = 1.2,
 		cliff = { width = 12, h = 62, vary = 14, scale = 150 },
 		mountains = { rise = 0.45, max = 40, amp = 12, scale = 110 },
 		reach = { core = 60, fade = 50 },
-		enter = { { 10, 0 }, { 10, 0.5 } },
-		leave = { { 12, 0 }, { 13, 0 } },
+		enter = { { 11, 0 }, { 11, 0.5 } },
+		leave = { { 13, 0 }, { 14, 0 } },
 		-- (the hollow, the narrowings and their boulders lay between the squares and went with the strip)
 		hollows = {},
 		narrows = {},
 		boulders = {},
 		-- from Duskwood's south edge to its rim, where the new canyon's own walls (Logic/MapRim) take over
-		walls = { from = { 10, 0.5 }, to = { 12, 0.33 }, gap = 10 },
-		canyons = { duskwood = { land = 14, out = 11, half = 16 } },
+		walls = { from = { 11, 0.5 }, to = { 13, 0.33 }, gap = 10 },
+		canyons = { duskwood = { land = 15, out = 12, half = 16 } },
 	},
 	-- Spalony Bród (PLAN §2 pass 4, lvl 45, the main road): from the Duskwood road to the old Ashen arch (its point
 	-- 1, Data/Areas/duskwood) east through a new canyon in Duskwood's east rim, down a burnt canyon over the gap between

@@ -28,9 +28,10 @@ local WALL = { c = "#3A3438", m = "WoodPlanks" }
 local RUNE = { c = "#545058", m = "Slate" }
 local R = 72 -- palisade radius
 -- R08: the two cages (side_cultCages, Data/Areas duskwood dw_cage_1/2 4.5 studs before them), their own Builds so they
--- stay when the village's model (Data/WorldModels cult_village) stands for the village: in its yard between the gate
--- and the ritual circle (Blender (-10, -42) and (9, -32)), turned with it; map offsets from the site
-local CAGES = { { -30.5, 30.6 }, { -9, 32 } }
+-- stay when the village's model (Data/WorldModels cult_village) stands for the village: in its west
+-- yard (2026-12-23: the art's (-46, 5) and (-31, 5.5) of the enlarged model, off its plaza by the gate), turned with it;
+-- map offsets from the site
+local CAGES = { { -57.8, -44.7 }, { -37.2, -33 } }
 local CAGE_ROT = 148.5
 Cult.CAGES = CAGES
 Cult.CAGE_ROT = CAGE_ROT

@@ -766,3 +766,8 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 - Nowy sposób zdobycia (`obtain.<pole>`): słowo w `WardrobeShelf.from` i `wardrobe.from.<słowo>`, zdanie w `Wardrobe/Obtain`.
 - Barwy stroju przy podglądzie: `tones` i `tone` w `Wardrobe/Model` (lista `{ id, color }`); kółka pokażą się same.
 - Test: `tests/wardrobeshelf.spec`.
+
+- **Twarz / fryzura / broda na głowie B**: model w `tools/postac/glowa`, siatki `<id>-<rola>[_dol|_gora]` (id z
+  `Data/ClassLooks`, role `HeadB.ROLES`), eksport do jednego z trzech plików `face_b_*`, Import 3D i `sort_imports`. Nowe
+  id: wpis w `HeadB.nearest` (fryzura, broda) albo `HeadB.faces` (twarz); broda na ustach albo detal na oczach w
+  `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`.

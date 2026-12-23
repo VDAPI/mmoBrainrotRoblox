@@ -28,6 +28,9 @@
 -- `gaits` by speed over body length (`thresholds`), each: stride (B per cycle, a cadence cap `maxRate` Hz makes it
 -- longer), the bob (bumps per cycle), sway, wiggle, rock, pitch and its wave, surge, crouch, hops, a flutter's `hz`.
 
+local BogSerpentStyle = require("./MonsterStyles/BogSerpent") :: any
+local RotEntStyle = require("./MonsterStyles/RotEnt") :: any
+
 local RigidStyles = {}
 
 export type Pose = { [string]: number }
@@ -115,8 +118,8 @@ export type Style = {
 	calm: Pose,
 	stalk: Pose?,
 	actions: { [string]: Action },
-	flinch: { push: number, tilt: number, drop: number, squash: number },
-	stun: { roll: number, pitch: number, hz: number, drop: number, twitch: number },
+	flinch: { push: number, tilt: number, drop: number, squash: number, nP: number? }, -- nP: rad a serpent's neck is thrown
+	stun: { roll: number, pitch: number, hz: number, drop: number, twitch: number, nP: number? }, -- nP: rad its neck hangs forward
 	basic: { string },
 	abilities: { [string]: string },
 	throw: string?,
@@ -989,49 +992,48 @@ local function deathFall(o: { [string]: any }): Action
 	}
 end
 
--- A serpent's death: the head rears, then it sinks onto its side, the tail stills, a fade begins.
-local function deathSink(o: { [string]: any }): Action
+-- A serpent sinks (its coils stay flat on the ground; 2026-12-23: the whole hoop used to roll over and stood on its
+-- edge): the neck jerks back, holds, loses its strength and falls forward over the coils, the head strikes the ground,
+-- lifts once and lies. (Neither is `sided`: the frostWyrm's neck leans one way at rest, and thrown to the other side
+-- its head ends under the ground.)
+local function deathSink(_o: { [string]: any }): Action
+	local lie: Pose = { nP = deg(162), nY = deg(16), hP = deg(66), calmTail = 1 }
 	return {
-		strike = 0.12,
-		follow = 0.35,
-		recover = 0.33,
+		strike = 0.14,
+		follow = 0.65,
+		recover = 0.65,
 		hold = true,
-		sided = true,
 		keys = {
-			key("S", 1, "out", { rear = deg(10), y = 0.02, nP = -deg(20) }),
-			key("F", 1, "inout", { tip = deg(40), y = -0.02, nP = deg(40), calmTail = 1, ground = 1 }),
-			key(
-				"R",
-				1,
-				"inout",
-				{ tip = o.tip or deg(80), nP = deg(60), calmTail = 1, ground = 1, settle = 1, alpha = 0.3 }
-			),
+			key("S", 1, "out", { nP = -deg(34), hP = deg(4), calmTail = 0.3 }),
+			key("F", 0.25, "inout", { nP = -deg(24), nY = deg(8), calmTail = 0.6 }),
+			key("F", 0.5, "in", { nP = deg(40), nY = deg(14), hP = -deg(6), calmTail = 0.8 }),
+			key("F", 1, "in", lie),
+			key("R", 0.15, "out", from(lie, { nP = deg(152), hP = deg(62) })),
+			key("R", 0.32, "in", from(lie, { nP = deg(163) })),
+			-- the last breath goes out of it: the neck sinks onto the coils and slides down their side
+			key("R", 1, "out", { nP = deg(180), nY = deg(34), hP = deg(84), calmTail = 1 }),
 		},
 	}
 end
 
--- A serpent's death throes: it rears, thrashes from side to side (the tail curling), flops onto its side, stills.
-local function deathWrithe(o: { [string]: any }): Action
-	local tip = o.tip or deg(70)
+-- A serpent's death throes: it rears, the neck lashes from side to side (the tail curling), drops aslant over the
+-- coils onto the ground, stills.
+local function deathWrithe(_o: { [string]: any }): Action
+	local lie: Pose = { nP = deg(162), nY = deg(20), hP = deg(66), calmTail = 1 }
 	return {
-		strike = 0.12,
-		follow = 0.5,
-		recover = 0.35,
+		strike = 0.14,
+		follow = 0.85,
+		recover = 0.45,
 		hold = true,
-		sided = true,
 		keys = {
-			key("S", 1, "out", { rear = deg(14), y = 0.03, nP = -deg(25), tC = deg(20) }),
-			key("F", 0.25, "inout", { rear = deg(8), wig = deg(18), tC = deg(30), nY = deg(20) }),
-			key("F", 0.5, "inout", { rear = deg(5), wig = -deg(14), tC = -deg(20), nY = -deg(15) }),
-			key("F", 0.75, "inout", { rear = deg(3), wig = deg(9), tC = deg(15), nY = deg(10), calmTail = 0.5 }),
-			key("F", 1, "in", { wig = deg(3), tip = tip, nP = deg(50), calmTail = 1, ground = 1, settle = 1 }),
-			key("R", 0.3, "out", { wig = deg(3), tip = tip - deg(6), nP = deg(45), calmTail = 1, ground = 1 }),
-			key(
-				"R",
-				1,
-				"inout",
-				{ wig = deg(3), tip = tip, nP = deg(55), calmTail = 1, ground = 1, settle = 1, alpha = 0.25 }
-			),
+			key("S", 1, "out", { nP = -deg(40), tC = deg(20) }),
+			key("F", 0.22, "inout", { nP = deg(24), nY = -deg(36), tC = deg(30) }),
+			key("F", 0.42, "inout", { nP = -deg(22), nY = deg(34), tC = -deg(16) }),
+			key("F", 0.62, "inout", { nP = deg(28), nY = -deg(16), tC = deg(8), calmTail = 0.5 }),
+			key("F", 1, "in", lie),
+			key("R", 0.15, "out", from(lie, { nP = deg(152), hP = deg(62) })),
+			key("R", 0.32, "in", from(lie, { nP = deg(163) })),
+			key("R", 1, "out", { nP = deg(182), nY = deg(44), hP = deg(84), calmTail = 1 }),
 		},
 	}
 end
@@ -2182,6 +2184,11 @@ local STYLES: { [string]: Style } = {
 	ent = ENT,
 	cat = CAT,
 }
+
+-- the kinds given a skeleton on 2026-12-23, a file each
+for id, made in { bogSerpent = BogSerpentStyle, rotEnt = RotEntStyle } :: { [string]: any } do
+	STYLES[id] = made
+end
 
 function RigidStyles.get(id: string): Style?
 	return STYLES[id]

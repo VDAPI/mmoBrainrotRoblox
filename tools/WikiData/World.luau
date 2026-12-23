@@ -298,7 +298,8 @@ local function spawnTotals(): { [string]: any }
 	local out: { [string]: any } = {}
 	for _, mapId in Clean.keys(Spawns.byMap) do
 		for _, s in Spawns.byMap[mapId] do
-			if s.areaId then
+			-- (2026-12-23: a camp's own Elite, AreaSpawns.placeElites, is no group of the area with its respawn)
+			if s.areaId and not (s.variant == "elite" and s.post) then
 				local t = out[s.areaId]
 				if not t then
 					t = { groups = 0, monsters = 0, respawnMin = s.respawn.min, respawnMax = s.respawn.max }

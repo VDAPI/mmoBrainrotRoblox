@@ -1,0 +1,418 @@
+{
+ "model": "lynx",
+ "source": "tools/anim/rigskin",
+ "units": "studs",
+ "size": [
+  4.35329,
+  3.61,
+  1.818
+ ],
+ "bones": [
+  {
+   "name": "Root",
+   "parent": null,
+   "head": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tail": [
+    0.0,
+    0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "Pelvis",
+   "parent": "Root",
+   "head": [
+    0.0,
+    1.95,
+    1.2
+   ],
+   "tail": [
+    0.0,
+    2.0,
+    0.75
+   ]
+  },
+  {
+   "name": "Spine1",
+   "parent": "Pelvis",
+   "head": [
+    0.0,
+    2.0,
+    0.7
+   ],
+   "tail": [
+    0.0,
+    1.98,
+    0.3
+   ]
+  },
+  {
+   "name": "Spine2",
+   "parent": "Spine1",
+   "head": [
+    0.0,
+    1.98,
+    0.25
+   ],
+   "tail": [
+    0.0,
+    1.95,
+    -0.15
+   ]
+  },
+  {
+   "name": "Chest",
+   "parent": "Spine2",
+   "head": [
+    0.0,
+    1.95,
+    -0.2
+   ],
+   "tail": [
+    0.0,
+    1.95,
+    -0.95
+   ]
+  },
+  {
+   "name": "Neck1",
+   "parent": "Chest",
+   "head": [
+    0.0,
+    2.2,
+    -0.95
+   ],
+   "tail": [
+    0.0,
+    2.45,
+    -1.2
+   ]
+  },
+  {
+   "name": "Neck2",
+   "parent": "Neck1",
+   "head": [
+    0.0,
+    2.45,
+    -1.2
+   ],
+   "tail": [
+    0.0,
+    2.75,
+    -1.5
+   ]
+  },
+  {
+   "name": "Head",
+   "parent": "Neck2",
+   "head": [
+    0.0,
+    2.75,
+    -1.5
+   ],
+   "tail": [
+    0.0,
+    2.8,
+    -2.1
+   ]
+  },
+  {
+   "name": "Jaw",
+   "parent": "Head",
+   "head": [
+    0.0,
+    2.62,
+    -1.72
+   ],
+   "tail": [
+    0.0,
+    2.52,
+    -2.1
+   ]
+  },
+  {
+   "name": "EarR",
+   "parent": "Head",
+   "head": [
+    0.33,
+    3.12,
+    -1.58
+   ],
+   "tail": [
+    0.42,
+    3.5,
+    -1.62
+   ]
+  },
+  {
+   "name": "EarL",
+   "parent": "Head",
+   "head": [
+    -0.33,
+    3.12,
+    -1.58
+   ],
+   "tail": [
+    -0.42,
+    3.5,
+    -1.62
+   ]
+  },
+  {
+   "name": "Tail1",
+   "parent": "Pelvis",
+   "head": [
+    0.0,
+    2.1,
+    1.52
+   ],
+   "tail": [
+    0.0,
+    2.06,
+    1.75
+   ]
+  },
+  {
+   "name": "Tail2",
+   "parent": "Tail1",
+   "head": [
+    0.0,
+    2.06,
+    1.75
+   ],
+   "tail": [
+    0.0,
+    2.04,
+    2.0
+   ]
+  },
+  {
+   "name": "FR_Blade",
+   "parent": "Chest",
+   "head": [
+    0.36,
+    2.15,
+    -0.72
+   ],
+   "tail": [
+    0.3,
+    2.62,
+    -0.52
+   ]
+  },
+  {
+   "name": "FR_Shoulder",
+   "parent": "FR_Blade",
+   "head": [
+    0.38,
+    1.72,
+    -0.92
+   ],
+   "tail": [
+    0.38,
+    1.18,
+    -0.56
+   ]
+  },
+  {
+   "name": "FR_Elbow",
+   "parent": "FR_Shoulder",
+   "head": [
+    0.38,
+    1.15,
+    -0.55
+   ],
+   "tail": [
+    0.35,
+    0.42,
+    -0.79
+   ]
+  },
+  {
+   "name": "FR_Paw",
+   "parent": "FR_Elbow",
+   "head": [
+    0.34,
+    0.33,
+    -0.83
+   ],
+   "tail": [
+    0.34,
+    0.14,
+    -1.2
+   ]
+  },
+  {
+   "name": "FL_Blade",
+   "parent": "Chest",
+   "head": [
+    -0.38,
+    2.15,
+    -0.7
+   ],
+   "tail": [
+    -0.31,
+    2.62,
+    -0.5
+   ]
+  },
+  {
+   "name": "FL_Shoulder",
+   "parent": "FL_Blade",
+   "head": [
+    -0.4,
+    1.72,
+    -0.88
+   ],
+   "tail": [
+    -0.43,
+    1.18,
+    -0.48
+   ]
+  },
+  {
+   "name": "FL_Elbow",
+   "parent": "FL_Shoulder",
+   "head": [
+    -0.43,
+    1.15,
+    -0.47
+   ],
+   "tail": [
+    -0.44,
+    0.42,
+    -0.69
+   ]
+  },
+  {
+   "name": "FL_Paw",
+   "parent": "FL_Elbow",
+   "head": [
+    -0.45,
+    0.33,
+    -0.73
+   ],
+   "tail": [
+    -0.53,
+    0.14,
+    -1.08
+   ]
+  },
+  {
+   "name": "HR_Hip",
+   "parent": "Pelvis",
+   "head": [
+    0.34,
+    1.95,
+    1.18
+   ],
+   "tail": [
+    0.45,
+    1.25,
+    0.92
+   ]
+  },
+  {
+   "name": "HR_Knee",
+   "parent": "HR_Hip",
+   "head": [
+    0.46,
+    1.2,
+    0.92
+   ],
+   "tail": [
+    0.56,
+    0.9,
+    1.65
+   ]
+  },
+  {
+   "name": "HR_Hock",
+   "parent": "HR_Knee",
+   "head": [
+    0.57,
+    0.87,
+    1.72
+   ],
+   "tail": [
+    0.64,
+    0.36,
+    1.52
+   ]
+  },
+  {
+   "name": "HR_Paw",
+   "parent": "HR_Hock",
+   "head": [
+    0.66,
+    0.27,
+    1.47
+   ],
+   "tail": [
+    0.66,
+    0.14,
+    1.12
+   ]
+  },
+  {
+   "name": "HL_Hip",
+   "parent": "Pelvis",
+   "head": [
+    -0.34,
+    1.95,
+    1.18
+   ],
+   "tail": [
+    -0.45,
+    1.25,
+    0.95
+   ]
+  },
+  {
+   "name": "HL_Knee",
+   "parent": "HL_Hip",
+   "head": [
+    -0.46,
+    1.2,
+    0.95
+   ],
+   "tail": [
+    -0.52,
+    0.92,
+    1.75
+   ]
+  },
+  {
+   "name": "HL_Hock",
+   "parent": "HL_Knee",
+   "head": [
+    -0.53,
+    0.9,
+    1.83
+   ],
+   "tail": [
+    -0.61,
+    0.36,
+    1.84
+   ]
+  },
+  {
+   "name": "HL_Paw",
+   "parent": "HL_Hock",
+   "head": [
+    -0.64,
+    0.27,
+    1.82
+   ],
+   "tail": [
+    -0.65,
+    0.14,
+    1.48
+   ]
+  }
+ ]
+}

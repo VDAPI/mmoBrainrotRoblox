@@ -200,7 +200,7 @@ T.describe("Level house pads (2026-10-31)", function()
 			local n = 0
 			for _, b in TownGen.all(city, TownTerrain.heightAt) :: { Item } do
 				for _, slot in b.bp.kits do
-					if slot.key == "prop:lamp" or slot.key == "prop:well" then
+					if slot.key == "prop:lamp" or slot.key == "prop:well" or b.tag == "well" then
 						n += 1
 						local r = if slot.key == "prop:lamp" then KitSeat.LAMP else KitSeat.WELL
 						local rot = math.rad(b.at.rot)

@@ -1027,7 +1027,10 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 		return if n > 0.7 then "Salt" elseif n > 0.4 then "LeafyGrass" else "Ground"
 	end
 	for _, patch in Shape.patches do
-		local d = math.sqrt((x - patch.x) ^ 2 + (z - patch.z) ^ 2)
+		local x2, z2 = patch.x2, patch.z2
+		local d = if x2 and z2
+			then TerrainLayers.segDist(patch.x, patch.z, x2, z2, x, z)
+			else math.sqrt((x - patch.x) ^ 2 + (z - patch.z) ^ 2)
 		if d < patch.r + 4 * (n - 0.5) then
 			return patch.material
 		end

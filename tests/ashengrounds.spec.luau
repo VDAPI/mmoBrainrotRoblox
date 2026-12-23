@@ -107,7 +107,15 @@ describe("Ashen hunting grounds: homes", function()
 	it("keeps the homes off the hideouts, caves, portals and respawn points", function()
 		for _, h in plan.homes do
 			for _, c in AreaSpawns.reservedCircles(DATA) do
-				expect((h.x - c.x) ^ 2 + (h.z - c.z) ^ 2 >= c.r ^ 2).toBe(true)
+				local r = c.r
+				for _, lair in DATA.lairs or {} do
+					-- 2026-12-23: a camp's own packs lie beside the hideout in its model: only out of the circle itself
+					local own = h.theme == "camp" and lair.place ~= nil and lair.area == h.area
+					if own and lair.x == c.x and lair.z == c.z then
+						r = lair.r + AshenPatrol.PACK_RADIUS
+					end
+				end
+				expect((h.x - c.x) ^ 2 + (h.z - c.z) ^ 2 >= r ^ 2).toBe(true)
 			end
 			for _, c in DATA.avoid do
 				-- R08: a camp's home lies inside its camp's own circle (the model's walls keep the others out)
@@ -271,7 +279,7 @@ describe("Ashen hunting grounds: packs", function()
 			end
 			local groups = 0
 			for _, s in Spawns.byMap.ashen do
-				if s.areaId == area.id then
+				if s.areaId == area.id and s.variant == "normal" then -- (2026-12-23: the camps' Elites roam nowhere)
 					groups += 1
 				end
 			end

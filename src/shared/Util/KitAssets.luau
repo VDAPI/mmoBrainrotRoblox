@@ -29,6 +29,8 @@ export type Slot = {
 	skirt: number?,
 	ry: number?, -- 2026-12-08: a prop's frame turn (Blueprint.beginProp)
 	fx: boolean?,
+	tilt: number?, -- miasto R19: degrees about the slot's local Z (a ramp's paving on its slope)
+	room: number?, -- miasto R21: studs to the nearest building (a tree or a bush inside the city's walls)
 }
 export type Placement = {
 	template: Model,
@@ -244,7 +246,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 	end
 	return function(slot: Slot, base: CFrame): Placement?
 		local foot = base * Vector3.new(slot.p[1], slot.p[2], slot.p[3])
-		local picked = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s, slot.x)
+		local picked = KitPick.pick(slot.key, biome, foot.X, foot.Z, slot.s, slot.x, slot.room)
 		if not picked then
 			return nil
 		end
@@ -259,7 +261,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 				variant = fallback,
 				fit = choice.fit,
 				size = choice.size * fallback.scale[1] / choice.variant.scale[1],
-				yaw = fallback.turn or 0,
+				yaw = if fallback.yaw then choice.yaw else fallback.turn or 0,
 				sink = fallback.sink or 0,
 			}
 		end
@@ -327,6 +329,13 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 				math.rad(choice.yaw + (slot.ry or 0)),
 				0
 			)
+		-- miasto R19: a slot lying on a slope: the model sinks and is stretched along the tilted frame
+		local frame = base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)
+		local tilt = slot.tilt
+		if tilt then
+			frame *= CFrame.Angles(0, 0, math.rad(tilt))
+			cframe = CFrame.new(foot) * frame * CFrame.new(0, -drop, 0) * CFrame.Angles(0, math.rad(choice.yaw), 0)
+		end
 		local anchor = choice.variant.anchor
 		if anchor then
 			-- 2026-12-16: the model's anchor point (not its box centre) on the slot's foot
@@ -341,7 +350,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 			persistent = string.sub(slot.key, 1, 9) == "landmark:" and choice.size >= Config.Kit.persistentSize,
 			stretch = stretch,
 			-- along the slot's own X: the build's, turned by a prop's frame (a bridge runs along the build's Z)
-			axis = if stretch then (base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)).XVector else nil,
+			axis = if stretch then frame.XVector else nil,
 			extent = math.max(t.height, t.width),
 			skirt = slot.skirt,
 			plan = choice.variant.plan,

@@ -19,6 +19,8 @@
 --   pose is solved on the model turned to face -Z with its Hips joint over the root, and the Hips' Transform carries
 --   the correction (Logic/BipedPose.hipsFixed).
 
+local SalamanderRig = require("./MonsterRigs/salamander") :: any
+
 local BipedRigs = {}
 
 -- The name rules: bone names of other biped exports (Tripo Auto Rig Biped on dragons: Vaelgrath) onto the Mixamo keys
@@ -70,6 +72,7 @@ export type Map = {
 }
 
 local MAPS: { [string]: Map } = {
+	salamander = SalamanderRig,
 	-- the regular wyvern (Tripo Auto Rig, 71 bones, front -Z, standing on its root): the spine hangs from the root, the
 	-- pelvis bone_1 carries the legs and the tail, so the root is the Hips turned about the pelvis. Legs: hip bone_2 /
 	-- bone_12, knee bone_3 / bone_13, the hock bone_4 / bone_14 (the IK's ankle; the metatarsus below keeps its slant)
@@ -121,6 +124,15 @@ local MAPS: { [string]: Map } = {
 	-- the specter (Mixamo, 48 bones; the look's root 2.5 under the robe's hem): no feet, the robe below the knees. Its
 	-- feet are points under the knees; the legs trail as the robe (Logic/SpiritMotion)
 	specter = {
+		virtual = {
+			LeftFoot = { from = "LeftLeg", offset = { 0, -0.8, 0 } },
+			RightFoot = { from = "RightLeg", offset = { 0, -0.8, 0 } },
+		},
+		unit = { bone = "mixamorig:Hips", height = 4.69 },
+		muzzle = { key = "RightHand", offset = { 0.05, -0.2, -0.1 } },
+	},
+	-- the forest wraith (2026-12-23): the specter's skeleton, footless too; without the map it fell back to its old clips
+	forestWraith = {
 		virtual = {
 			LeftFoot = { from = "LeftLeg", offset = { 0, -0.8, 0 } },
 			RightFoot = { from = "RightLeg", offset = { 0, -0.8, 0 } },

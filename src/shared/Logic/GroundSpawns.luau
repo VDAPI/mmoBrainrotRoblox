@@ -3,6 +3,7 @@
 -- a map with ground rules (Data/MeadowsGrounds for the Meadows) swaps the generated groups of each ruled area
 -- (Logic/AreaSpawns.region) for the ground's own groups:
 --   * camp: one group waiting at a site of the ground (a post: no fresh place on respawn, no wandering),
+--     (`posts`: more such groups of the same place),
 --   * packs: groups of one kind walking a closed loop over the ground (`route`; MonsterService moves them, `step`),
 --     the first member in front (`slot`),
 --   * ambush: pairs of posts on both sides of a road (`ambushPosts`); a fight with one pulls its `partner`,
@@ -368,6 +369,11 @@ local function groundGroups(
 	if camp and sites and sites[camp.at] then
 		local site = sites[camp.at]
 		local s = add(`{area.id}_camp`, "camp", site.x + camp.dx, site.z + camp.dz, camp.sizes, camp.kind, 4)
+		s.post = true
+	end
+	for i, post in ground.posts or {} do
+		local site = assert(sites and sites[post.at], post.at)
+		local s = add(`{area.id}_home{i}`, "camp", site.x + post.dx, site.z + post.dz, post.sizes, post.kind, 4)
 		s.post = true
 	end
 	if ground.packs then

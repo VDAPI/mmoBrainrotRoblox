@@ -12,59 +12,68 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 describe("the Old Oakwood (world_old_oakwood_01, prepared)", function()
 	local entry = ModelFloor.entry("old_oakwood")
 	local geo, at = entry.geo, entry.placement.at
+	local SCALE = assert(entry.place.scale, "enlarged 2026-12-23")
 
 	it("keeps its glade open and lets a player in, through the arch in the great trunk and into the den", function()
-		expect(ModelFloor.open(geo, { 0, -24, 14 })).toBe(true)
-		local feet, why = ModelFloor.walk(geo, { { 0, -64 }, { 0, -24 }, { -2, 0 }, { -2, 32 } }, 0)
+		expect(ModelFloor.open(geo, ModelFloor.art(entry, { { 0, -24, 14 } })[1])).toBe(true)
+		local feet, why =
+			ModelFloor.walk(geo, ModelFloor.art(entry, { { 0, -64 }, { 0, -24 }, { -2, 0 }, { -2, 32 } }), 0)
 		expect(why).toBe("walked")
 		expect(math.abs(assert(feet, "behind the oak")) < 1.5).toBe(true)
-		feet, why = ModelFloor.walk(geo, { { 0, -24 }, { -26, -14 }, { -36, -10.3 } }, 0)
+		feet, why = ModelFloor.walk(geo, ModelFloor.art(entry, { { 0, -24 }, { -26, -14 }, { -36, -10.3 } }), 0)
 		expect(why).toBe("walked")
 	end)
 
 	it("carries a player all along the seven knolls, up a root and down a log", function()
-		local feet, why = ModelFloor.walk(geo, {
-			{ 0, -56 },
-			{ -14, -47.8 },
-			{ -17, -47 },
-			{ -26, -45 },
-			{ -33, -42 },
-			{ -41, -38 },
-			{ -49, -29 },
-			{ -54, -14 },
-			{ -53, 2 },
-			{ -49, 15 },
-			{ -46, 24 },
-			{ -41, 33 },
-			{ -35, 41 },
-			{ -26, 47 },
-			{ -17, 51 },
-			{ -8, 53 },
-			{ 2, 53 },
-			{ 13, 52 },
-			{ 22, 49 },
-			{ 30, 45 },
-			{ 38, 41 },
-			{ 49, 32 },
-			{ 56, 20 },
-			{ 57, 7 },
-			{ 57, 2 },
-			{ 54.2, -34.6 },
-			{ 46, -41 },
-			{ 20, -47 },
-			{ 0, -52 },
-		}, 0)
+		local feet, why = ModelFloor.walk(
+			geo,
+			ModelFloor.art(entry, {
+				{ 0, -56 },
+				{ -14, -47.8 },
+				{ -17, -47 },
+				{ -26, -45 },
+				{ -33, -42 },
+				{ -41, -38 },
+				{ -49, -29 },
+				{ -54, -14 },
+				{ -53, 2 },
+				{ -49, 15 },
+				{ -46, 24 },
+				{ -41, 33 },
+				{ -35, 41 },
+				{ -26, 47 },
+				{ -17, 51 },
+				{ -8, 53 },
+				{ 2, 53 },
+				{ 13, 52 },
+				{ 22, 49 },
+				{ 30, 45 },
+				{ 38, 41 },
+				{ 49, 32 },
+				{ 56, 20 },
+				{ 57, 7 },
+				{ 57, 2 },
+				{ 54.2, -34.6 },
+				{ 46, -41 },
+				{ 20, -47 },
+				{ 0, -52 },
+			}),
+			0
+		)
 		expect(why).toBe("walked")
 		expect(math.abs(assert(feet, "the way out")) < 1).toBe(true)
 	end)
 
 	it("steps nine brackets from the root's back up to the owl's hole, each a jump from the last", function()
-		local feet, why =
-			ModelFloor.walk(geo, { { 23, 27 }, { 20, 25 }, { 17, 23.6 }, { 14, 21.8 }, { 11.8, 20.7 } }, 0)
+		local feet, why = ModelFloor.walk(
+			geo,
+			ModelFloor.art(entry, { { 23, 27 }, { 20, 25 }, { 17, 23.6 }, { 14, 21.8 }, { 11.8, 20.7 } }),
+			0
+		)
 		expect(why).toBe("walked")
 		local caps = {}
 		for _, c in geo.collide :: { any } do
-			if c.kind == "cyl" and math.abs(c.z[2] - c.z[1] - 0.9) < 0.01 then
+			if c.kind == "cyl" and math.abs(c.z[2] - c.z[1] - 0.9 * SCALE) < 0.01 then
 				table.insert(caps, c)
 			end
 		end
@@ -72,13 +81,13 @@ describe("the Old Oakwood (world_old_oakwood_01, prepared)", function()
 		table.sort(caps, function(a, b)
 			return a.z[2] < b.z[2]
 		end)
-		local x, y, r, z = 11.6, 20.6, 1.6, assert(feet, "the root's back")
+		local x, y, r, z = 11.6 * SCALE, 20.6 * SCALE, 1.6 * SCALE, assert(feet, "the root's back")
 		for _, c in caps do
 			local gap = math.sqrt((c.c[1] - x) ^ 2 + (c.c[2] - y) ^ 2) - r - c.r
 			expect(`{c.z[2]} {c.z[2] - z < 4 and gap < 4}`).toBe(`{c.z[2]} true`)
 			x, y, r, z = c.c[1], c.c[2], c.r, c.z[2]
 		end
-		expect(z > 22).toBe(true)
+		expect(z > 22 * SCALE).toBe(true)
 	end)
 
 	it("keeps the forester's woodpiles of the quest off it", function()
