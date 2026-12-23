@@ -1572,4 +1572,5 @@ def main():
         render_all()
 
 
-main()
+if __name__ == '__main__':     # v02 (build_v02.py) takes its helpers, the oak, the tor and the tower from here
+    main()
