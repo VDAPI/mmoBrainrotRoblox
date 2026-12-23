@@ -8,7 +8,7 @@ import numpy as np
 import wlosy as w
 
 LINE = w.Hairline({0: 0.350, 25: 0.340, 45: 0.27, 60: 0.17, 72: -0.02, 82: 0.03, 94: 0.14, 110: 0.11, 124: -0.10,
-                   148: -0.23, 164: -0.27, 180: -0.29})
+                   148: -0.24, 164: -0.31, 180: -0.34})
 
 
 def guide(pts, n):
@@ -67,15 +67,21 @@ def strand(k, P, width, thick, role, root=0.30, belly=0.42, tip=0.06, arch=0.9, 
 
 def build(seed=3):
     k = w.Kit(seed)
-    k.cap(LINE, top=0.045, band=0.26, nt=28, ns=8, role="hairdark")
+    k.cap(LINE, top=0.045, band=0.26, nt=28, ns=7, role="hairdark")
 
     def lay(pts, width, thick=0.05, n=8, role="hair", **kw):
         strand(k, guide(pts, n), width, thick, role, **kw)
 
     # the nape: short, dark, tucked in to the neck, drawn to its middle
-    for az, el, wd in ((133, -14, 0.17), (147, -25, 0.17), (161, -34, 0.16), (177, -42, 0.17), (194, -35, 0.16),
-                       (212, -25, 0.17), (229, -12, 0.15)):
-        lay([(az, 8, 0.02), (az, 0.45 * el, 0.024), (az + 0.14 * (180 - az), el, 0.004)], wd, 0.026, 6, "hairdark", root=0.6)
+    for az, el, wd in ((133, -14, 0.17), (147, -26, 0.17), (161, -38, 0.16), (177, -45, 0.17), (194, -39, 0.16),
+                       (212, -26, 0.17), (229, -12, 0.15)):
+        lay([(az, 8, 0.02), (az, 0.45 * el, 0.024), (az + 0.14 * (180 - az), el, 0.004)], wd, 0.026, 5, "hairdark", root=0.6)
+    # its edge: short ends of different lengths that hang off the skull over the neck
+    for az, to, drop, wd in ((150, 5, 0.035, 0.085), (165, 7, 0.115, 0.105), (180, -4, 0.050, 0.075),
+                             (192, -8, 0.135, 0.110), (209, -5, 0.060, 0.090)):
+        P = guide([(az, -8, 0.026), (az + 0.4 * to, -20, 0.036), (az + to, -32, 0.026)], 5)
+        P = P + np.linspace(0, 1, 5)[:, None] ** 1.6 * drop * w.unit(P * w.V(-0.35, -0.35, 0) - w.V(0, 0, 0.55))
+        strand(k, P, wd, 0.026, "hair", root=0.4, belly=0.5, tip=0.10, prof=3)
     # the sides, over the ears to the back, the lower first (s: +1 the right, -1 the left)
     for s in (1, -1):
         def side(pts, *a, **kw):

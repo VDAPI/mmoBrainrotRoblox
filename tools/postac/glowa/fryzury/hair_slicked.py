@@ -1,9 +1,9 @@
-"""hair_slicked: layered hair down to the jaw. A centre parting, two longer locks falling along the cheeks, the ears
-covered; at the back three tiers of big locks that end at different heights over the collar, their tips tucked under and a
-few kicking out.
+"""hair_slicked: a layered cut to the jaw, parted on the character's left (-X). The bigger half sweeps over the forehead
+and falls over the right ear to the jaw; the left side is tucked behind the ear. At the back a short full layer rounds the
+crown and ends on the occiput; under it, clearly stepped, a longer one hugs the nape down to the collar.
 
-Every lock is laid by hand: a place on the parting, where it passes the skull, then points (azimuth, z, distance from the
-head's axis). Azimuths are for the right side (+X); `s` -1 mirrors."""
+A lock = points on the skull (azimuth, elevation, lift over the scalp; 0 = the front, 90 = +X, 180 = the back), then
+points off it (azimuth, z, distance from the head's axis). `tress` and `bends` are used by other hairstyles."""
 import math
 
 import numpy as np
@@ -12,26 +12,11 @@ import wlosy as w
 from wlosy import V, smooth, unit
 
 from fryzury.hair_long import spline
+from fryzury.hair_short import guide
 
-LINE = w.Hairline({0: 0.350, 25: 0.335, 45: 0.27, 62: 0.16, 76: 0.02, 90: -0.02, 110: -0.10, 125: -0.24, 150: -0.31,
-                   180: -0.33})
-
-
-def part(t):
-    """The parting: t 0 = the front hairline, 1 = the crown."""
-    return w.HEAD.shoot(np.array([[0.012 * math.sin(t * 5), 0.40 - 0.58 * t, 0.0]]), np.array([[0, 0, 1.0]]))[0]
-
-
-def over(t, az, el, lift, puff, n=7):
-    """From the parting along the skull to a direction, `lift` over the scalp, `puff` more on the way (the rise of the
-    root)."""
-    a, b = unit(part(t)), unit(w.on_head(az, el))
-    s = np.linspace(0, 1, n)
-    th = math.acos(np.clip(a @ b, -1, 1))
-    D = (np.sin((1 - s) * th)[:, None] * a + np.sin(s * th)[:, None] * b) / math.sin(th)
-    P = w.HEAD.shoot(np.zeros_like(D), D)
-    h = 0.012 + (lift - 0.012) * smooth(s / 0.35) + puff * np.sin(np.pi * s ** 0.6)
-    return P + w.HEAD.normal(P, 0.04) * h[:, None]
+LINE = w.Hairline({-180: -0.33, -150: -0.31, -124: -0.16, -110: 0.08, -96: 0.15, -84: 0.09, -74: 0.05, -60: 0.18,
+                   -45: 0.27, -25: 0.335, -10: 0.360, 10: 0.350, 25: 0.335, 45: 0.27, 62: 0.16, 76: 0.02, 90: -0.02,
+                   110: -0.10, 125: -0.24, 150: -0.31}, mirror=False)
 
 
 def at(az, z, r):
@@ -83,30 +68,34 @@ def bends(P, n):
     return np.stack([np.interp(np.linspace(0, L[-1], n), L, P[:, i]) for i in range(3)], -1)
 
 
-def fall(k, s, t, az, el, pts, width, thick, lift=0.06, puff=0.03, n=11, ridge=0.0, **kw):
-    """A lock from the parting at `t`, over the skull at (az, el), down through `pts` (az, z, r)."""
-    keys = list(over(t, s * az, el, lift, puff)) + [at(s * a, z, r) for a, z, r in pts]
-    P = spline(keys, 40)
-    for i in range(12, 40):
-        for _ in range(4):
+def course(head, down, n, gap=0.035):
+    """The points as one curve of n points, kept `gap` off the head and the shoulders where it leaves the skull."""
+    P = guide(head, 3 * len(head))
+    if down:
+        P = np.vstack([P, [at(*q) for q in down]])
+    P = spline(P, 60)
+    free = down[0][1] + 0.12 if down else -9
+    for i in range(12, 60):
+        for _ in range(4 if P[i][2] < free else 0):
             d, g = w.GRID.at(w.GRID.solid, P[i])
-            if d >= 0.035:
+            if d >= gap:
                 break
-            P[i] = P[i] + unit(g) * (0.035 - d)
-    for _ in range(12):
+            P[i] = P[i] + unit(g) * (gap - d)
+    for _ in range(8):
         P[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
-    tress(k, bends(P, n), width, thick, ridge=s * ridge, **kw)
+    return bends(P, n)
 
 
 def lining(k):
-    """The dark mass under the locks from the ears to the nape: a sheet seen from outside and from under the jaw."""
-    azs, rows = np.linspace(72, 288, 15), np.linspace(0, 1, 5)
+    """The dark mass under the locks from the right cheek round the nape to behind the tucked ear: a sheet seen from
+    outside and from under the jaw."""
+    azs, rows = np.linspace(72, 246, 14), np.linspace(0, 1, 5)
     G = []
     for i, az in enumerate(azs):
-        b = abs(math.cos(math.radians(az))) if 90 < az < 270 else 0
-        hem = -0.31 - 0.16 * b + 0.06 * (-1) ** i
+        b = max(-math.cos(math.radians(az)), 0)
+        hem = -0.33 - 0.14 * b + 0.05 * (-1) ** i
         for r in rows:
-            G.append(at(az, 0.05 + (hem - 0.05) * r, (0.545 + 0.035 * b) * (1 - 0.22 * r ** 2)))
+            G.append(at(az, 0.05 + (hem - 0.05) * r, (0.525 + 0.045 * b) * (1 - (0.18 + 0.20 * b) * r ** 1.5)))
     n, m = len(azs), len(rows)
     v = np.array(G)
     f = [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(n - 1) for j in range(m - 1)]
@@ -124,49 +113,65 @@ def build(seed=11):
     k = w.Kit(seed)
     k.cap(LINE, top=0.045, band=0.22, nt=28, ns=8, role="hairdark")
     lining(k)
-    # tier 1, the longest: ends over the collar, drawn in to the neck
-    for s, az, z, wd in ((1, 108, -0.50, 0.26), (1, 134, -0.55, 0.27), (1, 160, -0.61, 0.27), (-1, 174, -0.58, 0.25),
-                         (-1, 148, -0.60, 0.28), (-1, 118, -0.51, 0.28)):
-        fall(k, s, 0.9, az, 0, [(az + 2, -0.22, 0.550), (az + 4, z + 0.13, 0.545), (az + 8, z, 0.40)], wd + 0.03, 0.04,
-             lift=0.012, puff=0.0, n=9, role="hair" if az == 160 else "hairdark", tip=0.10)
-    # tier 2: down to under the ears, swinging back
-    for s, t, az, a1, z, wd, role in (
-            (1, 0.62, 104, 118, -0.36, 0.32, "hair"), (1, 0.90, 132, 146, -0.43, 0.35, "hair"),
-            (-1, 1.0, 180, 188, -0.40, 0.36, "hair"), (-1, 0.92, 142, 154, -0.46, 0.30, "hairlight"),
-            (-1, 0.65, 108, 124, -0.38, 0.35, "hair")):
-        fall(k, s, t, az, 8, [((az + a1) / 2, -0.08, 0.600), (a1, z + 0.14, 0.608), (a1 + 4, z + 0.03, 0.565), (a1 + 6, z - 0.02, 0.515)], wd, 0.05,
-             lift=0.034, puff=0.012, ridge=0.4)
-    # tier 3: the short top layer off the crown
-    for s, t, az, a1, z, wd, role in (
-            (1, 0.80, 112, 129, -0.17, 0.35, "hair"), (1, 1.0, 150, 162, -0.09, 0.38, "hairlight"),
-            (-1, 1.0, 170, 177, -0.20, 0.34, "hair"), (-1, 0.90, 136, 150, -0.07, 0.31, "hair"), (-1, 0.74, 108, 124, -0.19, 0.32, "hair")):
-        q = 1 - 0.075 * math.sin(math.radians(a1))  # the head is narrower than it is deep
-        fall(k, s, t, az, 26, [((az + a1) / 2, 0.10, 0.665 * q), (a1, z + 0.12, 0.690 * q),
-                               (a1 + 4, z + 0.01, 0.650 * q), (a1 + 6, z - 0.05, 0.610 * q)], wd, 0.046,
-             lift=0.072, puff=0.042, arch=0.6, n=10, role=role, ridge=0.4)
-    for s in (1, -1):
-        q = 0.03 * s
-        # the sides, swept back over the ear: the longest under, the shorter over it
-        fall(k, s, 0.52, 88, 8, [(94, -0.10, 0.590), (100, -0.32, 0.585), (108, -0.50 + q, 0.46)], 0.32, 0.055,
-             lift=0.055, ridge=0.3)
-        fall(k, s, 0.34, 70, 14, [(75, -0.06, 0.595), (80, -0.30, 0.60), (88, -0.53 - q, 0.47)], 0.32, 0.06, lift=0.055,
-             puff=0.035, ridge=0.3, n=12)
-        fall(k, s, 0.60, 84, 26, [(94, 0.08, 0.625), (103, -0.13, 0.640), (112, -0.30 - q, 0.545)], 0.29, 0.055,
-             lift=0.075, puff=0.035, ridge=0.4)
-        # the lock beside the front one, closing the temple
-        fall(k, s, 0.16, 58, 24, [(66, 0.06, 0.600), (69, -0.20, 0.605), (68, -0.40, 0.570), (62, -0.53, 0.485)], 0.28,
-             0.06, lift=0.055, puff=0.055, n=12, ridge=0.3)
-        # the long lock along the cheek: up off the parting, open over the forehead, its tip under the jaw
-        fall(k, s, 0.02, 38, 33, [(56, 0.10, 0.600), (58, -0.15, 0.595), (54, -0.40, 0.580), (43, -0.61 + q, 0.49)], 0.22,
-             0.06, lift=0.075, puff=0.055, n=14, role="hairlight" if s > 0 else "hair", ridge=-0.3, belly=0.45, tip=0.06)
-    # thin strands: over the big locks, at the hem kicking out, one off each cheek lock
-    for s, t, az, el, pts, wd in (
-            (1, 0.9, 132, 12, [(138, -0.05, 0.615), (147, -0.22, 0.650), (150, -0.36, 0.640)], 0.075),
-            (-1, 0.9, 138, 24, [(146, 0.06, 0.635), (150, -0.22, 0.680), (150, -0.36, 0.620)], 0.080),
-            (1, 1.0, 176, 10, [(180, -0.12, 0.630), (184, -0.34, 0.655), (178, -0.52, 0.600)], 0.075),
-            (-1, 0.6, 96, 10, [(106, -0.10, 0.660), (114, -0.34, 0.620), (116, -0.50, 0.560)], 0.075),
-            (1, 0.6, 112, 6, [(118, -0.16, 0.650), (124, -0.36, 0.610), (124, -0.49, 0.640)], 0.075),
-            (1, 0.01, 30, 36, [(49, 0.10, 0.600), (50, -0.14, 0.615), (45, -0.38, 0.600)], 0.055),
-            (-1, 0.04, 34, 36, [(52, 0.10, 0.625), (61, -0.16, 0.640), (60, -0.46, 0.590)], 0.060)):
-        fall(k, s, t, az, el, pts, wd, 0.024, lift=0.085 if el > 30 else 0.045, puff=0.04 if el > 30 else 0.0, n=9, prof=3, root=0.1, tip=0.05)
+
+    def lay(head, down, width, thick, n=12, role="hair", **kw):
+        tress(k, course(head, down, n), width, thick, role, **{"tip": 0.05, "belly": 0.5} | kw)
+
+    # the nape, the long layer: out from under the short one, close to the neck, the tips turned out over the collar
+    for a, da, z, r, wd in ((118, 4, -0.47, 0.42, 0.22), (141, -5, -0.58, 0.43, 0.25), (163, 5, -0.55, 0.40, 0.24),
+                            (184, -5, -0.62, 0.43, 0.27), (207, 5, -0.55, 0.42, 0.24), (229, -5, -0.60, 0.43, 0.24),
+                            (244, 4, -0.48, 0.41, 0.19)):
+        lay([(a, 14, 0.01), (a, 2, 0.028)], [(a, -0.16, 0.535), (a + da * 0.4, -0.32, 0.455), (a + da, z + 0.08, 0.385),
+                                             (a + da * 1.8, z, r)],
+            wd, 0.045, 10, ridge=da * 0.06, root=0.6, tip=0.06)
+    # the middle layer, in the shade between the two: closes the step
+    for a, da, z, wd in ((128, 8, -0.36, 0.30), (162, -6, -0.33, 0.34), (196, 6, -0.35, 0.34), (226, 7, -0.40, 0.28)):
+        lay([(a, 30, 0.02), (a, 12, 0.030)], [(a, -0.06, 0.560), (a + da * 0.5, z + 0.12, 0.525), (a + da, z, 0.440)],
+            wd, 0.045, 8, ridge=da * 0.05, root=0.5)
+    # the short layer off the crown: a full round of broad locks swinging to the left, its ends on the occiput
+    for h, down, wd, role in (
+            ([(-45, 78, 0.0), (118, 74, 0.060), (126, 42, 0.080), (131, 16, 0.090)],
+             [(136, -0.02, 0.605), (146, -0.18, 0.555)], 0.40, "hair"),
+            ([(-70, 70, 0.0), (238, 54, 0.060), (232, 30, 0.080), (232, 12, 0.090)],
+             [(234, -0.05, 0.605), (241, -0.23, 0.540)], 0.36, "hair"),
+            ([(-60, 76, 0.0), (208, 64, 0.075), (204, 38, 0.078), (205, 16, 0.076)],
+             [(209, -0.02, 0.620), (219, -0.17, 0.580)], 0.44, "hair"),
+            ([(-55, 80, 0.0), (172, 66, 0.085), (172, 38, 0.078), (175, 16, 0.073)],
+             [(180, -0.03, 0.622), (191, -0.23, 0.565)], 0.46, "hair"),
+            ([(-50, 80, 0.02), (146, 70, 0.090), (146, 40, 0.088), (150, 17, 0.082)],
+             [(155, 0.02, 0.625), (166, -0.12, 0.590)], 0.32, "hairlight")):
+        lay(h, down, wd, 0.050, 11, role, ridge=0.4, arch=0.6, root=0.45, belly=0.62)
+
+    # the left side, tucked: from the temple over the ear and down behind it
+    lay([(-45, 31, -0.01), (-68, 17, 0.032), (-93, 16.5, 0.045), (-112, 7, 0.050)],
+        [(-120, -0.12, 0.545), (-124, -0.30, 0.480), (-122, -0.50, 0.400)], 0.22, 0.045, 14, ridge=-0.3, root=0.2)
+    lay([(-26, 41, -0.01), (-58, 35, 0.045), (-96, 29, 0.060), (-122, 11, 0.070)],
+        [(-129, -0.10, 0.590), (-133, -0.29, 0.530), (-130, -0.42, 0.470)], 0.29, 0.055, 14, ridge=-0.3, root=0.45)
+    lay([(-17, 49, -0.01), (-50, 53, 0.055), (-102, 46, 0.075), (-134, 20, 0.086)],
+        [(-142, -0.02, 0.620), (-146, -0.20, 0.575)], 0.36, 0.058, 14, ridge=-0.3, root=0.45)
+
+    # the right side: over the ear, layered from the back to the front, the front one the longest
+    lay([(80, 40, 0.02), (92, 16, 0.040)], [(97, -0.08, 0.540), (100, -0.30, 0.535), (98, -0.51, 0.440)], 0.30, 0.050, 10)
+    lay([(60, 34, 0.02), (72, 14, 0.040)], [(76, -0.08, 0.545), (78, -0.30, 0.535), (72, -0.55, 0.450)], 0.30, 0.050, 10)
+    lay([(-28, 72, 0.0), (70, 74, 0.075), (100, 46, 0.085), (107, 20, 0.080)],
+        [(109, 0.0, 0.585), (115, -0.16, 0.580), (123, -0.32, 0.490)], 0.34, 0.055, 14, ridge=0.4)
+    lay([(-20, 64, 0.0), (42, 72, 0.085), (78, 46, 0.090), (87, 20, 0.075)],
+        [(90, -0.02, 0.570), (92, -0.22, 0.580), (98, -0.42, 0.500)], 0.32, 0.055, 15, "hairlight", ridge=0.4)
+    lay([(-14, 54, 0.0), (16, 63, 0.090), (54, 45, 0.095), (68, 20, 0.070)],
+        [(72, -0.04, 0.565), (73, -0.26, 0.570), (66, -0.52, 0.470)], 0.30, 0.055, 16, ridge=-0.3)
+    # the fringe: over the forehead and along the cheek to the jaw
+    lay([(-12, 43, 0.0), (6, 50, 0.095), (32, 40, 0.095), (50, 21, 0.065)],
+        [(57, 0.00, 0.570), (58, -0.22, 0.560), (52, -0.44, 0.525), (40, -0.62, 0.450)], 0.25, 0.055, 17, ridge=-0.4,
+        belly=0.45)
+    # strands on the forehead, all from the parting
+    lay([(-10, 45, 0.01), (6, 43, 0.080), (22, 31, 0.065), (34, 17, 0.030)], [], 0.13, 0.030, 9, root=0.3)
+    lay([(-11, 44, 0.02), (-2, 42, 0.070), (8, 33, 0.060), (13, 22, 0.030)], [], 0.085, 0.026, 8, prof=3, root=0.3)
+    lay([(-13, 43, 0.02), (-20, 41, 0.055), (-30, 32, 0.050), (-35, 21, 0.025)], [], 0.075, 0.024, 8, prof=3, root=0.3)
+    # thin strands: before the tucked ear, off the cheek, over the back's steps
+    lay([(-47, 33, 0.0), (-62, 18, 0.034), (-68, 3, 0.028)], [(-68, -0.10, 0.520), (-65, -0.24, 0.510)], 0.075, 0.026, 9,
+        prof=3)
+    lay([(40, 38, 0.10), (60, 20, 0.095)], [(66, -0.05, 0.610), (66, -0.26, 0.610), (57, -0.48, 0.560)], 0.075, 0.026, 9,
+        prof=3, root=0.1)
+    lay([(160, 32, 0.075), (163, 10, 0.088)], [(168, -0.10, 0.622), (177, -0.30, 0.560)], 0.085, 0.026, 8, prof=3, root=0.1)
+    lay([(214, 30, 0.085), (217, 12, 0.098)], [(222, -0.10, 0.615), (232, -0.32, 0.540)], 0.080, 0.026, 8, prof=3, root=0.1)
     return k

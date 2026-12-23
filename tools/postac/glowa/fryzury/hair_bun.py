@@ -13,8 +13,8 @@ from wlosy import V, smooth, unit
 from fryzury.hair_long import spline
 from fryzury.hair_short import guide, strand
 
-LINE = w.Hairline({0: 0.362, 14: 0.378, 30: 0.372, 44: 0.315, 57: 0.205, 68: 0.075, 75: 0.020, 84: 0.085, 96: 0.145,
-                   112: 0.090, 126: -0.110, 150: -0.290, 180: -0.330})
+LINE = w.Hairline({0: 0.362, 14: 0.378, 30: 0.372, 44: 0.315, 57: 0.205, 68: 0.105, 75: 0.090, 84: 0.150, 96: 0.185,
+                   112: 0.130, 126: -0.090, 150: -0.290, 180: -0.330})
 EL = 17.0  # the bun's height on the back of the head (degrees)
 POLE = V(0, -math.cos(math.radians(EL)), math.sin(math.radians(EL)))
 AXIS = unit(V(0.0, -1.0, 0.20))  # the way the bun looks
@@ -150,9 +150,9 @@ def build(seed=7):
                                  (136, -20, 0.36, 0.03, "hair"), (227, -158, 0.36, -0.02, "hair")):
         gather(k, az, a, wd, 0.036, 0.012, bow, -3, role, n=8, ridge=0.4, root=0.6)
     # the sides from the temples over the ears, under everything
-    for az, a, wd, puff, bow in ((110, -4, 0.28, 0.018, 0.04), (250, 187, 0.28, 0.018, -0.04), (76, 6, 0.27, 0.026, 0.06),
-                                 (284, 178, 0.27, 0.026, -0.06)):
-        gather(k, az, a, wd, 0.042, puff, bow, -3 if 90 < az < 270 else 0, n=8, sit=0.03, root=0.6)
+    for az, a, wd, puff, bow in ((112, -4, 0.25, 0.018, 0.07), (248, 187, 0.25, 0.018, -0.07), (76, 10, 0.24, 0.026, 0.13),
+                                 (284, 174, 0.24, 0.026, -0.13)):
+        gather(k, az, a, wd, 0.042, puff, bow, 2 if 90 < az < 270 else 4, n=8, sit=0.03, root=0.6)
     # the crown
     drape(k, [(70, 74, 0.0), (160, 72, 0.075), (176, 48, 0.085)], 88, 0.36, n=9)
     drape(k, [(62, 66, -0.012), (100, 66, 0.075), (142, 52, 0.090), (158, 38, 0.080)], 64, 0.36, n=9, ridge=0.4)

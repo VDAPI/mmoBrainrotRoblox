@@ -13,7 +13,7 @@ RISE = ((0, 0.0), (0.10, 0.070), (0.28, 0.077), (0.55, 0.066), (0.82, 0.042), (1
 
 
 # deep temples and a peak in the middle; short at the ears and the nape
-LINE = w.Hairline({0: 0.312, 12: 0.350, 28: 0.395, 46: 0.335, 60: 0.18, 74: -0.06, 84: 0.02, 96: 0.13, 112: 0.10,
+LINE = w.Hairline({0: 0.312, 12: 0.350, 28: 0.395, 46: 0.335, 60: 0.19, 72: 0.00, 78: -0.03, 86: 0.04, 96: 0.13, 112: 0.10,
                    124: -0.14, 150: -0.29, 180: -0.33})
 
 
@@ -32,10 +32,18 @@ def mane(s, q, lift):
 
 
 def shave(k):
-    """The stubble: a skin-tight cap with a very fine grain, left out where the mane hides it."""
-    k.cap(LINE, top=0.012, edge=0.009, band=0.08, role="hairdark", nt=34, ns=13, uk=12)
+    """The stubble: a skin-tight cap that thins out to a soft uneven edge, its grain wide and faint; left out where
+    the mane hides it."""
+    def line(az):  # short uneven steps at the temples and round the nape, none in the middle of the forehead
+        a = np.asarray(az, float)
+        n = 0.45 * np.sin(11 * a + 0.7) + 0.40 * np.sin(17 * a + 2.1) + 0.35 * np.sin(23 * a)
+        return LINE(a) + 0.020 * n * w.smooth((np.abs(a) - 0.35) / 0.4)
+
+    k.cap(line, top=0.019, edge=0.007, band=0.12, role="hairdark", nt=48, ns=10, uk=4)
     p = k.parts["hairdark"]
-    v = p[0][0]
+    v, uv = p[0][0], p[2][0]
+    uv[:, 0] += 0.8 * uv[:, 1]
+    uv[:, 1] = 0.80 + 0.12 * uv[:, 1]  # the texture's root end: next to no light strands
     e = np.degrees(np.arctan2(v[:, 2], v[:, 1])) % 360
     s = (e - FRONT) / (BACK - FRONT)
     hidden = (s > 0.08) & (s < 0.95) & (np.abs(v[:, 0]) < 0.80 * curve(WIDTH, s))
