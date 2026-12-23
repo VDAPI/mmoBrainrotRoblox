@@ -77,7 +77,7 @@ for _s, _q in (("linen", (0.93, 0.0, 0.0, 0.0)), ("silk", (0.68, 0.0, 0.0, 0.0))
 CAPE_CHAIN = [("Cape1", Vector((0.0, 0.42, 0.34)), Vector((0.0, 0.62, -0.55))),
               ("Cape2", Vector((0.0, 0.62, -0.55)), Vector((0.0, 0.72, -1.15))),
               ("Cape3", Vector((0.0, 0.72, -1.15)), Vector((0.0, 0.82, -1.80)))]
-CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (13.0, 16.0, -12.0), "run": (40.0, 36.0, -66.0)}
+CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (17.0, 18.0, -12.0), "run": (42.0, 38.0, -52.0)}
 
 
 def main_col():
@@ -165,6 +165,9 @@ def legs(hb):
         p.measure()
     rows = [G.ring(Vector((0, 0, z)), a, b, 2.4, 16) for z, a, b in
             ((-0.42, 0.540, 0.260), (-0.27, 0.640, 0.338), (-0.08, 0.674, 0.394), (0.12, 0.674, 0.400), (0.42, 0.660, 0.398))]
+    for row, k in ((rows[0], 0.75), (rows[1], 0.50), (rows[2], 0.10)):  # the crotch: drawn in between the thighs
+        for q in row:
+            q.y *= 1 - k * math.exp(-(q.x / 0.17) ** 2)
     pcs.append(Piece("trousers_seat", L, "linen", "breeches_seat", U.w_trunk, rows=rows, closed=True))
     r, rows = random.Random(9), []
     for z, a, b in ((1.70, 0.545, 0.350), (1.80, 0.470, 0.345), (1.86, 0.482, 0.362), (1.94, 0.462, 0.360)):
@@ -356,7 +359,7 @@ def collar(hb):
         row = G.ring(Vector((0, 0.02, z)), a, b, 2.5, C, -90 + g, 270 - g)
         for i, q in enumerate(row):
             e = abs(2 * i / (C - 1) - 1)
-            q.z -= 0.13 * up * ss(0.45, 1.0, e) + 0.035 * fall * ss(0.60, 1.0, e) + 0.05 * (j == len(prof) - 1) * math.exp(-(e / 0.12) ** 2)
+            q.z -= 0.13 * up * ss(0.45, 1.0, e) + 0.035 * fall * ss(0.60, 1.0, e) + 0.12 * (j == len(prof) - 1) * max(0.0, 1 - e / 0.42)
         rows.append(row)
     K.push_out_head(rows[:4], hb, 0.110)
     p = Piece("collar", L, "linen", "collar", "UpperTorso", rows=rows, closed=False, inside=Vector((0, 0.02, 1.7)),
@@ -777,7 +780,7 @@ def styles():
     seams = [[(0.0, 0.0), (0.0, 1.0)], princess, [(-a, b) for a, b in princess]]
     st["coat_torso"] = dict(vel, density=1.25, layers=[
         lay_velvet(0.110, 0.24, seed=3), U.lay_creases(10, 0.25, 35, 0.15), lay_cords(seams, 0.0125),
-        lay_vine(frac_path([(0.0, 0.60), (0.0, 0.93)]), 0.062, 0.070, seed=7), U.lay_sewn_seams((-0.62, 0.62), 0.6, 1.2),
+        lay_vine(frac_path([(0.0, 0.52), (0.0, 0.84)]), 0.062, 0.070, seed=7), U.lay_sewn_seams((-0.62, 0.62), 0.6, 1.2),
         Q.lay_edge(BLACK, 0.030, 0.9, bottom=False, stitch=None), wear, lay_sheen(), cap])
     wf = ([0.0, 0.30, 0.95, 1.55, 1.95], [0.360, 0.330, 0.215, 0.100, 0.0])
     wn = ([0.0, 0.35, 1.0, 1.7], [0.055, 0.050, 0.035, 0.0])
