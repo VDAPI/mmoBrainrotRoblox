@@ -1665,6 +1665,13 @@ table.insert(PLACEMENTS, {
 GEO.world_basilisk_lair_01 = require("@self/Models/world_basilisk_lair_01") :: any
 table.insert(PLACEMENTS, {
 	id = "basilisk_lair",
+	-- 2026-12-23 (owner: no room in the places): enlarged; the pack lies in the way in, the Elite in the basin before the jaw
+	scale = 1.4,
+	-- two hollows in the rock of the way in's shoulders a jump does not lead out of at this size (world_audit TRAP)
+	fill = {
+		{ kind = "box", x = { -33, -30 }, y = { -48, -45 }, z = { 0, 5 } },
+		{ kind = "box", x = { 27, 30 }, y = { -48, -45 }, z = { 3, 9 } },
+	},
 	model = "world_basilisk_lair_01",
 	map = "ashen",
 	role = "camp",
@@ -1680,8 +1687,9 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "ashen_ashroad",
 		kind = "basilisk",
-		plaza = { { 0, -12, 16 } },
-		gate = { 0, -47 },
+		plaza = { { 0, -48, 14.9 } },
+		elite = { x = 0, y = -16, r = 17, variant = "elite" },
+		gate = { 0, -62 },
 		door = { 0, -70 },
 	},
 })
