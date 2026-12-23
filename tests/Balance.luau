@@ -7038,14 +7038,15 @@ function Balance.targetsS134(): { TargetRow }
 			local m3 = three.mechanics
 			local label = `{name}: przerwanie zaklęcia, 3 graczy: s`
 			add(`{bossId}.channel3`, bossId, label, m3.channelSeconds, nil, m3.channelLimit, nil, L)
+			-- bossy.pomysly A2 (2026-12-23): alone the spell can be broken, but only just (S134: never)
 			local soloLabel = `{name}: przerwanie zaklęcia w pojedynkę: s`
 			add(
 				`{bossId}.channel.solo`,
 				bossId,
 				soloLabel,
 				soloMech.channelSeconds,
-				soloMech.channelLimit + 1e-9,
-				nil,
+				3.5,
+				soloMech.channelLimit,
 				soloClass,
 				L
 			)

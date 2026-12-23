@@ -439,6 +439,10 @@ local M = {
 				session = "2026-12-15",
 				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
 			},
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A2: 1.4 -> 0.7, solo only: a damage build alone (berserker at the boss level, x0.75 uptime) breaks the Requiem / Absolute Zero in ~3.8-4.1 s of 4.5, the weak solo farming builds still need more level; before only the boss Mage could. HP and damage solo unchanged (tools/diag/boss_solo_diag.luau)",
+			},
 		},
 		["Bosses:FEW[2].channel"] = {
 			{

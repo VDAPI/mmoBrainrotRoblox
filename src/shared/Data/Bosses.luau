@@ -864,9 +864,10 @@ return table.freeze({
 	-- for every dungeon boss): 3 players ~4-5 min (Grimrok, the first, ~3-4), 2 players ~6-8, solo still loses to the
 	-- fury; the HP grows a little from 3 to 5 players (lune run tools/diag/boss_solo_diag.luau). `channel`: x the boss
 	-- HP without FEW that a channel's breakPct counts from (the 2026-12-09 numbers: the longer fight does not make the
-	-- spell harder to break; BossScaling.channelShare).
+	-- spell harder to break; BossScaling.channelShare). 2026-12-23: solo 1.4 -> 0.7: a damage build alone can break the
+	-- Requiem and Absolute Zero (~4 of the 5 s of the spell); everything else solo stays as hard.
 	FEW = table.freeze({
-		[1] = table.freeze({ hp = 1.4, damage = 1.5, channel = 1.4 }),
+		[1] = table.freeze({ hp = 1.4, damage = 1.5, channel = 0.7 }),
 		[2] = table.freeze({ hp = 2.1, damage = 1.2, channel = 1.15 }),
 		[3] = table.freeze({ hp = 2.4, damage = 1, channel = 1 }),
 		[4] = table.freeze({ hp = 2.6, damage = 1, channel = 1 }),
