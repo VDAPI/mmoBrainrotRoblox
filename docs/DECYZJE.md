@@ -8679,7 +8679,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   nigdy obie naraz; bloki obracają się ze slotem.
 - Drogowskaz w mieście: model `city_signpost_04` i jeden niewidzialny słup w środku; inne mapy mają dalej dwa.
 - Trzciny (32 kępy) i lilie (11) stoją z listy `Data/Town/shore`, tylko przy niskim brzegu; bez cienia i kolizji.
-- Budżet całego miasta (`townperf.spec`) bez zmian progów: z dziesięciu miejsc łąki dwa zostają trawą (1122 → 837 kęp, nowe są pełniejsze), a luźna główka
+- R23 ocenione 100 / 100 i w grze. Próg trójkątów całego miasta 2,36 → 2,42 mln (płoty i kwiaty liczyły się dotąd jako 0); z dziesięciu miejsc łąki dwa zostają trawą (1122 → 837 kęp, nowe są pełniejsze), a luźna główka
   kwiatu należy do kępy. Wóz, stóg i drogowskaz mają promień dużych rzeczy, reszta `Kit.NEAR`.
 
 ## 2026-12-23 miasto: lżejsze domy (gałąź `miasto-lzejsze-domy`)
