@@ -1,0 +1,13 @@
+{
+ "id": "bossy-R02",
+ "tytul": "Sala finałowa: Leże Vaelgratha",
+ "obszar": "bossy",
+ "data": "2026-12-23",
+ "opis": "Czwarta sala bossa z Blendera. Smok i gracz na obrazkach to zastępcze bryły, kolorowe kręgi to próbne zapowiedzi ciosów. Światło w grze może wyglądać trochę inaczej.",
+ "karty": [
+  {"id": "bossy.sala-vaelgrath", "dzial": "Sale bossów", "tytul": "Leże Vaelgratha (poziom 100)", "autor": "Modelarz Blender", "etap": "Model", "wersja": "v3",
+   "opis": "Walka toczy się w żebrach olbrzymiego smoka-przodka. Na wprost wejścia jego czaszka z gniazdem i jajami w paszczy, w słupie zorzy. Pod ścianami skarby i trzej śmiałkowie zamarznięci w lodzie, a na arenie cztery kosze ognia.",
+   "zmiana": "Po dwóch uwagach krytyka: groźniejsza czaszka, rogi za brwiami, szyja dochodzi do głowy, spokojniejsza posadzka.",
+   "gdzie": "Serce Lodowca, sala Vaelgratha. Po ocenie trafi do gry.", "obrazy": ["/mnt/project-files/zespol/bossy/R01/sala-vaelgrath/v3_karta.jpg"]}
+ ]
+}
