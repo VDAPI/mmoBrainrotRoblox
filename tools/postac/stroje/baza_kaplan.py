@@ -17,9 +17,12 @@ small painter layers and the fitting helpers of pielgrzym.py (imported as R).
 
 v3 (the critic's list): one draped cowl instead of the roll and the bag, two brass brooches that pin its ends to the
 stole, muted colours, embroidery instead of "rivets", a skirt that opens softly down the front, a bigger medalion.
-The geometry below is v3 for every variant; v1a, v1b and v2 as they were rendered are commit 30132d43f.
+v4 (the critic's list): the tunic stays under the robe in a stride (tuck_under), softer weights and one more edge
+loop at the hem, rounder corners by the front opening, suns instead of "daisies" on the stole, its ends to the knees,
+round shoulders on the cape, older brass, calmer foot wraps.
+The geometry below is v4 for every variant; v1a, v1b and v2 as rendered are commit 30132d43f, v3 is 826337c5d.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_kaplan.py --templates DIR --out DIR --variant v1a|v1b|v2|v3
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/baza_kaplan.py --templates DIR --out DIR --variant v1a|v1b|v2|v3|v4
      [--no-render] [--fast] [--shots front,back,...]   quick views only
      [--obok label=png|glb,...]   also the comparison board (see beside)
 """
@@ -60,7 +63,7 @@ SLATE, SLATE_L, SLATE_D = "#7E868E", "#9EA6AE", "#565F69"
 OCHRE, OCHRE_L, OCHRE_D = "#B28944", "#CFAE6E", "#6F5026"
 THREAD = "#E6D8B4"  # the stole's embroidery
 TRIM, TRIM_L = "#7D6A4B", "#A8946E"
-BRASS, BRASS_D = "#B08A4A", "#5E4522"
+BRASS, BRASS_D = "#95753F", "#5E4522"
 LINEN, LINEN_D = "#B9AB8A", "#978A6E"
 LEATHER, LEATHER_D = "#5A3F2A", "#35261A"
 ROPE, ROPE_D = "#A98F62", "#6F5B3A"
@@ -76,7 +79,8 @@ CFG = {
 CFG["v2"] = dict(CFG["v1b"], stole="back")  # the stole of v1a on the slate cape of v1b
 CFG["v3"] = dict(CFG["v2"], trim="#434A52", trim_l="#8A9199", hood="#7D858D", hood_d="#5E666F", hood_trim="#434A52",
                  hood_trim_l="#8A9199")
-VARIANT = "v3"
+CFG["v4"] = dict(CFG["v3"])
+VARIANT = "v4"
 
 
 def cfg():
@@ -84,6 +88,7 @@ def cfg():
 
 
 # the skirt's shape (R.skirt_at reads these): a little narrower than the pilgrim's habit, hem at mid-calf
+BACK_LOWER = 0.70  # how much of the shin the back of the skirt follows
 ROBE_HEM = -1.34
 TUNIC_HEM = -1.56
 R.SK_Z = [0.56, 0.20, -0.065, -0.40, -0.74, -1.02, -1.40]
@@ -103,7 +108,8 @@ def skirt_w(p, half=None):
     front = ss(0.20, -0.40, p.y)
     # in front the hem hangs from the thigh (a bent knee must not suck the cloth in), behind it follows the shin; the
     # back turns slowly from one leg to the other
-    w = K.w_trunk(p, lerp(0.42, 0.32, front), lerp(R.LOWER, 0.20, front))
+    band = lerp(0.42 + 0.20 * ss(-0.45, -1.15, p.z), 0.32, front)  # v4: a longer turn at the hem behind
+    w = K.w_trunk(p, band, lerp(BACK_LOWER, 0.20, front))
     legs = sum(v for b, v in w.items() if "Leg" in b)
     if legs <= 0:
         return w
@@ -117,16 +123,23 @@ def skirt_w(p, half=None):
             w[own + part] = v * s
             if s < 1:
                 w[other + part] = v * (1 - s)
-    k = 0.20 * ss(0.72, 0.95, abs(p.x) / (math.hypot(p.x, p.y) or 1.0))
+    k = 0.22 * ss(0.45, 1.0, abs(p.x) / (math.hypot(p.x, p.y) or 1.0))
     w = {b: v * (1 - k) if "Leg" in b else v for b, v in w.items()}
     w["LowerTorso"] = w.get("LowerTorso", 0.0) + legs * k
     return w
 
 
-def round_corners(rows, ends, up=0.12, reach=0.30):
+def hem_lift(row, front, back, k=1.0):
+    """v4: the hem rises a little to the middle of the front and of the back. Those parts are nearly flat, and in a
+    stride seen from the side they stand edge on: a level hem ends there in a sharp tooth."""
+    for q in row:
+        q.z += k * (front if q.y < 0 else back) * ss(0.28, 0.60, abs(q.y))
+
+
+def round_corners(rows, ends, up=0.12, reach=0.30, steps=(1.0, 0.72, 0.26)):
     """The free corners of a skirt panel cut round: a square corner swings out as a tooth in the run. ends = which
     ends of the rows are free (0 first column, -1 last)."""
-    for j, k in ((0, 1.0), (1, 0.35)):
+    for j, k in enumerate(steps):
         for e in ends:
             row = rows[j] if e == 0 else rows[j][::-1]
             d = 0.0
@@ -147,6 +160,67 @@ def like(rows, weights, given=None):
     tree.balance()
     cache = given or [weights(q) for q in pts]
     return lambda p: cache[tree.find(p)[1]]
+
+
+def tuck_under(rows, weights, over, over_w, body, clear=0.06, rounds=10):
+    """v4: every point of a hidden cloth stays `clear` studs inside the cloth over it in the walk and the run (both
+    strides), not only at rest: the point is posed, measured against the posed outer grid, and the push is turned back
+    into the rest pose. rows / weights[j][i] = the inner grid; over = the outer pieces' grids, over_w their weights."""
+    flip = {"Left": "Right", "Right": "Left"}
+
+    def mirror(m):
+        out = {}
+        S = Matrix.Diagonal((-1, 1, 1, 1))
+        for b, v in m.items():
+            o = next((flip[k] + b[len(k):] for k in flip if b.startswith(k)), b)
+            out[o] = S @ v @ S
+        return out
+    mats = [m for _, m in K.pose_frames(body, (), ("walk", "run"))]
+    mats += [mirror(m) for m in mats]
+
+    def blend(w, m):
+        t = sum(w.values())
+        return sum((m[b] * (v / t) for b, v in w.items()), Matrix.Diagonal((0, 0, 0, 0)))
+    outer = [[q for g in over for q in g[j]] for j in range(len(over[0]))]
+    ow = [[w for g in over_w for w in g[j]] for j in range(len(over[0]))]
+    R_, C = len(outer), len(outer[0])
+    posed = []
+    for m in mats:
+        ps = [[blend(ow[j][i], m) @ outer[j][i] for i in range(C)] for j in range(R_)]
+        ns = []
+        for j in range(R_):
+            row = []
+            for i in range(C):
+                n = (ps[j][min(i + 1, C - 1)] - ps[j][max(i - 1, 0)]).cross(
+                    ps[min(j + 1, R_ - 1)][i] - ps[max(j - 1, 0)][i])
+                row.append(n.normalized())
+            ns.append(row)
+        posed.append((ps, ns))
+    moved = 0.0
+    for _ in range(rounds):
+        for j in range(1, len(rows)):
+            for i, q in enumerate(rows[j]):
+                push = Vector()
+                for m, (ps, ns) in zip(mats, posed):
+                    M = blend(weights[j][i], m)
+                    gap = (ps[j - 1][i] - M @ q).dot(ns[j - 1][i])
+                    if gap < clear and q.z < 0.0:  # higher up the belt holds both cloths
+                        e = M.to_3x3().inverted_safe() @ (-ns[j - 1][i] * (clear - gap))
+                        e.z *= 0.3
+                        if e.length > push.length:
+                            push = e
+                if push.length > 0:
+                    push = push.normalized() * min(push.length, 0.05)
+                    q += push
+                    moved = max(moved, push.length)
+        # one cloth: the pushes spread to the neighbours, inwards only
+        for j in range(1, len(rows)):
+            for i in range(1, len(rows[j]) - 1 if rows[j][0].z < 0 else 0):
+                a = (rows[j][i - 1] + rows[j][i + 1]) / 2
+                q = rows[j][i]
+                if math.hypot(a.x, a.y) < math.hypot(q.x, q.y):
+                    q.x, q.y = lerp(q.x, a.x, 0.35), lerp(q.y, a.y, 0.35)
+    print("  tuck", round(moved, 3))
 
 
 def cape_w(p):
@@ -182,9 +256,13 @@ def lay_mud(height, amount, seed=5):
     return f
 
 
+SANDAL_STRAPS = ((0.50, 0.080, 0.0), (0.80, 0.070, 0.0))  # v4: two broad straps (the thin crossed ones: a zebra)
+STOLE_SUNS = (1.02, 1.92, 2.60, 4.72, 5.32)  # studs from the hem of the strip
+
+
 def lay_stole(ends, h):
-    """The stole: dark woven borders with a light thread, small eight-pointed suns in cream thread down the middle; at each end two bands and
-    an embroidered sun. ends = which ends (0 = bottom of the strip, 1 = its top) carry the embroidery."""
+    """The stole: dark woven borders with a light thread, a few suns in cream thread down the middle; at each end
+    two bands and a bigger sun of the same kind. ends = which ends (0 = bottom of the strip, 1 = its top) carry the embroidery."""
     def f(cv):
         half = cv.half
         for d0, d1, col in ((0.0, 0.030, OCHRE_D), (0.040, 0.052, "#D8C79A")):
@@ -209,19 +287,12 @@ def lay_stole(ends, h):
                     x1, y1 = cv.px(hw, s(min(a, b)) if e == 0 else s(max(a, b)))
                     d.rectangle((x0, min(y0, y1), x1, max(y0, y1)), fill=P.rgb8(P.hexf(col)))
                 x, y = cv.px(0, s(0.30))
-                P.sun_pts(d, x, y, 0.125 * cv.ppu, 16, P.rgb8(P.hexf(THREAD)), core=OCHRE_D,
+                P.sun_pts(d, x, y, 0.125 * cv.ppu, 16, P.rgb8(P.hexf(THREAD)), core="#93703A",
                           ring=P.rgb8(P.hexf(OCHRE_D)))
-            sv = 0.78
-            while sv < cv.H - (0.78 if 1 in ends else 0.10):
+            for sv in STOLE_SUNS:  # v4: the same sun as at the ends, few of them
                 x, y = cv.px(0, sv)
-                for q in range(8):  # a small sun: eight separate stitches of cream thread round a filled eye
-                    a = math.pi * (q + 0.5) / 4
-                    r0, r1 = 0.036 * cv.ppu, 0.062 * cv.ppu
-                    d.line((x + r0 * math.cos(a), y + r0 * math.sin(a), x + r1 * math.cos(a), y + r1 * math.sin(a)),
-                           fill=P.rgb8(P.hexf(THREAD)), width=max(2, int(0.017 * cv.ppu)))
-                r0 = 0.023 * cv.ppu
-                d.ellipse((x - r0, y - r0, x + r0, y + r0), fill=P.rgb8(P.hexf(THREAD)))
-                sv += 0.40
+                P.sun_pts(d, x, y, 0.092 * cv.ppu, 12, P.rgb8(P.hexf(THREAD)), core="#93703A",
+                          ring=P.rgb8(P.hexf(OCHRE_D)))
         cv.overlay(draw, relief=0.12)
     return f
 
@@ -241,21 +312,31 @@ def lay_sun_disc():
     return f
 
 
+def lay_patina(amount):
+    """v4: brass worn for years: brown-green in the hollows and along the rims, the raised middle rubbed clean."""
+    def f(cv):
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.045), np.random.default_rng(31))
+        rim = 0.55 * np.exp(-((cv.V - 0.30) / 0.10) ** 2) + 0.45 * np.exp(-(cv.V / 0.10) ** 2)
+        k = np.clip(np.clip((n + 0.10) * 1.3, 0, 1) * 0.75 + rim, 0, 1) * amount
+        cv.img = cv.img * (1 - k[..., None]) + P.hexf("#4E4A34")[None, None, :] * k[..., None]
+    return f
+
+
 def lay_sandal():
     """Foot wraps in linen under leather straps; the sole and its lip along the bottom of the section."""
     def f(cv):
         fr = (cv.su + cv.half) / np.maximum(2 * cv.half, 1e-3)
         t = cv.V
         ph = ((cv.sv * 1.0 + 0.25 * np.abs(cv.su)) / 0.105) % 1.0
-        cv.mul(0.90 + 0.14 * ph - 0.30 * np.exp(-(ph / 0.09) ** 2))
+        cv.mul(0.94 + 0.08 * ph - 0.15 * np.exp(-(ph / 0.10) ** 2))
         cv.hgt = np.maximum(cv.hgt, 0.35 * ph)
-        lc = P.hexf(LEATHER)[None, None, :]
+        lc = P.hexf("#66492F")[None, None, :]
         mid = 0.36
         strap = np.zeros_like(t, dtype=bool)
-        for c, w, sl in ((0.52, 0.042, 0.30), (0.56, 0.042, -0.30), (0.80, 0.048, 0.0)):
+        for c, w, sl in SANDAL_STRAPS:
             strap |= np.abs(t - c - sl * (fr - mid)) < w
         rim = np.zeros_like(strap)
-        for c, w, sl in ((0.52, 0.042, 0.30), (0.56, 0.042, -0.30), (0.80, 0.048, 0.0)):
+        for c, w, sl in SANDAL_STRAPS:
             q = np.abs(t - c - sl * (fr - mid))
             rim |= (q >= w) & (q < w + 0.018)
         cv.img = np.where(rim[..., None], cv.img * 0.62, cv.img)
@@ -270,7 +351,12 @@ def lay_sandal():
 
 def lay_wraps(sv0, sv1, pitch, col, turns):
     """R.lay_wraps with a whole number of turns round the piece (no step at the seam)."""
-    return lambda cv: R.lay_wraps(sv0, sv1, pitch, col, turns * pitch / cv.W)(cv)
+    def f(cv):
+        R.lay_wraps(sv0, sv1, pitch, col, turns * pitch / cv.W)(cv)
+        m = ((cv.sv >= sv0) & (cv.sv <= sv1))[..., None]  # v4: the stripes half as strong
+        flat = P.hexf(col or LINEN)[None, None, :] * 0.93
+        cv.img = np.where(m, cv.img * 0.36 + flat * 0.64, cv.img)
+    return f
 
 
 def lay_crossed_thong(sv0, sv1, turns=2.0):
@@ -282,9 +368,9 @@ def lay_crossed_thong(sv0, sv1, turns=2.0):
         for sg in (1.0, -1.0):
             ph = (cv.U + sg * t * turns + (0.0 if sg > 0 else 0.5)) % 1.0
             d = np.minimum(ph, 1 - ph) * cv.W
-            cv.img = np.where((on & (d < 0.040) & (d >= 0.022))[..., None], cv.img * 0.66, cv.img)
-            cv.img = np.where((on & (d < 0.022))[..., None], lc, cv.img)
-            cv.hgt = np.where(on & (d < 0.022), 0.8, cv.hgt)
+            cv.img = np.where((on & (d < 0.050) & (d >= 0.034))[..., None], cv.img * 0.66, cv.img)
+            cv.img = np.where((on & (d < 0.034))[..., None], lc, cv.img)
+            cv.hgt = np.where(on & (d < 0.034), 0.8, cv.hgt)
     return f
 
 
@@ -352,7 +438,7 @@ def tunic():
     return pcs
 
 
-def tunic_skirt(left, back, right):
+def tunic_skirt(left, back, right, body):
     """The tunic's skirt: the robe's own rings drawn in (open at the middle of the front like the robe), one more row
     under its hem. In the middle a point only moves back in y, never in x: then the twist of a stride cannot turn the
     two cloths over each other. The robe's weights."""
@@ -365,19 +451,29 @@ def tunic_skirt(left, back, right):
             n = Vector((q.x * ss(0.40, 0.70, abs(q.x)), q.y - 0.03, 0)).normalized()
             row.append(q - n * (d + (0.022 * ss(0.45, 0.20, abs(q.x)) if q.y < 0 and q.z < 0 else 0.0)))
         rows.append(row)
-    low = [Vector((q.x, q.y * 1.02, TUNIC_HEM + 0.014 * math.sin(i * 2.3))) for i, q in enumerate(rows[0])]
+    low = [Vector((q.x, q.y * 1.02, TUNIC_HEM + 0.016 * F[0][i])) for i, q in enumerate(rows[0])]
+    hem_lift(low, 0.12, 0.13)
+    for q in low:  # behind the legs: the lowest point of the far leg's cloth in a stride
+        if q.y > 0:
+            q.z += 0.07 * ss(0.92, 0.56, abs(q.x)) * ss(-0.20, 0.45, abs(q.x))
     rows, F = [low] + rows, [list(F[0])] + F
-    round_corners(rows, (0, -1), 0.15, 0.36)
     ref = [[Vector((q.x, q.y, TUNIC_HEM)) for q in ref[0]]] + ref
-    for row in rows:  # the two front edges must stay apart: their weights are looked up by position
-        row[0].x += 0.022
-        row[-1].x -= 0.022
     nl, nr = len(left.rows[0]), len(right.rows[0])
     C = len(rows[0])
+    W = [[skirt_w(p, 1 if i < nl else (-1 if i >= C - nr else None)) for i, p in enumerate(rr)] for rr in ref]
+    flat = [q.copy() for q in rows[1]]
+    over = [left, back, right]
+    tuck_under(rows, W, [p.rows for p in over], [[[p.weights(q) for q in row] for row in p.rows] for p in over], body)
+    for i, q in enumerate(rows[0]):  # the row under the hem moves with the one above it
+        q += rows[1][i] - flat[i]
+    round_corners(rows, (0, -1), 0.24, 0.52, (1.0, 0.15))
+    for row in rows:  # the two front edges must stay apart: their weights are looked up by position
+        row[0].x = max(row[0].x + 0.022, 0.035)
+        row[-1].x = min(row[-1].x - 0.022, -0.035)
     cache = {}
-    for row, rr in zip(rows, ref):
-        for i, (q, p) in enumerate(zip(row, rr)):
-            cache[tuple(q)] = skirt_w(p, 1 if i < nl else (-1 if i >= C - nr else None))
+    for row, ww in zip(rows, W):
+        for q, w in zip(row, ww):
+            cache[tuple(q)] = w
     keys = list(cache)
     return Piece("tunic_skirt", "L1_Tunika", "linen", "tunic_skirt",
                  like([[Vector(k) for k in keys]], None, [cache[k] for k in keys]), rows=rows, closed=False, fold=F,
@@ -418,7 +514,7 @@ def robe():
     rows = [G.ring(Vector((0, cy, z)), a, b, n, 25, -90 + g, 270 - g) for z, a, b, cy, n, g in TORSO]
     pcs = [Piece("robe_torso", "L2_Szata", "wool", "robe_torso", R.torso_w, rows=rows, closed=False,
                  inside=Vector((0, 0, 1.1)))]
-    zs = [ROBE_HEM, -1.12, -0.86, -0.56, -0.22, 0.10, 0.36, 0.56]
+    zs = [ROBE_HEM, -1.235, -1.10, -0.86, -0.56, -0.22, 0.10, 0.36, 0.56]
     # the front in two halves that meet edge to edge in the middle (a lap cut through itself in the stride)
     for name, t0, t1, cols, half in (("front_L", -90.0, 0.0, 11, 1), ("back", 0.0, 180.0, 19, None),
                                      ("front_R", 180.0, 270.0, 11, -1)):
@@ -437,7 +533,13 @@ def robe():
         rows, F = K.fold_rows(rows, cents, amps, 11, phase=0.4, edge_fade=0.12, closed=False)
         for i, p in enumerate(rows[0]):
             p.z += 0.020 * F[0][i]
-        round_corners(rows, (0, -1))
+        for j, k in enumerate((1.0, 0.7, 0.25)):
+            hem_lift(rows[j], 0.09, 0.03, k)
+        # v4: the corners by the middle of the front hang from a swinging thigh: cut rounder than the side slits'
+        for e in ((0, -1) if half is None else ((-1,) if half == 1 else (0,))):
+            round_corners(rows, (e,), 0.16, 0.36)
+        if half:
+            round_corners(rows, ((0,) if half == 1 else (-1,)), 0.19, 0.44)
         pcs.append(Piece("robe_" + name, "L2_Szata", "wool", "robe_" + name,
                          like(rows, lambda p, half=half: skirt_w(p, half)), rows=rows, closed=False,
                          fold=F, double={"thick": 0.020, "style": "lining_robe", "slot": "wool", "density": 0.4},
@@ -449,8 +551,8 @@ def robe():
 def capelet(under, shoulders):
     """The short cape: from the collar over the shoulders, open a hand's width at the chest, dipping at the back."""
     bvh, bvs = K.grid_bvh(under), K.grid_bvh(under + shoulders)
-    C = 35
-    spec = [(1.90, 128.0), (1.83, 132.0), (1.745, 137.0), (1.64, 143.0), (1.52, 149.0), (1.39, 153.0), (None, 156.0)]
+    C = 41
+    spec = [(1.90, 128.0), (1.83, 132.0), (1.765, 136.0), (1.695, 140.0), (1.61, 144.5), (1.52, 149.0), (1.39, 153.0), (None, 156.0)]
     o = Vector((0, 0.02, 0))
     rows = []
     for j, (z0, span) in enumerate(spec):
@@ -458,9 +560,10 @@ def capelet(under, shoulders):
         row = []
         for i in range(C):
             u = 2 * i / (C - 1) - 1
+            u -= math.copysign(0.052 * math.sin(math.pi * min(1.0, abs(u) / 0.60) * 2) if abs(u) < 0.60 else 0.0, u)
             t = math.radians(90 - span * u)
             back = max(0.0, math.sin(t))
-            z = z0 if z0 is not None else lerp(1.235, 1.13, back ** 1.4) - 0.018 * math.sin(9.1 * i)
+            z = z0 if z0 is not None else lerp(1.235, 1.13, back ** 1.4) - 0.010 * math.sin(0.9 * i)
             d = Vector((math.cos(t), math.sin(t), 0))
             best = 0.0
             for dz in (-0.05, 0.0, 0.05):
@@ -478,9 +581,27 @@ def capelet(under, shoulders):
         rows.append(row)
     rows = rows[::-1]
     cents = [o + Z * (sum(q.z for q in r) / len(r)) for r in rows]
-    rows, F = K.fold_rows(rows, cents, [0.034, 0.026, 0.016, 0.008, 0.004, 0.0, 0.0], 13, phase=0.9, edge_fade=0.06,
+    for _ in range(5):  # v4: the corner over the shoulder drawn round, in plan and in profile
+        new = [[q.copy() for q in row] for row in rows]
+        for j in range(len(rows)):
+            for i in range(1, C - 1):
+                k = 0.60 * ss(0.62, 0.86, abs(rows[j][i].x))
+                a = (rows[j][i - 1] + rows[j][i + 1]) / 2
+                if 0 < j < len(rows) - 1:
+                    a = (a + (rows[j - 1][i] + rows[j + 1][i]) / 2) / 2
+                new[j][i] = rows[j][i].lerp(Vector((a.x, a.y, lerp(rows[j][i].z, a.z, 0.5 if j else 0.0))), k)
+        rows = new
+    rows, F = K.fold_rows(rows, cents, [0.030, 0.024, 0.016, 0.008, 0.004, 0.0, 0.0, 0.0], 13, phase=0.9, edge_fade=0.06,
                           closed=False)
-    R.push_out_bvh(rows, bvs, 0.040, lambda z: Vector((0, 0.02, z)), z_max=1.95, spread=(-7.0, 0.0, 7.0))
+    for k in range(4):  # v4: clear of the sleeve's cap, the marks of the push smoothed out over the shoulders
+        R.push_out_bvh(rows, bvs, 0.068, lambda z: Vector((0, 0.02, z)), z_max=1.95, spread=(-7.0, 0.0, 7.0))
+        if k < 3:
+            new = [[q.copy() for q in row] for row in rows]
+            for j in range(1, len(rows) - 1):
+                for i in range(1, C - 1):
+                    a = (rows[j][i - 1] + rows[j][i + 1] + rows[j - 1][i] + rows[j + 1][i]) / 4
+                    new[j][i] = rows[j][i].lerp(a, 0.40 * ss(0.45, 0.70, abs(rows[j][i].x)))
+            rows = new
     # the lining only by the hem (faces turned inward after the build: flip_liners); a full one crossed out through
     # the flat top of the shoulders
     low = []
@@ -505,7 +626,7 @@ def stole_path(kind, sx, bvh):
     keys = [("f", 0.13, 0.38), ("f", 0.19, 0.62), ("f", 0.31, 1.05), ("f", 0.42, 1.45), ("t", 0.45, 45.0),
             ("t", 0.45, 90.0), ("t", 0.44, 135.0), ("b", 0.37, 1.50), ("b", 0.0, 0.98), ("b", -0.27, 0.52)]
     if kind == "back":
-        keys += [("b", -0.31, 0.20), ("b", -0.345, -0.30), ("b", -0.385, -0.98)]
+        keys += [("b", -0.31, 0.20), ("b", -0.345, -0.30), ("b", -0.390, -1.18)]
     else:
         keys = [("f", 0.25, 0.44)] + keys[1:9] + [("b", -0.34, 0.60), ("a", 160.0, 0.50), ("a", 200.0, 0.46),
                                                  ("a", 232.0, 0.42), ("f", -0.36, 0.10), ("f", -0.38, -0.30),
@@ -562,7 +683,7 @@ def stole(under, kind):
     """Two ribbons laid on the clothes: every point across is cast onto the surface under it, then lifted so the
     cloth bridges hollows (the cape's hem step, the waist)."""
     pcs = []
-    n_rows, width = (40 if kind == "back" else 46), 0.365
+    n_rows, width = (43 if kind == "back" else 46), 0.365
     across_s = (-1.0, -0.93, -0.35, 0.35, 0.93, 1.0)
     base = K.grid_bvh(under)
     for m, (side, sx) in enumerate((("Left", 1.0), ("Right", -1.0))):
@@ -954,10 +1075,11 @@ def styles():
     st["fringe"] = dict(col=OCHRE_L, weave=0.0, mottle=0.1, edge_light=0.0, layers=[
         R.lay_lines_v(0.022, OCHRE_D, 0.009)])
     st["sun_disc"] = dict(kind="brass", col="#C49C52", patina=0.15, layers=[lay_sun_disc()], density=1.6)
-    st["brooch"] = dict(kind="brass", col="#BC9550", patina=0.2)
-    st["brass"] = dict(kind="brass", col=BRASS, patina=0.3)
-    st["brass_box"] = dict(kind="brass", col=BRASS, patina=0.3)
-    st["bell"] = dict(kind="brass", col="#B9934E", patina=0.25, layers=[R.lay_band(
+    old = lay_patina(0.50)
+    st["brooch"] = dict(kind="brass", col="#9A7A42", patina=0.35, layers=[old])
+    st["brass"] = dict(kind="brass", col=BRASS, patina=0.35, layers=[old])
+    st["brass_box"] = dict(kind="brass", col=BRASS, patina=0.35, layers=[old])
+    st["bell"] = dict(kind="brass", col="#9A7A42", patina=0.35, layers=[old, R.lay_band(
         "bottom", 0.03, BRASS_D, BRASS_D, motif="dots", motif_col=BRASS_D, lines=0, spacing=1, offset=0.05)])
     st["tunic"] = dict(linen, col=SLATE, layers=[lay_uneven(SLATE_D, 0.25, 0.4), R.lay_linen_folds(0.2, 0.08),
                                                  R.lay_band("top", 0.03, SLATE_D, SLATE_L, motif="dots",
@@ -974,9 +1096,9 @@ def styles():
                    motif_size=0.2), R.lay_sewn_seams((0.1,), 0.75, 1.05)])
     st["bandaged"] = dict(linen, col=SLATE, layers=[R.lay_linen_folds(0.16, 0.08),
                                                     lay_wraps(0.0, 0.62, 0.085, "#CBBF9F", 3), cap])
-    st["trousers"] = dict(linen, col=SLATE_D, layers=[lay_wraps(0.0, 0.86, 0.10, LINEN, 5),
-                                                      lay_crossed_thong(0.02, 0.72, 1.6), R.lay_dust(0.4, 0.3, 41)])
-    st["ankle_wrap"] = dict(linen, col=LINEN, layers=[lay_wraps(0.0, 1.0, 0.09, LINEN, 4),
+    st["trousers"] = dict(linen, col=SLATE_D, layers=[lay_wraps(0.0, 0.86, 0.14, LINEN, 4),
+                                                      lay_crossed_thong(0.02, 0.72, 1.0), R.lay_dust(0.4, 0.3, 41)])
+    st["ankle_wrap"] = dict(linen, col=LINEN, layers=[lay_wraps(0.0, 1.0, 0.13, LINEN, 3),
                                                       R.lay_dust(0.3, 0.3, 43)])
     st["sandal"] = dict(linen, col=LINEN, edge_light=0.0, layers=[lay_sandal()])
     st["strap"] = dict(kind="leather", col="#4C3524")
@@ -1007,6 +1129,7 @@ LAYER_NAMES = {
 TITLES = {
     "v1a": "Nowicjusz v1a - stula: V z przodu, krzyz na plecach, konce do kolan z tylu; pelerynka kremowa",
     "v1b": "Nowicjusz v1b - stula: krzyz na plecach, owinieta w pasie, konce z przodu; pelerynka szaroblekitna",
+    "v4": "Nowicjusz v4 - miekki rabek w biegu, slonca na stule, konce do kolan, stary mosiadz",
     "v3": "Nowicjusz v3 - upiety kaptur, przygaszona stula z haftem, miekko rozchylony przod szaty",
     "v2": "Nowicjusz v2 - stula z v1a (konce do kolan z tylu) na szaroblekitnej pelerynce z v1b",
 }
@@ -1015,7 +1138,7 @@ TITLES = {
 def outfit(body):
     hb = K.head_bvh(body)
     tn, rb = tunic(), robe()
-    tn.append(tunic_skirt(rb[1], rb[2], rb[3]))
+    tn.append(tunic_skirt(rb[1], rb[2], rb[3], body))
     T, RB = {p.name: p for p in tn}, {p.name: p for p in rb}
     for sd, sx in (("Left", 1.0), ("Right", -1.0)):
         fr = K.pose_frames(body, ("UpperTorso", sd + "UpperArm"))
@@ -1263,6 +1386,8 @@ SHOTS = {  # pose, yaw, centre z, ortho scale, pitch (z of the view direction)
     "zbeltb": ("rest", 155, 0.1, 2.6, 0.2), "zbeltb2": ("rest", 215, 0.1, 2.6, 0.2), "zfeet": ("rest", -35, -1.6, 1.9, 0.3),
     "run1": ("run", 0, -0.55, 3.0, 0.18), "run2": ("run", -90, -0.55, 3.0, 0.18), "run3": ("run", 90, -0.55, 3.0, 0.18),
     "walk0": ("walk", 0, -0.35, 1.3, 0.18), "run0": ("run", -60, -0.35, 1.6, 0.18),
+    "zsh": ("rest", 150, 1.45, 1.9, 0.45), "zsh2": ("rest", -35, 1.45, 1.9, 0.35),
+    "zhem": ("rest", 0, -1.2, 1.8, 0.18), "zhemb": ("rest", 180, -1.2, 1.8, 0.18),
     "run4": ("run", -90, -1.3, 1.9, 0.18), "run5": ("run", -50, -1.3, 1.9, 0.18),
     "zwalkb": ("walk", 180, -0.3, 2.2, 0.18), "zrunb": ("run", 180, -0.3, 2.2, 0.18),
     "walk1": ("walk", 0, -0.55, 3.0, 0.18), "zneck": ("rest", 0, 1.5, 2.0, 0.18), "zneck2": ("rest", -50, 1.6, 2.0, 0.35),
@@ -1469,7 +1594,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v3", choices=sorted(CFG))
+    ap.add_argument("--variant", default="v4", choices=sorted(CFG))
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--shots")

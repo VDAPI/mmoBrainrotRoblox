@@ -5,7 +5,7 @@ z plików Pielgrzyma v7 (`pielgrzym.py`, `pielgrzym_kit.py`, `pielgrzym_geo.py`,
 Ciało: `tools/postac/cialo_b.py` v3.
 
 Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/baza_kaplan.py --templates <szablony> --out <dir>
---variant v3` (też `v1a`, `v1b`, `v2`, ale na geometrii v3; wersje takie, jak je pokazano, to commit 30132d43f; `--no-render --fast` = liczby, `--shots front,back,runf` = szybkie ujęcia,
+--variant v4` (też `v1a`–`v3`, ale na geometrii v4; wersje takie, jak je pokazano, to commity 30132d43f i 826337c5d; `--no-render --fast` = liczby, `--shots front,back,runf` = szybkie ujęcia,
 `--hair` = próba długich włosów i broni, `--obok "etykieta=plik.png|glb,…"` = plansza porównawcza).
 
 ## Strój
@@ -34,7 +34,7 @@ Podstawowy strój Kapłana (dziś `kit_cleric`). Bez Neonu, światła, kości do
 
 ## Paleta
 Krem #DBD0B6 (rozjaśnienia do #E8E2D0, cień #BDB08F), szarobłękit #7E868E (w renderze ok. #708196), lamówka
-#434A52, ochra #B28944, haft #E6D8B4, mosiądz #B08A4A, konopie
+#434A52, ochra #B28944, haft #E6D8B4, mosiądz medalionu #C49C52, zapinki i dzwonek #9A7A42 z patyną #4E4A34, konopie
 #A98F62, skóra #5A3F2A.
 
 ## Kierunki
@@ -42,7 +42,10 @@ Krem #DBD0B6 (rozjaśnienia do #E8E2D0, cień #BDB08F), szarobłękit #7E868E (w
 - v1b: szaroniebieska pelerynka, stuła owinięta w pasie, końce z przodu.
 - v2 = trasa stuły z v1a na szaroniebieskiej pelerynce z v1b.
 - v3 = v2 po uwagach krytyka: kaptur, zapinki, haft, kolory, miękko rozchylany przód, medalion o 18% większy.
+- v4 = v3 po uwagach krytyka: tunika trzymana pod szatą także w biegu (`tuck_under`), miękki rąbek (`hem_lift`, wagi z
+  dłuższym przejściem, dodatkowa pętla), słońca na stule, końce stuły dłuższe o 0,2, okrągłe barki pelerynki, stary
+  mosiądz, spokojniejsze owijki i dwa szerokie rzemienie sandałów.
 
 ## Pomiar warstwa w warstwę
-`check_layers` (w `v3_pomiary.json`, pole `warstwa_w_warstwe`) liczy pary przecinających się trójkątów różnych części w
+`check_layers` (w `v4_pomiary.json`, pole `warstwa_w_warstwe`) liczy pary przecinających się trójkątów różnych części w
 spoczynku, chodzie i biegu. Zostają miejsca ukryte: rękaw w barku, podwinięcie kaptura, tunika pod szatą w biegu.
