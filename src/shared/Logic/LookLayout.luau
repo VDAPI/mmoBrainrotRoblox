@@ -246,13 +246,16 @@ export type PageOptions = {
 }
 
 -- What stands on a tab: the shelf's grids and rows, the row of colours pinned under it.
-LookLayout.PAGES = table.freeze({
+type Contents = { tiles: { string }, strip: string?, swatches: { string }, pinned: string? }
+
+local PAGES: { [string]: Contents } = {
 	face = { tiles = { "face" }, strip = "brows", swatches = { "eyes", "skin" } },
 	hair = { tiles = { "hair" }, swatches = {}, pinned = "hairColor" },
 	beard = { tiles = { "beard" }, swatches = {}, pinned = "hairColor" },
 	extras = { tiles = { "detail", "paint" }, swatches = {}, pinned = "paintColor" },
 	body = { tiles = { "body" }, swatches = {} },
-}) :: { [string]: { tiles: { string }, strip: string?, swatches: { string }, pinned: string? } }
+}
+LookLayout.PAGES = table.freeze(PAGES)
 
 -- The widest a swatch's cell gets.
 local SWATCH: { [string]: number } = { hairColor = 54, paintColor = 54 }

@@ -5,12 +5,10 @@
 -- S121: the VIP window ("vip", no key: the game menu, the Passes tab and its VIP card open it).
 -- S123: the wardrobe previews emotes and level-up effects (2026-12-09: in its own preview, UI/Screens/Wardrobe; they
 -- played on the own character in the world, hidden behind the window).
--- S132 (DESIGN-17 §9a): the look window ("look": face, skin, hair; the wardrobe's button and the barber open it).
+-- S132 (DESIGN-17 §9a): the look window ("look": face, hair, beard, extras, body; the wardrobe's button and the barber open it).
 -- S152b: the Passes tab's season pass card opens the season pass window and its purchase dialog (SeasonController).
 
 local LookWindow = require(script.Parent.Parent.UI.Screens.LookWindow)
-
-local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local PremiumConfirm = require(script.Parent.Parent.UI.PremiumConfirm)
 local PremiumShop = require(script.Parent.Parent.UI.Screens.PremiumShop)
 local VipWindow = require(script.Parent.Parent.UI.Screens.VipWindow)
@@ -104,7 +102,7 @@ function PremiumController.Init(registry)
 	WindowManager.Register({
 		id = "look",
 		titleKey = "window.look.title",
-		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
+		size = Vector2.new(1240, 720), -- Logic/LookLayout.GAME, as large as the wardrobe it opens from
 		build = function(s)
 			return LookWindow(s)
 		end,

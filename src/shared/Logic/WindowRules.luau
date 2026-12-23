@@ -39,7 +39,7 @@ WindowRules.SERVICES = {
 
 -- Owner 2026-12-07 ("NPC windows jump and keep changing size"): the windows of an NPC. All have one size
 -- (Logic/WindowFrame.NPC, UI/NpcWindow) and on PC one place (WindowFrame.npcPlace); tests/uiframe.spec holds every id
--- here to it.
+-- here to it. The barber's window ("look") is not among them: it is as large as the wardrobe (Logic/LookLayout.GAME).
 WindowRules.NPC = table.freeze({
 	npc = true, -- the conversation (Q-dialogi: a quest's offer and hand-in too)
 	questboard = true, -- the notice board
@@ -60,7 +60,6 @@ WindowRules.NPC = table.freeze({
 	mail = true,
 	mounts = true, -- the stablemaster (J opens it anywhere, same frame)
 	arena = true, -- the Arena Master (U opens it anywhere, same frame)
-	look = true, -- the barber (the wardrobe opens it anywhere, same frame)
 	cauldron = true, -- alchemia: kociol (2026-12-15): the Cauldron of Experiments and its Book of Alchemy
 }) :: { [string]: boolean }
 

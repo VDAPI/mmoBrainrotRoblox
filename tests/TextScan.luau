@@ -360,6 +360,7 @@ TextScan.OWNERS = table.freeze({
 			"src/client/UI/Screens/AuctionWindow/",
 			"src/client/UI/Screens/PremiumShop/",
 			"src/client/UI/Screens/Wardrobe/",
+			"src/client/UI/Components/LookPicker/",
 		},
 		expandOwners("src/client/UI/Screens/", {
 			"BackpackPanel",
@@ -382,7 +383,6 @@ TextScan.OWNERS = table.freeze({
 			"ItemSlot",
 			"SelectableSlot",
 			"BuildSetSwitch",
-			"LookPicker",
 			"LookPreview",
 			"ItemIcon",
 			"RarityFrame",
