@@ -35,6 +35,9 @@ VIEWS = {
     "gra": (180, 0.38, 35, 0.2, 1080 / (2 * 35 * math.tan(math.radians(35))), (300, 260)),
     # UI/Screens/Wardrobe: 330 x 370, field of view 40, 11 studs, three quarters
     "garderoba": (-math.degrees(0.5), math.atan(1.3 / 11), 11, 1.2, 370 / (2 * 11 * math.tan(math.radians(20))), (330, 370)),
+    # the level-up scenes (tools/postac/awans): the player's camera, 11 x 14 studs of it; the wardrobe with a level-up tried on
+    "awans": (180, 0.38, 35, 2.75, 56, (616, 784)),
+    "awans_garderoba": (-math.degrees(0.5), math.atan(1.3 / 11), 15.9, 3.17, 62, (576, 720)),
     "garderoba_tyl": (150, math.atan(1.3 / 11), 11, 1.2, 370 / (2 * 11 * math.tan(math.radians(20))), (330, 370)),
 }
 # a stride: bone -> degrees round the character's left-right axis (positive: forwards)

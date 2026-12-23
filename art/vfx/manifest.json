@@ -463,6 +463,94 @@
       "frames": null,
       "hash": "d301d6d111213343",
       "custom": false
+    },
+    {
+      "key": "bandSoft",
+      "file": "band_soft.png",
+      "w": 128,
+      "h": 64,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "8f71b077e7a622cf",
+      "custom": false
+    },
+    {
+      "key": "aurora",
+      "file": "aurora.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "a7851054a52c8530",
+      "custom": false
+    },
+    {
+      "key": "runeSign",
+      "file": "rune_sign.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "e8faa49d300122a7",
+      "custom": false
+    },
+    {
+      "key": "frostStar",
+      "file": "frost_star.png",
+      "w": 512,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "9c6d636dcc7af546",
+      "custom": false
+    },
+    {
+      "key": "moonCrescent",
+      "file": "moon_crescent.png",
+      "w": 512,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "b78b6e65ba49172a",
+      "custom": false
+    },
+    {
+      "key": "moonHalf",
+      "file": "moon_half.png",
+      "w": 512,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "a71ce500cd44c6e4",
+      "custom": false
+    },
+    {
+      "key": "moonFull",
+      "file": "moon_full.png",
+      "w": 512,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "fbcd28df8aa4a7fa",
+      "custom": false
+    },
+    {
+      "key": "wolfHowl",
+      "file": "wolf_howl.png",
+      "w": 512,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "17e511969da66eac",
+      "custom": false
     }
   ]
 }

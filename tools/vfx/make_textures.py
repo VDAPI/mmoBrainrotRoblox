@@ -44,6 +44,17 @@ from vfx_draw import (  # noqa: E402
     wrap_blur,
 )
 
+from levelup_textures import (  # noqa: E402
+    draw_aurora,
+    draw_band_soft,
+    draw_frost_star,
+    draw_moon_crescent,
+    draw_moon_full,
+    draw_moon_half,
+    draw_rune_sign,
+    draw_wolf_howl,
+)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT_DIR = os.path.join(ROOT, "art", "vfx")
 MANIFEST = os.path.join(OUT_DIR, "manifest.json")
@@ -1363,6 +1374,15 @@ TEXTURES = [
     # 2026-12-23 the Golden Aura: painted in its own colours (folds, glints), tinted only by the light of its flash
     ("foil", "foil.png", 1024, 1024, "particle", "8x8", 64, False, draw_foil),
     ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
+    # 2026-12-23 the level-up scenes (Logic/LevelUpScene, levelup_textures.py)
+    ("bandSoft", "band_soft.png", 128, 64, "beam", None, None, True, draw_band_soft),
+    ("aurora", "aurora.png", 512, 256, "beam", None, None, True, draw_aurora),
+    ("runeSign", "rune_sign.png", 256, 256, "particle", None, None, False, draw_rune_sign),
+    ("frostStar", "frost_star.png", 512, 512, "particle", None, None, False, draw_frost_star),
+    ("moonCrescent", "moon_crescent.png", 512, 512, "particle", None, None, False, draw_moon_crescent),
+    ("moonHalf", "moon_half.png", 512, 512, "particle", None, None, False, draw_moon_half),
+    ("moonFull", "moon_full.png", 512, 512, "particle", None, None, False, draw_moon_full),
+    ("wolfHowl", "wolf_howl.png", 512, 512, "particle", None, None, False, draw_wolf_howl),
 ]
 
 

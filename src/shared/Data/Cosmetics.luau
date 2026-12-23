@@ -100,7 +100,24 @@ export type Obtain = {
 -- frame: the stroke (a gradient from stroke to stroke2) `thickness` px at an 84 px portrait, an ornament glyph in the
 -- four corners and a soft second stroke (glow).
 export type Frame = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
-export type LevelUpStyle = "pillar" | "rings" | "runes" | "embers" | "frost"
+-- 2026-12-23: every level-up is a scene of its own (Logic/LevelUpScene); "herald" = nothing worn
+export type LevelUpStyle =
+	"herald"
+	| "sunrise"
+	| "runes"
+	| "eruption"
+	| "icecrown"
+	| "antlers"
+	| "bloom"
+	| "flamewheel"
+	| "hoarfrost"
+	| "blizzard"
+	| "curtain"
+	| "arch"
+	| "phases"
+	| "eclipse"
+	| "howl"
+	| "moonrise"
 export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
 -- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour). bodyB: the colour on a painted
 -- body B outfit (BODY_B_DYES below), nil = `main`.
@@ -459,7 +476,7 @@ add("emote_dance3", "emote", 150, "♬", "#B8FF8A", { weekly = true, emote = "da
 add("levelup_radiance", "levelup", 250, "✽", "#FFF6DC", {
 	weekly = true,
 	color2 = "#F4D98A",
-	levelup = { style = "pillar", color = "#FFF6DC", color2 = "#F4D98A" },
+	levelup = { style = "sunrise", color = "#FFF6DC", color2 = "#F4D98A" },
 })
 add("levelup_runes", "levelup", 350, "◈", "#7FB8FF", {
 	weekly = true,
@@ -469,12 +486,12 @@ add("levelup_runes", "levelup", 350, "◈", "#7FB8FF", {
 add("levelup_embers", "levelup", 400, "♨", "#FF7A2A", {
 	weekly = true,
 	color2 = "#FFD08A",
-	levelup = { style = "embers", color = "#FF7A2A", color2 = "#FFD08A" },
+	levelup = { style = "eruption", color = "#FF7A2A", color2 = "#FFD08A" },
 })
 add("levelup_frost", "levelup", 400, "❄", "#9ED8FF", {
 	weekly = true,
 	color2 = "#E4F6FF",
-	levelup = { style = "frost", color = "#9ED8FF", color2 = "#E4F6FF" },
+	levelup = { style = "icecrown", color = "#9ED8FF", color2 = "#E4F6FF" },
 })
 -- Dyes (the worn outfit's colours; kept for good, DECYZJE S123)
 add("dye_crimson", "dye", 30, "◐", "#7A1E22", { color2 = "#C9A45C", dye = { main = "#7A1E22", second = "#C9A45C" } })
@@ -615,7 +632,7 @@ add("dye_falconblue", "dye", 0, "◐", "#5C6E86", {
 add("levelup_quarry", "levelup", 0, "↗", "#E8C25A", {
 	color2 = "#8FD18B",
 	obtain = { hunt = "trophy" },
-	levelup = { style = "pillar", color = "#E8C25A", color2 = "#8FD18B" },
+	levelup = { style = "antlers", color = "#E8C25A", color2 = "#8FD18B" },
 })
 add("frame_bountyseal", "frame", 0, "❖", "#8A6A3A", {
 	color2 = "#FFC94D",
@@ -635,7 +652,7 @@ add("levelup_gatherer", "levelup", 0, "☘", "#8FD18B", {
 	color2 = "#E8D8A0",
 	obtain = { achievement = "gather3" },
 	wiki = false,
-	levelup = { style = "rings", color = "#8FD18B", color2 = "#E8D8A0" },
+	levelup = { style = "bloom", color = "#8FD18B", color2 = "#E8D8A0" },
 })
 add("aura_ancestorfrost", "aura", 0, "❄", "#7FE8D2", {
 	color2 = "#2F6F86",
@@ -653,7 +670,7 @@ add("levelup_streak", "levelup", 0, "★", "#FFC860", {
 	color2 = "#FF8A3A",
 	obtain = { achievement = "streak30" },
 	wiki = false,
-	levelup = { style = "embers", color = "#FFC860", color2 = "#FF8A3A" },
+	levelup = { style = "flamewheel", color = "#FFC860", color2 = "#FF8A3A" },
 })
 -- alchemia: kociol (2026-12-15): "Cauldron Vapours", every recipe of the Book of Alchemy found (achievement cauldron3)
 add("aura_cauldron", "aura", 0, "⚗", "#5AE0A8", {
@@ -683,7 +700,7 @@ add("levelup_s1_hoarfrost", "levelup", 0, "❄", "#BFE3FF", {
 	color2 = "#F4FAFF",
 	obtain = { season = "s1" },
 	wiki = false,
-	levelup = { style = "frost", color = "#BFE3FF", color2 = "#F4FAFF" },
+	levelup = { style = "hoarfrost", color = "#BFE3FF", color2 = "#F4FAFF" },
 })
 add(
 	"title_s1_veteran",
@@ -752,7 +769,7 @@ add("levelup_s1_aurora", "levelup", 0, "✽", "#8FE0D0", {
 	color2 = "#A8B8FF",
 	obtain = { season = "s1" },
 	wiki = false,
-	levelup = { style = "rings", color = "#8FE0D0", color2 = "#A8B8FF" },
+	levelup = { style = "curtain", color = "#8FE0D0", color2 = "#A8B8FF" },
 })
 add("aura_s1_winterheart", "aura", 0, "❄", "#CFE8FF", {
 	color2 = "#4A6FB0",
@@ -803,7 +820,7 @@ end
 -- Season 1: the free track's new tiers
 dye("dye_s1_icicle", "#DDEEFA", "#6F9CC8")
 frame("frame_s1_icicle", "❄", "#6F9CC8", "#EAF6FF", 3)
-levelup("levelup_s1_snowfall", "❄", "pillar", "#EAF6FF", "#6F9CC8")
+levelup("levelup_s1_snowfall", "❄", "blizzard", "#EAF6FF", "#6F9CC8")
 canine(
 	"pet_s1_snowpup",
 	"◆",
@@ -833,7 +850,7 @@ season("emote_s2_howl", "emote", "◆", "#B8B0D8", { emote = "howl" })
 frame("frame_s2_fang", "◐", "#4A3A6A", "#D8D4E8", 4)
 dye("dye_s2_dusk", "#5A4A7A", "#D8C8E8")
 seasonTitle("s2_tracker", "#B8A8D8")
-levelup("levelup_s2_moonglow", "◐", "rings", "#D8E0F8", "#8A7AC8")
+levelup("levelup_s2_moonglow", "◐", "phases", "#D8E0F8", "#8A7AC8")
 season("outfit_s2_tracker", "outfit", "◆", "#4A4A5A", { color2 = "#8A7A9A", parts = { "hood", "cape" } })
 season("trail_s2_pawprints", "trail", "≈", "#A89878", { color2 = "#5A4A7A" })
 canine(
@@ -855,10 +872,10 @@ season("emote_s2_wolfbow", "emote", "◆", "#8A7AC8", { emote = "wolfbow" })
 dye("dye_s2_mist", "#A8A0C8", "#3A3458")
 seasonTitle("s2_moonhunter", "#D8D4F0")
 frame("frame_s2_silver", "★", "#8A90A8", "#E8ECF4", 4)
-levelup("levelup_s2_moonfire", "◐", "embers", "#C8D0FF", "#6A5AC8")
+levelup("levelup_s2_moonfire", "◐", "eclipse", "#C8D0FF", "#6A5AC8")
 frame("frame_s2_stars", "★", "#1A1A30", "#FFE8A8", 4, true)
 dye("dye_s2_navy", "#1A2040", "#A8B0C8")
-levelup("levelup_s2_howl", "◆", "runes", "#B8A8E8", "#3A2E68")
+levelup("levelup_s2_howl", "◆", "howl", "#B8A8E8", "#3A2E68")
 frame("frame_s2_fireflies", "★", "#5A6A3A", "#E8F0A8", 4, true)
 seasonTitle("s2_nightwarden", "#A8A0E8")
 season(
@@ -872,7 +889,7 @@ dye("dye_s2_frostfur", "#DDE4F0", "#5A6A8A")
 season("weapon_s2_iceedge", "weapon", "❄", "#3FA8E0", { color2 = "#DDF2FF" })
 frame("frame_s2_crescent", "◐", "#3A2E58", "#E8D8A8", 4)
 dye("dye_s2_shadow", "#3A3458", "#1A1626")
-levelup("levelup_s2_moonrise", "◐", "pillar", "#E8E8FF", "#8A7AC8")
+levelup("levelup_s2_moonrise", "◐", "moonrise", "#E8E8FF", "#8A7AC8")
 seasonTitle("s2_packleader", "#C8B8F0")
 season("pet_s2_nightowl", "pet", "◆", "#4A4A6A", {
 	color2 = "#C8C0E0",
@@ -886,7 +903,7 @@ season("pet_s2_nightowl", "pet", "◆", "#4A4A6A", {
 dye("dye_s2_eclipse", "#14121E", "#C8A85A")
 frame("frame_s2_shadow", "◐", "#14121E", "#5A4A8A", 5)
 frame("frame_s2_wolfking", "❖", "#2A2440", "#E8C878", 6, true)
-levelup("levelup_s2_aurora", "★", "rings", "#8FE0D0", "#B8A8FF")
+levelup("levelup_s2_aurora", "★", "arch", "#8FE0D0", "#B8A8FF")
 season("outfit_s2_alpha", "outfit", "◆", "#1E1E2E", { color2 = "#C8C8D8", parts = { "pauldrons", "cape", "horns" } })
 season("trail_s2_aurora", "trail", "≈", "#D08FE0", { color2 = "#8FE0D0" })
 seasonTitle("s2_alpha", "#E8D8A8")
