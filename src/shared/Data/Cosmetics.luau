@@ -1116,7 +1116,7 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
--- R11 and R12 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
+-- R11, R12 and R13 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
 -- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
 -- Their kits and garments stand in until the models are in.
 classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
@@ -1486,7 +1486,7 @@ classOutfit("outfit_mage_druid", "Mage", 700, "☘", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
-classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
+classOutfit("outfit_mage_autumn", "Mage", 500, "☘", {
 	main = "#7A3A1E",
 	second = "#5A3A22",
 	trim = "#D88A2A",
@@ -1497,7 +1497,7 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "druid_jesieni" })
 
 -- Owner 2026-12-16 (postac R01/R02, accepted at 100): the outfits made on body B (tools/postac/stroje, Data/OutfitsB):
 -- layered clothing with painted textures on the slim body, one per class. Until the body and the outfit are in the
@@ -2036,13 +2036,13 @@ sheetOutfit("outfit_lc_ranger_snow", "kit_lc_ranger", 1100, "❄", {
 }, nil, RANGER_GEAR)
 
 -- shadow's coat (kit_lc_shade: a deep hood up with a mask, a ragged shoulder cape)
-sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 1200, "◐", {
+sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 500, "◐", {
 	main = "#22222A",
 	second = "#4A3A5A",
 	trim = "#8A7AA0",
 	leather = "#3A2C20",
 	metal = "#8A8A94",
-}, ROBE_BODY, SHADE_GEAR)
+}, ROBE_BODY, SHADE_GEAR, "cien")
 sheetOutfit("outfit_lc_shade_ash", "kit_lc_shade", 1100, "◐", {
 	main = "#4A4A50",
 	second = "#2A2A2E",
@@ -2075,14 +2075,14 @@ sheetOutfit("outfit_lc_tailcoat_noir", "kit_lc_tailcoat", 1000, "❖", {
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
 }, nil, TAILCOAT_GEAR)
-sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 1200, "❖", {
+sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 500, "❖", {
 	main = "#5A1420",
 	second = "#1E1A1E",
 	trim = "#EEEAE2",
 	leather = "#2A1A14",
 	metal = "#8A7A7A",
 	gilt = "#D4B25A",
-}, nil, TAILCOAT_GEAR)
+}, nil, TAILCOAT_GEAR, "hrabia")
 sheetOutfit("outfit_lc_tailcoat_royal", "kit_lc_tailcoat", 1100, "❖", {
 	main = "#23408A",
 	second = "#EEEAE2",

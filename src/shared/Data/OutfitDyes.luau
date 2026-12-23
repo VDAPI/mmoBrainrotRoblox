@@ -51,6 +51,9 @@ OutfitDyes.cloth = table.freeze({
 	wilcza_skora = "#6E6C67",
 	czarnoksieznik = "#3C2F3F",
 	gwiezdny_mag = "#242B49",
+	druid_jesieni = "#5B3A2D",
+	cien = "#4A3D55",
+	hrabia = "#482626",
 } :: { [string]: string })
 -- The outfits whose dyed cloth hangs on the back (a wrap, a short cape): the wardrobe shows a tried dye from behind.
 OutfitDyes.back = table.freeze({ zimowe_swieto = true, baza_wojownik = true } :: { [string]: boolean })

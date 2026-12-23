@@ -67,7 +67,7 @@
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
   (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
-- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (30 strojów), do importu 7 plików `dyes_*.fbx`; `dyes_7` po strojach R12
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (33 stroje), do importu 8 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13
   (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
   Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
@@ -131,6 +131,9 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **3 stare stroje na ciele B (postac R13, 2026-12-23):** Druid Jesieni, Cień i Hrabia (po 500) w kodzie; paczka
+  `garderoba/do_importu/R13-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id). Do tego czasu stary wygląd. Nieobejrzane w Studio:
+  końce szala Cienia a broń w biegu, luźne końce owijek poza klatką (do 0,22), dół szaty Druida (do 0,08), poły Hrabiego w biegu.
 - **3 kolejne stare stroje na ciele B (postac R12, 2026-12-23):** Wilcza Skóra (500), Czarnoksiężnik i Gwiezdny Mag (600) w kodzie;
   paczka `garderoba/do_importu/R12-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id, do wgrania z następnymi strojami; do tego czasu stare obrazy).
   Nieobejrzane w Studio: ogon wilka w biegu (buja tylko przód-tył) a futro buta, pióra Czarnoksiężnika przy krawędzi klatki, długie włosy

@@ -4344,11 +4344,23 @@
    "i": 231,
    "src": "tylko_2d/kosmetyki/outfit_lc_shade_night.png"
   },
+  "kosmetyki/outfit_lc_shade_night_b": {
+   "atlas": "shop",
+   "h": "a66b81216441",
+   "i": 580,
+   "src": "tylko_2d/kosmetyki/outfit_lc_shade_night_b.png"
+  },
   "kosmetyki/outfit_lc_tailcoat_count": {
    "atlas": "shop",
    "h": "b497612f7259",
    "i": 236,
    "src": "tylko_2d/kosmetyki/outfit_lc_tailcoat_count.png"
+  },
+  "kosmetyki/outfit_lc_tailcoat_count_b": {
+   "atlas": "shop",
+   "h": "75c5a2c590e9",
+   "i": 581,
+   "src": "tylko_2d/kosmetyki/outfit_lc_tailcoat_count_b.png"
   },
   "kosmetyki/outfit_lc_tailcoat_noir": {
    "atlas": "shop",
@@ -4433,6 +4445,12 @@
    "h": "6347fc393852",
    "i": 207,
    "src": "tylko_2d/kosmetyki/outfit_mage_autumn.png"
+  },
+  "kosmetyki/outfit_mage_autumn_b": {
+   "atlas": "shop",
+   "h": "634c87d28bc4",
+   "i": 579,
+   "src": "tylko_2d/kosmetyki/outfit_mage_autumn_b.png"
   },
   "kosmetyki/outfit_mage_druid": {
    "atlas": "shop",
@@ -7320,7 +7338,7 @@
   "ui_shop_07.png": "747121fa3d95",
   "ui_shop_08.png": "99c270c6c6bb",
   "ui_shop_09.png": "aaf8e3253c77",
-  "ui_shop_10.png": "66bc764064e4",
+  "ui_shop_10.png": "7bf858accd97",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

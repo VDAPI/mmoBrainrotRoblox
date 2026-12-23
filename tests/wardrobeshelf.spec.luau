@@ -146,7 +146,7 @@ describe("WardrobeShelf: the data behind the tiles", function()
 		end
 	end)
 
-	it("the outfits made on body B are the new ones, the remade older skins among them (R11, R12)", function()
+	it("the outfits made on body B are the new ones, the remade older skins among them (R11, R12, R13)", function()
 		local fresh = 0
 		for _, def in Cosmetics.list do
 			local new = WardrobeShelf.isNew(def :: any)
@@ -155,7 +155,7 @@ describe("WardrobeShelf: the data behind the tiles", function()
 				expect({ def.id, new }).toEqual({ def.id, true })
 			end
 		end
-		expect(fresh >= 26).toBe(true)
+		expect(fresh >= 29).toBe(true)
 		local remade = {
 			outfit_warrior_bannerlord = 600,
 			outfit_cleric_inquisitor = 600,
@@ -163,6 +163,9 @@ describe("WardrobeShelf: the data behind the tiles", function()
 			outfit_hunter_wolfpelt = 500,
 			outfit_mage_warlock = 600,
 			outfit_lc_wizard_star = 600,
+			outfit_mage_autumn = 500,
+			outfit_lc_shade_night = 500,
+			outfit_lc_tailcoat_count = 500,
 		}
 		for id, price in remade do
 			local def = Cosmetics.get(id) :: any
