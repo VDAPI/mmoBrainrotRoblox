@@ -48,9 +48,10 @@ local SITES: { [string]: Site } = {
 	impChimneys = { x = -10, z = 60, rot = 0 }, -- fumaroles and charcoal nests of the imps
 	-- Burnt Ruins
 	-- R12: Spalone Ruiny (Data/WorldModels burnt_ruins, the model's origin on the square): the gate's site at the
-	-- foot of the moat's bridge (the gate itself 15 studs on, the road from the lava forge's bridge through both)
-	ruinsGate = { x = -12, z = 536, rot = 11 }, -- the town gate by the road from the bridge
-	ruinsSquare = { x = 0, z = 600, rot = 0 }, -- square with the dry fountain full of embers
+	-- foot of the moat's bridge (the gate itself 27 studs on, the road from the lava forge's bridge through both)
+	-- (2026-12-23: the model 1.7 times as large and 36 studs west: -12, 536 and 0, 600 before)
+	ruinsGate = { x = -57.4, z = 494.9, rot = 11 }, -- the town gate by the road from the bridge
+	ruinsSquare = { x = -36, z = 605, rot = 0 }, -- square with the dry fountain full of embers
 	chimneyRow = { x = 96, z = 600, rot = 90 }, -- alley of lone chimneys
 	burntTemple = { x = 196, z = 640, rot = 90 }, -- temple with a fallen dome
 	belltower = { x = 214, z = 604, rot = 90 }, -- the bell tower that still smoulders
@@ -170,7 +171,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_hearth_3", 106, 604, 0),
 	-- R12: by the dry fountain's rim in the model's market (Data/WorldModels burnt_ruins, Blender (9.5, 2): west of
 	-- the fountain), off its cracked bell and its stalls
-	free("ash_dry_fountain", -9, 604, 0), -- the rim of the dry fountain on the square
+	free("ash_dry_fountain", -51, 611, 0), -- the rim of the dry fountain on the square
 	free("ash_wyvern_lookout", 590, -352, 250), -- at the foot of the Stone Wyvern's spire
 	-- on the nest mesa's top (its cap is rock: walkable, the rock rule of the other places waived), by the great nest
 	free("ash_great_nest", 712, -492, 270),
@@ -253,10 +254,10 @@ local data: Types.MapAreas = {
 				372.3,
 				-40,
 				400,
-				-26,
+				-62,
 				470,
-				-4.4, -- R12: through the burnt ruins' gate to the market's kerb (Data/WorldModels burnt_ruins)
-				577.4,
+				-43.5, -- R12: through the burnt ruins' gate to the market's kerb (Data/WorldModels burnt_ruins)
+				566.6,
 			},
 			width = 10,
 			material = "Cobblestone",
@@ -316,7 +317,7 @@ local data: Types.MapAreas = {
 		at("basaltColumns", 26),
 		at("impChimneys", 20),
 		at("ruinsGate", 22),
-		at("ruinsSquare", 88), -- R12: the burnt ruins' walls and corner towers (Data/WorldModels burnt_ruins)
+		at("ruinsSquare", 146), -- R12: the burnt ruins' walls and corner towers (Data/WorldModels burnt_ruins)
 		at("chimneyRow", 30),
 		at("dunesNests", 86), -- 2026-12-23 (prepared): the scorpions' nests
 		at("burntTemple", 34),

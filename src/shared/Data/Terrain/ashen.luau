@@ -64,7 +64,9 @@ local flats: { Types.Flat } = {
 	-- R12: the old town gate's flat (Areas/ashen `ruinsGate` moved to the burnt ruins' moat bridge, Data/WorldModels
 	-- burnt_ruins); kept where it was so the frozen heights stay (tests/ashen.spec)
 	{ x = -26, z = 470, r = 10, blend = 12 },
-	site("ruinsSquare", 30, 20),
+	-- 2026-12-23: the old square's flat (Areas/ashen `ruinsSquare` moved with the enlarged burnt ruins); kept where it was
+	-- so the frozen heights stay
+	{ x = 0, z = 600, r = 30, blend = 20 },
 	site("chimneyRow", 18, 14),
 	site("burntTemple", 24, 16),
 	site("belltower", 10, 10),
@@ -78,7 +80,7 @@ local flats: { Types.Flat } = {
 	-- model's channel by its hole)
 	{ x = -56.6, z = 298.7, r = 78, blend = 20, layout = "open" },
 	-- R12: the burnt ruins' model round the square (Data/WorldModels burnt_ruins; its walls and corner towers)
-	{ x = 0, z = 600, r = 84, blend = 20, layout = "open" },
+	{ x = -36, z = 605, r = 142, blend = 20, layout = "open" },
 	-- prepared: scorpion_nests
 	-- 2026-12-23 (prepared): the scorpions' nests' model in the dunes' valley (Data/WorldModels scorpion_nests)
 	{ x = 404, z = 492, r = 78, blend = 16, y = 10, layout = "open" },
@@ -419,7 +421,7 @@ local shape: Types.Shape = {
 	defaultTheme = "ash",
 	themeJitter = 36,
 	patches = {
-		{ x = sites.ruinsSquare.x, z = sites.ruinsSquare.z, r = 24, material = "Cobblestone" },
+		{ x = 0, z = 600, r = 24, material = "Cobblestone" }, -- the old square (its frozen paint, as its flat)
 		{ x = sites.pyramid.x, z = sites.pyramid.z, r = 40, material = "Pavement" },
 		{ x = sites.courtyardWest.x, z = sites.courtyardWest.z, r = 18, material = "Pavement" },
 		{ x = sites.courtyardEast.x, z = sites.courtyardEast.z, r = 17, material = "Pavement" },

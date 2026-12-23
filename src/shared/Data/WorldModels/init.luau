@@ -1084,10 +1084,13 @@ table.insert(PLACEMENTS, {
 
 table.insert(PLACEMENTS, {
 	id = "burnt_ruins",
+	-- 2026-12-23 (owner: no room in the places): enlarged, and moved 36 studs west so its walls keep off the alley of
+	-- chimneys; the imps before the gate's street, the Elite in the market east of the fountain
+	scale = 1.7,
 	model = "world_burnt_ruins_01",
 	map = "ashen",
 	role = "camp",
-	at = { x = 0, z = 600 }, -- Data/Areas/ashen sites.ruinsSquare: the market's middle (the dry fountain)
+	at = { x = -36, z = 605 }, -- Data/Areas/ashen sites.ruinsSquare: the market's middle (the dry fountain)
 	rot = 11, -- the gate (Blender -Y) south-south-west down the road from the lava forge's bridge
 	ground = {
 		samples = { { 0, 0 }, { -45, -40 }, { 45, -40 }, { -45, 40 }, { 45, 40 }, { 0, -70 } },
@@ -1105,13 +1108,25 @@ table.insert(PLACEMENTS, {
 	persistent = false,
 	-- Logic/AshenGen/Ruins: the gate, the square with its fountain, the two houses under the walls; Details: the
 	-- child's cart (it would stand in the model's collapsed stall)
-	replacesBuilds = { "ruinsGate", "ruinsSquare", "BurntHouse_1", "BurntHouse_4", "Detail_ChildCart" },
+	replacesBuilds = {
+		"ruinsGate",
+		"ruinsSquare",
+		"BurntHouse_1",
+		"BurntHouse_2",
+		"BurntHouse_3",
+		"BurntHouse_4",
+		"BurntHouse_5",
+		"BurntHouse_7",
+		"BurntHouse_8",
+		"Detail_ChildCart",
+	},
 	throughRoad = 9,
 	sites = { "ruinsGate", "ruinsSquare" },
 	camp = {
 		area = "ashen_burntruins",
 		kind = "fireImp",
-		plaza = { { 0, -14, 9 } }, -- the market's south half between the fountain and the main street
+		plaza = { { 0, -23, 14.5 } }, -- the street's mouth into the market
+		elite = { x = 25.9, y = -1.8, r = 11, variant = "elite" }, -- the market's east side
 		gate = { 0, -50 },
 		door = { 0, -70 },
 	},

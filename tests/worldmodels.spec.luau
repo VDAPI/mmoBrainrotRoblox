@@ -2024,7 +2024,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 			math.abs(sites.ruinsSquare.x + ox - ruins.place.x) < 1
 				and math.abs(sites.ruinsSquare.z + oz - ruins.place.z) < 1
 		).toBe(true)
-		local gx, gy = WorldModels.toLocal(ruins.place, sites.ruinsGate.x + ox, sites.ruinsGate.z + oz)
+		local gx, gy = WorldModels.artLocal(ruins.place, sites.ruinsGate.x + ox, sites.ruinsGate.z + oz)
 		expect(math.abs(gx) < 3 and math.abs(gy + 66) < 3).toBe(true)
 	end)
 
@@ -2107,33 +2107,34 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 		local p = entry.placement
 		expect(p.throughRoad).toBe(9)
 		local road = Areas.byMap.ashen.roads[p.throughRoad]
+		local s = entry.place.scale or 1 -- (2026-12-23: enlarged; the numbers below are the art's)
 		local walked = 0
-		for _, pt in roadInside(entry, road, 90) do
+		for _, pt in roadInside(entry, road, 90 * s) do
 			walked += 1
 			expect(`{math.floor(pt[3])},{math.floor(pt[4])} {wallGap(entry, pt[1], pt[2]) >= 1.5}`).toBe(
 				`{math.floor(pt[3])},{math.floor(pt[4])} true`
 			)
 			-- through the gate's passage (x -4.4 .. 5)
-			if math.abs(pt[4] + 50) < 5 then
-				expect(pt[3] > -4 and pt[3] < 4.5).toBe(true)
+			if math.abs(pt[4] / s + 50) < 5 then
+				expect(pt[3] / s > -4 and pt[3] / s < 4.5).toBe(true)
 			end
 		end
 		expect(walked > 60).toBe(true)
 		-- the road ends at the market's kerb
 		local n = #road.points
 		local ox, oz = squareOf("ashen")
-		local _, ey = WorldModels.toLocal(entry.place, road.points[n - 1] + ox, road.points[n] + oz)
+		local _, ey = WorldModels.artLocal(entry.place, road.points[n - 1] + ox, road.points[n] + oz)
 		expect(math.abs(ey + 23) < 1).toBe(true)
 		-- the dry fountain's quest place on the market, off the rim, the bell and the stalls
 		local anchor = assert(Areas.anchorById("ash_dry_fountain"))
 		expect(offCollision(entry, anchor.x + ox, anchor.z + oz, 2)).toBe(true)
-		expect(math.sqrt((anchor.x + ox - entry.place.x) ^ 2 + (anchor.z + oz - entry.place.z) ^ 2) < 12).toBe(true)
+		expect(math.sqrt((anchor.x + ox - entry.place.x) ^ 2 + (anchor.z + oz - entry.place.z) ^ 2) < 12 * s).toBe(true)
 		-- the moat: its straight part and its round ends open in the terrain
 		local holes = assert(p.holes, "p.holes missing")
 		for _, x in { -60, -30, 0, 30, 60 } do
 			local deepest = 0
 			for _, h in holes do
-				deepest = math.max(deepest, WorldModels.holeDepth(h, x, -58))
+				deepest = math.max(deepest, WorldModels.holeDepth(h, x * s, -58 * s))
 			end
 			expect(deepest >= 3.5).toBe(true)
 		end
