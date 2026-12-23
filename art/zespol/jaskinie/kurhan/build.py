@@ -816,7 +816,7 @@ def floor():
             if r.random() < .08:
                 continue
             a0, a1 = 2 * pi * (k + .03) / n, 2 * pi * (k + .97) / n; h = r.uniform(.16, .3); o = r.uniform(-.2, .2)
-            am = (a0 + a1) / 2; x, y = math.cos(am) * R0, math.sin(am) * R0; h -= .28 * max(0, min(1, (-y - 6) / 7)) * (abs(x) < 13)  # the cave floor sinks a little towards the crypt
+            am = (a0 + a1) / 2; x, y = math.cos(am) * R0, math.sin(am) * R0; h -= .34 * max(0, min(1, (-y - 4) / 7)) * (abs(x) < 11)  # the cave floor sinks a little towards the crypt
             hull(m[k % 2], [(math.cos(a) * R, math.sin(a) * R, z) for a in (a0, a1) for R in (R0 + o, R1 + o) for z in (-.8, h)])
     cyl('stone', (0, 0, -.8), 4.9, 1.0, 14); mark('crown', at(.1, 0, .2, rz=-90, rx=-90, s=2.3), 'violet', .07)
 
