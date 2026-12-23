@@ -29,6 +29,9 @@ return table.freeze({
 		ring = 22,
 		ringMax = 30,
 	}),
+	-- bossy.pomysly A7: the Thorn of Vael: studs of the client's prompt on the fallen dragon and how much farther the
+	-- server still takes it (the way the fighter ran since)
+	thorn = table.freeze({ range = 30, slack = 8 }),
 	-- FIX 2026-10-15 (owner): bosses outside the S87 schedule (the balance model counts only Data/Bosses.attacks).
 	-- `shield`: while the summoned helpers shield it, the boss stays at the centre but keeps casting this at a random
 	-- fighter every `every` seconds. `far`: no fighter within farRange for farAfter seconds (kiting) = this ranged

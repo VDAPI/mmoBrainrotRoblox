@@ -10816,6 +10816,12 @@ local M = {
 				why = "bossy.pomysly A1: the rune circle moved from the script (22) and gets a limit of 30 studs in phase 3 (45 before: ~140 studs of running in 6 s, impossible solo)",
 			},
 		},
+		["BossTuning:thorn*"] = {
+			{
+				session = "2026-12-23",
+				why = "bossy.pomysly A7: the reach of the Thorn's prompt (30, only on the client before) is checked by the server too, 8 studs of slack for the way since the key",
+			},
+		},
 		["BossTuning:hazards.vaelgrath.flightBreath"] = {
 			{
 				session = "2026-12-15",

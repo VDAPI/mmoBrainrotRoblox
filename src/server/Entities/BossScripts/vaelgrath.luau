@@ -434,6 +434,12 @@ function Vaelgrath.onFinisher(boss: any, player: Player)
 	if not fin or not fin.open or os.clock() > fin.closesAt + 0.5 then
 		return
 	end
+	-- bossy.pomysly A7: the client's prompt is no proof of being there
+	local at = boss.services.position(player)
+	local reach = BossTuning.thorn.range + BossTuning.thorn.slack
+	if not at or (at - (monster.root :: BasePart).Position).Magnitude > reach then
+		return
+	end
 	state(boss).finisher = nil
 	monster.invulnerable = false
 	monster.model:SetAttribute("FinisherUntil", nil)
