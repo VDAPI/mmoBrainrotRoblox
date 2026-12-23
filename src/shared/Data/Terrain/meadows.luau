@@ -55,7 +55,7 @@ local flats: { Flat } = {
 	site("stonecircle", 16, 20),
 	site("mill", 18, 24),
 	site("wagon", 12, 14),
-	site("banditCamp", 52, 30),
+	site("banditCamp", 92, 26),
 	site("minerShed", 14, 16),
 	site("goblinCamp", 56, 30),
 	site("hunterCamp", 15, 14),
@@ -459,7 +459,7 @@ return table.freeze({
 	-- Ground patches painted over the theme (first match wins).
 	patches = {
 		{ x = sites.wallow.x, z = sites.wallow.z, r = 18, material = "Mud" }, -- boar wallow
-		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 46, material = "Ground" },
+		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 72, material = "Ground" },
 		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 50, material = "Ground" },
 		{ x = sites.hunterCamp.x, z = sites.hunterCamp.z, r = 10, material = "Ground" },
 		-- vegetable plot of the farm (R13: under the meadow farm model's garden west of its yard)

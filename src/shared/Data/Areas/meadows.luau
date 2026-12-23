@@ -132,8 +132,8 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 22 },
 		{ x = SITES.mill.x, z = SITES.mill.z, r = 32 },
 		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
-		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach ~76 / ~80 studs from their sites
-		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 78 },
+		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach their circles' edges from their sites
+		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 120 },
 		{ x = SITES.minerShed.x, z = SITES.minerShed.z, r = 26 },
 		-- R13: the old quarry's model (Data/WorldModels old_quarry, the diggings' camp): its horseshoe and the mouth
 		{ x = SITES.quarry.x, z = SITES.quarry.z, r = 86 },

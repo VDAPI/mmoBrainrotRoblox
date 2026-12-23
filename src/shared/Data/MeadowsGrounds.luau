@@ -69,7 +69,7 @@ local GROUNDS: { [string]: Ground } = {
 	meadows_banditroad = {
 		groups = 10,
 		sizes = MID,
-		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -6.3, dz = 3.1 },
+		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -23.5, dz = 18.7 },
 		-- road 1 = the merchant road, road 4 = the way south to the Smugglers' Hideout (Data/Areas meadows roads)
 		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
 	},

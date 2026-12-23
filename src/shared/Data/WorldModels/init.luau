@@ -476,13 +476,16 @@ local PLACEMENTS: { Placement } = {
 	-- Logic/AshenGen/Grounds), the gate towards the way in
 	{
 		id = "bandit_camp",
+		-- 2026-12-23 (owner: no room in the places): the bandits' yard beside the fire, the Elite on watch
+		-- before the palisade, left of the gate (behind the tents the ways in are only 6 wide)
+		scale = 1.55,
 		model = "world_bandit_camp_01",
 		map = "meadows",
 		role = "camp",
 		at = { x = 350, z = 470 }, -- the plateau of the bandits' camp (site banditCamp)
 		rot = 26.6, -- the gate and the toppled wagons towards the crossroads of the merchant road (300, 370)
 		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 3, y = -4, rIn = 58, rOut = 80, h = 0.3, material = "Ground" } },
+		pads = { { x = 3, y = -4, rIn = 44, rOut = 52, h = 0.2, material = "Ground" } },
 		clear = 76,
 		persistent = false,
 		replacesBuilds = {
@@ -495,9 +498,10 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "meadows_banditroad",
 			kind = "bandit",
-			plaza = { { 7, 0, 12 }, { 22, 4, 9 } },
+			plaza = { { 19, 4, 14 } },
 			gate = { 7, -18 },
 			door = { 7, -56 },
+			elite = { x = -36, y = -36, r = 12.5, variant = "elite" },
 		},
 	},
 	{
