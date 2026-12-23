@@ -90,6 +90,9 @@ end
 local function figure(class: string): Model?
 	local look = table.clone(ClassLooks.DEFAULT_LOOK) :: any
 	local spec = CharacterLook.resolve({ classId = class, look = look, robloxAvatar = false })
+	-- R10: the statues stay in the kits: the poses, the feet and the marble / armour / gilt split are made for their
+	-- pieces, and a body B outfit is one painted mesh (all one stone)
+	spec.bodyB = nil
 	local ok, model = pcall(function()
 		return Players:CreateHumanoidModelFromDescription(AvatarBuild.description(spec, nil), Enum.HumanoidRigType.R15)
 	end)

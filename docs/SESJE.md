@@ -18379,3 +18379,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Silniki, tylko nowe pola opcjonalne: `Logic/RigidLimbs` (nowy), `RigidMotion` (`limbs`, `flinch.nP`, `stun.nP`), `client/Anim/RigidRig`
   (`limbs`, `muzzle`), `BipedMotion` (`procedural.alive`). Efekty nowych stylów w `Data/MotionFx`.
 - Testy: `quadheavy.spec` (śmierć niedźwiedzia na zrzucie obecnego modelu `brownBear_v3.json`, przeskok = skok prędkości stawu).
+
+## 2026-12-23 postac R10: podstawowe stroje klas (Rekrut Straży, Adept, Nowicjusz, Gajowy)
+- Szlif modeli przed eksportem (`tools/postac/stroje/baza_*.py`, wariant v5; Gajowy bez zmian, v3); `roblox_b.py`: 4 wpisy, pole
+  `hair`; `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/baza_*/WPISY.md`, `v5_pomiary.json`.
+- `Data/ClassLooks` (`bodyB`), `Util/BodyB` (`join`), `Util/AvatarBuild` (opis, ubranie, `unscale`, suwaki budowy na ciele B),
+  `Logic/CharacterLook.catalogKey`, `Admin/FilmActors` (HipHeight), `World/FameStatues`, `Logic/UiArt.classOutfit`, garderoba `Model`.
+- Ikony: `ui_shop_08.png` (4 pola). Paczka `garderoba/do_importu/R10-stroje-klas` + `CO-WGRAC-R10-stroje-klas.txt`. Test:
+  `outfitdyes.spec`. Bez Studio.

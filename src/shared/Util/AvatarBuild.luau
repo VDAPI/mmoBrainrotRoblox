@@ -95,6 +95,11 @@ local function warnOnce(key: string, text: string)
 	end
 end
 
+-- The body B outfit the look wears now (Util/BodyB.ready: the body and the outfit in the place), nil = its kit.
+local function outfitBOf(spec: CharacterLook.LookSpec): string?
+	return if spec.mode == "class" and BodyB.ready(spec.bodyB) then spec.bodyB else nil
+end
+
 -- Description ---------------------------------------------------------------------------------------
 
 -- The description of a character (server; the client never applies descriptions). Class mode: the game's body (W09,
@@ -156,8 +161,10 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 		end
 		-- a dynamic head draws its own face (a face decal would not show on it); a block head wears the style's decal
 		desc.Face = style.face
-		desc.Shirt = spec.shirt
-		desc.Pants = spec.pants
+		-- R10: a class outfit names the classic clothes of its kit; body B wears none (its own texture and layers)
+		local bare = outfitBOf(spec) ~= nil
+		desc.Shirt = if bare then 0 else spec.shirt
+		desc.Pants = if bare then 0 else spec.pants
 		desc.GraphicTShirt = 0
 		for _, field in ACCESSORY_FIELDS do
 			desc[field] = ""
@@ -189,7 +196,7 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 		end
 	end
 	local accessories = spec.accessories
-	if spec.kit and spec.kitDrop and AvatarBuild.hasKit(spec.kit) then
+	if spec.kit and spec.kitDrop and (outfitBOf(spec) ~= nil or AvatarBuild.hasKit(spec.kit)) then
 		-- owner 2026-12-07: the Blender kit replaces the garments' catalog pieces; the hair stays, unless the kit wears
 		-- a piece on the head (the NPC kits' hats and hoods, ClassKit.coversHair)
 		local hairId = if spec.hair and ClassKit.coversHair(spec.kit) then spec.hair.catalog else 0
@@ -1628,10 +1635,12 @@ local REST_ATTACHMENT = "VaelthornAttachAt"
 AvatarBuild.SHAPES = "VaelthornMannequinShapes"
 
 type Shape = { size: Vector3, at: Vector3 }
--- The size and place (against the root) of every part of a shape figure.
+-- The size and place (against the root) of every part of a shape figure (`mannequin`: of the plain figure).
 local function shapeOf(name: string): { [string]: Shape }?
-	local folder = ReplicatedStorage:FindFirstChild(AvatarBuild.SHAPES)
-	local figure = folder and folder:FindFirstChild(name)
+	local folder = if name == "mannequin"
+		then ReplicatedStorage
+		else ReplicatedStorage:FindFirstChild(AvatarBuild.SHAPES)
+	local figure = folder and folder:FindFirstChild(if name == "mannequin" then AvatarBuild.MANNEQUIN else name)
 	local root = figure and figure:FindFirstChild("HumanoidRootPart")
 	if not figure or not root or not root:IsA("BasePart") then
 		return nil
@@ -1645,6 +1654,31 @@ local function shapeOf(name: string): { [string]: Shape }?
 	return out
 end
 
+-- The parts `scaleBuild` scaled back at their own size and place (R10: before a figure changes its body, so the new
+-- parts go on a figure at rest and the ones put away keep no scale).
+local function unscale(model: Model)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	for _, p in model:GetChildren() do
+		local size, at = p:GetAttribute("VaelthornSize"), p:GetAttribute("VaelthornAt")
+		if p:IsA("BasePart") and typeof(size) == "Vector3" and typeof(at) == "CFrame" then
+			p.Size = size
+			p.CFrame = root.CFrame * at
+			p:SetAttribute("VaelthornSize", nil)
+			p:SetAttribute("VaelthornAt", nil)
+			for _, att in p:GetChildren() do
+				local home = att:GetAttribute(REST_ATTACHMENT)
+				if att:IsA("Attachment") and typeof(home) == "Vector3" then
+					att.Position = home
+					att:SetAttribute(REST_ATTACHMENT, nil)
+				end
+			end
+		end
+	end
+end
+
 local function scaleBuild(model: Model, build: CharacterLook.BodyScales)
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
@@ -1653,6 +1687,8 @@ local function scaleBuild(model: Model, build: CharacterLook.BodyScales)
 	type Rest = { part: BasePart, size: Vector3, at: CFrame, shapedSize: Vector3, shapedAt: Vector3 }
 	local typed = if build.bodyType > 0 then shapeOf("type") else nil
 	local slender = if build.bodyType > 0 and build.slender > 0 then shapeOf("slender") else nil
+	-- R10: the shape figures are the block body: body B's parts take the change from the mannequin, not the block's size
+	local plain = if typed and BodyB.worn(model) then shapeOf("mannequin") else nil
 	local rests: { Rest } = {}
 	local ground = math.huge
 	for _, p in model:GetChildren() do
@@ -1671,6 +1707,11 @@ local function scaleBuild(model: Model, build: CharacterLook.BodyScales)
 				local s = slender and slender[p.Name]
 				local targetSize = if s then t.size:Lerp(s.size, build.slender) else t.size
 				local targetAt = if s then t.at:Lerp(s.at, build.slender) else t.at
+				local block = plain and plain[p.Name]
+				if block then
+					targetSize = restSize * (targetSize / block.size)
+					targetAt = restAt.Position + (targetAt - block.at)
+				end
 				shapedSize = restSize:Lerp(targetSize, build.bodyType)
 				shapedAt = restAt.Position:Lerp(targetAt, build.bodyType)
 			end
@@ -2447,7 +2488,10 @@ function AvatarBuild.applyProcedural(
 	local blocky = BodyLooks.current().blocky -- Studio test 2026-11-01: a block head keeps its decal face
 	-- owner 2026-12-16 (postac R02): an outfit made on body B wears body B once the body and the outfit are in the
 	-- place; any other look the block body (Util/BodyB). True when the body changed (a live character's HipHeight too)
-	local outfitB = if spec.mode == "class" and BodyB.ready(spec.bodyB) then spec.bodyB else nil
+	local outfitB = outfitBOf(spec)
+	if preview == true and BodyB.worn(model) ~= (outfitB ~= nil) then
+		unscale(model)
+	end
 	local bodyChanged = if outfitB then BodyB.wear(model) else BodyB.remove(model)
 	if outfitB and not BodyB.worn(model) then
 		outfitB = nil -- Roblox refused the parts: the kit as before
@@ -2485,8 +2529,8 @@ function AvatarBuild.applyProcedural(
 	local painted = next(spec.body) ~= nil
 	if spec.mode == "class" or painted then
 		for _, child in model:GetChildren() do
-			local hideShirt = child:IsA("Shirt") and spec.shirt == 0
-			local hidePants = child:IsA("Pants") and spec.pants == 0
+			local hideShirt = child:IsA("Shirt") and (spec.shirt == 0 or outfitB ~= nil)
+			local hidePants = child:IsA("Pants") and (spec.pants == 0 or outfitB ~= nil)
 			if hideShirt or hidePants or child:IsA("ShirtGraphic") then
 				park(model, child)
 			end
@@ -2494,8 +2538,9 @@ function AvatarBuild.applyProcedural(
 	end
 	-- owner 2026-11-01: a preview wears the classic clothes the server published (AvatarBuild.CLOTHES), and no stand-ins
 	-- from parts for its catalog pieces (the mantle in the wrong colour over the robe)
+	-- (R10: not on body B: its own texture and stand-ins, the hair from the look parts)
 	local clothed = false
-	if preview == true then
+	if preview == true and not outfitB then
 		local clothes = ReplicatedStorage:FindFirstChild(AvatarBuild.CLOTHES)
 		for _, item in { `s{spec.shirt}`, `p{spec.pants}` } do
 			local template = clothes and clothes:FindFirstChild(item)
