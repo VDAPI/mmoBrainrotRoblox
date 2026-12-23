@@ -1,0 +1,1911 @@
+[
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_fall_great_01.glb",
+"p": [
+-40,
+-0.8,
+-24
+],
+"rot": -73.3,
+"s": 1,
+"lights": [
+{
+"p": [
+-9,
+-13,
+9
+],
+"c": "#3FC8DC",
+"range": 46,
+"b": 2.2
+},
+{
+"p": [
+9,
+-14,
+26
+],
+"c": "#3FC8DC",
+"range": 46,
+"b": 1.8
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_fall_left_01.glb",
+"p": [
+-72,
+-0.8,
+-62
+],
+"rot": -49.94,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-12,
+14
+],
+"c": "#3FC8DC",
+"range": 42,
+"b": 2.0
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_fall_right_01.glb",
+"p": [
+-41,
+-0.8,
+11
+],
+"rot": -89.52,
+"s": 1,
+"lights": [
+{
+"p": [
+-1,
+-12,
+12
+],
+"c": "#3FC8DC",
+"range": 38,
+"b": 1.7
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_arch_01.glb",
+"p": [
+-99.5,
+0,
+9
+],
+"rot": 113.91,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icehole_01.glb",
+"p": [
+-72.5,
+0,
+-28.5
+],
+"rot": -66.62,
+"s": 1.15,
+"lights": [
+{
+"p": [
+7,
+-6,
+4
+],
+"c": "#FFA24A",
+"range": 36,
+"b": 2.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_01.glb",
+"p": [
+-112,
+0.05,
+8
+],
+"rot": 20,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_02.glb",
+"p": [
+-88,
+0.05,
+-4
+],
+"rot": -160,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
+"p": [
+-128,
+0.05,
+-8
+],
+"rot": 70,
+"s": 1.0,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
+"p": [
+-100,
+0.05,
+24
+],
+"rot": 130,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+-46.99,
+0.26,
+-49.53
+],
+"rot": -47.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-100.15,
+-0.27,
+-50.41
+],
+"rot": -13.0,
+"s": [
+1.0,
+1.0,
+1.22
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+-82.5,
+-0.34,
+70.19
+],
+"rot": -150.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-101.28,
+0.6,
+91.7
+],
+"rot": -170.0,
+"s": [
+1,
+1,
+1.04
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+-134.36,
+0.32,
+91.52
+],
+"rot": 166.0,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_03.glb",
+"p": [
+-170.74,
+0.13,
+64.09
+],
+"rot": 132.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+-185.38,
+0.4,
+36.77
+],
+"rot": 108.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-165.2,
+0,
+-19.96
+],
+"rot": 56.0,
+"s": [
+0.9,
+0.9,
+0.99
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+-149.73,
+0,
+-35.7
+],
+"rot": 35.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-126.97,
+-0.81,
+-71.26
+],
+"rot": 8.0,
+"s": [
+1,
+0.8,
+0.9
+],
+"paint": {
+"skala": [
+"#43506A",
+"Slate"
+],
+"ciemna": [
+"#262F42",
+"Basalt"
+],
+"nalot": [
+"#C4D4E2",
+"Snow"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-160.04,
+0.59,
+85.98
+],
+"rot": 148.0,
+"s": [
+1,
+0.8,
+1
+],
+"paint": {
+"skala": [
+"#43506A",
+"Slate"
+],
+"ciemna": [
+"#262F42",
+"Basalt"
+],
+"nalot": [
+"#C4D4E2",
+"Snow"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+-148.94,
+42.55,
+-20.04
+],
+"rot": -45,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+-140.0,
+44.09,
+57.2
+],
+"rot": 0,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-115.0,
+46.54,
+57.9
+],
+"rot": -90,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-104.65,
+45.01,
+-24.74
+],
+"rot": 135,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-152.59,
+46.79,
+27.58
+],
+"rot": 120,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-80.36,
+45.88,
+33.9
+],
+"rot": 90,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_shards_01.glb",
+"p": [
+-75.4,
+-0.18,
+53.5
+],
+"rot": -105.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_shards_01.glb",
+"p": [
+-134.84,
+0,
+-40.6
+],
+"rot": 30.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
+"p": [
+-150,
+0.05,
+34
+],
+"rot": 60,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_door_01.glb",
+"p": [
+-195.09,
+0,
+6.14
+],
+"rot": -95.89,
+"s": [
+1.02,
+1,
+0.8
+],
+"lights": [
+{
+"p": [
+0,
+-7,
+12
+],
+"c": "#5A9CD8",
+"range": 34,
+"b": 1.4
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_door_01.glb",
+"p": [
+-47.45,
+0.61,
+41.65
+],
+"rot": -110.76,
+"s": [
+1.02,
+1,
+0.98
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_door_01.glb",
+"p": [
+105.24,
+2.24,
+24.82
+],
+"rot": -59.51,
+"s": [
+1.02,
+1,
+0.81
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_door_01.glb",
+"p": [
+30.76,
+-0.18,
+-1.05
+],
+"rot": 1.24,
+"s": [
+1.02,
+1,
+0.8
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_door_01.glb",
+"p": [
+115.44,
+5.4,
+-43.24
+],
+"rot": 63.42,
+"s": [
+1.35,
+1,
+1.09
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_camp_01.glb",
+"p": [
+-223.75,
+0,
+-20.32
+],
+"rot": -52.0,
+"s": 1.15,
+"lights": [
+{
+"p": [
+-2.6,
+-7.2,
+3.4
+],
+"c": "#FFA24A",
+"range": 40,
+"b": 2.6
+},
+{
+"p": [
+3.5,
+-4,
+4.6
+],
+"c": "#FFA24A",
+"range": 26,
+"b": 1.4
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_fangs_01.glb",
+"p": [
+-288,
+0,
+0
+],
+"rot": 90,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-9,
+14
+],
+"c": "#5A9CD8",
+"range": 38,
+"b": 1.5
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+-218.54,
+0,
+28.1
+],
+"rot": -132.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+-238.36,
+0,
+42.5
+],
+"rot": -165.0,
+"s": [
+1,
+1,
+0.8
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-260.88,
+0,
+41.53
+],
+"rot": 165.0,
+"s": [
+0.8,
+0.8,
+0.7
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_03.glb",
+"p": [
+-276.22,
+0,
+33.88
+],
+"rot": 142.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-276.22,
+0,
+-33.88
+],
+"rot": 38.0,
+"s": [
+1,
+0.8,
+0.8
+],
+"paint": {
+"skala": [
+"#43506A",
+"Slate"
+],
+"ciemna": [
+"#262F42",
+"Basalt"
+],
+"nalot": [
+"#C4D4E2",
+"Snow"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_03.glb",
+"p": [
+-255.73,
+0,
+-42.58
+],
+"rot": 8.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-238.36,
+0,
+-42.5
+],
+"rot": -15.0,
+"s": [
+0.8,
+0.8,
+0.7
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+-203.46,
+0,
+-8.16
+],
+"rot": -80.0,
+"s": [
+0.7,
+0.8,
+0.8
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+-234.75,
+25.85,
+25.98
+],
+"rot": -180,
+"s": [
+0.9,
+0.9,
+0.54
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+-259.33,
+25.85,
+-26.31
+],
+"rot": 30,
+"s": [
+0.9,
+0.9,
+0.49
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-242.75,
+25.85,
+-12.12
+],
+"rot": -180,
+"s": [
+1,
+1,
+0.69
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-267.75,
+25.85,
+31.18
+],
+"rot": 0,
+"s": [
+1,
+1,
+0.69
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
+"p": [
+-240,
+0.05,
+3
+],
+"rot": 90,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
+"p": [
+-212,
+0.05,
+-2
+],
+"rot": 80,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
+"p": [
+-262,
+0.05,
+22
+],
+"rot": 40,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_shards_01.glb",
+"p": [
+-213.5,
+0,
+16.9
+],
+"rot": -115.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_shaft_01.glb",
+"p": [
+90.5,
+57,
+106.7
+],
+"rot": 0,
+"s": 1,
+"lights": [
+{
+"p": [
+6,
+-4,
+-22
+],
+"c": "#CFE2FF",
+"range": 60,
+"b": 3.4
+},
+{
+"p": [
+-10,
+6,
+-34
+],
+"c": "#CFE2FF",
+"range": 50,
+"b": 2.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_needles_01.glb",
+"p": [
+90,
+11.4,
+99
+],
+"rot": -112.89,
+"s": 1.15
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_bivouac_01.glb",
+"p": [
+98.11,
+-0.75,
+73.72
+],
+"rot": -88.0,
+"s": 1.1,
+"lights": [
+{
+"p": [
+-5.4,
+-8.4,
+14
+],
+"c": "#FFA24A",
+"range": 40,
+"b": 3.0
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_crag_01.glb",
+"p": [
+64.19,
+0.33,
+123.25
+],
+"rot": -148.0,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_crag_01.glb",
+"p": [
+-32.75,
+0.82,
+80.09
+],
+"rot": 100.0,
+"s": 1.0
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+47.37,
+0.28,
+143.02
+],
+"rot": -167.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+32.82,
+-1.04,
+141.93
+],
+"rot": -178.0,
+"s": [
+1,
+1,
+1.01
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+4.8,
+-0.51,
+132.02
+],
+"rot": 158.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-8.56,
+-0.4,
+115.26
+],
+"rot": 140.0,
+"s": [
+1,
+1,
+1.0
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_03.glb",
+"p": [
+-35.03,
+0.33,
+109.78
+],
+"rot": 122.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+-15.76,
+0.03,
+24.51
+],
+"rot": 46.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-1.35,
+0,
+18.37
+],
+"rot": 32.0,
+"s": [
+0.9,
+0.9,
+1.01
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+61.27,
+-0.26,
+15.28
+],
+"rot": -30.0,
+"s": 0.9,
+"lights": [
+{
+"p": [
+0,
+-10,
+12
+],
+"c": "#5A9CD8",
+"range": 38,
+"b": 1.5
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+71.09,
+0,
+23.64
+],
+"rot": -42.0,
+"s": [
+0.8,
+0.8,
+0.9
+],
+"paint": {
+"skala": [
+"#43506A",
+"Slate"
+],
+"ciemna": [
+"#262F42",
+"Basalt"
+],
+"nalot": [
+"#C4D4E2",
+"Snow"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+104.46,
+0.49,
+93.08
+],
+"rot": -108.0,
+"s": [
+0.9,
+0.9,
+1.32
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+70.27,
+43.79,
+68.97
+],
+"rot": 0,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+1.99,
+42.07,
+102.68
+],
+"rot": 30,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+5.04,
+42.65,
+32.93
+],
+"rot": -15,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+51.27,
+43.43,
+32.6
+],
+"rot": -180,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-9.73,
+44.46,
+68.97
+],
+"rot": -180,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+42.18,
+43.06,
+113.4
+],
+"rot": -135,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_01.glb",
+"p": [
+20,
+0.05,
+60
+],
+"rot": 10,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_02.glb",
+"p": [
+58,
+0.05,
+86
+],
+"rot": 120,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
+"p": [
+8,
+0.05,
+96
+],
+"rot": 60,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_shards_01.glb",
+"p": [
+72.63,
+-0.42,
+107.11
+],
+"rot": -72.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
+"p": [
+40,
+0,
+118
+],
+"rot": 30,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
+"p": [
+-14,
+0.05,
+52
+],
+"rot": 60,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_throne_01.glb",
+"p": [
+241,
+4,
+-19
+],
+"rot": -81.08,
+"s": 1.12,
+"lights": [
+{
+"p": [
+-9,
+-9,
+6
+],
+"c": "#FFA24A",
+"range": 40,
+"b": 2.8
+},
+{
+"p": [
+8,
+-9,
+6
+],
+"c": "#FFA24A",
+"range": 34,
+"b": 1.8
+},
+{
+"p": [
+0,
+1.5,
+21
+],
+"c": "#3FC8DC",
+"range": 40,
+"b": 2.0
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_mammoth_01.glb",
+"p": [
+227,
+3.6,
+34
+],
+"rot": -119.74,
+"s": 1.12,
+"lights": [
+{
+"p": [
+0,
+-9,
+13
+],
+"c": "#3FC8DC",
+"range": 44,
+"b": 2.0
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_furbed_01.glb",
+"p": [
+187.74,
+4.02,
+-73.43
+],
+"rot": -13.0,
+"s": 1.3
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_furbed_01.glb",
+"p": [
+145.97,
+4,
+33.42
+],
+"rot": -170.0,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
+"p": [
+200.97,
+4,
+-61.84
+],
+"rot": -30.0,
+"s": 1.3,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
+"p": [
+224.27,
+3.68,
+2.18
+],
+"rot": -60.0,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+229.03,
+4.4,
+-47.44
+],
+"rot": -60.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+165.28,
+3.5,
+-81.3
+],
+"rot": 8.0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-10,
+12
+],
+"c": "#5A9CD8",
+"range": 40,
+"b": 1.4
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+199.09,
+4,
+-66.42
+],
+"rot": -26.0,
+"s": [
+0.9,
+0.9,
+0.88
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+146.32,
+4.08,
+-71.19
+],
+"rot": 27.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+200.69,
+3.58,
+48.96
+],
+"rot": -158.0,
+"s": [
+0.9,
+0.9,
+0.96
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_03.glb",
+"p": [
+184.21,
+3.24,
+53.37
+],
+"rot": -172.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+160.75,
+3.16,
+43.49
+],
+"rot": 167.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+104.51,
+4.36,
+-18.39
+],
+"rot": 88.0,
+"s": [
+1,
+1,
+0.9
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+116.04,
+4.11,
+-7.73
+],
+"rot": 98.0,
+"s": [
+0.8,
+0.8,
+1
+],
+"paint": {
+"skala": [
+"#43506A",
+"Slate"
+],
+"ciemna": [
+"#262F42",
+"Basalt"
+],
+"nalot": [
+"#C4D4E2",
+"Snow"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+176.77,
+4.4,
+-81.9
+],
+"rot": -2.0,
+"s": [
+0.9,
+0.8,
+0.9
+],
+"paint": {
+"skala": [
+"#43506A",
+"Slate"
+],
+"ciemna": [
+"#262F42",
+"Basalt"
+],
+"nalot": [
+"#C4D4E2",
+"Snow"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+213.93,
+41.86,
+-30.31
+],
+"rot": -60,
+"s": [
+1,
+1,
+1.18
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+181.76,
+42.79,
+-57.31
+],
+"rot": 120,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+167.17,
+42.2,
+25.42
+],
+"rot": -60,
+"s": [
+1,
+1,
+1.19
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+216.97,
+43.87,
+-4.56
+],
+"rot": 45,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+135.0,
+43.34,
+-30.31
+],
+"rot": -120,
+"s": [
+1,
+1,
+1.2
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_02.glb",
+"p": [
+200,
+4.05,
+6
+],
+"rot": 150,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
+"p": [
+196,
+4.05,
+-34
+],
+"rot": 20,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_01.glb",
+"p": [
+160,
+4.05,
+-30
+],
+"rot": 80,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
+"p": [
+214,
+4.05,
+-14
+],
+"rot": 90,
+"s": 1.3,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_shards_01.glb",
+"p": [
+199.35,
+3.96,
+30.85
+],
+"rot": -152.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_packden_01.glb",
+"p": [
+24.71,
+-3.2,
+-150.75
+],
+"rot": 2.0,
+"s": 1.0,
+"lights": [
+{
+"p": [
+-12.5,
+-5.5,
+4
+],
+"c": "#FFA24A",
+"range": 32,
+"b": 3.0
+},
+{
+"p": [
+2,
+-13,
+12
+],
+"c": "#3FC8DC",
+"range": 36,
+"b": 1.7
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"p": [
+70.97,
+-2.56,
+-124.27
+],
+"rot": -52.0,
+"s": 1.15
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"p": [
+83.76,
+-3.53,
+-86.81
+],
+"rot": -101.0,
+"s": 1.0
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"p": [
+-24.82,
+-2.93,
+-113.88
+],
+"rot": 65.0,
+"s": 1.1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"p": [
+-16.29,
+-2.86,
+-57.29
+],
+"rot": 127.0,
+"s": 1.0,
+"lights": [
+{
+"p": [
+0,
+-9,
+8
+],
+"c": "#5A9CD8",
+"range": 34,
+"b": 1.3
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_03.glb",
+"p": [
+53.1,
+-3.22,
+-135.28
+],
+"rot": -30.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+-6.02,
+-2.71,
+-142.37
+],
+"rot": 32.0,
+"s": [
+0.9,
+0.9,
+0.7
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+76.12,
+-3.42,
+-103.0
+],
+"rot": -75.0,
+"s": [
+0.8,
+0.8,
+0.6
+],
+"lights": [
+{
+"p": [
+0,
+-9,
+10
+],
+"c": "#5A9CD8",
+"range": 34,
+"b": 1.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_01.glb",
+"p": [
+-39.16,
+-3.15,
+-89.79
+],
+"rot": 90.0,
+"s": [
+1,
+1,
+0.7
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
+"p": [
+-38.0,
+-2.95,
+-66.19
+],
+"rot": 110.0,
+"s": [
+0.9,
+0.7,
+0.6
+],
+"paint": {
+"skala": [
+"#43506A",
+"Slate"
+],
+"ciemna": [
+"#262F42",
+"Basalt"
+],
+"nalot": [
+"#C4D4E2",
+"Snow"
+]
+}
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_column_01.glb",
+"p": [
+-1.16,
+-2.93,
+-41.29
+],
+"rot": 150.0,
+"s": [
+0.8,
+0.8,
+0.58
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_03.glb",
+"p": [
+52.84,
+-3,
+-44.76
+],
+"rot": -150.0,
+"s": [
+0.8,
+0.8,
+0.9
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+62.84,
+21.73,
+-89.79
+],
+"rot": 0,
+"s": [
+1,
+1,
+0.66
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+26.84,
+22.54,
+-59.79
+],
+"rot": -90,
+"s": [
+1,
+1,
+0.67
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+-11.16,
+22.24,
+-89.79
+],
+"rot": -180,
+"s": [
+1,
+1,
+0.65
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+1.38,
+21.37,
+-115.25
+],
+"rot": -45,
+"s": [
+1,
+1,
+0.47
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"p": [
+45.84,
+21.06,
+-122.7
+],
+"rot": -180,
+"s": [
+1,
+1,
+0.45
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_furbed_01.glb",
+"p": [
+41.2,
+-2.91,
+-143.4
+],
+"rot": -15.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
+"p": [
+-11.06,
+-3,
+-123.92
+],
+"rot": 48.0,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
+"p": [
+70.14,
+-3,
+-114.79
+],
+"rot": 20.0,
+"s": 1.0,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_02.glb",
+"p": [
+24,
+-2.95,
+-88
+],
+"rot": 100,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_floe_03.glb",
+"p": [
+10,
+-2.95,
+-66
+],
+"rot": 20,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_shards_01.glb",
+"p": [
+9.4,
+-3.39,
+-137.72
+],
+"rot": 20.0,
+"s": 1,
+"lod": "fine"
+}
+]
