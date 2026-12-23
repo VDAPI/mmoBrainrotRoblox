@@ -1282,6 +1282,23 @@ table.insert(PLACEMENTS, {
 -- (end wies-mlynska)
 
 -- prepared: kryjowka-przemytnikow
+GEO.world_smuggler_den_01 = require("@self/Models/world_smuggler_den_01") :: any
+-- the smugglers' den in Ścieżka Przemytników's hall (PLAN §1 pass 2): its origin the hall's middle on the floor, its
+-- front to the Meadows' mouth, the lagoon the hall's own dock (Data/Terrain/Tunnels)
+table.insert(PLACEMENTS, {
+	id = "smuggler_den",
+	model = "world_smuggler_den_01",
+	map = "meadows",
+	role = "hall",
+	prepared = true,
+	tunnel = "sciezka_przemytnikow",
+	world = { x = 690, z = -762 },
+	rot = 227,
+	ground = { y = 9 },
+	pads = {},
+	persistent = false,
+	walk = 8,
+})
 -- (end kryjowka-przemytnikow)
 
 -- prepared: stara-sztolnia

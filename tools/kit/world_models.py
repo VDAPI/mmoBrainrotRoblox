@@ -4113,6 +4113,203 @@ PREPARED['world_hanging_bridge_01'] = {
 # (end wies-mlynska)
 
 # prepared: kryjowka-przemytnikow
+def den_collision(objs, spec):
+    """The smugglers' den (its v02_build.py: podloga, nabrzeze, statek, dzwig, galerie, schody, mosty, kajuta, zycie,
+    kontrabanda): the planks and the quay, the ship's decks and sides, the crane's platforms, the three storeys of
+    galleries behind their invisible rails, the rope bridges between their side walls, the captain's cabin and the big
+    goods; the ladders climbable trusses."""
+    out = []
+
+    def pol(r, deg):
+        a = math.radians(deg)
+        return (round(r * math.cos(a), 2), round(r * math.sin(a), 2))
+
+    def arc(r0, r1, a0, a1, z, skips=()):
+        n = max(1, math.ceil((a1 - a0) / 8.0))
+        for k in range(n):
+            mid, half = a0 + (a1 - a0) * (k + 0.5) / n, (a1 - a0) / n / 2
+            if any(s0 < mid < s1 for s0, s1 in skips):
+                continue
+            w = r1 * math.tan(math.radians(half)) + 0.05
+            out.append(frame_box((0.0, 0.0, math.radians(mid)), (r0, r1), (-w, w), z))
+
+    def rail(r0, a0, a1, z, gaps):
+        edges = [a0] + [v for g in gaps for v in g] + [a1]
+        for lo, hi in zip(edges[::2], edges[1::2]):
+            if hi - lo > 0.5:
+                arc(r0 - 0.2, r0 + 0.1, lo, hi, (z, z + 3.0))
+    # the planks of the way and of the square, the quay with its piles and goods, the gangplank
+    out.append(box((-9.0, 9.0), (-44.0, 44.0), (-0.6, 0.12)))
+    out.append(cyl((-9.0, -6.0), 18.0, (-0.6, 0.12)))
+    out.append(box((9.6, 16.4), (-7.6, 20.6), (-1.6, 0.7)))
+    for y in (-6.8, -1.4, 5.2, 11.6, 19.6):
+        out.append(cyl((16.6, y), 0.55, (-5.0, 3.0)))
+    out += [cyl((11.1, -5.9), 1.15, (0.6, 3.7)), cyl((13.4, -6.2), 1.15, (0.6, 3.7)),
+            box((10.1, 12.7), (7.5, 10.1), (0.6, 3.3)), box((10.8, 13.1), (5.0, 6.2), (0.6, 2.2)),
+            box((10.3, 14.5), (13.5, 15.7), (0.6, 2.6))]
+    out.append(ramp_between((15.2, 2.6), (20.6, 3.2), 1.2, 0.7, 4.75, -0.4))
+    out.append(ramp_between((22.7, 3.45), (20.1, 3.15), 1.2, 2.5, 4.75, 2.0))  # from its head over the rail to the deck
+    out += [cyl((28.6, -11.4), 1.4, (-6.0, 3.4)), cyl((37.0, 8.6), 1.4, (-6.0, 4.4))]
+    for (x, y, s) in ((16.4, -10.8, 1.5), (20.6, -15.8, 1.7), (24.0, -18.0, 1.4), (28.6, -17.6, 1.6), (33.8, -17.4, 1.5),
+                      (18.6, 23.4, 1.4), (22.4, 26.8, 1.6), (27.0, 28.6, 1.6)):
+        out.append(cyl((x, y), round(s * 0.8, 1), (-3.0, round(s * 0.7, 1))))
+    # the ship: the three decks over a filled hull (the hold's floor the top of its goods), the coaming, the bulkheads,
+    # the sides to their rails, the masts, the steps to the after deck
+    ship, zs = (25.2, 5.6, -0.1), -1.0
+    st = ((-15.8, 0.3, 9.6), (-13.2, 2.5, 8.6), (-9.6, 4.2, 7.3), (-5.0, 5.0, 6.0), (0.4, 5.2, 5.6), (5.6, 5.0, 6.0),
+          (10.4, 4.6, 8.2), (15.0, 4.0, 9.8))
+
+    def hw(y):
+        for (y0, w0, _), (y1, w1, _) in zip(st[:-1], st[1:]):
+            if y0 <= y <= y1:
+                return w0 + (w1 - w0) * (y - y0) / (y1 - y0)
+        return 0.3
+
+    def deck(y0, y1, top, bottom=-4.0):
+        w = round(min(hw(y0), hw(y1)) - 0.1, 2)
+        out.append(frame_box(ship, (-w, w), (y0, y1), (bottom + zs, top + zs)))
+    for y0, y1, top in ((-13.6, -12.0, 5.7), (-12.0, -10.2, 5.7), (-10.2, -8.4, 5.7), (-8.4, -3.6, 3.5), (3.2, 6.6, 3.5),
+                        (6.6, 10.8, 6.7), (10.8, 14.9, 6.7)):
+        deck(y0, y1, top)
+    for s in (-1, 1):
+        out.append(frame_box(ship, tuple(sorted((s * 2.4, s * 4.9))), (-3.6, 3.2), (-4.0 + zs, 3.5 + zs)))
+        out.append(frame_box(ship, tuple(sorted((s * 2.4, s * 2.7))), (-3.6, 3.2), (3.0 + zs, 4.4 + zs)))
+    out.append(frame_box(ship, (-2.4, 2.4), (-3.6, 3.2), (-4.0 + zs, 2.8 + zs)))
+    for y in (-3.6, 3.2):
+        out.append(frame_box(ship, (-2.7, 2.7), (y - 0.15, y + 0.15), (3.0 + zs, 4.4 + zs)))
+    f0 = frame_pt(ship, 3.5, 4.3)
+    f1 = frame_pt(ship, 3.5, 6.7)
+    out.append(ramp_between(f0, f1, 1.0, 3.5 + zs, 6.7 + zs, 2.5))
+    for (y0, w0, z0), (y1, w1, z1) in zip(st[:-1], st[1:]):
+        for s in (-1, 1):
+            a, b = frame_pt(ship, s * w0, y0), frame_pt(ship, s * w1, y1)
+            out.append(seg_box(a, b, 0.2, (-5.0, round((z0 + z1) / 2 + zs, 2))))
+    a, b = frame_pt(ship, -4.0, 15.0), frame_pt(ship, 4.0, 15.0)
+    out.append(seg_box(a, b, 0.2, (-5.0, 8.8)))
+    for y in (-6.2, 6.0):
+        p = frame_pt(ship, 0.0, y)
+        out.append(cyl((round(p[0], 2), round(p[1], 2)), 0.6, (0.0, 24.0)))
+    out.append(frame_box((34.8, -0.6, 0.75), (-1.6, 1.6), (-4.2, 4.2), (-2.0, 0.6)))
+    # the crane: its four legs, the treadwheel, the two platforms, the ladder
+    cx, cy = 13.2, 26.6
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append(cyl((round(cx + sx * 3.3, 2), round(cy + sy * 3.3, 2)), 0.5, (-0.5, 9.0)))
+            out.append(cyl((round(cx + sx * 2.8, 2), round(cy + sy * 2.4, 2)), 0.45, (9.0, 26.0)))
+    for hy, z in ((2.4, (0.8, 9.4)), (3.7, (2.2, 8.0)), (4.3, (3.6, 6.6))):
+        out.append(box((cx - 1.75, cx + 1.75), (cy - hy, cy + hy), z))
+    out.append(box((10.0, 16.4), (23.95, 29.25), (17.6, 18.0)))
+    out.append(box((9.9, 16.5), (23.3, 29.9), (26.1, 26.5)))
+    out.append(box((9.9, 16.5), (23.3, 29.9), (31.8, 34.0)))
+    out.append(ladder_truss((0.0, 0.0, 0.0), 14.6, 22.2, 0.0, 26.5))
+    # the galleries (inner radius, from, to, height, the rail's openings)
+    for (r0, a0, a1, z, gaps) in (
+            (36.9, 111, 249, 9.0, [(139, 147)]),
+            (40.3, 111, 169, 18.0, [(146, 154)]), (40.3, 191, 249, 18.0, [(196, 204), (242, 249)]),
+            (41.2, 111, 169, 26.5, [(111, 117), (146, 154)]), (41.2, 191, 214, 26.5, []),
+            (38.6, -31, 25, 9.0, [(-31, -25), (-6, 0)]),
+            (40.3, -69, 29, 18.0, [(-69, -61), (-6, 0), (5, 13), (23, 29)]),
+            (41.2, 5, 27, 26.5, [(5, 12.5), (20, 27)])):
+        arc(r0, 45.0, a0, a1, (z - 0.4, z))
+        rail(r0, a0, a1, z, gaps)
+    for (r, deg, z0, top) in ((40.1, 150, 18.0, 26.5), (37.5, -28, 0.0, 9.0), (39.2, -3, 9.0, 18.0), (40.1, 9, 18.0, 26.5)):
+        out.append(ladder_truss((0.0, 0.0, math.radians(deg)), r, 0.0, z0, top))
+    # the two flights
+    out.append(ramp_between((-14.6, 32.0), (-28.8, 22.4), 1.9, 0.0, 9.0, -0.8))
+    out.append(ramp_between(pol(38.5, 224), pol(38.9, 201.5), 1.45, 9.0, 18.0, 8.2))
+    arc(37.4, 40.6, 197.5, 201.8, (17.6, 18.0))
+    # the rope bridges: four sagging slabs between their ropes
+    for (a, b, z, sag) in ((pol(41.0, 246), pol(41.0, -66), 17.98, 1.7), (pol(41.8, 113.5), (9.9, 27.2), 26.48, 1.7),
+                           ((16.4, 27.0), pol(41.8, 24), 26.48, 1.6), ((16.4, 27.6), pol(40.9, 26.5), 17.98, 1.6)):
+        pts = []
+        for k in range(7):
+            u = k / 6
+            pts.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, z - sag * 4 * u * (1 - u)))
+        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+        nx, ny = -(b[1] - a[1]) / ln * 1.95, (b[0] - a[0]) / ln * 1.95
+        for k, (p, q) in enumerate(zip(pts[:-1], pts[1:])):
+            lo, hi = (p, q) if p[2] <= q[2] else (q, p)
+            out.append(ramp_between(lo[:2], hi[:2], 1.8, lo[2], hi[2], round(lo[2] - 0.4, 2)))
+            for s in (-1, 1):
+                p1, q1 = p, q
+                if k == 0:
+                    p1 = tuple(p[i] + (q[i] - p[i]) * 0.3 for i in range(3))
+                if k == 5:
+                    q1 = tuple(p[i] + (q[i] - p[i]) * 0.7 for i in range(3))
+                out.append(seg_box((p1[0] + s * nx, p1[1] + s * ny), (q1[0] + s * nx, q1[1] + s * ny), 0.12,
+                                   (round(lo[2] - 0.4, 2), round(hi[2] + 3.0, 2))))
+    # the captain's cabin: the floor, the front, the side walls with their doors, the roof deck with its crest
+    ox = -44.3
+    out.append(box((-45.0, ox + 9.6), (-8.7, 8.7), (17.4, 18.0)))
+    out.append(box((ox + 9.4, ox + 10.2), (-8.8, 8.8), (17.4, 26.2)))
+    for s in (-1, 1):
+        ys = tuple(sorted((s * 8.4, s * 8.9)))
+        out += [box((ox + 4.9, ox + 9.6), ys, (17.6, 26.2)), box((-45.0, ox + 0.9), ys, (17.6, 26.2)),
+                box((ox + 0.9, ox + 4.9), ys, (24.6, 26.2))]
+        out.append(cyl((ox + 7.4, s * 6.6), 0.6, (-0.5, 17.6)))
+    out.append(box((-45.0, ox + 10.75), (-8.9, 8.9), (26.0, 26.5)))
+    out.append(box((ox + 10.35, ox + 10.75), (-8.9, 8.9), (26.5, 31.0)))
+    out.append(cyl((ox + 6.2, 0.0), 0.9, (26.4, 30.0)))
+    out.append(box((ox + 0.9, ox + 5.1), (-1.7, 1.7), (17.9, 20.2)))
+    # the band's life: the counting table and its coffers, the map wall, the card table, the bunks
+    out.append(box((-33.7, -30.3), (-3.7, 3.7), (0.0, 2.9)))
+    for (x, y) in ((-33.8, 5.8), (-33.6, -6.0), (-35.6, -8.4), (-35.6, 8.6)):
+        out.append(box((x - 1.5, x + 1.5), (y - 1.0, y + 1.0), (0.0, 2.2)))
+    mx, my = pol(38.9, 209)
+    out.append(frame_box((mx, my, math.radians(119.0)), (-4.7, 4.7), (-0.3, 0.3), (0.0, 7.3)))
+    out.append(cyl((-24.4, -26.0), 2.1, (0.0, 2.7)))
+    for deg in (-24, -10, 4, 18):
+        out.append(frame_box((0.0, 0.0, math.radians(deg)), (42.0, 44.0), (-3.4, 3.4), (9.0, 10.4)))
+        out.append(frame_box((0.0, 0.0, math.radians(deg)), (42.0, 44.0), (-3.4, 3.4), (13.4, 14.2)))
+    # the goods
+    for (x, y, s, h) in ((16.0, -36.4, 3.0, 5.6), (19.6, -34.0, 3.0, 5.6), (23.2, -31.0, 2.8, 2.8), (-14.2, -36.6, 2.9, 5.2),
+                         (-17.6, -34.6, 2.6, 2.6), (-32.6, 19.4, 2.8, 5.0), (14.0, 35.6, 3.0, 5.2), (17.6, 33.4, 2.7, 2.7)):
+        out.append(box((round(x - s / 2, 2), round(x + s / 2, 2)), (round(y - s / 2, 2), round(y + s / 2, 2)), (-0.2, h)))
+    for (x, y) in ((19.0, -28.6), (-20.6, -32.4), (-22.6, 31.6), (-19.8, 33.4)):
+        out.append(cyl((x, y), 1.15, (-0.2, 3.0)))
+    for (x, y) in ((-35.4, -14.0), (-35.0, 14.8)):
+        out.append(cyl((x, y), 1.4, (-0.2, 2.2)))
+    for (r, deg, z, s) in ((42.8, 157, 9.0, 1.2), (42.8, 234, 9.0, 1.2), (43.2, 239, 9.0, 1.0), (43.7, 128, 18.0, 0.7),
+                           (43.7, 211, 18.0, 0.7), (43.9, 17, 26.5, 0.6)):
+        out.append(cyl(pol(r, deg), s, (z, z + 2.4)))
+    # the rock column, the stalagmites, the lantern posts by both mouths
+    out.append(cyl((23.4, 35.6), 2.5, (-0.5, 38.0)))
+    for (x, y) in ((41.6, 13.0), (42.6, 7.4), (41.8, -8.0), (-41.0, 13.6), (-20.6, 36.6), (32.0, -27.6), (35.4, -22.6),
+                   (27.6, 33.6), (-31.0, -29.0), (38.6, -14.6)):
+        out.append(cyl((x, y), 1.0, (-2.0, 3.0)))
+    for (x, y) in ((-11.0, -41.0), (11.4, -40.8), (-11.0, 41.0), (11.4, 40.8)):
+        out.append(cyl((x, y), 0.4, (-0.3, 6.0)))
+    return out
+
+
+# Szepczące Łąki -> Mroczna Puszcza, the smugglers' den in Ścieżka Przemytników's hall (Data/Terrain/Tunnels: r 45, 40
+# high, `dock` its lagoon): the two-master at the quay under the lantern crane, three storeys of galleries joined by rope
+# bridges, the captain's cabin on the left wall, the square, the goods, the waterfall. The origin is the hall's middle on
+# its floor, -Y toward the Meadows' mouth.
+PREPARED['world_smuggler_den_01'] = {
+    'art': 'kryjowka-przemytnikow/v02.glb', 'source': 'swiat.kryjowka-przemytnikow v02', 'prefix': 'kryjowka',
+    'art_build': 'kryjowka-przemytnikow/v02_build.py',
+    'drop': ['world_smuggler_den_01__ref'],
+    'mats': dict(R13_MATS, **{
+        'kamien': 'Rock', 'kamien2': 'Rock', 'kamien3': 'Rock', 'fala': 'Glass', 'fala2': 'Glass', 'farba': 'SmoothPlastic',
+        'glina': 'SmoothPlastic', 'j_fiolet': 'Fabric', 'j_nieb': 'Fabric', 'j_szafran': 'Fabric', 'j_teal': 'Fabric',
+        'j_wino': 'Fabric', 'ksiezyc': 'Neon', 'mokre': 'Wood', 'moneta': 'Metal', 'pas': 'WoodPlanks', 'pas2': 'WoodPlanks',
+        'rufa': 'WoodPlanks', 'rufa2': 'WoodPlanks', 'skrzynia': 'WoodPlanks', 'skrzynia2': 'WoodPlanks', 'szklo': 'Glass',
+        'zielen': 'Fabric'}),
+    'transparent': {'kryjowka_fala': 0.25, 'kryjowka_fala2': 0.25},
+    'shadowless': ['kryjowka_lina', 'kryjowka_siec', 'kryjowka_farba', 'kryjowka_papier', 'kryjowka_moneta',
+                   'kryjowka_ogien', 'kryjowka_okno', 'kryjowka_ksiezyc', 'kryjowka_fala', 'kryjowka_fala2', 'kryjowka_piana'],
+    'lights': [light(p, rng, br, '#FFA85A', lamp=False) for p, rng, br in [
+        ((-33.4, -8.0, 30.7), 30, 1.3), ((-33.4, 8.0, 30.7), 30, 1.3), ((-39.8, 0.0, 23.6), 18, 1.2),
+        ((-36.0, -6.6, 13.4), 20, 1.2), ((-36.0, 6.6, 13.4), 20, 1.2), ((23.6, 20.8, 11.6), 26, 1.3),
+        ((30.3, 20.2, 11.4), 26, 1.3), ((27.6, -5.5, 8.7), 20, 1.2), ((37.5, -3.5, 2.8), 16, 1.1),
+        ((28.6, -11.4, 4.2), 20, 1.1), ((15.8, -6.8, 4.2), 16, 1.1), ((16.0, 19.6, 4.9), 16, 1.1),
+        ((13.2, 26.6, 30.1), 26, 1.3), ((-12.2, -41.0, 6.4), 20, 1.2), ((12.2, -41.0, 6.4), 20, 1.2),
+        ((-12.2, 41.0, 6.4), 20, 1.2), ((12.2, 41.0, 6.4), 20, 1.2), ((-24.8, -25.6, 4.4), 14, 1.1),
+        ((33.1, -22.3, 15.4), 20, 1.1), ((37.7, 15.6, 23.9), 20, 1.1)]] + [
+        light((26.0, 13.0, 34.0), 40, 0.7, '#B8D4FF', lamp=False)],
+    'collide_fn': den_collision,
+}
 # (end kryjowka-przemytnikow)
 
 # prepared: stara-sztolnia

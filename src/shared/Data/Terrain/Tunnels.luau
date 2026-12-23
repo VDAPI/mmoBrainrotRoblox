@@ -66,13 +66,13 @@ local T: { [string]: Tunnel } = {
 		path = "Ground",
 		look = "meadows_hideout",
 		lanternStep = 30,
-		halls = { { at = 11, r = 30, h = 26 } },
+		halls = { { at = 11, r = 45, h = 40, model = "world_smuggler_den_01" } },
 		niches = {
 			{ s = 62, side = -1, len = 12, w = 10, h = 14, fallen = false },
 			{ s = 478, side = 1, len = 12, w = 10, h = 14, fallen = false },
 			{ s = 610, side = -1, len = 14, w = 9, h = 14, fallen = true },
 		},
-		dock = { hall = 11, off = 19, along = 8, r = 9, depth = 5 },
+		dock = { hall = 11, off = 31, along = 5, r = 22, depth = 5 },
 		groups = {
 			{ s = 96, side = 3, kinds = { "werewolf", "werewolf", "blackBear" }, map = "meadows" },
 			{ s = 196, side = -3, kinds = { "forestWraith" }, map = "meadows" },

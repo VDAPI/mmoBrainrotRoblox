@@ -356,6 +356,11 @@ Modele podpięte na gałęzi `przygotowane/skroty`, każdy w osobnym commicie �
 <!-- (koniec wies-mlynska) -->
 
 <!-- przygotowane: kryjowka-przemytnikow -->
+- **Kryjówka Przemytników** (`kryjowka-przemytnikow` v02, `world_smuggler_den_01`, hala tunelu `sciezka_przemytnikow`): statek
+  przy nabrzeżu, dźwig, trzy poziomy galerii z mostami linowymi, kajuta herszta. Hala ma teraz r 45 i 40 wysokości, laguna
+  r 22 (z niewidzialną ścianą pod skałą po wschodniej stronie), także bez modelu. Zastępuje rekwizyty hali z
+  `TunnelWay.hallProps`; korytarz bez zmian, grupy potworów i liczby bez zmian. Drabiny to TrussPart, galerie i mosty
+  mają niewidzialne poręcze, ładownia jest zasypana towarem (nie da się do niej wpaść).
 <!-- (koniec kryjowka-przemytnikow) -->
 
 <!-- przygotowane: stara-sztolnia -->
