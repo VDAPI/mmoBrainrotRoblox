@@ -1457,14 +1457,19 @@ def build_camp(name, spec):
     prefix = spec['prefix']
     for ob in objs:
         ob.name = 'src_' + ob.name  # split_set reads "<prefix>_<piece>" names: any piece goes to one bucket
-    objs = merge_by_material(objs, 'src')
+    # `apart`: art objects kept out of the merge as groups of their own ("<object>_<material>", a turning wheel's `spin`)
+    groups = [(prefix, [ob for ob in objs if not any(ob.name.startswith('src_' + a) for a in spec.get('apart', []))])]
+    groups += [(a, [ob for ob in objs if ob.name.startswith('src_' + a)]) for a in spec.get('apart', [])]
+    assert all(g for _, g in groups), '%s: `apart` names no object' % name
+    groups = [(ob, p) for p, g in groups for ob in merge_by_material(g, 'src')]
+    objs = [ob for ob, _ in groups]
     mats = dict(MAT)
     mats.update(CAMP_MAT)
     mats.update(R09_MAT)
     mats.update(spec.get('mats', {}))
     colors = {}
     mesh_max = 0
-    for ob in objs:
+    for ob, prefix in groups:
         mat_name = ob.data.materials[0].name
         key = mat_key(mat_name)
         mat = mats.get(key)

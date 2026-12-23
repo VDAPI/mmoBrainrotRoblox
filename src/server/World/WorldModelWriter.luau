@@ -130,7 +130,7 @@ local function writePad(pad: WorldModels.Pad, frame: CFrame, base: number)
 				end
 			end
 			local h = WorldModels.padFill(pad, r, base, top)
-			local fresh = if r <= pad.rIn then padMaterial else topMaterial
+			local fresh = if r <= pad.rIn and not pad.keep then padMaterial else topMaterial
 			for j = 1, size.Y do
 				local bottom = lo.Y + (j - 1) * VOXEL
 				local fill = math.clamp((h - bottom) / VOXEL, 0, 1)
