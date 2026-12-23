@@ -23,6 +23,8 @@ local FaceKit = require("../Data/FaceKit")
 local FaceKitPieces = require("../Data/FaceKitPieces")
 local FaceParts = require("../Data/FaceParts")
 local HairTint = require("../Logic/HairTint")
+local HeadB = require("../Data/HeadB")
+local HeadPieces = require("../Logic/HeadPieces")
 local LookBuild = require("./LookBuild")
 local MarkerFrame = require("./MarkerFrame")
 local OutfitsB = require("../Data/OutfitsB")
@@ -36,10 +38,13 @@ AvatarBuild.CLOTHES = "VaelthornClothes"
 -- Model attribute: the look key (Logic/CharacterLook.lookKey) of the description the character wears (the server sets
 -- it, the wardrobe compares it).
 AvatarBuild.LOOK_KEY = "VaelthornLookKey"
+-- Attribute of the mesh that is the skin of a sculpted head (Data/HeadB), like a body part's for the statues.
+AvatarBuild.HEAD_SKIN = "VaelthornHeadSkin"
 
 local FOLDER = "VaelthornClassLook"
 local HIDDEN = "VaelthornHiddenClothes"
 local COLOR_ATTRIBUTE = "VaelthornColor"
+local ALPHA_ATTRIBUTE = "VaelthornAlpha" -- the Head's own Transparency while a sculpted head (Data/HeadB) hides it
 local ASSET_ATTRIBUTE = "VaelthornClassLook" -- an owner's accessory put on through Humanoid:AddAccessory
 local OUTFIT_CAPE = "OutfitCape"
 local CLOTH_TAG = ClothSway.TAG -- owner 2026-12-07: swinging kit pieces (Controllers/ClothController)
@@ -894,10 +899,15 @@ type KitItem = { item: BasePart, piece: FaceKitPieces.Piece, name: string }
 type FaceKitModel = { frame: CFrame, scale: number, items: { KitItem }, groups: { [string]: boolean } }
 local faceKits: { [Instance]: FaceKitModel } = setmetatable({}, { __mode = "k" }) :: any
 
-local function faceKit(): FaceKitModel?
+-- A model of ReplicatedStorage.Assets.FaceLooks (the face kit, the models of head B).
+local function faceLook(name: string): Instance?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild(FaceKit.FOLDER)
-	local template = folder and folder:FindFirstChild(FaceKit.MODEL)
+	return folder and folder:FindFirstChild(name)
+end
+
+local function faceKit(): FaceKitModel?
+	local template = faceLook(FaceKit.MODEL)
 	if not template then
 		return nil
 	end
@@ -927,6 +937,96 @@ local function faceKit(): FaceKitModel?
 	return made
 end
 
+-- Head B (Data/HeadB, docs/zespol/kreator/KONTRAKT-GLOWA.md): the meshes of its three models by the choice they belong
+-- to, each with its model's frame.
+type HeadPiece = { item: BasePart, piece: HeadPieces.Piece, frame: CFrame, scale: number }
+type HeadGroups = { [string]: { HeadPiece } }
+local headModels: { [Instance]: HeadGroups } = setmetatable({}, { __mode = "k" }) :: any
+local NO_GROUPS: HeadGroups = {}
+
+local function headModel(name: string): HeadGroups
+	local template = faceLook(name)
+	if not template then
+		return NO_GROUPS
+	end
+	local known = headModels[template]
+	if known then
+		return known
+	end
+	local frame, scale = MarkerFrame.read(template, HeadB.markers(name))
+	if not frame then
+		warnOnce(name, `Assets.{HeadB.FOLDER}.{name} has no markers: not worn`)
+		return NO_GROUPS
+	end
+	local groups: HeadGroups = {}
+	for _, item in template:GetDescendants() do
+		if item:IsA("BasePart") then
+			-- Import 3D may keep the name on the Model it wraps a mesh in
+			local parent = item.Parent
+			local holder = if parent and parent ~= template and parent:IsA("Model") then parent.Name else ""
+			local piece = HeadPieces.parse(item.Name) or HeadPieces.parse(holder)
+			if piece then
+				local list = groups[piece.group]
+				if not list then
+					list = {}
+					groups[piece.group] = list
+				end
+				table.insert(list, { item = item, piece = piece, frame = frame, scale = scale })
+			end
+		end
+	end
+	headModels[template] = groups
+	return groups
+end
+
+local function headGroup(group: string): { HeadPiece }?
+	for _, name in HeadB.MODELS do
+		local list = headModel(name)[group]
+		if list then
+			return list
+		end
+	end
+	return nil
+end
+
+local function headHas(group: string): boolean
+	return headGroup(group) ~= nil
+end
+
+local function idsOf(list: { any }): { string }
+	local out = {}
+	for _, entry in list do
+		table.insert(out, entry.id)
+	end
+	return out
+end
+local HAIR_IDS = idsOf(ClassLooks.HAIRS)
+local BROW_IDS = idsOf(ClassLooks.BROWS)
+
+-- Whether the place has the sculpted head of `faceId` and hair to wear on it (without any the block head stays whole:
+-- its own hair fits nothing else).
+local function headReady(faceId: string): boolean
+	local face = headModel(HeadB.HEADS)[faceId]
+	if not face or HeadPieces.pick(HAIR_IDS[1], headHas, HAIR_IDS) == nil then
+		return false
+	end
+	for _, entry in face do
+		if entry.piece.role == HeadB.SKIN then
+			return true
+		end
+	end
+	return false
+end
+
+local function everyHeadReady(): boolean
+	for _, face in ClassLooks.FACES do
+		if not headReady(face.id) then
+			return false
+		end
+	end
+	return true
+end
+
 -- The hairstyles modelled only in the face kit (no Roblox hair of their own, Data/BodyLooks.hairStandIn).
 local kitOnlyHairs: { [string]: boolean } = {}
 for hairId in BodyLooks.hairStandIn do
@@ -935,8 +1035,12 @@ end
 
 -- Owner 2026-12-08 night: whether the creator offers a hairstyle. One modelled only in the face kit waits for a place
 -- whose kit has its pieces (an older import wears a close Roblox hair in its stead, Data/BodyLooks.hairStandIn); every
--- other hairstyle is always there.
+-- other hairstyle is always there. With the sculpted heads in the place: the hairstyles modelled on them (a saved one
+-- that is not wears its nearest, Data/HeadB.nearest).
 function AvatarBuild.hairAvailable(hairId: string): boolean
+	if everyHeadReady() then
+		return hairId == HeadB.BARE or headHas(hairId)
+	end
 	if not kitOnlyHairs[hairId] then
 		return true
 	end
@@ -952,8 +1056,11 @@ end
 
 -- 2026-12-09: whether the server loads a Roblox hairstyle into the look parts (CosmeticService): only while some figure
 -- can wear it, i.e. on a body that is not the block one, or while the kit lacks the hairstyle or a kit-only one it
--- stands in for (Data/BodyLooks.hairStandIn).
+-- stands in for (Data/BodyLooks.hairStandIn). Never while every face has its sculpted head (Data/HeadB).
 function AvatarBuild.robloxHairNeeded(hairId: string): boolean
+	if BodyLooks.current().blocky and everyHeadReady() then
+		return false
+	end
 	if not BodyLooks.current().blocky or not AvatarBuild.kitHasHair(hairId) then
 		return true
 	end
@@ -972,9 +1079,11 @@ local function featureShift(faceId: string, anchor: string): number
 	return if type(value) == "number" then value else 0
 end
 
-local function roleColor(role: FaceKit.Role, hair: Color3, skin: Color3): Color3
+local function roleColor(role: FaceKit.Role, hair: Color3, skin: Color3, eyes: Color3?): Color3
 	if role.skin then
 		return skin
+	elseif role.eye and eyes then
+		return eyes
 	end
 	local shade = role.hair
 	if shade then
@@ -986,6 +1095,40 @@ local function roleColor(role: FaceKit.Role, hair: Color3, skin: Color3): Color3
 		return hair
 	end
 	return Color3.fromHex(role.hex or "#808080")
+end
+
+local function roleMaterial(name: string, head: BasePart): Enum.Material
+	if name == "" then
+		return head.Material
+	end
+	local ok, material = pcall(function()
+		return (Enum.Material :: any)[name]
+	end)
+	return if ok and material then material else Enum.Material.SmoothPlastic
+end
+
+-- A copy of `item`, a mesh modelled on a head of FaceKit.HEAD_SIZE (`frame`, `scale`: its model's MarkerFrame), sized
+-- for `head`, and its place on it: `shift` studs (on the modelled head) from where it sat, grown with the head.
+local function seatOnHead(
+	item: BasePart,
+	frame: CFrame,
+	scale: number,
+	head: BasePart,
+	shift: Vector3
+): (BasePart, CFrame)
+	local grow = head.Size / FaceKit.HEAD_SIZE
+	local local0 = frame:ToObjectSpace(item.CFrame)
+	local turn = local0.Rotation
+	local part = item:Clone()
+	part.Size = item.Size
+		* scale
+		* Vector3.new((turn.XVector * grow).Magnitude, (turn.YVector * grow).Magnitude, (turn.ZVector * grow).Magnitude)
+	part.Anchored = false
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Massless = true
+	return part, CFrame.new((local0.Position * scale + shift) * grow) * turn
 end
 
 -- Wears every piece of the kit whose group is in `groups` on `head` (`hairHex` the hair colour, `faceId` the face whose
@@ -1000,7 +1143,6 @@ local function placeFaceKit(
 ): { [string]: { BasePart } }
 	local hair = Color3.fromHex(hairHex)
 	local skin = head.Color
-	local grow = head.Size / FaceKit.HEAD_SIZE
 	local out: { [string]: { BasePart } } = {}
 	for _, entry in kit.items do
 		local piece = entry.piece
@@ -1008,34 +1150,13 @@ local function placeFaceKit(
 			continue
 		end
 		local role = FaceKit.ROLES[piece.role] or FaceKit.ROLES.hair
-		local item = entry.item
-		local part = item:Clone()
+		-- the piece moved with its feature
+		local shift = Vector3.new(0, featureShift(faceId, piece.anchor), 0)
+		local part, seat = seatOnHead(entry.item, kit.frame, kit.scale, head, shift)
 		part:ClearAllChildren()
-		-- the piece in the kit's frame (studs on the modelled head), moved with its feature, grown with the head
-		local local0 = kit.frame:ToObjectSpace(item.CFrame)
-		local turn = local0.Rotation
-		local along = Vector3.new(
-			(turn.XVector * grow).Magnitude,
-			(turn.YVector * grow).Magnitude,
-			(turn.ZVector * grow).Magnitude
-		)
-		part.Size = item.Size * kit.scale * along
-		local at = (local0.Position * kit.scale + Vector3.new(0, featureShift(faceId, piece.anchor), 0)) * grow
 		part.Name = `Face_{piece.group}`
-		part.Anchored = false
-		part.CanCollide = false
-		part.CanQuery = false
-		part.CanTouch = false
-		part.Massless = true
 		part.Color = roleColor(role, hair, skin)
-		if role.material == "" then
-			part.Material = head.Material
-		else
-			local ok, material = pcall(function()
-				return (Enum.Material :: any)[role.material]
-			end)
-			part.Material = if ok and material then material else Enum.Material.SmoothPlastic
-		end
+		part.Material = roleMaterial(role.material, head)
 		part.Transparency = FaceKit.TRANSPARENCY[entry.name]
 			or FaceKit.TRANSPARENCY[piece.group]
 			or role.transparency
@@ -1044,7 +1165,7 @@ local function placeFaceKit(
 		if part:IsA("MeshPart") then
 			part.TextureID = ""
 		end
-		weld(part, head, CFrame.new(at) * turn)
+		weld(part, head, seat)
 		part.Parent = ctx.folder
 		local list = out[piece.group]
 		if not list then
@@ -1159,6 +1280,140 @@ local function kitHair(ctx: Ctx, hairId: string, hairHex: string): boolean
 	end
 	local placed = placeFaceKit(ctx, kit, head, { [hairId] = true }, hairHex, "")
 	return placed[hairId] ~= nil
+end
+
+-- Takes a child off the model until clearProcedural puts it back.
+local function park(model: Model, item: Instance)
+	local hidden = model:FindFirstChild(HIDDEN)
+	if not hidden then
+		local folder = Instance.new("Folder")
+		folder.Name = HIDDEN
+		folder.Parent = model
+		hidden = folder
+	end
+	item.Parent = hidden
+end
+
+-- Head B on a figure ------------------------------------------------------------------------------------------------
+
+-- Wears the meshes of `group` (a face, a hairstyle, brows, a beard, a detail of Data/HeadB) on `head` of the look's
+-- `face`: the colour by role, the import's own texture (TextureID or SurfaceAppearance) left over it. `mode`: a
+-- hairstyle's part under a hat.
+local function placeHeadGroup(
+	ctx: Ctx,
+	head: BasePart,
+	face: CharacterLook.FaceSpec,
+	group: string,
+	mode: HeadB.HairMode?
+): { [string]: BasePart }
+	local out: { [string]: BasePart } = {}
+	local hair = Color3.fromHex(face.hair)
+	local eyes = Color3.fromHex(face.eyes)
+	local forward, up = HeadPieces.shift(face.id, group)
+	local entries: { HeadPiece } = headGroup(group) or {}
+	for _, entry in entries do
+		local piece = entry.piece
+		if mode and not HeadPieces.worn(piece.level, mode) then
+			continue
+		end
+		local role = HeadB.ROLES[piece.role]
+		if not role then
+			warnOnce(`role:{piece.role}`, `{entry.item.Name}: no role {piece.role} in Data/HeadB, worn in grey`)
+			role = { material = "SmoothPlastic" }
+		end
+		local part, seat = seatOnHead(entry.item, entry.frame, entry.scale, head, Vector3.new(0, up, -forward))
+		for _, child in part:GetChildren() do
+			if not child:IsA("SurfaceAppearance") then
+				child:Destroy()
+			end
+		end
+		local textured = part:FindFirstChildOfClass("SurfaceAppearance") ~= nil
+			or (part:IsA("MeshPart") and part.TextureID ~= "")
+		part.Name = `Face_{group}`
+		part.Color = roleColor(role, hair, head.Color, eyes)
+		part.Material = if textured then Enum.Material.SmoothPlastic else roleMaterial(role.material, head)
+		part.Transparency = HeadB.TRANSPARENCY[group] or role.transparency or 0
+		part.CastShadow = not role.eye and part.Transparency == 0
+		weld(part, head, seat)
+		part.Parent = ctx.folder
+		if role.skin then
+			-- the Head part stays the one place of the skin colour (a description, a dye trial, a statue sets it)
+			part:SetAttribute(AvatarBuild.HEAD_SKIN, true)
+			local link = head:GetPropertyChangedSignal("Color"):Connect(function()
+				part.Color = head.Color
+			end)
+			part.Destroying:Once(function()
+				link:Disconnect()
+			end)
+		end
+		out[piece.role] = out[piece.role] or part
+	end
+	return out
+end
+
+-- Whether the look is drawn on a sculpted head: the game's own look (never the player's Roblox avatar, nor a trial's
+-- head) and its face in the place.
+local function wearsHeadB(ctx: Ctx, spec: CharacterLook.LookSpec): boolean
+	local face = spec.face
+	if spec.mode ~= "class" or not face or not ctx.head or not BodyLooks.current().blocky then
+		return false
+	end
+	local trialBody = spec.bodyParts
+	return not (trialBody and trialBody.Head) and headReady(face.id)
+end
+
+-- The sculpted head over the Head part, which goes out of sight (clearProcedural brings it back) with the face decals
+-- on it: the eyes, the brows, the beard, the head detail and the paint on the skin. `hairMode`: a detail on the crown
+-- is not worn under a hat.
+local function headFace(ctx: Ctx, face: CharacterLook.FaceSpec, hairMode: HeadB.HairMode)
+	local head = ctx.head
+	if not head then
+		return
+	end
+	local skin = placeHeadGroup(ctx, head, face, face.id)[HeadB.SKIN]
+	head:SetAttribute(ALPHA_ATTRIBUTE, head.Transparency)
+	head.Transparency = 1
+	for _, child in head:GetChildren() do
+		if child:IsA("Decal") then
+			park(ctx.model, child) -- a decal shows on an unseen part too
+		end
+	end
+	local brows = HeadPieces.pick(face.brows, headHas, BROW_IDS)
+	if brows then
+		placeHeadGroup(ctx, head, face, brows)
+	end
+	local beard = if face.beard ~= "beard_none" then HeadPieces.pick(face.beard, headHas) else nil
+	if beard then
+		placeHeadGroup(ctx, head, face, beard)
+	end
+	local detail = ClassLooks.detailById[face.detail]
+	if detail and face.detail ~= "detail_none" and not (detail.top and hairMode ~= "all") then
+		local kit = faceKit()
+		if headHas(face.detail) then
+			placeHeadGroup(ctx, head, face, face.detail)
+		elseif kit and kit.groups[face.detail] then
+			placeFaceKit(ctx, kit, head, { [face.detail] = true }, face.hair, face.id)
+		elseif DETAILS[face.detail] then
+			headParts(ctx, head, DETAILS[face.detail], face)
+		end
+	end
+	local paint = BodyLooks.paints[face.paint]
+	if skin and paint and paint ~= 0 then
+		local decal = decalOn(skin, head, "FacePaint", paint, FaceKit.Z_PAINT)
+		decal.Color3 = Color3.fromHex(face.paintColor)
+		decal.Transparency = 0.1
+	end
+end
+
+-- The look's hairstyle on a sculpted head, or the nearest one modelled; under a hat its part below the cut.
+local function headHair(ctx: Ctx, face: CharacterLook.FaceSpec, hairId: string, hairMode: HeadB.HairMode)
+	local head = ctx.head
+	local group = if hairId == HeadB.BARE and not headHas(hairId)
+		then nil
+		else HeadPieces.pick(hairId, headHas, HAIR_IDS)
+	if head and group then
+		placeHeadGroup(ctx, head, face, group, hairMode)
+	end
 end
 
 -- W10: a look part the server loaded into ReplicatedStorage (Data/BodyLooks.PARTS_FOLDER).
@@ -2115,7 +2370,7 @@ local function hasQuiver(model: Model): boolean
 end
 
 -- Removes everything applyProcedural added: colours (VaelthornColor), parked clothing and face decal, the parts folder
--- and the owner's accessories.
+-- and the owner's accessories; the Head hidden under a sculpted one is seen again.
 function AvatarBuild.clearProcedural(model: Model)
 	local folder = model:FindFirstChild(FOLDER)
 	if folder then
@@ -2134,6 +2389,11 @@ function AvatarBuild.clearProcedural(model: Model)
 			if typeof(original) == "Color3" then
 				child.Color = original
 				child:SetAttribute(COLOR_ATTRIBUTE, nil)
+			end
+			local alpha = child:GetAttribute(ALPHA_ATTRIBUTE)
+			if type(alpha) == "number" then
+				child.Transparency = alpha
+				child:SetAttribute(ALPHA_ATTRIBUTE, nil)
 			end
 			if
 				child:GetAttribute(ClothSway.REACH_TOP) ~= nil
@@ -2154,17 +2414,6 @@ function AvatarBuild.clearProcedural(model: Model)
 		end
 		hidden:Destroy()
 	end
-end
-
-local function park(model: Model, item: Instance)
-	local hidden = model:FindFirstChild(HIDDEN)
-	if not hidden then
-		local folder = Instance.new("Folder")
-		folder.Name = HIDDEN
-		folder.Parent = model
-		hidden = folder
-	end
-	item.Parent = hidden
 end
 
 -- Draws the look `spec` (Logic/CharacterLook.resolve) on `model`: body colours, the procedural garments (or the
@@ -2269,8 +2518,14 @@ function AvatarBuild.applyProcedural(
 		placeOutfitB(ctx, outfitB, preview == true or rigid == true)
 		kitWorn = true -- (the garments, shoes and catalog pieces it replaces stay off, as under a kit)
 	end
-	local hooded = outfitB ~= nil and OutfitsB.outfits[outfitB].hood == true
-	local hatted = (kitWorn and outfitB == nil and ClassKit.coversHair(spec.kit)) or hooded
+	-- 2026-12-23 (head B): the hair under the headwear: a hairstyle cut at the hat's edge shows its lower part, the old
+	-- ones (no cut) hide under any
+	local hairMode: HeadB.HairMode = if outfitB
+		then HeadPieces.hairMode(outfitB)
+		elseif kitWorn and ClassKit.coversHair(spec.kit) then "none"
+		else "all"
+	local hatted = hairMode ~= "all"
+	local sculpted = wearsHeadB(ctx, spec)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
 		local clothes = ReplicatedStorage:FindFirstChild(AvatarBuild.CLOTHES)
@@ -2307,12 +2562,18 @@ function AvatarBuild.applyProcedural(
 		shoes(ctx)
 	end
 	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
-	-- kit's own (owner 2026-12-08 night), else the Roblox hair
-	local hair = if hatted or (spec.hair and spec.hair.hooded and not kitWorn) then nil else spec.hair
+	-- kit's own (owner 2026-12-08 night), else the Roblox hair; on a sculpted head the hair made on it (Data/HeadB)
+	local bare = if sculpted then hairMode == "none" else hatted
+	local hair = if bare or (spec.hair and spec.hair.hooded and not kitWorn) then nil else spec.hair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]
-		local placed = (hair.asset ~= nil and placeAsset(ctx, hair.asset, ctx.color))
+		local placed = hair.asset ~= nil and placeAsset(ctx, hair.asset, ctx.color)
+		if not placed and sculpted and spec.face then
+			headHair(ctx, spec.face, hair.id, hairMode)
+			placed = true
+		end
+		placed = placed
 			or (blocky and kitHair(ctx, hair.id, hair.color))
 			or (ctx.head ~= nil and ctx.head:IsA("MeshPart") and placeHair(ctx, hair.id, hair.color, preview))
 		if draw and not placed then
@@ -2349,8 +2610,11 @@ function AvatarBuild.applyProcedural(
 				tint(child, face.hair, false)
 			end
 		end
-		-- owner 2026-12-08: the face kit when it is in the place, else the face drawn the old way
-		if not (blocky and kitFace(ctx, face)) then
+		-- 2026-12-23: the sculpted head when the face is in the place; owner 2026-12-08: else the face kit, else the face
+		-- drawn the old way
+		if sculpted then
+			headFace(ctx, face, hairMode)
+		elseif not (blocky and kitFace(ctx, face)) then
 			if blocky then
 				blockFace(ctx, face)
 			end

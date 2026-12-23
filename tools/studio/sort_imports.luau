@@ -5,6 +5,10 @@
 --   kit_*, npc_*   -> ReplicatedStorage.Assets.ClassLooks   (outfit kits of classes, shop and NPCs)
 --   pet_*          -> ReplicatedStorage.Assets.Pets
 --   face_kit       -> ReplicatedStorage.Assets.FaceLooks    (beards, head details and face masks, 2026-12-08)
+--   face_b_heads, face_b_hair, face_b_beards
+--                  -> ReplicatedStorage.Assets.FaceLooks    (2026-12-23, tools/postac/glowa, Data/HeadB: the sculpted
+--                     heads, their hairstyles, brows, beards and details; their textures stay, painted over the part's
+--                     colour: AlphaMode Overlay)
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
@@ -389,6 +393,23 @@ for _, item in workspace:GetChildren() do
 					else
 						d.DoubleSided = true
 					end
+				end
+			end
+		end
+		if string.sub(name, 1, 7) == "face_b_" then
+			-- 2026-12-23: worn like the face kit's pieces (one-sided, no physics); the texture is a half-transparent
+			-- painting, the skin, eye or hair colour of the look shows through it
+			for _, d in item:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+					d.Massless = true
+					if d:IsA("MeshPart") then
+						d.DoubleSided = false
+					end
+				elseif d:IsA("SurfaceAppearance") then
+					(d :: any).AlphaMode = Enum.AlphaMode.Overlay
 				end
 			end
 		end
