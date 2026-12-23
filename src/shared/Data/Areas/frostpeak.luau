@@ -218,7 +218,7 @@ local data: Types.MapAreas = {
 		-- 2026-12-23: Hrimvald's barrow (Data/WorldModels hrimvald_barrow): from the lake road's bend up the main way in,
 		-- and from the temple's procession road past the respawn point and the altars down the northern one; both reach
 		-- the floor's edge
-		{ points = { 400, 462, 437, 402, 552, 356 }, width = 10, material = "Cobblestone" },
+		{ points = { 424, 476, 440, 406, 552, 356 }, width = 10, material = "Cobblestone" },
 		{ points = { 676, 5, 664, 44, 655, 101, 663, 169 }, width = 8, material = "Salt" },
 	},
 	-- Only the ice holes: open water in the frozen lakes (Data/Terrain/frostpeak frozenLakes).
@@ -376,7 +376,7 @@ local data: Types.MapAreas = {
 			rect = { -60, 400, 420, 780 },
 			groups = 6,
 			profile = "loot", -- S33: things frozen in the ice
-			arrive = { x = 411, z = 445 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 405, z = 465 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.frozenBoat.x, z = SITES.frozenBoat.z },
 			decor = "icelake",
 		},
@@ -412,7 +412,7 @@ local data: Types.MapAreas = {
 			rect = { 440, 340, 780, 780 },
 			groups = 5,
 			profile = "exp", -- S33: the watch's patrols
-			arrive = { x = 456, z = 394 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 455, z = 399 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.icewatchGate.x, z = SITES.icewatchGate.z },
 			decor = "icefort",
 		},
