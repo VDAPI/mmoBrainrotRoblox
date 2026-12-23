@@ -18508,3 +18508,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Blueprint` / `BlueprintBuild` (`only`), `Data/Kit`, `KitColors`, `KitShadow`, `World/Prefabs.signpost`. Test `townyards.spec`.
 - `town_models.py` (znacznik mniejszy od cienkich modeli: `MARKER`), `model_costs`, `TownCells`, `sort_imports` (nazwy `_04b`).
 - Źródła `art/zespol/miasto/{podworka,kwiaty-glazy}`; import 21 GLB: `do_importu/CO-WGRAC-miasto-R23.txt`. Bez Studio.
+
+## 2026-12-23 miasto: lżejsze domy
+- `art/zespol/miasto/lzejsze/domy.py` (z plików `v3.glb`: scala części, usuwa ściany niewidoczne z żadnej kamery i boki płaskich listew),
+  `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
+  `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
+- Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.

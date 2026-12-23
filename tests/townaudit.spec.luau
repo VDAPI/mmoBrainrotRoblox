@@ -78,14 +78,14 @@ describe("City audit fixes (R15)", function()
 		-- how far each model reaches past its middle to the lot's local -X and +X (its walls, jetties and eaves in
 		-- studs, measured on the GLBs of docs/ASSETS.md R10)
 		local REACH: { [string]: { number } } = {
-			city_patrician_01 = { 8.92, 8.92 },
+			city_patrician_lt_01 = { 8.92, 8.92 },
 			["house:corner:R"] = { 9.4, 7.91 },
 			["house:corner:L"] = { 8.29, 9.4 },
-			city_workshop_02 = { 8.31, 8.31 },
-			city_cottage_02 = { 4.07, 4.07 },
-			city_townhouse_2f = { 6.04, 6.04 },
-			city_townhouse_3f = { 6.02, 6.02 },
-			city_townhouse_narrow = { 4.02, 4.02 },
+			city_workshop_lt_01 = { 8.31, 8.31 },
+			city_cottage_lt_01 = { 4.07, 4.07 },
+			city_townhouse_2f_lt_01 = { 6.04, 6.04 },
+			city_townhouse_3f_lt_01 = { 6.02, 6.02 },
+			city_townhouse_narrow_lt_01 = { 4.02, 4.02 },
 		}
 		-- next to a craftsman's house or a cottage (its ridge under the corner house's eaves) only the walls count
 		local WALLS = { 7.52, 7.52 }

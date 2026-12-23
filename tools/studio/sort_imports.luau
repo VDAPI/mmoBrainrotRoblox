@@ -28,7 +28,8 @@
 --                  city_barn_01, city_forgewheel_01, city_alchemy_cauldron_01;
 --                  R23 city_fence*_04/_04b, city_cart_04, city_woodpile_04, city_haystack_04, city_signpost_04,
 --                  city_flowers_*_01, city_grass_ears_01, city_boulder_*_01, city_reeds_01, city_lilies_01;
---                  city_garden_hedge_lt_01, city_streetlamp_lt_01, city_arena_lt_01, city_arena<class>_lt_01)
+--                  city_garden_hedge_lt_01, city_streetlamp_lt_01, city_arena_lt_01, city_arena<class>_lt_01,
+--                  city_townhouse_<3f|2f|narrow>_lt_01, city_<cottage|workshop|patrician|corner>_lt_01)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
@@ -113,6 +114,7 @@ local function route(name: string): string?
 		-- `city_fill_studnia`); miasto R11 (2026-12-22): the quays, the gardens' greens, the wall's stairs and guard
 		-- posts take the plain pattern above (`city_quay_pier_01`, `city_garden_hedge_01`, `city_wallstairs_01`)
 		or string.match(name, "^(city)_townhouse_%w+$")
+		or string.match(name, "^(city)_townhouse_%w+_lt_%d%d$")
 		or string.match(name, "^(city)_fill_%l+$")
 	if kitFolder then
 		return `Kit/{kitFolder}`

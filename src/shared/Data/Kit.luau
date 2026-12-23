@@ -122,6 +122,8 @@ end
 -- middle off the template's box middle (Roblox axes, before the turn). Own closed doors and solid walls (`closed`:
 -- no plank core); the slot's foot is the plinth's foot like the Quaternius houses' (no sink, Logic/LotPads), so the
 -- sill stands the plinth's depth over the pad. `fallback`: the Quaternius house while the model is not imported.
+-- 2026-12-23 (miasto-lzejsze-domy, art/zespol/miasto/lzejsze/domy.py): `model` is the same house in 8-11 meshes and a
+-- sixth fewer triangles, `before` the R10 one (14 meshes) that stands until it is imported.
 type BlenderHouse = {
 	model: string,
 	foot: { number },
@@ -132,11 +134,12 @@ type BlenderHouse = {
 	turn: number?,
 	stretch: number?,
 	maxFront: number?,
+	before: string,
 	fallback: Variant,
 }
 local function blenderHouse(spec: BlenderHouse): Variant
-	return {
-		model = spec.model,
+	local out: Variant = {
+		model = spec.before,
 		weight = spec.weight or 1,
 		scale = { 1, 1 },
 		yaw = false,
@@ -149,6 +152,10 @@ local function blenderHouse(spec: BlenderHouse): Variant
 		closed = true,
 		fallback = spec.fallback,
 	}
+	local lighter = table.clone(out)
+	lighter.model = spec.model
+	lighter.fallback = out
+	return lighter
 end
 
 -- 2026-12-11: how a house is closed (Util/KitAssets.closeHouse). 2026-12-12 (owner's screenshot: "budynki posiadają
@@ -249,7 +256,8 @@ local ROCKS = {
 }
 
 local COTTAGE = blenderHouse({
-	model = "city_cottage_02",
+	model = "city_cottage_lt_01",
+	before = "city_cottage_02",
 	foot = { 8, 12, 12.98 },
 	door = 0.45,
 	half = 1.3,
@@ -258,7 +266,8 @@ local COTTAGE = blenderHouse({
 	fallback = house("city_cottage_01", 4, 1),
 })
 local WORKSHOP = blenderHouse({
-	model = "city_workshop_02",
+	model = "city_workshop_lt_01",
+	before = "city_workshop_02",
 	foot = { 16, 16, 14.99 },
 	door = 3.7,
 	half = 3.2,
@@ -267,7 +276,8 @@ local WORKSHOP = blenderHouse({
 	fallback = house("city_workshop_01", 8, 1),
 })
 local PATRICIAN = blenderHouse({
-	model = "city_patrician_01",
+	model = "city_patrician_lt_01",
+	before = "city_patrician_01",
 	-- 2026-12-22 (R15 audit): 17.5, not the ground floor's 16: the jettied storeys and the eaves (17.84 wide) went into the next
 	-- patrician house's in the closed rows
 	foot = { 17.5, 20, 38.45 },
@@ -280,7 +290,8 @@ local PATRICIAN = blenderHouse({
 -- the entrance at the foot of the round tower on the model's front-right corner (Blender (5.2, -5.2))
 local function corner(turn: number): Variant
 	return blenderHouse({
-		model = "city_corner_01",
+		model = "city_corner_lt_01",
+		before = "city_corner_01",
 		foot = { 14, 14, 31.9 },
 		door = 5.2,
 		half = 2.1,
@@ -1062,7 +1073,8 @@ Kit.slots = {
 		size = 1,
 		city = {
 			blenderHouse({
-				model = "city_townhouse_3f",
+				model = "city_townhouse_3f_lt_01",
+				before = "city_townhouse_3f",
 				foot = { 12, 16, 30.78 },
 				door = 3.6,
 				half = 1.8,
@@ -1072,7 +1084,8 @@ Kit.slots = {
 				fallback = house("city_house_01", 6, 0),
 			}),
 			blenderHouse({
-				model = "city_townhouse_narrow",
+				model = "city_townhouse_narrow_lt_01",
+				before = "city_townhouse_narrow",
 				foot = { 8, 16, 26.18 },
 				door = 1.7,
 				half = 1.5,
@@ -1088,7 +1101,8 @@ Kit.slots = {
 		size = 1,
 		city = {
 			blenderHouse({
-				model = "city_townhouse_2f",
+				model = "city_townhouse_2f_lt_01",
+				before = "city_townhouse_2f",
 				foot = { 12, 16, 23.78 },
 				door = 3.6,
 				half = 1.8,
@@ -1098,7 +1112,8 @@ Kit.slots = {
 				fallback = house("city_house_03", 4, 1),
 			}),
 			blenderHouse({
-				model = "city_townhouse_narrow",
+				model = "city_townhouse_narrow_lt_01",
+				before = "city_townhouse_narrow",
 				foot = { 8, 16, 26.18 },
 				door = 1.7,
 				half = 1.5,

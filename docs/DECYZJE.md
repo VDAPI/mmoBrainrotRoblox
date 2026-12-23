@@ -8681,3 +8681,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Trzciny (32 kępy) i lilie (11) stoją z listy `Data/Town/shore`, tylko przy niskim brzegu; bez cienia i kolizji.
 - Budżet całego miasta (`townperf.spec`) bez zmian progów: z dziesięciu miejsc łąki dwa zostają trawą (1122 → 837 kęp, nowe są pełniejsze), a luźna główka
   kwiatu należy do kępy. Wóz, stóg i drogowskaz mają promień dużych rzeczy, reszta `Kit.NEAR`.
+
+## 2026-12-23 miasto: lżejsze domy (gałąź `miasto-lzejsze-domy`)
+- Siedem domów ma nowe modele `city_*_lt_01`: 8 siatek (warsztat), 10 (chata, patrycjusz, narożny, wąska) i 11 (dwie kamienice)
+  zamiast 14, trójkąty −11 do −19%. Celu 6–8 siatek i −20% nie da się dotrzymać bez zmiany wyglądu: jedna siatka = jeden kolor, więc zieleń,
+  kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
+- Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
+- W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.

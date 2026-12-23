@@ -84,7 +84,7 @@ describe("Asset kit data (W02)", function()
 					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%db?$") -- R05: city_stall_bread_01, R23: 04b
 					if not folder then
 						-- miasto R10: the art's names (tools/studio/sort_imports routes them to Kit.city)
-						folder, prefab = string.match(v.model, "^(city)_(townhouse_%w+)$")
+						folder, prefab = string.match(v.model, "^(city)_(townhouse_[%w_]+)$")
 					end
 					if not folder then
 						folder, prefab = string.match(v.model, "^(city)_(fill_%l+)$")
@@ -270,11 +270,11 @@ describe("Blender houses (miasto R10)", function()
 		local narrow, wide = 0, 0
 		for i = 1, 200 do
 			local a = assert(KitPick.pick("house:burgher:2", "city", i * 7.3, i * -3.1, 17, 16.7))
-			if a.variant.model == "city_townhouse_narrow" then
+			if a.variant.model == "city_townhouse_narrow_lt_01" then
 				wide += 1
 			end
 			local b = assert(KitPick.pick("house:burgher:2", "city", i * 7.3, i * -3.1, 17, 11.7))
-			if b.variant.model == "city_townhouse_narrow" then
+			if b.variant.model == "city_townhouse_narrow_lt_01" then
 				narrow += 1
 			end
 		end
@@ -290,8 +290,10 @@ describe("Blender houses (miasto R10)", function()
 			end
 			local entry = assert(Kit.slots[key], key)
 			for _, v in entry.city :: { Kit.Variant } do
-				-- every Blender house closed by itself, its Quaternius fallback closed by the plank core
-				expect(v.closed == true and v.foot ~= nil and v.fallback ~= nil and v.fallback.plan ~= nil).toBe(true)
+				-- every Blender house closed by itself, its last (Quaternius) fallback closed by the plank core
+				local old = assert(v.fallback, v.model)
+				expect(v.closed == true and v.foot ~= nil and old.foot == v.foot and old.anchor == v.anchor).toBe(true)
+				expect(old.fallback ~= nil and old.fallback.plan ~= nil).toBe(true)
 			end
 		end
 		expect(corners >= 4).toBe(true)
