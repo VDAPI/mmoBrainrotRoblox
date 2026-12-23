@@ -18247,7 +18247,6 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
 - Ikony: `ui_shop_06.png` (5 komórek, id do wgrania); Szczenię Wilka w 3/4 z przodu (widać oboje uszu i patyk).
 - Paczka: `/mnt/project-files/garderoba/do_importu/R09-zwierzaki/` + `CO-WGRAC-zwierzaki.txt`. Bez Studio.
 
-<<<<<<< Updated upstream
 ## 2026-12-23 postac R06: 4 wspólne stroje na ciele B i cennik
 - `tools/postac/roblox_b.py` (OUTFITS), `Data/OutfitsB`, `Data/Cosmetics` (`sheetOutfit` przyjmuje `bodyB`), nazwy pl/en,
   skrypty `tools/postac/stroje/{mieszczanin,szlachcic,wedrowiec,zimowe_swieto}.py`, `art/zespol/postac/<id>/` (WPISY, pomiary).
@@ -18255,8 +18254,7 @@ Pomysł właściciela: strażnicy pilnują zboża wokół miasta, widać, że po
   Święta 24 (0,06), płaszcz Wędrowca 7 (0,08), reszta najwyżej 3 (0,04).
 - Ikony garderoby 20 strojów B (z planszy okna R03, Zimowe Święto wyrenderowane z v5): osobny arkusz `ui_shop_07.png` (jak zwierzaki 06: wgrane arkusze zostają).
 - Paczka: `/mnt/project-files/garderoba/do_importu/R06-stroje/` + `CO-WGRAC-R06-stroje.txt`.
-=======
+
 ## 2026-12-23 sklep za Odłamki: przegląd i drobne poprawki
 - `Data/Products` (`stone_return_perm`, `stone_map_perm`), `Logic/Premium` (`backpack`), `PremiumShopService`,
   `PremiumShop/Items`, teksty PL/EN, `cos.cat.travel` na wiki, tańsze paczki złota. Testy: `premium.spec`, `paywall.spec`. Bez Studio.
->>>>>>> Stashed changes

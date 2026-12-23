@@ -8368,7 +8368,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (ile razy są dłuższe od małego zwierzaka: 1,8 i 1,25; atrybut `PetRoom`).
 - 2026-12-23 postac R09: ikony tych zwierzaków mają własny arkusz `ui_shop_06.png`, choć `ui_shop_05` ma wolne komórki:
   zmiana arkusza czyści jego id, a wgrane ikony z 05 zniknęłyby do czasu wgrania.
-<<<<<<< Updated upstream
 - 2026-12-23 postac R06 (integracja): Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto jako `outfit_b_*` wspólne dla klas
   (`sheetOutfit` z `bodyB`); zastępnik do importu: `kit_lc_tailcoat` / `_wanderer` / `_winter` w kolorach stroju. Zimowe
   Święto w zwykłej ofercie (sezonowość do decyzji). Stary „Wędrowiec” (`outfit_lc_wanderer_rust`) zostaje, nazwa się powtarza.
@@ -8379,11 +8378,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   balans (`balance_reasons` NOT_BALANCE), więc bez wpisu powodu.
 - 2026-12-23 postac R06: beret i kapelusz sztywne na głowie z `hood`; girlanda w warstwie płaszcza + 3 Neony bez światła;
   bufy i koronkowy kołnierz Szlachcica bez `cage_skip` (0 i 3 punkty poza klatką, warstwy nad nimi mieszczą się w klatkach).
-=======
 - 2026-12-23 sklep za Odłamki (właściciel: „rozważ dodanie czegoś, ale to twój wybór”): bez nowych mechanik. Dwa Wieczne
   Kamienie Teodora stoją też w Smoczym Sklepie (sekcja `travel`), cena czytana z `Data/PortalShop`, więc zawsze ta sama.
 - 2026-12-23 sklep: plecak nie większy od noszonego lub niesionego jest zablokowany (`Premium.backpackOf`,
   `premium.error.backpack`); opisy mówią, czego nie odwiąże Zwój Rozwiązania i że poniżej 20. poziomu reset jest darmowy.
 - 2026-12-23 (właściciel: „złoto za drogie”) paczki złota 50 / 100 / 300 → 20 / 50 / 120 ◆; ilość złota i limity bez zmian,
   więc tygodniowy limit złota z zakupów (4 500 × poziom) zostaje.
->>>>>>> Stashed changes

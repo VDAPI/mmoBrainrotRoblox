@@ -150,7 +150,7 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 
 | Rodzaj | Sztuk | Min | Mediana | Max | Max w R$ (najdrożej) |
 |---|---|---|---|---|---|
-| outfit | 92 | 300 | 1 100 | 1 500 | 1 485 |
+| outfit | 96 | 300 | 1 100 | 1 800 | 1 782 |
 | aura | 4 | 500 | 500 | 650 | 643,50 |
 | trail | 2 | 250 | 250 | 250 | 247,50 |
 | weapon | 3 | 400 | 400 | 500 | 495 |
