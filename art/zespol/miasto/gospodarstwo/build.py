@@ -50,7 +50,7 @@ MT = {
     # cauldron
     'zlw': ('zeliwo', 'Metal', '#2B2A2E', .42, .55, 0, 1),
     'bra': ('mosiadz', 'Metal', '#8E6B38', .4, .8, 0, 1),
-    'zar': ('zar', 'Neon', '#FF7A2E', .5, 0, 3.2, 1),
+    'zar': ('zar', 'Neon', '#FF7A2E', .5, 0, 1.3, 1),
     'cie': ('ciecz', 'Neon', '#2E6046', .3, 0, .9, 1),
     'szk': ('szklo', 'Glass', '#5F8F9A', .12, 0, .12, .85),
     'zio': ('ziola', 'Grass', '#5E7448', .95, 0, 0, 1),
@@ -668,7 +668,7 @@ def barn_v2():
             face('strc' if i else 'str', (f(ta, d2 + b_, ya), f(ta, d2 + b_, (yin(za) if i else -HD + .5)), f(ta, d2 * (0 if i == 0 else 1), (yin(za) if i else -HD + .5)), f(ta, d2 * (0 if i == 0 else 1), ya)), (s, 0, -.3))
         face('strc', (f(0, 0, ya), f(1, 0, ya), f(1, 0, -PY + .1), f(0, 0, -PY + .1)), (-s, 0, -1))
         face('strc', (f(0, 0, -PY + .1), f(.25, 0, -PY + .1), f(.25, 0, -HD), f(0, 0, -HD)), (-s, 0, -1))
-    rod('strc', (0, ya - .15, zt + d2 + .05), (0, yin(zt + d2 + .1) + 1, zt + d2 + .05), .55, 6, cap1=False)
+    rod('strc', (0, ya - .15, zt + d2 + .05), (0, yin(zt + d2 + .1) - 1.1, zt + d2 + .05), .55, 6, cap1=False)
     # ladder against the right front wall, hay
     ladder((6.6, -HD - 3.0, -.6), (6.9, -HD - 1.75, 6.4), (1, 0, 0), n=5, w=1.4)
     haystack(-6.9, -HD - 1.5, -.7, 1.7, 2.1)
@@ -759,7 +759,7 @@ def wheel():
             box('bel', (s * (hw + .4), y, zt + .4), (.26, .4, 1.9), drop='-x' if s > 0 else '+x')
     bb('mok', -hw, hw, yb - .2, yb + .1, zt, zt + 1.15, drop='-z-x+x')
     for y in (.9, 3.9):
-        beam('bel', (-hw - .6, y, zt - .48), (3.95, y, zt - .48), .42, .4, ends=True)
+        beam('bel', (-hw - .6, y, zt - .4), (3.95, y, zt - .4), .42, .3, ends=True)
     # posts: from the pier on the wall side, raked struts from the trestle outside
     for y in (.9, 3.9):
         beam('bel', (3.45, y * .36, 4.4), (3.45, y, zt - .3), .5, .5, up=(1, 0, 0), ends=True)
@@ -885,7 +885,7 @@ def cauldron_v1():
         a = -pi / 2 + (i // 3) * 2 * pi / 3 + (i % 3 - 1) * .57 + R.uniform(-.05, .05)
         s = R.uniform(.95, 1.25)
         rock('kamc' if i % 3 == 0 else 'kam', (math.cos(a) * 4.0, math.sin(a) * 4.0, .3), (1.35 * s, 1.0 * s, 1.15 * s), rot=(0, 0, a + pi / 2))
-    fire(3.35, .02, 4, .35)
+    fire(3.35, .02, 3, .35)
     liquid()
     # ladle resting in the brew against the rim
     rod('bra', (.6, .5, 6.1), (2.35, 1.95, 8.3), .1, 4, r2=.13)
@@ -933,9 +933,9 @@ def cauldron_v2():
     for i in range(3):
         paw(-pi / 2 + pi / 3 + i * 2 * pi / 3, 2.45, 3.0, 2.95, f)
     for s in (-1, 1):           # lion masks holding rings
-        lathe('bra', [(.62, 0), (.5, .22), (0, .4)], 6, (s * 2.9, 0, 4.0), (0, s * pi / 2, 0))
-        handle('bra', s * 3.3, 3.6, .5, .12)
-    fire(3.1, f, 4, f + .3)
+        lathe('bra', [(.62, 0), (.5, .22), (0, .4)], 6, (s * 2.68, 0, 4.0), (0, s * pi / 2, 0))
+        handle('bra', s * 3.1, 3.6, .5, .12)
+    fire(3.1, f, 5, f + .3)
     # the crescent wall behind (+Y)
     r0, r1 = 4.05, 4.85
     A0, A1, N = math.radians(28), math.radians(152), 7
@@ -959,9 +959,9 @@ def cauldron_v2():
     for i, (deg, r, h) in enumerate(((40, .3, .9), (52, .22, 1.2), (128, .34, .75), (140, .22, 1.1), (147, .24, .7))):
         vial('szk' if i not in (2,) else 'zio', *P(deg, 3.1 if int((deg - 28) / (124 / 7)) % 2 == 0 else 3.35), r, h)
     # herbs on the wall's outer ends and inside face
-    for deg in (36, 144):
+    for deg in (43, 137):
         o = Vector(P(deg, 0, -1)).normalized()
-        bundle(Vector(P(deg, 2.9, 4.05)), o, 1.5, .5)
+        bundle(Vector(P(deg, 2.9, 3.72)), o, 1.5, .5)
     # steps to stir from (right front)
     a = math.radians(-22)
     for r, w, h in ((5.3, 2.6, .95), (4.55, 2.4, 1.75)):
