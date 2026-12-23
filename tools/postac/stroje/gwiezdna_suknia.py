@@ -61,11 +61,11 @@ ATLAS = K.ATLAS
 VARIANT = "v2"
 
 # --- palette: night blue, cream and old gold, violet for the lining; plum-black corset, grey-lilac trousers --------
-NIGHT, NIGHT_D, NIGHT_L = "#2D3158", "#181A2E", "#6E749C"
-CORSET, CORSET_L = "#2A2539", "#5F5774"
-VIOLET, VIOLET_D, VIOLET_L = "#5E4A7C", "#382B4D", "#8A78A6"
-CREAM, CREAM_D = "#C6B893", "#87795A"
-LAWN, LAWN_D = "#BDB5A8", "#7F776E"
+NIGHT, NIGHT_D, NIGHT_L = "#2D2F49", "#171826", "#6C7090"
+CORSET, CORSET_L = "#33253A", "#6C5A74"
+VIOLET, VIOLET_D, VIOLET_L = "#594A6E", "#352B45", "#8579A0"
+CREAM, CREAM_D = "#BDAF8C", "#82755A"
+LAWN, LAWN_D = "#AC9E87", "#746B5F"
 GOLD, GOLD_D, GOLD_L = "#A8854B", "#5B4526", "#D0B071"
 TROUSER = "#4A4658"
 BOOT, BOOT_TOP = "#3A2F35", "#5E4A4C"
@@ -82,7 +82,7 @@ CAPE_CHAIN = [("Cape1", Vector((0.0, 0.45, 0.40)), Vector((0.0, 0.80, -0.45))),
               ("Cape2", Vector((0.0, 0.80, -0.45)), Vector((0.0, 1.20, -1.25))),
               ("Cape3", Vector((0.0, 1.20, -1.25)), Vector((0.0, 1.85, -2.00)))]
 CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (17.0, 4.0, -8.0), "run": (37.0, 11.0, -20.0), "sit": (31.0, 30.0, -58.0),
-              "up": (6.0, 0.0, 0.0), "down": (25.0, 27.0, -6.0)}
+              "up": (6.0, 0.0, 0.0), "down": (29.0, 27.0, -6.0)}
 
 
 def main_col():
@@ -183,7 +183,7 @@ def legs():
 
 def front_half(z):
     """Half the width of the cream front: wide on the chest, a point at the waist."""
-    return interp(z, [0.28, 0.60, 0.95, 1.30, 1.58, 1.76, 1.86], [0.115, 0.125, 0.185, 0.285, 0.315, 0.255, 0.205])
+    return interp(z, [0.28, 0.60, 0.95, 1.30, 1.58, 1.76, 1.86], [0.115, 0.125, 0.180, 0.260, 0.300, 0.310, 0.300])
 
 
 def bodice():
@@ -206,11 +206,11 @@ def bodice():
         rows.append(G.ring(Vector((0, 0.01, z)), a, b, 2.1, C))
     pcs.append(Piece("collar", L, "linen", "collar", "UpperTorso", rows=rows, closed=True, inside=Vector((0, 0, 1.8))))
     rows, F = [], []
-    for z, a, am in ((1.880, 0.470, 0.0), (1.935, 0.520, 0.020), (1.985, 0.575, 0.038)):
+    for z, a, am in ((1.880, 0.470, 0.0), (1.940, 0.545, 0.026), (1.990, 0.625, 0.050)):
         row, f2 = [], []
-        for i in range(30):
-            t = 2 * math.pi * i / 30 - math.pi / 2
-            f = math.cos(10 * t + 0.4 * math.sin(3 * t))
+        for i in range(36):
+            t = 2 * math.pi * i / 36 - math.pi / 2
+            f = math.cos(2 * math.pi * i / 4) * (1 + 0.25 * math.sin(3 * t))
             x, y = G.se(t, a + am * f, a * 0.76 + am * f, 2.1)
             row.append(Vector((x, y + 0.01, z + 0.012 * f * (am > 0.03))))
             f2.append(f if am else 0.0)
@@ -224,6 +224,9 @@ def bodice():
     c = [U.sleeve_centre(1.0, z) for z, _ in sp]
     rows = [G.ring(cc, min(q, 0.232 + 0.03 * ss(0.8, 1.05, z)), q, 2.1, 13) for cc, (z, q) in zip(c, sp)]
     rows, F = U.fold_rows(rows, c, amps, 5, phase=1.0)
+    for row in rows:  # flat where it lies against the corset
+        for q in row:
+            q.x = max(q.x, interp(q.z, [0.3, 0.75, 1.0], [0.765, 0.772, 0.80]))
     p = Piece("sleeve_Left", L, "linen", "sleeve", K.w_arm("Left"), rows=rows, closed=True, fold=F)
     pcs += [p, mirror(p)]
     # the puffs: gathered into the armhole and into a band, violet silk between the panes
@@ -256,7 +259,7 @@ def bodice():
 SZ = [-1.86, -1.60, -1.30, -0.96, -0.60, -0.26, 0.06, 0.32, 0.50]
 SA = [1.215, 1.165, 1.095, 1.010, 0.930, 0.858, 0.794, 0.752, 0.716]
 SB = [0.840, 0.808, 0.762, 0.706, 0.646, 0.586, 0.528, 0.490, 0.468]
-SO = [47.0, 42.0, 36.0, 30.0, 24.0, 18.5, 13.5, 9.5, 7.0]  # how far the front edge has opened (degrees from the middle)
+SO = [39.0, 35.5, 31.0, 26.5, 21.5, 17.0, 12.5, 9.0, 7.0]  # how far the front edge has opened (degrees from the middle)
 
 
 def skirt_fold(u, z, sx):
@@ -264,12 +267,21 @@ def skirt_fold(u, z, sx):
     return 0.80 * math.cos(ph) + 0.20 * math.cos(2.2 * ph + 1.1)
 
 
+def room_for_hand(x, y, z, lim):
+    """The hands hang by the hips: the cloth is pressed in there instead of running through them."""
+    k = ss(0.62, 0.28, abs(y)) * ss(-0.72, -0.42, z) * ss(0.62, 0.40, z)
+    over = abs(x) - lim
+    return x if over <= 0 or k <= 0 else math.copysign(abs(x) - over * k, x)
+
+
 def skirt_pt(u, z, sx, out=0.0):
     a, b, op = (interp(z, SZ, q) for q in (SA, SB, SO))
-    t = lerp(-90.0 + op, 56.0, u)
+    t = lerp(-90.0 + op, 44.0, u)
     k = 0.092 * ss(0.42, -1.3, z) * skirt_fold(u, z, sx) * ss(0.0, 0.05, u + 0.02) + 0.012 * math.sin(z * 4 + u * 5)
+    under = (0.055 + 0.055 * ss(0.1, -1.2, z)) * ss(-6.0, 24.0, t)  # the train lies over it there
+    k = k * (1 - 0.5 * ss(-10.0, 20.0, t)) - under
     x, y = G.se(math.radians(t), a + k + out, b + k + out, 2.3)
-    return Vector((sx * x, y + 0.012, z))
+    return Vector((sx * room_for_hand(x, y, z, 0.700 + out), y + 0.012, z))
 
 
 def cape_mix(z):
@@ -288,7 +300,7 @@ def blend(a, b, k):
     return out
 
 
-def leg_w(p, side, soft=0.22):
+def leg_w(p, side, soft=0.14):
     """A skirt panel goes with its own leg; a part stays with the hips, so it lags behind the thigh."""
     up = ss(0.32, 0.64, p.z)
     hip = (1 - up) * ss(-0.42, 0.14, p.z)
@@ -299,14 +311,15 @@ def leg_w(p, side, soft=0.22):
 
 
 def skirt_w(p):
-    """The back third, under the train, hangs on the train's bones: they never part."""
+    """Towards the back, under the train, half of it hangs on the train's bones: the cloth between the leg and the train
+    spreads over the whole panel instead of tearing at one seam."""
     side = "Left" if p.x > 0 else "Right"
     t = math.degrees(math.atan2(p.y, abs(p.x)))
-    return blend(leg_w(p, side), cape_mix(p.z), ss(4.0, 34.0, t))
+    return blend(leg_w(p, side), cape_mix(p.z), 0.55 * ss(-45.0, 48.0, t))
 
 
 def hem_z(u):
-    return interp(u, [0.0, 0.10, 0.45, 0.75, 1.0], [-1.50, -1.68, -1.86, -1.84, -1.70])
+    return interp(u, [0.0, 0.10, 0.45, 0.75, 1.0], [-1.58, -1.76, -1.90, -1.86, -1.72])
 
 
 def skirt():
@@ -328,20 +341,21 @@ def skirt():
             F.append(f2)
         pcs.append(Piece("skirt_" + side, L, "linen", "skirt_" + side, skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.5)),
                          double={"thick": 0.024, "style": "lining", "slot": "silk", "density": 0.42}, share=None))
-    # the cream-gold panel: a long tongue that ends in a point at the shins
+    # the cream-gold panel: a tongue that ends in a point over the boots
     rows, F, C = [], [], 13
-    for z in (-1.18, -1.00, -0.78, -0.54, -0.30, -0.04, 0.22, 0.46):
+    for z in (-0.90, -0.78, -0.62, -0.42, -0.22, 0.00, 0.22, 0.46):
         a, b = interp(z, SZ, SA), interp(z, SZ, SB)
-        half = interp(z, [-1.18, -0.6, 0.0, 0.46], [31.0, 31.0, 26.0, 20.0])
+        half = interp(z, [-0.90, -0.6, 0.0, 0.46], [31.0, 30.0, 26.0, 20.0])
         row, f2 = [], []
         for i in range(C):
             e = 2 * i / (C - 1) - 1
             t = math.radians(-90 + half * e)
             f = math.cos(e * math.pi * 2.5) * ss(0.35, -0.6, z)
-            x, y = G.se(t, a - 0.055 + 0.034 * f, b - 0.040 + 0.034 * f - 0.045 * abs(e) ** 3, 2.3)
+            d = ss(0.42, 0.10, z)  # at the waist it lies on the bodice, lower it hangs behind the skirt's edges
+            x, y = G.se(t, a - 0.080 * d + 0.024 * f, b - 0.005 - 0.053 * d + 0.024 * f - 0.085 * d * abs(e) ** 3, 2.3)
             q = Vector((x, y + 0.012, z))
-            if z < -0.9:
-                k = ss(-0.9, -1.18, z)
+            if z < -0.6:
+                k = ss(-0.55, -0.90, z)
                 q.z += k * (0.34 * abs(e) ** 1.5 - 0.20) + k * 0.02 * f
             row.append(q)
             f2.append(f)
@@ -356,7 +370,7 @@ def skirt():
 # L4 the train
 
 TZ = [-2.12, -1.95, -1.72, -1.40, -1.00, -0.60, -0.22, 0.12, 0.34, 0.48]
-TA = [1.780, 1.660, 1.530, 1.370, 1.210, 1.075, 0.960, 0.858, 0.794, 0.742]
+TA = [2.020, 1.850, 1.655, 1.430, 1.210, 1.075, 0.960, 0.858, 0.794, 0.742]
 TB = [2.020, 1.830, 1.610, 1.350, 1.115, 0.930, 0.785, 0.650, 0.560, 0.500]
 TT = [24.0, 22.5, 20.5, 17.5, 14.0, 10.5, 7.0, 4.0, 2.0, 1.0]  # where its front edge hangs (degrees from the side)
 
@@ -384,7 +398,7 @@ def train_pt(u, z, out=0.0):
     k = 0.150 * ss(0.46, -1.5, z) ** 0.80 * train_fold(u, z)
     k += 0.028 * math.sin(z * 3.6 + u * 6.0) * ss(-0.2, -1.0, z)  # it hangs in slow waves down its length
     x, y = G.se(math.radians(t), a + k + out, b + k + out, 2.15)
-    return Vector((x, y, z))
+    return Vector((room_for_hand(x, y, z, 0.746 + 0.6 * out), y, z))
 
 
 def train_w(p):
@@ -397,7 +411,7 @@ TURN = (0.10, 0.45, 0.80, 1.0)  # the turned-back edge: how far each of its colu
 
 def turn_width(z, side):
     """How wide the edge is turned back (in u)."""
-    w = 0.155 * ss(0.40, -1.25, z) ** 0.9
+    w = 0.215 * ss(0.42, -1.30, z) ** 0.85
     if is_b():
         w = 0.24 * ss(0.44, -0.5, z) ** 0.8 if side > 0 else 0.05 * ss(0.40, -1.0, z)
     return max(0.012, w)
@@ -405,7 +419,7 @@ def turn_width(z, side):
 
 def train():
     L, r = "L4_Tren", random.Random(23)
-    C, rows, F = 29, [], []
+    C, rows, F = 35, [], []
     for v in TRAIN_V:
         row, f2 = [], []
 
@@ -413,10 +427,10 @@ def train():
             out_, fo = [], []
             for q in TURN:
                 u0 = 0.0 if side < 0 else 1.0
-                z = lerp(train_hem(u0) + 0.16 * q * (1 - v) ** 3, 0.48, v)
+                z = lerp(train_hem(u0) + 0.80 * q ** 1.25, 0.48, v)  # the corner is pinned up
                 w = turn_width(z, side) * q
                 u = w if side < 0 else 1 - w
-                rip = math.cos(q * 5.5 + z * 2.2)
+                rip = math.cos(q * 5.5 + z * 2.6)
                 p = train_pt(u, z, 0.040 + 0.045 * math.sin(math.pi * min(1.0, q * 1.1)) * ss(0.4, -0.6, z) + 0.018 * rip * ss(0.2, -0.9, z))
                 out_.append(p)
                 fo.append(0.6 * rip)
@@ -474,6 +488,13 @@ def train_stars(tr):
             continue
         n = n if n.dot(o) > 0 else -n
         pcs.append(flat_star(f"wire_star_{k}", "L4_Tren", U.w_fixed(tw(c)), c + n * 0.006, n, s, r.choice((4, 5, 5, 6)), r.uniform(0, 1.2)))
+    for sd in (0, -1):  # and one, bigger, pins each turned corner
+        if is_b() and sd == 0:
+            continue
+        q = tr.rows[1][1 if sd == 0 else -2]
+        o = Vector((q.x * 0.5, q.y * 0.6, 0.12)).normalized()
+        w = tr.weights(q)
+        pcs.append(flat_star(f"pin_star_{sd}", "L4_Tren", U.w_fixed(w), q + o * 0.035, o, 0.165, 8, math.pi / 2, 0.055, "star_link", inner=0.46))
     return pcs
 
 
@@ -524,17 +545,17 @@ def bow(tr):
     tw = Q.surf_weights(tr)
     c = on_torso(90, 0.36, 0.100)
     for s in (-1, 1):
-        path = [c + Vector((s * x, y, z)) for x, y, z in ((0.02, 0.0, 0.0), (0.15, 0.045, 0.075), (0.30, 0.050, 0.095), (0.355, 0.030, 0.025), (0.28, 0.015, -0.055),
+        path = [c + Vector((s * x * 1.22, y * 0.75, z * 1.15)) for x, y, z in ((0.02, 0.0, 0.0), (0.15, 0.045, 0.075), (0.30, 0.050, 0.095), (0.355, 0.030, 0.025), (0.28, 0.015, -0.055),
                                                           (0.14, 0.010, -0.035), (0.02, 0.0, 0.0))]
-        ws = (0.07, 0.15, 0.19, 0.19, 0.18, 0.13, 0.07)
+        ws = (0.08, 0.18, 0.24, 0.24, 0.22, 0.16, 0.08)
         rows = [[p + Vector((0, 0.35, 1)).normalized() * (w * q) for q in (-0.5, 0.5)] for p, w in zip(path, ws)]
         rows = [[a, b] for a, b in rows]
         pcs.append(Piece(f"bow_loop_{s}", L, "silk", "ribbon", "UpperTorso", rows=rows, closed=False, inside=c + Vector((s * 0.2, 0.02, 0.01)), share="bow",
-                         double={"thick": 0.012, "rim_only": False, "style": "ribbon_in", "slot": "silk", "density": 0.3}))
+                         double={"thick": 0.012, "rim_only": False, "style": "ribbon", "slot": "silk", "density": 0.8}))
         us = 0.5 + s * 0.022
         rows = []
         for k, z in enumerate((0.36, 0.20, 0.00, -0.22, -0.44, -0.62 + 0.10 * (s > 0))):
-            e = 0.060 + 0.014 * k
+            e = 0.066 + 0.018 * k
             m = us + s * -0.012 * k - 0.004 * math.sin(k * 1.7)
             cs = [train_pt(m + d, z, 0.050 + 0.020 * math.sin(k * 1.4 + s) + (0.05 if k == 0 else 0.0)) for d in (-e * 0.36, 0.0, e * 0.36)]
             if k == 5:
@@ -557,7 +578,8 @@ def belt_path(t):
     z = 0.235 - 0.13 * ss(-0.2, 1.0, f) - 0.04 * math.sin(math.radians(t)) * 0.0 + 0.045 * math.cos(math.radians(t - 20))
     tt = t % 360.0
     if 0.0 <= tt <= 180.0:
-        p = train_pt(min(1.0, max(0.0, (tt - 2.0) / 176.0)), z, 0.040)
+        u = min(1.0, max(0.0, (tt - 2.0) / 176.0))  # it lies on the pleats' ridges, not in every valley
+        p = train_pt(u, z, 0.046 + 0.150 * ss(0.46, -1.5, z) ** 0.80 * max(0.0, 0.9 - train_fold(u, z)))
     else:
         a, b = interp(z, SZ, SA), interp(z, SZ, SB)
         x, y = G.se(math.radians(tt), a + 0.055, b + 0.055, 2.3)
@@ -566,13 +588,18 @@ def belt_path(t):
     return p, o
 
 
+BELT = {}
+
+
 def belt_w(p):
-    k = ss(-0.1, 0.4, p.y)
-    return blend({"LowerTorso": 1.0}, cape_mix(p.z), k)
+    if p.y < 0.02:
+        return {"LowerTorso": 1.0}
+    return blend({"LowerTorso": 1.0}, BELT["train"](p), ss(0.02, 0.16, p.y))
 
 
-def belt():
+def belt(tr):
     L, pcs, n = "L5_Gorset", [], 30
+    BELT["train"] = Q.surf_weights(tr)
     pts = [belt_path(360.0 * i / n)[0] for i in range(n)]
     pts = [(pts[i - 1] + pts[i] * 2 + pts[(i + 1) % n]) / 4 for i in range(n)]
     pcs.append(Piece("belt_chain", L, "metal", "belt_chain", belt_w, rows=G.tube_rows(pts, 0.019, 3), closed=True, uvmode="norm", inside=Vector((0, 0, 0.2))))
@@ -599,8 +626,8 @@ def fan():
     """The fan at the left hip hangs by a ribbon, folded but for a few blades: night silk with stars, bone sticks."""
     L, pcs = "L5_Gorset", []
     side, sx = "Left", 1.0
-    top, _ = belt_path(-34.0)
-    c = skirt_pt(0.40, 0.02, sx, 0.13)
+    top, _ = belt_path(-46.0)
+    c = skirt_pt(0.29, 0.03, sx, 0.13)
     o = Vector((c.x, c.y * 1.4, 0)).normalized()
     wt = U.w_fixed(leg_w(Vector((c.x, c.y, -0.35)), side, 0.30))
     u = Z.cross(o).normalized()
@@ -633,8 +660,8 @@ def chatelaine():
     thread the stars are sewn with, a needle case."""
     L, pcs = "L5_Gorset", []
     sx = -1.0
-    top, o0 = belt_path(180.0 + 28.0)
-    c = skirt_pt(0.52, -0.02, sx, 0.10)
+    top, o0 = belt_path(180.0 + 44.0)
+    c = skirt_pt(0.33, -0.02, sx, 0.10)
     o = Vector((c.x, c.y * 1.4, 0)).normalized()
     u = Z.cross(o).normalized()
     wt = U.w_fixed(leg_w(Vector((c.x, c.y, -0.35)), "Right", 0.30))
@@ -644,7 +671,7 @@ def chatelaine():
         return blend(wt(q), tw, ss(0.0, 0.2, q.z))
     items = ((-0.115, -0.13, "spool"), (0.0, -0.24, "scissors"), (0.105, -0.09, "case"))
     for k, (du, z, kind) in enumerate(items):
-        q = skirt_pt(0.52, z, sx, 0.105) + u * du
+        q = skirt_pt(0.33, z, sx, 0.105) + u * du
         pcs += U.chain_tube(top + o0 * 0.02 + u * du * 0.3, q, Vector(), f"chain_ch{k}", L, w2, 0.011, 2)
         if kind == "spool":
             pcs.append(Piece("spool", L, "metal", "spool", wt, rows=G.lathe(q - u * 0.075 - Z * 0.05, u, [(0.050, 0.0), (0.050, 0.022), (0.038, 0.030), (0.040, 0.120), (0.050, 0.128), (0.050, 0.150)], 7),
@@ -665,24 +692,24 @@ def shoulder():
     """The star on the left shoulder pins a violet sash that falls across the back into the corset."""
     L, pcs = "L5_Gorset", []
     rows, F = [], []
-    path = [(30.0, 1.05, 1.74, 0.030), (52.0, 0.0, 1.655, 0.060), (66.0, 0.0, 1.53, 0.062), (80.0, 0.0, 1.40, 0.060), (96.0, 0.0, 1.27, 0.058), (112.0, 0.0, 1.14, 0.030),
-            (122.0, 0.0, 1.06, 0.012)]
-    ctr = [Vector((0.640, -0.05, 1.765))] + [on_torso(t, z, 0) for t, _, z, _ in path[1:]]
-    outs = [0.0] + [q[3] for q in path[1:]]
-    wid = [0.10, 0.22, 0.30, 0.34, 0.35, 0.33, 0.30]
-    C = 7
+    path = [(-40.0, 1.49, 0.052), None, (43.0, 1.730, 0.042), (57.0, 1.620, 0.044), (72.0, 1.490, 0.044), (88.0, 1.350, 0.044), (106.0, 1.210, 0.040), (120.0, 1.090, 0.012)]
+    ctr = [Vector((0.640, 0.0, 1.800)) if q is None else on_torso(q[0], q[1], 0) for q in path]
+    wid = [0.12, 0.17, 0.24, 0.36, 0.44, 0.46, 0.42, 0.36]
+    C = 9
     for k, cc in enumerate(ctr):
         d = (ctr[min(k + 1, len(ctr) - 1)] - ctr[max(k - 1, 0)]).normalized()
-        n = Vector((cc.x * 0.4, cc.y, 0.25 if k else 2.0)).normalized()
+        n = Vector((cc.x * 0.4, cc.y, 0.25)).normalized() if k != 1 else Vector((0.35, 0.0, 1.0)).normalized()
         s = d.cross(n).normalized()
         row, f2 = [], []
         for i in range(C):
             e = 2 * i / (C - 1) - 1
-            f = math.cos(e * math.pi * 2.0 + 0.6) * (0.5 + 0.5 * ss(0, 2, k))
+            f = math.cos(e * math.pi * 2.5 + 0.6 + 0.25 * k) * (0.5 + 0.5 * ss(0, 2, k))
             q = cc + s * (wid[k] * e * 0.5)
-            if k:  # laid back on the torso's surface
-                z = min(q.z, 1.80)
-                p2 = on_torso(90 - math.copysign(half_angle(min(abs(q.x), tp(z)[0] * 0.98), z), q.x), z, outs[k] + 0.016 * f)
+            if k != 1:  # laid back on the torso's surface, tucked in the corset's top
+                z = min(q.z, 1.82)
+                t = 90 - math.copysign(half_angle(min(abs(q.x), tp(z)[0] * 0.98), z), q.x)
+                t = -t if k == 0 else t
+                p2 = on_torso(t, z, lerp(0.010, lerp(path[k][2] + 0.016 * f, 0.017, abs(e) ** 3), ss(-0.05, 0.05, z - corset_top(t)) if k else 1.0))
                 q = Vector((p2.x, p2.y, z))
             else:
                 q += Z * 0.02 * f
@@ -691,14 +718,14 @@ def shoulder():
         rows.append(row)
         F.append(f2)
     pcs.append(Piece("sash", L, "silk", "sash", "UpperTorso", rows=rows, closed=False, fold=F, inside=Vector((0, 0, 1.3)),
-                     double={"thick": 0.014, "rim_only": True, "style": "sash"}))
-    c = Vector((0.655, -0.075, 1.800))
-    o = Vector((0.55, -0.42, 1.0)).normalized()
-    v, f = G.prism(G.star_outline(8, 0.175, 0.080), 0.030, c, G.mat_look(o, Y), dome=0.045)
+                     double={"thick": 0.014, "style": "ribbon_in", "slot": "silk", "density": 0.3}))
+    c = on_torso(-40.0, 1.50, 0.095)
+    o = Vector((0.45, -1.0, 0.45)).normalized()
+    v, f = G.prism(G.star_outline(8, 0.190, 0.095), 0.026, c, G.mat_look(o), dome=0.050)
     pcs.append(Piece("clasp", L, "metal", "star_link", "UpperTorso", verts=v, faces=f, inside=c))
     pcs.append(stud(c + o * 0.045, o, 0.046, "clasp_stone", L, "UpperTorso", "stone", "gem", 7, "clasp_stone"))
-    p2 = on_torso(-50.0, 1.60, 0.055)
-    pcs += U.chain_tube(c - Y * 0.10, p2, Vector((0.0, -0.02, -0.06)), "chain_clasp", L, "UpperTorso", 0.011, 5)
+    p2 = on_torso(-60.0, 1.33, 0.050)
+    pcs += U.chain_tube(c - Y * 0.02 - Z * 0.05, p2, Vector((0.0, -0.02, -0.06)), "chain_clasp", L, "UpperTorso", 0.011, 5)
     pcs.append(flat_star("clasp_drop", L, "UpperTorso", p2 - Z * 0.05, Vector((p2.x * 0.5, p2.y, 0)), 0.060, 5, math.pi / 2, 0.028, "star_link"))
     return pcs
 
@@ -741,7 +768,7 @@ def boots_gloves(body):
     for z, r in ((0.12, 0.224), (0.22, 0.232), (0.33, 0.243), (0.43, 0.256), (0.445, 0.240)):
         cc = U.sleeve_centre(1.0, z)
         row = G.ring(cc, r, r * 1.02, 2.1, 12)
-        rows.append([Vector((q.x, q.y, q.z + (0.05 * max(0.0, (q.x - cc.x) / r) if z > 0.4 else 0.0))) for q in row])
+        rows.append([Vector((max(q.x, 0.735 if z < 0.3 else 0.770), q.y, q.z + (0.05 * max(0.0, (q.x - cc.x) / r) if z > 0.4 else 0.0))) for q in row])
 
     def gw(q):
         k = ss(0.0, 0.16, q.z)
@@ -939,7 +966,7 @@ def lay_panel_gold(seed=4):
                 for i in range(3, 57, 4):
                     x, y = px[i]
                     s = 1 if (i // 4) % 2 else -1
-                    ln = r.uniform(0.05, 0.10) * (1.25 - i / 80) * cv.ppu
+                    ln = r.uniform(0.065, 0.105) * (1.25 - i / 90) * cv.ppu
                     a = math.radians(-90 + s * r.uniform(35, 75))
                     ex, ey = x + math.cos(a) * ln, y + math.sin(a) * ln
                     d.line((x + o, y + o, ex + o, ey + o), fill=col, width=max(1, int(0.007 * cv.ppu)))
@@ -948,7 +975,7 @@ def lay_panel_gold(seed=4):
                             continue
                         N.star(d, ex, ey, r.uniform(0.028, 0.050) * cv.ppu, r.choice((4, 5, 6)), r.uniform(0, 2), GOLD if r.random() < 0.75 else VIOLET, 0.38)
                     else:
-                        w = ln * 0.26
+                        w = ln * 0.40
                         nx, ny = -math.sin(a) * w, math.cos(a) * w
                         mx, my = (x + ex * 2) / 3, (y + ey * 2) / 3
                         d.polygon([(x + o, y + o), (mx + nx + o, my + ny + o), (ex + o, ey + o), (mx - nx + o, my - ny + o)], fill=col)
@@ -979,6 +1006,24 @@ def lay_star_metal(cv):
     cv.mul(1 + 0.16 * noise(cv, 0.03, 4) + 0.10 * np.sin(cv.su * 90))
 
 
+def lay_smock():
+    """The sleeve's smocking under the band and a darned vine of gold down its outer side."""
+    def f(cv):
+        x, y = cv.su / 0.052, cv.sv / 0.052
+        d = np.minimum(np.abs((x + y) - np.round(x + y)), np.abs((x - y) - np.round(x - y)))
+        m = np.clip((cv.sv - (cv.H - 0.30)) / 0.05, 0, 1)
+        cv.mul(1 - m * (0.26 * np.exp(-(d / 0.10) ** 2) - 0.05))
+        cv.hgt = cv.hgt - m * 0.4 * np.exp(-(d / 0.12) ** 2)
+        w = np.abs(cv.su - 0.035 * np.sin(cv.sv * 14))
+        k = np.clip((0.009 - w) / 0.004, 0, 1) * (cv.sv < cv.H - 0.30)
+        ph = (cv.sv / 0.075) % 1.0
+        leaf = np.exp(-(((np.abs(cv.su) - 0.050) / 0.022) ** 2 + ((ph - 0.5) / 0.20) ** 2) * 1.6) > 0.5
+        k = np.maximum(k, leaf * 1.0 * (cv.sv < cv.H - 0.32))
+        mix(cv, k * 0.75, GOLD, False)
+        cv.hgt = np.maximum(cv.hgt, k * 0.6)
+    return f
+
+
 def styles():
     cap = U.lay_highlight_cap(0.84)
     st = {}
@@ -991,11 +1036,11 @@ def styles():
     sky = dict(cloth, fold_amount=0.42, ridge=0.9)
     st["train"] = dict(sky, density=1.42, layers=[
         lay_nap(0.11, 11), U.lay_linen_folds(0.42, 0.06), N.lay_dusk(13, 0.66, 0.80), U.lay_sewn_seams((-0.52, -0.18, 0.18, 0.52), 0.66, 1.15), U.lay_creases(12, 0.35, 41, 0.18),
-        W.lay_road_dust(0.20, 0.30, 45, MUD), N.lay_stars(23, 900, 1.0, 0.150, 0.022, 2.3, 4200, 11), N.lay_hem_braid(), wear, lay_sheen(), cap])
+        W.lay_road_dust(0.20, 0.30, 45, MUD), N.lay_stars(23, 1300, 1.0, 0.165, 0.024, 2.2, 6500, 11), N.lay_hem_braid(), wear, lay_sheen(), cap])
     for k, sd in enumerate(("Left", "Right")):
         st["skirt_" + sd] = dict(sky, density=1.12, layers=[
             lay_nap(0.11, 17 + k), U.lay_linen_folds(0.36, 0.07), N.lay_dusk(19 + 6 * k, 0.60, 0.75), U.lay_sewn_seams((-0.35 + 0.7 * k,), 0.66, 1.15), U.lay_creases(7, 0.4, 43 + k, 0.17),
-            W.lay_road_dust(0.20, 0.30, 49 + k, MUD), N.lay_stars(31 + 8 * k, 330, 1.0, 0.125, 0.022, 2.3, 1300, 4), N.lay_hem_braid(), lay_edge_cord(-1 if k == 0 else 1), wear,
+            W.lay_road_dust(0.20, 0.30, 49 + k, MUD), N.lay_stars(31 + 8 * k, 450, 1.0, 0.135, 0.024, 2.2, 2200, 4), N.lay_hem_braid(), lay_edge_cord(-1 if k == 0 else 1), wear,
             lay_sheen(), cap])
     sil = dict(col=VIOLET_D, weave=0.0, mottle=0.10, relief=0.35, fold_amount=0.40, ridge=0.7, edge_light=0.05)
     st["lining"] = dict(sil, layers=[N.lay_damask(5, 0.30, 0.14), W.lay_road_dust(0.3, 0.30, 51, MUD), cap])
@@ -1007,10 +1052,10 @@ def styles():
         lay_cords([[(-1, 0.30), (1, 0.30)], [(-1, 0.74), (1, 0.74)]], 0.011), cap])
     st["collar"] = dict(cloth, density=1.05, layers=[lay_nap(0.12, 25), N.lay_stars(65, 40, 1.0, 0.040, 0.016, 0.3, 50, 0, size_top=1.0), lay_cords([[(-1, 0.93), (1, 0.93)]], 0.012), cap])
     lawn = dict(col=LAWN, weave=0.03, weave_period=0.022, slub=0.05, mottle=0.06, relief=0.5, edge_light=0.05)
-    st["lace"] = dict(lawn, fold_amount=0.50, ridge=0.25, density=1.2, layers=[lay_lace(0.050, 0.055, 0.02), cap])
-    st["lace_in"] = dict(lawn, col="#978E82", density=0.35)
+    st["lace"] = dict(lawn, col="#CCC1AA", fold_amount=0.26, ridge=0.25, density=1.2, layers=[lay_lace(0.050, 0.055, 0.02), cap])
+    st["lace_in"] = dict(lawn, col="#C2B69F", density=0.5, fold_amount=0.15)
     st["sleeve"] = dict(lawn, fold_amount=0.40, ridge=0.4, density=0.85, layers=[
-        U.lay_linen_folds(0.11, 0.10), U.lay_creases(10, 0.5, 49, 0.17), U.lay_sewn_seams((0.0,), 0.7, 1.1), N.lay_stars(67, 34, 1.0, 0.036, 0.014, 0.5, 30, 0, size_top=1.0), cap])
+        U.lay_linen_folds(0.11, 0.10), U.lay_creases(10, 0.5, 49, 0.17), lay_smock(), cap])
     crm = dict(col=CREAM, weave=0.03, weave_period=0.022, slub=0.05, mottle=0.08, relief=0.5, edge_light=0.06)
     st["front"] = dict(crm, density=1.25, layers=[
         U.lay_linen_folds(0.10, 0.06), lay_quilt(), Q.lay_edge(GOLD, 0.020, 0.95, bottom=False), Q.lay_grime("#7A6A50", 0.2, 0.3, 27), cap])
@@ -1106,15 +1151,15 @@ def outfit(body):
         fit(al["sleeve_" + sd], ("UpperTorso", sd + "UpperArm", sd + "LowerArm"), Vector((sx, 0, 0)), 0.2, 0.008)
         fit(al["trousers_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg"),
             lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.12, 0.01)
-        fit(al["skirt_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg", sd + "Foot"), rad, 0.30, 0.0)
+        fit(al["skirt_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg", sd + "Foot"), rad, 0.30, 0.0, ALL_POSES + ("sit", "up"))
     fit(al["bodice"], ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), 0.16, 0.01)
     fit(al["bodice"], ("UpperTorso",), rad, 0.10, 0.004, ("rest",))
     fit(al["trousers_seat"], ("LowerTorso",) + LEGS, rad, 0.12, 0.008)
-    fit(al["panel"], ("LowerTorso",) + LEGS, rad, 0.24, 0.0)
+    fit(al["panel"], ("LowerTorso",) + LEGS, rad, 0.05, 0.0)
     tr = train()
     fit(tr, ("LowerTorso",) + LEGS + ("LeftFoot", "RightFoot"), lambda q: Vector((q.x * 0.3, 1, 0)).normalized(), 0.30, 0.0)
     cor, _ = corset()
-    pcs = base + bod + sk + [tr] + train_stars(tr) + cor + bow(tr) + belt() + fan() + chatelaine() + shoulder() + boots_gloves(body)
+    pcs = base + bod + sk + [tr] + train_stars(tr) + cor + bow(tr) + belt(tr) + fan() + chatelaine() + shoulder() + boots_gloves(body)
     for p in pcs:
         p.measure()
         if p.double and callable(p.weights):
@@ -1150,7 +1195,7 @@ SHOTS = {
     "pcam": ("walk", 165, 0.65, 6.2, 0.70), "zneck": ("rest", 0, 1.9, 2.8, 0.05), "zneckb": ("rest", 180, 1.9, 2.8, 0.3),
     "zchest": ("rest", 25, 1.3, 2.6, 0.12), "zbelt": ("rest", 35, 0.0, 2.4, 0.2), "zbelt2": ("rest", -45, 0.0, 2.4, 0.2),
     "zmant": ("rest", 130, 1.4, 2.6, 0.2), "zmantr": ("run", 90, 1.4, 2.6, 0.2), "zmantf": ("rest", 60, 1.4, 2.6, 0.15), "ztop": ("rest", 180, 1.6, 3.6, 1.6),
-    "zhem": ("rest", 180, -1.0, 2.8, 0.2), "zrr": ("run", -90, 1.0, 3.0, 0.15), "zrr2": ("run2", -90, 1.0, 3.0, 0.15), "zrb": ("run", 200, 1.0, 3.2, 0.15), "zrl": ("run", 60, 0.9, 3.2, 0.15), "zrl2": ("run2", 60, 0.9, 3.2, 0.15),
+    "zhem": ("rest", 170, -1.35, 2.2, 0.35), "zrr": ("run", -90, 1.0, 3.0, 0.15), "zrr2": ("run2", -90, 1.0, 3.0, 0.15), "zrb": ("run", 200, 1.0, 3.2, 0.15), "zrl": ("run", 60, 0.9, 3.2, 0.15), "zrl2": ("run2", 60, 0.9, 3.2, 0.15),
     "zhand": ("rest", -80, 0.1, 1.6, 0.1),
 }
 
@@ -1241,6 +1286,11 @@ def train_board(body, objs, path):
         ims.append(K.label(K.render_to(path + ".t.png"), lab + (f", najnizej {low[pose]:.2f} nad podeszwa" if not pr else "")))
         for ob in pr:
             bpy.data.objects.remove(ob, do_unlink=True)
+    K.set_pose(body, "walk")
+    ev = tr.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    low["walk"] = round(min((ev.matrix_world @ v.co).z for v in me.vertices) - cialo_b.GROUND, 3)
+    ev.to_mesh_clear()
     K.set_pose(body, "rest")
     sheet = Image.new("RGB", (440 * 4, 520 * 2))
     for i, im in enumerate(ims):
@@ -1268,6 +1318,15 @@ def quick_shots(body, path, names):
     for i, im in enumerate(ims):
         sheet.paste(im, (440 * (i % n), 600 * (i // n)))
     sheet.save(path)
+
+
+_shoot = K.shoot
+
+
+def shoot_train(cam, view, tmp, centre=None):
+    """The kit's views, stepped back so that the train stays in the picture."""
+    cam.data.ortho_scale = 7.6
+    return _shoot(cam, view, tmp, Vector((0, 0.85, 0.55)))
 
 
 def paint(pcs, density, mask=True):
@@ -1439,10 +1498,11 @@ def build(variant, templates, out, a):
     print("  CLIP", {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in sorted(clip.items(), key=lambda q: -q[1])})
     if a.no_render:
         return
+    K.shoot = shoot_train
     K.sheet_render(body, out, f"{variant}_widoki.png", TITLES[variant])
     ims = []
-    for yaw, tgt in ((28.0, Vector((0.1, -0.1, 1.45))), (155.0, Vector((0.1, 0.2, 1.40)))):
-        K.closeup_render(out, "_c.png", yaw, tgt, 7.9)
+    for yaw, tgt in ((28.0, Vector((0.05, -0.1, 0.62))), (152.0, Vector((0.1, 0.5, 0.02)))):
+        K.closeup_render(out, "_c.png", yaw, tgt, 7.0)
         ims.append(Image.open(os.path.join(out, "_c.png")).convert("RGB"))
         os.remove(os.path.join(out, "_c.png"))
     sheet = Image.new("RGB", (1800, 1000))

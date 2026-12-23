@@ -39,7 +39,7 @@ def star(d, x, y, r, n, rot, col, inner=0.40, tilt=0.0):
         d.polygon([(x, y), b, c], fill=rgb(col, lit))
 
 
-def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#737AA6"):
+def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88"):
     """The cloth's own dye: night blue at the waist, paling to dusk at the hem in uneven clouds, with a milky band."""
     def f(cv):
         c = cloud(cv, seed)
@@ -98,7 +98,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
         for _ in range(dust):
             q = spot(12)
             if q:
-                dusty.append((*q, r.uniform(0.006, 0.016), r.uniform(0, math.pi), r.choice((CREAM, CREAM, LILAC, GOLD)), r.uniform(0.6, 1.0)))
+                dusty.append((*q, r.uniform(0.003, 0.011), r.uniform(0, math.pi), r.choice((CREAM, GOLD, LILAC, GOLD)), r.uniform(0.55, 0.95)))
         trails = []
         for k in range(falls):  # falling stars: they start high, lean, and end among the others
             h0 = cv.H * r.uniform(0.60, 0.93)
@@ -125,11 +125,14 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
         cv.img = old * 0.45 + dark * 0.55  # the pressed cloth round the stitches, not a black outline
         base = cv.img.copy()
 
-        def threads(d):
+        def seeds(d):
             for su, sv, ln, a, col, k in dusty:
                 x, y = cv.px(su, sv)
                 dx, dy = math.cos(a) * ln * cv.ppu, math.sin(a) * ln * cv.ppu
-                d.line((x - dx, y - dy, x + dx, y + dy), fill=rgb(col, k), width=max(1, int(0.008 * cv.ppu)))
+                d.line((x - dx, y - dy, x + dx, y + dy), fill=rgb(col, k), width=max(1, int(0.007 * cv.ppu)))
+        cv.overlay(seeds, relief=0.16)
+
+        def threads(d):
             for pts, q, n_, col, rot in trails:
                 for i in range(len(pts) - 1):
                     t = i / len(pts)
@@ -153,7 +156,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                             r0, r1 = q * 0.55 * cv.ppu, q * (0.80 + 0.12 * ((k * 7) % 3)) * cv.ppu
                             d.line((x + math.cos(a) * r0, y + math.sin(a) * r0, x + math.cos(a) * r1, y + math.sin(a) * r1), fill=rgb(col, 0.9),
                                    width=max(1, int(0.007 * cv.ppu)))
-        cv.overlay(threads, relief=0.85)
+        cv.overlay(threads, relief=0.55)
         m = np.clip(np.abs(cv.img - base).sum(axis=2) / 0.10, 0, 1)
         lum = K.blur(old.mean(axis=2), 2.0)  # the folds go on over the thread
         cv.mul(1 + m * (np.clip(lum / max(1e-3, float(lum.mean())), 0.62, 1.22) - 1) * 0.8)
