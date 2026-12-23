@@ -4077,7 +4077,8 @@ def solid_boxes(objs, opts):
     box. Openings lower than `head` are closed; a solid whose foot is under `foot` stands on the ground; pieces under
     `zmin` high or thinner than `thin` are walked over or through. Where `level` (x, y) gives a walked height, nothing
     stands in the walker's way: the rock ends 0.3 under it and starts again over a head. `clip` (x, y) -> False leaves
-    a cell out."""
+    a cell out. `high` (z, tol): tops over z, where nobody gets to, are taken together within the wider tol."""
+    high = opts.get('high', (1e9, 0.0))
     step, tol, head = opts['step'], opts.get('tol', 1.2), opts.get('head', 5.0)
     items, walked = {}, set()
     for (i, j), spans in mesh_spans(objs, opts['names'], step).items():
@@ -4111,9 +4112,12 @@ def solid_boxes(objs, opts):
         z0, z1 = items[(i, j)][0]
         lo, hi = [z0, z0], [z1, z1]
 
+        def near(low, top):
+            return top - low < (high[1] if low >= high[0] else tol)
+
         def match(cell):
             for s in items.get(cell, ()):
-                if (max(hi[1], s[1]) - min(hi[0], s[1]) < tol
+                if (near(min(hi[0], s[1]), max(hi[1], s[1]))
                         and (s[0] == z0 or max(lo[1], s[0]) - min(lo[0], s[0]) < max(tol, 2.0)) and (s[0] == 0) == (z0 == 0)):
                     return s
             return None
@@ -4123,7 +4127,7 @@ def solid_boxes(objs, opts):
             if any(s is None for s in got):
                 return False
             tops, feet = hi + [s[1] for s in got], lo + [s[0] for s in got]
-            if max(tops) - min(tops) >= tol or max(feet) - min(feet) >= max(tol, 2.0):
+            if not near(min(tops), max(tops)) or max(feet) - min(feet) >= max(tol, 2.0):
                 return False
             for c, s in zip(cells, got):
                 items[c].remove(s)
