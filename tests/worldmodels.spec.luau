@@ -67,9 +67,14 @@ local function flatDist(points: { number }, x: number, z: number): number
 end
 
 -- World points round a placement: its collision outline (edges sampled every 2 studs) and its pads' outer circles.
-local function outline(entry: any, padsToo: boolean): { { number } }
+-- (`walls`: without the walked floors of its `deck`: a bridge the way runs over).
+local function outline(entry: any, padsToo: boolean, walls: boolean?): { { number } }
 	local out: { { number } } = {}
+	local deck = walls and entry.placement.deck
 	for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+		if deck and piece.z[2] <= deck then
+			continue
+		end
 		local pts = piece.pts
 		for i = 1, #pts do
 			local a, b = pts[i], pts[i % #pts + 1]
@@ -357,7 +362,7 @@ describe("World models: placements", function()
 			if p.role == "hall" then
 				continue -- the walked line runs through it: tests/world_halls.spec
 			end
-			local points = outline(entry, false)
+			local points = outline(entry, false, true)
 			for _, way in WorldWays do
 				local keep = way.half
 				if way.id == own then
