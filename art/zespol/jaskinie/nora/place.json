@@ -495,12 +495,12 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_wagon_01.glb",
 "p": [
--88.55,
+-88.83,
 -1.89,
--148.23
+-147.82
 ],
 "rot": -26.0,
-"s": 1.5,
+"s": 1.35,
 "lights": [
 {
 "p": [
@@ -1385,12 +1385,16 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_01.glb",
 "p": [
--97.88,
--3.79,
-114.69
+-98.76,
+-4,
+114.22
 ],
 "rot": -108.0,
-"s": 1.0,
+"s": [
+0.95,
+0.8,
+0.8
+],
 "lights": [
 {
 "p": [
@@ -1407,12 +1411,16 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_01.glb",
 "p": [
--191.49,
--4.69,
-34.51
+-189.64,
+-4.78,
+36.87
 ],
 "rot": 30.0,
-"s": 1.05,
+"s": [
+1,
+0.8,
+0.85
+],
 "lights": [
 {
 "p": [
@@ -1440,12 +1448,16 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_01.glb",
 "p": [
--175.47,
--2.89,
-144.51
+-174.69,
+-3.61,
+142.67
 ],
 "rot": 173.0,
-"s": 0.85
+"s": [
+0.8,
+0.7,
+0.55
+]
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_02.glb",
@@ -1635,9 +1647,9 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_02.glb",
 "p": [
-117.19,
-5.82,
--81.39
+120.12,
+5.88,
+-82.01
 ],
 "rot": -90.0,
 "s": 1.2,

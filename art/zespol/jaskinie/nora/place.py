@@ -84,7 +84,7 @@ ring('ferns', 1, 100, 38, s=.9); ring('litter', 1, 60, 12, s=[1.2, 1.2, 1])
 
 # 2 the Feeding Pit: the skeleton of the beast, the wagon, burrows ----------------------------------------------------
 ring('beast', 2, 262, 72, turn=4, s=[1.4, 1.25, 1.5], lights=[((-14, -13, 10), PALE, 40, 2.0), ((6, -14, 14), PALE, 40, 2.0)])
-ring('wagon', 2, 304, 67, turn=8, s=1.5, lights=[((-2, -10, 11), PALE, 32, 1.5)])
+ring('wagon', 2, 304, 66.5, turn=8, s=1.35, lights=[((-2, -10, 11), PALE, 32, 1.5)])
 ring('claws', 2, 6, 63, turn=8, s=1.2); ring('claws', 2, 197, 62, turn=-6, s=.95)
 ring('comblet', 2, 47, 64, s=1.3, lights=[((0, -4, 11), HONEY, 28, 1.4)])
 ring('rock_boulders_02', 2, 322, 60, turn=30); ring('rock_buttress_02', 2, 172, 66, s=[.9, .8, .8])
@@ -125,9 +125,9 @@ for b, d in ((100, 36), (232, 40)):
 
 # 5 the Wet Den: the spring ------------------------------------------------------------------------------------------
 put('spring', -151.2, 170, 180, [1.45, 1.2, 1.12], [((0, -20, 9), POOL, 40, 2.6), ((-9, -14, 16), POOL, 34, 1.4)], y=-6.6)
-ring('fungi_01', 5, 28, 60, turn=10, s=1.0, lights=[((-1, -6, 10), POOL, 36, 1.4)])
-ring('fungi_01', 5, 232, 66, turn=-8, s=1.05, lights=[((-1, -6, 10), POOL, 34, 1.3)])
-ring('fungi_02', 5, 79, 60, s=1.2); ring('fungi_01', 5, 113, 63, turn=16, s=.85); ring('fungi_02', 5, 192, 58, s=1.3)
+ring('fungi_01', 5, 28, 59, turn=10, s=[.95, .8, .8], lights=[((-1, -6, 10), POOL, 36, 1.4)])
+ring('fungi_01', 5, 232, 63, turn=-8, s=[1, .8, .85], lights=[((-1, -6, 10), POOL, 34, 1.3)])
+ring('fungi_02', 5, 79, 60, s=1.2); ring('fungi_01', 5, 113, 61, turn=16, s=[.8, .7, .55]); ring('fungi_02', 5, 192, 58, s=1.3)
 ring('bed', 5, 150, 58, s=1.2); ring('claws', 5, 308, 60, s=.9)
 for b, d, s in ((77, 64, 1.3), (104, 66, 1.4), (168, 60, 1), (218, 62, 1.2), (354, 58, .8)):
     ring('ferns', 5, b, d, turn=b * 3, s=s)
@@ -135,7 +135,7 @@ ring('rock_boulders_01', 5, 8, 58, s=.9); ring('rock_column_02', 5, 138, 60, s=.
 
 # pale mushrooms by the mouths of the passages
 for room, b, d, s in ((1, 341, 50, .8), (3, 315, 68, 1.2), (4, 168, 65, 1.2), (5, 260, 62, 1.1)):
-    ring('fungi_02', room, b, d, turn=b, s=s)
+    ring('fungi_02', room, b, d - (3 if room == 4 else 0), turn=b, s=s)
 
 # roots over the bare walls, backs of roots in the floors
 for room, bs in ((1, (75, 180, 222)), (2, (60, 172, 326)), (3, (88, 120, 284)), (4, (10, 66, 98, 196, 212, 256, 284)), (5, (20, 158, 192))):
