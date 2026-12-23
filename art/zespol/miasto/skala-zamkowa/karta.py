@@ -3,7 +3,8 @@ import os, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 TXT = {'v1': 'skała zamkowa v1   popękany klif: wysokie płyty, półki z mchem i trawą, źródełko, bluszcz',
-       'v2': 'skała zamkowa v2   skała podparta starym murem: łęk odciążający, skarpy, korzenie, filar w narożu'}
+       'v2': 'skała zamkowa v2   skała podparta starym murem: łęk odciążający, skarpy, korzenie, filar w narożu',
+       'v3': 'skała zamkowa v3   łęk, korzenie i czysta skała na zmianę, ciemniejszy dół i zacieki, filar do ziemi'}
 for v in sys.argv[1:] or ['v1', 'v2']:
     im = lambda s: Image.open(os.path.join(HERE, f'{v}_{s}.png')).convert('RGB')
     c = Image.new('RGB', (1280, 1080), (20, 24, 36))

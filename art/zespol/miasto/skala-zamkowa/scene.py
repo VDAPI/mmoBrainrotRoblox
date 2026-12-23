@@ -1,6 +1,6 @@
 """Card scenes for miasto.skala-zamkowa (never exported), Cycles.
 
-    python3 scene.py <v1|v2> [shots 1,2,3] [samples] [pct]     -> <v>_<shot>.png (other shots to /tmp)
+    python3 scene.py <v1|v2|v3> [shots 1,2,3] [samples] [pct]     -> <v>_<shot>.png (other shots to /tmp)
 
 1: 60 studs of the rock with the castle's 41.5 degree bend, the terrace wall (mur-oporowy) going on from its end post.
 2: from below, close. 3: the three modules apart. The stones' grain stands in for Roblox's Slate; the GLBs are flat.
@@ -25,12 +25,12 @@ def at(x, y, z=0.0, rot=0.0):
 def main(v, shots, samples, pct):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    K = {n: S.glb(os.path.join(HERE, f'{v}_{n}.glb')) for n in ('a', 'b', 'naroznik')}
+    K = {n: S.glb(os.path.join(HERE, f'{v}_{n}.glb')) for n in ('a', 'b', 'naroznik') + (('c',) if v == 'v3' else ())}
     run2 = at(0, 0, 0, BEND)
     e = 0.0
-    for n, x in (('b', -30), ('a', -18), ('b', -6)):
+    for n, x in ((('a', -30), ('b', -18), ('c', -6)) if v == 'v3' else (('b', -30), ('a', -18), ('b', -6))):
         S.put(K[n], at(x, 0))
-    for n, x in (('a', 6), ('b', 18)):
+    for n, x in ((('b', 6), ('a', 18)) if v == 'v3' else (('a', 6), ('b', 18))):
         S.put(K[n], run2 @ at(x, 0))
     S.put(K['naroznik'], at(0, 0, 0, BEND / 2))
     S.put(K['naroznik'], at(-36, 0, 0, 0))
@@ -39,7 +39,7 @@ def main(v, shots, samples, pct):
     s = 18.5 / 18
     for x in (-47.0, -69.0):
         S.put(wall, at(x, 0.002 * (x < -60), 2.0 + 0.002 * (x < -60)) @ Matrix.Diagonal((23.2 / 22, s, s, 1)))
-    for n, x in (('a', -19), ('b', 0), ('naroznik', 16)):
+    for n, x in ((('a', -26), ('b', -10), ('c', 6), ('naroznik', 21)) if v == 'v3' else (('a', -19), ('b', 0), ('naroznik', 16))):
         S.put(K[n], at(x, YS))
 
     def ground(x0, x1, y0, y1, z, m, wob=0.2, step=2.5, M=Matrix()):
@@ -66,7 +66,7 @@ def main(v, shots, samples, pct):
         house('kamienice/v3.glb', 'tnw', 6, 26, T, 30)
         house('kamienice/v3.glb', 't3f', -46, 20, T, 0)
     coat, skin = S.flat('coat', '#2A3A5C'), S.flat('skin', '#B99A80')
-    for x, y, z in ((-12.5, -7.5, G), (-13, 4.0, T), (9.5, YS - 4.5, G)):
+    for x, y, z in ((-12.5, -7.5, G), (-13, 4.0, T), (14.0 if v == 'v3' else 9.5, YS - 4.5, G)):
         for m, c, d in ((coat, (0, 0, 1.0), (1.4, 0.8, 2.0)), (coat, (0, 0, 2.95), (1.8, 1.0, 1.9)), (skin, (0, 0, 4.45), (1.0, 1.0, 1.1))):
             b = bmesh.new()
             bmesh.ops.create_cube(b, size=1.0)
@@ -101,12 +101,18 @@ def main(v, shots, samples, pct):
         '1': ((4.0, -36.0, 7.2), (-10.5, 0.0, 12.4), 20),
         '2': ((-22.0, -16.5, 6.0), (-11.5, 0.0, 10.6), 20),
         '3': ((-2.0, YS - 46.0, 13.0), (-2.0, YS, 11.2), 33),
+        'A': ((-26.0, YS - 14.0, 7.0), (-26.0, YS, 9.0), 20),  # v3's modules, close
+        'B': ((-10.0, YS - 16.0, 8.0), (-10.0, YS, 11.0), 20),
+        'C': ((6.0, YS - 16.0, 8.0), (6.0, YS, 11.0), 20),
+        'N': ((15.0, YS - 13.0, 7.0), (21.0, YS, 9.0), 20),
         'c': ((4.0, -17.0, 8.0), (0.0, -1.0, 11.0), 22),       # the corner
         'l': ((-38.0, -20.0, 7.0), (-36.0, 0.0, 11.0), 20),    # the end by the terrace wall
         'b': ((-6.0, -13.0, 8.0), (-6.0, 0.0, 9.0), 20),
         't': ((-33.0, 9.0, 23.5), (-14.0, 0.0, 18.5), 22),    # from the terrace
         'o': ((-10.0, -45.0, 48.0), (-8.0, 0.0, 10.0), 26),
     }
+    if v == 'v3':
+        SHOTS['3'] = ((-3.0, YS - 58.0, 13.0), (-3.0, YS, 10.6), 33)
     sc.render.threads_mode, sc.render.threads = 'FIXED', 2
     for s in shots.split(','):
         eye, tgt, lens = SHOTS[s]

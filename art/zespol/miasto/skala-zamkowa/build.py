@@ -1,10 +1,12 @@
 """miasto.skala-zamkowa (R22, prefix skz): modules of the castle rock that stand in for `kind = "cliff"`.
 
-    python3 build.py [v1|v2]   -> <v>_a.glb, <v>_b.glb, <v>_naroznik.glb, <v>.glb (all three side by side), budzet_<v>.txt
+    python3 build.py [v1|v2|v3]   -> <v>_a.glb, <v>_b.glb (v3 also <v>_c.glb), <v>_naroznik.glb, <v>.glb (side by side), budzet_<v>.txt
 
 v1  bare rock: tall split slabs, dipping ledges with moss and grass; `b` has a spring running down a crack.
 v2  the rock shored up with old masonry: `a` a relieving arch with the rock left bare under it, `b` a patched lower
     wall between two piers with roots coming over it; the corner is a quoined pier on a rock foot.
+v3  the pick of both: `a` the arch, `b` the roots, `c` bare rock in large planes; a fourth stone tone darkens the foot,
+    the undersides of the ledges and the streaks under the parapet.
 
 Axes: 1 unit = 1 stud, Z up, X along the run, the seen face to -Y, the earth behind (+Y, flat at YB). z 0 = the lower
 edge of the plan's piece (`bottom` 12), H = 20.5 = its `top`; the ground outside is at z 2, the terrace behind at z 18.
@@ -70,6 +72,9 @@ class Piece:
         else:
             self.tri(key, a, b, d, soft), self.tri(key, b, c, d, soft)
 
+    def leaf(self, poly, edge):
+        """Called before each block of the crag is made (poly None: after the last)."""
+
     # ---- rock
     def crag(self, tree, z0, z1, x0=-X, x1=X, place=None, moss=0.75, chip=1.0):
         """The rock face as one mass split along its joints: a tree of cuts, each running from one older cut to another
@@ -129,6 +134,7 @@ class Piece:
                     pts.pop(0)
             if len(pts) < 3:
                 continue
+            self.leaf(pts, edge)
             n = len(pts)
             nrm, ins = [], []                 # outward normals and how far each side leans in to the front
             for p, w in zip(pts, pts[1:] + pts[:1]):
@@ -168,8 +174,8 @@ class Piece:
                     ez = min(e * r.uniform(0.6, 1.7) if not edge else e, abs(rz) * 0.5)
                     inner.append((q[0] + math.copysign(ex, rx), q[1], q[2] + math.copysign(ez, rz)))
                 outer.append((q[0], max(0.1, q[1] - drop * min(1, q[1])), q[2]))
-            light = {'jasna': 'jasna', 'srednia': 'jasna', 'ciemna': 'srednia'}[key]
-            dark = {'jasna': 'srednia', 'srednia': 'ciemna', 'ciemna': 'ciemna'}[key]
+            light = {'jasna': 'jasna', 'srednia': 'jasna', 'ciemna': 'srednia', 'dolna': 'srednia'}[key]
+            dark = {'jasna': 'srednia', 'srednia': 'ciemna', 'ciemna': 'ciemna', 'dolna': 'ciemna'}[key]
             for k in range(n):
                 j = (k + 1) % n
                 if on(pts[k]) is not None and on(pts[k]) == on(pts[j]):
@@ -217,6 +223,7 @@ class Piece:
                         self.tri('srednia', ft[k], ft[j], p)
                     continue
             self.fan(key, ft)
+        self.leaf(None, False)
 
     def fan(self, key, p):
         """Polygon p, triangles cut off its sharpest corners first (no slivers)."""
@@ -527,7 +534,7 @@ def v1_n():
 
 
 # ---------------------------------------------------------------- v2: the rock shored up with old masonry
-def arch(p, xc, half, zs, w, y, n):
+def arch(p, xc, half, zs, w, y, n, closed=False):
     """Relieving arch: two quoined jambs from the ground to zs, a ring of n wedge stones of width w; front plane y."""
     r = p.r
     back = -1.0
@@ -538,7 +545,7 @@ def arch(p, xc, half, zs, w, y, n):
             o = y - (0.28 if i == 0 else 0.0) - r.uniform(0, 0.07)
             out = x_out + s * (0.45 if i % 2 else 0.0) + s * (0.15 if i == 0 else 0)
             key = C if i == 0 else r.choice((J, M, M))
-            g = 0.045
+            g = 0.03 if closed else 0.045
             f = lambda xa, xb, ya, yb: [(xa, ya, a + g), (xb, yb, a + g), (xb, yb, b - g), (xa, ya, b - g)]
             lo, hi = sorted((x_in, out))
             p.poly(key, f(lo, hi, o, o))
@@ -546,13 +553,16 @@ def arch(p, xc, half, zs, w, y, n):
             p.poly(M if s < 0 else C, f(hi, hi, o, back))
             p.poly(C if s < 0 else M, f(lo, lo, back, o))
             p.poly(key, [(lo, o, b - g), (hi, o, b - g), (hi, back, b - g), (lo, back, b - g)])
-            if i % 2:
+            if closed:                       # every stone a shut box: no way through at the joints
+                p.poly(C, [(lo, back, a + 0.03), (hi, back, a + 0.03), (hi, o, a + 0.03), (lo, o, a + 0.03)])
+            elif i % 2:
                 u, v = sorted((x_out, out))
                 p.poly(C, [(u, back, a), (v, back, a), (v, o, a), (u, o, a)])
         lo, hi = sorted((x_in + s * 0.06, x_out - s * 0.06))
         p.poly(C, [(lo, y + 0.14, FOOT), (hi, y + 0.14, FOOT), (hi, y + 0.14, zs), (lo, y + 0.14, zs)], True)
     P = lambda a, rr, yy: (xc - rr * math.cos(a), yy, zs + rr * math.sin(a) * 1.08)
     aa = [math.pi * i / n for i in range(n + 1)]
+    over = 0.0 if closed else 0.1
     for i, (a, b) in enumerate(zip(aa, aa[1:])):
         kk = i == n // 2
         ro = half + w + (0.4 if kk else r.uniform(-0.18, 0.14))
@@ -563,7 +573,7 @@ def arch(p, xc, half, zs, w, y, n):
         p.poly(key, [q0, q1, q2, q3])
         p.poly(C, [P(a, half, o), P(a, half, back), P(b, half, back), P(b, half, o)])
         p.poly(M, [P(a, ro, o), P(b, ro, o), P(b, ro, back), P(a, ro, back)])
-        p.poly(C, [P(a, half, y + 0.14), P(b, half, y + 0.14), P(b, half + w - 0.1, y + 0.14), P(a, half + w - 0.1, y + 0.14)])
+        p.poly(C, [P(a, half, y + 0.14), P(b, half, y + 0.14), P(b, half + w - over, y + 0.14), P(a, half + w - over, y + 0.14)])
 
 
 def v2_a():
@@ -612,6 +622,8 @@ def buttress(p, x, w, z1, d0, d1, courses, cap=1.7):
         if i == 0:
             p.poly(C, [(lo, yb, b - g), (hi, yb, b - g), (hi, -1.0, b - g + 0.1), (lo, -1.0, b - g + 0.1)])
     p.poly(C, [(x - w, Y(0) + 0.08, 0), (x + w, Y(0) + 0.08, 0), (x + w, Y(z1) + 0.08, z1), (x - w, Y(z1) + 0.08, z1)], True)
+    if not cap:
+        return
     lo, hi, y = x - w - 0.18, x + w + 0.18, Y(z1) - 0.2
     p.poly(C, [(lo, -YF, z1), (hi, -YF, z1), (hi, y, z1), (lo, y, z1)])
     p.poly(J, [(lo, y, z1), (hi, y, z1), (hi, y, z1 + 0.35), (lo, y, z1 + 0.35)])
@@ -726,12 +738,305 @@ def v2_n():
     return p
 
 
-MAKE = {'v1': {'a': v1_a, 'b': v1_b, 'naroznik': v1_n}, 'v2': {'a': v2_a, 'b': v2_b, 'naroznik': v2_n}}
+# ---------------------------------------------------------------- v3: arch, roots and bare rock in turn
+D = 'dolna'
+TONES = ({'ciemna': ('524E48', 'Slate', 0.97), 'srednia': ('706B64', 'Slate', 0.95), 'jasna': ('8F8980', 'Slate', 0.93),
+          'mech': ('3F6136', 'Grass', 1.0), 'korzen': ('3E2E22', 'Wood', 0.95)},
+         {'ciemna': ('46423D', 'Slate', 0.97), 'dolna': ('615D56', 'Slate', 0.96), 'srednia': ('757068', 'Slate', 0.95),
+          'jasna': ('8C867D', 'Slate', 0.93), 'mech': ('3B5B33', 'Grass', 1.0), 'korzen': ('392F28', 'Ground', 0.95)})
+DOWN = {J: M, M: D}
+WET = G + 3.6             # up to here the stone is one tone (about 16%) darker
+
+
+class Piece3(Piece):
+    """Four stone tones and one green. Every key carries the height its darker foot ends at, one per block of rock, so
+    the line steps at the joints; the faces are cut there after the hidden ones are gone. soil: the joints and the
+    roots share one brown mesh (module b, else it would have six)."""
+    soil = False
+    cut = None
+
+    def leaf(self, poly, edge):
+        self.cut = None
+        if poly:
+            lo, hi = min(q[1] for q in poly), max(q[1] for q in poly)
+            z, sl = (WET, 0.0) if edge else (WET + self.r.uniform(-0.7, 0.9), self.r.choice((-1, 1)) * self.r.uniform(0.08, 0.3))
+            if hi < WET + 1.6:
+                z, sl = 99.0, 0.0
+            elif lo > WET - 1.0:
+                z, sl = -99.0, 0.0
+            self.cut = (z, sl)
+
+    def tri(self, key, a, b, c, soft=False):
+        if key in DOWN:
+            key = (key, self.cut or (WET, None))
+        if key == 'mech':                    # what grows stays inside the module's box
+            lim = 9 if getattr(self, 'round', False) else X - 0.02
+            a, b, c = (Vector((max(-lim, min(lim, q[0])), max(q[1], -4.45), q[2])) for q in (a, b, c))
+        super().tri('korzen' if key == C and self.soil else key, a, b, c, soft)
+
+    def ready(self):
+        super().ready()
+        out = []
+        for key, t, keep in self.tris:
+            if isinstance(key, str):
+                out.append((key, t, keep))
+                continue
+            tone, (z, sl) = key
+            if sl is None:                   # masonry: by whole stones
+                out.append((DOWN[tone] if min(p.z for p in t) < z - 0.9 and max(p.z for p in t) < z + 1 else tone, t, keep))
+                continue
+            f = [p.z - z - sl * p.x for p in t]
+            if max(f) < 0.35 or min(f) > -0.35:
+                out.append((DOWN[tone] if max(f) < 0.35 else tone, t, keep))
+                continue
+            for s, k in ((1, tone), (-1, DOWN[tone])):
+                q = []
+                for p, w, u, v in zip(t, t[1:] + t[:1], f, f[1:] + f[:1]):
+                    if u * s >= 0:
+                        q.append(p)
+                    if u * v < 0:
+                        q.append(p + (w - p) * (u / (u - v)))
+                out += [(k, (q[0], q[i], q[i + 1]), keep) for i in range(1, len(q) - 1)]
+        self.tris = out
+
+    def streaks(self, n, avoid=(), tops=(16.9, 16.5, 16.1, 15.7, 15.3)):
+        """n dark runs from under the parapet down flat stretches of the rock, clear of the ivy (avoid: x ranges)."""
+        found = []
+        for i in range(-52, 53, 2):
+            x = i / 10
+            if any(a < x < b for a, b in avoid):
+                continue
+            for top in tops:
+                for ln in (6.5, 5.5, 4.5, 3.6, 2.8, 2.1):
+                    ok = True
+                    for u in (-0.32, 0.32):
+                        ys = [self.skin(x + u, top - ln * k / 8) for k in range(9)]
+                        ok = ok and ys[0] < -YF - 0.2 and all(abs(y - ys[0] - (ys[8] - ys[0]) * k / 8) < 0.07 for k, y in enumerate(ys))
+                    if ok:
+                        found.append((ln - (17 - top) * 1.2 + self.r.uniform(0, 0.8), x, top, ln))
+                        break
+        done = []
+        for _, x, top, ln in sorted(found, reverse=True):
+            if len(done) < n and all(abs(x - o) > 1.5 for o in done):
+                done.append(x)
+                row, z = [], top                  # its head goes up to the edge it runs from
+                while z < min(top + 1.2, RIM - 0.05) and abs(self.skin(x, z + 0.1) - self.skin(x, z)) < 0.12:
+                    z += 0.1
+                if z > top + 0.15:
+                    row.append([(q, self.skin(q, z) - 0.05, z) for q in (x - 0.36, x + 0.36)])
+                for t, w in ((0, 0.27), (0.4, 0.17), (1, 0.04)):
+                    z, cx = top - ln * t, x + self.r.uniform(-0.06, 0.06)
+                    row.append([(q, self.skin(q, z) - 0.05, z) for q in (cx - w, cx + w)])
+                for a, b in zip(row, row[1:]):
+                    self.quad(D, b[0], b[1], a[1], a[0])
+        if len(done) < n:
+            print('  only', len(done), 'streaks')
+
+    def crack(self, pts, w=0.13):
+        """Shallow crack: a dark sliver on the face through pts (x, z), from the slab's edge to nothing."""
+        n = len(pts) - 1
+        row = [[(x + s * w * (1 - 0.92 * i / n), self.skin(x + s * w, z) - 0.04, z) for s in (-1, 1)] for i, (x, z) in enumerate(pts)]
+        for a, b in zip(row, row[1:]):
+            a, b = (a, b) if a[0][2] > b[0][2] else (b, a)
+            self.quad(C, b[0], b[1], a[1], a[0])
+
+    def boulder(self, x, y, sx, sy, sz, key):
+        """Rounded boulder half sunk in the ground: two rings and a small sloped crown."""
+        r, n = self.r, 6
+        an = [math.tau * (i + r.uniform(-0.2, 0.2)) / n for i in range(n)]
+        rings = [[Vector((x + math.cos(a) * sx * k * r.uniform(0.9, 1.08), max(y + math.sin(a) * sy * k * r.uniform(0.9, 1.08), -YF - 2.95), z + (0 if j == 0 else r.uniform(-0.12, 0.12) * sz)))
+                  for a in an] for j, (k, z) in enumerate(((1.0, G - 0.4), (1.05, G + sz * 0.45), (0.66, G + sz)))]
+        for a, b in zip(rings, rings[1:]):
+            for i in range(n):
+                j = (i + 1) % n
+                self.quad(key if b is rings[1] else {D: M, M: J}[key], a[i], a[j], b[j], b[i])
+        self.fan({D: M, M: J}[key], rings[2])
+
+
+def v3_a():
+    p = Piece3(83)
+    p.back()
+    zs, half, w = 6.7, 3.0, 1.25
+    under = (0.35, 0.05, 0.9, C)            # one dark wall of rock
+    over = ('v', -2.3, -1.7, ('h', -3, 13.0, (1.9, 0.1, 0, M), (1.3, 0.1, 0.5, J), 0.3),
+            ('v', 2.2, 1.6, ('h', 0, 14.6, (2.0, 0, 0, D), (1.6, 0, 0.5, J), -0.1), ('h', 3, 12.6, (2.0, -0.1, 0, J), (1.1, -0.1, 0, M), -0.25)))
+    p.crag(('v', -4.6, -4.3, ends(-1, (0.1, 0.12, 0.05, 0.0)), ('v', 4.6, 4.3, ('h', 0, 10.6, under, over, 0.0), ends(1, (-0.1, -0.05, -0.1, 0.05)))), FOOT, 19.0)
+    arch(p, 0.0, half, zs, w, -3.75, 11, True)
+    p.boulder(-1.3, -2.8, 1.5, 1.0, 2.2, M)
+    p.boulder(1.45, -3.0, 1.05, 0.8, 1.35, D)
+    p.parapet()
+    p.ready()
+    p.tuft(-3.6, -3.5, 6.75, 0.8, 3)
+    grass(p, [(5.2, -2.9, 0.9, 3), (-5.2, -2.9, 0.9, 3), (3.2, -2.8, 0.9, 3), (-3.0, -3.0, 0.9, 3)])
+    foot(p, [(-3.4, 0.9), (3.9, 0.8), (0.3, 0.7)])
+    p.crack([(1.3, 9.2), (0.9, 7.4), (1.25, 5.6), (1.0, 4.4)], 0.12)
+    p.streaks(3, [(-4.6, -1.9), (3.1, 4.2)])
+    p.ivy(-3.4, [(-0.7, 4.0, -0.2), (0.3, 7.0, 0.3), (1.2, 4.6, 0.5)], 24, key='mech')
+    p.ivy(3.6, [(0, 3.4, 0.3)], 7, key='mech')
+    return p
+
+
+def liana(p, pts, w0, w1, seg):
+    """Root hugging the face: a smooth curve through pts (x, z), its edges sunk in the stone, its ridge proud; it hangs
+    straight where the stone steps back under it."""
+    q = [pts[0], *pts, pts[-1]]
+    line = []
+    n = len(pts) - 1
+    for i in range(seg + 1):
+        u = i / seg * n
+        k = min(int(u), n - 1)
+        t = u - k
+        a, b, c, d = q[k:k + 4]
+        line.append(tuple(0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t ** 3) for m in (0, 1)))
+    W = [w0 + (w1 - w0) * (i / seg) ** 1.3 for i in range(seg + 1)]
+    # the face under the strand, eased so that it neither kinks nor dives into a joint
+    y = [min(p.skin(x + dx * w, z + dz) for dx in (-0.8, 0, 0.8) for dz in (-0.45, 0, 0.45)) for (x, z), w in zip(line, W)]
+    for _ in range(2):
+        y = [min(y[i], (y[max(0, i - 1)] + y[min(seg, i + 1)]) / 2) for i in range(seg + 1)]
+    y[0] += w0 * 0.9                          # out of the crack
+    row = []
+    for i, ((x, z), w) in enumerate(zip(line, W)):
+        a, b = line[max(0, i - 1)], line[min(seg, i + 1)]
+        l = math.dist(a, b)
+        nx, nz = -(b[1] - a[1]) / l, (b[0] - a[0]) / l
+        e = [min(max(p.skin(x + s * nx * w, z + s * nz * w), y[i]), y[i] + 0.7) + 0.08 for s in (-1, 1)]
+        row.append(((x - nx * w, e[0], z - nz * w), (x - 0.15 * nx * w, y[i] - w * 0.95, z), (x + nx * w, e[1], z + nz * w)))
+    for a, b in zip(row, row[1:]):
+        p.quad('korzen', b[0], b[1], a[1], a[0]), p.quad('korzen', b[1], b[2], a[2], a[1])
+
+
+def v3_b():
+    p = Piece3(131)
+    p.soil = True
+    p.back()
+    mid = ('v', -1.0, 0.1, ('h', -1, 13.6, ('v', -2.6, -2.9, (1.4, 0, 0, D), (1.55, 0.1, 0, J)), (1.2, 0.1, 0.5, M), 0.3),
+           ('h', 1, 11.4, (1.2, 0, 0, D), ('v', 2.9, 2.2, (1.9, 0.1, 0.5, J), (1.2, -0.1, 0, M)), 0.35))
+    p.crag(('v', -4.6, -4.4, ends(-1, (0.05, 0.1, 0.0, 0.05)), ('v', 4.5, 4.7, ('h', 0, 6.6, (0.5, 0, 0, C), mid, 0.1), ends(1, (-0.05, -0.1, -0.15, 0.0)))), FOOT, 19.0)
+    y = -3.0
+    zz = [FOOT, 1.9, 3.6, 5.2, 6.7, 8.0]
+    for i, (a, b) in enumerate(zip(zz, zz[1:])):
+        x0, x1, n = ((-2.6, 2.6, 3), (-2.6, 2.6, 4), (-2.6, 2.6, 3), (-2.6, 2.6, 4), (-2.6, 0.6, 2))[i]
+        p.course(x0, x1, a, b, y - (0.16 if i == 0 else 0), n, (D, D, M) if i == 0 else (J, M, M))
+        t = y - 0.12
+        if i > 2:
+            p.poly(('mech', J)[i == 3], [(x0, t, b - 0.05), (x1, t, b - 0.05), (x1, -1.4, b + 0.12), (x0, -1.4, b + 0.12)])
+        if i == 4:
+            p.poly(D, [(x1, t, a), (x1, -1.4, a), (x1, -1.4, b), (x1, t, b)])
+        p.poly(C, [(x0, y - (0.16 if i == 0 else 0), a), (x1, y - (0.16 if i == 0 else 0), a), (x1, y, b), (x0, y, b)], True)
+    # the left buttress has lost its cap and half of its top course
+    buttress(p, -3.35, 1.0, 9.0, 2.75, 1.85, 5, 0)
+    yt, x0, x1, xm = -YF - 1.88, -4.35, -2.35, -3.25
+    top = [(x0, yt, 10.3), (-3.75, yt, 10.42), (xm, yt, 9.95), (xm, -1.2, 10.35), (x0, -1.2, 10.7)]
+    p.poly(M, [(x0, yt, 9.0), (xm, yt, 9.0), top[2], top[1], top[0]])
+    p.poly(C, [(xm, yt, 9.0), (xm, -1.2, 9.0), top[3], top[2]])
+    p.poly(M, [(x0, -1.2, 9.0), (x0, yt, 9.0), top[0], top[4]])
+    p.poly(J, top[-1:] + top[:-1])
+    p.poly('mech', [(xm, yt, 9.0), (x1, yt, 8.95), (x1, -1.2, 9.2), (xm, -1.2, 9.2)])
+    buttress(p, 3.3, 1.1, 8.0, 2.75, 1.75, 5)
+    p.parapet(5, 4)
+    p.ready()
+    # the main root down the open joint of the rock (x = -1 + 1.1 z / 18), its fork, and one from the next joint
+    liana(p, [(0.05, 17.3), (-0.3, 15.2), (-0.1, 12.8), (-0.75, 10.4), (-0.3, 7.8), (0.35, 6.2), (0.1, 4.3)], 0.44, 0.1, 11)
+    liana(p, [(-0.2, 13.2), (-1.0, 11.4), (-1.25, 9.6), (-1.95, 7.6), (-1.8, 6.0)], 0.28, 0.08, 7)
+    liana(p, [(2.4, 16.7), (2.55, 14.8), (2.1, 12.6), (2.2, 10.6), (1.65, 8.2)], 0.34, 0.08, 7)
+    p.beard(-2.4, -1.2, 7.9, 0.8, 2)
+    grass(p, [(-2.1, -2.7, 0.9, 3), (1.6, -2.7, 1.1, 5), (-2.7, -2.6, 0.8, 3), (3.6, -2.6, 0.8, 3), (5.2, -2.9, 0.9, 3), (-5.2, -2.9, 0.9, 3)], 15)
+    foot(p, [(-2.0, 1.0), (1.4, 0.9)])
+    p.streaks(3, [(-5.6, -3.9), (-0.6, 0.6), (1.9, 2.9), (3.4, 5.6)])
+    p.ivy(4.4, [(-0.5, 5.4, -0.2), (0.4, 3.2, 0.1)], 18, key='mech')
+    p.ivy(-4.6, [(0, 3.0, 0.2)], 8, key='mech')
+    return p
+
+
+def v3_c():
+    p = Piece3(11)
+    p.back()
+    left = ('h', -1.5, 12.3, (2.45, 0.08, 0.3, J), (1.45, 0.05, 0, M), 0.22)
+    right = ('h', 2.5, 5.6, (2.75, -0.1, 0, M), (1.75, 0.02, 0.35, J), -0.28)
+    p.crag(('v', -4.75, -4.35, ends(-1, (0.1, 0.12, 0.05, 0.0)), ('v', 4.75, 4.5, ('v', 1.15, 0.2, left, right), ends(1, (-0.1, -0.05, -0.1, 0.05)))), FOOT, 19.0, chip=0.3)
+    p.boulder(1.0, -3.6, 1.0, 0.75, 1.5, M)
+    p.parapet()
+    p.ready()
+    p.crack([(-2.9, 11.45), (-2.5, 10.2), (-2.75, 9.0), (-2.2, 7.0), (-2.35, 5.8)], 0.15)
+    p.crack([(3.3, 5.75), (3.0, 7.4), (3.3, 8.6), (3.0, 10.4)][::1], 0.13)
+    p.beard(2.0, 4.2, 5.6, 0.8, 2)
+    grass(p, [(-3.0, -3.0, 1.2, 5), (-0.7, -3.0, 0.9, 4), (3.2, -3.1, 1.1, 4), (1.9, -3.1, 0.9, 4), (-5.2, -2.9, 0.8, 3), (5.2, -2.6, 0.8, 3)])
+    foot(p, [(-3.4, 1.0), (-0.9, 0.8), (3.5, 1.1), (5.0, 0.8)])
+    p.streaks(3, [(1.4, 4.4), (-5.6, -3.2)])
+    p.ivy(2.7, [(-0.7, 3.4, -0.3), (0.3, 6.6, 0.5), (1.2, 4.4, 0.2)], 32, key='mech')
+    p.ivy(-4.4, [(-0.2, 2.6, 0.1), (0.7, 3.9, 0.3)], 13, key='mech')
+    return p
+
+
+def v3_n():
+    p = Piece3(211)
+    p.round = True
+    r = p.r
+    # a battered pier with bonded quoins, down into the ground on a splayed plinth
+    zz = [3.7, 5.4, 7.3, 9.0, 10.9, 12.6, 14.4, 16.2]
+    top = zz[-1]
+    f = lambda z: (top - max(z, 2.0)) / (top - 2.0)
+    HW = lambda z: 2.0 + 0.55 * f(z)
+    FY = lambda z: -3.15 - 0.7 * f(z)
+    g, o = 0.045, 0.1
+
+    def skirt(a, b, e, key, c=0.0, splits=(-1, 1)):
+        """One course round the front and both sides, e proud at its foot and c at its head."""
+        A, B, ya, yb = HW(a) + e, HW(b) + c, FY(a) - e, FY(b) - c
+        for k, (u, v) in enumerate(zip(splits, splits[1:])):
+            j0, j1 = g if u > -1 else 0, g if v < 1 else 0
+            p.poly(key(k), [(u * A + j0, ya, a), (v * A - j1, ya, a), (v * B - j1, yb, b), (u * B + j0, yb, b)])
+        for s in (-1, 1):
+            q = [(s * A, ya, a), (s * A, YB, a), (s * B, YB, b), (s * B, yb, b)]
+            p.poly(key(2 if s > 0 else 0), q if s > 0 else q[::-1])
+    skirt(FOOT, 3.3, 0.33, lambda k: (D, M, D)[k], 0.33, (-1, -0.3, 0.42, 1))
+    skirt(3.3, 3.74, 0.33, lambda k: J, 0.08)
+    for i, (a, b) in enumerate(zip(zz, zz[1:])):
+        A, B, ya, yb = HW(a) + o, HW(b) + o, FY(a) - o, FY(b) - o
+        long = 0.42 if i % 2 else 0.12
+        cuts = [-1, -long, long + 0.1, 1]
+        for u, v, key in zip(cuts, cuts[1:], (r.choice((J, M)), r.choice((M, D, M)), r.choice((M, J)))):
+            j0, j1 = g if u > -1 else 0, g if v < 1 else 0
+            p.poly(key, [(u * A + j0, ya, a + g), (v * A - j1, ya, a + g), (v * B - j1, yb, b - g), (u * B + j0, yb, b - g)])
+        m = -0.4 if i % 2 else -1.5
+        for s in (-1, 1):
+            for y0a, y0b, y1, key in ((ya, yb, m - g, r.choice((J, M)) if s < 0 else M), (m + g, m + g, YB, D if s > 0 else M)):
+                q = [(s * A, y0a, a + g), (s * A, y1, a + g), (s * B, y1, b - g), (s * B, y0b, b - g)]
+                p.poly(key, q if s > 0 else q[::-1])
+    ring = lambda z: [(x * (HW(z) + 0.07), y, z) for x, y in ((-1, YB), (-1, FY(z) - 0.07), (1, FY(z) - 0.07), (1, YB))]
+    ra, rb, rf = ring(3.3), ring(top), [(x, y, FOOT) for x, y, _ in ring(3.3)]
+    for i in range(3):
+        p.poly(C, [ra[i], ra[i + 1], rb[i + 1], rb[i]], True)
+    hw, fy = HW(2.0) + 0.27, FY(2.0) - 0.27
+    p.poly(C, [(-hw, fy, FOOT), (hw, fy, FOOT), (hw, FY(3.3) - 0.27, 3.3), (-hw, FY(3.3) - 0.27, 3.3)], True)
+    zc = RIM - 0.1
+    lo = [(-2.3, YB, top), (-2.3, -3.5, top), (2.3, -3.5, top), (2.3, YB, top)]
+    li = [(x, y, top + 0.35) for x, y, _ in lo]
+    up = [(-1.8, YB, zc), (-1.8, -1.8, zc), (1.8, -1.8, zc), (1.8, YB, zc)]
+    for i in range(3):
+        k = (M, J, M)[i]
+        p.poly(k, [lo[i], lo[i + 1], li[i + 1], li[i]]), p.poly(k, [li[i], li[i + 1], up[i + 1], up[i]])
+    p.poly(C, [lo[0], lo[3], lo[2], lo[1]], True)
+    p.poly(C, [(2.6, YB, FOOT), (-2.6, YB, FOOT), (-1.9, YB, 18.0), (1.9, YB, 18.0)], True)
+    p.boulder(-2.75, -2.9, 1.0, 0.95, 1.5, M)
+    p.boulder(3.0, -1.7, 0.75, 1.0, 1.1, D)
+    post(p, RIM - 0.2)
+    p.ready()
+    foot(p, [(-1.2, 0.9), (0.4, 1.0), (1.9, 0.8)])
+    p.tuft(-1.5, -3.2, top + 0.4, 0.9, 4)
+    p.streaks(2, [(-3, -1.5), (0, 1.5)], (16.05,))
+    p.ivy(0.9, [(-0.4, 3.6, -0.3), (0.4, 7.4, 0.4)], 24, key='mech')
+    return p
+
+
+MAKE = {'v1': {'a': v1_a, 'b': v1_b, 'naroznik': v1_n}, 'v2': {'a': v2_a, 'b': v2_b, 'naroznik': v2_n},
+        'v3': {'a': v3_a, 'b': v3_b, 'c': v3_c, 'naroznik': v3_n}}
 
 
 def export(v):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     lines, every = [], []
+    kit.MATS.update(TONES[v == 'v3'])
     for name, make in MAKE[v].items():
         kit._matcache.clear()
         coll = bpy.data.collections.new(name)
@@ -758,7 +1063,7 @@ def export(v):
         print(lines[-1], {o.name.split('__')[0][4:]: len(o.data.polygons) for o in objs})
         for o in objs:
             o.name = f'{name}_{o.name}'.split('.')[0]
-            every.append((o, {'a': -11, 'b': 3, 'naroznik': 14}[name]))
+            every.append((o, {'a': -11, 'b': 3, 'c': 17, 'naroznik': 28 if v == 'v3' else 14}[name]))
     bpy.ops.object.select_all(action='DESELECT')
     for o, x in every:
         o.location.x = x

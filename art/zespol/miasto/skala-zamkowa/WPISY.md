@@ -1,4 +1,43 @@
-# miasto.skala-zamkowa v1, v2: wpisy
+# miasto.skala-zamkowa v1, v2, v3: wpisy
+
+**Do gry idzie v3** (v1 i v2 niżej to historia; osie, szew, łączenie i kolizja są te same).
+
+## v3: v2 jako baza + czysta skała z v1
+- `a` łęk: w środku jedna ciemna ściana skalna z pęknięciem i 2 głazy (bez płyt i trójkątów mchu).
+- `b` korzenie: 3 zamiast 5, gładkie, górą ok. 0,7–0,9 szerokie i wpuszczone w szczeliny; lewa przypora 12,6 → 10,4,
+  bez czapy, z wyrwaną połową górnej warstwy; prawa 8,0 (+1,7 czapa). Górne 40% to skała.
+- `c` czysta skała bez wody: płyta 5 × 10 z lewej i 4 × 12 z prawej (z żebrem szwu ok. 5,5), w nich płytkie pęknięcia.
+- `naroznik`: mur z ciosów do samej ziemi na skośnym cokole szerszym niż filar, 2 głazy przy stopie.
+- Wszystkie: dół do ok. 3,6 nad ziemią (w skale nierówno, blok po bloku) i spody półek o jeden ton (ok. 16%) ciemniejsze;
+  2–3 zacieki spod parapetu; spoiny z tłem albo pełnym ciosem, bez prześwitów na wylot (`verify.py`: a, b, c 0 promieni w niebo; narożnik 5 z 61 519, na samej krawędzi filara).
+
+| Model | tris | Limit | Siatki | Pudło (Blender x; y; z) |
+|---|---|---|---|---|
+| v3_a | 683 | 700 | 5 | −6,00..6,00; −4,10..1,55; −1,50..20,50 |
+| v3_b | 695 | 700 | 5 | −6,00..6,00; −4,45..1,55; −1,50..20,50 |
+| v3_c | 513 | 700 | 5 | −6,00..6,00; −4,35..1,55; −1,50..20,60 |
+| v3_naroznik | 344 | 700 | 5 | −3,81..3,83; −4,45..2,27; −1,50..20,58 |
+
+**Kolejność (15 modułów, łęk najwyżej co trzeci):**
+
+| Ciąg | Długość | Moduły | Rozciągnięcie | Kolejność |
+|---|---|---|---|---|
+| rw001–rw002 | 34,0 | 3 | 0,94 | `c a b` |
+| rw003–rw005 | 52,6 | 4 | 1,10 | `c a b c` |
+| rw006–rw007 | 37,6 | 3 | 1,04 | `b a c` |
+| rw008–rw010 | 64,0 | 5 | 1,07 | `b c a b c` |
+
+Razem 4 × `a`, 5 × `b`, 6 × `c`. Na załamaniu rw005/rw006 wychodzi `… a b c [narożnik] b a …`, dokładnie jak na `v3_1.png`.
+Narożnik jak niżej: na załamaniu i na wolnych końcach.
+
+**Kolory v3** (inne niż v1/v2, bo doszedł czwarty ton; `Data/KitColors.luau`): skz_ciemna #46423D, skz_dolna #615D56,
+skz_srednia #757068, skz_jasna #8C867D (Slate), skz_mech #3B5B33 (Grass; też bluszcz), skz_korzen #392F28 (Ground, tylko
+`v3_b`: korzenie i ziemia w szczelinach zamiast skz_ciemna, żeby zostało 5 siatek). skz_bluszcz i skz_woda nie są potrzebne.
+
+`python3 build.py v3`, `python3 verify.py v3`, `python3 scene.py v3 1,2,3 24`, `python3 karta.py v3`.
+
+---
+# Historia: v1, v2
 
 `python3 build.py` (GLB, `budzet_v*.txt`), `python3 verify.py` (trójkąty, końce, dziury), `python3 scene.py v1 1,2,3 24`,
 `python3 karta.py`. Kamień z `../mur/kit.py`. Zastępuje 10 odcinków `kind = "cliff"` (`rw001`–`rw010`, bottom 12, top 32,5).
