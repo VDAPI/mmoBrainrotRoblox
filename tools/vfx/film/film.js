@@ -585,7 +585,7 @@ function drawView(rec, sim, index, view, x) {
   vn = 0;
   for (const im of f.images.slice().sort((a, b) => a.cf[1] - b.cf[1])) {
     const li = lightOn(im.glow ? 0 : 1), c = lin3(im.c).map((v, k) => v * li[k] * im.bright), X = im.size[0] / 2, Y = im.size[1] / 2, Z = im.size[2] / 2;
-    quadOf({ l: layers[im.tex] ?? -1, cut: 1, a: [im.a, im.a, im.a, im.a], c: [c], uv: [[0.002, 0.002], [0.998, 0.002], [0.998, 0.998], [0.002, 0.998]], p: [[-X, Y, -Z], [X, Y, -Z], [X, Y, Z], [-X, Y, Z]].map((v) => pointToWorld(im.cf, v)) });
+    quadOf({ l: layers[im.tex] ?? -1, cut: 1, a: [im.a, im.a, im.a, im.a], c: [c], uv: im.flip ? [[0.998, 0.002], [0.002, 0.002], [0.002, 0.998], [0.998, 0.998]] : [[0.002, 0.002], [0.998, 0.002], [0.998, 0.998], [0.002, 0.998]], p: [[-X, Y, -Z], [X, Y, -Z], [X, Y, Z], [-X, Y, Z]].map((v) => pointToWorld(im.cf, v)) });
   }
   flush(cam);
   if (thin.length) {
@@ -672,6 +672,8 @@ window.open_ = (rec) => {
   const want = hit - impact > 0.45
     ? [at(impact * 0.5), at(impact) + 1, at(mix(impact, hit, 0.5)), at(hit - 0.1), at(hit), at(hit) + 2, at(hit + 0.15), at(hit + 0.3), at(hit + 0.55), late]
     : [at(impact * 0.45), at(impact * 0.88), at(impact) + 1, at(hit), at(hit) + 2, at(hit + 0.13), at(hit + 0.22), at(hit + 0.35), at(hit + 0.55), late];
+  // --extras: every extra event as it starts and a moment on
+  for (const e of rec.events) if (e.name === "extra") want.push(at(e.t) + 2, at(e.t + 0.25));
   const picks = [];
   for (let i of want) { while (picks.includes(i) && i < last) i++; picks.push(i); }
   picks.sort((a, b) => a - b);

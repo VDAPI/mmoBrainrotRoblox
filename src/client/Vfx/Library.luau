@@ -515,6 +515,8 @@ local function surfaceAt(key: string, frame: CFrame, size: number, color: Color3
 	holder.CFrame = frame
 	image.ImageColor3 = color
 	image.ImageTransparency = 1
+	image.ImageRectOffset = Vector2.zero -- (SgKit.disc `mirror` turns it over)
+	image.ImageRectSize = Vector2.zero
 	return holder, image
 end
 
@@ -2972,8 +2974,10 @@ function Library.lingering(at: Vector3, radius: number, kind: string, color: Col
 end
 
 -- S74 War Banner (ROZWOJ 10.5): the pole, the cloth and the finial from `pieces` (WeaponLooks.BANNER, frame origin at
--- the foot of the pole, +Y up) placed on `anchor`, and the circle on the ground: a faint disc and a Neon rim of
--- segments. One Heartbeat loop waves the cloth and pulses the rim (not when simple). Returns the stop function.
+-- the foot of the pole, +Y up) placed on `anchor`, and the circle on the ground: a line of light on the true radius
+-- and the ring image glowing round it (2026-12-23: no more 24 neon blocks; past the beam limit a faint disc). One Heartbeat
+-- loop waves the cloth and pulses the line (not when simple). Returns the stop function.
+local RING_LINE = 0.883 -- the ring image glows at this share of its half size
 function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color: Color3, simple: boolean?): () -> ()
 	local origin = CFrame.new(anchor.Position)
 	local parts: { BasePart } = {}
@@ -2990,18 +2994,45 @@ function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color
 			cloth, clothFrame = p, frame
 		end
 	end
-	local base = ground(anchor.Position) + Vector3.new(0, 0.1, 0)
-	local disc = Pool.part("Cylinder", color, Vector3.new(0.1, radius * 2, radius * 2), Enum.Material.Neon, 0.85)
-	disc.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.rad(90))
-	local rim: { BasePart } = {}
-	local count = if simple then 12 else 24
-	local length = 2 * math.pi * radius / count + 0.2
-	for i = 1, count do
-		local a = i / count * math.pi * 2
-		local at = base + Vector3.new(math.cos(a) * radius, 0.05, math.sin(a) * radius)
-		local segment = Pool.part("Block", color, Vector3.new(0.3, 0.15, length), Enum.Material.Neon, 0.3)
-		segment.CFrame = CFrame.lookAt(at, at + Vector3.new(-math.sin(a), 0, math.cos(a)))
-		table.insert(rim, segment)
+	local base = ground(anchor.Position) + Vector3.new(0, SURFACE_LIFT, 0)
+	local images: { { holder: BasePart, image: ImageLabel } } = {}
+	local function lay(key: string, size: number, up: number, alpha: number)
+		local holder, image = surfaceAt(key, CFrame.new(base + Vector3.new(0, up, 0)), size, color)
+		if holder and image then
+			tween(image, 0.2, { ImageTransparency = alpha })
+			table.insert(images, { holder = holder, image = image })
+		end
+	end
+	-- the line itself: two half circles of light, thin and crisp whatever the radius
+	local rim: { { holder: BasePart, beam: Beam } } = {}
+	for i = 0, 1 do
+		local holder = Pool.holder("beam", "core")
+		local beam = if holder then setupBeam(holder, color, 0.45, true, false) else nil
+		if holder and beam then
+			beam.Texture = ""
+			beam.LightEmission = 0.6
+			beam.LightInfluence = 0
+			beam.Brightness = 1.2
+			beam.Segments = 40
+			beam.CurveSize0 = radius * 4 / 3 -- (a half circle's handles, within 2 % of round)
+			beam.CurveSize1 = radius * 4 / 3
+			holder.CFrame = CFrame.new(base + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, i * math.pi, 0)
+			local a0, a1 = attachments(holder)
+			-- (a beam leaves and arrives along the attachments' X axes)
+			a0.CFrame = CFrame.fromMatrix(Vector3.new(radius, 0, 0), Vector3.zAxis, Vector3.yAxis)
+			a1.CFrame = CFrame.fromMatrix(Vector3.new(-radius, 0, 0), -Vector3.zAxis, Vector3.yAxis)
+			fadeBeam(beam, 1, 0.1, 0.2)
+			table.insert(rim, { holder = holder, beam = beam })
+		end
+	end
+	if not simple then
+		lay("ring", radius * 2 / RING_LINE, 0.02, 0.72)
+	end
+	local disc: BasePart? = nil
+	if #rim == 0 then
+		local d = Pool.part("Cylinder", color, Vector3.new(0.1, radius * 2, radius * 2), Enum.Material.Neon, 0.7)
+		d.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.rad(90))
+		disc = d
 	end
 	local connection: RBXScriptConnection? = nil
 	if not simple then
@@ -3015,9 +3046,11 @@ function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color
 				local pivot = CFrame.new(0, clothFrame.Position.Y, 0)
 				c.CFrame = origin * pivot * CFrame.Angles(0, sway, 0) * pivot:Inverse() * clothFrame
 			end
-			local glow = 0.3 + 0.2 * (0.5 + 0.5 * math.sin(t * 3))
-			for _, segment in rim do
-				segment.Transparency = glow
+			if t > 0.25 then
+				local glow = NumberSequence.new(0.1 + 0.15 * (1 - math.cos((t - 0.25) * 3)))
+				for _, half in rim do
+					half.beam.Transparency = glow
+				end
 			end
 		end)
 	end
@@ -3034,11 +3067,17 @@ function Library.banner(anchor: BasePart, pieces: { any }, radius: number, color
 			tween(p, 0.4, { Transparency = 1 })
 			Pool.later(p, 0.45)
 		end
-		tween(disc, 0.4, { Transparency = 1 })
-		Pool.later(disc, 0.45)
-		for _, segment in rim do
-			tween(segment, 0.4, { Transparency = 1 })
-			Pool.later(segment, 0.45)
+		if disc then
+			tween(disc, 0.4, { Transparency = 1 })
+			Pool.later(disc, 0.45)
+		end
+		for _, half in rim do
+			fadeBeam(half.beam, 0.2, 1, 0.4)
+			Pool.holderLater(half.holder, 0.45)
+		end
+		for _, one in images do
+			tween(one.image, 0.4, { ImageTransparency = 1 })
+			Pool.holderLater(one.holder, 0.45)
 		end
 	end
 end

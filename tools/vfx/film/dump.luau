@@ -4,7 +4,7 @@
 -- same "SkillFx" events the server sends (the event lists below follow server/Skills/Types/* and SkillService), the
 -- figure moves by Data/SkillMotions through Logic/SkillPose like Controllers/AnimationController.
 --   lune run tools/vfx/film/dump.luau OUT_DIR [--dist N] [--hits N] [--rank N] [--low] [--extras] [--weapon type]
---       [--motion file.luau] [--seed N] -- id [id...]
+--       [--motion file.luau] [--seed N] [--el element|none] [--party N] -- id [id...]
 -- Writes OUT_DIR/<id>.rec.json per skill (read by render.mjs). One Lune process films one skill at a time with a fresh
 -- pool, so nothing leaks from one skill into the next: film.sh runs one process per skill.
 
@@ -381,15 +381,12 @@ local SfxController = {
 	end,
 	Play = function(key, where)
 		local at = if M.isInstance(where) then where:GetPivot().Position else where
-		table.insert(
-			sounds,
-			{
-				t = M.now - M.START - PRE,
-				key = key,
-				playable = Sfx.playable(key) == true,
-				at = at and { at.X, at.Y, at.Z },
-			}
-		)
+		table.insert(sounds, {
+			t = M.now - M.START - PRE,
+			key = key,
+			playable = Sfx.playable(key) == true,
+			at = at and { at.X, at.Y, at.Z },
+		})
 	end,
 }
 
@@ -659,6 +656,7 @@ local function sample()
 					size = vec(part.Size),
 					tex = tex(image.Image),
 					c = col(image.ImageColor3),
+					flip = if image.ImageRectSize.X < 0 then true else nil,
 					a = round(1 - image.ImageTransparency),
 					bright = num(x.Brightness),
 					glow = true,
@@ -831,6 +829,20 @@ local function run(skillId)
 			dummy(-s * 0.8, -dist + s * 0.5)
 		end
 	end
+	if opt.extras and entry and entry.extras and entry.extras.zenith then
+		dummy(5, -dist - 2) -- the ray's jump
+	end
+	-- --party N: allies standing round the caster (p2, p3, ... after an --ally), the event's `al`
+	local party = {}
+	if type(opt.party) == "number" then
+		local spots = { { -6, -4 }, { 6, -3 }, { 0, -9 }, { -4, 4 }, { 5, 5 }, { -9, 1 } }
+		for i = 1, math.min(opt.party, #spots) do
+			local at = Vector3.new(spots[i][1], ROOT_Y, spots[i][2])
+			local uid = `p{i + (if allyTarget then 2 else 1)}`
+			party[i] = figure(`Party{i}`, "ally", at, at + Vector3.new(0, 0, -20), M.workspace, uid)
+			M.addPlayer(`Sojusznik{i}`, party[i].model, false)
+		end
+	end
 	local target = dummies[1]
 	for _, f in figures do
 		animate(f)
@@ -889,14 +901,19 @@ local function run(skillId)
 		table.insert(events, { t = filmTime(), name = name, label = label })
 	end
 
+	-- the skill's element, else the weapon's (server Skills/Context: every event of the cast says it); --el sets it
 	local element = skill.element
-	if not element and entry and entry.color == "element" then
+	if opt.el == "none" then
+		element = nil
+	elseif type(opt.el) == "string" then
+		element = opt.el
+	elseif not element and entry and entry.color == "element" then
 		element = if weapon == "staff" then "fire" else nil
 	end
 	local function fx(data)
 		data.s = data.s or skillId
 		data.c = data.c or "p1"
-		if element and data.el == nil and data.v ~= "cast" then
+		if element and data.el == nil then
 			data.el = element
 		end
 		if handlers.SkillFx then
@@ -999,6 +1016,12 @@ local function run(skillId)
 			impactLabel = true
 			mark("impact", if support then "DZIAŁANIE" else "CIOS")
 		end
+		if #party > 0 and entry and entry.allies and data.al == nil and data.v == nil then
+			data.al = {}
+			for i, f in party do
+				data.al[i] = f.model:GetAttribute("EntityId")
+			end
+		end
 		fx(data)
 	end
 	local aimed = if kind == "circleTarget"
@@ -1026,7 +1049,12 @@ local function run(skillId)
 		if skill.furyConsume then
 			fx({ v = "furyConsume", t = "p1", n = 6 })
 		end
-		impact(if delay > 0 then { t = "m1", d = delay } else { t = "m1" })
+		impact({
+			t = "m1",
+			d = if delay > 0 then delay else nil,
+			bl = if skill.values.perBlock ~= nil then (if opt.extras then 3 else 0) else nil,
+			fin = if skill.finisher and opt.extras then true else nil,
+		})
 		hurt({ target }, delay)
 		if skill.values.detonate ~= nil then
 			M.task.delay(delay, function()
@@ -1160,6 +1188,13 @@ local function run(skillId)
 			fx({ v = "channelEnd" })
 		end)
 	end
+	local function withParty()
+		local list = { caster }
+		for _, f in party do
+			table.insert(list, f)
+		end
+		return list
+	end
 	local function helped()
 		return allyTarget or caster
 	end
@@ -1181,16 +1216,21 @@ local function run(skillId)
 			applyAll("self", { caster })
 		else
 			apply(helped(), { kind = "shield", value = 100 }, d)
+			if skill.values.allies ~= nil then
+				for _, f in party do
+					apply(f, { kind = "shield", value = 100 }, d)
+				end
+			end
 		end
 	end
 	HANDLE.buff = function()
 		impact({ t = "p1", d = scaled(skill.duration) })
 		applyAll("self", { caster })
-		applyAll("allies", { caster })
+		applyAll("allies", withParty())
 	end
 	HANDLE.groupBuff = function()
 		impact({ p = caster.base.Position, r = radius })
-		applyAll("allies", { caster })
+		applyAll("allies", withParty())
 		applyAll("self", { caster })
 		if skillId == "fortuneDice" or skillId == "wheelOfFortune" then
 			fx({ v = "dieFace", t = "p1", k = "wind", d = 8 })
@@ -1210,7 +1250,7 @@ local function run(skillId)
 			d = math.max(d, scaled(effect.duration))
 		end
 		impact({ p = caster.base.Position, r = skill.hitRadius or radius, d = d })
-		applyAll("allies", { caster })
+		applyAll("allies", withParty())
 		applyAll("self", { caster })
 		hurt(dummies)
 	end
@@ -1276,6 +1316,22 @@ local function run(skillId)
 	HANDLE.rune = function()
 		local d = scaled(skill.duration)
 		impact({ p = aimed, r = radius, d = d })
+		-- the rune itself (RuneService): the clients draw its lasting circle (VfxController.watchRune)
+		local model = M.new("Model", "Rune")
+		local anchor = M.new("Part", "Anchor")
+		anchor.Anchored = true
+		anchor.Transparency = 1
+		anchor.CFrame = CFrame.new(aimed)
+		anchor.Parent = model
+		model:SetAttribute("SkillId", skillId)
+		model:SetAttribute("Kind", if skill.cage then "cage" else "weave")
+		model:SetAttribute("Radius", radius)
+		model:SetAttribute("Element", element)
+		model:SetAttribute("EndsAt", M.workspace:GetServerTimeNow() + d)
+		model.Parent = M.workspace:FindFirstChild("Vaelthorn_Runes")
+		M.task.delay(d, function()
+			model:Destroy()
+		end)
 	end
 	HANDLE.companion = function()
 		impact({ t = "p1", d = 4 })
@@ -1296,6 +1352,8 @@ local function run(skillId)
 	end
 	local folder = M.new("Folder", "Vaelthorn_Banners")
 	folder.Parent = M.workspace
+	local runes = M.new("Folder", "Vaelthorn_Runes")
+	runes.Parent = M.workspace
 
 	local function cast()
 		mark("cast", "START")
@@ -1343,6 +1401,7 @@ local function run(skillId)
 				fx({
 					v = v,
 					t = if target then "m1" else "p1",
+					j = if v == "zenith" then { `m{#dummies}` } else nil,
 					p = (target or caster).base.Position,
 					r = radius,
 					n = 3,

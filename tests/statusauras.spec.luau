@@ -80,6 +80,17 @@ T.describe("StatusAuraPick", function()
 		T.expect(plain[1].style).toBe("empower")
 	end)
 
+	T.it("a skill that shows an effect by itself takes no aura for it", function()
+		T.expect(#StatusAuraPick.pick({ "shield" }, { shield = "wovenShields" }, 2)).toBe(0)
+		T.expect(#StatusAuraPick.pick({ "shield" }, {}, 2)).toBe(1)
+		for skill, kinds in StatusAuras.own do
+			T.expect({ skill, SkillData.get(skill) ~= nil }).toEqual({ skill, true })
+			for kind in kinds do
+				T.expect({ skill, kind, StatusAuras.kinds[kind] ~= nil }).toEqual({ skill, kind, true })
+			end
+		end
+	end)
+
 	T.it("camouflage only on the local character; unknown kinds are skipped", function()
 		T.expect(#StatusAuraPick.pick({ "camouflage", "fury" }, {}, 2, false)).toBe(0)
 		T.expect(#StatusAuraPick.pick({ "camouflage" }, {}, 2, true)).toBe(1)
