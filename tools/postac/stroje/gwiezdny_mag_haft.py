@@ -264,6 +264,19 @@ def lay_felt(name, col_d, col_l, seed=1, amount=1.0):
     return f
 
 
+def lay_nap(seed=1, amount=0.13):
+    """Coarse homespun: thick and thin threads both ways, pills of matted wool; rough also in the normal map."""
+    def f(cv):
+        r = np.random.default_rng(seed)
+        n, m = max(8, int(cv.H / 0.019)), max(8, int(cv.W / 0.019))
+        a = np.interp(cv.sv, np.linspace(0, cv.H, n), r.uniform(-1, 1, n))
+        b = np.interp(cv.su, np.linspace(-cv.W / 2, cv.W / 2, m), r.uniform(-1, 1, m))
+        pill, mid = noise(cv, 0.022, seed + 1), noise(cv, 0.11, seed + 2)
+        cv.mul(1 + amount * (0.5 * a + 0.5 * b + 0.7 * pill + 0.6 * mid))
+        cv.hgt = cv.hgt + (0.16 * a + 0.16 * b + 0.26 * pill).astype(np.float32)
+    return f
+
+
 def crease(cv, dist, width, dark=0.42, light=0.20, off=1.6):
     """One soft crease: dist = signed distance (studs) from its line; a dark valley, a rubbed lip on the + side."""
     v = np.exp(-(dist / width) ** 2)

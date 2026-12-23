@@ -476,17 +476,19 @@ def hair_weapon_render(body, objs, out, name):
                            ((0.18, 0.18, 0.16), (0, 0, 0.3), steel)],
                           Vector((-0.55, 0, 0.84)).normalized(), Vector((0.60, 0, 0.10))),
              "kostur": ([((0.13, 0.13, 5.2), (0, 0, -2.3), wood), ((0.30, 0.30, 0.45), (0, 0, -5.0), steel)],
-                        Vector((0.42, 0, 0.91)).normalized(), Vector((-1.10, 0, -1.25)))}
+                        Vector((0.42, 0, 0.91)).normalized(), Vector((-1.10, 0, -1.25))),
+             "topor": ([((0.14, 0.14, 3.6), (0, 0, -1.5), wood), ((0.12, 0.95, 0.80), (0, 0.42, -2.9), steel)],
+                       Vector((-0.50, 0, 0.87)).normalized(), Vector((0.85, 0, -0.45)))}
     cam = K.setup_scene((420, 560), 24)
     shots, info = [], {}
     for wname, (parts, ax, at) in looks.items():
-        side = Vector((ax.z, 0, -ax.x)) * (1 if wname == "buzdygan" else -1)
+        side = Vector((ax.z, 0, -ax.x)) * (-1 if wname == "kostur" else 1)
         for pose in ("rest", "run"):
             K.set_pose(body, pose)
             dg = bpy.context.evaluated_depsgraph_get()
             top = 0.0
             for size, pos, _ in parts:
-                for a in (-0.5, -0.25, 0, 0.25, 0.5):
+                for a in [i_ / 20 - 0.5 for i_ in range(21)]:
                     for b in (-0.5, 0, 0.5):
                         q = at + ax * (-pos[2] + a * size[2]) + side * (pos[1] + b * size[1])
                         hit = bpy.context.scene.ray_cast(dg, Vector((q.x, 6, q.z)), -Y, distance=5.95)
@@ -513,6 +515,7 @@ def hair_weapon_render(body, objs, out, name):
         sheet.paste(im, (i * 420, 0))
     sheet.save(os.path.join(out, name))
     print("weapon depth behind the body (y):", info)
+    return info
 
 
 def strip_lights():
