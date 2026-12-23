@@ -1165,9 +1165,9 @@ local points: { [string]: { Point } } = {
 	-- S51
 	frostpeak_grotto = {
 		{ x = -205, z = 0, radius = 40, sound = BLIZZARD },
-		{ x = -90, z = -42, radius = 30, sound = UNDER_ICE },
-		{ x = 50, z = 80, radius = 50, sound = RAPTOR },
-		{ x = -160, z = 20, radius = 30, sound = LANTERN_SWAY },
+		{ x = -61, z = -28, radius = 30, sound = UNDER_ICE },
+		{ x = 67, z = 76, radius = 50, sound = RAPTOR },
+		{ x = -167, z = -19, radius = 30, sound = LANTERN_SWAY },
 	},
 	frostpeak_hold = {
 		{ x = -80, z = 66, radius = 50, sound = BIG_FIRE },

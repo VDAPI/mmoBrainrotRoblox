@@ -127,6 +127,7 @@ describe("Cave models: the data", function()
 		-- one a line: every cave's commit goes in alone
 		local themes = {
 			"Smugglers",
+			"Grotto",
 			"Warren",
 			"Moss",
 			"Den",
