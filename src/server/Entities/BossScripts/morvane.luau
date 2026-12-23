@@ -5,6 +5,13 @@
 -- the ring of death with a safe centre, faster orbs and the spiral, and a requiem broken there makes her falter
 -- (6 s, +25 % damage; a fighter on her story quest may speak her name, DungeonService). The script adds the visual of
 -- the shield (a ghostly glow while the wardens live) and the wardens' chains to their sarcophagi.
+-- bossy.pomysly B5: from phase 2 the soul reap comes out of a sarcophagus of the two wardens: its lid glows, then a
+-- long cone runs from it at the target (Data/BossTuning.sarcophagi).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ArenaSign = require(script.Parent.Parent.ArenaSign)
+local BossTuning = require(ReplicatedStorage.Shared.Data.BossTuning)
 
 local Morvane = {}
 
@@ -89,6 +96,54 @@ function Morvane.onSummon(boss: any, summon: any, helpers: { any })
 			post:Destroy()
 		end)
 	end
+end
+
+-- B5: the soul reap out of the sarcophagus nearest to a random fighter.
+function Morvane.onCast(boss: any, attack: any, ability: any): boolean
+	local rule = BossTuning.sarcophagi
+	if attack.id ~= "soulReap" or boss.phase < rule.from then
+		return false
+	end
+	local services = boss.services
+	local fighters = services.fighters()
+	local target = fighters[boss.random:NextInteger(1, math.max(1, #fighters))]
+	local aim = target and services.position(target)
+	if not aim then
+		return true
+	end
+	local centre = (boss.centre :: CFrame).Position
+	local from, best = centre, math.huge
+	for _, anchor in boss.def.summons[1].anchors do
+		local at = centre + Vector3.new(anchor[1], 0, anchor[2])
+		local d = Vector3.new(at.X - aim.X, 0, at.Z - aim.Z).Magnitude
+		if d < best then
+			from, best = at, d
+		end
+	end
+	if not boss.graveTold then
+		boss.graveTold = true
+		services.announce("boss.morvane.grave", nil)
+	end
+	local glow = ArenaSign.column("MorvaneGrave", 3, 18, from, CHAIN, 0.45)
+	task.delay(rule.glow + attack.windup, function()
+		glow:Destroy()
+	end)
+	ability.radius = rule.radius
+	ability.angle = rule.angle
+	task.delay(rule.glow, function()
+		if not boss.monster:IsAlive() then
+			return
+		end
+		aim = services.position(target) or aim
+		local area = CFrame.lookAt(from, Vector3.new(aim.X, from.Y, aim.Z))
+		services.telegraph(boss.monster, ability, area, { mechanic = "avoid" })
+		task.delay(attack.windup, function()
+			if boss.monster:IsAlive() then
+				services.resolve(boss.monster, ability, area, nil)
+			end
+		end)
+	end)
+	return true
 end
 
 function Morvane.onDestroy(boss: any)

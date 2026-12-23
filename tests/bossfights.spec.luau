@@ -72,6 +72,20 @@ T.describe("Azgor: lava by health and the Chains (audit lochy 2026-12-15)", func
 		T.expect(AzgorFight.touch(late, 1, 15, w)).toBeNil()
 	end)
 
+	T.it("one fighter can run the three runes within the window, also at the start of phase 3", function()
+		local c = consts("azgor")
+		local chains = BossTuning.chains
+		T.expect(AzgorFight.runeRing(c.SAFE_START, chains.ringMax)).toBe(30)
+		T.expect(AzgorFight.runeRing(c.SAFE_END, chains.ringMax)).toBe(15)
+		-- the way from the first rune to the third: two chords less the runes' own radius
+		for _, ring in { chains.ring, chains.ringMax } do
+			local spots = AzgorFight.runeSpots(ring, 0)
+			local leg = math.sqrt((spots[1].x - spots[2].x) ^ 2 + (spots[1].z - spots[2].z) ^ 2)
+			local way = 2 * (leg - 2 * c.RUNE_SIZE) + c.RUNE_SIZE
+			T.expect({ ring, way <= 16 * chains.window }).toEqual({ ring, true })
+		end
+	end)
+
 	T.it("4 helpers at the boss's level; the texts name the Furnace and the Volcanic Blow", function()
 		for _, summon in Bosses.byId.azgor.summons do
 			T.expect({ summon.count, summon.level }).toEqual({ 4, 70 })
@@ -105,6 +119,27 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 		T.expect(pl["boss.vaelgrath.phase3"]).toBe("Burza mrozu! Stań przy ogniu")
 	end)
 
+	T.it("two neighbouring fires burn; the older one flickers and the turn moves on (B2)", function()
+		local c = consts("vaelgrath")
+		local rule = BossTuning.braziers
+		for turn = 0, 7 do
+			for slot = 0, 3 do
+				local at = turn * rule.every + 0.5
+				local lit, fading = VaelgrathFight.brazier(slot, 4, at, rule)
+				T.expect(lit).toBe((slot - turn) % 4 < rule.lit)
+				T.expect(fading).toBe(false)
+				local _, dying = VaelgrathFight.brazier(slot, 4, at + rule.every - 1, rule)
+				T.expect(dying).toBe(slot == turn % 4)
+				-- a fire about to die always has a neighbour that burns on through the next turn
+				if dying then
+					T.expect((VaelgrathFight.brazier((slot + 1) % 4, 4, (turn + 1) * rule.every, rule))).toBe(true)
+				end
+			end
+		end
+		-- the run between two neighbours (64 studs, warm edge to warm edge) ends before the freezing third mark
+		T.expect((64 - 2 * c.WARM_RADIUS) / 16 < (c.CHILL_PIPS - 1) * c.STORM_TICK).toBe(true)
+	end)
+
 	T.it("the flight: two passes and a landing within FLIGHT_SECONDS", function()
 		local c = consts("vaelgrath")
 		local plan = VaelgrathFight.flightPlan(c.FLIGHT_PASSES, c.PASS_GAP, c.LAND_WARN)
@@ -112,6 +147,16 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 		T.expect(plan.passes[1] > plan.rise).toBe(true)
 		T.expect(plan.land > plan.passes[2] + c.PASS_WARN).toBe(true)
 		T.expect(plan.total <= c.FLIGHT_SECONDS).toBe(true)
+		-- B3: the hail falls after each run (warning and flight over) and has landed before the next warning
+		local hailWindup = 0
+		for _, attack in Bosses.byId.vaelgrath.attacks do
+			hailWindup = if attack.id == "blizzard" then attack.windup else hailWindup
+		end
+		T.expect(#plan.hails).toBe(2)
+		for i, at in plan.hails do
+			T.expect(at > plan.passes[i] + c.PASS_WARN + 1.15).toBe(true)
+			T.expect(at + hailWindup < (plan.passes[i + 1] or plan.land)).toBe(true)
+		end
 		T.expect(c.FLIGHT_SECONDS - plan.total < 1).toBe(true)
 		-- a pass crosses the arena through its aim
 		local from, to = VaelgrathFight.passLine(40, 0, nil)
@@ -151,6 +196,26 @@ T.describe("Vaelgrath: storm, flight, finisher (audit lochy 2026-12-15)", functi
 		T.expect(VaelgrathFight.finisherDue(0, 0.1, false)).toBe(false)
 		for _, key in { "boss.vaelgrath.thorn", "boss.vaelgrath.thornObject", "boss.vaelgrath.falls" } do
 			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+		end
+	end)
+end)
+
+T.describe("Morvane's sarcophagi (bossy.pomysly B5)", function()
+	T.it("the reap from the sarcophagus nearest to the target reaches every spot and can be left in time", function()
+		local rule = BossTuning.sarcophagi
+		local morvane = Bosses.byId.morvane
+		local anchors = morvane.summons[1].anchors :: { { number } }
+		for deg = 0, 355, 5 do
+			for _, r in { 0, 40, 74 } do
+				local x, z = math.cos(math.rad(deg)) * r, math.sin(math.rad(deg)) * r
+				local best = math.huge
+				for _, a in anchors do
+					best = math.min(best, math.sqrt((a[1] - x) ^ 2 + (a[2] - z) ^ 2))
+				end
+				T.expect(best <= rule.radius).toBe(true)
+				-- half the cone's width there, at the walking pace, within the windup
+				T.expect(best * math.tan(math.rad(rule.angle / 2)) / 16 < 1.8).toBe(true)
+			end
 		end
 	end)
 end)
