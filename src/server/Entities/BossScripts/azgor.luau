@@ -39,6 +39,8 @@ local GOLD_LIT = "#FFF1B8"
 local CHAIN = "#8FD8FF" -- the Chains' blue runes of the story
 local SLAG = "#8A8580"
 
+-- `height` = the disc's centre over the floor (it is 0.3 thick). bossy.walka: every top is 0.11-0.23: over a hall's
+-- floor pattern (at most 0.1) and under the filled telegraphs (top 0.26 and up), which higher discs hid in phase 3.
 local function makeDisc(name: string, radius: number, centre: Vector3, color: string, height: number): Part
 	local disc = Instance.new("Part")
 	disc.Name = name
@@ -80,10 +82,10 @@ end
 local function startLava(boss: any)
 	local st = state(boss)
 	local centre = boss.centre.Position
-	local lava = makeDisc("AzgorLava", LAVA_OUTER, centre, LAVA, 0.15)
+	local lava = makeDisc("AzgorLava", LAVA_OUTER, centre, LAVA, -0.04)
 	lava.Transparency = 0.6
-	local rim = makeDisc("AzgorSafeRim", SAFE_START + 1.2, centre, SAFE_RIM, 0.2)
-	local safe = makeDisc("AzgorSafe", SAFE_START, centre, BASALT, 0.25)
+	local rim = makeDisc("AzgorSafeRim", SAFE_START + 1.2, centre, SAFE_RIM, -0.01)
+	local safe = makeDisc("AzgorSafe", SAFE_START, centre, BASALT, 0.02)
 	safe.Material = Enum.Material.Basalt
 	local now = os.clock()
 	st.lava = { lava = lava, rim = rim, safe = safe, burnsFrom = now + WARN, nextTick = now + WARN }
@@ -151,7 +153,7 @@ local function stepSlag(boss: any, now: number)
 			local root = summon.root :: BasePart?
 			if root then
 				local at = Vector3.new(root.Position.X, boss.centre.Position.Y, root.Position.Z)
-				local disc = makeDisc("AzgorSlag", SLAG_RADIUS, at, SLAG, 0.3)
+				local disc = makeDisc("AzgorSlag", SLAG_RADIUS, at, SLAG, 0.05)
 				disc.Material = Enum.Material.Slate
 				table.insert(st.slag, { at = at, untilAt = now + SLAG_SECONDS, disc = disc })
 			end
@@ -192,7 +194,7 @@ local function lightRunes(boss: any, now: number)
 	local centre = boss.centre.Position
 	local parts = {}
 	for i, spot in AzgorFight.runeSpots(ring, boss.random:NextNumber() * math.pi * 2) do
-		local part = makeDisc(`AzgorRune{i}`, RUNE_SIZE, centre + Vector3.new(spot.x, 0, spot.z), GOLD, 0.35)
+		local part = makeDisc(`AzgorRune{i}`, RUNE_SIZE, centre + Vector3.new(spot.x, 0, spot.z), GOLD, 0.08)
 		local light = Instance.new("PointLight")
 		light.Color = Color3.fromHex(GOLD)
 		light.Range = 12
