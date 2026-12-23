@@ -1,0 +1,283 @@
+{
+ "wersja": "v2",
+ "wariant": "tarcza gwiazd, pas i obręcz",
+ "trojkaty": {
+  "light_sfera_1": 264,
+  "light_sfera_1_zar": 188,
+  "light_sfera_2": 360,
+  "light_sfera_2_zar": 56,
+  "light_sfera_3": 208,
+  "light_sfera_3_zar": 44,
+  "light_sfera_4_glow": 32,
+  "light_sfera_4_jadro_glow": 20
+ },
+ "trojkaty_razem": 1172,
+ "limit_trojkaty": 1400,
+ "srednica": 1.354,
+ "promien_zasiegu": 0.707,
+ "pierscienie_grubosc_szerokosc": [
+  [
+   0.13,
+   0.055
+  ],
+  [
+   0.065,
+   0.15
+  ],
+  [
+   0.07,
+   0.085
+  ]
+ ],
+ "atlas": 512,
+ "glb_kB": 543,
+ "miejsce": [
+  2.4,
+  2.3,
+  -0.3
+ ],
+ "ruch": [
+  {
+   "kind": "hover",
+   "at": [
+    2.4,
+    2.3,
+    -0.3
+   ],
+   "period": 10.0,
+   "phase": 0.19,
+   "bob": 0.07,
+   "bobPeriod": 4.4,
+   "follow": 0.1,
+   "beat": {
+    "every": 5.0,
+    "hold": 1.2,
+    "glow": 1
+   },
+   "yaw": 10,
+   "sway": 180
+  },
+  {
+   "kind": "hover",
+   "at": [
+    2.4,
+    2.3,
+    -0.3
+   ],
+   "period": 10.0,
+   "phase": 0.19,
+   "bob": 0.07,
+   "bobPeriod": 4.4,
+   "follow": 0.1,
+   "beat": {
+    "every": 5.0,
+    "hold": 1.2,
+    "glow": 1
+   },
+   "yaw": 122,
+   "sway": -180
+  },
+  {
+   "kind": "hover",
+   "at": [
+    2.4,
+    2.3,
+    -0.3
+   ],
+   "period": 10.0,
+   "phase": 0.19,
+   "bob": 0.07,
+   "bobPeriod": 4.4,
+   "follow": 0.1,
+   "beat": {
+    "every": 5.0,
+    "hold": 1.2,
+    "glow": 1
+   },
+   "yaw": 60,
+   "sway": 180
+  },
+  {
+   "kind": "hover",
+   "at": [
+    2.4,
+    2.3,
+    -0.3
+   ],
+   "period": 10.0,
+   "phase": 0.19,
+   "bob": 0.07,
+   "bobPeriod": 4.4,
+   "follow": 0.1,
+   "beat": {
+    "every": 5.0,
+    "hold": 1.2,
+    "glow": 1
+   }
+  }
+ ],
+ "odstep_od_stroju": {
+  "v2_uczen_akademii": {
+   "stoi": 1.07,
+   "bieg w przód": 0.878,
+   "bokiem w lewo": 0.883,
+   "bokiem w prawo": 0.784,
+   "tyłem": 0.883
+  },
+  "v3_lowca_nocy": {
+   "stoi": 1.096,
+   "bieg w przód": 1.086,
+   "bokiem w lewo": 1.096,
+   "bokiem w prawo": 0.999,
+   "tyłem": 1.096
+  },
+  "v3_mieszczanin": {
+   "stoi": 0.425,
+   "bieg w przód": 0.243,
+   "bokiem w lewo": 0.258,
+   "bokiem w prawo": 0.161,
+   "tyłem": 0.258
+  },
+  "v3_straznik_bramy": {
+   "stoi": 1.096,
+   "bieg w przód": 1.086,
+   "bokiem w lewo": 1.096,
+   "bokiem w prawo": 0.999,
+   "tyłem": 1.096
+  },
+  "v3_straznik_lasu": {
+   "stoi": 1.096,
+   "bieg w przód": 0.975,
+   "bokiem w lewo": 1.008,
+   "bokiem w prawo": 0.937,
+   "tyłem": 1.008
+  },
+  "v3_szlachcic": {
+   "stoi": 0.83,
+   "bieg w przód": 0.711,
+   "bokiem w lewo": 0.711,
+   "bokiem w prawo": 0.621,
+   "tyłem": 0.711
+  },
+  "v3_tropiciel": {
+   "stoi": 1.096,
+   "bieg w przód": 1.086,
+   "bokiem w lewo": 1.096,
+   "bokiem w prawo": 0.999,
+   "tyłem": 1.096
+  },
+  "v3_wydmowy_biegacz": {
+   "stoi": 0.712,
+   "bieg w przód": 0.597,
+   "bokiem w lewo": 0.597,
+   "bokiem w prawo": 0.499,
+   "tyłem": 0.593
+  },
+  "v3_zelazny_lord": {
+   "stoi": 0.488,
+   "bieg w przód": 0.333,
+   "bokiem w lewo": 0.333,
+   "bokiem w prawo": 0.233,
+   "tyłem": 0.333
+  },
+  "v4_astrolog": {
+   "stoi": 1.096,
+   "bieg w przód": 1.023,
+   "bokiem w lewo": 1.023,
+   "bokiem w prawo": 0.926,
+   "tyłem": 1.022
+  },
+  "v4_kaplan_switu": {
+   "stoi": 1.096,
+   "bieg w przód": 0.738,
+   "bokiem w lewo": 0.764,
+   "bokiem w prawo": 0.68,
+   "tyłem": 0.764
+  },
+  "v4_mag_szronu": {
+   "stoi": 0.512,
+   "bieg w przód": 0.372,
+   "bokiem w lewo": 0.4,
+   "bokiem w prawo": 0.311,
+   "tyłem": 0.4
+  },
+  "v4_popielny_arcymag": {
+   "stoi": 0.767,
+   "bieg w przód": 0.633,
+   "bokiem w lewo": 0.636,
+   "bokiem w prawo": 0.536,
+   "tyłem": 0.636
+  },
+  "v4_wedrowiec": {
+   "stoi": 0.753,
+   "bieg w przód": 0.617,
+   "bokiem w lewo": 0.617,
+   "bokiem w prawo": 0.517,
+   "tyłem": 0.613
+  },
+  "v4_wyrocznia": {
+   "stoi": 0.816,
+   "bieg w przód": 0.759,
+   "bokiem w lewo": 0.759,
+   "bokiem w prawo": 0.671,
+   "tyłem": 0.755
+  },
+  "v5_rycerz_zmierzchu": {
+   "stoi": 1.096,
+   "bieg w przód": 1.086,
+   "bokiem w lewo": 1.096,
+   "bokiem w prawo": 0.999,
+   "tyłem": 1.096
+  },
+  "v5_zakon_lampy": {
+   "stoi": 0.719,
+   "bieg w przód": 0.277,
+   "bokiem w lewo": 0.301,
+   "bokiem w prawo": 0.207,
+   "tyłem": 0.301
+  },
+  "v5_zimowe_swieto": {
+   "stoi": 1.012,
+   "bieg w przód": 0.987,
+   "bokiem w lewo": 0.994,
+   "bokiem w prawo": 0.93,
+   "tyłem": 0.994
+  },
+  "v6_najemnik_polnocy": {
+   "stoi": 1.096,
+   "bieg w przód": 1.086,
+   "bokiem w lewo": 1.096,
+   "bokiem w prawo": 0.999,
+   "tyłem": 1.096
+  },
+  "v7_pielgrzym": {
+   "stoi": 1.028,
+   "bieg w przód": 0.997,
+   "bokiem w lewo": 0.998,
+   "bokiem w prawo": 0.928,
+   "tyłem": 0.998
+  }
+ },
+ "odstep_najmniejszy": {
+  "stoi": [
+   0.425,
+   "v3_mieszczanin"
+  ],
+  "bieg w przód": [
+   0.243,
+   "v3_mieszczanin"
+  ],
+  "bokiem w lewo": [
+   0.258,
+   "v3_mieszczanin"
+  ],
+  "bokiem w prawo": [
+   0.161,
+   "v3_mieszczanin"
+  ],
+  "tyłem": [
+   0.258,
+   "v3_mieszczanin"
+  ]
+ }
+}
