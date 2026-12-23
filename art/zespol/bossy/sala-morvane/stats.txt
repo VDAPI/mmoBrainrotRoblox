@@ -1,0 +1,26 @@
+v1
+posadzka                 164 x 8
+medalion                 206 x 1
+filar                    462 x 14
+luk_scienny              160 x 12
+zwornik                  844 x 1
+galeria                  983 x 12
+nisza                    152 x 12
+krol_tarcza              830 x 6
+krol_berlo               782 x 6
+sarkofag_rycerza         740 x 10
+sarkofag_straznika      2345 x 2
+podest                  1297 x 1
+luk_absydy              1018 x 1
+zebro_absydy             152 x 6
+sarkofag_krolowej_l      411 x 1
+sarkofag_krolowej_p      455 x 1
+cokol                    488 x 1
+posag                   4968 x 1
+posag_glowa             4908 x 1
+mgla                    2004 x 1
+snop                      72 x 1
+swiece                   255 x 57
+choragiew                364 x 6
+portal                   406 x 1
+SIATKI 24  UNIKALNE 24466  W SCENIE 79790  SWIECE 456
