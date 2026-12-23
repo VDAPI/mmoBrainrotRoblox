@@ -1475,7 +1475,7 @@ act({
 			"A",
 			0.62,
 			"inout",
-			over(dig, { tremble = 0.014, py = -0.4, spitch = 0.42 }, both(23, 13, -23, { 1, 0, 0.3 })),
+			over(dig, { tremble = 0.014, py = -0.33, spitch = 0.3, hpitch = -0.2 }, both(25, 20, -24, { 1, 0, 0.3 })),
 		},
 		{ "A", 0.78, "inout", over(dig, { tremble = 0.01, py = -0.48, spitch = 0.54 }) },
 		{ "A", 1, "inout", over(dig, { tremble = 0.024, py = -0.5, spitch = 0.56, hpitch = -0.4 }) },
