@@ -18514,8 +18514,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
   `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
 - Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
-## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera (czeka na oceny)
-- Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v1, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
+## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera
+- Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
   `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
 - `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
   i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.
