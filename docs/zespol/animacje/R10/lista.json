@@ -1,0 +1,44 @@
+{
+ "id": "animacje-R10",
+ "tytul": "Rozdarcie i dwa strzały",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "rend",
+   "dzial": "Wojownik",
+   "tytul": "Rozdarcie",
+   "opis": "A: ostrze wchodzi w cel od dołu, a nogi wyrywają je w górę z wyskokiem. B: pchnięcie z całym ciężarem, potem stopa spycha cel z ostrza.",
+   "zmiana": "Widać wbicie i wyrwanie. Dotąd miecz w chwili trafienia celował w niebo.",
+   "gdzie": "Miecz dwuręczny. Kamera jest trochę dalej, żeby zmieściło się ostrze.",
+   "dodatki": []
+  },
+  {
+   "id": "doubleShot",
+   "dzial": "Łowca",
+   "tytul": "Podwójny Strzał",
+   "opis": "A: każdy strzał ma swój krok, pierwszy wysoko, drugi w niskim wypadzie. B: dwa uniki na boki, strzał z lewej i strzał z prawej.",
+   "zmiana": "Zza pleców da się policzyć strzały. Dotąd oba były tą samą pozą.",
+   "gdzie": "Łuk, osobne warianty dla kuszy i trzech strzał.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ],
+    [
+     "v1a_3strzaly",
+     "A, trzy strzały"
+    ],
+    [
+     "v1b_3strzaly",
+     "B, trzy strzały"
+    ]
+   ]
+  }
+ ]
+}

@@ -8,8 +8,8 @@ import sys
 sys.path.insert(0, "art/zespol/animacje/sunder")
 from ciag import solve  # noqa: E402  both arms as one movement
 
-RF = (0.72, -1.95, -1.05); LB = (-0.78, -1.93, 0.45); R0 = (0.34, -1.95, 0.0); L0 = (-0.34, -1.95, 0.0)
-LL = (-0.95, -1.95, 0.35); RL = (0.9, -1.95, -0.6)
+RF = (1.1, -1.95, -1.05); LB = (-0.78, -1.93, 0.45); R0 = (0.34, -1.95, 0.0); L0 = (-0.34, -1.95, 0.0)
+LL = (-0.95, -1.95, 0.35); RL = (1.1, -1.95, -0.6)
 KEYS = solve([
  (0.05, "the left hand takes the grip", "linear", {
    "root": (2, -4, -0.12), "chest": (6, -10), "arm": ((0.55, 0.1, -0.95), 34, -12), "left": (-0.1, 0.1, -0.75),
@@ -22,7 +22,7 @@ KEYS = solve([
    "rAnk": R0, "lAnk": LB}),
  (0.245, "the hips go first, the right foot in the air", "inOut", {
    "root": (16, -10, -0.92), "chest": (38, -38), "arm": ((0.78, -0.3, -0.85), -8, -60), "flat": 1,
-   "rAnk": (0.55, -1.7, -0.6), "lAnk": LB}),
+   "rAnk": (0.8, -1.7, -0.6), "lAnk": LB}),
  (0.285, "driven in from below", "in", {
    "root": (16, 4, -0.92), "chest": (34, -12), "arm": ((0.42, -0.25, -1.25), 2, -26), "flat": 1,
    "rAnk": RF, "lAnk": LB}),
@@ -37,18 +37,18 @@ KEYS = solve([
    "rAnk": RF, "lAnk": LB}),
  (0.455, "RIP: torn out upwards, both feet leave the ground", "linear", {
    "root": (-6, -14, 0.2), "chest": (-8, -28), "arm": ((0.6, 1.8, -0.98), 68, -40), "flat": 1,
-   "rAnk": (0.78, -1.6, -0.78), "lAnk": (-0.86, -1.5, 0.52)}),
+   "rAnk": (1.0, -1.5, -0.76), "lAnk": (-0.86, -1.5, 0.52)}),
  (0.5, "in the air, both arms fling the blade out to the right", "out", {
-   "root": (-10, -28, 0.45), "chest": (-18, -58), "arm": ((1.12, 1.95, -0.35), 46, -92), "flat": 1,
-   "rAnk": (0.92, -1.3, -0.6), "lAnk": (-1.0, -1.35, 0.5)}),
+   "root": (-10, -28, 0.45), "chest": (-18, -58), "arm": ((1.12, 1.95, -0.35), 56, -92), "flat": 1,
+   "rAnk": (1.02, -1.2, -0.58), "lAnk": (-0.95, -1.25, 0.46)}),
  (0.555, "both feet land hard, the blade still high", "in", {
-   "root": (0, -28, -0.55), "chest": (0, -60), "arm": ((1.15, 1.3, -0.4), 30, -98), "flat": 1,
+   "root": (0, -28, -0.55), "chest": (0, -60), "arm": ((1.15, 1.3, -0.4), 58, -98), "flat": 1,
    "rAnk": RL, "lAnk": LL}),
  (0.62, "held", "out", {
-   "root": (-2, -25, -0.42), "chest": (-4, -54), "arm": ((1.12, 1.4, -0.42), 36, -92), "flat": 1,
+   "root": (-2, -25, -0.42), "chest": (-4, -54), "arm": ((1.12, 1.35, -0.42), 61, -92), "flat": 1,
    "rAnk": RL, "lAnk": LL}),
  (0.68, "the blade comes down in front, the right foot steps back", "linear", {
-   "root": (0, -12, -0.26), "chest": (0, -26), "arm": ((0.75, 0.95, -0.85), 44, -46), "flat": 1,
+   "root": (0, -12, -0.26), "chest": (0, -26), "arm": ((0.75, 0.95, -0.85), 54, -46), "flat": 1,
    "rAnk": (0.6, -1.65, -0.3), "lAnk": LL}),
  (0.715, "the left foot follows", "linear", {
    "root": (0, -4, -0.18), "chest": (1, -8), "arm": ((0.45, 0.7, -1.02), 42, -16), "flat": 1,

@@ -52,10 +52,12 @@ class Crossbow(Roll, _Crossbow):
     def bow(self, pose, at, tip, home=0.0, aimw=1.0):
         """at = ("stock",): the fist and the elbow are found, not given: the stock aims true, the right hand reaches the
         back of it, the arm and the stock stay clear of the ribs, and the crossbow stays in the player's sight on the left
-        of the body; ("stock", studs): one hand carries it that far out to the left. Else a hand point (feet home)."""
+        of the body; ("stock", studs): one hand carries it that far out to the left; ("stock", studs, up): both hands,
+        that far out and the fist that far above the middle of the chest (None = free). Else a hand point (feet home)."""
         if at[0] != "stock":
             return super().bow(pose, at, tip, home, aimw)
-        sight, reach = (at[1], 0) if len(at) > 1 else (SIGHT, 40)
+        sight, reach = (at[1], 0 if len(at) == 2 else 40) if len(at) > 1 else (SIGHT, 40)
+        up, firm = (at[2], 8) if len(at) > 2 else (None, 3)
         near = self.fist
         m = kin.worlds({j: pose[j] for j in ("root", "waist")})["waist"]
         inv = tr(tuple(r[:3] for r in m))
@@ -69,14 +71,15 @@ class Crossbow(Roll, _Crossbow):
             p = two_bone(LS, [g[i] + .24 * r[i][1] + .01 * r[i][2] for i in range(3)], r, v[3] * 90)
             if p is None:
                 return 99
-            e, _, over, out = p
+            e, arm, over, out = p
             grip = [g[i] + r[i][2] * GRIP - r[i][1] * .06 for i in range(3)]
             miss = max(0, math.sqrt(kin.d2(grip, RS)) - (UP + FORE - .02))
             ribs = sum(max(0, .13 - gap([e[i] + (g[i] - e[i]) * t for i in range(3)])) for t in (0, .3, .6, .9))
             ribs += max(0, .05 - gap([g[i] + r[i][2] * .45 for i in range(3)])) + max(0, .13 - gap(grip))
             hidden = max(0, .87 * (v[0] - mid[0]) + .5 * (v[2] - mid[2]) + sight)
             low = max(0, mid[1] - .75 - v[1])
-            c = .02 * over * over + 60 * out * out + reach * miss * miss + 25 * ribs * ribs + 3 * hidden * hidden + 2 * low * low
+            c = .02 * over * over + 60 * out * out + reach * miss * miss + 25 * ribs * ribs + firm * hidden * hidden
+            c += 2 * low * low if up is None else 3 * (v[1] - mid[1] - up) ** 2 + .01 * max(0, arm[3] - 95) ** 2
             c += .05 * kin.d2(e, self.want or (-1.35, .95, -.2))
             c += .2 * kin.d2(v[:3], near) if near else 0
             return (over, out, miss, ribs, hidden) if parts else c

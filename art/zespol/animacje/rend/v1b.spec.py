@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, "art/zespol/animacje/sunder")
 from ciag import solve  # noqa: E402  both arms as one movement
 
-RF = (0.3, -1.95, -0.4); LB = (-0.5, -1.86, 0.95); R0 = (0.34, -1.95, 0.0); L0 = (-0.34, -1.95, 0.0)
+RF = (0.68, -1.95, -0.55); LB = (-1.05, -1.86, 0.72); R0 = (0.34, -1.95, 0.0); L0 = (-0.34, -1.95, 0.0)
 KEYS = solve([
  (0.05, "the left hand takes the grip", "linear", {
    "root": (0, -4, -0.06), "chest": (0, -8), "arm": ((0.6, 0.45, -0.95), 40, 0), "left": (-0.05, 0.35, -0.8),
@@ -24,15 +24,18 @@ KEYS = solve([
    "rAnk": (0.36, -1.35, -0.4), "lAnk": (-0.45, -1.93, 0.5)}),
  (0.25, "falling onto the target", "inOut", {
    "root": (4, -16, -0.2), "chest": (0, -24), "arm": ((0.4, 1.62, -1.1), -6, 8), "flat": 1,
-   "rAnk": (0.34, -1.55, -0.55), "lAnk": (-0.45, -1.9, 0.6)}),
+   "rAnk": (0.5, -1.55, -0.6), "lAnk": (-0.6, -1.9, 0.6)}),
  (0.32, "HIT: driven in from above, the whole body behind it", "in", {
    "root": (24, 4, -0.36), "chest": (30, -4), "arm": ((-0.02, 1.15, -1.75), -12, 4), "flat": 1,
    "rAnk": RF, "lAnk": LB}),
- (0.37, "it sticks, the left knee swings through", "out", {
+ (0.355, "it sticks, the left knee swings through", "out", {
    "root": (12, 0, -0.34), "chest": (20, -4), "arm": ((-0.02, 1.02, -1.6), -11, 4), "flat": 1,
-   "rAnk": RF, "lAnk": (-0.4, -1.2, -0.42)}),
- (0.42, "the foot on the target", "linear", {
+   "rAnk": RF, "lAnk": (-0.62, -1.25, -0.3)}),
+ (0.39, "the foot on the target", "out", {
    "root": (-6, -8, -0.3), "chest": (4, -14), "arm": ((0.22, 0.98, -1.1), -6, 2), "flat": 1,
+   "rAnk": RF, "lAnk": (-0.25, -0.5, -1.45)}),
+ (0.43, "the leg presses, the blade still holds", "inOut", {
+   "root": (-10, -10, -0.4), "chest": (2, -16), "arm": ((0.25, 1.0, -1.08), -5, 0), "flat": 1,
    "rAnk": RF, "lAnk": (-0.25, -0.5, -1.45)}),
  (0.48, "RIP: kicked off the blade", "in", {
    "root": (-24, -18, -0.32), "chest": (-24, -44), "arm": ((0.88, 1.2, -0.25), 12, -50), "flat": 1,

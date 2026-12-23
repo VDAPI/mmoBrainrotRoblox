@@ -1,0 +1,129 @@
+{
+ "id": "animacje-R09",
+ "tytul": "Iskra, kaptur i krąg",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.staticShock",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Porażenie",
+   "opis": "A: iskra strzela z palców wyciągniętej ręki, potem dłoń odskakuje jak oparzona. B: niski wypad szermierza i dotknięcie celu końcem broni.",
+   "zmiana": "Broń nie leży już głowicą do tyłu, a poza trafienia trzyma się chwilę zamiast od razu opadać.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/staticShock@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/staticShock@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/staticShock.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/staticShock@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/staticShock@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.camouflage",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Kamuflaż",
+   "opis": "A: naciąga kaptur na głowę i kuli się nisko. B: przypada do ziemi jak kot i skrada się krok dalej.",
+   "zmiana": "Broń nie sterczy przy twarzy, a stopy nie zapadają się w ziemię.",
+   "gdzie": "Kusza, osobny wariant dla łuku. Płaszcza na filmie nie ma.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/camouflage@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/camouflage@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/camouflage.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/camouflage@v1a_luk.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/camouflage@v1b_luk.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.circleOfLight",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Krąg Światła",
+   "opis": "A: niski obrót, noga i broń rysują okrąg przy ziemi. B: obie dłonie podnoszą z ziemi obręcz światła, a ona unosi Kapłana.",
+   "zmiana": "Ruch pokazuje krąg. Dotąd była to sztywna poza z rękami na boki.",
+   "gdzie": "Buława, ten sam ruch z kosturem.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/circleOfLight@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/circleOfLight@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/circleOfLight.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/circleOfLight@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/circleOfLight@v1b_kostur.mp4"
+    }
+   ]
+  }
+ ]
+}
