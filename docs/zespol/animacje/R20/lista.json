@@ -1,0 +1,54 @@
+{
+ "id": "animacje-R20",
+ "tytul": "Sokół, odprawa i rozkaz",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "falcon",
+   "dzial": "Łowca",
+   "tytul": "Sokół",
+   "opis": "A: unosi przedramię jak żerdź i z wykroku wyrzuca sokoła w górę. B: opada z ptakiem nisko, wypuszcza go wspięty na palce, a potem osłania oczy i śledzi lot.",
+   "zmiana": "Ptaka wypuszcza wolna ręka. Dotąd w niebo leciał łuk.",
+   "gdzie": "Łuk, osobny wariant dla kuszy. Sokoła na filmie nie ma.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ]
+   ]
+  },
+  {
+   "id": "rebuke",
+   "dzial": "Kapłan",
+   "tytul": "Upomnienie",
+   "opis": "A: pcha broń przed sobą jak belkę bramy i odpycha wrogów całym ciałem. B: jednym szerokim odmachem dłoni odprawia cały stożek wrogów.",
+   "zmiana": "Widać odepchnięcie. Dotąd broń była zadarta w górę.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  },
+  {
+   "id": "advanceOrder",
+   "dzial": "Wojownik",
+   "tytul": "Rozkaz Natarcia",
+   "opis": "A: wbija broń w ziemię i drugą ręką wskazuje wroga, a potem jeszcze raz rzuca „naprzód”. B: odwraca się do drużyny, zagarnia ją ręką, bije bronią w ziemię i rusza na wroga.",
+   "zmiana": "Jest uderzenie w ziemię z opisu, a rozkaz wskazuje wroga, nie niebo.",
+   "gdzie": "Miecz jednoręczny, osobne filmy z tarczą.",
+   "dodatki": [
+    [
+     "v1a_tarcza",
+     "A z tarczą"
+    ],
+    [
+     "v1b_tarcza",
+     "B z tarczą"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "id": "animacje-R27",
+ "tytul": "Tarcza, odskok, młot niebios i zamieć",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "shieldBash",
+   "dzial": "Wojownik",
+   "tytul": "Uderzenie Tarczą",
+   "opis": "A: długi wypad i prosty cios płazem tarczy w twarz, z drugim dociskiem. B: podbródkowy krawędzią tarczy z głębokiego przysiadu.",
+   "zmiana": "Zza pleców widać, że bije tarcza, a nie miecz.",
+   "gdzie": "Miecz jednoręczny i tarcza.",
+   "dodatki": []
+  },
+  {
+   "id": "disengage",
+   "dzial": "Łowca",
+   "tytul": "Odskok",
+   "opis": "A: wysokie salto w tył i lądowanie z bronią wycelowaną we wroga. B: niski przerzut przez jedną dłoń i ślizg bokiem.",
+   "zmiana": "Ruch kończy się gotowością do strzału, bo następny strzał jest mocniejszy.",
+   "gdzie": "Kusza, osobne filmy z łukiem.",
+   "dodatki": [
+    [
+     "v1a_luk",
+     "A z łukiem"
+    ],
+    [
+     "v1b_luk",
+     "B z łukiem"
+    ]
+   ]
+  },
+  {
+   "id": "hammerOfHeaven",
+   "dzial": "Kapłan",
+   "tytul": "Młot Niebios",
+   "opis": "A: wyskakuje z buławą w obu rękach i wbija ją w ziemię. B: młot ciągnie go za sobą w górę, a ląduje całym ciężarem na jednej nodze.",
+   "zmiana": "Lądowanie trafia dokładnie w moment uderzenia, a stopy nie chowają się pod ziemię.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  },
+  {
+   "id": "blizzard",
+   "dzial": "Mag",
+   "tytul": "Zamieć",
+   "opis": "A: trzy coraz szersze podmuchy rzucają magiem na boki. B: zapiera się i kładzie całym ciałem na wichurze, za każdym razem głębiej.",
+   "zmiana": "Widać wiatr i narastanie fal zamiast jednego ciosu.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

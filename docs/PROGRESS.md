@@ -127,6 +127,10 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **4 podstawowe stroje klas na ciele B (postac R10, 2026-12-23):** Rekrut Straży, Adept, Nowicjusz, Gajowy w kodzie; paczka
+  `garderoba/do_importu/R10-stroje-klas` i arkusz ikon `ui_shop_08.png` czekają na wgranie, do tego czasu stare stroje klas.
+  Nieobejrzane w Studio: wszystko, najpierw kreator (pokaz ataku), suwaki budowy, koniec szarfy Adepta w biegu, prawa ręka Gajowego
+  a strzały w klipie biegu i w `falconDive` (dotyka powyżej 55 stopni), koszt klatki przy wielu graczach (każda postać ma teraz 6–8 warstw).
 - **4 wspólne stroje R06 na ciele B (postac R06, 2026-12-23):** Mieszczanin, Szlachcic, Wędrowiec, Zimowe Święto w
   kodzie; paczka `garderoba/do_importu/R06-stroje` i arkusz ikon `ui_shop_07.png` czekają na wgranie. Nieobejrzane w Studio:
   bufy i kołnierz Szlachcica a długie fryzury, długa broń na plecach a tuba Wędrowca, buty Mieszczanina i Szlachcica
@@ -214,6 +218,8 @@
 - **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).
   Osiągnięcia wstrzymane (`Config.Achievements.paused`) do przebudowy mechanizmu przez właściciela; stare klucze
   `ach.*` okna zostały w Locale.
+- **Nowe ruchy umiejętności (2026-12-23):** wszystkie 113 w `Data/SkillKeys` (`docs/zespol/animacje/INTEGRACJA.md`); nieobejrzane w Studio.
+  Trwa etap 2: efekty, dźwięk, siła uderzenia i reakcja wroga dopasowane do nowych ruchów.
 - **Podpisy umiejętności (2026-12-08/09):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
   `Data/SgVfxPieces`), także momenty dodatkowe (`SkillVfx.extras`), sokół jest ptakiem ze światła; nieobejrzane w
   Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po

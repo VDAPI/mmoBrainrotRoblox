@@ -1,0 +1,69 @@
+{
+ "id": "animacje-R08",
+ "tytul": "Miażdżenie i trzęsienie",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.crushingBlow",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Miażdżący Cios",
+   "opis": "A: głowica miecza spada z góry, a całe ciało siada za ciosem. B: tarcza opada na cel jak wieko i dociska go do ziemi.",
+   "zmiana": "Cios miażdży, a nie tnie. Dotąd był prawie tą samą pozą co Trzęsienie Ziemi.",
+   "gdzie": "Miecz z tarczą.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/crushingBlow@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/crushingBlow@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/crushingBlow.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.earthquake",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Trzęsienie Ziemi",
+   "opis": "A: wysoki skok i miecz wbity w ziemię, po uderzeniu ciałem jeszcze raz wstrząsa. B: niskie lądowanie, w którym pięść i tarcza razem biją w ziemię.",
+   "zmiana": "Widać skok, ciężar lądowania i wstrząs. Dotąd broń nie sięgała ziemi.",
+   "gdzie": "Miecz z tarczą. Kamera jest trochę dalej, żeby zmieścił się skok.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/earthquake@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/earthquake@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/earthquake.mp4"
+    }
+   ]
+  }
+ ]
+}

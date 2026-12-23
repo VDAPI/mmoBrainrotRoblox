@@ -77,7 +77,7 @@ describe("Asset kit data (W02)", function()
 					continue
 				end
 				local label = `{key}/{biome}`
-				expect(`{label} {biome == "default" or FOLDERS[biome] == true}`).toBe(`{label} true`)
+				expect(`{label} {biome == "default" or biome == "town" or FOLDERS[biome] == true}`).toBe(`{label} true`)
 				expect(`{label} {#list > 0}`).toBe(`{label} true`)
 				for _, v in list :: { Kit.Variant } do
 					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%d$") -- R05: city_stall_bread_01

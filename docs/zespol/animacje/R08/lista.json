@@ -1,0 +1,27 @@
+{
+ "id": "animacje-R08",
+ "tytul": "Miażdżenie i trzęsienie",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "crushingBlow",
+   "dzial": "Wojownik",
+   "tytul": "Miażdżący Cios",
+   "opis": "A: głowica miecza spada z góry, a całe ciało siada za ciosem. B: tarcza opada na cel jak wieko i dociska go do ziemi.",
+   "zmiana": "Cios miażdży, a nie tnie. Dotąd był prawie tą samą pozą co Trzęsienie Ziemi.",
+   "gdzie": "Miecz z tarczą.",
+   "dodatki": []
+  },
+  {
+   "id": "earthquake",
+   "dzial": "Wojownik",
+   "tytul": "Trzęsienie Ziemi",
+   "opis": "A: wysoki skok i miecz wbity w ziemię, po uderzeniu ciałem jeszcze raz wstrząsa. B: niskie lądowanie, w którym pięść i tarcza razem biją w ziemię.",
+   "zmiana": "Widać skok, ciężar lądowania i wstrząs. Dotąd broń nie sięgała ziemi.",
+   "gdzie": "Miecz z tarczą. Kamera jest trochę dalej, żeby zmieścił się skok.",
+   "dodatki": []
+  }
+ ]
+}

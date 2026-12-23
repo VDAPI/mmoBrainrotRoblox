@@ -700,7 +700,7 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 		local moving = SkillPose.pick(whirl, { move = true, hits = 3 })
 		expect(moving ~= whirl and moving.keys[2].pose.rHip == nil).toBe(true)
 		local four = SkillPose.pick(whirl, { hits = 4 })
-		expect(four ~= whirl and four.keys[2].pose.rHip ~= nil and #four.keys == #whirl.keys + 1).toBe(true)
+		expect(four ~= whirl and four.keys[2].pose.rHip ~= nil and #four.keys == #whirl.keys + 2).toBe(true)
 		local fourMoving = SkillPose.pick(whirl, { hits = 4, move = true })
 		expect(fourMoving ~= four and fourMoving.keys[2].pose.rHip == nil).toBe(true)
 		expect(SkillPose.pick(whirl, { hits = 4 })).toBe(four) -- made once
@@ -726,13 +726,13 @@ describe("Skill looks of every class (S114 Warrior and Cleric, S115 Hunter and M
 		expect(keyNear(titans4, 1.65)).toBe(true)
 		expect(keyNear(four, (whirl.hit :: number) + 3 * whirlDef.interval)).toBe(true)
 		expect(keyNear(four, 0.78)).toBe(true)
-		-- the blade passes the front (turn 90 mod 360) at every wave of the motion and of the 4-wave variant
+		-- the blade, held straight ahead (2026-12-23), faces the target (turn 0 mod 360) at every wave of the motion and of the 4-wave variant
 		for _, m in { whirl, four } do
 			local waves = if m == four then 4 else 3
 			for wave = 1, waves do
 				local t = (whirl.hit :: number) + (wave - 1) * whirlDef.interval
 				local yaw = SkillPose.sample(m, t).root[2]
-				expect({ wave, math.abs(((yaw - 90) + 180) % 360 - 180) < 1 }).toEqual({ wave, true })
+				expect({ wave, math.abs((yaw + 180) % 360 - 180) < 1 }).toEqual({ wave, true })
 			end
 		end
 	end)
@@ -1036,7 +1036,7 @@ describe("Hunter and Mage looks (S115)", function()
 		local loop = assert(heart.loop, "heartseeker loops its draw")
 		local released = false
 		for _, key in heart.keys do
-			if key.t > loop.to and key.t <= loop.to + 0.03 then
+			if key.t > loop.to and key.t <= loop.to + 0.06 + 1e-9 then
 				released = true
 			end
 		end

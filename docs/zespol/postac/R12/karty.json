@@ -1,0 +1,82 @@
+{
+ "id": "postac-R12",
+ "tytul": "Garderoba od nowa: runda 12, trzy stroje i barwniki",
+ "obszar": "postac",
+ "data": "2026-12-23",
+ "opis": "Kolejne trzy z 12 starych strojów na smukłym ciele i barwniki, które działają na nowych strojach.",
+ "karty": [
+  {
+   "id": "postac.wilcza_skora",
+   "dzial": "Postacie i stroje",
+   "tytul": "Wilcza Skóra (Łowca)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v3",
+   "opis": "Cała skóra wilka na plecach: śpiący łeb na lewym barku, łapy związane na piersi, ogon z tyłu. Pod spodem wełna, skórzana kamizela i szarfa w kolorze mchu.",
+   "zmiana": "Zrobiona od nowa, 3 wersje (krytyk 4,0). Do szlifu przy wgrywaniu: łeb położony niżej na ramieniu i ogon lepiej widoczny od tyłu.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 500 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R11/wilcza_skora/v3_widoki.png",
+    "/mnt/project-files/zespol/postac/R11/wilcza_skora/v3_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R11/wilcza_skora/v3_zblizenie_leb.png",
+    "/mnt/project-files/zespol/postac/R11/wilcza_skora/v3_zblizenie_tyl.png",
+    "/mnt/project-files/zespol/postac/R11/wilcza_skora/v3_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R11/wilcza_skora/v3_obok.png"
+   ]
+  },
+  {
+   "id": "postac.czarnoksieznik",
+   "dzial": "Postacie i stroje",
+   "tytul": "Czarnoksiężnik (Mag)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Kołnierz z krzywych czarnych cierni, jeden naramiennik z kruczych piór, poszarpana śliwkowa szata i czarna pelerynka z haftem kruka. Przy pasie świeca i talizmany z kości.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,0). Do szlifu przy wgrywaniu: ciernie także na karku i spokojniejszy fiolet.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 600 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R12/czarnoksieznik/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R12/czarnoksieznik/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R12/czarnoksieznik/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R12/czarnoksieznik/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R12/czarnoksieznik/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R12/czarnoksieznik/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.gwiezdny_mag",
+   "dzial": "Postacie i stroje",
+   "tytul": "Gwiezdny Mag (każda klasa)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Duży filcowy kapelusz ze złamanym czubem, szwem, łatą i haftowanymi gwiazdami. Do tego granatowa szata z kremowo-złotym haftem w romby.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,2). Do szlifu przy wgrywaniu: szew z tyłu kapelusza i sztywny przód tuniki w biegu.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 600 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R12/gwiezdny_mag/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R12/gwiezdny_mag/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R12/gwiezdny_mag/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R12/gwiezdny_mag/v2_kamera_przod.png",
+    "/mnt/project-files/zespol/postac/R12/gwiezdny_mag/v2_obok.png",
+    "/mnt/project-files/zespol/postac/R12/gwiezdny_mag/v2_wlosy_bron.png"
+   ]
+  },
+  {
+   "id": "postac.barwniki",
+   "dzial": "Interfejs: okna",
+   "tytul": "Barwniki na nowych strojach",
+   "autor": "Programista",
+   "etap": "Kolory",
+   "wersja": "v3",
+   "opis": "26 barwników działa na 20 nowych strojach. Farbuje się główna tkanina, a skóra, metal i hafty zostają. Dotąd barwnik nic na nich nie zmieniał.",
+   "zmiana": "Przeszły 3 wersje (krytyk 4,0). Podobne barwy są rozsunięte, a jasne nie są wypalone. Na Zimowym Święcie farbuje się tylko narzuta, więc zmianę widać głównie z tyłu.",
+   "gdzie": "Jeszcze nie w grze. Po akceptacji 4 pliki do importu, potem garderoba: kółka barw obok podglądu.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R11/barwniki/v3_plansza.png",
+    "/mnt/project-files/zespol/postac/R11/barwniki/v3_26barw.png",
+    "/mnt/project-files/zespol/postac/R11/barwniki/v3_pary.png"
+   ]
+  }
+ ]
+}

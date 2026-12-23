@@ -1,0 +1,63 @@
+{
+ "id": "animacje-R06",
+ "tytul": "Grad, szał i sidło",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "bloodlust",
+   "dzial": "Wojownik",
+   "tytul": "Krwawy Szał",
+   "opis": "A: wdech, skulenie i wybuch w szeroką pozę z ostrzem wypchniętym przed pierś. B: pięść sięga nisko w skręcie i ciało rozkręca się z tupnięciem.",
+   "zmiana": "Miecz nie przechodzi już przez głowę, a furia wzbiera od nóg.",
+   "gdzie": "Miecz dwuręczny.",
+   "dodatki": []
+  },
+  {
+   "id": "huntersSnare",
+   "dzial": "Łowca",
+   "tytul": "Sidło Łowcy",
+   "opis": "A: rzut jak lassem i mocne szarpnięcie linki, całe ciało siada w tył. B: podrzut, podskok i ręce, które zatrzaskują się jak szczęki.",
+   "zmiana": "Ma własny ruch. Dotąd był kopią Trujących Sideł.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ]
+   ]
+  },
+  {
+   "id": "brandOfLight",
+   "dzial": "Kapłan",
+   "tytul": "Piętno Światła",
+   "opis": "A: broń przykłada znak do celu jak pieczęć i dwa razy go dociska. B: długi wypad szermierza, broń i ręce w jednej linii do celu.",
+   "zmiana": "Broń celuje w przeciwnika. Wcześniej celowała ponad nim.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  },
+  {
+   "id": "hailstorm",
+   "dzial": "Mag",
+   "tytul": "Grad",
+   "opis": "A: ręka zrywa grad z nieba i ciska go w dół, przy drugiej fali ręce zamieniają się rolami. B: broń trzymana oburącz jak sito, szarpana w dół przy każdej fali.",
+   "zmiana": "Ciało prowadzi pierwszą i drugą falę. Trzecia spada, gdy Mag już wraca do postawy, bo ruch nie może być dłuższy.",
+   "gdzie": "Na filmie kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

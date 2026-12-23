@@ -5,6 +5,7 @@
 local Test = require("./Test")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
+local OutfitsB = require("../src/shared/Data/OutfitsB")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -21,5 +22,23 @@ describe("dyes on body B outfits", function()
 		expect(CharacterLook.bodyBOf(nil, "Warrior")).toBe(own)
 		expect(CharacterLook.bodyBOf("outfit_b_astrolog", "Warrior")).toBe(own)
 		expect(CharacterLook.bodyBOf(nil, nil)).toBeNil()
+	end)
+
+	it("dresses every class without a cosmetic in its own body B outfit, the kit as the fallback (R10)", function()
+		for _, classId in { "Warrior", "Mage", "Cleric", "Hunter" } do
+			local id = CharacterLook.bodyBOf(nil, classId) :: string
+			local def = OutfitsB.outfits[id]
+			expect(def ~= nil).toBe(true)
+			expect(def.hair).toBe("all") -- bare head: every hairstyle shows whole
+			local spec = CharacterLook.resolve({
+				classId = classId,
+				look = table.clone(ClassLooks.DEFAULT_LOOK) :: any,
+				robloxAvatar = false,
+			})
+			expect(spec.bodyB).toBe(id)
+			expect(spec.kit ~= nil).toBe(true)
+			-- the description leaves the kit's classic clothes out on body B: it is another one than the kit's
+			expect(string.find(spec.catalogKey, `|B{id}`, 1, true) ~= nil).toBe(true)
+		end
 	end)
 end)

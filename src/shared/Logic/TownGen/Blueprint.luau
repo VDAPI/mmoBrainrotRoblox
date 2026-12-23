@@ -53,6 +53,8 @@ export type KitSlot = {
 	ry: number?,
 	fx: boolean?,
 	tilt: number?, -- miasto R19: degrees about the slot's local Z (its +X end up): a ramp's paving lies on its slope
+	-- miasto R21: a tree or a bush inside the city's walls: studs from its foot to the nearest building (Data/Kit `town`)
+	room: number?,
 }
 
 export type Light = { p: { number }, color: string, range: number, brightness: number, tag: string? }

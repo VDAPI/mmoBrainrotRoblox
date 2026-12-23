@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage").Shared
 
 local AvatarBuild = require(Shared.Util.AvatarBuild)
+local BodyB = require(Shared.Util.BodyB)
 local BodyGroups = require(Shared.Data.BodyGroups)
 local Bosses = require(Shared.Data.Bosses)
 local CharacterLook = require(Shared.Logic.CharacterLook)
@@ -205,6 +206,11 @@ local function build(class: string, kit: FilmShots.ActorKit, leader: Player): Mo
 	if not humanoid or not root then
 		model:Destroy()
 		return nil
+	end
+	-- R10: a class outfit on body B stands on that body's legs (the joints are Motor6Ds now)
+	local hip = if BodyB.worn(model) then BodyB.hipHeight(model) else nil
+	if hip then
+		humanoid.HipHeight = hip
 	end
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then

@@ -1534,7 +1534,7 @@ pieces.sgmCombustionCast = function(ctx: Ctx)
 		return
 	end
 	local s, color = ctx.simple, ctx.color
-	local hand = k.at("r")
+	local hand = k.at("l")
 	SgKit.stream(hand, "fire", color, 30, k.seconds + 0.05, {
 		colorSeq = fireSeq(color),
 		speed = { 0.5, 1.5 },
@@ -2254,7 +2254,7 @@ pieces.sgmFrozenOrbCast = function(ctx: Ctx)
 		return
 	end
 	local s, color = ctx.simple, ctx.color
-	local hand = k.at("r")
+	local hand = k.at("l")
 	SgKit.stream(hand, "glow", MIST:Lerp(color, 0.3), 14, k.seconds, {
 		speed = { 0, 0 },
 		life = { 0.12, 0.18 },
@@ -3110,7 +3110,7 @@ pieces.sgmBallLightningCast = function(ctx: Ctx)
 		return
 	end
 	local s, color = ctx.simple, ctx.color
-	local both = k.at("both")
+	local both = k.at("l")
 	SgKit.stream(both, "glow", STORM_WHITE:Lerp(STORM_VIOLET, 0.3), 16, k.seconds, {
 		speed = { 0, 0 },
 		life = { 0.1, 0.16 },

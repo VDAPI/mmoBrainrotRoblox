@@ -1,0 +1,72 @@
+{
+ "id": "animacje-R19",
+ "tytul": "Burza, koło, tytan i włócznia",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "stormArrow",
+   "dzial": "Łowca",
+   "tytul": "Strzała Burzy",
+   "opis": "A: wyrzuca broń w niebo po piorun, uderzenie ugina całe ciało, a potem strzał z długiego wypadu. B: pełny obrót, nagły stop i strzał z niskiego rozkroku.",
+   "zmiana": "Strzała leci w cel. Dotąd łuk był w chwili strzału zadarty w niebo.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ]
+   ]
+  },
+  {
+   "id": "wheelOfFortune",
+   "dzial": "Kapłan",
+   "tytul": "Koło Fortuny",
+   "opis": "A: chwyta wielkie stojące koło, zawisa na nim i rozkręca je całym ciałem. B: pcha leżące koło jak kierat, a dłonie jadą dalej po obręczy.",
+   "zmiana": "Widać ciężar koła i moment, w którym rusza.",
+   "gdzie": "Buława, osobne filmy z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  },
+  {
+   "id": "titansWrath",
+   "dzial": "Wojownik",
+   "tytul": "Gniew Tytana",
+   "opis": "A: trzy gromy, każdy z wyższego skoku, a ostatni prosto przed siebie. B: miecz zatacza koła po obu stronach ciała, a seria kończy się obrotem w powietrzu i długim wypadem.",
+   "zmiana": "Trzy różne, narastające ciosy z finałem. Dotąd wszystkie lądowania były takie same.",
+   "gdzie": "Miecz dwuręczny.",
+   "dodatki": []
+  },
+  {
+   "id": "glacialSpike",
+   "dzial": "Mag",
+   "tytul": "Lodowa Włócznia",
+   "opis": "A: oszczepnik, broń nad barkiem, lewa ręka celuje, potem rzut z góry. B: klęczy nad lodem i zrywa się całym ciałem w górę.",
+   "zmiana": "Przez całe skupienie broń celuje we wroga i postać nie drży.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

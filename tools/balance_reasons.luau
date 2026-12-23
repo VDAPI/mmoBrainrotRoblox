@@ -235,6 +235,8 @@ local M = {
 		"MonsterBudget", -- S6: which groups live and think near the players (Logic/MonsterBudget)
 	},
 	NOT_BALANCE = {
+		["Data/SkillKeys/*"] = "wygląd",
+		["Data/SkillMotionTypes"] = "wygląd",
 		["Data/AdminCommands"] = "sekret",
 		["Data/Codes"] = "sekret",
 		["Data/Products"] = "sekret",

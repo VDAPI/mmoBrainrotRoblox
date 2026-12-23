@@ -1,0 +1,132 @@
+--!strict
+-- Holy Strike v1a: a solemn overhead blow. The Cleric rises to full height, the free palm shows the way, the mace
+-- comes down in one vertical arc; the palm opens to the side at the hit. The back stays upright.
+
+return {
+	keys = {
+		-- raise: mace up past the shoulder, palm towards the target, front foot off
+		{
+			t = 0.08,
+			pose = {
+				root = { 2, -4, 0, 0 },
+				waist = { 4, -10, 0 },
+				rShoulder = { 63, 5, -1 },
+				rElbow = { 94, 0, 0 },
+				rWrist = { -60, 0, -2 },
+				lShoulder = { 68, 6, -4 },
+				lElbow = { 22, 0, 0 },
+				lWrist = { 30, 0, 0 },
+				rHip = { 4, 3.2, 0 },
+				lHip = { 31.2, 3.2, -1 },
+				rKnee = { 11 },
+				lKnee = { 50 },
+				neck = { -5.9, 14.1, 0 },
+			},
+			ease = "out",
+		},
+		-- windup: full height, mace high behind the head, palm on the target
+		{
+			t = 0.17,
+			pose = {
+				root = { 3, -6, 0, 0.06 },
+				waist = { 9, -14, 0 },
+				rShoulder = { 136.5, 22, 9 },
+				rElbow = { 30, 0, 0 },
+				rWrist = { -26, 0, -0.5 },
+				lShoulder = { 98, 8, 0 },
+				lElbow = { 6, 0, 0 },
+				lWrist = { 48, 0, 0 },
+				rHip = { 15.8, 4.8, -0.2 },
+				lHip = { 12, 4.8, -1.2 },
+				rKnee = { 36.5 },
+				lKnee = { 6 },
+				neck = { -11.4, 20.4, 0 },
+			},
+			ease = "inOut",
+		},
+		-- HIT: mace head on the target, back upright, the free palm opens to the side
+		{
+			t = 0.25,
+			pose = {
+				root = { -3, 4, 0, -0.1 },
+				waist = { -7, 10, 0 },
+				rShoulder = { 75.5, -12, -10 },
+				rElbow = { 3, 0, 0 },
+				rWrist = { -60, 0, -23.5 },
+				lShoulder = { 52, 0, -62 },
+				lElbow = { 14, 0, 0 },
+				lWrist = { -45, 0, 0 },
+				rHip = { 24, -3.2, -0.2 },
+				lHip = { 29.8, -3.2, -0.5 },
+				rKnee = { 46.2 },
+				lKnee = { 22 },
+				neck = { 9.8, -14.2, 0 },
+			},
+			ease = "in",
+		},
+		-- follow-through: a firm stop just under the target, back still upright
+		{
+			t = 0.33,
+			pose = {
+				root = { -4, 6, 0, -0.18 },
+				waist = { -9, 13, 0 },
+				rShoulder = { 55.5, -22.5, -18.5 },
+				rElbow = { 3, 0, 0 },
+				rWrist = { -60, 0, -21 },
+				lShoulder = { 44, 0, -76 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -50, 0, 0 },
+				rHip = { 30.5, -4.8, -0.2 },
+				lHip = { 40.2, -4.8, -0.8 },
+				rKnee = { 58.8 },
+				lKnee = { 39.2 },
+				neck = { 12.5, -19.4, 0 },
+			},
+			ease = "snap",
+		},
+		-- hold: mace settles, palm still open
+		{
+			t = 0.46,
+			pose = {
+				root = { -3, 4, 0, -0.16 },
+				waist = { -6, 9, 0 },
+				rShoulder = { 52, -20, -21 },
+				rElbow = { 9.5, 0, 0 },
+				rWrist = { -60, 0, -11.5 },
+				lShoulder = { 36, 0, -56 },
+				lElbow = { 16, 0, 0 },
+				lWrist = { -40, 0, 0 },
+				rHip = { 27, -3.2, 0 },
+				lHip = { 36, -3.2, -0.8 },
+				rKnee = { 51 },
+				lKnee = { 33.8 },
+				neck = { 8.8, -13.1, 0 },
+			},
+			ease = "inOut",
+		},
+		-- front foot steps back
+		{
+			t = 0.57,
+			pose = {
+				root = { -1, 1, 0, -0.05 },
+				waist = { -2, 3, 0 },
+				rShoulder = { 21.5, -1, -5 },
+				rElbow = { 23.5, 0, 0 },
+				rWrist = { -40, 0, -1 },
+				lShoulder = { 16, 0, -24 },
+				lElbow = { 14, 0, 0 },
+				lWrist = { -14, 0, 0 },
+				rHip = { 14.8, -0.8, 0 },
+				lHip = { 32.2, -0.8, -0.5 },
+				rKnee = { 28.5 },
+				lKnee = { 47.2 },
+				neck = { 3, -4, 0 },
+			},
+			ease = "inOut",
+		},
+	},
+	recover = 0.32,
+	run = true,
+	hit = 0.25,
+	trail = { from = 0.17, to = 0.33 },
+}

@@ -1,0 +1,45 @@
+{
+ "id": "animacje-R14",
+ "tytul": "Egzekucja, kajdany i burza",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "execute",
+   "dzial": "Wojownik",
+   "tytul": "Egzekucja",
+   "opis": "A: miecz zatacza koło, zawisa nad głową i spada z opadnięciem na kolano. B: Wojownik mierzy, robi długi wypad i wbija ostrze z góry, a potem dociska je drugi raz.",
+   "zmiana": "Cios trafia w korpus celu. Dotąd ostrze szło obok niego, przy ziemi.",
+   "gdzie": "Miecz dwuręczny. Kamera jest trochę dalej.",
+   "dodatki": []
+  },
+  {
+   "id": "holyChains",
+   "dzial": "Kapłan",
+   "tytul": "Kajdany Światła",
+   "opis": "A: wolna ręka wbija łańcuch pod nogi celu i szarpie go do biodra. B: ręce zatrzaskują się na krzyż jak okowy i rozrywają się do bioder.",
+   "zmiana": "Moment trafienia nie wygląda już jak Promień Światła, a szarpnięcie jest mocniejsze.",
+   "gdzie": "Buława.",
+   "dodatki": []
+  },
+  {
+   "id": "stormArmor",
+   "dzial": "Mag",
+   "tytul": "Pancerz Burzy",
+   "opis": "A: broń spada na barki jak naramienniki, a nogi wypychają ciężar w górę. B: mag kuli się wokół ładunku i wyskakuje z rozrzuconymi rękami, potem ciężko ląduje.",
+   "zmiana": "Zniknęło odchylenie w tył, które wyglądało jak utrata równowagi.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  }
+ ]
+}

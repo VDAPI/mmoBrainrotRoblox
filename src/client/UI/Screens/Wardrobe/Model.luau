@@ -37,6 +37,7 @@ local Theme = require(script.Parent.Parent.Parent.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WardrobeShelf = require(ReplicatedStorage.Shared.Logic.WardrobeShelf)
 local WeeklyClock = require(script.Parent.Parent.Parent.WeeklyClock)
@@ -307,7 +308,10 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 				state = WardrobeShelf.state(true, worn == Model.CLASS_DEFAULT, false, false),
 				new = true,
 				name = Text.get(use, "wardrobe.classDefault"),
-				art = UiArt.classEmblem(mine),
+				-- R10: the class outfit's own picture; the emblem until its sheet is uploaded
+				art = if UiArtState.ready(use, UiArt.classOutfit(mine))
+					then UiArt.classOutfit(mine)
+					else UiArt.classEmblem(mine),
 				icon = if class then class.icon else "",
 				color = if look then look.outfit.colors.main else UiPalette.neutral.swatch,
 			})

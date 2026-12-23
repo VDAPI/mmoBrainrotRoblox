@@ -43,6 +43,9 @@ local WorldWays: { Way } = {
 		pts = {
 			{ 467, 60 },
 			{ 473, 60 },
+			-- (miasto R21) on the drawbridge's axis, 16 past its middle (20 would take the road into the hay strip and the
+			-- watch's cart), like the city plan's road
+			{ 495.9, 57.6 },
 			{ 524, 41 },
 			{ 577, 51 },
 			{ 600, 48 },
@@ -70,6 +73,7 @@ local WorldWays: { Way } = {
 		to = "duskwood",
 		pts = {
 			{ -407, -288 },
+			{ -437.3, -301 }, -- (miasto R21) on the drawbridge's axis
 			{ -466, -298 },
 			{ -508, -332 },
 			{ -528, -410 },
@@ -305,7 +309,7 @@ local WorldWays: { Way } = {
 		land = "sheepdowns",
 		pts = {
 			{ -458, 44 },
-			{ -490, 54 },
+			{ -490.8, 48 }, -- (miasto R21) on the drawbridge's axis
 			{ -514, 64 },
 			{ -566, 62 },
 			{ -600, 60 },
@@ -325,6 +329,7 @@ local WorldWays: { Way } = {
 		land = "millvale",
 		pts = {
 			{ -62, 458 },
+			{ -71, 489.7 }, -- (miasto R21) on the drawbridge's axis
 			{ -64, 518 },
 			{ -88, 564 },
 			{ -100, 600 },

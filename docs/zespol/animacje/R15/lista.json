@@ -1,0 +1,54 @@
+{
+ "id": "animacje-R15",
+ "tytul": "Wyrok, kontra i salwa",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "vindicate",
+   "dzial": "Wojownik",
+   "tytul": "Wyrok",
+   "opis": "A: tarcza przyjmuje cios, a długi wypad wbija miecz nad nią prosto w cel. B: tarcza otwiera się jak brama, ostrze tnie z lewej na prawą i ruch staje w pozie wagi.",
+   "zmiana": "Miecz trafia w cel. Dotąd celował w niebo i przypominał Potężne uderzenie.",
+   "gdzie": "Miecz z tarczą.",
+   "dodatki": []
+  },
+  {
+   "id": "counterspell",
+   "dzial": "Mag",
+   "tytul": "Kontrzaklęcie",
+   "opis": "A: tupnięcie i otwarta dłoń zatrzymuje wroga, potem szarpnięcie w dół gasi jego czar. B: skrzyżowane ręce rozcinają się na boki jak u dyrygenta.",
+   "zmiana": "Ma własny ruch. Dotąd był kopią Ognistego Pocisku.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "volley",
+   "dzial": "Łowca",
+   "tytul": "Salwa",
+   "opis": "A: szeroki rozkrok, łuk poziomo, a ciało kosi wachlarz w czterech uderzeniach. B: trzy razy do kołczanu i trzy strzały, każdy z niższego kroku.",
+   "zmiana": "Zza pleców widać osobne strzały. Dotąd wyglądało to jak jeden obrót.",
+   "gdzie": "Łuk, osobny wariant dla kuszy.",
+   "dodatki": [
+    [
+     "v1a_kusza",
+     "A z kuszą"
+    ],
+    [
+     "v1b_kusza",
+     "B z kuszą"
+    ]
+   ]
+  }
+ ]
+}

@@ -8474,7 +8474,23 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Kurnik lub pranie, które się nie mieści, znika; zostaje tylko na podwórku, które bez niego byłoby puste (2 miejsca).
 - Żywopłot biegnie 2,2 w głąb działki (szerszy niż dawne pudła), z wejściem 4 w każdym dość długim boku; działka węższa niż 9 ma jeden
   rząd. Żywopłoty, kurniki i kamienne ławki teraz kolidują, jak te same modele z planu miasta; dawne bryły nie kolidowały.
+- 2026-12-23 miasto R21 A drzewa (gałąź `r21-do-gry`, czeka na ocenę właściciela): nowe drzewa i krzaki mają w `Data/Kit` osobną listę
+  `town`. Bierze ją tylko slot z polem `room` (studia do najbliższej ściany), a nadają je ogrody i Rynek. Lista `city` zostaje dla
+  farm, pól i lasu za murami, bo cały kwadrat miasta ma biom `city`. Łąki mają biom `grass` i klucza `city` nie używają.
+- 2026-12-23 miasto R21 A: szeroki dąb tylko od 6 studów od budynku, bliżej wąski; korona, która by weszła w ścianę, maleje do wolnego
+  miejsca (`KitPick`). Do importu stoją dotychczasowe drzewa (`fallback`), nie kule generatora.
+- 2026-12-23 miasto R21 B mosty: droga skręca dopiero 20 studów za środkiem mostu (przy Bramie Kupieckiej 16: dalej weszłaby w pole i wóz
+  straży). Pas siana przy północnej drodze jest o 6 studów krótszy, wpisany ręcznie w `Data/Farmland`: plik już przed R21 odbiegał od
+  wyniku `farmland_gen.luau`, pełne przeliczenie przestawiłoby pola w całej okolicy. Ten sam punkt jest w `city.outside.roads` i w
+  `Data/WorldWays`, bo teren maluje obie linie, a Go-to prowadzi po drugiej. Wilczy Wąwóz ma przez to o jeden punkt więcej
+  (indeksy w `Terrain/Passes` i wieży wąwozu przesunięte), a skały jego kanionu w Borze drgnęły o najwyżej 0,4 studa.
+- 2026-12-23 miasto R21 B: każdy most ma 2 światła na latarniach; bramy zostają bez ponownego importu, ich latarnie się nie przesuwają.
+- 2026-12-23 miasto R21 C: tablica i tabliczki Sali Sław zostają osobnymi częściami poza slotem pawilonu, więc teksty i posągi działają
+  bez zmian. `anchor` pawilonu to -4,79 (w `WPISY.md` znak był odwrotny). Donica zajmuje 6 x 6.
 
+- 2026-12-23 ruchy umiejętności (właściciel): bez rundy ocen, najlepszą z dwóch wersji wybiera krytyk, błędy zgłasza właściciel po grze.
+  Ruch = plik `Data/SkillKeys/<id>`; czasy zdarzeń (hit, release, land, loop, lock) bez zmian, więc balans się nie ruszył.
+- 2026-12-23 `Motion.run`: rzucanie w biegu zostawia nogi chodowi; sztandar wbija się przy prawej stopie (1,45; −0,6), nie w środku postaci.
 ## 2026-12-23 kreator: głowa B (runda 1, wszystko 100)
 - Głowa B (2026-12-23): część Head zostaje (hitbox, klatka, zaczepy) i jest niewidoczna, gdy `Assets.FaceLooks.face_b_heads`
   ma twarz z wyglądu, a `face_b_hair` choć jedną fryzurę; bez włosów zostaje cały stary wygląd (nikt nie jest łysy).
@@ -8493,3 +8509,29 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `tools/anim/rigskin`. Nowy model poznaje się po kościach `remodel` w `MonsterAssets`; do importu gra bierze stary model i stary styl.
 - Śmierć potwora trwa najwyżej 1,45 s (`CorpseSeconds` minus `corpse.lead`): dalej gra pokazuje już tylko nieruchomą kopię.
 - Leśna zjawa (`BipedRigs.forestWraith`) ma wirtualne stopy: bez nich po cichu grała stare klipy.
+
+## 2026-12-23 postac R10: podstawowe stroje klas na ciele B
+- `Data/ClassLooks` stroje klas mają `bodyB` (`baza_wojownik`, `baza_mag`, `baza_kaplan`, `baza_lowca`) obok `kit`: do wgrania
+  modeli, i przy braku choć jednej warstwy, zostaje dzisiejszy strój z klasycznym ubraniem i dodatkami z katalogu.
+- Na ciele B opis postaci nie bierze klasycznej koszuli i spodni ani dodatków zastąpionych strojem (`AvatarBuild.description`);
+  klucz wyglądu dostaje `|B<strój>`, więc przejście między strojami zawsze nakłada opis od nowa.
+- Figura poza Workspace (podglądy, aktorzy filmowi) dostaje przy zamianie ciała stawy (`BodyB.join`, `AnimationConstraint` między
+  zaczepami `*RigAttachment`): bez nich podgląd stał sztywno, a broń, oddech, gesty i pokaz ataku nie działały.
+- NPC zostają w zestawach `kit_*`: mają własne kolory, a stroje B są malowane. Posągi Sali Sławy też (pozy i podział na
+  marmur, zbroję i złoto są zrobione pod części zestawów); zmiana to jedna linia w `World/FameStatues.figure`.
+- Kafelek „Strój klasy” ma własny obraz `kosmetyki/outfit_class_<klasa>` (arkusz `ui_shop_08.png`); do wgrania zostaje godło klasy.
+- Barwniki stroju klasy są zablokowane, gdy modele są w grze (`BodyB.takesDye`); wcześniej farbują stary strój jak dotąd.
+- 2026-12-23 bossy pomysly: przerywanie zaklęć solo `FEW[1].channel` 1,4 → 0,7 (tylko Requiem i Zero Absolutne); HP i ciosy solo bez zmian.
+  Odwraca regułę S134 „w pojedynkę nie do przerwania” (`S134.*.channel.solo`: teraz 3,5–4,5 s).
+- Zegar stania w miejscu stoi przy złotym kręgu na ziemi i gdy boss jest zachwiany, skuty albo leży. Kajdany wstrzymują następną fazę i lawę.
+- Telegrafy bossów idą do 240 studów (`Combat.bossFxRadius`). Cierń: serwer sprawdza 30 + 8 studów (`BossTuning.thorn`). „Szybki smok” 4,5 min.
+- Przelot smoka: `ResolveOpts.sweep` (część linii, każdy gracz raz). Między przelotami `Boss.CastNow("blizzard")`.
+- Kosze Vaelgratha: palą się 2 z 4 sąsiednich, co 10 s przejście (`BossTuning.braziers`).
+- Grimrok faza 3 bez tarczy: `Summon.drums` i `BossTuning.drums`; bęben milknie, gdy gracz do niego dobiegnie (bez uderzenia, żeby nie
+  robić z niego potwora).
+- Morvane: Żniwo Dusz od fazy 2 z sarkofagu bliższego celowi (`BossTuning.sarcophagi`), co 20 s zamiast 16.
+- 2026-12-23 bossy efekty: Własny efekt ataku bossa to pole `fx` w `Data/BossMotions` (albo `events` dla ciosów skryptu: `fury`,
+  `flightBreath`, `landing`); rysuje go `client/Vfx/BossFx`, a wspólne ładowanie, pociski, pierścienie i odłamki skał są
+  wtedy wyłączone. Przed ciosem unikalnym ubrany jest tylko brzeg strefy; telegraf i bezpieczny krąg zostają czyste.
+- 2026-12-23 bossy efekty: Szał (`a = "fury"`) ma pierwszy raz obraz, dźwięk ataku i wstrząs u każdego gracza w pobliżu.
+- 2026-12-23 bossy efekty: Budżet w `BossFx.LIMITS`, sprzątanie `BossFx.MAX_AFTER` = 3 s; pilnuje `tests/bossfx.spec.luau`.

@@ -1,0 +1,63 @@
+{
+ "id": "animacje-R24",
+ "tytul": "Pożoga, roztrzaskanie, sidła i sanktuarium",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "filmy": "/mnt/project-files/zespol/animacje/R01",
+ "karty": [
+  {
+   "id": "pyroblast",
+   "dzial": "Mag",
+   "tytul": "Pożoga",
+   "opis": "A: jak młociarz trzyma ciężką kulę ognia na wyprostowanej ręce, ciska nią i ląduje w niskim wypadzie. B: jak działo ściska kulę przy biodrze, a odrzut po strzale podrywa go z ziemi.",
+   "zmiana": "Widać ciężar kuli w czasie skupienia i siłę wyrzutu.",
+   "gdzie": "Kij.",
+   "dodatki": []
+  },
+  {
+   "id": "shatter",
+   "dzial": "Mag",
+   "tytul": "Roztrzaskanie",
+   "opis": "A: rozbija lód jednym ciosem jak kilofem, a potem go wyłamuje. B: łamie lód bronią o własne kolano.",
+   "zmiana": "Jeden mocny moment pęknięcia, po którym ręce odskakują.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "dodatki": [
+    [
+     "v1a_wand",
+     "A z różdżką"
+    ],
+    [
+     "v1b_wand",
+     "B z różdżką"
+    ]
+   ]
+  },
+  {
+   "id": "snarefield",
+   "dzial": "Łowca",
+   "tytul": "Pole Sideł",
+   "opis": "A: rozdaje sidła trzema rzutami, w lewo, w przód i w prawo. B: robi niski obrót na jednej nodze i sam zakreśla krąg, rozsypując sidła.",
+   "zmiana": "Widać, że sideł jest wiele i leżą dookoła.",
+   "gdzie": "Kusza.",
+   "dodatki": []
+  },
+  {
+   "id": "sanctuary",
+   "dzial": "Kapłan",
+   "tytul": "Sanktuarium",
+   "opis": "A: podrywa i rozściela na ziemi wielkie płótno światła. B: rysuje brzeg kręgu bronią, jednym długim pociągnięciem.",
+   "zmiana": "Ruch pokazuje krąg na ziemi, na którym stanie drużyna.",
+   "gdzie": "Berło, osobne filmy z Kosturem Świętym.",
+   "dodatki": [
+    [
+     "v1a_kostur",
+     "A z kosturem"
+    ],
+    [
+     "v1b_kostur",
+     "B z kosturem"
+    ]
+   ]
+  }
+ ]
+}

@@ -4008,6 +4008,30 @@
    "i": 403,
    "src": "tylko_2d/kosmetyki/outfit_b_zimowe_swieto.png"
   },
+  "kosmetyki/outfit_class_cleric": {
+   "atlas": "shop",
+   "h": "aea80f317f96",
+   "i": 448,
+   "src": "tylko_2d/kosmetyki/outfit_class_cleric.png"
+  },
+  "kosmetyki/outfit_class_hunter": {
+   "atlas": "shop",
+   "h": "db60ebf4c869",
+   "i": 449,
+   "src": "tylko_2d/kosmetyki/outfit_class_hunter.png"
+  },
+  "kosmetyki/outfit_class_mage": {
+   "atlas": "shop",
+   "h": "2a39951d545f",
+   "i": 450,
+   "src": "tylko_2d/kosmetyki/outfit_class_mage.png"
+  },
+  "kosmetyki/outfit_class_warrior": {
+   "atlas": "shop",
+   "h": "d734b02e596b",
+   "i": 451,
+   "src": "tylko_2d/kosmetyki/outfit_class_warrior.png"
+  },
   "kosmetyki/outfit_cleric_ashen": {
    "atlas": "shop",
    "h": "362fdbe4d01a",
@@ -7258,6 +7282,7 @@
   "ui_shop_05.png": "6d50ab447c92",
   "ui_shop_06.png": "4ad7578cf2e1",
   "ui_shop_07.png": "747121fa3d95",
+  "ui_shop_08.png": "99c270c6c6bb",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

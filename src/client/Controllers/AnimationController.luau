@@ -1660,6 +1660,9 @@ end
 
 -- 2026-12-07: the rest grip of a held weapon (Data/WeaponLooks.REST_POSES) and how far it is blended in (0..1).
 local RestShare = { rShoulder = 0.65, rElbow = 1, rWrist = 1 } :: { [string]: number }
+-- 2026-12-22: the joints a cast on the run (Motion.run) leaves to the walk, from this speed on (studs/s) entirely.
+local LEG_JOINTS = { root = true, rHip = true, lHip = true, rKnee = true, lKnee = true } :: { [string]: boolean }
+local RUN_LEGS_SPEED = 6
 local REST_BLEND = 0.3 -- seconds to settle into the grip after an attack, a skill or an emote
 local NO_REST_STATES = {
 	[Enum.HumanoidStateType.Climbing] = true,
@@ -1942,7 +1945,9 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 	end
 	-- 2026-12-07: a held weapon's rest grip while nothing else poses the arm (blended in after a motion ends); the
 	-- combat stance's arms blend over it (or stand alone, unarmed)
-	local grip = if busy or hold then nil else restPoseOf(model)
+	-- (2026-12-22: under a skill too: the grip fades out of the skill's arm and back in, SkillPose.withGrip)
+	local casting = play ~= nil and not play.emote and skillPose ~= nil and pose == nil and not skillClip
+	local grip = if hold or (busy and not casting) then nil else restPoseOf(model)
 	local rest = grip
 	if stanceArms and stanceWeight > 0 and not busy and not hold then
 		rest = if grip then CharacterLife.blend(grip, stanceArms, stanceWeight) else stanceArms
@@ -1961,9 +1966,30 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		release(rig)
 		return
 	end
+	if casting and grip and skillPose then
+		skillPose = SkillPose.withGrip(skillPose, skillWeight, grip, restWeight)
+	end
+	-- 2026-12-22: a cast on the run leaves the legs and the root to the walk (Motion.run)
+	local legShare = 1
+	if casting and play and play.motion.run then
+		local hrp = model:FindFirstChild("HumanoidRootPart")
+		local v = if hrp and hrp:IsA("BasePart") then hrp.AssemblyLinearVelocity else Vector3.zero
+		legShare = 1 - math.clamp(Vector3.new(v.X, 0, v.Z).Magnitude / RUN_LEGS_SPEED, 0, 1)
+	end
 	for joint, ref in rig.joints do
 		local fromRest = if rest then rest[joint] else nil
 		local fromSkill = skillPose and skillPose[joint]
+		if fromSkill and legShare < 1 and LEG_JOINTS[joint] then
+			if legShare <= 0 then
+				fromSkill = nil
+			else
+				local scaled = table.create(#fromSkill, 0)
+				for i, x in fromSkill do
+					scaled[i] = x * legShare
+				end
+				fromSkill = scaled
+			end
+		end
 		-- the living layer adds to whatever else poses the joint (never under a skill's own motion of it)
 		local lifeA = if life and not fromSkill then life[joint] else nil
 		-- S96: the rider's legs and body lift (a skill dismounts, so the two meet only for a frame)
@@ -1978,6 +2004,11 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		local own: number
 		if fromSkill then
 			own = if joint == "waist" then skillWeight * 0.85 else skillWeight
+			if fromRest then
+				own += (1 - skillWeight) * restWeight * (RestShare[joint] or 1)
+			elseif LEG_JOINTS[joint] then
+				own *= legShare
+			end
 		elseif fromRide then
 			own = 1
 		elseif isAttackJoint and pose then

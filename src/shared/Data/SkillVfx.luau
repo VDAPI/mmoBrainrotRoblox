@@ -660,7 +660,7 @@ local SkillVfx: { [string]: Entry } = {
 		color = "element",
 		sound = "",
 		projectile = "orb",
-		launch = "both",
+		launch = "weapon",
 		impact = { "sgmElemCore", "sgmFireballBlast", "sgmElemAsh" },
 		landsAfter = true,
 		telegraph = "circle",
@@ -753,7 +753,7 @@ local SkillVfx: { [string]: Entry } = {
 		color = "element",
 		sound = "",
 		projectile = "orb",
-		launch = "both",
+		launch = "l",
 		impact = { "sgmHeatFlash", "sgmPyroblastBlast", "sgmCinders" },
 		shake = 0.4,
 		size = 1.7,
@@ -1128,6 +1128,7 @@ local SkillVfx: { [string]: Entry } = {
 		extras = { angelSave = { "sgcAngelSave", "sgcAngelWings" } }, -- the angel catches a falling ally
 	}),
 	fortuneDice = e({
+		launch = "l",
 		color = "#E8C25A",
 		sound = "",
 		projectile = "die",

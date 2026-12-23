@@ -1,0 +1,219 @@
+{
+ "id": "animacje-R07",
+ "tytul": "Bastion, jad i mróz",
+ "data": "2026-12-23",
+ "opis": "Na filmie od lewej: kamera gracza, przód, bok. Sam ruch, bez efektów świetlnych.",
+ "obszar": "animacje",
+ "karty": [
+  {
+   "id": "animacje.lastBastion",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Wojownik",
+   "tytul": "Ostatni Bastion",
+   "opis": "A: wbija broń w ziemię i siada za nią całym ciężarem jak kotwica. B: ostrze zatrzaskuje się nad czołem jak dach i przyjmuje niewidzialny cios.",
+   "zmiana": "Widać, że Wojownik się nie ruszy: broń i nogi trzymają pozycję, a ciało pracuje.",
+   "gdzie": "Jednoręczny miecz, osobno z tarczą i dwuręcznym.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lastBastion@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lastBastion@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lastBastion.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lastBastion@v1a_tarcza.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z tarczą",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lastBastion@v1b_tarcza.mp4"
+    },
+    {
+     "id": "x3",
+     "tytul": "A dwuręczny",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lastBastion@v1a_2h.mp4"
+    },
+    {
+     "id": "x4",
+     "tytul": "B dwuręczny",
+     "plik": "/mnt/project-files/zespol/animacje/R01/lastBastion@v1b_2h.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.venomArrow",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Łowca",
+   "tytul": "Zatruta Strzała",
+   "opis": "A: macza grot w sakwie przy biodrze i strzela nisko, wychylony jak zza węgła. B: spokojnie przeciąga dłonią jad po bełcie i strzela z tylnej nogi.",
+   "zmiana": "Przed strzałem widać nakładanie jadu, więc nie wygląda jak zwykły strzał.",
+   "gdzie": "Kusza, osobny wariant dla łuku.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomArrow@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomArrow@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomArrow.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomArrow@v1a_luk.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z łukiem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/venomArrow@v1b_luk.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.blindingLight",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Kapłan",
+   "tytul": "Oślepienie",
+   "opis": "A: zasłania własne oczy przedramieniem i ciska błysk bronią w bok od siebie. B: zamyka światło w dłoniach i gwałtownie otwiera je jak okiennice.",
+   "zmiana": "Ruch mówi teraz o oślepianiu i pokazuje, gdzie idzie błysk.",
+   "gdzie": "Berło, osobny wariant dla Kostura Świętego.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blindingLight@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blindingLight@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blindingLight.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blindingLight@v1a_kostur.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z kosturem",
+     "plik": "/mnt/project-files/zespol/animacje/R01/blindingLight@v1b_kostur.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.frostNova",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Lodowa Nova",
+   "opis": "A: podskok, klęk i broń wbita w ziemię, potem ręka otwiera krąg mrozu. B: niski obrót na jednej nodze, głowica rysuje krąg przy ziemi.",
+   "zmiana": "Mróz wychodzi z ziemi, bo broń naprawdę do niej sięga.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostNova@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostNova@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostNova.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostNova@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/frostNova@v1b_wand.mp4"
+    }
+   ]
+  },
+  {
+   "id": "animacje.flameWave",
+   "autor": "Animator",
+   "etap": "Animacja",
+   "wersja": "v1",
+   "dzial": "Mag",
+   "tytul": "Fala Płomieni",
+   "opis": "A: niski, szeroki zamach jak kosą od prawej do lewej. B: opiera się na kiju i podeszwą wypycha falę ognia.",
+   "zmiana": "Ciało prowadzi falę po całym stożku, a kij nie przechodzi już przez nogę.",
+   "gdzie": "Kij, osobny wariant dla różdżki.",
+   "filmy": [
+    {
+     "id": "a",
+     "tytul": "Wersja A",
+     "plik": "/mnt/project-files/zespol/animacje/R01/flameWave@v1a.mp4",
+     "wybor": true
+    },
+    {
+     "id": "b",
+     "tytul": "Wersja B",
+     "plik": "/mnt/project-files/zespol/animacje/R01/flameWave@v1b.mp4",
+     "wybor": true
+    },
+    {
+     "id": "stara",
+     "tytul": "Obecna w grze",
+     "plik": "/mnt/project-files/zespol/animacje/R01/flameWave.mp4"
+    },
+    {
+     "id": "x1",
+     "tytul": "A z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/flameWave@v1a_wand.mp4"
+    },
+    {
+     "id": "x2",
+     "tytul": "B z różdżką",
+     "plik": "/mnt/project-files/zespol/animacje/R01/flameWave@v1b_wand.mp4"
+    }
+   ]
+  }
+ ]
+}
