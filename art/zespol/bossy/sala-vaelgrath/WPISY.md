@@ -5,11 +5,11 @@ Nic w `src/` nie zmieniałem. Niżej to, co trzeba zrobić przy wstawianiu do gr
 ## Co zmienia v2 (uwagi krytyka)
 1. **10 lamp**, liczone w skrypcie (`assert`). Reszta to otoczenie: `ambient()` odpowiada `Lighting.Ambient`, a Neon w renderze nie oświetla
    sąsiadów i nie rzuca cienia (jak w Roblox).
-2. **Posadzka matowa** (bez połysku), szczeliny węższe o ok. 40 % i ciemniejsze. Kosze dają słabą plamę w promieniu 9. W kadrach 2 i 3 leżą próbne kręgi ciosów.
+2. **Posadzka matowa** (bez połysku), szczeliny węższe o ok. 40 %, ich kontrast z taflą w renderze spadł o ok. 25–30 % (uwaga prosiła o 50 %: resztę da `pekniecie` `#34454F`). Kosze dają słabą plamę w promieniu 9. W kadrach 2 i 3 leżą próbne kręgi ciosów.
 3. **Oczodoły** głębokie, ślepe i czarne, w każdym jeden błysk szer. 4 (`oko`, osobny Neon: gra może go rozpalić w fazie 3). Czaszka i żuchwa rzeźbione
    w połowie i odbite, więc symetryczne (bez zębów i rogów, te też są parami); czarny odłamek usunięty.
 4. **Kręgi co ≤ 11** i szyja doprowadzona do potylicy: omija dziurę od zachodu, ostatni kręg tkwi w czaszce.
-5. **Ściany** z ok. 30 % mniejszym nasyceniem i 8 płaszczyzn lodu ze szczelinami (`sciana`). **Śmiałków 3**, ok. dwa razy więksi, jasni, stopy ok. 5 nad ziemią, przed kolcami.
+5. **Ściany** o mniejszym nasyceniu (w renderze ok. -23 %, w HEX ok. -40 %) i 8 płaszczyzn lodu ze szczelinami (`sciana`). **Śmiałków 3**, ok. dwa razy więksi, jasni, stopy ok. 5 nad ziemią, przed kolcami.
 Sloty kolorów: 83 → 55 w imporcie, w scenie 203 części; żaden powtarzany obiekt nie ma więcej niż 4.
 
 ## Co to jest
