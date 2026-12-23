@@ -2,12 +2,13 @@
 plan: kryjowka | grota below: (rock, bearing, where, scale, extra turn). where: 'wall' = back pressed into the wall,
 'by' = between the core and the wall (columns: height made to meet the ceiling), a number = distance from the room's
 centre (hang: from the ceiling, rubble: on the floor). What breaks cavespots --check is pushed outwards until it fits."""
-import json, math, os, re, subprocess, sys
+import json, math, os, subprocess, sys
 
 VIEW, ROOM, PAL, PLAN, OUT = sys.argv[1:]
 D = json.load(open(VIEW)); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = next(r for r in D['rooms'] if r['i'] == int(ROOM))
 SELF = 'art/zespol/jaskinie/skaly'
+PAINT = {k: [v['kolor'], v['material']] for k, v in json.load(open(f'{SELF}/palety.json'))['palety'][PAL].items()}
 DEPTH = dict(buttress=12, ledge=8, boulders=10, spikes=10, column=14, arch=10)
 PLANS = {
     'kryjowka': [
@@ -78,7 +79,8 @@ def entry(it, push):
     if kind not in ('hang', 'rubble'):  # on the edge of a terrace: stand on the lower floor, not in the air
         y = min([y] + [c[0] + 1.5 for c in around])
     if kind == 'hang':
-        y = min(q[1] + 0.8, roof + 0.2)
+        rim = [cell(x + math.cos(t * math.pi / 6) * k * s, z + math.sin(t * math.pi / 6) * k * s) for t in range(12) for k in (3, 6, 9)]
+        y = max([c[1] for c in rim + [q] if c and c[1] < 60] + [0])  # the highest ceiling over the bundle: the collar is all in the rock
         if q[1] > 60 or y - 14 * s < q[0] + 14.5:
             sc = [s, s, max(0.6, (y - q[0] - 14.6) / 14)] if q[1] < 60 else None
             if not sc:
@@ -86,11 +88,11 @@ def entry(it, push):
     if kind == 'column':
         if q[1] > 60:
             return None
-        sc = [s, s, min(1.1, max(0.6, (roof - y + 4) / 40))]
+        sc = [s, s, min(1.25, max(0.6, (roof - y + 2.5) / 40))]
     if kind == 'rubble':
         sc = [s, s, 1]
         y = max(cell(x + u, z + v)[0] for u in (-3, 0, 3) for v in (-3, 0, 3) if cell(x + u, z + v))
-    return {'glb': f'{SELF}/cave_rock_{n}.glb', 'pal': PAL, 'p': [round(x, 1), round(y, 1), round(z, 1)], 'rot': round(face + turn) % 360,
+    return {'glb': f'{SELF}/cave_rock_{n}.glb', 'paint': PAINT, 'p': [round(x, 1), round(y, 1), round(z, 1)], 'rot': round(face + turn) % 360,
             's': [round(v, 2) for v in sc]}
 
 

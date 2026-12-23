@@ -2,7 +2,8 @@
  "opis": "Część siatki -> kolor i materiał Roblox. Nazwy części: skala (główna), ciemna (szczeliny, spody), nalot (góra).",
  "palety": {
   "skala":  { "skala": { "kolor": "#6B6E74", "material": "Slate" }, "ciemna": { "kolor": "#34363C", "material": "Basalt" }, "nalot": { "kolor": "#93959A", "material": "Slate" } },
-  "mech":   { "skala": { "kolor": "#5F645F", "material": "Slate" }, "ciemna": { "kolor": "#2B302E", "material": "Basalt" }, "nalot": { "kolor": "#4F6B34", "material": "Grass" } },
+  "granat": { "skala": { "kolor": "#4C566A", "material": "Slate" }, "ciemna": { "kolor": "#262C3A", "material": "Basalt" }, "nalot": { "kolor": "#66728A", "material": "Slate" } },
+  "mech":   { "skala": { "kolor": "#56625F", "material": "Slate" }, "ciemna": { "kolor": "#28312F", "material": "Basalt" }, "nalot": { "kolor": "#456B35", "material": "Grass" } },
   "lod":    { "skala": { "kolor": "#7A9CB8", "material": "Slate" }, "ciemna": { "kolor": "#35506E", "material": "Basalt" }, "nalot": { "kolor": "#DCE8F2", "material": "Snow" } },
   "bazalt": { "skala": { "kolor": "#3D3A40", "material": "Basalt" }, "ciemna": { "kolor": "#1B191D", "material": "Basalt" }, "nalot": { "kolor": "#6A5F5C", "material": "Slate" } },
   "kosc":   { "skala": { "kolor": "#A08D6E", "material": "Sandstone" }, "ciemna": { "kolor": "#55452F", "material": "Sandstone" }, "nalot": { "kolor": "#CDBE9C", "material": "Limestone" } }
