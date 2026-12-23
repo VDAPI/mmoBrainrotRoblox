@@ -20,6 +20,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -41,7 +42,7 @@ local function pictureOf(use: Use, m: Model.Model, i: number): { art: string?, i
 	local def = if type(entry.equipped.outfit) == "string" then Cosmetics.get(entry.equipped.outfit) else nil
 	local mine = use(m.classId)
 	if def and CharacterLook.allowed(def, mine) then
-		return { art = UiArt.cosmetic(def.id), icon = def.icon, color = def.color }
+		return { art = UiArtState.cosmetic(use, def.id), icon = def.icon, color = def.color }
 	end
 	local class = if type(mine) == "string" then Classes.get(mine) else nil
 	return {

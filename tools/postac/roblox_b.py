@@ -46,6 +46,8 @@ zimowe_swieto.py --variant v5 (GLB and maps from the round's renders, <round>/<i
 R10 (2026-12-23), the four class outfits every character starts in (Data/ClassLooks `bodyB`): baza_wojownik.py,
 baza_mag.py and baza_kaplan.py --variant v5, baza_lowca.py --variant v3 (GLB and maps from the round's renders), built
 with `--only baza_wojownik,baza_mag,baza_kaplan,baza_lowca`.
+R11 (2026-12-23), three older skins remade (their ids stay, Data/Cosmetics `bodyB`): pan_choragwi.py --variant v3,
+pogromca.py --variant v3, straz_switu.py --variant v4, built with `--only pan_choragwi,pogromca,straz_switu`.
 """
 
 import itertools
@@ -379,6 +381,41 @@ OUTFITS = {
         "fit": "strict",
         "hair": "all",
         "rigid": ["Kolczan"],  # the hip quiver, 100% LowerTorso
+    },
+    # postac R11 (owner 2026-12-23, all 100): the older skins outfit_warrior_bannerlord, outfit_cleric_inquisitor and
+    # outfit_cleric_dawnguard on body B.
+    "pan_choragwi": {
+        "glb": "v3_pan_choragwi.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spod", "L2_Napiersnik", "L3_Naramienniki", "L3_Rece", "L4_Tabard", "L5_Pas", "L6_Buty",
+                   "L5_Peleryna"],
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        "hair": "all",
+        # the pole with its bucket and crossbar on UpperTorso; the cloth with its loops and tassels one piece on the
+        # bone Banner, swinging from the bar (WPISY: walk 9, run 24 deg)
+        "rigid": ["L7_Choragiew"],
+        "swing": {"Banner": {"amp": 1.3, "most": 0.45}},
+    },
+    "pogromca": {
+        "glb": "v3_pogromca.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnie", "L2_Plaszcz", "L3_Pancerz", "L4_Pas", "L6_Buty", "L5_Peleryna"],
+        "loose": ["L2_Plaszcz", "L5_Peleryna"],
+        "fit": "strict",
+        # the hat: rigid on the head; the hair below the brim shows (`low`), an old hairstyle without a cut is hidden
+        "rigid": ["L7_Kapelusz"],
+        "hood": True,
+        "hair": "low",
+    },
+    "straz_switu": {
+        "glb": "v4_straz_switu.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Tunika", "L3_Kolczuga", "L4_Zbroja", "L6_Pas", "L7_Buty"],
+        "fit": "strict",
+        "hair": "all",
+        # the feather wings: rigid, UpperTorso only
+        "rigid": ["L5_Skrzydla"],
     },
 }
 

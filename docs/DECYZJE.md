@@ -8554,3 +8554,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   gotowej sylwetki. „Cofnij” (20 kroków) zastąpiło „Domyślny”.
 - Kolor oczu głowy B jest rozjaśniany (×1,35 tęczówka, ×1,15 biel) tylko w `AvatarBuild.eyePaint`; zapis zostaje bez zmian.
 - Kark głowy B nie bierze farby z brody: szew szyi ma własne UV (wymaga ponownego importu `face_b_heads.glb` razem z ozdobami).
+
+## 2026-12-23 postac R11: trzy stare stroje na ciele B (Pan Chorągwi, Pogromca, Straż Świtu)
+- Id, źródło (sklep i oferta tygodnia) i posiadacze bez zmian; `outfit_warrior_bannerlord`, `outfit_cleric_inquisitor` i
+  `outfit_cleric_dawnguard` dostały `bodyB`, a zestaw `kit_*` zostaje zastępnikiem do wgrania modeli. Nazwy bez zmian (en „Slayer”).
+- Cena 600 za każdy (było 1200, 900, 1200); `Data/Cosmetics` to wygląd, nie balans, więc bez wpisu w `balance_reasons`.
+- „Nowy” strój w garderobie to ten z `bodyB` (`WardrobeShelf.isNew`), nie ten z id `outfit_b_*`: przerobione stare stoją wśród nowych.
+- Obraz przerobionego stroju to osobne pole `kosmetyki/<id>_b` (`UiArt.remadeOutfit`, `UiArtState.cosmetic`): do wgrania
+  arkusza kafelek pokazuje stary obraz. Nowy arkusz `ui_shop_09.png`, bo `ui_shop_08.png` jest już wgrany.
+- Chorągiew Pana Chorągwi: drzewce sztywne na UpperTorso, płótno z chwostami jako jedna część na kości `Banner` (zawias na poprzeczce).

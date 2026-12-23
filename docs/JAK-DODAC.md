@@ -614,6 +614,8 @@
   figurze `rigid` z `AvatarBuild.applyProcedural`: ViewportFrame i posąg bez Humanoida nie dopasowują warstw, surowe
   stały obok ciała) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
   wyłączony: własne wagi). Test `layeredlook.spec`.
+- **Stary strój przerobiony na ciało B** (R11): `{ bodyB = "<id>" }` przy tym samym wpisie w `Data/Cosmetics` (id i źródło bez zmian),
+  wpis w `OutfitsB`, obraz kafelka `kosmetyki/<id kosmetyku>_b` w nowym arkuszu (stary obraz zostaje do jego wgrania).
 - **Podstawowy strój klasy** (R10): `bodyB` przy `kit` w `Data/ClassLooks`, wpis w `OutfitsB`, obraz kafelka `outfit_class_<klasa>`.
 - **Ciało B / strój warstwowy na ciele B** (postac R02, 2026-12-16): strój modelowany na `tools/postac/cialo_b.py`
   (moduł `tools/postac/stroje/<id>.py`, warstwy jako obiekty skórowane na kości R15, GLB + mapy kolor / normal / MR),

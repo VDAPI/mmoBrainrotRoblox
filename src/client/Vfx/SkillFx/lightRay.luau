@@ -305,7 +305,7 @@ end
 
 -- Zenith: one tick of the ray between two moving points.
 local function ray(
-	ctx: Fx.Ctx,
+	_ctx: Fx.Ctx,
 	ends: () -> (Vector3?, Vector3?),
 	width: number,
 	seconds: number,
