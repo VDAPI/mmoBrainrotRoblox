@@ -17,7 +17,8 @@ from build import *                                 # noqa: E402,F401,F403
 from build import Geo, LIGHTS                       # noqa: E402
 import kit                                          # noqa: E402
 
-STONE4 = {**B.STONE3, 'kora': ('3F352B', 'Wood', 0.95), 'lisc': ('3E5733', 'LeafyGrass', 1.0), 'lisc2': ('2C4229', 'LeafyGrass', 1.0)}
+STONE4 = {**B.STONE3, 'blask2': ('6C3B16', 'Neon', 0.8),      # v5's back wall: v3's blask, 30% darker
+          'kora': ('3F352B', 'Wood', 0.95), 'lisc': ('3E5733', 'LeafyGrass', 1.0), 'lisc2': ('2C4229', 'LeafyGrass', 1.0)}
 kit.MATS.update(STONE4)
 
 
@@ -37,7 +38,8 @@ def window(g, o, u, s, z0, hw, zs, zt, glow=0.35, fr=0.32):
     light(g, (oo[0] + n[0] * 1.1, oo[1] + n[1] * 1.1, (z0 + zt) / 2), glow)
 
 
-def mauzoleum():
+def mauzoleum(v5=False):
+    """v5: no streaks (whole dark stones instead), the gable's right-hand stones half a course lower, an urn and two lights inside."""
     g, rng = Geo('cme'), random.Random(402)
     LIGHTS.clear()
     g.push(Matrix.Translation((0, 1.6, 0)))
@@ -64,9 +66,12 @@ def mauzoleum():
         # pier on the corner, one stone a course and a half, tones never repeat upward
         n = norm2(a)
         for k, (p, q) in enumerate(((0.7, 2.75), (2.81, 5.3), (5.36, 7.3))):
-            obox(g, ('k_mid', 'k_dark', 'k_light', 'k_mid', 'k_dark')[(i * 2 + k * (1 + i % 2)) % 5], (n[0] * (R + 0.08), n[1] * (R + 0.08)), (-n[1], n[0]),
+            tone = ('k_mid', 'k_dark', 'k_light', 'k_mid', 'k_dark')[(i * 2 + k * (1 + i % 2)) % 5]
+            if v5:
+                tone = ('k_mid k_light k_dark', 'k_dark k_mid k_light', 'k_mid k_light k_mid', 'k_dark k_mid k_dark')[i % 4].split()[k]
+            obox(g, tone, (n[0] * (R + 0.08), n[1] * (R + 0.08)), (-n[1], n[0]),
                  0.56 - 0.03 * (k % 2), 0.4, p, q, skip=('b',) if k else ())
-        if i not in (F, 1):
+        if i not in (F, 1) and not v5:
             damp(g, rng, a, u, 0.75, 1.35 + rng.uniform(0, 0.3), 7.28, rng.uniform(1.0, 1.9), 0.152, 1)
     # the door's wall: core round the opening
     m = len(op)
@@ -88,15 +93,21 @@ def mauzoleum():
             pts = [le(a, b, t0), le(a, b, t1), le(d, c, t1), le(d, c, t0)]
             loft(g, ('k_light', 'k_mid')[(i + k) % 2], [[(x, -A + 0.02, z) for x, z in pts], [(x, -A - 0.28, z) for x, z in pts]], cap0=False)
         g.poly('k_dark', [(a[0], -A, a[1]), (b[0], -A, b[1]), (b[0], -A + 0.7, b[1]), (a[0], -A + 0.7, a[1])])
-        g.poly('blask' if 1 < i < m - 3 else 'otwor', [(a[0], -A + 0.7, a[1]), (b[0], -A + 0.7, b[1]), (b[0], yb, b[1]), (a[0], yb, a[1])])
-    face_poly(g, 'blask', (0, yb), (1, 0), op)
+        g.poly('k_dark' if v5 else 'blask' if 1 < i < m - 3 else 'otwor', [(a[0], -A + 0.7, a[1]), (b[0], -A + 0.7, b[1]), (b[0], yb, b[1]), (a[0], yb, a[1])])
+    face_poly(g, 'blask2' if v5 else 'blask', (0, yb), (1, 0), op)
     g.poly('k_dark', [(-hw, -A - 0.28, Z0 + 0.01), (hw, -A - 0.28, Z0 + 0.01), (hw, yb, Z0 + 0.01), (-hw, yb, Z0 + 0.01)])
-    # the tomb chest inside with candles on it
-    box(g, 'k_dark', -0.8, 0.8, yb - 1.2, yb - 0.1, Z0, 1.85, skip=('-z', '+z', '+y'))
-    box(g, 'k_mid', -0.95, 0.95, yb - 1.35, yb - 0.05, 1.85, 2.1, skip=('+y',))
-    for x, y, h, w in ((-0.55, 0.7, 0.75, 0.13), (-0.2, 0.95, 0.4, 0.13), (0.5, 0.75, 0.55, 0.14)):
-        lathe(g, 'kwiat2', (x, yb - y), [(w, 2.1), (w * 0.9, 2.1 + h)], 4)
-        lathe(g, 'ogien', (x, yb - y), [(0.05, 2.1 + h), (0.12, 2.3 + h), (0, 2.65 + h)], 4, cap1=False)
+    if v5:      # an urn on a low footstone left of the middle, two grave lights on the floor to its right
+        prism(g, 'k_dark', circle(-0.42, yb - 1.0, 0.72, 6, 0.2), Z0, Z0 + 0.5, caps=(False, True), prof_top=circle(-0.42, yb - 1.0, 0.64, 6, 0.2))
+        lathe(g, 'k_light', (-0.42, yb - 1.0), [(0.3, Z0 + 0.5), (0.2, Z0 + 0.62), (0.5, Z0 + 1.2), (0.44, Z0 + 1.5), (0.24, Z0 + 1.72), (0.34, Z0 + 1.8), (0.3, Z0 + 1.92), (0, Z0 + 2.15)], 6, cap1=False)
+        candle(g, (0.62, yb - 1.35), Z0, 1.25, 4)
+        candle(g, (0.98, yb - 0.7), Z0, 0.95, 4)
+    else:
+        # the tomb chest inside with candles on it
+        box(g, 'k_dark', -0.8, 0.8, yb - 1.2, yb - 0.1, Z0, 1.85, skip=('-z', '+z', '+y'))
+        box(g, 'k_mid', -0.95, 0.95, yb - 1.35, yb - 0.05, 1.85, 2.1, skip=('+y',))
+        for x, y, h, w in ((-0.55, 0.7, 0.75, 0.13), (-0.2, 0.95, 0.4, 0.13), (0.5, 0.75, 0.55, 0.14)):
+            lathe(g, 'kwiat2', (x, yb - y), [(w, 2.1), (w * 0.9, 2.1 + h)], 4)
+            lathe(g, 'ogien', (x, yb - y), [(0.05, 2.1 + h), (0.12, 2.3 + h), (0, 2.65 + h)], 4, cap1=False)
     light(g, (0, -A + 0.9, 3.2), 0.5)
     # two leaves thrown open into the porch: upright boards
     ztop = lambda q: zs + (zt - zs) * math.sqrt(max(0.0, 1 - ((hw - q) / hw) ** 2))
@@ -130,7 +141,10 @@ def mauzoleum():
     ze, zr, hx = 6.45, 9.75, 3.45
     flat_xz(g, 'k_dark', [(-3.4, ze), (3.4, ze), (3.4, ze + 0.12), (0, zr - 0.12), (-3.4, ze + 0.12)], -7.3)
     masonry(g, (-3.05, -7.3), (1, 0), [ze, 7.2, 8.0, 8.9], rng, lambda p, q: ((q - ze) * 0.98 + 0.1, 6.1 - (q - ze) * 0.98 - 0.1),
-            holes=[(3.05 - 0.95, 3.05 + 0.95, 6.5, 8.55)], b=(1.1, 1.7), fid='mauz szczyt', off=0.06, lite=True)
+            holes=[(3.05 - 0.95, 6.2 if v5 else 3.05 + 0.95, 6.5, 8.95 if v5 else 8.55)], b=(1.1, 1.7), fid='mauz szczyt', off=0.06, lite=True)
+    if v5:      # right of the roundel: a thin stone first, so the next one sits half a course lower than its twin on the left
+        for z0_, z1_, key, d in ((6.48, 6.82, 'k_dark', 0.06), (6.88, 7.62, 'k_mid', 0.09)):
+            block(g, key, (-3.05, -7.3), (1, 0), 4.0, 6.0 - (z1_ - ze) * 0.98, z0_, z1_, d, 0.03, lite=True)
     ci = circle(0, 7.5, 0.98, 10, math.pi / 10)
     loft(g, 'k_mid', [[(x, -7.28, z) for x, z in ci], [(x, -7.46, z) for x, z in ci]], cap0=False)
     wreath(g, 'k_light', (0, 7.5), -7.47, 0.62, 0.94, 9)
@@ -170,8 +184,8 @@ def mauzoleum():
         for r0, r1 in ((0, 0.34), (0.34, 0.68), (0.68, 1.0)):
             k0, k1 = rad(r0) + 0.12, rad(r1) + 0.12
             for s in (-1, 1):
-                w0, w1 = 0.24, 0.18
-                q = [(a[0] * k0 + t[0] * s * w0, a[1] * k0 + t[1] * s * w0, zz(r0) - 0.02), (a[0] * k1 + t[0] * s * w1, a[1] * k1 + t[1] * s * w1, zz(r1) + 0.0),
+                w0, w1, lo = (0.36, 0.28, 0.14) if v5 else (0.24, 0.18, 0.02)      # v5: wide enough to cover the tiles' lifted ends
+                q = [(a[0] * k0 + t[0] * s * w0, a[1] * k0 + t[1] * s * w0, zz(r0) - lo), (a[0] * k1 + t[0] * s * w1, a[1] * k1 + t[1] * s * w1, zz(r1) + 0.02 - lo),
                      (a[0] * k1, a[1] * k1, zz(r1) + 0.26), (a[0] * k0, a[1] * k0, zz(r0) + 0.26)]
                 g.poly('dach', q if s > 0 else q[::-1])
         o0, o1, i0, i1 = [(p[0] * k, p[1] * k, z) for p, k, z in ((a, RE + 0.3, z0 - 0.02), (b, RE + 0.3, z0 - 0.02), (a, R + 0.4, z0 + 0.02), (b, R + 0.4, z0 + 0.02))]
