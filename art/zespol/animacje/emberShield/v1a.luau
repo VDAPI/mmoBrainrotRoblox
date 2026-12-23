@@ -2,9 +2,9 @@
 -- Ember Shield v1a (animacje.emberShield, R01): the wall of embers. 0.08: a short hop, the weapon lifted. 0.165: both
 -- feet stamp wide, the weapon knocks on the ground, the left hand scoops at the ground between the knees. 0.225: the fire is
 -- torn up from under the feet. 0.28 (hit): the left forearm stands upright as a wall before the face, the palm to the mage,
--- the body low behind it in a deep straddle square to the player's camera. 0.35: the legs push the wall up over the brow.
+-- the body low behind it in a deep straddle square to the player's camera. 0.35: the legs push the wall up over the brow, the hand above the head.
 -- 0.50: it settles before the chest. 0.63-0.74: rises, the feet step in one after the other.
--- Main keys = wand (FORWARD mount: held out low on the right, its tip at the ground); variant staff (UPRIGHT mount: planted
+-- Main keys = wand (FORWARD mount: held low beside the right knee, its tip near the ground); variant staff (UPRIGHT mount: planted
 -- upright from the stamp on). `run`: on the move the arms and the waist play it alone.
 -- Arms by oslona.py, then tools/anim/film/kin.py from v1a.spec.py; joints as in Data/SkillMotions.
 
@@ -35,9 +35,9 @@ return {
 			pose = {
 				root = { -5, -12, 0, -0.32 },
 				waist = { -12, 0, 0 },
-				rShoulder = { 16.5, 57.5, 73.3 },
-				rElbow = { 0.3, 0, 0 },
-				rWrist = { -59.7, 0, -59.9 },
+				rShoulder = { 17.5, 56.7, 72.6 },
+				rElbow = { 0.6, 0, 0 },
+				rWrist = { -59.8, 0, -59.8 },
 				lShoulder = { 19, 24.8, 4.1 },
 				lElbow = { 24.1, 0, 0 },
 				lWrist = { 7.3, 0, 0.7 },
@@ -54,7 +54,7 @@ return {
 			pose = {
 				root = { -13, -20, 0, -0.78 },
 				waist = { -28, 0, 0 },
-				rShoulder = { -42.9, 58.4, 106.3 },
+				rShoulder = { -19.9, 71.4, 92.3 },
 				rElbow = { 0.1, 0, 0 },
 				rWrist = { -59.9, 0, -60 },
 				lShoulder = { 30.5, 36.5, 30.6 },
@@ -74,7 +74,7 @@ return {
 			pose = {
 				root = { -9, -20, 0, -0.8 },
 				waist = { -16, -3, 0 },
-				rShoulder = { -59.9, 69.4, 89.3 },
+				rShoulder = { -13.9, 75.4, 73.3 },
 				rElbow = { 0.1, 0, 0 },
 				rWrist = { -59.9, 0, -60 },
 				lShoulder = { 27.7, 33.7, 16.5 },
@@ -94,7 +94,7 @@ return {
 			pose = {
 				root = { -6, -20, 0, -0.78 },
 				waist = { -11, -4, 0 },
-				rShoulder = { -61.9, 64.4, 80.3 },
+				rShoulder = { -15.9, 77.4, 63.3 },
 				rElbow = { 0.1, 0, 0 },
 				rWrist = { -59.9, 0, -60 },
 				lShoulder = { 137.6, -25.2, -14 },
@@ -112,19 +112,19 @@ return {
 		{
 			t = 0.35,
 			pose = {
-				root = { -3, -18, 0, -0.68 },
-				waist = { -5, -4, 0 },
-				rShoulder = { -62.2, 75.3, 64.4 },
+				root = { -2, -18, 0, -0.48 },
+				waist = { -2, -4, 0 },
+				rShoulder = { -15.2, 77.3, 49.4 },
 				rElbow = { 0.4, 0, 0 },
 				rWrist = { -60, 0, -60 },
-				lShoulder = { 139.9, -34.6, -14.5 },
-				lElbow = { 42.1, 0, 0 },
-				lWrist = { -11.2, 0, 7.3 },
-				rHip = { 36.8, 14.4, 32 },
-				lHip = { 63.5, 14.4, -31 },
-				rKnee = { 87.2 },
-				lKnee = { 85 },
-				neck = { 9.5, 22.3, 0 },
+				lShoulder = { 149.6, -42.2, -14 },
+				lElbow = { 25.8, 0, 0 },
+				lWrist = { -4.8, 0, 6.4 },
+				rHip = { 27.5, 14.4, 25 },
+				lHip = { 50, 14.4, -24.5 },
+				rKnee = { 70.5 },
+				lKnee = { 67.2 },
+				neck = { 5.8, 22.1, 0 },
 			},
 			ease = "out",
 		},
@@ -134,9 +134,9 @@ return {
 			pose = {
 				root = { -5, -14, 0, -0.62 },
 				waist = { -8, -2, 0 },
-				rShoulder = { 16.1, 33.4, 65.3 },
-				rElbow = { 0.1, 0, 0 },
-				rWrist = { -59.9, 0, -60 },
+				rShoulder = { 25.8, 40.3, 51.4 },
+				rElbow = { 0.4, 0, 0 },
+				rWrist = { -60, 0, -60 },
 				lShoulder = { 51.8, 17.9, -6.8 },
 				lElbow = { 108.8, 0, 0 },
 				lWrist = { -19.5, 0, 18.6 },
@@ -172,9 +172,9 @@ return {
 			pose = {
 				root = { 0, 0, 0, -0.06 },
 				waist = { -1, 0, 0 },
-				rShoulder = { 2.5, -9.4, 8.9 },
-				rElbow = { 33.7, 0, 0 },
-				rWrist = { -27, 0, -37.3 },
+				rShoulder = { 9.8, -8.4, 10.8 },
+				rElbow = { 18.3, 0, 0 },
+				rWrist = { -18.9, 0, -52.8 },
 				lShoulder = { -25.6, 6.2, -3.2 },
 				lElbow = { 54.2, 0, 0 },
 				lWrist = { -4.7, 0, -0.2 },
@@ -296,19 +296,19 @@ return {
 				{
 					t = 0.35,
 					pose = {
-						root = { -3, -18, 0, -0.68 },
-						waist = { -5, -4, 0 },
-						rShoulder = { -24.8, 19, 88.3 },
-						rElbow = { 82.7, 0, 0 },
-						rWrist = { -0.9, 0, -59.6 },
-						lShoulder = { 139.9, -34.6, -14.5 },
-						lElbow = { 42.1, 0, 0 },
-						lWrist = { -11.2, 0, 7.3 },
-						rHip = { 36.8, 14.4, 32 },
-						lHip = { 63.5, 14.4, -31 },
-						rKnee = { 87.2 },
-						lKnee = { 85 },
-						neck = { 9.5, 22.3, 0 },
+						root = { -2, -18, 0, -0.48 },
+						waist = { -2, -4, 0 },
+						rShoulder = { -29.4, 38.5, 74.7 },
+						rElbow = { 61.6, 0, 0 },
+						rWrist = { 1.3, 0, -55.9 },
+						lShoulder = { 149.6, -42.2, -14 },
+						lElbow = { 25.8, 0, 0 },
+						lWrist = { -4.8, 0, 6.4 },
+						rHip = { 27.5, 14.4, 25 },
+						lHip = { 50, 14.4, -24.5 },
+						rKnee = { 70.5 },
+						lKnee = { 67.2 },
+						neck = { 5.8, 22.1, 0 },
 					},
 					ease = "out",
 				},
@@ -318,9 +318,9 @@ return {
 					pose = {
 						root = { -5, -14, 0, -0.62 },
 						waist = { -8, -2, 0 },
-						rShoulder = { -23.8, 0, 84.3 },
-						rElbow = { 95.7, 0, 0 },
-						rWrist = { -15.9, 0, -55.6 },
+						rShoulder = { -20.4, -2.5, 81.7 },
+						rElbow = { 96.6, 0, 0 },
+						rWrist = { -20.7, 0, -58.9 },
 						lShoulder = { 51.8, 17.9, -6.8 },
 						lElbow = { 108.8, 0, 0 },
 						lWrist = { -19.5, 0, 18.6 },
