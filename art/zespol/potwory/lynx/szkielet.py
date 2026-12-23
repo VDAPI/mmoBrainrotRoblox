@@ -64,5 +64,7 @@ for s, sg in (("R", 1), ("L", -1)):
     MASK[f"H{s}_Knee"] = side(lambda x, y, z: (x > 0.1) & (y < 1.45) & (z > 0.5))
     MASK[f"H{s}_Hock"] = side(lambda x, y, z: (x > 0.1) & (y < 1.1) & (z > 1.2))
     MASK[f"H{s}_Paw"] = side(lambda x, y, z: (x > 0) & (y < 0.45) & (z > 0.5))
-SMOOTH = {"": 14, "Jaw": 2, "EarR": 3, "EarL": 3}
+SMOOTH = {"": 14, "Jaw": 2, "EarR": 3, "EarL": 3,
+          # the skin behind the elbow stretches over a wide strip as the arm swings back
+          "FR_Blade": 30, "FR_Shoulder": 30, "FL_Blade": 30, "FL_Shoulder": 30}
 NOSKIN = ["Root"]

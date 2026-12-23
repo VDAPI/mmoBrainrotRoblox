@@ -1,5 +1,7 @@
 """Straightens the lynx: the model rests with its head turned 48 degrees to its left; the neck and the head are turned
-back smoothly (no other vertex moves), so the skeleton (szkielet.py) and every motion start from a head that looks ahead.
+back smoothly, so the skeleton (szkielet.py) and every motion start from a head that looks ahead. The groove behind each
+upper arm is filled level with the flank (`fill`; at most 0.15 studs): in the gallop the arm swung back past it and it
+opened into a pocket.
 
   python3 art/zespol/potwory/lynx/prostuj.py MESH_DIR OUT_DIR
 
@@ -34,13 +36,23 @@ def straighten(p):
     return turn(p2, NECK, np.radians(NECK_TURN) * smooth(t / 0.8))
 
 
+def fill(p):
+    q = p.copy()
+    for sg, wide in ((1, 0.61), (-1, 0.56)):
+        x, y, z = p[:, 0] * sg, p[:, 1], p[:, 2]
+        w = smooth((y - 1.3) / 0.3) * smooth((2.1 - y) / 0.25) * smooth((z + 0.75) / 0.2) * smooth((0.35 - z) / 0.35)
+        on = (x > wide - 0.2) & (x < wide)
+        q[on, 0] = sg * (x + (wide - x) * w)[on]
+    return q
+
+
 def main(src, out):
     d = json.load(open(f"{src}/Monsters.lynx.json"))
     part = next(p for p in d["parts"] if p.get("mesh"))
     v = np.array(part["mesh"]["verts"], float).reshape(-1, 3)
     cf = np.array(part["cf"], float)
     r = cf[3:].reshape(3, 3)
-    p = straighten(v @ r.T + cf[:3])
+    p = fill(straighten(v @ r.T + cf[:3]))
     v2 = (p - cf[:3]) @ r
     # the part's frame sits in the middle of the new box, as Roblox has a mesh part's
     mid = (v2.min(0) + v2.max(0)) / 2

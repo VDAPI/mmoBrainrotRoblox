@@ -233,7 +233,8 @@ local function actions(o: { [string]: any }): { [string]: any }
 			key("R", 1, "inout", {}),
 		}),
 		-- the neck jerks up, stiffens, gives way and falls forward over the ring; the head strikes the ground, lifts
-		-- once and lies; the ring slackens
+		-- once and rolls onto its cheek; the ring slackens. (A turn of a neck already thrown over is a roll about
+		-- itself: the large nY lays the head on its side and spreads the bend over the last three bones.)
 		deathFall = {
 			strike = 0.14,
 			follow = 0.62,
@@ -244,10 +245,10 @@ local function actions(o: { [string]: any }): { [string]: any }
 				key("S", 1, "out", neck(-44, 20, { tC = deg(40), calmTail = 0.4 })),
 				key("F", 0.22, "inout", neck(-30, 14, { nY = deg(10), tC = deg(34), calmTail = 0.6 })),
 				key("F", 0.45, "in", neck(50, -14, { nY = deg(14), tC = deg(10), calmTail = 0.8 })),
-				key("F", 1, "in", neck(o.lie, o.chin, { nY = deg(12), tC = -deg(24), calmTail = 1 })),
-				key("R", 0.2, "out", neck(o.lie - 14, o.chin + 5, { nY = deg(12), tC = -deg(26), calmTail = 1 })),
-				key("R", 0.42, "in", neck(o.lie, o.chin, { nY = deg(13), tC = -deg(28), calmTail = 1 })),
-				key("R", 1, "inout", neck(o.lie, o.chin, { nY = deg(14), tC = -deg(32), calmTail = 1 })),
+				key("F", 1, "in", neck(212, 2, { nY = deg(34), tC = -deg(24), calmTail = 1 })),
+				key("R", 0.2, "out", neck(198, 8, { nY = deg(48), tC = -deg(26), calmTail = 1 })),
+				key("R", 0.42, "in", neck(216, 8, { nY = deg(72), tC = -deg(28), calmTail = 1 })),
+				key("R", 1, "inout", neck(224, 18, { nY = deg(100), tC = -deg(32), calmTail = 1 })),
 			},
 		},
 		-- the throes: the neck lashes from side to side, each time lower, and drops aslant over the ring
@@ -262,10 +263,10 @@ local function actions(o: { [string]: any }): { [string]: any }
 				key("F", 0.22, "inout", neck(46, 8, { nY = deg(44), tC = -deg(20), wig = deg(5) })),
 				key("F", 0.42, "inout", neck(-26, 10, { nY = -deg(42), tC = deg(40), wig = -deg(4) })),
 				key("F", 0.62, "inout", neck(30, 4, { nY = deg(26), tC = deg(4), calmTail = 0.5 })),
-				key("F", 1, "in", neck(o.lie, o.chin, { nY = -deg(38), tC = -deg(24), calmTail = 1 })),
-				key("R", 0.25, "out", neck(o.lie - 12, o.chin + 4, { nY = -deg(38), tC = -deg(26), calmTail = 1 })),
-				key("R", 0.5, "in", neck(o.lie, o.chin, { nY = -deg(39), tC = -deg(30), calmTail = 1 })),
-				key("R", 1, "inout", neck(o.lie, o.chin, { nY = -deg(40), tC = -deg(32), calmTail = 1 })),
+				key("F", 1, "in", neck(210, 3, { nY = -deg(62), tC = -deg(24), calmTail = 1 })),
+				key("R", 0.25, "out", neck(198, 10, { nY = -deg(74), tC = -deg(26), calmTail = 1 })),
+				key("R", 0.5, "in", neck(214, 6, { nY = -deg(82), tC = -deg(30), calmTail = 1 })),
+				key("R", 1, "inout", neck(218, 10, { nY = -deg(90), tC = -deg(32), calmTail = 1 })),
 			},
 		},
 	}
@@ -289,8 +290,8 @@ local A: { [string]: any } = {
 	stance = STANCE,
 	calm = {},
 	stalk = neck(46, 0), -- chasing it leans out over the ring
-	flinch = { push = 0.05, tilt = deg(3), drop = 0, squash = 0 },
-	stun = { roll = deg(1.5), pitch = deg(1.5), hz = 0.8, drop = 0, twitch = deg(8) },
+	flinch = { push = 0.05, tilt = deg(3), drop = 0, squash = 0, nP = deg(30) },
+	stun = { roll = deg(1.5), pitch = deg(1.5), hz = 0.8, drop = 0, twitch = deg(8), nP = deg(58) },
 	basic = { "strike", "strikeLow" },
 	abilities = {
 		poisonPool = "spit",
@@ -315,7 +316,7 @@ local A: { [string]: any } = {
 		stride = 3.2,
 		idleHz = 0.16,
 		idle = deg(2.2),
-		move = deg(11),
+		move = deg(15),
 		coil = 1,
 		lag = 0.2,
 		sway = deg(16),
@@ -326,11 +327,10 @@ local A: { [string]: any } = {
 A.actions = actions({
 	strike = { strike = 0.12, back = 62, out = 146, side = 8, lunge = 1, nose = 4 },
 	strikeLow = { strike = 0.12, back = 48, out = 168, side = -26, lunge = 1, nose = 8 },
-	lie = 208,
-	chin = -1,
 })
 
--- b: the cobra. It keeps its neck high and swaying, chases upright, strikes from above to the side, dies thrashing.
+-- b: the cobra. It keeps its neck high and swaying, chases upright, strikes from above to the side, then low and
+-- straight; it dies thrashing.
 local B: { [string]: any } = table.clone(A)
 B.stalk = neck(-22, 0)
 B.death = { { name = "deathFall", weight = 0.3 }, { name = "deathWrithe", weight = 0.7 } }
@@ -339,15 +339,14 @@ B.gaits = {
 	rush = gait({ stride = 2.4, yaw = deg(12), sway = 0.06, surge = 0.02 }),
 }
 B.bones = table.clone(A.bones)
-B.bones.move = deg(12)
+B.bones.move = deg(16)
 B.bones.stride = 2.4
 B.bones.sway = deg(24)
 B.bones.swayHz = 0.55
 B.actions = actions({
 	strike = { strike = 0.14, back = 40, out = 118, side = 44, lunge = 1, nose = -22 },
-	strikeLow = { strike = 0.14, back = 40, out = 118, side = -44, lunge = 1, nose = -22 },
-	lie = 208,
-	chin = -1,
+	-- (the second one low and straight, along the ground)
+	strikeLow = { strike = 0.12, back = 58, out = 172, side = 0, lunge = 1, nose = 4 },
 })
 
 return { a = A, b = B }

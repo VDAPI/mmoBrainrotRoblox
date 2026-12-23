@@ -4,7 +4,7 @@
 -- * They stalk: the body slung low between the shoulder blades, the head under the line of the back, long soft steps
 --   that stay on their prints; the chase is a bounding gallop driven by the back (arched as the hind feet reach past
 --   the fore feet, hollow in the flight).
--- * The blows: the right paw, the left paw, a bite, in turn; the leap from a deep crouch with the rump's wiggle.
+-- * The blows: both paws from the hind legs, the left paw, a bite, in turn (b: the right paw, a bite, the left paw); the leap from a deep crouch with the rump's wiggle.
 -- * Every pose stands on planted feet (`<leg>k` 1) unless a leg is let go with `free`.
 
 local MotionTimeline = require("../../Logic/MotionTimeline")
@@ -255,16 +255,31 @@ local BITE: Action = {
 	keys = {
 		key(
 			"A",
+			0.7,
+			"inout",
+			s(EARS_FLAT, jaw(10), {
+				bz = 0.4,
+				by = -0.3,
+				bpitch = deg(3),
+				sflex = deg(36),
+				npitch = deg(38),
+				hpitch = deg(-40),
+				tpitch = deg(12),
+			}, foot("FL", 0, 0.1), foot("FR", 0, 0.06))
+		),
+		key(
+			"A",
 			1,
-			"out",
-			s(EARS_FLAT, jaw(12), {
-				bz = 0.24,
-				by = -0.26,
-				bpitch = deg(2),
-				sflex = deg(26),
-				npitch = deg(2),
-				hpitch = deg(4),
-			})
+			"inout",
+			s(EARS_FLAT, jaw(16), {
+				bz = 0.46,
+				by = -0.34,
+				bpitch = deg(3),
+				sflex = deg(40),
+				npitch = deg(38),
+				hpitch = deg(-42),
+				tpitch = deg(14),
+			}, foot("FL", 0, 0.1), foot("FR", 0, 0.06))
 		),
 		key(
 			"S",
@@ -330,7 +345,7 @@ local BITE: Action = {
 	},
 }
 
--- (version b's first blow) Both paws: a hop up on the hind legs, both fore paws high, slammed down onto the target.
+-- Both paws: up on the hind legs, the fore paws high beside the head (the right one leading), slammed down onto the target.
 local HAMMER: Action = {
 	strike = 0.17,
 	follow = 0.22,
@@ -355,7 +370,7 @@ local HAMMER: Action = {
 				sflex = deg(4),
 				npitch = deg(38),
 				hpitch = deg(6),
-			}, free("FL", 48, 88, 40, 14), free("FR", 56, 80, 40, 14))
+			}, free("FL", 58, 84, 36, 14), free("FR", 82, 66, 30, 18))
 		),
 		key(
 			"S",
@@ -1022,143 +1037,55 @@ local LISTEN: Action = {
 
 ---------------------------------------------------------------- the deaths
 
--- On its left side: the blow throws the head up, the legs on the left give way, it goes over that flank, bumps once, and
--- then the strength leaves it: the legs slide out loose, the head rolls down last.
-local DEATH_SIDE: Action = {
-	strike = 0.62,
-	follow = 0.3,
-	recover = 0.75,
-	hold = true,
-	legs = true,
-	full = true,
-	keys = {
+-- How both end: flat on the left flank, one small bump, then the strength leaves it: the legs slide out loose, the head
+-- rolls down last. `z`: how far ahead of its place the body came down.
+local function lying(z: number): { MotionTimeline.Key }
+	local at: Pose = { bx = -0.13, bz = z, bpx = -0.3 }
+	return {
 		key(
-			"A",
-			1,
-			"out",
-			merge(FEET, EARS_FLAT, jaw(26), {
-				by = -0.06,
-				bz = 0.08,
-				bx = 0.04,
-				broll = deg(-5),
-				sflex = deg(-10),
-				npitch = deg(-14),
-				hpitch = deg(-14),
-				hroll = deg(-8),
-			})
-		),
-		key(
-			"S",
-			0.42,
-			"inout",
-			merge(FEET, EARS_FLAT, jaw(18), {
-				by = -0.3,
-				bx = -0.06,
-				bpx = -0.3,
-				broll = deg(20),
-				bpitch = deg(-5),
-				sflex = deg(12),
-				syaw = deg(8),
-				npitch = deg(14),
-				nyaw = deg(8),
-				hroll = deg(-10),
-			}, foot("FL", 0.07, 0), foot("HL", 0.05, 0))
-		),
-		key(
-			"S",
+			"F",
 			1,
 			"in",
 			merge(
 				EARS_FLAT,
 				jaw(12),
-				{
-					by = 0.1,
-					bx = -0.12,
-					bpx = -0.3,
-					broll = deg(86),
-					sflex = deg(18),
-					npitch = deg(4),
-					nyaw = deg(-12),
-					hyaw = deg(-8),
-					tpitch = deg(16),
-				},
-				free("FL", 22, 60, 20, -24),
-				free("FR", 34, 58, 30, 10),
-				free("HL", 14, 60, 10, -24),
-				free("HR", 26, 54, 10, 12)
-			)
-		),
-		key(
-			"F",
-			0.35,
-			"out",
-			merge(
-				jaw(16),
-				{
-					by = 0.15,
-					bx = -0.13,
-					bpx = -0.3,
-					broll = deg(80),
-					sflex = deg(6),
-					npitch = deg(-4),
-					nyaw = deg(8),
-					hyaw = deg(6),
-					earL = deg(30),
-					earR = deg(30),
-					tpitch = deg(-6),
-				},
-				free("FL", 34, 26, 10, -10),
-				free("FR", 50, 36, 10, 16),
-				free("HL", -4, 26, 10, -12),
-				free("HR", 2, 34, 10, 18)
-			)
-		),
-		key(
-			"F",
-			1,
-			"in",
-			merge(
-				jaw(8),
-				{
-					by = 0.11,
-					bx = -0.13,
-					bpx = -0.3,
-					broll = deg(88),
-					sflex = deg(8),
-					npitch = deg(-2),
-					nyaw = deg(10),
-					hyaw = deg(4),
-					earL = deg(24),
-					earR = deg(24),
-				},
-				free("FL", 26, 24, 14, -4),
-				free("FR", 30, 40, 20, -10),
-				free("HL", -6, 24, 14, -4),
-				free("HR", 2, 36, 14, -12)
+				at,
+				{ by = -0.13, broll = deg(87), sflex = deg(14), npitch = deg(4), nyaw = deg(-10), hyaw = deg(-6) },
+				{ tpitch = deg(16) },
+				free("FL", 20, 56, 20, -23),
+				free("FR", 34, 58, 30, -8),
+				free("HL", 10, 50, 10, -23),
+				free("HR", 20, 50, 10, -12)
 			)
 		),
 		key(
 			"R",
-			0.5,
-			"inout",
+			0.2,
+			"out",
 			merge(
-				jaw(12),
-				{
-					by = 0.11,
-					bx = -0.13,
-					bpx = -0.3,
-					broll = deg(89),
-					sflex = deg(2),
-					npitch = deg(-8),
-					nyaw = deg(14),
-					hyaw = deg(6),
-					earL = deg(16),
-					earR = deg(20),
-				},
-				free("FL", 32, 14, 20, -4),
-				free("FR", 22, 22, 30, -22),
-				free("HL", -16, 12, 24, -4),
-				free("HR", -6, 20, 24, -36)
+				jaw(16),
+				at,
+				{ by = -0.08, broll = deg(83), sflex = deg(8), npitch = deg(-2), nyaw = deg(4), hyaw = deg(2) },
+				{ earL = deg(30), earR = deg(30), tpitch = deg(-4) },
+				free("FL", 30, 30, 10, -14),
+				free("FR", 38, 44, 18, -6),
+				free("HL", -4, 28, 10, -16),
+				free("HR", 8, 38, 10, -10)
+			)
+		),
+		key(
+			"R",
+			0.42,
+			"in",
+			merge(
+				jaw(8),
+				at,
+				{ by = -0.02, broll = deg(88), sflex = deg(6), npitch = deg(-3), nyaw = deg(7), hyaw = deg(3) },
+				{ earL = deg(24), earR = deg(24) },
+				free("FL", 28, 22, 14, -12),
+				free("FR", 30, 34, 22, -10),
+				free("HL", -8, 22, 16, -12),
+				free("HR", 0, 30, 16, -16)
 			)
 		),
 		key(
@@ -1167,172 +1094,155 @@ local DEATH_SIDE: Action = {
 			"inout",
 			merge(
 				jaw(10),
-				{
-					by = 0.11,
-					bx = -0.13,
-					bpx = -0.3,
-					broll = deg(90),
-					npitch = deg(-6),
-					nyaw = deg(16),
-					hyaw = deg(8),
-					earL = deg(16),
-					earR = deg(20),
-				},
-				free("FL", 34, 12, 24, -4),
+				at,
+				{ by = 0, broll = deg(90), npitch = deg(-6), nyaw = deg(10), hyaw = deg(5) },
+				{ earL = deg(16), earR = deg(20) },
+				free("FL", 34, 12, 24, -11),
 				free("FR", 20, 20, 36, -25),
-				free("HL", -18, 10, 28, -4),
+				free("HL", -18, 10, 28, -11),
 				free("HR", -8, 18, 28, -42)
 			)
 		),
-	},
-}
+	}
+end
+local function death(strike: number, follow: number, recover: number, z: number, fall: { MotionTimeline.Key }): Action
+	local keys = table.clone(fall)
+	table.move(lying(z), 1, 4, #keys + 1, keys)
+	return { strike = strike, follow = follow, recover = recover, hold = true, legs = true, full = true, keys = keys }
+end
 
--- (version b) It folds forward onto its chest: the fore legs give way, the chin ploughs the ground, the hind end stands a
--- moment longer, sinks after it and the whole body tips over onto its right side.
-local DEATH_FALL: Action = {
-	strike = 0.6,
-	follow = 0.35,
-	recover = 0.8,
-	hold = true,
-	legs = true,
-	full = true,
-	keys = {
-		key(
-			"A",
-			1,
-			"out",
-			merge(
-				FEET,
-				HIPS,
-				EARS_FLAT,
-				jaw(28),
-				{ by = -0.04, bz = 0.06, bpitch = deg(6), sflex = deg(-8), npitch = deg(-10), hpitch = deg(-14) }
-			)
-		),
-		key(
-			"S",
-			0.5,
-			"inout",
-			merge(FEET, HIPS, EARS_FLAT, jaw(16), {
-				by = -0.1,
-				bz = -0.14,
-				bpitch = deg(-14),
-				sflex = deg(10),
-				npitch = deg(30),
-				hpitch = deg(-10),
-				hroll = deg(8),
-			}, foot("FL", 0, 0.05), foot("FR", 0, -0.05))
-		),
-		key(
-			"S",
-			1,
-			"in",
-			merge(FEET, HIPS, EARS_FLAT, {
-				by = -0.14,
-				bz = -0.42,
-				bpitch = deg(-27),
-				sflex = deg(4),
-				npitch = deg(18),
-				hpitch = deg(-8),
-				hroll = deg(12),
-				tpitch = deg(20),
-			}, foot("FL", 0, 0.1, -0.1), foot("FR", 0, 0.05, 0.1))
-		),
-		key(
-			"F",
-			0.5,
-			"out",
-			merge(FEET, HIPS, EARS_FLAT, jaw(6), {
-				by = -0.2,
-				bz = -0.5,
-				bpitch = deg(-22),
-				broll = deg(6),
-				sflex = deg(6),
-				npitch = deg(12),
-				hpitch = deg(-8),
-				hroll = deg(16),
-				hyaw = deg(8),
-			}, foot("FL", 0, 0.1, -0.12), foot("FR", 0, 0.05, 0.12))
-		),
-		key(
-			"F",
-			1,
-			"in",
-			merge(FEET, HIPS, jaw(6), {
-				by = -0.47,
-				bz = -0.52,
-				bpitch = deg(-3),
-				broll = deg(16),
-				syaw = deg(-10),
-				npitch = deg(58),
-				hpitch = deg(-22),
-				hroll = deg(18),
-				hyaw = deg(10),
-				earL = deg(30),
-				earR = deg(30),
-			}, foot("FL", 0, 0.05, -0.12), foot("FR", 0, 0, 0.12), foot("HL", 0, -0.2, 0.05), foot(
-				"HR",
-				0,
-				-0.1,
-				0.25
-			))
-		),
-		key(
-			"R",
-			0.45,
-			"in",
-			merge(
-				HIPS,
-				jaw(9),
-				{
-					by = -0.42,
-					bz = -0.52,
-					bx = 0.08,
-					bpitch = deg(-2),
-					broll = deg(-38),
-					syaw = deg(10),
-					npitch = deg(62),
-					hpitch = deg(-20),
-					hroll = deg(-20),
-					nyaw = deg(-6),
-					earL = deg(34),
-					earR = deg(40),
-				},
-				free("FL", 24, 104, 40, 0),
-				free("FR", 44, 104, 40, 0),
-				free("HL", 50, 100, 20, 0),
-				free("HR", 46, 104, 20, 0)
-			)
-		),
-		key(
-			"R",
-			1,
-			"out",
-			merge(
-				HIPS,
-				jaw(9),
-				{
-					by = -0.52,
-					bz = -0.52,
-					bx = 0.12,
-					bpitch = deg(-1),
-					broll = deg(-64),
-					syaw = deg(14),
-					npitch = deg(50),
-					hpitch = deg(-14),
-					hroll = deg(-20),
-					nyaw = deg(-14),
-					earL = deg(20),
-					earR = deg(26),
-				},
-				free("FL", 4, 56, 40, -22),
-				free("FR", 30, 50, 40, -22),
-				free("HL", 26, 52, 24, -22),
-				free("HR", 14, 50, 24, -34)
-			)
-		),
-	},
-}
+-- The fore legs give way: the left shoulder drops first, the chest and the chin plough the ground, the hind end stands a
+-- moment longer, then goes over after them onto the left flank.
+local DEATH_FOLD: Action = death(0.6, 0.42, 0.85, -0.4, {
+	key(
+		"A",
+		1,
+		"out",
+		merge(
+			FEET,
+			HIPS,
+			EARS_FLAT,
+			jaw(28),
+			{ by = -0.04, bz = 0.06, bpitch = deg(6), sflex = deg(-8), npitch = deg(-10), hpitch = deg(-14) }
+		)
+	),
+	key(
+		"S",
+		0.5,
+		"inout",
+		merge(FEET, HIPS, EARS_FLAT, jaw(16), {
+			by = -0.1,
+			bz = -0.14,
+			bpitch = deg(-14),
+			broll = deg(8),
+			sflex = deg(10),
+			npitch = deg(28),
+			hpitch = deg(-10),
+			hroll = deg(-8),
+		}, foot("FL", 0, 0.12), foot("FR", 0, -0.05))
+	),
+	key(
+		"S",
+		1,
+		"in",
+		merge(FEET, HIPS, EARS_FLAT, {
+			by = -0.14,
+			bz = -0.42,
+			bpitch = deg(-27),
+			broll = deg(15),
+			sflex = deg(4),
+			npitch = deg(16),
+			hpitch = deg(-8),
+			hroll = deg(-12),
+			tpitch = deg(20),
+		}, foot("FL", 0, 0.12), foot("FR", 0, 0.02, 0.08))
+	),
+	key(
+		"F",
+		0.45,
+		"inout",
+		merge(
+			EARS_FLAT,
+			jaw(8),
+			{ bz = -0.42, bpx = -0.3, by = -0.36, bpitch = deg(-10), broll = deg(40), sflex = deg(10) },
+			{ npitch = deg(14), hpitch = deg(-4), hroll = deg(-6), syaw = deg(-6), tpitch = deg(18) },
+			FEET,
+			foot("FL", 0.12, 0.12),
+			foot("FR", 0.12, 0.02, 0.08),
+			foot("HL", 0.12, 0),
+			foot("HR", 0.1, 0)
+		)
+	),
+})
+
+-- (version b) The hind legs give way: the rump drops, it sits, props itself on the fore legs for a moment with the head
+-- sinking, then they slide away too and it rolls over onto the flank.
+local DEATH_SIT: Action = death(0.6, 0.55, 0.85, 0.05, {
+	key(
+		"A",
+		1,
+		"out",
+		merge(FEET, EARS_FLAT, jaw(26), {
+			by = -0.05,
+			bz = 0.06,
+			sflex = deg(14),
+			npitch = deg(-14),
+			hpitch = deg(-16),
+			hroll = deg(-8),
+		})
+	),
+	key(
+		"S",
+		0.6,
+		"in",
+		merge(FEET, EARS_FLAT, jaw(18), {
+			bpy = 0.95,
+			bpz = -0.4,
+			by = -0.06,
+			bz = 0.1,
+			bpitch = deg(25),
+			broll = deg(4),
+			sflex = deg(20),
+			npitch = deg(18),
+			hpitch = deg(4),
+			tpitch = deg(16),
+		}, foot("HL", 0, -0.22), foot("HR", 0, -0.28))
+	),
+	key(
+		"S",
+		1,
+		"out",
+		merge(FEET, EARS_FLAT, jaw(10), {
+			bpy = 0.95,
+			bpz = -0.4,
+			by = -0.12,
+			bz = 0.12,
+			bpitch = deg(22),
+			broll = deg(9),
+			sflex = deg(24),
+			npitch = deg(42),
+			hpitch = deg(12),
+			hroll = deg(-12),
+			tpitch = deg(8),
+		}, foot("HL", 0, -0.24), foot("HR", 0, -0.32, 0.06), foot("FL", 0, 0.06))
+	),
+	key(
+		"F",
+		0.5,
+		"inout",
+		merge(
+			EARS_FLAT,
+			jaw(8),
+			{ bpx = -0.3, by = -0.36, bz = 0.1, bpitch = deg(8), broll = deg(42), sflex = deg(20) },
+			{ npitch = deg(24), hpitch = deg(6), hroll = deg(-10), syaw = deg(-6), tpitch = deg(8) },
+			FEET,
+			foot("HL", 0.12, -0.24),
+			foot("HR", 0.12, -0.32, 0.06),
+			foot("FL", 0.12, 0.06),
+			foot("FR", 0.1, 0)
+		)
+	),
+})
 
 ---------------------------------------------------------------- the gaits
 
@@ -1421,12 +1331,12 @@ local BOUND = {
 	drop = 0.1,
 	headLevel = 0.6,
 }
--- (version b) The flat sprint: each foot in turn, quicker and lower, the back only half as busy.
+-- (version b) The flat sprint: each foot in turn, quicker and lower, still at full stretch between the strides.
 local SPRINT = table.clone(BOUND)
 SPRINT.foot = { HL = 0, HR = 0.13, FL = 0.42, FR = 0.55 }
-SPRINT.k = 3.7
-SPRINT.duty, SPRINT.dutyFront = 0.27, 0.25
-SPRINT.bob, SPRINT.pitch, SPRINT.flex = 0.035, deg(3), deg(16)
+SPRINT.k = 4.1
+SPRINT.duty, SPRINT.dutyFront = 0.25, 0.23
+SPRINT.bob, SPRINT.pitch, SPRINT.flex = 0.045, deg(4), deg(27)
 SPRINT.drop, SPRINT.neck = 0.17, deg(30)
 SPRINT.lift, SPRINT.liftFront = 0.18, 0.22
 
@@ -1451,7 +1361,7 @@ local A = {
 		jaw = deg(6),
 	},
 	labExtra = { "stun" },
-	basic = { "swatR", "swatL", "bite" },
+	basic = { "hammer", "swatL", "bite" },
 	abilities = {
 		leap = "leap",
 		heavyBlow = "heavy",
@@ -1469,37 +1379,61 @@ local A = {
 	fidgetEvery = { 5, 10 },
 	rate = 0.05,
 	flinch = {
+		-- the shoulders thrown back and round, the head after them
 		front = {
-			bz = 0.13,
-			by = -0.1,
-			sflex = deg(22),
-			npitch = deg(-20),
-			hpitch = deg(-8),
-			earL = deg(35),
-			earR = deg(35),
+			bz = 0.24,
+			by = -0.12,
+			bpitch = deg(7),
+			broll = deg(5),
+			syaw = deg(20),
+			sflex = deg(26),
+			npitch = deg(-30),
+			hpitch = deg(-12),
+			nyaw = deg(8),
+			hyaw = deg(-16),
+			FLp = deg(-6),
+			FRp = deg(-6),
+			HLp = deg(22),
+			HRp = deg(22),
+			hroll = deg(10),
+			earL = deg(50),
+			earR = deg(50),
+			jaw = deg(22),
+		},
+		back = {
+			bz = -0.13,
+			by = -0.11,
+			sflex = deg(-18),
+			npitch = deg(15),
+			earL = deg(50),
+			earR = deg(50),
 			jaw = deg(14),
 		},
-		back = { bz = -0.08, by = -0.07, sflex = deg(-12), npitch = deg(10), earL = deg(35), earR = deg(35) },
 		left = {
-			broll = deg(-6),
-			bx = 0.07,
-			by = -0.05,
-			syaw = deg(-14),
-			hyaw = deg(16),
-			earL = deg(35),
-			jaw = deg(14),
+			broll = deg(-9),
+			bx = 0.11,
+			by = -0.08,
+			syaw = deg(-22),
+			hyaw = deg(24),
+			npitch = deg(-10),
+			earL = deg(50),
+			earR = deg(30),
+			jaw = deg(22),
 		},
 		right = {
-			broll = deg(6),
-			bx = -0.07,
-			by = -0.05,
-			syaw = deg(14),
-			hyaw = deg(-16),
-			earR = deg(35),
-			jaw = deg(14),
+			broll = deg(9),
+			bx = -0.11,
+			by = -0.08,
+			syaw = deg(22),
+			hyaw = deg(-24),
+			npitch = deg(-10),
+			earL = deg(30),
+			earR = deg(50),
+			jaw = deg(22),
 		},
 	},
 	actions = {
+		hammer = HAMMER,
 		swatR = SWAT,
 		swatL = mirrored(SWAT),
 		bite = BITE,
@@ -1513,18 +1447,17 @@ local A = {
 		stretch = STRETCH,
 		lick = LICK,
 		listen = LISTEN,
-		deathL = DEATH_SIDE,
-		deathR = mirrored(DEATH_SIDE),
+		deathL = DEATH_FOLD,
+		deathR = mirrored(DEATH_FOLD),
 	},
 }
 
 local B: any = table.clone(A)
 B.gaits = { walk = WALK, trot = TROT, gallop = SPRINT }
-B.basic = { "hammer", "bite", "swatL" }
-B.death = { "deathFall" }
-B.deaths = nil
+B.basic = { "swatR", "bite", "swatL" }
+B.death = { "deathR", "deathL" }
 B.actions = table.clone(A.actions) :: any
-B.actions.hammer = HAMMER
-B.actions.deathFall = DEATH_FALL
+B.actions.deathL = DEATH_SIT
+B.actions.deathR = mirrored(DEATH_SIT)
 
 return { a = A, b = B } :: { a: any?, b: any? }

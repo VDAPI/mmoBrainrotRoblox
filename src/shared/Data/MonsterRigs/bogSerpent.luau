@@ -6,6 +6,7 @@
 -- * `coil`: the stretches of the closed ring, each on a joint far along its tangent (a turn shifts it in or out);
 --   ten of them at a lag of 0.2 make two whole waves, so the ring's ends always meet.
 -- * `tail`: from the neck's root back along the inner coil to the tip.
+-- * `muzzle`: the bone its shots leave (client/Anim/RigidRig), the mouth in shares of the height (front -Z).
 
 return {
 	tail = { "Tail_1", "Tail_2", "Tail_3", "Tail_4", "Tail_5", "Tail_6" },
@@ -23,4 +24,5 @@ return {
 	},
 	neck = { "Neck_5", "Neck_4", "Neck_3", "Jaw", "Neck_2", "Neck_1" },
 	head = { "Head" },
+	muzzle = { bone = "Head", at = { -0.06, 0.88, -0.41 } },
 }

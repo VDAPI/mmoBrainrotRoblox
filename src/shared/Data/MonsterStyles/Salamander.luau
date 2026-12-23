@@ -1,12 +1,13 @@
 --!strict
 -- The motion of its kind (Data/BipedStyles; `a` in the game, `b` the other version for rating), 2026-12-23.
 -- The fire salamander: a small raptor of a lizard, bent forward over quick short legs with the long tail held out behind
--- as its counterweight. It treads warily and looks about, runs low and nimble, rakes with either claw in turn and darts
--- in to bite; the fire is drawn in with the body reared up on the tail, then thrown out of the neck. The ears and the
--- burning tail end come after the body everywhere. The tail and the ears are driven by the pose keys this body has no
--- use for (Data/MonsterRigs/salamander.luau): cLf the whole tail to the left, tL the tail down, cRf / cRu its end to
--- the right / the flame tipped to the left, tR the ears back.
--- `b`: hunts in bounds on both feet, opens with a whirl of the burning tail, and dies running on: it pitches onto its chest and chin.
+-- as its counterweight. It treads warily and looks about, runs low and nimble, opens with a whirl of the burning tail,
+-- darts in to bite and rakes with either claw; killed, it pitches onto its chest and chin. The fire is drawn in with
+-- the body reared up on the tail, then thrown out of the neck. The ears and the burning tail end come after the body
+-- everywhere. The tail and the ears are driven by the pose keys this body has no use for
+-- (Data/MonsterRigs/salamander.luau): cLf the whole tail to the left, tL the tail down, cRf / cRu its end to the right /
+-- the flame tipped to the left, tR the ears back.
+-- `b`: hunts in low bounds on both feet, fights with its claws first, and dies on its side, the tail curled behind it.
 
 local MotionTimeline = require("../../Logic/MotionTimeline")
 
@@ -25,15 +26,20 @@ end
 -- hips, from which every pose steps (leg lengths).
 local RX, LX = -0.1, 0.1
 local RZ, LZ = 0.06, -0.44
+local HOME: { [string]: { at: string, from: number } } = {
+	rz = { at = "fRz", from = RZ },
+	lz = { at = "fLz", from = LZ },
+	rx = { at = "fRx", from = RX },
+	lx = { at = "fLx", from = LX },
+}
 
 -- `base` with `over` laid on; `rz` `lz` (`rx` `lx`) step the feet from their places, + back (+ to the right).
 local function posed(base: Pose, over: Pose): Pose
 	local out = from(base, over)
-	for key, at in { rz = "fRz", lz = "fLz", rx = "fRx", lx = "fLx" } do
+	for key, home in HOME do
 		local step = over[key]
 		if step then
-			local home = if at == "fRz" then RZ elseif at == "fLz" then LZ elseif at == "fRx" then RX else LX
-			out[at] = home + step
+			out[home.at] = home.from + step
 			out[key] = nil :: any
 		end
 	end
@@ -132,7 +138,6 @@ local function rake(mirror: boolean): any
 		follow = 0.2,
 		recover = 0.34,
 		legs = true,
-		lag = { head = 0.04 },
 		keys = {
 			k(
 				"A",
@@ -195,14 +200,14 @@ local function rake(mirror: boolean): any
 				p({
 					py = -0.22,
 					pz = -0.55,
-					pyaw = 0.3,
+					pyaw = 0.2,
 					ppitch = 0.5,
 					spitch = 0.16,
-					syaw = 0.5,
-					hyaw = -0.6,
+					syaw = 0.3,
+					hyaw = -0.5,
 					hpitch = -0.45,
 					aRp = 2.1,
-					aRo = 0.15,
+					aRo = 0.05,
 					aRy = 0.35,
 					eR = 0.15,
 					wRp = -0.3,
@@ -224,10 +229,10 @@ local function rake(mirror: boolean): any
 				p({
 					py = -0.25,
 					pz = -0.6,
-					pyaw = 0.42,
+					pyaw = 0.32,
 					ppitch = 0.56,
 					spitch = 0.24,
-					syaw = 0.75,
+					syaw = 0.5,
 					hyaw = -0.8,
 					hpitch = -0.55,
 					aRp = 1.35,
@@ -253,11 +258,11 @@ local function rake(mirror: boolean): any
 				p({
 					py = -0.24,
 					pz = -0.5,
-					pyaw = 0.36,
+					pyaw = 0.28,
 					ppitch = 0.55,
 					spitch = 0.25,
-					syaw = 0.6,
-					hyaw = -0.6,
+					syaw = 0.42,
+					hyaw = -0.65,
 					hpitch = -0.55,
 					aRp = 0.9,
 					aRo = 0.2,
@@ -1101,7 +1106,7 @@ local SPAWN = {
 	},
 }
 
--- The death: struck, it staggers half a step; the knees give and the body sinks, tips onto its left side and rolls out
+-- `b`'s death: struck, it staggers half a step; the knees give and the body sinks, tips onto its left side and rolls out
 -- its breath; the head drops after the body, the tail comes down last, its flame end lying over.
 local LYING: Pose = {
 	py = -0.42,
@@ -1109,31 +1114,32 @@ local LYING: Pose = {
 	pz = -0.05,
 	proll = 1.4,
 	ppitch = 0.1,
-	spitch = 0.25,
+	spitch = 0.2,
 	sroll = 0.05,
-	hpitch = 0.25,
-	hroll = 0.12,
-	aRp = 0.9,
-	aRo = -0.15,
+	hpitch = 0.05,
+	hroll = 0.2,
+	aRp = 0.8,
+	aRo = -1.1,
 	aRy = 0.2,
 	eR = 0.7,
-	aLp = 1.3,
+	aLp = 1.0,
 	aLo = -0.35,
-	eL = 0.5,
+	eL = 0.3,
 	fLx = 0.95,
 	fLy = 0.2,
 	fLz = -0.85,
-	fRx = 0.55,
-	fRy = 0.0,
-	fRz = -0.1,
+	fRx = 0.45,
+	fRy = -0.5,
+	fRz = 0.35,
 	fRr = 1.25,
 	fLr = 0.5,
 	fRyaw = 0.2,
 	fLyaw = -0.6,
-	tR = 0.5,
-	tL = 0.15,
-	cLf = 0.55,
-	cRf = -0.2,
+	tR = 1.5,
+	tL = -0.35,
+	cLf = 0.8,
+	cRf = 0.5,
+	cRu = 0.5,
 }
 local function lie(over: Pose): Pose
 	return from(LYING, over)
@@ -1190,28 +1196,52 @@ local DEATH_SIDE = {
 			"F",
 			0.62,
 			"in",
-			lie({ py = -0.42, proll = 1.36, sroll = -0.05, hroll = -0.3, tL = -0.5, cLf = -0.4, cRf = 0.2, tR = 0.0 })
+			lie({
+				py = -0.42,
+				proll = 1.36,
+				sroll = -0.05,
+				hroll = -0.3,
+				aRo = 0.1,
+				eR = 1.1,
+				fRy = 0.1,
+				tL = -0.5,
+				cLf = -0.4,
+				cRf = 0.2,
+				cRu = 0.0,
+				tR = 0.0,
+			})
 		),
 		k(
 			"F",
 			0.75,
 			"out",
-			lie({ py = -0.38, proll = 1.3, sroll = 0.08, hroll = 0.0, tL = -0.4, cLf = -0.35, cRf = 0.3, tR = 0.7 })
+			lie({
+				py = -0.38,
+				proll = 1.3,
+				sroll = 0.08,
+				hroll = 0.0,
+				aRo = -0.2,
+				eR = 1.0,
+				fRy = 0.0,
+				tL = -0.45,
+				cLf = -0.3,
+				cRf = 0.0,
+				cRu = 0.1,
+				tR = 0.9,
+			})
 		),
-		k("F", 1, "in", lie({ tL = -0.1, cLf = 0.25, cRf = 0.3 })),
-		k("R", 0.35, "in", lie({})),
-		k("R", 0.6, "out", lie({ cLf = 0.49, cRf = -0.1 })),
+		k("F", 1, "in", lie({ tL = -0.4, cLf = 0.8, cRf = 0.1, cRu = 0.3 })),
+		k("R", 0.35, "out", lie({ cLf = 0.7, cRf = 0.45 })),
+		k("R", 0.65, "in", lie({})),
 		k("R", 1, "inout", lie({})),
 	},
 }
 
----------------------------------------------------------------- the other version
-
--- The whirl (`b`'s first blow): it winds up against the turn, then spins once round to the left on a hop, low and
+-- The whirl (`a`'s first blow): it winds up against the turn, then spins once round to the left on a hop, low and
 -- stretched, the burning tail end sweeping past the front on the hit, and stops facing its prey, the tail swinging on.
 local WHIRL = {
 	strike = 0.24,
-	follow = 0.24,
+	follow = 0.28,
 	recover = 0.36,
 	legs = true,
 	lag = { head = 0.02 },
@@ -1265,7 +1295,7 @@ local WHIRL = {
 			1,
 			"lin",
 			g({
-				spin = 3.6,
+				spin = 2.75,
 				air = 0.12,
 				py = -0.2,
 				pz = -0.6,
@@ -1289,7 +1319,7 @@ local WHIRL = {
 			g({
 				spin = 2 * math.pi,
 				air = 0,
-				py = -0.3,
+				py = -0.26,
 				pz = -0.35,
 				syaw = 0.25,
 				hyaw = -0.1,
@@ -1318,30 +1348,31 @@ local WHIRL = {
 	},
 }
 
--- `b`'s death: the blow lifts its head, the legs run out from under it and it pitches onto its chest and chin, skids
+-- `a`'s death: the blow lifts its head, the legs run out from under it and it pitches onto its chest and chin, skids
 -- to a stop; the tail, thrown up over it, comes down last.
 local PRONE: Pose = {
-	py = -0.56,
+	py = -0.6,
 	pz = -0.55,
 	ppitch = 0.42,
-	spitch = 1.36,
-	hpitch = -1.55,
-	hroll = 0.12,
-	aRp = 3.0,
-	aLp = 2.95,
-	aRo = 0.0,
-	aRy = -0.4,
-	aLo = -0.1,
-	aLy = -0.75,
-	eR = 0.25,
+	spitch = 1.6,
+	hpitch = -1.6,
+	hroll = 0.16,
+	hyaw = 0.12,
+	aRp = 3.2,
+	aLp = 3.22,
+	aRo = -0.45,
+	aRy = 0,
+	aLo = -0.45,
+	aLy = 0,
+	eR = 0.2,
 	eL = 0.1,
-	fRx = 0.15,
-	fRz = 0.45,
+	fRx = 0.3,
+	fRz = 0.75,
 	fLx = -0.1,
 	fLz = 0.25,
 	fRyaw = 0.0,
 	fLyaw = -0.2,
-	tR = 0.55,
+	tR = 0.95,
 	tL = 0.5,
 	cLf = 0.2,
 	cRf = 0.2,
@@ -1425,12 +1456,39 @@ local ACTIONS = {
 
 -- The gaits stand on half the cycle (`duty` 0.5: the planted foot then goes back exactly at the ground's speed); at a
 -- run the stride is longer than the leg reaches, so the foot leaves the ground behind by itself.
+-- At rest the burning tail end wavers after the tail, the weight goes from foot to foot, the ears turn; every few
+-- seconds it looks quickly to a side with the ears pricked, cocks its head or sniffs low.
+local WAVES: { { any } } = {
+	{ "cLf", 0.16, 4.6 },
+	{ "cRf", -0.34, 4.6, -0.17 },
+	{ "cRu", 0.13, 2.3 },
+	{ "tL", 0.05, 3.7 },
+	{ "tR", 0.09, 3.1 },
+	{ "px", 0.045, 5.9 },
+	{ "proll", 0.05, 5.9 },
+	{ "sroll", -0.05, 5.9 },
+	{ "hpitch", 0.04, 4.3 },
+	{ "aRp", 0.07, 3.3 },
+	{ "aLp", 0.07, 3.3, 0.35 },
+}
+local GLANCES: { Pose } = {
+	{ hyaw = 0.75, hroll = 0.1, syaw = 0.16, hpitch = 0.06, tR = -0.3, cLf = -0.3, cRf = 0.2 },
+	{ hyaw = -0.75, hroll = -0.1, syaw = -0.16, hpitch = 0.06, tR = -0.3, cLf = 0.3, cRf = -0.2 },
+	{ hyaw = 0.3, hroll = 0.4, tR = -0.35, cLf = 0.2 },
+	{ py = -0.12, ppitch = 0.22, spitch = 0.2, hpitch = 0.1, hyaw = -0.35, tR = 0.25, tL = -0.1 },
+}
+local ALIVE = {
+	waves = WAVES,
+	glance = { every = 3.8, turn = 0.2, hold = 1.1, poses = GLANCES },
+}
+
 local A = {
 	guard = GUARD,
 	procedural = {
 		rest = REST,
 		runAt = 6.6,
 		toeRoll = true,
+		alive = ALIVE,
 		blend = 10,
 		walk = { k = 2.1, duty = 0.5, lift = 0.34, bob = 0.03, sway = 0.07, yaw = 0.16, lean = 0.1 },
 		run = { k = 3.5, duty = 0.5, lift = 0.42, bob = -0.05, sway = 0.035, yaw = 0.13, lean = 0.5 },
@@ -1438,7 +1496,7 @@ local A = {
 	},
 	idleEvery = { 6, 10 },
 	rate = 0.05,
-	basic = { "clawR", "clawL", "bite" },
+	basic = { "whirl", "bite", "clawR", "clawL" },
 	abilities = {
 		poisonPool = "spit",
 		fireBreath = "breath",
@@ -1447,7 +1505,7 @@ local A = {
 		pounce = "pounce",
 	},
 	throw = "spitShot",
-	death = { "deathSide" },
+	death = { "deathProne" },
 	aggro = "alert",
 	spawn = "spawn",
 	flinch = FLINCH,
@@ -1463,13 +1521,13 @@ B.procedural = table.clone(A.procedural) :: any
 	k = 5.4,
 	duty = 0.24,
 	lift = 0.5,
-	height = 0.5,
+	height = 0.3,
 	crouch = 0.16,
 	lean = 0.34,
 	up = { tL = -0.32, tR = 0.6, aRp = 0.5, aLp = 0.5, cRu = -0.2 },
 	down = { tL = 0.12, tR = -0.1, aRp = 1.2, aLp = 1.2, cRu = 0.25 },
 }
-B.basic = { "whirl", "bite", "clawR", "clawL" }
-B.death = { "deathProne" }
+B.basic = { "clawR", "clawL", "bite" }
+B.death = { "deathSide" }
 
 return { a = A, b = B } :: { a: any?, b: any? }

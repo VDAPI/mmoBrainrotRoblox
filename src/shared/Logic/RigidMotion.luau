@@ -153,6 +153,9 @@ local MIRRORED: { [string]: boolean } =
 for _, key in { "tR", "tY", "cR", "cY", "dU", "dS", "dP", "dE", "dF" } do
 	MIRRORED[key] = true -- the limbs' (Logic/RigidLimbs)
 end
+-- The neck's own flinch (a style's `flinch.nP`): it whips back, and comes back past its place, later than the body;
+-- the head follows this much later (s).
+local NECK_IN, NECK_OUT, NECK_LATE = 0.07, 0.5, 0.06
 -- How long the flinch rises, holds and falls (s; §1.5), the action's fades.
 local FLINCH_IN, FLINCH_HOLD, FLINCH_OUT = 0.05, 0.03, 0.25
 local ACTION_IN, CHARGED_IN, ACTION_OUT = 0.08, 0.12, 0.18
@@ -829,6 +832,17 @@ local function bonesLayer(inst: Instance, c: Controls, t: number, dt: number)
 	end
 end
 
+-- How far the neck gave to a blow (0..1) `t` seconds after it: out fast, back slowly, a little past its place.
+local function neckGive(t: number): number
+	if t <= 0 or t >= NECK_IN + NECK_OUT then
+		return 0
+	elseif t < NECK_IN then
+		return MotionTimeline.ease("out", t / NECK_IN)
+	end
+	local u = (t - NECK_IN) / NECK_OUT
+	return (1 - smooth(u)) - 0.35 * math.sin(math.pi * u) ^ 2 * u
+end
+
 ---------------------------------------------------------------- one frame
 
 function RigidMotion.step(inst: Instance, input: Input): Posed
@@ -1145,6 +1159,25 @@ function RigidMotion.step(inst: Instance, input: Input): Posed
 			end
 		end
 	end
+	local whip = style.flinch.nP
+	if hitAt and input.hitSide and whip and inst.chains and inst.chains.neck then
+		-- a serpent's neck is thrown by the blow, its head hanging back on the way out and on the way home
+		local t = now - hitAt
+		local k = whip * (if charged then 0.3 else 1 - 0.6 * actionW)
+		local e = neckGive(t) * k
+		local late = neckGive(t) - neckGive(t - NECK_LATE)
+		if e ~= 0 or late ~= 0 then
+			local side = input.hitSide
+			if side == "front" or side == "back" then
+				local dir = if side == "front" then -1 else 1
+				add(c, "nP", dir * e)
+				add(c, "hP", dir * late * k)
+			else
+				add(c, "nY", (if side == "left" then -1 else 1) * e * 1.4)
+				add(c, "nP", -0.4 * e)
+			end
+		end
+	end
 	local stunTarget = if input.stun then 1 else 0
 	inst.stunW = if snap then stunTarget else approach(inst.stunW, stunTarget, 1 / 0.15, math.max(dt, 0))
 	if inst.stunW > 0.005 then
@@ -1154,6 +1187,13 @@ function RigidMotion.step(inst: Instance, input: Input): Posed
 		add(c, "roll", st.roll * math.sin(TAU * st.hz * tt) * w)
 		add(c, "pitch", st.pitch * math.sin(TAU * st.hz * 0.7 * tt + 1) * w)
 		add(c, "y", st.drop * w)
+		if st.nP then
+			-- a dazed neck hangs forward and rolls about, the head last
+			local a = TAU * st.hz * 0.6 * tt
+			add(c, "nP", st.nP * (1 + 0.35 * math.sin(a)) * w)
+			add(c, "nY", st.nP * 0.6 * math.cos(a) * w)
+			add(c, "hP", -st.nP * 0.3 * (1 + 0.6 * math.sin(a - 0.9)) * w)
+		end
 		-- a twitch now and then
 		local slot = math.floor(tt / 0.75)
 		local lt = tt - slot * 0.75

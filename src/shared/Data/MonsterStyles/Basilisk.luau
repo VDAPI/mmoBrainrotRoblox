@@ -5,9 +5,9 @@
 --   (`spineYaw`, the hips' share of it is negative in Data/MonsterRigs/basilisk; `tailSway`, `tailLag`); the raised
 --   chest comes down as it moves (`stoop`). The run is the `trot` slot (the gallop has no side wave): the style never
 --   gallops. Its legs are short (a leg length is half a stud), so the strides are many leg lengths long.
--- * `a`: a low, winding sprint; a throw of the neck with a snap; it dies with its legs sliding apart, belly and chin on
---   the ground, a last wave down the tail. `b`: runs up on its hind legs like the living basilisk, stabs down from
---   above, and dies rearing up and falling on its side.
+-- * `a`: a low, winding sprint; it stabs down from above and dies rearing up and falling on its side, the upper legs
+--   dropping last. `b`: runs up on its hind legs like the living basilisk, throws its neck out with a snap, and dies
+--   with its legs sliding apart, tilted on its belly, one hind leg stretched out, a last wave down the tail.
 -- The mouth is modelled shut (one skin): `jaw` stays small, over 18 degrees it hangs like a bag.
 -- Lengths in leg lengths (0.5 studs of the model), feet from their rest places.
 
@@ -59,18 +59,20 @@ local function tail(yaw: number, pitch: number, more: number?): Pose
 	return out
 end
 
--- The feet carried round with the body turned by `yaw` degrees (+ to the left) about the root bone, `lift` off the
--- ground: their rest places in leg lengths from it (Data/MonsterRigs/basilisk).
+-- The feet of each diagonal pair (`a`: FL and HR, `b`: FR and HL) set down as the body stood when turned by `yaw`
+-- degrees (+ to the left) about the root bone and moved `ahead`, `lift` off the ground: { yaw, ahead, lift }. Their rest
+-- places in leg lengths from the root bone (Data/MonsterRigs/basilisk).
 local PLACES: { [string]: { number } } =
 	{ FL = { -1.1, -2.1 }, FR = { 1.42, -1.86 }, HL = { -1.3, -0.26 }, HR = { 1.24, -0.26 } }
-local function round(yaw: number, share: Pose, lift: Pose?): Pose
+local function feet(a: { number }, b: { number }): Pose
 	local out: Pose = {}
 	for leg, at in PLACES do
-		local a = deg(yaw) * (share[leg] or 1)
-		local c, sn = math.cos(a), math.sin(a)
+		local to = if leg == "FL" or leg == "HR" then a else b
+		local yaw = deg(to[1])
+		local c, sn = math.cos(yaw), math.sin(yaw)
 		out[leg .. "x"] = at[1] * c + at[2] * sn - at[1]
-		out[leg .. "z"] = -at[1] * sn + at[2] * c - at[2]
-		out[leg .. "y"] = lift and lift[leg] or 0
+		out[leg .. "z"] = -at[1] * sn + at[2] * c - at[2] - to[2]
+		out[leg .. "y"] = to[3] or 0
 	end
 	return out
 end
@@ -125,6 +127,88 @@ local RUN = merge(WALK :: any, {
 }) :: any
 
 ---------------------------------------------------------------- blows
+
+-- The stab: straight up over the target, a jerk of the head to one side, then down on it from above.
+local STAB: Action = {
+	strike = 0.12,
+	follow = 0.2,
+	recover = 0.5,
+	legs = true,
+	full = true,
+	keys = {
+		key(
+			"A",
+			0.7,
+			"out",
+			s({
+				bz = 0.1,
+				by = 0.12,
+				bpitch = deg(18),
+				sflex = deg(-26),
+				npitch = deg(-14),
+				hpitch = deg(40),
+				hroll = deg(14),
+				tpitch = deg(-14),
+				FRk = 0,
+				FRl = 0,
+				FRu = deg(40),
+				FRo = deg(20),
+			})
+		),
+		key(
+			"A",
+			1,
+			"inout",
+			s({
+				bz = 0.14,
+				by = 0.14,
+				bpitch = deg(21),
+				sflex = deg(-30),
+				npitch = deg(-18),
+				hpitch = deg(46),
+				hroll = deg(18),
+				jaw = deg(11),
+				tpitch = deg(-16),
+				FRk = 0,
+				FRl = 0,
+				FRu = deg(48),
+				FRo = deg(24),
+			})
+		),
+		key(
+			"S",
+			1,
+			"in",
+			s({
+				bz = -0.7,
+				by = -0.12,
+				bpitch = deg(-16),
+				sflex = deg(26),
+				npitch = deg(38),
+				hpitch = deg(-52),
+				jaw = 0,
+				FRz = -0.8,
+			}, tail(0, 6))
+		),
+		key(
+			"F",
+			1,
+			"out",
+			s({
+				bz = -0.45,
+				by = -0.1,
+				bpitch = deg(-14),
+				sflex = deg(18),
+				npitch = deg(24),
+				hpitch = deg(-44),
+				jaw = deg(4),
+				FRz = -0.8,
+			}, tail(0, -1))
+		),
+		key("R", 0.5, "inout", s({ bz = 0, FRz = -0.4, FRy = 0.2 })),
+		key("R", 1, "inout", STANCE),
+	},
+}
 
 -- The bite (0.55): the chest sinks back and the neck folds, the head low and level; the neck is thrown out and
 -- the jaws snap shut on the hit; the head worries what it holds, then draws back.
@@ -233,12 +317,22 @@ local BITE: Action = {
 	},
 }
 
--- The tail (0.55): the body winds up away from the blow, then whirls to the left and the tail comes round from the
--- right, its hook out ahead on the hit; it steps back round. (`sided`: keyed for one side.)
+-- The tail (0.55): the body winds up away from the blow, then leaps AHEAD leg lengths in at the target (it stands
+-- 5 studs from it, the tail reaches 2.5 from where it stands) whirling round to the left, its back to it: on the hit it lands and the tail is thrown out nearly
+-- straight at the target, then carries on through; it steps back round, a diagonal pair of feet at a time.
+-- (`sided`: keyed for one side.) Every bone bends a little, the last one opens the hook.
+local AHEAD = 3.9
+local function lash(yaw: number, pitch: number, hook: number): Pose
+	local out = tail(yaw, pitch)
+	out.tY5 = deg(yaw + hook * 0.3)
+	out.tY6 = deg(yaw + hook)
+	return out
+end
+local LANDED: { number } = { 150, AHEAD }
 local TAIL: Action = {
-	strike = 0.2,
-	follow = 0.22,
-	recover = 0.65,
+	strike = 0.28,
+	follow = 0.2,
+	recover = 0.85,
 	legs = true,
 	full = true,
 	sided = true,
@@ -248,83 +342,165 @@ local TAIL: Action = {
 			1,
 			"inout",
 			s({
-				byaw = deg(-24),
-				by = -0.1,
+				byaw = deg(-28),
+				by = -0.16,
+				bz = 0.3,
 				bpitch = deg(-8),
 				syaw = deg(-16),
 				nyaw = deg(26),
-				hyaw = deg(22),
+				hyaw = deg(24),
 				tpitch = deg(8),
-			}, tail(-11, 1), round(-18, { FL = 1, FR = 0, HL = 1, HR = 0 }))
+			}, tail(-10, 1))
 		),
 		key(
 			"S",
-			0.45,
+			0.4,
 			"in",
 			s({
-				FRf = 0.5,
-				FLf = 0.5,
-				byaw = deg(42),
-				by = 0.12,
-				bpitch = deg(-10),
-				syaw = deg(18),
-				nyaw = deg(-8),
-				tpitch = deg(14),
-			}, tail(-4, 1), round(42, {}, { FL = 0.3, FR = 0.35, HL = 0.05, HR = 0.3 }))
+				byaw = deg(40),
+				by = 0.4,
+				bz = -1.2,
+				bpitch = deg(-4),
+				syaw = deg(16),
+				nyaw = deg(-14),
+				hyaw = deg(-10),
+				tpitch = deg(8),
+			}, lash(-7, 1, -20), feet({ 40, 1.2, 0.5 }, { 40, 1.2, 0.45 }))
+		),
+		key(
+			"S",
+			0.75,
+			"lin",
+			s({
+				byaw = deg(102),
+				by = 0.35,
+				bz = -2.6,
+				bpitch = deg(-6),
+				broll = deg(-4),
+				syaw = deg(16),
+				nyaw = deg(-32),
+				hyaw = deg(-32),
+				tpitch = deg(4),
+			}, lash(-2, 0, -40), feet({ 105, 2.6, 0.4 }, { 105, 2.6, 0.4 }))
 		),
 		key(
 			"S",
 			1,
+			"lin",
+			s({
+				byaw = deg(150),
+				by = 0,
+				bz = -AHEAD,
+				bpitch = deg(-8),
+				broll = deg(-5),
+				syaw = deg(14),
+				nyaw = deg(-44),
+				hyaw = deg(-46),
+				jaw = deg(7),
+				tpitch = deg(0),
+			}, lash(9, 0, -55), feet(LANDED, LANDED))
+		),
+		key(
+			"F",
+			0.5,
 			"out",
 			s({
-				byaw = deg(104),
-				by = 0.02,
-				bpitch = deg(-10),
-				broll = deg(-6),
-				syaw = deg(28),
-				nyaw = deg(-34),
-				hyaw = deg(-40),
-				jaw = deg(7),
-				tpitch = deg(16),
-			}, tail(19, 1, 0.12), round(100, {}))
+				byaw = deg(164),
+				by = -0.12,
+				bz = -AHEAD,
+				bpitch = deg(-6),
+				broll = deg(-3),
+				syaw = deg(10),
+				nyaw = deg(-46),
+				hyaw = deg(-48),
+			}, lash(13, 0, -40), feet(LANDED, LANDED))
 		),
 		key(
 			"F",
 			1,
-			"out",
+			"inout",
 			s({
-				byaw = deg(112),
-				by = -0.06,
-				bpitch = deg(-8),
-				syaw = deg(20),
-				nyaw = deg(-38),
-				hyaw = deg(-44),
-				tpitch = deg(10),
-			}, tail(20, 0, 0.12), round(100, {}))
+				byaw = deg(156),
+				by = -0.1,
+				bz = -AHEAD,
+				bpitch = deg(-6),
+				syaw = deg(8),
+				nyaw = deg(-44),
+				hyaw = deg(-46),
+				tpitch = deg(4),
+			}, lash(9, 0, -10), feet(LANDED, LANDED))
 		),
 		key(
 			"R",
-			0.35,
-			"inout",
-			s({
-				byaw = deg(66),
-				by = 0.04,
-				nyaw = deg(-26),
-				hyaw = deg(-30),
-			}, tail(4, 1), round(66, {}, { FL = 0.28, HR = 0.28 }))
+			0.13,
+			"in",
+			s(
+				{ byaw = deg(142), by = 0.02, bz = -3.2, nyaw = deg(-43), hyaw = deg(-44), tpitch = deg(6) },
+				tail(9, 1),
+				feet({ 125, 3, 0.4 }, LANDED)
+			)
 		),
 		key(
 			"R",
-			0.7,
-			"inout",
-			s({
-				byaw = deg(22),
-				by = 0.04,
-				nyaw = deg(-8),
-				hyaw = deg(-10),
-			}, tail(-5, 1), round(22, {}, { FR = 0.28, HL = 0.28 }))
+			0.25,
+			"lin",
+			s(
+				{ byaw = deg(120), by = 0.02, bz = -2.7, nyaw = deg(-36), hyaw = deg(-37), tpitch = deg(6) },
+				tail(8, 1),
+				feet({ 95, 2.2 }, LANDED)
+			)
 		),
-		key("R", 1, "inout", STANCE),
+		key(
+			"R",
+			0.38,
+			"lin",
+			s(
+				{ byaw = deg(95), by = 0.02, bz = -2.1, nyaw = deg(-28), hyaw = deg(-29), tpitch = deg(6) },
+				tail(7, 1),
+				feet({ 95, 2.2 }, { 100, 2.2, 0.4 })
+			)
+		),
+		key(
+			"R",
+			0.5,
+			"lin",
+			s(
+				{ byaw = deg(72), by = 0.02, bz = -1.6, nyaw = deg(-22), hyaw = deg(-22), tpitch = deg(6) },
+				tail(6, 1),
+				feet({ 95, 2.2 }, { 45, 1 })
+			)
+		),
+		key(
+			"R",
+			0.63,
+			"lin",
+			s(
+				{ byaw = deg(48), by = 0.02, bz = -1.05, nyaw = deg(-14), hyaw = deg(-15), tpitch = deg(6) },
+				tail(5, 1),
+				feet({ 45, 1.1, 0.4 }, { 45, 1 })
+			)
+		),
+		key(
+			"R",
+			0.75,
+			"lin",
+			s(
+				{ byaw = deg(28), by = 0.02, bz = -0.6, nyaw = deg(-8), hyaw = deg(-9), tpitch = deg(6) },
+				tail(3, 1),
+				feet({ 0, 0 }, { 45, 1 })
+			)
+		),
+		key(
+			"R",
+			0.87,
+			"lin",
+			s(
+				{ byaw = deg(11), by = 0.02, bz = -0.2, nyaw = deg(-3), hyaw = deg(-3), tpitch = deg(6) },
+				tail(1, 1),
+				feet({ 0, 0 }, { 22, 0.5, 0.35 })
+			)
+		),
+		key("R", 1, "out", STANCE),
 	},
 }
 
@@ -687,7 +863,25 @@ local LYING: Pose = merge(
 	FEET,
 	FLAT,
 	sprawl(1),
-	{ npitch = deg(62), hpitch = deg(-80), by = -0.2, broll = deg(3), hroll = deg(-10), hyaw = deg(12) }
+	-- (tilted onto its left side, the right hind leg left stretched out behind)
+	{
+		npitch = deg(60),
+		hpitch = deg(-78),
+		by = -0.14,
+		broll = deg(17),
+		hroll = deg(-10),
+		hyaw = deg(-12),
+		HRk = 0,
+		HRu = deg(-40),
+		HRf = deg(-20),
+
+		HLy = 0.15,
+		HRl = 0,
+		FLo = deg(90),
+		FLu = deg(70),
+		FLp = deg(25),
+		FRo = deg(32),
+	}
 )
 local DEATH_SPRAWL: Action = {
 	strike = 0.12,
@@ -731,12 +925,11 @@ local DEATH_SPRAWL: Action = {
 			"in",
 			merge(
 				LYING,
-				sprawl(1),
-				{ by = -0.08, npitch = deg(8), hpitch = deg(-26), jaw = deg(7), tpitch = deg(8) },
+				{ by = -0.04, broll = deg(6), npitch = deg(8), hpitch = deg(-26), jaw = deg(7), tpitch = deg(8) },
 				tail(-6, 1)
 			)
 		),
-		key("F", 0.46, "in", merge(LYING, sprawl(1), { jaw = deg(3) }, tail(-3, 0))),
+		key("F", 0.46, "in", merge(LYING, { broll = deg(12), jaw = deg(3) }, tail(-3, 0))),
 		key("F", 0.54, "out", merge(LYING, { npitch = deg(52), hpitch = deg(-68), jaw = deg(4) }, tail(6, 1))),
 		key("F", 0.64, "in", merge(LYING, { jaw = deg(3) }, tail(7, 0))),
 		key(
@@ -771,6 +964,7 @@ local ON_SIDE: Pose = merge(LIMP, {
 	hpitch = deg(-6),
 	tpitch = deg(0),
 })
+local DROPPED: Pose = { FLo = deg(-70), FLu = deg(30), HLo = deg(-45), HLu = deg(0) }
 local DEATH_FALL: Action = {
 	strike = 0.12,
 	follow = 1.4,
@@ -821,8 +1015,11 @@ local DEATH_FALL: Action = {
 			)
 		),
 		key("F", 0.7, "in", merge(ON_SIDE, { jaw = deg(5), FLu = deg(34), HLu = deg(10) }, tail(6, 6))),
-		key("F", 1, "inout", merge(ON_SIDE, { npitch = deg(16), jaw = deg(3) }, tail(9, -7))),
-		key("R", 1, "inout", merge(ON_SIDE, { npitch = deg(10), jaw = deg(3) }, tail(6, -4))),
+		-- (the upper legs, held up a moment, let go and drop onto the belly)
+		key("F", 0.8, "inout", merge(ON_SIDE, { npitch = deg(14), jaw = deg(3) }, tail(8, 0))),
+		key("F", 1, "in", merge(ON_SIDE, DROPPED, { npitch = deg(16), jaw = deg(3) }, tail(9, -7))),
+		key("R", 0.3, "out", merge(ON_SIDE, DROPPED, { FLo = deg(-62), npitch = deg(14), jaw = deg(3) }, tail(8, -6))),
+		key("R", 1, "inout", merge(ON_SIDE, DROPPED, { npitch = deg(10), jaw = deg(3) }, tail(6, -4))),
 	},
 }
 
@@ -835,7 +1032,7 @@ local A = {
 	calm = { npitch = deg(4) },
 	idle = { tail = 0 },
 	ground = FEET,
-	basic = { "bite", "tail" },
+	basic = { "stab", "tail" },
 	abilities = {
 		poisonPool = "spit",
 		fireBreath = "breath",
@@ -844,7 +1041,7 @@ local A = {
 		pounce = "pounce",
 	},
 	throw = "spitShot",
-	death = { "deathSprawl" },
+	death = { "deathFall" },
 	aggro = "alert",
 	spawn = "spawn",
 	fidgets = { "pushups", "stare", "yawn" },
@@ -864,6 +1061,7 @@ local A = {
 	actions = {
 		alert = ALERT,
 		bite = BITE,
+		stab = STAB,
 		tail = TAIL,
 		spit = venom(0.4, 8),
 		breath = venom(0.9, 16),
@@ -882,109 +1080,28 @@ local A = {
 
 ---------------------------------------------------------------- version b
 
--- Up on its hind legs: the fore legs hang in front, the tail is held out behind for balance.
+-- Up on its hind legs, opened right out of their fold (they are more than twice as long as the hips are high at rest):
+-- long, high steps under a body leaning forward, the fore legs off the ground, the tail out behind for balance.
 local UPRIGHT = merge(RUN, {
-	duty = 0.34,
-	k = 6.2,
-	bob = 0.1,
-	roll = deg(9),
-	spineYaw = deg(22),
-	neck = deg(18),
-	tail = deg(40),
+	duty = 0.4,
+	k = 4.6,
+	bob = 0.12,
+	roll = deg(7),
+	spineYaw = deg(20),
+	neck = deg(22),
+	tail = deg(24),
 	tailSway = deg(-13),
-	lift = 0.5,
+	lift = 0.8,
+	pawHind = deg(-45),
 	headSway = deg(-6),
 	drop = -0.4,
-	stoop = deg(-26),
+	stoop = deg(-15),
 }) :: any
 UPRIGHT.foot = { HL = 0.25, HR = 0.75 }
 
--- The stab: straight up over the target, a jerk of the head to one side, then down on it from above.
-local STAB: Action = {
-	strike = 0.12,
-	follow = 0.2,
-	recover = 0.5,
-	legs = true,
-	full = true,
-	keys = {
-		key(
-			"A",
-			0.7,
-			"out",
-			s({
-				bz = 0.1,
-				by = 0.12,
-				bpitch = deg(18),
-				sflex = deg(-26),
-				npitch = deg(-14),
-				hpitch = deg(40),
-				hroll = deg(14),
-				tpitch = deg(-14),
-				FRk = 0,
-				FRl = 0,
-				FRu = deg(40),
-				FRo = deg(20),
-			})
-		),
-		key(
-			"A",
-			1,
-			"inout",
-			s({
-				bz = 0.14,
-				by = 0.14,
-				bpitch = deg(21),
-				sflex = deg(-30),
-				npitch = deg(-18),
-				hpitch = deg(46),
-				hroll = deg(18),
-				jaw = deg(11),
-				tpitch = deg(-16),
-				FRk = 0,
-				FRl = 0,
-				FRu = deg(48),
-				FRo = deg(24),
-			})
-		),
-		key(
-			"S",
-			1,
-			"in",
-			s({
-				bz = -0.7,
-				by = -0.12,
-				bpitch = deg(-16),
-				sflex = deg(26),
-				npitch = deg(38),
-				hpitch = deg(-52),
-				jaw = 0,
-				FRz = -0.8,
-			}, tail(0, 6))
-		),
-		key(
-			"F",
-			1,
-			"out",
-			s({
-				bz = -0.45,
-				by = -0.1,
-				bpitch = deg(-14),
-				sflex = deg(18),
-				npitch = deg(24),
-				hpitch = deg(-44),
-				jaw = deg(4),
-				FRz = -0.8,
-			}, tail(0, -1))
-		),
-		key("R", 0.5, "inout", s({ bz = 0, FRz = -0.4, FRy = 0.2 })),
-		key("R", 1, "inout", STANCE),
-	},
-}
-
 local B = table.clone(A)
 B.gaits = { walk = WALK, trot = UPRIGHT, gallop = UPRIGHT }
-B.death = { "deathFall" }
-B.actions = table.clone(A.actions)
-B.actions.bite = STAB
+B.death = { "deathSprawl" }
+B.basic = { "bite", "tail" }
 
 return { a = A, b = B } :: { a: any?, b: any? }

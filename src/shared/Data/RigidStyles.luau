@@ -118,8 +118,8 @@ export type Style = {
 	calm: Pose,
 	stalk: Pose?,
 	actions: { [string]: Action },
-	flinch: { push: number, tilt: number, drop: number, squash: number },
-	stun: { roll: number, pitch: number, hz: number, drop: number, twitch: number },
+	flinch: { push: number, tilt: number, drop: number, squash: number, nP: number? }, -- nP: rad a serpent's neck is thrown
+	stun: { roll: number, pitch: number, hz: number, drop: number, twitch: number, nP: number? }, -- nP: rad its neck hangs forward
 	basic: { string },
 	abilities: { [string]: string },
 	throw: string?,
@@ -997,20 +997,21 @@ end
 -- lifts once and lies. (Neither is `sided`: the frostWyrm's neck leans one way at rest, and thrown to the other side
 -- its head ends under the ground.)
 local function deathSink(_o: { [string]: any }): Action
-	local lie: Pose = { nP = deg(172), nY = deg(23), hP = deg(68), calmTail = 1 }
+	local lie: Pose = { nP = deg(162), nY = deg(16), hP = deg(66), calmTail = 1 }
 	return {
 		strike = 0.14,
 		follow = 0.7,
-		recover = 0.6,
+		recover = 0.95,
 		hold = true,
 		keys = {
 			key("S", 1, "out", { nP = -deg(34), hP = deg(4), calmTail = 0.3 }),
 			key("F", 0.25, "inout", { nP = -deg(24), nY = deg(8), calmTail = 0.6 }),
 			key("F", 0.5, "in", { nP = deg(40), nY = deg(14), hP = -deg(6), calmTail = 0.8 }),
 			key("F", 1, "in", lie),
-			key("R", 0.25, "out", from(lie, { nP = deg(160), hP = deg(66) })),
-			key("R", 0.5, "in", lie),
-			key("R", 1, "inout", lie),
+			key("R", 0.15, "out", from(lie, { nP = deg(152), hP = deg(62) })),
+			key("R", 0.32, "in", from(lie, { nP = deg(163) })),
+			-- the last breath goes out of it: the neck sinks onto the coils and slides down their side
+			key("R", 1, "out", { nP = deg(180), nY = deg(34), hP = deg(84), calmTail = 1 }),
 		},
 	}
 end
@@ -1018,11 +1019,11 @@ end
 -- A serpent's death throes: it rears, the neck lashes from side to side (the tail curling), drops aslant over the
 -- coils onto the ground, stills.
 local function deathWrithe(_o: { [string]: any }): Action
-	local lie: Pose = { nP = deg(172), nY = deg(30), hP = deg(68), calmTail = 1 }
+	local lie: Pose = { nP = deg(162), nY = deg(20), hP = deg(66), calmTail = 1 }
 	return {
 		strike = 0.14,
 		follow = 1,
-		recover = 0.55,
+		recover = 0.95,
 		hold = true,
 		keys = {
 			key("S", 1, "out", { nP = -deg(40), tC = deg(20) }),
@@ -1030,9 +1031,9 @@ local function deathWrithe(_o: { [string]: any }): Action
 			key("F", 0.42, "inout", { nP = -deg(22), nY = deg(34), tC = -deg(16) }),
 			key("F", 0.62, "inout", { nP = deg(28), nY = -deg(16), tC = deg(8), calmTail = 0.5 }),
 			key("F", 1, "in", lie),
-			key("R", 0.3, "out", from(lie, { nP = deg(161), hP = deg(66) })),
-			key("R", 0.55, "in", lie),
-			key("R", 1, "inout", lie),
+			key("R", 0.15, "out", from(lie, { nP = deg(152), hP = deg(62) })),
+			key("R", 0.32, "in", from(lie, { nP = deg(163) })),
+			key("R", 1, "out", { nP = deg(182), nY = deg(44), hP = deg(84), calmTail = 1 }),
 		},
 	}
 end

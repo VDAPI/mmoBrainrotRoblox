@@ -111,22 +111,22 @@ end
 
 ---------------------------------------------------------------- blows
 
--- The basic blow: it sinks back on its haunches with the head drawn in, the hind legs throw the body at the target,
--- the mouth gapes and the head whips down on the hit, the jaws clap shut as the belly lands; `side`: the head comes
--- from the side.
+-- The lunging bite: it squats low on its haunches, head drawn in and level, the throat a ball; the hind legs throw the
+-- body flat and long at the target, the head stays level and the mouth is wide open ON the hit, then the jaws clap
+-- shut as the belly lands; `side`: the head comes from the side.
 local function gulpBite(side: number): Action
 	return {
 		strike = 0.2,
-		follow = 0.2,
+		follow = 0.22,
 		recover = 0.42,
 		legs = true,
 		full = true,
 		keys = {
 			key(
 				"A",
-				0.6,
+				0.55,
 				"out",
-				s({ by = -0.1, bz = 0.2, bpitch = deg(5), hpitch = deg(-8), sflex = deg(8), hyaw = side })
+				s({ by = -0.12, bz = 0.3, bpitch = deg(7), hpitch = deg(0), sflex = deg(8), hyaw = side, earL = 0.6 })
 			),
 			key(
 				"A",
@@ -134,28 +134,28 @@ local function gulpBite(side: number): Action
 				"inout",
 				s({
 					by = -0.12,
-					bz = 0.26,
-					bpitch = deg(5),
-					hpitch = deg(-14),
+					bz = 0.38,
+					bpitch = deg(7),
+					hpitch = deg(-2),
 					sflex = deg(12),
 					hyaw = side * 1.15,
 					byaw = side * 0.3,
-					jaw = deg(5),
-					earL = 0.25,
+					earL = 1.05,
 				})
 			),
 			key(
 				"S",
 				0.5,
 				"out",
-				s(fore(0.45, -0.5), {
-					by = 0.2,
-					bz = -0.4,
-					bpitch = deg(16),
-					hpitch = deg(-20),
-					sflex = deg(-6),
+				s(fore(0.45, -0.7), {
+					by = 0.17,
+					bz = -0.55,
+					bpitch = deg(12),
+					hpitch = deg(4),
+					sflex = deg(-8),
 					hyaw = side * 0.9,
-					jaw = deg(38),
+					jaw = deg(30),
+					earL = 0.3,
 					FLp = deg(-20),
 					FRp = deg(-20),
 				})
@@ -164,26 +164,27 @@ local function gulpBite(side: number): Action
 				"S",
 				1,
 				"in",
-				s(fore(0.02, -0.95), {
-					by = 0.03,
-					bz = -0.95,
-					bpitch = deg(-5),
-					hpitch = deg(14),
-					hyaw = -side * 0.5,
-					jaw = deg(36),
-					HLl = 0.4,
-					HRl = 0.4,
+				s(fore(0.05, -1.3), hind(0, -0.2), {
+					by = 0.05,
+					bz = -1.3,
+					bpitch = deg(2),
+					hpitch = deg(-4),
+					sflex = deg(-6),
+					hyaw = -side * 0.25,
+					jaw = deg(42),
+					HLl = 0.3,
+					HRl = 0.3,
 				})
 			),
 			key(
 				"F",
-				0.3,
+				0.35,
 				"out",
-				s(fore(0, -0.95), { HLl = 0.4, HRl = 0.4 }, {
+				s(fore(0, -1.3), hind(0, -0.3), { HLl = 0.4, HRl = 0.4 }, {
 					by = -0.14,
-					bz = -0.98,
-					bpitch = deg(-7),
-					hpitch = deg(20),
+					bz = -1.33,
+					bpitch = deg(-6),
+					hpitch = deg(12),
 					hyaw = -side * 0.8,
 					jaw = 0,
 					earL = 0.2,
@@ -193,36 +194,44 @@ local function gulpBite(side: number): Action
 				"F",
 				1,
 				"inout",
-				s(fore(0, -0.95), { HLl = 0.6, HRl = 0.6 }, {
+				s(fore(0, -1.3), hind(0, -0.4), { HLl = 0.7, HRl = 0.7 }, {
 					by = -0.12,
-					bz = -0.85,
+					bz = -1.15,
 					bpitch = deg(-2),
 					hpitch = deg(8),
 					hyaw = -side * 0.4,
-					earL = 0.35,
+					earL = 0.4,
 				})
 			),
-			-- it shuffles back: one hand, then the other
+			-- it shuffles back: one hand, then the other, the hind feet with the opposite one
 			key(
 				"R",
 				0.4,
 				"inout",
 				s({
-					bz = -0.45,
+					bz = -0.6,
 					FLy = 0.16,
-					FLz = -0.4,
-					FRz = -0.9,
+					FLz = -0.55,
+					FRz = -1.1,
+					HRy = 0.08,
+					HRz = -0.15,
+					HLz = -0.4,
 					bpitch = deg(4),
 					broll = deg(4),
 				})
 			),
-			key("R", 0.7, "inout", s({ bz = -0.18, FRy = 0.16, FRz = -0.35, broll = deg(-3) })),
+			key(
+				"R",
+				0.7,
+				"inout",
+				s({ bz = -0.22, FRy = 0.16, FRz = -0.45, HLy = 0.08, HLz = -0.15, broll = deg(-3) })
+			),
 			key("R", 1, "inout", STANCE),
 		},
 	}
 end
 
--- (version b) The belly slam: it rears tall on its hind legs, arms up, and falls on the target with the whole front.
+-- The belly slam (the basic blow, Heavy Blow, the crush): it rears tall on its hind legs, arms up, and falls on the target with the whole front.
 local function bellySlam(rise: number, o: { strike: number, follow: number, recover: number, tremble: number? }): Action
 	return {
 		strike = o.strike,
@@ -398,169 +407,176 @@ local function limp(open: number, o: number, sway: number): Pose
 	}
 end
 
--- The blow throws it back, its legs give way, it tips over its flank (a last kick), falls on its back and rocks there
--- until it is still, legs hanging open.
+-- NOTE: the game draws a corpse's pose only for Config.CorpseSeconds less the copy's lead (1.45 s), so strike + follow +
+-- recover stay under it: what comes later is never seen.
+
+-- its strength gone: flat on the belly, the feet slid out from under it, the chin on the ground
+local FLOPPED: Pose = s({
+	by = -0.17,
+	bz = 0.05,
+	bpitch = deg(-11),
+	hpitch = deg(30),
+	FLx = -0.45,
+	FRx = 0.4,
+	FLy = 0.2,
+	FRy = 0.17,
+	FLz = -0.35,
+	FRz = -0.2,
+	HLx = -0.25,
+	HRx = 0.25,
+	FLp = deg(12),
+	FRp = deg(12),
+})
+
+-- on its back, leaning on the left side it came over: every leg fallen open under its own weight, the left hand on the
+-- ground (the hind legs open less: their skin runs into the flank)
+local BACK: Pose = merge(MIDDLE, limp(0, 0, 0), {
+	FLo = deg(125),
+	FLu = deg(-6),
+	FRo = deg(172),
+	FRu = deg(12),
+	HLo = deg(48),
+	HLu = deg(40),
+	HLf = 0.1,
+	HRo = deg(58),
+	HRu = deg(10),
+	HRf = 0,
+	by = 0.02,
+	bx = -0.95,
+	bz = 0.12,
+	bpitch = deg(4),
+	broll = deg(160),
+	hpitch = deg(4),
+	hroll = deg(-10),
+	jaw = deg(24),
+	earL = -0.1,
+})
+
+-- The blow knocks its head up, its legs give way and it drops flat on its belly; the heavy body heaves over its flank
+-- (a last weak kick), comes down on its back, rocks once, and the legs go limp and fall open.
 local FLIP: Action = {
-	strike = 0.4,
-	follow = 0.62,
-	recover = 0.8,
+	strike = 0.28,
+	follow = 0.64,
+	recover = 0.5,
 	hold = true,
 	legs = true,
 	full = true,
 	keys = {
-		key("S", 0.35, "out", s(MIDDLE, { by = 0.04, bz = 0.22, bpitch = deg(14), hpitch = deg(-14), jaw = deg(26) })),
+		key("S", 0.35, "out", s({ by = 0, bz = 0.16, bpitch = deg(10), hpitch = deg(-14), jaw = deg(24) })),
+		key("S", 1, "in", merge(FLOPPED, { jaw = deg(8), earL = 0.5 })),
+		key("F", 0.2, "out", merge(FLOPPED, MIDDLE, { by = -0.15, broll = deg(5), jaw = deg(4), earL = 0.1 })),
 		key(
-			"S",
-			1,
-			"inout",
-			s(MIDDLE, {
-				by = -0.16,
-				bz = 0.2,
-				bpitch = deg(-3),
-				broll = deg(-9),
+			"F",
+			0.46,
+			"in",
+			merge(MIDDLE, limp(0.15, deg(5), deg(5)), {
+				-- (half over: the lower legs let go and drawn in, so they do not go through the ground)
+				HLf = 0.35,
+				HLu = deg(30),
+				HLo = deg(-22),
+				FLo = deg(-30),
+				FLf = 0.6,
+				by = 0.03,
+				bx = -0.18,
+				bz = 0.1,
+				bpitch = deg(-9),
+				broll = deg(32),
 				hpitch = deg(16),
-				jaw = deg(8),
-				earL = 0.3,
+				jaw = deg(6),
 			})
 		),
 		key(
 			"F",
-			0.55,
-			"inout",
-			merge(MIDDLE, limp(0.22, deg(5), deg(10)), {
+			0.8,
+			"lin",
+			merge(MIDDLE, limp(0.15, deg(10), deg(10)), {
 				-- (the lower legs drawn up under the flank it goes over)
 				HLf = 0.12,
 				HLu = deg(20),
-				HLo = deg(-22),
-				FLo = deg(-25),
-				by = 0.24,
-				bx = -0.55,
-				bz = 0.2,
-				broll = deg(84),
-				hpitch = deg(-10),
-				hroll = deg(-14),
-				jaw = deg(14),
+				HLo = deg(-24),
+				FLo = deg(-15),
+				FRo = deg(35),
+				by = 0.2,
+				bx = -0.5,
+				bz = 0.1,
+				broll = deg(90),
+				hpitch = deg(4),
+				hroll = deg(-10),
+				jaw = deg(12),
 			})
 		),
 		key(
 			"F",
 			1,
 			"in",
-			merge(MIDDLE, limp(0.1, deg(12), deg(14)), {
-				HLo = deg(-10),
-				FLo = 0,
-				by = 0.1,
-				bx = -1.0,
-				bz = 0.2,
-				broll = deg(170),
+			merge(MIDDLE, limp(0.1, deg(30), deg(8)), {
+				HLo = deg(12),
+				FLo = deg(45),
+				FRo = deg(40),
+				by = 0.07,
+				bx = -0.95,
+				bz = 0.12,
+				broll = deg(163),
 				hpitch = deg(2),
-				hroll = deg(-8),
+				hroll = deg(-6),
 				jaw = deg(18),
 			})
 		),
+		-- (the legs are thrown on over it as the body stops, then drop)
 		key(
 			"R",
-			0.2,
+			0.32,
 			"out",
-			merge(MIDDLE, limp(0.16, deg(38), deg(-6)), {
-				by = 0.06,
-				bx = -1.1,
-				bz = 0.2,
-				broll = deg(191),
-				hpitch = deg(-8),
+			merge(BACK, {
+				FLo = deg(70),
+				FRo = deg(110),
+				HLo = deg(28),
+				HRo = deg(45),
+				HLu = deg(20),
+				bx = -1.02,
+				broll = deg(177),
 				hroll = deg(6),
-				jaw = deg(24),
 				earL = 0.3,
 			})
 		),
-		key(
-			"R",
-			0.45,
-			"inout",
-			merge(MIDDLE, limp(0.13, deg(34), deg(3)), {
-				FLf = 0.6,
-				FRf = 0.8,
-				by = 0.06,
-				bx = -1.05,
-				bz = 0.2,
-				broll = deg(175),
-				hpitch = deg(-4),
-				jaw = deg(20),
-			})
-		),
-		key(
-			"R",
-			0.7,
-			"inout",
-			merge(MIDDLE, limp(0.17, deg(42), 0), {
-				FLu = deg(-22),
-				FRu = deg(-12),
-				FLf = 0.95,
-				FRf = 1.15,
-				FLo = deg(62),
-				FRo = deg(48),
-				by = 0.06,
-				bx = -1.07,
-				bz = 0.2,
-				broll = deg(183),
-				hpitch = deg(-6),
-				hroll = deg(3),
-				jaw = deg(22),
-			})
-		),
-		key(
-			"R",
-			1,
-			"inout",
-			merge(MIDDLE, limp(0.17, deg(42), 0), {
-				FLu = deg(-22),
-				FRu = deg(-12),
-				FLf = 0.95,
-				FRf = 1.15,
-				FLo = deg(62),
-				FRo = deg(48),
-				by = 0.06,
-				bx = -1.06,
-				bz = 0.2,
-				broll = deg(180),
-				hpitch = deg(-6),
-				hroll = deg(3),
-				jaw = deg(22),
-			})
-		),
+		key("R", 0.72, "in", merge(BACK, { broll = deg(158), hroll = deg(-12) })),
+		key("R", 1, "out", BACK),
 	},
 }
 
--- lying on the right flank: the lower legs folded under, the upper ones hanging down over the belly
-local SIDE: Pose = merge(limp(0.1, 0, 0), {
-	HRf = 0.12,
-	HRu = deg(20),
-	HRo = deg(-20),
-	FRo = deg(-25),
-	FRf = 0.6,
-	HLf = -0.14,
-	HLu = deg(-14),
-	HLo = deg(-14),
-	FLu = deg(10),
-	FLf = 0.7,
-	FLo = deg(-12),
+-- on the left flank, the belly bulging out: the upper legs hang down over it, the head rests on the ground
+local SIDE: Pose = merge(MIDDLE, limp(0.1, 0, 0), {
+	HLo = deg(-10),
+	HRo = deg(-45),
+	FLo = deg(-20),
+	FLu = deg(-15),
+	FRo = deg(-50),
+	FRu = deg(20),
+	by = 0.04,
+	bx = -0.55,
+	bz = -0.95,
+	broll = deg(108),
+	syaw = deg(10),
+	hyaw = deg(12),
+	hpitch = deg(8),
+	jaw = deg(20),
+	earL = -0.1,
 })
--- (version b) It tries one more hop, comes down on its face, its arms give way and it tips over its flank and stays
--- there.
+-- (version b) It tries one more hop and comes down on its face, the belly flat and the arms spread; then the dead weight
+-- rolls slowly over its flank (half a second) and the upper legs slide down over the belly.
 local SPLAT: Action = {
-	strike = 0.3,
-	follow = 0.42,
-	recover = 1.1,
+	strike = 0.2,
+	follow = 0.36,
+	recover = 0.86,
 	hold = true,
 	legs = true,
 	full = true,
 	keys = {
-		key("S", 0.4, "out", s({ by = -0.14, bz = 0.2, bpitch = deg(8), hpitch = deg(-12), jaw = deg(24) })),
 		key(
 			"S",
 			1,
-			"inout",
-			s({ by = -0.18, bz = 0.05, bpitch = deg(-4), hpitch = deg(14), sflex = deg(10), jaw = deg(4) })
+			"out",
+			s({ by = -0.18, bz = 0.2, bpitch = deg(6), hpitch = deg(-8), sflex = deg(8), jaw = deg(22) })
 		),
 		key(
 			"F",
@@ -568,9 +584,9 @@ local SPLAT: Action = {
 			"out",
 			s(fore(0.4, -0.3), hind(0.04, 0.05), {
 				by = 0.3,
-				bz = -0.5,
+				bz = -0.45,
 				bpitch = deg(16),
-				broll = deg(7),
+				broll = deg(5),
 				hpitch = deg(-8),
 				jaw = deg(18),
 			})
@@ -579,111 +595,88 @@ local SPLAT: Action = {
 			"F",
 			0.8,
 			"in",
-			s(fore(0.05, -0.85), hind(0.16, -0.3), {
-				by = -0.04,
-				bz = -0.8,
-				bpitch = deg(-18),
-				broll = deg(6),
+			merge(FLOPPED, fore(0.2, -1.3), hind(0.1, -0.5), {
+				by = -0.1,
+				bz = -0.92,
+				bpitch = deg(-12),
 				hpitch = deg(4),
-				jaw = deg(24),
-				HLl = 0.3,
-				HRl = 0.3,
+				jaw = deg(26),
+				HLl = 0.4,
+				HRl = 0.4,
 			})
 		),
 		key(
 			"F",
 			1,
 			"out",
-			s(fore(0, -1.1), hind(0, -0.6), {
-				FLp = deg(18),
-				FRp = deg(18),
-				by = -0.17,
-				bz = -0.98,
-				bpitch = deg(-17),
-				broll = deg(5),
-				hpitch = deg(12),
-				jaw = deg(6),
-				earL = 0.5,
-			})
+			merge(FLOPPED, fore(0.22, -1.35), hind(0, -0.7), { by = -0.2, bz = -0.98, jaw = deg(4), earL = 0.6 })
 		),
-		-- the arms give way under it: it leans, tips over its right flank and lies there, the upper legs sinking
+		-- (still for a breath, then over)
 		key(
 			"R",
-			0.2,
+			0.12,
 			"inout",
-			s(MIDDLE, { FLz = -1.15, FRz = -0.95, FRx = 0.15 }, hind(0, -0.62), {
-				by = -0.12,
-				bx = 0.05,
-				bz = -1.0,
-				bpitch = deg(-9),
-				broll = deg(-13),
-				hpitch = deg(14),
-				hroll = deg(-6),
-				FLp = deg(15),
-				FRp = deg(15),
-				jaw = deg(8),
-				earL = 0.2,
-			})
+			merge(
+				FLOPPED,
+				MIDDLE,
+				fore(0.24, -1.35),
+				{ FLy = 0.34 },
+				hind(0, -0.7),
+				{ by = -0.15, bz = -0.98, broll = deg(6), jaw = deg(6) }
+			)
 		),
 		key(
 			"R",
-			0.52,
+			0.33,
 			"in",
-			merge(MIDDLE, SIDE, {
-				by = 0.13,
-				bx = 0.6,
-				bz = -1.0,
-				bpitch = deg(-3),
-				broll = deg(-104),
-				hpitch = deg(2),
-				hroll = deg(10),
-				jaw = deg(16),
-				earL = 0.4,
-				HLo = deg(20),
-				FLo = deg(30),
+			merge(MIDDLE, limp(0.15, deg(5), deg(5)), {
+				-- (half over: the lower legs let go and drawn in, so they do not go through the ground)
+				HLf = 0.35,
+				HLu = deg(30),
+				HLo = deg(-22),
+				FLo = deg(-30),
+				FLf = 0.6,
+				by = 0.03,
+				bx = -0.12,
+				bz = -0.96,
+				bpitch = deg(-9),
+				broll = deg(32),
+				hpitch = deg(16),
+				jaw = deg(6),
 			})
 		),
 		key(
 			"R",
-			0.68,
+			0.5,
+			"lin",
+			merge(SIDE, {
+				by = 0.2,
+				bx = -0.28,
+				HLf = 0.35,
+				HLu = deg(28),
+				HLo = deg(-24),
+				broll = deg(72),
+				syaw = deg(3),
+				hyaw = deg(4),
+				HRo = deg(15),
+				FRo = deg(20),
+				jaw = deg(10),
+			})
+		),
+		key(
+			"R",
+			0.7,
 			"out",
-			merge(MIDDLE, SIDE, {
-				by = 0.13,
-				bx = 0.66,
-				bz = -1.0,
-				bpitch = deg(-3),
-				broll = deg(-112),
-				hpitch = deg(8),
-				hroll = deg(-4),
-				jaw = deg(22),
-				earL = 0.1,
-				HLo = deg(-6),
-				FLo = deg(0),
-			})
+			merge(SIDE, { bx = -0.58, broll = deg(116), hyaw = deg(6), HRo = deg(-12), FRo = deg(-10), earL = 0.4 })
 		),
-		key(
-			"R",
-			1,
-			"inout",
-			merge(MIDDLE, SIDE, {
-				by = 0.13,
-				bx = 0.63,
-				bz = -1.0,
-				bpitch = deg(-3),
-				broll = deg(-107),
-				hpitch = deg(6),
-				hroll = deg(-5),
-				jaw = deg(19),
-				earL = -0.1,
-			})
-		),
+		key("R", 1, "inout", SIDE),
 	},
 }
 
 ---------------------------------------------------------------- the rest
 
 local ACTIONS: { [string]: Action } = {
-	squash = gulpBite(0),
+	squash = bellySlam(0.85, { strike = 0.2, follow = 0.2, recover = 0.42 }),
 	snap = gulpBite(deg(26)),
 	spit = spit({ tremble = deg(1.3), strike = 0.16, recover = 0.45 }),
 	spitShot = spit({ tremble = 0, strike = 0.14, recover = 0.35 }),
@@ -858,27 +851,27 @@ local A = {
 	actions = ACTIONS,
 }
 
--- The other version: a low scramble of short hops, one hind foot ahead of the other; the belly slam for its basic blow;
--- the death flat on its face.
+-- The other version: uneven leaps off one hind foot after the other, flat and stretched out; the straight lunging bite
+-- for its basic blow; the death on its flank after one more hop.
 local B: { [string]: any } = table.clone(A) :: any
 B.gaits = {
 	walk = WALK,
 	trot = A.gaits.trot,
 	gallop = hop({
-		foot = { HL = 0.32, HR = 0.48, FL = 0.02, FR = 0.18 },
-		duty = 0.36,
-		dutyFront = 0.2,
-		k = 4.6,
-		bob = 0.17,
-		drop = -0.05,
-		pitch = deg(-9),
-		flex = deg(-8),
-		lift = 0.26,
-		liftFront = 0.3,
+		foot = { HL = 0.33, HR = 0.49, FL = 0.98, FR = 0.14 },
+		duty = 0.3,
+		dutyFront = 0.16,
+		k = 6.4,
+		bob = 0.27,
+		drop = -0.22,
+		pitch = deg(-7),
+		flex = deg(-18),
+		lift = 0.4,
+		liftFront = 0.34,
 	}),
 }
 B.actions = table.clone(ACTIONS)
-B.actions.squash = bellySlam(0.85, { strike = 0.2, follow = 0.2, recover = 0.42 })
+B.actions.squash = gulpBite(0)
 B.death = { "deathCurl" }
 
 return { a = A, b = B } :: { a: any?, b: any? }

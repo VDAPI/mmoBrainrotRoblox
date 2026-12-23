@@ -63,7 +63,12 @@ MASK["Neck"] = lambda x, y, z: y > 1.3
 MASK["Tail1"] = lambda x, y, z: (z > 0.72) & (y < 0.56)
 for b in ("Loin", "Rump", "Chest"):
     MASK[b] = lambda x, y, z: ~((abs(x) > 0.43) & haunch(x, y, z)) & ((y > 0.24) | (abs(x) < 0.3) | (z > 0.62))
-# the croup only says where the hind feet work: the engine centres a stride under the leg's first joint, and a hare's
-# hind feet come down far ahead of its hips
-NOSKIN = ["Root", "HL_Croup", "HR_Croup"]
+# The croup only says where the hind feet work: the engine centres a stride under the leg's first joint, and a hare's
+# hind feet come down far ahead of its hips. It never turns, so a patch of the rump's side may ride on it with no change
+# to the skin; likewise a band under the back's hinge on Root. The import drops bones without vertices, so they own some.
+for s, sg in (("R", 1), ("L", -1)):
+    RADIUS[f"H{s}_Croup"] = 0.6
+    MASK[f"H{s}_Croup"] = lambda x, y, z, sg=sg: (x * sg > 0.1) & (y > 0.45) & (y < 0.95) & (z > 0.7) & ~((abs(x) > 0.43) & haunch(x, y, z))
+RADIUS["Root"] = 1.2
+MASK["Root"] = lambda x, y, z: (abs(x) < 0.3) & (abs(z + 0.07) < 0.05)
 SMOOTH = {"": 8, "Head": 16, "Neck": 16, "Chest": 12, "FR_Paw": 3, "FL_Paw": 3, "HR_Paw": 3, "HL_Paw": 3, "HR_Hock": 4, "HL_Hock": 4}

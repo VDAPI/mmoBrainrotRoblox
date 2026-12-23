@@ -2,9 +2,10 @@
 -- The motion of its kind (Data/RigidStyles; `a` in the game, `b` the other version for rating), 2026-12-23.
 -- The rot ent: a dead tree that walks. Its roots creep like fingers, one after another round the stump, and never slide;
 -- the trunk rides over them slowly, its crown always late; its branches shake after every jolt.
--- * `a`: the great branch goes up and comes down like an axe; it dies felled: a creak, a slow lean, the crash, a bounce.
--- * `b`: it drags itself, all the front roots thrown out and hauled in at once; its blow shuts both arms like a vice; it
---   dies rotten: the roots give way and the trunk crumples forward onto its crown.
+-- * `a`: it drags itself after its prey, all the front roots thrown out and hauled in at once; the great branch goes
+--   up and comes down like an axe; it dies felled: a creak, a slow lean, the crash, a bounce.
+-- * `b`: it scuttles, a wave of roots running forward along either side; its blow shuts both arms like a vice; it dies
+--   rotten: the roots give way and the trunk crumples forward onto its crown.
 -- Controls: Data/RigidStyles (the body) and Logic/RigidLimbs (trunk, arms, branches, roots).
 
 type Pose = { [string]: number }
@@ -66,96 +67,106 @@ end
 
 ---------------------------------------------------------------- blows
 
--- The axe: the trunk winds back and to the side, the great branch rises over the crown; it falls with the whole trunk
--- behind it and stays down a moment.
+-- The axe: the trunk winds back and to the side, the great branch rises over the crown; the trunk turns into the blow
+-- first and the branch comes down whole on what stands in front, there on the hit, and stays down a moment. (The arms
+-- swing on springs that lag a quick trunk by up to `spring.max` at the shoulder and half of it at either elbow, some
+-- 0.2 s: a blow's hit key carries that much more chop, the follow gives it back as the spring lets go.)
 local AXE: any = {
-	strike = 0.15,
-	follow = 0.3,
+	strike = 0.2,
+	follow = 0.32,
 	recover = 0.5,
 	keys = {
 		key(
 			"A",
 			0.6,
 			"out",
-			s(
-				arms(
-					{ tP = deg(-13), tY = deg(20), tR = deg(-5), cP = deg(-5), rear = deg(3), y = 0 },
-					{ U = 50, P = -18, E = 18 },
-					{ U = -12, S = 30, F = 20 }
-				)
-			)
+			s(arms({
+				tP = deg(-13),
+				tY = deg(32),
+				tR = deg(-6),
+				cP = deg(-5),
+				cY = deg(6),
+				rear = deg(3),
+				y = 0,
+			}, { U = 52, P = -18, E = 18 }, { U = -12, S = 30, F = 20 }))
 		),
 		key(
 			"A",
 			1,
 			"inout",
-			s(
-				arms(
-					{ tP = deg(-19), tY = deg(24), tR = deg(-6), cP = deg(-8), rear = deg(4), y = 0.005, bQ = deg(2) },
-					{ U = 58, P = -30, E = 24 },
-					{ U = -14, S = 36, F = 25 }
-				)
-			)
+			s(arms({
+				tP = deg(-19),
+				tY = deg(40),
+				tR = deg(-8),
+				cP = deg(-8),
+				cY = deg(8),
+				rear = deg(4),
+				y = 0.005,
+				bQ = deg(2),
+			}, { U = 60, P = -30, E = 24 }, { U = -14, S = 36, F = 25 }))
 		),
 		key(
 			"S",
 			0.5,
 			"in",
-			s(
-				arms(
-					{ tP = deg(8), tY = deg(6), cP = deg(-8), lunge = 0.45 },
-					{ U = 54, P = 22, E = 26 },
-					{ U = 0, S = 0 }
-				)
-			)
+			s(arms({
+				tP = deg(20),
+				tY = deg(4),
+				cP = deg(-4),
+				lunge = 0.6,
+				y = -0.01,
+			}, { U = 60, P = 34, E = 18 }, { U = 0, S = 0 }))
 		),
 		key(
 			"S",
 			1,
 			"lin",
-			s(
-				arms(
-					{ tP = deg(46), tY = deg(-14), cP = deg(12), lunge = 1, y = -0.03, rA = 0 },
-					{ U = 40, P = 92, E = -8 },
-					{ U = 14, S = -35 }
-				)
-			)
+			s(arms({
+				tP = deg(50),
+				tY = deg(-30),
+				cP = deg(13),
+				cY = deg(-6),
+				lunge = 1,
+				y = -0.035,
+			}, { U = 70, P = 121, E = 22 }, { U = 14, S = -40 }))
 		),
 		key(
 			"F",
 			0.35,
 			"out",
-			s(
-				arms(
-					{ tP = deg(52), tY = deg(-17), cP = deg(16), lunge = 1, y = -0.04, bQ = deg(4) },
-					{ U = 38, P = 100, E = -14 },
-					{ U = 20, S = -42 }
-				)
-			)
+			s(arms({
+				tP = deg(55),
+				tY = deg(-34),
+				cP = deg(16),
+				cY = deg(-8),
+				lunge = 1,
+				y = -0.04,
+				bQ = deg(4),
+			}, { U = 68, P = 92, E = 12 }, { U = 20, S = -46 }))
 		),
 		key(
 			"F",
 			1,
 			"inout",
-			s(
-				arms(
-					{ tP = deg(45), tY = deg(-14), cP = deg(10), lunge = 0.9, y = -0.03 },
-					{ U = 34, P = 88, E = -10 },
-					{ U = 14, S = -30 }
-				)
-			)
+			s(arms({
+				tP = deg(47),
+				tY = deg(-28),
+				cP = deg(10),
+				cY = deg(-5),
+				lunge = 0.9,
+				y = -0.03,
+			}, { U = 60, P = 78, E = 6 }, { U = 14, S = -34 }))
 		),
 		key(
 			"R",
 			0.55,
 			"inout",
-			s(
-				arms(
-					{ tP = deg(12), tY = deg(-2), cP = deg(-4), lunge = 0.3 },
-					{ U = 20, P = 24, E = 5 },
-					{ U = 8, S = 5 }
-				)
-			)
+			s(arms({
+				tP = deg(12),
+				tY = deg(-5),
+				cP = deg(-4),
+				lunge = 0.3,
+			}, { U = 20, P = 28, E = 5 }, { U = 8, S = 5 }))
 		),
 		key("R", 1, "inout", STANCE),
 	},
@@ -210,8 +221,8 @@ local function sweep(wind: number, recover: number): any
 				"lin",
 				s(
 					arms(
-						{ tY = deg(-wind * 0.6), tR = deg(6), tP = deg(22), cY = deg(-6), lunge = 1, y = -0.02 },
-						{ U = -30, S = 62, F = 18 },
+						{ tY = deg(-wind * 0.75), tR = deg(7), tP = deg(24), cY = deg(-8), lunge = 1, y = -0.02 },
+						{ U = -30, S = 74, F = 24 },
 						{ U = 8, S = -28 }
 					)
 				)
@@ -251,7 +262,7 @@ local function slam(rise: number, tremble: number): any
 	return {
 		strike = 0.18,
 		follow = 0.4,
-		recover = 0.65,
+		recover = 1.05,
 		tremble = tremble,
 		keys = {
 			key(
@@ -310,16 +321,16 @@ local function slam(rise: number, tremble: number): any
 				1,
 				"lin",
 				s(arms({
-					tP = deg(82),
-					cP = deg(16),
+					tP = deg(89),
+					cP = deg(22),
 					rear = 0,
-					bow = deg(-19),
+					bow = deg(-21),
 					y = -0.045,
 					rA = -0.035,
 					rR = 0.02,
 					bO = deg(-6),
 					lunge = 0.4,
-				}, { U = 34, P = 90, E = -10 }, { U = 34, P = 90, E = -10 }))
+				}, { U = 34, P = 106, E = -10 }, { U = 34, P = 106, E = -10 }))
 			),
 			key(
 				"F",
@@ -349,17 +360,44 @@ local function slam(rise: number, tremble: number): any
 					)
 				)
 			),
+			-- it gets up slowly: the trunk heaves, the crown and the arms hang from it, then follow
 			key(
 				"R",
-				0.6,
+				0.42,
 				"inout",
-				s(
-					arms(
-						{ tP = deg(16), cP = deg(-5), y = -0.02, lunge = 0.1 },
-						{ U = 14, P = 26, E = 4 },
-						{ U = 14, P = 26, E = 4 }
-					)
-				)
+				s(arms({
+					tP = deg(50),
+					cP = deg(28),
+					bow = deg(-9),
+					y = -0.035,
+					rA = -0.02,
+					bO = deg(-10),
+					lunge = 0.3,
+				}, { U = 6, P = 66 }, { U = 2, P = 62 }))
+			),
+			key(
+				"R",
+				0.72,
+				"inout",
+				s(arms({
+					tP = deg(6),
+					cP = deg(20),
+					y = -0.02,
+					bO = deg(-8),
+					lunge = 0.1,
+				}, { U = -4, P = 30 }, { U = -8, P = 26 }))
+			),
+			key(
+				"R",
+				0.88,
+				"inout",
+				s(arms({
+					tP = deg(1),
+					cP = deg(-4),
+					y = -0.01,
+					bO = deg(3),
+					bQ = deg(3),
+				}, { U = 12, S = 10, E = 6 }, { U = 12, S = 10, E = 6 }))
 			),
 			key("R", 1, "inout", STANCE),
 		},
@@ -413,9 +451,9 @@ local CRUSH: any = {
 			"in",
 			s(
 				arms(
-					{ tP = deg(40), cP = deg(10), y = -0.07, rD = 0.045, rR = 0.02, bO = deg(-8) },
-					{ U = 20, P = 60 },
-					{ U = 20, P = 60 }
+					{ tP = deg(45), cP = deg(14), y = -0.08, rD = 0.05, rR = 0.02, bO = deg(-8) },
+					{ U = 20, P = 96 },
+					{ U = 20, P = 96 }
 				)
 			)
 		),
@@ -453,7 +491,7 @@ local VICE: any = {
 			"out",
 			s(
 				arms(
-					{ tP = deg(-14), cP = deg(-7), y = 0.005, rear = deg(3), bO = deg(12) },
+					{ tP = deg(-14), cP = deg(-7), tY = deg(14), y = 0.005, rear = deg(3), bO = deg(12) },
 					{ U = 2, S = -42, F = -20 },
 					{ U = 2, S = -42, F = -20 }
 				)
@@ -465,7 +503,7 @@ local VICE: any = {
 			"inout",
 			s(
 				arms(
-					{ tP = deg(-18), cP = deg(-10), y = 0.008, rear = deg(4), bO = deg(16), bQ = deg(2) },
+					{ tP = deg(-18), cP = deg(-10), tY = deg(18), y = 0.008, rear = deg(4), bO = deg(16), bQ = deg(2) },
 					{ U = 2, S = -52, F = -28 },
 					{ U = 2, S = -52, F = -28 }
 				)
@@ -477,9 +515,9 @@ local VICE: any = {
 			"in",
 			s(
 				arms(
-					{ tP = deg(12), cP = deg(-6), lunge = 0.6, bO = deg(4) },
-					{ U = -8, S = 5, F = -25 },
-					{ U = -8, S = 5, F = -25 }
+					{ tP = deg(14), cP = deg(-6), lunge = 0.6, bO = deg(4) },
+					{ U = -8, S = 20, F = -10 },
+					{ U = -8, S = 20, F = -10 }
 				)
 			)
 		),
@@ -489,9 +527,9 @@ local VICE: any = {
 			"lin",
 			s(
 				arms(
-					{ tP = deg(38), cP = deg(12), lunge = 1, y = -0.03, bO = deg(-10) },
-					{ U = -20, S = 74, F = 40 },
-					{ U = -20, S = 74, F = 40 }
+					{ tP = deg(42), cP = deg(15), tY = deg(-8), lunge = 1, y = -0.035, bO = deg(-12) },
+					{ U = -20, S = 96, F = 60, P = 24 },
+					{ U = -20, S = 96, F = 60, P = 24 }
 				)
 			)
 		),
@@ -501,9 +539,9 @@ local VICE: any = {
 			"out",
 			s(
 				arms(
-					{ tP = deg(43), cP = deg(16), tY = deg(5), lunge = 1, y = -0.035, bO = deg(-14), bQ = deg(4) },
-					{ U = -22, S = 80, F = 52 },
-					{ U = -22, S = 80, F = 52 }
+					{ tP = deg(43), cP = deg(16), tY = deg(-12), lunge = 1, y = -0.035, bO = deg(-14), bQ = deg(4) },
+					{ U = -22, S = 90, F = 58 },
+					{ U = -22, S = 90, F = 58 }
 				)
 			)
 		),
@@ -513,7 +551,7 @@ local VICE: any = {
 			"inout",
 			s(
 				arms(
-					{ tP = deg(38), cP = deg(12), tY = deg(-6), lunge = 0.9, y = -0.03, bO = deg(-10) },
+					{ tP = deg(38), cP = deg(12), tY = deg(10), lunge = 0.9, y = -0.03, bO = deg(-10) },
 					{ U = -20, S = 74, F = 46 },
 					{ U = -20, S = 74, F = 46 }
 				)
@@ -603,7 +641,7 @@ local POUNCE: any = {
 
 -- The throw: a piece of its rot torn off behind the crown and flung overarm.
 local FLING: any = {
-	strike = 0.16,
+	strike = 0.2,
 	follow = 0.22,
 	recover = 0.45,
 	keys = {
@@ -627,15 +665,21 @@ local FLING: any = {
 		),
 		key(
 			"S",
-			1,
+			0.5,
 			"in",
-			s(arms({ tP = deg(26), tY = deg(-14), cP = deg(8), y = -0.02 }, { U = 44, P = 60, E = -4 }, { S = -25 }))
+			s(arms({ tP = deg(10), tY = deg(6), cP = deg(-6), y = -0.01 }, { U = 52, P = 26, E = 24 }, { S = 5 }))
+		),
+		key(
+			"S",
+			1,
+			"lin",
+			s(arms({ tP = deg(30), tY = deg(-20), cP = deg(8), y = -0.02 }, { U = 50, P = 92, E = 4 }, { S = -25 }))
 		),
 		key(
 			"F",
 			1,
 			"out",
-			s(arms({ tP = deg(34), tY = deg(-22), cP = deg(10), y = -0.025 }, { U = 30, P = 88, E = -12 }, { S = -34 }))
+			s(arms({ tP = deg(35), tY = deg(-26), cP = deg(10), y = -0.025 }, { U = 36, P = 88, E = -8 }, { S = -34 }))
 		),
 		key("R", 1, "inout", STANCE),
 	},
@@ -988,16 +1032,15 @@ local ROTTEN: any = {
 			0.25,
 			"out",
 			arms({
-				tP = deg(-4),
-				cP = deg(-14),
-				bow = deg(-76),
+				tP = deg(8),
+				cP = deg(-7),
+				bow = deg(-82),
 				rF = 0.7,
 				droop = 0.7,
 				kG = 1,
 				kS = 1,
-				up = 0.02,
 				bQ = deg(5),
-			}, { U = 25 }, { U = 25 })
+			}, { U = 14 }, { U = 14 })
 		),
 		key(
 			"F",
@@ -1061,8 +1104,8 @@ local function style(o: { [string]: any }): any
 			alert = ALERT,
 			axe = AXE,
 			vice = VICE,
-			sweep = sweep(38, 0.5),
-			heavy = sweep(52, 0.6),
+			sweep = sweep(48, 0.5),
+			heavy = sweep(60, 0.6),
 			slam = slam(0.02, deg(0.8)),
 			crush = CRUSH,
 			pounce = POUNCE,
@@ -1119,29 +1162,6 @@ end
 local a = style({
 	gaits = {
 		creep = gait({ stride = 0.25, maxRate = 1.4, bob = 0.004, crouch = -0.02 }),
-		scurry = gait({ stride = 0.36, maxRate = 2.1, bob = 0.008, crouch = -0.03 }),
-	},
-	-- a wave running forward along either side, the sides half a cycle apart
-	limbs = limbs({ 0.75, 0.5, 0.25, 0, 0.3, 0.5, 0.75, 0 }, {
-		creep = CREEP,
-		scurry = {
-			duty = 0.52,
-			lift = 0.07,
-			tuck = 0.17,
-			lean = deg(13),
-			pitch = deg(2.5),
-			roll = deg(8),
-			twist = deg(7),
-			turns = 0.5,
-		},
-	}),
-	basic = { "axe", "sweep" },
-	death = { { name = "deathFelled", weight = 0.65 }, { name = "deathFelledBack", weight = 0.35 } },
-})
-
-local b = style({
-	gaits = {
-		creep = gait({ stride = 0.25, maxRate = 1.4, bob = 0.004, crouch = -0.02 }),
 		scurry = gait({
 			stride = 0.42,
 			maxRate = 1.8,
@@ -1165,6 +1185,29 @@ local b = style({
 			pitch = deg(9),
 			roll = deg(3),
 			twist = deg(3),
+			turns = 0.5,
+		},
+	}),
+	basic = { "axe", "sweep" },
+	death = { { name = "deathFelled", weight = 0.65 }, { name = "deathFelledBack", weight = 0.35 } },
+})
+
+local b = style({
+	gaits = {
+		creep = gait({ stride = 0.25, maxRate = 1.4, bob = 0.004, crouch = -0.02 }),
+		scurry = gait({ stride = 0.36, maxRate = 2.1, bob = 0.008, crouch = -0.03 }),
+	},
+	-- a wave running forward along either side, the sides half a cycle apart
+	limbs = limbs({ 0.75, 0.5, 0.25, 0, 0.3, 0.5, 0.75, 0 }, {
+		creep = CREEP,
+		scurry = {
+			duty = 0.52,
+			lift = 0.07,
+			tuck = 0.17,
+			lean = deg(13),
+			pitch = deg(2.5),
+			roll = deg(8),
+			twist = deg(7),
 			turns = 0.5,
 		},
 	}),
