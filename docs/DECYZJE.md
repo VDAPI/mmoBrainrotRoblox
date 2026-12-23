@@ -8505,3 +8505,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (26 × 20 plików).
 - Barwnik barwi tylko główną tkaninę swoim pierwszym kolorem; drugi kolor barwnika działa dalej tylko na strojach z zestawów.
   Tkanina jest odrobinę mniej nasycona niż próbka (`OutfitDyes.SOFT`, `DEPTH`).
+- 2026-12-23 barwniki na strojach B, v2: barwnik ma na strojach B własny kolor (`dye.bodyB`, tabela `BODY_B_DYES`), bo widać tam tylko
+  jedną barwę i podobne `main` zlewały się ze sobą. `main` bez zmian, więc stare stroje wyglądają jak dotąd. Każde dwie barwy
+  dzieli co najmniej `OutfitDyes.APART` (12, `HairTint.distance`).
+- Jasne barwy: tkanina najwyżej 85% jasności ekranu (`TOP`), fałdy głębsze (`FOLD`), ciemniejszy brzeg tkaniny przy haftach (`RIM`).
+  Kurz na płaszczu Wędrowca bierze 35% barwy. Cztery stroje barwią też drugą tkaninę: Łowca Nocy (koszula pod kubrakiem), Zimowe
+  Święto (pikowany kaftan), Wydmowy Biegacz (kaftan, 75% barwy), Żelazny Lord (cała szata i spód peleryny).
+- Kółka barw przy podglądzie są na półce strojów: klik przymierza barwnik i pokazuje jego kartę. Reguły kupna i zakładania te same
+  co na półce barwników (liczy się strój noszony, serwer bez zmian).

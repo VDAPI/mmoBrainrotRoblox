@@ -27,7 +27,7 @@ local function linearOf(hex: string): (number, number, number)
 	return linear(r), linear(g), linear(b)
 end
 
--- The SurfaceAppearance.Color of the dye `main` ("#RRGGBB"): softened by SOFT, lifted by DEPTH, its hue kept where a
+-- The SurfaceAppearance.Color of the dye colour `main` ("#RRGGBB", OutfitDye.colorOf): softened by SOFT, lifted by DEPTH, its hue kept where a
 -- channel would pass 1 (a tint only darkens).
 function OutfitDye.tint(main: string): string
 	local r, g, b = linearOf(main)
@@ -45,11 +45,16 @@ function OutfitDye.dyed(main: string): string
 	return hexOf(r * OutfitDyes.LEVEL, g * OutfitDyes.LEVEL, b * OutfitDyes.LEVEL)
 end
 
--- Whether the dye `main` hardly shows on the body B outfit `outfit`: its cloth already has nearly that colour (the
--- wardrobe may say so before the player pays). False for an unknown outfit.
-function OutfitDye.same(outfit: string?, main: string): boolean
+-- The colour of a dye (Data/Cosmetics `dye`) on a body B outfit: its own there (`bodyB`), else its main colour.
+function OutfitDye.colorOf(dye: { main: string, bodyB: string? }): string
+	return dye.bodyB or dye.main
+end
+
+-- Whether a dye hardly shows on the body B outfit `outfit`: its cloth already has nearly that colour (the wardrobe says
+-- so before the player pays). False for an unknown outfit.
+function OutfitDye.same(outfit: string?, dye: { main: string, bodyB: string? }): boolean
 	local cloth = if outfit then OutfitDyes.cloth[outfit] else nil
-	return cloth ~= nil and HairTint.distance(cloth, OutfitDye.dyed(main)) < OutfitDyes.SAME
+	return cloth ~= nil and HairTint.distance(cloth, OutfitDye.dyed(OutfitDye.colorOf(dye))) < OutfitDyes.SAME
 end
 
 return OutfitDye

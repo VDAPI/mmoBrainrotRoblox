@@ -739,24 +739,28 @@ local function Preview(scope: Scope, props: Props): Instance
 	}) :: TextButton
 	Motion.feedback(scope, half)
 
-	-- the colours of an outfit that has some (postac barwniki): discs one under another, hidden without them
+	-- the dyes of the shown outfit (Model.tones): discs one under another, more than fit scroll; a dye the player does not
+	-- have is a smaller disc
 	local swatchAt, swatchSize = inside(function(l): GearLayout.Rect
 		return l.swatches
 	end)
-	local swatches = scope:New("Frame")({
+	local swatches = scope:New("ScrollingFrame")({
 		Name = "Swatches",
 		Position = swatchAt,
 		Size = swatchSize,
 		BackgroundTransparency = 1,
 		ZIndex = 6,
 		Visible = scope:Computed(function(use): boolean
-			return use(m.kind) == "outfit" and #use(m.tones) > 0
+			return use(m.kind) == "outfit" and use(m.set) == nil and #use(m.tones) > 0
 		end),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 3,
+		ScrollBarImageColor3 = Theme.Paper.Border,
+		BorderSizePixel = 0,
 		[Children] = {
-			scope:New("UIListLayout")({
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-			}),
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
 			scope:Computed(function(use, s: Scope): { Instance }
 				local out: { Instance } = {}
 				for i, tone in use(m.tones) do
@@ -770,12 +774,12 @@ local function Preview(scope: Scope, props: Props): Instance
 							Text = "",
 							[OnEvent("Activated")] = function()
 								Sounds.play("click")
-								m.tone:set(tone.id)
+								m.pickTone(tone.id)
 							end,
 							[Children] = s:New("Frame")({
 								AnchorPoint = Vector2.new(0.5, 0.5),
 								Position = UDim2.fromScale(0.5, 0.5),
-								Size = UDim2.fromOffset(30, 30),
+								Size = if tone.owned then UDim2.fromOffset(30, 30) else UDim2.fromOffset(20, 20),
 								BackgroundColor3 = tone.color,
 								[Children] = {
 									s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),

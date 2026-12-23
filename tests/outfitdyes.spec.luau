@@ -6,9 +6,21 @@ local Test = require("./Test")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local Cosmetics = require("../src/shared/Data/Cosmetics")
+local HairTint = require("../src/shared/Logic/HairTint")
 local OutfitDye = require("../src/shared/Logic/OutfitDye")
 local OutfitDyes = require("../src/shared/Data/OutfitDyes")
 local OutfitsB = require("../src/shared/Data/OutfitsB")
+
+-- every dye: its id and its colour on a body B outfit
+local function dyes(): { { id: string, dye: any, color: string } }
+	local out = {}
+	for _, def in Cosmetics.list do
+		if def.dye then
+			table.insert(out, { id = def.id, dye = def.dye, color = OutfitDye.colorOf(def.dye) })
+		end
+	end
+	return out
+end
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -38,7 +50,7 @@ describe("dyes on body B outfits", function()
 
 	it("tints softer and lighter than the swatch, never past white, and lands near the dye", function()
 		-- the values tools/postac/barwniki.py (tint_of) draws the board with
-		expect(OutfitDye.tint("#7A1E22")).toBe("#82292C")
+		expect(OutfitDye.tint("#7A1E22")).toBe("#8D2D31")
 		expect(OutfitDye.tint("#FFF2C8")).toBe("#FFF3CF")
 		expect(OutfitDye.tint("#000000")).toBe("#000000")
 	end)
@@ -47,30 +59,60 @@ describe("dyes on body B outfits", function()
 		local function look(outfit: string, dye: string?): any
 			return CharacterLook.resolve({ classId = "Mage", outfitId = outfit, dye = dye })
 		end
-		expect(look("outfit_b_astrolog", "dye_crimson").bodyBTint).toBe(OutfitDye.tint("#7A1E22"))
+		expect(look("outfit_b_astrolog", "dye_crimson").bodyBTint).toBe(
+			OutfitDye.tint(OutfitDye.colorOf((Cosmetics.get("dye_crimson") :: any).dye))
+		)
 		expect(look("outfit_b_astrolog", nil).bodyBTint).toBeNil()
 		expect(look("outfit_lc_plate_azure", "dye_crimson").bodyBTint).toBeNil()
 	end)
 
-	it("tells the dyes that hardly show on an outfit", function()
-		expect(OutfitDye.same("lowca_nocy", "#1A2440")).toBe(true)
-		expect(OutfitDye.same("szlachcic", "#7A1E22")).toBe(false)
-		expect(OutfitDye.same(nil, "#7A1E22")).toBe(false)
-		-- no outfit is left with fewer than half of the dyes
-		local dyes: { string } = {}
-		for _, def in Cosmetics.list do
-			if def.dye then
-				table.insert(dyes, def.dye.main)
-			end
-		end
-		for id in OutfitDyes.cloth do
-			local shows = 0
-			for _, main in dyes do
-				if not OutfitDye.same(id, main) then
-					shows += 1
+	it("keeps every two dyes apart on a body B outfit", function()
+		local close: { string } = {}
+		local all = dyes()
+		expect(#all >= 26).toBe(true)
+		for i, a in all do
+			for j = i + 1, #all do
+				local b = all[j]
+				local d = HairTint.distance(OutfitDye.dyed(a.color), OutfitDye.dyed(b.color))
+				if d < OutfitDyes.APART then
+					table.insert(close, string.format("%s / %s %.1f", a.id, b.id, d))
 				end
 			end
-			expect(shows > #dyes / 2).toBe(true)
+		end
+		expect(table.concat(close, ", ")).toBe("")
+	end)
+
+	it("gives a dye its own colour on body B only", function()
+		local crimson = Cosmetics.get("dye_crimson") :: any
+		expect(crimson.dye.main).toBe("#7A1E22")
+		expect(OutfitDye.colorOf(crimson.dye) ~= crimson.dye.main).toBe(true)
+		expect(OutfitDye.colorOf({ main = "#1F4E8C" })).toBe("#1F4E8C")
+	end)
+
+	it("keeps a red dye from the colour of blood", function()
+		-- a deep pure red: hue near 0 with little blue, dark
+		for _, d in dyes() do
+			local r, g, b = HairTint.channels(OutfitDye.dyed(d.color))
+			local blood = r < 0.62 and r > 2.2 * g and b < g * 1.12
+			expect(if blood then d.id else "").toBe("")
+		end
+	end)
+
+	it("tells the dyes that hardly show on an outfit", function()
+		local navy = Cosmetics.get("dye_s2_navy") :: any
+		local crimson = Cosmetics.get("dye_crimson") :: any
+		expect(OutfitDye.same("lowca_nocy", navy.dye)).toBe(true)
+		expect(OutfitDye.same("szlachcic", crimson.dye)).toBe(false)
+		expect(OutfitDye.same(nil, crimson.dye)).toBe(false)
+		-- a dye that shows nothing is the exception on every outfit
+		for id in OutfitDyes.cloth do
+			local same = 0
+			for _, d in dyes() do
+				if OutfitDye.same(id, d.dye) then
+					same += 1
+				end
+			end
+			expect(same <= 3).toBe(true)
 		end
 	end)
 end)
