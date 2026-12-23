@@ -1,13 +1,45 @@
-# miasto.mur-oporowy v1 i v2: wpisy
+# miasto.mur-oporowy v1, v2, v3: wpisy
 
-`python3 build.py` (12 GLB, `budzet_v*.txt`), `python3 verify.py` (trójkąty, pudła, końce, dziury),
+`python3 build.py` (21 GLB, `budzet_v*.txt`), `python3 verify.py` (trójkąty, pudła, końce, dziury),
 `python3 scene.py v1 1,2,3 28` i `python3 karta.py`. Kamień i `kit.py` z `../mur` (v2, ocena 100).
 
 - **v1 „ciosy”**: warstwy jak w murze miejskim, wypukłe i obtłuczone bloki, ciemny cokół; przypory (średni 22, oba
   wysokie), gzyms pośredni na wysokim, ślepa arkada w `wysoki_22`, otwory odwadniające z zaciekiem, mech, bluszcz.
 - **v2 „łatany”**: łamany kamień między pasami ciosów, łaty z cegły, drewniana belka z głowami ściągów, odsadzka na
   średnim i wysokim, u dołu wysokiego arkada z ceglanych łuków (2 w `_22`, 1 w `_9`).
+- **v3 „ciosy, poprawione”** (do importu zamiast v1): sekcja niżej.
 
+## v3: v1 po poprawkach krytyka i słupek narożny
+Zacieki z nierównym dołem (trzy języki różnej długości, 0,3 w bok od osi otworu), półka węższa od otworu; mech w spoinie
+nad cokołem (ok. 2x szerszy, o połowę niższy, dół postrzępiony, #36522E); na gzymsie wysokiego 2 nierówno rozstawione
+otwory w `_22`, w `_9` jeden niżej; na średnim 22 mniejszy, przechylony bluszcz i osobna kępka; przypora średniego płytsza.
+
+| Model | tris | Limit | Siatki | Pudło (Blender x; y; z) |
+|---|---|---|---|---|
+| niski_22 | 412 | 450 | 8 | ±11; −2,008..1,55; −1,5..8 |
+| niski_9 | 220 | 225 | 8 | ±4,5; −1,989..1,55; −1,5..8 |
+| sredni_22 | 617 | 650 | 8 | ±11; −2,230..1,55; −1,5..12 |
+| sredni_9 | 289 | 325 | 8 | ±4,5; −2,008..1,55; −1,5..12 |
+| wysoki_22 | 838 | 900 | 8 | ±11; −2,370..1,55; −1,5..18 |
+| wysoki_9 | 387 | 450 | 8 | ±4,5; −2,370..1,55; −1,5..18 |
+| naroznik_niski | 117 | 120 | 5 | ±1,72; −1,73..1,72; −1,5..8,08 |
+| naroznik_sredni | 145 | 160 | 5 | ±1,72; −1,73..1,72; −1,5..12,08 |
+| naroznik_wysoki | 197 | 220 | 5 | ±1,72; −1,73..1,72; −1,5..18,08 |
+
+- Średni przy skali 14/12: przypora 1,143 przed licem (liczone od lica, które przy tej skali samo stoi 1,458 od osi muru).
+- Słupek: pivot w punkcie przecięcia osi dwóch odcinków, skala = wysokość odcinka / wysokość modelu, bez rozciągania.
+  Trzon 3,02–3,11, szerszy tylko cokół i czapa (3,44). Wiązane ciosy ma na Blender −Y i +X (naroże wypukłe: mury odchodzą w −X i +Y);
+  pozostałe dwa boki są proste, bo widać z nich 0,3 studa. Inne naroża: obrót co 90° tak, żeby krawędź −Y/+X patrzyła na ulicę.
+  Gdy odcinki w narożu mają różną wysokość, bierz wyższy.
+- `Data/Kit.luau`: `retain:*` jak w tabeli dla v1 niżej, zmienia się tylko `midLong`: `anchor` −0,340. Nowe sloty (nazwy do
+  uznania) `retain:lowPost`, `midPost`, `highPost`: `fit = "height"`, `size = (H + 1.58) / H`, `sink = 1.5 / (H + 1.58)`,
+  `turn = 180`, `yaw = false`, bez `span`, `anchor` ok. 0 (−0,005). Po `turn` 180 ozdobne boki patrzą na −Z i −X slotu.
+  `Structures.retaining` nie zna dziś naroży: trzeba w nim znaleźć pary odcinków o wspólnym końcu pod kątem 90°.
+- `Data/KitColors.luau`: opo_fuga, opo_k_dark, opo_k_mid, opo_k_light, opo_otwor, opo_mech jak w v1; zamiast opo_zacieki i
+  opo_mech2 są opo_zaciek_c #625E58 (Slate) i opo_mech_c #36522E (Grass). Słupki mają fuga, k_dark, k_mid, k_light, mech_c.
+- Końce v3: 0 różnic w `verify.py`; te same warstwy i odcienie co v1. Karta ma dodatkowo `v3_4.png` (trzy słupki).
+
+## v1 i v2
 | Model | v1 tris | v2 tris | Limit | Siatki v1 / v2 | Przód (Blender y) v1 / v2 |
 |---|---|---|---|---|---|
 | niski_22 (22 x 8) | 435 | 447 | 450 | 8 / 8 | −2,008 / −1,986 |
@@ -73,7 +105,7 @@ Bez zaimportowanego modelu zostają pudła generatora (nie trzeba `fallback`). `
 0 PointLight, 0 Neon.
 
 ## Uwagi
-- Przy skali 1,125 (średni na 13,5) przypora v1 wystaje 1,26 przed lico, nie 1,2.
-- W wypukłym narożu 90 st. dwa odcinki zostawiają wcięcie ok. 0,8 studa (przedłużenie 0,6 < pół grubości 1,25); tak samo
+- Przy skali 1,125 (średni na 13,5) przypora v1 wystaje 1,26 przed lico, nie 1,2 (v3: do 14 studów poniżej 1,2).
+- (v1, v2; w v3 zakrywa to słupek narożny) W wypukłym narożu 90 st. dwa odcinki zostawiają wcięcie ok. 0,8 studa (przedłużenie 0,6 < pół grubości 1,25); tak samo
   jest dziś z pudłami. Pełny narożnik da przedłużenie końca o 1,25 zamiast 0,6 przy narożach w `Structures.retaining`.
 - Rendery mają drobne ziarno na kamieniu, cegle i drewnie: zastępstwo materiałów Roblox. GLB ma płaskie kolory.

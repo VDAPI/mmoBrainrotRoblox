@@ -1,11 +1,13 @@
 """miasto.mur-oporowy (R18): pieces of the terraces' retaining walls, kit slots `retain:*`.
 
-    python3 build.py [v1|v2]      -> <v>_<niski|sredni|wysoki>_<22|9>.glb and budzet_<v>.txt (scene.py renders)
+    python3 build.py [v1|v2|v3]   -> <v>_<niski|sredni|wysoki>_<22|9>.glb and budzet_<v>.txt (scene.py renders)
 
 v1  the town wall's coursed ashlar (art miasto/mur): battered piers on the middle and tall wall, a blind arch on the
     long tall one, weep holes with damp stains, ivy from under the coping.
 v2  rubble between chains of dressed stone: brick patches, timber lacing beams with the ties' heads, a set-back, and an
     arcade of brick relieving arches along the tall wall.
+v3  v1 with ragged stains beside the weep holes, moss along the plinth's joint, fewer holes on the tall wall, a middle
+    wall good up to 14 studs, and corner posts `v3_naroznik_<height>.glb`.
 
 Axes: 1 unit = 1 stud, Z up, X along the wall, the seen face looks to -Y, the earth is behind (+Y: no faces but the
 coping's lip). z 0 = the piece's lower edge, coping top = H exactly, footing down to -1.5. Body y -1.25..1.25.
@@ -25,11 +27,12 @@ import kit                 # noqa: E402
 kit.MATS.update({
     'k_dark': ('5E5C59', 'Slate', 0.95), 'k_mid': ('817E79', 'Slate', 0.93), 'k_light': ('8E8B85', 'Slate', 0.92),
     'zacieki': ('6C6964', 'Slate', 0.97), 'otwor': ('0B0B0B', 'Slate', 1.0), 'k_lata': ('6F665A', 'Slate', 0.95),
-    'mech2': ('466238', 'Grass', 1.0), 'cegla': ('62443A', 'Brick', 0.95),
+    'mech2': ('466238', 'Grass', 1.0), 'mech_c': ('36522E', 'Grass', 1.0), 'zaciek_c': ('625E58', 'Slate', 0.97), 'cegla': ('62443A', 'Brick', 0.95),
 })
 YF = YB = 1.25            # the face is at y = -YF, the back (in the earth) at YB
 HS = {'niski': 8.0, 'sredni': 12.0, 'wysoki': 18.0}
 LIMIT = {('niski', 22): 450, ('sredni', 22): 650, ('wysoki', 22): 900, ('niski', 9): 225, ('sredni', 9): 325, ('wysoki', 9): 450}
+POST = {'niski': 120, 'sredni': 160, 'wysoki': 220}      # the corner posts' triangles (v3)
 END_OFF = 0.16
 PER = 20.9                 # distance between the middles of neighbouring long pieces, in model studs
 GAP = 0.1
@@ -290,7 +293,7 @@ class Wall:
         self.poly(key, [(a, y0, z + 0.03), (b - 0.1, y0, z + 0.03), (b, (y0 + y1) / 2, z + h * 0.5), (m + w * 0.4, y1, z + h + 0.02), (m - w * 0.5, y1, z + h + 0.02)])
         self.poly(key, [(a, y0, z + 0.03), (a + w * 0.45, y0 - 0.02, z - r.uniform(0.2, 0.45)), (m, y0 - 0.02, z - 0.1), (m + w * 0.3, y0 - 0.02, z - r.uniform(0.25, 0.5)), (b - 0.1, y0, z + 0.03)])
 
-    def ivy(self, x, tongues, leaves, d=0.0, size=0.36, w=0.5):
+    def ivy(self, x, tongues, leaves, d=0.0, size=0.36, w=0.5, lean=()):
         """Ivy from the coping's top edge: ragged hanging tongues (dx, length), loose turned leaves standing off them."""
         r, H = self.rng, self.H
         lip = -YF - 0.42
@@ -300,6 +303,8 @@ class Wall:
             z0, z1, z2 = H - 0.03, H - 0.6, H - ln
             za, zb = z1 + (z2 - z1) * r.uniform(0.25, 0.4), z1 + (z2 - z1) * r.uniform(0.6, 0.75)
             sa, sb, sc = (r.uniform(-0.4, 0.4) for _ in range(3))
+            if lean:                          # lean: how far each tongue drifts aside on its way down
+                sa, sb, sc = 0.4 * sa + 0.3 * lean[i], 0.4 * sb + 0.65 * lean[i], 0.4 * sc + lean[i]
             k = 'mech' if i % 2 else 'mech2'
             y0, y1, y2 = lip - 0.02 * i, -YF - d - 0.26 - 0.025 * i, -YF - d - 0.22 - 0.025 * i
             self.poly(k, [(cx - ww, y0, z1), (cx + ww, y0, z1), (cx + ww * 0.8, y0, z0), (cx - ww * 0.85, y0, z0)])
@@ -325,6 +330,51 @@ class Wall:
                 p = [e(0, -1.15), e(0.85, 0.05), e(0, 0.6), e(-0.85, 0.05)]
                 ys = [y - r.uniform(0.08, 0.24), y - 0.02, y + 0.05, y - r.uniform(0.0, 0.12)]
                 self.poly('mech2' if r.random() < 0.45 else 'mech', [(a, yy, b) for (a, b), yy in zip(p, ys)])
+
+
+class Wall3(Wall):
+    """v3's weathering."""
+    def stain(self, x, z, length, w=0.8, m=1):
+        """A damp patch running out in blunt tongues of unlike lengths, none on its axis. m mirrors it."""
+        r = self.rng
+        j = lambda a: a + r.uniform(-0.035, 0.035)
+        l0, l1, l2 = j(-0.68), j(-1.0), j(-0.52)
+        c = [(-0.5, j(-0.13)), (-0.27, -0.3), (j(-0.13), -0.36), (0.03, -0.43), (0.2, j(-0.37)), (0.5, j(-0.24))]      # the tongues grow out of these: nothing overlaps
+        for p in ([(-0.36, 0), (0.33, 0), *c[::-1]],
+                  [c[0], c[1], (-0.33, l0), (-0.45, l0 + 0.07)],
+                  [c[2], c[3], (-0.02, l2), (-0.1, l2 + 0.03)],
+                  [c[4], c[5], (0.44, l1 + 0.12), (0.36, l1), (0.23, l1 + 0.05)]):
+            self.on_stone([(x + m * a * w, z + b * length) for a, b in p], least=0.02)
+
+    def weep(self, x, z, d=0.0, w=0.34, h=0.56, run=2.2, m=1):
+        """The spout is narrower than the hole and the damp runs beside its axis: no cross, no sword."""
+        self.face('otwor', rect(x - w, x + w, z, z + h), d + 0.13)
+        y0, y1, a = -YF - d, -YF - d - 0.42, w - 0.05
+        z0, zt = z - 0.26, z + 0.03
+        self.poly('k_dark', [(x - a, y1, z0 + 0.06), (x + a, y1, z0 + 0.06), (x + a, y0, zt), (x - a, y0, zt)])
+        for s in (-1, 1):
+            q = [(x + s * a, y1, z0 + 0.06), (x + s * a, y0, z0 - 0.1), (x + s * a, y0, zt)]
+            self.poly('k_dark', q if s > 0 else q[::-1])
+        self.poly('k_dark', [(x + a, y1, z0 + 0.06), (x - a, y1, z0 + 0.06), (x - a, y0, z0 - 0.1), (x + a, y0, z0 - 0.1)])
+        if run:
+            self.stain(x + 0.3 * m, z0 + 0.1, run, 0.85, m)
+
+    def moss(self, x, z, w, h, off, key='mech2', n=0):
+        """A low cushion along a sill."""
+        r = self.rng
+        self.face(key, [(x - w, z), (x + w, z), (x + w * 0.55, z + h * r.uniform(0.3, 0.5)), (x + w * 0.1, z + h * r.uniform(0.2, 0.3)), (x - w * 0.5, z + h)], off)
+
+    def moss_ledge(self, x, w, z, d0, d1, h, key='mech2'):
+        """Moss in the joint over the plinth: a long low strip, its lower edge ragged, one drip over the lip."""
+        r, m = self.rng, self.rng.choice((-1, 1))
+        on = lambda u, t: (x + m * u * w, -YF - (d0 + (d1 - d0) * t) - 0.03, z + 0.03 + h * t)
+        lo = [(-1, 0.8), (-0.76, 0.4), (-0.5, 0.52), (-0.34, 0), (-0.1, 0), (0.06, 0.5), (0.36, 0.25), (0.58, 0.58), (0.83, 0.3), (1, 0.85)]
+        lo = [(u + (r.uniform(-0.05, 0.05) if abs(u) < 1 else 0), t * r.uniform(0.8, 1.15) if t else 0) for u, t in lo]
+        p = [on(u, min(t, 0.95)) for u, t in lo] + [on(1, 1), on(-1, 1)]
+        self.poly(key, p[::m])
+        a, b = p[3], p[4]
+        q = [a, (a[0] * 0.65 + b[0] * 0.35, a[1] + 0.01, a[2] - r.uniform(0.2, 0.36)), b]
+        self.poly(key, q[::m])
 
 
 # ---------------------------------------------------------------- v1: coursed ashlar
@@ -448,11 +498,12 @@ def voussoirs(w, xc, foot, zs, ri, ro, n, keys, off, rise=1.0, jamb=None, m=0.04
                 w.face(keys[(i + (s > 0)) % len(keys)], rect(x0, x1, a + 0.05, b - 0.05), off)
 
 
-def make_v1(size, L):
+def make_v1(size, L, v3=False):
     c = V1[size]
     long = L > 12
     k = 0 if long else 1
-    w = Wall(size, L, {'niski': 311, 'sredni': 322, 'wysoki': 338}[size] + (0 if long else 7), {'k_cokol': 'fuga'})
+    w = (Wall3 if v3 else Wall)(size, L, {'niski': 311, 'sredni': 322, 'wysoki': 338}[size] + (0 if long else 7),
+                                {'k_cokol': 'fuga', **({'mech2': 'mech_c', 'zacieki': 'zaciek_c'} if v3 else {})})
     H, cs = w.H, c['cs']
     z1 = cs[0] - 0.42
     holes, arch = [], None
@@ -463,7 +514,7 @@ def make_v1(size, L):
     w.footing(n=5 if long else 2)
     w.body([(-0.1, cs[0], 0.0), (cs[0], H - 0.9, 0.0)] if holes else [(-0.1, H - 0.9, 0.0)], holes)
     w.plinth(0.0, z1, 0.3, c['plinth'][k])
-    w.wet = WET1[size, k]
+    w.wet = (WET3 if v3 else WET1)[size, k]
     piers = []
     if size != 'niski':
         piers = [-PER / 4, PER / 4] if long else ([0.0] if size == 'wysoki' else [])
@@ -481,7 +532,7 @@ def make_v1(size, L):
             q = [(s * X, -YF, a - 0.2), (s * X, YB, a - 0.2), (s * X, YB, b + 0.1), (s * X, -YF, b + 0.1), (s * X, -YF - 0.34, b - 0.12), (s * X, -YF - 0.34, a + 0.05)]
             w.poly('k_mid', q if s > 0 else q[::-1])
     for x in piers:
-        pier(w, x, cs, top)
+        pier(w, x, cs, top, d0=0.98 if v3 and size == 'sredni' else 1.12)     # v3's middle wall is scaled up to 1.17
     if arch:
         xc, zs, ri, ro, n = arch
         # the arch's infill: darker stones laid deeper
@@ -499,7 +550,7 @@ def make_v1(size, L):
         voussoirs(w, xc, cs[0], zs, ri, ro, n, ('k_mid', 'k_light', 'k_dark', 'k_light'), 0.24, jamb=[cs[0], 3.4, 4.7, zs])
         w.moss(xc - 1.2, cs[0] + 0.02, 1.2, 0.6, -0.36)
     w.coping(c['cop'][k])
-    DRESS1[size, k](w, z1)
+    (DRESS3 if v3 else DRESS1)[size, k](w, z1)
     return w
 
 
@@ -524,6 +575,89 @@ DRESS1 = {
     ('wysoki', 1): lambda w, z: (w.weep(1.95, 12.3, run=0.1), w.stain(2.0, CORD[0] - 0.25, 2.8, 0.9),
                                 w.moss_ledge(-1.9, 0.7, z, *ML), w.ivy(-1.3, [(-1.2, 2.2), (-0.3, 6.6), (0.5, 3.6), (1.3, 1.8)], 24, d=0.12, size=0.42, w=0.54)),
 }
+
+WET3 = {
+    ('niski', 0): [(-5.5, -4.4, 1.5, 3.7), (5.5, 6.6, 1.5, 3.7)], ('niski', 1): [(-1.9, -0.8, 1.5, 3.7)],
+    ('sredni', 0): [(0.4, 1.7, 1.6, 4.2), (-8.4, -7.3, 8.2, 11.0)], ('sredni', 1): [(-1.6, -0.4, 2.5, 5.8)],
+    ('wysoki', 0): [(-8.0, -6.6, 7.5, 13.2), (7.2, 8.6, 7.5, 13.2)], ('wysoki', 1): [(1.3, 2.4, 3.8, 6.7)],
+}
+DRESS3 = {
+    ('niski', 0): lambda w, z: (w.weep(-5.1, 3.15, run=1.5), w.weep(6.2, 3.15, run=1.1, m=-1),
+                               w.moss_ledge(-2.4, 2.1, z, *ML), w.moss_ledge(7.9, 1.5, z, *ML),
+                               w.ivy(1.2, [(-1.5, 1.7), (-0.7, 4.4), (0.2, 2.3), (1.0, 3.3), (1.8, 1.5)], 20)),
+    ('niski', 1): lambda w, z: (w.weep(-1.2, 3.15, run=1.4, m=-1), w.moss_ledge(1.0, 1.6, z, *ML), w.ivy(1.3, [(-0.6, 2.0), (0.2, 3.6), (0.9, 1.6)], 7)),
+    ('sredni', 0): lambda w, z: (w.weep(0.9, 3.6, run=1.8), w.stain(-7.8, w.H - 1.0, 2.9, 0.8),
+                                w.moss_ledge(-1.9, 2.1, z, *ML), w.moss_ledge(8.0, 1.6, z, *ML),
+                                w.ivy(-2.7, [(-0.8, 1.6), (-0.15, 3.2), (0.5, 5.7), (1.15, 3.0), (1.9, 1.3)], 24, lean=(-0.2, 0.1, 1.2, 0.9, 0.3)),
+                                w.ivy(2.4, [(0.0, 1.7)], 5, size=0.32, w=0.42, lean=(0.5,))),
+    ('sredni', 1): lambda w, z: (w.weep(-0.8, 5.15, run=2.4, m=-1), w.moss_ledge(-0.7, 2.0, z, *ML), w.ivy(1.1, [(-0.9, 2.0), (0.0, 5.0), (0.8, 2.9), (1.5, 1.5)], 18)),
+    # the string course: two holes far apart, on their own side of the arch
+    ('wysoki', 0): lambda w, z: (w.weep(-7.5, 12.2, run=0), w.stain(-7.2, CORD[0] - 0.12, 3.3, 0.95), w.weep(8.1, 12.2, run=0),
+                                w.stain(7.8, CORD[0] - 0.12, 2.2, 0.95, -1),
+                                w.moss_ledge(2.9, 1.7, z, *ML), w.moss_ledge(-8.0, 1.5, z, *ML),
+                                w.ivy(4.0, [(-2.0, 1.9), (-1.2, 6.0), (-0.3, 3.4), (0.6, 8.8), (1.5, 4.6), (2.3, 2.0)], 48, d=0.12, size=0.42, w=0.56)),
+    ('wysoki', 1): lambda w, z: (w.weep(1.75, 5.9, run=2.0),
+                                w.moss_ledge(-2.2, 1.0, z, *ML), w.ivy(-1.05, [(-1.2, 2.2), (-0.3, 6.6), (0.5, 3.6), (1.3, 1.8)], 24, d=0.12, size=0.42, w=0.54)),
+}
+
+
+# ---------------------------------------------------------------- v3: the corner post
+def make_post(size):
+    """Post over the joint of two pieces at 90 degrees, its axis on the point where their axes cross. The faces -Y and
+    +X carry bonded quoins (a convex corner: walls towards -X and +Y); the other two show only slivers."""
+    w = Wall3(size, 3.0, {'niski': 71, 'sredni': 72, 'wysoki': 73}[size], {'mech2': 'mech_c'})
+    H, r, g = w.H, w.rng, w.poly
+    cs, belt = V1[size]['cs'], size == 'wysoki'
+    top = H - 0.5
+
+    def side(key, i, u0, u1, h0, z0, h1, z1, chip=0):
+        """Quad on side i (0 -Y, 1 +X, 2 +Y, 3 -X), u along it to the right seen from outside, h off the axis.
+        chip: its lower or upper corner knocked off, at u0 (-1) or u1 (1); never on the post's own edge."""
+        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[i]
+        P = lambda u, h, z: (u * c + h * s, u * s - h * c, z)
+        k0, k1 = (h1 / h0, h1 / h0) if u0 == -h0 and u1 == h0 else (1, 1)
+        p = [P(u0, h0, z0), P(u1, h0, z0), P(u1 * k1, h1, z1), P(u0 * k0, h1, z1)]
+        if chip:
+            q, e, up = u0 if chip < 0 else u1, r.uniform(0.18, 0.4), r.random() < 0.5
+            v, zz, dz = q - chip * e, z1 if up else z0, r.uniform(0.15, 0.3) * (-1 if up else 1)
+            j = (2 if up else 1) if chip > 0 else (3 if up else 0)
+            cut = [P(v, h0, zz), P(q, h0, zz + dz)]
+            p[j:j + 1] = cut if j in (1, 3) else cut[::-1]
+        g(key, p)
+    ring = lambda key, h0, z0, h1, z1, ii=(0, 1, 2, 3): [side(key, i, -h0, h0, h0, z0, h1, z1) for i in ii]
+    zp = cs[0] - 0.42
+    ring('k_dark', 1.72, -1.5, 1.7, zp)
+    ring('k_dark', 1.7, zp, 1.47, zp + 0.42)
+    ring('fuga', 1.47, cs[0] - 0.05, 1.47, top)
+    last = 'k_dark'
+    for i, (a, b) in enumerate(zip(cs, cs[1:])):
+        if i == len(cs) - 2:
+            b = top - 0.06
+        if belt and i == 5:
+            a = CORD[1] + 0.1
+        a, b, h = a + GAP / 2, b - GAP / 2, 1.51 + r.uniform(0, 0.045)
+        quoin = r.choice([k for k in ('k_mid', 'k_light', 'k_mid', 'k_dark') if k != last])
+        rest = [r.choice([k for k in ('k_mid', 'k_dark', 'k_light') if k != quoin]) for _ in range(2)]
+        last = quoin
+        l0, l1 = (2.05, 1.15) if i % 2 else (1.15, 2.05)
+        l0, l1 = l0 + r.uniform(-0.1, 0.1), l1 + r.uniform(-0.1, 0.1)
+        side(quoin, 0, h - l0, h, h, a, h, b, -1 if i % 2 else 0)
+        side(quoin, 1, -h, -h + l1, h, a, h, b, 0 if i % 2 else 1)
+        side(rest[0], 0, -h, h - l0 - GAP, h, a, h, b, 0 if i % 2 else 1)
+        side(rest[1], 1, -h + l1 + GAP, h, h, a, h, b, -1 if i % 2 else 0)
+        side(rest[1], 2, -h, h, h, a, h, b)
+        side(rest[0], 3, -h, h, h, a, h, b)
+    if belt:                                  # the string course runs round it
+        a, b = CORD
+        ring('k_dark', 1.47, a - 0.15, 1.67, a + 0.04)
+        ring('k_mid', 1.67, a + 0.04, 1.67, b - 0.1)
+        ring('k_light', 1.67, b - 0.1, 1.47, b + 0.13)
+    ring('k_dark', 1.47, top - 0.14, 1.72, top)
+    ring('k_mid', 1.72, top, 1.70, H - 0.04)
+    ring('k_light', 1.70, H - 0.04, 1.5, H + 0.08)
+    g('k_light', [(-1.5, -1.5, H + 0.08), (1.5, -1.5, H + 0.08), (1.5, 1.5, H + 0.08), (-1.5, 1.5, H + 0.08)])
+    w.moss_ledge(0.35, 1.15, zp, 0.45, 0.22, 0.42)
+    return w
 
 
 # ---------------------------------------------------------------- v2: rubble, brick and timber between stone chains
@@ -806,12 +940,12 @@ def offset_slabs(self, z0, z1, d0, d1, n):
 
 
 Wall.body2, Wall.plinth2, Wall.offset_slabs = body2, plinth2, offset_slabs
-MAKE = {'v1': make_v1, 'v2': make_v2}
+MAKE = {'v1': make_v1, 'v2': make_v2, 'v3': lambda size, L: make_v1(size, L, True) if L else make_post(size)}
 
 
 def export(v):
     lines = []
-    for (size, L), lim in LIMIT.items():
+    for (size, L), lim in [*LIMIT.items(), *([((s, 0), n) for s, n in POST.items()] if v == 'v3' else [])]:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         kit._matcache.clear()
         coll = bpy.data.collections.new('opo')
@@ -827,14 +961,14 @@ def export(v):
         for o in objs:
             o.select_set(True)
         bpy.context.view_layer.objects.active = objs[0]
-        name = f'{v}_{size}_{L}'
+        name = f'{v}_{size}_{L}' if L else f'{v}_naroznik_{size}'
         bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, name + '.glb'), export_format='GLB', use_selection=True,
                                   export_yup=True, export_apply=True, export_materials='EXPORT')
         tris = sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
         ext = [(min(q.co[i] for o in objs for q in o.data.vertices), max(q.co[i] for o in objs for q in o.data.vertices)) for i in range(3)]
         flag = ''.join((' TRIS' if tris > lim else '', ' MESHES' if len(objs) > 8 else '', ' FRONT' if ext[1][0] < -2.451 else '',
-                        ' TOP' if abs(ext[2][1] - HS[size]) > 1e-3 else '', ' FOOT' if abs(ext[2][0] + 1.5) > 1e-3 else '',
-                        ' LEN' if abs(ext[0][0] + L / 2) + abs(ext[0][1] - L / 2) > 1e-3 else ''))
+                        ' TOP' if abs(ext[2][1] - HS[size] - (0 if L else 0.08)) > 1e-3 else '', ' FOOT' if abs(ext[2][0] + 1.5) > 1e-3 else '',
+                        ' LEN' if abs(ext[0][0] + L / 2) + abs(ext[0][1] - L / 2) > 1e-3 and L else ''))
         lines.append(f'{name}: {tris} tris (limit {lim}), {len(objs)} meshes, box ' + ' '.join(f'{n} {a:.3f}..{b:.3f}' for n, (a, b) in zip('xyz', ext)) + (' !!' + flag if flag else ''))
         print(lines[-1], {o.name.split('__')[0][4:]: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs})
     with open(os.path.join(HERE, f'budzet_{v}.txt'), 'w') as f:
@@ -842,5 +976,5 @@ def export(v):
 
 
 if __name__ == '__main__':
-    for v in sys.argv[1:] or ['v1', 'v2']:
+    for v in sys.argv[1:] or ['v1', 'v2', 'v3']:
         export(v)

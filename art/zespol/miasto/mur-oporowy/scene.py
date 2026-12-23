@@ -1,7 +1,7 @@
 """Card scenes for miasto.mur-oporowy (never exported): a street under a terrace, the wall in pieces laid as the kit
 does (scaled to their height, stretched to L + 1.2), one corner, houses from the repo above. Cycles.
 
-    python3 scene.py <v1|v2> [shots 1,2,3] [samples] [pct]     -> <v>_<shot>.png
+    python3 scene.py <v1|v2|v3> [shots 1,2,3; v3 also 4: the corner posts] [samples] [pct]     -> <v>_<shot>.png
 
 The stones carry a faint grain here, a stand-in for Roblox's Slate / Brick / Wood materials; the GLBs hold flat colours.
 """
@@ -165,6 +165,10 @@ PIECES = [
     ('wysoki', 9, (16.0, 32.0), 0, 8, 0.0, 18.0), ('wysoki', 22, (31.0, 32.0), 0, 22, 0.0, 18.0),
     ('wysoki', 9, (46.0, 32.0), 0, 8, 0.0, 18.0), ('wysoki', 22, (61.0, 32.0), 0, 22, 0.0, 18.0), ('wysoki', 22, (83.0, 32.0), 0, 22, 0.0, 18.0),
 ]
+# v3's corner posts: size, (x, y), turn, height (turn 0 = a corner of faces -Y and +X, -90 = of -Y and -X)
+POSTS = [('sredni', (20.0, 0.0), 0, 13.5), ('niski', (38.0, 0.0), -90, 7.0)]
+SHOW = [('niski', -14.0, 8.0), ('sredni', 0.0, 12.0), ('wysoki', 15.0, 18.0)]     # shot 4: size, x of the corner, height
+YS = -300.0
 OVER = 0.6                 # Structures.retaining: a piece is drawn 1.2 longer than its line
 
 
@@ -179,7 +183,15 @@ def render(v, shots, samples, pct):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     kit = {}
-    for i, (size, L, at, turn, ln, z, h) in enumerate(PIECES):
+    pieces, posts = list(PIECES), []
+    if v == 'v3':
+        posts = POSTS + [(size, (x, YS), 0, h) for size, x, h in SHOW]
+        for size, x, h in SHOW:
+            pieces += [(size, 9, (x - 5, YS), 0, 10, 0.0, h), (size, 9, (x, YS + 5), 90, 10, 0.0, h)]
+        for size, at, turn, h in posts:
+            s = h / HM[size]
+            put(glb(os.path.join(HERE, f'v3_naroznik_{size}.glb')), Matrix.Translation((at[0], at[1], 0)) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Scale(s, 4))
+    for i, (size, L, at, turn, ln, z, h) in enumerate(pieces):
         if (size, L) not in kit:
             kit[size, L] = glb(os.path.join(HERE, f'{v}_{size}_{L}.glb'))
         s = h / HM[size]
@@ -213,6 +225,10 @@ def render(v, shots, samples, pct):
     ground(-60, 19.4, 0.6, 90, 13.35, grass)
     ground(38.6, 100, 0.6, 32, 6.85, grass)
     ground(12, 110, 32.6, 100, 17.85, grass)
+    if v == 'v3':
+        ground(-90, 90, YS - 50, YS + 60, 0.02, cob)
+        for size, x, h in SHOW:
+            ground(x - 10, x - 0.6, YS + 0.6, YS + 10, h - 0.15, grass)
 
     def house(path, prefix, x, y, z, rot):
         obs, cx = group(os.path.join(ART, path), prefix)
@@ -264,6 +280,11 @@ def render(v, shots, samples, pct):
         '1': ((36.0, -34.0, 6.2), (20.0, 4.0, 9.6), 21),       # the corner, the terraces behind it
         '2': ((-28.0, -21.0, 5.5), (-6.0, 1.0, 6.6), 24),      # along the middle wall
         '3': ((31.0, 9.0, 6.0), (32.5, 32.0, 10.2), 18),       # the tall wall at the lane's end
+        '4': ((24.0, YS - 43.0, 8.0), (-0.5, YS, 8.5), 25),     # the corner posts
+        'q': ((25.0, -6.5, 6.0), (20.0, 0.0, 6.5), 26),        # corner post close
+        'w': ((10.5, -8.5, 4.5), (9.6, 0.0, 4.0), 24),         # hole, stain and moss close
+        'v': ((3.0, -13.0, 6.0), (4.0, 0.0, 7.5), 22),         # the long middle piece
+        's': ((-26.0, -9.0, 5.5), (-28.5, 0.0, 5.0), 24),      # the short middle piece
         'n': ((49.0, -17.0, 5.0), (60.0, 0.0, 3.6), 24),       # low wall
         'c': ((29.0, -11.0, 7.0), (20.0, 0.5, 7.0), 26),       # corner close
         'j': ((-24.0, -11.0, 6.0), (-24.0, 0.0, 6.5), 22),     # joints of three pieces
@@ -276,7 +297,7 @@ def render(v, shots, samples, pct):
         cam.rotation_euler = (Vector(tgt) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler()
         cam.data.lens = lens
         sc.view_settings.exposure = 0.55
-        sc.render.filepath = os.path.join(HERE, f'{v}_{s}.png') if s in '123' else f'/tmp/opo_{v}_{s}.png'
+        sc.render.filepath = os.path.join(HERE, f'{v}_{s}.png') if s in '1234' else f'/tmp/opo_{v}_{s}.png'
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)
 

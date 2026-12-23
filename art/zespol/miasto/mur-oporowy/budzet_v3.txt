@@ -1,0 +1,9 @@
+v3_niski_22: 412 tris (limit 450), 8 meshes, box x -11.000..11.000 y -2.008..1.550 z -1.500..8.000
+v3_sredni_22: 615 tris (limit 650), 8 meshes, box x -11.000..11.000 y -2.230..1.550 z -1.500..12.000
+v3_wysoki_22: 836 tris (limit 900), 8 meshes, box x -11.000..11.000 y -2.370..1.550 z -1.500..18.000
+v3_niski_9: 220 tris (limit 225), 8 meshes, box x -4.500..4.500 y -1.989..1.550 z -1.500..8.000
+v3_sredni_9: 289 tris (limit 325), 8 meshes, box x -4.500..4.500 y -2.008..1.550 z -1.500..12.000
+v3_wysoki_9: 384 tris (limit 450), 8 meshes, box x -4.500..4.500 y -2.370..1.550 z -1.500..18.000
+v3_naroznik_niski: 117 tris (limit 120), 5 meshes, box x -1.720..1.720 y -1.730..1.720 z -1.500..8.080
+v3_naroznik_sredni: 145 tris (limit 160), 5 meshes, box x -1.720..1.720 y -1.730..1.720 z -1.500..12.080
+v3_naroznik_wysoki: 197 tris (limit 220), 5 meshes, box x -1.720..1.720 y -1.730..1.720 z -1.500..18.080

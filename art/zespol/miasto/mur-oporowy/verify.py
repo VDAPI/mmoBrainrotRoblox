@@ -1,13 +1,14 @@
-"""Checks the GLBs of a version: python3 verify.py [v1 v2]. Triangles, meshes, box; the ends: rays from the street at the
+"""Checks the GLBs of a version: python3 verify.py [v1 v2 v3]. Triangles, meshes, box; the ends: rays from the street at the
 same distance from the left and the right end of both lengths must meet the same mesh at the same depth;
-and no ray, straight or slanting, may meet a back face first (under 80 of 200000: slits at the piers' and slabs' joints)."""
+and no ray, straight or slanting, may meet a back face first (under 80 of 200000: slits at the piers' and slabs' joints).
+v3: the middle wall stays within 1.2 of its face at 14 studs; the posts are checked from all four sides."""
 import bpy, os, sys
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 import build as B
 
 bad = 0
-for v in sys.argv[1:] or ['v1', 'v2']:
+for v in sys.argv[1:] or ['v1', 'v2', 'v3']:
     for size, H in B.HS.items():
         ref = None
         for L in (22, 9):
@@ -51,4 +52,31 @@ for v in sys.argv[1:] or ['v1', 'v2']:
             ok = not sum(diff) and holes < 80 and len(obs) <= 8 and len(F) <= B.LIMIT[size, L] and box[1][0] >= -2.45 and box[2] == (-1.5, H)
             bad += not ok
             print(f'{v}_{size}_{L}: {len(F)} tris, {len(obs)} meshes, box {box}, end rays differing {diff}, holes/back faces {holes}', 'ok' if ok else 'BAD', {k: (len(q), q[0], q[-1]) for k, q in why.items()})
+            if v == 'v3' and size == 'sredni':
+                f = (-box[1][0] - B.YF) * 14 / 12
+                bad += f > 1.2
+                print(f'   at 14 studs {f:.3f} before the face', 'ok' if f <= 1.2 else 'BAD')
+    for size, H in B.HS.items() if v == 'v3' else ():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(B.HERE, f'v3_naroznik_{size}.glb'))
+        bpy.context.view_layer.update()
+        obs = [o for o in bpy.data.objects if o.type == 'MESH']
+        P, F = [], []
+        for o in obs:
+            b = len(P)
+            P += [o.matrix_world @ q.co for q in o.data.vertices]
+            F += [[b + i for i in p.vertices] for p in o.data.polygons]
+        box = [(round(min(p[i] for p in P), 3), round(max(p[i] for p in P), 3)) for i in range(3)]
+        tree, back = BVHTree.FromPolygons(P, F), 0
+        for d in (Vector((0, 1, 0)), Vector((-1, 0, 0)), Vector((0, -1, 0)), Vector((1, 0, 0))):
+            u = Vector((d.y, -d.x, 0))
+            for t in (Vector(), u * 0.6, u * -0.6, Vector((0, 0, -0.45)), Vector((0, 0, 0.35))):
+                for i in range(100):
+                    for k in range(200):
+                        o = u * (-1.42 + 2.84 * i / 99) - d * 1.5 + Vector((0, 0, -1.4 + (H + 1.3) * k / 199))
+                        hit, _, f, _ = tree.ray_cast(o - (d + t) * 6, d + t)
+                        back += hit is None or (P[F[f][1]] - P[F[f][0]]).cross(P[F[f][2]] - P[F[f][1]]).dot(d + t) > 1e-6
+        ok = len(F) <= B.POST[size] and len(obs) <= 8 and box[2] == (-1.5, H + 0.08) and back < 80
+        bad += not ok
+        print(f'v3_naroznik_{size}: {len(F)} tris, {len(obs)} meshes, box {box}, holes/back faces {back}', 'ok' if ok else 'BAD')
 sys.exit(bad)
