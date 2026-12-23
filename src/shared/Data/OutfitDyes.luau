@@ -11,31 +11,33 @@ local OutfitDyes = {}
 -- the prefix of the maps in Assets.BodyB
 OutfitDyes.PREFIX = "dye_"
 -- The numbers of tools/postac/barwniki.py (the board shows what the game draws).
-OutfitDyes.LEVEL = 0.6 -- the bleached cloth's mean (linear light)
-OutfitDyes.DEPTH = 1.25 -- how far a dye is lifted over it (1 / LEVEL would be its swatch in full)
+OutfitDyes.LEVEL = 0.5 -- the bleached cloth's mean (linear light)
+OutfitDyes.DEPTH = 1.5 -- how far a dye is lifted over it (1 / LEVEL would be its swatch in full)
 OutfitDyes.SOFT = 0.12 -- how much of its purity the cloth takes away
 -- A dye nearer than this (Logic/HairTint.distance) to the cloth hardly changes the outfit.
-OutfitDyes.SAME = 8
+OutfitDyes.SAME = 9
+-- No two dyes may be nearer than this on a body B outfit (the same distance, tests/outfitdyes.spec).
+OutfitDyes.APART = 12
 
 OutfitDyes.cloth = table.freeze({
-	straznik_bramy = "#354348",
-	astrolog = "#1F2C48",
-	kaplan_switu = "#BBB4A2",
-	straznik_lasu = "#2B3326",
-	rycerz_zmierzchu = "#171F33",
+	straznik_bramy = "#354248",
+	astrolog = "#202C48",
+	kaplan_switu = "#B8B1A2",
+	straznik_lasu = "#222D28",
+	rycerz_zmierzchu = "#192337",
 	mag_szronu = "#342846",
-	zakon_lampy = "#65614E",
+	zakon_lampy = "#706C57",
 	lowca_nocy = "#1F2738",
-	najemnik_polnocy = "#59251A",
-	popielny_arcymag = "#443D38",
+	najemnik_polnocy = "#5A251A",
+	popielny_arcymag = "#3B342F",
 	wyrocznia = "#1A4648",
 	wydmowy_biegacz = "#956C37",
-	zelazny_lord = "#501620",
-	uczen_akademii = "#4D1E28",
-	tropiciel = "#41422A",
-	pielgrzym = "#594938",
+	zelazny_lord = "#3D1218",
+	uczen_akademii = "#4E1E28",
+	tropiciel = "#3D3C24",
+	pielgrzym = "#544433",
 	mieszczanin = "#2E3F42",
-	szlachcic = "#20483A",
+	szlachcic = "#224C3C",
 	wedrowiec = "#455352",
 	zimowe_swieto = "#AB9D82",
 } :: { [string]: string })

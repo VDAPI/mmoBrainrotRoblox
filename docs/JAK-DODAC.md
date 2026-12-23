@@ -640,8 +640,10 @@
   średni kolor do `Data/OutfitDyes.cloth`, `pack` (FBX z kwadratem `dye_<id>` na strój), w Studio Import 3D i
   `tools/studio/import_dyes.luau`. Gra: `Assets.BodyB.dye_<id>` (SurfaceAppearance, `TintMask`), `Util/BodyB.dye`,
   kolor z `Logic/OutfitDye.tint`. Bez mapy strój nie przyjmuje barwnika (`BodyB.takesDye`), nic nie trzeba wyłączać.
-  Okno: `BodyB.takesDye(CharacterLook.bodyBOf(strój, klasa))` = czy strój przyjmuje barwniki, `OutfitDye.same(bodyB,
-  dye.main)` = barwa prawie taka jak tkanina stroju.
+  Druga tkanina stroju: `parts` (ciemniejsza: `level`, tylko częściowo barwiona: `hold`). Okno:
+  `BodyB.takesDye(CharacterLook.bodyBOf(strój, klasa))` = czy strój przyjmuje barwniki, `OutfitDye.same(bodyB, dye)` = barwa
+  prawie taka jak tkanina stroju. Nowy barwnik: gdy na strojach B jest za blisko innego (`outfitdyes.spec` podaje parę),
+  dostaje własny kolor w `BODY_B_DYES` (`Data/Cosmetics`), `dye.main` zostaje dla strojów z zestawów.
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
   spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele

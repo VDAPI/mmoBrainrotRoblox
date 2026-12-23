@@ -935,7 +935,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		local main, second =
 			CosmeticRules.dyed({ kind = "outfit", color = colors.main, color2 = colors.second } :: any, dyeDef)
 		if main then
-			dyeMain = main
+			dyeMain = if dyeDef and dyeDef.dye then OutfitDye.colorOf(dyeDef.dye) else main
 			colors.main = main
 			colors.second = second or colors.second
 			-- owner 2026-12-12 ("can every outfit be dyed?"): armour kits wear little cloth, so a dye also tints the

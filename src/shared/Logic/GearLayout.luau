@@ -479,7 +479,7 @@ export type Wardrobe = {
 	depts: Rect, -- the tabs, or the rail's icons one under another
 	preview: Rect, -- the 3D view and what is drawn over it: from the board's edge to the shelf's column
 	turn: Rect, -- the half-turn button
-	swatches: Rect, -- the colours of an outfit that has some, one under another
+	swatches: Rect, -- the dyes of the shown outfit, one under another, below the line of what is tried on
 	sets: Rect?, -- the row of sets (nil on a phone)
 	setsButton: Rect?, -- the button that opens them (a phone only)
 	control: Rect, -- the kinds, the filter or the mount picker
@@ -554,7 +554,7 @@ function GearLayout.wardrobe(area: Size, touch: boolean, compact: boolean): Ward
 			if sets then sets.top - 4 else board.bottom
 		),
 		turn = turn,
-		swatches = rect(column.left, column.top, column.left + hit, turn.top - gap),
+		swatches = rect(column.left, column.top + hit + gap, column.left + hit, turn.top - gap),
 		sets = sets,
 		setsButton = if compact
 			then rect(column.right - W.setsButton, column.bottom - hit, column.right, column.bottom)
