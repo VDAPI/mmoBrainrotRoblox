@@ -1,11 +1,14 @@
 """Montages <v>_karta.jpg 1280x1080: the stairs from below on top, from above and the Royal Ramp under it."""
-import os
+import os, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT = {'v1': 'zejścia v1   Schody Lecznicze: pełne balustrady, kule-latarnie, zioła     u dołu: widok z góry, Rampa Królewska z tralkami',
-        'v2': 'zejścia v2   Schody Lecznicze: żywopłot w korytach, kosze z ogniem     u dołu: widok z góry, Rampa Królewska z żywopłotem'}
+        'v2': 'zejścia v2   Schody Lecznicze: żywopłot w korytach, kosze z ogniem     u dołu: widok z góry, Rampa Królewska z żywopłotem',
+        'v3': 'zejścia v3   Schody Lecznicze: żywopłot w korytach, kosze z ogniem     u dołu: widok z góry, Rampa Królewska z tralkami, bruk'}
 f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 17)
 for v, t in TEXT.items():
+    if sys.argv[1:] and v not in sys.argv[1:]:
+        continue
     im = lambda s: Image.open(os.path.join(HERE, f'{v}_{s}.png')).convert('RGB')
     card = Image.new('RGB', (1280, 1080), (20, 24, 36))
     card.paste(im(1).crop((0, 90, 1280, 756)), (0, 0))

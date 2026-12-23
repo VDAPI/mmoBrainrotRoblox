@@ -1,7 +1,7 @@
 """Card scenes for miasto.zejscia (never exported): the Healer's Stairs between two terraces and the lower half of the
 Royal Ramp, laid as WPISY.md says. Cycles.
 
-    python3 scene.py <v1|v2> [shots 1,2,3] [samples] [pct]     -> <v>_<shot>.png (other shots: /tmp/zej/)
+    python3 scene.py <v1|v2|v3> [shots 1,2,3] [samples] [pct]     -> <v>_<shot>.png (other shots: /tmp/zej/)
 
 The stones carry a faint grain here, a stand-in for Roblox's Slate / Grass materials; the GLBs hold flat colours.
 """
@@ -15,6 +15,7 @@ import build as B          # noqa: E402
 kit = B.kit
 TMP = '/tmp/zej'
 os.makedirs(TMP, exist_ok=True)
+FIRE = False               # v3: the flames keep their colour
 RX = 200.0                 # the ramp's scene stands here
 
 
@@ -78,6 +79,10 @@ def dress(o):
         if kind == 'Neon':
             p.inputs['Emission Color'].default_value = p.inputs['Base Color'].default_value
             p.inputs['Emission Strength'].default_value = 4.0
+            if FIRE and 'ogien' in m.name and '_ogien' in o.name and o.name.startswith('zej'):       # true to #FFB35C at this exposure, not burnt out to cream
+                p.inputs['Base Color'].default_value = (0, 0, 0, 1)
+                p.inputs['Emission Strength'].default_value = 0.72
+                p.inputs['Specular IOR Level'].default_value = 0
         elif not p.inputs['Base Color'].is_linked:
             m.use_backface_culling = False
             if kind in ('Slate', 'Brick', 'Ground', 'Cobblestone'):
@@ -149,10 +154,12 @@ def branch(name, path):
 
 
 def render(v, shots, samples, pct):
+    global FIRE
+    FIRE = v == 'v3'
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     K_ = B.SLOPE['krolewska']
-    M = {n: glb(os.path.join(HERE, f'{v}_{n}.glb')) for n in ('schody', 'balustrada_krolewska', 'slup', 'nawierzchnia')}
+    M = {n: glb(os.path.join(HERE, f'{v}_{n}.glb')) for n in B.MODELS[v] if n != 'balustrada_zachodnia'}
     B.MODELS[v]['schody']()
     glow = [Vector(p) for p in B.LIGHTS]
     put(M['schody'], Matrix())
@@ -164,11 +171,18 @@ def render(v, shots, samples, pct):
     for i in range(6):
         c = 11 * i + 5.5
         put(M['nawierzchnia'], Matrix.Translation((RX, c, c * K_ + 0.1)) @ Matrix.Rotation(pitch, 4, 'X') @ Matrix.Diagonal((1, ln / 66, 1, 1)))
+    if v == 'v3':              # four posts a side, two balustrades between them, a threshold at the foot
+        posts = [2 + 62 / 3 * i for i in range(4)]
+        rails = [2 + 62 / 3 * i + d for i in range(3) for d in (0.5 + B.ROYAL / 2, 0.5 + B.ROYAL * 1.5)]
+        put(M['prog'], at(RX, 0, 0))
+    else:
+        posts, rails = [11 * i for i in range(7)], [11 * i + 5.5 for i in range(6)]
+    for c in rails:
         for s in (-1, 1):
             put(M['balustrada_krolewska'], at(RX + s * 9.7, c, c * K_ + 0.1, 90))
-    for i in range(7):
+    for t in posts:
         for s in (-1, 1):
-            p = Vector((RX + s * 9.9, 11 * i, 11 * i * K_ + 0.1))
+            p = Vector((RX + s * 9.9, t, t * K_ + 0.1))
             put(M['slup'], Matrix.Translation(p))
             glow.append(p + lamp)
     # the ramp's sides (render only: in the game the retaining walls of the plan, cut to the slope)
@@ -315,6 +329,9 @@ def render(v, shots, samples, pct):
         'e': ((RX, 6.0, 6.5), (RX - 2.5, 14.5, 1.6), 24),         # paving
         'f': ((RX + 19.0, 14.0, 6.0), (RX + 10, 24.0, 4.0), 24),  # balustrade from outside
         'g': ((0.0, 23.0, 14.5), (6.6, 27.5, 11.0), 22),          # head of the stairs
+        'h': ((3.6, -5.6, 5.0), (6.6, 1.0, 3.2), 26),             # the right post, sill and first trough
+        'p': ((RX + 3.5, -5.5, 3.6), (RX + 8.6, 1.2, 0.3), 26),   # the ramp's foot: gutter, threshold, corner stone
+        'm': ((RX + 5.6, 5.0, 3.4), (RX + 9.4, 8.6, 1.9), 34),    # moss at the balusters
         's': ((34.0, 4.0, 14.0), (0.0, 13.0, 5.0), 24),           # silhouette from the side
         'l': ((-15.0, 8.0, 7.0), (-7.4, 15.0, 5.0), 22),          # the other cheek
     }

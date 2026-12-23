@@ -1,4 +1,4 @@
-"""Checks the GLBs: python3 verify.py [v1 v2]. Triangles and meshes; the steps against the generator (Structures.ramps:
+"""Checks the GLBs: python3 verify.py [v1 v2 v3]. Triangles and meshes; the steps against the generator (Structures.ramps:
 23 steps, tread 28 / 23, rise 9 / 23) and nothing standing in the 12 studs between the parapets; both ends of the
 balustrades and the paving alike (rays from the sides and from above); no ray meets a back face or a hole."""
 import bpy, os, sys
@@ -34,8 +34,9 @@ def say(ok, t):
     print('ok ' if ok else 'BAD', t)
 
 
-for v in sys.argv[1:] or ['v1', 'v2']:
-    for name, lim in B.LIMIT.items():
+for v in sys.argv[1:] or ['v1', 'v2', 'v3']:
+    for name in B.MODELS[v]:
+        lim = B.LIMIT[name]
         P, F, N, m, T = load(f'{v}_{name}')
         box = [(round(min(p[i] for p in P), 3), round(max(p[i] for p in P), 3)) for i in range(3)]
         say(len(F) <= lim, f'{v}_{name}: {len(F)} / {lim} tris, {m} meshes, box {box}')
@@ -72,6 +73,7 @@ for v in sys.argv[1:] or ['v1', 'v2']:
             say(holes < 100, f'   holes / back faces: {holes} of {len(dirs) * 2 * 5600} {({k: (len(w), w[0], w[-1]) for k, w in where.items()})}')
         elif name.startswith('balustrada'):
             k = B.SLOPE[name.split('_')[1]]
+            e = B.ROYAL / 2 if (v, name) == ('v3', 'balustrada_krolewska') else 5
             diff = holes = 0
             where = {}
             for a in (0.01, 0.05, 0.15, 0.3, 0.5):
@@ -79,11 +81,11 @@ for v in sys.argv[1:] or ['v1', 'v2']:
                     for i in range(200):
                         z = -0.49 + 3.5 * i / 199
                         r = []
-                        for x in (-5 + a, 5 - a):
+                        for x in (-e + a, e - a):
                             q, _, f, _ = T.ray_cast(Vector((x, s * 5, z + k * x)), Vector((0, -s, 0)))
                             r.append((N[f], round(q.y, 3)) if q is not None else None)
                         diff += r[0] != r[1] and not (r[0] and r[1] and r[0][0] == r[1][0] and abs(r[0][1] - r[1][1]) < 0.004)
-            sec = [sorted({(round(p.y, 3), round(p.z - k * p.x, 3)) for p in P if abs(p.x - x) < 1e-4}) for x in (-5, 5)]
+            sec = [sorted({(round(p.y, 3), round(p.z - k * p.x, 3)) for p in P if abs(p.x - x) < 1e-4}) for x in (-e, e)]
             for d in (Vector((0, 1, 0)), Vector((0.6, 1, -0.5)), Vector((-0.6, 1, -0.5)), Vector((0.3, 1, 0.5))):
                 for s in (-1, 1):
                     dd = Vector((d.x, d.y * s, d.z))
@@ -107,6 +109,13 @@ for v in sys.argv[1:] or ['v1', 'v2']:
                     q, _, f, _ = T.ray_cast(Vector((x, -5.49 + 10.98 * j / 59, 5)), dn)
                     h += q is None or back(P, F, f, dn)
             say(sec[0] == sec[1] and box[2] == (-0.4, 0.0) and h == 0, f'   ends: outline alike {sec[0] == sec[1]}, the two rows at the seam differ at most {d:.3f} (their joints are staggered); holes {h}')
+        elif name == 'prog':
+            h = 0
+            for i in range(500):
+                for j in range(60):
+                    q, _, f, _ = T.ray_cast(Vector((-10.3 + 20.6 * i / 499, -0.9 + 1.0 * j / 59, 5)), dn)
+                    h += q is None or back(P, F, f, dn)
+            say(h == 0, f'   holes from above {h} of 30000')
         else:
             h, where = 0, {}
             for d in (Vector((0, 1, 0)), Vector((1, 0, 0)), Vector((0, -1, 0)), Vector((-1, 0, 0)), Vector((0.5, 1, -0.6)), Vector((-1, 0.5, -0.6)), Vector((0.4, 1, 0.5))):

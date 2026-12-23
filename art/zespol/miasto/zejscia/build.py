@@ -1,12 +1,13 @@
-"""miasto.zejscia (R19): the ways down between the terraces. Two versions of five models each.
+"""miasto.zejscia (R19): the ways down between the terraces. Two versions of five models each and their mix, v3.
 
-    python3 build.py [v1|v2]  -> <v>_schody, _balustrada_krolewska, _balustrada_zachodnia, _slup, _nawierzchnia .glb
+    python3 build.py [v1|v2|v3]  -> <v>_schody, _balustrada_krolewska, _balustrada_zachodnia, _slup, _nawierzchnia .glb
                                  and budzet_<v>.txt (verify.py checks them, scene.py renders)
 
 v1  worn steps between full stone parapets, ball lanterns on the posts, stone bowls of herbs; the ramps get stout
     stone balusters and a street of setts with hollow wheel tracks.
 v2  steps with a kerb stone and setts behind it between stone troughs that climb in tiers, clipped hedges and lavender
     in them, iron fire baskets on the posts; the ramps get a low wall with a hedge and flags with cleats across.
+v3  the stairs and posts of v2 with the balustrades and paving of v1; a threshold for the ramps' feet (_prog).
 
 Axes: 1 unit = 1 stud, Z up. Stairs: pivot = middle of the first riser's foot, up towards +Y; the steps are the
 generator's (Structures.ramps: 23 of 28 / 23 by 9 / 23). Balustrades: along X, up towards +X, z 0 = the paving at the
@@ -24,12 +25,14 @@ import kit                 # noqa: E402
 kit.MATS.update({
     'k_dark': ('5E5C59', 'Slate', 0.95), 'k_mid': ('817E79', 'Slate', 0.93), 'k_light': ('8E8B85', 'Slate', 0.92),
     'zaciek_c': ('625E58', 'Slate', 0.97), 'mech_c': ('36522E', 'Grass', 1.0), 'ziemia': ('352B22', 'Ground', 1.0),
-    'ziele': ('566A49', 'Grass', 1.0), 'lawenda': ('6A5E82', 'SmoothPlastic', 0.95),
+    'mech_d': ('2E4627', 'Grass', 1.0), 'ziele': ('566A49', 'Grass', 1.0), 'lawenda': ('6A5E82', 'SmoothPlastic', 0.95),
     'zywoplot': ('2C4530', 'Grass', 1.0), 'zywoplot_l': ('46663F', 'Grass', 1.0),
 })
 NS, RUN, RISE, W = 23, 28.0, 9.0, 6.0          # steps, length, climb, half width
 T, R, K = RUN / NS, RISE / NS, RISE / RUN
-LIMIT = {'schody': 3500, 'balustrada_krolewska': 350, 'balustrada_zachodnia': 350, 'slup': 400, 'nawierzchnia': 500}
+LIMIT = {'schody': 3500, 'balustrada_krolewska': 350, 'balustrada_zachodnia': 350, 'slup': 400, 'nawierzchnia': 500, 'prog': 120}
+HEDGE = {k: kit.MATS[k] for k in ('zywoplot', 'zywoplot_l')}
+ROYAL = 9.833              # v3: posts every 20 2/3 on the Royal Ramp, two balustrades between them, 0.5 off the posts' axes
 SLOPE = {'krolewska': 9 / 66, 'zachodnia': 9 / 50}
 GAP = 0.09
 LIGHTS = []                # the flames' and lanterns' middles of the last model (scene.py)
@@ -183,7 +186,20 @@ def slab_cap(g, cx, cy, h, z, key='k_light', top=0.42, t=0.3, neck=0.69):
     return z + 0.47 + t
 
 
-def post(g, rng, cx, cy, z0, deep=0.6, fire=False, base=True):
+def flame(g, cx, cy, z, h, r, lean, n=6, mid=True, a0=0.0):
+    """A tongue of fire: a round belly low down, drawn out to a tip that curls over towards lean."""
+    L = Vector((lean[0], lean[1]))
+    prof = [(0.0, 0.66, 0.0), (0.24, 1.0, 0.0), (0.5, 0.78, 0.1), (0.77, 0.36, 0.5)] if mid else [(0.0, 0.66, 0.0), (0.32, 1.0, 0.15), (0.68, 0.55, 0.45)]
+    rings = [[(cx + L.x * o + r * q * math.cos(a0 + 2 * math.pi * i / n), cy + L.y * o + r * q * math.sin(a0 + 2 * math.pi * i / n), z + h * t) for i in range(n)] for t, q, o in prof]
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            g.poly('ogien', [a[i], a[j], b[j], b[i]])
+    for i in range(n):
+        g.poly('ogien', [rings[-1][i], rings[-1][(i + 1) % n], (cx + L.x, cy + L.y, z + h)])
+
+
+def post(g, rng, cx, cy, z0, deep=0.6, fire=False, base=True, v3=False):
     """The lantern post: 1.8 square, about 6 high. fire: an iron fire basket (v2) instead of the ball."""
     h = 0.7
     if base:
@@ -219,6 +235,13 @@ def post(g, rng, cx, cy, z0, deep=0.6, fire=False, base=True):
             a = 2 * math.pi * k / 6
             u = (math.cos(a), math.sin(a))
             kit.obox(g, 'metal', (cx + u[0] * 0.56, cy + u[1] * 0.56), (-u[1], u[0]), 0.09, 0.035, z + 0.66, z + 1.3, skip=('b',), top_scale=0.45)
+        if v3:                      # one tongue in the middle, three stout ones leaning out over the rim
+            flame(g, cx, cy, z + 0.75, 1.2, 0.38, (0.17, -0.1), n=5)
+            for a, hh, q in ((0.35, 0.86, 0.3), (2.5, 0.74, 0.28), (4.5, 0.8, 0.3)):
+                u = (math.cos(a), math.sin(a))
+                flame(g, cx + u[0] * 0.23, cy + u[1] * 0.23, z + 0.75, hh, q, (u[0] * 0.3, u[1] * 0.3), n=4, mid=False, a0=a)
+            LIGHTS.append((cx, cy, z + 1.4))
+            return z
         for dx, dy, hh, r in ((0, 0, 1.5, 0.42), (0.2, 0.14, 1.0, 0.26), (-0.18, 0.12, 1.15, 0.26), (0.02, -0.24, 0.85, 0.24)):
             kit.cone(g, 'ogien', (cx + dx, cy + dy), r, z + 0.75, z + 0.75 + hh, n=5, a0=dx * 9)
         LIGHTS.append((cx, cy, z + 1.4))
@@ -287,13 +310,31 @@ TOP_Y = 29.2
 ZG = -1.5                      # foot of the outer walls
 
 
-def steps(g, rng, setts):
+def apart(rng, a, b, ns, j, prev, gap=0.3):
+    """cuts() whose joints keep at least gap from every joint in prev."""
+    best = (-1, None)
+    for _ in range(4000):
+        c = cuts(rng, a, b, rng.choice(ns), j)
+        d = min([abs(x - y) for x in c[1:-1] for y in prev] + [9])
+        best = max(best, (d, c))
+        if d >= gap + 0.02:
+            break
+    assert best[0] >= gap, best
+    return best[1]
+
+
+def steps(g, rng, setts, v3=False):
+    sill = cuts(rng, -6.0, 6.0, 4, 0.2) if v3 else []
+    below = sill[1:-1]          # the joints of the row in front
     for k in range(1, NS + 1):
         y0, y1, z = (k - 1) * T, k * T, k * R
         g.poly('fuga', [(-6.25, y0 + 0.07, z - R - 0.1), (6.25, y0 + 0.07, z - R - 0.1), (6.25, y0 + 0.07, z - 0.09), (-6.25, y0 + 0.07, z - 0.09)])
         g.poly('fuga', [(-6.25, y0 + 0.07, z - 0.09), (6.25, y0 + 0.07, z - 0.09), (6.25, y1 + 0.07, z - 0.05), (-6.25, y1 + 0.07, z - 0.05)])
         band = k in (1, 12, NS)
         c = cuts(rng, -6.2, 6.2, rng.choice((3, 4)) if setts else rng.choice((4, 4, 5)), 0.2)
+        if v3:
+            c = apart(rng, -6.2, 6.2, (3, 4), 0.3, below)
+            kerb = c[1:-1]
         yb = y0 + 0.5 if setts else y1 + 0.04
         last = None
         for i, (a, b) in enumerate(zip(c, c[1:])):
@@ -314,19 +355,30 @@ def steps(g, rng, setts):
             g.poly(key, [(a, y0 + f + 0.1, wa + j), (b, y0 + f + 0.1, wb + j), (b, yb, zb), (a, yb, zb)])
         if setts:
             c = cuts(rng, -6.2, 6.2, 6, 0.25)
+            if v3:
+                c = apart(rng, -6.2, 6.2, (5,), 0.35, kerb)
+                below = kerb + c[1:-1]
             for a, b in zip(c, c[1:]):
                 j = rng.uniform(-0.035, 0.0)
                 g.poly(rng.choice(('k_dark', 'k_dark', 'k_mid')), [(a + 0.035, yb + 0.06, z + j - 0.01), (b - 0.035, yb + 0.06, z + j - 0.01), (b - 0.035, y1 + 0.04, z + j), (a + 0.035, y1 + 0.04, z + j)])
     # thresholds: a worn sill at the foot, a row of flags at the head
-    for y0, y1, z, n in ((-1.15, 0.0, 0.03, 4), (RUN, TOP_Y, RISE, 5)):
+    if v3:                      # the sill between the posts, flush with their feet: each slab with its own front
+        g.poly('fuga', [(-6.1, -0.7, -0.01), (6.1, -0.7, -0.01), (6.1, 0.1, -0.01), (-6.1, 0.1, -0.01)])
+        for i, (a, b) in enumerate(zip(sill, sill[1:])):
+            a, b = a + (0.03 if i else -0.1), b - (0.03 if i < 3 else -0.1)
+            key = ('k_mid', 'k_light', 'k_mid', 'k_light')[i]
+            g.poly(key, [(a, -0.74, 0.04), (b, -0.74, 0.04), (b, 0.06, 0.04), (a, 0.06, 0.04)])
+            g.poly(key, [(a, -0.74, -0.3), (b, -0.74, -0.3), (b, -0.74, 0.04), (a, -0.74, 0.04)])
+    for y0, y1, z, n in ((RUN, TOP_Y, RISE, 5),) if v3 else ((-1.15, 0.0, 0.03, 4), (RUN, TOP_Y, RISE, 5)):
         g.poly('fuga', [(-6.2, y0, z - 0.04), (6.2, y0, z - 0.04), (6.2, y1 + 0.05, z - 0.04), (-6.2, y1 + 0.05, z - 0.04)])
         c = cuts(rng, -6.2, 6.2, n, 0.2)
         for i, (a, b) in enumerate(zip(c, c[1:])):
             g.poly(('k_dark', 'k_mid')[i % 2], [(a + 0.03, y0 + 0.03, z), (b - 0.03, y0 + 0.03, z), (b - 0.03, y1 - 0.02, z), (a + 0.03, y1 - 0.02, z)])
-    g.poly('k_dark', [(-6.2, -1.15, -0.3), (6.2, -1.15, -0.3), (6.2, -1.15, 0.03), (-6.2, -1.15, 0.03)])
-    for s in (-1, 1):
-        q = [(s * 6.2, -1.15, -0.3), (s * 6.2, 0.0, -0.3), (s * 6.2, 0.0, 0.03), (s * 6.2, -1.15, 0.03)]
-        g.poly('k_dark', q if s > 0 else q[::-1])
+    if not v3:
+        g.poly('k_dark', [(-6.2, -1.15, -0.3), (6.2, -1.15, -0.3), (6.2, -1.15, 0.03), (-6.2, -1.15, 0.03)])
+        for s in (-1, 1):
+            q = [(s * 6.2, -1.15, -0.3), (s * 6.2, 0.0, -0.3), (s * 6.2, 0.0, 0.03), (s * 6.2, -1.15, 0.03)]
+            g.poly('k_dark', q if s > 0 else q[::-1])
     for k, s, w, d in ((2, 1, 1.0, 0.8), (3, 1, 0.5, 0.4), (5, -1, 0.8, 0.9), (6, -1, 1.3, 0.6), (9, 1, 0.6, 0.7), (10, -1, 0.5, 0.5), (13, -1, 1.1, 0.9), (14, -1, 0.5, 0.6), (15, 1, 1.4, 0.7), (18, 1, 0.7, 0.9), (20, -1, 0.9, 0.6), (21, 1, 0.5, 0.4)):
         moss_flat(g, rng, s * 6.16, k * T + 0.02, k * R + 0.012, w, d, -s)
 
@@ -473,7 +525,7 @@ def stairs_v1():
     return g
 
 
-def hedge(g, rng, P, L0, L1, n, w, z0, z1, tufts, ends=(True, True), fixed=False):
+def hedge(g, rng, P, L0, L1, n, w, z0, z1, tufts, ends=(True, True), fixed=False, flat=False):
     """Clipped hedge from L0 to L1: P(l, across, z) -> 3D point (across to the right of l)."""
     prof = [(-w, z0), (-w * 1.08, z0 + (z1 - z0) * 0.55), (-w * 0.72, z1), (w * 0.72, z1), (w * 1.08, z0 + (z1 - z0) * 0.55), (w, z0)]
     rows = []
@@ -481,7 +533,7 @@ def hedge(g, rng, P, L0, L1, n, w, z0, z1, tufts, ends=(True, True), fixed=False
         l, j = L0 + (L1 - L0) * i / n, 0.12
         if fixed and i in (0, 1, n - 1, n):          # both ends alike as far as they may run into a post or a neighbour
             l, j = {0: L0, 1: L0 + 0.9, n - 1: L1 - 0.9, n: L1}[i], 0.0
-        rows.append([(l + (rng.uniform(-j, j) if 0 < i < n else 0), a + rng.uniform(-j, j) * 0.8, z + (rng.uniform(-j, j) if z > z0 else 0)) for a, z in prof])
+        rows.append([(l + (rng.uniform(-j, j) if 0 < i < n else 0), a + rng.uniform(-j, j) * (0.35 if flat and z == z1 else 0.8), z + (rng.uniform(-j, j) if z > z0 and not (flat and z == z1) else 0)) for a, z in prof])
     flip = (Vector(P(1, 0, 0)) - Vector(P(0, 0, 0))).cross(Vector(P(0, 1, 0)) - Vector(P(0, 0, 0))).z > 0
     wind = lambda p: p[::-1] if flip else p
     for a, b in zip(rows, rows[1:]):
@@ -501,7 +553,7 @@ def hedge(g, rng, P, L0, L1, n, w, z0, z1, tufts, ends=(True, True), fixed=False
         key = 'zywoplot_l' if rng.random() < 0.75 else 'zywoplot'
         t = rng.random()
         if t < 0.45:                # over the shoulder, on the top
-            f = lambda u, v, o: P(l + u * ca - v * sa, s * (w * 0.55 + u * sa + v * ca), z1 + 0.07 + o)
+            f = lambda u, v, o: P(l + u * ca - v * sa, s * (w * 0.55 + u * sa + v * ca), z1 + (0.03 + 0.3 * o if flat else 0.07 + o))
         else:
             t = 0.12 + 0.8 * rng.random()
             zc = z0 + (z1 - z0) * t
@@ -513,11 +565,11 @@ def hedge(g, rng, P, L0, L1, n, w, z0, z1, tufts, ends=(True, True), fixed=False
         g.poly(key, p if nn.dot(out) > 0 else p[::-1])
 
 
-def stairs_v2():
-    g, rng = kit.Geo('zej'), random.Random(2907)
+def stairs_v2(v3=False):
+    g, rng = kit.Geo('zej'), random.Random(3907 if v3 else 2907)
     LIGHTS.clear()
-    steps(g, rng, True)
-    N, ya, yb = 5, 0.75, 27.7
+    steps(g, rng, True, v3)
+    N, ya, yb = 5, 0.58 if v3 else 0.75, 27.7          # v3: the first trough runs into the post
     dl = (yb - ya) / N
     tiers = [(ya + dl * i, ya + dl * (i + 1), K * (ya + dl * (i + 1)) + R + 0.95) for i in range(N)]
     for s in (-1, 1):
@@ -546,7 +598,8 @@ def stairs_v2():
                 ku, kv = sorted((s * 6.03, s * (XI + 0.05))), sorted((s * (XO - 0.05), s * 7.77))
                 for u, v in (ku, kv):
                     g.poly('k_dark', [(u, q, z - 0.32), (v, q, z - 0.32), (v, p, z - 0.32), (u, p, z - 0.32)])
-            g.poly('ziemia', [(s * 6.9 - 0.56, a + 0.3, z + 0.03), (s * 6.9 + 0.56, a + 0.3, z + 0.03), (s * 6.9 + 0.56, b - 0.2, z + 0.03), (s * 6.9 - 0.56, b - 0.2, z + 0.03)])
+            ea, eb = (a + (0.3 if t else 0.1), b - (0.2 if t < N - 1 else 0)) if v3 else (a + 0.3, b - 0.2)
+            g.poly('ziemia', [(s * 6.9 - 0.56, ea, z + 0.03), (s * 6.9 + 0.56, ea, z + 0.03), (s * 6.9 + 0.56, eb, z + 0.03), (s * 6.9 - 0.56, eb, z + 0.03)])
             if t:                    # the step up from the tier below: a face across the trough
                 zp = tiers[t - 1][2]
                 g.poly('fuga', [(s * 6.9 - 0.63, a - 0.02, zp - 0.4), (s * 6.9 + 0.63, a - 0.02, zp - 0.4), (s * 6.9 + 0.63, a - 0.02, z - 0.32), (s * 6.9 - 0.63, a - 0.02, z - 0.32)])
@@ -557,11 +610,13 @@ def stairs_v2():
             if (t + (s > 0)) % 5 == 2:
                 for c in range(3):
                     herbs(g, rng, s * 6.9, a + 0.95 + c * 1.62, z, 0.55, 0.85, n=5, tall=rng.uniform(1.1, 1.4))
+            elif v3:
+                hedge(g, rng, lambda l, ac, zz: (s * 6.9 + ac, l, zz), a + (0.3 if t else 0.39), b - (0.22 if t < N - 1 else 0.07), 3, 0.57, z, z + 1.22, 4, flat=True)
             else:
                 hedge(g, rng, lambda l, ac, zz: (s * 6.9 + ac, l, zz), a + 0.3, b - 0.22, 4, 0.55, z, z + 1.25 + rng.uniform(-0.08, 0.08), 13)
         plinth(g, rng, s)
-        post(g, rng, s * 6.9, 0.1, 0.0, 1.5, fire=True)
-        post(g, rng, s * 6.9, 28.3, RISE, 0.6, fire=True)
+        post(g, rng, s * 6.9, 0.1, 0.0, 1.5, fire=True, v3=v3)
+        post(g, rng, s * 6.9, 28.3, RISE, 0.6, fire=True, v3=v3)
         kit.box(g, 'k_dark', s * 6.9 - 0.62, s * 6.9 + 0.62, 27.4, 29.1, ZG, RISE, skip=('-z', '+z', '-x' if s > 0 else '+x'))
         for y, z, ln, w, m in (((4.4, tiers[0][2], 2.2, 1.0, 1), (15.4, tiers[2][2], 4.4, 1.2, -1), (20.2, tiers[3][2], 3.4, 0.9, 1)) if s > 0 else ((9.6, tiers[1][2], 3.6, 1.1, -1), (18.6, tiers[3][2], 5.0, 1.1, 1))):
             f.stain(y, z - 0.32, ln, w, m)
@@ -604,20 +659,36 @@ def rail(g, rng, prof, c, keys, jit, inset):
         g.poly(keys[0], q[::-1] if s > 0 else q)
 
 
-def balustrade_v1(k):
+def balustrade_v1(k, L=10.0, v3=False):
     g, rng = sheared(k), random.Random(77)
+    e = L / 2
     base = [(-0.72, -0.5), (-0.72, 0.42), (-0.52, 0.62), (0.52, 0.62), (0.72, 0.42), (0.72, -0.5)]
     cop = [(-0.5, 2.42), (-0.74, 2.56), (-0.74, 2.84), (-0.56, 3.0), (0.56, 3.0), (0.74, 2.84), (0.74, 2.56), (0.5, 2.42)]
-    rail(g, rng, base, [-5, 0.45, 5], ['k_dark', 'k_dark'], 0.02, 0.05)
-    rail(g, rng, cop, [-5, -2.1, 1.2, 5], ['k_mid', 'k_light'], 0.02, 0.05)
-    g.poly('k_dark', [(-5, 0.5, 2.42), (5, 0.5, 2.42), (5, -0.5, 2.42), (-5, -0.5, 2.42)])      # the rail's underside
+    rail(g, rng, base, [-e, 0.45, e], ['k_dark', 'k_dark'], 0.02, 0.05)
+    rail(g, rng, cop, [-e, -2.1, 1.2, e], ['k_mid', 'k_light'], 0.02, 0.05)
+    g.poly('k_dark', [(-e, 0.5, 2.42), (e, 0.5, 2.42), (e, -0.5, 2.42), (-e, -0.5, 2.42)])      # the rail's underside
     n = 7
     for i in range(n):          # stout upright balusters, square, bellied; the pitch runs on over the joints
-        x = -5 + 10 * (i + 0.5) / n
+        x = -e + L * (i + 0.5) / n
         key = ('k_mid', 'k_light', 'k_mid', 'k_dark', 'k_mid', 'k_light', 'k_mid')[i]
         zs = [(0.55, 0.4), (0.95, 0.22), (1.4, 0.33), (2.12, 0.2), (2.46, 0.4)]
         for (z0, r0), (z1, r1) in zip(zs, zs[1:]):
             frustum(g, key, x, 0, (r0, r0), (r1, r1), z0, z1)
+    if v3:                      # small cushions of moss where a baluster meets the base, over its weathered edge
+        fall = lambda y: 0.62 - max(0.0, abs(y) - 0.52)
+        for i, dx, s, w in ((1, 0.36, 1, 0.34), (4, -0.38, 1, 0.27), (3, 0.36, -1, 0.32)):
+            x = -e + L * (i + 0.5) / n + dx
+            p = []
+            for q in range(6):
+                a = 2 * math.pi * q / 6 + 0.3
+                m = w * rng.uniform(0.8, 1.15)
+                y = 0.42 + 0.72 * m * math.sin(a)
+                p.append((x + 1.15 * m * math.cos(a), s * y, fall(y) - 0.015))
+            t = (x - 0.1 * dx, s * 0.4, 0.62 + 0.62 * w)
+            for q in range(6):
+                f = [p[q], p[(q + 1) % 6], t]
+                g.poly('mech_d', f if s > 0 else f[::-1])
+        return g
     for a, b, s in ((-3.4, -1.2, 1), (0.1, 2.3, -1)):      # moss on the base's weathered edge
         moss_side(g, rng, lambda l, t, d: (l, s * (0.55 + 0.2 * t), 0.64 - 0.2 * t - d), a, b, s)
     return g
@@ -730,21 +801,62 @@ def paving(v):
     return g
 
 
+def threshold():
+    """The foot of a ramp (v3): a sill that meets the paving's end, chutes that lead the gutters out over it and a corner
+    stone at each side up to the balustrade's post. Pivot: middle of the ramp's lower end on the ground; up towards +Y."""
+    g, rng = kit.Geo('zej'), random.Random(91)
+    K_, xs, xo = SLOPE['krolewska'], 8.1, 10.4
+    c = [-xs, -7.0] + [x + rng.uniform(-0.3, 0.3) for x in (-3.6, 0.1, 3.5)] + [7.0, xs]
+    q = lambda key, y0, z0, y1, z1, a, b: g.poly(key, [(a, y0, z0), (b, y0, z0), (b, y1, z1), (a, y1, z1)])
+    q('fuga', -0.92, -0.02, 0.3, 0.04, -xs, xs)
+    q('fuga', -0.92, -0.4, -0.92, -0.02, -xs, xs)
+    for i, (a, b) in enumerate(zip(c, c[1:])):
+        end = i in (0, len(c) - 2)
+        key = 'k_dark' if end else ('k_mid', 'k_light', 'k_mid', 'k_dark')[i - 1]
+        a, b = a + 0.03, b - 0.03
+        d = rng.uniform(-0.01, 0.01)
+        f = -1.0 + rng.uniform(-0.03, 0.03)
+        q(key, f, -0.4, f, 0.0, a, b)
+        q(key, f, 0.0, f + 0.1, 0.055 + d, a, b)
+        if end:                 # the gutter's chute: a shallow dish sinking under the paving's gutter
+            m = (a + b) / 2
+            for u, v, zu, zv in ((a, m, 0.0, -0.03), (m, b, -0.03, 0.0)):
+                g.poly(key, [(u, f + 0.1, 0.055 + d), (v, f + 0.1, 0.055 + d), (v, 0.15, 0.1 + zv), (u, 0.15, 0.1 + zu)])
+                g.poly(key, [(u, 0.15, 0.1 + zu), (v, 0.15, 0.1 + zv), (v, 1.0, 0.0), (u, 1.0, 0.0)])
+        else:
+            q(key, f + 0.1, 0.055 + d, 0.02, 0.105, a, b)
+            q(key, 0.02, 0.105, 0.2, 0.06, a, b)
+    for s in (-1, 1):           # corner stones: closed towards the street, the ramp's axis and the outer side
+        a, b = (xs, xo) if s > 0 else (-xo, -xs)
+        kit.prism(g, 'k_dark', rect_ccw(a, b, -1.12, 1.35), -0.4, 0.3, caps=(False, False))
+        t = 0.1
+        kit.prism(g, 'k_mid', rect_ccw(a, b, -1.12, 1.35), 0.3, 0.42, caps=(False, True), prof_top=rect_ccw(a + t, b - t, -1.12 + t, 1.35))
+    return g
+
+
+def rect_ccw(a, b, c, d):
+    return [(a, c), (b, c), (b, d), (a, d)]
+
+
 def lone_post(v):
     LIGHTS.clear()
     g = kit.Geo('zej')
-    post(g, random.Random(31 if v == 'v1' else 32), 0, 0, 0, 0.6, fire=v == 'v2')
+    post(g, random.Random(31 if v == 'v1' else 32), 0, 0, 0, 0.6, fire=v != 'v1', v3=v == 'v3')
     return g
 
 
 MODELS = {
     'v1': {'schody': stairs_v1, 'balustrada_krolewska': lambda: balustrade_v1(SLOPE['krolewska']), 'balustrada_zachodnia': lambda: balustrade_v1(SLOPE['zachodnia']), 'slup': lambda: lone_post('v1'), 'nawierzchnia': lambda: paving('v1')},
     'v2': {'schody': stairs_v2, 'balustrada_krolewska': lambda: balustrade_v2(SLOPE['krolewska']), 'balustrada_zachodnia': lambda: balustrade_v2(SLOPE['zachodnia']), 'slup': lambda: lone_post('v2'), 'nawierzchnia': lambda: paving('v2')},
+    # the owner's mix: stairs and posts of v2, balustrades and paving of v1
+    'v3': {'schody': lambda: stairs_v2(True), 'balustrada_krolewska': lambda: balustrade_v1(SLOPE['krolewska'], ROYAL, True), 'balustrada_zachodnia': lambda: balustrade_v1(SLOPE['zachodnia'], 10.0, True), 'slup': lambda: lone_post('v3'), 'nawierzchnia': lambda: paving('v1'), 'prog': threshold},
 }
+HEDGE3 = {'zywoplot': ('3C5D40', 'Grass', 1.0), 'zywoplot_l': ('5E8554', 'Grass', 1.0)}      # a tone lighter in v3
 
 
 def export(v):
     lines = []
+    kit.MATS.update(HEDGE3 if v == 'v3' else HEDGE)
     for name, fn in MODELS[v].items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         kit._matcache.clear()
@@ -772,5 +884,5 @@ def export(v):
 
 
 if __name__ == '__main__':
-    for v in sys.argv[1:] or ['v1', 'v2']:
+    for v in sys.argv[1:] or ['v1', 'v2', 'v3']:
         export(v)

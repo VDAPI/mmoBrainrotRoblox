@@ -1,4 +1,4 @@
-# miasto.zejscia v1, v2: wpisy
+# miasto.zejscia v1, v2, v3: wpisy
 
 `python3 build.py` (10 GLB, `budzet_v*.txt`), `python3 verify.py` (trójkąty, pudła, końce, zgodność stopni, dziury),
 `python3 scene.py v1 1,2,3 24`, `python3 karta.py`. Kamień i `kit.py` z `../mur`, odcienie jak mury oporowe v3.
@@ -75,3 +75,44 @@ Bez zaimportowanego modelu zostają pudła generatora.
   (SmoothPlastic); zej_ogien #FFB35C (Neon).
 - tylko v2: zej_zywoplot #2C4530, zej_zywoplot_l #46663F (Grass).
 0 PointLight. Ziarno na kamieniu i trawie na renderach to zastępstwo materiałów Roblox; GLB ma płaskie kolory.
+
+# v3: mieszanka (schody i słupy z v2, tralki i bruk z v1)
+
+Tam, gdzie v3 mówi inaczej niż wyżej, obowiązuje v3. Zasady kolizji, murków i latarni do usunięcia bez zmian.
+
+| Model | Tris / siatki | Limit | Pudło (Blender x; y; z) |
+|---|---|---|---|
+| v3_schody | 3500 / 13 | 3500 | ±7,91; −0,8..29,25; −1,5..15,07 |
+| v3_balustrada_krolewska | 350 / 5 | 350 | ±4,917; ±0,74; −1,17..3,67 |
+| v3_balustrada_zachodnia | 350 / 5 | 350 | ±5; ±0,74; −1,4..3,9 |
+| v3_slup | 289 / 6 | 400 | ±0,9; ±0,9; −0,6..6,07 |
+| v3_nawierzchnia (= v1) | 395 / 6 | 500 | ±9; ±5,5; −0,4..0 |
+| v3_prog (nowy) | 96 / 4 | 120 (własny) | ±10,4; −1,12..1,35; −0,4..0,42 |
+
+- Płomienie: środkowy 1,2 zamiast 1,5, trzy dolne grubsze i odchylone na zewnątrz, #FFB35C (na renderze bez przepalenia).
+- Schody: próg między słupami, równo z ich stopą; pierwsze koryto wchodzi w słup; żywopłot ma płaski wierzch i jaśniejszą
+  zieleń; spoiny sąsiednich rzędów (krawężnik, bruk stopnia, próg) co najmniej 0,3 od siebie (sprawdza `build.py: apart`).
+- Tralki: trzy małe kępy mchu przy stopach tralek (zej_mech_d, o 15% ciemniejszy), bez plam na cokole.
+- Próg: kamienny próg u stopy rampy, wyloty rynsztoków i narożne kamienie do słupów. Pivot = środek dolnego końca rampy na
+  ziemi (bez podniesienia 0,1), w górę ku Blender +Y.
+
+## Rozmieszczenie v3
+- **Schody Lecznicze**: jak wyżej.
+- **Rampa Królewska**: nawierzchnia jak wyżej (6 sztuk). Słupy na boku ±9,9, t = 2; 22,667; 43,333; 64 (8 sztuk).
+  Balustrady na boku ±9,7, t = 7,417; 17,25; 28,083; 37,917; 48,75; 58,583 (12 sztuk), **skala 1** (moduł ma 9,833; końce
+  0,5 od osi słupa, środkowy styk bez szpary). Wysokość = t × 9/66 + 0,1. Próg: t 0, wysokość 0, obrót −90° jak nawierzchnia.
+- **Rampa Zachodnia**: nawierzchnia jak wyżej (5 sztuk). Słupy na boku ±6,9, t = 2, 12, 22 i 48 (8 sztuk); balustrady na boku
+  ±6,7, t = 7 i 17 (4 sztuki, skala 1); murki rw137 i rw139 od t 22. Próg: t 0, wysokość 0, obrót 0, szerokość × 0,667.
+
+## `Data/Kit.luau` v3
+```lua
+["ramp:stairs"] = way("city_stairs_healer_01", 16.57, { 0, 14.225 }, 0.0905),
+["ramp:railRoyal"] = way("city_ramprail_01", 4.84, { 0, 0 }, 0.2417),
+["ramp:railWest"] = way("city_ramprail_02", 5.3, { 0, 0 }, 0.2642),
+["ramp:post"] = way("city_ramppost_01", 6.67, { 0, 0 }, 0.09),
+["ramp:paving"] = way("city_ramppaving_01", 0.4, { 0, 0 }, 1),
+["ramp:sill"] = way("city_rampsill_01", 0.82, { 0, 0.115 }, 0.4878),
+```
+
+## `Data/KitColors.luau` v3
+Jak v1 i v2, do tego zej_mech_d #2E4627 (Grass); zmienione: zej_zywoplot #3C5D40, zej_zywoplot_l #5E8554 (Grass).
