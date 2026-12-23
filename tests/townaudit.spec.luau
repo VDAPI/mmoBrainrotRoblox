@@ -33,7 +33,7 @@ describe("City audit fixes (R15)", function()
 		for _, slot in bp.kits do
 			-- a span's foot a stud under the mean of its two posts' ground; the last post's under its own
 			local x = slot.p[1]
-			if slot.key == "prop:fenceWattle" then
+			if string.find(slot.key, "^prop:fenceWattle") then
 				spans += 1
 				local mean = (gy(x - 2, 0) + gy(x + 2, 0)) / 2
 				expect(math.abs(slot.p[2] - (mean - 1)) < 1e-6).toBe(true)
@@ -56,7 +56,7 @@ describe("City audit fixes (R15)", function()
 			Parts.fence(bp, 0, gy(0, 0), 0, 16, gy(16, 0), 0, "picket", gy)
 			local spans, posts = {}, {}
 			for _, slot in bp.kits do
-				table.insert(if slot.key == "prop:fencePicket" then spans else posts, { slot.p[1], slot.p[2] })
+				table.insert(if slot.key ~= "prop:fencePost" then spans else posts, { slot.p[1], slot.p[2] })
 			end
 			return spans, posts
 		end

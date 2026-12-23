@@ -670,7 +670,33 @@ end
 -- 2026-12-16 (Studio, plan B: the Mage's Rock stood in the pond like a walled cylinder): a boulder in the water round
 -- the rock, its foot on the bed and its back 1..2 studs out of the water; one shell stone, a smaller one leaning on it
 -- (detail). `b` = { x, z, size }.
+-- miasto R23 (2026-12-23, art/zespol/miasto/kwiaty-glazy v3): the kit slots "prop:boulderA" / "B" / "C" at the water's level,
+-- the model at size / 3. The ball collides only while the model is not imported; with it tilted boxes do, one or two a
+-- stone, whose tops lie on the stones' (the ball's top is up to 1.6 studs under the model's).
+local WATER: number = (Town.city :: any).terrain.river.water
 local BOULDER = { c = "#6A6560", m = "Slate" }
+Props.BOULDER_KINDS = { "C", "A", "C", "B", "A", "B", "A", "C", "A" } -- the plan's nine, no two alike side by side
+Props.BOULDER_SIZE = 3 -- the size the models were made for
+-- { size, middle, turn (degrees, CFrame.Angles order) } at that size, in the slot's axes (the model turned half round),
+-- from the water's level (art kwiaty-glazy collide.py)
+Props.BOULDER_BOXES = {
+	A = {
+		{ 2.15, 5, 2.48, -1.33, 0.78, 1.96, -9, 20, 2 },
+		{ 2.11, 5, 3.21, -0.57, 0.68, 0.76, 139, 10, 156 },
+		{ 4.15, 5, 1.39, 1.32, -0.64, 0.44, -86, 63, 79 },
+		{ 1.98, 5, 2.28, -2.72, -1.56, -0.79, -4, 41, 8 },
+	},
+	B = {
+		{ 5.57, 5, 3.53, -0.1, -1.62, 0.67, -4, -7, 3 },
+		{ 3.83, 2.28, 2.56, 0.6, 0.96, 0.73, 16, -24, 19 },
+		{ 1.89, 5, 1.44, 2.68, -1.82, -1.33, -7, 40, 9 },
+	},
+	C = {
+		{ 3.92, 5, 2.95, 0.81, -1.63, 0.17, 18, 20, -11 },
+		{ 3.28, 5, 2.59, -1.46, -1.77, 0.28, -6, -13, 8 },
+		{ 2.46, 5, 1.76, -0.25, -2.2, -1.99, -176, -10, 177 },
+	},
+} :: { [string]: { { number } } }
 local function boulder(b: { number }, i: number, ground: Ground): Build
 	local x, z, s = b[1], b[2], b[3]
 	local bp = Blueprint.new(9100 + i)
@@ -680,6 +706,11 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 	local yaw = bp.rng:float(0, 180)
 	-- 2026-12-17 (Studio: the boxes read as grey cubes): the stone is a stretched sphere half under the bed (its top
 	-- at `top`, shell: seen from afar); a smaller stone leaning on it (detail)
+	local kind = Props.BOULDER_KINDS[(i - 1) % #Props.BOULDER_KINDS + 1]
+	local k = s / Props.BOULDER_SIZE
+	bp:push(0, WATER - bed, 0, 0, yaw, 0)
+	bp:beginProp("prop:boulder" .. kind, 0, 0, 0, k, "shell")
+	bp:pop()
 	bp:add(
 		"ball",
 		s * 2.1,
@@ -691,7 +722,7 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 		bp.rng:float(-6, 6),
 		yaw,
 		bp.rng:float(-6, 6),
-		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell")
+		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell", { only = "plain" })
 	)
 	local t = s * 0.9
 	bp:add(
@@ -707,6 +738,23 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 		bp.rng:float(-20, 20),
 		o({ c = bp:jitter(BOULDER.c, 0.08), m = "Rock" }, "detail")
 	)
+	bp:push(0, WATER - bed, 0, 0, yaw, 0)
+	for _, q in Props.BOULDER_BOXES[kind] do
+		bp:rbox(
+			q[1] * k,
+			q[2] * k,
+			q[3] * k,
+			q[4] * k,
+			q[5] * k,
+			q[6] * k,
+			q[7],
+			q[8],
+			q[9],
+			o(BOULDER, "shell", { only = "model" })
+		)
+	end
+	bp:pop()
+	bp:endKit()
 	return { name = `Boulder_{i}`, bp = bp, at = { x = x, y = bed, z = z, rot = 0 }, tag = "rocks" }
 end
 

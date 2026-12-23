@@ -18502,3 +18502,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-23 postac R12: ikony i barwniki
 - `art/ui/ui_shop_09.png` z 5d216644d z id, nowy `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`, `UPLOADED` w `uiart.spec`).
 - 3 wpisy w `tools/postac/barwniki.py` i `Data/OutfitDyes`; paczka `garderoba/do_importu/barwniki/dyes_7.fbx`. Bez Studio.
+
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy w kodzie (gałąź `r23-do-gry`)
+- `TownGen/Parts` (`fences`, warianty `B`), `Gardens`, `Outside`, `Props` (`boulder`, `BOULDER_BOXES`), nowe `TownGen/Shore` i `Data/Town/shore`,
+  `Blueprint` / `BlueprintBuild` (`only`), `Data/Kit`, `KitColors`, `KitShadow`, `World/Prefabs.signpost`. Test `townyards.spec`.
+- `town_models.py` (znacznik mniejszy od cienkich modeli: `MARKER`), `model_costs`, `TownCells`, `sort_imports` (nazwy `_04b`).
+- Źródła `art/zespol/miasto/{podworka,kwiaty-glazy}`; import 21 GLB: `do_importu/CO-WGRAC-miasto-R23.txt`. Bez Studio.

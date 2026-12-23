@@ -639,6 +639,10 @@ local PORTAL_TURN = 0
 local SIGN_MODEL = "common_signpost_01"
 local SIGN_MODEL_HEIGHT = 8.46
 local SIGN_POST_X = 3.75
+-- 2026-12-23 (miasto R23, art/zespol/miasto/podworka v3): the city's signpost, as tall, its board in the same place, on one
+-- post in the middle; the other maps keep the one above, which also stands in until the new one is imported
+local SIGN_MODEL_CITY = "city_signpost_04"
+local SIGN_POST_CITY = Vector3.new(0.8, 4.5, 0.8)
 
 -- Box of `model`'s parts in the frame `base` (min and max corners), or nil without parts.
 local function boxIn(model: Model, base: CFrame): (Vector3?, Vector3?)
@@ -960,12 +964,20 @@ function Prefabs.signpost(
 	})
 	model.PrimaryPart = board
 	local template: Model?, height = nil, 0
+	local onePost = false
 	if KitAssets.enabled() then
-		template, height = KitAssets.model(SIGN_MODEL)
+		if ctx.map.id == "city" then
+			template, height = KitAssets.model(SIGN_MODEL_CITY)
+			onePost = template ~= nil
+		end
+		if not template then
+			template, height = KitAssets.model(SIGN_MODEL)
+		end
 	end
 	if template and height > 0 then
 		-- the painted signpost over the parts: the board goes unseen into the model's planks (the names on its faces
-		-- sit just in front of them), the post becomes the left of two unseen posts under the model's
+		-- sit just in front of them), the post goes unseen into the city model's own or becomes the left of two unseen
+		-- posts under the model's
 		local painted = template:Clone()
 		painted.Name = "SignModel"
 		painted:ScaleTo(SIGN_MODEL_HEIGHT / height)
@@ -974,12 +986,17 @@ function Prefabs.signpost(
 		board.Transparency = 1
 		board.CFrame = base * CFrame.new(0, 6, 0)
 		post.Transparency = 1
-		post.Size = Vector3.new(0.5, 7, 0.5)
-		post.CFrame = base * CFrame.new(-SIGN_POST_X, 3.5, 0)
-		local right = post:Clone()
-		right.CFrame = base * CFrame.new(SIGN_POST_X, 3.5, 0)
-		right.Parent = model
-		ctx.parts += 1
+		if onePost then
+			post.Size = SIGN_POST_CITY
+			post.CFrame = base * CFrame.new(0, SIGN_POST_CITY.Y / 2, 0)
+		else
+			post.Size = Vector3.new(0.5, 7, 0.5)
+			post.CFrame = base * CFrame.new(-SIGN_POST_X, 3.5, 0)
+			local right = post:Clone()
+			right.CFrame = base * CFrame.new(SIGN_POST_X, 3.5, 0)
+			right.Parent = model
+			ctx.parts += 1
+		end
 	end
 	model:SetAttribute("NameKey", nameKey)
 	if lvMin and lvMax then

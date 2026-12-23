@@ -8670,3 +8670,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   nowe ikony dochodzą do tego arkusza, dopóki nie ma id. Arkusza oddanego do wgrania nie podmienia się w miejscu.
 - Barwi się: Wilcza Skóra koszula i szarfa (szarfa ciemniejsza, inaczej zlewa się z koszulą), Czarnoksiężnik szata i rękawy, Gwiezdny Mag
   szata, kołnierz i kapelusz. Na dwóch magach plamy tkaniny osłabione (`calm`), bo jasna barwa je wyciągała.
+
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy (gałąź `r23-do-gry`, przed oceną)
+- Nowe modele tylko w mieście (lista `city` w slotach `Data/Kit`), inne mapy zostają przy `common_*` i `grass_*`; te same modele są zapasem do importu.
+- Płot: przęsła `prop:fence<Rodzaj>` i `…B` na zmianę po indeksie. Ogrody i zagrody rysuje `Parts.fences`: słupek tylko na końcu ciągu i przy przerwie
+  (na rogu daje go następny bok), na równym gruncie przęsła do 8 studów (1,48×, tyle co dotąd najdłuższe). Losowania ogrodu bez zmian.
+- Głazy: pole klocka `only` (`"plain"` / `"model"`): do importu koliduje dzisiejsza bryła, po imporcie pochylone bloki z `Props.BOULDER_BOXES`,
+  nigdy obie naraz; bloki obracają się ze slotem.
+- Drogowskaz w mieście: model `city_signpost_04` i jeden niewidzialny słup w środku; inne mapy mają dalej dwa.
+- Trzciny (32 kępy) i lilie (11) stoją z listy `Data/Town/shore`, tylko przy niskim brzegu; bez cienia i kolizji.
+- Budżet całego miasta (`townperf.spec`) bez zmian progów: z dziesięciu miejsc łąki dwa zostają trawą (1122 → 837 kęp, nowe są pełniejsze), a luźna główka
+  kwiatu należy do kępy. Wóz, stóg i drogowskaz mają promień dużych rzeczy, reszta `Kit.NEAR`.

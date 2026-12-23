@@ -81,7 +81,7 @@ describe("Asset kit data (W02)", function()
 				expect(`{label} {biome == "default" or biome == "town" or FOLDERS[biome] == true}`).toBe(`{label} true`)
 				expect(`{label} {#list > 0}`).toBe(`{label} true`)
 				for _, v in list :: { Kit.Variant } do
-					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%d$") -- R05: city_stall_bread_01
+					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%db?$") -- R05: city_stall_bread_01, R23: 04b
 					if not folder then
 						-- miasto R10: the art's names (tools/studio/sort_imports routes them to Kit.city)
 						folder, prefab = string.match(v.model, "^(city)_(townhouse_%w+)$")
@@ -96,7 +96,7 @@ describe("Asset kit data (W02)", function()
 						and v.scale[1] >= 0.5
 						and v.scale[2] <= 2
 						and v.scale[1] <= v.scale[2]
-						and (v.sink == nil or (v.sink >= 0 and v.sink < 0.6))
+						and (v.sink == nil or (v.sink > -0.1 and v.sink < 0.75)) -- R23: lilies afloat, boulders down to the pond's bed
 						and (v.tint == nil or string.match(v.tint, "^#%x%x%x%x%x%x$") ~= nil)
 					expect(`{label} {v.model} {ok}`).toBe(`{label} {v.model} true`)
 				end
@@ -133,6 +133,7 @@ describe("Blender kit models (miasto R03)", function()
 			used[bridge.model] = true
 		end
 		used[CauldronShape.MODEL] = true -- miasto R22: World/Cauldron
+		used.city_signpost_04 = true -- miasto R23: World/Prefabs.signpost
 		for model, colors in KitColors do
 			expect(`{model} {used[model] == true}`).toBe(`{model} true`)
 			for part, hex in colors do
