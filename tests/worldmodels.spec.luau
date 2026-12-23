@@ -1495,10 +1495,18 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 				expect(assert(p.camp).area).toBe(w[4])
 			end
 			local ox, oz = squareOf(p.map)
-			for _, name in p.sites do
+			for i, name in p.sites do
 				local site = assert((Areas.byMap[p.map].sites :: any)[name], name)
 				local d = math.sqrt((site.x + ox - entry.place.x) ^ 2 + (site.z + oz - entry.place.z) ^ 2)
-				expect(`{w[1]} {name} {d < 1}`).toBe(`{w[1]} {name} true`)
+				if i == 1 then
+					expect(`{w[1]} {name} {d < 1}`).toBe(`{w[1]} {name} true`)
+				else
+					-- a further site only carries an avoid circle for a corner of the model: it lies inside the model's box
+					local bx, by = WorldModels.toLocal(entry.place, site.x + ox, site.z + oz)
+					local box = entry.geo.box
+					local inside = bx >= box.min[1] and bx <= box.max[1] and by >= box.min[2] and by <= box.max[2]
+					expect(`{w[1]} {name} {inside}`).toBe(`{w[1]} {name} true`)
+				end
 			end
 		end
 		expect(table.find(byId.smuggler_wreck.placement.replacesBuilds, "smugglerWreck") ~= nil).toBe(true)
@@ -2319,5 +2327,158 @@ describe("the ground under the world's models", function()
 			near += if d < 90 then 1 else 0
 		end
 		expect(near > 0).toBe(true)
+	end)
+end)
+
+describe("the ladders of the world's models", function()
+	-- Is a body 1.8 wide standing at the Blender point (x, y) clear of the pieces between the heights z0 and z1?
+	local function clear(collide: { any }, x: number, y: number, z0: number, z1: number): boolean
+		for _, c in collide do
+			if c.kind == "truss" then
+				continue
+			end
+			local lo = c.base or c.z[1]
+			local hi = math.max(c.z[1], c.z[2])
+			if hi <= z0 or lo >= z1 then
+				continue
+			end
+			if c.kind == "cyl" then
+				if math.sqrt((x - c.c[1]) ^ 2 + (y - c.c[2]) ^ 2) < c.r + 0.9 then
+					return false
+				end
+				continue
+			end
+			local a = math.rad(c.yaw or 0)
+			local dx, dy = x - (c.x[1] + c.x[2]) / 2, y - (c.y[1] + c.y[2]) / 2
+			local u, v = dx * math.cos(a) + dy * math.sin(a), dy * math.cos(a) - dx * math.sin(a)
+			local du = math.max(0, math.abs(u) - math.abs(c.x[2] - c.x[1]) / 2)
+			local dv = math.max(0, math.abs(v) - math.abs(c.y[2] - c.y[1]) / 2)
+			if math.sqrt(du ^ 2 + dv ^ 2) < 0.9 then
+				return false
+			end
+		end
+		return true
+	end
+
+	-- model (piece), the ground at the ladder's foot, the point its climber steps onto and that floor's height
+	local LADDERS = {
+		{ "world_bandit_camp_01", nil, 0.3, { -44.7, -23 }, 14.15 },
+		{ "world_goblin_camp_01", nil, 0.3, { -28, -33 }, 14.36 },
+		{ "world_goblin_camp_01", nil, 0.3, { 30, -36 }, 11.05 },
+		{ "world_smuggler_wreck_01", nil, 9, { -46.5, 15 }, 24 },
+		{ "world_smuggler_wreck_01", nil, 24, { -56.7, 4.3 }, 30 },
+		{ "world_trapper_camp_01", nil, 2, { -53, -10.9 }, 14.3 },
+		{ "world_outpost_set_01", "brama", 0, { -15, 6.2 }, 15.6 },
+		{ "world_orc_camp_01", nil, 0.3, { -42.2, -26.0 }, 11.95 },
+		{ "world_orc_camp_01", nil, 0.3, { 42.2, -26.0 }, 11.95 },
+		{ "world_orc_camp_01", nil, 0.3, { -42.2, 26.0 }, 11.95 },
+		{ "world_orc_camp_01", nil, 0.3, { 42.2, 26.0 }, 11.95 },
+		{ "world_fisher_haven_01", nil, 0, { -5.9, 6 }, 3 },
+		{ "world_fisher_haven_01", nil, 0, { 7.5, 15.7 }, 3 },
+		{ "world_fisher_haven_01", nil, 0, { -13.9, 31.5 }, 3 },
+		{ "world_crab_cove_01", nil, 0, { 20.9, 4 }, 3 },
+	} :: { { any } }
+
+	it("take a climber from the ground onto the floor they lead to, with room for the body all the way", function()
+		local count: { [string]: number } = {}
+		for i, l in LADDERS do
+			local geo = WorldModelsData.geo[l[1]] :: any
+			local collide = if l[2] then geo.pieces[l[2]].collide else geo.collide
+			local foot, to, floor = l[3], l[4], l[5]
+			count[l[1]] = (count[l[1]] or 0) + 1
+			-- the ladder nearest to that floor
+			local truss, near = nil :: any, math.huge
+			for _, c in collide do
+				if c.kind == "truss" then
+					local d = math.sqrt(((c.x[1] + c.x[2]) / 2 - to[1]) ^ 2 + ((c.y[1] + c.y[2]) / 2 - to[2]) ^ 2)
+					if d < near then
+						truss, near = c, d
+					end
+				end
+			end
+			local name = `{l[1]} {i}`
+			assert(truss, name)
+			expect(`{name} within a step {near < 4.4}`).toBe(`{name} within a step true`)
+			local sections = (truss.z[2] - truss.z[1]) / 2
+			expect(math.abs(sections - math.floor(sections + 0.5)) < 0.01).toBe(true)
+			local top = truss.z[2]
+			expect(`{name} foot {truss.z[1] <= foot + 0.01}`).toBe(`{name} foot true`)
+			-- its top level with the floor or up to a barrel's rim over it (a jump back is 7)
+			expect(`{name} top {top >= floor - 0.1 and top <= floor + 3}`).toBe(`{name} top true`)
+			local x, y = (truss.x[1] + truss.x[2]) / 2, (truss.y[1] + truss.y[2]) / 2
+			local a = math.rad(truss.yaw or 0)
+			local side = false
+			for k = 0, 3 do
+				local b = a + k * math.pi / 2
+				side = side or clear(collide, x + math.cos(b) * 1.95, y + math.sin(b) * 1.95, foot + 0.3, top + 5)
+			end
+			expect(`{name} a free side {side}`).toBe(`{name} a free side true`)
+			expect(`{name} top free {clear(collide, x, y, top + 0.05, top + 5)}`).toBe(`{name} top free true`)
+			-- the floor under the climber's feet, and room over it
+			local stands = false
+			for _, c in collide do
+				if c.kind == "box" and math.abs(c.z[2] - floor) < 0.05 then
+					stands = stands or not clear({ c }, to[1], to[2], floor - 0.1, floor)
+				end
+			end
+			expect(`{name} floor {stands}`).toBe(`{name} floor true`)
+			expect(`{name} room {clear(collide, to[1], to[2], floor + 0.05, floor + 5)}`).toBe(`{name} room true`)
+		end
+		for model, n in count do
+			local all = 0
+			local geo = WorldModelsData.geo[model] :: any
+			for _, c in geo.collide do
+				all += if c.kind == "truss" then 1 else 0
+			end
+			for _, piece in geo.pieces or {} do
+				for _, c in piece.collide do
+					all += if c.kind == "truss" then 1 else 0
+				end
+			end
+			expect(`{model} {all}`).toBe(`{model} {n}`)
+		end
+	end)
+end)
+
+describe("the Heart Tree's great roots", function()
+	it("stop a player where they lie on the ground, the ways under them and to the door open", function()
+		local geo = WorldModelsData.geo.world_heart_tree_01 :: any
+		local function solid(x: number, y: number): boolean
+			for _, c in geo.collide do
+				if c.z[2] < 2 then
+					continue -- the landing
+				end
+				if c.kind == "cyl" then
+					if math.sqrt((x - c.c[1]) ^ 2 + (y - c.c[2]) ^ 2) < c.r then
+						return true
+					end
+					continue
+				end
+				local a = math.rad(c.yaw or 0)
+				local dx, dy = x - (c.x[1] + c.x[2]) / 2, y - (c.y[1] + c.y[2]) / 2
+				local u, v = dx * math.cos(a) + dy * math.sin(a), dy * math.cos(a) - dx * math.sin(a)
+				if math.abs(u) < (c.x[2] - c.x[1]) / 2 and math.abs(v) < (c.y[2] - c.y[1]) / 2 then
+					return true
+				end
+			end
+			return false
+		end
+		-- direction, a point in the knee, the arch's middle, a point in the foot (studs from the trunk's middle)
+		for _, r in { { 43.5, 38, 52, 64 }, { 89.5, 38, 53, 66 }, { 156.1, 38, 51, 61 }, { -162.8, 38, 50, 59 } } do
+			local a = math.rad(r[1])
+			local name = `root {r[1]}`
+			expect(`{name} knee {solid(math.cos(a) * r[2], math.sin(a) * r[2])}`).toBe(`{name} knee true`)
+			expect(`{name} foot {solid(math.cos(a) * r[4], math.sin(a) * r[4])}`).toBe(`{name} foot true`)
+			-- across under the arch
+			for s = -14, 14 do
+				local x, y = math.cos(a) * r[3] - math.sin(a) * s, math.sin(a) * r[3] + math.cos(a) * s
+				expect(`{name} arch {s} {solid(x, y)}`).toBe(`{name} arch {s} false`)
+			end
+		end
+		for y = -80, -22 do
+			for x = -7, 7 do
+				expect(`door {x} {y} {solid(x, y)}`).toBe(`door {x} {y} false`)
+			end
+		end
 	end)
 end)

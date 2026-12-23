@@ -27,6 +27,9 @@ local SITES: { [string]: Site } = {
 	-- R10: Wrak Przemytników (Data/WorldModels smuggler_wreck): the model's origin, the water's level at the bow's break;
 	-- the beach north-east, the cliff with the sea cave east-south-east where the cape begins
 	smugglerWreck = { x = 366, z = 344, rot = 333 },
+	-- (2026-12-23: the two back corners of that cliff, past the wreck's own avoid circle)
+	wreckCliffSouth = { x = 409, z = 416, rot = 333 },
+	wreckCliffNorth = { x = 446, z = 332, rot = 333 },
 	bridge = { x = -251, z = 118, rot = 74 }, -- the stone bridge of the cove road over the river (Data/Terrain crossings)
 	traktCairn = { x = 334, z = -538, rot = 250 }, -- the trakt's milestone cairn where the road leaves the canyon
 	watchpost = { x = -20, z = 152, rot = 180 }, -- the port's wagon stop by the trakt above the town (its plaza)
@@ -145,7 +148,11 @@ local data: Types.MapAreas = {
 		at("lighthouse", 72), -- R11: the cape, its cliffs, stairs and jetty (Data/WorldModels cape_lighthouse)
 		at("bridge", 24),
 		at("crabCove", 84), -- R10: the cove's cliffs, stacks and arch (Data/WorldModels crab_cove)
-		at("smugglerWreck", 100), -- R10: the wreck, its reef and the cliff with the cave (Data/WorldModels smuggler_wreck)
+		-- R10: the wreck, its reef and the cliff with the cave (Data/WorldModels smuggler_wreck). 2026-12-23: 91 and the
+		-- cliff's two back corners, not one circle of 100, which took the corner of the lighthouse's own table
+		at("smugglerWreck", 91),
+		at("wreckCliffSouth", 18),
+		at("wreckCliffNorth", 38), -- (wide: the area's arrival point stays off the path behind the cliff)
 		at("traktCairn", 10),
 	},
 	caves = {},

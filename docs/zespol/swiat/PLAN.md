@@ -256,8 +256,8 @@ iść wcześniej, równolegle z budową miasta.
 **Wstawione do gry (2026-12-17, noc/punkty-orientacyjne):** wiatrak, Serce Puszczy, wulkan (v02a), Iglica Wyrmów,
 wieża Wilczego Wąwozu, Spalony Bród i Strażnicy Popielnych Schodów jako `world_*_01` (`Data/WorldModels`, tylko z
 `VaelOpenWorld`, po Import 3D do `Assets.Kit.world`). Miejsca i powody: `Data/WorldModels/init.luau`, `docs/DECYZJE.md`.
-Do zrobienia: zestaw `schody_brama` (portal schodów) dopasowany do terenu przełęczy, kolizja korzeni Serca, wejście
-na Iglicę (dziś tło za krawędzią świata).
+Do zrobienia: zestaw `schody_brama` (portal schodów) dopasowany do terenu przełęczy, wejście na Iglicę
+(dziś tło za krawędzią świata). Korzenie Serca mają kolizję od 2026-12-23 (niżej, noc/drabiny).
 **R05 (2026-12-17, noc/modele-r05):** zestaw posterunku przy 4 posterunkach (`outpost_*`, jeden wóz na posterunek),
 Chata Wiedźmy (Moczary), Krąg Szeptów (Wilcze Wzgórza), Lodowa Strażnica; zastępują Buildy generatora, gdy są wgrane.
 **R08 (2026-12-18):** obozy potworów jako domy expowisk (§10–11, rola `camp`): Obóz Bandytów (Kupiecki Trakt) i Obóz
@@ -316,8 +316,8 @@ narzędzie `tools/world_audit.luau <mapa>` (dojście, miejsca bez wyjścia, wisz
 i kotwice) i `tools/world_audit_mesh.py` (podłogi widoczne w GLB a grunt pod stopami). Poprawione: wszystkie `pads`
 i `holes` w całym świecie stały 2 studnie za wysoko (`TerrainLayers.LIFT`; teraz `WorldModels.padFill`/`holeFill`),
 schody strażnicy polnej pod pomostem, piasek w ładowniach Wraku Przemytników, plaża Zatoki Krabów, nabrzeże Portu
-Mgieł, skraj trawy i skały przy latarni, trawa Kręgu Szeptów, łowisko we wraku. Do zrobienia w modelach: drabiny
-strażnic bandytów i goblinów oraz klifu przy wraku to tylko obraz (brak `truss`).
+Mgieł, skraj trawy i skały przy latarni, trawa Kręgu Szeptów, łowisko we wraku. Drabiny strażnic i klifu przy wraku:
+zrobione w noc/drabiny (niżej).
 
 **Audyt chodzenia (2026-12-23, noc/audyt-b: Puszcza, Pustkowia, Szczyty i ich przełęcze; statycznie, bez gry):**
 Skały Harpii i Turnie Wywern: szczelina bez kolizji między końcem rampy a płaskowyżem (gracz wpadał przez widoczną
@@ -327,6 +327,16 @@ Nawiedzonych Ruin: wycięcie zaczyna się pod schodami, nie przed nimi; Posągi 
 Osada Kultystów: teren podniesiony pod wzniesieniem na tyłach; Kuźnia Lawy, Grobowce, Turnie, Oaza, Cmentarzysko:
 niewidzialne bryły wokół torów, kości, rusztowań i gruzu rozbite na ciasne pudła (`split`, `low`, `tier`
 w `cluster_boxes`). Nowe głazy i szkielety: grupować tylko z `split`. Do sprawdzenia w grze: nic z tego nie było jeszcze oglądane w Studio.
+
+**Drabiny, korzenie i brakujący grunt (2026-12-23, noc/drabiny; tylko kolizja i teren, pliki GLB bez zmian):** drabiny,
+po których da się wejść (`ladder_truss` w `tools/kit/world_models.py`): strażnice bandytów, goblinów i orków, obóz
+traperów, bramy posterunków, klif i czatownia przy Wraku Przemytników, drabinki z wody w Przystani Rybaka i Zatoce
+Krabów; pokłady strażnic mają podłogę i barierki, dachy i płótna są bez kolizji (głowa może przez nie przechodzić).
+Czatownia przy wraku nie ma drabiny w modelu: wchodzi się po narożnym słupie. Serce Puszczy: zgrubna kolizja wielkich
+korzeni, łuki i wejście wolne; schody i galeria na pniu nadal bez kolizji. Latarnia: podłoga pod północno-wschodnim
+rogiem i pod półką trawy na zachodzie (koło `avoid` wraku 91 zamiast 100 plus dwa narożniki klifu). Osada Kultystów:
+23 małe `pads` dopasowane do siatki gruntu (brodzenie z ok. 3000 kratek do 29, najgłębiej 1,4). Pilnuje tego
+`tests/worldmodels.spec`. Do sprawdzenia w grze: wchodzenie po drabinach i zejście na pokład.
 
 ## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
 

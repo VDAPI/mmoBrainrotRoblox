@@ -115,6 +115,36 @@ def rotated_box(cx, cy, hx, hy, z, yaw):
     return box((cx - hx, cx + hx), (cy - hy, cy + hy), z, yaw)
 
 
+def frame_pt(f, lx, ly):
+    """The art's point (lx, ly) of the local frame f = (x, y, rz) (its `place`) in the scene's plan."""
+    x, y, rz = f
+    c, s_ = math.cos(rz), math.sin(rz)
+    return (x + lx * c - ly * s_, y + lx * s_ + ly * c)
+
+
+def frame_box(f, x, y, z, kind='box'):
+    """A box of the local frame f = (x, y, rz) (x, y ranges in it) as a turned box of the scene."""
+    cx, cy = frame_pt(f, (x[0] + x[1]) / 2, (y[0] + y[1]) / 2)
+    out = rotated_box(round(cx, 2), round(cy, 2), round((x[1] - x[0]) / 2, 2), round((y[1] - y[0]) / 2, 2),
+                      (round(z[0], 2), round(z[1], 2)), round(math.degrees(f[2]) % 180.0, 1))
+    out['kind'] = kind
+    return out
+
+
+def truss(f, lx, ly, z0, z1):
+    """A ladder's climbable truss (2 x 2 across) at the local point (lx, ly) of frame f, from z0 up to at least z1 (the
+    TrussPart's height in whole 2-stud sections)."""
+    h = max(2.0, 2.0 * math.ceil((z1 - z0) / 2.0 - 1e-6))
+    return frame_box(f, (lx - 1.0, lx + 1.0), (ly - 1.0, ly + 1.0), (z0, z0 + h), 'truss')
+
+
+def ladder_truss(f, lx, ly, z0, top):
+    """A lookout's ladder: its climbable truss with the top exactly at `top` (level with the floor or the rail the
+    player steps over) and its foot at z0 or up to 2 studs under it, in the ground."""
+    h = 2.0 * math.ceil((top - z0) / 2.0 - 1e-6)
+    return frame_box(f, (lx - 1.0, lx + 1.0), (ly - 1.0, ly + 1.0), (top - h, top), 'truss')
+
+
 def walk_segment(a, b, half, top):
     """A box along the segment a -> b (Blender x, y), `half` wide either side, its top at `top`."""
     cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
@@ -143,6 +173,78 @@ def guardians_name(name):
 
 K = 1.06  # the guardians' scale in the art (build.py STATUE_K): plinth 15.2 x 15.2 x 5.9 before it
 
+def slice_points(objs, prefix, plane):
+    """The points where the edges of the meshes named `prefix`... cross the plane `plane` (a function of a point, zero
+    on it), with the edges' points under it left out."""
+    out = []
+    for ob in objs:
+        if not ob.name.startswith(prefix):
+            continue
+        mw = ob.matrix_world
+        ps = [mw @ v.co for v in ob.data.vertices]
+        ds = [plane(p) for p in ps]
+        for e in ob.data.edges:
+            a, b = e.vertices
+            if (ds[a] < 0) != (ds[b] < 0):
+                out.append(ps[a].lerp(ps[b], ds[a] / (ds[a] - ds[b])))
+    return out
+
+
+# the five great roots of the Heart Tree: their plan directions (degrees), measured in the art's meshes
+HEART_ROOTS = ((1, 43.5), (2, 89.5), (3, 156.1), (4, -162.8), (5, -122.1))
+
+
+def heart_collision(objs, spec):
+    """The Heart Tree's foot and its great roots, coarse (a player walked through them): the flared trunk, its buttresses
+    and the small roots as one box per 10 degrees round the foot (as far out as the bark stands 3.5 over the ground;
+    the doorway and its landing at the front stay open), then each great root where it lies on the ground: its knee and
+    its foot, in boxes 5 .. 6 long as wide as the root under 8 studs. Under the arches between them (13 .. 15 clear) the
+    way stays open. All stand 12 high at most and over 7.5 (no jump gets on them) but the feet's tips."""
+    out = []
+    # the foot round the trunk's middle (0, 2)
+    ring = [(math.degrees(math.atan2(p.y - 2.0, p.x)) % 360.0, math.hypot(p.x, p.y - 2.0))
+            for prefix in ('Pien_K', 'Korzenie_male') for p in slice_points(objs, prefix, lambda p: p.z - 3.5)]
+    for deg in range(0, 360, 10):
+        if 250 <= deg < 290:
+            continue  # the doorway
+        halves = [[r for a, r in ring if a0 <= a < a0 + 5.0] for a0 in (deg, deg + 5.0)]
+        r = sum(max(h) if h else 23.0 for h in halves) / 2.0
+        if r < 24.0:
+            continue  # the trunk's own cylinder
+        a = math.radians(deg + 5.0)
+        out.append(frame_box((0.0, 2.0, a), (14.0, r), (-r * math.tan(math.radians(5.0)), r * math.tan(math.radians(5.0))),
+                             (-4.0, 12.0)))
+    for (k, deg) in HEART_ROOTS:
+        a = math.radians(deg)
+        ux, uy = math.cos(a), math.sin(a)
+        rows = {}
+        for d in range(32, 72):
+            pts = slice_points(objs, 'Korzen_%d_K' % k, lambda p: p.x * ux + p.y * uy - d)
+            low = [p.y * ux - p.x * uy for p in pts if p.z < 8.0]
+            if len(low) > 1 and min(p.z for p in pts) < 5.0 and max(p.z for p in pts) > 0.8:
+                rows[d] = (min(low), max(low), max(p.z for p in pts))
+        for run in runs(sorted(rows)):
+            n = max(1, round(len(run) / 5.5))
+            for i in range(n):
+                part = run[len(run) * i // n:len(run) * (i + 1) // n]
+                lo = sum(rows[d][0] for d in part) / len(part)
+                hi = sum(rows[d][1] for d in part) / len(part)
+                top = min(12.0, sum(rows[d][2] for d in part) / len(part))
+                out.append(frame_box((0.0, 0.0, a), (part[0] - 0.5, part[-1] + 0.5), (lo, hi), (-5.0, round(top, 1))))
+    return out
+
+
+def runs(numbers):
+    """The sorted whole numbers in their runs without a gap."""
+    out = []
+    for n in numbers:
+        if out and out[-1][-1] == n - 1:
+            out[-1].append(n)
+        else:
+            out.append([n])
+    return out
+
+
 SPECS = {
     # Szepczące Łąki: the post windmill on its knoll; the sails turn about the hub (WPISY: glTF (0, 30.1, 7.6))
     'world_windmill_01': {
@@ -162,10 +264,11 @@ SPECS = {
         'lamps': {'Latarnie_Ogien': (16, 1.5), 'Okna_Ogien': (12, 1.2)},
         'lights': [light((0, -8, 8), 30, 2.0, '#FFB35C')],  # the warm hollow behind the door, seen from afar
         'collide': [
-            cyl((0, 2), 17, (-4, 72)),  # the trunk (the buttresses' cores)
+            cyl((0, 2), 17, (-4, 72)),  # the trunk (its flare and roots: heart_collision)
             cyl((0, 2), 23, (-4, 9)),
             box((-9.3, 9.3), (-36.5, -19), (-3, 1.3)),  # the landing before the door
         ],
+        'collide_fn': heart_collision,  # the flared foot and the great roots
     },
     # Spalone Pustkowia: the living volcano (variant A), a far backdrop: no collision, no lantern lights
     'world_volcano_01': {
@@ -724,6 +827,8 @@ def build(name, spec):
     collide = list(spec['collide'])
     if spec.get('island_boxes'):
         collide += island_collision(objs, spec['island_boxes'])
+    if spec.get('collide_fn'):
+        collide += spec['collide_fn'](objs, spec)
     if GLB:
         tm.export(objs, name, os.path.join(GLB, name + '.glb'))
     write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide})
@@ -752,7 +857,13 @@ PIECES = {
         box((-28.5, -11.2), (-0.4, 2.2), (0, 13)),
         rotated_box(32.0, -3.0, 5.4, 0.9, (0, 12.5), -42),
         rotated_box(-32.0, -3.0, 5.4, 0.9, (0, 12.5), 42),
-        box((-20.6, -12.6), (-0.4, 7.6), (0, 28)),  # the watch box on its legs
+        # the watch box on its legs (posterunek/build.py: LX -16.6, LY 3.6): the braced legs up to the deck (15.6), the
+        # breastwork on three sides (the gate's side open), the ladder's truss at the yard's side up to its top
+        box((-20.6, -12.6), (-0.4, 7.6), (0, 15.6)),
+        box((-20.6, -12.6), (-0.6, -0.1), (15.6, 18.8)),
+        box((-20.8, -20.3), (-0.4, 7.6), (15.6, 18.5)),
+        box((-20.6, -12.6), (7.35, 7.8), (15.6, 18.4)),
+        ladder_truss((-16.6, 3.6, 0.0), 1.6, 5.25, 0.0, 18.4),
         box((8.3, 9.1), (1.2, 10), (0, 14)),  # the open leaves behind the gate
         box((-9.1, -8.3), (1.2, 10), (0, 14)),
         box((10.9, 16.9), (-4.6, -2.1), (0, 3.2)),  # crates and a barrel against the palisade
@@ -1402,6 +1513,64 @@ def fire(p, rng, bright=1.6, color='#FF9A50'):
     return light(p, rng, bright, color, lamp=False)
 
 
+
+def bandit_lookout():
+    """The dead tree with the watchman's platform (oboz-bandytow/build.py `dead_tree_lookout`, its place (-22, -7)): the
+    trunk, the deck at 14.15 with its rails on three sides, the ladder's truss at the open back (the camp's side). No
+    collision on the striped canvas (3.8 .. 4.9 over the deck) and the log to sit on, where the climber steps in."""
+    px, py, top = -45.9, -25.3, 14.15
+    f = (px, py, 0.0)
+    return [
+        cyl((-46.5, -25.3), 1.5, (-0.5, 13.5)),
+        cyl((-46.0, -25.5), 0.9, (13.5, 24.0)),
+        frame_box(f, (-3.3, 3.3), (-3.46, 3.46), (13.5, top)),
+        frame_box(f, (-3.1, 3.1), (-3.35, -3.05), (top, top + 2.9)),
+        frame_box(f, (-3.15, -2.85), (-3.2, 3.2), (top, top + 2.9)),
+        frame_box(f, (2.85, 3.15), (-3.2, 3.2), (top, top + 2.9)),
+        ladder_truss(f, 1.2, 4.5, 0.0, top),
+    ]
+
+
+def goblin_lookouts():
+    """The goblins' two perches (oboz-goblinow/build.py `lookouts`): the tripod's legs as one post, the platform, the
+    barrel nest on it as a ring of walls (WPISY: the scout stands in the barrel, on the platform's floor), the ladder's
+    truss up to the barrel's rim: a player climbs over it and stands inside. The rag on its stick has no collision."""
+    out = []
+    for (x, y, rz, k) in ((-28.0, -33.0, 0.0, 1.3), (30.0, -36.0, 0.6, 1.0)):
+        f = (x, y, rz)
+        floor, rim = round(11.05 * k, 2), round(13.2 * k, 2)
+        out.append(cyl((x, y), round(1.4 * k, 2), (-0.5, round(10.7 * k, 2))))
+        out.append(frame_box((x, y, rz + 0.2), (-1.8 * k, 1.8 * k), (-1.6 * k, 1.6 * k), (10.7 * k, floor)))
+        out += ring_boxes((x, y), 1.4 * k, 8, (floor, rim), 0.12, lambda a: False)
+        out.append(ladder_truss(f, -0.1 * k, -1.7 * k - 1.0, 0.0, rim))
+    return out
+
+
+ORC_TOWER_T = (215.0, 325.0, 145.0, 35.0)  # degrees on the palisade's ellipse (54 x 48)
+ORC_TOWERS = [(round(54.0 * 0.985 * math.cos(math.radians(t)), 2), round(48.0 * 0.985 * math.sin(math.radians(t)), 2), t)
+              for t in ORC_TOWER_T]
+
+
+def orc_towers():
+    """The four watchtowers on the orcs' palisade (oboz-orkow/build.py `watchtower`: its frame's +y towards the camp):
+    the braced legs as one body up to the deck (11.95), the parapet of pales on the outer and the side edges, the rail
+    on the inner one, the ladder's truss up to that rail."""
+    out = []
+    for (x, y, t) in ORC_TOWERS:
+        a = math.radians(t)
+        f = (x, y, math.atan2(math.sin(a) / 48.0, math.cos(a) / 54.0) + math.pi / 2)
+        top = 11.95
+        out += [
+            frame_box(f, (-3.4, 3.4), (-3.4, 3.4), (0.0, top)),
+            frame_box(f, (-3.4, 3.4), (-3.55, -3.15), (top, top + 1.8)),
+            frame_box(f, (-3.55, -3.15), (-3.4, 3.4), (top, top + 1.6)),
+            frame_box(f, (3.15, 3.55), (-3.4, 3.4), (top, top + 1.6)),
+            frame_box(f, (-3.1, 3.1), (3.05, 3.35), (top, top + 1.05)),
+            ladder_truss(f, 0.0, 4.45, 0.0, top + 1.05),
+        ]
+    return out
+
+
 CAMPS = {
     # Szepczące Łąki, Kupiecki Trakt (lvl 9-14 ground): the bandits' camp (v02). The art's road (x along the camp, y -36,
     # 18 wide) lies on the Merchant Road; the overturned wagon, the robbed second wagon, the felled tree and the log
@@ -1429,7 +1598,6 @@ CAMPS = {
         'collide': [
             box((-8.2, 8.2), (19.3, 36.0), (0, 17)),  # the chief's pavilion (the throne before it stays free)
             box((-25.7, -15.3), (-27, -23.1), (0, 5.4)),  # the overturned wagon's bed, off the road
-            box((-50.0, -42.0), (-27, -21.7), (0, 23.6)),  # the lookout tower on its legs
             rotated_box(-16.0, -6.0, 2.8, 2.5, (0, 7), 17.2),  # the cage (the merchant inside)
             box((45.1, 50.8), (-10.7, -1.3), (0, 6.2)),  # the stall
             box((15.1, 23.9), (-14.2, -11.9), (0, 7)),  # the weapon rack
@@ -1440,7 +1608,7 @@ CAMPS = {
             box((-53, -32), (36.8, 37.2), (0, 3.3)),
             box((-32.2, -31.8), (18, 24), (0, 3.3)),
             box((-32.2, -31.8), (30, 37), (0, 3.3)),
-        ],
+        ] + bandit_lookout(),
     },
     # Szepczące Łąki, Gobliński Obóz (lvl 13-18 ground): the goblins' camp (v02); the gate (11 between its posts) at -Y,
     # the traps before it, the scarp of the Mound with the cave and the burrows closing the back. The plaza (x -22 .. 22,
@@ -1463,7 +1631,6 @@ CAMPS = {
             {'names': ['oboz_woz'], 'gap': 1.0, 'min': 4.0},
             {'names': ['oboz_kociol'], 'gap': 0.6, 'min': 3.0, 'minh': 1.5},
             {'names': ['oboz_skarb'], 'gap': 0.6, 'min': 4.0, 'minh': 1.5},
-            {'names': ['oboz_czatownia'], 'gap': 1.0, 'min': 4.0},  # the two lookouts (their legs, the platforms)
         ],
         'collide': [
             box((5.5, 8.0), (-46.5, -43.6), (0, 13)),  # the gate's posts
@@ -1473,7 +1640,7 @@ CAMPS = {
             box((4.5, 30), (42, 59), (0, 12)),
             box((30, 51), (36, 59), (0, 10)),
             box((-4.5, 4.5), (47, 59), (0, 19)),
-        ],
+        ] + goblin_lookouts(),
     },
     # Mroczny Bór, Trolle Bagno (lvl 32-40 ground): the trolls' stilt village (v02) over the marsh's water (origin =
     # the water level), the boardwalk from the shore at -Y, seven huts on stilts round the mud island (the plaza, top
@@ -1583,9 +1750,7 @@ CAMPS = {
         'collide': [
             box((5.4, 10.4), (-49.1, -44.1), (0, 15)),  # the gate's towers (the passage 10.8 between them)
             box((-10.4, -5.4), (-49.1, -44.1), (0, 15)),
-        ] + [
-            box((x - 3.5, x + 3.5), (y - 3.5, y + 3.5), (0, 11.5)) for x in (-43.6, 43.6) for y in (-27.1, 27.1)
-        ] + [
+        ] + orc_towers() + [
             cyl(c, 5.0, (0, 7)) for c in
             [(-41, 13), (-31.5, 30), (-17.5, 39), (18.5, 39), (31, 30), (43, 9), (-43, -6.5), (-19.5, -32.5)]
         ] + [
@@ -2069,6 +2234,9 @@ R09 = {
             # the jetty (its decks' tops at 3): the stem, the T-head, the side jetty, the boats' landing
             box((-2.6, 2.6), (-8, 28), (1.8, 3)), box((-15, 15), (28, 35), (1.8, 3)),
             box((2.6, 8.6), (13, 18.5), (1.8, 3)), box((-7, -2.6), (4, 8), (1.8, 3)),
+            # its three ladders out of the water
+            ladder_truss((-7.0, 6.0, 0.0), -1.02, 0.0, -2.0, 3.0), ladder_truss((8.6, 15.7, 0.0), 1.02, 0.0, -2.0, 3.0),
+            ladder_truss((-15.0, 31.5, 0.0), -1.02, 0.0, -2.0, 3.0),
             # the boat shed: its side walls, the back wall either side of its door, the walkways inside
             box((23.8, 24.3), (-12, 10), (0.8, 10.5)), box((35.8, 36.3), (-12, 10), (0.8, 10.5)),
             box((23.8, 32.4), (-12.4, -11.8), (0.8, 10.5)),
@@ -2272,6 +2440,17 @@ def wreck_collision(objs, spec):
     out.append(flight((-57.0, 23.8, 1.8), (-44.5, 23.8, 9.0), 2.4))
     out.append(flight((-40.5, 14.2, 9.0), (-40.5, 1.0, 0.9), 2.4))
     out.append(flight((-36.4, 19.0, 9.0), (-25.1, 7.6, 14.1), 2.5))
+    # the ladder from the landing up the cliff (its truss before the collision's sheer face); the lookout on the top
+    # (`lookout`): its legs, the deck at 30 with the boarded rails, their gap at the west side's south end: the corner
+    # post there climbable (the art has no other way up from the rock at 24)
+    out.append(ladder_truss((-45.0, 15.0, 0.0), 1.03, 0.0, 9.0, 25.0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append(cyl((-55.0 + sx * 2.4, 6.0 + sy * 2.4), 0.35, (23.0, 29.7)))
+    out += [box((-58.0, -52.0), (3.0, 9.0), (29.4, 30.0)), box((-58.0, -52.0), (3.0, 3.25), (30.0, 31.5)),
+            box((-58.0, -52.0), (8.75, 9.0), (30.0, 31.5)), box((-52.25, -52.0), (3.0, 9.0), (30.0, 31.5)),
+            box((-58.0, -57.75), (5.0, 9.0), (30.0, 31.5)),
+            ladder_truss((-58.0, 4.0, 0.0), -1.03, 0.0, 24.0, 30.0)]
     # the reef's big rocks (the tide pools, the beach's props and the cargo stay open)
     out += cluster_boxes(objs, {'names': ['wrak_skaly'], 'gap': 0.3, 'min': 5.0, 'minh': 3.0,
                                 'region': lambda x, y: y > 4.0})
@@ -2304,6 +2483,7 @@ def crab_collision(objs, spec):
     out += [cyl((-41.0, 33.0), 4.6, (-4.0, 24.0)), cyl((-55.0, 44.0), 4.0, (-4.0, 14.0)), cyl((20.0, 43.0), 3.0, (-4.0, 9.0)),
             cyl((55.0, 27.0), 3.4, (-4.0, 17.5)), cyl((37.0, 40.0), 3.4, (-4.0, 17.5))]
     out.append(box((19.8, 24.2), (-17.0, 6.0), (2.0, 3.0)))
+    out.append(ladder_truss((19.8, 4.0, 0.0), -1.02, 0.0, -2.0, 3.0))  # the ladder down to the water at its end
     out.append(cyl((-3.0, -30.0), 5.0, (2.0, round(gz(-3, -30) + 3.0, 1))))
     out += cluster_boxes(objs, {'names': ['kraby_oboz'], 'gap': 0.4, 'min': 2.4, 'minh': 1.0, 'top': 9,
                                 'region': lambda x, y: y < 0})
@@ -2349,13 +2529,20 @@ def trapper_collision(objs, spec):
         box((-30.0, -27.6), (-14.0, -12.2), (1.0, 3.6)),  # crates by the porch
         cyl((-30.0, -16.0), 0.9, (1.0, 4.2)), cyl((-31.4, -14.8), 0.9, (1.0, 4.2)),  # barrels
         cyl((-3.0, -8.0), 1.6, (1.0, 2.8)),  # the fire's stones
-        box((-56.0, -50.0), (-12.0, -6.0), (15.5, 16.0)),  # the lookout's deck (no way up: the ladder is a picture)
+        # the lookout (`lookout`, z over the ice: the land at 2): its deck at 14.3 with the rails round it, the ladder's
+        # truss at the land side up to the rail (the pyramid roof, 3.4 over the deck, without collision: a body is 5)
+        box((-56.2, -49.8), (-12.2, -5.8), (13.5, 14.3)),
+        box((-56.2, -49.8), (-12.25, -11.95), (14.3, 15.7)),
+        box((-56.2, -49.8), (-6.05, -5.75), (14.3, 15.7)),
+        box((-56.25, -55.95), (-12.2, -5.8), (14.3, 15.7)),
+        box((-50.05, -49.75), (-12.2, -5.8), (14.3, 15.7)),
+        ladder_truss((-53.0, -9.0, 0.0), 0.0, -4.27, 2.0, 15.7),
     ]
     for (x, y) in ((26.0, -16.0), (1.0, -21.0), (-20.0, -9.0), (18.0, -40.0), (31.0, -6.0)):
         out.append(cyl((x, y), 0.4, (1.0, 9.0)))  # the lamp posts
     for sx in (-1, 1):
         for sy in (-1, 1):
-            out.append(cyl((-53.0 + sx * 2.4, -9.0 + sy * 2.4), 0.45, (1.0, 15.5)))  # the lookout's legs
+            out.append(cyl((-53.0 + sx * 2.4, -9.0 + sy * 2.4), 0.45, (1.0, 13.5)))  # the lookout's legs
     out.append(ramp((-8.6, -3.4), (-1.2, -4.8), (0.35, 2.0), 0.0))  # the steps down onto the ice
     for (x, y, s_) in ((-58, -52, 1.6), (-46, -55, 1.9), (-33, -52, 1.5), (-20, -54, 1.8), (-6, -52, 1.4), (8, -54, 1.7),
                        (22, -58, 1.3), (54, -24, 1.5), (58, -52, 1.6), (-61, -24, 1.7), (-60, -36, 1.3), (-25, -44, 1.1),
@@ -2523,9 +2710,10 @@ def lighthouse_collision(objs, spec):
     the jetty's deck and the boat, the three sea stacks."""
     ns = art_namespace(spec['art_build'])
     TX, TY, TZ = ns['TX'], ns['TY'], ns['TZ']
-    # (the land end's north-west corner past x 28 left to the terrain: it stays out of the wreck's circle)
-    out = outline_rows(ns["inside"], -59.0, -44.0, -56.0, 28.0, 3.0, (-8.0, 0.0))
-    out += outline_rows(ns["inside"], -44.0, 58.0, -56.0, 46.0, 3.0, (-8.0, 0.0))
+    # (the land end's north-east corner too, to x 42: the terrain falls away under its grass, players fell through)
+    out = outline_rows(ns["inside"], -59.0, 58.0, -56.0, 46.0, 3.0, (-8.0, 0.0))
+    # and the turf shelf past the west edge: visible grass outside the outline
+    out.append(box((-38.2, -29.0), (25.5, 31.0), (-8.0, 0.0)))
     # the knoll's terrace and its parapet (gap for the stairs at -Y), the stairs' ramp, the tower, the oil store
     out.append(cyl((TX, TY), 16.0, (-2.0, TZ)))
     out += ring_boxes((TX, TY), 15.1, 28, (TZ - 0.3, TZ + 2.2), 0.5,
@@ -3290,29 +3478,6 @@ R13_MAT = {
     'chleb': 'SmoothPlastic', 'ser': 'SmoothPlastic', 'dywan3': 'Fabric', 'woz2_kolo': 'Wood', 'kon3': 'SmoothPlastic',
     'kura2': 'SmoothPlastic', 'plotno': 'Fabric', 'plomien': 'Neon', 'pysk': 'SmoothPlastic',
 }
-
-
-def frame_pt(f, lx, ly):
-    """The art's point (lx, ly) of the local frame f = (x, y, rz) (its `place`) in the scene's plan."""
-    x, y, rz = f
-    c, s_ = math.cos(rz), math.sin(rz)
-    return (x + lx * c - ly * s_, y + lx * s_ + ly * c)
-
-
-def frame_box(f, x, y, z, kind='box'):
-    """A box of the local frame f = (x, y, rz) (x, y ranges in it) as a turned box of the scene."""
-    cx, cy = frame_pt(f, (x[0] + x[1]) / 2, (y[0] + y[1]) / 2)
-    out = rotated_box(round(cx, 2), round(cy, 2), round((x[1] - x[0]) / 2, 2), round((y[1] - y[0]) / 2, 2),
-                      (round(z[0], 2), round(z[1], 2)), round(math.degrees(f[2]) % 180.0, 1))
-    out['kind'] = kind
-    return out
-
-
-def truss(f, lx, ly, z0, z1):
-    """A ladder's climbable truss (2 x 2 across) at the local point (lx, ly) of frame f, from z0 up to at least z1 (the
-    TrussPart's height in whole 2-stud sections)."""
-    h = max(2.0, 2.0 * math.ceil((z1 - z0) / 2.0 - 1e-6))
-    return frame_box(f, (lx - 1.0, lx + 1.0), (ly - 1.0, ly + 1.0), (z0, z0 + h), 'truss')
 
 
 def ramp_between(a, b, half, za, zb, base):
