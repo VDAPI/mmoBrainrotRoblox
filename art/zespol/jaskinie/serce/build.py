@@ -14,7 +14,7 @@ C = {
     'violet': ('#5A41A8', 'Ice'), 'lilac': ('#A08AE0', 'Ice'),
     'glow': ('#22B8E6', 'Neon', .5), 'hot': ('#8BEAFA', 'Neon', .6), 'dim': ('#1668B4', 'Neon', .36), 'glow2': ('#1B8FD2', 'Neon', .42), 'vdim': ('#33359A', 'Neon', .4), 'vmid': ('#4E3FC4', 'Neon', .45), 'vglow': ('#6A48E8', 'Neon', .5), 'vhot': ('#A98CFF', 'Neon', .6),
     'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#B9A6DC', 'Glass', 0, .62),
-    'bone': ('#D8CCB0', 'Limestone'), 'bone2': ('#85806F', 'Limestone'), 'horn': ('#4A4650', 'Slate'), 'scale': ('#22406B', 'Slate'), 'pearl': ('#6E7FC0', 'Slate'),
+    'bone': ('#D8CCB0', 'Limestone'), 'bone2': ('#85806F', 'Limestone'), 'horn': ('#857F8C', 'Slate'), 'scale': ('#22406B', 'Slate'), 'pearl': ('#6E7FC0', 'Slate'),
     'gold': ('#D9992F', 'Metal'), 'goldl': ('#FFD067', 'Metal'), 'silver': ('#A9B9C9', 'Metal'), 'iron': ('#2B313C', 'Metal'), 'wood': ('#54392A', 'Wood'),
     'ruby': ('#C23A5E', 'Glass'), 'flame': ('#FFB040', 'Neon', .6), 'cloth': ('#2F3E66', 'Fabric'), 'leather': ('#6B4A30', 'Fabric'),
 }
@@ -30,7 +30,7 @@ MERGE = {
     'organ': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'void': 'deep'}, 'pipes': {'void': 'deep', 'dim': 'deep', 'edge': 'light', 'snow': 'light'}, 'heart': {'navy': 'deep', 'light': 'mid', 'violet': 'deep', 'lilac': 'mid'},
     'hoard': {'navy': 'deep', 'violet': 'deep', 'light': 'mid', 'edge': 'mid', 'iron': 'wood', 'leather': 'wood', 'ruby': 'flame'}, 'treasure': {'navy': 'deep', 'light': 'mid', 'edge': 'mid', 'iron': 'wood'},
     'warden': {'dim': 'deep', 'snow': 'edge', 'wood': 'iron'}, 'sleeper': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'mid': 'light', 'snow': 'edge'}, 'slashes': {'navy': 'deep', 'snow': 'light'},
-    'claws': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'snow': 'edge'}, 'lantern': {'cloth': 'leather', 'wood': 'leather'}, 'shedskin': {'edge': 'vhot', 'lilac': 'vmid'}, 'floes': {'mid': 'deep'}, 'crack': {'mid': 'glow'}, 'spill': {'silver': 'goldl'}, 'ledge': {**_X, 'light': 'edge'},
+    'claws': {'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'snow': 'edge'}, 'lantern': {'cloth': 'leather', 'wood': 'leather'}, 'shedskin': {'edge': 'vhot', 'lilac': 'vmid'}, 'floes': {'mid': 'deep'}, 'crack': {'mid': 'glow'}, 'spill': {'silver': 'goldl'}, 'ledge': {**_X, 'light': 'edge', 'deep': 'mid', 'navy': 'mid'},
 }
 NOW = ['']
 SH = [None]
@@ -211,20 +211,17 @@ def sh_dragon(M):
 
 
 def sh_curled(M):
-    """a dragon curled on the ground, head on its tail (30 wide, 15 high)"""
-    S = 'shadow'
-    P = curve([(11, 0, 3), (12, 0, 7), (7, 0, 11.4), (0, 0, 12.4), (-7, 0, 9.6), (-11, 0, 5), (-8, 0, 1.6), (0, 0, 1), (9, 0, 1), (15, 0, 1.4)], 3)
-    tube(S, P, [1.4 + 3.1 * math.sin(pi * min(1, (i / (len(P) - 1)) * 1.12 + .02)) ** 1.0 for i in range(len(P))], 6, True, M)
-    hull(S, [(x, y, z) for x, z in ((-7, 3.8), (-3, 8.6), (5, 8.8), (9, 4), (6, 1.4), (-4, 1.4)) for y in (-1, 1)], M)
-    plate(S, [(-6, 10), (-1, 17.6), (1, 16.4), (4, 11.8), (6.4, 14), (8, 10), (11, 10.6), (9, 6.4), (0, 6)], -1, 1, M)
-    hull(S, [(x, y, z) for x, z in ((8.6, 5.8), (12, 7), (16.4, 4.8), (18, 2.6), (17, 1.6), (10, 1.6)) for y in (-1, 1)], M)
-    for z in (6.2, 5.2):
-        horn(S, [(10.4, 0, z), (7.4, 0, z + 2.6), (4.6, 0, z + 3)], .7, 5, 3, M, .1)
+    """a dragon asleep on the ground: the hump of its back, folded wings, the neck bent down to the head (40 wide, 17 high)"""
+    S = 'shadow'; H = lambda pts: hull(S, [(x, y, z) for x, z in pts for y in (-1, 1)], M)
+    H(((-11, .6), (-11.6, 4.6), (-8, 9.4), (-1, 10.6), (5, 7.6), (6.6, .6))); plate(S, [(-9, 8), (-13.6, 14.4), (-7.4, 12), (-6, 17), (-2.2, 12.2), (1.6, 14.6), (4.6, 8), (0, 6)], -1, 1, M)
+    horn(S, [(3.4, 0, 5.6), (7.6, 0, 9.6), (12, 0, 9), (13.4, 0, 4.6)], 2.7, 6, 4, M, .62); H(((11.6, 4.8), (14.6, 5), (20, 2.7), (21, 1.4), (20, .6), (12, .6)))
+    horn(S, [(13, 0, 4.8), (15.2, 0, 7), (14.6, 0, 9.6)], .7, 5, 3, M, .1); horn(S, [(14.2, 0, 4.6), (17, 0, 6), (17.4, 0, 8)], .6, 5, 3, M, .1)
+    horn(S, [(-9, 0, 2.6), (-15, 0, 1.2), (-19, 0, 2.4), (-18.4, 0, 5.6)], 2.0, 6, 4, M, .08); H(((4, .4), (10, .4), (9, 2.2), (5, 2.6)))
 
 
 def sh_wyrm(M):
     """a wyrm wound in a spiral up the ice"""
-    P = [(math.cos(t) * (6.6 - t * .24), 0, 1 + t * 1.72 + math.sin(t) * 1.3) for t in [i * .42 for i in range(36)]]
+    P = [(math.cos(t) * (6.6 - t * .24), 0, 1 + t * 1.75) for t in [i * .42 for i in range(36)]]
     tube('shadow', P, [.5 + 1.9 * min(1, i / 14) for i in range(36)], 5, True, M)
     x, _, z = P[-1]; hull('shadow', [(x + a, y, z + b) for a, b in ((-2.2, -1), (2, -1.4), (3.4, 3.4), (1, 6), (-1, 6), (-3, 3.4)) for y in (-1, 1)], M)
     for k in (-1, 1):
@@ -491,13 +488,13 @@ def skull():
         T(B, [(14.4, 4, 25), (15.8, -7, 25.8), (12.6, -17, 27.4), (8.6, -24, 28.6)], (2.8, 1.8))  # the cheek
         T(B, [(14.2, -4, 40), (15.8, -5.4, 33), (15.2, -6, 26.6)], (1.9, 1.7))                  # behind the eye
         T(B, [(13, 5, 40), (14.6, 5, 32), (14.4, 4, 24)], (3, 2.8))
-        ball('hot', (k * 11.4, -11.6, 32.6), (1.5, 1.2, 1.5), 8, 5); ball('glow', (k * 11, -11, 32.6), (2.7, 1.5, 2.7), 8, 5)
-        hull('void', [(k * x, y, z) for x, y, z in ((2.1, -43.8, 32.4), (4.6, -42.4, 31.9), (5, -45, 30), (2.6, -47.2, 29.4), (3.2, -44.4, 28.6))])  # nostril
-        hull('void', [(k * x, y, z) for x, y, z in ((8.2, -28, 32), (8.7, -31, 30.2), (8.5, -26, 29.4), (7.9, -34, 31.4), (7, -29, 30.6))])
+        ball('glow', (k * 10.0, -15.4, 32.8), (1.6, 1.6, 1.6), 9, 5)
+        hull('void', [(k * x, y, z) for x, y, z in ((2.0, -46.2, 31.6), (4.6, -44.8, 32.2), (5.4, -45.2, 31.2), (3.4, -47.6, 29.6), (2.2, -47.8, 30.2), (3.4, -43, 29))]); T('bone', [(1.4, -47.2, 31.4), (3, -45.6, 32.6), (5.4, -44.4, 32.6), (6.6, -44.4, 30.6)], (.8, .5), 5)  # nostril
+        hull('void', [(k * x, y, z) for x, y, z in ((7.6, -24, 34), (8.9, -30, 31.2), (9.2, -25, 29.8), (8.4, -36, 31.6), (8.6, -35, 29.6), (6.6, -29, 31))])
         # horns: two great ones swept up into the ice, one aside
         T('horn', [(8, 2, 43), (15, 6, 49), (25, 9, 52), (36, 8, 60)], (3.4, 1.0), 7); T('horn', [(14, 3, 35), (23, 4, 37), (30, 0, 35), (34, -8, 38)], (2.7, .15), 7, 4); T('horn', [(14.6, 2, 27), (20, 3, 25.6), (24, -1, 22.4)], (1.8, .12), 6)
         for i in range(9):  # teeth: long in front, short behind
-            y = -45.6 + i * 3.35; w = (3.3, 6.2, 7.5, 7.9, 7.9, 7.8, 8.2, 8.8, 9.4)[i]; L = (2.6, 4.6, 3.2, 4.8, 3.6, 5, 3.6, 3.6, 2.6)[i]; z = (23.6, 24.6, 25.2, 25.6, 26, 26.2, 26.4, 26.6, 26.8)[i]
+            y = -45.6 + i * 3.35; w = (4.3, 7.0, 7.9, 7.9, 7.9, 7.8, 8.2, 8.8, 9.4)[i]; L = (3.4, 5.2, 3.4, 4.8, 3.6, 5, 3.6, 3.6, 2.6)[i]; z = (23.6, 24.6, 25.2, 25.6, 26, 26.2, 26.4, 26.6, 26.8)[i]
             horn('edge' if 0 else 'bone2', [(k * w, y, z + 1.2), (k * (w + .5), y - .3, z - L * .4), (k * (w - .1), y + .7, z - L)], .95 if L > 5 else .7, 5, 2)
         hold, SH[0] = SH[0], None
         # the lower jaw lies open to both sides of the way
@@ -545,7 +542,7 @@ def egg(c, h, seed, M=None, hatch=False, tilt=0):
             F.append((i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j)); T.append('vhot' if i in (2, 3) else 'vglow')
     add(T, V, F, True, q); rows, m = 7, 10
     for row in range(rows):
-        t0 = .02 + row * .128; g = .80 if row in (2, 3, 4) else .92
+        t0 = .02 + row * .128; g = .88 if row in (2, 3, 4) else .96
         for j in range(m):
             an = 2 * pi * (j + .5 * (row % 2)) / m + R.uniform(-.03, .03); w = pi / m * g; dt = .185 * R.uniform(.93, 1.05); e = lambda t, d, k: (math.cos(an + d) * P(t)[0] * k, math.sin(an + d) * P(t)[0] * k, P(t)[1])
             A = [e(t0, 0, 1.03), e(t0 + dt * .45, -w, 1.03), e(t0 + dt, 0, 1.16 if row < 6 else 1.3), e(t0 + dt * .45, w, 1.03), e(t0 + dt * .55, 0, 1.13)]
@@ -765,7 +762,7 @@ def treasure():
 def sleeper():
     """a window of clear ice in the wall, 46 wide, 30 high: a dragon asleep far inside"""
     out = lambda k, seed: [(math.cos(a) * 20 * k * q, 13.4 + math.sin(a) * 13.4 * k * q) for a, q in [(2 * pi * i / 13, random.Random(seed * 50 + i).uniform(.86, 1.08)) for i in range(13)]]
-    plate('deep', out(1.06, 1), 2.6, 3.2); plate('dim', out(.92, 2), 2.2, 2.7); plate('glow', out(.64, 3), 1.8, 2.3); sh_curled(flat(1.2) @ at(-1, 0, 5.6, s=.98))
+    plate('deep', out(1.06, 1), 2.6, 3.2); plate('dim', out(.92, 2), 2.2, 2.7); plate('glow', out(.64, 3), 1.8, 2.3); sh_curled(flat(1.2) @ at(-.6, 0, 4.4, s=.86))
     o = out(1.02, 1); n = len(o)
     for i in range(n):  # broken blocks round it
         (x, z), (x1, z1) = o[i], o[(i + 1) % n]; a = math.atan2(z - 13.4, x); R = random.Random(i + 9)
