@@ -186,6 +186,35 @@ local function same(_t: Time): number
 	return 1
 end
 
+-- Thin grey vapour, `s` = its size.
+local function vapour(s: number): any
+	return {
+		size = function(r: number)
+			return Vector3.new(r * 2, 0.4, r * 2)
+		end,
+		props = {
+			Color = ColorSequence.new(Color3.fromHex("#9A9894")),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.25, 0.85),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Size = NumberSequence.new(3 * s, 9 * s),
+			Lifetime = NumberRange.new(3, 5),
+			Speed = NumberRange.new(3 * s, 5 * s),
+			SpreadAngle = Vector2.new(10, 10),
+			Rotation = NumberRange.new(0, 360),
+			RotSpeed = NumberRange.new(-10, 10),
+			LightInfluence = 1,
+			EmissionDirection = Enum.NormalId.Top,
+			Rate = 4,
+		},
+		on = always,
+		rate = same,
+		fx = "haze",
+	}
+end
+
 local EMITTERS: { [string]: EmitterKind } = {
 	-- S46: sparks rising from cracks, lava, forges and fumaroles
 	embers = {
@@ -241,6 +270,9 @@ local EMITTERS: { [string]: EmitterKind } = {
 		rate = same,
 		fx = "haze",
 	},
+	-- jaskinie R03: grey vapour from the mouths of the volcanic chimneys, and from the small ones a third of it
+	fumarole = vapour(1),
+	fumaroleSmall = vapour(1 / 3),
 	steam = {
 		size = function(r)
 			return Vector3.new(r * 2, 1, r * 2)

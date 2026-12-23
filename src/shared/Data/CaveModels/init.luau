@@ -44,7 +44,10 @@ export type Place = {
 export type Map = {
 	packs: { string },
 	replaces: { string }, -- names of the dressing's Builds; a trailing * = every name with that beginning
-	still: { string }?, -- kinds of the dressing's particles (life points) left out beside the models
+	-- the dressing's particles (life points) left out beside the models: by kind, or by the Build they belong to (as in
+	-- `replaces`)
+	still: { string }?,
+	life: { { kind: string, x: number, y: number, z: number, r: number? } }?, -- the models' own particles (map studs)
 	light: {
 		ambient: string,
 		outdoorAmbient: string,

@@ -30,8 +30,15 @@ OUT = os.path.join(ART, 'do_importu')
 DATA = os.path.join(ROOT, 'src/shared/Data/CaveModels')
 
 # theme -> the art's folder (its cave_*.glb files)
-PACKS = {'rocks': 'skaly', 'smugglers': 'kryjowka', 'warren': 'kopiec', 'moss': 'mchy',
-         'den': 'nora', 'barrow': 'kurhan', 'crypt': 'krypta'}
+PACKS = {
+    'rocks': 'skaly',
+    'smugglers': 'kryjowka',
+    'warren': 'kopiec',
+    'moss': 'mchy',
+    'den': 'nora',
+    'barrow': 'kurhan',
+    'crypt': 'krypta',
+}
 
 # map -> the art's folder with place.json and light.json, the pack of its own models, and the dressing's Builds
 # (Logic/CaveDress) the models stand for; a name ending in * is a prefix (the art's WPISY.md, "Co zastepuje")
@@ -80,12 +87,19 @@ LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 # Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
 BOXES = {
     'cave_den_beast_01': [(-21, -1, -1, -12.6, 5, 8), (-22.3, -5.5, -1, -14.8, -1, 8), (-23, -8.5, -1, -18, -5.5, 6)],
+    # the Abandoned Mine
+    # the Wyvern Lair
+    # Deepforge
 }
 
 # Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names, or `<theme or model>:<part>`,
 # which wins (0 / '' = none)
 CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06,
-         'den:beam': 0.87, 'den:water': 0.25, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98}
+         'den:beam': 0.87, 'den:water': 0.25, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
+         # the Abandoned Mine
+         # the Wyvern Lair
+         # Deepforge
+         }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
@@ -93,6 +107,20 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
       'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire'}
+# Particles beside the models: the dressing's life points that go with the old pieces (map -> kinds
+# or names of Builds), and the
+# points a model brings instead (model -> (kind of WorldLifeController, x, y, z, radius) in model points; a copy scaled
+# under 0.55 keeps only the first, a thin one: kind + 'Small')
+STILL = {
+    # the Abandoned Mine
+    # the Wyvern Lair
+    # Deepforge
+}
+LIFE = {
+    # the Abandoned Mine
+    # the Wyvern Lair
+    # Deepforge
+}
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own
 FIRES = {
     'cave_warren_cauldron_01': [(0, -1, 2)],
@@ -328,11 +356,36 @@ def write_pack(theme, objects):
 
 # --- the maps --------------------------------------------------------------------------------------------------------
 
+def map_point(e, s, p):
+    """The map point of a model's point (Logic/CaveModels.point)."""
+    x, y, z = p[0] * s[0], p[1] * s[1], p[2] * s[2]
+    c, n = math.cos(math.radians(e.get('rot', 0))), math.sin(math.radians(e.get('rot', 0)))
+    return e['p'][0] + x * c - y * n, e['p'][1] + z, e['p'][2] - x * n - y * c
+
+
+def hang(lone, place):
+    """The lights of an entry without a model go to the nearest placement, in its own frame."""
+    for l in lone['lights']:
+        at = [a + b for a, b in zip(lone['p'], (l['p'][0], l['p'][2], -l['p'][1]))]
+        e = min(place, key=lambda q: math.dist(q['p'], at))
+        s = e.get('s', 1)
+        s = s if isinstance(s, list) else [s, s, s]
+        c, n = math.cos(math.radians(e.get('rot', 0))), math.sin(math.radians(e.get('rot', 0)))
+        dx, dy, dz = (a - b for a, b in zip(at, e['p']))
+        p = [(dx * c - dz * n) / s[0], (-dx * n - dz * c) / s[1], dy / s[2]]
+        assert math.dist(map_point(e, s, p), at) < 0.01
+        e['lights'].append(dict(l, p=p))
+
+
 def write_map(map_id, known):
     folder, theme, replaces = MAPS[map_id]
     place = json.load(open(os.path.join(ART, folder, 'place.json')))
     light = json.load(open(os.path.join(ART, folder, 'light.json')))
-    paints, posts, rows = {}, [], []
+    lone = [e for e in place if 'glb' not in e]  # a light of its own: hung on the nearest model
+    place = [dict(e, lights=list(e.get('lights', []))) for e in place if 'glb' in e]
+    for e in lone:
+        hang(e, [q for q in place if q.get('lod') != 'fine'])
+    paints, posts, life, rows = {}, [], [], []
     for e in place:
         posts += e.get('posts', [])
         name = os.path.basename(e['glb'])[:-4]
@@ -346,6 +399,11 @@ def write_map(map_id, known):
             row.append(f'paint = {paints.setdefault(key, len(paints) + 1)}')
         if e.get('lod') == 'fine' and not holds(name):  # never an invisible wall at low detail
             row.append('fine = true')
+        fine = 'fine = true' in row
+        points = [] if fine else LIFE.get(name, [])
+        for kind, x, y, z, r in points[:1] if s[0] < 0.55 else points:
+            p, q = map_point(e, s, (x, y, z)), kind + 'Small' if s[0] < 0.55 else kind
+            life.append(f'\t\t{{ kind = {quote(q)}, x = {num(p[0])}, y = {num(p[1])}, z = {num(p[2])}, r = {num(r * s[0])} }},')
         if e.get('lights'):
             row.append('lights = { ' + ', '.join(
                 f'{{ p = {vec(l["p"])}, color = {quote(l["c"])}, range = {num(l["range"])}, brightness = {num(l["b"])} }}'
@@ -355,6 +413,10 @@ def write_map(map_id, known):
     out = ['--!strict', f'-- Generated by tools/kit/cave_models.py from art/zespol/jaskinie/{folder}. Do not edit.', 'return {']
     out.append('\tpacks = { ' + ', '.join(map(quote, packs)) + ' },')
     out.append('\treplaces = { ' + ', '.join(map(quote, replaces)) + ' },')
+    if map_id in STILL:
+        out.append('\tstill = { ' + ', '.join(map(quote, STILL[map_id])) + ' },')
+    if life:
+        out += ['\tlife = {'] + life + ['\t},']
     a = light['atmosphere']
     out.append('\tlight = {')
     for k in ('ambient', 'outdoorAmbient', 'fogColor', 'tint'):

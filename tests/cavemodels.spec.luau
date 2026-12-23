@@ -124,7 +124,7 @@ describe("Cave models: the data", function()
 
 	it("replaces Builds that exist, by every name of the list", function()
 		local source = ""
-		for _, theme in { "Smugglers", "Warren", "Moss", "Den", "Barrow", "Crypt" } do
+		for _, theme in { "Smugglers", "Warren", "Moss", "Den", "Barrow", "Crypt", "Mine", "Lair", "Forge" } do
 			source ..= fs.readFile(`src/shared/Logic/CaveDress/{theme}.luau`)
 		end
 		for id, map in Data.maps do
