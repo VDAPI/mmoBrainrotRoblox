@@ -315,6 +315,8 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:quay", -- miasto R11: a pier's deck, a stairs' ramp, a barge's hull, a crane's post (the generator's boxes)
 	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
 	"prop:grave", -- miasto R20: the graveyard's wall, gate piers, buildings, headstones, fences (the generator's boxes)
+	"prop:fameHall", -- miasto R21: the pavilion's floor, posts, wall and plinths (the generator's boxes)
+	"prop:plazaPlanter", -- miasto R21: a planter's bench, bowl and trunk (the generator's)
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
 	"outside:drawbridge", -- miasto R21: a gate's drawbridge (the generator's deck, ramps, low walls and posts)
 	"landmark:meadowsGate",
@@ -730,6 +732,9 @@ Kit.slots = {
 	-- 2026-12-22 (miasto R13, art/zespol/miasto/meble-ulic v3, owner 100/100): the street furniture (Data/Town
 	-- `furniture`, Logic/TownGen/Furniture), 1:1 like the greens: its height, the pivot (the middle of its base on the
 	-- ground) off its box's middle and the part of its box under the ground
+	["prop:fameHall"] = filler("city_fame_03", 22.75, { 0, -4.79 }, 0), -- miasto R21, rynek-dodatki v3 (as the next two)
+	["prop:plazaPlanterA"] = filler("city_planter_a_03", 8.453, { 0, 0 }, 0),
+	["prop:plazaPlanterB"] = filler("city_planter_b_03", 8.3, { 0, 0 }, 0),
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
 	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
 	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),

@@ -551,6 +551,88 @@ local function fameHall(ground: Ground, spec: FameSpec): Build
 	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
 end
 
+-- 2026-12-23 (miasto R21, art/zespol/miasto/rynek-dodatki v3): the Hall of Fame by the town hall as one kit slot
+-- "prop:fameHall" (the roofed pavilion with its four plinths, 1:1, its front to local -Z, its pivot the board's spot).
+-- The writing surfaces stay their own parts at the same places as in `fameHall`, off the slot; the slot's shell pieces
+-- are the stand-in until the import and the collision after (Kit.KEEP_PIECES): the floor, the posts on their feet, the
+-- side boards, the wall round the board and over it, the plinths (their tops at FameStatue.TOP).
+local PAVILION = {
+	stone = { c = "#7E7A72", m = "Slate" },
+	foot = { c = "#55524C", m = "Slate" },
+	timber = { c = "#3B2A1F", m = "Wood" },
+	boards = { c = "#6A5139", m = "WoodPlanks" },
+	slate = { c = "#343B47", m = "Slate" },
+}
+local function pavilion(ground: Ground, spec: FameSpec): Build
+	local b = spec.board
+	local bp = Blueprint.new(1240)
+	local y0 = ground(b.x, b.z)
+	local p = PAVILION
+	local function solid(w: number, d: number, lo: number, hi: number, x: number, z: number, sw: Palette.Swatch)
+		bp:box(w, hi - lo, d, x, (lo + hi) / 2, z, o(sw, "shell", { q = true, jitter = 0 }))
+	end
+	bp:beginProp("prop:fameHall", 0, 0, 0, 1, "shell")
+	solid(18.6, 6.35, 0, 0.4, 0, -1.43, p.stone)
+	for _, x in { -7.45, 7.45 } do
+		for _, z in { 0.35, -3.6 } do
+			solid(1.8, 1.8, 0, 3, x, z, p.stone)
+			solid(1, 1, 3, 10.3, x, z, p.timber)
+		end
+		solid(0.5, 2.5, 0.4, 2.8, x, -1.6, p.boards)
+		-- the lanterns on the front posts: the model's glass takes their tag (on at night, TownFxController)
+		bp:box(0.7, 0.9, 0.7, x, 6.3, -4.6, { c = "#FFB35C", m = "Neon", lod = "detail", tag = "lamp" })
+	end
+	-- the wall round the board (the board itself collides in the middle)
+	solid(12.8, 0.7, 0.9, 2, 0, 0, p.boards)
+	solid(12.8, 0.7, 8, 8.5, 0, 0, p.boards)
+	for _, x in { -6.2, 6.2 } do
+		solid(0.4, 0.7, 2, 8, x, 0, p.boards)
+	end
+	solid(14, 0.8, 8.3, 10.75, 0, 0.3, p.boards)
+	bp:push(0, 0, -1.6, 0, 0, 0)
+	smallRoof(bp, 18, 4, 14, 42, p.slate, "detail")
+	bp:pop()
+	local a = math.rad(b.facing)
+	local cosA, sinA = math.cos(a), math.sin(a)
+	local spots: { { number } } = {}
+	for i, spot in spec.plinths do
+		local dx, dz = spot.x - b.x, spot.z - b.z
+		spots[i] = { dx * cosA - dz * sinA, dx * sinA + dz * cosA }
+		solid(4.4, 4.4, 0, 0.5, spots[i][1], spots[i][2], p.foot)
+		-- (the body behind the plaque's face, a base and a cornice as wide as the model's plinth)
+		solid(3.7, 3.7, 0.5, 1, spots[i][1], spots[i][2], p.stone)
+		solid(2.8, 2.8, 1, 3.2, spots[i][1], spots[i][2], p.stone)
+		solid(3.7, 3.7, 3.2, 3.7, spots[i][1], spots[i][2], p.stone)
+	end
+	bp:endKit()
+	-- the writing surfaces (before the stand-in's faces, in the model's gilt frames)
+	bp:box(
+		12,
+		6,
+		0.4,
+		0,
+		5,
+		0,
+		o({ c = "#3A2A1E", m = "SmoothPlastic" }, "shell", { tag = spec.boardTag, q = true, jitter = 0 })
+	)
+	for _, at in spots do
+		bp:box(
+			2.6,
+			1.3,
+			0.12,
+			at[1],
+			1.8,
+			at[2] - 1.46,
+			o(BRONZE, "shell", { tag = spec.plinthTag, col = false, q = false, jitter = 0 })
+		)
+		bp:light(at[1], 1.2, at[2] - 3.2, "#FFD7A0", 11, 0.8, "lamp")
+	end
+	for _, x in { -7.45, 7.45 } do
+		bp:light(x, 6.3, -4.6, "#FFB860", 14, 0.7, "lamp")
+	end
+	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
+end
+
 -- S124: the class emblem of a Hall of Fame plinth (Data/Leaderboards.TOWN.plinths).
 local function classEmblem(i: number): string
 	local plinth = Leaderboards.TOWN.plinths[i]
@@ -637,9 +719,14 @@ local function plazaPiece(p: any, i: number, ground: Ground): Build
 	local bp = Blueprint.new(9300 + i)
 	local kind = p.kind
 	if kind == "planter" then
-		bp:box(4, 1.6, 4, 0, 0.6, 0, o(PLANTER, "shell", { q = true }))
-		bp:box(3.4, 0.3, 3.4, 0, 1.45, 0, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
-		Parts.tree(bp, 0, 1.4, 0, "oak", 0.55, "shell")
+		-- miasto R21 (rynek-dodatki v3): the two flower planters in turn, a bench round each; the generator's bench,
+		-- bowl and trunk are the stand-in and the collision (Kit.KEEP_PIECES "prop:plazaPlanter")
+		bp:beginProp(if i % 2 == 1 then "prop:plazaPlanterA" else "prop:plazaPlanterB", 0, 0, 0, 1, "shell")
+		bp:add("cyl", 1.35, 5.9, 5.9, 0, 0.675, 0, 0, 0, 90, o(PLANTER, "shell", { q = true }))
+		bp:add("cyl", 0.75, 4, 4, 0, 1.725, 0, 0, 0, 90, o(PLANTER, "shell", { q = true }))
+		bp:add("cyl", 0.1, 3.4, 3.4, 0, 2.1, 0, 0, 0, 90, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
+		Parts.tree(bp, 0, 2.1, 0, "oak", 0.55, "shell")
+		bp:endKit()
 	elseif kind == "bench" then
 		Furniture.draw(bp, "bench", 0) -- 2026-12-23: the street furniture's stone bench, facing local -Z
 	else
@@ -794,7 +881,7 @@ function Props.all(city: any, ground: Ground): { Build }
 	table.insert(out, questBoard(city, ground))
 	table.insert(
 		out,
-		fameHall(ground, {
+		pavilion(ground, {
 			board = Town.fame.board,
 			plinths = Town.fame.plinths,
 			boardTag = "fameBoard",
