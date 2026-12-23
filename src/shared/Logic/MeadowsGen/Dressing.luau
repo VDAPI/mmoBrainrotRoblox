@@ -454,7 +454,7 @@ local TRAILS: { { { number } } } = {
 	{ { -282, -244 }, { -300, -212 }, { -322, -182 }, { -364, -126 }, { -388, -90 }, { -398, -48 } },
 	{ { -396, -34 }, { -386, -4 }, { -362, 40 }, { -332, 80 }, { -306, 104 } },
 	-- from the Wolves' Lair (Data/WorldModels wolf_den: its gate) up to the trail over the saddle
-	{ { -365, 122 }, { -366, 100 }, { -363, 70 }, { -362, 44 } },
+	{ { -365, 90 }, { -363, 70 }, { -362, 44 } },
 }
 
 local function wolfTrails(out: { Build })

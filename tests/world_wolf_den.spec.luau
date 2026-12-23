@@ -13,23 +13,35 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 describe("the Wolves' Lair (world_wolf_den_01, prepared)", function()
 	local entry = ModelFloor.entry("wolf_den")
 	local geo, at = entry.geo, entry.placement.at
+	local SCALE = assert(entry.place.scale, "enlarged 2026-12-23")
 
 	it("lets a player up the natural ramp and out on the Howling Rock", function()
 		local top, why = ModelFloor.walk(
 			geo,
-			{ { 0, -60 }, { 0, -20 }, { 30, -10 }, { 50, -7 }, { 48.5, 9 }, { 38.5, 20 }, { 23, 23 } },
+			ModelFloor.art(entry, {
+				{ 0, -60 },
+				{ 0, -20 },
+				{ 30, -10 },
+				{ 50, -7 },
+				{ 48.5, 9 },
+				{ 38.5, 20 },
+				{ 23, 23 },
+			}),
 			0
 		)
 		expect(why).toBe("walked")
-		top, why =
-			ModelFloor.walk(geo, { { 23, 23 }, { 8, 21.5 }, { 4, 22 }, { -5.5, 1 } }, (assert(top, "the ramp's top")))
+		top, why = ModelFloor.walk(
+			geo,
+			ModelFloor.art(entry, { { 23, 23 }, { 8, 21.5 }, { 4, 22 }, { -5.5, 1 } }),
+			(assert(top, "the ramp's top"))
+		)
 		expect(why).toBe("walked")
-		expect((assert(top, "the rock's tip")) > 29).toBe(true)
+		expect((assert(top, "the rock's tip")) > 29 * SCALE).toBe(true)
 	end)
 
 	it("keeps its three dens open", function()
 		for _, den in { { -14, 9 }, { 20, 8 }, { -41, 9.5 } } do
-			local feet, why = ModelFloor.walk(geo, { { den[1], den[2] - 8 }, den }, 1)
+			local feet, why = ModelFloor.walk(geo, ModelFloor.art(entry, { { den[1], den[2] - 8 }, den }), 2 * SCALE)
 			expect(why).toBe("walked")
 			expect(feet ~= nil).toBe(true)
 		end
@@ -51,7 +63,7 @@ describe("the Wolves' Lair (world_wolf_den_01, prepared)", function()
 				trails += 1
 				for _, piece in b.bp.pieces do
 					local x, z = b.at.x + piece.p[1] - at.x, b.at.z + piece.p[3] - at.z
-					expect(x * x + z * z > 62 * 62).toBe(true)
+					expect(x * x + z * z > (62 * SCALE) ^ 2).toBe(true)
 				end
 			end
 		end
@@ -59,13 +71,15 @@ describe("the Wolves' Lair (world_wolf_den_01, prepared)", function()
 		expect(trails).toBe(3)
 	end)
 
-	it("is home to the hunting ground's first group, the wolves on the bowl", function()
+	it("is home to the hunting ground's first group, the wolves in the bowl's gate", function()
 		local n = 0
+		-- (2026-12-23: the model enlarged, the pack in the gate, the Elite in the bowl)
+		local px, pz = at.x, at.z - 38 * SCALE
 		for _, s in Spawns.byMap.meadows do
 			if s.areaId == "meadows_wolfhills" and s.role == "camp" then
 				n += 1
 				expect(s.kind).toBe("wolf")
-				expect(math.abs(s.position.x - at.x) < 1 and math.abs(s.position.z - (at.z - 20)) < 1).toBe(true)
+				expect(math.abs(s.position.x - px) < 1 and math.abs(s.position.z - pz) < 1).toBe(true)
 			end
 		end
 		expect(n).toBe(1)

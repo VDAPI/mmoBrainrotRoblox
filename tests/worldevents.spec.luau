@@ -2,6 +2,7 @@
 -- World events (S101, docs/DESIGN-15.md §4): data, schedule, region / hunting ground / kind, route and points,
 -- scale and waves, contribution, reward, chest and the HUD progress (Logic/WorldEvents). S134d: the Invasion zone
 -- (spawn points, population and refill, phases, the zone leash).
+local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local Classes = require("../src/shared/Data/Classes")
 local Data = require("../src/shared/Data/WorldEvents")
@@ -216,8 +217,15 @@ T.describe("WorldEvents: points and route", function()
 				if WorldEvents.canHost(area) then
 					local expected: { [string]: boolean } = {}
 					local n = 0
+					-- (2026-12-23: a camp's own group beside the Elite II hideout in its model is no event point)
+					local hideouts = AreaSpawns.lairCircles(Areas.byMap[mapId])
 					for _, spawner in Spawns.byMap[mapId] do
-						if spawner.areaId == area.id then
+						local free = true
+						for _, c in hideouts do
+							local dx, dz = spawner.position.x - c.x, spawner.position.z - c.z
+							free = free and dx * dx + dz * dz >= c.r * c.r
+						end
+						if spawner.areaId == area.id and free then
 							expected[`{spawner.position.x},{spawner.position.z}`] = true
 							n += 1
 						end

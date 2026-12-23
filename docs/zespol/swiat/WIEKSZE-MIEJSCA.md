@@ -83,3 +83,22 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 
 Pomiar dotyczy środka ciała, więc wolne miejsce jest o ok. 0,9 studa większe. W drugim kole stoi Elita (Czarny
 Niedźwiedź). W Niedźwiedzim Jarze nie ma kryjówki Elity II, więc nic się nie przenosiło.
+
+## Szepczące Łąki
+
+Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone koło jej miejsca.
+
+| miejsce | skala | koła przed | koła po | elita |
+| --- | --- | --- | --- | --- |
+| `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,5 | Elita (Bandyta) przed palisadą, z lewej od bramy, 20,1 |
+| `goblin_camp` | 1,5 | 21,6 / 15,0 | 33,2 / 18,8 | Elita (Goblin Zwiadowca) przed tronem wodza, 20,1 |
+| `old_oakwood` | 1,25 | 24,7 / 15,0 | 30,8 / 18,4 | Elita II, `meadows_poacherspen`, na polanie, 25,6 |
+| `rabbit_glade` | 1,2 | 25,3 / 16,0 | 30,4 / 18,4 | Elita (Wilk) między ogrodem a wzgórzem, 18,4 |
+| `toad_mire` | 1,15 | 24,4 / 17,0 | 27,5 / 19,4 | Elita II, `meadows_snarecamp`, na łące obok wejścia, 19,4 |
+| `wolf_den` | 1,5 | 27,5 / 17,5 | 42,1 / 25,5 | Elita (Wilk) pod Skałą Wycia, 28,9 |
+| `old_quarry` | 1 | 22,0 / 21,0 | bez zmian | Elita (Kobold Górnik) z lewej od wjazdu, 22,0 |
+| `bear_ravine` | 1 | 25,0 / 22,8 | bez zmian | Elita (Niedźwiedź Brunatny) przy potoku, 19,8 |
+
+Kamieniołom nie urósł, bo jego dół w terenie (`Data/Terrain/meadows` `quarry`, obrzeże, zbocze, rampa, tunele koboldów) jest
+wycięty pod model i nie skaluje się sam. W `bandit_camp` drugie wolne miejsce w środku ma dojścia szerokie tylko na 6,
+dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolicę kryjówki Elity II (`Logic/WorldEvents`).

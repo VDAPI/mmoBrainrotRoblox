@@ -55,21 +55,22 @@ local flats: { Flat } = {
 	site("stonecircle", 16, 20),
 	site("mill", 18, 24),
 	site("wagon", 12, 14),
-	site("banditCamp", 52, 30),
+	site("banditCamp", 106, 24),
 	site("minerShed", 14, 16),
-	site("goblinCamp", 56, 30),
+	site("goblinCamp", 106, 24),
 	site("hunterCamp", 15, 14),
 	site("waystation", 66, 22), -- R13: the merchants' waystation's yard (Data/WorldModels merchant_waystation)
 	-- prepared: wolf_den
-	site("wolfTor", 66, 24, 14), -- the Wolves' Lair (Data/WorldModels wolf_den): the knoll's top cut, its tor stands there
+	site("wolfTor", 106, 30, 14), -- the Wolves' Lair (Data/WorldModels wolf_den): the knoll's top cut, its tor stands there
 	-- prepared: bear_ravine
 	{ x = 590, z = 284, r = 10, blend = 12 }, -- the ravine's respawn point, out before the Bears' Ravine (bear_ravine)
 	-- prepared: toad_mire
-	site("toadHall", 64, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
+	site("toadHall", 74, 24, -0.4), -- the Toads' Mire (Data/WorldModels toad_mire), its pond a stud under the ground
+	{ x = -387, z = 693, r = 27, blend = 16, y = -0.4 }, -- its Elite II's meadow beside the way in (camp.elite)
 	-- prepared: old_oakwood
-	site("wallow", 66, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
+	site("wallow", 84, 24), -- the Old Oakwood (Data/WorldModels old_oakwood)
 	-- prepared: rabbit_glade
-	site("rabbitHill", 66, 24), -- the Rabbits' Glade (Data/WorldModels rabbit_glade)
+	site("rabbitHill", 80, 24), -- the Rabbits' Glade (Data/WorldModels rabbit_glade)
 }
 for _, s in assert(Areas.npcSpots, "meadows npc spots") do
 	-- R13: a spot on a big site's flat keeps that flat's level (the farmer in the meadow farm model's yard: its own
@@ -459,8 +460,8 @@ return table.freeze({
 	-- Ground patches painted over the theme (first match wins).
 	patches = {
 		{ x = sites.wallow.x, z = sites.wallow.z, r = 18, material = "Mud" }, -- boar wallow
-		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 46, material = "Ground" },
-		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 50, material = "Ground" },
+		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 72, material = "Ground" },
+		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 76, material = "Ground" },
 		{ x = sites.hunterCamp.x, z = sites.hunterCamp.z, r = 10, material = "Ground" },
 		-- vegetable plot of the farm (R13: under the meadow farm model's garden west of its yard)
 		{ x = -693, z = -195, r = 13, material = "Ground" },

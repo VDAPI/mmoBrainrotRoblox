@@ -476,13 +476,16 @@ local PLACEMENTS: { Placement } = {
 	-- Logic/AshenGen/Grounds), the gate towards the way in
 	{
 		id = "bandit_camp",
+		-- 2026-12-23 (owner: no room in the places): the bandits' yard beside the fire, the Elite on watch
+		-- before the palisade, left of the gate (behind the tents the ways in are only 6 wide)
+		scale = 1.55,
 		model = "world_bandit_camp_01",
 		map = "meadows",
 		role = "camp",
 		at = { x = 350, z = 470 }, -- the plateau of the bandits' camp (site banditCamp)
 		rot = 26.6, -- the gate and the toppled wagons towards the crossroads of the merchant road (300, 370)
 		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 3, y = -4, rIn = 58, rOut = 80, h = 0.3, material = "Ground" } },
+		pads = { { x = 3, y = -4, rIn = 42, rOut = 50, h = 0.2, material = "Ground" } },
 		clear = 76,
 		persistent = false,
 		replacesBuilds = {
@@ -495,30 +498,34 @@ local PLACEMENTS: { Placement } = {
 		camp = {
 			area = "meadows_banditroad",
 			kind = "bandit",
-			plaza = { { 7, 0, 12 }, { 22, 4, 9 } },
+			plaza = { { 19, 4, 14 } },
 			gate = { 7, -18 },
 			door = { 7, -56 },
+			elite = { x = -36, y = -36, r = 12.5, variant = "elite" },
 		},
 	},
 	{
 		id = "goblin_camp",
+		-- 2026-12-23 (owner: no room in the places): the scouts by the gate, the Elite before the chief's throne
+		scale = 1.5,
 		model = "world_goblin_camp_01",
 		map = "meadows",
 		role = "camp",
 		at = { x = 665, z = -410 }, -- the goblins' flat (site goblinCamp)
 		rot = 60, -- the gate and its traps west towards the road from the Wolf Hills (591, -455)
 		ground = { samples = { { 0, -15 }, { -40, 0 }, { 40, 0 }, { 0, -45 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 0, y = -5, rIn = 56, rOut = 70, h = 0.3, material = "Ground" } },
-		clear = 76,
+		pads = { { x = 0, y = -5, rIn = 40, rOut = 45, h = 0.2, material = "Ground" } },
+		clear = 84,
 		persistent = false,
 		replacesBuilds = { "GoblinCamp", "GoblinLoot", "Ground_hoard_meadows_goblincamp_1" },
 		sites = { "goblinCamp" },
 		camp = {
 			area = "meadows_goblincamp",
 			kind = "goblinScout",
-			plaza = { { 0, -18, 15 } },
+			plaza = { { -10, -25, 16 } },
 			gate = { 0, -45 },
 			door = { 0, -64 },
+			elite = { x = 12, y = -5, r = 12.5, variant = "elite" },
 		},
 	},
 	{
@@ -1182,6 +1189,8 @@ table.insert(PLACEMENTS, {
 		plaza = { { 1, -10, 14 } }, -- the floor's open middle (Data/MeadowsGrounds: the kobolds' camp group)
 		gate = { 0, -30 }, -- between the horseshoe's ends
 		door = { -1, -66 }, -- on the model's road, at the ramp's foot (Data/Terrain/meadows ramps)
+		-- (2026-12-23: not enlarged, its pit is cut to the model: Data/Terrain/meadows quarry; the Elite left of the way in)
+		elite = { x = -34, y = -49, r = 20.5, variant = "elite" },
 	},
 })
 
@@ -1376,6 +1385,15 @@ GEO.world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any
 -- trail through it give way (Logic/MeadowsGen).
 table.insert(PLACEMENTS, {
 	id = "wolf_den",
+	-- 2026-12-23 (owner: no room in the places): the pack in the bowl's gate, the Elite under the Howling Rock
+	scale = 1.5,
+	fill = {
+		-- a hollow high in the rocks a jump does not lead out of at this size (world_audit TRAP): filled up
+		{ kind = "box", x = { -24, -12 }, y = { 27, 33 }, z = { 1, 9.4 } },
+		-- wedges before the landings of the ramp's bends, too high a step at this size
+		{ kind = "ramp", x = { 38.4, 47 }, y = { 13.2, 17.6 }, z = { 11.2, 13.5 }, base = 10, yaw = 42.3 },
+		{ kind = "ramp", x = { 24.2, 32.9 }, y = { 20.2, 23.7 }, z = { 17.5, 19.4 }, base = 16, yaw = 79 },
+	},
 	model = "world_wolf_den_01",
 	map = "meadows",
 	role = "camp",
@@ -1383,7 +1401,7 @@ table.insert(PLACEMENTS, {
 	rot = 0,
 	ground = { samples = { { 0, -20 }, { 0, -45 }, { -45, -20 }, { 45, -20 }, { 0, 30 } }, sink = 0 },
 	-- just under the edge of the lair's grass (inside it the ground follows the grass: Geo.relief)
-	pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = -0.4, material = "Grass" } },
+	pads = { { x = 0, y = 0, rIn = 64, rOut = 72, h = -0.3, material = "Grass" } },
 	clear = 76,
 	persistent = false,
 	replacesBuilds = { "WolfDen_3" },
@@ -1391,9 +1409,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "meadows_wolfhills",
 		kind = "wolf",
-		plaza = { { 0, -20, 16 } },
+		plaza = { { 0, -38, 12.8 } },
 		gate = { 0, -49 },
 		door = { 0, -66 },
+		elite = { x = -5, y = -9, r = 16.5, variant = "elite" },
 	},
 })
 -- (end wilcze-legowisko)
@@ -1437,6 +1456,8 @@ table.insert(PLACEMENTS, {
 		plaza = { { 4, -12, 14 } },
 		gate = { 5, -44 },
 		door = { 4, -66 },
+		-- (2026-12-23: not enlarged, the Moss Cave's mouth stands in it; the Elite by the brook, off the road to the cave)
+		elite = { x = -11, y = -44, r = 18, variant = "elite" },
 	},
 })
 -- (end matecznik-niedzwiedzi)
@@ -1447,6 +1468,11 @@ GEO.world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any
 -- own horseshoe pond stands at the lake's level; the lake, its fishing spots and the Fisher's Haven stay as they are.
 table.insert(PLACEMENTS, {
 	id = "toad_mire",
+	-- 2026-12-23 (owner: no room in the places): the toads on their island, the Elite II of the Snarers' Camp on the dry
+	-- meadow right of the way in (Data/Areas/meadows lairs)
+	scale = 1.15,
+	-- a ledge under the water between the lily pads of the way to the hall: too high a step from the bed at this size
+	fill = { { kind = "box", x = { -9, 3 }, y = { -3, 6 }, z = { -2.4, -1.4 } } },
 	model = "world_toad_mire_01",
 	map = "meadows",
 	role = "camp",
@@ -1466,6 +1492,7 @@ table.insert(PLACEMENTS, {
 		plaza = { { 0, -24, 15 } },
 		gate = { 0, -49 },
 		door = { 0, -66 },
+		elite = { x = 50, y = -50, r = 16.4, variant = "elite2" },
 	},
 })
 -- (end ropuszy-mokradel)
@@ -1476,23 +1503,29 @@ GEO.world_old_oakwood_01 = require("@self/Models/world_old_oakwood_01") :: any
 -- generator's wallow, a fallen tree, its rocks and the rooted earth in its outline.
 table.insert(PLACEMENTS, {
 	id = "old_oakwood",
+	-- 2026-12-23 (owner: no room in the places): the sounder in the gate, the Elite II of the Poachers' Pen on the glade
+	-- before the great trunk (Data/Areas/meadows lairs)
+	scale = 1.25,
+	-- a crack in the knolls' roots nobody jumps out of at this size (world_audit TRAP): filled up
+	fill = { { kind = "box", x = { -1.7, -0.7 }, y = { 48.7, 49.7 }, z = { 23, 30.5 } } },
 	model = "world_old_oakwood_01",
 	map = "meadows",
 	role = "camp",
 	at = { x = -205, z = -560 },
 	rot = 230,
 	ground = { samples = { { 0, -24 }, { -40, -40 }, { 40, -40 }, { -40, 30 }, { 40, 30 } }, sink = 0 },
-	pads = { { x = 0, y = 0, rIn = 70, rOut = 84, h = 0, material = "Grass" } },
-	clear = 76,
+	pads = { { x = 0, y = 0, rIn = 62, rOut = 68, h = 0, material = "Grass" } },
+	clear = 84,
 	persistent = false,
 	replacesBuilds = { "BoarWallow" },
 	sites = { "wallow" },
 	camp = {
 		area = "meadows_oldforest",
 		kind = "boar",
-		plaza = { { 0, -24, 15 } },
+		plaza = { { -1, -46, 14.6 } },
 		gate = { 0, -44 },
 		door = { 0, -66 },
+		elite = { x = -1, y = -11, r = 19, variant = "elite2" },
 	},
 })
 -- (end debowy-las)
@@ -1503,23 +1536,29 @@ GEO.world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any
 -- arrival (-672, 0). Stands for the generator's warrens in its outline and the shepherd's basket.
 table.insert(PLACEMENTS, {
 	id = "rabbit_glade",
+	-- 2026-12-23 (owner: no room in the places): the rabbits on the glade by the gate, a wolf Elite (rabbits have
+	-- none) between the garden and the hill
+	scale = 1.2,
+	-- a ledge under the brook's water between the stepping stones: from the bed they are too high a step at this size
+	fill = { { kind = "box", x = { -36, -25.5 }, y = { -23, -19 }, z = { -2.2, -0.6 } } },
 	model = "world_rabbit_glade_01",
 	map = "meadows",
 	role = "camp",
 	at = { x = -625, z = 190 },
 	rot = 0,
 	ground = { samples = { { 0, -27 }, { -45, -45 }, { 45, -55 }, { -30, 60 }, { 40, 60 } }, sink = 0 },
-	pads = { { x = 0, y = 0, rIn = 72, rOut = 88, h = 0, material = "Grass" } },
-	clear = 76,
+	pads = { { x = 0, y = 0, rIn = 66, rOut = 74, h = 0, material = "Grass" } },
+	clear = 82,
 	persistent = false,
 	replacesBuilds = { "Warren_3", "Warren_5", "PastureBasket" },
 	sites = { "rabbitHill" },
 	camp = {
 		area = "meadows_rabbitfields",
 		kind = "rabbit",
-		plaza = { { 0, -27, 15 } },
+		plaza = { { 0, -38, 19 } },
 		gate = { 0, -44 },
 		door = { 0, -66 },
+		elite = { x = 43.7, y = -7.5, r = 15.1, variant = "elite", kind = "wolf" },
 	},
 })
 -- (end polana-krolikow)
