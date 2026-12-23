@@ -1,6 +1,6 @@
-"""Puts the solved moves into Data/BossStyles (between the marks) and formats the file."""
+"""Puts the solved moves into Data/GrimrokStyle (between the marks) and formats the file."""
 import re, subprocess, sys
-S = "src/shared/Data/BossStyles.luau"
+S = "src/shared/Data/GrimrokStyle.luau"
 src = open(S).read()
 new = open(sys.argv[1]).read()
 stance, acts = [], []

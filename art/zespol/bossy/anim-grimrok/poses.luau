@@ -1,7 +1,7 @@
 --!strict
 -- Grimrok's keyed moves, written by the hands (see kit.luau): run from the repo root
 --   lune run art/zespol/bossy/anim-grimrok/poses.luau /tmp/grimrok_actions.luau && python3 -I art/zespol/bossy/anim-grimrok/wpisz.py /tmp/grimrok_actions.luau
--- It solves the arms and writes the block between the "poses" marks of Data/BossStyles.
+-- It solves the arms and writes the block between the "poses" marks of Data/GrimrokStyle.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local Kit: any = require("./kit")
@@ -146,7 +146,7 @@ for _, m in moves do
 		for _, s in { "L", "R" } do
 			local roll = pose[`f{s}p`] or 0
 			if roll < 0 then
-				pose[`f{s}y`] = (pose[`f{s}y`] or 0) - 0.15 * roll
+				pose[`f{s}y`] = (pose[`f{s}y`] or 0) - 0.38 * roll
 			end
 		end
 		if hands == "same" then

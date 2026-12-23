@@ -1,7 +1,7 @@
 --!strict
 -- Grimrok's poses by what the hands do (bossy.anim-grimrok): a pose names the body's controls and where the cleaver is
 -- (grip and blade direction) and where the free hand is; the arms' controls are found on his real skeleton. Written as
--- Data/BossStyles writes him: the cleaver in the RIGHT hand (the game mirrors the whole style).
+-- Data/GrimrokStyle writes him: the cleaver in the RIGHT hand (the game mirrors the whole style).
 -- Vectors are { right, up, forward } studs over the root on the ground (his leg is about 6 studs, the blade 11).
 local BipedPose: any = require("../../../../src/shared/Logic/BipedPose")
 local Rigs: any = require("../../../../tools/anim/bossfilm/rigs")
@@ -10,6 +10,25 @@ local Kit = {}
 local rig = Rigs.load("grimrok")
 local skel, W = rig.skel, rig.weapon
 local L = skel.legLength
+-- The weapon measured on his mesh (2026-12-23, tools/anim/film's meshes; bossfilm/rigs has an estimate 27 degrees off):
+-- not a cleaver with a side edge but a hewing axe: a crescent on the FAR end, its cutting edge across the tip, a horn on
+-- either side. `dir` along the shaft, `wide` from horn to horn (the crescent's plane), dump units in the export's axes.
+do
+	local S = rig.scale
+	local function turned(v: { number }): { number }
+		return if skel.fix then Rigs.apply(skel.fix.turn, v) else v
+	end
+	local wide = { 0.322, -0.939, 0.125 }
+	local flat = turned({ -0.798, -0.198, 0.569 })
+	W.dir, W.wide = turned({ -0.509, -0.283, -0.813 }), turned(wide)
+	W.length = 2.75 * S
+	-- (the shaft runs 0.2 beside the middle of the fist)
+	for i = 1, 3 do
+		W.grip[i] += (0.2 * W.wide[i] - 0.18 * flat[i]) * S
+	end
+	W.horns = { 0.72 * S, -0.55 * S, 2.35 * S } -- off the shaft either way, along it
+	W.back = 0.8 * S
+end
 Kit.L, Kit.weapon = L, W
 
 local SIGN = { px = true, pyaw = true, proll = true, syaw = true, sroll = true, hyaw = true, hroll = true }
@@ -50,6 +69,14 @@ function Kit.look(pose: any): any
 	local g0 = Rigs.apply(w, sub(W.grip, skel.bones[W.hand].pos))
 	local g = { h[1] + g0[1], h[2] + g0[2], h[3] + g0[3] }
 	local d = Rigs.apply(w, W.dir)
+	local wd = Rigs.apply(w, W.wide)
+	local function at3(along: number, side: number): { number }
+		return out({
+			g[1] + d[1] * along + wd[1] * side,
+			g[2] + d[2] * along + wd[2] * side,
+			g[3] + d[3] * along + wd[3] * side,
+		})
+	end
 	local air = (pose.air or 0) * L
 	local j = {}
 	for k, p in at do
@@ -64,6 +91,9 @@ function Kit.look(pose: any): any
 		j = j,
 		grip = out(g),
 		dir = out(d),
+		wide = out(wd),
+		horns = { at3(W.horns[3], W.horns[1]), at3(W.horns[3], W.horns[2]) },
+		butt = at3(-W.back, 0),
 		tip = out({ g[1] + d[1] * W.length, g[2] + d[2] * W.length, g[3] + d[3] * W.length }),
 		air = air,
 	}
@@ -181,13 +211,16 @@ end
 
 local function range(name: string, v: number): number
 	local q = RANGE[(string.gsub(name, "L", "R"))]
-	return 3 * (math.max(0, v - q[2]) + math.max(0, q[1] - v))
+	return 12 * (math.max(0, v - q[2]) + math.max(0, q[1] - v))
 end
 
 export type Hands = {
 	g: { number }?, -- the grip
 	d: { number }?, -- the blade's direction
 	l: any?, -- the free hand: a spot, or a number (studs behind the fist along the handle: both hands on it)
+	w: { number }?, -- the crescent's plane: horn to horn along this (either way round)
+	low: number?, -- how low the edge may go (studs over the floor, default 0.3; the free hand never under 0.7)
+	near1: boolean?, -- only the way next to the pose before (no far-off solution)
 	near: number?, -- pull to the reference (default 0.12)
 	pole: { number }?, -- the cleaver elbow's side (a direction from the shoulder)
 	lpole: { number }?,
@@ -225,6 +258,17 @@ function Kit.solve(pose: any, hands: Hands, ref: any, label: string): any
 				table.insert(r, near * (v[i] - x0[i]) * (if string.sub(k, 1, 1) == "w" then 2 else 1))
 				table.insert(r, range(k, v[i]))
 			end
+			local floor = (hands.low or 0.3) - s.air
+			for _, q in { s.tip, s.horns[1], s.horns[2], s.butt } do
+				table.insert(r, 1.5 * math.max(0, floor - q[2]))
+			end
+			if hands.w then
+				local e = unit(hands.w)
+				table.insert(r, 2.5 * (1 - math.abs(s.wide[1] * e[1] + s.wide[2] * e[2] + s.wide[3] * e[3])))
+			end
+			for _, q in s.horns do
+				table.insert(r, 0.8 * depth(s.j, q))
+			end
 			table.insert(r, 1.2 * depth(s.j, s.grip))
 			for _, u in { 0.3, 0.55, 0.8, 1 } do
 				local q = {}
@@ -240,7 +284,27 @@ function Kit.solve(pose: any, hands: Hands, ref: any, label: string): any
 			end
 			return r
 		end
-		x = minimize(ARM_R, x, cost)
+		-- (also from arms forward and low, and from overhead: the pose before can lead into a dead end)
+		local best, bestCost = nil, math.huge
+		for _, from in
+			if hands.near1
+				then { x }
+				else { x, { 1.1, 0.1, 0.4, 0, 0.4, -0.3, 0, 0 }, { 2.6, 0.2, 0.2, 0, 1.2, 0.2, 0, 0 } }
+		do
+			local y = minimize(ARM_R, table.clone(from), cost)
+			local c = 0
+			for _, q in cost(y) do
+				c += q * q
+			end
+			-- (a far-off solution must be worth it: the arm travels there between the keys)
+			for i, k in ARM_R do
+				c += (if string.sub(k, 1, 1) == "w" then 0.3 else 0.5) * (y[i] - (ref[k] or 0)) ^ 2
+			end
+			if c < bestCost - 0.05 then
+				best, bestCost = y, c
+			end
+		end
+		x = best :: { number }
 		for i, k in ARM_R do
 			p[k] = x[i]
 		end
@@ -271,6 +335,7 @@ function Kit.solve(pose: any, hands: Hands, ref: any, label: string): any
 				table.insert(r, range(k, v[i]))
 			end
 			table.insert(r, 1.2 * depth(s2.j, s2.j.LeftHand))
+			table.insert(r, 1.5 * math.max(0, 0.9 - s2.air - s2.j.LeftHand[2]))
 			if hands.lpole then
 				local e = unit(sub(s2.j.LeftForeArm, s2.j.LeftArm))
 				local q = unit(hands.lpole)
@@ -287,6 +352,26 @@ function Kit.solve(pose: any, hands: Hands, ref: any, label: string): any
 		p[k] = math.round(v * 100) / 100
 	end
 	local s = Kit.look(p)
+	-- (halfway from the pose before: a way through the floor or his body shows here)
+	local half = {}
+	for _, set in { ref, p } do
+		for k in set do
+			half[k] = ((ref[k] or 0) + (p[k] or 0)) / 2
+		end
+	end
+	local h = Kit.look(half)
+	local through = 0
+	for _, u in { 0.4, 0.6, 0.8, 1 } do
+		local q = {}
+		for i = 1, 3 do
+			q[i] = h.grip[i] + (h.tip[i] - h.grip[i]) * u
+		end
+		through = math.max(through, depth(h.j, q))
+	end
+	local halfLow = math.min(h.tip[2], h.horns[1][2], h.horns[2][2]) + h.air
+	if through > 0.3 or halfLow < 0 then
+		print(string.format("    ! halfway to %s: blade %.1f in the body, low %.1f", label, through, halfLow))
+	end
 	local miss = if hands.g then len(sub(s.grip, hands.g)) else 0
 	local off = if hands.d
 		then math.deg(
@@ -304,13 +389,15 @@ function Kit.solve(pose: any, hands: Hands, ref: any, label: string): any
 	end
 	print(
 		string.format(
-			"  %-14s grip %s (miss %.1f)  blade off %2.0f  tip %s  free %s",
+			"  %-7s grip %s (miss %.1f)  blade off %2.0f  tip %s  low %.1f  free %s (miss %.1f)",
 			label,
 			f(s.grip),
 			miss,
 			off,
 			f(s.tip),
-			f(s.j.LeftHand)
+			math.min(s.tip[2], s.horns[1][2], s.horns[2][2], s.butt[2]) + s.air,
+			f(s.j.LeftHand),
+			if type(hands.l) == "table" then len(sub(s.j.LeftHand, hands.l)) else 0
 		)
 	)
 	return p

@@ -279,6 +279,7 @@ local M = {
 		["Data/MonsterClips/*"] = "generowane", -- W26: bone clips sampled from the imported models
 		["Data/BipedClips/*"] = "generowane", -- template animation: mocap baked by tools/anim/bake_biped.py
 		["Data/BipedStyles"] = "wygląd", -- template animation: poses and timelines of the biped styles
+		["Data/GrimrokStyle"] = "wygląd", -- template animation: the boss Grimrok's poses and timelines
 		["Data/BossStyles"] = "wygląd", -- template animation: the bosses' keyed actions on the biped template
 		["Data/BipedRigs"] = "wygląd", -- template animation: bone maps of the bipeds the name rules miss
 		["Data/QuadStyles"] = "wygląd", -- template animation: gaits and keyed actions of the quadrupeds
