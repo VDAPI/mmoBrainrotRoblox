@@ -282,7 +282,7 @@ def barykada():
 
 # ================================================================ 6 zebra: a dragon's rib cage half under the snow
 def zebra():
-    drift(9.5, 4.6, 0.7, 41, n=18)
+    drift(9.5, 4.6, 0.7, 41, n=16)
     sp = curve([(-9.4, 0.5, -0.4), (-7.0, 0.3, 3.2), (-3.8, 0.0, 6.3), (0.0, 0.0, 7.3), (3.6, 0.1, 6.2), (6.6, 0.0, 3.6), (8.8, -0.4, 0.2)], 3)
     S = [Vector(p) for p in sp]
     tube('kosc2', S, lerps([0.25, 0.42, 0.52, 0.55, 0.5, 0.42, 0.3], len(S)), 6)
@@ -310,10 +310,10 @@ def zebra():
             r = lerps([0.42, 0.42, 0.4, 0.34, 0.24][:len(c)], len(q))
             if snapped:
                 r[-1] = 0
-            tube('kosc' if (j + s) % 3 else 'kosc2', q, r, 6, paint=up('snieg', 0.8, p.z - 0.6))
+            tube('kosc' if (j + s) % 3 else 'kosc2', q, r, 5, paint=up('snieg', 0.8, p.z - 0.6))
             if not snapped:
                 cap((p.x + 0.55, p.y + s * w * 0.78, 0.35), (0.9, 0.8, 0.45), j + s)
-    icicles([(S[i].x + d, S[i].y + 0.3 * d, S[i].z - 0.45) for i in (5, 7, 9, 11, 13) for d in (-0.3, 0.4)], 5, 0.7, 1.9, 0.16)
+    icicles([(S[i].x + d, S[i].y + 0.3 * d, S[i].z - 0.45) for i in (5, 8, 11, 13) for d in (-0.3, 0.4)], 5, 0.7, 1.9, 0.16)
     # a fallen rib and scales in the snow
     tube('kosc2', curve([(1.0, -4.8, 0.3), (2.9, -5.1, 0.7), (4.8, -4.4, 0.7), (6.0, -3.2, 0.3)], 2), lerps([0.34, 0.34, 0.26, 0], 7), 6, paint=up('snieg', 0.8))
 

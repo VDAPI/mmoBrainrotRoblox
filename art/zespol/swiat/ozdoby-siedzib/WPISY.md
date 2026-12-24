@@ -5,7 +5,7 @@ jeden GLB trzyma wiele elementów, gra stawia każdy osobno (`piece` w `Data/Wor
 `<przedrostek>_<element>` (dziki: `dzikie_`, mroźny: `mrozne_`), początek u stopy, front −Y, bez obrotu.
 
 - `world_seat_set_wild_01.glb`: 21 elementów, 29 805 trójkątów, 168 siatek (Łąki, Mroczny Bór, wybrzeże, Pustkowia).
-- `world_seat_set_frost_01.glb`: 14 elementów, 19 953 trójkąty, 115 siatek (Lodowe Szczyty, smoki).
+- `world_seat_set_frost_01.glb`: 14 elementów, 19 736 trójkątów, 115 siatek (Lodowe Szczyty, smoki).
 - **Skala ostateczna: gracz ma 5 studów, nie skalować** (także w miejscach powiększonych: patrz „Jak stawiać”).
 - Katalog: `world_seat_set_*_montaz.png` (czerwony gracz tylko na renderach). Budowa: `build_wild.py`, `build_frost.py`,
   wspólne narzędzia `wspolne.py` (`--glb`, `--work <elementy>`, `--final`). Skrypt usuwa ściany niewidoczne z zewnątrz.
@@ -46,7 +46,7 @@ Kolizja w układzie elementu (Blender: x w prawo, y do tyłu, z w górę): p = p
 | `oreze` | tarcze i włócznie w śniegu | 1377 / 8 | 9.4 × 6.0 × 10.4 | 5.8 | p 7.4×2.3 z 0–2.6 @(0.3, -0.2) |
 | `misa` | misa zimnego ognia | 1441 / 8 | 6.6 × 6.0 × 8.1 | 4.7 | w r 2.35 z 0–0.5 @(0, 0); w r 1.5 z 0.5–2.6 @(0, 0); w r 2.2 z 2.6–5 @(0, 0) |
 | `barykada` | rozbita barykada | 1650 / 8 | 15.9 × 7.1 × 5.5 | 9.0 | p 8.0×3.4 z 0–4.2 @(-2.6, 0.1); p 3.9×3.5 z 0–3.4 @(4.5, 0.1); p 5.0×0.9 z 0–0.85 @(2.8, -3.5) ∠-14 |
-| `zebra` | żebra smoka w śniegu | 2718 / 4 | 19.4 × 10.2 × 9.6 | 11.5 | 13 słupków r 0.6 przy żebrach, z 0–5 (przejście między nimi) |
+| `zebra` | żebra smoka w śniegu | 2501 / 4 | 19.4 × 10.2 × 9.6 | 11.5 | 13 słupków r 0.6 przy żebrach, z 0–5 (przejście między nimi) |
 | `gniazdo` | pęknięte jaja smoka, zimny ogień | 1436 / 8 | 10.3 × 11.1 × 5.1 | 8.0 | w r 3.9 z 0–1.4 @(0, 0); w r 1.3 z 1.4–3.9 @(-1.35, 0.75); w r 1.2 z 1.4–3.6 @(1.55, 0.95); w r 1.4 z 1.4–2.4 @(0.1, -1.15); w r 1 z 0–0.8 @(2.6, -4.5) |
 | `kolumna` | zwalona kolumna z kolcami | 1331 / 6 | 15.8 × 6.8 × 6.1 | 8.8 | p 4.2×4.2 z 0–1 @(-5.6, 0.3); w r 1.6 z 1–4.4 @(-5.6, 0.3); p 3.5×2.8 z 0–2.65 @(-1.3, -1.4) ∠-11.6; p 3.3×2.8 z 0–2.6 @(2.8, -0.8) ∠16.2; p 3.0×3.8 z 0–3.4 @(5.8, 0.5) ∠24 |
 | `dlon` | kamienna ręka olbrzyma | 1142 / 6 | 9.4 × 7.3 × 7.8 | 6.4 | p 3.9×2.8 z 0–4.8 @(0.1, 0.2); p 4.0×2.0 z 4.8–7.4 @(0.1, 0.2); p 2.8×1.1 z 0–1.1 @(3.7, -2.4) ∠33 |
@@ -68,6 +68,8 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 - Tylko na obrzeżu: r obrysu z tabeli + 2 studs poza wolnymi kręgami placu i elity, poza drogami, wejściami, kotwicami
   zadań i miejscami postaci. Front (−Y) do środka placu. 3–5 elementów na miejsce, wysoki (6–10) z niskim (2–4), nigdy
   dwa takie same w jednym kadrze.
+- Zestaw dziki ma element `brama`, a gra dokłada element o tej nazwie na środek każdego wpisu zestawu: **wpis ozdób bez bramy
+  musi mieć `gateless = true`**. Ten sam model w kilku wpisach `worldmodels.spec` dopuszcza dziś tylko dla ról outpost i watch.
 - Spód każdego elementu schodzi 0.5–1 pod zero: na równym `sink` 0.1–0.2, na skosie do 0.4 (spadek pod obrysem do ok. 1.5).
 - Wpis zestawu nie może mieć `scale` (skaluje też elementy): miejsca powiększone dostają osobny wpis zestawu bez skali.
 
