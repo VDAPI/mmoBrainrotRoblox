@@ -1057,7 +1057,7 @@ def build_outpost(name):
 # corner landings) up to the lookout's deck (26); no collision on the banner, the pennant, the lanterns' chains, the
 # sheaves' ears or the rune ring.
 FIELD_TOWER = {
-    'art': 'wieza-polna/v01.glb', 'source': 'swiat.wieza-polna v01',
+    'art': 'wieza-polna/v02.glb', 'source': 'swiat.wieza-polna v02',
     'rename': None,
     'shadowless': [],
     'collide': [],

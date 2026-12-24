@@ -522,3 +522,7 @@ Import 3D w Studio (trzy pliki zastępują modele o tych samych nazwach; bez dzi
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i teren w kodzie są już pod nowe modele:
 stare modele z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i wszystkie trzy pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Polna Wieża v02, zastępuje model o tej samej nazwie)
+
+  world_field_tower_01.glb        latarnie przy drodze stoją na szczycie słupów (bez ramion), nowe znaki na kamieniu
