@@ -344,7 +344,7 @@ add("mountskin_meadow", "mountskin", 0, "☘", "#8A4A26", {
 	},
 })
 add("mountskin_dragonslayer", "mountskin", 0, "◈", "#8E949C", {
-	color2 = "#9FD8F5",
+	color2 = "#2C4A38",
 	obtain = { quest = "vaelgrath" },
 	skin = {
 		colors = { base = "#5A5E66", accent = "#2E3138", trim = "#A8AEB6", cloth = "#9FD8F5" },
@@ -2411,7 +2411,7 @@ mountSkin("mountskin_lion_sun", "mount_azgor", 900, "☀", "#F3EEDF", "#D4AF37",
 	{ bone = "tripo::Head_2", kind = "light", color = "#FFD86A" },
 })
 mountSkin("mountskin_lion_war", "mount_azgor", 700, "⚔", "#8E1B1B", "#B9BEC6")
-mountSkin("mountskin_lion_desert", "mount_azgor", 500, "◈", "#C8553D", "#F2C14E")
+mountSkin("mountskin_lion_desert", "mount_azgor", 500, "◈", "#AE8340", "#2F7F7A")
 -- Grimrok (warg)
 mountSkin("mountskin_warg_bone", "mount_grimrok", 700, "☠", "#E8DCC0", "#4A3628")
 mountSkin("mountskin_warg_raider", "mount_grimrok", 600, "⚔", "#7A1414", "#151515")
