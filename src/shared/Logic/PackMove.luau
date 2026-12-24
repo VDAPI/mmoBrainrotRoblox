@@ -66,6 +66,28 @@ function PackMove.formation(i: number, n: number, spacing: number?): (number, nu
 	return x, row * s
 end
 
+-- Whether the ground round a waypoint has room for a pack of `n`, whatever way it comes from: the middle and a circle as
+-- wide as the farthest slot of its formation.
+function PackMove.roomy(x: number, z: number, n: number, spacing: number, ok: Ok): boolean
+	if not ok(x, z) then
+		return false
+	end
+	local far = 0
+	for i = 2, n do
+		local dx, dz = PackMove.formation(i, n, spacing)
+		far = math.max(far, math.sqrt(dx * dx + dz * dz))
+	end
+	if far > 0 then
+		for k = 0, 7 do
+			local a = k * math.pi / 4
+			if not ok(x + math.cos(a) * far, z + math.sin(a) * far) then
+				return false
+			end
+		end
+	end
+	return true
+end
+
 -- The route of one member: every waypoint moved by its slot turned to the direction of travel towards it (the leg
 -- from the previous waypoint), kept only where `ok` passes (else the shared waypoint).
 function PackMove.offsetRoute(route: { Point }, dx: number, dz: number, ok: Ok?): { Point }
