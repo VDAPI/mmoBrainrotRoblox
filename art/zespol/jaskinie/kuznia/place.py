@@ -100,7 +100,7 @@ put('gatewayb', 18, -210.3, 82.4, [1.04, 1, .95], y=4); put('gatewayb', 83, -139
 hall(6, 4, vault='vaultb'); put('paving', 81, 202.5, 0, 1.08, y=4)
 for i, (b, k) in enumerate(((0, -1), (0, 1), (45, -1), (45, 1), (90, -1), (90, 1), (315, -1), (315, 1))):
     ring(('armor', 'armorb', 'armorb', 'armor', 'armor', 'armorx', 'armorb', 'armor')[i], 6, b, 59.2, side=k * 9.4, y=4, s=[1, 1, .95], lights=[((-9.4, -15, 13), COLD if b in (0, 90) else WARM, 38, 1.6)] if k > 0 else ())
-    if i in (0, 1, 3, 4, 6): OUT[-1]['paint'] = {'steel': ['#6C7480' if i else '#454B55', 'Metal']}  # (0: the nearest one from the way in, it burnt out)
+    if i in (0, 1, 3, 4, 6): OUT[-1]['paint'] = {'steel': ['#454B55' if i < 2 else '#6C7480', 'Metal']}  # (0 and 1: the two at the left of the way in, right under the lamp; lighter steel burns out to white in the game)
 ring('shieldwall', 6, 135, 59.6, y=4); ring('shieldwall', 6, 225, 59.6, y=4)
 put('gatewayb', 18, 210.3, 97.6, [1.04, 1, .95], y=4); put('gatewayb', 83, 139, N, [1.22, .9, .95], y=4)
 

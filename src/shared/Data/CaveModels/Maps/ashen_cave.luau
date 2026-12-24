@@ -244,7 +244,7 @@ return {
 			p = { 140.2, 4, 211.9 },
 			rot = -90,
 			s = { 1, 1, 0.95 },
-			paint = 3,
+			paint = 2,
 			lights = { { p = { -9.4, -15, 13 }, color = "#A9C2E6", range = 38, brightness = 1.6 } },
 		} :: any,
 		{ model = "cave_forge_armorb_01", p = { 129.51, 4, 237.71 }, rot = -135, s = { 1, 1, 0.95 } } :: any,

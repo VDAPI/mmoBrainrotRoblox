@@ -14,7 +14,7 @@ C = {
     'timber': ('#A58560', 'Wood'),
     'rune': ('#6FB8FF', 'Neon', .5),  # only the print of the spearhead on the First Smith's anvil (W23)
     # (the preview shows every glow twice as strong: exposure + 1; .5 here = the plain colour there and in the game's Neon)
-    'ember': ('#F0601A', 'Neon', .5), 'hot': ('#FF8A2E', 'Neon', .5), 'heat': ('#FFB866', 'Neon', .58), 'melt': ('#E5A233', 'Neon', .5),  # heat: the game turns it nearly white; melt: yellow metal (red under .9, so Util/CaveModels leaves it alone)
+    'ember': ('#F0601A', 'Neon', .5), 'hot': ('#FF8A2E', 'Neon', .5), 'heat': ('#FFB866', 'Neon', .58), 'melt': ('#E5A233', 'Neon', .5), 'crust': ('#C4691B', 'Neon', .5),  # heat: the game turns it nearly white; melt: yellow metal (red under .9, so Util/CaveModels leaves it alone)
 }
 MERGE = {  # close colours share one mesh: model -> {colour: the colour it is drawn with}
     'atlant': {'void': 'dark'}, 'kneeler': {'void': 'dark', 'iron': 'dark'}, 'face': {'void': 'dark'}, 'pier': {'dark': 'stone'}, 'pillar': {'stone': 'dark'}, 'gateway': {'dark': 'stone'},
@@ -632,9 +632,11 @@ def tiltpot():
         slab('stone', (k * 16.6, .5, 22.6), (8.6, 10.4, 3), b=.5); hull('stone', [(k * a, b, c) for a, c in ((14, 25.4), (19.4, 25.4), (15.4, 29), (18, 29)) for b in (-2.6, 3.6)]); cyl('brass', (k * 11.4, .5, 18.6), 2.3, 2.6, 8, rot=(0, k * 90, 0)); 
     box('stone', (0, 1.4, 27), (32, 3.6, 3)); box('brass', (0, -.6, 27), (28, .5, 1))
     Q = at(0, .5, 18.6, rx=54) @ at(0, 0, -11.5); n = 16
-    lathe('iron', [(0, 0), (4.4, .4), (8, 2.8), (10, 7), (10.8, 12), (11, 16), (11.9, 16.3), (11.9, 17.6), (10.2, 17.6), (9.9, 14)], n, Q, False); lathe('ember', [(0, 11.2), (10.4, 11.1)], n, Q, False); lathe('dark', [(9.9, 14), (9.7, 9)], n, Q, False)
-    hull('hot', [(x, y, z) for x, y, z in ((-7.4, -5.4, 11.0), (7.4, -5.4, 11.0), (-4, -8.8, 11), (4, -8.8, 11), (-2.4, -10.4, 16.8), (2.4, -10.4, 16.8), (-5.4, -5, 11.3), (5.4, -5, 11.3))], Q)
-    lathe('melt', [(0, 11.45), (7.2, 11.4), (8.0, 11.0)], 13, Q @ at(.9, -2.0, 0), False, .1, 7)  # the hot middle
+    lathe('iron', [(0, 0), (4.4, .4), (8, 2.8), (10, 7), (10.8, 12), (11, 16), (11.9, 16.3), (11.9, 17.6), (10.2, 17.6), (9.9, 14)], n, Q, False); lathe('crust', [(0, 11.2), (10.3, 11.1), (10.2, 10.4), (0, 10.4)], n, Q, False); lathe('dark', [(9.9, 14), (9.7, 9)], n, Q, False)
+    hull('crust', [(x, y, z) for x, y, z in ((-7.4, -5.4, 11.0), (7.4, -5.4, 11.0), (-4, -8.8, 11), (4, -8.8, 11), (-2.4, -10.4, 16.8), (2.4, -10.4, 16.8), (-5.4, -5, 11.3), (5.4, -5, 11.3))], Q)
+    # the hot middle: one ragged tongue out of the darker, cooler metal at the rim, off the axis, running to the lip
+    for P in ([(-3.6, -5.2, 11.6), (-5.6, -3.0, 11.6), (-4.6, -1.0, 11.6), (-1.8, -.2, 11.6), (.6, 1.8, 11.6), (3.0, 2.6, 11.6), (5.4, 1.2, 11.6), (6.4, -1.4, 11.6), (5.4, -3.8, 11.6), (4.0, -5.2, 11.6)], [(-1.7, -10.5, 17.1), (-3.6, -5.2, 11.6), (4.0, -5.2, 11.6), (1.9, -10.5, 17.1)]):
+        k = len(P); add('melt', P + [(x, y, z - .5) for x, y, z in P], [tuple(range(k)), tuple(reversed(range(k, 2 * k)))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], False, Q)
     q = random.Random(12); m_ = 15; E = []  # one ragged skin of slag along the far left of the rim, no loose plates (they made a face)
     for i in range(m_ + 1):
         t = i / m_; a = math.radians(62 + 150 * t); d = (.5 + 4.3 * math.sin(pi * t) ** .8) * q.uniform(.72, 1.2); c, e = math.cos(a), math.sin(a)
