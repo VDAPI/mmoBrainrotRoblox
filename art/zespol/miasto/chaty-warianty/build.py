@@ -2,13 +2,14 @@
 
 city_cottage_03  tall, narrow, gable to the street: steep thatch, jettied loft with a window and a short hoist, wood lean-to
 city_cottage_04  L-shaped: stone ground floor, boarded loft, shingles, a porch in the corner of the L, chimney at the side
-city_workshop_03 cooper: half-hipped red tile roof running down over an arcade, half-open gate with warm light, barrels
+city_workshop_03 cooper: half-hipped red tile roof running down over an arcade, open gate with warm light, barrels
 
 Meshes `<prefix>_<part>__<Roblox material>`, one colour each, no parents. Front = Blender -Y, ground z = 0, stone goes down
 to z = -1.5. The box is centred on (0, 0). Faces no camera can see are dropped (the method of lzejsze/domy.py).
 
-    python3 build.py v2 [03 04 05]            -> v2_<house>.glb + numbers
-    python3 build.py v2 render [03 04 05 row] -> v2_<house>_1.jpg (eyes) _2.jpg (from above) _3.jpg (back), v2_row.jpg
+    python3 build.py v3 [03 04 05]            -> v3_<house>.glb + numbers
+    python3 build.py v3 check [03 04 05]      -> rays: no back face may be the first thing hit
+    python3 build.py v3 render [03 04 05 row] -> v3_<house>_1.jpg (eyes) _2.jpg (the changed side) _3.jpg (back), v3_row.jpg
 Renders load the GLBs and hide back faces, as Roblox does.
 """
 import bpy
@@ -369,9 +370,8 @@ def cottage_03():
         rail(-1.2, 1.2, 8.35, w=0.3)
         rail(-1.2, 1.2, 11.1, w=0.3)
         window(0, 8.75, 1.35, 1.9, sill=False)
-        bb(-0.19, 0.19, -2.2, 0.0, 11.75, 12.15, 'Beam')
-        seg((-0.13, -1.75, 11.45), (0.13, -1.75, 11.45), 0.45, 'WoodL', segs=8)
-        bb(-0.18, 0.18, -1.82, -1.68, 10.7, 11.75, 'Glass')
+        bb(-0.15, 0.15, -1.4, 0.0, 11.85, 12.2, 'Beam')       # a rope drum on a stub: no long arm, nothing hangs
+        seg((-0.27, -1.0, 11.95), (0.27, -1.0, 11.95), 0.52, 'Thatch', segs=8)
     # street-side corner of the right wall, left wall, back wall
     with frame((x1, 0, 0), math.pi / 2):
         for u in (y0 + 0.24, -3.4, y1 - 0.24):
@@ -430,6 +430,7 @@ def cottage_04():
     w0, w1, v0 = -5.0, 0.6, -5.5             # wing, gable to the street
     zs, zw = 4.8, 7.1
     tones = ('StoneD', 'StoneL')
+    light = ('StoneL', 'StoneL', 'StoneL', 'StoneD')
     corner = ('StoneL', 'StoneD', 'StoneL')
     tp = math.tan(math.radians(50))
     dt = 0.4 / math.cos(math.radians(50))
@@ -450,10 +451,6 @@ def cottage_04():
         for xe in (X0 - 0.55, X1 + 0.55):
             beam((xe, ym + sg * (half + ov + 0.05), zw - ov * tp + 0.18), (xe, ym, zr + 0.24), 0.2, 0.62, 'ShingleD')
         beam((xm + sg * (whalf + ov + 0.05), vj - 0.75, zw - ov * tp + 0.18), (xm, vj - 0.75, wr + 0.24), 0.2, 0.62, 'ShingleD')
-        n = (0, sg * math.sin(math.radians(50)), math.cos(math.radians(50)))
-        for x, f in (((3.4, 0.27),) if sg < 0 else ((-3.0, 0.27), (2.5, 0.52))):
-            y = ym + sg * (half + ov) * (1 - f)
-            moss((x, y, zw - ov * tp + (zr - zw + ov * tp) * f + dt - 0.02), (sg * -1, 0, 0), n, 2.2, 0.38, int(x * 3 + 20))
     prism([(ym - 0.45, zr + dt - 0.28), (ym, zr + dt + 0.32), (ym + 0.45, zr + dt - 0.28)], X0 - 0.7, X1 + 0.7, 'x', 'ShingleD', n=2, sag=0.14)
     prism([(xm - 0.45, wr + dt - 0.28), (xm, wr + dt + 0.32), (xm + 0.45, wr + dt - 0.28)], vj - 0.9, ym - 0.6, 'y', 'ShingleD', n=2, sag=0.05)
     # wing front: wide window over the herb box, boarded loft standing out on joist ends
@@ -466,9 +463,7 @@ def cottage_04():
     quoins(w0, v0, -1, -1, -0.6, zs - 0.45, corner)
     quoins(w1, v0, 1, -1, -0.6, zs - 0.45, corner)
     with frame((0, vj, 0)):
-        rail(w0 - 0.05, w1 + 0.05, zs + 0.18, w=0.42, d=0.26)
-        rail(w0, xm - 0.95, zw + 0.1, w=0.36)
-        rail(xm + 0.95, w1, zw + 0.1, w=0.36)
+        bb(w0 - 0.23, w1 + 0.23, -0.26, 0.0, zs - 0.03, zs + 0.39, 'Beam', drop=DB)
         for u in (w0 + 0.2, w1 - 0.2):
             post(u, zs, zw, w=0.42)
         for k in range(1, 6):
@@ -506,15 +501,16 @@ def cottage_04():
     bb(3.75, px - 0.5, py + 0.2, py + 0.32, 1.7, 1.95, 'WoodL')
     for k in range(3):
         bb(4.0 + k * 0.52, 4.16 + k * 0.52, py + 0.2, py + 0.32, 0.4, 1.7, 'WoodL')
-    lamp(1.0 + 1.25, py + 0.25, zb - 0.95)
-    bb(2.21, 2.29, py + 0.21, py + 0.29, zb - 0.45, zb - 0.4, 'Glass')
+    with frame((w1, 0, 0), math.pi / 2):     # lantern on the wing's wall beside the door, clear of the way in
+        lantern(-3.0, 3.6, out=0.6)
     with frame((0, Y0, 0)):
         door(2.15, 2.15, 4.2, 0.45)
         window(4.75, 2.1, 1.3, 1.75)
-        stones(3.6, X1 - 0.3, 0.4, 5.0, 23, tones, 0.42, skip=((3.7, 5.8, 1.5, 4.2),))
+        stones(3.6, X1 - 0.3, 0.4, 5.0, 23, tones, 0.3, skip=((3.7, 5.8, 1.5, 4.2),))
     # right side: the chimney; stone and one window each side of it
     with frame((X1, 0, 0), math.pi / 2):
-        stones(Y0 + 1.0, Y1 - 1.2, -0.3, zs - 0.4, 25, tones, 0.3, skip=((0.7, 3.9, -2, 9),))
+        stones(Y0 + 0.1, 0.95, -0.3, zs - 0.2, 25, light, 0.62, w=(0.75, 1.15))
+        stones(3.65, Y1 - 1.1, -0.3, zs - 0.4, 26, light, 0.7, w=(0.7, 1.0))
         rail(Y0, Y1, zs + 0.1, w=0.4)
         for u in (0.3, 4.3):
             post(u, zs + 0.2, zw + (half - abs(u - ym)) * tp, w=0.16, d=0.05)
@@ -524,12 +520,12 @@ def cottage_04():
     bb(X1 - 0.12, X1 + 1.52, 1.43, 3.17, 12.2, 12.65, 'StoneD')
     bb(X1 + 0.3, X1 + 1.1, 1.85, 2.75, 12.9, 13.12, 'Glass')
     with frame((X1 + 1.35, 0, 0), math.pi / 2):
-        stones(1.0, 3.6, -0.2, 5.0, 27, tones, 0.3)
-        stones(1.6, 3.0, 6.8, 12.0, 28, tones, 0.22)
+        stones(1.0, 3.6, -0.2, 5.0, 27, light, 0.45)
+        stones(1.6, 3.0, 6.8, 12.0, 28, light, 0.2)
     # left side
     with frame((X0, 0, 0), -math.pi / 2):
         window(-2.3, 2.1, 1.5, 1.75, shutters='WoodL')
-        stones(-Y1 + 1.2, -Y0 - 0.4, -0.3, zs - 0.4, 29, tones, 0.3, skip=((-4.1, -0.5, 1.5, 4.2),))
+        stones(-Y1 + 1.2, -Y0 - 0.4, -0.3, zs - 0.4, 29, tones, 0.06, skip=((-4.1, -0.5, 1.5, 4.2),))
         rail(-Y1, -Y0, zs + 0.1, w=0.4)
         window(-ym, 6.6, 1.2, 1.6, lit=False, sill=False)
         for u in (-4.3, -0.3):
@@ -537,15 +533,16 @@ def cottage_04():
     with frame((w0, 0, 0), -math.pi / 2):
         window(3.3, 2.1, 1.2, 1.75, lit=False)
         rail(-Y0 + 0.0, -vj, zs + 0.1, w=0.4)
-        stones(1.2, 4.4, -0.3, zs - 0.4, 33, tones, 0.32, skip=((2.3, 4.3, 1.5, 4.2),))
+        stones(1.2, 4.4, -0.3, zs - 0.4, 33, tones, 0.08, skip=((2.3, 4.3, 1.5, 4.2),))
     with frame((w1, 0, 0), math.pi / 2):
         rail(vj, Y0, zs + 0.1, w=0.4)
+        stones(v0 + 1.2, Y0 - 0.2, 0.5, 2.9, 35, light, 0.3)
     # back
     with frame((0, Y1, 0), math.pi):
-        rail(-X1, -X0, zs + 0.1, w=0.4)
+        bb(-X1 - 0.22, -X0 + 0.22, -0.22, 0.0, zs - 0.1, zs + 0.3, 'Beam', drop=DB)
         window(-3.0, 2.1, 1.5, 1.75, shutters='WoodL')
         window(2.6, 2.1, 1.5, 1.75, lit=False, shutters='WoodL')
-        stones(-X1 + 1.2, -X0 - 1.2, -0.3, zs - 0.4, 31, tones, 0.2, skip=((-4.9, -1.1, 1.5, 4.2), (0.7, 4.5, 1.5, 4.2)))
+        stones(-X1 + 1.2, -X0 - 1.2, -0.3, zs - 0.4, 31, light, 0.13, skip=((-4.9, -1.1, 1.5, 4.2), (0.7, 4.5, 1.5, 4.2)))
         for k in range(5):
             post(-4.9 + k * 2.45, zs + 0.2, zw - 0.3, w=0.16, d=0.05)
     quoins(X1, Y1, 1, 1, -0.6, zs - 0.1, corner)
@@ -586,8 +583,10 @@ def workshop_03():
     prism([(y0, gh), (y1, gh), (y1, zw), (ym, zr), (y0, zw)], x0, x1, 'x', 'PlasterW', clip=inner)
     # inside the gate: a board wall, a lit panel behind the casks on the shelf
     bb(g0 - 0.05, g1 + 0.05, y0 + depth, y0 + depth + 0.2, 0.2, gh, 'WoodL')
-    bb(g0 + 0.95, g1 - 0.75, y0 + depth - 0.06, y0 + depth + 0.1, 2.9, 4.6, 'Glow')
+    bb(g0 + 0.7, g1 - 0.45, y0 + depth - 0.06, y0 + depth + 0.1, 2.65, 4.85, 'Glow')
     bb(g0 - 0.05, g0 + 0.12, y0 + 0.1, y0 + depth, 0.2, gh, 'Boards')
+    bb(g0 + 0.1, g0 + 0.18, y0 + 0.45, y0 + 1.75, 2.2, 4.4, 'Glow')      # a second one on the side wall, for who comes from the right
+    bb(g0 + 0.1, g0 + 0.26, y0 + 1.04, y0 + 1.16, 2.2, 4.4, 'Beam')
     bb(g1 - 0.12, g1 + 0.05, y0 + 0.1, y0 + depth, 0.2, gh, 'Boards')
     bb(g0, g1, y0 + 0.1, y0 + depth, gh - 0.25, gh + 0.05, 'Beam')
     yr = y0 + depth - 0.5
@@ -628,8 +627,6 @@ def workshop_03():
             beam((s * xe, e[0], e[1] + 0.3), (s * xe, k[0], k[1] + 0.3), 0.2, 0.75, 'TileD')
         beam((s * xe, ya - 0.05, ze + 0.24), (s * xe, y0, zw + 0.24), 0.2, 0.68, 'TileD')
     prism([(ym - 0.48, zt - 0.3), (ym, zt + 0.36), (ym + 0.48, zt - 0.3)], -xe + run - 0.25, xe - run + 0.25, 'x', 'TileD')
-    for x, y, z, up, ls in ((5.0, ya + 0.35, ze + 0.35 * sl + 0.72, (0, -sl, 1), 2.6),):
-        moss((x, y, z), (1, 0, 0), up, ls, 0.38, int(x * 2 + 20))
     # loft dormer over the casks: gable with a lit window
     dx, dw = 3.0, 1.35
     yd, zb, zd = y0 + 0.35, zw + 0.6, 10.0
@@ -649,7 +646,7 @@ def workshop_03():
         bb(x - 0.23, x + 0.23, py - 0.22, py + 0.22, 0.15, zb - 0.3, 'Beam')
         bb(x - 0.36, x + 0.36, py - 0.36, py + 0.36, BASE, 0.75, 'Stone')
         beam((x, py, zb - 1.5), (x + br * 1.25, py, zb - 0.3), 0.26, 0.28)
-    # front wall: gate frame, leaves (one wide open, one ajar), window over the casks
+    # front wall: gate frame, both leaves wide open: the lit back wall shows from either side of the street, window over the casks
     with frame((0, y0, 0)):
         for u in (g0 - 0.2, g1 + 0.2):
             post(u, 0.2, gh + 0.4, w=0.46, d=0.3)
@@ -660,33 +657,35 @@ def workshop_03():
         rail(g1 + 0.4, x1, 5.35, w=0.34)
         brace((0.15, 1.4), (2.4, 5.1))
         window(4.6, 2.5, 2.0, 1.9, bars=2, shutters='Shutter')
-    for hinge, s, ang in ((g0, 1, -1.95), (g1, -1, 0.5)):
-        with frame((hinge, y0 - 0.1, 0), ang if s > 0 else ang):
+    for hinge, s, ang in ((g0, 1, -2.2), (g1, -1, 2.0)):
+        with frame((hinge, y0 - 0.1, 0), ang):
             w = 2.38
             bb(*sorted((0, s * w)), -0.09, 0.09, 0.28, gh - 0.08, 'Boards')
             for f in (0.33, 0.67):
-                for yy in ((-0.11, 0.11) if s > 0 else (-0.11,)):
+                for yy in (-0.11, 0.11):
                     cbox((0.08, 0.04, gh - 0.4), (s * w * f, yy, gh / 2 + 0.1), 'Beam', drop=('-x', '+x', '-z', '+z', '+y' if yy < 0 else '-y'))
             for z in (1.0, 4.4):
-                bb(*sorted((0, s * w * 0.9)), -0.16, 0.16 if s > 0 else 0.0, z, z + 0.28, 'Beam')
+                bb(*sorted((0, s * w * 0.9)), -0.16, 0.16, z, z + 0.28, 'Beam')
             a, b = (s * 0.15, 1.2), (s * w * 0.88, 4.45)
             beam((a[0], 0, a[1]), (b[0], 0, b[1]), 0.3, 0.26)
     # casks and staves under the arcade
     barrel((2.0, y0 - 1.0, 0.2), 0.78, 2.0, segs=7)
     barrel((3.6, y0 - 1.05, 0.2), 0.78, 2.0, segs=7)
-    barrel((2.8, y0 - 1.0, 2.2), 0.7, 1.7, segs=7)
     barrel((5.3, py + 0.35, 1.1), 0.95, 2.3, axis=(0, 1, 0), segs=8)
     for y in (py + 0.6,):
         bb(4.4, 6.2, y - 0.14, y + 0.14, 0.2, 0.5, 'Beam')
     for k in range(2):
         beam((0.5 + k * 0.32, y0 - 1.0 + 0.05 * k, 0.2), (0.4 + k * 0.3, y0 - 0.25, 3.7 - 0.28 * (k % 2)), 0.26, 0.1, 'WoodL')
-    # the trade's sign: a cask head on the beam between two posts
-    seg((3.2, py - 0.12, zb - 1.5), (3.2, py + 0.12, zb - 1.5), 0.86, 'Glass', segs=8)
-    seg((3.2, py - 0.18, zb - 1.5), (3.2, py + 0.18, zb - 1.5), 0.74, 'WoodL', segs=8)
-    for x in (2.75, 3.65):
-        bb(x - 0.05, x + 0.05, py - 0.05, py + 0.05, zb - 0.9, zb - 0.4, 'Glass', drop=('-z', '+z'))
-    lamp(-2.9, py, zb - 0.95)
-    bb(-2.94, -2.86, py - 0.04, py + 0.04, zb - 0.5, zb - 0.44, 'Glass')
+    # the trade's sign on the right post: a pale cask on a dark round board; the lantern on the middle post, gate side
+    sx, sy, sz = x1 - 0.2, py - 0.22, 4.5
+    seg((sx, sy, sz), (sx, sy - 0.12, sz), 0.7, 'WoodL', segs=8)
+    seg((sx, sy, sz), (sx, sy - 0.18, sz), 0.6, 'Glass', segs=8)
+    plate([(sx + u, sy - 0.25, sz + z) for u, z in ((-0.23, -0.46), (0.23, -0.46), (0.35, 0), (0.23, 0.46), (-0.23, 0.46), (-0.35, 0))],
+          0.08, 'PlasterW')
+    for z in (-0.25, 0.25):
+        cbox((0.62, 0.05, 0.06), (sx, sy - 0.26, sz + z), 'Glass', drop=DB)
+    with frame((-0.33, py, 0), -math.pi / 2):
+        lantern(0, 3.35, out=0.85)
     # sides and back
     for yaw, X, s in ((math.pi / 2, x1, 1), (-math.pi / 2, x0, -1)):
         with frame((X, 0, 0), yaw):
@@ -794,6 +793,8 @@ def build(k):
     lo = [min(v.co[i] for bm in bms for v in bm.verts) for i in range(3)]
     hi = [max(v.co[i] for bm in bms for v in bm.verts) for i in range(3)]
     mid = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 0))
+    if k == '03':       # v3 cut the hoist short; the footprint and the door stay where v2 had them
+        mid.y = -1.08
     for bm in bms:
         bmesh.ops.translate(bm, vec=-mid, verts=bm.verts)
         bm.normal_update()
@@ -919,9 +920,36 @@ if 'render' in ARGS:
         name = HOUSES[k][0]
         load(os.path.join(HERE, '%s_%s.glb' % (VER, name)))
         stage()
-        for n, loc, aim in ((1, (11, -26, 6), (0, 0, 7)), (2, (-9, -26, 17), (0, 0, 5.4)), (3, (-18, 24, 10), (0, 0, 6))):
+        two = {'03': ((-9, -26, 17), (0, 0, 5.4)), '04': ((24, -14, 7), (0, 0, 5.8)), '05': ((-3, -22, 6), (0, 0, 5.8))}[k]
+        for n, loc, aim in ((1, (11, -26, 6), (0, 0, 7)), (2, *two), (3, (-18, 24, 10), (0, 0, 6))):
             if not os.environ.get('SHOT') or str(n) in os.environ['SHOT']:
                 shoot(loc, aim, 26, '%s_%s_%d.jpg' % (VER, name, n))
+elif 'check' in ARGS:   # rays from all round the exported GLB: the first face hit must look at the ray's start
+    for k in [a for a in ARGS if a in HOUSES] or HOUSES:
+        clear()
+        bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, '%s_%s.glb' % (VER, HOUSES[k][0])))
+        vs, ps, names = [], [], []
+        for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+            assert o.name == o.data.name, (o.name, o.data.name)
+            n0 = len(vs)
+            vs += [o.matrix_world @ v.co for v in o.data.vertices]
+            for p in o.data.polygons:
+                ps.append([n0 + i for i in p.vertices])
+                names.append(o.name)
+        tree, rr = BVHTree.FromPolygons(vs, ps, epsilon=0.0), random.Random(3)
+        hits, bad = 0, {}
+        for _ in range(200000):
+            a, z = rr.uniform(0, 2 * math.pi), rr.choice((rr.uniform(0.5, 9), rr.uniform(9, 45)))
+            r = rr.uniform(14, 45)
+            p = Vector((r * math.cos(a), r * math.sin(a), z))
+            d = (Vector((rr.uniform(-7.5, 7.5), rr.uniform(-7, 7), rr.uniform(0, 15))) - p).normalized()
+            hit, no, i, _ = tree.ray_cast(p, d)
+            if hit is not None and hit.z > 0.02:
+                hits += 1
+                if no.dot(d) > 1e-3:
+                    q = bad.setdefault(names[i], [0, [round(c, 1) for c in hit]])
+                    q[0] += 1
+        print('CHECK', HOUSES[k][0], 'tris', len(ps), 'hits', hits, 'back faces first', sum(q[0] for q in bad.values()), bad)
 else:
     for k in [a for a in ARGS if a in HOUSES] or HOUSES:
         build(k)
