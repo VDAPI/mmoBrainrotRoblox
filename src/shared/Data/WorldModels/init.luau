@@ -405,8 +405,8 @@ local PLACEMENTS: { Placement } = {
 		clears = {
 			{ 0, 0, 17 },
 			{ 0, -22, 16 },
-			{ -4, -42, 9 },
-			{ -3, -59, 9 },
+			{ -4, -42, 12 },
+			{ -5, -60, 13 },
 			{ -33.8, -25.7, 23 },
 			{ 32, -26, 17 },
 			{ -62, -31, 9 },
@@ -701,9 +701,9 @@ local PLACEMENTS: { Placement } = {
 			{ x = 0, y = 0, rIn = 60, rOut = 76, h = -0.5, material = "Ground" },
 			{ x = -44, y = 36, rIn = 8, rOut = 11, h = 0, material = "Ground" }, -- the fallen tower's foot
 		},
-		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground: from 27, a stud into the stairs'
+		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground: from 26.65, a stud of the world into the stairs'
 		-- wedge (a column of ground is 4 wide: from 25 a ditch 4 deep opened before the first step)
-		holes = { { x = 42, y = 35, rx = 5, ry = 8, depth = 5, rect = true } },
+		holes = { { x = 42, y = 34.825, rx = 5, ry = 8.175, depth = 5, rect = true } },
 		clear = 84,
 		persistent = false,
 		replacesBuilds = { "manor" },
