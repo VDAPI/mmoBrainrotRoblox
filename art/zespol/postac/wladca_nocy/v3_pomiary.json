@@ -1,0 +1,101 @@
+{
+  "rzecz": "postac.wladca_nocy",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnie": 328,
+    "L2_Mundur": 3306,
+    "L3_Peleryna": 2162,
+    "L4_Kolnierz": 1485,
+    "L5_Ozdoby": 1764,
+    "L6_Buty": 1221
+  },
+  "trojkaty_razem": 10266,
+  "limity": {
+    "stroj": 12000,
+    "cel": "9000-11000",
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnie": "lupkowe spodnie z karminowo-zlotym lampasem",
+    "L2_Mundur": "czarny mundur: plastron ze zlotym szamerunkiem, dwa rzedy guzikow, stojka, rekawy, karminowe mankiety, poly rozciete z przodu",
+    "L3_Peleryna": "peleryna wycieta jak skrzydlo nietoperza, zebra, haft nietoperzy w podszewce (kosci Cape1..Cape3)",
+    "L4_Kolnierz": "wielki stojacy kolnierz z karminowa podszewka, zlote zebra i pazurki",
+    "L5_Ozdoby": "epolety z fredzlami, brosza-nietoperz z matowym granatem, lancuchy, akselbanty, szarfa, klucz do krypty",
+    "L6_Buty": "huzarskie buty ze zlotym brzegiem i chwostem, zamszowe rekawiczki, pierscienie"
+  },
+  "materialy": {
+    "czarny aksamit (barwiony)": "#3B3738",
+    "karminowy jedwab": "#6F2B30",
+    "karminowy aksamit mankietow": "#6F2B30",
+    "czarna mora plastronu": "#3B3738",
+    "welna spodni": "#5C5958",
+    "skora butow": "#2D2928",
+    "zamsz rekawiczek": "#77706A",
+    "stare zloto": "#A8854B",
+    "granat": "#6E1F2B",
+    "stary braz klucza": "#8F7A58"
+  },
+  "akcesoria": [
+    "epolety z fredzlami",
+    "brosza-nietoperz z granatem",
+    "dwa lancuchy",
+    "akselbanty",
+    "szarfa z fredzlami",
+    "klucz do krypty",
+    "trzy pierscienie",
+    "chwosty przy butach",
+    "zlote pazurki kolnierza",
+    "rekawiczki"
+  ],
+  "neon": "brak",
+  "pointlight": "brak",
+  "kosci_peleryny": [
+    "Cape1",
+    "Cape2",
+    "Cape3"
+  ],
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "wykorzystanie_atlasu": 0.848
+  },
+  "gestosc_px_na_stud": 86.7,
+  "szerokosci_studs": {
+    "barki": 2.637,
+    "talia": 2.76,
+    "dol": 2.767
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.637,
+    "talia": 2.76,
+    "dol": 2.767
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, bieg",
+    "rest": 4,
+    "walk": 2,
+    "run": 3,
+    "elementy": {
+      "rest:trousers_Left>LowerTorso": 2,
+      "rest:trousers_Right>LowerTorso": 2,
+      "run:trousers_Left>LowerTorso": 2,
+      "walk:trousers_Left>LowerTorso": 1,
+      "walk:trousers_Right>LowerTorso": 1,
+      "run:trousers_Right>LowerTorso": 1
+    }
+  },
+  "warstwa_w_warstwe": {
+    "metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych)",
+    "rest": 33,
+    "walk": 0,
+    "run": 0,
+    "pary": {
+      "rest:cuff_Leftxsash": 17,
+      "rest:cuff_Rightxsash": 16
+    }
+  }
+}

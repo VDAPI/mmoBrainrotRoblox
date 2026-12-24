@@ -46,6 +46,17 @@ function HeadPieces.hairMode(outfit: string?): HeadB.HairMode
 	return def.hair or HeadB.OUTFIT_HAIR[outfit] or (if def.hood == true then "none" else "all")
 end
 
+-- Whether a body B outfit hides the hairstyle `hairId` altogether (HeadB.OUTFIT_STYLES): it would stand through it.
+function HeadPieces.hidesHair(outfit: string?, hairId: string): boolean
+	local rule = if outfit then HeadB.OUTFIT_STYLES[outfit] else nil
+	if not rule then
+		return false
+	elseif rule.only and not table.find(rule.only, hairId) then
+		return true
+	end
+	return rule.never ~= nil and table.find(rule.never, hairId) ~= nil
+end
+
 -- The modelled group worn for the choice `id`: its own, the closest one that is there (HeadB.nearest), else the first of
 -- `any` that is there; nil = nothing to wear.
 function HeadPieces.pick(id: string, has: (group: string) -> boolean, any: { string }?): string?

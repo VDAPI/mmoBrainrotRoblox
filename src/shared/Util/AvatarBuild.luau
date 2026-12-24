@@ -2606,6 +2606,8 @@ function AvatarBuild.applyProcedural(
 		elseif kitWorn and ClassKit.coversHair(spec.kit) then "none"
 		else "all"
 	local hatted = hairMode ~= "all"
+	-- postac R14: a hairstyle this outfit has no room for (Data/HeadB.OUTFIT_STYLES)
+	local unfit = outfitB ~= nil and spec.hair ~= nil and HeadPieces.hidesHair(outfitB, spec.hair.id)
 	local sculpted = wearsHeadB(ctx, spec)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
@@ -2613,7 +2615,7 @@ function AvatarBuild.applyProcedural(
 		for _, item in spec.accessories do
 			local template = clothes and clothes:FindFirstChild(`a{item.id}`)
 			local covered = (kitWorn and spec.kitDrop ~= nil and spec.kitDrop[item.id] == true)
-				or (hatted and item.type == "Hair")
+				or ((hatted or unfit) and item.type == "Hair")
 			if template and template:IsA("Accessory") and not covered then
 				local worn = template:Clone()
 				worn:SetAttribute(ASSET_ATTRIBUTE, true)
@@ -2644,7 +2646,7 @@ function AvatarBuild.applyProcedural(
 	end
 	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
 	-- kit's own (owner 2026-12-08 night), else the Roblox hair; on a sculpted head the hair made on it (Data/HeadB)
-	local bare = if sculpted then hairMode == "none" else hatted
+	local bare = unfit or (if sculpted then hairMode == "none" else hatted)
 	local hair = if bare or (spec.hair and spec.hair.hooded and not kitWorn) then nil else spec.hair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)

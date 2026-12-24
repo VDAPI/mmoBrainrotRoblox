@@ -18565,3 +18565,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `client/Util/QuestThings` (cierń, kryształ, `untack`), `Logic/QuestThings` (`stallionTacked`, `taken` dla zadań pobocznych), `DecorController`
   (kępki), kotwice `wild_stallion` i `fp_watch_shield_3`, `tools/mountgear/bare_horse.py` → `art/mounts/gear/gear_mountskin_horse_bare.glb`
   (kopia w `art/zespol/questy/do_importu`, `CO-WGRAC-questy-kon.txt`). Czeka na import i drugie obejrzenie.
+
+## 2026-12-23 postac R14: Władca Nocy, Wędrowiec Zmierzchu w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/wladca_nocy.py`, `wedrowiec_zmierzchu.py`, wariant v3, 10 266 i 10 317 trójkątów);
+  `roblox_b.py`: 2 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), `HeadB.OUTFIT_STYLES` + `HeadPieces.hidesHair` + `AvatarBuild`, testy `headb.spec` i `wardrobeshelf.spec`,
+  2 pola w `ui_shop_10.png`, barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_9.fbx`). Paczka: `garderoba/do_importu/R14-stroje` +
+  `CO-WGRAC-R14-stroje.txt`. Bez Studio.

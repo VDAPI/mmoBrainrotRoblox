@@ -4224,6 +4224,12 @@
    "i": 238,
    "src": "tylko_2d/kosmetyki/outfit_lc_nightlord_black.png"
   },
+  "kosmetyki/outfit_lc_nightlord_black_b": {
+   "atlas": "shop",
+   "h": "c73876715fe3",
+   "i": 582,
+   "src": "tylko_2d/kosmetyki/outfit_lc_nightlord_black_b.png"
+  },
   "kosmetyki/outfit_lc_nightlord_violet": {
    "atlas": "shop",
    "h": "5c347525cf24",
@@ -4379,6 +4385,12 @@
    "h": "eb0d790b9078",
    "i": 242,
    "src": "tylko_2d/kosmetyki/outfit_lc_wanderer_indigo.png"
+  },
+  "kosmetyki/outfit_lc_wanderer_indigo_b": {
+   "atlas": "shop",
+   "h": "b637ea0be84b",
+   "i": 583,
+   "src": "tylko_2d/kosmetyki/outfit_lc_wanderer_indigo_b.png"
   },
   "kosmetyki/outfit_lc_wanderer_moss": {
    "atlas": "shop",
@@ -7338,7 +7350,7 @@
   "ui_shop_07.png": "747121fa3d95",
   "ui_shop_08.png": "99c270c6c6bb",
   "ui_shop_09.png": "aaf8e3253c77",
-  "ui_shop_10.png": "7bf858accd97",
+  "ui_shop_10.png": "641922cda5be",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",
