@@ -8789,6 +8789,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
   czeka na Gwiezdną Suknię.
 
+### testmode: tryb testowy Studia (2026-12-24)
+- `/testmode` (tylko Studio, do końca Play): `DataService` odpina dane od profilu, więc ProfileStore zapisuje kopię z chwili
+  włączenia, a `HasDataStoreAccess()` mówi „nie”, co przełącza pocztę, gildie, nazwy, aukcje i rankingi na pamięć.
+  Wyłączyć się nie da, bo powrót do zapisu musiałby cofać stan gry; kończy go Stop.
 ## 2026-12-24 kreator: podgląd bez nakrycia głowy
 - „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
   cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
