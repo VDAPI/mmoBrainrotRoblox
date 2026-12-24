@@ -409,9 +409,6 @@ local BIOMES: { [string]: { count: number, mix: { { string | number } } } } = {
 	},
 }
 
--- S48: boss chambers on the cave engine get the cave's small things too (the others have no floor function).
-BIOMES.dungeon = BIOMES.cave
-
 -- S46: the Ashen Wastes (ash heaps, charred twigs, basalt and obsidian, salt plates, mud flakes, broken weapons,
 -- rusty scrap, rags, slag, glowing coals, charred planks, potsherds, scorched bricks, sand ripples, carapaces, wyvern
 -- scales, slab and statue chips, coins, linen strips, turquoise pebbles).
@@ -967,7 +964,7 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 	local parts: { BasePart } = {}
 	local portals = Portals.onMap(map.id)
 	local biome = BIOMES[map.biome]
-	if not biome or (map.biome == "dungeon" and not CaveTerrain.has(map.id)) then
+	if not biome then -- also the boss halls: their Blender models dress them (loose crystals and bones shone as white bits)
 		return parts
 	end
 	local themed = Areas.byMap[map.id] ~= nil and Areas.byMap[map.id].areas[1].decor ~= nil

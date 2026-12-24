@@ -125,7 +125,7 @@ for _, map in Maps.byId do
 			target = `{regionId}_cave`,
 			kind = "exit",
 			x = 0,
-			z = 78,
+			z = 90, -- the shrine is 21 studs deep: closer, the camera behind the arrival point (0, 60) stood inside it
 			rot = 0,
 			arrive = if entrance then { x = entrance.x - 24, z = entrance.z } else nil,
 		})
