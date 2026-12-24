@@ -24,8 +24,6 @@ def git(*args):
 
 def read(path):
     full = os.path.join(ROOT, path)
-    if os.path.exists(full):
-        return open(full, 'rb').read(), 'tree'
     commit = git('log', '--all', '-1', '--format=%H', '--diff-filter=AM', '--', path).decode().strip()
     return (git('show', '%s:%s' % (commit, path)), commit[:10]) if commit else (None, None)
 
@@ -48,6 +46,13 @@ def main():
     for f in git('log', '--all', '--format=', '--name-only', '--diff-filter=AM', '--', 'art/zespol/miasto/do_importu/*.glb').decode().split('\n'):
         if f:
             exports[os.path.basename(f)[:-4]] = f
+    newest = {}  # import file -> its last commit: a corrected model keeps its name
+    commit = ''
+    for line in git('log', '--all', '--format=@%H', '--name-only', '--diff-filter=AM', '--', 'art/zespol/miasto/do_importu/*.glb').decode().split('\n'):
+        if line.startswith('@'):
+            commit = line[1:11]
+        elif line:
+            newest.setdefault(line, commit)
     old = {}
     out_file = os.path.join(HERE, 'sources.json')
     if os.path.exists(out_file):
@@ -62,7 +67,7 @@ def main():
             pick = uploads[name]
         else:
             pick = src
-        if old.get(name, {}).get('file') == pick and os.path.exists(target) and not os.path.exists(os.path.join(ROOT, pick)):
+        if old.get(name, {}).get('file') == pick and os.path.exists(target) and newest.get(pick, old[name]['at']) == old[name]['at']:
             out[name] = old[name]
             continue
         if pick.startswith('/'):
