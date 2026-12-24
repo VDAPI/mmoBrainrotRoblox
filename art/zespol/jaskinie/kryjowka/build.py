@@ -19,7 +19,8 @@ PAL = {
     'granat': ('#24345A', 'Fabric', .95, 0, 0), 'wino': ('#5E2A30', 'Fabric', .95, 0, 0), 'zloto': ('#C8963C', 'Metal', .45, .6, 0),
     'papier': ('#D9C89C', 'SmoothPlastic', .95, 0, 0), 'tusz': ('#38291F', 'SmoothPlastic', .95, 0, 0), 'siano': ('#A0874E', 'Fabric', .97, 0, 0),
     'strzecha': ('#6B5836', 'Fabric', .97, 0, 0),
-    'kosc': ('#CFC6AE', 'SmoothPlastic', .8, 0, 0), 'swiatlo': ('#FFB35C', 'Neon', .6, 0, .55), 'ogien': ('#FF7A2E', 'Neon', .6, 0, .55),
+    'skala': ('#4C566A', 'Slate', .95, 0, 0),
+    'kosc': ('#7E7462', 'SmoothPlastic', .8, 0, 0), 'swiatlo': ('#FFB35C', 'Neon', .6, 0, .55), 'ogien': ('#FF7A2E', 'Neon', .6, 0, .55),
     'ksiezyc': ('#C9DBFF', 'Neon', 1, 0, 1.5), 'szron': ('#BFE0F2', 'SmoothPlastic', .4, 0, 0),
 }
 # what the helpers call their stuff -> one of the few colours above (one mesh per colour, at most 8 in a model)
@@ -27,14 +28,14 @@ MERGE = {'belka': 'bal', 'korzen': 'bal', 'skrzynia': 'deska', 'beczka': 'deska2
          'zagiel': 'plandeka', 'morski': 'granat', 'srebro': 'zloto', 'okno': 'swiatlo'}
 OWN = {     # a model's own merges, on top of MERGE
     'cargo1': {'zelazo': 'bal', 'deska2': 'deska', 'wino': 'granat', 'zagiel': 'granat', 'plandeka': 'granat'}, 'cargo2': {'deska': 'deska2', 'zelazo': 'bal'}, 'banners': {'zelazo': 'bal'},
-    'loot': {'papier': 'len', 'plandeka': 'wino', 'deska': 'deska2', 'bal': 'deska2'}, 'fence': {'len': 'siano', 'deska2': 'bal'},
+    'loot': {'granat': 'wino', 'papier': 'len', 'plandeka': 'wino', 'deska': 'deska2', 'bal': 'deska2'}, 'fence': {'len': 'siano', 'deska2': 'bal'},
     'boarhouse': {'len': 'siano', 'deska2': 'deska', 'zloto': 'siano', 'papier': 'siano', 'wino': 'granat'}, 'pit': {'deska2': 'deska', 'len': 'siano'},
-    'garland': {'zelazo': 'bal', 'granat': 'len'}, 'hay': {'len': 'siano', 'deska2': 'bal'}, 'bar': {'zelazo': 'bal', 'papier': 'len', 'granat': 'len'}, 'rug': {'zloto': 'len'},
-    'hub': {'zelazo': 'bal'}, 'gate': {'deska2': 'deska', 'zelazo': 'bal'}, 'gallery1': {'zelazo': 'bal', 'zloto': 'len'}, 'gallery2': {'zelazo': 'bal'}, 'bridge': {'deska2': 'deska', 'granat': 'len'},
+    'garland': {'zelazo': 'bal', 'granat': 'len'}, 'hay': {'len': 'siano', 'deska2': 'bal'}, 'bar': {'deska2': 'deska', 'zelazo': 'bal', 'papier': 'len', 'granat': 'len'}, 'rug': {'zloto': 'len'},
+    'hub': {'zelazo': 'bal'}, 'gate': {'deska2': 'deska', 'zelazo': 'bal'}, 'gallery1': {'wino': 'granat', 'zelazo': 'bal', 'zloto': 'len'}, 'gallery2': {'zelazo': 'bal'}, 'bridge': {'zelazo': 'deska', 'deska2': 'deska', 'granat': 'len'},
     'throne': {'deska2': 'deska', 'zelazo': 'bal', 'papier': 'len'}, 'boat': {'zelazo': 'bal', 'wino': 'granat', 'papier': 'len'},
     'dock': {'zelazo': 'bal', 'wino': 'granat', 'plandeka': 'granat'}, 'rack': {'zelazo': 'bal', 'wino': 'granat'}, 'hang': {'deska2': 'deska'},
-    'bell': {'deska2': 'bal', 'kosc': 'len'}, 'crane': {'zelazo': 'bal', 'deska2': 'deska'}, 'frame': {'deska2': 'deska'}, 'chandelier': {'papier': 'len', 'deska': 'bal'},
-    'mapwall': {'tusz': 'bal', 'deska2': 'deska', 'zelazo': 'bal', 'len': 'papier'}, 'table': {'tusz': 'bal', 'len': 'papier', 'deska2': 'deska'}, 'stand': {'kosc': 'len', 'deska2': 'deska', 'zelazo': 'bal'},
+    'bell': {'zelazo': 'bal', 'deska2': 'bal', 'kosc': 'len'}, 'crane': {'zelazo': 'bal', 'deska2': 'deska'}, 'frame': {'zelazo': 'bal', 'deska2': 'deska'}, 'repair': {'deska2': 'bal', 'zelazo': 'bal', 'wino': 'granat', 'zloto': 'len', 'papier': 'len'}, 'chandelier': {'papier': 'len', 'deska': 'bal'},
+    'mapwall': {'wino': 'bal', 'tusz': 'bal', 'deska2': 'deska', 'zelazo': 'bal', 'len': 'papier'}, 'table': {'wino': 'bal', 'tusz': 'bal', 'len': 'papier', 'deska2': 'deska'}, 'stand': {'kosc': 'plandeka', 'zloto': 'len', 'deska2': 'deska', 'zelazo': 'bal'},
 }
 own = {}
 ALPHA = {'ksiezyc': .014}
@@ -84,6 +85,16 @@ def hull(m, pts, M=None):
     merge(b, m)
 
 
+def tube(m, ring, z0, z1, M=None):
+    """The sides alone of a prism over `ring` (counter-clockwise): its ends are hidden in something else."""
+    b = bmesh.new()
+    lo, hi = ([b.verts.new((M or Matrix()) @ Vector((x, y, z))) for x, y in ring] for z in (z0, z1))
+    for i in range(len(ring)):
+        j = (i + 1) % len(ring)
+        b.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    merge(b, m)
+
+
 def box(m, c, s, rot=(0, 0, 0)):
     hull(m, [(x * s[0] / 2, y * s[1] / 2, z * s[2] / 2) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], mtx(c, rot))
 
@@ -94,7 +105,7 @@ def beam(m, a, b, t, w=None):
     w = w or t
     M = Matrix.Translation((a + b) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
     if m == 'lina':     # ropes: three sides are enough
-        return hull(m, [(t * .62 * math.cos(q), t * .62 * math.sin(q), z * d.length / 2) for q in (.5, 2.6, 4.7) for z in (-1, 1)], M)
+        return tube(m, [(t * .62 * math.cos(q), t * .62 * math.sin(q)) for q in (.5, 2.6, 4.7)], -d.length / 2, d.length / 2, M)
     hull(m, [(x * w / 2, y * t / 2, z * d.length / 2) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], M)
 
 
@@ -223,7 +234,7 @@ def hook(c, s, m='zloto', d=.16, rz=0.0):
 def crate(c, s=2.8, rz=0.0, h=None, m='skrzynia', mark=False):
     h = h or s
     with at(c, rz):
-        box(m, (0, 0, h / 2), (s, s, h))
+        tube(m, [(-s / 2, -s / 2), (s / 2, -s / 2), (s / 2, s / 2), (-s / 2, s / 2)], .3, h - .3)
         for z in (.2, h - .2):
             box('belka', (0, 0, z), (s + .2, s + .2, .4))
         beam('belka', (-s / 2 + .3, -s / 2 - .04, .3), (s / 2 - .3, -s / 2 - .04, h - .3), .1, .34)
@@ -237,20 +248,21 @@ def barrel(c, h=3.4, r=1.3, rz=0.0, lie=False):
         q = [2 * math.pi * (i + .5) / n for i in range(n)]
         hull('beczka', [(k * r * math.cos(a), k * r * math.sin(a), z) for a in q for k, z in ((.8, 0), (1, h * .35), (1, h * .65), (.8, h))])
         for z in (.2, .8):
-            limb('zelazo', (0, 0, h * z - .16), (0, 0, h * z + .16), r * .985, r * .985, n)
+            tube('zelazo', [(r * .985 * math.cos(a), r * .985 * math.sin(a)) for a in q], h * z - .16, h * z + .16)
 
 
 def sack(c, s=1.0, rz=0.0, seed=1):
     x, y, z = c
     ball('worek', (x, y, z + .95 * s), (1.15 * s, .95 * s, 1.05 * s), seed, 13, (0, 0, rz))
     limb('worek', (x, y, z + 1.7 * s), (x + .1, y, z + 2.35 * s), .3 * s, .55 * s, 5)
-    limb('lina', (x, y, z + 1.72 * s), (x, y, z + 1.9 * s), .42 * s, .42 * s, 5)
+    tube('lina', [(x + .42 * s * math.cos(a), y + .42 * s * math.sin(a)) for a in (.6, 1.9, 3.1, 4.4, 5.7)], z + 1.72 * s, z + 1.9 * s)
 
 
 def silk(c, L=4.4, r=.6, rz=0.0, m='morski'):
     with at(c, rz):
-        limb(m, (-L / 2, 0, r), (L / 2, 0, r), r, r, 7)
-        limb('lina', (L * .2 - .14, 0, r), (L * .2 + .14, 0, r), r * 1.05, r * 1.05, 7)
+        limb(m, (-L / 2, 0, r), (L / 2, 0, r), r, r, 6)
+        with at((L * .2, 0, r), 0, 0, 90):
+            tube('lina', [(r * 1.07 * math.cos(a), r * 1.07 * math.sin(a)) for a in [math.pi * (i + .5) / 3 for i in range(6)]], -.14, .14)
 
 
 def silks(c, rz=0.0, L=4.4, r=.6, cols=('morski', 'wino', 'granat', 'plotno', 'zagiel')):
@@ -663,6 +675,105 @@ def boat():
         lantern((x, y, z), 1.35, 0 if y > 0 else 1.2)
 
 
+def repair():
+    """The hall's great piece: a smugglers' lugger hauled out for repair, 38 long along X (bow at -X), on trestles, a hole in
+    its side, contraband under a tarpaulin on its deck; its mast lies along the side with the sail furled on it."""
+    # x, half beam at the rail, at the bilge, z of the rail, the bilge, the keel
+    ST = [(-19.5, .3, .2, 12.6, 6.4, 3.4), (-15, 3.0, 1.6, 11.2, 5.0, 2.5), (-8.5, 5.0, 3.6, 9.8, 4.3, 2.1), (-2, 5.7, 4.4, 9.2, 4.2, 2.0),
+          (4.5, 5.6, 4.3, 9.3, 4.2, 2.0), (11, 5.0, 3.5, 10.2, 4.6, 2.2), (16.5, 4.0, 2.2, 11.8, 5.6, 2.9)]
+    N = 4
+
+    def sec(i):
+        x, a, b, zr, zb, zk = ST[i]
+        p = [Vector((x, a + (b - a) * (k / N) ** 1.7 + .5 * math.sin(math.pi * k / N) * min(1, a / 3), zr + (zb - zr) * k / N)) for k in range(N + 1)]
+        return p + [Vector((x, 0, zk))]
+    for i in range(len(ST) - 1):
+        a, b = sec(i), sec(i + 1)
+        for s in (-1, 1):
+            f = Vector((1, s, 1))
+            for j, m in enumerate(('granat', 'deska', 'deska2', 'deska', 'bal')):
+                if s < 0 and (i, j) in ((3, 1), (3, 2), (2, 2)):      # the hole
+                    continue
+                out = .12 * (j % 2)         # clinker: every other strake stands out
+                o = Vector((0, s * out, 0))
+                q = [a[j] * 1, b[j] * 1, b[j + 1] * 1, a[j + 1] * 1]
+                quad(m, [p * f + o for p in q[:3]])
+                quad(m, [p * f + o for p in (q[0], q[2], q[3])])
+            beam('len', a[0] * f, b[0] * f, .5, .7)                                       # the pale rail
+            beam('bal', a[1] * f + Vector((0, s * .15, 0)), b[1] * f + Vector((0, s * .15, 0)), .36)
+    # the stern, stem and keel
+    q = sec(len(ST) - 1)
+    quad('deska', [p * Vector((1, s, 1)) for s, ps in ((1, q), (-1, list(reversed(q))[1:])) for p in ps])
+    beam('bal', (-18.2, 0, 2.9), (-20.6, 0, 14.6), .9, 1.1)
+    beam('bal', (-18.4, 0, 2.7), (-8, 0, 1.75), .8)
+    beam('bal', (-8, 0, 1.75), (16.8, 0, 2.2), .8)
+    hull('bal', [(x, y, z) for x, z in ((16.6, 2.4), (18.9, 2.4), (18.3, 10.6), (16.6, 10.6)) for y in (-.25, .25)])        # the rudder
+    # ribs in the hole, the dark inside behind them; new pale planks: one nailed on, one hanging by its end
+    for x in (-6.6, -4.4, -2.2, 0, 2.2, 4.2):
+        beam('bal', (x, -5.55, 8.4), (x, -4.2, 4.0), .55, .6)
+    quad('bal', [(-8.4, -3.6, 8.6), (4.6, -4.2, 8.6), (4.6, -3.0, 4.2), (-8.4, -2.8, 4.2)])
+    box('len', (-3.4, -6.05, 7.75), (8.4, .2, .95), (7, -.6, 0))
+    box('len', (2.6, -5.9, 5.3), (7.0, .2, .95), (12, 15, 0))
+    # deck and the goods under the tarpaulin, crates and casks at its open end
+    hull('deska', [(x, y, 8.3) for x, y in ((-14, 2.6), (-8.5, 4.6), (4.5, 5.1), (16, 3.8), (16, -3.8), (4.5, -5.1), (-8.5, -4.6), (-14, -2.6))] + [(0, 0, 7.9)])
+    H = lambda u: 5.2 * (math.sin(math.pi * min(1, .1 + u * 1.02)) ** .45) * (1 + .13 * math.sin(u * 13))
+    P = lambda u, v: (-7.6 + 17 * u, -5.0 + 10.0 * v, 8.9 + H(u) * min(1, math.sin(math.pi * (.06 + v * .88)) ** .5 * 1.05) + .22 * math.sin(u * 23 + v * 9))
+    cloth('plandeka', P, 9, 6, False)
+    patches(P, ((.16, .12, .34, .4), (.62, .16, .78, .46)), .14, 'plandeka', .16)
+    for u in (.2, .5, .8):
+        pr = None
+        for k in range(7):
+            q = Vector(P(u, k / 6)) + Vector((0, 0, .14))
+            if pr:
+                beam('lina', pr, q, .26)
+            pr = q
+        beam('lina', Vector(P(u, 0)), (P(u, 0)[0], -5.9, 8.6), .24)
+    crate((-9.8, -1.6, 8.3), 3.2, 8, None, 'skrzynia', True)
+    crate((-10.6, 1.8, 8.3), 2.8, -14, None, 'deska')
+    barrel((13.2, -1.6, 8.3), 3.6, 1.4)
+    silks((-13.4, 0, 9.0), 84, 3.6, .5)
+    # trestles under the hull (an A each, a beam on top), props against its side
+    for x in (-13, -4.5, 4.5, 13):
+        z = 2.7 if abs(x) > 10 else 2.0
+        beam('deska', (x, -5.2, z + .3), (x, 5.2, z + .3), .9, 1.1)
+        for s in (-1, 1):
+            for d in (-1, 1):
+                beam('bal', (x + d * 1.4, s * 5.2, -.6), (x + d * .2, s * 4.4, z + .2), .55)
+    for x in (-11, 9.5):
+        limb('belka', (x, -9.6, -.6), (x + .4, -5.2, 8.0), .4, .32, 6)
+        box('deska', (x - .1, -9.5, .15), (2.2, 1.6, .4))
+    # the mast on two low blocks along the side, the sail furled round it, its tackle
+    for x in (-14, 12):
+        box('bal', (x, -8.6, .6), (1.2, 2.6, 2.4))
+    limb('belka', (21.5, -8.4, 2.5), (-22.5, -8.8, 2.7), .75, .4, 8)
+    pr = None
+    for i in range(8):
+        x = 9.6 - i * 2.9
+        q = (Vector((x, -8.65, 3.0 + .15 * math.sin(i * 2.1))), .75 + .75 * math.sin(math.pi * (i + .4) / 7.6))
+        if pr:
+            limb('plandeka', pr[0], q[0], pr[1], q[1], 7)
+            if i % 2:
+                limb('lina', q[0] - Vector((.25, 0, 0)), q[0] + Vector((.25, 0, 0)), q[1] * 1.08, q[1] * 1.08, 7)
+        pr = q
+    for x in (15.6, -17.6):
+        limb('lina', (x - .5, -8.6, 2.6), (x + .5, -8.6, 2.6), .85, .85, 7)
+    # a ladder up the side, a tar pot and shavings under the hole, goods at the ends
+    ladder((7.6, -9.4, -.3), (7.0, -5.9, 9.6), 2.2)
+    limb('zelazo', (-9.4, -7.0, -.1), (-9.4, -7.0, 1.8), .9, 1.15, 7)
+    for i in range(6):
+        a = i * 2.4
+        box('len', (-2 + 3.2 * math.cos(a), -6.2 + 1.2 * math.sin(a), .06), (1.3, .35, .12), (0, 0, i * 50))
+    crate((17.0, -10.4, -.2), 3.4, -12, None, 'skrzynia', True)
+    barrel((-18.4, -11.6, -.2), 3.6, 1.4)
+    coil((-14.6, -11.2, 0), 1.5)
+    # its own lanterns: a tall post at the stern, one from the stem
+    limb('belka', (11.2, -10.2, -1), (11.2, -10.0, 14.2), .48, .4, 6)
+    beam('belka', (11.2, -10.0, 13.6), (8.2, -10.4, 14.2), .4)
+    lantern((8.4, -10.4, 11.6), 1.9, .8)
+    beam('bal', (-20.3, 0, 13.8), (-20.0, -3.2, 14.4), .36)
+    lantern((-20.0, -3.0, 11.8), 1.6, .9)
+
+
 def rack():
     """The store: three shelves 30 wide against the rock, full of marked goods, with a ladder and lanterns."""
     W, dz = 30, 5.0
@@ -978,7 +1089,7 @@ def moon():
         L = rr.uniform(9, 17) if i % 2 else rr.uniform(5, 9)
         for k in range(4):
             q = p + Vector((-math.cos(a) * rr.uniform(.2, 1.9) + rr.uniform(-1.2, 1.2), -math.sin(a) * rr.uniform(.2, 1.9) + rr.uniform(-1.2, 1.2), -L / 4))
-            limb('korzen', p, q, th * (1 - k * .22), th * (1 - (k + 1) * .22) + .04, 5)
+            limb('korzen', p, q, th * (1 - k * .22), th * (1 - (k + 1) * .22) + .04, 4)
             if k == 1:
                 limb('korzen', q, q + Vector((rr.uniform(-2.4, 2.4), rr.uniform(-2.4, 2.4), -rr.uniform(2.5, 5))), th * .4, .05, 4)
             p = q
@@ -1258,18 +1369,21 @@ def mapwall():
 
 # ------------------------------------------------------------------------------------------------------------ hall 5
 def garland():
-    """A mooring rope over the hall, 72 long along X, from 21 down to 16.6 (all over 13.5), each end made fast to a stub of
-    a mast driven into the roof (it goes on to 31, into the rock): three lanterns, sacks, a net."""
-    f = lambda u: Vector((-35 + 70 * u, 0, 21.0 - 4.4 * 4 * u * (1 - u)))
+    """A mooring rope over the hall, 72 long along X, from 20.6 down to 16.4 (all over 13.5), each end made fast to a stub of
+    a mast; a boss of the roof's rock grips it from 20.85 up (it goes on to 32, whatever the roof's height): three lanterns, sacks, a net."""
+    f = lambda u: Vector((-35 + 70 * u, 0, 20.6 - 4.2 * 4 * u * (1 - u)))
     for i in range(14):
         beam('lina', f(i / 14), f((i + 1) / 14), .26)
     for s in (-1, 1):
         x = s * 35.7
-        limb('belka', (x, 0, 18.9), (x + s * .5, 0, 31), .8, 1.0, 7)
-        beam('belka', (x, 0, 20.2), (x + s * 5.6, 0, 31), .8)
-        for z, r in ((20.5, 1.12), (21.0, 1.2), (21.5, 1.12)):      # three turns round the wood
+        limb('belka', (x, 0, 19.5), (x + s * .1, 0, 22.4), .8, .85, 7)
+        rr = random.Random(5 + s)
+        for z0, z1, r0, r1 in ((20.85, 22.3, 1.35, 3.3), (21.9, 32, 2.9, 9.0)):
+            hull('skala', [(x + r * rr.uniform(.8, 1.2) * math.cos(a), r * rr.uniform(.8, 1.2) * math.sin(a), z + rr.uniform(-.35, .35))
+                           for z, r in ((z0, r0), (z1, r1)) for a in [i * 1.047 + z for i in range(6)]])
+        for z, r in ((20.15, 1.05), (20.6, 1.1)):      # two turns round the wood
             limb('lina', (x, 0, z - .22), (x, 0, z + .22), r, r, 6)
-        rope((x - s * .9, -.5, 20.6), (x - s * 1.2, -.5, 17.2), 0, 1, .22)      # the loose end, with a knot
+        rope((x - s * .9, -.5, 20.2), (x - s * 1.2, -.5, 17.2), 0, 1, .22)      # the loose end, with a knot
         ball('lina', (x - s * 1.2, -.5, 17.0), (.34, .34, .45), 1, 8)
     for u, k in ((.16, 1.25), (.46, 1.0), (.8, 1.15)):
         lantern(f(u) - Vector((0, 0, 1.75)), k, .5)
@@ -1301,15 +1415,15 @@ def deckfloor():
 
 
 def runner():
-    """A worn carpet 8 x 44 along Y (0.2 high)."""
-    box('wino', (0, 0, .06), (8, 44, .16))
+    """A worn carpet 8 x 62 along Y (0.2 high): from the way in to the throne."""
+    box('wino', (0, 0, .06), (8, 62, .16))
     for s in (-1, 1):
-        box('zloto', (s * 3.3, 0, .08), (.5, 43, .16))
+        box('zloto', (s * 3.3, 0, .08), (.5, 61, .16))
         for i in range(9):
-            box('plotno', (-3.6 + i * .9, s * 22.4, .05), (.3, .8, .1))
-    for i in range(7):
-        box('zloto', (0, -18 + i * 6, .085), (2.2, 2.2, .16), (0, 0, 45))
-        box('granat', (0, -18 + i * 6, .1), (1.3, 1.3, .16), (0, 0, 45))
+            box('plotno', (-3.6 + i * .9, s * 31.4, .05), (.3, .8, .1))
+    for i in range(9):
+        box('zloto', (0, -26 + i * 6.5, .085), (2.2, 2.2, .16), (0, 0, 45))
+        box('granat', (0, -26 + i * 6.5, .1), (1.3, 1.3, .16), (0, 0, 45))
 
 
 def stand():
@@ -1537,7 +1651,7 @@ def hay():
 
 
 MODELS = {f.__name__: f for f in (gate, bell, cargo1, cargo2, hang, frame, dock, crane, boat, rack, gallery1, gallery2, bridge, hub, moon, bar,
-                                  table, rug, deckfloor, garland, runner, stand, banners, throne, chandelier, loot, mapwall, boarhouse, pit, fence, hay, ledger)}
+                                  table, rug, deckfloor, garland, runner, stand, repair, banners, throne, chandelier, loot, mapwall, boarhouse, pit, fence, hay, ledger)}
 NAMES = {'cargo1': 'cargo_01', 'cargo2': 'cargo_02', 'gallery1': 'gallery_01', 'gallery2': 'gallery_02', 'deckfloor': 'floor_01'}
 
 
