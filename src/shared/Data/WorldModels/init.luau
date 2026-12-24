@@ -1078,12 +1078,12 @@ table.insert(PLACEMENTS, {
 		{ x = -36, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
 		{ x = -28, y = -62, rIn = 5, rOut = 10, h = 0.15, material = "Grass", over = true },
 		{ x = -20, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = -12, y = -62, rIn = 5, rOut = 10, h = 0.15, material = "Grass", over = true },
-		{ x = -4, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = 4, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Ground", over = true },
-		{ x = 12, y = -62, rIn = 5, rOut = 10, h = 0.15, material = "Grass", over = true },
-		{ x = 20, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = 28, y = -61, rIn = 4, rOut = 9, h = 0.15, material = "Grass", over = true },
+		{ x = -12, y = -61, rIn = 4, rOut = 8, h = 0.15, material = "Grass", over = true },
+		{ x = -4.5, y = -57.5, rIn = 2.5, rOut = 4.5, h = 0.15, material = "Grass", over = true },
+		{ x = 4.5, y = -57, rIn = 2, rOut = 4, h = 0.15, material = "Ground", over = true },
+		{ x = 13, y = -62, rIn = 4, rOut = 7, h = 0.15, material = "Grass", over = true },
+		{ x = 20.5, y = -60, rIn = 3, rOut = 6, h = 0.15, material = "Grass", over = true },
+		{ x = 28, y = -60, rIn = 3, rOut = 6, h = 0.15, material = "Grass", over = true },
 		{ x = -4, y = -25, rIn = 3.5, rOut = 7, h = 0.12, material = "Ground", over = true },
 		{ x = 2, y = -45, rIn = 3.5, rOut = 7, h = 0.12, material = "Ground", over = true },
 	},
@@ -1269,9 +1269,8 @@ table.insert(PLACEMENTS, {
 		sink = 0, -- (the cobbles lie 0.1 up: 2026-12-24, 0.2 buried them)
 	},
 	-- the terrain's flat (Data/Terrain/ashen; a pad would reach into the chimney alley's circle east of the walls)
-	-- the feet of four heaps of rubble past the paving's edge (2026-12-24)
+	-- the feet of three heaps of rubble past the paving's edge (2026-12-24)
 	pads = {
-		{ x = -61.5, y = 3.4, rIn = 3, rOut = 8, h = 0.3, material = "Ground" },
 		{ x = 53.5, y = 25, rIn = 4, rOut = 9, h = 0.4, material = "Ground" },
 		{ x = 23.4, y = -47.5, rIn = 3, rOut = 7, h = 0.05, material = "Ground" },
 	},
@@ -1656,7 +1655,7 @@ table.insert(PLACEMENTS, {
 		{ x = -49, y = -14, rx = 8, ry = 46, depth = 0.1, rect = true },
 		{ x = -38, y = 32, rx = 13, ry = 12, depth = 0.1, rect = true },
 		-- 2026-12-24: the fall's own basin, open to the pond (its water 0.8 under the base): the fall came down on the bank
-		{ x = -32, y = 30, rx = 9, ry = 8.5, depth = 4.5, edge = 0.45, water = -0.8 },
+		{ x = -29.5, y = 27.5, rx = 8, ry = 7.5, depth = 4.5, edge = 0.4, water = -0.8 },
 		{ x = -1, y = 48, rx = 14, ry = 12, depth = 0.1, rect = true },
 	},
 	clear = 84,
@@ -1794,7 +1793,7 @@ table.insert(PLACEMENTS, {
 	role = "camp",
 	at = { x = 6, z = -16 },
 	rot = 180,
-	ground = { y = 7.2 }, -- the ground at its origin (6.92) and 0.28 (2026-12-24: 0.15 left a tenth of it level): its soil lies on the drawn ground, not in it
+	ground = { y = 7.1 }, -- the ground at its origin (6.92) and 0.18: its soil lies on the drawn ground, not in it
 	pads = {},
 	clears = {
 		{ 0, 0, 85 },
@@ -1871,7 +1870,7 @@ table.insert(PLACEMENTS, {
 	role = "landmark",
 	at = { x = 6, z = -16 },
 	rot = 180,
-	ground = { y = 7.2 },
+	ground = { y = 7.1 },
 	pads = {},
 	persistent = false,
 	sites = { "crowOak" },
