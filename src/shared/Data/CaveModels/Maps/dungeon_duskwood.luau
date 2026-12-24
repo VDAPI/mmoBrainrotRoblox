@@ -4,15 +4,15 @@ return {
 	packs = { "cave_pack_morvane_01" },
 	replaces = { "TombSarcophagus_*", "GhostBasket_*", "TombChandelier", "MorvaneSarcophagus", "GalleryMourner_*" },
 	light = {
-		ambient = "#727A9A",
-		outdoorAmbient = "#5C6484",
+		ambient = "#989EBA",
+		outdoorAmbient = "#787EA0",
 		fogColor = "#141824",
 		tint = "#E8EAFF",
 		fogEnd = 440,
 		saturation = -0.04,
 		atmosphere = { density = 0.28, haze = 0.2, glare = 0, color = "#20263A", decay = "#10121E" },
 	},
-	terrainColors = { Slate = "#40424C", Basalt = "#18181E" },
+	terrainColors = { Slate = "#565966", Basalt = "#3A3B46" },
 	paints = {},
 	posts = {},
 	place = {
@@ -34,6 +34,8 @@ return {
 				{ p = { -76, -30.7, 19 }, color = "#FFB066", range = 36, brightness = 1.3 },
 				{ p = { 0, 98, 11 }, color = "#A9C8E8", range = 30, brightness = 1.6 },
 				{ p = { 0, 139, 34 }, color = "#8FB0E0", range = 40, brightness = 2.4 },
+				{ p = { 0, -44, 30 }, color = "#BCC8EC", range = 60, brightness = 1 },
+				{ p = { 0, 12, 34 }, color = "#BCC8EC", range = 60, brightness = 1 },
 				{
 					p = { -11, 101, 56 },
 					to = { -12.1, 98.9, 58.3 },

@@ -27,10 +27,7 @@ local function sideOf(x: number): number
 	return if x < 0 then -1 else 1
 end
 
-function Grimrok.onPhase(boss: any, phase: number)
-	if phase ~= 3 or boss.drums then
-		return
-	end
+local function raiseDrums(boss: any)
 	local rule = BossTuning.drums
 	boss.drums = {}
 	for _, side in { -1, 1 } do
@@ -52,6 +49,23 @@ function Grimrok.onPhase(boss: any, phase: number)
 		end
 	end
 end
+
+function Grimrok.onPhase(boss: any, phase: number)
+	if phase == 3 and not boss.drums then
+		raiseDrums(boss)
+	end
+end
+
+-- Admin (/boss cast): the war drums (they call scouts only in phase 3).
+Grimrok.events = {
+	drums = function(boss: any): boolean
+		if boss.drums then
+			return false
+		end
+		raiseDrums(boss)
+		return true
+	end,
+}
 
 -- Whether the drum of the anchor's side still calls.
 function Grimrok.calls(boss: any, anchor: { number }): boolean

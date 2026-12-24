@@ -18560,6 +18560,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/CaveModels` (`Light.tag`), `TownFxController` (`heartSoft`), `Data/CaveShapes.byMap` dwóch map i fixture, `Data/Ambience` (trzy
   dźwięki Groty), `Data/Cutscenes` (`grottoTrappers`), `CaveDress/Heart` (rdzeń starych kryształów), `tools/PerfCells`. Bez Studio.
 
+## 2026-12-24 bossy: poprawki po nocnym teście w Studio
+- Światło i kolory podłóg czterech sal (`tools/kit/boss_halls.py` → `Data/CaveModels/Maps/dungeon_*`), przedsionek
+  Grimroka szerszy (`Data/CaveShapes`), portale wyjścia (`Data/Portals`).
+- Komenda ciosów: `Logic/BossCasts`, `Entities/Boss`, `BossScripts/*`, `Admin/Monsters`, `AdminService` (`AdminCall`
+  tylko w Studio), opis wywołania w `docs/ANIMACJE.md`, test `bosscasts.spec`.
 
 ## 2026-12-24 questy: poprawki rzeczy misji po obejrzeniu w Studio
 - `client/Util/QuestThings` (cierń, kryształ, `untack`), `Logic/QuestThings` (`stallionTacked`, `taken` dla zadań pobocznych), `DecorController`

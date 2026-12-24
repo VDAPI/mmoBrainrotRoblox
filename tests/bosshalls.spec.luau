@@ -26,7 +26,7 @@ local BOSS = {
 local BRAZIER = "vaelgrath_kosz"
 
 -- The card's budget (an object = one placed model of the pack; parts = its meshes after the cut by material)
-local OBJECTS, PARTS, LIGHTS, COLLIDERS = 24, 300, 10, 130
+local OBJECTS, PARTS, LIGHTS, COLLIDERS = 24, 300, 12, 130
 
 -- A mesh of a placement as a box seen from above (its frame turned by the placement).
 local function box(place: Data.Place, mesh: Data.Mesh): (CaveModels.Box, number, number)
