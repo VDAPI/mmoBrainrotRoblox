@@ -1516,9 +1516,9 @@ local function audit(list: { any })
 		local lo, hi = dumpBox(e)
 		local own = bases[p.id]
 		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
-		local rows, walked = {}, {}
+		local rows, walked, wet = {}, {}, {}
 		for y = by, math.ceil(hi[2]) + 2 do
-			local row, feet = {}, {}
+			local row, feet, pool = {}, {}, {}
 			for x = bx, math.ceil(hi[1]) + 2 do
 				local wx, wz = WorldModels.point(e.place, x, y)
 				table.insert(row, math.floor((ground(wx, wz) - own) * 100 + 0.5) / 100)
@@ -1532,9 +1532,12 @@ local function audit(list: { any })
 					end
 				end
 				table.insert(feet, here)
+				local w = water(wx, wz)
+				table.insert(pool, if w then math.floor((w - own) * 100 + 0.5) / 100 else -999)
 			end
 			table.insert(rows, row)
 			table.insert(walked, feet)
+			table.insert(wet, pool)
 		end
 		fs.writeFile(
 			`{dump}/{p.id}.json`,
@@ -1549,6 +1552,7 @@ local function audit(list: { any })
 				y = by,
 				rows = rows,
 				walked = walked,
+				water = wet, -- -999: dry
 			})
 		)
 	end

@@ -277,7 +277,7 @@ def main():
         hang, lip = hanging(p), lips(p)
         row = {**area, 'warga': sum(e[1] for e in lip), 'wisi': len(hang)}
         result[pid] = row
-        old = before.get(pid)
+        old = before.get(pid) or {}
         print('%-28s' % pid, ' '.join('%14s' % (('%.0f -> ' % old[k] if k in old else '') + '%.0f' % row[k])
                                       for k in KINDS), flush=True)
         if 'lista' in words:

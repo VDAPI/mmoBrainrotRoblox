@@ -1749,6 +1749,7 @@ table.insert(PLACEMENTS, {
 	rot = 0,
 	ground = { samples = { { 0, -27 }, { -45, -45 }, { 45, -55 }, { -30, 60 }, { 40, 60 } }, sink = 0 },
 	pads = { { x = 0, y = 0, rIn = 66, rOut = 74, h = 0, material = "Grass" } },
+	holes = { { x = -47, y = -35.5, rx = 7, ry = 5.5, depth = 1.7, edge = 0.4 } }, -- the bank over the pond's south end
 	clear = 82,
 	persistent = false,
 	replacesBuilds = { "Warren_3", "Warren_5", "PastureBasket" },
