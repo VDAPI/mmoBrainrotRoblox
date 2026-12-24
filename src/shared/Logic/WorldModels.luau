@@ -452,7 +452,7 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			at = nil,
 			ground = { samples = footprintSamples(piece), sink = p.ground.sink },
 			pads = if isGate then p.pads else {},
-			-- (a place's dressing stands inside the place's own clearing)
+			-- (a place's dressing keeps nothing off: it stands where the generators put nothing anyway)
 			clear = if p.dresses then nil else math.ceil(reach) + 2,
 			persistent = p.persistent,
 			gate = if isGate then p.gate else nil,

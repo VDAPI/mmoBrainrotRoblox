@@ -2,7 +2,7 @@
 -- 2026-12-24: which pieces of the seats' two sets (swiat.ozdoby-siedzib) dress which place's bare rims (role "dressing").
 -- One entry a place: `set` "wild" or "frost", `pieces`: the piece, the point `at` in world studs of the place's own frame
 -- (Blender axes; what world_audit's dumps print) and its `yaw` (0: its front looks to the frame's -Y, counter-clockwise
--- from above). Placing rules: art/zespol/swiat/ozdoby-siedzib/WPISY.md, checked in tests/worldmodels.spec.
+-- from above). Placing rules: art/zespol/swiat/ozdoby-siedzib/WPISY.md, checked in tests/worldmodels_dressing.spec.
 
 local Types = require("./Types")
 
@@ -14,7 +14,7 @@ local DRESSING: { Dressing } = {
 		set = "wild",
 		pieces = {
 			{ piece = "palisada", at = { -87, -61.3 }, yaw = 100 },
-			{ piece = "lup", at = { -27.5, -50.8 }, yaw = 280 },
+			{ piece = "lup", at = { -25.5, -56.3 }, yaw = 270 },
 			{ piece = "stol", at = { 1.7, -3.9 }, yaw = 110 },
 			{ piece = "towary", at = { 42.3, 33.7 }, yaw = 335 },
 		},
@@ -52,16 +52,16 @@ local DRESSING: { Dressing } = {
 		place = "bear_ravine",
 		set = "wild",
 		pieces = {
-			{ piece = "kosci", at = { 15.2, 7.3 }, yaw = 330 },
-			{ piece = "drzewo", at = { 2, 11.3 }, yaw = 5 },
-			{ piece = "slup", at = { 27.7, 13.3 }, yaw = 45 },
+			{ piece = "kosci", at = { 6.4, 29.2 }, yaw = 10 },
+			{ piece = "runa1", at = { 38.8, -1.9 }, yaw = 260 },
+			{ piece = "slup", at = { 28.5, 20.5 }, yaw = 315 },
 		},
 	},
 	{
 		place = "toad_mire",
 		set = "wild",
 		pieces = {
-			{ piece = "drzewo", at = { 45.6, -83.1 }, yaw = 155 },
+			{ piece = "drzewo", at = { 41.4, -85.4 }, yaw = 150 },
 			{ piece = "runa2", at = { 72.8, -35.7 }, yaw = 325 },
 			{ piece = "kosci", at = { 66.3, -24.5 }, yaw = 345 },
 		},
@@ -80,8 +80,8 @@ local DRESSING: { Dressing } = {
 		place = "troll_village",
 		set = "wild",
 		pieces = {
-			{ piece = "kosci", at = { -34.7, -90 }, yaw = 205 },
-			{ piece = "slup", at = { -22.6, -89 }, yaw = 225 },
+			{ piece = "runa1", at = { -70.4, -69.8 }, yaw = 100 },
+			{ piece = "slup", at = { -37.5, -89.2 }, yaw = 200 },
 			{ piece = "palisada", at = { -34.1, -32.6 }, yaw = 340 },
 		},
 	},
@@ -264,9 +264,18 @@ local DRESSING: { Dressing } = {
 		place = "cape_lighthouse",
 		set = "wild",
 		pieces = {
-			{ piece = "lup", at = { 14.2, -41.1 }, yaw = 125 },
+			{ piece = "lup", at = { 19, 5 }, yaw = 309 },
 			{ piece = "muszla", at = { 16.2, -13.5 }, yaw = 40 },
 			{ piece = "lodz", at = { -28.8, -41.9 }, yaw = 110 },
+		},
+	},
+	{
+		place = "fieldwatch_kupiecka", -- the meadow beyond the Merchant Gate (Data/Town/merchantMeadow)
+		set = "wild",
+		pieces = {
+			{ piece = "studnia", at = { -45.4, -23.8 }, yaw = 112 },
+			{ piece = "towary", at = { 33.7, 26.2 }, yaw = 300 },
+			{ piece = "wozek", at = { 28.2, 39.4 }, yaw = 297 },
 		},
 	},
 }
