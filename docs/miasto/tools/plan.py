@@ -836,7 +836,7 @@ PLAZA = [
     # 2026-12-24 (the critic: the arena stood in a meadow of ball bushes): its forecourt: two rows of the four classes'
     # flags to the porch with fire bowls at their ends, hucksters and benches for the crowd on the east side
     dict(kind="FlagWarrior", x=-355.5, z=-125.5), dict(kind="FlagWarrior", x=-320, z=-124.5),
-    dict(kind="Brazier", x=-349, z=-125.5), dict(kind="Brazier", x=-326, z=-124),
+    dict(kind="Brazier", x=-349, z=-125.5),
     dict(kind="FlagWarrior", x=243, z=-117), dict(kind="FlagMage", x=277, z=-117),
     dict(kind="FlagHunter", x=233, z=-117), dict(kind="FlagCleric", x=287, z=-117),
     dict(kind="Brazier", x=250, z=-119), dict(kind="Brazier", x=270, z=-119),

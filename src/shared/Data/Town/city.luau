@@ -962,7 +962,6 @@ local city: Types.City = {
 		{ kind = "FlagWarrior", x = -355.5, z = -125.5, rot = 0 },
 		{ kind = "FlagWarrior", x = -320, z = -124.5, rot = 0 },
 		{ kind = "Brazier", x = -349, z = -125.5, rot = 0 },
-		{ kind = "Brazier", x = -326, z = -124, rot = 0 },
 		{ kind = "FlagWarrior", x = 243, z = -117, rot = 0 },
 		{ kind = "FlagMage", x = 277, z = -117, rot = 0 },
 		{ kind = "FlagHunter", x = 233, z = -117, rot = 0 },
