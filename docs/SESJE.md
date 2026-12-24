@@ -18604,3 +18604,30 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 styk modeli świata z terenem
 - `tools/swiat/styk_z_terenem.py` (podłogi na równi, zakopane, wiszące), `terrain=` w `tools/world_audit.luau`, pady `over` i dziury z
   wodą (`Logic/WorldModels`, `World/WorldModelWriter`), relief w `tools/kit/world_models.py`; opis w `docs/zespol/swiat/WIEKSZE-MIEJSCA.md`.
+
+## 2026-12-24 miasto: pierzeje Rynku, bruk i kolory (po przeglądzie krytyka)
+- `Logic/KitPaint` + test, `Util/KitAssets`, `Util/TownModels`, `TownFxController`, `BlueprintBuild`; `docs/miasto/tools/plan.py`
+  (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
+- Horyzont: `Logic/HorizonGen` (massif), `Data/Horizons`, `HorizonController`; nabrzeże Wyspy i dziedziniec areny: `plan.py`, `Props`.
+- Przeróbki modeli (R25): `art/zespol/miasto/{pomnik,plac-sciezek,koszary,strzelnica}`, `tools/kit/town_models.py`, `Data/Town/Models/*`;
+  4 pliki do ponownego importu w `art/zespol/miasto/do_importu`.
+
+## 2026-12-24 podpisy efektów broni (postac, `bron_podpis` v4)
+- `Data/WeaponFx`, `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `Util/CosmeticLook`, `CosmeticFxController`, `Vfx/PreviewFx`,
+  `Data/CosmeticStyles` (nowe style, `before`), `Data/VfxTextures.mist`; test `tests/weaponfx.spec`.
+- Szlif po krytyku, Lodowcowe Ostrze: biały rdzeń węższy o 1/3, klinga między otwartymi bryłami prawie biała, górne bryły
+  wystają o 0,2 studa dalej w bok (linia światła bez przerwy).
+- Narzędzia: `tools/postac/bron` (modele, rendery, plansze), `tools/studio/import_weapon_fx.luau`. Paczka:
+  `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.
+- Miasto, ciąg dalszy 2026-12-24: `city_massif_01..04`, `city_bridge_mage_02`, `city_townhall_01` v4 (art `gory-horyzont`, `most-maga`,
+  `ratusz`), `Data/Horizons`, `HorizonController`, `BridgeModels` (`tools/kit/bridge_models.py READY`), GLB w `do_importu`.
+
+## 2026-12-24: miasto, poprawki po zrzutach z gry
+- Noc (`Data/Maps`, `Config.LampLight`), teren przy Wielkich Schodach (`tools/kit/town_models.py` `plac_ground`), Koszarowa i domy (`docs/miasto/tools/plan.py`), ogrody przy Placu Czterech Ścieżek i Domu Kompanii (`extras.py`).
+## 2026-12-24 jaskinie R04b: wnętrze Zamarzniętej Twierdzy z Blendera (ocena 100)
+- Sztuka `art/zespol/jaskinie/twierdza/` (v4, koszary v5 z większym wyłomem, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
+  `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
+- `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.
+## 2026-12-24 jaskinie: poprawki wspólne po zrzutach z gry
+- `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
+  `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.

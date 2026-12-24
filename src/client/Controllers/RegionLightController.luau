@@ -133,6 +133,7 @@ local function caveMap(): Maps.MapDef?
 end
 
 local caveOn: { [BasePart]: boolean } = {}
+local ROOM_FIRST = 30 -- studs by which the soft light of a room (Util/CaveModels RoomLights) goes before the candles
 
 -- S134h: the soft light of the local player underground (on the root part; rebuilt after a respawn).
 local TORCH = "CaveTorch"
@@ -171,6 +172,9 @@ local function updateCave(map: Maps.MapDef, at: Vector3)
 			local p = part.Position
 			if math.abs(p.X - o.x) < half and math.abs(p.Z - o.z) < half then
 				local d = (p - at).Magnitude - (if caveOn[part] then 10 else 0)
+				if part.Parent and part.Parent.Name == "RoomLights" then
+					d -= ROOM_FIRST
+				end
 				table.insert(list, { part = part, d = d })
 			end
 		end

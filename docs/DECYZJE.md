@@ -8838,3 +8838,40 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (znaczniki ciosów w jaskiniach): w jaskiniach i kryptach pola ciosów rysują się o `Config.Telegraph.caveRaise` (0,4)
   wyżej, bo płaskie modele (tory, deski, mech, jezioro) sięgają 0,55 nad ziemię. Posadzki sal bossów muszą zostać pod
   `Config.Telegraph.lift`.
+
+- 2026-12-24 (miasto, przegląd krytyczny): kolory części modeli dobiera `Logic/KitPaint` po nazwie, także po początku i końcu nazwy (Import 3D
+  bierze czasem nazwę siatki); w modelach miasta ciemne drewno jest jaśniejsze, a tkaniny mniej nasycone. Szyby (`okna`) w dzień są ciemnym
+  szkłem, w nocy świecą (`TownFxController`).
+- 2026-12-24 (miasto, układ): zamiast wapienia bruk; `APPROACHES` w `plan.py` prowadzi bruk do 5 bram i wejść budynków, `INFILL` stawia 13
+  kamienic, które zamykają Rynek i ulicę Kupiecką (zniknęły chaty h001, h002, h028, h032).
+- 2026-12-24 (miasto, przeróbki po krytyku): Pomnik Założyciela 44 studów z czterema misami ognia, Plac Czterech Ścieżek v4 (pełna tarcza fugi,
+  figury 14), Koszary v6 (donżon 56, klęczący rycerz bez jelca, żeby nie było krzyża), Loża v6 (orzeł patrzy na bramę). Nazwy modeli bez zmian.
+
+- 2026-12-24 (postac, efekty broni): efekt broni może mieć podpis z brył (`Data/WeaponFx`), poruszany jedną funkcją
+  (`Logic/WeaponFxMotion`) w grze, garderobie i na renderach. Sześć efektów: Grot i Lodowe Ostrze właściciel ocenił na 100,
+  Święta, Gladiator, Zamarznięta i Lodowcowe weszły po krytyku (właściciel: drobne efekty nie czekają na jego ocenę).
+- 2026-12-24 (efekty broni): bez kompletu modeli danego efektu gra i garderoba rysują jego stary wygląd
+  (`CosmeticStyles.before`), osobno dla każdego efektu; pilnuje test na prawdziwych modułach (`tests/weaponfx.spec`).
+- 2026-12-24 (efekty broni): na efekt najwyżej 25 żywych cząsteczek i 15 części Neon, razem ze świecącymi kopiami broni
+  (`WeaponFx.MAX_ALIVE`, `MAX_NEON`, testy). Limit nie sumuje aury ani światła gracza.
+- 2026-12-24 (efekty broni): `Glow.edge` = rozgrzana obwódka (druga, nieprzezroczysta kopia Neon, cieńsza i szersza od
+  broni); `Glow.blade` = osobny kolor blasku mieczy i szabel (Lodowcowe: prawie biały; drzewce i trzonki zostają błękitne, bo
+  białe wyglądają jak świetlówki).
+- 2026-12-24 (efekty broni): smugę zamachu pod podpisem rysuje klient łukami Bezier (`WeaponFxMotion.arc`), nie Trail: jest
+  okrągła przy każdej liczbie klatek i kończy się tam, gdzie broń zawróciła. Kawałki odpadające lecą w świecie, nie za ręką.
+- 2026-12-24 (miasto, horyzont): pierścień miasta leżał cały na sąsiednich mapach otwartego świata i nic z niego nie było widać. Masywy
+  `far = true` (`Data/Horizons`, min. 1000 studów od środka) rysują się mimo to i znikają stopniowo przy przejściu granicy.
+- 2026-12-24 (miasto): Wyspa Sukiennic dostała kamienne nabrzeże jak pozostałe brzegi (`plan.py compute_quays(isle)`), a arena brukowany
+  dziedziniec z flagami klas (bez poprzeczek, żeby nie było krzyża), koszami ognia i kramami (`PLAZA`, `Props` Flag*/Brazier).
+- 2026-12-24 (miasto): horyzont miasta to 14 masywów z 4 modeli (`landmarks` z `far`); dopóki brakuje choć jednego modelu, stoją za nie
+  masywy z klinów (`arcs` z `far`). Most Maga ma 12 studów jezdni i własny GLB z ręcznymi kolizjami (`v4_kolizje.txt`, łuki wolne dla
+  pływających). Ratusz: skrzydło rady po stronie +X; okna bez ślemienia (krzyże), zasada poprawiona w STYL.md.
+- 2026-12-24 (miasto): Sala Sław przeszła spod ratusza (zasłaniała skrzydło) na południową stronę Rynku, na wprost startu, frontem na północ.
+- 2026-12-24 (miasto, zrzuty z gry): noc w mieście jaśniejsza (`Maps.cityNight`: księżyc 2, jaśniejsza niebieska mgła, żeby malowane niebo nie było czarne), latarnie `Config.LampLight` 24 / 2. Mocniej rozjaśniać dopiero po zrzutach zza postaci.
+- 2026-12-24 (miasto): gołe trawniki wokół dużych modeli wypełnia `extras.py` `lawns()` (ogrody `g9xx` w wolnej części pudła modelu); ulica Koszarowa (Rampa Zachodnia → Rycerska) z kamienicami w `INFILL_LINES`.
+- 2026-12-24 (jaskinie R04b, ocena 100; koszary poprawione po ocenie, bez nowej, za zgodą na nowy tryb): Zamarznięta Twierdza to osobny commit i osobna paczka; bez niej zostają stare
+  klocki. Grunt to kamień, więc światło domyślne (bez `PALE`). Modele, które teren gry krył bardziej niż plan, wysunięte o 1–3 st.
+  (`OUTWARD` w `twierdza/place.py`), nie przez zmianę terenu. Nazwa sali 4 („Kaplica”) zostaje.
+- 2026-12-24 (jaskinie, przegląd 59 zrzutów z gry): barwa i faktura modeli dla silnika są liczone w `Logic/CaveModels` (`material`, `tone`), nie w
+  paczkach, więc bez nowego importu; obejmują też sale bossów. Gruz pod ziemią: 40 % sztuk, jasność najwyżej 0,3. Sale o promieniu ≥ 70 mają trzy
+  miękkie światła, a te światła mają pierwszeństwo przed świecami w limicie. Skrajne komórki terenu jaskini są zawsze skałą. Czarny niedźwiedź jest ciemnoszary.

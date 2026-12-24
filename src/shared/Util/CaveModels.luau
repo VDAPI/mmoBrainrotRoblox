@@ -155,8 +155,10 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			part.Name = mesh.n
 			part.Size = turned(rotation, Vector3.new(Logic.size(place, mesh)))
 			part.CFrame = at(mesh.c) * rotation
-			part.Color = glow(Color3.fromHex(look.color), look.m)
-			part.Material = (Enum.Material :: any)[look.m]
+			local material = Logic.material(mesh.part, look.m)
+			local color = Color3.fromHex(look.color)
+			part.Color = glow(Color3.new(Logic.tone(color.R, color.G, color.B, material)), material)
+			part.Material = (Enum.Material :: any)[material]
 			part.Transparency = mesh.t or 0
 			if mesh.fx then
 				tag(part, mesh.fx, id)

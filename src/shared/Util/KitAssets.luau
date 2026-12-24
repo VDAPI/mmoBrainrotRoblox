@@ -8,11 +8,13 @@
 -- keep the collision), its pivot moved to the bottom centre and its height and widest side measured. A missing model
 -- warns once per name and leaves the slot to the generator's pieces.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
+local KitPaint = require(ReplicatedStorage.Shared.Logic.KitPaint)
 local KitPick = require(ReplicatedStorage.Shared.Logic.KitPick)
 local KitSeat = require(ReplicatedStorage.Shared.Logic.KitSeat)
 local KitShadow = require(ReplicatedStorage.Shared.Logic.KitShadow)
@@ -20,6 +22,8 @@ local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 
 local KitAssets = {}
+
+KitAssets.FX_TAG = "TownFx" -- the tag of every piece with a client behaviour (Util/BlueprintBuild, TownFxController)
 
 export type Slot = {
 	key: string,
@@ -98,7 +102,8 @@ function KitAssets.paintNamed(
 	model: Instance,
 	colors: { [string]: string },
 	hide: { string }?,
-	transparent: { [string]: number }?
+	transparent: { [string]: number }?,
+	city: boolean? -- the city's own models: Logic/KitPaint's tone, the window panes marked for TownFxController
 )
 	for _, d in model:GetDescendants() do
 		if not d:IsA("MeshPart") then
@@ -127,7 +132,7 @@ function KitAssets.paintNamed(
 				d.Material = enum
 			end
 		end
-		local hex = colors[base]
+		local hex = KitPaint.color(colors, base)
 		if hex then
 			for _, sa in d:GetChildren() do
 				if sa:IsA("SurfaceAppearance") then
@@ -135,7 +140,15 @@ function KitAssets.paintNamed(
 				end
 			end
 			d.TextureID = ""
-			d.Color = Color3.fromHex(hex)
+			local color = Color3.fromHex(hex)
+			if city then
+				color = Color3.new(KitPaint.tone(color.R, color.G, color.B, material))
+			end
+			d.Color = color
+		end
+		if city and material == "Neon" and KitPaint.pane(base) then
+			d:SetAttribute("Fx", "pane")
+			CollectionService:AddTag(d, KitAssets.FX_TAG)
 		end
 		local t = transparent and transparent[base]
 		if t then
@@ -229,7 +242,7 @@ local function prepare(name: string): Template?
 	-- 2026-12-16: a Blender kit model coloured by its mesh names (tools/kit/town_models.py --kit)
 	local look = KitColors[name]
 	if look then
-		KitAssets.paintNamed(model, look, nil, Kit.TRANSPARENT)
+		KitAssets.paintNamed(model, look, nil, Kit.TRANSPARENT, string.sub(name, 1, 5) == "city_")
 	end
 	local box, size = model:GetBoundingBox()
 	model.WorldPivot = CFrame.new(box.Position - Vector3.new(0, size.Y / 2, 0))

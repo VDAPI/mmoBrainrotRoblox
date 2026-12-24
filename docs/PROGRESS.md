@@ -107,6 +107,9 @@
   5 świateł (glif) i nowej ikony Aury Cienia (stara pokazuje dawny dym). Nieobejrzane w Studio: bloom na Neon, poświaty
   BillboardGui i ich kolejność z przezroczystymi bryłami, ogony `Trail`, siła PointLight, ruch w biegu i na wierzchowcu,
   limit 2 świateł, telefon, garderoba; strona fioletowego brzegu (`SIDE`) i `ZOffset` wstęg w `Util/RibbonLook`.
+- **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
+  do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i atlas ikon `shop`. Do tego czasu stary wygląd.
+  Nieobejrzane w Studio: obwódka `edge` i wielkość brył na prawdziwych modelach broni, bloom, kierunki wstęg, telefon.
 - Poświaty na ziemi wszystkich aur (`CosmeticStyles.FEET` = -2,85) wiszą ok. 0,3 studa nad podeszwami ciała B (-3,22).
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka
   `do_wgrania/postac-R02-poprawka` (3 warstwy: peleryny obu Strażników i kołczan, `POPRAWKA.txt`) czeka na wgranie.
@@ -583,7 +586,9 @@
   w Studio (kolizja z prostych brył, opary Leża, lawa Kuźni pod nowymi modelami).
 - **Jaskinie R04** (2026-12-23): modele Lodowej Groty i Serca Lodowca (ocena 2 × 100) czekają na import 2 paczek (i skał z R01) oraz
   przegląd w Studio (kolizja z prostych brył, płaskie rzeczy Groty 0,05–0,3 st. nad terenem, bicie serca, kolosy we wnękach, brama
-  bossa między łapami). Lodowa Twierdza jeszcze bez modeli.
+  bossa między łapami).
+- **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
+  w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona

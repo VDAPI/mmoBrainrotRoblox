@@ -85,8 +85,10 @@ BRIDGES = [
     ('mostKrolewski', 'city_bridge_royal_01', [(-28, 14), (-14, 14), (18, 7.5), (28, 4)], [(18, 28)]),
     ('mostZamkowy', 'city_bridge_castle_01', [(-33, 14), (-22, 14), (33, 4)], []),
     ('mostMlynski', 'city_bridge_mill_01', [(-36, 5), (-25, 6.5), (25, 6.5), (36, 3)], []),
-    ('mostMaga', 'city_bridge_mage_01', 'mage', [(22, 26)]),
 ]
+# 2026-12-24: the Mage's Bridge v4 (12 wide, city_bridge_mage_02) is its own GLB; its entry, with collision laid by hand
+# (build.py --collide: the arches stay open for swimmers), is copied from here
+READY = [os.path.join(HERE, '..', '..', 'art', 'zespol', 'miasto', 'most-maga', 'v4_kolizje.txt')]
 # 2026-12-17 (owner: the Cloth Hall's back door led to nothing): the Cloth Bridge from the Isle's tip to Zamkowa is
 # the Merchants' Bridge again (same span 44, width 18, ends 4 / 3), sharing its model
 ALIASES = [('mostSukienniczy', 'mostKupiecki')]
@@ -378,6 +380,8 @@ def write(items):
             lines.append('\t\t\t{ kind = "box", x = %s, y = %s, z = %s },' % (v(c['x']), v(c['y']), v(c['z'])))
         lines.append('\t\t} :: { any },')
         lines.append('\t},')
+    for path in READY:
+        lines.extend(l for l in open(path).read().rstrip('\n').split('\n') if not l.startswith('--'))
     lines.append('}')
     for alias, of in ALIASES:
         lines.append('models.%s = models.%s' % (alias, of))
