@@ -983,7 +983,7 @@ def wreck():
             x += l
     for x, w in ((-17, 3.2), (3.5, 6.4), (16.6, 2.2), (30, 2.6), (45, 5)):  # snow heaped on the walk, hanging over its edge
         hull('snow', [(x - w, -3.9, 7.7), (x + w, -3.8, 7.7), (x - w * .8, 3, 7.7), (x + w * .8, 3, 7.7), (x - w * .5, -2.2, 9.8), (x + w * .55, -2, 9.4), (x - w * .3, -4.2, 6.7), (x + w * .5, -4.2, 7.0), (x, 1, 10.2)], M)
-    for i in range(12): hull('trim', [(-25 + 6 * i + a, y, z) for a in (-.8, .8) for y, z in ((-2.2, 3.2), (-3.8, 5.8), (-3.8, 6.5), (0, 6.5), (0, 3.2))], M)
+    for i in range(7): hull('trim', [(-25 + 10 * i + a, y, z) for a in (-.8, .8) for y, z in ((-2.2, 3.2), (-3.8, 5.8), (-3.8, 6.5), (0, 6.5), (0, 3.2))], M)
     for i, (x, z) in enumerate(bot[1:-1]): block('trim' if i % 3 == 0 else 'slate', (x, .2, z + .6), (r.uniform(4, 6.4), 7, r.uniform(2.6, 3.8)), i, M, (r.uniform(-12, 12), r.uniform(-16, 16), 0), .08)
     # the pile that holds its low end
     hull('slate', [(-38, 7, -3), (-21, 8, -3), (-37, -7, -3), (-23, -8, -3), (-36.5, -3, 7), (-29, -4, 10), (-25, 5, 9), (-35, 6, 11)])
@@ -993,7 +993,16 @@ def wreck():
     V = [(x * 9.6, y * 9.6, -3) for x, y in q0] + [(x * 8.4, y * 8.4, 4) for x, y in q0] + [(x * 8, y * 8, h) for (x, y), h in zip(q0, H)] + [(x * 5.4, y * 5.4, h - 1) for (x, y), h in zip(q0, H)] + [(x * 5.4, y * 5.4, 11) for x, y in q0]
     add('slate', V, [(j * n + i, j * n + (i + 1) % n, j * n + n + (i + 1) % n, j * n + n + i) for j in range(4) for i in range(n)] + [tuple(reversed(range(n))), tuple(range(4 * n, 5 * n))], T)
     ringbody('trim', [(0, 9.4), (8.5, 9.4), (8.5, 10.8), (0, 10.8)], n, T)
-    slit(0, 7.0, -7.7, T @ at(rz=12), 3.6); [tube('timber', [T @ Vector(a), T @ Vector(b)], .9, 4) for a, b in (((-4, 3, 13), (3.4, -10.5, 21)), ((5.5, 0, 12), (13, -4, 27)))]
+    # one ragged crack runs down across its belt with a branch to the left, single stones stand out beside it (a framed slit under the belt read as a rune)
+    for P in ([(1.0, 17), (1.9, 14.2), (.7, 11.6), (1.5, 9.4), (.3, 6.6), (.9, 3.6), (.1, 4.4), (-.7, 6.8), (.5, 9.2), (-.3, 11.8), (.8, 14)], [(.2, 7.2), (-1.5, 5.4), (-2.3, 2.6), (-1.0, 4.8)]):
+        plate('void', P, -8.75, -7.4, T)
+    for x, z, w, rz, m in ((-3.6, 7.0, 3.4, -24, 'trim'), (3.9, 4.0, 3.0, 26, 'trim'), (-2.2, 13.4, 2.8, -10, 'slate')): block(m, (x, -7.6 + abs(x) * .16, z), (w, 1.4, 1.9), int(z), T, (0, 4, rz))
+    # what the high end rests on: the wall behind it came down over the shelter, a scree of its stones up to the lower edge
+    hull('slate', [(12, 8, 13), (14, 13, 23), (24, 12, 26), (34, 11, 29), (46, 9, 32), (47, 7, 21), (30, 6, 15), (17, 6, 14), (14, 18, 8), (47, 18, 8)])
+    for i, (x, y, z, s, a) in enumerate(((10.5, 5, 20.2, 3.6, 12), (15.6, 4.2, 18.6, 4.0, -20), (17.6, 3, 22.8, 3.4, 8), (22.6, 4.4, 20.0, 4.4, 24), (25, 2.6, 24.6, 3.2, -14), (29.4, 4, 21.6, 4.0, -8), (32.6, 3, 26.0, 3.6, 18), (36.4, 4, 23.0, 4.4, 10), (41, 3, 27.2, 4.0, -22), (44.6, 4, 24.4, 4.2, 6))):
+        block(('slate', 'umber', 'slate', 'trim')[i % 4], (x, y, z), (s * 1.6, s * 1.1, s), i + 60, None, (a * .6, -a, a * 1.4), .12)
+    for x, z in ((20, 22.2), (34.5, 25.4)): hull('snow', [(x - 3, 2.4, z), (x + 3.2, 2.2, z + .4), (x - 2, 7, z + 1), (x + 2.4, 7, z + 1.4), (x - .6, 4.4, z + 2)])
+    [tube('timber', [T @ Vector(a), T @ Vector(b)], .9, 4) for a, b in (((-4, 3, 13), (3.4, -10.5, 21)), ((5.5, 0, 12), (13, -4, 27)))]
     hull('slate', [(-1, 25, -3), (13, 25, -3), (.4, 17.6, -3), (11, 17.8, -3), (1.4, 18, 4), (8, 17.8, 5.6), (3, 21, 11), (9, 22, 12.5), (12, 23, 6)])  # the crag the vein runs in
 
 

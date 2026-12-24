@@ -81,3 +81,8 @@ Zostają: OreVeins, portal, `Kit.life`.
   w stronę fali. Dźwięk BIG_FIRE (`Data/Ambience`) stoi teraz ok. 11 st. od ognia, nieruszany.
 - Zdjęte: dwie kiście sopli `hang` w stropie Wyłomu. **Liczby**: 448 siatek, bez `fine` 330, 59,9 tys. unikalnych trójkątów, 26 świateł (5 w sali).
 - `cavespots.py --check` zgłasza też `bonfire` (kamienie kręgu na skraju środka sali); jego kolizja zostawia środek wolny (`tests/cavemodels.spec`).
+
+## Wyłom, drobna poprawka (2026-12-24)
+- `wreck`: ze strzelnicy pod pasem kikuta wieży robił się znak podobny do runy; w jej miejscu jedno nieregularne pęknięcie przez pas i trzy pojedyncze kamienie.
+  Pod wysokim końcem zwalonego muru, za szałasem, osyp z dziesięciu kamieni w trzech tonach i ze śniegiem (te same siatki, bez kolizji: nad szałasem i za nim). Wsporników ganku 7 zamiast 12.
+- 448 siatek, bez `fine` 330, 59 993 unikalnych trójkątów (limit 60 000). Import `cave_pack_hold_01.glb` od nowa.
