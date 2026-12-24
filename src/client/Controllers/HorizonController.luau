@@ -115,8 +115,10 @@ local function fade(vista: Instance, out: boolean)
 				return
 			end
 			local t = i / FADE_STEPS
-			for _, p in vista:GetChildren() do
-				(p :: BasePart).Transparency = if out then t else 1 - t
+			for _, p in vista:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Transparency = if out then t else 1 - t
+				end
 			end
 			task.wait(FADE / FADE_STEPS)
 		end
@@ -139,6 +141,21 @@ local function clear()
 		end
 	end
 	shown = nil
+end
+
+-- True when every `far` landmark's model is in the kit (else the far arcs' plain massifs stand in for them).
+local function farModels(def: Horizons.Horizon): boolean
+	local any = false
+	for _, mark in def.landmarks do
+		if mark.far then
+			local template, height = KitAssets.model(mark.model)
+			if not template or height <= 0 then
+				return false
+			end
+			any = true
+		end
+	end
+	return any
 end
 
 -- Builds the ring of `mapId` for the key `key` (= `shown`), yielding a frame whenever BUILD_BUDGET is spent; stops when
@@ -169,7 +186,11 @@ local function build(mapId: string, isLow: boolean, key: string)
 	local far = Instance.new("Folder")
 	far.Name = "Far"
 	far.Parent = model
+	local massifs = farModels(def)
 	for _, piece in HorizonGen.pieces(mapId, isLow) do
+		if piece.far and massifs then
+			continue
+		end
 		-- open world S1: no painted land over the neighbour map or a walked way (Logic/WorldRegions.covered)
 		local pad = math.max(piece.sx, piece.sz) / 2 + COVER_PAD
 		if piece.far then
@@ -183,10 +204,40 @@ local function build(mapId: string, isLow: boolean, key: string)
 			return
 		end
 	end
+	for _, mark in def.landmarks do
+		if mark.far and massifs then
+			local template, height = KitAssets.model(mark.model)
+			local copy = (template :: Model):Clone()
+			copy:ScaleTo(mark.height / height)
+			local x, z = HorizonGen.at(mark.deg, mark.dist)
+			-- the model's front (+Z) toward the map's centre
+			copy:PivotTo(
+				CFrame.new(origin + Vector3.new(x, def.groundY - mark.height * 0.04, z))
+					* CFrame.Angles(0, math.rad((mark.turn or 0) - mark.deg), 0)
+			)
+			for _, p in copy:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Anchored = true
+					p.CanCollide = false
+					p.CanQuery = false
+					p.CanTouch = false
+					p.CastShadow = false
+					p.Transparency = 1
+				end
+			end
+			copy.Parent = far
+			if not pace() then
+				return
+			end
+		end
+	end
 	if #far:GetChildren() > 0 then
 		fade(far, false)
 	end
 	for _, mark in def.landmarks do
+		if mark.far then
+			continue
+		end
 		local template, height = KitAssets.model(mark.model)
 		local mx, mz = HorizonGen.at(mark.deg, mark.dist)
 		if template and height > 0 and WorldRegions.covered(origin.X + mx, origin.Z + mz, mapId, COVER_PAD) then

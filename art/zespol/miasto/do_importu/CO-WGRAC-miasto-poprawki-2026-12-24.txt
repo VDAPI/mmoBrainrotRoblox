@@ -6,3 +6,9 @@ city_monument_01.glb    Pomnik Założyciela na Rynku: 44 studów zamiast 26, cz
 city_pathsquare_01.glb  Plac Czterech Ścieżek: pełny bruk, wyższe figury klas, ramiona w kolorach klas
 city_barracks_01.glb    Koszary: donżon 56 studów, jasny klęczący rycerz, pełna posadzka
 city_archery_01.glb     Loża Łowców: orzeł patrzy na bramę, osadzony na drzewie
+
+DRUGA CZĘŚĆ (6 plików)
+city_townhall_01.glb     Ratusz ze skrzydłem rady, bez krzyży w oknach (zastępuje model o tej samej nazwie)
+city_bridge_mage_02.glb  Most Maga 12 studów szeroki (nowa nazwa; stary city_bridge_mage_01 nie jest już używany)
+city_massif_01..04.glb   Cztery ośnieżone masywy na horyzont (bardzo duże, 800-1100 studów: tak ma być)
+Miejsce: Assets.Kit.city.

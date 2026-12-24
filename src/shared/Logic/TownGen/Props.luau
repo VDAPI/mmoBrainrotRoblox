@@ -764,6 +764,9 @@ end
 -- kit's, detail), the market set's cart (shell, it collides), barrels and crates (detail).
 Props.PLAZA_ROOM = 20 -- (at least: tests/town.spec keeps the furniture off the buildings)
 local PLANTER = { c = "#9A948A", m = "Cobblestone" }
+-- 2026-12-24: the flags of the arena's forecourt in the class colours: a tall flag along its pole (no crossbar over the
+-- pole: nothing on it may read as a cross), and a fire bowl.
+local PLAZA_FLAGS = { FlagWarrior = "#9A3A2C", FlagHunter = "#3E7A45", FlagMage = "#35609E", FlagCleric = "#B8963E" }
 local function plazaPiece(p: any, i: number, ground: Ground): Build
 	local bp = Blueprint.new(9300 + i)
 	local kind = p.kind
@@ -778,6 +781,19 @@ local function plazaPiece(p: any, i: number, ground: Ground): Build
 		bp:endKit()
 	elseif kind == "bench" then
 		Furniture.draw(bp, "bench", 0) -- 2026-12-23: the street furniture's stone bench, facing local -Z
+	elseif PLAZA_FLAGS[kind] then
+		local cloth = { c = PLAZA_FLAGS[kind], m = "Fabric" }
+		bp:box(1.8, 1.2, 1.8, 0, 0.6, 0, o({ c = "#6E6D69", m = "Slate" }, "shell"))
+		bp:add("cyl", 16, 0.4, 0.4, 0, 8, 0, 0, 0, 90, o(Palette.timber[1], "shell"))
+		bp:box(0.7, 0.7, 0.7, 0, 16.2, 0, o({ c = "#B08D55", m = "Metal" }, "detail"))
+		bp:box(3, 9, 0.12, 1.75, 11.2, 0, { c = cloth.c, m = cloth.m, lod = "shell", col = false, tag = "flag" })
+	elseif kind == "Brazier" then
+		bp:beginProp("prop:brazierBowl", 0, 0, 0, 1.3, "detail")
+		bp:add("cyl", 1.6, 0.7, 0.7, 0, 0.8, 0, 0, 0, 90, o(Palette.metal[1]))
+		bp:add("cyl", 0.9, 2.6, 2.6, 0, 1.9, 0, 0, 0, 90, o(Palette.metal[2]))
+		bp:box(1.5, 1, 1.5, 0, 2.7, 0, { c = "#FF8A2A", m = "Neon", lod = "detail", tag = "fire" })
+		bp:endKit()
+		bp:light(0, 3.8, 0, "#FF9A50", 24, 1.4, "fire")
 	else
 		Props.marketProp(bp, kind, 0, 0, 0, 0, if kind == "Cart" then "shell" else "detail")
 	end

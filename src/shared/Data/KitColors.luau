@@ -63,10 +63,12 @@ return table.freeze({
 		city_bridge_castle_01_stone_v2 = "#6A6864",
 		city_bridge_castle_01_stone_wet = "#45474A",
 	}),
-	city_bridge_mage_01 = table.freeze({ -- mosty v03.glb
+	city_bridge_mage_02 = table.freeze({ -- most-maga v4.glb
 		city_bridge_mage_01_crystal = "#7FB8FF",
 		city_bridge_mage_01_joint = "#4A4846",
+		city_bridge_mage_01_lantern = "#FFB35C",
 		city_bridge_mage_01_metal = "#1E1E22",
+		city_bridge_mage_01_moss = "#3F6136",
 		city_bridge_mage_01_rune = "#7FB8FF",
 		city_bridge_mage_01_stone_a = "#8E8C88",
 		city_bridge_mage_01_stone_b = "#A7A49D",
@@ -970,6 +972,26 @@ return table.freeze({
 		well_mech = "#3F6136",
 		well_metal = "#1E1E22",
 		well_woda = "#17585F",
+	}),
+	city_massif_01 = table.freeze({ -- gory-horyzont v2_a.glb
+		gora_a_skala = "#6C737C",
+		gora_a_skala_ciemna = "#4B525C",
+		gora_a_snieg = "#F2F5F8",
+	}),
+	city_massif_02 = table.freeze({ -- gory-horyzont v2_b.glb
+		gora_b_skala = "#6C737C",
+		gora_b_skala_ciemna = "#4B525C",
+		gora_b_snieg = "#F2F5F8",
+	}),
+	city_massif_03 = table.freeze({ -- gory-horyzont v2_c.glb
+		gora_c_skala = "#6C737C",
+		gora_c_skala_ciemna = "#4B525C",
+		gora_c_snieg = "#F2F5F8",
+	}),
+	city_massif_04 = table.freeze({ -- gory-horyzont v2_d.glb
+		gora_d_skala = "#6C737C",
+		gora_d_skala_ciemna = "#4B525C",
+		gora_d_snieg = "#F2F5F8",
 	}),
 	city_patrician_01 = table.freeze({ -- dom-patrycjusza v3.glb
 		pat_belki = "#3B2A1F",

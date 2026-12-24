@@ -1,0 +1,60 @@
+{
+ "id": "postac-R15",
+ "tytul": "Garderoba od nowa: runda 15, Gwiezdna Suknia, zbroja konia i Smok",
+ "obszar": "postac",
+ "data": "2026-12-24",
+ "opis": "Ostatni z 12 starych strojów, pierwsza zbroja wierzchowca od nowa i najdroższy zwierzak od nowa. Przy każdej rzeczy piszę, co jest w niej najsłabsze. To rendery, w Studio jeszcze ich nie oglądałem.",
+ "karty": [
+  {
+   "id": "postac.gwiezdna_suknia",
+   "dzial": "Postacie i stroje",
+   "tytul": "Gwiezdna Suknia (każda klasa)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v6",
+   "opis": "Granatowa suknia z trenem jak nocne niebo: gwiazdy gęstnieją ku dołowi. Sznurowany gorset, bufki, plisowana kryza, a pod spódnicą spodnie i buty.",
+   "zmiana": "Zrobiona od nowa na smukłe ciało (krytyk 4,0). Najsłabszy jest kremowy panel z przodu spódnicy: w siodle i z boku wygląda sztywno, jak deska. Poprawię go przy wgrywaniu.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi stary strój o tej samej nazwie, cena 600 Odłamków.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R13/gwiezdna_suknia/v6_widoki.png",
+    "/mnt/project-files/zespol/postac/R13/gwiezdna_suknia/v6_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R13/gwiezdna_suknia/v6_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R13/gwiezdna_suknia/v6_siodlo.png"
+   ]
+  },
+  {
+   "id": "postac.kon_zbroja",
+   "dzial": "Wierzchowce",
+   "tytul": "Barwy Pogromcy Smoka (koń)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v8",
+   "opis": "Zbroja konia rycerza, który zabił smoka: płaszcz z łusek na zadzie, stalowa kryza z kolcami, naczółek ze złamanym rogiem i siodło z tłoczonym smokiem.",
+   "zmiana": "Zrobiona od nowa (krytyk 4,0) i będzie wzorem dla następnych zbroi. Najsłabsza jest płyta na boku pod strzemieniem: razem z nim wygląda trochę jak wiadro z uchwytem. Zmieniam jej kształt przed następnymi zbrojami.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi dzisiejszy wygląd konia o tej samej nazwie.",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R11/kon_zbroja/v8_widoki.png",
+    "/mnt/project-files/zespol/postac/R11/kon_zbroja/v8_jezdziec.png",
+    "/mnt/project-files/zespol/postac/R11/kon_zbroja/v8_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R11/kon_zbroja/v8_przed_po.png"
+   ]
+  },
+  {
+   "id": "postac.pet_smok",
+   "dzial": "Zwierzaki",
+   "tytul": "Smoczek (najdroższy zwierzak)",
+   "autor": "Modelarz postaci",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Młody drapieżnik zamiast zielonego pieska: kanciasta głowa, kryza z kolców, postrzępione złote skrzydła, żar w gardle i skórzana uprząż z mosiądzem.",
+   "zmiana": "Zrobiony od nowa (krytyk 4,0). Najsłabsza jest głowa: jasnozielone brwi wyglądają jak doklejone, a z daleka od przodu głowa ginie w ciemnej zieleni. Poprawię to przy wgrywaniu.",
+   "gdzie": "Jeszcze nie w grze. Zastąpi dzisiejszego Smoczka, cena bez zmian (1200 Odłamków).",
+   "obrazy": [
+    "/mnt/project-files/zespol/postac/R15/pet_smok/v2_widoki.png",
+    "/mnt/project-files/zespol/postac/R15/pet_smok/v2_zblizenie.png",
+    "/mnt/project-files/zespol/postac/R15/pet_smok/v2_kamera_gracza.png",
+    "/mnt/project-files/zespol/postac/R15/pet_smok/v2_ruch.png"
+   ]
+  }
+ ]
+}

@@ -18604,6 +18604,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 miasto: pierzeje Rynku, bruk i kolory (po przeglądzie krytyka)
 - `Logic/KitPaint` + test, `Util/KitAssets`, `Util/TownModels`, `TownFxController`, `BlueprintBuild`; `docs/miasto/tools/plan.py`
   (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
+- Horyzont: `Logic/HorizonGen` (massif), `Data/Horizons`, `HorizonController`; nabrzeże Wyspy i dziedziniec areny: `plan.py`, `Props`.
 - Przeróbki modeli (R25): `art/zespol/miasto/{pomnik,plac-sciezek,koszary,strzelnica}`, `tools/kit/town_models.py`, `Data/Town/Models/*`;
   4 pliki do ponownego importu w `art/zespol/miasto/do_importu`.
 
@@ -18614,3 +18615,5 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wystają o 0,2 studa dalej w bok (linia światła bez przerwy).
 - Narzędzia: `tools/postac/bron` (modele, rendery, plansze), `tools/studio/import_weapon_fx.luau`. Paczka:
   `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.
+- Miasto, ciąg dalszy 2026-12-24: `city_massif_01..04`, `city_bridge_mage_02`, `city_townhall_01` v4 (art `gory-horyzont`, `most-maga`,
+  `ratusz`), `Data/Horizons`, `HorizonController`, `BridgeModels` (`tools/kit/bridge_models.py READY`), GLB w `do_importu`.
