@@ -516,7 +516,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "eb9e082e2183af6e",
+      "hash": "9676c89d6bb917e0",
       "custom": false
     },
     {
@@ -527,7 +527,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "f3a4c529dd6e295e",
+      "hash": "b4e3d2aa00152667",
       "custom": false
     },
     {
@@ -538,7 +538,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "154ea4c26b4aee49",
+      "hash": "c07433beee654fec",
       "custom": false
     },
     {
@@ -549,7 +549,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "ca9c145737ef71c9",
+      "hash": "5ecbcaae6856dea4",
       "custom": false
     },
     {
@@ -560,7 +560,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "020967dea69c5c2f",
+      "hash": "2899d58d32d4df50",
       "custom": false
     },
     {
@@ -571,7 +571,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "2664b230c68d90a4",
+      "hash": "05b5383665c91303",
       "custom": false
     },
     {
@@ -593,7 +593,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "f7e487e586f563c2",
+      "hash": "04a4c97d8302b57f",
       "custom": false
     },
     {
@@ -604,7 +604,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "3ff660f354098281",
+      "hash": "6de0e4c71a485766",
       "custom": false
     },
     {
@@ -615,7 +615,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "7e2ed1c9933ea606",
+      "hash": "83ac4967e0e5f34b",
       "custom": false
     },
     {
@@ -626,7 +626,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "b91d976270553ee7",
+      "hash": "bc6fd9712557d2b0",
       "custom": false
     },
     {
@@ -638,6 +638,17 @@
       "grid": null,
       "frames": null,
       "hash": "e5b33f808e556316",
+      "custom": false
+    },
+    {
+      "key": "starThread",
+      "file": "star_thread.png",
+      "w": 256,
+      "h": 64,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "77494a8551ba8ea0",
       "custom": false
     }
   ]

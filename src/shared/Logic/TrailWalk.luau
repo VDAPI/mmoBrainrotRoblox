@@ -36,6 +36,10 @@ export type Mark = {
 	soft: boolean?, -- left out at low quality
 	settle: number?, -- seconds it takes to its size (SETTLE); with a `pop` under 1 it spreads
 	spin: number?, -- degrees it turns over its life, outwards
+	wake: number?, -- the share of its life at which it starts to show (0)
+	influence: number?, -- LightInfluence: how much darker it is by night
+	-- studs nearer to the camera it is drawn once the foot has left it (TrailWalk.front), so that no band covers a print
+	front: number?,
 }
 
 -- A strip of ground from the middle of one step to the next, its picture once along it; each end goes out with its own
@@ -49,7 +53,12 @@ export type Band = {
 	fade: number,
 	lift: number,
 	draw: number, -- seconds it takes to reach the new step
-	ends: number, -- share of its length over which it comes up from nothing at either end
+	-- it goes on past the new step for this share of the way and goes out over it, while the next one comes up there: the two
+	-- show the same place of the picture, so no gap and no seam lies between them
+	ends: number,
+	edge: number, -- studs over which its end goes out to nothing while it is on its way
+	tip: number, -- share of its width it has at that end until it has come
+	influence: number?, -- LightInfluence
 	soft: boolean?, -- left out at low quality
 }
 
@@ -76,6 +85,12 @@ export type Stand = {
 	alpha: number,
 	light: number,
 	fade: number, -- share of its life at which it starts to go out
+	vary: number?, -- how much two of them differ in height (share, either way)
+	tilt: number?, -- degrees one may lean to either side
+	-- all of them are blown by the same wind: it goes to the right of the run whichever foot it was, `out` counted from the
+	-- middle of the run, which is that many studs from a foot
+	wind: number?,
+	influence: number?, -- LightInfluence
 	soft: boolean?, -- left out at low quality
 }
 
@@ -99,11 +114,12 @@ export type Links = {
 	out: number, -- studs from the foot outwards where its star hangs
 	wander: number, -- how far it strays from there
 	high: number, -- studs over the ground
-	line: { width: number, color: string, alpha: number, light: number },
+	line: { texture: string, width: number, color: string, alpha: number, light: number },
 	veil: { texture: string, height: number, tile: number, color: string, alpha: number, light: number, bright: number }?,
 	draw: number, -- seconds the line takes to reach the new star
 	branch: number, -- every so many steps one more star hangs aside, tied to that one (0 = never)
 	star: { size: number, glow: number, color: string, glowColor: string }, -- studs
+	sizes: { number }, -- shares of that size, in turn: no two stars side by side are alike
 	reach: number, -- studs between two stars at most: further apart they are not tied
 }
 
@@ -142,7 +158,9 @@ export type Walk = {
 	layers: { any }, -- CosmeticStyles.Layer
 	-- at: "step" | "fade"; back = studs behind the foot
 	bursts: { { layer: any, count: number, at: string, back: number } },
-	loose: { turn: number, size: number }?, -- how much a step may turn (degrees) and differ in size (share), either way
+	-- how much a step may turn (degrees) and differ in size (share), either way; with a `least` it is turned so much from the
+	-- step before it, one way or the other
+	loose: { turn: number, size: number, least: number? }?,
 	marks: { Mark },
 	bands: { Band },
 	stands: { Stand },
@@ -202,6 +220,7 @@ export type State = {
 	low: boolean,
 	steps: { Step },
 	last: Step?, -- the character's own last one
+	turned: number, -- radians, of the last step (`loose.least`)
 	sparks: { Spark },
 }
 
@@ -244,6 +263,7 @@ function TrailWalk.new(spec: Walk, seed: number, low: boolean?): State
 		low = low == true,
 		steps = {},
 		last = nil,
+		turned = 0,
 		sparks = {},
 	}
 end
@@ -342,7 +362,13 @@ local function plant(state: State, x: number, z: number, side: number, dx: numbe
 	}
 	local loose = state.spec.loose
 	if loose then
-		step.turn = math.rad(state.rng:float(-loose.turn, loose.turn))
+		if loose.least then
+			local by = state.rng:float(loose.least, loose.turn)
+			state.turned = (state.turned + math.rad(if state.rng:float(0, 1) < 0.5 then -by else by)) % TAU
+			step.turn = state.turned
+		else
+			step.turn = math.rad(state.rng:float(-loose.turn, loose.turn))
+		end
 		step.size = 1 + state.rng:float(-loose.size, loose.size)
 	end
 	table.insert(state.steps, step)
@@ -433,8 +459,14 @@ end
 function TrailWalk.mark(mark: Mark, life: number, age: number): (number, number, number)
 	local u = age / life
 	local down = 1 - smooth(age / (mark.settle or TrailWalk.SETTLE))
-	local seen = (1 - mark.alpha) * (1 - smooth((u - mark.fade) / ((mark.gone or 1) - mark.fade))) * smooth(age / 0.04)
+	local seen = (1 - mark.alpha) * (1 - smooth((u - mark.fade) / ((mark.gone or 1) - mark.fade)))
+	seen *= if mark.wake then smooth((u - mark.wake) / 0.12) else smooth(age / 0.04)
 	return mark.size * (1 + (mark.pop - 1) * down), seen, 1 + ((mark.flash or 1) - 1) * (1 - smooth(age / 0.35))
+end
+
+-- How many studs nearer to the camera a mark `age` seconds old is drawn: never while the foot is on it.
+function TrailWalk.front(mark: Mark, age: number): number
+	return if mark.front and age > 0.25 then mark.front else 0
 end
 
 -- How much of a band is seen at the end of a step `age` seconds old.
@@ -449,9 +481,14 @@ function TrailWalk.middle(spec: Walk, step: Step): (number, number, number)
 	return step.x + ox, step.y - (step.nx * ox + step.nz * oz) / step.ny, step.z + oz
 end
 
--- How far a band has come towards a step `age` seconds old (0..1).
-function TrailWalk.reach(band: Band, age: number): number
-	return smooth(age / band.draw)
+-- A band on its way to a step `age` seconds old: how far it has come (0..1), how much of all of it is seen and the share of
+-- its width at its new end. A band is wider than it is long at first: seen whole it would be a bar across the run, so it
+-- comes up only as it gets its length and opens to its width after that.
+function TrailWalk.reach(band: Band, age: number): (number, number, number)
+	local reach = smooth(age / band.draw)
+	return reach,
+		smooth((reach - 0.12) / 0.5),
+		band.tip + (1 - band.tip) * smooth((age - 0.6 * band.draw) / (0.9 * band.draw))
 end
 
 -- The place in a list of colours spread evenly over a life, at `u` (0..1): the two round it and the share of the second.
@@ -488,6 +525,22 @@ function TrailWalk.fly(
 		1 + 0.3 * near
 end
 
+-- A number of a step's own (-1..1), another for every `k`; neighbours are far apart.
+function TrailWalk.whim(step: Step, k: number): number
+	return (step.n * 0.61803399 + k * 0.37) % 1 * 2 - 1
+end
+
+-- The share of a star's size, of the step's own or of the one aside.
+function TrailWalk.sized(links: Links, step: Step, aside: boolean): number
+	return links.sizes[(step.n + if aside then 1 else 0) % #links.sizes + 1]
+end
+
+-- What is a stand's own at a step: the share of its size and the radians it leans.
+function TrailWalk.built(stand: Stand, step: Step): (number, number)
+	return step.size * (1 + (stand.vary or 0) * TrailWalk.whim(step, 1)),
+		math.rad((stand.tilt or 0) * TrailWalk.whim(step, 2))
+end
+
 -- Whether `step` leaves `stand`.
 function TrailWalk.stands(stand: Stand, step: Step, low: boolean): boolean
 	return step.runner == 0 and step.n % stand.every == stand.first and not (stand.soft and low)
@@ -507,17 +560,19 @@ function TrailWalk.stand(stand: Stand, life: number, age: number): (number, numb
 	local gone = smooth((u - stand.fade) / (1 - stand.fade))
 	return tall * (1 - stand.sink * gone),
 		0.6 + 0.4 * smooth(up),
-		(1 - stand.alpha) * smooth(up * 3) * (1 - gone),
+		(1 - stand.alpha) * smooth((up - 0.15) * 2) * (1 - gone),
 		stand.rise * u * u
 end
 
 -- Where a stand is `age` seconds after its step: the middle of its foot on the ground, and the flat way its picture's +U
 -- goes: away from the run. (It faces the camera and only keeps to that side.)
 function TrailWalk.place(stand: Stand, life: number, step: Step, age: number): (number, number, number, number, number)
-	local side = if stand.across then -step.side else step.side
+	local side = if stand.wind then 1 elseif stand.across then -step.side else step.side
 	local rx, rz = -step.dz * side, step.dx * side -- outwards
 	local u = clamp01(age / life)
-	local out = stand.out + stand.sway * math.sin(TAU * (age * 0.55 + step.n * 0.37))
+	local out = stand.out
+		- (if stand.wind then step.side * stand.wind else 0)
+		+ stand.sway * math.sin(TAU * (age * 0.55 + step.n * 0.37))
 	local on = stand.follow * (1 - (1 - u) * (1 - u)) - stand.back
 	local ox, oz = rx * out + step.dx * on, rz * out + step.dz * on
 	local ux, uz = rx, rz

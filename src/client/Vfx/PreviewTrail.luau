@@ -145,13 +145,21 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 			elseif piece.kind == "stand" and a and b then
 				local right, side = way(a), CFrame.lookAt(here, eye).RightVector
 				right = -side.Unit * piece.width * (if side:Dot(right) > 0 then -1 else 1)
-				lay(s.part, here, right, way(b), eye)
+				local down, tilt = way(b), piece.tilt or 0
+				if tilt ~= 0 and right.Magnitude > 0.01 and down.Magnitude > 0.01 then -- it leans round its foot
+					local foot = here + down / 2
+					local along, up = right.Unit, -down.Unit
+					down = -(up * math.cos(tilt) + along * math.sin(tilt)) * down.Magnitude
+					right = (along * math.cos(tilt) - up * math.sin(tilt)) * right.Magnitude
+					here = foot - down / 2
+				end
+				lay(s.part, here, right, down, eye)
 			elseif piece.kind == "line" and a and b then
 				local from, to = at(a), at(b)
 				local along = to - from
 				local across = along:Cross(eye - here)
 				if across.Magnitude > 1e-4 then
-					if piece.shard then
+					if piece.shard or piece.drawn then
 						along = to - from
 					elseif texture then
 						-- the round glow drawn out: a little longer, so the pieces run into each other

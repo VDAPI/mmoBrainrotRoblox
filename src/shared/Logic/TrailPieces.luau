@@ -30,7 +30,12 @@ export type Piece = {
 	light: number,
 	bright: number,
 	shard: boolean?, -- a line: a splinter, its picture's +U towards `b`
+	drawn: boolean?, -- a line that has a picture too, but is no splinter
 	tip: number?, -- a line: the share of its width and light at `b`
+	taper: number?, -- a strip on the ground: the share of its width at its end
+	tilt: number?, -- a stand: radians it leans to its +U, round its foot
+	influence: number?, -- LightInfluence
+	front: number?, -- studs nearer to the camera it is drawn
 	-- along U: it thins out over these shares of its length at its start and its end, to these shares of what is seen
 	rims: { number }?,
 	over: { number }?, -- how much of `seen` is left at its start and its end
@@ -95,6 +100,15 @@ function TrailPieces.rims(long: number, thin: number): { number }
 	return { near, math.clamp(TrailPieces.EDGE / math.max(long, 0.01), near, 0.85), left, left * (thin - 0.12) / 0.88 }
 end
 
+-- The same of a band to a step `way` studs from the one before, `long` of them drawn now with its new end `tip` wide
+-- (TrailWalk.reach): soft over `edge` while it is on its way, then over the piece it shares with the next one.
+function TrailPieces.ends(band: TrailWalk.Band, way: number, long: number, tip: number): { number }
+	local come = (tip - band.tip) / (1 - band.tip)
+	local out = band.edge + (band.ends * way - band.edge) * come
+	local far = math.clamp(out / math.max(long, 0.01), 0.02, 0.8)
+	return { math.clamp(band.ends * way / 2 / math.max(long, 0.01), 0.02, 1 - far), far, 0, 0 }
+end
+
 -- How much of a piece's `seen` is left at `t` (0..1) of its length.
 function TrailPieces.along(piece: Piece, t: number): number
 	local much = 1
@@ -123,7 +137,12 @@ function TrailPieces.cut(piece: Piece, n: number): { Piece }
 		part.a = { x = a.x / n, y = a.y / n, z = a.z / n }
 		part.u = { u[1] + (u[2] - u[1]) * (i - 1) / n, u[1] + (u[2] - u[1]) * i / n }
 		part.seen = piece.seen * TrailPieces.along(piece, t)
-		part.over, part.rims = nil, nil
+		local b = piece.b
+		if piece.taper and b then
+			local wide = 1 + (piece.taper - 1) * t
+			part.b = { x = b.x * wide, y = b.y * wide, z = b.z * wide }
+		end
+		part.over, part.rims, part.taper = nil, nil, nil
 		out[i] = part
 	end
 	return out
@@ -158,6 +177,8 @@ local function marks(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 			seen = seen * step.seen,
 			light = mark.light,
 			bright = bright * step.dull,
+			influence = mark.influence,
+			front = TrailWalk.front(mark, age),
 		})
 	end
 end
@@ -171,12 +192,15 @@ local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 	local age, old = state.clock - step.born, state.clock - before.born
 	for _, band in spec.bands do
 		local s0, s1 = TrailWalk.lies(band, spec.life, old), TrailWalk.lies(band, spec.life, age)
-		local most, reach = math.max(s0, s1), TrailWalk.reach(band, age)
-		if most <= 0.02 or reach <= 0.02 or (band.soft and state.low) then
+		local reach, open, tip = TrailWalk.reach(band, age)
+		local most = math.max(s0, s1)
+		if most * open <= 0.02 or reach <= 0.02 or (band.soft and state.low) then
 			continue
 		end
 		local x0, y0, z0 = TrailWalk.middle(spec, before)
 		local x1, y1, z1 = TrailWalk.middle(spec, step)
+		local way = math.sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2 + (z1 - z0) ^ 2)
+		reach *= 1 + band.ends
 		local ax, ay, az = (x1 - x0) * reach, (y1 - y0) * reach, (z1 - z0) * reach
 		local nx, ny, nz = (step.nx + before.nx) / 2, (step.ny + before.ny) / 2, (step.nz + before.nz) / 2
 		-- along x normal: to the right of the run
@@ -194,9 +218,11 @@ local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 			u = { 0, reach },
 			width = band.width,
 			over = { s0 / most, s1 / most },
-			rims = { band.ends, band.ends, 0, 0 },
+			rims = TrailPieces.ends(band, way, way * reach, tip),
+			taper = tip,
+			influence = band.influence,
 			color = TrailPieces.tint(band.colors, (age + old) / 2 / spec.life),
-			seen = most,
+			seen = most * open,
 			light = band.light,
 			bright = 1,
 		})
@@ -214,9 +240,10 @@ local function stands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.St
 		if tall <= 0.02 then
 			continue
 		end
-		tall *= stand.height * step.size
-		wide *= stand.width * step.size
+		local size, tilt = TrailWalk.built(stand, step)
 		local x, y, z, ux, uz = TrailWalk.place(stand, life, step, age)
+		tall *= stand.height * size
+		wide *= stand.width * size
 		table.insert(out, {
 			kind = "stand" :: any,
 			texture = stand.texture,
@@ -230,6 +257,8 @@ local function stands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.St
 			seen = seen,
 			light = stand.light,
 			bright = 1,
+			tilt = tilt,
+			influence = stand.influence,
 		})
 	end
 end
@@ -272,6 +301,8 @@ local function tie(
 	}
 	table.insert(out, {
 		kind = "line" :: any,
+		drawn = true,
+		texture = links.line.texture,
 		x = (from.x + tip.x) / 2,
 		y = (from.y + tip.y) / 2,
 		z = (from.z + tip.z) / 2,
@@ -295,9 +326,9 @@ local function constellation(out: { Piece }, state: TrailWalk.State, step: Trail
 	end
 	local age = state.clock - step.born
 	local grow, seen = TrailWalk.star(spec.life, age)
-	star(out, links, at, grow, seen)
+	star(out, links, at, grow * TrailWalk.sized(links, step, false), seen)
 	if step.branch and not state.low then
-		star(out, links, step.branch, grow * TrailPieces.BRANCH, seen)
+		star(out, links, step.branch, grow * TrailPieces.BRANCH * TrailWalk.sized(links, step, true), seen)
 		tie(out, links, at, step.branch, TrailWalk.tie(links, spec.life, age, age))
 	end
 	local before = step.tied

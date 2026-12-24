@@ -102,8 +102,11 @@ describe("TrailWalk", function()
 			for _, curtain in walk.curtains do
 				table.insert(used, curtain.texture)
 			end
-			if walk.links and walk.links.veil then
-				table.insert(used, walk.links.veil.texture)
+			if walk.links then
+				table.insert(used, walk.links.line.texture)
+				if walk.links.veil then
+					table.insert(used, walk.links.veil.texture)
+				end
 			end
 			for _, key in used do
 				local texture = VfxTextures.get(key)
@@ -211,6 +214,30 @@ describe("TrailWalk", function()
 		end)
 	end)
 
+	it("snow is blown to the same side whichever foot it was, and backwards", function()
+		for _, stand in (CosmeticStyles.list.trail_s1_snowdrift :: any).walk.stands do
+			for _, side in { -1, 1 } do
+				local step = { n = 1, side = side, x = 0, y = 0, z = 0, nx = 0, ny = 1, nz = 0, dx = 0, dz = -1 } :: any
+				local _, _, _, ux, uz = TrailWalk.place(stand, 1, step, 0.2)
+				expect({ side, ux > 0, uz > 0 }).toEqual({ side, true, true })
+			end
+		end
+	end)
+
+	it("a struck step is turned 40 to 140 degrees from the one before", function()
+		local walk = (CosmeticStyles.list.trail_spark :: any).walk
+		local last: number? = nil
+		run(walk, 16, 5, false, function(_, came)
+			for _, step in came do
+				if last then
+					local by = math.deg(math.abs((step.turn - last + math.pi) % (2 * math.pi) - math.pi))
+					expect(by >= 39.9 and by <= 140.1).toBe(true)
+				end
+				last = step.turn
+			end
+		end)
+	end)
+
 	it("a constellation ties a star to the one before it, never across a teleport", function()
 		local walk = (CosmeticStyles.list.trail_s2_aurora :: any).walk
 		local tied = 0
@@ -277,8 +304,9 @@ describe("TrailWalk", function()
 		local taller = { trail_mist = 3.4, trail_vip_thaw = 2.4 }
 		for _, entry in walks() do
 			local loose = entry.walk.loose
-			local size = 1 + (if loose then loose.size else 0)
+			local most = 1 + (if loose then loose.size else 0)
 			for _, stand in entry.walk.stands do
+				local size = most * (1 + (stand.vary or 0))
 				local high = 0
 				for k = 0, 60 do
 					local tall, _, seen, float = TrailWalk.stand(stand, entry.walk.life, entry.walk.life * k / 60)
@@ -315,7 +343,31 @@ describe("TrailWalk", function()
 					0,
 					0,
 				})
-				expect(TrailWalk.reach(band, band.draw)).toBe(1)
+				expect((TrailWalk.reach(band, band.draw))).toBe(1)
+				-- never a bar across the run: while it is shorter than a third of its width it is not seen, and its new end is
+				-- narrow and goes out softly
+				for k = 1, 60 do
+					local reach, open, tip = TrailWalk.reach(band, band.draw * k / 60)
+					local long = reach * TrailWalk.stride(16)
+					if long < band.width / 3 then
+						expect({ entry.id, k, open < 0.15 }).toEqual({ entry.id, k, true })
+						expect(tip < 0.6).toBe(true)
+					end
+					local rims = TrailPieces.ends(band, TrailWalk.stride(16), long, tip)
+					expect(rims[1] + rims[2] <= 1 + 1e-6).toBe(true)
+					expect(rims[2] * long >= math.min(0.5, 0.8 * long) - 1e-6).toBe(true)
+				end
+				do -- where one goes out the next comes up: together never under two thirds of the picture
+					local way = TrailWalk.stride(16)
+					local rims = TrailPieces.ends(band, way, way * (1 + band.ends), 1)
+					local piece = { rims = rims } :: any
+					for k = 0, 20 do
+						local past = band.ends * k / 20
+						local a = TrailPieces.along(piece, (1 + past) / (1 + band.ends))
+						local b = TrailPieces.along(piece, past / (1 + band.ends))
+						expect(1 - (1 - a) * (1 - b) > 0.66).toBe(true)
+					end
+				end
 			end
 		end
 		local state = TrailWalk.new((CosmeticStyles.list.trail_mist :: any).walk, 1)
@@ -381,7 +433,7 @@ describe("TrailWalk", function()
 					local step =
 						{ side = side, x = 0, y = 0, z = 0, nx = 0, ny = n, nz = n, dx = 0, dz = -1, n = 1 } :: any
 					local x, y, z, ux = TrailWalk.place(stand, life, step, life / 2)
-					local out = if stand.across then -side else side
+					local out = if stand.wind then 1 elseif stand.across then -side else side
 					expect(x * out > 0).toBe(true)
 					expect(math.abs(y + z) < 1e-6).toBe(true)
 					expect(ux * out * (if stand.inwards then -1 else 1) > 0).toBe(true)

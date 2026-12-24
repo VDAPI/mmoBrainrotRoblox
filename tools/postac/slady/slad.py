@@ -77,7 +77,12 @@ def shape(plate, piece):
     kind = piece["k"]
     if kind == "quad" and piece.get("face"):  # it turns about its own height to the camera
         side = plate.right * (1 if plate.right @ turn(piece["a"]) >= 0 else -1)
-        return world(piece["p"]), side * piece["width"], turn(piece["b"]), (0, 1), (0, 1)
+        down, lean = turn(piece["b"]), piece.get("tilt") or 0  # it leans round its foot
+        foot, high = world(piece["p"]) + down / 2, np.linalg.norm(down)
+        up = np.array([0, 0, 1.0])
+        down = -(up * math.cos(lean) + side * math.sin(lean)) * high
+        side = side * math.cos(lean) - up * math.sin(lean)
+        return foot - down / 2, side * piece["width"], down, (0, 1), (0, 1)
     if kind == "quad":
         return world(piece["p"]), turn(piece["a"]), turn(piece["b"]), piece.get("u") or (0, 1), (0, 1)
     if kind == "line":  # turned to the camera about its own line
@@ -113,7 +118,7 @@ def paint(plate, frame, only=None):
         made = shape(plate, piece)
         if made:
             low = piece["k"] == "ground" or (piece["k"] == "quad" and abs(turn(piece["b"])[2]) < 0.3 * np.linalg.norm(piece["b"]))
-            todo.append((0 if low else 1, -np.linalg.norm(made[0] - plate.eye), len(todo), piece, made))
+            todo.append((0 if low else 1, (piece.get("front") or 0) - np.linalg.norm(made[0] - plate.eye), len(todo), piece, made))
     for low, _, _, piece, (mid, a, b, (u0, u1), (v0, v1)) in sorted(todo, key=lambda t: t[:3]):
         corners = np.array([mid - a / 2 - b / 2, mid + a / 2 - b / 2, mid + a / 2 + b / 2, mid - a / 2 + b / 2])
         px, py, pz = plate.project(corners)
@@ -138,6 +143,10 @@ def paint(plate, frame, only=None):
         det = aa * bb - ab * ab
         ra, rb = rel @ a, rel @ b
         s, t = (ra * bb - rb * ab) / det + 0.5, (rb * aa - ra * ab) / det + 0.5
+        if piece.get("taper") is not None:  # it narrows towards its end
+            t = (t - 0.5) / (1 + (piece["taper"] - 1) * np.clip(s, 0, 1)) + 0.5
+        if piece.get("tex") and piece.get("tip") is not None:
+            t = (t - 0.5) / (1 + (piece["tip"] - 1) * np.clip(s, 0, 1)) + 0.5
         inside = (k > 0) & (s >= 0) & (s < 1) & (t >= 0) & (t < 1) & (k * plate.focal < plate.depth[y0:y1, x0:x1] + 0.02 + (piece.get("near") or 0))
         if not inside.any():
             continue
@@ -168,6 +177,8 @@ def paint(plate, frame, only=None):
                 share = 1 + (piece["tip"] - 1) * s
                 edge = (np.abs(t * 2 - 1) < share) * share
             texel = np.dstack([edge, edge, edge, edge]).astype(np.float32)
+        if piece.get("tex") and piece.get("tip") is not None:
+            texel = texel * (1 + (piece["tip"] - 1) * np.clip(s, 0, 1))[:, :, None]
         if piece.get("over") or piece.get("rims"):  # TrailPieces.along
             s0, s1 = piece.get("over") or (1, 1)
             e0, e1, r0, r1 = piece.get("rims") or (1, 1, 1, 1)

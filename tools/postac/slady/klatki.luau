@@ -162,13 +162,13 @@ local function draw()
 					to = rel(b.x, b.y, b.z),
 					width = piece.width,
 					soft = piece.soft,
-					shard = piece.shard,
+					shard = piece.shard or piece.drawn,
 					tex = piece.texture,
 					tip = piece.tip,
 					color = piece.color,
 					seen = piece.seen,
 					light = piece.light,
-					infl = 0,
+					infl = piece.influence or 0,
 					bright = piece.bright,
 				})
 			else
@@ -176,6 +176,9 @@ local function draw()
 				add({
 					face = piece.kind == "stand",
 					rims = piece.rims,
+					taper = piece.taper,
+					tilt = piece.tilt,
+					front = piece.front,
 					over = piece.over,
 					k = if piece.kind == "star" then "bill" elseif ribbon then "line" else "quad",
 					tex = piece.texture,
@@ -191,7 +194,7 @@ local function draw()
 					color = piece.color,
 					seen = piece.seen,
 					light = piece.light,
-					infl = 0,
+					infl = piece.influence or 0,
 					bright = piece.bright,
 				})
 			end

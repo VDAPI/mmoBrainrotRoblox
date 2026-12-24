@@ -427,6 +427,8 @@ local list: { [string]: Texture } = {
 	meltStream = t({ id = "", file = "melt_stream.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
 	mistRiver = t({ id = "", file = "mist_river.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
 	sparkShard = t({ id = "", file = "spark_shard.png", w = 256, h = 64, kind = "beam", emission = 1 }),
+	-- v5: the thread between two stars, thin and lilac half way, white by them
+	starThread = t({ id = "", file = "star_thread.png", w = 256, h = 64, kind = "beam", emission = 1 }),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -489,6 +491,7 @@ local ORDER = {
 	"meltStream",
 	"mistRiver",
 	"sparkShard",
+	"starThread",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

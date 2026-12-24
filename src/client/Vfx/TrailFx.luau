@@ -179,7 +179,9 @@ function TrailFx.new(
 	local function profile(l: Line, s0: number, s1: number, rims: { number })
 		local new = { s0, s1, rims[1], rims[2], rims[4] }
 		local old = l.shape
-		if old then
+		if s0 == 0 and s1 == 0 and old and old[1] == 0 and old[2] == 0 then
+			return
+		elseif old then
 			local same = (s0 > 0 or old[1] == 0) and (s1 > 0 or old[2] == 0)
 			for i, v in new do
 				same = same and math.abs(v - old[i]) < STEP_ALPHA
@@ -272,8 +274,14 @@ function TrailFx.new(
 		end
 		return { at = at, emitters = emitters }
 	end
-	local starAt = if walk.links then starHost(walk.links, 1) else nil
-	local branchAt = if walk.links then starHost(walk.links, TrailPieces.BRANCH) else nil
+	-- one of every size: a burst has the size of its emitter
+	local starAt: { [number]: Star }, branchAt: { [number]: Star } = {}, {}
+	if walk.links then
+		for _, share in walk.links.sizes do
+			starAt[share] = starAt[share] or starHost(walk.links, share)
+			branchAt[share] = branchAt[share] or starHost(walk.links, share * TrailPieces.BRANCH)
+		end
+	end
 	local function shine(host: Star?, at: { x: number, y: number, z: number }?)
 		if host and at then
 			host.at.WorldPosition = v3(at)
@@ -373,11 +381,15 @@ function TrailFx.new(
 			beam.Segments = SEGMENTS
 			beam.Width0, beam.Width1 = band.width, band.width
 			beam.LightEmission = band.light
+			beam.LightInfluence = band.influence or 0
 			beam.ZOffset = band.lift
 		end
 	end
 	local function dressLine(links: TrailWalk.Links): (Beam) -> ()
 		return function(beam: Beam)
+			beam.Texture = VfxTextures.idOf(links.line.texture) or ""
+			beam.TextureMode = Enum.TextureMode.Stretch
+			beam.TextureLength = 1
 			beam.FaceCamera = true
 			beam.Width0, beam.Width1 = links.line.width, links.line.width
 			beam.Color = ColorSequence.new(Color3.fromHex(links.line.color))
@@ -409,6 +421,7 @@ function TrailFx.new(
 			if TrailPieces.leaves(mark, step, lowNow) then
 				local l = line(mark.texture, dressPicture(mark.texture))
 				l.beam.LightEmission = mark.light
+				l.beam.LightInfluence = mark.influence or 0
 				l.beam.ZOffset = mark.lift -- the higher layer over the lower one
 				table.insert(d.marks, { mark = mark, line = l })
 			end
@@ -417,6 +430,7 @@ function TrailFx.new(
 			if TrailWalk.stands(stand, step, lowNow) then
 				local l = line(stand.texture, dressPicture(stand.texture))
 				l.beam.LightEmission = stand.light
+				l.beam.LightInfluence = stand.influence or 0
 				l.beam.ZOffset = 0
 				l.beam.Brightness = 1
 				table.insert(d.stands, { stand = stand, line = l })
@@ -431,7 +445,7 @@ function TrailFx.new(
 		end
 		local links = walk.links
 		if links and step.star then
-			shine(starAt, step.star)
+			shine(starAt[TrailWalk.sized(links, step, false)], step.star)
 			if step.tied then
 				d.tie = line("tie", dressLine(links))
 				local veil = links.veil
@@ -450,7 +464,7 @@ function TrailFx.new(
 				end
 			end
 			if step.branch and not lowNow then
-				shine(branchAt, step.branch)
+				shine(branchAt[TrailWalk.sized(links, step, true)], step.branch)
 				d.branch = line("tie", dressLine(links))
 			end
 		end
@@ -466,6 +480,10 @@ function TrailFx.new(
 			local mark, l = m.mark, m.line
 			local size, much, bright = TrailWalk.mark(mark, walk.life, age)
 			seen(l, much * step.seen)
+			local near = mark.lift + TrailWalk.front(mark, age)
+			if math.abs(l.beam.ZOffset - near) > 1e-3 then
+				l.beam.ZOffset = near
+			end
 			local tone = age / walk.life
 			if l.tone < 0 or tone - l.tone >= STEP_TINT then
 				l.tone = tone
@@ -503,18 +521,22 @@ function TrailFx.new(
 		end
 		for _, m in d.bands do
 			local band, l = m.band, m.line
+			local reach, open, tip = TrailWalk.reach(band, age)
+			reach *= 1 + band.ends -- into the next one
 			profile(
 				l,
-				TrailWalk.lies(band, walk.life, old),
-				TrailWalk.lies(band, walk.life, age),
-				{ band.ends, band.ends, 0, 0 }
+				TrailWalk.lies(band, walk.life, old) * open,
+				TrailWalk.lies(band, walk.life, age) * open,
+				TrailPieces.ends(band, way.Magnitude, way.Magnitude * reach, tip)
 			)
+			if l.beam.Width1 ~= band.width * tip then
+				l.beam.Width1 = band.width * tip
+			end
 			local tone = (age + old) / 2 / walk.life
 			if l.tone < 0 or tone - l.tone >= STEP_TINT then
 				l.tone = tone
 				l.beam.Color = ColorSequence.new(colorOf(TrailPieces.tint(band.colors, tone)))
 			end
-			local reach = TrailWalk.reach(band, age)
 			if reach ~= l.size then
 				l.size = reach
 				local along = way.Unit
@@ -547,12 +569,15 @@ function TrailFx.new(
 				l.tone = tone
 				l.beam.Color = ColorSequence.new(colorOf(TrailPieces.tint(stand.colors, tone)))
 			end
-			tall *= stand.height * step.size
+			local size, tilt = TrailWalk.built(stand, step)
 			local x, y, z, ux, uz = TrailWalk.place(stand, walk.life, step, age)
+			tall *= stand.height * size
 			local way = if right.X * ux + right.Z * uz < 0 then -right else right
-			local face = Vector3.new(0, 1, 0):Cross(way) * BEAM_TOP
-			local frame = CFrame.fromMatrix(Vector3.new(x, y + float + tall / 2, z), way, face, way:Cross(face))
-			local half = wide * stand.width * step.size / 2
+			local up = Vector3.yAxis * math.cos(tilt) + way * math.sin(tilt) -- it leans round its foot
+			way = way * math.cos(tilt) - Vector3.yAxis * math.sin(tilt)
+			local face = up:Cross(way) * BEAM_TOP
+			local frame = CFrame.fromMatrix(Vector3.new(x, y + float, z) + up * tall / 2, way, face, way:Cross(face))
+			local half = wide * stand.width * size / 2
 			l.a0.WorldCFrame = frame * CFrame.new(-half, 0, 0)
 			l.a1.WorldCFrame = frame * CFrame.new(half, 0, 0)
 			l.beam.Width0, l.beam.Width1 = tall, tall
@@ -634,9 +659,11 @@ function TrailFx.new(
 				c.trail.Enabled = false
 				c.trail:Clear()
 			end
-			for _, host in { starAt :: any, branchAt :: any } do
-				for _, e in host.emitters do
-					e:Clear()
+			for _, hosts in { starAt, branchAt } do
+				for _, host in hosts do
+					for _, e in host.emitters do
+						e:Clear()
+					end
 				end
 			end
 			TrailWalk.cut(state)

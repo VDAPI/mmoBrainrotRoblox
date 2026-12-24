@@ -1463,6 +1463,7 @@ TEXTURES = [
     ("meltStream", "melt_stream.png", 512, 256, "beam", None, None, True, trail_draw.draw_melt_stream),
     ("mistRiver", "mist_river.png", 512, 256, "beam", None, None, True, trail_draw.draw_mist_river),
     ("sparkShard", "spark_shard.png", 256, 64, "beam", None, None, False, trail_draw.draw_spark_shard),
+    ("starThread", "star_thread.png", 256, 64, "beam", None, None, False, trail_draw.draw_star_thread),
 ]
 
 

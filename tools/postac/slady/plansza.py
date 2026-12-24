@@ -2,7 +2,7 @@
 
     python3 plansza.py PLATES_DIR FRAMES_DIR OUT_DIR
 PLATES_DIR: plates of tlo.py. FRAMES_DIR: files of klatki.luau, <id>_<mode or variant>.json (see klatki.sh). Also writes
-v4_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces.
+v5_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces.
 Every name starts with PRE (the version): older sheets stay.
 """
 import json
@@ -18,7 +18,7 @@ plates, frames, out = sys.argv[1:4]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 BIG, MID, LOW = (ImageFont.truetype(FONT % f, n) for f, n in (("-Bold", 30), ("-Bold", 19), ("", 16)))
 BACK, INK, DIM = (24, 24, 30), (240, 236, 224), (176, 172, 164)
-PAD, PRE = 14, "v4_"
+PAD, PRE = 14, "v5_"
 TRAILS = {
     "trail_s2_pawprints": ("Wilczy Trop", "tropiciel", "samotny", 3, 1, 0, [
         "Srebrne odciski wilczych łap, lewa i prawa na zmianę, gasną po 1,5 s.",
@@ -36,9 +36,9 @@ TRAILS = {
         "Pod krokiem ziemia pęka do białości i wyrzuca cztery ostre odłamki, które raz odbijają się od ziemi.",
         "Pęknięcia żarzą się bursztynem, a potem zostaje po nich wypalona ziemia."],
         "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i odłamki (wybrane)"),
-    "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 3, [
-        "Za biegnącym ciągnie się jedna zaspa przeczesana wiatrem, z odciskami butów we wgłębieniach.",
-        "Przy każdym kroku wiatr zrywa z niej niski, poszarpany pióropusz śniegu i zwiewa go do tyłu."],
+    "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 1, [
+        "Za biegnącym ciągnie się jedna wydma śniegu z jasnym grzbietem, niebieskim cieniem i odciskami butów.",
+        "Wiatr zrywa z niej pióropusze: ukośnie w górę i do tyłu, wszystkie w tę samą stronę."],
         "A: sama zaspa (odrzucona: płaska)", "B: zaspa i zrywany śnieg (wybrane)"),
     "trail_vip_thaw": ("Roztopy", "pielgrzym", "plaski", 3, 4, 4, [
         "Pod każdym krokiem topnieje śnieg: mokra ziemia, kałuża, trawa, a z nich wyrastają kwiaty.",
@@ -116,7 +116,7 @@ def main():
         small += [(name, shot(who, "noc", "gra", new[pick], near, 1.8))]
     rows("Dwa kierunki na każdy ślad", [], pairs).save(f"{out}/{PRE}kierunki.png")
     half = (len(small) + 1) // 2
-    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/razem_v4.png")
+    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/razem_v5.png")
 
 
 if __name__ == "__main__":
