@@ -24,6 +24,6 @@ return table.freeze({
 	"rbxassetid://82818867020616", -- items_17.png
 	"rbxassetid://112373489064147", -- items_18.png
 	"rbxassetid://83233953379254", -- items_19.png
-	"", -- items_20.png
-	"", -- items_21.png
+	"rbxassetid://111401020647758", -- items_20.png
+	"rbxassetid://81412994643505", -- items_21.png
 })

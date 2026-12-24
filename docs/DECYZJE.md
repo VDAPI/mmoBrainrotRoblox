@@ -8998,3 +8998,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Zestawy przy drzwiach (`TownGen/Doors`) i kamienie na stokach (`Logic/TownSlopes`) ustawia reguła, nie ręka: ustępują wszystkiemu, co już stoi.
   Im stromiej, tym większy głaz.
 - Budżety `townperf` podniesione o 1–3% (siatki, kolizje, światła) z powodem w teście.
+- 2026-12-24 (jaskinie, elity przy wejściach): Elita i Elita II jaskini stoi tak, że do progu sali zostaje co najmniej `AreaSpawns.DOOR_MARGIN` (10) studów ponad zasięg jej ataku
+  (`CavePlan.doors`, `AreaSpawns.doorDistance`); przesunięcie po losowaniu, więc inne grupy zostają na miejscach.

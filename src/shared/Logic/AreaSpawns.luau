@@ -20,8 +20,10 @@ local AreaProfiles = require("../Data/AreaProfiles")
 local AreaTypes = require("../Data/Areas/Types")
 local CavePlan = require("./CavePlan")
 local Combat = require("../Data/Combat")
+local GroupSpots = require("./GroupSpots")
 local LevelCurves = require("./LevelCurves")
 local MapTerrain = require("./MapTerrain")
+local MonsterMind = require("./MonsterMind")
 local Monsters = require("../Data/Monsters")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
@@ -51,6 +53,8 @@ AreaSpawns.EDGE = 40
 AreaSpawns.RESPAWN = Combat.respawn
 AreaSpawns.ELITE_RESPAWN = Combat.eliteRespawn
 AreaSpawns.THREE_GROUPS_RADIUS = 70 -- S134h: rooms this big (after the cave's scale) hold three normal groups
+-- 2026-12-24: at least this many studs between a tunnel's mouth into a room and the ground its Elite (II) rushes from
+AreaSpawns.DOOR_MARGIN = 10
 AreaSpawns.ELITE2_SEPARATION = 140 -- S134h: least distance between the two Elite IIs of a cave (tests)
 AreaSpawns.LAIR_CLEARANCE = 30 -- S134i: area groups (and the events' points) stay this far outside a hideout's circle
 AreaSpawns.LAIR_GUARD_WEIGHTS = { [1] = 30, [2] = 30, [3] = 25 } -- S134i: guard group sizes (GROUP_SIZE_WEIGHTS to 3)
@@ -630,6 +634,55 @@ function AreaSpawns.randomCaveSpot(
 	return nil, nil
 end
 
+-- 2026-12-24: studs an Elite (II) group of a cave keeps from every tunnel's mouth: how far its members stand and stroll
+-- from its middle, how far they rush a player from, and DOOR_MARGIN.
+function AreaSpawns.doorDistance(spawner: Spawner): number
+	local variant = spawner.variant or "normal"
+	local kinds: { string } = spawner.members or { spawner.monster }
+	local rush = 0
+	for _, kind in kinds do
+		local def = Monsters.get(kind)
+		if def then
+			local base = (Combat.variants :: any)[variant].aggroRange
+			rush = math.max(rush, MonsterMind.aggroRange(kind, def.family, spawner.level.max, variant, base))
+		end
+	end
+	local spacing = GroupSpots.spacing(GroupSpots.largest(kinds, variant))
+	return GroupSpots.radius(#kinds, spacing) + GroupSpots.WANDER + rush + AreaSpawns.DOOR_MARGIN
+end
+
+-- Moves an Elite (II) group that would rush a player on the threshold of its room to the nearest place of the room far
+-- enough from every mouth (doorDistance) and from the other groups; it stays when the room has none.
+local function clearDoors(cave: AreaTypes.Cave, room: AreaTypes.Room, spawner: Spawner, taken: { { number } })
+	local doors = CavePlan.doors(cave, room)
+	local need = AreaSpawns.doorDistance(spawner)
+	local at = spawner.position
+	if farFrom(doors, at.x, at.z, need) then
+		return
+	end
+	local reach = math.floor(room.r * 0.65)
+	local bestX, bestZ, best = nil :: number?, nil :: number?, math.huge
+	for dx = -reach, reach do
+		for dz = -reach, reach do
+			local x, z = math.floor(room.x + 0.5) + dx, math.floor(room.z + 0.5) + dz
+			local d = (x - at.x) ^ 2 + (z - at.z) ^ 2
+			if
+				d < best
+				and dx * dx + dz * dz <= reach * reach
+				and farFrom(doors, x, z, need)
+				and farFrom(taken, x, z, AreaSpawns.MIN_CAVE_GROUP_DISTANCE)
+				and MapTerrain.walkable(cave.id, x, z, 4)
+			then
+				bestX, bestZ, best = x, z, d
+			end
+		end
+	end
+	if bestX and bestZ then
+		local y = math.floor((MapTerrain.height(cave.id, bestX, bestZ) or at.y) + 0.5)
+		spawner.position = { x = bestX, y = y, z = bestZ }
+	end
+end
+
 -- `opts.pairChance` (tests only) replaces the region's chance that an Elite group is a pair.
 function AreaSpawns.cave(cave: AreaTypes.Cave, opts: { pairChance: number? }?): { Spawner }
 	local rng = Rng.new(seedOf(cave.id))
@@ -637,6 +690,7 @@ function AreaSpawns.cave(cave: AreaTypes.Cave, opts: { pairChance: number? }?): 
 	local pairChance = if opts and opts.pairChance then opts.pairChance else LevelCurves.elitePairChance(cave.region)
 	local spawners: { Spawner } = {}
 	local placed: { { number } } = {}
+	local homes: { [string]: AreaTypes.Room } = {}
 	local rooms = fightRooms(cave)
 	local range = { cave.levels[1], cave.levels[2] }
 
@@ -676,6 +730,7 @@ function AreaSpawns.cave(cave: AreaTypes.Cave, opts: { pairChance: number? }?): 
 			areaId = cave.id,
 		}
 		table.insert(spawners, spawner)
+		homes[spawner.id] = room
 	end
 
 	-- Elite II A in the deepest (easternmost) room (S134h: a fixed kind, no `choices`).
@@ -730,6 +785,18 @@ function AreaSpawns.cave(cave: AreaTypes.Cave, opts: { pairChance: number? }?): 
 			local count = rng:weighted(AreaSpawns.GROUP_SIZE_WEIGHTS)
 			local room = bySize[(i - 1) % #bySize + 1]
 			add(`group_{n}`, "normal", members(cave.normal, count, rng), room, AreaSpawns.RESPAWN)
+		end
+	end
+	-- 2026-12-24: last, so that no roll changes: Elites off the rooms' doors
+	for _, spawner in spawners do
+		if spawner.variant == "elite" or spawner.variant == "elite2" then
+			local taken: { { number } } = {}
+			for _, other in spawners do
+				if other ~= spawner then
+					table.insert(taken, { other.position.x, other.position.z })
+				end
+			end
+			clearDoors(cave, homes[spawner.id], spawner, taken)
 		end
 	end
 	return spawners
