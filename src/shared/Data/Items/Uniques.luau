@@ -96,7 +96,7 @@ local function perClass(
 end
 
 -- Grimrok, Goblin Warlord (20)
-unique("unique_grimrok_cleaver", "axe1h", "grimrok", 20, "⚒", {
+unique("unique_grimrok_cleaver", "axe1h", "grimrok", 20, "┳", {
 	{ stat = "physAtk", v = 6 },
 	{ stat = "str", v = 6 },
 	{ stat = "vs_humanoid", v = 12 },
@@ -143,7 +143,7 @@ unique("unique_morvane_shroud", "armor_light", "morvane", 45, "▣", {
 	{ stat = "mana", v = 120 },
 	{ stat = "res_undead", v = 10 },
 }, { Mage = { "blink_arcaneSurge", "frostNova_maelstrom" }, Cleric = { "shieldOfFaith_steadfast", "sanctuary_haven" } })
-unique("unique_morvane_scepter", "scepter", "morvane", 45, "⚜", {
+unique("unique_morvane_scepter", "scepter", "morvane", 45, "❖", {
 	{ stat = "magAtk", v = 8 },
 	{ stat = "int", v = 12 },
 	{ stat = "healPower", v = 8 },
@@ -179,18 +179,18 @@ unique(
 		{ "radiance_dazzle", "judgement_reckoning" }
 	)
 )
-unique("unique_azgor_staff", "staff", "azgor", 70, "⚕", {
+unique("unique_azgor_staff", "staff", "azgor", 70, "∫", {
 	{ stat = "magAtk", v = 9 },
 	{ stat = "int", v = 22 },
 	{ stat = "dotPower", v = 15 },
 }, { "fireball_afterblast", "meteor_shards" })
-unique("unique_azgor_helm", "helmet_heavy", "azgor", 70, "⛑", {
+unique("unique_azgor_helm", "helmet_heavy", "azgor", 70, "∩", {
 	{ stat = "vit", v = 20 },
 	{ stat = "armor", v = 90 },
 	{ stat = "res_elemental", v = 10 },
 }, { Warrior = { "taunt_muster", "shieldWall_rally" }, Cleric = { "shieldOfFaith_steadfast", "sanctuary_haven" } })
 -- Vaelgrath, Frost Dragon (100)
-unique("unique_vaelgrath_fang", "sword2h", "vaelgrath", 100, "⚔", {
+unique("unique_vaelgrath_fang", "sword2h", "vaelgrath", 100, "⇔", {
 	{ stat = "physAtk", v = 11 },
 	{ stat = "str", v = 35 },
 	{ stat = "critDmg", v = 40 },
@@ -216,12 +216,12 @@ unique("unique_vaelgrath_bow", "bow", "vaelgrath", 100, "↗", {
 }, { "arrowRain_second", "doubleShot_instinct" })
 -- S149c: Hrimvald, the Frost Forefather (the world boss, 100): two per class, frost and old stone
 local HRIMVALD: Opts = { mul = HRIMVALD_MUL }
-unique("unique_hrimvald_axe", "axe2h", "hrimvald", 100, "⚒", {
+unique("unique_hrimvald_axe", "axe2h", "hrimvald", 100, "┳", {
 	{ stat = "physAtk", v = 12 },
 	{ stat = "str", v = 38 },
 	{ stat = "critDmg", v = 44 },
 }, { "cleave_wide", "bladeWhirl_secondwind" }, HRIMVALD)
-unique("unique_hrimvald_helm", "helmet_heavy", "hrimvald", 100, "⛑", {
+unique("unique_hrimvald_helm", "helmet_heavy", "hrimvald", 100, "∩", {
 	{ stat = "vit", v = 26 },
 	{ stat = "armor", v = 110 },
 	{ stat = "resIce", v = 16 },
@@ -239,7 +239,7 @@ unique("unique_hrimvald_mantle", "armor_medium", "hrimvald", 100, "▣", {
 	{ stat = "hpPct", v = 7 },
 	{ stat = "resIce", v = 16 },
 }, { "disengage_tailwind", "volley_followup" }, HRIMVALD)
-unique("unique_hrimvald_staff", "staff", "hrimvald", 100, "⚕", {
+unique("unique_hrimvald_staff", "staff", "hrimvald", 100, "∫", {
 	{ stat = "magAtk", v = 10 },
 	{ stat = "int", v = 32 },
 	{ stat = "magicPierce", v = 11 },
@@ -292,7 +292,7 @@ unique(
 	),
 	HRIMVALD
 )
-unique("unique_hrimvald_crozier", "holystaff", "hrimvald", 100, "⚕", {
+unique("unique_hrimvald_crozier", "holystaff", "hrimvald", 100, "∫", {
 	{ stat = "magAtk", v = 10 },
 	{ stat = "int", v = 30 },
 	{ stat = "healPower", v = 11 },

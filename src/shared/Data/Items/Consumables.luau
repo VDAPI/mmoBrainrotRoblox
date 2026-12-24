@@ -38,7 +38,7 @@ for _, potion in POTIONS do
 			stackable = true,
 			maxStack = 999,
 			nameKey = `item.{id}.name`,
-			icon = { glyph = "⚗", color = potion.color },
+			icon = { glyph = "◊", color = potion.color },
 			price = math.max(1, math.floor(PRICES[quality] / 4)),
 			buyPrice = PRICES[quality],
 			use = { kind = "potion", resource = potion.resource, pct = PCT[quality] },
@@ -65,7 +65,7 @@ for _, potion in POTIONS do
 			maxStack = 999,
 			nameKey = `item.{id}.name`,
 			descKey = "item.herbal.desc",
-			icon = { glyph = "⚗", color = potion.color },
+			icon = { glyph = "◊", color = potion.color },
 			price = math.max(1, math.floor(PRICES[quality] / 4)),
 			bind = "pickup",
 			use = {
@@ -91,7 +91,7 @@ table.insert(LIST, {
 	maxStack = 999,
 	nameKey = "item.potion_full.name",
 	descKey = "item.potion_full.desc",
-	icon = { glyph = "⚗", color = "#E8C25A" },
+	icon = { glyph = "◊", color = "#E8C25A" },
 	price = 1,
 	bind = "pickup",
 	noSell = true,
@@ -198,14 +198,14 @@ end
 -- Audit lochy R01 P5 (owner 2026-12-15): Pieczęć Hrimvalda, the world boss's named item for a character under the
 -- items' level (Data/WorldBoss.reward.named.seal): used from that level it turns into one of the class's Hrimvald items
 -- (the missing ones first; WorldBossService). Bound from creation, never sold. Mythic colours (gold and white, no red).
-other("hrimvald_seal", "scroll", "scroll", "❄", "#F2E6B8", 1, nil, { kind = "seal" })
+other("hrimvald_seal", "scroll", "scroll", "✽", "#F2E6B8", 1, nil, { kind = "seal" })
 do
 	local seal = LIST[#LIST] :: any
 	seal.bind = "pickup"
 	seal.noSell = true
 end
 -- Gathering tools (S07)
-other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 300, { kind = "none" }, false)
+other("pickaxe", "tool", "tool", "⌒", "#8E8E93", 25, 300, { kind = "none" }, false)
 -- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand
 other("fishing_rod", "tool", "tool", "≈", "#8A6B4A", 25, 300, { kind = "rod" }, false)
 -- Owner 2026-12-15 (round lowienie-R01, Data/Rods): the Master Angler's rods (buy price = Data/Rods price, sold back
@@ -218,7 +218,7 @@ other("rod_leviathan", "tool", "tool", "≈", "#A87AE0", 50000, 500000, { kind =
 -- Owner 2026-12-15 (pets variant A, Data/PetTreats): treats feed the active pet PD (use.kind "petTreat", PetService).
 -- Only the Tracker's Rusk trades and sells back; the Honey Heart and the Dragon Bone bind on pickup and never sell.
 other("pet_treat_rusk", "consumable", "pet_treat", "●", "#C9A26B", 5, nil, { kind = "petTreat" })
-other("pet_treat_honey", "consumable", "pet_treat", "♥", "#E8A23A", 1, nil, { kind = "petTreat" })
+other("pet_treat_honey", "consumable", "pet_treat", "♡", "#E8A23A", 1, nil, { kind = "petTreat" })
 other("pet_treat_bone", "consumable", "pet_treat", "∽", "#EADDBE", 1, nil, { kind = "petTreat" })
 for index = #LIST - 1, #LIST do
 	local treat = LIST[index] :: any
@@ -263,7 +263,7 @@ for _, stat in Blessings.ELIXIRS do
 		stackable = true,
 		maxStack = 999,
 		nameKey = `item.{id}.name`,
-		icon = { glyph = "⚱", color = ELIXIR_COLORS[stat] },
+		icon = { glyph = "▽", color = ELIXIR_COLORS[stat] },
 		price = 60,
 		use = { kind = "elixir", target = stat },
 	})

@@ -66,7 +66,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { splash = { radius = 5, pct = 40 } }, b = { execute = 30 } },
 			{ a = { effect = { kind = "stun", duration = 0.8 } }, b = { healWounded = 30 } }
 		),
-		glyph = "⚒",
+		glyph = "┳",
 	},
 	{
 		id = "heal",
@@ -86,7 +86,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { secondTarget = 50 }, b = { selfHeal = 6 } },
 			{ a = { overhealShield = true }, b = { chainHeal = { jumps = 2, pct = 60 } } }
 		),
-		glyph = "♥",
+		glyph = "♡",
 	},
 	{
 		id = "radiance",
@@ -106,7 +106,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { radius = 3 } }, b = { pull = 16 } },
 			{ a = { values = { heal = 50 } }, b = { echo = { delay = 1, pct = 25 } } }
 		),
-		glyph = "☀",
+		glyph = "⊙",
 	},
 	{
 		id = "devotion",
@@ -163,7 +163,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { values = { shieldHp = 3 } }, b = { cleanse = true } },
 			{ a = { secondTarget = 50 }, b = { add = { duration = 6 }, values = { shieldHp = 5 } } }
 		),
-		glyph = "🛡",
+		glyph = "⬢",
 	},
 	{
 		id = "divineWrath",
@@ -174,7 +174,7 @@ return Build.class("Cleric", "mana", "magic", {
 		type = "passive",
 		values = { bonus = { 2, 22 } }, -- S146: rank 5 20 -> 22 (rank 4 pinned, Data/SkillCurves)
 		passive = { hooks = { holyDamage = "bonus", holyStrikeHeal = "bonus" } },
-		glyph = "⚜",
+		glyph = "❖",
 	},
 	{
 		id = "judgement",
@@ -194,7 +194,7 @@ return Build.class("Cleric", "mana", "magic", {
 			a = { effect = { kind = "vulnerability", duration = 6, value = 10, category = "enemyWeak" } },
 			b = { values = { dmg = 100 } },
 		}),
-		glyph = "⚖",
+		glyph = "±",
 	},
 	-- The old Healer skills (ROZWOJ 9.3) ---------------------------------------------------------------------------
 	{
@@ -215,7 +215,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { duration = 4 } }, b = { secondTarget = 50 } },
 			{ a = { cleanse = true }, b = { values = { healHp = 6 } } }
 		),
-		glyph = "☘",
+		glyph = "♧",
 	},
 	{
 		id = "sanctuary",
@@ -327,7 +327,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { values = { crit = 1, haste = 2, regen = 0.2 } }, b = { add = { radius = 10 } } },
 			{ a = { values = { crit = 2, haste = 3, regen = 0.4 } }, b = { rollDouble = 30 } }
 		),
-		glyph = "🎲",
+		glyph = "⁂",
 	},
 	{
 		id = "prayer",
@@ -344,7 +344,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { mul = { cooldown = 0.75 } }, b = { roll = { half = true } } },
 			{ a = { values = { group = 5 } }, b = { steadfast = true } }
 		),
-		glyph = "🕯",
+		glyph = "◊",
 	},
 	{
 		id = "wheelOfFortune",
@@ -468,7 +468,7 @@ return Build.class("Cleric", "mana", "magic", {
 				values = { atkBp = 6 },
 			},
 		}),
-		glyph = "♥",
+		glyph = "♡",
 	},
 	{
 		id = "hammerOfHeaven",
@@ -490,7 +490,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { radius = 2 } }, b = { lingering = { pct = 5, duration = 4, kind = "holy" } } },
 			{ a = { add = { effectDuration = 0.8 } }, b = { echo = { delay = 1.2, pct = 25 } } }
 		),
-		glyph = "⚒",
+		glyph = "┳",
 	},
 	-- S145 (DESIGN-18 §6.4): the new skills of Scepter and Staff -------------------------------------------------
 	{
@@ -535,7 +535,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { effectDuration = 1 } }, b = { values = { dmg = 14 } } },
 			{ a = { mul = { cooldown = 0.8 } }, b = { add = { angle = 60 } } }
 		),
-		glyph = "☀",
+		glyph = "⊙",
 	},
 	{
 		-- P1: more healing, critical heals (healCrit, % of the crit chance) and more on a target below LOW_HP_HEAL %
@@ -549,7 +549,7 @@ return Build.class("Cleric", "mana", "magic", {
 		-- S146: rank 5 heal 12 -> 10 (T-SK5 at 95-100 <= 0.35; rank 1 at 20 kept)
 		values = { heal = { 7, 10 }, healCrit = { 20, 60 }, lowHeal = { 10, 30 } },
 		passive = { hooks = { healBonus = "heal", healCrit = "healCrit", lowHpHealBonus = "lowHeal" } },
-		glyph = "🌿",
+		glyph = "♧",
 	},
 	{
 		-- S3: a long prayer (castTime) and the biggest single heal of the class
@@ -581,7 +581,7 @@ return Build.class("Cleric", "mana", "magic", {
 		type = "passive",
 		values = { ward = { 10, 20 } },
 		passive = { hooks = { guidingLight = "ward" } },
-		glyph = "✴",
+		glyph = "✽",
 	},
 	-- S145 (DESIGN-18 §6.4): the new skills of Mace and Flail ----------------------------------------------------
 	{
@@ -625,7 +625,7 @@ return Build.class("Cleric", "mana", "magic", {
 			a = { mul = { cooldown = 0.8 } },
 			b = { effect = { kind = "vulnerability", duration = 6, value = 8, category = "enemyWeak" } },
 		}),
-		glyph = "⛓",
+		glyph = "〓",
 	},
 	{
 		-- A2: a burst of light around the caster: damage to the enemies and a small heal of the allies in the circle in
@@ -646,7 +646,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { radius = 2 } }, b = { values = { healHp = 1 } } },
 			{ a = { echo = { delay = 1, pct = 22 } }, b = { values = { dmg = 44 } } }
 		),
-		glyph = "✳",
+		glyph = "✽",
 	},
 	{
 		-- K2: a rebuke of light in a cone: knocks back and breaks an enemy player's channel (Logic/Faith.interrupts; a
@@ -670,7 +670,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { radius = 2 } }, b = { values = { dmg = 18 } } },
 			{ a = { effect = { kind = "stun", duration = 0.8, notBoss = true } }, b = { mul = { cooldown = 0.8 } } }
 		),
-		glyph = "✋",
+		glyph = "□",
 	},
 	{
 		-- P2: every offensive cast of a Mace and Flail skill shortens the running cooldowns of the pool's other skills
@@ -698,7 +698,7 @@ return Build.class("Cleric", "mana", "magic", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-		glyph = "☘",
+		glyph = "♧",
 	},
 	{
 		id = "pilgrimsGift", -- 2026-12-07 (C6: cheaper potions)
@@ -710,7 +710,7 @@ return Build.class("Cleric", "mana", "magic", {
 		type = "passive",
 		values = { discount = { 1, 10 } },
 		passive = { flat = { potionDiscount = "discount" } },
-		glyph = "⚗",
+		glyph = "◊",
 	},
 	{
 		id = "innerLight", -- 2026-12-07 (C7: maximum mana)
@@ -732,6 +732,6 @@ return Build.class("Cleric", "mana", "magic", {
 		type = "passive",
 		values = { heal = { 1, 6 } },
 		passive = { flat = { healPower = "heal" } },
-		glyph = "✋",
+		glyph = "□",
 	},
 })
