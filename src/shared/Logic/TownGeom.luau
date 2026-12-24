@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- 2D geometry for the city plan (S21): points are { x, z } arrays. Pure, no Roblox API.
 
 local TownGeom = {}

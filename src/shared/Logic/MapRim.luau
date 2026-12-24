@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Natural edge of a region map (owner 2026-12-08: "the maps are all square"): instead of the old square with
 -- mountain balls and four invisible walls (World/Build.border), the playable land ends at a free outline, a closed
 -- smooth curve through hand-placed control points, pushed in and out by noise. Inside the edge the ground rises in a

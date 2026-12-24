@@ -8981,3 +8981,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Nowe 4 na klasę to strój klasy bez części warstw i z własną mapą koloru (`tools/postac/starty.py`): żadnych nowych siatek, barwniki działają.
 - Strój nosi się na koncie dla klasy (`classOutfits`), więc wybór w kreatorze zmienia go też innym postaciom tej klasy; kupionego kreator nie zdejmuje,
   póki gracz sam nie wybierze innego.
+- 2026-12-24 (lagi, teren): moduły matematyki terenu (`RegionTerrain`, `TerrainLayers`, `MapRim`, `TunnelCover`, `PassTerrain`, `PassGap`, `MapTerrain`, `KitSeat`,
+  `TownGeom`, `TownTerrain`, `MeadowsTerrain`, `LotPads`) mają `--!native` i `--!optimize 2`. Wynik generatorów bez zmian (porównane sumy 5 krain i miasta).

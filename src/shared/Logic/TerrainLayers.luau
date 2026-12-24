@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Shared building blocks of the height-function terrains (S26): the starting city (Logic/TownTerrain) and the
 -- Whispering Meadows (Logic/MeadowsTerrain). Pure, no Roblox API.
 --   * smoothstep / smootherstep, the city's sine noise (unchanged formula) and a hashed value noise (fbm) that

@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- The strip between two open maps' terrains that no map writes (open world S1 prototype, Data/WorldLayout): across the
 -- seam between the two written squares (the city's square plus its margin, a region's TerrainWriter square, each cut
 -- at the middle of the gap between the squares: Logic/WorldSeam.split), along it the range of the pass's `gap`

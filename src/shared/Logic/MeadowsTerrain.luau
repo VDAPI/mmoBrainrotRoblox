@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Ground of the Whispering Meadows (S26): one pure height function shared by the terrain writer (server), the
 -- layout (buildings, trees, props), the monster groups (Logic/AreaSpawns), the client decorations and the tests.
 -- Shape data: Data/Terrain/meadows; roads, lakes, streams and sites: Data/Areas/meadows.
