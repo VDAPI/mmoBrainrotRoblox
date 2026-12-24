@@ -7080,6 +7080,161 @@ PREPARED['world_hrimvald_barrow_01'] = {
 }
 # (end kurhan-hrimvalda)
 
+# prepared: leze-wyrmow
+def lair_solids(spec):
+    """The lair's whole model (its build.py `build_model`: the GLBs have lost the faces nobody sees) as objects by group,
+    every open foot closed (solid all through for mesh_spans); the caves' linings, which are only skins, left out."""
+    ns = art_namespace(spec['art_build'])
+    ns['build_model']()
+    coll = bpy.data.collections.new('collision')
+    bpy.context.scene.collection.children.link(coll)
+    objs = ns['realize'](ns['MODEL'], coll, 'c_')
+    for ob in objs:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        if ob.name == 'c_nory':
+            skin = set()
+            for e in bm.edges:
+                if len(e.link_faces) == 1 and e.link_faces[0] not in skin:
+                    stack = [e.link_faces[0]]
+                    skin.add(stack[0])
+                    while stack:
+                        for g in [g for e2 in stack.pop().edges for g in e2.link_faces if g not in skin]:
+                            skin.add(g)
+                            stack.append(g)
+            bmesh.ops.delete(bm, geom=list(skin), context='FACES')
+        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if len(e.link_faces) == 1], sides=0)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(ob.data)
+        bm.free()
+    return ns, objs
+
+
+def lair_down(boxes):
+    """What stands on the ground goes down into it: the bowl's floor is 3.6 under the base, the south falls away (a foot up to
+    1 over the base too: over the bowl it would hang)."""
+    out = []
+    for c in boxes:
+        if c['z'][0] <= 1.0:
+            c = dict(c, z=(-16.0 if (c['c'][0] if c['kind'] == 'cyl' else c['x'][1]) > 92 else -6.0, c['z'][1]))
+        out.append(c)
+    return out
+
+
+def lair_collision(objs, spec):
+    """The rock: the crags, the ledge under the skull and the frozen falls from their mesh, the brood mother's cave open (its
+    sides, back and brow), the burrows' porches; boulders and crystals as cylinders, the clawed rocks as boxes, the higher
+    drifts against the walls in steps. No collision: the broken walls' ledges and icicles (they stand out 3 studs, over
+    the heads), shelves on the walls, scales, tracks, panes of ice, wind ridges."""
+    ns, own = lair_solids(spec)
+    rock = ['c_turnie_', 'c_polka_czaszki', 'c_lodospady']
+    out = storey_boxes(own, {'names': rock, 'step': 3.0, 'tol': 9.0, 'high': (18.0, 60.0), 'zmin': 1.4, 'foot': 12.0, 'head': 14.0, 'below': 40.0})
+    out += storey_boxes(own, {'names': ['c_nory'], 'step': 2.0, 'tol': 5.0, 'high': (13.0, 20.0), 'zmin': 1.4, 'foot': 3.0, 'head': 6.0, 'thin': 1.0})
+    out += [box((-11.0, -5.4), (108.0, 126.0), (0, 24.0)), box((21.2, 27.0), (108.0, 126.0), (0, 24.0)), box((-11.0, 27.0), (124.4, 128.0), (0, 30.0))]
+    out += piece_posts(own, ['c_glazy'], 1.8, 0.86)
+    out += piece_posts([o for o in own if o.name == 'c_krysztaly'], ['c_krysztaly'], 5.0, 0.62)
+    for _, pts in island_list(own, ['c_drapane']):
+        lo, hi = min(p.z for p in pts), max(p.z for p in pts)
+        if hi - lo > 6.0:
+            out.append(tidy_box(fitted_box(pts)))
+        elif hi - lo > 1.8:
+            x, y = [p.x for p in pts], [p.y for p in pts]
+            out.append(cyl((round((min(x) + max(x)) / 2, 2), round((min(y) + max(y)) / 2, 2)), round((max(x) - min(x)) * 0.42, 2), (round(lo, 1), round(hi - 0.3, 1))))
+    rec = record_steps(ns, ['drift'], lambda n: (n.__setitem__('MODEL', n['Acc']()), n['wyrm'](), n['skull'](), n['crags'](), n['lair']()))
+    for a, _, _ in rec['drift']:
+        x, y, L, W, h, rz = a
+        if h < 2.3:
+            continue
+        g = ns['ground'](x, y)
+        for q, t in ((0.80, 0.36), (0.56, 0.72), (0.28, 1.0)) if h >= 3.0 else ((0.74, 0.55), (0.34, 1.0)):
+            out.append(rotated_box(round(x, 2), round(y, 2), round(L * q, 2), round(W * q, 2), (round(g - 2.0, 1), round(g + h * t, 1)), round(math.degrees(rz), 1)))
+    drop_objects(own)
+    return lair_down(out)
+
+
+def tidy_box(c):
+    return dict(c, **{k: tuple(round(v, 2) for v in c[k]) for k in 'xyz'})
+
+
+def drop_objects(objs):
+    for ob in objs:
+        bpy.data.objects.remove(ob)
+
+
+def lair_bones_collision(objs, spec):
+    """The bones and the works: every rib of the gate and of the old skeletons from its own mesh (the way between them open),
+    the tail's end on the snow, the cast skin, the old skull; the nests a step up with their eggs; the terrace with its
+    three steps, broken walls, obelisk, banner stones, pylons, bowls; lanterns, the way stone. No collision: the spine,
+    the neck and the skull (nobody gets there), icicles."""
+    ns, own = lair_solids(spec)
+    out = storey_boxes(own, {'names': ['c_zebra'], 'step': 1.5, 'tol': 8.0, 'high': (12.0, 40.0), 'zmin': 1.9, 'foot': 1.0, 'thin': 1.5, 'below': 14.0, 'head': 4.0})
+    out += storey_boxes(own, {'names': ['c_stare_kosci'], 'step': 1.5, 'tol': 4.0, 'zmin': -1.6, 'foot': 0.0, 'thin': 1.2, 'below': 6.0})
+    out += storey_boxes(own, {'names': ['c_zrzucona_skora'], 'step': 2.0, 'tol': 2.5, 'zmin': 0.0, 'foot': 1.0, 'thin': 1.5})
+    out += storey_boxes(own, {'names': ['c_ogon'], 'step': 2.0, 'tol': 3.0, 'zmin': 1.0, 'foot': 1.0, 'thin': 1.0, 'below': 7.0})
+    out = [c for c in out if c['z'][0] < 3.0 or c['z'][1] - c['z'][0] > 4.0]  # (the crooked tips' lone cells)
+    drop_objects(own)
+    rec = record_steps(ns, ['nest', 'egg', 'lantern', 'cold_bowl', 'wyrm_pylon', 'banner_stone'],
+                       lambda n: (n.__setitem__('MODEL', n['Acc']()), n['wyrm'](), n['skull'](), n['crags'](), n['lair'](), n['terrace']()))
+    g = ns['ground']
+    for a, _, _ in rec['nest']:
+        z = g(a[0], a[1])
+        out.append(cyl((a[0], a[1]), round(a[2] * 0.88, 2), (round(z - 2, 1), round(z + 1.8, 1))))
+    for a, _, _ in rec['egg']:
+        c, s_ = a[0], a[1]
+        out.append(cyl((round(c[0], 2), round(c[1], 2)), round(1.7 * s_, 2), (round(c[2] - 3 * s_, 1), round(c[2] + 2.5 * s_, 1))))
+    for a, _, _ in rec['lantern']:
+        z = g(a[0], a[1])
+        out.append(cyl((a[0], a[1]), 1.05, (round(z - 1, 1), round(z + 9.0, 1))))
+    for a, _, _ in rec['cold_bowl']:
+        x, y, z = a[:3]
+        out += [box((x - 1.7, x + 1.7), (y - 1.7, y + 1.7), (z - 0.3, z + 4.2)), cyl((x, y), 2.4, (z + 4.2, z + 6.2))]
+    for a, _, _ in rec['wyrm_pylon']:
+        x, y, h = a[:3]
+        out += [box((x - 3.2, x + 3.2), (y - 3.2, y + 3.2), (-6.0, h - 0.5)), box((x - 3.6, x + 3.6), (y - 3.6, y + 3.6), (h - 0.5, h + 6.5))]
+    for a, _, _ in rec['banner_stone']:
+        x, y, h = a[:3]
+        w = a[5] if len(a) > 5 else 9.0
+        out.append(box((x - 2.0, x + 2.0), (round(y - w / 2 - 0.6, 2), round(y + w / 2 + 0.6, 2)), (-3.0, h - 3.6)))
+    out += [box((40.5, 88), (-27, 31), (-8, 0.7))]
+    out += [box((40.6 - 2.5 * (k + 1), 40.9), (round(-21.0 - k * 0.6, 1), round(25 + k * 0.6, 1)), (-7, round(0.7 - 1.08 * (k + 1), 2))) for k in range(3)]
+    out += [box((x0, x1), (y - 1.5, y + 1.5), (-5, h + 0.4)) for x0, x1, y, h in ((47, 58, -28.4, 4.2), (58.3, 66, -28.4, 3.0), (72, 80, -28.4, 3.8), (47, 60, 32.0, 4.0), (60.3, 70, 32.0, 2.6))]
+    out += [box((50.4, 57.6), (-3.6, 3.6), (0.3, 2.1)), box((51.2, 56.8), (-2.8, 2.8), (2.1, 3.5)), box((52.1, 55.9), (-1.9, 1.9), (3.5, 28.0)),
+            box((59.5, 65.5), (-25.6, -22.6), (0.6, 2.4))]
+    z = g(-60, -100)
+    out.append(box((-62.4, -57.6), (-101.2, -98.8), (round(z - 1, 1), round(z + 11.6, 1)), round(math.degrees(0.35), 1)))
+    return lair_down(out)
+
+
+LAIR_MATS = dict(PREPARED_MATS, lod_skalny='Ice', lod_jasny='Ice', oko='Neon', skorka='SmoothPlastic', mrok='SmoothPlastic', udeptany='Snow', galaz='Wood',
+                 snieg='Snow', skala='Slate', skala_ciemna='Slate', kamien='Slate', bruk='Cobblestone')
+LAIR_GLOW = ['leze_lod_blask', 'leze_lampa', 'leze_oko', 'leze_udeptany', 'leze_mrok']
+PREPARED['world_wyrm_lair_01'] = {
+    # Lodowe Szczyty, the Frost Wyrms' Lair (frostpeak_wyrmspire, 94-100), the first of two files at one origin: the crags
+    # (265 x 257, to 136) round a sunken bowl of snow, the brood mother's cave, three burrows, six frozen falls. The origin
+    # is the middle of the wyrms' plaza at the plateau's level (the bowl's floor, the terrain's own, is 3.6 under it); the
+    # way in at -Y, two more ways out in the north and the south-east.
+    'art': 'leze-wyrmow/v03_a.glb', 'source': 'swiat.leze-wyrmow v03', 'prefix': 'leze',
+    'art_build': 'leze-wyrmow/build.py', 'drop': ['world_wyrm_lair_01__ref'], 'mats': LAIR_MATS, 'shadowless': [g for g in LAIR_GLOW if g not in ('leze_lampa', 'leze_oko')],
+    'lights': [light((8, 115.5, 8.7), 40, 2.0, '#66CCFF', lamp=False), light((8, 104, 4.7), 30, 1.2, '#66CCFF', lamp=False)] + [
+        light(p, 40, 1.6, '#66CCFF', lamp=False) for p in ((34, 92, 22), (-50, 88, 20), (-40, 22, 22), (80, -12, 22), (8, 92, 34))] + [
+        light(p, 18, 1.2, '#66CCFF', lamp=False) for p in ((-24, 97, 5.2), (14, -67, 6.2), (-72, -47, 6.6))],
+    'collide_fn': lair_collision,
+}
+PREPARED['world_wyrm_lair_bones_01'] = {
+    # the second file: the skeleton of the great wyrm (the gate of ribs 34 wide, the neck, the horned skull at 87-156, the
+    # tail on the southern crags), older bones, the cast skin, three nests, the dragonspawn's terrace with the obelisk
+    'art': 'leze-wyrmow/v03_b.glb', 'source': 'swiat.leze-wyrmow v03', 'prefix': 'leze',
+    'art_build': 'leze-wyrmow/build.py', 'drop': ['world_wyrm_lair_bones_01__ref'], 'mats': LAIR_MATS,
+    'shadowless': [g for g in LAIR_GLOW if g != 'leze_udeptany'],
+    'lights': [light(p, 16, 1.6, '#66CCFF', lamp=False) for p in ((-80, 28.5, 101.9), (-39.4, 41.6, 101.9))] + [
+        light(p, 24, 1.2, '#66CCFF', lamp=False) for p in ((-33, 83, 8.6), (27, -49, 9.4), (47, 51, 8.6))] + [
+        light(p, 32, 1.6, '#66CCFF', lamp=False) for p in ((46.5, -21, 9.7), (46.5, 25, 9.7), (80.5, -9, 9.7), (80.5, 13, 9.7))] + [
+        light((60, 0, 16), 20, 1.0, '#66CCFF', lamp=False)] + [
+        lamp(p, 24, 1.4) for p in ((-19, -101, 7.2), (-61, -84, 7.2), (-60, -30, 7.5), (-47, 4, 4.2), (27, -25, 5.3), (27, 31, 3.9), (64, 62, 7.1), (57, 102, 7.5))],
+    'collide_fn': lair_bones_collision,
+}
+# (end leze-wyrmow)
+
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)

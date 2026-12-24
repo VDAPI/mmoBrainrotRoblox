@@ -52,29 +52,35 @@ local function queenRelief(out: { Build })
 end
 
 local function barefoot(env: Env.Env, out: { Build })
-	local x1, z1, x2, z2 = 420, -540, 622, -572
-	local b = Kit.build(env.ctx, "Detail_BarefootSteps", "traces", x1, z1, 0)
+	-- along the Bone Trail, in under the ribs of the wyrms' lair, over the edge of its bowl and out north to the Rite
+	-- Circle (2026-12-24; straight across the snow before the lair stood there)
+	local way = { 420, -540, 556, -526, 602, -514, 632, -520, 638, -552, 622, -572 }
+	local b = Kit.build(env.ctx, "Detail_BarefootSteps", "traces", way[1], way[2], 0)
 	local bp = b.bp
-	local dx, dz = x2 - x1, z2 - z1
-	local len = math.sqrt(dx * dx + dz * dz)
-	local ux, uz = dx / len, dz / len
-	local yaw = math.deg(math.atan2(-ux, -uz))
-	local n = math.floor(len / 3.2)
-	for i = 0, n do
-		local side = if i % 2 == 0 then 0.35 else -0.35
-		local lx, lz = ux * i * 3.2 - uz * side, uz * i * 3.2 + ux * side
-		bp:rbox(
-			0.45,
-			0.06,
-			1,
-			lx,
-			Kit.gy(env.ctx, b, lx, lz) + 0.05,
-			lz,
-			0,
-			yaw,
-			0,
-			o({ c = "#9AAAB6", m = "Snow" }, "fine", { col = false })
-		)
+	local i = 0
+	for leg = 1, #way - 3, 2 do
+		local ax, az = way[leg] - way[1], way[leg + 1] - way[2]
+		local dx, dz = way[leg + 2] - way[leg], way[leg + 3] - way[leg + 1]
+		local len = math.sqrt(dx * dx + dz * dz)
+		local ux, uz = dx / len, dz / len
+		local yaw = math.deg(math.atan2(-ux, -uz))
+		for k = 0, math.floor(len / 3.2) do
+			i += 1
+			local side = if i % 2 == 0 then 0.35 else -0.35
+			local lx, lz = ax + ux * k * 3.2 - uz * side, az + uz * k * 3.2 + ux * side
+			bp:rbox(
+				0.45,
+				0.06,
+				1,
+				lx,
+				Kit.gy(env.ctx, b, lx, lz) + 0.05,
+				lz,
+				0,
+				yaw,
+				0,
+				o({ c = "#9AAAB6", m = "Snow" }, "fine", { col = false })
+			)
+		end
 	end
 	table.insert(out, b)
 end

@@ -2280,6 +2280,59 @@ table.insert(PLACEMENTS, {
 })
 -- (end kurhan-hrimvalda)
 
+-- prepared: leze-wyrmow
+-- 2026-12-24 (owner 100): the Frost Wyrms' Lair, one art in two Import 3D files at the same origin: the crags, the brood
+-- mother's cave and the frozen falls; the old wyrm's skeleton (the Bone Trail runs in under its ribs), the nests and
+-- the dragonspawn's terrace. Its bowl is the terrain's own (Data/Terrain/frostpeak `flats`, 3.6 under the plateau).
+GEO.world_wyrm_lair_01 = require("@self/Models/world_wyrm_lair_01") :: any
+GEO.world_wyrm_lair_bones_01 = require("@self/Models/world_wyrm_lair_bones_01") :: any
+local LAIR_AT = { x = 650, z = -484 } -- the middle of the wyrms' plaza
+local LAIR_Y = 67.6 -- the plateau round it, one level for both files
+table.insert(PLACEMENTS, {
+	id = "wyrm_lair",
+	model = "world_wyrm_lair_01",
+	map = "frostpeak",
+	role = "camp",
+	at = LAIR_AT,
+	rot = 90, -- the gate (Blender -Y) west, to the Bone Trail
+	ground = { y = LAIR_Y },
+	pads = {},
+	throughRoad = 9, -- the Bone Trail ends under the gate's ribs
+	-- the bowl and its walls, their back, the north-west crag (not one wide circle: the area's arrival on the Bone Trail,
+	-- 516, -526, is 140 off the middle)
+	clears = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } },
+	keep = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } }, -- (Data/Areas/frostpeak `avoid`)
+	persistent = false,
+	replacesBuilds = { "wyrmBones", "wyrmObelisk" },
+	sites = { "wyrmBones", "wyrmObelisk", "summitRite" }, -- the Rite Circle, the game's own, in the northern way out
+	camp = {
+		area = "frostpeak_wyrmspire",
+		kind = "frostWyrm",
+		plaza = { { -12, 7, 28 } },
+		gate = { -36, -60 },
+		door = { -40, -112 },
+		elite = { x = 7, y = 73, r = 24, variant = "elite" }, -- the brood's bowl before the cave
+		upper = { 25.5, 3, 9, -3.6 }, -- the bowl's floor at the foot of the terrace's steps
+		upperKind = "dragonspawn",
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "wyrm_lair_bones",
+	model = "world_wyrm_lair_bones_01",
+	map = "frostpeak",
+	role = "landmark",
+	at = LAIR_AT,
+	rot = 90,
+	ground = { y = LAIR_Y },
+	pads = {},
+	throughRoad = 9,
+	clears = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } }, -- the rock's own circles
+	keep = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } },
+	persistent = false,
+	sites = { "wyrmBones", "wyrmObelisk", "summitRite" },
+})
+-- (end leze-wyrmow)
+
 -- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
 -- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a
 -- piece named "brama"). Their pieces only: no placement yet (art/zespol/swiat/ozdoby-siedzib/WPISY.md says where each fits)

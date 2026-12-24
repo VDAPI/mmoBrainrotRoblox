@@ -23,7 +23,8 @@ zostają bez zmian. Powiększa kod, jedną liczbą.
 | `clears = { { x, y, r }, … }` | kilka kół bez drzew i dekoracji zamiast jednego `clear`, dla miejsca o nieregularnym kształcie (Krucze Pole) |
 | `keep = { { x, y, r }, … }` | koła wokół litych rzeczy, które omijają stada: `WorldModels.keepOff(id)` w `avoid` obszaru; reszta miejsca zostaje łowiskiem |
 | `camp.elite = { x, y, r, variant, kind? }` | wolne koło elity, w studach sztuki |
-| `camp.upper = { x, y, r, h }` | druga grupa obszaru na piętrze `h` nad gruntem sztuki (tylko, gdy jest) |
+| `camp.upper = { x, y, r, h }` | druga grupa obszaru na piętrze `h` nad gruntem sztuki (tylko, gdy jest; `h` ujemne: dno niecki) |
+| `camp.upperKind = "…"` | gatunek tej drugiej grupy (domyślnie gatunek obozu) |
 
 `variant = "elite"`: jedna Elita więcej (`<id>_elite`). Gatunek obozu albo `kind`, poziom z góry przedziału obszaru,
 odrodzenie 180–300 s jak przywódca stada (Elity w jaskiniach 90–150 s). Stoi na swoim miejscu.
@@ -135,6 +136,17 @@ Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a pos�
 - `giant_statues` ma rolę `pass`, więc skalę trzeba wpisać także w punkty 10 i 12 drogi (`Data/WorldWays`) oraz w
   `floor`, `hollows`, `levels`, `ledges`, `gap` (`Data/Terrain/Passes`). Drugie koło nie sięga 18: plac dzielą sosny modelu.
 - Audyt (`dump`) mierzy teraz także koła obozu leżące przed murami modelu.
+
+Nowa siedziba, `wyrm_lair` (Leże Lodowych Wyrmów, 2026-12-24, dwa pliki o jednym początku):
+
+| miejsce | skala | koła (największe / elita) | plac / elita (w danych) | wejście / plac do elity |
+| --- | --- | --- | --- | --- |
+| `wyrm_lair` | 1 | 39,1 / 24,7 | 28 / 24, Elita | 34 / 47 |
+
+- Stoi w miejscu szkieletu i obelisku z generatora; Kościany Szlak kończy się pod żebrami. Niecka to teren (`flats`, 3,6 pod
+  płaskowyżem). Drugie wejście prowadzi do Kręgu Obrzędu, trzecie na południowy wschód.
+- Smocze pomioty mają własne koło 9 u stóp schodów tarasu (`camp.upper` z `upperKind`).
+- Walka z zadania (`foe`) jest pod żebrami bramy, 20 wolnego. Ślady bosych stóp idą teraz przez bramę do Kręgu.
 
 ## Szersze wejścia i Krąg Szeptów (2026-12-24)
 

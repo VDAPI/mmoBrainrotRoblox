@@ -8,6 +8,7 @@
 --   in the slopes round it (default: nowhere);
 --   bad: an offset at which the same model stands wrong ({ 0, 0 }: its own place without its pads): the spec's ground
 --   check has to catch it there;
+--   bowl: how deep under its base the plaza lies, a hollow of the map's terrain (default: level with it);
 --   way: the map point its way in starts from, where its ground has no road (default: the nearest road)
 export type Prepared = {
 	home: number?,
@@ -15,6 +16,7 @@ export type Prepared = {
 	rim: boolean?,
 	flat: number?,
 	bad: { number }?,
+	bowl: number?,
 	way: { number }?,
 }
 
@@ -105,5 +107,10 @@ PREPARED.giants_hold_keep = {} -- the second file of the same art, at the same o
 -- prepared: kurhan-hrimvalda
 PREPARED.hrimvald_barrow = {} -- the world boss's place (tests/world_hrimvald_barrow.spec)
 -- (end kurhan-hrimvalda)
+
+-- prepared: leze-wyrmow
+PREPARED.wyrm_lair = { flat = 79, bowl = 3.6, bad = { 0, -40 } } -- its north-west ledge leans on the Wyrm Spire's horn
+PREPARED.wyrm_lair_bones = {} -- the second file of the same art, at the same origin
+-- (end leze-wyrmow)
 
 return PREPARED

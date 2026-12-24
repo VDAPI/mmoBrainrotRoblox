@@ -202,6 +202,9 @@ export type Camp = {
 	-- court): the area's second own group waits there as the first does in the plaza (Logic/SpawnerPlan). Only for a
 	-- placement on a fixed `ground.y`.
 	upper: { number }?,
+	-- 2026-12-24: who that second group is (default the camp's `kind`): the dragonspawn before their terrace (h under 0: the
+	-- floor of the lair's bowl)
+	upperKind: string?,
 }
 
 -- 2026-12-23: the elite's own place in the camp: the free circle { x, y, r } (Blender) round it. "elite": one Elite of
