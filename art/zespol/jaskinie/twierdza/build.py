@@ -525,7 +525,7 @@ def bunks(sd=1, out=()):
     for x in (-13, 0, 13): box('timber', (x, 8.0, 18), (1.3, 3.4, 20 + (2 if x == 0 else 0)))
     box('timber', (0, 7.4, 26.2), (29, 3.2, 1.4)); box('timber', (0, 7.0, 21.6), (27, 1.0, 1.0)); [tube('timber', [(k * 13, 7.2, 20), (k * 5.6, 7.2, 25.8)], .6, 4) for k in (-1, 1)]
     for j, (x, m, L, w) in enumerate(((-10.2, 'cloth', 6.6, 3.2), (-6.4, 'fur', 5.0, 2.8), (6.0, 'cloth', 7.4, 3.0), (10.0, 'cloth', 4.6, 2.8))[:4 if sd == 1 else 3]):
-        hull(m, [(x + a * w * k, y, 21.8 - z) for a in (-1, 1) for k, y, z in ((.18, 6.0, 0), (.42, 5.4, L * .3), (.5, 5.6, L), (.5, 6.9, L), (.2, 6.8, 0))] + [(x + .3 * w, 5.0, 21.8 - L * .9), (x - .1 * w, 6, 21.6 - L * 1.12)])
+        hull(m, [(x + a * w * k, y, 21.8 - z) for a in (-1, 1) for k, y, z in ((.12, 6.0, 0), (.24, 5.6, L * .25), (.4, 5.2, L * .8 + a * .5), (.4, 6.9, L * .8), (.14, 6.8, 0))]); [hull(m, [(x + q * w + b * w * .17, y, 21.8 - z) for b in (-1, 1) for y, z in ((5.0 - .25 * (j % 2), L * .8), (6.8, L * .8), (5.6, L * (1.0 + .16 * ((j + int(q * 9)) % 3))))] + [(x + q * w * .3, 5.0, 21.8 - L * .2)]) for q in (-.42, 0, .42)]
     heater(at(-.2, 5.6, 19.4, ry=6 * sd % 11), 2.5, 'cloth', 'snow'); fringe(-12, 12, 6.6, 25.6, 2.6, sd + 3, None, 1.5, 6, 1.4)
     fringe(-12.6, 12.6, .2, 13.6, 3.4, sd, None, 1.8, 7, 2); mound(-11, -1, 4, 2.4, 1.2, sd, None, 8, .9)
 
@@ -647,8 +647,8 @@ def fallen():
     """the Wall of the Fallen: the last fight of the Hold shut in the glacier; 86 wide, 40 high, 18 deep. One unbroken wall of bright ice lies behind the whole
     fight, the bodies are dark shapes pressed flat inside it, a clear sheet of ice closes the front and a slope of ice holds their legs"""
     r = random.Random(11)
-    def back(n, t, c): q = math.hypot((c.x - 1) * .62, (c.z - 19) * .95) / 17 + r.uniform(-.14, .14); return 'ice3' if q < .95 else 'ice2' if q < 1.42 else 'ice1'
-    grid(lambda u, v: (-43 + 86 * u, 12.2 + 1.0 * math.sin(u * 13 + v * 4) - 6.5 * abs(2 * u - 1) ** 4 - 9.5 * v ** 4, -3 + 43 * v), 13, 7, back, 1.1, 3)
+    def back(n, t, c): q = math.hypot((c.x - 1) * .62, (c.z - 19) * .95) / 17; return 'ice3' if q < 1.02 + r.uniform(-.06, .06) else 'ice2' if q < 1.45 + r.uniform(-.1, .1) else 'ice1'
+    grid(lambda u, v: (-43 + 86 * u, 12.2 + .5 * math.sin(u * 13 + v * 4) - 6.5 * abs(2 * u - 1) ** 4 - 9.5 * v ** 4, -3 + 43 * v), 13, 7, back, .5, 3)
     F = lambda x, z, s, rz, y=6.0, k=.42: at(x, y, z) @ at(s=(1, k, 1)) @ at(rz=rz, s=s)  # a body pressed into the sheet
     TONE[0] = lambda n, t, c: 'sh3'  # far in the ice: the pale shadows of others
     P = {'hip': 4.6, 'legs': [((-.8, -1.7, 2.7), (-.9, -2.3, 0)), ((.8, .6, 2.3), (1.0, 2.3, 0))], 'arms': [((-1.7, -1.7, 7.8), (-.6, -3.0, 8.6)), ((1.8, .3, 6.4), (.7, -.6, 6.8))], 'lean': (12, 0, 0), 'head': (-8, 0), 'sweep': 2.4}
