@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Template animation (docs/ANIM-WZORCE.md F2): the motion of an imported quadruped in layers, from the bottom:
 -- 1. locomotion synthesised from the gait tables of its style (walk, trot, gallop: footfall order, duty, stride, body
 --    bob and pitch, spine flex, head counter-pitch, tail): one phase advanced by distance, so the feet keep pace with

@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Template animation: reads the mocap clips of Data/BipedClips (baked by tools/anim/bake_biped.py from Mixamo FBX) and
 -- samples one as world turns of the model's bones (Logic/BipedPose.World), retargeted by rest direction: the model's
 -- bone first turns onto the clip's rest direction (an A-pose model on a T-pose clip), then by the clip's turn D(t) from

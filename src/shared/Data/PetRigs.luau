@@ -5,7 +5,8 @@
 --     wolf's joints), a sit after `sitAfter` seconds standing (QuadPose controls `sit`, its feet planted);
 --   * `owl` and `dragon`: they fly beside the owner: wings opened from their modelled pose and beating, legs tucked;
 --   * `frog`: sits, hops along the ground while it travels, its throat pulsing;
---   * `wisp`: floats, its flames flicker, its arms wave, its crystals (Mote bones) orbit it.
+--   * `wisp`: floats, its flames flicker, its arms wave, its crystals (Mote bones) orbit it;
+--   * `wraith`: a hooded cloak that floats, its tatters wave and stream, its crystals (Mote bones) orbit it.
 -- Every pet blinks: its Lid bones turn by `blink` radians about their side axis (`lids`, model axes at rest, the lid
 -- bone's head to tail in the rig dump tools/anim/rigs/<model>.json; tests/petrigs.spec checks them).
 -- Model axes are the pet root's (Roblox: +X right, +Y up, front -Z). Bone names are tools/pets' skeletons.
@@ -36,7 +37,7 @@ export type Breath = {
 	alpha: number,
 }
 export type Rig = {
-	kind: string, -- "quad" | "owl" | "dragon" | "frog" | "wisp"
+	kind: string, -- "quad" | "owl" | "dragon" | "frog" | "wisp" | "wraith"
 	-- D1 (2026-12-22): how many times the imported model's size the pet stands in the game (Util/CosmeticLook builds it
 	-- so, attribute PetScale). Every length of this table (`ground`, MOTION.wispBob) is the model's own, at scale 1.
 	scale: number,
@@ -52,6 +53,8 @@ export type Rig = {
 	ground: { Grounded }?, -- chains kept out of the ground (a walker's tail, a frog's legs)
 	transparency: number?, -- the mesh's (a spirit's glassy body)
 	breath: Breath?,
+	glowAt: { number }?, -- where its light and sparkles are (model frame, scale 1), else GLOW.at of its height
+	glowRange: number?, -- studs its light reaches, else GLOW.range
 	sparkle: boolean?, -- sparkles round the body in the look's glow colour (PetRigs.GLOW)
 }
 
@@ -288,12 +291,24 @@ local RIGS: { [string]: Rig } = {
 			{ chain = { "ArmR", "ForeR", "HandR" }, tip = { 0, -0.012, -0.098 }, floor = 0.02 },
 		},
 	},
+	-- the first wisp: worn until pet_wraith is imported (Data/PetModels.FALLBACK)
 	pet_wisp = {
 		kind = "wisp",
 		scale = 1.5,
 		lids = lids(0.972, 0.234),
 		blink = QUAD_BLINK,
 		transparency = 0.12,
+		sparkle = true,
+	},
+	-- postac.pet_duszek (2026-12-24), the wisp pet's new model; opaque: its cloth lies in layers, and a see-through MeshPart
+	-- draws its own far side over them
+	pet_wraith = {
+		kind = "wraith",
+		scale = 1.5,
+		lids = lids(0.981, 0.196),
+		blink = rad(112),
+		glowAt = { 0.03, 0.56, 0.58 }, -- behind the heart's rear end: the player mostly sees the pet from behind
+		glowRange = 7,
 		sparkle = true,
 	},
 }

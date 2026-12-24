@@ -8937,3 +8937,30 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (miasto R29): boczne ulice dostają po trzy odmiany chaty i dwie warsztatu (`Kit` `COTTAGES`, `WORKSHOPS`), a domy
   dostawiane przez `INFILL_LINES` stoją cofnięte o 0–2,4 studa i skręcone o 2–7°. Teren modelu na płaskim placu ma
   być płaski (`groundfn` 0): bryła terenu pod podium Stołu Wojennego robiła kopiec bruku.
+
+- 2026-12-24 (barwniki): skrypt gry nie może czytać `SurfaceAppearance.ColorMap` (uprawnienie Plugin, rzuca błąd); `BodyB.dyeMap`
+  sprawdza tylko, czy mapa jest w miejscu. `ui_shop_10.png` ma id.
+
+- 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
+  programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
+  `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
+- 2026-12-24 (lagi): zegary HUD stoją, gdy nie ma czego liczyć: rząd efektów bez efektów, medalion bez długich wzmocnień; koszt umiejętności
+  oddaje tę samą zamrożoną tabelę, dopóki się nie zmieni. W Fusion świeża tabela zawsze znaczy „zmiana” i przelicza wszystko, co z niej czyta.
+- 2026-12-24 (lagi): ruch potworów liczy się rzadziej tam, gdzie tego nie widać (`Config.MonsterLook.beat`): do 50 studów od kamery co klatkę,
+  do 100 studów 30 razy, dalej 15 razy, za kamerą 8 razy na sekundę; bossowie zawsze co klatkę. `NpcPose.mul` rozpisane bez pętli, `mulInv`
+  zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
+## 2026-12-24 postac R17: zbroja konia, zbroja lwa, Duszek
+- Rzędy `mountskin_dragonslayer` (v11) i `mountskin_lion_desert` (v4) mają te same nazwy modeli i te same kości co stare: do importu gracz widzi
+  stary rząd, import go podmienia, kodu nie trzeba. Kolory wpisów w `Cosmetics` (butelkowa zieleń; mosiądz i turkus) widać tylko w oknach, nie na koniu.
+- Kryształowy Duszek: kosmetyk zostaje `pet_wisp`, nowy model to `pet_wraith`, stary stoi ze swoim wpisem do importu (`PetModels.FALLBACK`).
+  Duszek jest kryjący (płótno leży w warstwach, przezroczysty MeshPart miesza własne ściany), a jego jedyne światło stoi za sercem, bo gracz widzi
+  peta od tyłu.
+- Trzy ikony `<id>_b` zaczynają `ui_shop_12.png` (bez id). Nie wgrywać jeszcze: dojdą do niego następne rzeczy; do tego czasu stare ikony.
+- 2026-12-24 (lagi, zwierzaki i broń): kości zwierzaka do 45 studów od kamery co klatkę, do 90 studów 30 razy, do 220 studów 15 razy na sekundę; dalej
+  cały zwierzak 12 razy na sekundę. Stojący szuka ziemi 4 razy na sekundę. Pulsowanie efektów broni do 90 studów co klatkę, do 220 10 razy na sekundę.
+- 2026-12-24 (lagi): NPC na wysokiej grafice liczą pozę 30 razy na sekundę (było 60), 8 najbliższych nadal co klatkę, za kamerą 8 razy.
+  `tools/diag/physics_ab.luau` mierzy, co kosztuje krok fizyki przy grupie potworów (zmienia po jednej rzeczy u klienta i cofa).
+- 2026-12-24 (lagi): druga łatka Fusion, `Animation/Spring`: sprężyna w spoczynku śpi i budzi ją dopiero zmiana celu, prędkości albo tłumienia
+  (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
+- 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
+- 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.

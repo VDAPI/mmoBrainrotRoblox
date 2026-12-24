@@ -206,6 +206,7 @@ type MonsterState = {
 	lastYaw: number?,
 	yawRate: number,
 	renderSpeed: number?, -- (a quadruped with pinned feet) it is posed as each frame renders, at this speed
+	beatWait: number?, -- 2026-12-24 (lagi): s since its last pose while it moves on a slower beat (beatOf)
 	quadShown: string?, -- (Studio) the gait and action last put on a quadruped's look
 	quadYaw: number?, -- (Studio) the root's heading its pose was last put on the look for
 }
@@ -1067,6 +1068,49 @@ local function stepGhosts(now: number, frame: number)
 	end
 end
 
+local BEAT = LOOK.beat
+-- Whether a biped look stands idle: nothing in it moves fast.
+local function calm(s: MonsterState, now: number, speed: number): boolean
+	local action = s.bipedAction
+	return speed < 0.5
+		and s.deadAt == nil
+		and now >= s.combatUntil
+		and now - s.hitAt > BEAT.calmAfter
+		and (action == nil or now - action.start > action.hit + BEAT.calmAfter)
+		and s.model:GetAttribute("AggroUserId") == nil
+end
+
+-- 2026-12-24 (lagi): the seconds this frame's pose of a biped look covers, nil while its beat has not come
+-- (Config.MonsterLook.beat: far looks and those behind the camera move less often; the time waited is handed on, so
+-- nothing slows down).
+local function beatOf(s: MonsterState, now: number, speed: number, frame: number, eye: Vector3, look: Vector3): number?
+	local waited = (s.beatWait or 0) + frame
+	local offset = s.root.Position - eye
+	local distance = offset.Magnitude
+	local rate: number? = nil
+	local hiddenFrom = if s.bossId then BEAT.hiddenFromBoss else BEAT.hiddenFrom
+	if distance > hiddenFrom and offset:Dot(look) < distance * BEAT.hiddenDot then
+		rate = BEAT.hiddenRate
+	elseif s.bossId == nil and distance > BEAT.smooth then
+		rate = if distance > BEAT.mid then BEAT.farRate else BEAT.midRate
+	end
+	if
+		s.bossId == nil
+		and distance > BEAT.calmFrom
+		and (rate == nil or rate > BEAT.calmRate)
+		and calm(s, now, speed)
+	then
+		rate = BEAT.calmRate
+	end
+	-- (half a frame early rather than half a frame late)
+	if rate and waited + frame / 2 < 1 / rate then
+		s.beatWait = waited
+		return nil
+	end
+	s.beatWait = 0
+	return math.min(waited, 0.25)
+end
+
 local function step(dt: number)
 	-- walka-B: the device's frame, smoothed (Hitstop's floor of HitFx.minFrames frames)
 	if dt > 0 and dt < 0.25 then
@@ -1084,6 +1128,7 @@ local function step(dt: number)
 		pickClock = os.clock()
 		pickAnimated()
 	end
+	local eye, eyeLook = camera.CFrame.Position, camera.CFrame.LookVector
 	for model, s in monsters do
 		if not model.Parent or not s.root.Parent then
 			untrack(model)
@@ -1124,7 +1169,10 @@ local function step(dt: number)
 				s.renderSpeed = speed
 			else
 				s.renderSpeed = nil
-				bipedStep(s, rig, now, frame, speed)
+				local spent = beatOf(s, now, speed, frame, eye, eyeLook)
+				if spent then
+					bipedStep(s, rig, now, spent, speed)
+				end
 			end
 			continue
 		end

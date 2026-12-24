@@ -3,7 +3,7 @@
 --   * a trail (its hosts tagged CosmeticLook.RUN_TAG) emits only while its character runs: the root's flat speed over
 --     Data/CosmeticStyles.RUN_SPEED ("only while running", never a bar behind a standing figure);
 --   * a weapon effect's glowing copies and light (CosmeticLook.GLOW_TAG) flicker, breathe, beat or shift colour
---     (CosmeticLook.pulseGlow), each weapon on its own phase;
+--     (CosmeticLook.pulseGlow), each weapon on its own phase; every frame near the camera, less often beyond;
 --   * the pieces of a worn light (Util/LightLook.TAG, 2026-12-22) circle, float or swing round their character: the C0 of
 --     their weld from Logic/LightMotion at the server's time, so everyone sees the same moment (Config.WornLights: the
 --     characters near the camera only, fewer and without tails on a phone or at low quality);
@@ -39,6 +39,8 @@ local CosmeticFxController = {
 
 local CHECK = 0.1 -- seconds between the running checks
 local LIMIT_CHECK = 0.5 -- seconds between the checks of the lights' limit
+-- glowing weapons: studs from the camera within which they live every frame; to GLOW_OFF at every CHECK, not at all beyond
+local GLOW_NEAR, GLOW_OFF = 90, 220
 local SETTLE = 5 -- how fast a floating piece takes up a change of its character's run (share per second)
 
 -- The root of the character a host part is welded to.
@@ -86,6 +88,25 @@ local function limitLights()
 			end
 		end
 	end
+end
+
+-- The glowing copies and lights by how far they are: `close` live every frame, `far` at every CHECK.
+local function sortGlows(): ({ Instance }, { Instance })
+	local close, far = {}, {}
+	local camera = Workspace.CurrentCamera
+	local eye = if camera then camera.CFrame.Position else Vector3.zero
+	for _, item in CollectionService:GetTagged(CosmeticLook.GLOW_TAG) do
+		local part = if item:IsA("BasePart") then item else item:FindFirstAncestorWhichIsA("BasePart")
+		if part and part:IsDescendantOf(Workspace) then
+			local d = (part.Position - eye).Magnitude
+			if d <= GLOW_NEAR then
+				table.insert(close, item)
+			elseif d <= GLOW_OFF then
+				table.insert(far, item)
+			end
+		end
+	end
+	return close, far
 end
 
 -- `felt`, `ahead`: the run as a flying piece feels it (LightMotion.settle).
@@ -490,9 +511,9 @@ function CosmeticFxController.Start()
 	local untilLimit = 0
 	local frame = 0
 	local low = false
-	RunService.RenderStepped:Connect(function(dt: number)
-		clock += dt
-		for _, item in CollectionService:GetTagged(CosmeticLook.GLOW_TAG) do
+	local closeGlows: { Instance }, farGlows: { Instance } = {}, {}
+	local function pulse(list: { Instance })
+		for _, item in list do
 			-- the copies and the light of one weapon share a phase (the weapon's main part)
 			local key = item.Parent or item
 			local p = phase[key]
@@ -502,12 +523,17 @@ function CosmeticFxController.Start()
 			end
 			CosmeticLook.pulseGlow(item, clock + p)
 		end
+	end
+	RunService.RenderStepped:Connect(function(dt: number)
+		clock += dt
+		pulse(closeGlows)
 		untilLimit -= dt
 		if untilLimit <= 0 then
 			untilLimit = LIMIT_CHECK
 			low = isLow()
 			limitLights()
 			pickSigned(low)
+			closeGlows, farGlows = sortGlows()
 		end
 		moveSigned(dt, clock, low)
 		frame += 1
@@ -517,6 +543,7 @@ function CosmeticFxController.Start()
 			return
 		end
 		untilCheck = CHECK
+		pulse(farGlows)
 		for _, part in CollectionService:GetTagged(CosmeticLook.RUN_TAG) do
 			local root = rootOf(part)
 			local v = if root then root.AssemblyLinearVelocity else Vector3.zero

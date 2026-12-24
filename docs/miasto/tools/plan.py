@@ -364,7 +364,7 @@ def model_grid(m):
 # X, d along local Z, centred on `sx`, `sz` Blender), drawn while the model is not imported.
 MODELS = [
     dict(id="kuznia", model="city_greatforge_01", x=-220, z=-396, rot=180, blend=10, special=(30, 14, 0, 18),
-         sign=(14.5, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
+         sign=(23, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
     dict(id="donzon", model="city_barracks_01", x=-340, z=-184, rot=180, blend=10, special=(28, 28, 0, -1),
          note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
               "upper town"),
@@ -379,7 +379,7 @@ MODELS = [
     # R07 (owner 100): the town hall with the treasury (the banker inside), the stable under the Horseshoe and the
     # pawnshop of Bertold the buyer (his old workshop had no stairs) on the Rynek's north-west corner
     dict(id="ratusz", model="city_townhall_01", x=226, z=-58, rot=180, blend=8, special=(36, 28, 0, 0),
-         sign=(11, -28.5), note="the Town Hall with the Treasury on the Rynek's north side, its arcade south"),
+         sign=(20, -28.5), note="the Town Hall with the Treasury on the Rynek's north side, its arcade south"),
     # R15: Zoran (stablemaster) leaves the stable for the Wagon Station beside it (`false`: the stable's spot dropped)
     dict(id="stajnia", model="city_stable_01", x=424, z=102, rot=0, blend=8, special=(34, 22, 0, 1.5),
          sign=(-11.5, -12), npcs={"stablemaster": False},

@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Template animation (docs/ANIM-WZORCE.md F3): the pose of an imported flyer (Tripo bones, Data/FlyerRigs role map) from
 -- named controls. Pure: client/Anim/FlyerRig reads the bones' rest rotations, positions and parents in the look's root
 -- space (front -Z, up +Y, right +X, the ground at y = 0) and writes the Transforms returned here.

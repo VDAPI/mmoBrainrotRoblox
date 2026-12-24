@@ -2145,7 +2145,7 @@ return table.freeze({
 	}),
 	city_workshop_03 = table.freeze({ -- chaty-warianty v3_city_workshop_03.glb
 		ws3_belki = "#3B2A1F",
-		ws3_dachowka = "#8E4A35",
+		ws3_dachowka = "#7E4635",
 		ws3_dachowka_ciemna = "#6A3729",
 		ws3_deski = "#5E4A38",
 		ws3_drewno_jasne = "#7A5E43",

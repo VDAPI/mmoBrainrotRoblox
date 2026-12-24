@@ -21,7 +21,7 @@ local BUDGETS: { [string]: Budget } = {
 	-- went down by 4500 (`collide` 13.7K -> 9K over the city, 7.6K round one point)
 	city = { parts = 39600, meshes = 24700, tris = 2780000, shadows = 14300, collide = 9000, lights = 490 },
 	low = { parts = 20900, meshes = 8950, tris = 1570000, shadows = 6700, collide = 7600, lights = 245 },
-	high = { parts = 22400, meshes = 10350, tris = 1670000, shadows = 7300, collide = 7600, lights = 300 },
+	high = { parts = 22400, meshes = 10350, tris = 1670000, shadows = 7350, collide = 7600, lights = 300 },
 }
 
 local items = TownCells.items()

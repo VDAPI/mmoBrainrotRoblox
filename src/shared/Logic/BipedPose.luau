@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Template animation (owner 2026-10-25: "the monsters are animated terribly"): the pose of an imported biped monster
 -- (Tripo model, Mixamo bones, Data/MonsterAssets rig "bones") built from a small set of named controls instead of
 -- clips. Pure: client/Anim/BipedRig reads the bones' rest frames in the model's root space (front -Z, up +Y, right +X)
@@ -590,9 +592,9 @@ function BipedPose.transforms(skel: Skeleton, world: World, shift: Vec): Posed
 		end
 		local parentKey = BipedPose.PARENT[key]
 		local pw = if parentKey then world[parentKey] or IDENTITY else IDENTITY
-		local turn = mul(transpose(pw), w)
+		local turn = NpcPose.mulInv(pw, w)
 		local rest = bone.rest
-		local entry = { rot = mul(mul(transpose(rest), turn), rest), offset = nil :: Vec? }
+		local entry = { rot = mul(NpcPose.mulInv(rest, turn), rest), offset = nil :: Vec? }
 		if key == "Hips" then
 			entry.offset = apply(transpose(rest), hipsMove(skel, w, shift))
 		end
@@ -703,9 +705,9 @@ function BipedPose.blendLocal(a: World, b: World, k: number, mask: { [string]: n
 			out[key] = wb
 		elseif not wb or w <= 0 then
 			-- a's own turn from its parent, under the blended parent
-			out[key] = if pa and po then mul(po, mul(transpose(pa), wa)) else wa
+			out[key] = if pa and po then mul(po, NpcPose.mulInv(pa, wa)) else wa
 		elseif pa and pb and po then
-			out[key] = mul(po, BipedPose.slerp(mul(transpose(pa), wa), mul(transpose(pb), wb), w))
+			out[key] = mul(po, BipedPose.slerp(NpcPose.mulInv(pa, wa), NpcPose.mulInv(pb, wb), w))
 		else
 			out[key] = BipedPose.slerp(wa, wb, w)
 		end
@@ -746,8 +748,8 @@ function BipedPose.turnSubtree(world: World, key: string, turn: Mat)
 	end
 end
 
--- The joints' positions (root space) of a pose.
-function BipedPose.positions(skel: Skeleton, world: World, shift: Vec): { [string]: Vec }
+-- The joints' positions (root space) of a pose; `skip`: joints left out with everything below them.
+function BipedPose.positions(skel: Skeleton, world: World, shift: Vec, skip: { [string]: boolean }?): { [string]: Vec }
 	local bones = skel.bones
 	local out: { [string]: Vec } = {}
 	local function walk(key: string)
@@ -766,7 +768,9 @@ function BipedPose.positions(skel: Skeleton, world: World, shift: Vec): { [strin
 			end
 		end
 		for _, child in CHILDREN[key] or NONE do
-			walk(child)
+			if not skip or not skip[child] then
+				walk(child)
+			end
 		end
 	end
 	walk("Hips")

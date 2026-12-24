@@ -55,6 +55,9 @@ end
 CostBadge.OVERHANG = SkillCostBadge.overhang(Theme.TextSize.Large)
 
 function CostBadge.new(scope: Scope, props: Props): Instance
+	-- 2026-12-24 (lagi): the same frozen table while the cost stays the same, so a Tick stops here (Fusion takes a fresh
+	-- table for a change and would redo the whole plate)
+	local last: { text: string, color: Color3 }? = nil
 	local badge = scope:Computed(function(use): { text: string, color: Color3 }?
 		use(props.Tick)
 		local id = use(props.SkillId)
@@ -67,8 +70,12 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 		if not text or not key then
 			return nil
 		end
-		local color = (Theme.Resource :: any)[key] :: Color3
-		return { text = text, color = color:Lerp(Theme.Iron.Text, LIGHTEN[key] or 0) }
+		local base = (Theme.Resource :: any)[key] :: Color3
+		local color = base:Lerp(Theme.Iron.Text, LIGHTEN[key] or 0)
+		if last == nil or last.text ~= text or last.color ~= color then
+			last = table.freeze({ text = text, color = color })
+		end
+		return last
 	end)
 	local size: Fusion.UsedAs<number> = props.TextSize or CostBadge.TextSize(scope)
 	local short = scope:Computed(function(use): boolean

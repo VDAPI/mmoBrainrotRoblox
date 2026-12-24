@@ -18688,3 +18688,13 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - 7 modeli (chaty-warianty v3, choragwie-uliczne v3): `Data/Kit`, `TownGen/Props` (flagi placów), `KitColors`; karczma bez muru z
   tyłu (`city_tavern_01`, podmieniany plik) i bez pagórka, Stół Wojenny na płaskim bruku (`Data/Town/Models`). Paczka i
   `CO-WGRAC-miasto-R29.txt` w `art/zespol/miasto/do_importu/`. Bez Studio.
+## 2026-12-24 lagi: pierwsze poprawki płynności
+- Pomiary w Studio: `tools/diag/client_stats.luau`, `tools/diag/script_profile.luau`. Łatka Fusion (`Memory/whichLivesLonger`, `fusionpatch.spec`),
+  zegary HUD (`EffectIcons`, `LongBuffs`, `CostBadge`), rzadszy ruch dalekich potworów (`AnimationController.beatOf`, `Config.MonsterLook.beat`),
+  `NpcPose.mul` / `mulInv`. Wygląd ruchu potworów w oddali bez przeglądu w Studio.
+
+## 2026-12-24 postac R17: zbroje wierzchowców i Duszek w grze
+- `art/mounts/gear` (2 pliki), `art/pets/pet_wraith.glb`, `tools/mountgear` (`lux*.py`, `kon_*.py`, `lew_*.py`), `tools/pets/spec_wisp.py`,
+  `Data/PetModels`, `Data/PetRigs`, `Logic/PetMotion`, `Util/CosmeticLook`, `Data/Cosmetics` (kolory), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`,
+  obrazek Duszka na wiki. Paczka: `garderoba/do_importu/R17-zbroje-duszek`. Bez Studio.
+- Lagi: `PetController`, `CosmeticFxController`, `TrailController` (rzadsza praca z daleka i na postoju).
