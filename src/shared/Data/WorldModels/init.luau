@@ -927,6 +927,9 @@ table.insert(PLACEMENTS, {
 		{ x = 50, y = -6, rIn = 8, rOut = 13, h = 2.8, material = "Sand" },
 		{ x = -46, y = -5, rIn = 9, rOut = 15, h = 2.4, material = "Sand" },
 		{ x = -8, y = 18, rIn = 19.5, rOut = 27, h = 0.8, material = "Sand" }, -- the sandbar (2026-12-23)
+		-- 2026-12-24: the wind's dune in the gully's mouth over the driftwood trunk and the shell mound, which left the way
+		-- in 6 wide: walked over now
+		{ x = -9, y = -45.5, rIn = 8, rOut = 15, h = 5.25, material = "Sand" },
 		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
 		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
