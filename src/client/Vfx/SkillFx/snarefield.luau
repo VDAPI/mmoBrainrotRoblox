@@ -19,8 +19,8 @@ local UP = Vector3.yAxis
 local pieces: { [string]: Fx.Piece } = {}
 
 local AMBER = Color3.fromHex("#FFB640")
-local IRON = Color3.fromHex("#4A4844")
-local TOOTH = Color3.fromHex("#B9B4AA")
+local IRON = Color3.fromHex("#5E4B38") -- old bronze: grey iron was lost on grey ground
+local TOOTH = Color3.fromHex("#D8C9A4")
 local PALE = c.HOT
 local PUFF = c.DUST:Lerp(c.HOT, 0.25)
 local EARTH = c.WOOD:Lerp(c.DUST, 0.35)
@@ -275,8 +275,33 @@ pieces.snarefield_lay = function(ctx: Fx.Ctx)
 	end, function()
 		trap.put(base, LYING, 82, 0)
 	end)
-	local plate = Pool.part("Cylinder", IRON, V(0.18, LYING * 0.9, LYING * 0.9), Enum.Material.Metal, 0)
-	plate.CFrame = CFrame.new(g + UP * 0.16) * CFrame.Angles(0, 0, math.pi / 2)
+	-- (2026-12-24, Studio: a lying field was grey rings and nothing else) The trigger plate is a live coal in its iron and
+	-- the taut wire runs on to the next snare for as long as this one lies there
+	local bed = Pool.part("Cylinder", IRON, V(0.18, LYING * 1.05, LYING * 1.05), Enum.Material.Metal, 0)
+	bed.CFrame = CFrame.new(g + UP * 0.16) * CFrame.Angles(0, 0, math.pi / 2)
+	local plate = Pool.part("Cylinder", AMBER, V(0.2, LYING * 0.62, LYING * 0.62), Enum.Material.Neon, 1)
+	plate.CFrame = CFrame.new(g + UP * 0.2) * CFrame.Angles(0, 0, math.pi / 2)
+	SgKit.tween(plate, 0.3, { Transparency = 0.1 })
+	local kept = { bed, plate }
+	local field = fields[keyOf(ctx)]
+	local after = if field and #field.spots > 1
+		then field.spots[(tonumber(ctx.data.n) or 1) % #field.spots + 1]
+		else nil
+	if after then
+		local from, to = g + UP * 0.3, after + UP * 0.3
+		local long = (to - from).Magnitude
+		if long > LYING * 2 then
+			local wire = Pool.part("Block", AMBER, V(0.09, 0.09, long - LYING * 2), Enum.Material.Neon, 1)
+			wire.CFrame = CFrame.lookAt((from + to) / 2, to)
+			SgKit.after(0.8, function()
+				-- (the struck wire fades into the one that stays)
+				if wire.Parent then
+					SgKit.tween(wire, 0.4, { Transparency = 0.45 })
+				end
+			end)
+			table.insert(kept, wire)
+		end
+	end
 	Fx.ring(ctx, g + UP * 0.4, "smoke", PUFF, 10, 14, {
 		drag = 4,
 		life = { 0.3, 0.5 },
@@ -293,8 +318,10 @@ pieces.snarefield_lay = function(ctx: Fx.Ctx)
 		end
 		done = true
 		trap.free()
-		SgKit.tween(plate, 0.2, { Transparency = 1 })
-		Pool.later(plate, 0.25)
+		for _, part in kept do
+			SgKit.tween(part, 0.2, { Transparency = 1 })
+			Pool.later(part, 0.25)
+		end
 	end
 	SgKit.after(seconds, stop)
 	local function glint()

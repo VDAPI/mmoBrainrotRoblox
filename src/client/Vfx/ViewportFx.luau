@@ -70,6 +70,36 @@ type Line = {
 	head: Vector2?, -- the part of the image a long wrap shows (a SgKit core beam's sprite), else the whole image
 }
 
+-- (2026-12-24) A bent, tapering or growing band as short straight sprites along `at`: the beams of a path (SgKit
+-- BeamOpts.path) were one straight strip between its two ends, so petals, jaws and claws showed as bars across the window.
+export type StripOpts = {
+	width: number,
+	width1: number,
+	seconds: number,
+	hold: number,
+	alpha: number,
+	grow: number?, -- seconds the far end takes to get there
+	age: number?, -- seconds it has already run
+	ends: number?, -- share of the length at each end fading out
+	alphaSeq: NumberSequence?,
+	trail: number?, -- every point fades this long after the head passed it, toward `to`, narrowing to `taper`
+	to: Color3?,
+	taper: number?,
+	tip: number?, -- share at the leading end fading out
+}
+
+type Strip = {
+	view: View,
+	labels: { ImageLabel },
+	at: (u: number) -> Vector3?,
+	born: number,
+	color: Color3,
+	to: Color3,
+	cell: Vector2, -- the part of the image one piece shows
+	slide: boolean, -- each piece the next part of it (a texture stretched along the band)
+	o: StripOpts,
+}
+
 -- Where an image is and how big at `t` seconds of its life (its face up along the frame's Y), instead of a flat disc at a
 -- point (SgKit.standDisc, plate); nil keeps the last.
 export type Pose = (t: number) -> (CFrame?, number, number)
@@ -106,6 +136,7 @@ type Stream = {
 
 local sprites: { Sprite } = {}
 local lines: { Line } = {}
+local strips: { Strip } = {}
 local discs: { Disc } = {}
 local streams: { Stream } = {}
 local spare: { [Frame]: { ImageLabel } } = setmetatable({} :: any, { __mode = "k" })
@@ -370,6 +401,72 @@ local function drawLine(item: Line, t: number)
 	end
 end
 
+-- False once the path is gone.
+local function drawStrip(item: Strip, t: number): boolean
+	local o = item.o
+	local n = #item.labels
+	local grow = o.grow or 0
+	local reach = if grow > 0 then math.clamp(t / grow, 0.02, 1) else 1
+	local drawn = math.min(t, grow)
+	local u = t / o.seconds
+	local fade = if u <= o.hold then 0 else (u - o.hold) / math.max(0.01, 1 - o.hold)
+	local base = o.alpha + (1 - o.alpha) * fade * fade
+	local first = item.at(0)
+	if not first then
+		return false
+	end
+	local a, _, ka = project(item.view, first)
+	local before: number? = nil -- the last piece's direction on the screen
+	for i, l in item.labels do
+		local world = item.at(reach * i / n)
+		if not world then
+			return false
+		end
+		local b, _, kb = project(item.view, world)
+		local x = (i - 0.5) / n
+		local alpha = base
+		local width = o.width + (o.width1 - o.width) * x
+		local color = item.color
+		if o.trail then
+			local f = math.clamp((t - x * drawn) / o.trail, 0, 1)
+			alpha = o.alpha + (1 - o.alpha) * f ^ 1.4
+			color = color:Lerp(item.to, f)
+			width *= 1 - (1 - (o.taper or 1)) * f
+		elseif o.alphaSeq then
+			alpha = evalNumber(o.alphaSeq, x)
+		end
+		local soft = 1
+		if o.ends and o.ends > 0 then
+			soft = math.min(1, x / o.ends, (1 - x) / o.ends)
+		end
+		if o.tip and o.tip > 0 then
+			soft = math.min(soft, (1 - x) / o.tip)
+		end
+		alpha = 1 - (1 - math.clamp(alpha, 0, 1)) * soft
+		if a and b then
+			local d = b - a
+			local mid = (a + b) / 2
+			local wide = math.max(MIN_PIXELS, width * (ka + kb) / 2)
+			l.Visible = true
+			l.Position = UDim2.fromOffset(mid.X, mid.Y)
+			-- (longer by half the wedge a bend leaves open on the outer side of the joint: more shows as ribs)
+			local angle = math.atan2(d.Y, d.X)
+			local turn = if before then math.abs((angle - before + math.pi) % (2 * math.pi) - math.pi) else 0
+			before = angle
+			l.Size = UDim2.fromOffset(d.Magnitude + 0.4 + wide * math.tan(math.min(turn, 1.2) / 4), wide)
+			l.Rotation = math.deg(angle)
+			l.ImageTransparency = alpha
+			l.ImageColor3 = color
+			l.ImageRectSize = item.cell
+			l.ImageRectOffset = if item.slide then Vector2.new(item.cell.X * (i - 1), 0) else Vector2.zero
+		else
+			l.Visible = false
+		end
+		a, ka = b, kb
+	end
+	return true
+end
+
 local function drawDisc(item: Disc, t: number, now: number)
 	local g = math.clamp(t / math.max(0.01, item.grow), 0, 1)
 	local eased = 1 - (1 - g) * (1 - g)
@@ -450,6 +547,16 @@ local function tick()
 			drawLine(item, t)
 		end
 	end
+	for i = #strips, 1, -1 do
+		local item = strips[i]
+		local t = now - item.born
+		if t >= item.o.seconds or not item.labels[1].Parent or not drawStrip(item, t) then
+			for _, l in item.labels do
+				recycle(item.view, l)
+			end
+			table.remove(strips, i)
+		end
+	end
 	for i = #discs, 1, -1 do
 		local item = discs[i]
 		local t = (now - item.born) / item.life
@@ -459,7 +566,7 @@ local function tick()
 			drawDisc(item, t, now)
 		end
 	end
-	if #sprites == 0 and #lines == 0 and #discs == 0 and #streams == 0 and connection then
+	if #sprites == 0 and #lines == 0 and #strips == 0 and #discs == 0 and #streams == 0 and connection then
 		connection:Disconnect()
 		connection = nil
 	end
@@ -689,6 +796,47 @@ function ViewportFx.line(
 	}
 	table.insert(lines, item)
 	drawLine(item, 0)
+	run()
+	return true
+end
+
+-- A band along `at` (u 0..1) in `pieces` straight sprites. `show`: "start" = every piece the image's bright start (a core
+-- beam), "each" = every piece the whole image (a chain of leaves), "part" = each its own part of it. False without a preview or the texture.
+function ViewportFx.strip(
+	at: (u: number) -> Vector3?,
+	key: string,
+	color: Color3,
+	pieces: number,
+	show: "start" | "each" | "part",
+	o: StripOpts
+): boolean
+	local view = viewNow()
+	local image = Textures.imageId(key)
+	local def = VfxTextures.get(key)
+	if not view or not image or not def or not at(0) then
+		return false
+	end
+	local labels = {}
+	for i = 1, pieces do
+		labels[i] = label(view, image)
+	end
+	local lift = liftOf(key, nil)
+	local item: Strip = {
+		view = view,
+		labels = labels,
+		at = at,
+		born = Clock.now() - (o.age or 0),
+		color = color:Lerp(WHITE, lift),
+		to = (o.to or color):Lerp(WHITE, lift),
+		cell = Vector2.new(
+			math.max(1, def.w * (if show == "start" then 0.02 elseif show == "each" then 1 else 1 / pieces)),
+			def.h
+		),
+		slide = show == "part",
+		o = o,
+	}
+	table.insert(strips, item)
+	drawStrip(item, o.age or 0)
 	run()
 	return true
 end

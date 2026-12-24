@@ -8788,3 +8788,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   rzeźbionych fryzurach: wystają za kołnierz do 0,21, 0,07 i 0,23). Kapelusz Wędrowca: widać tylko krótką, kucyk i wojownika, dolną część.
 - Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
   czeka na Gwiezdną Suknię.
+
+- 2026-12-24 (okno umiejętności): podgląd w oknie ma podłogę, szerszy kadr (`FAR` w `SkillsWindow/Preview`) i słomiany manekin, w który trafia cios; gięte wiązki rysuje `ViewportFx.strip`. Manekin bez ramion (słup z poprzeczką czyta się jak krzyż).
+- 2026-12-24 (Pole Sideł): leżące wnyki są z brązu, z żarzącą się płytką i cienkim drutem do następnego, dopóki leżą. Wyładowanie Arkanów: wir zamiast `runeMage` (trójkąty w kole).

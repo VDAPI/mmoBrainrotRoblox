@@ -145,6 +145,7 @@ local PREVIEW_REACH = 6
 -- (Studio review 2026-12-09, round 6: Frost Nova's ring and Fireball's burst spilled out of the skills window's frame)
 -- an area drawn in the skills window is at most this many studs across its radius
 local PREVIEW_RADIUS = 4.5
+local PREVIEW_STRIKES = 4 -- strikes of a storm the window shows
 local CHARGE_COLOR = Color3.fromHex("#B07CFF")
 -- S114: a chained heal's ray runs from the previous target of the same cast: the last target per caster, kept this long
 -- (then dropped, so no destroyed model stays referenced).
@@ -1513,20 +1514,23 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 	local aimRoot = if aim then aim:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 	local front = if aimRoot then aimRoot.Position elseif aim then centre(aim) else ahead
 	local def = previewDef(skill)
+	-- 2026-12-24: a skill of the weapon's element shows the staff's fire (it was a colourless violet)
+	local entryNow = SkillVfx[skill.id]
+	local el = if not skill.element and entryNow and entryNow.color == "element" then "fire" else nil
 	local loopUntil = previewLoop(skill, def)
 	local motion = SkillMotions.get(skillId)
 	local hit = if motion then motion.hit or 0 else 0
 	-- S80: a beam loops its motion for 2 s with three rays from the weapon's tip to a point 10 studs ahead; on a target
 	-- (2026-12-09) its ticks play as the server's do, with the skill's own pieces
 	if skill.type == "beam" then
-		onCast({ s = skillId, c = id, d = loopUntil }, skill, model)
+		onCast({ s = skillId, c = id, d = loopUntil, el = el }, skill, model)
 		if aim then
 			local interval = skill.interval or 0.5
 			local ticks = math.max(1, math.floor((loopUntil or PREVIEW_BEAM_SECONDS) / interval))
 			for n = 1, ticks do
 				Clock.after((n - 1) * interval + hit, function()
 					if aim.Parent and model.Parent then
-						onImpact({ s = skillId, c = id, t = aim, n = n }, skill, model)
+						onImpact({ s = skillId, c = id, t = aim, n = n, el = el }, skill, model)
 					end
 				end)
 			end
@@ -1553,6 +1557,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 		d = if skill.type == "channel" then loopUntil else nil,
 		ct = castTime,
 		w = def.hits, -- S114: the motion's variant for the previewed rank
+		el = el,
 	}, skill, model)
 	local delay = if castTime
 		then castTime
@@ -1565,7 +1570,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 	end
 	Clock.after(delay, function()
 		local data: { [string]: any } =
-			{ s = skillId, c = id, r = area(def.radius), a = def.angle, l = def.length, w = def.width }
+			{ s = skillId, c = id, r = area(def.radius), a = def.angle, l = def.length, w = def.width, el = el }
 		if skill.type == "projectile" then
 			data.p = front -- S115: the shot flies from the hand to the point in front (AnimLab, skills window)
 			data.t = aim
@@ -1580,9 +1585,19 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 			local simple = simpleAt(front or centre(model), model)
 			local look = if root then root.CFrame.LookVector else model:GetPivot().LookVector
 			if aim then
-				data.path = { id or "", aim } :: { any }
+				local path: { any } = { id or "", aim }
+				-- (the skills window has more dummies for the lightning to leap to)
+				local others: { Instance } = if framed and aim.Parent then aim.Parent:GetChildren() else {}
+				for _, other in others do
+					if other ~= aim and other:IsA("Model") and other:GetAttribute("PreviewDummy") then
+						table.insert(path, other)
+					end
+				end
+				data.path = path
 				onImpact(data, skill, model)
-				previewHops(centre(aim), look, color, 1, simple)
+				if #path == 2 then
+					previewHops(centre(aim), look, color, 1, simple)
+				end
 			else
 				local from = if root then root.Position else centre(model)
 				previewHops(from, look, color, 3, simple)
@@ -1600,6 +1615,30 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 			elseif entry and entry.waves and skill.type == "circleTarget" then
 				data.d = WAVE_LAND
 				data.n = 1
+			end
+			-- 2026-12-24: the window shows the first strikes of a storm (the server sends them one by one), its picture was
+			-- an empty sky
+			local storm = (def.hits or 1) > 1 and (def.delay or 0) > 0
+			local at = data.p
+			if framed and typeof(at) == "Vector3" and (def.randomTarget or storm) then
+				local reach = area(def.radius) or PREVIEW_RADIUS
+				for wave = 1, math.min(def.hits or 1, PREVIEW_STRIKES) do
+					Clock.after((def.delay or 0) + (wave - 1) * (def.interval or 0.5), function()
+						if not model.Parent then
+							return
+						end
+						local turn = wave * 2.4 -- (the golden angle: spread, never twice in one place)
+						local out = if wave == 1 then 0 else reach * 0.6
+						onExtra({
+							s = skillId,
+							c = id,
+							v = if def.randomTarget then "lightningBurst" else "meteorImpact",
+							p = at + Vector3.new(math.cos(turn) * out, 0, math.sin(turn) * out),
+							r = if def.randomTarget then 3 else math.max(2.5, reach / 2),
+							el = el,
+						}, skill, model)
+					end)
+				end
 			end
 		elseif skill.type == "cone" or skill.type == "line" then
 			data.cf = if root then root.CFrame else nil

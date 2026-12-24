@@ -18577,3 +18577,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/Cosmetics` (`bodyB`, ceny), `HeadB.OUTFIT_STYLES` + `HeadPieces.hidesHair` + `AvatarBuild`, testy `headb.spec` i `wardrobeshelf.spec`,
   2 pola w `ui_shop_10.png`, barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_9.fbx`). Paczka: `garderoba/do_importu/R14-stroje` +
   `CO-WGRAC-R14-stroje.txt`. Bez Studio.
+
+## 2026-12-24: podgląd umiejętności w oknie po pierwszych zrzutach ze Studio
+- `Vfx/ViewportFx` (`strip`), `Vfx/SgKit` (`windowStrip`, `brush` w oknie), `Vfx/Library.telegraph`, `VfxController.Preview` (żywioł, uderzenia burz, łańcuch po manekinach), `SkillsWindow/Preview` (podłoga, kadr, manekin), `SkillFx/snarefield`, `SkillFx/arcaneDischarge`.
+- `tools/vfx/film/film.sh OUT --window -- id`: klatki okna umiejętności w chmurze (113 bez błędów). W Studio jeszcze nie oglądane.
