@@ -36,7 +36,8 @@ PAL = {
     'ogien': ('#FFB35C', 'Neon', 0.6, 0, 2.2), 'plomien': ('#FF7A30', 'Neon', 0.9, 0, 2.2),
     'sloj': ('#C6F04E', 'Neon', 0.4, 0, 2.6), 'zyla': ('#FFA24A', 'Neon', 0.5, 0, 2.0),
     'jajo': ('#A9C46A', 'SmoothPlastic', 0.5), 'jajo_z': ('#7B904C', 'Neon', 0.5, 0, 0.75), 'jajo_b': ('#A9AF94', 'SmoothPlastic', 0.6),
-    'kolo': ('#A8632F', 'Wood'),
+    'kolo': ('#A8632F', 'Wood'), 'szkarlat': ('#8E2F28', 'Fabric'), 'ochra': ('#C08A3C', 'Fabric'),
+    'skora': ('#8A6B48', 'Fabric'), 'skora_c': ('#5A3E2A', 'Fabric'),
     'grzyb': ('#B7D86A', 'Neon', 0.6, 0, 1.5),
 }
 K.ALIAS.update({'obrecz': 'metal', 'kora': 'belki', 'deski_z': 'deski_c', 'kamien': 'kamien2',
@@ -683,12 +684,14 @@ def roots_wall():
 
 @model
 def roots_hang():
-    """Small bunch of roots out of the ceiling (origin on the ceiling, down to -11)."""
-    blob('ziemia', (0, 0, .9), (4.4, 3.8, 1.9), 5, 14)
+    """Bunch of roots out of one clod in the ceiling (origin on the ceiling, down to -12); the clod reaches to -4.6, so that
+    it shows under a ceiling 2 studs lower than the origin."""
+    blob('ziemia', (0, 0, -1.0), (4.2, 3.7, 3.4), 5, 18)
+    limb('korzen', (0, 0, -2), (.3, .2, -6.6), 1.7, .9, 7)
     for k in range(7):
         a = k * 2 * PI / 7 + .3
-        root((1.4 * math.cos(a), 1.4 * math.sin(a), 0), (math.cos(a) * .7, math.sin(a) * .7, -.9), rr.uniform(6, 11), rr.uniform(.45, .8), 5, .3,
-             'korzen' if k % 2 else 'korzen_j', 5, .08, .08)
+        root((.7 * math.cos(a), .7 * math.sin(a), -3.2 - .5 * (k % 3)), (math.cos(a), math.sin(a), -.7), rr.uniform(5.5, 8.5), rr.uniform(.6, .95), 4, .3,
+             'korzen' if k % 2 else 'korzen_j', 5, .1, .08)
 
 
 # ---------------------------------------------------------------------------------------------------- doors, entrance
@@ -707,8 +710,7 @@ def beam_arch():
         for k in range(5):
             z = .6 + k * 3.0
             beam(rr.choice(TINT), (s * 14.0, -3.8 + rr.uniform(-.4, .3), z), (s * 14.3, 3.8, z + rr.uniform(-.5, .5)), .3, 1.5)
-        rock('ziemia', (s * 16.2, 0, 1), (3.4, 4, 4.8), 11 + s, 12)
-        rock('ziemia_c', (s * 16.0, 0, 13), (3.4, 4, 7.4), 13 + s, 12)
+        rock('ziemia', (s * 17.6, 1.6, .4), (3.4, 4, 4.4), 11 + s, 12)  # none higher up: it hung in the air where the wall recedes
     rock('ziemia', (-3, 1.4, 21), (10, 3.4, 3.4), 19, 13)
     rock('ziemia_c', (8, 1.6, 20.8), (7, 3.2, 3), 21, 12)
     for a, b_ in (((-13.4, -3.4, 18), (-.15, -.15, -1)), ((13.6, -3.6, 18), (.2, -.1, -1))):
@@ -1215,6 +1217,7 @@ def throne():
         cyl('zloto', (s * 3.2, 3.1, 15.3), .75, 1.0, 7, .2)
         barrel((s * 3.7, .9, 4.0), 4.4, 1.15)
         skull((s * 3.7, -.5, 9.0), .8)
+    old, K.XF = K.XF, K.XF @ Matrix.Diagonal((1 / 1.2, 1, 1, 1))  # places.py stands it 1.2 times wider than high: the halo stays round
     wheel((0, 3.6, 13.2), 4.8, (PI / 2, 0, .2))
     for i in range(9):  # rays: forks, blades, spoons, nailed to the wheel's rim
         a = PI * (i + .5) / 9
@@ -1231,6 +1234,7 @@ def throne():
             hull('blacha', [q + d * 2.2, q - d * .1] + [q + d * .5 + t * x + Vector((0, y, 0)) for x, y in ((-.6, 0), (.6, 0), (0, -.2), (0, .2))])
         else:
             cyl('blacha', q + d * .6 + Vector((0, .1, 0)), .75, .22, 8, None, (PI / 2, 0, 0))
+    K.XF = old
     crown((0, 2.6, 14.6), 1.1, .7, 'zloto', (0, 0, .2))
     # the hoard
     q = random.Random(2)
@@ -1243,12 +1247,58 @@ def throne():
     chest((11.0, -3.6, 0), -.35, 1.5)
     plate((9.6, -1.6, 3.4), 1.3, 'blacha', (.9, 0, .2))
     goblet((-8.0, -2.5, 2.7), 2.7, 'zloto', (1.35, .1, .9))
-    for s, m in ((-1, 'lata_z'), (1, 'lata_r')):  # banners of rags
-        limb('belki', (s * 12.4, 2.4, -2.5), (s * 12.0, 2.4, 17), .4, .3, 5)
-        beam('drewno', (s * 12.0 - 2.4, 2.2, 16.0), (s * 12.0 + 2.4, 2.2, 16.3), .28)
-        rag(s * 12.0 - 2.1, s * 12.0 + 2.1, 16, 8.4, 2.0, m, 4)
+    for s in (-1, 1):
         fire_pot((s * 7.0, -5.0, 0))
-    light((0, -7, 9), WARM, 40, 2.3)
+    light((7, -7.5, 5.5), WARM, 40, 1.6)  # over the two fires at its feet
+    light((-7, -7.5, 5.5), WARM, 40, 1.6)
+
+
+@model
+def banner():
+    """The chief's banner: a bent sapling rammed into the ground, 21 high, the cloth tied all along it (no crossbar), its hem torn,
+    his crown painted on it. Cloth to +x; the other hand = turned by 180."""
+    P = [(0, 0, -3), (-.2, 0, 7), (0, 0, 15), (.9, 0, 18.6), (3.2, 0, 20.6), (6.6, 0, 21.2)]
+    for k in range(5):
+        limb('belki', P[k], P[k + 1], .62 - .08 * k, .54 - .08 * k, 6)
+    n, top, low = 6, (17.8, 19.4, 20.2, 20.6, 20.8, 20.9, 20.8), (4.6, 7.2, 4.0, 6.4, 3.2, 5.6, 2.6)
+    X = lambda i: .25 + 1.12 * i
+    Y = lambda i, z: .42 * math.sin(i * 1.15 + z * .22) * min(1, i / 2)
+    for i in range(n):  # strips, folded: the hem band and one patch in ochre
+        for m, u0, u1 in (('szkarlat', 0, .5), ('szkarlat', .5, .84), ('ochra', .84, 1)):
+            z = lambda j, u: top[j] + (low[j] - top[j]) * u
+            q = [(X(i), z(i, u0)), (X(i + 1), z(i + 1, u0)), (X(i + 1), z(i + 1, u1)), (X(i), z(i, u1))]
+            hull(m, [(x, Y(i + k, zz) + d, zz) for (x, zz), k in zip(q, (0, 1, 1, 0)) for d in (-.09, .09)])
+    for x0, x1, h in ((1.5, 2.9, 14.4), (2.9, 4.4, 15.6), (4.4, 5.8, 14.4)):  # crown, on both faces
+        for y in (-.62, .62):
+            hull('ochra', [(x, y + d, z) for x, z in ((x0, 11), (x1, 11), (x1, 12.6), ((x0 + x1) / 2, h), (x0, 12.6)) for d in (-.2, .2)])
+    for z in (6.5, 9.5, 12.5, 15.5):
+        limb('belki', (-.1, 0, z), (-.1, 0, z + .5), .72, .72, 6)
+    for k in range(4):  # stones that hold it
+        a = k * PI / 2 + .4
+        rock('belki', (1.3 * math.cos(a), 1.3 * math.sin(a), .1), (1.0, .8, 1.0), 40 + k, 7)
+
+
+@model
+def hide_rug():
+    """Hides sewn into one mat before the throne: 24 x 15, .35 high, flat for walking and fighting on. Long side along x."""
+    def hide(m, c, rx, ry, rot, z, seed, n=16):
+        q = random.Random(seed)
+        with place((c[0], c[1], z), rz=rot):
+            b = bmesh.new()
+            r = [1 + (.22 if i % 4 == 2 else -.10) + q.uniform(-.06, .06) for i in range(n)]  # four lobes = the legs
+            up = [K.XF @ Vector((rx * r[i] * math.cos(2 * PI * i / n), ry * r[i] * math.sin(2 * PI * i / n), 0)) for i in range(n)]
+            t, d = [b.verts.new(v) for v in up], [b.verts.new(v + (v - K.XF @ Vector((0, 0, 0))) * .03 - Vector((0, 0, .5))) for v in up]
+            b.faces.new(t)
+            for i in range(n):
+                b.faces.new((t[i], d[i], d[(i + 1) % n], t[(i + 1) % n]))
+            old, K.XF = K.XF, Matrix.Identity(4)
+            K.merge(b, m)
+            K.XF = old
+    for k, (m, m2, c, rx, ry, rot) in enumerate((('skora_c', 'skora', (-7.2, .6), 5.6, 6.4, .15), ('worek', 'skora_c', (7.0, -.4), 5.8, 6.2, -.2),
+                                                 ('skora', 'worek', (0, .2), 6.0, 7.4, .05))):
+        z = .14 + .07 * k
+        hide(m, c, rx, ry, rot, z, k + 3)
+        hide(m2, c, rx * .42, ry * .66, rot, z + .035, k + 9, 10)
 
 
 def fire_pot(c):

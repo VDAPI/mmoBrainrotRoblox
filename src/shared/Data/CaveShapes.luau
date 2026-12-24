@@ -463,8 +463,8 @@ byMap.meadows_burrow = {
 		{ kind = "chimney", x = -54, z = 92, r = 18.5, h = 28.9 },
 		{ kind = "niche", x = 37, z = -93.3, r = 13.3, h = 25.5 },
 		{ kind = "chimney", x = 34.1, z = -86.7, r = 19.3, h = 27.2 },
-		{ kind = "niche", x = 160.2, z = -25.2, r = 10, h = 25.5 },
-		{ kind = "chimney", x = 157.2, z = -23.0, r = 14.5, h = 27.5 },
+		{ kind = "niche", x = 162.3, z = -20.6, r = 10, h = 25.5 },
+		{ kind = "chimney", x = 156.6, z = -17.2, r = 16, h = 27.5 },
 		-- trodden paths between the rooms
 		{
 			kind = "paint",
