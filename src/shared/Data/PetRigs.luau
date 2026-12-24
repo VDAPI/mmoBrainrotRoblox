@@ -231,7 +231,8 @@ local RIGS: { [string]: Rig } = {
 	pet_owl = { kind = "owl", scale = 1.5, lids = lids(0.99, 0.139), blink = QUAD_BLINK },
 	-- postac.pet_nocna_sowa 2026-12-23: the season pass's night owl (its lids rest a little closed)
 	pet_nightowl = { kind = "owl", scale = 1.5, lids = lids(0.981, 0.196), blink = rad(104) },
-	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+	-- postac.pet_smok (2026-12-24): its eyes look out to the sides, the lids rest a little closed
+	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.687, 0.727), blink = rad(106) },
 	pet_frog = {
 		kind = "frog",
 		scale = 1.2,
