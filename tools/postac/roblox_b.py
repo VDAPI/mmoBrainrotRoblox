@@ -52,6 +52,8 @@ R12 (2026-12-23), three more: wilcza_skora.py --variant v4, czarnoksieznik.py --
 built with `--only wilcza_skora,czarnoksieznik,gwiezdny_mag`.
 R13 (2026-12-23), three more: druid_jesieni.py, cien.py and hrabia.py, all --variant v3, built with
 `--only druid_jesieni,cien,hrabia`.
+R14 (2026-12-23), two more: wladca_nocy.py and wedrowiec_zmierzchu.py, both --variant v3, built with
+`--only wladca_nocy,wedrowiec_zmierzchu`.
 """
 
 import itertools
@@ -491,6 +493,28 @@ OUTFITS = {
         "fit": "strict",
         "hair": "all",
         "rigid": [],
+    },
+    # postac R14 (owner 2026-12-23, both 100): outfit_lc_nightlord_black and outfit_lc_wanderer_indigo on body B.
+    "wladca_nocy": {
+        "glb": "v3_wladca_nocy.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnie", "L6_Buty", "L2_Mundur", "L5_Ozdoby", "L3_Peleryna"],
+        "loose": ["L3_Peleryna"],
+        "fit": "strict",
+        "rigid": ["L4_Kolnierz"],  # the high collar never bends; the hair it has no room for: Data/HeadB.OUTFIT_STYLES
+        "hair": "all",
+    },
+    "wedrowiec_zmierzchu": {
+        "glb": "v3_wedrowiec_zmierzchu.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L7_Nogi", "L2_Szata", "L3_Kamizela", "L4_Szarfa", "L9_Drobiazgi"],
+        "loose": ["L2_Szata", "L3_Kamizela"],
+        "fit": "strict",
+        # the straw hat is rigid on the head, the rolled mat on the back; the sash's hanging ends are one swinging piece
+        "rigid": ["L6_Mata", "L8_Kapelusz", "L5_Konce"],
+        "swing": {"PasTail": {"with": ["PasTailEnd"], "amp": 0.8, "most": 0.36}},
+        "hood": True,
+        "hair": "low",
     },
 }
 

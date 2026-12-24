@@ -8779,3 +8779,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Ogier: polana na wyżynie nad jarem (578, 147) zamiast szczeliny pod skałą. Przed założeniem uprzęży koń bez siodła i uzdy, po założeniu z nimi;
   koń bez rzędu to osobna siatka (`gear_mountskin_horse_bare`), bez jej importu zostaje osiodłany.
 - Trzecia tarcza Straży na północnym końcu muru (569, 528). Kryształ na jeziorze ciemnoniebieski z fioletowym sercem.
+
+## 2026-12-23 postac R14: dwa stare stroje na ciele B (Władca Nocy, Wędrowiec Zmierzchu)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_lc_nightlord_black` (1400 -> 600) i `outfit_lc_wanderer_indigo` (1100 -> 500) dostały
+  `bodyB`, dawny wygląd zostaje zastępnikiem do wgrania modeli.
+- Nowa reguła włosów na strój: `HeadB.OUTFIT_STYLES` (`never` / `only`), czyta ją `HeadPieces.hidesHair`. Fryzura z reguły znika cała
+  (głowa bez włosów), wybór gracza w zapisie zostaje. Sztywny kołnierz Władcy: `hair_sidetail`, `hair_twinbraids` i `hair_mane` (zmierzone na
+  rzeźbionych fryzurach: wystają za kołnierz do 0,21, 0,07 i 0,23). Kapelusz Wędrowca: widać tylko krótką, kucyk i wojownika, dolną część.
+- Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
+  czeka na Gwiezdną Suknię.

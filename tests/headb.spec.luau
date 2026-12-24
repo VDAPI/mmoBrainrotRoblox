@@ -111,6 +111,34 @@ describe("Head B: hair under headwear", function()
 		expect(HeadPieces.hairMode("zelazny_lord")).toBe("low")
 		expect(HeadPieces.hairMode("wyrocznia")).toBe("none")
 	end)
+
+	it("hides the hairstyles an outfit has no room for (OUTFIT_STYLES)", function()
+		local known: { [string]: boolean } = {}
+		for _, id in ids(ClassLooks.HAIRS) do
+			known[id] = true
+		end
+		for outfit, rule in HeadB.OUTFIT_STYLES do
+			expect(`{outfit} {OutfitsB.outfits[outfit] ~= nil}`).toBe(`{outfit} true`)
+			for _, list in { rule.only or {}, rule.never or {} } do
+				for _, id in list do
+					expect(`{id} {known[id] == true}`).toBe(`{id} true`)
+				end
+			end
+		end
+		local shown: { string } = {}
+		for _, id in ids(ClassLooks.HAIRS) do
+			if not HeadPieces.hidesHair("wedrowiec_zmierzchu", id) then
+				table.insert(shown, id)
+			end
+		end
+		table.sort(shown)
+		expect(table.concat(shown, " ")).toBe("hair_ponytail hair_short hair_warrior")
+		expect(HeadPieces.hidesHair("wladca_nocy", "hair_sidetail")).toBe(true)
+		expect(HeadPieces.hidesHair("wladca_nocy", "hair_twinbraids")).toBe(true)
+		expect(HeadPieces.hidesHair("wladca_nocy", "hair_long")).toBe(false)
+		expect(HeadPieces.hidesHair("hrabia", "hair_sidetail")).toBe(false)
+		expect(HeadPieces.hidesHair(nil, "hair_sidetail")).toBe(false)
+	end)
 end)
 
 describe("Head B: stand-ins", function()
