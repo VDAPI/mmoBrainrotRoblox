@@ -24,6 +24,12 @@ T.describe("LookShots", function()
 		T.expect(LookShots.yaw("face")).toBeNear(math.pi - math.rad(12), 1e-9)
 	end)
 
+	T.it("takes the outfit's headwear off on every tab but the whole figure's", function()
+		for tab, bare in { face = true, hair = true, beard = true, extras = true, body = false } do
+			T.expect({ tab, LookShots.bareHead(tab) }).toEqual({ tab, bare })
+		end
+	end)
+
 	T.it("keeps the whole head in every head shot and the figure with its dais in the body shot", function()
 		for _, tab in LookShots.TABS do
 			local y, distance = LookShots.view(tab, STANDARD, 1)
