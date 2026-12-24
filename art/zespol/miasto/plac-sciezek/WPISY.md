@@ -1,3 +1,22 @@
+# miasto.plac-sciezek v4 (R25, poprawki po ocenie v3): wpisy do integracji
+
+- `v04.glb`: 25 siatek (v03: 25), 22 529 trójkątów (v03: 22 461; limit 22 540). Nazwa siatki = nazwa obiektu.
+- Pudło bez zmian: min (-52, -65, -13), max (52, 52, 27.25). Oś, posadzka, schody, lampy, ławki bez zmian.
+
+| Część | Kolor | Zmiana |
+|---|---|---|
+| `patyna__Slate` | #6F9180 | NOWA NAZWA: było `patyna__CorrodedMetal` (w Roblox rudy); doszły buty łowczyni |
+| `sciezka_zielona__Slate` | #5A7568 | było #5F7E58; na placu drobna kostka zamiast dużych płyt |
+
+- **Światło nr 1: (0, 0, 17), Brightness 1.2, Range 24** (było (0, 0, 10.5), 2). W Roblox Y = 17 nad posadzką. Pozostałe 5 bez zmian.
+- Schody: tarcza `fuga` wystawała łukiem na pierwszy stopień (ciemny pas); ucięta prosto pod progiem (S, E, W). Ten sam
+  pas przy krawędzi półpiętra zamyka podstopnica `kamien`. Siatkę kolizji i wysokości przeliczyć.
+- Dojścia i półpiętro: fuga 0.07, podłoże 0.10 pod wierzchem płyt.
+- Rycerz: miecz uniesiony ukosem w prawej ręce, okrągła gałka zamiast jelca, tarcza po drugiej stronie niż w v3.
+  Kapłanka: kadzielnica o 35% większa, na wyciągniętym ramieniu.
+
+---
+
 # miasto.plac-sciezek v3 (R25): wpisy do integracji
 
 - `v03.glb`: 25 siatek (v02: 22), 22 461 trójkątów (v02: 19 604, +14,6%; limit +15%). Nazwa siatki = nazwa obiektu.

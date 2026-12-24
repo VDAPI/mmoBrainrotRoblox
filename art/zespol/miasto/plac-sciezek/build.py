@@ -20,11 +20,15 @@ the statues through the stairs to the four approaches, approaches on solid beds 
 plugs beside every flight, statues 14 studs tall in pale stone with verdigris cloaks and bronze attributes (bow, censer
 and book, slanted sword and shield, staff with a glowing orb), windings set explicitly (no recalc on open shells).
 
+v4 (R25, critic v3 = 3.8): the disc is cut straight behind the sills (its round edge stuck out over the first tread as a
+dark strip), narrow shallow joints on the approaches, the knight raises a guardless broadsword clear of the crowd, a
+30% larger censer at arm's length, boots for the huntress, a cooler green lane in small slabs, light 1 at z 17.
+
 Local frame (Blender, Z up; the GLB is Y up, Blender -Y becomes glTF +Z): plaza centre at the origin, paving z = 0.
 Exits: south (-Y) Great Stairs -> Hunter / rynek; east (+X) -> Priestess / Sanktuarium; north (+Y) -> Knight /
 koszary; west (-X) -> Mage / Iglica. One mesh per Roblox material: object names `<part>__<RobloxMaterial>`.
 
-python3 art/zespol/miasto/plac-sciezek/build.py [--no-render] [--shots 1,2,3] [--samples 32] [--res 1280x720]
+python3 art/zespol/miasto/plac-sciezek/build.py [--no-render] [--shots 1,2,13,14] [--samples 32] [--res 1280x720] [--out DIR]
 """
 import bpy, bmesh, sys, os, math, random, time
 from mathutils import Vector, Matrix
@@ -33,12 +37,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lantern_lib as LL  # noqa: E402
 
-VER = 'v03'
+VER = 'v04'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
-SHOTS = [1, 2, 3]
+SHOTS = [1, 2, 13, 14]
 SAMPLES = 32
 RES = (1280, 720)
+OUT = HERE  # renders; checks go to --out
+SHOT_NO = {13: 3, 14: 4}  # v04_3 knight, v04_4 priestess
+if '--out' in argv:
+    OUT = argv[argv.index('--out') + 1]
 if '--shots' in argv:
     SHOTS = [int(s) for s in argv[argv.index('--shots') + 1].split(',')]
 if '--samples' in argv:
@@ -60,7 +68,7 @@ MATS = {
     'zloto': ('#C9A050', 0.4, 0.85, 0, 'SmoothPlastic', 1),
     'posag': ('#B7B2A6', 0.88, 0.0, 0, 'Slate', 1),  # pale statue stone
     'braz': ('#B08D55', 0.45, 0.3, 0, 'Metal', 1),  # rubbed bronze: the class attributes, helm, belts, jugs
-    'patyna': ('#6F9180', 0.85, 0.1, 0, 'CorrodedMetal', 1),  # verdigris: cloaks, hoods, shield field
+    'patyna': ('#6F9180', 0.88, 0.0, 0, 'Slate', 1),  # verdigris: cloaks, hoods, shield field
     'woda': ('#17585F', 0.06, 0.0, 0, 'Glass', 1),
     'woda_spad': ('#A9D2D4', 0.25, 0.0, 0, 'Glass', 0.32),
     'okna': ('#FFB35C', 0.6, 0.0, 4.0, 'Neon', 1),
@@ -71,7 +79,7 @@ MATS = {
     'liscie': ('#3F6136', 1.0, 0.0, 0, 'Grass', 1),
     'sciezka_czerwona': ('#8F5A53', 0.92, 0.0, 0, 'Slate', 1),  # lanes: warrior, mage, hunter, priestess
     'sciezka_blekitna': ('#58718F', 0.92, 0.0, 0, 'Slate', 1),
-    'sciezka_zielona': ('#5F7E58', 0.92, 0.0, 0, 'Slate', 1),
+    'sciezka_zielona': ('#5A7568', 0.92, 0.0, 0, 'Slate', 1),
     'sciezka_zlota': ('#A88E55', 0.92, 0.0, 0, 'Slate', 1),
     'kwiaty_r': ('#B5524A', 0.9, 0.0, 0, 'SmoothPlastic', 1),
     'kwiaty_z': ('#D9B44A', 0.9, 0.0, 0, 'SmoothPlastic', 1),
@@ -489,14 +497,17 @@ def paving():
     """Slabs (top 0.07..0.13) over a closed mortar disc (top -0.08, 1.4 deep, out under the walls); a straight lane to
     every exit: a class-coloured band between light slabs and dark borders, ending in a stone sill at the stairs."""
     rng = random.Random(5)
-    n = 64
-    a = [bm.verts.new(polar(R0 + 0.25, 360 * i / n, -0.08)) for i in range(n)]
-    b = [bm.verts.new(polar(R0 + 0.25, 360 * i / n, -1.5)) for i in range(n)]
+    rim = [polar(R0 + 0.25, 360 * i / 64) for i in range(64)]
+    for d in (-90.0, 0.0, 180.0):  # straight behind the sills: a round edge would lie on the first tread
+        rim = clip(rim, -polar(1, d), -(R0 - 0.8))
+    n = len(rim)
+    a = [bm.verts.new((p.x, p.y, -0.08)) for p in rim]
+    b = [bm.verts.new((p.x, p.y, -1.5)) for p in rim]
     out(bm.faces.new(a), (0, 0, 1), 'fuga')
     out(bm.faces.new(b), (0, 0, -1), 'fuga')
     for i in range(n):
         j = (i + 1) % n
-        out(bm.faces.new((a[i], a[j], b[j], b[i])), polar(1, 360 * (i + 0.5) / n), 'fuga')
+        out(bm.faces.new((a[i], a[j], b[j], b[i])), (rim[i] + rim[j]) / 2, 'fuga')
     r = 11.4
     w = 1.9
     while r < R0 - 0.2:
@@ -536,7 +547,15 @@ def paving():
             for w0, w1, m in ((-LANE, -2.55, 'kamien_ciemny'), (2.55, LANE, 'kamien_ciemny'),
                               (-2.4, -1.5, 'kamien_jasny'), (1.5, 2.4, 'kamien_jasny')):
                 slab8(O, ax, sd, u0, u1, w0, w1, top, 0, m, sides=False)
-            if i % 2:
+            if d == -90.0:  # small setts: the wide green slabs looked like a lawn
+                for j in range(2):
+                    v0, v1 = u0 + (st / 2) * j, u0 + (st / 2) * (j + 1) - 0.16 + 0.04
+                    cs = (-1.35, -0.45, 0.45, 1.35) if j else (-1.35, 0.0, 1.35)
+                    for w0, w1 in zip(cs, cs[1:]):
+                        zz = rng.uniform(0.09, 0.14)
+                        slab8(O, ax, sd, v0, v1, w0 + (0.04 if w0 > -1.3 else 0), w1 - (0.04 if w1 < 1.3 else 0),
+                              lambda x, y: zz, 0, EXIT_MAT[d], sides=False)
+            elif i % 2:
                 slab8(O, ax, sd, u0, u1, -1.35, 1.35, top, 0, EXIT_MAT[d], sides=False)
             else:
                 slab8(O, ax, sd, u0, u1, -1.35, -0.08, top, 0, EXIT_MAT[d], sides=False)
@@ -548,7 +567,7 @@ def paving():
             for w0, w1, m in ((-h, -LANE - 0.04, 'kamien'), (-LANE + 0.04, -1.4, 'kamien_jasny'),
                               (-1.32, 1.32, EXIT_MAT[d]), (1.4, LANE - 0.04, 'kamien_jasny'),
                               (LANE + 0.04, h, 'kamien')):
-                block(M, 28.78, R0 - 0.22, -0.2, 0.17, w0, w1, m, back=True)
+                block(M, 28.78, R0 - 0.28, -0.2, 0.17, w0, w1, m, back=True)
 
 
 def terrain():
@@ -659,7 +678,7 @@ def approach(deg, width, r0, rows, step, segs, zfun):
                 za, zb = (zfun(ax.x * k, ax.y * k) for k in (a, b))
                 return za + (zb - za) * (u - a) / (b - a)
 
-    bed = lambda x, y: axis(x, y) + 0.12
+    bed = lambda x, y: axis(x, y) + 0.22
     top = lambda x, y: axis(x, y) + 0.32
 
     def kerb(x, y):
@@ -682,7 +701,7 @@ def approach(deg, width, r0, rows, step, segs, zfun):
         cols = [-h, -1.4, 1.4, h] if i % 2 else [-h, -(h + 1.4) / 2 - 0.3, -1.4, 1.4, (h + 1.4) / 2 + 0.3, h]
         for w0, w1 in zip(cols, cols[1:]):
             mid = w0 > -1.5 and w1 < 1.5
-            slab8(O, ax, side, r0 + i * step + 0.07, r0 + (i + 1) * step - 0.07, w0 + 0.07, w1 - 0.07, top, 0.2,
+            slab8(O, ax, side, r0 + i * step + 0.035, r0 + (i + 1) * step - 0.035, w0 + 0.035, w1 - 0.035, top, 0.2,
                   EXIT_MAT[deg] if mid else rng.choice(('plyty', 'plyty_jasne', 'kamien')))
 
 
@@ -691,11 +710,12 @@ def exits():
     flight(-90, 14.0, 0.0, -5.0, R0 - 0.4, R0 + 11.6)
     M = frame(Vector((0, 0, 0)), polar(1, -90), polar(1, 0))
     rng = random.Random(21)
-    block(M, R0 + 11.6, R0 + 16.62, -8.0, -5.16, -7.0, 7.0, 'fuga', back=True, bottom=True)
+    block(M, R0 + 11.6, R0 + 16.4, -8.0, -5.1, -7.0, 7.0, 'fuga', back=True, bottom=True)
+    block(M, R0 + 16.38, R0 + 16.61, -8.0, -5.09, -7.0, 7.0, 'kamien', top=False)  # the riser of the landing edge
     for i in range(3):
         cols = [-7, -4.2, -1.4, 1.4, 4.2, 7] if i % 2 else [-7, -3.4, -1.4, 1.4, 3.4, 7]
         for j, (w0, w1) in enumerate(zip(cols, cols[1:])):
-            block(M, R0 + 11.62 + i * 1.66, R0 + 11.62 + (i + 1) * 1.66 - 0.1, -5.3, -5.0, w0 + 0.05, w1 - 0.05,
+            block(M, R0 + 11.62 + i * 1.66, R0 + 11.62 + (i + 1) * 1.66 - (0.07 if i < 2 else -0.03), -5.3, -5.0, w0 + 0.035, w1 - 0.035,
                   'sciezka_zielona' if j == 2 else ('plyty', 'plyty_jasne', 'kamien')[(i + j) % 3], back=True)
     for s in (-1, 1):
         yy = s * 7.6
@@ -774,7 +794,7 @@ PED_TOP = 7.5
 CLASSES = [  # facing (deg) = its exit, side of the attribute arm (local x), kind
     ('hunter', -90.0, 1),
     ('cleric', 0.0, 1),
-    ('warrior', 90.0, 1),
+    ('warrior', 90.0, -1),
     ('mage', 180.0, 1),
 ]
 
@@ -801,7 +821,7 @@ def statue(kind, face_deg, a):
     def arm(sh, el, ha, r=0.036, mat=ST, sleeve=False):
         ball(sh, r * 1.35, mat, M=W, u=7, v=4)
         limb(sh, el, r * 1.15, r, mat, M=W, seg=7, caps=False)
-        ball(el, r, mat, M=W, u=6, v=3)
+        ball(el, r * 1.12, mat, M=W, u=6, v=3)
         if sleeve:  # wide sleeve hanging from the forearm
             limb(el, Vector(el).lerp(Vector(ha), 0.8) + V(0, 0, -0.02), r * 1.05, 0.066, mat, M=W, seg=10)
         limb(el, ha, r * 0.95, 0.024, ST if sleeve else mat, M=W, seg=7, caps=False)
@@ -843,10 +863,12 @@ def statue(kind, face_deg, a):
             fwd = -0.05 if s == a else 0.03
             hip, knee, ank = V(s * 0.05, 0, 0.5), V(s * 0.072, fwd * 0.7 - 0.012, 0.28), V(s * 0.082, fwd, 0.05)
             limb(hip, knee, 0.06, 0.044, ST, M=W, seg=8, caps=False)
-            leg = BR if kind == 'warrior' else ST
+            leg = BR if kind == 'warrior' else PA  # greaves / knee boots
             limb(knee, ank, 0.045, 0.032, leg, M=W, seg=8, caps=False)
             ball(knee + V(0, -0.012, 0), 0.044, leg, M=W, u=6, v=4)
             ball(ank + V(0, -0.035, -0.022), 0.038, leg, M=W, sc=(0.85, 1.75, 0.75), u=7, v=4)
+            if kind == 'hunter':  # turned-down cuff under the knee
+                limb(knee.lerp(ank, 0.3), knee + V(0, 0, 0.012), 0.05, 0.061, PA, M=W, seg=8, smooth=False)
         # tunic / fauld with pleats
         z = 0.33 if kind == 'hunter' else 0.39
         loft([(0, 0, z, 0.135, 0.11, 0.07), (0, 0, 0.48, 0.108, 0.088, 0.04), (0, 0, 0.585, 0.08, 0.064)], ST, W, n=14,
@@ -871,25 +893,23 @@ def statue(kind, face_deg, a):
             ball(V(s * 0.145, 0, 0.8), 0.068, BR, M=W, sc=(1.1, 1.15, 0.75), u=8, v=4)
         crest = [(-0.05, 0.99), (-0.05, 1.05), (-0.01, 1.095), (0.05, 1.1), (0.11, 1.06), (0.14, 0.98), (0.135, 0.87),
                  (0.1, 0.9), (0.08, 0.97), (0.03, 1.0)]
-        prism(crest, 0.034, PA, F @ R(90, 'Z'))
-        # sword hand held out, the point set slantwise on the pedestal
-        ha, tip = V(a * 0.31, -0.11, 0.565), V(a * 0.1, -0.165, 0.004)
-        arm(sa, V(a * 0.255, 0.0, 0.66), ha)
-        ax = (ha - tip).normalized()
-        yv = V(0, 1, 0)
-        xv = yv.cross(ax).normalized()
+        prism(crest, 0.05, PA, F @ R(90, 'Z'))
+        # broadsword raised slantwise over the crowd; a round knob instead of a guard (never a cross)
+        ha = V(a * 0.27, -0.25, 0.87)
+        ax = V(a * 0.4, -0.3, 0.9).normalized()
+        arm(sa, V(a * 0.27, -0.08, 0.69), ha)
+        xv = V(0, 1, 0).cross(ax).normalized()
         yv = ax.cross(xv)
         Q = Matrix.Identity(4)
         for r in range(3):
             Q[r][0], Q[r][1], Q[r][2], Q[r][3] = xv[r], yv[r], ax[r], ha[r]
-        L = (ha - tip).length
-        K = W @ Q
-        prism([(-0.034, -0.05), (-0.03, -L + 0.07), (0.0, -L), (0.03, -L + 0.07), (0.034, -0.05)], 0.018, BR, K)
-        # short guard swept towards the blade (never a cross)
-        prism([(-0.075, -0.115), (-0.058, -0.058), (0, -0.03), (0.058, -0.058), (0.075, -0.115), (0.034, -0.075),
-               (0, -0.065), (-0.034, -0.075)], 0.036, BR, K)
-        limb((0, 0, -0.04), (0, 0, 0.075), 0.013, 0.012, PA, M=K, seg=6)
-        ball((0, 0, 0.088), 0.022, BR, M=K, u=8, v=5)
+        K = W @ Q @ R(-a * 25.0, 'Z')
+        prism([(-0.03, 0.05), (-0.046, 0.12), (-0.05, 0.36), (0.0, 0.47), (0.05, 0.36), (0.046, 0.12), (0.03, 0.05)],
+              0.02, ST, K)
+        prism([(-0.013, 0.05), (-0.013, 0.36), (0.013, 0.36), (0.013, 0.05)], 0.03, BR, K)  # rib
+        limb((0, 0, -0.075), (0, 0, 0.05), 0.014, 0.014, PA, M=K, seg=6)
+        ball((0, 0, 0.05), 0.036, BR, M=K, sc=(1, 1, 0.6), u=6, v=4)
+        ball((0, 0, -0.085), 0.026, BR, M=K, u=6, v=4)
         # heater shield on the other arm, a ridge down its middle
         hs = V(-a * 0.2, -0.12, 0.6)
         arm(so, V(-a * 0.2, 0.0, 0.65), hs)
@@ -967,20 +987,18 @@ def statue(kind, face_deg, a):
         F = head()
         hood(F, [])
         # censer on three chains from the outstretched hand: an ember band between bowl and pierced lid
-        ha = V(a * 0.31, -0.15, 0.8)
-        arm(sa, V(a * 0.22, -0.05, 0.71), ha, sleeve=True)
-        c = ha + V(0, 0, -0.33)
-        loft([(c.x, c.y, c.z - 0.085, 0.034, 0.034), (c.x, c.y, c.z - 0.07, 0.018, 0.018),
-              (c.x, c.y, c.z - 0.045, 0.055, 0.055), (c.x, c.y, c.z, 0.074, 0.074), (c.x, c.y, c.z + 0.012, 0.074, 0.074)],
-             BR, W, n=10)
-        cyl((c.x, c.y, c.z + 0.01), 0.06, 0.056, 0.04, 'okna', seg=10, M=W)
-        loft([(c.x, c.y, c.z + 0.046, 0.07, 0.07), (c.x, c.y, c.z + 0.075, 0.056, 0.056),
-              (c.x, c.y, c.z + 0.105, 0.026, 0.026), (c.x, c.y, c.z + 0.135, 0.006, 0.006)], BR, W, n=10)
+        ha = V(a * 0.4, -0.21, 0.83)
+        arm(sa, V(a * 0.26, -0.07, 0.7), ha, sleeve=True)
+        c, q = ha + V(0, 0, -0.38), 1.35
+        cup = lambda *g: [(c.x, c.y, c.z + z * q, k * q, k * q) for z, k in g]
+        loft(cup((-0.085, 0.034), (-0.07, 0.018), (-0.045, 0.055), (0, 0.074), (0.012, 0.074)), BR, W, n=10)
+        cyl((c.x, c.y, c.z + 0.01 * q), 0.06 * q, 0.056 * q, 0.04 * q, 'okna', seg=10, M=W)
+        loft(cup((0.046, 0.07), (0.075, 0.056), (0.105, 0.026), (0.135, 0.006)), BR, W, n=10)
         for j in range(3):
             b = math.radians(120 * j + 30)
-            e = c + V(math.cos(b) * 0.074, math.sin(b) * 0.074, 0.0)
-            limb(e, ha, 0.0075, 0.006, BR, M=W, seg=4)
-            limb(e, e + V(0, 0, 0.05), 0.008, 0.008, BR, M=W, seg=4)
+            e = c + V(math.cos(b), math.sin(b), 0) * 0.074 * q
+            limb(e, ha, 0.0095, 0.008, BR, M=W, seg=4)
+            limb(e, e + V(0, 0, 0.05 * q), 0.01, 0.01, BR, M=W, seg=4)
         # a clasped book held against the chest
         hb = V(-a * 0.05, -0.15, 0.665)
         arm(so, V(-a * 0.185, -0.05, 0.63), hb, sleeve=True)
@@ -1079,7 +1097,7 @@ def fountain():
         c = polar(3.5, 45 + 90 * k)
         cyl((c.x, c.y, 7.02), 0.42, 0.5, 0.3, 'kamien_ciemny', seg=6)
         cyl((c.x, c.y, 7.3), 0.3, 0.26, 0.42, 'okna', seg=6)
-    LIGHTS.append((Vector((0, 0, 10.5)), 2000, 'nad woda fontanny'))
+    LIGHTS.append((Vector((0, 0, 17.0)), 1200, 'nad woda fontanny'))
     # path discs with gold emblems at the foot of the basin, in front of each statue
     for kind, face, _ in CLASSES:
         p = polar(13.8, face, 0.0)
@@ -1212,7 +1230,7 @@ def main():
     for p, e, lab in LIGHTS:
         print('LIGHT', lab, tuple(round(c, 2) for c in p))
     print('LIGHTS', len(LIGHTS))
-    glb = os.path.join(HERE, VER + '.glb')
+    glb = os.path.join(OUT, VER + '.glb')
     bpy.ops.object.select_all(action='DESELECT')
     for ob in objs:
         ob.select_set(True)
@@ -1465,13 +1483,15 @@ def render(sc):
     shots = {
         1: ((-3.0, -44.0, 1.2), (0.0, 0.0, 10.5), 24),  # on the landing of the Great Stairs, player's eyes
         2: ((40.0, -62.0, 44.0), (0.5, -8.0, 3.0), 29),  # game camera, ~35 deg down, from above the stairs
-        3: ((-15.0, -26.5, 6.0), (-0.5, 0.0, 13.0), 27),  # mage and huntress from the paving
-        4: ((0.5, -62.0, -4.0), (0.0, -20.0, 0.0), 24),  # checks: foot of the Great Stairs
+        16: ((-15.0, -26.5, 6.0), (-0.5, 0.0, 13.0), 27),  # mage and huntress from the paving
+        15: ((0.5, -62.0, -4.0), (0.0, -20.0, 0.0), 24),  # checks: foot of the Great Stairs
         5: ((58.0, -26.0, 14.0), (32.0, 0.0, -1.0), 28),  # east exit
         6: ((15.0, 26.5, 6.0), (0.5, 0.0, 13.0), 27),  # knight and priestess
         10: ((47.0, 0.5, 6.0), (0.0, 0.0, 14.0), 45),  # the four fronts from about 47 studs
         11: ((0.5, 47.0, 11.0), (0.0, 0.0, 14.0), 45),
         12: ((-47.0, -0.5, 6.0), (0.0, 0.0, 14.0), 45),
+        13: ((2.0, 60.0, gout(2.0, 60.0) + 5.5), (0.0, 0.0, 13.0), 42),  # knight from the north approach, 60 studs
+        14: ((60.0, -2.0, gout(60.0, -2.0) + 5.5), (0.0, 0.0, 13.0), 42),  # priestess from the east approach
         7: ((0.0, 0.0, 95.0), (0.0, 0.1, 0.0), 32),  # plan
         8: ((-22.0, -58.0, 6.0), (-6.0, -42.0, -5.0), 26),  # cheek walls from the slope
         9: ((-9.0, 14.0, 13.0), (0.0, 33.0, 2.0), 24),  # north exit
@@ -1482,7 +1502,7 @@ def render(sc):
         cam_d.lens = lens
         cam_d.clip_end = 4000
         look_at(cam, tgt)
-        sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, k))
+        sc.render.filepath = os.path.join(OUT, '%s_%d.png' % (VER, SHOT_NO.get(k, k)))
         t = time.time()
         bpy.ops.render.render(write_still=True)
         print('RENDER', k, round(time.time() - t, 1), 's')
