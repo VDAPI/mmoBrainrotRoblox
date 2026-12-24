@@ -1,24 +1,20 @@
-"""Obóz Bandytów v02 (swiat.oboz-bandytow): bandit camp in a ravine by the Kupiecki Trakt, Szepczące Łąki (lvl 14-20).
+"""Obóz Bandytów v03 (swiat.oboz-bandytow): the bandits' camp by the Kupiecki Trakt, Szepczące Łąki (lvl 14-20).
 
-A ramshackle camp right off the trade road. On the road shoulder lies a looted merchant wagon on its side, its cargo
-spilled onto the cobbles (crates, barrels, bolts of cloth unrolling, apples), with a log cheval-de-frise dragged half
-across the road. Behind it a palisade of sharpened stakes with a crude open gate (striped rag banner, lantern,
-torches). Inside: patched ridge tents sewn from stolen striped market awnings, the chief's big striped pavilion with a
-hanging lantern and a wanted-poster board (invented faces), a campfire with a roasting spit and log benches, a loot
-pile (chests, sacks, gold candlesticks, rolled rug, coins), a stolen market stall used as a lean-to, a weapon rack,
-and a wooden cage with a worried (unhurt) merchant. A dead tree outside the corner carries the lookout platform.
+v03 (critics, 2026-12-24: 72; the game stands the model at scale 1.55, so v02's props were giants): every prop is sized for
+a player of 5 studs = 3.23 units here (P = 0.66: a barrel 3 studs, a crate 2.4, a tent's door 5.5-7, the cage 7.3 high with
+a merchant of 5). The palisade, the gate, the breach, the lookout tree and the origin are v02's.
+  * the open middle (19, 4) r 16: only the band's great cloth lies there, flat; round it the sorters' tables under a market
+    awning, the hoard, a wagon being taken apart, the fire, kegs, a dice barrel, a grindstone, straw butts, the cage;
+  * the strippers' yard (-36, -36) r 13, the Elite's place: the palisade carried on round it, a mouth to the road's side,
+    a sally gap into the camp; the captain's seat of a wagon's wheel, loot under a long canvas, the robbers' map;
+  * the chief's pavilion is open: rug, bed, coffer, a lamp; the small tents have a bedroll inside;
+  * the band's mark: a pale face behind a black mask. No crossed bars, no hanging arms, no red scraps.
 
-v02 (owner: "super ale troche powieksz"): ~2x footprint (about 115 x 92 studs incl. the road). Wider palisade with a
-breach on the east side, the chief's pavilion bigger at the back with banner poles, 6 ridge tents in two clusters
-(second small campfire on the west), a second looted wagon on the road (propped on a crate, horses gone) with a felled
-tree across the road beyond it, a corral with a lean-to stable made from a stolen stall awning holding two stolen
-horses and a pack mule, and a wide open middle for monsters to roam.
+Units: 1 Blender unit = 1 stud of the art (1.55 in the game). Origin = the middle of the camp's floor, the front faces -Y.
+In the game the road runs at y about -72 (render-only context). One object per element (oboz_<element>), its origin at its
+bottom's centre. (v02's script: this file before 2026-12-24.)
 
-Units: 1 Blender unit = 1 stud. Origin = centre of the camp floor (campfire at 0, 4). Road along X at y = -36
-(render-only context; the wagon and spilled cargo sit on its north shoulder). Front of the camp faces -Y.
-Separate objects, one per element (oboz_<element>), each with its own material slots; object origin = bottom centre.
-
-    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 123]
+    /tmp/bpyenv/bin/python build.py [--no-render] [--samples 24] [--shots 1234] [--res 100]
 """
 import math
 import os
@@ -71,7 +67,7 @@ METAL = {'metal': 0.6, 'stal': 0.8, 'zloto': 0.85, 'zloto_c': 0.8}
 CTX = {'c_grass': '#557A45', 'c_grass2': '#4A6E3D', 'c_hill': '#4E7040', 'c_ground': '#6A5A45', 'c_dirt': '#7A6850',
        'c_cobble': '#8A867E', 'c_cobble2': '#77736C', 'c_rock': '#6E6A63', 'c_rock2': '#605D58', 'c_pine': '#24442F',
        'c_pine2': '#2B4C35', 'c_trunk': '#3A2D22', 'c_snow': '#DCE5F0', 'c_far': '#3A4660', 'c_far2': '#465373',
-       'c_man': '#3C4560', 'c_flower': '#C9B860'}
+       'c_man': '#C8281E', 'c_arm': '#8E1C16', 'c_flower': '#C9B860'}
 ALLPAL = dict(PAL, **CTX)
 
 R = random.Random(20261217)
@@ -1057,7 +1053,7 @@ WALLS = [
     [(56.5, 9.8), (56.5, 12.0), (55.5, 26.0), (54.0, 40.0)],
 ]
 YARD = [(-51.8, -14.6), (-54.0, -22.0), (-54.2, -33.0), (-53.6, -42.0), (-50.0, -48.4), (-44.0, -52.2), (-29.0, -52.8),
-        (-22.4, -50.0), (-18.9, -45.0), (-18.0, -38.4)]
+        (-22.4, -50.0), (-18.9, -46.0), (-18.0, -39.6)]
 
 
 def wall(seg, rr, height, step=1.2, tall_ends=0.0):
@@ -1128,11 +1124,11 @@ def yard_wall():
     G = 'palisada_dziedzinca'
     wall(YARD, random.Random(12), lambda p, rr: rr.uniform(4.4, 5.7))
     # the gap's posts and the yard's mouth
-    for x, y, h in ((-33.2, -18.5, 7.4), (-22.4, -18.3, 7.4), (-18.0, -37.6, 7.4), (-18.1, -28.0, 7.4)):
+    for x, y, h in ((-33.2, -18.5, 7.4), (-22.4, -18.3, 7.4), (-18.0, -38.8, 7.4), (-18.3, -27.2, 7.4)):
         limb('kora', (x, y, -0.6), (x, y, h), 0.62, 0.55, 6)
         limb('sloj', (x, y, h), (x, y, h + 1.2), 0.55, 0.0, 6)
         cyl('lina', (x, y, h - 1.4), 0.66, 0.4, 6)
-    for x, y, dx, dy in ((-33.2, -18.5, 0.0, -0.85), (-22.4, -18.3, 0.0, -0.85), (-18.0, -37.6, 0.0, 0.85), (-18.1, -28.0, 0.0, -0.85)):
+    for x, y, dx, dy in ((-33.2, -18.5, 0.0, -0.85), (-22.4, -18.3, 0.0, -0.85), (-18.0, -38.8, 0.0, 0.85), (-18.3, -27.2, 0.0, -0.85)):
         lantern((x + dx, y + dy, 4.2), 0.66, True)      # strapped to the post, not hanging
         box('drewno', (x + dx * 0.85, y + dy * 0.85, 3.72), (0.5, 0.5, 0.12), (0, 0, math.atan2(dy, dx)))
 
@@ -1180,7 +1176,7 @@ def abatis(x, y, rz, n=6):
         limb('kora', (-n * 0.85, 0, 0.75), (n * 0.85, 0, 0.75), 0.6, 0.55, 6)
         for k in range(n):
             u = -n * 0.85 + 0.9 + k * 1.55
-            stake('belki' if k % 2 else 'kora', (u - 0.5 * (-1) ** k, 2.0, -0.2), (u + (0.9, -1.1, 0.5, -0.4, 1.2, -0.8)[k], -1.9 + 0.5 * (k % 3), 2.9 + 0.5 * (k % 3)), 0.33, 1.0)
+            stake('belki' if k % 2 else 'kora', (u, 2.0, -0.2), (u + (k - 2.5) * 0.42, -1.9 + 0.5 * (k % 3), 2.9 + 0.5 * (k % 3)), 0.33, 1.0)
         for u in (-2.6, 2.2):
             cyl('lina', (u, 0, 0.75), 0.68, 0.4, 6, None, (0, math.pi / 2, 0))
 
@@ -1570,8 +1566,8 @@ def yard():
         lantern((1.7, 0.1, 1.98), 0.6, True)
         cyl('kora', (-1.6, -1.35, 0), 0.42, 0.95, 6)
     flag(-32.6, -20.6, 7.8, -1, 0.0)
-    flag(-19.6, -39.4, 8.4, -1, 0.5)
-    bunting((-18.0, -37.6, 7.0), (-18.1, -28.0, 7.0), 8, 0.8)
+    flag(-19.6, -40.6, 8.4, -1, 0.5)
+    bunting((-18.0, -38.8, 7.0), (-18.3, -27.2, 7.0), 8, 0.8)
     for x, y in ((-51.4, -37.0), (-41.6, -50.2), (-27.6, -50.6), (-22.0, -21.0)):
         torch((x, y, 0), 3.4)
     planks((-27.8, -19.5), (-29.6, -26.5), 7, 2.6, 3)
@@ -1704,21 +1700,23 @@ def context_scene():
     G = 'ctx'
     rr = random.Random(7)
     boxr('c_grass', -2000, 2000, -2000, 2000, -1.0, -0.06)
-    # camp floor of trampled dirt (two overlapping blobs) + the track from the gate to the road
-    hull('c_dirt', [(57 * math.cos(a) * (1 + 0.05 * math.sin(3 * a)), 11 + 30 * math.sin(a) * (1 + 0.08 * math.cos(5 * a)), z)
+    # trampled dirt: the camp's floor, the yard, the way from the gate to the road
+    hull('c_dirt', [(58 * math.cos(a) * (1 + 0.05 * math.sin(3 * a)), 10 + 33 * math.sin(a) * (1 + 0.06 * math.cos(5 * a)), z)
                     for a in [i * 2 * math.pi / 20 for i in range(20)] for z in (-0.3, -0.02)])
-    hull('c_dirt', [(x, y, z) for x in (2.0, 12.0) for y in (-30.0, -16.0) for z in (-0.3, -0.03)])
-    # the trade road along X: dirt shoulder + cobbles
-    boxr('c_ground', -400, 400, -50, -22, -0.6, 0.0)
-    for k in range(260):
-        x = -300 + k * 2.3
-        for j in range(9):
-            y = -44 + j * 2.0 + (k % 2) * 1.0 + rr.uniform(-0.3, 0.3)
-            if -44.5 < y < -27.5:
-                box('c_cobble' if (j + k) % 3 else 'c_cobble2', (x, y, 0.05), (2.15, 1.88, 0.18), (0, 0, rr.uniform(-0.04, 0.04)))
+    hull('c_dirt', [(-35 + 21 * math.cos(a), -35 + 19 * math.sin(a), z) for a in [i * 2 * math.pi / 14 for i in range(14)]
+                    for z in (-0.3, -0.025)])
+    hull('c_dirt', [(x, y, z) for x, y in ((-24, -26), (40, -30), (30, -44), (16, -66), (0, -66), (-20, -44), (14, -16), (0, -16))
+                    for z in (-0.3, -0.03)])
+    # the trade road along X, where the game has it: dirt shoulder + cobbles
+    boxr('c_ground', -400, 400, -84, -60, -0.6, 0.0)
+    for k in range(150):
+        x = -170 + k * 2.3
+        for j in range(8):
+            y = -80 + j * 2.0 + (k % 2) * 1.0 + rr.uniform(-0.3, 0.3)
+            box('c_cobble' if (j + k) % 3 else 'c_cobble2', (x, y, 0.05), (2.15, 1.88, 0.18), (0, 0, rr.uniform(-0.04, 0.04)))
 
     def outside(x, y, r):
-        return abs(x) - 58 > r * 0.55 or y - 42 > r * 0.55 or (y < -52 - r * 0.5)
+        return abs(x) - 60 > r * 0.8 or y - 44 > r * 0.8
 
     # the ravine: grassy banks rising behind and to the sides, rock outcrops, pines on the rims
     k = 0
@@ -1747,7 +1745,7 @@ def context_scene():
     for side in (-1, 1):  # low banks along the road
         for k in range(6):
             x = side * rr.uniform(60, 150)
-            rock('c_hill', (x, rr.uniform(-95, -68), -4), (rr.uniform(20, 30), rr.uniform(14, 20), rr.uniform(6, 12)), 700 + k + side * 9, 11, flat=0.3)
+            rock('c_hill', (x, rr.uniform(-130, -108), -4), (rr.uniform(20, 30), rr.uniform(14, 20), rr.uniform(6, 12)), 700 + k + side * 9, 11, flat=0.3)
     k = 0
     while k < 110:
         a = rr.uniform(0.0, math.pi)
@@ -1764,8 +1762,8 @@ def context_scene():
         k += 1
     for k in range(22):  # pines along the far side of the road
         x = rr.uniform(-170, 170)
-        y = rr.uniform(-95, -60)
-        if -60 < x < 60 and y > -75:
+        y = rr.uniform(-135, -108)
+        if -70 < x < 75:
             continue
         sc_ = rr.uniform(1.0, 1.5)
         cyl('c_trunk', (x, y, -1), 0.5 * sc_, 2.5 * sc_, 5)
@@ -1778,18 +1776,18 @@ def context_scene():
         r = rr.uniform(90, 130)
         cyl('c_far' if k % 2 else 'c_far2', (x, y, -5), r, h, 5, 0.0, (0, 0, rr.uniform(0, 3)))
         cyl('c_snow', (x, y, -5 + h * 0.7 - 0.5), r * 0.3 * 1.02, h * 0.3 + 0.6, 5, 0.0)
-    # 5-stud figure (player) by the cage
+    # the player: 5 studs in the game = 3.23 here
     for (fx, fy, frz) in FIGS:
-        with place((fx, fy, 0), rz=frz):
-            boxr('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
-            boxr('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
-            boxr('c_man', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
-            boxr('c_man', -1.0, -0.68, -0.3, 0.3, 2.0, 3.9)
-            boxr('c_man', 0.68, 1.0, -0.3, 0.3, 2.0, 3.9)
-            box('c_man', (0, 0, 4.5), (0.8, 0.8, 1.0))
+        with at(fx, fy, 1 / 1.55, 0, 0, frz):
+            for x in (-0.5, 0.5):
+                boxr('c_man', x - 0.48, x + 0.48, -0.5, 0.5, 0, 2.0)
+                boxr('c_arm', x * 2.75 - 0.32, x * 2.75 + 0.32, -0.4, 0.4, 1.7, 3.8)
+            boxr('c_man', -1.0, 1.0, -0.5, 0.5, 2.0, 4.0)
+            boxr('c_man', -0.6, 0.6, -0.6, 0.6, 4.05, 5.0)
+            boxr('c_trunk', -0.45, 0.45, -0.64, -0.6, 4.45, 4.65)
 
 
-FIGS = [(-29.8, 25.0, 1.3), (-12.0, -11.5, 0.3)]
+FIGS = [(9.0, -47.0, 0.2), (15.0, 14.5, 0.6), (-11.0, -9.4, 0.9), (-35.0, -33.0, 2.6)]
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -1889,9 +1887,10 @@ def render_all():
     sc.render.threads_mode = 'FIXED'
     sc.render.threads = 1
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.render.resolution_percentage = int(arg('--res', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = float(arg('--exposure', '0.35'))
+    sc.view_settings.exposure = float(arg('--exposure', '0.75'))
     setup_world()
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
     sun.data.energy = 2.4
@@ -1916,11 +1915,12 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((56.0, -73.0, 21.0), (-6.0, -2.0, 4.0), 23),      # (1) from the road
-        ((-62.0, -84.0, 62.0), (2.0, 6.0, 0.0), 26),       # (2) 3/4 overview
-        ((-23.0, 12.5, 5.4), (-42.0, 26.5, 3.0), 20),       # (3) player height at the corral gate
+        ((27.0, -69.0, 10.5), (-5.0, -10.0, 4.2), 21),        # (1) from the road
+        ((33.5, -9.0, 8.2), (8.5, 10.7, 2.0), 17.5),            # (2) inside: the middle, the tables, the chief
+        ((-23.0, -23.2, 8.2), (-41.0, -43.5, 1.6), 19),       # (3) the Elite's yard
+        ((-18.0, -92.0, 82.0), (0.5, -9.0, 0.0), 30),        # (4) from above
     ]
-    only = [int(c) for c in arg('--shots', '123')]
+    only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens) in enumerate(shots, 1):
         if i not in only:
             continue
@@ -1980,7 +1980,15 @@ def main():
     print('TRIS', n, 'OBJECTS', len(objs), 'BBOX', [round(min(v[i] for v in vs), 1) for i in range(3)],
           [round(max(v[i] for v in vs), 1) for i in range(3)])
     print('LIGHTS', [tuple(round(c, 1) for c in p) for p, _, _ in LIGHTS])
-    for o in objs:
+    me = bpy.data.meshes.new('world_bandit_camp_01__ref')       # the 1-stud marker of the import
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(material('metal'))
+    ref = bpy.data.objects.new('world_bandit_camp_01__ref', me)
+    model.objects.link(ref)
+    for o in objs + [ref]:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     glb = os.path.join(HERE, VER + '.glb')
@@ -1988,6 +1996,7 @@ def main():
                               export_format='GLB', export_materials='EXPORT')
     print('GLB', glb, os.path.getsize(glb))
     if RENDER:
+        bpy.data.objects.remove(ref)
         context_scene()
         ctxc = bpy.data.collections.new('scena')
         sc.collection.children.link(ctxc)
