@@ -6,19 +6,19 @@
 --     their (i) with how the class plays, its three bars and the description; "Strój gry | Mój awatar" (owner
 --     2026-12-11's switch, the account's setting robloxAvatar); the hero with the class's starting weapon
 --     (Components/LookPreview) with "Losuj", "Cofnij", the attack and the half turn over it;
---   * the right board: the face, the hair, the beard, the extras and the body (Components/LookPicker);
+--   * the right board: five ready-made heroes of the class (owner 2026-12-24, Data/HeroLooks), the face, the hair, the
+--     beard, the extras and the body (Components/LookPicker);
 --   * the wood under them: the name with its status inside the field (checking, free, the error), the dice (a free
 --     name rolled by the server, CharacterService "SuggestName") and "Utwórz i graj" (the new character enters the
 --     world at once: props.OnCreated). "‹ Wróć" stands in the title band.
--- Each class starts in its own look (Data/ClassIntro.look; a look the player has not touched follows the class
--- picked). A paid look choice at "Utwórz i graj" asks "Remove the paid options and create?" [Yes] [Buy] (Buy shows
--- the choice's tab, where its price stands).
+-- Each class starts as the first of its heroes; a hero the player has not changed follows the class picked. A paid look
+-- choice at "Utwórz i graj" asks "Remove the paid options and create?" [Yes] [Buy] (Buy shows the choice's tab, where
+-- its price stands).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
-local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local ClassIntro = require(ReplicatedStorage.Shared.Data.ClassIntro)
@@ -26,6 +26,7 @@ local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HeroLooks = require(ReplicatedStorage.Shared.Data.HeroLooks)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
 local LookPicker = require(script.Parent.Parent.Parent.Components.LookPicker)
@@ -69,29 +70,9 @@ local SWITCH, SWITCH_ON = 36, 30 -- the drawn switch and its lit half; the targe
 -- Name error messages carry the configured limits.
 local NAME_ARGS = { min = Config.CharacterName.MinLength, max = Config.CharacterName.MaxLength }
 
--- P9: the class's starting look (Data/ClassIntro over ClassLooks.DEFAULT_LOOK); a hairstyle the place cannot show
--- falls back to the default one.
+-- P9: the class's starting look, the first of its ready-made heroes.
 local function classLook(classId: string): any
-	local intro = ClassIntro.get(classId)
-	local merged = table.clone(ClassLooks.DEFAULT_LOOK) :: any
-	if intro then
-		for field, id in intro.look do
-			merged[field] = id
-		end
-	end
-	if not AvatarBuild.hairAvailable(merged.hair) then
-		merged.hair = (ClassLooks.DEFAULT_LOOK :: any).hair
-	end
-	return CharacterLook.normalize(merged)
-end
-
-local function sameLook(a: any, b: any): boolean
-	for _, field in CharacterLook.FIELDS do
-		if a[field.key] ~= b[field.key] then
-			return false
-		end
-	end
-	return true
+	return LookPicker.heroLook(HeroLooks.of(classId)[1])
 end
 
 -- "■■■□□"
@@ -318,20 +299,19 @@ local function Creator(scope: Scope, props: Props): Instance
 	local busy = scope:Value(false)
 	local rolling = scope:Value(false)
 	local checkToken = 0
-	-- P9: the class's own starting look; it follows the class picked until the player changes it
+	-- P9: the class's own starting look; a hero nobody changed yet follows the class picked
 	local defaultLook = scope:Computed(function(use): any
 		return classLook(use(selected))
 	end)
 	local look = scope:Value(Fusion.peek(defaultLook))
-	local shownDefault = Fusion.peek(defaultLook)
-	scope:Observer(defaultLook):onChange(function()
-		local now = Fusion.peek(defaultLook)
-		if sameLook(Fusion.peek(look), shownDefault) then
-			look:set(now)
+	local shownClass = Fusion.peek(selected)
+	scope:Observer(selected):onChange(function()
+		if LookPicker.heroOf(shownClass, Fusion.peek(look)) then
+			look:set(Fusion.peek(defaultLook))
 		end
-		shownDefault = now
+		shownClass = Fusion.peek(selected)
 	end)
-	local tab = scope:Value("face")
+	local tab = scope:Value("hero")
 
 	-- P6 (owner 2026-12-11): the account's switch "my Roblox avatar / the game's outfit", shown at once (the server
 	-- confirms through the replicated setting)
@@ -581,6 +561,7 @@ local function Creator(scope: Scope, props: Props): Instance
 	local model = LookPicker.model(scope, {
 		Look = look,
 		Tab = tab,
+		ClassId = selected,
 		-- owner 2026-12-11: the body's choices are off while the account shows its Roblox avatar
 		BodyLocked = avatarOn,
 	})
