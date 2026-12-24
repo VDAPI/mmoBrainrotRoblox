@@ -8744,7 +8744,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Na każdym expowisku jest jedno skupisko (do 5 grup w kole o promieniu 58), przeważnie przy siedzibie, co 4–7 minut w nowym miejscu.
 - Więcej grup (`AreaSpawns.EXTRA_GROUPS` 1, Łąki +3, Pustkowia +3, dwa stada na expowiskach wybrzeża). `tools/spawn_sim.luau`: solo tempo
   bez zmian, 3 graczy ok. −4 %, 6 graczy ok. −25 % względem starych czasów przy tej samej liczbie grup.
-- Tabela 1–20: zmienia się tylko expowisko „lepszy drop” (do ok. +4 % złota i przedmiotów na godzinę), bo wszystkie profile mają ten sam respawn.
+- Tabela 1–20: tempo expowisk z profilem zmienia się o kilka procent („lepszy drop” w górę, „szybki exp” w dół), bo wszystkie profile mają ten sam respawn.
 ## 2026-12-23 kreator: kolor skóry na twarzy
 - Tekstura w `MeshPart.TextureID` zasłania kolor części. `sort_imports.luau` przenosi ją do SurfaceAppearance (Overlay; `beard_stubble`
   Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.
