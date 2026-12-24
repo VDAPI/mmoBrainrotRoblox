@@ -62,7 +62,7 @@ def main():
             pick = uploads[name]
         else:
             pick = src
-        if old.get(name, {}).get('file') == pick and os.path.exists(target):
+        if old.get(name, {}).get('file') == pick and os.path.exists(target) and not os.path.exists(os.path.join(ROOT, pick)):
             out[name] = old[name]
             continue
         if pick.startswith('/'):
