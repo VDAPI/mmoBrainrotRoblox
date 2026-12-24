@@ -13,6 +13,10 @@ For each model this script
     split in two: the faces outside the hall go to `kuznia_dach_<part>__<Material>`, which the client hides while
     the player is inside the hall (TownInteriorController), so the top-down camera sees into it.
 
+2026-12-24 (critic's review, rework R25): `city_monument_01=art/zespol/miasto/pomnik` (v6.glb),
+`city_pathsquare_01=art/zespol/miasto/plac-sciezek` (v04.glb), `city_archery_01=art/zespol/miasto/strzelnica` (v06.glb),
+`--barracks art/zespol/miasto/koszary` (v06.glb); out dir art/zespol/miasto/do_importu.
+
 Coordinates in the data are Blender's (x right, y back, z up; the front of both buildings faces -Y). The game turns
 them into the map with the placement in Data/Town/models.luau (Logic/ModelFrame).
 
@@ -179,7 +183,8 @@ MARKER = {'city_fencepost_04': (0.4, 0.5), 'city_lilies_01': (0.3, 0.2), 'city_f
 
 
 # 2026-12-24 (tools/cityview): models whose paving is lone sheets turned face down (Roblox draws one side only)
-FLIP_TILES = {'city_pathsquare_01', 'city_barracks_01'}
+# (none today: the reworked Square v4 and barracks v6 face up in the art itself)
+FLIP_TILES = set()
 
 
 def export(objs, name, path):
@@ -506,7 +511,7 @@ def barracks():
             return ZS + (y - yb2) / (LY0 - yb2) * (ZL - ZS) - 0.5
         return gfun(x, y)
 
-    objs = import_glb(os.path.join(BARRACKS, 'v04.glb'))
+    objs = import_glb(os.path.join(BARRACKS, 'v06.glb'))
     lo, hi = bounds(objs)
     colors = {base_name(o.name): colour_of(o) for o in objs}
     if GLB:
@@ -547,19 +552,25 @@ def barracks():
     col.append(box((g1, 30), (17, 25), (0, 16)))
     col.append(box((g0, g1), (17, 25), (8.2, 16)))
     col.append(ramp((g0, g1), (19.6, 25), (0, ZP), -1))
-    col.append(box((-9, 9), (17, 27), (0, 25)))
+    # the keep (v6: 56 high): trunk, the fighting gallery, the set-back top floor
+    col.append(box((-9, 9), (17, 27), (0, 36)))
+    col.append(box((-10.8, 10.8), (15.2, 28.8), (36, 38.4)))
+    col.append(box((-5.6, 5.6), (18.4, 25.6), (38.4, 48)))
     col.append(box((-9, 9), (-4, 16.6), (0, 3)))
-    col.append(box((-3.5, 3.5), (3, 10.5), (3, 18)))
+    # the kneeling knight (v6), the left fire basket's post
+    col.append(box((-5, 7), (-1, 10), (3, 23)))
+    col.append(box((-9.2, -5), (4, 10), (3, 6.2)))
+    col.append(box((-12.4, -10), (-26, -24.4), (0, 1.5)))
     col.append(box((18.2, 19.8), (-11.5, -2.5), (0, 3.7)))  # the vendor's counter
 
     orange, warm = '#FF9E52', '#FFBA6E'
     lights = [{'kind': 'point', 'p': p, 'range': r, 'brightness': b, 'color': c} for p, r, b, c in (
         ((-11.8, -0.5, 5.6), 18, 1.5, orange), ((11.8, -0.5, 5.6), 18, 1.5, orange),
-        ((-8.2, -26.3, 6.1), 18, 1.5, orange), ((8.2, -26.3, 6.1), 18, 1.5, orange),
+        ((-11.2, -25.45, 6.1), 18, 1.5, orange), ((8.2, -26.3, 6.1), 18, 1.5, orange),
         ((18, -7, 6.5), 14, 1.2, orange), ((2, -6, 9), 18, 1.5, warm),
         ((-4.2, 58, 8.6), 18, 1.5, orange), ((-22, 26.4, 6.6), 16, 1.5, warm))]
     info = {
-        'art': 'miasto.koszary v4',
+        'art': 'miasto.koszary v6',
         'box': (lo, hi),
         'hide': ['mech', 'ziemia'],
         'interior': None,
@@ -1138,7 +1149,7 @@ SPECS = {
         'sign': (8.0, -34.5, 0), 'arrive': (0, -36.0, 0),
     },
     'city_archery_01': {
-        'label': 'miasto.strzelnica v4', 'glb': 'v04.glb',
+        'label': 'miasto.strzelnica v6', 'glb': 'v06.glb',
         # 2026-12-17 (owner: the tree stands in the air): the terrace's top stays a mesh; as terrain it sank into a
         # pit between the terrace walls (the city terrain cannot hold a 15-stud step), the roots and stairs over it
         'hide': ['strzelnica_teren_grass', 'strzelnica_teren_earth'],
@@ -1202,12 +1213,12 @@ SPECS = {
     # in the GLB, so the ground there is the art's own `gout` fitted to the site (plac_ground below); the slabs past
     # the east and north exit stairs are cut (east: the upper town's edge; north: the hill would grow too wide).
     'city_pathsquare_01': {
-        'label': 'miasto.plac-sciezek v2', 'glb': 'v02.glb', 'hide': ['skala'], 'cap': 14,
+        'label': 'miasto.plac-sciezek v4', 'glb': 'v04.glb', 'hide': ['skala'], 'cap': 14,
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
         'ground': (-54, -68, 38, 54),
         'groundfn': lambda x, y: plac_ground(x, y),
         'transparent': {'woda': 0.3, 'woda_spad': 0.6},
-        'lights': [point((0, 0, 10.5), 24, 2), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
+        'lights': [point((0, 0, 17.0), 24, 1.2), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
                    point((28.6, 7.0, 2.61), 16, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
                    point((-5.47, 28.2, 6.94), 20, 2.2)],
         # the footprint is the fountain and the Great Stairs only: the paving round the fountain is a square to walk
@@ -1384,14 +1395,16 @@ SPECS = {
     # diagonals, two fire baskets on the rim by the main stairs (front, -Y). No collision for the water, the moss,
     # the soot streaks, the flames and the lights (WPISY: the water CanCollide false, transparency 0.35). No NPC.
     'city_monument_01': {
-        'label': 'miasto.pomnik vA2', 'glb': 'vA2.glb', 'hide': [], 'cap': 14,
+        'label': 'miasto.pomnik v6', 'glb': 'v6.glb', 'hide': [], 'cap': 14,
         'groundfn': lambda x, y: 0.0, 'under': 0.3,
         'nocollide': ('woda', 'sadza', 'ogien', 'swiatlo', 'plyty'),
         'transparent': {'woda_niecka': 0.35, 'woda_strugi': 0.35, 'woda_piana': 0.35},
         # WPISY A2: the lanterns light_1..4 behind the benches, the fire baskets light_5..6 by the main stairs
         'lights': [point((13.08, 13.08, 8.45), 18, 2), point((-13.08, 13.08, 8.45), 18, 2),
                    point((-13.08, -13.08, 8.45), 18, 2), point((13.08, -13.08, 8.45), 18, 2),
-                   point((-4.6, -12.45, 4.2), 14, 1.6, FIRE), point((4.6, -12.45, 4.2), 14, 1.6, FIRE)],
+                   point((-4.6, -12.45, 4.2), 14, 1.6, FIRE), point((4.6, -12.45, 4.2), 14, 1.6, FIRE)]
+        # v6: the four great fire bowls on the lower plinth's corners
+        + [point((x, y, 17.35), 24, 2.2, FIRE) for x in (-3.11, 3.11) for y in (-3.11, 3.11)],
         # the footprint is the basin with its rim only (like the Square of the Four Paths' fountain): the stairs, the
         # walk round the rim and the benches stay part of the square
         'core': [(-13.5, -13.5, 13.5, 13.5)],

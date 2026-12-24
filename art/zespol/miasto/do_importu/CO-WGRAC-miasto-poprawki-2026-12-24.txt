@@ -1,5 +1,8 @@
-MIASTO, poprawki 2026-12-24 (2 pliki, zastępują modele o tych samych nazwach w Assets.Kit.city)
+MIASTO, przeróbki 2026-12-24 (4 pliki, zastępują modele o tych samych nazwach w Assets.Kit.city)
 Import 3D jak zwykle, potem sort_imports.luau (sam podmienia stary model).
+Jeśli w do_wgrania leżą starsze city_pathsquare_01.glb i city_barracks_01.glb, zastąp je tymi.
 
-city_pathsquare_01.glb  Plac Czterech Ścieżek: widać cały bruk (wcześniej w grze brakowało ok. 2/3 płyt)
-city_barracks_01.glb    Koszary: widać całą ziemię dziedzińca
+city_monument_01.glb    Pomnik Założyciela na Rynku: 44 studów zamiast 26, cztery misy ognia
+city_pathsquare_01.glb  Plac Czterech Ścieżek: pełny bruk, wyższe figury klas, ramiona w kolorach klas
+city_barracks_01.glb    Koszary: donżon 56 studów, jasny klęczący rycerz, pełna posadzka
+city_archery_01.glb     Loża Łowców: orzeł patrzy na bramę, osadzony na drzewie

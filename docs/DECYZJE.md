@@ -8844,3 +8844,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   szkłem, w nocy świecą (`TownFxController`).
 - 2026-12-24 (miasto, układ): zamiast wapienia bruk; `APPROACHES` w `plan.py` prowadzi bruk do 5 bram i wejść budynków, `INFILL` stawia 13
   kamienic, które zamykają Rynek i ulicę Kupiecką (zniknęły chaty h001, h002, h028, h032).
+- 2026-12-24 (miasto, przeróbki po krytyku): Pomnik Założyciela 44 studów z czterema misami ognia, Plac Czterech Ścieżek v4 (pełna tarcza fugi,
+  figury 14), Koszary v6 (donżon 56, klęczący rycerz bez jelca, żeby nie było krzyża), Loża v6 (orzeł patrzy na bramę). Nazwy modeli bez zmian.
