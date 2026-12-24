@@ -1615,7 +1615,7 @@ def sea_rocks2():
     turf((-45.4, 31.0), 1.8, 9.0, 35, 7, rise=0.5, hang=1.2)
     stack2((-55.0, 44.0), 15.0, 4.0, 32, (-0.04, 0.03))
     stack2((20.0, 43.0), 9.5, 3.0, 33, (0.05, 0.0), 8)
-    for (x, y, z, m) in ((-36.0, 31.0, 0.1, 'anemon'), (-37.0, 36.0, 0.0, 'anemon2'), (-50.6, 42.0, 0.1, 'anemon'), (42.4, 37.0, 0.1, 'anemon2'),
+    for (x, y, z, m) in ((-36.0, 31.0, 0.1, 'anemon'), (-37.0, 36.0, 0.0, 'anemon2'), (-50.6, 42.0, 0.1, 'anemon'), (40.2, 37.8, 0.1, 'anemon2'),
                          (41.2, 42.4, 0.2, 'anemon'), (50.4, 22.4, 1.6, 'anemon'), (16.9, 41.5, 0.1, 'anemon2')):
         anemone((x, y, z - 0.4), 1.2, m)
     rr = random.Random(41)
@@ -1685,8 +1685,8 @@ def bar_wreck():
             boxr('deski', -1.2, 1.2, -0.8, 0.8, 0, 1.1)
             boxr('metal', -1.25, 1.25, -0.84, 0.84, 0.35, 0.5)
             hull('drewno', [(sx * 1.2, sy * 0.8, 1.1) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * 1.15, sy * 0.45, 1.7) for sx in (-1, 1) for sy in (-1, 1)])
-    for x, y, m in ((-21.6, 36.4, 'anemon'), (-13.0, 38.2, 'anemon2'), (2.6, 41.4, 'anemon')):
-        anemone((x, y, -0.5), 1.3, m)
+    for x, y, m in ((-19.0, 38.6, 'anemon'), (-10.4, 41.6, 'anemon2'), (1.2, 46.4, 'anemon')):
+        anemone((x, y, -1.8), 2.0, m)
 
 
 def clam(c, s, rz, seed):

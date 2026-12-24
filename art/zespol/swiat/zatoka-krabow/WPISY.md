@@ -24,8 +24,8 @@ v02 zastępuje v01 w tym samym miejscu (skala 1.46, początek, obrót, poziomy, 
 ## Kolizje i dane (commit „wiring”)
 - `crab_collision` czyta listę głazów `CRAGS` z `build.py`; klify jak w v01 plus niższy rząd za nimi, burty i stępka
   wraku, muszle. Zmierzone w grze: plac 18.1, Elita 25.5, wejście 16, przejście plac–Elita 30, największe koło 27.
-- Zmiana w `crab_cove`: pięć kół terenu więcej (płycizna pod wrakiem (−16, 40), (−5, 47), (7, 54.5); piasek pod
-  przydacznią i trąbikiem). Reszta danych bez zmian.
+- Zmiana w `crab_cove`: siedem kół terenu więcej (płycizna pod wrakiem (−16, 40), (−5, 47), (7, 54.5); mokry cypel pod
+  wodorostami (−13, 39.5), (−3, 39.5); piasek pod przydacznią i trąbikiem). Reszta danych bez zmian.
 
 ---
 
