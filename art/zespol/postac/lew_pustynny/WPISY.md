@@ -27,7 +27,7 @@ plansze i pomiary: `lew_board.py`. Pliki: `/mnt/project-files/zespol/postac/R16/
 - v4: dolny dywan niżej (0,24) i dalej za zadem, o 15% cieńszy, wygięty nad nasadą ogona: wisi pod rąbkiem peleryny, nie przebija jej;
   fartuch siodła (`apron`) od łęku po naramienniki i popręg, na nim leżą przednie klapy; popręg nisko na bokach odchodzi 0,2 za pas lwa,
   poza łokieć; nagolenniki i blachy barków z zawiniętym rantem; mosiądz młotkowany (`lay_beaten`, `lay_worn_rim`) zamiast smug jak
-  słoje drewna; żagle z jasnego płótna z jednym turkusowym pasem; boczna blacha strzemienia o ok. 16% węższa.
+  słoje drewna; żagle z jasnego płótna z jednym turkusowym pasem; boczna blacha strzemienia o ok. 20% węższa.
 
 ## Uwagi
 - 9748 trójkątów w GLB (limit 10 000). 18 póz, dwaj jeźdźcy, `v4_pomiary.json` (tam też `peleryny`, `szara_uprzaz_widoczna_proc`,
