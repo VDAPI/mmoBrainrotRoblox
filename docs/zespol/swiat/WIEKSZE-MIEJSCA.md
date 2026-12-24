@@ -116,5 +116,60 @@ dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolic�
 | `crystal_heart` | 1,28 | 21 / 15 | 26 / 19 | Elita |
 | `harpy_rocks` | 1,3 | 21 / 18 | 25 / 19 | Elita |
 
-Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II ma tam 9 studów (7 dla środka
-ciała): między prawym kłem a czaszką mamuta. Więcej wymagałoby skali ponad 2.
+Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II miało tam 7 studów dla środka ciała
+i ma 12 (ok. 14 w świetle): zaspa (`pads`) przykryła płytę przy czubku prawego kła. Dalej zwęża je sam kieł i chata.
+
+Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a posągi urosły razem ze szczytem przełęczy.
+
+| miejsce | skala | koła przed | koła po (największe / drugie) | plac / elita (w danych) | wejście / plac do elity |
+| --- | --- | --- | --- | --- | --- |
+| `dragon_temple` | 1,5 | 16 / 16 | 33,0 / 32,4 | 25,5 / 22,5, Elita | 62 / 42 |
+| `ice_watch` | 1,4 | 17,5 / 14,3 | 37,5 / 36,2 | 25,2 / 21,0, Elita | 67 / 20 |
+| `giant_statues` | 1,42 | 17,1 / 11,7 | 24,2 / 16,4 | strażnicy szlaku (`WayDangers`) | 30 / – |
+
+- `dragon_temple`: pole przed schodami wyrównane do drugiego tarasu (`flats`), smocze pomioty na wschód od ścieżki, Elita
+  na zachód. Schody i kotwica zadania `temple_colossus` zostały w tym samym miejscu, model urósł od nich na północ.
+- `ice_watch`: przesunięta o 26 na południe, bo jej północny róg dotykałby kurhanu Hrimvalda. Rycerze stoją przed
+  zamarzniętym wodospadem, Elita za donżonem. Halgrim i giermek stoją co najmniej 58 studów od brzegu obu kół. Droga patrolu,
+  pochodnie, kotwice tarcz i miejsca NPC przeniesione razem z nią.
+- `giant_statues` ma rolę `pass`, więc skalę trzeba wpisać także w punkty 10 i 12 drogi (`Data/WorldWays`) oraz w
+  `floor`, `hollows`, `levels`, `ledges`, `gap` (`Data/Terrain/Passes`). Drugie koło nie sięga 18: plac dzielą sosny modelu.
+- Audyt (`dump`) mierzy teraz także koła obozu leżące przed murami modelu.
+
+## Szersze wejścia i Krąg Szeptów (2026-12-24)
+
+Wąskie wejście można poszerzyć bez zmiany skali: `pads` to widoczny teren, więc zaspa popiołu albo piasku zasypuje niski
+gruz, próg lub kłodę i idzie się po niej. Wysokość zaspy to wierzch kamienia, który ma zakryć. Kolizji sztuki nie ruszaj. Gdzie
+zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
+
+| miejsce | skala | koła (największe / elita) | wejście przed → po | plac → elita przed → po |
+| --- | --- | --- | --- | --- |
+| `desert_tombs` | 1,48 bez zmian | 26,6 / 24,7, plac 20,2 | 8 → 23 | 8 → 18 (krótsza droga wprost na wschód: 11) |
+| `crab_cove` | 1,46 bez zmian | 33,4 (elita na łasze) / 18,1 (plac) | 6 → 16 | 27 → 27 |
+| `whisper_circle` | 1 → 1,5 | 12,8 → 18,0; w samym kręgu ok. 30 od środka do kamieni | 26 → 38 | – |
+
+- Grobowce: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
+  Aleja między posągami nadal wymaga skoku, wejściem jest zaspa.
+- Zatoka: wydma w wylocie wąwozu, na kłodzie i kopcu muszli. Wąwóz między skałami ma 16.
+- Krąg: między ołtarzem a bramą mieści się wolne koło 14, bo ołtarz stoi pośrodku. Koło 18 w tym miejscu wymagałoby
+  skali ok. 1,9, a wtedy nasyp sięga koryta strumienia pod wschodnim zboczem. `fill` daje kolizję ołtarzowi i pniu głogu.
+
+## Mroczna Puszcza: siedziby przy drodze i na bagnie (2026-12-24)
+
+Miejsce zapisane jako `role = "landmark"` też może być siedzibą: wystarczy blok `camp`. Rolę „camp” czytają tylko testy
+i `campClearings` (Szczyty), grupa, Elita i tłumy (`SpawnPlaces`) biorą `camp` bez względu na rolę. Gdy przez środek modelu
+idą drogi i stoją postacie, plac leży **obok** modelu: płaski teren (`flats`), drugie koło w `clears` i `avoid`, a wygląd
+siedziby dają budowle generatora. `world_audit` i `world_room` mierzą teraz także koła leżące obok modelu.
+
+| miejsce | skala | koła przed | koła po (plac / elita) | wejście przed → po | plac → elita |
+| --- | --- | --- | --- | --- | --- |
+| `misty_crossroads` | 1 | 17,5 / 16,5 (na drogach) | 30,0 / 21,1 | 15 → 32 | 42 |
+| `witch_hut` | 1 → 1,4 | 12,4 / 10,0 | sucho 25,2 / 19,0 (z płycizną 40,2 / 21,9) | 25 → 78 (z płycizną) | 41 |
+| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 32,6 / 23,4 | 10 → 14 | 30 → 36 |
+
+- **Rozstaj:** plac kultu za tarasem z kamiennym kręgiem, na wschód od niecki, 20 studów od drogi głównej. Głazy z runami,
+  sztandary, ołtarz i namioty stawia `DuskwoodGen/Crossroads`. Niecka, drogi, Jorund i strażniczka zostają na miejscu.
+- **Chata Wiedźmy:** chata przesunięta 20 studów na południe, wokół niej wyspa z błota: plac na wschód, Elita na zachód,
+  grobla do wschodniego brzegu. Kładka biegnie nad wodą do północnego brzegu. Miejsce zadania (`witchHut`) idzie za kotłem.
+- **Nawiedzone Ruiny:** szerokie wejście to wyrwa w zachodnim murze. Brama między basztami ma w sztuce 6,5, teraz 9,4;
+  14 w samej bramie wymagałoby skali 2,2.

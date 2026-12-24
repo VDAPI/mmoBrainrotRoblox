@@ -384,7 +384,7 @@ side({
 	requires = { "side_shrine" },
 	objectives = {
 		-- the stone circle on the Wolf Hills ridge (Areas/meadows sites.stonecircle)
-		reachAt("meadows.stonecircle", 20, "place.stonecircle"),
+		reachAt("meadows.stonecircle", 28, "place.stonecircle"),
 		-- Q-poboczne: the old lynx that keeps the circle (was kill 8 lynxes)
 		miniboss("lynx", "circleLynx", { area = "meadows_wolfhills" }),
 	},

@@ -8817,6 +8817,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
 - Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.
 
+
+## 2026-12-24 obozy: małe grupy zamiast jednej dużej (Studio: jeden cios ściągał sześć wilków)
+- `Combat.pullLimit`: na expowisku do poziomu 20 grupa ma najwyżej 3 potwory, wyżej 4 (z Elitą przywódcą). `SpawnerPlan.divide` dzieli
+  większe grupy na osobne paczki, potworów na expowisku jest tyle samo lub trochę mniej. Całe zostają stada wędrowne Szczytów (5-8, poziom
+  70+), strażnicy przełęczy (5), kryjówki i jaskinie.
+- Odstęp paczek liczy `SpawnPlaces.apart` (zasięg zauważenia i wołania o pomoc), tłum mieści 7 paczek zamiast 5. Sprawdza `tools/pull_size.luau`.
+- `GroupSpots`: każdy członek grupy ma własne miejsce, długość ciała i spacer 2,5 st. od innych; tam stoi i tam wraca.
+- `/killall` i `/kill` omijają blokadę poziomu (`Monster.Slay`). Elita 6 poziomu przyjmuje obrażenia od postaci do poziomu 15, jak dotąd.
+
 - 2026-12-24 (jaskinie, zrzuty z gry): Roblox pokazuje wnętrza dużo ciemniej niż Blender. `tools/kit/cave_models.py` podnosi w
   jedenastu jaskiniach światło otoczenia i kolory gruntu do minimum jasności (odcień zostaje), a nad środkiem każdej sali wisi
   miękkie światło (`fill`, `Logic/CaveModels.fills`); światło gracza pod ziemią mocniejsze (`Config.CaveLights.player`).

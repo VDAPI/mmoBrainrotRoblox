@@ -69,9 +69,14 @@ local flats: { Types.Flat } = {
 	site("boulderField", 16, 16),
 	site("mammothGraveyard", 150, 12), -- R11: the whole model (Data/WorldModels mammoth_graveyard)
 	site("huntingCamp", 26, 16),
-	site("sanctuary", 30, 8),
+	-- 2026-12-23: the enlarged Dragon Temple's field, level with the second terrace: a bay cut into the top terrace east of
+	-- it, a bastion over the lowest one west of it (Data/WorldModels dragon_temple)
+	{ x = 614, z = -152, r = 88, blend = 10, y = 42 },
+	{ x = 614, z = -92, r = 76, blend = 10, y = 42 },
 	site("offeringAltars", 18, 8),
-	site("keep", 138, 26),
+	-- the Ice Watch's knoll; 2026-12-23: and south of it, under the enlarged fortress (Data/WorldModels ice_watch)
+	{ x = 640, z = 570, r = 138, blend = 26 },
+	{ x = 632, z = 622, r = 136, blend = 22, y = 40.4 },
 	site("wyrmBones", 20, 14),
 	site("wyrmObelisk", 8, 10),
 	-- 2026-12-23: the floor of Hrimvald's barrow (Data/WorldBoss, Data/WorldModels hrimvald_barrow): level to the thrones'

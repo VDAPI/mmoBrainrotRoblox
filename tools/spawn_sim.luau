@@ -11,7 +11,6 @@ local process = require("@lune/process")
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
-local AreaProfiles = require("../src/shared/Data/AreaProfiles")
 local Maps = require("../src/shared/Data/Maps")
 local Rng = require("../src/shared/Logic/Rng")
 local SpawnPlaces = require("../src/shared/Logic/SpawnPlaces")
@@ -24,17 +23,12 @@ local OLD = { exp = 14, loot = 33, gold = 23, none = 23 }
 
 type Group = { size: number, x: number, z: number, at: number?, alive: boolean, last: { number }?, taken: boolean? }
 
-local function sizeOf(e: any, area: any): number
+local function sizeOf(e: any): number
 	local data = e.data
 	if data.herd then
 		return (data.herd.size[1] + (data.herd.size[2] or data.herd.size[1])) / 2
-	elseif e.patrol and area.packs then
-		return (area.packs.size[1] + area.packs.size[2]) / 2
-	elseif e.pack then
-		return (e.pack.size.min + e.pack.size.max) / 2
 	end
-	local profile = AreaProfiles.get(area.profile)
-	return GroundSpawns.meanSize(data.sizes or if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS)
+	return GroundSpawns.meanSize(SpawnerPlan.sizesOf(e) :: any)
 end
 
 local function run(def: any, area: any, sizes: { number }, players: number, respawn: number, fresh: boolean)
@@ -164,7 +158,7 @@ for mapId, def in Areas.byMap do
 		local sizes, members = {}, 0
 		for _, e in plan do
 			if e.data.areaId == area.id and e.variant == "normal" and not e.data.lair then
-				local n = sizeOf(e, area)
+				local n = sizeOf(e)
 				table.insert(sizes, n)
 				members += n
 			end

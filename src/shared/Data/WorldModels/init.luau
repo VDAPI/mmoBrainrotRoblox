@@ -26,8 +26,8 @@
 --     on the south side the notice board, the campfire with its lantern post and the signpost off the road. Every
 --     piece stands on the ground under its own footprint; the respawn point, the wandering merchant's spot and the
 --     scout keep their room. The city's stable needs none (its building is the station);
---   * the Witch's Hut: Wiedźmie Moczary, its cauldron where the generated hut's stood (the quest anchor dw_cauldron
---     is 3 studs before it), on stilts over the marsh's water, the boardwalk north to the shore (towards the main road);
+--   * the Witch's Hut: Wiedźmie Moczary, its cauldron on the witches' mud island (the quest anchor dw_cauldron
+--     is 4 studs before it), on stilts over the marsh's water, the boardwalk north to the shore (towards the main road);
 --     it stands for the generated hut (Build "witchHut");
 --   * the Whispering Circle (Krąg Szeptów): on the Wolf Hills' ridge top (site stonecircle, the quest's circle), sunk so
 --     its plateau is the ridge, the gate and path turned south down the ridge towards the merchant road; stands for
@@ -59,7 +59,7 @@
 --   * the Fisher's Haven (role "landmark"): the fisher's place on Toad Pond's north shore (sites fisher and jetty),
 --     on the pond's water level, the land raised to it by pads; the fisher on the porch, the jetty's four fishing
 --     spots (Logic/MeadowsGen.fishingSpots), the road from the merchant road ending at the wagon stop.
--- 2026-12-22 (owner-accepted): the Ruins of the Dragon Temple (role "landmark"): Frostpeak's second terrace north of
+-- 2026-12-22 (owner-accepted): the Ruins of the Dragon Temple (a camp since 2026-12-23): Frostpeak's second terrace north of
 -- the main road where the generated sanctuary stood (site sanctuary), the stairs and the path with its waymark posts
 -- south towards the road; the quest's place before the colossus (temple_colossus) between the baskets of cold fire at
 -- the stairs' foot; stands for the sanctuary and the top terrace's north retaining wall under the platform's east side.
@@ -385,51 +385,95 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "witch_hut",
+		-- 2026-12-24 (owner: every place the seat of its monsters): enlarged and moved south to the marsh's shore, a mud
+		-- island round it (Data/Terrain/duskwood flats): the witches' plaza east of the hut, the Elite's circle west of it,
+		-- a spit of mud to the east shore, the boardwalk over the water to the north one
+		scale = 1.4,
 		model = "world_witch_hut_01",
 		map = "duskwood",
 		role = "landmark",
-		at = { x = -83.3, z = 137.5 }, -- its cauldron (-5.6, -15.5) on the generated hut's (-77.7, 122)
+		at = { x = -83.3, z = 158 }, -- its cauldron (-5.6, -15.5) 4 studs behind the quest anchor dw_cauldron
 		rot = 0, -- the porch, the islet and the boardwalk north to the shore
 		ground = { y = -1 }, -- the marsh's water (Data/Terrain/duskwood: the Witch Marsh)
 		pads = {
 			-- the islet's mud just under the model's islet (top 1.1), the shore lowered under the boardwalk's end (1.35)
-			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.9, material = "Mud" },
+			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.93, material = "Mud" },
 			{ x = -5, y = -62, rIn = 4, rOut = 9, h = 1.0, material = "Mud" },
 		},
-		clear = 40,
+		clear = 68,
+		-- (the hut, its islet and boardwalk, the plaza, the Elite's circle, the spit)
+		clears = {
+			{ 0, 0, 17 },
+			{ 0, -22, 16 },
+			{ -4, -42, 12 },
+			{ -5, -60, 13 },
+			{ -33.8, -25.7, 23 },
+			{ 32, -26, 17 },
+			{ -62, -31, 9 },
+			{ -76, -36, 9 },
+		},
 		persistent = false,
 		replacesBuilds = { "witchHut" },
 		sites = { "witchHut" },
+		camp = {
+			area = "duskwood_witchmarsh",
+			kind = "marshWitch",
+			plaza = { { -33.8, -25.7, 18 } },
+			gate = { -54, -29.3 },
+			door = { -80, -38 },
+			elite = { x = 32, y = -26, r = 13.6, variant = "elite" },
+		},
 	},
 	{
 		id = "whisper_circle",
+		-- 2026-12-24 (owner: too small): half as large again, room to fight all round the altar; the ridge's top is wide
+		-- enough for the plateau, its flanks fall as steeply as before
+		scale = 1.5,
+		-- the altar's slab and the hawthorn beside it, which the art's collision leaves out
+		fill = {
+			{ kind = "box", x = { -3.4, 3.4 }, y = { -2.3, 2.3 }, z = { 8, 11.2 } },
+			{ kind = "box", x = { 5.3, 6.7 }, y = { 3.3, 4.7 }, z = { 8, 14 } },
+		},
 		model = "world_whisper_circle_01",
 		map = "meadows",
 		role = "landmark",
 		at = { x = -345, z = -150 }, -- the ridge's top (plateau 25-27, the scarp east of x -322)
 		rot = 180, -- the gate and the path south down the ridge towards the merchant road
 		-- the plateau (8 .. 8.9 over the origin) on the ridge: the origin 8.4 under its lowest top
-		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 }, { -14, 0 }, { 14, 0 } }, sink = 8.4 },
+		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 } }, sink = 8.4 },
 		-- the ridge's top levelled with the plateau's grass (no collision of its own: feet stand on the terrain under it;
 		-- the model's own slope is cut at r 34)
 		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 8.6, material = "Grass" } },
-		clear = 40,
+		clear = 52, -- (to the levelled ground's edge: a tree keeps the height the map gave it)
 		persistent = false,
 		replacesBuilds = { "StoneCircle", "CircleLintel" },
 		sites = { "stonecircle" },
 	},
 	{
 		id = "ice_watch",
+		-- 2026-12-23 (owner: the places are too small for a fight): enlarged and moved 26 studs south, off Hrimvald's
+		-- barrow; the frozen knights hold the snow before the frozen fall, right of the gate, their Elite the ward behind
+		-- the keep: neither sees Halgrim in the courtyard or the squire by the gate
+		scale = 1.4,
 		model = "world_ice_watch_01",
 		map = "frostpeak",
-		role = "landmark",
-		at = { x = 576, z = 570 }, -- the gate's outer face where the lake road ends (site icewatchGate 562, 570)
+		role = "camp",
+		at = { x = 576, z = 596 }, -- the gate's outer face where the lake road ends (site icewatchGate 562, 596)
 		rot = 90, -- the gate west, the keep east of the courtyard, the crag and the frozen fall south
 		ground = { samples = { { 0, 0 }, { 0, 20 }, { -30, 10 }, { 30, 10 } }, sink = 0.3 },
 		pads = {},
-		clear = 96,
+		keep = { { 60, 5, 50 } }, -- round the crag and the plaza before it (Data/Areas/frostpeak `avoid`)
+		clears = { { 0, 14, 66 }, { 62, 26, 48 }, { 66, -20, 24 }, { -2, 78, 24 } },
 		persistent = false,
-		gate = { width = 16, height = 14, approach = 0 }, -- the lake road ends 10 studs before the gate's front
+		gate = { width = 16, height = 14, approach = 0 }, -- the lake road ends before the gate's front
+		camp = {
+			area = "frostpeak_icewatch",
+			kind = "frozenKnight",
+			plaza = { { 68, -20, 18 } },
+			gate = { 36, -22 }, -- past the sledge and the lamp post
+			door = { 8, -26 }, -- on the lake road before the gate
+			elite = { x = -2, y = 78, r = 15, variant = "elite" },
+		},
 		replacesBuilds = {
 			"IceWatchWall_1",
 			"IceWatchWall_2",
@@ -660,9 +704,10 @@ local PLACEMENTS: { Placement } = {
 	-- R09: the haunted ruins, the dead oasis and the harpies' rocks (role "camp"), the fisher's haven
 	{
 		id = "haunted_ruins",
-		-- 2026-12-23 (owner: no room in the places): a little larger: the wraiths' plaza in the courtyard's west half, the
-		-- Elite's circle in the east one
-		scale = 1.1,
+		-- 2026-12-23 (owner: no room in the places): larger: the wraiths' plaza in the courtyard's west half, the Elite's
+		-- circle in the east one. 2026-12-24: 1.45 for 1.1, so that the breach in the west wall (the widest way in; the
+		-- gate between its towers is 6.5 in the art) lets a group through
+		scale = 1.45,
 		model = "world_haunted_ruins_01",
 		map = "duskwood",
 		role = "camp",
@@ -673,10 +718,13 @@ local PLACEMENTS: { Placement } = {
 			sink = 0.3,
 		},
 		-- the rise levelled just under the model's own ground (its edges sink 1.2 under it)
-		pads = { { x = 0, y = 0, rIn = 60, rOut = 76, h = -0.5, material = "Ground" } },
-		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground: from 27, a stud into the stairs'
+		pads = {
+			{ x = 0, y = 0, rIn = 60, rOut = 76, h = -0.5, material = "Ground" },
+			{ x = -44, y = 36, rIn = 8, rOut = 11, h = 0, material = "Ground" }, -- the fallen tower's foot
+		},
+		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground: from 26.65, a stud of the world into the stairs'
 		-- wedge (a column of ground is 4 wide: from 25 a ditch 4 deep opened before the first step)
-		holes = { { x = 42, y = 35, rx = 5, ry = 8, depth = 5, rect = true } },
+		holes = { { x = 42, y = 34.825, rx = 5, ry = 8.175, depth = 5, rect = true } },
 		clear = 84,
 		persistent = false,
 		replacesBuilds = { "manor" },
@@ -687,7 +735,7 @@ local PLACEMENTS: { Placement } = {
 			plaza = { { -26, -24, 21.8 } },
 			gate = { 0, -50 },
 			door = { 0, -64 },
-			elite = { x = 15, y = -29.5, r = 16.7, variant = "elite" },
+			elite = { x = 15.9, y = -30.5, r = 15.8, variant = "elite" },
 		},
 	},
 	{
@@ -775,14 +823,16 @@ local PLACEMENTS: { Placement } = {
 	-- the generated sanctuary stood, its stairs and path south towards the road
 	{
 		id = "dragon_temple",
+		-- 2026-12-23 (owner: the places are too small for a fight): half as large again, on its own snow field level with
+		-- the second terrace (Data/Terrain/frostpeak `flats`); the dragonspawn east of the path, their Elite west of it
+		scale = 1.5,
 		model = "world_dragon_temple_01",
 		map = "frostpeak",
-		role = "landmark",
+		role = "camp",
 		-- the snow before the stairs; the quest's anchor before the sanctuary's colossus (temple_colossus, 610, -98.4)
 		-- comes between the two baskets of cold fire at the stairs' foot
-		at = { x = 614, z = -136 },
+		at = { x = 614, z = -155.4 },
 		rot = 180, -- the stairs and the path (to Blender y -64) south towards the main road, the back wall north
-		-- the terrace's flat top (42, x 580 .. 642): its east edge climbs to the top terrace under the platform's side
 		ground = {
 			samples = { { 0, -40 }, { -20, -40 }, { 20, -40 }, { 0, 0 }, { -25, 10 }, { 0, 20 }, { -25, 30 } },
 			sink = 0.3,
@@ -792,11 +842,20 @@ local PLACEMENTS: { Placement } = {
 			{ x = 0, y = -42, rIn = 14, rOut = 20, h = 0, material = "Snow" },
 			{ x = 0, y = -58, rIn = 8, rOut = 12, h = 0, material = "Snow" },
 		},
-		clear = 66, -- the path's end 64 before the origin, the back corners 60 behind (a cult camp's traces stay outside)
+		-- the platform to its back corners, the path and the two grounds before the stairs
+		clears = { { 0, 0, 62 }, { 28, -62, 21 }, { -28, -62, 21 }, { 0, -62, 14 } },
 		persistent = false,
-		-- the generated sanctuary and the retaining wall of the top terrace under the platform's east side
-		replacesBuilds = { "sanctuary", "TerraceWall_3_-1" },
+		-- the generated sanctuary and the terraces' retaining walls on the temple's field
+		replacesBuilds = { "sanctuary", "TerraceWall_2_-1", "TerraceWall_3_-1" },
 		sites = { "sanctuary" },
+		camp = {
+			area = "frostpeak_temple",
+			kind = "dragonspawn",
+			plaza = { { 28, -62, 17 } }, -- the snow before the east dragon's plinth
+			gate = { 0, -58 }, -- past the path's waymark posts
+			door = { 0, -86 }, -- by the main road
+			elite = { x = -28, y = -62, r = 15, variant = "elite" }, -- before the west dragon
+		},
 	},
 }
 
@@ -927,6 +986,9 @@ table.insert(PLACEMENTS, {
 		{ x = 50, y = -6, rIn = 8, rOut = 13, h = 2.8, material = "Sand" },
 		{ x = -46, y = -5, rIn = 9, rOut = 15, h = 2.4, material = "Sand" },
 		{ x = -8, y = 18, rIn = 19.5, rOut = 27, h = 0.8, material = "Sand" }, -- the sandbar (2026-12-23)
+		-- 2026-12-24: the wind's dune in the gully's mouth over the driftwood trunk and the shell mound, which left the way
+		-- in 6 wide: walked over now
+		{ x = -9, y = -45.5, rIn = 8, rOut = 15, h = 5.25, material = "Sand" },
 		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
 		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
@@ -1056,7 +1118,11 @@ table.insert(PLACEMENTS, {
 		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" } },
+	pads = {
+		{ x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" },
+		-- a drift over the slab by the tusk's tip: the way from the plaza to the Elite II's ground runs over it
+		{ x = 25.8, y = -5.4, rIn = 3, rOut = 7, h = 1.2, material = "Snow" },
+	},
 	clear = 80,
 	persistent = false,
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
@@ -1084,10 +1150,21 @@ table.insert(PLACEMENTS, {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" } },
+	pads = {
+		{ x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" },
+		-- 2026-12-24: the ash drifted over the avenue's head on its west side (its wall, the broken sentinel's plinth, the
+		-- low rubble before the forecourt): the wide way onto the forecourt from the open ground, no jump
+		{ x = -12, y = -18, rIn = 6.5, rOut = 10.5, h = 1.45, material = "Ground" },
+		-- and a low one over the wall's end on the east side: the short way to the Elite II's ground
+		{ x = 13, y = -12.5, rIn = 3.5, rOut = 6.5, h = 0.95, material = "Ground" },
+	},
 	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
-	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp)
-	holes = { { x = 0, y = -40, rx = 11.6, ry = 30, depth = 3.2, rect = true } },
+	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp); its head cut only between the drifts
+	holes = {
+		{ x = 0, y = -46.5, rx = 11.6, ry = 23.5, depth = 3.2, rect = true },
+		{ x = 5.3, y = -19.5, rx = 6.3, ry = 3.5, depth = 3.2, rect = true },
+		{ x = 3.2, y = -13, rx = 4.2, ry = 3, depth = 3.2, rect = true },
+	},
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
@@ -1137,6 +1214,11 @@ table.insert(PLACEMENTS, {
 -- Ashen (role "camp") and the Misty Crossroads in Duskwood (role "landmark").
 table.insert(PLACEMENTS, {
 	id = "giant_statues",
+	-- 2026-12-23 (owner: the places are too small for a fight): enlarged with the pass's top (its points 10 and 12, hollow
+	-- and level: Data/WorldWays, Data/Terrain/Passes), the frost giant and the yetis on a summit plaza 24 round
+	scale = 1.42,
+	-- a slot beside the stair's top a jump does not lead out of at this size (world_audit TRAP): filled up
+	fill = { { kind = "box", x = { -10.4, -7.8 }, y = { -52, -48.4 }, z = { -9, -1.4 } } },
 	model = "world_giant_statues_01",
 	map = "frostpeak",
 	role = "pass",
@@ -1228,8 +1310,15 @@ table.insert(PLACEMENTS, {
 	ground = { samples = { { 0, 0 }, { 0, -40 }, { -40, 0 }, { 40, 0 }, { 0, 40 } }, sink = 0.2 },
 	-- the terrain 0.2 under the bowl's plaza (its bank, terrace and mound over it are collision: `deck`); out to the
 	-- bowl's edge, short of the Black Stream's banks north of it
-	pads = { { x = 0, y = 0, rIn = 62, rOut = 70, h = -0.2, material = "Ground" } },
+	pads = {
+		{ x = 0, y = 0, rIn = 62, rOut = 70, h = -0.2, material = "Ground" },
+		{ x = 60, y = 40, rIn = 6, rOut = 11, h = 1.3, material = "Ground" }, -- the way down from the stone ring to the yard
+	},
 	clear = 72,
+	-- 2026-12-24 (owner: every place the seat of its monsters): the roads fill the bowl, so its monsters' seat is the
+	-- cult's yard on the levelled ground behind the stone ring's terrace (Data/Terrain/duskwood flats, its stones and
+	-- banners Logic/DuskwoodGen/Crossroads YARD): open to the main road south of it, its narrow way down from the ring
+	clears = { { 0, 0, 72 }, { 108, 34, 30 }, { 80, 76, 23 }, { 114, 0, 14 } },
 	persistent = false,
 	-- Logic/DuskwoodGen/Crossroads: the way shrine and the crooked signpost (the gallows went with its site)
 	replacesBuilds = { "wayShrine", "CrookedSign" },
@@ -1237,6 +1326,14 @@ table.insert(PLACEMENTS, {
 	spots = { "jorund", "warden" },
 	throughRoads = { 1, 4 },
 	deck = 3.5,
+	camp = {
+		area = "duskwood_crossroads",
+		kind = "darkCultist",
+		plaza = { { 108, 34, 26 } },
+		gate = { 114, 4 },
+		door = { 116, -8 },
+		elite = { x = 80, y = 76, r = 19, variant = "elite" },
+	},
 })
 
 -- R13 (owner-accepted 100/100): the Old Quarry (Meadows, role "camp"), the Cave Cliff at the Wolf Den (Duskwood, role

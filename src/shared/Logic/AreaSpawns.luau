@@ -119,9 +119,11 @@ local function inCircles(circles: { AreaTypes.Circle }, x: number, z: number, ex
 	return false
 end
 
+-- 2026-12-24: a point may carry its own least distance (p[3], Logic/SpawnPlaces.apart), used when it is the larger one.
 local function farFrom(points: { { number } }, x: number, z: number, distance: number): boolean
 	for _, p in points do
-		if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < distance * distance then
+		local d = math.max(distance, p[3] or 0)
+		if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < d * d then
 			return false
 		end
 	end

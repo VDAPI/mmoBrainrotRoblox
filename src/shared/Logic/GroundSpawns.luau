@@ -321,6 +321,9 @@ function GroundSpawns.heading(route: { { number } }, walk: Walk): (number, numbe
 	return dx / d, dz / d
 end
 
+-- The closest two members of a pack of up to 8 stand this part of `slot`'s spacing apart (tests/spawnplaces.spec).
+GroundSpawns.SLOT_NEAR = 0.8
+
 -- Offset (x, z) of member `i` of a pack heading (hx, hz), `spacing` studs apart: the first in front, the others in
 -- pairs behind it, left and right.
 function GroundSpawns.slot(i: number, hx: number, hz: number, spacing: number): (number, number)

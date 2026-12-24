@@ -190,6 +190,12 @@ return table.freeze({
 
 	-- AI (DESIGN §15.1).
 	wanderRadius = 8, -- around the group centre (S19)
+	-- 2026-12-24: a member of a group strolls this far round its own place (Logic/GroupSpots), so no two bodies meet
+	placeWander = 2.5,
+	-- 2026-12-24 (owner: a camp of six wolves fell on one player): the most monsters of an ordinary group on a hunting
+	-- ground whose levels end at `lowTo` or lower, and above it (the pack leader's Elite is one of them). The crowds of a
+	-- ground (Data/MeadowsGrounds, HuntPacks, Areas packs) stand divided into such packs (Logic/SpawnerPlan)
+	pullLimit = table.freeze({ lowTo = 20, low = 3, high = 4 }),
 	-- S162m (owner 2026-10-25, docs/ANIM-WZORCE §9 R1 and R2; Logic/MonsterMove): the pace of a monster by what it does,
 	-- so a walk, a trot and a run read apart: wandering and patrolling walk at wanderSpeedMul x moveSpeed, going home
 	-- trots at returnSpeedMultiplier x, a fight runs at x1. A melee monster walks on to meleeApproach x its reach

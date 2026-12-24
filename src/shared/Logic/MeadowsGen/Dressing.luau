@@ -451,7 +451,17 @@ end
 -- Wolf Hills: trodden trails of the pack between the dens -------------------------------------------------
 
 local TRAILS: { { { number } } } = {
-	{ { -282, -244 }, { -300, -212 }, { -322, -182 }, { -364, -126 }, { -388, -90 }, { -398, -48 } },
+	-- (2026-12-24: round the enlarged Whispering Circle's plateau, Data/WorldModels whisper_circle)
+	{
+		{ -282, -244 },
+		{ -318, -236 },
+		{ -372, -234 },
+		{ -412, -202 },
+		{ -428, -156 },
+		{ -418, -104 },
+		{ -400, -70 },
+		{ -398, -48 },
+	},
 	{ { -396, -34 }, { -386, -4 }, { -362, 40 }, { -332, 80 }, { -306, 104 } },
 	-- from the Wolves' Lair (Data/WorldModels wolf_den: its gate) up to the trail over the saddle
 	{ { -365, 90 }, { -363, 70 }, { -362, 44 } },
