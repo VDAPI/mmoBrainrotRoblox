@@ -363,6 +363,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:fameHall", -- miasto R21: the pavilion's floor, posts, wall and plinths (the generator's boxes)
 	"prop:plazaPlanter", -- miasto R21: a planter's bench, bowl and trunk (the generator's)
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
+	"prop:door", -- miasto R31: the sets by the houses' doors (TownGen/Doors: a box each)
 	"outside:barn", -- miasto R22: a barn's walls and roof (the generator's), not its ladder and hay
 	"prop:forgeWheel", -- miasto R22: the wheel's stone pier alone (the generator's box)
 	"prop:boulder", -- miasto R23: tilted boxes on the stones (Logic/TownGen/Props BOULDER_BOXES)
@@ -395,6 +396,11 @@ Kit.NEAR = table.freeze({
 	["prop:greenHerbbed"] = true,
 	["prop:greenCompost"] = true,
 	["prop:edgeTuftA"] = true,
+	["prop:doorBench"] = true,
+	["prop:doorWood"] = true,
+	["prop:doorPots"] = true,
+	["prop:doorBarrel"] = true,
+	["prop:doorCrates"] = true,
 	["prop:edgeTuftB"] = true,
 	["prop:edgeTuftC"] = true,
 	["prop:barrel"] = true,
@@ -1022,6 +1028,19 @@ Kit.slots = {
 	["prop:streetOreYard"] = filler("city_yard_ore_01", 5.71, { 0.04, 0.025 }, 0.1051),
 	["prop:streetArcheryRange"] = filler("city_yard_archery_01", 6.75, { 0.035, 0.04 }, 0.0889),
 	["prop:streetTicketBooth"] = filler("city_yard_arena_01", 14.2, { -0.055, 0.305 }, 0.0423),
+	-- miasto R31: the Rynek's puppets, linden and baker, the fishers' corner, the arena's stall and shields; the sets by
+	-- the houses' doors (Logic/TownGen/Doors)
+	["prop:streetPuppetBooth"] = filler("city_rynek_puppet_01", 10.95, { 0.206, 0.323 }, 0),
+	["prop:streetOldLinden"] = filler("city_rynek_linden_01", 14.96, { 0.243, -0.036 }, 0),
+	["prop:streetBaker"] = filler("city_rynek_baker_01", 9.28, { 0.021, -0.293 }, 0),
+	["prop:streetQuayMarket"] = filler("city_quay_market_01", 5.94, { 0.006, 0.424 }, 0),
+	["prop:streetArenaStall"] = filler("city_arena_stall_01", 10.9, { -0.038, 0.039 }, 0),
+	["prop:streetArenaShields"] = filler("city_arena_shields_01", 5.34, { 0.01, -0.108 }, 0),
+	["prop:doorBench"] = filler("city_door_bench_01", 2.68, { -0.01, 0.267 }, 0),
+	["prop:doorWood"] = filler("city_door_wood_01", 2.82, { 0.037, -0.011 }, 0.0008),
+	["prop:doorPots"] = filler("city_door_pots_01", 3.03, { -0.176, -0.024 }, 0),
+	["prop:doorBarrel"] = filler("city_door_barrel_01", 3.71, { 0.087, 0.119 }, 0),
+	["prop:doorCrates"] = filler("city_door_crates_01", 1.98, { 0.006, 0 }, 0),
 	-- 2026-12-22 (miasto R14, art/zespol/miasto/szyldy v3, owner 100/100): the stall signs (Kit.stallSign), 1:1 like
 	-- the furniture, the pivot the ridge's apex (the saddle feet hang 0.51 under it), front (Blender -Y) to the stall's
 	-- counter; client detail, no collision
