@@ -197,7 +197,8 @@ function MapRim.new(config: Config): Rim
 	-- a column of one cell needs, made when the first asks. The segments come sorted by a lower bound of their distance
 	-- from the cell's middle (`...From`, less a canyon's half-width), so a column stops at the first one that cannot be
 	-- nearer than what it has. The answers are the same to the last bit (tests/terrainprint.spec).
-	type Seg = { number } -- { index or half-width, ax, az, vx, vz, length^2 }, b = a + v
+	-- { index or half-width, ax, az, vx, vz, length^2, its middle x, z, half its length }, b = a + v
+	type Seg = { number }
 	type Tile = {
 		cx: number,
 		cz: number,
@@ -209,15 +210,21 @@ function MapRim.new(config: Config): Rim
 		canyonsFrom: { number },
 		calm: { { number } }, -- the calm spots and the moods that reach into the cell, in their order
 		moods: { { number } },
+		nearest: Seg?, -- the last column's nearest segment of the outline: the next one's mostly
 	}
 	local moods: { { number } } = config.moods or {}
 	local function segOf(first: number, a: { number }, b: { number }): Seg
 		local vx, vz = b[1] - a[1], b[2] - a[2]
-		return { first, a[1], a[2], vx, vz, vx * vx + vz * vz }
+		local len2 = vx * vx + vz * vz
+		return { first, a[1], a[2], vx, vz, len2, a[1] + vx / 2, a[2] + vz / 2, math.sqrt(len2) / 2 }
 	end
 	local outlineSegs: { Seg } = table.create(n)
 	for i = 1, n do
 		outlineSegs[i] = segOf(i, poly[i], poly[i % n + 1])
+	end
+	local longest = 0.01 -- half the longest segment's length and a little more
+	for _, s in outlineSegs do
+		longest = math.max(longest, s[9] + 0.01)
 	end
 	local canyonSegs: { { Seg } } = {}
 	for ci, c in canyons do
@@ -230,6 +237,29 @@ function MapRim.new(config: Config): Rim
 	-- the segments sorted by their distance from (mx, mz) (a canyon's less its half-width), without the ones no point of the cell can
 	-- be nearest to
 	local function sorted(segs: { Seg }, mx: number, mz: number, canyon: boolean): ({ Seg }, { number })
+		-- (perf/teren2: first by their middles, a wide sieve: a cell's list held every segment within REACH studs)
+		local lows: { number } = table.create(#segs, 0)
+		local high = math.huge
+		for i, s in segs do
+			local dx, dz = s[7] - mx, s[8] - mz
+			local d = math.sqrt(dx * dx + dz * dz)
+			if canyon then
+				d -= s[1]
+			end
+			local reach = s[9]
+			lows[i] = d - reach
+			if d + reach < high then
+				high = d + reach
+			end
+		end
+		high += 2 * HALF_CELL + 0.01
+		local close: { Seg } = {}
+		for i, s in segs do
+			if lows[i] <= high then
+				table.insert(close, s)
+			end
+		end
+		segs = close
 		local from: { [Seg]: number } = {}
 		local least = math.huge
 		for _, s in segs do
@@ -281,6 +311,7 @@ function MapRim.new(config: Config): Rim
 			canyonsFrom = {},
 			calm = near(calm, cx, cz),
 			moods = near(moods, cx, cz),
+			nearest = nil,
 		}
 		local list = outlineCells[cellKey(cx, cz)]
 		if list then
@@ -336,10 +367,27 @@ function MapRim.new(config: Config): Rim
 		end
 		local best, best2, bi, bt = math.huge, math.huge, 0, 0
 		local limit = math.huge
+		local wide = math.huge -- the square of what a segment's middle may be away for the segment to be as near as `best`
+		local nearest = tile.nearest
+		if nearest then
+			local ax, az, vx, vz, len2 = nearest[2], nearest[3], nearest[4], nearest[5], nearest[6]
+			if len2 > 0 then
+				bt = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * bt), z - (az + vz * bt)
+			best2, bi = dx * dx + dz * dz, nearest[1]
+			best = math.sqrt(best2)
+			limit = best + off
+			wide = (best + longest) * (best + longest)
+		end
 		local from = tile.outlineFrom
 		for at, s in list do
 			if from[at] > limit then
 				break
+			end
+			local ex, ez = x - s[7], z - s[8]
+			if ex * ex + ez * ez > wide then
+				continue
 			end
 			local ax, az, vx, vz, len2 = s[2], s[3], s[4], s[5], s[6]
 			local t = 0
@@ -353,7 +401,9 @@ function MapRim.new(config: Config): Rim
 				local d, i = math.sqrt(d2), s[1]
 				if d < best or (d == best and i < bi) then
 					best, best2, bi, bt = d, d2, i, t
+					tile.nearest = s
 					limit = d + off
+					wide = (d + longest) * (d + longest)
 				end
 			end
 		end
@@ -406,6 +456,9 @@ function MapRim.new(config: Config): Rim
 	local seed = config.seed
 	local function calmAt(tile: Tile, x: number, z: number): number
 		local f = 1
+		if #tile.calm == 0 then
+			return f
+		end
 		for _, c in tile.calm do
 			local dx, dz = x - c[1], z - c[2]
 			if math.abs(dx) < c[3] and math.abs(dz) < c[3] then
@@ -417,13 +470,16 @@ function MapRim.new(config: Config): Rim
 
 	local function signed(x: number, z: number): number
 		local tile = tileAt(x, z)
+		if not tile.outline and not tile.canyons then
+			return if farIn(tile.cx, tile.cz) then -R else R
+		end
 		local mx, mz = x - tile.mx, z - tile.mz
 		local off = math.sqrt(mx * mx + mz * mz)
 		local s = outlineSigned(tile, x, z, off)
 		if math.abs(s) < R then
 			s += wob.amp * (fbm(x, z, wob.scale, seed, 3) - 0.5) * 2 * calmAt(tile, x, z)
 		end
-		return math.min(s, canyonSigned(tile, x, z, off))
+		return math.min(s, if tile.canyons then canyonSigned(tile, x, z, off) else R)
 	end
 
 	local foot, cliff, peaks = config.foot, config.cliff, config.peaks

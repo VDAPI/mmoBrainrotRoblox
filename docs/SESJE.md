@@ -18692,3 +18692,14 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Pomiary w Studio: `tools/diag/client_stats.luau`, `tools/diag/script_profile.luau`. Łatka Fusion (`Memory/whichLivesLonger`, `fusionpatch.spec`),
   zegary HUD (`EffectIcons`, `LongBuffs`, `CostBadge`), rzadszy ruch dalekich potworów (`AnimationController.beatOf`, `Config.MonsterLook.beat`),
   `NpcPose.mul` / `mulInv`. Wygląd ruchu potworów w oddali bez przeglądu w Studio.
+
+## 2026-12-24 perf/teren2: teren Mrocznego Boru i Mroźnego Szczytu jeszcze szybciej (te same woksele co do bitu)
+- `Logic/TerrainLayers` (szum liczony całym rzędem kolumn, komórki szumu biorą rogi od sąsiadów, blok bierze kolumny też od pasa na
+  zachód), `RegionTerrain` (reguły materiałów przesiane po nachyleniu i wysokości, motywy, strefy i podniesienia na kwadrat, puste
+  warstwy S46/S47 pomijane), `PassTerrain` (tylko odcinki drogi bliskie kwadratu), `MapRim`. `CaveTerrain` bez zmian.
+- Interpreter Lune, cała mapa: Bór 7,9 → 5,8 s, Szczyt 8,8 → 6,8 s, Popioły 8,0 → 5,9 s; kod sprzed perf/teren tym samym pomiarem: 17,9 / 20,2 / 19,1 s.
+  Bór nie jest wolniejszy od innych map ani w starym, ani w nowym kodzie. Czasu w Studio nie mierzono.
+- Czas w logu „terrain: … blocks in” zawiera pauzy budowy w tle (`WorldBuilder.SLICE` 10 ms: na wolnym komputerze klatka na blok, ok. 1060 bloków);
+  samą pracę podaje „[S1 pomiar] … (terrain …)”.
+- Testy: nowy `terrainrows.spec` (blok po sąsiadach = blok sam); `worldmodels.spec` ok. 530 → 56 s (ramki wokół kolizji, te same warunki).
+  W `terrainprint.spec` 8 liczb (miasto, 7 jaskiń) było nieaktualnych już na `main` po R27 i jaskiniach R05: nie zmienione tutaj.

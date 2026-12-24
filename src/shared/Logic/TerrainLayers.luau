@@ -113,10 +113,30 @@ type Octave = {
 	px: number, -- the last x in lattice units, its cell and its weight
 	ix: number,
 	ux: number,
-	cell: { number }, -- the last cell: { ix, iz, a, b - a, c - a, a - b - c + d } (`valueNoise`'s corners)
+	-- the last cell: { ix, iz, a, b - a, c - a, a - b - c + d, b, c, d } (`valueNoise`'s corners)
+	cell: { number },
 	cells: { [number]: { number } }, -- by its place in 4 x 16
+	-- the z of a block's columns in lattice units (`rowOf`; every row of a block asks for the same ones): the first
+	-- z, how many, their cells and weights
+	z0: number,
+	zn: number,
+	izs: { number },
+	uzs: { number },
+	runs: { number }, -- the last of the columns from this one on that lie in the same cell
 }
-type Layer = { scale: number, seed: number, octaves: { Octave } }
+type Layer = {
+	scale: number,
+	seed: number,
+	octaves: { Octave },
+	x: number, -- the last point worked out on its own
+	z: number,
+	-- the row worked out ahead (`rowOf`): its x, the z of its first value, how many values, how many octaves
+	rowX: number,
+	rowZ: number,
+	rowN: number,
+	rowOctaves: number,
+	row: { number },
+}
 local MAX_LAYERS = 256 -- (caves have many seeds: past this the layers start over)
 local layers: { [number]: Layer } = {}
 local layerCount = 0
@@ -127,13 +147,35 @@ local function layerOf(key: number, scale: number, seed: number): Layer
 		layerCount = 0
 	end
 	layerCount += 1
-	local layer: Layer = { scale = scale, seed = seed, octaves = {} }
+	local layer: Layer = {
+		scale = scale,
+		seed = seed,
+		octaves = {},
+		x = math.huge,
+		z = 0,
+		rowX = math.huge,
+		rowZ = 0,
+		rowN = 0,
+		rowOctaves = 0,
+		row = {},
+	}
 	layers[key] = layer
 	return layer
 end
 
 local function octaveOf(layer: Layer, i: number): Octave
-	local octave: Octave = { px = math.huge, ix = 0, ux = 0, cell = { math.huge, 0, 0, 0, 0, 0 }, cells = {} }
+	local octave: Octave = {
+		px = math.huge,
+		ix = 0,
+		ux = 0,
+		cell = { math.huge, 0, 0, 0, 0, 0 },
+		cells = {},
+		z0 = 0,
+		zn = 0,
+		izs = {},
+		uzs = {},
+		runs = {},
+	}
 	layer.octaves[i] = octave
 	return octave
 end
@@ -142,17 +184,124 @@ local function cellOf(octave: Octave, ix: number, iz: number, seed: number): { n
 	local slot = ix % 4 * 16 + iz % 16 + 1
 	local cell = octave.cells[slot]
 	if not cell or cell[1] ~= ix or cell[2] ~= iz then
-		local a = hash(ix, iz, seed)
-		local b = hash(ix + 1, iz, seed)
-		local c = hash(ix, iz + 1, seed)
+		-- (perf/teren2: a writer comes from the cells north and west of it: only one corner is new)
+		local a, b, c
+		local cells = octave.cells
+		local north = cells[ix % 4 * 16 + (iz - 1) % 16 + 1]
+		if north and north[1] == ix and north[2] == iz - 1 then
+			a, b = north[8], north[9]
+		end
+		local west = cells[(ix - 1) % 4 * 16 + iz % 16 + 1]
+		if west and west[1] == ix - 1 and west[2] == iz then
+			a, c = west[7], west[9]
+		end
+		a = a or hash(ix, iz, seed)
+		b = b or hash(ix + 1, iz, seed)
+		c = c or hash(ix, iz + 1, seed)
 		local d = hash(ix + 1, iz + 1, seed)
-		cell = { ix, iz, a, b - a, c - a, a - b - c + d }
+		cell = { ix, iz, a, b - a, c - a, a - b - c + d, b, c, d }
 		if slot == slot then -- (not for a point at infinity)
 			octave.cells[slot] = cell :: { number }
 		end
 	end
 	octave.cell = cell :: { number }
 	return cell :: { number }
+end
+
+-- 2026-12-24 (perf/teren2): how many columns, VOXEL studs apart along z, `voxels` still walks from the one it asks about
+-- now (itself included; 0: nobody walks a row), and whether it asks for their materials (else their heights).
+local ahead = 0
+local painting = false
+
+-- The noise of a layer at `n` points 4 studs apart along z from (x, z), into `row`: `fbm`'s own sum in the same order,
+-- without its call, its look-ups and the cell's weights for every point.
+local function rowOf(layer: Layer, row: { number }, x: number, z: number, n: number, octaves: number)
+	local list = layer.octaves
+	local seed = layer.seed
+	local amp, norm, f = 1, 0, 1 / layer.scale
+	for i = 1, octaves do
+		local octave = list[i] or octaveOf(layer, i)
+		local px = x * f + i * 17.3
+		local ix = math.floor(px)
+		local fx = px - ix
+		local ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10)
+		local izs, uzs, runs = octave.izs, octave.uzs, octave.runs
+		local skip = (z - octave.z0) * 0.25 -- (whole: both on the row's 4-stud steps, or made anew)
+		if skip < 0 or skip + n > octave.zn or skip % 1 ~= 0 or octave.z0 + skip * 4 ~= z then
+			local shift = i * 9.1
+			for k = 1, n do
+				local pz = (z + 4 * (k - 1)) * f - shift
+				local iz = math.floor(pz)
+				local fz = pz - iz
+				izs[k], uzs[k] = iz, fz * fz * fz * (fz * (fz * 6 - 15) + 10)
+			end
+			local last = n
+			for k = n, 1, -1 do
+				if izs[k] ~= izs[last] then
+					last = k
+				end
+				runs[k] = last
+			end
+			octave.z0, octave.zn = z, n
+			skip = 0
+		end
+		norm += amp
+		local k = skip + 1
+		local to = skip + n
+		while k <= to do
+			local iz = izs[k]
+			local cell = octave.cell
+			if cell[2] ~= iz or cell[1] ~= ix then
+				cell = cellOf(octave, ix, iz, seed + i * 13)
+			end
+			local a, b, c = cell[3] + cell[4] * ux, cell[5], cell[6] * ux
+			local stop = runs[k]
+			if stop > to then
+				stop = to
+			end
+			if i == 1 then
+				for m = k, stop do
+					local uz = uzs[m]
+					row[m - skip] = a + b * uz + c * uz
+				end
+			else
+				for m = k, stop do
+					local uz = uzs[m]
+					row[m - skip] += amp * (a + b * uz + c * uz)
+				end
+			end
+			k = stop + 1
+		end
+		amp *= 0.5
+		f *= 2
+	end
+	if octaves > 1 then
+		for k = 1, n do
+			row[k] /= norm
+		end
+	end
+end
+
+-- How many columns 4 studs apart along z a height function will be asked for from this one on (0: not known; a painter
+-- asks for single heights beside its column), and the noise of that many at once (Logic/RegionTerrain's base height).
+function TerrainLayers.walked(): number
+	return if painting then 0 else ahead
+end
+function TerrainLayers.fbmRow(
+	row: { number },
+	x: number,
+	z: number,
+	n: number,
+	scale: number,
+	seed: number,
+	octaves: number
+)
+	local key = scale * 4096 + seed
+	local layer = layers[key]
+	if not layer or layer.scale ~= scale or layer.seed ~= seed then
+		layer = layerOf(key, scale, seed)
+	end
+	rowOf(layer, row, x, z, n, octaves)
 end
 
 -- Fractal value noise 0..1: `octaves` layers, each twice as fine and half as strong. `scale` = studs per lattice
@@ -163,10 +312,25 @@ function TerrainLayers.fbm(x: number, z: number, scale: number, seed: number, oc
 	if not layer or layer.scale ~= scale or layer.seed ~= seed then
 		layer = layerOf(key, scale, seed)
 	end
+	local count = octaves or 3
+	if layer.rowX == x and layer.rowOctaves == count then
+		local k = (z - layer.rowZ) * 0.25
+		local value = if k < layer.rowN then layer.row[k + 1] else nil
+		if value and layer.rowZ + k * 4 == z then
+			return value
+		end
+	end
+	if ahead > 1 and layer.x == x and layer.z == z - 4 then
+		-- the second column in a row that asks: the rest of the row will too
+		rowOf(layer, layer.row, x, z, ahead, count)
+		layer.rowX, layer.rowZ, layer.rowN, layer.rowOctaves = x, z, ahead, count
+		return layer.row[1]
+	end
+	layer.x, layer.z = x, z
 	local list = layer.octaves
 	local total, amp, norm = 0, 1, 0
 	local f = 1 / scale
-	for i = 1, octaves or 3 do
+	for i = 1, count do
 		-- valueNoise(x * f + i * 17.3, z * f - i * 9.1, seed + i * 13)
 		local octave = list[i] or octaveOf(layer, i)
 		local px, pz = x * f + i * 17.3, z * f - i * 9.1
@@ -427,14 +591,36 @@ type Edge = {
 }
 local edge: Edge? = nil
 
+-- 2026-12-24 (perf/teren2): and the two last rows of every block of a strip (a writer goes along z, then on to the next x):
+-- the first two of the block east of it. The ring row's records are not kept, the other's are copies (a writer fills its
+-- records again).
+type Kept = {
+	nz: number,
+	ring: { number }, -- heights and water of the row that is the next block's ring
+	ringLevels: { number },
+	heights: { number },
+	infos: { any },
+	levels: { number },
+}
+type Strip = {
+	material: MaterialFn?,
+	x: number, -- where its blocks end
+	blocks: { [number]: Kept }, -- by z0
+}
+local function newStrip(material: MaterialFn?, x: number): Strip
+	return { material = material, x = x, blocks = {} }
+end
+local west, strip = newStrip(nil, 0), newStrip(nil, 0) -- the strip before the one being written, and that one
+
 -- Voxel block for Terrain:WriteVoxels (resolution 4): nx * ny * nz cells, cell [i][j][k] covers
 -- x0 + 4(i-1) .. x0 + 4i, yBottom + 4(j-1) .. yBottom + 4j, z0 + 4(k-1) .. z0 + 4k (map-relative studs).
 -- Ground fills each cell up to LIFT under the height at its centre column (drawn at the height); cells between the
 -- ground and the water surface are water, filled the same way. Material names are strings; with `palette` (World/
 -- TerrainWriter) the cells hold its values instead (Enum.Material), a name it lacks is its Air.
 -- 2026-12-24: the layers a whole row of columns fills are one row copied, the air over a column is not walked, and a
--- block north to south after another takes the columns they share from it: `sample` and `water` have to give the same
--- answers for the same `material` function, and a record has to last until the block after the next.
+-- block north to south after another, or east of a strip of blocks, takes the columns they share from it: `sample` and
+-- `water` have to give the same answers for the same `material` function, and a record has to last until the block after
+-- the next.
 function TerrainLayers.voxels(
 	sample: SampleFn,
 	material: MaterialFn,
@@ -467,7 +653,36 @@ function TerrainLayers.voxels(
 	if before and not (before.material == material and before.x0 == x0 and before.z1 == z0 and before.nx == nx) then
 		before = nil
 	end
-	for i = 0, nx + 1 do
+	local xEnd = x0 + V * nx
+	if strip.material ~= material or strip.x ~= xEnd then
+		west = if strip.material == material and strip.x == x0 then strip else newStrip(nil, 0)
+		strip = newStrip(material, xEnd)
+	end
+	local kept: Kept? = if west.material == material and west.x == x0 then west.blocks[z0] else nil
+	if kept and kept.nz ~= nz then
+		kept = nil
+	end
+	local first = 0
+	if kept then
+		first = 2
+		heights[1], levels[1], infos[1] = kept.ring, kept.ringLevels, table.create(nz + 2, false)
+		local row, info, wet = kept.heights, kept.infos, kept.levels
+		local x = x0 + V / 2
+		ahead = 0
+		for _, k in { 0, nz + 1 } do -- (it was the ring of its own block: without its corners)
+			if k == 0 and before then
+				local n = before.nz + 1
+				row[1], info[1], wet[1] = before.heights[2][n], before.infos[2][n], before.levels[2][n]
+			else
+				local z = z0 + V * (k - 0.5)
+				local h, rec = sample(x, z)
+				row[k + 1], info[k + 1] = h, rec
+				wet[k + 1] = water(x, z, h, rec) or -math.huge
+			end
+		end
+		heights[2], infos[2], levels[2] = row, info, wet
+	end
+	for i = first, nx + 1 do
 		local row: { number } = table.create(nz + 2, 0)
 		local info: { any } = table.create(nz + 2, false)
 		local wet: { number } = table.create(nz + 2, -math.huge)
@@ -485,6 +700,7 @@ function TerrainLayers.voxels(
 		end
 		for k = from, to do
 			local z = z0 + V * (k - 0.5)
+			ahead = to - k + 1
 			local h, rec = sample(x, z)
 			row[k + 1], info[k + 1] = h, rec
 			wet[k + 1] = water(x, z, h, rec) or -math.huge
@@ -507,6 +723,7 @@ function TerrainLayers.voxels(
 		for k = 1, nz do
 			local h = hh[k + 1]
 			local info = row[k + 1]
+			ahead, painting = nz - k + 1, true
 			local gx = (he[k + 1] - hw[k + 1]) / (2 * V)
 			local gz = (hh[k + 2] - hh[k]) / (2 * V)
 			local mat: any = material(x, z0 + V * (k - 0.5), h, math.sqrt(gx * gx + gz * gz), info)
@@ -542,6 +759,7 @@ function TerrainLayers.voxels(
 				full = n
 			end
 		end
+		ahead, painting = 0, false
 		local mi: { { any } }, oi: { { number } } = table.create(ny), table.create(ny)
 		for j = 1, full do
 			mi[j], oi[j] = table.clone(base), table.create(nz, 1)
@@ -597,14 +815,12 @@ function TerrainLayers.voxels(
 				if low < level - V then
 					local a, c = i + LIP_SIDES[side][1], k + LIP_SIDES[side][2]
 					local ground = heights[a + 1][c + 1]
+					local rec = infos[a + 1][c + 1]
+					if a == 0 and kept then
+						ground, rec = sample(x0 - V / 2, z0 + V * (c - 0.5))
+					end
 					sill = low - LIFT
-					sillMat = material(
-						x0 + V * (a - 0.5),
-						z0 + V * (c - 0.5),
-						ground,
-						(level - ground) / V,
-						infos[a + 1][c + 1]
-					)
+					sillMat = material(x0 + V * (a - 0.5), z0 + V * (c - 0.5), ground, (level - ground) / V, rec)
 					if palette then
 						sillMat = palette[sillMat] or air
 					end
@@ -624,6 +840,20 @@ function TerrainLayers.voxels(
 		end
 		materials[i], occupancy[i] = mi, oi
 	end
+	local copies: { any } = table.create(nz + 2, false)
+	local records = infos[nx + 2]
+	for k = 2, nz + 1 do
+		local info = records[k]
+		copies[k] = if type(info) == "table" then table.clone(info) else info
+	end
+	strip.blocks[z0] = {
+		nz = nz,
+		ring = heights[nx + 1],
+		ringLevels = levels[nx + 1],
+		heights = heights[nx + 2],
+		infos = copies,
+		levels = levels[nx + 2],
+	}
 	edge = {
 		material = material,
 		x0 = x0,
