@@ -799,6 +799,8 @@ APPROACHES = [
     ]
 ] + [
     dict(mat="Cobblestone", poly=[(236, -147), (304, -147), (304, -123), (236, -123)]),  # the arena
+    # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
+    dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
 # kind: planter (a stone planter with a tree), bench (facing rot), Cart / Barrels / Crates (Data/Kit prop:market<Kind>)
 PLAZA = [
@@ -1083,6 +1085,76 @@ for _l in LOTS:
         _l["w"] -= _cut
         _l["x"] = round(_l["x"] - _side * _cut / 2 * math.cos(_r), 2)
         _l["z"] = round(_l["z"] + _side * _cut / 2 * math.sin(_r), 2)
+
+# 2026-12-24 (the critic's review of the game: "the Rynek has no walls, the street behind the main gate looks like a
+# village"): town houses close the Rynek's sides and Ulica Kupiecka. Laid on the finished plan with their own RNG: the
+# thatched cottages on Kupiecka go, every free front of the lines below takes a burgher house, wall to wall; gardens
+# are cut back round them, fillers and greens in their way dropped (_CLIP_ZONE), the rest of the city stays.
+INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half the street's width
+    dict(street="rynek", a=(262, -40), b=(262, 130), half=0.0, side=-1),
+    dict(street="rynek", a=(262, 130), b=(106, 130), half=0.0, side=-1),
+    dict(street="rynek", a=(106, -40), b=(262, -40), half=0.0, side=-1),
+    dict(street="kupiecka", a=(262, 56), b=(340, 58), half=9.0, side=-1),
+    dict(street="kupiecka", a=(340, 58), b=(433, 63), half=9.0, side=-1),
+    dict(street="kupiecka", a=(262, 56), b=(340, 58), half=9.0, side=1),
+    dict(street="kupiecka", a=(340, 58), b=(433, 63), half=9.0, side=1),
+]
+INFILL_OUT = {"h001", "h002", "h028", "h032"}
+
+
+def _infill(lots):
+    rng = random.Random(1224)
+    blocked = [street_poly(st, 1) for st in STREETS] + [WATER_POLY.buffer(4), BRIDGE_ZONE]
+    blocked += [Polygon(sq["poly"]).buffer(0.5) for sq in SQUARES]
+    blocked += [m["box_poly"].buffer(1.5) for m in MODELS]
+    blocked += [Polygon(a["poly"]) if "poly" in a else LineString(a["pts"]).buffer(a["w"] / 2 + 1, cap_style=2)
+                for a in APPROACHES if not a.get("pavement")]
+    blocked += [Point(x, z).buffer(4) for x, z in WELLS] + [Point(x, z).buffer(4) for x, z, _ in NPCS.values()]
+    blocked = unary_union(blocked)
+    inner = WALL_POLY.buffer(-16)
+    placed = [rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]) for l in lots]
+    out = []
+    for ln_ in INFILL_LINES:
+        (ax, az), (bx, bz) = ln_["a"], ln_["b"]
+        ln = math.hypot(bx - ax, bz - az)
+        ux, uz = (bx - ax) / ln, (bz - az) / ln
+        nx, nz = -uz * ln_["side"], ux * ln_["side"]
+        t = 0.0
+        while t < ln - 12:
+            done = False
+            for w, d in rng.sample([(16, 18), (15, 17), (14, 17)], 3) + [(13, 16), (12, 15), (12, 13)]:
+                off = ln_["half"] + 1.5 + d / 2
+                x = round(ax + ux * (t + w / 2) + nx * off, 1)
+                z = round(az + uz * (t + w / 2) + nz * off, 1)
+                rot = rot_for_front(-nx, -nz)
+                poly = rect_poly(x, z, w, d, rot)
+                if t + w > ln or not inner.contains(poly) or poly.intersects(blocked):
+                    continue
+                if any(poly.intersection(q).area > 0.05 for q in placed):
+                    continue
+                hs = [height_at(px, pz) for px, pz in list(poly.exterior.coords)[:4]] + [height_at(x, z)]
+                if max(hs) - min(hs) > 4:
+                    continue
+                placed.append(poly)
+                out.append(dict(id=f"i{len(out) + 1:03d}", kind="townhouse", style="burgher", x=x, z=z, w=w, d=d, rot=rot,
+                                floors=rng.choice([3, 3, 3, 2]), seed=rng.randrange(1, 99999), street=ln_["street"],
+                                arcade=False))
+                t += w
+                done = True
+                break
+            if not done:
+                t += 1
+    return out
+
+
+LOTS = [l for l in LOTS if l["id"] not in INFILL_OUT]
+INFILL = _infill(LOTS)
+mark_corners(INFILL)
+LOTS += INFILL
+_INFILL_ZONE = unary_union([rect_poly(l["x"], l["z"], l["w"] + 2, l["d"] + 2, l["rot"]) for l in INFILL])
+_CLIP_ZONE = _CLIP_ZONE.union(_INFILL_ZONE)
+_POST_ZONE = _POST_ZONE.union(_INFILL_ZONE)
+
 
 
 # ---------------------------------------------------------------- quays (miasto R11, 2026-12-22)
