@@ -760,6 +760,86 @@ def wheel(c, axis, R=1.9, w=0.32, spokes=8, rim='drewno', segs=12):
                  0.16, 0.12, up=(0, 0, 1), ends=False)
 
 
+HAY = random.Random(4)      # the v3 cart's hay draws from its own stream
+HAY_TOP = 5.3431           # the load's top over the ground: the game fits the cart by its height
+
+
+def haycock(m, x, y, z0, rx, ry, h, segs=9, yaw=0.0, p=2.0, prof=None, top=None):
+    """A flattened, round-topped haycock without a bottom: rings of a soft superellipse. `top` = world height of its
+    highest point (the whole haycock is moved to it)."""
+    prof = prof or ((1.0, 0.0), (0.88, 0.56), (0.5, 0.9))
+    v, n = [], segs
+    wob = [HAY.uniform(0.88, 1.1) for _ in range(n)]
+    for k, (r, t) in enumerate(prof):
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5 * (k % 2)) / n
+            c, s = math.cos(a), math.sin(a)
+            q = (abs(c) ** p + abs(s) ** p) ** (-1 / p) * r * (wob[i] + HAY.uniform(-0.06, 0.06))
+            px, py = rx * q * c, ry * q * s
+            v.append((x + px * math.cos(yaw) - py * math.sin(yaw), y + px * math.sin(yaw) + py * math.cos(yaw),
+                      z0 + h * t + (HAY.uniform(-0.05, 0.05) * h if 0 < k < len(prof) - 1 else 0)))
+    v.append((x, y, z0 + h))
+    if top is not None:
+        M = CTX[-1]
+        d = (top - max((M @ Vector(q)).z for q in v)) / (M.to_3x3() @ Vector((0, 0, 1))).z
+        v = [(a, b, c + d) for a, b, c in v]
+    f = []
+    for k in range(len(prof) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            a, b, c, d = k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i
+            f += [[a, b, d], [b, c, d]] if k % 2 == 0 else [[a, b, c], [a, c, d]]
+    o = (len(prof) - 1) * n
+    f += [[o + i, o + (i + 1) % n, len(v) - 1] for i in range(n)]
+    put(m, v, f)
+
+
+def lock(m, x, s, w, z0, drop, end=False):
+    """A lock of hay: a thin ragged fringe from inside the load over the rail (side s = -1 / 1) or, with `end`, over the
+    bed's end (x is then the place across it), its foot cut in three uneven tips."""
+    a, b, c = (2.45, 3.1, 3.2) if end else (1.25, 2.0, 2.1)
+    T = [drop * HAY.uniform(0.6, 1.25) for _ in range(3)]
+    k = HAY.uniform(-0.12, 0.12)
+    P = [(-0.3 * w, a, z0 + 0.36), (0.3 * w, a, z0 + 0.36), (-0.5 * w, b, z0 - 0.02), (0.5 * w, b, z0 + 0.02),
+         (-0.56 * w + k, c, z0 - T[0]), (-0.2 * w + k / 2, c - 0.02, z0 - 0.22 * drop), (0.02 * w + k, c + 0.03, z0 - T[1]),
+         (0.24 * w + k / 2, c - 0.02, z0 - 0.3 * drop), (0.58 * w + k, c, z0 - T[2])]
+    P += [(u, o - 0.06, z - 0.06) for u, o, z in (P[2], P[3], P[5], P[7])]
+    P += [(u, o - 0.02, z) for u, o, z in (P[4], P[6], P[8])]      # own tips: the soft shading of the two sides stays apart
+    F = [[0, 1, 3, 2], [2, 5, 4], [2, 3, 5], [3, 7, 5], [5, 7, 6], [3, 8, 7]]
+    back = {2: 9, 3: 10, 5: 11, 7: 12, 4: 13, 6: 14, 8: 15}
+    F += [[back.get(i, i) for i in f][::-1] for f in F[1:]]
+    v = [Vector((s * o, x + u, z) if end else (x + u, s * o, z)) for u, o, z in P]
+    if (v[3] - v[2]).cross(v[5] - v[2]).dot(Vector((s, 0, 0) if end else (0, s, 0))) < 0:
+        F = [f[::-1] for f in F]
+    put(m, v, F)
+
+
+def hay_load():
+    """Four overlapping haycocks resting on the bed between the racks, and twelve locks hanging over the rails and ends."""
+    bed = ((0.80, 0.0), (0.95, 0.5), (0.98, 0.72), (0.6, 0.95))
+    haycock('siano_jasne', -1.45, 0.0, 0.2, 1.65, 2.0, 2.1, 9, 0.0, 3.0, bed)
+    haycock('siano_jasne', 1.4, 0.0, 0.2, 1.6, 2.0, 2.4, 9, 0.0, 3.0, bed)
+    haycock('slomka_jasna', -0.45, -0.1, 1.75, 1.9, 1.6, 1.2, 8, 0.15, 2.2)
+    haycock('siano_jasne', 0.4, 0.12, 2.3, 1.45, 1.25, 1.2, 8, -0.2, 2.0, top=HAY_TOP)
+    for i, (x, s) in enumerate(((-2.5, -1), (-1.65, -1), (1.6, -1), (2.3, -1), (-2.35, 1), (-1.6, 1), (1.5, 1), (2.25, 1))):
+        lock('siano_jasne' if i % 3 == 1 else 'slomka_jasna', x, s, HAY.uniform(0.6, 0.8), 1.76, HAY.uniform(0.6, 0.95))
+    for y, s in ((-0.9, -1), (0.0, -1), (0.85, -1), (0.3, 1)):
+        lock('slomka_jasna', y, s, 0.7, 1.35, HAY.uniform(0.55, 0.8), True)
+
+
+def hay_spill(x, y, rx, ry):
+    """Dropped hay: a low ragged pat; its rim runs under the ground, down to the model's lowest point (its box is the game's)."""
+    n = 8
+    pts, inner = [], []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        k = (1.12 if i % 2 else 0.78) * HAY.uniform(0.88, 1.1)
+        pts.append((x + rx * 1.25 * k * math.cos(a), y + ry * 1.25 * k * math.sin(a), -0.2229))
+        inner.append((x + rx * 0.5 * math.cos(a), y + ry * 0.5 * math.sin(a), 0.13))
+    put('siano_jasne', pts + inner + [(x, y, 0.17)],
+        [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + [[n + i, n + (i + 1) % n, 2 * n] for i in range(n)])
+
+
 def s_woz():
     """Two-wheeled hay cart resting on its shafts, rack sides, a big lumpy hay load and a pitchfork."""
     patch('ziemia', 5.6, 4.4, 0.03, 11)
@@ -794,47 +874,20 @@ def s_woz():
                     y = rng.choice((-1, 1)) * rng.uniform(1.6, 2.0)
                     beam('slomka', (x, y, 1.4), (x + jitter(0.4), y * 1.08, 0.7), 0.12, 0.04)
             else:
-                # one soft mound (low noise, flattened) + a smaller crown: reads as hay, not as rocks
-                sphere('siano_jasne', (0.1, 0.0, 1.3), 1.0, 2, (3.15, 1.9, 1.0), lumpy=0.035)
-                # (the crown is as tall as the load's highest straw was: the game fits the cart by its height)
-                sphere('siano_jasne', (-0.1, 0.05, 1.6), 1.0, 1, (2.95, 1.75, 1.81), (0, 0, 0.12), lumpy=0.04)
-                hay = BVHTree.FromPolygons([CTX[-1].inverted() @ Vector(v) for v in GEO[(GRP[0], 'siano_jasne')][0]],
-                                           GEO[(GRP[0], 'siano_jasne')][1])
-                # 12 straw blades poking out of the edges (sides, ends), lighter straw; each starts inside the hay
-                for k in range(14):
-                    if k < 8:
-                        x = -2.6 + (k // 2) * 1.6 + jitter(0.3)
-                        y = (1 if k % 2 else -1) * rng.uniform(1.75, 1.95)
-                        z = rng.uniform(1.3, 2.1)
-                        p = Vector((x, y, z))
-                        q = p + Vector((jitter(0.25), (1 if y > 0 else -1) * rng.uniform(0.45, 0.7), rng.uniform(-0.45, 0.1)))
-                    elif k < 12:
-                        sx_ = 1 if k % 2 else -1
-                        p = Vector((sx_ * rng.uniform(2.7, 3.0), jitter(1.1), rng.uniform(1.2, 1.9)))
-                        q = p + Vector((sx_ * rng.uniform(0.45, 0.7), jitter(0.3), rng.uniform(-0.4, 0.1)))
-                    else:
-                        p = Vector((jitter(1.2), jitter(0.6), rng.uniform(2.7, 2.95)))
-                        q = p + Vector((jitter(0.5), jitter(0.5), rng.uniform(0.4, 0.6)))
-                        continue             # v3b: the two on top hung over the hay (the draws stay)
-                    mid = Vector((p.x * 0.6, 0.0, 1.6))
-                    hit = hay.ray_cast(p + (p - mid), mid - p)[0]
-                    if hit:
-                        d = hit + (mid - p).normalized() * 0.06 - p
-                        p, q = p + d, q + d
-                    beam('slomka_jasna', p, q, 0.09, 0.035)
+                hay_load()
+                for _ in range(94):      # the old load's draws: everything built after it stays as it was
+                    rng.random()
         # wheels on the axle (axle at bed underside)
         for sy in (-1, 1):
             wheel((0.0, sy * 1.95, R), 'y', R, 0.3, 8)
         tube('belki', (0, -2.1, R), (0, 2.1, R), 0.16, 6)
     # hay dropped on the ground + pitchfork leaning on the wheel
-    for x, y in ((-2.6, -2.9), (1.8, -3.2)):
-        sphere('siano_jasne' if V3 else 'siano', (x, y, 0.0), 0.7, 1, (1.4, 1.0, 0.5 if not V3 else 0.32),
-               lumpy=0.15 if not V3 else 0.06)
-        if V3:
-            for k in range(3):
-                a = rng.uniform(0, 6.28)
-                pp = Vector((x + 0.7 * math.cos(a), y + 0.5 * math.sin(a), 0.08))
-                beam('slomka_jasna', pp, pp + Vector((0.5 * math.cos(a), 0.4 * math.sin(a), 0.05)), 0.09, 0.035)
+    if V3:
+        for x, y, rx, ry in ((-2.5, -2.75, 1.15, 0.6), (1.7, -2.95, 0.8, 0.5)):
+            hay_spill(x, y, rx, ry)
+    else:
+        for x, y in ((-2.6, -2.9), (1.8, -3.2)):
+            sphere('siano', (x, y, 0.0), 0.7, 1, (1.4, 1.0, 0.5), lumpy=0.15)
     base = Vector((4.9, -1.6, 0.0))
     topp = Vector((3.5, -0.4, 3.9))
     beam('drewno', base, topp, 0.12, 0.12)
@@ -1475,7 +1528,7 @@ def make_obj(name, m, vf):
     bm.to_mesh(me)
     bm.free()
     for p in me.polygons:
-        p.use_smooth = False
+        p.use_smooth = name.startswith(('woz_siano', 'woz_slomka'))      # the cart's hay is soft
     ob = bpy.data.objects.new(name, me)
     col_exp.objects.link(ob)
     return ob
