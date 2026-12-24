@@ -312,7 +312,7 @@ def lantern(c, size=1.0, watts=220, rng=18, chain=0.0):
     x, y, z = c
     s = size
     if chain:
-        beam('metal', (x, y, z + 1.05 * s), (x, y, z + 1.05 * s + chain), 0.08)
+        beam('metal', (x, y, z + 0.85 * s), (x, y, z + 1.05 * s + chain), 0.08)      # out of the hood itself
     cyl('metal', (x, y, z + 0.55 * s), 0.62 * s, 0.45 * s, 4, 0.12 * s, (0, 0, math.pi / 4))
     box('ogien', (x, y, z), (0.7 * s, 0.7 * s, 1.0 * s))
     box('metal', (x, y, z + 0.5 * s), (0.82 * s, 0.82 * s, 0.12 * s))
@@ -326,7 +326,7 @@ def lamp_post(x, y, h=8.0, arm=(0, 1)):
     ax, ay = x + arm[0] * 1.9, y + arm[1] * 1.9
     beam('belki', (x, y, DZ + h - 0.3), (ax, ay, DZ + h - 0.3), 0.3)
     beam('belki', (x, y, DZ + h - 1.6), (x + arm[0] * 1.0, y + arm[1] * 1.0, DZ + h - 0.4), 0.22)
-    lantern((ax, ay, DZ + h - 1.6), 0.8, 200, 18, chain=0.0)
+    lantern((ax, ay, DZ + h - 1.6), 0.8, 200, 18, chain=0.46)       # up into the arm (2026-12-24: it hung 0.35 under it)
 
 
 # ================================================================ boardwalk pieces
@@ -463,8 +463,8 @@ def door(c, face, w=3.0, h=5.4, lamp=True):
         for z in (h * 0.25, h * 0.75):
             wall_box('metal', -w / 2 + 0.1, 0.2, -0.46, -0.36, z, z + 0.22)
         if lamp:
-            beam('metal', (w / 2 + 0.9, -0.1, h + 0.2), (w / 2 + 0.9, -1.2, h + 0.2), 0.14)
-            lantern((w / 2 + 0.9, -1.1, h - 0.6), 0.6, 120, 14)
+            beam('metal', (w / 2 + 0.9, 1.3, h + 0.2), (w / 2 + 0.9, -1.2, h + 0.2), 0.14)
+            lantern((w / 2 + 0.9, -1.1, h - 0.44), 0.6, 120, 14)          # its hood's tip in the bracket
 
 
 def roof(W, D, ez, rise, ov=1.2, mat='lupek', strip=None, rows=4, gable=None, barge=True):
@@ -635,8 +635,8 @@ def warehouse(c, W, D, H=10.0, roofm='dach', rise=None, hoist=True, seed=3, old=
             beam('belki', (-dw / 2 + 0.4, -0.55, 0.6), (-0.4, -0.55, dh - 0.6), 0.3, 0.4)
             for z in (1.2, dh - 1.2):
                 boxr('belki', -dw / 2 + 0.2, -0.3, -0.58, -0.48, z - 0.3, z + 0.3)
-            beam('metal', (dw / 2 + 1.3, -0.1, dh + 0.4), (dw / 2 + 1.3, -1.4, dh + 0.4), 0.14)
-            lantern((dw / 2 + 1.3, -1.3, dh - 0.5), 0.7, 150, 16)
+            beam('metal', (dw / 2 + 1.3, 0.2, dh + 0.4), (dw / 2 + 1.3, -1.4, dh + 0.4), 0.14)
+            lantern((dw / 2 + 1.3, -1.3, dh - 0.32), 0.7, 150, 16)
             win((-W / 2 + 2.2, -0.02, H * 0.75), '-y', 1.4, 1.6, lit=True)
             win((W / 2 - 2.2, -0.02, H * 0.75), '-y', 1.4, 1.6, lit=False)
             # hanging sign: crate pictogram
@@ -814,7 +814,7 @@ def big_ship(c, rz=0.0, furled=0, stripe='pas', group='statek', flags=('czerwien
         boxr('zloto', -B / 2 * 0.7, B / 2 * 0.7, y0 - 0.3, y0 + 0.05, 5.7, 6.0)
         # rudder + stern lantern
         boxr('kadlub2', -0.3, 0.3, y0 - 1.1, y0 - 0.1, -2.0, 5.0)
-        beam('metal', (0, y0 + 0.2, zd + 5.0), (0, y0 - 0.9, zd + 6.2), 0.2)
+        beam('metal', (0, y0 + 0.8, zd + 3.6), (0, y0 - 0.9, zd + 5.05), 0.24)      # from the poop's edge to the lantern's foot
         lantern((0, y0 - 0.9, zd + 5.6), 1.0, 260, 22)
         # forecastle platform with rail
         fy0 = y0 + 0.8 * L
@@ -1178,7 +1178,7 @@ def captain(c, board_c):
             boxr('deski', nx - 0.75, nx + 0.75, -0.12, 0.12, 0.9, 2.2) if k == 0 else None
             box('papier', (nx, -0.2, nz), (0.8, 0.05, 1.0), (0, 0.08 * (k - 1), 0))
         beam('metal', (-3.0, -0.3, 7.0), (-3.7, -1.3, 7.0), 0.12)
-        lantern((-3.7, -1.3, 6.2), 0.6, 140, 14)
+        lantern((-3.7, -1.3, 6.38), 0.6, 140, 14)
     G = 'pomosty'
 
 
@@ -1768,6 +1768,7 @@ def fish_market():
         prism('deski', [(-1.6, 0), (-0.6, 0.6), (0.6, 0.55), (1.1, 0.1), (1.6, 0.6), (1.6, -0.6), (1.1, -0.1), (0.6, -0.55), (-0.6, -0.6)], 0.2,
               mtx((0, 0, 0), (math.pi / 2, 0, 0)) if False else None)
         box('zloto', (-1.0, -0.12, 0.1), (0.22, 0.1, 0.22))
+    beam('belki', (cx - Wx / 2, cy, zt + 0.35), (cx + Wx / 2, cy, zt + 0.35), 0.3)      # the tie beam the lanterns hang from
     for k in range(4):
         lantern((cx - 6.0 + k * 4.0, cy, zt - 0.9), 0.6, 110, 14, chain=0.6)
     for (bx, by_) in ((cx - 8.0, cy - 6.4), (cx - 6.6, cy - 6.6)):
@@ -2651,9 +2652,10 @@ def paving3():
             quad(rr.choice(('bruk', 'k_dark', 'bruk2')), (x - w, y - h, b0), (x + w, y - h * 0.8, b0), (x + w * 0.8, y + h, b0), (x - w * 0.9, y + h, b0))
 
 
-def stone_run(a, b_, z0, z1, thick=1.6, seed=1, batter=0.35, cope=True, face=1, courses=2, step=5.0, ivy=False):
+def stone_run(a, b_, z0, z1, thick=1.6, seed=1, batter=0.35, cope=True, face=1, courses=2, step=5.0, ivy=False, tones=()):
     """A run of old rubble wall from a to b_: uneven stones by courses on the outer face, a rough coping. face +1: the
-    seen side is to the left of a -> b_, 0: both sides."""
+    seen side is to the left of a -> b_, 0: both sides. tones: large patches of other stone, every few fields one of
+    them in turn."""
     rr = random.Random(seed)
     a, b_ = Vector((a[0], a[1], 0)), Vector((b_[0], b_[1], 0))
     d = b_ - a
@@ -2668,7 +2670,11 @@ def stone_run(a, b_, z0, z1, thick=1.6, seed=1, batter=0.35, cope=True, face=1, 
                     ya = s * (thick / 2 + batter * (1 - c / courses))
                     yb = s * (thick / 2 + batter * (1 - (c + 1) / courses))
                     q = [(xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb)]
-                    poly(rr.choice(('kamien', 'kamien', 'kamien', 'skala')), q if s < 0 else q[::-1])
+                    m = rr.choice(('kamien', 'kamien', 'kamien', 'skala'))
+                    if tones:
+                        k = 2 * i + 3 * c + seed
+                        m = tones[(k // 2 + c) % len(tones)] if k % 5 in (0, 2) else 'kamien'
+                    poly(m, q if s < 0 else q[::-1])
                     if rr.random() < 0.7:       # proud stones
                         x, z, w, h = rr.uniform(xa + 0.8, xb - 0.8), rr.uniform(za + 0.5, zb - 0.4), rr.uniform(0.5, 1.0), rr.uniform(0.3, 0.5)
                         y = s * (abs(ya) + 0.02)
@@ -2742,7 +2748,8 @@ def terraces():
     for key, pts in WALL.items():
         for i, (a, b_) in enumerate(zip(pts, pts[1:])):
             f = 1 if key == 'w' else -1
-            stone_run(a, b_, DZ - 0.6, TZ + 2.2, 1.8, 80 + i + (20 if key == 'e' else 0), 0.7, face=f, courses=2, step=5.5, ivy=True)
+            stone_run(a, b_, DZ - 0.6, TZ + 2.2, 1.8, 80 + i + (20 if key == 'e' else 0), 0.7, face=f, courses=2, step=5.5, ivy=True,
+                      tones=('kamien2', 'skala', 'k_dark', 'kamien2', 'skala'))
             # the inner side over the lawn: a single course
             stone_run(a, b_, TZ - 0.1, TZ + 2.2, 1.8, 90 + i, 0.0, face=-f, courses=1, cope=False, step=9.0)
         for i, (x, y) in enumerate(pts[1:-1]):   # buttresses at the bends
@@ -3021,9 +3028,13 @@ def great_anchor():
                 cyl('metal', (0, 0, 0), 0.6, 1.7, 6, 0.48)
                 cyl('metal', (0, 0, 1.7), 0.75, 0.35, 6, 0.4)
             p0, p1 = Vector((x, y, 1.6)), Vector((3.0 * math.cos(a), 3.0 * math.sin(a), 2.7))
-            pm = (p0 + p1) / 2 - Vector((0, 0, 0.8))
-            beam('rdza', p0, pm, 0.26, 0.4)
-            beam('rdza', pm, p1, 0.26, 0.4)
+            at_ = lambda t: p0.lerp(p1, t) - Vector((0, 0, 0.62 * 4 * t * (1 - t)))
+            for j in range(4):        # four thin iron links, lying and standing in turn
+                u, v = at_(j / 4 - (0.03 if j else 0)), at_((j + 1) / 4 + (0.03 if j < 3 else 0))
+                w, h = ((v - u).cross(Vector((0, 0, 1))).normalized(), (v - u).cross((v - u).cross(Vector((0, 0, 1)))).normalized())
+                if j % 2:
+                    w, h = h, w
+                hull('metal', [e + q for e in (u, v) for q in (w * 0.14, w * -0.14, h * 0.1)])
         for s in (-1, 1):
             beam('metal', (s * 2.9, 0, 3.0), (s * 2.9, 0, 5.2), 0.2)
             lantern((s * 2.9, 0, 5.8), 0.85, 240, 18)

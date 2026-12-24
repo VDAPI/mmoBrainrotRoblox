@@ -1,8 +1,15 @@
 # Wpisy do plików wspólnych: swiat.port-mgiel v03 (miasto; port zostaje v02)
 
 `v03.glb` to sam drugi plik gry, **miasto** (`world_fog_harbor_town_01`, umieszczenie `port_mists_town`). Port na wodzie
-(`world_fog_harbor_01`: nabrzeże, mola, statki, domy na palach) zostaje z `v02.glb` bez zmian. Początek układu, obrót
+(`world_fog_harbor_01`: nabrzeże, mola, statki, domy na palach) zostaje z `v02.glb` (poprawione tylko latarnie). Początek układu, obrót
 i poziomy te same (woda z 0, bruk i ląd z 3).
+
+## Poprawki po krytyku (2026-12-24, te same pliki; ocena była 87)
+- **Latarnie** (oba pliki, także `v02.glb` portu): wszystkie latarnie na słupach moli, przy drzwiach i na rufach statków wisiały
+  0.13–0.35 pod ramieniem albo bez zaczepu; teraz łączą się z ramieniem, wspornikiem lub belką. W hali targu rybnego
+  doszła belka, na której wiszą.
+- **Łańcuchy pomnika**: ciemne, cienkie, obwisłe, po cztery ogniwa. **Mur**: duże łaty innego kamienia jak na filarach bramy.
+- Port na wodzie w grze: 30 602 trójkąty; wgrać trzeba oba pliki.
 
 ## Co się zmieniło względem v02 (krytycy 63: rząd domów-pudełek, ślepe tyły, brak bramy i bruku, zabawkowa latarnia)
 - **Brama Portowa** na wjeździe (0, −92.4): kamienny łuk między dwoma filarami (przejazd x −5.5…5.5, prześwit 12), nad nim
@@ -20,7 +27,7 @@ i poziomy te same (woda z 0, bruk i ląd z 3).
 - Kratki okien 2 × 3 (dwie poprzeczki), żeby nie układały się w krzyż.
 
 ## Kit / import
-- `v03.glb`: **31 871 trójkątów** (limit 32 000), 50 siatek + znacznik `world_fog_harbor_town_01__ref`; największa
+- `v03.glb`: **31 915 trójkątów** (limit 32 000), 50 siatek + znacznik `world_fog_harbor_town_01__ref`; największa
   `port_brama` ok. 3 500. Obrys x −106…111.7, y −104.0…50.1, z −3.2…43.2 (ok. 218 × 154 × 46). W grze siatki łączą się po
   materiale: 55 siatek, największa 11 935.
 - Nowe kolory: `tynk3` #B7A27C, `tynk4` #98A3A3, `tynk5` #B08A76, `okien2` #6B3A2E, `okien3` #4F6B4A, `rdza` #6E4632,
