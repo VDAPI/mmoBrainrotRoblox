@@ -174,7 +174,7 @@ Start po zrzutach ze Studio (§1). Każda rzecz ma własny brief; wszystkie zost
 
 **`postac.awans_uklady`** · vfx-artysta + programista · `EffectsController`, `PreviewFxPlan.burst`, `PreviewFx`, `LevelUpStyle`
 1. Pięć nowych układów, każdy z własnym otwarciem (nie wspólny błysk + gwiazdy + kółko), 1,8–2,4 s, limity `Vfx/Library`.
-2. `aurora` (obie Zorze): 3 falujące wstęgi Beam wokół postaci. `growth` (Krąg Zbieracza): pędy wyrastają spiralą, liście opadają.
+2. `aurora` (Awans Zorzy, v1 po Play 2026-12-24): 3 zasłony wstają od kolan nad głowę wokół postaci, z przodu do pasa; światło nie sięga ziemi. `growth` (Krąg Zbieracza): pędy wyrastają spiralą, liście opadają.
 3. `icecrown` (Mroźny krąg, Awans Szronu): 7 brył lodu wybija z ziemi w koronę i pęka w pył.
 4. `moon` (Księżycowy Blask, Wschód Księżyca): półksiężyc wschodzi zza pleców do nad głowy. `howl` (Awans Wycia): widmowy łeb wilka podnosi pysk.
 5. Od 2026-12-23 każdy z 15 stylów i awans bez kosmetyku ma własną scenę (`Logic/LevelUpScene`), także Blask, Trofeum Łowcy, Runy,
