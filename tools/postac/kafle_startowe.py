@@ -55,7 +55,7 @@ print(require("@lune/serde").encode("json", out))
 """
 OVER = 2
 AZ, EL, DIST, LENS = 16, 3, 40, 200
-WIDE = 3.00  # studs across a cell: the face counts more than the elbows
+WIDE = 3.25  # studs across a cell: a pauldron and the arrows fit
 FADE = 14  # px
 TOP = 0.42  # studs over the crown of the bare head
 
