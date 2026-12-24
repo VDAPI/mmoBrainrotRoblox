@@ -84,14 +84,14 @@ for b, d in ((315, 40), (110, 38)):
 # 3 the burial chamber: walls of niches, the lord of the chamber on his dais by the way on ------------------------------------
 for x in (6, 37.5, 69):
     put('niches', x, -88, 0, [1.03, 1, 1.02])
-for x in (21.8, 53.2):  # two arches of the vault right across the chamber
+for x in (21.8,):  # an arch of the vault right across the chamber; a second one would cut off the lord's head
     put('rib_03', x, 35.1, 180, y=0); put('rib_03', x, -89.1, 0, y=0)
 for x in (37, 68):
     put('niches', x, 34.5, 180, [1.03, 1, 1.02])
-put('niches', 101.5, -60, -90, [1.05, 1, 1.02]); put('niches', -26.5, -61, 90, [1.03, 1, 1.02])
+put('niches', 101.5, -75, -90, [1.0, 1, 1.02]); put('niches', -26.5, -61, 90, [1.03, 1, 1.02])
 put('king_03', -15, -77, 45, 1.12, [((0, -12.5, 7), WARM, 38, 1.7)]); put('offering', -6.5, -68.5, 45, .95)
-# 50 studs high in a tall bay of his own (CaveShapes); candle light from below, cold light on the wall behind him
-put('king_05', 110.5, -23, -90, 1.7, [((0, -12.5, 9.5), WARM, 40, 1.8), ((-10, 4, 19), COLD, 38, 1.0), ((2, -13, 19), COLD, 40, 2.3)], y=-.2)
+# 60 studs high in a tall bay of his own (CaveShapes); candle light from below, cold light on his face
+put('king_05', 112, -33, -90, [2.25, 1.8, 2.1], [((0, -12.5, 9.5), WARM, 40, 1.3), ((-6, -11, 21), '#C4D0F0', 40, 2.4), ((6, -11, 15), COLD, 40, 1.6)], y=-.2)
 put('tomb', 88, -76, -48, .95)
 put('king_01', -20, 27, 135, 1.05); put('tomb', -17, 10, 75, .95)
 gate(2, 3, 61, [1.3, 1, 1]); put('brazier', 88, 27, -140, 1.05, FLAME(8, .8, 32))
@@ -101,12 +101,12 @@ for x, z in ((72, -72),):
 # 4 the Altar Hall: the drowned head in the apse, bowl-bearing kings, ribs ---------------------------------------------------
 H4 = R[4]
 put('head', 270, H4['z'], -90, 1.06, [((10, -22, 2), VIOLET, 30, .7), ((6, -21, 34), '#FFE2BE', 34, .9), ((-11, -24, 19), '#FFE2BE', 38, 2.0)], y=-2.6)
-put('altar', 236.6, H4['z'] - 9.5, -90, [.95, .85, .72], [((8, -4.4, 4), WARM, 28, .9)])
+put('altar', 236.6, H4['z'] + 12, -90, [.95, .85, .72], [((-8, -4.4, 4), WARM, 28, .9)])
 for k in range(8):
     b = 22.5 + 45 * k; ring('rib_04', 4, b, 64.3, y=2)
     if k != 4:
         ring('pier', 4, b, 62.5, s=[1.05, .85, 1.03])
-ring('king_02', 4, 45, 58.7, s=1.12, lights=FLAME(16, 1.7, 36, -6)); ring('king_02', 4, 315, 58.7, s=1.12)
+ring('king_02', 4, 45, 58.7, s=1.12, lights=FLAME(12, 1.1, 36, -10)); ring('king_02', 4, 315, 58.7, s=1.12)
 for b in (45, 90, 135, 270, 315):
     ring('wall', 4, b, 56.8 if b == 135 else 62, s=[1.45, .9, 1.05])
 ring('king_01', 4, 90, 56.8, s=1.12); ring('king_01', 4, 270, 56.8, s=1.12)
@@ -136,8 +136,8 @@ for b in (24, 156):  # between them the sarcophagi of their queens, their feet i
     ring('tomb', 6, b, 58.2, turn=-6 if b == 24 else 6, s=1.45, y=WATER - .6, lights=[((0, -5, 7), WARM, 32, 1.3)] if b == 156 else [((0, -5, 9), COLD, 36, 1.1)])
 for k in range(8):
     ring('rib_06', 6, 22.5 + 45 * k, 65.76, y=-5)
-# the first king: 40 % greater than the others, at the head of his deep nave; the wall behind him stands in cold light
-put('king_02', -93.2, 217, 180, 1.8, [((0, -9.5, 13.6), VIOLET, 36, 1.4), ((-7, -13, 15), COLD, 40, 2.0), ((3, 9.5, 24), COLD, 40, 2.4)], y=-13.4)
+# the first king: twice the others, at the head of his deep nave; cold light on him from the front, the wall behind him dark
+put('king_02', -93.2, 219, 180, [2.5, 1.9, 2.5], [((0, -9.5, 10), VIOLET, 32, .8), ((-2.5, -10, 14.5), '#C4D0F0', 40, 2.2), ((2.5, -8.5, 18), '#C4D0F0', 40, 1.8)], y=-17)
 for x, t in ((-108.5, 10), (-78, -10)):  # two lit boats at his feet
     put('boat', x, 208, t, 1.25, [((0, -1, 5), WARM, 34, 1.2)], y=WATER)
 ring('boat_02', 6, 43, 55, turn=6, s=[1.25, 1.05, 1.25], y=WATER); ring('boat_02', 6, 138, 55, turn=-8, s=[1.25, 1.05, 1.25], y=WATER)

@@ -751,7 +751,18 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = 198, z = 50, r = 26, h = 50, dy = 2, plan = "octagon", ceil = "corbel" },
 		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
-		{ kind = "niche", x = -69, z = 169, r = 18, h = 40, dy = -5, plan = "rect", hx = 16, hz = 23, ceil = "corbel" },
+		{
+			kind = "niche",
+			x = -69,
+			z = 159.6,
+			r = 18,
+			h = 47,
+			dy = -5,
+			plan = "rect",
+			hx = 16,
+			hz = 32,
+			ceil = "corbel",
+		},
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
 		-- its procession way, from the causeway to the first king's nave
@@ -777,7 +788,7 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
 		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
 		-- the tall bay over the lord of the burial chamber (team model `king_05`)
-		{ kind = "niche", x = 67.4, z = -17, r = 18, h = 50, plan = "rect", hx = 26, hz = 14, ceil = "vault" },
+		{ kind = "niche", x = 63, z = -24.4, r = 18, h = 58, plan = "rect", hx = 30.4, hz = 20, ceil = "vault" },
 	},
 }
 
