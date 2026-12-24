@@ -722,7 +722,7 @@ def hang(lone, place):
 # the drawn light is lifted in its own hue: the ambient light and the ground colours to a least luminance, and a soft
 # fill light over the middle of every room (Logic/CaveModels.fills).
 AMBIENT, OUTDOOR, GROUND = 0.36, 0.24, 0.09
-FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8}
+FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8, 'meadows_cave': 0.66}
 DARK = {'frostpeak_cave': 0.04}  # the ground stays darker here: the monsters are of the ice's own colour
 PALE = {'frostpeak_cave': 0.27, 'frostpeak_grotto': 0.27}  # ice and snow throw more of it back
 

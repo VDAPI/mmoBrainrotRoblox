@@ -14,7 +14,7 @@ C = {
     'cap': ('#174A4B', 'Sand'), 'cap2': ('#3A8069', 'Sand'), 'stem': ('#8C9C80', 'Fabric'),
     'gill': ('#1F7562', 'Neon', 1.5), 'spot': ('#63BA9C', 'Neon', 1.5), 'worm': ('#6FE0D0', 'Neon', 2.0),
     'water': ('#5C9793', 'Ice', 0, 0.94), 'fall': ('#83B8B2', 'Ice'), 'foam': ('#9CCFC8', 'Ice'),
-    'mist': ('#A9D2CA', 'SmoothPlastic', 0, 0.16), 'frost': ('#8CCBFF', 'Neon', 1.5),
+    'sheen': ('#8FC4BC', 'Neon', .6), 'mist': ('#A9D2CA', 'SmoothPlastic', 0, 0.16), 'frost': ('#8CCBFF', 'Neon', 1.5),
     'bark': ('#4E3D2E', 'Wood'), 'bark_d': ('#2E251D', 'Wood'), 'wood_l': ('#A8845A', 'Wood'),
     'straw': ('#8E7646', 'Fabric'), 'hole': ('#0C1110', 'SmoothPlastic'), 'comb': ('#8F6326', 'Sand'),
     'honey': ('#B8741E', 'Neon', 1.1), 'bone': ('#CFC6A8', 'SmoothPlastic'), 'fur': ('#4A3526', 'Fabric'),
@@ -145,9 +145,11 @@ def cyl(m, c, r, h, n=10, r2=None, M=None, rot=(0, 0, 0), smooth=False):
     add(m, vs, [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)] + [tuple(reversed(range(n))), tuple(range(n, 2 * n))], smooth, q)
 
 
-def sheet(m, P, nu, nv, both=True, smooth=True, M=None, off=0.06):
+def sheet(m, P, nu, nv, both=True, smooth=True, M=None, off=0.06, flip=False):
     vs = [Vector(P(i / nu, j / nv)) for j in range(nv + 1) for i in range(nu + 1)]
     fs = [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)]
+    if flip:  # one side only: the game draws no backs
+        fs = [tuple(reversed(f)) for f in fs]
     add(m, vs, fs, smooth, M)
     if both:
         nrm = (vs[1] - vs[0]).cross(vs[nu + 1] - vs[0]); nrm = nrm.normalized() * off if nrm.length > 1e-6 else Vector((0, off, 0))
@@ -386,7 +388,7 @@ def waterfall():
                 z = z0 + (z1 - z0) * v; c, w = at_(z); e = 2 * u - 1; p = min(1, 4 * v + .1, 5 * (1 - v) + .08) if ragged else 1
                 x = c + u0 * w + e * k0 * w * p * (1 + (.25 * math.sin(z * .6 + ph + u0 * 9) if ragged else 0)) + (0 if ragged else .35 * math.sin(z * .55 + e * 2 + ph) * abs(e))
                 return x, surf(x, z, off) - (0 if ragged else -.5 * e * e), z
-            sheet(m, P, cols, rows, both=False)
+            sheet(m, P, cols, rows, both=False, flip=True)
         lane('water', 0, 1, top, -2.5, 0, max(3, round(w1 / 2)), 24)
         n = max(1, round(w1 / 5))
         for k in range(n + 1):  # lighter tongues: some the whole way, some from a lip only
@@ -396,15 +398,21 @@ def waterfall():
             c, w = at_(h); m = max(2, round(w * .8))
             for k in range(m):
                 dz = q.uniform(-1.5, 1.2); x0 = c - w + 2 * w * (k + q.uniform(.2, .8)) / m; L = q.uniform(2.5, 10); b = q.uniform(.4, 1.0)
-                sheet('foam', lambda a, v: (x0 + (2 * a - 1) * b * (1 - v) ** .7 + .2 * math.sin(v * 5 + k), surf(x0, h + dz - L * v, .75), h + dz - L * v), 1, 4, both=False)
+                sheet('foam', lambda a, v: (x0 + (2 * a - 1) * b * (1 - v) ** .7 + .2 * math.sin(v * 5 + k), surf(x0, h + dz - L * v, .75), h + dz - L * v), 1, 4, both=False, flip=True)
         c, w = at_(0)
         for k in range(round(w * 1.6) + 3):  # foam on the lake at its foot
             x = c + q.uniform(-1.25, 1.25) * w; d = q.random() ** 1.5; ball('foam', (x, face(x, 0) - 3 - d * 6, .72), (q.uniform(.8, 1.9) * (1.2 - .6 * d), q.uniform(.6, 1.3), q.uniform(.35, .9) * (1.1 - d)), 6, 2)
         return at_
     stream(-7, 11, 17.5, 55, 0); stream(12.5, 7.5, 11.5, 54, 2.1); stream(-20.6, 3.6, 5.6, 53.5, 4.4)
-    # one narrow thread of falling water beside them; the game lets water run down this mesh alone (TownFx "waterfall")
-    x = 23.6; y = face(x, 0) - 2.6; rock('rock', (x + .6, y + .7, 19.4), (3, 2.6, 1.7), 77, 12, 'moss'); sheet('fall', lambda u, v: (x + (u - .5) * (1 + 1.6 * v + .4 * math.sin(v * 11)) + .5 * math.sin(v * 5), y - .1 - 1.2 * (1 - (2 * u - 1) ** 2) * .3, 18.5 - 20.5 * v), 2, 8, both=False)
-    for k, (x, y, r, h) in enumerate([(-15, -1, 7, 3.4), (-6, -2, 9, 4.8), (4, -1.4, 7, 3.8), (13, -1.5, 8, 4.2)]):
+    # the last drop of the great stream; the game lets water run down this mesh alone (TownFx "waterfall")
+    x = -7; y = min(face(x + d, 1) for d in (-4, 0, 4)) - 2.6; rock('rock', (23.6, face(23.6, 0) - 1.9, 12), (3, 2.6, 4), 77, 12, 'moss')
+    sheet('fall', lambda u, v: (x + (u - .5) * (6.4 + 5 * v ** .7) + .5 * math.sin(v * 5) + .35 * math.sin(v * 9 + 5 * u), y - .7 * math.sin(u * pi) - .8 * v, 12.6 - 14 * v + (3.2 * math.sin(u * pi) + 1.1 * math.sin(u * 14)) * (1 - v)), 8, 8, both=False, flip=True)
+    # light thrown back by the lake: broken streaks before every stream, wide by the foam, thin and short towards the shore
+    for cx, w, n in ((-7, 11, 34), (12.5, 7.5, 20), (-20.6, 4, 9)):
+        for k in range(n):
+            d = (k + q.random()) / n; X = cx + q.uniform(-1, 1) * w * (1 - .35 * d); Y = face(cx, 0) - 4.5 - 15 * d; L = q.uniform(1.6, 5) * (1.15 - .7 * d); b = q.uniform(.5, 1.2) * (1.3 - .6 * d); t = q.uniform(-.3, .3)
+            add('sheen', [(X - L, Y - t, 1.22), (X - L * .3, Y - b, 1.22), (X + L * .5, Y - b * .7 + t, 1.22), (X + L, Y + t, 1.22), (X + L * .2, Y + b, 1.22), (X - L * .5, Y + b * .8, 1.22)], [(0, 1, 2, 3, 4, 5)])
+    for k, (x, y, r, h) in enumerate([(-19, -1, 7, 5), (-7, -2, 11, 8), (4, -1.4, 7, 4.6), (13, -1.5, 9, 7)]):
         ball('mist', (x, face(x, 0) - 3.5 + y, 1), (r, r * .3, h), 9, 4)
     # rock between the streams: broken ribs that the water runs round, not one of them the whole way up
     for k, (x, z, s, h) in enumerate([(3.6, 47, 2.2, 4.6), (2.6, 39.5, 2.9, 3), (4.3, 29, 2.3, 5), (3.4, 20, 3.2, 3), (4.8, 8, 2, 5), (4.2, 1, 3.6, 3), (-15.6, 49, 1.9, 4), (-16.4, 40, 2.6, 3), (-17, 30, 1.7, 5.5), (-17, 19.5, 2.4, 2.8), (-18, 7, 1.7, 5),
@@ -516,36 +524,26 @@ def wall():
 
 
 def carpet():
-    """a ragged patch of moss, under 0.5 high: a noise field over 38 x 26 cut into tufts, near the earth's colour at its torn edge, lighter in
-    uneven islands inside, bare gaps between, loose tufts round it"""
-    q = random.Random(7); st = 1.55; nx, ny = 27, 21; V = {}; T = {'turf_d': ([], []), 'turf': ([], []), 'turf_l': ([], [])}
+    """moss that spreads over the earth, 0.15-0.35 high, 38 x 26: no sheet but some 300 loose cushions with jagged edges, close and large on
+    uneven islands, small and scattered towards the rim, the ground between them (nothing for the engine to melt into one stepped plate)"""
+    q = random.Random(7); done = []
 
     def field(x, y):
         d = math.hypot(x / 18.5, y / 12.5)
-        return .98 - d + .55 * noise.noise((x * .11, y * .11, 4.2)) + .34 * noise.noise((x * .33, y * .33, 8.1))
-    for j in range(ny):
-        for i in range(nx):
-            x = (i - (nx - 1) / 2 + (.5 if j % 2 else 0)) * st + q.uniform(-.42, .42) * st; y = (j - (ny - 1) / 2) * st * .87 + q.uniform(-.38, .38) * st
-            f = field(x, y); V[i, j] = (x, y, f, -.06 + .5 * min(1, max(0, f * 1.7)) ** .6 * q.uniform(.65, 1))
-    for j in range(ny - 1):
-        for i in range(nx - 1):
-            a, b, c, d = V[i, j], V[i + 1, j], V[i, j + 1], V[i + 1, j + 1]
-            for t in (((a, b, c), (b, d, c)) if j % 2 == 0 else ((a, b, d), (a, d, c))):
-                f = sum(v[2] for v in t) / 3
-                if f < .05 or min(v[2] for v in t) < -.12:
-                    continue
-                g = f + .28 * noise.noise((t[0][0] * .5, t[0][1] * .5, 1.7)) + q.uniform(-.08, .08); m = 'turf_d' if g < .3 else 'turf' if g < .68 else 'turf_l'
-                vs, fs = T[m]; o = len(vs); vs += [(v[0], v[1], v[3] if v[2] > .05 else -.08) for v in t]; fs.append((o, o + 1, o + 2))
-    for m, (vs, fs) in T.items():
-        add(m, vs, fs)
-    for k in range(150):  # tufts: a leaf of two points lying out from the edge, loose ones further off, a few on the islands
-        a = q.uniform(0, 2 * pi); d = .2
-        while d < 1.5 and field(math.cos(a) * 18.5 * d, math.sin(a) * 12.5 * d) > .1:
-            d += .04
-        d += q.uniform(-.06, .05) if k % 5 else q.uniform(.08, .3) if k % 10 else -q.uniform(.2, .5); x, y = math.cos(a) * 18.5 * d, math.sin(a) * 12.5 * d
-        for w in (-.5, .5):
-            t = a + w + q.uniform(-.3, .3); L = q.uniform(.7, 2); u, v = math.cos(t), math.sin(t); b = .3 * L
-            add('turf_d' if k % 3 else 'turf', [(x - v * b, y + u * b, .0), (x + v * b, y - u * b, .0), (x + u * L, y + v * L, .05), (x + u * L * .35, y + v * L * .35, .34)], [(1, 2, 3), (2, 0, 3), (0, 1, 3)])
+        return .92 - d + .6 * noise.noise((x * .12, y * .12, 4.2)) + .3 * noise.noise((x * .35, y * .35, 8.1))
+    for k in range(9000):
+        x, y = q.uniform(-21, 21), q.uniform(-15, 15); f = field(x, y)
+        if f < -.1 or len(done) >= 300:
+            continue
+        R = .34 + 1.25 * min(1, max(0, f + .06)) * q.uniform(.6, 1.2)
+        if any(math.hypot(x - a, y - b) < (R + r) * (.58 if f > .2 else .8) for a, b, r in done):
+            continue
+        done.append((x, y, R)); n = q.choice((7, 8, 9)) if R > .8 else 5; t0 = q.uniform(0, 6); st = q.uniform(.75, 1.3)
+        g = f + q.uniform(-.2, .2); m = 'turf_d' if g < .24 else 'turf' if g < .6 else 'turf_l'
+        rim = []
+        for i in range(n):  # long and short points in turn
+            a = t0 + 2 * pi * (i + q.uniform(-.25, .25)) / n; u = R * (q.uniform(1.0, 1.25) if i % 2 else q.uniform(.72, .95)); rim.append((x + math.cos(a) * u * st, y + math.sin(a) * u / st, -.05))
+        add(m, rim + [(x + q.uniform(-.2, .2) * R, y + q.uniform(-.2, .2) * R, .12 + .1 * R * q.uniform(.7, 1.1))], [(i, (i + 1) % n, n) for i in range(n)])
 
 
 def bearden():
@@ -596,41 +594,40 @@ def bearden():
 
 
 def fang_mark(M, s=1):
-    """Grimrok's sign: two tusks under a brow, standing off the cloth (front -Y)"""
+    """Grimrok's sign: two tusks, standing off the cloth (front -Y)"""
     for k in (-1, 1):
         add('bone', [(k * .25 * s, -.06, .5 * s), (k * 1.25 * s, -.06, .75 * s), (k * .95 * s, -.06, -.35 * s), (k * .5 * s, -.06, -1.3 * s)],
             [(0, 1, 2, 3) if k < 0 else (0, 3, 2, 1), (3, 2, 1, 0) if k < 0 else (1, 2, 3, 0)], False, M)
-    box('bone', (0, -.08, 1.15 * s), (2.7 * s, .1, .3 * s), M)
 
 
-def banner(c, w, h, H, seed=0, M=None):
-    """a banner of old cloth on a pole with tusks: deep folds with dark valleys, a frayed, muddy hem, holes at its side; H = the pole's height"""
-    q = at(*c); q = M @ q if M else q; r = random.Random(seed + 5)
-    tube('stake', [(0, .5, -2), (.15, .5, H * .5), (0, .5, H + 1.2)], [.48, .42, .3], 6, M=q)
-    tube('stake', [(-w / 2 - .8, .1, H - .55), (0, .1, H - .3), (w / 2 + .8, .1, H - .5)], [.2, .26, .2], 5, M=q)
+def pole(c, H, seed=0, M=None):
+    """a horned pole: a thick crooked trunk, a great skull on it whose horns bend steeply up (no crossbar), old cloth bound round the trunk that
+    hangs down along it; H = the trunk's height, the horns reach 6 more"""
+    q = at(*c, rz=8 * math.sin(seed)); q = M @ q if M else q; r = random.Random(seed + 5)
+    tube('stake', [(0, .1, -2), (.12, 0, H * .3), (-.16, .1, H * .65), (0, 0, H + .3)], [1.2, 1.02, .9, .82], 7, False, q)
+    for k in range(3):  # wedges at its foot
+        a = 2 * pi * k / 3 + seed; rock('stake', (math.cos(a) * 1.3, math.sin(a) * 1.3, .2), (.8, .7, .9), seed + k, 8, M=q)
+    skull((0, -.15, H), 2.1, 0, q)
     for k in (-1, 1):
-        tube('bone', [(k * (w / 2 + .6), .1, H - .5), (k * (w / 2 + 1.7), .1, H), (k * (w / 2 + 1.5), .1, H + 1.4)], [.3, .23, .03], 5, M=q)
-        ball('rope', (k * w / 2, .1, H - .5), .34, 6, 3, q)
-    skull((0, -.1, H + .1), 1.15, 0, q)
-    n, rows = 16, 7; tear = [r.uniform(0, 1.2) + (1.7 if i % 5 == 2 else 0) + .7 * (i % 2) for i in range(n + 1)]; gone = {(0, 4), (n - 1, 3), (n - 1, 5), (5, 6), (11, 6)}
+        tube('bone', [(k * .9, .1, H + 2), (k * 2.1, .1, H + 2.3), (k * 2.95, 0, H + 3.7), (k * 2.75, -.1, H + 5.6), (k * 1.9, -.2, H + 7)], [.6, .56, .42, .26, .03], 6, False, q)
+    n, rows = 9, 8; top, low = H - .5, 2.4; tie = (.02, .34, .66); tear = [r.uniform(0, 1.4) + (1.6 if i % 4 == 1 else 0) for i in range(n + 1)]
 
     def P(i, j):
-        u, v = i / n, j / rows; f = math.sin(u * 5.5 * pi + seed + .5 * math.sin(v * 3)); x = (u - .5) * w * (1 - .12 * math.sin(v * pi * .8)) + .12 * math.sin(v * 9 + i)
-        sag = .55 * math.sin(u * 2 * pi) ** 2 * (1 - v)  # hung by three loops
-        return Vector((x, -.3 - (.16 + .34 * v) * f - .35 * math.sin(v * 4 + seed), H - .6 - sag - v * h - (tear[i] if j == rows else tear[i] * .25 * v)))
+        u, v = i / n, j / rows; a = (u - .5) * 3.1; f = math.sin(u * 4.5 * 2 * pi + seed)
+        w = min(abs(v - t) for t in tie); full = min(1, w / .13)  # drawn in where a rope holds it, wide and loose between and below
+        R = 1.05 + full * (.5 + .55 * v + .28 * f * (.4 + v))
+        return Vector((math.sin(a) * R * 1.15 + .15 * math.sin(v * 7 + seed), -math.cos(a) * R - .1, top - (top - low) * v - (tear[i] if j == rows else tear[i] * .2 * v)))
     vs = [P(i, j) for j in range(rows + 1) for i in range(n + 1)]; part = {'red': [], 'red_d': []}
     for j in range(rows):
         for i in range(n):
-            if (i, j) in gone:
-                continue
             a = j * (n + 1) + i; f = [(a, a + n + 1, a + n + 2), (a, a + n + 2, a + 1)]
-            deep = math.sin((i + .5) / n * 5.5 * pi + seed + .5 * math.sin(j / rows * 3)) < -.35  # the valley of a fold
-            dirt = j + r.uniform(-.6, .6) > rows - 1.7 - (i % 3 == 0) * .8  # mud from the hem up
+            deep = math.sin((i + .5) / n * 9 * pi + seed) < -.3; dirt = j + r.uniform(-.7, .7) > rows - 1.8
             for k, g in enumerate(f):
-                part['red_d' if deep or dirt or (k and j == rows - 2 and i % 2) else 'red'].append(g)
+                part['red_d' if deep or dirt or (k and j == rows - 3 and i % 2) else 'red'].append(g)
     for m, fs in part.items():
-        add(m, vs, [tuple(reversed(f)) for f in fs] + fs, False, q)
-    fang_mark(q @ at(0, -1.25, H - h * .42), w * .22)
+        add(m, vs, fs, False, q); add(m, [v + Vector((0, .05, 0)) for v in vs], [tuple(reversed(f)) for f in fs], False, q)  # (own points: a face drawn twice on the same ones is dropped)
+    for k, t in enumerate(tie):
+        z = top - (top - low) * t; tube('rope', [(math.cos(a) * 1.3, math.sin(a) * 1.3 - .05, z + .16 * math.sin(a + k)) for a in [2 * pi * i / 8 for i in range(9)]], .2, 4, M=q, caps=False)
 
 
 def drum(c, r, M=None, tilt=62):
@@ -663,9 +660,9 @@ def basket(c, H=6, s=1.0, M=None, seed=0):
 
 
 def avenue():
-    """one bay of Grimrok's avenue: war drum between two banners, fire basket, spikes, skulls (32 wide)"""
-    banner((-10.5, 0, 0), 6, 10.2, 16.4, 0); banner((10.5, .4, 0), 6, 10.8, 17.4, 2)
-    drum((0, 1, 0), 4.2)
+    """one bay of Grimrok's guard: war drum between two horned poles, fire basket, spikes, skulls (32 wide)"""
+    pole((-9.6, .4, 0), 12.4, 1); pole((9.4, .8, 0), 14, 4)
+    drum((0, 1, 0), 3.7)
     basket((15.6, -2.2, 0), 5.4, 1.0)
     for k in range(4):
         x = -17.5 + k * 1.7
@@ -794,7 +791,7 @@ def web():
         for i in range(len(ds) - 1):
             if i < 4 or (k * 3 + i) % 5 == 0:
                 a, b, c, d = P(k, ds[i]), P(k + 1, ds[i]), P(k + 1, ds[i + 1]), P(k, ds[i + 1])
-                add('veil', [a, b, c, d], [(0, 1, 2, 3)], True)
+                add('veil', [a, b, c, d], [(3, 2, 1, 0)], True)
     ball('hole', (0, 9.6, 14.5), (4, 2, 2.8), 10, 5)
     # the moss that lights it from behind + rocks of the wall round it
     for k in range(18):

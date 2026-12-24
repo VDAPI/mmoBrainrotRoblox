@@ -374,6 +374,8 @@ byMap.meadows_cave = {
 		-- the vault rises over the lake: a high dome over the waterfall and one before it, so the crack shows from the door
 		{ kind = "niche", x = 42, z = 60, r = 32, h = 52 },
 		{ kind = "niche", x = 14, z = 38, r = 27, h = 46 },
+		-- R06: a higher vault over the great web opposite the way into the spider hall
+		{ kind = "niche", x = -31, z = -272, r = 33, h = 38 },
 	},
 }
 

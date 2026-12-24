@@ -96,7 +96,7 @@ put('curtain', -314, 4, 80, [1.1, 1.2, .8], hang=True)
 ring('lantern', 1, 22, 46, s=1.2, lights=[((-2.4, -1.5, 6), WARM, 28, 1.6)])
 
 # 2 the Great Grotto ----------------------------------------------------------------------------------------------
-put('waterfall', 57, 82, -122, [1.1, 1, 1], [((-22, -25, 16), PALE, 40, 1.3), ((22, -23, 26), PALE, 40, 1.3)], y=-1.2)
+put('waterfall', 57, 82, -122, [1.1, 1, 1], [((-22, -25, 16), PALE, 40, 1.3), ((22, -23, 26), PALE, 40, 1.3), ((-3, -21, 6), PALE, 34, 1.1)], y=-1.2)
 ring('shrooms', 2, 84, 96, turn=8, s=.88, lights=[((-5, -8, 15), TEAL, 40, .9)])
 ring('shrooms_02', 2, 335, 97, turn=-10, s=[.8, .8, .85])
 ring('shrooms_02', 2, 139, 99, turn=10, s=[1, 1, .98])
@@ -142,18 +142,19 @@ for b, d in ((285, 28), (20, 32), (150, 30)):
 ring('carpet', 5, 120, 20, turn=30, s=[1.4, 1.4, 1])
 
 # 6 the spider hall ---------------------------------------------------------------------------------------------------
-ring('web', 6, 258, 86, s=1.05, lights=[((0, 5, 14), TEAL, 38, 1.7), ((0, -8, 6), '#B6E88A', 28, 1.1)])
-ring('web', 6, 182, 79, s=[.85, .85, .85], lights=[((0, 5, 14), TEAL, 34, 1.4)])
-ring('rock_column_01', 6, 222, 71, s=[1.2, 1.2, .85]); ring('rock_column_02', 6, 295, 71, s=[1.2, 1.2, .85])
+# the great web straight before the way in: 90 wide, from wall to wall of the bay
+ring('web', 6, 269, 60, s=[1.95, 1.2, 1.5], lights=[((0, 6, 14), TEAL, 40, 2), ((-15, 3, 12), TEAL, 34, 1.1), ((15, 3, 12), TEAL, 34, 1.1), ((0, -8, 6), '#B6E88A', 28, 1.1)])
+ring('web', 6, 184, 80, s=[.8, .8, .8], lights=[((0, 5, 14), TEAL, 34, 1.4)])
+ring('rock_column_01', 6, 219, 71, s=[1.2, 1.2, .85]); ring('rock_column_02', 6, 313, 71, s=[1.2, 1.2, .85])
 walls(6, (318,), 1.05, 4)
 put('elder', 49, -276, -84, [.95, .95, .8], [((-10, -15, 25), TEAL, 40, 1.4), ((4, -17, 8), GREEN, 40, 1.1)], y=.4)
 for b, i, t, s in ((352, 12, 8, 1.1), (205, 9, 0, 1)):  # ferns and boulders at the foot of the walls
     ring('verge', 6, b, inset=i, turn=t, s=s, dy=.6)
 put('verge', 51, -242, -88, .85, y=.4)
 ring('shrooms_02', 6, 332, 71, s=.62, lights=[((-3, -7, 13), TEAL, 34, .75)])
-for b, d, s in ((262, 38, 1.4), (190, 42, 1.3), (330, 40, 1.4)):
+for b, d, s in ((190, 42, 1.3), (330, 40, 1.4)):
     ring('cocoons', 6, b, d, turn=b * 2, s=[s, s, .74], hang=True)
-ring('rock_boulders_01', 6, 240, 71); ring('lantern', 6, 236, 63, turn=-10, s=1.2, lights=[((-2.4, -1.5, 6), WARM, 26, 1.5)]); ring('carpet', 6, 60, 26, s=[1.5, 1.4, 1])
+ring('rock_boulders_01', 6, 227, 71); ring('lantern', 6, 230, 60, turn=-10, s=1.2, lights=[((-2.4, -1.5, 6), WARM, 26, 1.5)]); ring('carpet', 6, 60, 26, s=[1.5, 1.4, 1])
 
 # 7 the shamans' shrine -----------------------------------------------------------------------------------------------
 ring('shrine', 7, 90, 76, s=1.2, dy=3, lights=[((0, -3, 7), SHAMAN, 40, 2.6), ((0, -8, 14), SHAMAN, 32, 0.8)])
@@ -167,11 +168,19 @@ for b, d in ((45, 42), (150, 42), (330, 40)):
 ring('carpet', 7, 100, 28, s=[1.6, 1.4, 1]); ring('carpet', 7, 240, 30, turn=60, s=[1.4, 1.4, 1])
 
 # 8 the antechamber ---------------------------------------------------------------------------------------------------
-for k, x in enumerate((264, 299, 334)):
-    for sgn in (-1, 1):
-        put('avenue', x, sgn * (35 + 3 * k), 0 if sgn < 0 else 180, 1, [((15.6, -5, 9), WARM, 38, 1.4)] if k != 1 else ())
-walls(8, (50, 310), 1.25, 9)
-put('curtain', 300, 0, 90, [1.5, 1.2, .75], hang=True)
+# R06: the guard stands along the walls, the way from the tunnel to the gate (z = 0) and both sides of it are free
+for k, b in enumerate((49, 88, 127, 233, 272, 311)):
+    ring('avenue', 8, b, min(64, ray(8, b) - 9), s=1, lights=[((15.6, -5, 9), WARM, 38, 1.5)])
+walls(8, (68, 252), 1.25, 9)
+put('curtain', 296, 40, 70, [1.5, 1.2, .75], hang=True)
+
+# the soft light over the middle of a room is one number for the whole cave (cave_models.py FILL): it is lowered for the spider hall (its
+# floor burnt out), the other rooms get the difference back here
+for i in (1, 2, 3, 4, 5, 7, 8):
+    r = R[i]; great = r['r'] >= 70 and i != 6
+    for k in range(3 if great else 1):
+        a = (k + 1) * 2 * math.pi / 3; d = r['r'] * .5 if great else 0; x, z = r['x'] + math.cos(a) * d, r['z'] + math.sin(a) * d
+        OUT.append({'p': [rnum(x), rnum(cell(x, z)[0] + 18), rnum(z)], 'lights': [{'p': [0, 0, 0], 'c': '#A4D5CB', 'range': 40, 'b': .5 if great else .6}]})
 
 for room, spots in ((1, ((0, 20),)), (2, ((30, 40), (100, 45), (170, 45), (250, 45), (0, 0))), (3, ((180, 18),)), (5, ((300, 22), (120, 22))), (6, ((90, 28), (270, 30))), (7, ((80, 30), (200, 38))), (8, ((0, 0),))):
     for k, (b, d) in enumerate(spots):
