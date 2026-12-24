@@ -1,4 +1,20 @@
-# Wpisy do plików wspólnych: swiat.osada-kultystow v03
+# Wpisy do plików wspólnych: swiat.osada-kultystow v04
+
+v04 (2026-12-24, po ocenie krytyka 82). Zastępuje v03 pod tą samą nazwą `world_cult_village_01`; układ, skala, obrót,
+brama, plac i krąg Elity bez zmian.
+
+- **Znak „Zwój” usunięty** (z daleka zlewał się w plamę z ogonkiem). Wszędzie zastępuje go **Księżyc-Kaptur** (`moon`):
+  sierp leżący rogami w dół i trzy iskry pod nim. Nigdy pionowo i nigdy z jedną gwiazdą (to byłby prawdziwy symbol
+  religijny). Łuki (`arches`) mają dwa pasy zamiast trzech, więc też się nie zlewają.
+- Amulety na szczytach domów piętrowych wiszą na desce szczytowej; czaszki w przejściu kurhanu leżą na kamieniach murku;
+  zioła pod chatą na palach, tarcza domu starszego i mech na skałach dotykają swoich podpór; okno w stopie wieży świeci.
+- Obie chaty-kaptury (`old_roof`): łata z desek, mech od okapu i świecące grzyby od strony kręgu Elity i bramy.
+- Przednia krawędź ziemi na y −59.5 (było −60): poza linią siatki reliefu, teren gry przykrywa ją jak na bokach.
+- 31 716 trójkątów, 53 siatki, obrys y −59.5…58.4.
+
+---
+
+# v03 (poprzednia wersja; punkty niewymienione wyżej nadal obowiązują)
 
 v03 (2026-12-24, po ocenie krytyków 68: „dziesięć prawie jednakowych chat, brak sylwetki, brak drogi do ołtarza”).
 Zastępuje v02 pod tą samą nazwą `world_cult_village_01`; **ten sam początek układu, skala 1.58, obrót, brama

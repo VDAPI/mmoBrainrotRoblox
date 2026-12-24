@@ -1,5 +1,8 @@
-"""Osada Kultystów v03 (swiat.osada-kultystow): the cult settlement round the Kurhan in Mroczny Bór (upland dark forest).
+"""Osada Kultystów v04 (swiat.osada-kultystow): the cult settlement round the Kurhan in Mroczny Bór (upland dark forest).
 
+v04 (critics, 2026-12-24: 82): the Coil, which filled in and read as a blob with a tail, gives way to the Hood Moon; the
+Arches drawn open; the gables' amulets tied to their boards; the hooded huts' roofs patched, mossy, with glowing
+mushrooms; the ground's front edge under the game's ground.
 v03 (critics, 2026-12-24: ten near-identical plank huts, no skyline, no way to the altar): the settlement gets a
 silhouette. On the barrow's crown stands the Tower of the Eye (a stone foot, a jettied timber storey with the great
 glowing Eye, a watch room, a tall bent cap; a gabled wing down the west slope, a stair turret on the east): about 63
@@ -10,14 +13,14 @@ yard to the altar, and a ritual mark is burnt into the Elite's ground. Kept from
 portal, the ring of carved stones with the altar, the palisade with its gate and side ways, the boundary stones.
 
 The cult's marks are invented (no letters, no real religious signs, no crossing strokes, no T shapes): the
-Eye-in-Spiral (an almond eye with a spiral pupil and short rays), the Coil (a spiral with a wavy tail), the Arches
-(nested arches over a dot), the Stream (a slow wave with dots beside it), the path's small glyphs.
+Eye-in-Spiral (an almond eye with a spiral pupil and short rays), the Hood Moon (a moon like a hood
+over three sparks), the Arches (two arches over a dot), the Stream (a slow wave with dots beside it), the path's small glyphs.
 
 Units: 1 Blender unit = 1 stud (the game places it at 1.58). Origin = middle of the settlement at about ground level.
 Blender Z up, GLB Y up. The gate and the front of everything face Blender -Y. One mesh per material, named
 kult_<material>; a 1-stud marker cube `world_cult_village_01__ref` sits at the origin.
 
-    /tmp/bpyenv/bin/python build.py [--ver v03] [--no-render] [--samples 24] [--shots 1234] [--threads 1] [--pct 100]
+    /tmp/bpyenv/bin/python build.py [--ver v04] [--no-render] [--samples 24] [--shots 1234] [--threads 1] [--pct 100]
 
 Writes <ver>.glb and <ver>_1.png (the way in), <ver>_2.png (the yard, player's camera), <ver>_3.png (the Elite's place),
 <ver>_4.png (from above). Forest and the red 5-stud player are render-only.
@@ -39,7 +42,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v03')
+VER = arg('--ver', 'v04')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 MARKER = 'world_cult_village_01__ref'
@@ -407,7 +410,7 @@ def door(cx, w, zb, zt, m='drzwi', fr='rygle', canopy=None, lamp=1, step=True):
         x = cx + lamp * (w / 2 + 1.25)
         fbox('metal', x - 0.1, x + 0.1, -0.8, 0, zt + 0.25, zt + 0.4)
         lid('metal', (x, -0.7, zt + 0.1), (0.8, 0.8, 0.25))
-        box('okno', (x, -0.7, zt - 0.45), (0.5, 0.5, 0.8))
+        box('okno', (x, -0.7, zt - 0.4), (0.5, 0.5, 0.8))
         LIGHTS.append((tuple(XF @ Vector((x, -1.4, zt - 0.6))), 60, VIOLET, 10))
 
 
@@ -587,16 +590,35 @@ def _eye():
     return [top, bot, pupil] + rays
 
 
-def _coil():
-    """The Coil: a spiral that runs out into a wave along the ground (a sleeping serpent)."""
-    sp = _spiral(-0.2, 0.62, 0.03, 0.26, 1.8, 16, 0.0, -1)
-    ex, ez = sp[-1]
-    tail = [(ex + (0.62 - ex) * i / 6, ez - (ez - 0.22) * min(1, i / 2) + 0.09 * math.sin(i * 1.6)) for i in range(1, 7)]
-    return [sp, [sp[-1]] + tail]
+def _moon():
+    """The Hood Moon: a tapered moon lying on its horns like a hood, three sparks in a curve under it. Faces, not strokes,
+    so it stays open at any size (never one star alone in the hollow, never upright like a faith's crescent, no tail)."""
+    tilt = math.radians(-80)
+
+    def lean(x, z):
+        return (x * math.cos(tilt) - z * math.sin(tilt), 0.52 + x * math.sin(tilt) + z * math.cos(tilt))
+    n = 8
+    span = math.radians(118)
+    outer = [(0.06 + 0.5 * math.cos(math.pi - span + 2 * span * i / n), 0.5 * math.sin(math.pi - span + 2 * span * i / n)) for i in range(n + 1)]
+    a_in = math.atan2(outer[0][1], outer[0][0] - 0.2)
+    r_in = math.hypot(outer[0][1], outer[0][0] - 0.2)
+    inner = [(0.2 + r_in * math.cos(a_in + 2 * (math.pi - a_in) * i / n), r_in * math.sin(a_in + 2 * (math.pi - a_in) * i / n)) for i in range(n + 1)]
+    faces = []
+    for i in range(n):
+        f = [outer[i], outer[i + 1], inner[i + 1], inner[i]]
+        faces.append([lean(*p) for k, p in enumerate(f) if not (i == 0 and k == 3 or i == n - 1 and k == 2)])
+    for x, z in ((0.37, 0.31), (0.47, 0.0), (0.37, -0.31)):
+        faces.append([lean(x + 0.095 * math.cos(math.pi * (2 * k + 1) / 6), z + 0.095 * math.sin(math.pi * (2 * k + 1) / 6)) for k in range(6)])
+    return faces
 
 
 def _arches():
-    return [_arc(0, 0.25, r, 0.1, math.pi - 0.1, 7) for r in (0.46, 0.31, 0.16)] + [[(0, 0.06), (0, 0.1)]]
+    """The Arches: two bands over a dot, as whole faces."""
+    faces = []
+    for r, k in ((0.45, 6), (0.24, 4)):
+        a, b_ = _arc(0, 0.25, r + 0.06, 0.1, math.pi - 0.1, k), _arc(0, 0.25, r - 0.06, 0.1, math.pi - 0.1, k)
+        faces += [[a[i], a[i + 1], b_[i + 1], b_[i]] for i in range(k)]
+    return faces + [[(-0.07, 0.2), (0.07, 0.2), (0.07, 0.33), (-0.07, 0.33)]]
 
 
 def _steps():
@@ -606,13 +628,16 @@ def _steps():
     return [wave] + dots
 
 
-SIGILS = {'eye': _eye(), 'coil': _coil(), 'arches': _arches(), 'steps': _steps()}
+SIGILS = {'eye': _eye(), 'steps': _steps()}
+FACES = {'moon': _moon(), 'arches': _arches()}   # marks of whole faces
 
 
 def sigil(kind, M, size, mat='runa', width=0.18, lift=0.06):
     """Draws a mark on the local XZ plane of M (centred on x=0, z from 0 to size), facing local -Y."""
     out = M.to_3x3() @ Vector((0, -1, 0))
-    for line in SIGILS[kind]:
+    for face in FACES.get(kind, ()):
+        quad(mat, [M @ Vector((x * size, -lift, z * size)) for x, z in face], out)
+    for line in SIGILS.get(kind, ()):
         pts = [M @ Vector((x * size, -lift, z * size)) for x, z in line]
         for p0, p1 in zip(pts, pts[1:]):
             ribbon(mat, p0, p1, width, out)
@@ -757,6 +782,8 @@ def ground_mesh():
             jx = 0 if (edge or abs(abs(x) - NW) < 0.01 or abs(abs(x) - NW2) < 0.01) else rr.uniform(-0.35, 0.35)
             jy = 0 if (edge or abs(y - PY) < 0.1) else rr.uniform(-0.35, 0.35)
             px, py = x + jx, y + jy
+            if j == 0:
+                py += 0.5   # off the line y -60 of the game's relief grid (step 3): the ground laps over this edge too
             if abs(y - (PY - 0.05)) < 0.01 and abs(px) < NW2:
                 z = ground0(px, py) + floor_drop(px, py)          # the foot of the earth face behind the portal
             else:
@@ -879,7 +906,7 @@ def standing_stone(p, facing, w, d, h, mat, marks, seed, tilt=0.0, mark_size=Non
             if zz < 1.6:
                 break
             sx, sy = w / 2 * (1 - 0.2 * zz / hh), d / 2 * (1 - 0.14 * zz / hh)
-            Mf = M @ Matrix.Translation((0, face * (sy + 0.03), zz))
+            Mf = M @ Matrix.Translation((0, face * (sy + 0.08), zz))
             if face > 0:
                 Mf = Mf @ Matrix.Rotation(math.pi, 4, 'Z')
             sigil(kind, Mf, size * (1.0 if k == 0 else 0.8), 'runa', 0.17 + 0.03 * size)
@@ -889,7 +916,7 @@ def standing_stone(p, facing, w, d, h, mat, marks, seed, tilt=0.0, mark_size=Non
 def circle():
     """Eight carved stones, the candle ring, the trodden ground and the altar."""
     front = -math.pi / 2
-    kinds = [['eye', 'steps'], ['coil', 'arches'], ['arches', 'eye'], ['steps', 'coil']]
+    kinds = [['eye', 'steps'], ['moon', 'arches'], ['arches', 'eye'], ['steps', 'moon']]
     spec = [(38, 2.6, 1.5, 6.5), (72, 2.4, 1.4, 5.2), (108, 2.8, 1.6, 7.4), (142, 2.5, 1.5, 6.0)]
     k = 0
     for sgn in (-1, 1):
@@ -1126,7 +1153,7 @@ def tall_house(x, y, facing, mats, wall, seed, flip=1):
             win(0, 1.5, 13.2, 15.4, 'd')
         horns(0, -D / 2 - j - 1.0, 21.7, 1.1)
         chimney(2.6 * flip, 2.0, 13, 22.6, 1.7, lean=0.5 * flip)
-        charm_lite((-3.9 * flip, -D / 2 - j - 1.0, 12.4), 2.4, seed * 3)
+        charm_lite((-3.9 * flip, -D / 2 - j - 0.95, 13.6), 3.4, seed * 3)       # (its end in the gable board)
 
 
 def round_hut(x, y, facing, mats, seed, s=1.0):
@@ -1164,6 +1191,47 @@ def round_hut(x, y, facing, mats, seed, s=1.0):
         charm_lite((2.7, 0.2, 20.4), 1.8, seed)
 
 
+def old_roof(y0, y1, half, H, sag, seed, sgn):
+    """The hooded hut's great roof grown old: on the side the paths run by (local x of the sign `sgn`) a hole patched
+    with odd boards, moss creeping up from the eaves, a family of glowing mushrooms; moss and a smaller patch behind."""
+    rr = random.Random(seed + 900)
+
+    def at(s, y, t, up=0.0):
+        """A point of the slope: along the ridge, t 0 at the eave .. 1 at the ridge, `up` out of it."""
+        u = (y - y0) / (y1 - y0)
+        dip = -sag * (1 - (2 * u - 1) ** 2) * (0.25 + 0.75 * t)
+        z0_ = (2.0 + 0.15 + 0.45 * sag - H * curve(1.2 / half, 0.25)) / (1 - curve(1.2 / half, 0.25))
+        return Vector((s * (half * (1 - t) + up * 0.93), y, z0_ + (H - z0_) * curve(t, 0.25) + dip + 0.2 + up * 0.36))
+
+    def moss(s, y, t, w, h, m='mech'):
+        n = 6
+        rim, top = [], []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            q = rr.uniform(0.7, 1.15)
+            rim.append(at(s, y + w * q * math.cos(a), min(0.97, max(0.0, t + h * q * math.sin(a))), -0.35))
+            top.append(at(s, y + 0.8 * w * q * math.cos(a), min(0.97, max(0.0, t + 0.8 * h * q * math.sin(a))), 0.32))
+        hull(m, rim + top)
+
+    def patch(s, y, t, n, w):
+        """Boards nailed side by side over a hole, no two of one length."""
+        for k in range(n):
+            a, b_ = y - w * rr.uniform(0.8, 1.1), y + w * rr.uniform(0.8, 1.1)
+            ta, tb = t + k * 0.075, t + k * 0.075 + 0.066
+            q = rr.uniform(-0.012, 0.012)
+            hull(('deski', 'skora', 'deski2')[(k + seed) % 3], [at(s, yy, tt + (q if yy == a else -q), e) for yy in (a, b_) for tt in (ta, tb) for e in (-0.3, 0.42 + 0.06 * (k % 2))])
+    ym = (y0 + y1) / 2
+    patch(sgn, ym + 1.9, 0.5, 4, 1.7)
+    moss(sgn, ym - 2.9, 0.12, 2.6, 0.16)
+    moss(sgn, ym - 0.4, 0.05, 2.4, 0.09)
+    moss(sgn, ym + 3.7, 0.14, 1.8, 0.14)
+    moss(sgn, ym - 2.6, 0.76, 2.1, 0.13)
+    for k, (dy, t, s) in enumerate(((-3.7, 0.18, 1.5), (-2.6, 0.12, 1.1), (-2.7, 0.24, 0.9), (-1.7, 0.2, 1.25), (-2.6, 0.77, 1.0), (3.8, 0.22, 1.0))):
+        mushroom(tuple(at(sgn, ym + dy, t, 0.3)), s, seed + k)
+    patch(-sgn, ym - 1.6, 0.42, 3, 1.4)
+    moss(-sgn, ym + 2.4, 0.13, 2.8, 0.15)
+
+
 def hood_house(x, y, facing, mats, seed, s=1.0):
     """The cult's old hooded hut: one great roof to the ground, its ridge drawn out over the door like a cowl."""
     W, D, H = 7.6, 8.4, 13.4
@@ -1172,6 +1240,7 @@ def hood_house(x, y, facing, mats, seed, s=1.0):
             boxr('k_dark', sx * W / 2 - 0.6, sx * W / 2 + 0.6, -D / 2 - 0.4, D / 2 + 0.4, -1.2, 1.3)
         with place((0, 0, 0), rz=math.pi / 2):
             roof(-D / 2, D / 2, (-W / 2, 2.0), (0, H), (W / 2, 2.0), mats, rows=4, segs=4, sag=0.7, gov=1.4, ov=1.2, bell=0.25, seed=seed, gable='deski', th=0.8)
+        old_roof(-D / 2 - 1.4, D / 2 + 1.4, W / 2 + 1.2, H, 0.7, seed, -1)
         for n in 'fb':
             with side(W, D, n):
                 boxr('deski2' if n == 'f' else 'deski', -W / 2, W / 2, -0.02, 0.3, -1.0, 2.6)
@@ -1268,7 +1337,7 @@ def stilt_house(x, y, facing, seed):
         boxr('rygle', -6.9, -0.4, -D / 2 - 2.7, -D / 2 - 0.2, zf, zf + 0.45)
         for k in range(5):
             u = -1.6 + k * 1.2
-            cyl('lodyga' if k % 2 else 'strzecha2', (u, -D / 2 - 1.9, zf - 1.9 - 0.3 * (k % 2)), 0.05, 1.7, 5, 0.4)
+            cyl('lodyga' if k % 2 else 'strzecha2', (u, -D / 2 - 1.9, zf - 1.9 - 0.3 * (k % 2)), 0.05, 2.0 + 0.3 * (k % 2), 5, 0.4)
         chimney(-2.4, 1.6, 12, 20.6, 1.5, 'k_v', lean=-0.5)
         LIGHTS.append(((1.0, -D / 2 - 1.6, z0 + 2.6), 90, VIOLET, 12))
 
@@ -1303,7 +1372,7 @@ def candle_shed(x, y, facing, seed):
         for k in range(3):
             rock('k_dark', (3.0 + 0.9 * math.cos(k * 2.1), 0.4 + 0.9 * math.sin(k * 2.1), 0.2), (0.5, 0.5, 0.5), seed + k, 7)
         cyl('ogien_f', (3.0, 0.4, 0.0), 0.7, 0.9, 5, 0.2)
-        mark_disc(mtx((0.4, -3.1, 6.9)), 1.0, 'coil', 8)
+        mark_disc(mtx((0.4, -3.1, 6.9)), 1.0, 'moon', 8)
         LIGHTS.append(((-1.2, -0.6, 3.6), 220, (0.95, 0.8, 0.55), 16))
 
 
@@ -1338,7 +1407,7 @@ def elder_house(x, y, facing, seed):
         with place(((x0 + x1) / 2, yb, 0)):
             posts(x1 - x0, 6.3, 12.4, (), t=0.45)
             win(0, 2.8, 7.9, 11.0, 'd')
-            mark_disc(mtx((0, -0.5, 14.6)), 1.25)
+            mark_disc(mtx((0, -0.2, 14.6)), 1.25)
         with place(((x0 + x1) / 2, (yb + 1.0) / 2, 0), rz=math.pi / 2):
             hh = (1.0 - yb) / 2
             roof(-hh, hh, (-(x1 - x0) / 2, 12.4), (0, 19.6), ((x1 - x0) / 2, 12.4), WEGIEL, rows=3, segs=2, sag=0.4, ov=1.0, seed=seed + 1, gable='deski2', ends=(True, False))
@@ -1402,12 +1471,13 @@ def eye_tower():
         hull('k_dark', [(sx * (W / 2 + e), sy * (D / 2 + e), z) for sx in (-1, 1) for sy in (-1, 1) for e, z in ((0.9, g - 9), (0, z1))])
         with side(W, D, 'f'):
             ashlar(W, g - 4, z1, 61, 8, ('k_mid', 'k_light', 'k_v'), skip=(0, 0))
-            win(0, 1.8, g - 2.6, g + 0.2, 'd')
+            with place((0, -0.42, 0)):               # (out of the foot's batter)
+                win(0, 1.8, g - 2.6, g + 0.2, 'd')
             for sx in (-1, 1):                       # long cloths down the stone foot
                 xx = sx * 3.0
                 pts = [(xx - 0.95, z1), (xx + 0.95, z1), (xx + 0.95, g - 4.6), (xx, g - 5.6), (xx - 0.95, g - 4.6)]
                 quad('sztandar', [(a, -0.55, b_) for a, b_ in pts], (0, -1, 0))
-                sigil('coil' if sx < 0 else 'arches', mtx((xx, -0.6, g - 2.6)), 1.5, 'znak', 0.2, 0.0)
+                sigil('moon' if sx < 0 else 'arches', mtx((xx, -0.6, g - 2.6)), 1.5, 'znak', 0.2, 0.0)
         # the timber storey with the Eye
         j, z2 = 1.1, g + 8.6
         boxr('rygle', -W / 2 - j - 0.3, W / 2 + j + 0.3, -D / 2 - j - 0.3, D / 2 + j + 0.3, z1, z1 + 0.6)
@@ -1596,7 +1666,7 @@ def banner(x, y, facing, h=9.0, seed=0, side=1):
         for k in range(3):
             b.faces.new((rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1]))
     merge(b, 'sztandar')
-    # a darker band at the top, the Eye painted big and the Coil under it, on both faces
+    # a darker band at the top, the Eye painted big and the Hood Moon under it, on both faces
     cx = (x0 + x1) / 2
     for face in (-1, 1):
         Mf = M @ Matrix.Translation((cx, face * 0.24, z1 - 3.35))
@@ -1604,7 +1674,7 @@ def banner(x, y, facing, h=9.0, seed=0, side=1):
             Mf = Mf @ Matrix.Rotation(math.pi, 4, 'Z')
         sigil('eye', Mf, 2.3, 'znak', 0.22, 0.0)
         if face < 0:
-            sigil('coil', M @ Matrix.Translation((cx, face * 0.3, z0 + 0.95)), 1.3, 'znak', 0.16, 0.0)
+            sigil('moon', M @ Matrix.Translation((cx, face * 0.3, z0 + 0.95)), 1.4, 'znak', 0.16, 0.0)
         beam('sztandar2', M @ Vector((x0, face * 0.2, z1 - 0.2)), M @ Vector((x1, face * 0.2, z1 - 0.2)), 0.06, 0.5)
 
 
@@ -1669,8 +1739,8 @@ def kurhan():
     # candles on the passage floor and skulls in niches
     for k, (xx, yy) in enumerate(((-2.4, 4.0), (2.5, 5.8), (-2.5, 8.4), (2.4, 10.4), (-1.9, 10.6))):
         candles(xx, yy + OY, 2 + k % 2, 3600 + k)
-    skull((-2.85, 6.8 + OY, ground(-NW, 6.8 + OY) + 1.7), 0.0, 0.45, False)
-    skull((2.85, 9.0 + OY, ground(NW, 9.0 + OY) + 2.1), math.pi, 0.45, False)
+    skull((-3.65, 6.8 + OY, ground(-NW, 6.8 + OY) + 1.7), 0.0, 0.45, False)
+    skull((3.65, 9.0 + OY, ground(NW, 9.0 + OY) + 2.1), math.pi, 0.45, False)
     # a few small stones and old bones scattered on the slopes
     for k in range(6):
         a = rr.uniform(0.2, math.pi - 0.2) if k % 2 else rr.uniform(math.pi + 0.3, 2 * math.pi - 0.3)
@@ -1688,7 +1758,7 @@ def gate():
     for sx in (-1, 1):
         x, y = path_x(GATE_Y) + sx * 4.4, GATE_Y
         M, hh = standing_stone((x, y), -math.pi / 2 + sx * 0.05, 2.7, 1.7, 9.5, 'k_mid' if sx < 0 else 'k_v',
-                               ['eye', 'coil'], 4000 + sx, -0.03, 2.0, both=True)
+                               ['eye', 'moon'], 4000 + sx, -0.03, 2.0, both=True)
         top.append(M @ Vector((-sx * 0.6, 0, hh - 0.9)))
         candles(x + sx * 1.0, y - 1.4, 3, 4010 + sx)
     LIGHTS.append(((path_x(GATE_Y), GATE_Y - 2.0, ground(0, GATE_Y - 2.0) + 5.0), 50, GREEN, 10))
@@ -1732,7 +1802,7 @@ def outcrops():
     for k, (x, y, s_) in enumerate(((-46, -38, 2.6), (47, -37, 2.4), (60, 24, 2.8), (-61, 24, 3.0),
                                    (-62, -14, 2.0), (63, -12, 1.8), (-34, -44, 1.5))):
         rock(('k_dark', 'k_mid')[k % 2], (x, y, ground(x, y) - 0.4), (s_ * 1.4, s_, s_ * 0.7), 5000 + k, 10, 0.3)
-        rock('mech', (x + 0.3, y + 0.2, ground(x, y) - 0.4 + s_ * 0.62), (s_ * 0.9, s_ * 0.7, s_ * 0.2), 5100 + k, 8, 0.3)
+        rock('mech', (x + 0.3, y + 0.2, ground(x, y) - 0.4 + s_ * (0.38 if k == 3 else 0.5)), (s_ * 0.9, s_ * 0.7, s_ * 0.2), 5100 + k, 8, 0.3)
     # logs to sit on round the circle and by the fire pits
     for k, (x, y, a) in enumerate(((-15.0, 11.0, 1.2), (15.5, 10.0, -1.1), (-13.5, -1.0, 0.6), (13.0, -2.0, -0.7),
                                    (-43.5, -11.0, 1.4), (-36.6, -17.0, 1.3), (43.6, -12.0, -1.4), (36.4, -18.0, -1.2))):

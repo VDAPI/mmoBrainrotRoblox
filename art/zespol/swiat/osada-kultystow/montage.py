@@ -1,11 +1,11 @@
 """Montage 1280x1080 of the four renders: the way in (large), the yard, the Elite's place, from above.
-    python3 montage.py [v03] [tris]"""
+    python3 montage.py [v04] [tris]"""
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = sys.argv[1] if len(sys.argv) > 1 else 'v03'
+VER = sys.argv[1] if len(sys.argv) > 1 else 'v04'
 TRIS = sys.argv[2] if len(sys.argv) > 2 else '?'
 F = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
