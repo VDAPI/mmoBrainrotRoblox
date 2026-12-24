@@ -1079,7 +1079,11 @@ table.insert(PLACEMENTS, {
 		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" } },
+	pads = {
+		{ x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" },
+		-- a drift over the slab by the tusk's tip: the way from the plaza to the Elite II's ground runs over it
+		{ x = 25.8, y = -5.4, rIn = 3, rOut = 7, h = 1.2, material = "Snow" },
+	},
 	clear = 80,
 	persistent = false,
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
