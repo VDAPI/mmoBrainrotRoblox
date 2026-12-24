@@ -115,3 +115,12 @@ Pudełko całości, pivot i nazwy siatek bez zmian we wszystkich czterech.
 - Gołębnik, warsztat i kurnik z tego samego skryptu wychodzą identyczne co do bajtu.
 - **Propozycja koloru** (`Data/KitColors`, niekonieczna): `woz_siano_jasne` `#C8AB60` → `#B09A62`, `woz_slomka_jasna` `#D4BA72` → `#C0AB74`,
   gdyby siano w grze nadal wyglądało złoto. Rendery pokazują obecne kolory.
+
+## Runda 5 (v5, R26): siano od nowa, kryształy Mostu Maga
+- `city_fill_woz` (`belki.sh`, `zapelniacze` v3): 1228 → 1982 trójkąty bez znacznika (limit 2000). Pudełko, pivot, nazwy siatek i
+  materiałów bez zmian. Jedna nierówna kopa w postrzępionych warstwach, płaskie cieniowanie; źdźbła na stokach, 8 kęp ponad obrys,
+  12 pęków przez burty i końce (0,35–0,95, różne kąty); 5 garści na ziemi; dyszle zagięte w dół, końce leżą na gruncie.
+- **Do kodu:** `Data/KitColors` `city_fill_woz`: `woz_siano_jasne` `#B09A62`, `woz_slomka_jasna` `#C0AB74` (te same kolory są już w GLB).
+- `city_bridge_mage_02.glb`: Most Maga v5 pod nazwą z gry, opis w `../most-maga/WPISY.md`.
+- Gołębnik, warsztat i kurnik z tego samego skryptu wychodzą identyczne co do bajtu.
+- Rendery: `render_v5.py` (dzień / wieczór, postać 5 studów, Neon jak w grze: płaski kolor bez cieniowania).
