@@ -630,7 +630,7 @@ T.describe("Town plan", function()
 		end
 	end)
 
-	T.it("puts the Hall of Fame by the town hall on open market ground (S124)", function()
+	T.it("puts the Hall of Fame on the south side of the Rynek on open market ground (S124)", function()
 		local fame = Town.fame
 		local rynek
 		for _, q in city.squares do
@@ -689,9 +689,9 @@ T.describe("Town plan", function()
 				end
 			end
 		end
-		-- facing the market (from the north side, toward +z)
+		-- facing the market (from its south side, toward -z)
 		local fx, fz = TownGeom.front(b.facing)
-		T.expect(math.abs(fx) < 1e-6 and fz > 0.99).toBe(true)
+		T.expect(math.abs(fx) < 1e-6 and fz < -0.99).toBe(true)
 	end)
 
 	T.it("has sane gardens and retaining walls", function()
