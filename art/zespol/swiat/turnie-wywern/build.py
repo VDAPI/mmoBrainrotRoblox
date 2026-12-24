@@ -73,7 +73,7 @@ ROUGH = {'metal': 0.5, 'stal': 0.35, 'zloto': 0.35, 'jajo': 0.55, 'jajo_l': 0.5,
 METAL = {'metal': 0.55, 'stal': 0.8, 'zloto': 0.75}
 CTX = {'c_ash': '#4E4C52', 'c_ash2': '#5A5550', 'c_ashhi': '#76716E', 'c_road': '#68605A', 'c_crack': '#221E1C',
        'c_lava': '#FF6A1F', 'c_dead': '#221C19', 'c_far': '#463E54', 'c_far2': '#382F44', 'c_volc': '#2A2427',
-       'c_rock': '#35333A', 'c_man': '#3C4560', 'c_man2': '#7A4A2E', 'c_smoke': '#5A5058', 'c_smoke2': '#8A8088',
+       'c_rock': '#35333A', 'c_man': '#3C4560', 'c_man2': '#7A4A2E', 'c_red': '#C22A22', 'c_smoke': '#5A5058', 'c_smoke2': '#8A8088',
        'c_wyv': '#1E1618', 'c_wyv2': '#4A2620'}
 ALLPAL = dict(PAL, **CTX, ref='#FF00FF')
 
@@ -254,47 +254,8 @@ def bone(a, b_, r, m='kosc'):
 
 
 def skull(c, yaw, s=1.0, horns=True):
-    """A horned mountain-goat skull (prey of the harpies): cranium, snout, dark sockets, curled horns."""
-    R = Euler((0, 0, yaw)).to_matrix()
-    C = Vector(c)
-    P = lambda x, y, z: C + R @ Vector((x * s, y * s, z * s))
-    hull('kosc', [P(x, y, z) for x in (-0.55, 0.55) for y in (-0.35, 0.45) for z in (0.0, 0.85)]
-         + [P(0, 0.05, 1.05), P(0, 0.6, 0.5)])
-    hull('kosc', [P(x, y, z) for x in (-0.28, 0.28) for y in (-0.35, -1.45) for z in (0.05, 0.5)] + [P(0, -1.5, 0.25)])
-    for sx in (-1, 1):
-        hull('oczodol', [P(sx * 0.46 + dx, -0.38 + dy, 0.55 + dz) for dx in (-0.13, 0.13) for dy in (-0.05, 0.12)
-                         for dz in (-0.11, 0.11)])
-    if horns:
-        for sx in (-1, 1):
-            pts = [P(sx * 0.35, 0.25, 0.85), P(sx * 0.9, 0.7, 1.25), P(sx * 1.35, 1.05, 0.9), P(sx * 1.3, 0.75, 0.35),
-                   P(sx * 1.05, 0.35, 0.3)]
-            tube('rog', pts, [0.24 * s, 0.2 * s, 0.15 * s, 0.09 * s, 0.0], 5)
-
-
-def ribcage(c, yaw, L, seed, s=1.0):
-    """A large prey skeleton lying on its side in the snow: spine, arched ribs, skull, scattered leg bones."""
-    rr = random.Random(seed)
-    R = Euler((0, 0, yaw)).to_matrix()
-    C = Vector(c)
-    P = lambda x, y, z: C + R @ Vector((x, y, z))
-    sp = [P(-L / 2 + L * i / 6, 0, 2.0 * s + 0.6 * math.sin(math.pi * i / 6) * s) for i in range(7)]
-    tube('kosc', sp, [0.4 * s] * 7, 5)
-    for i in range(1, 6):
-        q = sp[i]
-        for side in (-1, 1):
-            if side == 1 and i == 4:
-                continue     # one broken rib
-            h = q.z - C.z
-            ribs = [q, q + R @ Vector((0.2, side * 1.3 * s, h * 0.1)), q + R @ Vector((0.4, side * 1.9 * s, -h * 0.45)),
-                    q + R @ Vector((0.5, side * 1.6 * s, -h * 0.95))]
-            tube('kosc', ribs, [0.22 * s, 0.2 * s, 0.17 * s, 0.12 * s], 4)
-        # vertebra spikes
-        pole('kosc2', q, q + Vector((0, 0, 0.9 * s)), 0.16 * s, 3, 0.04)
-    skull(P(-L / 2 - 1.6 * s, 0.4, 0.05), yaw + math.pi / 2 + 0.3, 1.25 * s)
-    for k in range(4):
-        a = P(rr.uniform(-L / 2, L / 2), rr.choice((-1, 1)) * rr.uniform(2.6, 4.2) * s, 0.25)
-        an = rr.uniform(0, 6.28)
-        bone(a, a + Vector((math.cos(an), math.sin(an), 0.05)) * rr.uniform(2.2, 3.2) * s, 0.2 * s)
+    """a ram's skull (the wyverns' prey)"""
+    K.goat_skull(c, yaw, s)
 
 
 def bone_pile(c, n, seed, spread=1.6):
@@ -1148,7 +1109,8 @@ def figure(fx, fy, z0, yaw=0.0):
     C = Vector((fx, fy, z0))
 
     def bx(m, x0, x1, y0, y1, z_0, z_1):
-        hull(m, [C + R @ Vector((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z_0, z_1)])
+        # (a player of 5 studs in the game's scale of the model, 1.33)
+        hull('c_red', [C + R @ (Vector((x, y, z)) / 1.33) for x in (x0, x1) for y in (y0, y1) for z in (z_0, z_1)])
     bx('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
     bx('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
     bx('c_man2', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
@@ -1175,7 +1137,7 @@ def context_scene():
     rr = random.Random(7)
     boxr('c_ash', -1200, 1200, -1200, 1200, -1.0, -0.02)
     # the road (pale trodden ash) from -Y to the ramp foot
-    pts = [(10, -420), (16, -160), (24, -90), (32, -55), (38, -32), (41, -27)]
+    pts = [(10, -420), (16, -160)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         d = Vector((x1 - x0, y1 - y0, 0)).normalized()
         sd = Vector((-d.y, d.x, 0)) * 3.8
@@ -1184,7 +1146,7 @@ def context_scene():
     for k in range(110):
         x = rr.uniform(-200, 200)
         y = rr.uniform(-240, 200)
-        if abs(x) < 72 and -58 < y < 70:
+        if abs(x) < 76 and -110 < y < 76:
             continue
         p = Vector((x, y, 0.0))
         for j in range(rr.randint(2, 4)):
@@ -1242,9 +1204,10 @@ def context_scene():
                                                       ((48.0, -18.0, 40.0), 1.9, 0.0, 10.0, -0.3),
                                                       ((-20.0, -22.0, 22.0), 2.4, -0.45, 12.0, 0.2))):
         wyvern(c, yaw, pitch, span, 4000 + k, flap=0.28 if k % 2 else -0.08, bank=bank)
-    figure(37.5, -27.5, 0.0, 0.4)
-    figure(-7.0, 12.0, PTOP, 0.5)
-    figure(-4.0, -38.0, 0.0, -0.2)
+    figure(20.0, -72.0, 0.0, 0.1)
+    figure(2.0, 11.0, PTOP, 0.5)
+    figure(-4.0, -40.8, 0.0, 1.2)
+    figure(-8.0, -15.6, 7.8, 1.4)
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -1370,7 +1333,7 @@ def render_all():
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = float(arg('--exp', '0.4'))
+    sc.view_settings.exposure = float(arg('--exp', '0.7'))
     setup_world()
     tweak_materials()
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
@@ -1396,26 +1359,19 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((14.0, -128.0, 20.0), (2.0, 10.0, 19.0), 24, 'PERSP'),            # (1) approach along the road
-        ((104.0, -104.0, 88.0), (0.0, 4.0, 12.0), 27, 'PERSP'),            # (2) 3/4 game camera from above
-        ((5.0, 2.0, PTOP + 4.8), (-6.0, 30.0, PTOP + 8.5), 18, 'PERSP'),  # (3) player eye on the mesa
-        ((0.0, 6.0, 300.0), (0.0, 6.0, 0.0), 150.0, 'ORTHO'),               # (4) top-down plan for the montage
+        ((24.0, -98.0, 13.0), (-3.0, 4.0, 14.0), 22, 'PERSP'),               # (1) the way in
+        ((9.0, 3.5, PTOP + 5.5), (-7.0, 27.0, PTOP + 6.0), 18, 'PERSP'),    # (2) the mother's nest on the mesa
+        ((-24.0, -34.0, 9.0), (18.0, -53.0, 1.5), 18, 'PERSP'),             # (3) the Elite's place
+        ((66.0, -88.0, 72.0), (0.0, 0.0, 6.0), 26, 'PERSP'),                # (4) from above
     ]
     only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens, kind) in enumerate(shots, 1):
         if i not in only:
             continue
         cam.location = loc
-        if kind == 'ORTHO':
-            cam.data.type = 'ORTHO'
-            cam.data.ortho_scale = lens
-            cam.rotation_euler = (0, 0, 0)
-            sc.render.resolution_x, sc.render.resolution_y = 800, 800
-        else:
-            cam.data.type = 'PERSP'
-            cam.data.lens = lens
-            look_at(cam, tgt)
-            sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+        cam.data.lens = lens
+        look_at(cam, tgt)
+        sc.render.resolution_x, sc.render.resolution_y = (1280, 800) if i == 1 else (1000, 660)
         cam.data.clip_end = 4000
         sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
         bpy.ops.render.render(write_still=True)

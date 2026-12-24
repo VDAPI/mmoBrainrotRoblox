@@ -72,7 +72,7 @@ ROUGH = {'lod': 0.22, 'lod2': 0.28, 'snieg': 0.75, 'sciezka': 0.85, 'zloto': 0.3
 METAL = {'zloto': 0.85, 'srebro': 0.85, 'metal': 0.5}
 CTX = {'c_snow': '#DDE4EE', 'c_snow2': '#C9D3E0', 'c_rock': '#615A53', 'c_rock2': '#4F4A45', 'c_road': '#A39C94',
        'c_pine': '#22402D', 'c_pine2': '#294A35', 'c_trunk': '#3A2D22', 'c_far': '#3A4660', 'c_far2': '#465373',
-       'c_farsnow': '#C8D2E4', 'c_man': '#3C4560', 'c_man2': '#7A4A2E', 'c_harpy': '#2E2C3A', 'c_harpy2': '#4A4458'}
+       'c_farsnow': '#C8D2E4', 'c_man': '#3C4560', 'c_man2': '#7A4A2E', 'c_red': '#C22A22', 'c_harpy': '#2E2C3A', 'c_harpy2': '#4A4458'}
 ALLPAL = dict(PAL, **CTX, ref='#FF00FF')
 
 GROUP = 'rekwizyty'
@@ -341,47 +341,8 @@ def bone(a, b_, r, m='kosc'):
 
 
 def skull(c, yaw, s=1.0, horns=True):
-    """A horned mountain-goat skull (prey of the harpies): cranium, snout, dark sockets, curled horns."""
-    R = Euler((0, 0, yaw)).to_matrix()
-    C = Vector(c)
-    P = lambda x, y, z: C + R @ Vector((x * s, y * s, z * s))
-    hull('kosc', [P(x, y, z) for x in (-0.55, 0.55) for y in (-0.35, 0.45) for z in (0.0, 0.85)]
-         + [P(0, 0.05, 1.05), P(0, 0.6, 0.5)])
-    hull('kosc', [P(x, y, z) for x in (-0.28, 0.28) for y in (-0.35, -1.45) for z in (0.05, 0.5)] + [P(0, -1.5, 0.25)])
-    for sx in (-1, 1):
-        hull('oczodol', [P(sx * 0.46 + dx, -0.38 + dy, 0.55 + dz) for dx in (-0.13, 0.13) for dy in (-0.05, 0.12)
-                         for dz in (-0.11, 0.11)])
-    if horns:
-        for sx in (-1, 1):
-            pts = [P(sx * 0.35, 0.25, 0.85), P(sx * 0.9, 0.7, 1.25), P(sx * 1.35, 1.05, 0.9), P(sx * 1.3, 0.75, 0.35),
-                   P(sx * 1.05, 0.35, 0.3)]
-            tube('rog', pts, [0.24 * s, 0.2 * s, 0.15 * s, 0.09 * s, 0.0], 5)
-
-
-def ribcage(c, yaw, L, seed, s=1.0):
-    """A large prey skeleton lying on its side in the snow: spine, arched ribs, skull, scattered leg bones."""
-    rr = random.Random(seed)
-    R = Euler((0, 0, yaw)).to_matrix()
-    C = Vector(c)
-    P = lambda x, y, z: C + R @ Vector((x, y, z))
-    sp = [P(-L / 2 + L * i / 6, 0, 2.0 * s + 0.6 * math.sin(math.pi * i / 6) * s) for i in range(7)]
-    tube('kosc', sp, [0.4 * s] * 7, 5)
-    for i in range(1, 6):
-        q = sp[i]
-        for side in (-1, 1):
-            if side == 1 and i == 4:
-                continue     # one broken rib
-            h = q.z - C.z
-            ribs = [q, q + R @ Vector((0.2, side * 1.3 * s, h * 0.1)), q + R @ Vector((0.4, side * 1.9 * s, -h * 0.45)),
-                    q + R @ Vector((0.5, side * 1.6 * s, -h * 0.95))]
-            tube('kosc', ribs, [0.22 * s, 0.2 * s, 0.17 * s, 0.12 * s], 4)
-        # vertebra spikes
-        pole('kosc2', q, q + Vector((0, 0, 0.9 * s)), 0.16 * s, 3, 0.04)
-    skull(P(-L / 2 - 1.6 * s, 0.4, 0.05), yaw + math.pi / 2 + 0.3, 1.25 * s)
-    for k in range(4):
-        a = P(rr.uniform(-L / 2, L / 2), rr.choice((-1, 1)) * rr.uniform(2.6, 4.2) * s, 0.25)
-        an = rr.uniform(0, 6.28)
-        bone(a, a + Vector((math.cos(an), math.sin(an), 0.05)) * rr.uniform(2.2, 3.2) * s, 0.2 * s)
+    """a mountain ram's skull (the harpies' prey)"""
+    K.goat_skull(c, yaw, s)
 
 
 def bone_pile(c, n, seed, spread=1.6):
@@ -799,7 +760,7 @@ def lie(z, p):
     return z + k * (0.75 * math.sin(0.12 * p.x + 0.10 * p.y + 1.0) + 0.4 * math.sin(0.27 * p.x - 0.21 * p.y))
 
 
-def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None, core=True, closed=False, ice=0.3, cap=None):
+def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None, core=True, closed=False, cap=None):
     """One bed of a rock wall along `line` (points, the open air on its right hand): separate blocks with dark joints
     between them, each face broken into facets, its upper edge worn, its corners not square; `snow`: how far the bed
     over it stands back (snow lies drifted on that ledge). `top`: (x, y) -> the height that cuts the bed off (a climbing
@@ -885,11 +846,6 @@ def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None
                 bk.append(p + d * (snow + 0.9) + Vector((0, 0, 0.05 if q in (0, n) else snow * rr.uniform(0.35, 0.6) + 0.15)))
             for q in range(n):
                 K.face('snieg', [fr[q], fr[q + 1], bk[q + 1], bk[q]])
-        if thick and rr.random() < ice:
-            t0 = rr.uniform(0.15, 0.6)
-            for q in range(rr.randint(2, 4)):
-                p = S0.lerp(S1, min(0.95, t0 + 0.13 * q)) - nm * 0.05
-                icicle((p.x, p.y), p.z + 0.05, rr.uniform(0.7, 2.1), rr.uniform(0.14, 0.24))
     if core:
         # the dark of the joints
         n = max(2, int(ls[-1] / 5)) if not closed else 26
@@ -939,7 +895,7 @@ def plateau():
             px, py = sup(PA + e + rr.uniform(-jit, jit), PB + e + rr.uniform(-jit, jit), t)
             out.append((PCX + px, PCY + py, z + rr.uniform(-dz, dz)))
         return out
-    K.loft('snieg', [ring(-0.5, PTOP - 0.25, 0.35, 0.1), ring(-1.9, PTOP + 0.38, 0.5, 0.08), ring(-4.2, PTOP + 0.55)], top='snieg')
+    K.loft('snieg', [ring(-0.7, PTOP - 0.3, 0.8, 0.25), ring(-2.5, PTOP + 0.35, 0.7, 0.1), ring(-4.8, PTOP + 0.55)], top='snieg')
     # outcrops along the back edge (the front and middle stay open for the fight), drifts leaning on them
     for k, (x, y, s) in enumerate(((-19, 25, 2.5), (-20.5, 15, 1.7), (20.0, 27.5, 2.0), (-13, 30.2, 1.6), (10, 30.6, 1.7), (20.5, 21.0, 1.3))):
         boulder(('skala', 'skala3')[k % 2], (x, y, PTOP + 0.5), (s * 1.4, s, s * 1.15), 600 + k)
@@ -971,7 +927,7 @@ def ramp():
     rr = random.Random(55)
     W = RAMP_W / 2
     # lateral lines: over the wall's edge, the outer bank, the trodden middle, the inner bank, into the plateau
-    V = (-W - 0.45, -W + 0.35, -W + 1.5, W - 1.3, W - 0.1, W + 4.6)
+    V = (-W - 0.45, -W + 0.35, -W + 1.5, W - 1.3, W - 0.1, W + 7.0)
     DZ = (-0.12, 0.30, 0.0, 0.0, 0.34, 0.75)
     lines = [offset(v) for v in V]
     lens = [math.dist(a[:2], b[:2]) for a, b in zip(RAMP, RAMP[1:])]
@@ -1017,6 +973,8 @@ def ramp():
             j = rr.uniform(-0.05, 0.05)
             lo.append(Vector((a.x, a.y, z + q + j)))
             hi.append(Vector((b.x, b.y, z + q + j)))
+            if k == len(V) - 1:     # (it runs in under the plateau's own snow)
+                lo[k].z, hi[k].z = min(lo[k].z, PTOP + 0.2), min(hi[k].z, PTOP + 0.2)
         for k in range(len(V) - 1):
             m = 'sciezka' if k == 2 else 'snieg'
             K.face(m, [lo[k], hi[k], hi[k + 1], lo[k + 1]])
@@ -1030,7 +988,7 @@ def ramp():
     rnd = random.Random(56)
     for k, (z0, z1) in enumerate(zip(BEDS, BEDS[1:])):
         o = (0.5, -0.1)[k % 2] + (5 - k) * 0.07
-        bed(run(offset(-W - 0.15 - o), 0), z0, z1 if k < 5 else 15.0, rnd, k, depth=1.2 + o, top=level, ice=0.25,
+        bed(run(offset(-W - 0.15 - o), 0), z0, z1 if k < 5 else 15.0, rnd, k, depth=1.2 + o, top=level,
             snow=0.0, wide=(3.0, 6.5) if k % 2 == 0 else (2.4, 4.6))
     inner = [(p.x, p.y) for p in offset(W + 0.9)][:2]
     inner = [(inner[0][0] + (inner[1][0] - inner[0][0]) * t, inner[0][1] + (inner[1][1] - inner[0][1]) * t) for t in (0.65, 0.0)]
@@ -1179,7 +1137,7 @@ def base_props():
     GROUP = 'kosci'
     # (the plaza (-7.5, -37.4, r 18.5) and the Elite's circle (25, -35, r 14) stay free)
     K.ribs((45.5, -31.0, 0.0), 1.95, 9.5, 5.4, 91, ('kosc', 'kosc2', 'kosc'), pairs=6, broken=(2,), char=False)
-    skull((43.2, -24.4, 0.05), 3.6, 1.7)
+    skull((43.4, -24.6, 0.05), 3.4, 1.45)
     bone_pile((-17.0, -23.2, 0.0), 5, 92)
     bone_pile((3.0, 27.0, PTOP + 0.5), 4, 94, 1.2)
     GROUP = 'piora'
@@ -1196,12 +1154,18 @@ def base_props():
                 pitch=-0.03, roll=rr.uniform(-0.05, 0.05))
     GROUP = 'rekwizyty'
     # boulders with snow round the edge of the base (the middle stays open)
-    for k, (x, y, s) in enumerate(((-28, -50, 2.4), (-21, -57, 1.6), (12, -57, 2.0), (30, -52, 1.5), (40, -24, 2.6),
+    for k, (x, y, s) in enumerate(((-41, -53, 2.4), (-21, -57, 1.6), (12, -57, 2.0), (30, -52, 1.5), (37.6, -20.8, 2.3),
                                    (-46, -22, 2.2), (-52, -30, 1.6), (56, -26, 2.0), (24, -18.0, 1.2), (-4, -58, 1.3),
                                    (-24.5, -20.8, 1.1))):
         boulder(('skala', 'skala2', 'skala3')[k % 3], (x, y, s * 0.35), (s * 1.4, s * 1.1, s), 1000 + k)
     for k, (x, y) in enumerate(((-40, -34), (36, -54), (50, -38), (38, -6))):
         drift((x, y, 0.0), rr.uniform(3, 5), rr.uniform(2, 3), rr.uniform(0.7, 1.1), 1100 + k)
+    # the Elite's place: snow trampled down where the matriarch lands, and the furrows of her claws round its rim
+    K.scorch((25.0, -36.0, 0.0), 5.2, 1501, 'sciezka', None, 1.4, 0.4)
+    K.scorch((-13.0, -42.0, 0.0), 3.8, 1502, 'sciezka', None, 1.5, -0.3)
+    for k, (x, y, a, L, n) in enumerate(((17.5, -41.5, 0.9, 5.5, 4), (33.5, -40.0, 2.1, 5.0, 3), (31.0, -27.5, 0.2, 5.5, 4),
+                                         (17.0, -29.0, -0.7, 4.5, 3), (-1.0, -46.5, 0.5, 5.0, 3))):
+        K.claws((x, y, 0.0), a, L, 1510 + k, 'skala_c', 'snieg', n, 1.05)
     # hunters' leftovers at the ramp foot: a lantern post (the only warm light), a warning totem, a broken spear, a
     # round shield in the snow
     lx, ly = -42.0, -22.0
@@ -1221,8 +1185,8 @@ def base_props():
     for k, (dx, dy, dz, q) in enumerate(((-0.9, 0.2, 0.4, 1.1), (0.8, 0.5, 0.4, 1.0), (0.1, -0.7, 0.4, 1.0), (0.0, 0.1, 1.35, 0.95), (0.1, 0.0, 2.1, 0.7))):
         boulder(('skala', 'skala3', 'skala2')[k % 3], (tx + dx, ty + dy, dz), (q * 1.15, q, q * 0.75), 1210 + k, 0.0, 10)
     skull((tx + 0.1, ty - 0.1, 2.5), 0.3, 1.25)
-    for k in range(6):
-        a = k * 1.05 + 0.4
+    for k in range(4):
+        a = k * 1.5 + 1.2
         feather((tx + 0.5 * math.cos(a), ty + 0.5 * math.sin(a), 1.7), a, 2.3, ('pioro', 'pioro2', 'pioro3')[k % 3], pitch=-0.95, roll=0.3)
     pole('drewno', (-34.0, -28.0, 0.1), (-31.0, -26.8, 0.55), 0.09, 4)
     pole('drewno', (-30.6, -27.6, 0.3), (-29.0, -29.5, 1.4), 0.09, 4)
@@ -1332,7 +1296,8 @@ def figure(fx, fy, z0, yaw=0.0):
     C = Vector((fx, fy, z0))
 
     def bx(m, x0, x1, y0, y1, z_0, z_1):
-        hull(m, [C + R @ Vector((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z_0, z_1)])
+        # (a player of 5 studs in the game's scale of the model, 1.3)
+        hull('c_red', [C + R @ (Vector((x, y, z)) / 1.3) for x in (x0, x1) for y in (y0, y1) for z in (z_0, z_1)])
     bx('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
     bx('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
     bx('c_man2', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
@@ -1356,7 +1321,7 @@ def context_scene():
         rock('c_snow2' if k % 3 == 0 else 'c_snow', (x, y, -1.0), (rr.uniform(14, 30), rr.uniform(10, 22), rr.uniform(2, 6)),
              3000 + k, 14, flat=0.05)
     # the road (trodden snow) coming in from -Y to the ramp foot
-    pts = [(-2, -420), (-6, -160), (-14, -90), (-24, -55), (-34, -30), (-38, -20)]
+    pts = [(-2, -420), (-2, -160)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         d = Vector((x1 - x0, y1 - y0, 0)).normalized()
         sd = Vector((-d.y, d.x, 0)) * 3.6
@@ -1394,9 +1359,10 @@ def context_scene():
                                                 ((-22.0, -14.0, 22.0), 2.6, -0.5, 8.5))):
         harpy(c, yaw, pitch, span, 4000 + k, flap=0.25 if k % 2 else -0.1)
     # 5-stud figures: at the ramp foot (scale in shot 1), on the plateau (shot 3), on the base
-    figure(-34.0, -21.5, 0.0, 0.3)
-    figure(1.5, 7.0, PTOP + 0.55, 0.3)
-    figure(-3.0, -36.0, 0.0, -0.2)
+    figure(-2.0, -72.0, 0.0, 0.1)
+    figure(1.0, 11.0, PTOP + 0.55, 0.5)
+    figure(25.0, -35.0, 0.0, 1.2)
+    figure(4.0, -13.2, 6.2, 1.4)
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -1497,7 +1463,7 @@ def render_all():
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = float(arg('--exp', '0.0'))
+    sc.view_settings.exposure = float(arg('--exp', '0.4'))
     setup_world()
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
     sun.data.energy = 2.2
@@ -1522,26 +1488,19 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((-20.0, -118.0, 24.0), (4.0, 8.0, 15.0), 24, 'PERSP'),          # (1) approach along the road
-        ((96.0, -100.0, 82.0), (0.0, 2.0, 10.0), 28, 'PERSP'),            # (2) 3/4 game camera from above
-        ((3.0, -9.0, PTOP + 7.0), (-8.0, 26.0, PTOP + 10.0), 21, 'PERSP'),  # (3) player eye on the plateau
-        ((0.0, 2.0, 300.0), (0.0, 2.0, 0.0), 150.0, 'ORTHO'),             # (4) top-down plan for the montage
+        ((-4.0, -98.0, 13.0), (0.0, 4.0, 14.0), 22, 'PERSP'),                # (1) the way in
+        ((9.0, 3.0, PTOP + 6.5), (-7.0, 27.0, PTOP + 6.0), 18, 'PERSP'),    # (2) the mother's nest on the plateau
+        ((44.0, -40.0, 8.0), (0.0, -26.0, 6.0), 18, 'PERSP'),               # (3) the Elite's place
+        ((52.0, -90.0, 70.0), (0.0, 0.0, 6.0), 26, 'PERSP'),                # (4) from above
     ]
     only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens, kind) in enumerate(shots, 1):
         if i not in only:
             continue
         cam.location = loc
-        if kind == 'ORTHO':
-            cam.data.type = 'ORTHO'
-            cam.data.ortho_scale = lens
-            cam.rotation_euler = (0, 0, 0)
-            sc.render.resolution_x, sc.render.resolution_y = 800, 800
-        else:
-            cam.data.type = 'PERSP'
-            cam.data.lens = lens
-            look_at(cam, tgt)
-            sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+        cam.data.lens = lens
+        look_at(cam, tgt)
+        sc.render.resolution_x, sc.render.resolution_y = (1280, 800) if i == 1 else (1000, 660)
         cam.data.clip_end = 4000
         sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
         bpy.ops.render.render(write_still=True)

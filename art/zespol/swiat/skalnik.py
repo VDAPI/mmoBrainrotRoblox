@@ -269,26 +269,47 @@ class Kit:
         if m2:
             self.face(m2, [Vector((c[0], c[1], c[2] + 0.17)) + (p - Vector((c[0], c[1], p.z))) * rr.uniform(0.45, 0.8) for p in mid])
 
-    def claws(self, c, yaw, L, seed, m, lip, n=3, gap=1.0):
-        """parallel gouges of a great claw: dark hollows between thrown-up ridges, fanning a little"""
+    def claws(self, c, yaw, L, seed, m, m2, n=3, gap=1.0):
+        """parallel gouges of a great claw, a little bent and fanning out: long dark furrows with the paler thrown-out
+        ground along one side, all flat to the ground"""
         rr = random.Random(seed)
         R = Euler((0, 0, yaw)).to_matrix()
         C = Vector(c)
-
-        def P(u, v, w):
-            return C + R @ Vector((u, v, w))
+        bend = rr.choice((-1, 1)) * L * 0.07
         for k in range(n):
             v0 = (k - (n - 1) / 2) * gap
-            l0 = L * (1.0 - 0.18 * abs(k - (n - 1) / 2)) * rr.uniform(0.92, 1.05)
-            f = 1.0 + 0.25 * (k % 2)
-            for side in (-1, 1):
-                a = [P(-l0 / 2, v0 * 0.8, 0.0), P(-l0 * 0.1, v0 + side * 0.22 * f, 0.13), P(l0 / 2, v0 * 1.3, 0.02)]
-                b = [P(-l0 / 2, v0 * 0.8, 0.0), P(-l0 * 0.12, v0 + side * 0.62 * f, -0.1), P(l0 / 2, v0 * 1.3, 0.0)]
-                t = P(-l0 * 0.1, v0 + side * 0.46 * f, 0.24)
-                fs = [[a[0], a[1], t], [a[1], a[2], t], [b[1], b[0], t], [b[2], b[1], t]]
-                for q in fs:
-                    self.face(lip, q if side < 0 else list(reversed(q)))
-            self.face(m, [P(-l0 / 2, v0 * 0.8, 0.02), P(-l0 * 0.1, v0 - 0.24 * f, 0.14), P(l0 / 2, v0 * 1.3, 0.02), P(-l0 * 0.1, v0 + 0.24 * f, 0.14)])
+            l0 = L * (1.0 - 0.16 * abs(k - (n - 1) / 2)) * rr.uniform(0.92, 1.05)
+            mid = []
+            for t, w in ((0.0, 0.0), (0.18, 0.15), (0.5, 0.21), (0.8, 0.12), (1.0, 0.0)):
+                mid.append((Vector((l0 * (t - 0.5), v0 * (0.75 + 0.6 * t) + bend * 4 * t * (1 - t), 0)), w))
+            for mat, dv, f, z in ((m2, 0.2, 1.5, 0.07), (m, 0.0, 1.0, 0.12)):
+                q = [p + Vector((0, dv - w * f, z)) for p, w in mid] + [p + Vector((0, dv + w * f, z)) for p, w in mid[-2:0:-1]]
+                self.face(mat, [C + R @ p for p in q])
+
+    def goat_skull(self, c, yaw, s, mats=('kosc', 'kosc2', 'oczodol', 'rog')):
+        """A ram's skull lying on its teeth: a high brow, a long narrow muzzle, eye hollows at the sides, horns curled back
+        and round. Local -Y: the muzzle."""
+        M = Matrix.Translation(Vector(c)) @ Euler((0, 0, yaw)).to_matrix().to_4x4()
+
+        def P(x, y, z):
+            return M @ Vector((x * s, y * s, z * s))
+
+        def sec(y, w, z0, z1, top):
+            return [P(-w * 0.7, y, z0), P(w * 0.7, y, z0), P(w, y, (z0 + z1) * 0.5), P(w * 0.8, y, z1), P(top, y, z1 + 0.13),
+                    P(-top, y, z1 + 0.13), P(-w * 0.8, y, z1), P(-w, y, (z0 + z1) * 0.5)]
+        self.loft(mats[0], [sec(0.55, 0.30, 0.25, 0.70, 0.12), sec(0.30, 0.50, 0.12, 0.98, 0.22), sec(-0.12, 0.52, 0.06, 1.02, 0.24),
+                            sec(-0.50, 0.36, 0.03, 0.74, 0.16), sec(-1.05, 0.24, 0.02, 0.48, 0.10), sec(-1.45, 0.17, 0.05, 0.30, 0.06)],
+                  top=mats[0], bottom=True)
+        for sx in (-1, 1):
+            e = [P(sx * 0.55, 0.02, 0.55), P(sx * 0.49, -0.27, 0.50), P(sx * 0.42, -0.33, 0.72), P(sx * 0.46, -0.05, 0.84)]
+            self.face(mats[2], e)
+            self.face(mats[2], list(reversed(e)))
+            n = [P(sx * 0.13, -1.30, 0.38), P(sx * 0.17, -1.12, 0.47), P(sx * 0.05, -1.10, 0.54)]
+            self.face(mats[2], n)
+            self.face(mats[2], list(reversed(n)))
+            pts = [(0.26, 0.20, 0.95), (0.55, 0.50, 1.22), (0.92, 0.80, 1.10), (1.16, 0.80, 0.70), (1.20, 0.45, 0.40), (1.12, 0.05, 0.42),
+                   (1.18, -0.12, 0.62)]
+            self.tube(mats[3], [P(sx * x, y, z) for x, y, z in pts], [r * s for r in (0.21, 0.21, 0.19, 0.16, 0.12, 0.07, 0.01)], 5)
 
     def fissure(self, m, tree, start, into, down, length, seed, w=0.22, steps=6, wob=0.45, lift=0.06):
         """a dark crack drawn down a rock face: a zigzag strip laid on the mesh `tree` (BVHTree), pinching out below.

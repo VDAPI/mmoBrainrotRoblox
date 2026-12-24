@@ -1,4 +1,29 @@
-# Wpisy do plików wspólnych: swiat.skaly-harpii v01
+# Wpisy do plików wspólnych: swiat.skaly-harpii v02
+
+**v02 (2026-12-24, po ocenie krytyka 74).** Pliki v01 zostają. Obowiązuje ta część; opis v01 niżej jest historią
+(iglice, gniazda na nich i zachowanie harpii bez zmian).
+
+- Plik `v02.glb`, znacznik i nazwa modelu te same (`world_harpy_rocks_01`), **31 885 trójkątów**, 37 obiektów (każdy < 5 tys.).
+- **Płaskowyż:** ściany z warstw popękanych bloków z półkami i szczelinami, śnieg leży na samych ściankach skały.
+- **Rampa:** jeden zamknięty ciąg schodów z kamienia (stopnie ok. 0,4 studa) bez szpary między odcinkami, od wewnątrz
+  dosunięty do skały. Punkty drogi jak w v01, wejście na płaskowyż otwarte.
+- **Iglice** z pionowych odłamów skały; **wodospad** na własnym warstwowym klifie.
+- **Gniazda** plecione z gałęzi, z piórami, szmatami i łupem (monety, puchary, klejnoty, skradziony sztandar na krzywym
+  drzewcu bez poprzeczki).
+- Przesunięte: gniazdo_dol (−31.5, −44), gniazdo_plaskowyz (14.5, 4.0), latarnia myśliwych na szczycie słupka
+  (−42, −22, 5.6), bez ramienia; zamiast skrzyżowanego totemu kopiec kamieni z czaszką kozła.
+- Kolory nowe: slomka2 #B89E6C, rysa #24211F (szczeliny), jajo_w #232C32 (wnętrze skorup); zmienione: sciezka #A9B0BA,
+  jajo #A9BCC0, jajo_c #3E5560.
+- Kolizja liczona z siatki (`tools/kit/world_models.py`): kliny na rampie, zagłębienia przy rampie wypełnione, góra
+  płaskowyżu na wysokości śniegu, pióra i kości bez kolizji.
+- Wspólne narzędzia kształtów obu modeli: `swiat/skalnik.py`.
+- Zdanie na kartę: „Skała jest teraz z popękanych warstw i półek, na górę prowadzą zamknięte kamienne schody, a w plecionych
+  gniazdach leżą pióra i skradzione skarby.”
+- docs: 2026-12-24 swiat: Skały Harpii v02 (31 885 trójkątów), montaż `skaly-harpii/v02_montaz.png`.
+
+---
+
+## Historia: wpisy do plików wspólnych: swiat.skaly-harpii v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.
 
