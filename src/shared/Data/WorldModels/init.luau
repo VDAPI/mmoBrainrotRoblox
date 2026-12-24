@@ -122,6 +122,7 @@
 --   * the Merchants' Waystation (role "landmark"): on the merchant road (111, 311), its kerb along the road, the
 --     respawn point (120, 300) in its yard by the campfire.
 
+local Dressing = require("@self/Dressing")
 local Types = require("@self/Types")
 
 export type Placement = Types.Placement
@@ -2345,9 +2346,30 @@ table.insert(PLACEMENTS, {
 
 -- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
 -- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a
--- piece named "brama"). Their pieces only: no placement yet (art/zespol/swiat/ozdoby-siedzib/WPISY.md says where each fits)
+-- piece named "brama"; art/zespol/swiat/ozdoby-siedzib/WPISY.md). Which pieces stand where: Dressing; last in the list, so
+-- the pads, reliefs and holes of the places they dress are drawn before their ground is measured
 GEO.world_seat_set_wild_01 = require("@self/Models/world_seat_set_wild_01") :: any
 GEO.world_seat_set_frost_01 = require("@self/Models/world_seat_set_frost_01") :: any
+for _, d in Dressing do
+	local host: Placement? = nil
+	for _, p in PLACEMENTS do
+		host = if p.id == d.place then p else host
+	end
+	local at = assert(host, d.place)
+	table.insert(PLACEMENTS, {
+		id = `dressing_{d.place}`,
+		model = `world_seat_set_{d.set}_01`,
+		map = at.map,
+		land = at.land,
+		role = "dressing",
+		dresses = d.place,
+		gateless = true,
+		ground = { sink = 0.15 }, -- the pieces' feet reach 0.5 to 1 under their origin
+		pads = {},
+		persistent = false,
+		pieces = d.pieces,
+	})
+end
 
 return table.freeze({
 	placements = PLACEMENTS,

@@ -3,9 +3,10 @@
     lune run tools/world_audit.luau <map> dump=<folder>
     python (with bpy) tools/swiat/podglad_gracza.py <folder> <out folder> [placement ids...]
 
-One sheet per place: the way in, two views inside (the plaza, the Elite's circle, or the largest free floors), and one
+With a dressing two views more, from the plaza and the Elite's circle to its pieces; `--bez-ozdob` draws the same
+views without them (before / after). One sheet per place: the way in, two views inside (the plaza, the Elite's circle, or the largest free floors), and one
 from above. The red figure is a player, 5 studs tall. The ground is the terrain of the dump, painted in the map's
-colour; the generators' builds and trees round the model are not shown."""
+colour, the place's dressing (Data/WorldModels/Dressing) with it; the generators' builds and trees are not shown."""
 import glob
 import json
 import math
@@ -15,7 +16,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, '..', '..', 'art', 'zespol', 'swiat', 'do_importu')
@@ -141,6 +142,39 @@ def see_through(sc, model):
                         b.inputs['Alpha'].default_value = 1 - float(t)
 
 
+def towards(spot, items):
+    """the turn (radians) from `spot` that has most of the pieces `items` in view (the camera sees 82 degrees)"""
+    turns = [math.atan2(i['y'] - spot[1], i['x'] - spot[0]) for i in items]
+
+    def seen(a):
+        return [d for d in ((t - a + math.pi) % math.tau - math.pi for t in turns) if abs(d) < math.radians(35)]
+    best = max((a + math.radians(k) for a in turns for k in range(-30, 31, 10)),
+               key=lambda a: (len(seen(a)), -abs(sum(seen(a)))))
+    return best
+
+
+def dressing(sc, items):
+    """the pieces of the seats' sets round the place (the dump's `dressing`), each under a `dressing` empty of its own"""
+    for i, item in enumerate(items):
+        old = set(sc.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ART, item['model'] + '.glb'))
+        at = bpy.data.objects.new(f'dressing{i}', None)
+        sc.collection.objects.link(at)
+        at.location = (item['x'], item['y'], item['z'])
+        at.rotation_euler = (0, 0, math.radians(item['yaw']))
+        turn = Matrix.Rotation(-math.radians(item['artYaw']), 4, 'Z') @ Matrix.Translation(-Vector(item['origin']))
+        bpy.context.view_layer.update()
+        new = [o for o in sc.objects if o not in old and o is not at]
+        for o in new:
+            world = o.matrix_world.copy()
+            if o.type == 'MESH' and o.name.startswith(item['piece']):
+                o.parent = at
+                o.matrix_local = turn @ world
+        for o in new:
+            if o.parent is not at:
+                bpy.data.objects.remove(o)
+
+
 def free_spots(g, blocked):
     """middles of the widest walked floors, largest first (chamfer distance)"""
     nx, ny = len(g.walked), len(g.walked[0])
@@ -189,18 +223,20 @@ def sheet(folder, out, pid):
         if name in EARLY:
             path = os.path.join(ART, '..', EARLY[name] + '.glb')
         bpy.ops.import_scene.gltf(filepath=path)
+    pieces = d.get('dressing') or []
+    dressing(sc, [] if '--bez-ozdob' in sys.argv else pieces)
     lo, hi = np.full(3, 1e9), np.full(3, -1e9)
     root = bpy.data.objects.new('root', None)
     sc.collection.objects.link(root)
     for o in list(sc.objects):
         if o.type == 'MESH' and '__ref' in o.name:
             bpy.data.objects.remove(o)
-        elif o.parent is None and o not in (root, cam) and o.type in ('MESH', 'EMPTY'):
+        elif o.parent is None and o not in (root, cam) and not o.name.startswith('dressing') and o.type in ('MESH', 'EMPTY'):
             o.parent = root
     root.scale = (s, s, s)
     bpy.context.view_layer.update()
     for o in sc.objects:
-        if o.type == 'MESH':
+        if o.type == 'MESH' and not (o.parent and o.parent.name.startswith('dressing')):
             c = np.array([o.matrix_world @ Vector(b) for b in o.bound_box])
             lo, hi = np.minimum(lo, c.min(0)), np.maximum(hi, c.max(0))
     g = Ground(d)
@@ -253,13 +289,20 @@ def sheet(folder, out, pid):
     third(a[0], a[1], mid[0] * 2 - a[0] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[0],
           mid[1] * 2 - a[1] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[1], '2 plac')
     third(b[0], b[1], a[0], a[1], '3 miejsce elity' if camp.get('elite') else '3 drugi plac')
+    near = {0: [], 1: []}
+    for item in pieces:
+        near[int(math.dist((item['x'], item['y']), b) < math.dist((item['x'], item['y']), a))].append(item)
+    for k, spot in enumerate((a, b)):
+        if near[k]:
+            t = towards(spot, near[k])
+            third(spot[0], spot[1], spot[0] + 30 * math.cos(t), spot[1] + 30 * math.sin(t), f'{5 + k} ozdoby')
     size = max(hi[0] - lo[0], hi[1] - lo[1])
     v = Vector((door[0] - mid[0], door[1] - mid[1])).normalized()
     z = g.at(mid[0], mid[1])
     cam.data.angle = math.radians(50)
     aim(cam, (mid[0] + v.x * size * 0.85, mid[1] + v.y * size * 0.85, z + size * 0.75), (mid[0], mid[1], z + 5))
-    shots.append(('4 z gory', render(sc, out, pid, 3)))
-    im = Image.new('RGB', (W * 2, H * 2 + 26), '#101420')
+    shots.insert(3, ('4 z gory', render(sc, out, pid, 9)))
+    im = Image.new('RGB', (W * 2, H * ((len(shots) + 1) // 2) + 26), '#101420')
     draw = ImageDraw.Draw(im)
     font = ImageFont.load_default(12)
     draw.font = font
@@ -285,7 +328,7 @@ def render(sc, out, pid, i):
 if __name__ == '__main__':
     folder, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    ids = sys.argv[3:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(folder + '/*.json'))
+    ids = [a for a in sys.argv[3:] if a != '--bez-ozdob'] or sorted(os.path.basename(f)[:-5] for f in glob.glob(folder + '/*.json'))
     for pid in ids:
         try:
             sheet(folder, out, pid)

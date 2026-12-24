@@ -1209,6 +1209,25 @@ local function dumpBox(e: any): ({ number }, { number })
 	return lo, hi
 end
 
+-- 2026-12-24: the pieces dressing the place `e` (role "dressing"), in its frame, for tools/swiat/podglad_gracza.py
+local function dressingOf(e: any): { any }
+	local out = {}
+	for _, d in if e.placement.piece then {} else WorldModels.dressing(e.placement.id) do
+		local x, y = WorldModels.toLocal(e.place, d.place.x, d.place.z)
+		table.insert(out, {
+			model = d.placement.model,
+			piece = d.geo.piece,
+			origin = d.geo.origin,
+			artYaw = d.geo.yaw or 0,
+			x = x,
+			y = y,
+			z = bases[d.placement.id] - bases[e.placement.id],
+			yaw = d.place.rot - e.place.rot,
+		})
+	end
+	return out
+end
+
 if terrainDump then
 	for _, e in entries do
 		local p = e.placement
@@ -1241,6 +1260,7 @@ if terrainDump then
 				scale = e.geo.scale or 1,
 				base = own,
 				camp = p.camp,
+				dressing = dressingOf(e),
 				x = bx,
 				y = by,
 				rows = rows,
@@ -1548,6 +1568,7 @@ local function audit(list: { any })
 				yaw = e.geo.yaw or 0,
 				scale = e.geo.scale or 1, -- of the art; every length here is in world studs
 				camp = p.camp,
+				dressing = dressingOf(e),
 				x = bx,
 				y = by,
 				rows = rows,
