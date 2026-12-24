@@ -379,7 +379,7 @@ function ClothController.Start()
 		if not camera or next(groups) == nil then
 			return
 		end
-		local eye = camera.CFrame.Position
+		local eye, look = camera.CFrame.Position, camera.CFrame.LookVector
 		local roots: { [BasePart]: Motion } = {}
 		local skipped: { [BasePart]: boolean } = {}
 		local count = 0
@@ -395,7 +395,11 @@ function ClothController.Start()
 				end
 				local m = roots[root]
 				if m == nil then
-					if (root.Position - eye).Magnitude > Config.Cloth.radius or count >= Config.Cloth.budget then
+					local to = root.Position - eye
+					local far = to.Magnitude
+					-- 2026-12-24: a figure behind the camera keeps its last pose (it swings on when it comes into view)
+					local hidden = far > Config.Cloth.hiddenFrom and to:Dot(look) < 0
+					if hidden or far > Config.Cloth.radius or count >= Config.Cloth.budget then
 						skipped[root] = true
 						continue
 					end

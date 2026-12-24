@@ -939,6 +939,7 @@ local Config = {
 		flutterHz = 2.1,
 		stiffness = 10,
 		radius = 90,
+		hiddenFrom = 14, -- studs: past it a figure behind the camera does not swing
 		budget = 24,
 		margin = 0.02,
 		maxSwing = 0.5,

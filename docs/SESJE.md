@@ -18722,3 +18722,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   `Logic/TownSlopes`, `Data/Town/slopes` (`tools/town_slopes.luau`, na końcu `regen.sh`), krzaki w ogrodach z modeli; test `townslopes.spec`. Pliki
   i `CO-WGRAC-miasto-R31.txt` w `art/zespol/miasto/do_importu/`. Bez Studio.
 - Elity przy wejściach: 10 spawnerów przesuniętych (`Logic/AreaSpawns`, `Logic/CavePlan.doors`, test w `caveplan.spec`).
+
+## 2026-12-24 lagi: plan nocnych testów
+- `docs/PLYNNOSC-NOC.md`, `tools/diag` (`watch`, `memory_diff`, `render_ab`, `windows`, `crowd`), `ClothController`. Bez Studio.
