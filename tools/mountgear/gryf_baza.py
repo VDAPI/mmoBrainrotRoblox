@@ -34,6 +34,7 @@ G, K, P, ZL, MG = L.G, L.K, L.P, L.ZL, L.MG
 GOLD, GOLD_D, GOLD_E = "#C4922F", "#5E3F14", "#F3D98E"
 CRIMSON, CRIMSON_D = "#5E1018", "#34080F"
 LEATHER, LEATHER_D = "#4A2018", "#26120E"
+FLAP = "#7E4A2E"  # two tones over the seat and the red inset, so that the three part
 
 for _s, _p in (("goldp", (0.36, 0.86, 0.0, 0.0)), ("velvet", (0.95, 0.0, 0.0, 0.0)), ("glaze", (0.24, 0.0, 0.0, 0.0))):
     if _s not in K.SLOTS:
@@ -167,9 +168,9 @@ def base_styles(cloth=CRIMSON, hide=LEATHER, figure=(crown, crown_cut)):
     st["seat"] = leather(hide, 1, layers=[lay_pads()], rub=0.36, rub_col="#96604A")
     st["padded"] = leather(hide, 2, layers=[lay_quilt()], rub_col="#96604A")
     for sd in (-1, 1):
-        st["flap%d" % sd] = leather(hide, 3, layers=[
-            L.lay_stitches((0.15,), seed=4, col="#C9A45A"), lay_tooled(-sd, *figure, box=(-0.355, -0.04, 0.31, 0.68), ground="#1E0C0A", raised="#A07038"),
-            lay_light_rim(col="#A6713F")], stitch=False, rub=0.28, rub_col="#8A4F3A")
+        st["flap%d" % sd] = leather(FLAP, 3, layers=[
+            L.lay_stitches((0.15,), seed=4, col="#C9A45A"), lay_tooled(-sd, *figure, box=(-0.355, -0.04, 0.31, 0.68), ground="#2E140C", raised="#C8924C"),
+            lay_light_rim(col="#B98250")], stitch=False, rub=0.28, rub_col="#A5694A")
     st["strap"] = leather(LEATHER_D, 4, rub=0.30)
     st["girth"] = leather("#3A1B14", 14, rub=0.25, stitch=False, layers=[lay_band()])
     st["stirrupstrap"] = leather("#6A3222", 15, rub=0.45, rub_col="#B07A50", stitch=False, layers=[L.lay_stitches((0.026,), ends=False, col="#D8BE8A", seed=8), lay_holes()])
@@ -190,7 +191,7 @@ def base_styles(cloth=CRIMSON, hide=LEATHER, figure=(crown, crown_cut)):
 
 # ---------------------------------------------------------------------------------------------------------- the griffin
 class GriffinSet(LionSet):
-    TREAD = V(1.055, 3.072, -0.335)  # the lion's stirrup under this rider's sole
+    TREAD = V(1.105, 3.072, -0.335)  # the lion's stirrup under this rider's sole
     BARREL = 184
     YC = 2.90
     # the five long feathers of the +X wing: tip, how far back from it the blade starts, how far past it the blade runs
@@ -462,7 +463,7 @@ class GriffinSet(LionSet):
         sh = L.Shell(m, L.face_mask(m, under), org, d, grow=3, soft=1.0, tight=1.0)
         a = np.concatenate([-np.array(self.GUSSET_A)[::-1], self.GUSSET_A[1:]])
         q = np.linspace(0, 1, 9)
-        front = np.interp(np.abs(a), (0, 30, 45, 66, 88, 115), (-1.28, -1.34, -1.66, -1.62, -1.22, -1.21))
+        front = np.interp(np.abs(a), (0, 30, 45, 66, 88, 115), (-1.28, -1.34, -1.66, -1.62, -1.16, -1.00))
         back = np.interp(np.abs(a), (0, 18, 36, 46, 58, 85, 98, 115), (-0.12, -0.16, -0.40, -0.80, -0.62, -0.62, -0.62, -0.56))
         z = front[None] + (back - front)[None] * q[:, None]
         v, u = (z + 1.80) / 1.75, (a[None] + 140) / 280
@@ -474,46 +475,106 @@ class GriffinSet(LionSet):
 
     GUSSET_A = (0, 9, 18, 27, 36, 46, 56, 66, 77, 88, 98, 107, 115)
 
-    def strap_ends(self):
-        """The old blue girth strap runs back from the shoulder over a knot and ends in a tip that swings with the elbow. It
-        gets a leather skin of its very own shape, a little larger, point by point with its own weights: nothing else stays
-        round it in a gallop. A gilt chape on the tip."""
+    def skin_of(self, mask, off, clip=()):
+        """The animal's own faces with every corner in `mask`, lifted by `off` (a number or f(points)) and cut along the planes
+        `clip` [(normal, distance)], with their own weights: (points, faces, bind). Nothing under such a skin ever shows."""
         from scipy.spatial import cKDTree
+        m, p = self.st.m, self.st.m.pos
+        F = m.faces[mask[m.faces].any(1)]
+        _, first, inv = np.unique(np.round(p[F.ravel()] * 500).astype(int), axis=0, return_index=True, return_inverse=True)
+        src, F = F.ravel()[first], inv.reshape(-1, 3)
+        q = p[src]
+        F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+        fn = unit(np.cross(q[F[:, 1]] - q[F[:, 0]], q[F[:, 2]] - q[F[:, 0]]))
+        n = np.zeros_like(q)
+        for i, f in enumerate(F):
+            for k in range(3):  # weighted by the corner's angle
+                a, b = unit(q[f[k - 2]] - q[f[k]]), unit(q[f[k - 1]] - q[f[k]])
+                n[f[k]] += fn[i] * math.acos(float(np.clip(a @ b, -1, 1)))
+        off = np.broadcast_to(off(q) if callable(off) else off, len(q))
+        rest, pts, W = list(q), list(q + unit(n) * off[:, None]), list(m.W[src])
+        F = [tuple(int(i) for i in f) for f in F]
+        for nrm, dist in clip:
+            cut, out = {}, []
+            for f in F:
+                d = [float(rest[i] @ nrm) - dist for i in f]
+                g = []
+                for i, j, a, b in zip(f, f[1:] + f[:1], d, d[1:] + d[:1]):
+                    if a >= 0:
+                        g.append(i)
+                    if (a >= 0) != (b >= 0):
+                        key = (min(i, j), max(i, j))
+                        if key not in cut:
+                            t = a / (a - b)
+                            cut[key] = len(pts)
+                            for x in (rest, pts, W):
+                                x.append(x[i] * (1 - t) + x[j] * t)
+                        g.append(cut[key])
+                g = [i for k, i in enumerate(g) if i != g[k - 1]]
+                out += [(g[0], g[k], g[k + 1]) for k in range(1, len(g) - 1)]
+            F = out
+        used = np.unique(np.array(F))
+        new = np.full(len(pts), -1)
+        new[used] = np.arange(len(used))
+        P0, W = np.array(pts)[used], np.array(W)[used]
+        tree = cKDTree(P0)
+
+        def bind(pos):
+            return W[tree.query(np.asarray(pos, float))[1]]
+        bind.keep = mask
+        return P0, [tuple(int(new[i]) for i in f) for f in F], bind
+
+    # where the foreleg folds under the shoulder plates in a gallop: |x| from, y from, z from .. to (the lower edge climbs 0.12 a stud forward)
+    ARMPIT = (0.70, 2.10, -2.12, -0.86)
+
+    def armpit(self):
+        """The coat in the gap between the gusset and the shoulder plates folds up through any cover laid over it when the
+        foreleg reaches out: it gets a skin of its own faces, in the gusset's leather."""
+        p = self.st.m.pos
+        x0, y0, z0, z1 = self.ARMPIT
+        for sd in (-1, 1):
+            x = p[:, 0] * sd
+            near = (x > x0 - 0.2) & (p[:, 1] > y0 - 0.3) & (p[:, 1] < 3.25) & (p[:, 2] > z0 - 0.3) & (p[:, 2] < z1 + 0.3) & ~self.wings & ~self.mane & ~self.tack
+            P0, F, b = self.skin_of(near, 0.030, ((V(sd, 0, 0), x0), (V(0, 1, 0.12), y0), (V(0, -1, 0), -3.2), (V(0, 0, 1), z0), (V(0, 0, -1), -z1)))
+            self.st.solid(f"armpit{sd}", P0, F, "hide", "gusset", b, "Czaprak", dens=0.5)
+
+    def strap_ends(self):
+        """The old blue girth strap runs back from the shoulder over a knot and ends in a tip that swings with the foreleg. It
+        gets a leather skin of its very own shape, as thin as it can be, point by point with its own weights: anything stiffer
+        (or with the girth's weights) lets the blue out in a gallop. One flat gilt chape on the tip."""
         st, m, p = self.st, self.st.m, self.st.m.pos
         for sd in (-1, 1):
             old = self.tack & (p[:, 0] * sd > 0.8) & (p[:, 1] < 2.65) & (p[:, 2] < -0.55) & (p[:, 2] > -1.15)
-            F = m.faces[old[m.faces].any(1)]
-            _, first, inv = np.unique(np.round(p[F.ravel()] * 500).astype(int), axis=0, return_index=True, return_inverse=True)
-            src, F = F.ravel()[first], inv.reshape(-1, 3)
-            q = p[src]
-            F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
-            fn = unit(np.cross(q[F[:, 1]] - q[F[:, 0]], q[F[:, 2]] - q[F[:, 0]]))
-            n = np.zeros_like(q)
-            for i, f in enumerate(F):
-                for k in range(3):  # weighted by the corner's angle
-                    a, b = unit(q[f[k - 2]] - q[f[k]]), unit(q[f[k - 1]] - q[f[k]])
-                    n[f[k]] += fn[i] * math.acos(float(np.clip(a @ b, -1, 1)))
-            q = q + unit(n) * np.where(q[:, 1] < 2.34, 0.042, 0.026)[:, None]
-
-            def b(pos, tr=cKDTree(q), W=m.W[src]):
-                return W[tr.query(np.asarray(pos, float))[1]]
-            b.keep = old
-            st.solid(f"strapend{sd}", q, [tuple(int(i) for i in f) for f in F], "hide", "strap", b, "Popreg")
-            # the tip swings with the leg, the ring above it stays with the body: a rigid gilt chape on the one, a keeper on the other
+            P0, F, b = self.skin_of(old, lambda q: np.where(q[:, 1] < 2.34, 0.038, 0.026))
+            st.solid(f"strapend{sd}", P0, F, "hide", "girth", b, "Popreg")
             y0 = p[old, 1].min()
             near = old & (p[:, 1] < y0 + 0.17)
-            tip = near & (p[:, 1] < y0 + 0.05)
-            leg = m.W[tip].mean(0)
+            leg = m.W[near & (p[:, 1] < y0 + 0.05)].mean(0)
             mine = np.abs(m.W - leg).sum(1) < 0.7
             box = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], float)
-            for name, slot, style, on, up, down in (("chape", "goldp", "collar", near & mine, 0.035, 0.05), ("keeper", "hide", "strap", near & ~mine, 0.045, 0.035),
-                                                     ("knot", "goldp", "collar", old & (p[:, 1] > y0 + 0.31) & (p[:, 1] < y0 + 0.44) & (p[:, 2] > -0.80), 0.03, 0.03)):
+            # the tip swings with the leg, the ring above it stays with the body: a flat loop of the same leather over the tear
+            for name, slot, style, on, up, down in (("chape", "goldp", "nail", near & mine, None, 0.022), ("keeper", "hide", "girth", near & ~mine, 0.015, 0.015)):
                 lo, hi = p[on].min(0), p[on].max(0)
-                c, r = (lo + hi) / 2, (hi - lo) / 2 + 0.036
-                g = np.array([[V(c[0] + x * r[0] * k, y, c[2] + z * r[2] * k) for x, z in box] for y, k in ((hi[1] + up, 0.8), (hi[1] + up - 0.015, 1.0), (lo[1] - down + 0.03, 1.0), (lo[1] - down, 0.7))])
+                c, r = (lo + hi) / 2, (hi - lo) / 2 + 0.024
+                top = lo[1] + 0.075 if up is None else hi[1] + up
+                g = np.array([[V(c[0] + x * r[0] * k, y, c[2] + z * r[2] * k) for x, z in box] for y, k in ((top, 0.85), (top - 0.010, 1.0), (lo[1] - down + 0.015, 1.0), (lo[1] - down, 0.75))])
                 w = m.W[on].mean(0)
-                one = lambda pos, w=w: np.repeat(w[None], len(pos), 0)  # noqa: E731
-                st.grid(f"{name}{sd}", g, slot, style, one, "Popreg", closed=True, uv="norm", inside=c, caps=(g[0].mean(0), g[-1].mean(0) - V(0, 0.02 * (name == "chape"), 0)), share=name, dens=1.2)
+                st.grid(f"{name}{sd}", g, slot, style, lambda pos, w=w: np.repeat(w[None], len(pos), 0), "Popreg", closed=True, uv="norm", inside=c,
+                        caps=(g[0].mean(0), g[-1].mean(0) - V(0, 0.008, 0)), share=name, dens=1.2)
+
+    TREAD_W = 0.385
+    BUCKLE = 0.145
+    EYE = (0.36, -0.16, 0.50)
+
+    def leather_path(self, sd, o, fw):
+        """Straight up from the eye in front of the shin, then in under the small skirt high on the flap."""
+        z = o[2] - 0.055  # (clear of the shin)
+        up = self.ov(z, self.SKIRT[0] * 1.15 * sd, 0.10)[0]
+        low = self.ov(z, (self.SKIRT[1] - 3) * sd, 0.19)[0]
+        c0 = o + V(0, 0.055, 0)
+        c1 = V(c0[0] - 0.02 * sd, max(low[1], c0[1] + 0.20), z)
+        h = np.linspace(0, 1, 5)[:, None]
+        return np.concatenate([(1 - h) ** 2 * c0 + 2 * h * (1 - h) * c1 + h ** 2 * low, [up]])
 
     def saddle(self):
         """A narrow court saddle: a seat in the V of the wings, a gilt shell behind, a slim gilt horn in front, flaps that
@@ -521,11 +582,12 @@ class GriffinSet(LionSet):
         st, b = self.st, self.b_saddle
         self.cloth()
         self.gusset()
+        self.armpit()
         self.strap_ends()
         for sd in (-1, 1):
             z = np.linspace(-1.07, 0.80, 11)
             h = np.linspace(1, 0, 6)[:, None]
-            off = 0.060 + 0.055 * smooth(-0.45, -0.70, z)
+            off = 0.045 + 0.055 * smooth(-0.45, -0.70, z)
             tries = np.arange(12, 60, 2.0)  # as high under the wing as it can go without touching a feather
             free = self.clear(self.ov(z[None], tries[:, None] * sd, off[None])[0], 0.03)
             top = np.array([next((t for i, t in enumerate(tries) if free[i:, j].all()), 60) for j in range(len(z))])
@@ -605,7 +667,7 @@ class GriffinSet(LionSet):
             P0, N = self.ov(z[None], a * sd, 0.165)
             st.plate(f"skirt{sd}", P0[:, ::sd], "hide", "fender", self.b_flap, "Siodlo", N[:, ::sd], thick=0.05, dens=1.3)
 
-    SKIRT = (26, 50)
+    SKIRT = (24, 42)
 
     GIRTH_Z = -0.30
 
@@ -640,7 +702,7 @@ def fit(h, baked, frames, rounds=6):
     import gryf_board as B
     f = [f for _, f in frames]
     name = np.array([p.name for p in baked.st.pieces])
-    own = ("gusset", "strapend", "chape", "keeper", "knot")
+    own = ("gusset", "armpit", "strapend", "chape", "keeper")
     for mask, on, most in ((h.coat & ~h.stride, lambda n: not n.startswith(own), 0.22),
                            (h.hidden, lambda n: n.startswith("gusset"), 0.05)):  # these lie on the old harness only: a leg may pass over them
         c = L.Clash(h.st.m, baked, mask, B.NOT_WORN)

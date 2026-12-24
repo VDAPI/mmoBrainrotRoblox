@@ -2,9 +2,9 @@
 long feathers of both wings and gilt hoops on their bend, so the wings themselves are armed; the rider's cape never hides
 them. Crimson velvet in folds and gilt feathers over the croup, a breastplate under the hackle, a chain of office, a crown.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_zloty.py --variant v3 --out DIR [--only measure | sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_zloty.py --variant v4 --out DIR [--only measure | sheet,close,...] [--fast]
 
-Variants: v1a (chosen, grown into v3) = the armed wings; v1b = a second pair of gilt wings spread from the haunches. Saddle,
+Variants: v1a (chosen, grown into v4) = the armed wings; v1b = a second pair of gilt wings spread from the haunches. Saddle,
 cloth, girth, stirrups and the sheaths come from gryf_baza.py."""
 
 import math
@@ -26,8 +26,10 @@ def styles():
     for k in range(3):
         st["plume%d" % k] = gold(60 + k, [lay_vane(9 + k, 0.8, 0.020, 0.45, worn=0.5, seed=60 + k)], None, 1, 8, dens=1.3, sheen=("v", 0.30, 0.14, 0.45))
         st["hoop%d" % k] = gold(70 + k, [lay_enamel(0.44, 0.60, seed=k)] if k == 0 else [lay_vane(7, 0.5, 0.020, 0.32, worn=0.85, seed=70 + k)], dict(where="bottom", offset=0.05, spacing=0.11), 3, 16)
-        st["breast%d" % k] = gold(30 + k, [lay_scallop()] if k else [lay_flutes(), lay_blow()], dict(where="edges" if k == 0 else "bottom", offset=0.13 if k == 0 else 0.10, spacing=0.15, size=(0.020, 0.030)), 5, 30)
+        st["breast%d" % k] = gold(30 + k, [lay_scallop()], dict(where="bottom", offset=0.10, spacing=0.15, size=(0.020, 0.030)), 5, 30)
         st["pauld%d" % k] = gold(40 + k, [lay_flutes(9)] if k == 0 else [lay_scallop()], dict(where="bottom", offset=0.10, spacing=0.14, size=(0.018, 0.027)), 5, 24)
+    # the top lame: cut grooves, seven rivets along its lower trim and one dent; nothing else may cloud it
+    st["breast0"] = gold(30, [lay_grooves(), lay_blow()], None, 0, 12, patina=0.16)
     st["mantle"] = dict(kind="cloth", col=CRIMSON, weave=0.05, weave_period=0.028, mottle=0.12, slub=0.03, fold_amount=0.75, layers=[
         B.lay_velvet(9), B.lay_border(0.19), ZL.lay_wear(0.20, 0.10)])
     st["crown"] = gold(50, [lay_sheen("v", 0.7, 0.2, 0.5), lay_enamel(0.10, 0.32, seed=4)], None, 1, 8, sheen=None, dens=1.5)
@@ -59,14 +61,43 @@ def lay_flutes(n=11):
     return f
 
 
-def lay_blow(x=0.42, y=0.55, r=0.21):
+def lay_grooves(n=20, rivets=7):
+    """Straight grooves cut into a broad plate, a little fanned: a thin dark line with a bright lip on its lit side, smooth
+    metal between; a plain trim below, set off by a raised wire, with a few big rivets."""
+    def f(cv):
+        x, y = cv.su / cv.W, cv.sv / cv.H
+        a = x / (0.86 + 0.20 * y) * n + 0.5
+        g = (a - np.round(a)) * cv.W / n  # studs from the nearest groove
+        on = smooth(0.29, 0.32, y) * smooth(0.90, 0.87, y) * smooth(0.045, 0.06, cv.edge)
+        cut = np.exp(-(g / 0.011) ** 2)
+        lip = np.exp(-((g + 0.021) / 0.009) ** 2)
+        cv.mul(1 + on * (0.12 * np.cos(g * n / cv.W * 2 * math.pi) - 0.78 * cut))
+        cv.img = L.mix(cv.img, B.GOLD_E, on * lip * 0.65)
+        cv.hgt = cv.hgt + on * (0.6 * lip - 1.6 * cut)
+        for q in (0.25, 0.93):
+            k = np.exp(-((y - q) * cv.H / 0.014) ** 2)
+            cv.mul(1 - 0.55 * np.exp(-((y - q) * cv.H + 0.028) ** 2 / 0.012 ** 2))
+            cv.img = L.mix(cv.img, B.GOLD_E, k * 0.75)
+            cv.hgt = cv.hgt + k
+        for i in range(rivets):
+            u, v = cv.su - (i - (rivets - 1) / 2) / (rivets - 1) * 2 * (cv.half_at(0.125 * cv.H) - 0.10), cv.sv - 0.125 * cv.H
+            r = np.hypot(u, v) / 0.042
+            cv.mul(1 - 0.60 * np.exp(-((r - 1.25) / 0.30) ** 2))
+            k = smooth(1.05, 0.9, r)
+            cv.img = L.mix(cv.img, "#D9AC4C", k * 0.95)
+            cv.img = L.mix(cv.img, "#FFF0BE", k * np.exp(-np.hypot(u + 0.010, v - 0.012) ** 2 / 0.014 ** 2) * 0.9)
+            cv.hgt = cv.hgt + 2.0 * k * np.sqrt(np.clip(1 - r * r, 0, 1))
+    return f
+
+
+def lay_blow(x=0.46, y=0.60, r=0.155):
     """One old blow that was never beaten out: a deep dent."""
     def f(cv):
         a, b = cv.su - x * cv.W / 2, cv.sv - y * cv.H
         d = np.hypot(a, b * 1.25) / r
         g = np.exp(-(d ** 2) * 1.8)
-        cv.mul(1 - 0.72 * g * (0.62 + 0.8 * np.clip(b / r * 1.4, -1, 1)))
-        cv.img = L.mix(cv.img, B.GOLD_E, np.exp(-((d - 1.0) / 0.13) ** 2) * (b < 0) * 0.6)
+        cv.mul(1 - 0.85 * g * (0.62 + 0.8 * np.clip(b / r * 1.4, -1, 1)))
+        cv.img = L.mix(cv.img, B.GOLD_E, np.exp(-((d - 1.0) / 0.13) ** 2) * (b < 0) * 0.85)
         cv.hgt = cv.hgt - 2.2 * g
     return f
 
@@ -149,7 +180,7 @@ class GoldGriffin(GriffinSet):
                 (0.45, (-0.62, -0.40, -0.19, 0.0, 0.19, 0.40, 0.62), 0.58, 0.40))
         for r, (v, ts, ln, w) in enumerate(rows):
             for j, t in enumerate(ts):
-                p, n = self.cr(v - 0.42 * abs(t) ** 1.5, t, 0.085 + 0.022 * r)
+                p, n = self.cr(v - 0.42 * abs(t) ** 1.5, t, 0.085 + 0.022 * r + 0.05 * abs(t))
                 q, _ = self.cr(min(1.0, v + 0.30 - 0.42 * abs(t) ** 1.5), t * 1.35, 0.10)
                 self.plume(f"plume{r}{j}", p, n + unit(q - p) * 0.12, q - p, w, ln, self.rigid(p, self.croup_skin), "Zad", (r + j) % 3, 0.06)
 
@@ -237,6 +268,8 @@ class GoldGriffin(GriffinSet):
                 rows[1, [9, 11]] -= nn[1, [9, 11]] * 0.02
             if k == 2:
                 rows[0, :, 2] += 0.07  # the last lame turns in under the breast
+            if k == 0:
+                self.breastplate = rows.copy(), nn  # (the chain of office rests on it)
             st.plate(f"breast{k}", rows, "goldp", "breast%d" % k, self.b_chest, "Napiersnik", nn, thick=0.075, roll=0.018, sides="blr", dens=1.15)
 
     def gem(self, name, p, n, r, bind, part):
@@ -305,22 +338,27 @@ class GoldGriffin(GriffinSet):
         """The chain of office on the hackle: medals on a heavy chain, a pendant wreath in front."""
         st = self.st
         a = np.linspace(-128, 128, 33)
-        y = 3.62 - 0.42 * np.cos(np.radians(a) * 0.9) ** 2 * (np.abs(a) < 100) - 0.0
         y = 3.72 - 0.50 * np.exp(-(a / 62) ** 2)
-        p, n = self.rf(y, a, 0.035)
+        p, n = self.rf(y, a, 0.020)
         for k in range(3):
             p[1:-1] = (p[:-2] + p[2:] + 2 * p[1:-1]) / 4 + n[1:-1] * 0.004
-        st.tube("chain", p, 0.026, "goldp", "chain", self.b_neck, "Lancuch", sides=4, cap=False, dens=0.8)
+        # the pendant lies on the breastplate, right under its upper edge, and moves with it; the chain runs down to its rim
+        rows, nn = self.breastplate
+        q, m = (rows[1, 7] * 0.30 + rows[2, 7] * 0.70), unit(nn[1, 7] + nn[2, 7])
+        up = unit(V(0, 1, 0) - m * m[1])
+        ring = q + up * 0.19 + m * 0.030
+        for i, w in ((16, 1.0), (15, 0.62), (17, 0.62), (14, 0.25), (18, 0.25)):
+            p[i] = p[i] * (1 - w) + (ring + V(p[i, 0] - ring[0], 0, 0) * (i != 16)) * w
+        plate = self.b_chest(q[None])[0]
+        near = lambda pos: np.exp(-(np.abs(np.asarray(pos, float)[:, 0]) / 0.16) ** 2)[:, None]  # noqa: E731
+        st.tube("chain", p, 0.026, "goldp", "chain", lambda pos: self.b_neck(pos) * (1 - near(pos)) + plate * near(pos), "Lancuch", sides=4, cap=False, dens=0.8)
         for j in range(2, 31, 4):
-            if j == 16:
-                continue
             b = self.rigid(p[j], self.neck_skin, 24)
             self.coin(f"coin{j}", p[j] + n[j] * 0.03, n[j], 0.105, b, "Lancuch")
-        b = self.rigid(p[16], self.neck_skin, 40)
-        q = p[16] + V(0, -0.20, 0) + n[16] * 0.03
-        self.disc("pendant", q, n[16] + V(0, -0.1, 0), 0.20, "medal", b, "Lancuch", dome=0.03)
+        b = lambda pos: np.repeat(plate[None], len(pos), 0)  # noqa: E731
+        self.disc("pendant", q - m * 0.022, m, 0.20, "medal", b, "Lancuch", dome=0.03)
         st.pieces[-1].share = "medal"
-        self.gem("rubyn", q + n[16] * 0.07, n[16], 0.07, b, "Lancuch")
+        self.gem("rubyn", q + m * 0.055, m, 0.07, b, "Lancuch")
 
     # ------------------------------------------------------------------------------------------------ legs and tail
     def limb(self, sd, front):
@@ -398,4 +436,4 @@ class GoldGriffin(GriffinSet):
 
 
 if __name__ == "__main__":
-    B.run(GoldGriffin, styles, "gear_mountskin_griffin_gold", "Zloty Gryf", "art/mounts/gear/gear_mountskin_griffin_gold.glb", "v3")
+    B.run(GoldGriffin, styles, "gear_mountskin_griffin_gold", "Zloty Gryf", "art/mounts/gear/gear_mountskin_griffin_gold.glb", "v4")

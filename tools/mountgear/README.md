@@ -160,7 +160,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 
 ### Griffin sets (base `gryf_baza.py`, boards `gryf_board.py`, first set `gryf_zloty.py`)
 
-      python -I gryf_zloty.py --variant v3 --out DIR [--prev OLD.glb] [--only tris | measure | check,sheet,gaps,close,rider,player,before,capes,icon] [--fast]
+      python -I gryf_zloty.py --variant v4 --out DIR [--prev OLD.glb] [--only tris | measure | check,sheet,gaps,close,rider,player,before,capes,icon] [--fast]
 
 The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles, discs and tassels come from `lew_baza.py`.
 1. **The wings are the only place that a cape never hides** (|x| 1.5-2.1): a set's signature belongs there. `sheaths` slides a straight
@@ -176,7 +176,12 @@ The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles
    straps came through as dents. The lower two go half with the leg, half with the top one,
    and end at z -1.06, clear of the stirrup.
    The end of the old strap swings with the elbow and tears any cloth over it: `strap_ends` gives it a skin of its own shape and
-   weights, with a rigid keeper and chape where its ring of points splits between body and leg. The cloth stops at the girth there.
+   weights, as thin as it can be, with a flat keeper and chape where its ring of points splits between body and leg (with the girth's
+   weights the blue tip comes out by itself). The cloth stops at the girth there.
+   `armpit` does the same for the coat between gusset and shoulder plates (`ARMPIT`: |x|, y, z of the patch): in a gallop that coat
+   folds up through any cover laid over it. (`check` counts leg coat that passes over its cut hem, too: judge it on the board `gaps`.) `skin_of(mask, off, clip)` makes such a skin of any patch of the animal, with a clean cut edge.
+   The stirrup (`TREAD`, `TREAD_W`, `EYE`, `leather_path`): the leather goes straight up in front of the shin and in under `SKIRT`;
+   wider or further in and its inner wall comes out through the flap, narrower and the boot goes through it.
 5. The game does not move the wings today; `lot_gora`, `lot_dol`, `szybowanie` are made-up poses that prove they could.
 6. The next set: subclass `GriffinSet`, own `signature`, override `cantle`, `cloth`, the flap `figure`, colours; other feathers may be dressed
    by other `FEATHERS`. Taken by Zloty Gryf: blades and hoops on the wings, crown, gilt feathers over crimson velvet.
