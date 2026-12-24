@@ -483,11 +483,15 @@ end
 
 -- Places every present model of Town.models into `parent` (the city's map folder); `origin` is the map's origin.
 -- Returns the ids of the buildings whose model stands.
-function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolean }
+-- `pace` (World/WorldBuilder): called after each model, so the server's build pauses between them.
+function TownModels.place(origin: Vector3, parent: Instance, pace: (() -> ())?): { [string]: boolean }
 	local placed: { [string]: boolean } = {}
 	for _, model in Town.models do
 		if TownModels.placeGeo(model.id, model.geo, frameOf(model, origin), parent, true) then
 			placed[model.id] = true
+		end
+		if pace then
+			pace()
 		end
 	end
 	return placed
@@ -540,7 +544,7 @@ end
 -- R06 (2026-12-16): the Blender bridges (Data/Town/BridgeModels) in place of the generator's (TownModels.skip leaves
 -- those out): each present model at its plan bridge, the pivot on the water, with its deck collision and lights.
 -- Returns the ids of the bridges whose model stands.
-function TownModels.placeBridges(origin: Vector3, parent: Instance): { [string]: boolean }
+function TownModels.placeBridges(origin: Vector3, parent: Instance, pace: (() -> ())?): { [string]: boolean }
 	local placed: { [string]: boolean } = {}
 	for _, bridge in Town.city.bridges do
 		local data = Town.bridgeModels[bridge.id]
@@ -571,6 +575,9 @@ function TownModels.placeBridges(origin: Vector3, parent: Instance): { [string]:
 			model.Name = `TownBridge_{bridge.id}`
 			dressBridge(bridge.id, data, frame, model)
 			placed[bridge.id] = true
+		end
+		if pace then
+			pace()
 		end
 	end
 	return placed
