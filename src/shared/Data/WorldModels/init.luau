@@ -59,7 +59,7 @@
 --   * the Fisher's Haven (role "landmark"): the fisher's place on Toad Pond's north shore (sites fisher and jetty),
 --     on the pond's water level, the land raised to it by pads; the fisher on the porch, the jetty's four fishing
 --     spots (Logic/MeadowsGen.fishingSpots), the road from the merchant road ending at the wagon stop.
--- 2026-12-22 (owner-accepted): the Ruins of the Dragon Temple (role "landmark"): Frostpeak's second terrace north of
+-- 2026-12-22 (owner-accepted): the Ruins of the Dragon Temple (a camp since 2026-12-23): Frostpeak's second terrace north of
 -- the main road where the generated sanctuary stood (site sanctuary), the stairs and the path with its waymark posts
 -- south towards the road; the quest's place before the colossus (temple_colossus) between the baskets of cold fire at
 -- the stairs' foot; stands for the sanctuary and the top terrace's north retaining wall under the platform's east side.
@@ -451,16 +451,29 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "ice_watch",
+		-- 2026-12-23 (owner: the places are too small for a fight): enlarged and moved 26 studs south, off Hrimvald's
+		-- barrow; the frozen knights hold the snow before the frozen fall, right of the gate, their Elite the ward behind
+		-- the keep: neither sees Halgrim in the courtyard or the squire by the gate
+		scale = 1.4,
 		model = "world_ice_watch_01",
 		map = "frostpeak",
-		role = "landmark",
-		at = { x = 576, z = 570 }, -- the gate's outer face where the lake road ends (site icewatchGate 562, 570)
+		role = "camp",
+		at = { x = 576, z = 596 }, -- the gate's outer face where the lake road ends (site icewatchGate 562, 596)
 		rot = 90, -- the gate west, the keep east of the courtyard, the crag and the frozen fall south
 		ground = { samples = { { 0, 0 }, { 0, 20 }, { -30, 10 }, { 30, 10 } }, sink = 0.3 },
 		pads = {},
-		clear = 96,
+		keep = { { 60, 5, 50 } }, -- round the crag and the plaza before it (Data/Areas/frostpeak `avoid`)
+		clears = { { 0, 14, 66 }, { 62, 26, 48 }, { 66, -20, 24 }, { -2, 78, 24 } },
 		persistent = false,
-		gate = { width = 16, height = 14, approach = 0 }, -- the lake road ends 10 studs before the gate's front
+		gate = { width = 16, height = 14, approach = 0 }, -- the lake road ends before the gate's front
+		camp = {
+			area = "frostpeak_icewatch",
+			kind = "frozenKnight",
+			plaza = { { 68, -20, 18 } },
+			gate = { 36, -22 }, -- past the sledge and the lamp post
+			door = { 8, -26 }, -- on the lake road before the gate
+			elite = { x = -2, y = 78, r = 15, variant = "elite" },
+		},
 		replacesBuilds = {
 			"IceWatchWall_1",
 			"IceWatchWall_2",
@@ -810,14 +823,16 @@ local PLACEMENTS: { Placement } = {
 	-- the generated sanctuary stood, its stairs and path south towards the road
 	{
 		id = "dragon_temple",
+		-- 2026-12-23 (owner: the places are too small for a fight): half as large again, on its own snow field level with
+		-- the second terrace (Data/Terrain/frostpeak `flats`); the dragonspawn east of the path, their Elite west of it
+		scale = 1.5,
 		model = "world_dragon_temple_01",
 		map = "frostpeak",
-		role = "landmark",
+		role = "camp",
 		-- the snow before the stairs; the quest's anchor before the sanctuary's colossus (temple_colossus, 610, -98.4)
 		-- comes between the two baskets of cold fire at the stairs' foot
-		at = { x = 614, z = -136 },
+		at = { x = 614, z = -155.4 },
 		rot = 180, -- the stairs and the path (to Blender y -64) south towards the main road, the back wall north
-		-- the terrace's flat top (42, x 580 .. 642): its east edge climbs to the top terrace under the platform's side
 		ground = {
 			samples = { { 0, -40 }, { -20, -40 }, { 20, -40 }, { 0, 0 }, { -25, 10 }, { 0, 20 }, { -25, 30 } },
 			sink = 0.3,
@@ -827,11 +842,20 @@ local PLACEMENTS: { Placement } = {
 			{ x = 0, y = -42, rIn = 14, rOut = 20, h = 0, material = "Snow" },
 			{ x = 0, y = -58, rIn = 8, rOut = 12, h = 0, material = "Snow" },
 		},
-		clear = 66, -- the path's end 64 before the origin, the back corners 60 behind (a cult camp's traces stay outside)
+		-- the platform to its back corners, the path and the two grounds before the stairs
+		clears = { { 0, 0, 62 }, { 28, -62, 21 }, { -28, -62, 21 }, { 0, -62, 14 } },
 		persistent = false,
-		-- the generated sanctuary and the retaining wall of the top terrace under the platform's east side
-		replacesBuilds = { "sanctuary", "TerraceWall_3_-1" },
+		-- the generated sanctuary and the terraces' retaining walls on the temple's field
+		replacesBuilds = { "sanctuary", "TerraceWall_2_-1", "TerraceWall_3_-1" },
 		sites = { "sanctuary" },
+		camp = {
+			area = "frostpeak_temple",
+			kind = "dragonspawn",
+			plaza = { { 28, -62, 17 } }, -- the snow before the east dragon's plinth
+			gate = { 0, -58 }, -- past the path's waymark posts
+			door = { 0, -86 }, -- by the main road
+			elite = { x = -28, y = -62, r = 15, variant = "elite" }, -- before the west dragon
+		},
 	},
 }
 
@@ -1094,7 +1118,11 @@ table.insert(PLACEMENTS, {
 		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" } },
+	pads = {
+		{ x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" },
+		-- a drift over the slab by the tusk's tip: the way from the plaza to the Elite II's ground runs over it
+		{ x = 25.8, y = -5.4, rIn = 3, rOut = 7, h = 1.2, material = "Snow" },
+	},
 	clear = 80,
 	persistent = false,
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
@@ -1186,6 +1214,11 @@ table.insert(PLACEMENTS, {
 -- Ashen (role "camp") and the Misty Crossroads in Duskwood (role "landmark").
 table.insert(PLACEMENTS, {
 	id = "giant_statues",
+	-- 2026-12-23 (owner: the places are too small for a fight): enlarged with the pass's top (its points 10 and 12, hollow
+	-- and level: Data/WorldWays, Data/Terrain/Passes), the frost giant and the yetis on a summit plaza 24 round
+	scale = 1.42,
+	-- a slot beside the stair's top a jump does not lead out of at this size (world_audit TRAP): filled up
+	fill = { { kind = "box", x = { -10.4, -7.8 }, y = { -52, -48.4 }, z = { -9, -1.4 } } },
 	model = "world_giant_statues_01",
 	map = "frostpeak",
 	role = "pass",

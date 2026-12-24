@@ -259,7 +259,7 @@ local function buildingSketch(e: Env.Env)
 	Kit.rect(ctx, "building", s.trapperCamp.x, s.trapperCamp.z + 4, 12, 10, s.trapperCamp.rot)
 	Kit.rect(ctx, "building", s.keep.x + 10, s.keep.z, 30, 26, 0)
 	Kit.ring(ctx, "wall", s.keep.x, s.keep.z, 64 * 1.41, 4, 4)
-	Kit.rect(ctx, "building", s.sanctuary.x, s.sanctuary.z, 40, 30, 0)
+	Kit.rect(ctx, "building", 614, -155, 102, 80, 0) -- the Dragon Temple (Data/WorldModels dragon_temple)
 	Kit.circle(ctx, "building", s.thrones.x, s.thrones.z, 6)
 	Kit.circle(ctx, "building", s.huntingCamp.x, s.huntingCamp.z, 6)
 	for k = 0, 3 do
@@ -491,7 +491,13 @@ local function nodeRules(e: Env.Env): { NodeRule }
 			end,
 		},
 		{ kind = "vein_mithril", count = 2, where = themeIs("giants"), box = { -120, -240, 200, -150 } },
-		{ kind = "vein_adamantite", count = 4, where = themeIs("dragontemple") },
+		-- (on the area's own ground: its temple covers much of it, 2026-12-23)
+		{
+			kind = "vein_adamantite",
+			count = 4,
+			where = themeIs("dragontemple"),
+			box = { 400, -300, 780, 320 },
+		},
 		{ kind = "vein_adamantite", count = 3, where = themeIs("wyrmpeak") },
 		{ kind = "vein_adamantite", count = 2, where = themeIs("icefort") },
 		{ kind = "vein_adamantite", count = 2, where = themeIs("tundra") },

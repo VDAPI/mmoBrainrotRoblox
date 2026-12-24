@@ -1173,6 +1173,21 @@ local function audit(list: { any })
 			local pieces = assert(WorldModelsData.geo[p.model].pieces, "a set's pieces")
 			lo, hi = pieces[p.piece].size.min, pieces[p.piece].size.max
 		end
+		-- the camp's circles too: a fighting ground before the model lies past its walls
+		local camp = p.camp
+		if camp then
+			lo, hi = table.clone(lo), table.clone(hi)
+			local circles = table.clone(camp.plaza)
+			if camp.elite then
+				table.insert(circles, { camp.elite.x, camp.elite.y, camp.elite.r })
+			end
+			for _, q in circles do
+				for a = 1, 2 do
+					lo[a] = math.min(lo[a], q[a] - q[3] - 6)
+					hi[a] = math.max(hi[a], q[a] + q[3] + 6)
+				end
+			end
+		end
 		local own = bases[p.id]
 		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
 		local rows, walked = {}, {}

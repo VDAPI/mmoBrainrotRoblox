@@ -854,7 +854,8 @@ describe("Frost Peaks: story places (S105)", function()
 		-- no new avoid circle (the Rite Circle lies inside the summit's), the groups and nodes of S47 stay (R09: one
 		-- more, the Harpies' Rocks' over their walls, Data/WorldModels harpy_rocks; R10: the trappers' camp's; R11:
 		-- Gunnar's, out of the mammoth graveyard's moved circle)
-		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2) -- prepared: + the Ice Wolves' Valley's, + the barrow's two
+		-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1)
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1032,7 +1033,9 @@ describe("Frost Peaks: story places (S105)", function()
 		-- 2026-12-23, the Giants' Hold: its circle moved four bushes and a vein off, the pass's wider ground its groups
 		-- 2026-12-23, Hrimvald's barrow: three veins and five groups of the temple and the watch out of its footprint, two
 		-- of the watch's on its old place (nodes -5512 / 2909, groups 3900 / -311 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -5577, 2428, 3030, -426
+		-- (2026-12-23, bigger places: the Dragon Temple 1.5 and the Ice Watch 1.4 times the size: their groups rolled
+		-- anew, the temple's veins on its own ground: nodes -5577 / 2428, groups 3030 / -426 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4990, 3746, 3372, -1001
 
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
@@ -1304,7 +1307,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 		end
 		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
 		-- Gunnar's by the mammoth graveyard)
-		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2) -- prepared: + the Ice Wolves' Valley's, + the barrow's two
+		-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1)
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()
@@ -1362,7 +1366,9 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- (and one more tree tile between the enlarged places)
 			-- 2026-12-23, Hrimvald's barrow: six fewer: two torches, a camp's traces and five tree tiles out of its
 			-- footprint, a tree tile back and rocks moved on the boss's old place
-			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1 - 6)
+			-- 2026-12-23, bigger places: the Ice Watch's patrol road goes round the larger fortress: its two torches
+			-- back, a line of poles and a tree tile more; a camp's traces fewer on the Dragon Temple's field
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1 - 6 + 3)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

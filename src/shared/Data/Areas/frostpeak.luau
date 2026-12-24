@@ -69,8 +69,8 @@ local SITES: { [string]: Site } = {
 	offeringAltars = { x = 618, z = 104, rot = 0 }, -- altars with gold frozen into blocks of ice
 	glacierMouth = { x = 745, z = 0, rot = 90 }, -- the cleft in the glacier's front: the Glacier Heart
 	-- Ice Watch
-	icewatchGate = { x = 562, z = 570, rot = 90 }, -- the gate barred with icicles
-	keep = { x = 640, z = 570, rot = 90 }, -- the iced-over keep
+	icewatchGate = { x = 562, z = 596, rot = 90 }, -- the gate barred with icicles
+	keep = { x = 640, z = 596, rot = 90 }, -- the iced-over keep
 	-- Wyrm Spire
 	wyrmBones = { x = 560, z = -522, rot = 90 }, -- the wyrm's skeleton, ribs arching over the Bone Trail
 	wyrmBurrows = { x = 596, z = -700, rot = 30 }, -- burrows in the ice scarps
@@ -104,7 +104,7 @@ local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	-- the ghost of Brother Halgrim in the Ice Watch's courtyard before the keep's door, facing the gate (R05: the
 	-- model world_ice_watch_01's courtyard, Data/WorldModels ice_watch, north of its fire and off the line from the
 	-- gate's squire, tests/npcplates.spec; the generated keep stood at x ~637)
-	halgrim = { x = 598, z = 576, facing = 90 },
+	halgrim = { x = 607, z = 604, facing = 90 },
 	-- S108: places of the side arc NPCs (Data/Npcs regionfolk), each inside an existing avoid circle (a site, a respawn
 	-- point or the scout), 6+ studs from a road's edge, with a small camp behind it (Logic/FrostpeakGen/SideCamps);
 	-- on the wiki since S109 (tests/frostpeak.spec S108).
@@ -119,7 +119,7 @@ local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	-- Gunnar at the edge of the Mammoth Graveyard on the side of the road to the Frozen Hold, facing the road
 	bonecarver = { x = 262, z = -488, facing = 270 },
 	-- Asmund between the patrol road and the Ice Watch's barred gate (the gatehouse stands at x 576), facing west
-	squire = { x = 563, z = 554, facing = 90 },
+	squire = { x = 558, z = 574, facing = 90 },
 	-- Vigdis at the foot of the Dragon Stairs (respawn point), south of the main road, facing it
 	scholar = { x = 442, z = 30, facing = 0 },
 }
@@ -173,10 +173,10 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	-- by the north cairn outside the graveyard's tusk gate (R11: the model's gate, Data/WorldModels mammoth_graveyard;
 	-- the procedural tusk arch over the road was at 285, -470)
 	free("fp_tusk_arch", 224, -476, 1, 252),
-	free("fp_watch_shield_1", 569, 538, 2, 270), -- the Ice Watch's outer west wall, north of the gate
-	free("fp_watch_shield_2", 569, 600, 2, 270), -- south of the gate
-	free("fp_watch_shield_3", 569, 620, 2, 270), -- further south
-	free("fp_watch_gate", 567, 570, 1, 270), -- before the barred gate, where the lake road ends
+	free("fp_watch_shield_1", 566, 551, 2, 270), -- the Ice Watch's outer west wall, north of the gate
+	free("fp_watch_shield_2", 566, 638, 2, 270), -- south of the gate
+	free("fp_watch_shield_3", 566, 654, 2, 270), -- further south
+	free("fp_watch_gate", 564, 596, 1, 270), -- before the barred gate, where the lake road ends
 	free("fp_brood_1", 566, -707, 1, 30), -- before the mouths of the three wyrm burrows
 	free("fp_brood_2", 590, -691, 1, 50),
 	free("fp_brood_3", 614, -703, 1, 70),
@@ -200,11 +200,36 @@ local data: Types.MapAreas = {
 		-- S47: the trail to the Harpy Tarn (east bank of the Ice Brook), the patrol road along the lake's north shore
 		-- to the Ice Watch's gate and round its walls, the Bone Trail from the tundra onto the Wyrm Spire's plateau
 		{ points = { -480, 20, -540, 180, -560, 330, -550, 470, -530, 548 }, width = 8, material = "Salt" },
-		{ points = { 120, 440, 260, 436, 400, 462, 500, 520, 562, 570 }, width = 10, material = "Cobblestone" },
+		{
+			points = { 120, 440, 260, 436, 400, 462, 500, 520, 530, 572, 562, 596 },
+			width = 10,
+			material = "Cobblestone",
+		},
 		{
 			-- 2026-12-23: the Ice Watch's patrol road without its north side (the world boss's barrow stands there): from the
 			-- gate round the south and the east walls and on to the barrow's southern way in, down to its floor's edge
-			points = { 548, 570, 548, 664, 732, 664, 732, 540, 836, 574, 798, 472, 768, 409 },
+			points = {
+				548,
+				594,
+				520,
+				630,
+				518,
+				690,
+				560,
+				734,
+				690,
+				742,
+				740,
+				700,
+				756,
+				600,
+				836,
+				574,
+				798,
+				472,
+				768,
+				409,
+			},
 			width = 8,
 			material = "Cobblestone",
 		},
@@ -300,11 +325,12 @@ local data: Types.MapAreas = {
 		{ x = 260, z = -488, r = 12 },
 		at("huntingCamp", 30),
 		at("dragonStairs", 24),
-		at("sanctuary", 40),
+		at("sanctuary", 128), -- the temple and its field (Data/WorldModels dragon_temple)
 		at("offeringAltars", 24),
 		at("glacierMouth", 40),
 		at("icewatchGate", 24),
-		at("keep", 80),
+		at("keep", 110), -- the Ice Watch (Data/WorldModels ice_watch)
+		{ x = 583, z = 680, r = 70 }, -- its crag and the frozen knights' ground before the frozen fall
 		at("wyrmBones", 34),
 		at("wyrmBurrows", 26),
 		at("wyrmObelisk", 14),
@@ -411,6 +437,7 @@ local data: Types.MapAreas = {
 			kinds = { "frozenKnight", "iceElemental" },
 			rect = { 440, 340, 780, 780 },
 			groups = 5,
+			roll = 2, -- 2026-12-23: its groups round the larger fortress, off the arrival point
 			profile = "exp", -- S33: the watch's patrols
 			arrive = { x = 455, z = 399 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.icewatchGate.x, z = SITES.icewatchGate.z },
