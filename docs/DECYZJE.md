@@ -8987,3 +8987,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Wgrany arkusz, który się jeszcze wczytuje, zostawia puste miejsce (`UiArtState.waiting`); znak zapasowy tylko, gdy arkusz nie ma id albo się nie wczytał.
 - `GuildEmblem` (atrybut gracza) niesie id herbu, nie znak; obrazek z `UiArt.banner`.
 - Nowe ikony przedmiotów: `import_png.py --new-only` (nowe arkusze); pełny import przemalowałby wgrane arkusze.
+- Podpis game-icons.net (CC BY 3.0) stoi w stopce wiki (`Base.astro`, `ICON_AUTHORS`): nowy autor symbolu = dopisz go tam.
