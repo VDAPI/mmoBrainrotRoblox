@@ -767,6 +767,12 @@ class Dragon(Quad):
             c = j['elbow'] + (j['wrist'] - j['elbow']) * h
             p = self.surface(c, turn(face, d, s * a), 0.3)
             self.kite(p, d, self.normal(p), ln, wd, 0.2, 1700 + 13 * i + (s > 0), keel=0.3)
+        d = unit(j['elbow'] - j['shoulder'])  # the shoulder's front, bare in v1
+        face = unit(V((s * 0.4, 0.9, 0.0)) - d * (V((s * 0.4, 0.9, 0.0)) @ d))
+        for i, (h, a) in enumerate(((0.1, 8), (0.24, -34), (0.28, 46), (0.4, 6), (0.54, -36), (0.58, 46), (0.72, 4), (0.86, 48), (0.88, -36))):
+            p = self.surface(j['shoulder'] + (j['elbow'] - j['shoulder']) * h, turn(face, d, s * a), 0.4)
+            if min(abs(self.strap_at(p, k)) for k in (0, 1)) > 0.075:
+                self.kite(p, d, self.normal(p), 0.17, 0.13, 0.17, 1900 + 17 * i + (s > 0), keel=0.24)
 
     def belly(self, T):
         """Overlapping plates of old gold from the throat to under the tail."""
@@ -1221,7 +1227,7 @@ class Dragon(Quad):
         green = tx.mix(green, h('#8E7A3A'), (r2 > 0.86) * 0.4)
         ax = np.abs(sx)
         breast = tx.smooth(0.12, 0.34, P[:, 1]) * tx.smooth(1.62, 1.42, P[:, 2]) * tx.smooth(0.82, 0.98, P[:, 2])  # darker under the pale head
-        green = tx.mix(green, h(self.EDGE), breast * 0.42)
+        green = tx.mix(green, h(self.EDGE), breast * np.where(sc, 0.15, 0.42))
         rim = np.minimum((1 - st) * 1.9, np.clip(1.15 - ax - np.clip(st - 0.5, 0, 1) * 1.6, 0, 1) * 1.5)
         coat = green * (0.62 + 0.62 * tx.smooth(0.05, 0.75, st))[:, None]
         coat = tx.mix(coat, h(self.MOSS), tx.smooth(0.45, 0.8, st) * tx.smooth(0.3, 0.0, ax) * 0.5)  # the keel catches light

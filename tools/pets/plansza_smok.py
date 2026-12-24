@@ -31,6 +31,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--outfit')
     ap.add_argument('--old')
+    ap.add_argument('--old-name', default='dzis w grze')
     ap.add_argument('--px', type=int, default=330)
     ap.add_argument('--samples', type=int, default=12)
     a = ap.parse_args()
@@ -151,8 +152,8 @@ def main():
             for o in [o for o in objs if o.parent is None]:
                 o.matrix_world = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-22), 4, 'Z') @ o.matrix_world
         c = (0, 0, 1.15)
-        tile('nowy Smoczek | dzis w grze', around(c, 13, 0, 8), c, px * 3, int(px * 1.25))
-        tile('z tylu z gory: dzis w grze | nowy', around(c, 13, 180, 35), c, px * 3, int(px * 1.25))
+        tile(f'nowy Smoczek | {a.old_name}', around(c, 13, 0, 8), c, px * 3, int(px * 1.25))
+        tile(f'z tylu z gory: {a.old_name} | nowy', around(c, 13, 180, 35), c, px * 3, int(px * 1.25))
         sheet(tiles, 1, a.title, a.out, labels)
 
 
