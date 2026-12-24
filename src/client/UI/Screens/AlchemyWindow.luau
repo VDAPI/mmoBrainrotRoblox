@@ -26,10 +26,12 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local ListRow = require(script.Parent.Parent.Components.ListRow)
 local NetCall = require(script.Parent.Parent.NetCall)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
@@ -269,18 +271,22 @@ local function recipeRow(s: Scope, props: Props, ctx: Ctx, recipe: Recipes.Recip
 					chips :: any,
 				},
 			}),
-			s:New("TextLabel")({
-				Name = "Gold",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, -A.edge, 0, 4),
-				Size = UDim2.fromOffset(A.order, 24),
-				BackgroundTransparency = 1,
-				Text = `◉ {Format.number(recipe.gold * n)}`,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = if ctx.gold >= recipe.gold * n then Theme.Paper.Heading else Theme.Paper.Danger,
-				TextXAlignment = Enum.TextXAlignment.Right,
-			}),
+			LeadIcon(
+				s,
+				s:New("TextLabel")({
+					Name = "Gold",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -A.edge, 0, 4),
+					Size = UDim2.fromOffset(A.order, 24),
+					BackgroundTransparency = 1,
+					Text = Format.number(recipe.gold * n),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = if ctx.gold >= recipe.gold * n then Theme.Paper.Heading else Theme.Paper.Danger,
+					TextXAlignment = Enum.TextXAlignment.Right,
+				}),
+				{ Currency = "gold" }
+			),
 			Button(s, {
 				AnchorPoint = Vector2.new(1, 1),
 				Position = UDim2.new(1, -A.edge, 1, -4),
@@ -421,14 +427,12 @@ local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) ->
 							Transparency = if chosen then 0 else 0.5,
 							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(0, 2),
-							Size = UDim2.new(1, 0, 0, 26),
-							BackgroundTransparency = 1,
-							Text = "★",
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Large,
-							TextColor3 = color,
+						-- the line's blessing itself (the item's own picture, its glyph without the atlas)
+						ItemIcon(s, {
+							Def = item,
+							AnchorPoint = Vector2.new(0.5, 0),
+							Position = UDim2.new(0.5, 0, 0, 1),
+							Size = UDim2.fromOffset(28, 28),
 						}),
 						s:New("TextLabel")({
 							Position = UDim2.fromOffset(2, 28),

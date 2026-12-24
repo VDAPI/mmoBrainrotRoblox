@@ -284,7 +284,13 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 					BackgroundColor3 = Theme.Paper.Surface,
 					-- S119: class emblem once loaded (glyph otherwise).
 					Text = s:Computed(function(use2): string
-						if class and UiArtState.ready(use2, UiArt.classEmblem(class.id)) then
+						if
+							class
+							and (
+								UiArtState.ready(use2, UiArt.classEmblem(class.id))
+								or UiArtState.waiting(use2, UiArt.classEmblem(class.id))
+							)
+						then
 							return ""
 						end
 						return if class then class.icon else "?"

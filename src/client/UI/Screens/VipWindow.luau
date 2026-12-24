@@ -10,12 +10,15 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Cards = require(script.Parent.PremiumShop.Cards)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Device = require(script.Parent.Parent.Device)
+local DyeLook = require(script.Parent.Parent.DyeLook)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
@@ -27,6 +30,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Vip = require(ReplicatedStorage.Shared.Logic.Vip)
 
 local Children = Fusion.Children
@@ -201,7 +205,17 @@ local function panel(scope: Scope, order: number, children: { any }): Instance
 	})
 end
 
--- One benefit: a glyph and the text with its numbers (fractions with the language's decimal mark).
+-- The picture of a benefit (Logic/Vip.BENEFITS keys; the shards show the currency's own).
+local BENEFIT_ART: { [string]: string } = {
+	title = UiArt.hudIcon("title"),
+	alchemy = UiArt.hudIcon("alchemy"),
+	auction = UiArt.hudIcon("trade"),
+	recall = UiArt.hudIcon("recall"),
+	respawn = UiArt.hudIcon("revive"),
+	month = UiArt.hudIcon("wardrobe"),
+}
+
+-- One benefit: a picture and the text with its numbers (fractions with the language's decimal mark).
 local function benefitRow(scope: Scope, order: number, row: Vip.Benefit): Instance
 	return scope:New("Frame")({
 		LayoutOrder = order,
@@ -209,14 +223,20 @@ local function benefitRow(scope: Scope, order: number, row: Vip.Benefit): Instan
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
-			scope:New("TextLabel")({
-				Size = UDim2.fromOffset(28, 24),
-				BackgroundTransparency = 1,
-				Text = row.icon,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Paper.Heading,
-			}),
+			(if row.key == "shards"
+				then CurrencyIcon(scope, {
+					Currency = "dragon",
+					Position = UDim2.fromOffset(2, 0),
+					Size = UDim2.fromOffset(24, 24),
+				})
+				else ArtIcon(scope, {
+					Key = BENEFIT_ART[row.key],
+					Glyph = row.icon,
+					GlyphColor = Theme.Paper.Heading,
+					Position = UDim2.fromOffset(2, 0),
+					Size = UDim2.fromOffset(24, 24),
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+				})) :: any,
 			label(scope, {
 				Position = UDim2.fromOffset(34, 2),
 				Size = UDim2.new(1, -34, 0, 0),
@@ -296,14 +316,14 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 				Color = Theme.Brass.Frame,
 				Thickness = Theme.Stroke.Normal,
 			}),
-			scope:New("TextLabel")({
+			ArtIcon(scope, {
+				Key = UiArt.shop("vip"),
+				Glyph = "★",
+				GlyphColor = Theme.Paper.Heading,
 				Position = UDim2.fromOffset(10, 8),
 				Size = UDim2.fromOffset(56, 56),
-				BackgroundTransparency = 1,
-				Text = "★",
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = Theme.Paper.Heading,
+				Corner = Theme.Corner.Small,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },
 			}),
 			scope:New("TextLabel")({
 				Position = UDim2.fromOffset(76, 8),
@@ -440,21 +460,23 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 						local def = use(monthDef)
 						return if def then Theme.tint(def.color) else Theme.Paper.Surface
 					end),
-					Text = scope:Computed(function(use): string
-						local def = use(monthDef)
-						return if def then def.icon else "❖"
-					end),
-					TextScaled = true,
-					FontFace = Theme.Fonts.BodyBold,
-					TextColor3 = Theme.Plain,
-					TextStrokeTransparency = 0.4,
+					Text = "",
 					[Children] = {
 						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						scope:New("UIPadding")({
-							PaddingTop = UDim.new(0, 8),
-							PaddingBottom = UDim.new(0, 8),
-							PaddingLeft = UDim.new(0, 8),
-							PaddingRight = UDim.new(0, 8),
+						ArtIcon(scope, {
+							Key = scope:Computed(function(use): string?
+								local def = use(monthDef)
+								return if def then DyeLook.art(use, def) else UiArt.hudIcon("gift")
+							end),
+							Glyph = scope:Computed(function(use): string
+								local def = use(monthDef)
+								return if def then def.icon else "❖"
+							end),
+							GlyphColor = Theme.Plain,
+							GlyphStroke = 0.4,
+							Size = UDim2.fromScale(1, 1),
+							Corner = Theme.Corner.Small,
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Hero },
 						}),
 					},
 				}),
@@ -501,18 +523,17 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 							local tile = s:New("TextLabel")({
 								LayoutOrder = tonumber(key) or 0,
 								BackgroundColor3 = Theme.tint(def.color),
-								Text = def.icon,
-								TextScaled = true,
-								FontFace = Theme.Fonts.BodyBold,
-								TextColor3 = Theme.Plain,
-								TextStrokeTransparency = 0.4,
+								Text = "",
 								[Children] = {
 									s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-									s:New("UIPadding")({
-										PaddingTop = UDim.new(0, 6),
-										PaddingBottom = UDim.new(0, 6),
-										PaddingLeft = UDim.new(0, 6),
-										PaddingRight = UDim.new(0, 6),
+									ArtIcon(s, {
+										Key = DyeLook.art(use, def),
+										Glyph = def.icon,
+										GlyphColor = Theme.Plain,
+										GlyphStroke = 0.4,
+										Size = UDim2.fromScale(1, 1),
+										Corner = Theme.Corner.Small,
+										Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
 									}),
 								},
 							}) :: GuiObject

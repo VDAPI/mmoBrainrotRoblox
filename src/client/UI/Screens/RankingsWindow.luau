@@ -35,6 +35,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Leaderboard = require(ReplicatedStorage.Shared.Logic.Leaderboard)
 local Leaderboards = require(ReplicatedStorage.Shared.Data.Leaderboards)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -47,6 +48,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local TierCrest = require(script.Parent.Parent.Components.TierCrest)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WeekPoints = require(ReplicatedStorage.Shared.Logic.WeekPoints)
 local Window = require(script.Parent.Parent.Components.Window)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
@@ -876,7 +878,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			else Text.get(use, "leaderboard.updated", { time = Format.time(age) })
 		if snap.mode == "local" then
 			local warning = Theme.Paper.Warning:ToHex()
-			return `{escape(text)}   <font color="#{warning}">⚠ {escape(Text.get(use, "leaderboard.local"))}</font>`
+			return `{escape(text)}   <font color="#{warning}">{escape(Text.get(use, "leaderboard.local"))}</font>`
 		end
 		return escape(text)
 	end)
@@ -1636,25 +1638,40 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 						}),
 					},
 				}),
-				scope:New("TextLabel")({
-					Name = "Footer",
-					AnchorPoint = Vector2.new(0, 1),
-					Position = UDim2.fromScale(0, 1),
-					Size = scope:Computed(function(use): UDim2
-						return UDim2.new(1, 0, 0, use(layout).footer)
-					end),
-					Visible = scope:Computed(function(use): boolean
-						return use(layout).footer > 0
-					end),
-					BackgroundTransparency = 1,
-					RichText = true,
-					Text = updated,
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				}),
+				LeadIcon(
+					scope,
+					scope:New("TextLabel")({
+						Name = "Footer",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.fromScale(0, 1),
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(1, 0, 0, use(layout).footer)
+						end),
+						Visible = scope:Computed(function(use): boolean
+							return use(layout).footer > 0
+						end),
+						BackgroundTransparency = 1,
+						RichText = true,
+						Text = updated,
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.TextMuted,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+					{
+						-- the warning of a board of this server only
+						Key = scope:Computed(function(use): string?
+							local snap = use(snapshot)
+							return if snap
+									and not snap.loading
+									and snap.mode == "local"
+								then UiArt.hudIcon("st_warn")
+								else nil
+						end),
+						Glyph = "!",
+					}
+				),
 			},
 		}),
 	}

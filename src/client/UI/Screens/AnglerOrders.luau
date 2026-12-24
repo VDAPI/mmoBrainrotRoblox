@@ -16,6 +16,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -25,6 +26,7 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -205,20 +207,24 @@ local function AnglerOrders(scope: Scope, props: Props): Instance
 					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
 				}),
 				-- the swap
-				Button(scope, {
-					Text = "⇄",
-					Variant = "ghost",
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, -6, 0, 6),
-					Size = UDim2.fromOffset(44, 44),
-					Visible = scope:Computed(function(use): boolean
-						return not use(done) and FishOrders.swapsLeft(use(state)) > 0
-					end),
-					Disabled = props.Busy,
-					OnClick = function()
-						call("AnglerOrderSwap", index, nil)
-					end,
-				}),
+				LeadIcon(
+					scope,
+					Button(scope, {
+						Text = "",
+						Variant = "ghost",
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.new(1, -6, 0, 6),
+						Size = UDim2.fromOffset(44, 44),
+						Visible = scope:Computed(function(use): boolean
+							return not use(done) and FishOrders.swapsLeft(use(state)) > 0
+						end),
+						Disabled = props.Busy,
+						OnClick = function()
+							call("AnglerOrderSwap", index, nil)
+						end,
+					}),
+					{ Key = UiArt.hudIcon("swap"), Glyph = "⇄", Side = 26 }
+				),
 				scope:New("Frame")({
 					Position = scope:Computed(function(use): UDim2
 						return if use(compact) then UDim2.fromOffset(10, 4) else UDim2.fromOffset(12, 16)
