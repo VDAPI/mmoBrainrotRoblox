@@ -28,3 +28,15 @@
 - **Części:** bliskie kolory scalone (`FOLD` w `build.py`): 490 siatek w całej jaskini (v1: 840), 135 059 trójkątów. Najwięcej: dwie
   chatki po 10, kocioł, tron i brama po 9, reszta 2–7.
 - **Ryzyka:** chłodny kolor `Ground` zmienia też ściany tuneli.
+
+## Poprawa po zrzutach z gry (2026-12-24, `vgra_2..5.jpg`)
+- **Sala 4:** tron w nowej wnęce (324° od środka sali, `CaveShapes`: `niche` + `chimney` przeniesione z 279°), skala 1,4, zwrócony do
+  wejścia. Pozycje 10 żył rudy bez zmian; mała zmiana promienia tej wnęki przesuwa losowanie żył (sprawdzić `cavespots --check`).
+  Po prawej jedno ciepłe światło: gniazdo strażnika nad łupem (73°, niżej o 4 st.). Zdjęte: część skał, stemple i korzenie przy ścianach.
+- **Sala 3:** rusztowanie 1,65 × 1,4 × 1,5, większe żyły, dwa ciepłe światła zamiast ciepłego i zielonego.
+- **Sala 2:** drugie gniazdo (122°) ma własne światło. Liny mostu: ze słupków na końcach odciągi w strop.
+- **Sala 5:** kilofy (kształt T) usunięte z kokonów; reszta bez zmian. Łopata zamiast jednego kilofa w `pit_props`.
+- **Wiszące:** `UP` w `layout.py`: skały 4,6, korzenie 2,0, kokony i klatki 1,9 st. nad najwyższym punktem stropu.
+- **Nazwy:** trzy siatki `pajeczyna__SmoothPlastic` są teraz `pajeczyna__Fabric` (gra i tak daje im Fabric); `build.py` pilnuje 50 znaków.
+- **`lod: fine`** (lista `FINE` w `layout.py`): płaskie, małe i wiszące bez kolizji. Budżet: 430 siatek, 328 bez `fine`, 59 418 trójkątów unikalnych.
+- **Do zrobienia przez scalającego:** import paczki `cave_pack_warren_01.glb` od nowa; obraz minimapy (przeniesiona wnęka; eksport wiki `--check` aktualny).

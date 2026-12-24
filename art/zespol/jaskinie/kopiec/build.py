@@ -54,7 +54,6 @@ FOLD = {
     'boards': 'deski<deski_s;belki<deski_c metal', 'bones': 'belki<deski_c deski_s',
     'bridge_post': 'belki<metal;deski<deski_s drewno lina', 'cage': 'metal<deski_c',
     'cauldron': 'belki<deski_c;deski<deski_s drewno;metal<cien;kamien2<blacha;zupa<sloj;worek<lina kosc',
-    'cocoons': 'metal<drewno',
     'collapse': 'belki<deski_c cien;deski<deski_s farba_c;kamien2<ruda;ziemia<ziemia_c',
     'hang_rail': 'belki<deski_c;deski<deski_s drewno lina;metal<ruda', 'high_rail': 'belki<deski_c;drewno<lina;metal<ruda',
     'hut_perch': 'belki<deski_c metal ziemia;deski<deski_s drewno lina beczka',
@@ -582,6 +581,9 @@ def rope_bridge():
             beam('lina', f(u) + o, f(u, 20.0, 2.2) + o * 1.15, .1)
         for x in (-1, 1):
             limb('belki', (x * (L / 2 + .4), s * 1.2, 13.6), (x * (L / 2 + .6), s * 1.25, 21), .4, .32, 5)
+            # a guy rope from the post's head up and outwards into the vault: the bridge pulls on the rock, not on the air
+            limb('lina', (x * (L / 2 + .6), s * 1.25, 20.4), (x * (L / 2 + 8), s * 2.6, 36), .15, .19, 4)
+            cyl('lina', (x * (L / 2 + .58), s * 1.25, 19.8), .52, .9, 6)
     for u, s in ((.22, -1.75), (.5, 1.75), (.78, -1.75)):
         q = f(u, 20.0, 2.2)
         jar((q.x, s, q.z - 1.5), .5, 1.0)
@@ -886,9 +888,9 @@ def scaffold():
             for k in range(3):
                 q = a.lerp(b_, (k + .5) / 3) + Vector((0, .1, rr.uniform(-.3, .3)))
                 w = rr.uniform(.55, 1.0) * (1.3 if k == 1 else 1)
-                rock('zyla', q, (1.5 * w, .8, .75 * w), 500 + i * 7 + k, 9)
-    light((-2, -10, 7), ORE, 40, 3.0)
-    light((-10, -11, 18), JAR, 38, 2.0)
+                rock('zyla', q, (1.75 * w, .95, 1.0 * w), 500 + i * 7 + k, 9)
+    light((-3, -9, 6.5), ORE, 40, 3.6)
+    light((-5, -9, 17), WARM, 40, 3.0)
     # hoist: treadwheel on the right, belt of buckets up to the top deck
     c = Vector((16.4, -1.6, 5.2))
     n, r = 12, 4.6
@@ -1020,10 +1022,10 @@ def pit_props():
         rock('ziemia', (-11 + 10.5 * k, 1.2, -1), (4, 2.6, 2.4), 40 + k, 11)
     jar((-4.6, -2.6, 12), 1.5, 1.35)
     # picks and a shovel leaned on the wall
-    for x, m in ((7.4, 'metal'), (9.0, 'metal')):
-        beam('drewno', (x, -2.6, 0), (x + .5, -.9, 6.6), .28)
-        beam(m, (x - 1.4, -.9, 6.0), (x + .5, -1.0, 6.9), .34)
-        beam(m, (x + .5, -1.0, 6.9), (x + 2.3, -.8, 6.2), .34)
+    beam('drewno', (7.4, -2.6, 0), (7.9, -.9, 5.2), .28)
+    hull('metal', [(x, y, z) for x, z in ((7.3, 5.0), (8.5, 5.0), (7.2, 6.4), (8.7, 6.4), (8.0, 7.3)) for y in (-1.05, -.85)])
+    beam('drewno', (9.4, -2.6, 0), (9.9, -.9, 6.6), .28)
+    beam('metal', (9.7, -.95, 6.7), (11.9, -.8, 5.2), .36)
     cyl('blacha', (-8.8, -2.6, -.2), 1.1, 1.9, 8, 1.4)
     light((-4.6, -5, 11), JAR, 32, 1.7)
 
@@ -1286,7 +1288,7 @@ def web_canopy():
 
 @model
 def cocoons():
-    """Three wrapped bundles on threads (origin on the ceiling, down to -15); a kobold's pick sticks out of one."""
+    """Three wrapped bundles on threads (origin on the ceiling, down to -15)."""
     for k, (x, y, L, s) in enumerate(((-3.6, 0, 8.6, 1.25), (1.2, -1.6, 6.4, .95), (4.4, 1.0, 9.6, 1.05))):
         for d in (-.25, .3):
             thread((x, y, -L + 3 * s), (x + d * 3, y, .6), .07, .09)
@@ -1296,9 +1298,6 @@ def cocoons():
             q = 1.42 * s * math.sqrt(max(.1, 1 - ((z + L) / (3.4 * s)) ** 2))
             with place((x, y, z), rx=.25 * (-1) ** i, ry=.2):
                 cyl('pajeczyna', (0, 0, -.12), q, .24, 9)
-        if k == 0:
-            beam('drewno', (x + .8, y - .9, -L + 1), (x + 3.0, y - 1.9, -L + 3.4), .26)
-            beam('metal', (x + 1.9, y - 2.2, -L + 4.0), (x + 3.9, y - 1.6, -L + 2.6), .34)
 
 
 @model
@@ -1439,7 +1438,11 @@ def main():
             me = bpy.data.meshes.new('m')
             b.to_mesh(me); b.free()
             me.materials.append(material(col))
-            ob = bpy.data.objects.new(f'{pre}_{col}__{PAL[col][1]}', me)
+            node = f'{pre}_{col}__{PAL[col][1]}'
+            if len(node) > 50:  # Import 3D cuts longer names; the game shows the webs as Fabric anyway (CaveModels.material)
+                node = f'{pre}_{col}__Fabric'
+            assert len(node) <= 50, node
+            ob = bpy.data.objects.new(node, me)
             bpy.context.scene.collection.objects.link(ob)
             n += len(me.polygons); worst = max(worst, len(me.polygons))
             for v in me.vertices:

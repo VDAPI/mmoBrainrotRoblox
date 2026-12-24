@@ -118,8 +118,8 @@ for e in place:
                 continue
             c = o + t * (u - 1.5)
             x = t.cross(Vector((.3, .2, 1)).normalized()).normalized(); y = t.cross(x)
-            for g in range(4):
-                f = (t + (x * math.cos(g * PI / 2 + .6) + y * math.sin(g * PI / 2 + .6)) * 1.15).normalized()
+            for g in range(3):
+                f = (t + (x * math.cos(g * PI / 1.5 + .6) + y * math.sin(g * PI / 1.5 + .6)) * 1.15).normalized()
                 v = 0.0
                 while v < 6 and not solid(c + f * v):
                     v += .2
@@ -138,7 +138,7 @@ n.inputs['Roughness'].default_value = .9
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
 me = bpy.data.meshes.new('m'); b.to_mesh(me); me.materials.append(lit)
-bpy.context.scene.collection.objects.link(bpy.data.objects.new('cave_warren_web_anchors_01_pajeczyna__SmoothPlastic', me))
+bpy.context.scene.collection.objects.link(bpy.data.objects.new('cave_warren_web_anchors_01_pajeczyna__Fabric', me))
 bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, 'cave_warren_web_anchors_01.glb'), export_format='GLB', export_yup=True)
 place.append({'glb': 'art/zespol/jaskinie/kopiec/cave_warren_web_anchors_01.glb', 'p': [round(room['x'], 1), 0, round(room['z'], 1)], 'rot': 0, 's': 1})
 json.dump(place, open(PP, 'w'), indent=0)
