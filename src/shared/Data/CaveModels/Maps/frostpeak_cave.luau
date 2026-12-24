@@ -186,7 +186,7 @@ return {
 			s = { 2.2, 1.62, 1.88 },
 			lights = {
 				{ p = { 4, -11, 13 }, color = "#8F66FF", range = 40, brightness = 2.6 },
-				{ p = { 1.5, 5.6, 11 }, color = "#3F8CE0", range = 28, brightness = 2 },
+				{ p = { 1.5, 5.6, 11 }, color = "#3F8CE0", range = 28, brightness = 1.1 },
 			},
 		} :: any,
 		{
@@ -233,7 +233,7 @@ return {
 			lights = { { p = { -6, -15, 9 }, color = "#FFB35C", range = 34, brightness = 1.1 } },
 		} :: any,
 		{ model = "cave_heart_mouth_01", p = { 27, -0.04, 209 }, rot = 90, s = { 1.06, 1, 1.02 } } :: any,
-		{ model = "cave_heart_mouth_02", p = { 82, 0, 139 }, rot = -26.6, s = { 1.06, 1, 1.02 } } :: any,
+		{ model = "cave_heart_mouth_02", p = { 79.3, 0, 144.4 }, rot = -5, s = { 1.06, 1, 1.02 } } :: any,
 		{ model = "cave_heart_strata_01", p = { 39.51, -0.89, 156.43 }, rot = 42, s = { 1, 1, 0.95 } } :: any,
 		{ model = "cave_heart_spill_01", p = { 114.42, 0.05, 242.33 }, rot = -140, s = { 1.7, 1.1, 1 }, fine = true } :: any,
 		{ model = "cave_heart_floes_01", p = { 62, 0, 192 }, rot = 30, s = { 1.2, 1.2, 1.2 }, fine = true } :: any,
