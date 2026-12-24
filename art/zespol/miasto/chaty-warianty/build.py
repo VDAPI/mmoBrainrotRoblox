@@ -33,7 +33,7 @@ MT = {  # key: (part, Roblox material, colour)
     'StoneL': ('kamien_jasny', 'Slate', '#A7A49D'),
     'Thatch': ('strzecha', 'Fabric', '#8A7350'), 'ThatchD': ('strzecha_kalenica', 'Fabric', '#574A37'),
     'Shingle': ('gont', 'RoofShingles', '#4A4138'), 'ShingleD': ('gont_listwy', 'RoofShingles', '#352E28'),
-    'Tile': ('dachowka', 'ClayRoofTiles', '#8E4A35'), 'TileD': ('dachowka_ciemna', 'ClayRoofTiles', '#6A3729'),
+    'Tile': ('dachowka', 'ClayRoofTiles', '#7E4635'), 'TileD': ('dachowka_ciemna', 'ClayRoofTiles', '#6A3729'),
     'Shutter': ('okiennice', 'WoodPlanks', '#2F4652'), 'Glow': ('okna', 'Neon', '#FFB35C'),
     'Glass': ('szyba', 'SmoothPlastic', '#1E2129'), 'Green': ('rosliny', 'Grass', '#4B663F'),
 }
@@ -206,7 +206,7 @@ def door(u, w, h, z0, key='WoodL', hinge=-1, planks=2):
     for k in range(planks):
         cbox((0.07, 0.04, h), (u - w / 2 + w * (k + 1) / (planks + 1), -0.13, z0 + h / 2), 'Beam', drop=DB + ('-z', '+z'))
     for f in (0.2, 0.76):
-        cbox((w * 0.72, 0.07, 0.17), (u + hinge * w * 0.14, -0.155, z0 + h * f), 'Glass', drop=DB)
+        cbox((w * 0.3, 0.07, 0.17), (u + hinge * w * 0.35, -0.155, z0 + h * f), 'Glass', drop=DB)
     cbox((0.13, 0.12, 0.36), (u - hinge * w * 0.36, -0.18, z0 + h * 0.48), 'Glass', drop=DB)
 
 
@@ -592,7 +592,7 @@ def workshop_03():
     yr = y0 + depth - 0.5
     for x in (g0 + 0.5, g1 - 0.35):
         bb(x - 0.14, x + 0.14, yr, yr + 0.3, 0.2, gh, 'Beam')
-    bb(g0, g1, yr - 0.45, yr + 0.45, 2.45, 2.65, 'Beam')
+    bb(g0 + 0.64, g1 - 0.49, yr - 0.45, yr + 0.45, 2.45, 2.65, 'Beam')
     for x, z in ((-3.75, 2.65), (-2.35, 2.65), (-3.0, 0.2)):
         barrel((x, yr - 0.05, z), 0.5, 1.45, key='Boards', segs=6, hoops=False)
     # main roof with clipped gables; the front slope runs on over the arcade
@@ -677,7 +677,7 @@ def workshop_03():
     for k in range(2):
         beam((0.5 + k * 0.32, y0 - 1.0 + 0.05 * k, 0.2), (0.4 + k * 0.3, y0 - 0.25, 3.7 - 0.28 * (k % 2)), 0.26, 0.1, 'WoodL')
     # the trade's sign on the right post: a pale cask on a dark round board; the lantern on the middle post, gate side
-    sx, sy, sz = x1 - 0.2, py - 0.22, 4.5
+    sx, sy, sz = x1 - 0.2, py - 0.22, 3.95
     seg((sx, sy, sz), (sx, sy - 0.12, sz), 0.7, 'WoodL', segs=8)
     seg((sx, sy, sz), (sx, sy - 0.18, sz), 0.6, 'Glass', segs=8)
     plate([(sx + u, sy - 0.25, sz + z) for u, z in ((-0.23, -0.46), (0.23, -0.46), (0.35, 0), (0.23, 0.46), (-0.23, 0.46), (-0.35, 0))],

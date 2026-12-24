@@ -28,7 +28,7 @@ na środkowym słupie od strony bramy.
   gont #4A4138, okiennice #2F4652, okna #FFB35C, szyba #1E2129 (ciemne szkło i okucia), rosliny #4B663F (mech).
 - `cot4_`: kamien #8E8C88, kamien_ciemny #6A6763, kamien_jasny #A7A49D, deski #5E4A38, belki #3B2A1F, drewno_jasne #7A5E43,
   gont #4A4138, gont_listwy #352E28, okna #FFB35C, szyba #1E2129, rosliny #4B663F (zioła).
-- `ws3_`: tynk #CFC7B6, belki #3B2A1F, dachowka #8E4A35, dachowka_ciemna #6A3729, kamien #8E8C88, deski #5E4A38 (brama),
+- `ws3_`: tynk #CFC7B6, belki #3B2A1F, dachowka #7E4635, dachowka_ciemna #6A3729, kamien #8E8C88, deski #5E4A38 (brama),
   drewno_jasne #7A5E43 (beczki), okiennice #2F4652, okna #FFB35C, szyba #1E2129 (też obręcze i tło szyldu). Bez `rosliny` od v3.
 
 Okna: świeci 4 z 6 (03), 5 z 8 (04), 5 z 8 (warsztat); tylko pionowe szczebliny. Szyld warsztatu: jasna beczka na ciemnej
@@ -42,3 +42,5 @@ warsztat: brama otwarta, większy panel i drugi na boku, latarnia na słupie, no
 drzwi w tych samych miejscach co w v2. `build.py v3 check`: promienie z zewnątrz, tył ściany trafiony pierwszy < 0.02%.
 
 Rendery: `v3_<nazwa>_1.jpg` (oczy gracza), `_2` (strona ze zmianami), `v3_row.jpg` (z 66 studów, z brzegów dzisiejsze domy).
+
+Po drugim krytyku (04 i warsztat 4,2): zawiasy krótkie, półka kończy się na stojakach, szyld niżej, dachówka #7E4635.
