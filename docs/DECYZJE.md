@@ -8941,3 +8941,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
   programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
   `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
+- 2026-12-24 (lagi): zegary HUD stoją, gdy nie ma czego liczyć: rząd efektów bez efektów, medalion bez długich wzmocnień; koszt umiejętności
+  oddaje tę samą zamrożoną tabelę, dopóki się nie zmieni. W Fusion świeża tabela zawsze znaczy „zmiana” i przelicza wszystko, co z niej czyta.

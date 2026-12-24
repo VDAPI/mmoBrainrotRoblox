@@ -66,20 +66,10 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 	local returning = State.Value({ "account", "returning" })
 	local oil = State.Value({ "character", "oil" })
 	local now = scope:Value(Clock.now())
-	local accumulator = 0
-	table.insert(
-		scope,
-		RunService.Heartbeat:Connect(function(dt)
-			accumulator += dt
-			if accumulator >= TICK then
-				accumulator = 0
-				now:set(Clock.now())
-			end
-		end)
-	)
-
 	local items = scope:Computed(function(use): { Long }
-		local t = use(now)
+		-- the clock only wakes this up; it stands while nothing runs, so its value may be old
+		use(now)
+		local t = Clock.now()
 		local list: { Long } = {}
 		local saved = use(blessing)
 		if type(saved) == "table" and type(saved.expiresAt) == "number" and Blessings.get(saved.id or "") then
@@ -101,6 +91,20 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 		end
 		return EffectRow.longOrder(list)
 	end)
+	local accumulator = 0
+	table.insert(
+		scope,
+		RunService.Heartbeat:Connect(function(dt)
+			accumulator += dt
+			if accumulator >= TICK then
+				accumulator = 0
+				-- 2026-12-24 (lagi): a new buff comes with its own state change, so an empty capsule needs no clock
+				if #Fusion.peek(items) > 0 then
+					now:set(Clock.now())
+				end
+			end
+		end)
+	)
 	-- primitives of the lead, so the clock touches only what changes
 	local leadId = scope:Computed(function(use): string?
 		local lead = use(items)[1]
