@@ -140,17 +140,16 @@ def h_bakery():
 def h_corner():
     """North-west yard: hardly more than one corner, three floors high, with the triangle of boards still in it."""
     W, D = 13.0, 10.0
-    shell(W, D, (2.6, 1.4, 5.2, 16.2), (1.8, 2.0, 2.6, 3.4), 24, ramp='kamien', p=2.0, jag=0.6,
+    shell(W, D, (2.6, 1.4, 5.2, 16.2), (1.8, 2.0, 2.6, 3.4), 24, ramp='kamien', p={'s': 2.0, 'e': 2.0, 'w': 2.0, 'n': 1.15}, jag=0.6,
           at={'n': 0.42, 'w': 0.62}, ops={'n': ((1.0, 3.2, 2.8, 5.6), (1.8, 4.0, 8.4, 11.2)), 'w': ((-2.6, -0.8, 2.8, 5.6), (-3.0, -1.4, 8.4, 11.2))},
           quo=((-1, 1, -1, 1, 15),))
     with place((-W / 2 + 1.1, D / 2 - 1.1, 0)):
-        for k in range(4):      # joists from the back wall into the west wall's corner, each shorter
+        for k in range(3):      # joists from the back wall into the west wall's corner, each shorter
             x = 0.6 + k * 1.35
             beam('wegiel', (x, 0.5, 6.9), (x, -4.4 + k * 1.1, 6.8), 0.45, 0.42)
         for k in range(4):
-            boxr('deski' if k % 2 else 'wegiel2', 0.0, 5.0 - k * 1.05, -1.0 - k * 1.05, -0.05 - k * 1.05, 7.12, 7.32)
-        for k in range(3):
-            beam('wegiel', (0.6 + k * 1.2, 0.5, 12.4), (0.6 + k * 1.2, -1.8 + k * 0.5, 12.3), 0.42)
+            boxr('deski' if k % 2 else 'wegiel2', 0.0, 3.7 - k * 0.8, -1.0 - k * 1.05, -0.05 - k * 1.05, 7.12, 7.32)
+        beam('wegiel', (0.6, 0.5, 11.2), (0.6, -2.4, 11.1), 0.42)
     heap((1.6, -0.6, PV), 3.0, 241, 9)
     heap((5.4, -5.6, GR), 2.0, 242, 5)
     beam_heap((-2.6, -2.8, PV), 1.2, 243, 3, 5)
@@ -719,7 +718,10 @@ def market2():
     stall_standing((-14.5, -11.5, PV), -0.7, 72)
     stall_collapsed((15.0, 9.0, PV), 2.2, 73)
     cart_overturned((8.5, 17.0, PV), 0.3, 74)
+    with place((8.5, 17.0, PV), rz=0.3):
+        beam('belki', (0, 0.1, 2.2), (0, 1.0, 2.2), 0.4)
     stall_overturned((-17.0, 14.5, PV), 2.5, 75, 'plotno2')
+    heap((-19.2, 17.9, GR), 1.7, 78, 4)
     for (x, y, s, r_) in ((-17.6, -8.4, 1.5, 0.3), (-19.2, -10.0, 1.3, 1.1), (18.8, -7.4, 1.4, 0.7), (11.0, 20.0, 1.5, 0.2), (-13.6, 18.4, 1.3, 2.0)):
         crate((x, y, PV + s / 2), s, r_)
     for k, (x, y) in enumerate(((-12.0, -15.0), (18.6, 5.2), (6.0, 20.0))):

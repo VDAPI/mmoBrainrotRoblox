@@ -332,7 +332,7 @@ def floor_boards(x0, x1, y0, y1, za, zb, seed, along='x', miss=0.15, m=('deski',
         a = y0 + (rr.uniform(0, 1.6) if burnt else rr.uniform(-0.1, 0.4))
         b_ = y1 - (rr.uniform(0, 2.2) if burnt else rr.uniform(-0.1, 0.5))
         ang = math.atan2(zb - za, L)
-        box(m[2] if burnt else m[rr.randrange(2)], (x, (a + b_) / 2, z + rr.uniform(-0.05, 0.06)),
+        box(m[2] if burnt else m[rr.randrange(2)], (x, (a + b_) / 2, z + rr.uniform(-0.1, 0.0)),
             (w * 0.92, b_ - a, 0.2), (0, -ang, 0))
 
 

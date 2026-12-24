@@ -17,7 +17,7 @@ Plan miasta, początek układu, skala (1,7), brama, most, rynek, koła obozu i d
 - **Miejsce Elity:** wypalony, popękany żarem krąg na wschód od rynku (płaski, bez kolizji).
 
 ## Kit / import
-- `v02.glb`: **32 930 trójkątów**, 14 obiektów `ruiny_<element>`, każdy poniżej 5 000, znacznik
+- `v02.glb`: **33 020 trójkątów**, 14 obiektów `ruiny_<element>`, każdy poniżej 5 000, znacznik
   `world_burnt_ruins_01__ref`. Obrys x ±69,4, y −67,6…60, z −4…45,8.
 - Nowe kolory w `PAL` (`v02.py`); nowe klucze: `osmal`, `zimny`, `zimny2`, `tynk_o`, `cegla_o`, `gont`, `gont2`.
 - Światła i dym: spis `world_burnt_ruins_01` w `tools/kit/world_models.py` (commit „wiring”).
