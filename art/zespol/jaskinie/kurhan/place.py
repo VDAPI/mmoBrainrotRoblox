@@ -81,19 +81,21 @@ ring('drape', 2, 289, 63.5, turn=-14, s=[1, 1, 1.05]); ring('urns', 2, 338, 63, 
 for b, d in ((315, 40), (110, 38)):
     ring('charms', 2, b, d, turn=b, s=[1.3, 1.3, 1.05], hang=True)
 
-# 3 the burial chamber: walls of niches, two enthroned kings with candles at their feet ------------------------------------
+# 3 the burial chamber: walls of niches, the lord of the chamber on his dais by the way on ------------------------------------
 for x in (6, 37.5, 69):
     put('niches', x, -88, 0, [1.03, 1, 1.02])
 for x in (21.8, 53.2):  # two arches of the vault right across the chamber
     put('rib_03', x, 35.1, 180, y=0); put('rib_03', x, -89.1, 0, y=0)
 for x in (37, 68):
     put('niches', x, 34.5, 180, [1.03, 1, 1.02])
-put('niches', 101.5, -40, -90, [1.05, 1, 1.02]); put('niches', -26.5, -61, 90, [1.03, 1, 1.02])
+put('niches', 101.5, -60, -90, [1.05, 1, 1.02]); put('niches', -26.5, -61, 90, [1.03, 1, 1.02])
 put('king_03', -15, -77, 45, 1.12, [((0, -12.5, 7), WARM, 38, 1.7)]); put('offering', -6.5, -68.5, 45, .95)
-put('king_03', 90, -77, -45, 1.12, [((0, -10, 13), COLD, 34, .9)]); put('tomb', 91.5, -56, -84, .95)
+# 50 studs high in a tall bay of his own (CaveShapes); candle light from below, cold light on the wall behind him
+put('king_05', 110.5, -23, -90, 1.7, [((0, -12.5, 9.5), WARM, 40, 1.8), ((-10, 4, 19), COLD, 40, 1.9), ((8, -9, 24), COLD, 40, 1.7)], y=-.2)
+put('tomb', 88, -76, -48, .95)
 put('king_01', -20, 27, 135, 1.05); put('tomb', -17, 10, 75, .95)
 gate(2, 3, 61, [1.3, 1, 1]); put('brazier', 88, 27, -140, 1.05, FLAME(8, 1.6))
-for x, z in ((70, -50),):
+for x, z in ((72, -72),):
     put('charms', x, z, x, [1.3, 1.3, 1.1], hang=True)
 
 # 4 the Altar Hall: the drowned head in the apse, bowl-bearing kings, ribs ---------------------------------------------------
@@ -113,16 +115,16 @@ for b in (78, 102, 282, 258):
 ring('coffin', 4, 335, 56.5, turn=0, s=1); ring('tomb', 4, 135, 55.5, s=[1, .85, 1]); ring('reeds', 4, 26, 61, s=.9)
 
 # 5 the ghouls' den: the old beast in its bay, three breaches in the wall, beds of bones, roots down the walls, a sunken king -------
-ring('ribs', 5, 192, 56.5, s=[1.1, 1.1, .95], lights=[((-13, -13, 6), GHOUL, 36, 1.0), ((3, 11, 5), GHOUL, 34, 1.2)])
+ring('ribs', 5, 192, 56.5, s=[1.2, 1.15, 1.32], lights=[((-13, -13, 6), GHOUL, 36, 1.0), ((1, -15, 13), '#C9CBE0', 38, 1.7)])
 ring('burrow', 5, 323, 54.5, s=[1, 1, 1.02]); ring('burrow', 5, 239, 54, s=[.92, 1, 1], lights=[((0, -4, 7), GHOUL, 34, 1.3)]); ring('burrow', 5, 36, 54, s=[.92, 1, 1])
 ring('hoard', 5, 266.5, 52, s=.88); ring('hoard', 5, 126, 52.5, s=1, lights=[((0, -4, 7), GHOUL, 32, 1.1)])
 ring('lantern', 5, 293, 51, turn=10, s=1.3, lights=[((-.3, -.6, 3.6), WARM, 36, 2.2)])
 for b, d, t, s in ((297, 54, 0, [.9, 1, 1]), (167, 55, 0, [1, 1, 1]), (5, 54, 0, [1.05, 1, 1]), (106, 53, 0, [.8, 1, 1])):
     ring('rootwall', 5, b, d, t, s)
 ring('king_04', 5, 146, 54, turn=-14, s=1.15, y=-8.5); ring('urns', 5, 347, 50.5, s=1); gate(4, 5, 48.5, [1.22, 1, 1])
-for b, d in ((200, 26), (320, 26), (70, 16), (255, 33)):
-    ring('roots', 5, b, d, turn=b, s=[1.6, 1.5, .85], hang=True)
-for g, b, d, t, s in (('rock_buttress_01', 58, 55, 0, .75), ('rock_boulders_01', 180, 74, 20, .9), ('rock_column_01', 171, 57, 0, [.95, .95, .62])):
+for b, d, t, s in ((221, 35, 0, 1), (291, 35, 140, .95), (130, 24, 200, .8), (15, 27, 290, .9), (252, 11, 25, .85)):
+    ring('roots', 5, b, d, turn=t, s=[s * 1.1, s * 1.1, s], y=cell(R[5]['x'] + math.cos(math.radians(b)) * d, R[5]['z'] + math.sin(math.radians(b)) * d)[1] - .4)
+for g, b, d, t, s in (('rock_buttress_01', 58, 55, 0, .75), ('rock_column_01', 171, 57, 0, [.95, .95, .62])):
     ring(g, 5, b, d, t, s)
 
 # 6 the flooded crypt: kings to the waist in black water, one grave boat still lit ------------------------------------------------

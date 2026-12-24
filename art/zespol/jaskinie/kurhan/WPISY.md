@@ -55,3 +55,11 @@ Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
 - `ribs`: żebra jako łukowate klingi, trzy ułamane, sześć z przerwą, pęknięcia (`bone_k`); kość `#7A7361`, Limestone.
 - `pier` bez znaku korony (w sali 4 znaków 18 → 9), `charms` wiszą na korzeniu wychodzącym ze stropu, `roots` 1,5 st. wyżej w skale.
 - Liczby: siatki 422 (bez `fine` 334), trójkąty 55 727 unikalnych. `tests/fixtures/caveShapes.luau` odświeżony. Do gry trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
+
+## Druga poprawka (sale 3 i 5, 2026-12-24)
+- Sala 3: nowy `king_05` (król na tronie, na dwóch stopniach ze świecami, skala 1,7, 49 st. wysokości) w wysokiej apsydzie w ścianie na wprost wejścia, na lewo od
+  drogi do Sali Ołtarza. `CaveShapes`: nowa wnęka na końcu listy (h 50, `vault`), pusty rdzeń sali bez kolizji. Zastępuje `king_03` z kąta; w kącie grobowiec i wiszące kości.
+- Sala 5: `ribs` 1,2 × 1,15 × 1,32 (było 1,1 × 1,1 × 0,95), kość `bone_o` `#B0A78F`, zimne światło od przodu, zatoka szkieletu wyższa (h 28 → 36). `roots`: kępa z jednego
+  pnia wchodzącego 9 st. w strop, siedem korzeni do 21 st.; pięć kęp zamiast czterech pęków kikutów. Zdjęte głazy za szkieletem.
+- `wall`: trzy korzenie rozsunięte, nie krzyżują się (sale 1, 2, 4).
+- Liczby: siatki 422 (bez `fine` 333), trójkąty 58 254 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.

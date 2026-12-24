@@ -796,6 +796,62 @@ models.cave_barrow_king_04 = {
 		{ 1.528, 3.115, -1, 2.522, 3.668, 2.155 },
 	},
 } :: any
+models.cave_barrow_king_05 = {
+	meshes = {
+		{
+			n = "cave_barrow_king_05_kingr__Slate",
+			part = "kingr",
+			c = { 1.086, -2.267, 12.787 },
+			s = { 20.896, 16.466, 28.479 },
+			color = "#6B6E7A",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_barrow_king_05_kingr_d__Slate",
+			part = "kingr_d",
+			c = { -0.051, -1.576, 14.192 },
+			s = { 13.325, 14.277, 26.438 },
+			color = "#3E404B",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_barrow_king_05_kingr_l__Limestone",
+			part = "kingr_l",
+			c = { -1.116, -2.418, 13.637 },
+			s = { 20.753, 16.325, 30.098 },
+			color = "#7B7F8A",
+			m = "Limestone",
+		} :: any,
+		{
+			n = "cave_barrow_king_05_void__SmoothPlastic",
+			part = "void",
+			c = { 0, -1.785, 22.9 },
+			s = { 2.84, 1.07, 3.48 },
+			color = "#09080D",
+			m = "SmoothPlastic",
+		} :: any,
+		{
+			n = "cave_barrow_king_05_warm__Neon",
+			part = "warm",
+			c = { -0.001, -7.737, 3.548 },
+			s = { 21.941, 3, 4.685 },
+			color = "#FFB35C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_barrow_king_05_wax__SmoothPlastic",
+			part = "wax",
+			c = { -0.066, -7.725, 2.785 },
+			s = { 22.19, 3.134, 4.97 },
+			color = "#D8CDB0",
+			m = "SmoothPlastic",
+		} :: any,
+	},
+	collide = {
+		{ -11.477, -10.558, -1, 11.523, 5.442, 14 },
+		{ -11.456, 5.442, -1, 9.515, 5.966, 9.192 },
+	},
+} :: any
 models.cave_barrow_lantern_01 = {
 	meshes = {
 		{
@@ -1109,19 +1165,19 @@ models.cave_barrow_rib_06 = {
 models.cave_barrow_ribs_01 = {
 	meshes = {
 		{
-			n = "cave_barrow_ribs_01_bone_d__Limestone",
-			part = "bone_d",
-			c = { -1.123, -1.892, 8.649 },
-			s = { 54.133, 26.587, 20.369 },
-			color = "#7A7361",
-			m = "Limestone",
-		} :: any,
-		{
 			n = "cave_barrow_ribs_01_bone_k__Limestone",
 			part = "bone_k",
 			c = { 3.946, -2.346, 6.763 },
 			s = { 44.005, 25.791, 9.411 },
 			color = "#352F27",
+			m = "Limestone",
+		} :: any,
+		{
+			n = "cave_barrow_ribs_01_bone_o__Limestone",
+			part = "bone_o",
+			c = { -1.123, -1.892, 8.649 },
+			s = { 54.133, 26.587, 20.369 },
+			color = "#B0A78F",
 			m = "Limestone",
 		} :: any,
 		{
@@ -1148,8 +1204,8 @@ models.cave_barrow_roots_01 = {
 		{
 			n = "cave_barrow_roots_01_root__Wood",
 			part = "root",
-			c = { 0.785, 0.304, -1.312 },
-			s = { 17.213, 9.26, 17.585 },
+			c = { -0.051, -0.425, -6.008 },
+			s = { 20.078, 16.505, 30.016 },
 			color = "#3A3530",
 			m = "Wood",
 		} :: any,
@@ -1322,8 +1378,8 @@ models.cave_barrow_wall_01 = {
 		{
 			n = "cave_barrow_wall_01_root__Wood",
 			part = "root",
-			c = { 7.916, 1.59, 16.222 },
-			s = { 6.188, 9.081, 28.47 },
+			c = { 7.566, 1.59, 16.222 },
+			s = { 11.687, 9.081, 28.47 },
 			color = "#3A3530",
 			m = "Wood",
 		} :: any,

@@ -20,7 +20,7 @@ C = {
     'coin': ('#C9A45C', 'Metal'), 'frost': ('#B9D4E4', 'Ice', 0, .55), 'crest': ('#C9D2DA', 'Metal'),
     # after the game's screenshots: the statues' cloth in three tones a step apart, old bone, the underside of a capstone
     'kingr': ('#6B6E7A', 'Slate'), 'kingr_d': ('#3E404B', 'Slate'), 'kingr_l': ('#7B7F8A', 'Limestone'),
-    'bone_d': ('#7A7361', 'Limestone'), 'bone_k': ('#352F27', 'Limestone'), 'under': ('#292A34', 'Slate'), 'rope': ('#4F453B', 'Wood'),
+    'bone_o': ('#B0A78F', 'Limestone'), 'bone_k': ('#352F27', 'Limestone'), 'under': ('#292A34', 'Slate'), 'rope': ('#4F453B', 'Wood'),
     'fungus': ('#A8C45E', 'Neon', 1.4), 'reed': ('#5C5538', 'Fabric'), 'egg': ('#CFCBB4', 'SmoothPlastic'),
 }
 G = {}
@@ -270,7 +270,7 @@ def wall():
     """dry-stone wall 30 x 27, its upper courses step out into the hall (corbelling); a root breaks through"""
     f = lambda t: 0 if t < .8 else -(math.floor((t - .8) / .1) + 1) * 1.05
     courses(30, 27, f, 11); back(29, 26, 2.2, -2)
-    for x, w, R, z in ((7.4, -1.6, .55, 2), (9.2, 1.5, .4, 8), (5.6, 1.2, .34, 11)):  # roots over its top, close on the face
+    for x, w, R, z in ((7.4, -1.6, .55, 2), (11.8, 1.3, .4, 8), (2.4, 1.0, .34, 11)):  # roots over its top, close on the face, side by side: they never cross
         p = curve([(x, 6, 30), (x, -2.4, 27.6), (x + w * .3, -2.5, 24.6), (x + w, -1.3, 20.6), (x + w * .1, -.35, 17.4), (x - w * .5, -.4, 13.5), (x + w * .4, -.4, (13.5 + z) / 2), (x, -.3, z)], 1); m = len(p)
         tube('root', p, [R * (1.2 - 1.05 * i / m) for i in range(m)], 4, False)
 
@@ -370,7 +370,7 @@ def crown(R, z, h, m, r, M=None, n=9, broken=(), t=1.6):
         hull(m, [(x, yy, zz) for x, zz in [(-.5 * w, 0), (.5 * w, 0)] + top for yy in (-y, y)], q)
 
 
-def king(pose='shield', broken=False):
+def king(pose='shield', broken=False, dais=False):
     """a faceless king of the barrow, 23 high: long stiff robe, mantle, crown, a dark hollow instead of a face; `broken`: one shoulder
     is gone, the crown is stumps, the whole figure leans"""
     r = random.Random(21); n = 14
@@ -445,6 +445,19 @@ def king(pose='shield', broken=False):
         P = [(-3.7, 7.6), (-3.1, 9.4), (0, 10.2), (3.1, 9.4), (3.7, 7.6), (3.2, 2.2), (0, -1.6), (-3.2, 2.2)]
         hull('king_d', [(x, y, z) for x, z in P for y in (-5.5, -4.4)]); hull('king', [(x * .85, y, 5 + (z - 5) * .87) for x, z in P for y in (-5.75, -5.2)]); hull('king_l', [(x * .4, y, 5.4 + (z - 5) * .42) for x, z in P for y in (-6.0, -5.6)])
         ball('king_d', (0, -6.0, 5.4), (.75, .45, .85), 8, 4, smooth=False)
+    if dais:  # the lord of the chamber: all of him 4 higher, on two steps of fitted stones with the candles of the dead on them
+        for V, _ in G.values():
+            for v in V:
+                v.z += 4.2
+        for z, w, f, k in ((-1.2, 23, -10.2, 6), (1.9, 18.5, -8.9, 5)):
+            for i in range(k):
+                L = w / k; stone('king' if (i + k) % 3 else 'king_l', (-w / 2 + L * (i + .5), (f + 5.6) / 2 + r.uniform(-.15, .15), z + 1.5), (L - .12, 5.6 - f, 3.05 + r.uniform(-.12, .12)), r)
+        for x, y, z, n_, s_ in ((-7.0, -7.2, 3.4, 9, 1.2), (7.0, -7.1, 3.4, 9, 1.2), (-10.3, -8.4, .3, 7, .8), (10.3, -8.6, .3, 8, .8)):
+            candles((x, y, z), n_, int(x * 10), s_, h=1.5)
+        for s in (-1, 1):  # a horned post at each corner of the throne, a head higher than its back
+            tube('king', [(s * 7.4, 4.0, 2), (s * 7.4, 4.0, 14), (s * 7.6, 3.9, 22.5), (s * 8.4, 3.5, 27)], [1.3, 1.15, 1.0, .14], 6, False)
+            for z in (8.5, 17):
+                stone('king_l', (s * 7.4, 4.0, z), (3.0, 3.0, 1.2), r)
     if broken:
         M = at(0, 0, 0, ry=11, rx=5)
         for V, _ in G.values():
@@ -831,11 +844,18 @@ def rootwall():
 
 
 def roots():
-    """roots hanging out of the vault (origin = the ceiling, their thick ends 7 up in the rock) 20 wide, 13 long"""
+    """a clump of roots out of the vault (origin = the ceiling, its bole 9 up in the rock): one thick bole, seven long roots grown
+    together at it, four more that crawl off along the ceiling and go back into it (18 wide, 21 long)"""
     r = random.Random(19)
-    for k in range(15):
-        a = k * 2.4; d = 1.9 * math.sqrt(k); x, y = math.cos(a) * d * 1.3, math.sin(a) * d * .7; L = r.uniform(4, 13) * (1 - .035 * d); R = .34 + .06 * L; w = r.uniform(-1.8, 1.8)
-        tube('root', [(x * .5, y * .5, 7), (x * .85, y * .85, 1), (x, y, -L * .2), (x + w, y + w * .5, -L * .5), (x + w * .3, y - w * .4, -L * .8), (x + w * .9, y, -L)], [R * 1.3, R * 1.15, R * .85, R * .55, R * .3, .03], 5, False)
+    lathe('root', [(5.4, 9), (4.4, 4), (3.2, 1.2), (2.2, -1), (1.1, -3.4), (.02, -5)], 9, at(0, 0, 0, s=(1.15, .9, 1)), False, .12, 7)
+    for k, L in enumerate((21, 13.5, 17.5, 10.5, 19, 12, 15.5)):  # down the bole's side, out a little, then straight down
+        a = 2 * pi * k / 7 + r.uniform(-.2, .2); c, d = math.cos(a) * 1.15, math.sin(a) * .9; R = .5 + .045 * L; w = r.uniform(-1.3, 1.3); o = 3.6 + r.uniform(0, 1.9)
+        p = curve([(c * 2.9, d * 2.9, 2.5), (c * 2.5, d * 2.5, -1.4), (c * 2.9, d * 2.9, -L * .3), (c * o + w * .4, d * o, -L * .52), (c * o - w * .6, d * o + w * .5, -L * .77), (c * (o + .4) + w * .5, d * o, -L)], 2); m = len(p)
+        tube('root', p, [max(.05, R * (1.3 - 1.27 * (i / (m - 1)) ** .8)) for i in range(m)], 5, False)
+        if k % 2 == 0:  # a branch from its middle
+            q = p[5]; g = -1 if k % 4 else 1; tube('root', [q, q + Vector((g * 1.1, .4, -1.8)), q + Vector((g * 1.5, .2, -4.6)), q + Vector((g * 1.1, .5, -7.2))], [R * .55, R * .42, R * .26, .03], 4, False)
+    for a, D in ((.5, 9), (2.3, 8), (3.7, 9.5), (5.3, 8)):
+        c, d = math.cos(a), math.sin(a); tube('root', curve([(c * 1.6, d * 1.6, 1.5), (c * 3.6, d * 3.6, .3), (c * 6 + d, d * 6 - c, .5), (c * D, d * D, 2.6), (c * (D + 2), d * (D + 2), 6)], 1), [1.25, 1.1, .85, .6, .4], 5, False)
 
 
 def charms():
@@ -932,7 +952,8 @@ MERGE.update({
     'wall': {'gap': 'stone_d'}, 'niches': {'bone': 'stone_l', 'hole': 'gap', 'clay_d': 'clay', 'stone_d': 'stone'}, 'menhirs': {'wax': 'stone', 'violet_l': 'violet', 'stone_l': 'stone'}, 'menhirs_02': {'stone_l': 'stone'},
     'rib_02': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_03': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_04': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_06': {'stone_d': 'stone', 'stone_l': 'stone'},
     'drape': {'iron': 'cloth_l'}, 'hoard': {'hole': 'earth'}, 'rootwall': {'root_l': 'root'}, 'boat_02': {'stone_l': 'wood_l', 'clay': 'wood_l'}, **{f'king_0{k}': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'stone_d': 'kingr_d', 'violet_l': 'violet', 'gap': 'void'} for k in (1, 2, 3, 4)},
-    'ribs': {'bone': 'bone_d', 'hole': 'bone_k'},
+    'king_05': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'gap': 'void', 'warm_l': 'warm'},
+    'ribs': {'bone': 'bone_o', 'hole': 'bone_k'},
     'altar': {'paper': 'wax', 'robe': 'cloth', 'warm_l': 'warm', 'gap': 'stone_d', 'violet_l': 'violet', 'stone_l': 'stone'}, 'brazier': {},
     'scribe': {'warm_l': 'warm', 'clay': 'cloth_l', 'robe': 'cloth', 'bone': 'paper', 'wax': 'paper', 'hole': 'cloth'},
     'cages': {'stone_l': 'stone', 'stone_d': 'stone'}, 'boat': {'warm_l': 'warm', 'clay': 'wood_l'}, 'tomb': {'king_l': 'kingr', 'king': 'kingr', 'clay_d': 'clay', 'stone_l': 'kingr', 'wax': 'kingr', 'hole': 'stone_d'},
@@ -940,7 +961,7 @@ MERGE.update({
     'lantern': {'shroud': 'wood_l', 'wood': 'wood_l'}, 'charms': {'bronze': 'bone'}, 'pier': {'stone_l': 'stone'}, 'gate': {'stone_l': 'stone'},
 })
 MODELS = {'wall': wall, 'niches': niches, 'pier': pier, 'rib_02': lambda: rib_arch(51.7, 67.5), 'rib_03': lambda: rib_arch(42.3, 62.1, 1, 0), 'rib_04': lambda: rib_arch(61.1, 59.4), 'rib_06': lambda: rib_arch(49.35, 60.75), 'gate': gate, 'menhirs': menhirs, 'menhirs_02': lambda: menhirs(True), 'king_01': king, 'king_02': lambda: king('bowl'),
-          'king_03': lambda: king('throne'), 'king_04': lambda: king('shield', True), 'boat_02': lambda: boat(False), 'hoard': hoard, 'rootwall': rootwall, 'head': head, 'altar': altar, 'brazier': brazier, 'bowl': bowl, 'scribe': scribe, 'cages': cages, 'drape': drape, 'boat': boat, 'tomb': tomb, 'coffin': coffin,
+          'king_03': lambda: king('throne'), 'king_04': lambda: king('shield', True), 'king_05': lambda: king('throne', dais=True), 'boat_02': lambda: boat(False), 'hoard': hoard, 'rootwall': rootwall, 'head': head, 'altar': altar, 'brazier': brazier, 'bowl': bowl, 'scribe': scribe, 'cages': cages, 'drape': drape, 'boat': boat, 'tomb': tomb, 'coffin': coffin,
           'ribs': ribs, 'burrow': burrow, 'roots': roots, 'charms': charms, 'floor': floor, 'urns': urns, 'lantern': lantern, 'reeds': reeds, 'offering': offering}
 
 

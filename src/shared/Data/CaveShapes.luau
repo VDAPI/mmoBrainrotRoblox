@@ -754,7 +754,7 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = 134.1, z = 8.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -180 },
 		{ kind = "niche", x = 163.8, z = 20.4, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -225 },
 		-- the ghouls' den: the bay where the old beast lies (team model `ribs`)
-		{ kind = "niche", x = -145, z = -151, r = 25, h = 28 },
+		{ kind = "niche", x = -145, z = -151, r = 25, h = 36 },
 		-- and three straight bays for the walls the ghouls broke through (team model `burrow`)
 		{ kind = "niche", x = -72.8, z = -163.4, r = 16, h = 30, plan = "rect", hx = 15.5, hz = 5.8, rot = 127 },
 		{ kind = "niche", x = -127.3, z = -174, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = -149 },
@@ -762,6 +762,8 @@ byMap.duskwood_barrow = {
 		-- two hollows with their beds of bones (team model `hoard`)
 		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
 		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
+		-- the tall bay over the lord of the burial chamber (team model `king_05`)
+		{ kind = "niche", x = 67.4, z = -17, r = 18, h = 50, plan = "rect", hx = 26, hz = 14, ceil = "vault" },
 	},
 }
 
