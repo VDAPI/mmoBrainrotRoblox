@@ -26,8 +26,8 @@
 --     on the south side the notice board, the campfire with its lantern post and the signpost off the road. Every
 --     piece stands on the ground under its own footprint; the respawn point, the wandering merchant's spot and the
 --     scout keep their room. The city's stable needs none (its building is the station);
---   * the Witch's Hut: Wiedźmie Moczary, its cauldron where the generated hut's stood (the quest anchor dw_cauldron
---     is 3 studs before it), on stilts over the marsh's water, the boardwalk north to the shore (towards the main road);
+--   * the Witch's Hut: Wiedźmie Moczary, its cauldron on the witches' mud island (the quest anchor dw_cauldron
+--     is 4 studs before it), on stilts over the marsh's water, the boardwalk north to the shore (towards the main road);
 --     it stands for the generated hut (Build "witchHut");
 --   * the Whispering Circle (Krąg Szeptów): on the Wolf Hills' ridge top (site stonecircle, the quest's circle), sunk so
 --     its plateau is the ridge, the gate and path turned south down the ridge towards the merchant road; stands for
@@ -385,21 +385,44 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "witch_hut",
+		-- 2026-12-24 (owner: every place the seat of its monsters): enlarged and moved south to the marsh's shore, a mud
+		-- island round it (Data/Terrain/duskwood flats): the witches' plaza east of the hut, the Elite's circle west of it,
+		-- a spit of mud to the east shore, the boardwalk over the water to the north one
+		scale = 1.4,
 		model = "world_witch_hut_01",
 		map = "duskwood",
 		role = "landmark",
-		at = { x = -83.3, z = 137.5 }, -- its cauldron (-5.6, -15.5) on the generated hut's (-77.7, 122)
+		at = { x = -83.3, z = 158 }, -- its cauldron (-5.6, -15.5) 4 studs behind the quest anchor dw_cauldron
 		rot = 0, -- the porch, the islet and the boardwalk north to the shore
 		ground = { y = -1 }, -- the marsh's water (Data/Terrain/duskwood: the Witch Marsh)
 		pads = {
 			-- the islet's mud just under the model's islet (top 1.1), the shore lowered under the boardwalk's end (1.35)
-			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.9, material = "Mud" },
+			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.93, material = "Mud" },
 			{ x = -5, y = -62, rIn = 4, rOut = 9, h = 1.0, material = "Mud" },
 		},
-		clear = 40,
+		clear = 68,
+		-- (the hut, its islet and boardwalk, the plaza, the Elite's circle, the spit)
+		clears = {
+			{ 0, 0, 17 },
+			{ 0, -22, 16 },
+			{ -4, -42, 9 },
+			{ -3, -59, 9 },
+			{ -33.8, -25.7, 23 },
+			{ 32, -26, 17 },
+			{ -62, -31, 9 },
+			{ -76, -36, 9 },
+		},
 		persistent = false,
 		replacesBuilds = { "witchHut" },
 		sites = { "witchHut" },
+		camp = {
+			area = "duskwood_witchmarsh",
+			kind = "marshWitch",
+			plaza = { { -33.8, -25.7, 18 } },
+			gate = { -54, -29.3 },
+			door = { -80, -38 },
+			elite = { x = 32, y = -26, r = 13.6, variant = "elite" },
+		},
 	},
 	{
 		id = "whisper_circle",
@@ -660,9 +683,10 @@ local PLACEMENTS: { Placement } = {
 	-- R09: the haunted ruins, the dead oasis and the harpies' rocks (role "camp"), the fisher's haven
 	{
 		id = "haunted_ruins",
-		-- 2026-12-23 (owner: no room in the places): a little larger: the wraiths' plaza in the courtyard's west half, the
-		-- Elite's circle in the east one
-		scale = 1.1,
+		-- 2026-12-23 (owner: no room in the places): larger: the wraiths' plaza in the courtyard's west half, the Elite's
+		-- circle in the east one. 2026-12-24: 1.45 for 1.1, so that the breach in the west wall (the widest way in; the
+		-- gate between its towers is 6.5 in the art) lets a group through
+		scale = 1.45,
 		model = "world_haunted_ruins_01",
 		map = "duskwood",
 		role = "camp",
@@ -673,7 +697,10 @@ local PLACEMENTS: { Placement } = {
 			sink = 0.3,
 		},
 		-- the rise levelled just under the model's own ground (its edges sink 1.2 under it)
-		pads = { { x = 0, y = 0, rIn = 60, rOut = 76, h = -0.5, material = "Ground" } },
+		pads = {
+			{ x = 0, y = 0, rIn = 60, rOut = 76, h = -0.5, material = "Ground" },
+			{ x = -44, y = 36, rIn = 8, rOut = 11, h = 0, material = "Ground" }, -- the fallen tower's foot
+		},
 		-- the crypt's stairs (x 38 .. 46, y 26 .. 40 in the art) down a cut in the ground: from 27, a stud into the stairs'
 		-- wedge (a column of ground is 4 wide: from 25 a ditch 4 deep opened before the first step)
 		holes = { { x = 42, y = 35, rx = 5, ry = 8, depth = 5, rect = true } },
@@ -687,7 +714,7 @@ local PLACEMENTS: { Placement } = {
 			plaza = { { -26, -24, 21.8 } },
 			gate = { 0, -50 },
 			door = { 0, -64 },
-			elite = { x = 15, y = -29.5, r = 16.7, variant = "elite" },
+			elite = { x = 15.9, y = -30.5, r = 15.8, variant = "elite" },
 		},
 	},
 	{
@@ -1228,8 +1255,15 @@ table.insert(PLACEMENTS, {
 	ground = { samples = { { 0, 0 }, { 0, -40 }, { -40, 0 }, { 40, 0 }, { 0, 40 } }, sink = 0.2 },
 	-- the terrain 0.2 under the bowl's plaza (its bank, terrace and mound over it are collision: `deck`); out to the
 	-- bowl's edge, short of the Black Stream's banks north of it
-	pads = { { x = 0, y = 0, rIn = 62, rOut = 70, h = -0.2, material = "Ground" } },
+	pads = {
+		{ x = 0, y = 0, rIn = 62, rOut = 70, h = -0.2, material = "Ground" },
+		{ x = 60, y = 40, rIn = 6, rOut = 11, h = 1.3, material = "Ground" }, -- the way down from the stone ring to the yard
+	},
 	clear = 72,
+	-- 2026-12-24 (owner: every place the seat of its monsters): the roads fill the bowl, so its monsters' seat is the
+	-- cult's yard on the levelled ground behind the stone ring's terrace (Data/Terrain/duskwood flats, its stones and
+	-- banners Logic/DuskwoodGen/Crossroads YARD): open to the main road south of it, its narrow way down from the ring
+	clears = { { 0, 0, 72 }, { 108, 34, 30 }, { 80, 76, 23 }, { 114, 0, 14 } },
 	persistent = false,
 	-- Logic/DuskwoodGen/Crossroads: the way shrine and the crooked signpost (the gallows went with its site)
 	replacesBuilds = { "wayShrine", "CrookedSign" },
@@ -1237,6 +1271,14 @@ table.insert(PLACEMENTS, {
 	spots = { "jorund", "warden" },
 	throughRoads = { 1, 4 },
 	deck = 3.5,
+	camp = {
+		area = "duskwood_crossroads",
+		kind = "darkCultist",
+		plaza = { { 108, 34, 26 } },
+		gate = { 114, 4 },
+		door = { 116, -8 },
+		elite = { x = 80, y = 76, r = 19, variant = "elite" },
+	},
 })
 
 -- R13 (owner-accepted 100/100): the Old Quarry (Meadows, role "camp"), the Cave Cliff at the Wolf Den (Duskwood, role

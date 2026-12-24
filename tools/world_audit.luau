@@ -883,6 +883,29 @@ end
 
 -- The walk ----------------------------------------------------------------------------------------------------------
 
+-- 2026-12-24: the frame of a model with the free circles of its camp lying beside it (the misty crossroads' yard, the
+-- witch's mud bank), 14 studs of ground round them.
+local function frameOf(e: any): ({ number }, { number })
+	local box, camp = e.geo.box, e.placement.camp
+	local lo, hi = { box.min[1], box.min[2] }, { box.max[1], box.max[2] }
+	local function circle(x: number, y: number, r: number)
+		for i, v in { x, y } do
+			if v - r < lo[i] or v + r > hi[i] then
+				lo[i], hi[i] = math.min(lo[i], v - r - 14), math.max(hi[i], v + r + 14)
+			end
+		end
+	end
+	if camp and not e.placement.piece then
+		for _, q in camp.plaza do
+			circle(q[1], q[2], q[3])
+		end
+		if camp.elite then
+			circle(camp.elite.x, camp.elite.y, camp.elite.r)
+		end
+	end
+	return lo, hi
+end
+
 local function audit(list: { any })
 	local entry = list[1]
 	local place = entry.place
@@ -898,6 +921,11 @@ local function audit(list: { any })
 			for _, pt in piece.pts do
 				take(pt[1], pt[2], MARGIN)
 			end
+		end
+		local lo, hi = frameOf(e)
+		for _, q in if e.placement.camp then { lo, hi, { lo[1], hi[2] }, { hi[1], lo[2] } } else {} do
+			local x, z = WorldModels.point(e.place, q[1], q[2])
+			take(x, z, 3)
 		end
 	end
 	-- the nearest road (from the camp's door, else the model's middle)
@@ -1111,7 +1139,7 @@ local function audit(list: { any })
 	local back = flood(home, JUMP, true, math.huge)
 
 	if grid then
-		local lo, hi = entry.geo.box.min, entry.geo.box.max
+		local lo, hi = frameOf(entry)
 		for pass = 1, 2 do
 			print(if pass == 1 then "  the ground over the base" else "  the lowest floor walked to")
 			for by = math.ceil(hi[2] / 3) * 3 + 6, lo[2] - 9, -3 do
@@ -1140,7 +1168,7 @@ local function audit(list: { any })
 
 	for _, e in if dump then list else {} do
 		local p = e.placement
-		local lo, hi = e.geo.box.min, e.geo.box.max
+		local lo, hi = frameOf(e)
 		if p.piece then
 			local pieces = assert(WorldModelsData.geo[p.model].pieces, "a set's pieces")
 			lo, hi = pieces[p.piece].size.min, pieces[p.piece].size.max

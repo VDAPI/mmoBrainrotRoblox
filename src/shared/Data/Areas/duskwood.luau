@@ -47,7 +47,7 @@ local SITES: { [string]: Site } = {
 	swampJetty = { x = 594, z = 506, rot = 180 }, -- jetty with a boat and a lantern (fishing)
 	stiltVillage = { x = 452, z = 586, rot = 90 }, -- abandoned village on stilts with walkways
 	-- Witch Marsh
-	witchHut = { x = -66, z = 122, rot = 160 }, -- crooked hut on stilts
+	witchHut = { x = -64, z = 135, rot = 160 }, -- crooked hut on stilts (2026-12-24: by the enlarged model's cauldron)
 	hangingTree = { x = 66, z = 72, rot = 0 }, -- hanging tree with charms and bone chimes
 	-- Blood Cliffs
 	cryptGate = { x = 768, z = 0, rot = 90 }, -- monumental gate carved in the rock over the Crypt
@@ -313,7 +313,7 @@ local data: Types.MapAreas = {
 		-- R13: the Wolf Den's cave cliff (Data/WorldModels cave_cliff): its arc, its wings and the courtyard
 		{ x = SITES.wolfDen.x, z = SITES.wolfDen.z, r = 92 },
 		-- R09: the Haunted Ruins (Data/WorldModels haunted_ruins) round the manor's site: their walls and the crypt
-		{ x = SITES.manor.x, z = SITES.manor.z, r = 101 },
+		{ x = SITES.manor.x, z = SITES.manor.z, r = 124 },
 		{ x = SITES.cemetery.x, z = SITES.cemetery.z, r = 38 },
 		{ x = SITES.chapel.x, z = SITES.chapel.z, r = 24 },
 		{ x = SITES.familyCrypt.x, z = SITES.familyCrypt.z, r = 20 },
@@ -322,10 +322,17 @@ local data: Types.MapAreas = {
 		{ x = SITES.serpentPond.x, z = SITES.serpentPond.z, r = 30 },
 		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 }, -- R12: inside the crossroads' circle below
 		{ x = 364, z = -30, r = 70 }, -- R12: the misty crossroads' bowl (Data/WorldModels misty_crossroads)
+		-- 2026-12-24: the cult's yard behind its stone ring (the plaza, the Elite's circle)
+		{ x = 472, z = -64, r = 31 },
+		{ x = 444, z = -106, r = 23 },
 		{ x = 698, z = 662, r = 104 }, -- R08: the village's model (Data/WorldModels troll_village), its middle
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },
-		{ x = SITES.witchHut.x, z = SITES.witchHut.z, r = 34 },
+		-- 2026-12-24: the witches' mud island: the hut, the plaza, the Elite's circle, the spit (Data/WorldModels witch_hut)
+		{ x = -80, z = 140, r = 42 },
+		{ x = -36, z = 122, r = 32 },
+		{ x = -128, z = 122, r = 24 },
+		{ x = 2, z = 116, r = 14 },
 		{ x = SITES.hangingTree.x, z = SITES.hangingTree.z, r = 22 },
 		{ x = SITES.cryptGate.x, z = SITES.cryptGate.z, r = 30 },
 		{ x = SITES.blackFall.x, z = SITES.blackFall.z, r = 26 },
