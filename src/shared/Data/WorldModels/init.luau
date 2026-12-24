@@ -745,7 +745,10 @@ local PLACEMENTS: { Placement } = {
 			sink = 0.08,
 		},
 		-- the plaza at the foot levelled
-		pads = { { x = 0, y = -30, rIn = 20, rOut = 28, h = -0.05, material = "Snow" } },
+		pads = {
+			{ x = 0, y = -30, rIn = 20, rOut = 28, h = -0.05, material = "Snow" },
+			{ x = -4.7, y = -18.9, rIn = 2.5, rOut = 7, h = 0.2, material = "Snow" }, -- against a low stone
+		},
 		clear = 92,
 		persistent = false,
 		replacesBuilds = {},
@@ -1029,7 +1032,14 @@ table.insert(PLACEMENTS, {
 		samples = { { 8, -40 }, { -30, -33 }, { 40, -30 }, { 8, -56 }, { 0, 16 }, { -40, 20 }, { 40, 20 } },
 		sink = 0, -- (2026-12-24: 0.7 buried the lava, the embers and the ash round the camp)
 	},
-	pads = {}, -- (2026-12-23: on its flat, Data/Terrain/ashen, the open world only)
+	-- (2026-12-23: on its flat, Data/Terrain/ashen, the open world only); 2026-12-24: ash banked up against four low
+	-- heaps on the plaza, its way in and the Elite's circle, a step up as before
+	pads = {
+		{ x = 26.7, y = -38, rIn = 3.5, rOut = 8, h = 0.25, material = "Ground" },
+		{ x = -7.5, y = -32, rIn = 4, rOut = 9, h = 0.55, material = "Ground" },
+		{ x = -19.2, y = -36.2, rIn = 2.5, rOut = 7.5, h = 0.55, material = "Ground" },
+		{ x = 43.6, y = -40.3, rIn = 2.5, rOut = 7.5, h = 0.55, material = "Ground" },
+	},
 	clear = 92,
 	persistent = false,
 	replacesBuilds = {},
@@ -1146,6 +1156,7 @@ table.insert(PLACEMENTS, {
 		-- 2026-12-24: the ash drifted over the avenue's head on its west side (its wall, the broken sentinel's plinth, the
 		-- low rubble before the forecourt): the wide way onto the forecourt from the open ground, no jump
 		{ x = -12, y = -18, rIn = 6.5, rOut = 10.5, h = 1.45, material = "Ground" },
+		{ x = 49.7, y = -13.9, rIn = 2, rOut = 6, h = 0.3, material = "Ground" }, -- against a block on the Elite's ground
 		-- and a low one over the wall's end on the east side: the short way to the Elite II's ground
 		{ x = 13, y = -12.5, rIn = 3.5, rOut = 6.5, h = 0.95, material = "Ground" },
 	},
@@ -1174,6 +1185,8 @@ table.insert(PLACEMENTS, {
 	-- 2026-12-23 (owner: no room in the places): enlarged round its bridge, which stays on the Fire Vein; the Elite stands in
 	-- the yard's north-west corner. The area's Elite II keeps its own hideout: the road through the yard runs too near
 	scale = 1.22,
+	-- half a step up onto the east yard's platform, on the forecourt's side
+	fill = { { kind = "box", x = { 28.1, 29.2 }, y = { -28, -10 }, z = { 0, 0.7 } } },
 	model = "world_lava_forge_01",
 	map = "ashen",
 	role = "camp",
@@ -1708,7 +1721,10 @@ table.insert(PLACEMENTS, {
 	-- before the great trunk (Data/Areas/meadows lairs)
 	scale = 1.25,
 	-- a crack in the knolls' roots nobody jumps out of at this size (world_audit TRAP): filled up
-	fill = { { kind = "box", x = { -1.7, -0.7 }, y = { 48.7, 49.7 }, z = { 23, 30.5 } } },
+	fill = {
+		{ kind = "box", x = { -1.7, -0.7 }, y = { 48.7, 49.7 }, z = { 23, 30.5 } },
+		{ kind = "box", x = { -14.6, -12.8 }, y = { 48.6, 50.6 }, z = { -1, 1.8 } },
+	},
 	model = "world_old_oakwood_01",
 	map = "meadows",
 	role = "camp",
