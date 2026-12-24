@@ -107,7 +107,7 @@ MAPS = {
 # Collision: theme -> (parts that hold the player, models without any, how many boxes a model may take). `low` keeps
 # only what stands under that height (the galleries: their posts and stairs, the decks are decoration).
 SOLID = {
-    'forge': (r'dark|stone|iron|steel|wood|brass',
+    'forge': (r'dark|stone|iron|steel|wood|brass|bowl',
               r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers|spill', 6),
     'rocks': (r'skala', r'rubble|hang', 4),
     'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
@@ -361,7 +361,7 @@ BOXES = {
     'cave_forge_colossus_01': [(-6, -4.2, 9, 6, 6, 30)],
     'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
     'cave_forge_golem_01': [(-13.5, -8.5, -1, 13.5, 8.5, 1.4), (-8.5, -4, 1, 8.5, 6, 14)]
-    + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19, 19) for y in (-8.6, 6.4)],
+    + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19.6, 19.6) for y in (-8.6, 6.4)],
     # the steps, the anvil, the head of the hammer; the rim round the pool of metal (its middle is lava), the spout's wall
     'cave_forge_firstanvil_01': [(-12.5, -8, -1, 14.5, 8, 1.2), (-10, -6, 1, 12, 6, 3.6), (-6.5, -4.4, 3.5, 7, 4.4, 13.6),
                                  (14.5, -9.5, -1, 24.5, 1.5, 9)],
@@ -401,6 +401,9 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'den:water': '', 'den:fall': 'waterfall', 'den:fall2': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
+      # orange metal and coals that must not breathe: the dark half of the breath shows them red
+      'cave_forge_tiltpot_01:hot': '', 'cave_forge_furnace_01:hot': '', 'cave_forge_moulds_01:hot': '', 'cave_forge_mould_01:hot': '', 'cave_forge_golem_01:hot': '',
+      'cave_forge_brazier_01:hot': '',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
       'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
