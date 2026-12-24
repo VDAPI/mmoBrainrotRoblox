@@ -8817,6 +8817,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
 - Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.
 
+
+## 2026-12-24 obozy: małe grupy zamiast jednej dużej (Studio: jeden cios ściągał sześć wilków)
+- `Combat.pullLimit`: na expowisku do poziomu 20 grupa ma najwyżej 3 potwory, wyżej 4 (z Elitą przywódcą). `SpawnerPlan.divide` dzieli
+  większe grupy na osobne paczki, potworów na expowisku jest tyle samo lub trochę mniej. Całe zostają stada wędrowne Szczytów (5-8, poziom
+  70+), strażnicy przełęczy (5), kryjówki i jaskinie.
+- Odstęp paczek liczy `SpawnPlaces.apart` (zasięg zauważenia i wołania o pomoc), tłum mieści 7 paczek zamiast 5. Sprawdza `tools/pull_size.luau`.
+- `GroupSpots`: każdy członek grupy ma własne miejsce, długość ciała i spacer 2,5 st. od innych; tam stoi i tam wraca.
+- `/killall` i `/kill` omijają blokadę poziomu (`Monster.Slay`). Elita 6 poziomu przyjmuje obrażenia od postaci do poziomu 15, jak dotąd.
+
 - 2026-12-24 (jaskinie, zrzuty z gry): Roblox pokazuje wnętrza dużo ciemniej niż Blender. `tools/kit/cave_models.py` podnosi w
   jedenastu jaskiniach światło otoczenia i kolory gruntu do minimum jasności (odcień zostaje), a nad środkiem każdej sali wisi
   miękkie światło (`fill`, `Logic/CaveModels.fills`); światło gracza pod ziemią mocniejsze (`Config.CaveLights.player`).
@@ -8825,3 +8834,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (teren jaskiń): `Logic/CaveTerrain.voxels` wypełnia podłogi, wodę, strop i ściany pół woksela (2 st.) za ich
   planem, tak jak `TerrainLayers.LIFT` na innych mapach; bez tego płaskie modele leżały pod ziemią, a duże tkwiły w skale.
   Lina powrotna stoi z boku osi wejścia.
+
+- 2026-12-24 (znaczniki ciosów w jaskiniach): w jaskiniach i kryptach pola ciosów rysują się o `Config.Telegraph.caveRaise` (0,4)
+  wyżej, bo płaskie modele (tory, deski, mech, jezioro) sięgają 0,55 nad ziemię. Posadzki sal bossów muszą zostać pod
+  `Config.Telegraph.lift`.
+
+- 2026-12-24 (miasto, przegląd krytyczny): kolory części modeli dobiera `Logic/KitPaint` po nazwie, także po początku i końcu nazwy (Import 3D
+  bierze czasem nazwę siatki); w modelach miasta ciemne drewno jest jaśniejsze, a tkaniny mniej nasycone. Szyby (`okna`) w dzień są ciemnym
+  szkłem, w nocy świecą (`TownFxController`).
+- 2026-12-24 (miasto, układ): zamiast wapienia bruk; `APPROACHES` w `plan.py` prowadzi bruk do 5 bram i wejść budynków, `INFILL` stawia 13
+  kamienic, które zamykają Rynek i ulicę Kupiecką (zniknęły chaty h001, h002, h028, h032).

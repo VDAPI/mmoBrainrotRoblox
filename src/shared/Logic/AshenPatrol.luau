@@ -327,10 +327,15 @@ function AshenPatrol.roll(
 end
 
 -- Offset of member `i` from the pack's line: the first walks on it, the next eight on a ring round it, any more on
--- a wider ring.
-function AshenPatrol.slot(i: number): (number, number)
+-- a wider ring. 2026-12-24 `spacing`: the least studs between two members (Logic/GroupSpots.spacing): six on a ring that
+-- wide, so no two bodies meet.
+function AshenPatrol.slot(i: number, spacing: number?): (number, number)
 	if i <= 1 then
 		return 0, 0
+	end
+	if spacing then
+		local a, r = (i - 2) * math.pi / 3 + 0.3, spacing * (1 + (i - 2) // 6)
+		return math.cos(a) * r, math.sin(a) * r
 	end
 	local a = (i - 2) * 2 * math.pi / 8 + 0.3
 	local r = AshenPatrol.SLOT_RING * (1 + (i - 2) // 8)

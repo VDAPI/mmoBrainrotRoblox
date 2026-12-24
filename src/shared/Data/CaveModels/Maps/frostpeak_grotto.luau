@@ -304,7 +304,7 @@ return {
 		{ model = "cave_grotto_bones_01", p = { 70.14, -3, -114.79 }, rot = 20, s = { 1, 1, 1 }, fine = true } :: any,
 		{ model = "cave_grotto_floe_03", p = { 26, -2.97, -112 }, rot = 110, s = { 1, 1, 1 }, fine = true } :: any,
 		{ model = "cave_grotto_shards_01", p = { 9.4, -3.39, -137.72 }, rot = 20, s = { 1, 1, 1 }, fine = true } :: any,
-		{ model = "cave_grotto_ground_lake_01", p = { 0, 0, 0 }, rot = 0, s = { 1, 1, 1 }, fine = true } :: any,
+		{ model = "cave_grotto_ground_lake_01", p = { 0, -0.1, 0 }, rot = 0, s = { 1, 1, 1 }, fine = true } :: any,
 		{ model = "cave_grotto_ground_brook_01", p = { 0, 0, 0 }, rot = 0, s = { 1, 1, 1 }, fine = true } :: any,
 		{ model = "cave_grotto_ground_pond_01", p = { 0, 0, 0 }, rot = 0, s = { 1, 1, 1 }, fine = true } :: any,
 		{ model = "cave_grotto_ground_path_01", p = { 0, 0, 0 }, rot = 0, s = { 1, 1, 1 }, fine = true } :: any,

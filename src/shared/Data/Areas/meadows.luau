@@ -132,7 +132,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 30 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 36 },
 		{ x = SITES.ruins.x, z = SITES.ruins.z, r = 32 },
-		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 22 },
+		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 46 }, -- the ring's stones (Data/WorldModels whisper_circle)
 		{ x = SITES.mill.x, z = SITES.mill.z, r = 32 },
 		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
 		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach their circles' edges from their sites
@@ -426,6 +426,7 @@ local data: Types.MapAreas = {
 			profile = "exp", -- S33: wolf packs on open hills
 			arrive = { x = -454, z = 13 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
+			foe = { x = -344, z = -104 }, -- before the ring's gate, on the ridge (inside, the altar leaves a circle of 14)
 			decor = "hills",
 		},
 		{

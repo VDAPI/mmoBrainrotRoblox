@@ -12,7 +12,7 @@ return {
 	{ id = "st07", kind = "bench", x = -14.5, z = 40.4, rot = 0 },
 	{ id = "st08", kind = "bench", x = -9.5, z = -60.4, rot = 180 },
 	{ id = "st09", kind = "bench", x = 53.5, z = 40.4, rot = 0 },
-	{ id = "st10", kind = "bench", x = 176, z = 128.4, rot = 0 },
+	{ id = "st10", kind = "bench", x = 178, z = 128.4, rot = 0 },
 	{ id = "st11", kind = "bench", x = 260.4, z = 24, rot = 90 },
 	{ id = "st12", kind = "bench", x = 410, z = 72.4, rot = 0 },
 	{ id = "st13", kind = "peddlercart", x = 29.5, z = 41.6, rot = 0 },

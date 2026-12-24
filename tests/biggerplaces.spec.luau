@@ -9,11 +9,13 @@ local Areas = require("../src/shared/Data/Areas")
 local Combat = require("../src/shared/Data/Combat")
 local DrawnGround = require("./DrawnGround")
 local ModelFloor = require("./ModelFloor")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local ModelFrame = require("../src/shared/Logic/ModelFrame")
 local Monsters = require("../src/shared/Data/Monsters")
 local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
 local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
+local WorldGen = require("../src/shared/Logic/WorldGen")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldModels = require("../src/shared/Logic/WorldModels")
 local WorldModelsData = require("../src/shared/Data/WorldModels")
@@ -253,5 +255,84 @@ describe("the elites' places in the camps (2026-12-23)", function()
 		)
 		expect(lair).toEqual({ id = "a_ring", rot = 90, place = "x", x = 10, z = -4, r = WorldModels.HIDEOUT_R })
 		expect(pcall(WorldModels.hideout, "duskwood", "no such camp", {})).toBe(false)
+	end)
+
+	-- 2026-12-24: the two landmarks that are a hunting ground's seat too: the cult's yard behind the misty crossroads,
+	-- the witches' mud island round their hut
+	it("seat the ground's monsters by a landmark: room, off the roads, the water, the NPCs and quest places", function()
+		for id, area in { misty_crossroads = "duskwood_crossroads", witch_hut = "duskwood_witchmarsh" } do
+			local entry = ModelFloor.entry(id)
+			local map = entry.placement.map
+			local def, offset = Areas.byMap[map], assert(WorldLayout.offset(map))
+			expect(entry.placement.role).toBe("landmark")
+			local camp = assert(WorldModels.camp(area), area)
+			expect(camp.entry.placement.id).toBe(id)
+			local ground = assert(Areas.areaById(area))
+			expect(camp.kind == ground.kinds[1] or table.find(ground.kinds, camp.kind) ~= nil).toBe(true)
+			local plaza = camp.plazas[1]
+			local elite: any = nil
+			for _, e in WorldModels.elites(map) do
+				elite = if e.placement == id then e else elite
+			end
+			expect(`{id} {plaza[3] >= 24 and elite.r >= 18}`).toBe(`{id} true`)
+			local base, floor = DrawnGround.of(entry, offset.x, offset.z)
+			for _, c in { plaza, { elite.x, elite.z, elite.r } } do
+				local x, z, r = c[1], c[2], c[3]
+				expect(`{id} road {AreaSpawns.nearRoad(def.roads, x, z, r + 8)}`).toBe(`{id} road false`)
+				for name, spot in def.npcSpots do
+					expect(`{id} {name} {(spot.x - x) ^ 2 + (spot.z - z) ^ 2 > (r + 20) ^ 2}`).toBe(`{id} {name} true`)
+				end
+				for _, a in def.questAnchors do
+					expect(`{id} {a.id} {(a.x - x) ^ 2 + (a.z - z) ^ 2 > (r + 10) ^ 2}`).toBe(`{id} {a.id} true`)
+				end
+				-- level dry ground, nothing of the generator's that collides on it
+				for dx = -r, r, 3 do
+					for dz = -r, r, 3 do
+						if dx * dx + dz * dz <= r * r then
+							local bx, by = WorldModels.toLocal(entry.place, x + dx + offset.x, z + dz + offset.z)
+							local h = base + floor(bx, by)
+							local water = MapTerrain.water(map, x + dx, z + dz)
+							expect(`{id} dry {water == nil or h > water + 0.8}`).toBe(`{id} dry true`)
+							expect(
+								`{id} level {math.abs(
+									h
+										- (
+											base
+											+ floor(entry.placement.camp.plaza[1][1], entry.placement.camp.plaza[1][2])
+										)
+								) < 1.5}`
+							).toBe(`{id} level true`)
+						end
+					end
+				end
+				for _, b in WorldGen.get(map).all() do
+					if table.find(entry.placement.replacesBuilds, b.name) then
+						continue
+					end
+					local cs, sn = math.cos(math.rad(b.at.rot)), math.sin(math.rad(b.at.rot))
+					for _, piece in b.bp.pieces do
+						if piece.lod == "shell" then
+							local px = b.at.x + cs * piece.p[1] + sn * piece.p[3]
+							local pz = b.at.z - sn * piece.p[1] + cs * piece.p[3]
+							if (px - x) ^ 2 + (pz - z) ^ 2 < r * r then
+								error(`{id}: {b.name} stands in its open ground`)
+							end
+						end
+					end
+				end
+			end
+			-- its group stands there, led by its kind
+			local home = 0
+			for _, g in SpawnerPlan.map(map, Spawns.byMap[map]) do
+				local data: any = g.data
+				if g.area and g.area.id == area and data.post then
+					home += 1
+					local d = math.sqrt((g.origin.x - offset.x - plaza[1]) ^ 2 + (g.origin.z - offset.z - plaza[2]) ^ 2)
+					expect(d + data.radius <= plaza[3]).toBe(true)
+					expect(data.kind).toBe(camp.kind)
+				end
+			end
+			expect(`{id} {home}`).toBe(`{id} 1`)
+		end
 	end)
 end)

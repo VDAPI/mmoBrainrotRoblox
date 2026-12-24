@@ -49,6 +49,7 @@ export type Plateau = {
 	rot: number?,
 	poly: { number }?,
 	noise: number?,
+	layout: Layout?,
 }
 
 -- Gorge cut along a polyline (like Bear Ravine of the Meadows): every point { x, z, half, floor } gives the floor's

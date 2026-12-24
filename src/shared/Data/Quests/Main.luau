@@ -1699,7 +1699,7 @@ q({
 			type = "defend",
 			n = 3,
 			monster = "frozenKnight",
-			at = "frostpeak.keep",
+			at = "frostpeak.keepYard",
 			radius = 30,
 			place = "place.keep",
 			name = "quest.foe.frostCommander",
@@ -1943,7 +1943,7 @@ q({
 		reachAt("frostpeak.summit", 24, "place.summit"),
 		-- Q-fabula (fabula.md §2): Brother Ilvar fights in three phases instead of a hold after sixteen kills: the voice
 		-- (he alone), the frost (ice elementals shield him), the statue (the frozen brothers of the Guard shield him)
-		miniboss("necromancer", "quest.foe.ilvar", { at = "frostpeak.summit" }, {
+		miniboss("necromancer", "quest.foe.ilvar", { at = "frostpeak.riteField" }, {
 			{ at = 0.66, guard = "iceElemental", guards = 3, shield = true, say = "quest.voiceOfWinter.phase2" },
 			{ at = 0.33, guard = "frozenKnight", guards = 3, shield = true, say = "quest.voiceOfWinter.phase3" },
 		}),

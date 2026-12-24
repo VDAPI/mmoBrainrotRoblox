@@ -10,6 +10,11 @@
 --     first group at home: a post in the camp's plaza led by the camp's kind (Duskwood's trolls and cultists; the
 --     Meadows' grounds place their camp group themselves, Data/MeadowsGrounds, Ashen's packs Logic/AshenGen/Grounds).
 --     A camp with an upper floor (camp.upper: the giants' hold) keeps the area's second group there too.
+--   * 2026-12-24 (owner: hitting one wolf of a camp brought six): a group of a hunting ground larger than
+--     Combat.pullLimit stands divided (`divide`) into packs of at most that many, each its own group (its own fight,
+--     respawn and place): the first keeps the group's seat, loop or road, the others roam, a camp's beside it. The
+--     ground's members stay as many (or a few less). Whole stay: the Frost Peaks' walking packs (level 70 and up),
+--     hideouts, caves, tunnels and passes.
 -- Plain data (no Roblox types): positions are { x, y, z } world tables; MonsterService turns them into its runtime.
 -- `maxSize` = the most members a group can bring in one spawn (its leader Elite included): what the budget
 -- (Logic/MonsterBudget) reserves for a group that has not spawned yet.
@@ -23,8 +28,11 @@ local FrostPacks = require("./FrostPacks")
 local GroundSpawns = require("./GroundSpawns")
 local HuntPacks = require("../Data/HuntPacks")
 local MapTerrain = require("./MapTerrain")
+local MeadowsGrounds = require("../Data/MeadowsGrounds")
 local Maps = require("../Data/Maps")
 local Monsters = require("../Data/Monsters")
+local Rng = require("./Rng")
+local SpawnPlaces = require("./SpawnPlaces")
 local SpawnTypes = require("../Data/Spawns/Types")
 local WorldGen = require("./WorldGen")
 local WorldLayout = require("../Data/WorldLayout")
@@ -56,6 +64,8 @@ export type Entry = {
 	herdWalk: FrostPacks.State?,
 	indexed: boolean?, -- found by its id (an ambush finds its partner): the map's own spawners
 	maxSize: number,
+	-- 2026-12-24: what the group is to its neighbours (Logic/SpawnPlaces.apart); nil in no plan
+	shape: SpawnPlaces.Shape?,
 }
 
 -- The largest key with a positive weight.
@@ -78,13 +88,15 @@ local function maxSizeOf(e: Entry): number
 	if data.variant == "normal" and data.lair == nil then
 		if data.herd and e.herdRoute then
 			n = data.herd.size[2] or data.herd.size[1]
+		elseif data.sizes then
+			n = topKey(data.sizes)
 		elseif e.patrol and e.area and e.area.packs then
 			n = e.area.packs.size[2]
 		elseif e.pack then
 			n = e.pack.size.max
 		elseif e.area then
 			local profile = AreaProfiles.get(e.area.profile)
-			n = topKey(data.sizes or if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS)
+			n = topKey(if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS)
 		elseif e.cave then
 			n = topKey(AreaSpawns.GROUP_SIZE_WEIGHTS)
 		end
@@ -93,6 +105,178 @@ local function maxSizeOf(e: Entry): number
 		n = math.max(n, Combat.packLeader.followers) + 1
 	end
 	return math.max(n, data.count, 1)
+end
+
+local function add(a: Point, b: Point): Point
+	return { x = a.x + b.x, y = a.y + b.y, z = a.z + b.z }
+end
+
+-- The size weights an entry's group rolls (nil: a fixed count, or a group that is never divided).
+local function sizesOf(e: Entry): { [number]: number }?
+	local data = e.data
+	if data.variant ~= "normal" or data.lair or data.herd or not e.area then
+		return nil
+	end
+	local function even(min: number, max: number): { [number]: number }
+		local out = {}
+		for n = min, max do
+			out[n] = 1
+		end
+		return out
+	end
+	if data.sizes then
+		return data.sizes
+	elseif e.patrol and e.area.packs then
+		return even(e.area.packs.size[1], e.area.packs.size[2])
+	elseif e.pack then
+		return even(e.pack.size.min, e.pack.size.max)
+	end
+	local profile = AreaProfiles.get(e.area.profile)
+	return if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS
+end
+SpawnerPlan.sizesOf = sizesOf
+
+-- The most monsters one ordinary group of `area` may hold, its leading Elite included (Combat.pullLimit).
+function SpawnerPlan.limit(area: { lv: { number } }): number
+	local rules = Combat.pullLimit
+	return if area.lv[2] <= rules.lowTo then rules.low else rules.high
+end
+
+-- Size weights of the mean `mean`: the two whole sizes beside it.
+local function around(mean: number): { [number]: number }
+	local low = math.floor(mean + 1e-6)
+	local part = mean - low
+	if part < 0.01 then
+		return { [low] = 1 }
+	end
+	return { [low] = 1 - part, [low + 1] = part }
+end
+
+-- The size weights of the packs a group of size weights `sizes` stands in, none larger than `limit` (`first`: the most
+-- of the first pack, fewer when an Elite or an ambush across the road fights with it). Together they bring as many as
+-- the group did on average, or a little less. One entry: the group stays whole.
+function SpawnerPlan.divide(sizes: { [number]: number }, limit: number, first: number?): { { [number]: number } }
+	local mean = GroundSpawns.meanSize(sizes)
+	local own = first or limit
+	if topKey(sizes) <= own then
+		return { sizes }
+	end
+	local out: { { [number]: number } } = {}
+	local rest = mean
+	if own < limit or mean <= own then
+		-- the first pack: the group's own sizes up to its limit
+		local capped: { [number]: number } = {}
+		for n, w in sizes do
+			local k = math.min(n, own)
+			capped[k] = (capped[k] or 0) + w
+		end
+		table.insert(out, capped)
+		rest -= GroundSpawns.meanSize(capped)
+	end
+	if rest >= 1 then
+		local count = math.max(1, math.ceil(rest / limit - 0.05))
+		for _ = 1, count do
+			table.insert(out, around(math.min(limit, rest / count)))
+		end
+	end
+	return out
+end
+
+-- `out` with every group of a hunting ground divided into its packs (see the head of this file).
+local function dividePacks(out: { Entry }, size: { x: number, z: number }): { Entry }
+	local list: { Entry } = {}
+	local taken: { { number } } = {}
+	for _, e in out do
+		table.insert(taken, { e.data.position.x, e.data.position.z })
+	end
+	for _, e in out do
+		local sizes = sizesOf(e)
+		if not sizes or not e.area then
+			table.insert(list, e)
+			continue
+		end
+		local limit = SpawnerPlan.limit(e.area)
+		-- an ambush: two on one side of the road, the rest of a pull on the other
+		local first: number? = nil
+		if e.leader then
+			first = limit - 1
+		elseif e.data.partner then
+			first = if e.data.side == 1 then math.ceil(limit / 2) else math.floor(limit / 2)
+		end
+		local parts = SpawnerPlan.divide(sizes, limit, first)
+		if #parts == 1 and parts[1] == sizes then
+			table.insert(list, e)
+			continue
+		end
+		for n, weights in parts do
+			local data = table.clone(e.data)
+			local copy = table.clone(e)
+			copy.data = data
+			data.sizes = weights
+			data.members = nil
+			data.count = math.floor(GroundSpawns.meanSize(weights) + 0.5)
+			if n > 1 then
+				data.id = `{e.data.id}_s{n}`
+				if data.post and not data.partner then
+					local camp = WorldModels.camp(e.area.id)
+					data.near = if camp then { camp.door[1], camp.door[2] } else { data.position.x, data.position.z }
+				end
+				data.post, data.partner, data.side, data.route, data.under = nil, nil, nil, nil, nil
+				if data.role then
+					data.role = "roam"
+				end
+				data.radius = 6
+				copy.leader, copy.indexed, copy.walk, copy.pack = nil, nil, nil, nil
+				-- a patrol's other half keeps to the homes
+				local spec, homes = copy.patrol, copy.homes
+				if spec and spec.route and homes and #homes > 0 then
+					copy.patrol = { id = data.id, area = spec.area, home = homes[(#list % #homes) + 1], start = 1 }
+				end
+				-- its own point, the fallback of its places and what the server's budget sorts it by until it stands
+				local rng = Rng.new(Rng.seedOf(data.id))
+				local x, z = AreaSpawns.randomSpot(
+					e.areas :: any,
+					e.area,
+					size,
+					rng,
+					taken,
+					AreaSpawns.MIN_GROUP_DISTANCE * 0.75,
+					60
+				)
+				if x and z then
+					data.position = {
+						x = math.floor(x + 0.5),
+						y = math.floor((MapTerrain.height(e.mapId, x, z) or data.position.y) + 0.5),
+						z = math.floor(z + 0.5),
+					}
+					copy.origin = add(e.offset, data.position)
+					table.insert(taken, { x, z })
+				end
+			end
+			copy.kinds = table.create(data.count, data.kind or data.monster)
+			table.insert(list, copy)
+		end
+	end
+	return list
+end
+
+-- What the group is to its neighbours (Logic/SpawnPlaces.apart), with the most members it can bring.
+local function shapeOf(e: Entry): SpawnPlaces.Shape?
+	local data = e.data
+	local kinds = if data.kind
+		then { data.kind }
+		elseif data.herd then data.herd.kinds
+		elseif e.area then e.area.kinds
+		elseif data.members then data.members
+		else { data.monster }
+	return SpawnPlaces.shape(
+		kinds,
+		e.maxSize,
+		if e.area then e.area.lv[2] else data.level.max,
+		e.variant,
+		e.leader,
+		if data.partner then MeadowsGrounds.AMBUSH.aggro else nil
+	)
 end
 
 local function packPoint(mapId: string, spec: AshenPatrol.Spec, fallbackY: number): Point
@@ -107,10 +291,6 @@ local function packPoint(mapId: string, spec: AshenPatrol.Spec, fallbackY: numbe
 	return { x = x, y = MapTerrain.height(mapId, x, z) or fallbackY, z = z }
 end
 SpawnerPlan.packPoint = packPoint
-
-local function add(a: Point, b: Point): Point
-	return { x = a.x + b.x, y = a.y + b.y, z = a.z + b.z }
-end
 
 -- The groups of one map (`list` = its Data/Spawns spawners), in the order the server has always run them.
 function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ())?): { Entry }
@@ -317,8 +497,12 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 			e.origin = add(offset, data.position)
 		end
 	end
+	if areaDefs then
+		out = dividePacks(out, map.size)
+	end
 	for _, e in out do
 		e.maxSize = maxSizeOf(e)
+		e.shape = shapeOf(e)
 	end
 	return out
 end

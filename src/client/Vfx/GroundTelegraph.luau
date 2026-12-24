@@ -39,7 +39,9 @@ local Clock = require(script.Parent.Clock)
 local BossCast = require(ReplicatedStorage.Shared.Logic.BossCast)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Library = require(script.Parent.Library)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Pool = require(script.Parent.Pool)
+local State = require(script.Parent.Parent.UI.State)
 local Telegraph = require(ReplicatedStorage.Shared.Logic.Telegraph)
 local Textures = require(script.Parent.Textures)
 
@@ -683,8 +685,17 @@ local function step()
 	end
 end
 
+-- Studs a danger area stands higher on the player's map (Config.Telegraph.caveRaise in caves and crypts).
+function GroundTelegraph.raise(): number
+	local mapId = State.Get({ "character", "location", "map" })
+	local map = if type(mapId) == "string" then Maps.get(mapId) else nil
+	return if map and (map.biome == "cave" or map.biome == "crypt") then CFG.caveRaise else 0
+end
+
 -- Starts a telegraph (CombatFxController for "tele" events, AnimLab through PreviewTelegraph).
-function GroundTelegraph.start(spec: Spec)
+function GroundTelegraph.start(given: Spec)
+	local spec = table.clone(given)
+	spec.area = given.area + Vector3.new(0, GroundTelegraph.raise(), 0)
 	local windup = Telegraph.windup(spec.windup)
 	-- studio review 2026-10-21: the colours follow the ground under the area (deep on snow, white-hot on lava);
 	-- audit lochy R01: the rim's from the command (spec.rim), the inside's from the element (spec.color)
