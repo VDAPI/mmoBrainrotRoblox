@@ -274,9 +274,9 @@ class Scene:
         return out
 
     def loop(self, a, nodes, pts):
-        """A `turning` band in a viewport: five soft patches to a beam, facing the eye and lying
+        """A `turning` band in a viewport: ten soft patches to a beam, facing the eye and lying
         over one another, so no joint or cut end shows."""
-        step, out = self.d["fine"] // 5, []
+        step, out = self.d["fine"] // 10, []
         n = len(nodes) - 1
         c1, c2 = srgb(rgb(a["color"])), srgb(rgb(a.get("color2") or a["color"]))
         for i in range(0, n, step):
@@ -287,12 +287,12 @@ class Scene:
             if size < 0.01:
                 continue
             edge = min(1, max(0, (abs(along @ to) / size / np.linalg.norm(to) - 0.5) / 0.4))
-            seen = (p[4] + q[4]) / 2 * 0.45 * (1 - 0.5 * edge)
+            seen = (p[4] + q[4]) / 2 * 0.55 * (1 - 0.5 * edge)
             if seen <= 0.002:
                 continue
             side = np.cross(along, to)
-            side = side / (np.linalg.norm(side) + 1e-9) * max(0.05, 0.62 * (1 - 0.7 * edge) * (p[3] + q[3]) / 2) / 2
-            x = along * 1.9
+            side = side / (np.linalg.norm(side) + 1e-9) * max(0.05, 0.26 * (1 - 0.7 * edge) * (p[3] + q[3]) / 2) / 2
+            x = along * 1.7
             col = self.tint(lin(c1 + (c2 - c1) * (i + step / 2) / n))
             out += self.quad([mid - x - side, mid + x - side, mid + x + side, mid - x + side], ((0, 1), (1, 1), (1, 0), (0, 0)), "glow.png",
                              [col] * 4, [seen] * 4, 0.0, self.far(mid))

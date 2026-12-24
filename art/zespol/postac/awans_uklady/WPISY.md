@@ -1,7 +1,7 @@
-# Wpisy do plików wspólnych: postac.awans_uklady v5
+# Wpisy do plików wspólnych: postac.awans_uklady v6
 
 ## Wgranie (właściciel albo operator-studio)
-Komplet leży w `/mnt/project-files/zespol/postac/R14/awans_uklady/v5_do_wgrania/` (zastępuje foldery v1–v4; żaden plik z nich
+Komplet leży w `/mnt/project-files/zespol/postac/R14/awans_uklady/v6_do_wgrania/` (zastępuje foldery v1–v5; żaden plik z nich
 nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
 1. 21 tekstur według `docs/ANIMACJE.md` §8 „Wgranie”, ID do `src/shared/Data/VfxTextures.luau` (`id = "rbxassetid://…"`):
    `band_soft` → `bandSoft`, `aurora` → `aurora`, `rune_sign` → `runeSign`, `rune_sign_b` → `runeSignB`, `rune_sign_c` → `runeSignC`,
@@ -9,14 +9,14 @@ nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
    `wreath` → `wreath`, `moon_crescent` → `moonCrescent`, `moon_half` → `moonHalf`, `moon_full` → `moonFull`, `wolf_howl` → `wolfHowl`,
    `fire_tongue` → `fireTongue`, `corona` → `corona`, `flower_petal` → `flowerPetal`,
    `scorch` → `scorch`, `aurora_ground` → `auroraGround`, `oath_ring` → `oathRing`.
-   Nowe w v5: tylko `oath_ring` (krąg z podziałką i 12 nierównymi promieniami, awans bez kosmetyku); reszta bez zmian od v4.
+   W v6 żadna tekstura się nie zmieniła. Nowe w v5: tylko `oath_ring` (krąg z podziałką i 12 nierównymi promieniami, awans bez kosmetyku); reszta bez zmian od v4.
    Nowe w v4: `scorch` (wypalony krąg z żarem), `aurora_ground` (odbicie zorzy). Przerysowane w v4: `rime` (gałązki na brzegu),
    `fire_tongue` (dolna trzecia pusta).
    Nowe w v3: `rune_sign_b`, `rune_sign_c`, `frost_arm`, `rime`, `light_shaft`, `voice_arc`, `wreath`. Przerysowane: `wolf_howl`
    (zamknięty pysk), `fire_tongue` (wygaszony dół). Znaki run są własne: celowo nie przypominają odala ani sig (zakaz Roblox).
 2. `lu_crystal.fbx` → `ReplicatedStorage.Assets.Vfx.lu_crystal` (jeden MeshPart, 46 trójkątów, bez tekstury). Używa go Mroźny krąg
    (kryształy i odłamki) i Żarzące iskry (bryły lawy).
-3. Ikony `ikony/*.png` (15 × 512, wszystkie nowe; w v5 zmieniony tylko Awans Wycia) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`, wgranie atlasu `shop`.
+3. Ikony `ikony/*.png` (15 × 512, wszystkie nowe; w v5 zmieniony Awans Wycia, w v6 Awans Śnieżycy) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`, wgranie atlasu `shop`.
 
 ## Zapas przed wgraniem
 - Bez swoich obrazów trzy style grają **stary efekt** sprzed 2026-12-23 (`LevelUpScene.NEEDS`, funkcja `before`): Awans Wycia
@@ -25,7 +25,7 @@ nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
 - Reszta gra nową scenę od razu, a brakujący obraz zastępuje pole `stand` (np. `frostArm` → `snowflake`, `wreath` i `rime` →
   `dustRing`, `runeSign*` → `star`, `lightShaft` → `glow`). Płomień Serii ma do wgrania `scorch` ciemny krąg pyłu z żarem, Awans Zorzy bez
   `auroraGround` dwie plamy światła jak w v3, Żarzące iskry bez `fireTongue` stare położenie języków ognia. Księżycowy Ogień ma wtedy gładką czarną kulę zamiast tarczy z kraterami.
-  Bez `lu_crystal` kryształy i lawa to pary klinów. Awans bez kosmetyku nie czeka na nic: miecz jest z części, a krąg zastępuje wgrany `runeWarrior` (trzy miecze). Podgląd: `v5_04_przed_wgraniem_tekstur.png`.
+  Bez `lu_crystal` kryształy i lawa to pary klinów. Awans bez kosmetyku nie czeka na nic: miecz jest z części, a krąg zastępuje wgrany `runeWarrior` (trzy miecze). Podgląd: `v6_04_przed_wgraniem_tekstur.png`.
 
 ## Zmienione pliki wspólne (już na gałęzi)
 - `Data/Cosmetics.luau`: `LevelUpStyle` ma 16 układów zamiast 5, każdy kosmetyk `levelup_*` ma własny. Ceny i kolory bez zmian.
@@ -50,9 +50,12 @@ nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
 - v5: awans bez kosmetyku to wzniesiony miecz (zamiast grotu): wychodzi z kręgu na ziemi, w 0,80 s błysk na ostrzu i fala światła
   od stóp razem, wszystko gaśnie jednym ruchem do 1,77 s. Śnieżyca: 7 płatków w trzech rozmiarach (1 / 1,6 / 2,4) jedzie po łuku
   wiru zamiast wieńca; pole `turning` wstęgi = pętla wokół postaci, w garderobie rysowana miękkimi plamami (bez uciętych końców).
+- v6: Śnieżyca: każdy z 7 płatków ma własny kąt i miejsce (od kulminacji nie nachodzą na siebie), granatową krawędź z tej samej
+  tekstury (czytelne na jasnej trawie), pętla w garderobie cieńsza. Awans bez kosmetyku: szersza klinga, bursztynowe podłoże i
+  poświata, fala 9,5 zamiast 12, deszcz iskier z ostrza.
 
 ## docs/SESJE.md
-- postac.awans_uklady v5: `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`,
+- postac.awans_uklady v6: `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`,
   `Wardrobe/Preview`, `tests/levelupscene.spec`, `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`, `tools/postac/awans`.
 
 ## docs/PROGRESS.md

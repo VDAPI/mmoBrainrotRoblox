@@ -50,7 +50,7 @@ local SEE = 170 -- studs: pictures past this are not drawn
 local GLOW = 1.2 -- Brightness of the pictures and beams: more washes the colours out to white
 local SAME = 0.005
 -- a `turning` band in a viewport: soft patches this much longer than their step, so no joint or cut end shows
-local PATCH = { long = 3.8, wide = 0.62, seen = 0.45 }
+local PATCH = { cut = 10, long = 3.4, wide = 0.26, seen = 0.55 }
 local HALF_PI = math.pi / 2
 -- a part's own axes in the actor's frame: a cylinder lies along X; a wedge's thin edge (-Z) goes to the actor's +Y and
 -- its height (+Y) to one side or the other
@@ -313,7 +313,7 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 			-- an even ribbon may be cut finer than in the world; a patterned one keeps a tile to a beam
 			local turning = a.turning == true
 			local n = if turning
-				then count * 5
+				then count * PATCH.cut
 				elseif texture == "aurora" or count == 1 or a.sharp then count
 				elseif texture then count * 2
 				else count * 3
@@ -322,8 +322,12 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 			for i = 1, n do
 				local color = c1:Lerp(c2, (i - 0.5) / n)
 				if texture then
-					local p, decals =
-						sheet(if turning then "glow" else texture, color, { Enum.NormalId.Front, Enum.NormalId.Back })
+					local p, decals = sheet(
+						if turning then "glow" else texture,
+						color,
+						-- a patch always turns its front to the eye
+						if turning then { Enum.NormalId.Front } else { Enum.NormalId.Front, Enum.NormalId.Back }
+					)
 					plates[i] = { part = p, decals = decals }
 				elseif (a.point and i == n) or a.sharp then
 					local p, other = bare("Wedge"), bare("Wedge")

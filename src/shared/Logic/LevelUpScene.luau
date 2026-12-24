@@ -327,11 +327,12 @@ scenes.herald = function(c1, c2)
 				d,
 				d,
 				0,
-				mix(0.62, 1, strike) * line(STRUCK, STRUCK + 0.08, t) * left(t)
+				mix(0.8, 1, strike) * line(STRUCK, STRUCK + 0.08, t) * left(t)
 		end,
 	})
-	wave(s, "#FFE3A0", 12, UP - 0.1, 0.75)
-	shine(s, c1, 7, UP - 0.1, END, 0.55, true)
+	wave(s, "#FFD36E", 9.5, UP - 0.1, 0.62)
+	-- a deep amber, so the ring stands out on a bright ground as well
+	shine(s, "#B86E14", 9, 0.3, END, 0.6, true)
 
 	-- the sword: metal in flat tones, the light side and the dark one of a blade with a ridge, a pale edge round it, a
 	-- groove; old gold dark in its hollows. Its own frame: y = 0 at the guard, the point at TIP
@@ -381,7 +382,7 @@ scenes.herald = function(c1, c2)
 			end,
 		})
 	end
-	local LEAN, HALF = 0.45, 0.225
+	local LEAN, HALF = 0.45, 0.285
 	local across, back = HALF * cos(LEAN), -HALF * sin(LEAN)
 	for _, side in { 1, -1 } do
 		local tone = if side < 0 then "#D3DAE2" else "#76828F"
@@ -495,7 +496,7 @@ scenes.herald = function(c1, c2)
 		color = "#FFF6DC",
 		pose = function(t)
 			local u = ease(UP - 0.12, UP + 0.02, t)
-			local d = 1.2 * line(UP - 0.12, UP - 0.06, t) + 1.7 * sin(PI * line(UP - 0.02, UP + 0.4, t) ^ 0.5)
+			local d = 1.2 * line(UP - 0.12, UP - 0.06, t) + 1.2 * sin(PI * line(UP - 0.02, UP + 0.4, t) ^ 0.5)
 			return 0,
 				height(t) + mix(0.1, TIP + 0.05, u),
 				-0.4,
@@ -508,11 +509,11 @@ scenes.herald = function(c1, c2)
 				shown(UP - 0.12, 0.04, UP + 0.42, 0.2, t)
 		end,
 	})
-	gleam(s, "glow", "#FFDC94", 0, 8.4, -1.5, 4.4, UP - 0.08, 0.5)
+	gleam(s, "glow", "#FFC24A", 0, 8.4, -1.5, 3.7, UP - 0.08, 0.5)
 	table.insert(s.actors, {
 		kind = "image",
 		texture = "glow",
-		color = c1,
+		color = "#F5A623", -- deeper than the blade is pale, so it is a backing by day too
 		pose = function(t)
 			local d = 4.4 * out(0.3, UP, t) + 1.3 * sin(PI * line(UP - 0.04, UP + 0.5, t) ^ 0.6)
 			return 0,
@@ -524,7 +525,7 @@ scenes.herald = function(c1, c2)
 				d,
 				d,
 				0,
-				(0.42 + 0.3 * sin(PI * line(UP - 0.04, UP + 0.5, t) ^ 0.6)) * line(0.25, 0.5, t) * left(t)
+				(0.3 + 0.2 * sin(PI * line(UP - 0.04, UP + 0.5, t) ^ 0.6)) * line(0.25, 0.5, t) * left(t)
 		end,
 	})
 	table.insert(s.bursts, {
@@ -544,6 +545,26 @@ scenes.herald = function(c1, c2)
 		drag = 0.8,
 		size = { 0.6, 0.2 },
 		seen = { 1, 0 },
+	})
+	-- and a shower of it from the point
+	table.insert(s.bursts, {
+		at = UP + 0.12, -- once the flash has passed
+		texture = "spark",
+		color = "#FFF0BE",
+		color2 = "#F5A623",
+		count = 18,
+		x = 0,
+		y = 10,
+		z = -0.6,
+		box = { 2.4, 1.2, 0.6 },
+		spread = 105,
+		speed = { 6, 11 },
+		life = { 0.6, 0.95 },
+		rise = -14,
+		drag = 1.2,
+		size = { 0.75, 0.25 },
+		seen = { 1, 0.1 },
+		extra = true,
 	})
 	return s
 end
@@ -1613,8 +1634,8 @@ scenes.hoarfrost = function(c1, c2)
 	return s
 end
 
--- 10. Snowstorm: three ribbons of wind turn as a funnel round the figure, it bursts into a cloud with a wreath of six
--- snowflakes round a great one ------------------------------------------------------------------------------------
+-- 10. Snowstorm: three ribbons of wind turn as a funnel round the figure and carry seven flakes up; it bursts, and the
+-- flakes, one great, three middling, three small, ride on over the head, each on a path of its own, clear of the others ---
 scenes.blizzard = function(c1, c2)
 	local s = begin("blizzard", 2.5, 1.5, 7.5, c1)
 	local BURST, HIGH = 1.3, 8.2
@@ -1667,53 +1688,69 @@ scenes.blizzard = function(c1, c2)
 	local function burst(t: number): number
 		return out(BURST, 1.62, t)
 	end
-	-- seven flakes, each its own size, height and distance: they rise in the funnel, the burst throws them out and they
-	-- ride on round its loop, slower and slower. The loop leans towards the camera, so none comes down before the helmet.
-	-- r, height, size, tilt out of the picture (the great ones face the camera, the tilted ones turn over slowly)
-	local SMALL, MIDDLE, BIG = 1, 1.6, 2.4
+	-- seven flakes: they rise in the funnel, the burst throws them out and they ride on round its loop, slower and slower.
+	-- Angle at the burst, r, height, size, tilt out of the picture (the tilted ones turn over slowly), place in the funnel
+	-- from its foot up (so their ways out of it do not cross before the head). The places were
+	-- searched for: from the climax to the end the edges of two flakes stay about half a stud apart or more, seen from 7 to 35
+	-- degrees up, and none stands before the head. Whoever moves one checks the others
+	local SMALL, MIDDLE, BIG = 1.05, 1.6, 2.7
 	local FLAKES = {
-		{ 2.3, 8.1, BIG, 0.1 },
-		{ 2.8, 10, SMALL, 0.9 },
-		{ 3.9, 7.8, MIDDLE, 0.2 },
-		{ 3.9, 9.8, MIDDLE, 0.75 },
-		{ 3.1, 9.3, MIDDLE, 0.15 },
-		{ 3.3, 7.7, SMALL, 0.7 },
-		{ 3.4, 9.7, SMALL, 0.2 },
+		{ 3.1, 2.51, 9.54, BIG, 0.1, 5 },
+		{ 0.69, 3.72, 7.4, MIDDLE, 0.2, 1 },
+		{ 1.19, 1.33, 7.93, MIDDLE, 0.15, 3 },
+		{ 0.99, 3.79, 10.07, MIDDLE, 0.5, 6 },
+		{ 1.56, 1.73, 10.49, SMALL, 0.2, 4 },
+		{ 3.67, 1.8, 6.44, SMALL, 0.5, 2 },
+		{ 3.66, 3.98, 6.6, SMALL, 0.3, 0 },
 	}
-	for i, row in FLAKES do
-		local n = i - 1
+	for _, row in FLAKES do
+		local n = row[6]
+		local function pose(t: number): (number, number, number, number, number, number)
+			local open = burst(t)
+			local free = math.max(0, t - BURST)
+			local a0 = n * 2.4 + 9 * math.min(t, BURST)
+			local high = (0.8 + 1.3 * n) * ease(0, 0.6, t)
+			local x0, y0, z0 = funnel(a0, high, math.min(t, BURST))
+			local a = row[1] + 1.6 * (1 - math.exp(-3 * free))
+			local z = cos(a) * row[2]
+			-- one that is still low before the figure waits for the burst to be seen again
+			local first = if n == 6 then line(BURST - 0.05, BURST + 0.1, t) else 1
+			return mix(x0, sin(a) * row[2], open),
+				mix(y0, row[3] + 0.3 * z - 0.45 * free * free, open),
+				mix(z0, z * 0.8 - 0.3, open),
+				mix(0.9, row[4], open),
+				open * (row[5] + 0.15 * sin(4 * free + n)),
+				first * shown(0.05 + 0.03 * n, 0.12, 2.5, 0.5, t) * mix(clear(a0, high, 0), 1, open)
+		end
+		local function turned(t: number): number
+			return 0.9 * math.min(t, BURST) * (if n % 2 == 0 then 1 else -1) + n + 0.35 * math.max(0, t - BURST)
+		end
+		-- its own shape behind it in a deep blue, as an edge: white snow is lost on bright grass without one
 		table.insert(s.actors, {
 			kind = "image",
 			texture = "frostStar",
-			color = if n % 2 == 0 then WHITE else "#C4E2FA",
+			color = "#1C5CA6",
+			extra = row[4] == SMALL,
 			pose = function(t)
-				local open = burst(t)
-				local free = math.max(0, t - BURST)
-				local a0 = n * 2.4 + 9 * math.min(t, BURST)
-				local high = (0.8 + 1.3 * n) * ease(0, 0.6, t)
-				local x0, y0, z0 = funnel(a0, high, math.min(t, BURST))
-				local a = a0 + 2.6 * (1 - math.exp(-3 * free))
-				local z = cos(a) * row[1]
-				local d = mix(0.9075, row[3], open)
-				local tilt = open * (row[4] + 0.15 * sin(4 * free + n))
-				-- one that is still low before the figure waits for the burst to be seen again
-				local first = if i == 7 then line(BURST - 0.05, BURST + 0.1, t) else 1
-				return mix(x0, sin(a) * row[1], open),
-					mix(y0, row[2] + 0.3 * z - 0.55 * free * free, open),
-					mix(z0, z * 0.8 - 0.3, open),
-					0,
-					0,
-					0.9 * math.min(t, BURST) * (if n % 2 == 0 then 1 else -1) + n + 0.35 * free,
-					d,
-					d * cos(tilt),
-					0,
-					first * shown(0.05 + 0.03 * n, 0.12, 2.5, 0.5, t) * mix(clear(a0, high, 0), 1, open)
+				local x, y, z, d, tilt, seen = pose(t)
+				local edge = d + 0.14
+				return x + 0.02, y - 0.03, z - 0.1, 0, 0, turned(t), edge, edge * cos(tilt), 0, seen
+			end,
+		})
+		table.insert(s.actors, {
+			kind = "image",
+			texture = "frostStar",
+			color = if n % 2 == 0 then "#D3E9FC" else "#A4D0F5", -- at its foot
+			color2 = WHITE,
+			pose = function(t)
+				local x, y, z, d, tilt, seen = pose(t)
+				return x, y, z, 0, 0, turned(t), d, d * cos(tilt), 0, seen
 			end,
 		})
 	end
 	-- the wind: slanting streaks of snow driven across the loop, one after another
-	for i = 0, 8 do
-		local from = BURST - 0.02 + 0.06 * i
+	for i = 0, 4 do
+		local from = BURST - 0.02 + 0.1 * i
 		local long = 0.55 + 0.15 * hash(i, 5)
 		local x0, y0 = -1.4 + 5.6 * hash(i, 1), 8.6 + 1.7 * hash(i, 2)
 		local size = 1.5 + 1.3 * hash(i, 3)
@@ -1722,7 +1759,7 @@ scenes.blizzard = function(c1, c2)
 			kind = "image",
 			texture = "glow",
 			color = if i % 3 == 0 then WHITE else "#CFE6FA",
-			extra = i % 2 == 1,
+			extra = i % 2 == 0,
 			pose = function(t)
 				local u = line(from, from + long, t)
 				local go = 4.6 * u - 0.8
@@ -1739,7 +1776,7 @@ scenes.blizzard = function(c1, c2)
 			end,
 		})
 	end
-	gleam(s, "glow", "#CFE8FF", 0, HIGH + 0.5, -0.8, 6, BURST - 0.1, 0.6)
+	gleam(s, "glow", "#CFE8FF", 0, HIGH + 0.5, -1.8, 4, BURST - 0.1, 0.6)
 	-- the small snow: particles
 	table.insert(s.bursts, {
 		at = BURST,
@@ -1762,7 +1799,7 @@ scenes.blizzard = function(c1, c2)
 		at = BURST + 0.02,
 		texture = "snowflake",
 		color = "#D6ECFF",
-		count = 12,
+		count = 6,
 		x = 0,
 		y = HIGH + 0.2,
 		z = -0.4,
