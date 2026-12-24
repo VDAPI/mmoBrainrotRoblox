@@ -8891,3 +8891,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
   więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
   sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.
+- 2026-12-24 (jaskinie R05, właściciel: „oceniaj sam”): 34 sale w 8 jaskiniach przebudowane po zrzutach z gry, ocenia krytyk zamiast strony
+  odbioru. Każda sala ma jedną dużą rzecz na wprost wejścia, zwykle siedzibę jej potworów.
+- 2026-12-24 (jaskinie R05): import 3D w Studio ucina nazwy siatek na 50 znakach, więc `Util/CaveModels` porównuje tylko tyle (dziesięciu części
+  Kopca i sal Azgora, Morvane i Vaelgratha nie było w grze). Limit części jaskini 1000: 650–800 było sprzed modeli z Blendera.

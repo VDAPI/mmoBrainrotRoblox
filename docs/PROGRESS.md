@@ -594,6 +594,8 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
+- **Jaskinie R05** (2026-12-24): 8 przebudowanych jaskiń (Leże, Krypta, Mchy, Kurhan, Kuźnia, Grota, Nora, Serce) czeka na ponowny import
+  paczek razem z tym kodem i na zrzuty z gry. Otwarte: ciemne sale tuż po teleporcie, dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona

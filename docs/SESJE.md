@@ -18650,3 +18650,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/PetModels`, `Data/PetRigs` (`pet_drake`, pole `breath`), `Logic/PetFrame.SPREAD`, `Util/CosmeticLook` (emiter), `client/Vfx/PetBreath`,
   `PetController`, `Anim/PetActor`, `Anim/PetRig`; `art/pets/pet_drake.glb`, `tools/anim/rigs/pet_drake.json`, `tools/pets/spec_dragon.py`,
   `petrigs.spec`, obrazek na wiki. Paczka: `garderoba/do_importu/R15-zwierzaki`. Bez Studio.
+## 2026-12-24 jaskinie R05: przebudowa sal po zrzutach z gry
+- Sztuka `art/zespol/jaskinie/{leze,krypta,mchy,kurhan,kuznia,grota,nora,serce}/` (`vgra_*.jpg`, `WPISY.md`); `tools/kit/cave_models.py`,
+  `Data/CaveModels`, `Data/CaveShapes` i fixture; 8 paczek + `CO-WGRAC-jaskinie-R05.txt` w `do_importu/` (import od nowa).
+- `Util/CaveModels` (nazwy do 50 znaków), `Data/Maps` (`maxParts` jaskiń), `tools/maps/caveview.py` (woda), test `cavemodels.spec`. Bez Studio.

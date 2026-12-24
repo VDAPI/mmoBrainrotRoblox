@@ -107,6 +107,21 @@ describe("Cave models: the data", function()
 		end
 	end)
 
+	it("tells the meshes of a map apart by the 50 characters the 3D import leaves of a name", function()
+		for id, map in Data.maps do
+			local whole: { [string]: string } = {}
+			for _, place in map.place do
+				for _, mesh in CaveModels.model(place.model).meshes do
+					local short = string.sub(mesh.n, 1, 50)
+					if whole[short] and whole[short] ~= mesh.n then
+						error(`{id}: {mesh.n} and {whole[short]} are one name after the import`)
+					end
+					whole[short] = mesh.n
+				end
+			end
+		end
+	end)
+
 	it("paints a rock's layers in the cave's colours, the rest in its own", function()
 		local map = Data.maps.meadows_cave
 		for _, place in map.place do
