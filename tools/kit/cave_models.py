@@ -176,6 +176,7 @@ BOXES = {
     'cave_grotto_arch_01': [(-67, -8, -1, -53, 8, 20), (53, -8, -1, 67, 8, 20)],
     'cave_grotto_bivouac_01': [(-13.5, -1.5, -1, 12.5, 8.5, 12), (-9, -4, -1, 10, -1.5, 10)],
     'cave_grotto_burrow_01': [(-11, -4, -1, 11, 7.5, 11)],
+    'cave_grotto_burrow_02': [(-12, -4, -1, 12, 7.5, 11)],
     # the sledge, the tent, the crates, the hide on its frame
     'cave_grotto_camp_01': [(-11.3, -6, -1, -8.4, 3, 3), (-13.9, -6, -1, -11.3, -3, 2.4), (-8.4, 0, -1, -5.4, 4.8, 3),
                             (-1, -3, -1, 9.6, 8.6, 9), (-5.4, 5.9, -1, -1, 8.4, 3.6), (12.8, -0.2, -1, 15.6, 2.4, 2.2)],
@@ -346,6 +347,8 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          # the Frozen Hold: the clear ice before the Fallen
          'cave_hold_fallen_01:pane': 0.9,
          # the Heart of the Glacier: thin ice before what sleeps in it, a wing's skin, the shed skin of a wyrm
+         # the Ice Grotto: the last clear ice before the mammoth
+         'cave_grotto_mammoth_01:pane': 0.93,
          'heart:skin': 0.88, 'heart:membrane': 0.58, 'heart:shed': 0.45, 'heart:shed2': 0.45,
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',

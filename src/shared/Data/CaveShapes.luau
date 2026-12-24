@@ -1275,6 +1275,12 @@ byMap.frostpeak_grotto = {
 		{ kind = "paint", points = { -48, 4, -66, 14, -84, 22 }, width = 14, material = "Ice" },
 		-- the ice before the mammoth and round the throne
 		{ kind = "paint", points = { 158, 18, 148, 8, 138, 4 }, width = 13, material = "Ice" },
+		-- 2026-12-24: the wolves have worn the snow of their den down to the rock and to old ice (it was one white floor)
+		{ kind = "paint", points = { 43, -78, 37, -85, 29, -87 }, width = 5, material = "Slate" },
+		{ kind = "paint", points = { -10, -84, -3, -78, 2, -70 }, width = 6, material = "Slate" },
+		{ kind = "paint", points = { 34, -54, 26, -58, 20, -52 }, width = 6, material = "Slate" },
+		{ kind = "paint", points = { 47, -62, 39, -66, 33, -72 }, width = 8, material = "Ice" },
+		{ kind = "paint", points = { -6, -58, -2, -64, 6, -62 }, width = 5, material = "Glacier" },
 	},
 }
 

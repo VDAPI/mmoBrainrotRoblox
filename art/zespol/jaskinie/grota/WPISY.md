@@ -60,3 +60,15 @@ Zostają: OreVeins, życie (`Kit.life`); płatki śniegu z HarpyChimney przenie�
 ## Ryzyka
 - Rzeczy płaskie na śniegu (`ground_*`, `tracks`) leżą 0,05–0,3 st. nad wokselami; po wstawieniu sprawdzić, czy teren w grze ich miejscami nie przykrywa, i podnieść o 0,1.
 - Strop z wokseli w grze jest grubszy: górne 1–2 st. lodospadów, kolumn i nasad sopli schowa się w skale, tak ma być.
+
+## R05 (po zrzutach z gry): sale 3, 4, 5, drobiazgi w 2
+- `mammoth`: tło bez neonu: warstwy lodu w schodkach (`ice` / `ice_d` / `deep` #163753 / `abyss`), jasne spoiny (`ice_l`) i cienkie pęknięcia (`glow_d`, jedyny Neon poza latarnią);
+  futro w czterech brązach (`mam_d` #33221B, `mam` #5A3B26, `mam_l` #7E5533, `mam_h` #A67A4C), ok. 180 kosmyków rzędami; światło z przodu (#FFE0BC, zasięg 40), tylne turkusowe zdjęte.
+- `mammoth_pane` (Glass, Transparency 0,93, wpis w `CLEAR`): tafla przed zwierzęciem z nierówną krawędzią i dwoma pęknięciami; traperzy stoją poza nią. **Po imporcie ustawić ręcznie, bez cienia i bez kolizji.**
+- `icicles_01/02`: nasada rozszerza się ku stropowi (30 i 20 st. szerokości, płaty jak korzenie), w kolorze skały (`ice_d`), jasne tylko sople; `ice()` w `place.py` liczy wysokość z całego
+  obrysu nasady: szczyt siatki jest 1,2–3,4 st. w skale nawet przy najwyższym punkcie stropu pod obrysem. W sali 4 jedna bryła przesunięta, bo zasłaniała mamuta.
+- `burrow_02` (nowe): nora pod przewróconą płytą ciemnej skały. Sala 5: dwie nory lodowe (różne skale i obrót), dwie skalne, zamiast dwóch `hump` jeden `stone` i jeden `serac_02`.
+- Śnieg: teren #93A7BD → #6C84A2, `snow` #BCCBDC → #9AAFC7, ślady i droga ciemniejsze o tyle samo (cała jaskinia). `CaveShapes`: pięć plam w sali 5 (3 × Slate, Ice, Glacier); fixture odświeżony.
+- Sala 2: światła lodospadów nie sięgały łuku (49 st. przy zasięgu 40), dodane dwa pod łukiem na wys. 25–27 st. (zasięg 40, strop 49).
+- Kadry `vgra_2..5.jpg` (`vgra_4b`: mamut z bliska): kamera z progu jak na zrzutach (pion 70°), podgląd z przygaszonym ambientem i światłem wypełniającym gry. Ostre „ząbki” plam to siatka podglądu 2 st., połysk na stropie to też podgląd.
+- 449 siatek, bez `fine` 292, unikalne trójkąty 59 978 (`fall_great` i `packden` lekko uproszczone), 25 świateł. Do gry: ponowny import `cave_pack_grotto_01.glb` razem z kodem.
