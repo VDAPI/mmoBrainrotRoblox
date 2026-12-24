@@ -409,7 +409,7 @@ local PLACEMENTS: { Placement } = {
 		-- the altar's slab and the hawthorn beside it, which the art's collision leaves out
 		fill = {
 			{ kind = "box", x = { -3.4, 3.4 }, y = { -2.3, 2.3 }, z = { 8, 11.2 } },
-			{ kind = "cyl", c = { 6, 4 }, r = 0.8, z = { 8, 14 } },
+			{ kind = "box", x = { 5.3, 6.7 }, y = { 3.3, 4.7 }, z = { 8, 14 } },
 		},
 		model = "world_whisper_circle_01",
 		map = "meadows",
