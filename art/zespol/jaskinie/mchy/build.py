@@ -718,7 +718,7 @@ def camp():
     for k, x in enumerate((-7.6, -6.7, -5.6, 5.2, 6.4, 7.1)):
         l = q.uniform(-.7, .7); H = q.uniform(8.6, 10); tube('stake', [(x, 2.6, 0), (x + l, 5.0, H)], .14, 4)
         tube('iron', [(x + l, 5.0, H - .2), (x + l * 1.05, 5.1, H + .5), (x + l * 1.1, 5.3, H + 1.7)], [.1, .36, .02], 4, smooth=False)
-    for x, rz, m in ((-5.4, -8, 'red'), (5.2, 10, 'red'), (7, 16, 'hide_g')):
+    for x, rz, m in ((-5.4, -8, 'red'), (7, 16, 'hide_g')):
         shield((x, 1.0, 1.5), 1.55, -14, rz, m=m)
     # cooking fire with a cauldron
     campfire((0, FY, 0), 1.45, seed=3)
@@ -738,24 +738,26 @@ def camp():
     # garland of lanterns over the camp, two banners
     a, b = Vector((-24.5, .2, 12.5)), Vector((24.5, .2, 12.5)); pts = [a + (b - a) * t + Vector((0, 1.5 * math.sin(t * pi), -2.6 * math.sin((t * 2 % 1) * pi) + 1.5 * (1 - abs(2 * t - 1)))) for t in [i / 12 for i in range(13)]]
     tube('rope', pts, .09, 3)
-    for i in (1, 3, 5, 7, 9, 11):
+    for i in (1, 3, 4, 9, 11):  # (none beside the lookout: a pair of lights under a gable looks back)
         p = pts[i]; box('lamp', (p.x, p.y, p.z - .9), (.7, .7, .9)); cyl('iron', (p.x, p.y, p.z - .5), .62, .4, 4, .1)
-    # a lookout over the palisade: legs, platform with shields, roof of planks, a lamp and a hanging banner
-    X, Y = 0, 3.6
+    # a lookout over the palisade: four legs, a platform, a steep gable to the front on two posts; one shield and a torn banner, off its axis
+    X, Y, F, E, T = 0, 3.6, 8.6, 11.7, 17.2  # floor, eaves, ridge (the ceiling is at 17-18 here)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            tube('stake', [(X + sx * 3.6, Y + sy * 2.2, -1), (X + sx * 2.6, Y + sy * 1.7, 11), (X + sx * 2.5, Y + sy * 1.6, 16.2)], [.42, .36, .3], 5)
-        tube('bark_d', [(X + sx * 3.1, Y - 1.9, 6.6), (X + sx * 1.2, Y - 1.9, 10.8)], .2, 4)
+            tube('stake', [(X + sx * 3.9, Y + sy * 2.3, -1), (X + sx * 3, Y + sy * 1.8, F), (X + sx * 2.8, Y + sy * 1.8, E + .9)], [.46, .4, .34], 5)
     for k in range(5):
-        box('plank', (X - 3 + k * 1.5, Y - .1, 11 + (k % 2) * .12), (1.36, 5, .4), rot=(0, 0, (k * 37 % 5) - 2))
-    for k in range(-1, 2):
-        shield((X + k * 2.1, Y - 2.5, 12.4), 1.25, 0, 0, m='red' if k else 'hide_g')
-    for k in range(6):
-        for sg in (-1, 1):
-            box('plank' if (k + sg) % 3 else 'hide_d', (X - 3.75 + k * 1.5, Y + sg * 1.5, 16.9 + (k % 2) * .15), (1.4, 3.6, .3), rot=(-sg * 28, 0, (k * 53 % 7) - 3))
-    box('lamp', (X + 2.2, Y - 2.2, 14.8), (.8, .8, 1)); cyl('iron', (X + 2.2, Y - 2.2, 15.3), .7, .5, 4, .1)
-    sheet('red', lambda u, v: (X + (u - .5) * 3.4, Y - 2.75 - .2 * math.sin(v * 4), 10.8 - v * (3.6 + (.7 if abs(u - .5) < .3 else 0))), 4, 3)
-    fang_mark(at(X, Y - 3.05, 9.1), .7)
+        box('plank', (X - 3 + k * 1.5, Y - .1, F + (k % 2) * .12), (1.36, 5.2, .4), rot=(0, 0, (k * 37 % 5) - 2))
+    slope = math.degrees(math.atan2(T - E, 4.1)); L = math.hypot(T - E, 4.1)
+    for sg in (-1, 1):  # planks along the ridge, three to a slope, each lapping over the one below; the lowest is short on one side
+        for k in range(4):
+            t = (k + .5) / 4; ln = (7.4, 6.9, 7.3, 6.6 if sg > 0 else 5.6)[k]
+            box('hide' if (k + sg) % 3 == 0 else 'plank', (X + sg * (4.1 * t + .12), Y + .1 * ((k * 5) % 3 - 1), T - (T - E) * t + .1 + .1 * (k % 2)), (L / 4 * 1.16, ln, .3), rot=(0, sg * slope, 0))
+    for k in range(7):  # the gable: upright boards of uneven length under the slopes
+        x = -2.85 + k * .95; top = T - .35 - abs(x) * (T - E) / 4.1; low = E + .35 + (.5, 0, .3, -.35, .2, .55, .1)[k]
+        if top - low > .4:
+            box('plank' if k % 3 else 'hide', (X + x, Y - 2.5 - .06 * (k % 2), (top + low) / 2), (.88, .2, top - low))
+    shield((X - 2.2, Y - 2.75, F + 1.5), 1.35, 6, 0, m='red')
+    sheet('red', lambda u, v: (X + .3 + u * 2.7 - .25 * v, Y - 2.85 - .25 * math.sin(v * 4 + u * 3), F - .1 - v * (2.6 + (0, 1.7, .5, 1.2, .1)[round(u * 4)])), 4, 3)
     bones((3, -8, 0), 3, 5, 1.2); skull((-9, -5.8, 0), 1.1, -20)
 
 
@@ -771,43 +773,64 @@ def cocoon(c, s, seed=0, hang=None, M=None):
 
 
 def web():
-    """the Queen's funnel web, 48 x 30: spokes and rings sink into a dark throat, moss glows behind, cocoons and eggs"""
-    q = random.Random(3); n = 20; T = Vector((0, 8, 14.5)); S = []
+    """the Queen's web, 48 x 30: a torn funnel sinks into the rock left of and above the middle; its threads run on into the rock of the bay"""
+    q = random.Random(3); n = 20; T = Vector((-7.5, 3.2, 18)); S = []
     for k in range(n):
-        a = 2 * pi * k / n + q.uniform(-.06, .06); w, h = 24 * q.uniform(.9, 1.06), 15 * q.uniform(.9, 1.08)
+        a = 2 * pi * k / n + q.uniform(-.09, .09); w, h = 24 * q.uniform(.86, 1.05), 15 * q.uniform(.86, 1.05)
         S.append(Vector((math.cos(a) * w, -2 - 1.5 * q.random(), 14.5 + math.sin(a) * h)))
-    # d: 0 throat .. 1 rim; the funnel sinks fast near the throat
-    P = lambda k, d: Vector((T.x + (S[k % n].x - T.x) * (.14 + .86 * d), T.y + (S[k % n].y - T.y) * min(1, d * 1.25) ** .5, T.z + (S[k % n].z - T.z) * (.14 + .86 * d)))
-    ds = [0, .06, .14, .24, .36, .49, .63, .78, .92]
+    # the mouth: every thread ends at its own distance, a long tear runs down to the right; no ring is a circle
+    M = []
     for k in range(n):
-        tube('silk', [P(k, d) for d in (0, .14, .49, 1)], [.1, .1, .13, .2], 3, caps=False)
+        g = (S[k] - T); g.y = 0; g.normalize(); r = (3.4, 5.0, 2.9, 4.1, 5.6, 3.3, 2.7, 4.6, 3.2, 5.2, 3.0, 4.4, 2.8, 4.9, 3.6, 5.4, 6.4, 8.6, 6.2, 4.4)[k]
+        M.append(T + g * r + Vector((0, -.35 * r * .5, 0)))
+    P = lambda k, d: M[k % n].lerp(S[k % n], d) + Vector((0, 2.2 * (1 - d) * d, 0))
+    ds = [0, .13, .28, .44, .6, .77, .92]
+    for k in range(n):
+        tube('silk', [P(k, d) for d in (0, .28, .6, 1)], [.07, .1, .13, .2], 3, caps=False)
     for i, d in enumerate(ds[1:]):
         for k in range(n):
-            if i > 3 and (k * 7 + i * 5) % 11 == 0:
+            if (k * 7 + i * 5) % (9 if i else 4) == 0:
                 continue
-            a, b = P(k, d), P(k + 1, d); m = (a + b) / 2 + (T - (a + b) / 2) * .05 + Vector((0, 0, -.1))
-            tube('silk', [a, b], .08, 3, caps=False)
-    for k in range(n):  # veils in the funnel and some torn sectors outside
+            tube('silk', [P(k, d + .035 * math.sin(k * 2.3 + i)), P(k + 1, d + .035 * math.sin(k * 2.3 + 2.3 + i))], .08, 3, caps=False)
+    for k in range(n):  # the frame sags between the threads; veils: torn sectors, more of them near the mouth
+        a, b = S[k], S[(k + 1) % n]; m = (a + b) / 2; m += (Vector((0, m.y, 14.5)) - m) * .07
+        tube('silk', [a, m, b], .13, 3, caps=False)
         for i in range(len(ds) - 1):
-            if i < 4 or (k * 3 + i) % 5 == 0:
-                a, b, c, d = P(k, ds[i]), P(k + 1, ds[i]), P(k + 1, ds[i + 1]), P(k, ds[i + 1])
-                add('veil', [a, b, c, d], [(3, 2, 1, 0)], True)
-    ball('hole', (0, 9.6, 14.5), (4, 2, 2.8), 10, 5)
-    # the moss that lights it from behind + rocks of the wall round it
+            if (k * 3 + i * 2) % (3 if i < 2 else 6) == 0:
+                add('veil', [P(k, ds[i]), P(k + 1, ds[i]), P(k + 1, ds[i + 1]), P(k, ds[i + 1])], [(3, 2, 1, 0)], True)
+    # the funnel: drawn back, up and to the left, darker with every step; its bottom lies behind the edge, not in the middle of the mouth
+    R = [[M[k] for k in range(n)]]
+    for (dx, y, dz, r) in ((-.7, 5.6, .5, .62), (-1.5, 7.6, 1.2, .4), (-2.4, 9.4, 1.9, .2)):
+        c = Vector((T.x + dx, y, T.z + dz)); R.append([c + Vector(((M[k].x - T.x) * r, q.uniform(-.5, .5), (M[k].z - T.z) * r)) for k in range(n)])
+    for j, m in enumerate(('cocoon_d', 'rock', 'hole')):
+        for k in range(n):
+            if j == 0 and k % 5 == 3:  # a hole torn in its lip
+                add('rock', [R[0][k], R[0][(k + 1) % n], R[1][(k + 1) % n], R[1][k]], [(0, 1, 2, 3)]); continue
+            add(m, [R[j][k], R[j][(k + 1) % n], R[j + 1][(k + 1) % n], R[j + 1][k]], [(0, 1, 2, 3)])
+    add('hole', R[3], [tuple(range(n))])
+    for k, l, w in ((4, .3, .6), (7, .42, .5), (8, .7, .8), (10, .5, .5), (13, .2, .6)):  # rags hanging from its left lip
+        a, b = M[k], M[(k + 1) % n].lerp(M[k], 1 - w); c = (a + b) / 2; c = c.lerp(T, l) + Vector((.5, -.5, -1.2 * l)); add('cocoon_d', [a + Vector((0, -.2, 0)), b + Vector((0, -.2, 0)), c], [(0, 1, 2)])
+    for i, j in ((3, 15), (19, 16)):  # threads across it
+        tube('silk', [M[i], (M[i] + M[j]) / 2 + Vector((0, .8, -.5)), M[j]], .07, 3, caps=False)
+    # a little moss behind the lower half + rocks of the wall round it
     for k in range(18):
         a = 2 * pi * k / 18 + q.uniform(-.1, .1); d = q.uniform(.42, .85); x, z = math.cos(a) * 21 * d, 14.5 + math.sin(a) * 13 * d
-        for _ in range(2):  # small lights of moss, not lamps
-            r = q.uniform(.22, .6); ball('back', (x + q.uniform(-2.4, 2.4), 8.6 + q.random() - 3 * d, z + q.uniform(-1.8, 1.8)), (r, .3, r * .8), 5, 2)
+        if math.hypot(x - T.x + 1, z - T.z) < 9:
+            continue
+        r = q.uniform(.22, .5); ball('back', (x + q.uniform(-2.4, 2.4), 8.6 + q.random() - 3 * d, z + q.uniform(-1.8, 1.8)), (r, .3, r * .8), 5, 2)
         if k % 2:
             rock('moss_d', (x * 1.1, 10.5 - 3 * d, z), (3.4, 1.4, 2.4), 200 + k, 10)
     for k in range(9):
         x = -26 + k * 6.5; rock('rock_d' if k % 2 else 'rock', (x, 2.4, -.6), (4.4, 3.4, 3 + 2.6 * (abs(x) > 18)), 130 + k, 13, 'moss_d' if k % 3 == 0 else None)
     for s in (-1, 1):
         rock('rock', (s * 25.5, 4, 10), (4.6, 4, 9), 150 + s, 15); rock('rock_d', (s * 23, 5, 24), (5, 4, 6), 160 + s, 14)
-        tube('silk', [S[0 if s > 0 else 10], (s * 27, -7, 1)], .12, 3); tube('silk', [S[2 if s > 0 else 8], (s * 25, -8, .5)], .1, 3)
-    # cocoons hanging before the web, eggs in a silk nest
-    for x, y, z, sc in ((-15.5, -4, 8, 1.7), (-10.8, -5, 13.5, 1.25), (14, -4.5, 9.5, 1.9), (18.4, -4, 14, 1.2), (9.6, -3, 17, 1.0)):
-        cocoon((x, y, z), sc, int(x * 7), 29)
+        # the outer threads run on into these rocks and, slanting, into the ground (no upright thread beside a level one)
+        for k, e in ((0 if s > 0 else 10, (25.5, 3.5, 12)), (1 if s > 0 else 9, (24.5, 4, 22)), (19 if s > 0 else 11, (25.5, 3, 5)), (18 if s > 0 else 12, (23, 1, -1))):
+            tube('silk', [S[k], (s * e[0], e[1], e[2])], .12, 3, caps=False)
+    # cocoons hanging from the web's own threads, eggs in a silk nest
+    for x, z, sc in ((-16.5, 7.2, 1.7), (-11.5, 8.6, 1.15), (14, 9.5, 1.9), (18.4, 13.5, 1.2), (7, 16.5, 1.0)):
+        h = min((P(j, t) for j in range(n) for t in (.2, .3, .4, .5, .6, .7, .8, .9)), key=lambda p: abs(p.x - x) * 1.6 + abs(p.z - (z + 2.3 * sc + 3)))
+        cocoon((x, h.y - 2.2, z), sc, int(x * 7)); tube('silk', [(x, h.y - 2.2, z + 2.3 * sc), h], .09, 3)
     for k in range(17):
         a = k * 2.4; d = .8 * math.sqrt(k); r = q.uniform(.8, 1.5)
         ball('egg' if k % 3 else 'cocoon', (math.cos(a) * d * 1.7, -5 + math.sin(a) * d * .9, .5 + max(0, 1.9 - d * .55)), (r * .86, r * .86, r), 6, 4)
