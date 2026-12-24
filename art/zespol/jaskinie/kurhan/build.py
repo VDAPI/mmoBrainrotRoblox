@@ -19,6 +19,7 @@ C = {
     'clay': ('#5E4A44', 'Slate'), 'clay_d': ('#453A38', 'Slate'), 'feather': ('#1B1A24', 'SmoothPlastic'),
     'coin': ('#C9A45C', 'Metal'), 'frost': ('#B9D4E4', 'Ice', 0, .55), 'crest': ('#C9D2DA', 'Metal'),
     # after the game's screenshots: the statues' cloth in three tones a step apart, old bone, the underside of a capstone
+    'kingr_f': ('#9A9CA3', 'Slate'),  # faces and crowns: the palest stone of a king, his hood the darkest
     'kingr': ('#555863', 'Slate'), 'kingr_d': ('#373944', 'Slate'), 'kingr_l': ('#696C76', 'Slate'),
     # the great head: a paler, warmer stone than any other in the barrow
     'kingh': ('#CABBA0', 'Limestone'), 'kingh_d': ('#7A6D59', 'Limestone'), 'kingh_l': ('#EBDFC4', 'Limestone'),
@@ -372,14 +373,22 @@ def crown(R, z, h, m, r, M=None, n=9, broken=(), t=1.6):
         hull(m, [(x, yy, zz) for x, zz in [(-.5 * w, 0), (.5 * w, 0)] + top for yy in (-y, y)], q)
 
 
+def ring_crown(M):
+    """the low crown of every king: a broad plain band and five equal short points, all of them over the front half, where the hall sees them"""
+    lathe('king_f', [(1.85, 3.35), (2.35, 3.35), (2.35, 4.6), (1.75, 4.6)], 10, M, False)
+    for k in range(5):
+        a = math.radians(41 * (k - 2)); q = M @ at(math.sin(a) * 2.1, -math.cos(a) * 2.1, 4.55, rz=math.degrees(a))
+        hull('king_f', [(-.62, -.24, 0), (.62, -.24, 0), (.62, .24, 0), (-.62, .24, 0), (0, 0, 1.15)], q)
+
+
 def calm_face(M):
     """a king's stone face in his hood (3 wide, chin at 0, front -Y): brows, closed eyes, a long nose, moustache and a long plaited beard"""
-    hull('king_l', [(sx * w, y, z) for w, y, z in ((1.2, -1.5, 3.7), (1.62, -1.35, 2.3), (1.45, -1.4, 1.0), (.75, -1.5, -.2), (.75, -2.3, 3.6), (.95, -2.35, 1.35), (.45, -2.4, .2)) for sx in (-1, 1)], M)
-    hull('king_l', [(-.17, -2.3, 2.75), (.17, -2.3, 2.75), (0, -2.62, 2.7), (-.42, -2.3, 1.3), (.42, -2.3, 1.3), (-.2, -3.05, 1.36), (.2, -3.05, 1.36)], M)
+    hull('king_f', [(sx * w, y, z) for w, y, z in ((1.2, -1.5, 3.7), (1.62, -1.35, 2.3), (1.45, -1.4, 1.0), (.75, -1.5, -.2), (.75, -2.3, 3.6), (.95, -2.35, 1.35), (.45, -2.4, .2)) for sx in (-1, 1)], M)
+    hull('king_f', [(-.17, -2.3, 2.75), (.17, -2.3, 2.75), (0, -2.62, 2.7), (-.42, -2.3, 1.3), (.42, -2.3, 1.3), (-.2, -3.05, 1.36), (.2, -3.05, 1.36)], M)
     for s in (-1, 1):
         ball('king_d', (s * .74, -2.2, 2.16), (.5, .2, .31), 6, 3, M, False, rz=s * 14)  # the socket, in it the lid of a closed eye
-        ball('king_l', (s * .74, -2.32, 2.26), (.44, .22, .27), 6, 3, M, False, rz=s * 14)
-        tube('king_l', [(s * .1, -2.5, 2.66), (s * .75, -2.62, 2.92), (s * 1.42, -1.95, 2.55)], [.17, .27, .1], 5, False, M)
+        ball('king_f', (s * .74, -2.32, 2.26), (.44, .22, .27), 6, 3, M, False, rz=s * 14)
+        tube('king_f', [(s * .1, -2.5, 2.66), (s * .75, -2.62, 2.92), (s * 1.42, -1.95, 2.55)], [.17, .27, .1], 5, False, M)
         tube('king', [(s * .04, -2.75, 1.02), (s * .7, -2.75, .72), (s * 1.25, -2.4, -.15), (s * 1.15, -2.45, -.9)], [.24, .3, .22, .05], 5, False, M)  # moustache
     for k, (x, L, m) in enumerate(((-1.05, 1.5, 'king_d'), (1.05, 1.5, 'king_d'), (-.55, 2.7, 'king'), (.55, 2.7, 'king'), (0, 3.7, 'king_l'))):
         y = -2.05 - .3 * (k > 1) - .2 * (k > 3); tube(m, [(x * 1.1, y, .75), (x * 1.02, y - .35, -L * .35), (x * .6, y - .55, -L)], [.42, .44, .07], 5, False, M)
@@ -387,7 +396,7 @@ def calm_face(M):
 
 def king(pose='shield', broken=False, dais=False):
     """a king of the barrow, 23 high: long stiff robe, mantle, crown, a calm bearded face in the hood; `broken`: one shoulder
-    is gone, the crown is stumps, the whole figure leans"""
+    is gone, the whole figure leans"""
     r = random.Random(21); n = 14
     def body(prof, m, wob=0, ph=0):
         vs, fs = [], []
@@ -447,11 +456,11 @@ def king(pose='shield', broken=False, dais=False):
     add('king_d', [(math.cos(2 * pi * j / n) * q, max(-.9, math.sin(2 * pi * j / n) * q), z) for q, z in P for j in range(n)], [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(len(P) - 1) for j in range(n)], False, H)
     n = 12; O = lambda a, b, y: [(math.cos(2 * pi * j / n) * a, y, 1.8 + math.sin(2 * pi * j / n) * b) for j in range(n)]; ringf = [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(2) for j in range(n)]
     add('king_d', O(1.95, 2.2, -.7) + O(1.86, 2.1, -1.95) + O(1.5, 1.8, -1.75), ringf, False, H); calm_face(H)
-    crown(1.9, 3.7, 2.7, 'king_l', r, H, 7, range(7) if broken else (4,), .55)
-    if pose == 'bowl':  # both hands carry a bowl with a violet flame
+    ring_crown(H)
+    if pose == 'bowl':  # both hands hold a bowl at his belt, its violet flame ends under the beard
         for x in (-1, 1):
-            sleeve([(x * 3.3, -.4, 14.6), (x * 3.9, -2.2, 11.4), (x * 1.9, -5.0, 11.8)], [1.3, 1.1, .75]); ball('king_l', (x * 1.6, -5.3, 11.9), (.8, .8, .6), 6, 3, smooth=False)
-        lathe('king_d', [(.6, 11.6), (1.9, 12.1), (2.5, 13.2), (2.2, 13.2), (.02, 12.7)], 12, at(0, -5.6, 0), False); flame((0, -5.6, 12.8), 1.25, seed=5)
+            sleeve([(x * 3.3, -.4, 14.6), (x * 4.3, -1.9, 10.6), (x * 1.9, -5.0, 8.6)], [1.3, 1.1, .75]); ball('king_l', (x * 1.6, -5.3, 8.7), (.8, .8, .6), 6, 3, smooth=False)
+        lathe('king_d', [(.6, 8.4), (1.9, 8.9), (2.5, 10), (2.2, 10), (.02, 9.5)], 10, at(0, -5.6, 0), False); flame((0, -5.6, 9.6), .95, seed=5)
     elif pose == 'shield':  # a great shield before him, a hand on each of its corners
         for x in (-1, 1):
             if broken and x < 0:
@@ -469,10 +478,8 @@ def king(pose='shield', broken=False, dais=False):
                 L = w / k; stone('king' if (i + k) % 3 else 'king_l', (-w / 2 + L * (i + .5), (f + 5.6) / 2 + r.uniform(-.15, .15), z + 1.5), (L - .12, 5.6 - f, 3.05 + r.uniform(-.12, .12)), r)
         for x, y, z, n_, s_ in ((-7.0, -7.2, 3.4, 9, 1.2), (7.0, -7.1, 3.4, 9, 1.2), (-10.3, -8.4, .3, 7, .8), (10.3, -8.6, .3, 8, .8)):
             candles((x, y, z), n_, int(x * 10), s_, h=1.5)
-        for s in (-1, 1):  # a horned post at each corner of the throne, a head higher than its back
-            tube('king', [(s * 7.4, 4.0, 2), (s * 7.4, 4.0, 14), (s * 7.6, 3.9, 22.5), (s * 8.4, 3.5, 27)], [1.3, 1.15, 1.0, .14], 6, False)
-            for z in (8.5, 17):
-                stone('king_l', (s * 7.4, 4.0, z), (3.0, 3.0, 1.2), r)
+        for s in (-1, 1):  # a plain post at each corner of the throne
+            tube('king', [(s * 7.4, 4.0, 2), (s * 7.4, 4.0, 14), (s * 7.5, 3.9, 24)], [1.3, 1.15, .5], 6, False)
     if broken:
         M = at(0, 0, 0, ry=11, rx=5)
         for V, _ in G.values():
@@ -586,7 +593,7 @@ def head():
 
 
 def altar():
-    """stone table with a bronze bowl of violet fire, a low step, candles on the floor by one end; nothing else on the table (18 wide)"""
+    """stone table with a bronze bowl of violet fire at one end (never before the great head's mouth), a low step, candles on the floor by one end; nothing else on the table (18 wide)"""
     r = random.Random(4)
     for s, L in (((18, 9, 1.4), 0), ((14, 6.8, 1.4), 1.0)):
         for k in (-1, 0, 1):
@@ -594,8 +601,8 @@ def altar():
     for x in (-3.4, 3.4):
         stone('stone', (x, .3, 3.2), (2.2, 3.8, 3.4), r)
     stone('stone_l', (0, .3, 5.4), (11.5, 5.2, 1.2), r); mark('crown', at(0, -2.5, 3.3, s=.9), 'gap')
-    lathe('bronze', [(1.0, 6), (.7, 6.5), (1.9, 7.2), (2.4, 8.2), (2.1, 8.2), (.02, 7.6)], 12, at(0, .3, 0), False); flame((0, .3, 7.8), .85, seed=2)
-    candles((7.6, -1.8, .7), 7, 7, 1.3, h=1.5); candles((9.8, -4.2, 0), 4, 3, .9, h=1.2)
+    lathe('bronze', [(1.0, 6), (.7, 6.5), (1.9, 7.2), (2.4, 8.2), (2.1, 8.2), (.02, 7.6)], 10, at(3.8, .3, 0), False); flame((3.8, .3, 7.8), .85, seed=2)
+    candles((-7.6, -1.8, .7), 7, 7, 1.3, h=1.5); candles((-9.8, -4.2, 0), 4, 3, .9, h=1.2)
 
 
 def brazier():
@@ -969,8 +976,9 @@ def rib_arch(h, R, K=1 / math.cos(pi / 8), end=1.5):
 MERGE.update({
     'wall': {'gap': 'stone_d'}, 'niches': {'bone': 'stone_l', 'hole': 'gap', 'clay_d': 'clay', 'stone_d': 'stone'}, 'menhirs': {'wax': 'stone', 'violet_l': 'violet', 'stone_l': 'stone'}, 'menhirs_02': {'stone_l': 'stone'},
     'rib_02': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_03': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_04': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_06': {'stone_d': 'stone', 'stone_l': 'stone'},
-    'drape': {'iron': 'cloth_l'}, 'hoard': {'hole': 'earth'}, 'rootwall': {'root_l': 'root'}, 'boat_02': {'stone_l': 'wood_l', 'clay': 'wood_l'}, **{f'king_0{k}': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'stone_d': 'kingr_d', 'violet_l': 'violet'} for k in (1, 2, 3, 4)},
-    'king_05': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'warm_l': 'warm'},
+    'drape': {'iron': 'cloth_l'}, 'hoard': {'hole': 'earth'}, 'rootwall': {'root_l': 'root'}, 'boat_02': {'stone_l': 'wood_l', 'clay': 'wood_l'}, **{f'king_0{k}': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'king_f': 'kingr_l'} for k in (1, 3, 4)},
+    'king_02': {'king': 'kingr_l', 'king_d': 'kingr_d', 'king_l': 'kingr_f', 'king_f': 'kingr_f', 'violet_l': 'violet'},
+    'king_05': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'king_f': 'kingr_f', 'warm_l': 'warm'},
     'head': {'king': 'kingh', 'king_d': 'kingh_d', 'king_l': 'kingh_l'},
     'ribs': {'bone': 'bone_o', 'hole': 'bone_k'},
     'altar': {'paper': 'wax', 'robe': 'cloth', 'warm_l': 'warm', 'gap': 'stone_d', 'violet_l': 'violet', 'stone_l': 'stone'}, 'brazier': {},
