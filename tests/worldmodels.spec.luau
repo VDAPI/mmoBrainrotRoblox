@@ -632,8 +632,9 @@ describe("World models: placements", function()
 		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1 + prepared("meadows", nil, true))
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
+		-- (2026-12-24: the hut's mud island in eight circles, the crossroads' bowl and yard in four)
 		expect(#WorldModels.clearings("duskwood", true)).toBe(
-			1 + 1 + 6 + 2 + 1 + 1 + 1 + prepared("duskwood", nil, true)
+			1 + 8 + 6 + 2 + 1 + 4 + 1 + prepared("duskwood", nil, true)
 		)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)

@@ -4,12 +4,17 @@
 --     herbs, skulls with candles on poles; under it the lure: shelves of jars and a chest of charms,
 --   * the bubbling cauldron with a green glow, the hanging tree with charms and bone chimes, straw dolls, candles on
 --     stumps, a ring of glowing toadstools and crows,
---   * the troll's trail: a trampled path through the reeds and knocked-over poles. Pure.
+--   * the troll's trail: a trampled path through the reeds and knocked-over poles,
+--   * 2026-12-24: the witches' mud island round the hut's model, the seat of the ground's monsters (Data/WorldModels
+--     witch_hut camp): skull candles round the plaza, cages, a brew, shelves and racks at its edge, a ring of toadstools
+--     and low lights round the Elite's circle. Pure.
 
 local Env = require("./Env")
 local Flora = require("../WorldGen/Flora")
+local Homes = require("./Homes")
 local Kit = require("../WorldGen/Kit")
 local Props = require("./Props")
+local Rng = require("../Rng")
 
 local o = Kit.o
 
@@ -174,10 +179,53 @@ local function trail(env: Env.Env, out: { Build })
 	end
 end
 
+-- The island's skull poles { x, z, height } and scenes { Homes kind, x, z, rot }, outside the camp's plaza (-36, 122, r 25.2)
+-- and the Elite's circle (-128.1, 121.6, r 19).
+local POLES = {
+	{ -52, 99.5, 6 },
+	{ -36, 94.5, 5 },
+	{ -17, 101.5, 6.5 },
+	{ -8.5, 129.5, 6 },
+	{ -20, 144.5, 5 },
+	{ -46, 148, 6 },
+	{ -119, 102, 5.5 },
+	{ -139, 104, 6 },
+	{ -148, 125, 5 },
+	{ -139, 139.5, 6.5 },
+}
+local SCENES: { { any } } = {
+	{ "vialShelf", -27, 148, 190 },
+	{ "cageToad", -58, 144, 200 },
+	{ "herbRack", -26, 95.5, 10 },
+	{ "cauldron", -112, 138, 0 },
+	{ "cageRabbit", -120, 143, 170 },
+}
+
+local function island(env: Env.Env, out: { Build })
+	local ctx = env.ctx
+	for i, p in POLES do
+		Env.clear(env, p[1], p[2], 3)
+		local b = Kit.build(ctx, `WitchPole_{i}`, "traces", p[1], p[2], i * 40)
+		Props.skullCandle(b.bp, 0, Kit.gy(ctx, b, 0, 0), 0, p[3], Kit.GREEN)
+		Flora.under.toadstools(b.bp, 1.2, Kit.gy(ctx, b, 1.2, 0.8), 0.8)
+		table.insert(out, b)
+	end
+	for i, s in SCENES do
+		local kind = s[1]
+		local b = Kit.build(ctx, `WitchYard_{i}_{kind}`, "traces", s[2], s[3], s[4])
+		Homes.KINDS[kind](b.bp, function(lx: number, lz: number): number
+			return Kit.gy(ctx, b, lx, lz)
+		end, Rng.new(Rng.seedOf(b.name)))
+		Env.clear(env, s[2], s[3], Homes.RADIUS[kind])
+		table.insert(out, b)
+	end
+end
+
 function Witch.all(env: Env.Env, out: { Build })
 	hut(env, out)
 	hangingTree(env, out)
 	trail(env, out)
+	island(env, out)
 	local ctx = env.ctx
 	for _, p in { { -40, 100 }, { -110, 140 }, { 30, 130 } } do
 		Kit.life(ctx, "wisp", p[1], env.T.height(p[1], p[2]) + 2.5, p[2], 16)

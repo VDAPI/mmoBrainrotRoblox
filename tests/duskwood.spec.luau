@@ -409,7 +409,8 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the rotting grove enlarged, the hanged ring moved into it: 16118 before)
 		-- (2026-12-23: the cultists' village enlarged, its circle 138: 15403 before)
 		-- (2026-12-23: the trolls' village enlarged and moved, its circle 104: 13857 before)
-		expect(string.format("%.3f", gs)).toBe("11282.000")
+		-- (2026-12-24: the ruins enlarged, the crossroads' yard, the witches' island: 11282 before)
+		expect(string.format("%.3f", gs)).toBe("10997.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil then
@@ -432,7 +433,8 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the bat cliffs enlarged and moved, their clearing 97: 10915 before)
 		-- (2026-12-23: the rotting grove enlarged, its clearing 119: 11087 before)
 		-- (2026-12-23: the haunted ruins enlarged, their clearing 92: 13060 before)
-		expect(string.format("%.3f", ns)).toBe("13114.000")
+		-- (2026-12-24: the ruins, the crossroads' yard, the witches' island: 13114 before)
+		expect(string.format("%.3f", ns)).toBe("13001.000")
 	end)
 end)
 
