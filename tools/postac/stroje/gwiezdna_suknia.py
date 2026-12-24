@@ -1268,12 +1268,12 @@ def styles():
     st["train"] = dict(sky, density=1.42, layers=[
         N.lay_true_edge("train"),
         lay_nap(0.11, 11), U.lay_linen_folds(0.42, 0.06), N.lay_dusk(13, 0.66, 0.70, DUSK), N.lay_darn(0.33, 0.52, 0.125, 0.25, 3), U.lay_sewn_seams((-0.52, -0.18, 0.18, 0.52), 0.66, 1.15), U.lay_creases(12, 0.35, 41, 0.18),
-        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 3100, 1.0, 0.140, 0.026, 3.0, 19000, 11, great=great_train, bare=((0.33, 0.52, 0.17),), on="train", halo=1.7, bent=1.45), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
+        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 2800, 1.0, 0.140, 0.026, 3.0, 15800, 11, great=great_train, bare=((0.33, 0.52, 0.17),), on="train", halo=1.7, bent=1.45), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
     for k, sd in enumerate(("Left", "Right")):
         st["skirt_" + sd] = dict(sky, density=1.12, layers=[
             N.lay_true_edge("skirt_" + sd),
             lay_nap(0.11, 17 + k), U.lay_linen_folds(0.36, 0.07), N.lay_dusk(19 + 6 * k, 0.60, 0.65, DUSK), *([N.lay_darn(0.22, 0.48, 0.095, -0.3, 5)] if k else []), U.lay_sewn_seams((-0.35 + 0.7 * k,), 0.66, 1.15), U.lay_creases(7, 0.4, 43 + k, 0.17),
-            W.lay_road_dust(0.12, 0.16, 49 + k, MUD), N.lay_stars(31 + 8 * k, 800, 1.0, 0.125, 0.026, 2.7, 3600, 4, halo=1.4, great=GREAT[k], bare=((0.22, 0.48, 0.13),) if k else (), on="skirt_" + sd), N.lay_hem_braid(), lay_edge_cord(-1), wear, N.lay_threadbare(73 + k, 0.08, 0.65),
+            W.lay_road_dust(0.12, 0.16, 49 + k, MUD), N.lay_stars(31 + 8 * k, 770, 1.0, 0.125, 0.026, 2.7, 3600, 4, halo=1.4, great=GREAT[k], bare=((0.22, 0.48, 0.13),) if k else (), on="skirt_" + sd), N.lay_hem_braid(), lay_edge_cord(-1), wear, N.lay_threadbare(73 + k, 0.08, 0.65),
             lay_sheen(), cap])
     sil = dict(col=VIOLET_D, weave=0.0, mottle=0.10, relief=0.35, fold_amount=0.40, ridge=0.7, edge_light=0.05)
     st["lining"] = dict(sil, col=SKIRT_LINING, fold_amount=0.26, layers=[N.lay_damask(5, 0.30, 0.14), W.lay_road_dust(0.3, 0.14, 51, MUD), N.lay_hem_braid(0.05, GOLD, 9), cap])
