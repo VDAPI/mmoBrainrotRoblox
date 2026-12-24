@@ -1,0 +1,6 @@
+KON BEZ SIODLA (dziki ogier z zadania stajennego)
+
+Import 3D, 1 plik: gear_mountskin_horse_bare.glb   (Rig Type = Custom, jak inne gear_mountskin_*)
+Potem tools/studio/sort_imports.luau: model trafia do ReplicatedStorage.Assets.MountGear. Zapisz miejsce.
+Bez tekstury: gra naklada na niego teksture konia (w Studio jest szary, tak ma byc).
+Bez importu gra dalej dziala, ogier stoi wtedy z siodlem.

@@ -18,14 +18,19 @@ type Rule = {
 	kind: string,
 	keep: boolean?, -- stays after the use too
 	quest: string?, -- only while this side quest runs
-	taken: { quest: string, kind: string }?, -- another kind once this story quest used the anchor
+	taken: { quest: string, kind: string }?, -- another kind once this quest used the anchor
 }
 
 local SHIELD: Rule = { kind = "shieldHung", keep = true, taken = { quest = "vaelBanner", kind = "shieldDown" } }
 
 local THINGS: { [string]: Rule } = {
 	frost_carcass = { kind = "frostWolf", keep = true },
-	wild_stallion = { kind = "stallion", keep = true, quest = "side_stable_stallion" },
+	wild_stallion = {
+		kind = "stallion",
+		keep = true,
+		quest = "side_stable_stallion",
+		taken = { quest = "side_stable_stallion", kind = "stallionTacked" }, -- the harness is on it
+	},
 	net_shore = { kind = "netStuck" },
 	climbers_camp = { kind = "climbers" },
 	crystal_garden = { kind = "crystal" },
@@ -53,6 +58,10 @@ QuestThings.TRACES = TRACES
 local function used(quests: any, questId: string, anchorId: string): boolean
 	if StoryProgress.isDone(quests, questId) then
 		return true
+	end
+	local side = SideQuests.activeOf(quests)[questId]
+	if type(side) == "table" then
+		return table.find(side.used or {}, anchorId) ~= nil
 	end
 	local story, entry = SideQuests.mainEntry(quests)
 	return story ~= nil and entry ~= nil and story.id == questId and table.find(entry.used, anchorId) ~= nil

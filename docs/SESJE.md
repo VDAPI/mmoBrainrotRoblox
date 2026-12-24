@@ -18554,3 +18554,26 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Logic/QuestThings` (co i kiedy), `client/Util/QuestThings` (bryły), `QuestAnchorController` (`setThing`), łata `Snow` w `Data/Terrain/meadows`,
   tryb `quests` w `tools/world_audit`, test `questthings`. Nowe rzeczy: wilk, dziki ogier, sieć, wspinacze pod śniegiem, kryształ na jeziorze,
   3 wnyki, róg w lawinie, kamienie z runami przy kolosach, 3 tarcze Straży, ślady / krople oleju / róże z cierni celów `track`. Bez Studio.
+## 2026-12-23 jaskinie R04: wnętrza Lodowej Groty i Serca Lodowca z Blendera (ocena 2 × 100)
+- Sztuka `art/zespol/jaskinie/{grota,serce}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `grotto`, `heart`; `LIGHT_FX`) → 2 GLB +
+  `CO-WGRAC-jaskinie-R04.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveModels` (`Light.tag`), `TownFxController` (`heartSoft`), `Data/CaveShapes.byMap` dwóch map i fixture, `Data/Ambience` (trzy
+  dźwięki Groty), `Data/Cutscenes` (`grottoTrappers`), `CaveDress/Heart` (rdzeń starych kryształów), `tools/PerfCells`. Bez Studio.
+
+## 2026-12-24 bossy: poprawki po nocnym teście w Studio
+- Światło i kolory podłóg czterech sal (`tools/kit/boss_halls.py` → `Data/CaveModels/Maps/dungeon_*`), przedsionek
+  Grimroka szerszy (`Data/CaveShapes`), portale wyjścia (`Data/Portals`).
+- Komenda ciosów: `Logic/BossCasts`, `Entities/Boss`, `BossScripts/*`, `Admin/Monsters`, `AdminService` (`AdminCall`
+  tylko w Studio), opis wywołania w `docs/ANIMACJE.md`, test `bosscasts.spec`.
+
+## 2026-12-24 questy: poprawki rzeczy misji po obejrzeniu w Studio
+- `client/Util/QuestThings` (cierń, kryształ, `untack`), `Logic/QuestThings` (`stallionTacked`, `taken` dla zadań pobocznych), `DecorController`
+  (kępki), kotwice `wild_stallion` i `fp_watch_shield_3`, `tools/mountgear/bare_horse.py` → `art/mounts/gear/gear_mountskin_horse_bare.glb`
+  (kopia w `art/zespol/questy/do_importu`, `CO-WGRAC-questy-kon.txt`). Czeka na import i drugie obejrzenie.
+
+## 2026-12-23 postac R14: Władca Nocy, Wędrowiec Zmierzchu w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/wladca_nocy.py`, `wedrowiec_zmierzchu.py`, wariant v3, 10 266 i 10 317 trójkątów);
+  `roblox_b.py`: 2 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), `HeadB.OUTFIT_STYLES` + `HeadPieces.hidesHair` + `AvatarBuild`, testy `headb.spec` i `wardrobeshelf.spec`,
+  2 pola w `ui_shop_10.png`, barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_9.fbx`). Paczka: `garderoba/do_importu/R14-stroje` +
+  `CO-WGRAC-R14-stroje.txt`. Bez Studio.

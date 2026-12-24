@@ -13,15 +13,15 @@ return {
 	},
 	still = { "embers", "steam" },
 	light = {
-		ambient = "#586478",
-		outdoorAmbient = "#465064",
+		ambient = "#8492A8",
+		outdoorAmbient = "#687488",
 		fogColor = "#101822",
 		tint = "#EAF2FA",
 		fogEnd = 460,
 		saturation = 0,
 		atmosphere = { density = 0.24, haze = 0.2, glare = 0, color = "#16222F", decay = "#0B1119" },
 	},
-	terrainColors = { Glacier = "#3E4E60", Ice = "#2A3744", Slate = "#344252" },
+	terrainColors = { Glacier = "#506378", Ice = "#40536A", Slate = "#465668" },
 	paints = {},
 	posts = {},
 	place = {
@@ -133,6 +133,8 @@ return {
 				{ p = { -25.5, 111, 62 }, color = "#58E8E8", range = 10, brightness = 1.2 },
 				{ p = { 40, 58, 42 }, color = "#B4D0E8", range = 60, brightness = 2.2 },
 				{ p = { -40, 58, 42 }, color = "#B4D0E8", range = 60, brightness = 2.2 },
+				{ p = { 0, -44, 30 }, color = "#BCD6EC", range = 60, brightness = 0.9 },
+				{ p = { 0, 12, 34 }, color = "#BCD6EC", range = 60, brightness = 0.9 },
 				{
 					p = { 0, 100, 74 },
 					to = { 0, 100.6, 79.6 },

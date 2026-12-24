@@ -34,12 +34,14 @@ PACKS = {
     'rocks': 'skaly',
     'forge': 'kuznia',
     'smugglers': 'kryjowka',
+    'grotto': 'grota',
     'warren': 'kopiec',
     'moss': 'mchy',
     'lair': 'leze',
     'den': 'nora',
     'barrow': 'kurhan',
     'crypt': 'krypta',
+    'heart': 'serce',
     'mine': 'kopalnia',
 }
 
@@ -56,6 +58,10 @@ MAPS = {
     'meadows_hideout': ('kryjowka', 'smugglers', [
         'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
         'CouncilLantern', 'ChiefLoot_*', 'ChiefChandelier', 'BoarPen', 'PenLantern']),
+    # R04 (Frost Peaks). Left standing: the ore veins; the haunches on the hooks go with KingDen_1
+    'frostpeak_grotto': ('grota', 'grotto', [
+        'Icefall_*', 'YetiIceHole', 'HarpyChimney', 'HarpyNests', 'MountainThrone', 'MammothWindow', 'KingDen_*',
+        'WolfBurrows', 'TrappersCamp', 'IcicleFangs', 'SnowTracks', 'RoomTorch_*']),
     'meadows_burrow': ('kopiec', 'warren', [
         'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
         'ChoppingStump', 'ScrapThrone', 'SpiderPit', 'RoomTorch_5']),
@@ -80,6 +86,11 @@ MAPS = {
         'EmptyNiche', 'DeadBier_*', 'GuardBanner', 'BarracksTorch', 'SoulWell', 'WellChains', 'SkullPyramid_*',
         'BoneChandelier', 'SpecterGallery', 'NobleStatue_*', 'GreenBasket_*', 'NecroProp_*', 'SummoningRunes',
         'SealKnights', 'CandlePath', 'MorvaneSeal', 'RoomTorch_*']),
+    # R04 (Frost Peaks). Left standing: the shards round the exit, the ore veins, Ilvar's bare footprints, the boss gate
+    'frostpeak_cave': ('serce', 'heart', [
+        'CrevasseThreshold', 'ColossalCrystal_*', 'GuardianBirth_*', 'DragonEggs_*', 'EggShells', 'IceOrgan', 'Icefall_*',
+        'WyrmTraces', 'RoomTorch_*', 'IceHoard_*', 'DragonSkeleton', 'DragonSkull', 'YoungNest_*', 'VaelgrathTraces',
+        'ClawGate', 'ColdBaskets', 'HeartVeins_*']),
     # R03 (Ashen Wastes). Left standing: the exit's frame (Adit), the ore veins, the memorial and the crates of cold iron
     'ashen_mine': ('kopalnia', 'mine', [
         'OrcBarricade', 'HyenaStake_*', 'Rails_*', 'LiftHeadframe', 'LiftHall_*', 'OrcBanners', 'PumpWheel', 'OrcTents',
@@ -93,6 +104,8 @@ SOLID = {
               r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers', 6),
     'rocks': (r'skala', r'rubble|hang', 4),
     'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
+    'grotto': (r'ice|ice_d|rock|rock_d|wood',
+               r'icicles|floe|ground|bankdrift|shards|tracks|bones|furbed|rift|shaft', 6),
     'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
@@ -105,6 +118,8 @@ SOLID = {
                r'floor|drape|charms|roots|rootwall|rib_|ribs_|bowl|reeds', 8),
     'crypt': (r'stone|dark|pale|wood|bone|iron',
               r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
+    'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
+              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
 }
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
@@ -148,6 +163,33 @@ BOXES = {
                               (17, -1.5, -1, 23.5, 3.6, 20), (12.6, -4.6, -1, 19, 0, 19), (19, -7.6, -1, 25, -2.6, 19),
                               (25, -11, -1, 31.5, -5.6, 18), (-21, 5, -1, -16, 20, 27), (-17, 17, -1, -3, 26, 27),
                               (-3, 15, -1, 4, 25, 27), (4, 9.5, -1, 21.5, 14, 27)],
+    # the Ice Grotto: most models lean on a wall, their backs open in the rock: a wall of boxes, then what stands before it
+    'cave_grotto_arch_01': [(-67, -8, -1, -53, 8, 20), (53, -8, -1, 67, 8, 20)],
+    'cave_grotto_bivouac_01': [(-13.5, -1.5, -1, 12.5, 8.5, 12), (-9, -4, -1, 10, -1.5, 10)],
+    'cave_grotto_burrow_01': [(-11, -4, -1, 11, 7.5, 11)],
+    # the sledge, the tent, the crates, the hide on its frame
+    'cave_grotto_camp_01': [(-11.3, -6, -1, -8.4, 3, 3), (-13.9, -6, -1, -11.3, -3, 2.4), (-8.4, 0, -1, -5.4, 4.8, 3),
+                            (-1, -3, -1, 9.6, 8.6, 9), (-5.4, 5.9, -1, -1, 8.4, 3.6), (12.8, -0.2, -1, 15.6, 2.4, 2.2)],
+    'cave_grotto_column_01': [(-5.6, -3.2, -1, 5.6, 3.2, 20), (-3.2, -5.6, -1, 3.2, 5.6, 20)],
+    'cave_grotto_crag_01': [(-9.5, -2.5, -1, 9.5, 6, 14), (-6, -5.5, -1, 6, -2.5, 7)],
+    'cave_grotto_curtain_01': [(-12.5, -7, -1, 12.5, 2, 20)],
+    # the ways in and out: their middle stays free (32 and 29 wide)
+    'cave_grotto_door_01': [(-26, -6.5, -1, -16.5, 6.5, 20), (16.5, -6.5, -1, 26, 6.5, 20)],
+    'cave_grotto_fangs_01': [(-27, -7.5, -1, -15, 5, 15), (15, -7.5, -1, 27, 5, 15)],
+    'cave_grotto_fall_great_01': [(-29.5, -12.5, -1, 30, 0, 20)],
+    'cave_grotto_fall_left_01': [(-15, -6, -1, 15.5, 2, 20), (-13, -10.5, -1, 12, -6, 14)],
+    'cave_grotto_fall_right_01': [(-15, -7, -1, 16.5, 3, 20), (4, -10.5, -1, 16, -7, 14), (-10, -9.5, -1, -5, -7, 8)],
+    'cave_grotto_hump_01': [(-13, -2.8, -1, 14, 5, 12), (-10, -5, -1, 10, -2.8, 5)],
+    'cave_grotto_mammoth_01': [(-30, -4, -1, 30, 6.5, 30), (-22, -8, -1, -14, -4, 7)],
+    # the pack's wall: its holes are closed (the beds in them are only seen)
+    'cave_grotto_packden_01': [(-32, -4, -1, 32.5, 14, 30), (-2.5, -11.5, -1, 7.5, -4, 10), (-32, -7.5, -1, -23, -4, 9),
+                               (28, -7, -1, 32.5, -4, 9)],
+    'cave_grotto_serac_01': [(-13, -2, -1, 15.5, 4.5, 14), (-12, -5, -1, -5, -2, 6), (1, -7.5, -1, 11, -2, 10)],
+    'cave_grotto_serac_02': [(-12.5, -3, -1, 15, 5, 14), (-10.5, -6, -1, -4, -3, 5), (2, -6, -1, 12, -3, 6)],
+    'cave_grotto_stone_01': [(-11, -3.5, -1, 10.5, 5.5, 14), (-5, -6.5, -1, 7, -3.5, 8)],
+    # the heap in three ledges, the wall behind the seat; the tusks hold nobody
+    'cave_grotto_throne_01': [(-11, -6.5, -1, 13, 5.5, 2.2), (-9, -3.5, -1, 8, 5.5, 4.4), (-6.5, -1, -1, 7.5, 5.5, 7.2),
+                              (-17, 5.5, -1, 18.5, 9.7, 18)],
     'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
     'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],
     'cave_mine_firepit_01': [(-3, -3, -1, 3, 3, 2.9)],
@@ -163,6 +205,38 @@ BOXES = {
     'cave_lair_dragon_head_01': [(20.5, -12, -1, 35.5, 2, 10), (10.5, -22, 7, 17, -14.5, 19), (15.5, -19, 7, 22.5, -11.5, 19),
                                  (21, -15, 7, 28, -8, 19)],
     'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
+    # the Heart of the Glacier: nothing on the Dragon's Way (z = 0) lower than 14
+    'cave_heart_burrow_01': [(-13, -3, -1, -5, 5, 14), (5, -3, -1, 12, 5, 14)],
+    'cave_heart_claws_01': [(-52, -13, -1, -34, 3, 20), (34, -13, -1, 52, 3, 20)],
+    'cave_heart_cliff_01': [(-21, -3.5, -1, 21, 8, 20)],
+    'cave_heart_cliff_02': [(-21, -3.5, -1, 21, 8, 20)],
+    # the colossal crystals: the whole body (nobody walks into its hollow), then the smaller crystals at its sides
+    'cave_heart_colossus_01': [(-28, -7, -1, -17, 2, 14), (17, -9, -1, 27, 2, 14)],
+    'cave_heart_colossus_02': [(17, -9, -1, 33, 6, 14)],
+    'cave_heart_colossus_03': [(17, -10, -1, 33, 3, 14)],
+    'cave_heart_colossus_04': [(-27, -4.5, -1, -17, 7.5, 14), (17, -10, -1, 27, 1.5, 14)],
+    'cave_heart_cradle_01': [(-21, -3.5, -1, 19, 6.5, 20), (-17, -7.5, -1, 10.5, -3.5, 14)],
+    'cave_heart_gnawed_01': [(-5.6, -4, -6, 5.6, 4, 20), (-3.6, -5.6, -6, 3.2, 5.6, 20)],
+    'cave_heart_grove_01': [(-26, -3.2, -6, 24, 4.6, 14), (-22, -6, -6, -17, -3.2, 8), (19, -6, -6, 23.5, -3.2, 8)],
+    'cave_heart_hoard_01': [(-25, -7.5, -1, 24, 13, 14), (-19, -12, -1, -14, -7.5, 6), (6, -12, -1, 16, -7.5, 8),
+                            (-29, -2.5, -1, -25, 3, 10)],
+    # the ways in: 26 and 24 wide in the middle
+    'cave_heart_mouth_01': [(-22, -3.7, -1, -13, 4.7, 20), (13, -3.7, -1, 22, 4.7, 20)],
+    'cave_heart_mouth_02': [(-27, -4.5, -1, -11.5, 5, 20), (13, -5.2, -1, 25, 4.6, 20)],
+    # (what stands on a slope by the wall reaches deeper)
+    'cave_heart_nest_01': [(-13, -6, -6, 12, 14, 14), (-8, -11, -6, 7, -6, 8), (-18, -5, -6, -13, -2, 10), (12, -6, -6, 17, 4, 11)],
+    'cave_heart_nest_02': [(-7.5, -6, -1, 8.5, 10, 9), (-10.6, -6, -1, -7.5, 1.5, 6), (8.5, -4.3, -1, 11.1, 4.3, 5),
+                           (-7.5, -10, -1, 4.5, -6, 4)],
+    'cave_heart_organ_01': [(-26, -4.5, -1, 26, 6, 20), (-15, -10, -1, -5, -4.5, 14), (5, -10, -1, 10, -4.5, 14)],
+    'cave_heart_pipes_01': [(-11, -4.2, -6, 10.5, 5.8, 20)],
+    'cave_heart_prow_01': [(-16.5, -7, -1, 19, 9.5, 14), (-5, 9.5, -1, 13.5, 15.5, 14), (-8, -12, -1, -2, -7, 8)],
+    'cave_heart_ribs_01': [(-61.4, -4, -1, -55.5, 3.6, 14), (55.5, -4, -1, 61.4, 3.6, 14)],
+    'cave_heart_scales_01': [(-11, -4.5, -1, 13, 4.5, 4)],
+    'cave_heart_slashes_01': [(-17, -2, -1, 17, 4.4, 20)],
+    'cave_heart_sleeper_01': [(-22, -4.5, -1, 22, 7, 20)],
+    'cave_heart_strata_01': [(-25, -5, -6, -14.5, 9, 14), (-14.5, -1.5, -6, 11, 9, 14), (11, -4, -6, 25, 9, 14)],
+    'cave_heart_stumps_01': [(-60.8, -5.6, -1, -54, 3.8, 14), (54, -5.6, -1, 60.8, 3.8, 14)],
+    'cave_heart_warden_01': [(-6.2, -3.3, -1, 6.5, 4, 12)],
     # Deepforge
     # Deepforge: the giants' plinths and legs, the frames of the ways (clear 21 and 30 wide), the cheeks of the hearths
     'cave_forge_kneeler_01': [(-8.5, -8, -1, 8.5, 8, 1.4), (-7, -6.5, 1, 7, 7.5, 14)],
@@ -184,6 +258,8 @@ BOXES = {
     + [(x - 1.4, -4.5, -1, x + 1.4, 4.5, 2.4) for x in (-8, 8)] + [(-4.5, y - 1.4, -1, 4.5, y + 1.4, 2.4) for y in (-8, 8)]
     + [(x - 1.5, y - 1.5, -1, x + 1.5, y + 1.5, 2.4) for x in (-5.8, 5.8) for y in (-5.8, 5.8)],
 }
+for n in ('01', '02', '03', '04'):
+    BOXES[f'cave_heart_colossus_{n}'][:0] = [(-17, -9.5, -1, 17, 8, 30), (-9, -13.5, -1, 9, -9.5, 24), (-9.5, 8, -1, 9.5, 14, 30)]
 for n in ('atlant', 'atlantb'):
     BOXES[f'cave_forge_{n}_01'] = [(-8, -6.5, -1, 8, 6.5, 3.7), (-5.5, -4.5, 3, 5.5, 5, 20)]
 for n in ('gateway', 'gatewayb'):
@@ -200,6 +276,8 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          # the Wyvern Lair
          'cave_lair_shaft_01:beam': 0.98,
          # Deepforge
+         # the Heart of the Glacier: thin ice before what sleeps in it, a wing's skin, the shed skin of a wyrm
+         'heart:skin': 0.88, 'heart:membrane': 0.58, 'heart:shed': 0.45, 'heart:shed2': 0.45,
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
@@ -210,7 +288,24 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
       'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire',
+      # one heart beats in the whole glacier; the large glowing walls behind the sleepers beat softly
+      'cave_heart_heart_01:vglow': 'heart', 'cave_heart_heart_01:vhot': 'heart', 'cave_heart_heart_01:vdim': 'heart',
+      'cave_heart_colossus_01:glow2': 'heartSoft', 'cave_heart_colossus_02:glow2': 'heartSoft',
+      'cave_heart_colossus_03:vglow': 'heartSoft', 'cave_heart_colossus_03:vmid': 'heartSoft',
+      'cave_heart_colossus_04:glow2': 'heartSoft', 'cave_heart_colossus_04:glow': 'heart',
+      'cave_heart_nest_01:vglow': 'heart', 'cave_heart_nest_01:vhot': 'heart',
+      'cave_heart_nest_02:vglow': 'heart', 'cave_heart_nest_02:vhot': 'heart',
+      'cave_heart_cradle_01:vglow': 'heart', 'cave_heart_crack_01:glow': 'heart', 'cave_heart_spine_01:glow': 'heart',
+      'cave_heart_cliff_01:dim': 'heart', 'cave_heart_cliff_02:dim': 'heart', 'cave_heart_slashes_01:glow': 'heart',
       'cave_mine_vein_1:mith': 'glow', 'cave_mine_vein_2:mith': 'glow', 'cave_mine_pump_01:fire': 'glow'}
+# The behaviour of a model's lights (TownFx; else by their colour, Logic/TownModels.lightTag); daylight never beats
+LIGHT_FX = {
+    'cave_heart_heart_01': 'heart', 'cave_heart_skull_01': 'heart', 'cave_heart_cradle_01': 'heart',
+    'cave_heart_nest_01': 'heart', 'cave_heart_nest_02': 'heart',
+    'cave_heart_colossus_01': 'heart', 'cave_heart_colossus_02': 'heart', 'cave_heart_colossus_03': 'heart',
+    'cave_heart_colossus_04': 'heart',
+}
+DAYLIGHT = '#B8DCF2'
 # Particles beside the models: the dressing's life points that go with the old pieces (map -> kinds
 # or names of Builds), and the
 # points a model brings instead (model -> (kind of WorldLifeController, x, y, z, radius) in model points; a copy scaled
@@ -220,15 +315,23 @@ STILL = {
     'ashen_mine': ['CampFire'],
     # the Wyvern Lair
     'ashen_lair': ['ImpNest_*'],
+    # the Ice Grotto: the snow falls through the new shaft
+    'frostpeak_grotto': ['HarpyChimney'],
     # Deepforge
     'ashen_cave': ['ForgeBay_*', 'SmelterChimney', 'Armoury_*'],
+    # the Heart of the Glacier: the glints go to the hanging heart
+    'frostpeak_cave': ['ColossalCrystal_*'],
 }
 LIFE = {
     # the Abandoned Mine
     'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
+    # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor
+    'cave_grotto_shaft_01': [('snowBeam', 0, 0, -20, 11), ('dustBeam', 0, 0, -42, 9)],
     # the Wyvern Lair
     'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 20.5, 0.8), ('fumarole', 7.8, 0, 17, 0.8)],
     'cave_lair_chimney_02': [('fumarole', -1.8, 0, 20, 0.8), ('fumarole', 6.6, 1.4, 17.6, 0.8)],
+    # the Heart of the Glacier
+    'cave_heart_heart_01': [('sparkle', 0, 0, 34, 12)],
     # Deepforge
 }
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own
@@ -518,7 +621,8 @@ def write_map(map_id, known):
             life.append(f'\t\t{{ kind = {quote(q)}, x = {num(p[0])}, y = {num(p[1])}, z = {num(p[2])}, r = {num(r * s[0])} }},')
         if e.get('lights'):
             row.append('lights = { ' + ', '.join(
-                f'{{ p = {vec(l["p"])}, color = {quote(l["c"])}, range = {num(l["range"])}, brightness = {num(l["b"])} }}'
+                f'{{ p = {vec(l["p"])}, color = {quote(l["c"])}, range = {num(l["range"])}, brightness = {num(l["b"])}'
+                + (f', tag = {quote(LIGHT_FX[name])}' if name in LIGHT_FX and l['c'] != DAYLIGHT else '') + ' }'
                 for l in e['lights']) + ' }')
         rows.append('\t\t{ ' + ', '.join(row) + ' } :: any,')
     packs = ['cave_pack_rocks_01', f'cave_pack_{theme}_01']

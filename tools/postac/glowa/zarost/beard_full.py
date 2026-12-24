@@ -11,6 +11,7 @@ Also the beards' shared tools (beard_goatee and beard_vandyke import them):
 import numpy as np
 
 import wlosy as w
+from zarost._skorupa import mouth
 
 JAW = np.array([0.0, 0.0, -0.05])
 
@@ -119,6 +120,7 @@ def shell(k, top, low, thick, az=100, nt=20, ns=7, role="hairdark", bury=0.03):
 
 def build(seed=4):
     k = w.Kit(seed)
+    mouth(k)
     shell(k, {0: -37, 12: -36, 20: -26, 32: -19, 50: -15, 68: -4, 80: 12, 96: 14},
           {0: -64, 30: -64, 60: -58, 80: -50, 96: -40}, {0: 0.085, 30: 0.075, 60: 0.055, 80: 0.035, 96: 0.02},
           az=96, nt=18, ns=6)

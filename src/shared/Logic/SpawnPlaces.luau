@@ -113,7 +113,7 @@ function SpawnPlaces.spot(
 	end
 	-- loose: first outside the crowd and well apart, then anywhere as close as in a crowd, last even near its old place
 	for _, step in { { SpawnPlaces.LOOSE_GAP, 1, 24 }, { rules.gap, 1, 24 }, { rules.gap, 0, 24 } } do
-		for n = 1, step[3] do
+		for _ = 1, step[3] do
 			local x, z = AreaSpawns.randomSpot(def, area, size, rng, taken, step[1], 1)
 			if
 				x

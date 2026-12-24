@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local MonsterViewController = require(script.Parent.Parent.Controllers.MonsterViewController)
+local MountGear = require(ReplicatedStorage.Shared.Util.MountGear)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local QuadMotion = require(ReplicatedStorage.Shared.Logic.QuadMotion)
 local QuadPose = require(ReplicatedStorage.Shared.Logic.QuadPose)
@@ -57,7 +58,7 @@ local function light(at: BasePart, color: string, range: number, brightness: num
 	l.Parent = at
 end
 
--- A flat snowflake pierced by a thorn, lying on `at` (its up vector away from the surface), `r` studs to its tips.
+-- A flat snowflake with a thorn driven through its middle, lying on `at` (its up vector away from the surface), `r` studs to its tips.
 local function snowflake(model: Model, at: CFrame, r: number)
 	for k = 0, 2 do
 		local arm = at * CFrame.Angles(0, math.rad(k * 60), 0)
@@ -77,7 +78,24 @@ local function snowflake(model: Model, at: CFrame, r: number)
 			end
 		end
 	end
-	part(model, Vector3.new(0.2, 0.14, r * 2.7), at * CFrame.Angles(0, math.rad(28), 0), "#2A2A30", M.Slate)
+	-- the thorn: a stem thinning and bending to its point, thick end up, two barbs on it (a flat bar read as a lost stick)
+	local joint = at * CFrame.new(0, -0.1, 0) * CFrame.Angles(0, math.rad(28), math.rad(-18))
+	for k = 1, 6 do
+		local width = 0.07 + k * 0.05
+		part(model, Vector3.new(0.4, width, width), joint * CFrame.new(0, 0.18, 0) * UP, "#4A1F2A", M.Wood, CYLINDER)
+		if k == 3 or k == 5 then
+			local side = if k == 3 then 1 else -1
+			part(
+				model,
+				Vector3.new(0.1, 0.42, 0.2),
+				joint * CFrame.new(side * (width / 2 + 0.12), 0.2, 0) * CFrame.Angles(0, 0, math.rad(-side * 62)),
+				"#4A1F2A",
+				M.Wood,
+				Enum.PartType.Wedge
+			)
+		end
+		joint *= CFrame.new(0, 0.34, 0) * CFrame.Angles(0, 0, math.rad(-7))
+	end
 end
 
 -- The frosted wolf (firstHunt) ------------------------------------------------------------------------------------
@@ -210,17 +228,52 @@ end
 
 -- What the player finds beside the wolf (the anchor's done look): the sign drawn in the rime before its paws.
 function QuestThings.rimeSign(model: Model, base: CFrame)
-	local at = base * CFrame.new(3.4, 0.12, 0)
+	local at = base * CFrame.new(3.4, -0.02, 0)
 	part(model, Vector3.new(0.3, 4.4, 4.4), at * UP, "#EAF5FC", M.Snow, CYLINDER)
 	snowflake(model, at * CFrame.new(0, 0.18, 0), 1.4)
 end
 
 -- The wild stallion (side_stable_stallion) ------------------------------------------------------------------------
 
-local function stallion(model: Model, base: CFrame)
+-- The bay horse's own mesh wears a saddle and a bridle. The same horse without them (tools/mountgear/bare_horse.py) is
+-- put on it like a look's gear, in its texture, and the body hidden; until that model is imported the saddled one stays.
+local BARE: any = { id = "mountskin_horse_bare" }
+
+local function untack(horse: Model)
+	local bodies: { MeshPart } = {}
+	for _, item in horse:GetDescendants() do
+		if item:IsA("MeshPart") and item.Transparency < 1 then
+			table.insert(bodies, item)
+		end
+	end
+	local body = bodies[1]
+	local bare = if body and MountGear.has(BARE) then MountGear.attach(horse, BARE) else nil
+	if not bare then
+		return
+	end
+	for _, item in bare:GetDescendants() do
+		if item:IsA("MeshPart") and item.Transparency < 1 then
+			item.TextureID = body.TextureID
+			item.Color = body.Color
+			item.Material = body.Material
+			local surface = body:FindFirstChildOfClass("SurfaceAppearance")
+			if surface and not item:FindFirstChildOfClass("SurfaceAppearance") then
+				surface:Clone().Parent = item
+			end
+		end
+	end
+	for _, item in bodies do
+		item.Transparency = 1
+	end
+end
+
+local function stallion(model: Model, base: CFrame, tacked: boolean)
 	local horse = MountLook.preview("mount_horse")
 	if not horse then
 		return
+	end
+	if not tacked then
+		untack(horse)
 	end
 	-- side on to the player's way in, behind the stake of the halter
 	horse:PivotTo(base * CFrame.new(0, 0, -3) * CFrame.Angles(0, math.rad(90), 0) * horse:GetPivot())
@@ -259,7 +312,12 @@ end
 
 local BUILDERS: { [string]: (model: Model, base: CFrame) -> () } = {
 	frostWolf = frostWolf,
-	stallion = stallion,
+	stallion = function(model, base)
+		stallion(model, base, false)
+	end,
+	stallionTacked = function(model, base)
+		stallion(model, base, true)
+	end,
 	-- a net snagged on a sunken trunk in the wet sand below the anchor (the shore falls ~0.6 towards the lake): cork
 	-- floats in a ring, its rope coming up to the player
 	netStuck = function(model, base)
@@ -325,12 +383,39 @@ local BUILDERS: { [string]: (model: Model, base: CFrame) -> () } = {
 			local at = base
 				* CFrame.new(c[1], c[3] * 0.42, c[2])
 				* CFrame.Angles(math.rad(c[5]), math.rad(k * 31), math.rad(c[6]))
-			part(model, Vector3.new(c[4], c[3], c[4]), at, "#9FE0FF", M.Glass, nil, 0.3)
-			part(model, Vector3.new(c[4] * 0.4, c[3] * 0.8, c[4] * 0.4), at, "#CFF6FF", M.Neon)
+			-- deep blue with a violet heart: the lake's ice round it is pale (the first, pale one melted into it)
+			part(model, Vector3.new(c[4], c[3], c[4]), at, "#1F56C8", M.Glass, nil, 0.25)
+			part(model, Vector3.new(c[4] * 0.45, c[3] * 0.9, c[4] * 0.45), at, "#6A5CFF", M.Neon)
+			-- its point: a cube standing on its corner
+			part(
+				model,
+				Vector3.one * c[4] * 0.72,
+				at
+					* CFrame.new(0, c[3] / 2, 0)
+					* CFrame.Angles(0, 0, math.rad(35.3))
+					* CFrame.Angles(math.rad(45), 0, 0),
+				"#2E6BE0",
+				M.Glass,
+				nil,
+				0.1
+			)
+		end
+		-- dark broken ice at its foot
+		for k = 0, 6 do
+			local a = k / 7 * math.pi * 2
+			part(
+				model,
+				Vector3.new(1.1, 0.7, 0.8),
+				base
+					* CFrame.new(math.cos(a) * 1.9, 0.12, 2.2 + math.sin(a) * 1.6)
+					* CFrame.Angles(math.rad(k * 23 % 40 - 20), a, math.rad(k * 31 % 50 - 25)),
+				if k % 2 == 0 then "#234A86" else "#3A6FB0",
+				M.Ice
+			)
 		end
 		local glow = part(model, Vector3.new(0.2, 0.2, 0.2), base * CFrame.new(0, 3, 0.8), "#FFFFFF", M.SmoothPlastic)
 		glow.Transparency = 1
-		light(glow, "#9FE0FF", 16, 1.4)
+		light(glow, "#5A7BFF", 14, 1.6)
 	end,
 	-- a snare the leopards sprang: the stake pulled over, the empty loop on trampled snow
 	snareSprung = function(model, base)

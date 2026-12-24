@@ -6,9 +6,11 @@
 -- replies go to the caller's system channel; from the panel (remote AdminRun) they come back as result lines.
 -- Players get the attribute "Admin" so the client shows the panel (visibility only; the server always checks).
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage.Shared
@@ -20,6 +22,7 @@ local Blessings = require(Shared.Data.Blessings)
 local Bosses = require(Shared.Data.Bosses)
 local Config = require(Shared.Config)
 local Items = require(Shared.Data.Items)
+local Locale = require(Shared.Util.Locale)
 local Maps = require(Shared.Data.Maps)
 local Monsters = require(Shared.Data.Monsters)
 local Net = require(Shared.Net)
@@ -300,6 +303,28 @@ local function onPanel(player: Player, name: string, raw: any): (boolean, string
 	return ok, err, lines
 end
 
+-- Studio only: the server's twin of AnimLabCall for MCP `execute_luau` (which gets its own copy of the modules, so it
+-- can't call Run): ServerStorage.AdminCall:Invoke("boss cast grimrok leap", playerName?) runs the line for that player
+-- (default: the first one) and answers in JSON { ok, error?, lines } with the replies in English.
+local function installCall()
+	local fn = Instance.new("BindableFunction")
+	fn.Name = "AdminCall"
+	fn.OnInvoke = function(line: any, who: any): string
+		local player = if who then AdminService.FindPlayer(tostring(who)) else Players:GetPlayers()[1]
+		local name, args = AdminArgs.parseLine(tostring(line))
+		if not player or not name then
+			return HttpService:JSONEncode({ ok = false, error = if player then "no command" else "no player" })
+		end
+		local ok, err, replies = AdminService.Run(player, name, args, true)
+		local lines = {}
+		for _, reply in replies do
+			table.insert(lines, Locale.T(reply.key, reply.args, "en"))
+		end
+		return HttpService:JSONEncode({ ok = ok, error = err, lines = lines })
+	end
+	fn.Parent = ServerStorage
+end
+
 function AdminService.Init(registry)
 	for _, serviceName in AdminService.Deps do
 		Context.services[serviceName] = registry.Get(serviceName)
@@ -349,6 +374,9 @@ function AdminService.Start()
 	end
 	folder.Parent = TextChatService
 	Net.Handle("AdminRun", onPanel)
+	if RunService:IsStudio() then
+		installCall()
+	end
 
 	local function flag(player: Player)
 		if AdminService.IsAdmin(player) then

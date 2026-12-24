@@ -260,6 +260,32 @@ def tuft(k, pts, width, thick, role="hair", n=5, prof=5, arch=1.3, **kw):
     part[1][-1] = w.unit(part[1][-1] + 0.9 * w.HEAD.normal(part[0][-1], 0.05))
 
 
+def mouth(k, role="hairdark", inner=(0.130, 0.050, 0.057), outer=(0.255, 0.082, 0.150), lift=(0.010, 0.016, 0.014), n=36):
+    """The hair round the lips of a full beard: one smooth oval edge that the moustache and the locks lie on, so no bare skin
+    shows in wedges between their ends (Studio, 2026-12-24). `inner`, `outer`: the oval's half width, its height over and
+    under the lips' line; `lift`: over the fullest face from the inner edge out, both edges sunk under the skin."""
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    c, s = np.cos(a), np.sin(a)
+    f = np.array([0.0, 0.10, 0.45, 0.80, 1.0])
+    rad = [i + (o - i) * f[None] for i, o in zip(inner, outer)]
+    # the corners a little narrower than an ellipse's, as lips are
+    x = rad[0] * c[:, None]
+    z = rz.MOUTH_Z + np.where(s[:, None] > 0, rad[1], rad[2]) * (np.sign(s) * np.abs(s) ** 1.15)[:, None]
+    P = w.HEAD.front(x, z)
+    N = w.HEAD.normal(P, 0.035)
+    h = np.array([-0.010, lift[0], lift[1], lift[2], -0.010])
+    Q = fitted(P, N, np.broadcast_to(h, x.shape))
+    m = len(f)
+    quads = [(i * m + j, i * m + j + 1, (i + 1) % n * m + j + 1, (i + 1) % n * m + j) for i in range(n) for j in range(m - 1)]
+    V_ = Q.reshape(-1, 3)
+    q = quads[1]
+    if np.cross(V_[q[1]] - V_[q[0]], V_[q[2]] - V_[q[0]]) @ N.reshape(-1, 3)[q[0]] < 0:
+        quads = [q[::-1] for q in quads]
+    # combed down on both sides of the lips
+    uv = np.stack([V_[:, 0] / 0.42, 0.55 + V_[:, 2] * 0.6], -1)
+    k.add(role, V_, w.vertex_normals(V_, quads), uv, quads)
+
+
 # the usual lines: the cheek, up to the hair before the ear; under the jaw; round the lips
 CHEEK = curve({0: 7.0, 7: 6.0, 14: 1.0, 24: -4.0, 40: -6.0, 52: -2.0, 60: 6.0, 67: 20.0, 73: 30.0, 82: 32.0})
 UNDER = curve({0: -51.0, 20: -50.0, 40: -44.5, 60: -36.0, 74: -26.0, 82: -18.0})

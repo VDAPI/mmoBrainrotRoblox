@@ -8751,8 +8751,44 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 429 przy „Failed to upload TexturePack” to limit Roblox na paczki PBR (nowe SurfaceAppearance naraz). Ponawia `tools/studio/retry_textures.luau`
   po 5 sztuk. Przed publikacją start Play po restarcie Studio musi być bez tych linii.
 
+## 2026-12-24 kreator: usta w pełnych brodach
+- 8 pełnych bród ma wokół warg wspólny gładki pierścień włosów (`zarost/_skorupa.mouth`), na którym leżą wąs i kosmyki: bez klinów gołej
+  skóry w kącikach (uwaga z testu w Studio). Podgląd: `podglad.py --views usta`. Miniatury bez zmian.
 ## 2026-12-23 questy: rzecz, o której mówi tekst, stoi w świecie
 - Zgłoszenie właściciela: oszronionego wilka z `firstHunt` nie było widać. Kotwica `frost_carcass` nigdy nie miała modelu (tylko znacznik i
   efekt po użyciu), a w tym miejscu rośnie trawa terenu do pasa. Teraz: duży wilk na boku (model gry, bez ran) w lodzie, płat śniegu 9 studów.
 - Reguła: kotwica questa ma w pobliżu bryłę generatora, model krainy albo wpis w `Logic/QuestThings` (widok sprzed użycia, tylko dla gracza).
   Po przebudowie miejsca: `lune run tools/world_audit.luau <mapa> quests` ma pokazać 0 `BARE`.
+- 2026-12-23 jaskinie R04 (gałąź, przed oceną właściciela): Grota i Serce to dwa osobne commity na wspólnym (tag światła, `heartSoft`);
+  każdy wchodzi na `main` bez drugiego.
+- 2026-12-23 jaskinie R04: kryształy, jaja i żyły Serca biją jednym sercem (`heart`); duże świecące ściany za śpiącymi w kolosach
+  słabiej (`heartSoft`, 18% zamiast 50%), światło dnia wcale.
+- 2026-12-23 jaskinie R04: cztery filary skalne Kryształowej Hali mają promień 0 (stoją tam modele); stare kryształy dostały rdzeń z lodu.
+- 2026-12-23 jaskinie R04: scena `grottoTrappers` stoi przy nowej ścianie z mamutem, kamera omija traperów z modelu.
+
+### bossy: po nocnym teście w Studio (2026-12-24)
+- Silnik gasi lampy daleko od kamery, więc sale bossów muszą się czytać z samego `ambient` (jaśniejszy niż w podglądzie
+  z Blendera), a podłogę areny oświetlają dwie lampy nad nią (`fill` w `tools/kit/boss_halls.py`); limit lamp sali: 12.
+- Portal wyjścia stoi w z 90 (Morvane 82): kapliczka ma 21 studów głębokości i kamera przy wejściu stała w niej.
+- `/boss cast <boss> [id]` woła wybrany cios lub zdarzenie; w Studio bez klawiatury `ServerStorage.AdminCall`.
+
+## 2026-12-24 questy: poprawki po obejrzeniu w Studio
+- Znak śnieżynki przy wilku widzi też postać, która `firstHunt` już oddała (stan po użyciu zostaje na stałe, jak wszędzie); przed użyciem go nie ma.
+- „Zielone sześciany” to kępki trawy z `DecorController` (stojące klocki, widoczne tam, gdzie teren nie ma własnej trawy): teraz cienkie,
+  pochylone kliny, na wszystkich mapach. Na łacie śniegu w Łąkach nic nie rośnie.
+- Ogier: polana na wyżynie nad jarem (578, 147) zamiast szczeliny pod skałą. Przed założeniem uprzęży koń bez siodła i uzdy, po założeniu z nimi;
+  koń bez rzędu to osobna siatka (`gear_mountskin_horse_bare`), bez jej importu zostaje osiodłany.
+- Trzecia tarcza Straży na północnym końcu muru (569, 528). Kryształ na jeziorze ciemnoniebieski z fioletowym sercem.
+
+## 2026-12-23 postac R14: dwa stare stroje na ciele B (Władca Nocy, Wędrowiec Zmierzchu)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_lc_nightlord_black` (1400 -> 600) i `outfit_lc_wanderer_indigo` (1100 -> 500) dostały
+  `bodyB`, dawny wygląd zostaje zastępnikiem do wgrania modeli.
+- Nowa reguła włosów na strój: `HeadB.OUTFIT_STYLES` (`never` / `only`), czyta ją `HeadPieces.hidesHair`. Fryzura z reguły znika cała
+  (głowa bez włosów), wybór gracza w zapisie zostaje. Sztywny kołnierz Władcy: `hair_sidetail`, `hair_twinbraids` i `hair_mane` (zmierzone na
+  rzeźbionych fryzurach: wystają za kołnierz do 0,21, 0,07 i 0,23). Kapelusz Wędrowca: widać tylko krótką, kucyk i wojownika, dolną część.
+- Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
+  czeka na Gwiezdną Suknię.
+
+## 2026-12-24 kreator: podgląd bez nakrycia głowy
+- „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
+  cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.

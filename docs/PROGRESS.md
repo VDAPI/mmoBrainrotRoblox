@@ -67,7 +67,7 @@
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
   (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
-- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (33 stroje), do importu 8 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (35 strojów), do importu 9 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13, `dyes_9` po R14
   (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
   Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
@@ -131,6 +131,9 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **2 stare stroje na ciele B (postac R14, 2026-12-23):** Władca Nocy (600) i Wędrowiec Zmierzchu (500) w kodzie; paczka
+  `garderoba/do_importu/R14-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id). Do tego czasu stary wygląd. Nieobejrzane w Studio:
+  dół peleryny Władcy a broń w biegu, kucyk i warkocz przy kołnierzu, końce pasa Wędrowca a kostur w biegu, kucyk na macie.
 - **3 stare stroje na ciele B (postac R13, 2026-12-23):** Druid Jesieni, Cień i Hrabia (po 500) w kodzie; paczka
   `garderoba/do_importu/R13-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id). Do tego czasu stary wygląd. Nieobejrzane w Studio:
   końce szala Cienia a broń w biegu, luźne końce owijek poza klatką (do 0,22), dół szaty Druida (do 0,08), poły Hrabiego w biegu.
@@ -578,6 +581,9 @@
   Kamieniu Księżycowym w Wilczych Zagajnikach (inny obszar).
 - **Jaskinie R03** (2026-12-23): modele Kopalni, Leża i Kuźni (ocena 3 × 100) czekają na import 3 paczek (i skał z R01) oraz przegląd
   w Studio (kolizja z prostych brył, opary Leża, lawa Kuźni pod nowymi modelami).
+- **Jaskinie R04** (2026-12-23): modele Lodowej Groty i Serca Lodowca (ocena 2 × 100) czekają na import 2 paczek (i skał z R01) oraz
+  przegląd w Studio (kolizja z prostych brył, płaskie rzeczy Groty 0,05–0,3 st. nad terenem, bicie serca, kolosy we wnękach, brama
+  bossa między łapami). Lodowa Twierdza jeszcze bez modeli.
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona
