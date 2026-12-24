@@ -43,7 +43,7 @@ def glb(path, loc, yaw=0.0, keep=None, shift=0):
             for m in o.data.materials:
                 p = m.node_tree.nodes.get('Principled BSDF')
                 p.inputs['Emission Color'].default_value = (*srgb('#FFB35C'), 1)
-                p.inputs['Emission Strength'].default_value = 2.0
+                p.inputs['Emission Strength'].default_value = 0.55
 
 
 cob = [material('cob%d' % i, c, 0.92) for i, c in enumerate(('#6F6C67', '#64615C', '#77736C', '#6A655D'))]
@@ -79,8 +79,8 @@ def person(x, y, c1, yaw=0.0):
 
 
 # model -> spill of its own neon (render only), a figure for the scale, cameras (from, to, lens)
-SPILL = {'ogrodek': [(-5.5, -2.5, 3.9, 60), (-4.6, 2.7, 3.9, 60), (4.6, 3.2, 3.9, 60), (7, -2.7, 3.9, 60), (3.0, -5.4, 5.4, 70), (7, 5.2, 5.4, 70), (10, 0, 5.4, 60)],
-         'herold': [(-4, -3.3, 5.6, 260), (4, -3.3, 5.6, 260)], 'woz': [(-4.2, -0.6, 4.2, 110)],
+SPILL = {'ogrodek': [(-5.5, -2.5, 3.9, 60), (-4.6, 2.7, 3.9, 60), (4.6, 3.2, 3.9, 60), (7, -2.7, 3.9, 60), (4.8, -6.0, 7.0, 70), (4.8, 5.2, 6.6, 70), (9.6, 0, 6.6, 60)],
+         'herold': [(-5.5, -4.3, 5.0, 200), (5.5, -4.3, 5.0, 200)], 'woz': [(-4.2, -0.6, 4.2, 110)],
          'owoce': [(-4.75, -3.1, 5.4, 90), (4.75, -3.1, 5.4, 90), (-1.1, 2.0, 5.2, 90)]}
 MAN = {'ogrodek': (1.9, -4.2, 0.2), 'herold': (-6.9, -2.2, 0.6), 'woz': (-7.6, 0.6, 0.9), 'owoce': (7.4, -1.4, 0.9)}
 CAMS = {'ogrodek': ((-15, -23, 9.5, -0.5, 0, 3.6, 30), (19, 17, 9, 0, 0, 3.4, 28), (3.4, -11.5, 6.4, -3.6, 0.8, 3.4, 25)),
@@ -145,5 +145,5 @@ for s in SHOTS:
     v = [float(t) for t in os.environ['CAM'].split(',')] if i == 'cam' else CAMS[k][int(i) - 1]
     cam.location, cd.lens = v[:3], v[6]
     cam.rotation_euler = (Vector(v[3:6]) - Vector(v[:3])).to_track_quat('-Z', 'Y').to_euler()
-    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), 'v1_%s.png' % s)
+    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), 'v2_%s.png' % s)
     bpy.ops.render.render(write_still=True)
