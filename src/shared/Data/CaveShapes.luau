@@ -1248,7 +1248,7 @@ byMap.frostpeak_hold = {
 		{ kind = "niche", x = -51, z = 103, r = 34, h = 50, plan = "rect", hx = 31, hz = 14, rot = 45, ceil = "vault" },
 		{ kind = "niche", x = 48, z = -46, r = 26, h = 48, plan = "rect", hx = 24, hz = 14, rot = -45, ceil = "vault" },
 		{ kind = "niche", x = 177, z = -26, r = 42, h = 40, plan = "rect", hx = 10, hz = 42, ceil = "vault" },
-		{ kind = "niche", x = 130, z = -84, r = 22, h = 34, plan = "rect", hx = 20, hz = 8, ceil = "vault" },
+		{ kind = "niche", x = 130, z = -84, r = 22, h = 26, plan = "rect", hx = 16, hz = 8, ceil = "vault" },
 		{ kind = "niche", x = -110, z = -115, r = 22, h = 30, plan = "rect", hx = 21, hz = 10, ceil = "vault" },
 		{ kind = "niche", x = 158, z = 146, r = 32, h = 34, plan = "rect", hx = 31, hz = 10, dy = 2, ceil = "vault" },
 		{ kind = "niche", x = -105, z = 114, r = 26, h = 28, plan = "rect", hx = 23, hz = 12, rot = 9, ceil = "vault" },
