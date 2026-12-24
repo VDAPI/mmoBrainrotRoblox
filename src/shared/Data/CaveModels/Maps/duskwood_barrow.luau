@@ -79,8 +79,8 @@ return {
 			rot = 0,
 			s = { 1.1, 1.1, 1 },
 			lights = {
-				{ p = { 0, 0, 10 }, color = "#A45CFF", range = 40, brightness = 1.9 },
-				{ p = { 0, 0, 25 }, color = "#A45CFF", range = 40, brightness = 1.8 },
+				{ p = { 0, 0, 7 }, color = "#B78CFF", range = 40, brightness = 2.6 },
+				{ p = { 0, -3, 13 }, color = "#B78CFF", range = 40, brightness = 1.6 },
 			},
 		} :: any,
 		{ model = "cave_barrow_rib_02", p = { -48.93, 0, 4.26 }, rot = -112.5, s = { 1, 1, 1 } } :: any,
@@ -158,8 +158,8 @@ return {
 			s = { 1.7, 1.7, 1.7 },
 			lights = {
 				{ p = { 0, -12.5, 9.5 }, color = "#FFB35C", range = 40, brightness = 1.8 },
-				{ p = { -10, 4, 19 }, color = "#9FB4E8", range = 40, brightness = 1.9 },
-				{ p = { 8, -9, 24 }, color = "#9FB4E8", range = 40, brightness = 1.7 },
+				{ p = { -10, 4, 19 }, color = "#9FB4E8", range = 38, brightness = 1 },
+				{ p = { 2, -13, 19 }, color = "#9FB4E8", range = 40, brightness = 2.3 },
 			},
 		} :: any,
 		{ model = "cave_barrow_tomb_01", p = { 88, 0, -76 }, rot = -48, s = { 0.95, 0.95, 0.95 } } :: any,
@@ -171,7 +171,7 @@ return {
 			p = { 88, 0, 27 },
 			rot = -140,
 			s = { 1.05, 1.05, 1.05 },
-			lights = { { p = { 0, 0, 8 }, color = "#A45CFF", range = 36, brightness = 1.6 } },
+			lights = { { p = { 0, 0, 8 }, color = "#A45CFF", range = 32, brightness = 0.8 } },
 		} :: any,
 		{ model = "cave_barrow_charms_01", p = { 72, 27.97, -72 }, rot = 72, s = { 1.3, 1.3, 1.1 }, fine = true } :: any,
 		{
@@ -180,9 +180,9 @@ return {
 			rot = -90,
 			s = { 1.06, 1.06, 1.06 },
 			lights = {
-				{ p = { 10, -22, 2 }, color = "#A45CFF", range = 38, brightness = 1.8 },
-				{ p = { 6, -21, 34 }, color = "#A45CFF", range = 40, brightness = 1.5 },
-				{ p = { -13, -25, 21 }, color = "#9FB4E8", range = 40, brightness = 2.1 },
+				{ p = { 10, -22, 2 }, color = "#A45CFF", range = 30, brightness = 0.7 },
+				{ p = { 6, -21, 34 }, color = "#FFE2BE", range = 34, brightness = 0.9 },
+				{ p = { -11, -24, 19 }, color = "#FFE2BE", range = 38, brightness = 2 },
 			},
 		} :: any,
 		{
@@ -236,7 +236,7 @@ return {
 			s = { 1.2, 1.15, 1.32 },
 			lights = {
 				{ p = { -13, -13, 6 }, color = "#B8D070", range = 36, brightness = 1 },
-				{ p = { 1, -15, 13 }, color = "#C9CBE0", range = 38, brightness = 1.7 },
+				{ p = { 1, -15, 13 }, color = "#C9CBE0", range = 36, brightness = 1.2 },
 			},
 		} :: any,
 		{ model = "cave_barrow_burrow_01", p = { -99.45, -0.42, -219.68 }, rot = -53, s = { 1, 1, 1.02 } } :: any,
@@ -351,8 +351,8 @@ return {
 			rot = -180,
 			s = { 1.8, 1.8, 1.8 },
 			lights = {
-				{ p = { 0, -9.5, 13.6 }, color = "#A45CFF", range = 40, brightness = 2.2 },
-				{ p = { -3, 11, 15 }, color = "#9FB4E8", range = 40, brightness = 2.4 },
+				{ p = { 0, -9.5, 13.6 }, color = "#A45CFF", range = 36, brightness = 1.4 },
+				{ p = { -7, -13, 15 }, color = "#9FB4E8", range = 40, brightness = 2 },
 				{ p = { 3, 9.5, 24 }, color = "#9FB4E8", range = 40, brightness = 2.4 },
 			},
 		} :: any,
