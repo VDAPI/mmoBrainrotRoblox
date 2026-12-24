@@ -3840,6 +3840,12 @@
    "i": 94,
    "src": "tylko_2d/kosmetyki/mountskin_dragonslayer.png"
   },
+  "kosmetyki/mountskin_dragonslayer_b": {
+   "atlas": "shop",
+   "h": "51323f28815b",
+   "i": 704,
+   "src": "tylko_2d/kosmetyki/mountskin_dragonslayer_b.png"
+  },
   "kosmetyki/mountskin_drake_obsidian": {
    "atlas": "shop",
    "h": "e4cc0ab08f14",
@@ -3905,6 +3911,12 @@
    "h": "b8189bc99ffc",
    "i": 293,
    "src": "tylko_2d/kosmetyki/mountskin_lion_desert.png"
+  },
+  "kosmetyki/mountskin_lion_desert_b": {
+   "atlas": "shop",
+   "h": "337931868c98",
+   "i": 705,
+   "src": "tylko_2d/kosmetyki/mountskin_lion_desert_b.png"
   },
   "kosmetyki/mountskin_lion_sun": {
    "atlas": "shop",
@@ -4799,6 +4811,12 @@
    "h": "d69c10c7c2b1",
    "i": 17,
    "src": "tylko_2d/kosmetyki/pet_wisp.png"
+  },
+  "kosmetyki/pet_wisp_b": {
+   "atlas": "shop",
+   "h": "2047c0a25c18",
+   "i": 706,
+   "src": "tylko_2d/kosmetyki/pet_wisp_b.png"
   },
   "kosmetyki/title_bountyhunter": {
    "atlas": "shop",
@@ -7526,6 +7544,7 @@
   "ui_shop_09.png": "aaf8e3253c77",
   "ui_shop_10.png": "6588d0542d8d",
   "ui_shop_11.png": "f11e2f8e7b46",
+  "ui_shop_12.png": "2acb66b9fe79",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",
