@@ -1,4 +1,32 @@
-# Wpisy do plików wspólnych: swiat.woz-kupiecki v01
+# Wpisy do plików wspólnych: swiat.woz-kupiecki v02
+
+v02 (2026-12-24, po ocenie krytyków 67: „goły trawnik, brak bruku, brak bramy, pusty środek, zwykła karczma, gołe tyły
+kramów”). Zastępuje v01 pod tą samą nazwą `world_merchant_waystation_01`; **ten sam początek układu, skala 1, obrót,
+droga na y −57; punkt odrodzenia (0, −14), wędrowny kupiec (1, −34) i jego wóz (−3, −28) wolne jak dotąd.**
+
+## Co się zmieniło
+- **Plac**: ubita ziemia z wytartym brukiem w kręgach wokół ogniska, pas bruku do traktu i drugi do ganku karczmy
+  (`paving`, bez kolizji, wierzch 0.3 nad trawą).
+- **Brama** nad zjazdem (x −12 / 14, y −48.3): dwa słupy na kamiennych stopach, łukowata belka pod daszkiem z gontu,
+  szeroka tablica z krytym wozem na dwóch krótkich łańcuchach, latarnie i proporce; przejazd 26 szeroki, 9 st. pod tablicą.
+- **Karczma** od nowa (`inn`): kamienny parter, krzywe piętro, ochrowy wykusz z własnym szczytem i kuflem, lukarny,
+  okrągła wieżyczka schodowa pod łupkiem (do 39), głęboki ganek; skrzydło stajenne z siennikiem i końmi (`stable_wing`).
+- Nowe: skład kupców przy wozach (53, −35.5), studnia (10.5, 12) z korytem, tablica ogłoszeń, niskie murki, sznury
+  lampek nad placem, donice, deskowe tyły kramów z dywanami, skrzyniami i dzbanami (`stall_back`).
+- Zostały na miejscach: oba kryte wozy z towarem, kramy, ognisko, koniowiąz, zagroda, kamień milowy, drogowskaz.
+- Przesunięte: stoły (−43.5, 20) i (−17, 25), wózek (4, 33), latarnie (lista `LAMPS`, wyższe: 7), trzy drzewa.
+
+## Dane
+- 30 007 trójkątów, 22 obiekty `postoj_<element>` (każdy < 5 000), obrys x −65.4…63.4, y −51.5…59.7, wys. do 39.
+- Nowe materiały: `rdza*`, `lupek*`, `gont*` → RoofShingles; `bruk*` → Cobblestone; `ziemia` → Ground; `tynk_o`, `tynk_z`,
+  `dynia`, `kwiat3` → SmoothPlastic; reszta jak w v01.
+- **Zmiana w danych ustawienia**: `sink` 0.3 → 0.1 (inaczej bruk ginie pod trawą). Kolizje i światła: `waystation_collision`
+  i wpis w `tools/kit/world_models.py`. Wszystko w osobnym commicie „wiring”, razem z importem nowego GLB.
+- Dym: komin karczmy (−41.8, 40.9, 33.2). Miejsce (world_room): plac 20.5 st. (było 19.3), wjazd 22 (było 28).
+
+---
+
+# v01 (poprzednia wersja; punkty niewymienione wyżej nadal obowiązują)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu
 w skali przydrożnego postoju (cel 90–120 studów; wyszło 128 × 107 z drzewami i krawężnikiem).
