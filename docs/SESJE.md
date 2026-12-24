@@ -18559,3 +18559,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `CO-WGRAC-jaskinie-R04.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
 - `Data/CaveModels` (`Light.tag`), `TownFxController` (`heartSoft`), `Data/CaveShapes.byMap` dwóch map i fixture, `Data/Ambience` (trzy
   dźwięki Groty), `Data/Cutscenes` (`grottoTrappers`), `CaveDress/Heart` (rdzeń starych kryształów), `tools/PerfCells`. Bez Studio.
+
+## 2026-12-24 bossy: poprawki po nocnym teście w Studio
+- Światło i kolory podłóg czterech sal (`tools/kit/boss_halls.py` → `Data/CaveModels/Maps/dungeon_*`), przedsionek
+  Grimroka szerszy (`Data/CaveShapes`), portale wyjścia (`Data/Portals`), bez drobnicy (`DecorController`).
+- Komenda ciosów: `Logic/BossCasts`, `Entities/Boss`, `BossScripts/*`, `Admin/Monsters`, `AdminService` (`AdminCall`
+  tylko w Studio), opis wywołania w `docs/ANIMACJE.md`, test `bosscasts.spec`.
