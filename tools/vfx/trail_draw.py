@@ -228,7 +228,7 @@ def dune(rng, w, h):
     light it has. A long rounded back to the wind with a few fine ripples, a crisp crest, and past it the blue shade of
     its lee, torn into tongues that all point back and away with the wind."""
     lump, wander, dust = grain(rng, w, h, 5, 3), grain(rng, w, h, 3, 2), grain(rng, w, h, 40, 2)
-    raw = grain(rng, w, h, 13 if w > h else 7, 3, 1, 0.30)
+    raw = grain(rng, w, h, 5 if w > h else 4, 3, 1, 0.45)
 
     def tongue(u, v):  # streaks that run off to the lee and back
         return raw(u + 0.30 * (v - 0.5), v)
@@ -245,10 +245,10 @@ def dune(rng, w, h):
         back = 0.70 + 0.10 * t + 0.16 * (ripple - 0.55) + 0.26 * (lump(u, v) - 0.5) + 0.10 * (dust(u, v) - 0.5)
         back += 0.26 * math.exp(-(((t - 0.97) / 0.10) ** 2)) - 0.22 * (1 - smoothstep(0.0, 0.32, t))
         d = max(0.0, v - c)
-        far = 0.19 + 0.30 * (tongue(u, v) - 0.4) + 0.16 * (lump(u, 0.7) - 0.5) * (1 - 0.6 * thin)
+        far = 0.22 + 0.26 * (tongue(u, v) - 0.4) + 0.16 * (lump(u, 0.7) - 0.5) * (1 - 0.6 * thin)
         lee = 0.32 + 0.34 * smoothstep(0.05, 0.20, d) + 0.34 * (tongue(u, v) - 0.5) + 0.14 * (dust(u, v) - 0.5)
         over = smoothstep(-0.006, 0.014, v - c)
-        return smoothstep(0.02, 0.30, t + 0.24 * (lump(u, v) - 0.5)) * (1 - smoothstep(0.25 * far, 1.15 * far, d)), back + (lee - back) * over
+        return smoothstep(0.02, 0.30, t + 0.24 * (lump(u, v) - 0.5)) * (1 - smoothstep(0.15 * far, 1.35 * far, d)), back + (lee - back) * over
 
     return fn
 
@@ -386,7 +386,7 @@ def draw_melt_stream(key, w, h):
 
     def left(u, v):  # the last of the snow, in scraps along the edges
         r = abs(v - middle(u))
-        return smoothstep(0.52, 0.64, m(u, v) + 0.10 * (f(u, v) - 0.5)) * smoothstep(0.16, 0.23, r) * (1 - smoothstep(0.27, 0.42, r + 0.25 * (f(u, v) - 0.5)))
+        return smoothstep(0.50, 0.70, m(u, v) + 0.03 * (f(u, v) - 0.5)) * smoothstep(0.17, 0.25, r) * (1 - smoothstep(0.27, 0.42, r + 0.08 * (f(u, v) - 0.5)))
 
     snow = looked(field(w, h, lambda x, y: left(x / w, y / h)), w, h, True)
 
@@ -503,49 +503,72 @@ def draw_star_thread(key, w, h):
 
 
 def draw_snow_crest(key, w, h):
-    """Snow the wind strips off a drift: dense and low where it leaves the snow, it goes up and to +U at some 40 degrees
-    (on a band 1.6 times as wide as high), opens, parts into strands and thins out to powder at its blown end."""
+    """Spindrift: a cloud of powder the wind strips off a whole stretch of the drift, not one quill. Many soft streamers,
+    each from its own place along the foot, all go up and to +U the same way, some 46 degrees on a band 1.8 times as wide
+    as high (from the player's camera, which looks down on it, about 40): blue shade low down, lit on top, thinning out
+    at a ragged blown end into grains."""
     rng = rng_for(key)
-    strand, fine, lump = grain(rng, w, h, 3, 4, 1, 4), grain(rng, w, h, 8, 3, 1, 3), grain(rng, w, h, 9, 4)
-
-    def at(u, up):  # how far along it, how far off its middle (1 = its edge)
-        s = (u - 0.13 - 0.10 * (up - 0.4)) / 0.68
-        t = max(0.0, s)
-        middle = 0.08 + 0.68 * t**0.95 + 0.030 * math.sin(6 * t)
-        return s, (up - middle) / (0.17 + 0.25 * t**0.8)
-
-    def thick(u, v):
-        up = 1 - v
-        s, n = at(u, up)
-        if s <= -0.15 or s >= 1.25:
-            return 0.0
-        t = max(0.0, s)
-        flow = strand(0.5 * u, 0.5 + n * 0.17 + 0.05 * t) - 0.45  # the strands follow it as it opens
-        torn = 2.9 * flow * (0.35 + 1.0 * t) + 1.3 * (fine(u, 0.5 + n * 0.22) - 0.5) * (0.4 + t)
-        body = 1.22 - 0.90 * n * n - 0.38 * t**1.7 + torn
-        return smoothstep(0.0, 1.05, body) * smoothstep(-0.15, 0.10, s) * (1 - smoothstep(0.75, 1.2, s + 0.3 * (fine(u, v) - 0.5)))
-
-    body = looked(field(w, h, lambda x, y: thick(x / w, y / h)), w, h, False)
-
-    def fn(u, v):
-        a = body(u, v)
-        s, n = at(u, 1 - v)
-        over = 0.6 * body(u - 0.01, v - 0.05) + 0.4 * body(u - 0.02, v - 0.10)  # what lies between it and the light
-        light = 0.98 - 0.46 * over + 0.45 * (lump(u, v) - 0.5) + 0.55 * (a - body(u, v + 0.03))
-        foot = 1 - smoothstep(0.80, 0.965, v + 0.12 * (lump(v, u) - 0.5))  # it comes out of the drift: no edge there
-        return a * foot * (0.60 + 0.40 * a), snow_tone(clamp01(light))
-
+    wide = 1.8
     p = Paint(w, h)
-    p.img = painted(w, h, fn).resize((w * K, h * K), Image.Resampling.BICUBIC)
-    for _ in range(80):  # grains the wind has let go of
-        s = rng.random() ** 0.6 * 1.1
-        x, y = 0.18 + 0.70 * s, 0.10 + 0.70 * s + rng.gauss(0, 0.05 + 0.10 * s)
-        r = rng.uniform(0.0014, 0.0036)
-        if 0.05 < x < 0.95 and 0.05 < y < 0.93:
-            p.put(p.oval(x, y, r * 1.5, r * 2, 0.5), "#F4F9FF" if rng.random() < 0.7 else "#A9BDD3", rng.uniform(0.5, 0.95))
-    out = p.img.resize((w, h), Image.Resampling.LANCZOS)
-    out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0.03, 0.03)))
-    return out
+
+    def streamer(foot, turn, long, thick, color, much, soft):
+        line = []
+        for i in range(13):
+            t = i / 12
+            a = turn + 0.22 * (0.5 - t)  # it lies down a little as it goes
+            line.append(((foot + long * t * math.cos(a)) / wide, 0.04 + long * t * math.sin(a)))
+        p.put(p.stroke(line, lambda t: thick * (0.55 + 0.75 * t) * math.sin(math.pi * min(1.0, 0.16 + 0.84 * t)) ** 0.7 + 0.0008, soft),
+              color, much)
+
+    def length(f):  # one long tongue, one shorter behind it
+        return 1.30 - 0.45 * f + 0.15 * math.sin(11 * f + 0.4)
+
+    for _ in range(30):  # the body, in its own shade
+        f = rng.random()
+        streamer(0.10 + 0.72 * f, math.radians(rng.uniform(42, 48)), length(f) * rng.uniform(0.60, 1.0), 0.040,
+                 rng.choice(("#9FB9D6", "#B6CBE2")), 0.24 - 0.10 * f, 0.018)
+    for _ in range(60):  # the lit powder over it, most of it at its near end
+        f = rng.random() ** 1.6
+        streamer(0.08 + 0.70 * f, math.radians(rng.uniform(42, 50)), length(f) * rng.uniform(0.45, 1.05), rng.uniform(0.008, 0.026),
+                 rng.choice(("#F6FAFF", "#E3EDF8", "#FFFFFF")), rng.uniform(0.18, 0.40) * (1 - 0.6 * f), rng.uniform(0.004, 0.012))
+    for _ in range(16):  # puffs in it
+        f, t = rng.random(), rng.uniform(0.05, 0.8)
+        a = math.radians(48)
+        x, y = (0.10 + 0.70 * f + length(f) * t * math.cos(a)) / wide, 0.05 + length(f) * t * math.sin(a)
+        size = rng.uniform(0.020, 0.045)
+        p.put(p.oval(x, y, size, size * 1.7, 0.6, 0.012), rng.choice(("#FFFFFF", "#E8F1FB", "#B9CDE4")), rng.uniform(0.2, 0.4))
+
+    # the wind tears it: the cloud is bent and eaten away by eddies drawn out along the wind, more the further it goes, so
+    # neither its edge nor its foot is a clean line
+    sheet = p.done()
+    body, tint = looked(sheet.getchannel("A"), w, h, False), sheet.convert("RGB").load()
+    warp, eddy = grain(rng, w, h, 4, 4), grain(rng, w, h, 5, 5)
+    c, z = math.cos(math.radians(46)), math.sin(math.radians(46))
+    out = Image.new("RGBA", (w, h))
+    px = out.load()
+    for y in range(h):
+        for x in range(w):
+            u, v = (x + 0.5) / w, (y + 0.5) / h
+            far = smoothstep(0.10, 0.85, 1 - v)
+            bent = (0.05 + 0.10 * far) * (warp(u, v) - 0.5)
+            su, sv = clamp01(u + bent), clamp01(v + 1.4 * bent)
+            along, across = u * wide * c + (1 - v) * z, (1 - v) * c - u * wide * z
+            hole = eddy(0.30 * along, 0.75 * across + 0.5)
+            much = 1.25 * body(su, sv) - (0.45 + 1.25 * far) * smoothstep(0.36, 0.72, hole)
+            foot = 1 - smoothstep(0.68, 0.95, v + 0.34 * (warp(v, u) - 0.5) + 0.10 * u)
+            much = smoothstep(0.0, 1.0, much) * foot
+            grey = 1.04 - 0.34 * smoothstep(0.3, 0.7, hole)
+            r, g, b = tint[min(w - 1, int(su * w)), min(h - 1, int(sv * h))]
+            px[x, y] = (min(255, int(r * grey)), min(255, int(g * (0.3 + 0.7 * grey))), min(255, int(b * (0.55 + 0.45 * grey))), int(240 * much))
+    q = Paint(w, h)
+    q.img = out.resize((w * K, h * K), Image.Resampling.BICUBIC)
+    for _ in range(110):  # grains the wind has let go of
+        start, along, a = rng.uniform(0.10, 0.80), rng.random() ** 0.5 * 1.25, math.radians(rng.uniform(42, 50))
+        x, y = (start + along * math.cos(a)) / wide, 0.05 + along * math.sin(a)
+        r = rng.uniform(0.0016, 0.0042)
+        if 0.05 < x < 0.95 and 0.10 < y < 0.93:
+            q.put(q.oval(x, y, r * 1.3, r * 1.9, 0.7), "#F4F9FF" if rng.random() < 0.7 else "#A9BDD3", rng.uniform(0.4, 0.9))
+    return q.done(edge_window(w, h, 0.03, 0.03))
 
 
 def weathered(img, key):

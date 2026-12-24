@@ -274,6 +274,10 @@ function TrailFx.new(
 		end
 		return { at = at, emitters = emitters }
 	end
+	local over = 0
+	for _, mark in walk.marks do
+		over = math.max(over, if mark.front then mark.front + mark.lift + 0.1 else 0)
+	end
 	-- one of every size: a burst has the size of its emitter
 	local starAt: { [number]: Star }, branchAt: { [number]: Star } = {}, {}
 	if walk.links then
@@ -571,6 +575,7 @@ function TrailFx.new(
 			end
 			local size, tilt = TrailWalk.built(stand, step)
 			local x, y, z, ux, uz = TrailWalk.place(stand, walk.life, step, age)
+			l.beam.ZOffset = if age > 0.25 then over else 0 -- over the prints, which come nearer then (TrailWalk.front)
 			tall *= stand.height * size
 			local way = if right.X * ux + right.Z * uz < 0 then -right else right
 			local up = Vector3.yAxis * math.cos(tilt) + way * math.sin(tilt) -- it leans round its foot

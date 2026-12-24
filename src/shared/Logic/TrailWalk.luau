@@ -559,8 +559,8 @@ function TrailWalk.stand(stand: Stand, life: number, age: number): (number, numb
 	local tall = smooth(up) * (1 + stand.over * math.sin(math.pi * clamp01(t / stand.grow - 0.45)))
 	local gone = smooth((u - stand.fade) / (1 - stand.fade))
 	return tall * (1 - stand.sink * gone),
-		0.6 + 0.4 * smooth(up),
-		(1 - stand.alpha) * smooth((up - 0.15) * 2) * (1 - gone),
+		0.35 + 0.65 * smooth(up), -- it grows whole, not out of a flat streak
+		(1 - stand.alpha) * smooth((up - 0.3) * 2) * (1 - gone),
 		stand.rise * u * u
 end
 

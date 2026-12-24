@@ -36,7 +36,7 @@ TRAILS = {
         "Pod krokiem ziemia pęka do białości i wyrzuca cztery ostre odłamki, które raz odbijają się od ziemi.",
         "Pęknięcia żarzą się bursztynem, a potem zostaje po nich wypalona ziemia."],
         "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i odłamki (wybrane)"),
-    "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 1, [
+    "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 5, [
         "Za biegnącym ciągnie się jedna wydma śniegu z jasnym grzbietem, niebieskim cieniem i odciskami butów.",
         "Wiatr zrywa z niej pióropusze: ukośnie w górę i do tyłu, wszystkie w tę samą stronę."],
         "A: sama zaspa (odrzucona: płaska)", "B: zaspa i zrywany śnieg (wybrane)"),
@@ -44,7 +44,7 @@ TRAILS = {
         "Pod każdym krokiem topnieje śnieg: mokra ziemia, kałuża, trawa, a z nich wyrastają kwiaty.",
         "Polany łączy strużka wody. Lewa stopa zostawia przebiśniegi, prawa krokusy, z gasnącej kępy lecą płatki."],
         "A: same polany i strużka (odrzucone: za skromne)", "B: polany z kwiatami (wybrane)"),
-    "trail_mist": ("Mglisty Ślad", "rycerz", "plaski", 3, 3, 3, [
+    "trail_mist": ("Mglisty Ślad", "rycerz", "plaski", 3, 3, 4, [
         "Za biegnącym płynie rzeka mgły, przy każdym kroku zwija się w wir.",
         "Z niej po obu stronach wstają zakapturzone zjawy, suną za graczem z wyciągniętą ręką i rozpływają się."],
         "A: sama rzeka mgły (odrzucona: znów tylko mgła)", "B: zjawy z mgły (wybrane)"),
