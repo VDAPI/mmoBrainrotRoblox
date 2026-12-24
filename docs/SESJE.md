@@ -18620,3 +18620,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 
 ## 2026-12-24: miasto, poprawki po zrzutach z gry
 - Noc (`Data/Maps`, `Config.LampLight`), teren przy Wielkich Schodach (`tools/kit/town_models.py` `plac_ground`), Koszarowa i domy (`docs/miasto/tools/plan.py`), ogrody przy Placu Czterech Ścieżek i Domu Kompanii (`extras.py`).
+## 2026-12-24 jaskinie R04b: wnętrze Zamarzniętej Twierdzy z Blendera (ocena 100)
+- Sztuka `art/zespol/jaskinie/twierdza/` (v4, koszary v5 z większym wyłomem, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
+  `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
+- `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.
