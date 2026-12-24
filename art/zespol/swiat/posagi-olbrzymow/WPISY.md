@@ -16,7 +16,7 @@ Ten sam środek, obrót, skala w grze (1,42), droga, kładka, schody i stół sz
   (−18, 52)→(−28, 58), (52, 62)→(52, 60).
 - Kolory skał #626973 / #757C86 / #525963, nowy `zar` #FF7A30 (Neon). Światła mis: 28 / 1,8, #FF9447, na z 6,6 (stół 9,6); latarnie kładki z 6,5.
 - Kolizje: misy (walec r 2,3, h 5), każdy kamień krawędzi (murek do 2,7: przeskakiwany), kamienie w narożach stołu, głowa r 5,4 h 12.
-- 31 965 trójkątów, 14 obiektów (głowy olbrzymów osobno: `posagi_glowy`), każdy < 5 000. `v02.glb`, `v02_1..4.png`, `v02_montaz.png`.
+- 31 963 trójkątów, 14 obiektów (głowy olbrzymów osobno: `posagi_glowy`), każdy < 5 000. `v02.glb`, `v02_1..4.png`, `v02_montaz.png`.
 
 Nie edytowałem plików wspólnych. Poniżej jest to, co trzeba dopisać przy wstawianiu do gry. To pierwsza wersja i od razu
 duża, zgodnie z lekcją z obozów (małe v1 dostały 22–32, powiększone 100).
