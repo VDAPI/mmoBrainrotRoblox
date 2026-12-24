@@ -30,6 +30,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 - `qa_ride.luau`: runs the game's own QuadMotion on the mount's rest rig and prints the bone turns per frame.
 - `kon_baza.py`: **the ready base of every horse set**: the horse's shells, saddle, girth, stirrups, flank plate, their
   weights and styles (`HorseSet`, `base_styles`, `lay_tooled`, `run`). Do not copy or re-measure any of it.
+- `kon_kupiec.py`: the merchant's set on that base, without armour (a rug and a saddlebag hide the old stirrups).
 - `kon_pogromca.py`: the dragonslayer set on that base; the pattern of a signature. A new species needs its own shells (axes
   and angle ranges in `HorseSet.__init__`).
 
@@ -90,9 +91,9 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    from 0.17 under the flap down to y 2.03), closed on the horse's side fore and aft with a hidden column 0.24 inside the horse.
    **It is a piece of armour, not a bag**: three versions of one leather leaf (plain, folded, patched) all read as a sack. Now
    it is six things with a job each: the leather it hangs on (`skirt`: narrow lames laid like roof tiles, `lay_lames`, each with a
-   pale cut edge and a seam), a stiff pointed plate with a rolled rim (`guard`, shape in `PLATE_*`; next point), two riveted straps
+   pale cut edge and a seam; since the merchant's set plain smooth leather, `lay_plain`), a stiff pointed plate with a rolled rim (`guard`, shape in `PLATE_*`; next point), two riveted straps
    0.16 wide that carry the plate: from the band under its rim up on to the flap's edge (`hangers`; both behind the ridge, where the flap is right
-   above, so they run straight up; one put under the tread had to slant and sank in the leather), the stirrup well clear of it, a buckled strap back to the girth (`guard_strap`),
+   above, so they run straight up; one put under the tread had to slant and sank in the leather; changed again, see 16), the stirrup well clear of it, a buckled strap back to the girth (`guard_strap`),
    so plate, girth and breastplate make one belt of armour, and a burnt cloth behind the lower edge that closes the pocket from
    below (its ends go inside the horse; without them the old stirrup shows from under the belly in the trot).
    No strip of that leather may be flat and dark: up to v9 it was, and between tread and plate it read as filling.
@@ -125,6 +126,36 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    behind the calf, its head forward, the ground beaten dark round it; under the calf the leather is rubbed pale. One bold
    silhouette with cut lines; fine pattern is gone at 110 px a stud.
 
+16. **Changes of the base after v11** (critic, before the second set; the dragonslayer GLB in the game is still v11 and was not exported again):
+   - the plate's two straps sit at 20% and 80% of its width (`HANGERS`, -37 and 37 degrees). The front one starts under the sole and runs
+     back to the flap's front corner in one stitched curve laid over the leather (`hangers` lifts it clear of whatever is under it);
+   - the leather behind them is smooth and dark and ends lower (`SK_FRONT` 2.768), so 0.13 of air shows between tread and plate rim;
+   - the bow has an eye on its crown (`EYE`, a slot whose bar runs along the horse); the leather is looped round that bar and goes straight up
+     to its buckle, 0.13 wide (was 0.10), its width along the horse from end to end. For that the bow stands 0.18 ahead of the ball.
+   Dragonslayer on the new base, measured only: 10 096 triangles before the export drops empty ones (v11: 9960). Take ~60 off it before
+   exporting it again.
+17. **What hangs under a cape.** Undersides of three long capes, standing (the gallop lifts them): height over the ground at |x| 0 / 0.6 / 1.0 / 1.3.
+   `.` = no cape there. Anything behind the saddle stays under the lowest of them; `check` counts what stands out (`..._nad_peleryna`,
+   with the bare horse's own points as `kon`), the board `peleryny` shows it.
+
+   | z | zelazny_lord | straznik_lasu | wladca_nocy |
+   |---|---|---|---|
+   | 0.5 | 4.99 / 4.78 / 4.16 / . | 3.13 / 5.25 / 4.03 / 4.03 | 5.45 / 5.05 / 5.24 / 4.33 |
+   | 0.7 | 4.79 / 4.44 / 3.91 / . | . / 4.06 / 3.50 / 3.72 | 4.75 / 4.56 / 4.76 / 3.80 |
+   | 0.9 | 4.41 / 4.26 / 3.56 / . | . | 4.33 / 4.30 / 4.27 / 3.46 |
+   | 1.1 | 4.21 / 4.09 / 3.51 / . | . | 3.97 / 4.12 / 3.83 / . |
+   | 1.3 | 4.03 / 3.90 / 3.60 / . | . | 3.66 / 3.91 / 3.51 / . |
+   | 1.5 | 3.80 / 3.61 / . / . | . | 3.34 / 3.65 / 3.34 / 3.21 |
+
+   So a tall load behind the saddle is impossible; what is seen past a cape is what hangs *below y 3.2 and outside |x| 1.3* at z 1.0.
+18. **A set without armour** overrides `skirt` (see `Merchant.skirt`). Its cloth bends one way only: how far it stands out (`OUT_X`) depends on the
+   place along the horse, not on the height, and its columns stand at even steps along the cloth. Laid on the pocket `sk` (v2) the stripes went
+   zigzag and fanned out behind the stirrup. The lifted old stirrup needs |x| 1.16 for z -1.4..-0.95 at y 2.0-2.85. Three hidden curtains: before it,
+   behind it and on the belly's side (seen from under the far flank in the gallop); a hem at y 1.82.
+   `GIRTH_OVER` lifts the girth over a cloth; `CANTLE`, `POMMEL`, `BOW_SLOT` shape and re-material the bows.
+19. What hangs free goes in `CFG["hangs"]`: `check` then counts its points inside the horse in every pose (`wiszace_w_koniu`). Hang it rigidly
+   on one spot of the croup (`point_bind`), never on the skin's own weights.
+
 ### The next horse set, step by step
 1. Copy `kon_pogromca.py`'s head and tail (imports, `run(...)`) to `kon_<name>.py`; `class X(HorseSet)` with an empty `signature`
    already builds, fits and renders: the saddle, girth, stirrups, skirt and pad. Run `--only measure` once: this is the zero.
@@ -147,7 +178,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 
    plus `metal`, `frame`, `rivets` (colours) and `soot`, `dents`, `wear`. Change **at least two of the three** against every set
    already made, or the next set looks like a recolour; no triangles change.
-   Taken: Pogromca Smoka = box + dragon scale + steel ridge (add your set's three here).
+   Taken: Pogromca Smoka = box + dragon scale + steel ridge (add your set's three here). Kupiecki juk has no plate.
 
        st["guard"] = flank_plate(fill_engraved("#1F2A36", "#C9A45A"), "band", lay_rib_rope("#B08A4A"),
                                  metal="#3E444B", frame="#C9A45A", rivets="#C9A45A")
