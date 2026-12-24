@@ -37,13 +37,83 @@ for _s, _p in (("brassp", (0.50, 0.60, 0.0, 0.0)), ("canvas", (0.93, 0.0, 0.0, 0
 # ---------------------------------------------------------------------------------------------------------- painters
 def brass(seed, layers=(), rivets=None, dents=4, wear=18, col=BRASS, patina=0.30, dens=1.0):
     """Hammered brass: tarnish in the hollows, dents, scratches, a bright rubbed edge."""
-    lay = [L.lay_dents(dents, seed, (0.05, 0.11), 0.16)] + list(layers)
+    lay = [lay_beaten(col, seed), L.lay_dents(dents, seed, (0.05, 0.11), 0.22)] + list(layers)
     if rivets:
         lay.append(ZL.lay_rivets(**dict(dict(offset=0.05, spacing=0.13, size=(0.012, 0.020), col=BRASS_E, seed=seed,
                                              skip=0.05, jitter=0.3), **rivets)))
     lay.append(ZL.lay_plate_wear(seed + 30, wear, 0.32, 0))
-    lay.append(L.lay_edge_wear(BRASS_E, 0.6, 0.016, seed))
+    lay.append(lay_worn_rim(seed))
     return dict(kind="brass", col=col, patina=patina, density=dens, layers=lay)
+
+
+def lay_beaten(col=BRASS, seed=1, size=0.085):
+    """Takes the brushed streaks of the outfits' brass out (on plates this wide they read as wood grain) and beats the sheet
+    instead: shallow hammer marks lit from above, wide clouds of tarnish that go nearly black in the hollows."""
+    def f(cv):
+        r = np.random.default_rng(seed + 500)
+        n = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.26), r)
+        q = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), r)
+        gx, gy = np.floor(cv.su / size), np.floor(cv.sv / size)
+        best, bx, by, bt = np.full(cv.img.shape[:2], 9.0), 0.0, 0.0, 0.0
+        for i in (-1, 0, 1):  # the nearest hammer mark
+            for j in (-1, 0, 1):
+                a, b = gx + i, gy + j
+                h = lambda k: np.modf(np.abs(np.sin(a * 127.1 + b * 311.7 + k * 74.7 + seed) * 43758.5))[0]  # noqa: B023,E731
+                x, y = cv.su / size - (a + 0.5 + 0.7 * (h(1) - 0.5)), cv.sv / size - (b + 0.5 + 0.7 * (h(2) - 0.5))
+                d = np.hypot(x, y)
+                on = d < best
+                best, bx, by, bt = np.where(on, d, best), np.where(on, x, bx), np.where(on, y, by), np.where(on, h(3), bt)
+        c = np.broadcast_to(P.hexf(col), cv.img.shape) * (1.0 + 0.10 * (bt - 0.5) - 0.26 * by * np.clip(best * 1.6, 0, 1) - 0.05 * bx)[..., None]
+        cv.img = c.astype(np.float32)
+        dark = np.clip(0.48 * smooth(0.05, 0.75, n + 0.35 * q) + 0.18 * smooth(0.55, 0.85, best), 0, 1)
+        cv.img = L.mix(cv.img, "#4A3214", dark * float(np.clip(min(cv.W, cv.H) / 0.5, 0.45, 1.0)))
+        cv.hgt = 0.55 * np.clip(best, 0, 0.8) ** 2
+    return f
+
+
+def lay_worn_rim(seed=1, glow="#F3DDA2", soot="#22160A"):
+    """The edge of a plate: rubbed to pale metal on the lip, black grime caught right behind it."""
+    def f(cv):
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.06), np.random.default_rng(seed + 90))
+        d = np.minimum(np.minimum(cv.sv, cv.H - cv.sv), cv.edge if not cv.closed else 9.0)
+        k = float(np.clip(min(cv.W, cv.H) / 0.8, 0.35, 1.0))  # (a small disc is not all rim)
+        g = smooth(0.030, 0.052, d) * smooth(0.055 + 0.080 * k, 0.055, d) * np.clip(0.62 + 0.4 * n, 0.2, 1)
+        cv.img = L.mix(cv.img, soot, g * 0.62 * k)
+        cv.img = L.mix(cv.img, glow, smooth(0.040, 0.012, d) * np.clip(0.80 + 0.5 * n, 0.25, 1) * 0.85)
+    return f
+
+
+def lay_bead(bottom=None, top=None, w=0.040, glow="#F3DDA2"):
+    """Paint of a rolled rim that is there in the mesh (`beaded`): a bright round, a black crease beside it. The centre of the
+    round in studs from the piece's edge."""
+    def f(cv):
+        for c, x in ((bottom, cv.sv), (top, cv.H - cv.sv)):
+            if c is None:
+                continue
+            n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.07), np.random.default_rng(7))
+            d = x - c
+            cv.img = L.mix(cv.img, "#1A1007", np.exp(-((d - w * 1.15) / 0.016) ** 2) * 0.80)
+            cv.img = L.mix(cv.img, BRASS, smooth(w * 0.95, w * 0.75, np.abs(d)))
+            cv.img = L.mix(cv.img, glow, np.exp(-((d - 0.004) / (w * 0.42)) ** 2) * np.clip(0.72 + 0.45 * n, 0.2, 1))
+            cv.hgt = cv.hgt + 0.9 * np.sqrt(np.clip(1 - (d / w) ** 2, 0, 1)) - 0.8 * np.exp(-((d - w * 1.15) / 0.014) ** 2)
+    return f
+
+
+def beaded(rows, nn, bottom=True, top=False, r=0.022):
+    """Two more rows along an edge of a plate (row 0 = its lower edge): the sheet rolled over a wire, which stands out from
+    the plate by `r` and shows its thickness against the body."""
+    rows, nn = np.asarray(rows, float), np.asarray(nn, float)
+
+    def edge(a, b, n):
+        d = unit(b - a)  # into the plate
+        return [a + d * r * 0.3 + n * r * 1.1, a + d * r * 2.0 + n * r * 1.0, a + d * r * 2.7]
+    if bottom:
+        e = edge(rows[0], rows[1], nn[0])
+        rows, nn = np.concatenate([np.array(e), rows[1:]]), np.concatenate([nn[:1], nn[:1], nn[:1], nn[1:]])
+    if top:
+        e = edge(rows[-1], rows[-2], nn[-1])[::-1]
+        rows, nn = np.concatenate([rows[:-1], np.array(e)]), np.concatenate([nn[:-1], nn[-1:], nn[-1:], nn[-1:]])
+    return rows, nn
 
 
 def lay_lamellae(w=0.15, y0=0.10, y1=0.86, cord=TURQ, seed=1):
@@ -269,6 +339,7 @@ def base_styles():
     st["girth"] = leather("#452A1A", 14, rub=0.25, stitch=False, layers=[lay_band()])
     st["stirrupstrap"] = leather("#6A4024", 15, rub=0.45, rub_col="#A67C50", stitch=False, layers=[L.lay_stitches((0.026,), ends=False, col="#D8BE8A", seed=8), lay_holes()])
     st["fender"] = leather(LEATHER, 16, layers=[L.lay_stitches((0.045,), col="#B99A66", seed=9), lay_light_rim(col="#A67C50")], stitch=False, rub=0.35)
+    st["apron"] = leather("#452A1A", 18, rub=0.35, rub_col="#9A7650", stitch=False, layers=[L.lay_stitches((0.085, 0.12), col="#B99A66", seed=11)])
     st["harness"] = leather("#3B2417", 17, rub=0.30, stitch=False, layers=[L.lay_stitches((0.05, 0.085), seed=10)])
     st["bowrim"] = leather(LEATHER_D, 7, layers=[lay_bow_rim()], stitch=False, rub=0.0)
     st["pad"] = leather("#3E2718", 8, rub=0.3)
@@ -377,6 +448,9 @@ class LionSet:
         hair = (gr != "torso") & (gr != "limb") & (((p[:, 1] > 3.72) & (p[:, 2] < -0.3)) | ((p[:, 2] < -1.95) & (p[:, 1] > 3.3)))
         elbow = (p[:, 1] < 2.35) & (p[:, 2] < -0.45) & (p[:, 2] > -1.25) & ~self.strap
         self.coat = ~self.tail & ~self.mane & ~hair & (p[:, 1] > 0.62) & ~elbow & ~self.pads
+        # (nor the lion's own strap where my girth runs behind it and leaves it bare)
+        self.bare = self.strap & (p[:, 1] < self.GIRTH_LOW[0] - 0.05)
+        self.coat &= ~self.bare
         self.b_croup = L.surface_bind(st, self.croup_skin, 8)
         self.b_chest = L.surface_bind(st, self.chest_skin, 12)
         self.b_saddle = L.point_bind(st, V(CX, 3.5, 0.45), self.barrel_skin & (np.abs(x) < 0.45) & (p[:, 1] > 3.0), 40)
@@ -468,7 +542,7 @@ class LionSet:
         dn = unit(dn)
         x = unit(np.cross(dn, V(0.2, 0.1, 1)))
         y = np.cross(dn, x)
-        rows = [[p + dn * r * a + (x * math.cos(t) + y * math.sin(t)) * r * q for t in np.linspace(0, 2 * math.pi, 7)[:-1]]
+        rows = [[p + dn * r * a + (x * math.cos(t) + y * math.sin(t)) * r * q for t in np.linspace(0, 2 * math.pi, 6)[:-1]]
                 for a, q in ((1.9, 0.55), (1.25, 1.0), (0.45, 0.72))]
         self.st.grid(name, np.array(rows), "nail", "bell", bind, part, closed=True, uv="norm", share="bell",
                      inside=p + dn * r, caps=(p + dn * r * 2.05, p), dens=1.8)
@@ -502,6 +576,7 @@ class LionSet:
             P0, N = self.br(z[None], a * sd, 0.050 + 0.05 * np.exp(-((z[None] + 0.22) / 0.22) ** 2) * smooth(95, 70, a))
             st.plate(f"flap{sd}", P0[:, ::sd], "hide", "flap%d" % sd, b, "Siodlo", N[:, ::sd], thick=0.04, dens=1.5)
         self.girth()
+        self.apron()
         lean = math.tan(math.radians(9))
         ph = np.radians(np.linspace(-82, 82, 11))
         co, si = np.cos(ph), np.sin(ph)
@@ -550,6 +625,8 @@ class LionSet:
 
     GIRTH = ((-1.0, -0.055, -0.12), (-1.0, 0, 0.035), (0, 0, 0.045), (1.0, 0, 0.035), (1.0, 0.055, -0.12))  # across: half widths, + z, height over the strap
 
+    GIRTH_BACK, GIRTH_THIN, GIRTH_LOW = 0.20, 0.30, (2.40, 1.95)  # low on the sides: how far back the band goes, how much narrower
+
     def girth(self):
         """One closed band over the lion's own strap, from flap to flap round the belly: flat on top, its long edges tucked down
         into the fur. Every point takes the weights of the strap right under it (`snug` then finishes them pose by pose):
@@ -569,11 +646,28 @@ class LionSet:
         R, Z, H = (np.interp(a, a[~np.isnan(A)], np.asarray(A)[~np.isnan(A)]) for A in (np.array(R), np.array(Z), np.array(H)))
         R, Z = np.maximum(gaussian_filter1d(R, 1.0, mode="nearest"), R - 0.01), gaussian_filter1d(Z, 2.0, mode="nearest")
         H = gaussian_filter1d(np.maximum(H + 0.02, 0.17), 1.5, mode="nearest")
-        i = np.nonzero((np.arange(67) % 2 == 0) | (np.abs(a - 182) < 18))[0]  # closer under the belly, where the strap is torn most
-        a, R, Z, H = a[i], R[i], Z[i], H[i]
+        # low on the sides the elbow folds back over the lion's strap in the gallop: there the band leaves the strap and runs behind it
+        low = smooth(*self.GIRTH_LOW, 2.75 + np.cos(np.radians(a)) * R)
+        Z, H = Z + self.GIRTH_BACK * low, H * (1 - self.GIRTH_THIN * low)
+        i = np.arange(0, 67, 2)
+        a, R, Z, H, low = a[i], R[i], Z[i], H[i], low[i]
         way = np.stack([np.sin(np.radians(a)), np.cos(np.radians(a)), 0 * a], -1)
-        rows = np.array([V(CX, 2.75, 0) + way * (R + o)[:, None] + (Z + H * k + w)[:, None] * V(0, 0, 1) for k, w, o in self.GIRTH])
-        st.grid("girth", rows, "hide", "girth", L.surface_bind(st, self.strap, k=3), "Popreg", uv="trap", dens=0.85)
+        lie = 4 * low * (1 - low)  # where it leaves the strap its front edge lies on it
+        rows = []
+        for k, w, o in self.GIRTH:
+            z = Z + H * k + w
+            shell = np.hypot(*(self.br(z, (a + 180) % 360 - 180)[0] - V(CX, 2.75, 0))[:, :2].T)
+            r = R * (1 - low) + shell * low + o + (0.006 - o) * lie * (k < 0) * (o < 0)
+            r = r + 0.05 * np.exp(-((a - 180) / 32) ** 2) * (o > 0)  # the tufts of the belly
+            rows.append(V(CX, 2.75, 0) + way * r[:, None] + z[:, None] * V(0, 0, 1))
+        rows = np.array(rows)
+        on_strap, on_fur = L.surface_bind(st, self.strap, k=3), L.surface_bind(st, self.barrel_skin & ~self.strap, k=8)
+
+        def bind(pos):
+            k = smooth(*self.GIRTH_LOW, pos[:, 1])[:, None]
+            return on_strap(pos) * (1 - k) + on_fur(pos) * k
+        bind.keep = on_strap.keep
+        st.grid("girth", rows, "hide", "girth", bind, "Popreg", uv="trap", dens=0.85)
         st.pieces[-1].tube_path = [L.vec(V(CX, 2.75, z)) for z in np.linspace(-0.8, 0.2, 9)]  # the faces look away from the belly's axis
         mid = rows[2]
         for sd in (-1, 1):
@@ -663,8 +757,8 @@ class LionSet:
             c = self.TREAD + ac * 0.035
             pt = lambda a, s, y: (c + fw * a + ac * s + V(0, y, 0)) * m  # noqa: E731
             rows = []
-            for a, y in ((-0.24, 0.03), (-0.10, 0.0), (0.12, 0.0), (0.29, 0.0), (0.39, 0.03)):
-                k = 0.90 if a in (-0.24, 0.39) else 1.0
+            for a, y in ((-0.24, 0.03), (-0.10, 0.0), (0.12, 0.0), (0.29, 0.0), (0.375, 0.03)):
+                k = 0.90 if a in (-0.24, 0.375) else 1.0
                 rows.append([pt(a, s * w * k, y + h) for s, h in ((-1, 0), (1, 0), (1, -0.05), (-1, -0.05))])
             rows = np.array(rows)
             st.grid(f"tread{sd}", rows, "brassp", "tread", b, "Strzemiona", closed=True, inside=c * m, share="tread",
@@ -672,7 +766,7 @@ class LionSet:
             ea, es, top = self.EYE
             for e in (-1, 1):  # side walls: broad at the sole, drawn up to the eye
                 g = []
-                for a0, a1, y, s in ((-0.16, 0.38, -0.02, e * w), (0.02, 0.37, 0.12, e * (w + 0.014)), (0.13, 0.37, 0.36, es * 0.35 + e * w * 0.86),
+                for a0, a1, y, s in ((-0.10, 0.345, -0.02, e * w), (0.07, 0.342, 0.11, e * (w + 0.018)), (0.165, 0.350, 0.34, es * 0.35 + e * w * 0.86),
                                      (ea - 0.045, ea + 0.045, top - 0.05, es + e * w * 0.42)):
                     g.append([pt(a0 + (a1 - a0) * q, s, y) for q in (0, 0.5, 1)])
                 g = np.array(g)
@@ -686,17 +780,16 @@ class LionSet:
                              for s in (-w * 0.46, w * 0.46)])
             st.grid(f"eye{sd}", rows, "brassp", "stirrup", b, "Strzemiona", closed=True, share="eye", inside=rows.mean((0, 1)),
                     caps=(rows[0].mean(0), rows[1].mean(0)))
-            # the fender: a lobe of the saddle on the shoulder, the leather comes out under it
-            z = np.linspace(-0.77, -0.24, 6)
+            # the fender: a lobe of the saddle laid on the apron, its edges turned down to it; the leather comes out under it
+            z = np.linspace(-0.73, -0.24, 6)
             q = np.linspace(-1, 1, 6)
-            off = np.interp(z, (-0.77, -0.68, -0.50, -0.42, -0.27), (0.070, 0.065, 0.020, 0.035, 0.105))
-            P0, N = self.br(z[None], (16 + np.linspace(1, 0, 4)[:, None] * (24 - 5 * np.abs(q)[None] ** 2.5)) * sd, off[None])
-            st.plate(f"fender{sd}", P0[:, ::sd], "hide", "fender", b, "Siodlo", N[:, ::sd], thick=0.04, dens=1.3)
+            off = np.interp(z, (-0.73, -0.52, -0.24), self.LOBE)
+            P0, N = self.br(z[None], (13 + np.linspace(1, 0, 4)[:, None] * (24 - 5 * np.abs(q)[None] ** 2.5)) * sd, off[None])
+            st.plate(f"fender{sd}", P0[:, ::sd], "hide", "fender", b, "Siodlo", N[:, ::sd], thick=0.06, dens=1.3)
             # the leather
             o = pt(ea, es, top)
-            up = self.br(-0.725, 31 * sd, 0.045)[0]
             low = self.br(-0.725, 38 * sd, 0.085)[0]  # where it leaves the shoulder
-            up = self.br(-0.725, 26 * sd, 0.050)[0]
+            up = self.br(-0.67, 25 * sd, 0.050)[0]  # its end, under the lobe
             c0, c1 = o + V(0, 0.055, 0) + fw * m * 0.015, (o + low) / 2 + V(sd * 0.045, 0.02, -0.055)
             h = np.linspace(0, 1, 5)[:, None]
             path = np.concatenate([(1 - h) ** 2 * c0 + 2 * h * (1 - h) * c1 + h ** 2 * low, [up]])
@@ -722,6 +815,29 @@ class LionSet:
                     caps=(rows[0].mean(0), rows[-1].mean(0)), inside=o)
 
     LEATHER_W = 0.066
+    LOBE = (0.090, 0.066, 0.080)
+
+    def apron(self):
+        """The front of the saddle: one hide over the withers from the pommel down both shoulders to the gussets and the girth,
+        close to the body, so that nothing between the seat and the shoulder plates stands open. Its rear edge goes with the
+        saddle, its front edge with the shoulders."""
+        t = np.linspace(-1, 1, 13)
+        a = 73 * t
+        front = -0.735 + 0.24 * np.exp(-(a / 24) ** 2)
+        s = np.linspace(0, 1, 5)[:, None]
+        z = front[None] * (1 - s) - 0.19 * s
+        off = np.interp(z, (-0.74, -0.55, -0.30, -0.19), self.APRON) - 0.02 * smooth(30, 0, np.abs(a))[None] * smooth(-0.35, -0.2, z)
+        P0, N = self.br(z, a[None], off)
+        skin = L.surface_bind(self.st, self.barrel_skin | self.side_skin, 12)
+        rear = self.b_saddle
+
+        def bind(pos):
+            k = smooth(-0.62, -0.30, pos[:, 2])[:, None]
+            return rear(pos) * k + skin(pos) * (1 - k)
+        bind.keep = skin.keep
+        self.st.plate("apron", P0, "hide", "apron", bind, "Fartuch", N, thick=0.05, sides="blr", dens=0.9)
+
+    APRON = (0.045, 0.030, 0.028, 0.025)
 
     def harness(self):
         """Leather over the grey tack modelled into the lion: a flap beside the breast strap and a gusset behind the shoulder
@@ -771,10 +887,11 @@ def run(make, styles, gear, title, old, variant, **cfg):
     st.density = G.pack(st.pieces, L.ATLAS, 4, mode="guillotine")
     baked = L.Baked(st, gear)
     frames = B.poses(h, a.out)
-    L.settle(L.Clash(st.m, baked, h.coat, B.NOT_WORN + ("Popreg", "Nagolenniki")), [f for _, f in frames], rounds=3 if a.fast else 6,
+    L.settle(L.Clash(st.m, baked, h.coat, B.NOT_WORN + ("Popreg", "Nagolenniki", "Fartuch")), [f for _, f in frames], rounds=3 if a.fast else 6,
              rigid=("lame", "buckle", "tread", "wall", "eye", "sleeve", "coin", "tassel", "bell", "greave", "boss", "disc", "roll", "spike"))
     h.snug(baked, [f for _, f in frames])
     q, all_ = h.st.m.pos, h.coat | h.pads
+    h.snug(baked, [f for _, f in frames], "apron", 26, 0.03, all_ & (q[:, 1] > 2.7) & (q[:, 2] > -1.1) & (q[:, 2] < 0.1))
     for sd in (-1, 1):  # the leather over the lion's grey tack: skin just as torn
         side = all_ & ((q[:, 0] - CX) * sd > 0.3) & (q[:, 1] > 2.2) & (q[:, 1] < 4.0)
         h.snug(baked, [f for _, f in frames], f"gusset{sd}", 26, 0.03, side & (q[:, 2] > -1.75) & (q[:, 2] < -0.40))
@@ -786,4 +903,12 @@ def run(make, styles, gear, title, old, variant, **cfg):
     paths = L.texture(st, baked, styles(), a.out, a.variant, ao=8 if a.fast else 24)
     glb = os.path.join(a.out, f"{gear}.glb")  # the file name becomes the mesh name the game looks up
     tris, verts = baked.export(glb, paths)
+    # per part as exported: without the collapsed triangles at the tips, so that the parts add up to the total
+    me = baked.ob.data
+    me.calc_loop_triangles()
+    t = np.array([tuple(q.vertices) for q in me.loop_triangles])
+    p = baked.rest[t]
+    t = t[np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) > 1e-9]
+    part = np.array([q.part for q in st.pieces])[baked.piece[t[:, 0]]]
+    info["czesci"] = {str(k): int((part == k).sum()) for k in dict.fromkeys(part)}
     B.run(h, baked, paths, a, frames, dict(info, glb=os.path.basename(glb), trojkaty=tris, wierzcholki=verts))

@@ -19,7 +19,7 @@ import lew_baza as B  # noqa: E402
 from lew_baza import CANVAS, CX, TURQ, TURQ_D, P, ZL, LionSet, brass, leather  # noqa: E402
 
 RUST = "#8F3B2A"
-PATCHES = [(-0.36, 0.60, 0.19, 0.155, -8, "#8A5A46"), (0.38, 0.30, 0.20, 0.145, 11, "#B79B62"), (-0.12, 0.16, 0.16, 0.115, 5, "#7F918A")]
+PATCHES = [(-0.34, 0.63, 0.17, 0.135, -8, "#A5715A"), (0.36, 0.42, 0.18, 0.125, 11, "#B08F55")]
 
 
 def styles():
@@ -27,19 +27,19 @@ def styles():
     none = dict(kind="cloth", weave=0.0, fold_amount=0.0, edge_light=0.0)
     for k in range(4):
         st["croup%d" % k] = brass(30 + k, [B.lay_lamellae(0.155, 0.10, 0.80, seed=k), B.lay_enamel(0.84, 0.93, seed=k)], None, 3, 22)
-        st["pauld%d" % k] = brass(40 + k, [B.lay_enamel(0.50, 0.64, seed=9 + k)] if k else [lay_shell(), B.lay_enamel(0.14, 0.21, seed=9)], dict(where="bottom", offset=0.055, spacing=0.12), 5, 26)
+        st["pauld%d" % k] = brass(40 + k, [B.lay_enamel(0.54, 0.68, seed=9 + k), B.lay_bead(0.085)] if k else [lay_shell(), B.lay_enamel(0.175, 0.24, seed=9), B.lay_bead(0.085)], dict(where="bottom", offset=0.175, spacing=0.12), 5, 26)
     st["boss"] = brass(50, [B.lay_sun(0, 0.5, 0.075, 12, 0.23)], None, 1, 10)
     st["sundisc"] = brass(51, [B.lay_sun(0, 0.5, 0.115, 16, 0.31)], None, 3, 18)
     st["face"] = brass(52, [B.lay_enamel(0.60, 0.70, seed=3)], dict(where="edges", offset=0.045, spacing=0.10), 5, 26, dens=1.4)
-    st["greave"] = brass(53, [lay_joints(), B.lay_enamel(0.72, 0.84, seed=4)], dict(where="bottom", offset=0.05, spacing=0.10), 5, 26)
+    st["greave"] = brass(53, [lay_joints(), B.lay_enamel(0.68, 0.79, seed=4), B.lay_bead(0.085, 0.100)], dict(where="bottom", offset=0.165, spacing=0.10), 5, 26)
     st["plaque"] = brass(54, [B.lay_sun(0, 0.5, 0.03, 8, 0.075)], None, 0, 4)
     st["coin"] = brass(55, [], None, 0, 3, col="#A97F3E", patina=0.35)
     st["bell"] = brass(56, [L.lay_grad([(0, "#1C140A"), (0.16, "#2A1D0E"), (0.22, "#C79A4C"), (0.6, "#A67C3A"), (1, "#7A5A2A")])], None, 0, 4)
     st["gem"] = dict(none, col=TURQ, mottle=0.25, layers=[L.lay_grad([(0, TURQ_D), (0.6, TURQ), (1, "#7FC4B8")])])
     st["tongue"] = leather("#54331F", 9, stitch=False, rub=0.5, rub_col="#A07A50", layers=[lay_studs()])
     for name, seed, patches in (("canvas", 5, PATCHES), ("canvasin", 6, [(-x, y, w, h, -a, c) for x, y, w, h, a, c in PATCHES])):
-        st[name] = dict(kind="cloth", col="#C2AA78" if seed == 5 else "#B39B6C", weave=0.07, weave_period=0.035, mottle=0.10, slub=0.06, fold_amount=0.45, layers=[
-            lay_sail(), ZL.lay_wool_folds(0.16, 0.06), lay_bleach(), B.lay_patches(patches), B.lay_dust(0.20, 0.12),
+        st[name] = dict(kind="cloth", col="#D8C598" if seed == 5 else "#C4AE7E", weave=0.07, weave_period=0.035, mottle=0.10, slub=0.06, fold_amount=0.45, layers=[
+            lay_sail(), ZL.lay_wool_folds(0.24, 0.13), lay_bleach(), B.lay_patches(patches), B.lay_dust(0.20, 0.12),
             L.lay_stitches((0.05,), col="#6B4A2C", seed=seed)])
     st["quilt"] = dict(kind="cloth", col="#B79C6C", weave=0.06, mottle=0.12, slub=0.05, fold_amount=0.0, layers=[lay_diamonds(), B.lay_dust(0.35, 0.4)])
     st["pole"] = leather("#4B3524", 11, rub=0.5, stitch=False, rub_col="#8C6A46", layers=[L.lay_ridges(5, 3, 0.35, 5)])
@@ -61,20 +61,27 @@ def lay_studs(n=2):
     return f
 
 
-def lay_sail(col="#1F5F5E", line="#C08A3C"):
-    """The fan's field: a broad turquoise border (V 0 = its free edge), bleached in patches, two lines, canvas inside."""
+def lay_sail(col="#1F6A68", line="#A9702E", band=(0.105, 0.285), seams=5, seed=12):
+    """The sail's field (V 0 = its free edge): light canvas sewn of panels, one turquoise band with lozenges along the hem
+    and a thin woven stripe above it. The cloth has to outweigh the colour, or the poles make it a dragon's wing."""
     def f(cv):
-        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.14), np.random.default_rng(12))
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.14), np.random.default_rng(seed))
         lum = cv.img.mean(2, keepdims=True) / max(1e-4, float(cv.img.mean()))
-        k = smooth(0.585, 0.575, cv.V) * smooth(0.075, 0.085, cv.V)
-        a = (k * np.clip(0.97 - 0.18 * np.clip(n, 0, 1), 0, 1))[..., None]
-        cv.img = cv.img * (1 - a) + P.hexf(col) * lum * a
-        for v, w in ((0.64, 0.016), (0.70, 0.009), (0.30, 0.016)):
-            cv.img = L.mix(cv.img, line, np.exp(-((cv.V - v) / w) ** 4) * 0.85)
-        # a row of toothed lozenges in the border
-        t = np.modf(cv.U * 9 + 0.5)[0] - 0.5
-        d = np.abs(t) * 2.2 + np.abs(cv.V - 0.44) / 0.085
-        cv.img = L.mix(cv.img, line, (d < 1.0) * (d > 0.50) * 0.75)
+        for k in range(1, seams):  # flat-felled seams between the panels, from root to hem
+            x = (cv.U - k / seams + 0.012 * np.sin(cv.V * 7 + k)) * cv.W
+            cv.mul(1 - 0.34 * np.exp(-((x - 0.022) / 0.007) ** 2) + 0.10 * np.exp(-(x / 0.014) ** 2))
+            st = (np.abs(np.abs(x) - 0.012) < 0.004) * (np.modf(cv.sv / 0.045 + 9)[0] > 0.4)
+            cv.img = L.mix(cv.img, "#6B4A2C", st * 0.6)
+            cv.hgt = cv.hgt + 0.7 * np.exp(-(x / 0.016) ** 2)
+        a, b = band
+        k = smooth(b + 0.005, b - 0.005, cv.V) * smooth(a - 0.005, a + 0.005, cv.V)
+        k = (k * np.clip(0.95 - 0.25 * np.clip(n, 0, 1), 0, 1))[..., None]
+        cv.img = cv.img * (1 - k) + P.hexf(col) * lum * k
+        for v, w, c in ((b + 0.030, 0.010, line), (0.50, 0.012, col), (0.535, 0.006, line)):
+            cv.img = L.mix(cv.img, c, np.exp(-((cv.V - v) / w) ** 4) * 0.80)
+        t = np.modf(cv.U * 11 + 0.5)[0] - 0.5
+        d = np.abs(t) * 2.4 + np.abs(cv.V - (a + b) / 2) / 0.070
+        cv.img = L.mix(cv.img, "#E6D3A2", (d < 1.0) * (d > 0.45) * 0.85)
     return f
 
 
@@ -170,12 +177,14 @@ class DesertLion(LionSet):
                     rows[:, -1, 0] = sd * np.minimum(rows[:, -1, 0] * sd, self.sh(sd, rows[:, -1, 1], rows[:, -1, 2], 0.03)[0][:, 0] * sd + 0.02)
                     rows[:, -2, 0] = rows[:, -2, 0] * 0.8 + rows[:, -1, 0] * 0.2
                 nn = L.grid_normals(rows, V(sd, 0.2, 0))
-                b = self.rigid(rows[1, 4] - nn[1, 4] * 0.1, self.shoulder_skin if k else self.pads, 40)
-                st.plate(f"lame{k}{sd}", rows[:, ::-sd], "brassp", "pauld%d" % k, b, "Naramienniki", nn[:, ::-sd], thick=0.05,
+                boss_at, boss_n = rows[1, 4], nn[1, 4]
+                rows, nn = B.beaded(rows, nn)
+                b = self.rigid(boss_at - boss_n * 0.1, self.shoulder_skin if k else self.pads, 40)
+                st.plate(f"lame{k}{sd}", rows[:, ::-sd], "brassp", "pauld%d" % k, b, "Naramienniki", nn[:, ::-sd], thick=0.055,
                          roll=0.014, sides="blr", dens=1.1)
                 if k == 1:
-                    p = rows[1, 4] + nn[1, 4] * 0.01
-                    self.disc(f"boss{sd}", p, nn[1, 4], 0.235, "boss", b, "Naramienniki")
+                    p = boss_at + boss_n * 0.01
+                    self.disc(f"boss{sd}", p, boss_n, 0.235, "boss", b, "Naramienniki")
             # tongues of leather with studs under the last lame
             for j, qq in enumerate((-0.62, -0.31, 0.0, 0.31, 0.62)):
                 z = -1.465 + 0.43 * qq
@@ -256,7 +265,7 @@ class DesertLion(LionSet):
         for g, (s, wd, droop, m) in enumerate(((0.46, 0.38, 0.10, 7), (0.66, 0.58, 0.10, 11), (0.88, 0.56, 0.08, 9))):
             t = np.linspace(-wd, wd, m * 2 + 1)
             p, n = self.nk(s - 0.18 * np.abs(t) ** 2, t, 0.02)
-            st.tube(f"garland{g}", p[::1], 0.016, "canvas", "cord", self.b_neck, "Monety", sides=3, share="garland", cap=False)
+            st.tube(f"garland{g}", p[::2], 0.016, "canvas", "cord", self.b_neck, "Monety", sides=3, share="garland", cap=False)
             for j in range(m):
                 q, nn = p[j * 2 + 1], n[j * 2 + 1]
                 r = 0.058 + 0.016 * (j % 3 == 1)
@@ -276,6 +285,9 @@ class DesertLion(LionSet):
         d = np.broadcast_to(np.stack([np.sin(t), 0 * t, -np.cos(t)], -1), (nv, nu, 3))
         return L.Shell(m, L.face_mask(m, mask), org, d, reach=0.7, soft=1.0), mask & (p[:, 1] > 0.5)
 
+    # height along the leg and distance from it, front leg and hind leg: the top closes in on the leg
+    GREAVE = {True: ((0.22, 0.055), (0.50, 0.044), (0.78, 0.036)), False: ((0.36, 0.040), (0.56, 0.030), (0.74, 0.026))}
+
     def greaves(self):
         st = self.st
         for sd in (-1, 1):
@@ -283,15 +295,17 @@ class DesertLion(LionSet):
                 sh, skin = self.limb(sd, front)
                 t = np.linspace(-0.38, 0.38, 9)  # straps close it behind, over the lion's feathers
                 pt = np.cos(t * 2 * math.pi)
-                hs = ((0.22, 0.048), (0.50, 0.042), (0.82, 0.058)) if front else ((0.36, 0.040), (0.56, 0.028), (0.80, 0.038))
+                hs = self.GREAVE[front]
                 rows = np.array([sh.at(h + (0.10 * np.clip(pt, 0, 1) ** 3 if h > 0.7 else 0) - (0.03 * pt if h < 0.4 else 0), t % 1.0, o) for h, o in hs])
                 c = rows.reshape(-1, 3).mean(0) + V(0, 0, 0.12)
                 b = self.rigid(c, skin, 60)
                 nn = unit((rows - rows.mean(1, keepdims=True) + V(0, 0, -0.12)) * [1, 0, 1])
-                st.plate(f"greave{sd}{front}", rows, "brassp", "greave", b, "Nagolenniki", nn, thick=0.075, roll=0.016, share=f"greave{front}", dens=1.0)
-                for y in ((0.30, 0.70) if front else (0.42, 0.72)):  # two straps close it behind
+                rows, nn = B.beaded(rows, nn, bottom=False, top=True)
+                st.plate(f"greave{sd}{front}", rows, "brassp", "greave", b, "Nagolenniki", nn, thick=0.115, roll=0.016,  # (turned in to the leg all round)
+                         share=f"greave{front}", dens=1.0)
+                for y in ((0.30, 0.67) if front else (0.42, 0.65)):  # two straps close it behind
                     tt = np.linspace(0.34, 0.66, 7)
-                    p = np.array([sh.at(y + dy, tt, 0.035) for dy in (-0.085, 0.085)])
+                    p = np.array([sh.at(y + dy, tt, 0.030) for dy in (-0.085, 0.085)])
                     st.plate(f"grstrap{sd}{front}{y}", p, "hide", "strap", b, "Paski", unit((p - c) * [1, 0, 1]), thick=0.035, sides="tb", share="grstrap", dens=0.9)
                     st.grid(f"grstrapin{sd}{front}{y}", p - unit((p - c) * [1, 0, 1]) * 0.035, "hide", "strap", b, "Paski", inside=p.reshape(-1, 3).mean(0) + V(0, 0, 9), share="grstrapin", dens=0.4)
                 for j, tt in enumerate((-0.14, 0.0, 0.14) if front else (0.36, 0.5, 0.64)):  # bells on the outer strap
@@ -341,12 +355,15 @@ class DesertLion(LionSet):
     def rolls(self):
         """Two rolled rugs across the croup, strapped, their ends in view on both sides."""
         st = self.st
-        for i, (v, r, half, y, sty) in enumerate(((0.40, 0.155, 1.16, 0.0, "rolla"), (0.66, 0.135, 0.84, 0.0, "rollb"))):
+        for i, (v, r, half, y, sty) in enumerate(((0.40, 0.155, 1.16, 0.0, "rolla"), (0.66, 0.115, 0.66, 0.0, "rollb"))):
             c0, _ = self.cr(v, 0.0, 0.15 + r)
-            x = np.linspace(-1, 1, 7)
-            c = np.stack([CX + half * x, c0[1] - 0.10 * np.abs(x) ** 2.2, np.full(7, c0[2])], -1)
-            b = self.rigid(c0 - V(0, 0.3, 0), self.croup_skin, 40) if i else self.b_saddle  # the front one carries the sails
-            self.ringed(f"roll{i}", c, V(1, 0, 0), [r * k for k in (0.94, 1, 1.02, 1.0, 1.02, 1, 0.94)], "canvas", sty, b, "Dywany", cols=9)
+            x = np.array([-1, -0.7, -0.42, -0.2, 0, 0.2, 0.42, 0.7, 1]) if i else np.linspace(-1, 1, 7)
+            run = lambda x: np.stack([CX + half * x, c0[1] - 0.10 * np.abs(x) ** 2.2, np.full(len(x), c0[2])], -1)  # noqa: B023,E731
+            if i:
+                run = lambda x: self.low_rug(x, half)  # noqa: B023,E731
+            c = run(x)
+            b = self.rigid(V(CX, 3.2, 1.45), self.croup_skin, 40) if i else self.b_saddle  # the front one carries the sails
+            self.ringed(f"roll{i}", c, V(1, 0, 0), [r * k for k in ((0.94, 1, 1.02, 1, 1, 1, 1.02, 1, 0.94) if i else (0.94, 1, 1.02, 1.0, 1.02, 1, 0.94))], "canvas", sty, b, "Dywany", cols=9)
             for e, sd in ((0, -1), (-1, 1)):
                 a = unit(c[e] - c[1 if e == 0 else -2])
                 u = unit(np.cross(V(0, 0, 1), a))
@@ -357,11 +374,21 @@ class DesertLion(LionSet):
                 rows = [[c[e] + (w * p * math.sqrt(1 - q * q / 2) + u * q * math.sqrt(1 - p * p / 2)) * r * 0.95 + a * 0.004 for p in g] for q in g]
                 st.grid(f"rollend{i}{sd}", np.array(rows), "canvas", "rollend", b, "Dywany", uv="norm", share="rollend", inside=c[e] - a, dens=1.3)
                 del rim
-                for j, xx in enumerate((0.40,)):  # straps
-                    q = np.array([np.interp(xx * sd, x, c[:, k]) for k in range(3)])
-                    ring = [[q + V(dx, 0, 0) + (V(0, 1, 0) * math.cos(h) + V(0, 0, 1) * math.sin(h)) * (r + 0.022) for h in np.linspace(0, 2 * math.pi, 10)[:-1]] for dx in (-0.045, 0.045)]
-                    st.grid(f"rollstrap{i}{sd}", np.array(ring), "hide", "strap", b, "Dywany", closed=True, share="rollstrap", inside=q, dens=0.8)
-                    self.buckle(f"rollb{i}{sd}", q + unit(V(0, 0.55, 0.85)) * (r + 0.03), unit(V(0, 0.55, 0.85)), V(1, 0, 0), 0.12, b, "Dywany")
+                q, q1 = run(np.array([(0.45 if i else 0.40) * sd, (0.45 if i else 0.40) * sd + 0.01]))  # straps
+                d = unit(q1 - q)
+                y = unit(V(0, 1, 0) - d * d[1])
+                w = np.cross(d, y)
+                ring = [[q + d * dx + (y * math.cos(h) + w * math.sin(h)) * (r + 0.022) for h in np.linspace(0, 2 * math.pi, 10)[:-1]] for dx in (-0.045, 0.045)]
+                st.grid(f"rollstrap{i}{sd}", np.array(ring), "hide", "strap", b, "Dywany", closed=True, share="rollstrap", inside=q, dens=0.8)
+                out = unit(V(0, -0.15, 1.0) if i else V(0, 0.55, 0.85))
+                self.buckle(f"rollb{i}{sd}", q + out * (r + 0.03), out, d, 0.12 if not i else 0.105, b, "Dywany")
+
+    @staticmethod
+    def low_rug(x, half):
+        """The lower rug bends round the rump over the root of the tail and hangs a little crooked. The run was searched so that
+        in all 18 poses it lies clear of the hem and of every hanging leaf of the `straznik_lasu` cloak, of the tail and
+        of the crupper (at most 0.06 off it)."""
+        return np.stack([CX + half * x, 3.324 - 0.62 * (np.sqrt(x * x + 0.04) - 0.2) + 0.13 * x, 1.80 + 0.068 * x * x - 0.07 * x], -1)
 
     # ------------------------------------------------------------------------------------------------ the tent
     def sheet(self, name, P0, bind, drop, tassels, face=(0, 1, 0.4), share=None):
@@ -454,4 +481,4 @@ class DesertLion(LionSet):
 
 
 if __name__ == "__main__":
-    B.run(DesertLion, styles, "gear_mountskin_lion_desert", "Lew Pustyni", "art/mounts/gear/gear_mountskin_lion_desert.glb", "v3")
+    B.run(DesertLion, styles, "gear_mountskin_lion_desert", "Lew Pustyni", "art/mounts/gear/gear_mountskin_lion_desert.glb", "v4")
