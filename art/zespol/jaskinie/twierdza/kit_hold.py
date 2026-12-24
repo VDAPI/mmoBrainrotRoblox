@@ -9,6 +9,7 @@ C = {  # colour: hex, Roblox material, glow (Neon; .5 in the preview = the plain
     'silver': ('#A9B8CC', 'Metal'), 'steel': ('#5F6E86', 'Metal'), 'iron': ('#485468', 'Metal'), 'cloth': ('#263C78', 'Fabric'), 'cloth2': ('#1B2A56', 'Fabric'), 'cloth3': ('#121C3B', 'Fabric'),
     'wood': ('#5C4A3E', 'Wood'), 'timber': ('#7B6350', 'Wood'), 'hide': ('#7D6552', 'Fabric'), 'fur': ('#A8937C', 'Fabric'), 'paper': ('#B9A67E', 'Fabric'),
     'deep': ('#12294A', 'Ice'), 'ice1': ('#1E4E74', 'Ice'), 'ice2': ('#2F7E9E', 'Ice'), 'ice3': ('#63B4C9', 'Ice'), 'snow': ('#A3B6CC', 'Snow'),
+    'deep0': ('#0A1A33', 'Ice'), 'rime': ('#C6DCEA', 'Snow'), 'umber': ('#6E6761', 'Slate'),  # the wave: its hollow, its white crest; a warmer stone
     'vio': ('#46489C', 'Ice'), 'lil': ('#7F7CCB', 'Ice'), 'pane': ('#7CC6DC', 'Glass', None, .1),
     'sh1': ('#0E1E3A', 'Ice'), 'sh2': ('#1B3A5C', 'Ice'), 'sh3': ('#356A8C', 'Ice'),
     'glow': ('#3FA6DC', 'Neon', .5), 'glowd': ('#2263A6', 'Neon', .5), 'core': ('#8A7BFF', 'Neon', .5), 'blue': ('#4C7DFF', 'Neon', .5), 'blue2': ('#8FB4FF', 'Neon', .5),
