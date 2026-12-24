@@ -648,7 +648,7 @@ local city: Types.City = {
 		{ id = "rynek", mat = "Cobblestone", poly = { { 106, -40 }, { 262, -40 }, { 262, 130 }, { 106, 130 } } },
 		{
 			id = "targ",
-			mat = "Limestone",
+			mat = "Cobblestone",
 			poly = {
 				{ 66, 42 },
 				{ -26, 42 },
@@ -680,10 +680,10 @@ local city: Types.City = {
 			mat = "Cobblestone",
 			poly = { { 59.7, -54 }, { 52, -69.3 }, { 21.3, -89.4 }, { 9.6, -89.2 }, { -17, -70.2 }, { -22.7, -54 } },
 		},
-		{ id = "placKatedralny", mat = "Limestone", poly = { { -160, 40 }, { -74, 40 }, { -74, 72 }, { -160, 72 } } },
+		{ id = "placKatedralny", mat = "Cobblestone", poly = { { -160, 40 }, { -74, 40 }, { -74, 72 }, { -160, 72 } } },
 		{
 			id = "placCzempionow",
-			mat = "Limestone",
+			mat = "Cobblestone",
 			poly = { { 213, -268 }, { 302, -268 }, { 296, -280 }, { 285, -298 }, { 246, -313 }, { 213, -313 } },
 		},
 		{
@@ -769,8 +769,8 @@ local city: Types.City = {
 	},
 	-- the paving of the Rynek in three tones and the graveyard's gravel (poly, or a walk pts + w), before the squares
 	paving = {
-		{ mat = "Limestone", pts = { { 106, 56 }, { 262, 56 } }, w = 12 } :: any,
-		{ mat = "Limestone", pts = { { 196, -40 }, { 204, -26 }, { 204, 56 }, { 160, 130 } }, w = 10 } :: any,
+		{ mat = "Cobblestone", pts = { { 106, 56 }, { 262, 56 } }, w = 12 } :: any,
+		{ mat = "Cobblestone", pts = { { 196, -40 }, { 204, -26 }, { 204, 56 }, { 160, 130 } }, w = 10 } :: any,
 		{ mat = "Ground", pts = { { -127.5, -87.6 }, { -127.2, -97.5 }, { -127.5, -108.5 } }, w = 6.4 } :: any,
 		{
 			mat = "Ground",
@@ -859,6 +859,26 @@ local city: Types.City = {
 				{ -150, -105.6 },
 			},
 		} :: any,
+		{ mat = "Cobblestone", pts = { { 436, 62 }, { 466, 60 } }, w = 22 } :: any,
+		{ mat = "Cobblestone", pts = { { -376, -276 }, { -408, -288.4 } }, w = 22 } :: any,
+		{ mat = "Cobblestone", pts = { { -426, 40 }, { -459, 44.2 } }, w = 22 } :: any,
+		{ mat = "Cobblestone", pts = { { -57, 428 }, { -62.5, 460 } }, w = 20 } :: any,
+		{ mat = "Cobblestone", pts = { { 268, 250 }, { 290, 310 }, { 332, 313 }, { 357, 337 } }, w = 9 } :: any,
+		{ mat = "Cobblestone", pts = { { -217.5, -331 }, { -216, -338 } }, w = 11 } :: any,
+		{ mat = "Cobblestone", pts = { { 424, 92 }, { 424.5, 66 } }, w = 12 } :: any,
+		{ mat = "Cobblestone", pts = { { 2, 307 }, { -10, 310 }, { -22, 299 } }, w = 10 } :: any,
+		{ mat = "Cobblestone", pts = { { 300, 74 }, { 300, 60 } }, w = 13 } :: any,
+		{ mat = "Cobblestone", pts = { { 278, 253 }, { 266, 249 } }, w = 13 } :: any,
+		{ mat = "Cobblestone", pts = { { -310, 35 }, { -310.6, 48 } }, w = 18 } :: any,
+		{ mat = "Cobblestone", pts = { { -204, -125 }, { -206, -112 }, { -221, -112 } }, w = 10 } :: any,
+		{ mat = "Cobblestone", pts = { { 385, 78 }, { 385.5, 62 } }, w = 14 } :: any,
+		{ mat = "Cobblestone", pts = { { -374, -104 }, { -360, -108 }, { -340, -119 } }, w = 11 } :: any,
+		{ mat = "Cobblestone", pts = { { -199, -60 }, { -189, -60 } }, w = 16 } :: any,
+		{ mat = "Cobblestone", pts = { { -236, -97 }, { -236, -118 } }, w = 16 } :: any,
+		{ mat = "Cobblestone", pts = { { -283, -60 }, { -291, -62 } }, w = 16 } :: any,
+		{ mat = "Cobblestone", pts = { { -236, 4 }, { -236, 41 }, { -268, 48 } }, w = 12 } :: any,
+		{ mat = "Cobblestone", pts = { { 133, -132 }, { 133, -120 } }, w = 11 } :: any,
+		{ mat = "Cobblestone", poly = { { 236, -147 }, { 304, -147 }, { 304, -123 }, { 236, -123 } } } :: any,
 	},
 	-- the Rynek's furniture (Logic/TownGen/Props plaza): planter, bench, Cart / Barrels / Crates
 	plaza = {
@@ -7591,15 +7611,14 @@ local city: Types.City = {
 				rows = 12,
 				seed = 9429,
 				poly = {
-					{ -550, -255 },
+					{ -550, -232 },
 					{ -550, -218 },
 					{ -506, -218 },
-					{ -506, -232 },
-					{ -522, -227 },
-					{ -538, -235 },
-					{ -543, -248 },
-					{ -540, -262 },
-					{ -547, -262 },
+					{ -506, -262 },
+					{ -515, -262 },
+					{ -512, -245 },
+					{ -522, -230 },
+					{ -537, -227 },
 				},
 			},
 			{

@@ -23,7 +23,7 @@ local BlueprintBuild = {}
 -- ("window", "lamp", "fire", "smoke", "flag", "wheel", "wheelAxle", "sail", "sailAxle", "water", "portal") and the
 -- Build name in the "Build" attribute (rotating parts find their axle by it: the windmill's sails are split
 -- between the server shell and the client detail models).
-BlueprintBuild.FX_TAG = "TownFx"
+BlueprintBuild.FX_TAG = KitAssets.FX_TAG
 
 -- "near" (2026-12-23, miasto-plynnosc): the city's small kit slots (Data/Kit.NEAR), no pieces of its own.
 -- "far" (miasto R24): the farmland's plain look alone (built without `kit`); its pieces also come with "detail" in the

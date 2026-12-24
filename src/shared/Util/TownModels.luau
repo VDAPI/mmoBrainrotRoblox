@@ -291,7 +291,7 @@ local function paint(
 	model: Model,
 	colors: { [string]: string }?
 )
-	KitAssets.paintNamed(model, colors or geo.colors, geo.hide, geo.transparent)
+	KitAssets.paintNamed(model, colors or geo.colors, geo.hide, geo.transparent, true)
 end
 
 -- 2026-12-16 (the arena): the statues of a model, cloned from one Blender model per class (Assets.Kit.city), each

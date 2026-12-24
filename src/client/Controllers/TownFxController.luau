@@ -75,6 +75,7 @@ type Spinner = {
 local spinners: { [string]: Spinner } = {}
 local flickers: { [PointLight]: { base: number, phase: number } } = {}
 local shimmers: { [BasePart]: number } = {}
+local PANE_DAY = Color3.fromHex(MapLooks.windows.day)
 local nightParts: { [BasePart]: string } = {} -- window / lamp parts
 local lampLights: { [BasePart]: boolean } = {} -- "Light" holders with Fx = lamp
 local originals: { [BasePart]: Original } = {}
@@ -656,6 +657,12 @@ local function setNightLook(part: BasePart, kind: string, night: boolean)
 		part.Material = if night then original.material else Enum.Material.Glass
 		return
 	end
+	if kind == "pane" then
+		-- 2026-12-24: the glass of a Blender building, one mesh per house: dark by day (its Neon glared lemon at noon)
+		part.Color = if night then WINDOW_GLOW else PANE_DAY
+		part.Material = if night then Enum.Material.Neon else Enum.Material.Glass
+		return
+	end
 	local p = part.Position
 	if night and DayCycle.windowLit(p.X, p.Y, p.Z, MapLooks.windows.share) then
 		part.Color = WINDOW_GLOW
@@ -758,8 +765,8 @@ local function onAdded(instance: Instance)
 		addHeart(part, HEART_DEPTH)
 	elseif fx == "heartSoft" then
 		addHeart(part, HEART_SOFT)
-	elseif fx == "window" then
-		nightParts[part] = "window"
+	elseif fx == "window" or fx == "pane" then
+		nightParts[part] = fx
 		applyNight(part)
 	elseif fx == "lamp" then
 		if part.Name == "Light" then
