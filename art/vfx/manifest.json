@@ -463,6 +463,17 @@
       "frames": null,
       "hash": "d301d6d111213343",
       "custom": false
+    },
+    {
+      "key": "mist",
+      "file": "mist.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "96fe61badb79deb0",
+      "custom": false
     }
   ]
 }
