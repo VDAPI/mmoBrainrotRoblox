@@ -984,7 +984,6 @@ local city: Types.City = {
 		{ kind = "planter", x = -83.5, z = -28, rot = 0 },
 		{ kind = "planter", x = -83.5, z = 0, rot = 0 },
 		{ kind = "bench", x = -85, z = -14, rot = 270 },
-		{ kind = "bench", x = -85, z = -46, rot = 270 },
 	},
 	-- boulders in the pond round the Mage's Rock: { x, z, size } (Logic/TownGen/Props boulder)
 	boulders = {
@@ -1011,7 +1010,7 @@ local city: Types.City = {
 		guard2 = { x = 432, z = 47, facing = 275 },
 		teacher = { x = -204.2, z = -127, facing = 180, at = "skryptorium" },
 	},
-	spawn = { x = 130, z = 56, facing = 90 },
+	spawn = { x = 130, z = 56, facing = 72 },
 	arena = { x = 260, z = -200, half = 40, stands = 14, exit = { 275, -108 }, duel = { { 235, -200 }, { 285, -200 } } },
 	selectCamera = { eye = { 240, 70, 170 }, look = { -60, 14, -20 } },
 	fountain = { 176, 20 },
@@ -4128,13 +4127,22 @@ local city: Types.City = {
 			id = "rw092",
 			kind = "retaining",
 			a = { 96.8, 108 },
-			b = { 96.8, 84 },
+			b = { 96.8, 102 },
 			top = 5.5,
 			bottom = -1.5,
 			parapet = true,
 		},
 		{
 			id = "rw093",
+			kind = "retaining",
+			a = { 96.8, 102 },
+			b = { 96.8, 84 },
+			top = 3.3,
+			bottom = -1.5,
+			parapet = false,
+		},
+		{
+			id = "rw094",
 			kind = "retaining",
 			a = { 96.8, 84 },
 			b = { 96.8, 68 },
@@ -4143,7 +4151,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw094",
+			id = "rw095",
 			kind = "retaining",
 			a = { 96.8, 44 },
 			b = { 96.8, 30 },
@@ -4152,7 +4160,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw095",
+			id = "rw096",
 			kind = "retaining",
 			a = { 96.8, 30 },
 			b = { 96.8, 6 },
@@ -4161,7 +4169,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw096",
+			id = "rw097",
 			kind = "retaining",
 			a = { 96.8, 6 },
 			b = { 96.8, 0 },
@@ -4170,7 +4178,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw097",
+			id = "rw098",
 			kind = "retaining",
 			a = { 96.8, 0 },
 			b = { 96.8, -22 },
@@ -4179,7 +4187,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw098",
+			id = "rw099",
 			kind = "retaining",
 			a = { 96.8, -22 },
 			b = { 95.4, -45.7 },
@@ -4188,7 +4196,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw099",
+			id = "rw100",
 			kind = "retaining",
 			a = { 95.4, -45.7 },
 			b = { 91.8, -53 },
@@ -4197,7 +4205,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw100",
+			id = "rw101",
 			kind = "retaining",
 			a = { 79.9, -76.6 },
 			b = { 65.8, -94.1 },
@@ -4206,7 +4214,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw101",
+			id = "rw102",
 			kind = "retaining",
 			a = { 65.8, -94.1 },
 			b = { 46.7, -106.5 },
@@ -4215,7 +4223,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw102",
+			id = "rw103",
 			kind = "retaining",
 			a = { 46.7, -106.5 },
 			b = { 35.8, -126.6 },
@@ -4224,7 +4232,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw103",
+			id = "rw104",
 			kind = "retaining",
 			a = { 35.8, -126.6 },
 			b = { 35.8, -140.9 },
@@ -4233,7 +4241,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw104",
+			id = "rw105",
 			kind = "retaining",
 			a = { 36.7, -159.4 },
 			b = { 37.7, -171.7 },
@@ -4242,7 +4250,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw105",
+			id = "rw106",
 			kind = "retaining",
 			a = { 37.7, -171.7 },
 			b = { 37.9, -173.8 },
@@ -4251,7 +4259,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw106",
+			id = "rw107",
 			kind = "retaining",
 			a = { 39, -186.1 },
 			b = { 41, -208.6 },
@@ -4260,7 +4268,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw107",
+			id = "rw108",
 			kind = "retaining",
 			a = { 41, -208.6 },
 			b = { 41.6, -211.5 },
@@ -4269,7 +4277,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw108",
+			id = "rw109",
 			kind = "retaining",
 			a = { 41.6, -211.5 },
 			b = { 58.4, -227.9 },
@@ -4278,7 +4286,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw109",
+			id = "rw110",
 			kind = "retaining",
 			a = { 58.4, -227.9 },
 			b = { 70.3, -246.7 },
@@ -4287,7 +4295,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw110",
+			id = "rw111",
 			kind = "retaining",
 			a = { 70.3, -246.7 },
 			b = { 77, -268 },
@@ -4296,7 +4304,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw111",
+			id = "rw112",
 			kind = "retaining",
 			a = { 77, -268 },
 			b = { 77, -292 },
@@ -4305,7 +4313,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw112",
+			id = "rw113",
 			kind = "retaining",
 			a = { 77, -292 },
 			b = { 70.3, -313.3 },
@@ -4314,7 +4322,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw113",
+			id = "rw114",
 			kind = "retaining",
 			a = { 70.3, -313.3 },
 			b = { 58.4, -332.1 },
@@ -4323,7 +4331,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw114",
+			id = "rw115",
 			kind = "retaining",
 			a = { 58.4, -332.1 },
 			b = { 42.3, -347.9 },
@@ -4332,7 +4340,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw115",
+			id = "rw116",
 			kind = "retaining",
 			a = { 42.3, -347.9 },
 			b = { 23, -360.7 },
@@ -4341,7 +4349,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw116",
+			id = "rw117",
 			kind = "retaining",
 			a = { 23, -360.7 },
 			b = { 2.1, -370 },
@@ -4350,7 +4358,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw117",
+			id = "rw118",
 			kind = "retaining",
 			a = { 2.1, -370 },
 			b = { -19.5, -375.8 },
@@ -4359,7 +4367,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw118",
+			id = "rw119",
 			kind = "retaining",
 			a = { -19.5, -375.8 },
 			b = { -41.9, -378 },
@@ -4368,7 +4376,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw119",
+			id = "rw120",
 			kind = "retaining",
 			a = { -41.9, -378 },
 			b = { -64.3, -377.5 },
@@ -4377,7 +4385,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw120",
+			id = "rw121",
 			kind = "retaining",
 			a = { -64.3, -377.5 },
 			b = { -86.7, -374.1 },
@@ -4386,7 +4394,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw121",
+			id = "rw122",
 			kind = "retaining",
 			a = { -86.7, -374.1 },
 			b = { -98.4, -392.9 },
@@ -4395,7 +4403,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw122",
+			id = "rw123",
 			kind = "retaining",
 			a = { -98.4, -392.9 },
 			b = { -106.1, -414 },
@@ -4404,7 +4412,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw123",
+			id = "rw124",
 			kind = "retaining",
 			a = { -106.1, -414 },
 			b = { -111.3, -435.5 },
@@ -4413,7 +4421,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw124",
+			id = "rw125",
 			kind = "retaining",
 			a = { -111.3, -435.5 },
 			b = { -116.6, -457.1 },
@@ -4422,7 +4430,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw125",
+			id = "rw126",
 			kind = "retaining",
 			a = { -116.6, -457.1 },
 			b = { -119.5, -468.9 },
@@ -4431,7 +4439,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw126",
+			id = "rw127",
 			kind = "retaining",
 			a = { -158.2, -469.6 },
 			b = { -153, -448.1 },
@@ -4440,7 +4448,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw127",
+			id = "rw128",
 			kind = "retaining",
 			a = { -153, -448.1 },
 			b = { -147.8, -426.7 },
@@ -4449,7 +4457,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw128",
+			id = "rw129",
 			kind = "retaining",
 			a = { -147.8, -426.7 },
 			b = { -142.6, -405.3 },
@@ -4458,7 +4466,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw129",
+			id = "rw130",
 			kind = "retaining",
 			a = { -142.6, -405.3 },
 			b = { -140.7, -397.5 },
@@ -4467,7 +4475,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw130",
+			id = "rw131",
 			kind = "retaining",
 			a = { 12.9, -91.4 },
 			b = { 34.5, -84 },
@@ -4476,7 +4484,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw131",
+			id = "rw132",
 			kind = "retaining",
 			a = { 34.5, -84 },
 			b = { 50.3, -73.7 },
@@ -4485,7 +4493,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw132",
+			id = "rw133",
 			kind = "retaining",
 			a = { 62.7, -54.1 },
 			b = { 71.2, -32.7 },
@@ -4494,7 +4502,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw133",
+			id = "rw134",
 			kind = "retaining",
 			a = { 71.2, -32.7 },
 			b = { 71.2, -10.4 },
@@ -4503,7 +4511,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw134",
+			id = "rw135",
 			kind = "retaining",
 			a = { 71.2, -10.4 },
 			b = { 71.2, 11.8 },
@@ -4512,7 +4520,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw135",
+			id = "rw136",
 			kind = "retaining",
 			a = { 71.2, 11.8 },
 			b = { 71.2, 34 },
@@ -4521,7 +4529,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw136",
+			id = "rw137",
 			kind = "retaining",
 			a = { 71.2, 34 },
 			b = { 71.2, 44.1 },
@@ -4530,7 +4538,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw137",
+			id = "rw138",
 			kind = "retaining",
 			a = { 71.2, 68.3 },
 			b = { 71.2, 90.5 },
@@ -4539,7 +4547,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw138",
+			id = "rw139",
 			kind = "retaining",
 			a = { 71.2, 90.5 },
 			b = { 68.3, 112.9 },
@@ -4548,7 +4556,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw139",
+			id = "rw140",
 			kind = "retaining",
 			a = { 68.3, 112.9 },
 			b = { 57.9, 133.6 },
@@ -4557,7 +4565,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw140",
+			id = "rw141",
 			kind = "retaining",
 			a = { 57.9, 133.6 },
 			b = { 42.3, 149.8 },
@@ -4566,7 +4574,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw141",
+			id = "rw142",
 			kind = "retaining",
 			a = { 42.3, 149.8 },
 			b = { 22.7, 162.5 },
@@ -4575,7 +4583,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw142",
+			id = "rw143",
 			kind = "retaining",
 			a = { 22.7, 162.5 },
 			b = { 0.2, 157.3 },
@@ -4584,7 +4592,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw143",
+			id = "rw144",
 			kind = "retaining",
 			a = { 0.2, 157.3 },
 			b = { -17.3, 143.7 },
@@ -4593,7 +4601,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw144",
+			id = "rw145",
 			kind = "retaining",
 			a = { -17.3, 143.7 },
 			b = { -26.3, 122 },
@@ -4602,7 +4610,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw145",
+			id = "rw146",
 			kind = "retaining",
 			a = { -26.3, 122 },
 			b = { -31.2, 99.6 },
@@ -4611,7 +4619,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw146",
+			id = "rw147",
 			kind = "retaining",
 			a = { -31.2, 99.6 },
 			b = { -31.2, 77.4 },
@@ -4620,7 +4628,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw147",
+			id = "rw148",
 			kind = "retaining",
 			a = { -31.2, 77.4 },
 			b = { -31.2, 65.3 },
@@ -4629,7 +4637,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw148",
+			id = "rw149",
 			kind = "retaining",
 			a = { -31.2, 45.1 },
 			b = { -31.2, 22.9 },
@@ -4638,7 +4646,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw149",
+			id = "rw150",
 			kind = "retaining",
 			a = { -31.2, 22.9 },
 			b = { -31.2, 4.7 },
@@ -4647,7 +4655,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw150",
+			id = "rw151",
 			kind = "retaining",
 			a = { -31.2, 4.7 },
 			b = { -31.2, 2.7 },
@@ -4656,7 +4664,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw151",
+			id = "rw152",
 			kind = "retaining",
 			a = { -31.2, -9.4 },
 			b = { -31.2, -31.6 },
@@ -4665,7 +4673,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw152",
+			id = "rw153",
 			kind = "retaining",
 			a = { -31.2, -31.6 },
 			b = { -31.2, -35.6 },
@@ -4674,7 +4682,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw153",
+			id = "rw154",
 			kind = "retaining",
 			a = { -31.2, -35.6 },
 			b = { -24.3, -57.8 },
@@ -4683,7 +4691,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw154",
+			id = "rw155",
 			kind = "retaining",
 			a = { -24.3, -57.8 },
 			b = { -22.2, -63.7 },
@@ -4692,7 +4700,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw155",
+			id = "rw156",
 			kind = "retaining",
 			a = { -20.8, -67.6 },
 			b = { -3.5, -83.2 },
@@ -4701,7 +4709,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw156",
+			id = "rw157",
 			kind = "retaining",
 			a = { -3.5, -83.2 },
 			b = { 10.9, -91.7 },
@@ -4710,7 +4718,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw157",
+			id = "rw158",
 			kind = "rampSide",
 			a = { -252, 46.6 },
 			b = { -241.3, 46.6 },
@@ -4719,7 +4727,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw158",
+			id = "rw159",
 			kind = "rampSide",
 			a = { -241.3, 46.6 },
 			b = { -231, 46.6 },
@@ -4728,7 +4736,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw159",
+			id = "rw160",
 			kind = "rampSide",
 			a = { -231, 46.6 },
 			b = { -220.7, 46.6 },
@@ -4737,7 +4745,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw160",
+			id = "rw161",
 			kind = "rampSide",
 			a = { -220.7, 46.6 },
 			b = { -210.3, 46.6 },
@@ -4746,7 +4754,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw161",
+			id = "rw162",
 			kind = "rampSide",
 			a = { -210.3, 46.6 },
 			b = { -201.2, 46.6 },
@@ -4755,7 +4763,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw162",
+			id = "rw163",
 			kind = "rampSide",
 			a = { -252, 65.3 },
 			b = { -241.3, 65.3 },
@@ -4764,7 +4772,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw163",
+			id = "rw164",
 			kind = "rampSide",
 			a = { -241.3, 65.3 },
 			b = { -231, 65.3 },
@@ -4773,7 +4781,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw164",
+			id = "rw165",
 			kind = "rampSide",
 			a = { -231, 65.3 },
 			b = { -220.7, 65.3 },
@@ -4782,7 +4790,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw165",
+			id = "rw166",
 			kind = "rampSide",
 			a = { -220.7, 65.3 },
 			b = { -210.3, 65.3 },
@@ -4791,7 +4799,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw166",
+			id = "rw167",
 			kind = "rampSide",
 			a = { -210.3, 65.3 },
 			b = { -201.2, 65.3 },
@@ -4800,7 +4808,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw167",
+			id = "rw168",
 			kind = "rampSide",
 			a = { -418.4, 11 },
 			b = { -418.4, 0.6 },
@@ -4809,7 +4817,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw168",
+			id = "rw169",
 			kind = "rampSide",
 			a = { -419.2, -2 },
 			b = { -419.2, -12 },
@@ -4818,7 +4826,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw169",
+			id = "rw170",
 			kind = "rampSide",
 			a = { -419.2, -12 },
 			b = { -419.2, -22 },
@@ -4827,7 +4835,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw170",
+			id = "rw171",
 			kind = "rampSide",
 			a = { -405.6, 11 },
 			b = { -405.6, 0.6 },
@@ -4836,7 +4844,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw171",
+			id = "rw172",
 			kind = "rampSide",
 			a = { -404.8, -2 },
 			b = { -404.8, -12 },
@@ -4845,7 +4853,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw172",
+			id = "rw173",
 			kind = "rampSide",
 			a = { -404.8, -12 },
 			b = { -404.8, -22 },
@@ -4854,7 +4862,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw173",
+			id = "rw174",
 			kind = "retaining",
 			a = { -90.75, -68.5 },
 			b = { -90.75, -52 },
@@ -4863,7 +4871,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw174",
+			id = "rw175",
 			kind = "retaining",
 			a = { -90.75, -52 },
 			b = { -90.75, 9 },
@@ -4872,7 +4880,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw175",
+			id = "rw176",
 			kind = "retaining",
 			a = { -90.75, 9 },
 			b = { -90.75, 21 },
@@ -4881,7 +4889,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw176",
+			id = "rw177",
 			kind = "retaining",
 			a = { -165.25, -68.5 },
 			b = { -165.25, -52 },
@@ -4890,7 +4898,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw177",
+			id = "rw178",
 			kind = "retaining",
 			a = { -165.25, -52 },
 			b = { -165.25, 9 },
@@ -4899,7 +4907,7 @@ local city: Types.City = {
 			parapet = true,
 		},
 		{
-			id = "rw178",
+			id = "rw179",
 			kind = "retaining",
 			a = { -165.25, 9 },
 			b = { -165.25, 21 },
@@ -4908,7 +4916,7 @@ local city: Types.City = {
 			parapet = false,
 		},
 		{
-			id = "rw179",
+			id = "rw180",
 			kind = "retaining",
 			a = { -164, -67.25 },
 			b = { -92, -67.25 },
@@ -6765,7 +6773,7 @@ local city: Types.City = {
 			id = "g207",
 			kind = "orchard",
 			seed = 85915,
-			poly = { { 48.4, -111.4 }, { 78, -90.8 }, { 78.2, -90.8 }, { 57.1, -123.2 }, { 46.9, -123.2 } },
+			poly = { { 77, -92.6 }, { 57.1, -123.2 }, { 46.9, -123.2 }, { 48.4, -111.4 } },
 		},
 		{
 			id = "g208",
@@ -8387,6 +8395,7 @@ local city: Types.City = {
 				{ kind = "bollards", x = 12.4, z = 1.4, rot = 0 },
 			},
 		},
+		{ id = "q6", x = 98, z = 92, rot = 90, parts = { { kind = "barge", x = 0, z = -6.6, rot = 90 } } },
 	},
 	-- miasto R11: the stairs up the town wall and the guard posts against its inner face (Logic/TownGen/Structures wallStairs, Data/Kit wall:stairs / wall:guard): x, z on the wall's centre line, local +Z into the city (docs/miasto/tools/extras.py WALL_STAIRS).
 	wallStairs = {

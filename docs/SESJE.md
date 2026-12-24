@@ -18725,3 +18725,4 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Modele: tablica łowów v3 (niskie ramy na skóry), kwiaty w skrzynkach kamienic (art okienne-kwiaty).
 - Katedra: mur tarasu zamiast zielonego wału (`plan.py` `cathedral_walls`, blend modelu 1.5), brukowany pas z drzewami i
   ławkami u stóp, chorągwie. Limity w tests/townperf.spec podniesione o ok. 1% (powody przy liczbach).
+- Start gracza obrócony o 18° ku Sukiennicom, druga barka na kanale (nabrzeże q6).
