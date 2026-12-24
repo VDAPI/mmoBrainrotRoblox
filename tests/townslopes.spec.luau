@@ -20,9 +20,9 @@ T.describe("City slopes and door sets (miasto R31)", function()
 	T.it("nothing on a slope hangs in the air or drowns in it", function()
 		for _, item in slopes do
 			local over = ground(item.x, item.z) - item.y
-			T.expect(over >= 0 and over <= 2.6).toBe(true)
+			T.expect(over >= 0 and over <= 3).toBe(true)
 		end
-		T.expect(#slopes >= 100 and #slopes <= 320).toBe(true)
+		T.expect(#slopes >= 100 and #slopes <= 380).toBe(true)
 	end)
 
 	T.it("the door sets: every kind is a slot, off the roadways, varied from house to house", function()

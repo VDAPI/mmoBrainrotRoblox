@@ -14,10 +14,10 @@ export type Item = { kind: string, x: number, z: number, y: number, rot: number,
 
 local TownSlopes = {}
 
-TownSlopes.STEP = 6.5 -- studs between the spots tried
-TownSlopes.STEEP = 0.5 -- rise per stud from which ground counts as a slope
-TownSlopes.CLEAR = 3.2 -- free ground round an item, from anything standing
-TownSlopes.BOULDER, TownSlopes.BUSH = 0.42, 0.42 -- shares of the spots; the rest stays grass
+TownSlopes.STEP = 5 -- studs between the spots tried
+TownSlopes.STEEP = 0.55 -- rise per stud from which ground counts as a slope
+TownSlopes.CLEAR = 2.6 -- free ground round an item, from anything standing
+TownSlopes.BOULDER, TownSlopes.BUSH = 0.34, 0.26 -- shares of the spots; the rest stays grass
 
 local function steepness(x: number, z: number): number
 	local dx = TownTerrain.heightAt(x + 2, z) - TownTerrain.heightAt(x - 2, z)
@@ -47,7 +47,23 @@ local function standing(builds: { any }): (x: number, z: number, r: number) -> b
 			end
 			for _, piece in b.bp.pieces do
 				local x, z = at(piece.p)
-				put(x, z, math.min(math.max(piece.size[1], piece.size[3]) / 2, 8))
+				local short, long = piece.size[1], piece.size[3]
+				if short > long then
+					short, long = long, short
+				end
+				if long < 5 then
+					put(x, z, long / 2)
+				else
+					-- a hedge, a fence, a wall: points along it
+					local col = if piece.size[1] > piece.size[3] then 1 else 3
+					local ax, az = piece.r[col], piece.r[col + 6]
+					local n = math.ceil(long / 3)
+					for i = 0, n do
+						local d = (i / n - 0.5) * (long - math.min(short, long))
+						local px, pz = at({ piece.p[1] + ax * d, 0, piece.p[3] + az * d })
+						put(px, pz, math.min(short / 2, 8))
+					end
+				end
 			end
 		end
 	end
@@ -77,11 +93,11 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 	local rng = Rng.new(Rng.seedOf("slopes"))
 	local out: { Item } = {}
 	local step = TownSlopes.STEP
-	for i = -70, 70 do
-		for k = -75, 75 do
+	for i = -92, 92 do
+		for k = -98, 98 do
 			-- drawn for every spot, so a change of the plan moves only what it touches
-			local x = i * step + Rng.float(rng, -2, 2)
-			local z = k * step + Rng.float(rng, -2, 2)
+			local x = i * step + Rng.float(rng, -1.4, 1.4)
+			local z = k * step + Rng.float(rng, -1.4, 1.4)
 			local roll, rot, size = Rng.float(rng, 0, 1), Rng.int(rng, 0, 359), Rng.float(rng, 0, 1)
 			if roll > TownSlopes.BOULDER + TownSlopes.BUSH or not TownTerrain.insideWalls(x, z) then
 				continue
@@ -108,9 +124,10 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 				continue
 			end
 			local boulder = roll < TownSlopes.BOULDER
-			local s = if boulder then 0.55 + size * 0.5 else 1 + size * 0.6
+			-- the steeper, the bigger: a high bank reads as rock
+			local s = if boulder then 0.6 + size * 0.45 + math.clamp(steep - 0.6, 0, 1) * 0.6 else 1 + size * 0.6
 			-- into the slope: the downhill side must not hang
-			local sink = math.min(steep, 1.2) * s * if boulder then 0.9 else 1.3
+			local sink = math.min(steep, 1.2) * s * if boulder then 0.55 else 1.2
 			table.insert(out, {
 				kind = if boulder then "boulder" else "bush",
 				x = math.round(x * 10) / 10,
