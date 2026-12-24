@@ -206,3 +206,15 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
 - **`over = true`** w padzie: rysowany po reliefie i tylko tam, gdzie jest wyższy (wydma na piasku modelu, trawa na krawędzi).
 - **`water`** w dziurze (`holes`): dziura napełniona wodą do tej wysokości nad podstawą (niecka pod wodospadem niedźwiedzi).
 - Przy drodze przejścia (`walk`) pad nie może podnieść ziemi: robią to `levels` w `Data/Terrain/Passes` (brzegi brodu).
+
+## Ozdoby siedzib (2026-12-24)
+
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 28 siedzib
+i łąka za Bramą Kupiecką, 95 elementów. Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+
+- Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
+  Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).
+- Po każdej zmianie miejsca (skala, przesunięcie, kręgi, wejście) uruchom `worldmodels_dressing.spec`: mówi, który element wszedł
+  w krąg, drogę, wejście, kotwicę, ścianę, drzewo generatora albo stoi na skosie.
+- Podgląd: `podglad_gracza.py` dokłada kadry „5 ozdoby” i „6 ozdoby” (z placu i od Elity); `--bez-ozdob` rysuje to samo bez nich.
+- Bez ozdób zostały: `rotting_grove` (brak miejsca na obrzeżu) i miejsca, które w tym czasie przebudowywały inne zadania.

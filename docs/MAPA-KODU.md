@@ -57,6 +57,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.
   Pola wokół miasta (pierścień miasta i Dolina Młyńska): `Data/Farmland` (generuje `tools/maps/farmland_gen.luau`) →
   `Logic/Farmland` → `Logic/FarmBuild` (z `TownGen/Outside` i `LandGen`); podgląd `tools/maps/farmview.luau` + `farmtop.py`.
+  Łąka za Bramą Kupiecką (pola, drzewa, kwiaty wpisane ręcznie): `Data/Town/merchantMeadow`, sprawdza `farmland_merchant.spec`.
   Punkty orientacyjne otwartego świata (modele Blendera `world_*_01`): `Data/WorldModels` → `Logic/WorldModels` →
   `server/World/WorldModelWriter` (generator danych `tools/kit/world_models.py`). Podgląd miejsca z danych gry: `tools/maps/placeview.luau` + `.py`.
 - **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe/` (`Model` = stan i

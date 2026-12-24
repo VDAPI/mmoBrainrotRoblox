@@ -8933,3 +8933,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   obraz, a nie znaczek. Sezon, sklep areny i zwierzak czytają teraz `UiArtState.cosmetic` jak garderoba.
 - Numery wgranych obrazów wpisuje `tools/studio/write_image_ids.py` (`VfxTextures`, `UiArtSheets`, przypięcie w `uiart.spec`).
 >>>>>>> f075dd95d88619021f1462e85ce4e4bfad0bb486
+## 2026-12-24 świat: ozdoby siedzib i łąka za Bramą Kupiecką
+- Nowa rola `dressing` w `Data/WorldModels`: jeden zestaw elementów stoi w wielu miejscach (dotąd wolno było tylko placówkom i straży pól).
+  Dopuszczenie ma własny test, który sprawdza każdy element z osobna (`worldmodels_dressing.spec`); stare sprawdzenia bez zmian.
+- Pola za Bramą Kupiecką są wpisane ręcznie w `Data/Town/merchantMeadow`, nie w `Data/Farmland`: generator uruchomiony dziś daje inne pola
+  w całym pierścieniu (teren zmienił się od jego ostatniego użycia), więc przebudowałby cudze miejsca. `Logic/Farmland` czyta oba pliki.
