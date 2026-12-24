@@ -724,7 +724,7 @@ byMap.duskwood_barrow = {
 	ceiling = { amp = 1.5, scale = 18 },
 	materials = { wall = "Slate", floor = "Ground", accent = "Basalt", bed = "Mud" },
 	masonry = true,
-	tunnelH = 15,
+	tunnelH = 21.5, -- the capstones over the ways (team model `gate`) clear 21.7: the camera behind the player sees the hall
 	rooms = {
 		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 26 }),
 		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 44 }),
@@ -745,9 +745,16 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = 198, z = 50, r = 26, h = 50, dy = 2, plan = "octagon", ceil = "corbel" },
 		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
-		{ kind = "niche", x = -69, z = 170, r = 18, h = 38, dy = -5, plan = "rect", hx = 16, hz = 14, ceil = "corbel" },
+		{ kind = "niche", x = -69, z = 169, r = 18, h = 40, dy = -5, plan = "rect", hx = 16, hz = 23, ceil = "corbel" },
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
+		-- its procession way, from the causeway to the first king's nave
+		{
+			kind = "paint",
+			points = { -72.5, 78, -70.5, 104, -67.5, 128, -69, 152 },
+			width = 8,
+			material = "Cobblestone",
+		},
 		-- the bays below stay after the two old niches: Data/Ambience counts rooms by their order
 		-- flat bays behind the four kings of the Altar Hall, so that they stand clear of the wall
 		{ kind = "niche", x = 163.8, z = 79.8, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 45 },
@@ -755,7 +762,7 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = 134.1, z = 8.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -180 },
 		{ kind = "niche", x = 163.8, z = 20.4, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -225 },
 		-- the ghouls' den: the bay where the old beast lies (team model `ribs`)
-		{ kind = "niche", x = -145, z = -151, r = 25, h = 28 },
+		{ kind = "niche", x = -145, z = -151, r = 25, h = 36 },
 		-- and three straight bays for the walls the ghouls broke through (team model `burrow`)
 		{ kind = "niche", x = -72.8, z = -163.4, r = 16, h = 30, plan = "rect", hx = 15.5, hz = 5.8, rot = 127 },
 		{ kind = "niche", x = -127.3, z = -174, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = -149 },
@@ -763,6 +770,8 @@ byMap.duskwood_barrow = {
 		-- two hollows with their beds of bones (team model `hoard`)
 		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
 		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
+		-- the tall bay over the lord of the burial chamber (team model `king_05`)
+		{ kind = "niche", x = 67.4, z = -17, r = 18, h = 50, plan = "rect", hx = 26, hz = 14, ceil = "vault" },
 	},
 }
 
