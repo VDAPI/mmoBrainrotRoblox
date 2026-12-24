@@ -8805,3 +8805,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## 2026-12-24 kreator: podgląd bez nakrycia głowy
 - „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
   cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
+- Strój na ciele B zawsze oddaje włosy do `AvatarBuild` (`CharacterLook.resolve`, `hooded`), nawet gdy jego zapasowy kit ma kaptur: Cień był łysy
+  w oknie „Wygląd”. Uszy za kołnierzem Najemnika Północy to część futra płaszcza, nie nakrycie głowy, więc zostają.
