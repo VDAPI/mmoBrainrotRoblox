@@ -3,7 +3,7 @@ wears it. Signature: a cloak of real dragon scale over the croup, edged with the
 ruff of overlapping steel plates on the neck. Small things: a chamfron with one broken dragon horn, a war saddle with a
 high cantle, a bedroll, a satchel, a coiled chain, two fangs on thongs. The house blue shows only as lining and fringe.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v9 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v10 --out DIR [--only sheet,close,...] [--fast]
 
 Saddle, girth, stirrups and flank skirt come from kon_baza.py; here is only what makes this set its own."""
 
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lux as L  # noqa: E402,I001
 import numpy as np  # noqa: E402
 from lux import V, unit, smooth  # noqa: E402
-from kon_baza import (BRASS, HIDE_D, P, STEEL_D, ZL, HorseSet, base_styles, lay_flute_mid, lay_rib, lay_tooled,  # noqa: E402
+from kon_baza import (BRASS, HIDE_D, P, STEEL_D, ZL, HorseSet, base_styles, flank_plate, lay_flute_mid, lay_rib, lay_tooled,  # noqa: E402
                       leather, run, steel)
 
 NAVY, NAVY_L = "#1E2A44", "#2A3650"
@@ -66,8 +66,8 @@ def styles():
     st["shoulder"] = steel(16, dents=3, layers=[lay_fan()], rivets=dict(where="bottom", offset=0.05))
     st["cantle"] = steel(18, dents=5, wear=30, rivets=dict(where="top", offset=0.05, spacing=0.10, col=BRASS),
                          layers=[L.lay_scales(L.box_region(-0.72, 0.72, 0.22, 0.74, 0.07), 0.13, 0.10, seed=7, **inlay)])
-    st["guard"] = steel(56, soot=[(-0.35, 0.3, 0.22, 0.55)], dents=4, wear=26, rivets=dict(where="top", offset=0.095, spacing=0.13), layers=[
-        L.lay_scales(L.box_region(-0.62, 0.62, 0.25, 0.70, 0.07), 0.14, 0.11, seed=9, **inlay), lay_rib()])
+    st["guard"] = flank_plate(L.lay_scales(lambda cv: np.full_like(cv.su, 9.0), 0.14, 0.11, seed=9, **inlay), "box",
+                              lay_rib(), soot=[(-0.35, 0.3, 0.22, 0.55)], dents=4, wear=26)
     st["bag"] = leather("#5E4027", 5, rub=0.5)
     st["thong"] = dict(kind="leather", col=HIDE_D, layers=[])
     st["roll"] = dict(kind="cloth", col="#6A5C49", weave=0.05, weave_period=0.05, mottle=0.12, slub=0.05, fold_amount=0.3,
@@ -301,7 +301,7 @@ class Dragonslayer(HorseSet):
                 i += 1
 
     def spines(self):
-        r = np.random.default_rng(9)
+        r, r2 = np.random.default_rng(9), np.random.default_rng(31)
         # the ridge down the croup. A long cape lies here: 0.7 studs over the hide behind the roll, 0.2 at its hem:
         # the spines lie back under it, the lower the nearer the hem
         for k, (v, h, up) in enumerate(((0.34, 0.36, 0.75), (0.42, 0.36, 0.62), (0.50, 0.34, 0.50), (0.58, 0.30, 0.38),
@@ -315,15 +315,22 @@ class Dragonslayer(HorseSet):
         # the edge: spines stand out along the hem, uneven, longest at the hip
         k = 10
         for sd in (-1, 1):
-            for v in np.linspace(0.36, 0.95, 8):
+            for q, v in enumerate(np.linspace(0.36, 0.95, 8)):
                 v = v + r.uniform(-0.015, 0.015)
                 p, n = self.cr(v, sd * 0.80, 0.07)
                 a, _ = self.cr(v, sd * 0.9)
                 down = unit(a - self.cr(v, sd * 0.7)[0])
                 bk = unit(self.cr(min(v + .03, 1), sd * .8)[0] - self.cr(v - .03, sd * .8)[0])
                 h = (0.42 + 0.24 * math.sin(math.pi * v) ** 1.5) * r.uniform(0.85, 1.15)
+                # a beast's spines, not a comb: long and short ones by turns, each with a lean of its own, fanned from
+                # the saddle (forward) to the tail (back)
+                h *= 1 + (0.17 if (q + (sd > 0)) % 2 else -0.17) + r2.uniform(-0.05, 0.05)
+                fan = bk * ((q - 3.5) * 0.085 + r2.uniform(-0.12, 0.12)) + V(0, r2.uniform(-0.15, 0.17), 0)
                 # they stand out sideways, past the edge of a long cape, and only then hook back
-                self.spine_blade(k, p, n * 0.5 + V(sd * 0.95, 0.12, 0), bk * 0.8 + down * 0.35, h, 0.20 * (0.70 + h),
+                out, side = unit(n * 0.5 + V(sd * 0.95, 0.12, 0) + fan), bk * 0.8 + down * 0.35
+                e = abs(out[0]) * 1.02 + sd * unit(side - out * (side @ out))[0] * 0.55 * 1.12
+                h = min(h, (r2.uniform(1.72, 1.79) - abs(p[0])) / e)  # the whole set stays within 3.6 studs
+                self.spine_blade(k, p, out, side, h, 0.20 * (0.70 + h),
                                  self.rigid(p, self.croup_skin), "Kolce", 0.045)
                 k += 1
 
@@ -707,4 +714,4 @@ HURT = {(4, 2): "scale_crack", (5, 7): "scale_burnt", (6, 7): "scale_burnt", (8,
 
 if __name__ == "__main__":
     run(Dragonslayer, styles, "gear_mountskin_dragonslayer", "Barwy Pogromcy Smoka",
-        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v9")
+        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v10")
