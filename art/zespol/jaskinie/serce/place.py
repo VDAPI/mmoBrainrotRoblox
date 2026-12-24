@@ -3,7 +3,7 @@ import json, math, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
-FINE = {'floes', 'crack', 'prints', 'treasure', 'druse', 'icicles', 'spill', 'ledge', 'scales'}  # low graphics leave them out (never a model with lights)
+FINE = {'floes', 'crack', 'prints', 'treasure', 'druse', 'icicles', 'spill', 'ledge', 'scales', 'trail'}  # low graphics leave them out (never a model with lights)
 TEAL, VIOLET, DAY, WARM = '#4FD6EC', '#8F66FF', '#B8DCF2', '#FFB35C'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = the wall with the smallest x)
@@ -23,6 +23,7 @@ def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False, fine=False):
     if y is None:
         y = ceil(x, z) if hang else floor(x, z)
         if y is None: y = 0
+        if hang: y += 1.5  # the drawn rock ends a little over the plan's ceiling
     e = {'glb': f'art/zespol/jaskinie/serce/cave_heart_{glb if glb[-1].isdigit() else glb + "_01"}.glb', 'p': [round(x, 2), round(y, 2), round(z, 2)], 'rot': round((rot + 180) % 360 - 180, 2), 's': s}
     if glb in FINE or fine:
         e['lod'] = 'fine'
@@ -68,7 +69,7 @@ put('floes', -104, 36, 20, 1.2); put('floes', -168, -30, 80, 1.1, y=0); put('flo
 put('nest', -147.5, -312, N, 1.4, [((0, -13, 9), VIOLET, 52, 2.8)], y=5.5)
 put('nest_02', -210, -275, W + 30, 1.45, [((0, -8, 7), VIOLET, 32, 1.7)])
 put('mouth', -148.5, -185, S, [1.13, 1, 1.02]); put('mouth_02', -90, -229.5, E, [1.06, 1, 1.02])
-ring('grove', 3, 130, 61.5, s=.95); ring('cradle', 3, 321, 62, s=1.15, lights=[((0, -13, 9), VIOLET, 36, 1.9)]); ring('cluster_02', 3, 48, 60, s=1.2); ring('strata', 3, 180, 61, s=[1, 1, 1]); ring('icicles', 3, 180, 48, hang=True)
+ring('grove', 3, 130, 61.5, s=.95); ring('cradle', 3, 321, 62, s=1.15, lights=[((0, -13, 9), VIOLET, 36, 1.9)]); ring('shells', 3, 47, 58.5, s=.9); ring('shells', 3, 178, 57, -8, 1.3, [((1, -14, 11), VIOLET, 38, 2.2)]); ring('icicles', 3, 180, 48, hang=True)
 for x, z in ((-148, -262), (-184, -236)):
     put('druse', x, z, x, 1.1, hang=True)
 put('floes', -166, -250, 40, 1.1); put('floes', -128, -262, 130, 1.0)
@@ -84,32 +85,34 @@ ring('strata', 4, 218, 61); ring('pipes', 4, 322, 62, s=[1.2, 1, .95])
 put('floes', -170, 262, 0, 1.2); put('floes', -126, 250, 100, 1.1)
 
 # 5 the Wyrm Burrows ----------------------------------------------------------------------------------------------------
-ring('burrow', 5, 12, 66, 0, 1.8, [((0, -7, 9), VIOLET, 48, 2.6)])
-ring('burrow', 5, 321, 64, s=.95); ring('burrow', 5, 340, 60, s=.72, y=11); ring('burrow', 5, 221, 67, s=1.2, lights=[((0, -6, 8), TEAL, 38, 1.9)])
+ring('burrow', 5, 353, 56, 0, [1.9, 1.5, 1.45], [((-9, -17, 13), VIOLET, 40, 2.2)]); ring('trail', 5, 353, 44, 6, [1.35, 1.7, 1], y=.06)
+ring('burrow', 5, 38, 59, 0, [.9, 1.1, .8], [((3, -15, 12), TEAL, 36, 1.7)]); ring('trail', 5, 38, 49, 14, [.75, .9, 1], y=.04)
+ring('burrow', 5, 221, 60, s=1.15, lights=[((0, -13, 13), TEAL, 34, 1.5)])
 ring('shedskin', 5, 240, 65.5, s=.95, y=.35, lights=[((6, -18, 15), VIOLET, 38, 1.7)])
 put('mouth_02', 22, -209, W, [1.06, 1, 1.02]); put('mouth', 82, -139, -153.4, [1.06, 1, 1.02])
-ring('strata', 5, 130, 62, s=[.95, 1, .95]); ring('gnawed', 5, 292, 60, s=.98); ring('gnawed', 5, 40, 60.5, 70, .95)
-ring('druse', 5, 30, 28, hang=True, s=1.2); put('floes', 98, -218, 60, 1.1); put('floes', 60, -190, 150, 1.0)
+ring('strata', 5, 130, 62, s=[.95, 1, .95]); ring('gnawed', 5, 292, 60, s=.98)
+ring('druse', 5, 30, 28, hang=True, s=1.2)
 
 # 6 the Ice Hoard ----------------------------------------------------------------------------------------------------------
-ring('hoard', 6, 45, 69, s=[1.3, 1.25, 1.4], lights=[((-6, -15, 15), WARM, 54, 2.8)])
+ring('hoard', 6, 349, 72, s=[1.5, 1.35, 1.55], lights=[((0, -19, 17), WARM, 40, 2.5)])  # on the axis of the way in from the Organ
 ring('warden', 6, 100, 60, s=1.1, lights=[((0, -8, 9), TEAL, 28, 1.5)])
-ring('treasure', 6, 338, 59, s=1.1); ring('prow', 6, 134, 65, s=1.12, lights=[((-6, -15, 9), WARM, 36, 1.7)])
+ring('treasure', 6, 27, 60, s=1.35); ring('treasure', 6, 311, 60, 20, 1.2); ring('prow', 6, 134, 65, s=1.12, lights=[((-6, -15, 9), WARM, 34, 1.1)])
 put('mouth', 27, 209, W, [1.06, 1, 1.02]); put('mouth_02', 82, 139, -26.6, [1.06, 1, 1.02])
-ring('strata', 6, 228, 62, s=[1, 1, .95]); ring('gnawed', 6, 308, 60.5, s=.95); ring('cluster', 6, 4, 61, s=1.1)
-ring('spill', 6, 45, 47, s=1.15, y=.05); put('floes', 62, 192, 30, 1.2); put('floes', 100, 212, 100, 1.0)
+ring('strata', 6, 228, 62, s=[1, 1, .95])
+ring('spill', 6, 349, 52, s=[1.7, 1.1, 1], y=.05); put('floes', 62, 192, 30, 1.2); put('floes', 100, 212, 100, 1.0)
 
 # 7 the Dragon's Ribs ---------------------------------------------------------------------------------------------------------
 X, k7 = R[7]['x'], 1.02
 put('spine', X, 0, 0, [1.13, 1, k7], y=2)
-for dx, w, g in ((-42, .86, 'ribs'), (-27, .95, 'ribs_02'), (-9, 1.03, 'ribs'), (5, 1.02, 'ribs'), (22, .98, 'stumps')):
-    put(g, X + dx, 0, 90, [w, 1.1, k7], y=1.6 - (abs(dx) / 66) ** 2.6 * 9, lights=[((0, -4, 38), DAY, 58, 1.35)] if dx in (-9,) else ())
-put('skull', 222, 0, E, 1, [((-22, -92, 24), DAY, 74, 1.25), ((0, -9, 14), TEAL, 40, 2.4)], y=0)
-ring('wing', 7, 283, 64, s=1.05); ring('wing', 7, 74, 66, s=1.05, lights=[((0, -12, 20), DAY, 46, 1.6)])
+# the ways in from the Burrows and the Hoard come out at x 121: no foot of a rib between them and the skull, the two pairs over them are snapped high
+for dx, w, g in ((-43, .86, 'ribs'), (-27, .95, 'ribs_02'), (-8, 1.03, 'ribs_02'), (10, 1.02, 'ribs'), (23, .98, 'stumps')):
+    put(g, X + dx, 0, 90, [w, 1.1, k7], y=1.6 - (abs(dx) / 66) ** 2.6 * 9, lights=[((0, -4, 38), DAY, 40, .7)] if dx == 10 else ())
+put('skull', 222, 0, E, 1, [((-14, -70, 25), DAY, 40, .75), ((0, -9, 14), TEAL, 40, 1.9)], y=0)
+ring('wing', 7, 283, 64, s=1.05); ring('wing', 7, 74, 66, s=1.05, lights=[((0, -12, 20), DAY, 40, .9)])
 put('mouth', 85, 0, W, [1.15, 1, 1.45])
 for b in (42, 318):
     ring('grove', 7, b, 72, s=1.05)
-for b, g in ((140, 'cluster'), (215, 'cluster_02'), (98, 'cluster_02')):
+for b, g in ((140, 'cluster'), (215, 'cluster_02')):
     ring(g, 7, b, 67, s=1.15)
 put('crack', X + 10, 52, S, 1, y=.24); put('crack', X + 20, -50, N, 1, y=.24); put('floes', X, 32, 10, 1.1); put('floes', X + 16, -30, 100, 1.1)
 
@@ -123,7 +126,7 @@ for k, t in ((-1, N), (1, S)):
 put('mouth_02', 268, 0, W, [1.12, 1, 1.15]); put('strata', 289, -48, N + 12, .95, y=0); put('scales', 292, 42, S - 14, 1.25, y=0); put('scales', 352, -40, N - 10, 1.05, y=0); put('prints', 340, 17, -90, 1.2, y=0); put('floes', 318, -26, 20, 1.1, y=0); put('floes', 300, 26, 120, 1.0, y=0)
 
 # frozen overhangs high on the bare walls -------------------------------------------------------------------------------
-for room, d, L in ((2, 84, ((72, 34), (288, 33), (180, 36))), (4, 60, ((180, 26),)), (5, 59, ((52, 22),)), (6, 59, ((338, 22),)), (7, 66, ((60, 33), (300, 33)))):
+for room, d, L in ((2, 84, ((72, 34), (288, 33), (180, 36))), (4, 60, ((180, 26),)), (7, 66, ((60, 33), (300, 33)))):
     for b, y in L:
         ring('ledge', room, b, d, y=y)
 

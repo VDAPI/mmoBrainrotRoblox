@@ -1422,11 +1422,11 @@ byMap.frostpeak_cave = {
 		{ kind = "stalagmites", x = -95, z = 226, r = 5, spacing = 5, height = 7, material = "Ice" },
 		-- the Wyrm Burrows: round blind burrows in the walls
 		{ kind = "niche", x = 60, z = -196, r = 5, h = 10 },
-		{ kind = "niche", x = 97, z = -181, r = 7, h = 14 },
-		{ kind = "niche", x = 107, z = -140, r = 11, h = 22 },
+		{ kind = "niche", x = 97, z = -121, r = 7, h = 14 },
+		{ kind = "niche", x = 107, z = -156, r = 11, h = 22 },
 		{ kind = "niche", x = 24, z = -187, r = 7, h = 15 },
-		-- the Ice Hoard: the bay of the great heap, seen from both ways in
-		{ kind = "niche", x = 96, z = 186, r = 18, h = 30 },
+		-- the Ice Hoard: the bay of the great heap, on the axis of the way in from the Organ
+		{ kind = "niche", x = 105, z = 141, r = 23, h = 44 },
 		-- the Dragon's Ribs: room at both sides of the way for the skull's lower jaw
 		{ kind = "niche", x = 158, z = -18, r = 8, h = 30 },
 		{ kind = "niche", x = 158, z = 18, r = 8, h = 30 },

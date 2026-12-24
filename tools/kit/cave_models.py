@@ -126,7 +126,7 @@ SOLID = {
     'crypt': (r'stone|dark|pale|wood|bone|iron',
               r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
     'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
-              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales', 6),
+              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales|trail', 6),
     'hold': (r'slate|trim|dark|ice\d|deep|wood|timber|iron|steel|silver',
              r'flower|roots|truss_|brow|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
@@ -215,7 +215,8 @@ BOXES = {
                                  (21, -15, 7, 28, -8, 19)],
     'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
     # the Heart of the Glacier: nothing on the Dragon's Way (z = 0) lower than 14
-    'cave_heart_burrow_01': [(-13, -3, -1, -5, 5, 14), (5, -3, -1, 12, 5, 14)],
+    'cave_heart_burrow_01': [(-20, -1.5, -1, -11, 6, 14), (-11, -3, -1, 20, 6, 14)],
+    'cave_heart_shells_01': [(-12, -4, -1, 1.5, 9, 14), (3.5, -3, -1, 16, 9, 8), (-17.5, -7, -1, -11, -1.5, 5)],
     'cave_heart_claws_01': [(-52, -13, -1, -34, 3, 20), (34, -13, -1, 52, 3, 20)],
     'cave_heart_cliff_01': [(-21, -3.5, -1, 21, 8, 20)],
     'cave_heart_cliff_02': [(-21, -3.5, -1, 21, 8, 20)],
@@ -227,8 +228,8 @@ BOXES = {
     'cave_heart_cradle_01': [(-21, -3.5, -1, 19, 6.5, 20), (-17, -7.5, -1, 10.5, -3.5, 14)],
     'cave_heart_gnawed_01': [(-5.6, -4, -6, 5.6, 4, 20), (-3.6, -5.6, -6, 3.2, 5.6, 20)],
     'cave_heart_grove_01': [(-26, -3.2, -6, 24, 4.6, 14), (-22, -6, -6, -17, -3.2, 8), (19, -6, -6, 23.5, -3.2, 8)],
-    'cave_heart_hoard_01': [(-25, -7.5, -1, 24, 13, 14), (-19, -12, -1, -14, -7.5, 6), (6, -12, -1, 16, -7.5, 8),
-                            (-29, -2.5, -1, -25, 3, 10)],
+    'cave_heart_hoard_01': [(-18, -7, -1, 18, 15, 14), (-28, -8.5, -1, -8, -3, 6), (7, -9, -1, 27, -3, 6),
+                            (-30, -3, -1, -18, 8, 12), (18, -3, -1, 32, 8, 12)],
     # the ways in: 26 and 24 wide in the middle
     'cave_heart_mouth_01': [(-22, -3.7, -1, -13, 4.7, 20), (13, -3.7, -1, 22, 4.7, 20)],
     'cave_heart_mouth_02': [(-27, -4.5, -1, -11.5, 5, 20), (13, -5.2, -1, 25, 4.6, 20)],
@@ -673,6 +674,7 @@ def hang(lone, place):
 # fill light over the middle of every room (Logic/CaveModels.fills).
 AMBIENT, OUTDOOR, GROUND = 0.36, 0.24, 0.09
 FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8}
+DARK = {'frostpeak_cave': 0.04}  # the ground stays darker here: the monsters are of the ice's own colour
 PALE = {'frostpeak_cave': 0.27, 'frostpeak_grotto': 0.27}  # ice and snow throw more of it back
 
 
@@ -733,7 +735,7 @@ def write_map(map_id, known):
     ambient = PALE.get(map_id, AMBIENT)
     light['ambient'] = lift(light['ambient'], ambient)
     light['outdoorAmbient'] = lift(light['outdoorAmbient'], ambient * OUTDOOR / AMBIENT)
-    light['colors'] = {k: lift(v, GROUND, True) for k, v in light['colors'].items()}
+    light['colors'] = {k: lift(v, DARK.get(map_id, GROUND), True) for k, v in light['colors'].items()}
     out.append(f'\tfill = {{ color = {quote(lift(light["ambient"], 0.6))}, brightness = {num(FILL.get(map_id, 1.1))} }},')
     a = light['atmosphere']
     out.append('\tlight = {')

@@ -13,10 +13,10 @@
  "tint": "#EAF4FF",
  "saturation": 0.08,
  "colors": {
-  "Glacier": "#1B4069",
-  "Ice": "#2A6284",
-  "Snow": "#A9BCD4",
-  "Slate": "#2A3E5C",
-  "Salt": "#235280"
+  "Glacier": "#223850",
+  "Ice": "#264458",
+  "Snow": "#66768A",
+  "Slate": "#26344A",
+  "Salt": "#254059"
  }
 }
