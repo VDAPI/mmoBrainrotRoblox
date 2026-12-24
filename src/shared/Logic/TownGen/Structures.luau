@@ -1288,7 +1288,12 @@ function Structures.wallDecor(city: any, ground: Ground): { Build }
 			local rise = 0.8
 			local k = math.min(1, (room - rise) / 12.25)
 			bp:beginKit("retain:banner", 0, rise, 0, k, "detail")
-			bp:box(5 * k, 11 * k, 0.3, 0, rise + 6.1 * k, -0.4, o("#1E2A44", "detail", { m = "Fabric", col = false }))
+			bp:box(5 * k, 11 * k, 0.3, 0, rise + 6.1 * k, -0.4, {
+				c = "#1E2A44",
+				m = "Fabric",
+				lod = "detail",
+				col = false,
+			})
 			bp:endKit()
 		end
 		table.insert(out, {
