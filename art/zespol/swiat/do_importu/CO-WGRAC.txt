@@ -526,3 +526,15 @@ stare modele z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i w
 CO WGRAĆ (2026-12-24: Polna Wieża v02, zastępuje model o tej samej nazwie)
 
   world_field_tower_01.glb        latarnie przy drodze stoją na szczycie słupów (bez ramion), nowe znaki na kamieniu
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Turnie Wywern v02 i Skały Harpii v02, zastępują modele o tych samych nazwach)
+
+Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_wyvern_crags_01.glb       Turnie Wywern (Popielne Pustkowia): grobla z bazaltowych kolumn na płaskowyż, plecione
+                                  gniazda z cętkowanymi jajami, osmalone szkielety i ślady szponów wokół miejsca Elity;
+                                  31 217 trójkątów, 40 siatek (największa 4 738)
+  world_harpy_rocks_01.glb        Skały Harpii (Lodowe Szczyty): popękane warstwy skały, zamknięte kamienne schody na górę,
+                                  gniazda z piórami i skradzionym łupem; 31 885 trójkątów, 36 siatek (największa 4 638)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02: stare modele
+z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i oba pliki wchodzą razem.

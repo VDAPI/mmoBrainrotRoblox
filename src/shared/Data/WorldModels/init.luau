@@ -1041,14 +1041,7 @@ table.insert(PLACEMENTS, {
 		samples = { { 8, -40 }, { -30, -33 }, { 40, -30 }, { 8, -56 }, { 0, 16 }, { -40, 20 }, { 40, 20 } },
 		sink = 0, -- (2026-12-24: 0.7 buried the lava, the embers and the ash round the camp)
 	},
-	-- (2026-12-23: on its flat, Data/Terrain/ashen, the open world only); 2026-12-24: ash banked up against four low
-	-- heaps on the plaza, its way in and the Elite's circle, a step up as before
-	pads = {
-		{ x = 26.7, y = -38, rIn = 3.5, rOut = 8, h = 0.25, material = "Ground" },
-		{ x = -7.5, y = -32, rIn = 4, rOut = 9, h = 0.55, material = "Ground" },
-		{ x = -19.2, y = -36.2, rIn = 2.5, rOut = 7.5, h = 0.55, material = "Ground" },
-		{ x = 43.6, y = -40.3, rIn = 2.5, rOut = 7.5, h = 0.55, material = "Ground" },
-	},
+	pads = {}, -- (on its flat, Data/Terrain/ashen; v02: no low heap of the art left on the plaza to bank up against)
 	clear = 92,
 	persistent = false,
 	replacesBuilds = {},

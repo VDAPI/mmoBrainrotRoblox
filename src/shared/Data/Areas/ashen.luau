@@ -328,7 +328,7 @@ local data: Types.MapAreas = {
 		at("sarcophagi", 18),
 		at("wyvernStone", 24),
 		at("nestMesa", 60),
-		at("wyvernCrags", 113), -- R10: the crags, the mesa and its ramp (Data/WorldModels wyvern_crags)
+		at("wyvernCrags", 119.5), -- R10: the crags, the mesa and its ramp (Data/WorldModels wyvern_crags; v02: 6 studs past every wall)
 		at("stoneArch", 20),
 		at("kingsAvenue", 30),
 		at("stoneCaravan", 20),
