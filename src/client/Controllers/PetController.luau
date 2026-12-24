@@ -18,6 +18,7 @@
 -- Owner 2026-12-15 (pets variant A, PetService): a fighting pet runs to the monster named by its model's PetTarget
 -- (melee pets to Data/PetCombat STYLE reach, ranged ones keep their place by the owner) and on every new PetStrike hops
 -- at it with a small flash (ranged: a short beam), larger for a skill (PetSkill). The damage is the server's.
+-- 2026-12-24: a pet with a `breath` (the dragon) puffs smoke now and then, near the camera only (Vfx/PetBreath).
 -- D1 (2026-12-22): the pets grew (Data/PetRigs `scale`): each keeps the gap it had to its owner, a stroll's ring and a
 -- monster (Logic/PetWander.room), a flyer hovers with its middle where it was. Data/PetCombat is unchanged.
 
@@ -28,6 +29,7 @@ local Workspace = game:GetService("Workspace")
 
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Library = require(script.Parent.Parent.Vfx.Library)
+local PetBreath = require(script.Parent.Parent.Vfx.PetBreath)
 local PetCombat = require(ReplicatedStorage.Shared.Data.PetCombat)
 local PetWindow = require(script.Parent.Parent.UI.Screens.PetWindow)
 local PetRig = require(script.Parent.Parent.Anim.PetRig)
@@ -169,11 +171,13 @@ function PetController.Start()
 	-- the bones of the skinned pets (and the pets with a rigid look)
 	local rigs: { [Instance]: PetRig.Rig } = {}
 	local rigless: { [Instance]: boolean } = {}
+	local breaths: { [Instance]: PetBreath.Breath } = {}
 	folder.ChildRemoved:Connect(function(pet)
 		states[pet] = nil
 		moving[pet] = nil
 		rigs[pet] = nil
 		rigless[pet] = nil
+		breaths[pet] = nil
 	end)
 
 	-- A bone rig that fails is dropped with one warning: the pet then follows as a whole model (never stands still).
@@ -181,6 +185,7 @@ function PetController.Start()
 		warn(`[PetController] {pet:GetAttribute("PetModel")}: bones off ({err})`)
 		rigs[pet] = nil
 		rigless[pet] = true
+		breaths[pet] = nil
 	end
 
 	local function rigOf(pet: Model): PetRig.Rig?
@@ -205,6 +210,7 @@ function PetController.Start()
 		end
 		if made then
 			rigs[pet] = made
+			breaths[pet] = PetBreath.new(pet, made) :: any
 		else
 			rigless[pet] = true
 		end
@@ -521,6 +527,10 @@ function PetController.Start()
 					end
 					state.animAt = clock
 					state.shownYaw = state.yaw
+				end
+				local breath = breaths[pet]
+				if breath then
+					PetBreath.step(breath, clock, camera)
 				end
 			end
 			state.wag += dt * (1 + math.min(1.5, pace * 0.15))

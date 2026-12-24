@@ -964,6 +964,35 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 			e.Parent = at
 		end
 	end
+	-- a puff of breath: one emitter, silent until client/Vfx/PetBreath puts it at the pet's nose and bursts it
+	local breath = rig.breath
+	if breath then
+		local at = Instance.new("Attachment")
+		at.Name = "PetBreath"
+		at.Parent = root
+		local e = Instance.new("ParticleEmitter")
+		e.Name = "Puff"
+		e.Enabled = false
+		e.Rate = 0
+		e.Color = ColorSequence.new(Color3.fromHex(breath.color))
+		e.LightEmission = 0
+		e.LightInfluence = 1
+		e.Lifetime = NumberRange.new(breath.life[1], breath.life[2])
+		e.Speed = NumberRange.new(breath.speed[1], breath.speed[2])
+		e.SpreadAngle = Vector2.new(14, 14)
+		e.EmissionDirection = Enum.NormalId.Front
+		e.Acceleration = Vector3.new(0, breath.rise, 0)
+		e.Drag = 1
+		e.Rotation = NumberRange.new(0, 360)
+		e.Size = NumberSequence.new(breath.size[1], breath.size[2])
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.12, breath.alpha),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		setTexture(e, breath.texture)
+		e.Parent = at
+	end
 	clone:SetAttribute("PetModel", name)
 	clone:SetAttribute("PetScale", rig.scale)
 	clone:SetAttribute("PetRoom", rig.room or rig.scale)

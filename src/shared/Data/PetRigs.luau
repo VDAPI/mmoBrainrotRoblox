@@ -17,6 +17,24 @@ export type Lids = { L: { number }, R: { number } }
 -- or the last bone's `tip` (model frame, from its joint at rest: the bone's tail in the rig dump, tests/petrigs.spec
 -- checks it) would go below `floor` studs, the chain turns about its first joint, the least turn that lifts it there.
 export type Grounded = { chain: { string }, tip: { number }, floor: number }
+-- A puff of breath now and then (postac.pet_smok v2: smoke from the dragon's nostrils): one emitter that only bursts
+-- (Util/CosmeticLook.buildPet makes it, client/Vfx/PetBreath puts it at the bone and fires it; a preview draws squares).
+export type Breath = {
+	bone: string,
+	at: { number }, -- from the bone's joint at rest (model frame, scale 1)
+	toward: { number }, -- which way it blows (model frame)
+	every: number, -- seconds between puffs
+	count: number, -- particles of a puff
+	low: number, -- of a puff on a phone, at low quality and in a preview
+	far: number, -- studs from the camera beyond which it is not drawn
+	texture: string, -- Data/VfxTextures
+	color: string,
+	size: { number }, -- studs, at birth and at the end
+	life: { number },
+	speed: { number },
+	rise: number,
+	alpha: number,
+}
 export type Rig = {
 	kind: string, -- "quad" | "owl" | "dragon" | "frog" | "wisp"
 	-- D1 (2026-12-22): how many times the imported model's size the pet stands in the game (Util/CosmeticLook builds it
@@ -33,6 +51,7 @@ export type Rig = {
 	blink: number, -- radians the lids turn to close
 	ground: { Grounded }?, -- chains kept out of the ground (a walker's tail, a frog's legs)
 	transparency: number?, -- the mesh's (a spirit's glassy body)
+	breath: Breath?,
 	sparkle: boolean?, -- sparkles round the body in the look's glow colour (PetRigs.GLOW)
 }
 
@@ -232,7 +251,28 @@ local RIGS: { [string]: Rig } = {
 	-- postac.pet_nocna_sowa 2026-12-23: the season pass's night owl (its lids rest a little closed)
 	pet_nightowl = { kind = "owl", scale = 1.5, lids = lids(0.981, 0.196), blink = rad(104) },
 	-- postac.pet_smok (2026-12-24): its eyes look out to the sides, the lids rest a little closed
-	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.687, 0.727), blink = rad(106) },
+	pet_dragon = {
+		kind = "dragon",
+		scale = 1.75,
+		lids = lids(0.687, 0.727),
+		blink = rad(106),
+		breath = {
+			bone = "Head",
+			at = { 0, 0.066, -0.385 },
+			toward = { 0, 0.45, -1 },
+			every = 6,
+			count = 6,
+			low = 3,
+			far = 60,
+			texture = "smoke",
+			color = "#A9A29C",
+			size = { 0.12, 0.5 },
+			life = { 0.9, 1.5 },
+			speed = { 0.5, 1.1 },
+			rise = 0.7,
+			alpha = 0.45,
+		},
+	},
 	pet_frog = {
 		kind = "frog",
 		scale = 1.2,

@@ -1,7 +1,7 @@
 """Review boards of the dragon (postac.pet_smok): the exported GLB standing as modelled and flying by the game's own motion
 (qa_motion.luau).
 
-  python plansza_smok.py --glb GLB --frames DIR --mode szybko|widoki|zblizenie|ruch|kamera|przed_po|ikona --title T --out PNG
+  python plansza_smok.py --glb GLB --frames DIR --mode szybko|widoki|zblizenie|szczegoly|ruch|kamera|przed_po|ikona --title T --out PNG
     [--outfit GLB] [--old GLB] [--px 330] [--samples 12]
 
 DIR holds pet_dragon_{fly,flyfast,run}.json (lune run tools/pets/qa_motion.luau pet_dragon fly 1,1.15,...)."""
@@ -83,6 +83,18 @@ def main():
         for lab, q, yaw, pitch, dist in (('grzbiet, guz uprzezy', (0, -0.1, 1.4), 165, 42, 3.8), ('skrzydlo z gory', (1.05, -0.2, 1.6), 190, 50, 5.0),
                                          ('skrzydlo od spodu', (1.0, -0.2, 1.6), 20, -40, 5.0)):
             tile(lab, around(q, dist, yaw, pitch), q, px, px)
+        sheet(tiles, 3, a.title, a.out, labels)
+    elif a.mode == 'szczegoly':  # v2: what the critic asked for, from close by
+        scene(a.samples)
+        _, arm = load(a.glb, GAME)
+        for lab, q, yaw, pitch, dist in (('glowa z przodu', (0, 0.9, 1.95), 0, 4, 3.4), ('glowa z gory', (0, 0.8, 1.95), 15, 35, 3.6),
+                                         ('przednie lapy', (0, 0.3, 0.5), 22, 6, 3.4), ('plytka na piersi', (0, 0.5, 1.05), 8, 0, 2.4),
+                                         ('grot ogona', (0, -2.6, 1.2), 150, 38, 2.6)):
+            tile(lab, around(q, dist, yaw, pitch), q, px, px)
+        pose(arm, frames('fly')[0])
+        floor()
+        q = (0.95, -0.4, 1.5)
+        tile('dziura w blonie', around(q, 3.0, 185, 55), q, px, px)
         sheet(tiles, 3, a.title, a.out, labels)
     elif a.mode == 'ruch':
         scene(a.samples)
