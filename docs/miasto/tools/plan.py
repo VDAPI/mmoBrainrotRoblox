@@ -364,7 +364,7 @@ def model_grid(m):
 # X, d along local Z, centred on `sx`, `sz` Blender), drawn while the model is not imported.
 MODELS = [
     dict(id="kuznia", model="city_greatforge_01", x=-220, z=-396, rot=180, blend=10, special=(30, 14, 0, 18),
-         sign=(11, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
+         sign=(14.5, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
     dict(id="donzon", model="city_barracks_01", x=-340, z=-184, rot=180, blend=10, special=(28, 28, 0, -1),
          note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
               "upper town"),
@@ -1206,7 +1206,7 @@ for _l in INFILL:  # a corner house's roof reaches past the lot on the neighbour
 LOTS += INFILL
 _INFILL_ZONE = unary_union([rect_poly(l["x"], l["z"], l["w"] + 2, l["d"] + 2, l["rot"]) for l in INFILL])
 _CLIP_ZONE = _CLIP_ZONE.union(_INFILL_ZONE).union(
-    unary_union([Polygon(p["poly"]).buffer(1) for p in PAVING if p.get("court")]))
+    unary_union([Polygon(p["poly"]).buffer(1) for p in APPROACHES if p.get("court")]))
 _POST_ZONE = _POST_ZONE.union(_CLIP_ZONE)
 
 

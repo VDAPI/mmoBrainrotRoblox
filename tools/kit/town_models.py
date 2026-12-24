@@ -1758,7 +1758,7 @@ KIT = {
     'city_rynek_wagon_01': 'rynek-zycie v2_woz.glb',
     'city_rynek_fruit_01': 'rynek-zycie v2_owoce.glb',
     'city_yard_forge_01': 'przedpola v3_forge.glb',
-    'city_yard_ore_01': 'przedpola v2_ore.glb',
+    'city_yard_ore_01': 'przedpola v4_ore.glb',
     'city_yard_archery_01': 'przedpola v3_archery.glb',
     'city_yard_arena_01': 'przedpola v3_arena.glb',
     # miasto R14 (2026-12-22, owner 100/100): the carved signs on the ridges of four market stalls (art miasto.szyldy v3,
