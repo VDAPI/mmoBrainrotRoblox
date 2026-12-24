@@ -1,4 +1,4 @@
-v02 tris=29619 zmax=77.0 x=-52..53 y=-97..47
+v02 tris=29421 zmax=77.0 x=-52..53 y=-97..47
 Swiatynia_braz 356
 Swiatynia_jajo_rdzen 100
 Swiatynia_kamien 1007
@@ -19,16 +19,16 @@ Swiatynia_zebro 4077
 Swiatynia_zebro_ciemne 1446
 Swiatynia_zelazo 648
 Swiatynia_zloto 252
-Swiatynia_dz_braz 294
+Swiatynia_dz_braz 252
 Swiatynia_dz_kamien 918
-Swiatynia_dz_kamien_ciemny 1140
+Swiatynia_dz_kamien_ciemny 1112
 Swiatynia_dz_kamien_jasny 578
-Swiatynia_dz_ogien_zimny 574
+Swiatynia_dz_ogien_zimny 492
 Swiatynia_dz_plotno 16
 Swiatynia_dz_posag 1087
 Swiatynia_dz_posag_ciemny 642
 Swiatynia_dz_sigil_lod 745
 Swiatynia_dz_snieg 1644
 Swiatynia_dz_zebro 1551
-Swiatynia_dz_zebro_ciemne 191
-Swiatynia_dz_zelazo 408
+Swiatynia_dz_zebro_ciemne 193
+Swiatynia_dz_zelazo 360

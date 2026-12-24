@@ -743,7 +743,7 @@ def head(P, F, U, s, jaw=0.35, mat='posag', eyes='sigil_lod', horns=True, ice=Tr
     # zęby
     for y in (-1, 1):
         for x in (1.4, 2.3, 3.1):
-            spike(W(x, 0.55 * y, -0.5), -U + F * 0.15, 0.55 * s, 0.13 * s, 'kamien_jasny')
+            spike(W(x, 0.55 * y, -0.42 + 0.14 * max(0.0, x - 1.4)), -U + F * 0.15, 0.55 * s, 0.13 * s, 'kamien_jasny')
     # rogi
     if horns:
         for y in (-1, 1):
@@ -1764,18 +1764,17 @@ def build_forecourt():
     build_way()
     build_elite_court()
     build_nest_court()
-    for y, br in ((-44.5, ()), (-61.5, (1,)), (-69.8, ())):
+    for y, br in ((-44.5, ()), (-57.6, (1,)), (-71.2, ())):
         rib_gate(y, br)
     for s in (-1, 1):
         neck_pylon(s)
         low_brazier(s * 13.4, -49.4)
         low_brazier(s * 13.6, -74.4)
-    low_brazier(44.6, -73.0)
     for a in (160.5, 199.5):
         low_brazier(ELITE[0] + 19.6 * math.cos(math.radians(a)), ELITE[1] + 19.6 * math.sin(math.radians(a)))
     # zaspy u stóp cokołów i platformy (brzeg śniegu łączy się z murem)
     for i, (x, y, rx, ry, h, ro) in enumerate(((-22.8, -35.6, 6.0, 1.7, 1.0, 0.0), (-31.0, -27.0, 1.9, 6.0, 1.2, 0.0), (31.0, -26.0, 1.9, 5.6, 1.2, 0.0),
-                                             (-36.0, -8.0, 2.6, 8.0, 1.3, 0.0), (36.0, 0.0, 2.8, 9.0, 1.2, 0.0), (-36.0, 20.0, 2.8, 10.0, 1.3, 0.0), (36.0, 24.0, 2.6, 8.0, 1.2, 0.0))):
+                                             (-35.5, -8.0, 2.6, 8.0, 0.95, 0.0), (35.5, 0.0, 2.8, 9.0, 0.95, 0.0), (-35.5, 20.0, 2.8, 10.0, 1.0, 0.0), (35.5, 24.0, 2.6, 8.0, 0.9, 0.0))):
         mound(x, y, rx, ry, h, ro, seed=120 + i)
     MODEL = keep
 
