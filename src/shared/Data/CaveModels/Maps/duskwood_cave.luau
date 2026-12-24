@@ -300,7 +300,7 @@ return {
 		{ model = "cave_crypt_loculi_01", p = { 161.84, 0, 40.66 }, rot = 135, s = { 1.05, 1, 1 } } :: any,
 		{ model = "cave_crypt_loculi_01", p = { 161.84, 0, -40.66 }, rot = 45, s = { 1.05, 1, 1 } } :: any,
 		{ model = "cave_crypt_loculi_01", p = { 243.16, 0, -40.66 }, rot = -45, s = { 1.05, 1, 1 } } :: any,
-		{ model = "cave_crypt_knight_01", p = { 249.88, 0, 30.77 }, rot = -123, s = { 0.92, 0.92, 0.92 } } :: any,
+		{ model = "cave_crypt_knight_01", p = { 247.79, 0, 29.41 }, rot = -123, s = { 0.8, 0.8, 0.8 } } :: any,
 		{ model = "cave_crypt_gateway_01", p = { 264, 0, 0 }, rot = -90, s = { 1, 1, 0.84 } } :: any,
 		{ model = "cave_crypt_gateway_01", p = { 141, 0, 0 }, rot = 90, s = { 1, 1, 0.84 } } :: any,
 		{ model = "cave_crypt_roundel_01", p = { 202.5, 0, 0 }, rot = 0, s = { 1, 1, 1 }, fine = true } :: any,

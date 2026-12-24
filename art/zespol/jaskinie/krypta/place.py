@@ -128,7 +128,7 @@ put('library', 206, 55.5, S, [1.1, 1, 1.1], [((17, -13, 8), WARM, 22, 1.1)])
 put('mourner_02', 226.5, -54, -12, 1.2)
 for b in (135, 225, 315):
     ring('loculi', 8, b, 57.5, s=[1.05, 1, 1])
-ring('knight', 8, 33, 56.5, s=.92)
+ring('knight', 8, 33, 54, s=.8)  # (lower and nearer: his brow and crown stood in the ceiling, only the light of the visor came out)
 put('gateway', 264, 0, E, [1, 1, .84]); put('gateway', 141, 0, W, [1, 1, .84])
 put('roundel', 202.5, 0, 0, 1)
 
