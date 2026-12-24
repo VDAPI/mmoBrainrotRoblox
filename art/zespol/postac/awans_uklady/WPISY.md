@@ -16,7 +16,7 @@ nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
    (zamknięty pysk), `fire_tongue` (wygaszony dół). Znaki run są własne: celowo nie przypominają odala ani sig (zakaz Roblox).
 2. `lu_crystal.fbx` → `ReplicatedStorage.Assets.Vfx.lu_crystal` (jeden MeshPart, 46 trójkątów, bez tekstury). Używa go Mroźny krąg
    (kryształy i odłamki) i Żarzące iskry (bryły lawy).
-3. Ikony `ikony/*.png` (15 × 512, wszystkie nowe; w v5 zmieniony tylko Awans Wycia i lekko Śnieżyca) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`, wgranie atlasu `shop`.
+3. Ikony `ikony/*.png` (15 × 512, wszystkie nowe; w v5 zmieniony tylko Awans Wycia) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`, wgranie atlasu `shop`.
 
 ## Zapas przed wgraniem
 - Bez swoich obrazów trzy style grają **stary efekt** sprzed 2026-12-23 (`LevelUpScene.NEEDS`, funkcja `before`): Awans Wycia
