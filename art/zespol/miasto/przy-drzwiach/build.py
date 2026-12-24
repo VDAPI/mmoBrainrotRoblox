@@ -7,7 +7,7 @@ GLB is Y up. One mesh per material, `pdz_<set>_<part>__<Roblox material>`, no te
 cube `<name>__ref`. Limits per set: 420 triangles, 5 meshes, 4.5 x 2.2 studs. Kit and palette: ../rynek-zycie/build.py."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v2'
+VER = 'v3'
 KIT = open(os.path.join(HERE, '../rynek-zycie/build.py')).read()
 cut = lambda a, b: KIT[KIT.index(a):KIT.index(b)]
 exec(compile(KIT[:KIT.index('# =============================================================================================== (a)')], 'kit', 'exec'))
@@ -15,10 +15,10 @@ for k_, v_ in {
         'glina': ('SmoothPlastic', '#85523F', 0.85),
         'drewno': ('Wood', '#A08058', 0.9),
         'woda': ('SmoothPlastic', '#4C6470', 0.25),
-        'wrzos': ('SmoothPlastic', '#6B5688', 0.85),
-        'kwiaty': ('SmoothPlastic', '#B5524A', 0.85),
+        'wrzos': ('SmoothPlastic', '#665A78', 0.85),
+        'kwiaty': ('SmoothPlastic', '#96453D', 0.85),
         'mosiadz': ('SmoothPlastic', '#7D6238', 0.5),
-        'dynia': ('SmoothPlastic', '#9C5F2E', 0.75),
+        'dynia': ('SmoothPlastic', '#87532A', 0.75),
         'slomka': ('Fabric', '#857A62', 0.97),
         'jablka': ('SmoothPlastic', '#8C3A33', 0.6)}.items():
     COL[k_] = v_
@@ -192,7 +192,7 @@ def barrel_set():
             beam('zelazo', (p[0], p[1], z + 0.1), (p[0], p[1], z + 0.76), 0.08, 0.08, ends=False)
         lathe('zelazo', 4, [(0.42, z + 0.72), (0.12, z + 1.0), (0.12, z + 1.14)], drop=None, a0=PI / 4)
     # besom leaning on the wall, twigs down
-    p, q = Vector((-1.75, 0.3, 0)), Vector((-1.95, WALL - 0.08, 4.3))
+    p, q = Vector((-1.75, 0.3, 0)), Vector((-1.95, WALL - 0.08, 3.7))
     t = (q - p).normalized()
     beam('deski', p + t * 1.0, q, 0.12, 0.12)
     R = []
