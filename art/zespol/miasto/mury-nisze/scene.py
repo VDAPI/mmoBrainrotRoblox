@@ -16,8 +16,8 @@ SHOTS = {                  # eye, target, lens
     'wall': ((-7, -33, 6.2), (2.5, 0, 6.4), 23), 'niche': ((-6.5, -15.5, 5.6), (0, -1, 6.2), 27), 'ram': ((2.6, -8.6, 5.6), (0, -1, 5.2), 34),
     'ban': ((15.5, -14.5, 5.5), (20.9, 0, 7.0), 27), 'banside': ((28.0, -6.5, 5.5), (20.9, -0.5, 6.5), 26),
     'nside': ((13.5, -6.5, 6.0), (0, -1.5, 6), 26), 'top': ((-8, -14, 19), (0, -1, 6), 26),
-    'rock': ((RX - 14, -34, 6.0), (RX + 2, 0, 6.8), 22), 'rclose': ((RX - 9, -17, 5.6), (RX - 3, 0, 6.5), 24),
-    'rjoint': ((RX + 12, -15, 5.6), (RX + 12, 0, 6.5), 24), 'rtop': ((RX - 6, -20, 24), (RX, -1, 5), 24), 'rend': ((RX + 52, -20, 5.6), (RX + 32, -2, 6.0), 24), 'old': ((RX, 62, 6), (RX, 100, 9), 24),
+    'rock': ((RX - 16, -40, 6.5), (RX - 1, 0, 8.6), 19), 'rclose': ((RX - 22, -20, 5.6), (RX - 14, 0, 8.0), 22), 'rclose2': ((RX + 4, -20, 5.6), (RX + 12, 0, 8.0), 22),
+    'rjoint': ((RX, -15, 5.6), (RX, 0, 7.5), 24), 'rtop': ((RX - 6, 16, 23), (RX + 6, 0, 17), 24), 'rend': ((RX + 58, -20, 5.6), (RX + 40, -2, 8.0), 22), 'rgame': ((RX - 6, -46, 30), (RX - 2, 0, 7), 22), 'old': ((RX, 62, 6), (RX, 100, 9), 24),
 }
 
 
@@ -35,9 +35,12 @@ def main(shots, samples, pct):
     ban = glb('city_retain_banner_01')
     for x in (-22.0, 22.0):
         W.put(ban, T(x, face, 0.62))
-    rock = glb('city_cliff_rock_01')
-    for i in (-1, 0, 1):
-        W.put(rock, T(RX + 24 * i, 0, 0.0))
+    rocks = [glb('city_cliff_rock_01'), glb('city_cliff_rock_02')]
+    post = W.glb(os.path.join(HERE, '..', 'skala-zamkowa', 'v3_naroznik.glb'))
+    for i in range(4):                       # the rock's ground is its z 2
+        W.put(rocks[i % 2], T(RX + 24 * i - 36, 0, -2.0))
+    for x in (-48, 48):
+        W.put(post, T(RX + x, 0, -2.0))
     if 'old' in ','.join(shots):
         for i, m in enumerate('cab'):
             W.put(W.glb(os.path.join(HERE, '..', 'skala-zamkowa', f'v3_{m}.glb')), T(RX - 12 + 12 * i, 100))
@@ -56,9 +59,9 @@ def main(shots, samples, pct):
     ground(-80, 80, -60, -8, 0.02, pave)
     ground(-80, 80, 0.8, 60, H - 0.15, grass)
     ground(RX - 80, RX + 80, -60, 130, 0.0, grass)
-    ground(RX - 36, RX + 36, -0.4, 40, 12.4, grass, 0.4)
+    ground(RX - 48, RX + 48, 1.0, 60, 16.0, grass, 0.1)
     coat, skin = W.flat('coat', '#2A3A5C'), W.flat('skin', '#B99A80')
-    for x, y in ((7.6, -4.6), (16.6, -3.6), (RX - 3.0, -7.4), (RX + 14.5, -7.2), (RX, 92)):      # 5 studs tall
+    for x, y in ((7.6, -4.6), (16.6, -3.6), (RX - 14.0, -7.4), (RX + 13, -7.2), (RX + 36, -7.6), (RX, 92)):      # 5 studs tall
         for m, c, d in ((coat, (0, 0, 1.0), (1.4, 0.8, 2.0)), (coat, (0, 0, 2.95), (1.9, 0.9, 1.9)), (skin, (0, 0, 4.45), (1.0, 1.0, 1.1))):
             b = bmesh.new()
             bmesh.ops.create_cube(b, size=1.0)
@@ -69,13 +72,21 @@ def main(shots, samples, pct):
     pines = [W.flat(f'p{i}', c) for i, c in enumerate(('#24442F', '#203C2A', '#2B4C35'))]
     for i in range(70):
         x, y, h = rr.uniform(-90, 90) + (RX if i % 2 else 0), rr.uniform(18, 60), rr.uniform(12, 20)
-        if i % 2 and y > 45:
+        if i % 2 and y > 45 or i % 2 and y < 8:
             continue
         b = bmesh.new()
         for k in range(3):
             q = bmesh.ops.create_cone(b, cap_ends=True, segments=7, radius1=h * (0.3 - k * 0.07), radius2=0.05, depth=h * 0.42)
             bmesh.ops.translate(b, vec=Vector((x, y, 12.5 + h * (0.2 + k * 0.22))), verts=q['verts'])
         W.mesh(b, rr.choice(pines), 'pine')
+    for m in bpy.data.materials:             # the flames in their own colour, not burnt to white
+        if 'Neon' in m.name or 'ogien' in m.name:
+            p = m.node_tree.nodes['Principled BSDF']
+            for q in list(m.node_tree.links):
+                if q.to_socket == p.inputs['Base Color']:
+                    m.node_tree.links.remove(q)
+            p.inputs['Base Color'].default_value = (0.02, 0.01, 0, 1)
+            p.inputs['Emission Strength'].default_value = 0.72
     cam = W.camera()
     W.cycles(samples, 1280, 800, pct)
     lamps = []
@@ -90,7 +101,7 @@ def main(shots, samples, pct):
         else:
             lamps.append(W.light('SUN', (0, 0, 0), 2.0, (1.0, 0.77, 0.6), (math.radians(52), 0, math.radians(-34))))
             lamps.append(W.light('SUN', (0, 0, 0), 0.8, (0.55, 0.63, 0.9), (math.radians(35), 0, math.radians(60))))
-            lamps.append(W.light('POINT', (0, face - 3.0, 7.0), 330, (1.0, 0.7, 0.4), size=0.8))       # the niche's one light
+            lamps.append(W.light('POINT', (0, face - 5.2, 7.6), 330, (1.0, 0.7, 0.4), size=0.8))       # the niche's one light
             W.world('#5A6684', '#18203A', '#6E7088')
         sc.view_settings.exposure = 0.0 if day else 0.55
     for shot in shots:
