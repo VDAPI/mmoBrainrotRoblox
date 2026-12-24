@@ -43,5 +43,15 @@ Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
 - Płomienie (`violet`, `violet_l`, `warm`): tag `fire`; żyły na głowie (`vein`): tag `glow`; płachty: tag `flag`.
 
 ## Ryzyka
-- Siatki: 418 z 500, bez `fine` 340; trójkąty blisko limitu (144,3 tys. ze 145); test `lowParts` tej mapy (970) ma zapas, bo znika ok. 1000 klocków.
+- Siatki i trójkąty: liczby w sekcji „Poprawki po zrzutach z gry”; test `lowParts` tej mapy (970) ma zapas, bo znika ok. 1000 klocków.
 - Czarne lustro wody i odbicia widać dopiero w Studio; podgląd rysuje wodę jako kratkę.
+
+# Poprawki po zrzutach z gry (2026-12-24)
+- Progi (`gate`): nadproże z sześciu osobnych kamieni, głębokość wzdłuż przejścia 6,2 → 3,4, prześwit 16,5 → 21,7, ciemny spód (`under`). `CaveShapes`:
+  `tunnelH` 15 → 21,5 (tylko ta mapa), dlatego strop przejścia nie wraca w miejsce nadproża. Ramy sal 3, 5, 6 szersze, bliżej sali.
+- Sala 6: nawa pierwszego króla głębsza i wyższa (`niche` z 169, hz 23, h 40), król z misą w skali 1,8 (było 1,28), za nim dwa zimne światła, u stóp dwie
+  łodzie ze świecami. Zamiast dwóch królów przy ścianach dwa sarkofagi; łodzie bez ognia większe. Droga z `Cobblestone` od grobli do nawy.
+- Posągi (`king_01`–`04`): nowe kolory `kingr`, `kingr_d`, `kingr_l`, płaszcz i szata w fałdach (szeroka jasna, wąska ciemna), rękawy, tarcza z guzem zamiast korony.
+- `ribs`: żebra jako łukowate klingi, trzy ułamane, sześć z przerwą, pęknięcia (`bone_k`); kość `#7A7361`, Limestone.
+- `pier` bez znaku korony (w sali 4 znaków 18 → 9), `charms` wiszą na korzeniu wychodzącym ze stropu, `roots` 1,5 st. wyżej w skale.
+- Liczby: siatki 422 (bez `fine` 334), trójkąty 55 727 unikalnych. `tests/fixtures/caveShapes.luau` odświeżony. Do gry trzeba ponownie wgrać `cave_pack_barrow_01.glb`.

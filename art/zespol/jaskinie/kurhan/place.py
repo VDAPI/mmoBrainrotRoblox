@@ -19,11 +19,16 @@ def roof(x, z, e=6):
     return max([q[1] for q in (cell(x + a, z + b) for a in (-e, 0, e) for b in (-e, 0, e)) if q] or [20])
 
 
+def low(x, z, e=4):
+    """the lowest ceiling over a spread of e studs: what hangs there is seen to come out of the rock"""
+    return min(q[1] for q in (cell(x + a, z + b) for a in (-e, 0, e) for b in (-e, 0, e)) if q)
+
+
 def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False):
     rock = glb.startswith('rock_'); name = glb if glb[-1].isdigit() else glb + '_01'
     c = cell(x, z)
     if y is None:
-        y = roof(x, z) if hang else c[0] if c else 0
+        y = (low(x, z) if glb == 'charms' else roof(x, z) + 1.5) if hang else c[0] if c else 0
     e = {'glb': f'art/zespol/jaskinie/skaly/cave_{glb}.glb' if rock else f'art/zespol/jaskinie/kurhan/cave_barrow_{name}.glb',
          'p': [round(x, 2), round(y, 2), round(z, 2)], 'rot': round((rot + 180) % 360 - 180, 2), 's': s}
     if rock:
@@ -62,7 +67,7 @@ put('lantern', -287, 19, 120, 1.15, [((-.3, -.6, 3.4), WARM, 30, 1.9)])
 put('drape', -204, 26, -90, [1, 1, 1]); put('drape', -204, -26, -90, [1, 1, 1])
 
 # 2 the rite circle: ribs of the corbelled vault, the hanging bowl, standing stones, the scribes' corner ---------------------
-put('floor', R[2]['x'], R[2]['z'], 0, [1.05, 1.05, .8], y=-.04); put('bowl', R[2]['x'], R[2]['z'], 0, [1.1, 1.1, 1], [((0, 0, 10), VIOLET, 40, 1.5), ((0, 0, 25), VIOLET, 40, 1.8)])
+put('floor', R[2]['x'], R[2]['z'], 0, [1.05, 1.05, .8], y=-.04); put('bowl', R[2]['x'], R[2]['z'], 0, [1.1, 1.1, 1], [((0, 0, 10), VIOLET, 40, 1.9), ((0, 0, 25), VIOLET, 40, 1.8)])
 for k in range(8):
     b = 22.5 + 45 * k; ring('rib_02', 2, b, 73.06, y=0)
     if k not in (3,):
@@ -87,7 +92,7 @@ put('niches', 101.5, -40, -90, [1.05, 1, 1.02]); put('niches', -26.5, -61, 90, [
 put('king_03', -15, -77, 45, 1.12, [((0, -12.5, 7), WARM, 38, 1.7)]); put('offering', -6.5, -68.5, 45, .95)
 put('king_03', 90, -77, -45, 1.12, [((0, -10, 13), COLD, 34, .9)]); put('tomb', 91.5, -56, -84, .95)
 put('king_01', -20, 27, 135, 1.05); put('tomb', -17, 10, 75, .95)
-gate(2, 3, 64, [1.1, 1, 1]); put('brazier', 88, 27, -140, 1.05, FLAME(8, 1.6))
+gate(2, 3, 61, [1.3, 1, 1]); put('brazier', 88, 27, -140, 1.05, FLAME(8, 1.6))
 for x, z in ((70, -50),):
     put('charms', x, z, x, [1.3, 1.3, 1.1], hang=True)
 
@@ -108,13 +113,13 @@ for b in (78, 102, 282, 258):
 ring('coffin', 4, 335, 56.5, turn=0, s=1); ring('tomb', 4, 135, 55.5, s=[1, .85, 1]); ring('reeds', 4, 26, 61, s=.9)
 
 # 5 the ghouls' den: the old beast in its bay, three breaches in the wall, beds of bones, roots down the walls, a sunken king -------
-ring('ribs', 5, 192, 56.5, s=[1.1, 1.1, .95], lights=[((-6, -10, 9), GHOUL, 40, 1.7), ((8, 9, 8), GHOUL, 34, 1.2)])
+ring('ribs', 5, 192, 56.5, s=[1.1, 1.1, .95], lights=[((-13, -13, 6), GHOUL, 36, 1.0), ((3, 11, 5), GHOUL, 34, 1.2)])
 ring('burrow', 5, 323, 54.5, s=[1, 1, 1.02]); ring('burrow', 5, 239, 54, s=[.92, 1, 1], lights=[((0, -4, 7), GHOUL, 34, 1.3)]); ring('burrow', 5, 36, 54, s=[.92, 1, 1])
 ring('hoard', 5, 266.5, 52, s=.88); ring('hoard', 5, 126, 52.5, s=1, lights=[((0, -4, 7), GHOUL, 32, 1.1)])
 ring('lantern', 5, 293, 51, turn=10, s=1.3, lights=[((-.3, -.6, 3.6), WARM, 36, 2.2)])
 for b, d, t, s in ((297, 54, 0, [.9, 1, 1]), (167, 55, 0, [1, 1, 1]), (5, 54, 0, [1.05, 1, 1]), (106, 53, 0, [.8, 1, 1])):
     ring('rootwall', 5, b, d, t, s)
-ring('king_04', 5, 146, 54, turn=-14, s=1.15, y=-8.5); ring('urns', 5, 347, 50.5, s=1); gate(4, 5, 53, [1, 1, .9])
+ring('king_04', 5, 146, 54, turn=-14, s=1.15, y=-8.5); ring('urns', 5, 347, 50.5, s=1); gate(4, 5, 48.5, [1.22, 1, 1])
 for b, d in ((200, 26), (320, 26), (70, 16), (255, 33)):
     ring('roots', 5, b, d, turn=b, s=[1.6, 1.5, .85], hang=True)
 for g, b, d, t, s in (('rock_buttress_01', 58, 55, 0, .75), ('rock_boulders_01', 180, 74, 20, .9), ('rock_column_01', 171, 57, 0, [.95, .95, .62])):
@@ -122,17 +127,21 @@ for g, b, d, t, s in (('rock_buttress_01', 58, 55, 0, .75), ('rock_boulders_01',
 
 # 6 the flooded crypt: kings to the waist in black water, one grave boat still lit ------------------------------------------------
 WATER = -4.4 * 1.0
-for b in (22.5, 62, 118, 157.5, 202.5, 337.5):
-    n = 'king_04' if b in (62, 157.5) else 'king_01'
-    ring(n, 6, b, 59, turn={62: 16, 157.5: -10}.get(b, 0), s=[1.42, 1.1, 1.42], y=WATER - (9.2 if n == 'king_01' else 10.4) * 1.42, lights=[((0, -13, 18), COLD, 40, 1.2)] if b in (22.5, 157.5) else ())
+for b in (62, 118, 202.5, 337.5):
+    n = 'king_04' if b == 62 else 'king_01'; k = 1.3 if b in (62, 118) else 1.42
+    ring(n, 6, b, 59, turn=16 if b == 62 else 0, s=[k, 1.1, k], y=WATER - (9.2 if n == 'king_01' else 10.4) * k, lights=[((0, -13, 18), COLD, 40, 1.0)] if b == 337.5 else ())
+for b in (24, 156):  # between them the sarcophagi of their queens, their feet in the water
+    ring('tomb', 6, b, 58.2, turn=-6 if b == 24 else 6, s=1.45, y=WATER - .6, lights=[((0, -5, 7), WARM, 32, 1.3)] if b == 156 else [((0, -5, 9), COLD, 36, 1.1)])
 for k in range(8):
     ring('rib_06', 6, 22.5 + 45 * k, 65.76, y=-5)
-put('king_02', -93.3, 237, 180, 1.28, FLAME(17, 2.3, 40, -7), y=-12)
-put('boat', -105, 216, 25, 1.05, [((0, 0, 4), WARM, 36, 2.2)], y=WATER)
-ring('boat_02', 6, 45, 57, turn=6, s=[1.05, .9, 1.05], y=WATER); ring('boat_02', 6, 138, 57, turn=-8, s=[1.05, .9, 1.05], y=WATER)
+# the first king: 40 % greater than the others, at the head of his deep nave; the wall behind him stands in cold light
+put('king_02', -93.2, 217, 180, 1.8, [((0, -9.5, 13.6), VIOLET, 40, 2.2), ((-3, 11, 15), COLD, 40, 2.4), ((3, 9.5, 24), COLD, 40, 2.4)], y=-13.4)
+for x, t in ((-108.5, 10), (-78, -10)):  # two lit boats at his feet
+    put('boat', x, 208, t, 1.25, [((0, -1, 5), WARM, 34, 1.2)], y=WATER)
+ring('boat_02', 6, 43, 55, turn=6, s=[1.25, 1.05, 1.25], y=WATER); ring('boat_02', 6, 138, 55, turn=-8, s=[1.25, 1.05, 1.25], y=WATER)
 for b in (0, 180):
     ring('niches', 6, b, 60.5, s=[1.4, .8, .8], y=-7)
-gate(5, 6, 61, [1.03, 1, .85]); ring('reeds', 6, 232, 54, s=1)
+gate(5, 6, 57.5, [1.2, 1, 1]); ring('reeds', 6, 232, 54, s=1)
 for b, d in ((36, 53), (220, 53)):
     ring('charms', 6, b, d, s=[1.3, 1.3, .8], hang=True)
 
