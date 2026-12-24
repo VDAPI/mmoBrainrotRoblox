@@ -5,7 +5,7 @@
 --     wolf's joints), a sit after `sitAfter` seconds standing (QuadPose controls `sit`, its feet planted);
 --   * `owl` and `dragon`: they fly beside the owner: wings opened from their modelled pose and beating, legs tucked;
 --   * `frog`: sits, hops along the ground while it travels, its throat pulsing;
---   * `wisp`: floats, its flames flicker, its arms wave, its crystals (Mote bones) orbit it.
+--   * `wisp`: a hooded cloak that floats, its tatters wave, its crystals (Mote bones) orbit it.
 -- Every pet blinks: its Lid bones turn by `blink` radians about their side axis (`lids`, model axes at rest, the lid
 -- bone's head to tail in the rig dump tools/anim/rigs/<model>.json; tests/petrigs.spec checks them).
 -- Model axes are the pet root's (Roblox: +X right, +Y up, front -Z). Bone names are tools/pets' skeletons.
@@ -33,6 +33,7 @@ export type Rig = {
 	blink: number, -- radians the lids turn to close
 	ground: { Grounded }?, -- chains kept out of the ground (a walker's tail, a frog's legs)
 	transparency: number?, -- the mesh's (a spirit's glassy body)
+	glowAt: { number }?, -- where its light and sparkles are (model frame, scale 1), else GLOW.at of its height
 	sparkle: boolean?, -- sparkles round the body in the look's glow colour (PetRigs.GLOW)
 }
 
@@ -247,16 +248,17 @@ local RIGS: { [string]: Rig } = {
 	pet_wisp = {
 		kind = "wisp",
 		scale = 1.5,
-		lids = lids(0.972, 0.234),
-		blink = QUAD_BLINK,
-		transparency = 0.12,
+		lids = lids(0.981, 0.196),
+		blink = rad(112),
+		-- opaque (postac.pet_duszek): its cloth lies in layers, and a see-through MeshPart draws its own far side over them
+		glowAt = { 0, 0.47, -0.4 }, -- before the heart, so that its light falls on the heart and the parted cloak
 		sparkle = true,
 	},
 }
 
 -- A glowing pet (the look's `glow`): its light and (`sparkle`) its sparkles, at `at` of its height above the feet.
 PetRigs.GLOW = table.freeze({
-	range = 9,
+	range = 7,
 	brightness = 1.4,
 	at = 0.45,
 	rate = 7,

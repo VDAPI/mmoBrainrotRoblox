@@ -1005,7 +1005,10 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		local g = PetRigs.GLOW
 		local at = Instance.new("Attachment")
 		at.Name = "PetGlow"
-		at.Position = Vector3.new(0, (top - bottom) * scale * g.at, 0)
+		local spot = rig.glowAt
+		at.Position = if spot
+			then Vector3.new(spot[1], spot[2], spot[3]) * rig.scale
+			else Vector3.new(0, (top - bottom) * scale * g.at, 0)
 		at.Parent = root
 		local light = Instance.new("PointLight")
 		light.Color = Color3.fromHex(glow)

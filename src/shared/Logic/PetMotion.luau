@@ -9,7 +9,8 @@
 --   * frog: sits; on the move it hops (a fixed time in the air, the hop as long as the pace needs), the hind legs
 --     pushing off and thrown back, the front legs swept back then reaching for the landing, none of them sinking into
 --     the ground (Data/PetRigs `tips`); the throat pulses when it sits;
---   * wisp: floats, the flames flicker and trail behind on the move, the arms wave, the tail curls, the crystals orbit.
+--   * wisp (postac.pet_duszek: a hooded cloak): floats, the hood looks about, its peak (Flame bones) sways after it, the
+--     sleeves (Arm) close round the heart, the tatters (Lick at the sides, Tail behind) wave and trail, the crystals orbit.
 -- Every pet blinks (its Lid bones about their side axis, Data/PetRigs `lids`).
 -- A turn is in model axes at rest and composes on the parent's (world = parent * local); a bone's Transform is
 -- rest^-1 * local * rest (Logic/QuadPose's convention). Pitch: rx(+) lifts the front (-Z); rz(+) lifts the right (+X)
@@ -47,7 +48,7 @@ export type Instance = {
 	nextBlink: number,
 	blinkAt: number,
 	double: boolean,
-	phase: number, -- wingbeat or hop phase
+	phase: number, -- wingbeat, hop or (wisp) flutter phase
 	move: number, -- 0..1 eased "on the move"
 	air: number, -- frog: 0..1 through the current hop, -1 on the ground
 	hopLength: number, -- frog: studs of the current hop
@@ -508,8 +509,10 @@ local function wispStep(inst: Instance, input: Input): QuadPose.Posed
 		mul(rz(math.rad(5) * math.sin(t * 1.3)), rx(-math.rad(18) * mv + math.rad(4) * math.sin(t * 1.7))),
 		{ 0, M.wispBob * inst.scale * math.sin(t * 2.1), 0 }
 	)
-	put(inst, out, "Crown", rx(math.rad(4) * math.sin(t * 2.6)))
-	-- the flames flicker, the tip most, and stream back on the move
+	-- the hood looks about, a little up (the player's camera is above it), and up again out of the lean when it travels
+	local look = lookAbout(inst, now, dt, math.rad(26) * (1 - 0.7 * mv), 2.6)
+	put(inst, out, "Crown", mul(ry(look), rx(math.rad(7) + math.rad(8) * mv + math.rad(4) * math.sin(t * 1.7 - 0.8))))
+	-- its peak sways after it, the point most, and streams back on the move
 	for i = 1, 3 do
 		local k = i / 3
 		put(
@@ -517,18 +520,58 @@ local function wispStep(inst: Instance, input: Input): QuadPose.Posed
 			out,
 			"Flame" .. i,
 			mul(
-				rz(math.rad(7 + 6 * k) * math.sin(t * (3.1 + i * 0.7) + i)),
-				rx(math.rad(5 + 5 * k) * math.sin(t * (2.3 + i * 0.9) + i * 2) + math.rad(14) * mv * k)
+				ry(math.rad(5 + 6 * k) * math.sin(t * 1.9 - i * 0.7)),
+				rx(math.rad(3 + 4 * k) * math.sin(t * 2.3 - i * 0.8) + math.rad(12) * mv * k)
 			)
 		)
 	end
-	put(inst, out, "LickL", rz(math.rad(10) * math.sin(t * 3.4)))
-	put(inst, out, "LickR", rz(-math.rad(10) * math.sin(t * 3.1 + 1)))
-	-- little arms wave, out of step
-	put(inst, out, "ArmL", mul(rz(math.rad(14) * math.sin(t * 2.0)), rx(math.rad(12) * mv)))
-	put(inst, out, "ArmR", mul(rz(-math.rad(14) * math.sin(t * 2.0 + 1.3)), rx(math.rad(12) * mv)))
-	put(inst, out, "Tail1", mul(ry(math.rad(16) * math.sin(t * 1.6)), rx(math.rad(10) * mv)))
-	put(inst, out, "Tail2", mul(ry(math.rad(22) * math.sin(t * 1.6 - 0.9)), rx(math.rad(14) * mv)))
+	-- the tatters at its sides breathe out and in, one after the other, and trail behind it
+	inst.phase += (2.2 + 2.6 * mv) * dt -- (quicker on the move; summed, so that a change of pace never jumps it)
+	local flutter = inst.phase
+	put(
+		inst,
+		out,
+		"LickL",
+		mul(rz(-math.rad(3 + 6 * math.sin(t * 1.6))), rx(-math.rad(15) * mv + math.rad(5) * math.sin(flutter)))
+	)
+	put(
+		inst,
+		out,
+		"LickR",
+		mul(
+			rz(math.rad(3 + 6 * math.sin(t * 1.6 + 1.1))),
+			rx(-math.rad(15) * mv + math.rad(5) * math.sin(flutter + 1.7))
+		)
+	)
+	-- the empty sleeves close round the heart and open; on the move they fall back
+	put(
+		inst,
+		out,
+		"ArmL",
+		mul(ry(-math.rad(4 + 7 * math.sin(t * 1.3))), rx(-math.rad(14) * mv + math.rad(4) * math.sin(t * 1.9)))
+	)
+	put(
+		inst,
+		out,
+		"ArmR",
+		mul(
+			ry(math.rad(4 + 7 * math.sin(t * 1.3 + 0.5))),
+			rx(-math.rad(14) * mv + math.rad(4) * math.sin(t * 1.9 + 0.9))
+		)
+	)
+	-- the train behind: a wave running down it
+	put(
+		inst,
+		out,
+		"Tail1",
+		mul(rz(math.rad(7) * math.sin(t * 1.5)), rx(-math.rad(5) * mv + math.rad(5) * math.sin(flutter - 0.6)))
+	)
+	put(
+		inst,
+		out,
+		"Tail2",
+		mul(rz(math.rad(12) * math.sin(t * 1.5 - 1)), rx(-math.rad(9) * mv + math.rad(9) * math.sin(flutter - 1.7)))
+	)
 	-- the crystals orbit, each at its own pace and tilt
 	local speeds = M.moteSpeed
 	for i = 1, 3 do
