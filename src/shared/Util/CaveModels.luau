@@ -100,6 +100,13 @@ local function hidden(name: string, size: Vector3, cf: CFrame, solid: boolean): 
 	return part
 end
 
+-- 2026-12-24 (the game's screenshots): amber neon (lanterns, candles) burns out to lemon yellow; a third of white keeps
+-- it the warm light of the drawn cards.
+local function glow(color: Color3, material: string): Color3
+	local amber = material == "Neon" and color.R > 0.9 and color.G > 0.55 and color.G < 0.85 and color.B < 0.5
+	return if amber then color:Lerp(Color3.new(1, 1, 1), 0.33) else color
+end
+
 -- Stands the map's placements (`fine`: only the decoration of the clients, else everything but it) under `parent`.
 -- Returns the number of parts made.
 function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine: boolean, pace: (() -> ())?): number
@@ -148,7 +155,7 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			part.Name = mesh.n
 			part.Size = turned(rotation, Vector3.new(Logic.size(place, mesh)))
 			part.CFrame = at(mesh.c) * rotation
-			part.Color = Color3.fromHex(look.color)
+			part.Color = glow(Color3.fromHex(look.color), look.m)
 			part.Material = (Enum.Material :: any)[look.m]
 			part.Transparency = mesh.t or 0
 			if mesh.fx then

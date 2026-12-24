@@ -8822,3 +8822,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   miękkie światło (`fill`, `Logic/CaveModels.fills`); światło gracza pod ziemią mocniejsze (`Config.CaveLights.player`).
 - 2026-12-24 (jaskinie i sale bossów): białe kwadraciki na podłogach to neonowe kryształki, świece i jasne kości z losowych
   ozdób (`DecorController`); pod ziemią zastępują je kamyki i stare, matowe kości (`UNDER_SWAP`).
+- 2026-12-24 (teren jaskiń): `Logic/CaveTerrain.voxels` wypełnia podłogi, wodę, strop i ściany pół woksela (2 st.) za ich
+  planem, tak jak `TerrainLayers.LIFT` na innych mapach; bez tego płaskie modele leżały pod ziemią, a duże tkwiły w skale.
+  Lina powrotna stoi z boku osi wejścia.

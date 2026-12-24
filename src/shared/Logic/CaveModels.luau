@@ -31,28 +31,9 @@ function CaveModels.yaw(place: Data.Place): number
 	return place.rot + CaveModels.YAW
 end
 
--- 2026-12-24: what lies flat on the floor (rugs, rails, paving, moss: under FLAT.top studs high) stands FLAT.lift over it:
--- Roblox roughens the ground of rock, mud and slate by a fraction of a stud.
-CaveModels.FLAT = { top = 1.2, lift = 0.25 }
-local tops: { [string]: number } = {}
-local function top(name: string): number
-	local found = tops[name]
-	if not found then
-		found = -math.huge
-		for _, mesh in CaveModels.model(name).meshes do
-			found = math.max(found, mesh.c[3] + mesh.s[3] / 2)
-		end
-		tops[name] = found
-	end
-	return found
-end
-
 -- The map point of the model's Blender point.
 function CaveModels.point(place: Data.Place, p: { number }): (number, number, number)
 	local x, y, z = p[1] * place.s[1], p[2] * place.s[2], p[3] * place.s[3]
-	if top(place.model) * place.s[3] < CaveModels.FLAT.top then
-		z += CaveModels.FLAT.lift
-	end
 	local a = math.rad(place.rot)
 	local c, s = math.cos(a), math.sin(a)
 	return place.p[1] + x * c - y * s, place.p[2] + z, place.p[3] - x * s - y * c

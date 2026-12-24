@@ -18594,3 +18594,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Światło: `tools/kit/cave_models.py` (`lift`, `fill`), `Data/CaveModels/Maps/*`, `Logic/CaveModels.fills`, `Util/CaveModels`,
   `tools/PerfCells`, `Config.CaveLights.player`; test `tests/cavemodels.spec`. Ostrzeżenie o brakujących siatkach podaje nazwy.
 - Ozdoby podłogi: `DecorController` (`UNDER_SWAP`), także w salach bossów. Nieobejrzane ponownie w grze.
+- Teren i modele: `Logic/CaveTerrain` (`voxels`), `Logic/CaveRooms` (`shortcut`), `World/CaveLayout`
+  (zwis liny), `Util/CaveModels` (bursztynowy neon), `DecorController` (bez klockowych stalaktytów pod ziemią); audyt
+  `tools/maps/cavebury.luau` (ile modelu kryje teren); test w `tests/caveterrain.spec`.
