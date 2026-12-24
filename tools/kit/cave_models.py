@@ -136,6 +136,10 @@ LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 BOXES = {
     # the Crypt: the two wall piers of a rib (the arch over them is out of reach)
     'cave_crypt_rib_02': [(-44.8, -2.8, -1, -39.4, 2.8, 14), (39.4, -2.8, -1, 44.8, 2.8, 14)],
+    # the king's shrine: its dais and the block with the shafts; the founder: the upper step, the tomb, four piers
+    'cave_crypt_kingbay_01': [(-17.2, -5.9, -1, 17.2, 13, 2.6), (-18.6, -4.6, -1, 18.6, 13, 14)],
+    'cave_crypt_canopy_01': [(-12.8, -9.4, -1, 12.8, 10.7, 2), (-8, -4, -1, 8, 4, 9)]
+    + [(x - 1.9, y - 1.9, -1, x + 1.9, y + 1.9, 14) for x in (-10.8, 10.8) for y in (-7.4, 7.4)],
     # half a side of the Hall of Columns: the wall, three piers, the plinths of two guards; the antechamber's three piers
     'cave_crypt_aisle_01': [(-20, 9, -1, 20, 13, 14)] + [(x - 4, -4, -1, x + 4, 4, 16) for x in (-31, 0, 31)]
     + [(x - 7.5, -6.2, -1, x + 7.5, 6.2, 14) for x in (-15.5, 15.5)],

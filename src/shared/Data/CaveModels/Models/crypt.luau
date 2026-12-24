@@ -313,7 +313,12 @@ models.cave_crypt_canopy_01 = {
 		} :: any,
 	},
 	collide = {
-		{ -13.8, -10.7, -1, 13.95, 10.7, 13.982 },
+		{ -12.8, -9.4, -1, 12.8, 10.7, 2 },
+		{ -8, -4, -1, 8, 4, 9 },
+		{ -12.7, -9.3, -1, -8.9, -5.5, 14 },
+		{ -12.7, 5.5, -1, -8.9, 9.3, 14 },
+		{ 8.9, -9.3, -1, 12.7, -5.5, 14 },
+		{ 8.9, 5.5, -1, 12.7, 9.3, 14 },
 	},
 } :: any
 models.cave_crypt_chandelier_01 = {
@@ -625,6 +630,54 @@ models.cave_crypt_gateway_01 = {
 		{ -14.28, 1.01, -1, -10.058, 2.5, 13.998 },
 	},
 } :: any
+models.cave_crypt_kingbay_01 = {
+	meshes = {
+		{
+			n = "cave_crypt_kingbay_01_dark__Slate",
+			part = "dark",
+			c = { 0, 2.5, 19.95 },
+			s = { 39.52, 21, 41.9 },
+			color = "#39444B",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_crypt_kingbay_01_flame__Neon",
+			part = "flame",
+			c = { -1.273, -5.615, 4.102 },
+			s = { 17.63, 3.681, 3.318 },
+			color = "#FFA845",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_crypt_kingbay_01_pale__Limestone",
+			part = "pale",
+			c = { 0, 2.55, 24.643 },
+			s = { 39.4, 18.3, 41.765 },
+			color = "#93A1A4",
+			m = "Limestone",
+		} :: any,
+		{
+			n = "cave_crypt_kingbay_01_stone__Slate",
+			part = "stone",
+			c = { 0, 1.4, 23.8 },
+			s = { 36.4, 14.6, 45.2 },
+			color = "#5F6C74",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_crypt_kingbay_01_wax__SmoothPlastic",
+			part = "wax",
+			c = { -1.323, -5.615, 3.03 },
+			s = { 18.23, 4.12, 3.461 },
+			color = "#CDBD98",
+			m = "SmoothPlastic",
+		} :: any,
+	},
+	collide = {
+		{ -17.2, -5.9, -1, 17.2, 13, 2.6 },
+		{ -18.6, -4.6, -1, 18.6, 13, 14 },
+	},
+} :: any
 models.cave_crypt_knight_01 = {
 	meshes = {
 		{
@@ -866,23 +919,23 @@ models.cave_crypt_nameless_01 = {
 		{
 			n = "cave_crypt_nameless_01_stone__Slate",
 			part = "stone",
-			c = { 0, -0.278, 8.6 },
-			s = { 14.6, 4.557, 15.2 },
+			c = { 0, -0.372, 8.592 },
+			s = { 14.6, 4.743, 15.215 },
 			color = "#5F6C74",
 			m = "Slate",
 		} :: any,
 		{
 			n = "cave_crypt_nameless_01_void__SmoothPlastic",
 			part = "void",
-			c = { 0, -1.03, 7.6 },
-			s = { 8, 3.06, 12.4 },
+			c = { 0, 0.35, 7.6 },
+			s = { 8, 0.3, 12.4 },
 			color = "#0E1519",
 			m = "SmoothPlastic",
 		} :: any,
 	},
 	collide = {
-		{ -7.05, -2.557, -1, 6.946, 2.9, 13.999 },
-		{ 6.976, -1.554, -1, 7.3, 2.441, 13.92 },
+		{ -7.05, -2.743, -1, 6.946, 2.751, 13.999 },
+		{ 6.976, -1.743, -1, 7.3, 2.233, 13.92 },
 	},
 } :: any
 models.cave_crypt_oculus_01 = {

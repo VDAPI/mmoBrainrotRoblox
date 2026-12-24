@@ -62,13 +62,14 @@ put('floorstrip_02', -205, 0, 90); put('floorstrip_02', -92, 0, 90)
 put('candles', -72.5, -15, E, 1.5, [((0, -2, 5), WARM, 36, 2.4)])
 
 # 3 the Family Crypt ----------------------------------------------------------------------------------------------
-put('canopy', -214.5, -229.5, W, [1.05, 1, .95], [((-10, -13.5, 8), WARM, 34, 1.7), ((3, -6, 17), SOUL, 26, 1.1)])
-ribs(3, (-173, -124), 62, 'rib_02')
+put('canopy', -212.6, -243.4, W - 38, [1.05, 1, .95], [((-10, -13.5, 8), WARM, 34, 1.7), ((3, -6, 17), SOUL, 26, 1.1)])
+ribs(3, (-170, -128.5), 62, 'rib_02')
 ring('nameless', 3, 270, 58.5, side=5, s=1.15, lights=[((0, -6, 9), COLD, 26, 1.6)])
 for b in (45, 135, 315):
     ring('loculi', 3, b, 60, s=[1.12, 1, 1])
 put('gateway', -148.5, -169.5, S, [1, 1, .82]); put('gateway', -84.5, -229.5, E, [1, 1, .84])
-ring('bay', 3, 225, 58.5, side=-10, s=.8, lights=[((9, -13, 20), COLD, 34, 1.5)])
+# the first king: the main thing of the room, left of the way in's axis (the axis belongs to the empty niche)
+put('kingbay', -188, -272, 34, [1, .95, .96], [((4, -15, 25), COLD, 40, 2.4), ((-5, -9, 7), WARM, 26, 1.3)])
 for b in (25, 335):
     ring('tomb', 3, b, 59.5, s=.95)
 

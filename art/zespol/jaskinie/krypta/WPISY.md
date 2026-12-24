@@ -61,3 +61,12 @@ Zostają: OreVeins (50), CryptGate (21, rama wyjścia), SealLintel (21) i brama 
 - Oszczędność siatek bez zmiany wyglądu: `aisle_01/02` (trzy filary, dwa łuki, dwaj rycerze, ściana galerii w jednym), `columns_01` (sala 9); znikają osobne
   `column`, `arcade`, `knight_02`. `rib` ma `fine`. Razem 398 siatek (było 465), bez `fine` 333 (było 423), unikalne trójkąty 53,2 tys. (było 38,4), 26 świateł.
 - Do gry: ponowny import `cave_pack_crypt_01.glb` razem z kodem (nowe nazwy siatek).
+
+## R05, poprawka sali 3 (po krytyku)
+- `kingbay` (nowy, 2722 trójkąty, 5 siatek): wielka nisza pierwszego króla, 38 × 44 st. (było 18 × 31), figura 28 st. (było 15), podwójne kolumny, znicze;
+  z progu rzecz główna. Zastępuje `bay` w sali 3 (`bay` zostaje w Sali Kolumn). Strop sali 28 → 38 w `CaveShapes` (w studach ok. 33 → 45).
+- `canopy` 14 st. dalej od progu i obrócony 38° do wejścia: widać całego leżącego króla. Apsyda założyciela przesunięta razem z nim.
+- `nameless` w tym samym miejscu; tabliczka ma jedną szeroką skuwkę zamiast kresek podobnych do pisma.
+- Żyły rudy są losowane po kolei, więc zwolnienie miejsca pod królem (mały `pit` pod cokołem) przesunęło 8 z 10 żył w całej krypcie; mały `pillar` w filarze
+  koszar odsuwa żyłę od filara. Kolizje `kingbay` i `canopy` ręcznie w `cave_models.py`; niski stopień z przodu bez kolizji.
+- Razem 400 siatek, bez `fine` 335 (równo limit), 55,7 tys. unikalnych trójkątów, 27 świateł. Import `cave_pack_crypt_01.glb` razem z kodem.

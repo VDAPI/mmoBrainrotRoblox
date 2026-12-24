@@ -25,7 +25,7 @@ MERGE = {
     'library': {'pale': 'bone', 'dark': 'oldwood', 'stone': 'oldwood', 'wood': 'oldwood', 'void': 'oldwood'}, 'crownskull': {'iron': 'dark', 'stone': 'dark'}, 'column': {'dark': 'stone'}, 'gateway': {'void': 'dark'}, 'gallery': {'void': 'dark'},
     'loculi': {'void': 'dark', 'bone': 'pale'}, 'ossarch': {'void': 'dark', 'pale': 'bone'}, 'skullwall': {'void': 'dark', 'pale': 'bone'},
     'bier': {'void': 'stone', 'dark': 'stone', 'pale': 'bone'}, 'armory': {'void': 'dark', 'iron': 'bronze'},
-    'mourner': {'iron': 'dark'}, 'banner': {'iron': 'cloth'}, 'candles': {'dark': 'stone'}, 'arcade': {'pale': 'stone'}, 'bay': {'void': 'dark'},
+    'mourner': {'iron': 'dark'}, 'banner': {'iron': 'cloth'}, 'candles': {'dark': 'stone'}, 'arcade': {'pale': 'stone'}, 'bay': {'void': 'dark'}, 'kingbay': {'void': 'dark'},
     'weepers': {'void': 'dark'},
 }
 NOW = ['']
@@ -279,13 +279,38 @@ def bay():
     for k in (-1, 1):
         P = [(k * 7.4 * math.cos(t), 24.2 + 7.4 * math.sin(t)) for t in (0, .5, 1.05, pi / 2)] + [(0, 34), (k * 8.4, 34)]; plate('stone', P if k > 0 else P[::-1], -.9, 2.4)
     slab('dark', (0, -.6, 34), (23, 6.4, 1.3)); slab('pale', (0, -.8, 35.2), (24, 7.2, 1)); hull('stone', [(x, y, z) for x, z in ((-7, 36), (7, 36), (-3, 38.4), (3, 38.4)) for y in (-2.6, 2)])
-    slab('stone', (0, -.6, 1), (9, 5.4, 4.4), b=.35); slab('pale', (0, -.6, 5.2), (9.6, 6, .8), b=.2); M = at(0, -.2, 5.9, s=1.16)
+    slab('stone', (0, -.6, 1), (9, 5.4, 4.4), b=.35); slab('pale', (0, -.6, 5.2), (9.6, 6, .8), b=.2); M = at(0, -.2, 5.9, s=1.16); oldking(M)
+
+
+def oldking(M):
+    """a king of the house on his feet, 16.4 high, one hand on his shield"""
     loft('stone', [(0, 0, 0, 3.0, 2.2, .1), (4, 0, 0, 2.5, 1.8, .09), (8, 0, .1, 2.1, 1.5, .05), (10.6, 0, .1, 2.7, 1.6, .02), (12.4, 0, .1, 2.6, 1.4), (13.2, 0, .1, 1.1, 1)], 14, M, smooth=False)
     shield(M @ at(-3.3, -1.7, -.2, rx=-6, rz=-16, s=.72)); hull('pale', [(a, b, c) for a, b, c in ((-2.9, .9, 12.4), (2.9, .9, 12.4), (-2.4, -1.3, 12), (2.4, -1.3, 12), (0, -1.9, 11), (-1.3, .4, 13.4), (1.3, .4, 13.4))], M)
     tube('stone', [(-2.5, 0, 12), (-3.5, -.4, 10.6), (-3.3, -1.9, 9.6)], [1.0, .95, .6], 7, M=M); tube('stone', [(2.5, 0, 12), (3.3, -.3, 9.8), (1.5, -2.1, 8.7)], [1.0, .95, .6], 7, M=M); H = M @ at(0, 0, 13, rx=12)
     loft('stone', [(-.2, 0, 0, .95, .95), (1, 0, -.1, 1.15, 1.2), (2.1, 0, 0, 1.1, 1.15), (2.9, 0, .1, .7, .8)], 8, H); hull('pale', [(-.85, -1.0, 1.0), (.85, -1.0, 1.0), (0, -1.0, -2.0), (0, -1.6, .2), (0, -.4, .4)], H)
     hull('pale', [(-.25, -1.2, 1.9), (.25, -1.2, 1.9), (0, -1.65, 1.1), (0, -1, 1)], H); [hull('void', [(k * .25, -1.2, 1.75), (k * .85, -1.0, 1.7), (k * .5, -1.24, 1.5), (k * .5, -1.2, 1.95), (k * .5, -.8, 1.7)], H) for k in (-1, 1)]
     crown('pale', (0, 0, 2.2), 1.3, 1.9, 7, H, 1.35, .28)
+
+
+def kingbay():
+    """the first king of the house: the great shrine of the Family Crypt, 38 wide, 46 high; paired shafts on both sides, a deep arched
+    niche, the king 28 high on his plinth, candles at his feet; its flanks run 13 studs back into the rock"""
+    slab('dark', (0, 1, -1), (38, 18, 2.4), b=.35); slab('stone', (0, 1.4, 1.2), (34.4, 14.6, 1.4), b=.3); box('dark', (0, 9, 20), (33, 8, 40)); recess(0, 3, 21, 35.6, 4.7, n=10)
+    for k in (-1, 1):
+        for x, y in ((12.7, -3.4), (16.4, -2.2)):
+            shaft(k * x, y, 2.4, 1.6, 34.4, n=8 if x < 14 else 6, thin=2)
+        for i in range(6):  # the pier behind the shafts and the jamb, in courses of two tones
+            slab('stone' if i % 2 else 'dark', (k * (14.2 + .2 * (i % 2)), 2.6, 2.4 + i * 5.75), (7.2 + .4 * (i % 2), 6, 5.7), b=.16)
+    arch('stone', 10.6, 13.2, 25.8, -2, 5, 11, key='pale', core=.09); arch('dark', 9.3, 10.6, 25.8, 1, 5, 9)
+    for k in (-1, 1):
+        P = [(k * 13 * math.cos(t), 25.8 + 13 * math.sin(t)) for t in (.45, .75, 1.05, 1.3, pi / 2)] + [(0, 39.4), (k * 17.4, 39.4), (k * 17.4, 31.4)]; plate('stone', P if k > 0 else P[::-1], -.7, 6)
+        sign('pale', (k * 14.4, 36.2), 1.15, -1.2, -.5)
+    slab('dark', (0, 3, 37), (37.4, 15.6, 1.5)); slab('pale', (0, 3, 38.5), (39.4, 17.4, 1.2), b=.35); slab('dark', (0, 3, 39.7), (35.6, 14, 1.2))
+    plate('stone', [(-15, 40.9), (15, 40.9), (9.4, 44.4), (0, 46.4), (-9.4, 44.4)], -3, 6); sign('pale', (0, 42.9), 1.5, -3.7, -2.9)
+    slab('dark', (0, -.4, 2.5), (15.4, 8.8, 1.3), b=.3); slab('stone', (0, -.2, 3.7), (12.8, 7.6, 3.6), b=.4); slab('pale', (0, -.2, 7.3), (13.8, 8.4, .9), b=.25); sign('pale', (0, 5.4), .9, -4.3, -3.9)
+    oldking(at(0, 0, 8.1, s=1.72))
+    for x, y, z, n, r in ((-6.4, -6.2, 1.3, 7, 1.9), (6.6, -6.1, 1.3, 5, 1.5), (-9.6, -4.3, 2.5, 3, .8)):
+        candles((x, y, z), n, r, int(x * 3 + 60), (1.6, 4.2), k=1.5)
 
 
 def rib():
@@ -909,15 +934,12 @@ def roundel():
 
 
 def nameless():
-    """the empty place (secret W22): a taller niche than all, bare inside, its name chiselled off (14 wide, 17 high)"""
+    """the empty place (secret W22): a taller niche than all, bare inside, its name chiselled off to a blank scar (14 wide, 17 high)"""
     slab('dark', (0, .4, -1), (14.6, 5, 2.4)); recess(0, 1.4, 8, 12.4, .2); arch('pale', 4, 5.2, 9.8, -1.6, 1, 7); box('dark', (0, 1.6, 8), (13, 1.4, 16))
     for k in (-1, 1):
         slab('stone', (k * 5.6, -.2, 1), (2.8, 3.2, 14.4), b=.12)
-    slab('stone', (0, 0, 15.2), (14.6, 4, 1)); slab('pale', (0, -.2, 16.1), (15.4, 4.6, .8)); slab('pale', (0, -1.6, 1.2), (8.6, 1.6, 2.2), b=.1); r = random.Random(1)
-    for i in range(11):
-        rock('stone', (-3.4 + i * .66, -2.42, 2.3 + r.uniform(-.2, .2)), (.44, .14, .42), i, 8)
-    for x, z, h, t in ((2.1, 2.45, .75, 24), (2.85, 2.2, .45, 33)):  # two short slips of the chisel
-        box('void', (x, -2.5, z), (.16, .12, h), rot=(0, t, 0))
+    slab('stone', (0, 0, 15.2), (14.6, 4, 1)); slab('pale', (0, -.2, 16.1), (15.4, 4.6, .8)); slab('pale', (0, -1.6, 1.2), (8.6, 1.6, 2.2), b=.1)
+    rock('stone', (-.4, -2.3, 2.3), (6.6, .5, 1.3), 5, 16)  # the name is gone: one broad scar, no strokes that could be read
 
 
 def spearhead():
@@ -926,7 +948,7 @@ def spearhead():
 
 
 MODELS = {
-    'aisle': aisle, 'aisle_02': lambda: aisle(True), 'columns': columns, 'bay': bay, 'rib': rib, 'rib_02': rib2, 'gateway': gateway, 'gallery': gallery, 'loculi': loculi, 'knight': knight,
+    'aisle': aisle, 'aisle_02': lambda: aisle(True), 'columns': columns, 'bay': bay, 'kingbay': kingbay, 'rib': rib, 'rib_02': rib2, 'gateway': gateway, 'gallery': gallery, 'loculi': loculi, 'knight': knight,
     'mourner': mourner, 'mourner_02': lambda: mourner(2), 'tomb': tomb, 'canopy': canopy, 'cortege': cortege, 'soulwell': soulwell, 'wellarch': wellarch, 'weepers': weepers,
     'skullwall': skullwalls, 'ossarch': ossarch, 'chandelier': chandelier, 'armory': armory, 'bier': biers, 'crownskull': crownskull, 'library': library,
     'candles': candlesgroup, 'brazier': brazier, 'banner': banner, 'oculus': oculus, 'floorstrip': floorstrip, 'floorstrip_02': floorstrip2, 'roundel': roundel, 'nameless': nameless, 'spearhead': spearhead,
