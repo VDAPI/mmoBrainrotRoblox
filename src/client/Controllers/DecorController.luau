@@ -814,6 +814,18 @@ THEMES.diggings = {
 	mix = { { "gravel", 7 }, { "chip", 5 }, { "plank", 3 }, { "pebble", 4 } },
 }
 
+-- 2026-12-24 (screenshots of the game): under the ground the bright litter read as white scraps of paper on the dark
+-- floors, the stalactites as plain blocks under the ceiling: neon crystals and candles lying about give way to pebbles, bones and stubs are old and dull.
+T.oldBone = item(Vector3.new(1.4, 0.25, 0.25), "#7D7462", Enum.Material.Slate, 0.12, true)
+local UNDER_SWAP: { [string]: string } = {
+	crystal = "pebble",
+	stalactite = "pebble",
+	candle = "pebble",
+	stub = "pebble",
+	bone = "oldBone",
+	skull = "oldBone",
+}
+
 local THEME_MAX = 44
 local THEME_JITTER = 40
 
@@ -1053,6 +1065,9 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 			end
 		end
 		local key = pick(mix, rng)
+		if inCave or map.biome == "dungeon" then
+			key = UNDER_SWAP[key] or key
+		end
 		local template = T[key]
 		if math.abs(x) > map.size.x / 2 - 4 or math.abs(z) > map.size.z / 2 - 4 then
 			continue

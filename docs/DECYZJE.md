@@ -8825,3 +8825,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Odstęp paczek liczy `SpawnPlaces.apart` (zasięg zauważenia i wołania o pomoc), tłum mieści 7 paczek zamiast 5. Sprawdza `tools/pull_size.luau`.
 - `GroupSpots`: każdy członek grupy ma własne miejsce, długość ciała i spacer 2,5 st. od innych; tam stoi i tam wraca.
 - `/killall` i `/kill` omijają blokadę poziomu (`Monster.Slay`). Elita 6 poziomu przyjmuje obrażenia od postaci do poziomu 15, jak dotąd.
+
+- 2026-12-24 (jaskinie, zrzuty z gry): Roblox pokazuje wnętrza dużo ciemniej niż Blender. `tools/kit/cave_models.py` podnosi w
+  jedenastu jaskiniach światło otoczenia i kolory gruntu do minimum jasności (odcień zostaje), a nad środkiem każdej sali wisi
+  miękkie światło (`fill`, `Logic/CaveModels.fills`); światło gracza pod ziemią mocniejsze (`Config.CaveLights.player`).
+- 2026-12-24 (jaskinie i sale bossów): białe kwadraciki na podłogach to neonowe kryształki, świece i jasne kości z losowych
+  ozdób (`DecorController`); pod ziemią zastępują je kamyki i stare, matowe kości (`UNDER_SWAP`).
+- 2026-12-24 (teren jaskiń): `Logic/CaveTerrain.voxels` wypełnia podłogi, wodę, strop i ściany pół woksela (2 st.) za ich
+  planem, tak jak `TerrainLayers.LIFT` na innych mapach; bez tego płaskie modele leżały pod ziemią, a duże tkwiły w skale.
+  Lina powrotna stoi z boku osi wejścia.

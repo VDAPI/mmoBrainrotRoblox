@@ -452,6 +452,7 @@ local data: Types.MapAreas = {
 			groups = 5,
 			arrive = { x = 516, z = -526 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.wyrmBones.x, z = SITES.wyrmBones.z },
+			foe = { x = 598, z = -520 }, -- on the open snow east of the skeleton (between the ribs: 14)
 			decor = "wyrmpeak",
 		},
 	},

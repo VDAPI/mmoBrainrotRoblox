@@ -426,6 +426,7 @@ local data: Types.MapAreas = {
 			profile = "exp", -- S33: wolf packs on open hills
 			arrive = { x = -454, z = 13 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
+			foe = { x = -344, z = -104 }, -- before the ring's gate, on the ridge (inside, the altar leaves a circle of 14)
 			decor = "hills",
 		},
 		{

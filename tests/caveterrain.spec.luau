@@ -348,6 +348,31 @@ describe("Cave engine: terrain", function()
 	end)
 
 	it(
+		"fills the floors half a voxel under their heights (Roblox draws a filled cell that much past its fill)",
+		function()
+			for _, id in MAPS do
+				local T = assert(CaveTerrain.get(id))
+				local ny = (T.TOP - T.BOTTOM) // 4
+				for _, r in T.rooms do
+					local x0, z0 = math.floor(r.x / 4) * 4, math.floor(r.z / 4) * 4
+					local c = T.column(x0 + 2, z0 + 2)
+					if c.open and not c.liquid then
+						local vox = T.voxels(x0, z0, 1, 1, T.BOTTOM, ny)
+						local top = T.BOTTOM
+						for j = 1, ny do
+							if vox.materials[1][j][1] == "Air" or T.BOTTOM + 4 * j > c.floor + 6 then
+								break
+							end
+							top += 4 * vox.occupancy[1][j][1]
+						end
+						expect(math.abs(top + 2 - c.floor) < 0.01).toBe(true)
+					end
+				end
+			end
+		end
+	)
+
+	it(
 		"keeps the arena contract: flat floor of radius 74 round (0, -10), nothing collidable within 50, lanes free",
 		function()
 			for _, id in MAPS do

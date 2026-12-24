@@ -433,6 +433,14 @@ local function caveBuilds(mapId: string, builds: { any }): { any }
 			bp = { pieces = pieces, lights = lights, kits = kits },
 		})
 	end
+	for i, l in CaveModels.fills(mapId) do
+		table.insert(out, {
+			name = `RoomLight_{i}`,
+			tag = "model",
+			at = { x = 0, y = 0, z = 0, rot = 0 },
+			bp = { pieces = {}, lights = { { p = l.p, range = l.range, tag = "light" } }, kits = {} },
+		})
+	end
 	return out
 end
 
