@@ -364,7 +364,7 @@ def model_grid(m):
 # X, d along local Z, centred on `sx`, `sz` Blender), drawn while the model is not imported.
 MODELS = [
     dict(id="kuznia", model="city_greatforge_01", x=-220, z=-396, rot=180, blend=10, special=(30, 14, 0, 18),
-         sign=(14.5, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
+         sign=(23, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
     dict(id="donzon", model="city_barracks_01", x=-340, z=-184, rot=180, blend=10, special=(28, 28, 0, -1),
          note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
               "upper town"),
@@ -379,7 +379,7 @@ MODELS = [
     # R07 (owner 100): the town hall with the treasury (the banker inside), the stable under the Horseshoe and the
     # pawnshop of Bertold the buyer (his old workshop had no stairs) on the Rynek's north-west corner
     dict(id="ratusz", model="city_townhall_01", x=226, z=-58, rot=180, blend=8, special=(36, 28, 0, 0),
-         sign=(11, -28.5), note="the Town Hall with the Treasury on the Rynek's north side, its arcade south"),
+         sign=(20, -28.5), note="the Town Hall with the Treasury on the Rynek's north side, its arcade south"),
     # R15: Zoran (stablemaster) leaves the stable for the Wagon Station beside it (`false`: the stable's spot dropped)
     dict(id="stajnia", model="city_stable_01", x=424, z=102, rot=0, blend=8, special=(34, 22, 0, 1.5),
          sign=(-11.5, -12), npcs={"stablemaster": False},
@@ -1175,6 +1175,7 @@ def _infill(lots):
                 for a in APPROACHES if not a.get("pavement")]
     blocked += [Point(x, z).buffer(4) for x, z in WELLS] + [Point(x, z).buffer(4) for x, z, _ in NPCS.values()]
     blocked.append(Point(325, 122).buffer(24))  # the knoll behind the inn (drawn by Logic/TownTerrain, not height_at)
+    blocked.append(Point(-257, 289).buffer(5))  # the alchemists' slope over Dolna (a house there stood in the ground)
     blocked.append(Point(298, 174).buffer(17))  # the shooting range (Logic/TownFurniture.SCENES)
     blocked = unary_union(blocked)
     inner = WALL_POLY.buffer(-16)
@@ -1193,10 +1194,12 @@ def _infill(lots):
             sizes = ([(15, 14), (14, 13), (12, 12)] if style == "cottage" else [(16, 16), (14, 15), (13, 15)]) if village \
                 else rng.sample([(16, 18), (15, 17), (14, 17)], 3) + [(13, 16), (12, 15), (12, 13)]
             for w, d in sizes:
-                off = ln_["half"] + (3.0 if village else 1.5) + d / 2
+                # R29: the village's houses stand a little back and askew, each its own way
+                back, turn = (rng.choice([0, 0.8, 1.6, 2.4]), rng.choice([-7, -4, -2, 2, 4, 7])) if village else (0, 0)
+                off = ln_["half"] + (3.0 if village else 1.5) + back + d / 2
                 x = round(ax + ux * (t + w / 2) + nx * off, 1)
                 z = round(az + uz * (t + w / 2) + nz * off, 1)
-                rot = rot_for_front(-nx, -nz)
+                rot = (rot_for_front(-nx, -nz) + turn) % 360
                 poly = rect_poly(x, z, w, d, rot)
                 if t + w > ln or not inner.contains(poly) or poly.intersects(blocked):
                     continue

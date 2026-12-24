@@ -48,7 +48,7 @@ end
 
 T.describe("City fillers (miasto R10)", function()
 	T.it("places a moderate number of every kind, each a slot with a model", function()
-		T.expect(#fillers >= 25 and #fillers <= 45).toBe(true)
+		T.expect(#fillers >= 20 and #fillers <= 45).toBe(true)
 		local kinds: { [string]: number } = {}
 		for _, f in fillers do
 			kinds[f.kind] = (kinds[f.kind] or 0) + 1

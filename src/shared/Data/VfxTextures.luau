@@ -405,7 +405,7 @@ local list: { [string]: Texture } = {
 	}),
 	-- 2026-12-23: the Ice Edge's cold breath, drawn upright (CosmeticStyles `tilt`). Waiting for the upload
 	mist = t({
-		id = "",
+		id = "rbxassetid://126744389081959",
 		file = "mist.png",
 		w = 256,
 		h = 256,
@@ -416,7 +416,7 @@ local list: { [string]: Texture } = {
 	-- 2026-12-23 the level-up scenes (Logic/LevelUpScene), drawn by tools/vfx/levelup_textures.py. Waiting for the upload
 	-- (docs/ANIMACJE.md §8); an even ribbon and a curtain of light, one tile along U
 	bandSoft = t({
-		id = "",
+		id = "rbxassetid://73153986073309",
 		file = "band_soft.png",
 		w = 128,
 		h = 64,
@@ -426,7 +426,7 @@ local list: { [string]: Texture } = {
 		stand = "beamHoly",
 	}),
 	aurora = t({
-		id = "",
+		id = "rbxassetid://85644071934524",
 		file = "aurora.png",
 		w = 512,
 		h = 256,
@@ -436,7 +436,7 @@ local list: { [string]: Texture } = {
 		stand = "beamHoly",
 	}),
 	runeSign = t({
-		id = "",
+		id = "rbxassetid://85701453016640",
 		file = "rune_sign.png",
 		w = 256,
 		h = 256,
@@ -445,7 +445,7 @@ local list: { [string]: Texture } = {
 		stand = "star",
 	}),
 	frostStar = t({
-		id = "",
+		id = "rbxassetid://127298412243567",
 		file = "frost_star.png",
 		w = 512,
 		h = 512,
@@ -454,7 +454,7 @@ local list: { [string]: Texture } = {
 		stand = "snowflake",
 	}),
 	moonCrescent = t({
-		id = "",
+		id = "rbxassetid://74774644909672",
 		file = "moon_crescent.png",
 		w = 512,
 		h = 512,
@@ -464,7 +464,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	moonHalf = t({
-		id = "",
+		id = "rbxassetid://109697629422621",
 		file = "moon_half.png",
 		w = 512,
 		h = 512,
@@ -474,7 +474,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	moonFull = t({
-		id = "",
+		id = "rbxassetid://123166224096891",
 		file = "moon_full.png",
 		w = 512,
 		h = 512,
@@ -484,7 +484,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	wolfHowl = t({
-		id = "",
+		id = "rbxassetid://111638103322774",
 		file = "wolf_howl.png",
 		w = 512,
 		h = 512,
@@ -494,7 +494,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	fireTongue = t({
-		id = "",
+		id = "rbxassetid://118407545522075",
 		file = "fire_tongue.png",
 		w = 256,
 		h = 256,
@@ -503,7 +503,7 @@ local list: { [string]: Texture } = {
 		stand = "flame",
 	}),
 	corona = t({
-		id = "",
+		id = "rbxassetid://85188030543847",
 		file = "corona.png",
 		w = 512,
 		h = 512,
@@ -512,7 +512,7 @@ local list: { [string]: Texture } = {
 		stand = "swirl",
 	}),
 	flowerPetal = t({
-		id = "",
+		id = "rbxassetid://104155172402774",
 		file = "flower_petal.png",
 		w = 256,
 		h = 512,
@@ -523,7 +523,7 @@ local list: { [string]: Texture } = {
 	}),
 	-- v3: two more signs, one arm of a snowflake, hoarfrost and a wreath on the ground, a shaft of light, a voice
 	runeSignB = t({
-		id = "",
+		id = "rbxassetid://99745725398049",
 		file = "rune_sign_b.png",
 		w = 256,
 		h = 256,
@@ -532,7 +532,7 @@ local list: { [string]: Texture } = {
 		stand = "star",
 	}),
 	runeSignC = t({
-		id = "",
+		id = "rbxassetid://98234706352931",
 		file = "rune_sign_c.png",
 		w = 256,
 		h = 256,
@@ -541,7 +541,7 @@ local list: { [string]: Texture } = {
 		stand = "star",
 	}),
 	frostArm = t({
-		id = "",
+		id = "rbxassetid://105797379468968",
 		file = "frost_arm.png",
 		w = 256,
 		h = 512,
@@ -550,7 +550,7 @@ local list: { [string]: Texture } = {
 		stand = "snowflake",
 	}),
 	rime = t({
-		id = "",
+		id = "rbxassetid://86715175695672",
 		file = "rime.png",
 		w = 512,
 		h = 512,
@@ -559,7 +559,7 @@ local list: { [string]: Texture } = {
 		stand = "dustRing",
 	}),
 	lightShaft = t({
-		id = "",
+		id = "rbxassetid://71640444370844",
 		file = "light_shaft.png",
 		w = 256,
 		h = 512,
@@ -568,7 +568,7 @@ local list: { [string]: Texture } = {
 		stand = "glow",
 	}),
 	voiceArc = t({
-		id = "",
+		id = "rbxassetid://134597234439738",
 		file = "voice_arc.png",
 		w = 256,
 		h = 256,
@@ -577,7 +577,7 @@ local list: { [string]: Texture } = {
 		stand = "slashNarrow",
 	}),
 	wreath = t({
-		id = "",
+		id = "rbxassetid://139420509653645",
 		file = "wreath.png",
 		w = 512,
 		h = 512,
@@ -588,7 +588,7 @@ local list: { [string]: Texture } = {
 	}),
 	-- v4: a ring burnt into the ground with embers in it, the northern lights mirrored in the ground
 	scorch = t({
-		id = "",
+		id = "rbxassetid://89318097813611",
 		file = "scorch.png",
 		w = 512,
 		h = 512,
@@ -598,7 +598,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	auroraGround = t({
-		id = "",
+		id = "rbxassetid://131439369048558",
 		file = "aurora_ground.png",
 		w = 512,
 		h = 512,
@@ -609,7 +609,7 @@ local list: { [string]: Texture } = {
 	}),
 	-- v5: the scale and the twelve blades of light round the raised sword; until its upload the Warrior's ring of swords
 	oathRing = t({
-		id = "",
+		id = "rbxassetid://107641687523241",
 		file = "oath_ring.png",
 		w = 512,
 		h = 512,
@@ -621,7 +621,7 @@ local list: { [string]: Texture } = {
 	-- v7: the snowstorm's own snow, white with a blue edge of its own: a gust along a ribbon, the ground swept round, the
 	-- flake, a dash of snow
 	snowWind = t({
-		id = "",
+		id = "rbxassetid://90048702118753",
 		file = "snow_wind.png",
 		w = 512,
 		h = 128,
@@ -632,7 +632,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	snowWhirl = t({
-		id = "",
+		id = "rbxassetid://116513360484788",
 		file = "snow_whirl.png",
 		w = 512,
 		h = 512,
@@ -642,7 +642,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	stormFlake = t({
-		id = "",
+		id = "rbxassetid://85674162643407",
 		file = "storm_flake.png",
 		w = 512,
 		h = 512,
@@ -652,7 +652,7 @@ local list: { [string]: Texture } = {
 		painted = true,
 	}),
 	snowStreak = t({
-		id = "",
+		id = "rbxassetid://110137139603504",
 		file = "snow_streak.png",
 		w = 256,
 		h = 64,
@@ -663,10 +663,17 @@ local list: { [string]: Texture } = {
 	}),
 	-- 2026-12-23 the trails with a shape of their own (Data/CosmeticStyles `walk`); until all a trail needs are uploaded
 	-- the game draws its old particles. +U of paw and hotStep = the way of the run, the bottom of auroraCurtain = its hem.
-	paw = t({ id = "", file = "paw.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	hotStep = t({ id = "", file = "hot_step.png", w = 256, h = 256, kind = "beam", emission = 1 }),
+	paw = t({ id = "rbxassetid://80818702133488", file = "paw.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	hotStep = t({
+		id = "rbxassetid://114191166571783",
+		file = "hot_step.png",
+		w = 256,
+		h = 256,
+		kind = "beam",
+		emission = 1,
+	}),
 	auroraCurtain = t({
-		id = "",
+		id = "rbxassetid://79207136860165",
 		file = "aurora_curtain.png",
 		w = 512,
 		h = 256,
@@ -676,24 +683,104 @@ local list: { [string]: Texture } = {
 	}),
 	-- v3: the shadow of a print, the veil of the night aurora, snow, the thaw, mist. +U on the ground = the way of the run,
 	-- on a picture that stands = away from it; snow, flowers and shades are painted in their own colours
-	pawShade = t({ id = "", file = "paw_shade.png", w = 128, h = 128, kind = "beam", emission = 0 }),
-	nightVeil = t({ id = "", file = "night_veil.png", w = 512, h = 256, kind = "beam", emission = 1, wrap = true }),
+	pawShade = t({
+		id = "rbxassetid://86979836561874",
+		file = "paw_shade.png",
+		w = 128,
+		h = 128,
+		kind = "beam",
+		emission = 0,
+	}),
+	nightVeil = t({
+		id = "rbxassetid://123068081820139",
+		file = "night_veil.png",
+		w = 512,
+		h = 256,
+		kind = "beam",
+		emission = 1,
+		wrap = true,
+	}),
 	snowTrack = t({ id = "", file = "snow_track.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	meltPatch = t({ id = "", file = "melt_patch.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	springDrops = t({ id = "", file = "spring_drops.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	springCrocus = t({ id = "", file = "spring_crocus.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	mistPool = t({ id = "", file = "mist_pool.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	mistShade = t({ id = "", file = "mist_shade.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	meltPatch = t({
+		id = "rbxassetid://82801673238635",
+		file = "melt_patch.png",
+		w = 256,
+		h = 256,
+		kind = "beam",
+		emission = 0,
+	}),
+	springDrops = t({
+		id = "rbxassetid://105165018534895",
+		file = "spring_drops.png",
+		w = 256,
+		h = 256,
+		kind = "beam",
+		emission = 0,
+	}),
+	springCrocus = t({
+		id = "rbxassetid://129139400716338",
+		file = "spring_crocus.png",
+		w = 256,
+		h = 256,
+		kind = "beam",
+		emission = 0,
+	}),
+	mistPool = t({
+		id = "rbxassetid://82448220929712",
+		file = "mist_pool.png",
+		w = 256,
+		h = 256,
+		kind = "beam",
+		emission = 0,
+	}),
+	mistShade = t({
+		id = "rbxassetid://122751874327054",
+		file = "mist_shade.png",
+		w = 256,
+		h = 256,
+		kind = "beam",
+		emission = 0,
+	}),
 	-- (the four snow* of trail_s1_snowdrift wait for its redesign, 2026-12-24: do not upload them)
 	-- v4: what lies between two steps (they tile along the run) and a splinter of hot stone, +U = the way it flies
 	snowBand = t({ id = "", file = "snow_band.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
 	snowHook = t({ id = "", file = "snow_hook.png", w = 512, h = 256, kind = "beam", emission = 0 }),
 	snowGust = t({ id = "", file = "snow_gust.png", w = 512, h = 256, kind = "beam", emission = 0 }),
-	meltStream = t({ id = "", file = "melt_stream.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
-	mistRiver = t({ id = "", file = "mist_river.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
-	sparkShard = t({ id = "", file = "spark_shard.png", w = 256, h = 64, kind = "beam", emission = 1 }),
+	meltStream = t({
+		id = "rbxassetid://108023153834625",
+		file = "melt_stream.png",
+		w = 512,
+		h = 256,
+		kind = "beam",
+		emission = 0,
+		wrap = true,
+	}),
+	mistRiver = t({
+		id = "rbxassetid://89226983235540",
+		file = "mist_river.png",
+		w = 512,
+		h = 256,
+		kind = "beam",
+		emission = 0,
+		wrap = true,
+	}),
+	sparkShard = t({
+		id = "rbxassetid://89686310177501",
+		file = "spark_shard.png",
+		w = 256,
+		h = 64,
+		kind = "beam",
+		emission = 1,
+	}),
 	-- v5: the thread between two stars, thin and lilac half way, white by them
-	starThread = t({ id = "", file = "star_thread.png", w = 256, h = 64, kind = "beam", emission = 1 }),
+	starThread = t({
+		id = "rbxassetid://114022896223139",
+		file = "star_thread.png",
+		w = 256,
+		h = 64,
+		kind = "beam",
+		emission = 1,
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).

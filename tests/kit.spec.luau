@@ -298,8 +298,12 @@ describe("Blender houses (miasto R10)", function()
 			for _, v in entry.city :: { Kit.Variant } do
 				-- every Blender house closed by itself, its last (Quaternius) fallback closed by the plank core
 				local old = assert(v.fallback, v.model)
-				expect(v.closed == true and v.foot ~= nil and old.foot == v.foot and old.anchor == v.anchor).toBe(true)
-				expect(old.fallback ~= nil and old.fallback.plan ~= nil).toBe(true)
+				expect(v.closed == true and v.foot ~= nil and old.foot ~= nil and old.anchor ~= nil).toBe(true)
+				local last = old -- miasto R29: until a new house is imported it is the older one of its kind, itself with a fallback
+				while last.fallback do
+					last = last.fallback
+				end
+				expect(last.plan ~= nil).toBe(true)
 			end
 		end
 		expect(corners >= 4).toBe(true)
