@@ -18655,3 +18655,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`, `Wardrobe/Preview`, `Util/WornLight` (`carrier`,
   `shining`), `Data/VfxTextures` (25), `Data/VfxMeshes` (`lu_crystal`), `Data/Cosmetics`; `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`,
   `tools/postac/awans`; testy `levelupscene.spec`, `cosmetics2.spec`. Bez Studio.
+
+## 2026-12-24 postac R14: 6 śladów z własnym kształtem w grze
+- `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `Data/CosmeticStyles`,
+  `Data/VfxTextures` (18), `Util/CosmeticLook`; `tools/vfx/trail_draw.py`, `tools/postac/slady`; test `trailwalk.spec`. Bez Studio.

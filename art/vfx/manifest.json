@@ -749,6 +749,204 @@
       "frames": null,
       "hash": "e61082a45013a343",
       "custom": false
+    },
+    {
+      "key": "paw",
+      "file": "paw.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "00e4af25254c9984",
+      "custom": false
+    },
+    {
+      "key": "hotStep",
+      "file": "hot_step.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "56f26330fe102975",
+      "custom": false
+    },
+    {
+      "key": "auroraCurtain",
+      "file": "aurora_curtain.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "8e64b812a2c6c839",
+      "custom": false
+    },
+    {
+      "key": "pawShade",
+      "file": "paw_shade.png",
+      "w": 128,
+      "h": 128,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "421bd13da032f4d9",
+      "custom": false
+    },
+    {
+      "key": "nightVeil",
+      "file": "night_veil.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "9676c89d6bb917e0",
+      "custom": false
+    },
+    {
+      "key": "snowTrack",
+      "file": "snow_track.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "e333abd3c48dd08e",
+      "custom": false
+    },
+    {
+      "key": "meltPatch",
+      "file": "melt_patch.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "ad1ef9515af7d95e",
+      "custom": false
+    },
+    {
+      "key": "springDrops",
+      "file": "spring_drops.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "2899d58d32d4df50",
+      "custom": false
+    },
+    {
+      "key": "springCrocus",
+      "file": "spring_crocus.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "05b5383665c91303",
+      "custom": false
+    },
+    {
+      "key": "mistPool",
+      "file": "mist_pool.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "8c7d1947ad250f1d",
+      "custom": false
+    },
+    {
+      "key": "mistShade",
+      "file": "mist_shade.png",
+      "w": 256,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "418016b7ab1ecc98",
+      "custom": false
+    },
+    {
+      "key": "snowBand",
+      "file": "snow_band.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "b44a3aa7e31e4dec",
+      "custom": false
+    },
+    {
+      "key": "snowHook",
+      "file": "snow_hook.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "eeeff4776f09658a",
+      "custom": false
+    },
+    {
+      "key": "snowGust",
+      "file": "snow_gust.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "c2dec333b5d67f42",
+      "custom": false
+    },
+    {
+      "key": "meltStream",
+      "file": "melt_stream.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "ca177bc8c8e1a135",
+      "custom": false
+    },
+    {
+      "key": "mistRiver",
+      "file": "mist_river.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "bc6fd9712557d2b0",
+      "custom": false
+    },
+    {
+      "key": "sparkShard",
+      "file": "spark_shard.png",
+      "w": 256,
+      "h": 64,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "e5b33f808e556316",
+      "custom": false
+    },
+    {
+      "key": "starThread",
+      "file": "star_thread.png",
+      "w": 256,
+      "h": 64,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "77494a8551ba8ea0",
+      "custom": false
     }
   ]
 }

@@ -8902,3 +8902,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Integracja: miecz awansu bez kosmetyku ma 10 części Neon (było 14; złoto jelca i głowicy to `SmoothPlastic`). Limit świateł na gracza obejmuje
   awans: kto już ma ich tyle, ile wolno (`Util/WornLight.shining`), awansuje bez dodatkowego `PointLight`. Limit 15 części Neon każda rzecz
   (światło, broń, scena) trzyma osobno; przez 2 s awansu suma może go przekroczyć, bo gaszenie noszonych rzeczy byłoby widać.
+## 2026-12-24 postac R14: ślady z własnym kształtem
+- Ślad może mieć `walk` (`Data/CosmeticStyles`): kroki, znaki na ziemi, obrazy stojące (`stands`), pasy między krokami (`bands`), iskry,
+  gwiazdozbiór, kurtyny. Ruch liczy `Logic/TrailWalk`; świat, garderoba i rendery biorą te same liczby. Rysuje klient dla 8 najbliższych
+  (3 na słabym sprzęcie), serwer tylko znakuje postać. Limity (30 cząstek, 30 obrazów, 15 odłamków) pilnuje `trailwalk.spec`.
+- Dopóki choć jedna tekstura z `needs` nie ma ID, ślad rysuje stare `layers` (świat i garderoba), nigdy puste wiązki.
+- „Nic wyżej niż kolano” ma dwa wyjątki za biegnącym: zjawy Mglistego Śladu i kwiaty Roztopów. Żarząca krawędź iskier to #8A5720, bo
+  #8A4A1C test uznaje za krew.
+- Zawieja (`trail_s1_snowdrift`) nie przeszła bramki: jej `snow*` w `VfxTextures` zostają bez ID, ikona bez zmian, gracz widzi stary ślad.
+- Tekstura kurtyny Śladu Zorzy to `auroraCurtain` / `aurora_curtain.png` (na gałęzi `aurora`): klucz `aurora` ma scena awansu, to inny obraz.

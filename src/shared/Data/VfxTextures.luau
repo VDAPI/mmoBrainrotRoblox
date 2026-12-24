@@ -661,6 +661,39 @@ local list: { [string]: Texture } = {
 		stand = "glow",
 		painted = true,
 	}),
+	-- 2026-12-23 the trails with a shape of their own (Data/CosmeticStyles `walk`); until all a trail needs are uploaded
+	-- the game draws its old particles. +U of paw and hotStep = the way of the run, the bottom of auroraCurtain = its hem.
+	paw = t({ id = "", file = "paw.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	hotStep = t({ id = "", file = "hot_step.png", w = 256, h = 256, kind = "beam", emission = 1 }),
+	auroraCurtain = t({
+		id = "",
+		file = "aurora_curtain.png",
+		w = 512,
+		h = 256,
+		kind = "beam",
+		emission = 1,
+		wrap = true,
+	}),
+	-- v3: the shadow of a print, the veil of the night aurora, snow, the thaw, mist. +U on the ground = the way of the run,
+	-- on a picture that stands = away from it; snow, flowers and shades are painted in their own colours
+	pawShade = t({ id = "", file = "paw_shade.png", w = 128, h = 128, kind = "beam", emission = 0 }),
+	nightVeil = t({ id = "", file = "night_veil.png", w = 512, h = 256, kind = "beam", emission = 1, wrap = true }),
+	snowTrack = t({ id = "", file = "snow_track.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	meltPatch = t({ id = "", file = "melt_patch.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	springDrops = t({ id = "", file = "spring_drops.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	springCrocus = t({ id = "", file = "spring_crocus.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	mistPool = t({ id = "", file = "mist_pool.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	mistShade = t({ id = "", file = "mist_shade.png", w = 256, h = 256, kind = "beam", emission = 0 }),
+	-- (the four snow* of trail_s1_snowdrift wait for its redesign, 2026-12-24: do not upload them)
+	-- v4: what lies between two steps (they tile along the run) and a splinter of hot stone, +U = the way it flies
+	snowBand = t({ id = "", file = "snow_band.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
+	snowHook = t({ id = "", file = "snow_hook.png", w = 512, h = 256, kind = "beam", emission = 0 }),
+	snowGust = t({ id = "", file = "snow_gust.png", w = 512, h = 256, kind = "beam", emission = 0 }),
+	meltStream = t({ id = "", file = "melt_stream.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
+	mistRiver = t({ id = "", file = "mist_river.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
+	sparkShard = t({ id = "", file = "spark_shard.png", w = 256, h = 64, kind = "beam", emission = 1 }),
+	-- v5: the thread between two stars, thin and lilac half way, white by them
+	starThread = t({ id = "", file = "star_thread.png", w = 256, h = 64, kind = "beam", emission = 1 }),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -733,6 +766,24 @@ local ORDER = {
 	"snowWhirl",
 	"stormFlake",
 	"snowStreak",
+	"paw",
+	"hotStep",
+	"auroraCurtain",
+	"pawShade",
+	"nightVeil",
+	"snowTrack",
+	"meltPatch",
+	"springDrops",
+	"springCrocus",
+	"mistPool",
+	"mistShade",
+	"snowBand",
+	"snowHook",
+	"snowGust",
+	"meltStream",
+	"mistRiver",
+	"sparkShard",
+	"starThread",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

@@ -36,6 +36,7 @@ from vfx_draw import (  # noqa: E402
     place,
     polyline,
     rng_for,
+    rotate_point,
     scale,
     smoothstep,
     supersample,
@@ -71,6 +72,7 @@ from levelup_textures import (  # noqa: E402
     draw_wolf_howl,
     draw_wreath,
 )
+import trail_draw  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT_DIR = os.path.join(ROOT, "art", "vfx")
@@ -1371,6 +1373,86 @@ def draw_foil_one(key, w, h):
     return foil_frame(0, 0.19, w, 1.0)
 
 
+# 2026-12-23: the trails with a shape of their own (Data/CosmeticStyles `walk`). A mark on the ground is a flat Beam laid
+# along the run: +U = the way the character runs, so the toes of the paw look right.
+PAW_PADS = (  # along the run, across it, half length, half width, turn: the four toes of a wolf, the inner two ahead
+    (0.70, 0.385, 0.125, 0.073, -0.10),
+    (0.70, 0.615, 0.125, 0.073, 0.10),
+    (0.545, 0.215, 0.115, 0.070, -0.34),
+    (0.545, 0.785, 0.115, 0.070, 0.34),
+)
+PAW_HEEL = ((0.30, 0.5, 0.150, 0.150), (0.215, 0.365, 0.095, 0.100), (0.215, 0.635, 0.095, 0.100), (0.38, 0.5, 0.115, 0.095))
+
+
+def draw_paw(key, w, h):
+    """A wolf's print pressed into the ground: a three-lobed pad, four long toes, claws ahead of them; the rim of every
+    pad is brighter than its middle, so it reads as pressed in, not painted."""
+    n = noise_sampler(value_noise(rng_for(key), w, h, 14, 3), w, h)
+
+    def pad(x, y, cx, cy, a, b, turn=0.0):
+        """How deep inside an oval: 1 in its middle, 0 on its edge."""
+        dx, dy = rotate_point(x - cx, y - cy, -turn)
+        return 1 - math.hypot(dx / a, dy / b * (1 + 0.35 * dx / a))  # a toe narrows ahead
+
+    def fn(px, py):
+        x, y = px / w, py / h
+        best = 0.0
+        heel = max(pad(x, y, *p) for p in PAW_HEEL)
+        deeps = [(heel, 0.13)] + [(pad(x, y, *p), 0.075) for p in PAW_PADS]
+        rough = (n(px, py) - 0.5) * 0.16
+        for deep, unit in deeps:
+            d = (deep + rough) * unit
+            inside = smoothstep(-0.004, 0.012, d)
+            rim = 1 - smoothstep(0.012, 0.045, d)
+            best = max(best, inside * (0.42 + 0.58 * rim))
+        for cx, cy, a, _b, turn in PAW_PADS:  # the claws: a short stroke ahead of every toe
+            dx, dy = rotate_point(x - cx, y - cy, -turn)
+            t = (dx - a - 0.014) / 0.105
+            if 0 <= t <= 1:
+                best = max(best, smoothstep(0, 0.008, 0.024 * (1 - t) ** 0.8 - abs(dy)))
+        return best
+
+    return multiply(blur(field(w, h, fn), 0.8), edge_window(w, h, 0.01, 0.01))
+
+
+def draw_paw_shade(key, w, h):
+    """The soft shadow a print lies in."""
+    return scale(blur(draw_paw("paw", w, h), w * 0.022), 1.35)
+
+
+def draw_aurora_curtain(key, w, h):
+    """The curtain of an aurora, tiling along U: a sharp bright hem at the bottom, rays of light of uneven height rising
+    from it and going out; the hem is white, the rays turn towards blue, so one tint gives two colours."""
+    rng = rng_for("aurora")  # its key until 2026-12-24: the picture of the reviews
+    waves = [(f, rng.uniform(0.5, 1) / f**0.35, rng.uniform(0, TAU)) for f in (2, 3, 5, 7, 11, 17, 23, 31)]
+    slow = [(f, rng.uniform(0.6, 1), rng.uniform(0, TAU)) for f in (1, 2, 3, 5)]
+
+    def mix(parts, u):
+        return 0.5 + 0.5 * sum(a * math.cos(TAU * f * u + p) for f, a, p in parts) / sum(a for _, a, _ in parts) * 1.9
+
+    ray = [clamp01(mix(waves, (x + 0.5) / w)) for x in range(w)]
+    tall = [clamp01(mix(slow, (x + 0.5) / w)) for x in range(w)]
+    mask, tint = canvas(w, h), Image.new("RGB", (w, h))
+    a, c = mask.load(), tint.load()
+    for y in range(h):
+        v = (y + 0.5) / h
+        for x in range(w):
+            hem = 0.88 - 0.035 * math.sin(TAU * 2 * (x + 0.5) / w) * tall[x]
+            up = (hem - v) / hem  # 0 at the hem, 1 at the top
+            if up < 0:
+                value = 1 - smoothstep(0, 0.07, -up)
+            else:
+                reach = 0.35 + 0.65 * tall[x]
+                body = math.exp(-1.7 * up / reach) * (0.2 + 0.8 * ray[x] ** 1.5)
+                line = math.exp(-((up / 0.045) ** 2))
+                value = max(0.92 * body, line) * (1 - smoothstep(0.45, 0.97, up))
+            a[x, y] = int(round(255 * clamp01(value)))
+            t = smoothstep(0.02, 0.6, up)
+            c[x, y] = tuple(int(round(255 * (1 + (q - 1) * t))) for q in (0.5, 0.62, 1.0))
+    mask = multiply(wrap_blur(mask, 0.7), edge_window(w, h, 0, 0.04))
+    return Image.merge("RGBA", (*tint.split(), mask))
+
+
 TEXTURES = [
     ("glow", "glow.png", 256, 256, "particle", None, None, False, draw_glow),
     ("spark", "spark.png", 128, 128, "particle", None, None, False, draw_spark),
@@ -1445,6 +1527,25 @@ TEXTURES = [
     ("snowWhirl", "snow_whirl.png", 512, 512, "beam", None, None, False, draw_snow_whirl),
     ("stormFlake", "storm_flake.png", 512, 512, "particle", None, None, False, draw_storm_flake),
     ("snowStreak", "snow_streak.png", 256, 64, "particle", None, None, False, draw_snow_streak),
+    # 2026-12-23 the trails (Data/CosmeticStyles `walk`)
+    ("paw", "paw.png", 256, 256, "beam", None, None, False, draw_paw),
+    ("hotStep", "hot_step.png", 256, 256, "beam", None, None, False, trail_draw.draw_hot_step),
+    ("auroraCurtain", "aurora_curtain.png", 512, 256, "beam", None, None, True, draw_aurora_curtain),
+    ("pawShade", "paw_shade.png", 128, 128, "beam", None, None, False, draw_paw_shade),
+    ("nightVeil", "night_veil.png", 512, 256, "beam", None, None, True, trail_draw.draw_night_veil),
+    ("snowTrack", "snow_track.png", 256, 256, "beam", None, None, False, trail_draw.draw_snow_track),
+    ("meltPatch", "melt_patch.png", 256, 256, "beam", None, None, False, trail_draw.draw_melt_patch),
+    ("springDrops", "spring_drops.png", 256, 256, "beam", None, None, False, trail_draw.draw_spring_drops),
+    ("springCrocus", "spring_crocus.png", 256, 256, "beam", None, None, False, trail_draw.draw_spring_crocus),
+    ("mistPool", "mist_pool.png", 256, 256, "beam", None, None, False, trail_draw.draw_mist_pool),
+    ("mistShade", "mist_shade.png", 256, 256, "beam", None, None, False, trail_draw.draw_mist_shade),
+    ("snowBand", "snow_band.png", 512, 256, "beam", None, None, True, trail_draw.draw_snow_band),
+    ("snowHook", "snow_hook.png", 512, 256, "beam", None, None, False, trail_draw.draw_snow_hook),
+    ("snowGust", "snow_gust.png", 512, 256, "beam", None, None, False, trail_draw.draw_snow_gust),
+    ("meltStream", "melt_stream.png", 512, 256, "beam", None, None, True, trail_draw.draw_melt_stream),
+    ("mistRiver", "mist_river.png", 512, 256, "beam", None, None, True, trail_draw.draw_mist_river),
+    ("sparkShard", "spark_shard.png", 256, 64, "beam", None, None, False, trail_draw.draw_spark_shard),
+    ("starThread", "star_thread.png", 256, 64, "beam", None, None, False, trail_draw.draw_star_thread),
 ]
 
 

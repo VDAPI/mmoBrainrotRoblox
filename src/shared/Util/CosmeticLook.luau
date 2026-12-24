@@ -18,6 +18,7 @@ local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
 local RibbonLook = require("./RibbonLook")
+local TrailWalk = require("../Logic/TrailWalk")
 local VfxTextures = require("../Data/VfxTextures")
 local WeaponFx = require("../Data/WeaponFx")
 local WeaponFxLook = require("./WeaponFxLook")
@@ -194,6 +195,10 @@ end
 
 CosmeticLook.RUN_TAG = "VaelthornRunFx"
 CosmeticLook.GLOW_TAG = "VaelthornGlow"
+-- 2026-12-23: the marker part of a trail with a shape of its own (Data/CosmeticStyles `walk`), with the attribute WALK_OF
+-- = the cosmetic's id: every client draws what its steps leave (Controllers/TrailController, Vfx/TrailFx).
+CosmeticLook.WALK_TAG = "VaelthornTrailWalk"
+CosmeticLook.WALK_OF = "TrailOf"
 
 local GRIDS = {
 	["2x2"] = Enum.ParticleFlipbookLayout.Grid2x2,
@@ -305,6 +310,22 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	return e
 end
 
+-- The emitter of a layer for the pieces a client draws itself (Vfx/TrailFx), not parented.
+function CosmeticLook.emitterOf(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, name: string): ParticleEmitter
+	return layerEmitter(l, c1, c2, name)
+end
+
+local function uploaded(key: string): boolean
+	local entry = VfxTextures.get(key)
+	return entry ~= nil and entry.id ~= ""
+end
+
+-- The shape of the trail `id`, once its textures are in the game; nil for a trail of plain layers.
+function CosmeticLook.walkOf(id: string): TrailWalk.Walk?
+	local style = CosmeticStyles.list[id]
+	return if style then CosmeticStyles.walkOf(style, uploaded) else nil
+end
+
 -- An invisible massless part welded to `root` at `offset`, `size` big.
 local function host(root: BasePart, name: string, size: Vector3, offset: CFrame): Part
 	local part = Instance.new("Part")
@@ -396,7 +417,9 @@ local function buildStyle(model: Model, style: CosmeticStyles.Style, c1: Color3,
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	for _, l in style.layers do
+	local walk = CosmeticStyles.walkOf(style, uploaded)
+	local layers: { CosmeticStyles.Layer } = if walk then walk.layers else style.layers
+	for _, l in layers do
 		local e = layerEmitter(l, c1, c2, name)
 		local part = placeLayer(e, l, root, name)
 		if style.run then
@@ -560,6 +583,12 @@ function CosmeticLook.applyTrail(model: Model, id: string?)
 		return
 	end
 	buildLayers(model, def, "trail", TRAIL)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if CosmeticLook.walkOf(def.id) and root and root:IsA("BasePart") then
+		local marker = host(root, TRAIL, Vector3.one * 0.2, CFrame.identity)
+		marker:SetAttribute(CosmeticLook.WALK_OF, def.id)
+		CollectionService:AddTag(marker, CosmeticLook.WALK_TAG)
+	end
 end
 
 -- The parts of a held weapon (its main part and the pieces under it), never the effect's own.
