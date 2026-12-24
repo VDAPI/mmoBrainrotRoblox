@@ -8,7 +8,7 @@ material, `ryz_<model>_<part>__<Roblox material>`, colour in the material, no te
 plus the 1-stud marker cube `<name>__ref`. The geometry kit and the palette are the ones of ../rynek-zycie/build.py."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v2'
+VER = 'v3'
 KIT = open(os.path.join(HERE, '../rynek-zycie/build.py')).read()
 K2 = open(os.path.join(HERE, '../rynek-zycie2/build.py')).read()
 cut = lambda a, b, S=KIT: S[S.index(a):S.index(b)]
@@ -16,7 +16,7 @@ exec(compile(KIT[:KIT.index('# =================================================
 exec(compile(cut('def pleats(', 'def herold():').replace('for s in (1, -1):', 'for s in (1 if x1 > x0 else -1,):'), 'kit2', 'exec'))     # seen from the front only
 exec(compile(cut('def bench(', 'def wheel(', K2) + cut('def fan(', '# =============================================================================================== (a) the bard', K2), 'kit3', 'exec'))
 for k_, v_ in {  # this round's own colours
-        'smok': ('SmoothPlastic', '#587544', 0.85),
+        'smok': ('SmoothPlastic', '#4A613D', 0.85),
         'ochra': ('Fabric', '#8A6234', 0.95),
         'kora': ('Wood', '#5A4A3C', 0.95),
         'lisc': ('Grass', '#55733C', 0.95),
@@ -266,7 +266,7 @@ def crown(blobs, tufts):
         dn = (dn.normalized() if dn.length > 0.05 else Vector((n.x, n.y, 0)).normalized())
         dn = (dn + n.cross(dn) * R.uniform(-0.5, 0.5)).normalized()
         s, z = n.cross(dn).normalized(), R.uniform(0.6, 0.95)
-        V = [p - dn * z * 0.7 - n * 0.05, p + s * z * 0.75 - n * 0.1, p - s * z * 0.75 - n * 0.1, p + dn * z * 0.85 + n * 0.32, p + n * 0.3]
+        V = [p - dn * z * 0.7 - n * 0.05, p + s * z * 0.75 - n * 0.1, p - s * z * 0.75 - n * 0.1, p + dn * z * 0.7 + n * 0.12, p + n * 0.2]
         solid(('lisc' if m == 'lisc_ciemny' and R.random() < 0.4 else m), V, [[0, 1, 4], [1, 3, 4], [3, 2, 4], [2, 0, 4], [0, 1, 3, 2]], lambda q, c, n=n: q.dot(n) < -0.5)
 
 
@@ -403,7 +403,7 @@ def baker():
         raw('zar', [(x, y0 + 0.62, z) for x, z in arch], [list(range(k))])
         loft('zar', [rect(-0.8, 0.8, y0 + 0.12, y0 + 0.63, ZB), rect(-0.5, 0.55, y0 + 0.3, y0 + 0.62, ZB + 0.26)], down)
         beam('belki', (-0.62, y0 + 0.2, ZB + 0.2), (0.5, y0 + 0.42, ZB + 0.34), 0.2, 0.2)
-        beam('belki', (0.62, y0 + 0.18, ZB + 0.18), (-0.35, y0 + 0.46, ZB + 0.46), 0.18, 0.18)
+        beam('belki', (-0.4, y0 + 0.42, ZB + 0.36), (0.6, y0 + 0.5, ZB + 0.46), 0.18, 0.18)
         for i in range(9):
             a, b = PI * (i + 0.04) / 9, PI * (i + 0.96) / 9
             P = [(r * math.cos(t), ZB + 0.55 + (r - (0.1 if r < 1 else 0.05)) * math.sin(t)) for r, t in ((0.85, a), (1.32 + (0.12 if i == 4 else 0), a), (1.32 + (0.12 if i == 4 else 0), b), (0.85, b))]
