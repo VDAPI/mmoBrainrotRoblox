@@ -18650,3 +18650,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/PetModels`, `Data/PetRigs` (`pet_drake`, pole `breath`), `Logic/PetFrame.SPREAD`, `Util/CosmeticLook` (emiter), `client/Vfx/PetBreath`,
   `PetController`, `Anim/PetActor`, `Anim/PetRig`; `art/pets/pet_drake.glb`, `tools/anim/rigs/pet_drake.json`, `tools/pets/spec_dragon.py`,
   `petrigs.spec`, obrazek na wiki. Paczka: `garderoba/do_importu/R15-zwierzaki`. Bez Studio.
+
+## 2026-12-24 poprawki po teście walki z bossem
+- `UI/HudSlots.bind` (`keep`, `absorb`, `put`), `DeathService`, `Logic/Respawn`, `Hud/DeathScreen`, `DungeonService.leaveNow`; testy
+  `hudslots.spec`, `respawn.spec`.
