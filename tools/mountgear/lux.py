@@ -203,7 +203,7 @@ class Baked:
     """All pieces as one object `gear` plus the arrays the exporter needs."""
 
     def __init__(self, st, name):
-        self.st = st
+        self.st, self.name = st, name
         verts, faces, uvs, W, smooth_, slots = [], [], [], [], [], []
         self.span = {}
         self.tris = {}
@@ -241,9 +241,20 @@ class Baked:
         me.polygons.foreach_set("use_smooth", smooth_)
         at = me.attributes.new("slot", "INT", "FACE")
         at.data.foreach_set("value", slots)
-        me.set_sharp_from_angle(angle=math.radians(42))
+        self.sharpen(me)
         self.ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(self.ob)
+
+    def sharpen(self, me):
+        """Hard edges where the surface breaks by more than 42 degrees; not on pieces marked `soft` (wire of few sides)."""
+        me.set_sharp_from_angle(angle=math.radians(42))
+        soft = np.array([getattr(p, "soft", False) for p in self.st.pieces])[self.piece]
+        if soft.any() and "sharp_edge" in me.attributes:
+            e = np.zeros(len(me.edges) * 2, int)
+            me.edges.foreach_get("vertices", e)
+            v = np.zeros(len(me.edges), bool)
+            me.attributes["sharp_edge"].data.foreach_get("value", v)
+            me.attributes["sharp_edge"].data.foreach_set("value", v & ~soft[e[::2]])
 
     def total(self):
         return sum(self.tris.values())
@@ -270,7 +281,7 @@ class Baked:
         order = [b["name"] for b in m.d["bones"]]
         j, w = MG.top4(m, self.W[lv][first], order)
         MG.write_glb(path, m, pos[first], nrm[first], uv[first], j, w, inv.ravel()[tri], pngs,
-                     os.path.splitext(os.path.basename(path))[0])
+                     self.name)  # (the name the game looks for, whatever version the file's name carries)
         return len(tri), len(first)
 
 
@@ -511,7 +522,7 @@ def settle(clash, frames, rounds=6, rigid=("scale", "spine", "buckle", "roll", "
         b.rest = start + off * np.minimum(1, most / np.maximum(ln, 1e-9))[:, None]
         print("settle", r, "faces", len(mv), "deepest", round(max(d for d, _ in mv.values()), 3))
     set_points(b.ob, b.rest)
-    b.ob.data.set_sharp_from_angle(angle=math.radians(42))
+    b.sharpen(b.ob.data)
 
 
 # ---------------------------------------------------------------------------------------------------------- surfaces

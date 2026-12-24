@@ -3,7 +3,7 @@ wears it. Signature: a cloak of real dragon scale over the croup, edged with the
 ruff of overlapping steel plates on the neck. Small things: a chamfron with one broken dragon horn, a war saddle with a
 high cantle, a bedroll, a satchel, a coiled chain, two fangs on thongs. The house blue shows only as lining and fringe.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v10 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v11 --out DIR [--only sheet,close,...] [--fast]
 
 Saddle, girth, stirrups and flank skirt come from kon_baza.py; here is only what makes this set its own."""
 
@@ -71,8 +71,8 @@ def styles():
     st["bag"] = leather("#5E4027", 5, rub=0.5)
     st["thong"] = dict(kind="leather", col=HIDE_D, layers=[])
     st["roll"] = dict(kind="cloth", col="#6A5C49", weave=0.05, weave_period=0.05, mottle=0.12, slub=0.05, fold_amount=0.3,
-                      layers=[ZL.lay_wool_folds(0.18, 0.12), ZL.lay_wear(0.2, 0.2)])
-    st["rollend"] = dict(kind="cloth", col="#5C4F3E", weave=0.08, mottle=0.1, fold_amount=0.0, layers=[lay_spiral()])
+                      layers=[ZL.lay_wool_folds(0.12, 0.12), ZL.lay_wear(0.2, 0.2), lay_roll_folds()])
+    st["rollend"] = dict(kind="cloth", col="#6A5C49", weave=0.08, mottle=0.1, fold_amount=0.0, layers=[lay_spiral()])
     st["cap"] = dict(kind="brass", col="#7E6435", patina=0.7)
     return st
 
@@ -205,13 +205,46 @@ def lay_fan(n=5):
     return f
 
 
-def lay_spiral():
+def lay_spiral(turns=3.6):
+    """The end of a rolled blanket: layers wound round each other, a dark gap between them, pale cut edges."""
     def f(cv):
-        d = np.hypot(cv.U - 0.5, cv.V - 0.5) * 2
-        a = np.arctan2(cv.V - 0.5, cv.U - 0.5) / (2 * math.pi)
-        k = np.modf(d * 4 + a + 2)[0]
-        cv.mul(0.55 + 0.6 * np.sin(np.pi * k))
-        cv.hgt = cv.hgt + 0.6 * np.sin(np.pi * k)
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.04), np.random.default_rng(91))
+        q = (1 - cv.V) * turns + cv.U + 0.10 * n
+        t = np.modf(q + 5)[0]
+        g = np.exp(-(np.minimum(t, 1 - t) / 0.15) ** 2)
+        cv.img = L.mix(cv.img, "#93826A", (1 - g) * np.clip(0.55 + 0.4 * n, 0, 0.9))
+        cv.img = L.mix(cv.img, "#241C15", g * 0.85)
+        cv.mul(1 - 0.35 * smooth(0.75, 1.0, cv.V))
+        cv.hgt = cv.hgt + 1.3 * (1 - g)
+    return f
+
+
+def lay_roll_folds(straps=(0.25, 0.75), turn=0.0):
+    """A blanket pulled together by two straps: creases that run out from under each strap and die away, sag folds across the
+    middle, the free edge of the cloth along the roll. (U goes round, V along.)"""
+    def f(cv):
+        r = np.random.default_rng(47)
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.10), r)
+        h = np.zeros_like(cv.U)
+        for v in straps:
+            d = np.abs(cv.V - v)
+            cv.mul(1 - 0.38 * np.exp(-((d - 0.035) / 0.030) ** 2))  # shade beside the strap
+            for i in range(7):
+                u, ln, w = (i + r.uniform(0.2, 0.8)) / 7, r.uniform(0.07, 0.17), r.uniform(0.014, 0.024)
+                x = cv.U - u - (cv.V - v) * r.uniform(-0.35, 0.35)
+                x = x - np.round(x)
+                k = np.exp(-(d / ln) ** 2)
+                h += k * (np.exp(-((x - w * 1.5) / w) ** 2) * 0.8 - np.exp(-(x / w) ** 2))
+        for i in range(3):  # long soft folds
+            v, u, a = r.uniform(0.05, 0.95), r.uniform(0, 1), r.uniform(-0.12, 0.12)
+            x = cv.V - v - a * np.sin((cv.U - u) * 2 * math.pi) - 0.015 * n
+            h += 0.55 * np.exp(-((x - 0.02) / 0.016) ** 2) - 0.7 * np.exp(-(x / 0.012) ** 2)
+        cv.mul(1 + 0.24 * np.clip(h, -1, 0.8))
+        x = cv.U - turn - 0.012 * n  # the free edge: a pale hem over a dark line
+        x = x - np.round(x)
+        cv.img = L.mix(cv.img, "#93826A", np.exp(-((x - 0.022) / 0.012) ** 2) * 0.7)
+        cv.mul(1 - 0.6 * np.exp(-(x / 0.008) ** 2))
+        cv.hgt = cv.hgt + 0.7 * h
     return f
 
 
@@ -593,10 +626,10 @@ class Dragonslayer(HorseSet):
             u = unit(np.cross(V(0, 0, 1), a))
             w = np.cross(a, u)
             ring = [e + (u * math.cos(t) + w * math.sin(t)) * 0.155 for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
-            ring2 = [e + a * 0.02 + (u * math.cos(t) + w * math.sin(t)) * 0.12 for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
-            p = st.grid(f"rollend{sd}", np.array([ring, ring2]), "felt", "rollend", b, "Juki", closed=True, uv="norm",
-                        inside=e - a * 2, caps=(None, e + a * 0.012), share="rollend")
-            del p
+            ring2 = [e + a * 0.016 + (u * math.cos(t) + w * math.sin(t)) * 0.006 for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
+            # (U goes round, V from the rim to the middle: `lay_spiral` winds along both; a cap would show one line of it)
+            st.grid(f"rollend{sd}", np.array([ring, ring2]), "felt", "rollend", b, "Juki", closed=True, uv="norm",
+                        inside=e - a * 2, share="rollend", dens=1.6)
         for sd in (-1, 1):
             j = 2 if sd < 0 else 6
             a = V(1, -0.25 * sd, 0)
@@ -630,37 +663,24 @@ class Dragonslayer(HorseSet):
         self.buckle("satchelb", fl[0][2] + nn * 0.02, nn, V(0, 1, 0), 0.14, b, "Juki")
 
     def chain(self):
-        """The chain that held the beast: a coil on a hook on the left flank, its end hanging loose. Two turns
-        of real links, every other one edge-on, nothing filled in behind them."""
-        b = self.rigid(V(-0.7, 3.2, 0.62), self.croup_skin)
-        p, n = self.cr(0.20, -0.50, 0.10)  # close to the flank: past a long cape's edge it reads as white crumbs
-        self.hook = p
-        dn = unit(V(0, -1, 0) - n * (V(0, -1, 0) @ n))
-        x = np.cross(dn, n)
-        for k, (rx, ry, tl, o, m, v) in enumerate(((0.155, 0.245, -0.25, 0.035, 7, 4), (0.235, 0.34, 0.26, 0.060, 10, 4))):
-            t = np.linspace(0, 2 * math.pi, 200)
-            dx, dd = x * math.cos(tl) + dn * math.sin(tl), dn * math.cos(tl) - x * math.sin(tl)
+        """The chain that held the beast: five big links hanging from an iron ring behind the saddle, down the left flank
+        over the scales. Few and large: a coil of small ones was a black tangle of bars from any distance."""
+        a, b, w = 0.170, 0.098, 0.034
+        ts = np.linspace(-0.40, -1.20, 80)
+        vs = 0.25 + 0.05 * smooth(-0.75, -1.15, ts)  # it swings back a little toward its end
+        P0, N = self.cr(vs, ts, 0.20)
+        ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P0, axis=0), axis=1))])
+        for k in range(5):
+            x = 0.12 + k * 2 * (a - w) * 0.98
+            p, q, n = [np.array([np.interp(x + o, ln, A[:, j]) for j in range(3)]) for o, A in ((0, P0), (0.03, P0), (0, N))]
+            t = unit(q - p)
+            s = np.cross(t, n)
 
-            def turn(q):
-                return p + n * (o + 0.02 * math.sin(3 * q)) + dd * ry + dx * rx * math.cos(q) + dd * ry * math.sin(q)
-            pts = np.array([turn(q) for q in t])  # links at even steps of the turn's length
-            ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
-            for j in range(m):
-                q = np.interp((j + 0.5) / m * ln[-1], ln, t)
-                tan = unit(turn(q + 0.02) - turn(q - 0.02))
-                side = np.cross(tan, n)
-                self.link(f"turn{k}_{j}", turn(q), tan, n + side * 0.35 if j % 2 else side + n * 0.35,
-                          ln[-1] / m * 0.86, b, "Lancuch", m=v, wire=0.20)
-        # the loose end lies on the flank and goes round with it, link by link
-        reach = 88 + 32 * smooth(0.0, 0.55, 0.20)
-        a = 0.50 * reach + math.degrees(0.60 / 1.02)
-        for k in range(3):
-            q, m1 = self.cr(0.20, -(a + 6.6 * k) / reach, (0.19, 0.225, 0.21)[k])  # on top of the hem scales
-            q2 = self.cr(0.20, -(a + 6.6 * k + 3) / reach, (0.205, 0.225, 0.20)[k])[0]
-            tan = unit(q2 - q)
-            side = np.cross(tan, m1)
-            self.link(f"link{k}", q, tan, m1 + side * (0.7 if k % 2 else -0.7), 0.105, b, "Lancuch", m=4, wire=0.20)
-        self.link("hook", p + n * 0.04 - dn * 0.02, dn, x, 0.10, b, "Lancuch", m=4)
+            def bind(pos, k=k / 4, low=self.rigid(p, self.croup_skin)):
+                # the first link goes with the saddle and the roll it hangs under, the last with the flank
+                return self.b_saddle(pos[:1]).repeat(len(pos), 0) * (1 - k) + low(pos) * k
+            bind.keep = self.croup_skin
+            self.link(f"link{k}", p, t, n + s * (0.75 if k % 2 else -0.75), a, b, w, bind, "Lancuch")
 
     def fangs(self, c):
         """Two fangs on thongs from the ends of the roll: long, pale, uneven."""
@@ -714,4 +734,4 @@ HURT = {(4, 2): "scale_crack", (5, 7): "scale_burnt", (6, 7): "scale_burnt", (8,
 
 if __name__ == "__main__":
     run(Dragonslayer, styles, "gear_mountskin_dragonslayer", "Barwy Pogromcy Smoka",
-        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v10")
+        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v11")

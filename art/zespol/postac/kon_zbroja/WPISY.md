@@ -1,19 +1,16 @@
 # postac.kon_zbroja: wpięcie w grę
 
-Wersja: v10. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
-Źródło: `tools/mountgear/kon_pogromca.py --variant v10` (wspólna baza siodła: `tools/mountgear/kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
+Wersja: v11. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
+Źródło: `tools/mountgear/kon_pogromca.py --variant v11` (wspólna baza siodła: `tools/mountgear/kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
 Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich oczekuje `Util/MountGear`.
 
 ## Co importuje właściciel (Studio)
-1. Usunąć (albo przenieść na bok) stary model `ReplicatedStorage.Assets.MountGear.gear_mountskin_dragonslayer`.
-2. File > Import 3D: `v10_gear_mountskin_dragonslayer.glb`, ustawienia jak przy poprzednich rzędach. Skala bez zmian (1 = stud).
-3. Model przenieść do `ReplicatedStorage.Assets.MountGear`, nazwa dokładnie `gear_mountskin_dragonslayer`.
-4. Mapy są w pliku GLB. Gdy import ich nie założy, na siatkę dać SurfaceAppearance: ColorMap `v10_atlas.png`,
-   NormalMap `v10_normal.png`; `v10_mr.png` ma szorstkość w kanale G i metal w B (rozdzielić na dwa obrazy).
-5. Ikona szafy: `v10_ikona.png` w miejsce klucza `kosmetyki/mountskin_dragonslayer`.
+Tylko z folderu `/mnt/project-files/zespol/postac/R11/kon_zbroja/do_wgrania/` (kroki w `IMPORT.txt`): GLB z właściwą nazwą siatki,
+cztery mapy osobno i ikona. Pliki `vNN_…` w folderze wyżej to historia, nie do importu. Cel: `ReplicatedStorage.Assets.MountGear`,
+model o nazwie dokładnie `gear_mountskin_dragonslayer` (stary o tej nazwie usunąć).
 
 ## Co robi integrator (repo)
-- Skopiować GLB do `art/mounts/gear/gear_mountskin_dragonslayer.glb` (zastępuje stary, 17 893 trójkąty).
+- Skopiować `do_wgrania/gear_mountskin_dragonslayer.glb` do `art/mounts/gear/gear_mountskin_dragonslayer.glb` (zastępuje stary, 17 893 trójkąty).
 - Ikona: `tools/icons/import_ui.py --only kosmetyki` (potem przywrócić MAP_FRAMES, `tools/mountgear/README.md`).
 - `src/shared/Data/Cosmetics.luau`, wpis `mountskin_dragonslayer`: `color2` z „#9FD8F5” na „#2C4A38” (błękitnej derki
   już nie ma, dominuje butelkowa zieleń łuski). `color` „#8E949C” zostaje. Potem `npm run data` w `wiki/`.
@@ -47,12 +44,18 @@ Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich ocz
   jeźdźca (kości Root + Spine_1), kabłąk szerszy o 0,04 na stronę, pasek omija goleń. Tylny górny róg płyty schowany pod tybinkę.
   Kolce na zadzie: na przemian długie i krótkie, każdy pod innym kątem. Wygląd płyty wybiera się jednym wywołaniem `flank_plate`
   (okno, wypełnienie, żebro); przykłady w `v10_warianty_plyty.png`.
+- v11 (po ocenie 4,0, wykonanie 3): pasek strzemienia zapięty klamrą na skórzanej poduszce kolanowej, która wychodzi spod przedniego brzegu
+  tybinki; wisi prawie pionowo (10° od pionu z boku), nie pod kryzą. Strzemię 0,14 studa do tyłu: but stoi na środku stopki. Stopka z ciemnej,
+  matowej stali z malowaną kratką i przetarciem, 0,15 nad płytą. Łańcuch z pięciu dużych, zazębionych ogniw zamiast kłębka. Paski płyty 1,5×
+  szersze, nitowane do brzegu tybinki. Zwinięty koc: spirala na końcach i fałdy. Nazwa siatki w GLB bez przedrostka wersji.
 
 ## Uwagi
+- Z przodu pasek strzemienia schodzi się ku koniowi (ok. 30°): kabłąk ma szerokość buta, a bok konia w tym miejscu jest węższy.
 - Oryginalna siatka konia zostaje w środku. Widać nadal ogłowie i wodze. Stare strzemiona zakrywa boczna płyta: widać 0% ich punktów w
-  staniu, do 1,5% w kłusie (limit 2%; v9: 0,5%, z jeźdźcem w siodle nadal 0,5%) i do 3,2% w galopie (limit 6%; v9: 3,2%).
-- Pomiar w 18 pozach, dwaj jeźdźcy, `v10_pomiary.json`: koń wychodzi przez rząd najwyżej o 0,027 studa. Rząd: 9876 trójkątów (limit 10000; v9: 9852).
-- Strzemię przecina but: 352 ściany w sumie po 18 pozach i obu jeźdźcach (v9: 1118); najgorsza klatka 33 (v9: 79), w staniu 0.
+  staniu, z jeźdźcem do 0,5% w kłusie (limit 2%; v10: 0,5%) i 3,2% w galopie (limit 6%; v10: 3,2%). Bez jeźdźca, czego w grze nie ma: 2,6% w kłusie i 3,7% w galopie.
+- Pomiar w 18 pozach, dwaj jeźdźcy, `v11_pomiary.json`: koń wychodzi przez rząd najwyżej o 0,027 studa. Rząd: 9832 trójkąty (limit 10000; v10: 9876).
+- Strzemię przecina but: 206 ścian w sumie po 18 pozach i obu jeźdźcach (v10: 352, v9: 1118); najgorsza klatka 16 (Tropiciel) i 38 (Żelazny Lord),
+  v10: 29 i 30; w staniu 3 i 0. Siodło przecina cholewy w większej liczbie ścian (najgorsza klatka 141, v10: 109): to tył poduszki kolanowej, schowany za łydką.
 - Popręg: w galopie skóra konia nadgryza miejscami jego tylny brzeg pod brzuchem (widać tylko z kamery poniżej konia).
 - Napierśnik dotyka butów: 0 punktów w staniu i kłusie, 1–2 punkty w galop6 (obaj jeźdźcy) i 1 w galop7 (Tropiciel).
 - Peleryna Żelaznego Lorda: kolce 0 ścian; łuski 0–9 ścian w staniu i kłusie (v5: 33–44), 0 w galopie.

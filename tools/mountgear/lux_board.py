@@ -22,7 +22,7 @@ CFG = {"style": "horse", "saddle": (0, 3.7, -0.35), "gallop": 32, "trot": 8, "ti
            ("plaszcz ze smoczej luski", 150, 30, (0.1, 3.2, 1.0), 2.9),
            ("naczolek ze zlamanym rogiem", 42, 14, (0, 4.95, -2.65), 2.3),
            ("siodlo, juk, kly", 72, 24, (0.2, 3.7, 0.2), 2.7),
-           ("lancuch", 252, 18, (-0.3, 3.4, 0.3), 2.7),
+           ("lancuch", 262, 16, (-0.3, 3.4, 0.3), 2.7),
            ("skrzydla kryzy", 28, 12, (0.7, 4.3, -1.9), 2.6),
            ("strzemie i fartuch", 66, 14, (0.9, 3.0, -1.2), 2.6),
            ("strzemie od przodu", 28, 14, (0.9, 2.95, -1.3), 2.2),
@@ -321,7 +321,8 @@ def run(h, baked, paths, a, frames, info):
     if want("before"):
         cam = W.scene((800, 700), 14 if a.fast else 28)
         pose(h, baked, body, None)
-        views = ((38, 14, 6.7, mid), (150, 26, 6.7, mid), (52, 12, 2.6, (0.9, 2.85, -1.2)))
+        views = ((38, 14, 6.7, mid), (150, 26, 6.7, mid), (52, 12, 2.6, (0.9, 2.85, -1.2)), (90, 5, 2.4, (0.9, 3.1, -1.2)),
+                 (262, 16, 2.4, (-0.3, 3.4, 0.4)))
         new = []
         for y, p, o, t in views:
             W.aim(cam, t, y, p, ortho=o)
