@@ -8966,6 +8966,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
 - 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
 - 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.
+- 2026-12-24 (miasto R30): kępy trawy i luźne kamienie na brzegach bruku stawia reguła `Logic/TownEdges` (dane `Data/Town/edges`,
+  `tools/town_edges.luau`, ostatni krok `regen.sh`), bez kolizji i tylko w bliskim promieniu. `maxParts` miasta 8800 → 10800:
+  to głównie siatki domów, a pomiar 2 nie pokazał wpływu na klatkę. Nowy żywopłot (zielen-miejska) odrzucony przez krytyka.
 - 2026-12-24 (właściciel: „mi nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy”): zakładka „Postać” z gotowymi postaciami (`HeroLooks`) usunięta z kreatora;
   portretów `ui_heroes_*` nie wgrywamy. Zamiast niej przyjdą proste, darmowe stroje startowe klas.
 - 2026-12-24 (jaskinie R06): materiał podłogi jaskini sięga o jeden woksel (4 st.) głębiej, bo teren jest rysowany `LIFT` niżej i pod cienkim piaskiem
@@ -8988,3 +8991,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - `GuildEmblem` (atrybut gracza) niesie id herbu, nie znak; obrazek z `UiArt.banner`.
 - Nowe ikony przedmiotów: `import_png.py --new-only` (nowe arkusze); pełny import przemalowałby wgrane arkusze.
 - Podpis game-icons.net (CC BY 3.0) stoi w stopce wiki (`Base.astro`, `ICON_AUTHORS`): nowy autor symbolu = dopisz go tam.
+
+## 2026-12-24 miasto R31: życie na Rynku, przy drzwiach i na stokach
+- Krąg Kamieni (v3) stoi na płaskim Rynku bez własnego kopca. Przed domami jest pas przy ścianie: chaty i warsztaty mają ubitą ziemię, kamienice bruk
+  (`LotPads.apron`, `TownTerrain.materialAt`).
+- Zestawy przy drzwiach (`TownGen/Doors`) i kamienie na stokach (`Logic/TownSlopes`) ustawia reguła, nie ręka: ustępują wszystkiemu, co już stoi.
+  Im stromiej, tym większy głaz.
+- Budżety `townperf` podniesione o 1–3% (siatki, kolizje, światła) z powodem w teście.

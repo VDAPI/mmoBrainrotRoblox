@@ -16,17 +16,18 @@ T.describe("Terrace wall niches and banners (miasto R28)", function()
 	T.it("stand on walls high enough and long enough on both sides", function()
 		T.expect(#builds).toBe(#Structures.WALL_DECOR)
 		for i, d in Structures.WALL_DECOR do
-			local x, z, high = nil, nil, 0
+			local x, z, high, long = nil, nil, 0, 0
 			for _, w in city.retaining do
 				if w.id == d.wall then
 					x, z, high = w.b[1], w.b[2], w.top - w.bottom
+					long = math.sqrt((w.a[1] - w.b[1]) ^ 2 + (w.a[2] - w.b[2]) ^ 2)
 				end
 			end
 			T.expect({ d.wall, high >= 13 }).toEqual({ d.wall, true })
-			-- the next wall starts there and runs on nearly straight
-			local on = false
+			-- the next wall starts there and runs on nearly straight; with `at` (miasto R31) the piece hangs on the one wall
+			local on = d.at ~= nil and math.min(d.at, 1 - d.at) * long > 6
 			for _, w in city.retaining do
-				if (w.a[1] - x) ^ 2 + (w.a[2] - z) ^ 2 < 1 and w.top - w.bottom == high then
+				if not d.at and (w.a[1] - x) ^ 2 + (w.a[2] - z) ^ 2 < 1 and w.top - w.bottom == high then
 					on = TownGeom.segDist(w.a[1], w.a[2], w.b[1], w.b[2], x, z) < 1
 						and (w.a[1] - w.b[1]) ^ 2 + (w.a[2] - w.b[2]) ^ 2 > 36
 				end

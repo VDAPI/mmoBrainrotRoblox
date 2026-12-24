@@ -36,9 +36,23 @@ local function sample(name: string, each: ((t: number) -> ())?)
 		string.format(
 			"[perf] %s: %d frames, p50 %.1f p95 %.1f max %.1f ms | renderCPU %.2f GPU %.2f heartbeat %.2f physics %.2f | "
 				.. "draw %d (shadow %d, ui2d %d, ui3d %d) tris %d | instances %d primitives %d moving %d | mem %d MB",
-			name, n, p(0.5), p(0.95), worst, cpu / n, gpu / n, beat / n, phys / n,
-			Stats.SceneDrawcallCount, Stats.ShadowsDrawcallCount, Stats.UI2DDrawcallCount, Stats.UI3DDrawcallCount,
-			Stats.SceneTriangleCount, Stats.InstanceCount, Stats.PrimitivesCount, Stats.MovingPrimitivesCount,
+			name,
+			n,
+			p(0.5),
+			p(0.95),
+			worst,
+			cpu / n,
+			gpu / n,
+			beat / n,
+			phys / n,
+			Stats.SceneDrawcallCount,
+			Stats.ShadowsDrawcallCount,
+			Stats.UI2DDrawcallCount,
+			Stats.UI3DDrawcallCount,
+			Stats.SceneTriangleCount,
+			Stats.InstanceCount,
+			Stats.PrimitivesCount,
+			Stats.MovingPrimitivesCount,
 			math.floor(Stats:GetTotalMemoryUsageMb())
 		)
 	)
