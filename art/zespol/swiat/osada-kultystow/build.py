@@ -1,8 +1,8 @@
 """Osada Kultystów v04 (swiat.osada-kultystow): the cult settlement round the Kurhan in Mroczny Bór (upland dark forest).
 
 v04 (critics, 2026-12-24: 82): the Coil, which filled in and read as a blob with a tail, gives way to the Hood Moon; the
-Arches drawn open; the gables' amulets tied to their boards; the hooded huts' roofs patched, mossy, with glowing
-mushrooms; the ground's front edge under the game's ground.
+Arches (a Wi-Fi icon) to the Antler; the gables' amulets tied to their boards; the hooded huts' roofs patched, mossy,
+with glowing mushrooms; the ground's front edge under the game's ground.
 v03 (critics, 2026-12-24: ten near-identical plank huts, no skyline, no way to the altar): the settlement gets a
 silhouette. On the barrow's crown stands the Tower of the Eye (a stone foot, a jettied timber storey with the great
 glowing Eye, a watch room, a tall bent cap; a gabled wing down the west slope, a stair turret on the east): about 63
@@ -14,7 +14,8 @@ portal, the ring of carved stones with the altar, the palisade with its gate and
 
 The cult's marks are invented (no letters, no real religious signs, no crossing strokes, no T shapes): the
 Eye-in-Spiral (an almond eye with a spiral pupil and short rays), the Hood Moon (a moon like a hood
-over three sparks), the Arches (two arches over a dot), the Stream (a slow wave with dots beside it), the path's small glyphs.
+over three sparks), the Antler (a stem forking into two bent tines, a diamond between them), the Stream (a slow wave
+with dots beside it), the path's small glyphs.
 
 Units: 1 Blender unit = 1 stud (the game places it at 1.58). Origin = middle of the settlement at about ground level.
 Blender Z up, GLB Y up. The gate and the front of everything face Blender -Y. One mesh per material, named
@@ -612,13 +613,18 @@ def _moon():
     return faces
 
 
-def _arches():
-    """The Arches: two bands over a dot, as whole faces."""
-    faces = []
-    for r, k in ((0.45, 6), (0.24, 4)):
-        a, b_ = _arc(0, 0.25, r + 0.06, 0.1, math.pi - 0.1, k), _arc(0, 0.25, r - 0.06, 0.1, math.pi - 0.1, k)
-        faces += [[a[i], a[i + 1], b_[i + 1], b_[i]] for i in range(k)]
-    return faces + [[(-0.07, 0.2), (0.07, 0.2), (0.07, 0.33), (-0.07, 0.33)]]
+def _antler():
+    """The Antler: a short stem forking into two bent tines, each with a brow point outward, a small diamond held between
+    them. Whole tapered faces; no arcs, nothing crossing, no middle prong."""
+    faces = [[(-0.075, 0.0), (0.075, 0.0), (0.075, 0.2), (0.0, 0.29), (-0.075, 0.2)]]
+    for s in (-1, 1):
+        inner = [(0.0, 0.29), (0.25, 0.42), (0.31, 0.68), (0.2, 1.0)]
+        outer = [(0.075, 0.2), (0.35, 0.33), (0.45, 0.68), (0.2, 1.0)]
+        for k in range(3):
+            f = [inner[k], outer[k], outer[k + 1], inner[k + 1]]
+            faces.append([(s * x, z) for x, z in (f[:3] if k == 2 else f)])
+        faces.append([(s * x, z) for x, z in ((0.35, 0.33), (0.6, 0.52), (0.39, 0.47))])
+    return faces + [[(0.0, 0.5), (0.1, 0.63), (0.0, 0.76), (-0.1, 0.63)]]
 
 
 def _steps():
@@ -629,16 +635,18 @@ def _steps():
 
 
 SIGILS = {'eye': _eye(), 'steps': _steps()}
-FACES = {'moon': _moon(), 'arches': _arches()}   # marks of whole faces
+FACES = {'moon': _moon(), 'antler': _antler()}   # marks of whole faces
 
 
-def sigil(kind, M, size, mat='runa', width=0.18, lift=0.06):
-    """Draws a mark on the local XZ plane of M (centred on x=0, z from 0 to size), facing local -Y."""
+def sigil(kind, M, size, mat='runa', width=0.18, lift=0.06, pupil=0.0):
+    """Draws a mark on the local XZ plane of M (centred on x=0, z from 0 to size), facing local -Y. `pupil` lifts the
+    Eye's spiral further off its ground (a cloth's folds)."""
     out = M.to_3x3() @ Vector((0, -1, 0))
     for face in FACES.get(kind, ()):
         quad(mat, [M @ Vector((x * size, -lift, z * size)) for x, z in face], out)
-    for line in SIGILS.get(kind, ()):
-        pts = [M @ Vector((x * size, -lift, z * size)) for x, z in line]
+    for k, line in enumerate(SIGILS.get(kind, ())):
+        up = lift + (pupil if kind == 'eye' and k == 2 else 0.0)
+        pts = [M @ Vector((x * size, -up, z * size)) for x, z in line]
         for p0, p1 in zip(pts, pts[1:]):
             ribbon(mat, p0, p1, width, out)
 
@@ -916,7 +924,7 @@ def standing_stone(p, facing, w, d, h, mat, marks, seed, tilt=0.0, mark_size=Non
 def circle():
     """Eight carved stones, the candle ring, the trodden ground and the altar."""
     front = -math.pi / 2
-    kinds = [['eye', 'steps'], ['moon', 'arches'], ['arches', 'eye'], ['steps', 'moon']]
+    kinds = [['eye', 'steps'], ['moon', 'antler'], ['antler', 'eye'], ['steps', 'moon']]
     spec = [(38, 2.6, 1.5, 6.5), (72, 2.4, 1.4, 5.2), (108, 2.8, 1.6, 7.4), (142, 2.5, 1.5, 6.0)]
     k = 0
     for sgn in (-1, 1):
@@ -1184,7 +1192,7 @@ def round_hut(x, y, facing, mats, seed, s=1.0):
                 door(0, 2.2, 0.4, 4.4, lamp=0)
             with place((0, -0.6, 0), rz=math.pi / 2):
                 roof(-1.1, 2.0, (-1.9, 4.9), (0, 7.8), (1.9, 4.9), mats, rows=2, segs=2, sag=0.1, gov=0.7, ov=0.7, seed=seed + 1, gable='deski2', ends=(True, False))
-            mark_disc(mtx((0, -2.6, 6.6)), 0.9, 'arches', 8)
+            mark_disc(mtx((0, -2.6, 6.6)), 0.9, 'moon', 8)
         cone_roof((0, 0), r + 1.6, 5.8, 13.6, n, mats, rows=5, seed=seed, tip=(1.7, 0.4), bell=0.5)
         beam('rygle', (1.7, 0.4, 19.6), (2.9, 0.2, 20.6), 0.3)
         beam('rygle', (2.9, 0.2, 20.6), (3.1, 0.1, 21.6), 0.22)
@@ -1327,8 +1335,9 @@ def stilt_house(x, y, facing, seed):
             pole('rygle', (sx * 3.7, -D / 2 - 2.2, z0), (sx * 3.7, -D / 2 - 2.0, z0 + 5.0), 0.22, 5)
             with side(W, D, 'r' if sx > 0 else 'l', 0.05):
                 win(-0.4 * sx, 1.5, 12.0, 14.2, 'd')
-        level_rail = [(0.2, -D / 2 - 2.5), (3.9, -D / 2 - 2.5)]
+        level_rail = [(0.2, -D / 2 - 2.1), (3.9, -D / 2 - 2.1)]   # on the porch posts' line
         beam('rygle', (*level_rail[0], z0 + 1.7), (*level_rail[1], z0 + 1.5), 0.2)
+        pole('rygle', (*level_rail[0], z0), (*level_rail[0], z0 + 1.8), 0.16, 5)
         # the stair to the porch, at the front's left
         for xx in (-6.6, -3.6):
             beam('rygle', (xx, -D / 2 - 7.2, -0.5), (xx, -D / 2 - 2.4, zf), 0.35, 0.3)
@@ -1477,7 +1486,7 @@ def eye_tower():
                 xx = sx * 3.0
                 pts = [(xx - 0.95, z1), (xx + 0.95, z1), (xx + 0.95, g - 4.6), (xx, g - 5.6), (xx - 0.95, g - 4.6)]
                 quad('sztandar', [(a, -0.55, b_) for a, b_ in pts], (0, -1, 0))
-                sigil('moon' if sx < 0 else 'arches', mtx((xx, -0.6, g - 2.6)), 1.5, 'znak', 0.2, 0.0)
+                sigil('moon' if sx < 0 else 'antler', mtx((xx, -0.6, g - 2.6)), 1.5, 'znak', 0.2, 0.0)
         # the timber storey with the Eye
         j, z2 = 1.1, g + 8.6
         boxr('rygle', -W / 2 - j - 0.3, W / 2 + j + 0.3, -D / 2 - j - 0.3, D / 2 + j + 0.3, z1, z1 + 0.6)
@@ -1532,7 +1541,7 @@ def eye_tower():
             win(0, 2.0, g - 5.0, g - 2.6, 't')
         roof(-W / 2, W / 2 + 1, (-D / 2, g - 1.6), (0, g + 5.6), (D / 2, g - 1.6), WEGIEL, rows=4, segs=3, sag=0.9, ov=1.2, seed=33, gable='deski', ends=(True, False))
         with side(W, D, 'l', 0.05):
-            mark_disc(mtx((0, -0.2, g + 1.0)), 1.2, 'arches', 8)
+            mark_disc(mtx((0, -0.2, g + 1.0)), 1.2, 'moon', 8)
         with place((-W / 2 - 1.0, 0, 0), rz=-math.pi / 2):
             horns(0, 0, g + 5.8, 1.2)
         chimney(-1.5, 1.8, g + 1, g + 8.5, 1.6, 'k_v', lean=-0.5)
@@ -1557,7 +1566,7 @@ def eye_tower():
 # ---------------------------------------------------------------- the candle-lit way of rune stones, the ritual mark
 GLYPHS = [   # little marks of the path (invented: strokes that never cross)
     [[(-0.3, 0.2), (0.0, 0.45), (-0.3, 0.7)], [(0.1, 0.2), (0.4, 0.45), (0.1, 0.7)]],
-    [_arc(0, 0.3, 0.38, 0.1, math.pi - 0.1, 5), [(0, 0.3), (0, 0.42)]],
+    'antler',
     [[(-0.4, 0.3), (-0.15, 0.62), (0.1, 0.32), (0.38, 0.62)], [(-0.4, 0.85), (-0.3, 0.85)], [(0.3, 0.12), (0.4, 0.12)]],
     [_spiral(0, 0.5, 0.05, 0.36, 1.2, 8)],
 ]
@@ -1588,7 +1597,11 @@ def rune_path():
             quad('k_dark', [(xa, ya, zt), (xb, yb, zt), (xb, yb, zt - 0.8), (xa, ya, zt - 0.8)], ((xa + xb) / 2 - x, (ya + yb) / 2 - y, 0))
         if k % 2 == 0:
             Mr = mtx((x, y - 0.95, zt + 0.03), (-math.pi / 2, 0, -yaw))
-            for line in GLYPHS[(k // 2) % 4]:
+            glyph = GLYPHS[(k // 2) % 4]
+            if isinstance(glyph, str):
+                sigil(glyph, Mr, 1.9, 'runa', 0.24, 0.0)
+                glyph = []
+            for line in glyph:
                 pts = [Mr @ Vector((a * 1.9, 0, b_ * 1.9)) for a, b_ in line]
                 for p0, p1 in zip(pts, pts[1:]):
                     ribbon('runa', p0, p1, 0.24, (0, 0, 1))
@@ -1672,7 +1685,7 @@ def banner(x, y, facing, h=9.0, seed=0, side=1):
         Mf = M @ Matrix.Translation((cx, face * 0.24, z1 - 3.35))
         if face > 0:
             Mf = Mf @ Matrix.Rotation(math.pi, 4, 'Z')
-        sigil('eye', Mf, 2.3, 'znak', 0.22, 0.0)
+        sigil('eye', Mf, 2.3, 'znak', 0.22, 0.0, pupil=0.13)
         if face < 0:
             sigil('moon', M @ Matrix.Translation((cx, face * 0.3, z0 + 0.95)), 1.4, 'znak', 0.16, 0.0)
         beam('sztandar2', M @ Vector((x0, face * 0.2, z1 - 0.2)), M @ Vector((x1, face * 0.2, z1 - 0.2)), 0.06, 0.5)
@@ -1728,10 +1741,10 @@ def kurhan():
     boxM('mrok', mtx((0, PY - 0.25, zf + hj / 2 - 0.1)), (0, 0, 0), (3.0, 0.2, hj + 0.2))
     boxM('wnetrze', mtx((0, PY - 0.13, zf + 0.6)), (0, 0, 0), (2.4, 0.06, 0.9))   # a faint violet glow low in the dark
     LIGHTS.append(((0, PY - 1.2, zf + 1.2), 90, VIOLET, 12))
-    # the Eye carved on the lintel's face, the Arches on the jambs
+    # the Eye carved on the lintel's face, the Antler on the jambs
     sigil('eye', mtx((0, PY - 1.12, lz + 0.12)), 1.25, 'runa', 0.15, 0.0)
     for sx in (-1, 1):
-        sigil('arches', mtx((sx * 2.25, PY - 0.82, zf + 1.5)), 1.1, 'runa', 0.14, 0.0)
+        sigil('antler', mtx((sx * 2.25, PY - 0.82, zf + 1.5)), 1.1, 'runa', 0.14, 0.0)
     rock('k_light', (0, PY - 1.6, zf - 0.15), (2.6, 1.0, 0.3), 3400, 8, 0.2, (0, 0, 0))
     # steps down into the cut: three worn stones
     for k, yy in enumerate((P0 + 0.6, P0 + 3.0, P0 + 5.6)):

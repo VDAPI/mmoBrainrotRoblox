@@ -5,12 +5,17 @@ brama, plac i krąg Elity bez zmian.
 
 - **Znak „Zwój” usunięty** (z daleka zlewał się w plamę z ogonkiem). Wszędzie zastępuje go **Księżyc-Kaptur** (`moon`):
   sierp leżący rogami w dół i trzy iskry pod nim. Nigdy pionowo i nigdy z jedną gwiazdą (to byłby prawdziwy symbol
-  religijny). Łuki (`arches`) mają dwa pasy zamiast trzech, więc też się nie zlewają.
+  religijny).
+- **Znak „Łuki” usunięty** (wyglądał jak ikona Wi-Fi). Zastępuje go wymyślone **Poroże** (`antler`): krótki trzon
+  rozwidlony w dwie zgięte odnogi, między nimi mały romb (słupy portalu kurhanu, płótno wieży, kamienie kręgu, płyty
+  drogi). Na okrągłych tarczach (okrągłe chaty, skrzydło wieży) jest Księżyc-Kaptur, żeby nie wyszło „Y w kole”.
+- Poręcz ganku chaty na palach stoi w linii słupków i ma własny słupek; źrenica Oka na sztandarach przy bramie jest
+  uniesiona nad fałdy płótna.
 - Amulety na szczytach domów piętrowych wiszą na desce szczytowej; czaszki w przejściu kurhanu leżą na kamieniach murku;
   zioła pod chatą na palach, tarcza domu starszego i mech na skałach dotykają swoich podpór; okno w stopie wieży świeci.
 - Obie chaty-kaptury (`old_roof`): łata z desek, mech od okapu i świecące grzyby od strony kręgu Elity i bramy.
 - Przednia krawędź ziemi na y −59.5 (było −60): poza linią siatki reliefu, teren gry przykrywa ją jak na bokach.
-- 31 716 trójkątów, 53 siatki, obrys y −59.5…58.4.
+- 31 719 trójkątów, 53 siatki, obrys y −59.5…58.4.
 
 ---
 

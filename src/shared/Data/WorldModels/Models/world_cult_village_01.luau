@@ -6,8 +6,8 @@
 return {
 	model = "world_cult_village_01",
 	box = { min = { -70, -59.5, -3.53 }, max = { 67.6, 58.4, 41.46 } },
-	tris = 31716,
-	meshMax = 6142,
+	tris = 31719,
+	meshMax = 6158,
 	colors = {
 		["kult_belki"] = "#3A2A20",
 		["kult_dach_f"] = "#54406B",
