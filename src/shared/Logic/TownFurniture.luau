@@ -68,7 +68,7 @@ TownFurniture.SCENES = table.freeze({
 	{ "oldLinden", 190, -12, 0 },
 	{ "puppetBooth", 154, 42, 270 },
 	{ "baker", 226, 42, 90 },
-	{ "quayMarket", 106, -12, 270 },
+	{ "quayMarket", 110, -12, 270 },
 	{ "arenaStall", 232, -124, 180 },
 	{ "arenaShields", 206, -124, 180 },
 	{ "arenaShields", 296, -124, 180 },

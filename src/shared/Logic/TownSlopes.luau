@@ -1,0 +1,127 @@
+--!strict
+-- miasto R31 (2026-12-24, the critic: "a bare green slope under the cathedral", "a smooth mound at the Iglica"): boulders
+-- with small stones and bushes on the steep ground inside the walls. By rule from the finished city: a spot yields to
+-- everything that stands there, the streets, ramps, water and terrace walls. tools/town_slopes.luau writes the result
+-- to Data/Town/slopes.luau; Logic/TownGen/Slopes draws it. Pure.
+
+local Rng = require("./Rng")
+local Town = require("../Data/Town")
+local TownGeom = require("./TownGeom")
+local TownSigns = require("./TownSigns")
+local TownTerrain = require("./TownTerrain")
+
+export type Item = { kind: string, x: number, z: number, y: number, rot: number, s: number }
+
+local TownSlopes = {}
+
+TownSlopes.STEP = 6.5 -- studs between the spots tried
+TownSlopes.STEEP = 0.5 -- rise per stud from which ground counts as a slope
+TownSlopes.CLEAR = 3.2 -- free ground round an item, from anything standing
+TownSlopes.BOULDER, TownSlopes.BUSH = 0.42, 0.42 -- shares of the spots; the rest stays grass
+
+local function steepness(x: number, z: number): number
+	local dx = TownTerrain.heightAt(x + 2, z) - TownTerrain.heightAt(x - 2, z)
+	local dz = TownTerrain.heightAt(x, z + 2) - TownTerrain.heightAt(x, z - 2)
+	return math.sqrt(dx * dx + dz * dz) / 4
+end
+
+-- what stands in the city (`builds` = Logic/TownGen.all): { x, z, reach }, in squares of 16 studs
+local function standing(builds: { any }): (x: number, z: number, r: number) -> boolean
+	local cells: { [string]: { { number } } } = {}
+	local function put(x: number, z: number, r: number)
+		local key = `{x // 16},{z // 16}`
+		local cell = cells[key] or {}
+		cells[key] = cell
+		table.insert(cell, { x, z, r })
+	end
+	for _, b in builds do
+		if b.tag ~= "slope" then
+			local r = math.rad(b.at.rot)
+			local c, s = math.cos(r), math.sin(r)
+			local function at(p: { number }): (number, number)
+				return b.at.x + p[1] * c + p[3] * s, b.at.z - p[1] * s + p[3] * c
+			end
+			for _, slot in b.bp.kits do
+				local x, z = at(slot.p)
+				put(x, z, 1.5)
+			end
+			for _, piece in b.bp.pieces do
+				local x, z = at(piece.p)
+				put(x, z, math.min(math.max(piece.size[1], piece.size[3]) / 2, 8))
+			end
+		end
+	end
+	return function(x, z, r)
+		for cx = x // 16 - 1, x // 16 + 1 do
+			for cz = z // 16 - 1, z // 16 + 1 do
+				for _, o in cells[`{cx},{cz}`] or {} do
+					if (o[1] - x) ^ 2 + (o[2] - z) ^ 2 < (o[3] + r) ^ 2 then
+						return true
+					end
+				end
+			end
+		end
+		return false
+	end
+end
+
+function TownSlopes.place(city: any, builds: { any }): { Item }
+	local taken = standing(builds)
+	local people: { { number } } = {}
+	for _, spot in Town.allNpcSpots() do
+		table.insert(people, { spot.x, spot.z, 7 })
+	end
+	for _, sign in TownSigns.list() do
+		table.insert(people, { sign.x, sign.z, 6 })
+	end
+	local rng = Rng.new(Rng.seedOf("slopes"))
+	local out: { Item } = {}
+	local step = TownSlopes.STEP
+	for i = -70, 70 do
+		for k = -75, 75 do
+			-- drawn for every spot, so a change of the plan moves only what it touches
+			local x = i * step + Rng.float(rng, -2, 2)
+			local z = k * step + Rng.float(rng, -2, 2)
+			local roll, rot, size = Rng.float(rng, 0, 1), Rng.int(rng, 0, 359), Rng.float(rng, 0, 1)
+			if roll > TownSlopes.BOULDER + TownSlopes.BUSH or not TownTerrain.insideWalls(x, z) then
+				continue
+			end
+			local steep = steepness(x, z)
+			local clear = TownSlopes.CLEAR
+			if steep < TownSlopes.STEEP or TownTerrain.rampAt(x, z) or not TownTerrain.isOpen(x, z, clear) then
+				continue
+			end
+			local free = TownTerrain.water(x, z, 8) > 3 and not taken(x, z, clear)
+			for _, p in people do
+				free = free and (x - p[1]) ^ 2 + (z - p[2]) ^ 2 >= p[3] ^ 2
+			end
+			for _, street in city.streets do
+				free = free and TownGeom.lineDist(street.pts, x, z) >= street.w / 2 + clear
+			end
+			for _, w in city.retaining do
+				free = free and TownGeom.lineDist({ w.a, w.b }, x, z) >= clear
+			end
+			for _, dx in { -clear, clear } do
+				free = free and not TownTerrain.rampAt(x + dx, z) and not TownTerrain.rampAt(x, z + dx)
+			end
+			if not free then
+				continue
+			end
+			local boulder = roll < TownSlopes.BOULDER
+			local s = if boulder then 0.55 + size * 0.5 else 1 + size * 0.6
+			-- into the slope: the downhill side must not hang
+			local sink = math.min(steep, 1.2) * s * if boulder then 0.9 else 1.3
+			table.insert(out, {
+				kind = if boulder then "boulder" else "bush",
+				x = math.round(x * 10) / 10,
+				z = math.round(z * 10) / 10,
+				y = math.round((TownTerrain.heightAt(x, z) - sink) * 10) / 10,
+				rot = rot,
+				s = math.round(s * 100) / 100,
+			})
+		end
+	end
+	return out
+end
+
+return TownSlopes

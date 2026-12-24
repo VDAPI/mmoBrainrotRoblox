@@ -109,6 +109,8 @@ end
 local function bush(c: Ctx, x: number, z: number, s: number, flower: string?)
 	local bp = c.bp
 	local y = c.gy(x, z)
+	-- miasto R31 (2026-12-24): the city's bush models (Data/Kit under:bush `town`); the ball read as an egg in the grass
+	bp:beginKit("under:bush", x, y, z, s * 0.85, "detail")
 	bp:add(
 		"ball",
 		2.2 * s,
@@ -139,6 +141,7 @@ local function bush(c: Ctx, x: number, z: number, s: number, flower: string?)
 			)
 		end
 	end
+	bp:endKit()
 end
 
 local function orchard(c: Ctx)

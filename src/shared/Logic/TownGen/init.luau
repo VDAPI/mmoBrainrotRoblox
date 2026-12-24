@@ -18,6 +18,7 @@ local Quays = require("@self/Quays")
 local Shore = require("@self/Shore")
 local Doors = require("@self/Doors")
 local Edges = require("@self/Edges")
+local Slopes = require("@self/Slopes")
 local Specials = require("@self/Specials")
 local Structures = require("@self/Structures")
 
@@ -79,7 +80,7 @@ function TownGen.all(city: any, plan: Ground): { Build }
 		end
 	end
 	for _, mod in
-		{ Specials, Props, Gardens, Fillers, Greens, Quays, Furniture, Outside, Shore, Edges, Doors } :: { any }
+		{ Specials, Props, Gardens, Fillers, Greens, Quays, Furniture, Outside, Shore, Edges, Doors, Slopes } :: { any }
 	do
 		for _, b in mod.all(city, ground) do
 			table.insert(out, b)

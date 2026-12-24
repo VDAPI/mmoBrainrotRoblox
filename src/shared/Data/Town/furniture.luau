@@ -37,7 +37,7 @@ return {
 	{ id = "st32", kind = "postercolumn", x = 109.4, z = 42, rot = 270 },
 	{ id = "st33", kind = "postercolumn", x = 258.6, z = 34, rot = 90 },
 	{ id = "st34", kind = "puppetBooth", x = 154, z = 42, rot = 270 },
-	{ id = "st35", kind = "quayMarket", x = 106, z = -12, rot = 270 },
+	{ id = "st35", kind = "quayMarket", x = 110, z = -12, rot = 270 },
 	{ id = "st36", kind = "rainbarrels", x = -397.3, z = -56.5, rot = 90 },
 	{ id = "st37", kind = "rainbarrels", x = -358.5, z = -78.8, rot = 270 },
 	{ id = "st38", kind = "rainbarrels", x = -353.3, z = 67.1, rot = 265 },
