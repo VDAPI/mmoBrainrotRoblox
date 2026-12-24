@@ -59,7 +59,7 @@
 --   * the Fisher's Haven (role "landmark"): the fisher's place on Toad Pond's north shore (sites fisher and jetty),
 --     on the pond's water level, the land raised to it by pads; the fisher on the porch, the jetty's four fishing
 --     spots (Logic/MeadowsGen.fishingSpots), the road from the merchant road ending at the wagon stop.
--- 2026-12-22 (owner-accepted): the Ruins of the Dragon Temple (role "landmark"): Frostpeak's second terrace north of
+-- 2026-12-22 (owner-accepted): the Ruins of the Dragon Temple (a camp since 2026-12-23): Frostpeak's second terrace north of
 -- the main road where the generated sanctuary stood (site sanctuary), the stairs and the path with its waymark posts
 -- south towards the road; the quest's place before the colossus (temple_colossus) between the baskets of cold fire at
 -- the stairs' foot; stands for the sanctuary and the top terrace's north retaining wall under the platform's east side.
@@ -431,6 +431,7 @@ local PLACEMENTS: { Placement } = {
 		rot = 90, -- the gate west, the keep east of the courtyard, the crag and the frozen fall south
 		ground = { samples = { { 0, 0 }, { 0, 20 }, { -30, 10 }, { 30, 10 } }, sink = 0.3 },
 		pads = {},
+		keep = { { 60, 5, 50 } }, -- round the crag and the plaza before it (Data/Areas/frostpeak `avoid`)
 		clears = { { 0, 14, 66 }, { 62, 26, 48 }, { 66, -20, 24 }, { -2, 78, 24 } },
 		persistent = false,
 		gate = { width = 16, height = 14, approach = 0 }, -- the lake road ends before the gate's front

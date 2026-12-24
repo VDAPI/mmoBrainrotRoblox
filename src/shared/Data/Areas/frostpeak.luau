@@ -200,11 +200,36 @@ local data: Types.MapAreas = {
 		-- S47: the trail to the Harpy Tarn (east bank of the Ice Brook), the patrol road along the lake's north shore
 		-- to the Ice Watch's gate and round its walls, the Bone Trail from the tundra onto the Wyrm Spire's plateau
 		{ points = { -480, 20, -540, 180, -560, 330, -550, 470, -530, 548 }, width = 8, material = "Salt" },
-		{ points = { 120, 440, 260, 436, 400, 462, 500, 520, 530, 572, 562, 596 }, width = 10, material = "Cobblestone" },
+		{
+			points = { 120, 440, 260, 436, 400, 462, 500, 520, 530, 572, 562, 596 },
+			width = 10,
+			material = "Cobblestone",
+		},
 		{
 			-- 2026-12-23: the Ice Watch's patrol road without its north side (the world boss's barrow stands there): from the
 			-- gate round the south and the east walls and on to the barrow's southern way in, down to its floor's edge
-			points = { 548, 594, 520, 630, 518, 690, 560, 734, 690, 742, 740, 700, 756, 600, 836, 574, 798, 472, 768, 409 },
+			points = {
+				548,
+				594,
+				520,
+				630,
+				518,
+				690,
+				560,
+				734,
+				690,
+				742,
+				740,
+				700,
+				756,
+				600,
+				836,
+				574,
+				798,
+				472,
+				768,
+				409,
+			},
 			width = 8,
 			material = "Cobblestone",
 		},
@@ -300,12 +325,12 @@ local data: Types.MapAreas = {
 		{ x = 260, z = -488, r = 12 },
 		at("huntingCamp", 30),
 		at("dragonStairs", 24),
-		at("sanctuary", 124), -- the temple and its field (Data/WorldModels dragon_temple)
+		at("sanctuary", 128), -- the temple and its field (Data/WorldModels dragon_temple)
 		at("offeringAltars", 24),
 		at("glacierMouth", 40),
 		at("icewatchGate", 24),
 		at("keep", 110), -- the Ice Watch (Data/WorldModels ice_watch)
-		{ x = 585, z = 680, r = 66 }, -- its crag and the frozen knights' ground before the frozen fall
+		{ x = 583, z = 680, r = 70 }, -- its crag and the frozen knights' ground before the frozen fall
 		at("wyrmBones", 34),
 		at("wyrmBurrows", 26),
 		at("wyrmObelisk", 14),

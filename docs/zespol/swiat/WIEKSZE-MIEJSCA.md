@@ -116,5 +116,22 @@ dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolic�
 | `crystal_heart` | 1,28 | 21 / 15 | 26 / 19 | Elita |
 | `harpy_rocks` | 1,3 | 21 / 18 | 25 / 19 | Elita |
 
-Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II ma tam 9 studów (7 dla środka
-ciała): między prawym kłem a czaszką mamuta. Więcej wymagałoby skali ponad 2.
+Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II miało tam 7 studów dla środka ciała
+i ma 12 (ok. 14 w świetle): zaspa (`pads`) przykryła płytę przy czubku prawego kła. Dalej zwęża je sam kieł i chata.
+
+Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a posągi urosły razem ze szczytem przełęczy.
+
+| miejsce | skala | koła przed | koła po (największe / drugie) | plac / elita (w danych) | wejście / plac do elity |
+| --- | --- | --- | --- | --- | --- |
+| `dragon_temple` | 1,5 | 16 / 16 | 33,0 / 32,4 | 25,5 / 22,5, Elita | 62 / 42 |
+| `ice_watch` | 1,4 | 17,5 / 14,3 | 37,5 / 36,2 | 25,2 / 21,0, Elita | 67 / 20 |
+| `giant_statues` | 1,42 | 17,1 / 11,7 | 24,2 / 16,4 | strażnicy szlaku (`WayDangers`) | 30 / – |
+
+- `dragon_temple`: pole przed schodami wyrównane do drugiego tarasu (`flats`), smocze pomioty na wschód od ścieżki, Elita
+  na zachód. Schody i kotwica zadania `temple_colossus` zostały w tym samym miejscu, model urósł od nich na północ.
+- `ice_watch`: przesunięta o 26 na południe, bo jej północny róg dotykałby kurhanu Hrimvalda. Rycerze stoją przed
+  zamarzniętym wodospadem, Elita za donżonem. Halgrim i giermek stoją ponad 60 studów od brzegu obu kół. Droga patrolu,
+  pochodnie, kotwice tarcz i miejsca NPC przeniesione razem z nią.
+- `giant_statues` ma rolę `pass`, więc skalę trzeba wpisać także w punkty 10 i 12 drogi (`Data/WorldWays`) oraz w
+  `floor`, `hollows`, `levels`, `ledges`, `gap` (`Data/Terrain/Passes`). Drugie koło nie sięga 18: plac dzielą sosny modelu.
+- Audyt (`dump`) mierzy teraz także koła obozu leżące przed murami modelu.
