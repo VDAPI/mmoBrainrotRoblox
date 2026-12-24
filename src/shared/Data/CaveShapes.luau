@@ -841,6 +841,9 @@ byMap.duskwood_cave = {
 		-- (the pillars of the Hall of Columns, the niches of rooms 3 and 6: models, art/zespol/jaskinie/krypta)
 		-- the Soul Well: the apse behind the north wall, the shaft over the well
 		{ kind = "niche", x = 40, z = -223, r = 20, h = 36, plan = "rect", hx = 17, hz = 18 },
+		-- the weeping faces on the axis of the west door
+		{ kind = "niche", x = 84, z = -170, r = 20, h = 32, plan = "rect", hx = 13, hz = 20 },
+		{ kind = "niche", x = 76, z = -170, r = 32, h = 31, plan = "rect", hx = 9, hz = 32 },
 		{ kind = "pit", x = 40, z = -228, r = 6, depth = 2, blend = 4 },
 		{ kind = "chimney", x = 40, z = -228, r = 9, h = 44 },
 		-- the two broken shafts over the guards of the gate (the light of the Hall of Columns)
@@ -858,7 +861,7 @@ byMap.duskwood_cave = {
 		-- apses for the big tombs: the founder (3), the stone cortege (7), the crowned skull (8)
 		{ kind = "niche", x = -160, z = -177.5, r = 14, h = 27, plan = "rect", hx = 9, hz = 14 },
 		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
-		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		{ kind = "niche", x = 150, z = -42, r = 18, h = 32, plan = "rect", hx = 17, hz = 15 },
 		-- (under the king's shrine of the Family Crypt: no ore vein takes the place)
 		{ kind = "pit", x = -137.8, z = -201.5, r = 2.4, depth = 2, blend = 1 },
 		-- (inside a wall pier of the barracks: the vein drawn there moves 4 studs off it)
