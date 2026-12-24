@@ -170,13 +170,27 @@ rp.color_ramp.elements[1].position = 0.5
 rp.color_ramp.elements[1].color = (*srgb('#1B2540'), 1)
 rp.color_ramp.elements.new(0.14).color = (*srgb('#46557C'), 1)
 
+DAY = '--day' in sys.argv
+if DAY:         # clear daylight, as the game's noon
+    for el, h in zip(rp.color_ramp.elements, ('#C9D8E8', '#9DBBDD', '#6E9BD0')):
+        el.color = (*srgb(h), 1)
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT':
+            if o.data.type == 'POINT':
+                o.data.energy *= .15
+            elif o.data.energy > 1:
+                o.data.energy, o.data.color = 7.0, (1, .94, .84)
+                o.rotation_euler = [math.radians(a) for a in (48, 0, -35)]
+            else:
+                o.data.energy = .5
+    mount.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*srgb('#7F93AD'), 1)
 SC.render.engine = 'CYCLES'
 SC.cycles.samples = int(arg('--samples', '16'))
 SC.cycles.use_denoising = True
 SC.cycles.max_bounces = 4
 SC.render.threads_mode, SC.render.threads = 'FIXED', int(arg('--threads', '2'))
 SC.view_settings.view_transform = 'Standard'
-SC.view_settings.exposure = float(arg('--expo', '0.8'))
+SC.view_settings.exposure = float(arg('--expo', '0' if DAY else '0.8'))
 SC.render.resolution_x, SC.render.resolution_y, SC.render.resolution_percentage = 960, 540, int(arg('--pct', '100'))
 cd = bpy.data.cameras.new('c')
 cam = add(bpy.data.objects.new('c', cd))
@@ -186,9 +200,12 @@ VIEWS = {'forge': {'1': (-11, -21, 7.0, -.4, 0, 3.6, 29), '2': (17, 13, 9, .5, 0
          'ore': {'1': (5.5, -14.5, 6.0, -.6, 0, 2.2, 30), '2': (-11.5, 9, 6.5, -.3, 0, 1.4, 32), '3': (1.2, -8.8, 7.0, .3, 0, 1.2, 25)},
          'archery': {'1': (-14, -27, 8.5, .6, -2, 2.0, 30), '2': (15, 17, 12, 0, 0, 1.0, 28), '3': (-8.5, -14.5, 6.0, -1.2, -6, 2.6, 28)},
          'arena': {'1': (8.5, -20.5, 6.6, -.4, 0, 5.8, 28), '2': (-17, 17, 7.5, .4, 0, 5.8, 27), '3': (-4.6, -9.8, 5.6, -2.4, 0, 5.2, 27)}}[KEY]
+EYE = {'forge': (-6, -19, 6.0, .3, 0, 2.8, 27), 'ore': (3, -13.5, 6.0, -.4, 0, 2.0, 30), 'archery': (-2.2, -23.5, 6.2, .3, 0, 2.6, 27),
+       'arena': (4.5, -20, 6.0, -.4, 0, 5.6, 27)}[KEY]
+VIEWS['eye'] = EYE
 for s in SHOTS:
     v = [float(t) for t in os.environ['CAM'].split(',')] if s.startswith('cam') else VIEWS[s]
     cam.location, cd.lens = v[:3], v[6]
     cam.rotation_euler = (Vector(v[3:6]) - Vector(v[:3])).to_track_quat('-Z', 'Y').to_euler()
-    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), 'v2_%s_%s.png' % (KEY, s))
+    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), 'v3_%s_%s.png' % (KEY, s))
     bpy.ops.render.render(write_still=True)

@@ -1,4 +1,4 @@
-"""Forecourts of the big buildings (miasto.przedpola, R26): four yards that fill the bare lawns, version v1.
+"""Forecourts of the big buildings (miasto.przedpola, R26): four yards that fill the bare lawns, version v3.
 
     python3 build.py [--only forge,ore,archery,arena] [--render 1,2,3 | cam] [--samples 16] [--pct 100] [--no-glb]
 
@@ -46,13 +46,13 @@ COL = {  # part: (Roblox material, colour, roughness); the town's own colours, a
     'dach': ('Slate', '#343B47', 0.82),
     'gont': ('Slate', '#4B3A35', 0.9),
     'wegiel': ('Slate', '#1F2026', 0.6),
-    'zelazo': ('Metal', '#3B414B', 0.5),
+    'zelazo': ('Metal', '#4C5561', 0.5),
     'ruda': ('Slate', '#573D31', 0.92),
     'ruda_ciemna': ('Slate', '#3A2E2A', 0.94),
-    'miedz': ('Slate', '#8F6A48', 0.7),
-    'ochra': ('Fabric', '#987A47', 0.96),
+    'miedz': ('Slate', '#BC8050', 0.7),
+    'ochra': ('Fabric', '#AE8B4C', 0.96),
     'czern': ('Fabric', '#1E1E22', 0.92),
-    'skora': ('Fabric', '#5A3A28', 0.85),
+    'skora': ('Fabric', '#8C3326', 0.85),
     'krem': ('Fabric', '#CFC7B6', 0.92),
     'czerwien': ('Fabric', '#6E342D', 0.92),
     'zloto': ('SmoothPlastic', '#C9A050', 0.45),
@@ -448,13 +448,16 @@ def forge():
     # --- the anvil on its stump
     with at(-3.0, -2.2, 0, -.18):
         lathe('belki', 9, [(1.12, .1), (.95, .5), (.9, 1.75)], drop=down, jt=.05)
-        lathe('zelazo', 9, [(1.0, 1.3), (.99, 1.5)], drop=down)
+        lathe('kamien', 9, [(1.02, 1.28), (1.01, 1.52)], drop=down)
         lathe('deski', 9, [(.8, 1.76), (.78, 1.79)])
         prism('zelazo', [(-.75, 1.78), (.75, 1.78), (.62, 2.0), (.36, 2.12), (.36, 2.42), (.62, 2.6), (.95, 2.68), (.95, 3.05), (-.85, 3.05),
                          (-.85, 2.72), (-.4, 2.5), (-.36, 2.12), (-.62, 2.0)], -.36, .36)
         loft('zelazo', [[(-.84, -.3, 2.72), (-.84, .3, 2.72), (-.84, .3, 3.04), (-.84, -.3, 3.04)],
                         [(-1.4, -.2, 2.82), (-1.4, .2, 2.82), (-1.4, .2, 3.04), (-1.4, -.2, 3.04)],
                         [(-1.95, -.04, 2.98), (-1.95, .04, 2.98), (-1.95, .04, 3.05), (-1.95, -.04, 3.05)]])
+        for y in (-.35, .35):       # worn bright edges of the face, heel, waist foot and horn
+            beam('kamien', (-.88, y, 3.03), (.97, y, 3.03), .1, .1)
+        beam('kamien', (.95, -.4, 3.03), (.95, .4, 3.03), .1, .1)
         beam('zar', (.1, -.12, 3.11), (1.35, -.2, 3.11), .24, .12)      # the bar being worked
         beam('zelazo', (1.3, -.2, 3.11), (2.2, -.25, 3.13), .2, .11)
         # the sledge: its head on the ground, the handle on the stump
@@ -471,7 +474,7 @@ def forge():
             box('belki', x, x + .2, -.98, .98, .6, 1.78, drop=None)
         box('zelazo', -1.92, 1.92, -.68, .68, 1.4, 1.58, drop=lambda n, c: n.z < .9)
         for x in (-1.2, 1.2):
-            loft('zelazo', [[(x - .1, y * 1.03, z * 1.0 - (.02 if z < .6 else 0)) for y, z in P[:6]], [(x + .1, y * 1.03, z - (.02 if z < .6 else 0)) for y, z in P[:6]]])
+            loft('kamien', [[(x - .1, y * 1.03, z * 1.0 - (.02 if z < .6 else 0)) for y, z in P[:6]], [(x + .1, y * 1.03, z - (.02 if z < .6 else 0)) for y, z in P[:6]]])
         beam('zelazo', (.2, -.2, 1.5), (.75, -1.05, 2.6), .1)      # tongs left in the water
         beam('zelazo', (.25, -.1, 1.5), (.98, -.98, 2.55), .1)
     # kerb: a few big stones at the pad's corners
@@ -520,14 +523,14 @@ def ore():
     # the plank stay behind the heap, a corner
     for x, h in ((-4.5, 3.3), (-2.0, 3.5), (.5, 3.2)):
         box('belki', x - .2, x + .2, 3.35, 3.75, 0, h, jt=.06)
-    boards('deski', -4.75, .8, 3.18, .1, (.62, .56, .66, .52, .56), 'belki')
+    boards('belki', -4.75, .8, 3.18, .1, (.62, .56, .66, .52, .56))
     box('belki', -4.7, -4.3, .55, .95, 0, 2.7, jt=.06)
-    boards('deski', .6, 3.1, -4.25, .1, (.62, .56, .66, .4), 'belki', 'y')
+    boards('belki', .6, 3.1, -4.25, .1, (.62, .56, .66, .4), None, 'y')
     heap('ruda', -1.9, 1.05, .1, 2.75, 2.35, 3.15, n=12, rows=5, rough=.13, seed=14, m2='ruda_ciemna', share=.3)
-    for x, y, z, r, m in ((-2.9, -.55, .75, .6, 'ruda'), (-1.6, -.75, .8, .55, 'ruda_ciemna'), (-.4, -.3, .8, .5, 'ruda'), (-2.2, .15, 1.7, .55, 'miedz'),
-                          (-1.1, .2, 1.8, .5, 'ruda'), (-1.75, .8, 2.75, .5, 'miedz'), (.3, .7, .75, .5, 'miedz'), (-3.5, .5, .9, .48, 'ruda_ciemna'),
-                          (-3.2, -1.6, .3, .38, 'ruda'), (-1.7, -1.35, .28, .3, 'ruda_ciemna'), (-.1, -.95, .3, .36, 'ruda'), (.75, -.4, .3, .3, 'ruda'),
-                          (-2.4, -1.75, .28, .24, 'miedz'), (.9, 1.5, .4, .4, 'ruda'), (-2.6, .5, 2.05, .4, 'ruda')):
+    for x, y, z, r, m in ((-2.9, -.55, .75, .6, 'miedz'), (-1.6, -.75, .8, .55, 'ruda_ciemna'), (-.5, -.35, .85, .58, 'miedz'), (-2.2, .15, 1.7, .55, 'miedz'),
+                          (-1.05, .15, 1.85, .55, 'miedz'), (-1.75, .8, 2.75, .5, 'miedz'), (.3, .7, .75, .5, 'ruda'), (-3.5, .5, .9, .5, 'ruda_ciemna'),
+                          (-3.2, -1.6, .3, .38, 'miedz'), (-1.7, -1.35, .28, .3, 'ruda_ciemna'), (-.1, -.95, .3, .36, 'ruda'), (.75, -.4, .3, .36, 'miedz'),
+                          (-2.4, -1.75, .28, .24, 'ruda'), (.9, 1.5, .4, .4, 'ruda'), (-3.05, .75, 1.75, .46, 'miedz')):
         lump(m, x, y, z, r)
     shovel((-3.05, -.35, 1.55), (-3.75, -1.55, 4.0))
     # the barrow
@@ -571,12 +574,13 @@ def ore():
 
 
 # ====================================================================================================== archery
-def bow(x, y, z, h=4.3, yaw=0.0, lean=0.0, m='deski'):
-    """A strung bow standing up, its belly to local +x."""
-    with at(x, y, z, yaw, lean):
-        P = [(.95 - .95 * abs(t) ** 1.7 * 1.0 - (-.18 if abs(t) > .95 else 0), 0, h / 2 * (1 + t)) for t in (-1, -.62, -.2, .2, .62, 1)]
-        tube(m, P, [.05, .09, .12, .12, .09, .05], 4)
-        beam('ochra', (P[0][0], 0, .1), (P[-1][0], 0, h - .1), .04, .04, up=(0, 1, 0), drop=ends)
+def bow(x, y, z, l=3.7, m='deski'):
+    """A strung bow lying along local x, its belly up, the string level below it."""
+    with at(x, y, z):
+        P = [(l / 2 * t, 0, .74 - .74 * abs(t) ** 1.7 + (.16 if abs(t) > .95 else 0)) for t in (-1, -.8, -.5, -.18, .18, .5, .8, 1)]
+        tube(m, P, [.06, .1, .13, .15, .15, .13, .1, .06], 4)
+        cyl('czern', (-.24, 0, .72), (.24, 0, .72), .17, 5)
+        beam('ochra', (P[0][0] + .06, 0, .1), (P[-1][0] - .06, 0, .1), .045, .045, drop=ends)
 
 
 def arrow_ends(x, y, z, n=4, s=.2):
@@ -596,42 +600,47 @@ def quiver(x, y, z, tilt=0.0, yaw=0.0):
 
 
 def bowrack():
-    """A-frames at both ends, a top rail and a foot board; four bows leaning on the rail, a quiver standing between
-    them, every one in its own free place."""
+    """A low rack along local x, its face to -y: A-frames at both ends, a top rail, three bows lying one over the other
+    on pegs below the rail, two quivers on the foot board."""
     for s in (-1, 1):
         for q in (-1, 1):
-            beam('belki', (s * 2.5, q * .65, -.2), (s * 2.5, 0, 4.0), .26, .26, up=(1, 0, 0))
-    beam('belki', (-2.9, 0, 4.05), (2.9, 0, 4.05), .34, .34)
-    box('belki', -2.45, 2.45, -.92, -.38, .35, .55, drop=None)
-    for i, x in enumerate((-1.85, -.92, .92, 1.85)):
-        bow(x - .54, -.62, .55, 4.35 + .2 * (i % 2), 0, -.085, 'deski' if i % 3 else 'belki')
-    quiver(0, -.64, .55)
+            beam('belki', (s * 1.75, q * .8, -.1), (s * 1.75, q * .08, 3.95), .28, .28, up=(1, 0, 0))
+        beam('belki', (s * 1.75, -.62, .75), (s * 1.75, .62, .75), .2, .2)
+    beam('belki', (-2.1, 0, 4.0), (2.1, 0, 4.0), .4, .36)
+    for z in (1.75, 2.45, 3.15):
+        y = -.8 + .72 * (z + .1) / 4.05
+        beam('belki', (-1.75, y + .02, z - .1), (1.75, y + .02, z - .1), .14, .16)
+    for z, m in ((1.45, 'deski'), (2.15, 'belki'), (2.85, 'deski')):
+        bow(0, -.8 + .72 * (z + .3) / 4.05 - .28, z, 3.7, m)
+    box('deski', -1.7, 1.7, -.5, .5, .6, .74, drop=None)
 
 
-def butt(x, y, s=1.0, arrows=3):
-    """A straw butt: three pressed bales between stakes, a painted face on it."""
-    with at(x, y, .12, U(-.06, .06)):
-        z = 0
-        for i, h in enumerate((1.35, 1.3, 1.2)):
-            e = U(-.04, .04)
-            box('ochra', -1.75 + e, 1.75 + e, -.7, .75, z, z + h, drop=down if i == 2 else ends, jt=.05 if i == 2 else 0)
-            if i:
-                box('ziemia_ciemna', -1.7 + e, 1.7 + e, -.66, .7, z - .04, z + .05, drop=ends)
-            z += h
-        for q in (-1.05, 1.05):
-            loft('ziemia_ciemna', [[(q - .06, y0, z0) for y0, z0 in ((-.76, .1), (.8, .1), (.8, z + .06), (-.76, z + .06))],
-                            [(q + .06, y0, z0) for y0, z0 in ((-.76, .1), (.8, .1), (.8, z + .06), (-.76, z + .06))]], down)
-        for sx in (-1, 1):
-            beam('belki', (sx * 1.94, .1, 0), (sx * 1.94, .1, z + .45), .28, .28, drop=down)
-        for r, m, d in ((1.45, 'czern', .86), (1.08, 'ochra', .92), (.68, 'czern', .98), (.3, 'ochra', 1.04)):
-            cyl(m, (0, -.6, 2.05), (0, -d, 2.05), r, 12, cap0=False, drop=lambda n, c: abs(n.y) < .5 and False)
-        for i in range(arrows):
-            px, pz = U(-.8, .8), 2.05 + U(-.8, .8)
-            q = Vector((px + U(-.12, .12), -2.3, pz + U(.1, .3)))
-            beam('deski', (px, -.95, pz), q, .07, drop=None)
-            d = (q - Vector((px, -.95, pz))).normalized()
-            for w, h in ((.05, .28),):
-                beam('ochra' if i % 2 else 'czern', q - d * .45, q + d * .05, w, h)
+def butt(x, y, arrows=3):
+    """A thick square mat of pressed straw, leaning back on a tripod: two spread front legs, one behind; a broad painted
+    face with a red middle (the Lodge's own range next door has round boards)."""
+    with at(x, y, .1, U(-.04, .04)):
+        CZ, H = 3.25, 1.62
+        for s in (-1, 1):
+            beam('deski', (s * 1.9, -.7, 0), (s * .42, .5, 5.75), .32, .32, up=(0, 1, 0), drop=down)
+        beam('deski', (0, 1.3, 0), (0, .66, 5.6), .3, .3, up=(0, 1, 0), drop=down)
+        box('deski', -1.85, 1.85, -.78, .1, 1.3, 1.6, drop=None)       # the ledge the mat stands on
+        with at(0, -.2, CZ, 0, -.1):
+            for i in range(4):          # rolls of straw, sewn together
+                z0, z1 = -H + i * H / 2, -H + (i + 1) * H / 2
+                e = U(-.04, .04)
+                loft('ochra', [[(-1.7, -.26, z0), (1.7, -.26, z0), (1.7, .26, z0), (-1.7, .26, z0)],
+                               [(-1.78 + e, -.36, (z0 + z1) / 2), (1.78 + e, -.36, (z0 + z1) / 2), (1.78 + e, .36, (z0 + z1) / 2), (-1.78 + e, .36, (z0 + z1) / 2)],
+                               [(-1.7, -.26, z1), (1.7, -.26, z1), (1.7, .26, z1), (-1.7, .26, z1)]],
+                     lambda q, c, i=i: abs(q.z) > .97 and not (i == 3 and q.z > 0))
+            for r, m, d in ((1.46, 'czern', .42), (1.06, 'ochra', .47), (.62, 'skora', .53)):
+                cyl(m, (0, -.2, 0), (0, -d, 0), r, 14, cap0=False)
+            for i in range(arrows):
+                px, pz = U(-.75, .75), U(-.7, .75)
+                q = Vector((px + U(-.12, .12), -1.9, pz + U(.1, .3)))
+                p = Vector((px, -.45, pz))
+                beam('deski', p, q, .08, drop=None)
+                d = (q - p).normalized()
+                beam('czern', q - d * .45, q + d * .05, .05, .28)
 
 
 def pennant(m, x, y, z0, z1, l, h, trim=None, wave=.25, sg=1, tip=.30):
@@ -684,25 +693,26 @@ def archery():
         box('belki', x - .24, x + .24, y - .24, y + .24, 0, 4.4, drop=ends)
         lathe('belki', 4, [(.3, 4.1), (.55, 4.4)], x, y, None)
         lantern(x, y, 4.4, 1.0)
-        pennant('ochra', x, y, 0, 3.95, 1.5 , 1.15, sg=1 if x < 0 else -1, wave=.12, tip=.62)
-    # stands and, 1.5 off them, the bench
-    with at(-3.75, -8.45, .1, .05):
+    # the racks stand along the lanes at the yard's sides, faces to the middle; the bench in the front right corner:
+    # x -4.6..2.7 stays free from the front edge to the shooting line
+    with at(-5.5, -8.4, .1, PI / 2 - .06):
         bowrack()
-    with at(3.75, -8.45, .1, -.05):
+    with at(5.5, -8.4, .1, -PI / 2 + .06):
         bowrack()
-    with at(0, -11.4, .12, .0):
-        box('deski', -1.95, 1.95, -.44, -.02, 1.3, 1.5, drop=None, jt=.03)
-        box('deski', -1.9, 2.0, .03, .46, 1.3, 1.5, drop=None, jt=.03)
-        for x in (-1.45, 1.45):
+    quiver(-5.35, -10.85, .12)       # one quiver by the left rack's near end, one on the bench
+    with at(4.4, -11.2, .12, .0):
+        box('deski', -1.7, 1.7, -.44, -.02, 1.3, 1.5, drop=None, jt=.03)
+        box('deski', -1.65, 1.75, .03, .46, 1.3, 1.5, drop=None, jt=.03)
+        for x in (-1.25, 1.25):
             box('belki', x - .16, x + .16, -.38, .4, -.35, 1.3, drop=ends)
-        beam('belki', (-1.45, 0, .5), (1.45, 0, .5), .16, .24)
-        quiver(.9, .05, 1.5, 0)
-    # the butts, a backstop of boards behind them
-    for x, a in zip(LX, (3, 2, 4)):
-        butt(x, 9.6, arrows=a)
+        beam('belki', (-1.25, 0, .5), (1.25, 0, .5), .16, .24)
+        quiver(1.15, .0, 1.5)
+    # the butts, a dark backstop of boards behind them
+    for x, a in zip(LX, (2, 2, 3)):
+        butt(x, 9.3, arrows=a)
     for x in (-6.5, -2.15, 2.15, 6.5):
-        box('belki', x - .2, x + .2, 11.0, 11.4, 0, 5.15 + U(-.15, .2), jt=.06)
-    hs = (.9, .8, .95, .8, .9)
+        box('belki', x - .2, x + .2, 11.0, 11.4, 0, 5.75 + U(-.15, .15), jt=.06)
+    hs = (1.05, .95, 1.1, 1.0, 1.05)
     for k in range(3):
         z = .15
         for i, h in enumerate(hs):
@@ -711,7 +721,7 @@ def archery():
                 continue
             x0, x1 = (-6.6, -2.15, 2.15)[k], (-2.15, 2.15, 6.6)[k]
             o = (0, .05, .02)[(i + k) % 3]
-            box('deski' if (i + k) % 3 else 'belki', x0 + (U(-.1, .1) if k == 0 else 0), x1 + (U(-.1, .1) if k == 2 else 0), 10.78 - o, 11.0, z, z + h,
+            box('belki', x0 + (U(-.1, .1) if k == 0 else 0), x1 + (U(-.1, .1) if k == 2 else 0), 10.78 - o, 11.0, z, z + h,
                 drop=lambda n, c, l=(i == len(hs) - 1 or k == 1 and i == 3): n.z < -.9 or (n.z > .9 and not l))
             z += h
 
@@ -879,13 +889,13 @@ def arena():
     # a lantern on the counter's end and a door at the back (the clerk's)
     lantern(WX1 + .32, -.42, 3.0, .62)
     box('belki', -2.6, -.85, Y1 + .02, Y1 + .16, 1.85, 5.7, drop=lambda q, c: q.y < -.9)
-    # --- the queue: a gate 4.1 clear in the front row, between two tall posts, their flags meeting over it; then left to the counter
-    barrier([(-6.2, -1.2), (-6.2, -3.55), (-3.95, -3.55), (-1.7, -3.55), (.5, -3.55)])
+    # --- the queue: a gate 3.4 clear in the front row, between two taller posts with gilt heads, well right of the window; then left to the counter
+    barrier([(-6.2, -1.2), (-6.2, -3.55), (-3.55, -3.55), (-.9, -3.55), (1.75, -3.55)])
     barrier([(5.55, -3.55), (5.55, -.75), (3.15, -.75), (.75, -.75)])
-    for x, sg in ((.5, 1), (5.55, -1)):
-        lathe('dach', 6, [(.2, 2.6), (.15, 7.0)], x, -3.55, ends)
-        lathe('zloto', 6, [(.15, 6.95), (.3, 7.22), (0, 7.65)], x, -3.55, None)
-        pennant('czerwien', x, -3.55, 0, 6.85, 1.75, 1.2, sg=sg, wave=.12, tip=.62)
+    for x in (1.75, 5.55):
+        lathe('dach', 6, [(.2, 2.6), (.17, 4.5)], x, -3.55, ends)
+        lathe('dach', 6, [(.27, 4.35), (.27, 4.6)], x, -3.55, None)
+        lathe('zloto', 6, [(.17, 4.58), (.36, 4.9), (0, 5.4)], x, -3.55, None)
     # --- the fire basket and two flagpoles
     firebasket(2.0, 1.95, 2.9, 'dach', 'okna', 'belki')
     for x, y, h, m, t in ((4.4, 3.3, 11.2, 'czerwien', 'zloto'), (6.0, 1.1, 8.7, 'dach', 'zloto')):
@@ -944,6 +954,6 @@ for name, fn in (('forge', forge), ('ore', ore), ('archery', archery), ('arena',
     fn()
     MODELS[name] = flush(name, 'city_yard_%s_01' % name)
     if '--no-glb' not in sys.argv:
-        export(MODELS[name], os.path.join(HERE, 'v2_%s.glb' % name))
+        export(MODELS[name], os.path.join(HERE, 'v3_%s.glb' % name))
 if SHOTS:
     exec(compile(open(os.path.join(HERE, 'scena.py')).read(), 'scena.py', 'exec'))
