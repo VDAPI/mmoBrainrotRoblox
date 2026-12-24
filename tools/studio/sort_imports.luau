@@ -491,6 +491,20 @@ for _, item in workspace:GetChildren() do
 				end
 			end
 		end
+		if string.sub(name, 1, 10) == "cave_pack_" then
+			-- 2026-12-24 (jaskinie R06): cloths, webs, furs and ferns are single sheets; seen from behind they vanished
+			for _, d in item:GetDescendants() do
+				local holder = if d:IsA("MeshPart") then d.Parent else nil
+				-- the material is the end of the mesh's or its node's name (Util/KitAssets); the game sets it later
+				if
+					holder
+					and d:IsA("MeshPart")
+					and (string.find(d.Name, "__Fabric") or string.find(holder.Name, "__Fabric"))
+				then
+					d.DoubleSided = true
+				end
+			end
+		end
 		if target == "BodyB" then
 			for _, d in item:GetDescendants() do
 				if d:IsA("MeshPart") then

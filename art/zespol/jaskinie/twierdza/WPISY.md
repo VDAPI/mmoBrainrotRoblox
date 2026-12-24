@@ -72,3 +72,17 @@ Zostają: OreVeins, portal, `Kit.life`.
 - Teren: wnęka koszar w `CaveShapes` większa (42 × 35 st. w połowie, strop 62 zamiast 35); żyły rudy zostały na miejscach, `tests/fixtures/caveShapes.luau` odświeżony.
 - **Liczby jaskini**: 450 siatek (limit 450), bez `fine` 328, 104,5 tys. trójkątów ustawionych, 59,8 tys. unikalnych; `breakout` 3,7 tys. i 9 siatek; paczka 246 siatek.
 - Teren gry przykrywa ok. 2/3 powierzchni szronu na ścianach i sklepieniu (w podglądzie ok. połowy; policzone przed wysunięciem płatów o ok. 1 st.), więc w grze płaty mogą być trochę mniejsze niż na kadrach.
+
+## Wyłom po zrzucie z gry (2026-12-24, `vgra_2`)
+- `wave` od nowa: grzbiet poszarpany i biały (`rime`, Snow), smugi lodu w 3 tonach biegnące z wnętrza na grzbiet, ciemna wnęka (`deep0`), ostrza bryzgu w lewo. Pod grzbietem stoi rozerwany mur,
+  przez wyrwę wylewa się lód; wschodnie ramię dalej spływa jęzorem na posadzkę.
+- `wreck`: zwalony mur z rzędów kamieni w trzech tonach (`slate`, `trim`, cieplejszy `umber`) nad ciemnymi spoinami, śnieg na blankach i na ganku; nad ogniem wyrwa w murze, żeby płomień miał miejsce.
+- `bonfire`: płomienie 22 st. (było 9,5), stos otwarty na salę, ogień przesunięty z [−133,5; 148,5] na [−118,5; 145,5]; bliżej osi zaczyna się środek sali. Drugie ciepłe światło [−105; 8; 123] sięga podłogi
+  w stronę fali. Dźwięk BIG_FIRE (`Data/Ambience`) stoi teraz ok. 11 st. od ognia, nieruszany.
+- Zdjęte: dwie kiście sopli `hang` w stropie Wyłomu. **Liczby**: 448 siatek, bez `fine` 330, 59,9 tys. unikalnych trójkątów, 26 świateł (5 w sali).
+- `cavespots.py --check` zgłasza też `bonfire` (kamienie kręgu na skraju środka sali); jego kolizja zostawia środek wolny (`tests/cavemodels.spec`).
+
+## Wyłom, drobna poprawka (2026-12-24)
+- `wreck`: ze strzelnicy pod pasem kikuta wieży robił się znak podobny do runy; w jej miejscu jedno nieregularne pęknięcie przez pas i trzy pojedyncze kamienie.
+  Pod wysokim końcem zwalonego muru, za szałasem, osyp z dziesięciu kamieni w trzech tonach i ze śniegiem (te same siatki, bez kolizji: nad szałasem i za nim). Wsporników ganku 7 zamiast 12.
+- 448 siatek, bez `fine` 330, 59 993 unikalnych trójkątów (limit 60 000). Import `cave_pack_hold_01.glb` od nowa.

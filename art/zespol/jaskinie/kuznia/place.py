@@ -77,7 +77,7 @@ for g, b, d, t, s in (('rock_column_01', 238, 71, 0, .9), ('rock_buttress_02', 1
 
 # 4 the Smelter -----------------------------------------------------------------------------------------------------
 K = 2.05; t = math.radians(-160); px, pz = -135, 296  # the stream falls into the pool of the cave
-put('tiltpot', px - math.sin(t) * 11.5 * K, pz - math.cos(t) * 11.5 * K, -160, K, [((0, -17, 6), WARM, 40, 6), ((-2, -20, 17), WARM, 40, 4.4)], y=-6)
+put('tiltpot', px - math.sin(t) * 11.5 * K, pz - math.cos(t) * 11.5 * K, -160, K, [((0, -15.5, 4), WARM, 40, 6), ((0, -23, 6), HOT, 40, 5)], y=-6)
 put('runner', -147, 293, 87, [.75, 1, 1], y=-4.6); put('moulds', -164, 284.5, S, 1.08, y=-4.6)
 for x, z, l in ((-86, 291, 1), (-190, 284, 1)):
     put('furnace', x, z, math.degrees(math.atan2(-135 - x, 226 - z)), 1.15, [((0, -15, 7), HOT, 38, 3.4)] if l else (), y=-6)
@@ -86,7 +86,7 @@ ring('ingots', 4, 160, 63, y=-6, s=1.3); ring('bellows', 4, 26, 66, turn=0, y=-6
 put('gatewayb', -135, 169, N, [1.12, 1, 1.2], y=-6)  # high over the way in: nothing of it before the player's camera
 for b, g, t in ((230, 'rock_buttress_02', 0),):
     ring(g, 4, b, 67, t, .9, y=-6.4)
-OUT.append({'p': [-135, 7, 260], 'lights': [{'p': [0, 0, 0], 'c': WARM, 'range': 40, 'b': 5.5}]})  # the glow of the metal on the floor of the hall
+OUT.append({'p': [-135, 4, 262], 'lights': [{'p': [0, 0, 0], 'c': WARM, 'range': 40, 'b': 5.5}]})  # the glow of the metal on the floor of the hall
 
 # 5 the Golem Foundry -----------------------------------------------------------------------------------------------
 hall(5, 4, skip=(2,))
@@ -100,7 +100,7 @@ put('gatewayb', 18, -210.3, 82.4, [1.04, 1, .95], y=4); put('gatewayb', 83, -139
 hall(6, 4, vault='vaultb'); put('paving', 81, 202.5, 0, 1.08, y=4)
 for i, (b, k) in enumerate(((0, -1), (0, 1), (45, -1), (45, 1), (90, -1), (90, 1), (315, -1), (315, 1))):
     ring(('armor', 'armorb', 'armorb', 'armor', 'armor', 'armorx', 'armorb', 'armor')[i], 6, b, 59.2, side=k * 9.4, y=4, s=[1, 1, .95], lights=[((-9.4, -15, 13), COLD if b in (0, 90) else WARM, 38, 1.6)] if k > 0 else ())
-    if i in (1, 3, 4, 6): OUT[-1]['paint'] = {'steel': ['#6C7480', 'Metal']}
+    if i in (0, 1, 3, 4, 6): OUT[-1]['paint'] = {'steel': ['#454B55' if i < 2 else '#6C7480', 'Metal']}  # (0 and 1: the two at the left of the way in, right under the lamp; lighter steel burns out to white in the game)
 ring('shieldwall', 6, 135, 59.6, y=4); ring('shieldwall', 6, 225, 59.6, y=4)
 put('gatewayb', 18, 210.3, 97.6, [1.04, 1, .95], y=4); put('gatewayb', 83, 139, N, [1.22, .9, .95], y=4)
 
@@ -122,7 +122,7 @@ for x in (270, 300, 330):
         if x < 330: put('swag', x + 15, k * 27, 0, [1.2, 1, 1])
 for x in (285, 315):
     for k in (-1, 1):
-        put('brazier', x, k * 27, 0, 1.1, [((0, 0, 12), WARM, 32, 1.8)] if (x, k) in ((285, 1), (315, -1)) else ())
+        put('brazier', x, k * 27, 0, 1.1, [((0, 0, 18), WARM, 34, 1.8)] if (x, k) in ((285, 1), (315, -1)) else ())
 for k in (-1, 1):
     put('kneeler', 362, k * 25.5, E + k * -22, 1.05, [((k * 6, -14, 22), COLD, 34, 1.9)])
 put('road', 292, 0, 90); put('road', 332, 0, 90)

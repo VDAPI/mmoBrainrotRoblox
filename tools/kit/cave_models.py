@@ -70,10 +70,10 @@ MAPS = {
         'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
         'QueenAltar', 'QueenThreads', 'SpiderHall', 'GoblinBarricade', 'ShamanShrine', 'ShrineMarks', 'MossGlow_*',
         'TunnelMarks', 'MossWarningTotem']),
-    # R03 (Ashen Wastes). Left standing: the lava with its lights, the vents, the crack, the ore veins
+    # R03 (Ashen Wastes). Left standing: the lava with its lights, the vents, the ore veins
     'ashen_lair': ('leze', 'lair', [
         'QueenNest', 'QueenTreasure', 'WyvernNests', 'ClawPillar_*', 'RoomTorch_*', 'WyvernSkeleton', 'ScorpionBurrows',
-        'SandFall', 'CultHarnesses', 'Larder_*', 'ImpNest_*', 'SootPrints', 'ScorchedMaw', 'CrackedEgg', 'BlownSand',
+        'SandFall', 'CultHarnesses', 'Crack_*', 'Larder_*', 'ImpNest_*', 'SootPrints', 'ScorchedMaw', 'CrackedEgg', 'BlownSand',
         'WyvernRibs']),
     # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's gate and its boss lintel, the ore veins
     'duskwood_den': ('nora', 'den', [
@@ -107,7 +107,7 @@ MAPS = {
 # Collision: theme -> (parts that hold the player, models without any, how many boxes a model may take). `low` keeps
 # only what stands under that height (the galleries: their posts and stairs, the decks are decoration).
 SOLID = {
-    'forge': (r'dark|stone|iron|steel|wood|brass',
+    'forge': (r'dark|stone|iron|steel|wood|brass|bowl',
               r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers|spill', 6),
     'rocks': (r'skala', r'rubble|hang', 4),
     'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
@@ -118,7 +118,7 @@ SOLID = {
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
              r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
-             r'causeway|gate|hang|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
+             r'causeway|gate|hang|fissure|backdrop|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
             r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
     'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
@@ -147,7 +147,10 @@ BOXES = {
     + [(x - 7.5, -6.2, -1, x + 7.5, 6.2, 14) for x in (-15.5, 15.5)],
     'cave_crypt_columns_01': [(x - 4, -4, -1, x + 4, 4, 16) for x in (-35, 0, 35)],
     # the skull on its step (seen from the front, its back in the rock); the armoury: its wall, the racks, the leaning shields
-    'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14)],
+    'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14), (-21, -4, -1, -10.5, 8, 14), (10.5, -4, -1, 21, 8, 14)],
+    # the group at the Well of Souls: the steps with the faces, the tomb, the two mourners
+    'cave_crypt_soulshrine_01': [(-24, 7, -1, 24, 16, 14), (-12.5, -6.5, -1, 12.5, 7, 9)]
+    + [(x - 5.6, -14, -1, x + 5.6, -2, 14) for x in (-34, 34)],
     'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
     # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
     # them, the lantern and mooring posts
@@ -242,6 +245,8 @@ BOXES = {
     # the great fumarole: the spires, the cleft before them (the lava on the ground is flat)
     'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-7, -11, -1, 8, -3.5, 7)],
     'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
+    # the columns that hold the wagon, the load before them
+    'cave_lair_wagon_01': [(-14, -4, -1, 15.5, 11, 11), (-7, -8.2, -1, 7, -4, 3)],
     'cave_lair_carcass_01': [(-11, -6, -1, 11, 5, 6)],
     # the great skeleton: its hip; the columns under the skull and the skull (askew: three steps); the wall of the nest
     'cave_lair_dragon_body_01': [(-33, 4, -1, -20, 20, 14)],
@@ -266,7 +271,7 @@ BOXES = {
                             (-30, -3, -1, -18, 8, 12), (18, -3, -1, 32, 8, 12)],
     # the ways in: 26 and 24 wide in the middle
     'cave_heart_mouth_01': [(-22, -3.7, -1, -13, 4.7, 20), (13, -3.7, -1, 22, 4.7, 20)],
-    'cave_heart_mouth_02': [(-27, -4.5, -1, -11.5, 5, 20), (13, -5.2, -1, 25, 4.6, 20)],
+    'cave_heart_mouth_02': [(-27, -5.2, -1, -12.7, 5, 20), (13.2, -6, -1, 25, 5, 20)],
     # (what stands on a slope by the wall reaches deeper)
     'cave_heart_nest_01': [(-13, -6, -6, 12, 14, 14), (-8, -8.6, -6, 7, -6, 8), (-18, -5, -6, -13, -2, 10), (12, -6, -6, 17, 4, 11)],
     'cave_heart_nest_02': [(-7.5, -6, -1, 8.5, 10, 9), (-10.6, -6, -1, -7.5, 1.5, 6), (8.5, -4.3, -1, 11.1, 4.3, 5),
@@ -356,7 +361,7 @@ BOXES = {
     'cave_forge_colossus_01': [(-6, -4.2, 9, 6, 6, 30)],
     'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
     'cave_forge_golem_01': [(-13.5, -8.5, -1, 13.5, 8.5, 1.4), (-8.5, -4, 1, 8.5, 6, 14)]
-    + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19, 19) for y in (-8.6, 6.4)],
+    + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19.6, 19.6) for y in (-8.6, 6.4)],
     # the steps, the anvil, the head of the hammer; the rim round the pool of metal (its middle is lava), the spout's wall
     'cave_forge_firstanvil_01': [(-12.5, -8, -1, 14.5, 8, 1.2), (-10, -6, 1, 12, 6, 3.6), (-6.5, -4.4, 3.5, 7, 4.4, 13.6),
                                  (14.5, -9.5, -1, 24.5, 1.5, 9)],
@@ -376,7 +381,7 @@ for n in ('armor', 'armorb', 'armorx'):
 # Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names, or `<theme or model>:<part>`,
 # which wins (0 / '' = none)
 CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06,
-         'den:beam': 0.87, 'den:water': 0.1, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
+         'den:beam': 0.87, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
          # the Abandoned Mine
          'cave_mine_shaftlight_01:beam': 0.965, 'cave_mine_airshaft_01:ray': 0.98,
          # the Wyvern Lair
@@ -391,11 +396,14 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
-      'cave_lair_brood_01:egg': 'glow', 'cave_lair_chimney_02:egg': 'glow',
+      'cave_lair_brood_01:egg': 'glow', 'cave_lair_fissure_01:egg': 'glow', 'cave_lair_fissure_01:egg_m': 'glow', 'cave_lair_chimney_02:egg': 'glow',
       'moss:fall': 'waterfall',  # one narrow thread: the game lays its beam over the whole mesh
       'den:water': '', 'den:fall': 'waterfall', 'den:fall2': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
+      # orange metal and coals that must not breathe: the dark half of the breath shows them red
+      'cave_forge_tiltpot_01:hot': '', 'cave_forge_furnace_01:hot': '', 'cave_forge_moulds_01:hot': '', 'cave_forge_mould_01:hot': '', 'cave_forge_golem_01:hot': '',
+      'cave_forge_brazier_01:hot': '',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
       'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
@@ -722,7 +730,7 @@ def hang(lone, place):
 # the drawn light is lifted in its own hue: the ambient light and the ground colours to a least luminance, and a soft
 # fill light over the middle of every room (Logic/CaveModels.fills).
 AMBIENT, OUTDOOR, GROUND = 0.36, 0.24, 0.09
-FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8}
+FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8, 'meadows_cave': 0.66}
 DARK = {'frostpeak_cave': 0.04}  # the ground stays darker here: the monsters are of the ice's own colour
 PALE = {'frostpeak_cave': 0.27, 'frostpeak_grotto': 0.27}  # ice and snow throw more of it back
 

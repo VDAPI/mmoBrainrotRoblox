@@ -13,16 +13,17 @@ ROOM = {r['i']: r for r in D['rooms']}
 C = {
     'bark': ('#5A4534', 'Wood'), 'bark_d': ('#382B20', 'Wood'), 'bark_l': ('#6E5740', 'Wood'),
     'rock': ('#4C566A', 'Slate'), 'rock_d': ('#2A3040', 'Basalt'), 'rock_l': ('#66728A', 'Slate'),
+    'rock_b': ('#443C35', 'Slate'), 'rock_bd': ('#2C2722', 'Basalt'),
     'wolf': ('#3E393C', 'Wood'), 'wolf_l': ('#8890A6', 'Wood'), 'wolf_d': ('#262429', 'Wood'),
     'moon': ('#54648A', 'Slate'), 'moon_g': ('#8FA9DE', 'Neon', .78), 'moon_s': ('#6480B8', 'Neon', .6), 'beam': ('#8FAEE8', 'Neon', .8, .13),
     'fur': ('#5B4838', 'Fabric'), 'fur_d': ('#3A2E27', 'Fabric'), 'fur_l': ('#85705A', 'Fabric'),
-    'bone': ('#847B66', 'Limestone'), 'bone_l': ('#9C927A', 'Limestone'), 'bone_d': ('#564D40', 'Limestone'), 'pelt': ('#A08A6B', 'Fabric'), 'bark_x': ('#241A14', 'Wood'), 'hole': ('#0D0C10', 'SmoothPlastic'),
+    'bone': ('#847B66', 'Limestone'), 'bone_l': ('#9C927A', 'Limestone'), 'bone_d': ('#564D40', 'Limestone'), 'pelt': ('#6E5C46', 'Fabric'), 'bark_x': ('#241A14', 'Wood'), 'hole': ('#0D0C10', 'SmoothPlastic'),
     'plank': ('#5D4630', 'WoodPlanks'), 'iron': ('#2B2D33', 'Metal'), 'canvas': ('#9A8D74', 'Fabric'), 'canvas_d': ('#4B4A48', 'Fabric'),
     'fire': ('#F0621C', 'Neon', 1.5), 'fire_l': ('#FFB347', 'Neon', 1.7), 'lamp': ('#FFB35C', 'Neon', 2.0),
     'comb': ('#A86A1E', 'SmoothPlastic'), 'honey': ('#F0982A', 'Neon', 1.5), 'honey_d': ('#C06F14', 'Neon', 1.0),
     'cap': ('#46505C', 'Sand'), 'stem': ('#77736A', 'Fabric'), 'gill': ('#7FDCE6', 'Neon', 1.7),
     'fern': ('#3F6650', 'Fabric'), 'moss': ('#3C5238', 'Grass'),
-    'water': ('#2C5564', 'Ice'), 'water_l': ('#416E7D', 'Ice'), 'fall': ('#578795', 'Ice'), 'fall2': ('#578795', 'Ice'), 'foam': ('#8BA6AE', 'Sand'),
+    'water': ('#385964', 'Ice'), 'water_l': ('#446670', 'Ice'), 'water_s': ('#52747E', 'Ice'), 'fall': ('#567A86', 'Ice'), 'fall2': ('#567A86', 'Ice'), 'foam': ('#78909A', 'Sand'),
     'leaf': ('#5E4A30', 'Fabric'),
 }
 G = {}
@@ -34,7 +35,7 @@ MERGE = {
     'nest': {'fur_l': 'fur', 'fur_d': 'fur', 'honey_d': 'honey', 'hole': 'bark_x', 'bone': 'pelt'}, 'taproot': {'honey_d': 'honey', 'hole': 'bark_d'},
     'comblet': {'honey_d': 'honey', 'hole': 'comb', 'bark_l': 'bark', 'bark_d': 'bark'}, 'bed': {'bark_l': 'bark', 'bark_d': 'bark', 'hole': 'fur_d', 'fur_l': 'fur'},
     'antlers': {'fur_l': 'fur', 'hole': 'fur_d'}, 'door': {'rock': 'bark_d'}, 'ferns': {'rock': 'moss'}, 'phase_01': _bark, 'phase_02': _bark, 'phase_03': _bark,
-    'spring': {'rock_l': 'rock'}, 'fungi_01': {'bark_l': 'stem', 'bark_d': 'bark', 'moss': 'bark'}, 'fungi_02': {'moss': 'stem'},
+    'spring': {'rock': 'rock_b', 'rock_d': 'rock_bd'}, 'fungi_01': {'bark_l': 'stem', 'bark_d': 'bark', 'moss': 'bark'}, 'fungi_02': {'moss': 'stem'},
     'litter': {'bone': 'fur_l', 'bark_l': 'leaf'}, 'moonstone': {'bark_l': 'bark'}, 'beast': {}, 'wagon': {'bark_d': 'iron', 'hole': 'iron'},
 }
 
@@ -405,7 +406,7 @@ def vault_moon():
 
 
 def vault_wet():
-    for k, (b, r) in enumerate(((8, 2.6), (47, 2.8), (124, 2.8), (178, 2.6), (206, 2.4), (252, 2.6), (318, 2.8))):
+    for k, (b, r) in enumerate(((8, 2.6), (47, 2.8), (74, 2.8), (174, 2.6), (206, 2.4), (252, 2.6), (318, 2.8))):
         a = math.radians(b); rib(5, (math.cos(a) * 14, math.sin(a) * 14), b, r, 120 + k)
     crown(5, 0, 0, 15, 14, 5, 126)
     twigs(5, ((22, 24), (-26, 14), (4, -26)), 8)
@@ -891,64 +892,55 @@ def ferns():
 
 
 def spring():
-    """the spring: water breaks over three ledges of wet rock into the pool, under an arch of the oak's roots that stands out of the wall; 40 wide, 21 high"""
+    """the spring: one stream runs over three steps of wet rock into the pool, under an arch of the oak's roots that stands out of the wall; 40 wide, 21 high"""
     q = random.Random(77)
     for i, (c, s) in enumerate((((-15, 4, 4), (7, 6, 10)), ((15, 4, 3.6), (7.4, 6, 9)), ((-20, 1, 0), (5, 4, 4.4)), ((20.4, 1, 0), (5, 4, 4)), ((-7.6, 4.4, 12), (5.4, 4, 4)), ((7.6, 4.6, 11.6), (5.2, 4, 4)), ((0, 7.5, 15), (9, 4, 3.4)))):
         rock('rock', c, s, 500 + i, 15, 'moss' if i in (0, 1, 2, 3) else None)
-    # ledges: (front, back, top, foot, half width), each a row of split blocks with an uneven brow
-    T = ((-1.4, 6, 13.2, 8, 8.4), (-4.6, 2, 8.6, 4, 11.4), (-7.6, -1, 4.6, -3, 14.6))
-    BROW = []
-    for j, (f, b, z1, z0, hw) in enumerate(T):
-        n = (4, 5, 7)[j]; xs = [-hw + 2 * hw * (k + (q.uniform(-.25, .25) if 0 < k < n else 0)) / n for k in range(n + 1)]; row = []
-        for k in range(n):
-            a, c = xs[k] - .25, xs[k + 1] + .25; d = q.uniform(-.7, .7); h = q.uniform(-.45, .35); side = abs((a + c) / 2) / hw; y = f + d + side * 1.3; zt = z1 + h + side * .9
-            hull('rock_d' if (k + j) % 3 else 'rock', [(a, b, zt + .3), (c, b, zt + .3), (a, y + .5, zt), (c, y + .7, zt - .1), (a + .3, y, zt - .7), (c - .3, y + .1, zt - .8), (a + .1, y - .5, z0), (c - .1, y - .3, z0), (a, b, z0), (c, b, z0)]); row.append((a, c, y, zt))
-        BROW.append(row)
+    # the stream: ONE sheet from the upper shelf over three steps into the pool, (y, z, half width) down its middle. The
+    # strips are columns of the same surface in three close tones that swell, wander and run out to nothing, so the water
+    # has no gaps; its edges are uneven and bend back into the rock. Faces look to the room (-y) and up: one side only
+    L = [(5.5, 14.9, 3.1), (1, 14.8, 3.5), (-.9, 14.6, 3.7), (-1.7, 13.7, 3.75), (-1.5, 11.6, 3.7), (-1.6, 9.6, 4.0), (-3.4, 9.2, 4.5), (-4.9, 9.0, 4.8), (-5.8, 8.1, 4.85), (-5.5, 6.6, 4.8),
+         (-5.6, 5.1, 5.1), (-7.3, 4.8, 5.6), (-8.7, 4.6, 5.9), (-9.6, 3.7, 5.95), (-9.4, 2.4, 6.1), (-9.9, 1.2, 6.6)]
+    TONE = ('water', 'water_l', 'water', 'water_s', 'water_l', 'water', 'water_l', 'water_s', 'water', 'water_l', 'water'); K = len(TONE); N = len(L); PH = [q.uniform(0, 6.3) for _ in range(K)]
+    WID = [1.5 if m == 'water' else 1.0 if m == 'water_l' else .6 for m in TONE]
 
-    def brow(j, x):
-        for a, c, y, zt in BROW[j]:
-            if a <= x <= c:
-                return y, zt
-        return BROW[j][0 if x < 0 else -1][2:]
-    # one broad stream and a few thin ones with bare rock between; each is made of strands of very different width (1 : 4)
-    # that swell and run dry on the way down; three close tones
-    W_, L_, F_, X_ = 'water', 'water_l', 'fall', None  # None = a gap: the wet rock shows
-    ST = (((-1.1, 3.7, ((.9, W_, 1), (2.3, L_, .7), (.5, W_, 1.8), (3.2, F_, 1.1), (1.0, L_, .3), (1.9, W_, 1.2), (.5, X_, 1.6), (.8, L_, .5))), (5.9, .75, ((1, W_, .5), (1.8, L_, 1)))),
-          ((-.5, 4.7, ((1.6, L_, .3), (.6, X_, 2.4), (3.4, W_, .9), (.8, L_, 1.9), (3.6, L_, 1.1), (.7, W_, .4), (2.6, W_, 1), (.9, L_, .2))), (-8.3, .6, ((1.4, L_, .6), (.7, W_, 1.3))), (7.7, 1.35, ((.6, L_, 1.6), (2.4, W_, .8), (.8, L_, .2)))),
-          ((.4, 5.3, ((.8, L_, 1.6), (2.8, W_, .8), (3.8, 'fall2', .75), (.6, W_, 2.2), (1.0, X_, 1.3), (1.7, L_, 1.2), (3.2, W_, .7), (.8, L_, 1.7))), (-9.9, 1.5, ((2.2, W_, .8), (.6, L_, 2), (.8, X_, .6), (1.1, L_, .4))), (10.2, .7, ((1.5, L_, .4), (.8, W_, 1.5)))))
-    for j, row in enumerate(ST):
-        foot = (T[j + 1][2] + .1) if j < 2 else 1.55
-        for n_, (x, w, parts) in enumerate(row):
-            y0, zt = brow(j, x); H = zt - foot; sw = 1.16 if n_ == 0 else 1
-            line = [(y0 + 3.6, zt + .35), (y0 + .5, zt + .3), (y0 - .75, zt - .55), (y0 - 1.1, zt - H * .5), (y0 - 1.4, foot)]
-            sh = [[v[0] * (1 + (v[2] - 1) * g) for v in parts] for g in (0, .15, .35, .75, 1)]; cut = []  # the strands' borders at every level
-            for i, r in enumerate(sh):
-                k, c, B = sum(r), 0, [0]
-                for v in r:
-                    c += v / k; B.append(c)
-                e = w * (1 + (sw - 1) * i / 4) * q.uniform(.93, 1.05); o = .16 * math.sin(i * 1.7 + x) * min(1, w); cut.append([x + o + (2 * v - 1) * e for v in B])
-            for k, (_, m, _) in enumerate(parts):
-                if not m:
-                    continue
-                off = {'water': 0, 'water_l': .22}.get(m, .36) + q.uniform(0, .18); vs = []
-                for i in range(5):
-                    a, c = cut[i][k] - .07, cut[i][k + 1] + .07; y, z = line[i]; y -= off * min(1, i * .5); g = min(.3, (c - a) * .16)
-                    vs += [(a, y + .22, z), ((a + c) / 2 + g * .5 * math.sin(i * 2 + k), y - g, z + .05), (c, y + .22, z)]
-                add(m, vs, [(3 * i + e, 3 * i + 3 + e, 3 * i + 4 + e, 3 * i + 1 + e) for i in range(4) for e in (0, 1)], False)
-            for k in range(int(w * 1.9) + 1):  # foam where it breaks: heaps of different size with holes between them
-                e = (k + .5) / (int(w * 1.9) + 1) * 2 - 1
-                if q.random() < .22 and w > 1:
-                    continue
-                g = q.choice((.45, .6, .8, 1.25)) * (1.1 - .35 * abs(e)) * (1 if j == 2 else .8); rock('foam', (x + e * w * 1.05 + q.uniform(-.3, .3), line[4][0] - .3 - q.uniform(0, .8) * (1.2 - abs(e)), foot + .05), (g * 1.25, g * .85, g * .5), int(x * 9) + k, 8)
-        if j:  # the film on the ledge between two falls
-            x, w, _ = row[0]; sheet('water', lambda u, v: (x + (2 * u - 1) * w * (1.12 + .1 * v), T[j][0] + 3.4 - 2.6 * v, brow(j, x)[1] + .24 + .1 * math.sin(u * 9)), 4, 1, both=False, smooth=False)
-    # dark boulders that split the broad stream and stand between the thin ones
-    for x, y, z, r, h in ((-2.9, -5.5, 8.5, 1.25, 1.2), (3.5, -8.6, 4.4, 1.5, 1.35), (-6.5, -7.7, 4.9, 1.5, 1.2), (5.4, -4.9, 9.1, 1.2, 1.1), (8.0, -8.0, 4.7, 1.2, 1.4), (3.7, -1.9, 13.4, 1.3, 1.1), (-6.1, -4.4, 8.9, 1.2, 1.5)):
-        rock('rock_d' if x < 0 else 'rock', (x, y, z), (r, r * .9, h), int(x * 7) + 700, 11)
-    for k, (x, y, r) in enumerate(((-6.4, -10.3, 1.7), (-3.9, -10.9, .7), (-.6, -10.6, 2.3), (1.9, -12.0, .9), (4.2, -10.5, 1.3), (7.7, -10.6, .8), (-8.9, -12.0, .6), (-1.9, -13.1, 1.2), (.3, -14.4, .5), (3.7, -13.6, .6), (-5.6, -13.9, .45), (9.9, -12.6, .5))):
+    def on(i, u, up=0):
+        """the point of the surface in row i (may be broken) at u -1 .. 1 across"""
+        i = min(max(i, 0), N - 1); k = min(int(i), N - 2); t = i - k; y, z, w = (L[k][e] + (L[k + 1][e] - L[k][e]) * t for e in range(3)); ty, tz = L[k + 1][0] - L[k][0], L[k + 1][1] - L[k][1]; n = math.hypot(ty, tz)
+        x = .45 * math.sin(i * .55 + .6) + u * w + (.34 * math.sin(i * .9 + (1 if u > 0 else 4)) + .12 * math.sin(i * 2.1 + 2 * u)) * abs(u) ** 3
+        o = up + .55 * (1 - u * u) + .17 * math.sin(u * 13 + .35 * i) - 1.7 * max(0, abs(u) - .82) / .18; s_ = .6 * math.sin(u * 2.6 + 1) if 0 < i < N - 1 else 0
+        return (x, y + s_ * min(1, i / 2) + o * tz / n, z - o * ty / n + (.25 * math.sin(u * 4 + i) if 1 < i < N - 2 else 0))
+    cut = []
+    for i in range(N):
+        g = [w * max(.05 if m != 'water' else .5, 1 + (.95 if m != 'water' else .3) * math.sin(i * .5 + f)) for w, m, f in zip(WID, TONE, PH)]; c = [0]
+        for v in g:
+            c.append(c[-1] + v / sum(g) * 2)
+        cut.append([v - 1 for v in c])
+    for k, m in enumerate(TONE):
+        n = 3 if k in (0, K - 1) else 2 if m == 'water' else 1
+        vs = [on(i, cut[i][k] + (cut[i][k + 1] - cut[i][k]) * e / n) for i in range(N) for e in range(n + 1)]
+        fs = [(i * (n + 1) + e, (i + 1) * (n + 1) + e, (i + 1) * (n + 1) + e + 1, i * (n + 1) + e + 1) for i in range(N - 1) for e in range(n)]
+        for f in fs:
+            A = [Vector(vs[e]) for e in f]; nr = (A[2] - A[0]).cross(A[3] - A[1]); assert nr.length < 1e-3 or nr.y < 0 or nr.z > 0, 'the water looks into the rock'
+        add(m, vs, fs, True)
+    for i, n, g0 in ((5.4, 4, .5), (10.4, 5, .55), (15, 10, 1.0)):  # foam: broken heaps where it lands on a step, a softer bank at the foot
+        for k in range(n):
+            u = -.84 + 1.68 * (k + q.uniform(.1, .9)) / n; x, y, z = on(i, u, .1); g = g0 * q.choice((.45, .7, 1.0, 1.35))
+            ball('foam', (x, y - (q.uniform(.1, 1.7) if i == 15 else .2), 1.55 if i == 15 else z), (g * q.uniform(.9, 1.7), g, g * (q.uniform(.28, .62) if i == 15 else .3)), 7, 4, rz=q.uniform(-25, 25))
+    # two narrow threads that move: the game lays its beam over the whole width of a `waterfall` mesh, so it stays under 1
+    for m, i0, i1, u in (('fall', 2.6, 5.4, -.3), ('fall2', 7.6, 10.2, .28)):
+        tube(m, [on(i0 + (i1 - i0) * e / 4, u, .12) for e in range(5)], [.1, .26, .3, .26, .12], 4)
+    # the banks: boulders of different size, darker and browner than the water, they stand a little before it and cover its edges
+    for k, (x, y, z, sx, sy, sz) in enumerate(((-5.7, 1.0, 13.2, 2.9, 3.4, 2.6), (6.1, 1.4, 12.6, 3.0, 3.4, 3.1), (-6.4, -2.4, 8.7, 2.8, 3.0, 3.4), (6.7, -2.6, 8.8, 2.7, 3.0, 2.9), (10.6, -1.2, 7.6, 2.9, 3.4, 3.8), (-10.7, -1.4, 7.4, 2.9, 3.6, 4.2),
+                                               (-7.6, -6.6, 4.0, 2.6, 3.0, 3.1), (7.9, -6.4, 4.4, 2.5, 3.2, 3.5), (-11.8, -5.0, 2.8, 2.9, 3.0, 3.1), (12.0, -5.2, 2.6, 3.0, 3.0, 3.4), (-7.9, -9.3, 1.6, 1.7, 1.6, 1.4), (8.4, -9.4, 1.5, 1.5, 1.5, 1.2),
+                                               (2.4, -8.6, 4.9, .8, .9, .7), (-2.4, -4.8, 9.2, .7, .8, .65))):
+        rock('rock_d' if k % 3 == 0 or k > 11 else 'rock', (x, y, z), (sx, sy, sz), 700 + k, 13)
+    for y, z0, z1, w in ((.9, 7.4, 13.2, 6.4), (-3.2, 3.2, 7.4, 8.6), (-7.0, -1, 3.0, 9.4)):  # the bed: dark rock behind the stream, one block to a step
+        hull('rock_d', [(e * w * k, v, z) for e in (-1, 1) for v, z, k in ((y, z1, .94), (y - .3, z0, 1), (y + 4.6, z1, 1), (y + 4.6, z0, 1))])
+    for k, (x, y, r) in enumerate(((-5.2, -12.0, 1.3), (-.8, -12.6, 1.9), (3.9, -12.2, 1.4), (7.4, -12.6, .7), (-8.3, -12.8, .6), (-2.6, -14.3, .8), (2.4, -14.4, .6))):
         g = [q.uniform(.45, 1.1) for _ in range(9)]; t = q.uniform(-.3, .3)  # ragged patches of foam drifting off on the pool, flat
         V = [(x, y, 1.72)] + [(x + math.cos(a) * r * v * 1.35, y + math.sin(a) * r * v * .55 + math.cos(a) * r * t * .6, 1.6) for v, a in ((v, 2 * pi * i / 9) for i, v in enumerate(g))]; add('foam', V, [(0, 1 + i, 1 + (i + 1) % 9) for i in range(9)])
-    for x, y, s in ((-12.6, -8.2, 1.7), (12.4, -8.4, 2.1), (-4.8, -10.4, .9), (5.6, -10.8, 1.1)):  # wet stones at the foot
+    for x, y, s in ((-12.6, -8.2, 1.7), (12.4, -8.4, 2.1)):  # wet stones at the foot
         rock('rock_d', (x, y, 1.2), (s, s * .8, s * .75), int(x * 5) + 640, 11)
     tube('bark', spline([(11.4, -8.9, 2.9), (12.6, -9.2, 2.8), (13.8, -9.1, 3.4), (14.4, -8.9, 4.5)], 2), [.75, .62, .5, .4, .28, .16, .1], 7)  # the lost hunting horn (secret W22)
     # the arch: out of the rock on both sides (y > 8 is in the wall), 9 before the wall, over the water

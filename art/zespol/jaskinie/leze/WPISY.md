@@ -72,3 +72,32 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - We wszystkich salach jaskini: głowice kolumn (`dust`) ciemniejsze, bo na zrzutach wyglądały jak jasne naklejone paski.
 - Liczby: 412 siatek, bez `fine` 329, 59 929 unikalnych trójkątów, światła ≤ 40. **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.**
 - Rendery `vgra_2/4/6.jpg` mają przyciemnione otoczenie, żeby były bliżej gry; to nadal Blender, nie zrzut.
+
+## Poprawka po drugich zrzutach (R06, sale 2, 3, 5, 6)
+- **Schodkowe łaty na ścianach = `hang`** (potwierdzone rzutem na zrzuty): początek stał przy najwyższym stropie, więc na skośnej ścianie kiść tonęła w skale i wystawały same końce.
+  Nowy `hang`: mniej, grubsze i dłuższe kolumny, korzenie 9 st. w górę; `place.py: ceil()` przesuwa kiść w głąb sali, aż strop nad nią jest równy (do ok. 5 st.),
+  i stawia ją przy najniższym stropie. Z sali 3 obie kiście zdjęte. Druga przyczyna: ucięte kolumny `arch` nad przejściami (sala 2 przy (430, 150), sala 3 po lewej): zdjęte, zostały całe kolumny po bokach wejść. Łata nad wozem to wieniec dziury `sky_larder`: zdjęty (dziura jest mała i z sali jej nie widać).
+- **Czarne plamy w piasku** nie są od kształtu wydm. `CaveTerrain.voxels` kładzie materiał podłogi 3 st. w głąb, a `LIFT` (2 st.) zjada z tego większość: gdzie górna komórka jest
+  wypełniona w ok. 25–37 %, pod cienkim piaskiem leży bazalt i Roblox go pokazuje (4 z 4 plam na zrzucie to dokładnie takie komórki). Dotyczy każdego zbocza z innym materiałem podłogi, też w innych jaskiniach.
+  Tu zakrywa je `drift`: jedna niska siatka piasku (do 0,7 st., środek świata w `build.py`), budowana z eksportu, więc **po zmianie terenu zbudować na nowo**.
+  Właściwa poprawka, poza zakresem tej gałęzi: w `voxels` warunek `y + V > c.floor - 3` → `y + V > c.floor - 3 - V` (zawsze pełna komórka materiału podłogi pod wierzchem); potem `drift` można zdjąć.
+- **Piaskowe Gniazda**: szkielet szerszy 1,3 raza i wyższy 1,45 raza, bliżej środka i przodem do wejścia, końce w wydmie i pod stożkiem piasku.
+- **Spiżarnia**: pudło wozu 1,5 raza większe i niżej, zaklinowane między wysokimi kolumnami; pod nim beczki, skrzynie i worki; skrzynia Brokka przed kolumnami po lewej. Szkielet wołu 1,36 raza większy.
+  Kolizja wozu: dwa Boxy w `SOLID` (kolumny do 11 st., ładunek do 3 st.).
+- **Gniazdo Królowej**: przed prawą krawędzią ciemnej niszy kolumny (`organ_01`), nad nią kiść `hang`, wieniec dziury z kolumn różnej długości (2–8 st.).
+- Kolor `dune` (#FFD28B) jest celowo jasny: gra ściemnia go do koloru piasku terenu.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** `CaveShapes` i fixture bez zmian.
+- Rendery `vgra_2/3/5/6.jpg` pokazują teren z wokseli (taki, jaki rysuje gra), ale to nadal Blender, nie zrzut.
+- Liczby: 413 siatek, bez `fine` 332, 58801 unikalnych trójkątów, światła ≤ 40.
+
+## Poprawka po krytyku (R06, sale 5 i 6)
+- **Lawa w Spiżarni** to nie był model, tylko dwie płaskie deski `Crack_*` z `CaveDress/Kit` i ścieżka lawy w terenie, która wspinała się na zbocze (do ok. 3 st. w górę).
+  `CaveShapes`: linia `crack` przesunięta na płaski grunt u stóp ściany. Nowy `fissure` zastępuje `Crack_*` (lista w `cave_models.py`, światło w `place.json`): lawa w trzech tonach
+  (`egg`, `egg_m`, nowy `ember`) najwyżej 0,31 st. nad narysowaną podłogą, pod połamanymi płytami czarnej skorupy (do 0,7 st.). **Liczony z eksportu terenu: po jego zmianie zbudować na nowo.**
+  W innych salach tego modelu nie ma; krążki `Vent_*` i `LavaPool_*` leżą na płaskiej podłodze, bez zmian.
+- **`drift` zdjęty**: przy piasku głębszym o 2 st. (`CaveTerrain`) siatka wokseli nie ma już bazaltu w podłodze sali 3.
+- **Gniazdo Królowej**: prawe kolumny o 7,5 st. dalej w prawo; nowy `backdrop` (czarne kolumny wzdłuż tylnej ściany niszy, bez kolizji, też liczony z eksportu); `shaft` zdjęty w tej sali
+  (w Piaskowych Gniazdach zostaje); zdjęty `organ_01` przy 330 st., bo zasłania go `backdrop`. Odłamek w ścianie był skrajną kolumną `arch` 4–6: łuk węższy (1,16).
+- **`hang`**: każda kolumna pęknięta na trzy części różnej długości (wszystkie sale, ten sam model).
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Fixture `caveShapes` przeliczony, bez różnic.
+- Liczby: 415 siatek, bez `fine` 334, 59 881 unikalnych trójkątów, światła ≤ 40. `vgra_3.jpg` jest sprzed tej poprawki.

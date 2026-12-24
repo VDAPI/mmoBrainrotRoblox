@@ -63,3 +63,24 @@ Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
   pnia wchodzącego 9 st. w strop, siedem korzeni do 21 st.; pięć kęp zamiast czterech pęków kikutów. Zdjęte głazy za szkieletem.
 - `wall`: trzy korzenie rozsunięte, nie krzyżują się (sale 1, 2, 4).
 - Liczby: siatki 422 (bez `fine` 333), trójkąty 58 254 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
+
+## Trzecia poprawka (zrzuty j2, sale 2–6, 2026-12-24)
+- Posągi (`king_01`–`05`): zamiast czarnego otworu twarz (`calm_face`): brwi, zamknięte oczy, nos, wąsy i długa broda; siatka `void` zdjęta. Kamień `kingr*` ton ciemniejszy, wszędzie Slate.
+  `king_05`: belka za koroną szeroka i ciemna jak oparcie (jasna i wąska wyglądała jak poprzeczka).
+- Sala 4: `head` z własnego jasnego, ciepłego kamienia (`kingh*`), za nią dziesięć ciemnych mokrych płyt (`wet`), lampy z przodu ciepłe, fioletowa 1,8 → 0,7.
+- Sala 2: obie lampy misy pod misą (7 i 13 st. nad podłogą, jaśniejszy fiolet). Łańcuchy z większych ogniw (mniej trójkątów).
+- Sala 3: kosz przy przejściu 1,6 → 0,8, zasięg 36 → 32; król z zimnym światłem od przodu (2,3).
+- Sala 5: białe płyty przed kamerą to rozrzucone kamienie i czaszka z `burrow` (przebity mur, kamera stoi w jego dziurze). Kamienie w kolorze ziemi i głębiej wkopane, czaszka
+  przesunięta pod mur, kość ciemniejsza. Kość `bone_o` `#B0A78F` → `#7C7464` (żebra, `burrow`), światło żeber 1,7 → 1,2.
+- Sala 6: pierwszy król z zimnym światłem od przodu, fioletowa lampa 2,2 → 1,4.
+- Liczby: siatki 409 (bez `fine` 320), trójkąty 59 826 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
+
+## Czwarta poprawka (królowie, sale 3, 4, 6, 2026-12-24)
+- Wszystkie `king_*`: niska korona (`ring_crown`): szeroka obręcz i pięć równych krótkich zębów nad przednią połową głowy, bez wyższych skrajnych i ułamanych.
+- `king_05`: słupki tronu proste, bez poprzeczek; skala 1,7 → 2,25 × 1,8 × 2,1 (60 st. wysokości, stopnie 52 st.); twarz i korona z nowego jasnego kamienia `kingr_f`, kaptur ciemny.
+  `CaveShapes`: apsyda szersza, wyższa i głębsza (hz 14 → 20, h 50 → 58, hx 26 → 30,4, środek 9 st. na północ). Zdjęty drugi łuk stropu (x 53): ucinał widok na głowę. Nisza z urnami
+  przy ścianie wschodniej przesunięta w róg.
+- Sala 6: `king_02` 1,8 → 2,5, misa niżej, przy pasie (sale 4 i 6), płomień mniejszy i poniżej brody; kamień o ton jaśniejszy; oba zimne światła z przodu, lampa zza pleców
+  zdjęta, fioletowa 1,4 → 0,8. Nawa wyższa i zaczyna się bliżej sali (h 40 → 47, hz 23 → 32).
+- Sala 4: ołtarz po prawej stronie głowy, misa z płomieniem na jego prawym końcu, świece na lewym. Fioletowa lampa króla z misą 1,7 → 1,1, dalej od niego.
+- Liczby: siatki 408 (bez `fine` 319), trójkąty 59 188 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.

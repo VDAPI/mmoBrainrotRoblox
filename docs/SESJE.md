@@ -18706,3 +18706,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `city_pathsquare_01` v5 (podmieniany plik): cokół z misami ognia, próg schodów w bruku; `city_edge_tuft_01..03`: `Logic/TownEdges`,
   `TownGen/Edges`, `Data/Town/edges`, `tests/townedges.spec`. Szyldy Kuźni i Ratusza dalej od wejść. Pliki i `CO-WGRAC-miasto-R30.txt`
   w `art/zespol/miasto/do_importu/`. Bez Studio.
+## 2026-12-24 jaskinie R06: 30 sal w 8 jaskiniach po zrzutach z gry
+- Leże, Krypta, Mchy, Kurhan, Kuźnia, Nora, Serce, Twierdza: `art/zespol/jaskinie/<folder>` (WPISY.md), `Data/CaveModels`, `Data/CaveShapes`, 8 paczek
+  w `do_importu` (`CO-WGRAC-jaskinie-R06.txt`). Wspólne: `Logic/CaveTerrain`, `Logic/CaveModels`, `World/CaveLayout`, `Data/Maps`, `tools/studio/sort_imports.luau`.
