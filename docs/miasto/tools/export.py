@@ -106,7 +106,7 @@ lines += block("marketWays", [dict(id=w["id"], a=list(w["a"]), b=list(w["b"]), w
                "the market's walkways (centre line a..b, width w): no stall or prop on them")
 lines += block("paving", [dict(mat=v["mat"], poly=pts2(v["poly"]) if "poly" in v else None,
                                 pts=pts2(v["pts"]) if "pts" in v else None, w=v.get("w"))
-                          for v in P.PAVING + P.CEMETERY_PAVING],
+                          for v in P.PAVING + P.CEMETERY_PAVING + P.APPROACHES],
                "the paving of the Rynek in three tones and the graveyard's gravel (poly, or a walk pts + w), before the squares", " :: any")
 lines += block("plaza", [dict(kind=v["kind"], x=v["x"], z=v["z"], rot=v.get("rot", 0)) for v in P.PLAZA],
                "the Rynek's furniture (Logic/TownGen/Props plaza): planter, bench, Cart / Barrels / Crates")

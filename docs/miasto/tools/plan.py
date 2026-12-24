@@ -574,7 +574,7 @@ SQUARES = [
     dict(id="rynek", name="Rynek", poly=[(106, -40), (262, -40), (262, 130), (106, 130)], mat="Cobblestone"),
     dict(id="targ", name="Targ na Wyspie",
          poly=_clean([(-26, 42), (66, 42), (66, 120), (44, 150), (-4, 150), (-26, 120)], _WET.buffer(1)),
-         mat="Limestone"),
+         mat="Cobblestone"),
     # 2026-12-16 (Studio, plan B: the Cloth Hall's arcades looked on a strip of grass with a fence): a paved quay walk
     # along both long sides of the hall, from its walls to the quays' parapets
     dict(id="bulwarZachodni", name="Bulwar Sukienniczy Zachodni",
@@ -589,9 +589,9 @@ SQUARES = [
     dict(id="cyplSukienniczy", name="Cypel Sukienniczy",
          poly=_clean([(-50, -120), (90, -120), (90, -54), (-50, -54)], _WET.buffer(1)), mat="Cobblestone"),
     dict(id="placKatedralny", name="Plac Katedralny", poly=[(-160, 40), (-74, 40), (-74, 72), (-160, 72)],
-         mat="Limestone"),
+         mat="Cobblestone"),
     dict(id="placCzempionow", name="Plac Czempionów",
-         poly=[(213, -268), (302, -268), (296, -280), (285, -298), (246, -313), (213, -313)], mat="Limestone"),
+         poly=[(213, -268), (302, -268), (296, -280), (285, -298), (246, -313), (213, -313)], mat="Cobblestone"),
     dict(id="placBramyWschodniej", name="Plac Bramy Kupieckiej",
          poly=[(400, 50), (440, 50), (440, 74), (400, 74)], mat="Cobblestone"),
     dict(id="placBramyWawozu", name="Plac Bramy Wąwozu",
@@ -765,10 +765,40 @@ WELLS_MOVED = {(-380, -110): (-362, -118)}
 # square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska;
 # R09: the slabs round the fountain went, the Founder's Monument brings its own paving disc), read by TownTerrain.materialAt before the squares; and its furniture (PLAZA): trees in
 # stone planters, benches, a cart with barrels and crates, a well (WELLS), off the walks.
+# 2026-12-24 (night tests in the game): Limestone reads as beach sand in Studio: the walks, the market and the
+# cathedral's and the Champions' squares are cobbled like the rest (the walks stay listed: the furniture keeps off them).
 PAVING = [
-    dict(mat="Limestone", pts=[(106, 56), (262, 56)], w=12),
+    dict(mat="Cobblestone", pts=[(106, 56), (262, 56)], w=12),
     # R09: bends east round the Founder's Monument's paving (r 22 with the compass rose's points)
-    dict(mat="Limestone", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
+    dict(mat="Cobblestone", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
+]
+# 2026-12-24 (the critic's review): cobbles right up to the gates' passages and the first steps of the big buildings,
+# where the streets ended in grass or a dirt alley; exported after the paving, laid over everything (the lots and
+# gardens do not know them: tests/townterrain.spec checks that no lamp, house or bench stands on them).
+APPROACHES = [
+    dict(mat="Cobblestone", w=w, pts=pts) for w, pts in [
+        (22, [(436, 62), (466, 60)]),  # Brama Kupiecka
+        (22, [(-376, -276), (-408, -288.4)]),  # Brama Wąwozu
+        (22, [(-426, 40), (-459, 44.2)]),  # Brama Wilcza
+        (20, [(-57, 428), (-62.5, 460)]),  # Brama Młyńska
+        (9, [(268, 250), (290, 310), (332, 313), (357, 337)]),  # Furtka Królicza
+        (11, [(-217.5, -331), (-216, -338)]),  # the Great Forge's stairs
+        (12, [(424, 92), (424.5, 66)]),  # the stable
+        (10, [(2, 307), (-10, 310), (-22, 299)]),  # the mill
+        (13, [(300, 74), (300, 60)]),  # the inn
+        (13, [(278, 253), (266, 249)]),  # the Hunters' Lodge
+        (18, [(-310, 35), (-310.6, 48)]),  # the Company's banners
+        (10, [(-204, -125), (-206, -112), (-221, -112)]),  # the scriptorium
+        (14, [(385, 78), (385.5, 62)]),  # the wagon station
+        (11, [(-374, -104), (-360, -108), (-340, -119)]),  # the Trial Yard
+        (16, [(-199, -60), (-189, -60)]),  # the Square of Four Paths: east, north, west, south
+        (16, [(-236, -97), (-236, -118)]),
+        (16, [(-283, -60), (-291, -62)]),
+        (12, [(-236, 4), (-236, 41), (-268, 48)]),
+        (11, [(133, -132), (133, -120)]),  # the Hall of Fame
+    ]
+] + [
+    dict(mat="Cobblestone", poly=[(236, -147), (304, -147), (304, -123), (236, -123)]),  # the arena
 ]
 # kind: planter (a stone planter with a tree), bench (facing rot), Cart / Barrels / Crates (Data/Kit prop:market<Kind>)
 PLAZA = [

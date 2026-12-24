@@ -49,7 +49,7 @@ for sq in P.SQUARES:
 # 2026-12-16: the Rynek's paving tones, its furniture, the pond's boulders, the Forge's mill race, the street lamps
 TONE = dict(Limestone=(232, 224, 200), Pavement=(160, 160, 165), Cobblestone=(150, 145, 140),
             Ground=(150, 130, 100))
-for v in P.PAVING + P.CEMETERY_PAVING:
+for v in P.PAVING + P.CEMETERY_PAVING + P.APPROACHES:
     if "poly" in v:
         poly(v["poly"], fill=TONE[v["mat"]])
     else:

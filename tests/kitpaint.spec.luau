@@ -1,0 +1,31 @@
+--!strict
+local KitColors = require("../src/shared/Data/KitColors")
+local KitPaint = require("../src/shared/Logic/KitPaint")
+local T = require("./Test")
+
+T.describe("Logic/KitPaint", function()
+	T.it("finds the colour of a part named after its mesh", function()
+		local planter = KitColors.city_planter_b_03 :: any
+		T.expect(KitPaint.color(planter, "ryn_donicab_lisc")).toBe(planter.ryn_donicab_lisc)
+		T.expect(KitPaint.color(planter, "ryn_lisc")).toBe(planter.ryn_donicab_lisc)
+		T.expect(KitPaint.color(planter, "ryn_lisc_ciemny")).toBe(planter.ryn_donicab_lisc_ciemny)
+		T.expect(KitPaint.color(planter, "ryn_x")).toBeNil()
+		T.expect(KitPaint.color(planter, "kamien")).toBeNil()
+	end)
+	T.it("lifts dark wood, calms cloth, leaves the rest", function()
+		local r, g, b = KitPaint.tone(0.23, 0.16, 0.12, "Wood")
+		T.expect(r > 0.32 and r < 0.35 and math.abs(r / b - 0.23 / 0.12) < 1e-6 and g > 0.16).toBe(true)
+		T.expect({ KitPaint.tone(0.5, 0.4, 0.3, "WoodPlanks") }).toEqual({ 0.5, 0.4, 0.3 })
+		local cr, _, cb = KitPaint.tone(0.8, 0.2, 0.2, "Fabric")
+		T.expect(cr < 0.8 and cb > 0.2).toBe(true)
+		T.expect({ KitPaint.tone(0.1, 0.1, 0.1, "Slate") }).toEqual({ 0.1, 0.1, 0.1 })
+	end)
+	T.it("tells window glass from lights", function()
+		for _, name in { "t3f_okna", "dach_okna", "okna_przygaszone" } do
+			T.expect(KitPaint.pane(name)).toBe(true)
+		end
+		for _, name in { "szklo", "ogien", "witraz", "bread_latarnia" } do
+			T.expect(KitPaint.pane(name)).toBe(false)
+		end
+	end)
+end)
