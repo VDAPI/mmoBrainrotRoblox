@@ -128,7 +128,7 @@ SOLID = {
     'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
               r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales', 6),
     'hold': (r'slate|trim|dark|ice\d|deep|wood|timber|iron|steel|silver',
-             r'flower|roots|truss_|brow|hang|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
+             r'flower|roots|truss_|brow|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
 }
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
@@ -256,8 +256,9 @@ BOXES = {
     'cave_hold_bonfire_01': [(-7, -3, -1, 7, 3, 2.2), (-3, -7, -1, 3, 7, 2.2), (-5, -5, -1, 5, 5, 2.2),
                              (-3.4, -3, -1, 3.6, 3, 8)],
     # the wall with its hole (closed by the rubble), the two bunks thrown out of it
-    'cave_hold_breakout_01': [(-36, -9.5, -1, -14, -1.5, 20), (12, -9.5, -1, 36, -1.5, 20), (-14, -14, -1, 12, -1.5, 8),
-                              (-24, -1.5, -1, 24, 9, 14), (-32, -20, -1, -22, -9.5, 9), (14, -16.8, -1, 26, -9.5, 8.5)],
+    'cave_hold_breakout_01': [(-45, -9.5, -1, -26, -1.5, 20), (24, -9.5, -1, 36, -1.5, 20), (36, -6.5, -1, 45, -1.5, 20),
+                              (-28, -14, -1, 28, -1.5, 7), (-32, -1.5, -1, 30, 8, 14), (-45, -20.8, -1, -35, -9.5, 9),
+                              (18, -17.8, -1, 30, -9.5, 8.5)],
     'cave_hold_bunks_01': [(-14.5, -1.2, -1, 13.5, 8, 14)],
     'cave_hold_bunksx_01': [(-14.5, -1.2, -1, 13.5, 8, 14)],
     'cave_hold_curtain_01': [(-21, -2.6, -1, 21, 6, 20)],
