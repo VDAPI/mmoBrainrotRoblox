@@ -39,7 +39,7 @@ def star(d, x, y, r, n, rot, col, inner=0.40, tilt=0.0):
         d.polygon([(x, y), b, c], fill=rgb(col, lit))
 
 
-def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88"):
+def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88", hem=0.0):
     """The cloth's own dye: night blue at the waist, paling to dusk at the hem in uneven clouds, with a milky band."""
     def f(cv):
         c = cloud(cv, seed)
@@ -48,12 +48,16 @@ def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88"):
         path = 0.20 + 0.10 * np.sin(cv.su * 1.7 + seed) + 0.05 * np.sin(cv.su * 4.1)
         m = m + 0.30 * np.exp(-((cv.V - path) / 0.075) ** 2) * c ** 1.5
         mix(cv, np.clip(m, 0, 0.72), col)
+        if hem:  # the lowest quarter pales like the train's, all across
+            h = np.clip((0.32 - cv.V) / 0.20, 0, 1) * (0.55 + 0.45 * c) * hem
+            mix(cv, h * 0.62, "#8A88AC")
+            cv.mul(1 + 0.30 * h)
         cv.mul(1 + 0.16 * np.clip(m, 0, 1))
         cv.mul(1 - 0.12 * np.clip((cv.V - 0.45) / 0.55, 0, 1))
     return f
 
 
-def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45):
+def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45, great=()):
     """The night sky: seed stitches, knots, stars and falling stars (a running stitch that ends in a star). The crowd
     grows to the hem: the chance of a star at height V is (1 - V) ** power times the cloudy field."""
     def f(cv):
@@ -82,6 +86,10 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
         def free(su, sv, q):
             return all(math.hypot(su - a, sv - b) > 0.86 * (q + s) for a, b, s in placed)
         stars, dusty = [], []
+        for k, (a, v, q, pts) in enumerate(great):  # set by hand, in the light threads: they carry the pattern from afar
+            su, sv = a * cv.half_at(v * cv.H), v * cv.H
+            placed.append((su, sv, q))
+            stars.append((su, sv, q, pts, -math.pi / 2 + r.uniform(-0.25, 0.25), (PALE, CREAM, PALE, GOLD)[k % 4], 0.40 if pts > 4 else 0.28))
         for k in range(n):
             q = spot()
             if q is None:
@@ -179,6 +187,61 @@ def lay_hem_braid(width=0.052, col=GOLD, seed=8, edges=False):
             cv.img = cv.img * (1 - m[..., None]) + P.hexf(col)[None, None, :] * tw[..., None] * m[..., None]
             cv.hgt = np.maximum(cv.hgt, m * 0.8)
         cv.mul(1 - 0.30 * np.exp(-((d - width * 1.25) / 0.018) ** 2))
+    return f
+
+
+def lay_threadbare(seed=5, reach=0.12, amount=0.8, col="#A9A8BC", edges=False, top=False, off_back=False):
+    """Years of wear: patches along the hem (edges: the open sides too; top: both rims) where the nap is gone, the pale
+    warp shows and the braid is rubbed off, frayed up into the cloth."""
+    def f(cv):
+        d = np.minimum(cv.sv, cv.H - cv.sv) if top else cv.sv
+        if edges and not cv.closed:
+            d = np.minimum(d, np.clip(cv.edge, 0, None))
+        n, fine = noise(cv, 0.20, seed), noise(cv, 0.035, seed + 1)
+        far = reach * np.clip(0.25 + 1.5 * n, 0, 1.3)
+        m = np.clip((far - d) / (reach * 0.45) + 0.55 * fine - 0.15, 0, 1) * (far > reach * 0.2)
+        if off_back:  # a ring's seam lies in the back, under the lacing
+            m = m * np.clip((cv.edge - 0.35) / 0.15, 0, 1)
+        warp = 0.80 + 0.32 * (np.sin(cv.su * 2 * math.pi / 0.020 + 2 * fine) > 0)
+        cv.img = cv.img * (1 - (m * amount * 0.75)[..., None]) + P.hexf(col)[None, None, :] * (warp * (0.75 + 0.2 * fine))[..., None] * (m * amount * 0.75)[..., None]
+        cv.hgt = cv.hgt * (1 - 0.7 * m)
+    return f
+
+
+def lay_darn(a=0.0, v=0.5, size=0.10, turn=0.2, seed=3, col="#7E84B4", tack="#C9BB98"):
+    """A darn: a tear closed with a small woven net of paler thread, tacked round with uneven stitches."""
+    def f(cv):
+        su, sv = a * cv.half_at(v * cv.H), v * cv.H
+        r = random.Random(seed)
+        ca, sa = math.cos(turn), math.sin(turn)
+
+        def pt(x, y):
+            return cv.px(su + (x * ca - y * sa) * size, sv + (x * sa + y * ca) * size)
+        x = ((cv.su - su) * ca + (cv.sv - sv) * sa) / size
+        y = (-(cv.su - su) * sa + (cv.sv - sv) * ca) / size
+        q = np.maximum(np.abs(x) / 0.80, np.abs(y))
+        cv.mul(1 - 0.40 * np.exp(-((q - 1.12) / 0.16) ** 2))
+
+        def draw(d):
+            w = max(2, int(0.011 * cv.ppu))
+            for k in range(9):
+                t = -0.88 + 0.22 * k
+                e = r.uniform(0.86, 1.10)
+                d.line((*pt(t * 0.8, -e), *pt(t * 0.8 + r.uniform(-.04, .04), e)), fill=rgb(col, 0.74), width=w)
+            for k in range(9):
+                t = -0.88 + 0.22 * k
+                e = r.uniform(0.70, 0.90)
+                for i in range(6):
+                    if (i + k) % 2:
+                        continue
+                    x0 = -e + 2 * e * i / 6
+                    d.line((*pt(x0, t), *pt(x0 + 2 * e / 6, t)), fill=rgb(col, 1.0), width=w)
+            for k in range(14):
+                b = 2 * math.pi * k / 14
+                cx, cy = math.copysign(abs(math.cos(b)) ** 0.5, math.cos(b)) * 0.86, math.copysign(abs(math.sin(b)) ** 0.5, math.sin(b)) * 1.04
+                e = r.uniform(1.10, 1.26)
+                d.line((*pt(cx * 0.90, cy * 0.90), *pt(cx * e, cy * e)), fill=rgb(tack, 0.85), width=w)
+        cv.overlay(draw, relief=0.6)
     return f
 
 
