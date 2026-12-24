@@ -48,3 +48,18 @@
 - Podgląd nie rysuje bramy bossa: obejrzeć `bossframe` razem z nią (światło 30 × 26 wokół [381; 0], rama stoi na x = 391).
 - Ława węgli w `hearth` zasłania graczowi koryto lawy z silnika we wnęce (jego światło zostaje i podświetla wnętrze).
 - Brzegi terenu w grze (woksel 4 st.) będą grubsze niż w podglądzie: w Wytapialni i Gardzieli podstawy pieców i skał mogą wejść głębiej.
+
+## Po zrzutach z gry (R05, gałąź `kuznia-gra`); przy różnicach obowiązuje ta sekcja
+- **Kolory**: `brass` #B98537 → #86673A, `stone` #767C86 → #676D77, nowe `brass_d` (ciemne, zużyte), `hewn` (golem), `back` (nisze zbroi). W grze stare złoto i kamień przepalały się.
+- **Sala 3**: nowy `colossus` ×3,1 (po pas w lawie, na barkach strop) zamiast `atlant` + `bridge`; `cleft` ×4 (pęknięte ściany z żarem), `ruin` (mur z pilastrem, bębnem
+  kolumny i kamienną pięścią) zamiast `wreck`; `bigchain` krótszy, na kotwach w stropie. Pięć świateł ≤ 40 st. (były cztery po 40–58).
+- **Sala 4**: `tiltpot` ×2,05 (był ×1,25) z łańcuchami w strop; `spill` (fine: kanały metalu na podłodze); ciepłe światła 3,4–6 (≤ 40 st.) zamiast zimnego; łańcuch zdjęty z kadru.
+  `gatewayb` przy wejściu 4,5 st. dalej w sali i wyżej: środek nadproża 24 st. nad podłogą (było 16,8); po stronie Wielkiej Kuźni 22,4 (było 20). Złoto tylko na licu
+  od strony sali (w każdym `gatewayb`), od spodu go nie ma.
+- **Sala 5**: golem obrócony o 9° ku wejściu, ciemna bryła, z której jest kuty, większa głowa; światła 2,6 / 2,0 → 1,1 / 1,1. `pier`: dwie obręcze z nitami zamiast pasa z rombem.
+- **Sala 6**: jaśniejsze ciosy w głębi nisz, miecz lub topór przy każdej stojącej zbroi, płyty z grzbietami, światło przy każdej parze.
+- **Sala 8**: `pillar` i `brazier`: ciemny pas, jasne krawędzie, nity; krawężnik `road` w odcinkach.
+- `CaveShapes.byMap.ashen_cave`: większe nisze Gardzieli i Wytapialni, jeziorka bliżej sali, lawospad przesunięty; `tests/fixtures/caveShapes.luau` odświeżone.
+- `cave_models.py`: kolizje `ruin`, `cleft`, `colossus`; `spill` bez kolizji.
+- Liczby: 390 siatek (332 bez `fine`), 55,8 tys. unikalnych trójkątów, 30 świateł modeli (≤ 5 na salę).
+- **Do importu**: `do_importu/cave_pack_forge_01.glb` od nowa.

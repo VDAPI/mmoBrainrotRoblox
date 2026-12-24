@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, CE = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 PAL = {'skala': ['#4A4C55', 'Basalt'], 'ciemna': ['#26272D', 'Basalt'], 'nalot': ['#6C6F78', 'Slate']}
-FINE = {'seal', 'runs', 'road', 'ingots', 'hammers', 'bellows', 'swag', 'castfloor', 'paving', 'rock_rubble_01'}  # low graphics leave them out
+FINE = {'seal', 'runs', 'road', 'ingots', 'hammers', 'bellows', 'swag', 'castfloor', 'paving', 'spill', 'rock_rubble_01'}  # low graphics leave them out
 WARM, HOT, COLD = '#FFB35C', '#FF7A2A', '#A9C2E6'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = smallest x, N = smallest z)
@@ -56,7 +56,7 @@ put('crucible', -135, 0, E, [.74, .74, .85], [((0, 0, 11), HOT, 40, 2.4), ((0, 0
 put('seal', -135, 0, E); put('runs', -135, 0, 0)
 for b in (45, 135, 225, 315):
     ring('hearth', 2, b, 89 if b == 45 else 85.5, s=1.04)  # (45: a vein of ore stands before it)
-put('gateway', -221, 0, W); put('gateway', -49, 0, E); put('gatewayb', -135, 86, S); put('gatewayb', -135, -86, N)
+put('gateway', -221, 0, W); put('gateway', -49, 0, E); put('gatewayb', -135, 86, S, [1.05, 1, 1.12]); put('gatewayb', -135, -86, N, [1.05, 1, 1.12])
 for b, k in ((45, 1), (225, 1)):
     ring('bellows', 2, b, 83.5, side=-21, s=.9, turn=20)
 for x, z in ((-66, -31), (-66, 31)):  # the cold light of the smoke hole on the two giants of the far wall
@@ -66,36 +66,35 @@ for k in (-1, 1):  # the coals by the way to the Heart
     put('brazier', -61, k * 15.5, 0, 1.15, [((0, 0, 11), WARM, 34, 2.0)] if k > 0 else ())
 
 # 3 the Gullet ------------------------------------------------------------------------------------------------------
-gx = -139
-put('atlant', gx, -305, 0, 2.0, [((0, -9, 20.5), HOT, 40, 2.6)], y=-40); put('bridge', gx, -305, 0, 1.3, y=-16.6)
-put('bigchain', -135, -250, -8, 1, y=4)
-ring('wreck', 3, 204, 61.5, 10, .92, y=-6.2); ring('face', 3, 337, 64.5, 6, y=-6)  # big shapes at both sides of the view from the gate
-for g, b, d, t, s in (('rock_column_01', 218, 71, 0, .9), ('rock_buttress_01', 180, 67, 0, 1.15), ('rock_buttress_02', 148, 65, 0, 1.1), ('rock_column_02', 316, 70, 90, .8),
-                      ('rock_buttress_01', 35, 69, 0, .9), ('rock_spikes_02', 165, 62, 0, .9), ('rock_spikes_01', 125, 62, 50, .8)):
+gx, gz = -140, -297
+CLOSE = lambda x, z: CE[int((z + half) / st)][int((x + half) / st)]
+put('colossus', gx, gz, 0, 3.1, [((-6.5, -11, 19.6), HOT, 40, 3.4), ((6.5, -11, 19.6), HOT, 40, 3.4), ((0, -12, 28), WARM, 40, 2.2)], y=-49.5)  # up to his belt in the lake
+put('bigchain', -136, -226, 0, .8, y=5.8)  # over the giant's helmet as one sees him from the gate
+for b, d, t, s, l in ((207, 63.5, 4, 1.05, 1), (231, 63, 0, .9, 0), (321, 65, 0, 1.0, 1), (299, 62, 6, .9, 0)):  # the walls glow
+    ring('cleft', 3, b, d, t, s, [((0, -8, 7), HOT, 34, 2.4)] if l else (), y=-6)
+ring('ruin', 3, 182, 63.5, 12, .95, y=-6); ring('face', 3, 343, 62, 10, .92, y=-5.4)
+for g, b, d, t, s in (('rock_column_01', 238, 71, 0, .9), ('rock_buttress_02', 152, 65, 0, 1.0), ('rock_column_02', 24, 70, 90, .8)):
     ring(g, 3, b, d, t, s, y=-6.4)
-for x, z in ((-172, -262), (-100, -250), (-150, -205)):
-    put('rock_hang_01', x, z, x, 1, y=CE[int((z + half) / st)][int((x + half) / st)] + 1.5)
-for x, y, z, r, b in ((-161, 15, -314, 58, 4.2), (-117, 15, -314, 58, 4.2), (-98, 9, -238, 40, 2.6), (-172, 9, -238, 40, 2.6)):  # cold light behind the bridge, a little on the two heaps
-    OUT.append({'p': [x, y, z], 'lights': [{'p': [0, 0, 0], 'c': COLD, 'range': r, 'b': b}]})
+for x, z in ((-172, -262),):
+    put('rock_hang_01', x, z, x, 1, y=CLOSE(x, z) + 3)
 
 # 4 the Smelter -----------------------------------------------------------------------------------------------------
-put('bigchain', -135, 246, 12, 1, y=-1)
-t = math.radians(-152); put('tiltpot', -135 - math.sin(t) * 14.5, 310.5 - math.cos(t) * 14.5, -152, 1.25, [((-3, -22, 9), HOT, 40, 3.6)], y=-6)  # the stream falls into the pool of the cave
-put('runner', -144.4, 301, 87, [.66, 1, 1], y=-4.6); put('moulds', -157, 288.5, S, 1.08, y=-4.6)
-for x, z, l in ((-99, 294, 1), (-185, 290, 1)):
-    put('furnace', x, z, math.degrees(math.atan2(-135 - x, 236 - z)), 1.05, [((0, -15, 7), HOT, 32, 1.8)] if l else (), y=-6)
-for b in (196, 318):
-    ring('furnace', 4, b, 66, y=-6, s=1.05)
+K = 2.05; t = math.radians(-160); px, pz = -135, 296  # the stream falls into the pool of the cave
+put('tiltpot', px - math.sin(t) * 11.5 * K, pz - math.cos(t) * 11.5 * K, -160, K, [((0, -17, 6), WARM, 40, 6), ((-2, -20, 17), WARM, 40, 4.4)], y=-6)
+put('runner', -147, 293, 87, [.75, 1, 1], y=-4.6); put('moulds', -164, 284.5, S, 1.08, y=-4.6)
+for x, z, l in ((-86, 291, 1), (-190, 284, 1)):
+    put('furnace', x, z, math.degrees(math.atan2(-135 - x, 226 - z)), 1.15, [((0, -15, 7), HOT, 38, 3.4)] if l else (), y=-6)
+ring('furnace', 4, 196, 66, y=-6, s=1.05); put('spill', px, pz, S, 1, y=-6)
 ring('ingots', 4, 160, 63, y=-6, s=1.3); ring('bellows', 4, 26, 66, turn=0, y=-6, s=1.1)
-put('gatewayb', -135, 164.5, N, [1, 1, .84], y=-6)
-for b, g, t in ((230, 'rock_buttress_02', 0), (338, 'rock_spikes_01', 0)):
+put('gatewayb', -135, 169, N, [1.12, 1, 1.2], y=-6)  # high over the way in: nothing of it before the player's camera
+for b, g, t in ((230, 'rock_buttress_02', 0),):
     ring(g, 4, b, 67, t, .9, y=-6.4)
-OUT.append({'p': [-135, 14, 268], 'lights': [{'p': [0, 0, 0], 'c': COLD, 'range': 44, 'b': 2.4}]})
+OUT.append({'p': [-135, 7, 260], 'lights': [{'p': [0, 0, 0], 'c': WARM, 'range': 40, 'b': 5.5}]})  # the glow of the metal on the floor of the hall
 
 # 5 the Golem Foundry -----------------------------------------------------------------------------------------------
 hall(5, 4, skip=(2,))
 put('castfloor', 74, -202.5, 0, y=4)
-put('golem', 81, -264.5, N, 1.04, [((0, -15, 15), WARM, 38, 2.6), ((-14, -18, 25), COLD, 38, 2.0)], y=4)
+put('golem', 80, -265.2, -9, 1.04, [((0, -17, 9), WARM, 34, 1.1), ((-15, -16, 27), COLD, 36, 1.1)], y=4)
 ring('mould', 5, 225, 56, y=4); ring('gantry', 5, 315, 57.5, y=4); ring('armcart', 5, 315, 57, y=4)
 ring('hammers', 5, 45, 58, y=4); ring('ingots', 5, 160, 60, y=4, s=1.4); ring('ingots', 5, 345, 57, y=4, s=1.2)
 put('gatewayb', 18, -210.3, 82.4, [1.04, 1, .95], y=4); put('gatewayb', 83, -139, S, [1.22, .9, .95], y=4)
@@ -103,8 +102,8 @@ put('gatewayb', 18, -210.3, 82.4, [1.04, 1, .95], y=4); put('gatewayb', 83, -139
 # 6 the Armoury -----------------------------------------------------------------------------------------------------
 hall(6, 4, vault='vaultb'); put('paving', 81, 202.5, 0, 1.08, y=4)
 for i, (b, k) in enumerate(((0, -1), (0, 1), (45, -1), (45, 1), (90, -1), (90, 1), (315, -1), (315, 1))):
-    ring(('armor', 'armorb', 'armorb', 'armor', 'armor', 'armorx', 'armorb', 'armor')[i], 6, b, 59.2, side=k * 9.4, y=4, s=[1, 1, .95], lights=[((-9.4, -13, 17), COLD if b == 0 else WARM, 38, 2.2)] if k > 0 and b in (0, 90) else ())
-    if i in (1, 3, 4, 6): OUT[-1]['paint'] = {'steel': ['#454B56', 'Metal']}
+    ring(('armor', 'armorb', 'armorb', 'armor', 'armor', 'armorx', 'armorb', 'armor')[i], 6, b, 59.2, side=k * 9.4, y=4, s=[1, 1, .95], lights=[((-9.4, -15, 13), COLD if b in (0, 90) else WARM, 38, 1.6)] if k > 0 else ())
+    if i in (1, 3, 4, 6): OUT[-1]['paint'] = {'steel': ['#6C7480', 'Metal']}
 ring('shieldwall', 6, 135, 59.6, y=4); ring('shieldwall', 6, 225, 59.6, y=4)
 put('gatewayb', 18, 210.3, 97.6, [1.04, 1, .95], y=4); put('gatewayb', 83, 139, N, [1.22, .9, .95], y=4)
 
