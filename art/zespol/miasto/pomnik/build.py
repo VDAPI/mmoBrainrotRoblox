@@ -25,6 +25,8 @@ python3 art/zespol/miasto/pomnik/build.py A|A2|B         -> vA.glb / vA2.glb / v
 (A2 = A with the R09 review fixes; A stays reproducible as delivered)
 python3 art/zespol/miasto/pomnik/build.py 5              -> v5.glb (R25: A2 raised to ~43 studs, two-tier octagonal
 plinth with niches and class reliefs, founder 1.5x, four big fire bowls on the plinth's corner piers)
+python3 art/zespol/miasto/pomnik/build.py 6              -> v6.glb (v5 after review: bigger relief attributes on pale busts,
+darker lower tier, class figures x1.2, shorter shoulder rims, wider stains, thicker sword arm)
 python3 art/zespol/miasto/pomnik/build.py A|B render N   -> also renders shot N (1..3) to vA_N.png / vB_N.png
 """
 import bpy, bmesh, math, os, sys, random
@@ -33,7 +35,8 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = (sys.argv[1] if len(sys.argv) > 1 else 'A').upper()
 VERSION = 'v' + VAR
-V5 = VAR == '5'    # R25: taller two-tier plinth, bigger founder, fire bowls on the corner piers
+V6 = VAR == '6'    # v5 after review
+V5 = VAR == '5' or V6    # R25: taller two-tier plinth, bigger founder, fire bowls on the corner piers
 IS_A = VAR.startswith('A') or V5
 A2 = VAR == 'A2' or V5   # R09 review fixes (sword, chest gilding, class figures, lanterns)
 PI = math.pi
@@ -403,7 +406,10 @@ def figure_founder(sword_pose='raised'):
     if V5:   # dark hanging plates between the flap and the hips, gilded shoulder rims: reads from the square
         for sx in (-1, 1):
             box((0.3, 0.07, 1.15), (sx * 0.68, -0.62, 2.25), D, rot=(-0.17, 0, sx * 0.75))
-            box((0.62, 0.8, 0.09), (sx * 0.98, -0.02, 4.3), 'Gold', rot=(0, sx * 0.45, 0))
+            if V6:
+                box((0.45, 0.88, 0.1), (sx * 0.95, 0.0, 4.33), 'Gold', rot=(0, sx * 0.45, 0))
+            else:
+                box((0.62, 0.8, 0.09), (sx * 0.98, -0.02, 4.3), 'Gold', rot=(0, sx * 0.45, 0))
     torso(S)
     ring(0.6, 0.7, 2.92, 3.14, D, segs=10)                                                         # belt
     if A2:   # dark buckle, chest badge = the shield's crest rhomb
@@ -428,8 +434,9 @@ def figure_founder(sword_pose='raised'):
         cyl(0.075, 0.32, (0.37 * math.cos(a), 0.37 * math.sin(a), 5.7), 'Gold', segs=4, r2=0.0)
     if sword_pose == 'raised':
         # right arm (-X) raised forward and up; blade tilted forward so it never reads as a cross
-        limb((-0.82, 0.0, 4.45), (-1.42, -0.28, 5.1), (-1.5, -0.68, 5.8), (0.23, 0.2, 0.15), S)
-        ellip((-1.5, -0.72, 5.9), (0.17, 0.17, 0.19), S, sub=1)
+        k = 1.2 if V6 else 1.0
+        limb((-0.82, 0.0, 4.45), (-1.42, -0.28, 5.1), (-1.5, -0.68, 5.8), (0.23 * k, 0.2 * k, 0.15 * k), S)
+        ellip((-1.5, -0.72, 5.9), (0.17 * k, 0.17 * k, 0.19 * k), S, sub=1)
         if V5:
             sword_slant((-1.5, -0.74, 5.95), (-0.5, -0.2, 0.9), L=3.45, w=0.25)
         elif A2:   # blade leaned ~35 deg sideways (outwards), short guard: no cross against the sky
@@ -752,6 +759,61 @@ def relief(name, y):
         disc(0.32, 0.0, 0.95, 0.16, S, 8, -0.48)
 
 
+def relief6(name, y):
+    """V6 relief: pale bust on the dark niche back, one big gilded attribute per class with its own outline."""
+    S, D = 'Blade', 'StatueC'       # headgear one tone under the face, both pale against the niche
+    zf = 2.62
+    prism([(-1.02, 0), (-1.02, 1.5), (-0.82, 1.95), (-0.3, 2.2), (0.3, 2.2), (0.82, 1.95), (1.02, 1.5), (1.02, 0)], 0.4,
+          (0, y - 0.1, 0), S)
+
+    def poly(pts, x, z, d, m, yy):
+        prism(pts, d, (x, y + yy, z), m)
+
+    def disc(r, x, z, d, m, n, yy):
+        poly([(r * math.cos(2 * PI * i / n), r * math.sin(2 * PI * i / n)) for i in range(n)], x, z, d, m, yy)
+    face = [(-0.32, 0.5), (0.32, 0.5), (0.38, 0.1), (0.2, -0.4), (-0.2, -0.4), (-0.38, 0.1)]
+    if name == 'warrior':            # heater shield with a dark bend, open helmet with a comb
+        poly(face, 0, zf, 0.6, S, -0.15)
+        poly([(-0.5, -0.3), (-0.5, 0.35), (-0.24, 0.75), (-0.08, 1.05), (0.08, 1.05), (0.24, 0.75), (0.5, 0.35), (0.5, -0.3),
+              (0.3, 0.12), (-0.3, 0.12)], 0, zf + 0.05, 0.75, D, -0.17)
+        prism([(-0.55, -0.1), (-0.55, 0.25), (0.35, 0.62), (0.55, 0.3), (0.55, -0.1)], 0.16, (0, y - 0.2, zf + 0.78), 'Gold',
+              rot=(0, 0, PI / 2))                                                                   # comb
+        sh = [(-0.88, 0.95), (0.88, 0.95), (0.88, 0.1), (0.5, -0.65), (0, -1.05), (-0.5, -0.65), (-0.88, 0.1)]
+        poly([(a * 1.13, b * 1.08) for a, b in sh], 0, 1.14, 0.2, 'StoneDD', -0.38)
+        poly(sh, 0, 1.14, 0.14, 'Gold', -0.52)
+        poly([(-0.88, 0.95), (-0.45, 0.95), (0.7, -0.26), (0.5, -0.65)], 0, 1.14, 0.1, 'StoneDD', -0.6)
+    elif name == 'mage':             # tall hat, open book, orb of light above it
+        poly(face, 0, 2.5, 0.6, S, -0.15)
+        poly([(-0.98, 0.0), (-0.45, 0.2), (-0.12, 1.05), (0.26, 1.24), (0.45, 0.2), (0.98, 0.0)], 0, 2.74, 0.7, D, -0.17)
+        bk = [(-1.08, 0.0), (-1.0, 1.05), (0, 0.8), (1.0, 1.05), (1.08, 0.0), (0, -0.25)]
+        poly(bk, 0, 0.3, 0.24, 'Gold', -0.42)
+        for sx in (-1, 1):
+            poly([(sx * 0.1, 0.0), (sx * 0.86, 0.17), (sx * 0.8, 0.86), (sx * 0.1, 0.68)], 0, 0.3, 0.1, S, -0.55)
+        disc(0.42, 0.0, 1.6, 0.3, 'Glow', 8, -0.42)
+    elif name == 'hunter':           # pointed hood, big drawn bow with an arrow, tilted across the chest
+        poly([(-0.68, -0.62), (-0.56, 0.35), (0.0, 1.05), (0.56, 0.35), (0.68, -0.62)], 0, zf, 0.62, D, -0.15)
+        poly([(a * 0.85, b * 0.8) for a, b in face], 0, zf - 0.02, 0.3, S, -0.42)
+        poly([(-1.0, 0.0), (-1.0, 1.4), (-0.7, 1.75), (0, 1.55), (0.7, 1.75), (1.0, 1.4), (1.0, 0.0)], 0, 0.02, 0.12, 'StatueB',
+             -0.32)                                                                                 # dark cape behind the bow
+        ca, sa = math.cos(0.62), math.sin(0.62)
+
+        def at(u, v, yy=-0.5):       # u along the arrow, v along the bow
+            return (0.02 + u * ca - v * sa, y + yy, 1.12 + u * sa + v * ca)
+        bow = [(0.12 + 0.55 * math.cos(t * PI / 2), 1.32 * t) for t in (-1, -0.66, -0.25, 0.25, 0.66, 1)]
+        tube([at(u, v) for u, v in bow], [0.1, 0.18, 0.23, 0.23, 0.18, 0.1], 'Gold', segs=4)
+        tube([at(*bow[0]), at(-0.5, 0), at(*bow[-1])], [0.05] * 3, 'Blade', segs=3)
+        tube([at(-0.72, 0, -0.56), at(0.85, 0, -0.56)], [0.1, 0.1], 'Gold', segs=4)
+        tube([at(0.8, 0, -0.56), at(1.18, 0, -0.56)], [0.27, 0.01], 'Gold', segs=4)
+    else:                            # cowl, sun with eight long rays round a pale core
+        poly(face, 0, zf, 0.6, S, -0.15)
+        poly([(-0.62, -0.7), (-0.58, 0.4), (-0.34, 0.8), (0.34, 0.8), (0.58, 0.4), (0.62, -0.7)], 0, zf, 0.3, D, -0.02)
+        star = [((1.11 if i % 2 == 0 else 0.6) * math.cos(PI * i / 8), (1.11 if i % 2 == 0 else 0.6) * math.sin(PI * i / 8))
+                for i in range(16)]
+        poly(star, 0, 1.13, 0.2, 'Gold', -0.4)
+        disc(0.46, 0.0, 1.13, 0.12, 'StoneDD', 10, -0.52)
+        disc(0.34, 0.0, 1.13, 0.2, 'Gold', 8, -0.54)
+
+
 def drip(x, y, z_top, w, h):
     """Tapering soot / water stain on a wall facing local -Y (y = wall face), hung from z_top."""
     prism([(-w / 2, 0), (w / 2, 0), (w * 0.34, -h * 0.55), (w * 0.08, -h), (-w * 0.2, -h * 0.7)], 0.08,
@@ -804,12 +866,13 @@ def upper_v5():
     for k, name in enumerate(('warrior', 'mage', 'hunter', 'priest')):
         a = -PI / 2 + k * PI / 2
         with xf((0, 0, 0), a + PI / 2):
-            niche(5.6, 12.3, 3.3, 2.3, 7.5, 10.45, -3.98, -3.15, 'StoneM')
+            niche(5.6, 12.3, 3.3, 2.3, 7.5, 10.45, -3.98, -3.15, 'StoneD' if V6 else 'StoneM')
             with xf((0, 0, 7.5)):
-                relief(name, -3.3)
-            drip(0.0, -3.98, 6.3, 0.7, 0.75)
-            drip(-1.38, -3.98, 12.3, 0.45, 3.1 + 0.5 * (k % 2))
-            drip(1.36, -3.98, 12.3, 0.4, 2.2 + 0.7 * (k % 3))
+                (relief6 if V6 else relief)(name, -3.3)
+            dw, dx = (1.5, 0.08) if V6 else (1.0, 0.0)       # V6: stains half as wide again
+            drip(0.0, -3.98, 6.3, 0.7 * dw, 0.75)
+            drip(-1.38 + dx, -3.98, 12.3, 0.45 * dw, 3.1 + 0.5 * (k % 2))
+            drip(1.36 - dx, -3.98, 12.3, 0.4 * dw, 2.2 + 0.7 * (k % 3))
         p, d = beast(polar(4.15, a, 6.45), a + PI / 2, 0.6, 'StoneL', lo=True)
         stream(p, d, Vector(polar(5.75, a, 4.84)), r0=0.11, r1=0.15, arc=0.3, n=5, foam=False)
         # pier: stacked weathered blocks in three tones, cap, bowl of fire
@@ -817,6 +880,8 @@ def upper_v5():
         with xf((0, 0, 0), b + PI / 2):
             block(-1.3, 1.3, -5.5, -3.2, 4.5, 5.9, 'StoneD')
             tones = ('StoneM', 'StoneL', 'StoneM', 'StoneD') if k % 2 else ('StoneL', 'StoneM', 'StoneD', 'StoneM')
+            if V6:           # darker piers, so the class figures in the water stand out
+                tones = ('StoneD', 'StoneDD', 'StoneD', 'StoneD') if k % 2 else ('StoneDD', 'StoneD', 'StoneDD', 'StoneD')
             zz = 5.9
             for i, h in enumerate((1.9, 1.5, 1.75, 1.45)):
                 j = rr.uniform(-0.06, 0.06)
@@ -824,7 +889,7 @@ def upper_v5():
                 zz += h
             bb(-1.35, 1.35, -5.55, -2.9, 12.5, 13.0, 'StoneD')
             block(-1.6, 1.6, -5.8, -2.8, 13.0, 13.75, 'StoneL', 0.3)
-            drip(0.55 - 1.0 * (k % 2), -5.27, 12.5, 0.42, 2.0 + 0.5 * (k % 3))
+            drip(0.55 - 1.0 * (k % 2), -5.27, 12.5, 0.42 * dw, 2.0 + 0.5 * (k % 3))
         fp = polar(4.4, b)
         FIRES.append(big_fire(fp[0], fp[1], 13.75, 500 + k))
     sec('tier1')
@@ -840,6 +905,13 @@ def upper_v5():
     for k in range(8):
         a = PI / 8 + k * PI / 4
         box((0.42, 0.5, 5.0), polar(2.46, a, 17.4), 'StoneL', rot=(0, 0, a))
+    if V6:                   # stains on the diagonal faces, broken by the string course
+        for k, (x, w_, h1, h2) in enumerate(((-0.2, 0.8, 2.6, 1.9), (0.22, 0.7, 2.3, 0), (0.15, 0.8, 2.6, 1.5),
+                                             (-0.2, 0.75, 2.6, 1.9))):
+            with xf((0, 0, 0), k * PI / 2 + PI / 4):
+                drip(x, -2.3, 19.9, w_, h1)
+                if h2:
+                    drip(x + 0.05, -2.4, 17.0, w_ * 0.75, h2)
     plaque(0, -2.42, 18.4, 1.35, 1.7)
     for k in range(1, 4):
         a = -PI / 2 + k * PI / 2
@@ -962,10 +1034,11 @@ def build_A():
         with xf(c, a + PI / 2):
             bb(-1.6, 1.6, -1.6, 1.6, 0.4, 0.95, 'StoneD', bevel=0.08)
             bb(-1.35, 1.35, -1.35, 1.35, 0.95, 3.6, 'StoneM', bevel=0.12)
-            bb(-1.6, 1.6, -1.6, 1.6, 3.6, 4.0, 'StoneL', bevel=0.08)
+            cw = 1.8 if V6 else 1.6
+            bb(-cw, cw, -cw, cw, 3.6, 4.0, 'StoneL', bevel=0.08)
             bb(-0.8, 0.8, -1.4, -1.33, 2.0, 2.9, 'Gold')
             moss(1.2, -1.2, 1.15, 0.4, sum(map(ord, name)) % 97 if V5 else hash(name) % 97)
-            with xf((0, 0, 4.0), 0.0, (6.5 if A2 else 5.6) / 6.0):
+            with xf((0, 0, 4.0), 0.0, (7.8 if V6 else 6.5 if A2 else 5.6) / 6.0):
                 FIGS[name]()
         sec('fig_' + name)
     # benches (8) and lanterns (4) on the outer ring, fire bowls at the main steps
@@ -996,6 +1069,9 @@ def build_A():
             2: ((40.0, -62.0, 50.0), (0.0, 0.0, 19.5), 29),
             3: ((-17.0, -44.0, 20.0), (-0.5, 0.0, 28.6), 31),
         }
+    if V6:                   # shot 3 with the whole sword; shot 4 = niche and class figures from ~35 studs
+        CAMS[3] = (CAMS[3][0], (-1.0, 0.0, 29.6), 26.5)
+        CAMS[4] = ((-11.0, -34.0, 6.0), (0.0, 0.0, 9.5), 36)
 
 
 # ================================================================ VERSION B

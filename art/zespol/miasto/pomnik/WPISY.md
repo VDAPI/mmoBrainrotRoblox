@@ -126,3 +126,19 @@ ich postumenty, `arrive`, osie. Zmienia się wszystko wewnątrz r 7 (czasza, cok
   z góry co 0.5 studa: 0 ścian odwróconych, 0 dziur w posadzce. Nazwa siatki = nazwa obiektu.
 - Rendery `v5_1..3.png` 1280 × 720 (z oczu gracza ok. 64 studów, z ukosa z góry, zbliżenie na figurę i misy). Tło tylko
   w renderze; wieża ratusza ustawiona na 75 studów wysokości dla skali.
+
+## Wersja 6 (R25, poprawki po ocenie v5): `v6.glb`, `build.py 6`
+Bez zmian wobec v5: plan, niecka, schody, ławki, cokoły, misy, miecz, `arrive`, osie, **wszystkie światła `light_1..10`**.
+- **Trójkąty 16 862** (v5: 16 668, limit 17 200). **22 siatki, te same nazwy i te same kolory hex, żadnych nowych.**
+  Przyciemnienie zrobione przeniesieniem brył do istniejących ciemniejszych siatek. Pudło jak v5: min (−22, −22, −0.1),
+  max (22, 22, 43.83).
+- Nisze: popiersia z `posag_ostrze__Marble` (jasne) na tle `kamien_niecka__Slate`, nakrycia głowy `posag_klasy__Marble`.
+  Atrybuty na niemal całe światło niszy: wojownik złota tarcza herbowa z ciemną wstęgą (była okrągła, myliła się ze
+  słońcem) i grzebień hełmu, mag otwarta księga i świecąca kula (`swiatlo__Neon`, bez PointLight), łowca napięty łuk
+  ze strzałą na ciemnej pelerynie, kapłan ośmiopromienne słońce.
+- Dolny cokół: ramy nisz i filary z `kamien_ciemny__Slate` / `kamien_niecka__Slate` (były `kamien` / `kamien_jasny`).
+- Figury klas wys. **7.8** (było 6.5), czapy postumentów 3.6 × 3.6 (było 3.2; z 3.6..4.0), trzony bez zmian, dalej wewnątrz
+  murka niecki. **Kolizja figur**: klocek 3.0 × 2.8 × 7.8 od z 4.0 (było 2.5 × 2.3 × 6.5). Reszta kolizji jak v5.
+- Założyciel: złote obrzeża naramienników 0.45 (było 0.62) przy barku, ramię z mieczem i dłoń ×1.2.
+- Zacieki `sadza__Slate`: dolny cokół szersze o 50%, na górnym pasy na czterech przekątnych ścianach (z 15.1..19.9).
+- Rendery `v6_1..3.png` (1 i 2 kadry v5; 3 to samo miejsce kamery, szerszy obiektyw, cały miecz), `v6_4.png` nisza i figury.
