@@ -223,77 +223,33 @@ def draw_hot_step(key, w, h):
     return multiply(lighter(blur(sharp, 0.6), heat), edge_window(w, h, 0.03, 0.03))
 
 
-def dune(rng, w, h):
-    """Snow the wind has carved: at u, v (v down = the lee side, right of the run) how much of it there is and how much
-    light it has. A long rounded back to the wind with a few fine ripples, its edge in bays with three tongues of snow
-    running out of it, a crisp crest, and past it the blue shade of its lee, torn into tongues that all point back and away
-    with the wind."""
-    lump, wander, dust = grain(rng, w, h, 5, 3), grain(rng, w, h, 3, 2), grain(rng, w, h, 40, 2)
-    raw = grain(rng, w, h, 9 if w > h else 4, 3, 1, 0.45)
-
-    def tongue(u, v):  # streaks that run off to the lee and back
-        return raw(u + 0.30 * (v - 0.5), v)
-
-    def crest(u):
-        return 0.41 + 0.040 * math.sin(TAU * u + 0.5) + 0.018 * math.sin(TAU * 3 * u + 2) + 0.07 * (wander(u, 0.3) - 0.5)
-
-    # where each comes out, how far, how wide it is; it lies over with the wind, so its near side is the steeper one
-    spits = ((0.13, 0.10, 0.20), (0.44, 0.05, 0.10), (0.74, 0.13, 0.24))
-
-    def edge(u, v):
-        out = 0.23 + 0.050 * math.sin(TAU * u - 1.1) + 0.035 * math.sin(TAU * 2 * u + 0.6) + 0.09 * (lump(u, 0.1) - 0.5)
-        for at, long, broad in spits:
-            d = (u - at + 0.5) % 1 - 0.5 + 0.40 * (0.23 - v)
-            out -= long * math.exp(-((d / (broad if d < 0 else 0.65 * broad)) ** 2))
-        return out + 0.05 * (dust(u, v) - 0.5) + 0.10 * (tongue(u, v) - 0.5)
-
-    def fn(u, v):
-        c = crest(u)
-        left = edge(u, v)
-        t = (v - left) / max(0.08, c - left)
-        q = (2.6 * t + 1.6 * wander(u, v) + 9 * u) % 1.0
-        ripple = q / 0.75 if q < 0.75 else (1 - q) / 0.25
-        back = 0.66 + 0.10 * t + 0.15 * (ripple - 0.55) + 0.40 * (lump(u, v) - 0.5) + 0.20 * (dust(u, v) - 0.5) + 0.30 * (tongue(u, v) - 0.5)
-        back += 0.26 * math.exp(-(((t - 0.97) / 0.10) ** 2)) - 0.22 * (1 - smoothstep(0.0, 0.32, t))
-        d = max(0.0, v - c)
-        far = 0.25 + 0.24 * (tongue(u, v) - 0.42) + 0.16 * (lump(u, 0.7) - 0.5)
-        lee = 0.29 + 0.44 * smoothstep(0.08, 0.32, d) + 0.40 * (tongue(u, v) - 0.5) + 0.14 * (dust(u, v) - 0.5)
-        over = smoothstep(-0.006, 0.014, v - c)
-        return smoothstep(0.02, 0.30, t + 0.24 * (lump(u, v) - 0.5)) * (1 - smoothstep(0.15 * far, 1.35 * far, d)), back + (lee - back) * over
-
-    return fn
-
-
-PRINT = "#5F7FA8"  # the inside of a boot's print: read on snow, grass and stone
+PRINT, PRINT_DEEP = "#7C8FA8", "#60718A"  # the inside of a boot's print: quiet, the crests are what is looked at
 
 
 def draw_snow_track(key, w, h):
-    """The whole print of a boot, heel, waist and sole, pressed into the drift: an even blue hollow with the tread in it, a
-    darker edge under its near wall, and round it only the narrow lit rim the boot pushed up (the drift is another picture)."""
+    """The print of a boot pressed into the drift, sole and heel apart: a dull grey-blue hollow, darkest in its middle, with
+    a thin uneven rim of snow the boot pushed up, here thick, there gone."""
     rng = rng_for(key)
     rough, dust = grain(rng, w, h, 7, 4), grain(rng, w, h, 30, 2)
     p = Paint(w, h)
-    sole = [(0.245, 0.497), (0.265, 0.452), (0.32, 0.438), (0.385, 0.447), (0.46, 0.462), (0.54, 0.450), (0.62, 0.422), (0.70, 0.418),
-            (0.765, 0.452), (0.79, 0.502), (0.765, 0.552), (0.70, 0.582), (0.62, 0.584), (0.54, 0.572), (0.46, 0.558), (0.385, 0.556),
-            (0.32, 0.558), (0.265, 0.543)]
 
     def on(x, y):  # 1.35 studs long
         return (0.5 + (x - 0.515) * 0.69, 0.5 + (y - 0.502) * 1.42)
 
-    foot = p.poly(spline([on(*q) for q in sole], 8, True), 0.002).resize((w, h), Image.Resampling.LANCZOS)
-    hollow, dip, round_ = (looked(blur(foot, r), w, h, False) for r in (1.6, 6, 14))
-    blue, deep = rgb(PRINT), rgb("#3F5C84")
+    heel = ragged(rng, 0.315, 0.499, 0.068, 0.058, 0.06, 12)
+    sole = spline([(0.435, 0.470), (0.52, 0.452), (0.62, 0.424), (0.70, 0.420), (0.765, 0.452), (0.79, 0.502), (0.765, 0.550), (0.70, 0.580),
+                   (0.62, 0.580), (0.52, 0.562), (0.435, 0.545), (0.418, 0.508)], 8, True)
+    foot = lighter(p.poly([on(*q) for q in heel], 0.003), p.poly([on(*q) for q in sole], 0.003)).resize((w, h), Image.Resampling.LANCZOS)
+    hollow, dip, round_ = (looked(blur(foot, r), w, h, False) for r in (2.2, 7, 11))
+    blue, deep = rgb(PRINT), rgb(PRINT_DEEP)
 
     def fn(u, v):
         inside = hollow(u, v)
-        rim = smoothstep(0.06, 0.62, round_(u, v) + 0.34 * (rough(u, v) - 0.5) + 0.12 * (dust(u, v) - 0.5))
-        rim *= smoothstep(0.02, 0.14, round_(u, v))
-        light = 0.86 + 1.1 * (dip(u, v - 0.03) - dip(u, v + 0.03)) + 0.3 * (dust(u, v) - 0.5)
-        x = (u - 0.5) / 0.69 + 0.515  # along the boot
-        wall = clamp01(1 - hollow(u, v - 0.035))
-        tread = 0.10 if (x * 15) % 1 < 0.42 and not 0.41 < x < 0.54 else 0.0
-        floor = mixed(mixed(blue, SNOW_SHADE, tread * 2.2), deep, 0.75 * wall)
-        return max(rim * 0.92, inside), mixed(snow_tone(clamp01(light)), floor, inside)
+        rim = smoothstep(0.16, 0.50, round_(u, v) + 0.95 * (rough(u, v) - 0.55) + 0.12 * (dust(u, v) - 0.5))
+        rim *= smoothstep(0.05, 0.16, round_(u, v))
+        light = 0.80 + 0.8 * (dip(u, v - 0.03) - dip(u, v + 0.03)) + 0.3 * (dust(u, v) - 0.5)
+        middle = smoothstep(0.45, 0.95, dip(u, v)) + 0.5 * (rough(u, v) - 0.5)
+        return max(rim * 0.85, 0.92 * inside), mixed(snow_tone(clamp01(light)), mixed(blue, deep, middle), inside)
 
     out = painted(w, h, fn)
     out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0.05, 0.05)))
@@ -301,102 +257,120 @@ def draw_snow_track(key, w, h):
 
 
 def draw_snow_band(key, w, h):
-    """The snow behind the run, tiling along U over two steps: one low dune."""
-    snow = dune(rng_for(key), w, h)
+    """The snow kicked up along the run, tiling along U over two steps: low heaps by turns to the right (U = 0) and to the
+    left (U = 0.5), each swept out to its side, where its crest stands; between two of them only a torn scatter, so that the
+    ground shows. No line runs through it from end to end."""
+    rng = rng_for(key)
+    lump, dust, sweep = grain(rng, w, h, 9, 4), grain(rng, w, h, 60, 2), grain(rng, w, h, 14, 3, 1, 1.6)
+
+    def heap(u, v, foot, side):
+        """How much of the heap there is, and how high up its back to the light."""
+        d = (u - foot + 0.5) % 1 - 0.5
+        out = (v - 0.5) * side  # to its own side
+        d += 0.55 * max(0.0, out) + 0.10 * out  # it is swept back with the wind as it goes out
+        r = math.hypot(d / (0.20 if d < 0 else 0.15), (out - 0.09) / 0.25)
+        return 1 - r, d
 
     def fn(u, v):
-        a, light = snow(u, v)
-        return 0.98 * a, snow_tone(clamp01(light))
+        torn = 0.55 * (lump(u, v) - 0.5) + 0.75 * (sweep(u + 0.4 * abs(v - 0.5), v) - 0.5) + 0.18 * (dust(u, v) - 0.5)
+        right, left = heap(u, v, 0.0, 1), heap(u, v, 0.5, -1)
+        best, d = max(right, left)
+        way = abs(v - 0.5 - 0.10 * math.cos(TAU * u))
+        thread = 0.12 - way / 0.16  # the scatter that joins them
+        much = smoothstep(0.02, 0.30, best + torn)
+        much = max(much, 0.62 * smoothstep(0.05, 0.35, thread + 1.3 * torn))
+        light = 0.60 + 0.6 * (sweep(u + 0.4 * abs(v - 0.5), v) - 0.5) + 1.0 * (lump(u + 0.02, v + 0.03) - lump(u, v)) - 1.3 * max(0.0, -d) + 0.2 * (dust(u, v) - 0.5)
+        light -= 0.25 * (1 - smoothstep(0.0, 0.35, best + torn))  # thin snow is in its own shade
+        return 0.96 * much, snow_tone(clamp01(light))
 
     out = painted(w, h, fn)
     out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0, 0.05)))
-    return out
+    return snowy(out)
 
 
-# The gusts of the veil, tiling along U, the hindmost picture first: the place of its foot (heights of the picture), its height,
-# how fat it is. Low, middle and tall are about 1 : 2 : 3.
-VEIL = 4.2  # its length in heights
-GUSTS = ((2.95, 0.88, 1.0), (1.30, 0.58, 1.0), (3.95, 0.43, 1.05), (2.02, 0.29, 1.1))
-
-
-def curl(foot, high, fat):
-    """A gust as a line with a half width: out of the snow it leans back (-x) and up, its crest curls over and in."""
-    way = ((0.34, -0.10), (0.10, 0.18), (-0.22, 0.52), (-0.58, 0.80), (-1.00, 0.895), (-1.36, 0.80), (-1.52, 0.60), (-1.43, 0.42), (-1.24, 0.37),
-           (-1.12, 0.45))
-    pts = spline([(foot + x * high, y * high) for x, y in way], 9)
-    n = len(pts) - 1
-    return [(x, y, i / n, high * fat * (0.40 * (1 - i / n) ** 0.85 + 0.035)) for i, (x, y) in enumerate(pts)]
-
-
-def draw_snow_veil(key, w, h):
-    """The powder the wind tears off the crest of the drift, tiling along U over two steps: one low bank of haze all along
-    (the bottom) and out of it four uneven gusts that lean back (-U) and curl over like breakers, lit along their backs,
-    blue under the curl, combed by the wind; their upper third falls apart into grains."""
-    rng = rng_for(key)
-    broad, comb, sand, tops = grain(rng, w, h, 22, 4), grain(rng, w, h, 40, 3), grain(rng, w, h, 210, 2), grain(rng, w, h, 9, 3)
-    lines = [(high, curl(foot, high, fat)) for foot, high, fat in GUSTS]
-
-    def near(line, x, y):
-        """How far from the line (half widths), where along it, on which side of it (1 = its back, up and to the wind)."""
-        best = (9.0, 0.0, 0.0)
-        for (px, py, t, half), (qx, qy, t1, half1) in zip(line, line[1:]):
-            dx, dy = qx - px, qy - py
-            along = clamp01(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy))
-            wide = half + (half1 - half) * along
-            d = math.hypot(x - px - dx * along, y - py - dy * along) / wide
-            if d < best[0]:
-                best = (d, t + (t1 - t) * along, ((x - px) * dy - (y - py) * dx) / (wide * math.hypot(dx, dy)))
-        return best
-
-    def fn(u, v):
-        y = 1 - v
-        x = u * VEIL
-        wind = (u + 0.42 * y / VEIL) % 1
-        # the bank all along: never open, torn at its top
-        bank = 0.30 + 0.16 * tops(u, 0.3)
-        cover = 0.86 * (1 - smoothstep(0.55 * bank, 1.35 * bank, y + 0.10 * (broad(wind, 0.4 * y) - 0.5)))
-        light = 0.44 + 0.65 * (broad(wind, 0.4 * y) - 0.5) + 0.9 * y
-        for high, line in lines:
-            for shift in (-VEIL, 0, VEIL):
-                if not line[0][0] - 2.4 * high < x + shift < line[0][0] + 0.7 * high or y > 1.25 * high:
-                    continue
-                wave = 0.05 * high * (broad(u, v) - 0.5)
-                d, t, side = near(line, x + shift + wave, y + wave)
-                if d > 2.1:
-                    continue
-                # smoke off its back, so that it is powder and no water
-                smoke = 0.34 * (1 - smoothstep(0.7, 1.7, d + 1.1 * (broad(wind, 0.5 * y) - 0.5))) * smoothstep(-1.4, 0.4, side)
-                smoke *= 1 - smoothstep(0.86, 1.18, y / high)
-                light += (0.74 - light) * smoke * (1 - cover)
-                cover = max(cover, smoke)
-                streak = 0.6 * comb(0.22 * t + 0.31 * high, 0.5 + 0.30 * side) + 0.4 * broad(0.35 * t + 0.31 * high, 0.5 + 0.35 * side)
-                edge = d + 0.42 * (streak - 0.5) + 0.25 * (broad(u, v) - 0.5)
-                much = 1 - smoothstep(0.62, 1.10, edge)
-                loose = smoothstep(0.42, 0.95, max(t, y / high * 0.92))  # the upper third is grains
-                loose *= smoothstep(0.05, 0.75, d + 0.5 * (broad(v, u) - 0.5))  # its edges first
-                much *= 1 - loose * (1 - smoothstep(-0.16, 0.16, sand(u, v) - 0.33 - 0.25 * d))
-                lit = 0.67 + 0.44 * side + 0.80 * (streak - 0.5) + 0.10 * (sand(u, v) - 0.5) + 0.12 * y - 0.18 * (1 - y / high)
-                light += (lit - light) * much
-                cover = max(cover, 0.95 * much) if much > 0.5 else cover + (0.95 - cover) * much * 0.9
-        return cover * smoothstep(0.0, 0.17, y + 0.16 * (broad(u, 0.7) - 0.5)), snow_tone(clamp01(light))
-
-    p = Paint(w, h)
-    p.img = painted(w, h, fn).resize((w * 2, h * 2), Image.Resampling.BICUBIC)
-    draw = ImageDraw.Draw(p.img)
-    for high, line in lines:  # grains the crests have let go of, blown on back
-        for _ in range(int(190 * high)):
-            x, y, t, half = line[rng.randrange(len(line) // 2, len(line))]
-            x, y = x - rng.uniform(0, 0.75) * high * rng.random(), y + rng.uniform(-0.22, 0.16) * high
-            r = rng.uniform(1.0, 3.4) * rng.uniform(0.6, 1.0)
-            if 0.12 < y < 0.97:
-                px, py = x / VEIL % 1 * w * 2, (1 - y) * h * 2
-                tint = rgb("#F6FAFF" if rng.random() < 0.75 else "#A9BDD3")
-                draw.ellipse((px - r, py - r, px + r, py + r), fill=(*tint, rng.randrange(150, 245)))
-    out = p.img.resize((w, h), Image.Resampling.LANCZOS)
-    out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0, 0.03)))
-    # clear pixels are snow too: a black one would show as a dark rim once the picture is filtered
+def snowy(out):
+    """Clear pixels are snow too: a black one would show as a dark rim once the picture is filtered."""
     out.putdata([(*SNOW_LIT, a) if a < 6 else (r, g, b, a) for r, g, b, a in out.getdata()])
     return out
+
+
+# A crest of snow, in heights of its picture (x = outwards, y up): its back from the foot over the top down to the tip, and
+# its belly from the tip back under it to the ground.
+HOOK_BACK = ((0.06, -0.06), (0.13, 0.24), (0.32, 0.58), (0.66, 0.85), (1.10, 0.95), (1.48, 0.86), (1.67, 0.62), (1.62, 0.37), (1.42, 0.27))
+HOOK_BELLY = ((1.42, 0.27), (1.49, 0.41), (1.41, 0.53), (1.21, 0.57), (1.00, 0.48), (0.86, 0.29), (0.78, 0.10), (0.80, -0.06))
+GUST_BACK = ((0.06, -0.06), (0.15, 0.24), (0.42, 0.58), (0.92, 0.85), (1.58, 0.95), (2.20, 0.88), (2.56, 0.66), (2.56, 0.41), (2.34, 0.29))
+GUST_BELLY = ((2.34, 0.29), (2.40, 0.44), (2.22, 0.57), (1.84, 0.63), (1.42, 0.56), (1.08, 0.37), (0.90, 0.12), (0.90, -0.06))
+
+
+def crest(key, w, h, long, back, belly, fray):
+    """One breaking crest of snow: thick at its foot, bent over outwards, its tip hanging down like a hook. White only along
+    its back; its inside and the hollow under it are steel blue, so that it reads on snow too. Combed the way it is blown;
+    the last `fray` of it goes out in streaks and grains. `long` = its picture's width in heights."""
+    rng = rng_for(key)
+    lump, comb, sand, knots = grain(rng, w, h, 13, 4), grain(rng, w, h, 26, 3), grain(rng, w, h, 100, 2), grain(rng, w, h, 18, 2)
+    up, low = spline(back, 9), spline(belly[::-1], 9)
+    edge, cold, dark = rgb("#F6FAFF"), rgb("#7390B5"), rgb("#3E547A")
+
+    def near(line, x, y):
+        best = (9.0, 0.0)
+        for i, ((px, py), (qx, qy)) in enumerate(zip(line, line[1:])):
+            dx, dy = qx - px, qy - py
+            t = clamp01(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy))
+            d = math.hypot(x - px - dx * t, y - py - dy * t)
+            if d < best[0]:
+                best = (d, (i + t) / (len(line) - 1))
+        return best
+
+    p = Paint(w, h)
+    solid = looked(p.poly([(x / long, y) for x, y in up + low[::-1]]).resize((w, h), Image.Resampling.LANCZOS), w, h, False)
+
+    def fn(u, v):
+        x, y = u * long, 1 - v
+        a, t = near(up, x, y)
+        b, _ = near(low, x, y)
+        inside = solid(u, v) > 0.5
+        thick = a / max(1e-4, a + b) if inside else (0.0 if a < b else 1.0)  # 0 its back .. 1 its belly
+        streak = 0.65 * comb(0.30 * t, 0.10 + 0.55 * thick) + 0.35 * lump(u, v)
+        d = (min(a, b) if inside else -min(a, b)) + 0.09 * (streak - 0.5) + 0.13 * (knots(u, v) - 0.5) + 0.05 * (sand(u, v) - 0.5)
+        much = smoothstep(-0.012, 0.022, d)
+        # its end is torn
+        tail = smoothstep(1 - fray, 1.0, t)
+        much *= 1 - smoothstep(-0.10, 0.16, 1.15 * tail - 0.95 * streak - 0.16 + 0.5 * (sand(u, v) - 0.5) * tail) * (tail > 0)
+        much *= 1 - 0.35 * tail
+        # it comes out of the snow
+        much *= smoothstep(0.03, 0.14, y + 0.10 * (lump(u, 0.5) - 0.5))
+        lit = 1 - smoothstep(0.08, 0.34, thick + 0.50 * (streak - 0.5))
+        shade = mixed(cold, dark, 0.95 * smoothstep(0.45, 1.0, thick + 0.35 * (streak - 0.5)))
+        shade = mixed(shade, SNOW, 0.35 * smoothstep(0.62, 0.85, streak) + 0.55 * (1 - smoothstep(0.02, 0.16, y)))
+        tint = mixed(shade, edge, lit)
+        # and stands in a little heap of it
+        top = 0.25 * math.exp(-(((x - 0.44) / 0.30) ** 4)) + 0.20 * (lump(u, 0.8) - 0.5) + 0.10 * (knots(u, v) - 0.5)
+        heap = smoothstep(-0.02, 0.05, top - y) * smoothstep(0.02, 0.09, y - 0.10 * abs(x - 0.44) + 0.05 * (knots(u, 0.9) - 0.5))
+        tint = mixed(tint, snow_tone(clamp01(0.30 + 2.2 * y + 0.9 * (lump(u, v) - 0.5) - 0.5 * (x - 0.44))), heap)
+        return max(much, heap), tint
+
+    out = painted(w, h, fn).resize((w * 2, h * 2), Image.Resampling.BICUBIC)
+    draw = ImageDraw.Draw(out)
+    for _ in range(int(60 * long)):  # grains and clots it has let go of, off its back and its tip
+        x, y = up[int((0.45 + 0.55 * rng.random() ** 0.6) * (len(up) - 1))]
+        x, y = x + rng.uniform(-0.05, 0.16), y + rng.uniform(-0.16, 0.05)
+        r = rng.uniform(1.2, 4.2) * rng.uniform(0.6, 1.0) * h / 128
+        if 0.12 < y < 0.96 and x < 0.97 * long:
+            px, py = x / long * w * 2, (1 - y) * h * 2
+            draw.ellipse((px - r, py - r, px + r, py + r), fill=(*(edge if rng.random() < 0.6 else cold), rng.randrange(150, 245)))
+    out = out.resize((w, h), Image.Resampling.LANCZOS)
+    out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0.02, 0.03)))
+    return snowy(out)
+
+
+def draw_snow_hook(key, w, h):
+    """The crest a step throws up."""
+    return crest(key, w, h, 1.80, HOOK_BACK, HOOK_BELLY, 0.16)
+
+
+def draw_snow_gust(key, w, h):
+    """The long one the wind tears off every few steps."""
+    return crest(key, w, h, 2.83, GUST_BACK, GUST_BELLY, 0.20)
 
 
 GRASS = ("#4F6A38", "#64824A", "#7B9A58", "#94AC68", "#41562F", "#A8A268")  # wet, fresh, last year's

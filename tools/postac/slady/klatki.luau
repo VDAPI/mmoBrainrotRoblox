@@ -63,7 +63,7 @@ local function emit(l: any, at: V, box: V, now: number, back: V, tint: string?)
 		-- SpreadAngle: either way in two planes round the axis
 		local a, b = math.rad(rng:float(-l.spread, l.spread)), math.rad(rng:float(-l.spread, l.spread))
 		local ux, uy = math.tan(math.clamp(a, -1.4, 1.4)), math.tan(math.clamp(b, -1.4, 1.4))
-		dir = if axis[2] ~= 0 then { ux, axis[2], uy } else { ux, uy, axis[3] }
+		dir = if axis[2] ~= 0 then { ux, axis[2], uy } else { axis[1] - axis[3] * ux, uy, axis[3] + axis[1] * ux }
 		local n = math.sqrt(dir[1] ^ 2 + dir[2] ^ 2 + dir[3] ^ 2)
 		dir = { dir[1] / n, dir[2] / n, dir[3] / n }
 	end
@@ -192,16 +192,6 @@ local function draw()
 					size = piece.width,
 					near = if piece.kind == "star" then TrailPieces.STAR_NEAR else 0,
 					u = piece.u,
-					sail = if piece.sail
-						then {
-							foot = rel(piece.sail.foot.x, piece.sail.foot.y, piece.sail.foot.z),
-							right = way(piece.sail.right.x, piece.sail.right.y, piece.sail.right.z),
-							lean = piece.sail.band.lean,
-							width = piece.sail.band.width,
-							high = piece.sail.band.high,
-							share = piece.sail.share,
-						}
-						else nil,
 					color = piece.color,
 					seen = piece.seen,
 					light = piece.light,
@@ -246,19 +236,13 @@ while wanted < count do
 		end)
 		for _, burst in walk.bursts do
 			for _, s in state.steps do
-				local at = if burst.at == "step"
-					then table.find(came, s) ~= nil
-					else not s.faded and state.clock - s.born >= walk.life * TrailWalk.LAST
+				local age = state.clock - s.born
+				local at = TrailWalk.due(burst, age, dt)
+					or (burst.at == "fade" and not s.faded and age >= walk.life * TrailWalk.LAST)
 				if at and TrailWalk.throws(burst, s) then
+					local bx, by, bz, lx, lz = TrailWalk.throwAt(burst, s)
 					for _ = 1, if low or s.runner > 0 then math.floor(burst.count / 2) else burst.count do
-						emit(
-							burst.layer,
-							{ s.x - s.dx * burst.back, s.y + 0.15, s.z - s.dz * burst.back },
-							{ 0.9, 0.1, 0.9 },
-							now,
-							{ -s.dx, 0, -s.dz },
-							burst.color
-						)
+						emit(burst.layer, { bx, by, bz }, { 0.9, 0.1, 0.9 }, now, { -lx, 0, -lz }, burst.color)
 					end
 				end
 			end

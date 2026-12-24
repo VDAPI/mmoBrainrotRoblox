@@ -223,8 +223,8 @@ function TrailFx.new(
 			made = { part = part, emitter = e }
 			bursts[index][step.runner + 1] = made
 		end
-		local at = Vector3.new(step.x - step.dx * spec.back, step.y + 0.15, step.z - step.dz * spec.back)
-		made.part.CFrame = CFrame.lookAlong(at, Vector3.new(step.dx, 0, step.dz))
+		local x, y, z, lx, lz = TrailWalk.throwAt(spec, step)
+		made.part.CFrame = CFrame.lookAlong(Vector3.new(x, y, z), Vector3.new(lx, 0, lz))
 		made.emitter:Emit(if lowNow or step.runner > 0 then math.floor(spec.count / 2) else spec.count)
 	end
 	local flashes: { { part: Part, emitter: ParticleEmitter } } = {}
@@ -384,7 +384,7 @@ function TrailFx.new(
 			beam.LightEmission = band.light
 			beam.LightInfluence = band.influence or 0
 			beam.ZOffset = band.lift
-			beam.TextureSpeed = -(band.flow or 0)
+			beam.TextureSpeed = 0
 		end
 	end
 	local function dressLine(links: TrailWalk.Links): (Beam) -> ()
@@ -443,7 +443,7 @@ function TrailFx.new(
 				if not (band.soft and lowNow) then
 					local l = line(band.texture, dressBand(band))
 					-- its picture goes on from the strip before; an offset runs the way of TextureSpeed, forwards
-					l.beam:SetTextureOffset(-TrailWalk.start(band, step, state.clock) % 1)
+					l.beam:SetTextureOffset(-TrailWalk.start(band, step) % 1)
 					table.insert(d.bands, { band = band, line = l })
 				end
 			end
@@ -534,7 +534,7 @@ function TrailFx.new(
 				TrailWalk.lies(band, walk.life, age) * open,
 				TrailPieces.ends(band, way.Magnitude, way.Magnitude * reach, tip)
 			)
-			if not band.lean and l.beam.Width1 ~= band.width * tip then
+			if l.beam.Width1 ~= band.width * tip then
 				l.beam.Width1 = band.width * tip
 			end
 			local tone = (age + old) / 2 / walk.life
@@ -542,10 +542,7 @@ function TrailFx.new(
 				l.tone = tone
 				l.beam.Color = ColorSequence.new(colorOf(TrailPieces.tint(band.colors, tone)))
 			end
-			if band.lean then
-				-- over the strips on the ground, under the prints (TrailWalk.front)
-				l.beam.ZOffset = if age > TrailWalk.SAIL_FRONT[1] then TrailWalk.SAIL_FRONT[2] else band.lift
-			elseif reach == l.size then
+			if reach == l.size then
 				continue
 			end
 			local along = way.Unit
@@ -554,26 +551,9 @@ function TrailFx.new(
 			normal = across:Cross(along)
 			local frame = CFrame.fromMatrix(from + normal * band.lift, along, normal, across)
 			l.beam.TextureLength = way.Magnitude * (band.tile or 1)
-			local wide, far, sink = band.width, band.width * tip, Vector3.zero
-			if band.lean then
-				local foot = frame.Position + across * (band.foot or 0)
-				local camera = Workspace.CurrentCamera
-				local eye = if camera then camera.CFrame.Position - (foot + way / 2) else normal
-				local lean
-				lean, wide = TrailWalk.sail(band, eye:Dot(across), eye:Dot(normal))
-				local up = across * math.cos(lean) + normal * math.sin(lean)
-				local face = up:Cross(along) * BEAM_TOP
-				local shareNear, shareFar = TrailWalk.swells(walk.life, old, age, reach)
-				wide, far = wide * shareNear, wide * shareFar
-				frame = CFrame.fromMatrix(foot + up * wide / 2, along, face, along:Cross(face))
-				sink = up * (wide - far) / 2 -- its foot stays on the ground
-			end
 			l.size = reach
-			if l.beam.Width0 ~= wide or l.beam.Width1 ~= far then
-				l.beam.Width0, l.beam.Width1 = wide, far
-			end
 			l.a0.WorldCFrame = frame
-			l.a1.WorldCFrame = frame + way * math.max(0.01, reach) - sink
+			l.a1.WorldCFrame = frame + way * math.max(0.01, reach)
 		end
 	end
 
@@ -700,11 +680,6 @@ function TrailFx.new(
 		local came = TrailWalk.advance(state, dt, at.X, at.Z, v.X, v.Z, probe)
 		for _, step in came do
 			show(step)
-			for i, spec in walk.bursts do
-				if spec.at == "step" then
-					burst(i, step)
-				end
-			end
 		end
 		local alive: { [TrailWalk.Step]: boolean } = {}
 		for _, step in state.steps do
@@ -716,6 +691,11 @@ function TrailFx.new(
 				moveMarks(step, d, age)
 				moveStands(step, d, age)
 				moveTies(step, d, age)
+				for i, spec in walk.bursts do
+					if TrailWalk.due(spec, age, dt) then
+						burst(i, step)
+					end
+				end
 				if not step.faded and age >= walk.life * TrailWalk.LAST then
 					step.faded = true
 					for i, spec in walk.bursts do

@@ -18,3 +18,5 @@ trail_s1_snowdrift plaski
 trail_vip_thaw plaski
 trail_mist plaski
 LIST
+# the long crest of the Blizzard torn off (plansza.py)
+lune run tools/postac/slady/klatki.luau "$1/trail_s1_snowdrift_zerwanie.json" trail_s1_snowdrift nowy 3.86 0.13 6

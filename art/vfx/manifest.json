@@ -527,7 +527,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "80b29d233b7e8f2b",
+      "hash": "e333abd3c48dd08e",
       "custom": false
     },
     {
@@ -593,18 +593,29 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "41a8ee23d2bdc746",
+      "hash": "b44a3aa7e31e4dec",
       "custom": false
     },
     {
-      "key": "snowVeil",
-      "file": "snow_veil.png",
-      "w": 1024,
+      "key": "snowHook",
+      "file": "snow_hook.png",
+      "w": 512,
       "h": 256,
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "faff8a3267373860",
+      "hash": "eeeff4776f09658a",
+      "custom": false
+    },
+    {
+      "key": "snowGust",
+      "file": "snow_gust.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "c2dec333b5d67f42",
       "custom": false
     },
     {

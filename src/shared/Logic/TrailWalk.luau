@@ -59,13 +59,6 @@ export type Band = {
 	edge: number, -- studs over which its end goes out to nothing while it is on its way
 	tip: number, -- share of its width it has at that end until it has come
 	influence: number?, -- LightInfluence
-	-- a sail: it does not lie, its foot runs along the ground this many studs to the right of the middle and it leans up and
-	-- out to the right, `lean` degrees off the ground (its picture's bottom is that foot) and never over `high` studs; seen
-	-- from its right it stands up, else it would be a thread there (TrailWalk.sail)
-	lean: number?,
-	foot: number?,
-	high: number?,
-	flow: number?, -- pictures a second that run backwards along it, by the trail's own clock: every strip shows the same wind
 	tile: number?, -- steps one picture spans (1): it runs on from strip to strip
 	soft: boolean?, -- left out at low quality
 }
@@ -82,6 +75,7 @@ export type Stand = {
 	lean: number?, -- how much of the picture's way (+U) is backwards too: seen from the side it is blown behind the runner
 	every: number, -- only every so many steps ...
 	first: number, -- ... of which this one (0 .. every - 1)
+	spare: { number }?, -- not at these: every so many steps, of which this one (another stand has them)
 	delay: number, -- seconds after the step
 	grow: number, -- seconds it takes to come up
 	over: number, -- how far it comes up over its height first (share)
@@ -93,11 +87,10 @@ export type Stand = {
 	alpha: number,
 	light: number,
 	fade: number, -- share of its life at which it starts to go out
+	gone: number?, -- the share at which it is out (1)
+	fling: number?, -- studs it is torn away outwards as it goes out
 	vary: number?, -- how much two of them differ in height (share, either way)
 	tilt: number?, -- degrees one may lean to either side
-	-- all of them are blown by the same wind: it goes to the right of the run whichever foot it was, `out` counted from the
-	-- middle of the run, which is that many studs from a foot
-	wind: number?,
 	influence: number?, -- LightInfluence
 	soft: boolean?, -- left out at low quality
 }
@@ -168,6 +161,11 @@ export type Burst = {
 	every: number?, -- only every so many steps (1) ...
 	first: number?, -- ... of which this one (0)
 	color: string?, -- instead of the trail's own colours
+	after: number?, -- a "step" one: seconds after the step
+	-- to the side of the foot: it starts so many studs outwards and so many over the ground, and a layer with `dir` "back"
+	-- flies outwards
+	out: number?,
+	high: number?,
 }
 
 export type Walk = {
@@ -250,12 +248,10 @@ TrailWalk.SETTLE = 0.14 -- seconds a mark takes to come down to its size
 TrailWalk.LAST = 0.6 -- share of a step's life at which its "fade" bursts go up
 TrailWalk.REST = 0.6 -- seconds of standing after which a run is a new one
 TrailWalk.CLOSE = 10.4 -- studs a second a print comes nearer to the camera: less than the runner goes, so never over his feet
-TrailWalk.SAIL_FRONT = { 0.45, 2.3 } -- after so many seconds a sail is drawn so many studs nearer: over every strip on the ground
 TrailWalk.BAND = 12 -- studs between two steps at most for a band
 TrailWalk.STEEP = 0.5 -- the ground's normal under this: a wall, no marks
 local STRIDE = { 0.6, 0.235, 2.4, 9 } -- a step's length: at no speed, more per stud a second, the shortest, the longest
 local FLARE = 0.07 -- seconds a splinter flares round its bounce
-local STAND, SWING = 86, 15 -- a sail seen from its right: degrees off the ground; how far from over it that starts
 local TAU = math.pi * 2
 
 local function clamp01(v: number): number
@@ -515,30 +511,9 @@ function TrailWalk.reach(band: Band, age: number): (number, number, number)
 		band.tip + (1 - band.tip) * smooth((age - 0.6 * band.draw) / (0.9 * band.draw))
 end
 
--- How a sail (`lean`) leans to an eye that stands `aside` studs to the right of its foot and `over` studs above it: radians
--- off the ground, and its width. It would be a thread to an eye in its own plane, so it swings past that quickly.
-function TrailWalk.sail(band: Band, aside: number, over: number): (number, number)
-	local eye = math.deg(math.atan2(over, aside)) -- 90 = right over it, less from the right
-	local lean = band.lean or 0
-	lean = math.rad(lean + (STAND - lean) * smooth((90 - SWING - eye) / 12))
-	return lean, math.min(band.width, (band.high or math.huge) / math.sin(lean))
-end
-
--- A sail's height at a step `age` seconds old, share of its full one: the wind lifts it out of the snow, at last it sinks a
--- little. By the step alone: two sails are the same height where they meet, so they are one veil.
-function TrailWalk.swell(life: number, age: number): number
-	return (0.3 + 0.7 * smooth(age / 0.42)) * (1 - 0.3 * smooth((age / life - 0.55) / 0.45))
-end
-
--- The same at both ends of a sail to a step `age` seconds old from one `old` seconds old, `reach` of the way there.
-function TrailWalk.swells(life: number, old: number, age: number, reach: number): (number, number)
-	local from, to = TrailWalk.swell(life, old), TrailWalk.swell(life, age)
-	return from, math.max(0.05, from + (to - from) * reach)
-end
-
--- Where in its picture (pictures along U) a strip to `step` begins at `clock`.
-function TrailWalk.start(band: Band, step: Step, clock: number): number
-	return clock * (band.flow or 0) + (step.n - 1) / (band.tile or 1)
+-- Where in its picture (pictures along U) a strip to `step` begins.
+function TrailWalk.start(band: Band, step: Step): number
+	return (step.n - 1) / (band.tile or 1)
 end
 
 -- The place in a list of colours spread evenly over a life, at `u` (0..1): the two round it and the share of the second.
@@ -596,8 +571,29 @@ function TrailWalk.throws(burst: Burst, step: Step): boolean
 	return step.n % (burst.every or 1) == (burst.first or 0)
 end
 
+-- Whether a "step" burst goes up in the frame that made its step `age` seconds old, `dt` seconds long.
+function TrailWalk.due(burst: Burst, age: number, dt: number): boolean
+	local after = (burst.after or 0) - 1e-6 -- between two frames: never twice
+	return burst.at == "step" and age >= after and age - dt < after
+end
+
+-- Where a burst starts, and the flat way its host looks: along the run, or for one to the side against the way it flies.
+function TrailWalk.throwAt(burst: Burst, step: Step): (number, number, number, number, number)
+	local out = burst.out
+	local x, y, z = step.x - step.dx * burst.back, step.y + (burst.high or 0.15), step.z - step.dz * burst.back
+	if not out then
+		return x, y, z, step.dx, step.dz
+	end
+	local rx, rz = -step.dz * step.side, step.dx * step.side
+	return x + rx * out, y, z + rz * out, -rx, -rz
+end
+
 -- Whether `step` leaves `stand`.
 function TrailWalk.stands(stand: Stand, step: Step, low: boolean): boolean
+	local spare = stand.spare
+	if spare and step.n % spare[1] == spare[2] then
+		return false
+	end
 	return step.runner == 0 and step.n % stand.every == stand.first and not (stand.soft and low)
 end
 
@@ -612,7 +608,7 @@ function TrailWalk.stand(stand: Stand, life: number, age: number): (number, numb
 	local up = clamp01(t / stand.grow)
 	-- up past its height, then back to it
 	local tall = smooth(up) * (1 + stand.over * math.sin(math.pi * clamp01(t / stand.grow - 0.45)))
-	local gone = smooth((u - stand.fade) / (1 - stand.fade))
+	local gone = smooth((u - stand.fade) / ((stand.gone or 1) - stand.fade))
 	return tall * (1 - stand.sink * gone),
 		0.35 + 0.65 * smooth(up), -- it grows whole, not out of a flat streak
 		(1 - stand.alpha) * smooth((up - 0.3) * 2) * (1 - gone),
@@ -622,11 +618,13 @@ end
 -- Where a stand is `age` seconds after its step: the middle of its foot on the ground, and the flat way its picture's +U
 -- goes: away from the run. (It faces the camera and only keeps to that side.)
 function TrailWalk.place(stand: Stand, life: number, step: Step, age: number): (number, number, number, number, number)
-	local side = if stand.wind then 1 elseif stand.across then -step.side else step.side
+	local side = if stand.across then -step.side else step.side
 	local rx, rz = -step.dz * side, step.dx * side -- outwards
 	local u = clamp01(age / life)
 	local out = stand.out
-		- (if stand.wind then step.side * stand.wind else 0)
+		+ (stand.fling or 0) * clamp01(
+			((age - stand.delay) / (life - stand.delay) - stand.fade) / ((stand.gone or 1) - stand.fade)
+		)
 		+ stand.sway * math.sin(TAU * (age * 0.55 + step.n * 0.37))
 	local on = stand.follow * (1 - (1 - u) * (1 - u)) - stand.back
 	local ox, oz = rx * out + step.dx * on, rz * out + step.dz * on
