@@ -18654,3 +18654,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Sztuka `art/zespol/jaskinie/{leze,krypta,mchy,kurhan,kuznia,grota,nora,serce}/` (`vgra_*.jpg`, `WPISY.md`); `tools/kit/cave_models.py`,
   `Data/CaveModels`, `Data/CaveShapes` i fixture; 8 paczek + `CO-WGRAC-jaskinie-R05.txt` w `do_importu/` (import od nowa).
 - `Util/CaveModels` (nazwy do 50 znaków), `Data/Maps` (`maxParts` jaskiń), `tools/maps/caveview.py` (woda), test `cavemodels.spec`. Bez Studio.
+
+## 2026-12-24 poprawki po teście walki z bossem
+- `UI/HudSlots.bind` (`keep`, `absorb`, `put`), `DeathService`, `Logic/Respawn`, `Hud/DeathScreen`, `DungeonService.leaveNow`; testy
+  `hudslots.spec`, `respawn.spec`.

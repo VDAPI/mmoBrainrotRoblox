@@ -8895,3 +8895,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   odbioru. Każda sala ma jedną dużą rzecz na wprost wejścia, zwykle siedzibę jej potworów.
 - 2026-12-24 (jaskinie R05): import 3D w Studio ucina nazwy siatek na 50 znakach, więc `Util/CaveModels` porównuje tylko tyle (dziesięciu części
   Kopca i sal Azgora, Morvane i Vaelgratha nie było w grze). Limit części jaskini 1000: 650–800 było sprzed modeli z Blendera.
+
+- 2026-12-24 (test bossa): Studio odkłada sygnały (deferred), więc flaga „to nasz zapis” w `HudSlots.bind` nie działała i element
+  HUD wracał na miejsce sprzed poznania rozmiaru ekranu (pasek bossa poza ekranem). Teraz wartość elementu poznaje się po tym, że
+  różni się od ostatnio zapisanej.
+- 2026-12-24 (śmierć): po liczniku bez wyboru jest miasto od razu, tak jak pokazuje ekran. Wybór czeka jeszcze 60 s tylko przy
+  Kleryku obok, przy powrotach do walki z bossem i po płatnym albo VIP pominięciu licznika (`Logic/Respawn.staysOpen`).
+- 2026-12-24 (sala bossa): w walce wychodzi się portalem przy wejściu na arenę; „Wyjdź teraz” jest tylko po wygranej.

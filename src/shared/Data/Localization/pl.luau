@@ -2036,6 +2036,7 @@ return {
 	["dungeon.queue.notBusy"] = "Loch jest wolny, możecie wejść.",
 	["dungeon.returned"] = "{name} wraca",
 	["dungeon.exitIn"] = "Wyjście za {time}",
+	["dungeon.error.fightOn"] = "Trwa walka: wyjdziesz portalem przy wejściu na arenę.",
 	["dungeon.leaveNow"] = "Wyjdź teraz",
 	["death.backToFight"] = "Do walki ({n})",
 	["boss.timeLeft"] = "Pozostały czas: {time}",

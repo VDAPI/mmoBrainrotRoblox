@@ -2036,6 +2036,7 @@ return {
 	["dungeon.queue.notBusy"] = "The dungeon is free, you can enter.",
 	["dungeon.returned"] = "{name} is back",
 	["dungeon.exitIn"] = "Exit in {time}",
+	["dungeon.error.fightOn"] = "Fight on: leave through the portal by the entrance.",
 	["dungeon.leaveNow"] = "Leave now",
 	["death.backToFight"] = "Rejoin ({n})",
 	["boss.timeLeft"] = "Time left: {time}",

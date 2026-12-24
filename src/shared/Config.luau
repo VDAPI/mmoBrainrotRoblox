@@ -308,7 +308,8 @@ local Config = {
 		statusRefresh = 1800, -- seconds: safety re-check of the subscription status while in game
 		endWarnDays = 3, -- AUD-sklep (audit vip P5): a toast this many days before a non-renewing subscription ends
 	},
-	-- S22: after the countdown the player picks "city" or "here"; no pick in this many seconds = the city.
+	-- S22: where the choice stays open after the countdown (Logic/Respawn.staysOpen), no pick in this many seconds = the
+	-- city; elsewhere the city acts when the countdown ends.
 	DeathChoiceTimeout = 60,
 	-- S22: respawn protection (1 HP, no damage, monsters ignore, no PvP; ends early on any attack).
 	RespawnShieldSeconds = 10,

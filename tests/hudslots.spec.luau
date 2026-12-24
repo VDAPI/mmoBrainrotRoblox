@@ -336,3 +336,78 @@ T.describe("HUD column boxes (package A review)", function()
 		T.expect(chain).toBe("box -> height -> folded -> forced -> HudSlots.forced")
 	end)
 end)
+
+-- A GuiObject with Roblox's deferred signals: a change is heard only at `flush`, after everything that ran before it.
+local function deferredItem(values: { [string]: any })
+	local store, listeners, queue = values, {} :: { [string]: { () -> () } }, {} :: { string }
+	local item = setmetatable({}, {
+		__index = function(_, key: string): any
+			if key == "GetPropertyChangedSignal" then
+				return function(_, property: string): any
+					return {
+						Connect = function(_, fn: () -> ())
+							listeners[property] = listeners[property] or {}
+							table.insert(listeners[property], fn)
+							return function() end
+						end,
+					}
+				end
+			end
+			return store[key]
+		end,
+		__newindex = function(_, key: string, value: any)
+			if store[key] ~= value then
+				store[key] = value
+				table.insert(queue, key)
+			end
+		end,
+	}) :: any
+	return item,
+		function()
+			while #queue > 0 do
+				for _, fn in listeners[table.remove(queue, 1) :: string] or {} do
+					fn()
+				end
+			end
+		end
+end
+
+T.describe("HudSlots.bind with deferred signals (boss test 2026-12-24)", function()
+	T.it("keeps the place an element takes when the screen's size arrives", function()
+		for _, elementFirst in { true, false } do
+			local graph, HudSlots = column(0, 0)
+			local item, flush = deferredItem({ Position = "off screen", AnchorPoint = "corner" })
+			local size = graph.stubs["src/client/UI/Scale"].HudSize
+			local function own()
+				item.Position = "top of the screen"
+			end
+			HudSlots.bind(graph.scope, "bossBar", item, { scale = false, hide = false })
+			flush()
+			if elementFirst then
+				own()
+			end
+			size:set({ X = 1920, Y = 1000 })
+			if not elementFirst then
+				own()
+			end
+			flush()
+			T.expect(item.Position).toBe("top of the screen")
+			size:set({ X = 1280, Y = 720 })
+			flush()
+			T.expect(item.Position).toBe("top of the screen")
+			T.expect(table.concat(graph.errors, " | ")).toBe("")
+		end
+	end)
+
+	T.it("shows an element again once the player stops hiding it", function()
+		local graph, HudSlots = column(1920, 1000)
+		local item, flush = deferredItem({ Visible = true })
+		HudSlots.bind(graph.scope, "bossBar", item, { scale = false, place = false })
+		HudSlots.Draft:set({ pc = { bossBar = { hidden = true } } })
+		flush()
+		T.expect(item.Visible).toBe(false)
+		HudSlots.Draft:set({})
+		flush()
+		T.expect(item.Visible).toBe(true)
+	end)
+end)
