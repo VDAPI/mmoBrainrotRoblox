@@ -1238,7 +1238,7 @@ SPECS = {
     # The Board under the Antlers (miasto.tablica v2): the whole place with Huntmaster Dalibor's spot, 1:1. Its front
     # (the notes, the lanterns, the steps) faces Blender +Y, so the placement turns it (rot 0 faces the board south).
     'city_huntboard_01': {
-        'label': 'miasto.tablica v2', 'glb': 'v02.glb', 'hide': [], 'cap': 9,
+        'label': 'miasto.tablica v3', 'glb': 'v03.glb', 'hide': [], 'cap': 9,
         'nocollide': ('kosc', 'gont', 'skora', 'trawa', 'pinezka', 'pieczec', 'rog', 'zloto'),
         'lights': [point((-5.15, 2.15, 8.05), 16, 1.4), point((5.15, 2.15, 8.05), 16, 1.4)],
         'npcs': {'questboard': ((0, 1.0, 1.5), (0, 8.0)), 'huntmaster': ((-12.0, 4.0, -0.61), (-8.0, 14.0))},

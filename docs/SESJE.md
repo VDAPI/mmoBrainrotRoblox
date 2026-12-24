@@ -18718,3 +18718,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - 11 nowych modeli (`art/zespol/miasto/{rynek-zycie3,nabrzeze-arena,przy-drzwiach}`) i `krag-kamieni` v3; `Logic/TownFurniture` SCENES, `TownGen/{Furniture,Doors,Slopes}`,
   `Logic/TownSlopes`, `Data/Town/slopes` (`tools/town_slopes.luau`, na końcu `regen.sh`), krzaki w ogrodach z modeli; test `townslopes.spec`. Pliki
   i `CO-WGRAC-miasto-R31.txt` w `art/zespol/miasto/do_importu/`. Bez Studio.
+
+## Miasto R32 (2026-12-24)
+- Zdjęty ciemny pierścień bruku wokół pomnika; bruk do muru nabrzeża po zachodniej stronie Rynku (`APPROACHES`).
+- Domy na Łowieckiej i Karczemnej (`INFILL_LINES` flat 4), głazy pod katedrą w skupiskach (Logic/TownSlopes).
+- Modele: tablica łowów v3 (niskie ramy na skóry), kwiaty w skrzynkach kamienic (art okienne-kwiaty).
