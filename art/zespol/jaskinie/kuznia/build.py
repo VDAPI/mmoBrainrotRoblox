@@ -952,7 +952,7 @@ def heartcore():
     for R, rx, ry, w in ((12, 14, 0, 1.1), (10.0, 66, 28, .95), (8.0, -48, 40, .8)):
         Q = at(*c, rx=rx, ry=ry); lathe('brass', [(R - .7, -w), (R, -w), (R, w), (R - .7, w)], 24, Q, False); rivets('iron', R + .02, 0, 12, Q, .34)
     for i in range(4):
-        a = pi / 4 + i * pi / 2; chain('iron', (math.cos(a) * 11.6, math.sin(a) * 11.6, 28.6), (math.cos(a) * 8.6, math.sin(a) * 8.6, 52), 0, 2.6, w=.42)
+        a = pi / 4 + i * pi / 2; chain('iron', at(*c, rx=14) @ Vector((math.cos(a) * 11.65, math.sin(a) * 11.65, .6)), (math.cos(a) * 8.6, math.sin(a) * 8.6, 52), 0, 2.6, w=.42)
 
 
 def firstanvil():

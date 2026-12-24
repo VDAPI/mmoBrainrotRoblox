@@ -66,3 +66,4 @@
 - **Poprawka po kadrach**: łańcuch Gardzieli wisi wzdłuż zachodniej ściany (nic nie przecina kolosa z progu); z `CaveShapes` usunięty `lavafall` przy jeziorze (lała się z powietrza),
   zdjęty jeden `rock_hang` przy dłoni kolosa. Golem: ręka po stronie filara dochodzi do tułowia i ma bark (wyglądała na osobną). Fioletowe i błękitne kryształy to żyły rudy silnika
   (`Kit.vein`): w grze stoi pod nimi skała węzła, podgląd jej nie rysuje.
+- **Sala 7**: łańcuchy `heartcore` sięgają pochylonej obręczy (dwa kończyły się nad nią w powietrzu).

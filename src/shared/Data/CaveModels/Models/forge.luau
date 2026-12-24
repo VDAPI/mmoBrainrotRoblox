@@ -917,8 +917,8 @@ models.cave_forge_heartcore_01 = {
 		{
 			n = "cave_forge_heartcore_01_iron__Metal",
 			part = "iron",
-			c = { 0, 0, 34.729 },
-			s = { 23.995, 23.282, 35.784 },
+			c = { 0, 0, 34.728 },
+			s = { 23.995, 23.282, 35.782 },
 			color = "#2B2E35",
 			m = "Metal",
 		} :: any,
