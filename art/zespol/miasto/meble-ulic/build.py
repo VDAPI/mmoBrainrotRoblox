@@ -35,6 +35,8 @@ BASE = '1' if FIX else VAR
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
 VERSION = 'v' + VAR
+BEAMS_OK = '--beams-ok' in argv     # beams right side out (R26)
+OUT = arg('--out', HERE)
 EXPORT = '--no-glb' not in argv
 rng = random.Random(1300 + int(BASE))
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -211,6 +213,8 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True, dirt=True):
         u = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
     s = t.cross(u).normalized()
     n = s.cross(t).normalized()
+    if BEAMS_OK:       # the frame above is left-handed: these beams came out inside out (black in the game)
+        s = -s
     R = Matrix((s, n, t)).transposed().to_4x4()
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
@@ -487,17 +491,17 @@ def v1_drogowskaz():
             # pale painted field + ink letters on both faces
             inner = [(0.4, -h / 2 + 0.08), (L - 0.47, -h / 2 + 0.08), (L - 0.13, 0.0), (L - 0.47, h / 2 - 0.08),
                      (0.4, h / 2 - 0.08)]
-            for sgn in (-1, 1):
+            for sgn in (-1, 1):     # the painted fields faced into the boards before (unseen in the game)
                 yy = sgn * (t / 2 + 0.006)
                 pp = [(x_, yy, z_) for x_, z_ in inner]
-                put('farba_jasna', pp if sgn > 0 else pp[::-1], [[0, 1, 2, 3, 4]])
+                put('farba_jasna', pp if (sgn > 0) != BEAMS_OK else pp[::-1], [[0, 1, 2, 3, 4]])
                 n = 3 if L > 2.2 else 2
                 for k in range(n):
                     x0 = 0.55 + k * (L - 1.25) / n
                     wl = (L - 1.25) / n * rng.uniform(0.55, 0.8)
                     q = [(x0, yy + sgn * 0.004, -0.07), (x0 + wl, yy + sgn * 0.004, -0.07),
                          (x0 + wl, yy + sgn * 0.004, 0.07), (x0, yy + sgn * 0.004, 0.07)]
-                    put('druk', q if sgn > 0 else q[::-1], [[0, 1, 2, 3]])
+                    put('druk', q if (sgn > 0) != BEAMS_OK else q[::-1], [[0, 1, 2, 3]])
             # iron strap holding the board to the post
             box('zelazo', (0.34, 0, 0), (0.12, t + 0.06, h + 0.08), bottom=True)
     # small brace blocks under the lantern so the top reads heavy (roof + light), not a thin stick
@@ -576,7 +580,8 @@ def v1_studnia():
 
 
 def v1_koryto():
-    """Plank trough with iron bands on two stone blocks, hand pump at one end, hitching rail with rings behind."""
+    """Plank trough with iron bands on two stone blocks, hand pump at one end, tie rings on its front (R26: the
+    hitching rail with its hanging rings read as a gallows)."""
     L, Wd, H = 6.2, 1.5, 1.15
     z0 = 0.45
     for x in (-2.2, 2.2):
@@ -602,17 +607,19 @@ def v1_koryto():
     beam('zelazo', (px + 0.3, py, 2.9), (px + 0.55, py + 0.1, 3.4), 0.1, 0.1, dirt=False)  # pivot bracket
     beam('zelazo', (px + 0.55, py + 0.1, 3.4), (px + 0.9, py - 1.2, 3.95), 0.1, 0.1, dirt=False)   # handle up
     beam('drewno', (px + 0.9, py - 1.2, 3.95), (px + 1.0, py - 1.6, 4.1), 0.16, 0.16, dirt=False)
-    # hitching rail (two posts + rail; rings)
-    ry = Wd / 2 + 1.15
-    for x in (-2.8, 1.0):
-        beam('belki', (x, ry, 0), (x + jit(0.06), ry + jit(0.06), 3.0), 0.34, 0.34)
-    beam('drewno_stare', (-3.15, ry, 2.72), (1.35, ry + 0.02, 2.64 + jit(0.04)), 0.22, 0.2)
-    for x in (-1.6, -0.2):
-        lathe('zelazo', (x, ry - 0.14, 2.42), [(0.16, -0.03), (0.2, 0.0), (0.16, 0.03)], 6, closed=True,
+    for _ in range(5):
+        jit(0.05)        # the rail's draws stay: everything after keeps its place
+    # tie rings lying on the front board, each on an iron staple; an old board across the end for buckets
+    for x in (-1.15, 1.15):
+        lathe('zelazo', (x, -Wd / 2 - 0.05, z0 + 0.62), [(0.17, -0.035), (0.22, 0.0), (0.17, 0.035)], 6, closed=True,
               rot=(math.pi / 2, 0, 0))
-    # wet cobbles and hay bits
-    put('blotko', [(-3.6, -1.6, 0.03), (-0.5, -1.9, 0.03), (2.8, -1.5, 0.03), (3.4, -0.9, 0.03), (-3.3, -0.9, 0.03)],
-        [[0, 1, 2, 3, 4]])
+        beam('zelazo', (x, -Wd / 2 + 0.02, z0 + 0.84), (x, -Wd / 2 - 0.12, z0 + 0.84), 0.16, 0.1, dirt=False)
+    beam('drewno_stare', (1.45, -Wd / 2 - 0.1, z0 + H + 0.05), (1.5, Wd / 2 + 0.08, z0 + H + 0.05), 0.55, 0.1)
+    # trodden wet earth all round the trough, its edge run down into the ground
+    rim = [(-3.6, -0.3), (-2.9, -1.55), (-0.6, -1.9), (2.0, -1.65), (3.4, -0.75), (3.25, 0.9), (2.5, 1.95), (0.4, 2.113),
+           (-1.9, 1.7), (-3.2, 0.95)]
+    put('blotko', [(x, y, -0.006) for x, y in rim] + [(x * 0.86, y * 0.86, 0.03) for x, y in rim],
+        [list(range(10, 20))] + [[i, (i + 1) % 10, 10 + (i + 1) % 10, 10 + i] for i in range(10)])
     for (x, y) in ((-1.4, -1.2), (0.6, -1.3), (2.0, -1.1)):
         tuft('siano', x, y, 0.35, 2, 0.03)
     moss(-2.6, -0.85, 0.35, 0.3)
@@ -1292,7 +1299,7 @@ if EXPORT:
         PARENTS[name].select_set(True)
         for o in OBJS[name]:
             o.select_set(True)
-        out = os.path.join(HERE, '%s_%s.glb' % (VERSION, name))
+        out = os.path.join(OUT, '%s_%s.glb' % (VERSION, name))
         bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
                                   export_apply=True, export_materials='EXPORT')
         print('GLB', out, os.path.getsize(out))

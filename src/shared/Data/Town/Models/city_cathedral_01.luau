@@ -38,7 +38,7 @@ return {
 		["swiatynia_sadza"] = "#3F3D3B",
 		["swiatynia_sadza_ciemna"] = "#2A2826",
 		["swiatynia_smuga"] = "#FFD9A0",
-		["swiatynia_szklo_blekit"] = "#405E96",
+		["swiatynia_szklo_blekit"] = "#26385A",
 		["swiatynia_szklo_zloto"] = "#B37D40",
 		["swiatynia_tkanina"] = "#1E2A44",
 		["swiatynia_tkanina_zlota"] = "#B8924A",

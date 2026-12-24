@@ -18601,6 +18601,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 znaczniki ciosów nad podłogami jaskiń
 - `Vfx/GroundTelegraph` (`raise`), `Vfx/HazardFx`, `Config.Telegraph.caveRaise`, test posadzek w `tests/bosshalls.spec`.
 
+## 2026-12-24 styk modeli świata z terenem
+- `tools/swiat/styk_z_terenem.py` (podłogi na równi, zakopane, wiszące), `terrain=` w `tools/world_audit.luau`, pady `over` i dziury z
+  wodą (`Logic/WorldModels`, `World/WorldModelWriter`), relief w `tools/kit/world_models.py`; opis w `docs/zespol/swiat/WIEKSZE-MIEJSCA.md`.
+
 ## 2026-12-24 miasto: pierzeje Rynku, bruk i kolory (po przeglądzie krytyka)
 - `Logic/KitPaint` + test, `Util/KitAssets`, `Util/TownModels`, `TownFxController`, `BlueprintBuild`; `docs/miasto/tools/plan.py`
   (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
@@ -18624,3 +18628,12 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Sztuka `art/zespol/jaskinie/twierdza/` (v4, koszary v5 z większym wyłomem, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
   `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
 - `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.
+## 2026-12-24 jaskinie: poprawki wspólne po zrzutach z gry
+- `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
+  `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.
+
+## Miasto R26: życie na placach (2026-12-24)
+- Modele (`art/zespol/miasto/rynek-zycie` v2, `przedpola` v2): ogródek karczmy, podest herolda, wóz, stragan owoców,
+  skład kuźni, hałda rudy, strzelnica, kasa areny; `okna`: 33 poprawione GLB pod starymi nazwami (krzyże w oknach,
+  wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
+- Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.

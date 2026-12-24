@@ -122,6 +122,18 @@ describe("Cave models: the data", function()
 		end
 	end)
 
+	it("gives bare bones and paper a grain and dims only what is bright", function()
+		expect(CaveModels.material("bone", "SmoothPlastic")).toBe("Limestone")
+		expect(CaveModels.material("beast_bone", "SmoothPlastic")).toBe("Limestone")
+		expect(CaveModels.material("hole", "SmoothPlastic")).toBe("SmoothPlastic")
+		expect(CaveModels.material("bone", "Neon")).toBe("Neon")
+		local r, g, b = CaveModels.tone(0.8, 0.7, 0.6, "Limestone")
+		expect(r < 0.65 and r > 0.6).toBe(true)
+		expect(math.abs(g / r - 0.7 / 0.8) < 1e-6 and math.abs(b / r - 0.6 / 0.8) < 1e-6).toBe(true)
+		expect((CaveModels.tone(0.4, 0.3, 0.2, "Slate"))).toBe(0.4)
+		expect((CaveModels.tone(1, 0.9, 0.5, "Neon"))).toBe(1)
+	end)
+
 	it("replaces Builds that exist, by every name of the list", function()
 		local source = ""
 		-- one a line: every cave's commit goes in alone
@@ -201,7 +213,11 @@ describe("Cave models: the rooms' soft lights", function()
 		for id, map in Data.maps do
 			local T = assert(CaveTerrain.get(id))
 			local fills = CaveModels.fills(id)
-			expect(`{id} {#fills}`).toBe(`{id} {if map.fill then #T.rooms else 0}`)
+			local want = 0
+			for _, room in T.rooms do
+				want += if room.role ~= "niche" and room.r >= CaveModels.FILL.great then 3 else 1
+			end
+			expect(`{id} {#fills}`).toBe(`{id} {if map.fill then want else 0}`)
 			for _, l in fills do
 				n += 1
 				local c = T.column(l.p[1], l.p[3])

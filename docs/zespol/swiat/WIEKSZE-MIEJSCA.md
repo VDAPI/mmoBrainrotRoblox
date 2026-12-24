@@ -173,3 +173,24 @@ siedziby dają budowle generatora. `world_audit` i `world_room` mierzą teraz ta
   grobla do wschodniego brzegu. Kładka biegnie nad wodą do północnego brzegu. Miejsce zadania (`witchHut`) idzie za kotłem.
 - **Nawiedzone Ruiny:** szerokie wejście to wyrwa w zachodnim murze. Brama między basztami ma w sztuce 6,5, teraz 9,4;
   14 w samej bramie wymagałoby skali 2,2.
+
+## Styk modelu z terenem (2026-12-24)
+
+Sprawdza to `tools/swiat/styk_z_terenem.py`:
+
+```
+lune run tools/world_audit.luau <mapa> terrain=<katalog>
+python3 tools/swiat/styk_z_terenem.py <katalog> [miejsca…] [lista] [json=<plik>] [przed=<plik>]
+```
+
+Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (migotanie), `pod` podłoga pod terenem,
+`dubel` dwie części samego modelu na równi (pomaga tylko zmiana modelu), `warga` krawędź arkusza nad ziemią obok (długość),
+`wisi` liczba części w powietrzu. Teren stojący celowo na modelu (wydma, łacha) też liczy się jako `pod`.
+
+- **`sink`**: płaskie podłogi leżą w sztuce na z = 0, więc `sink = 0` daje migotanie, a dodatni je zakopuje. Mały ujemny
+  `sink` (−0,06…−0,2) podnosi model ponad ziemię.
+- **`relief`** (`tools/kit/world_models.py`): teren 0,35 pod własnym gruntem modelu zamiast dziesiątek padów. `skirt` ciągnie
+  ziemię poza krawędź arkusza, `cap` ogranicza wysokość (skarpy), `bed` głębokość (stawy). Opis: `ground_relief`.
+- **`over = true`** w padzie: rysowany po reliefie i tylko tam, gdzie jest wyższy (wydma na piasku modelu, trawa na krawędzi).
+- **`water`** w dziurze (`holes`): dziura napełniona wodą do tej wysokości nad podstawą (niecka pod wodospadem niedźwiedzi).
+- Przy drodze przejścia (`walk`) pad nie może podnieść ziemi: robią to `levels` w `Data/Terrain/Passes` (brzegi brodu).

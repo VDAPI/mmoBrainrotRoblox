@@ -1118,7 +1118,10 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			for k = 1, nz do
 				local x, z = x0 + V * (i - 0.5), z0 + V * (k - 0.5)
 				local c = column(x, z)
-				if not c.open then
+				if math.max(math.abs(x), math.abs(z)) > HALF - V then
+					-- 2026-12-24: the outermost cells stay rock (the queen's niche of the lair opened into the void)
+					c = { open = false, floor = 0, ceiling = 0, floorMat = mats.wall, room = nil }
+				elseif not c.open then
 					-- the walls too: a rock cell is drawn LIFT into the room beside it, so the cells the room reaches stay air
 					for _, d in SIDES do
 						local beside = column(x + d[1] * LIFT, z + d[2] * LIFT)

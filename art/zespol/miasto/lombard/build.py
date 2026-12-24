@@ -21,7 +21,11 @@ Origin: house centre at street level (z = 0). Export: one mesh per (group, mater
 (walls, ground floor, interior, porch, props), `dach_<mat>__<RobloxMaterial>` (roof, ceiling, every wall part above
 the ground-floor ceiling: the game hides them when the player is inside). Render-only helpers are not exported.
 
-    python3 art/zespol/miasto/lombard/build.py --variant A [--render 1,2,3] [--samples 32] [--pct 100] [--no-glb]
+A3 = A2 (the one in the game) with windows without a cross (two upright mullions) and no gable hoist
+(R26: a rope and a load on a single arm read as a gallows), single braces instead of the X of beams; beams and the gables' plaster no longer inside
+out.
+
+    python3 art/zespol/miasto/lombard/build.py --variant A3 [--render 1,2,3] [--samples 32] [--pct 100] [--no-glb]
 """
 import bpy, bmesh, sys, os, math, random
 from contextlib import contextmanager
@@ -43,7 +47,8 @@ SAMPLES = int(arg('--samples', '32'))
 VERSION = 'v' + VAR
 EXPORT = '--no-glb' not in argv
 
-A2 = VAR == 'A2'                 # A + critic fixes (front stair, lower house, fuller shop)
+A3 = VAR == 'A3'                 # A2 + windows without a cross, no hanging rope
+A2 = A3 or VAR == 'A2'           # A + critic fixes (front stair, lower house, fuller shop)
 rng = random.Random(7310 if VAR.startswith('A') else 7311)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -229,6 +234,8 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1)):
         u = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
     s = t.cross(u).normalized()
     n = s.cross(t).normalized()
+    if A3:      # the frame above is left-handed: every beam of A2 came out inside out (black in the game)
+        s = -s
     R = Matrix((s, n, t)).transposed().to_4x4()
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
@@ -384,8 +391,12 @@ def window(W, o, outside_only=False, frame_m='belki', lattice=False):
     for (aa0, aa1, zz0, zz1) in ((a0 - fw, a0 + 0.06, z0, z1), (a1 - 0.06, a1 + fw, z0, z1),
                                  (a0 - fw, a1 + fw, z1 - 0.06, z1 + fw)):
         W.slab(frame_m, aa0, aa1, zz0, zz1, -0.35, 0.14)
-    W.slab(frame_m, am - 0.08, am + 0.08, z0, z1, -0.32, -0.12)
-    W.slab(frame_m, a0, a1, zm - 0.08, zm + 0.08, -0.32, -0.12)
+    if A3:
+        for k in (-1, 1) if a1 - a0 >= 1.5 else ():
+            W.slab(frame_m, am + k * (a1 - a0) / 6 - 0.07, am + k * (a1 - a0) / 6 + 0.07, z0, z1, -0.32, -0.12)
+    else:
+        W.slab(frame_m, am - 0.08, am + 0.08, z0, z1, -0.32, -0.12)
+        W.slab(frame_m, a0, a1, zm - 0.08, zm + 0.08, -0.32, -0.12)
     pm = 'okna' if o.get('glow') else 'szyba_ciemna'
     W.face(pm, a0, a1, z0, z1, -0.24)
     if lattice:   # diamond leading on the panes (thin dark bars)
@@ -905,6 +916,18 @@ def build_A():
             blocked = any(o['a0'] < eb and o['a1'] > ea for o in ops)
             if blocked:
                 continue
+            if A3:      # one brace per bay leaning to the middle of the wall (A2: four halves of an X); a wide bay gets posts
+                nb_ = max(1, round((eb - ea) / 4.4))
+                cut = [ea + (eb - ea) * k / nb_ for k in range(nb_ + 1)]
+                for k, (ba, bb) in enumerate(zip(cut, cut[1:])):
+                    if k:
+                        W.beam('belki', ba, F + 0.5, ba, G1 - 0.6, 0.38, 0.32)
+                    side = (ba + bb) / 2 - L / 2
+                    if abs(side) < 0.6:
+                        continue
+                    pa, pb = (ba + 0.2, bb - 0.2) if side < 0 else (bb - 0.2, ba + 0.2)
+                    W.beam('belki', pa, F + 0.5, pb, G1 - 0.6, 0.32, 0.3)
+                continue
             mid = (ea + eb) / 2
             W.beam('belki', ea + 0.2, F + 0.5, mid, F + 4.2, 0.32, 0.3)
             W.beam('belki', eb - 0.2, F + 0.5, mid, F + 4.2, 0.32, 0.3)
@@ -1145,7 +1168,11 @@ def build_A():
             for i, (ea, eb) in enumerate(zip(edges, edges[1:])):
                 if eb - ea < 1.4 or any(o['a0'] < eb and o['a1'] > ea for o in ops):
                     continue
-                if frame_style == 0:     # St Andrew's cross
+                if frame_style == 0 and A3:     # one brace per bay, leaning to the middle of the wall
+                    up_ = (ea + eb) / 2 < L / 2
+                    W.beam('belki', (ea if up_ else eb) + (0.15 if up_ else -0.15), z0 + 1.0,
+                           (eb if up_ else ea) + (-0.15 if up_ else 0.15), z1 - 0.55, 0.32, 0.28)
+                elif frame_style == 0:   # St Andrew's cross
                     W.beam('belki', ea + 0.15, z0 + 1.0, eb - 0.15, z1 - 0.55, 0.3, 0.28)
                     W.beam('belki', eb - 0.15, z0 + 1.0, ea + 0.15, z1 - 0.55, 0.3, 0.28)
                 else:                    # long brace
@@ -1251,7 +1278,8 @@ def build_A():
         for (yy, out) in ((yf, -1), (yb, 1)):
             zt = ZE + xa * math.tan(PITCH) - 0.1 + 0.45 * math.tan(PITCH)
             pts = [(-xa, yy + out * 0.1, G3), (xa, yy + out * 0.1, G3), (0, yy + out * 0.1, zt)]
-            tri('tynk', pts if out > 0 else pts[::-1])
+            if not A3:
+                tri('tynk', pts if out > 0 else pts[::-1])
             beam('belki', (-xa, yy + out * 0.05, G3), (0, yy + out * 0.05, zt), 0.45, 0.34, up=(0, out, 0))
             beam('belki', (xa, yy + out * 0.05, G3), (0, yy + out * 0.05, zt), 0.45, 0.34, up=(0, out, 0))
             beam('belki', (-xa, yy + out * 0.05, G3 + 0.2), (xa, yy + out * 0.05, G3 + 0.2), 0.5, 0.34, up=(0, out, 0))
@@ -1269,17 +1297,36 @@ def build_A():
                     beam('belki', (sx * 2.6, yy - 0.05, G3 + 0.4), (sx * 1.4, yy - 0.05, zc - 0.2), 0.3, 0.28, up=(0, -1, 0))
             else:
                 window(Wg, opening(xa - 1.0, xa + 1.0, G3 + 1.2, zc - 0.5, glow=True, shutters=False))
-        # hoist beam with pulley, rope and a netted crate hanging over the porch
-        hz = ZE + xa * math.tan(PITCH) * 0.78
-        beam('belki_ciemne', (0, yf + 0.6, hz), (0, yf - 3.0, hz + 0.25), 0.55, 0.55)
-        beam('belki_ciemne', (0, yf - 0.1, hz - 2.0), (0, yf - 1.8, hz + 0.05), 0.3, 0.3, up=(1, 0, 0))
-        cyl('drewno_jasne', (0, yf - 2.6, hz - 0.35), 0.42, 0.18, 8, rot=(0, math.pi / 2, 0))
-        tube('lina', (0, yf - 2.6 - 0.42, hz - 0.35), (0, yf - 3.02, G2 + 1.6), 0.05, 4)
-        tube('lina', (0, yf - 2.6 + 0.42, hz - 0.35), (0.1, yf - 0.6, G3 + 0.8), 0.05, 4)
-        crate(0, yf - 3.02, G2 - 0.2, (1.4, 1.3, 1.6), 0.3, 'drewno_jasne')
-        for k in range(4):
-            a = math.pi / 4 + k * math.pi / 2
-            tube('lina', (0, yf - 3.02, G2 + 1.6), (0.9 * math.cos(a), yf - 3.02 + 0.85 * math.sin(a), G2 + 1.2), 0.04, 3)
+            if A3:      # the plaster faces out (A2's faced in, the gables were see-through), cut out at the windows
+                zc = G3 + (zt - G3) * 0.45
+                ops = [(1.2, G3 + 0.7, zc - 0.4), (0.8, zc + 0.6, zc + 2.4)] if out < 0 else [(1.0, G3 + 1.2, zc - 0.5)]
+                zs = [G3] + [z for o in ops for z in o[1:]] + [zt]
+                hw_ = lambda z: xa * (zt - z) / (zt - G3)
+                for za, zb in zip(zs, zs[1:]):
+                    hole = next((o[0] for o in ops if o[1] <= za and zb <= o[2]), None)
+                    ha, hb = hw_(za), hw_(zb)
+                    parts_ = [((-ha, za), (ha, za), (hb, zb), (-hb, zb))] if hole is None else \
+                        [((-ha, za), (-hole, za), (-hole, zb), (-hb, zb)), ((hole, za), (ha, za), (hb, zb), (hole, zb))]
+                    for p in parts_:
+                        q = [(x, yy + out * 0.1, z) for x, z in p]
+                        quad('tynk', q if out < 0 else q[::-1])
+        # hoist beam with pulley, rope and a netted crate hanging over the porch (A3: none, a bare arm read as a gallows)
+        if not A3:
+            hz = ZE + xa * math.tan(PITCH) * 0.78
+            beam('belki_ciemne', (0, yf + 0.6, hz), (0, yf - 3.0, hz + 0.25), 0.55, 0.55)
+            beam('belki_ciemne', (0, yf - 0.1, hz - 2.0), (0, yf - 1.8, hz + 0.05), 0.3, 0.3, up=(1, 0, 0))
+            cyl('drewno_jasne', (0, yf - 2.6, hz - 0.35), 0.42, 0.18, 8, rot=(0, math.pi / 2, 0))
+            tube('lina', (0, yf - 2.6 - 0.42, hz - 0.35), (0, yf - 3.02, G2 + 1.6), 0.05, 4)
+            tube('lina', (0, yf - 2.6 + 0.42, hz - 0.35), (0.1, yf - 0.6, G3 + 0.8), 0.05, 4)
+            crate(0, yf - 3.02, G2 - 0.2, (1.4, 1.3, 1.6), 0.3, 'drewno_jasne')
+            for k in range(4):
+                a = math.pi / 4 + k * math.pi / 2
+                tube('lina', (0, yf - 3.02, G2 + 1.6), (0.9 * math.cos(a), yf - 3.02 + 0.85 * math.sin(a), G2 + 1.2), 0.04, 3)
+        else:       # a pale board on the loft window's sill and a coil of rope on it (the two meshes of the old hoist stay)
+            zb = G3 + 0.7 - 0.12
+            bx('drewno_jasne', -1.35, 1.35, yf - 0.68, yf - 0.02, zb, zb + 0.12, bottom=True)
+            for k, r_ in enumerate((0.3, 0.26)):
+                cyl('lina', (0.85, yf - 0.36, zb + 0.18 + 0.11 * k), r_, 0.11, 8)
         # chimney (stone, through the right roof plane near the back)
         cx, cyy = 3.6, 5.4
         zr_here = ZE + (RX - cx) * math.tan(PITCH) - 0.6

@@ -774,9 +774,13 @@ WELLS_MOVED = {(-380, -110): (-362, -118)}
 # 2026-12-24 (night tests in the game): Limestone reads as beach sand in Studio: the walks, the market and the
 # cathedral's and the Champions' squares are cobbled like the rest (the walks stay listed: the furniture keeps off them).
 PAVING = [
-    dict(mat="Cobblestone", pts=[(106, 56), (262, 56)], w=12),
+    # R26 (the critic: "the whole lower third is bare cobbles"): the walks and a ring round the Monument in the lanes'
+    # flagstones, so the square reads as ways and quarters
+    dict(mat="Pavement", pts=[(106, 56), (262, 56)], w=12),
     # R09: bends east round the Founder's Monument's paving (r 22 with the compass rose's points)
-    dict(mat="Cobblestone", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
+    dict(mat="Pavement", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
+    dict(mat="Pavement", poly=[(round(176 + 30 * math.cos(k * math.pi / 12), 1),
+                                round(20 + 30 * math.sin(k * math.pi / 12), 1)) for k in range(24)]),
 ]
 # 2026-12-24 (the critic's review): cobbles right up to the gates' passages and the first steps of the big buildings,
 # where the streets ended in grass or a dirt alley; exported after the paving, laid over everything (the lots and
@@ -822,9 +826,7 @@ PLAZA = [
     dict(kind="Crates", x=222, z=118, rot=0),
     # 2026-12-24 (the critic: "a bare plain"): the inn's roofed tables and hucksters' goods in the south-east quarter,
     # a carter's corner by the river in the south-west
-    dict(kind="Table", x=226, z=90, rot=0), dict(kind="Table", x=250, z=108, rot=90),
-    dict(kind="Table", x=211, z=103, rot=20), dict(kind="Table", x=232, z=108, rot=0),
-    dict(kind="Barrels", x=218, z=96, rot=30), dict(kind="AppleBasket", x=236, z=88, rot=340),
+    # (R26: the tables went, the inn's garden stands there: Logic/TownFurniture.SCENES)
     dict(kind="BasketRack", x=205, z=115, rot=30), dict(kind="PriceBoard", x=212, z=84, rot=0),
     dict(kind="Cart", x=116, z=102, rot=75),
     dict(kind="Barrels", x=114, z=112, rot=90),
@@ -835,7 +837,7 @@ PLAZA = [
     dict(kind="Brazier", x=250, z=-119), dict(kind="Brazier", x=270, z=-119),
     dict(kind="Cart", x=296, z=-108, rot=90), dict(kind="Barrels", x=297, z=-117, rot=0),
     dict(kind="AppleBasket", x=291, z=-103, rot=20),
-    dict(kind="Table", x=283, z=-96, rot=10), dict(kind="bench", x=268, z=-93, rot=0),
+    dict(kind="bench", x=268, z=-93, rot=0),
     dict(kind="planter", x=298, z=-133), dict(kind="planter", x=228, z=-133),
 ]
 # 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
@@ -1132,6 +1134,11 @@ INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half 
     dict(street="koszarowa", a=(-398, -70), b=(-352, -71.5), half=3.0, side=-1),
     dict(street="koszarowa", a=(-412, -37), b=(-410, -54), half=4.0, side=1),
     dict(street="koszarowa", a=(-412, -37), b=(-410, -54), half=4.0, side=-1),
+    # R26 (the critic: "a meadow with trees, not a street"): cottages and workshops on both sides of Dolna
+    dict(street="dolna", a=(-52, 339), b=(-160, 330), half=5.0, side=1, style="village"),
+    dict(street="dolna", a=(-52, 339), b=(-160, 330), half=5.0, side=-1, style="village"),
+    dict(street="dolna", a=(-160, 330), b=(-290, 300), half=5.0, side=1, style="village"),
+    dict(street="dolna", a=(-160, 330), b=(-290, 300), half=5.0, side=-1, style="village"),
 ]
 INFILL_OUT = {"h001", "h002", "h028", "h032"}
 
@@ -1156,8 +1163,12 @@ def _infill(lots):
         t = 0.0
         while t < ln - 12:
             done = False
-            for w, d in rng.sample([(16, 18), (15, 17), (14, 17)], 3) + [(13, 16), (12, 15), (12, 13)]:
-                off = ln_["half"] + 1.5 + d / 2
+            village = ln_.get("style") == "village"
+            style = rng.choice(["cottage", "cottage", "craft"]) if village else "burgher"
+            sizes = ([(15, 14), (14, 13), (12, 12)] if style == "cottage" else [(16, 16), (14, 15), (13, 15)]) if village \
+                else rng.sample([(16, 18), (15, 17), (14, 17)], 3) + [(13, 16), (12, 15), (12, 13)]
+            for w, d in sizes:
+                off = ln_["half"] + (3.0 if village else 1.5) + d / 2
                 x = round(ax + ux * (t + w / 2) + nx * off, 1)
                 z = round(az + uz * (t + w / 2) + nz * off, 1)
                 rot = rot_for_front(-nx, -nz)
@@ -1170,10 +1181,12 @@ def _infill(lots):
                 if max(hs) - min(hs) > 4:
                     continue
                 placed.append(poly)
-                out.append(dict(id=f"i{len(out) + 1:03d}", kind="townhouse", style="burgher", x=x, z=z, w=w, d=d, rot=rot,
-                                floors=rng.choice([3, 3, 3, 2]), seed=rng.randrange(1, 99999), street=ln_["street"],
+                out.append(dict(id=f"i{len(out) + 1:03d}",
+                                kind=dict(burgher="townhouse", cottage="cottage", craft="workshopHouse")[style],
+                                style=style, x=x, z=z, w=w, d=d, rot=rot,
+                                floors=rng.choice([1, 2] if village else [3, 3, 3, 2]), seed=rng.randrange(1, 99999), street=ln_["street"],
                                 arcade=False))
-                t += w
+                t += w + (rng.choice([5, 7, 9]) if village else 0)
                 done = True
                 break
             if not done:

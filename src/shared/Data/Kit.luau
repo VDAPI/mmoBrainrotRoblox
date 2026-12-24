@@ -969,6 +969,15 @@ Kit.slots = {
 	["prop:streetPostercolumn"] = filler("city_street_postercolumn_01", 8.98, { 0, 0 }, 0),
 	["prop:streetRainbarrels"] = filler("city_street_rainbarrels_01", 5.78, { -0.375, -0.275 }, 0.0104),
 	["prop:streetPeddlercart"] = filler("city_street_peddlercart_01", 5.33, { 0, -0.775 }, 0.0056),
+	-- miasto R26 (2026-12-24, art/zespol/miasto/rynek-zycie v2, przedpola v2): the scenes of the squares, 1:1 too
+	["prop:streetInnGarden"] = filler("city_rynek_garden_01", 12.95, { 0, 0.03 }, 0),
+	["prop:streetHerald"] = filler("city_rynek_herald_01", 15.55, { 0, 0.08 }, 0.0032),
+	["prop:streetWagon"] = filler("city_rynek_wagon_01", 7.65, { -0.435, 0.065 }, 0.0052),
+	["prop:streetFruitStall"] = filler("city_rynek_fruit_01", 10.42, { -0.04, 0.12 }, 0),
+	["prop:streetForgeYard"] = filler("city_yard_forge_01", 9.63, { 0.015, 0.29 }, 0.0623),
+	["prop:streetOreYard"] = filler("city_yard_ore_01", 5.71, { 0.04, 0.025 }, 0.1051),
+	["prop:streetArcheryRange"] = filler("city_yard_archery_01", 6.75, { 0.035, 0.04 }, 0.0889),
+	["prop:streetTicketBooth"] = filler("city_yard_arena_01", 14.2, { -0.055, 0.305 }, 0.0423),
 	-- 2026-12-22 (miasto R14, art/zespol/miasto/szyldy v3, owner 100/100): the stall signs (Kit.stallSign), 1:1 like
 	-- the furniture, the pivot the ridge's apex (the saddle feet hang 0.51 under it), front (Blender -Y) to the stall's
 	-- counter; client detail, no collision

@@ -251,6 +251,7 @@ SPECS = {
     'world_windmill_01': {
         'art': 'wiatrak/v01.glb', 'source': 'swiat.wiatrak v01',
         'rename': prefixed('wiatrak'),
+        'relief': {'names': ['wiatrak_trawa', 'wiatrak_sciezka'], 'least': -1.5, 'step': 3.0, 'even': 1.0, 'skirt': 1},
         'lamps': {'wiatrak_ogien': (16, 1.2)},
         'collide': [
             box((-6, 6), (-6, 6), (0, 12.4)),  # the stone octagon (r 6)
@@ -386,6 +387,7 @@ SPECS = {
         'art': 'krag-kamieni/v01.glb', 'source': 'swiat.krag-kamieni v01',
         'rename': prefixed('krag'),
         'cut_r': 34.0,
+        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 3.0, 'even': 1.0, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate'},
         'transparent': {'krag_runa': 0.2},
         'shadowless': ['krag_zdzblo', 'krag_zdzblo2', 'krag_kwiat_b', 'krag_kwiat_f', 'krag_kwiat_r', 'krag_kwiat_z',
@@ -854,9 +856,11 @@ def build(name, spec):
         collide += island_collision(objs, spec['island_boxes'])
     if spec.get('collide_fn'):
         collide += spec['collide_fn'](objs, spec)
+    relief = ground_relief(objs, spec['relief']) if spec.get('relief') else None
     if GLB:
         tm.export(objs, name, os.path.join(GLB, name + '.glb'))
-    write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide})
+    write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide,
+                       'relief': relief})
     print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'lights', len(lights), 'collide', len(collide), 'box',
           [round(v, 1) for v in lo], [round(v, 1) for v in hi])
 
@@ -1463,6 +1467,128 @@ def merge_by_material(objs, prefix):
     return split_set(objs, prefix, lambda piece, c: 'm')
 
 
+def ray_trees(objs, names, keep=None):
+    """A BVH of every connected piece of the objects named by `names` (prefixes; `name$`: that one only): (tree,
+    plan bounds, lowest, highest)."""
+    from mathutils.bvhtree import BVHTree
+    out = []
+    for ob in objs:
+        if not any(ob.name == n[:-1] if n.endswith('$') else ob.name.startswith(n) for n in names):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
+        bm.faces.ensure_lookup_table()
+        left = set(range(len(bm.faces)))
+        while left:
+            first = left.pop()
+            stack, faces = [first], [first]
+            while stack:
+                for e in bm.faces[stack.pop()].edges:
+                    for f in e.link_faces:
+                        if f.index in left:
+                            left.remove(f.index)
+                            stack.append(f.index)
+                            faces.append(f.index)
+            index, verts, polys = {}, [], []
+            for i in faces:
+                poly = []
+                for v in bm.faces[i].verts:
+                    if v.index not in index:
+                        index[v.index] = len(verts)
+                        verts.append(v.co.copy())
+                    poly.append(index[v.index])
+                polys.append(poly)
+            xs, ys, zs = [v.x for v in verts], [v.y for v in verts], [v.z for v in verts]
+            piece = (BVHTree.FromPolygons(verts, polys), (min(xs), max(xs), min(ys), max(ys)), min(zs), max(zs))
+            if keep is None or keep(piece):
+                out.append(piece)
+        bm.free()
+    return out
+
+
+def top_at(trees, x, y, under=200.0):
+    """The highest face of the pieces over the plan point, at most `under`; None beside them."""
+    best = None
+    for tree, (x0, x1, y0, y1), _, _ in trees:
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            hit = tree.ray_cast(Vector((x, y, under)), Vector((0, 0, -1)))[0]
+            if hit is not None and (best is None or hit.z > best):
+                best = hit.z
+    return best
+
+
+def ground_relief(objs, opts):
+    """The heights of the ground meshes `names` on a grid of `step` (4, a terrain voxel): Geo.relief. `least`: under it
+    the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there. `even` (2026-12-24):
+    a height more than that over the middle one of its neighbours is a moss tuft or a stone, not the ground, and a point
+    missing among them (a wall's foot) is filled: both take the neighbours' middle height. `skirt` (2026-12-24): so many
+    points past the mesh's edge the ground stays at it, a little over: grass laps over the edge, no dark lip.
+    2026-12-24: at the end the grid is let down where the ground between its points would come through the mesh."""
+    step = opts.get('step', 4.0)
+    trees = ray_trees(objs, opts['names'])
+    x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
+    x1 = math.floor(max(t[1][1] for t in trees) / step) * step
+    y0 = math.ceil(min(t[1][2] for t in trees) / step) * step
+    y1 = math.floor(max(t[1][3] for t in trees) / step) * step
+    skirt = opts.get('skirt', 0)
+    x0, x1, y0, y1 = x0 - skirt * step, x1 + skirt * step, y0 - skirt * step, y1 + skirt * step
+    nx, ny = round((x1 - x0) / step) + 1, round((y1 - y0) / step) + 1
+    rows = []
+    for j in range(ny):
+        row = []
+        for i in range(nx):
+            x, y = x0 + i * step, y0 + j * step
+            z = top_at(trees, x, y)
+            if z is not None and z < opts.get('least', -9.0):
+                z = None
+            cap = opts['cap'](x, y) if z is not None and opts.get('cap') else None
+            row.append(None if z is None else round(z if cap is None else min(z, cap), 1))
+        rows.append(row)
+    for _ in range(4 if opts.get('even') else 0):  # (a tuft wider than a cell goes from its rim in)
+        old = [list(row) for row in rows]
+        for j in range(ny):
+            for i in range(nx):
+                near = sorted(old[j + b][i + a] for a in (-1, 0, 1) for b in (-1, 0, 1)
+                              if (a or b) and 0 <= i + a < nx and 0 <= j + b < ny and old[j + b][i + a] is not None)
+                mid, own = near[len(near) // 2] if len(near) >= 5 else None, old[j][i]
+                if mid is not None and (own is None or own > mid + opts['even']):
+                    rows[j][i] = mid
+    inner = [[z is not None for z in row] for row in rows]
+    shares = [(k + 0.5) / 5 for k in range(5)]
+    under = {}  # cell -> [(share x, share y, the mesh's height there)]
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            if inner[j][i] and inner[j][i + 1] and inner[j + 1][i] and inner[j + 1][i + 1]:
+                spots = [(u, v, top_at(trees, x0 + (i + u) * step, y0 + (j + v) * step)) for u in shares for v in shares]
+                four = rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]
+                low = min(four)
+                if max(four) - low > 2.5:
+                    continue  # a cliff's face: let down, the ground at its foot would be a ditch nobody sees
+                under[i, j] = [s for s in spots if s[2] is not None and s[2] > low - 1.0]
+    bed = opts.get('bed', opts.get('least', -9.0) + 0.1)  # (a pond's bed: waded out of)
+    least = [[None if z is None else min(z, max(z - opts.get('down', 0.5), bed)) for z in row] for row in rows]
+    for _ in range(12):
+        for (i, j), spots in under.items():
+            a, b, c, d = rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]
+            over = max(((a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v - z for u, v, z in spots), default=0)
+            if over > 0.08:
+                for q, r in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
+                    rows[r][q] = max(rows[r][q] - min(over - 0.06, 0.6) * 0.5, least[r][q])
+    rows = [[None if z is None else math.floor(z * 10 + 0.3) / 10 for z in row] for row in rows]
+    for n in range(skirt):
+        old = [list(row) for row in rows]
+        for j in range(ny):
+            for i in range(nx):
+                near = [old[j + b][i + a] for a in (-1, 0, 1) for b in (-1, 0, 1)
+                        if 0 <= i + a < nx and 0 <= j + b < ny and old[j + b][i + a] is not None]
+                if old[j][i] is None and near:
+                    rows[j][i] = round(sum(near) / len(near) + (0.6 if n == 0 else 0.1), 1)
+    print('RELIEF', nx, 'x', ny)
+    return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
+
+
 def build_camp(name, spec):
     objs = load(spec)
     if spec.get('cut'):
@@ -1721,6 +1847,8 @@ CAMPS = {
     'world_cult_village_01': {
         'art': 'osada-kultystow/v02.glb', 'source': 'swiat.osada-kultystow v02', 'prefix': 'kult',
         'drop': ['world_cult_village_01__ref'],
+        'relief': {'names': ['kult_trawa$', 'kult_trawa2$', 'kult_mech', 'kult_ziemia'], 'least': -2.5, 'step': 3.0,
+                   'even': 1.0, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'skora': 'Fabric', 'drzwi': 'WoodPlanks'},
         'shadowless': ['kult_pioro', 'kult_pioro2', 'kult_sznur', 'kult_kosc', 'kult_plomyk', 'kult_ogien_z',
                        'kult_ogien_f', 'kult_runa', 'kult_znak', 'kult_lodyga', 'kult_lisc', 'kult_lisc2', 'kult_pak',
@@ -2197,6 +2325,8 @@ R09 = {
         'art': 'nawiedzone-ruiny/v01.glb', 'source': 'swiat.nawiedzone-ruiny v01', 'prefix': 'ruiny',
         'art_build': 'nawiedzone-ruiny/build.py', 'seg': 6.0, 'skip_walls': ('gy_kerb', 'gy_kerb2', 'crypt_head'),
         'drop': ['world_haunted_ruins_01__ref'],
+        'relief': {'names': ['ruiny_trawa$', 'ruiny_trawa2$', 'ruiny_mech', 'ruiny_ziemia', 'ruiny_plyty'],
+                   'least': -3.0, 'step': 3.0, 'even': 0.8, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'znak': 'Neon', 'dachowka': 'Slate'},
         'transparent': {'ruiny_mgla': 0.65},
         'shadowless': ['ruiny_mgla', 'ruiny_ognik', 'ruiny_duch', 'ruiny_duch2', 'ruiny_znak', 'ruiny_bluszcz',
@@ -2719,6 +2849,7 @@ R10 = {
         'lights': [lamp(p, 10, 0.6, '#59FFE0') for p in [(-45, -2, 2.8), (-37, 3.5, 2.8), (-50, 7, 2.8), (-30, -4.5, 2.8),
                                                          (-43, 11, 2.8)]] + [
             lamp((22, 18, 1.5), 9, 0.6, '#59FFE0'), lamp((16, -33.5, 7.5), 12, 1.0)],
+        'relief': {'names': ['kraby_plaza'], 'least': 0.3, 'step': 3.0, 'even': 1.0},
         'collide_fn': crab_collision,
     },
     # Lodowe Szczyty, the trappers' camp by the Frozen Lake (a safe, warmly lit settlement): the log lodge with its porch
@@ -3069,6 +3200,7 @@ R11 = {
         'art': 'latarnia-cypla/v01.glb', 'source': 'swiat.latarnia-cypla v01', 'prefix': 'latarnia',
         'art_build': 'latarnia-cypla/build.py',
         'drop': ['world_cape_lighthouse_01__ref'],
+        'relief': {'names': ['latarnia_cypel'], 'least': -0.5, 'cap': lambda x, y: 0.0, 'step': 3.0, 'even': 0.8},
         'mats': dict(R11_MAT, mokry='Slate', skala='Slate', kamien='Cobblestone', k_dark='Cobblestone'),
         'shadowless': ['latarnia_latarnia', 'latarnia_okno', 'latarnia_ogien', 'latarnia_siec', 'latarnia_lina',
                        'latarnia_wodorost'],
@@ -4114,85 +4246,9 @@ for _name, _spec in R13.items():
 # 2026-12-23: models wired before the owner rated them (Data/WorldModels `prepared`; docs/zespol/swiat/PRZYGOTOWANE.md),
 # each between its own marks, one commit each, so any of them can be dropped alone. Their GLB and import note wait in
 # art/zespol/swiat/<model>/import (--glb), not in do_importu, until accepted (tools/swiat/wydaj_przygotowane.py).
-# First the readings of the art's own meshes that serve them: the ground's relief (the terrain drawn along the model's
-# grass) and the solids of its rocks (every connected piece's own heights over a grid: arches and caves stay open).
+# First the readings of the art's own meshes that serve them (the ground's relief: ground_relief, above): the solids of its
+# rocks (every connected piece's own heights over a grid: arches and caves stay open).
 PREPARED = {}
-
-
-def ray_trees(objs, names, keep=None):
-    """A BVH of every connected piece of the objects named by `names` (prefixes): (tree, plan bounds, lowest, highest)."""
-    from mathutils.bvhtree import BVHTree
-    out = []
-    for ob in objs:
-        if not any(ob.name.startswith(n) for n in names):
-            continue
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
-        bm.faces.ensure_lookup_table()
-        left = set(range(len(bm.faces)))
-        while left:
-            first = left.pop()
-            stack, faces = [first], [first]
-            while stack:
-                for e in bm.faces[stack.pop()].edges:
-                    for f in e.link_faces:
-                        if f.index in left:
-                            left.remove(f.index)
-                            stack.append(f.index)
-                            faces.append(f.index)
-            index, verts, polys = {}, [], []
-            for i in faces:
-                poly = []
-                for v in bm.faces[i].verts:
-                    if v.index not in index:
-                        index[v.index] = len(verts)
-                        verts.append(v.co.copy())
-                    poly.append(index[v.index])
-                polys.append(poly)
-            xs, ys, zs = [v.x for v in verts], [v.y for v in verts], [v.z for v in verts]
-            piece = (BVHTree.FromPolygons(verts, polys), (min(xs), max(xs), min(ys), max(ys)), min(zs), max(zs))
-            if keep is None or keep(piece):
-                out.append(piece)
-        bm.free()
-    return out
-
-
-def top_at(trees, x, y, under=200.0):
-    """The highest face of the pieces over the plan point, at most `under`; None beside them."""
-    best = None
-    for tree, (x0, x1, y0, y1), _, _ in trees:
-        if x0 <= x <= x1 and y0 <= y <= y1:
-            hit = tree.ray_cast(Vector((x, y, under)), Vector((0, 0, -1)))[0]
-            if hit is not None and (best is None or hit.z > best):
-                best = hit.z
-    return best
-
-
-def ground_relief(objs, opts):
-    """The heights of the ground meshes `names` on a grid of `step` (4, a terrain voxel): Geo.relief. `least`: under it
-    the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there."""
-    step = opts.get('step', 4.0)
-    trees = ray_trees(objs, opts['names'])
-    x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
-    x1 = math.floor(max(t[1][1] for t in trees) / step) * step
-    y0 = math.ceil(min(t[1][2] for t in trees) / step) * step
-    y1 = math.floor(max(t[1][3] for t in trees) / step) * step
-    nx, ny = round((x1 - x0) / step) + 1, round((y1 - y0) / step) + 1
-    rows = []
-    for j in range(ny):
-        row = []
-        for i in range(nx):
-            x, y = x0 + i * step, y0 + j * step
-            z = top_at(trees, x, y)
-            if z is not None and z < opts.get('least', -9.0):
-                z = None
-            cap = opts['cap'](x, y) if z is not None and opts.get('cap') else None
-            row.append(None if z is None else round(z if cap is None else min(z, cap), 1))
-        rows.append(row)
-    print('RELIEF', nx, 'x', ny)
-    return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
 
 
 def solid_boxes(objs, opts):
@@ -4512,7 +4568,7 @@ PREPARED['world_toad_mire_01'] = {
     'art': 'ropuszy-mokradel/v01.glb', 'source': 'swiat.ropuszy-mokradel v01', 'prefix': 'mokradel',
     'drop': ['world_toad_mire_01__ref'],
     'mats': dict(R13_MATS, **TOAD_MATS),
-    'relief': {'names': ['mokradel_murawa'], 'least': -2.9},
+    'relief': {'names': ['mokradel_murawa'], 'least': -2.9, 'bed': -2.4, 'down': 0.0},
     'transparent': {'mokradel_woda': 0.3, 'mokradel_woda2': 0.35, 'mokradel_skrzek': 0.35},
     'shadowless': ['mokradel_woda', 'mokradel_woda2', 'mokradel_skrzek', 'mokradel_swiecik', 'mokradel_swiecik2',
                    'mokradel_ogien', 'mokradel_swietlik'],
@@ -7027,3 +7083,172 @@ PREPARED['world_hrimvald_barrow_01'] = {
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
+
+
+# ------------------------------------------------------------------------------------------------ the seats' props
+# swiat.ozdoby-siedzib v01 (2026-12-24): two sets of small props that dress the rims of the bare plazas and the Elites'
+# places, each one Import 3D file whose pieces the game places one by one (as the outposts' set): `wild` for the
+# Meadows, Duskwood, the coast and Ashen, `frost` for the Frost Peaks and the dragons. A piece is one art object
+# "<prefix>_<piece>" with its origin at its foot (no turn, front -Y); the collision below is in that frame and coarse: what
+# stops a body, nothing for ropes, horns, flames, chips and the skirts of the snow.
+SEAT_MATS = {
+    'kora2': 'Wood', 'martwe': 'Wood', 'martwe2': 'Wood', 'kosc2': 'SmoothPlastic', 'zweglone': 'SmoothPlastic', 'zweglone2': 'SmoothPlastic',
+    'runa2': 'Neon', 'urok': 'Neon', 'szklo_z': 'Glass', 'szklo_b': 'Glass', 'szklo_n': 'Glass', 'granat': 'Fabric', 'czerwien': 'Fabric',
+    'ochra': 'Fabric', 'fiolet': 'Fabric', 'bazalt3': 'Basalt', 'jajo2': 'SmoothPlastic', 'plamka': 'SmoothPlastic', 'piasek': 'Sand',
+    'muszla': 'SmoothPlastic', 'muszla2': 'SmoothPlastic', 'muszla3': 'SmoothPlastic', 'glon': 'Grass', 'glon2': 'Grass',
+    'koral': 'SmoothPlastic', 'jablko': 'SmoothPlastic', 'glina': 'SmoothPlastic',
+    'bryla': 'Glass', 'k_jasny': 'Slate', 'kamien': 'Slate', 'kamien2': 'Slate', 'k_dark': 'Slate', 'stal': 'Metal', 'stal2': 'Metal',
+    'zimny': 'Neon', 'zimny2': 'Neon', 'futro2': 'Fabric', 'futro3': 'Fabric', 'skala': 'Slate', 'skala2': 'Slate',
+}
+COLD = '#7FD4FF'
+WITCH = '#79F26A'
+
+
+def post_ring():
+    """The witch's crooked poles (ozdoby-siedzib/build_wild.py krag: seven on r 4.3, open to the front)."""
+    out = []
+    for k in range(7):
+        a = -math.pi / 2 + math.radians(38) + k * math.radians(284) / 6
+        out.append(cyl((round(4.3 * math.cos(a), 2), round(4.3 * math.sin(a), 2)), 0.45, (0, 9.0 if k == 3 else 5.2)))
+    return out
+
+
+SEAT_SETS = {
+    'world_seat_set_wild_01': {
+        'art': 'ozdoby-siedzib/world_seat_set_wild_01.glb', 'source': 'swiat.ozdoby-siedzib v01', 'prefix': 'dzikie',
+        'pieces': {
+            'slup': {'collide': [cyl((0.1, 0), 1.5, (0, 10.5))]},
+            'wilk': {'collide': [box((-2.3, 2.3), (-1.7, 1.7), (0, 2.35)), cyl((0.2, 0.1), 1.6, (2.35, 9.0))]},
+            'kosci': {'collide': [box((-1.5, 2.1), (-3.4, 0.6), (0, 3.2)), box((-3.4, 3.0), (-2.0, 1.9), (0, 1.2))]},
+            'palisada': {'collide': [
+                box((-6.9, -1.0), (-0.8, 1.0), (0, 7.4)), box((0.5, 2.1), (-0.8, 1.0), (0, 2.6)), box((2.1, 7.4), (-0.8, 1.0), (0, 7.4)),
+                rotated_box(-2.4, -3.35, 3.4, 0.6, (0, 1.05), 57.5), rotated_box(3.6, -2.25, 2.9, 0.6, (0, 1.4), 45.9)]},
+            'krag': {'collide': post_ring() + [cyl((0, 0.9), 1.4, (0, 1.65))],
+                     'lights': [light((0.05, 1.4, 5.8), 22, 1.6, WITCH), light((0, 0.9, 2.2), 9, 0.7, WITCH, lamp=False)]},
+            'stol': {'collide': [cyl((0, 0), 2.15, (0, 2.7)), cyl((-3.7, -1.3), 0.8, (0, 1.35)), cyl((3.1, -2.2), 0.8, (0, 1.2))],
+                     'lights': [light((1.1, 0.4, 3.6), 9, 0.7, WITCH, lamp=False)]},
+            'drzewo': {'collide': [cyl((0.35, 0), 1.45, (0, 6.5)), cyl((-0.6, 0.0), 1.1, (6.5, 11.0))]},
+            'runa1': {'collide': [box((-1.75, 1.8), (-0.95, 1.0), (0, 8.4))]},
+            'runa2': {'collide': [box((-2.5, 1.2), (-0.5, 1.5), (0, 5.0)), rotated_box(1.9, -2.6, 1.4, 1.7, (0, 1.2), -28)]},
+            'zarnik': {'collide': [cyl((0, 0), 2.75, (0, 0.6)), cyl((0, 0), 2.1, (0.6, 5.2))],
+                       'lights': [light((0, 0, 6.6), 26, 1.8, '#FF9147', lamp=False)], 'fx': [{'kind': 'fire', 'p': (0, 0, 5.3)}]},
+            'wywerna': {'collide': [
+                box((-4.0, 2.6), (-1.6, 2.4), (0, 3.4)), box((-7.6, -4.0), (-0.1, 1.4), (0, 0.9)), box((2.6, 6.2), (-2.2, 0.4), (0, 2.6)),
+                box((6.2, 9.6), (-2.8, -0.6), (0, 2.0))]},
+            'gniazdo': {'collide': [cyl((0, 0), 3.0, (0, 1.4)), cyl((0, 0), 1.7, (1.4, 2.7))]},
+            'zarzewie': {'collide': [cyl((0, 0), 4.3, (0, 0.8)), cyl((0, 0), 2.7, (0.8, 2.0)), cyl((0, 0), 1.9, (2.0, 4.2))],
+                         'lights': [light((0, 0, 2.6), 22, 1.6, '#FF6A26', lamp=False)],
+                         'fx': [{'kind': 'smoke', 'p': (0, 0, 3.6), 'color': '#6E655F'}]},
+            'bazalt': {'collide': [
+                box((-3.9, 3.9), (0.2, 3.7), (0, 5.0)), box((-1.8, 2.8), (0.5, 3.7), (5.0, 8.4)), box((-2.6, 5.6), (-1.1, 0.8), (0, 2.6)), box((-5.7, -3.9), (0.3, 2.4), (0, 2.4)),
+                rotated_box(-1.5, -3.3, 3.0, 0.85, (0, 1.55), -34), rotated_box(3.6, -2.4, 3.0, 0.85, (0, 1.6), -16)]},
+            'lup': {'collide': [
+                rotated_box(-1.2, -0.4, 1.8, 1.2, (0, 1.9), -12), box((0.75, 3.4), (0.15, 2.6), (0, 3.7)), cyl((-2.9, 1.9), 1.2, (0, 2.65)),
+                rotated_box(4.83, -1.8, 1.1, 0.95, (0, 1.95), -28), rotated_box(-1.0, 1.4, 1.8, 0.6, (0, 3.4), -12)],
+                'lights': [light((-2.9, 1.9, 3.4), 14, 1.1)]},
+            'muszla': {'collide': [rotated_box(-0.3, 0.3, 3.0, 1.4, (0, 5.6), -34), cyl((0.3, 0.3), 2.0, (0, 5.2))]},
+            'lodz': {'collide': [box((-6.0, 6.2), (-2.0, 2.7), (0, 3.6)), box((6.2, 8.0), (-0.6, 0.8), (0, 5.8)), rotated_box(-1.2, -3.7, 1.2, 0.95, (0, 1.9), -66)]},
+            'towary': {'collide': [box((-3.5, 3.4), (-1.8, 1.9), (0, 2.6)), box((-3.6, -0.7), (-0.8, 2.0), (2.6, 4.1)), box((-5.1, 0.1), (-3.5, -1.0), (0, 1.6)),
+                                   box((-0.5, 1.4), (-0.4, 1.9), (2.6, 3.1)), cyl((3.5, -0.8), 0.9, (0, 2.6))],
+                       'lights': [light((-2.0, 0.1, 4.9), 14, 1.1)]},
+            'studnia': {'collide': [cyl((0, 0), 2.35, (0, 2.45)), box((-2.25, -1.65), (-0.3, 0.3), (2.45, 6.5)), box((1.65, 2.25), (-0.3, 0.3), (2.45, 6.5)),
+                                    box((-2.8, 2.8), (-2.1, 2.1), (6.3, 8.3)), cyl((2.4, -2.3), 0.62, (0, 0.95))],
+                        'lights': [light((-1.95, -1.75, 5.3), 14, 1.1)]},
+            'wozek': {'collide': [box((-3.7, 3.2), (-2.7, 2.7), (0, 4.6)), box((3.2, 6.0), (-1.4, 1.4), (0, 1.5))]},
+            # 13.4 clear between the posts' footings; the sign's foot 8.2 over the road
+            'brama': {'collide': [box((-8.0, -6.8), (-0.6, 0.6), (0, 13)), box((6.8, 8.0), (-0.6, 0.6), (0, 13)), box((-9.1, 9.1), (-0.6, 0.6), (10.9, 13.4)),
+                                  box((8.6, 10.4), (-0.5, 1.3), (0, 1.5)), cyl((-9.4, 0.3), 0.9, (0, 1.95))],
+                      'lights': [light((s * 7.4, -1.8, 6.5), 18, 1.3) for s in (-1, 1)]},
+        }},
+    'world_seat_set_frost_01': {
+        'art': 'ozdoby-siedzib/world_seat_set_frost_01.glb', 'source': 'swiat.ozdoby-siedzib v01', 'prefix': 'mrozne',
+        'transparent': {'mrozne_rycerz1_bryla': 0.6, 'mrozne_rycerz2_bryla': 0.6},
+        'pieces': {
+            'rycerz1': {'collide': [cyl((0.1, 0), 2.45, (0, 7.6))], 'lights': [light((0.2, -2.6, 3.0), 9, 0.5, COLD, lamp=False)]},
+            'rycerz2': {'collide': [cyl((0, 0), 2.4, (0, 6.2))], 'lights': [light((0, -2.6, 2.6), 9, 0.5, COLD, lamp=False)]},
+            'oreze': {'collide': [box((-3.4, 4.0), (-1.4, 0.9), (0, 2.6))]},
+            'misa': {'collide': [cyl((0, 0), 2.35, (0, 0.5)), cyl((0, 0), 1.5, (0.5, 2.6)), cyl((0, 0), 2.2, (2.6, 5.0))],
+                     'lights': [light((0, 0, 6.2), 24, 1.7, COLD, lamp=False)]},
+            'barykada': {'collide': [box((-6.6, 1.4), (-1.6, 1.8), (0, 4.2)), box((2.6, 6.5), (-1.7, 1.8), (0, 3.4)), rotated_box(2.8, -3.45, 2.5, 0.45, (0, 0.85), -14)]},
+            # the spine over the head; the ribs one by one, so the cage can be walked through between them
+            'zebra': {'ribs': True},
+            'gniazdo': {'collide': [cyl((0, 0), 3.9, (0, 1.4)), cyl((-1.35, 0.75), 1.3, (1.4, 3.9)), cyl((1.55, 0.95), 1.2, (1.4, 3.6)), cyl((0.1, -1.15), 1.4, (1.4, 2.4)),
+                                    cyl((2.6, -4.5), 1.0, (0, 0.8))],
+                        'lights': [light((0.1, -1.2, 3.4), 20, 1.5, COLD, lamp=False)]},
+            'kolumna': {'collide': [box((-7.7, -3.5), (-1.8, 2.4), (0, 1.0)), cyl((-5.6, 0.3), 1.6, (1.0, 4.4)), rotated_box(-1.3, -1.45, 1.75, 1.4, (0, 2.65), -11.6),
+                                    rotated_box(2.75, -0.75, 1.65, 1.4, (0, 2.6), 16.2), rotated_box(5.8, 0.45, 1.5, 1.9, (0, 3.4), 24)]},
+            'dlon': {'collide': [box((-1.9, 2.0), (-1.2, 1.6), (0, 4.8)), box((-1.9, 2.1), (-0.8, 1.2), (4.8, 7.4)), rotated_box(3.7, -2.4, 1.4, 0.55, (0, 1.1), 33)]},
+            'glowa': {'collide': [cyl((-0.6, 0.6), 2.9, (0, 7.6)), box((-1.9, 2.4), (-3.0, 0.0), (0, 2.6))],
+                      'lights': [light((0, -3.6, 4.2), 9, 0.5, COLD, lamp=False)]},
+            'palenisko': {'collide': [cyl((0, 0), 4.1, (0, 0.65)), cyl((0, 0), 3.0, (0.65, 3.6)), cyl((0, 0), 3.8, (3.6, 5.9))],
+                          'lights': [light((0, 0, 8.4), 40, 2.2, '#FF9147', lamp=False)], 'fx': [{'kind': 'fire', 'p': (0, 0, 6.1)}]},
+            'sople': {'collide': [box((-4.0, -0.2), (-1.2, 2.1), (0, 5.2)), box((-0.2, 4.0), (-1.1, 2.1), (0, 4.6)), box((-3.9, 4.6), (-1.5, 2.2), (4.6, 7.6))]},
+            'stojak': {'collide': [box((-4.4, 4.4), (-1.3, 0.8), (0, 6.2)), box((-3.7, -1.3), (-3.4, -1.6), (0, 1.0)), cyl((2.6, -2.7), 0.75, (0, 1.15))]},
+            'drogowskaz': {'collide': [cyl((0, 0), 2.1, (0, 1.2)), box((-1.2, 1.2), (-0.9, 0.9), (1.2, 8.0))],
+                           'lights': [light((2.5, -0.1, 4.2), 16, 1.2), light((0, -1.6, 4.6), 9, 0.5, COLD, lamp=False)]},
+        }},
+}
+SEAT_GLOW = ('ogien', 'plomien', 'zar', 'runa', 'runa2', 'urok', 'zimny', 'zimny2', 'bryla', 'lina', 'plamka')
+
+
+def rib_collision(objs):
+    """The dragon's cage: one low post where each rib stands (the art's bone cut at 2.5 studs) and the spine's ends."""
+    pts = [p for ob in objs if ob.name.rsplit('_', 1)[1] in ('kosc', 'kosc2') for p in slice_points([ob], '', lambda p: p.z - 2.5)]
+    groups = []
+    for p in pts:
+        for g in groups:
+            if any((p.xy - q.xy).length < 0.75 for q in g):
+                g.append(p)
+                break
+        else:
+            groups.append([p])
+    out = []
+    for g in groups:
+        x, y = sum(p.x for p in g) / len(g), sum(p.y for p in g) / len(g)
+        if all(math.hypot(x - a, y - b) > 1.0 for a, b in out):
+            out.append((x, y))
+    return out
+
+
+def build_seat_set(name, spec):
+    objs = load(dict(spec, drop=[name + '__ref']))
+    prefix = spec['prefix']
+    origin = {ob.name[len(prefix) + 1:]: tuple(ob.matrix_world.translation) for ob in objs}
+    assert set(origin) == set(spec['pieces']), '%s: %s' % (name, set(origin) ^ set(spec['pieces']))
+    mats = dict(MAT, **SEAT_MATS)
+    objs = split_set(objs, prefix, lambda piece, c: piece)
+    colors, by_piece, glow = {}, {}, []
+    for ob in objs:
+        rest = ob.name[len(prefix) + 1:]
+        piece = next(p for p in origin if rest.startswith(p + '_'))
+        by_piece.setdefault(piece, []).append(ob)
+    pieces = {}
+    for piece, data in spec['pieces'].items():
+        o = Vector(origin[piece])
+        pobjs = by_piece[piece]
+        pts = [ob.matrix_world @ v.co - o for ob in pobjs for v in ob.data.vertices]
+        collide = data.get('collide')
+        if data.get('ribs'):
+            collide = [cyl((round(x - o.x, 2), round(y - o.y, 2)), 0.6, (0, 5.0)) for x, y in rib_collision(pobjs)]
+        pieces[piece] = {'mesh': '%s_%s_' % (prefix, piece), 'origin': origin[piece], 'yaw': 0,
+                         'box': ([min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]),
+                         'collide': collide, 'lights': data.get('lights', []), 'fx': data.get('fx')}
+        print('PIECE', piece, 'meshes', len(pobjs), 'collide', len(collide))
+    for ob in objs:
+        key = ob.data.materials[0].name
+        base = ob.name
+        colors[base] = tm.colour_of(ob)
+        if key in SEAT_GLOW:
+            glow.append(base)
+        ob.name = ob.data.name = '%s__%s' % (base, mats[key])
+    count = [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs]
+    if GLB:
+        tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    write(name, dict(spec, shadowless=sorted(glow)), {'box': tm.bounds(objs), 'colors': colors, 'lights': [], 'tris': sum(count), 'mesh_max': max(count),
+                                                      'collide': [], 'pieces': pieces})
+    print('MODEL', name, 'tris', sum(count), 'meshes', len(objs), 'largest', max(count))
+
+
+for _name, _spec in SEAT_SETS.items():
+    if not ONLY or _name in ONLY:
+        build_seat_set(_name, _spec)
