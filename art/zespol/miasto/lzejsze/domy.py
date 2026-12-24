@@ -1,5 +1,5 @@
 """miasto-lzejsze-domy (2026-12-23): the city's seven rated Blender houses with fewer meshes and triangles, the same look.
-Made from the imported v3.glb files themselves: every part stays where it was. Parts of one material (or of a colour a
+Made from the imported v3.glb files themselves (v4.glb for the townhouses, the patrician and the corner house: R26, no crosses): every part stays where it was. Parts of one material (or of a colour a
 player cannot tell apart) become one mesh, and the faces no camera can see (buried ends of beams, contact faces, insides,
 the underside) go. Roblox draws no backs, so the test lets a ray through the back of a face, as the game does.
 
@@ -93,7 +93,7 @@ def material(name, hexc, emit):
 
 def load(folder, node):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, '..', folder, 'v3.glb'))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, '..', folder, 'v3.glb' if folder == 'domy-rzemieslnikow' else 'v4.glb'))
     root = bpy.data.objects[node]
     shift = Matrix.Translation(-root.matrix_world.translation)
     keep = [c for c in root.children_recursive if c.type == 'MESH']

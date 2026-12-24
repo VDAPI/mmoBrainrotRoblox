@@ -35,6 +35,8 @@ BASE = '1' if FIX else VAR
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
 VERSION = 'v' + VAR
+BEAMS_OK = '--beams-ok' in argv     # beams right side out (R26)
+OUT = arg('--out', HERE)
 EXPORT = '--no-glb' not in argv
 rng = random.Random(1300 + int(BASE))
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -211,6 +213,8 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True, dirt=True):
         u = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
     s = t.cross(u).normalized()
     n = s.cross(t).normalized()
+    if BEAMS_OK:       # the frame above is left-handed: these beams came out inside out (black in the game)
+        s = -s
     R = Matrix((s, n, t)).transposed().to_4x4()
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
@@ -487,17 +491,17 @@ def v1_drogowskaz():
             # pale painted field + ink letters on both faces
             inner = [(0.4, -h / 2 + 0.08), (L - 0.47, -h / 2 + 0.08), (L - 0.13, 0.0), (L - 0.47, h / 2 - 0.08),
                      (0.4, h / 2 - 0.08)]
-            for sgn in (-1, 1):
+            for sgn in (-1, 1):     # the painted fields faced into the boards before (unseen in the game)
                 yy = sgn * (t / 2 + 0.006)
                 pp = [(x_, yy, z_) for x_, z_ in inner]
-                put('farba_jasna', pp if sgn > 0 else pp[::-1], [[0, 1, 2, 3, 4]])
+                put('farba_jasna', pp if (sgn > 0) != BEAMS_OK else pp[::-1], [[0, 1, 2, 3, 4]])
                 n = 3 if L > 2.2 else 2
                 for k in range(n):
                     x0 = 0.55 + k * (L - 1.25) / n
                     wl = (L - 1.25) / n * rng.uniform(0.55, 0.8)
                     q = [(x0, yy + sgn * 0.004, -0.07), (x0 + wl, yy + sgn * 0.004, -0.07),
                          (x0 + wl, yy + sgn * 0.004, 0.07), (x0, yy + sgn * 0.004, 0.07)]
-                    put('druk', q if sgn > 0 else q[::-1], [[0, 1, 2, 3]])
+                    put('druk', q if (sgn > 0) != BEAMS_OK else q[::-1], [[0, 1, 2, 3]])
             # iron strap holding the board to the post
             box('zelazo', (0.34, 0, 0), (0.12, t + 0.06, h + 0.08), bottom=True)
     # small brace blocks under the lantern so the top reads heavy (roof + light), not a thin stick
@@ -1292,7 +1296,7 @@ if EXPORT:
         PARENTS[name].select_set(True)
         for o in OBJS[name]:
             o.select_set(True)
-        out = os.path.join(HERE, '%s_%s.glb' % (VERSION, name))
+        out = os.path.join(OUT, '%s_%s.glb' % (VERSION, name))
         bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
                                   export_apply=True, export_materials='EXPORT')
         print('GLB', out, os.path.getsize(out))

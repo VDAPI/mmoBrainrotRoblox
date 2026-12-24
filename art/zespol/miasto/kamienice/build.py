@@ -10,6 +10,7 @@ Two ideas for the whole set from one script:
      carved brackets, red clay tiles. 3f: front gable with a hoist beam and loading door, two jetties. 2f: eaves to
      the street with a big wall dormer (facjata) and the shoemaker's hanging sign. Narrow: very steep half-hipped
      gable and an oriel on a stone corbel.
+  v4: v3, the 2f wall dormer without a cross of timbers (R26).
   v3: v1 corrected after the critic (no window crosses, own plaster per house, framed sides and backs).
   v2 "Rynek": plastered masonry townhouses of a market square: a continuous arcade (podcienie) on the ground floor
      with lit shop fronts inside, stone window surrounds, quoins and cornices, red tiles. 3f: tall crow-stepped front
@@ -30,9 +31,10 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('v1', 'v2', 'v3') else 'v1'
+VERSION = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('v1', 'v2', 'v3', 'v4') else 'v1'
 V2 = VERSION == 'v2'
-V3 = VERSION == 'v3'   # v3 = v1 corrected after the critic: no crosses, own plaster per house, framed sides
+V4 = VERSION == 'v4'   # v4 = v3 with the 2f wall dormer without its middle post (post + rail read as a cross)
+V3 = V4 or VERSION == 'v3'   # v3 = v1 corrected after the critic: no crosses, own plaster per house, framed sides
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'glb'
 
 if MODE == 'karta':
@@ -804,7 +806,7 @@ def house_2f_v1():
         pane(Fd, u, w, aa, bb_, True)
         cross(Fd, u, w, aa, bb_)
         lbox(Fd, u - w / 2 - 0.12, u + w / 2 + 0.12, 0.0, 0.38, aa - 0.3, aa - 0.14, 'Wood')
-    for u in (-dh + 0.16, 0.0, dh - 0.16):
+    for u in (-dh + 0.16, dh - 0.16) if V4 else (-dh + 0.16, 0.0, dh - 0.16):
         lbox(Fd, u - 0.16, u + 0.16, 0.0, 0.18, dz0 + 0.34, dze - 0.3, 'Wood', top=False, bottom=False)
     for (u, w, aa, bb_) in dwins:
         lbox(Fd, u - w / 2, u + w / 2, 0.0, 0.18, aa - 0.14, aa, 'Wood')
@@ -813,7 +815,11 @@ def house_2f_v1():
             skip=(0,))
     kd = (dzr - dze) / dh
     prism(Fd, [(-dh + 0.15, dze), (dh - 0.15, dze), (0.0, dzr - 0.15)], -0.15, 0.0, 'Plaster', back=False)
-    lbox(Fd, -0.15, 0.15, 0.0, 0.18, dze, dzr - 0.3, 'Wood', bottom=False)
+    if V4:      # a narrow jamb beside each window instead of the one post between them
+        for s in (-1, 1):
+            lbox(Fd, s * 0.41 - 0.09, s * 0.41 + 0.09, 0.0, 0.18, dz0 + 0.34, dze - 0.3, 'Wood', top=False, bottom=False)
+    else:
+        lbox(Fd, -0.15, 0.15, 0.0, 0.18, dze, dzr - 0.3, 'Wood', bottom=False)
     lbox(Fd, -0.55, 0.55, 0.0, 0.1, dze + 0.5, dze + 1.4, 'Glow')
     dyf, dyb = y1 - 0.9, -1.6
     for s in (-1, 1):
