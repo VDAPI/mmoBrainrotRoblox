@@ -1,4 +1,50 @@
-# miasto.most-maga v3 (R25, 2026-12-24): wpisy do plików wspólnych
+# miasto.most-maga v4 (R25, 2026-12-24): wpisy do plików wspólnych
+
+Źródło `build.py`, wynik `v4.glb`, kolizje `v4_kolizje.txt` (`build.py --collide`), rendery `v4_1..4.png` (4 = z jezdni przy
+rogach). Do gry idzie v4 zamiast v3; v3 niżej tylko jako historia.
+
+## Co zmienione wobec v3 (brief 6b)
+- Cokół poręczy wysunięty o 0,09 i opuszczony do -0,45: bez wspólnej płaszczyzny ze ścianą i czarnej szczeliny.
+- Mniej neonu: po 3 kreski run na stronę (x 14,4 / 20,4 / 26,9, długość 0,8; w pasie schodów 22-26 brak), krąg nad filarem z 6
+  krótkich łuków, najwyżej 2 runy na ścianę słupa i rogu, małe słupy bez run.
+- Dwie ciepłe latarnie na wewnętrznych ścianach obelisków, 6 nad jezdnią. Świateł nadal 6.
+- Pachwiny: do 10 ciosów w 3 odcieniach, po 8 ciosów w podniebieniu każdego łuku, nieregularne zacieki do 2 nad wodą.
+- Szpony na ścianach słupa (obrót o 45 st.), 0,4 wysokości kryształu; kryształy z różnym obrotem, pochyleniem i wysokością
+  (±15%), rozszerzają się ku górze.
+
+## Liczby
+| | v3 | v4 |
+|---|---|---|
+| Trójkąty | 8 526 | 8 570 (+12,3% wobec mostów v03, limit 8 776) |
+| Siatki | 10 | 11 |
+| Pudło min (x, y, z Blendera) | -33 / -11,46 / -3 | -33 / -11,47 / -3 |
+| Pudło max | 33 / 11,46 / 38,93 | 33 / 11,47 / 38,93 |
+| `half` (kolizja jezdni) | 5,5 | 5,5 |
+| Elementy kolizji | 197 | 58 (11 płyt + 47 pudełek) |
+
+Części i kolory: `stone_a` #8E8C88, `stone_b` #A7A49D, `stone_c` #7B7975, `stone_dark` #5E5C59, `joint` #4A4846, `stone_wet`
+#45474A (Slate); `metal` #1E1E22 (SmoothPlastic); `rune`, `crystal` #7FB8FF (Neon). Nowe wobec gry:
+`city_bridge_mage_01_moss__Grass` #3F6136 i `city_bridge_mage_01_lantern__Neon` #FFB35C (obie bez kolizji).
+
+## Światła (6), współrzędne Blendera, zasięg 20
+Zimne #7FB8FF, jasność 1,3: obeliski (-30, -8,2, 26,95) i (-30, 8,2, 26,63), filar (-2,5, -7,75, 28,32) i (-2,5, 7,75, 28,46),
+lewitujący kryształ (29,4, 0, 34,6). Ciepłe #FFB35C, jasność 1,6: między obeliskami (-30, 0, 20).
+
+## Kolizje
+Pudło, profil, `half` i światła liczy `bridge()` z `tools/kit/bridge_models.py`; pudełka są ułożone w `build.py` `collide()`,
+bo samo `bridge()` daje ich ponad 200 i zamyka oba łuki (płyty jezdni nie mają spodu, więc kolumna czyta się jako pełna do dna).
+Sprawdzone co 0,5 x 0,25 studa: jezdnia bez dziur i bez pudełek na drodze, poręcz ciągła, pod łukami (x -26,4..-5,2 i
+0,2..21,4) wolno do 4,5 nad wodą. Jedno pudełko na obelisk (do z 28,5).
+
+## Do zrobienia w kodzie
+1. `tools/kit/town_models.py --glb <out> city_bridge_mage_01=art/zespol/miasto/most-maga/v4.glb`, potem Import 3D. KitColors:
+   dochodzą `city_bridge_mage_01_moss = "#3F6136"` i `city_bridge_mage_01_lantern = "#FFB35C"`.
+2. `src/shared/Data/Town/BridgeModels.luau`: wpis `mostMaga` zastąpić zawartością `v4_kolizje.txt`. `bridge_models.py` musi
+   Most Maga pomijać albo brać z tego pliku, inaczej następne uruchomienie przywróci stary wpis.
+3. `src/shared/Data/Town/city.luau` i `docs/miasto/tools/plan.py`: `mostMaga` `w = 7` -> `w = 14`.
+4. Kolizje i model wchodzą razem.
+
+# Historia: v3 (R25, 2026-12-24), zastąpione przez v4
 
 Źródło `build.py` (sam Most Maga; pomocnicze funkcje skopiowane z `art/zespol/miasto/mosty/build.py`, gałąź
 `zespol/miasto/mosty-v3`, gdzie most maga był taki sam jak w v02). Wynik `v3.glb`, rendery `v3_1..3.png`.

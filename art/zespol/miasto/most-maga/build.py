@@ -1,4 +1,4 @@
-"""Most Maga v3 (miasto.most-maga, R25): the footbridge to the Mage's spire, 66 long, rebuilt from miasto.mosty v03 (`mage`,
+"""Most Maga v4 (miasto.most-maga, R25): the footbridge to the Mage's spire, 66 long, rebuilt from miasto.mosty v03 (`mage`,
 branch zespol/miasto/mosty-v3, art/zespol/miasto/mosty/build.py; its helpers below are copied from there).
 
 One root node city_bridge_mage_01, meshes `city_bridge_mage_01_<part>__<RobloxMaterial>`, lights as empties
@@ -7,6 +7,7 @@ bridge (west end = the city's shore, 14; east end = the Mage's rock, 22), +Y = n
 on the water. The deck's profile (`top`) must stay equal to mage_top() of bridge_models.py.
 
 python3 art/zespol/miasto/most-maga/build.py [--out DIR] [--render 1,2,3] [--samples 48] [--width 1280] [--no-export]
+    [--collide]     (writes v4_kolizje.txt from the exported GLB: hand-laid boxes checked against the model, see collide())
 """
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
@@ -23,7 +24,7 @@ OUT = arg('--out', HERE)
 SHOTS = [s for s in arg('--render', '').split(',') if s]
 SAMPLES = int(arg('--samples', '48'))
 WIDTH = int(arg('--width', '1280'))
-VERSION = arg('--version', 'v3')
+VERSION = arg('--version', 'v4')
 # ------------------------------------------------------------------------------------------------ materials, mesh builder
 
 def clear():
@@ -77,6 +78,7 @@ def materials():
     mat('moss', '#3F6136', 'Grass', 0.95)
     mat('metal', '#1E1E22', 'SmoothPlastic', 0.45, 0.6)
     mat('rune', RUNE, 'Neon', 0.3, emit=RUNE, estr=0.55)      # low, so the render shows #7FB8FF, not white
+    mat('lantern', WARM, 'Neon', 0.4, emit=WARM, estr=2.2)
     mat('crystal', RUNE, 'Neon', 0.2, emit=RUNE, estr=0.8)
 
 def orient(bm):
@@ -567,7 +569,7 @@ def samples(x0, x1, step, extra=()):
         x += step
     return sorted(xs)
 
-# ------------------------------------------------------------------------------------------------ Most Maga v3
+# ------------------------------------------------------------------------------------------------ Most Maga v4
 
 XW, XR = -28.0, 23.0            # the shore's edge, the rock's edge
 L, W = 66.0, 13.8               # the roadway is 12 clear, a 0.9 parapet on each side
@@ -605,12 +607,12 @@ def plate(o, quad, y0, y1, m):
         o.bm.faces.new((a[k], b[k], b[k2], a[k2])).material_index = i
 
 
-def gem(o, c, r, h, m='crystal', sides=6):
+def gem(o, c, r, h, m='crystal', sides=6, twist=0.0):
     """Double-pointed crystal, one closed solid: a short prism between two long tips."""
     c = V(c)
     rows = []
     for z in (-h * 0.12, h * 0.14):
-        rows.append([o.bm.verts.new(c + V((r * math.cos(2 * math.pi * k / sides), r * math.sin(2 * math.pi * k / sides), z)))
+        rows.append([o.bm.verts.new(c + V((r * math.cos(twist + 2 * math.pi * k / sides), r * math.sin(twist + 2 * math.pi * k / sides), z)))
                      for k in range(sides)])
     lo, hi = o.bm.verts.new(c - V((0, 0, h * 0.42))), o.bm.verts.new(c + V((0, 0, h * 0.58)))
     i = o.mi(m)
@@ -639,14 +641,19 @@ def rune_mark(o, c, axis, out, w, h, kind):
         o.decals.append((o.face(pts, 'rune'), V((out, 0, 0) if axis == 'x' else (0, out, 0))))
 
 
+CROWNS = random.Random(41)
+
+
 def crown(o, x, y, z, r, h, claws=4):
-    """Iron claws leaning out round a crystal that stands on the shaft's top z. Returns the crystal's middle."""
+    """A crystal in a low iron collar on the shaft's top z: four short claws on the shaft's faces (0.4 of the crystal), the
+    crystal turned and stretched (+-15%) by chance. Returns the crystal's middle."""
     square(o, x, y, z - 0.05, z + 0.28, r * 2.1, r * 2.5, 'stone_a')
+    h *= CROWNS.uniform(0.85, 1.15)
     for k in range(claws):
-        a = 2 * math.pi * (k + 0.5) / claws
+        a = 2 * math.pi * k / claws
         dx, dy = math.cos(a), math.sin(a)
-        q = [(r * 0.95, z + 0.2), (r * 1.55, z + 0.2), (r * 1.6, z + h * 0.34), (r * 0.98, z + h * 0.62)]
-        s = 0.13
+        q = [(r * 0.8, z + 0.2), (r * 1.25, z + 0.2), (r * 1.42, z + h * 0.24), (r * 1.12, z + h * 0.4)]
+        s = r * 0.24
         lo = [o.bm.verts.new((x + dx * u - dy * s, y + dy * u + dx * s, w)) for u, w in q]
         hi = [o.bm.verts.new((x + dx * u + dy * s, y + dy * u - dx * s, w)) for u, w in q]
         i = o.mi('metal')
@@ -655,9 +662,54 @@ def crown(o, x, y, z, r, h, claws=4):
         for j in range(4):
             j2 = (j + 1) % 4
             o.bm.faces.new((lo[j], lo[j2], hi[j2], hi[j])).material_index = i
-    c = V((x, y, z + 0.3 + h * 0.42))
-    gem(o, c, r, h)
+    # the shard: a stout prism that widens upwards, its point off the axis, so it does not read as an arrowhead
+    c = V((x, y, z + 0.2 + h * 0.5))
+    tw, n = CROWNS.uniform(0, math.pi), 6
+    lean = V((CROWNS.uniform(-0.35, 0.35) * r, CROWNS.uniform(-0.35, 0.35) * r, 0))
+    rings = []
+    for rad, zz, off in ((0.78, 0.0, 0.0), (1.02, 0.52, 0.5)):
+        rings.append([o.bm.verts.new(V((x, y, z + 0.2)) + lean * off +
+                                     V((r * rad * math.cos(tw + 2 * math.pi * k / n), r * rad * math.sin(tw + 2 * math.pi * k / n),
+                                        h * (zz + (0.09 * math.sin(tw + 2 * math.pi * k / n) if zz else 0)))))
+                      for k in range(n)])
+    tip = o.bm.verts.new(V((x, y, z + 0.2 + h)) + lean * 1.6)
+    i = o.mi('crystal')
+    o.bm.faces.new(list(reversed(rings[0]))).material_index = i
+    for k in range(n):
+        k2 = (k + 1) % n
+        o.bm.faces.new((rings[0][k], rings[0][k2], rings[1][k2], rings[1][k])).material_index = i
+        o.bm.faces.new((rings[1][k], rings[1][k2], tip)).material_index = i
     return c
+
+
+def streaks(o, p, q, out, rr, z0=-0.8, lo=0.7, hi=2.0, off=0.05):
+    """Damp on a wall from plan point p to q: one dark face over the water, its top ragged. out = the wall's normal."""
+    p, q, out = V((*p, 0)), V((*q, 0)), V((*out, 0)).normalized()
+    pts = [x + out * off + V((0, 0, z0)) for x in (p, q)]
+    # flat-topped runs of uneven width and height, sloping into each other
+    n = max(1, round((q - p).length / 2.2))
+    w = [rr.uniform(0.6, 1.5) for _ in range(n)]
+    t, tops = 0.0, []
+    for k, x in enumerate(w):
+        t1 = t + x / sum(w)
+        z = lo + (hi - lo) * (rr.uniform(0.6, 1.0) if k % 2 else rr.uniform(0.0, 0.45))
+        g = (t1 - t) * 0.14
+        tops += [(t if k == 0 else t + g, z), (1.0 if k == n - 1 else t1 - g, z + rr.uniform(-0.12, 0.0))]
+        t = t1
+    pts += [p.lerp(q, u) + out * off + V((0, 0, z)) for u, z in reversed(tops)]
+    o.decals.append((o.face(pts, 'stone_wet'), out))
+
+
+def lantern(o, x, y, z, sgn):
+    """A warm lantern on an iron arm: out of the obelisk's inner wall (y), towards the roadway."""
+    yl = y - sgn * 0.75
+    o.box((x, y - sgn * 0.38, z + 1.0), (0.2, 1.1, 0.2), 'metal')
+    o.box((x, y + sgn * 0.02, z + 0.55), (0.45, 0.16, 1.3), 'metal')
+    square(o, x, yl, z + 0.5, z + 1.0, 1.0, 0.2, 'metal')
+    square(o, x, yl, z - 0.5, z + 0.5, 0.52, 0.72, 'lantern')
+    square(o, x, yl, z - 0.7, z - 0.5, 0.4, 0.66, 'metal')
+    for dx, dy in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+        o.box((x + dx * 0.33, yl + dy * 0.33, z), (0.1, 0.1, 1.04), 'metal')
 
 
 def obelisk(o, x, y, z, h, s0, s1, base, faces):
@@ -669,14 +721,13 @@ def obelisk(o, x, y, z, h, s0, s1, base, faces):
     square(o, x, y, z + 1.5, zm, s0, sm, 'stone_c')
     square(o, x, y, zm - 0.02, zm + 0.45, sm + 0.36, sm + 0.36, 'stone_dark')
     square(o, x, y, zm + 0.4, z + 1.5 + h, sm, s1, 'stone_a')
-    n = 4
     for axis, out in faces:
-        for k in range(n):
-            t = (0.12, 0.33, 0.7, 0.88)[k]
+        for k in range(2):
+            t = (0.3, 0.76)[k]
             s = s0 + (s1 - s0) * t
             zz = z + 1.5 + h * t
             c = (x + out * s / 2, y, zz) if axis == 'x' else (x, y + out * s / 2, zz)
-            rune_mark(o, c, axis, out, s * 0.5, h * 0.11, k)
+            rune_mark(o, c, axis, out, s * 0.46, h * 0.11, k + 1 if axis == 'x' else 2 * k)
     return crown(o, x, y, z + 1.5 + h, s1 * 0.5, s1 * 2.3)
 
 
@@ -710,22 +761,26 @@ def mage():
         yf = sgn * HW
         for s in spans:
             voussoirs(o, s, yf, sgn, depth=0.3, out=0.22, key=1.5, tones=('stone_b', 'stone_a'), m_key='stone_dark')
-        # ashlar in the spandrels
-        z, row = 1.4, 0
-        while z < 19.0:
-            x = -27.0 - (1.2 if row % 2 else 0.0)
-            while x < 22.4:
-                w = 2.5 * rr.uniform(0.75, 1.25)
-                xa, xb = max(x, -27.0) + 0.09, min(x + w, 22.4) - 0.09
+        # ashlar in the spandrels: up to 10 blocks in each, in three tones, laid from the pier's or the bank's side
+        for x0, x1 in ((-27.2, -17.2), (-14.6, -5.0), (0.0, 9.6), (12.2, 21.7)):
+            blocks, z, row = [], 1.5, 0
+            while z < 19.0:
                 za, zb = z + 0.07, z + 1.13
-                if xb - xa > 0.7 and not (-6.0 < (xa + xb) / 2 < 1.0) and rr.random() < 0.8:
-                    q = [(xa, za), (xb, za), (xb, zb), (xa, zb)]
-                    if all(wall_ok(*p) for p in q + [((xa + xb) / 2, zb), ((xa + xb) / 2, za)]):
-                        plate(o, q, yf - sgn * 0.05, yf + sgn * rr.uniform(0.07, 0.15),
-                              pick(rr, [('stone_a', 0.5), ('stone_b', 0.25), ('stone_dark', 0.25)]))
-                x += w
-            z += 1.2
-            row += 1
+                xs = [x0 + 0.1 * k for k in range(int(round((x1 - x0) * 10)) + 1)]
+                free = [x for x in xs if wall_ok(x, za) and wall_ok(x, zb)]
+                if free and free[-1] - free[0] > 0.8:
+                    lo, hi = free[0], free[-1]
+                    n = max(1, round((hi - lo) / 2.1))
+                    cuts = [lo] + [lo + (hi - lo) * (k + rr.uniform(-0.2, 0.2)) / n for k in range(1, n)] + [hi]
+                    blocks += [(xa + 0.06, xb - 0.06, za, zb) for xa, xb in zip(cuts, cuts[1:])
+                               if xb - xa > 0.7 and all(wall_ok(x, zz) for x in (xa, (xa + xb) / 2, xb) for zz in (za, zb))]
+                z += 1.2
+                row += 1
+            rr.shuffle(blocks)
+            blocks = sorted(blocks, key=lambda b_: -(b_[1] - b_[0]))[:10]
+            for k, (xa, xb, za, zb) in enumerate(blocks):
+                plate(o, [(xa, za), (xb, za), (xb, zb), (xa, zb)], yf - sgn * 0.05, yf + sgn * rr.uniform(0.07, 0.17),
+                      ('stone_a', 'stone_b', 'stone_dark')[k % 3])
         # the string course under the parapet
         xs = samples(X0, X1, 3.0, [XW, 22.0, 26.0])
         sweep(o, side_path(xs, top, yf, sgn, -0.75), [(-0.08, 0), (0.12, 0), (0.34, 0.22), (0.34, 0.45), (-0.08, 0.45)],
@@ -733,7 +788,7 @@ def mage():
 
         # parapet: plinth, square posts, a heavy rail (inner face at CLEAR)
         xs = samples(X0 + 0.3, X1 - 0.3, 3.0, [XW, 22.0, 26.0])
-        sweep(o, side_path(xs, top, yf, sgn), [(0.0, -0.35), (0.0, 0.5), (-0.9, 0.5), (-0.9, -0.35)],
+        sweep(o, side_path(xs, top, yf, sgn), [(0.09, -0.45), (0.09, 0.5), (-0.9, 0.5), (-0.9, -0.45)],
               ['stone_a', 'stone_b', 'stone_a', 'stone_a'])
         sweep(o, side_path(xs, top, yf, sgn), [(0.1, 1.35), (0.1, 1.6), (-0.15, 1.78), (-0.75, 1.78), (-0.98, 1.6),
                                                (-0.98, 1.35)], 'stone_b')
@@ -742,13 +797,10 @@ def mage():
             o.box((x, yf - sgn * 0.45, top(x) + 0.9), (0.62, 0.6, 1.0), 'stone_a' if k % 2 else 'stone_c')
             x += 1.84
             k += 1
-        # runes: a broken line of light on the plinth's inner edge that leads to the tower
-        x = X0 + 2.2
-        while x < X1 - 3.0:
-            if not 21.0 < x + 0.8 < 26.6:
-                ya, yb = sorted((sgn * (CLEAR - 0.42), sgn * (CLEAR - 0.18)))
-                slope_box(o, x, x + 1.7, ya, yb, top(x) - 0.1, top(x + 1.7) - 0.1, top(x) + 0.1, top(x + 1.7) + 0.1, 'rune')
-            x += 3.1
+        # runes: a few short dashes on the plinth's inner edge, only over the last 20 before the spire (none on the steps)
+        for x in (14.4, 20.4, 26.9):
+            ya, yb = sorted((sgn * (CLEAR - 0.42), sgn * (CLEAR - 0.18)))
+            slope_box(o, x, x + 0.8, ya, yb, top(x) - 0.1, top(x + 0.8) - 0.1, top(x) + 0.12, top(x + 0.8) + 0.12, 'rune')
 
         # the great pier: cutwater, bastion, its niche of crystals over the water, the tall pylon on it
         cx = -2.5
@@ -761,9 +813,12 @@ def mage():
         o.bm.faces.new(list(reversed(cone))).material_index = o.mi('stone_b')
         for k in range(5):
             o.bm.faces.new((cone[k], cone[(k + 1) % 5], tip)).material_index = o.mi('stone_b')
-        wet_band(o, low, -0.8, 1.0, 0.2)
-        g = grow_pts(low, 0.26)
-        vprism(o, g, 0.9, 1.5, 'moss')
+        g = grow_pts(low, 0.2)
+        for k in range(5):
+            (ax, ay), (bx, by) = g[k], g[(k + 1) % 5]
+            if abs(ay) > 6.95 or abs(by) > 6.95:
+                streaks(o, g[k], g[(k + 1) % 5], (by - ay, ax - bx), rr)
+        vprism(o, grow_pts(low, 0.27), -0.3, 0.45, 'moss')
         courses(o, halfhex(-4.7, -0.3, 6.7, 9.3, sgn, 0.7), 5.0, zd - 0.7, 1.9)
         vprism(o, halfhex(-5.2, 0.2, 6.1, 9.8, sgn, 0.9), zd - 0.75, zd + 0.5, 'stone_b')
         # the niche: dark back, a pointed hood, three crystals growing out of a sill
@@ -797,8 +852,6 @@ def mage():
             vprism(o, plan if sgn > 0 else list(reversed(plan)), z - 0.5, z + 1.9, 'stone_b')
             square(o, px, sgn * 7.45, z + 1.9, z + 2.3, 1.9, 1.35, 'stone_a')
             square(o, px, sgn * 7.45, z + 2.3, z + 6.2, 1.25, 0.9, 'stone_c')
-            for axis, out in (('x', -1), ('x', 1)):
-                rune_mark(o, (px + out * 0.56, sgn * 7.45, z + 4.0), axis, out, 0.55, 1.1, 1 if px < 0 else 0)
             crown(o, px, sgn * 7.45, z + 6.2, 0.44, 2.1)
 
         # the city end: two obelisks on buttresses that go down into the lake's wall
@@ -806,7 +859,11 @@ def mage():
         plan = halfhex(-32.2, -27.4, 6.6, 9.9, sgn, 0.6)
         courses(o, plan, -3.0, 13.4, 2.05)
         vprism(o, grow_pts(plan, 0.3), 13.4, 14.3, 'stone_b')
+        for (ax, ay), (bx, by) in zip(plan, plan[1:] + plan[:1]):
+            if abs(ay) > 6.7 or abs(by) > 6.7:
+                streaks(o, (ax, ay), (bx, by), (by - ay, ax - bx), rr, off=0.16)
         c = obelisk(o, ox, sgn * 8.2, 14.4, 9.2, 2.1, 1.3, 3.1, faces)
+        lantern(o, ox, sgn * (8.2 - 0.88), 20.0, sgn)
         B.light(c, RUNE, 20, 1.3)
 
         # the rock's end: buttress, and two stone horns that hold a crystal in the air between their tips
@@ -836,14 +893,33 @@ def mage():
         for k in range(n):
             hexa8(o, [(p[0], sgn * p[1], p[2]) for p in rings[k] + rings[k + 1]],
                   'stone_dark' if k in (2, 5) else ('stone_a' if k % 2 else 'stone_b'))
-        for k in (0, 1, 3, 4):
+        for k in (1, 4):
             y, z, s = [(p + q_) / 2 for p, q_ in zip(horn[k], horn[k + 1])]
             for out in (-1, 1):
-                rune_mark(o, (gx + out * s * 0.46, sgn * y, z), 'x', out, s * 0.45, 0.95, k)
+                rune_mark(o, (gx + out * s * 0.46, sgn * y, z), 'x', out, s * 0.45, 0.95, 0 if k == 1 else 1)
         o.crystal(V((gx, sgn * 9.3, 22.6)), (0.1, sgn * 0.25, 1), 3.4, 0.5, 'crystal', 5)
         o.crystal(V((gx - 1.1, sgn * 9.3, 22.5)), (-0.3, sgn * 0.3, 1), 2.1, 0.32, 'crystal', 5)
-        B.light((gx, sgn * 4.6, 34.2), RUNE, 20, 1.3)
-    gem(o, (gx, 0, 35.8), 1.0, 5.4)
+    # the inner walls of the arches: damp over the water, a few proud blocks in the vault
+    for s in spans:
+        for x, out in ((s.xa, 1), (s.xb, -1)):
+            streaks(o, (x, -HW + 0.1), (x, HW - 0.1), (out, 0), rr)
+        nr = curve_normals(s.pts)
+        for k, (i, y) in enumerate(((1, -3.9), (3, 1.2), (4, -1.6), (6, 3.6), (8, -3.4), (10, 0.4), (11, 3.9), (13, -1.0))):
+            hw_ = rr.uniform(1.0, 1.6)
+            a, b, na, nb = V(s.pts[i]), V(s.pts[i + 1]), V(nr[i]), V(nr[i + 1])
+            e = (b - a) * 0.05
+            a, b = a + e, b - e
+            up = [o.bm.verts.new((p.x + n_.x * 0.05, yy, p.y + n_.y * 0.05)) for p, n_ in ((a, na), (b, nb))
+                  for yy in (y - hw_, y + hw_)]
+            dn = [o.bm.verts.new((p.x - n_.x * 0.13, yy, p.y - n_.y * 0.13)) for p, n_ in ((a, na), (b, nb))
+                  for yy in (y - hw_, y + hw_)]
+            m = o.mi(('stone_c', 'stone_a', 'stone_c', 'stone_b')[k % 4])
+            for q in ((dn[0], dn[1], dn[3], dn[2]), (up[0], up[1], dn[1], dn[0]), (up[1], up[3], dn[3], dn[1]),
+                      (up[3], up[2], dn[2], dn[3]), (up[2], up[0], dn[0], dn[2])):
+                o.bm.faces.new(q).material_index = m
+    gem(o, (gx, 0, 35.8), 1.0, 5.4, twist=0.3)
+    B.light((gx, 0, 34.6), RUNE, 20, 1.3)
+    B.light((-30.0, 0, 20.0), WARM, 20, 1.6)
 
     # the deck: big worn slabs, dark joints, four in a row
     x, row = X0 + 0.35, 0
@@ -867,8 +943,8 @@ def mage():
         o.box(((a + b) / 2, 0, (top(a) - 0.3 + top(b)) / 2), (1.0, 2 * CLEAR + 0.2, top(b) - top(a) + 0.3),
               'stone_b' if k % 2 else 'stone_a')
     # a broken ring of light in the deck between the great pylons
-    for k in range(12):
-        a0, a1 = 2 * math.pi * (k + 0.12) / 12, 2 * math.pi * (k + 0.88) / 12
+    for k in range(6):
+        a0, a1 = 2 * math.pi * (k + 0.28) / 6, 2 * math.pi * (k + 0.72) / 6
         q = [(-2.5 + r * math.cos(a), r * math.sin(a)) for r, a in ((2.9, a0), (3.2, a0), (3.2, a1), (2.9, a1))]
         lo = [o.bm.verts.new((px, py, top(px) - 0.05)) for px, py in q]
         hi = [o.bm.verts.new((px, py, top(px) + 0.14)) for px, py in q]
@@ -1181,12 +1257,107 @@ def export(root, path):
                               export_extras=True)
 
 
+def collide(glb, path):
+    """The game's entry: box, deck, half, lights and the hole check from tools/kit/bridge_models.py bridge(); the boxes laid
+    by hand (few, both arches open for a swimmer) and checked here against the model's own columns."""
+    kit = os.path.join(HERE, '..', '..', '..', '..', 'tools', 'kit')
+    src = open(os.path.join(kit, 'bridge_models.py')).read().split('\nroots = load()')[0]
+    old, sys.argv = sys.argv, ['bridge_models.py', glb, '--out', path]
+    ns = {'__file__': os.path.join(kit, 'bridge_models.py'), '__name__': 'bridge_models'}
+    exec(compile(src, 'bridge_models.py', 'exec'), ns)
+    sys.argv = old
+    tm = ns['tm']
+    clear()
+    root = ns['load']()['city_bridge_mage_01']
+    it = ns['bridge']('mostMaga', 'city_bridge_mage_01', 'mage', [(22, 26)], root)
+    deck = ns['poly'](it['deck'])
+
+    boxes = []
+
+    def box(x0, x1, y0, y1, z0, z1):
+        boxes.append({'kind': 'box', 'x': (x0, x1), 'y': (y0, y1), 'z': (z0, z1)})
+
+    # in the water: the two abutments and the pier; x -26.6..-5 and 0..21.6 stay open
+    box(-33, -26.6, -7, 7, -3.5, 12.5)
+    box(-5, 0, -9, 9, -3.5, 5.5)
+    box(-3.8, -1.2, -10.8, 10.8, -3.5, 5.5)
+    box(-4.8, -0.2, -9.5, 9.5, 5.5, 16.5)
+    box(21.6, 33, -7, 7, -3.5, 18.5)
+    # the parapets: steps of at most 0.75 along the deck, the rail's height over each step's higher end
+    cuts, x = [-33.0], -33.0
+    while x < 33.0:
+        a = x
+        while x < 33.0 and abs(deck(x + 0.5) - deck(a)) <= 0.751:
+            x += 0.5
+        cuts.append(x)
+    for sgn in (-1, 1):
+        def side(x0, x1, y0, y1, z0, z1):
+            box(x0, x1, *sorted((sgn * y0, sgn * y1)), z0, z1)
+        for a, b in zip(cuts, cuts[1:]):
+            zs = [deck(a + (b - a) * k / 20) for k in range(21)]
+            side(a, b, 5.8, 7, math.floor((min(zs) - 1.5) * 4) / 4, math.ceil((max(zs) + 1.78) * 4) / 4)
+        side(-32.4, -27.2, 7, 10.1, -3.5, 14.3)       # the obelisk's buttress
+        side(-31.4, -28.6, 6.8, 9.6, 14.3, 28.5)      # the obelisk, one box
+        side(-5.1, 0.1, 6.1, 9.8, 16.5, 18.75)        # the pier's platform
+        side(-3.7, -1.3, 6.55, 8.95, 18.75, 28.5)      # its pylon
+        for px in (-15.9, 10.9):
+            side(px - 1.15, px + 1.15, 6.5, 8.5, top(px) - 1.5, top(px) + 8.5)
+        side(21.6, 26.4, 7, 8.8, -3.5, 20.5)          # the rock's buttress
+        side(27.9, 30.9, 6.5, 9.5, 18.5, 24.0)        # the horn's foot and its upright part
+        side(28.5, 30.3, 6.3, 9.0, 24.0, 30.0)
+
+    # the check: the model's columns, tiles without an underside left out (they would read as solid to the bed)
+    off, meshes, _ = ns['node'](root)
+    tm.flip_lone_tiles(meshes)
+    solid = [m for m in meshes if tm.material_of(m.name) not in tm.NOCOLLIDE_MATERIALS
+             and not any(w in m.name for w in ns['SKIP'])]
+    bvh = ns['bvh_of'](solid, off)
+
+    def hit(x, y, z0, z1):
+        for c in boxes:
+            if c['x'][0] < x < c['x'][1] and c['y'][0] < y < c['y'][1] and c['z'][0] < z1 and c['z'][1] > z0:
+                return True
+        return False
+
+    holes = blocked = low = wet = 0
+    for i in range(-131, 132, 2):
+        x = i / 4
+        d = deck(x)
+        for j in range(-27, 28):
+            y = j / 4
+            loc, nrm, _, _ = bvh.ray_cast(Vector((x, y, d + 1.0)), Vector((0, 0, -1)))
+            up = loc is not None and abs(loc.z - d) <= 0.6 and nrm.z > 0
+            slab = any(s['a'][0] <= x <= s['b'][0] and s['y'][0] <= y <= s['y'][1] for s in it['slabs'])
+            if abs(y) < 5.8:
+                holes += not (slab and up)
+                blocked += hit(x, y, d + 0.1, d + 8)
+            else:                                     # behind the slabs' edge the parapet stands
+                low += not hit(x, y, d + 1.0, d + 1.7)
+    for x0, x1 in ((-26.4, -5.2), (0.2, 21.4)):       # both arches: nothing between the water and the haunches
+        x = x0
+        while x < x1:
+            wet += any(hit(x, j / 2, -3, 4.5) for j in range(-13, 14))
+            x += 0.5
+    print('COLLIDE slabs %d boxes %d (bridge() alone: %d) | roadway holes %d, blocked %d, parapet gaps %d, arch blocked %d' % (
+        len(it['slabs']), len(boxes), len(it['boxes']), holes, blocked, low, wet))
+    assert holes == blocked == low == wet == 0
+    it['boxes'] = sorted(boxes, key=lambda c: (c['z'][0], c['x'][0], c['y'][0]))
+    ns['write']([it])
+    lines = open(path).read().split('\n')
+    a, b = lines.index('\tmostMaga = {'), lines.index('}')
+    with open(path, 'w') as f:
+        f.write('-- Fragment do src/shared/Data/Town/BridgeModels.luau (wpis mostMaga), policzony z %s funkcja bridge() z '
+                'tools/kit/bridge_models.py; pudelka ulozone w build.py collide()\n' % os.path.basename(glb))
+        f.write('\n'.join(lines[a:b]) + '\n')
+
+
 VIEWS = {   # camera, target, lens
     '1': ((-47.0, -3.4, 20.0), (8.0, 0.6, 24.0), 24),      # a player on the city's shore, 6 over the ground
     '2': ((-26.0, -66.0, 44.0), (-1.0, 0.0, 14.0), 30),    # obliquely from above
     '3': ((-17.0, -40.0, 6.0), (0.0, 0.0, 14.5), 28),      # the great pier and the arches from the water
-    '4': ((-14.0, 1.5, 21.9), (20.0, -0.5, 25.5), 24),     # on the bridge
+    '4': ((8.5, 2.2, 25.6), (30.0, -0.6, 27.0), 21),      # on the roadway before the horns
     '5': ((55.0, 5.0, 28.0), (0.0, 0.0, 20.0), 26),        # from the rock
+    '7': ((-13.0, -21.0, 4.5), (-2.0, -7.0, 7.0), 26),       # the pier's waterline and the parapet's foot, close
     '6': ((-31.0, -50.0, 20.0), (0.0, 0.0, 15.0), 26),     # a player on the bank (6 over it)
 }
 
@@ -1225,3 +1396,5 @@ if __name__ == '__main__':
         export(bridge.root, os.path.join(OUT, f'{VERSION}.glb'))
     if SHOTS:
         render(bridge)
+    if '--collide' in argv:
+        collide(os.path.join(OUT, f'{VERSION}.glb'), os.path.join(OUT, f'{VERSION}_kolizje.txt'))
