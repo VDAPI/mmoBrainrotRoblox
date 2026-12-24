@@ -154,7 +154,7 @@ local DRESSING: { Dressing } = {
 		place = "desert_tombs",
 		set = "wild",
 		pieces = {
-			{ piece = "wywerna", at = { 100.4, -7.9 }, yaw = 305 },
+			{ piece = "wywerna", at = { 105.4, -30 }, yaw = 270 },
 			{ piece = "kosci", at = { 78.1, -64.8 }, yaw = 195 },
 			{ piece = "runa2", at = { 53.1, -2.8 }, yaw = 30 },
 		},
