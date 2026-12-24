@@ -2579,12 +2579,9 @@ def dormer(x, y, z, face, roofm='lupek', w=2.6):
 
 
 # ---------------------------------------------------------------- paving, terraces, wall
-def cobbles(x0, x1, y0, y1, z, seed, sx=2.7, sy=1.8, mats=('bruk', 'bruk2', 'bruk', 'bruk', 'bruk2', 'k_dark'), keep=None, along='x'):
+def cobbles(x0, x1, y0, y1, z, seed, sx=2.7, sy=1.8, mats=('bruk', 'bruk2', 'bruk', 'bruk', 'bruk2', 'k_dark'), keep=None, lift=None):
     """Rows of worn, uneven stones over a dark bed (tops only)."""
     rr = random.Random(seed)
-    if along == 'y':
-        with local((0, 0, 0), 0):
-            pass
     ny = max(1, int(round((y1 - y0) / sy)))
     dy = (y1 - y0) / ny
     for j in range(ny):
@@ -2601,8 +2598,18 @@ def cobbles(x0, x1, y0, y1, z, seed, sx=2.7, sy=1.8, mats=('bruk', 'bruk2', 'bru
             zz = z + rr.uniform(0.0, 0.07)
             g = 0.09
             e = [rr.uniform(0, 0.16) for _ in range(8)]
-            quad(rr.choice(mats), (a + g + e[0], y0 + j * dy + g + e[1], zz), (b_ - g - e[2], y0 + j * dy + g + e[3], zz),
-                 (b_ - g - e[4], y0 + (j + 1) * dy - g - e[5], zz), (a + g + e[6], y0 + (j + 1) * dy - g - e[7], zz))
+            za, zb = (zz + lift(y0 + j * dy), zz + lift(y0 + (j + 1) * dy)) if lift else (zz, zz)
+            quad(rr.choice(mats), (a + g + e[0], y0 + j * dy + g + e[1], za), (b_ - g - e[2], y0 + j * dy + g + e[3], za),
+                 (b_ - g - e[4], y0 + (j + 1) * dy - g - e[5], zb), (a + g + e[6], y0 + (j + 1) * dy - g - e[7], zb))
+
+
+def np_interp(x, pts):
+    if x <= pts[0][0]:
+        return pts[0][1]
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        if x <= xb:
+            return ya + (yb - ya) * (x - xa) / (xb - xa)
+    return pts[-1][1]
 
 
 def bed(x0, x1, y0, y1, z):
@@ -2617,7 +2624,7 @@ TY0, TY1 = -96.0, -72.0
 def paving3():
     global G
     G = 'bruk'
-    b0, b1 = DZ + 0.05, DZ + 0.13
+    b0, b1 = DZ + 0.1, DZ + 0.17
     bed(-106.0, 89.0, -50.3, -42.2, b0)
     cobbles(-106.0, 89.0, -50.2, -42.3, b1, 31, 2.9, 1.95)
     x0, x1, y0, y1 = MARKET
@@ -2631,8 +2638,10 @@ def paving3():
             quad(m[k % 2], (ax + r0 * math.cos(a0), ay + r0 * math.sin(a0), b1), (ax + r1 * math.cos(a0), ay + r1 * math.sin(a0), b1),
                  (ax + r1 * math.cos(a1), ay + r1 * math.sin(a1), b1), (ax + r0 * math.cos(a1), ay + r0 * math.sin(a1), b1))
     # the way in: through the gate out to the coast road, wheel flags in the middle
-    bed(-5.4, 5.4, -104.0, y0, b0)
-    cobbles(-5.4, 5.4, -104.0, y0, b1, 33, 2.4, 1.7)
+    rise = lambda y: float(np_interp(y, ((-104.0, 0.96), (-102.0, 0.94), (-100.0, 0.83), (-98.0, 0.72), (-96.0, 0.36), (-94.4, 0.03), (-93.6, 0.0))))
+    for ya, yb in ((-104.0, -100.0), (-100.0, -98.0), (-98.0, -96.0), (-96.0, -94.4), (-94.4, y0)):      # up to the coast road's level
+        quad('k_dark', (-5.4, ya, b0 + rise(ya)), (5.4, ya, b0 + rise(ya)), (5.4, yb, b0 + rise(yb)), (-5.4, yb, b0 + rise(yb)))
+    cobbles(-5.4, 5.4, -104.0, y0, b1, 33, 2.4, 1.7, lift=rise)
     # the lane behind the front row, dirt between sparse stones
     rr = random.Random(34)
     for a, b_ in ((-100.0, -21.0), (21.0, 85.0)):
@@ -2681,7 +2690,7 @@ def stone_run(a, b_, z0, z1, thick=1.6, seed=1, batter=0.35, cope=True, face=1, 
 
 
 WALL = {'w': [(-19.5, -96.0), (-44.0, -97.2), (-70.0, -96.6), (-92.0, -95.0), (-101.5, -86.0), (-103.0, -70.0)],
-        'e': [(21.5, -96.0), (44.0, -97.0), (68.0, -96.4), (80.0, -94.0), (86.5, -84.0), (88.0, -70.0)]}
+        'e': [(21.5, -95.4), (44.0, -97.0), (68.0, -96.4), (80.0, -94.0), (86.5, -84.0), (88.0, -70.0)]}
 STAIRS = (((-21.0, -81.0), (1, 0), 6.0), ((21.0, -81.0), (-1, 0), 6.0), ((-64.0, -72.0), (0, 1), 6.0), ((64.0, -72.0), (0, 1), 6.0))
 
 
@@ -2700,7 +2709,7 @@ def terraces():
         poly('murawa', pts[::-1] if k == 0 else pts)
         # the walk before the houses
         lo, hi = min(xa, xb) + (3.0 if k == 0 else 0), max(xa, xb) - (0 if k == 0 else 0)
-        bed(lo, hi, -78.6, TY1 - 0.6, TZ + 0.05)
+        bed(lo, hi, -78.6, TY1 - 0.6, TZ + 0.08)
         cobbles(lo, hi, -78.6, TY1 - 0.7, TZ + 0.12, 41 + k, 3.0, 2.2)
         # retaining walls: to the lane (its stairs' gap) and to the market (its stairs' gap)
         gx = -64.0 if k == 0 else 64.0
@@ -2798,7 +2807,7 @@ def cone_roof(x, y, r, z, h, n=8, mat='lupek', seed=1, tip=0.0, rows=3):
     poly('belki', pts[::-1])
 
 
-GATE = (0.0, -95.0)
+GATE = (0.0, -92.4)
 
 
 def port_gate():
@@ -2944,14 +2953,13 @@ def port_gate():
         # ---- the east toll lodge: a crooked half-timbered box on a stone foot
     house3((gx + 17.0, gy + 0.6), 0.0, 8.0, 8.4, (7.0, 5.6), wall='tynk3', roofm='dachowka', seed=151, lean=(0.7, -0.2), hip=0.35, sag=0.4, fwins=(0, 1), bwins=(0, 1),
            swins=(1,), shut='okien2', chim=(0.2, 0.2), rows=4, pitch=0.8, door_x=-1.6, low_wins=False)
-    with local((gx + 12.8, gy - 6.2, DZ), 0.25):       # tolls: the board, a strongbox bench, barrels
-        for s in (-1, 1):
-            boxr('belki', s * 1.7 - 0.18, s * 1.7 + 0.18, -0.18, 0.18, 0, 4.6)
-        boxr('deski', -1.6, 1.6, -0.12, 0.12, 2.0, 4.2)
-        boxr('lupek', -2.0, 2.0, -0.7, 0.5, 4.5, 4.8)
+    with local((gx + 19.1, gy - 3.72, DZ), 0.0):       # the board of tolls and tides on the lodge's front
+        boxr('belki', -1.5, 1.5, -0.2, 0.0, 1.7, 4.3)
+        boxr('deski', -1.35, 1.35, -0.26, -0.18, 1.85, 4.15)
+        boxr('lupek', -1.7, 1.7, -0.6, 0.0, 4.3, 4.55)
         for k in range(4):
-            box('papier', (-1.0 + k * 0.68, -0.16, 3.2 + 0.18 * (k % 2)), (0.5, 0.05, 0.75))
-    with local((-24.0, -100.6, DZ), 0.12):       # an old boat keel up under the wall, oars against it
+            quad('papier', (-1.2 + k * 0.63, -0.29, 2.6 + 0.18 * (k % 2)), (-0.72 + k * 0.63, -0.29, 2.6 + 0.18 * (k % 2)), (-0.72 + k * 0.63, -0.29, 3.4 + 0.18 * (k % 2)), (-1.2 + k * 0.63, -0.29, 3.4 + 0.18 * (k % 2)))
+    with local((-24.0, -99.1, DZ), 0.0):       # an old boat keel up under the wall, oars against it
         hull('kadlub', [(x, sy * w, 0.0) for x, w in ((-3.6, 0.9), (-1.6, 1.8), (1.4, 1.8)) for sy in (-1, 1)] + [(4.4, 0, 0.2), (3.9, 0, 1.1)]
              + [(x, sy * w, h) for x, w, h in ((-3.4, 0.5, 1.3), (-1.0, 0.7, 1.9), (1.6, 0.6, 1.8)) for sy in (-1, 1)])
         beam('belki', (-3.5, 0, 1.4), (-0.8, 0, 2.0), 0.26)
@@ -2959,9 +2967,9 @@ def port_gate():
         for sy in (-1, 1):
             beam('pas', (-3.5, sy * 0.98, 0.45), (1.4, sy * 1.86, 0.45), 0.3, 0.16)
         for x in (-2.6, -1.2):
-            beam('stare', (x, 2.0, 0), (x + 1.0, 4.0, 7.4), 0.2)
-            boxr('stare', x + 0.6, x + 1.3, 3.75, 3.95, 6.0, 8.2)
-    for bx, by_, s in ((-10.6, -103.0, 1.0), (-12.4, -102.4, 0.85)):
+            beam('stare', (x, 0.9, 0.6), (x + 1.0, 1.4, 7.4), 0.2)
+            boxr('stare', x + 0.6, x + 1.3, 1.3, 1.5, 6.0, 8.2)
+    for bx, by_, s in ((-30.4, -99.3, 1.0), (-32.3, -98.9, 0.85)):
         barrel3((bx, by_, DZ), s)
 
 
@@ -3190,7 +3198,7 @@ def town3():
     stall((-11.5, -72.0), FACE['+x'], 'ceramika', ('zielen', 'plotno'))
     stall((11.5, -58.0), FACE['-x'], 'muszle', ('sztandar', 'plotno'))
     stall((11.5, -67.0), FACE['-x'], 'nawigacja', ('czerwien', 'plotno2'))
-    well((15.4, -86.4))
+    well((12.2, -74.8))
     G = 'drobiazgi'
     for x, y, arm in ((-63.5, -49.6, (0, 1)), (-17.0, -49.6, (0, 1)), (17.0, -49.6, (0, 1)), (50.5, -49.6, (0, 1))):
         lamp3(x, y, DZ, arm)
