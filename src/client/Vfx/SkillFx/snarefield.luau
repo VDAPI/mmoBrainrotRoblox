@@ -275,11 +275,11 @@ pieces.snarefield_lay = function(ctx: Fx.Ctx)
 	end, function()
 		trap.put(base, LYING, 82, 0)
 	end)
-	-- (2026-12-24, Studio: a lying field was grey rings and nothing else) The trigger plate is a live coal in its iron and
+	-- (2026-12-24, Studio: a lying field was grey rings and nothing else) The trigger plate is amber in its bronze (plain, never Neon) and
 	-- the taut wire runs on to the next snare for as long as this one lies there
 	local bed = Pool.part("Cylinder", IRON, V(0.18, LYING * 1.05, LYING * 1.05), Enum.Material.Metal, 0)
 	bed.CFrame = CFrame.new(g + UP * 0.16) * CFrame.Angles(0, 0, math.pi / 2)
-	local plate = Pool.part("Cylinder", AMBER, V(0.2, LYING * 0.62, LYING * 0.62), Enum.Material.Neon, 1)
+	local plate = Pool.part("Cylinder", AMBER, V(0.2, LYING * 0.62, LYING * 0.62), Enum.Material.SmoothPlastic, 1)
 	plate.CFrame = CFrame.new(g + UP * 0.2) * CFrame.Angles(0, 0, math.pi / 2)
 	SgKit.tween(plate, 0.3, { Transparency = 0.1 })
 	local kept = { bed, plate }
@@ -291,7 +291,7 @@ pieces.snarefield_lay = function(ctx: Fx.Ctx)
 		local from, to = g + UP * 0.3, after + UP * 0.3
 		local long = (to - from).Magnitude
 		if long > LYING * 2 then
-			local wire = Pool.part("Block", AMBER, V(0.09, 0.09, long - LYING * 2), Enum.Material.Neon, 1)
+			local wire = Pool.part("Block", AMBER, V(0.09, 0.09, long - LYING * 2), Enum.Material.SmoothPlastic, 1)
 			wire.CFrame = CFrame.lookAt((from + to) / 2, to)
 			SgKit.after(0.8, function()
 				-- (the struck wire fades into the one that stays)

@@ -18581,3 +18581,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24: podgląd umiejętności w oknie po pierwszych zrzutach ze Studio
 - `Vfx/ViewportFx` (`strip`), `Vfx/SgKit` (`windowStrip`, `brush` w oknie), `Vfx/Library.telegraph`, `VfxController.Preview` (żywioł, uderzenia burz, łańcuch po manekinach), `SkillsWindow/Preview` (podłoga, kadr, manekin), `SkillFx/snarefield`, `SkillFx/arcaneDischarge`.
 - `tools/vfx/film/film.sh OUT --window -- id`: klatki okna umiejętności w chmurze (113 bez błędów). W Studio jeszcze nie oglądane.
+## 2026-12-24 tryb testowy Studia (`/testmode`)
+- `Logic/TestMode` (czyste), `server/TestMode`, `DataService`, bramki w `Level`, `Combat`, `Dungeon`, `WorldBoss`,
+  `Monetization`, `Analytics`, `Market/Index`, komenda w `Admin/Perf`, test `testmode.spec`, użycie w `docs/ANIMACJE.md`.

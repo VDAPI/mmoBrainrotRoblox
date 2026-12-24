@@ -42,6 +42,7 @@ local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Premium = require(Shared.Logic.Premium)
 local PremiumFunnel = require(script.Parent.Parent.PremiumFunnel)
+local TestMode = require(script.Parent.Parent.TestMode)
 local Products = require(Shared.Data.Products)
 local ShopPayload = require(Shared.Logic.ShopPayload)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -256,7 +257,7 @@ end
 local function processReceipt(info: any): Enum.ProductPurchaseDecision
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	local data = player and DataService.GetData(player)
-	if not player or not data then
+	if not player or not data or TestMode.active() then -- /testmode: the grant would not be saved
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local receiptId = tostring(info.PurchaseId)

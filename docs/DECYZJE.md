@@ -8790,4 +8790,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   czeka na Gwiezdną Suknię.
 
 - 2026-12-24 (okno umiejętności): podgląd w oknie ma podłogę, szerszy kadr (`FAR` w `SkillsWindow/Preview`) i słomiany manekin, w który trafia cios; gięte wiązki rysuje `ViewportFx.strip`. Manekin bez ramion (słup z poprzeczką czyta się jak krzyż).
-- 2026-12-24 (Pole Sideł): leżące wnyki są z brązu, z żarzącą się płytką i cienkim drutem do następnego, dopóki leżą. Wyładowanie Arkanów: wir zamiast `runeMage` (trójkąty w kole).
+- 2026-12-24 (Pole Sideł): leżące wnyki są z brązu, z bursztynową płytką (bez Neonu, pilnuje tego sgvfx.spec) i cienkim drutem do następnego, dopóki leżą. Wyładowanie Arkanów: wir zamiast `runeMage` (trójkąty w kole).
+### testmode: tryb testowy Studia (2026-12-24)
+- `/testmode` (tylko Studio, do końca Play): `DataService` odpina dane od profilu, więc ProfileStore zapisuje kopię z chwili
+  włączenia, a `HasDataStoreAccess()` mówi „nie”, co przełącza pocztę, gildie, nazwy, aukcje i rankingi na pamięć.
+  Wyłączyć się nie da, bo powrót do zapisu musiałby cofać stan gry; kończy go Stop.
+## 2026-12-24 kreator: podgląd bez nakrycia głowy
+- „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
+  cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
+- Strój na ciele B zawsze oddaje włosy do `AvatarBuild` (`CharacterLook.resolve`, `hooded`), nawet gdy jego zapasowy kit ma kaptur: Cień był łysy
+  w oknie „Wygląd”. Uszy za kołnierzem Najemnika Północy to część futra płaszcza, nie nakrycie głowy, więc zostają.

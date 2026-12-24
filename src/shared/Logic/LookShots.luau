@@ -46,6 +46,11 @@ function LookShots.get(tab: string?): Shot
 	return LookShots.SHOTS[tab or ""] or LookShots.SHOTS.face
 end
 
+-- Whether a tab shows the figure without its outfit's headwear: every one but the whole figure's.
+function LookShots.bareHead(tab: string): boolean
+	return not LookShots.get(tab).whole
+end
+
 -- The side the camera stands on, as Logic/PreviewOrbit's turn (pi = in front of the figure).
 function LookShots.yaw(tab: string?): number
 	return math.pi - math.rad(LookShots.get(tab).angle)

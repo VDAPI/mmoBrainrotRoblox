@@ -11,6 +11,8 @@ local Net = require(Shared.Net)
 local UiWindows = require(Shared.Data.UiWindows)
 
 local Context = require(script.Parent.Context)
+local Logic = require(Shared.Logic.TestMode)
+local TestMode = require(script.Parent.Parent.TestMode)
 
 local reply = Context.reply
 
@@ -20,6 +22,18 @@ local LootService = Context.services.LootService
 local WorldService = Context.services.WorldService
 
 local commands: { [string]: (player: Player, args: { string }) -> ...any } = {}
+
+-- /testmode: thorns, ripostes and the like read far below 0, so nothing strikes back by itself
+TestMode.onEnabled(function()
+	Context.services.CombatService.RegisterHookProvider(function(_player: Player, id: string): number
+		return if Logic.COUNTERS[id] then Logic.COUNTER_OFF else 0
+	end)
+end)
+
+commands.testmode = function(player)
+	local ok, err = TestMode.enable()
+	reply(player, if ok then "admin.testmode.on" else err :: string)
+end
 
 commands.perf = function(player)
 	local stats = game:GetService("Stats")

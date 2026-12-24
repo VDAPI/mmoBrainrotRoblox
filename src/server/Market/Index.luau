@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Auction = require(ReplicatedStorage.Shared.Logic.Auction)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Retry = require(script.Parent.Retry)
+local TestMode = require(script.Parent.Parent.TestMode)
 
 local log = Log.new("AuctionIndex")
 
@@ -35,6 +36,9 @@ end
 
 -- Decides once whether MemoryStore works here.
 local function useMock(): boolean
+	if TestMode.active() then
+		return true -- the sweep would take live listings off the index (their store is in memory now)
+	end
 	if mock == nil then
 		local ok, err = pcall(function()
 			map("weapon"):GetRangeAsync(Enum.SortDirection.Ascending, 1)

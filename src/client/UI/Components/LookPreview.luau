@@ -5,6 +5,7 @@
 --   * every tab of the picker has its shot (Logic/LookShots): the head from the side that shows the hair, the chest for
 --     a long beard, the whole figure for the body. The camera moves only when the tab changes, 0.35 s; it follows the
 --     real head when the body's height or the head's size change;
+--   * the outfit's headwear is off while the face, the hair, the beard or the extras are picked (Studio, 2026-12-24);
 --   * nothing turns by itself (owner 2026-12-09): a drag turns, the wheel and a pinch bring the camera nearer, the
 --     round arrow turns the figure half round (Components/PreviewTurn);
 --   * the creator (`Hero`): the class's real starting weapon in hand, the player's own Roblox avatar when the switch
@@ -251,6 +252,10 @@ local function LookPreview(scope: Scope, props: Props): Instance
 	table.insert(scope, world)
 	local stand = dais(viewport)
 
+	-- the outfit's hat, hood or helmet would cover what is being picked: worn on the whole figure's tab only
+	local bareHead = scope:Computed(function(use): boolean
+		return LookShots.bareHead(use(props.Tab))
+	end)
 	local figure: Model? = nil
 	local rig: PreviewRig.Rig? = nil
 
@@ -300,7 +305,9 @@ local function LookPreview(scope: Scope, props: Props): Instance
 					dye = peek(props.Dye),
 					robloxAvatar = false,
 				}),
-				true
+				true,
+				nil,
+				peek(bareHead)
 			)
 		end
 		local weapon = if hero then startingWeapon(classId) else nil
@@ -325,6 +332,7 @@ local function LookPreview(scope: Scope, props: Props): Instance
 			props.Look,
 			props.OutfitId or false,
 			props.Dye or false,
+			bareHead,
 			if hero then hero.Avatar else false,
 			if hero then hero.AvatarFigure else false,
 		} :: { any }
