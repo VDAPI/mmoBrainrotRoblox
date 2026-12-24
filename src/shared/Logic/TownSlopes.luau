@@ -82,7 +82,8 @@ local function standing(builds: { any }): (x: number, z: number, r: number) -> b
 	return function(x, z, r)
 		for cx = x // 16 - 1, x // 16 + 1 do
 			for cz = z // 16 - 1, z // 16 + 1 do
-				for _, o in cells[`{cx},{cz}`] or {} do
+				local cell: { { number } } = cells[`{cx},{cz}`] or {}
+				for _, o in cell do
 					if (o[1] - x) ^ 2 + (o[2] - z) ^ 2 < (o[3] + r) ^ 2 then
 						return true
 					end
