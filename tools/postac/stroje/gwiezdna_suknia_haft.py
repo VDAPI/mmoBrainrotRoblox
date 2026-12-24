@@ -37,10 +37,20 @@ def star(d, x, y, r, n, rot, col, inner=0.40, tilt=0.0):
         am = math.atan2((b[1] + c[1]) / 2 - y, (b[0] + c[0]) / 2 - x)
         lit = 0.86 + 0.24 * math.cos(am + 2.2) + (0.10 if k % 2 else -0.08)
         d.polygon([(x, y), b, c], fill=rgb(col, lit))
+        if r > 13:  # satin stitch: the threads run slantwise from the ray's rib to its edge
+            tip, notch = (b, c) if k % 2 == 0 else (c, b)
+            m = int(math.hypot(tip[0] - x, tip[1] - y) / 4.2)
+            for i in range(1, m):
+                t = i / m
+                p0 = (x + (tip[0] - x) * t, y + (tip[1] - y) * t)
+                t2 = max(0.0, t - 0.22) / 0.78
+                p1 = (notch[0] + (tip[0] - notch[0]) * t2, notch[1] + (tip[1] - notch[1]) * t2)
+                d.line((*p0, *p1), fill=rgb(col, lit * (0.74 if i % 2 else 1.10)), width=2)
 
 
-def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88", hem=0.0):
-    """The cloth's own dye: night blue at the waist, paling to dusk at the hem in uneven clouds, with a milky band."""
+def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88"):
+    """The cloth's own dye: night blue at the waist, turning to violet dusk at the hem in uneven clouds, with a faint milky
+    band. It hardly pales: the light at the hem is the stars' own."""
     def f(cv):
         c = cloud(cv, seed)
         t = np.clip(1 - cv.V / reach, 0, 1)
@@ -48,16 +58,11 @@ def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88", hem=0.0):
         path = 0.20 + 0.10 * np.sin(cv.su * 1.7 + seed) + 0.05 * np.sin(cv.su * 4.1)
         m = m + 0.30 * np.exp(-((cv.V - path) / 0.075) ** 2) * c ** 1.5
         mix(cv, np.clip(m, 0, 0.72), col)
-        if hem:  # the lowest quarter pales like the train's, all across
-            h = np.clip((0.32 - cv.V) / 0.20, 0, 1) * (0.55 + 0.45 * c) * hem
-            mix(cv, h * 0.62, "#8A88AC")
-            cv.mul(1 + 0.30 * h)
-        cv.mul(1 + 0.16 * np.clip(m, 0, 1))
         cv.mul(1 - 0.12 * np.clip((cv.V - 0.45) / 0.55, 0, 1))
     return f
 
 
-def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45, great=()):
+def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45, great=(), bare=()):
     """The night sky: seed stitches, knots, stars and falling stars (a running stitch that ends in a star). The crowd
     grows to the hem: the chance of a star at height V is (1 - V) ** power times the cloudy field."""
     def f(cv):
@@ -81,7 +86,8 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                 if sv > edge * 0.7 and r.random() < dens(su, sv) and not any(a < su / max(h, 0.01) < b for a, b in clear):
                     return su, sv
             return None
-        placed = []
+        holes = [(a * cv.half_at(v * cv.H), v * cv.H, q) for a, v, q in bare]  # a darn is not embroidered over
+        placed = list(holes)
 
         def free(su, sv, q):
             return all(math.hypot(su - a, sv - b) > 0.86 * (q + s) for a, b, s in placed)
@@ -103,9 +109,10 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                 pts = r.choices((4, 5, 6, 8), (5, 4, 3, 2 if size > 0.05 else 0))[0]
                 stars.append((*q, size, pts, r.uniform(-0.5, 0.5) - math.pi / 2, r.choices((CREAM, GOLD, LILAC, PALE), (6, 4, 2.2, 1.6))[0],
                               r.uniform(0.30, 0.42) if pts > 4 else r.uniform(0.20, 0.30)))
+        keep = [(a * cv.half_at(v * cv.H), v * cv.H, q * 1.15) for a, v, q, _ in great]  # no dust round the great ones: they stand clear
         for _ in range(dust):
             q = spot(12)
-            if q:
+            if q and all(math.hypot(q[0] - a, q[1] - b) > e for a, b, e in keep + holes):
                 dusty.append((*q, r.uniform(0.003, 0.011), r.uniform(0, math.pi), r.choice((CREAM, GOLD, LILAC, GOLD)), r.uniform(0.55, 0.95)))
         trails = []
         for k in range(falls):  # falling stars: they start high, lean, and end among the others
@@ -130,7 +137,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                     star(d, x + o * 0.8, y + o, q * cv.ppu * 1.10, pts, rot, "#0E0F1C", inn * 1.2)
         cv.overlay(shadow, relief=0.0)
         dark = cv.img.copy()
-        cv.img = old * 0.45 + dark * 0.55  # the pressed cloth round the stitches, not a black outline
+        cv.img = old * 0.67 + dark * 0.33  # the pressed cloth round the stitches, not a black outline
         base = cv.img.copy()
 
         def seeds(d):
@@ -245,7 +252,7 @@ def lay_darn(a=0.0, v=0.5, size=0.10, turn=0.2, seed=3, col="#7E84B4", tack="#C9
     return f
 
 
-def lay_damask(seed=4, cell=0.34, amount=0.16):
+def lay_damask(seed=4, cell=0.34, amount=0.16, relief=0.0, off_edge=0.0):
     """Tone on tone: moons and sprigs woven into the violet lining, each a little different, set unevenly."""
     def f(cv):
         r = random.Random(seed)
@@ -263,6 +270,9 @@ def lay_damask(seed=4, cell=0.34, amount=0.16):
                         t = math.radians(a) + k * math.pi / 2
                         d.line((x, y, x + math.cos(t) * q * 1.2, y + math.sin(t) * q * 1.2), fill=255, width=max(2, int(q * 0.22)))
         m = np.asarray(lay, np.float32) / 255.0
+        if off_edge:
+            m = m * np.clip((cv.edge - off_edge) / 0.15, 0, 1)
         cv.mul(1 + amount * m)
+        cv.hgt = cv.hgt + relief * m
         cv.mul(1 + 0.05 * np.sin(cv.su * 2 * math.pi / 0.022))
     return f
