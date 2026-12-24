@@ -1,10 +1,10 @@
-# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py [v02]
+# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py [v03]
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V = sys.argv[1] if len(sys.argv) > 1 else 'v02'
+V = sys.argv[1] if len(sys.argv) > 1 else 'v03'
 OUT = sys.argv[2] if len(sys.argv) > 2 else HERE
 TRIS = int(open(os.path.join(HERE, 'stats.txt')).read().split('tris=')[1].split()[0])
 im = {i: Image.open(os.path.join(OUT, f'{V}_{i}.png')).convert('RGB').resize((1280, 800), Image.LANCZOS) for i in (1, 2, 3, 4)}

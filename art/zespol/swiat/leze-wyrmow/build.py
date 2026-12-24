@@ -1,4 +1,4 @@
-"""Leże Lodowych Wyrmów v02 (swiat.leze-wyrmow): the seat of the frost wyrms and the dragonspawn (frostpeak_wyrmspire, 94-100).
+"""Leże Lodowych Wyrmów v03 (swiat.leze-wyrmow): the seat of the frost wyrms and the dragonspawn (frostpeak_wyrmspire, 94-100).
 
 The clean old skeleton of a gigantic wyrm lies curled round a sunken bowl of snow between crags of warm grey rock and
 blue ice. The Bone Trail runs under its rib cage (the west gate, 40 wide, 36 high) into the bowl (the wyrms' plaza, floor
@@ -29,7 +29,7 @@ def arg(name, default=None):
     return ARGS[ARGS.index(name) + 1] if name in ARGS else default
 
 
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 RENDER = '--no-render' not in ARGS
 SHOTS = arg('--shots', '12345')
 PCT = int(arg('--pct', '100'))
@@ -343,6 +343,7 @@ MATDEF.update({
 MATDEF.update({
     'lod_jasny': ('#A9D6E8', 0.25, '#5FB4DC', 0.10, 0),     # paler ice (the falls, the foot)
     'oko': ('#5CC8F5', 0.3, '#2E9FE0', 2.6, 0),              # the skull's slit eyes
+    'galaz': ('#75593F', 0.95, None, 0, 0),                 # the nests' paler branches
     'skorka': ('#9FB6BE', 0.55, None, 0, 0),                # the shed skin
 })
 LIGHTS = []
@@ -528,8 +529,12 @@ def drift(x, y, L, W, h, rz):
 
 
 # Great masses of rock: broad stepped blocks one on another, every top a ledge under a thick cap of snow.
+CHUNKS = []
+
+
 def chunk(cx, cy, rx, ry, z0, z1, rot=0.0, seed=0, tilt=(0, 0), top=0.80, n=11, cap=2.2, lean=(0, 0)):
     """One block: a buttressed uneven body with narrow broken ledges, `tilt` = the slope of its top (dz/dx, dz/dy)."""
+    CHUNKS.append((MODEL.g, cx, cy, rx, ry, z0, z1, top))
     rr = random.Random(seed * 7 + 3)
     H = z1 - z0
     # buttresses and clefts: the plan is a star of blunt corners, never a round tower
@@ -750,6 +755,198 @@ def crags():
     chunk(-76, 80, 24, 24, 45, 77, .28, 43, (0, .05), .86, 12)
     chunk(-80, 90, 17, 15, 60, 97.0, .28, 44, (0, 0), .84, 9)
     chunk(-112, 56, 16, 19, -9, 90, .1, 45, (-.1, .12), .80)
+
+
+# ---------------------------------------------------------------- v03: the broken outer walls (the side the road sees)
+def spike(p, L, w, rr):
+    """A small icicle: three thin faces, its root inside the ledge over it."""
+    a0 = rr.uniform(0, TAU)
+    v = [p + Vector((math.cos(a0 + TAU * i / 3) * w, math.sin(a0 + TAU * i / 3) * w, .5)) for i in range(3)] + [p - Z * L]
+    MODEL.add(v, orient_out(v, [[0, 1, 3], [1, 2, 3], [2, 0, 3]], p - Z * L * .2), 'lod_jasny')
+
+
+def wall_at(tree, p, d, back=9.0, reach=17.0):
+    h = tree.ray_cast(p + d * back, -d, reach)
+    return None if h[0] is None else h[0]
+
+
+def stratum(tree, p, d, L, D, T, rr, ice_=True):
+    """A hard layer standing out of the wall: its back follows the wall, its edge is broken, snow lies on it, icicles under it."""
+    w = Vector((-d.y, d.x, 0))
+    m = max(3, int(L / 5.0) + 1)
+    rows = []
+    for i in range(m):
+        t = (i / (m - 1) - .5) * L
+        q = p + w * t + Z * (STRATA * w.x * t)
+        a, b = wall_at(tree, q, d), wall_at(tree, q - Z * T, d)
+        if a is None or b is None or abs((a - p).dot(d)) > 5.5 or abs((b - a).dot(d)) > 4:
+            if len(rows) > 2:
+                break
+            rows = []
+            continue
+        end = i in (0, m - 1)
+        out_ = D * (rr.uniform(.25, .5) if end else rr.choice((.55, .8, 1.0, 1.25)))
+        rows.append((a, b, out_, T * rr.uniform(.7, 1.15)))
+    if len(rows) < 3:
+        return 0
+    v, f, sv, sf, drop, sdrop = [], [], [], [], set(), set()
+    for a, b, o, t in rows:
+        v += [a - d * 1.6, a + d * o, a + d * o * rr.uniform(.72, 1.0) - Z * t * .5, b - d * .9 - Z * (t - T)]
+        k = rr.uniform(.35, .75) + o * .12
+        sv += [a - d * 1.6 + Z * k * 1.9, a + d * o * rr.uniform(.5, .72) + Z * k, a + d * (o + .12) - Z * rr.uniform(.15, .6), a - d * 1.6 - Z * .3]
+    n = len(rows)
+    for i in range(n - 1):
+        A, B = 4 * i, 4 * i + 4
+        for k in range(4):
+            q = [A + k, A + (k + 1) % 4, B + (k + 1) % 4, B + k]
+            if k in (0, 3):
+                drop.add(len(f))
+            if k in (2, 3):
+                sdrop.add(len(sf))
+            f.append(q)
+            sf.append(list(q))
+    f += [[0, 1, 2, 3], [4 * n - 4, 4 * n - 3, 4 * n - 2, 4 * n - 1]]
+    sf += [[0, 1, 2, 3], [4 * n - 4, 4 * n - 3, 4 * n - 2, 4 * n - 1]]
+    add_closed(v, f, drop, lambda fi, nn, c: 'skala_ciemna' if nn.z < -.25 else 'skala')
+    add_closed(sv, sf, sdrop, 'snieg')
+    if ice_:
+        from mathutils.bvhtree import BVHTree
+        body = BVHTree.FromPolygons(v, f)
+        for a, b, o, t in rows[1:-1] if n > 2 else rows:
+            for k in range(rr.choice((0, 1, 2, 3))):
+                e = a + d * o * rr.uniform(.30, .75) + w * rr.uniform(-1.5, 1.5)
+                h = body.ray_cast(e - Z * 14, Z, 16)           # its root in the ledge's underside
+                if h[0] is not None:
+                    spike(h[0], rr.uniform(1.6, 5.4), rr.uniform(.28, .5), rr)
+    return 1
+
+
+def add_closed(v, faces, drop, mat):
+    """A closed body turned outwards by its own topology, then without its faces `drop` (they lie in the wall or the snow)."""
+    bm = bmesh.new()
+    vs = [bm.verts.new(p) for p in v]
+    bm.verts.index_update()
+    fs = [bm.faces.new([vs[i] for i in f]) for f in faces]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    out = [[q.index for q in f.verts] for f in fs]
+    if bm.calc_volume(signed=True) < 0:
+        out = [f[::-1] for f in out]
+    bm.free()
+    MODEL.add(v, [f for i, f in enumerate(out) if i not in drop], mat)
+
+
+def plate(tree, p, d, W, H, D, rr):
+    """A slab of rock half split off the wall: an uneven five- or six-sided plate, thin at its foot; the gaps between two of
+    them are the wall's cracks."""
+    w = Vector((-d.y, d.x, 0))
+    cut = rr.uniform(.18, .42)
+    prof = [(-.5, -.5 + rr.uniform(0, .12)), (.5, -.5 + rr.uniform(0, .18)), (.5, .5 - cut * rr.random()), (.5 - cut, .5), (-.5 + cut * rr.random(), .5 - .1 * rr.random()), (-.5, .5 - cut)]
+    front, back = [], []
+    for a, b in prof:
+        q = p + w * a * W + Z * b * H
+        h = wall_at(tree, q, d)
+        if h is None or abs((h - p).dot(d)) > 3.6:
+            return 0
+        front.append(h + d * D * (.45 + .55 * (b + .5)) * rr.uniform(.8, 1.2))
+        back.append(h - d * 1.2)
+    n = len(prof)
+    v = front + back
+    f = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+    v.append(sum(front, Vector()) / n + d * D * .28)           # the front as a fan round a point a little out: never one flat pane
+    f += [[i, (i + 1) % n, 2 * n] for i in range(n)] + [[n + i for i in range(n)]]
+    tone = rr.random() < .45
+    add_closed(v, f, {2 * n}, lambda fi, nn, q: 'snieg' if nn.z > .5 else 'skala_ciemna' if tone != (fi % 5 == 0) else 'skala')
+    return 1
+
+
+def crack(tree, p, d, H, rr):
+    """A dark jagged cleft down the wall, wide in its middle."""
+    w = Vector((-d.y, d.x, 0))
+    n = 5
+    t = 0.0
+    L, C = [], []
+    for i in range(n):
+        q = p + w * t + Z * H * (.5 - i / (n - 1))
+        h = wall_at(tree, q, d)
+        if h is None or abs((h - p).dot(d)) > 3.2:
+            return 0
+        k = (.06, .32, .52, .30, .05)[i] * rr.uniform(.8, 1.2)
+        L.append(h - w * k + d * .10)
+        C.append(h + w * k + d * .10)
+        t += rr.choice((-1, 1)) * rr.uniform(.8, 1.9)
+    v = [x for q in zip(L, C) for x in q]
+    f = [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n - 1)]
+    MODEL.add(v, [g if newell([v[i] for i in g]).dot(d) > 0 else g[::-1] for g in f], 'mrok')
+    return 1
+
+
+STRATA = .07                                                   # the layers' dip along x: one for the whole massif
+
+
+def broken_walls():
+    """Layers, split slabs and clefts on every face the road and the plateau in front of the gate see (never on the ways)."""
+    rr = random.Random(303)
+    tree = bvh('turnie_pn', 'turnie_wsch', 'turnie_pd', 'turnie_brama', 'polka_czaszki')
+    looks = {'turnie_brama': 1.0, 'turnie_pd': .8, 'turnie_pn': .45, 'polka_czaszki': .75}
+    got = {'stratum': 0, 'plate': 0, 'crack': 0}
+    done = []
+
+    def free(p, r):
+        return all((p - q).length > r + s for q, s in done)
+    for g, cx, cy, rx, ry, z0, z1, top in list(CHUNKS):
+        if g not in looks or z1 - max(z0, 0) < 12:
+            continue
+        south = g == 'turnie_pd'
+        for kind, share in (('stratum', .85), ('plate', 2.1), ('crack', .45)):
+            area = (rx + ry) * (z1 - max(0, z0)) / 230
+            for k in range(round(area * share * looks[g] * 3.2)):
+                a = rr.uniform(-math.pi / 2 - 1.35, -math.pi / 2 + 1.35) if not south else rr.uniform(-math.pi / 2 - .9, .5)
+                d = Vector((math.cos(a), math.sin(a), 0))
+                lo = max(3.0, z0 + 3)
+                z = rr.uniform(lo, z1 - 6)
+                R_ = max(rx, ry) + 9
+                o = Vector((cx, cy, z)) + d * R_
+                if kind == 'stratum':                          # on the massif's common layers
+                    lay = 12.5
+                    base = STRATA * (cx + d.x * rx)
+                    o.z = z = round((z - base) / lay) * lay + base + 2.5
+                    if not lo <= z <= z1 - 6:
+                        continue
+                h = tree.ray_cast(o, -d, R_)
+                if h[0] is None:
+                    continue
+                n_ = Vector((h[1].x, h[1].y, 0))
+                if n_.length < .75 or n_.normalized().dot(d) < .55:
+                    continue
+                n_.normalize()
+                p = h[0]
+                # nothing may stand before it (a neighbour) nor the wall look into the way in or the plaza
+                if tree.ray_cast(p + n_ * 1.0, n_, 14)[0] is not None:
+                    continue
+                q = p + n_ * 5
+                if p.z < 18 and (abs(q.x + 38) < 27 or not south and q.y > -50):
+                    continue
+                if kind == 'stratum':
+                    L = rr.uniform(11, 21)
+                    if not free(p, L * .34):
+                        continue
+                    ok = stratum(tree, p, n_, L, rr.uniform(1.4, 3.6), rr.uniform(2.6, 6.4), rr)
+                    r = L * .30
+                elif kind == 'plate':
+                    W, H = rr.uniform(4.5, 8.5), rr.uniform(6, 13)
+                    if not free(p, W * .5):
+                        continue
+                    ok = plate(tree, p, n_, W, H, rr.uniform(.7, 1.9), rr)
+                    r = W * .42
+                else:
+                    if not free(p, 2.4):
+                        continue
+                    ok = crack(tree, p, n_, rr.uniform(7, 15), rr)
+                    r = 2.2
+                if ok:
+                    done.append((p, r))
+                    got[kind] += 1
+    print('BROKEN WALLS', got)
 
 
 # ---------------------------------------------------------------- the wyrm
@@ -1011,18 +1208,26 @@ def nest(x, y, r, eggs, seed):
     n = 12
     ring = [[(r * k * (1 + .06 * math.sin(3 * TAU * i / n + seed)), TAU * i / n, h) for i in range(n)] for k, h in ((1.0, -1.0), (.93, .75), (.80, 1.55), (.64, .5), (.60, -.4))]
     v, f = loft([[Vector((x + a * math.cos(b), y + a * math.sin(b), z + h)) for a, b, h in q] for q in ring])
-    MODEL.add(v, f, 'snieg')
+    MODEL.add(v, f, lambda fi, nn, c: 'gniazdo' if fi // n in (1, 2) else 'snieg')
     v, f = ellipsoid((x, y, z - .3), (r * .66, r * .66, 1.0), nu=10, nv=4)
     MODEL.add(v, f, 'gniazdo')
-    for lay in (0, 1):
-        for i in range(13):
-            a = TAU * i / 13 + lay * .24 + rr.uniform(-.1, .1)
-            q = r * (.80 - lay * .06)
-            p = Vector((x + math.cos(a) * q, y + math.sin(a) * q, z + 1.35 + lay * .75))
-            t = Vector((-math.sin(a), math.cos(a), rr.uniform(-.16, .16)))
-            L = r * rr.uniform(.55, .8)
+    # v03: a woven rim of many thin bent branches in three courses, a few forked ends and bleached ribs among them
+    for lay, (cnt, q0, h0) in enumerate(((13, .90, .85), (14, .82, 1.6), (12, .75, 2.2))):
+        for i in range(cnt):
+            a = TAU * (i + .33 * lay) / cnt + rr.uniform(-.12, .12)
+            q = r * q0
+            t = Vector((-math.sin(a), math.cos(a), 0)) * rr.choice((-1, 1, 1))
             out_ = Vector((math.cos(a), math.sin(a), 0))
-            MODEL.add(*tube([p - t * L / 2 + out_ * .3, p + out_ * .45, p + t * L * .66 + out_ * rr.uniform(.2, 1.5) + Z * rr.uniform(-.2, 1.1)], [.36, .50], 5), 'gniazdo' if (i + lay) % 4 else 'kosc')
+            L = r * rr.uniform(.62, 1.0)
+            w = rr.uniform(.17, .30)
+            bone = (i * 5 + lay) % 11 == 0
+            p = Vector((x + math.cos(a) * q, y + math.sin(a) * q, z + h0 + rr.uniform(-.2, .2)))
+            sag = L * L / 8 / q                                # it follows the ring
+            pts = [p - t * L * .5 - out_ * (sag * .9 + rr.uniform(0, .4)) - Z * .25, p + out_ * rr.uniform(.0, .3), p + t * L * .5 - out_ * sag * rr.uniform(.2, .8) + Z * rr.uniform(-.1, .5),
+                   p + t * L * .80 + out_ * rr.uniform(-.6, 1.4) + Z * rr.uniform(.1, 1.5)]
+            MODEL.add(*tube(pts, [w * .8, w * 1.1, w * .8], 3, roll=rr.uniform(0, 2)), 'kosc' if bone else 'gniazdo' if (i + lay) % 3 else 'galaz')
+            if i % 4 == 1:                                     # a side shoot
+                MODEL.add(*tube([pts[2] - t * .4, pts[2] + t * 1.1 + out_ * 1.0 + Z * rr.uniform(.4, 1.1)], [w * .6], 3), 'galaz')
     for i in range(7):
         a = TAU * i / 7 + seed
         scale(x + math.cos(a) * r * .50, y + math.sin(a) * r * .50, 1.5, a, .35, z + .5)
@@ -1197,12 +1402,12 @@ def shed_skin(path, r0, seed):
 
 
 def ice_pool(x, y, rx, ry, a, seed, veins=3):
-    """A flat pane of blue ice in the trodden snow (0.1 over the ground) with cracks of light: floor, no obstacle."""
+    """A flat pane of blue ice in the trodden snow (0.4 over the ground) with cracks of light: floor, no obstacle."""
     rr = random.Random(seed)
     n = 13
     c, s = math.cos(a), math.sin(a)
 
-    def G(u, v, h=.10):
+    def G(u, v, h=.40):
         X, Y = x + u * c - v * s, y + u * s + v * c
         return Vector((X, Y, ground(X, Y) + h))
     k = [rr.uniform(.72, 1.15) for i in range(n)]
@@ -1215,7 +1420,7 @@ def ice_pool(x, y, rx, ry, a, seed, veins=3):
     for P in lines:
         for (u0, v0), (u1, v1) in zip(P, P[1:]):
             q = Vector((u1 - u0, v1 - v0)).normalized() * .16
-            f = [G(u0 + q.y, v0 - q.x, .14), G(u1 + q.y * .5, v1 - q.x * .5, .14), G(u1 - q.y * .5, v1 + q.x * .5, .14), G(u0 - q.y, v0 + q.x, .14)]
+            f = [G(u0 + q.y, v0 - q.x, .45), G(u1 + q.y * .5, v1 - q.x * .5, .45), G(u1 - q.y * .5, v1 + q.x * .5, .45), G(u0 - q.y, v0 + q.x, .45)]
             MODEL.add(f, [[0, 1, 2, 3] if newell(f).z > 0 else [3, 2, 1, 0]], 'lod_blask')
 
 
@@ -1309,9 +1514,9 @@ def lair():
     for i, (x, y, s) in enumerate(((-52, 26, 4.2), (-56, 12, 3.0), (-28, 100, 3.4), (20, 99, 2.6), (82, 64, 3.6), (94, 68, 3.6), (50, 104, 3.2), (78, 108, 5.0), (10, -64, 3.6), (40, -50, 3.0), (-66, -50, 3.4),
                                    (-70, -92, 4.4), (-104, -84, 5.0), (-14, -100, 4.4), (-18, -112, 3.0), (36, -110, 5.5), (72, -84, 5.0), (-62, -100, 2.4), (-88, 2, 3.4), (-100, -110, 3.0), (104, 68, 4))):
         rock(x, y, s, 90 + i)
-    # the herd's traces: trodden ways between the plazas (flat, 0.1 over the ground)
+    # the herd's traces: trodden ways between the plazas (flat, 0.3 over the ground; under the gate the road itself)
     group('slady')
-    trod([(-39, -92), (-37, -70), (-31, -44), (-18, -18), (0, 6), (4, 34), (6, 62), (6, 88)], 5.0)
+    trod([(-29, -36), (-18, -18), (0, 6), (4, 34), (6, 62), (6, 88)], 5.0)
     trod([(-18, -14), (-42, -18), (-64, -21)], 3.2)
     trod([(8, 66), (34, 80), (62, 84), (96, 82)], 3.2)
     trod([(4, 0), (22, 1), (34, 1)], 3.4)
@@ -1334,11 +1539,11 @@ def trod(pts, w):
         k = w * (1 + .22 * math.sin(i * 1.9)) * (0.35 if i in (0, len(q) - 1) else 1)
         for o in (-1, 1):
             e = p + S * o * k + S * math.sin(i * .8) * 1.0
-            (L if o < 0 else C).append(Vector((e.x, e.y, ground(e.x, e.y) - .12)))
+            (L if o < 0 else C).append(Vector((e.x, e.y, ground(e.x, e.y) + .16)))
     v = []
     for a, b in zip(L, C):
         m = (a + b) / 2
-        v += [a, Vector((m.x, m.y, ground(m.x, m.y) + .10)), b]
+        v += [a, Vector((m.x, m.y, ground(m.x, m.y) + .34)), b]
     f = [[i * 3 + k, i * 3 + k + 1, i * 3 + k + 4, i * 3 + k + 3] for i in range(len(L) - 1) for k in (0, 1)]
     f = [g if newell([v[i] for i in g]).z > 0 else g[::-1] for g in f]
     MODEL.add(v, f, 'udeptany')
@@ -1752,6 +1957,98 @@ def realize(acc, coll, prefix, recentre=True):
     return objs
 
 
+def cull(objs):
+    """What no eye can reach leaves the file: triangles wholly inside another solid piece or deep under the snow. The game's
+    collision is read from the whole model (tools/kit/world_models.py runs build_model()), not from this one."""
+    from mathutils.bvhtree import BVHTree
+    solid = ('turnie_', 'polka_czaszki', 'polki_scian', 'zebra', 'glazy', 'zaspy', 'taras', 'obelisk', 'czaszka', 'ogon', 'szyja', 'klatka', 'znaki_smoczych', 'lodospady')
+    S = []
+    for oi, o in enumerate(objs):
+        if not o.name[len(PREFIX):].startswith(solid):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.transform(o.matrix_world)
+        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if len(e.link_faces) == 1], sides=0)
+        seen = set()
+        for f0 in bm.faces:
+            if f0 in seen:
+                continue
+            st, isl = [f0], []
+            seen.add(f0)
+            while st:
+                f = st.pop()
+                isl.append(f)
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g not in seen:
+                            seen.add(g)
+                            st.append(g)
+            if any(len(e.link_faces) != 2 for f in isl for e in f.edges):
+                continue
+            vs = [v.co.copy() for f in isl for v in f.verts]
+            n, fs = 0, []
+            for f in isl:
+                fs.append(list(range(n, n + len(f.verts))))
+                n += len(f.verts)
+            a = np.array(vs)
+            S.append((a.min(0), a.max(0), BVHTree.FromPolygons(vs, fs)))
+        bm.free()
+    lo, hi = np.array([s_[0] for s_ in S]), np.array([s_[1] for s_ in S])
+    dirs = (Vector((.31, .17, .935)).normalized(), Vector((-.74, .52, -.43)).normalized())
+
+    def inside(tree, p):
+        for d in dirs:
+            n, q = 0, p
+            while n < 40:
+                h = tree.ray_cast(q, d)
+                if h[0] is None:
+                    break
+                n += 1
+                q = h[0] + d * 1e-3
+            if n % 2 == 0:
+                return False
+        return True
+    total = 0
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        kill = []
+        for f in bm.faces:
+            a, b, c = [o.matrix_world @ v.co for v in f.verts]
+            nn = (b - a).cross(c - a)
+            if nn.length < 1e-6:
+                kill.append(f)
+                continue
+            nn.normalize()
+            m = max(2, min(14, int(math.ceil(max((b - a).length, (c - a).length, (c - b).length) / 1.6))))
+            pts = [a + (b - a) * (i / m) + (c - a) * (j / m) + nn * .06 for i in range(m + 1) for j in range(m + 1 - i)]
+            left = [p for p in pts if p.z > ground(p.x, p.y) - 1.5]
+            if left:
+                p0 = np.array(left)
+                near = np.nonzero(np.all((lo <= p0.max(0)) & (hi >= p0.min(0)), axis=1))[0]
+                for k in near:
+                    left = [p for p in left if not inside(S[k][2], p)]
+                    if not left:
+                        break
+                    if len(left) == len(pts) and k == near[-1]:
+                        break
+            if not left:
+                kill.append(f)
+        total += len(kill)
+        if kill:
+            print('  CULL %-24s %5d of %5d' % (o.name, len(kill), len(bm.faces)))
+            bmesh.ops.delete(bm, geom=kill, context='FACES')
+            bm.to_mesh(o.data)
+        bm.free()
+    print('CULLED', total)
+
+
+# the game takes the lair in two files at one origin (each under 32 000 triangles): the rock, the snow and the ice; the bones and the works
+BONES = ('czaszka', 'zebra', 'klatka', 'szyja', 'ogon', 'sople_bramy', 'stare_kosci', 'zrzucona_skora', 'gniazda', 'taras', 'obelisk', 'znaki_smoczych', 'latarnie', 'kamien_drogowy')
+REF_B = 'world_wyrm_lair_bones_01'
+
+
 def tri_count(objs):
     return sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
 
@@ -1882,17 +2179,29 @@ def backdrop():
     TLO.add([Vector((-s, -s, -60)), Vector((s, -s, -60)), Vector((s, s, -60)), Vector((-s, s, -60))], [[0, 1, 2, 3]], 't_daleki_snieg')
 
 
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
+def build_model():
     crags()
     wyrm()
     skull()
     lair()
     terrace()
+    group('polamane_sciany')
+    broken_walls()
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    build_model()
     coll = bpy.data.collections.new('WyrmLair')
     sc.collection.children.link(coll)
     objs = realize(MODEL, coll, PREFIX)
+    if '--normals' in ARGS:
+        islands(objs)
+    if '--seated' in ARGS:
+        seated(objs)
+    if '--no-cull' not in ARGS:
+        cull(objs)
     P = np.array([o.matrix_world @ v.co for o in objs for v in o.data.vertices])
     mats = sorted({m.name for o in objs for m in o.data.materials})
     big = 0
@@ -1903,31 +2212,33 @@ def main():
         print('  %-26s %5d tris %d mats  min %s max %s' % (o.name, t, len(o.data.materials), q.min(0).round(), q.max(0).round()))
     line = 'tris=%d objects=%d biggest=%d materials=%d bbox x %.1f..%.1f y %.1f..%.1f z %.1f..%.1f' % (tri_count(objs), len(objs), big, len(mats), P[:, 0].min(), P[:, 0].max(), P[:, 1].min(), P[:, 1].max(), P[:, 2].min(), P[:, 2].max())
     print('TOTAL', line, mats)
-    if '--normals' in ARGS:
-        islands(objs)
-    if '--seated' in ARGS:
-        seated(objs)
+    parts = [[o for o in objs if (o.name[len(PREFIX):] in BONES) == b] for b in (False, True)]
+    print('PARTS a (rock) %d, b (bones) %d' % tuple(tri_count(p) for p in parts))
     if big >= 5000:
         print('!!! a mesh over 5000')
     if '--no-measure' not in ARGS:
         measure(objs)
     print('LIGHTS', len(LIGHTS), [(tuple(round(c, 1) for c in p), 'warm' if col is WARM else 'cold', rng) for p, e, col, rng in LIGHTS])
-    v, f = box((0, 0, 0), (1, 1, 1))
-    me = bpy.data.meshes.new(REF + '__ref')
-    me.from_pydata([tuple(q) for q in v], [], f)
-    me.materials.append(bpy.data.materials.get('kamien'))
-    ref = bpy.data.objects.new(REF + '__ref', me)
-    coll.objects.link(ref)
+    refs = []
+    for name in (REF, REF_B):
+        v, f = box((0, 0, 0), (1, 1, 1))
+        me = bpy.data.meshes.new(name + '__ref')
+        me.from_pydata([tuple(q) for q in v], [], f)
+        me.materials.append(bpy.data.materials.get('kamien'))
+        ref = bpy.data.objects.new(name + '__ref', me)
+        ref.hide_render = True
+        coll.objects.link(ref)
+        refs.append(ref)
     if '--scratch' not in ARGS:
-        bpy.ops.object.select_all(action='DESELECT')
-        for o in objs + [ref]:
-            o.select_set(True)
-        bpy.context.view_layer.objects.active = objs[0]
-        glb = os.path.join(HERE, VER + '.glb')
-        bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_apply=False)
-        open(os.path.join(HERE, 'stats.txt'), 'w').write('%s %s\n' % (VER, line) + ''.join('%s %d\n' % (o.name, tri_count([o])) for o in objs))
-        print('GLB', os.path.getsize(glb))
-    ref.hide_render = True
+        for tag, part, ref in (('_a', parts[0], refs[0]), ('_b', parts[1], refs[1])):
+            bpy.ops.object.select_all(action='DESELECT')
+            for o in part + [ref]:
+                o.select_set(True)
+            bpy.context.view_layer.objects.active = part[0]
+            glb = os.path.join(HERE, VER + tag + '.glb')
+            bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_apply=False)
+            print('GLB', tag, tri_count(part), os.path.getsize(glb))
+        open(os.path.join(HERE, 'stats.txt'), 'w').write('%s %s\na (rock) %d, b (bones and works) %d\n' % (VER, line, tri_count(parts[0]), tri_count(parts[1])) + ''.join('%s %d\n' % (o.name, tri_count([o])) for o in objs))
     if not RENDER:
         return
     backdrop()

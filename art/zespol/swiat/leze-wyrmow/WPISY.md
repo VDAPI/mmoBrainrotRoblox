@@ -1,4 +1,15 @@
-# Wpisy do plików wspólnych: swiat.leze-wyrmow v02
+# Wpisy do plików wspólnych: swiat.leze-wyrmow v03
+
+## Zmiany v03 (właściciel ocenił v02 na 100; to szlif bez nowej oceny) i wejście do gry
+- **Ściany od drogi**: wspólne warstwy skały wystające 1,5–4 st. ze śniegiem i soplami (72 półki), 110 odłupanych płyt, 19 pęknięć. Reguła w `broken_walls()`; nic nie stoi na przejściach.
+- **Gniazda**: zamiast grubych klinów trzy piętra cienkich, wygiętych gałęzi, jaśniejsze pędy i kilka żeber.
+- **Dwa pliki, jeden początek**: `v03_a.glb` = `world_wyrm_lair_01` (skała, śnieg, lód, jaskinie; 16 863 trójkąty), `v03_b.glb` = `world_wyrm_lair_bones_01` (szkielet, gniazda, taras; 18 761). Razem 35 624.
+- `cull()` usuwa z plików ściany, których nie widać (w środku innej bryły, pod śniegiem). Kolizje czytane są z całego modelu (`build_model()`), nie z GLB.
+- Ślady i tafle lodu podniesione do 0,16–0,34 nad grunt (w grze migotały ze śniegiem). Koła i przejścia bez zmian; tylko rozpadlina ma w skałach 25,6 zamiast 26,2.
+- **W grze**: `Data/WorldModels` `wyrm_lair` + `wyrm_lair_bones`, kolizje `lair_collision` i `lair_bones_collision` w `tools/kit/world_models.py`, test `tests/world_wyrm_lair.spec`. Smocze pomioty stoją u stóp schodów tarasu
+  (`camp.upper` z nowym polem `upperKind`), wyrmy na placu, elita przed jaskinią. Dalsze punkty tego pliku opisują stan sprzed wstawienia.
+
+# Opis v02
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Model stoi od razu w końcowym rozmiarze
 (`scale` niepotrzebne). Testów gry ani `world_audit` nie uruchamiałem: liczby niżej są z pomiaru na trójkątach modelu.
