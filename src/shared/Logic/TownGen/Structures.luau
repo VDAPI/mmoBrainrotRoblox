@@ -1247,6 +1247,9 @@ Structures.WALL_DECOR = table.freeze({
 	{ wall = "rw018", kind = "banner", at = 0.45 },
 	{ wall = "rw022", kind = "banner" },
 	{ wall = "rw024", kind = "banner" },
+	-- R32: the terrace wall under the cathedral
+	{ wall = "rw174", kind = "banner", at = 0.18 },
+	{ wall = "rw174", kind = "banner", at = 0.7 },
 }) :: { { wall: string, kind: string, at: number? } }
 Structures.NICHE_HALF = 6
 Structures.NICHE_DEEP = 4.42

@@ -431,7 +431,7 @@ MODELS = [
          sign=(11.5, -18.5), note="the Ring of the Waystones on the Rynek east of the fountain, its stairs west"),
     dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0), **{"raise": True},
          note="the Cloth Hall on the Isle, its arcade south to the market of the stalls"),
-    dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=8, special=(34, 60, 0, 10.75),
+    dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=1.5, special=(34, 60, 0, 10.75),
          # R15 audit: Anzelm on the nave floor slab, off the seam at (-5, 26) where he fell to the terrain
          sign=(17, -60), npcs={"brother_anzelm": dict(p=[-6, 26.7, 10], look=[0, 26.7])},
          note="the Cathedral of Dawn on the high bank over the Royal Bridge, its stairs south to Ulica Królewska"),
@@ -1559,7 +1559,20 @@ def _flank(r, side, t0, t1, off, top, bottom, parapet):
                 top=math.floor(top * 10) / 10, bottom=bottom, parapet=parapet)
 
 
-RETAINING = ramp_flanks(compute_retaining())
+def cathedral_walls():
+    """miasto R32 (2026-12-24, the critic: "the main building stands on a smooth green bank with random bushes"): the
+    cathedral's hill ends at its model's grid (x -92 / -164, z -66; blend 1.5) and a terrace wall stands in front:
+    (a, b, top, parapet), the tops stepping down with the front's slope."""
+    out = []
+    for x in (-90.75, -165.25):
+        for z0, z1, top, parapet in ((-68.5, -52, 26.1, True), (-52, 9, 23.2, True), (9, 15, 20.3, False),
+                                     (15, 21, 18.7, False), (21, 27, 16.9, False)):
+            out.append(dict(kind="retaining", x1=x, z1=z0, x2=x, z2=z1, top=top, bottom=12, parapet=parapet))
+    out.append(dict(kind="retaining", x1=-164, z1=-67.25, x2=-92, z2=-67.25, top=28.3, bottom=12, parapet=True))
+    return out
+
+
+RETAINING = ramp_flanks(compute_retaining()) + cathedral_walls()
 for _i, _w in enumerate(RETAINING):
     _w["id"] = f"rw{_i + 1:03d}"
 RETAINING_LAID = compute_retaining(False)  # R15: what the gardens were laid round (free.py)
