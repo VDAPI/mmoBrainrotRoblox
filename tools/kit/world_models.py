@@ -1567,7 +1567,7 @@ def ground_relief(objs, opts):
                 if max(four) - low > 2.5:
                     continue  # a cliff's face: let down, the ground at its foot would be a ditch nobody sees
                 under[i, j] = [s for s in spots if s[2] is not None and s[2] > low - 1.0]
-    bed = opts.get('least', -9.0) + 0.1
+    bed = opts.get('bed', opts.get('least', -9.0) + 0.1)  # (a pond's bed: waded out of)
     least = [[None if z is None else min(z, max(z - 0.5, bed)) for z in row] for row in rows]
     for _ in range(12):
         for (i, j), spots in under.items():
@@ -4568,7 +4568,7 @@ PREPARED['world_toad_mire_01'] = {
     'art': 'ropuszy-mokradel/v01.glb', 'source': 'swiat.ropuszy-mokradel v01', 'prefix': 'mokradel',
     'drop': ['world_toad_mire_01__ref'],
     'mats': dict(R13_MATS, **TOAD_MATS),
-    'relief': {'names': ['mokradel_murawa'], 'least': -2.9},
+    'relief': {'names': ['mokradel_murawa'], 'least': -2.9, 'bed': -2.4},
     'transparent': {'mokradel_woda': 0.3, 'mokradel_woda2': 0.35, 'mokradel_skrzek': 0.35},
     'shadowless': ['mokradel_woda', 'mokradel_woda2', 'mokradel_skrzek', 'mokradel_swiecik', 'mokradel_swiecik2',
                    'mokradel_ogien', 'mokradel_swietlik'],
