@@ -24,7 +24,9 @@ CFG = {"style": "horse", "saddle": (0, 3.7, -0.35), "gallop": 32, "trot": 8, "ti
            ("siodlo, juk, kly", 72, 24, (0.2, 3.7, 0.2), 2.7),
            ("lancuch", 252, 18, (-0.3, 3.4, 0.3), 2.7),
            ("skrzydla kryzy", 28, 12, (0.7, 4.3, -1.9), 2.6),
-           ("strzemie i fartuch", 66, 14, (0.9, 3.0, -1.2), 2.6)]}
+           ("strzemie i fartuch", 66, 14, (0.9, 3.0, -1.2), 2.6),
+           ("strzemie od przodu", 28, 14, (0.9, 2.95, -1.3), 2.2),
+           ("tylny lek od srodka", 24, 26, (0, 4.25, 0.1), 2.2)]}
 
 
 def pose(h, baked, body, frame):
@@ -218,7 +220,7 @@ def run(h, baked, paths, a, frames, info):
             W.aim(cam, t, y, p, ortho=o)
             ims.append(W.shot(f("t")))
         W.sheet(ims, 2, f("peek"))
-    if only and "clash" in only:  # the coat in magenta: any speck of it on the gear is a clash
+    if want("clash"):  # the coat in magenta: any speck of it on the gear is a clash
         cam = W.scene((620, 540), 8)
         mats = list(body.data.materials)
         mg = bpy.data.materials.new("clash")
@@ -236,10 +238,21 @@ def run(h, baked, paths, a, frames, info):
                                (115, 25, (0, 3.2, 0.2), 4.4)):
                 W.aim(cam, t, y, p, ortho=o)
                 ims.append(W.shot(f("t"), k))
+        # the worst poses for the feet: boots, stirrups, skirt and breastplate
+        for nm in ("tropiciel", "zelazny_lord"):
+            r = rider(nm)
+            r.show(True)
+            for k in (6, 7):
+                r.sit(True)
+                pose(h, baked, body, gal[k])
+                r.place(gal[k])
+                W.aim(cam, (0.9, 3.0, -1.4), 48, 10, ortho=2.8)
+                ims.append(W.shot(f("t"), f"{nm.replace('_', ' ')}, galop{k}"))
+            r.show(False)
         body.data.materials.clear()
         for x in mats:
             body.data.materials.append(x)
-        W.sheet(ims, 4, f("clash"))
+        W.sheet(ims, 4, f("przebicia"), f"{CFG['title']} {v}: siersc konia na rozowo; nizej stopy w najgorszych klatkach")
     if only and "peek2" in only:
         cam = W.scene((760, 640), 10)
         pose(h, baked, body, stand[0])

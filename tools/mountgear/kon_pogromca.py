@@ -3,7 +3,7 @@ wears it. Signature: a cloak of real dragon scale over the croup, edged with the
 ruff of overlapping steel plates on the neck. Small things: a chamfron with one broken dragon horn, a war saddle with a
 high cantle, a bedroll, a satchel, a coiled chain, two fangs on thongs. The house blue shows only as lining and fringe.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v5 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v6 --out DIR [--only sheet,close,...] [--fast]
 
 Saddle, girth, stirrups and flank skirt come from kon_baza.py; here is only what makes this set its own."""
 
@@ -269,7 +269,9 @@ class Dragonslayer(HorseSet):
                 if abs(t) < 0.5 / n:
                     continue
                 t += r.uniform(-0.006, 0.006)
-                pt, nn = self.cr(v, t, 0.05)
+                # a long cape rests here (z 0.9-1.7, |x| to 1.0): the scales lie flatter under it
+                low = smooth(0.78, 1.00, z0 := self.cr(v, t)[0][2]) * smooth(1.95, 1.72, z0) * smooth(1.2, 0.95, abs(self.cr(v, t)[0][0]))
+                pt, nn = self.cr(v, t, 0.05 - 0.03 * low)
                 e = 0.03
                 a, _ = self.cr(min(v + e, 1), t)
                 b2, _ = self.cr(max(v - e, 0), t)
@@ -280,7 +282,7 @@ class Dragonslayer(HorseSet):
                 d = unit(dv + dt * (0.15 + 0.85 * abs(t)))
                 big = 1.12 - 0.22 * abs(t)
                 self.add_scale(i, pt, nn, d, 1.24 * arc / n * r.uniform(0.97, 1.05), 0.435 * big * r.uniform(0.96, 1.08),
-                               0.085, self.rigid(pt, self.croup_skin), "Plaszcz", HURT.get((j, q), int(r.choice(5, p=MIX))),
+                               0.085 - 0.075 * low, self.rigid(pt, self.croup_skin), "Plaszcz", HURT.get((j, q), int(r.choice(5, p=MIX))),
                                chip=0.55 if HURT.get((j, q)) == "scale_crack" else 0.0)
                 i += 1
         # hem: a last row of longer scales hanging over the lining
@@ -622,7 +624,7 @@ class Dragonslayer(HorseSet):
         """The chain that held the beast: a coil on a hook on the left flank, its end hanging loose. Two turns
         of real links, every other one edge-on, nothing filled in behind them."""
         b = self.rigid(V(-0.7, 3.2, 0.62), self.croup_skin)
-        p, n = self.cr(0.20, -0.50, 0.14)
+        p, n = self.cr(0.20, -0.50, 0.10)  # close to the flank: past a long cape's edge it reads as white crumbs
         self.hook = p
         dn = unit(V(0, -1, 0) - n * (V(0, -1, 0) @ n))
         x = np.cross(dn, n)
@@ -665,7 +667,7 @@ class Dragonslayer(HorseSet):
             self.st.grid(f"fangcap{sd}", np.array(rows), "nail", "cap", b, "Kly", closed=True, uv="norm", inside=p,
                          share="cap")
             e = c[1 if sd < 0 else 7] + V(0, -0.10, 0.17)
-            mid = (e + p) / 2 + n * 0.10
+            mid = (e + p) / 2 + n * 0.05
             self.st.tube(f"thong{sd}", [e, mid, p - dn * 0.04], 0.022, "hide", "thong", b, "Kly", sides=4, share="thong",
                          cap=False)
 
@@ -698,4 +700,4 @@ HURT = {(7, 6): "scale_crack", (4, 2): "scale_crack", (5, 7): "scale_burnt", (6,
 
 if __name__ == "__main__":
     run(Dragonslayer, styles, "gear_mountskin_dragonslayer", "Barwy Pogromcy Smoka",
-        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v5")
+        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v6")

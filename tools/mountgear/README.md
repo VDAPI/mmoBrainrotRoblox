@@ -24,7 +24,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   on it with `at(v, u, offset)`), `Set` (grid / plate / tube pieces, shared UV rectangles for repeated parts), binds
   (surface, rigid at a point, one bone), `Clash` + `settle` (the fit in every pose), `texture`, `gait_frames`.
 - `lux_view.py`, `lux_board.py`: turnarounds, the 1:1 player camera with two riders from 22 degrees aside and from right behind,
-  before / after, icon, map check and the clash check at rest, stand, trot and gallop (`clash` paints the coat magenta: any speck on the gear is a clash). `check` also
+  before / after, icon, map check and the clash check at rest, stand, trot and gallop (`clash` = the board `przebicia`: the coat in magenta, any speck on the gear is a clash; below, the feet in the worst gallop frames). `check` also
   counts, per pose and for two riders, gear points inside the rider, gear faces that cross the boots and how much of the horse's
   own stirrups shows. `MG_THREADS` = render threads (1 by default).
 - `qa_ride.luau`: runs the game's own QuadMotion on the mount's rest rig and prints the bone turns per frame.
@@ -38,7 +38,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   `--only measure` gives the clash numbers without painting or rendering (half a minute): work with it, render at the end.
   Two runs at once need two `--out` folders (they write the same rig file).
 
-### How a set is built (rules from five rounds of reviews; follow them in the next sets)
+### How a set is built (rules from six rounds of reviews; follow them in the next sets)
 1. **Something must show past the rider, inside 3.6 studs.** The whole set is at most 3.6 studs wide (tips at |x| 1.8;
    a rider's cape or shoulders reach 1.6). A rider hides the neck, so a ruff that only follows it is never seen in play:
    three plates (`Horse.WINGS`) leave the neck, turn outward and forward and carry spines. Right behind the rider the
@@ -61,7 +61,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    a polished lip on dark green (rule 12). Few variants (`share`) and three or so spoiled ones (`HURT`).
 6. **Cloth under metal is dark and burnt**: navy, tatters of random width and length with a black end; no even teeth.
 7. **Real links only** (18-30 triangles a link): a painted rope of chain inside the coil reads as a black lump. The chain is
-   the reserve of the budget: 17 links in two turns (504 triangles, four-sided rings) read the same as 19 with 618.
+   the reserve of the budget (dark and matt, the `chain` slot: polished links are white crumbs in the player's camera): 17 links in two turns (504 triangles, four-sided rings) read the same as 19 with 618.
 8. **Soot is matt.** `texture` turns near-black paint on metal rough and non-metallic, and polishes the lip of scales.
 9. **Room for the foot.** The rider's boot fills x 0.45-1.25, y 2.72-3.35 and reaches forward to z -1.79 (saddle frame of
    the horse; the shin z -1.5 up to y 4.1). Nothing of the breastplate may enter it: the rear edge of a shoulder plate is
@@ -76,6 +76,11 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    and opens slots. `skirt` is a still pocket on the saddle's bind, big enough for the whole swing (x to 1.2, z -1.8..-0.7,
    from 0.17 under the flap down to y 2.03), closed on the horse's side fore and aft with a hidden column 0.24 inside
    the horse, swelling out only below the flap's edge and folded in just under the sole.
+   The skirt passes from under the flap to under the sole over three columns (`ahead`), in a round shoulder (`SK_DOME`, `SK_AHEAD`);
+   a quick change between two columns reads as crumpled paper. The flap's front corner flares over the old stirrup (`FLARE`).
+   A rounder, softer shoulder uncovers the old stirrups at once: measure all poses after every change.
+   The horse's shoulder is at |x| 0.79 at the sole and 0.74 a quarter stud higher (all poses, z -1.7): the bow's inner arm must stand
+   outside that (`BOW_IN`), or it ends in the air above the tread.
 11. **Sheet metal, not a box.** A plate's free end is 0.05 thick: front, back face, a rolled rim (a thin tube along the edge,
    0.07 across) and nothing else; it narrows to about two thirds before it ends. What grips a horn is a small socket of its own
    with a brass rivet front and back, one for each horn, not a bar along the whole edge.
@@ -84,7 +89,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 13. **Nothing tall under a cape.** A long cape lies 0.7 studs over the croup right behind the bedroll (z 0.9), 0.54 at z 1.06, 0.33
    at z 1.33 and 0.2 from z 1.5 to its hem (z 1.7); only the gallop lifts it. Spines down the middle lie back and stay
    under that line, lower toward the hem; tall things belong at the sides past |x| 1.3 (rule 1). `check` lists what comes through
-   (`rzad_w_jezdzcu_2_peleryna`); no `Kolce` there. The tail hides the ridge from v 0.8 on.
+   (`rzad_w_jezdzcu_2_peleryna`); no `Kolce` there. Scales, too, lie flatter where it rests (z 0.9-1.7, |x| to 1.0: `low` in `cloak`). The tail hides the ridge from v 0.8 on.
 14. **The ruff leaves the thigh free.** The two lowest plates are cut back 0.19 studs at the flanks (`thigh`) and lie closer to the
    neck there; their wings and spines keep their place.
 15. **The flap is a picture.** The rider's leg hides its front third: the motif (`lay_tooled`, two fifths of the flap) sits
@@ -105,6 +110,6 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    set's metal and colours. One dark main colour, one metal, pale accents (rule 12).
 5. Name the parts so that the check reads right: `Kryza`, `Naczolek`, `Napiersnik`, `Plaszcz`, `Podszycie`; what hangs clear of the
    horse goes under a name in `lux_board.NOT_WORN` (`Kolce`, `Lancuch`, `Kly`, `Juki`).
-6. Budget: the base takes about 1900 triangles (saddle 1144, stirrups 312, skirt 430 before its trim); at most 8100 for the rest.
+6. Budget: the base takes about 1900 triangles (saddle 1144, stirrups 312, skirt 460 before its trim); at most 8100 for the rest.
 7. `--only measure` until: coat through the gear < 0.05 in all 18 poses, `Buty/Napiersnik` 0, no `Kolce` through the cape, the old
    stirrups at most 2% standing and in the trot and 6% in the gallop. Then all boards; look at `jezdziec` and `kamera_gracza` first.
