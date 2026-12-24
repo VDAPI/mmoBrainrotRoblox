@@ -1,27 +1,26 @@
-"""Osada Kultystów v02 (swiat.osada-kultystow): the cult settlement round the Kurhan in Mroczny Bór (upland dark forest).
+"""Osada Kultystów v03 (swiat.osada-kultystow): the cult settlement round the Kurhan in Mroczny Bór (upland dark forest).
 
-v02 (owner on v01: "very small, more little houses"): a real settlement of about 130 x 110 studs inside a palisade of
-pointed stakes (front and sides) and a row of old standing stones behind the mound. The v01 heart is kept and moved
-back: the big grassy burial mound (kurhan) with its stone-lined entrance cut and dark portal, the timber totem on its
-crown, the ritual circle of eight carved stones with the altar, candle rings and green-violet braziers. Round it:
-13 hooded huts in two lanes (west and east) and by the gate, a long meeting hall with a porch and smoke hoods, the cult
-leader's taller hut with double horns, skull poles and its own fire, drying racks with herb bundles and pelts, a fenced
-garden of strange glowing plants, fire pits, earth paths joining the gate, the lanes and two side exits, and an open
-yard before the circle for monsters to roam.
+v03 (critics, 2026-12-24: ten near-identical plank huts, no skyline, no way to the altar): the settlement gets a
+silhouette. On the barrow's crown stands the Tower of the Eye (a stone foot, a jettied timber storey with the great
+glowing Eye, a watch room, a tall bent cap; a gabled wing down the west slope, a stair turret on the east): about 63
+studs over the gate's ground in the game (scale 1.58). Below it the long assembly hall, the elder's double house and
+nine more buildings of six kinds: tall jettied houses, round huts under bent cones, a long turf house, hooded huts, the
+herb woman's hut on stilts, the candle maker's open shed. A candle-lit way of rune slabs runs from the gate through the
+yard to the altar, and a ritual mark is burnt into the Elite's ground. Kept from v02: the ground, the barrow with its
+portal, the ring of carved stones with the altar, the palisade with its gate and side ways, the boundary stones.
 
 The cult's marks are invented (no letters, no real religious signs, no crossing strokes, no T shapes): the
-Eye-in-Spiral (an almond eye with a spiral pupil and three short rays), the Coil (a spiral with a wavy tail), the Arches
-(three nested arches over a dot) and the Stream (a slow wave with dots beside it).
+Eye-in-Spiral (an almond eye with a spiral pupil and short rays), the Coil (a spiral with a wavy tail), the Arches
+(nested arches over a dot), the Stream (a slow wave with dots beside it), the path's small glyphs.
 
-Units: 1 Blender unit = 1 stud. Origin = middle of the settlement at about ground level. Blender Z up, GLB Y up.
-The gate and the front of everything face Blender -Y. One mesh per material, named kult_<material>; a 1-stud marker
-cube `world_cult_village_01__ref` sits at the origin.
+Units: 1 Blender unit = 1 stud (the game places it at 1.58). Origin = middle of the settlement at about ground level.
+Blender Z up, GLB Y up. The gate and the front of everything face Blender -Y. One mesh per material, named
+kult_<material>; a 1-stud marker cube `world_cult_village_01__ref` sits at the origin.
 
-    /tmp/bpyenv/bin/python build.py [--ver v02] [--no-render] [--samples 24] [--shots 1234] [--threads 1]
+    /tmp/bpyenv/bin/python build.py [--ver v03] [--no-render] [--samples 24] [--shots 1234] [--threads 1] [--pct 100]
 
-Writes <ver>.glb and <ver>_1.png (approach through the gate), <ver>_2.png (3/4 game camera), <ver>_3.png (player eye
-in the west lane, 5-stud figure), <ver>_4.png (plan from above, for the montage). Forest, far peaks and the figures
-are render-only.
+Writes <ver>.glb and <ver>_1.png (the way in), <ver>_2.png (the yard, player's camera), <ver>_3.png (the Elite's place),
+<ver>_4.png (from above). Forest and the red 5-stud player are render-only.
 """
 import math
 import os
@@ -40,7 +39,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 MARKER = 'world_cult_village_01__ref'
@@ -73,17 +72,24 @@ PAL = {
     'zar': '#C46CFF',
     # v02: the strange garden, the drying racks
     'lodyga': '#4F5E36', 'lisc': '#4A3656', 'lisc2': '#2F4A3A', 'pak': '#C8FF7A', 'pak2': '#D08CFF', 'skora': '#7A6550',
+    # v03: shingles (violet, charcoal), old straw, dusky plaster, glowing panes, the scorched floor of the mark
+    'dach_f': '#54406B', 'dach_f2': '#614B79', 'dach_f3': '#443358', 'dach_w': '#3F4350', 'dach_w2': '#4B4F5D',
+    'dach_w3': '#333642', 'sloma': '#7A6A45', 'sloma2': '#6B5C3C', 'sloma3': '#5C5034', 'tynk_c': '#9A8F9C', 'tynk_c2': '#8B8779',
+    'okno': '#C79BFF', 'rygle': '#46342A', 'popiol': '#2C2733',
 }
-EMIT = {'runa': 1.8, 'ogien_z': 1.5, 'ogien_f': 1.7, 'plomyk': 1.6, 'wnetrze': 0.9, 'zar': 1.6, 'pak': 1.3, 'pak2': 1.2}
+EMIT = {'okno': 1.5, 'runa': 1.8, 'ogien_z': 1.5, 'ogien_f': 1.7, 'plomyk': 1.6, 'wnetrze': 0.9, 'zar': 1.6, 'pak': 1.3, 'pak2': 1.2}
 ROUGH = {'metal': 0.45, 'sztandar': 0.95, 'sztandar2': 0.95}
 CTX = {'c_ground': '#3A5232', 'c_ground2': '#34492E', 'c_pine': '#203D2B', 'c_pine2': '#27452F', 'c_trunk': '#33281F',
        'c_dead': '#463D35', 'c_rock': '#5E6064', 'c_hill': '#2E4430', 'c_far': '#36425C', 'c_far2': '#424F6E',
-       'c_snow': '#DCE5F0', 'c_man': '#3C4560', 'c_cult': '#2A2236', 'c_mist': '#9AA8C0'}
+       'c_snow': '#DCE5F0', 'c_man': '#C22A22', 'c_cult': '#2A2236', 'c_mist': '#9AA8C0'}
 
 R = random.Random(20261217)
 
 # ---------------------------------------------------------------- geometry store: one bmesh per material
 BM = {}
+G = 'kult'
+XF = Matrix.Identity(4)
+FX = []
 LIGHTS = []   # (pos, W, colour, game range)
 GREEN = (0.5, 1.0, 0.35)
 VIOLET = (0.7, 0.4, 1.0)
@@ -91,14 +97,12 @@ WARM = (1.0, 0.75, 0.45)
 
 
 def bm(m):
-    if m not in BM:
-        BM[m] = bmesh.new()
-    return BM[m]
+    return BM.setdefault(G, {}).setdefault(m, bmesh.new())
 
 
 def merge(src, m):
     b = bm(m)
-    mp = {v: b.verts.new(v.co) for v in src.verts}
+    mp = {v: b.verts.new(XF @ v.co) for v in src.verts}
     for f in src.faces:
         try:
             b.faces.new([mp[v] for v in f.verts])
@@ -119,7 +123,7 @@ def boxM(m, M, c, s):
     v = [(-hx, -hy, -hz), (hx, -hy, -hz), (hx, hy, -hz), (-hx, hy, -hz),
          (-hx, -hy, hz), (hx, -hy, hz), (hx, hy, hz), (-hx, hy, hz)]
     b = bm(m)
-    vs = [b.verts.new(M @ (Vector(c) + Vector(p))) for p in v]
+    vs = [b.verts.new(XF @ M @ (Vector(c) + Vector(p))) for p in v]
     for f in CUBE_F:
         b.faces.new([vs[i] for i in f])
 
@@ -208,20 +212,19 @@ def rock(m, c, s, seed, n=11, flat=0.0, rot=None):
     hull(m, pts, mtx(c, (0, 0, rr.uniform(0, 6.28)) if rot is None else rot))
 
 
-def quad(m, q, out):
+def quad(m, pts, out):
+    """One flat face turned towards `out`."""
+    v = [Vector(p) for p in pts]
+    n = Vector((0, 0, 0))
+    for i in range(len(v)):
+        n += v[i].cross(v[(i + 1) % len(v)])
+    if n.dot(Vector(out)) < 0:
+        v.reverse()
     b = bm(m)
-    f = b.faces.new([b.verts.new(Vector(v)) for v in q])
-    f.normal_update()
-    if f.normal.dot(Vector(out)) < 0:
-        f.normal_flip()
+    b.faces.new([b.verts.new(XF @ p) for p in v])
 
 
-def tri(m, q, out):
-    b = bm(m)
-    f = b.faces.new([b.verts.new(Vector(v)) for v in q])
-    f.normal_update()
-    if f.normal.dot(Vector(out)) < 0:
-        f.normal_flip()
+tri = quad
 
 
 def ribbon(m, p0, p1, width, out):
@@ -234,6 +237,336 @@ def ribbon(m, p0, p1, width, out):
     side = d.cross(out).normalized() * (width / 2)
     ext = d.normalized() * (width * 0.3)
     quad(m, [p0 - ext - side, p0 - ext + side, p1 + ext + side, p1 + ext - side], out)
+
+
+# ---------------------------------------------------------------- walls, windows and crooked roofs (wies-mlynska/build.py's)
+class scaled:
+    def __init__(self, s):
+        self.M = Matrix.Scale(s, 4)
+
+    def __enter__(self):
+        global XF
+        self.old = XF
+        XF = XF @ self.M
+
+    def __exit__(self, *a):
+        global XF
+        XF = self.old
+
+
+class place:
+    """with place(c, rz): build in local coordinates."""
+
+    def __init__(self, c, rz=0.0, rx=0.0, ry=0.0):
+        self.M = mtx(c, (rx, ry, rz))
+
+    def __enter__(self):
+        global XF
+        self.old = XF
+        XF = XF @ self.M
+
+    def __exit__(self, *a):
+        global XF
+        XF = self.old
+
+
+
+def boxr(m, x0, x1, y0, y1, z0, z1, rot=(0, 0, 0)):
+    box(m, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), rot)
+
+
+
+def fbox(m, x0, x1, y0, y1, z0, z1):
+    """Box on a wall face: no back (the +y side sits in the wall)."""
+    p = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+    quad(m, (p[0], p[1], p[5], p[4]), (0, -1, 0))
+    quad(m, (p[0], p[2], p[6], p[4]), (-1, 0, 0))
+    quad(m, (p[1], p[3], p[7], p[5]), (1, 0, 0))
+    quad(m, (p[4], p[5], p[7], p[6]), (0, 0, 1))
+    quad(m, (p[0], p[1], p[3], p[2]), (0, 0, -1))
+
+
+def upright(m, x0, x1, d, z0, z1):
+    """Post, jamb or shutter on a wall face: front and the two sides."""
+    quad(m, [(x0, -d, z0), (x1, -d, z0), (x1, -d, z1), (x0, -d, z1)], (0, -1, 0))
+    quad(m, [(x0, -d, z0), (x0, 0, z0), (x0, 0, z1), (x0, -d, z1)], (-1, 0, 0))
+    quad(m, [(x1, -d, z0), (x1, 0, z0), (x1, 0, z1), (x1, -d, z1)], (1, 0, 0))
+
+
+def lid(m, c, s, rz=0.0):
+    """Box without its bottom."""
+    x, y, z = c
+    with place((x, y, z), rz=rz):
+        a, b_, h = s[0] / 2, s[1] / 2, s[2] / 2
+        quad(m, [(-a, -b_, h), (a, -b_, h), (a, b_, h), (-a, b_, h)], (0, 0, 1))
+        for q, o_ in ((((-a, -b_), (a, -b_)), (0, -1, 0)), (((-a, b_), (a, b_)), (0, 1, 0)), (((-a, -b_), (-a, b_)), (-1, 0, 0)), (((a, -b_), (a, b_)), (1, 0, 0))):
+            quad(m, [(*q[0], -h), (*q[1], -h), (*q[1], h), (*q[0], h)], o_)
+
+
+def level(m, x0, x1, d, z0, z1, top=True, low=True):
+    """Sill, plate or lintel on a wall face: front, top and bottom (one left out where nothing shows it)."""
+    quad(m, [(x0, -d, z0), (x1, -d, z0), (x1, -d, z1), (x0, -d, z1)], (0, -1, 0))
+    if top:
+        quad(m, [(x0, -d, z1), (x1, -d, z1), (x1, 0, z1), (x0, 0, z1)], (0, 0, 1))
+    if low:
+        quad(m, [(x0, -d, z0), (x1, -d, z0), (x1, 0, z0), (x0, 0, z0)], (0, 0, -1))
+
+
+class bent:
+    """Everything built inside leans: knots (z, dx, dy, scale), linear between the storeys, so walls, posts and
+    windows stay together."""
+
+    def __init__(self, knots):
+        self.k = knots
+
+    def f(self, v):
+        k = self.k
+        z = v.z
+        if z <= k[0][0]:
+            a = b_ = k[0]
+            t = 0
+        else:
+            for a, b_ in zip(k[:-1], k[1:]):
+                if z <= b_[0]:
+                    break
+            t = (z - a[0]) / (b_[0] - a[0])
+        dx, dy, s = (a[i] + (b_[i] - a[i]) * t for i in (1, 2, 3))
+        return Vector((v.x * s + dx, v.y * s + dy, z))
+
+    def __enter__(self):
+        global BM, XF
+        self.bm, self.xf, self.nl, self.nf = BM, XF, len(LIGHTS), len(FX)
+        BM, XF = {}, Matrix.Identity(4)
+
+    def __exit__(self, *a):
+        global BM, XF, G
+        new, BM, XF = BM, self.bm, self.xf
+        for g, items in new.items():
+            for m, b in items.items():
+                for v in b.verts:
+                    v.co = self.f(v.co)
+                old, G = G, g
+                merge(b, m)
+                G = old
+        for i in range(self.nl, len(LIGHTS)):
+            LIGHTS[i] = (tuple(XF @ self.f(Vector(LIGHTS[i][0]))),) + tuple(LIGHTS[i][1:])
+        for i in range(self.nf, len(FX)):
+            FX[i] = (FX[i][0], tuple(round(q, 1) for q in XF @ self.f(Vector(FX[i][1]))))
+
+
+# ---------------------------------------------------------------- walls: local face y = 0, outward -y
+def win(cx, w, zb, zt, style='t', sh=None, fl=False, fr='rygle', glow='okno'):
+    """Glowing window: two transoms ('t') or a diamond lattice ('d'); never a mullion across a transom."""
+    x0, x1 = cx - w / 2, cx + w / 2
+    quad(glow, [(x0, -0.05, zb), (x1, -0.05, zb), (x1, -0.05, zt), (x0, -0.05, zt)], (0, -1, 0))
+    level(fr, x0 - 0.3, x1 + 0.3, 0.34, zt, zt + 0.4, top=False)
+    level(fr, x0 - 0.45, x1 + 0.45, 0.5, zb - 0.35, zb, low=False)
+    for a in (x0 - 0.3, x1):
+        upright(fr, a, a + 0.3, 0.3, zb, zt)
+    if style == 't':
+        for t in (0.34, 0.67):
+            z = zb + (zt - zb) * t
+            quad(fr, [(x0, -0.14, z - 0.09), (x1, -0.14, z - 0.09), (x1, -0.14, z + 0.09), (x0, -0.14, z + 0.09)], (0, -1, 0))
+    elif style == 'd':
+        zm, xm = (zb + zt) / 2, cx
+        for (xa, za), (xb, zb_) in (((x0, zm), (xm, zt)), ((xm, zt), (x1, zm)), ((x1, zm), (xm, zb)), ((xm, zb), (x0, zm))):
+            quad(fr, [(xa, -0.14, za - 0.12), (xb, -0.14, zb_ - 0.12), (xb, -0.14, zb_ + 0.12), (xa, -0.14, za + 0.12)], (0, -1, 0))
+    if sh:
+        for sg in (-1, 1):
+            a = cx + sg * (w / 2 + 0.38)
+            b_ = a + sg * w * 0.5
+            upright(sh, min(a, b_), max(a, b_), 0.24, zb - 0.1, zt + 0.1)
+    if fl:
+        fbox('deski2', x0 - 0.25, x1 + 0.25, -1.15, -0.1, zb - 1.05, zb - 0.35)
+        n = 3
+        for k in range(n):
+            x = x0 + (k + 0.5) * w / n
+            blob(('lisc', 'kwiat2', 'kwiat', 'kwiat3')[(k + int(abs(cx * 3))) % 4], (x, -0.68, zb - 0.12), (0.42, 0.42, 0.42), k, 6)
+
+
+def door(cx, w, zb, zt, m='drzwi', fr='rygle', canopy=None, lamp=1, step=True):
+    x0, x1 = cx - w / 2, cx + w / 2
+    # boards with a slightly arched head
+    quad(m, [(x0, -0.08, zb), (x1, -0.08, zb), (x1, -0.08, zt - 0.7), (cx + w * 0.25, -0.08, zt), (cx - w * 0.25, -0.08, zt), (x0, -0.08, zt - 0.7)], (0, -1, 0))
+    for k in (1, 2):
+        x = x0 + w * k / 3
+        quad(fr, [(x - 0.05, -0.12, zb), (x + 0.05, -0.12, zb), (x + 0.05, -0.12, zt - 0.3), (x - 0.05, -0.12, zt - 0.3)], (0, -1, 0))
+    upright(fr, x0 - 0.5, x0, 0.4, zb, zt)
+    upright(fr, x1, x1 + 0.5, 0.4, zb, zt)
+    fbox(fr, x0 - 0.7, x1 + 0.7, -0.5, 0, zt, zt + 0.55)
+    quad('metal', [(x1 - 0.65, -0.16, (zb + zt) / 2 - 0.2), (x1 - 0.3, -0.16, (zb + zt) / 2 - 0.2), (x1 - 0.3, -0.16, (zb + zt) / 2 + 0.2), (x1 - 0.65, -0.16, (zb + zt) / 2 + 0.2)], (0, -1, 0))
+    if step:
+        fbox('k_light', x0 - 0.5, x1 + 0.5, -2.0, 0, -0.3, max(0.35, zb * 0.55))
+        if zb > 0.9:
+            fbox('k_mid', x0 - 0.2, x1 + 0.2, -1.1, 0, 0, zb)
+    if canopy:
+        hull(canopy, [(x, y, z) for x in (x0 - 1.1, x1 + 1.1) for (y, z) in ((-2.6, zt + 0.7), (0, zt + 2.2), (0, zt + 2.6), (-2.6, zt + 1.05))])
+        for x in (x0 - 0.6, x1 + 0.6):
+            beam('rygle', (x, -0.1, zt - 1.0), (x, -2.1, zt + 0.85), 0.3)
+    if lamp:
+        x = cx + lamp * (w / 2 + 1.25)
+        fbox('metal', x - 0.1, x + 0.1, -0.8, 0, zt + 0.25, zt + 0.4)
+        lid('metal', (x, -0.7, zt + 0.1), (0.8, 0.8, 0.25))
+        box('okno', (x, -0.7, zt - 0.45), (0.5, 0.5, 0.8))
+        LIGHTS.append((tuple(XF @ Vector((x, -1.4, zt - 0.6))), 60, VIOLET, 10))
+
+
+def posts(L, z0, z1, xs, braces=(), m='rygle', t=0.55):
+    """Framing of one storey: sill, plate, posts and single braces, each leaning in its own bay (no X, no rail
+    crossing a post)."""
+    level(m, -L / 2 - 0.2, L / 2 + 0.2, 0.3, z0, z0 + t, low=False)
+    level(m, -L / 2 - 0.2, L / 2 + 0.2, 0.3, z1 - t, z1, top=False)
+    for x in [-L / 2 + t / 2, L / 2 - t / 2] + list(xs):
+        upright(m, x - t / 2, x + t / 2, 0.26, z0 + t, z1 - t)
+    for xa, xb in braces:                     # from the foot at xa to the head at xb
+        a, b_ = z0 + t, z1 - t
+        s = 0.3 if xb > xa else -0.3
+        q = [(xa, -0.2, a), (xa + 2.4 * s, -0.2, a), (xb, -0.2, b_), (xb - 2.4 * s, -0.2, b_)]
+        quad(m, q, (0, -1, 0))
+        for i, j in ((1, 2), (3, 0)):
+            quad(m, [q[i], q[j], (q[j][0], 0, q[j][2]), (q[i][0], 0, q[i][2])], (1 if i == 1 else -1, 0, 0))
+
+
+def side(W, D, name, e=0.0):
+    """Placement of a wall face of a W x D box (grown by e)."""
+    return {'f': place((0, -D / 2 - e, 0)), 'b': place((0, D / 2 + e, 0), rz=math.pi),
+            'l': place((-W / 2 - e, 0, 0), rz=-math.pi / 2), 'r': place((W / 2 + e, 0, 0), rz=math.pi / 2)}[name]
+
+
+def ashlar(L, z0, z1, seed, n, m=('k_dark', 'k_light'), skip=(0,)):
+    """A few proud stones on a wall face, clear of the openings at the x in `skip`."""
+    rr = random.Random(seed)
+    for k in range(round(n * 0.7)):
+        x, z = rr.uniform(-L / 2 + 1, L / 2 - 1), rr.uniform(z0 + 0.4, z1 - 0.5)
+        w, h = rr.uniform(0.6, 1.1), rr.uniform(0.3, 0.45)
+        if any(abs(x - q) < 2.1 + w for q in skip) and z > 1.8:
+            z = 1.1
+        if any(abs(x - q) < 2.4 + w for q in skip[1:]) and z < 1.8:
+            continue
+        level(m[k % len(m)], x - w, x + w, 0.14, z - h, z + h)
+
+
+def quoins(W, D, z0, z1, m='k_light'):
+    n = max(2, int((z1 - z0) / 1.5))
+    for k in range(n):
+        a, b_ = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 0.86) / n
+        w = 1.5 if k % 2 else 0.9
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                X, Y = sx * (W / 2 + 0.14), sy * (D / 2 + 0.14)
+                xi, yi = X - sx * w, Y - sy * (2.4 - w)
+                quad(m, [(X, Y, a), (xi, Y, a), (xi, Y, b_), (X, Y, b_)], (0, sy, 0))
+                quad(m, [(X, Y, a), (X, yi, a), (X, yi, b_), (X, Y, b_)], (sx, 0, 0))
+                quad(m, [(X, Y, b_), (xi, Y, b_), (xi, Y - sy * 0.14, b_), (X - sx * 0.14, yi, b_), (X, yi, b_)], (0, 0, 1))
+
+
+# ---------------------------------------------------------------- crooked roofs
+def curve(t, bell):
+    return (1 - bell) * t + bell * t * t
+
+
+def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0.36, seed=1, gable='deski', th=0.7,
+         barge='rygle', ends=(True, True), ridge=None):
+    """Sagging bell-cast shingle roof, ridge along x. f/b = (wall y, wall top z) of the front and back eaves,
+    r = (ridge y, ridge z). mats = three shades mixed per shingle patch. Also closes the gables."""
+    rr = random.Random(seed)
+    xa, xb = x0 - gov, x1 + gov
+    us = [i / segs for i in range(segs + 1)]
+    xs = [xa + (xb - xa) * u for u in us]
+    dip = [-sag * (1 - (2 * u - 1) ** 2) + (rr.uniform(-0.18, 0.18) if 0 < u < 1 else 0) for u in us]
+    for sg, (yw, zw) in ((-1, f), (1, b)):
+        run = abs(r[0] - yw)
+        tw = ov / (ov + run)
+        c = curve(tw, bell)
+        over = 0.15 + 0.45 * sag                   # the sagging slope still clears the wall's top
+        ze = (zw + over - r[1] * c) / (1 - c)
+        ye = yw + sg * ov
+        ts = [k / rows for k in range(rows + 1)]
+        P = [(ye + (r[0] - ye) * t, ze + (r[1] - ze) * curve(t, bell)) for t in ts]
+        for i in range(segs):
+            for k in range(rows):
+                (ya, za), (yb, zb) = P[k], P[k + 1]
+                d0, d1 = dip[i], dip[i + 1]
+                w0, w1 = 0.25 + 0.75 * ts[k], 0.25 + 0.75 * ts[k + 1]
+                lip = (th if k == 0 else 0.34) + rr.uniform(-0.06, 0.08)
+                m = mats[rr.choice((0, 0, 1, 2))]
+                a0, a1 = (xs[i], ya, za + d0 * w0 + lip), (xs[i + 1], ya, za + d1 * w0 + lip)
+                b1, b0 = (xs[i + 1], yb, zb + d1 * w1 + 0.03), (xs[i], yb, zb + d0 * w1 + 0.03)
+                quad(m, [a0, a1, b1, b0], (0, sg * 0.3, 1))
+                quad(mats[2], [a0, a1, (a1[0], ya, a1[2] - lip - 0.05), (a0[0], ya, a0[2] - lip - 0.05)], (0, sg, 0))
+            # soffit from the eave to the wall
+            yi, zi = yw - sg * 0.1, zw + 0.1
+            quad('rygle', [(xs[i], ye, P[0][1] + dip[i] * 0.25), (xs[i + 1], ye, P[0][1] + dip[i + 1] * 0.25),
+                           (xs[i + 1], yi, zi + dip[i + 1] * 0.25), (xs[i], yi, zi + dip[i] * 0.25)], (0, 0, -1))
+        for e, (x, xw, out) in enumerate(((xa, x0, -1), (xb, x1, 1))):
+            if not ends[e]:
+                continue
+            for k in range(rows):
+                (ya, za), (yb, zb) = P[k], P[k + 1]
+                o_ = x + out * 0.03
+                quad(barge, [(o_, ya, za + 0.62), (o_, yb, zb + 0.5), (o_, yb, zb - 0.75), (o_, ya, za - 0.45)], (out, 0, 0))
+                quad(barge, [(o_, ya, za - 0.45), (o_, yb, zb - 0.75), (xw, yb, zb - 0.75), (xw, ya, za - 0.45)], (0, 0, -1))
+            # gable wall
+            if gable:
+                zlow = min(f[1], b[1])
+                xg = xw + out * 0.03
+                ks = [yw] + [p[0] for p in P if (p[0] - yw) * -sg > 0.01]
+                zs = [zw + over] + [p[1] for p in P if (p[0] - yw) * -sg > 0.01]
+                for j in range(len(ks) - 1):
+                    quad(gable, [(xg, ks[j], zlow), (xg, ks[j + 1], zlow), (xg, ks[j + 1], zs[j + 1]), (xg, ks[j], zs[j])], (out, 0, 0))
+    for i in range(segs):
+        for sg in (-1, 1):
+            quad(ridge or mats[2], [(xs[i], r[0], r[1] + dip[i] + 0.55), (xs[i + 1], r[0], r[1] + dip[i + 1] + 0.55),
+                                    (xs[i + 1], r[0] + sg * 0.85, r[1] + dip[i + 1] - 0.35), (xs[i], r[0] + sg * 0.85, r[1] + dip[i] - 0.35)],
+                 (0, sg, 0.5))
+    for x, out in ((xa, -1), (xb, 1)):
+        quad(ridge or mats[2], [(x + out * 0.1, r[0], r[1] + 0.55), (x + out * 0.1, r[0] - 0.85, r[1] - 0.35), (x + out * 0.1, r[0] + 0.85, r[1] - 0.35)], (out, 0, 0))
+
+
+def cone_roof(c, r, z0, h, n, mats, rows=4, bell=0.45, seed=1, tip=(0, 0), th=0.6):
+    """Round bell-cast shingle roof whose tip leans by `tip`."""
+    rr = random.Random(seed)
+    cx, cy = c
+
+    def P(k, i, dz=0.0):
+        t = k / rows
+        a = 2 * math.pi * i / n
+        q = r * (1 - t)
+        return (cx + q * math.cos(a) + tip[0] * t * t, cy + q * math.sin(a) + tip[1] * t * t, z0 + h * curve(t, bell) + dz)
+    for i in range(n):
+        o_ = (math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n), 0.6)
+        for k in range(rows):
+            lip = th if k == 0 else 0.32
+            pts = [P(k, i, lip), P(k, i + 1, lip), P(k + 1, i + 1, 0.03), P(k + 1, i, 0.03)]
+            if k == rows - 1:
+                pts = pts[:3]
+            quad(mats[rr.choice((0, 0, 1, 2))], pts, o_)
+            quad(mats[2], [P(k, i, lip), P(k, i + 1, lip), P(k, i + 1, -0.05), P(k, i, -0.05)], (o_[0], o_[1], 0))
+        quad('rygle', [P(0, i), P(0, i + 1), (cx, cy, z0 + 0.4)], (0, 0, -1))
+    cyl(mats[2], (cx + tip[0], cy + tip[1], z0 + h - 0.7), 0.5, 1.6, 6, 0.12)
+
+
+def dormer(x, yf, z, w, h, depth, mats, wall='deski', seed=1, style='t'):
+    """Little house on the front slope: front at y = yf, floor z."""
+    lid(wall, (x, yf + depth / 2, z + h / 2), (w, depth, h))
+    with place((x, yf, 0)):
+        win(0, w * 0.5, z + h * 0.24, z + h * 0.84, style)
+        for sx in (-1, 1):
+            upright('rygle', sx * w / 2 - 0.2, sx * w / 2 + 0.2, 0.2, z, z + h)
+    with place((x, yf + depth / 2, 0), rz=math.pi / 2):
+        roof(-depth / 2, depth / 2, (-w / 2, z + h), (0, z + h + w * 0.62), (w / 2, z + h), mats, rows=2, segs=1, sag=0.0,
+             gov=0.7, ov=0.7, seed=seed, gable=wall, th=0.4)
+
+
+def chimney(x, y, z0, z1, s=2.2, m='k_mid', lean=0.3, fire=True):
+    zm = z0 + (z1 - z0) * 0.6
+    lid(m, (x, y, (z0 + zm) / 2), (s, s, zm - z0))
+    box(m, (x + lean * 0.5, y, (zm + z1) / 2 - 0.1), (s * 0.84, s * 0.84, z1 - zm + 0.2), (0, 0.05 if lean > 0 else -0.05, 0))
+    box('k_dark', (x + lean, y, z1 + 0.15), (s * 1.12, s * 1.12, 0.6), (0, 0.05 if lean > 0 else -0.05, 0.04))
+    cyl('k_dark', (x + lean, y, z1 + 0.4), 0.5, 1.0, 6, 0.4)
+    if fire:
+        FX.append(('smoke', tuple(round(q, 1) for q in XF @ Vector((x + lean, y, z1 + 1.6)))))
+
 
 
 # ---------------------------------------------------------------- the cult's own marks (unit cell x -0.5..0.5, z 0..1)
@@ -287,6 +620,10 @@ def sigil(kind, M, size, mat='runa', width=0.18, lift=0.06):
 
 # ---------------------------------------------------------------- layout (v02: everything of v01 moved back by OY)
 OY = 14.0
+FIOLET = ('dach_f', 'dach_f2', 'dach_f3')
+WEGIEL = ('dach_w', 'dach_w2', 'dach_w3')
+SLOMA = ('sloma', 'sloma2', 'sloma3')
+DARN = ('strzecha', 'strzecha3', 'mech')
 C = Vector((0.0, -7.0 + OY))      # ritual circle centre
 RING = 10.0                       # carved stones
 MC = Vector((0.0, 19.0 + OY))     # mound centre
@@ -298,28 +635,28 @@ NW2 = 5.0                         # ... where the mound's full height starts aga
 PRX, PRY = 66.0, 54.0             # the palisade / boundary ellipse
 GATE_Y = -52.5
 D2R = math.radians
-HUTS = [  # (x, y, facing (deg, the way the door looks), W, D, H, seed, detail)
-    (-52.0, -24.0, 4, 7.2, 8.0, 10.0, 1, 1),     # west lane, outer row
-    (-54.0, -7.0, -4, 7.6, 8.4, 10.6, 2, 0),
-    (-52.0, 16.0, 8, 7.0, 7.6, 9.6, 3, 0),
-    (-25.0, -4.0, 184, 7.0, 7.8, 9.8, 4, 0),     # west lane, inner row
-    (-27.0, 21.0, 196, 7.4, 8.0, 10.2, 5, 0),
-    (52.0, -24.0, 178, 7.4, 8.2, 10.4, 6, 0),    # east lane, outer row
-    (55.0, -8.0, 183, 7.0, 7.6, 9.8, 7, 0),
-    (53.0, 14.0, 175, 7.8, 8.6, 11.2, 8, 0),
-    (25.0, -5.0, -6, 7.2, 7.8, 10.0, 9, 0),      # east lane, inner row
-    (26.0, -24.0, -2, 6.8, 7.4, 9.4, 10, 0),
-    (-19.0, -41.0, 8, 7.6, 8.4, 10.6, 11, 1),    # by the gate, facing the path
-    (20.0, -39.0, 172, 7.2, 8.0, 10.2, 12, 0),
-    (-25.0, -24.0, 186, 6.6, 7.2, 9.2, 13, 0),
+HOUSES = [  # (kind, x, y, facing (deg, the way the door looks), seed, options)
+    ('tall', -22.0, -42.0, 25, 1, (FIOLET, 'tynk_c', 1)),       # by the gate, west: the first gable one sees
+    ('round', 23.0, -41.5, 150, 2, (WEGIEL, 1.0)),              # by the gate, east
+    ('turf', -50.5, -25.0, 4, 3, (1,)),                          # west lane, outer row
+    ('shed', -28.0, -20.5, -4, 4, ()),                           # facing the yard
+    ('hood', -26.0, -4.0, -18, 5, (DARN, 1.0)),
+    ('round', -52.5, 18.0, -12, 6, (SLOMA, 0.95)),
+    ('hood', 28.0, -20.0, 186, 7, (SLOMA, 0.95)),             # east, facing the yard
+    ('tall', 50.0, -26.0, 176, 8, (WEGIEL, 'tynk_c2', -1)),     # east lane, outer row
+    ('turf', 54.5, -7.0, 178, 9, (-1,)),
+    ('stilt', 54.0, 20.0, 200, 10, ()),
 ]
-LEADER = (-41.0, 35.0, -38, 9.6, 10.6, 13.6, 21)
-HALL = (39.0, 31.0, -100, 11.0, 19.0, 13.0, 22)
-GARDEN = (-8.0, -30.0)
-RACKS = [(-31.0, 9.0, 0.3), (31.0, 9.0, -0.2), (31.0, -40.0, 0.4), (-33.0, -38.0, 0.6)]
-FIREPITS = [(-40.0, -14.0), (40.0, -15.0)]
-FLATS = ([(C.x, C.y, 12.5, 17.0)] + [(x, y, 6.5, 10.0) for x, y, *_ in HUTS]
-         + [(LEADER[0], LEADER[1], 8.0, 12.0), (HALL[0], HALL[1], 10.0, 14.0), (GARDEN[0], GARDEN[1], 6.0, 9.0)])
+LEADER = (-41.0, 35.0, -38, 21)
+HALL = (39.0, 32.0, -100, 22)
+GARDEN = (-54.0, -4.0)
+RACKS = [(-31.0, 13.0, 0.3), (35.5, -11.0, 0.9)]
+FIREPITS = [(-40.0, -13.0), (40.5, -15.0)]
+ELITE = (37.9, 6.7)                                              # the Elite's circle (r 11.4 stays free)
+SPOTS = [(h[1], h[2]) for h in HOUSES] + [LEADER[:2], HALL[:2]]
+FLATS = ([(C.x, C.y, 12.5, 17.0)] + [(x, y, 6.5, 10.0) for x, y in SPOTS[:-2]]
+         + [(LEADER[0], LEADER[1], 8.0, 12.0), (HALL[0], HALL[1], 10.0, 14.0), (GARDEN[0], GARDEN[1], 6.0, 9.0),
+            (ELITE[0], ELITE[1], 10.5, 13.5)])
 
 
 def smooth(e0, e1, x):
@@ -400,6 +737,11 @@ def path_d(x, y):
     return best
 
 
+def path_g(x, y):
+    """Distance from the rune path's middle line."""
+    return abs(x - path_x(y)) if y < C.y - 10 else 99.0
+
+
 def ground_mesh():
     xs = sorted(set([round(GX[0] + i * 3.2, 2) for i in range(45)] + [-NW, NW, -NW2, NW2, -1.6, 1.6]))
     ys = sorted(set([round(GY[0] + i * 3.2, 2) for i in range(39)] + [PY - 0.05, PY, P0 + 1.0, P0 + 4.0, P0 + 7.0]))
@@ -419,7 +761,7 @@ def ground_mesh():
                 z = ground0(px, py) + floor_drop(px, py)          # the foot of the earth face behind the portal
             else:
                 z = ground(px, py)
-            if not edge and mound(px, py) < 0.2:
+            if not edge and mound(px, py) < 0.2 and math.hypot(px - ELITE[0], py - ELITE[1]) > 11.5 and path_g(px, py) > 2.8:
                 z += rr.uniform(-0.12, 0.12)
             if edge:
                 z = ground(px, py) - 1.2
@@ -449,6 +791,8 @@ def ground_mesh():
             m = 'trawa_k' if rr.random() > 0.18 else 'mech'
         elif pd < 0:
             m = 'ziemia'
+        elif math.hypot(x - 1, (y + 26) * 1.05) < 14 + 3 * math.sin(math.atan2(y + 26, x) * 5) and rr.random() < 0.72:
+            m = 'ziemia' if rr.random() < 0.6 else 'ziemia2'
         elif pd < 1.4 and rr.random() < 0.5:
             m = 'ziemia2'
         elif abs(x - GARDEN[0]) < 7.0 and abs(y - GARDEN[1]) < 5.5:
@@ -459,7 +803,7 @@ def ground_mesh():
             m = 'ziemia'
         elif rc < 12.5 and rr.random() < 0.35:
             m = 'ziemia'
-        elif any(math.hypot(x - hx, y - hy) < 5.8 for hx, hy, *_ in HUTS + [LEADER, HALL]) and rr.random() < 0.6:
+        elif any(math.hypot(x - hx, y - hy) < 6.6 for hx, hy in SPOTS) and rr.random() < 0.6:
             m = 'ziemia'
         else:
             m = rr.choice(('trawa', 'trawa', 'trawa2', 'mech' if rr.random() < 0.3 else 'trawa2'))
@@ -681,12 +1025,11 @@ def brazier(x, y, seed):
     cyl('metal', (x, y, top - 0.5), 0.45, 0.8, 7, 1.15)
     cyl('metal', (x, y, top + 0.28), 1.15, 0.12, 7, 1.22)
     cyl('zar', (x, y, top + 0.25), 1.0, 0.12, 7)
-    for k, (dx, dy, h, r, m) in enumerate(((0, 0, 3.0, 0.75, 'ogien_z'), (0.35, 0.25, 2.1, 0.5, 'ogien_f'),
+    for k, (dx, dy, h, r, m) in enumerate(((0, 0, 3.0, 0.75, 'ogien_f'), (0.35, 0.25, 2.1, 0.5, 'ogien_z'),
                                            (-0.4, 0.1, 2.3, 0.48, 'ogien_f'), (0.05, -0.4, 1.8, 0.45, 'ogien_z'),
                                            (-0.1, 0.45, 1.4, 0.4, 'ogien_f'))):
         cyl(m, (x + dx, y + dy, top + 0.3), r, h * rr.uniform(0.9, 1.1), 5, 0.0, (rr.uniform(-0.1, 0.1), rr.uniform(-0.1, 0.1), k))
-    LIGHTS.append(((x, y, top + 2.0), 260, GREEN, 22))
-    LIGHTS.append(((x + 0.3, y + 0.2, top + 1.2), 120, VIOLET, 14))
+    LIGHTS.append(((x, y, top + 2.0), 300, VIOLET, 22))
 
 
 # ---------------------------------------------------------------- huts
@@ -702,163 +1045,523 @@ def charm_lite(top, length, seed):
     prism('pioro' if seed % 2 else 'pioro2', [(0, 0), (0.12, -0.25), (0, -1.1), (-0.12, -0.25)], 0.04, M)
 
 
-def hut(x, y, facing, W, D, H, seed, detail=1, kind='hut'):
-    """A hooded hut. kind 'hall' = the long meeting hall (taller walls, wide door, porch, smoke hoods); 'leader' = the
-    cult leader's hut (double horns, more charms, skull poles, the Coil under the Eye)."""
-    rr = random.Random(seed)
-    gz = ground(x, y) - 0.15
-    big = kind != 'hut'
-    # local frame: front (door) at local -Y looks along `facing`
-    M = mtx((x, y, gz), (0, 0, facing + math.pi / 2))
-    E = W / 2 + 1.5          # eave half-span
-    ze = 2.5 if kind == 'hall' else 1.4   # eave height
-    t = 0.6                  # roof thickness
-    yb = D / 2 + 0.9
-    yfE, yfR = -(D / 2 + 1.0), -(D / 2 + 3.2)
-    zR, zRf = H, H - 0.5
+# ---------------------------------------------------------------- the cult's houses (v03): five kinds, none a copy of
+# another's outline: a tall jettied house, a round hut under a bent cone, a long turf house, a hooded hut (v02's), a hut
+# on stilts, a candle maker's open shed; the elder's double house, the long assembly hall, the tower on the barrow
 
-    def zr(xl):                 # underside of the roof over local x
-        return H - 0.75 - abs(xl) / E * (H - ze)
 
-    # stone footing and the low log walls under the eaves
-    courses = 3 if kind == 'hall' else 2
-    nrock = 6 if kind == 'hall' else (4 if detail or big else 0)
-    for sx in (-1, 1):
-        for k in range(courses):
-            z0 = 0.45 + k * 0.75
-            beam('belki', M @ Vector((sx * (W / 2 - 0.1), -D / 2 - 0.3, z0)), M @ Vector((sx * (W / 2 - 0.1), D / 2 + 0.3, z0)), 0.7)
-        for k in range(nrock):
-            q = M @ Vector((sx * (W / 2 + 0.2), -D / 2 + (k + 0.5 * (nrock == 2)) * D / max(1, nrock - 1), 0))
-            rock('k_dark', (q.x, q.y, ground(q.x, q.y)), (0.7, 0.6, 0.45), seed * 100 + k + sx * 7, 7, 0.2)
-    # roof: two thatch slabs whose ridge sweeps forward like a hood
-    tiers = 4 if kind == 'hall' else 3
-    for sx in (-1, 1):
-        nrm = Vector((sx * (H - ze), 0, E)).normalized()
-        R0b, R0f = Vector((0, yb, zR)), Vector((0, yfR, zRf))
-        E0b, E0f = Vector((sx * E, yb, ze)), Vector((sx * E, yfE, ze))
-        # shingled tiers of thatch: each tier's lower edge stands proud of the next, ragged along its lip
-        for i in range(tiers):
-            f0, f1 = max(0.0, i / tiers - 0.04), (i + 1) / tiers + 0.03
-            lip = nrm * (0.42 - 0.08 * i)
-            jb, jf = Vector((0, rr.uniform(0, 0.35), 0)), Vector((0, -rr.uniform(0, 0.35), 0))
-            a_b, a_f = R0b.lerp(E0b, f0), R0f.lerp(E0f, f0)
-            c_b, c_f = R0b.lerp(E0b, f1) + lip + jb, R0f.lerp(E0f, f1) + lip + jf
-            top = [a_b, a_f, c_b, c_f]
-            pts = top + [p - nrm * t for p in top]
-            pts.append(R0b.lerp(E0b, f1).lerp(R0f.lerp(E0f, f1), 0.5) + lip * 1.25)   # a sag in the lip's middle
-            hull(('strzecha', 'strzecha3')[(i + seed) % 2] if kind == 'hut' else ('strzecha', 'strzecha3')[i % 2],
-                 [M @ p for p in pts])
-        # a thick ragged thatch fringe along the eave
-        e0 = E0b - nrm * 0.1 + Vector((0, 0.3, 0))
-        e1 = E0f - nrm * 0.1 - Vector((0, 0.3, 0))
-        beam('strzecha2', M @ e0, M @ e1, 0.7, 1.0)
-        for k in range(2 if (detail or big) else 1):
-            f = rr.uniform(0.2, 0.8)
-            q = Vector((sx * E * f, rr.uniform(-D / 2, D / 2), zR + (ze - zR) * f)) + nrm * 0.1
-            rock('mech', tuple(M @ q), (rr.uniform(0.6, 1.1), rr.uniform(0.6, 1.0), 0.3), seed * 50 + k + sx, 7, 0.2,
-                 (0, 0, rr.uniform(0, 6)))
-    # ridge cap, and the hood's tip turning up into a horn of timber hung with charms
-    beam('strzecha2', M @ Vector((0, yb + 0.1, zR + 0.15)), M @ Vector((0, yfR - 0.1, zRf + 0.15)), 0.6, 0.9)
-    tip = M @ Vector((0, yfR - 0.2, zRf + 0.1))
-    if kind == 'leader':
-        # two horns curling out and up from the hood's tip, like a stag's
-        for sx in (-1, 1):
-            h1 = M @ Vector((sx * 0.9, yfR - 1.1, zRf + 1.0))
-            h2 = M @ Vector((sx * 1.9, yfR - 1.3, zRf + 2.3))
-            h3 = M @ Vector((sx * 2.2, yfR - 0.9, zRf + 3.4))
-            beam('belki', tip, h1, 0.36)
-            beam('belki', h1, h2, 0.28)
-            beam('belki', h2, h3, 0.2)
-            charm_lite(tuple(M @ Vector((sx * 1.7, yfR - 1.25, zRf + 1.9))), 2.0, seed * 3 + sx)
-    else:
-        horn = M @ Vector((0, yfR - 1.3, zRf + 1.0))
-        horn2 = M @ Vector((0, yfR - 1.6, zRf + 2.1))
-        beam('belki', tip, horn, 0.35)
-        beam('belki', horn, horn2, 0.26)
-        charm_lite(tuple(M @ Vector((0, yfR - 1.2, zRf + 0.7))), 2.1, seed * 3 + 1)
-    if kind == 'hall':
-        # two smoke hoods on the ridge: little gabled caps on stubby posts
-        for yy in (-D / 4, D / 4):
-            c = Vector((0, yy, zR + 0.4))
-            for sy in (-1, 1):
-                beam('belki', M @ (c + Vector((0, sy * 0.7, 0))), M @ (c + Vector((0, sy * 0.7, 1.0))), 0.25)
-            pts = [c + Vector((sx * 1.3, sy * 1.2, 1.0)) for sx in (-1, 1) for sy in (-1, 1)]
-            pts += [c + Vector((0, sy * 1.35, 2.0)) for sy in (-1, 1)]
-            hull('strzecha2', [M @ p for p in pts])
-            box('wnetrze', tuple(M @ (c + Vector((0, 0, 0.55)))), (0.8, 1.0, 0.7), (0, 0, facing + math.pi / 2))
-    # bone chimes along the hood's front edges
-    for sx in ((-1, 1) if (detail or big) else ()):
-        for f in (0.45, 0.8):
-            p = M @ Vector((sx * E * f, yfR + (yfE - yfR) * f - 0.1, zRf + (ze - zRf) * f - 0.35))
-            charm_lite(tuple(p), 1.1 + rr.uniform(0, 0.6), seed * 7 + int(f * 10) + sx)
-    # gables: upright planks, alternating tones, fitted under the roof
-    dw = 1.4 if kind == 'hall' else (1.15 if kind == 'leader' else 1.0)   # door scale
-    for gy, door in ((-D / 2, True), (D / 2, False)):
-        n = 8 if big else (6 if detail else 4)
+def seat(x, y, facing):
+    """A house's place: its front (local -Y) looks along `facing` degrees, its floor on the ground."""
+    return place((x, y, ground(x, y) - 0.1), rz=D2R(facing) + math.pi / 2)
+
+
+def mark_disc(M, r, kind='eye', n=10):
+    """A round board with a mark on it, facing local -Y of M (its middle at the origin)."""
+    prism('rygle', [(r * math.cos(2 * math.pi * (k + 0.5) / n), r * math.sin(2 * math.pi * (k + 0.5) / n)) for k in range(n)], 0.3, M)
+    s = r * 1.55
+    sigil(kind, M @ Matrix.Translation((0, -0.17, -s * 0.5)), s, 'runa', 0.16 + 0.03 * r, 0.03)
+
+
+def great_eye(M, w):
+    """The Eye, as a thing: a dark almond in a carved rim, a violet iris with the spiral, five timber rays. w = its width."""
+    n = 14
+    h = w * 0.31
+    up = [(-w / 2 + w * k / (n / 2), h * math.sin(math.pi * k / (n / 2))) for k in range(n // 2 + 1)]
+    lens = up + [(x, -z) for x, z in reversed(up[1:-1])]
+    prism('rygle', [(x * 1.22, z * 1.36) for x, z in lens], 0.5, M)
+    prism('mrok', lens, 0.2, M @ Matrix.Translation((0, -0.22, 0)))
+    out = M.to_3x3() @ Vector((0, -1, 0))
+    for (xa, za), (xb, zb) in zip(lens, lens[1:] + lens[:1]):
+        ribbon('runa', M @ Vector((xa, -0.36, za)), M @ Vector((xb, -0.36, zb)), w * 0.05, out)
+    r = h * 0.82
+    prism('okno', [(r * math.cos(2 * math.pi * k / 10), r * math.sin(2 * math.pi * k / 10)) for k in range(10)], 0.12, M @ Matrix.Translation((0, -0.36, 0)))
+    sp = _spiral(0, 0, 0.1, r * 0.72, 1.7, 13, math.pi / 2)
+    for (xa, za), (xb, zb) in zip(sp, sp[1:]):
+        ribbon('mrok', M @ Vector((xa, -0.45, za)), M @ Vector((xb, -0.45, zb)), w * 0.045, out)
+    for k in range(-2, 3):
+        a = math.pi / 2 - k * 0.36
+        p0 = Vector((math.cos(a) * w * 0.5, 0, h * 1.1 - abs(k) * w * 0.035))
+        p1 = p0 + Vector((math.cos(a), 0, math.sin(a))) * w * (0.3 if k % 2 == 0 else 0.2)
+        d = (p1 - p0).normalized()
+        q = Vector((-d.z, 0, d.x)) * w * 0.045
+        hull('rygle', [M @ (p0 + q + Vector((0, y, 0))) for y in (-0.2, 0.2)] + [M @ (p0 - q + Vector((0, y, 0))) for y in (-0.2, 0.2)] + [M @ p1])
+
+
+def horns(x, y, z, s=1.0, out=-1):
+    """A ridge's end drawn up into a curled timber horn (local coordinates; `out` along y)."""
+    P = [Vector((x, y, z)), Vector((x, y + out * 1.1 * s, z + 0.7 * s)), Vector((x, y + out * 1.7 * s, z + 1.9 * s)), Vector((x, y + out * 1.3 * s, z + 3.0 * s))]
+    for k in range(3):
+        beam('rygle', P[k], P[k + 1], (0.5 - 0.12 * k) * s)
+
+
+def tall_house(x, y, facing, mats, wall, seed, flip=1):
+    """Two storeys jettied over a plank ground floor, a steep swaying gable to the front; leaning."""
+    W, D = 8.6, 8.4
+    with seat(x, y, facing), bent([(0, 0, 0, 1), (5.6, 0, 0, 1), (11.5, 0.55 * flip, -0.3, 1.03), (24, -1.0 * flip, -0.9, 1)]):
+        boxr('k_dark', -W / 2 - 0.3, W / 2 + 0.3, -D / 2 - 0.3, D / 2 + 0.3, -1.4, 0.9)
+        boxr('deski2', -W / 2, W / 2, -D / 2, D / 2, 0.9, 5.6)
+        with side(W, D, 'f'):
+            posts(W, 0.9, 5.6, (0.4 * flip,), t=0.45)
+            door(-1.9 * flip, 2.3, 0.5, 4.7, lamp=flip)
+            win(2.4 * flip, 1.6, 2.2, 4.4, 'd')
+        for n in ('l', 'r', 'b'):
+            with side(W, D, n):
+                posts(D, 0.9, 5.6, (), [(-3.4, -1.6)], t=0.45)
+                if n != 'b':
+                    win(0.8, 1.6, 2.2, 4.4, 't')
+        j = 0.9
+        boxr('rygle', -W / 2 - j - 0.25, W / 2 + j + 0.25, -D / 2 - j - 0.25, D / 2 + j + 0.25, 5.6, 6.1)
+        boxr(wall, -W / 2 - j, W / 2 + j, -D / 2 - j, D / 2 + j, 6.1, 11.4)
+        for n in ('f', 'l', 'r', 'b'):
+            with side(W, D, n, j):
+                L = W + 2 * j
+                posts(L, 6.1, 11.4, (-1.7, 1.7), [(-L / 2 + 0.4, -2.0), (L / 2 - 0.4, 2.0)], t=0.45)
+                win(0, 2.0, 7.7, 10.2, 'd' if n in 'fb' else 't')
+        e = W / 2 + j
+        with place((0, 0, 0), rz=math.pi / 2):
+            roof(-D / 2 - j, D / 2 + j, (-e, 11.4), (0, 21.6), (e, 11.4), mats, rows=4, segs=3, sag=0.8, ov=1.3, seed=seed, gable='deski')
+        with side(W + 2 * j, D + 2 * j, 'f', 0.05):
+            mark_disc(mtx((0, -0.2, 14.4)), 1.5)
+        with side(W + 2 * j, D + 2 * j, 'b', 0.05):
+            win(0, 1.5, 13.2, 15.4, 'd')
+        horns(0, -D / 2 - j - 1.0, 21.7, 1.1)
+        chimney(2.6 * flip, 2.0, 13, 22.6, 1.7, lean=0.5 * flip)
+        charm_lite((-3.9 * flip, -D / 2 - j - 1.0, 12.4), 2.4, seed * 3)
+
+
+def round_hut(x, y, facing, mats, seed, s=1.0):
+    """A stone drum under a tall bent cone, a small gabled porch."""
+    r, n = 4.7, 9
+    a0 = -math.pi / 2 - math.pi / n          # a side faces the front
+    with seat(x, y, facing), scaled(s), bent([(0, 0, 0, 1.05), (6, 0, 0, 1), (21, 0.2, -0.4, 1)]):
+        def ring(m, ra, rb, za, zb):
+            for i in range(n):
+                b0, b1 = a0 + 2 * math.pi * i / n, a0 + 2 * math.pi * (i + 1) / n
+                quad(m, [(ra * math.cos(b0), ra * math.sin(b0), za), (ra * math.cos(b1), ra * math.sin(b1), za),
+                         (rb * math.cos(b1), rb * math.sin(b1), zb), (rb * math.cos(b0), rb * math.sin(b0), zb)],
+                     (math.cos((b0 + b1) / 2), math.sin((b0 + b1) / 2), 0))
+        ring('k_mid', r + 0.45, r + 0.1, -1.4, 2.4)
+        ring('tynk_c2', r, r, 2.4, 6.4)
+        rf = r * math.cos(math.pi / n)
         for k in range(n):
-            x0, x1 = -W / 2 - 0.2 + k * (W + 0.4) / n, -W / 2 - 0.2 + (k + 1) * (W + 0.4) / n
-            outl = [(x0, 0), (x1, 0), (x1, zr(x1))]
-            if x0 < 0 < x1:
-                outl.append((0, zr(0)))
-            outl.append((x0, zr(x0)))
-            prism('deski' if (k + seed) % 2 else 'deski2', outl, 0.35, M @ Matrix.Translation((0, gy, 0)))
-        if not door and (detail or big):
-            # a small octagonal smoke-window high in the back gable, a dim violet glow behind its bars
-            Mw = M @ Matrix.Translation((0, gy + 0.2, zr(0) - 2.2))
-            oct_ = [(0.75 * math.cos(2 * math.pi * (k + 0.5) / 8), 0.75 * math.sin(2 * math.pi * (k + 0.5) / 8)) for k in range(8)]
-            prism('wnetrze', oct_, 0.1, Mw)
-            prism('belki', [(x * 1.35, z * 1.35) for x, z in oct_], 0.06, Mw @ Matrix.Translation((0, -0.05, 0)))
-            for bx in (-0.25, 0.25):
-                beam('belki', Mw @ Vector((bx, 0.12, -0.7)), Mw @ Vector((bx, 0.12, 0.7)), 0.12)
-        if door:
-            Mf = M @ Matrix.Translation((0, gy - 0.18, 0))
-            # dark doorway with the violet glow inside, a door leaf hanging half open, a frame of posts and lintel
-            boxM('wnetrze', Mf, (0, -0.02, 1.75 * dw), (2.1 * dw, 0.06, 3.5 * dw))
-            beam('belki', Mf @ Vector((-1.25 * dw, -0.1, 0)), Mf @ Vector((-1.25 * dw, -0.1, 3.9 * dw)), 0.4)
-            beam('belki', Mf @ Vector((1.25 * dw, -0.1, 0)), Mf @ Vector((1.25 * dw, -0.1, 3.9 * dw)), 0.4)
-            beam('belki', Mf @ Vector((-1.7 * dw, -0.15, 3.9 * dw)), Mf @ Vector((1.7 * dw, -0.15, 3.9 * dw)), 0.45)
-            Md = Mf @ Matrix.Translation((1.05 * dw, -0.15, 0)) @ Matrix.Rotation(math.radians(-62), 4, 'Z')
-            boxM('drzwi', Md, (-1.0 * dw, 0, 1.75 * dw), (2.0 * dw, 0.2, 3.5 * dw))
-            # the painted Eye over the door (glows faintly)
-            sigil('eye', Mf @ Matrix.Translation((0, -0.05, 3.9 * dw + 0.5)), 1.7 * dw, 'runa', 0.2)
-            if kind == 'leader':
-                for sx in (-1, 1):
-                    sigil('coil', Mf @ Matrix.Translation((sx * 2.6, -0.05, 1.2)), 1.3, 'runa', 0.17)
-            if kind == 'hall':
-                for sx in (-1, 1):
-                    sigil('arches', Mf @ Matrix.Translation((sx * 3.1, -0.05, 1.0)), 1.4, 'runa', 0.17)
-            LIGHTS.append((tuple(Mf @ Vector((0, -1.4, 2.2))), 60 if not big else 110, VIOLET, 10 if not big else 14))
-            # a step stone and a few candles by the door
-            rock('k_mid', tuple(Mf @ Vector((0, -1.0, 0.0))), (1.4 * dw, 0.8, 0.35), seed + 70, 8, 0.3, (0, 0, facing))
-            q = Mf @ Vector((1.9 * dw, -0.9, 0))
-            candles(q.x, q.y, 3 if (detail or big) else 2, seed * 13)
-            if big:
-                q = Mf @ Vector((-1.9 * dw, -0.9, 0))
-                candles(q.x, q.y, 3, seed * 17)
-            if kind == 'hall':
-                # a porch: two carved posts and a heavy beam carrying the hood's tip
-                for sx in (-1, 1):
-                    q = M @ Vector((sx * 2.9, yfR + 0.6, 0))
-                    pole('belki', (q.x, q.y, ground(q.x, q.y) - 0.4), M @ Vector((sx * 2.9, yfR + 0.6, zRf - 1.6)), 0.32, 6, 0.28)
-                    sigil('steps', M @ Matrix.Translation((sx * 2.9, yfR + 0.25, 1.6)), 1.3, 'runa', 0.15, 0.0)
-                beam('belki', M @ Vector((-3.4, yfR + 0.6, zRf - 1.5)), M @ Vector((3.4, yfR + 0.6, zRf - 1.5)), 0.5)
-    # a pole in front of the hut with a skull and charms, or a woodpile beside it
-    if kind == 'leader' or (kind == 'hut' and seed % 3 == 1):
-        for sx in ((-1, 1) if kind == 'leader' else (-1,)):
-            q = M @ Vector((sx * (W / 2 + 1.2), -D / 2 - 3.6, 0))
-            pole('belki', (q.x, q.y, ground(q.x, q.y) - 0.5), (q.x, q.y, ground(q.x, q.y) + 5.2), 0.22, 6, 0.17)
-            skull((q.x, q.y, ground(q.x, q.y) + 5.1), facing, 0.75, True)
-            charm_lite((q.x + 0.25, q.y, ground(q.x, q.y) + 4.4), 1.8, seed * 31 + sx)
-    elif kind == 'hut' and seed % 3 == 2:
-        q = M @ Vector((W / 2 + 1.0, D / 4, 0))
-        gq = ground(q.x, q.y)
-        for k in range(5 if detail else 3):
-            r0 = k // 3
-            o = (k % 3) * 0.55 - 0.55 + r0 * 0.28
-            a = M.to_3x3() @ Vector((0, 1, 0))
-            c = Vector((q.x, q.y, gq + 0.3 + r0 * 0.5)) + (M.to_3x3() @ Vector((o, 0, 0)))
-            pole('belki' if k % 2 else 'deski', c - a * 1.3, c + a * 1.3, 0.28, 6)
-    return M
+            a = a0 + 2 * math.pi * (k + 0.5) / n
+            with place((rf * math.cos(a), rf * math.sin(a), 0), rz=a + math.pi / 2):
+                upright('rygle', -1.75, -1.35, 0.3, -0.5, 6.4)
+                if k in (2, 4, 6, 8):
+                    win(0.15, 1.4, 3.0, 5.0, 'd')
+                elif k:
+                    level('k_light', -0.7, 0.5, 0.5, 0.6, 1.2)
+        with place((0, -rf, 0)):
+            boxr('deski', -1.9, 1.9, -1.6, 0.4, -0.6, 4.9)
+            with place((0, -1.6, 0)):
+                door(0, 2.2, 0.4, 4.4, lamp=0)
+            with place((0, -0.6, 0), rz=math.pi / 2):
+                roof(-1.1, 2.0, (-1.9, 4.9), (0, 7.8), (1.9, 4.9), mats, rows=2, segs=2, sag=0.1, gov=0.7, ov=0.7, seed=seed + 1, gable='deski2', ends=(True, False))
+            mark_disc(mtx((0, -2.6, 6.6)), 0.9, 'arches', 8)
+        cone_roof((0, 0), r + 1.6, 5.8, 13.6, n, mats, rows=5, seed=seed, tip=(1.7, 0.4), bell=0.5)
+        beam('rygle', (1.7, 0.4, 19.6), (2.9, 0.2, 20.6), 0.3)
+        beam('rygle', (2.9, 0.2, 20.6), (3.1, 0.1, 21.6), 0.22)
+        charm_lite((2.7, 0.2, 20.4), 1.8, seed)
+
+
+def hood_house(x, y, facing, mats, seed, s=1.0):
+    """The cult's old hooded hut: one great roof to the ground, its ridge drawn out over the door like a cowl."""
+    W, D, H = 7.6, 8.4, 13.4
+    with seat(x, y, facing), scaled(s), bent([(0, 0, 0, 1), (4, 0, 0, 1), (H + 3, 0.5 if seed % 4 == 1 else -0.6, -2.0, 1)]):
+        for sx in (-1, 1):
+            boxr('k_dark', sx * W / 2 - 0.6, sx * W / 2 + 0.6, -D / 2 - 0.4, D / 2 + 0.4, -1.2, 1.3)
+        with place((0, 0, 0), rz=math.pi / 2):
+            roof(-D / 2, D / 2, (-W / 2, 2.0), (0, H), (W / 2, 2.0), mats, rows=4, segs=4, sag=0.7, gov=1.4, ov=1.2, bell=0.25, seed=seed, gable='deski', th=0.8)
+        for n in 'fb':
+            with side(W, D, n):
+                boxr('deski2' if n == 'f' else 'deski', -W / 2, W / 2, -0.02, 0.3, -1.0, 2.6)
+                for u in (-2.6, 2.6):
+                    upright('rygle', u - 0.2, u + 0.2, 0.3, 0, 5.6)
+                if n == 'f':
+                    door(0, 2.3, 0.2, 4.4, m='okno', lamp=0)
+                    mark_disc(mtx((0, -0.3, 7.2)), 1.3)
+                else:
+                    win(0, 1.7, 2.8, 5.0, 'd')
+        horns(0, -D / 2 - 1.3, H + 0.1, 1.5)
+        for sx in (-1, 1):
+            charm_lite((sx * 1.9, -D / 2 - 1.5, H * 0.66), 1.7, seed + sx)
+        LIGHTS.append(((0, -D / 2 - 2.0, 2.6), 60, VIOLET, 10))
+
+
+def turf_house(x, y, facing, seed, flip=1):
+    """Long and low, boulder walls, a turf roof almost to the ground with glowing mushrooms on it, a smoke hood."""
+    W, D = 13.0, 7.6
+    rr = random.Random(seed)
+    with seat(x, y, facing), bent([(0, 0, 0, 1), (4, 0, 0, 1), (11, 0.6 * flip, 0.4, 1)]):
+        boxr('k_dark', -W / 2, W / 2, -D / 2, D / 2, -1.4, 3.6)
+        for n, L in (('f', W), ('l', D), ('r', D)):
+            with side(W, D, n):
+                for k in range(int(L / 1.5)):
+                    u = -L / 2 + 0.7 + k * 1.5
+                    if n == 'f' and abs(u - 2.0 * flip) < 1.9:
+                        continue
+                    z = rr.uniform(0.2, 0.9)
+                    level(('k_mid', 'k_light', 'k_v')[k % 3], u - 0.62, u + 0.62, 0.34, z - 0.5, z + 0.5)
+        with side(W, D, 'f'):
+            door(2.0 * flip, 2.4, 0.2, 4.2, lamp=-flip)
+            win(-2.6 * flip, 2.2, 1.7, 3.3, 't')
+        roof(-W / 2, W / 2, (-D / 2, 4.2), (0.3, 10.0), (D / 2, 2.2), DARN, rows=3, segs=5, sag=1.2, ov=1.3, seed=seed, gable='deski2', th=0.9)
+        for n in ('l', 'r'):
+            with side(W, D, n, 0.05):
+                win(0, 1.6, 4.6, 6.8, 'd')
+        for sx in (-1, 1):
+            beam('rygle', (sx * (W / 2 + 0.9), 1.6, 8.2), (sx * (W / 2 + 1.2), -1.4, 12.4), 0.35)
+            beam('rygle', (sx * (W / 2 + 0.9), -1.0, 8.2), (sx * (W / 2 + 1.2), 2.0, 12.0), 0.35)
+        # the smoke hood on the ridge
+        for sy in (-1, 1):
+            box('okno', (-2.5 * flip, 0.3 + sy * 0.3, 9.9), (1.5, 0.5, 1.5))
+        hull('strzecha2', [(-2.5 * flip + sx * 1.5, 0.3 + sy * 1.4, 10.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-2.5 * flip + sx * 1.5, 0.3, 12.0) for sx in (-1, 1)])
+        for k in range(6):
+            u = rr.uniform(-W / 2 + 1, W / 2 - 1)
+            v = rr.uniform(0.25, 0.75)
+            mushroom((u, -(D / 2 + 1.0) * v, 4.2 + (9.4 - 4.2) * (1 - v) * 0.8), rr.uniform(0.7, 1.2), seed + k)
+
+
+def mushroom(c, s, seed):
+    x, y, z = c
+    pole('kosc', (x, y, z - 0.5), (x + 0.1 * s, y, z + 0.7 * s), 0.13 * s, 4, 0.1 * s)
+    cyl('pak2' if seed % 2 else 'pak', (x + 0.1 * s, y, z + 0.55 * s), 0.55 * s, 0.5 * s, 6, 0.12 * s)
+
+
+def stilt_house(x, y, facing, seed):
+    """The herb woman's hut on four crooked legs, a stair to its porch, bundles hung to dry below, a leaning cap roof."""
+    W, D = 8.0, 7.2
+    rr = random.Random(seed)
+    zf = 5.2
+    with seat(x, y, facing), bent([(0, 0, 0, 1.12), (zf, 0, 0, 1), (10.5, -0.6, 0, 1.04), (20, 0.9, -0.6, 1)]):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                a = Vector((sx * 3.4 + rr.uniform(-0.4, 0.4), sy * 3.0 + rr.uniform(-0.4, 0.4), -1.0))
+                m_ = Vector((sx * 3.0 + rr.uniform(-0.5, 0.5), sy * 2.6 + rr.uniform(-0.4, 0.4), 2.4))
+                b_ = Vector((sx * 3.4, sy * 3.0, zf))
+                pole('rygle', a, m_, 0.5, 6, 0.4)
+                pole('rygle', m_, b_, 0.4, 6, 0.46)
+                rock('k_dark', (a.x, a.y, 0.1), (0.9, 0.8, 0.55), seed * 3 + int(a.x * 4), 7, 0.3)
+        boxr('rygle', -W / 2 - 0.5, W / 2 + 0.5, -D / 2 - 2.6, D / 2 + 0.5, zf, zf + 0.5)
+        z0 = zf + 0.5
+        boxr('deski', -W / 2, W / 2, -D / 2, D / 2, z0, z0 + 4.8)
+        with side(W, D, 'f'):
+            posts(W, z0, z0 + 4.8, (0.2,), t=0.4)
+            door(-1.8, 2.2, z0, z0 + 4.0, step=False, lamp=0)
+            win(2.1, 1.8, z0 + 1.6, z0 + 3.7, 't')
+        for n in ('l', 'r', 'b'):
+            with side(W, D, n):
+                posts(D, z0, z0 + 4.8, (), [(-2.8, -1.4)], t=0.4)
+                win(0.6, 1.7, z0 + 1.6, z0 + 3.7, 'd')
+        roof(-W / 2, W / 2, (-D / 2 - 1.4, z0 + 4.6), (0.6, 19.4), (D / 2, z0 + 4.8), SLOMA, rows=4, segs=3, sag=0.7, ov=1.2, seed=seed, gable='deski2')
+        for sx in (-1, 1):
+            pole('rygle', (sx * 3.7, -D / 2 - 2.2, z0), (sx * 3.7, -D / 2 - 2.0, z0 + 5.0), 0.22, 5)
+            with side(W, D, 'r' if sx > 0 else 'l', 0.05):
+                win(-0.4 * sx, 1.5, 12.0, 14.2, 'd')
+        level_rail = [(0.2, -D / 2 - 2.5), (3.9, -D / 2 - 2.5)]
+        beam('rygle', (*level_rail[0], z0 + 1.7), (*level_rail[1], z0 + 1.5), 0.2)
+        # the stair to the porch, at the front's left
+        for xx in (-6.6, -3.6):
+            beam('rygle', (xx, -D / 2 - 7.2, -0.5), (xx, -D / 2 - 2.4, zf), 0.35, 0.3)
+        for k in range(5):
+            boxr('deski2', -6.8, -3.4, -D / 2 - 2.6 - 0.9 * (5 - k), -D / 2 - 2.6 - 0.9 * (4 - k), zf * k / 5 - 0.1, zf * k / 5 + 0.35)
+        boxr('rygle', -6.9, -0.4, -D / 2 - 2.7, -D / 2 - 0.2, zf, zf + 0.45)
+        for k in range(5):
+            u = -1.6 + k * 1.2
+            cyl('lodyga' if k % 2 else 'strzecha2', (u, -D / 2 - 1.9, zf - 1.9 - 0.3 * (k % 2)), 0.05, 1.7, 5, 0.4)
+        chimney(-2.4, 1.6, 12, 20.6, 1.5, 'k_v', lean=-0.5)
+        LIGHTS.append(((1.0, -D / 2 - 1.6, z0 + 2.6), 90, VIOLET, 12))
+
+
+def candle_shed(x, y, facing, seed):
+    """The candle maker's open shed: a sloping plank roof on forked posts, a dipping rack, shelves of burning candles."""
+    rr = random.Random(seed)
+    W = 9.6
+    with seat(x, y, facing), bent([(0, 0, 0, 1), (5, 0.2, 0, 1), (9, 0.7, 0, 1)]):
+        boxr('deski2', -W / 2, W / 2, 2.6, 2.9, -0.8, 5.4)
+        for k in range(4):
+            xx = -W / 2 + 0.3 + k * (W - 0.6) / 3
+            pole('rygle', (xx, 2.4, -0.8), (xx, 2.4, 5.6), 0.26, 5)
+            if k in (0, 3):
+                pole('rygle', (xx, -2.8, -0.8), (xx + 0.2, -2.6, 7.2), 0.3, 5)
+        for i in range(5):
+            x0 = -W / 2 - 0.9 + i * (W + 1.8) / 5
+            m = DARN[0] if i % 2 else 'dach_w'
+            q = rr.uniform(-0.2, 0.2)
+            hull('deski' if i == 2 else m, [(xx, yy, zz + dz) for xx in (x0, x0 + (W + 1.8) / 5 - 0.06) for yy, zz in ((-4.0 + q, 8.0 + q), (3.9, 5.2)) for dz in (0, 0.45)])
+        # three steps of shelves with candles, a wax cauldron on stones, a rack of dipped candles
+        for j in range(3):
+            zz, yy = 1.1 + j * 1.2, 0.9 + j * 0.65
+            boxr('deski', -4.3, 1.2, yy - 0.4, yy + 0.4, zz - 0.15, zz + 0.08)
+            for k in range(6):
+                xx = -3.9 + k * 0.94 + rr.uniform(-0.2, 0.2)
+                h = rr.uniform(0.5, 1.0)
+                cyl('wosk', (xx, yy, zz + 0.05), 0.2, h, 4, 0.17)
+                cyl('plomyk', (xx, yy, zz + h + 0.1), 0.17, 0.5, 3, 0.0)
+        cyl('metal', (3.0, 0.4, 0.5), 0.7, 1.3, 8, 1.25)
+        cyl('wosk', (3.0, 0.4, 1.62), 1.1, 0.12, 8)
+        for k in range(3):
+            rock('k_dark', (3.0 + 0.9 * math.cos(k * 2.1), 0.4 + 0.9 * math.sin(k * 2.1), 0.2), (0.5, 0.5, 0.5), seed + k, 7)
+        cyl('ogien_f', (3.0, 0.4, 0.0), 0.7, 0.9, 5, 0.2)
+        mark_disc(mtx((0.4, -3.1, 6.9)), 1.0, 'coil', 8)
+        LIGHTS.append(((-1.2, -0.6, 3.6), 220, (0.95, 0.8, 0.55), 16))
+
+
+def elder_house(x, y, facing, seed):
+    """The elder's double house: a broad stone floor, a jettied upper one under two crossing gables, horned ridges."""
+    W, D = 12.0, 8.6
+    with seat(x, y, facing), bent([(0, 0, 0, 1), (6, 0, 0, 1), (12, -0.4, -0.3, 1.02), (24, 0.8, -0.5, 1)]):
+        boxr('k_mid', -W / 2, W / 2, -D / 2, D / 2, -1.4, 6.0)
+        quoins(W, D, -0.4, 6.0, 'k_dark')
+        with side(W, D, 'f'):
+            door(-2.6, 2.6, 0.5, 5.0, lamp=1)
+            win(-5.0 + 0.2, 1.3, 2.4, 4.6, 'd')
+        for n in ('l', 'r', 'b'):
+            with side(W, D, n):
+                ashlar(D - 2, 0.6, 5.4, seed, 5, ('k_dark', 'k_light'))
+                win(0, 1.8, 2.4, 4.6, 'd')
+        j = 0.8
+        boxr('rygle', -W / 2 - j - 0.2, W / 2 + j + 0.2, -D / 2 - j - 0.2, D / 2 + j + 0.2, 6.0, 6.5)
+        boxr('tynk_c', -W / 2 - j, W / 2 + j, -D / 2 - j, D / 2 + j, 6.5, 11.6)
+        for n, L in (('f', W), ('l', D), ('r', D), ('b', W)):
+            with side(W, D, n, j):
+                LL = L + 2 * j
+                posts(LL, 6.5, 11.6, (-3.4, 0.2) if L == W else (-1.6, 1.6), [(-LL / 2 + 0.4, -LL / 2 + 2.2)], t=0.45)
+                win(-1.7 if L == W else 0, 2.0, 8.0, 10.4, 'd')
+        e = D / 2 + j
+        roof(-W / 2 - j, W / 2 + j, (-e, 11.6), (0, 20.6), (e, 11.6), WEGIEL, rows=4, segs=4, sag=1.0, ov=1.3, seed=seed, gable='deski2')
+        # the crossing bay to the front, on two carved posts
+        x0, x1, yb = 0.9, 6.7, -D / 2 - 3.4
+        boxr('tynk_c', x0, x1, yb, -D / 2, 6.3, 12.4)
+        for xx in (x0 + 0.4, x1 - 0.4):
+            pole('rygle', (xx, yb + 0.5, -1.0), (xx, yb + 0.5, 6.4), 0.42, 6, 0.34)
+        with place(((x0 + x1) / 2, yb, 0)):
+            posts(x1 - x0, 6.3, 12.4, (), t=0.45)
+            win(0, 2.8, 7.9, 11.0, 'd')
+            mark_disc(mtx((0, -0.5, 14.6)), 1.25)
+        with place(((x0 + x1) / 2, (yb + 1.0) / 2, 0), rz=math.pi / 2):
+            hh = (1.0 - yb) / 2
+            roof(-hh, hh, (-(x1 - x0) / 2, 12.4), (0, 19.6), ((x1 - x0) / 2, 12.4), WEGIEL, rows=3, segs=2, sag=0.4, ov=1.0, seed=seed + 1, gable='deski2', ends=(True, False))
+        horns((x0 + x1) / 2, yb - 0.9, 19.7, 1.2)
+        for sx in (-1, 1):
+            with place((sx * (W / 2 + j + 0.9), 0, 0), rz=math.pi / 2 * sx):
+                horns(0, 0, 20.7, 1.1)
+        chimney(-4.2, 1.8, 13, 23.0, 1.8, 'k_v', lean=-0.5)
+        LIGHTS.append(((3.0, -D / 2 - 5.0, 5.0), 200, VIOLET, 16))
+
+
+def assembly_hall(x, y, facing, seed):
+    """The long hall: low plank walls between leaning buttress posts, a ship of a roof with a deep sway, a deep porch,
+    the doors standing open on violet light, the great Eye in the gable."""
+    W, D = 11.0, 18.0
+    with seat(x, y, facing), bent([(0, 0, 0, 1), (7, 0, 0, 1), (22, 0.7, 0, 1)]):
+        boxr('k_dark', -W / 2 - 0.4, W / 2 + 0.4, -D / 2 - 0.4, D / 2 + 0.4, -1.8, 0.8)
+        boxr('deski2', -W / 2, W / 2, -D / 2, D / 2, 0.8, 6.0)
+        for sx in (-1, 1):
+            with side(W, D, 'r' if sx > 0 else 'l'):
+                for k in range(5):
+                    u = -D / 2 + 0.7 + k * (D - 1.4) / 4
+                    beam('rygle', (u, -1.7, -1.2), (u, -0.1, 6.2), 0.55)
+                    if k < 4:
+                        win(u + (D - 1.4) / 8, 1.7, 2.6, 4.8, 't' if k % 2 else 'd')
+        with place((0, 0, 0), rz=math.pi / 2):
+            roof(-D / 2, D / 2, (-W / 2, 6.0), (0, 18.4), (W / 2, 6.0), FIOLET, rows=5, segs=5, sag=2.4, gov=1.6, ov=2.0, bell=0.45, seed=seed, gable='deski')
+        with side(W, D, 'f'):
+            quad('okno', [(-2.0, -0.05, 0.8), (2.0, -0.05, 0.8), (2.0, -0.05, 5.0), (0.9, -0.05, 6.0), (-0.9, -0.05, 6.0), (-2.0, -0.05, 5.0)], (0, -1, 0))
+            for s_ in (-1, 1):
+                upright('rygle', s_ * 2.3 - 0.3, s_ * 2.3 + 0.3, 0.5, 0, 6.2)
+                M = mtx((s_ * 2.0, -0.2, 0), (0, 0, math.pi / 2 - s_ * 2.1 + (math.pi if s_ < 0 else 0)))
+                boxM('drzwi', M, (0, 0, 0), (0.01, 0.01, 0.01))
+                p0, p1 = Vector((s_ * 2.0, -0.2, 0)), Vector((s_ * 3.4, -1.7, 0))
+                hull('drzwi', [p + Vector((0, dy, z)) for p in (p0, p1) for dy in (0, 0.22) for z in (0.8, 5.3)])
+            fbox('rygle', -2.9, 2.9, -0.7, 0, 6.1, 6.9)
+            fbox('k_light', -3.0, 3.0, -2.2, 0, -1.0, 0.45)
+            great_eye(mtx((0, -0.35, 10.4)), 5.2)
+        with side(W, D, 'b', 0.05):
+            win(0, 2.0, 8.0, 11.0, 'd')
+        # the porch posts under the gable's overhang
+        for sx in (-1, 1):
+            pole('rygle', (sx * 4.6, -D / 2 - 1.9, -1.2), (sx * 4.4, -D / 2 - 1.5, 9.2), 0.42, 6, 0.32)
+        horns(0, -D / 2 - 1.5, 18.7, 1.7)
+        horns(0, D / 2 + 1.5, 18.7, 1.7, 1)
+        # a smoke hood
+        box('okno', (0, 1.0, 16.6), (1.4, 1.6, 1.6))
+        hull('strzecha2', [(sx * 1.5, 1.0 + sy * 1.5, 17.3) for sx in (-1, 1) for sy in (-1, 1)] + [(0, 1.0 + sy * 1.7, 19.0) for sy in (-1, 1)])
+        LIGHTS.append(((0, -D / 2 - 3.0, 4.0), 260, VIOLET, 18))
+        FX.append(('smoke', (0, 1.0, 19.4)))
+
+
+def eye_tower():
+    """The Tower of the Eye on the barrow's crown: a stone foot sunk in the mound, a jettied timber storey with the great
+    Eye, a watch room, a tall bent cap; a gabled wing stepping down the west slope, a round stair turret on the east."""
+    x, y = MC.x, MC.y + 0.8
+    g = ground(x, y)
+    with place((x, y, 0)), bent([(0, 0, 0, 1), (g + 0.5, 0, 0, 1), (g + 8, 0.7, -0.2, 1.0), (g + 13.5, 1.2, -0.5, 1.0), (g + 27, -1.5, -1.3, 1)]):
+        W, D = 9.6, 9.0
+        z1 = g + 1.4
+        hull('k_dark', [(sx * (W / 2 + e), sy * (D / 2 + e), z) for sx in (-1, 1) for sy in (-1, 1) for e, z in ((0.9, g - 9), (0, z1))])
+        with side(W, D, 'f'):
+            ashlar(W, g - 4, z1, 61, 8, ('k_mid', 'k_light', 'k_v'), skip=(0, 0))
+            win(0, 1.8, g - 2.6, g + 0.2, 'd')
+            for sx in (-1, 1):                       # long cloths down the stone foot
+                xx = sx * 3.0
+                pts = [(xx - 0.95, z1), (xx + 0.95, z1), (xx + 0.95, g - 4.6), (xx, g - 5.6), (xx - 0.95, g - 4.6)]
+                quad('sztandar', [(a, -0.55, b_) for a, b_ in pts], (0, -1, 0))
+                sigil('coil' if sx < 0 else 'arches', mtx((xx, -0.6, g - 2.6)), 1.5, 'znak', 0.2, 0.0)
+        # the timber storey with the Eye
+        j, z2 = 1.1, g + 8.6
+        boxr('rygle', -W / 2 - j - 0.3, W / 2 + j + 0.3, -D / 2 - j - 0.3, D / 2 + j + 0.3, z1, z1 + 0.6)
+        boxr('deski2', -W / 2 - j, W / 2 + j, -D / 2 - j, D / 2 + j, z1 + 0.6, z2)
+        for n in 'flrb':
+            with side(W, D, n, j):
+                L = W + 2 * j if n in 'fb' else D + 2 * j
+                posts(L, z1 + 0.6, z2, (-4.0, 4.0) if n == 'f' else (-2.0, 2.0), () if n == 'f' else [(-L / 2 + 0.5, -2.4), (L / 2 - 0.5, 2.4)])
+                if n == 'f':
+                    great_eye(mtx((0, -0.7, (z1 + z2) / 2 + 0.1)), 7.0)
+                else:
+                    win(0, 2.2, z1 + 2.4, z1 + 5.4, 'd')
+        LIGHTS.append(((0, -D / 2 - 5.0, (z1 + z2) / 2 - 1), 500, VIOLET, 26))
+        # a skirt of shingles, the watch room
+        w2, z3 = 7.6, g + 14.2
+        rr = random.Random(5)
+        for n in 'flrb':
+            with side(W, D, n, 0):
+                L = (W if n in 'fb' else D) / 2 + j + 1.0
+                dist = (D if n in 'fb' else W) / 2
+                yo, yi = -(j + 1.0), dist - w2 / 2
+                for k in range(3):
+                    a0, a1 = -1 + 2 * k / 3, -1 + 2 * (k + 1) / 3
+                    quad(FIOLET[rr.randrange(3)], [(a0 * L, yo, z2 - 0.2), (a1 * L, yo, z2 - 0.2), (a1 * w2 / 2, yi, z2 + 2.6), (a0 * w2 / 2, yi, z2 + 2.6)], (0, -1, 1))
+                quad('rygle', [(-L, yo, z2 - 0.2), (L, yo, z2 - 0.2), (L, yo, z2 - 0.7), (-L, yo, z2 - 0.7)], (0, -1, 0))
+                quad('rygle', [(-L, yo, z2 - 0.7), (L, yo, z2 - 0.7), (L, 0, z2 - 0.3), (-L, 0, z2 - 0.3)], (0, 0, -1))
+        boxr('tynk_c', -w2 / 2, w2 / 2, -w2 / 2, w2 / 2, z2, z3)
+        for n in 'flrb':
+            with side(w2, w2, n):
+                posts(w2, z2 + 2.3, z3, (), t=0.5)
+                for u in (-1.6, 1.6):
+                    win(u, 1.7, z2 + 3.2, z3 - 0.7, 't')
+        cone_roof((0, 0), 6.3, z3 - 0.9, 12.2, 8, FIOLET, rows=5, seed=9, tip=(2.4, -0.6), bell=0.55)
+        tip = Vector((2.4, -0.6, z3 + 11.2))
+        beam('rygle', tip, tip + Vector((1.5, 0, 0.9)), 0.4)
+        beam('rygle', tip + Vector((1.5, 0, 0.9)), tip + Vector((2.0, 0, 2.2)), 0.28)
+        charm(tuple(tip + Vector((1.3, 0, 0.8))), 2.6, 3800, 3, 1)
+        for sx in (-1, 1):                           # curling horns off the timber storey's front corners
+            with place((sx * (W / 2 + j + 0.2), -D / 2 - j, 0), rz=math.pi / 2 * sx * 0.6):
+                horns(0, 0, z2 - 1.6, 1.8)
+    # the west wing: a hall stepping down the slope
+    with place((x - 9.6, y + 0.4, 0)), bent([(0, 0, 0, 1), (g - 4, 0, 0, 1), (g + 6, 0.5, -0.2, 1)]):
+        W, D = 10.4, 7.4
+        boxr('k_dark', -W / 2 - 0.3, W / 2, -D / 2 - 0.3, D / 2 + 0.3, 0.5, g - 6.6)
+        boxr('deski2', -W / 2, W / 2, -D / 2, D / 2, g - 6.6, g - 1.6)
+        with side(W, D, 'f'):
+            posts(W, g - 6.6, g - 1.6, (-1.8, 1.6), [(-4.9, -2.2)], t=0.45)
+            win(-3.4, 1.7, g - 5.0, g - 2.6, 'd')
+            win(0, 1.7, g - 5.0, g - 2.6, 'd')
+        with side(W, D, 'l'):
+            posts(D, g - 6.6, g - 1.6, (-1.5, 1.5), t=0.45)
+            win(0, 2.0, g - 5.0, g - 2.6, 't')
+        roof(-W / 2, W / 2 + 1, (-D / 2, g - 1.6), (0, g + 5.6), (D / 2, g - 1.6), WEGIEL, rows=4, segs=3, sag=0.9, ov=1.2, seed=33, gable='deski', ends=(True, False))
+        with side(W, D, 'l', 0.05):
+            mark_disc(mtx((0, -0.2, g + 1.0)), 1.2, 'arches', 8)
+        with place((-W / 2 - 1.0, 0, 0), rz=-math.pi / 2):
+            horns(0, 0, g + 5.8, 1.2)
+        chimney(-1.5, 1.8, g + 1, g + 8.5, 1.6, 'k_v', lean=-0.5)
+    # the east turret
+    r, n = 3.3, 8
+    with place((x + 8.9, y - 0.6, 0)), bent([(0, 0, 0, 1.1), (g - 5, 0, 0, 1), (g + 4, -0.3, 0, 1), (g + 13, 0.4, -0.3, 1)]):
+        for za, zb, m, ex in ((0.5, g - 3.5, 'k_mid', 0.15), (g - 3.5, g + 3.6, 'tynk_c2', 0.0)):
+            for i in range(n):
+                b0, b1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+                quad(m, [((r + ex) * math.cos(q), (r + ex) * math.sin(q), z) for q, z in ((b0, za), (b1, za), (b1, zb), (b0, zb))],
+                     (math.cos((b0 + b1) / 2), math.sin((b0 + b1) / 2), 0))
+        rf = r * math.cos(math.pi / n)
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5) / n
+            with place((rf * math.cos(a), rf * math.sin(a), 0), rz=a + math.pi / 2):
+                upright('rygle', -1.38, -1.05, 0.2, g - 3.5, g + 3.6)
+                if k in (5, 7, 1):
+                    win(0.1, 1.2, g - 1.6 + 0.8 * (k % 3), g + 0.8 + 0.8 * (k % 3), 'd')
+        cone_roof((0, 0), r + 1.3, g + 3.0, 10.0, n, WEGIEL, rows=4, seed=34, tip=(0.9, -0.3), bell=0.5)
+
+
+# ---------------------------------------------------------------- the candle-lit way of rune stones, the ritual mark
+GLYPHS = [   # little marks of the path (invented: strokes that never cross)
+    [[(-0.3, 0.2), (0.0, 0.45), (-0.3, 0.7)], [(0.1, 0.2), (0.4, 0.45), (0.1, 0.7)]],
+    [_arc(0, 0.3, 0.38, 0.1, math.pi - 0.1, 5), [(0, 0.3), (0, 0.42)]],
+    [[(-0.4, 0.3), (-0.15, 0.62), (0.1, 0.32), (0.38, 0.62)], [(-0.4, 0.85), (-0.3, 0.85)], [(0.3, 0.12), (0.4, 0.12)]],
+    [_spiral(0, 0.5, 0.05, 0.36, 1.2, 8)],
+]
+
+
+def rune_path():
+    """Broad worn slabs from the gate to the altar's ring, every other one cut with a glowing mark; candles on stones
+    beside them. Flush with the ground: nothing to stumble on in the yard."""
+    rr = random.Random(404)
+    k = 0
+    y = -57.0
+    while y < C.y - 11.4:
+        x = path_x(y)
+        yaw = math.atan2(path_x(y + 1) - path_x(y - 1), 2.0)
+        w, d = rr.uniform(1.75, 2.15), rr.uniform(1.15, 1.45)
+        n = 7
+        P = []
+        for i in range(n):
+            a = 2 * math.pi * (i + rr.uniform(-0.2, 0.2)) / n
+            q = (abs(math.cos(a)) ** 4 + abs(math.sin(a)) ** 4) ** -0.25
+            u, v = w * q * math.cos(a) * 0.94, d * q * math.sin(a) * 0.94
+            P.append((x + u * math.cos(yaw) + v * math.sin(yaw), y - u * math.sin(yaw) + v * math.cos(yaw)))
+        zt = max(ground(px, py) for px, py in P) + 0.16
+        m = ('k_mid', 'k_v', 'k_light', 'k_mid', 'k_dark')[k % 5]
+        quad(m, [(px, py, zt) for px, py in P], (0, 0, 1))
+        for i in range(n):
+            (xa, ya), (xb, yb) = P[i], P[(i + 1) % n]
+            quad('k_dark', [(xa, ya, zt), (xb, yb, zt), (xb, yb, zt - 0.8), (xa, ya, zt - 0.8)], ((xa + xb) / 2 - x, (ya + yb) / 2 - y, 0))
+        if k % 2 == 0:
+            Mr = mtx((x, y - 0.95, zt + 0.03), (-math.pi / 2, 0, -yaw))
+            for line in GLYPHS[(k // 2) % 4]:
+                pts = [Mr @ Vector((a * 1.9, 0, b_ * 1.9)) for a, b_ in line]
+                for p0, p1 in zip(pts, pts[1:]):
+                    ribbon('runa', p0, p1, 0.24, (0, 0, 1))
+        else:
+            for sx in ((-1, 1) if k % 4 == 1 else (1 if k % 8 == 3 else -1,)):
+                cx, cy = x + sx * 3.1, y + rr.uniform(-0.4, 0.4)
+                rock('k_dark', (cx, cy, ground(cx, cy) + 0.05), (0.8, 0.7, 0.4), 420 + k * 3 + sx, 7, 0.2)
+                for q in range(3):
+                    a = 2.1 * q + rr.random()
+                    candle(cx + 0.38 * math.cos(a), cy + 0.38 * math.sin(a), rr.uniform(0.75, 1.5), 0.19)
+                if k % 4 == 1 and sx > 0:
+                    LIGHTS.append(((x, y, zt + 2.4), 90, (0.8, 0.62, 1.0), 12))
+        y += d * 2 + 0.55
+        k += 1
+
+
+def ritual_mark():
+    """The mark burnt into the Elite's ground: a double ring, the Eye in it, five low stones on the ring with candles."""
+    cx, cy = ELITE
+    z = ground(cx, cy) + 0.17
+
+    def ring(r, w, m, n, gap=()):
+        for i in range(n):
+            if i in gap:
+                continue
+            a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            quad(m, [(cx + q * math.cos(a), cy + q * math.sin(a), z) for q, a in ((r, a0), (r + w, a0), (r + w, a1), (r, a1))], (0, 0, 1))
+    # a scorched floor under the lines
+    quad('popiol', [(cx + 9.4 * math.cos(2 * math.pi * i / 20), cy + 9.4 * math.sin(2 * math.pi * i / 20), z - 0.05) for i in range(20)], (0, 0, 1))
+    ring(8.3, 0.5, 'ogien_f', 30)
+    ring(6.7, 0.28, 'runa', 25, (3, 4, 12, 13, 21, 22))
+    a = math.radians(-130)                      # read from the yard's side
+    M = mtx((cx, cy, z + 0.03), (-math.pi / 2, 0, a + math.pi / 2)) @ Matrix.Translation((0, 0, -4.6))
+    sigil('eye', M, 9.0, 'runa', 0.42, 0.0)
+    for k in range(5):
+        b_ = a + math.pi / 5 + 2 * math.pi * k / 5
+        px, py = cx + 9.7 * math.cos(b_), cy + 9.7 * math.sin(b_)
+        rock('k_v', (px, py, ground(px, py) + 0.1), (1.0, 0.8, 0.6), 640 + k, 8, 0.2)
+        for q in range(3):
+            c_ = 2.1 * q + k
+            candle(px + 0.45 * math.cos(c_), py + 0.45 * math.sin(c_), 0.9 + 0.4 * (q % 2), 0.2)
+    LIGHTS.append(((cx, cy, z + 2.5), 260, VIOLET, 20))
+
 
 
 # ---------------------------------------------------------------- banners (one-armed poles: the cloth hangs beside the pole)
@@ -900,10 +1603,8 @@ def banner(x, y, facing, h=9.0, seed=0, side=1):
         if face > 0:
             Mf = Mf @ Matrix.Rotation(math.pi, 4, 'Z')
         sigil('eye', Mf, 2.3, 'znak', 0.22, 0.0)
-        Mc = M @ Matrix.Translation((cx, face * 0.3, z0 + 0.95))
-        if face > 0:
-            Mc = Mc @ Matrix.Rotation(math.pi, 4, 'Z')
-        sigil('coil', Mc, 1.3, 'znak', 0.16, 0.0)
+        if face < 0:
+            sigil('coil', M @ Matrix.Translation((cx, face * 0.3, z0 + 0.95)), 1.3, 'znak', 0.16, 0.0)
         beam('sztandar2', M @ Vector((x0, face * 0.2, z1 - 0.2)), M @ Vector((x1, face * 0.2, z1 - 0.2)), 0.06, 0.5)
 
 
@@ -970,27 +1671,6 @@ def kurhan():
         candles(xx, yy + OY, 2 + k % 2, 3600 + k)
     skull((-2.85, 6.8 + OY, ground(-NW, 6.8 + OY) + 1.7), 0.0, 0.45, False)
     skull((2.85, 9.0 + OY, ground(NW, 9.0 + OY) + 2.1), math.pi, 0.45, False)
-    # a cairn and the cult's timber totem on the crown
-    tz = ground(MC.x, MC.y)
-    for k in range(7):
-        a = 2 * math.pi * k / 7
-        rock(rr.choice(('k_mid', 'k_dark')), (MC.x + 1.6 * math.cos(a), MC.y + 1.6 * math.sin(a), tz + 0.1), (0.8, 0.7, 0.6), 3700 + k, 8, 0.2)
-    pole('belki', (MC.x, MC.y, tz - 0.6), (MC.x, MC.y, tz + 8.0), 0.45, 7, 0.36)
-    # carved board with the Eye on both faces, a hood-like cap, feathers
-    Mb = mtx((MC.x, MC.y, tz + 4.6))
-    boxM('deski', Mb, (0, 0, 1.2), (2.6, 0.4, 2.8))
-    for face in (-1, 1):
-        Mf = Mb @ Matrix.Translation((0, face * 0.2, 0.05))
-        if face > 0:
-            Mf = Mf @ Matrix.Rotation(math.pi, 4, 'Z')
-        sigil('eye', Mf, 2.3, 'runa', 0.2, 0.03)
-    hull('belki', [(MC.x + sx * 0.95, MC.y + sy * 0.8, tz + 8.0) for sx in (-1, 1) for sy in (-1, 1)]
-         + [(MC.x, MC.y - 0.8, tz + 9.8), (MC.x, MC.y + 0.7, tz + 9.4)])
-    for sx in (-1, 1):
-        charm((MC.x + sx * 1.0, MC.y - 0.3, tz + 7.9), 2.6, 3800 + sx, 3, 1)
-    for sx in (-1, 1):
-        charm((MC.x + sx * 1.3, MC.y, tz + 4.5), 1.8, 3810 + sx, 2, 2)
-    LIGHTS.append(((MC.x, MC.y - 2.0, tz + 5.5), 40, GREEN, 10))
     # a few small stones and old bones scattered on the slopes
     for k in range(6):
         a = rr.uniform(0.2, math.pi - 0.2) if k % 2 else rr.uniform(math.pi + 0.3, 2 * math.pi - 0.3)
@@ -1050,7 +1730,7 @@ def dead_tree(x, y, seed):
 def outcrops():
     """Old grey rock breaking through the upland by the boundary (the ground climbs there)."""
     for k, (x, y, s_) in enumerate(((-46, -38, 2.6), (47, -37, 2.4), (60, 24, 2.8), (-61, 24, 3.0),
-                                   (-62, -14, 2.0), (63, -12, 1.8), (-30, -46, 1.5), (30, -47, 1.7), (-16, 46, 2.2))):
+                                   (-62, -14, 2.0), (63, -12, 1.8), (-34, -44, 1.5))):
         rock(('k_dark', 'k_mid')[k % 2], (x, y, ground(x, y) - 0.4), (s_ * 1.4, s_, s_ * 0.7), 5000 + k, 10, 0.3)
         rock('mech', (x + 0.3, y + 0.2, ground(x, y) - 0.4 + s_ * 0.62), (s_ * 0.9, s_ * 0.7, s_ * 0.2), 5100 + k, 8, 0.3)
     # logs to sit on round the circle and by the fire pits
@@ -1183,9 +1863,9 @@ def firepit(x, y, seed):
     for k in range(3):
         a = k * 2.1 + rr.uniform(-0.2, 0.2)
         pole('belki', (x + 1.0 * math.cos(a), y + 1.0 * math.sin(a), g + 0.1), (x + 0.15 * math.cos(a), y + 0.15 * math.sin(a), g + 0.9), 0.14, 5)
-    for k, (dx, dy, h, r, m) in enumerate(((0, 0, 1.8, 0.5, 'ogien_z'), (0.3, 0.2, 1.1, 0.3, 'ogien_f'), (-0.3, -0.1, 1.2, 0.32, 'ogien_f'))):
+    for k, (dx, dy, h, r, m) in enumerate(((0, 0, 1.8, 0.5, 'ogien_f'), (0.3, 0.2, 1.1, 0.3, 'ogien_z'), (-0.3, -0.1, 1.2, 0.32, 'ogien_f'))):
         cyl(m, (x + dx, y + dy, g + 0.2), r, h, 5, 0.0, (0, 0, k))
-    LIGHTS.append(((x, y, g + 2.2), 160, GREEN, 16))
+    LIGHTS.append(((x, y, g + 2.2), 160, VIOLET, 16))
 
 
 def plant(x, y, kind, seed):
@@ -1258,8 +1938,8 @@ def garden():
         g = ground(c.x, c.y)
         hull('ziemia2', [M @ Vector((sx * 4.0, by + sy * 0.9, 0)) + Vector((0, 0, g + (0.45 if abs(sy) < 1 else -0.2)))
                          for sx in (-1, 1) for sy in (-1, -0.6, 0.6, 1)])
-        for k in range(4):
-            q = M @ Vector((-3.6 + k * 2.2 + rr.uniform(-0.3, 0.3), by + rr.uniform(-0.2, 0.2), 0))
+        for k in range(3):
+            q = M @ Vector((-3.4 + k * 2.9 + rr.uniform(-0.3, 0.3), by + rr.uniform(-0.2, 0.2), 0))
             plant(q.x, q.y, (0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1, 0)[j * 4 + k], 5600 + j * 10 + k)
     LIGHTS.append(((gx, gy, ground(gx, gy) + 3.5), 60, (0.75, 1.0, 0.5), 12))
 
@@ -1271,23 +1951,32 @@ def build_model():
     for k in range(4):
         a = -math.pi / 2 + math.radians((50, 130, -50, -130)[k])
         brazier(C.x + 13.0 * math.cos(a), C.y + 13.0 * math.sin(a), 6000 + k)
-    for x, y, f, W, D, H, s_, det in HUTS:
-        hut(x, y, D2R(f), W, D, H, s_, det)
-    x, y, f, W, D, H, s_ = LEADER
-    ML = hut(x, y, D2R(f), W, D, H, s_, 1, 'leader')
-    q = ML @ Vector((0, -D / 2 - 8.0, 0))
+    for kind, x, y, f, sd, o_ in HOUSES:
+        if kind == 'tall':
+            tall_house(x, y, f, o_[0], o_[1], sd, o_[2])
+        elif kind == 'round':
+            round_hut(x, y, f, o_[0], sd, o_[1])
+        elif kind == 'turf':
+            turf_house(x, y, f, sd, o_[0])
+        elif kind == 'shed':
+            candle_shed(x, y, f, sd)
+        elif kind == 'stilt':
+            stilt_house(x, y, f, sd)
+        else:
+            hood_house(x, y, f, o_[0], sd, o_[1])
+    elder_house(*LEADER)
+    ML = mtx((LEADER[0], LEADER[1], 0), (0, 0, D2R(LEADER[2]) + math.pi / 2))
+    q = ML @ Vector((-2.5, -13.0, 0))
     brazier(q.x, q.y, 6100)
-    x, y, f, W, D, H, s_ = HALL
-    MH_ = hut(x, y, D2R(f), W, D, H, s_, 1, 'hall')
-    # braziers framing the yard before the circle
+    assembly_hall(*HALL)
+    eye_tower()
+    rune_path()
+    ritual_mark()
+    # braziers framing the yard, at its rim
     for sx in (-1, 1):
-        brazier(path_x(-24.0) + sx * 7.5, -24.0, 6300 + sx)
-    banner(path_x(-45) - 9.0, -45.0, -math.pi / 2 + 0.15, 9.0, 11, 1)
-    banner(path_x(-45) + 9.0, -45.0, -math.pi / 2 - 0.15, 9.0, 12, -1)
-    banner(-7.0, P0 + 1.2, -math.pi / 2 + 0.25, 10.0, 13, 1)
-    banner(7.0, P0 + 1.2, -math.pi / 2 - 0.25, 10.0, 14, -1)
-    q = ML @ Vector((6.5, -D / 2 - 2.0, 0))
-    banner(q.x, q.y, D2R(LEADER[2]), 10.5, 15, -1)
+        brazier(sx * 18.2, -27.0, 6300 + sx)
+    banner(path_x(-45) - 9.0, -46.5, -math.pi / 2 + 0.15, 9.5, 11, 1)
+    banner(path_x(-45) + 9.0, -46.5, -math.pi / 2 - 0.15, 9.5, 12, -1)
     gate()
     palisade()
     boundary_stones()
@@ -1330,7 +2019,7 @@ def material(name, hexc):
 
 def build_objects(store, prefix, pal, coll):
     objs = []
-    for mname, b in sorted(store.items()):
+    for mname, b in sorted(store.get('kult', {}).items()):
         bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
         me = bpy.data.meshes.new(prefix + mname)
         b.to_mesh(me)
@@ -1402,7 +2091,11 @@ def seg_dist(p, a, b):
 
 
 def figure(fx, fy, mat='c_man', hood=False):
-    fz = ground(fx, fy)
+    with place((fx, fy, ground(fx, fy)), rz=0.3), scaled(1 / 1.58):
+        figure_(0, 0, 0, mat, hood)
+
+
+def figure_(fx, fy, fz, mat, hood):
     box(mat, (fx - 0.3, fy, fz + 1.1), (0.5, 0.6, 2.2))
     box(mat, (fx + 0.3, fy, fz + 1.1), (0.5, 0.6, 2.2))
     box(mat, (fx, fy, fz + 3.1), (1.3, 0.76, 1.8))
@@ -1442,7 +2135,7 @@ def context_scene(figs, cultists):
         x, y = 72 * rx * math.cos(a), 62 * rx * math.sin(a)
         if y < -60 and abs(x) < 14 + (-y - 60) * 0.35:
             continue          # keep the path's way open
-        if any(seg_dist((x, y), cam, tgt) < 16 or math.hypot(x - cam[0], y - cam[1]) < 34 for cam, tgt, *_ in SHOTS[:3]):
+        if any(seg_dist((x, y), cam, tgt) < 16 or math.hypot(x - cam[0], y - cam[1]) < 26 for cam, tgt, *_ in SHOTS[:3]):
             continue          # and the cameras' view
         z = ctx_h(x, y)
         pine(x, y, z, rr.uniform(1.5, 2.6), k)
@@ -1461,18 +2154,14 @@ def context_scene(figs, cultists):
     BM = keep
 
 
-SHOTS = [
-    # (1) approach through the gate, eye height a little above the player
-    ((-7.0, -79.0, 0.0), (2.0, -8.0, 5.0), 25, 12.5),
-    # (2) 3/4 game camera from above, the whole settlement
-    ((-46.0, -102.0, 0.0), (3.0, 3.0, 0.0), 28, 70.0),
-    # (3) player eye in the west lane, looking up it to the leader's hut and the mound
-    ((-37.0, -36.0, 0.0), (-36.0, 20.0, 5.5), 22, 5.4),
-    # (4) plan straight down (orthographic), for the montage
-    ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 0, 200.0),
+SHOTS = [   # (eye, target, field of view in degrees, eye height over the ground); figures stand before 1-3
+    ((3.0, -78.0, 0.0), (1.0, 0.0, 10.5), 74, 7.6),          # the way in
+    ((1.5, -45.0, 0.0), (0.5, 10.0, 9.5), 82, 8.0),          # the yard
+    ((27.0, 22.0, 0.0), (45.0, -14.0, 4.0), 80, 9.0),        # the Elite's place
+    ((0.0, -112.0, 0.0), (0.0, -4.0, 2.0), 50, 82.0),        # from above
 ]
-FIGS = [(-38.5, -27.0), (2.5, -49.0)]
-CULT = [(-4.8, 12.2), (4.9, 11.8), (0.2, 15.0), (-40.0, -10.0), (-37.0, -16.5), (36.0, 22.0), (-36.0, 27.0)]
+FIGS = [(1.5, -68.0), (0.8, -33.0), (33.5, 14.0)]
+CULT = [(-4.8, 12.2), (4.9, 11.8), (43.0, 5.0), (-40.0, -10.0), (-37.0, -16.5), (36.0, 19.5), (-36.0, 27.0)]
 
 
 def render_all():
@@ -1484,7 +2173,7 @@ def render_all():
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
     sc.render.threads = int(arg('--threads', '1'))
-    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
@@ -1524,16 +2213,10 @@ def render_all():
         sun.rotation_euler = Euler((math.radians(28 if i == 4 else 72), 0, math.radians(-40)), 'XYZ')
         if i == 4:
             cam.location.z = eye
-            cam.rotation_euler = (0, 0, 0)
-            cam.data.type = 'ORTHO'
-            cam.data.ortho_scale = 150.0
-            sc.render.resolution_x, sc.render.resolution_y = 1000, 860
         else:
-            cam.data.type = 'PERSP'
-            sc.render.resolution_x, sc.render.resolution_y = 1280, 800
             cam.location.z = ground(loc[0], loc[1]) + eye
-            look_at(cam, tgt)
-            cam.data.lens = lens
+        look_at(cam, tgt)
+        cam.data.angle = math.radians(lens)
         cam.data.clip_end = 4000
         sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
         bpy.ops.render.render(write_still=True)

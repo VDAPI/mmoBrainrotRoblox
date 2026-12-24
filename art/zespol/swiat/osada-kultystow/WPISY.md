@@ -1,4 +1,35 @@
-# Wpisy do plików wspólnych: swiat.osada-kultystow v02
+# Wpisy do plików wspólnych: swiat.osada-kultystow v03
+
+v03 (2026-12-24, po ocenie krytyków 68: „dziesięć prawie jednakowych chat, brak sylwetki, brak drogi do ołtarza”).
+Zastępuje v02 pod tą samą nazwą `world_cult_village_01`; **ten sam początek układu, skala 1.58, obrót, brama
+(1.5, −52.5), plac (0, −24) r 16.4 i krąg Elity (37.9, 6.7) r 11.42: dane ustawienia zostają bez zmian.**
+
+## Co się zmieniło
+- **Wieża Oka** na szczycie kurhanu (dach do 41.5 w jednostkach modelu = ok. 65 st. w grze): kamienna stopa z dwoma
+  płótnami, wysunięte drewniane piętro z wielkim świecącym Okiem i rogami, izba straży, wysoka krzywa czapa; na zachodzie
+  skrzydło schodzące po stoku, na wschodzie okrągła wieżyczka schodowa. Zastępuje totem.
+- 10 domów **sześciu rodzajów** zamiast 13 jednakowych: `tall` (piętrowy, krzywy, szczyt do frontu) 2, `round` (kamienny
+  bęben pod giętym stożkiem) 2, `turf` (długi, darniowy, ze świecącymi grzybami) 2, `hood` (dawna chata-kaptur) 2,
+  `stilt` (chata zielarki na palach ze schodami), `shed` (otwarta szopa świecarza). Do tego dom starszego z dwoma
+  szczytami i długi dom zgromadzeń z Okiem. Miejsca: `HOUSES`, `LEADER`, `HALL` w `build.py`.
+- **Droga ze świecami**: 17 płaskich płyt od bramy do kręgu, co druga ze świecącym znakiem; świece na kamieniach. Bez kolizji.
+- **Znak rytualny** na ziemi w kręgu Elity (promień 9.4), pięć niskich kamieni ze świecami na obwodzie. Bez kolizji.
+- Fioletowy ogień (zielony tylko w misie ołtarza i w znakach), okna `okno` fioletowe; kosze odsunięte na brzeg placu
+  (±18.2, −27); ogródek przeniesiony do zachodniej uliczki (−54, −4); środek placu wydeptany.
+- Zostały z v02: ziemia i jej wysokości, kurhan z portalem, krąg kamieni z ołtarzem, palisada, brama, kamienie graniczne.
+
+## Dane
+- 31 400 trójkątów, 53 siatki `kult_<materiał>` (największa 6 142), obrys x −70…67.6, y −60…58.4, z −3.5…41.5.
+- Nowe materiały: `dach_f*` (fiolet), `dach_w*` (grafit) → RoofShingles; `sloma*` → Grass; `tynk_c`, `tynk_c2` →
+  SmoothPlastic; `rygle` → Wood; `okno` → Neon; `popiol` → Slate.
+- Kolizje i światła: `cult_collision` i wpis `world_cult_village_01` w `tools/kit/world_models.py` (osobny commit „wiring”,
+  wchodzi do gry razem z importem nowego GLB). Miejsce po zmianie (world_room): plac 34.5 st. (było 30.2), Elita 22.8
+  (było 17.5), przejście plac–Elita 33 (było 16); klatki zadania i wszystkie punkty dostępne.
+- Efekty: dym z kaptura domu zgromadzeń, reszta jak w v02 niżej.
+
+---
+
+# v02 (poprzednia wersja; punkty niewymienione wyżej nadal obowiązują)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. v02 zastępuje v01 (ta sama
 nazwa modelu, większa osada po uwadze właściciela „Bardzo małe, więcej domków”).
