@@ -14428,7 +14428,7 @@ return {
 	["cosmetic.dye_huntgreen"] = "Hunter's Green",
 	["cosmetic.dye_trophybronze"] = "Trophy Bronze",
 	["cosmetic.dye_falconblue"] = "Falcon Blue",
-	["cosmetic.levelup_quarry"] = "Trophy Pillar",
+	["cosmetic.levelup_quarry"] = "Hunter's Trophy",
 	["cosmetic.frame_bountyseal"] = "Bounty Hunter's Frame",
 	["cast.error.noFalcon"] = "You need a falcon.",
 	["trophy.gained"] = "+{n} Trophy",

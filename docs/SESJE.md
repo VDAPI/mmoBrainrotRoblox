@@ -18650,3 +18650,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/PetModels`, `Data/PetRigs` (`pet_drake`, pole `breath`), `Logic/PetFrame.SPREAD`, `Util/CosmeticLook` (emiter), `client/Vfx/PetBreath`,
   `PetController`, `Anim/PetActor`, `Anim/PetRig`; `art/pets/pet_drake.glb`, `tools/anim/rigs/pet_drake.json`, `tools/pets/spec_dragon.py`,
   `petrigs.spec`, obrazek na wiki. Paczka: `garderoba/do_importu/R15-zwierzaki`. Bez Studio.
+
+## 2026-12-24 postac R14: awans, 16 scen w grze
+- `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`, `Wardrobe/Preview`, `Util/WornLight` (`carrier`,
+  `shining`), `Data/VfxTextures` (25), `Data/VfxMeshes` (`lu_crystal`), `Data/Cosmetics`; `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`,
+  `tools/postac/awans`; testy `levelupscene.spec`, `cosmetics2.spec`. Bez Studio.

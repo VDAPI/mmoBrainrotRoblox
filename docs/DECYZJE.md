@@ -8891,3 +8891,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
   więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
   sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.
+## 2026-12-24 postac R14: awans (16 scen)
+- Każdy z 15 stylów i awans bez kosmetyku to osobna scena w `Logic/LevelUpScene` (aktorzy = czyste funkcje czasu: zapowiedź, kulminacja,
+  wygaszenie; 1,8–2,5 s). Ten sam opis rysują świat, garderoba (`Vfx/LevelUpFx`) i klatki do oceny (`tools/postac/awans`). Zastępuje
+  „7 stylów zostaje na starych układach” (DODATKI D3.5). „Trofeum Łowcy” to nowa nazwa `levelup_quarry`; ceny bez zmian.
+- Budżet w `LevelUpScene.BUDGET` (test); telefon, niska jakość i cudzy awans = wersja bez `extra`. Naraz 5 cudzych scen (telefon 3), do 150
+  studów i 80% limitu wiązek, dalej jeden pierścień; własny awans zabiera miejsce cudzym. Bez słupa 80 studów i dysku Neon 26 studów.
+- Do wgrania obrazów trzy style (Wycie, Księżycowy Blask, Wschód Księżyca) grają stary efekt (`LevelUpScene.NEEDS`), reszta nową scenę z
+  zapasem `stand`; po wpisaniu ID nowa scena włącza się sama.
+- Integracja: miecz awansu bez kosmetyku ma 10 części Neon (było 14; złoto jelca i głowicy to `SmoothPlastic`). Limit świateł na gracza obejmuje
+  awans: kto już ma ich tyle, ile wolno (`Util/WornLight.shining`), awansuje bez dodatkowego `PointLight`. Limit 15 części Neon każda rzecz
+  (światło, broń, scena) trzyma osobno; przez 2 s awansu suma może go przekroczyć, bo gaszenie noszonych rzeczy byłoby widać.

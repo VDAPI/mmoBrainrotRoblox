@@ -44,6 +44,34 @@ from vfx_draw import (  # noqa: E402
     wrap_blur,
 )
 
+from levelup_textures import (  # noqa: E402
+    draw_scorch,
+    draw_aurora_ground,
+    draw_aurora,
+    draw_band_soft,
+    draw_corona,
+    draw_fire_tongue,
+    draw_flower_petal,
+    draw_frost_arm,
+    draw_frost_star,
+    draw_light_shaft,
+    draw_moon_crescent,
+    draw_moon_full,
+    draw_moon_half,
+    draw_oath_ring,
+    draw_snow_streak,
+    draw_snow_whirl,
+    draw_snow_wind,
+    draw_storm_flake,
+    draw_rime,
+    draw_rune_sign,
+    draw_rune_sign_b,
+    draw_rune_sign_c,
+    draw_voice_arc,
+    draw_wolf_howl,
+    draw_wreath,
+)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT_DIR = os.path.join(ROOT, "art", "vfx")
 MANIFEST = os.path.join(OUT_DIR, "manifest.json")
@@ -1391,6 +1419,32 @@ TEXTURES = [
     ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
     # 2026-12-23 the Ice Edge: mist pouring off the weapon
     ("mist", "mist.png", 256, 256, "particle", None, None, False, draw_mist),
+    # 2026-12-23 the level-up scenes (Logic/LevelUpScene, levelup_textures.py)
+    ("bandSoft", "band_soft.png", 128, 64, "beam", None, None, True, draw_band_soft),
+    ("aurora", "aurora.png", 512, 256, "beam", None, None, True, draw_aurora),
+    ("runeSign", "rune_sign.png", 256, 256, "particle", None, None, False, draw_rune_sign),
+    ("frostStar", "frost_star.png", 512, 512, "particle", None, None, False, draw_frost_star),
+    ("moonCrescent", "moon_crescent.png", 512, 512, "particle", None, None, False, draw_moon_crescent),
+    ("moonHalf", "moon_half.png", 512, 512, "particle", None, None, False, draw_moon_half),
+    ("moonFull", "moon_full.png", 512, 512, "particle", None, None, False, draw_moon_full),
+    ("wolfHowl", "wolf_howl.png", 512, 512, "particle", None, None, False, draw_wolf_howl),
+    ("fireTongue", "fire_tongue.png", 256, 256, "particle", None, None, False, draw_fire_tongue),
+    ("corona", "corona.png", 512, 512, "beam", None, None, False, draw_corona),
+    ("flowerPetal", "flower_petal.png", 256, 512, "particle", None, None, False, draw_flower_petal),
+    ("runeSignB", "rune_sign_b.png", 256, 256, "particle", None, None, False, draw_rune_sign_b),
+    ("runeSignC", "rune_sign_c.png", 256, 256, "particle", None, None, False, draw_rune_sign_c),
+    ("frostArm", "frost_arm.png", 256, 512, "particle", None, None, False, draw_frost_arm),
+    ("rime", "rime.png", 512, 512, "beam", None, None, False, draw_rime),
+    ("lightShaft", "light_shaft.png", 256, 512, "particle", None, None, False, draw_light_shaft),
+    ("voiceArc", "voice_arc.png", 256, 256, "beam", None, None, False, draw_voice_arc),
+    ("wreath", "wreath.png", 512, 512, "beam", None, None, False, draw_wreath),
+    ("scorch", "scorch.png", 512, 512, "beam", None, None, False, draw_scorch),
+    ("auroraGround", "aurora_ground.png", 512, 512, "beam", None, None, False, draw_aurora_ground),
+    ("oathRing", "oath_ring.png", 512, 512, "beam", None, None, False, draw_oath_ring),
+    ("snowWind", "snow_wind.png", 512, 128, "beam", None, None, True, draw_snow_wind),
+    ("snowWhirl", "snow_whirl.png", 512, 512, "beam", None, None, False, draw_snow_whirl),
+    ("stormFlake", "storm_flake.png", 512, 512, "particle", None, None, False, draw_storm_flake),
+    ("snowStreak", "snow_streak.png", 256, 64, "particle", None, None, False, draw_snow_streak),
 ]
 
 

@@ -177,7 +177,8 @@ Start po zrzutach ze Studio (§1). Każda rzecz ma własny brief; wszystkie zost
 2. `aurora` (obie Zorze): 3 falujące wstęgi Beam wokół postaci. `growth` (Krąg Zbieracza): pędy wyrastają spiralą, liście opadają.
 3. `icecrown` (Mroźny krąg, Awans Szronu): 7 brył lodu wybija z ziemi w koronę i pęka w pył.
 4. `moon` (Księżycowy Blask, Wschód Księżyca): półksiężyc wschodzi zza pleców do nad głowy. `howl` (Awans Wycia): widmowy łeb wilka podnosi pysk.
-5. Blask, Słup Trofeum, Runy, trzy ogniste i Śnieżyca zostają na dzisiejszych układach.
+5. Od 2026-12-23 każdy z 15 stylów i awans bez kosmetyku ma własną scenę (`Logic/LevelUpScene`), także Blask, Trofeum Łowcy, Runy,
+   trzy ogniste i Śnieżyca (v7: wir śniegu w trzech zwojach od ziemi nad głowę; pojedynczy wielki płatek pośrodku ma tylko Awans Szronu).
 6. Bez białego błysku na cały ekran; na telefonie znika drugi element, podpis zostaje.
 
 **`postac.aura_cien` v2** · vfx-artysta · `CosmeticStyles`

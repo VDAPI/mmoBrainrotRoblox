@@ -107,6 +107,8 @@
   5 świateł (glif) i nowej ikony Aury Cienia (stara pokazuje dawny dym). Nieobejrzane w Studio: bloom na Neon, poświaty
   BillboardGui i ich kolejność z przezroczystymi bryłami, ogony `Trail`, siła PointLight, ruch w biegu i na wierzchowcu,
   limit 2 świateł, telefon, garderoba; strona fioletowego brzegu (`SIDE`) i `ZOffset` wstęg w `Util/RibbonLook`.
+- **Awans, 16 scen (postac R14, 2026-12-24):** w kodzie; do wgrania 25 tekstur, `lu_crystal.fbx` i 15 ikon (`garderoba/do_importu/R16-obrazy`), do
+  tego czasu zapas albo stary efekt. Nieobejrzane w Studio: góra i dół zorzy na wiązce, bloom, ostre promienie z wiązek, jasność miecza.
 - **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
   do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i atlas ikon `shop`. Do tego czasu stary wygląd.
   Nieobejrzane w Studio: obwódka `edge` i wielkość brył na prawdziwych modelach broni, bloom, kierunki wstęg, telefon.
