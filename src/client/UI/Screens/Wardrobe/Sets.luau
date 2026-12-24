@@ -236,7 +236,7 @@ function Sets.shelf(scope: Scope, m: Model.Model, layout: Fusion.StateObject<Gea
 		local columns, w = GearLayout.wardrobeColumns(l.shelf.right - l.shelf.left, Model.SETS, W.setMin, gap)
 		-- one row takes the shelf's height, up to the mock-up's tall tile
 		local room = l.shelf.bottom - l.shelf.top - 2 * W.room
-		local h = if columns == Model.SETS then math.clamp(room, l.tile.h, 172) else l.tile.h
+		local h = if columns == Model.SETS then GearLayout.wardrobeSetHeight(room, l.tile.h) else l.tile.h
 		return { columns = columns, w = w, gap = gap, h = h, picture = h - (l.tile.h - l.tile.picture) }
 	end)
 	local tiles: { Instance } = {}

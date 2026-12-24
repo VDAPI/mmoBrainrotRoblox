@@ -31,7 +31,6 @@ export type Props = {
 	Position: UsedAs<UDim2>,
 	Size: Fusion.StateObject<UDim2>, -- in pixels
 	Disabled: UsedAs<boolean>?,
-	Caption: boolean?, -- the name stays at the foot of the picture (the heroes)
 }
 
 -- Which field and list a layer's tint comes from.
@@ -42,7 +41,6 @@ local TINTS: { [string]: { field: string, list: { any } } } = {
 }
 local CHIP = 24 -- the price's plate
 local GEM = 15
-local CAPTION = 30
 
 local function tintOf(use: Fusion.Use, m: Model.Model, kind: string?): Color3
 	local source = if kind then TINTS[kind] else nil
@@ -88,9 +86,6 @@ local function Tile(scope: Scope, props: Props): Instance
 			end
 		end
 		return true
-	end)
-	local captioned = scope:Computed(function(use): boolean
-		return props.Caption == true and use(drawn)
 	end)
 	local pictures: { Instance } = {}
 	for i, layer in (layers or {}) :: { LookTileArt.Layer } do
@@ -185,18 +180,13 @@ local function Tile(scope: Scope, props: Props): Instance
 			pictures :: any,
 			scope:New("TextLabel")({
 				Name = "Label",
-				Position = scope:Computed(function(use): UDim2
-					return if use(captioned) then UDim2.new(0, 4, 1, -CAPTION) else UDim2.fromOffset(4, 2)
-				end),
+				Position = UDim2.fromOffset(4, 2),
 				Size = scope:Computed(function(use): UDim2
-					if use(captioned) then
-						return UDim2.new(1, -8, 0, CAPTION)
-					end
 					return UDim2.new(1, -8, 1, if use(lock) then -(CHIP + 4) else -4)
 				end),
 				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
-					return props.Caption == true or not use(drawn)
+					return not use(drawn)
 				end),
 				Text = name,
 				TextWrapped = true,
@@ -227,18 +217,6 @@ local function Tile(scope: Scope, props: Props): Instance
 						else Theme.Paper.Text
 				end),
 				ZIndex = 8,
-			}),
-			-- the shade under the caption
-			scope:New("Frame")({
-				Name = "Foot",
-				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.fromScale(0, 1),
-				Size = UDim2.new(1, 0, 0, CAPTION),
-				BackgroundColor3 = Theme.Paper.Sunken,
-				BackgroundTransparency = 0.12,
-				Visible = captioned,
-				ZIndex = 7,
-				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			}),
 			-- a paid choice the account does not own
 			scope:New("Frame")({

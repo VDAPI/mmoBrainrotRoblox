@@ -20,7 +20,7 @@ local models: { any } = {
 		rot = 180,
 		blend = 10,
 		special = { x = -220, z = -414, w = 30, d = 14 },
-		sign = { 14.5, -46 },
+		sign = { 23, -46 },
 		clear = {},
 	},
 	-- the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the upper town
@@ -70,7 +70,7 @@ local models: { any } = {
 		rot = 180,
 		blend = 8,
 		special = { x = 226, z = -58, w = 36, d = 28 },
-		sign = { 11, -28.5 },
+		sign = { 20, -28.5 },
 		clear = {},
 	},
 	-- the Stable under the Horseshoe on Karczemna, its gate north to the lane
