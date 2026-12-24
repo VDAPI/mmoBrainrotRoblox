@@ -1468,7 +1468,7 @@ table.insert(PLACEMENTS, {
 	-- road, the respawn point (120, 300) in the yard south of the campfire
 	at = { x = 111, z = 311 },
 	rot = 322,
-	ground = { samples = { { 0, 0 }, { -30, 38 }, { 30, -27 }, { 36, 34 }, { -45, -17 } }, sink = 0.3 },
+	ground = { samples = { { 0, 0 }, { -30, 38 }, { 30, -27 }, { 36, 34 }, { -45, -17 } }, sink = 0 }, -- (v02: its packed earth, 0.12 up, lies over the lawn)
 	-- the site's flat (Data/Terrain/meadows); the north-west corner's trees level with the yard
 	pads = { { x = -45, y = 40, rIn = 24, rOut = 34, h = 0, material = "Grass" } },
 	clear = 88, -- out to its corners (the inn's and the paddock's, ~86 from the yard's middle)
