@@ -1164,6 +1164,11 @@ table.insert(PLACEMENTS, {
 -- Ashen (role "camp") and the Misty Crossroads in Duskwood (role "landmark").
 table.insert(PLACEMENTS, {
 	id = "giant_statues",
+	-- 2026-12-23 (owner: the places are too small for a fight): enlarged with the pass's top (its points 10 and 12, hollow
+	-- and level: Data/WorldWays, Data/Terrain/Passes), the frost giant and the yetis on a summit plaza 24 round
+	scale = 1.42,
+	-- a slot beside the stair's top a jump does not lead out of at this size (world_audit TRAP): filled up
+	fill = { { kind = "box", x = { -10.4, -7.8 }, y = { -52, -48.4 }, z = { -9, -1.4 } } },
 	model = "world_giant_statues_01",
 	map = "frostpeak",
 	role = "pass",

@@ -208,11 +208,11 @@ local WorldWays: { Way } = {
 			{ 70, -2742 },
 			{ 80, -2832 },
 			{ 70, -2912 },
-			{ 40, -3000 },
-			{ -10, -3060 },
+			{ 42, -2990 },
+			{ -2.4, -3038.7 }, -- 2026-12-23: 10 and 12 as far from 11 as the enlarged Statues' stair and plate reach
 			{ -35, -3130 }, -- R12: on the line 10 -> 12 (the Giants' Statues stand straight along it, Data/WorldModels)
-			{ -60, -3200 },
-			{ -70, -3290 },
+			{ -70.3, -3228.8 },
+			{ -74, -3296 },
 			{ -80, -3372 },
 			{ -90, -3432 },
 			{ -80, -3532 },
