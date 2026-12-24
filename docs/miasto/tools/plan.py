@@ -1165,6 +1165,11 @@ INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half 
     dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=-1, style="village", flat=2.0),
     dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=1, style="village", flat=2.0),
     dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=-1, style="village", flat=2.0),
+    # R31 (the critic: "the street ends after two houses, a bare wall on its axis"): on to the Rabbit Postern
+    dict(street="lowiecka", a=(269, 252), b=(290, 310), half=4.5, side=1, style="village", flat=5.0),
+    dict(street="lowiecka", a=(269, 252), b=(290, 310), half=4.5, side=-1, style="village", flat=5.0),
+    dict(street="lowiecka", a=(292, 312), b=(332, 315), half=4.5, side=1, style="village", flat=5.0),
+    dict(street="lowiecka", a=(292, 312), b=(332, 315), half=4.5, side=-1, style="village", flat=5.0),
 ]
 INFILL_OUT = {"h001", "h002", "h028", "h032"}
 
