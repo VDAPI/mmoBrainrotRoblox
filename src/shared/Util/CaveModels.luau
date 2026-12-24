@@ -189,7 +189,10 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 	end
 	if missing > 0 then
 		warn(
-			`[CaveModels] {mapId}: {missing} meshes missing in the packs of Assets.Kit.cave, e.g. {table.concat(names, ", ")} (import them again)`
+			`[CaveModels] {mapId}: {missing} meshes missing in the packs of Assets.Kit.cave, e.g. {table.concat(
+				names,
+				", "
+			)} (import them again)`
 		)
 	end
 	if not fine then
