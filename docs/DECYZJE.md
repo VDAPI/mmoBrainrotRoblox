@@ -8981,3 +8981,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Nowe 4 na klasę to strój klasy bez części warstw i z własną mapą koloru (`tools/postac/starty.py`): żadnych nowych siatek, barwniki działają.
 - Strój nosi się na koncie dla klasy (`classOutfits`), więc wybór w kreatorze zmienia go też innym postaciom tej klasy; kupionego kreator nie zdejmuje,
   póki gracz sam nie wybierze innego.
+
+## 2026-12-24 postac R18: Złoty Gryf, Kupiecki juk, ładowanie tekstur efektów
+- Rzędy `mountskin_griffin_gold` (v4) i `mountskin_dapple` (v3) wchodzą jak w R17: te same nazwy modeli i kości, do importu stary rząd, bez kodu.
+  Ikony `<id>_b` w `ui_shop_12.png` (nadal bez id, jeszcze nie wgrywać).
+- Kupiecki juk świeci: latarnia na prawym biodrze (`OLD_FX`); stary model też ma tam latarnię, więc światło pasuje przed importem i po nim. Światła
+  wszystkich rzędów liczą się do limitu świateł gracza (`WornLights`, miejsce `mount`, za zwierzakiem).
+- Tekstura efektu (Beam, Trail, ParticleEmitter) pokazuje się dopiero po załadowaniu: `client/Vfx/TextureLoad`. Własne instancje klienta: `hold`
+  (LocalTransparencyModifier). Efekty zakładane przez serwer: tag `VfxTextures.TAG` i `watch` (Enabled), bo kamera Robloxa pisze
+  LocalTransparencyModifier na postaci. Jedno ładowanie na obraz i sesję, przy błędzie 3 ponowienia, potem ukryte.
+- Ślad Zorzy: tekstura `aurora` zamiast `auroraCurtain`, kolory kryjące zamiast świecących.

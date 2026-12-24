@@ -18709,3 +18709,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 
 ## 2026-12-24 lagi: pierwsze minuty po wejściu
 - Limit czasu budowania na klatkę i ekran wejścia do końca generowania map: `TownDetailController`, `MonsterViewController`, `ScreenController`. Bez Studio.
+
+## 2026-12-24 postac R18: Złoty Gryf i Kupiecki juk w grze, ślady bez kwadratów
+- `art/mounts/gear` (2 pliki), `tools/mountgear` (`gryf_*.py`, `kon_kupiec.py`, `kon_baza.py`, `lew_baza.py`: pasek strzemienia jako metoda),
+  `Data/Cosmetics` (kolory, światło latarni), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`, `Logic/WornLights`, `Util/{WornLight,MountGear}`.
+- `Vfx/TextureLoad` i jego użycie w `Vfx/*`, `CosmeticFxController`, `EffectsController`, `TrailController`; `Data/CosmeticStyles` (Zorza).
+  Paczka: `garderoba/do_importu/R18-gryf-kupiec`. Bez Studio.

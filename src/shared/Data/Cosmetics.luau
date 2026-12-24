@@ -289,9 +289,9 @@ add("pet_frog", "pet", 400, "◆", "#5EA83A", {
 
 -- Mount skins (S97): the look of every mount the character owns (Logic/Mounts.lookWith). Sold ones like mid-range
 -- cosmetics; Morvane's and Azgor's from their bosses (Data/Mounts.BOSS_DROPS), two from quests (Reward.cosmetic).
-add("mountskin_dapple", "mountskin", 350, "»", "#B8B4AC", {
+add("mountskin_dapple", "mountskin", 350, "»", "#B8A27A", {
 	weekly = true,
-	color2 = "#5A3E24",
+	color2 = "#6E3226",
 	skin = { colors = { base = "#B8B4AC", accent = "#E4E0D6", detail = "#5A3E24" } },
 })
 add("mountskin_raven", "mountskin", 500, "»", "#24222A", {
@@ -2456,7 +2456,7 @@ mountSkin("mountskin_drake_storm", "mount_vaelgrath", 900, "※", "#203A5A", "#7
 })
 -- Royal griffin
 mountSkin("mountskin_griffin_sky", "mount_royal", 800, "☁", "#2E6DB4", "#E8EEF5")
-mountSkin("mountskin_griffin_gold", "mount_royal", 1100, "❖", "#9E1B1B", "#D4AF37")
+mountSkin("mountskin_griffin_gold", "mount_royal", 1100, "❖", "#5E1018", "#C4922F")
 mountSkin("mountskin_griffin_wild", "mount_royal", 600, "✽", "#B08A5A", "#C8553D")
 
 -- effects of the older skins, now on their gear
@@ -2471,6 +2471,8 @@ local OLD_FX: { [string]: { any } } = {
 	},
 	mountskin_spring = { { bone = "tripo::Head_1", kind = "petals", color = "#F49AC2" } },
 	mountskin_lantern = { { bone = "tripo::Head_1", kind = "light", color = "#FFC24A" } },
+	-- the pack's lantern, behind the saddle on the right: the nearest bone that does not swing with the leg
+	mountskin_dapple = { { bone = "tripo::1_Right_Limb_0", kind = "light", color = "#FFBA6E" } },
 	mountskin_s1_frost = { { bone = "tripo::Spine_2", kind = "frost", color = "#BFEFFF" } },
 }
 for _, def in LIST do
