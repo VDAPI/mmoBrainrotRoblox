@@ -132,6 +132,15 @@ local function hash(i: number, k: number): number
 	return v - math.floor(v)
 end
 
+-- a colour darkened to `k` of its light
+local function dim(hex: string, k: number): string
+	local parts = {}
+	for i = 2, 6, 2 do
+		table.insert(parts, string.format("%02X", math.round((tonumber(string.sub(hex, i, i + 1), 16) or 0) * k)))
+	end
+	return "#" .. table.concat(parts)
+end
+
 local WHITE = "#FFFFFF"
 
 type Make = (c1: string, c2: string, ready: (key: string) -> boolean) -> Scene
@@ -168,8 +177,8 @@ local function ground(
 	})
 end
 
--- A climax on the ground: a wave of light running out from the feet to `size` across. At most six styles
--- have it (a test counts them), the others leave a mark of their own.
+-- A climax on the ground: a wave of light running out from the feet to `size` across. At most three
+-- styles have it (a test counts them), the others leave a mark of their own.
 local function wave(s: Scene, color: string, size: number, at: number, seen: number, texture: string?, extra: boolean?)
 	table.insert(s.actors, {
 		kind = "flat",
@@ -309,9 +318,9 @@ scenes.herald = function(c1, c2)
 		count = 2,
 		tip = 0.4,
 		node = function(t, u)
-			local top = height(t) - 0.9
+			local top = height(t) - 1.4
 			return 0,
-				mix(top, math.max(0.1, height(t - 0.2) - 2.6), u),
+				mix(top, math.max(0.1, height(t - 0.2) - 3), u),
 				-1.1,
 				mix(1.5, 0.5, u),
 				0.85 * shown(0.2, 0.05, 0.95, 0.35, t),
@@ -321,9 +330,10 @@ scenes.herald = function(c1, c2)
 		end,
 	})
 	-- the arrowhead: each side falls away from the ridge and is cut in two faces, a long one to the point and a short one to
-	-- the barb; the light side and the dark one, a pale edge standing out from behind them, a socket under it
+	-- the barb; the light side and the dark one, a pale edge standing out from behind them, a long socket with a collar under it:
+	-- narrow, or it reads as a mouse pointer
 	local LEAN = 0.4
-	local TIP, BARB, NOTCH = { 0, 1.4 }, { 1.12, -1.05 }, { 0, -0.42 }
+	local TIP, BARB, NOTCH = { 0, 1.4 }, { 0.85, -1.05 }, { 0, -0.42 }
 	local ex, ey = BARB[1] - TIP[1], BARB[2] - TIP[2]
 	local edge = math.sqrt(ex * ex + ey * ey)
 	ex, ey = ex / edge, ey / edge
@@ -369,9 +379,9 @@ scenes.herald = function(c1, c2)
 	end
 	for _, side in { 1, -1 } do
 		for _, low in { false, true } do
-			face("#FFF0BE", side, low, 1.14, -0.13)
+			face("#EFD08A", side, low, 1.14, -0.13)
 			face(
-				if side < 0 then (if low then "#D08A20" else "#F7BE48") elseif low then "#6E3E0C" else "#A2641A",
+				if side < 0 then (if low then "#A8761F" else "#CE9A34") elseif low then "#5C360E" else "#8A5819",
 				side,
 				low,
 				1,
@@ -379,7 +389,12 @@ scenes.herald = function(c1, c2)
 			)
 		end
 	end
-	for i, row in { { 0.45, 1.9, 0.12, 0.06, "#FFFBE8" }, { -0.95, 1.15, 0.36, -0.04, "#8A5414" } } :: { { any } } do
+	local PARTS: { { any } } = {
+		{ 0.45, 1.9, 0.11, 0.06, "#FFF0C4" },
+		{ -1.13, 1.5, 0.34, -0.04, "#7E4E15" },
+		{ -1.82, 0.18, 0.48, -0.04, "#CE9A34" },
+	}
+	for i, row in PARTS do
 		table.insert(s.actors, {
 			kind = "solid",
 			shape = if i == 1 then "spike" else "rod",
@@ -407,7 +422,7 @@ scenes.herald = function(c1, c2)
 		pose = function(t)
 			local u = line(0.8, 1, t)
 			local d = 1.1 * line(0.78, 0.84, t) + 1.5 * sin(PI * line(0.98, 1.3, t))
-			return mix(1.1, 0.03, u),
+			return mix(0.85, 0.03, u),
 				height(t) + mix(-0.95, 1.5, u),
 				-0.5,
 				0,
@@ -468,7 +483,7 @@ scenes.sunrise = function(c1, c2)
 		end,
 	})
 	-- the rays, from the whole rim: long ones, short dark ones between them; pale at the sun, gold at the point. Each grows
-	-- from nothing, one after another from the top down both sides, and draws back into its own point at the end
+	-- from nothing, one after another from the top down both sides; they die out whole, before the sun does
 	for i = 0, 15 do
 		local long = if i == 0 then 2.2 elseif i % 2 == 0 then 2.45 else 1.6
 		local a0 = i * TAU / 16
@@ -485,10 +500,10 @@ scenes.sunrise = function(c1, c2)
 			extra = i % 2 == 1,
 			node = function(t, u)
 				local grown = spring(from, from + 0.24, t) * (1 + 0.07 * sin(5 * t + 2.4 * i) * line(1, 1.2, t))
-				local go = ease(1.55 + 0.012 * order, 1.95 + 0.012 * order, t)
+				local go = ease(1.45 + 0.006 * order, 1.73 + 0.006 * order, t)
 				local a = a0 + 0.06 * sin(t * 2.2)
-				local r = 1.28 + long * grown * mix(0.75 * go, 1, u)
-				local wide = (if i % 2 == 0 then 0.62 else 0.5) * math.min(1, 1.6 * grown) * (1 - 0.7 * go)
+				local r = 1.28 + long * grown * u + 0.25 * go
+				local wide = (if i % 2 == 0 then 0.62 else 0.5) * math.min(1, 1.6 * grown)
 				local seen = if t < from then 0 else 1 - go
 				return sin(a) * r, height(t) + cos(a) * r, -0.95 - 0.04 * (i % 2), wide * (1 - u), seen, 0, 0, 0
 			end,
@@ -539,7 +554,7 @@ end
 
 -- 3. Runes: a circle is drawn, six carved stones rise out of it, close into a ring over the head and answer ----------
 scenes.runes = function(c1, c2)
-	local s = begin("runes", 2.4, 1.32, 8, c1)
+	local s = begin("runes", 2.4, 1.32, 8, "#E4E2DE") -- a blue light would paint the grey stones blue
 	-- the circle: dim while the stones climb, bright and wide when they answer
 	table.insert(s.actors, {
 		kind = "flat",
@@ -571,7 +586,7 @@ scenes.runes = function(c1, c2)
 				kind = "solid",
 				shape = if part == 0 then "slab" else "spike",
 				half = if part == 0 then nil elseif left then 1 else 2,
-				color = "#5A6474",
+				color = "#77746F", -- a warm grey: the night turns it to plain stone
 				material = "Slate",
 				pose = function(t)
 					local x, y, z, a, k = place(t)
@@ -670,7 +685,7 @@ scenes.runes = function(c1, c2)
 end
 
 -- 4. Embers: the ground cracks, a wall of fire stands up behind the back and throws out lumps of lava -------------------------------
-scenes.eruption = function(c1, c2)
+scenes.eruption = function(c1, c2, ready)
 	local s = begin("eruption", 2.3, 0.98, 4, c1)
 	ground(s, "glow", c1, 8, 0, 0.45, 2.1, 0.75)
 	ground(s, "cracks", c2, 9, 0, 0.42, 2.3, 1)
@@ -683,6 +698,11 @@ scenes.eruption = function(c1, c2)
 		{ 2.45, 5.6, 0.13, "#FFA63A", "#D8401C" },
 		{ -0.35, 8.1, 0.12, "#FFC24A", "#F0701E" },
 	} :: { { any } }
+	-- the picture's lowest third is clear: it stands that much deeper and is drawn taller. Its stand-in has a whole foot
+	local grown, root = 1.36, 0.2
+	if not ready("fireTongue") then
+		grown, root = 1, 0.455
+	end
 	for i, row in FIRE do
 		local from = 0.42 + row[3]
 		table.insert(s.actors, {
@@ -698,15 +718,16 @@ scenes.eruption = function(c1, c2)
 					* (1 + 0.06 * sin(15 * t + 2.3 * i))
 					* (1 - 0.72 * go)
 				local lean = 0.05 * sin(9 * t + 1.9 * i) - 0.03 * row[1]
-				local y = 0.455 * tall + 0.4 * hash(i, 9) - 0.2
+				local high = tall * grown
+				local y = root * high + 0.4 * hash(i, 9) - 0.2
 				return row[1] + sin(-lean) * y,
 					y,
 					-1.9 + 0.05 * i,
 					0,
 					0,
 					lean,
-					0.62 * tall ^ 0.92,
-					tall,
+					0.62 * tall ^ 0.92 * (0.5 + 0.5 * grown),
+					high,
 					0,
 					if t < from then 0 else 0.96 * (1 - go)
 			end,
@@ -720,7 +741,7 @@ scenes.eruption = function(c1, c2)
 		if sin(a) > 0 and math.abs(cos(a)) < 0.6 then
 			a = if cos(a) >= 0 then rad(50) else rad(130) -- none flies up before the figure
 		end
-		local away = 2.5 + 1 * hash(i, 2)
+		local away = 1.88 + 0.75 * hash(i, 2)
 		local up = 20 + 3 * hash(i, 3)
 		local from = 0.44 + 0.03 * i
 		local extra = i % 2 == 1
@@ -786,6 +807,21 @@ scenes.eruption = function(c1, c2)
 				end,
 			})
 		end
+		-- where it strikes the ground: a flash of 0.15 s
+		local land = from + 2 * up / G
+		table.insert(s.actors, {
+			kind = "image",
+			texture = "hitStar",
+			color = "#FFD27A",
+			extra = extra,
+			stay = true,
+			pose = function(t)
+				local u = line(land - 0.02, land + 0.13, t)
+				local x, _, z = where(land)
+				local d = 2.9 * size * mix(0.55, 1, 1 - (1 - u) ^ 2)
+				return x, 0.35 * size, z + 0.4, 0, 0, i, d, d * 0.8, 0, if u <= 0 or u >= 1 then 0 else (1 - u) ^ 0.5
+			end,
+		})
 		-- the fire on it, licking away from where it flies
 		table.insert(s.actors, {
 			kind = "image",
@@ -895,11 +931,13 @@ scenes.icecrown = function(c1, c2)
 				return x, y, z, lean, turn, 0, 0.95 * grow, l, 0.7 * grow, if t < from or t > 1.55 then 0 else 0.92
 			end,
 		})
-		-- each breaks in two small crystals that fly apart, tumbling
+		-- each breaks in two that fly apart, tumbling: splinters and lumps, from 0.4 to 1.3 of the middle size
 		for k = 0, 1 do
 			local turn = a + 1.1 + (k - 0.5) * 0.6
-			local fast = 3.6 + 3 * hash(i, k + 5)
-			local small = 0.3 + 0.2 * hash(i, k + 2)
+			local share = ((i * 2 + k) * 5 % 14) / 13 -- every size once, none beside its like
+			local small = 0.38 * mix(0.4, 1.3, share)
+			local slim = 1.1 + 0.8 * hash(i, k + 2)
+			local fast = mix(6.6, 3.4, share) + 0.8 * hash(i, k + 5) -- the small ones fly further
 			table.insert(s.actors, {
 				kind = "solid",
 				shape = "spike",
@@ -918,9 +956,9 @@ scenes.icecrown = function(c1, c2)
 						rad(20) + (5 + 4 * hash(i, 8)) * age,
 						turn,
 						(if k == 0 then 6 else -7) * age,
-						1.5 * d,
-						3.1 * d,
-						1.2 * d,
+						slim * d,
+						(4.4 - 0.8 * slim) * d,
+						0.8 * slim * d,
 						if age > 0 then 0.95 else 0
 				end,
 			})
@@ -1095,7 +1133,7 @@ scenes.antlers = function(c1, c2)
 				side * (x0 + sin(bend) * tine[3]),
 				y0 + cos(bend) * tine[3] + 0.05,
 				0,
-				1.5,
+				1.05,
 				0.95 + 0.09 * i,
 				0.5,
 				i == 4
@@ -1175,7 +1213,7 @@ scenes.bloom = function(c1, c2, ready)
 				extra = k == 2 or i == 1,
 				pose = function(t)
 					local d = 0.95 * spring(from, from + 0.28, t)
-					local fall = into(1.7 + 0.08 * i, 2.4, t)
+					local fall = into(1.5 + 0.08 * i, 2.2, t)
 					local way = if x >= 0 then 1 else -1
 					return x * (1 + 0.16 * line(from, from + 0.3, t)) + 0.4 * fall * sin(t * 6 + i),
 						y - 2.6 * fall,
@@ -1186,7 +1224,7 @@ scenes.bloom = function(c1, c2, ready)
 						d * 0.7,
 						d,
 						0,
-						if t < from then 0 else 1 - into(2, 2.4, t)
+						if t < from then 0 else 1 - into(1.8, 2.2, t)
 				end,
 			})
 		end
@@ -1208,6 +1246,7 @@ scenes.bloom = function(c1, c2, ready)
 	for row, r in ROWS do
 		for i, deg in r.at do
 			local a = rad(deg)
+			local way = if deg > 0 or (deg == 0 and row == 1) then 1 else -1 -- it leaves to this side, so none falls on the head
 			table.insert(s.actors, {
 				kind = "image",
 				texture = "flowerPetal",
@@ -1216,21 +1255,21 @@ scenes.bloom = function(c1, c2, ready)
 				extra = math.abs(deg) == 78,
 				pose = function(t)
 					local open = spring(0.92 + 0.1 * row, 1.3 + 0.1 * row, t)
-					local go = into(1.68 + 0.04 * i, 2.4, t)
+					local go = into(1.5 + 0.03 * i, 2.2, t)
 					local long = r.long * mix(0.45, 1, open) * (1 - 0.12 * math.abs(deg) / 78)
 					local turn = a * mix(0.12, 1, open) + 0.05 * sin(t * 3 + i) * open
 					-- the picture's point is its foot: it stands in the heart
 					local x, y = sin(turn) * long * 0.47, cos(turn) * long * 0.47
-					return x * (1 + 1.3 * go) + 0.5 * go * sin(5 * t + i),
-						HEART + y - 3.4 * go,
+					return x + (2.6 - 0.35 * math.abs(x)) * way * go,
+						HEART + y - 2 * go * go,
 						r.z + 0.02 * i,
 						0,
 						0,
-						-turn + 1.6 * go * (if x > 0 then 1 else -1),
+						-turn - 0.9 * go * way,
 						long * mix(0.26, 0.5, open),
 						long,
 						0,
-						if t < 0.82 then 0 else line(0.82, 0.92, t) * (1 - into(2, 2.4, t))
+						if t < 0.82 then 0 else line(0.82, 0.92, t) * (1 - into(1.8, 2.2, t))
 				end,
 			})
 		end
@@ -1258,9 +1297,20 @@ scenes.bloom = function(c1, c2, ready)
 end
 
 -- 8. The streak's flame: twelve fires climb in a spiral into a ring turning round one great flame ---------------------
-scenes.flamewheel = function(c1, c2)
+scenes.flamewheel = function(c1, c2, ready)
 	local s = begin("flamewheel", 2.4, 1.4, 8, c1)
-	shine(s, c2, 7, 0, 1.15, 0.5, true)
+	-- the fires burn a ring into the ground; its embers glow up to the climax and die with the flame
+	ground(s, "scorch", if ready("scorch") then WHITE else "#3A241A", 8.8, 0, 0.45, 2.35, 0.95)
+	table.insert(s.actors, {
+		kind = "flat",
+		texture = "glow",
+		color = "#FF8A34",
+		stay = true,
+		pose = function(t)
+			local heat = 0.4 + 0.12 * sin(9 * t) + 0.35 * ease(0.9, 1.4, t)
+			return 0, 0.08, 0, 0, 0, 0, 8, 8, 0, heat * shown(0, 0.2, 2.3, 0.8, t)
+		end,
+	})
 	-- they climb in a spiral and close into a ring that goes on turning round the great flame; three sizes of them
 	local SIZES = { 1.5, 0.8, 1.1 }
 	for i = 0, 11 do
@@ -1297,7 +1347,7 @@ scenes.flamewheel = function(c1, c2)
 	local TONGUES = {
 		{ -0.62, 0.26, 3.5, "#FF8A2E", "#B92C14" },
 		{ 0.66, -0.24, 3.1, "#FF8A2E", "#C4341A" },
-		{ 0.05, 0, 4.6, "#FFB23E", "#D8401C" },
+		{ 0.05, 0, 4.3, "#FFB23E", "#D8401C" },
 		{ -0.04, 0.03, 3.1, "#FFD25E", "#FF9A34" },
 	} :: { { any } }
 	for i, row in TONGUES do
@@ -1345,8 +1395,6 @@ scenes.flamewheel = function(c1, c2)
 		end,
 	})
 	gleam(s, "glow", c2, 0, 8.4, -1, 4.2, 1.15, 1)
-	wave(s, c1, 8, 1.2, 1)
-	shine(s, "#FF9A3A", 7.5, 1.12, 2.3, 0.7)
 	table.insert(s.bursts, {
 		at = 1.2,
 		texture = "spark",
@@ -1433,7 +1481,7 @@ scenes.hoarfrost = function(c1, c2)
 	table.insert(s.actors, {
 		kind = "flat",
 		texture = "rime",
-		color = c2,
+		color = "#CBE4FF", -- 15% of blue in it
 		stay = true,
 		pose = function(t)
 			local d = 9.6 * (0.3 + 0.55 * out(0.75, 1.3, t) + 0.15 * out(1.6, 2, t))
@@ -1481,19 +1529,24 @@ scenes.hoarfrost = function(c1, c2)
 	return s
 end
 
--- 10. Snowstorm: three ribbons of wind turn as a funnel round the figure, it bursts into a wide crown of snow ----------
+-- 10. Snowstorm: three ribbons of wind turn as a funnel round the figure, it bursts into a cloud with a wreath of six
+-- snowflakes round a great one ------------------------------------------------------------------------------------
 scenes.blizzard = function(c1, c2)
 	local s = begin("blizzard", 2.5, 1.5, 7.5, c1)
-	local BURST, HIGH = 1.3, 7.9
+	local BURST, HIGH = 1.3, 8.2
 	ground(s, "swirl", c1, 8.4, 0, 0.35, 1.5, 0.85, -7, true)
 	-- the snow it blows off the ground
-	ground(s, "dustRing", c1, 11, BURST - 0.05, 2, 2.45, 0.85, 0.5)
+	ground(s, "dustRing", c1, 9.2, BURST - 0.05, 2, 2.45, 0.7, 0.5)
 	-- a place in the funnel: narrow at the feet, wide over the head; it leans towards the camera, so its turns read as
 	-- round loops and not as corners
 	local function funnel(a: number, y: number, t: number): (number, number, number)
-		local r = (1.55 + 0.27 * y) * mix(0.75, 1, ease(0, 0.5, t)) * (1 - 0.16 * ease(1.08, BURST, t))
-			+ 2.2 * out(BURST, 1.75, t)
+		local r = (1.5 + 0.24 * y) * mix(0.75, 1, ease(0, 0.5, t)) * (1 - 0.16 * ease(1.08, BURST, t))
+			+ out(BURST, 1.75, t)
 		return sin(a) * r, y - 0.12 * r * cos(a), cos(a) * r
+	end
+	-- what passes before the figure lets it through
+	local function clear(a: number, y: number, left: number): number
+		return mix(1, left, ease(0.2, 0.75, cos(a)) * (1 - ease(6, 7.2, y)))
 	end
 	for k = 0, 2 do
 		table.insert(s.actors, {
@@ -1505,15 +1558,16 @@ scenes.blizzard = function(c1, c2)
 			node = function(t, u)
 				-- nearly a whole loop each, one over the other: together they are the funnel
 				local a = (9.5 - 0.8 * k) * t + 2.2 * k + 5.6 * u
-				local x, y, z = funnel(a, 0.5 + (2.9 * k + 2.3 * u) * ease(0.05 * k, 0.55, t), t)
+				local high = 0.5 + (2.9 * k + 2.3 * u) * ease(0.05 * k, 0.55, t)
+				local x, y, z = funnel(a, high, t)
 				-- both ends run out to nothing, and the whole ribbon with the burst
 				local ends = sin(PI * u)
-				local wide = 1.9 * math.sqrt(ends) * (1 + 0.8 * out(BURST, 1.75, t))
+				local wide = 1.7 * math.sqrt(ends) * (1 + 0.35 * out(BURST, 1.75, t))
 				return x,
 					y,
 					z,
 					wide,
-					math.min(1, 1.5 * ends) * shown(0, 0.12, 1.72, 0.42, t),
+					math.min(1, 1.5 * ends) * shown(0, 0.12, 1.62, 0.34, t) * clear(a, high, 0.3),
 					0.75 * sin(a),
 					0.66,
 					0.75 * cos(a)
@@ -1523,111 +1577,154 @@ scenes.blizzard = function(c1, c2)
 	local function burst(t: number): number
 		return out(BURST, 1.62, t)
 	end
-	-- the crown: a ring of big flakes, every other one higher, on a ring of snow clouds
-	local SIZES = { 1.6, 1, 1.3 }
-	for i = 0, 11 do
-		local size = SIZES[i % 3 + 1]
-		local y0 = 0.8 + 0.66 * i
+	-- the wreath: six flakes of one kind, thrown out of the funnel to even places round the great one. It stands
+	-- upright behind the head, so it is an even ring from the camera and no flake comes down before the helmet
+	for i = 0, 5 do
+		local even = (i + 0.5) * TAU / 6
 		table.insert(s.actors, {
 			kind = "image",
-			texture = if i % 3 == 0 then "frostStar" else "snowflake",
-			color = if i % 3 == 0 then WHITE elseif i % 3 == 1 then "#A9D2F2" else c1,
-			extra = i % 3 == 1,
+			texture = "frostStar",
+			color = if i % 2 == 0 then WHITE else "#C4E2FA",
 			pose = function(t)
 				local open = burst(t)
-				local even = i * TAU / 12
-				-- in the funnel each has a place of its own; the burst throws them out as an even ring
-				local a0 = i * 2.4 + 9 * math.min(t, BURST)
-				local x0, y1, z0 = funnel(a0, y0 * ease(0, 0.6, t), math.min(t, BURST))
-				local a = even + 0.5 * (t - BURST)
 				local free = math.max(0, t - BURST)
-				local r = 3.7 + 0.6 * free
-				local up = HIGH
-					+ (if i % 2 == 0 then 1.15 else -0.25)
-					+ 0.9 * sin(PI * line(BURST, 1.9, t))
-					- 1.6 * free * free
-				local d = size * mix(0.55, 1, open)
+				local a0 = i * 2.4 + 9 * math.min(t, BURST)
+				local high = (0.8 + 1.3 * i) * ease(0, 0.6, t)
+				local x0, y0, z0 = funnel(a0, high, math.min(t, BURST))
+				local a = even + 0.16 * (free - 0.4)
+				local r = 3.25 + 0.2 * free
+				local low = cos(a) < 0
+				local d = 1.65 * mix(0.55, 1, open)
+				-- the low ones go first, before they could come down on the shoulders
+				local seen = if low
+					then shown(0.05 + 0.03 * i, 0.12, 2.25, 0.35, t)
+					else shown(0.05 + 0.03 * i, 0.12, 2.5, 0.45, t)
 				return mix(x0, sin(a) * r, open),
-					mix(y1, up, open),
-					mix(z0, cos(a) * r, open),
+					mix(y0, HIGH + 0.35 + 0.6 * r * cos(a) - 0.4 * free * free, open),
+					mix(z0, -1, open),
 					0,
 					0,
-					1.6 * t * (if i % 2 == 0 then 1 else -1) + i,
+					0.9 * t * (if i % 2 == 0 then 1 else -1) + i,
 					d,
 					d,
 					0,
-					shown(0.05 + 0.03 * i, 0.12, 2.5, 0.5, t)
+					seen * mix(clear(a0, high, 0), 1, open)
 			end,
 		})
 	end
+	-- the great flake over the middle
 	table.insert(s.actors, {
-		kind = "flat",
-		texture = "dustRing",
-		color = c1,
+		kind = "image",
+		texture = "frostStar",
+		color = WHITE,
 		pose = function(t)
-			local d = 2 + 8.2 * burst(t) + 1.6 * math.max(0, t - BURST)
+			local free = math.max(0, t - BURST)
+			local d = 2.7 * spring(BURST - 0.08, 1.6, t)
 			return 0,
-				HIGH - 0.1 - 0.8 * into(1.7, 2.5, t),
+				HIGH + 0.35 - 0.3 * free * free,
+				0.2,
 				0,
 				0,
-				0.8 * t,
-				0,
+				0.35 * t,
 				d,
 				d,
 				0,
-				0.9 * shown(BURST, 0.06, 2.4, 0.7, t)
+				shown(BURST - 0.08, 0.08, 2.5, 0.5, t)
 		end,
 	})
+	-- the cloud they come out of, at most 8.5 studs across
 	for i = 0, 6 do
 		local a = i * TAU / 7 + 0.3
 		table.insert(s.actors, {
 			kind = "image",
 			texture = "dust",
-			color = c1,
+			color = "#BCD6EE",
 			extra = i % 2 == 1,
 			pose = function(t)
 				local open = burst(t)
-				local r = 0.6 + 3 * open + 0.8 * math.max(0, t - BURST)
-				local d = (3 + 0.8 * hash(i, 3)) * mix(0.4, 1, open) * (1 + 0.35 * line(1.6, 2.4, t))
+				local r = 0.5 + 1.9 * open + 0.2 * math.max(0, t - BURST)
+				local d = (2.2 + 0.5 * hash(i, 3)) * mix(0.4, 1, open)
 				return sin(a) * r,
-					HIGH + 0.1 + 0.5 * hash(i, 4) - 0.8 * into(1.7, 2.5, t),
-					cos(a) * r - 0.4,
+					HIGH - 0.35 + 0.5 * hash(i, 4) - 0.3 * into(1.7, 2.5, t),
+					cos(a) * r - 1.6,
 					0,
 					0,
-					i + 0.6 * t,
+					0.25 * sin(i + t),
 					d * 1.4,
 					d,
 					0,
-					0.42 * shown(BURST, 0.08, 2.35, 0.65, t)
+					0.55 * shown(BURST, 0.08, 2.35, 0.65, t)
 			end,
 		})
 	end
-	gleam(s, "glow", "#CFE8FF", 0, HIGH, -0.8, 6.5, BURST - 0.1, 0.6)
+	gleam(s, "glow", "#CFE8FF", 0, HIGH + 0.5, -0.8, 6, BURST - 0.1, 0.6)
+	-- the small snow: particles
 	table.insert(s.bursts, {
 		at = BURST,
 		texture = "glow",
 		color = c1,
-		count = 26,
+		count = 22,
 		x = 0,
 		y = HIGH - 0.4,
 		z = 0,
 		box = { 3, 0.4, 3 },
 		spread = 72,
-		speed = { 7, 13 },
+		speed = { 5, 9 },
 		life = { 0.7, 1.15 },
-		rise = -9,
+		rise = -8,
 		drag = 2,
-		size = { 0.42, 0.16 },
+		size = { 0.36, 0.14 },
 		seen = { 1, 0.1 },
+	})
+	table.insert(s.bursts, {
+		at = BURST + 0.02,
+		texture = "snowflake",
+		color = "#D6ECFF",
+		count = 12,
+		x = 0,
+		y = HIGH + 0.2,
+		z = -0.4,
+		box = { 4.4, 1.6, 2.4 },
+		spread = 80,
+		speed = { 2, 5 },
+		life = { 0.7, 1.05 },
+		rise = -5,
+		drag = 1.5,
+		size = { 0.5, 0.3 },
+		seen = { 0.9, 0 },
+		spin = 120,
 	})
 	return s
 end
 
 -- 11. Aurora: a line of light runs round over the head and unfurls into hanging curtains ------------------------------
-scenes.curtain = function(c1, c2)
+scenes.curtain = function(c1, c2, ready)
 	local s = begin("curtain", 2.4, 1.15, 8, c1)
-	-- its light on the ground: a green pool and a violet one, wandering round each other
-	for i, hue in { "#4FE0A4", "#9A78F0" } do
+	-- the curtain mirrored in the ground, long from side to side, swaying with it; until that picture is uploaded a green
+	-- pool and a violet one, wandering round each other
+	if ready("auroraGround") then
+		table.insert(s.actors, {
+			kind = "flat",
+			texture = "auroraGround",
+			color = WHITE,
+			stay = true,
+			pose = function(t)
+				local d = 9.2 * mix(0.45, 1, out(0.35, 1.05, t))
+				return 0.3 * sin(2.2 * t),
+					0.06,
+					0.7,
+					0,
+					0.07 * sin(1.7 * t),
+					0,
+					d,
+					d,
+					0,
+					0.9 * shown(0.35, 0.4, 2.35, 0.7, t)
+			end,
+		})
+	end
+	local pools: { string } = if ready("auroraGround") then {} else { "#4FE0A4", "#9A78F0" }
+	for i, hue in pools do
 		table.insert(s.actors, {
 			kind = "flat",
 			texture = "glow",
@@ -1774,7 +1871,7 @@ scenes.arch = function(c1, c2)
 			color = c1,
 			stay = true,
 			pose = function(t)
-				local d = 4.6 * out(0, 0.3, t) + 1.4 * out(MEET, MEET + 0.3, t)
+				local d = 3.2 * out(0, 0.3, t) + 1 * out(MEET, MEET + 0.3, t)
 				return side * 3.6, 0.06, -0.6, 0, 0, 0, d, d, 0, 0.62 * shown(0, 0.1, 2.3, 0.7, t)
 			end,
 		})
@@ -1883,8 +1980,8 @@ scenes.phases = function(c1, c2)
 	})
 	-- moonlight: a shaft widening over the character down to the ground, where it draws the moon's own face
 	shaft(s, c1, c2, 8.3, 8.4, -1, 1.3, 2.25, 0.8)
-	ground(s, "moonFull", c1, 8.6, 1.34, 1.62, 2.35, 0.55, 0.15)
-	shine(s, c2, 9, 1.32, 2.3, 0.5)
+	ground(s, "moonFull", dim(c1, 0.8), 8.6, 1.34, 1.62, 2.35, 0.55, 0.15)
+	shine(s, c2, 9, 1.32, 2.3, 0.4)
 	table.insert(s.bursts, {
 		at = 1.45,
 		texture = "star",
@@ -2075,7 +2172,7 @@ LevelUpScene.WOLF = table.freeze({
 scenes.howl = function(c1, c2)
 	local s = begin("howl", 2.4, 1.35, 8, c1)
 	local W = LevelUpScene.WOLF
-	local MID = 8.6
+	local MID = 8
 	local function lift(t: number): number
 		return rad(-7) + rad(39) * ease(0.86, 1.18, t) - rad(5) * sin(PI * line(1.18, 1.9, t))
 	end
@@ -2213,7 +2310,7 @@ end
 -- 16. Moonrise: a great crescent rises straight up from behind the back, stars come out behind it, mist on the ground ---
 scenes.moonrise = function(c1, c2)
 	local s = begin("moonrise", 2.4, 1.3, 8.5, c1)
-	local TOP, SIZE = 8.5, 5.5
+	local TOP, SIZE = 8, 5.5
 	local function height(t: number): number
 		return mix(2.2, TOP, ease(0.1, 0.95, t)) + 0.5 * into(1.9, 2.4, t)
 	end
@@ -2247,11 +2344,11 @@ scenes.moonrise = function(c1, c2)
 	shaft(s, c2, c1, 7.3, 6, -2, 0.2, 2.15, 0.55, function(t)
 		return height(t) - 1.2
 	end)
-	-- stars come out behind it one after another, in an arch from side to side
+	-- stars come out behind it one after another, in an arch from side to side, clear of its horn
 	for i = 0, 8 do
 		local a = rad(-82 + 164 * i / 8)
 		local from = 0.86 + 0.055 * i
-		local size = if i % 2 == 0 then 1.25 else 0.8
+		local size = if i % 2 == 0 then 1.1 else 0.75
 		table.insert(s.actors, {
 			kind = "image",
 			texture = "star",
@@ -2261,7 +2358,7 @@ scenes.moonrise = function(c1, c2)
 				local flash = 1 + 0.5 * sin(PI * line(from, from + 0.3, t))
 				local d = size * spring(from, from + 0.2, t) * flash * (1 + 0.12 * sin(8 * t + 2 * i))
 				return sin(a) * 3.9,
-					6.9 + cos(a) * 3.75 + 0.5 * into(1.9, 2.4, t),
+					7.7 + cos(a) * 3.05 + 0.5 * into(1.9, 2.4, t),
 					-2.3,
 					0,
 					0,

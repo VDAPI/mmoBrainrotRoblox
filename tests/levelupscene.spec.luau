@@ -105,7 +105,7 @@ describe("LevelUpScene", function()
 	end)
 
 	it(
-		"the wave of light on the ground (texture ring) is in at most six scenes; every scene leaves a mark of its own",
+		"the wave of light on the ground (texture ring) is in at most three scenes; every scene leaves a mark of its own",
 		function()
 			local waves = 0
 			for _, entry in looks do
@@ -124,7 +124,7 @@ describe("LevelUpScene", function()
 					waves += if ring and not reduced then 1 else 0
 				end
 			end
-			expect(waves <= 6).toBe(true)
+			expect(waves <= 3).toBe(true)
 		end
 	)
 

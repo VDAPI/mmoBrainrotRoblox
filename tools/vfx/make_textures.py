@@ -45,6 +45,8 @@ from vfx_draw import (  # noqa: E402
 )
 
 from levelup_textures import (  # noqa: E402
+    draw_scorch,
+    draw_aurora_ground,
     draw_aurora,
     draw_band_soft,
     draw_corona,
@@ -1403,6 +1405,8 @@ TEXTURES = [
     ("lightShaft", "light_shaft.png", 256, 512, "particle", None, None, False, draw_light_shaft),
     ("voiceArc", "voice_arc.png", 256, 256, "beam", None, None, False, draw_voice_arc),
     ("wreath", "wreath.png", 512, 512, "beam", None, None, False, draw_wreath),
+    ("scorch", "scorch.png", 512, 512, "beam", None, None, False, draw_scorch),
+    ("auroraGround", "aurora_ground.png", 512, 512, "beam", None, None, False, draw_aurora_ground),
 ]
 
 

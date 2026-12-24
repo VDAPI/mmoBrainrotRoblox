@@ -334,13 +334,13 @@ def draw_fire_tongue(key, w, h):
             t = up / tall
             if not 0 < t < 1:
                 continue
-            half = wide * (1 - t) ** 0.8 * 1.12 * math.sin(math.pi / 2 * min(1, (t + 0.002) / 0.24)) ** 0.6
+            half = wide * (1 - t) ** 0.8 * 1.12 * math.sin(math.pi / 2 * min(1, (t + 0.002) / 0.5)) ** 1.2
             mid = root + bend * math.sin(t * freq) * t ** 0.7 + 0.1 * root * t
             best = max(best, 1 - abs(u - mid) / max(0.004, half))
         if best <= 0:
             return 0.0, 0.0
         f = best + (n(x, y) - 0.5) * 0.22
-        alpha = smoothstep(0.02, 0.14, f) * smoothstep(0.0, 0.42, up)  # its foot dies away: no round bottom
+        alpha = smoothstep(0.02, 0.14, f) * smoothstep(0.15, 0.52, up)  # its lowest third is clear: no round bottom, no flat one
         low = 1 - clamp01(up / 0.75)
         v = 0.5 + 0.24 * smoothstep(0.24, 0.32, f) + 0.26 * smoothstep(0.62 - 0.14 * low, 0.74 - 0.14 * low, f)
         return v, alpha
@@ -503,11 +503,17 @@ def draw_rime(key, w, h):
                 x, y = x + math.cos(b) * step, y + math.sin(b) * step
 
         for ring, (count, start, lo, hi, fill) in enumerate(
-            ((14, 0.03, 0.07, 0.12, 120), (26, 0.12, 0.07, 0.13, 165), (34, 0.2, 0.07, 0.15, 225), (38, 0.28, 0.06, 0.16, 255))):
+            ((14, 0.03, 0.07, 0.12, 120), (26, 0.12, 0.07, 0.13, 165), (34, 0.2, 0.07, 0.15, 215))):
             for i in range(count):
                 a = (i + rng.uniform(-0.4, 0.4)) / count * TAU + ring
                 r = start + rng.uniform(-0.035, 0.035)
                 feather(0.5 + math.cos(a) * r, 0.5 + math.sin(a) * r, a + rng.uniform(-0.8, 0.8), rng.uniform(lo, hi), 0.006, fill)
+
+        # the rim: long strong twigs reaching out of the white
+        for i in range(30):
+            a = (i + rng.uniform(-0.35, 0.35)) / 30 * TAU
+            r = 0.265 + rng.uniform(-0.03, 0.03)
+            feather(0.5 + math.cos(a) * r, 0.5 + math.sin(a) * r, a + rng.uniform(-0.45, 0.45), rng.uniform(0.12, 0.215), 0.0105, 255)
 
     sharp = supersample(body, w, h)
     halo = blur(sharp, w * 0.014).point(lambda v: int(v * 0.62))
@@ -517,10 +523,10 @@ def draw_rime(key, w, h):
 
     def patch(x, y):
         r = math.hypot(x / w - 0.5, y / h - 0.5) + 0.16 * (n(x, y) - 0.5)
-        return 0.5 * (1 - smoothstep(0.3, 0.4, r)) * (0.45 + 0.9 * grain(x, y)) * (0.6 + 0.4 * smoothstep(0.05, 0.25, r))
+        return 0.5 * (1 - smoothstep(0.26, 0.36, r)) * (0.45 + 0.9 * grain(x, y)) * (0.6 + 0.4 * smoothstep(0.05, 0.25, r))
 
     white = ImageChops.lighter(ImageChops.lighter(sharp, halo), field(w, h, patch))
-    return multiply(white, field(w, h, lambda x, y: 1 - smoothstep(0.42, 0.485, math.hypot(x / w - 0.5, y / h - 0.5))))
+    return multiply(white, field(w, h, lambda x, y: 1 - smoothstep(0.455, 0.492, math.hypot(x / w - 0.5, y / h - 0.5))))
 
 
 def draw_light_shaft(key, w, h):
@@ -601,3 +607,79 @@ def draw_wreath(key, w, h):
     grey = Image.composite(grey, Image.new("L", (w, h), 215), alpha)
     alpha = multiply(ImageChops.lighter(alpha, halo), edge_window(w, h, 0.02, 0.02))
     return Image.merge("RGBA", (grey, grey, grey, alpha))
+
+
+# --- v4: a burnt ring, the northern lights on the ground ----------------------------------------------------------------
+def draw_scorch(key, w, h):
+    """A ring burnt into the ground: ragged char, embers glowing in its cracks, hottest halfway across."""
+    rng = rng_for(key)
+    edge = noise_sampler(value_noise(rng, w, h, 11, 4), w, h)
+    grain = noise_sampler(value_noise(rng, w, h, 40, 3), w, h)
+    heat = noise_sampler(value_noise(rng, w, h, 6, 2), w, h)
+    # the char is broken in plates; the cracks run between the nearest two of these
+    plates = []
+    for ring, (count, at) in enumerate(((13, 0.2), (19, 0.28), (25, 0.36), (30, 0.44))):
+        for i in range(count):
+            a = (i + rng.uniform(-0.32, 0.32)) / count * TAU + ring * 0.7
+            r = at + rng.uniform(-0.022, 0.022)
+            plates.append((0.5 + r * math.cos(a), 0.5 + r * math.sin(a)))
+    out = Image.new("RGBA", (w, h))
+    px = out.load()
+    for j in range(h):
+        for i in range(w):
+            x, y = (i + 0.5) / w, (j + 0.5) / h
+            r = math.hypot(x - 0.5, y - 0.5)
+            if r > 0.49 or r < 0.1:
+                px[i, j] = (40, 24, 18, 0)
+                continue
+            q = r + 0.13 * (edge(i, j) - 0.5)
+            char = smoothstep(0.17, 0.25, q) * (1 - smoothstep(0.4, 0.46, q)) * (1 - smoothstep(0.43, 0.468, r))
+            one, two_ = 9.0, 9.0
+            for cx, cy in plates:
+                d = (x - cx) ** 2 + (y - cy) ** 2
+                if d < one:
+                    one, two_ = d, one
+                elif d < two_:
+                    two_ = d
+            gap = math.sqrt(two_) - math.sqrt(one)
+            hot = clamp01(1.5 * heat(i, j) - 0.12) * (1 - smoothstep(0.07, 0.15, abs(q - 0.315)))
+            crack = (1 - smoothstep(0.003, 0.012 + 0.008 * hot, gap)) * hot
+            glow = (1 - smoothstep(0.0, 0.05, gap)) * hot * 0.55
+            v = 0.55 + 0.9 * (grain(i, j) - 0.5) + 0.35 * smoothstep(0.01, 0.05, gap)
+            c = [38 * v, 25 * v, 21 * v]
+            c = [c[k] + ((214, 66, 18)[k] - c[k]) * glow for k in range(3)]
+            c = [c[k] + ((255, 184, 78)[k] - c[k]) * crack for k in range(3)]
+            px[i, j] = (*(int(max(0, min(255, k))) for k in c), int(255 * max(0.86 * char, crack * char)))
+    return out
+
+
+def draw_aurora_ground(key, w, h):
+    """The northern lights mirrored in the ground: two long folds from side to side, violet on the left to green on the
+    right, a bright edge towards the viewer, rays running back from it."""
+    rng = rng_for(key)
+    waves = [(n, rng.uniform(0, TAU), k) for n, k in ((3, 0.3), (7, 0.26), (13, 0.22), (23, 0.16), (37, 0.1))]
+    hues = ((0.0, (0x9A, 0x70, 0xF4)), (0.35, (0x7E, 0xB4, 0xF0)), (0.68, (0x4C, 0xE8, 0xB0)), (1.0, (0x3C, 0xDC, 0x94)))
+    folds = ((0.6, 0.055, 0.3, 0.6, 1.0, 0.03, 0.97), (0.43, 0.04, 0.2, 2.6, 0.6, 0.12, 0.86))  # y, sway, deep, phase, strength, ends
+    out = Image.new("RGBA", (w, h))
+    px = out.load()
+    for j in range(h):
+        for i in range(w):
+            x, y = (i + 0.5) / w, (j + 0.5) / h
+            total = 0.0
+            for at, sway, deep, phase, strong, a, b in folds:
+                if not a < x < b:
+                    continue
+                ray = clamp01(0.5 + 0.75 * sum(k * math.sin(TAU * n * x + p + phase) for n, p, k in waves))
+                off = at + sway * math.sin(TAU * 1.15 * x + phase) + 0.012 * math.sin(TAU * 4 * x + phase) - y  # > 0 behind the edge
+                ends = smoothstep(a, a + 0.17, x) * (1 - smoothstep(b - 0.17, b, x))
+                body = (1 - smoothstep(0.0, deep * (0.45 + 0.55 * ray), off)) * (0.35 + 0.65 * ray) if off > 0 else 0.0
+                line = math.exp(-((off / (0.018 if off > 0 else 0.022)) ** 2)) * (0.6 + 0.4 * ray)
+                rise = smoothstep(-0.05, 0.012, off)
+                total = max(total, strong * ends * max(0.8 * body * rise, line))
+            k = next(n for n in range(1, len(hues)) if x <= hues[n][0])
+            (x0, c0), (x1, c1) = hues[k - 1], hues[k]
+            u = (x - x0) / (x1 - x0)
+            px[i, j] = (*(int(c0[n] + (c1[n] - c0[n]) * u) for n in range(3)), int(255 * clamp01(1.2 * total)))
+    alpha = blur(out.getchannel("A"), 2.2)
+    out.putalpha(alpha)
+    return out

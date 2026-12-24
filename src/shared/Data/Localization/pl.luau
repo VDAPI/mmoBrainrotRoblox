@@ -14416,7 +14416,7 @@ return {
 	["cosmetic.dye_huntgreen"] = "Łowiecka Zieleń",
 	["cosmetic.dye_trophybronze"] = "Brąz Trofeum",
 	["cosmetic.dye_falconblue"] = "Sokoli Błękit",
-	["cosmetic.levelup_quarry"] = "Słup Trofeum",
+	["cosmetic.levelup_quarry"] = "Trofeum Łowcy",
 	["cosmetic.frame_bountyseal"] = "Ramka Łowcy Nagród",
 	["cast.error.noFalcon"] = "Potrzebujesz sokoła.",
 	["trophy.gained"] = "+{n} Trofeum",

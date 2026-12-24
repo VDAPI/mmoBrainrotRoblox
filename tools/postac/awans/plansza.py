@@ -30,11 +30,12 @@ OLD = {
     "levelup_s2_aurora": "rings", "levelup_s2_moonglow": "rings", "levelup_s2_moonfire": "embers",
     "levelup_s2_howl": "runes", "levelup_s2_moonrise": "pillar",
 }
-# the tile: the moment (a share of the way to the climax, or seconds after it), the middle's height, studs across
+# the tile: the moment (a share of the way to the climax, or seconds after it), the middle's height, studs across,
+# how far it is seen from above (radians)
 ICON = {
     "levelup_radiance": (0.0, 8, 9.5), "levelup_embers": (0.2, 6, 12.5), "levelup_frost": (-0.02, 8, 8),
     "levelup_gatherer": (0.1, 7.2, 7.5), "levelup_streak": (0.02, 8.2, 8.2), "levelup_s1_hoarfrost": (-0.12, 8.2, 6),
-    "levelup_s1_snowfall": (0.3, 7.2, 10.5), "levelup_s1_aurora": (0.15, 7.6, 9.5), "levelup_s2_aurora": (0.12, 6, 11.5),
+    "levelup_s1_snowfall": (-0.67, 4.6, 10.6, 0.38), "levelup_s1_aurora": (0.15, 7.6, 9.5), "levelup_s2_aurora": (0.12, 6, 11.5),
     "levelup_s2_moonglow": (-0.75, 7.4, 9.5), "levelup_s2_moonfire": (0.1, 8.3, 7.8), "levelup_s2_howl": (0.1, 9, 7.4),
     "levelup_s2_moonrise": (0.1, 7.9, 8.8), "levelup_quarry": (0.1, 8.4, 8), "levelup_runes": (0.22, 7.6, 7.5),
 }
@@ -85,7 +86,7 @@ def old(new):
 class Tile(Plate):
     """The wardrobe tile's ground: the kind's dark backing with the figure as a dim shape, seen straight on."""
 
-    def __init__(self, color, color2, middle, across):
+    def __init__(self, color, color2, middle, across, rise=0.0):
         import make_cosmetic_icons as icons
 
         S = icons.SIZE
@@ -99,7 +100,8 @@ class Tile(Plate):
         self.depth = np.full((S, S), 1e6, dtype=np.float32)
         away = 60
         self.focal = k * away
-        self.world = np.array([[1, 0, 0, 0], [0, 0, -1, -away], [0, 1, 0, SOLE + middle], [0, 0, 0, 1.0]])
+        c, s = math.cos(rise), math.sin(rise)
+        self.world = np.array([[1, 0, 0, 0], [0, s, -c, -away * c], [0, c, s, SOLE + middle + away * s], [0, 0, 0, 1.0]])
         self.cam, self.eye, self.sky = np.linalg.inv(self.world), self.world[:3, 3], "noc"
         self.axes = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float)
 
@@ -133,7 +135,7 @@ def main():
     night, day, room = (Plate(f"{plates}/{n}.npz") for n in ("noc_awans", "dzien_awans", "garderoba_awans"))
     subprocess.run(["lune", "run", "tools/postac/awans/klatki.luau", f"{frames}/now", "all", "-", "now"], check=True)
     ids = [i for i in OLD if not only or i in only]
-    boards = {k: [] for k in ("wszystkie", "garderoba", "dzien", "przed_wgraniem", "telefon", "ikony")}
+    boards = {k: [] for k in ("wszystkie", "garderoba", "szarosc", "dzien", "przed_wgraniem", "telefon", "ikony")}
     for id_ in ids:
         path = f"{frames}/{id_}.json"
         d = json.load(open(path))
@@ -156,15 +158,16 @@ def main():
         cells.append((box, f"PO {d['peak']:.2f} s, garderoba"))
         sheet(cells, 5, f"{out}/{pre}{id_}_2_przed_po.png", f"{name}: przed i po")
         boards["wszystkie"].append((fit(shots[3], 340), name))
+        boards["szarosc"].append((fit(shots[3], 340).convert("L").convert("RGB"), name))
         boards["garderoba"].append((fit(front, 340), name))
         boards["dzien"].append((fit(light, 340), name))
         boards["przed_wgraniem"].append((fit(Scene(f"{frames}/now/{id_}.json", stand=True).draw(night, 3), 340), name))
         boards["telefon"].append((fit(Scene(path, reduced=True).draw(night, 3), 340), name))
         if id_ in ICON:
-            after, middle, across = ICON[id_]
+            after, *view = ICON[id_]
             subprocess.run(["lune", "run", "tools/postac/awans/klatki.luau", f"{frames}/icon", id_, f"{d['peak'] + after}"],
                            check=True)
-            small = Scene(f"{frames}/icon/{id_}.json").draw(Tile(*d["look"], middle, across), 0)
+            small = Scene(f"{frames}/icon/{id_}.json").draw(Tile(*d["look"], *view), 0)
             small.save(f"{out}/{pre}{id_}_ikona.png")
             boards["ikony"].append((fit(small, 200), name))
     if only:
@@ -174,6 +177,7 @@ def main():
     sheet(boards["garderoba"], 6, f"{out}/{pre}02_podglad_garderoba.png", "Podgląd w garderobie w tej samej chwili")
     sheet(boards["telefon"], 6, f"{out}/{pre}03_telefon_i_inni_gracze.png", "Wersja lżejsza: telefon, niska jakość, inni gracze")
     sheet(boards["przed_wgraniem"], 6, f"{out}/{pre}04_przed_wgraniem_tekstur.png", "Do czasu wgrania tekstur i bryły (zastępniki)")
+    sheet(boards["szarosc"], 6, f"{out}/{pre}06_szarosc.png", "Kulminacje bez koloru: czy widać, który to styl")
     sheet(boards["ikony"], 8, f"{out}/{pre}05_ikony.png", "Ikony kafelków")
 
 

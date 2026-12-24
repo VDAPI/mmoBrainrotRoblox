@@ -576,6 +576,27 @@ local list: { [string]: Texture } = {
 		stand = "dustRing",
 		painted = true,
 	}),
+	-- v4: a ring burnt into the ground with embers in it, the northern lights mirrored in the ground
+	scorch = t({
+		id = "",
+		file = "scorch.png",
+		w = 512,
+		h = 512,
+		kind = "beam",
+		emission = 0,
+		stand = "dustRing",
+		painted = true,
+	}),
+	auroraGround = t({
+		id = "",
+		file = "aurora_ground.png",
+		w = 512,
+		h = 512,
+		kind = "beam",
+		emission = 0,
+		stand = "dustRing",
+		painted = true,
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -640,6 +661,8 @@ local ORDER = {
 	"lightShaft",
 	"voiceArc",
 	"wreath",
+	"scorch",
+	"auroraGround",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

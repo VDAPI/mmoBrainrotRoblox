@@ -560,7 +560,7 @@
       "kind": "particle",
       "grid": null,
       "frames": null,
-      "hash": "086fe470b1073692",
+      "hash": "a1eb6080f6f44a44",
       "custom": false
     },
     {
@@ -626,7 +626,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "a9ada7c0067c0401",
+      "hash": "8def19451e1c284e",
       "custom": false
     },
     {
@@ -660,6 +660,28 @@
       "grid": null,
       "frames": null,
       "hash": "63d78bdf58c2a41a",
+      "custom": false
+    },
+    {
+      "key": "scorch",
+      "file": "scorch.png",
+      "w": 512,
+      "h": 512,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "9a658788c0f24113",
+      "custom": false
+    },
+    {
+      "key": "auroraGround",
+      "file": "aurora_ground.png",
+      "w": 512,
+      "h": 512,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "6cfefbfcf9de3784",
       "custom": false
     }
   ]
