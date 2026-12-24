@@ -15,9 +15,9 @@ from wspolne import TAU, X, Matrix, Vector, along, at, band, beam, box, boxr, ch
 from wspolne import flames, glyph, hull, lantern, lathe, lerps, loft, log, mound, mtx, prism, rad, ring, rock, rope, run, torus, tube, up  # noqa: E402
 
 PAL = {
-    'snieg': '#EEF3F8', 'lod': ('#8FC4DE', {'rough': 0.15}), 'lod2': ('#BFE2EE', {'rough': 0.15}), 'bryla': ('#A9D8EC', {'rough': 0.08, 'alpha': 0.4}),
+    'snieg': '#EEF3F8', 'lod': ('#8FC4DE', {'rough': 0.15}), 'lod2': ('#BFE2EE', {'rough': 0.15}), 'bryla': ('#74B9DC', {'rough': 0.08, 'alpha': 0.27}),
     'skala': '#6E7683', 'skala2': '#565D6A', 'k_jasny': '#A3AAB5', 'kamien': '#868D98', 'szczelina': '#20242C',
-    'stal': ('#97A3B3', {'rough': 0.4, 'metal': 0.4}), 'stal2': ('#5F6B7D', {'rough': 0.45, 'metal': 0.4}), 'metal': ('#33343C', {'rough': 0.5, 'metal': 0.5}),
+    'stal': ('#97A3B3', {'rough': 0.4, 'metal': 0.4}), 'stal2': ('#525D70', {'rough': 0.45, 'metal': 0.4}), 'metal': ('#33343C', {'rough': 0.5, 'metal': 0.5}),
     'zloto': ('#D9A93F', {'rough': 0.35, 'metal': 0.6}), 'granat': '#2C4A78', 'czerwien': '#93402F', 'plotno': '#D8CBAC',
     'drewno': '#6E4A2E', 'belki': '#4E3422', 'deski': '#8A6240', 'sloj': '#C9A574', 'lina': '#A98F66',
     'kosc': '#DCD6C6', 'kosc2': '#B4AFA6', 'zimny': ('#4FC3FF', {'emit': 1.7}), 'zimny2': ('#C6F2FF', {'emit': 2.2}), 'runa': ('#69D2FF', {'emit': 1.4}),
@@ -100,25 +100,27 @@ def knight(J, cape=True):
         loft('granat', [[p for p in r] + [p + Vector((0, 0.1, 0.03)) for p in r[::-1]] for r in (P, Q, R_)])
 
 
-def ice_block(prof, seed, n=8):
-    """The clear block (its own see-through colour) with ice crystals round the foot, snow on its head."""
+def ice_block(prof, top, seed, veins):
+    """The clear block (its own see-through colour), hewn in a few great flat faces with a slanting head: `prof` = [(z, rx,
+    ry, dx)], `top` = its crest's points; white cracks in it, crystals round its foot, snow on its shoulders."""
     rr = random.Random(seed)
-    j = [rr.uniform(0.88, 1.1) for _ in range(n)]
-    rings = []
+    A = [0.35, 1.25, 2.15, 3.05, 4.05, 4.71 + 0.12, 5.6]   # uneven corners: no turned shape
+    j = [rr.uniform(0.92, 1.1) for _ in A]
+    pts = []
     for z, rx, ry, dx in prof:
-        rings.append([(dx + rx * j[i] * math.cos(TAU * (i + 0.5) / n), ry * j[i] * math.sin(TAU * (i + 0.5) / n), z + rr.uniform(-0.2, 0.2)) for i in range(n)])
-    hull('bryla', [p for r in rings for p in r])
+        pts += [(dx + rx * j[i] * math.cos(a), ry * j[i] * math.sin(a), z) for i, a in enumerate(A)]
+    hull('bryla', pts + top)
+    for P in veins:   # cracks, thin white blades inside
+        n = Vector((0.35, 1, 0.2)).normalized() * 0.03
+        hull('snieg', [Vector(p) + n for p in P] + [Vector(p) - n for p in P])
     for k in range(9):   # opaque crystals growing at the foot
         a = TAU * k / 9 + rr.uniform(-0.2, 0.2)
         if abs(math.sin(a) + 1) < 0.16:
             continue
-        r0 = 0.98
-        x, y = prof[0][1] * r0 * math.cos(a), prof[0][2] * r0 * math.sin(a)
-        h = rr.uniform(1.0, 2.7) * (0.55 if math.sin(a) < -0.4 else 1.0)
-        tube('lod' if k % 2 else 'lod2', [(x, y, -0.5), (x * 1.08, y * 1.08, h * 0.55), (x * 1.2, y * 1.2, h)], [0.55, 0.5, 0], 5, jit=0.15, seed=seed + k)
-    drift(prof[0][1] * 1.55, prof[0][2] * 1.5, 0.5, seed + 3)
-    z, rx, ry, dx = prof[-1]
-    cap((dx, 0, z + 0.05), (rx * 1.0, ry * 1.0, 0.36), seed)
+        x, y = prof[0][1] * 0.98 * math.cos(a), prof[0][2] * 0.98 * math.sin(a)
+        h = rr.uniform(1.0, 2.9) * (0.5 if math.sin(a) < -0.4 else 1.1)
+        tube('lod', [(x, y, -0.5), (x * 1.08, y * 1.08, h * 0.55), (x * 1.22, y * 1.22, h)], [0.55, 0.5, 0], 5, jit=0.15, seed=seed + k)
+    drift(prof[0][1] * 1.5, prof[0][2] * 1.45, 0.5, seed + 3)
 
 
 def spear(a, b_, m='drewno', pennant=None, head=1.0):
@@ -162,7 +164,10 @@ def rycerz1():
         with at((-0.55, -1.6, 3.35), (rad(4), 0, rad(-12)), 0.86):
             shield('granat', 'kosc', 1.35)
         spear((2.05, 2.0, 3.35), (0.72, -3.3, 6.7), head=1.15)
-    ice_block([(-0.6, 2.5, 2.3, 0.05), (1.4, 2.65, 2.4, 0.1), (4.6, 2.5, 2.25, 0.2), (6.4, 1.9, 1.7, 0.3), (7.3, 0.9, 0.9, 0.4)], 5)
+    top = [(-1.9, 1.0, 6.1), (-0.9, -0.9, 6.3), (0.5, 1.6, 7.7), (1.5, 0.3, 8.1), (0.9, -0.7, 7.3)]
+    ice_block([(-0.6, 2.5, 2.35, 0.05), (1.6, 2.75, 2.45, 0.1), (4.7, 2.6, 2.3, 0.15)], top, 5,
+              [[(-2.4, 0.6, 3.6), (-1.5, 1.0, 5.2), (-1.7, 0.8, 6.0)], [(1.9, 1.3, 1.0), (2.5, 0.7, 2.6), (2.1, 1.0, 3.6)]])
+    hull('snieg', [(0.35, 1.75, 7.6), (1.65, 0.25, 8.05), (0.85, -0.85, 7.2), (-0.3, 0.9, 7.1), (0.9, 0.5, 8.45), (1.2, 0.4, 8.4)])
 
 
 def rycerz2():
@@ -178,7 +183,10 @@ def rycerz2():
         cyl('drewno', (-1.5, 0, 0), (1.5, 0, 0.12), 0.1, 5)
         hull('stal', [(1.05, 0.0, 0.2), (1.4, 0.0, 0.2), (0.75, -0.95, 0.12), (1.6, -0.95, 0.12), (1.2, -1.1, 0.12), (1.05, 0, 0.0), (1.4, 0, 0.0)])
         hull('stal2', [(1.1, 0.1, 0.0), (1.35, 0.1, 0.0), (1.1, 0.1, 0.2), (1.35, 0.1, 0.2), (1.22, 0.7, 0.1)])
-    ice_block([(-0.6, 2.4, 2.35, 0.0), (1.2, 2.6, 2.5, 0.0), (3.8, 2.3, 2.2, -0.1), (5.6, 1.6, 1.5, -0.15), (6.5, 0.7, 0.8, -0.3)], 11)
+    top = [(-1.7, 0.2, 5.8), (-0.9, 1.5, 6.9), (0.3, 0.7, 6.5), (1.7, 0.6, 5.4), (-0.9, -1.0, 5.9), (1.1, -1.55, 5.45)]
+    ice_block([(-0.6, 2.45, 2.4, 0.0), (1.3, 2.7, 2.55, 0.0), (3.7, 2.35, 2.2, -0.05)], top, 11,
+              [[(1.7, 0.9, 2.4), (2.2, 0.5, 3.6), (1.3, 0.9, 4.9)], [(-2.3, 0.9, 1.2), (-1.7, 1.3, 2.8), (-2.0, 1.0, 3.4)]])
+    hull('snieg', [(-1.8, 0.1, 5.75), (-1.0, 1.65, 6.85), (0.3, 0.8, 6.45), (-0.8, -0.8, 5.95), (-0.9, 0.9, 7.2), (-0.6, 0.6, 7.05)])
 
 
 # ================================================================ 3 oreze: shields and spears left standing in the snow
@@ -308,9 +316,6 @@ def zebra():
     icicles([(S[i].x + d, S[i].y + 0.3 * d, S[i].z - 0.45) for i in (5, 7, 9, 11, 13) for d in (-0.3, 0.4)], 5, 0.7, 1.9, 0.16)
     # a fallen rib and scales in the snow
     tube('kosc2', curve([(1.0, -4.8, 0.3), (2.9, -5.1, 0.7), (4.8, -4.4, 0.7), (6.0, -3.2, 0.3)], 2), lerps([0.34, 0.34, 0.26, 0], 7), 6, paint=up('snieg', 0.8))
-    for k in range(4):
-        x, y = (-4.6, -2.2, 0.2, -6.0)[k], (-3.6, -4.2, -3.6, -2.2)[k]
-        hull('jajo', [(x - 0.45, y, 0.55), (x + 0.45, y + 0.1, 0.55), (x, y + 0.6, 0.6), (x + 0.05, y - 0.65, 0.75), (x, y, 0.85)])
 
 
 # ================================================================ 7 gniazdo: dragon eggs on frost, one cracked, cold fire in it
@@ -354,7 +359,7 @@ def gniazdo():
 
 
 # ================================================================ 8 kolumna: a fallen column with spiked hoops
-def drum(a, b_, r, seed, spikes=True, n=16):
+def drum(a, b_, r, seed, spikes=True, n=27):
     """A fluted drum of the column, an iron hoop with thorns round its middle."""
     L = (Vector(b_) - Vector(a)).length
     M = along(a, b_)
@@ -362,11 +367,14 @@ def drum(a, b_, r, seed, spikes=True, n=16):
     t = [rr.uniform(-0.16, 0.16) for _ in range(4)]
 
     def rg(z, k, i0):
-        return [((r * k * (1 if i % 2 else 0.88)) * math.cos(TAU * i / n), (r * k * (1 if i % 2 else 0.88)) * math.sin(TAU * i / n),
-                 z + t[i0] * r * math.cos(TAU * i / n) + t[i0 + 1] * r * math.sin(TAU * i / n)) for i in range(n)]
+        out = []   # nine flutes: a flat fillet, then a deep groove
+        for i in range(n):
+            q, an = r * k * (0.8 if i % 3 == 2 else 1.0), TAU * (i // 3 + (0, 0.45, 0.725)[i % 3]) / (n // 3)
+            out.append((q * math.cos(an), q * math.sin(an), z + t[i0] * q * math.cos(an) + t[i0 + 1] * q * math.sin(an)))
+        return out
     d = X().to_3x3() @ (Vector(b_) - Vector(a)).normalized()
-    loft('kamien', [rg(0, 0.94, 0), rg(0.18, 1, 0), rg(L - 0.18, 1, 2), rg(L, 0.94, 2)],
-         lambda c, nr, i: 'k_jasny' if abs(nr.dot(d)) > 0.9 else ('snieg' if nr.z > 0.8 else None), M)
+    loft('kamien', [rg(0, 1, 0), rg(L, 1, 2)],
+         lambda c, nr, i: 'k_jasny' if abs(nr.dot(d)) > 0.9 else ('snieg' if nr.z > 0.86 else ('skala2' if i % n % 3 else None)), M)
     if spikes:
         with at():
             from wspolne import XF
@@ -385,17 +393,18 @@ def kolumna():
     # the foot still stands
     box('skala2', (-5.6, 0.3, 0.2), (4.2, 4.2, 1.6), (0, 0, 0.08), paint=up('snieg', 0.8), ch=0.2)
     lathe('kamien', [(1.85, 1.0), (1.95, 1.3), (1.6, 1.65)], 12, mtx((-5.6, 0.3, 0)), paint=up('snieg', 0.85))
-    drum((-5.6, 0.3, 1.5), (-5.5, 0.25, 4.0), 1.42, 3)
-    hull('kamien', [(-6.6, 0.0, 3.8), (-5.2, 1.4, 3.8), (-6.2, 1.2, 3.8), (-6.7, 0.9, 3.7), (-6.3, 0.6, 5.2), (-5.9, 1.0, 4.7)], paint=up('snieg', 0.75))
+    drum((-5.6, 0.3, 1.5), (-5.5, 0.25, 4.3), 1.45, 3)
+    hull('kamien', [(-6.7, -0.2, 4.0), (-5.0, 1.45, 4.0), (-6.4, 1.2, 4.0), (-5.4, 0.4, 4.0), (-6.3, 0.6, 6.1), (-5.6, 1.1, 5.0)], paint=up('snieg', 0.75))
     # its drums lie as they fell, the horned head last
-    drum((-2.9, -0.9, 1.25), (0.2, -1.5, 1.25), 1.42, 5)
-    drum((0.9, -1.35, 1.2), (3.6, -0.7, 1.15), 1.42, 7)
-    with at((4.5, -0.5, 1.4), (0, rad(82), rad(16))):
+    drum((-3.0, -1.1, 1.25), (0.4, -1.8, 1.25), 1.45, 5)
+    drum((1.2, -1.2, 1.2), (4.3, -0.3, 1.15), 1.45, 7)
+    with at((5.0, 0.1, 1.55), (0, rad(74), rad(24))):
         lathe('kamien', [(1.35, -0.2), (1.45, 0.3), (2.0, 1.0), (2.05, 1.3)], 12)
-        box('k_jasny', (0, 0, 1.65), (4.0, 4.0, 0.75), ch=0.12)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                tube('kamien', [(sx * 1.4, sy * 1.4, 0.5), (sx * 2.1, sy * 2.1, 0.9), (sx * 2.35, sy * 2.35, 1.9)], [0.45, 0.36, 0], 5)
+        box('k_jasny', (0, 0, 1.7), (3.7, 3.7, 0.85), (0, 0, 0.35), ch=0.14, paint=up('snieg', 0.8))
+        box('kamien', (0, 0, 2.3), (2.6, 2.6, 0.5), (0, 0, 0.35), ch=0.1)
+        for k in range(4):
+            a = TAU * k / 4 + 0.35 + math.pi / 4
+            tube('kamien', [(1.6 * math.cos(a), 1.6 * math.sin(a), 0.2), (2.3 * math.cos(a), 2.3 * math.sin(a), 0.5), (2.75 * math.cos(a), 2.75 * math.sin(a), 1.3)], [0.42, 0.34, 0], 5)
     for k, (x, y, s) in enumerate(((-3.3, 1.7, 0.8), (-1.2, 1.4, 0.55), (2.0, 1.5, 0.9), (0.6, -3.3, 0.6), (-3.4, -2.8, 0.7))):
         rock('kamien' if k % 2 else 'skala2', (x, y, 0.25), (s, s * 0.8, s * 0.7), 70 + k, 11, up('snieg', 0.6), sq=0.4)
     for k, (x, y, a, b_) in enumerate(((-1.4, -2.6, 2.6, 1.0), (2.6, -2.2, 2.2, 1.0), (-5.4, -2.0, 2.2, 0.9), (0.4, 0.4, 3.4, 1.0), (5.6, 1.2, 1.7, 1.2))):
@@ -438,7 +447,7 @@ def dlon():
         # fingers curl to the front; the ring finger is broken off
         F = ((-1.62, 0.92, 0.0), (-0.55, 1.06, 0.0), (0.55, 1.02, 1.0), (1.6, 0.98, 0.0))
         for k, (x, ln, brk) in enumerate(F):
-            w = 0.5 if k else 0.45
+            w = 0.56 if k else 0.5
             p0 = Vector((x, 0.1, 4.4))
             p1 = p0 + Vector((x * 0.12, -0.05, 1.55 * ln))
             if brk:
@@ -473,7 +482,7 @@ def dlon():
 
 # ================================================================ 10 glowa: the giant's head, half in the snow
 def glowa():
-    sn = up('snieg', 0.62)
+    sn = up('snieg', 0.74)
     with at((0, 0.6, -0.2), (rad(-14), rad(-13), rad(12)), 1.08):
         N = 12
 
@@ -493,8 +502,10 @@ def glowa():
         # brows, sunken eyes shut under heavy lids, the broken nose, cheeks
         for s in (-1, 1):
             hull('skala', [(s * 0.25, -2.35, 4.2), (s * 0.3, -2.95, 4.35), (s * 2.0, -2.35, 4.7), (s * 2.2, -1.7, 4.5), (s * 0.3, -2.75, 4.85), (s * 1.9, -2.2, 5.05), (s * 1.2, -2.8, 4.45)], paint=sn)
-            box('szczelina', (s * 1.18, -2.33, 3.98), (1.25, 0.3, 0.5), (0, s * rad(-6), s * rad(20)))
-            hull('kamien', [(s * 0.62, -2.5, 3.86), (s * 1.75, -2.12, 3.98), (s * 0.7, -2.4, 4.2), (s * 1.7, -2.05, 4.28), (s * 1.15, -2.62, 3.98), (s * 1.15, -2.2, 3.7)])
+            hull('kamien', [(s * 0.5, -2.45, 3.92), (s * 1.95, -2.0, 4.0), (s * 0.55, -2.4, 4.5), (s * 1.95, -1.95, 4.6), (s * 0.9, -2.72, 4.05), (s * 1.55, -2.55, 4.1), (s * 0.95, -2.6, 4.5),
+                            (s * 1.55, -2.45, 4.55), (s * 1.2, -2.4, 3.84)])   # the lid
+            hull('runa', [(s * 0.6, -2.45, 3.9), (s * 1.8, -2.1, 3.97), (s * 1.2, -2.66, 3.92), (s * 1.2, -2.56, 3.74), (s * 1.2, -2.2, 3.7)])
+            hull('kamien', [(s * 0.6, -2.35, 3.5), (s * 1.85, -2.05, 3.6), (s * 1.2, -2.62, 3.5), (s * 1.2, -2.58, 3.76), (s * 1.2, -2.2, 3.8), (s * 1.2, -2.3, 3.2)])
             hull('skala', [(s * 0.75, -2.35, 3.5), (s * 1.6, -2.45, 3.25), (s * 2.3, -1.6, 3.4), (s * 1.0, -2.5, 2.75), (s * 2.0, -1.9, 2.5), (s * 1.7, -2.2, 3.6)])
             ell('skala', (s * 2.6, 0.15, 3.7), (0.35, 0.6, 0.85), 7, 4)
         hull('skala', [(-0.35, -2.4, 4.4), (0.35, -2.4, 4.4), (-0.42, -2.95, 3.5), (0.42, -2.95, 3.5), (-0.75, -2.4, 2.85), (0.75, -2.4, 2.85), (-0.5, -3.1, 2.95), (0.35, -3.0, 3.0), (0, -3.3, 3.3)])
@@ -558,11 +569,11 @@ def sople():
     sn = up('snieg', 0.58)
     rock('skala', (-2.0, 0.5, 2.3), (2.0, 1.9, 3.7), 3, 20, sn, sq=0.45, rot=(0, rad(-7), 0.3))
     rock('skala2', (2.4, 0.7, 1.7), (1.8, 1.6, 2.9), 7, 18, sn, sq=0.45, rot=(0, rad(8), 0.8))
-    rock('skala', (0.5, 0.35, 6.0), (4.6, 2.1, 1.35), 12, 22, sn, sq=0.5, rot=(rad(4), rad(9), 0.05))   # the lintel stone over the gap
-    ell('snieg', (0.4, 0.45, 7.1), (3.7, 1.7, 0.75), 11, 5, (0, rad(9), 0.05), jit=0.08)
+    rock('skala', (0.4, 0.4, 6.1), (4.3, 2.1, 1.75), 19, 20, sn, sq=0.75, rot=(rad(4), rad(7), 0.05))   # the lintel stone over the gap
+    ell('snieg', (0.2, 0.45, 7.45), (3.7, 1.8, 0.65), 11, 5, (0, rad(7), 0.05), jit=0.1)
     ell('snieg', (-3.6, 0.1, 5.6), (0.8, 0.9, 0.4), 8, 4)
     # icicles off its lip, the longest reach the ground and stand as pillars
-    icicles([(x, -1.35 - 0.12 * math.cos(x), 5.35 - 0.16 * x) for x in (-3.4, -2.9, -2.35, -1.9, 1.1, 1.6, 2.2, 2.75, 3.3, 3.9, 4.3)], 3, 1.0, 2.6, 0.22)
+    icicles([(x, -1.35 - 0.12 * math.cos(x), 5.2 - 0.12 * x) for x in (-3.2, -2.75, -2.25, -1.8, 1.1, 1.6, 2.1, 2.6, 3.1, 3.5)], 3, 1.0, 2.6, 0.22)
     icicles([(x, -0.5, 5.2 - 0.16 * x) for x in (-0.9, 0.9, 1.4)], 4, 1.2, 2.4, 0.22)
     for x, r in ((-0.35, 0.42), (0.35, 0.3)):
         tube('lod2', [(x, -0.9, 5.2), (x + 0.05, -0.92, 3.4), (x, -0.95, 1.9), (x - 0.02, -0.98, 0.2)], [r * 1.5, r * 0.75, r * 0.7, r * 1.7], 6, jit=0.12, seed=5)
@@ -599,7 +610,7 @@ def stojak():
     ell('snieg', (2.9, 0, 6.27), (1.1, 0.2, 0.15), 8, 3)
     # the great bear's hide laced on a hoop frame, two pelts beside it
     with at((-0.35, -0.75, 3.55), (rad(11), 0, 0)):
-        hide('futro', 5.0, 4.9, 3, belly='futro2')
+        hide('futro', 5.0, 4.9, 3, belly='skora')
         for s in (-1, 1):
             cyl('belki', (s * 2.75, 0.0, -2.9), (s * 2.55, 0.0, 2.75), 0.15, 6)
         for z in (-2.55, 2.45):
@@ -653,6 +664,9 @@ def drogowskaz():
             tube('kamien', [(-0.5, s * 0.4, 7.8), (-1.2, s * 0.6, 8.2), (-1.9, s * 0.55, 8.9)], [0.26, 0.2, 0], 5)
             for k in range(3):
                 cyl_tip('kosc', (1.0 + 0.4 * k, s * 0.3, 7.12), (1.0 + 0.4 * k, s * 0.3, 6.82), 0.09, 4)
+        cyl_tip('kosc', (1.85, 0, 7.4), (2.1, 0, 8.05), 0.16, 4)
+        for k in range(3):
+            cyl_tip('kamien', (0.35 - 0.5 * k, 0, 7.85), (0.0 - 0.6 * k, 0, 8.6), 0.2, 4)
         # runes down two faces, one arrow-like band
         glyph('oko', mtx((0, -0.78, 5.1), (rad(-2.5), 0, 0)), 1.25)
         glyph('szczyt', mtx((0, -0.82, 3.6), (rad(-2.5), 0, 0)), 1.2)
@@ -674,7 +688,7 @@ FOLD = {
     'oreze': {'sloj': 'plotno', 'kosc': 'plotno', 'zloto': 'plotno', 'szczelina': 'skala2'},
     'barykada': {'deski': 'drewno', 'lina': 'sloj', 'kosc': 'sloj', 'stal2': 'stal'},
     'glowa': {}, 'palenisko': {'stal2': 'metal', 'k_jasny': 'kamien'},
-    'stojak': {'skora': 'futro2', 'belki': 'drewno', 'stal': 'kosc'},
+    'stojak': {'belki': 'drewno', 'stal': 'kosc'},
     'gniazdo': {'lod2': 'lod', 'kosc': 'jajo2'}, 'misa': {'lod2': 'lod', 'kamien': 'k_jasny'},
 }
 BUILD = [('rycerz1', rycerz1), ('rycerz2', rycerz2), ('oreze', oreze), ('misa', misa), ('barykada', barykada), ('zebra', zebra), ('gniazdo', gniazdo), ('kolumna', kolumna),

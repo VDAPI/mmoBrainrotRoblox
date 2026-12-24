@@ -1034,4 +1034,4 @@ CAPTIONS = {'slup': 'slup: pień z pazurami', 'wilk': 'wilk: wyjący z głazu', 
 if __name__ == '__main__':
     run('world_seat_set_wild_01', 'dzikie', PAL, BUILD, '#6E7F4E', ('#A9B7C9', '#5F7396'),
         'Ozdoby siedzib: zestaw dziki v01 (21 elementów, czerwony gracz 5 studów)', 5, (256, 210), CAPTIONS,
-        ['slup', 'wilk', 'kosci', 'krag', 'zarnik', 'runa1', 'studnia', 'bazalt'], FOLD)
+        ['wilk', 'kosci', 'krag', 'zarnik', 'runa1', 'gniazdo', 'studnia', 'bazalt'], FOLD)

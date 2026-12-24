@@ -874,7 +874,8 @@ def run(model, prefix, pal, builders, ground, sky, title, cols, cell, captions, 
             t = Vector((cx, o.y + (lo[1] + hi[1]) / 2, h * 0.47))
             look_at(cam, t + v * dist, t)
             p = os.path.join(tmp, '%s_%s_%s.png' % (model, n, tag))
-            shoot(p, *((sizes[0] * 2, sizes[1] * 2) if final else sizes))
+            if not (final and '--rzad' in argv and os.path.exists(p)):   # --rzad: only the last row's view again
+                shoot(p, *((sizes[0] * 2, sizes[1] * 2) if final else sizes))
             if final or tag == 'a':
                 tiles.append((p, captions.get(n, n) if final else '%s %d tris' % (n, rows[n][1])))
             else:
