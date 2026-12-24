@@ -33,6 +33,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -352,7 +353,11 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 			end),
 			Text = scope:Computed(function(use): string
 				local k = use(kind)
-				return if k == nil or use(artShown) then "" else EffectRow.kind(k).glyph
+				return if k == nil
+						or use(artShown)
+						or UiArtState.waiting(use, use(artKey))
+					then ""
+					else EffectRow.kind(k).glyph
 			end),
 			TextScaled = true,
 			FontFace = Theme.Fonts.BodyBold,
@@ -606,20 +611,26 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 				return use(entry) ~= nil
 			end),
 			[Children] = {
-				scope:New("TextLabel")({
+				ArtIcon(scope, {
+					Name = "Icon",
 					Size = UDim2.fromOffset(18, LIST_ROW),
-					BackgroundTransparency = 1,
-					Text = scope:Computed(function(use): string
+					Key = scope:Computed(function(use): string?
+						local e = use(entry)
+						if not e then
+							return nil
+						end
+						return if e.skill then UiArt.skill(e.skill) else UiArt.effect(e.kind)
+					end),
+					Glyph = scope:Computed(function(use): string
 						local e = use(entry)
 						return if e then EffectRow.kind(e.kind).glyph else ""
 					end),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = scope:Computed(function(use): Color3
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Caption },
+					GlyphColor = scope:Computed(function(use): Color3
 						local e = use(entry)
 						return if e and not EffectRow.kind(e.kind).good then DEBUFF else BUFF
 					end),
-				}),
+				}) :: any,
 				scope:New("TextLabel")({
 					Position = UDim2.fromOffset(22, 0),
 					Size = UDim2.new(1, -72, 1, 0),

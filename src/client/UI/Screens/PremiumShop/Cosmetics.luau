@@ -10,6 +10,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Cards = require(script.Parent.Cards)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
@@ -20,6 +21,7 @@ local Device = require(script.Parent.Parent.Parent.Device)
 local DyeLook = require(script.Parent.Parent.Parent.DyeLook)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local PremiumConfirm = require(script.Parent.Parent.Parent.PremiumConfirm)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -94,7 +96,7 @@ local function spec(def: CosmeticData.Def, price: number, balance: number): Prem
 	}
 end
 
--- "◆ 175 <s>250</s>" for the discounted one, "◆ 250" otherwise (rich text).
+-- "175 <s>250</s>" for the discounted one, "250" otherwise (rich text); the currency's picture stands before it.
 -- The kind of a cosmetic, with the class of a class outfit (S132).
 local function kindText(use: Fusion.Use, def: CosmeticData.Def): string
 	local kind = Text.get(use, `wardrobe.kind.{def.kind}`)
@@ -107,9 +109,9 @@ end
 
 local function priceText(def: CosmeticData.Def, price: number): string
 	if price < def.price then
-		return `◆ {Format.number(price)}  <s>{Format.number(def.price)}</s>`
+		return `{Format.number(price)}  <s>{Format.number(def.price)}</s>`
 	end
-	return `◆ {Format.number(price)}`
+	return Format.number(price)
 end
 
 local function row(
@@ -168,7 +170,7 @@ local function row(
 		subtitle = if price < def.price
 			then scope:Computed(function(use): string
 				local kind = kindText(use, def)
-				return `{kind} · {Text.get(use, "wardrobe.weekly")} · <s>◆ {Format.number(def.price)}</s>`
+				return `{kind} · {Text.get(use, "wardrobe.weekly")} · <s>{Format.number(def.price)}</s>`
 			end)
 			else scope:Computed(function(use): string
 				return kindText(use, def)
@@ -244,17 +246,25 @@ local function offerCard(
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
 						Padding = UDim.new(0, OFFER_GAP),
 					}),
-					scope:New("TextLabel")({
+					scope:New("Frame")({
 						Name = "Tile",
 						LayoutOrder = 1,
 						Size = UDim2.fromOffset(OFFER_TILE, OFFER_TILE),
 						BackgroundColor3 = tileColor(scope, def),
-						Text = def.icon,
-						TextScaled = true,
-						FontFace = Theme.Fonts.BodyBold,
-						TextColor3 = Theme.Plain,
-						TextStrokeTransparency = 0.4,
-						[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							ArtIcon(scope, {
+								Key = scope:Computed(function(use): string?
+									return DyeLook.art(use, def)
+								end),
+								Glyph = def.icon,
+								GlyphColor = Theme.Plain,
+								GlyphStroke = 0.4,
+								Size = UDim2.fromScale(1, 1),
+								Corner = Theme.Corner.Small,
+								Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },
+							}),
+						},
 					}),
 					line(2, 22, {
 						Text = Text.T(scope, def.nameKey),
@@ -268,13 +278,17 @@ local function offerCard(
 					}),
 					-- owner 2026-11-10 (one home per thing): the price once, here (with the old one struck through); the
 					-- button below says "Kup", or "Posiadasz" once bought (then this line goes)
-					line(4, 22, {
-						RichText = true,
-						Text = priceText(def, price),
-						FontFace = Theme.Fonts.BodyBold,
-						TextColor3 = Theme.Paper.Link,
-						Visible = not isOwned,
-					}),
+					LeadIcon(
+						scope,
+						line(4, 22, {
+							RichText = true,
+							Text = priceText(def, price),
+							FontFace = Theme.Fonts.BodyBold,
+							TextColor3 = Theme.Paper.Link,
+							Visible = not isOwned,
+						}),
+						{ Currency = "dragon" }
+					),
 					Button(scope, {
 						LayoutOrder = 5,
 						Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),

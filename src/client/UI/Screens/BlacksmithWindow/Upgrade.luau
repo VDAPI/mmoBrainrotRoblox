@@ -21,6 +21,7 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Picker = require(script.Parent.Picker)
@@ -30,6 +31,7 @@ local Stats = require(ReplicatedStorage.Shared.Data.Stats)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Types = require(ReplicatedStorage.Shared.Types)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Upgrade = require(ReplicatedStorage.Shared.Logic.Upgrade)
 local ViewSize = require(script.Parent.Parent.Parent.ViewSize)
 
@@ -280,7 +282,8 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 					SlotId = "smith:upgrade",
 					Size = GearLayout.SMITH.slot,
 					Item = item,
-					Placeholder = "⚒",
+					Placeholder = "◆",
+					PlaceholderArt = UiArt.hudIcon("craft"),
 					EmptyTooltip = Text.T(scope, "smith.upgrade.pick"),
 				}),
 			}),
@@ -392,42 +395,51 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 									return Theme.Paper.Danger
 								end),
 							}),
-							scope:New("TextLabel")({
-								Name = "Cost",
-								Position = UDim2.new(0.4, 8, 0, 0),
-								Size = UDim2.new(0.6, -8, 1, 0),
-								BackgroundTransparency = 1,
-								RichText = true,
-								TextWrapped = true,
-								Text = scope:Computed(function(use): string
-									local c = use(cost)
-									if not c then
-										return ""
-									end
-									local enoughGold = (use(gold) or 0) >= c.gold
-									local parts = {
-										`<font color="{if enoughGold
-											then Theme.hex(Theme.Paper.Heading)
-											else Theme.hex(Theme.Paper.Danger)}">◉ {Format.number(c.gold)}</font>`,
-									}
-									local inv = use(inventory)
-									for _, material in c.materials do
-										local have = count(inv, material.id)
-										local color = if have >= material.n
-											then Theme.hex(Theme.Paper.Success)
-											else Theme.hex(Theme.Paper.Danger)
-										table.insert(
-											parts,
-											`<font color="{color}">{ItemText.get(use, material.id)} {have}/{material.n}</font>`
-										)
-									end
-									return `{Text.get(use, "smith.upgrade.cost")}: ` .. table.concat(parts, "  ")
-								end),
-								FontFace = Theme.Fonts.BodyMedium,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = Theme.Paper.Text,
-								TextXAlignment = Enum.TextXAlignment.Left,
-							}),
+							LeadIcon(
+								scope,
+								scope:New("TextLabel")({
+									Name = "Cost",
+									Position = UDim2.new(0.4, 8, 0, 0),
+									Size = UDim2.new(0.6, -8, 1, 0),
+									BackgroundTransparency = 1,
+									RichText = true,
+									TextWrapped = true,
+									Text = scope:Computed(function(use): string
+										local c = use(cost)
+										if not c then
+											return ""
+										end
+										local enoughGold = (use(gold) or 0) >= c.gold
+										local parts = {
+											`<font color="{if enoughGold
+												then Theme.hex(Theme.Paper.Heading)
+												else Theme.hex(Theme.Paper.Danger)}">{Format.number(c.gold)}</font>`,
+										}
+										local inv = use(inventory)
+										for _, material in c.materials do
+											local have = count(inv, material.id)
+											local color = if have >= material.n
+												then Theme.hex(Theme.Paper.Success)
+												else Theme.hex(Theme.Paper.Danger)
+											table.insert(
+												parts,
+												`<font color="{color}">{ItemText.get(use, material.id)} {have}/{material.n}</font>`
+											)
+										end
+										return `{Text.get(use, "smith.upgrade.cost")}: ` .. table.concat(parts, "  ")
+									end),
+									FontFace = Theme.Fonts.BodyMedium,
+									TextSize = Theme.TextSize.Small,
+									TextColor3 = Theme.Paper.Text,
+									TextXAlignment = Enum.TextXAlignment.Left,
+								}),
+								{
+									Currency = "gold",
+									Show = scope:Computed(function(use): boolean
+										return use(cost) ~= nil
+									end),
+								}
+							),
 						},
 					}),
 					-- Protection checkbox

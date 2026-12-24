@@ -4,7 +4,7 @@
 -- character cannot use it. Interaction (select, drag & drop, double-click, tap) comes from UI/DragDrop;
 -- the rich tooltip from ItemTooltip.
 -- Audit 2026-12-15 (handel P3): a backpack slot while a trade is open dims what cannot go on the table (bound, padlocked;
--- the key shows on any bound item then, the reason stays in the tooltip) and marks what lies on it (a green frame with ⚖).
+-- the key shows on any bound item then, the reason stays in the tooltip) and marks what lies on it (a green frame with the trade's sign).
 -- S135: drawn for its `Surface` (default "paper"): raised slot with an iron-brown edge, count and "+N" on a small dark
 -- iron plaque. W28: the rarity frame (full-colour band inside the slot scaled to its size, dark keyline on parchment,
 -- tint, inner glow, pips, Legendary shimmer, Mythic pulse) is drawn by Components/RarityFrame.
@@ -15,7 +15,7 @@
 -- what it would replace and a gold dot (top right) on an item got since the player last looked at it (hover / tap).
 -- R02 F0b-2 (hud.sloty, family A; HUD R02 merge): the rarity frame always stays; hover, selection and drop hints draw a
 -- ring OUTSIDE the slot (Theme.RarityFrame.Ring, Logic/RarityFrame.ring: grids keep >= 6 px between slots). Corners:
--- top-left "+N" (cream +1-3, gold +4-6, a burning plaque +7-9) with the better ▲ plaque under it, top-right the new ✽
+-- top-left "+N" (cream +1-3, gold +4-6, a burning plaque +7-9) with the better ▲ plaque under it, top-right the new spark
 -- (SlotMarks on backpack slots, or the caller's IsNew) or the padlock, bottom-left the tier plaque and the bound ◎,
 -- bottom-right the count or the element gem. An item the character cannot use yet is dimmed with a red strip "Lv 42"
 -- at its bottom (the class mismatch: "×").
@@ -69,7 +69,7 @@ export type Props = {
 	-- function returning one when it is read (the tooltip opens).
 	TooltipCtx: (TooltipModel.Ctx | () -> TooltipModel.Ctx?)?,
 	Surface: Theme.SurfaceName?, -- S135 (default "paper"; HUD "iron")
-	-- R02 (hud.sloty P4): the caller's marks, top-right "new" ✽ and "better than worn" ▲ (backpack slots "inv:*" read
+	-- R02 (hud.sloty P4): the caller's marks, top-right "new" spark and "better than worn" ▲ (backpack slots "inv:*" read
 	-- UI/SlotMarks themselves when these are not given)
 	IsNew: UsedAs<boolean>?,
 	Better: UsedAs<boolean>?,
@@ -491,22 +491,29 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 					}),
 				},
 			}),
-			-- New since the last look (audyt-plecak2; R02 look: the ✽ in the top-right corner, over the padlock's corner)
-			scope:New("TextLabel")({
-				Name = "New",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, -1, 0, 0),
-				Size = UDim2.fromOffset(mark, mark),
-				BackgroundTransparency = 1,
-				Text = "✽",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Badge.New,
-				TextStrokeColor3 = Theme.Shade,
-				TextStrokeTransparency = 0.2,
-				Visible = isNew,
-				ZIndex = 4,
-			}),
+			-- New since the last look (audyt-plecak2; R02 look: the spark in the top-right corner, over the padlock's corner)
+			-- (2026-12-24: a picture, built only while the item is new: there are many slots)
+			scope:Computed(function(use, inner: typeof(scope)): Instance?
+				if not use(isNew) then
+					return nil
+				end
+				return ArtIcon(inner, {
+					Name = "New",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -1, 0, 0),
+					Size = UDim2.fromOffset(mark, mark),
+					Key = UiArt.hudIcon("fx_sparkle"),
+					Glyph = "✽",
+					GlyphColor = Theme.Badge.New,
+					GlyphStroke = 0.2,
+					ZIndex = 4,
+					Label = {
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextStrokeColor3 = Theme.Shade,
+					},
+				})
+			end) :: any,
 			-- R02: cannot be used yet: a dark veil over the icon and a red strip "Lv 42" / "×" at the bottom
 			scope:New("Frame")({
 				Name = "Blocked",
@@ -635,7 +642,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				ZIndex = 2,
 				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			}),
-			-- on my side of the trade table: a green frame and the ⚖ tag at the bottom
+			-- on my side of the trade table: a green frame and the trade tag at the bottom
 			scope:New("Frame")({
 				Name = "OnTable",
 				Size = UDim2.fromScale(1, 1),
@@ -648,17 +655,30 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({ Color = roles.Success, Thickness = Theme.Stroke.Thick }),
 					-- the trade's own mark (as on its invitation), so no word has to fit a 60-px slot
-					scope:New("TextLabel")({
+					scope:New("Frame")({
 						AnchorPoint = Vector2.new(0.5, 1),
 						Position = UDim2.new(0.5, 0, 1, -1),
-						Size = UDim2.fromOffset(22, 17),
+						Size = UDim2.fromOffset(22, 18),
 						BackgroundColor3 = roles.Success,
-						Text = "⚖",
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Iron.Text,
 						ZIndex = 5,
-						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+							scope:Computed(function(use, inner: typeof(scope)): Instance?
+								if use(tradeMark) ~= "table" then
+									return nil
+								end
+								return ArtIcon(inner, {
+									Key = UiArt.hudIcon("trade"),
+									Glyph = "⇄",
+									GlyphColor = Theme.Iron.Text,
+									AnchorPoint = Vector2.new(0.5, 0.5),
+									Position = UDim2.fromScale(0.5, 0.5),
+									Size = UDim2.fromOffset(18, 18),
+									ZIndex = 5,
+									Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Caption },
+								})
+							end) :: any,
+						},
 					}),
 				},
 			}),

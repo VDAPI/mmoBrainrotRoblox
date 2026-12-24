@@ -82,13 +82,17 @@ local TAB_GLYPH: { [string]: string } = {
 	main = "§",
 	side = "❖",
 	notices = "□",
-	contract = "⚔",
-	boss = "☠",
+	contract = "↗",
+	boss = "▲",
 	chronicle = "≡",
 }
--- R02b (owner: no colour emoji): the tabs with a hudicons picture over the plain glyph (glyph while it loads)
+-- R02b (owner: no colour emoji): the tabs' hudicons pictures over the plain glyph
 local TAB_ART: { [string]: string } = {
+	now = UiArt.hudIcon("guide"),
 	main = UiArt.hudIcon("book"),
+	side = UiArt.hudIcon("quests"),
+	contract = UiArt.hudIcon("hunt"),
+	boss = UiArt.hudIcon("md_boss"),
 	notices = UiArt.hudIcon("notice"),
 	chronicle = UiArt.hudIcon("scroll"),
 }
@@ -124,6 +128,7 @@ type Item = {
 	active: boolean?,
 	led: boolean?,
 	followed: boolean?,
+	milestone: boolean?, -- a hunting contract that pays with an item (a gift before its title)
 	title: string,
 	line: string?,
 	lineTone: string?,
@@ -777,7 +782,8 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					level = contract.level,
 					active = false,
 					muted = true,
-					title = `{if contract.reward.items then "◆ " else ""}{contract.level}. {monster}`,
+					title = `{contract.level}. {monster}`,
+					milestone = contract.reward.items ~= nil,
 					line = if contract.reward.items then Text.get(use, "contract.milestone") else objective,
 					lineTone = "muted",
 					progress = Text.get(use, "quest.card.level", { level = contract.level }),
@@ -1346,7 +1352,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						return placeText(u, target, false)
 					end)
 					else nil,
-				Mark = if item.led and item.active then "◎" elseif item.followed then "★" else nil,
+				Mark = if item.led and item.active
+					then "led"
+					elseif item.followed then "followed"
+					elseif item.milestone then "milestone"
+					else nil,
 				Selected = s:Computed(function(u): boolean
 					return u(shown) == item.key
 				end),

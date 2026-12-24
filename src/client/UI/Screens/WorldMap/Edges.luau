@@ -13,6 +13,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MapEdge = require(ReplicatedStorage.Shared.Logic.MapEdge)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -20,12 +21,14 @@ local Edges = {}
 
 local SLOTS = 5 -- up to 4 party members and the quest goal
 local PLATE = 30
+local GLYPH_ART = 18
 local INSET = 26 -- pixels between the arrow's middle and the view's edge
 local TIP = 22 -- pixels from the arrow's middle to its tip
 
 -- A thing to keep visible. On the shown map: `pixel` (canvas pixel); elsewhere: `away` (the other map's name).
 export type Target = {
-	glyph: string,
+	glyph: string, -- the plain sign when `art` did not load
+	art: string?, -- its picture (Logic/UiArt key), as on the map
 	color: Color3,
 	name: string,
 	map: string,
@@ -50,7 +53,7 @@ export type Api = {
 }
 
 type Slot = { button: TextButton, glyph: TextLabel, tip: TextLabel, stroke: UIStroke, distance: TextLabel }
-type Chip = { button: TextButton, label: TextLabel }
+type Chip = { button: TextButton, glyph: TextLabel, label: TextLabel }
 
 function Edges.new(scope: Scope, props: Props): Api
 	local frame = Instance.new("Frame")
@@ -109,6 +112,7 @@ function Edges.new(scope: Scope, props: Props): Api
 		glyph.TextSize = Theme.TextSize.Body
 		glyph.ZIndex = 23
 		glyph.Parent = button
+		UiArtState.decorate(glyph, nil, { size = GLYPH_ART })
 		local tip = Instance.new("TextLabel")
 		tip.AnchorPoint = Vector2.new(0.5, 0.5)
 		tip.Size = UDim2.fromOffset(16, 16)
@@ -172,7 +176,23 @@ function Edges.new(scope: Scope, props: Props): Api
 		padding.PaddingLeft = UDim.new(0, 12)
 		padding.PaddingRight = UDim.new(0, 12)
 		padding.Parent = button
+		local row = Instance.new("UIListLayout")
+		row.FillDirection = Enum.FillDirection.Horizontal
+		row.VerticalAlignment = Enum.VerticalAlignment.Center
+		row.SortOrder = Enum.SortOrder.LayoutOrder
+		row.Padding = UDim.new(0, 5)
+		row.Parent = button
+		local glyph = Instance.new("TextLabel")
+		glyph.LayoutOrder = 1
+		glyph.Size = UDim2.fromOffset(GLYPH_ART, GLYPH_ART)
+		glyph.BackgroundTransparency = 1
+		glyph.FontFace = Theme.Fonts.BodyBold
+		glyph.TextSize = Theme.TextSize.Small
+		glyph.ZIndex = 26
+		glyph.Parent = button
+		UiArtState.decorate(glyph, nil, { size = GLYPH_ART })
 		local label = Instance.new("TextLabel")
+		label.LayoutOrder = 2
 		label.Size = UDim2.fromScale(0, 1)
 		label.AutomaticSize = Enum.AutomaticSize.X
 		label.BackgroundTransparency = 1
@@ -183,7 +203,7 @@ function Edges.new(scope: Scope, props: Props): Api
 		label.ZIndex = 26
 		label.Parent = button
 		onTap(button)
-		chips[i] = { button = button, label = label }
+		chips[i] = { button = button, glyph = glyph, label = label }
 	end
 
 	local function escape(text: string): string
@@ -209,6 +229,7 @@ function Edges.new(scope: Scope, props: Props): Api
 						slot.button.Position = UDim2.fromOffset(placed.x, placed.y)
 						setText(slot.glyph, target.glyph)
 						slot.glyph.TextColor3 = target.color
+						UiArtState.retarget(slot.glyph, target.art, target.color)
 						slot.stroke.Color = target.color
 						slot.tip.TextColor3 = target.color
 						slot.tip.Rotation = placed.angle
@@ -230,13 +251,12 @@ function Edges.new(scope: Scope, props: Props): Api
 				elseif target.away and chipsUsed < SLOTS then
 					chipsUsed += 1
 					local chip = chips[chipsUsed]
-					local hex = target.color:ToHex()
+					setText(chip.glyph, target.glyph)
+					chip.glyph.TextColor3 = target.color
+					UiArtState.retarget(chip.glyph, target.art, target.color)
 					setText(
 						chip.label,
-						`<font color="#{hex}">{target.glyph}</font> {Text.now(
-							"worldmap.edge.away",
-							{ name = escape(target.name), map = escape(target.away) }
-						)}`
+						Text.now("worldmap.edge.away", { name = escape(target.name), map = escape(target.away) })
 					)
 					picks[chip.button] = { map = target.map, x = target.x, z = target.z }
 					chip.button.Visible = true

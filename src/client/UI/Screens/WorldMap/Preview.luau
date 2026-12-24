@@ -18,6 +18,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -26,6 +27,7 @@ export type Spec = {
 	id: string,
 	variant: string?,
 	glyph: string?,
+	art: string?, -- the picture drawn instead of the glyph (Logic/UiArt key)
 	color: Color3?,
 	silhouette: boolean?, -- powroty/bestiariusz: the model drawn dark
 }
@@ -121,6 +123,8 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 	glyphSize.MaxTextSize = Theme.TextSize.Hero
 	glyphSize.Parent = glyph
 	glyph.Parent = viewport
+	local art = UiArtState.decorate(glyph, nil)
+	art.Size = UDim2.fromScale(0.6, 0.6)
 
 	local entries: { Entry } = {}
 	local current: Entry? = nil
@@ -194,6 +198,7 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 		if spec.kind == "glyph" then
 			glyph.Text = spec.glyph or "?"
 			glyph.TextColor3 = spec.color or Theme.Paper.Text
+			UiArtState.retarget(glyph, spec.art, glyph.TextColor3)
 			glyph.Visible = true
 			return
 		end
@@ -218,6 +223,7 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 		if not found then
 			glyph.Text = spec.glyph or "?"
 			glyph.TextColor3 = spec.color or Theme.Paper.Text
+			UiArtState.retarget(glyph, spec.art, glyph.TextColor3)
 			glyph.Visible = true
 			return
 		end

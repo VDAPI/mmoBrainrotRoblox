@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -21,6 +22,7 @@ local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -262,22 +264,20 @@ local function FishingGame(scope: Scope, props: Props): Instance
 					}),
 				},
 			}),
-			scope:New("TextLabel")({
+			ArtIcon(scope, {
+				Name = "Waiting",
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = scope:Computed(function(use): UDim2
 					return UDim2.new(0.5, 0, 0, barTop(use) + (if use(layout).compact then 2 else 12))
 				end),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(use(layout).bar, 40)
-				end),
-				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(40, 40),
 				Visible = scope:Computed(function(use): boolean
 					return not use(isBite)
 				end),
-				Text = "〰  ◯  〰",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Title,
-				TextColor3 = Theme.Iron.Link,
+				Key = UiArt.hudIcon("fishing"),
+				Glyph = "≈",
+				GlyphColor = Theme.Iron.Link,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
 			}),
 			scope:New("TextLabel")({
 				-- a phone: two lines under the bar, the whole width (the touch hint)

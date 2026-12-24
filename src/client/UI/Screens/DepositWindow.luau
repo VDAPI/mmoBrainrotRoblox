@@ -16,6 +16,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Deposit = require(ReplicatedStorage.Shared.Logic.Deposit)
@@ -25,6 +26,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Modal = require(script.Parent.Parent.Components.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
@@ -33,6 +35,7 @@ local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -83,14 +86,15 @@ local function lockedSlot(s: Scope, order: number): Instance
 				Color = Theme.Paper.Rule,
 				Thickness = Theme.Stroke.Thin,
 			}),
-			s:New("TextLabel")({
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Text = "■",
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Paper.TextMuted,
-				TextTransparency = 0.3,
-				FontFace = Theme.Fonts.Body,
+			ArtIcon(s, {
+				Key = UiArt.hud("lock"),
+				Glyph = "■",
+				GlyphColor = Theme.Paper.TextMuted,
+				Transparency = 0.3,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0.5, 0.5),
+				Label = { FontFace = Theme.Fonts.Body, TextSize = Theme.TextSize.Body },
 			}),
 		},
 	})
@@ -432,23 +436,28 @@ local function DepositWindow(scope: Scope, props: Props?): Fusion.Child
 						end),
 						OnClick = stackAll,
 					}),
-					Button(scope, {
-						AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.fromScale(1, 0.5),
-						Size = UDim2.new(0.5, -4, 0, Theme.Size.MinTouch),
-						TextSize = Theme.TextSize.Small,
-						Visible = scope:Computed(function(use): boolean
-							return use(nextPrice) ~= nil
-						end),
-						Text = scope:Computed(function(use): string
-							local line = Text.get(use, "deposit.upgrade", {
-								slots = Config.Deposit.upgradeSlots,
-								price = Format.number(use(nextPrice) or 0),
-							})
-							return `■ {line}` -- R02b: the plain lock glyph (was a colour emoji)
-						end),
-						OnClick = upgrade,
-					}),
+					LeadIcon(
+						scope,
+						Button(scope, {
+							AnchorPoint = Vector2.new(1, 0.5),
+							Position = UDim2.fromScale(1, 0.5),
+							Size = UDim2.new(0.5, -4, 0, Theme.Size.MinTouch),
+							TextSize = Theme.TextSize.Small,
+							Visible = scope:Computed(function(use): boolean
+								return use(nextPrice) ~= nil
+							end),
+							Text = scope:Computed(function(use): string
+								-- a wide button (half the window) with the price in its text: longer than a button's cap (UI-ZASADY §2)
+								local line = Text.get(use, "deposit.upgrade", {
+									slots = Config.Deposit.upgradeSlots,
+									price = Format.number(use(nextPrice) or 0),
+								})
+								return `{line}`
+							end),
+							OnClick = upgrade,
+						}),
+						{ Key = UiArt.hudIcon("unlock"), Glyph = "■", Side = 20 }
+					),
 				},
 			}),
 			-- the account's gold

@@ -312,24 +312,21 @@ function CreatureCards.monster(ctx: Context, kind: string, extra: any?): Spec?
 	end
 	return {
 		-- elites audit 2026-12-15 (one mark everywhere): ★ Elite (gold), ★★ Elite II (purple); 👑 is only a boss's
-		icon = Nameplate.badge(variant) or "⚔",
+		icon = Nameplate.badge(variant) or "◆",
 		iconColor = if variant == "normal"
 			then color
 			else Theme.readable(
 				if variant == "elite2" then UiPalette.plate.elite2 else UiPalette.plate.elite,
 				"paper"
 			),
-		-- S119: Elite II has no picture of its own (glyph).
-		art = if variant == "elite2"
-			then nil
-			elseif variant == "elite" then UiArt.mapIcon("elite")
-			else UiArt.mapIcon("monster"),
+		-- S119; 2026-12-24: an Elite II shows the Elite's head in its own purple (`iconColor`)
+		art = UiArt.mapIcon(if variant == "normal" then "monster" else "elite"),
 		title = T((def.nameKeys :: any)[variant] or def.nameKeys.normal),
 		subtitle = T("worldmap.card.levels", { min = lv[1], max = lv[2] }),
 		subtitleColor = color,
 		accent = color,
 		back = ctx.back,
-		preview = { kind = "monster", id = kind, variant = variant, glyph = "⚔" },
+		preview = { kind = "monster", id = kind, variant = variant, glyph = "◆" },
 		sections = sections,
 		actions = actions,
 	}
@@ -378,7 +375,11 @@ function CreatureCards.cave(ctx: Context, caveId: string): Spec?
 					max = math.ceil((timer.to - now) / 60),
 				})
 				else T("e2timer.any")
-			table.insert(info, { text = `⏱ {state}`, color = Theme.readable(UiPalette.map.elite2, "paper") })
+			table.insert(info, {
+				text = state,
+				color = Theme.readable(UiPalette.map.elite2, "paper"),
+				art = UiArt.hudIcon("st_wait"),
+			})
 		end
 	end
 	local entrance = Areas.entranceOf(caveId)
@@ -409,7 +410,7 @@ function CreatureCards.cave(ctx: Context, caveId: string): Spec?
 	end
 	local color = bandColor(cave.levels, ctx.level)
 	return {
-		icon = "⛰",
+		icon = "∩",
 		iconColor = Theme.Paper.Danger,
 		art = UiArt.mapIcon("cave"), -- S119
 		title = T(cave.nameKey),
@@ -492,7 +493,7 @@ function CreatureCards.lair(ctx: Context, lairId: string): Spec?
 	table.insert(actions, finderAction("elite2", `{mapId}:{lair.id}_elite2`))
 	local color = bandColor(lair.lv, ctx.level)
 	return {
-		icon = "☠",
+		icon = "❖",
 		iconColor = LAIR_COLOR,
 		art = UiArt.mapIcon("lair"),
 		title = T(lair.nameKey),
@@ -567,8 +568,12 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 	-- audit lochy R01 P7: the five threats besides the blows, an icon and three words each (details under the "i")
 	local threatInfo: { string } = {}
 	for _, threat in card.threats do
-		table.insert(blows, ln(`{threat.icon} {T(threat.nameKey)}: {T(threat.shortKey)}`, Theme.Paper.Text))
-		table.insert(threatInfo, `{threat.icon} {T(threat.nameKey)}: {T(threat.infoKey)}`)
+		table.insert(blows, {
+			text = `{T(threat.nameKey)}: {T(threat.shortKey)}`,
+			color = Theme.Paper.Text,
+			art = threat.art,
+		})
+		table.insert(threatInfo, `{T(threat.nameKey)}: {T(threat.infoKey)}`)
 	end
 	local rarityNames: { string } = {}
 	for _, rarity in card.rarities do
@@ -813,14 +818,14 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 	end
 	table.insert(actions, finderAction("boss", region))
 	return {
-		icon = "☠",
+		icon = "∅",
 		iconColor = Theme.Paper.Danger,
 		art = bossArt(boss.id), -- S119
 		title = T(boss.nameKey),
 		subtitle = `{T(`map.dungeon_{region}.name`)} · {T("worldmap.card.bossLevel", { level = boss.level })}`,
 		subtitleColor = Theme.Paper.Danger,
 		accent = Theme.Paper.Danger,
-		preview = { kind = "boss", id = boss.id, glyph = "☠", color = Theme.Paper.Danger },
+		preview = { kind = "boss", id = boss.id, glyph = "∅", color = Theme.Paper.Danger },
 		sections = sections,
 		actions = actions,
 		info = T("worldmap.card.group", { n = limit }), -- Config.Boss.dailyRuns, like the short line

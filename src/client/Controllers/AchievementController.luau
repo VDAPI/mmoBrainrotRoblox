@@ -32,6 +32,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local AchievementController = {
@@ -100,7 +101,14 @@ local function bestiaryView(payload: any): AchievementToast.View?
 			family = if family then Text.now(family.nameKey) else "",
 			pct = BestiaryData.FAMILY_PCT,
 		}),
+		art = UiArt.hudIcon(`crest_{entry.family}`),
+		glyph = "❖",
 	}
+end
+
+-- The seal of a deed: its category's silhouette (in the rank's colour); the bestiary's deeds the bestiary's icon.
+local function deedArt(cat: string): string
+	return if cat == "bestiary" then UiArt.hudIcon("bestiary") else UiArt.achCategory(cat)
 end
 
 -- The texts of one notice (nil for a malformed payload).
@@ -120,6 +128,7 @@ local function viewOf(payload: any): AchievementToast.View?
 			meta = Text.now("ach.backfill.glory", { glory = num(payload.glory) or 0 }),
 			reward = "",
 			id = "",
+			art = UiArt.hudIcon("achievements"),
 			glyph = "◆",
 		}
 	end
@@ -131,6 +140,7 @@ local function viewOf(payload: any): AchievementToast.View?
 			meta = "",
 			reward = rewardText(payload.reward),
 			id = "",
+			art = UiArt.hudIcon("glory"),
 			glyph = "★",
 			edge = rankColor("legendary"),
 		}
@@ -146,6 +156,7 @@ local function viewOf(payload: any): AchievementToast.View?
 		meta = Text.now("ach.toast.meta", { rank = Text.now(`ach.rank.{def.rank}`), glory = def.points }),
 		reward = rewardText(payload.reward),
 		edge = rankColor(def.rank),
+		art = deedArt(def.cat),
 		glyph = "◆",
 	}
 end

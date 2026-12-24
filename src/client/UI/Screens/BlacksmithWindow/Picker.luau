@@ -12,6 +12,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local SelectableSlot = require(script.Parent.Parent.Parent.Components.SelectableSlot)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -152,30 +153,40 @@ end
 -- of the anvil's scroll, below the fold on PC and on every phone. Small 17, at most two lines in the 52-px row
 -- (tests/gearlayout.spec checks every reason and the dearest price on the narrowest phone).
 function Picker.status(scope: Scope, props: StatusProps): Instance
-	return scope:New("TextLabel")({
-		Name = "Status",
-		LayoutOrder = 0,
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, -use(props.Inset), 1, 0)
-		end),
-		BackgroundTransparency = 1,
-		RichText = true,
-		TextWrapped = true,
-		Text = scope:Computed(function(use): string
-			local why = use(props.Reason)
-			return if why then Text.get(use, why) else use(props.Price)
-		end),
-		FontFace = Theme.Fonts.BodyMedium,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = scope:Computed(function(use): Color3
-			local why = use(props.Reason)
-			if why == nil then
-				return Theme.Paper.Text
-			end
-			return if props.Hints[why] then Theme.Paper.TextMuted else Theme.Paper.Danger
-		end),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
+	return LeadIcon(
+		scope,
+		scope:New("TextLabel")({
+			Name = "Status",
+			LayoutOrder = 0,
+			Size = scope:Computed(function(use): UDim2
+				return UDim2.new(1, -use(props.Inset), 1, 0)
+			end),
+			BackgroundTransparency = 1,
+			RichText = true,
+			TextWrapped = true,
+			Text = scope:Computed(function(use): string
+				local why = use(props.Reason)
+				return if why then Text.get(use, why) else use(props.Price)
+			end),
+			FontFace = Theme.Fonts.BodyMedium,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = scope:Computed(function(use): Color3
+				local why = use(props.Reason)
+				if why == nil then
+					return Theme.Paper.Text
+				end
+				return if props.Hints[why] then Theme.Paper.TextMuted else Theme.Paper.Danger
+			end),
+			TextXAlignment = Enum.TextXAlignment.Left,
+		}),
+		{
+			-- the price's coin
+			Currency = "gold",
+			Show = scope:Computed(function(use): boolean
+				return use(props.Reason) == nil and use(props.Price) ~= ""
+			end),
+		}
+	)
 end
 
 -- The price on the footer's line: the gold, then each material with how many it takes ("" without a cost). What the
@@ -184,7 +195,7 @@ function Picker.price(use: Fusion.Use, cost: Cost?): string
 	if not cost then
 		return ""
 	end
-	local parts = { `<font color="{Theme.hex(Theme.Paper.Heading)}">◉ {Format.number(cost.gold)}</font>` }
+	local parts = { `<font color="{Theme.hex(Theme.Paper.Heading)}">{Format.number(cost.gold)}</font>` }
 	for _, material in cost.materials do
 		table.insert(parts, `{ItemText.get(use, material.id)} ×{material.n}`)
 	end

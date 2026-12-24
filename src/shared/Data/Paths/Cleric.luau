@@ -224,7 +224,7 @@ local HEALER_CROWN: { { CrownEntry } } = {
 		},
 		{
 			name = "cleanTouch",
-			glyph = "☘",
+			glyph = "♧",
 			kind = "modify",
 			fields = { modify = { skill = "heal", bp = { cleanse = 1 } } },
 		},
@@ -238,7 +238,7 @@ local HEALER_CROWN: { { CrownEntry } } = {
 		},
 		{
 			name = "bond", -- pakiet G2
-			glyph = "♥",
+			glyph = "♡",
 			kind = "passive",
 			fields = { values = { selfShare = 20 }, passive = hooks({ selfShare = "selfShare" }) },
 		},
@@ -246,13 +246,13 @@ local HEALER_CROWN: { { CrownEntry } } = {
 	{
 		{
 			name = "rescueFlash", -- pakiet G2
-			glyph = "⚡",
+			glyph = "※",
 			kind = "passive",
 			fields = { values = { nextHealBoost = 100 }, passive = hooks({ nextHealBoost = "nextHealBoost" }) },
 		},
 		{
 			name = "tireless", -- pakiet G2
-			glyph = "☀",
+			glyph = "⊙",
 			kind = "passive",
 			fields = { values = { freeOpen = 10 }, passive = hooks({ freeOpen = "freeOpen" }) },
 		},
@@ -450,14 +450,14 @@ local healer: Types.DirectionDef = {
 	},
 	trunk = trunk({
 		{
-			node(H, "soothingHand", "passive", "♥", {
+			node(H, "soothingHand", "passive", "♡", {
 				values = { relief = 15 },
 				passive = hooks({ reliefHeal = "relief" }),
 			}),
 		},
 		{
 			skill(H, "prayer"),
-			node(H, "calmBreath", "passive", "☘", {
+			node(H, "calmBreath", "passive", "♧", {
 				values = { idle = 100 },
 				passive = hooks({ idleRegen = "idle" }),
 			}),
@@ -480,7 +480,7 @@ local healer: Types.DirectionDef = {
 					},
 				},
 			}),
-			node(H, "steadyHand", "passive", "🛡", {
+			node(H, "steadyHand", "passive", "⬢", {
 				values = { steady = 1 },
 				passive = hooks({ uninterruptible = "steady" }),
 			}),
@@ -490,12 +490,12 @@ local healer: Types.DirectionDef = {
 		branch(
 			H,
 			"bastion",
-			"🛡",
+			"⬢",
 			"path.weapon.light",
 			LIGHT,
 			{
 				{
-					node(H, "twinShield", "modify", "🛡", {
+					node(H, "twinShield", "modify", "⬢", {
 						modify = { skill = "shieldOfFaith", bp = { extraTargets = 1 } },
 					}),
 				},
@@ -519,13 +519,13 @@ local healer: Types.DirectionDef = {
 				},
 				{
 					skill(H, "divineIntervention"),
-					node(H, "lastWard", "passive", "🛡", {
+					node(H, "lastWard", "passive", "⬢", {
 						values = { lastWard = 20 },
 						passive = hooks({ autoShield = "lastWard" }),
 					}),
 				},
 				{
-					keystone(H, "livingFortress", "🛡", {
+					keystone(H, "livingFortress", "⬢", {
 						values = { fortress = 50 },
 						passive = hooks({ fortressShield = "fortress" }),
 						modify = { skill = "circleOfLight", bp = { scale = { healHp = 0.5, healMag = 0.5 } } },
@@ -575,12 +575,12 @@ local healer: Types.DirectionDef = {
 		branch(
 			H,
 			"spring",
-			"☘",
+			"♧",
 			"path.weapon.light",
 			LIGHT,
 			{
 				{
-					node(H, "stream", "modify", "☘", {
+					node(H, "stream", "modify", "♧", {
 						modify = { skill = "heal", bp = { renewRefresh = true } },
 					}),
 				},
@@ -597,7 +597,7 @@ local healer: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(H, "dew", "passive", "☘", {
+					node(H, "dew", "passive", "♧", {
 						values = { dew = 0.4 },
 						passive = hooks({ hotManaBack = "dew" }),
 					}),
@@ -611,7 +611,7 @@ local healer: Types.DirectionDef = {
 					}),
 				},
 				{
-					keystone(H, "eternalSpring", "☘", {
+					keystone(H, "eternalSpring", "♧", {
 						values = { noHealCrit = 1, uncappedZone = 1 },
 						passive = hooks({ noHealCrit = "noHealCrit", uncappedZone = "uncappedZone" }),
 						modify = { skill = "renew", bp = { renewHop = true } },
@@ -664,12 +664,12 @@ local healer: Types.DirectionDef = {
 		branch(
 			H,
 			"frontline",
-			"⚒",
+			"┳",
 			"path.weapon.hammer",
 			HAMMER,
 			{
 				{
-					node(H, "transfer", "modify", "⚒", {
+					node(H, "transfer", "modify", "┳", {
 						values = { transfer = 40 },
 						modify = { skill = "holyStrike", bp = { healWounded = ref("transfer") } },
 					}),
@@ -683,13 +683,13 @@ local healer: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(H, "bodyGuard", "aura", "🛡", {
+					node(H, "bodyGuard", "aura", "⬢", {
 						values = { bodyGuard = 20 },
 						aura = { category = "allyGuard", stats = { value = "bodyGuard" }, radius = 15 },
 					}),
 				},
 				{
-					node(H, "sacrifice", "passive", "♥", { -- pakiet H
+					node(H, "sacrifice", "passive", "♡", { -- pakiet H
 						values = { hpCost = 1.5 },
 						passive = hooks({ hpCost = "hpCost" }),
 					}),
@@ -699,7 +699,7 @@ local healer: Types.DirectionDef = {
 					}),
 				},
 				{
-					keystone(H, "pouredLight", "☀", { -- pakiet H
+					keystone(H, "pouredLight", "⊙", { -- pakiet H
 						values = { pouredLight = 25 },
 						passive = hooks({ damageHealsParty = "pouredLight" }),
 						disables = { skills = { "heal", "circleOfLight" } },
@@ -736,13 +736,13 @@ local SLAYER_CROWN: { { CrownEntry } } = {
 	{
 		{
 			name = "lastMark",
-			glyph = "🔥",
+			glyph = "▲",
 			kind = "passive",
 			fields = { values = { lastMark = 40 }, passive = hooks({ lastMark = "lastMark" }) },
 		},
 		{
 			name = "unyielding", -- pakiet D
-			glyph = "🛡",
+			glyph = "⬢",
 			kind = "passive",
 			fields = { values = { stunImmune = 2 }, passive = hooks({ stunImmuneAfter = "stunImmune" }) },
 		},
@@ -770,7 +770,7 @@ local SLAYER_CROWN: { { CrownEntry } } = {
 		},
 		{
 			name = "torch",
-			glyph = "☀",
+			glyph = "⊙",
 			kind = "passive",
 			fields = { values = { torch = 5 }, passive = hooks({ markTorch = "torch" }) },
 		},
@@ -822,7 +822,7 @@ local slayer: Types.DirectionDef = {
 				values = { retaliation = 12 },
 				passive = hooks({ riposte = "retaliation" }),
 			}),
-			node(S, "uplift", "passive", "♥", {
+			node(S, "uplift", "passive", "♡", {
 				values = { uplift = 6, upliftAll = 100 },
 				passive = hooks({ holyStrikeHeal = "uplift", holyHealAll = "upliftAll" }),
 			}),
@@ -832,27 +832,27 @@ local slayer: Types.DirectionDef = {
 		branch(
 			S,
 			"hammer",
-			"⚒",
+			"┳",
 			"path.weapon.hammer",
 			HAMMER,
 			{
 				{
-					node(S, "wave", "passive", "⚡", {
+					node(S, "wave", "passive", "※", {
 						values = { wave = 50 },
 						passive = hooks({ stunSpread = "wave" }),
 					}),
 				},
 				{
-					node(S, "wanderingBrand", "passive", "🔥", {
+					node(S, "wanderingBrand", "passive", "▲", {
 						values = { brandJump = 60 },
 						passive = hooks({ brandJump = "brandJump" }),
 					}),
-					node(S, "burningTrail", "modify", "🔥", {
+					node(S, "burningTrail", "modify", "▲", {
 						modify = { skill = "consecrate", bp = { followZone = true } },
 					}),
 				},
 				{
-					node(S, "embers", "passive", "🔥", {
+					node(S, "embers", "passive", "▲", {
 						values = { embers = 5 },
 						passive = hooks({ emberStacks = "embers" }),
 					}),
@@ -873,7 +873,7 @@ local slayer: Types.DirectionDef = {
 					}),
 				},
 				{
-					keystone(S, "forgeOfWrath", "🔥", {
+					keystone(S, "forgeOfWrath", "▲", {
 						values = { uncapped = 1, every = 3, single = -35 },
 						passive = hooks({ uncappedArea = "uncapped", cdrEveryN = "every", singleDamage = "single" }),
 					}),
@@ -904,22 +904,22 @@ local slayer: Types.DirectionDef = {
 		branch(
 			S,
 			"judge",
-			"⚖",
+			"±",
 			"path.weapon.hammer",
 			HAMMER,
 			{
 				{
-					node(S, "execution", "passive", "⚔", {
+					node(S, "execution", "passive", "⇔", {
 						values = { execute = 30 },
 						passive = hooks({ markExecute = "execute" }),
 					}),
 				},
 				{
-					node(S, "interrupt", "passive", "✋", { -- pakiet D
+					node(S, "interrupt", "passive", "□", { -- pakiet D
 						values = { silence = 3 },
 						passive = hooks({ silence = "silence" }),
 					}),
-					node(S, "chainOfLaw", "passive", "⛓", { -- pakiet D
+					node(S, "chainOfLaw", "passive", "〓", { -- pakiet D
 						values = { noDash = 1 },
 						passive = hooks({ noDash = "noDash" }),
 					}),
@@ -931,17 +931,17 @@ local slayer: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(S, "duel", "passive", "⚔", { -- pakiet D (the Warrior's arena)
+					node(S, "duel", "passive", "⇔", { -- pakiet D (the Warrior's arena)
 						values = { arena = 5 },
 						passive = hooks({ soloArena = "arena" }),
 					}),
-					node(S, "lawWarden", "passive", "🛡", { -- pakiet D
+					node(S, "lawWarden", "passive", "⬢", { -- pakiet D
 						values = { wardenMark = 4 },
 						passive = hooks({ wardenMark = "wardenMark" }),
 					}),
 				},
 				{
-					keystone(S, "verdict", "⚖", { -- pakiet M2
+					keystone(S, "verdict", "±", { -- pakiet M2
 						values = { verdict = 0.3, offTarget = -50 },
 						passive = hooks({ verdict = "verdict", offTargetDamage = "offTarget" }),
 					}),
@@ -972,7 +972,7 @@ local slayer: Types.DirectionDef = {
 		branch(
 			S,
 			"sun",
-			"☀",
+			"⊙",
 			"path.weapon.light",
 			LIGHT,
 			{
@@ -983,7 +983,7 @@ local slayer: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(S, "flare", "modify", "☀", { -- pakiet B
+					node(S, "flare", "modify", "⊙", { -- pakiet B
 						modify = { skill = "radiance", bp = { centerOnTarget = 25 } },
 					}),
 					node(S, "blindingRing", "modify", "○", { -- pakiet B
@@ -991,7 +991,7 @@ local slayer: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(S, "scorch", "modify", "☀", { -- pakiet B
+					node(S, "scorch", "modify", "⊙", { -- pakiet B
 						modify = { skill = "lightRay", bp = { rampSameTarget = { step = 8, max = 40 } } },
 					}),
 				},
@@ -999,12 +999,12 @@ local slayer: Types.DirectionDef = {
 					node(S, "leapBack", "modify", "←", { -- pakiet M2
 						modify = { skill = "blindingLight", bp = { dash = -6 } },
 					}),
-					node(S, "searing", "modify", "🔥", {
+					node(S, "searing", "modify", "▲", {
 						modify = { skill = "radiance", bp = { lingering = { pct = 20, duration = 3, kind = "holy" } } },
 					}),
 				},
 				{
-					keystone(S, "zenith", "☀", { -- pakiet B
+					keystone(S, "zenith", "⊙", { -- pakiet B
 						modify = {
 							skill = "lightRay",
 							bp = { beam = { growth = 10, max = 60, jumps = 2, radius = 8, silence = 3 } },
@@ -1060,7 +1060,7 @@ local FORTUNE_CROWN: { { CrownEntry } } = {
 	{
 		{
 			name = "secondChance", -- pakiet G2 (resetOnce = chance %)
-			glyph = "🎲",
+			glyph = "⁂",
 			kind = "passive",
 			fields = { values = { resetOnce = 33 }, passive = hooks({ resetOnce = "resetOnce" }) },
 		},
@@ -1088,13 +1088,13 @@ local FORTUNE_CROWN: { { CrownEntry } } = {
 	{
 		{
 			name = "boldFortune",
-			glyph = "🔥",
+			glyph = "▲",
 			kind = "modify",
 			fields = { modify = { skill = "fortuneDice", bp = { rollBold = { hp = 30, mul = 2 } } } },
 		},
 		{
 			name = "lastRoll", -- pakiet J2
-			glyph = "🎲",
+			glyph = "⁂",
 			kind = "passive",
 			fields = { values = { lastRoll = 120 }, passive = hooks({ lastRoll = "lastRoll" }) },
 		},
@@ -1215,7 +1215,7 @@ local fortune: Types.DirectionDef = {
 				values = { dodgeCrit = 6 },
 				passive = hooks({ dodgeCrit = "dodgeCrit" }),
 			}),
-			node(F, "luckyHeal", "modify", "🎲", {
+			node(F, "luckyHeal", "modify", "⁂", {
 				modify = { skill = "heal", bp = { healDie = { sides = 6, on = 6 } } },
 			}),
 		},
@@ -1224,12 +1224,12 @@ local fortune: Types.DirectionDef = {
 		branch(
 			F,
 			"party",
-			"♥",
+			"♡",
 			"path.weapon.any",
 			nil,
 			{
 				{
-					node(F, "diceForAll", "modify", "🎲", {
+					node(F, "diceForAll", "modify", "⁂", {
 						values = { shieldFace = 6 },
 						modify = {
 							skill = "fortuneDice",
@@ -1247,10 +1247,10 @@ local fortune: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(F, "loadedDice", "modify", "🎲", {
+					node(F, "loadedDice", "modify", "⁂", {
 						modify = { skill = "fortuneDice", bp = { rollFavorite = 2 } },
 					}),
-					node(F, "diceInHand", "modify", "✋", {
+					node(F, "diceInHand", "modify", "□", {
 						modify = { skill = "fortuneDice", bp = { rollReroll = true } },
 					}),
 				},
@@ -1297,7 +1297,7 @@ local fortune: Types.DirectionDef = {
 		branch(
 			F,
 			"hex",
-			"🌙",
+			"◐",
 			"path.weapon.any",
 			nil,
 			{
@@ -1308,17 +1308,17 @@ local fortune: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(F, "blackCat", "passive", "🌙", { -- pakiet J
+					node(F, "blackCat", "passive", "◐", { -- pakiet J
 						values = { blackCat = 8 },
 						passive = hooks({ blackCat = "blackCat" }),
 					}),
-					node(F, "illOmen", "passive", "⚡", { -- pakiet J
+					node(F, "illOmen", "passive", "※", { -- pakiet J
 						values = { illOmen = 0.5 },
 						passive = hooks({ illOmen = "illOmen" }),
 					}),
 				},
 				{
-					node(F, "reversedDice", "modify", "🎲", { -- pakiet J2
+					node(F, "reversedDice", "modify", "⁂", { -- pakiet J2
 						modify = { skill = "fortuneDice", bp = { holdCast = 6 } },
 					}),
 				},
@@ -1327,13 +1327,13 @@ local fortune: Types.DirectionDef = {
 						values = { doom = 10 },
 						passive = hooks({ exposedCrit = "doom" }),
 					}),
-					node(F, "helpfulMiss", "passive", "🛡", { -- pakiet J2
+					node(F, "helpfulMiss", "passive", "⬢", { -- pakiet J2
 						values = { helpfulMiss = 5 },
 						passive = hooks({ helpfulMiss = "helpfulMiss" }),
 					}),
 				},
 				{
-					keystone(F, "cursedChance", "🌙", { -- pakiet J (noCrit: pakiet Z)
+					keystone(F, "cursedChance", "◐", { -- pakiet J (noCrit: pakiet Z)
 						values = { cursed = 3, noCrit = 1 },
 						passive = hooks({ cursedChance = "cursed", noCrit = "noCrit" }),
 					}),
@@ -1364,19 +1364,19 @@ local fortune: Types.DirectionDef = {
 		branch(
 			F,
 			"loot",
-			"💰",
+			"◉",
 			"path.weapon.any",
 			nil,
 			{
 				{
-					node(F, "goldRush", "luck", "💰", {
+					node(F, "goldRush", "luck", "◉", {
 						values = { goldRush = 7, coinDrop = 10, coinLuck = 30, coinMove = 15 }, -- with the sign: 13 (the cap)
 						luck = { bossLegendary = "goldRush" },
 						passive = hooks({ coinDrop = "coinDrop", coinLuck = "coinLuck", coinMove = "coinMove" }),
 					}),
 				},
 				{
-					node(F, "purse", "luck", "💰", {
+					node(F, "purse", "luck", "◉", {
 						values = { purse = 5, elite2 = 20 },
 						luck = { elite2 = "elite2" },
 						passive = hooks({ coinPurse = "purse" }),
@@ -1388,7 +1388,7 @@ local fortune: Types.DirectionDef = {
 					}),
 				},
 				{
-					node(F, "bossRoll", "luck", "🎲", {
+					node(F, "bossRoll", "luck", "⁂", {
 						values = { bossRoll = 17 },
 						luck = { bossExtra = "bossRoll" },
 					}),
@@ -1398,13 +1398,13 @@ local fortune: Types.DirectionDef = {
 						values = { favored = 60 },
 						passive = hooks({ favored = "favored" }),
 					}),
-					node(F, "refine", "luck", "👑", {
+					node(F, "refine", "luck", "❖", {
 						values = { refine = 35 },
 						luck = { bossUpgrade = "refine" },
 					}),
 				},
 				{
-					keystone(F, "goldenTouch", "💰", {
+					keystone(F, "goldenTouch", "◉", {
 						values = { bossExtra = 8, gold = 15, coinHeal = 8, noSelfHeal = 1, selfOnlyDice = 1 }, -- with Boss's Fate: 25 (the cap)
 						luck = { bossExtra = "bossExtra", gold = "gold" },
 						passive = hooks({

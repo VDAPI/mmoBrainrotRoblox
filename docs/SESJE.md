@@ -18699,6 +18699,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   obrazek Duszka na wiki. Paczka: `garderoba/do_importu/R17-zbroje-duszek`. Bez Studio.
 - Lagi: `PetController`, `CosmeticFxController`, `TrailController` (rzadsza praca z daleka i na postoju).
 
+## 2026-12-24 miasto R30: pomnik na wyższym cokole, brzegi bruku
+- `city_pathsquare_01` v5 (podmieniany plik): cokół z misami ognia, próg schodów w bruku; `city_edge_tuft_01..03`: `Logic/TownEdges`,
+  `TownGen/Edges`, `Data/Town/edges`, `tests/townedges.spec`. Szyldy Kuźni i Ratusza dalej od wejść. Pliki i `CO-WGRAC-miasto-R30.txt`
+  w `art/zespol/miasto/do_importu/`. Bez Studio.
 ## 2026-12-24 kreator: stroje startowe
 - `Data/{StarterOutfits,OutfitsB,OutfitDyes,Cosmetics,ClassIntro}`, `LookPicker/{init,Model,Tile}`, `Creator`, `Logic/{LookLayout,LookShots,LookTileArt,CharacterLook,UiArt}`,
   `CharacterService`, `Net/Definitions` (strój w CreateCharacter), teksty `look.outfit.*`; `tools/postac/{starty,kafle_startowe}.py`,
@@ -18709,6 +18713,15 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 
 ## 2026-12-24 lagi: pierwsze minuty po wejściu
 - Limit czasu budowania na klatkę i ekran wejścia do końca generowania map: `TownDetailController`, `MonsterViewController`, `ScreenController`. Bez Studio.
+
+## Brakujące ikony (2026-12-24, właściciel: „domyślna emotka, nie ikonka w naszym stylu”)
+Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysują obrazki; 36 ikon HUD, 13 sylwetek (herby gildii, bestiariusz), 6 znaków usług, 153 medale tytułów, 13 efektów, 53 kafle garderoby, 89 przedmiotów. Arkusze: `ui_emblems_02–04`, `ui_hud_02`, `ui_hudicons_05`, `ui_map_02`, `ui_shop_13`, `ui_status_02`, `items_20–21`. Źródła i skrypty: `art/zespol/ikony/`, `art/zespol/hud/ikony/`. Część symboli z game-icons.net (CC BY 3.0, autorzy w `mapa.json` i `ZRODLA*.md`): podpis w stopce wiki.
+
+## 2026-12-24 miasto R31: Rynek, drzwi domów, stoki
+- 11 nowych modeli (`art/zespol/miasto/{rynek-zycie3,nabrzeze-arena,przy-drzwiach}`) i `krag-kamieni` v3; `Logic/TownFurniture` SCENES, `TownGen/{Furniture,Doors,Slopes}`,
+  `Logic/TownSlopes`, `Data/Town/slopes` (`tools/town_slopes.luau`, na końcu `regen.sh`), krzaki w ogrodach z modeli; test `townslopes.spec`. Pliki
+  i `CO-WGRAC-miasto-R31.txt` w `art/zespol/miasto/do_importu/`. Bez Studio.
+- Elity przy wejściach: 10 spawnerów przesuniętych (`Logic/AreaSpawns`, `Logic/CavePlan.doors`, test w `caveplan.spec`).
 
 ## 2026-12-24 postac R18: Złoty Gryf i Kupiecki juk w grze, ślady bez kwadratów
 - `art/mounts/gear` (2 pliki), `tools/mountgear` (`gryf_*.py`, `kon_kupiec.py`, `kon_baza.py`, `lew_baza.py`: pasek strzemienia jako metoda),

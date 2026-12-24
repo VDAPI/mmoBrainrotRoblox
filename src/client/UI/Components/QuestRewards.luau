@@ -184,7 +184,7 @@ local function QuestRewards(scope: Scope, props: Props): Instance
 				SlotId = `view:questchoice:{props.Id}:{i}`,
 				Item = nil,
 				Size = size,
-				Placeholder = if i == 1 then "⚔" else "⬢",
+				Placeholder = if i == 1 then "↑" else "⬢",
 				PlaceholderArt = UiArt.slot(slot),
 				EmptyTooltip = scope:Computed(function(use): string
 					return Text.get(use, if i == 1 then "quest.reward.choiceWeapon" else "quest.reward.choiceArmor")

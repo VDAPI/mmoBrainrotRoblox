@@ -3,7 +3,7 @@
 -- click). S139: the same tile as the pool tree (SkillsWindow/Tile, DESIGN-18 §12 D2): the picture (a skill node's
 -- skill picture, S119) or the glyph, a brass frame once bought, an ink frame while selected, a red frame when a bought
 -- node does not work now, a green "+" while a rank can be bought, and the rank pips under it ("●●○", "33%" for team
--- nodes below TEAM_FULL_POINTS in their direction (S138), "⚠" when the node's weapon does not fit). Faded in a closed
+-- nodes below TEAM_FULL_POINTS in their direction (S138), a warning sign on the tile when the node's weapon does not fit). Faded in a closed
 -- row or when the other node of a choice row was taken. A click / tap selects it (the details show its text with Buy /
 -- Refund); the PC hover shows the name. A bought active skill node drags onto the bar. Everything comes from a
 -- PathView.NodeView.
@@ -31,16 +31,12 @@ NodeCard.WIDTH = 92 -- the node's frame (the pips line may be wider than the til
 
 -- S135: parchment roles
 local WARN_HEX = Theme.hex(Theme.Paper.Warning)
-local DANGER_HEX = Theme.hex(Theme.Paper.Danger)
 
--- "●●○  33%  ⚠" (RichText).
+-- "●●○  33%" (RichText).
 local function dots(view: PathView.NodeView): string
 	local text = string.rep("●", view.rank) .. string.rep("○", math.max(0, view.node.maxRank - view.rank))
 	if view.scale < 1 then
 		text ..= ` <font color="{WARN_HEX}">{math.floor(view.scale * 100 + 0.5)}%</font>`
-	end
-	if not view.weaponOk then
-		text ..= ` <font color="{DANGER_HEX}">⚠</font>`
 	end
 	return text
 end
@@ -81,6 +77,7 @@ function NodeCard.new(
 			return sel ~= nil and sel.kind == "node" and sel.id == node.id
 		end),
 		Plus = view.canBuy,
+		Warn = not view.weaponOk,
 		Caption = dots(view),
 		Tooltip = Text.get(use, node.nameKey),
 		Touch = touch,

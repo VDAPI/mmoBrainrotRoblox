@@ -117,12 +117,12 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 			return FinderNav.Badge
 		end,
 	},
-	friends = { id = "friends", icon = "☺", art = UiArt.menu("friends"), labelKey = "menu.tile.friends" },
+	friends = { id = "friends", icon = "●", art = UiArt.menu("friends"), labelKey = "menu.tile.friends" },
 	-- "!" while parcels wait (the envelope in the corner shows their number)
 	mail = {
 		id = "mail",
-		icon = "✉",
-		art = UiArt.hud("mail"),
+		icon = "≡",
+		art = UiArt.hudIcon("mail"),
 		labelKey = "menu.tile.mail",
 		badge = function(s: Scope): Fusion.UsedAs<boolean>
 			local mail = State.Value({ "mail" })
@@ -135,7 +135,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	-- S155b: "!" after the level up that unlocks it
 	arena = {
 		id = "arena",
-		icon = "⚔",
+		icon = "×",
 		art = UiArt.menu("arena"),
 		labelKey = "menu.tile.arena",
 		badge = MenuAttention.unlocked("arena"),
@@ -177,7 +177,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	season = {
 		id = "season",
 		icon = "❖",
-		art = UiArt.hud("season"),
+		art = UiArt.hudIcon("season"),
 		labelKey = "menu.tile.season",
 		badge = function(s: Scope): Fusion.UsedAs<boolean>
 			return s:Computed(function(use): boolean
@@ -189,17 +189,19 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	login = {
 		id = "login",
 		icon = "☆",
+		art = UiArt.hudIcon("login"),
 		labelKey = "menu.tile.login",
 		badge = function(_s: Scope): Fusion.UsedAs<boolean>
 			return LoginRewardController.Badge
 		end,
 	},
-	vip = { id = "vip", icon = "★", art = UiArt.hud("vip"), labelKey = "menu.tile.vip" },
+	vip = { id = "vip", icon = "★", art = UiArt.hudIcon("vip"), labelKey = "menu.tile.vip" },
 	-- AUD-sklep (audit vip P7): the VIP's free return to the city next to the VIP tile, only with VIP (the server
 	-- refuses with the time left during the cooldown or in the city: the toast says it)
 	vipRecall = {
 		id = "vipRecall",
-		icon = "↩",
+		icon = "«",
+		art = UiArt.hudIcon("recall"),
 		labelKey = "menu.tile.vipRecall",
 		visible = function(use: Fusion.Use): boolean
 			return use(vipActive) == true
@@ -220,6 +222,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	whatsnew = {
 		id = "whatsnew",
 		icon = "✽",
+		art = UiArt.hudIcon("whatsnew"),
 		labelKey = "menu.tile.whatsnew",
 		badge = function(_s: Scope): Fusion.UsedAs<boolean>
 			return ReturningController.Badge
@@ -307,7 +310,7 @@ local MENU: { Hud.MenuEntry } = {
 		visible = revealed("skills"),
 	},
 	{ id = "map", icon = "◎", hotkey = "M", tooltipKey = "hud.menu.map", visible = revealedInWorld("map") },
-	{ id = "quests", icon = "✏", hotkey = "L", tooltipKey = "hud.menu.quests", visible = revealedInWorld("quests") },
+	{ id = "quests", icon = "!", hotkey = "L", tooltipKey = "hud.menu.quests", visible = revealedInWorld("quests") },
 	{
 		id = "premium",
 		icon = "◆",
@@ -319,7 +322,7 @@ local MENU: { Hud.MenuEntry } = {
 	-- UI plan phase 1: "!" while a tile of the game menu has one
 	-- owner 2026-12-09 ("menu to powinny być po prostu ustawienia"): the gear opens the settings; every former tile of the
 	-- game menu is a view of the bar's "⋯" dropdown (its "!" shows there)
-	{ id = "menu", icon = "⚙", hotkey = nil, tooltipKey = "menu.settings", open = openSettings },
+	{ id = "menu", icon = "≡", hotkey = nil, tooltipKey = "menu.settings", open = openSettings },
 }
 
 -- Owner 2026-12-07 (Logic/HudBar): every view the HUD bar can pin, the six above, then each tile of the game menu (with

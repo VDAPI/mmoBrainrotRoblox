@@ -15,10 +15,12 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Transmog = require(ReplicatedStorage.Shared.Logic.Transmog)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -182,23 +184,27 @@ local function WardrobeTransmog(scope: Scope, props: Props): Instance
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 						iconTile(s, 0, key, has, UDim2.fromOffset(6, (BOSS_ROW - ICON) / 2)),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(ICON + 16, 4),
-							Size = UDim2.new(1, -(ICON + 24), 1, -8),
-							BackgroundTransparency = 1,
-							RichText = true,
-							TextWrapped = true,
-							Text = `<b>❖ {if def then ItemText.get(use, def.id) else key}</b>\n{Text.get(
-								use,
-								if has then "wardrobe.transmog.bossOwned" else "wardrobe.transmog.bossMissing",
-								{ boss = if boss then Text.get(use, boss.nameKey) else "" }
-							)}`,
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = if has then Theme.Paper.Text else Theme.Paper.TextMuted,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextYAlignment = Enum.TextYAlignment.Center,
-						}),
+						LeadIcon(
+							s,
+							s:New("TextLabel")({
+								Position = UDim2.fromOffset(ICON + 16, 4),
+								Size = UDim2.new(1, -(ICON + 24), 1, -8),
+								BackgroundTransparency = 1,
+								RichText = true,
+								TextWrapped = true,
+								Text = `<b>{if def then ItemText.get(use, def.id) else key}</b>\n{Text.get(
+									use,
+									if has then "wardrobe.transmog.bossOwned" else "wardrobe.transmog.bossMissing",
+									{ boss = if boss then Text.get(use, boss.nameKey) else "" }
+								)}`,
+								FontFace = Theme.Fonts.Body,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = if has then Theme.Paper.Text else Theme.Paper.TextMuted,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								TextYAlignment = Enum.TextYAlignment.Center,
+							}),
+							{ Key = UiArt.hudIcon("md_boss"), Glyph = "❖", Side = 26, Gap = 8 }
+						),
 					},
 				}))
 			end

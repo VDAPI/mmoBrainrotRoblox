@@ -322,7 +322,11 @@ T.describe("Logic/UiArt keys (S119)", function()
 		T.expect(UiArt.serviceOfNpc({ services = { "talk" } })).toBe("mapa/map_npc")
 		T.expect(UiArt.serviceOfNpc({ services = {} })).toBe("mapa/map_npc")
 		for _, npc in Npcs.list do
-			T.expect(string.sub(UiArt.serviceOfNpc(npc), 1, 5)).toBe("mapa/")
+			-- a picture of the registry, or a HUD icon whose drawing is on the way
+			local key = UiArt.serviceOfNpc(npc)
+			local hud = string.match(key, "^hudicons/(.+)$")
+			local known = UiArt.cell(key) ~= nil or (hud ~= nil and table.find(UiArt.HUD.icons, hud) ~= nil)
+			T.expect({ npc.id, known }).toEqual({ npc.id, true })
 		end
 	end)
 
@@ -424,6 +428,14 @@ end)
 -- icons out of the old picture (the backpack showed the mail). A picture changed without a new id, or an id changed
 -- without its picture, fails here. After an upload add the file with its new id and hash (the message prints them).
 local UPLOADED: { [string]: { id: string, sha: string } } = {
+	["ui_status_02.png"] = { id = "rbxassetid://108983529824976", sha = "de853ad03546a7d9" },
+	["ui_shop_13.png"] = { id = "rbxassetid://124958586765894", sha = "fc2c46ae5e1061c7" },
+	["ui_map_02.png"] = { id = "rbxassetid://111388835024993", sha = "7db5da1137f5bbff" },
+	["ui_hudicons_05.png"] = { id = "rbxassetid://109936963476298", sha = "fc32de0000fcea2a" },
+	["ui_hud_02.png"] = { id = "rbxassetid://129866818239883", sha = "a4f07b362c820514" },
+	["ui_emblems_04.png"] = { id = "rbxassetid://73791082402275", sha = "f9e0f12bdc49c90f" },
+	["ui_emblems_03.png"] = { id = "rbxassetid://87625825241497", sha = "dd00f7aa208a4ded" },
+	["ui_emblems_02.png"] = { id = "rbxassetid://93135300591744", sha = "fc4ca33c408b43de" },
 	["ui_shop_11.png"] = { id = "rbxassetid://81630889634225", sha = "7e05e13ee98f33f9" },
 	["bossowie__boss_azgor.jpg"] = { id = "rbxassetid://100153793287241", sha = "12090dc5e9fe86ec" },
 	["bossowie__boss_grimrok.jpg"] = { id = "rbxassetid://138736369141057", sha = "62fdf7c34a6cbb57" },

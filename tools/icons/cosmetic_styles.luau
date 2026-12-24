@@ -30,18 +30,14 @@ end)
 local path = process.args[1] or "build/icons/cosmetic_styles.json"
 fs.writeFile(
 	path,
-	serde.encode(
-		"json",
-		{
-			heights = {
-				feet = CosmeticStyles.FEET,
-				head = CosmeticStyles.HEAD,
-				above = CosmeticStyles.ABOVE,
-				back = CosmeticStyles.BACK,
-			},
-			cosmetics = out,
+	serde.encode("json", {
+		heights = {
+			feet = CosmeticStyles.FEET,
+			head = CosmeticStyles.HEAD,
+			above = CosmeticStyles.ABOVE,
+			back = CosmeticStyles.BACK,
 		},
-		true
-	)
+		cosmetics = out,
+	}, true)
 )
 print(`{#out} effect cosmetics -> {path}`)

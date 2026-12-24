@@ -11,6 +11,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
@@ -32,6 +33,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Trophies = require(ReplicatedStorage.Shared.Logic.Trophies)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -73,13 +75,13 @@ local function entryIcon(
 			})
 		elseif entry.kind == "chest" then
 			local rarity = HuntShop.chestRarity(entry) or Rarities.UNIQUE
-			return s:New("TextLabel")({
+			return ArtIcon(s, {
 				Size = UDim2.fromOffset(size, size),
-				BackgroundTransparency = 1,
-				Text = "▣",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Hero,
-				TextColor3 = ItemText.rarityName(rarity, "paper"),
+				Key = UiArt.hudIcon("login"), -- the treasure chest
+				ImageScale = 0.85,
+				Glyph = "▣",
+				GlyphColor = ItemText.rarityName(rarity, "paper"),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Hero },
 			})
 		end
 		return DyeLook.icon(s, assert(Cosmetics.get(entry.id)), size)

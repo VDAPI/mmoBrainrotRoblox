@@ -20,6 +20,7 @@ local RewardChips = require(script.Parent.Parent.UI.Screens.ArenaWindow.RewardCh
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local TierCrest = require(script.Parent.Parent.UI.Components.TierCrest)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
@@ -274,6 +275,7 @@ local function show(season: string, tier: string)
 	end
 	card = Notify.card({
 		class = "bossReward",
+		art = UiArt.hudIcon("md_arena"),
 		title = Text.now("arena.seasonCard.title", { tier = Text.now(`arena.tier.{tier}`) }),
 		line = if r.nextTier
 			then Text.now("arena.seasonCard.line", {

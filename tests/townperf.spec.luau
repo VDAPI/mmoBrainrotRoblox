@@ -19,9 +19,12 @@ local BUDGETS: { [string]: Budget } = {
 	-- radius; `low` and `high` as before)
 	-- R28: houses along four bare lanes and the Rynek's new groups, up to 3% more triangles; the models' collision boxes
 	-- went down by 4500 (`collide` 13.7K -> 9K over the city, 7.6K round one point)
-	city = { parts = 39600, meshes = 24700, tris = 2780000, shadows = 14300, collide = 9000, lights = 490 },
-	low = { parts = 20900, meshes = 8950, tris = 1570000, shadows = 6700, collide = 7600, lights = 245 },
-	high = { parts = 22400, meshes = 10350, tris = 1670000, shadows = 7350, collide = 7600, lights = 300 },
+	-- R30: 350 clumps on the paving's edges, three small shadowless meshes each, only within the near radius
+	city = { parts = 39600, meshes = 26700, tris = 2830000, shadows = 14300, collide = 9000, lights = 495 },
+	-- miasto R31 (2026-12-24): the new scenes on the Rynek and the sets by the doors, +200 bodies and +50 shadows round one
+	-- point (the targ)
+	low = { parts = 20900, meshes = 9200, tris = 1570000, shadows = 6750, collide = 7850, lights = 245 },
+	high = { parts = 22400, meshes = 10900, tris = 1670000, shadows = 7450, collide = 7850, lights = 306 },
 }
 
 local items = TownCells.items()

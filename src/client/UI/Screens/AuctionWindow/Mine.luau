@@ -12,6 +12,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -143,17 +144,21 @@ local function Mine(scope: Scope, showModal: (spec: any) -> ()): { View: Instanc
 							TextColor3 = Theme.Paper.TextMuted,
 							TextXAlignment = Enum.TextXAlignment.Left,
 						}),
-						s:New("TextLabel")({
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -140, 0.5, 0),
-							Size = UDim2.fromOffset(170, 30),
-							BackgroundTransparency = 1,
-							Text = `◉ {Format.number(entry.price)}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.Heading,
-							TextXAlignment = Enum.TextXAlignment.Right,
-						}),
+						LeadIcon(
+							s,
+							s:New("TextLabel")({
+								AnchorPoint = Vector2.new(1, 0.5),
+								Position = UDim2.new(1, -140, 0.5, 0),
+								Size = UDim2.fromOffset(170, 30),
+								BackgroundTransparency = 1,
+								Text = Format.number(entry.price),
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = Theme.TextSize.Body,
+								TextColor3 = Theme.Paper.Heading,
+								TextXAlignment = Enum.TextXAlignment.Right,
+							}),
+							{ Currency = "gold" }
+						),
 						Button(s, {
 							AnchorPoint = Vector2.new(1, 0.5),
 							Position = UDim2.new(1, -8, 0.5, 0),

@@ -47,6 +47,9 @@ KitShadow.SKIN = table.freeze({
 	trawa = true,
 	trawa5 = true,
 	darn5 = true,
+	kepa1 = true, -- miasto R30: the clumps on the paving's edges
+	kepa2 = true,
+	kepa3 = true,
 }) :: { [string]: boolean }
 
 -- Does the mesh `name` cast a shadow (its size apart)? A name without a material (a pack's model) always does.

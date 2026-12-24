@@ -34,6 +34,7 @@ local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Window = require(script.Parent.Parent.Components.Window)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
@@ -72,19 +73,19 @@ local function tagText(use: Fusion.Use, area: any, locked: boolean, recommended:
 	return table.concat(parts, "  ")
 end
 
--- The marks after a folded area's name: the tag's glyphs alone.
-local function marksText(locked: boolean, recommended: boolean, contract: boolean): string
+-- The marks after a folded area's name: the tag's pictures alone.
+local function marksOf(locked: boolean, recommended: boolean, contract: boolean): { { art: string, glyph: string } }
+	local parts: { { art: string, glyph: string } } = {}
 	if locked then
-		return ""
+		return parts
 	end
-	local parts: { string } = {}
 	if contract then
-		table.insert(parts, "◈")
+		table.insert(parts, { art = UiArt.hudIcon("target"), glyph = "◈" })
 	end
 	if recommended then
-		table.insert(parts, "★")
+		table.insert(parts, { art = UiArt.hudIcon("star"), glyph = "★" })
 	end
-	return table.concat(parts, " ")
+	return parts
 end
 
 local function kindsText(use: Fusion.Use, kinds: { string }): string
@@ -183,7 +184,7 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 					Height = if small then A.compactRow else A.row,
 					Locked = locked,
 					Stripe = Theme.tint(bandHex),
-					Marks = marksText(locked, recommended, contract),
+					MarkArts = marksOf(locked, recommended, contract),
 					Selected = s:Computed(function(use2): boolean
 						return use2(props.Selected) == area.id
 					end),

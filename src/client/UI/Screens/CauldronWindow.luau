@@ -23,11 +23,13 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Window = require(script.Parent.Parent.Components.Window)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -387,21 +389,25 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 							}),
 						},
 					}),
-					label(scope, {
-						Name = "Cost",
-						AnchorPoint = Vector2.new(0.5, 1),
-						Position = UDim2.new(0.5, 0, 1, -66),
-						Size = UDim2.new(1, 0, 0, 28),
-						RichText = true,
-						Text = scope:Computed(function(use): string
-							local enough = (use(gold) or 0) >= use(cost)
-							local color = if enough
-								then Theme.hex(Theme.Paper.Heading)
-								else Theme.hex(Theme.Paper.Danger)
-							return `{Text.get(use, "cauldron.cost")} <font color="{color}">◉ {Format.number(use(cost))}</font>`
-						end),
-						TextXAlignment = Enum.TextXAlignment.Center,
-					}),
+					LeadIcon(
+						scope,
+						label(scope, {
+							Name = "Cost",
+							AnchorPoint = Vector2.new(0.5, 1),
+							Position = UDim2.new(0.5, 0, 1, -66),
+							Size = UDim2.new(1, 0, 0, 28),
+							RichText = true,
+							Text = scope:Computed(function(use): string
+								local enough = (use(gold) or 0) >= use(cost)
+								local color = if enough
+									then Theme.hex(Theme.Paper.Heading)
+									else Theme.hex(Theme.Paper.Danger)
+								return `{Text.get(use, "cauldron.cost")} <font color="{color}">{Format.number(use(cost))}</font>`
+							end),
+							TextXAlignment = Enum.TextXAlignment.Center,
+						}),
+						{ Currency = "gold" }
+					),
 					Button(scope, {
 						Name = "BrewButton",
 						AnchorPoint = Vector2.new(0.5, 1),
@@ -482,7 +488,7 @@ local function pageRow(scope: Scope, props: Props, page: Experiment.Page, number
 			return table.concat(parts, " + ")
 		end
 		local hint = Text.get(use, `cauldron.hint.{page.id}.{page.hint}`)
-		return if page.fresh then `★ {hint}` else hint
+		return hint
 	end)
 	local canBrew = scope:Computed(function(use): boolean
 		if not page.found or use(CauldronState.Brewing) then
@@ -541,14 +547,18 @@ local function pageRow(scope: Scope, props: Props, page: Experiment.Page, number
 				TextXAlignment = Enum.TextXAlignment.Right,
 				Visible = not page.found,
 			}),
-			label(scope, {
-				Position = UDim2.fromOffset(74, 36),
-				Size = UDim2.new(1, -(74 + 160), 0, 26),
-				RichText = true,
-				Text = line,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = if page.found then Theme.Paper.Text else Theme.Paper.Label,
-			}),
+			LeadIcon(
+				scope,
+				label(scope, {
+					Position = UDim2.fromOffset(74, 36),
+					Size = UDim2.new(1, -(74 + 160), 0, 26),
+					RichText = true,
+					Text = line,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = if page.found then Theme.Paper.Text else Theme.Paper.Label,
+				}),
+				{ Key = if page.fresh and not page.found then UiArt.hudIcon("st_new") else nil, Glyph = "★" }
+			),
 			brew,
 		} :: any,
 	})

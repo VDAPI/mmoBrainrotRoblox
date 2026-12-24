@@ -27,7 +27,7 @@ T.describe("City street furniture (miasto R13)", function()
 	end)
 
 	T.it("places a moderate number of every kind, each a slot with its model", function()
-		T.expect(#pieces >= 48 and #pieces <= 68).toBe(true)
+		T.expect(#pieces >= 48 and #pieces <= 72).toBe(true)
 		local kinds: { [string]: number } = {}
 		for _, p in pieces do
 			kinds[p.kind] = (kinds[p.kind] or 0) + 1
@@ -110,6 +110,12 @@ T.describe("City street furniture (miasto R13)", function()
 				bard = 1,
 				flowerShop = 1,
 				ciderWagon = 1,
+				puppetBooth = 1,
+				oldLinden = 1,
+				baker = 1,
+				quayMarket = 1,
+				arenaStall = 1,
+				arenaShields = 1,
 				forgeYard = 2,
 				oreYard = 1,
 				archeryRange = 1,

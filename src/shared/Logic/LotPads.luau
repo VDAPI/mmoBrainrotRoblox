@@ -40,6 +40,11 @@ LotPads.SPOT = 3
 -- the most the ground under a base may vary before it gets a spot
 LotPads.UNEVEN = 0.5
 LotPads.BANK = 1
+-- miasto R31 (the critic: "the houses stand on a lawn"): the trodden ground round a house, studs from its footprint:
+-- before the front (the full width and APRON_SIDE more), before the door a path further out, and a strip round the rest
+LotPads.APRON_FRONT = 6
+LotPads.APRON_PATH = 10
+LotPads.APRON_SIDE = 2.5
 
 type Lot = {
 	x: number,
@@ -183,6 +188,36 @@ local function nearHouse(pads: Pads, x: number, z: number, extra: number): boole
 		end
 	end
 	return false
+end
+
+-- The ground a household keeps bare: "front" (before the house, to its street), "side" (a strip round the rest), nil
+-- elsewhere, and the index of that house's lot. The edge wanders a little, like a trodden one.
+function LotPads.apron(pads: Pads, x: number, z: number): (string?, number)
+	local list = pads.cells[key(math.floor(x / CELL), math.floor(z / CELL))]
+	if not list then
+		return nil, 0
+	end
+	local wander = 0.7 * math.sin(x * 0.61 + z * 0.23) * math.cos(z * 0.47 - x * 0.19)
+	local side = 0
+	for _, index in list do
+		local pad = pads.pads[index]
+		local lx, lz = toLocal(pad, x, z)
+		local out = -lz - pad.hd
+		local across = math.abs(lx)
+		if out > 0 then
+			if out < LotPads.APRON_FRONT + wander and across < pad.hw + LotPads.APRON_SIDE + wander then
+				return "front", index
+			elseif out < LotPads.APRON_PATH and across < 2.6 + wander then
+				return "front", index
+			end
+		elseif across < pad.hw + LotPads.APRON_SIDE + wander and lz < pad.hd + LotPads.APRON_SIDE + wander then
+			side = index
+		end
+	end
+	if side > 0 then
+		return "side", side
+	end
+	return nil, 0
 end
 
 -- Adds the spots of small props (each { x, z, r }: the middle and the radius of its base) over the ground `ground`

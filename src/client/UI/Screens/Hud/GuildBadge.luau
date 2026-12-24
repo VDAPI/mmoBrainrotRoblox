@@ -9,6 +9,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuildText = require(script.Parent.Parent.Parent.GuildText)
@@ -19,6 +20,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -59,10 +61,10 @@ function GuildBadge.new(scope: Scope, side: number, layoutOrder: number): Instan
 		local id = if type(g) == "table" and type(g.banner) == "table" then g.banner.c else nil
 		return Theme.tint(GuildBanners.colour(id).hex)
 	end)
-	local glyph = scope:Computed(function(use): string
+	local emblem = scope:Computed(function(use): GuildBanners.Emblem
 		local g = use(guild)
 		local id = if type(g) == "table" and type(g.banner) == "table" then g.banner.e else nil
-		return GuildBanners.emblem(id).glyph
+		return GuildBanners.emblem(id)
 	end)
 
 	local frame = scope:New("Frame")({
@@ -73,16 +75,23 @@ function GuildBadge.new(scope: Scope, side: number, layoutOrder: number): Instan
 		Active = true,
 		Visible = inGuild,
 		[Children] = {
-			scope:New("TextLabel")({
+			scope:New("Frame")({
 				Name = "Emblem",
 				Size = UDim2.fromOffset(side, side),
 				BackgroundColor3 = Theme.Iron.Surface,
 				BackgroundTransparency = Theme.HudAlpha,
-				Text = glyph,
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = colour,
 				[Children] = {
+					ArtIcon(scope, {
+						Key = scope:Computed(function(use): string?
+							return UiArt.banner(use(emblem).id)
+						end),
+						Glyph = scope:Computed(function(use): string
+							return use(emblem).glyph
+						end),
+						GlyphColor = colour,
+						Size = UDim2.fromScale(1, 1),
+						Label = { TextScaled = true, FontFace = Theme.Fonts.BodyBold },
+					}) :: any,
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					-- the banner's colour; gold and thicker while a feast runs
 					scope:New("UIStroke")({

@@ -36,6 +36,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
+local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
@@ -53,6 +54,8 @@ local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+
+local PICK_ICON = 28 -- the picture in a row of the potion picker
 
 export type Props = {
 	LayoutOrder: number?,
@@ -413,7 +416,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 				ArtIcon(scope, {
 					Name = "Icon",
 					Key = UiArt.hud("potion_empty"),
-					Glyph = "⚗",
+					Glyph = "◊",
 					GlyphColor = entry.color,
 					ImageScale = 0.6,
 					Size = UDim2.fromScale(1, 1),
@@ -596,9 +599,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 					Size = UDim2.fromOffset(240, Theme.Size.MinTouch),
 					AutoButtonColor = true,
 					BackgroundColor3 = Theme.Iron.Raised,
-					Text = if elixirRow and def
-						then `{def.icon.glyph} {ItemText.get(use, id)} ({found[id]})`
-						else `{ItemText.get(use, id)} ({found[id]})`,
+					Text = `{ItemText.get(use, id)} ({found[id]})`,
 					FontFace = Theme.Fonts.BodyMedium,
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = if elixirRow and def then Theme.readable(def.icon.color, "iron") else Theme.Iron.Text,
@@ -606,7 +607,16 @@ local function PotionBar(scope: Scope, props: Props): Instance
 						picker:set(nil)
 						props.Assign(kind, id)
 					end,
-					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						s:New("UIPadding")({ PaddingLeft = UDim.new(0, PICK_ICON + 10) }),
+						ItemIcon(s, {
+							Def = def,
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.new(0, -(PICK_ICON + 4), 0.5, 0),
+							Size = UDim2.fromOffset(PICK_ICON, PICK_ICON),
+						}),
+					},
 				})
 			)
 		end

@@ -834,3 +834,19 @@ def lawns():
 
 
 GARDENS += lawns()
+
+# ---------------------------------------------------------------- the cathedral's banks (miasto R31, 2026-12-24)
+# The formal garden's hedges climbed the bank under the cathedral and left it a bare green slope: the gardens at its foot
+# end where the ground rises (last, nothing else moves) and Logic/TownSlopes puts boulders and bushes on the bank.
+BANKS = [box(-95, -60, -82.8, 72), box(-126, -69.6, -82.8, -56)]
+for _g in GARDENS:
+    _poly = Polygon(_g["poly"]).buffer(0)
+    _rest = _poly
+    for _b in BANKS:
+        _rest = _rest.difference(_b)
+    if _rest.area < _poly.area - 1:
+        _rest = max(_rest.geoms, key=lambda q: q.area) if hasattr(_rest, "geoms") else _rest
+        _g["poly"] = [(round(a, 1), round(b, 1)) for a, b in list(_rest.exterior.coords)[:-1]]
+        _g["area"], _g["_p"] = round(_rest.area), _rest
+        if _g["kind"] == "formal":  # too narrow now for a garden with a walk and benches
+            _g["kind"] = "herbs"

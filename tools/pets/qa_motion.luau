@@ -77,14 +77,11 @@ while k <= #times do
 			world[name] = w
 			local pos: { number }
 			if p and at[p] then
-				local d = apply(
-					pw,
-					{
-						bone.pos[1] - dump.bones[p].pos[1],
-						bone.pos[2] - dump.bones[p].pos[2],
-						bone.pos[3] - dump.bones[p].pos[3],
-					}
-				)
+				local d = apply(pw, {
+					bone.pos[1] - dump.bones[p].pos[1],
+					bone.pos[2] - dump.bones[p].pos[2],
+					bone.pos[3] - dump.bones[p].pos[3],
+				})
 				pos = { at[p][1] + d[1], at[p][2] + d[2], at[p][3] + d[3] }
 			else
 				pos = { bone.pos[1], bone.pos[2], bone.pos[3] }

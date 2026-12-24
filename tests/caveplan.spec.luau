@@ -109,4 +109,28 @@ describe("Cave plan (S134h)", function()
 			expect(`{cave.id} spawn {T.roomAt(spawn.x, spawn.z)}`).toBe(`{cave.id} spawn 1`)
 		end
 	end)
+
+	it("keeps every Elite and Elite II off the doors of its room", function()
+		for _, cave in Areas.caves.list do
+			for _, spawner in AreaSpawns.cave(cave) do
+				if spawner.variant ~= "elite" and spawner.variant ~= "elite2" then
+					continue
+				end
+				local at = spawner.position
+				for _, room in CavePlan.rooms(cave) do
+					if (at.x - room.x) ^ 2 + (at.z - room.z) ^ 2 > room.r ^ 2 then
+						continue
+					end
+					local doors = CavePlan.doors(cave, room)
+					expect(#doors > 0).toBe(true)
+					for _, door in doors do
+						local d = math.sqrt((at.x - door[1]) ^ 2 + (at.z - door[2]) ^ 2)
+						if d < AreaSpawns.doorDistance(spawner) then
+							error(`{spawner.id}: {math.floor(d)} studs from a door`)
+						end
+					end
+				end
+			end
+		end
+	end)
 end)

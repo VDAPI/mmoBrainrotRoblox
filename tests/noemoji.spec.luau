@@ -5,11 +5,10 @@
 --   1. the player's texts (Data/Localization pl and en) hold no character that Roblox draws from the colour emoji
 --      font (tests/fixtures/fontglyphs: in TwemojiMozilla, in neither Builder Sans nor Merriweather), so neither
 --      🌙 nor ⚔ ⚜ ☠ ↩ in a sentence; a picture next to the text (UI/ArtIcon) stands for them;
---   2. the client (src/client: UI, controllers, effects) holds no emoji-presentation character (U+1F000 and up, the
---      BMP characters with Emoji_Presentation such as ⚡ ⌛ ✋ ❗, anything with the emoji selector U+FE0F) in a
---      string: an icon is a hudicons / map / shop picture with a plain glyph (★ ◆ ▲ ⬢ ◐ ■ » ∴ ≡ ⊙ ♧ ...) for the time
---      its sheet loads. Plain symbols that Twemoji also has (⚔ ⚒ ☠ ⚖ ❄) stay allowed in the client for now (data
---      glyphs of items, skills and map symbols; docs/zespol/hud/R02/EMOJI-INWENTARZ.md lists them as the next step).
+--   2. the client (src/client: UI, controllers, effects) holds none of them in a string either (2026-12-24: the same
+--      test as rule 1, so ⚔ ⚒ ☠ ⚖ ❄ too), nor a character with the emoji selector U+FE0F: an icon is a hudicons /
+--      map / shop picture with a plain glyph (★ ◆ ▲ ⬢ ◐ ■ » ∴ ≡ ⊙ ♧ ...) for a picture that did not load. The signs
+--      of the data (docs/zespol/hud/R02/EMOJI-INWENTARZ.md) follow the same table.
 -- ALLOWED: the exceptions, a path (file or folder prefix) with the reason. A listed path that is clean fails the test,
 -- so an entry leaves with its last fix.
 
@@ -18,10 +17,7 @@ local fs = require("@lune/fs")
 local Fonts = require("./fixtures/fontglyphs")
 local T = require("./Test")
 
-local ALLOWED: { [string]: string } = {
-	-- the skills window (K) and its tree are another thread's (R02b ikony-R01: tree icons and the skills sheets)
-	["src/client/UI/Screens/SkillsWindow/"] = "skills window: the ikony-R01 thread replaces its glyphs with pictures",
-}
+local ALLOWED: { [string]: string } = {}
 
 local function ranges(text: string): { [number]: boolean }
 	local out: { [number]: boolean } = {}
@@ -101,7 +97,7 @@ local function sticker(code: number, nextCode: number?): boolean
 	if code == 0xFE0F then
 		return false
 	end
-	return code >= 0x1F000 or PRESENTATION[code] == true or (nextCode == 0xFE0F and colour(code))
+	return code >= 0x1F000 or PRESENTATION[code] == true or colour(code) or nextCode == 0xFE0F
 end
 
 -- The characters inside the strings of a Luau source (comments skipped), each with its line (as tests/glyphs.spec).
@@ -224,8 +220,8 @@ T.describe("noemoji: no colour emoji in the player's texts and the client's stri
 		for _, code in { 0x2605, 0x25C6, 0x25B2, 0x2B22, 0x25D0, 0x25A0, 0x00BB, 0x2234, 0x2261, 0x2299, 0x2667 } do
 			T.expect({ code, sticker(code, nil), colour(code) }).toEqual({ code, false, false })
 		end
-		-- ⚔ is a colour emoji in Roblox (no text font draws it), allowed in the client, never in a text
-		T.expect({ colour(0x2694), sticker(0x2694, nil), sticker(0x2694, 0xFE0F) }).toEqual({ true, false, true })
+		-- ⚔ is a colour emoji in Roblox (no text font draws it), whether or not the selector follows
+		T.expect({ colour(0x2694), sticker(0x2694, nil), sticker(0x2694, 0xFE0F) }).toEqual({ true, true, true })
 	end)
 
 	T.it("the localization texts hold no colour emoji", function()
@@ -245,7 +241,7 @@ T.describe("noemoji: no colour emoji in the player's texts and the client's stri
 		T.expect(#problems).toBe(0)
 	end)
 
-	T.it("the client's strings hold no emoji-presentation character", function()
+	T.it("the client's strings hold no colour emoji", function()
 		local files = {}
 		luauFiles("src/client", files)
 		table.sort(files)

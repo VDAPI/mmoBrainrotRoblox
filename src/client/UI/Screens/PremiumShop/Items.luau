@@ -235,7 +235,7 @@ local function renameCard(scope: Scope, ctx: Cards.Ctx, entry: Products.ShopEntr
 	end)
 	return Cards.card(scope, {
 		order = order,
-		glyph = "✏",
+		glyph = "≡",
 		art = UiArt.shop("rename"),
 		title = Text.T(scope, "premium.rename"),
 		subtitle = Text.T(scope, "premium.rename.desc"),
@@ -348,7 +348,7 @@ end
 local function autoPotionCard(scope: Scope, order: number, b: Branches, now: Fusion.Value<number>): Instance
 	return Cards.card(scope, {
 		order = order,
-		glyph = "⚗",
+		glyph = "◈",
 		art = UiArt.shop("autoPotion"),
 		title = Text.T(scope, "autoPotion.name"),
 		subtitle = scope:Computed(function(use): string
@@ -372,7 +372,7 @@ local function autoGrindCard(scope: Scope, order: number, now: Fusion.Value<numb
 	local bank = State.Value({ "account", "autoGrind" })
 	return Cards.card(scope, {
 		order = order,
-		glyph = "⚔",
+		glyph = "▲",
 		art = UiArt.shop("autoGrind"),
 		title = Text.T(scope, "autoGrind.name"),
 		subtitle = scope:Computed(function(use): string
@@ -418,8 +418,8 @@ local function lureBuyCard(scope: Scope, entry: Products.ShopEntry, order: numbe
 	return Cards.card(scope, {
 		order = order,
 		glyph = if entry.kind == "autoPotion"
-			then "⚗"
-			elseif entry.kind == "autoGrind" then "⚔"
+			then "◈"
+			elseif entry.kind == "autoGrind" then "▲"
 			elseif entry.kind == "gold" then "◉"
 			else "◎",
 		art = UiArt.shop(entry.key),

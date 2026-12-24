@@ -28,7 +28,7 @@ local Theme = require(script.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
-local ArtIcon = require(script.Parent.Components.ArtIcon)
+local IconLabel = require(script.Parent.Components.IconLabel)
 
 local Children = Fusion.Children
 
@@ -42,7 +42,8 @@ export type Info = {
 	skill: number,
 }
 
-type Chip = { big: string, caption: string, accent: boolean, art: string? } -- art: R02b picture over `big`
+-- `art`: R02b picture over `big` (its plain stand-in); `n`: a count next to the picture (path and skill points)
+type Chip = { big: string, caption: string, accent: boolean, art: string?, n: number? }
 
 local LevelUpCard = {}
 
@@ -61,6 +62,7 @@ LevelUpCard.SOON = 2
 local ABSORB = 6
 local CHIP_W = 78
 local CHIPS_MAX = 5
+local PHONE_ICON = 22 -- a chip's picture on a phone's one line
 -- The card folds (its chips go) this long before it leaves.
 local FOLD = 0.7
 
@@ -92,11 +94,23 @@ local function chipsOf(info: Info): ({ Chip }, { string })
 	if info.path > 0 then
 		local class = State.Get({ "character", "class" })
 		local soon = type(class) == "string" and not Paths.classHasPaths(class)
-		table.insert(chips, { big = `★{info.path}`, caption = Text.now("levelup.path"), accent = false })
+		table.insert(chips, {
+			big = "★",
+			art = UiArt.hudIcon("star"),
+			n = info.path,
+			caption = Text.now("levelup.path"),
+			accent = false,
+		})
 		table.insert(details, Text.now(if soon then "levelup.d.pathSoon" else "levelup.d.path", { n = info.path }))
 	end
 	if info.skill > 0 then
-		table.insert(chips, { big = `⚔{info.skill}`, caption = Text.now("levelup.skill"), accent = false })
+		table.insert(chips, {
+			big = "◆",
+			art = UiArt.hudIcon("skills"),
+			n = info.skill,
+			caption = Text.now("levelup.skill"),
+			accent = false,
+		})
 		table.insert(details, Text.now("levelup.d.skill", { n = info.skill }))
 	end
 	for _, e in Unlocks.crossed(info.from, info.level) do
@@ -145,19 +159,50 @@ local function lineOf(level: number): string?
 		else Text.now("levelup.soon", { n = nextUp.level - level, what = what })
 end
 
+-- The chip's picture (or its plain sign) with the count after it; a plain count ("+3") is text only.
+local function chipFace(s: Scope, chip: Chip, color: Color3, side: number, textSize: number): Instance
+	local font = if side > 26 then Theme.Fonts.Display else Theme.Fonts.BodyBold
+	if not chip.art then
+		return s:New("TextLabel")({
+			Name = "Big",
+			Size = UDim2.fromOffset(0, side),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			Text = chip.big,
+			FontFace = font,
+			TextSize = textSize,
+			TextColor3 = color,
+		})
+	end
+	return IconLabel(s, {
+		Name = "Big",
+		Key = chip.art,
+		Glyph = chip.big,
+		Text = if chip.n then tostring(chip.n) else "",
+		Color = color,
+		Icon = side,
+		Gap = if chip.n then 4 else 0,
+		Font = font,
+		TextSize = textSize,
+	})
+end
+
 local function chipView(s: Scope, chip: Chip, order: number, phone: boolean): Instance
 	local color = if chip.accent then Theme.Brass.Bright else Theme.Iron.Heading
 	if phone then
-		return s:New("TextLabel")({
+		return s:New("Frame")({
 			Name = "Chip",
 			LayoutOrder = order,
 			Size = UDim2.fromOffset(0, 32),
 			AutomaticSize = Enum.AutomaticSize.X,
 			BackgroundTransparency = 1,
-			Text = chip.big,
-			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Body,
-			TextColor3 = color,
+			[Children] = {
+				s:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+				}),
+				chipFace(s, chip, color, PHONE_ICON, Theme.TextSize.Body),
+			},
 		})
 	end
 	return s:New("Frame")({
@@ -173,15 +218,19 @@ local function chipView(s: Scope, chip: Chip, order: number, phone: boolean): In
 				Color = if chip.accent then Theme.Brass.Bright else Theme.Brass.Frame,
 				Thickness = Theme.Stroke.Thin,
 			}),
-			ArtIcon(s, {
-				Name = "Big",
-				Key = chip.art,
-				Glyph = chip.big,
-				GlyphColor = color,
+			s:New("Frame")({
+				Name = "Face",
 				Size = UDim2.new(1, 0, 0, 32),
 				Position = UDim2.fromOffset(0, 3),
-				ScaleType = Enum.ScaleType.Fit,
-				Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Large },
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+					}),
+					chipFace(s, chip, color, 32, Theme.TextSize.Large),
+				},
 			}),
 			s:New("TextLabel")({
 				Name = "Caption",
