@@ -1,23 +1,24 @@
-"""Krąg Szeptów (swiat.krag-kamieni): the stone-circle landmark of Szepczące Łąki, near the Wolf Hills.
+"""Krąg Szeptów (swiat.krag-kamieni): the stone circle of Szepczące Łąki on the Wolf Hills ridge.
 
-An ancient megalithic circle on a wide grassy hilltop, open meadow all round (not the paved city circle):
-nine weathered stones on a ring of r 23 plus a trilithon gate (two uprights and a capstone) facing the path.
-One stone leans outward, one leans sideways, one fell outward and broke in two (its stump still stands), one is a
-broken stump with chunks at its foot; the tallest, the Whisper Stone, stands opposite the gate. Carved spirals and
-invented marks glow faintly blue-white (separate emissive mesh `krag_runa`). Moss caps and skirts, ochre lichen.
-In the middle a low cracked slab on two supports with offerings (flower wreaths, a lantern, candles, a bowl of
-grain, pebbles), a small wind-bent hawthorn tied with ribbons, a trodden dirt ring inside the stones, grass tufts
-and wildflowers at the stones' feet, buttercups on the slopes, a worn path with sunk stone steps up to the gate,
-lantern posts at the gate and at the path foot, candle clusters by three stones.
+v02 (2026-12-24, after the critic's 70): in the middle an ancient hawthorn in blossom, higher than every stone, grown
+round a split rune stone, its roots over a stepped dais with the great altar slab before it; a flagged walk goes from the
+gate once round the circle and into the dais (the spiral of the stones' marks); round the stones an old earth bank, open
+at the gate; from the merchant road at the ridge's foot a flagged avenue climbs to the gate between rune stones and
+lanterns. The stones wear moss on their own facets and lichen on the rock, no strips. The ground of the hill and of the
+avenue is the model's own (krag_trawa*, krag_ziemia: the game's terrain follows it, Geo.relief).
+
+The ring: nine weathered stones on r 23 and the trilithon gate facing the path. One leans outward, one sideways, one
+fell and broke in two, one is a stump; the tallest, the Whisper Stone, stands opposite the gate.
 
 Units: 1 Blender unit = 1 stud. Origin = hill centre at the surrounding ground level. Blender Z up, GLB Y up.
 The gate and path face Blender -Y. One mesh per material named krag_<material>.
 
-    /tmp/bpyenv/bin/python build.py [--ver v01] [--no-render] [--samples 32] [--shots 123]
+    /tmp/bpyenv/bin/python build.py [--ver v02] [--no-render] [--samples 32] [--shots 123]
 
-Writes <ver>.glb and <ver>_1.png (from the path below), <ver>_2.png (3/4 overview), <ver>_3.png (player height
-inside the circle, 5-stud figure). Ground plane, road, trees, hills, mountains and the figure are render-only.
+Writes <ver>.glb and <ver>_1..4.png (the avenue from its foot, the altar, before the gate, from above; 5-stud figures: 3.3 in the art's
+studs, the game shows it 1.5 times as large). Ground plane, road, trees, hills, mountains and the figure are render-only.
 """
+import json
 import math
 import os
 import random
@@ -35,8 +36,8 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
-SAMPLES = int(arg('--samples', '32'))
+VER = arg('--ver', 'v02')
+SAMPLES = int(arg('--samples', '20'))
 RENDER = '--no-render' not in argv
 
 def lin(h):
@@ -94,7 +95,46 @@ def boxr(m, x0, x1, y0, y1, z0, z1, rot=(0, 0, 0)):
     box(m, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), rot)
 
 
-def hull(m, pts, M=None):
+def drape(b, m, nz, thick, seed, hang=(0.4, 1.5), bare=0.0):
+    """Moss or turf grown on a rock (its bmesh, scene coordinates before XF): the rock's own upward facets raised by
+    `thick`, their edge running down the facets beside them: the green lies on the rock, no lid over it."""
+    rr = random.Random(seed)
+    b.normal_update()
+    up = {f for f in b.faces if f.normal.z > nz and rr.random() >= bare}
+    if not up:
+        return
+    out = bmesh.new()
+    top, low = {}, {}
+    for f in up:
+        for v in f.verts:
+            if v not in top:
+                n = sum((g.normal for g in v.link_faces if g in up), Vector()).normalized()
+                top[v] = out.verts.new(v.co + n * thick * rr.uniform(0.7, 1.3))
+    for f in up:
+        out.faces.new([top[v] for v in f.verts])
+    for f in up:
+        for lp in f.loops:
+            e = lp.edge
+            side = [g for g in e.link_faces if g not in up]
+            if not side:
+                continue
+            for v in e.verts:
+                if v in low:
+                    continue
+                fs = [g for g in v.link_faces if g not in up and any(h in up for ee in g.edges for h in ee.link_faces)]
+                d = Vector()
+                for g in fs:
+                    n = g.normal
+                    d += (Vector((0, 0, -1)) + n * n.z).normalized() * rr.uniform(*hang) + n * 0.1
+                low[v] = out.verts.new(v.co + d / max(1, len(fs)))
+            a, c = lp.vert, lp.link_loop_next.vert
+            if low[a] is not low[c]:
+                out.faces.new([low[a], low[c], top[c], top[a]])
+    merge(out, m)
+
+
+def hull(m, pts, M=None, moss=None):
+    """moss = (material, least upward normal, thickness, seed, hang)"""
     b = bmesh.new()
     vs = [b.verts.new(Vector(p) if M is None else M @ Vector(p)) for p in pts]
     r = bmesh.ops.convex_hull(b, input=vs)
@@ -103,6 +143,8 @@ def hull(m, pts, M=None):
         bmesh.ops.delete(b, geom=junk, context='VERTS')
     bmesh.ops.dissolve_limit(b, angle_limit=0.01, verts=b.verts, edges=b.edges)
     bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    if moss:
+        drape(b, *moss)
     merge(b, m)
 
 
@@ -116,6 +158,23 @@ def beam(m, a, b_, t, w=None, roll=0.0):
     M = Matrix.Translation((a + b_) / 2) @ q.to_matrix().to_4x4() @ Matrix.Rotation(roll, 4, 'Z')
     hx, hy = w / 2, t / 2
     pts = [(sx * hx, sy * hy, sz * L / 2) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    hull(m, pts, M)
+
+
+def limb(m, a, b_, r1, r2, n=5):
+    """Tapered round timber/branch from a (radius r1) to b (radius r2)."""
+    a, b_ = Vector(a), Vector(b_)
+    d = b_ - a
+    q = d.to_track_quat('Z', 'Y')
+    M = Matrix.Translation(a) @ q.to_matrix().to_4x4()
+    pts = []
+    for i in range(n):
+        an = 2 * math.pi * (i + 0.5) / n
+        pts.append((r1 * math.cos(an), r1 * math.sin(an), 0))
+        if r2 > 0.001:
+            pts.append((r2 * math.cos(an), r2 * math.sin(an), d.length))
+    if r2 <= 0.001:
+        pts.append((0, 0, d.length))
     hull(m, pts, M)
 
 
@@ -145,7 +204,7 @@ def prism(m, pts2, depth, M):
     merge(b, m)
 
 
-def rock(m, c, s, seed, n=11, flat=0.0):
+def rock(m, c, s, seed, n=11, flat=0.0, moss=None):
     rr = random.Random(seed)
     pts = []
     for _ in range(n):
@@ -157,17 +216,17 @@ def rock(m, c, s, seed, n=11, flat=0.0):
         if flat and pz < -flat:
             pz = -flat
         pts.append((rad * math.cos(a) * k * s[0], rad * math.sin(a) * k * s[1], pz * s[2]))
-    hull(m, pts, mtx(c, (0, 0, rr.uniform(0, 6.28))))
+    hull(m, pts, mtx(c, (0, 0, rr.uniform(0, 6.28))), moss=moss)
 
 
 # ---------------------------------------------------------------- palette (style C, cool dusk)
 PAL = {
-    'k_mid': '#7D8283', 'k_light': '#949998', 'k_dark': '#61666A', 'k_base': '#4E4C48',
+    'k_mid': '#7D8283', 'k_light': '#949998', 'k_dark': '#61666A', 'k_base': '#4E4C48', 'plyta': '#8C8B84', 'plyta2': '#777A78', 'plyta3': '#9A9688',
     'mech': '#4F6B36', 'mech2': '#6B7F3A', 'porost': '#A49C6C',
     'trawa': '#557A45', 'trawa2': '#4A6E3D', 'trawa3': '#668A4A', 'zdzblo': '#7C9A52', 'zdzblo2': '#5E8240',
     'ziemia': '#66573F', 'drewno': '#3B2A1F', 'kora': '#4A3A2C', 'metal': '#1E1E22',
-    'glog': '#3E5E36', 'kwiat_b': '#EDE6D6', 'kwiat_z': '#E8C95A', 'kwiat_f': '#9A7BC4', 'kwiat_r': '#D98AA0',
-    'wstazka_c': '#A8362E', 'wstazka_n': '#3D5C9A', 'wstazka_z': '#D9B240', 'wosk': '#E9DFC6',
+    'glog': '#3E5E36', 'glog2': '#4C6E3E', 'kwiat_b': '#EDE6D6', 'kwiat_z': '#E8C95A', 'kwiat_f': '#9A7BC4', 'kwiat_r': '#D98AA0',
+    'wstazka_c': '#B0573C', 'wstazka_n': '#3D5C9A', 'wstazka_z': '#D9B240', 'wosk': '#E9DFC6',
     'ogien': '#FFB35C', 'runa': '#A9D2FF',
 }
 EMIT = {'ogien': 2.2, 'runa': 2.4}
@@ -175,439 +234,474 @@ ROUGH = {'metal': 0.45, 'wstazka_c': 0.8, 'wstazka_n': 0.8, 'wstazka_z': 0.8}
 CTX = {'c_grass': '#557A45', 'c_grass2': '#4C7040', 'c_ground': '#5F5242', 'c_road': '#7E7B76',
        'c_oak': '#3B5E34', 'c_oak2': '#45693A', 'c_birch': '#5E8040', 'c_trunk': '#3A2D22', 'c_bark': '#D9D4C8',
        'c_far': '#3A4660', 'c_far2': '#465373', 'c_snow': '#DCE5F0', 'c_field': '#8C8550', 'c_field2': '#6F7A42',
-       'c_man': '#3C4560', 'c_rock': '#7A7872', 'c_hill': '#4E7342'}
+       'c_man': '#C22A22', 'c_rock': '#7A7872', 'c_hill': '#4E7342'}
 
 R = random.Random(20261218)
 
 # ---------------------------------------------------------------- layout
-KT = 8.0                 # hilltop plateau height
-PLAT = 31.0              # plateau radius
-HR = 62.0                # hill foot radius
+KT = 8.0                 # the hilltop's height over the model's base
+EDGE = 34.6              # the model's own hilltop reaches so far (the game's levelled ground goes on at 8.6)
 RING = 23.0              # stone ring radius (stone centres)
 FRONT = -math.pi / 2     # the gate and the path face Blender -Y (toward the road)
+DAIS = (0.0, 8.5)        # the middle of the dais: the altar on its near side, the hawthorn on its far side
+FOOT = -107.0            # the avenue's foot by the merchant road
 LIGHTS = []              # warm point lights (pos, W, range)
 BLUE = []                # faint cool lights by the brightest glyphs (pos, W, range)
+SOLIDS = []              # collision besides the ring's stones: ('cyl', (x, y), r, (z0, z1)) or ('box', x, y, z, yaw degrees)
+
+with open(os.path.join(HERE, 'teren.json')) as f_:
+    TEREN = json.load(f_)   # the game's own ground south of the circle (teren.luau)
 
 
-def hill_r(a):
-    """Foot radius modulated by angle, so the hill is not a perfect cone."""
-    return HR * (1 + 0.08 * math.sin(3 * a + 0.7) + 0.05 * math.sin(5 * a + 2.1))
+def smooth(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
 
 
-def hill_h(r, a=0.0):
-    pr = PLAT * (1 + 0.04 * math.sin(4 * a + 1.3))
-    if r <= pr:
-        return KT + 0.9 * (1 - (r / pr) ** 2)      # a gently domed top
-    hr = hill_r(a)
-    if r >= hr:
-        return -0.4
-    t = (r - pr) / (hr - pr)
-    s = 1 - (3 * t * t - 2 * t * t * t)
-    return -0.4 + (KT + 0.4) * s
+def natural(x, y):
+    """The game's ground there: the ridge, levelled round the circle (the placement's pad: 8.6 to r 34, natural from 52)."""
+    r_, x0, y0, st = TEREN['rows'], TEREN['x0'], TEREN['y0'], TEREN['step']
+    u, v = min(max((x - x0) / st, 0), len(r_[0]) - 1.001), min(max((y - y0) / st, 0), len(r_) - 1.001)
+    i, k = int(u), int(v)
+    u, v = u - i, v - k
+    z = (r_[k][i] * (1 - u) + r_[k][i + 1] * u) * (1 - v) + (r_[k + 1][i] * (1 - u) + r_[k + 1][i + 1] * u) * v
+    return 8.6 + (z - 8.6) * smooth((math.hypot(x, y) - 34) / 18)
+
+
+WAY = [(1.5, -110.0), (0.5, -98.0), (-3.5, -84.0), (-6.5, -70.0), (-5.0, -56.0), (-1.0, -43.0), (0.0, -33.0), (0.0, -20.0)]
+
+
+def way_x(y):
+    """The avenue's middle (a smooth line through WAY)."""
+    P = WAY
+    k = max(0, min(len(P) - 2, sum(1 for p in P if p[1] <= y) - 1))
+    p0, p1, p2, p3 = P[max(k - 1, 0)], P[k], P[k + 1], P[min(k + 2, len(P) - 1)]
+    t = max(0.0, min(1.0, (y - p1[1]) / (p2[1] - p1[1])))
+    return 0.5 * (2 * p1[0] + (p2[0] - p0[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t * t + (3 * p1[0] - p0[0] - 3 * p2[0] + p3[0]) * t ** 3)
+
+
+def way_z(y):
+    """The avenue's height along its middle: the ridge's, evened out over 12 studs."""
+    return sum(natural(way_x(max(FOOT - 3, min(-33.0, y + d))), max(FOOT - 3, min(-33.0, y + d))) for d in range(-6, 7, 2)) / 7
+
+
+def bank(a):
+    """How much of the old earth bank stands at this angle: open at the gate, broken where the stone fell out over it."""
+    k = 1.0
+    for a0, w in ((FRONT, 0.40), (FRONT + math.radians(282), 0.30)):
+        d = abs(math.atan2(math.sin(a - a0), math.cos(a - a0)))
+        k = min(k, smooth((d - w * 0.55) / (w * 0.6)))
+    return k * (0.86 + 0.14 * math.sin(5 * a + 1.0))
+
+
+def hill_h(r, a):
+    z = KT + 0.75 - 0.35 * smooth(r / 20.0)
+    z += 1.45 * bank(a) * smooth((r - 24.8) / 3.6) * (1 - smooth((r - 29.2) / 5.2))
+    return z + (8.55 - 8.40) * smooth((r - 30) / 4)
 
 
 def ground(x, y):
-    return hill_h(math.hypot(x, y), math.atan2(y, x))
+    r = math.hypot(x, y)
+    if r <= EDGE:
+        return hill_h(r, math.atan2(y, x))
+    if -34.0 >= y >= FOOT - 3:
+        d = abs(x - way_x(y))
+        z = way_z(y) * (1 - smooth((d - 2.8) / 3.6)) + natural(x, y) * smooth((d - 2.8) / 3.6)
+        t = smooth((-34.0 - y) / 5.0)
+        return 8.5 * (1 - t) + z * t
+    return natural(x, y)
 
 
-# ---------------------------------------------------------------- hill
+def solid_cyl(x, y, r, z0, z1):
+    SOLIDS.append(('cyl', (round(x, 2), round(y, 2)), round(r, 2), (round(z0, 1), round(z1, 1))))
+
+
+def solid_box(cx, cy, hx, hy, z0, z1, yaw=0.0):
+    SOLIDS.append(('box', (cx - hx, cx + hx), (cy - hy, cy + hy), (z0, z1), yaw))
+
+
+def up_faces(b):
+    for f in b.faces:
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+
+
+# ---------------------------------------------------------------- the ground: the hilltop, its bank, the avenue's bed
+def grass_of(x, y):
+    v = math.sin(x * 0.31 + 1.7 * math.sin(y * 0.17)) + math.sin(y * 0.37 + 1.3 * math.sin(x * 0.23 + 2))
+    return 'trawa2' if v > 0.85 else 'trawa3' if v < -0.95 else 'trawa'
+
+
+def sheet(rows, closed, mat):
+    """Quads between rows of points as triangles, each in the material mat(middle point) picks."""
+    for A, B in zip(rows, rows[1:]):
+        n = len(A)
+        for i in range(n if closed else n - 1):
+            k = (i + 1) % n
+            for t in ((A[i], A[k], B[k]), (A[i], B[k], B[i])):
+                c = sum((Vector(p) for p in t), Vector()) / 3
+                b = bm(mat(c))
+                f = b.faces.new([b.verts.new(p) for p in t])
+                f.normal_update()
+                if f.normal.z < 0:
+                    f.normal_flip()
+
+
 def hill():
-    rings = [0, 4, 9, 14, 19, 23, 27, 30, 33, 37, 42, 47, 52, 57, 1.0, 1.06]   # last two: fractions of hill_r
-    n = 40
-    rr = random.Random(3)
-    b = bmesh.new()
-    grid = []
-    for ri, r in enumerate(rings):
+    n = 52
+    rows = []
+    for ri, r in enumerate((0.01, 3, 6, 9, 12, 15, 18, 20.5, 23, 25.0, 26.7, 28.2, 29.6, 31.2, 32.8, EDGE)):
         row = []
         for i in range(n):
-            a = 2 * math.pi * i / n + (0.5 * math.pi / n if ri % 2 else 0)
-            rad = r * hill_r(a) if r <= 1.06 and ri >= len(rings) - 2 else r
-            if 0 < ri < len(rings) - 2:
-                rad *= 1 + rr.uniform(-0.03, 0.03)
-            z = hill_h(rad, a)
-            if 6 < ri < len(rings) - 2:
-                z += rr.uniform(-0.35, 0.35)
-            if ri == len(rings) - 1:
-                z = -0.8
-            row.append(b.verts.new((rad * math.cos(a), rad * math.sin(a), z)))
-        grid.append(row)
-    for ri in range(len(rings) - 1):
-        for i in range(n):
-            j = (i + 1) % n
-            if ri == 0:
-                continue
-            b.faces.new((grid[ri][i], grid[ri][j], grid[ri + 1][j], grid[ri + 1][i]))
-    c = b.verts.new((0, 0, hill_h(0)))
-    for i in range(n):
-        b.faces.new((c, grid[1][i], grid[1][(i + 1) % n]))
-    bmesh.ops.triangulate(b, faces=b.faces)
-    bmesh.ops.recalc_face_normals(b, faces=b.faces)
-    for f in b.faces:
-        if f.normal.z < 0:
-            f.normal_flip()
-    merge(b, 'trawa')
-    # darker and lighter grass patches over the hill (low flat hulls), keeping the path clear
-    for k in range(56):
-        a = rr.uniform(0, 2 * math.pi)
-        if abs(math.atan2(math.sin(a - FRONT), math.cos(a - FRONT))) < 0.16:
-            continue
-        r = rr.uniform(8, 56)
-        x, y = r * math.cos(a), r * math.sin(a)
-        if abs(r - RING) < 3:
-            continue
-        rock('trawa2' if k % 3 else 'trawa3', (x, y, ground(x, y) - 0.12),
-             (rr.uniform(1.6, 3.4), rr.uniform(1.4, 3.0), 0.42), 400 + k, 9, 0.1)
-    # old grey bedrock breaking through the slope
-    for k, (a, r, s) in enumerate([(0.3, 40, 3.2), (0.42, 43, 2.0), (2.3, 38, 3.6), (2.45, 41.5, 2.2),
-                                   (3.6, 45, 2.8), (4.1, 36, 2.4), (5.6, 44, 3.0), (-1.2, 46, 1.8)]):
-        x, y = r * math.cos(a), r * math.sin(a)
-        rock(('k_dark', 'k_mid')[k % 2], (x, y, ground(x, y) - 0.3), (s * 1.4, s, s * 0.55), 900 + k, 10, 0.3)
-
-
-def path():
-    """The worn path from the hill foot (-Y) up to the gate, with sunk stone steps on the steepest bit."""
-    w = 2.2
-    pts = []
-    y = -hill_r(FRONT) - 1.0
-    while y < -RING + 1.0:
-        pts.append(y)
-        y += 1.4
-    pts.append(-RING + 1.0)
-    pts += [-RING + 3.0, -RING + 6.0, -14.0]
-
-    def wob(y):
-        return 2.2 * math.sin(y * 0.09 + 0.6)
-
-    b = bmesh.new()
+            a = math.tau * (i + (0.5 if ri % 2 else 0)) / n
+            rr_ = r * (1 + (0.012 * math.sin(i * 3.7 + ri * 2.1) if 1 < ri < 15 else 0))
+            row.append((rr_ * math.cos(a), rr_ * math.sin(a), hill_h(r, a) + (0.07 * math.sin(i * 5.3 + ri * 1.9) if ri > 1 else 0)))
+        rows.append(row)
+    sheet(rows, True, lambda c: grass_of(c.x, c.y))
+    # the avenue's bed: worn earth in the middle, grass shoulders running into the ridge
     rows = []
-    for y in pts:
-        ww = w * (1.25 if y > -RING + 1 else 1.0)
-        rows.append([b.verts.new((x * ww / w + wob(y), y, ground(x + wob(y), y) + 0.1)) for x in (-w, -w * 0.35, w * 0.35, w)])
-    for i in range(len(rows) - 1):
-        for j in range(3):
-            b.faces.new((rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]))
-    bmesh.ops.recalc_face_normals(b, faces=b.faces)
-    for f in b.faces:
-        if f.normal.z < 0:
-            f.normal_flip()
-    merge(b, 'ziemia')
-    # sunk stone steps on the slope
-    rr = random.Random(11)
-    y = -RING - 3.0
-    while y > -hill_r(FRONT) + 6:
-        x = wob(y) + rr.uniform(-0.3, 0.3)
-        z = ground(x, y)
-        rock(rr.choice(('k_mid', 'k_light')), (x, y, z + 0.05), (w * 0.95, 0.9, 0.35), 700 + int(y * 10), 10, 0.3)
-        y -= rr.uniform(2.3, 3.0)
-    # loose stones along the edges
-    for k in range(22):
-        yy = rr.uniform(-hill_r(FRONT) + 2, -RING - 2)
-        sx = rr.choice((-1, 1))
-        xx = sx * (w + rr.uniform(0.5, 1.6)) + wob(yy)
-        rock(rr.choice(('k_mid', 'k_dark')), (xx, yy, ground(xx, yy) + 0.05),
-             (rr.uniform(0.35, 0.8),) * 2 + (0.35,), 600 + k, 8, 0.2)
+    y = FOOT
+    while y < -33.6:
+        w = 1.0 + 0.9 * smooth((FOOT + 9 - y) / 9)
+        x0 = way_x(y)
+        rows.append([(x0 + o * w + 0.25 * math.sin(y * 1.3 + o), y, ground(x0 + o * w, y) + (0.0 if abs(o) > 5 else 0.05)) for o in (-7.0, -4.9, -3.2, -1.2, 1.2, 3.2, 4.9, 7.0)])
+        y += 1.9
+    rows.append([(o, -33.7, ground(o, -33.7) + 0.04) for o in (-7.0, -4.9, -3.2, -1.2, 1.2, 3.2, 4.9, 7.0)])
+    sheet(rows, False, lambda c: 'ziemia' if abs(c.x - way_x(c.y)) < 2.6 * (1.0 + 0.9 * smooth((FOOT + 9 - c.y) / 9)) else grass_of(c.x, c.y))
 
 
-def worn_ring():
-    """A trodden dirt ring inside the stones and a bare patch round the slab (people walk the circle)."""
-    for r0, r1, segs in ((15.5, 17.6, 48),):
-        b = bmesh.new()
-        inner, outer = [], []
-        for i in range(segs):
-            a = 2 * math.pi * i / segs
-            j = 0.35 * math.sin(a * 5 + 1)
-            for rad, lst in ((r0 + j, inner), (r1 + j, outer)):
-                x, y = rad * math.cos(a), rad * math.sin(a)
-                lst.append(b.verts.new((x, y, ground(x, y) + 0.07)))
-        for i in range(segs):
-            k = (i + 1) % segs
-            b.faces.new((inner[i], inner[k], outer[k], outer[i]))
-        bmesh.ops.recalc_face_normals(b, faces=b.faces)
-        for f in b.faces:
-            if f.normal.z < 0:
-                f.normal_flip()
-        merge(b, 'ziemia')
-    b = bmesh.new()
-    vs = []
-    for i in range(14):
-        a = 2 * math.pi * i / 14
-        rad = 5.4 * (1 + 0.14 * math.sin(3 * a))
-        x, y = rad * math.cos(a), rad * math.sin(a) * 0.85
-        vs.append(b.verts.new((x, y, ground(x, y) + 0.08)))
-    b.faces.new(vs)
-    merge(b, 'ziemia')
+def flag(x, y, r, seed, z=None, n=6, rx=1.0, yaw=0.0, thick=0.13, mats=('plyta', 'plyta2', 'plyta3')):
+    """One flagstone lying in the ground, its top a hand's breadth over it, bevelled, tilted with the ground."""
+    rr = random.Random(seed)
+    ps = []
+    for i in range(n):
+        a = math.tau * (i + rr.uniform(-0.18, 0.18)) / n
+        u, v = r * rx * math.cos(a) * rr.uniform(0.86, 1.08), r * math.sin(a) * rr.uniform(0.86, 1.08)
+        ps.append((x + u * math.cos(yaw) - v * math.sin(yaw), y + u * math.sin(yaw) + v * math.cos(yaw)))
+    lift = rr.uniform(0.0, 0.05)
+    pts = []
+    for px, py in ps:
+        gz = ground(px, py) if z is None else z
+        pts.append((px, py, gz - 0.25))
+        pts.append((x + (px - x) * 0.93, y + (py - y) * 0.93, gz + thick + lift))
+    hull(rr.choice(mats), pts)
 
 
-# ---------------------------------------------------------------- standing stones
+def spiral_r(t):
+    """The walk round the circle: t 0 at the gate .. 1 at the dais (once round and a little more, against the sun)."""
+    return 20.4 - 9.0 * smooth(t * 0.55 + 0.45 * t * t)
+
+
+TURN = math.tau * 1.0
+
+
+def walk_pt(t):
+    a = FRONT + TURN * t
+    r = 19.6 - 7.4 * t ** 1.15
+    # the middle of its rounds slides from the ring's to the dais's
+    k = smooth(t)
+    return DAIS[0] * k * 0.8 + r * math.cos(a), DAIS[1] * k * 0.55 + r * math.sin(a), a
+
+
+def paving():
+    rr = random.Random(5)
+    # the avenue: flags where it is level, broad steps where it climbs
+    y = FOOT + 0.6
+    k = 0
+    while y < -20.5:
+        x0 = way_x(y)
+        slope = (ground(way_x(y + 1.5), y + 1.5) - ground(way_x(y - 1.5), y - 1.5)) / 3.0 if y < -36 else 0.0
+        yaw = -math.atan2(way_x(y + 1) - way_x(y - 1), 2.0)
+        if slope > 0.095:
+            gz = ground(x0, y)
+            c, s_ = math.cos(yaw), math.sin(yaw)
+            pts = []
+            for u, v in ((-2.7, -0.62), (-2.85, 0.55), (-1.0, -0.78), (1.1, -0.74), (2.75, -0.55), (2.8, 0.6), (0, 0.72)):
+                u, v = u * rr.uniform(0.94, 1.05), v * rr.uniform(0.9, 1.1)
+                px, py = x0 + u * c - v * s_, y + u * s_ + v * c
+                pts += [(px, py, gz - 0.5), (x0 + (px - x0) * 0.97, y + (py - y) * 0.94, gz + 0.27)]
+            hull(('plyta', 'plyta2', 'plyta3')[k % 3], pts)
+            y += 1.95
+        else:
+            for u in ((-1.75, 0.0, 1.75) if k % 2 else (-0.95, 0.95)):
+                flag(x0 + u + rr.uniform(-0.12, 0.12), y + rr.uniform(-0.2, 0.2), rr.uniform(0.78, 0.92), 100 + k * 5 + int(u * 2), rx=1.05, yaw=yaw)
+            y += 1.72
+        k += 1
+    # the walk from the gate round the circle into the dais: two flags abreast, one with a spark of light now and then
+    L, t, k = 0.0, 0.012, 0
+    while t < 0.985:
+        x, y_, a = walk_pt(t)
+        x2, y2, _ = walk_pt(t + 0.004)
+        d = Vector((x2 - x, y2 - y_, 0)).normalized()
+        q = Vector((-d.y, d.x, 0))
+        if math.hypot(x - DAIS[0], y_ - DAIS[1]) > 9.9:
+            for o in (-0.98, 0.98):
+                flag(x + q.x * o + rr.uniform(-0.1, 0.1), y_ + q.y * o + rr.uniform(-0.1, 0.1), rr.uniform(0.84, 0.98), 700 + k * 3 + int(o), yaw=math.atan2(d.y, d.x))
+            if k % 5 == 2:
+                gz = ground(x, y_)
+                hull('runa', [(x + u * q.x + v * d.x, y_ + u * q.y + v * d.y, z) for u, v in ((0.34, 0), (0, 0.6), (-0.34, 0), (0, -0.6)) for z in (gz - 0.05, gz + 0.24)])
+        t += 1.95 / (math.tau * math.hypot(x, y_) + 14)
+        k += 1
+    # stones along the walk's outer edge, sunk in the grass
+    for k in range(34):
+        t = 0.03 + 0.92 * k / 34
+        x, y_, a = walk_pt(t)
+        r = math.hypot(x, y_)
+        o = 2.45 + rr.uniform(-0.1, 0.3)
+        px, py = x + o * math.cos(a), y_ + o * math.sin(a)
+        rock(rr.choice(('k_mid', 'k_dark', 'plyta2')), (px, py, ground(px, py) + 0.02), (rr.uniform(0.35, 0.6), rr.uniform(0.3, 0.5), rr.uniform(0.25, 0.42)), 1000 + k, 7, 0.2)
+
+
+# ---------------------------------------------------------------- marks laid on what stands there
+def tree_of(keys, start=None):
+    """The meshes of these materials (from the vertices `start` says on) as one ray tree."""
+    from mathutils.bvhtree import BVHTree
+    verts, faces = [], []
+    for m in keys:
+        b = BM.get(m)
+        if not b:
+            continue
+        b.verts.ensure_lookup_table()
+        b.verts.index_update()
+        s0 = (start or {}).get(m, 0)
+        n = len(verts) - s0
+        verts += [v.co.copy() for v in b.verts[s0:]]
+        faces += [[n + v.index for v in f.verts] for f in b.faces if f.verts[0].index >= s0]
+    return BVHTree.FromPolygons(verts, faces)
+
+
+def count(keys):
+    return {m: (len(BM[m].verts) if m in BM else 0) for m in keys}
+
+
 def _arc(cx, cz, r, a0, a1, n):
     return [(cx + r * math.cos(a0 + (a1 - a0) * i / n), cz + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
 
 
-# invented marks (no letters, no religious signs): polylines in a unit cell, x -0.5..0.5, z 0..1
+def _spiral(turns, r0, n, ccw=1):
+    return [((r0 * (0.12 + 0.88 * i / n)) * math.cos(ccw * turns * math.tau * i / n), 0.5 + (r0 * (0.12 + 0.88 * i / n)) * math.sin(ccw * turns * math.tau * i / n)) for i in range(n + 1)]
+
+
+# invented marks (no letters, no religious signs, nothing like a radio's waves): lines in a unit cell, x -0.5..0.5, z 0..1
 GLYPHS = [
-    [_arc(0, 0.5, 0.42, 0, 2 * math.pi, 10), [(-0.04, 0.5), (0.04, 0.5)]],                 # cup and ring
-    [[(-0.5 + i * 0.125, 0.55 + 0.17 * math.sin(i * 1.57)) for i in range(9)],
-     [(-0.5 + i * 0.125, 0.15 + 0.17 * math.sin(i * 1.57)) for i in range(9)]],           # double wave
-    [[(0, 0), (0, 1)], [(0, 0.35), (0.36, 0.62)], [(0, 0.6), (0.36, 0.87)]],              # one-sided branch
-    [_arc(0, 0.25, 0.45, 0, math.pi, 6), _arc(0, 0.25, 0.22, 0, math.pi, 4)],            # nested arcs
-    [[(-0.3, 1), (0.3, 0.75), (-0.3, 0.5), (0.3, 0.25), (-0.3, 0)]],                       # zigzag
-    [_arc(0, 0.2, 0.55, 0.55, math.pi - 0.55, 5), _arc(0, 0.8, 0.55, math.pi + 0.55, 2 * math.pi - 0.55, 5),
-     [(-0.04, 0.5), (0.04, 0.5)]],                                                          # eye
-    [_arc(0, 0.0, 0.5, 0.35, math.pi - 0.35, 5), [(-0.32, 0.62), (-0.24, 0.62)], [(-0.04, 0.86), (0.04, 0.86)],
-     [(0.24, 0.62), (0.32, 0.62)]],                                                         # arc and three dots
-    [_arc(-0.18, 0.5, 0.3, -math.pi / 2, math.pi / 2, 5), _arc(0.18, 0.5, 0.3, math.pi / 2, 3 * math.pi / 2, 5)],  # twin crescents
+    [_arc(0, 0.5, 0.42, 0, math.tau, 10), _arc(0, 0.5, 0.10, 0, math.tau, 5)],                                # a ring round a stone
+    [[(-0.5 + i * 0.125, 0.72 + 0.14 * math.sin(i * 1.57)) for i in range(9)],
+     [(-0.5 + i * 0.125, 0.28 + 0.14 * math.sin(i * 1.57)) for i in range(9)]],                               # two waves of the wind
+    [[(-0.5, 0.12), (-0.16, 0.92), (0.05, 0.5), (0.2, 0.72), (0.5, 0.12), (-0.5, 0.12)]],                         # two hills
+    [[(0, 1.0), (0.34, 0.5), (0, 0.0), (-0.34, 0.5), (0, 1.0)], [(0, 0.42), (0, 0.58)]],                      # a seed
+    [[(0.24 * math.sin(i * 0.95), 1.0 - i * 0.1) for i in range(11)]],                                        # a brook
+    [_spiral(2.0, 0.46, 18)],                                                                                 # a small spiral
+    [[(0.0, 1.0), (0.2, 0.6), (0.29, 0.34), (0.2, 0.1), (0.0, 0.0), (-0.2, 0.1), (-0.29, 0.34), (-0.2, 0.6), (0.0, 1.0)]],  # a drop of rain
 ]
 
 
-def ribbon(m, p0, p1, width, out):
-    """A flat glowing stroke (2 tris) from p0 to p1, facing direction `out`."""
-    p0, p1, out = Vector(p0), Vector(p1), Vector(out).normalized()
-    d = (p1 - p0)
-    if d.length < 1e-4:
-        d = Vector((0, 0, 1)) * 0.08
-        p1 = p0 + d
-    side = d.cross(out).normalized() * (width / 2)
-    ext = d.normalized() * (width * 0.35)
-    q = [p0 - ext - side, p0 - ext + side, p1 + ext + side, p1 + ext - side]
-    b = bm(m)
-    vs = [b.verts.new(v) for v in q]
-    f = b.faces.new(vs)
-    f.normal_update()
-    if f.normal.dot(out) < 0:
-        f.normal_flip()
-
-
-def stone_frame(a, r, tilt=0.0, side=0.0, sink=1.6):
-    """Local frame of a stone on the ring: x along the ring, y outward, z up, origin at the foot."""
-    x, y = r * math.cos(a), r * math.sin(a)
-    z = ground(x, y) - sink
-    tw = random.Random(int(a * 1000)).uniform(-0.14, 0.14)
-    return mtx((x, y, z), (0, 0, a - math.pi / 2 + tw)) @ Euler((tilt, side, 0), 'XYZ').to_matrix().to_4x4()
-
-
-def slab_pts(w, d, h, rr, top_cut=0.0):
-    """A weathered upright slab: chipped rounded-rectangle sections, bulging and tapering, a ragged top."""
+def stroke(tree_, M, line, cx, cz, scale, face, wide, lift=0.10):
+    """A glowing line cut in the stone's face, laid on the rock itself. M: the stone's frame, face -1 the inner side."""
+    out = (M.to_3x3() @ Vector((0, face, 0))).normalized()
     pts = []
-    bulge = rr.uniform(0.0, 0.07)
+    for (gx, gz), (hx, hz) in zip(line, line[1:]):
+        n = max(1, round(math.hypot(hx - gx, hz - gz) * scale / 0.9))
+        pts += [(gx + (hx - gx) * i / n, gz + (hz - gz) * i / n) for i in range(n)]
+    pts.append(line[-1])
+    P = []
+    for gx, gz in pts:
+        o = M @ Vector((cx + gx * scale, 0, cz + gz * scale))
+        P.append(o)
+    b = bm('runa')
+    row = []
+    for i, o in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)])
+        if line[0] == line[-1] and i in (0, len(P) - 1):
+            d = P[1] - P[-2]
+        q = d.cross(out).normalized() * wide / 2
+        pair = []
+        for e in (-1, 1):
+            hit = tree_.ray_cast(o + q * e + out * 6, -out, 9)
+            pair.append(hit[0] + out * lift if hit[0] is not None else None)
+        row.append(pair if None not in pair else None)
+    for A, B in zip(row, row[1:]):
+        if A and B and (A[0] - B[0]).length < 2.5:
+            f = b.faces.new([b.verts.new(p) for p in (A[0], A[1], B[1], B[0])])
+            f.normal_update()
+            if f.normal.dot(out) < 0:
+                f.normal_flip()
+
+
+def glyph_column(tree_, M, cells, top, scale, face, wide=0.24, cx=0.0):
+    for k, g in enumerate(cells):
+        for line in GLYPHS[g]:
+            stroke(tree_, M, line, cx, top - k * scale * 1.42, scale, face, wide)
+
+
+def patch(tree_, c, n, ru, rv, m, seed, lift=0.05):
+    """Lichen or moss in a ragged patch on the rock met against n."""
+    rr = random.Random(seed)
+    n = Vector(n).normalized()
+    up = Vector((0, 0, 1)) if abs(n.z) < 0.8 else Vector((0, 1, 0))
+    side = up.cross(n).normalized()
+    rings = [[Vector(c)]]
+    N = 8
+    ks = [rr.uniform(0.65, 1.1) for _ in range(N)]
+    for f_ in (0.55, 1.0):
+        rings.append([Vector(c) + side * ru * f_ * ks[i] * math.cos(i * math.tau / N) + up * rv * f_ * ks[i] * math.sin(i * math.tau / N) for i in range(N)])
+    hit = []
+    for ring in rings:
+        row = []
+        for p in ring:
+            h = tree_.ray_cast(p + n * 5, -n, 8.5)
+            row.append(h[0] + n * lift if h[0] is not None and abs(h[1].dot(n)) > 0.8 else None)
+        hit.append(row)
+    b = bm(m)
+    for i in range(N):
+        k = (i + 1) % N
+        for t in ((hit[0][0], hit[1][i], hit[1][k]), (hit[1][i], hit[2][i], hit[2][k]), (hit[1][i], hit[2][k], hit[1][k])):
+            if None in t or max((t[0] - t[1]).length, (t[1] - t[2]).length) > 2.2 * max(ru, rv):
+                continue
+            f = b.faces.new([b.verts.new(p) for p in t])
+            f.normal_update()
+            if f.normal.dot(n) < 0:
+                f.normal_flip()
+
+
+# ---------------------------------------------------------------- standing stones
+def stone_frame(x, y, yaw, tilt=0.0, side=0.0, sink=1.6):
+    """x along the ring, y outward, z up, the origin at the foot."""
+    return mtx((x, y, ground(x, y) - sink), (0, 0, yaw)) @ Euler((tilt, side, 0), 'XYZ').to_matrix().to_4x4()
+
+
+def slab_pts(w, d, h, rr):
+    """A weathered upright slab: broad shoulders over a waist, chipped edges, a slanting broken top."""
+    pts = []
     bend = rr.uniform(-0.25, 0.25)
-    for z in (0.0, h * 0.3, h * 0.6, h * 0.84):
-        t = z / h
-        sx = w / 2 * (1 - 0.22 * t + bulge * math.sin(t * math.pi)) * rr.uniform(0.94, 1.05)
-        sy = d / 2 * (1 - 0.15 * t + bulge * 0.6 * math.sin(t * math.pi))
+    for t in (0.0, 0.16, 0.45, 0.72, 0.88):
+        z = h * t
+        k = 1.06 - 0.10 * math.sin(t * 5.0) - 0.20 * t
+        sx, sy = w / 2 * k * rr.uniform(0.95, 1.05), d / 2 * (k + 0.03)
         off = bend * math.sin(t * 2.2) * w * 0.3
-        for px, py in ((1, 0.5), (0.72, 1), (-0.72, 1), (-1, 0.5), (-1, -0.5), (-0.72, -1), (0.72, -1), (1, -0.5)):
-            if abs(py) < 1:
-                j = rr.uniform(0.8, 1.0)           # chipped edges
-                zz = z + rr.uniform(-0.8, 0.8)
-            else:
-                j = rr.uniform(1.0, 1.05)
-                zz = z + rr.uniform(-0.2, 0.2)
-            pts.append((px * sx * j + off, py * sy * j, max(0.0, zz) if z == 0 else zz))
-    top = h - top_cut
-    sx, sy = w / 2 * 0.72, d / 2 * 0.8
-    slope = rr.uniform(-0.22, 0.22) * w
+        for px, py in ((1, 0.5), (0.7, 1), (-0.7, 1), (-1, 0.5), (-1, -0.5), (-0.7, -1), (0.7, -1), (1, -0.5)):
+            j = rr.uniform(0.76, 1.0) if abs(py) < 1 else rr.uniform(0.98, 1.06)
+            pts.append((px * sx * j + off, py * sy * j, max(0.0, z + (rr.uniform(-0.5, 0.5) if t else 0))))
+    slope = rr.choice((-1, 1)) * rr.uniform(0.18, 0.34) * w
     off = bend * math.sin(2.2) * w * 0.3
-    for px in (-0.9, -0.35, 0.25, 0.85):
-        for py in (-0.65, 0.6):
-            zz = top - (abs(px) ** 1.5) * h * 0.09 + px * slope + rr.uniform(-0.45, 0.25)
-            pts.append((px * sx + off, py * sy, zz))
+    for px in (-0.8, -0.25, 0.3, 0.75):
+        for py in (-0.6, 0.55):
+            pts.append((px * w * 0.36 + off, py * d * 0.4, h - abs(px) ** 1.5 * h * 0.06 + px * slope + rr.uniform(-0.3, 0.2)))
     return pts
 
 
-def sec(w, d, h, z):
-    """Half-width / half-depth of the slab section at height z (matches slab_pts)."""
-    return w / 2 * (1 - 0.2 * z / h), d / 2 * (1 - 0.14 * z / h)
+def menhir(x, y, yaw, w, d, h, mat, seed, tilt=0.0, side=0.0, sink=1.6, green=1.0):
+    """One stone with its moss (on its own upward facets and at its foot) and lichen; returns its frame and its ray tree."""
+    rr = random.Random(seed)
+    M = stone_frame(x, y, yaw, tilt, side, sink)
+    n0 = count([mat])
+    hull(mat, slab_pts(w, d, h, rr), M, moss=(rr.choice(('mech', 'mech', 'mech2')), 0.55, 0.09, seed, (0.2, 1.1 * green), 0.3))
+    t_ = tree_of([mat], n0)
+    R3 = M.to_3x3()
+    for k in range(round(3 * green)):
+        n = R3 @ Vector(rr.choice(((0, 1, 0), (0, -1, 0), (1, 0.15, 0), (-1, 0.15, 0))))
+        patch(t_, M @ Vector((rr.uniform(-0.3, 0.3) * w * (abs(n.dot(R3 @ Vector((0, 1, 0)))) > 0.5), 0, h * rr.uniform(0.35, 0.85))), n, rr.uniform(0.3, 0.6), rr.uniform(0.3, 0.7), 'porost', seed * 7 + k)
+    for k, v in enumerate(((0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0))):
+        if rr.random() < 0.75 * green:
+            patch(t_, M @ Vector((rr.uniform(-0.25, 0.25) * w * (k < 2), 0, sink + rr.uniform(0.15, 0.5))), R3 @ Vector(v), rr.uniform(1.3, 2.1) * (w / 4.6 if k < 2 else d / 3.4), rr.uniform(0.45, 1.0),
+                  rr.choice(('mech', 'mech2')), seed * 11 + k, 0.07)
+    for k in range(3):
+        q = M @ Vector((rr.uniform(-0.65, 0.65) * w, rr.choice((-1, 1)) * (d * 0.5 + rr.uniform(0.2, 0.7)), sink))
+        rock('k_dark', (q.x, q.y, ground(q.x, q.y) + 0.05), (rr.uniform(0.5, 0.95), rr.uniform(0.45, 0.8), 0.5), seed * 13 + k, 8, 0.2)
+    return M, t_
 
 
-def face_pt(M, w, d, h, x, z, face):
-    sx, sy = sec(w, d, h, z)
-    return M @ Vector((x, face * (sy * 1.13 + 0.08), z))
-
-
-def glyph_strokes(M, w, d, h, face, cells, scale=1.3, z0=None, thick=0.2):
-    """A column of glyphs on a face (face=-1 inner, +1 outer)."""
-    zc = z0 if z0 is not None else h * 0.62
-    out = (M.to_3x3() @ Vector((0, face, 0)))
-    for ci, g in enumerate(cells):
-        zb = zc - ci * scale * 1.5
-        for line in GLYPHS[g]:
-            pts = [face_pt(M, w, d, h, gx * scale, zb + gz * scale, face) for gx, gz in line]
-            for p0, p1 in zip(pts, pts[1:]):
-                ribbon('runa', p0, p1, thick, out)
-
-
-def spiral(M, cx, cz, y, r0, turns=2.4, segs=18, thick=0.24, ccw=1, wdh=None):
-    """A carved spiral on the stone's face (local XZ plane); y = face side (+-1) when wdh=(w, d, h) is given."""
-    face = 1 if y > 0 else -1
-    out = (M.to_3x3() @ Vector((0, face, 0)))
-    pts = []
-    for i in range(segs + 1):
-        t = i / segs
-        th = ccw * t * turns * 2 * math.pi
-        rad = r0 * (0.1 + 0.9 * t)
-        x, z = cx + rad * math.cos(th), cz + rad * math.sin(th)
-        if wdh:
-            pts.append(face_pt(M, *wdh, x, z, face))
-        else:
-            pts.append(M @ Vector((x, y, z)))
-    for p0, p1 in zip(pts, pts[1:]):
-        ribbon('runa', p0, p1, thick, out)
-
-
-def moss(M, w, d, h, rr, amount=1.0):
-    """Moss cap on the crown, a moss skirt at the foot, lichen spots on the faces."""
-    sx, sy = sec(w, d, h, h * 0.9)
-    if amount > 0.3:
-        hull('mech', [M @ Vector((rr.uniform(-0.75, 0.75) * sx, rr.uniform(-1.05, 1.05) * sy, h * rr.uniform(0.86, 1.0) + 0.05))
-                      for _ in range(9)] + [M @ Vector((0, 0, h * 0.8))])
-    sx, sy = sec(w, d, h, 1.6)
-    pts = []
-    for k in range(10):
-        a = 2 * math.pi * k / 10
-        pts.append(M @ Vector((math.cos(a) * sx * 1.18, math.sin(a) * sy * 1.3, 1.25)))
-        pts.append(M @ Vector((math.cos(a) * sx * 1.08, math.sin(a) * sy * 1.18, 1.6 + rr.uniform(0.3, 1.1) * amount)))
-    hull('mech2' if rr.random() < 0.5 else 'mech', pts)
-    if amount > 0.8:
-        # a green streak where rain runs down from the crown
-        face = rr.choice((-1, 1))
-        cx = rr.uniform(-0.3, 0.3) * sx
-        q = []
-        for z, wd in ((h * 0.92, 0.5), (h * 0.7, 0.35), (h * 0.5, 0.18)):
-            sx2, sy2 = sec(w, d, h, z)
-            for e in (-1, 1):
-                q.append(M @ Vector((cx + e * wd, face * (sy2 * 1.12 + 0.05), z)))
-                q.append(M @ Vector((cx + e * wd, face * (sy2 * 0.9), z)))
-        hull('mech', q)
-    for k in range(int(3 * amount) + 1):
-        face = rr.choice((-1, 1))
-        z = rr.uniform(0.25, 0.8) * h
-        sx, sy = sec(w, d, h, z)
-        cx = rr.uniform(-0.5, 0.5) * sx
-        rr2 = rr.uniform(0.35, 0.7)
-        out = M.to_3x3() @ Vector((0, face, 0))
-        q = [M @ Vector((cx + rr2 * math.cos(t * 1.25), face * (sy * 1.1 + 0.06), z + rr2 * 0.8 * math.sin(t * 1.25))) for t in range(5)]
-        b = bm('porost')
-        f = b.faces.new([b.verts.new(v) for v in q])
-        f.normal_update()
-        if f.normal.dot(out) < 0:
-            f.normal_flip()
-
-
-STONES = []   # (name, angle, w, d, h, kind) - filled in stones()
+STONES = []   # (name, angle, w, d, h, kind)
 
 
 def stones():
     rr = random.Random(77)
-    gate_half = math.asin(4.6 / RING)
-    # ring positions, 0 = gate. kind: up / lean / fall / stump
+    # ring positions, 0 = the gate: degrees from FRONT, w, d, h, kind, material, marks (a column) or 'spiral'
     spec = [
-        # angle offset from FRONT (deg), w, d, h, kind, mat, carving
-        (36, 4.6, 2.6, 13.5, 'up', 'k_mid', 'glyph'),
-        (72, 5.2, 2.8, 15.0, 'lean', 'k_light', 'spiral'),
-        (106, 4.0, 2.4, 11.0, 'up', 'k_dark', 'glyph'),
-        (142, 4.8, 2.7, 16.5, 'up', 'k_mid', 'glyph'),
-        (180, 6.0, 3.0, 19.0, 'up', 'k_light', 'spiral2'),     # the Whisper Stone, opposite the gate
-        (218, 4.6, 2.6, 15.5, 'up', 'k_mid', 'glyph'),
-        (252, 4.2, 2.6, 5.5, 'stump', 'k_dark', None),
-        (282, 4.8, 2.8, 14.0, 'fall', 'k_mid', 'glyph'),
-        (322, 4.4, 2.5, 12.5, 'lean2', 'k_light', 'spiral'),
+        (36, 4.8, 2.8, 15.0, 'up', 'k_mid', (0, 3, 1)),
+        (72, 5.4, 3.0, 16.0, 'lean', 'k_light', 'spiral'),
+        (106, 4.2, 2.6, 12.5, 'up', 'k_dark', (4, 0, 6)),
+        (142, 5.0, 2.9, 17.5, 'up', 'k_mid', (1, 2, 5)),
+        (180, 6.6, 3.4, 21.0, 'up', 'k_light', 'whisper'),     # the Whisper Stone, opposite the gate
+        (218, 4.8, 2.8, 16.5, 'up', 'k_mid', (6, 3, 4)),
+        (252, 4.6, 2.8, 7.0, 'stump', 'k_dark', None),
+        (282, 5.0, 3.0, 14.0, 'fall', 'k_mid', (2, 0)),
+        (322, 4.6, 2.7, 14.0, 'lean2', 'k_light', 'spiral'),
     ]
-    for si, (deg, w, d, h, kind, mat, carve) in enumerate(spec):
-        a = FRONT + math.radians(deg + rr.uniform(-3, 3))
-        r = RING + rr.uniform(-0.8, 0.8)
-        tilt = side = 0.0
-        if kind == 'lean':
-            tilt = math.radians(-13)          # leaning outward
-            side = math.radians(4)
-        if kind == 'lean2':
-            side = math.radians(-11)
-            tilt = math.radians(5)
+    for si, (deg, w, d, h, kind, mat, marks) in enumerate(spec):
+        a = FRONT + math.radians(deg + rr.uniform(-2, 2))
+        x, y = RING * math.cos(a), RING * math.sin(a)
+        yaw = a - math.pi / 2 + rr.uniform(-0.1, 0.1)
         if kind == 'fall':
-            # the stump it broke from, and the stone lying outward in the grass, broken in two
-            M = stone_frame(a, r, 0, 0, 1.2)
-            hull(mat, slab_pts(w, d, 3.2, rr, 0.0), M)
-            moss(M, w, d, 3.2, rr, 1.4)
-            x0, y0 = (r + 3.0) * math.cos(a), (r + 3.0) * math.sin(a)
-            for part, (off, L, roll) in enumerate(((0.0, 6.8, 0.05), (7.6, 5.2, -0.12))):
-                px, py = (r + 3.0 + off) * math.cos(a), (r + 3.0 + off) * math.sin(a)
-                gz = ground(px, py)
-                Mf = mtx((px, py, gz - 0.9), (0, 0, a - math.pi / 2)) @ Euler((-math.pi / 2 + 0.06, roll, 0), 'XYZ').to_matrix().to_4x4()
-                hull(mat, slab_pts(w * (1 - part * 0.1), d, L, rr, 0.0), Mf)
-                moss(Mf, w, d, L, rr, 0.8)
-                if part == 0:
-                    # the half-buried carved face looks at the sky, still faintly lit
-                    glyph_strokes(Mf, w, d, L, 1, [2, 6], 1.1, L * 0.7, 0.18)
+            # the stump it broke from and the stone lying outward in two pieces, bedded in the grass
+            menhir(x, y, yaw, w, d, 4.6, mat, 300 + si, sink=1.4, green=1.2)
+            for part, (off, L, roll) in enumerate(((3.2, 7.2, 0.06), (11.0, 5.4, -0.14))):
+                px, py = (RING + off) * math.cos(a), (RING + off) * math.sin(a)
+                e = (RING + off + L) * math.cos(a), (RING + off + L) * math.sin(a)
+                dz = (ground(*e) if math.hypot(*e) < EDGE else 8.5) - ground(px, py)
+                Mf = mtx((px, py, ground(px, py) + 0.45), (0, 0, yaw)) @ Euler((-math.pi / 2 + math.atan2(dz, L), roll, 0), 'XYZ').to_matrix().to_4x4()
+                n0 = count([mat])
+                hull(mat, slab_pts(w * (1 - part * 0.12), d, L, random.Random(330 + part)), Mf)
+                tf = tree_of([mat], n0)
+                for q in range(3):
+                    patch(tf, Mf @ Vector((rr.uniform(-0.8, 0.8), 0, L * (0.2 + 0.3 * q))) + Vector((0, 0, 1)), (0, 0, 1), rr.uniform(0.8, 1.4), rr.uniform(0.7, 1.3), ('mech', 'mech2')[q % 2], 340 + part * 3 + q, 0.07)
             STONES.append(('fallen', a, w, d, h, kind))
             continue
-        M = stone_frame(a, r, tilt, side)
+        tilt = math.radians(-12) if kind == 'lean' else math.radians(4) if kind == 'lean2' else math.radians(rr.uniform(-2, 1))
+        side = math.radians({'lean': 4, 'lean2': -10}.get(kind, rr.uniform(-2, 2)))
+        M, t_ = menhir(x, y, yaw, w, d, h + 1.6, mat, 300 + si, tilt, side)
         hh = h + 1.6
-        top_cut = 0.0
         if kind == 'stump':
-            top_cut = 0.0
-        hull(mat, slab_pts(w, d, hh, rr, top_cut), M)
-        for k in range(3):
-            q = M @ Vector((rr.uniform(-0.7, 0.7) * w, rr.choice((-1, 1)) * (d * 0.5 + rr.uniform(0.3, 0.9)), 1.6))
-            rock('k_dark', (q.x, q.y, ground(q.x, q.y) + 0.05), (rr.uniform(0.6, 1.1), rr.uniform(0.5, 0.9), 0.55), 1700 + si * 7 + k, 7, 0.2)
-        moss(M, w, d, hh, rr, 0.6 + rr.random() * 0.8)
-        if kind == 'stump':
-            # broken: chunks of the top lying at its foot
-            for k in range(3):
-                q = M @ Vector((rr.uniform(-3, 3), rr.uniform(1.5, 4.5), 0))
-                rock(mat, (q.x, q.y, ground(q.x, q.y) + 0.2), (rr.uniform(0.9, 1.6), rr.uniform(0.8, 1.3), 0.8), 1500 + k, 9, 0.2)
-        if carve == 'glyph':
-            cells = rr.sample(range(len(GLYPHS)), 3)
-            glyph_strokes(M, w, d, hh, -1, cells, 1.25, hh * 0.68)
-            if math.sin(a) < 0.2:
-                glyph_strokes(M, w, d, hh, 1, cells[::-1], 1.25, hh * 0.68)
-        elif carve == 'spiral':
+            for k in range(4):
+                q = M @ Vector((rr.uniform(-3, 3), rr.uniform(2.2, 4.8), 0))
+                rock(mat, (q.x, q.y, ground(q.x, q.y) + 0.25), (rr.uniform(0.9, 1.6), rr.uniform(0.8, 1.3), 0.85), 1500 + k, 9, 0.3, moss=('mech', 0.7, 0.09, 1510 + k, (0.1, 0.4)))
+        if marks == 'spiral':
             for face in (-1, 1):
-                sx, sy = sec(w, d, hh, hh * 0.6)
-                spiral(M, 0.0, hh * 0.6, face, min(sx * 0.75, 1.7), 2.4, 30, 0.2, face, (w, d, hh))
-        elif carve == 'spiral2':
-            # the Whisper Stone: a big double spiral facing the gate and a column of marks under it
-            sx, sy = sec(w, d, hh, hh * 0.66)
-            y = -(sy * 1.05 + 0.08)
-            spiral(M, -1.2, hh * 0.68, -1, 1.25, 2.3, 30, 0.22, 1, (w, d, hh))
-            spiral(M, 1.2, hh * 0.68, -1, 1.25, 2.3, 30, 0.22, -1, (w, d, hh))
-            ribbon('runa', face_pt(M, w, d, hh, -1.2, hh * 0.68 - 1.25, -1), face_pt(M, w, d, hh, 1.2, hh * 0.68 - 1.25, -1),
-                   0.22, M.to_3x3() @ Vector((0, -1, 0)))
-            glyph_strokes(M, w, d, hh, -1, [4, 0, 5], 1.15, hh * 0.5)
-            BLUE.append(((M @ Vector((0, -sy - 2.5, hh * 0.62)))[:], 60, 14))
+                stroke(t_, M, [(px, pz) for px, pz in _spiral(2.5, 1.0, 34, face)], 0.0, hh * 0.56, 1.75, face, 0.3)
+        elif marks == 'whisper':
+            # the great spiral towards the altar, the marks under it; a spiral on its back for who comes from behind
+            stroke(t_, M, _spiral(3.0, 1.0, 44), 0.0, hh * 0.62, 2.45, -1, 0.36)
+            glyph_column(t_, M, (1, 4), hh * 0.44, 2.1, -1, 0.3)
+            stroke(t_, M, _spiral(2.5, 1.0, 34, -1), 0.0, hh * 0.58, 2.0, 1, 0.32)
+            q = M @ Vector((0, -5.5, hh * 0.62))
+            BLUE.append((tuple(q), 90, 16))
+        elif marks:
+            for face in (-1, 1):
+                glyph_column(t_, M, marks, hh * 0.68, 1.9, face, 0.27)
         STONES.append(('stone%d' % si, a, w, d, h, kind))
-    # ---- the gate: two uprights and a capstone (trilithon) facing the path
-    hgt = 15.0
-    ups = []
-    for sgn in (-1, 1):
-        a = FRONT + sgn * gate_half
-        M = stone_frame(a, RING, 0, sgn * math.radians(1.5))
-        w, d = 4.2, 3.0
-        hull('k_mid' if sgn < 0 else 'k_light', slab_pts(w, d, hgt + 1.6, rr, 0.0), M)
-        moss(M, w, d, hgt + 1.6, rr, 0.5)
-        cells = rr.sample(range(len(GLYPHS)), 3)
-        glyph_strokes(M, w, d, hgt + 1.6, 1, cells, 1.2, (hgt + 1.6) * 0.64)
+    # ---- the gate: two uprights and the capstone, facing the path
+    hgt, ups = 16.0, []
+    for s in (-1, 1):
+        a = FRONT + s * math.asin(5.2 / RING)
+        x, y = RING * math.cos(a), RING * math.sin(a)
+        M, t_ = menhir(x, y, 0.0 + s * 0.06, 4.6, 3.4, hgt + 1.6, 'k_mid' if s < 0 else 'k_light', 350 + s, 0, math.radians(1.2) * s, green=0.9)
+        for face in (-1, 1):
+            glyph_column(t_, M, (0, 1, 4) if s < 0 else (5, 2, 6), (hgt + 1.6) * 0.66, 1.75, face, 0.26)
         ups.append(M @ Vector((0, 0, hgt + 1.6)))
-    # capstone resting on the uprights, slightly skewed, with a spiral on the path face
+        STONES.append(('gate%d' % s, a, 4.6, 3.4, hgt, 'gate'))
     mid = (ups[0] + ups[1]) / 2
-    L = (ups[1] - ups[0]).length + 4.8
-    Mc = mtx((mid.x, mid.y, mid.z - 0.55), (0.0, math.radians(2.0), 0.0))
+    L = 19.0
+    Mc = mtx((mid.x + 0.2, mid.y, mid.z - 1.5), (0.0, math.radians(1.6), 0.0))
     pts = []
-    for sx in (-1, -0.82, 0.82, 1):
+    for u, k in ((-1, 0.8), (-0.86, 1.0), (-0.3, 1.04), (0.25, 0.98), (0.84, 1.0), (1, 0.78)):
         for sy in (-1, 1):
-            for sz in (0, 1):
-                k = 0.86 if abs(sx) == 1 else 1.0
-                pts.append((sx * L / 2 + rr.uniform(-0.2, 0.2), sy * 1.55 * k, sz * 2.7 * (0.85 if abs(sx) == 1 else 1) + rr.uniform(-0.15, 0.15)))
+            pts.append((u * L / 2 + rr.uniform(-0.2, 0.2), sy * 1.95 * k, 0.0 + 0.35 * (1 - k)))
+            pts.append((u * L / 2 + rr.uniform(-0.2, 0.2), sy * 1.8 * k, 3.5 * k + rr.uniform(-0.25, 0.25)))
+    n0 = count(['k_mid'])
     hull('k_mid', pts, Mc)
-    hull('mech', [Mc @ Vector((rr.uniform(-L / 2.4, L / 2.4), rr.uniform(-1.4, 1.4), 2.75 + rr.uniform(0, 0.25))) for _ in range(10)]
-         + [Mc @ Vector((0, 0, 2.2))])
-    # spiral on the capstone (path side, -Y) and two short ones on the inner side
-    spiral(Mc, 0.0, 1.35, -1.62, 1.0, 2.4, 28, 0.2, 1)
-    for sx in (-3.2, 3.2):
-        spiral(Mc, sx, 1.35, 1.62, 0.8, 2.0, 20, 0.18, -1 if sx < 0 else 1)
-    BLUE.append(((mid.x, mid.y - 3.5, mid.z - 2.0), 40, 12))
-    STONES.append(('gate', FRONT, L, 3.1, hgt, 'trilithon'))
+    t_ = tree_of(['k_mid'], n0)
+    for k in range(9):
+        c = Mc @ Vector((-8.2 + 2.05 * k + rr.uniform(-0.6, 0.6), rr.uniform(-0.9, 0.9), 3.0))
+        patch(t_, c, (0, rr.uniform(-0.2, 0.2), 1), rr.uniform(1.0, 1.9), rr.uniform(0.8, 1.5), ('mech', 'mech2', 'mech')[k % 3], 3600 + k, 0.08 + 0.02 * (k % 3))
+    for face in (-1, 1):
+        stroke(t_, Mc, _spiral(2.5, 1.0, 34, -face), 0.0, 1.2, 1.3, face, 0.27)
+        for u in (-5.2, 5.2):
+            for line in GLYPHS[1]:
+                stroke(t_, Mc, line, u, 0.75, 1.9, face, 0.24)
+    BLUE.append(((mid.x, mid.y - 4.5, mid.z - 2.5), 50, 14))
 
 
-# ---------------------------------------------------------------- the slab, offerings, hawthorn
+# ---------------------------------------------------------------- the dais, the altar, the hawthorn
 def lantern(c, size=1.0, light=True, energy=200):
     x, y, z = c
     s = size
@@ -617,303 +711,452 @@ def lantern(c, size=1.0, light=True, energy=200):
         for dy in (-1, 1):
             box('metal', (x + dx * 0.38 * s, y + dy * 0.38 * s, z), (0.12 * s, 0.12 * s, 1.1 * s))
     box('metal', (x, y, z - 0.6 * s), (0.85 * s, 0.85 * s, 0.2 * s))
-    beam('metal', (x - 0.3 * s, y, z + 1.0 * s), (x + 0.3 * s, y, z + 1.0 * s), 0.08 * s)
     if light:
         LIGHTS.append(((x, y, z), energy * s * s, 18))
 
 
-def candle(x, y, z, h=0.7, rr=None):
-    cyl('wosk', (x, y, z), 0.16, h, 5)
-    cyl('ogien', (x, y, z + h + 0.02), 0.09, 0.3, 4, 0.0)
+def candle(x, y, z, h=0.7):
+    cyl('wosk', (x, y, z - 0.05), 0.17, h + 0.05, 6)
+    cyl('ogien', (x, y, z + h), 0.09, 0.32, 4, 0.0)
 
 
-def wreath(c, r, rr, tilt=0.0):
+def wreath(c, r, rr, seed):
     x, y, z = c
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        px, py = x + r * math.cos(a), y + r * math.sin(a) * math.cos(tilt)
-        pz = z + r * math.sin(a) * math.sin(tilt)
-        rock('glog', (px, py, pz), (0.42, 0.42, 0.3), 2000 + k + int(x * 10), 6)
+    for k in range(11):
+        a = math.tau * k / 11
+        px, py = x + r * math.cos(a), y + r * math.sin(a)
+        rock('glog', (px, py, z + 0.12), (0.4, 0.4, 0.28), seed + k, 6)
         if k % 2 == 0:
-            rock(rr.choice(('kwiat_b', 'kwiat_z', 'kwiat_r', 'kwiat_f')), (px, py, pz + 0.25 + 0.0), (0.22, 0.22, 0.18), 2100 + k, 5)
+            rock(rr.choice(('kwiat_b', 'kwiat_z', 'kwiat_r', 'kwiat_f')), (px, py, z + 0.38), (0.22, 0.22, 0.17), seed + 20 + k, 5)
+
+
+TIER = (8.72, 9.42, 10.12)      # the tops: the hilltop before it, the lower step, the dais
+
+
+def dais():
+    """Two worn rings of fitted stones, a paved floor."""
+    rr = random.Random(12)
+    cx, cy = DAIS
+    for k, (r0, r1, z, n) in enumerate(((6.9, 9.3, TIER[1], 17), (3.4, 7.3, TIER[2], 13))):
+        off = rr.uniform(0, 1)
+        for i in range(n):
+            a0, a1 = math.tau * (i + off + 0.035) / n, math.tau * (i + 1 + off - 0.035) / n
+            dz = rr.uniform(-0.07, 0.05)
+            o = rr.uniform(-0.15, 0.2)
+            pts = []
+            for a in (a0, (a0 + a1) / 2, a1):
+                pts += [(cx + (r1 + o) * math.cos(a), cy + (r1 + o) * math.sin(a), z - 1.5), (cx + (r1 + o) * math.cos(a), cy + (r1 + o) * math.sin(a), z - 0.12 + dz),
+                        (cx + (r1 + o - 0.14) * math.cos(a), cy + (r1 + o - 0.14) * math.sin(a), z + dz), (cx + r0 * math.cos(a), cy + r0 * math.sin(a), z + dz),
+                        (cx + r0 * math.cos(a), cy + r0 * math.sin(a), z - 1.5)]
+            hull(rr.choice(('plyta', 'plyta2', 'plyta3')), pts, moss=('mech2', 0.95, 0.05, 1200 + i, (0.05, 0.3)) if rr.random() < 0.14 else None)
+        solid_cyl(cx, cy, r1, z - 1.5, z)
+    # its heart, dark earth round the tree's foot
+    hull('ziemia', [(cx + 3.7 * math.cos(a), cy + 3.7 * math.sin(a), z) for a in [i * math.tau / 12 for i in range(12)] for z in (TIER[2] - 1.0, TIER[2] - 0.12)])
 
 
 def altar():
+    """The great slab on three boulders at the dais's near side: 11 x 5.6, its top 2.5 over the floor."""
     rr = random.Random(41)
-    gz = ground(0, 0)
-    # two squat supports and a low, cracked slab (the long axis along the gate line)
-    for sy in (-1.9, 1.9):
-        rock('k_dark', (0, sy, gz + 0.3), (2.6, 0.9, 1.1), 2200 + int(sy * 10), 10, 0.4)
-    top = gz + 1.35
+    x, y, z = DAIS[0], DAIS[1] - 5.0, TIER[2]
+    for k, (u, s) in enumerate(((-3.6, 1.5), (0.4, 1.25), (3.7, 1.55))):
+        rock('k_dark', (x + u, y + 0.1 * k, z + 0.65), (s, 1.9, 1.35), 2200 + k, 12, 0.6)
+    top = z + 1.55
     pts = []
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            for sz, k in ((0, 1.0), (0.85, 0.94)):
-                pts.append((sx * 3.4 * k + rr.uniform(-0.12, 0.12), sy * 2.3 * k + rr.uniform(-0.1, 0.1), top + sz))
-    for sx, sy in ((0, -1.04), (0, 1.04), (-1.04, 0), (1.04, 0)):
-        pts.append((sx * 3.4, sy * 2.3, top + 0.45))
-    hull('k_light', pts, mtx((0, 0, 0), (0, 0, 0.06)))
-    st = top + 0.85
-    # a ring of carved marks round the slab edge (faint)
-    for k in range(10):
-        a = 2 * math.pi * k / 10
-        beam('runa', (2.6 * math.cos(a), 1.6 * math.sin(a), st + 0.01), (2.6 * math.cos(a + 0.34), 1.6 * math.sin(a + 0.34), st + 0.01), 0.08, 0.16)
-    # offerings: a flower wreath, a lantern, candles, a bowl with grain, a few smooth pebbles
-    wreath((-1.5, -0.3, st + 0.18), 0.95, rr)
-    lantern((1.6, 0.7, st + 0.62), 0.9, True, 320)
-    for cx, cy, ch in ((0.4, -1.4, 0.8), (0.85, -1.25, 0.55), (-0.2, 1.4, 0.65), (2.6, -1.3, 0.5)):
-        candle(cx, cy, st, ch)
-        LIGHTS.append(((cx, cy, st + ch + 0.4), 12, 6)) if ch > 0.7 else None
-    cyl('kora', (0.3, 0.6, st), 0.55, 0.4, 7, 0.75)
-    rock('kwiat_z', (0.3, 0.6, st + 0.42), (0.6, 0.6, 0.12), 2300, 7)
-    for k in range(5):
-        rock(rr.choice(('k_light', 'kwiat_b')), (-2.6 + k * 0.35, 1.3 + rr.uniform(-0.2, 0.2), st + 0.1), (0.2, 0.18, 0.14), 2400 + k, 6)
-    # wreaths and a bundle of flowers laid against the slab, a lantern on the ground at the front
-    wreath((0.0, -2.75, gz + 0.65), 0.85, rr, 1.15)
-    wreath((-3.9, 0.4, gz + 0.12), 0.8, rr)
-    lantern((2.6, -3.3, gz + 0.65), 0.8, True, 170)
+    for u, v in ((-5.4, -1.6), (-4.9, -2.6), (-1.6, -2.9), (2.2, -2.75), (5.0, -2.5), (5.6, -1.0), (5.3, 1.9), (4.2, 2.6), (0, 2.8), (-4.4, 2.5), (-5.6, 1.2)):
+        u, v = u * rr.uniform(0.97, 1.03), v * rr.uniform(0.96, 1.04)
+        pts += [(u * 0.93, v * 0.9, 0.0), (u, v, 0.35), (u * 0.985, v * 0.97, 1.1), (u * 0.94, v * 0.93, 1.25)]
+    M = mtx((x, y, top), (0.0, math.radians(1.2), 0.03))
+    n0 = count(['k_light'])
+    hull('k_light', pts, M)
+    solid_box(x, y, 5.4, 2.6, z - 0.3, top + 1.2)
+    # the marks along its front, a spiral cut in its top
+    t_ = tree_of(['k_light'], n0)
+    out = Vector((0, 0, 1))
+    b = bm('runa')
+    P = [(-2.7 + 1.55 * px, 1.55 * (pz - 0.5)) for px, pz in _spiral(2.6, 1.0, 34)]
+    rows = []
+    for i, (u, v) in enumerate(P):
+        d = Vector((P[min(i + 1, len(P) - 1)][0] - P[max(i - 1, 0)][0], P[min(i + 1, len(P) - 1)][1] - P[max(i - 1, 0)][1], 0)).normalized()
+        q = Vector((-d.y, d.x, 0)) * 0.13
+        c = Vector((x + u, y + v, 0))
+        rows.append([t_.ray_cast(c + q * e + out * 30, -out, 40)[0] + out * 0.06 for e in (-1, 1)])
+    for A, B in zip(rows, rows[1:]):
+        f = b.faces.new([b.verts.new(p) for p in (A[0], A[1], B[1], B[0])])
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    st = top + 1.25
+    # the offerings: a wreath, a bowl of grain, candles, a lantern
+    wreath((x + 1.2, y - 0.7, st - 0.03), 1.05, rr, 2000)
+    lantern((x + 4.0, y + 0.8, st + 0.68), 1.0, True, 320)
+    for u, v, h in ((3.2, -1.5, 0.95), (3.8, -1.2, 0.6), (-4.6, 0.9, 0.8), (-4.2, 1.4, 0.5), (0.4, 1.5, 0.7)):
+        candle(x + u, y + v, st - 0.06, h)
+    LIGHTS.append(((x - 4.4, y - 0.5, st + 1.6), 40, 8))
+    cyl('kora', (x + 2.6, y + 1.2, st - 0.05), 0.6, 0.5, 8, 0.85)
+    rock('kwiat_z', (x + 2.6, y + 1.2, st + 0.42), (0.7, 0.7, 0.16), 2300, 8)
+    # laid at its foot: wreaths and a lantern on the step
+    wreath((x - 3.0, y - 3.7, TIER[1] + 0.02), 0.9, rr, 2050)
+    lantern((x - 6.3, y - 1.4, TIER[1] + 0.68), 1.0, True, 220)
+    for u, v, h in ((4.4, -3.4, 0.8), (4.9, -3.2, 0.5), (5.1, -3.6, 0.65)):
+        candle(x + u, y + v, TIER[1], h)
+
+
+def tube(m, pts, rs, n=8, seed=0, lob=0.12):
+    """A gnarled limb: one skin of rings along the points."""
+    rr = random.Random(seed)
+    P = [Vector(p) for p in pts]
+    k_ = [rr.uniform(1 - lob, 1 + lob) for _ in range(n)]
+    b = bmesh.new()
+    rows = []
+    X = None
+    for i, p in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        X = (Vector((1, 0, 0)) if X is None else X)
+        X = (X - d * X.dot(d)).normalized()
+        Y = d.cross(X)
+        rows.append([b.verts.new(p + (X * math.cos(j * math.tau / n + i * 0.12) + Y * math.sin(j * math.tau / n + i * 0.12)) * rs[i] * k_[j]) for j in range(n)])
+    for A, B in zip(rows, rows[1:]):
+        for j in range(n):
+            b.faces.new((A[j], A[(j + 1) % n], B[(j + 1) % n], B[j]))
+    b.faces.new(rows[-1])
+    merge(b, m)
 
 
 def hawthorn():
-    """A small wind-bent hawthorn by the slab, its branches tied with ribbons."""
+    """The ancient hawthorn: two trunks grown round a split rune stone, a broad wind-swept crown in blossom, 33 over the
+    dais (after grow); its boughs start 8 over the floor, over every head and camera in the circle."""
     rr = random.Random(9)
-    bx, by = 5.8, 3.8
-    S = 1.4
-    gz = ground(bx, by)
-    trunk = [(bx, by, gz - 0.3), (bx + 0.4, by + 0.2, gz + 2.2 * S), (bx - 0.3, by + 0.7, gz + 4.2 * S), (bx + 0.5, by + 0.5, gz + 5.6 * S)]
-    for p0, p1 in zip(trunk, trunk[1:]):
-        beam('kora', p0, p1, 0.9, 0.9)
-    branches = []
-    for k in range(7):
-        a = 2 * math.pi * k / 7 + rr.uniform(-0.3, 0.3)
-        base = Vector(trunk[1 + k % 3])
-        L = rr.uniform(2.4, 3.8) * S
-        mid = base + Vector((math.cos(a) * L * 0.55, math.sin(a) * L * 0.55, L * 0.42))
-        tip = base + Vector((math.cos(a) * L, math.sin(a) * L, L * rr.uniform(0.45, 0.85)))
-        beam('kora', base, mid, 0.36)
-        beam('kora', mid, tip, 0.22)
-        branches.append((mid, tip, a))
-    # sparse, clumpy crown with white-pink blossom
-    for k, (mid, tip, a) in enumerate(branches):
-        rock('glog', tip[:], (1.9, 1.9, 1.3), 3100 + k, 8)
-        if k % 2 == 0:
-            rock('glog', ((mid + tip) / 2 + Vector((0, 0, 0.6)))[:], (1.5, 1.5, 1.0), 3200 + k, 7)
-        for j in range(6):
-            q = tip + Vector((rr.uniform(-1.6, 1.6), rr.uniform(-1.6, 1.6), rr.uniform(0.3, 1.3)))
-            rock(rr.choice(('kwiat_b', 'kwiat_b', 'kwiat_r')), q[:], (0.22, 0.22, 0.2), 3300 + k * 5 + j, 5)
-    rock('glog', (bx + 0.3, by + 0.5, gz + 6.4 * S), (2.4, 2.4, 1.6), 3400, 9)
-    # ribbons hanging from the branches (thin twisted strips) with a knot
-    cols = ('wstazka_c', 'wstazka_n', 'wstazka_z', 'wstazka_c', 'kwiat_b', 'wstazka_n', 'wstazka_z')
-    for k, (mid, tip, a) in enumerate(branches):
-        for j, p in enumerate((mid, (mid + tip) / 2)):
-            if (k + j) % 2 and j:
+    x, y, z = DAIS[0] + 0.2, DAIS[1] + 1.6, TIER[2]
+    # the stone it swallowed, its face to the altar
+    M, t_ = None, None
+    n0 = count(['k_mid'])
+    Ms = mtx((x, y - 0.4, z - 0.8), (math.radians(5), math.radians(-3), 0.05))
+    hull('k_mid', slab_pts(3.2, 1.9, 9.6, random.Random(5)), Ms, moss=('mech', 0.5, 0.12, 91, (0.3, 1.0)))
+    t_ = tree_of(['k_mid'], n0)
+    stroke(t_, Ms, _spiral(2.5, 1.0, 32), 0.0, 5.9, 1.25, -1, 0.28)
+    for line in GLYPHS[2]:
+        stroke(t_, Ms, line, 0.0, 2.5, 1.9, -1, 0.26)
+    BLUE.append(((x, y - 4.0, z + 5.5), 60, 12))
+    # the trunks, twisting to both sides of it and closing over it
+    L_ = [(x - 2.5, y + 0.6, z - 0.6), (x - 2.3, y + 0.5, z + 2.0), (x - 2.6, y + 0.4, z + 5.0), (x - 1.5, y + 0.3, z + 8.4), (x - 1.9, y + 0.4, z + 11.6), (x - 3.4, y + 0.2, z + 14.6)]
+    R_ = [(x + 2.7, y + 0.8, z - 0.6), (x + 2.4, y + 0.7, z + 2.2), (x + 2.9, y + 0.6, z + 5.2), (x + 1.4, y + 0.5, z + 8.6), (x + 1.6, y + 0.6, z + 12.0), (x + 3.6, y + 0.6, z + 15.4)]
+    tube('kora', L_, (2.0, 1.45, 1.25, 1.3, 1.05, 0.8), 8, 1)
+    tube('kora', R_, (2.2, 1.6, 1.35, 1.4, 1.15, 0.85), 8, 2)
+    tube('kora', [(x + 0.2, y + 2.0, z - 0.6), (x + 0.1, y + 1.9, z + 4.0), (x - 0.1, y + 1.2, z + 8.8), (x + 0.2, y + 1.2, z + 13.0), (x + 0.0, y + 0.8, z + 17.0)], (1.7, 1.3, 1.3, 1.0, 0.7), 8, 3)
+    solid_cyl(x, y + 0.6, 3.6, z - 0.5, z + 14)
+    # roots over the dais and down its steps
+    for k, (a, l) in enumerate(((0.1, 7.6), (0.75, 6.6), (1.5, 6.2), (2.2, 7.0), (3.05, 8.0), (3.75, 6.6), (5.75, 7.0))):
+        d = Vector((math.cos(a), math.sin(a), 0))
+        s_ = Vector((-d.y, d.x, 0))
+        pts = []
+        for t in (0.0, 0.22, 0.45, 0.7, 1.0):
+            p = Vector((x, y + 0.6, 0)) + d * (2.0 + l * t) + s_ * 0.9 * math.sin(t * 5 + k)
+            dd = math.hypot(p.x - DAIS[0], p.y - DAIS[1])
+            floor = TIER[2] if dd < 7.2 else TIER[1] if dd < 9.2 else ground(p.x, p.y)
+            pts.append((p.x, p.y, floor + (1.7, 0.45, 0.28, 0.15, -0.25)[len(pts)]))
+        tube('kora', pts, (1.05, 0.72, 0.52, 0.36, 0.12), 6, 20 + k)
+    # boughs and the crown, drawn out to one side by the wind
+    ends = []
+    for k, (src, a, l, up) in enumerate(((L_[5], 3.3, 7.0, 2.6), (L_[4], 2.4, 7.5, 1.8), (L_[4], 4.3, 6.2, 2.4), (L_[5], 1.9, 5.0, 5.0), (R_[5], -0.2, 7.8, 2.2), (R_[4], -1.1, 6.6, 1.6),
+                                         (R_[5], 0.8, 6.6, 3.4), (R_[4], 1.6, 7.2, 1.8), ((x, y + 0.8, z + 17.0), 0.4, 4.0, 4.6), ((x, y + 0.8, z + 17.0), 3.6, 4.2, 4.2))):
+        s0 = Vector(src)
+        d = Vector((math.cos(a), math.sin(a) * 0.86, 0))
+        q = Vector((-d.y, d.x, 0))
+        m1 = s0 + d * l * 0.4 + q * 0.9 + Vector((0, 0, up * 0.2))
+        m2 = s0 + d * l * 0.75 - q * 0.5 + Vector((0, 0, up * 0.75))
+        e = s0 + d * l + Vector((0.8, 0, up))
+        tube('kora', [s0 - Vector((0, 0, 0.4)), m1, m2, e], (0.72, 0.5, 0.36, 0.16), 6, 40 + k)
+        ends += [(m2, 0.72, k), (e, 1.0, k + 20)]
+    n0 = count(['glog', 'glog2'])
+    for i, (e, s, k) in enumerate(ends):
+        r = rr.uniform(3.0, 3.8) * (s if s < 1 else 1.0)
+        rock(('glog', 'glog2')[k % 2], (e.x + 0.3, e.y, e.z + 0.9 * s), (r * 1.12, r, r * 0.74), 3100 + k, 18)
+    for k, (u, v, w, r) in enumerate(((0.4, 0.4, 20.2, 5.0), (-4.2, 0.8, 18.6, 4.4), (4.8, 0.8, 18.8, 4.6), (0.6, -3.6, 18.4, 3.9), (0.2, 4.6, 18.6, 4.1), (-6.8, -1.6, 17.0, 3.5),
+                                      (7.6, -1.8, 17.2, 3.6), (-3.6, -3.8, 17.2, 3.3), (4.4, -4.0, 17.0, 3.4), (5.2, 4.6, 17.0, 3.6), (-4.8, 4.8, 17.0, 3.5), (2.2, 1.0, 22.6, 3.4))):
+        rock(('glog2', 'glog', 'glog')[k % 3], (x + u, y + v, z + w), (r * 1.18, r, r * 0.72), 3200 + k, 20)
+    # the blossom: clusters sitting on the leaves all over the crown, thickest on its sun side
+    t_ = tree_of(['glog', 'glog2'], n0)
+    c0 = Vector((x + 0.4, y, z + 16.4))
+    n = 0
+    while n < 250:
+        a, up_ = rr.uniform(0, math.tau), rr.uniform(-0.25, 1.0)
+        d = Vector((math.cos(a) * math.sqrt(1 - up_ * up_), math.sin(a) * math.sqrt(1 - up_ * up_), up_))
+        o = c0 + Vector((rr.uniform(-5, 5), rr.uniform(-3, 3), rr.uniform(-1, 2)))
+        hit = t_.ray_cast(o + d * 24, -d, 30)
+        if hit[0] is None:
+            continue
+        r = rr.uniform(0.45, 1.05)
+        rock('kwiat_r' if n % 6 == 0 else 'kwiat_b', tuple(hit[0] - d * 0.05), (r * 1.1, r, r * 0.7), 3700 + n, 7)
+        n += 1
+    # blossom fallen on the dais and the grass
+    for k in range(46):
+        a, d = rr.uniform(0, math.tau), rr.uniform(3.6, 13.5)
+        px, py = DAIS[0] + d * math.cos(a), DAIS[1] + d * math.sin(a)
+        gz = TIER[2] if d < 7.0 else TIER[1] if 7.6 < d < 9.0 else ground(px, py) if d > 9.7 else None
+        if gz is None or (abs(px - DAIS[0]) < 6 and -8.2 < py - DAIS[1] < -2):
+            continue
+        s = rr.uniform(0.16, 0.3)
+        b = bm('kwiat_b' if k % 3 else 'kwiat_r')
+        f = b.faces.new([b.verts.new((px + s * math.cos(q + a), py + s * math.sin(q + a), gz + 0.07)) for q in (0, 1.3, 2.6, 3.9, 5.1)])
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    # ribbons tied on the low boughs, a knot round the wood
+    t_ = tree_of(['kora'])
+    cols = ('wstazka_c', 'wstazka_n', 'wstazka_z')
+    n = 0
+    for i, (e, s, k) in enumerate(ends):
+        if s == 1.0 or n >= 8:
+            continue
+        for o in (-0.5, 0.45):
+            p = e + Vector((o, 0.2 * o, 6))
+            hit = t_.ray_cast(e + Vector((o * 0.3, 0, -5)), Vector((0, 0, 1)), 8)[0]
+            if hit is None or n >= 14:
                 continue
-            L = rr.uniform(1.4, 2.6)
-            sway = Vector((rr.uniform(-0.3, 0.3), rr.uniform(-0.3, 0.3), 0))
-            p2 = p + Vector((0, 0, -L * 0.5)) + sway * 0.5
-            p3 = p + Vector((0, 0, -L)) + sway
-            col = cols[(k + j) % len(cols)]
-            beam(col, p, p2, 0.05, 0.3, a)
-            beam(col, p2, p3, 0.05, 0.26, a + 0.5)
-            box(col, p[:], (0.28, 0.28, 0.22))
-    # roots
-    for k in range(4):
-        a = k * 1.6 + 0.3
-        beam('kora', (bx, by, gz + 0.3), (bx + 1.6 * math.cos(a), by + 1.6 * math.sin(a), gz - 0.2), 0.4)
+            col = cols[n % 3]
+            Lr = rr.uniform(1.8, 3.0)
+            a = rr.uniform(0, 3)
+            c, s_ = math.cos(a) * 0.19, math.sin(a) * 0.19
+            rock(col, tuple(hit), (0.34, 0.34, 0.3), 3500 + n, 7)
+            p0, p1, p2 = hit + Vector((0, 0, 0.1)), hit + Vector((0.12, 0.1, -Lr * 0.55)), hit + Vector((-0.1, 0.22, -Lr))
+            hull(col, [p0 + Vector((c, s_, 0)), p0 - Vector((c, s_, 0)), p1 + Vector((c, s_, 0)), p1 - Vector((c, s_, 0)), p1 + Vector((s_, -c, 0)) * 0.25, p0 + Vector((s_, -c, 0)) * 0.25])
+            hull(col, [p1 + Vector((c, s_, 0)), p1 - Vector((c, s_, 0)), p2 + Vector((c, s_, 0.25)), p2 - Vector((c, s_, 0)), p1 + Vector((s_, -c, 0)) * 0.25, p2 + Vector((s_, -c, 0.1)) * 0.25])
+            n += 1
+
+
+def grow(had):
+    """Draws the hawthorn up over the gate, so that its crown stands on the hill's skyline from the road: from the top of
+    the rune stone up the wood, leaves, blossom and ribbons go up together."""
+    x, y, z0 = DAIS[0] + 0.2, DAIS[1] + 1.6, TIER[2]
+    for m, b in BM.items():
+        old = had.get(m, ())
+        for v in b.verts:
+            h = v.co.z - z0
+            if v in old or h <= 9.0:
+                continue
+            k = 1 + 0.24 * smooth((h - 9) / 8)
+            v.co = Vector((x + (v.co.x - x) * k, y + (v.co.y - y) * k, v.co.z + 0.5 * (h - 9)))
+
+
+# ---------------------------------------------------------------- the avenue's stones and lanterns
+def lamp_stone(x, y, seed, h=2.7, size=0.85):
+    """A lantern standing on a short hewn stone."""
+    rr = random.Random(seed)
+    z = ground(x, y)
+    M = mtx((x, y, z - 0.6), (rr.uniform(-0.03, 0.03), rr.uniform(-0.03, 0.03), rr.uniform(-0.4, 0.4)))
+    pts = []
+    for t, k in ((0, 1.15), (0.3, 1.0), (0.9, 0.86), (1.0, 0.74)):
+        for i in range(7):
+            a = i * math.tau / 7
+            pts.append((0.92 * k * math.cos(a) * rr.uniform(0.94, 1.05), 0.8 * k * math.sin(a) * rr.uniform(0.94, 1.05), (h + 0.6) * t))
+    hull('k_dark', pts, M, moss=None)
+    for k in range(3):
+        a = rr.uniform(0, math.tau)
+        rock('k_mid', (x + 1.0 * math.cos(a), y + 1.0 * math.sin(a), z + 0.05), (0.5, 0.42, 0.35), seed * 3 + k, 7, 0.2)
+    lantern((x, y, z + h + 0.68 * size), size, True, 280)
+    solid_cyl(x, y, 1.0, z - 0.5, z + h + 1.5 * size)
+
+
+def avenue():
+    rr = random.Random(8)
+    # the way's own two gate stones by the road, then pairs up the ridge, each looking down the way with one mark
+    for k, (y, hl, hr, gl, gr) in enumerate(((-102.0, 9.5, 8.2, 'spiral', 'spiral'), (-86.0, 6.6, 7.2, 3, 1), (-71.0, 7.4, 6.2, 4, 0), (-57.0, 6.4, 7.6, 2, 6), (-44.5, 7.8, 6.8, 5, 3))):
+        for s, h, g in ((-1, hl, gl), (1, hr, gr)):
+            if k == 2 and s > 0:
+                continue        # this one fell and lies in the grass
+            o = 6.6 if k == 0 else 5.4
+            x = way_x(y) + s * o
+            w, d = h * 0.36 + 0.4, h * 0.2 + 0.5
+            M, t_ = menhir(x, y + rr.uniform(-0.6, 0.6), -s * 0.22 + rr.uniform(-0.08, 0.08), w, d, h + 1.2, ('k_mid', 'k_light', 'k_dark')[(k + (s > 0)) % 3], 400 + k * 2 + (s > 0),
+                           math.radians(rr.uniform(-3, 3)), math.radians(rr.uniform(-4, 4)), 1.2, 0.8)
+            hh = h + 1.2
+            for face in (-1, 1):
+                if g == 'spiral':
+                    stroke(t_, M, _spiral(2.5, 1.0, 30, s * face), 0.0, hh * 0.58, 1.15, face, 0.24)
+                else:
+                    for line in GLYPHS[g]:
+                        stroke(t_, M, line, 0.0, hh * 0.54, 1.5, face, 0.22)
+    # the fallen one
+    y = -71.5
+    x = way_x(y) + 5.6
+    Mf = mtx((x, y - 2.6, ground(x, y) + 0.35), (0, 0, 0.35)) @ Euler((-math.pi / 2, 0.1, 0), 'XYZ').to_matrix().to_4x4()
+    hull('k_mid', slab_pts(2.6, 1.7, 6.4, random.Random(71)), Mf)
+    for k, (y, s) in enumerate(((-105.0, -1), (-94.0, 1), (-78.5, -1), (-64.0, 1), (-50.5, -1), (-31.5, 1), (-31.5, -1))):
+        o = 4.6 if y < -34 else 5.6
+        lamp_stone(way_x(y) + s * o, y, 500 + k)
+    # kerb stones between them
+    y = FOOT + 1.0
+    k = 0
+    while y < -34:
+        for s in (-1, 1):
+            if rr.random() < 0.62:
+                x = way_x(y) + s * (3.45 + rr.uniform(-0.15, 0.35)) * (1.0 + 0.7 * smooth((FOOT + 9 - y) / 9))
+                r = rr.uniform(0.35, 0.72)
+                rock(rr.choice(('k_mid', 'k_dark', 'plyta2')), (x, y + rr.uniform(-0.6, 0.6), ground(x, y) + 0.02), (r * 1.3, r, r * 0.75), 1600 + k, 8, 0.25,
+                     moss=('mech', 0.7, 0.06, 1700 + k, (0.05, 0.25)) if rr.random() < 0.25 else None)
+            k += 1
+        y += 1.9
 
 
 # ---------------------------------------------------------------- grass tufts and wildflowers
+def blade(b, p, t, u, w):
+    for q in ((p - u, p + u, t), (p + u, p - w, t), (p - w, p - u, t)):
+        b.faces.new([b.verts.new(v) for v in q])
+
+
 def tuft(x, y, rr, s=1.0, n=5):
-    z = ground(x, y) - 0.1
+    z = ground(x, y) - 0.12
     for k in range(n):
-        a = rr.uniform(0, 2 * math.pi)
-        h = rr.uniform(1.2, 2.4) * s
-        lean = rr.uniform(0.2, 0.7) * s
-        tip = (x + math.cos(a) * lean, y + math.sin(a) * lean, z + h)
-        bx, by = x + math.cos(a) * 0.15, y + math.sin(a) * 0.15
-        w = 0.22 * s
-        hull('zdzblo' if k % 2 else 'zdzblo2',
-             [(bx - w * math.sin(a), by + w * math.cos(a), z), (bx + w * math.sin(a), by - w * math.cos(a), z),
-              (bx + 0.08 * math.cos(a), by + 0.08 * math.sin(a), z + 0.05), tip])
+        a = rr.uniform(0, math.tau)
+        h = rr.uniform(1.1, 2.3) * s
+        d = Vector((math.cos(a), math.sin(a), 0))
+        p = Vector((x, y, z)) + d * 0.18
+        blade(bm('zdzblo' if k % 2 else 'zdzblo2'), p, p + d * rr.uniform(0.25, 0.7) * s + Vector((0, 0, h)), Vector((-d.y, d.x, 0)) * 0.15 * s, d * 0.1)
 
 
 def flower(x, y, rr, col=None):
     z = ground(x, y)
-    h = rr.uniform(0.6, 1.4)
+    h = rr.uniform(0.5, 1.2)
     col = col or rr.choice(('kwiat_b', 'kwiat_z', 'kwiat_f', 'kwiat_z', 'kwiat_b', 'kwiat_r'))
-    hull('zdzblo2', [(x - 0.06, y, z - 0.1), (x + 0.06, y, z - 0.1), (x, y + 0.06, z - 0.1), (x, y, z + h)])
+    blade(bm('zdzblo2'), Vector((x, y, z - 0.1)), Vector((x, y, z + h)), Vector((0.06, 0, 0)), Vector((0, 0.06, 0)))
     s = rr.uniform(0.2, 0.32)
     hull(col, [(x - s, y, z + h), (x + s, y, z + h), (x, y - s, z + h), (x, y + s, z + h), (x, y, z + h + s * 0.7)])
 
 
+def off_the_walk(x, y):
+    if math.hypot(x - DAIS[0], y - DAIS[1]) < 10.4:
+        return False
+    if y < -19 and abs(x - way_x(y)) < 3.3:
+        return False
+    return all(math.hypot(x - p[0], y - p[1]) > 2.4 for p in WALK)
+
+
+WALK = [walk_pt(i / 90) for i in range(91)]
+
+
 def meadow():
     rr = random.Random(21)
-    # tufts and flowers at the foot of every stone (the circle is wild, not tended)
     for name, a, w, d, h, kind in STONES:
-        if kind == 'trilithon':
-            for sgn in (-1, 1):
-                aa = FRONT + sgn * math.asin(4.6 / RING)
-                for k in range(5):
-                    rad = RING + rr.choice((-1, 1)) * rr.uniform(1.6, 2.8)
-                    ang = aa + sgn * rr.uniform(0.04, 0.12)
-                    tuft(rad * math.cos(ang), rad * math.sin(ang), rr, rr.uniform(1.1, 1.6), 6)
-                    q = (RING + rr.uniform(-3, 3), aa + sgn * rr.uniform(0.05, 0.16))
-                    flower(q[0] * math.cos(q[1]), q[0] * math.sin(q[1]), rr)
-            continue
-        for k in range(7 if kind != 'stump' else 8):
-            side = rr.choice((-1, 1))
-            rad = RING + side * rr.uniform(1.4, 3.0)
-            ang = a + rr.uniform(-0.14, 0.14)
-            tuft(rad * math.cos(ang), rad * math.sin(ang), rr, rr.uniform(1.1, 1.7), 6)
         for k in range(6):
-            rad = RING + rr.uniform(-3.4, 3.4)
-            ang = a + rr.uniform(-0.15, 0.15)
-            x, y = rad * math.cos(ang), rad * math.sin(ang)
-            if abs(rad - RING) < 1.6 and abs(ang - a) < 0.06:
-                continue
-            flower(x, y, rr)
-    # scattered over the hilltop and slopes, off the path and the worn ring
-    placed = 0
-    for k in range(900):
-        if placed > 140:
+            rad, ang = RING + rr.choice((-1, 1)) * rr.uniform(1.7, 2.9), a + rr.uniform(-0.13, 0.13)
+            p = rad * math.cos(ang), rad * math.sin(ang)
+            if off_the_walk(*p):
+                (tuft if k % 3 else flower)(*p, rr)
+    n = 0
+    for _ in range(2000):
+        if n >= 95:
             break
-        r = math.sqrt(rr.uniform(0.02, 1.0)) * 54
-        a = rr.uniform(0, 2 * math.pi)
+        r, a = 33.5 * math.sqrt(rr.uniform(0.02, 1)), rr.uniform(0, math.tau)
         x, y = r * math.cos(a), r * math.sin(a)
-        if abs(x - 2.2 * math.sin(y * 0.09 + 0.6)) < 4.2 and y < -12:
+        if not off_the_walk(x, y) or abs(r - RING) < 2.6:
             continue
-        if 14.5 < r < 18.5 or r < 8.0:
+        # the bank flowers most
+        if r < 25 and rr.random() < 0.55:
             continue
-        if r > hill_r(a) - 3:
-            continue
-        if placed % 2 == 0:
-            tuft(x, y, rr, rr.uniform(0.9, 1.5), 4)
+        (tuft if n % 5 < 2 else flower)(x, y, rr)
+        n += 1
+    # drifts of flowers along the avenue
+    for k in range(120):
+        y = rr.uniform(FOOT + 2, -35)
+        x = way_x(y) + rr.choice((-1, 1)) * rr.uniform(3.9, 6.9)
+        if k % 3 == 0:
+            tuft(x, y, rr, rr.uniform(0.7, 1.1), 4)
         else:
-            col = None
-            if r > 30 and rr.random() < 0.6:
-                col = 'kwiat_z'           # buttercups on the slope
-            flower(x, y, rr, col)
-        placed += 1
-    # a lantern on a crooked pilgrim post by the gate and one at the path foot
-    for (px, py, sz) in ((5.4, -RING - 2.6, 1.0), (-3.8, -hill_r(FRONT) + 2.0, 0.9)):
-        gz = ground(px, py)
-        beam('drewno', (px, py, gz - 0.5), (px + 0.2, py, gz + 6.0 * sz), 0.42)
-        beam('drewno', (px + 0.2, py, gz + 5.7 * sz), (px - 1.5, py, gz + 5.9 * sz), 0.3)
-        beam('metal', (px - 1.3, py, gz + 5.8 * sz), (px - 1.3, py, gz + 5.0 * sz), 0.07)
-        lantern((px - 1.3, py, gz + 4.4 * sz), 0.95, True, 300)
-        for k in range(3):
-            tuft(px + rr.uniform(-0.8, 0.8), py + rr.uniform(-0.8, 0.8), rr, 0.8, 4)
-    # drifts of buttercups and white campion on the slope facing the path
-    for k in range(7):
-        a = FRONT + rr.choice((-1, 1)) * rr.uniform(0.25, 0.9)
-        r = rr.uniform(32, 52)
-        cx, cy = r * math.cos(a), r * math.sin(a)
-        col = ('kwiat_z', 'kwiat_b', 'kwiat_z', 'kwiat_f')[k % 4]
-        for j in range(9):
-            flower(cx + rr.gauss(0, 1.8), cy + rr.gauss(0, 1.8), rr, col if j % 4 else None)
-        tuft(cx + rr.uniform(-2, 2), cy + rr.uniform(-2, 2), rr, 1.2, 5)
-    # a waymark stone at the path foot, one spiral facing the road
-    mx, my = 7.0, -hill_r(FRONT) + 7.0
-    Mm = mtx((mx, my, ground(mx, my) - 0.6), (math.radians(-6), math.radians(4), 0.25))
-    hull('k_light', slab_pts(2.4, 1.5, 4.6, rr), Mm)
-    moss(Mm, 2.4, 1.5, 4.6, rr, 0.5)
-    spiral(Mm, 0.0, 2.9, -1, 0.7, 2.0, 18, 0.14, 1, (2.4, 1.5, 4.6))
-    for k in range(4):
-        tuft(mx + rr.uniform(-1.6, 1.6), my + rr.uniform(-1.6, 1.6), rr, 1.0, 5)
-    # candle clusters at the foot of three stones (pilgrims leave them)
+            flower(x, y, rr, ('kwiat_z', 'kwiat_b', 'kwiat_f')[int((y + 200) / 9) % 3])
+    # candles pilgrims left before three stones
     for name, a, w, d, h, kind in STONES:
-        if name in ('stone4', 'stone0', 'stone5', 'gate'):
-            rad = RING - 2.4
-            ang = a + (0.13 if name == 'gate' else 0.0)
-            x, y = rad * math.cos(ang), rad * math.sin(ang)
-            gz = ground(x, y)
+        if name in ('stone4', 'stone0', 'stone5', 'stone1'):
+            x, y = (RING - 2.6) * math.cos(a), (RING - 2.6) * math.sin(a)
             for k in range(3):
-                candle(x + rr.uniform(-0.6, 0.6), y + rr.uniform(-0.6, 0.6), gz - 0.05, rr.uniform(0.4, 0.9))
-            LIGHTS.append(((x, y, gz + 1.0), 18, 7))
+                px, py = x + (k - 1) * 0.55, y + 0.3 * (k % 2)
+                candle(px, py, ground(px, py), rr.uniform(0.45, 0.95))
+            LIGHTS.append(((x, y, ground(x, y) + 1.2), 20, 7))
+
+
+def build_scene():
+    hill()
+    paving()
+    stones()
+    dais()
+    altar()
+    had = {m: set(b.verts) for m, b in BM.items()}
+    hawthorn()
+    grow(had)
+    avenue()
+    meadow()
 
 
 # ---------------------------------------------------------------- render-only context
 CTXBM = {}
-ROAD = [(-260, -110), (-120, -96), (-40, -90), (0, -88), (60, -92), (160, -108), (420, -150)]
+FIGS = [(way_x(-80.0), -80.0), (0.2, -37.5), (-3.8, -7.0)]
 
 
-def road_dist(x, y):
-    best = 1e9
-    for (x0, y0), (x1, y1) in zip(ROAD, ROAD[1:]):
-        a, b = Vector((x0, y0)), Vector((x1, y1))
-        p = Vector((x, y))
-        t = max(0.0, min(1.0, (p - a).dot(b - a) / (b - a).length_squared))
-        best = min(best, (p - (a + (b - a) * t)).length)
-    return best
-
-
-def context_scene(figs):
+def context_scene():
+    """The ridge and its meadows round the model, the merchant road at its foot, figures of a player (5 studs in the game)."""
     global BM
     keep = BM
     BM = CTXBM
     rr = random.Random(7)
-    boxr('c_grass2', -3000, 3000, -3000, 3000, -1.0, -0.3)
-    for (x0, y0), (x1, y1) in zip(ROAD, ROAD[1:]):
-        d = Vector((x1 - x0, y1 - y0, 0)).normalized()
-        n = Vector((-d.y, d.x, 0)) * 6
-        hull('c_ground', [(x0 + sx * n.x, y0 + sx * n.y, zz) for sx in (-1, 1) for zz in (-0.32, -0.2)] +
-             [(x1 + sx * n.x, y1 + sx * n.y, zz) for sx in (-1, 1) for zz in (-0.32, -0.2)])
-    # side path from the road to the hill foot
-    yf = -hill_r(FRONT)
-    hull('c_ground', [(x, y, z) for x, y in ((-2.6, yf + 1), (2.6, yf + 1), (-3.2, -88), (3.2, -88)) for z in (-0.3, -0.21)])
-    # trees, kept off the road, the hill and the view from the path
-    placed = 0
-    for k in range(600):
-        if placed > 60:
-            break
-        x, y = rr.uniform(-300, 300), rr.uniform(-200, 320)
-        if math.hypot(x, y) < 72 or road_dist(x, y) < 12:
-            continue
-        if abs(x) < 70 and y < -60:
-            continue
-        s = rr.uniform(0.8, 1.4)
-        if k % 3:
-            cyl('c_trunk', (x, y, -0.3), 0.8 * s, 6 * s, 6, 0.5 * s)
-            for j in range(4):
-                rock('c_oak' if j % 2 else 'c_oak2', (x + rr.uniform(-2.5, 2.5) * s, y + rr.uniform(-2.5, 2.5) * s,
-                                                      (7 + rr.uniform(0, 3)) * s), (4.5 * s, 4.5 * s, 3.6 * s), 3000 + k * 7 + j, 10)
+
+    def far(x, y):
+        r = math.hypot(x, y)
+        if abs(x) <= 20 and y > -116 and y < 0:
+            z = natural(x, y)
         else:
-            cyl('c_bark', (x, y, -0.3), 0.4 * s, 9 * s, 5, 0.25 * s)
-            for j in range(3):
-                rock('c_birch', (x + rr.uniform(-1, 1) * s, y + rr.uniform(-1, 1) * s, (6.5 + j * 2.2) * s),
-                     (2.6 * s, 2.6 * s, 2.4 * s), 5000 + k * 5 + j, 9)
-        placed += 1
-    # meadow boulders
-    for k in range(30):
-        x, y = rr.uniform(-250, 250), rr.uniform(-180, 260)
-        if math.hypot(x, y) < 70 or road_dist(x, y) < 9:
+            z = natural(max(-20, min(20, x)), max(-115, min(-29, y)))
+        if r < 52 and not (abs(x) <= 20 and y < 0):
+            z = 8.6 + (z - 8.6) * smooth((r - 34) / 18)
+        d = max(0.0, abs(x) - 20, y - 30)
+        return z * (1 - smooth(d / 60)) + 1.0 * smooth(d / 60)
+
+    def under(x, y):
+        """The meadow as the game lays it: a little under the model, up to its rim outside it."""
+        r = math.hypot(x, y)
+        if r < EDGE - 2.5:
+            return ground(x, y) - 1.2
+        if abs(x - way_x(y)) < 5 and FOOT + 2 < y < -30:
+            return ground(x, y) - 1.2
+        t = smooth((r - 36) / 8)
+        return 8.62 * (1 - t) + far(x, y) * t
+
+    xs, ys = ([v * 2.5 - 150 for v in range(121)], [v * 2.5 - 190 for v in range(129)])
+    b = bm('c_grass')
+    g = {(x, y): b.verts.new((x, y, under(x, y))) for x in xs for y in ys}
+    for x in xs[:-1]:
+        for y in ys[:-1]:
+            b.faces.new((g[x, y], g[x + 2.5, y], g[x + 2.5, y + 2.5], g[x, y + 2.5]))
+    boxr('c_grass2', -3000, 3000, -3000, 3000, -1.0, 0.5)
+    b = bm('c_road')
+    R_ = [(x, -119 + 0.1 * x) for x in range(-150, 151, 6)]
+    row = [[b.verts.new((x, y + o, max(far(x, y + o), 0.6) + 0.25)) for o in (-5, 0, 5)] for x, y in R_]
+    for A, B in zip(row, row[1:]):
+        for i in (0, 1):
+            b.faces.new((A[i], B[i], B[i + 1], A[i + 1]))
+    placed = 0
+    while placed < 60:
+        x, y = rr.uniform(-230, 230), rr.uniform(-240, 260)
+        if math.hypot(x, y) < 62 or abs(y + 119 - 0.1 * x) < 14 or (abs(x) < 60 and y < -20):
             continue
-        rock('c_rock', (x, y, -0.4), (rr.uniform(1.5, 4), rr.uniform(1.5, 3.5), rr.uniform(1, 2.4)), 6000 + k, 9, 0.2)
-    # the Wolf Hills rolling behind, then far snowy mountains
+        z = far(x, y) if abs(x) < 145 and -185 < y < 125 else 0.5
+        s = rr.uniform(0.8, 1.4)
+        cyl('c_trunk', (x, y, z - 0.6), 0.8 * s, 6.5 * s, 6, 0.5 * s)
+        for j in range(4):
+            rock('c_oak' if j % 2 else 'c_oak2', (x + rr.uniform(-2.5, 2.5) * s, y + rr.uniform(-2.5, 2.5) * s, z + (7 + rr.uniform(0, 3)) * s), (4.5 * s, 4.5 * s, 3.6 * s), 3000 + placed * 7 + j, 10)
+        placed += 1
     for k in range(14):
-        x = -620 + k * 95 + rr.uniform(-20, 20)
-        rock('c_hill', (x, 260 + rr.uniform(-50, 60), -8), (rr.uniform(70, 120), 70, rr.uniform(24, 46)), 7000 + k, 10, 0.1)
+        rock('c_hill', (-620 + k * 95 + rr.uniform(-20, 20), 260 + rr.uniform(-50, 60), -8), (rr.uniform(70, 120), 70, rr.uniform(24, 46)), 7000 + k, 10, 0.1)
     for k in range(13):
-        x = -1000 + k * 160 + rr.uniform(-60, 60)
-        y = 1150 + rr.uniform(-80, 220)
+        x, y = -1000 + k * 160 + rr.uniform(-60, 60), 1150 + rr.uniform(-80, 220)
         h = rr.choice((0.6, 0.75, 0.9, 1.05)) * rr.uniform(150, 200)
         w = h * rr.uniform(0.75, 1.0)
         cyl('c_far' if k % 2 else 'c_far2', (x, y, -1), w, h, 6, 0.0, (0, 0, k * 0.4))
         cyl('c_snow', (x, y, h * 0.7 - 1), w * 0.3 * 1.03, h * 0.3 + 0.5, 6, 0.0, (0, 0, k * 0.4))
-    # the 5-stud figure
-    for fx, fy in figs:
-        figure(fx, fy)
+    for fx, fy in FIGS:
+        z = ground(fx, fy)
+        k = 1 / 1.5
+        for x0, x1, z0, z1 in ((-0.55, -0.05, 0, 2.2), (0.05, 0.55, 0, 2.2), (-0.65, 0.65, 2.2, 4.0), (-1.0, -0.68, 2.0, 3.9), (0.68, 1.0, 2.0, 3.9), (-0.4, 0.4, 4.05, 5.0)):
+            boxr('c_man', fx + x0 * k, fx + x1 * k, fy - 0.3 * k, fy + 0.3 * k, z + z0 * k, z + z1 * k)
     BM = keep
-
-
-def figure(fx, fy):
-    fz = ground(fx, fy) - 0.1
-    boxr('c_man', fx - 0.55, fx - 0.05, fy - 0.3, fy + 0.3, fz, fz + 2.2)
-    boxr('c_man', fx + 0.05, fx + 0.55, fy - 0.3, fy + 0.3, fz, fz + 2.2)
-    boxr('c_man', fx - 0.65, fx + 0.65, fy - 0.38, fy + 0.38, fz + 2.2, fz + 4.0)
-    boxr('c_man', fx - 1.0, fx - 0.68, fy - 0.3, fy + 0.3, fz + 2.0, fz + 3.9)
-    boxr('c_man', fx + 0.68, fx + 1.0, fy - 0.3, fy + 0.3, fz + 2.0, fz + 3.9)
-    box('c_man', (fx, fy, fz + 4.5), (0.8, 0.8, 1.0))
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -985,14 +1228,11 @@ def setup_world():
 
 
 SHOTS = [
-    # (1) from the path below / the road, eye height
-    ((-14.0, -98.0, 9.0), (0.0, 0.0, 13.0), 38, None),
-    # (2) 3/4 overview from above (game camera ~35 deg)
-    ((-44.0, -60.0, 44.0), (0.0, -1.0, 9.0), 30, None),
-    # (3) player height inside the circle, looking past the slab to the Whisper Stone
-    ((-8.0, -13.5, 0.0), (0.5, 9.0, KT + 7.8), 18, 5.4),
+    ((1.5, -123.0, 12.5), (-1.0, -30.0, 16.5), 31),       # (1) from the road at the avenue's foot
+    ((0.6, -24.5, 14.6), (-0.6, 9.0, 24.5), 17),         # (2) the altar and the hawthorn
+    ((-29.0, -27.5, 17.0), (3.0, 1.0, 21.0), 18),       # (3) the Elite's place, by the leaning stone
+    ((34.0, -92.0, 62.0), (-2.0, -20.0, 12.0), 24),       # (4) from above
 ]
-FIGS = [(-2.8, 11.0), (1.6, -27.5)]
 
 
 def render_all():
@@ -1003,11 +1243,12 @@ def render_all():
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 2
+    sc.render.threads = 1
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.render.resolution_percentage = int(arg('--res', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = 0.2
+    sc.view_settings.exposure = 0.75
     setup_world()
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
     sun.data.energy = 2.6
@@ -1031,30 +1272,22 @@ def render_all():
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     sc.collection.objects.link(cam)
     sc.camera = cam
-    only = [int(c) for c in arg('--shots', '123')]
-    for i, (loc, tgt, lens, eye) in enumerate(SHOTS, 1):
+    only = [int(c) for c in arg('--shots', '1234')]
+    for i, (loc, tgt, lens) in enumerate(SHOTS, 1):
         if i not in only:
             continue
         cam.location = loc
-        if eye is not None:
-            cam.location.z = ground(loc[0], loc[1]) + eye
         look_at(cam, tgt)
         cam.data.lens = lens
         cam.data.clip_end = 4000
-        sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
+        sc.render.filepath = os.path.join(arg('--out', HERE), '%s_%d.png' % (VER, i))
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    hill()
-    path()
-    worn_ring()
-    stones()
-    altar()
-    hawthorn()
-    meadow()
+    build_scene()
     sc = bpy.context.scene
     model = bpy.data.collections.new('krag')
     sc.collection.children.link(model)
@@ -1072,8 +1305,10 @@ def main():
     bpy.ops.export_scene.gltf(filepath=glb, use_selection=True, export_yup=True, export_apply=True,
                               export_format='GLB', export_materials='EXPORT')
     print('GLB', glb, os.path.getsize(glb))
+    print('LIGHTS', [(tuple(round(c, 1) for c in p), w) for p, w, r in LIGHTS])
+    print('BLUE', [(tuple(round(c, 1) for c in p), w) for p, w, r in BLUE])
     if RENDER:
-        context_scene(FIGS)
+        context_scene()
         ctxc = bpy.data.collections.new('scena')
         sc.collection.children.link(ctxc)
         build_objects(CTXBM, 'ctx_', CTX, ctxc)
@@ -1081,6 +1316,3 @@ def main():
 
 
 main()
-print("LIGHTS", [(tuple(round(c, 1) for c in p), w) for p, w, r in LIGHTS])
-print("BLUE", [(tuple(round(c, 1) for c in p), w) for p, w, r in BLUE])
-print("STONES", [(n, round(math.degrees(a), 1), h, k) for n, a, w, d, h, k in STONES])
