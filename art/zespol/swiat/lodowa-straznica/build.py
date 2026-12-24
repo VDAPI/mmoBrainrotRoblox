@@ -24,6 +24,7 @@ import sys
 
 import bpy  # noqa: E402
 import bmesh
+import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -34,24 +35,28 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
-SAMPLES = int(arg('--samples', '32'))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import rzezba as rzb  # noqa: E402
+
+VER = arg('--ver', 'v02')
+SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 
 PAL = {
     # stone: warm grey (style C stone #8E8C88/#A7A49D), so it is not a blue-white blob
     'k_mid': '#8A8885', 'k_light': '#A9A59E', 'k_dark': '#5C5A58', 'k_v': '#958D84', 'fuga': '#3E3A36',
-    'skala': '#6A6560', 'skala2': '#56524E',
+    'skala': '#626973', 'skala2': '#757C86',
     'snieg': '#E4EAF1', 'lod': '#A9D6EA', 'lod2': '#6EA7C4', 'lod_blask': '#7FE8FF',
     'drewno': '#5C3E27', 'deski': '#7C5636', 'belki': '#3C281A', 'dach': '#474650', 'listwy': '#34333B',
     'metal': '#2B2B30', 'mosiadz': '#B08A4A', 'sztandar': '#1A4E58', 'herb': '#ECE8DC', 'plotno': '#8E7B5C',
     'futro': '#6B5A48', 'ogien': '#FFB35C', 'plomien': '#FF7A1F', 'okno': '#F4B862', 'szczelina': '#14161E',
+    'posag': '#ADA99F', 'zbroja': '#74839A', 'zbroja2': '#434E60',   # v02: the frozen knights' steel
 }
 EMIT = {'ogien': 1.6, 'plomien': 0.9, 'okno': 1.5, 'lod_blask': 2.2}
-ROUGH = {'metal': 0.45, 'mosiadz': 0.4, 'sztandar': 0.9, 'lod': 0.25, 'lod2': 0.3, 'snieg': 0.75}
+ROUGH = {'metal': 0.45, 'mosiadz': 0.4, 'zbroja': 0.45, 'zbroja2': 0.5, 'sztandar': 0.9, 'lod': 0.25, 'lod2': 0.3, 'snieg': 0.75}
 CTX = {'c_snow': '#DDE4EE', 'c_snow2': '#C9D3E0', 'c_rock': '#615A53', 'c_rock2': '#4F4A45', 'c_road': '#8A8075',
        'c_road2': '#776E64', 'c_pine': '#22402D', 'c_pine2': '#294A35', 'c_trunk': '#3A2D22', 'c_far': '#3A4660',
-       'c_far2': '#465373', 'c_man': '#3C4560', 'c_man2': '#7A4A2E'}
+       'c_far2': '#465373', 'c_man': '#C22A22', 'c_man2': '#7A4A2E'}
 
 R = random.Random(20261217)
 
@@ -80,7 +85,7 @@ def merge(src, m):
     mp = {v: b.verts.new(v.co) for v in src.verts}
     for f in src.faces:
         try:
-            b.faces.new([mp[v] for v in f.verts])
+            b.faces.new([mp[v] for v in f.verts]).smooth = f.smooth
         except ValueError:
             pass
     src.free()
@@ -286,14 +291,14 @@ def merlons(x0, x1, y0, y1, z, axis='x', w=2.2, gap=1.5, h=2.6, seed=0, broken=(
 
 
 def lit_window(c, face, w=2.0, h=3.0, lamp=True):
-    """Deep-set warm window: dark reveal, glowing panes behind a timber cross, stone surround, snowy sill."""
+    """Deep-set warm window: dark reveal, glowing panes behind upright bars, stone surround, snowy sill."""
     nx, ny = face
     rot = (0, 0, 0) if ny else (0, 0, math.pi / 2)
     off = Vector((nx, ny, 0))
     C = Vector(c)
     box('okno', C + off * 0.05, (w, 0.3, h), rot)
-    box('belki', C + off * 0.22, (0.24, 0.2, h), rot)
-    box('belki', C + off * 0.22 + Vector((0, 0, 0.25)), (w, 0.2, 0.24), rot)
+    for du in (-w / 6, w / 6):   # (upright bars only: a mullion with a transom reads as a cross)
+        box('belki', C + off * 0.22 + (Vector((du, 0, 0)) if ny else Vector((0, du, 0))), (0.2, 0.2, h), rot)
     for du in (-1, 1):
         d = Vector((du * (w / 2 + 0.35), 0, 0)) if ny else Vector((0, du * (w / 2 + 0.35), 0))
         box('k_light', C + d + off * 0.2, (0.7, 0.45, h + 0.5), rot)
@@ -322,7 +327,6 @@ def slit(c, face, h=3.0):
     rot = (0, 0, 0) if ny else (0, 0, math.pi / 2)
     off = Vector((nx, ny, 0)) * 0.12
     box('szczelina', Vector(c) + off, (0.5, 0.25, h), rot)
-    box('szczelina', Vector(c) + off + Vector((0, 0, 0.3)), (1.4, 0.25, 0.45), rot)
     for dz in (-h / 2 - 0.35, h / 2 + 0.35):
         box('k_light', Vector((x, y, z + dz)) + off * 1.6, (1.9, 0.35, 0.7), rot)
     snowcap(x - 0.95 if ny else x - 0.3 + nx * 0.2, x + 0.95 if ny else x + 0.3 + nx * 0.2,
@@ -368,24 +372,25 @@ def banner(c, w, h, face_rot, seed, tatter=0.28):
                                          (w / 2 + 0.3, 0.2, 0.3), (-w / 2, 0, 0.55), (w / 2, 0, 0.55)]])
 
 
-def brazier(c, s=1.0, light=True):
+def brazier(c, s=1.0, light=True, cold=False):
     x, y, z = c
+    hot, fl = ('lod_blask', 'lod') if cold else ('ogien', 'plomien')
     cyl('metal', (x, y, z), 0.6 * s, 1.4 * s, 6, 0.4 * s)
     cyl('metal', (x, y, z + 1.4 * s), 0.6 * s, 1.0 * s, 8, 1.3 * s)
     for k in range(3):
         a = k * 2.1
         beam('metal', (x + 0.3 * s * math.cos(a), y + 0.3 * s * math.sin(a), z + 1.2 * s),
              (x + 1.3 * s * math.cos(a), y + 1.3 * s * math.sin(a), z + 2.5 * s), 0.16 * s)
-    cyl('ogien', (x, y, z + 2.2 * s), 1.05 * s, 0.4 * s, 8, 0.9 * s)
+    cyl(hot, (x, y, z + 2.2 * s), 1.05 * s, 0.4 * s, 8, 0.9 * s)
     rr = random.Random(int(x * 7 + y * 3))
     for k in range(4):
         a = k * 1.6 + rr.uniform(0, 0.5)
         r = 0.45 * s if k else 0
         hh = (2.4 if k == 0 else rr.uniform(1.2, 1.8)) * s
-        cyl('plomien' if k else 'ogien', (x + r * math.cos(a), y + r * math.sin(a), z + 2.5 * s), 0.45 * s, hh, 5, 0.0,
+        cyl(fl if k else hot, (x + r * math.cos(a), y + r * math.sin(a), z + 2.5 * s), 0.45 * s, hh, 5, 0.0,
             (rr.uniform(-0.12, 0.12), rr.uniform(-0.12, 0.12), 0))
     if light:
-        LIGHTS.append(((x, y, z + 4.0 * s), 900 * s * s, (1.0, 0.6, 0.3)))
+        LIGHTS.append(((x, y, z + 4.0 * s), 900 * s * s, (0.45, 0.8, 1.0) if cold else (1.0, 0.6, 0.3)))
 
 
 def lantern(c, bracket=None, size=1.0):
@@ -449,6 +454,319 @@ KEEP = (-24.0, 18.0, 27.0, 49.0)    # x0 x1 y0 y1
 KH = 44.0
 TI = (-27.0, 29.5, 8.2)   # intact tower centre + radius
 TC = (36.5, 6.0, 8.0)    # collapsed tower
+LAMPS = ((-19.0, -11.5), (30.5, -11.5))   # the lantern pillars
+# frozen knights: (x, y, yaw: 0 faces -y, pose, seed); round the plaza (68, -20), the way in from the west open, and
+# at the edges of the ward behind the keep (-2, 78)
+KNIGHTS = ((52.6, -3.4, 0.75, 'stand', 1), (59.5, 1.4, 0.3, 'kneel', 2), (84.6, -5.2, -0.8, 'stride', 3),
+           (87.5, -31.5, -2.1, 'stand', 4), (70.0, -42.6, 3.05, 'stride', 6),
+           (-21.5, 67.0, 1.1, 'stride', 8), (18.5, 69.0, -1.2, 'kneel', 9))
+
+
+# ---------------------------------------------------------------- sculpted pieces (v02: ../rzezba.py)
+def put(m, v, f, M=None, smooth=True):
+    """a sculpted mesh (arrays) set by the matrix M; m: a material or a list, one per triangle"""
+    if len(f) == 0:
+        return
+    ms = np.array([m] * len(f) if isinstance(m, str) else m)
+    for mm in sorted(set(ms.tolist())):
+        b = bmesh.new()
+        vs = {}
+        for t in f[ms == mm]:
+            q = []
+            for i in t:
+                if i not in vs:
+                    vs[i] = b.verts.new(Vector(v[i]) if M is None else M @ Vector(v[i]))
+                q.append(vs[i])
+            try:
+                b.faces.new(q).smooth = smooth
+            except ValueError:
+                pass
+        merge(b, mm)
+
+
+def sym(P, e=0.01):
+    return np.stack([np.sqrt(P[..., 0] ** 2 + e), P[..., 1], P[..., 2]], -1)
+
+
+def column(P, prof, y0=0.0):
+    """an upright form of elliptic sections: prof = (z, rx, ry) rows"""
+    z = P[..., 2]
+    zs = [q[0] for q in prof]
+    a, b = np.interp(z, zs, [q[1] for q in prof]), np.interp(z, zs, [q[2] for q in prof])
+    k = np.sqrt((P[..., 0] / a) ** 2 + ((P[..., 1] - y0) / b) ** 2)
+    return np.maximum((k - 1) * np.minimum(a, b) * 0.9, np.maximum(zs[0] - z, z - zs[-1]))
+
+
+def bay(x, sharp=1.0):
+    """carved folds: rounded ridges with sharp valleys, -1 (valley) .. 0"""
+    return -(1 - np.abs(np.sin(x))) ** sharp
+
+
+def crag(m, c, w, d, h, seed, lean=(0.0, 0.0), top=0.5, snow=True):
+    """A slate crag w x d at its foot, h high: beds of rock broken back one over another, clefts down its sides, snow on
+    every ledge (v02: sculpted; before: one smooth dark prism)."""
+    rr = random.Random(seed)
+    n = max(3, round(h / rr.uniform(4.2, 6.2)))
+    zs = [0.0]
+    for i in range(n):
+        zs.append(zs[-1] + rr.uniform(0.6, 1.4))
+    zs = [q / zs[-1] for q in zs]
+    yaw = rr.uniform(-0.25, 0.25)
+    beds = []
+    for i in range(n):
+        t = (zs[i] + zs[i + 1]) / 2
+        k = (1 + (top - 1) * t ** 1.2) * rr.uniform(0.80, 1.02)
+        beds.append((lean[0] * t + rr.uniform(-0.05, 0.05) * w, lean[1] * t + rr.uniform(-0.05, 0.05) * d, w / 2 * k, d / 2 * k * rr.uniform(0.9, 1.05),
+                     zs[i] * h - (1.8 if i == 0 else 0.3), zs[i + 1] * h, yaw + rr.uniform(-0.16, 0.16)))
+    small = h < 20
+
+    def fn(P):
+        f = None
+        for (x, y, a, b, z0, z1, ya) in beds:
+            q = rzb.slab(rzb.rot(P, (x, y, (z0 + z1) / 2), rz=ya), (a, b, (z1 - z0) / 2), min(a, b, (z1 - z0) / 2) * 0.35)
+            f = q if f is None else rzb.smin(f, q, 0.4)
+        # (upright joints: the beds' faces broken into columns)
+        an = np.arctan2(P[..., 1], P[..., 0])
+        return f - (0.05 * min(w, d)) * bay(an * 4.0 + 1.5 * rzb.noise(P, 0.10, seed), 1.0) * (0 if small else np.clip(np.hypot(P[..., 0], P[..., 1]) / (0.3 * w) - 0.6, 0, 1)) + (0.42 if small else 0.8) * rzb.noise(P, 0.42 if small else 0.22, seed)
+    ex, ey = w * 0.56 + abs(lean[0]) + 0.8, d * 0.56 + abs(lean[1]) + 0.8
+    lo, hi = (-ex, -ey, -1.7), (ex, ey, h + 1.4)
+    step = max(max(w, d) / 26, h / 70, 0.42)
+    m2 = {'skala': 'skala2', 'skala2': 'skala'}[m]
+    zones = [] if small or m[:2] == 'c_' else [(m2, lambda P: np.cos(P[:, 2] * 0.24 + 0.8 * rzb.noise(P, 0.10, seed)) + 0.35)]
+    sh = rzb.Shape(fn, lo, hi, step, 520 if h > 40 else 250 if h > 20 else 110)
+    v, f, mats = rzb.paint(sh.v, sh.f, zones, m)
+    M = Matrix.Translation(Vector(c))
+    put(mats, v, f, M)
+    if snow:
+        sv, sf = rzb.snow(fn, lo, (hi[0], hi[1], hi[2] + 1.6), step, 230 if h > 40 else 120 if h > 20 else 50, 1.7, 0.7, (), 0.6, 0.25, seed, 5.0)
+        put('snieg', sv, sf, M)
+
+
+def icefall(paths, tris, step, seed, zones=True, snow=0):
+    """frozen water: strands of ice run together, each a line of (x, y, z, radius) from the lip down"""
+    A = np.array(paths, float)
+
+    def fn(P):
+        f = None
+        for q in A:
+            d = rzb.chain(P, q[:, :3], q[:, 3], 0.8)
+            f = d if f is None else rzb.smin(f, d, 0.22)
+        return f + 0.22 * rzb.noise(P * np.array([1, 1, 0.45]), 0.9, seed)
+    r = A[..., 3].max() + 0.8
+    lo = [A[..., i].min() - r for i in range(3)]
+    hi = [A[..., i].max() + r for i in range(3)]
+    sh = rzb.Shape(fn, lo, hi, step, tris)
+    v, f, mats = rzb.paint(sh.v, sh.f, [('lod2', lambda P: rzb.noise(P * np.array([1.6, 1.6, 0.22]), 0.55, seed + 2) + 0.42)] if zones else (), 'lod')
+    put(mats, v, f)
+    if snow:
+        put('snieg', *rzb.snow(fn, lo, (hi[0], hi[1], hi[2] + 1.0), step, snow, 1.1, 0.7, (), 0.6, 0.2, seed, 2.5))
+    return sh
+
+
+# a knight of the watch, 4.9 high: feet at the origin, the face to -y; the spear apart
+def knight_parts(P, pose):
+    S = sym(P, 0.002)
+    dz = {'stand': 0.0, 'kneel': 1.12, 'stride': 0.12}[pose]
+    Q = P + np.array([0, 0, dz])
+    if pose != 'stand':
+        Q = rzb.rot(Q, (0, 0, 2.3), rx=0.14) + np.array([0, 0, 2.3])
+    T = sym(Q, 0.002)
+    x, y, z = Q[..., 0], Q[..., 1], Q[..., 2]
+    hip = 2.3 - dz
+    if pose == 'stand':
+        legs = [((0.48, -0.05, 0.2), (0.52, -0.1, 1.2)), ((-0.48, -0.05, 0.2), (-0.52, -0.1, 1.2))]
+    elif pose == 'kneel':
+        legs = [((0.5, 1.0, 0.2), (0.48, -0.05, 0.3)), ((-0.5, -1.0, 0.2), (-0.48, -1.0, 1.25))]
+    else:
+        legs = [((0.5, 0.95, 0.25), (0.52, 0.25, 1.2)), ((-0.5, -0.95, 0.2), (-0.5, -0.65, 1.25))]
+    leg = None
+    for (ft, kn) in legs:
+        sx = 1 if ft[0] > 0 else -1
+        d = rzb.chain(P, [ft, kn, (sx * 0.38, 0.0, hip)], [0.27, 0.32, 0.4], 0.05)
+        d = np.minimum(d, rzb.ball(P, kn, 0.4))
+        d = np.minimum(d, rzb.ball(P, (ft[0], ft[1] - 0.22, 0.17), (0.28, 0.5, 0.22)))
+        leg = d if leg is None else np.minimum(leg, d)
+    skirt = np.maximum(column(Q, [(1.55, 0.92, 0.7), (2.5, 0.66, 0.5)], 0.0) - 0.06 * bay(np.arctan2(x, y) * 4, 1.0), 0 * z - 9)
+    body = rzb.smin(rzb.ball(Q, (0, 0.0, 2.75), (0.66, 0.5, 0.75)), rzb.ball(T, (0.28, -0.12, 3.25), (0.55, 0.52, 0.52)), 0.2)
+    paul = np.minimum(rzb.ball(T, (0.92, 0.02, 3.62), (0.5, 0.5, 0.36)), rzb.ball(T, (1.02, 0.02, 3.32), (0.44, 0.45, 0.3)))
+    gorg = rzb.cone(Q, (0, 0, 3.6), (0, 0, 4.0), 0.42, 0.3)
+    helm = rzb.ball(Q, (0, 0.02, 4.38), (0.43, 0.5, 0.52))
+    helm = rzb.smin(helm, rzb.cone(Q, (0, -0.28, 4.26), (0, -0.66, 4.14), 0.3, 0.17), 0.12)
+    helm = np.minimum(helm, rzb.ball(T, (0.27, 0.06, 4.83), (0.15, 0.09, 0.17)))   # the bear's ears
+    helm = np.minimum(helm, rzb.chain(Q, [(0, -0.3, 4.8), (0, 0.1, 4.98), (0, 0.5, 4.75)], [0.05, 0.09, 0.05]))
+    slit_ = rzb.slab(rzb.rot(T, (0.2, -0.45, 4.47), rz=0.45), (0.2, 0.2, 0.055))
+    helm = rzb.cut(helm, slit_, 0.03)
+    ra = rzb.chain(Q, [(-0.95, 0, 3.5), (-1.2, -0.12, 2.7), (-0.98, -0.72, 2.75)], [0.3, 0.25, 0.23])
+    up = 0.2 if pose == 'stride' else 0.0
+    la = rzb.chain(Q, [(0.95, 0, 3.5), (1.15, -0.25, 2.75 + up * 0.6), (0.62, -0.78, 2.75 + up)], [0.3, 0.25, 0.23])
+    arms = np.minimum(np.minimum(ra, la), np.minimum(rzb.ball(Q, (-0.96, -0.78, 2.76), 0.29), rzb.ball(Q, (-1.2, -0.12, 2.7), 0.32)))
+    a = np.arctan2(x, y)
+    t = np.clip((3.7 - z) / 3.3, 0, 1)
+    cape = column(Q, [(0.35 + dz * 0.9, 1.25, 0.95), (2.4, 1.0, 0.72), (3.75, 0.72, 0.5)], 0.08) - (0.03 + 0.2 * t) * bay(a * 4.5 + 0.4, 0.8)
+    cape = np.maximum(cape, 0.12 - y + 0.25 * t * 0 - 0.0)
+    cape = np.maximum(cape, (0.45 + dz * 0.9 + 0.3 * np.abs(np.sin(a * 5))) - z)
+    steel = np.minimum(np.minimum(body, paul), np.minimum(helm, np.minimum(arms, leg)))
+    return steel, np.minimum(skirt, gorg), cape, slit_
+
+
+KN = {}
+
+
+def knight_shape(pose, tris=700):
+    if (pose, tris) not in KN:
+        def fn(P):
+            a, b, c, _ = knight_parts(P, pose)
+            return np.minimum(np.minimum(a, b), c)
+        zones = [('zbroja2', lambda P: knight_parts(P, pose)[1] - 0.03), ('sztandar', lambda P: knight_parts(P, pose)[2] - 0.03),
+                 ('lod_blask', lambda P: knight_parts(P, pose)[3] - 0.05)]
+        s = rzb.Shape(fn, (-1.9, -1.7, 0.0), (1.9, 1.7, 5.3), 0.085, tris)
+        KN[(pose, tris)] = (fn, s) + rzb.paint(s.v, s.f, zones, 'zbroja')
+    return KN[(pose, tris)]
+
+
+def knight(c, yaw, pose, seed, k=1.15, stone=None, ice=True):
+    """a knight of the old watch, frozen where the cold caught them (or carved: `stone`): the ice has climbed their
+    legs and one shoulder, snow on helm and shoulders, a cold light behind the visor"""
+    rr = random.Random(seed)
+    fn, sh, v, f, mats = knight_shape(pose)
+    M = mtx(c, (0, 0, yaw)) @ Matrix.Scale(k, 4)
+    if stone:
+        mats = np.where(np.isin(mats.astype(str), ['zbroja', 'lod_blask']), stone[0], stone[1])
+    put(mats, v, f, M)
+    # the spear, upright in the right hand; the emblem on the shield
+    hand = {'stand': (-0.96, -0.78), 'kneel': (-0.96, -0.95), 'stride': (-0.96, -0.82)}[pose]
+    top = {'stand': 6.3, 'kneel': 5.4, 'stride': 6.4}[pose]
+    m1, m2 = ('drewno', 'zbroja') if not stone else (stone[1], stone[0])
+    beam(m1, M @ Vector((hand[0], hand[1], 0.0)), M @ Vector((hand[0], hand[1], top)), 0.13 * k)
+    hull(m2, [M @ Vector((hand[0] + dx, hand[1] + dy, top + dz)) for dx, dy, dz in ((0.2, 0, 0.25), (-0.2, 0, 0.25), (0, 0.07, 0.2), (0, -0.07, 0.2), (0, 0, 0.95), (0, 0, -0.1))])
+    # the shield on the left arm: bowed, rimmed, with the peaks of the watch
+    dz = {'stand': 0.0, 'kneel': -1.12, 'stride': 0.0}[pose]
+    S = M @ mtx((0.66, -1.06, 2.75 + dz), (-0.1, 0, 0.2))
+    out = [(-0.85, 0.95), (0.85, 0.95), (0.86, 0.2), (0.6, -0.65), (0.0, -1.35), (-0.6, -0.65), (-0.86, 0.2)]
+    for (mm, k1, y0, y1) in ((m2, 1.12, 0.12, 0.0), (m1 if stone else 'sztandar', 1.0, 0.0, -0.1)):
+        hull(mm, [S @ Vector((a * k1, y0 + 0.2 * a * a, b * k1)) for a, b in out] + [S @ Vector((a * k1, y1 + 0.2 * a * a, b * k1)) for a, b in out] +
+             [S @ Vector((0, y1 - 0.03, 0.95 * k1)), S @ Vector((0, y1 - 0.12, 0.0))])
+    if not stone:
+        for (a, b, h) in ((-0.3, -0.1, 0.5), (0.25, -0.1, 0.75)):
+            hull('herb', [S @ Vector((a + q * 0.36, w, b - 0.1)) for q in (-1, 1) for w in (-0.18, 0.0)] + [S @ Vector((a, w, b + h)) for w in (-0.26, 0.0)])
+    if not ice:
+        sv, sf = rzb.snow(fn, (-1.9, -1.7, 1.0), (1.9, 1.7, 5.6), 0.16, 70, 0.3, 0.19, (), 1.2, 0.03, seed, 0.15)
+        put('snieg', sv, sf, M)
+        return
+    side = -1 if seed % 2 else 1
+
+    def crust(P):
+        d = rzb.ball(P, (0, 0.05, 0.1), (1.55, 1.45, 0.75))
+        d = rzb.smin(d, rzb.chain(P, [(side * 0.9, 0.5, 0.3), (side * 1.05, 0.45, 1.6), (side * 0.8, 0.5, 2.6)], [0.75, 0.5, 0.18]), 0.4)
+        d = rzb.smin(d, rzb.chain(P, [(-side * 0.7, -0.4, 0.3), (-side * 0.75, -0.3, 1.3)], [0.6, 0.15]), 0.4)
+        d = rzb.smin(d, rzb.cone(P, (0.1, 0.8, 0.2), (0.15, 0.95, 1.8), 0.7, 0.15), 0.4)
+        return d + 0.14 * rzb.noise(P, 2.2, seed)
+    ci = rzb.Shape(crust, (-2.2, -2.0, -0.2), (2.2, 2.0, 3.2), 0.2, 110)
+    put('lod', ci.v, ci.f, M)
+    crystal(M @ Vector((side * 1.5, 0.9, 0.1)), 2.6, seed * 7, 0.35, 3)
+    LIGHTS.append((M @ Vector((side * 0.8, -2.2, 2.2)), 260, (0.45, 0.8, 1.0)))
+    sv, sf = rzb.snow(fn, (-1.9, -1.7, 1.0), (1.9, 1.7, 5.6), 0.16, 70, 0.3, 0.19, (), 2.2, 0.03, seed, 0.15)
+    put('snieg', sv, sf, M)
+    hull('snieg', [(c[0] + rr.uniform(2.2, 2.9) * math.cos(i * 0.785), c[1] + rr.uniform(1.9, 2.5) * math.sin(i * 0.785), c[2] - 0.2) for i in range(8)] +
+         [(c[0] + 1.3 * math.cos(i * 1.57 + 0.4), c[1] + 1.2 * math.sin(i * 1.57 + 0.4), c[2] + 0.55) for i in range(4)])
+
+
+# ---------------------------------------------------------------- the ward behind the keep (v02)
+BUTTRESS = (-22.6, -9.6, 3.6, 16.6)
+
+
+def rear():
+    """The keep's rear wall, over the Elite's ward: four stepped buttresses, the order's sealed portal under its bear,
+    grown over with ice, a knight of stone in a niche on either side, lit windows, banners, a frozen fall from the
+    broken roof, two bowls of cold fire."""
+    x0, x1, _, Y = KEEP
+    niches = ((-16.1, 2.7, 10.2), (-3.0, 4.0, 9.4), (10.1, 2.7, 10.2))   # middle, half width, spring
+    masonry('x', Y, 1, x0, x1, 0, KH, 60, 84, [(c - w - 1.5, c + w + 1.5, 0, 14.6) for c, w, _ in niches] + [(c - 2.6, c + 2.6, 17.5, 27) for c in (-16.1, -3.0, 10.1)])
+    for y in (33.0, 42.5):   # the right wall, over the fallen tower: arrow slits
+        slit((x1, y, 23.0), (1, 0), 3.2)
+    slit((x1, 37.8, 36.5), (1, 0), 3.2)
+    for z in (15.0, 29.0):
+        snowcap(x0 - 0.4, x1 + 0.4, Y - 0.3, Y + 0.4, z + 0.7, 0.4, 0.1, int(z) + 50)
+        icicles((x0, Y + 0.5), (x1, Y + 0.5), z, int(z) + 53, None, 2.2)
+    for i, u in enumerate(BUTTRESS):
+        for (za, zb, d) in ((-1.0, 9.0, 4.4), (9.0, 20.0, 2.9), (20.0, 30.5, 1.6)):
+            boxr('k_mid' if i % 2 else 'k_v', u - 1.4, u + 1.4, Y - 0.2, Y + d, za, zb)
+            hull('k_dark', [(u + sx * 1.6, Y - 0.1, zb) for sx in (-1, 1)] + [(u + sx * 1.6, Y + d + 0.2, zb) for sx in (-1, 1)] + [(u + sx * 1.6, Y - 0.1, zb + 1.5) for sx in (-1, 1)])
+            hull('snieg', [(u + sx * 1.5, Y + 0.3, zb + 1.35) for sx in (-1, 1)] + [(u + sx * 1.6, Y + d + 0.2, zb + 0.1) for sx in (-1, 1)] +
+                 [(u + sx * 1.3, Y + 0.4, zb + 1.9) for sx in (-1, 1)] + [(u + sx * 1.3, Y + d, zb + 0.6) for sx in (-1, 1)])
+            for j in range(int((zb - max(za, 0)) / 3.4)):
+                z = max(za, 0) + 1.6 + j * 3.4
+                box('k_light' if (i + j) % 2 else 'k_dark', (u + (0.5 if j % 2 else -0.4), Y + d + 0.05, z), (1.7, 0.2, 1.2))
+            icicles((u - 1.5, Y + d + 0.15), (u + 1.5, Y + d + 0.15), zb, 700 + i * 5 + int(zb), 3, 1.8)
+    for k, (c, w, sp) in enumerate(niches):
+        n = 9
+        arc = [(c + w * math.cos(math.pi * i / 10), sp + w * math.sin(math.pi * i / 10)) for i in range(11)]
+        prism('szczelina' if k != 1 else 'k_dark', [(x - c, z) for x, z in [(c + w, 0.0)] + arc + [(c - w, 0.0)]], 0.3, mtx((c, Y + 0.02, 0)))
+        for sx in (-1, 1):
+            boxr('k_light', *sorted((c + sx * w, c + sx * (w + 1.0))), Y - 0.1, Y + 1.5, 0, sp)
+            boxr('k_dark', *sorted((c + sx * (w - 0.15), c + sx * (w + 1.2))), Y - 0.1, Y + 1.7, sp - 0.7, sp)
+        for i in range(n):
+            a = math.pi * (i + 0.5) / n
+            r = w + 0.55
+            box('k_light' if i % 2 else 'k_v', (c + r * math.cos(a), Y + 0.75, sp + r * math.sin(a)), (math.pi * r / n * 1.04, 1.5 if i != n // 2 else 2.0, 1.15), (0, -(a - math.pi / 2), 0))
+        if k != 1:   # the stone knights on their plinths
+            boxr('k_dark', c - 2.0, c + 2.0, Y - 0.1, Y + 3.4, -0.5, 1.7)
+            boxr('k_light', c - 1.75, c + 1.75, Y - 0.1, Y + 3.1, 1.7, 2.1)
+            knight((c, Y + 1.7, 2.1), math.pi, 'stand', 20 + k, 1.5, ('posag', 'k_mid'), False)
+    # the portal: oak leaves bound with iron, the bear over them, two steps, ice grown over its foot
+    c, w, sp = niches[1]
+    for i in range(8):
+        u = c - w + 0.5 + i * (2 * w - 1.0) / 7
+        h = sp + math.sqrt(max(0.0, w * w - (u - c) ** 2)) - 0.25
+        boxr('deski' if i % 2 else 'drewno', u - 0.48, u + 0.48, Y + 0.15, Y + 0.5, 0, h)
+    for z in (2.2, 6.0):
+        boxr('metal', c - w + 0.1, c + w - 0.1, Y + 0.5, Y + 0.68, z, z + 0.5)
+    boxr('szczelina', c - 0.09, c + 0.09, Y + 0.45, Y + 0.6, 0, sp + w - 0.5)
+    for sx in (-1, 1):
+        cyl('metal', (c + sx * 0.75, Y + 0.6, 4.3), 0.42, 0.18, 8, None, (-math.pi / 2, 0, 0))
+    emblem(mtx((c, Y + 0.75, sp + 0.1), (0, 0, 0)), 4.6, 0.4)
+    for i in range(2):
+        boxr('k_dark' if i else 'k_mid', c - w - 1.6 + i * 0.9, c + w + 1.6 - i * 0.9, Y, Y + 3.4 - i * 1.3, -0.4, 0.55 + i * 0.5)
+    icefall([[(c - 3.6, Y + 0.7, 12.0, 0.35), (c - 3.4, Y + 0.9, 7.0, 0.5), (c - 3.0, Y + 1.2, 3.0, 0.7), (c - 3.2, Y + 2.0, 0.3, 1.0)],
+             [(c - 2.6, Y + 0.7, 12.6, 0.3), (c - 2.4, Y + 0.8, 8.5, 0.35), (c - 2.0, Y + 1.1, 3.6, 0.55), (c - 1.4, Y + 2.2, 0.3, 0.9)],
+             [(c + 3.7, Y + 0.8, 10.0, 0.3), (c + 3.5, Y + 0.9, 6.0, 0.45), (c + 3.2, Y + 1.2, 2.4, 0.6), (c + 3.0, Y + 2.2, 0.3, 1.0)]], 300, 0.24, 31)
+    crystal((c - 5.4, Y + 3.0, 0.4), 4.6, 720, 0.4, 4)
+    crystal((c + 5.0, Y + 3.2, 0.2), 3.2, 721, 0.45, 3)
+    # lit windows over the string course, banners between them under the battlements
+    for i, u in enumerate((-16.1, -3.0, 10.1)):
+        lit_window((u, Y + 0.02, 21.6), (0, 1), 2.4, 3.8, lamp=i != 1)
+    for i, u in enumerate((-9.6, 3.6)):
+        banner((u, Y + 0.9, 43.0), 5.4, 12.0, (0, 0, math.pi), 150 + i)
+    for i in range(14):
+        u = x0 + 0.8 + i * (x1 - x0 - 1.6) / 13
+        box('k_dark', (u, Y + 0.5, KH - 0.6), (0.8, 0.8, 1.2))
+    icicles((x0 - 0.8, Y + 0.9), (9.0, Y + 0.9), KH, 126, None, 3.0)
+    merlons(x0 + 0.7, x1 - 0.7, Y - 0.6, Y + 0.8, KH + 1.0, 'x', 2.4, 1.6, 2.6, 127, broken=((8.0, 17.0),))
+    snowcap(x0 - 0.8, x1 + 0.8, Y - 0.6, Y + 0.8, KH + 1.0, 0.35, 0.0, 128)
+    # the melt of the open roof, frozen as it ran over the wall's edge
+    q = []
+    for i, (u, zb) in enumerate(((10.4, 33.0), (11.8, 25.5), (13.2, 19.0), (14.4, 28.0), (15.6, 34.5))):
+        q.append([(u, Y - 1.2, KH + 1.4, 0.8), (u, Y + 1.0, KH + 0.9, 0.85), (u + 0.1, Y + 1.15, (KH + zb) / 2, 0.75), (u + 0.2, Y + 0.75, zb, 0.12)])
+    icefall(q, 260, 0.4, 37)
+    # bowls of cold fire on stone posts
+    for sx in (-1, 1):
+        x, y = c + sx * 9.8, Y + 8.0
+        boxr('k_mid', x - 1.3, x + 1.3, y - 1.3, y + 1.3, -1, 3.0)
+        boxr('k_dark', x - 1.6, x + 1.6, y - 1.6, y + 1.6, 3.0, 3.6)
+        brazier((x, y, 3.6), 1.15, cold=True)
+        hull('snieg', [(x + a * 2.6, y + b * 2.4, -0.2) for a in (-1, 1) for b in (-1, 1)] + [(x + a * 1.3, y + b * 1.3, 0.7) for a in (-1, 1) for b in (-1, 1)])
+    # drifts along the wall's foot, fallen blocks at the corner under the broken roof
+    for (a, b, d, h) in ((x0 - 2, x0 + 2.0, 6.5, 2.0), (-10.4, -7.6, 6.0, 1.2), (2.0, 5.0, 6.0, 1.3), (12.8, x1 + 2, 7.0, 2.6)):
+        hull('snieg', [(a, Y, -0.3), (b, Y, -0.3), (a, Y + d, -0.3), (b, Y + d, -0.3), (a + 0.8, Y + 1, h), (b - 0.8, Y + 1, h), ((a + b) / 2, Y + d * 0.55, h * 0.5)])
+    rr = random.Random(740)
+    for k in range(9):
+        box(('k_mid', 'k_v', 'k_light')[k % 3], (rr.uniform(13, 21), Y + rr.uniform(3.5, 9.0), rr.uniform(0.3, 0.9)), (rr.uniform(1.2, 2.4), rr.uniform(1.0, 1.8), rr.uniform(0.8, 1.4)),
+            (rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), rr.uniform(0, 3)))
+
+
+def knights():
+    for (x, y, yaw, pose, seed) in KNIGHTS:
+        knight((x, y, 0.0), yaw, pose, seed)
 
 
 def gatehouse():
@@ -520,8 +838,8 @@ def gatehouse():
         hull('k_dark', [(u - 0.6, GY0, 25.1), (u + 0.6, GY0, 25.1), (u - 0.6, GY0 - 1.3, 26.0), (u + 0.6, GY0 - 1.3, 26.0),
                         (u - 0.6, GY0, 26.0), (u + 0.6, GY0, 26.0), (u - 0.6, GY0 - 0.2, 25.1), (u + 0.6, GY0 - 0.2, 25.1)])
     boxr('k_mid', x0 - 0.6, x1 + 0.6, GY0 - 1.4, GY0 + 0.8, 26.0, GH - 1.0)
-    boxr('k_mid', x0 - 0.6, x0 + 1.2, GY0 - 1.4, GY1, 26.0, GH - 1.0)
-    boxr('k_mid', x1 - 1.2, x1 + 0.6, GY0 - 1.4, GY1, 26.0, GH - 1.0)
+    boxr('k_mid', x0 - 0.6, x0 + 1.2, GY0 + 0.8, GY1, 26.0, GH - 1.0)
+    boxr('k_mid', x1 - 1.2, x1 + 0.6, GY0 + 0.8, GY1, 26.0, GH - 1.0)
     boxr('k_dark', x0 + 1.2, x1 - 1.2, GY0 + 0.8, GY1, 25.0, 26.2)  # roof walk
     snowcap(x0 + 1.2, x1 - 1.2, GY0 + 0.8, GY1, 26.2, 0.7, 0.0, 9)
     snowcap(x0 - 0.6, x1 + 0.6, GY0 - 1.4, GY0 + 0.8, GH - 1.0, 0.5, 0.15, 10)
@@ -597,6 +915,20 @@ def curtain():
     masonry('x', -2.0, -1, -50, -44, 0, WALL_H - 3, 4, 49)
     slit((-47.0, -2.0, 9.0), (0, -1), 2.6)
     slit((-50.0, 12.0, 9.0), (-1, 0), 2.6)
+    # (v02) its inner face and its broken end, seen from the ward: blocks, a string with ice, drifts along the foot
+    masonry('y', -44.0, 1, 6.0, 40.0, 1, WALL_H - 3, 26, 50)
+    masonry('x', 40.0, 1, -50, -44, 1, WALL_H - 3, 6, 51)
+    boxr('k_dark', -44.0, -43.4, 5.0, 40.0, WALL_H - 3.6, WALL_H - 2.8)
+    snowcap(-44.0, -43.4, 5.0, 40.0, WALL_H - 2.8, 0.3, 0.05, 52)
+    q = [(-43.3, 7.0 + 2.7 * i) for i in range(12)]
+    for i, (x, y) in enumerate(q):
+        cyl('lod', (x, y, WALL_H - 3.6), 0.2, 1.2 + (i * 7 % 5) * 0.4, 4, 0.0, (math.pi, 0, 0))
+    for i, (zt, y1) in enumerate(((12.5, 42.6), (8.0, 45.4), (3.6, 48.6))):
+        boxr('k_v' if i % 2 else 'k_mid', -49.6 + i * 0.4, -44.5 - i * 0.3, 39.5, y1, -3, zt)
+        snowcap(-49.6 + i * 0.4, -44.5 - i * 0.3, 40.0, y1, zt, 0.6, 0.1, 53 + i)
+    for (a, b, sx, h) in ((8, 22, 1, 2.4), (24, 39, 1, 1.8), (2, 20, -1, 2.0), (21, 38, -1, 2.6)):
+        x = -44.0 if sx > 0 else -50.0
+        hull('snieg', [(x, a, -0.5), (x, b, -0.5), (x + sx * 5.5, a + 1, -0.5), (x + sx * 5.5, b - 1, -0.5), (x, a + 2, h), (x, b - 2, h * 0.8), (x + sx * 2.4, (a + b) / 2, h * 0.6)])
     # rubble from the breach spilling out onto the snow, ice crystals in the gap
     for k in range(16):
         box(R.choice(('k_mid', 'k_v', 'k_light', 'k_dark')),
@@ -626,8 +958,8 @@ def keep():
     win = [(-14.0, 21.5), (-3.0, 21.5), (8.0, 21.5), (-8.5, 36.0), (2.5, 36.0)]
     skip = [(u - 2.5, u + 2.5, z - 3, z + 3.5) for u, z in win] + [(-21, -15, 0, 9)]
     masonry('x', y0, -1, x0, x1, 0, KH, 44, 101, skip)
-    masonry('y', x1, 1, y0, y1, 0, KH, 10, 102)
-    masonry('y', x0, -1, y0, y1, 0, KH, 8, 103)
+    masonry('y', x1, 1, y0, y1, 0, KH, 24, 102)
+    masonry('y', x0, -1, y0, y1, 0, KH, 16, 103)
     for i, (u, z) in enumerate(win):
         lit_window((u, y0 - 0.02, z), (0, -1), 2.2, 3.4, lamp=i in (0, 3, 4))
         box('fuga', (u + 0.3, y0 - 0.07, z - 3.8), (0.5, 0.15, 2.2))   # meltwater stain below
@@ -820,35 +1152,29 @@ def crag_and_falls():
     rocks = [((52, 32, 0), (12, 20, 34), 301), ((56, 46, 0), (16, 16, 50), 302), ((74, 34, 0), (14, 22, 44), 303),
              ((72, 14, 0), (10, 10, 22), 304), ((50, 16, 0), (7, 8, 16), 305), ((64, 52, 0), (18, 14, 58), 306),
              ((80, 22, 0), (10, 14, 30), 307)]
-    for c, s, sd in rocks:
-        rock('skala' if sd % 2 else 'skala2', c, s, sd, 14, flat=0.05)
-    # snow on the crag shoulders
-    for c, s, sd in rocks:
-        rr = random.Random(sd + 50)
-        cz = c[2] + s[2] * rr.uniform(0.72, 0.85)
-        rock('snieg', (c[0] + rr.uniform(-2, 2), c[1] + rr.uniform(-2, 2), cz), (s[0] * 0.55, s[1] * 0.55, s[2] * 0.18), sd + 7, 11, flat=0.2)
-    # the frozen fall: stacked bulging ice lobes from the lip down to the pool, darker ribs for flow
+    for i, (c, s, sd) in enumerate(rocks):   # (v02: beds of rock with snow on every ledge)
+        crag('skala' if sd % 2 else 'skala2', c, s[0] * 1.75, s[1] * 1.75, s[2] * 0.9, sd, top=0.45)
+    # the frozen fall: strands of ice run together over three rock steps down to the pool, the old clear ice between
     fx, fy = 64.0, 27.0
     lip = 46.0
     rr = random.Random(310)
-    # four cascade tiers, each a bulging ice curtain hanging over a rock step, fringed with long icicles
-    tiers = [(lip, 34.0, 4.5, 0.0), (35.0, 22.0, 6.0, 2.5), (23.0, 11.0, 7.5, 5.0), (12.0, -0.5, 9.5, 8.0)]
-    for i, (zt, zb, w, fwd) in enumerate(tiers):
-        yb = fy - fwd
-        xs = fx + (-1.2, 1.0, -0.6, 0.4)[i]
-        top = [(xs + w * 0.7 * math.cos(a), yb + 1.5 + 1.4 * math.sin(a), zt) for a in [math.pi * k / 6 for k in range(7)]]
-        bot = [(xs + w * math.cos(a), yb - 0.5 + 2.4 * math.sin(a), zb) for a in [math.pi * k / 6 for k in range(7)]]
-        mid = [(xs + w * 0.9 * math.cos(a), yb - 2.4 + 1.0 * math.sin(a) * 0, (zt + zb) / 2 + 1.0) for a in (0.5, 1.57, 2.64)]
-        hull('lod', top + bot + mid)
-        # a darker, narrower inner core of each tier (older, clearer ice)
-        hull('lod2', [(xs + w * 0.35 * math.cos(a), yb + 1.0 + 1.0 * math.sin(a), zt - 0.5) for a in [math.pi * k / 4 for k in range(5)]]
-             + [(xs + w * 0.5 * math.cos(a), yb - 0.3 + 1.6 * math.sin(a), zb + 2.5) for a in [math.pi * k / 4 for k in range(5)]]
-             + [(xs, yb - 2.55, (zt + zb) / 2 + 0.5)])
-        icicles((xs - w * 0.95, yb - 0.9), (xs + w * 0.95, yb - 0.9), zb + 0.8, 312 + i, int(w * 1.6), 4.5)
-        # snowy rock step under each tier
-        if i < 3:
-            rock('skala2', (xs, yb + 2.0, zb - 1.5), (w * 1.3, 4.0, 2.6), 330 + i, 11, flat=0.3)
-            rock('snieg', (xs + w * 0.9, yb + 0.5, zb + 0.4), (2.6, 2.2, 1.0), 340 + i, 9, flat=0.3)
+    strands = []
+    for i in range(8):
+        u = (i - 3.5) / 3.5
+        j = (lambda q: rr.uniform(-q, q))
+        o = (0.0, -0.9)[i % 2] + j(0.3)   # every other strand stands out
+        strands.append([(fx + u * 4.6, fy + 3.0, lip + 0.4, 1.0), (fx - 0.8 + u * 5.0 + j(0.3), fy - 0.8 + o * 0.6, lip - 1.2 + j(0.5), 1.05),
+                        (fx - 0.8 + u * 5.2, fy - 1.8 + o, 35.5, 0.8 + j(0.2)), (fx + 0.6 + u * 6.4 + j(0.4), fy - 4.6 + o, 33.2 + j(0.8), 1.25),
+                        (fx + 0.6 + u * 6.8, fy - 5.4 + o, 23.5, 0.95 + j(0.2)), (fx - 0.4 + u * 8.0 + j(0.4), fy - 8.0 + o, 21.2 + j(0.8), 1.45),
+                        (fx - 0.4 + u * 8.4, fy - 8.8 + o, 12.0, 1.15 + j(0.2)), (fx + 0.2 + u * 9.6 + j(0.5), fy - 11.4 + o, 9.6 + j(0.8), 1.6),
+                        (fx + 0.2 + u * 10.2, fy - 12.6 + o, -0.3, 1.7)])
+    hull('lod2', [(fx + a * w, y, z) for (w, y, z) in ((4.8, fy + 0.6, lip - 0.5), (5.6, fy - 0.9, 34.5)) for a in (-1, 1)] + [(fx + a * 5.4, fy + 6, z) for a in (-1, 1) for z in (34.5, lip - 0.5)])
+    hull('lod2', [(fx + a * w, y, z) for (w, y, z) in ((6.6, fy - 3.6, 33.0), (7.0, fy - 4.4, 22.5)) for a in (-1, 1)] + [(fx + a * 7, fy + 4, z) for a in (-1, 1) for z in (22.5, 33.0)])
+    hull('lod2', [(fx + a * w, y, z) for (w, y, z) in ((8.0, fy - 7.0, 21.0), (8.6, fy - 7.8, 11.0)) for a in (-1, 1)] + [(fx + a * 8, fy + 2, z) for a in (-1, 1) for z in (11.0, 21.0)])
+    hull('lod2', [(fx + a * w, y, z) for (w, y, z) in ((9.6, fy - 10.4, 9.4), (10.4, fy - 11.6, -0.5)) for a in (-1, 1)] + [(fx + a * 9, fy - 2, z) for a in (-1, 1) for z in (-0.5, 9.4)])
+    icefall(strands, 1100, 0.52, 41, True, 130)
+    for (z, w, y) in ((33.0, 6.2, fy - 6.4), (21.0, 7.8, fy - 10.0), (9.4, 9.4, fy - 13.6)):   # curtains under every step
+        icicles((fx - w, y), (fx + w, y), z, 312 + int(z), int(w * 1.8), 5.5)
     # lip icicle curtain + pool + glow crystals at the foot
     icicles((fx - 5, fy + 0.6), (fx + 4, fy + 0.6), lip + 1.0, 311, 8, 4.0)
     cyl('lod', (fx, fy - 14, -0.4), 12.0, 0.9, 12, 11.0)
@@ -903,12 +1229,14 @@ def gate_props():
                     (sx - 2.6, sy, 3.2), (sx + 2.2, sy, 3.0)])
     hull('snieg', [(sx - 2.8, sy - 0.6, 2.8), (sx + 2.4, sy - 0.6, 2.6), (sx - 2.8, sy + 0.6, 2.8), (sx + 2.4, sy + 0.6, 2.6),
                    (sx - 2.2, sy, 3.6), (sx + 1.8, sy, 3.4)])
-    # lantern post at the bend of the road
-    for (x, y) in ((-11.0, -30.0), (13.0, -22.0)):
-        beam('drewno', (x, y, -4), (x, y, 8.5), 0.55)
-        beam('drewno', (x, y, 8.0), (x - math.copysign(2.4, x), y, 8.0), 0.4)
-        lantern((x - math.copysign(2.2, x), y, 6.6), size=1.0)
-        hull('snieg', [(x - 0.4, y - 0.4, 8.2), (x + 0.4, y + 0.4, 8.2), (x - 2.6 * (x > 0) + 0.2, y, 8.4), (x, y, 8.7)])
+    # two waymark pillars by the wall's foot, a lantern standing on each (v02: before, posts with an arm on the road)
+    for (x, y) in LAMPS:
+        hull('k_dark', [(x + sx * 1.2, y + sy * 1.2, -1.0) for sx in (-1, 1) for sy in (-1, 1)] + [(x + sx * 1.0, y + sy * 1.0, 1.0) for sx in (-1, 1) for sy in (-1, 1)])
+        hull('k_mid', [(x + sx * 0.8, y + sy * 0.8, 1.0) for sx in (-1, 1) for sy in (-1, 1)] + [(x + sx * 0.62, y + sy * 0.62, 5.0) for sx in (-1, 1) for sy in (-1, 1)])
+        boxr('k_light', x - 1.0, x + 1.0, y - 1.0, y + 1.0, 5.0, 5.6)
+        snowcap(x - 1.0, x + 1.0, y - 1.0, y + 1.0, 5.6, 0.3, 0.05, 430)
+        emblem(mtx((x, y - 0.78, 3.3), (0, 0, 0)), 1.25, 0.16)
+        lantern((x, y, 6.6), size=1.35)
 
 
 def camp():
@@ -964,6 +1292,8 @@ def main():
     crag_and_falls()
     gate_props()
     camp()
+    rear()
+    knights()
     # courtyard paving (stone) so the gate passage reads as a floor
     boxr('k_dark', -24.0, 24.0, GY0 - 1.0, 27.0, -0.6, 0.02)
     sc = bpy.context.scene
@@ -996,6 +1326,7 @@ def main():
 
 # ---------------------------------------------------------------- render-only context
 CTXBM = {}
+FIGS = [(-5.0, -29.0), (2.5, 78.0), (63.5, -13.0)]
 
 
 def road_z(y):
@@ -1009,10 +1340,12 @@ def ground_z(x, y):
     shelf = 72 if y > -16 else 16
     d = max(0.0, ax - shelf)
     fall = 70 * (1 - math.exp(-d / 45)) + d * 0.04
+    k = max(0.0, 1 - max(0.0, math.hypot(x - 68, y + 20) - 34) / 26)   # the plaza (68, -20) and the ward behind the keep
+    fall *= 1 - k * k * (3 - 2 * k)
     n = 1.6 * math.sin(x * 0.07 + y * 0.05) + 1.1 * math.sin(x * 0.13 - y * 0.09)
-    z = base - fall + (n if ax > shelf + 4 else 0)
-    if y > 90:
-        z += (y - 90) * 0.12
+    z = base * (1 - k) - fall + (n if ax > shelf + 4 and k == 0 else 0)
+    if y > 100:
+        z += (y - 100) * 0.12
     return z
 
 
@@ -1072,7 +1405,7 @@ def context_scene():
     for k in range(110):
         x = rr.choice((-1, 1)) * rr.uniform(22, 200)
         y = rr.uniform(-260, 160)
-        if abs(x) < 72 and y > -24:
+        if (abs(x) < 72 and y > -24) or math.hypot(x - 68, y + 20) < 48 or math.hypot(x, y - 78) < 50:
             continue
         z = ground_z(x, y) - 0.5
         sc_ = rr.uniform(1.0, 1.8)
@@ -1109,14 +1442,15 @@ def context_scene():
         cyl('c_far' if k % 2 else 'c_far2', (x, y, -20), r, h, 5, 0.0, (0, 0, rr.uniform(0, 3)))
         f = 0.38
         cyl('c_snow2', (x, y, -20 + h * (1 - f) - 0.5), r * f * 1.03, h * f + 0.8, 5, 0.0)
-    # 5-stud figure at the gate (warm cloak)
-    fx, fy = -5.5, -7.0
-    boxr('c_man', fx - 0.55, fx - 0.05, fy - 0.3, fy + 0.3, 0, 2.2)
-    boxr('c_man', fx + 0.05, fx + 0.55, fy - 0.3, fy + 0.3, 0, 2.2)
-    boxr('c_man2', fx - 0.7, fx + 0.7, fy - 0.42, fy + 0.42, 2.2, 4.0)
-    boxr('c_man2', fx - 1.05, fx - 0.72, fy - 0.3, fy + 0.3, 2.0, 3.9)
-    boxr('c_man2', fx + 0.72, fx + 1.05, fy - 0.3, fy + 0.3, 2.0, 3.9)
-    box('c_man', (fx, fy, 4.5), (0.8, 0.8, 1.0))
+    # the red player, 5 studs in the game (the place's scale is 1.4)
+    q = 1 / 1.4
+    for (fx, fy) in FIGS:
+        z = max(ground_z(fx, fy), 0.02 if fy > -5 and fy < 27 else -99) + 0.08
+        for sx in (-1, 1):
+            boxr('c_man', *sorted((fx + sx * 0.05 * q, fx + sx * 0.75 * q)), fy - 0.3 * q, fy + 0.3 * q, z, z + 2.0 * q)
+            boxr('c_man', *sorted((fx + sx * 0.8 * q, fx + sx * 1.35 * q)), fy - 0.3 * q, fy + 0.3 * q, z + 2.0 * q, z + 4.0 * q)
+        boxr('c_man', fx - 0.8 * q, fx + 0.8 * q, fy - 0.4 * q, fy + 0.4 * q, z + 2.0 * q, z + 4.0 * q)
+        boxr('c_man', fx - 0.45 * q, fx + 0.45 * q, fy - 0.45 * q, fy + 0.45 * q, z + 4.05 * q, z + 5.0 * q)
     BM = keep_
 
 
@@ -1145,6 +1479,8 @@ def build_objects(store, prefix, pal, coll):
     objs = []
     for mname, b in sorted(store.items()):
         bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
+        for e in b.edges:   # sculpted (smooth) faces keep their hard edges
+            e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < 0.6
         me = bpy.data.meshes.new(prefix + mname)
         b.to_mesh(me)
         b.free()
@@ -1198,7 +1534,7 @@ def render_all(model_objs):
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = int(arg('--threads', '2'))
+    sc.render.threads = int(arg('--threads', '1'))
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX'
@@ -1234,11 +1570,12 @@ def render_all(model_objs):
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((-10.0, -100.0, road_z(-100) + 24.0), (12.0, 16.0, 26.0), 30),     # (1) approach up the ridge road
-        ((76.0, -74.0, 56.0), (12.0, 16.0, 18.0), 26),                     # (2) 3/4 from above
-        ((-2.5, -27.0, 5.2), (2.0, 10.0, 11.0), 20),                       # (3) player height at the gate
+        ((-13.0, -53.0, 8.5), (7.0, 6.0, 15.0), 21),      # (1) the road, a player's height
+        ((9.0, 95.0, 9.0), (-3.5, 49.0, 16.0), 20),       # (2) the ward behind the keep (the Elite's place)
+        ((73.0, -24.0, 5.6), (57.0, 2.0, 6.6), 22),       # (3) the plaza with the frozen knights
+        ((96.0, -76.0, 66.0), (20.0, 10.0, 8.0), 25),   # (4) from above
     ]
-    only = [int(c) for c in arg('--shots', '123')]
+    only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens) in enumerate(shots, 1):
         if i not in only:
             continue

@@ -1,12 +1,13 @@
-tris=33815 objects=13
+tris=33815 objects=14
+posagi_glowy 2574
 posagi_kladka 736
 posagi_kopce 672
 posagi_krawedz 2544
 posagi_misy 1644
 posagi_nadproze 1726
 posagi_olbrzym_obalony 3696
-posagi_olbrzym_wschodni 5665
-posagi_olbrzym_zachodni 5638
+posagi_olbrzym_wschodni 4378
+posagi_olbrzym_zachodni 4351
 posagi_plaskowyz 2620
 posagi_schody 1332
 posagi_skaly 4412

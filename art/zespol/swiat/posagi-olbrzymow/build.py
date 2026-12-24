@@ -739,6 +739,8 @@ def giant(s, seed):
         snow_pad((11.6, -7.2, 8.5), 2.4, 2.8, 0.7, seed + 11)
         for (x, y, rx, ry, h) in ((11.0, 5.0, 4.5, 2.6, 1.2), (-6.0, -8.8, 2.0, 2.2, 0.8), (0.0, -10.2, 3.4, 1.1, 0.6), (-5.0, 7.0, 3.4, 1.2, 0.8)):
             snow_pad((x, y, 3.0), rx, ry, h, seed + 12 + int(x))
+    global G
+    G = 'glowy'   # (a mesh of its own: the giants stay under 5k triangles)
     head((s * GX, -0.35, 36.4), 1.1, rz=-s * 0.16, rx=0.10)
 
 

@@ -1,5 +1,23 @@
 # Wpisy do plików wspólnych: swiat.posagi-olbrzymow v01
 
+## v02 (2026-12-24, po przeglądzie „z oczu gracza”: 63/100)
+Ten sam środek, obrót, skala w grze (1,42), droga, kładka, schody i stół szczytowy.
+- **Olbrzymy wyrzeźbione na nowo** (pola SDF z `../rzezba.py`): twarz z brwiami i brodą, barki, fałdy szaty, dłonie. **Plecy**
+  warte obejrzenia (gracz ze Szczytów widzi je pierwsze): płaszcz w głębokich fałdach, futrzany kołnierz, warkocz, okrągła
+  kamienna tarcza z zygzakiem, śnieg i sople; nadproże zdobione też z tyłu.
+- **Ciemne płyty rozbite**: gładki blok 58 za każdym olbrzymem zniknął (został niski pień kamieniołomu przy (±26, 17)); pozostałe
+  skały z ławic, z półkami i śniegiem. Filar skalny pod końcem nadproża stoi teraz przy (±42.5, 3).
+- **Krawędź szczytu**: niski murek z ciosów i stojące kamienie z ryciną, dwa kamienie bramne przy (±13.5, 64), droga wolna.
+- **Sześć wielkich mis ogniowych** (`BOWLS`: (±10.6, −15.6), (±10.4, 14.6), na stole (36.6, 33.4) i (36.6, 48.6)) zamiast
+  latarni przy młotach i na stole.
+- Plac: brukowany krąg z ryciną wokół (0, 41), r 11 (płaski). Głowa trzeciego olbrzyma stoi zapadnięta po brodę przy drodze (−19.5, 24),
+  większa (×1,3); tors z tej samej rzeźby co olbrzymy.
+- Przesunięte: sosny (8, 50)→(46, 58), (22, 62)→(24, 58.5), (59, 24)→(57, 24), usunięta (−28, 22); kopce (24, 30)→(27.5, 26.5),
+  (−18, 52)→(−28, 58), (52, 62)→(52, 60).
+- Kolory skał #626973 / #757C86 / #525963, nowy `zar` #FF7A30 (Neon). Światła mis: 28 / 1,8, #FF9447, na z 6,6 (stół 9,6); latarnie kładki z 6,5.
+- Kolizje: misy (walec r 2,3, h 5), każdy kamień krawędzi (murek do 2,7: przeskakiwany), kamienie w narożach stołu, głowa r 5,4 h 12.
+- 33 815 trójkątów, 14 obiektów (głowy olbrzymów osobno: `posagi_glowy`), każdy < 5 000. `v02.glb`, `v02_1..4.png`, `v02_montaz.png`.
+
 Nie edytowałem plików wspólnych. Poniżej jest to, co trzeba dopisać przy wstawianiu do gry. To pierwsza wersja i od razu
 duża, zgodnie z lekcją z obozów (małe v1 dostały 22–32, powiększone 100).
 
