@@ -18709,3 +18709,4 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 
 ## 2026-12-24 lagi: pierwsze minuty po wejściu
 - Limit czasu budowania na klatkę i ekran wejścia do końca generowania map: `TownDetailController`, `MonsterViewController`, `ScreenController`. Bez Studio.
+- Elity przy wejściach: 10 spawnerów przesuniętych (`Logic/AreaSpawns`, `Logic/CavePlan.doors`, test w `caveplan.spec`).
