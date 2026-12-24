@@ -507,7 +507,12 @@ T.describe("Town plan", function()
 			local w, d = TownTerrain.plazaSize(p.kind)
 			-- miasto R21: a planter's bench is an octagon (the model's corners 3.15 off its middle)
 			local reach = if p.kind == "planter" then 3.15 else math.sqrt(w * w + d * d) / 2
-			T.expect({ what, TownGeom.inPoly(rynek.poly, p.x, p.z) }).toEqual({ what, true })
+			-- (2026-12-24: or on the arena's paved forecourt)
+			local on = TownGeom.inPoly(rynek.poly, p.x, p.z)
+			for _, v in city.paving or {} do
+				on = on or (v.poly ~= nil and TownGeom.inPoly(v.poly, p.x, p.z))
+			end
+			T.expect({ what, on }).toEqual({ what, true })
 			T.expect({ what, TownModels.inCore(p.x, p.z, reach) }).toEqual({ what, false })
 			for _, v in city.paving or {} do
 				local pts, vw = v.pts, v.w

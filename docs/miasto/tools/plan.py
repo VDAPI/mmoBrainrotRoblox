@@ -798,7 +798,9 @@ APPROACHES = [
         (11, [(133, -132), (133, -120)]),  # the Hall of Fame
     ]
 ] + [
-    dict(mat="Cobblestone", poly=[(236, -147), (304, -147), (304, -123), (236, -123)]),  # the arena
+    # the arena's forecourt: from its porch to the street and east of it, where the crowd waits (clears the greens)
+    dict(mat="Cobblestone", poly=[(222, -147), (304, -147), (304, -98), (292, -90), (256, -90), (244, -98), (222, -104)],
+         court=True),
     # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
     dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
@@ -820,6 +822,15 @@ PLAZA = [
     dict(kind="BasketRack", x=205, z=115, rot=30), dict(kind="PriceBoard", x=212, z=84, rot=0),
     dict(kind="Cart", x=116, z=102, rot=75), dict(kind="Crates", x=124, z=109, rot=20),
     dict(kind="Barrels", x=114, z=112, rot=90),
+    # 2026-12-24 (the critic: the arena stood in a meadow of ball bushes): its forecourt: two rows of the four classes'
+    # flags to the porch with fire bowls at their ends, hucksters and benches for the crowd on the east side
+    dict(kind="FlagWarrior", x=243, z=-117), dict(kind="FlagMage", x=277, z=-117),
+    dict(kind="FlagHunter", x=233, z=-117), dict(kind="FlagCleric", x=287, z=-117),
+    dict(kind="Brazier", x=250, z=-119), dict(kind="Brazier", x=270, z=-119),
+    dict(kind="Cart", x=296, z=-108, rot=90), dict(kind="Barrels", x=297, z=-117, rot=0),
+    dict(kind="AppleBasket", x=291, z=-103, rot=20),
+    dict(kind="Table", x=283, z=-96, rot=10), dict(kind="bench", x=268, z=-93, rot=0),
+    dict(kind="planter", x=298, z=-133), dict(kind="planter", x=228, z=-133),
 ]
 # 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
 # concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
@@ -1166,8 +1177,9 @@ for _l in INFILL:  # a corner house's roof reaches past the lot on the neighbour
         _l["z"] = round(_l["z"] + _side / 2 * math.sin(_r), 2)
 LOTS += INFILL
 _INFILL_ZONE = unary_union([rect_poly(l["x"], l["z"], l["w"] + 2, l["d"] + 2, l["rot"]) for l in INFILL])
-_CLIP_ZONE = _CLIP_ZONE.union(_INFILL_ZONE)
-_POST_ZONE = _POST_ZONE.union(_INFILL_ZONE)
+_CLIP_ZONE = _CLIP_ZONE.union(_INFILL_ZONE).union(
+    unary_union([Polygon(p["poly"]).buffer(1) for p in PAVING if p.get("court")]))
+_POST_ZONE = _POST_ZONE.union(_CLIP_ZONE)
 
 
 
@@ -1337,7 +1349,7 @@ def compute_retaining(off_streets=True):
                 else:
                     samples.append(None)
             walls += _merge_samples(samples, "retaining" if pl["edge"] == "wall" else "cliff")
-    walls += compute_quays(city_inner)
+    walls += compute_quays(city_inner, isle=False)
     for r in RAMPS:
         pts = r["pts"]
         # R15 audit (2026-12-22): a side wall stays out of the streets crossing or skirting the ramp (not its own): over
@@ -1388,20 +1400,23 @@ def compute_retaining(off_streets=True):
                     samples.append((sx, sz) + rest)
                     prev_in = inside
                 walls += _merge_samples(samples, "rampSide")
+    if off_streets:
+        walls += compute_quays(city_inner, isle=True)
     for i, w in enumerate(walls):
         w["id"] = f"rw{i + 1:03d}"
     return walls
 
 
-def compute_quays(city_inner):
+def compute_quays(city_inner, isle):
     """The quays (UKLAD §2: "bulwar jako mur oporowy wzdłuż wody", with a parapet): along every water edge inside the
     walls where the bank stands over the water, a stone wall on the edge (centre 1.25 into the water) up to a parapet
-    2.5 over the bank. Not round the Mage's Rock (its cliff), not on the bridges' ends, not by the mill."""
+    2.5 over the bank. Not round the Mage's Rock (its cliff), not on the bridges' ends, not by the mill. `isle`: the holes
+    of the water (2026-12-24: the Isle stood without its quay, a bare earth bank under the market), else its shores."""
     walls = []
     rings = []
     geoms = list(WATER_POLY.geoms) if hasattr(WATER_POLY, "geoms") else [WATER_POLY]
     for g in geoms:
-        rings.append(list(g.exterior.coords))
+        rings += [list(h.coords) for h in g.interiors] if isle else [list(g.exterior.coords)]
     for ring in rings:
         samples = []
         for i in range(len(ring) - 1):

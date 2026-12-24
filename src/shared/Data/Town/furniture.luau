@@ -19,7 +19,7 @@ return {
 	{ id = "st14", kind = "peddlercart", x = 110.4, z = 32, rot = 270 },
 	{ id = "st15", kind = "postercolumn", x = -112, z = 43.4, rot = 180 },
 	{ id = "st16", kind = "postercolumn", x = -25.1, z = 36, rot = 270 },
-	{ id = "st17", kind = "postercolumn", x = 15.4, z = -85.9, rot = 180 },
+	{ id = "st17", kind = "postercolumn", x = -1.4, z = -77.1, rot = 215 },
 	{ id = "st18", kind = "postercolumn", x = 109.4, z = 42, rot = 270 },
 	{ id = "st19", kind = "postercolumn", x = 258.6, z = 34, rot = 90 },
 	{ id = "st20", kind = "rainbarrels", x = -374.7, z = 106.5, rot = 155 },

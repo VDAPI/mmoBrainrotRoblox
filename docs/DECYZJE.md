@@ -8859,3 +8859,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   białe wyglądają jak świetlówki).
 - 2026-12-24 (efekty broni): smugę zamachu pod podpisem rysuje klient łukami Bezier (`WeaponFxMotion.arc`), nie Trail: jest
   okrągła przy każdej liczbie klatek i kończy się tam, gdzie broń zawróciła. Kawałki odpadające lecą w świecie, nie za ręką.
+- 2026-12-24 (miasto, horyzont): pierścień miasta leżał cały na sąsiednich mapach otwartego świata i nic z niego nie było widać. Masywy
+  `far = true` (`Data/Horizons`, min. 1000 studów od środka) rysują się mimo to i znikają stopniowo przy przejściu granicy.
+- 2026-12-24 (miasto): Wyspa Sukiennic dostała kamienne nabrzeże jak pozostałe brzegi (`plan.py compute_quays(isle)`), a arena brukowany
+  dziedziniec z flagami klas (bez poprzeczek, żeby nie było krzyża), koszami ognia i kramami (`PLAZA`, `Props` Flag*/Brazier).

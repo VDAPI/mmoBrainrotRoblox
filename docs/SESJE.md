@@ -18604,6 +18604,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 miasto: pierzeje Rynku, bruk i kolory (po przeglądzie krytyka)
 - `Logic/KitPaint` + test, `Util/KitAssets`, `Util/TownModels`, `TownFxController`, `BlueprintBuild`; `docs/miasto/tools/plan.py`
   (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
+- Horyzont: `Logic/HorizonGen` (massif), `Data/Horizons`, `HorizonController`; nabrzeże Wyspy i dziedziniec areny: `plan.py`, `Props`.
 - Przeróbki modeli (R25): `art/zespol/miasto/{pomnik,plac-sciezek,koszary,strzelnica}`, `tools/kit/town_models.py`, `Data/Town/Models/*`;
   4 pliki do ponownego importu w `art/zespol/miasto/do_importu`.
 
