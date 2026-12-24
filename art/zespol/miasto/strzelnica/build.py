@@ -20,19 +20,22 @@ swinging target on the range.
 v5: a new eagle head turned towards the antler gate (three quarters from the approach) and bowed a little: a big
 glowing eye in a dark socket under a heavy brow, a hooked beak of pale horn (#C9A35A) with a dark mouth line, long
 feathers lying in rows down the nape and neck, a ruff 30% shorter; the hanging target stands on a tripod now.
+v6: the neck sits in the tree: a burl under it held by five boughs that grow out of the trunk and grip its underside
+and back (no straight struts); neck feathers of uneven length, the bottom rows shorter; a smaller amber iris in a dark
+ring under a lid; wings of narrow curved feathers with scapulars over the joint; paler crown, darker lower neck.
 
 Units: 1 Blender unit = 1 stud, Z up, entrance towards -Y, plaza about 70 x 60 centred on the origin (plaza z = 0,
 terrace top z = ZT). Every exported mesh holds one material and is named strzelnica_<zone>_<mat>__<RobloxMaterial>.
 GLB is exported Y up (glTF): Blender (x, y, z) -> glTF/Roblox (x, z, -y), so Blender -Y is Roblox +Z.
 
-    python3 build.py                 build + export v05.glb + print triangle counts
-    python3 build.py --shot 1..4     build + render v05_<n>.png (Cycles CPU)
+    python3 build.py                 build + export v06.glb + print triangle counts
+    python3 build.py --shot 1..4     build + render v06_<n>.png (Cycles CPU)
 """
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Matrix, Euler, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v05'
+VER = 'v06'
 argv = sys.argv[1:]
 SHOT = int(argv[argv.index('--shot') + 1]) if '--shot' in argv else 0
 SAMPLES = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 32
@@ -88,7 +91,7 @@ MATDEFS = {
     'cloth': ('#1E2A44', 0.85, 0, 0, 'Fabric'),
     'roof': ('#343B47', 0.9, 0, 0, 'Slate'),
     'glow': ('#FFB35C', 0.5, 0, 4.5, 'Neon'),
-    'eye': ('#FFB35C', 0.4, 0, 3.0, 'Neon'),
+    'eye': ('#FFB35C', 0.4, 0, 0.75, 'Neon'),
     # v4: the falcon is carved from paler, weathered wood (~2 tones above the dark crown) with a dark horn beak
     'falcon': ('#8A6646', 0.75, 0, 0, 'Wood'),
     'falcon_mid': ('#A07A52', 0.72, 0, 0, 'Wood'),
@@ -959,37 +962,51 @@ FSIDE = Vector((-FDIR.y, FDIR.x, 0))
 HEAD_A = math.radians(-124)   # v5: the approach through the gate sees the beak and one eye in three quarters
 FB = Vector((PC.x, PC.y, 0)) + FDIR * (PR + 6.2) + Vector((0, 0, PZ - 2.5))  # v4: 3 studs further out, clear of the leaves
 FM = M(FB, (0, 0, math.degrees(HEAD_A) + 90), (FS, FS, FS))
-# carved supports: a thick post from the trunk under the deck up to the neck, two side struts and a cantilever pair
-beam(trunk_axis(PZ - 9) + FDIR * (trunk_r(PZ - 9) - 0.6), FB + Vector((0, 0, 0.6)), 2.0, 2.0, 'carved_dark')
+# a cantilever pair under the deck; the v6 boughs that carry the neck are built after the head
 for sx in (-1, 1):
-    beam(trunk_axis(PZ - 13) + (FDIR + FSIDE * sx * 0.6).normalized() * (trunk_r(PZ - 13) - 0.6),
-         FB + FSIDE * sx * 3.0 + Vector((0, 0, 0.3)), 1.3, 1.3, 'carved_dark')
     beam(Vector((PC.x, PC.y, PZ - 0.6)) + FDIR * (PR - 5.0) + FSIDE * sx * 2.6,
-         FB + FDIR * 2.5 + FSIDE * sx * 2.6 + Vector((0, 0, 0.4)), 1.0, 1.2, 'wood_dark')
+         FB + FDIR * 1.0 + FSIDE * sx * 2.6 + Vector((0, 0, 0.4)), 1.0, 1.2, 'wood_dark')
+
+
+def blade(root, d, nrm, ln, w, mat, rise=0.0, sweep=0.0, th=0.1):
+    """A curved wing feather with a raised midrib on both faces: rise bends the tip along the width, sweep back."""
+    v, f = [], []
+    for t, k in ((0.0, 0.55), (0.4, 1.0), (0.78, 0.8)):
+        x, z = rise * t * t, -sweep * t * t
+        v += [(x - w * k / 2, ln * t, z), (x, ln * t, z + th), (x + w * k / 2, ln * t, z), (x, ln * t, z - th)]
+    v.append((rise, ln, -sweep))
+    for i in (0, 4):
+        f += [(i + q, i + (q + 1) % 4, i + 4 + (q + 1) % 4, i + 4 + q) for q in range(4)]
+    f += [(8 + q, 8 + (q + 1) % 4, 12) for q in range(4)] + [(3, 2, 1, 0)]
+    add_mesh(v, f, mat, basis_M(root, d, nrm))
 
 
 def falcon_wings():
-    # wings: long feather planks spread almost flat to the sides, swept a little back
+    # v6: narrow curved feathers in three overlapping rows, scapulars over the joint with the nape
     for sx in (-1, 1):
-        blobM(M((sx * 2.1, 0.6, 3.7), (0, 0, 0), (1.3, 1.0, 0.9)), 1, 'falcon_dark', smooth=False)   # shoulder
-        for k in range(8):
-            e = math.radians(3 + k * 4.2)
-            b = math.radians(4 + k * 5.5)
-            ln = (7.6 - k * 0.42) * WK
+        blobM(M((sx * 2.0, 0.7, 3.7), (0, 0, 0), (1.15, 0.9, 0.9)), 1, 'falcon_dark', smooth=False)   # shoulder
+        # basis_M gives local +X = d x nrm: down on the +x wing, up on the other one
+        for k in range(10):  # flight feathers, the lowest ones longest
+            jit = noise.noise(Vector((k * 2.3 + 0.4, sx * 1.7, 0.6)))
+            e, b = math.radians(-7 + k * 4.4 + jit * 4), math.radians(4 + k * 4.6)
+            ln = (4.75 - k * 0.2) * (1 + jit * 0.28)
             d = Vector((sx * math.cos(e) * math.cos(b), math.sin(b) * math.cos(e), math.sin(e)))
-            root = Vector((sx * 2.0, 0.7 + k * 0.1, 3.5 + k * 0.1))
-            Mx = basis_M(root, d, (0, -1, 0.2))
-            prism([(-0.62, 0), (0.62, 0), (0.5, ln * 0.66), (0.0, ln * 1.06), (-0.5, ln * 0.66)], -0.16, 0.16,
-                  'falcon' if k % 2 == 0 else 'falcon_mid', Mx)
-        for k in range(4):  # short coverts over the roots
-            e = math.radians(6 + k * 7)
-            d = Vector((sx * math.cos(e), 0.15, math.sin(e)))
-            Mx = basis_M(Vector((sx * 2.0, 0.45, 3.7 + k * 0.15)), d, (0, -1, 0.2))
-            prism([(-0.55, 0), (0.55, 0), (0.45, 2.6), (0.0, 3.2), (-0.45, 2.6)], -0.12, 0.12, 'falcon_dark',
-                  Mx @ M((0, 0, -0.25)))
+            blade(Vector((sx * 1.9, 0.75 + k * 0.09, 3.15 + k * 0.13)), d, (0, -1, 0.2), ln, 0.74,
+                  ('falcon', 'falcon_dark', 'falcon_mid')[k % 3], -sx * 0.55, 0.45, 0.09)
+        for k in range(6):  # coverts
+            jit = noise.noise(Vector((k * 1.9 + 7.4, sx * 2.1, 0.2)))
+            e = math.radians(-9 + k * 9)
+            d = Vector((sx * math.cos(e), 0.12 + 0.05 * k, math.sin(e)))
+            blade(Vector((sx * 1.85, 0.42 + k * 0.08, 3.2 + k * 0.2)), d, (0, -1, 0.2), 2.75 * (1 + jit * 0.35), 0.86,
+                  'falcon_mid' if k % 2 else 'falcon_dark', -sx * 0.3, 0.1, 0.1)
+        for k in range(4):  # scapulars: from under the nape feathers out over the shoulder
+            d = Vector((sx * 0.9, 0.42 - 0.12 * k, -0.02 - 0.16 * k))
+            blade(Vector((sx * (1.35 + 0.08 * k), 0.75 - 0.27 * k, 4.75 - 0.42 * k)), d, (sx * 0.35, -0.75, 0.6),
+                  2.5 - 0.12 * k, 1.15, 'falcon' if k % 2 else 'falcon_mid', -sx * 0.1, 0.35, 0.16)
 
 
 local(falcon_wings, FM)
+bmesh.ops.recalc_face_normals(CUR[0].bm, faces=list(CUR[0].bm.faces))
 
 # v5: the head itself, built upright in the carving's own space, then bowed and turned towards the gate
 use('head')
@@ -1014,7 +1031,7 @@ def feather(root, d, nrm, ln, w, mat, th=0.1):
 
 
 # neck and skull: (z, centre y, half width, half depth)
-NECK = [(-0.7, 0.35, 0.95, 0.95), (0.1, 0.35, 1.6, 1.6), (1.3, 0.3, 1.7, 1.75), (2.6, 0.2, 1.75, 1.9), (3.9, 0.0, 1.95, 2.3),
+NECK = [(-0.9, 0.35, 0.7, 0.7), (-0.5, 0.35, 1.25, 1.25), (0.1, 0.35, 1.6, 1.6), (1.3, 0.3, 1.7, 1.75), (2.6, 0.2, 1.75, 1.9), (3.9, 0.0, 1.95, 2.3),
         (5.0, -0.2, 2.12, 2.65), (6.0, -0.25, 2.12, 2.7), (6.9, -0.05, 1.75, 2.4), (7.5, 0.25, 1.0, 1.5)]
 
 
@@ -1039,19 +1056,24 @@ def on_neck(z, a):
 
 def eagle_head():
     loft([[(rx * math.sin(2 * math.pi * k / 12), cy + ry * math.cos(2 * math.pi * k / 12), z) for k in range(12)]
-          for z, cy, rx, ry in NECK], 'falcon')
+          for z, cy, rx, ry in NECK],
+         lambda f: 'falcon_mid' if (c := f.calc_center_median()).z > 5.9 else 'falcon_dark' if c.z < 3.0 else 'falcon')
     # nape and neck: long feathers lying flat in overlapping rows, pale on the crown, darker towards the shoulders
-    rows = [(0.8, 13, 180, 2.0, 1.0, 'falcon_dark'), (1.8, 13, 180, 2.4, 1.05, 'falcon_dark'),
-            (2.75, 12, 180, 2.5, 1.12, 'falcon'), (3.6, 12, 180, 2.6, 1.12, 'falcon'), (4.7, 10, 128, 2.7, 1.1, 'falcon_mid'),
-            (5.7, 8, 104, 2.7, 1.05, 'falcon_mid'), (6.6, 7, 90, 2.5, 0.9, 'falcon_mid')]
-    for i, (z, n, span, ln, w, mat) in enumerate(rows):
+    # v6: (z, count, span, length, width, material, length spread); the bottom row is ~25% shorter, its ends uneven
+    rows = [(0.75, 12, 180, 1.5, 1.05, 'falcon_dark', 0.25), (1.75, 13, 180, 1.95, 1.05, 'falcon_dark', 0.25),
+            (2.75, 12, 180, 2.3, 1.12, 'falcon_dark', 0.2), (3.6, 12, 180, 2.45, 1.12, 'falcon', 0.18),
+            (4.7, 10, 128, 2.7, 1.1, 'falcon', 0.12), (5.7, 8, 104, 2.7, 1.05, 'falcon_mid', 0.12),
+            (6.6, 7, 90, 2.5, 0.9, 'falcon_mid', 0.12)]
+    FR = random.Random(61)
+    for i, (z, n, span, ln, w, mat, spread) in enumerate(rows):
         for k in range(n):
-            t = (k + 0.5 + (0.5 if i % 2 and span == 180 else 0)) / n * 2 - 1  # staggered like real plumage
+            t = (k + 0.5 + (0.5 if i % 2 and span == 180 else 0) + FR.uniform(-0.14, 0.14)) / n * 2 - 1
             a = math.radians(span) * t
-            jit = noise.noise(Vector((i * 3.7 + 0.3, k * 1.9 + 0.4, 0.5)))
-            p, up, nr = on_neck(z + jit * 0.25, a)
-            d = (-up + nr * 0.1 + Vector((0, 0.10, 0))).normalized()
-            feather(p + nr * 0.05, d, nr, ln * (1 + jit * 0.3), w, mat, 0.12)
+            s_ = (1 if (k + i) % 2 else -1) * FR.uniform(0.2, 1.0) if spread > 0.15 else FR.uniform(-1, 1)
+            p, up, nr = on_neck(z + FR.uniform(-0.16, 0.16), a)
+            tw = up.cross(nr) * FR.uniform(-0.14, 0.14)
+            d = (-up + nr * FR.uniform(0.04, 0.16) + tw + Vector((0, 0.10, 0))).normalized()
+            feather(p + nr * 0.05, d, nr, ln * (1 + s_ * spread), w * FR.uniform(0.88, 1.12), mat, 0.12)
     # a low crest swept back over the nape
     for x, z, ln, yaw in ((0, 7.3, 3.1, 0), (-0.55, 7.2, 2.7, -9), (0.55, 7.2, 2.7, 9), (-1.05, 6.95, 2.3, -17),
                           (1.05, 6.95, 2.3, 17)):
@@ -1071,9 +1093,15 @@ def eagle_head():
         loft([[(fwd * x * k, y * k, z) for x, y in ((1.45, -0.5), (0.75, 0.75), (-0.5, 0.85), (-1.2, 0.35),
                                                       (-1.0, -0.6), (-0.1, -0.95))] for z, k in ((-0.8, 1.05), (0.22, 0.95))],
              'carved_dark', Mx=E)
-        oct_ = [(math.cos(math.pi * (q + 0.5) / 5), math.sin(math.pi * (q + 0.5) / 5)) for q in range(10)]
-        loft([[(x * r + fwd * 0.05, y * r - 0.05, z) for x, y in oct_] for z, r in ((0.1, 0.72), (0.38, 0.66), (0.56, 0.36))], 'eye', Mx=E)
-        loft([[(x * 0.27 + fwd * 0.16, y * 0.3 - 0.1, z) for x, y in oct_] for z in (0.4, 0.68)], 'carved_dark', Mx=E)
+        oct_ = [(math.cos(math.pi * (q + 0.5) / 7), math.sin(math.pi * (q + 0.5) / 7)) for q in range(14)]
+        # v6: a dark ring (20% of the radius), the amber iris inside it, the pupil, a lid cutting the top of the disc
+        loft([[(x * r + fwd * 0.05, y * r - 0.05, z) for x, y in oct_] for z, r in ((0.1, 0.72), (0.36, 0.69))],
+             'falcon_dark', Mx=E)
+        loft([[(x * r + fwd * 0.05, y * r - 0.05, z) for x, y in oct_] for z, r in ((0.3, 0.56), (0.42, 0.54), (0.52, 0.32))],
+             'eye', Mx=E)
+        loft([[(x * 0.23 + fwd * 0.13, y * 0.25 - 0.1, z) for x, y in oct_[::2]] for z in (0.4, 0.62)], 'carved_dark', Mx=E)
+        loft([[(fwd * x, y0, 0.0), (fwd * x, y0, z), (fwd * x, y0 + 0.5, z + 0.25), (fwd * x, y0 + 0.75, 0.0)]
+              for x, y0, z in ((1.05, -0.04, 0.5), (0.1, 0.15, 0.74), (-0.9, 0.28, 0.45))], 'falcon_mid', Mx=E)
         # brow: a thick ridge from the beak's root over the eye to the temple, its front end lowest (a stern look)
         st = [((0.62, -3.05, 5.95), 0.28, 0.3), ((1.4, -2.65, 6.1), 0.47, 0.36), ((2.15, -1.75, 6.5), 0.55, 0.36),
               ((2.27, -0.7, 6.85), 0.38, 0.26), ((2.0, 0.6, 6.95), 0.1, 0.08)]
@@ -1105,16 +1133,60 @@ def eagle_head():
 XF[0] = Matrix()
 eagle_head()
 _hb = GROUPS['head'].bm
-_piv = Vector((0, 0.2, 3.6))
-_HM = M((0, 0, ZT)) @ M(FB, (0, 0, math.degrees(HEAD_A) + 90), (FS, FS, FS))
+
+
+def bowed(co):
+    """Carving space -> terrace space: the skull bows, the neck's foot stays."""
+    piv = Vector((0, 0.2, 3.6))
+    t = 1.0 if co.y < -2.4 else clamp01((co.z - 1.6) / 3.0)  # the beak and the brow bow as one piece
+    return FM @ (piv + Matrix.Rotation(math.radians(BOW) * t, 3, 'X') @ (co - piv))
+
+
 for _v in _hb.verts:
-    _t = clamp01((_v.co.z - 1.6) / 3.0)
-    if _v.co.y < -2.4:
-        _t = 1.0  # the beak and the brow bow as one piece
-    _v.co = _HM @ (_piv + Matrix.Rotation(math.radians(BOW) * _t, 3, 'X') @ (_v.co - _piv))
+    _v.co = LIFT[0] @ bowed(_v.co)
 bmesh.ops.recalc_face_normals(_hb, faces=list(_hb.faces))  # every carved part is a closed body
 XF[0] = LIFT[0]
 
+# v6: the neck grows out of the tree: a burl under it and boughs from the trunk that grip its underside and its back
+use('tree')
+NC = FM @ Vector((0, 0.35, -0.55))
+blob(NC + Vector((0, 0, -0.5)), (4.7, 4.7, 2.7), 2, 'bark', amp=0.35, seed=2.0)
+
+
+def bough(z0, side, ang, reach, r0, r1, turn, sag=0.0):
+    """From the trunk at height z0 to the burl's rim, then up the neck at angle ang (0 = nape) to height reach."""
+    aim = (FDIR + FSIDE * side).normalized()
+    a = math.radians(ang)
+    grip = []
+    for t in (0.0, 0.3, 0.62, 1.0):
+        z = -0.25 + (reach + 0.25) * t
+        p, up, nr = on_neck(z, a + 0.16 * math.sin(t * 5 + ang))
+        grip.append(bowed(p + nr * (0.34 if t < 1 else 0.12)))
+    foot = trunk_axis(z0) + aim * (trunk_r(z0) * 0.35)
+    under = NC + (grip[0] - NC) * 0.8 + Vector((0, 0, -2.6))
+    out = foot + aim * 5.5 + Vector((0, 0, 1.6))
+    mid = out.lerp(under, 0.55) + Vector((0, 0, sag))
+    pts = [foot, out, mid, under] + grip
+    rr = [r0 * 1.35, r0, r0 * 0.93, r0 * 0.86] + [r0 * 0.86 + (r1 - r0 * 0.86) * t for t in (0.2, 0.5, 0.75, 1.0)]
+    fine, fr = [], []
+    for i in range(len(pts) - 1):  # Catmull-Rom, two steps per span
+        q = [pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]]
+        for t in (0.0, 0.5):
+            fine.append(q[1] if not t else (q[1] + q[2]) * 0.5625 - (q[0] + q[3]) * 0.0625)
+            fr.append(rr[i] + (rr[i + 1] - rr[i]) * t)
+    tube(fine + [pts[-1]], fr + [rr[-1]], 7, moss_up('bark', 0.8), bump=0.3, bump_f=0.5)
+    twig = [grip[1]]  # a thinner finger splits off and reaches round the neck
+    for t, da in ((0.5, 0.3), (0.85, 0.62)):
+        p, up, nr = on_neck(reach * t, a + da * turn)
+        twig.append(bowed(p + nr * (0.2 if t < 0.8 else 0.08)))
+    tube(twig, [r0 * 0.5, r0 * 0.34, 0.12], 5, 'bark')
+
+
+# the low pair leaves the trunk under the spiral stair, the high pair above a climber's head
+bough(PZ - 17, 0.30, 118, 2.5, 1.3, 0.25, 1, -1.0)
+bough(PZ - 4.6, 0.45, 62, 3.2, 1.25, 0.25, 1)
+bough(PZ - 4.6, -0.40, -50, 3.0, 1.25, 0.25, -1)
+bough(PZ - 17.5, -0.30, -122, 2.3, 1.3, 0.25, -1, -1.0)
 
 # navy banners with a brass feather under the wings
 use('deck')

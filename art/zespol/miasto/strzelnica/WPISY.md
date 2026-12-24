@@ -1,3 +1,16 @@
+# miasto.strzelnica v06: wpisy dla integracji (R25, 2026-12-24)
+
+- Model `v06.glb`: te same 75 siatek, nazwy i kolory co v05 (żadnego koloru nie trzeba zmieniać poza wpisem `beak` z v05,
+  jeśli jeszcze nie wszedł). Trójkąty: 21 061 → 22 711 (limit 22 900). Pudło bez zmian: min (-50, -44, -8.9),
+  max (52, 40, 66.5).
+- Szyja orła osadzona na drzewie: narośl pod spodem i 4 konary (grubość ok. 2,5 studa, z cieńszymi odnogami) z pnia, w siatce
+  `strzelnica_drzewo_bark` (`#4A3A2E`), mech na wierzchu w `strzelnica_drzewo_moss`; trzy proste podpory z v05 usunięte.
+  Dolne konary wychodzą z pnia na z ok. 18 (pod schodami spiralnymi), górne na z ok. 31 (min. 6 studów nad stopniami).
+- Pióra szyi nierówne, dolny rząd krótszy o 25%; skrzydła z wąskich wygiętych piór z piórami barkowymi; tęczówka mniejsza
+  (Neon `eye`, promień 1,8 studa) w ciemnym pierścieniu (`falcon_dark`), powieka ścina górę oka; ciemię w `falcon_mid`, dolna
+  szyja w `falcon_dark`.
+- W `tools/kit/town_models.py` tylko `glb` na `v06.glb` i `label` na v6, potem wygenerować dane. Reszta jak w v05 i v04 niżej.
+
 # miasto.strzelnica v05: wpisy dla integracji (R25, 2026-12-24)
 
 - Model `v05.glb`: te same 75 siatek i te same nazwy co v04 (żadnej nowej, żadna nie znikła; nazwa siatki = nazwa obiektu).
