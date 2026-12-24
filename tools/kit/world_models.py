@@ -1562,15 +1562,20 @@ def ground_relief(objs, opts):
         for i in range(nx - 1):
             if inner[j][i] and inner[j][i + 1] and inner[j + 1][i] and inner[j + 1][i + 1]:
                 spots = [(u, v, top_at(trees, x0 + (i + u) * step, y0 + (j + v) * step)) for u in shares for v in shares]
-                low = min(rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1])
+                four = rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]
+                low = min(four)
+                if max(four) - low > 2.5:
+                    continue  # a cliff's face: let down, the ground at its foot would be a ditch nobody sees
                 under[i, j] = [s for s in spots if s[2] is not None and s[2] > low - 1.0]
+    bed = opts.get('least', -9.0) + 0.1
+    least = [[None if z is None else min(z, max(z - 0.5, bed)) for z in row] for row in rows]
     for _ in range(12):
         for (i, j), spots in under.items():
             a, b, c, d = rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]
             over = max(((a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v - z for u, v, z in spots), default=0)
             if over > 0.08:
                 for q, r in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
-                    rows[r][q] -= min(over - 0.06, 0.6) * 0.5
+                    rows[r][q] = max(rows[r][q] - min(over - 0.06, 0.6) * 0.5, least[r][q])
     rows = [[None if z is None else math.floor(z * 10 + 0.3) / 10 for z in row] for row in rows]
     for n in range(skirt):
         old = [list(row) for row in rows]
