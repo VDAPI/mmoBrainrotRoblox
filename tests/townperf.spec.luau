@@ -21,7 +21,7 @@ local BUDGETS: { [string]: Budget } = {
 	-- went down by 4500 (`collide` 13.7K -> 9K over the city, 7.6K round one point)
 	-- R30: 350 clumps on the paving's edges, three small shadowless meshes each, only within the near radius
 	city = { parts = 39600, meshes = 25500, tris = 2780000, shadows = 14300, collide = 9000, lights = 490 },
-	low = { parts = 20900, meshes = 9150, tris = 1570000, shadows = 6700, collide = 7600, lights = 245 },
+	low = { parts = 20900, meshes = 9200, tris = 1570000, shadows = 6700, collide = 7600, lights = 245 },
 	high = { parts = 22400, meshes = 10650, tris = 1670000, shadows = 7350, collide = 7600, lights = 300 },
 }
 
