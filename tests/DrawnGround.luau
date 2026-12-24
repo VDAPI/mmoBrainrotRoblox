@@ -30,14 +30,18 @@ function DrawnGround.of(entry: any, ox: number, oz: number, place: any?): (numbe
 	return base :: number,
 		function(bx: number, by: number): number
 			local h = old(bx, by)
-			for _, pad in p.pads do
-				local r = math.sqrt((bx - pad.x) ^ 2 + (by - pad.y) ^ 2)
-				if r <= pad.rOut then
-					h = WorldModels.padFill(pad, r, base :: number, h - LIFT) + LIFT
+			local function pads(over: boolean)
+				for _, pad in WorldModels.padsOf(p, over) do
+					local r = math.sqrt((bx - pad.x) ^ 2 + (by - pad.y) ^ 2)
+					if r <= pad.rOut then
+						h = WorldModels.padFill(pad, r, base :: number, h - LIFT) + LIFT
+					end
 				end
 			end
+			pads(false)
 			local own = if relief then WorldModels.reliefHeight(relief, bx, by) else nil
 			h = if own then (base :: number) + own else h
+			pads(true)
 			for _, hole in p.holes or {} do
 				local fill = WorldModels.holeFill(hole, bx, by, base :: number)
 				h = if fill then math.min(h, fill + LIFT) else h

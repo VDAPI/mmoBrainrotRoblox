@@ -183,7 +183,8 @@ local function writeRelief(relief: WorldModels.Relief, place: WorldModels.Place,
 end
 
 -- R09: one hole (Logic/WorldModels.holeFill): every column inside it cleared of ground down to base - depth there
--- (water left as it is), after the pads.
+-- (water left as it is), after the pads; 2026-12-24: one with `water` filled up to it, a voxel the ground fills half of
+-- staying ground (a voxel holds one of the two).
 local function writeHole(hole: WorldModels.Hole, place: WorldModels.Place, base: number)
 	local frame = frameOf(place, base)
 	local centre = frame * pos({ hole.x, hole.y, 0 })
@@ -212,7 +213,11 @@ local function writeHole(hole: WorldModels.Hole, place: WorldModels.Place, base:
 					continue
 				end
 				local keep = math.clamp((floor - bottom) / VOXEL, 0, 1)
-				if keep <= 0 then
+				local wet = if hole.water then math.clamp((base + hole.water - bottom) / VOXEL, 0, 1) else 0
+				if wet > keep and keep < 0.5 then
+					materials[i][j][k] = Enum.Material.Water
+					occupancies[i][j][k] = wet
+				elseif keep <= 0 then
 					materials[i][j][k] = Enum.Material.Air
 					occupancies[i][j][k] = 0
 				else
@@ -369,11 +374,14 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 		return nil
 	end
 	local frame = frameOf(entry.place, base)
-	for _, pad in p.pads do
+	for _, pad in WorldModels.padsOf(p, false) do
 		writePad(pad, frame, base)
 	end
 	if geo.relief then
 		writeRelief(geo.relief, entry.place, base)
+	end
+	for _, pad in WorldModels.padsOf(p, true) do
+		writePad(pad, frame, base)
 	end
 	for _, hole in (p.holes or {}) :: { any } do
 		writeHole(hole, entry.place, base)

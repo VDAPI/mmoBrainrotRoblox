@@ -632,7 +632,9 @@
   `lb_<id>_<warstwa>.fbx` (≤ 4000 trójkątów, przerywa), `kb_<id>.fbx`, tekstury, `raport.json`. W grze: wpis
   `classOutfit(..., { bodyB = "<id>" })` w `Data/Cosmetics` + nazwa `cosmetic.<id>` pl/en; `Util/BodyB.ready` pilnuje,
   że ciało, zestaw i wszystkie warstwy są w miejscu (inaczej zestaw klasy). Import: Import 3D (ciało jako rig R15,
-  `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Szablonów Roblox ani
+  `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Model wstawiony z zasobów
+  (InsertService) zamiast Import 3D: ten sam skrypt odpina go od paczki (`PackageLink`) i przenosi punkty warstwy z `RootPart` na siatkę
+  (2026-12-24). Szablonów Roblox ani
   plików z ich siatek (głowa, klatki, FBX) nie commitujemy. R03 (2026-12-16): budowa tylko nowych strojów `--only
   <id,...>` (wpisy pozostałych w `OutfitsB` zostają); `fit = "strict"` (0 punktów poza klatką), `extract` (część
   sztywna wycięta z warstwy po kościach), część sztywna na własnej kości (latarnia, koniec chusty) z `swing` =

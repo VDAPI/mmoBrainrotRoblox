@@ -149,7 +149,7 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 			-- 2026-12-22 (R16): two gave way to the Trial Yard of the warriors (g015, g027)
 			-- 2026-12-24: one gave way to the town houses round the Rynek (INFILL in docs/miasto/tools/plan.py)
 			-- 2026-12-24: three more round the Square of the Four Paths and the House of Companies (extras.py lawns)
-			expect(orchards).toBe(49)
+			expect(orchards).toBe(47)
 			for _, p in points do
 				expect(p.y > ground(p.x, p.z)).toBe(true)
 			end

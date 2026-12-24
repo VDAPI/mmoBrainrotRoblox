@@ -49,6 +49,21 @@ TownFurniture.POSTERS =
 	table.freeze({ "rynek", "rynek", "placSukienniczy", "placKatedralny", "cyplSukienniczy" }) :: { string }
 TownFurniture.CARTS = table.freeze({ "rynek", "placSukienniczy" }) :: { string }
 
+-- miasto R26 (2026-12-24, the critic's review: "bare squares and lawns between strong buildings"): the big scenes stand
+-- at these spots of their own (the rules below keep the rest off them): the inn's garden, the herald's stage by the town
+-- hall, the merchant's wagon and the fruit stall on the Rynek; the Great Forge's yard and ore heap at its stairs; the
+-- ticket booth on the arena's forecourt; the archery range north of the Hunters' Lodge.
+TownFurniture.SCENES = table.freeze({
+	{ "innGarden", 236, 102, 0 } :: { any },
+	{ "herald", 250, -19, 90 },
+	{ "wagon", 138, 112, 0 },
+	{ "fruitStall", 112, 77, 270 },
+	{ "forgeYard", -190, -345, 180 },
+	{ "oreYard", -250, -350, 180 },
+	{ "ticketBooth", 288, -92, 90 },
+	{ "archeryRange", 298, 174, 90 },
+}) :: { any }
+
 local function round1(v: number): number
 	return math.floor(v * 10 + 0.5) / 10
 end
@@ -305,6 +320,9 @@ function TownFurniture.place(city: any): { Piece }
 	end
 	local function put(kind: string, x: number, z: number, rot: number)
 		table.insert(placed, { id = "", kind = kind, x = round1(x), z = round1(z), rot = rot })
+	end
+	for _, scene in TownFurniture.SCENES do
+		put(scene[1], scene[2], scene[3], scene[4])
 	end
 	-- the front to the nearest point of a street (or the given point)
 	local function nearestStreet(x: number, z: number): (number, number)
