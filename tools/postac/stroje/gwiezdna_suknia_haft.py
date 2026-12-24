@@ -219,8 +219,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                 x, y = cv.px(su, sv)
                 m = np.linalg.inv(lie(su, sv)) / cv.ppu
                 e = np.hypot(m[0, 0] * (xx - x) + m[0, 1] * (yy - y), m[1, 0] * (xx - x) + m[1, 1] * (yy - y)) / q
-                k = (0.62 * np.exp(-(e / 0.95) ** 4))[..., None]
-                cv.img = cv.img * (1 - k) + P.hexf("#1B1D3C")[None, None, :] * (0.6 + 0.4 * cv.img.mean(axis=2, keepdims=True) / max(1e-3, float(cv.img.mean()))) * k
+                cv.mul(1 - 0.42 * np.exp(-(e / 0.95) ** 4))  # a deeper tone of the cloth's own dye, so it is dyed with it
         base = cv.img.copy()
 
         def seeds(d):

@@ -349,8 +349,9 @@ def skirt_w(p):
     return blend(leg_w(p, side), cape_mix(p.z), 0.55 * ss(-45.0, 48.0, t))
 
 
-APRON_OFF = 0.065  # its lower third stands off the knee
-APRON = (0.28, 0.46, 0.10, 0.17)  # how far the apron hangs from the hips instead of the thighs: over the thigh, between them, half width, more at the hem
+HEM_MOST = 0.12  # how far off_legs may move its lower half
+APRON_OFF = 0.035  # its lower third stands off the knee
+APRON = (0.26, 0.34, 0.10, 0.12)  # how far the apron hangs from the hips instead of the thighs: over the thigh, between them, half width, more at the hem
 
 
 def panel_w(p):
@@ -831,12 +832,12 @@ def boots_gloves(body):
     p = Piece("boot_shaft_Left", L, "leather", "boot_shaft", K.w_foot("Left"), rows=rows, closed=True, inside=Vector((sc.x, sc.y, a.z + 0.2)))
     pcs += [p, mirror(p)]
     rows = []
-    for j, (z, r) in enumerate(((-1.32, 0.334), (-1.31, 0.356), (-1.20, 0.368), (-1.185, 0.358), (-1.21, 0.322))):
+    for j, (z, r) in enumerate(((-1.32, 0.334), (-1.31, 0.356), (-1.200, 0.372), (-1.185, 0.362), (-1.210, 0.322))):
         row = []
         for i in range(12):
             t = math.pi / 2 + 2 * math.pi * i / 12
             f = max(0.0, -math.sin(t))
-            row.append(Vector((sc.x + math.cos(t) * r, sc.y + math.sin(t) * (r + 0.006), z + (0.10 if j > 1 else -0.03) * f ** 2)))
+            row.append(Vector((max(sc.x + math.cos(t) * r, sc.x - 0.305), sc.y + math.sin(t) * (r + 0.006), z + (0.09 if j > 1 else -0.03) * f ** 2)))
         rows.append(row)
     p = Piece("boot_cuff_Left", L, "leather", "boot_cuff", "LeftLowerLeg", rows=rows, closed=True, inside=Vector((sc.x, sc.y, -1.25)))
     pcs += [p, mirror(p)]
@@ -1243,7 +1244,7 @@ def styles():
     st["train"] = dict(sky, density=1.42, layers=[
         N.lay_true_edge("train"),
         lay_nap(0.11, 11), U.lay_linen_folds(0.42, 0.06), N.lay_dusk(13, 0.66, 0.70, DUSK), N.lay_darn(0.33, 0.52, 0.125, 0.25, 3), U.lay_sewn_seams((-0.52, -0.18, 0.18, 0.52), 0.66, 1.15), U.lay_creases(12, 0.35, 41, 0.18),
-        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 2700, 1.0, 0.140, 0.026, 3.0, 12500, 11, great=great_train, bare=((0.33, 0.52, 0.17),), on="train", halo=1.7), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
+        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 3100, 1.0, 0.140, 0.026, 3.0, 19000, 11, great=great_train, bare=((0.33, 0.52, 0.17),), on="train", halo=1.7), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
     for k, sd in enumerate(("Left", "Right")):
         st["skirt_" + sd] = dict(sky, density=1.12, layers=[
             N.lay_true_edge("skirt_" + sd),
@@ -1413,6 +1414,8 @@ def off_legs(body, panel, legs_, poses, margin=0.028, most=0.17, tell=False):
             want = np.maximum(want, (e[1:-1, :-2] + e[1:-1, 2:] + e[:-2, 1:-1] + e[2:, 1:-1]) / 4)
         for j in range(R):  # at the waist it stays under the corset and the belt
             want[j] = np.minimum(want[j], 0.05 * ss(0.44, 0.12, panel.rows[j][C // 2].z) + 9 * ss(0.10, -0.12, panel.rows[j][C // 2].z))
+            if j < R - 1:  # and no lower than its middle does the swell grow: the hem would stand out like a beak
+                want[j] = np.minimum(want[j], lerp(most, HEM_MOST, ss(-0.30, -0.75, panel.rows[j][C // 2].z)))
         need, moved = np.maximum(want - moved, 0), np.maximum(want, moved)
         for j in range(R):
             for i in range(C):
@@ -1466,7 +1469,7 @@ def outfit(body):
     fit(al["trousers_seat"], ("LowerTorso",) + LEGS, rad, 0.12, 0.008)
     fit(al["panel"], ("LowerTorso",) + LEGS, lambda q: Vector((0, -1, 0)), 0.22, 0.022, ALL_POSES + ("up",))
     boots = boots_gloves(body)
-    off_legs(body, al["panel"], [p for p in base if p.name.startswith("trousers_")] + [p for p in boots if p.name.startswith("boot_cuff")], ALL_POSES + ("sit", "up"))
+    off_legs(body, al["panel"], [p for p in base if p.name.startswith("trousers_")], ALL_POSES + ("sit", "up"))
     under_skirt(al["panel"], [al["skirt_Left"], al["skirt_Right"]])
     tr = train()
     fit(tr, ("LowerTorso",) + LEGS + ("LeftFoot", "RightFoot"), lambda q: Vector((q.x * 0.3, 1, 0)).normalized(), 0.30, 0.0)
@@ -1871,7 +1874,6 @@ def build(variant, templates, out, a):
     for nm, names in (("siodlo", SADDLE), ("bieg_tyl", RUN_BEHIND)):
         Q.strip_lights()
         quick_shots(body, os.path.join(out, f"{variant}_{nm}.png"), names)
-        os.remove(os.path.join(out, f"{variant}_{nm}.png.t.png"))
     Q.strip_lights()
     K.setup_scene((440, 600), 12)
     K.player_render(body, out, f"{variant}_kamera_przod.png", -30.0, "kamera gracza: z przodu, 35 st., 35 studow, chod")
