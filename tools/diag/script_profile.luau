@@ -2,11 +2,13 @@
 -- server, SECONDS each, and prints the costliest functions as "[profile]" lines: total ms per second of play (its own
 -- calls included). Read only.
 local ScriptProfiler = game:GetService("ScriptProfilerService")
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local SECONDS, RATE, SHOWN = 10, 1000, 45
 
 local function report(side: string, json: string)
-	local data = ScriptProfiler:DeserializeJSON(json)
+	-- not ScriptProfiler:DeserializeJSON: it gave every duration as 0 (2026-12-24)
+	local data = HttpService:JSONDecode(json)
 	local list = {}
 	for _, f in data.Functions or {} do
 		table.insert(list, f)
