@@ -35,7 +35,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '24'))
 RES = [int(v) for v in arg('--res', '1280x800').split('x')]
 RENDER = '--no-render' not in argv
@@ -780,7 +780,7 @@ def chief_tent():
         pole('pal2', (px, py, -0.3), (px, py, 9.5), 0.34, 5, 0.26)
         cyl('grot', (px, py, 9.5), 0.26, 1.2, 5, 0.0)
         beam('zelazo', (px - 1.4, py, 7.8), (px + 1.4, py, 7.8), 0.18)
-        shield_round((px, py - 0.4, 5.6), 10, 1.0, ('rdza', 'rdza2')[k % 2], True, 0.0, 0.1)
+        shield_round((px, py - 0.4, 5.6), 10, 1.0, ('rdza', 'rdza2')[k % 2], True, 0.0, 0.1, front=True)
     # front porch: hide awning on two spears, horned skull over the door, two banners
     yd = cy - 8.6 * S
     P = 4.6 * S
@@ -1244,11 +1244,18 @@ def spear(base, up, L):
     cyl('stal', tuple(top), 0.22, 1.2, 4, 0.0, d.to_track_quat('Z', 'Y').to_euler())
 
 
-def shield_round(c, n, r, m, boss=True, yaw=0.0, tilt=0.0, mark=None):
+def shield_round(c, n, r, m, boss=True, yaw=0.0, tilt=0.0, mark=None, front=False):
+    """`front`: the boss and the band on the shield's +Z side (hung on a rack or a pole: towards the viewer), not under it"""
     rot = (math.pi / 2 + tilt, 0, yaw)
     cyl(m, c, r, 0.2, 8, r, rot)
     cyl('zelazo', c, r + 0.08, 0.14, 8, r + 0.08, rot)
     R = Euler(rot).to_matrix()
+    if front:
+        if boss:
+            cyl('stal', tuple(Vector(c) + R @ Vector((0, 0, 0.19))), 0.35, 0.3, 6, 0.0, rot)
+        if mark:
+            hull(mark, [Vector(c) + R @ Vector((x, y, z)) for x in (-r * 0.85, r * 0.85) for y in (-0.25, 0.25) for z in (0.18, 0.24)])
+        return
     if boss:
         cyl('stal', tuple(Vector(c) + R @ Vector((0, 0, -0.05))), 0.35, 0.0, 6, 0.0)
         cyl('stal', tuple(Vector(c) - R @ Vector((0, 0, 0.0))), 0.35, -0.3, 6, 0.0, rot)
@@ -1263,9 +1270,8 @@ def shield_kite(c, yaw, m, mark, tilt=0.15):
     M = mtx(c, (tilt, 0, yaw))
     prism(m, pts, 0.18, M)
     prism('zelazo', [(-1.08, 1.28), (1.08, 1.28), (1.08, 1.05), (-1.08, 1.05)], 0.24, M)
-    # a pale cross band of the shield's old owners
-    prism(mark, [(-0.18, 1.05), (0.18, 1.05), (0.18, -1.3), (-0.18, -1.3)], 0.24, M)
-    prism(mark, [(-0.95, 0.35), (0.95, 0.35), (0.95, -0.05), (-0.95, -0.05)], 0.24, M)
+    # a pale chevron of the shield's old owners (one slanting band down each half: never two bands across each other)
+    prism(mark, [(-0.93, 0.62), (0.0, -0.28), (0.93, 0.62), (0.93, 0.12), (0.0, -0.80), (-0.93, 0.12)], 0.24, M)
 
 
 def weapon_rack(c, yaw, seed):
@@ -1305,7 +1311,7 @@ def weapon_rack(c, yaw, seed):
         if k == 1:
             shield_kite(P(px, -1.0, 2.5), yaw, m, mk, 0.18)
         else:
-            shield_round(tuple(P(px, -1.25, 2.2)), 10, 0.95, m, True, yaw, 0.2, mk)
+            shield_round(tuple(P(px, -1.25, 2.2)), 10, 0.95, m, True, yaw, 0.2, mk, front=True)
 
 
 def helmet_pole(c, seed):

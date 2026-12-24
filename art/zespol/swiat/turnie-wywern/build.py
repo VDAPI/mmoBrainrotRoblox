@@ -264,7 +264,7 @@ def bone_pile(c, n, seed, spread=1.6):
     for k in range(n):
         a = Vector((x + rr.uniform(-spread, spread), y + rr.uniform(-spread, spread), z + 0.2 + 0.15 * (k % 3)))
         an = rr.uniform(0, 6.28)
-        bone(a, a + Vector((math.cos(an), math.sin(an), rr.uniform(-0.1, 0.25))) * rr.uniform(1.2, 2.4),
+        bone(a, a + Vector((math.cos(an), math.sin(an), rr.uniform(-0.05, 0.05))) * rr.uniform(1.2, 2.4),
              rr.uniform(0.13, 0.2), 'kosc' if k % 3 else 'kosc2')
     if n >= 4:
         skull((x + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.5, 0.5), z + 0.1), rr.uniform(0, 6.28), 0.8, rr.random() > 0.4)
@@ -372,6 +372,13 @@ def crack(p, a, L, seed, w=0.55, z=0.0):
     """A glowing lava crack in the ash: one jagged split, wide in the middle and pinched at its ends, with a side branch,
     between low broken lips of slag."""
     rr = random.Random(seed)
+    nil = Vector()
+
+    def flat(m, q):
+        """a face without its doubled corners (the crack's pointed ends)"""
+        q = [v for i, v in enumerate(q) if (v - q[i - 1]).length > 1e-4]
+        if len(q) > 2:
+            K.face(m, q)
 
     def split(p, a, L, w, n):
         pts = [Vector((p[0], p[1], 0))]
@@ -380,26 +387,31 @@ def crack(p, a, L, seed, w=0.55, z=0.0):
             pts.append(pts[-1] + Vector((math.cos(a2), math.sin(a2), 0)) * L / n * rr.uniform(0.7, 1.3))
         lo, hi, lo2, hi2 = [], [], [], []
         for k, q in enumerate(pts):
+            end = k in (0, n)                       # both ends run out to a point in the ash
             d = (pts[min(k + 1, n)] - pts[max(k - 1, 0)]).normalized()
             sd = Vector((-d.y, d.x, 0))
             ww = w * (0.12 + math.sin(math.pi * (k + 0.3) / (n + 0.6))) * rr.uniform(0.7, 1.15)
-            lo.append(q - sd * ww + Vector((0, 0, z + 0.13)))
-            hi.append(q + sd * ww + Vector((0, 0, z + 0.13)))
-            o = ww + rr.uniform(0.35, 0.8)
+            o = ww + rr.uniform(0.35, 0.8) * min(1.0, 0.3 + 1.6 * w)      # (a thin side branch between thin lips)
+            if end:
+                ww = o = 0.0
+            lo.append(q - sd * ww + Vector((0, 0, z + (0.0 if end else 0.13))))
+            hi.append(q + sd * ww + Vector((0, 0, z + (0.0 if end else 0.13))))
             lo2.append(q - sd * o + Vector((0, 0, z - 0.12)))
             hi2.append(q + sd * o + Vector((0, 0, z - 0.12)))
         for k in range(n):
             up = Vector((0, 0, rr.uniform(0.05, 0.16)))
-            K.face('lawa', [lo[k], lo[k + 1], hi[k + 1], hi[k]])
+            flat('lawa', [lo[k], lo[k + 1], hi[k + 1], hi[k]])
             for e, f, sg in ((lo, lo2, 1), (hi, hi2, -1)):
-                m0, m1 = e[k] + up, e[k + 1] + up
+                m0, m1 = e[k] + (up if k else nil), e[k + 1] + (up if k < n - 1 else nil)
                 for q in ([f[k], f[k + 1], m1, m0], [m0, m1, e[k + 1], e[k]]):
-                    K.face('zuzel', q if sg > 0 else list(reversed(q)))
+                    flat('zuzel', q if sg > 0 else list(reversed(q)))
         return pts, a
     n = max(4, int(L / 1.9))
     pts, a = split(p, a, L, w * 0.75, n)
     if L > 7:
-        split(pts[n // 2], a + rr.choice((-0.9, 0.9)), L * 0.4, w * 0.45, 3)
+        b = a + rr.choice((-0.9, 0.9))
+        q = pts[n // 2] + Vector((math.cos(b), math.sin(b), 0)) * w * 0.5     # (it leaves from the crack's edge)
+        split(q, b, L * 0.4, w * 0.45, 3)
 
 
 def seep(x, y, R, z=0.0, rr=None):
@@ -829,8 +841,8 @@ def ramp():
         q = a.lerp(b, t)
         best = min((c for c in cells.values() if c[2] == 'edge' and c[1] > c[3] - 0.7), key=lambda c: (c[0] - Vector((q.x, q.y))).length)
         torch_post((best[0].x, best[0].y, best[1]), 300 + i)
-    p = Vector(RAMP[2]).lerp(Vector(RAMP[3]), 0.35)
-    round_shield((p.x, p.y + 0.6, p.z + 0.42), 1.1, (0.12, 0.05, 0.4), 'tarcza_z', scorch=True)
+    # (its rim on the edge of the column behind, its foot on the lower ones in front: measured on the mesh)
+    round_shield((-13.85, -12.8, 8.71), 1.1, (0.3, 0.0, 0.4), 'tarcza_z', scorch=True)
 
 
 def torch_post(c, seed):
@@ -943,8 +955,9 @@ def camp():
     # scattered shields (no blood): round, kite, one leaning on a rock, one face-down
     round_shield((cx - 6.0, cy + 9.0, 0.25), 1.3, (0.15, -0.1, 0.4), 'tarcza_n', scorch=True)
     round_shield((cx + 14.0, cy + 3.0, 0.25), 1.2, (-0.1, 0.12, 0.0), 'tarcza_r')
-    kite_shield((cx + 4.0, cy - 7.0, 0.2), 1.1, (-1.45, 0.0, 0.9), 'tarcza_z')
-    kite_shield((cx - 8.5, cy + 2.0, 1.4), 1.1, (-0.35, 0.0, 1.8), 'tarcza_n')
+    # (kite_shield turns its shape 90 degrees itself: 0 lies flat, -pi / 2 stands on the point)
+    kite_shield((cx + 4.0, cy - 7.0, 0.1), 1.1, (0.0, 0.0, 0.9), 'tarcza_z')
+    kite_shield((cx - 9.33, cy + 2.28, 1.42), 1.1, (-math.pi / 2 - 0.5, 0.0, 0.7), 'tarcza_n')
     rock('bazalt', (cx - 9.6, cy + 2.6, 0.6), (1.4, 1.1, 1.2), 1250, 9)
     round_shield((cx + 1.5, cy + 12.5, 0.25), 1.25, (0.1, 0.0, 2.0), 'tarcza_b', scorch=True)
     # a sword stuck in the ash, a broken spear, a helmet, a lantern post knocked askew
@@ -976,15 +989,30 @@ def stumps(items, seed):
                 ('bazalt', 'bazalt3', 'bazalt2', 'bazalt_r')[k % 4], cap=tilt == (0.0, 0.0), tilt=tilt, worn=0.25)
 
 
+def horn(pts, r):
+    """a great shed horn, ringed, pale where it broke off"""
+    P, q = [], []
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        for t in (0.0, 0.5):
+            f = (i + t) / (len(pts) - 1)
+            P.append(Vector(a).lerp(Vector(b), t))
+            q.append(r * (1 - f) ** 0.8 * (1.0 if t else 0.86))
+    K.tube('rog', P + [Vector(pts[-1])], q + [0.03], 6)
+    d = (P[0] - P[1]).normalized()
+    K.tube('kosc2', [P[0] - d * 0.05, P[0] + d * 0.4], [r * 0.8, r * 0.55], 6)
+
+
 def base_props():
     global GROUP
     GROUP = 'kosci'
     # the Elite's place (-4, -40.8, r 18.4) and the plaza (29, -40.5, r 14) stay free; the things stand on their rims
-    K.ribs((-12.5, -64.4, 0.0), 0.22, 13.0, 6.4, 61, pairs=7, broken=(2,))
-    K.drake_skull((-0.4, -63.2, 0.0), 2.2, 1.75)
+    K.ribs((-15.0, -63.6, 0.0), 0.22, 13.0, 6.4, 61, pairs=7, broken=(2,))
+    K.drake_skull((-2.9, -64.0, 0.0), 2.2, 1.75)
     K.ribs((41.5, -63.0, 0.0), 1.95, 12.0, 7.4, 62, pairs=6, broken=(1,))
     K.drake_skull((42.2, -53.6, 0.0), -0.9, 1.35)
     bone_pile((-42.0, -20.0, 0.0), 4, 65)
+    # (against the columns below; no collision, as the ribs)
+    horn([(6.3, -58.0, 0.72), (7.6, -56.9, 0.85), (9.1, -56.3, 1.35), (10.6, -56.2, 2.2), (11.8, -56.7, 3.3), (12.3, -57.5, 4.6)], 0.95)
     GROUP = 'rekwizyty'
     rr = random.Random(77)
     s = 3.35
@@ -993,6 +1021,8 @@ def base_props():
     stumps([(54.0, -57.5, 17.5), (54.0 + s * 0.97, -57.5 - s * 0.6, 12.5), (54.0 + s * 0.05, -57.5 - s * 1.05, 14.5),
             (54.0 + s * 0.92, -57.5 + s * 0.45, 9.5), (54.0 - s * 0.05, -57.5 + s * 1.02, 6.8), (54.0 - s * 0.95, -57.5 + s * 0.55, 3.6),
             (54.0 - s * 0.92, -57.5 - s * 0.5, 8.6), (54.0 - s * 0.9, -57.5 - s * 1.5, 3.0), (54.0 - s * 1.9, -57.5, 1.8)], 822)
+    # between the Elite's circle and the way in: columns broken and burnt by the fights
+    stumps([(10.9, -59.6, 8.8), (10.9 - s * 0.97, -59.6 - s * 0.6, 5.4), (10.9 + s * 0.03, -59.6 - s * 1.05, 6.9), (10.9 + s * 0.98, -59.6 - s * 0.52, 5.0)], 823)
     pole('bazalt_r', (-24.0, -58.5, 0.9), (-21.6, -55.8, 1.0), 1.25, 6, roll=0.52)
     # burnt ground and gouges of the fight, flat under the feet
     for k in range(16):
@@ -1003,6 +1033,7 @@ def base_props():
     K.scorch((-9.0, -46.0, 0.0), 5.4, 831, 'spalone', 'spalone2', 1.5, 0.3)
     K.scorch((9.5, -36.5, 0.0), 3.6, 832, 'spalone', None, 1.4, -0.5)
     K.scorch((33.0, -44.0, 0.0), 4.2, 833, 'spalone', 'spalone2', 1.3, 1.1)
+    K.scorch((9.5, -59.5, 0.0), 5.2, 835, 'spalone', 'spalone2', 1.35, 0.5)
     K.scorch((-2.5, -55.5, 0.0), 3.4, 834, 'spalone', None, 1.5, 0.1)
     for k, (x, y, a, L, n) in enumerate(((3.0, -45.5, 0.55, 8.0, 4), (-14.0, -36.0, -0.5, 6.5, 3), (24.0, -36.5, 2.3, 7.0, 4),
                                          (36.5, -36.5, 0.9, 5.5, 3), (-3.5, -51.5, 0.1, 6.0, 3))):

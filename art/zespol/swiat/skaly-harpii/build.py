@@ -351,7 +351,7 @@ def bone_pile(c, n, seed, spread=1.6):
     for k in range(n):
         a = Vector((x + rr.uniform(-spread, spread), y + rr.uniform(-spread, spread), z + 0.2 + 0.15 * (k % 3)))
         an = rr.uniform(0, 6.28)
-        bone(a, a + Vector((math.cos(an), math.sin(an), rr.uniform(-0.1, 0.25))) * rr.uniform(1.2, 2.4),
+        bone(a, a + Vector((math.cos(an), math.sin(an), rr.uniform(-0.05, 0.05))) * rr.uniform(1.2, 2.4),
              rr.uniform(0.13, 0.2), 'kosc' if k % 3 else 'kosc2')
     if n >= 4:
         skull((x + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.5, 0.5), z + 0.1), rr.uniform(0, 6.28), 0.8, rr.random() > 0.4)
@@ -625,6 +625,54 @@ def stack(x, y, z0, h, r0, rtop, rr, asp, rot, lean):
     return Vector((x + lean[0], y + lean[1], z0 + h))
 
 
+def fin(x, y, z0, h, r0, rr, rot, lean):
+    """A sharp crag without a nest: three upright slabs of split rock side by side, each broken across and set off a
+    little, its head struck off at a steep slant; low splinters round the foot. Returns the top."""
+    U, N = Vector((math.cos(rot), math.sin(rot), 0)), Vector((-math.sin(rot), math.cos(rot), 0))
+    tones = ('skala', 'skala3', 'skala2')
+    C = Vector((x, y, 0))
+
+    def slab(cen, half, thick, H, parts, m, slope, twist, shrink):
+        u, n = Matrix.Rotation(twist, 3, 'Z') @ U, Matrix.Rotation(twist, 3, 'Z') @ N
+        shape = [(-1.0, -0.35), (-0.55, -1.0), (0.6, -0.9), (1.0, -0.2), (0.7, 0.95), (-0.65, 0.85)]
+        shape = [(a * rr.uniform(0.88, 1.1), b * rr.uniform(0.88, 1.1)) for a, b in shape]
+        lo = -1.0
+        for p in range(parts):
+            last = p == parts - 1
+            hi = H * (p + 1) / parts * (1.0 if last else rr.uniform(0.9, 1.12))
+            off = u * rr.uniform(-0.45, 0.45) + n * rr.uniform(-0.3, 0.3) if p else Vector()
+            pts, head = [], []
+            for z in (lo, hi):
+                t = max(0.0, z) / H
+                k = 1 - shrink * t
+                for a, b in shape:
+                    q = C + cen * (1 - 0.35 * t) + Vector((lean[0], lean[1], 0)) * (t * H / h) + off + u * (a * half * k) + n * (b * thick * k)
+                    zz = z
+                    if z == hi and last:         # the struck-off head: high on one side, a chip gone from its corner
+                        zz = H - (1 + a * math.copysign(1, slope)) * half * k * abs(slope) - max(0.0, b) * thick * 0.5
+                    elif z == hi:
+                        zz = z + a * half * 0.08 * math.copysign(1, slope)
+                    pts.append(Vector((q.x, q.y, z0 + zz)))
+            if last:
+                i = max(range(6, 12), key=lambda i: pts[i].z)
+                j = 6 + (i - 6 + (1 if pts[6 + (i - 5) % 6].z > pts[6 + (i - 7) % 6].z else -1)) % 6
+                top_ = pts[i].copy()
+                pts[i] = top_.lerp(pts[j], 0.3) + Vector((0, 0, -0.1 * half))
+                pts.append(top_.lerp(sum(pts[6:12], Vector()) / 6, 0.16) + Vector((0, 0, -0.35)))
+            rockhull(m, pts, 0.5 if last or rr.random() < 0.5 else 0.0, 0.42)
+            lo = hi - 0.5
+    g = r0 * 0.4
+    side = rr.choice((-1, 1))
+    slab(Vector(), r0 * 0.60, g * 0.62, h, 3, tones[0], 0.95 * side, 0.0, 0.42)
+    slab(N * g * 1.15 + U * r0 * 0.12 * side, r0 * 0.56, g * 0.58, h * rr.uniform(0.66, 0.74), 2, tones[1], 0.8 * side, rr.uniform(-0.15, 0.15), 0.34)
+    slab(-N * g * 1.2 - U * r0 * 0.15 * side, r0 * 0.52, g * 0.6, h * rr.uniform(0.44, 0.54), 2, tones[2], -0.75 * side, rr.uniform(-0.15, 0.15), 0.28)
+    for k in range(3):
+        a = rot + 2 * math.pi * (k + rr.uniform(0.1, 0.5)) / 3
+        o = Vector((math.cos(a), math.sin(a), 0)) * r0 * 0.72
+        slab(o, r0 * rr.uniform(0.26, 0.34), r0 * rr.uniform(0.2, 0.26), h * rr.uniform(0.16, 0.3), 1, tones[k], rr.choice((-0.7, 0.7)), rr.uniform(-0.9, 0.9), 0.2)
+    return C + Vector((lean[0], lean[1], z0 + h))
+
+
 def spire(name, x, y, h, r0, seed, rtop=None, lean=(0.0, 0.0), pointed=False, z0=0.0, caps=0.85, blades=2):
     """A tall rock spire: a main faceted column with 2-4 lower side blades grown onto it (a crag, not a pillar),
     snow on the steps and blade tops, icicles under the lips. Returns the top centre (x, y, z) for a nest."""
@@ -636,7 +684,8 @@ def spire(name, x, y, h, r0, seed, rtop=None, lean=(0.0, 0.0), pointed=False, z0
     rot = rr.uniform(0, 3.14)
     mats = [('skala', 'skala2', 'skala3')[(seed + j) % 3] for j in range(3)]
     if pointed:
-        top, _ = column(x, y, z0, h, r0, rtop, rr, mats, asp, rot, lean, pointed, steps=caps * 1.2)
+        top = fin(x, y, z0, h, r0, rr, rot, lean)
+        blades = 0
     else:
         top = stack(x, y, z0, h, r0, rtop, rr, asp, rot, lean)
         blades = 0
@@ -760,11 +809,11 @@ def lie(z, p):
     return z + k * (0.75 * math.sin(0.12 * p.x + 0.10 * p.y + 1.0) + 0.4 * math.sin(0.27 * p.x - 0.21 * p.y))
 
 
-def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None, core=True, closed=False, cap=None):
+def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None, core=True, closed=False, cap=None, back=False):
     """One bed of a rock wall along `line` (points, the open air on its right hand): separate blocks with dark joints
     between them, each face broken into facets, its upper edge worn, its corners not square; `snow`: how far the bed
     over it stands back (snow lies drifted on that ledge). `top`: (x, y) -> the height that cuts the bed off (a climbing
-    path); `skip`: (x, y, z1) -> True where nobody sees the wall."""
+    path); `skip`: (x, y, z1) -> True where nobody sees the wall; `back`: the blocks closed behind (a wall standing free)."""
     pts = [Vector((p[0], p[1], 0)) for p in line]
     if closed:
         pts.append(pts[0])
@@ -799,7 +848,7 @@ def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None
             continue
         cutoff = top and min(ta - ha, tb - hb) < -0.01
         if not cutoff and thick and not through and cap is None:
-            q = rr.choice((0.0, 0.1, 0.25, 0.9))                   # broken lower
+            q = rr.choice((0.0, 0.1, 0.25, 0.9)) * (0 if back else 1)       # broken lower (a free wall: no holes through it)
             ta, tb = ta - q * rr.uniform(0.6, 1.2), tb - q * rr.uniform(0.6, 1.2)
         ta, tb = max(ta, za + 0.1), max(tb, zb + 0.1)
         if cap is not None:
@@ -833,6 +882,8 @@ def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None
         K.face(m, [F1, V(r1, zb), R1, E1, S1])
         if z0 > 0:
             K.face(m, [F1, F0, V(r0, za), V(r1, zb)])
+        if back:
+            K.face(m, [V(r1, zb), V(r0, za), R0, R1])
         if snow and not cutoff and rr.random() < 0.88:
             # a drift against the bed above, thinning out to the ledge's edge
             i0, i1 = rr.uniform(0.0, 0.12), rr.uniform(0.0, 0.12)
@@ -853,10 +904,13 @@ def bed(line, z0, z1, rr, k, depth=2.2, snow=0.0, top=None, skip=None, wide=None
             (a, na), (b, nb) = at(ls[-1] * i / n), at(ls[-1] * (i + 1) / n)
             if skip and skip((a.x + b.x) / 2, (a.y + b.y) / 2, z1):
                 continue
-            a, b = a - na * 0.8, b - nb * 0.8
+            a, b = a - na * (2.5 if back else 0.8), b - nb * (2.5 if back else 0.8)
             ta, tb = (min(z1, top(a.x, a.y)), min(z1, top(b.x, b.y))) if top else (z1, z1)
             if min(ta, tb) - 0.35 > z0 + 0.2:
-                K.face('rysa', [(a.x, a.y, z0 - 0.8), (b.x, b.y, z0 - 0.8), (b.x, b.y, tb - 0.35), (a.x, a.y, ta - 0.35)])
+                q = [Vector((a.x, a.y, z0 - 0.8)), Vector((b.x, b.y, z0 - 0.8)), Vector((b.x, b.y, tb - 0.35)), Vector((a.x, a.y, ta - 0.35))]
+                K.face('rysa', q)
+                if back:
+                    K.face('rysa', [p - na * 0.1 for p in reversed(q)])
 
 
 def outline(e, n=60):
@@ -1079,7 +1133,7 @@ def waterfall():
     zs = [-0.8, 2.6, 4.2, 7.4, 8.6, 12.4, 13.6, 17.6, 18.8, 22.4, top]
     for k, (z0, z1) in enumerate(zip(zs, zs[1:])):
         o = (0.9, -0.1)[k % 2] - 0.9 * z0 / top
-        bed([(-45.4 + o, -7.6 + 0.10 * z0), (-45.4 + o, 0.5), (-45.4 + o, 10.6 - 0.10 * z0)], z0, z1, rr, k, depth=5.0,
+        bed([(-45.4 + o, -7.6 + 0.10 * z0), (-45.4 + o, 0.5), (-45.4 + o, 10.6 - 0.10 * z0)], z0, z1, rr, k, depth=7.2, back=True,
             snow=0.9 if k % 2 == 0 else 0.0)
     # frozen cascade: bulging ice columns from the lip down to the pool
     for k in range(9):
@@ -1136,8 +1190,8 @@ def base_props():
     global GROUP
     GROUP = 'kosci'
     # (the plaza (-7.5, -37.4, r 18.5) and the Elite's circle (25, -35, r 14) stay free)
-    K.ribs((45.5, -31.0, 0.0), 1.95, 9.5, 5.4, 91, ('kosc', 'kosc2', 'kosc'), pairs=6, broken=(2,), char=False)
-    skull((43.4, -24.6, 0.05), 3.4, 1.45)
+    K.ribs((12.5, -51.0, 0.0), 0.16, 9.5, 5.4, 91, ('kosc', 'kosc2', 'kosc'), pairs=6, broken=(), char=False)
+    skull((20.4, -50.8, 0.05), 1.75, 1.45)
     bone_pile((-17.0, -23.2, 0.0), 5, 92)
     bone_pile((3.0, 27.0, PTOP + 0.5), 4, 94, 1.2)
     GROUP = 'piora'
@@ -1154,7 +1208,7 @@ def base_props():
                 pitch=-0.03, roll=rr.uniform(-0.05, 0.05))
     GROUP = 'rekwizyty'
     # boulders with snow round the edge of the base (the middle stays open)
-    for k, (x, y, s) in enumerate(((-41, -53, 2.4), (-21, -57, 1.6), (12, -57, 2.0), (30, -52, 1.5), (37.6, -20.8, 2.3),
+    for k, (x, y, s) in enumerate(((-41, -53, 2.4), (-21, -57, 1.6), (25, -57.5, 2.0), (30, -52, 1.5), (37.6, -20.8, 2.3),
                                    (-46, -22, 2.2), (-52, -30, 1.6), (56, -26, 2.0), (24, -18.0, 1.2), (-4, -58, 1.3),
                                    (-24.5, -20.8, 1.1))):
         boulder(('skala', 'skala2', 'skala3')[k % 3], (x, y, s * 0.35), (s * 1.4, s * 1.1, s), 1000 + k)
@@ -1214,7 +1268,7 @@ def layout():
     t1 = spire('iglica_1', 2.0, 50.0, 46.0, 11.0, 1, rtop=5.2, lean=(0.0, -2.5))       # the tallest, behind the plateau
     t2 = spire('iglica_2', -36.0, 36.0, 35.0, 9.5, 2, rtop=4.8, lean=(1.5, 0.0))
     t3 = spire('iglica_3', 38.0, 36.0, 41.0, 9.5, 3, rtop=4.8, lean=(-2.0, 0.0))
-    spire('iglica_4', -55.0, 2.0, 30.0, 11.5, 4, rtop=3.2, pointed=True, lean=(1.0, 0.0))  # the waterfall cliff
+    spire('iglica_4', -55.0, 2.0, 36.0, 11.5, 4, rtop=3.2, pointed=True, lean=(1.0, 0.0))  # the waterfall cliff
     t5 = spire('iglica_5', 53.0, 4.0, 30.0, 9.0, 5, rtop=4.2, lean=(-1.5, 0.0))
     t6 = spire('iglica_6', -50.0, -46.0, 25.0, 8.0, 6, rtop=3.8, lean=(1.5, 1.5))
     spire('iglica_7', 52.0, -48.0, 28.0, 8.0, 7, rtop=2.6, pointed=True, lean=(-1.5, 1.5))

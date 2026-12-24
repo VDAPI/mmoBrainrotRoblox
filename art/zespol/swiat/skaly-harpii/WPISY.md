@@ -3,11 +3,14 @@
 **v02 (2026-12-24, po ocenie krytyka 74).** Pliki v01 zostają. Obowiązuje ta część; opis v01 niżej jest historią
 (iglice, gniazda na nich i zachowanie harpii bez zmian).
 
-- Plik `v02.glb`, znacznik i nazwa modelu te same (`world_harpy_rocks_01`), **31 885 trójkątów**, 37 obiektów (każdy < 5 tys.).
+- Plik `v02.glb`, znacznik i nazwa modelu te same (`world_harpy_rocks_01`), **31 493 trójkąty**, 37 obiektów (każdy < 5 tys.).
 - **Płaskowyż:** ściany z warstw popękanych bloków z półkami i szczelinami, śnieg leży na samych ściankach skały.
 - **Rampa:** jeden zamknięty ciąg schodów z kamienia (stopnie ok. 0,4 studa) bez szpary między odcinkami, od wewnątrz
   dosunięty do skały. Punkty drogi jak w v01, wejście na płaskowyż otwarte.
 - **Iglice** z pionowych odłamów skały; **wodospad** na własnym warstwowym klifie.
+- **Poprawki po drugiej ocenie (76):** klif wodospadu zamknięty z tyłu i głębszy (7.2), bez czarnej szpary przy iglicy 4;
+  ostre iglice (4, 7, 9, 10, 11, 12) z pionowych płyt ze skośnie odłupanym czubkiem, iglica 4 wyższa (36); szkielet
+  z czaszką kozicy przeniesiony na skraj kręgu Elity (12.5, −51); kości w stosach leżą płasko.
 - **Gniazda** plecione z gałęzi, z piórami, szmatami i łupem (monety, puchary, klejnoty, skradziony sztandar na krzywym
   drzewcu bez poprzeczki).
 - Przesunięte: gniazdo_dol (−31.5, −44), gniazdo_plaskowyz (14.5, 4.0), latarnia myśliwych na szczycie słupka
@@ -19,7 +22,7 @@
 - Wspólne narzędzia kształtów obu modeli: `swiat/skalnik.py`.
 - Zdanie na kartę: „Skała jest teraz z popękanych warstw i półek, na górę prowadzą zamknięte kamienne schody, a w plecionych
   gniazdach leżą pióra i skradzione skarby.”
-- docs: 2026-12-24 swiat: Skały Harpii v02 (31 885 trójkątów), montaż `skaly-harpii/v02_montaz.png`.
+- docs: 2026-12-24 swiat: Skały Harpii v02 (31 493 trójkąty), montaż `skaly-harpii/v02_montaz.png`.
 
 ---
 

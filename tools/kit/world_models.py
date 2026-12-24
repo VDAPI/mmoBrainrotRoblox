@@ -1956,7 +1956,7 @@ CAMPS = {
     # campfire, the warchief's great tent, the training arena (its ring of stakes open to the camp), the drums and the
     # forge. The way from the gate to the fire and the ring along the palisade are free for the patrols.
     'world_orc_camp_01': {
-        'art': 'oboz-orkow/v02.glb', 'source': 'swiat.oboz-orkow v02', 'prefix': 'orki',
+        'art': 'oboz-orkow/v03.glb', 'source': 'swiat.oboz-orkow v03', 'prefix': 'orki',
         'mats': {'kamien': 'Slate', 'skora': 'Fabric', 'woda': 'Glass', 'oczodol': 'SmoothPlastic'},
         'transparent': {'orki_woda': 0.3},
         'shadowless': ['orki_ogien', 'orki_zar', 'orki_goraco', 'orki_flaga', 'orki_flaga_r', 'orki_lina'],
@@ -2999,7 +2999,8 @@ def wyvern_collision(objs, spec):
                               'bank': ramp_bank(WYVERN_RAMP, 6.0)})
     out += mesa_top(0, 16, 21.6, 16.6, 16.0)
     # the two horned skulls (turnie-wywern/build.py base_props); between the ribs one walks
-    out += [rotated_box(-0.4, -63.2, 1.7, 3.6, (0, 2.4), math.degrees(2.2)), rotated_box(42.2, -53.6, 1.3, 2.8, (0, 1.9), math.degrees(-0.9))]
+    out += [rotated_box(-2.9, -64.0, 1.7, 3.6, (0, 2.4), math.degrees(2.2)), rotated_box(42.2, -53.6, 1.3, 2.8, (0, 1.9), math.degrees(-0.9))]
+    out.append(rotated_box(-39.5, -30.5, 1.3, 1.1, (0, 1.9), 40.1))  # the burnt camp's stone with the kite shield leaned on it
     # the hollows between the columns a body falls into and cannot jump out of (tools/world_audit.luau: TRAP)
     out += pit_fill(out + way_cells(WYVERN_RAMP, 3.6, 3.0), 3.0, 4.4)
     return out

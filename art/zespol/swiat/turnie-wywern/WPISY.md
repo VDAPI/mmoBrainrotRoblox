@@ -3,13 +3,16 @@
 **v02 (2026-12-24, po ocenie krytyka 73).** Pliki v01 zostają. Obowiązuje ta część; opis v01 niżej jest historią
 (układ, gniazda na turniach i zachowanie wywern bez zmian).
 
-- Plik `v02.glb`, znacznik i nazwa modelu te same (`world_wyvern_crags_01`), **31 217 trójkątów**, 37 obiektów (każdy < 5 tys.).
+- Plik `v02.glb`, znacznik i nazwa modelu te same (`world_wyvern_crags_01`), **31 203 trójkąty**, 37 obiektów (każdy < 5 tys.).
 - **Rampa:** zamiast gładkiej deski z grzybkami na brzegach: grobla z popękanych sześciokątnych kolumn bazaltu, stopnie po
   ok. 0,6 studa, każda kolumna stoi w gruncie. Punkty i szerokość drogi jak w v01, wejście na płaskowyż otwarte.
 - **Jaja:** gładkie, zielonoszare, w ciemne cętki (dawne płytki wyglądały jak czaszki), w gniazdach plecionych z gałęzi,
   z wyściółką i skorupami.
 - **Miejsce Elity** (−4, −40.8), r 18.4 wolne: na skraju dwa osmalone szkielety z rogatymi czaszkami, spalony popiół,
   bruzdy po szponach, pęknięcia z żarem, niskie pieńki bazaltu.
+- **Poprawki po drugiej ocenie (80):** okrągła tarcza na rampie leży oparta o kolumnę, zielona tarcza leży płasko, niebieska
+  stoi na czubku oparta o kamień; za kręgiem Elity grupa 4 połamanych kolumn (10.9, −59.6) wys. 5–9 z wielkim zrzuconym
+  rogiem; zachodni szkielet i czaszka przesunięte do (−15, −63.6) i (−2.9, −64); szczeliny lawy kończą się ostrzem.
 - **Płaskowyż i turnie:** ściany z ciasno stojących kolumn różnej wysokości, z tyłu też.
 - Przesunięte: komin_1 (12.5, −26.6), komin_2 (47.5, −45.4), kufer, latarnia i szkielety zeszły z placów; miecz w obozie
   leży (stojący czytał się jak krzyż).
@@ -20,7 +23,7 @@
 - Wspólne narzędzia kształtów obu modeli (jaja, gniazda, żebra, czaszki, szpony, pęknięcia): `swiat/skalnik.py`.
 - Zdanie na kartę: „Rampa to teraz schody z popękanych bazaltowych kolumn, w plecionych gniazdach leżą cętkowane jaja,
   a miejsce Elity otaczają osmalone szkielety i ślady szponów.”
-- docs: 2026-12-24 swiat: Turnie Wywern v02 (31 217 trójkątów), montaż `turnie-wywern/v02_montaz.png`.
+- docs: 2026-12-24 swiat: Turnie Wywern v02 (31 203 trójkąty), montaż `turnie-wywern/v02_montaz.png`.
 
 ---
 
