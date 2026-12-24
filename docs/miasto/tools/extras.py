@@ -848,3 +848,5 @@ for _g in GARDENS:
         _rest = max(_rest.geoms, key=lambda q: q.area) if hasattr(_rest, "geoms") else _rest
         _g["poly"] = [(round(a, 1), round(b, 1)) for a, b in list(_rest.exterior.coords)[:-1]]
         _g["area"], _g["_p"] = round(_rest.area), _rest
+        if _g["kind"] == "formal":  # too narrow now for a garden with a walk and benches
+            _g["kind"] = "herbs"

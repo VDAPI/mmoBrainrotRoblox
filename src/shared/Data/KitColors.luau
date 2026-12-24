@@ -48,7 +48,7 @@ return table.freeze({
 	city_boulder_a_01 = table.freeze({ -- kwiaty-glazy v3_glaz_a.glb
 		kwi_glaz_a_jasny = "#8C867D",
 		kwi_glaz_a_kamien = "#757068",
-		kwi_glaz_a_mokry = "#3F3D39",
+		kwi_glaz_a_mokry = "#5F5B54",
 		kwi_glaz_a_porost = "#6B6E4B",
 	}),
 	city_boulder_b_01 = table.freeze({ -- kwiaty-glazy v3_glaz_b.glb
@@ -85,7 +85,7 @@ return table.freeze({
 		city_bridge_castle_01_stone_wet = "#45474A",
 	}),
 	city_bridge_mage_02 = table.freeze({ -- most-maga v5.glb
-		city_bridge_mage_01_crystal = "#7FB8FF",
+		city_bridge_mage_01_crystal = "#5A8CD2",
 		city_bridge_mage_01_joint = "#4A4846",
 		city_bridge_mage_01_lantern = "#FFB35C",
 		city_bridge_mage_01_metal = "#1E1E22",
