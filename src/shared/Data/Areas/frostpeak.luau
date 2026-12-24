@@ -140,7 +140,7 @@ end
 local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("climbers_camp", "climbersCamp", 0, -6, 1), -- before the torn tent of the fallen climbers
 	anchor("hunting_camp", "huntingCamp", 0, -10, 1), -- the heap of the order's armour, between the giants' huts
-	anchor("crystal_garden", "crystals", 0, -17, 1.5), -- on the lake's open ice before the crystals' cave
+	anchor("crystal_garden", "crystals", 0, -26, 1.5), -- (2026-12-24: 9 studs out from under the blocks) on the lake's open ice before the crystals' cave
 	-- between two offering altars (the brazier stands in the middle, the altars on a ring of 9)
 	anchor("temple_altars", "offeringAltars", -2.2, -5.6, 1.5),
 	-- 4 studs before the colossus's plinth (Logic/FrostpeakGen/Temple: its front at local z -1.6), in the sanctuary

@@ -8789,6 +8789,30 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
   czeka na Gwiezdną Suknię.
 
+- 2026-12-24 (okno umiejętności): podgląd w oknie ma podłogę, szerszy kadr (`FAR` w `SkillsWindow/Preview`) i słomiany manekin, w który trafia cios; gięte wiązki rysuje `ViewportFx.strip`. Manekin bez ramion (słup z poprzeczką czyta się jak krzyż).
+- 2026-12-24 (Pole Sideł): leżące wnyki są z brązu, z bursztynową płytką (bez Neonu, pilnuje tego sgvfx.spec) i cienkim drutem do następnego, dopóki leżą. Wyładowanie Arkanów: wir zamiast `runeMage` (trójkąty w kole).
+## 2026-12-24 miasto: poprawki po nocnych testach w grze
+- Klient przygotowuje otwarte mapy po jednej na klatkę (`TownDetailController.warmOpenWorld`): sześć naraz przekraczało limit czasu skryptu.
+  `TownTerrain` pomija płaskowyże, rampy i wodę poza zasięgiem punktu, `TownGen.all` liczy każdy punkt raz: te same liczby co do bitu, 4x szybciej.
+  Serwer robi pauzę po każdym modelu miasta (`TownModels.place` / `placeBridges` z `pace`).
+- Szablony modeli Blendera miasta w `Data/Kit` (`city_*` z wpisem w `KitColors`) dostają pół obrotu (`Kit.importTurned`): Import 3D kładzie
+  przód GLB na -Z, a wpisy (`turn`, `anchor`) zakładały +Z. Wpisów nie przepisujemy; nowe piszemy dalej dla przodu +Z.
+- Noc w mieście: jaśniejszy `cityNight`, `MapLooks.nightGrade` (kontrast dnia dusił cienie do czerni), latarnia uliczna 30 / 1,8, każde
+  światło „lamp” co najmniej `Config.LampLight` (18 / 1,4), światło przy każdym straganie i latarni cmentarza.
+- `LightBudget.Arrived`: światło, które przy streamingu dotarło po znaczniku, też wchodzi do budżetu i do cyklu nocy.
+### testmode: tryb testowy Studia (2026-12-24)
+- `/testmode` (tylko Studio, do końca Play): `DataService` odpina dane od profilu, więc ProfileStore zapisuje kopię z chwili
+  włączenia, a `HasDataStoreAccess()` mówi „nie”, co przełącza pocztę, gildie, nazwy, aukcje i rankingi na pamięć.
+  Wyłączyć się nie da, bo powrót do zapisu musiałby cofać stan gry; kończy go Stop.
 ## 2026-12-24 kreator: podgląd bez nakrycia głowy
 - „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
   cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
+- Strój na ciele B zawsze oddaje włosy do `AvatarBuild` (`CharacterLook.resolve`, `hooded`), nawet gdy jego zapasowy kit ma kaptur: Cień był łysy
+  w oknie „Wygląd”. Uszy za kołnierzem Najemnika Północy to część futra płaszcza, nie nakrycie głowy, więc zostają.
+
+
+## 2026-12-24 questy: drugie obejrzenie w Studio
+- Kryształ `crystal_garden` jest fioletowy, wyższy i pulsuje (reszta Kryształowego Serca jest niebieska), 9 studów przed blokami lodu (306, 612).
+- Kępka trawy w `DecorController` to 4–6 źdźbeł z jednego korzenia (`blades`); zielona trawa i kwiaty rosną tylko na Grass / LeafyGrass
+  (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
+- Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.

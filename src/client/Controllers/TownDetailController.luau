@@ -95,7 +95,6 @@ type Job = { entry: Entry, level: Level, distance: number, set: Set }
 
 local folder: Folder
 local sets: { [string]: Set } = {}
-local preparing = false
 local queue: { Job } = {}
 local stats = { builds = 0, detail = 0, near = 0, fine = 0, far = 0, lastMs = 0, prepareMs = 0 }
 local builtQuality: any = nil -- W29: the graphics level the current detail was built at
@@ -119,10 +118,9 @@ end
 -- Generates a map's Builds once per visit (same list as the server) and counts their parts per level.
 local function prepare(mapId: string)
 	local generate = GENERATORS[mapId]
-	if sets[mapId] or preparing or not generate then
+	if sets[mapId] or not generate then
 		return
 	end
-	preparing = true
 	local probe = FrameProbe.start()
 	local started = os.clock()
 	local map = Maps.get(mapId)
@@ -174,12 +172,11 @@ local function prepare(mapId: string)
 	end
 	sets[mapId] =
 		{ map = mapId, entries = list, origin = origin, kit = kit, dropSlot = dropSlotFor(origin), idle = true }
-	preparing = false
 	stats.prepareMs = (os.clock() - started) * 1000
 	FrameProbe.stop("TownDetail.prepare", probe)
 end
 
--- Open world: every open map's list and first terrain reads, once, under the join screen (see the top).
+-- Open world: every open map's list and first terrain reads, once, under the join screen (see the top). Yields.
 local warmed = false
 local function warmOpenWorld()
 	if warmed then
@@ -187,6 +184,8 @@ local function warmOpenWorld()
 	end
 	warmed = true
 	for _, id in WorldLayout.PROTO_OPEN do
+		-- 2026-12-24: a frame's rest before each map (night test: "Script timeout" when all of them ran in one go)
+		task.wait()
 		prepare(id)
 		local probe = FrameProbe.start()
 		MapTerrain.height(id, 0, 0)
@@ -275,7 +274,7 @@ local function tick()
 	end
 	for _, id in shown do
 		if not sets[id] then
-			prepare(id) -- one generation per tick at most when several are missing (`preparing` guards re-entry)
+			prepare(id) -- one generation per tick at most when several are missing
 			break
 		end
 	end

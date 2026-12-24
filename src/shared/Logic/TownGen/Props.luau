@@ -285,7 +285,8 @@ local function stall(st: any, ground: Ground): Build
 	bp:rbox(0.08, 1.2, 1.8, 4.6, 9.3, 6.5, 0, 0, 0, { c = st.color, m = "Fabric", lod = "detail", tag = "flag" })
 	-- hanging lantern
 	bp:box(0.8, 1, 0.8, 0, 6.3, -2.4, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
-	bp:light(0, 6.3, -2.4, "#FFB860", 12, 0.6, "lamp")
+	-- (2026-12-24: the market was near black at night: each stall lights its counter and the ground before it)
+	bp:light(0, 6.3, -3, "#FFB860", 22, 1.7, "lamp")
 	if key then
 		bp:endKit()
 	end

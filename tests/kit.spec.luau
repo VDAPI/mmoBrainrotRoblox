@@ -299,3 +299,14 @@ describe("Blender houses (miasto R10)", function()
 		expect(corners >= 4).toBe(true)
 	end)
 end)
+
+describe("Data/Kit.importTurned (2026-12-24)", function()
+	it("turns the city's Blender models, not the older packs with the turns read off the game", function()
+		for _, id in { "city_gate_03", "city_wall_03", "city_streetlamp_01", "city_townhouse_3f" } do
+			expect({ id, Kit.importTurned(id) }).toEqual({ id, true })
+		end
+		for _, id in { "city_house_01", "city_castle_01", "common_lantern_01", "common_spruce_01" } do
+			expect({ id, Kit.importTurned(id) }).toEqual({ id, false })
+		end
+	end)
+end)

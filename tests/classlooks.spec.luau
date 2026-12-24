@@ -300,7 +300,12 @@ T.describe("Class looks: resolve (S132)", function()
 		local kept = CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair
 		T.expect(kept ~= nil and kept.hooded == true).toBe(true)
 		hooded.kit = assert(hatted, "a kit with a head piece")
+		hooded.bodyB = nil
 		T.expect(CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair).toBeNil()
+		-- 2026-12-24: the new Shadow was bald in the look window without its hood: a body B outfit keeps the hair
+		hooded.bodyB = "cien"
+		local under = CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair
+		T.expect(under ~= nil and under.hooded == true).toBe(true)
 		local plain = CharacterLook.resolve(input("Warrior", { look = look })).hair
 		T.expect(plain ~= nil and plain.hooded == nil).toBe(true)
 	end)

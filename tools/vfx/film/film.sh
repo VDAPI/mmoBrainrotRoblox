@@ -2,7 +2,7 @@
 # Films skill effects with the game's own effect code (README.md). From the repo root:
 #   bash tools/vfx/film/film.sh OUT [--dist N] [--hits N] [--rank N] [--weapon type] [--ally] [--low] [--night]
 #        [--el fire|ice|lightning|poison|arcane|none] [--party N]
-#        [--extras] [--full] [--motion file.luau] [--no-mp4] [--label L] [--keep] -- id [id...]
+#        [--extras] [--full] [--motion file.luau] [--window] [--no-mp4] [--label L] [--keep] -- id [id...]
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
 [ $# -gt 0 ] || { sed -n 2,6p tools/vfx/film/film.sh; exit 2; }
@@ -12,6 +12,7 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do
 	case "$1" in
 		--dist|--hits|--rank|--weapon|--motion|--seed|--el|--party) sim+=("$1" "$2"); shift ;;
 		--low|--extras|--ally|--full) sim+=("$1") ;;
+		--window) sim+=("$1"); ren+=(--size 675x425 --no-mp4) ;;
 		--label|--size) ren+=("$1" "$2"); shift ;;
 		--night|--no-mp4) ren+=("$1") ;;
 		--keep) keep=1 ;;

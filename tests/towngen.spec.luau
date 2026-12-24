@@ -323,7 +323,7 @@ T.describe("Graveyard", function()
 		return false
 	end
 
-	T.it("stands complete: the wall, the buildings, 82 graves, five lights", function()
+	T.it("stands complete: the wall, the buildings, 82 graves, the lights", function()
 		T.expect(keys).toEqual({
 			["prop:graveWall"] = 35,
 			["prop:graveCorner"] = 8,
@@ -342,7 +342,7 @@ T.describe("Graveyard", function()
 			["prop:graveE"] = 8,
 			["tree:yew"] = 5,
 		})
-		T.expect(#b.bp.lights).toBe(5)
+		T.expect(#b.bp.lights).toBe(5 + 17) -- 2026-12-24: each grave lantern has its own
 		for _, l in b.bp.lights do
 			T.expect(l.tag).toBe("lamp")
 		end

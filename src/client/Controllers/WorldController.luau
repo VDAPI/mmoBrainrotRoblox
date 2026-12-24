@@ -133,6 +133,7 @@ local function environment(map: Maps.MapDef): ({ [string]: any }, { [string]: an
 		end
 	end
 	local n = night or day
+	local contrast, gradeBrightness = MapLooks.grade(look, t)
 	return {
 		ClockTime = clock,
 		Brightness = lerp(day.brightness, n.brightness, t),
@@ -152,8 +153,8 @@ local function environment(map: Maps.MapDef): ({ [string]: any }, { [string]: an
 	}, {
 		TintColor = mix(day.tint, n.tint, t),
 		Saturation = lerp(day.saturation, n.saturation, t),
-		Contrast = look.contrast,
-		Brightness = look.brightness,
+		Contrast = contrast,
+		Brightness = gradeBrightness,
 	}
 end
 

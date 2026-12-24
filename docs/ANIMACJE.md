@@ -124,6 +124,13 @@ czeka do 8 s na koniec trwającego ciosu, więc odpowiedź przychodzi z początk
 return game:GetService("ServerStorage").AdminCall:Invoke("boss cast vaelgrath flight")
 ```
 
+**Tryb testowy (`testmode`, tylko Studio):** Play zapisuje prawdziwe postacie, więc przed oglądaniem walk, jaskiń czy
+umiejętności jako **pierwszą** komendę wywołaj `AdminCall:Invoke("testmode")`. Od tej chwili do końca Play: profile
+zapisują się takie, jakie były przy włączeniu, poczta, gildie, aukcje i rankingi działają w pamięci, nie ma EXP, łupu,
+`bossSeen` ani prób bossów, a ciernie, riposta i odbicia nie działają. Konsola serwera przypomina o tym co minutę
+(`[TestMode]`), `Workspace:GetAttribute("TestMode")` = true. Wyłącza go tylko zatrzymanie Play. Kod: `src/server/TestMode.luau`,
+`Logic/TestMode`; nowy zapis poza `DataService.HasDataStoreAccess` musi pytać `TestMode.active()`.
+
 Ta sama komenda w czacie (`user_keyboard_input`: `textInput = "/animlab freeze 0.21"`, potem `Return`) idzie przez
 serwer, ale nic nie zwraca. Zrzut: `/animlab cam <nazwa>` (albo `cam` przez `AnimLabCall`), potem `screen_capture` bez
 parametrów kamery; jeśli `screen_capture` w Play uwzględnia `camera_position`, można podać liczby z `cam` wprost.
