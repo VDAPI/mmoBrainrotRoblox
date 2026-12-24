@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- How kit models meet the ground Roblox draws (Studio re-measure 2026-11-01). Pure.
 --   * `drawn`: the drawn ground is the height function at the 4-stud columns' centres, bilinear between them
 --     (Logic/TerrainLayers writes each column's surface at its centre's height), so on a steep slope it is not the

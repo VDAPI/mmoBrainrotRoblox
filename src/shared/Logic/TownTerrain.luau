@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Ground height of the starting city (S21): one pure function shared by the terrain writer (server), the house
 -- generator, NPC placement and the Lune tests. It matches the Python reference in docs/miasto/tools/plan.py
 -- (tests/fixtures/cityHeights.luau holds reference values).

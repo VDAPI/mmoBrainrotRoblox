@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Shared height function of the shaped regions (S45): one pure function per map built from its shape data
 -- (Data/Terrain/<map>, types in Data/Terrain/Types) and its roads, lakes, streams and sites (Data/Areas/<map>). The
 -- terrain writer (server), the layout and the generator (Logic/WorldGen), the monster groups (Logic/AreaSpawns via

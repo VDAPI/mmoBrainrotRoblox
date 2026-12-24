@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Height-function terrains by map (S26): the starting city (Logic/TownTerrain), the Whispering Meadows
 -- (Logic/MeadowsTerrain) and, since S45, every shaped region with a Data/Terrain/<map> (Logic/RegionTerrain). Maps
 -- without one (built from terrain primitives) answer nil / true, and callers keep their old behaviour (raycasts,

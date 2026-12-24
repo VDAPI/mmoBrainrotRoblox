@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Ground of a walked pass between two maps of the open world (S1 prototype, Data/WorldLayout; PLAN §3, §4): a
 -- corridor along the way's polyline (Data/WorldWays, world studs) with a walkable floor, steep rock walls on both
 -- sides and mountains behind them (shape: Data/Terrain/Passes). Pure, shared by:

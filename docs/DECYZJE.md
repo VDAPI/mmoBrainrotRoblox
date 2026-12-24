@@ -9010,3 +9010,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`CavePlan.doors`, `AreaSpawns.doorDistance`); przesunięcie po losowaniu, więc inne grupy zostają na miejscach.
 - 2026-12-24 (perf/budowa): budowa w tle bierze 5 ms na klatkę, gdy ktoś gra (12 ms, gdy ktoś czeka na krainę, 25 ms bez graczy; `Config.WorldBuild`); niezbudowaną krainę zamykają
   niewidzialne ściany. Długa praca czystego kodu na serwerze: `Steps.pause()` w pętli, nigdy pamięć podręczna wpisana przed końcem liczenia.
+- 2026-12-24 (lagi, teren): moduły matematyki terenu (`RegionTerrain`, `TerrainLayers`, `MapRim`, `TunnelCover`, `PassTerrain`, `PassGap`, `MapTerrain`, `KitSeat`,
+  `TownGeom`, `TownTerrain`, `MeadowsTerrain`, `LotPads`) mają `--!native` i `--!optimize 2`. Wynik generatorów bez zmian (porównane sumy 5 krain i miasta).
