@@ -1017,8 +1017,12 @@ byMap.ashen_lair = {
 			gaps = { { 120, 208 }, { 250, 300 } }, -- R03: open at the passage from the Chimneys too
 			unreachable = true,
 		},
-		-- the Larder's glowing crack by the west wall
-		{ kind = "crack", points = { -124, -148, -127, -158, -125, -168 }, width = 2 },
+		-- the Larder's glowing crack by the west wall, on the level ground at its foot (R06: its end climbed the wall)
+		{
+			kind = "crack",
+			points = { -123.5, -147.5, -123.2, -154, -122.4, -160, -121, -166, -119, -170.5 },
+			width = 2,
+		},
 		-- the Queen's Nest: the mound in the east niche ringed with lava under a great chimney
 		{ kind = "niche", x = 202, z = -162, r = 24, h = 40, dy = -6 },
 		{ kind = "terrace", x = 202, z = -162, r = 9, dy = 3, blend = 3 },

@@ -89,3 +89,15 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** `CaveShapes` i fixture bez zmian.
 - Rendery `vgra_2/3/5/6.jpg` pokazują teren z wokseli (taki, jaki rysuje gra), ale to nadal Blender, nie zrzut.
 - Liczby: 413 siatek, bez `fine` 332, 58801 unikalnych trójkątów, światła ≤ 40.
+
+## Poprawka po krytyku (R06, sale 5 i 6)
+- **Lawa w Spiżarni** to nie był model, tylko dwie płaskie deski `Crack_*` z `CaveDress/Kit` i ścieżka lawy w terenie, która wspinała się na zbocze (do ok. 3 st. w górę).
+  `CaveShapes`: linia `crack` przesunięta na płaski grunt u stóp ściany. Nowy `fissure` zastępuje `Crack_*` (lista w `cave_models.py`, światło w `place.json`): lawa w trzech tonach
+  (`egg`, `egg_m`, nowy `ember`) najwyżej 0,31 st. nad narysowaną podłogą, pod połamanymi płytami czarnej skorupy (do 0,7 st.). **Liczony z eksportu terenu: po jego zmianie zbudować na nowo.**
+  W innych salach tego modelu nie ma; krążki `Vent_*` i `LavaPool_*` leżą na płaskiej podłodze, bez zmian.
+- **`drift` zdjęty**: przy piasku głębszym o 2 st. (`CaveTerrain`) siatka wokseli nie ma już bazaltu w podłodze sali 3.
+- **Gniazdo Królowej**: prawe kolumny o 7,5 st. dalej w prawo; nowy `backdrop` (czarne kolumny wzdłuż tylnej ściany niszy, bez kolizji, też liczony z eksportu); `shaft` zdjęty w tej sali
+  (w Piaskowych Gniazdach zostaje); zdjęty `organ_01` przy 330 st., bo zasłania go `backdrop`. Odłamek w ścianie był skrajną kolumną `arch` 4–6: łuk węższy (1,16).
+- **`hang`**: każda kolumna pęknięta na trzy części różnej długości (wszystkie sale, ten sam model).
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Fixture `caveShapes` przeliczony, bez różnic.
+- Liczby: 415 siatek, bez `fine` 334, 59 881 unikalnych trójkątów, światła ≤ 40. `vgra_3.jpg` jest sprzed tej poprawki.
