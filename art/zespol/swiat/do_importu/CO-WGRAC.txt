@@ -537,3 +537,22 @@ Import 3D w Studio (oba pliki zastępują modele o tych samych nazwach; bez dzie
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
 (aleja kręgu ma własny teren), więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Turnie Wywern v02 i Skały Harpii v02, zastępują modele o tych samych nazwach)
+
+Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_wyvern_crags_01.glb       Turnie Wywern (Popielne Pustkowia): grobla z bazaltowych kolumn na płaskowyż, plecione
+                                  gniazda z cętkowanymi jajami, osmalone szkielety i ślady szponów wokół miejsca Elity;
+                                  31 203 trójkąty, 40 siatek (największa 4 762)
+  world_harpy_rocks_01.glb        Skały Harpii (Lodowe Szczyty): popękane warstwy skały, zamknięte kamienne schody na górę,
+                                  gniazda z piórami i skradzionym łupem; 31 493 trójkąty, 36 siatek (największa 4 654)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02: stare modele
+z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Obóz Popielnych Orków v03, zastępuje model o tej samej nazwie)
+
+  world_orc_camp_01.glb           tarcze na stojakach z szewronem zamiast krzyża, guzy tarcz od przodu; reszta bez zmian;
+                                  30 564 trójkąty, 35 siatek (największa 4 997)
+
+Kolizje i światła są te same co w v02, więc plik można wgrać osobno, w dowolnej chwili.

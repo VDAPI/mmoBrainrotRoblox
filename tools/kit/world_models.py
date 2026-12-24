@@ -1987,7 +1987,7 @@ CAMPS = {
     # campfire, the warchief's great tent, the training arena (its ring of stakes open to the camp), the drums and the
     # forge. The way from the gate to the fire and the ring along the palisade are free for the patrols.
     'world_orc_camp_01': {
-        'art': 'oboz-orkow/v02.glb', 'source': 'swiat.oboz-orkow v02', 'prefix': 'orki',
+        'art': 'oboz-orkow/v03.glb', 'source': 'swiat.oboz-orkow v03', 'prefix': 'orki',
         'mats': {'kamien': 'Slate', 'skora': 'Fabric', 'woda': 'Glass', 'oczodol': 'SmoothPlastic'},
         'transparent': {'orki_woda': 0.3},
         'shadowless': ['orki_ogien', 'orki_zar', 'orki_goraco', 'orki_flaga', 'orki_flaga_r', 'orki_lina'],
@@ -2279,6 +2279,33 @@ def ramp_bank(path, margin):
     return level
 
 
+def way_cells(path, half, step):
+    """The climbing path as columns of pit_fill's grid (it reads boxes only): the way a body stands on beside the rock"""
+    level = ramp_bank(path, half)
+    xs, ys = [p[0] for p in path], [p[1] for p in path]
+    out = []
+    for i in range(math.floor((min(xs) - half) / step), math.ceil((max(xs) + half) / step)):
+        for j in range(math.floor((min(ys) - half) / step), math.ceil((max(ys) + half) / step)):
+            z = level((i + 0.5) * step, (j + 0.5) * step)
+            if z is not None and z > 0:
+                out.append(box((i * step, (i + 1) * step), (j * step, (j + 1) * step), (0, z + 0.4)))
+    return out
+
+
+def mesa_top(cx, cy, a, b, z, step=3.0):
+    """The level top of a plateau (its outline a superellipse of the power 4) as rows of the grid's cells: ray_columns
+    gives a row its lowest cell, and at the rim that sank the feet of everybody on the row by a stud"""
+    out = []
+    for j in range(math.ceil((cy - b) / step), math.floor((cy + b) / step)):
+        far = max(abs(j * step - cy), abs((j + 1) * step - cy)) / b
+        if far < 1:
+            half = a * (1 - far ** 4) ** 0.25
+            x0, x1 = math.ceil((cx - half) / step) * step, math.floor((cx + half) / step) * step
+            if x1 > x0:
+                out.append(box((x0, x1), (j * step, (j + 1) * step), (0, z)))
+    return out
+
+
 HARPY_RAMP = [(-38, -18, 0), (-16, -15, 3.2), (6, -13, 6.4), (22, -10, 9.2), (29.5, -1, 11.6), (29.5, 9, 13.8),
               (21, 14, 14.6)]
 
@@ -2288,13 +2315,15 @@ def near_ramp(x, y, margin=4.2):
 
 
 def harpy_collision(objs, spec):
-    rock = ['harpie_plaskowyz', 'harpie_iglica_', 'harpie_polka_']
+    rock = ['harpie_plaskowyz', 'harpie_iglica_', 'harpie_polka_', 'harpie_wodospad']
     out = ray_columns(objs, {'names': rock, 'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_ramp})
     # the arch from its underside: its columns stood on the ground, an unseen wall under it
     out += ray_columns(objs, {'names': ['harpie_luk'], 'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'under': True})
     out += path_ramps(HARPY_RAMP, 3.2, 3.4)
     out += ray_columns(objs, {'names': rock + ['harpie_rampa'], 'step': 3.0, 'tol': 0.5, 'zmin': 1.2,
-                              'bank': ramp_bank(HARPY_RAMP, 6.0)})
+                              'bank': ramp_bank(HARPY_RAMP, 9.0)})
+    out += mesa_top(0, 14, 21.6, 16.6, 14.5)
+    out += pit_fill(out + way_cells(HARPY_RAMP, 3.5, 3.0), 3.0, 4.4)  # (as the wyvern crags': no hollow without a way out)
     return out
 
 
@@ -2519,12 +2548,13 @@ R09 = {
     # Lodowe Szczyty, Skały Harpii (frostpeak_harpyrocks): the plaza at the foot (A, open), the ramp (B) up the
     # plateau's flank, the plateau (C) with the mother's nest, the spires with the harpies' nests round it.
     'world_harpy_rocks_01': {
-        'art': 'skaly-harpii/v01.glb', 'source': 'swiat.skaly-harpii v01', 'prefix': 'harpie',
+        'art': 'skaly-harpii/v02.glb', 'source': 'swiat.skaly-harpii v02', 'prefix': 'harpie',
         'drop': ['world_harpy_rocks_01__ref'],
-        'mats': {'sciezka': 'Snow', 'skala': 'Slate', 'okno': 'Neon', 'lod2': 'Glass'},
-        'shadowless': ['harpie_lod_blask', 'harpie_klejnot', 'harpie_klejnot2', 'harpie_okno', 'harpie_pioro',
+        'mats': {'sciezka': 'Snow', 'skala': 'Slate', 'okno': 'Neon', 'lod2': 'Glass', 'rysa': 'Slate', 'slomka2': 'Grass',
+                 'jajo_w': 'SmoothPlastic'},
+        'shadowless': ['harpie_rysa', 'harpie_slomka2', 'harpie_lod_blask', 'harpie_klejnot', 'harpie_klejnot2', 'harpie_okno', 'harpie_pioro',
                        'harpie_pioro2', 'harpie_pioro3', 'harpie_szmata_b', 'harpie_szmata_n', 'harpie_szmata_r'],
-        'lights': [lamp((-40.4, -23, 4.9), 14, 1.2, '#FFA050')] + [
+        'lights': [lamp((-42.0, -22.0, 5.6), 14, 1.2, '#FFA050')] + [
             light(p, 11, 0.6, '#73D9FF', lamp=False) for p in
             [(-21, 9.5, 16), (18.5, 25.5, 15.7), (-39, -4, 2), (-38.5, 8.6, 1.6), (44, 10, 1.7)]],
         'clusters': [
@@ -2991,18 +3021,19 @@ def near_wyvern_ramp(x, y, margin=4.4):
 def wyvern_collision(objs, spec):
     """The rock as the harpies' (columns over a grid of rays down the plateau with its columns, the crags and the
     shelves; the ramp's path kept out) and the ramp as wedges along its path (turnie-wywern/build.py RAMP, 6.6 wide)
-    with its landings; the burnt camp's tents and gear, the victim's skeleton low (3) as the oasis's bones, the
-    chimneys' cones."""
-    rock = ['wywerny_plaskowyz', 'wywerny_turnia_', 'wywerny_polka_']
+    with its landings; the burnt camp's tents and gear, the
+    skulls, the chimneys' cones."""
+    rock = ['wywerny_plaskowyz', 'wywerny_turnia_', 'wywerny_polka_', 'wywerny_rekwizyty']  # (its stumps at the rims)
     out = ray_columns(objs, {'names': rock, 'step': 3.0, 'tol': 1.2, 'zmin': 1.2, 'keep_out': near_wyvern_ramp})
     out += path_ramps(WYVERN_RAMP, 3.3, 3.5)
     out += ray_columns(objs, {'names': rock + ['wywerny_rampa'], 'step': 3.0, 'tol': 0.5, 'zmin': 1.2,
                               'bank': ramp_bank(WYVERN_RAMP, 6.0)})
-    out.append(box((-30.5, -27.0), (30.8, 34.0), (0, 4)))  # the crack behind the plateau: too deep to climb out of
-    # 2026-12-23: the two hollows between the columns a body falls into and cannot jump out of (tools/world_audit.luau
-    # `pit=`); nobody gets to the other ones pit_fill finds
-    out += [b for b in pit_fill(out, 3.0) if any(b['x'][0] < x < b['x'][1] and b['y'][0] < y < b['y'][1]
-                                                 for x, y in ((-10.5, -7.5), (25.5, 4.5)))]
+    out += mesa_top(0, 16, 21.6, 16.6, 16.0)
+    # the two horned skulls (turnie-wywern/build.py base_props); between the ribs one walks
+    out += [rotated_box(-2.9, -64.0, 1.7, 3.6, (0, 2.4), math.degrees(2.2)), rotated_box(42.2, -53.6, 1.3, 2.8, (0, 1.9), math.degrees(-0.9))]
+    out.append(rotated_box(-39.5, -30.5, 1.3, 1.1, (0, 1.9), 40.1))  # the burnt camp's stone with the kite shield leaned on it
+    # the hollows between the columns a body falls into and cannot jump out of (tools/world_audit.luau: TRAP)
+    out += pit_fill(out + way_cells(WYVERN_RAMP, 3.6, 3.0), 3.0, 4.4)
     return out
 
 
@@ -3066,22 +3097,22 @@ R10 = {
     # tops, the breeding nest on the mesa (the mother), the ramp up the mesa's flank, the burnt prospectors' camp, lava
     # seeping from the crags' feet; the ash plaza (A) at the foot open towards the way in (-y).
     'world_wyvern_crags_01': {
-        'art': 'turnie-wywern/v01.glb', 'source': 'swiat.turnie-wywern v01', 'prefix': 'wywerny',
+        'art': 'turnie-wywern/v02.glb', 'source': 'swiat.turnie-wywern v02', 'prefix': 'wywerny',
         'drop': ['world_wyvern_crags_01__ref'],
-        'mats': R10_MAT,
-        'shadowless': ['wywerny_lawa', 'wywerny_zar', 'wywerny_plotno', 'wywerny_plotno_s', 'wywerny_slomka'],
+        'mats': dict(R10_MAT, spalone='Slate', spalone2='Slate', rysa='Slate', slomka2='Grass'),
+        'shadowless': ['wywerny_lawa', 'wywerny_zar', 'wywerny_plotno', 'wywerny_plotno_s', 'wywerny_slomka', 'wywerny_slomka2',
+                       'wywerny_rysa', 'wywerny_spalone', 'wywerny_spalone2'],
         'lights': [fire((-6.0, -38.0, 1.0), 14, 1.0, '#FF6A1A')] + [
-            fire(p, 8, 0.6, '#FF6A1A') for p in [(-8.0, -32.0, 2.2), (26.0, -38.0, 1.8), (-44.0, -4.0, 2.4),
+            fire(p, 8, 0.6, '#FF6A1A') for p in [(12.5, -26.6, 2.0), (47.5, -45.4, 2.2), (-44.0, -4.0, 2.4),
                                                  (-13.0, 28.0, 17.8), (46.0, 24.0, 2.0)]] + [
-            fire(p, 12, 0.9, '#FF6A1A') for p in [(7.6, 66.4, 1.0), (-44.1, 54.4, 1.0), (43.0, 30.0, 1.0),
-                                                  (-46.3, 8.7, 1.0), (56.0, -48.8, 1.0), (-61.4, -37.6, 1.0)]] + [
-            fire(p, 5, 0.5, '#FF8A2A') for p in [(-4.4, 26.2, 19.4), (40.5, 42.5, 45.9)]],
-        'fx': [{'kind': 'smoke', 'p': p, 'color': '#6E6862'} for p in [(-8.0, -32.0, 2.2), (26.0, -38.0, 1.8),
+            fire(p, 12, 0.9, '#FF6A1A') for p in [(9.2, 65.6, 1.0), (-44.8, 54.0, 1.0), (51.7, 34.4, 1.0),
+                                                  (-45.5, 7.6, 1.0), (59.2, -47.6, 1.0), (-61.5, -38.2, 1.0)]] + [
+            fire(p, 5, 0.5, '#FF8A2A') for p in [(-5.6, 27.3, 21.4), (40.1, 42.5, 46.7)]],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#6E6862'} for p in [(12.5, -26.6, 2.0), (47.5, -45.4, 2.2),
                                                                       (-44.0, -4.0, 2.4), (-13.0, 28.0, 17.8),
                                                                       (46.0, 24.0, 2.0)]],
         'clusters': [
             {'names': ['wywerny_oboz'], 'gap': 0.4, 'split': 0.6, 'low': 0.9, 'min': 2.4, 'minh': 1.2, 'top': 6},
-            {'names': ['wywerny_kosci'], 'gap': 1.5, 'split': 0.6, 'min': 8.0, 'minh': 2.0, 'top': 3},
             {'names': ['wywerny_komin_'], 'gap': 0.5, 'min': 2.0, 'minh': 1.0, 'top': 4},
         ],
         'collide_fn': wyvern_collision,
