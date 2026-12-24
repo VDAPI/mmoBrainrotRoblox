@@ -1,0 +1,16 @@
+Jaskinie R06: 8 jaskiń poprawionych po zrzutach z gry (8 plików GLB), import OD NOWA
+
+Nowe paczki zastępują stare o tych samych nazwach (stara paczka z nowym kodem oznacza brakujące modele).
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem AKTUALNY tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave; nowy skrypt włącza dwustronne rysowanie tkanin, sieci i paproci).
+Sprawdź liczbę siatek (bez znacznika __ref) i zapisz miejsce.
+
+  cave_pack_lair_01.glb         Leże Wywerny (siatki: 138)
+  cave_pack_crypt_01.glb        Krypta Zapomnianych (siatki: 133)
+  cave_pack_moss_01.glb         Jaskinia Mchów (siatki: 102)
+  cave_pack_barrow_01.glb       Kurhan Kultystów (siatki: 129)
+  cave_pack_forge_01.glb        Kuźnia Głębin (siatki: 142)
+  cave_pack_den_01.glb          Wilcza Nora (siatki: 117)
+  cave_pack_heart_01.glb        Serce Lodowca (siatki: 203)
+  cave_pack_hold_01.glb         Zamarznięta Twierdza (siatki: 248)

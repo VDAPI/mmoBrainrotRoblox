@@ -84,8 +84,8 @@ local GRAIN: { [string]: string } = {
 	feather = "Fabric",
 }
 local BARE = { Neon = true, Glass = true, Ice = true, Snow = true } :: { [string]: boolean }
-CaveModels.KNEE = 0.52 -- the brightness (highest channel) from which a colour is dimmed
-local ABOVE = 0.4 -- the share kept of what is over it
+CaveModels.KNEE = 0.48 -- the brightness (highest channel) from which a colour is dimmed
+local ABOVE = 0.32 -- the share kept of what is over it
 local CLOTH = 0.82 -- the saturation of dyed cloth
 
 function CaveModels.material(part: string, m: string): string

@@ -36,7 +36,7 @@ local CollectionService = game:GetService("CollectionService")
 -- Audit "Jaskinie" P4 (owner 2026-12-15): the rope back in the deepest room (Logic/CaveRooms.shortcut): a knotted rope
 -- from the floor into the dark of the ceiling with a coil at its foot and a small warm light. Tag "CaveShortcut"
 -- (attribute Cave): the client puts its prompt on it, TravelService.useCaveShortcut checks the distance.
-local ROPE = Color3.fromHex("#8A6A48")
+local ROPE = Color3.fromHex("#5E4830")
 local function shortcutRope(ctx: Build.Context, cave: Areas.Cave)
 	local spot = CaveRooms.shortcut(cave)
 	if not spot then
@@ -61,15 +61,15 @@ local function shortcutRope(ctx: Build.Context, cave: Areas.Cave)
 		ctx.parts += 1
 		return p
 	end
-	-- 2026-12-24: a slack rope with a knot every few studs (one straight rod read as a bare stick)
+	-- 2026-12-24: a slack rope with a knot every few studs (one straight rod read as a bare stick; so did a sway under half a stud)
 	-- (up into the ceiling: at 40 studs its end hung in the air of the higher rooms)
 	local cavern = CaveTerrain.get(cave.id)
 	local column = cavern and cavern.column(spot.x, spot.z)
 	local height = if column and column.open then column.ceiling - column.floor + 3 else 40
-	local pieces = math.clamp(math.round(height / 5), 5, 14)
+	local pieces = math.clamp(math.round(height / 3.5), 6, 18)
 	local function bend(k: number): Vector3
 		local y = height * k / pieces
-		return floor + Vector3.new(math.sin(k * 0.9) * 0.45, y, math.cos(k * 1.3) * 0.35)
+		return floor + Vector3.new(math.sin(k * 0.55) * 1.5, y, (math.cos(k * 0.4) - 1) * 0.8)
 	end
 	local rope: Part? = nil
 	for k = 1, pieces do

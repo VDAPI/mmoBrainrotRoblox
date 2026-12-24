@@ -8941,6 +8941,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (barwniki): skrypt gry nie może czytać `SurfaceAppearance.ColorMap` (uprawnienie Plugin, rzuca błąd); `BodyB.dyeMap`
   sprawdza tylko, czy mapa jest w miejscu. `ui_shop_10.png` ma id.
 
+## 2026-12-24 kreator i płynność
+- Na najwęższym telefonie sześć zakładek stoi bez ikon (`LookLayout.tabWidths`).
+- 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
+  programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
+  `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
+- 2026-12-24 (lagi): zegary HUD stoją, gdy nie ma czego liczyć: rząd efektów bez efektów, medalion bez długich wzmocnień; koszt umiejętności
+  oddaje tę samą zamrożoną tabelę, dopóki się nie zmieni. W Fusion świeża tabela zawsze znaczy „zmiana” i przelicza wszystko, co z niej czyta.
+- 2026-12-24 (lagi): ruch potworów liczy się rzadziej tam, gdzie tego nie widać (`Config.MonsterLook.beat`): do 50 studów od kamery co klatkę,
+  do 100 studów 30 razy, dalej 15 razy, za kamerą 8 razy na sekundę; bossowie zawsze co klatkę. `NpcPose.mul` rozpisane bez pętli, `mulInv`
+  zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
 ## 2026-12-24 postac R17: zbroja konia, zbroja lwa, Duszek
 - Rzędy `mountskin_dragonslayer` (v11) i `mountskin_lion_desert` (v4) mają te same nazwy modeli i te same kości co stare: do importu gracz widzi
   stary rząd, import go podmienia, kodu nie trzeba. Kolory wpisów w `Cosmetics` (butelkowa zieleń; mosiądz i turkus) widać tylko w oknach, nie na koniu.
@@ -8956,6 +8966,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
 - 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
 - 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.
+- 2026-12-24 (właściciel: „mi nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy”): zakładka „Postać” z gotowymi postaciami (`HeroLooks`) usunięta z kreatora;
+  portretów `ui_heroes_*` nie wgrywamy. Zamiast niej przyjdą proste, darmowe stroje startowe klas.
+- 2026-12-24 (jaskinie R06): materiał podłogi jaskini sięga o jeden woksel (4 st.) głębiej, bo teren jest rysowany `LIFT` niżej i pod cienkim piaskiem
+  wychodziła skała. Tkaniny (`__Fabric`) z paczek `cave_pack_*` sortownik ustawia jako dwustronne.
+- 2026-12-24 (jaskinie R06): światło tła ciemnych jaskiń podniesione (`Data/Maps`), bo tuż po teleporcie lampy Robloxa świecą z opóźnieniem; `CaveModels.tone`
+  ściemnia od jasności 0,48; lina powrotna w `CaveLayout` luźna i ciemna.
 
 ## 2026-12-24 kreator: stroje startowe
 - Właściciel: „nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy; 4–5 prostych defaultowych, reszta do kupienia”. Gotowe

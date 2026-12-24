@@ -55,6 +55,7 @@ return {
 			nalot = { color = "#6C6F78", m = "Slate" },
 			skala = { color = "#4A4C55", m = "Basalt" },
 		} :: any,
+		{ steel = { color = "#454B55", m = "Metal" } } :: any,
 		{ steel = { color = "#6C7480", m = "Metal" } } :: any,
 	},
 	posts = {},
@@ -168,8 +169,8 @@ return {
 			rot = -160,
 			s = { 2.05, 2.05, 2.05 },
 			lights = {
-				{ p = { 0, -17, 6 }, color = "#FFB35C", range = 40, brightness = 6 },
-				{ p = { -2, -20, 17 }, color = "#FFB35C", range = 40, brightness = 4.4 },
+				{ p = { 0, -15.5, 4 }, color = "#FFB35C", range = 40, brightness = 6 },
+				{ p = { 0, -23, 6 }, color = "#FF7A2A", range = 40, brightness = 5 },
 			},
 		} :: any,
 		{
@@ -177,7 +178,7 @@ return {
 			p = { -147, -4.6, 293 },
 			rot = 87,
 			s = { 0.75, 1, 1 },
-			lights = { { p = { 44.777, -10.256, 11.6 }, color = "#FFB35C", range = 40, brightness = 5.5 } },
+			lights = { { p = { 42.114, -10.361, 8.6 }, color = "#FFB35C", range = 40, brightness = 5.5 } },
 		} :: any,
 		{ model = "cave_forge_moulds_01", p = { -164, -4.6, 284.5 }, rot = -180, s = { 1.08, 1.08, 1.08 } } :: any,
 		{
@@ -237,7 +238,7 @@ return {
 		{ model = "cave_forge_pier_01", p = { 103.94, 4, 147.11 }, rot = -22.5, s = { 0.92, 0.92, 0.75 } } :: any,
 		{ model = "cave_forge_pier_01", p = { 136.39, 4, 179.56 }, rot = -67.5, s = { 0.92, 0.92, 0.75 } } :: any,
 		{ model = "cave_forge_paving_01", p = { 81, 4, 202.5 }, rot = 0, s = { 1.08, 1.08, 1.08 }, fine = true } :: any,
-		{ model = "cave_forge_armor_01", p = { 140.2, 4, 193.1 }, rot = -90, s = { 1, 1, 0.95 } } :: any,
+		{ model = "cave_forge_armor_01", p = { 140.2, 4, 193.1 }, rot = -90, s = { 1, 1, 0.95 }, paint = 2 } :: any,
 		{
 			model = "cave_forge_armorb_01",
 			p = { 140.2, 4, 211.9 },
@@ -252,10 +253,10 @@ return {
 			p = { 116.21, 4, 251.01 },
 			rot = -135,
 			s = { 1, 1, 0.95 },
-			paint = 2,
+			paint = 3,
 			lights = { { p = { -9.4, -15, 13 }, color = "#FFB35C", range = 38, brightness = 1.6 } },
 		} :: any,
-		{ model = "cave_forge_armor_01", p = { 90.4, 4, 261.7 }, rot = -180, s = { 1, 1, 0.95 }, paint = 2 } :: any,
+		{ model = "cave_forge_armor_01", p = { 90.4, 4, 261.7 }, rot = -180, s = { 1, 1, 0.95 }, paint = 3 } :: any,
 		{
 			model = "cave_forge_armorx_01",
 			p = { 71.6, 4, 261.7 },
@@ -263,7 +264,7 @@ return {
 			s = { 1, 1, 0.95 },
 			lights = { { p = { -9.4, -15, 13 }, color = "#A9C2E6", range = 38, brightness = 1.6 } },
 		} :: any,
-		{ model = "cave_forge_armorb_01", p = { 116.21, 4, 153.99 }, rot = -45, s = { 1, 1, 0.95 }, paint = 2 } :: any,
+		{ model = "cave_forge_armorb_01", p = { 116.21, 4, 153.99 }, rot = -45, s = { 1, 1, 0.95 }, paint = 3 } :: any,
 		{
 			model = "cave_forge_armor_01",
 			p = { 129.51, 4, 167.29 },
@@ -323,14 +324,14 @@ return {
 			p = { 285, 0, 27 },
 			rot = 0,
 			s = { 1.1, 1.1, 1.1 },
-			lights = { { p = { 0, 0, 12 }, color = "#FFB35C", range = 32, brightness = 1.8 } },
+			lights = { { p = { 0, 0, 18 }, color = "#FFB35C", range = 34, brightness = 1.8 } },
 		} :: any,
 		{
 			model = "cave_forge_brazier_01",
 			p = { 315, 0, -27 },
 			rot = 0,
 			s = { 1.1, 1.1, 1.1 },
-			lights = { { p = { 0, 0, 12 }, color = "#FFB35C", range = 32, brightness = 1.8 } },
+			lights = { { p = { 0, 0, 18 }, color = "#FFB35C", range = 34, brightness = 1.8 } },
 		} :: any,
 		{ model = "cave_forge_brazier_01", p = { 315, 0, 27 }, rot = 0, s = { 1.1, 1.1, 1.1 } } :: any,
 		{

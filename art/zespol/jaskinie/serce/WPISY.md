@@ -85,3 +85,17 @@ Gdzie ta część mówi co innego niż wyżej, obowiązuje ta część.
 - **5 Nory**: `burrow` to jeden duży otwór na osi wejścia: postrzępiony, trzy cofnięte pierścienie skały w ciemniejących tonach (`slate2`, `slate3`), tunel skręca w bok; obok tylko zasypana szpara przy posadzce. Druga duża nora z tego kadru zdjęta (dwie obok siebie wyglądały jak oczodoły), w jej miejscu `cluster_02`; druza stropu zdjęta, bo zasłaniała otwór. Nisze nor: (107, -156) r = 21, h = 36 i (24, -187) r = 10, h = 20.
 - `trail` usunięty (wyglądał jak krawężnik). `shedskin` od nowa: wylinka 75 st. wychodzi z otworu, pasy z ciemnymi fałdami, ogon z płetwą; materiał Fabric (`shed` / `shed2` / `shedl`), **nieprzezroczysta** (tabela materiałów wyżej jest w tym miejscu nieaktualna), bez kolizji.
 - **Liczby**: 121 ustawień, 418 siatek, bez `fine` 329, 59 980 unikalnych trójkątów, 26 świateł.
+
+### Trzecia poprawka (gałąź `zespol/jaskinie/serce-gra3`; ma pierwszeństwo przed punktami wyżej)
+- **3 Wylęgarnia**: jaja w `nest`, `nest_02`, `cradle` mają własne kolory (`OWN` / `EGGS` w `build.py`, nazwy części bez zmian): siatka #C062E6 / #E48EEA, łuski #4A3870 / #8672B8, światła przy nich różowe #E29AFF. Za potworami zaspa (nowy `drift` na końcu `features`) i blade `pipes` przy 216 st. (`fine`).
+- **4 Organy i wszystkie przejścia `mouth_02`** (8 sztuk): skała z „pyskiem i okiem” to była ta brama. Nowa: pionowe płyty różnej wysokości i trzy kliny między nimi, bez kamieni w nadprożu i bez sopli pod nim.
+- **5 Nory**: mniejsza nora (221 st.) o ok. 1/3 mniejsza, obrócona o 24 st. i zatkana lodem (`cluster`); duża ma jasne, zaśnieżone dno, skałę na końcu zamiast czerni (materiału `pit` już nie ma) i słabe niebieskie światło w głębi.
+- **6 Skarbiec**: `hoard` przy 50 st. (nisza w `CaveShapes` na (90, 185), **scalać razem**), większy; `treasure` przy 14 i 340 st., `spill` za skarbem. Zrzut z gry był od strony Smoczych Żeber: stamtąd skarb jest teraz na lewo od osi, od strony Organów na prawo. Złoto: #38230F / #8E6424 / #CF9A40, więcej ciemnych bruzd, dzbany i kielichy żebrowane (`flutes`).
+- **Liczby**: 123 ustawienia, 423 siatki, bez `fine` 330, 59556 unikalnych trójkątów, 27 świateł. `tests/fixtures/caveShapes.luau` odświeżony; wiki nie.
+
+### Czwarta poprawka (gałąź `zespol/jaskinie/serce-gra3`; ma pierwszeństwo przed punktami wyżej)
+- **`mouth_02` od nowa** (8 przejść): bryła skały wokół krzywego łuku, brzeg wpuszczony w ścianę, więc narożniki nad słupami są pełne (poprzednia wersja była z boku słupem z poziomą belką). Trzy kliny opadają na słupy; lewy słup to stopniowane płyty skalne, prawy to zamarznięty spływ. Tony: `cliffr` Glacier, `slate` Slate, `mid` Ice (zamiast `navy` / `deep` / `edge`). 362 trójkąty (było 480), bez zębów i sopli. Kolizja: dwa słupy, wolne 25,9 na osi.
+- **Przejście Skarbiec – Smocze Żebra**: brama przesunięta na (79,3; 144,4), obrót -5 st. (była 82; 139, -26,6): ściana jest tam skośna i lewa połowa łuku siedziała w skale.
+- **4 Organy**: kurtyna za `pipes` (5 sztuk, też sala 3) z ciemnego lodu `deep` / `mid` zamiast Neonu `dim`: nie ma płaskich jasnych plam, o 5 siatek mniej. Światło w lodzie zostaje tylko w dużych organach.
+- **5 Nory**: głąb nory w najciemniejszych tonach (`slate2`, `slate3`), światło w głębi 2 → 1,1. **6 Skarbiec**: talerz i kielichy w `treasure` i `hoard` bez ciemnych pasów.
+- **Liczby**: 123 ustawienia, 418 siatek, bez `fine` 326, 59438 unikalnych trójkątów, 27 świateł. `CaveShapes` bez zmian.
