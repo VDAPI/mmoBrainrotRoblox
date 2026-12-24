@@ -59,7 +59,7 @@ PAL = {
     'plotno': '#DCD0B2', 'plotno2': '#C2B494', 'lina': '#A8926A', 'czerwien': '#8C3A2A', 'sztandar': '#1E2A44',
     # fishing, board, props
     'siec': '#56625A', 'korek': '#C78E4A', 'ryba': '#9EAAB0', 'morze': '#3E6F8A', 'piasek': '#D8C48C',
-    'papier': '#E8DEC4', 'worek': '#B9A27A', 'braz': '#8E6A3A', 'metal': '#1E1E22', 'zloto': '#C9A050',
+    'papier': '#E8DEC4', 'worek': '#B9A27A', 'braz': '#8E6A3A', 'murawa': '#5E7A45', 'metal': '#1E1E22', 'zloto': '#C9A050',
     'smola': '#1C1A18', 'szczelina': '#1A1612',
     # emissive
     # v02: market goods, paving, awnings
@@ -601,7 +601,7 @@ def stilt_house(c, W, D, h1=8.0, h2=7.0, roofm='lupek', rise=None, seed=1, upper
             chimney(W / 2 - 1.6 + (0.4 if upper else 0), D / 4, top, top + rise + 1.6)
 
 
-def warehouse(c, W, D, H=10.0, roofm='dach', rise=None, hoist=True, seed=3):
+def warehouse(c, W, D, H=10.0, roofm='dach', rise=None, hoist=True, seed=3, old=False):
     """Big plank warehouse on the deck: stone-capped plinth, double barn doors to -Y, loft hoist on the +Y gable."""
     rr = random.Random(seed)
     with local((c[0], c[1], DZ), 0):
@@ -619,7 +619,10 @@ def warehouse(c, W, D, H=10.0, roofm='dach', rise=None, hoist=True, seed=3):
                 for x in (-ww / 2, ww / 2):
                     wall_box('belki', x - 0.45, x + 0.45, -0.35, 0.05, 0, H)
         rise = rise or W * 0.5
-        roof(W, D, H, rise, ov=1.4, mat=roofm, gable='deski', rows=5)
+        if old:     # v03: the town's sagging, mended roof
+            roof3(W, D, H, rise, roofm, sag=0.9, gable='deski', rows=4, seed=seed)
+        else:
+            roof(W, D, H, rise, ov=1.4, mat=roofm, gable='deski', rows=5)
         # front: big double doors (one ajar), lamp, sign board with a crate symbol
         with on_face(W, D, '-y'):
             dw, dh = 6.4, 7.0
@@ -1509,6 +1512,13 @@ def stall(c, rz, kind, awn=('czerwien', 'plotno')):
             xa = -2.8 + i * 5.6 / n
             xb = xa + 5.6 / n
             m = awn[i % 2]
+            if VER != 'v02':       # v03: cloth as two-sided sheets, the valance cut in scallops (awn_v3)
+                sg = -0.12 if i % 2 else 0.0
+                q = [(xa, -2.6, DZ + 4.4), (xb, -2.6, DZ + 4.4), (xb, 1.9, DZ + 5.6), (xa, 1.9, DZ + 5.6)]
+                v = [(xa, -2.62, DZ + 3.95 + sg), ((xa + xb) / 2, -2.66, DZ + 3.62 + sg), (xb, -2.62, DZ + 3.95 + sg), (xb, -2.6, DZ + 4.4), (xa, -2.6, DZ + 4.4)]
+                for f in (q, q[::-1], v, v[::-1]):
+                    poly(m, f)
+                continue
             hull(m, [(xx, -2.6, DZ + 4.35 + d) for xx in (xa, xb) for d in (0, 0.12)]
                  + [(xx, 1.9, DZ + 5.55 + d) for xx in (xa, xb) for d in (0, 0.12)])
             boxr(m, xa, xb, -2.68, -2.56, DZ + 3.75, DZ + 4.4)       # front valance
@@ -1602,17 +1612,20 @@ def crane(c, rz):
             hull('siec', [(sx * 1.3, sy * 0.9, 0.1) for sx in (-1, 1) for sy in (-1, 1)] + [(0, 0, 2.4)])
 
 
-def tavern(c, rz):
+def tavern(c, rz, body=None):
     """Tavern „Pod Mglistą Kotwicą”: big two-storey house, a one-storey taproom wing, two chimneys, a hanging
     sign with a mug, tables and benches with barrels in front."""
     global G
     G = 'karczma'
     W, D = 16.0, 12.0
     with at(c, rz):
-        stilt_house((0, 0), W, D, h1=8.0, h2=7.2, roofm='dachowka', seed=51, back=False)
-        stilt_house((W / 2 + 3.8, 1.2), 7.4, 9.0, h1=6.2, upper=False, roofm='dach', rise=4.2, seed=52, chim=False,
-                    lamp=False, back=False)
-        chimney(-W / 2 + 1.0, D / 4, 15.8, 15.8 + 0.62 * (W + 1.4) * 0.5 + 2.2)
+        if body:        # v03: its own crooked house
+            body()
+        else:
+            stilt_house((0, 0), W, D, h1=8.0, h2=7.2, roofm='dachowka', seed=51, back=False)
+            stilt_house((W / 2 + 3.8, 1.2), 7.4, 9.0, h1=6.2, upper=False, roofm='dach', rise=4.2, seed=52, chim=False,
+                        lamp=False, back=False)
+            chimney(-W / 2 + 1.0, D / 4, 15.8, 15.8 + 0.62 * (W + 1.4) * 0.5 + 2.2)
         for x in (-7.0, 1.2):
             win((x, -D / 2 - 0.02, 4.0), '-y', 1.8, 2.2, lit=True)
         # sign: bracket from the corner post, a board with a golden mug and an anchor
@@ -1637,14 +1650,15 @@ def tavern(c, rz):
                     boxr('stare2', -1.8, 1.8, s * 1.6 - 0.35, s * 1.6 + 0.35, 1.1, 1.3)
                     boxr('belki', -1.4, -1.1, s * 1.6 - 0.2, s * 1.6 + 0.2, 0, 1.1)
                     boxr('belki', 1.1, 1.4, s * 1.6 - 0.2, s * 1.6 + 0.2, 0, 1.1)
-                cyl('braz', (-0.6, 0.1, 2.25), 0.22, 0.55, 6)
-                cyl('braz', (0.7, -0.2, 2.25), 0.22, 0.55, 6)
+                if VER == 'v02':     # mugs3
+                    cyl('braz', (-0.6, 0.1, 2.25), 0.22, 0.55, 6)
+                    cyl('braz', (0.7, -0.2, 2.25), 0.22, 0.55, 6)
         for k, (bx, by_) in enumerate(((W / 2 - 1.2, -D / 2 - 1.3), (W / 2 + 0.8, -D / 2 - 1.5), (W / 2 - 0.2, -D / 2 - 1.4))):
-            barrel((bx, by_, DZ + (1.8 if k == 2 else 0)), 0.9)
+            (barrel if VER == 'v02' else barrel3)((bx, by_, DZ + (1.8 if k == 2 else 0)), 0.9)
     G = 'pomosty'
 
 
-def harbourmaster(c, rz):
+def harbourmaster(c, rz, body=None):
     """Harbourmaster's office (kapitanat): stone ground floor, plastered upper floor, red tile roof with a lookout
     turret, a flagpole, golden anchor over the door, a notice board of tides and fees."""
     global G
@@ -1652,7 +1666,10 @@ def harbourmaster(c, rz):
     W, D = 11.0, 10.0
     h1, h2 = 7.6, 6.8
     with at(c, rz):
-        stilt_house((0, 0), W, D, h1=h1, h2=h2, roofm='dachowka', seed=61, gm='kamien', back=False)
+        if body:
+            body()
+        else:
+            stilt_house((0, 0), W, D, h1=h1, h2=h2, roofm='dachowka', seed=61, gm='kamien', back=False)
         top = DZ + h1 + 0.6 + h2
         rise = (W + 1.4) * 0.62
         # quoins on the stone ground floor
@@ -1791,7 +1808,7 @@ def breakwater():
     hx, hy = pts[-1]
     cyl('kamien', (hx, hy, -2.0), 3.6, DZ + 2.0, 8, 3.4)
     cyl('kamien', (hx, hy, DZ), 1.8, 5.4, 8, 1.5)
-    cyl('czerwien', (hx, hy, DZ + 3.0), 1.68, 1.2, 8, 1.6)
+    cyl('rdza' if VER != 'v02' else 'czerwien', (hx, hy, DZ + 3.0), 1.68, 1.2, 8, 1.6)
     cyl('kamien2', (hx, hy, DZ + 5.4), 2.0, 0.4, 8)
     lantern((hx, hy, DZ + 6.6), 1.3, 300, 30)
     cyl('lupek', (hx, hy, DZ + 7.6), 1.3, 1.2, 4, 0.0, rot=(0, 0, math.pi / 4))
@@ -1904,7 +1921,7 @@ def land_town():
     G = 'pomosty'
 
 
-def build_all():
+def build_all(town=True):
     global G
     quay()
     piers()
@@ -1929,8 +1946,9 @@ def build_all():
     rowboat((-10.0, 31.0, 0.0), -0.2, 6.6, 2.5)
     rowboat((-43.0, -16.0, 0.0), 1.2, 6.2, 2.4, oars=False)
     G = 'pomosty'
-    with local((38.0, 0.0, 0.0)):       # v02: the cape moved east, past the new cargo quay
-        lighthouse()
+    if town:
+        with local((38.0, 0.0, 0.0)):       # v02: the cape moved east, past the new cargo quay
+            lighthouse()
     # v02: the town grows: new piers, cranes, fish market, ships, breakwater, the land side
     harbour_works()
     fish_market()
@@ -1944,8 +1962,9 @@ def build_all():
     rowboat((44.0, -12.0, 0.0), 0.3, 6.4, 2.5, oars=False)
     rowboat((-10.0, 50.0, 0.0), 1.1, 6.8, 2.6)
     G = 'pomosty'
-    breakwater()
-    land_town()
+    if town:
+        breakwater()
+        land_town()
 
 
 # ---------------------------------------------------------------- materials, objects, export
@@ -2225,6 +2244,8 @@ def render_all():
         ((-16.0, -36.0, 12.0), (-31.0, -58.0, 8.0), 24),         # (7) check: tavern
         ((42.0, -36.0, 13.0), (28.0, -57.0, 10.0), 24),           # (8) check: harbourmaster's office
     ]
+    if VER != 'v02':
+        shots = SHOTS3
     only = [int(c) for c in arg('--shots', '123')]
     for i, (loc, tgt, lens) in enumerate(shots, 1):
         if i not in only:
@@ -2240,7 +2261,1028 @@ def render_all():
         print('RENDER', sc.render.filepath)
 
 
+# ================================================================ v03: the town on the land, rebuilt
+# (2026-12-24, critics 63: a thin row of box houses with blank backs to the way in, no gate, no paving, a tiny market, a
+# toy lighthouse.) v03.glb holds only the game's second file, the town (`world_fog_harbor_town_01`); the harbour stays
+# v02. Kept: the front row's buildings and their doors, the five stalls, the lamps, the cape and the light's height.
+# New: the port gate under a galleon's stern, the town wall, two terraces 3 over the market with a second row of crooked
+# houses (gables to both sides), the paved market round the great anchor, cobbles, a weathered stone lighthouse.
+TZ = DZ + 3.0      # the terraces' level
+PAL.update({'tynk3': '#B7A27C', 'tynk4': '#98A3A3', 'tynk5': '#B08A76', 'okien2': '#6B3A2E', 'okien3': '#4F6B4A',
+            'rdza': '#6E4632', 'kadlub': '#5A3D28', 'kadlub2': '#43301F', 'pas': '#2F4652'})
+
+
+class warp:
+    """Local frame at c / rz whose new geometry is bent by f(point) -> point (crooked houses, sagging roofs)."""
+
+    def __init__(self, c, rz, f):
+        self.M = X() @ mtx(c, (0, 0, rz))
+        self.f = f
+
+    def __enter__(self):
+        self.n = {k: len(b.verts) for k, b in BM.items()}
+        XF.append(self.M)
+
+    def __exit__(self, *a):
+        XF.pop()
+        inv = self.M.inverted()
+        for k, b in BM.items():
+            for v in list(b.verts)[self.n.get(k, 0):]:
+                v.co = self.M @ Vector(self.f(inv @ v.co))
+
+
+def poly(m, pts):
+    b = bm(m)
+    b.faces.new([b.verts.new(X() @ Vector(p)) for p in pts])
+
+
+def shell(m, w, d, z0, z1, top=None, bot=None):
+    """The four sides of a box round the local origin, with a top / bottom only where it is seen."""
+    c = [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
+    for i in range(4):
+        a, b_ = c[i], c[(i + 1) % 4]
+        quad(m, (*a, z0), (*b_, z0), (*b_, z1), (*a, z1))
+    if top:
+        poly(top, [(*q, z1) for q in c])
+    if bot:
+        poly(bot, [(*q, z0) for q in c[::-1]])
+
+
+def lantern3(x, y, z, s=0.6, light=True, watts=120, rng=14):
+    """A small lantern: hood, glass, foot."""
+    with local((x, y, z), 0):
+        a = 0.55 * s
+        for i in range(4):
+            p, q = [(-a, -a), (a, -a), (a, a), (-a, a)][i], [(-a, -a), (a, -a), (a, a), (-a, a)][(i + 1) % 4]
+            quad('ogien', (p[0] * 0.65, p[1] * 0.65, -0.5 * s), (q[0] * 0.65, q[1] * 0.65, -0.5 * s), (*[v * 0.75 for v in q], 0.5 * s), (*[v * 0.75 for v in p], 0.5 * s))
+            poly('metal', [(p[0] * 1.2, p[1] * 1.2, 0.45 * s), (q[0] * 1.2, q[1] * 1.2, 0.45 * s), (0, 0, 1.15 * s)])
+        shell('metal', 1.0 * s, 1.0 * s, -0.75 * s, -0.5 * s, 'metal', 'metal')
+        if light:
+            LIGHTS.append((tuple(P((0, 0, 0))), watts, rng, (1.0, 0.66, 0.34)))
+
+
+def door3(x, w=3.0, h=5.6, lamp=True, y=0.0):
+    """An old plank door in a deep frame with iron straps and a lantern on a bracket."""
+    with local((x, y, 0), 0):
+        slat('belki', -w / 2 - 0.4, -w / 2, 0, h + 0.4, 0.32)
+        slat('belki', w / 2, w / 2 + 0.4, 0, h + 0.4, 0.32)
+        slat('belki', -w / 2 - 0.55, w / 2 + 0.55, h, h + 0.5, 0.4)
+        quad('drzwi', (-w / 2, -0.16, 0), (w / 2, -0.16, 0), (w / 2, -0.16, h), (-w / 2, -0.16, h))
+        for z in (h * 0.22, h * 0.74):
+            quad('metal', (-w / 2, -0.2, z), (w * 0.3, -0.2, z + 0.05), (w * 0.3, -0.2, z + 0.2), (-w / 2, -0.2, z + 0.28))
+        quad('drewno', (-0.06, -0.19, 0), (0.06, -0.19, 0), (0.06, -0.19, h), (-0.06, -0.19, h))
+        if lamp:
+            slat('metal', w / 2 + 0.8, w / 2 + 0.95, h + 0.1, h + 0.26, 1.15)
+            lantern3(w / 2 + 0.88, -1.05, h - 0.55, 0.62)
+
+
+def barrel3(c, s=1.0, m='drewno'):
+    x, y, z = c
+    hull(m, [(x + q * s * math.cos(2 * math.pi * (i + 0.5) / 6), y + q * s * math.sin(2 * math.pi * (i + 0.5) / 6), z + zz * s)
+             for i in range(6) for q, zz in ((0.78, 0.0), (0.95, 0.9), (0.78, 1.8))])
+
+
+def slat(m, x0, x1, z0, z1, d=0.25, y=0.0):
+    """Board on a wall (outward -Y): its front and the two long edges; the ends and the back are hidden."""
+    quad(m, (x0, y - d, z0), (x1, y - d, z0), (x1, y - d, z1), (x0, y - d, z1))
+    if x1 - x0 > z1 - z0:
+        quad(m, (x0, y - d, z1), (x1, y - d, z1), (x1, y, z1), (x0, y, z1))
+        quad(m, (x0, y, z0), (x1, y, z0), (x1, y - d, z0), (x0, y - d, z0))
+    else:
+        quad(m, (x0, y, z0), (x0, y - d, z0), (x0, y - d, z1), (x0, y, z1))
+        quad(m, (x1, y - d, z0), (x1, y, z0), (x1, y, z1), (x1, y - d, z1))
+
+
+def slope(m, x0, z0, x1, z1, w=0.42, d=0.2):
+    """Diagonal brace on a wall."""
+    s = Vector((x1 - x0, 0, z1 - z0)).normalized() * (w / 2)
+    n = Vector((-s.z, 0, s.x))
+    a, b_ = Vector((x0, -d, z0)), Vector((x1, -d, z1))
+    pts = [a - n, b_ - n, b_ + n, a + n]
+    if (pts[1] - pts[0]).cross(pts[2] - pts[0]).y > 0:
+        pts.reverse()
+    poly(m, pts)
+
+
+def win3(x, z, w=1.6, h=2.1, lit=True, shut='okiennice', box_=False, y=0.0):
+    """Window on a wall face (outward -Y): deep frame, glass, bars, hanging shutters, a flower box."""
+    with local((x, y, z), 0):
+        wall_box('belki', -w / 2 - 0.24, w / 2 + 0.24, -0.34, 0.05, -h / 2 - 0.26, h / 2 + 0.24)
+        quad('okno' if lit else 'drzwi', (-w / 2, -0.37, -h / 2), (w / 2, -0.37, -h / 2), (w / 2, -0.37, h / 2), (-w / 2, -0.37, h / 2))
+        quad('belki', (-0.09, -0.42, -h / 2), (0.09, -0.42, -h / 2), (0.09, -0.42, h / 2), (-0.09, -0.42, h / 2))
+        for zb in (h / 8,):
+            quad('belki', (-w / 2, -0.41, zb - 0.07), (w / 2, -0.41, zb - 0.07), (w / 2, -0.41, zb + 0.07), (-w / 2, -0.41, zb + 0.07))
+        if shut:
+            for s in (-1, 1):
+                a, b_ = s * (w / 2 + 0.26), s * (w / 2 + 0.26 + w * 0.5)
+                pts = [(a, -0.32, -h / 2 - 0.1), (b_, -0.62, -h / 2 - 0.1), (b_, -0.62, h / 2 + 0.1), (a, -0.32, h / 2 + 0.1)]
+                poly(shut, pts if s > 0 else pts[::-1])
+        if box_:
+            wall_box('drewno', -w / 2 - 0.2, w / 2 + 0.2, -0.95, -0.3, -h / 2 - 0.75, -h / 2 - 0.28)
+            for k, m in enumerate(('zielen', 'koral')):
+                hull(m, [(-0.4 + k * 0.8 + dx, -0.62 + dy, -h / 2 - 0.3) for dx in (-0.42, 0.42) for dy in (-0.3, 0.3)]
+                     + [(-0.4 + k * 0.8, -0.66, -h / 2 + 0.22 + 0.12 * (k % 2))])
+
+
+def roof3(W, D, ez, rise, mat='lupek', ov=1.3, sag=0.5, hip=0.0, rows=4, segs=3, seed=1, gable='tynk', over=None):
+    """Old gabled roof, ridge along Y: stepped shingle courses with mended patches, a bell-cast at the eaves, a sagging
+    ridge, half-hipped ends (hip = the share of the slope cut off), boards along the gables."""
+    rr = random.Random(seed * 7 + 3)
+    dark = {'lupek': 'lupek_l', 'dach': 'dach_l', 'dachowka': 'dachowka_l'}[mat]
+    hw, hd = W / 2 + ov, D / 2 + (ov * 0.8 if over is None else over)
+    drop = rise / (W / 2) * ov * 0.72
+    zr, ze = ez + rise, ez - drop
+    th = 1.0 - hip
+    sg = [sag * (1 - (2 * k / segs - 1) ** 2) + rr.uniform(-0.08, 0.08) for k in range(segs + 1)]
+
+    def p(s, t, k, up=0.0):
+        y = -hd + 2 * hd * k / segs
+        if t > th and k in (0, segs):
+            y += (1 if k == 0 else -1) * (t - th) / max(hip, 1e-6) * hip * hw * 0.8
+        bell = 0.55 * max(0.0, 0.3 - t) ** 2 / 0.09
+        return (s * hw * (1 - t) + s * 0.25 * up, y, ze + (zr - ze) * t + bell - sg[k] * (0.35 + 0.65 * t) + up)
+
+    ts = sorted({r / rows for r in range(rows + 1)} | ({th} if hip else set()))
+    for s in (-1, 1):
+        for r in range(len(ts) - 1):
+            ta, tb = ts[r], ts[r + 1]
+            for k in range(segs):
+                m = dark if rr.random() < 0.3 else mat
+                q = [p(s, ta, k, 0.34), p(s, ta, k + 1, 0.34), p(s, tb, k + 1, 0.06), p(s, tb, k, 0.06)]
+                poly(m, q if s > 0 else q[::-1])
+                q = [p(s, ta, k, -0.12), p(s, ta, k + 1, -0.12), p(s, ta, k + 1, 0.34), p(s, ta, k, 0.34)]
+                poly(dark, q if s > 0 else q[::-1])
+        q = [p(s, 0, 0, -0.1), p(s, 0, segs, -0.1), p(s, th, segs, -0.1), p(s, th, 0, -0.1)]
+        poly('belki', q[::-1] if s > 0 else q)
+    for k, e in ((0, -1), (segs, 1)):
+        for s in (-1, 1):
+            a, b_ = Vector(p(s, 0, k, 0.1)), Vector(p(s, th, k, 0.1))
+            u, o, w = Vector((0, 0, 0.3)), Vector((0, e * 0.3, 0)), Vector((0, 0, 0.42))
+            q = [a - w + o, b_ - w + o, b_ + u + o, a + u + o]
+            poly('belki', q if (e < 0) == (s < 0) else q[::-1])
+            q = [a - w, b_ - w, b_ - w + o, a - w + o]
+            poly('belki', q if (e < 0) == (s < 0) else q[::-1])
+            q = [a + u + o, b_ + u + o, b_ + u - o, a + u - o]
+            poly('belki', q if (e < 0) == (s < 0) else q[::-1])
+        if hip:
+            q = [p(-1, th, k, 0.12), p(1, th, k, 0.12), p(1, 1, k, 0.1)]
+            poly(dark, q if e < 0 else q[::-1])
+        g = [(-W / 2, e * D / 2, ez - 0.1), (W / 2, e * D / 2, ez - 0.1)]
+        xt = W / 2 * hip
+        g += [(xt, e * D / 2, ez + rise * th - 0.25), (-xt, e * D / 2, ez + rise * th - 0.25)] if hip else [(0, e * D / 2, zr - 0.2)]
+        if gable:
+            poly(gable, g if e < 0 else g[::-1])
+    for k in range(segs):
+        a, b_, dn = Vector(p(1, 1, k, 0.5)), Vector(p(1, 1, k + 1, 0.5)), Vector((0, 0, 0.55))
+        for s in (-1, 1):
+            o = Vector((s * 0.45, 0, 0))
+            q = [a - dn + o, b_ - dn + o, b_, a]
+            poly('belki', q if s > 0 else q[::-1])
+    return zr
+
+
+def timbers(ww, h, z0, style, wins, shut, rr, boxes=False, flat=False):
+    """The frame of one storey's face (outward -Y): rails, posts at the bays, braces by style, windows in the bays."""
+    n = max(2, int(round(ww / 3.1)))
+    if flat:       # a side to the next house: the frame painted flat
+        board = lambda m, x0, x1, za, zb, d: quad(m, (x0, -0.1, za), (x1, -0.1, za), (x1, -0.1, zb), (x0, -0.1, zb))
+    else:
+        board = slat
+    board('belki', -ww / 2, ww / 2, z0, z0 + 0.5, 0.28)
+    board('belki', -ww / 2, ww / 2, z0 + h - 0.5, z0 + h, 0.28)
+    for i in range(n + 1):
+        if flat and i in (0, n):
+            continue
+        x = -ww / 2 + 0.3 + i * (ww - 0.6) / n
+        board('belki', x - 0.28, x + 0.28, z0 + 0.5, z0 + h - 0.5, 0.24)
+    bw = (ww - 0.6) / n
+    for i in range(n):
+        xa, xb = -ww / 2 + 0.6 + i * bw, -ww / 2 + i * bw + bw
+        if i in wins:
+            lit = rr.random() < 0.72
+            win3((xa + xb) / 2, z0 + h * 0.54, min(1.7, bw - 1.0), h * 0.36, lit, shut if bw > 2.9 else None, boxes and lit)
+        elif style == 'k':
+            slope('belki', xa, z0 + 0.6, xb, z0 + h * 0.5)
+            slope('belki', xb, z0 + h * 0.5, xa, z0 + h - 0.5)
+        elif style == 'v':
+            slope('belki', xa, z0 + 0.6, xb, z0 + h - 0.6) if i < n / 2 else slope('belki', xb, z0 + 0.6, xa, z0 + h - 0.6)
+        else:
+            board('belki', xa, xb, z0 + h * 0.5 - 0.18, z0 + h * 0.5 + 0.18, 0.2)
+            slope('belki', xa, z0 + 0.5, xb, z0 + h * 0.5) if i % 2 else slope('belki', xb, z0 + 0.5, xa, z0 + h * 0.5)
+
+
+def stone_face(ww, h, rr, k=0.5, m='kamien'):
+    """Rubble on a stone ground floor (outward -Y): proud stones of other tones, quoins at the corners."""
+    for _ in range(int(ww * h * 0.055 * k * 2)):
+        x, z, w = rr.uniform(-ww / 2 + 1.2, ww / 2 - 1.2), rr.uniform(0.6, h - 0.7), rr.uniform(0.6, 1.1)
+        hh = rr.uniform(0.3, 0.45)
+        quad(rr.choice(('kamien2', 'k_dark', 'k_dark')), (x - w, -0.06, z - hh), (x + w * 0.9, -0.06, z - hh * 0.8),
+             (x + w, -0.06, z + hh), (x - w * 0.8, -0.06, z + hh * 0.9))
+
+
+def house3(c, rz, W, D, hs, wall='tynk', low='kamien', roofm='lupek', seed=1, z=DZ, lean=(0.0, 0.0), sag=0.6, jet=0.8,
+           hip=0.0, pitch=0.72, style=('k', 'v'), shut='okiennice', side='y', doors='-y', door_x=None, chim=(0.28, 0.25),
+           fwins=(0, 2), bwins=(0, 2), swins=(1,), boxes=True, low_wins=True, back_door=False, rows=4, lamp=True, gwin=True,
+           bay=False, top_wall=None):
+    """A crooked town house at c (its foot at z), the front (door) to local -Y: a stone or plank ground floor, one or two
+    jettied timber storeys, each a little out of line, a sagging steep roof (side 'y': its gables front and back, 'x':
+    its eaves). Every face is finished: the town is seen from the road, the lanes and the quay."""
+    rr = random.Random(seed)
+    H = sum(hs) + 0.5 * (len(hs) - 1)
+    lx, ly = lean
+
+    def bend(q):
+        t = max(0.0, q.z) / H
+        return (q.x + lx * t * t + 0.1 * math.sin(q.z * 0.6 + seed) * min(1, t * 3), q.y + ly * t * t, q.z)
+    with warp((c[0], c[1], z), rz, bend):
+        h1 = hs[0]
+        shell(low, W, D, 0 if z == DZ else -0.4, h1)
+        dx = -W / 4 if door_x is None else door_x
+        for f, ww in (('-y', W), ('+y', W), ('-x', D), ('+x', D)):
+            with on_face(W, D, f):
+                slat('k_dark', -ww / 2 - 0.12, ww / 2 + 0.12, 0, 0.7, 0.14)
+                if low.startswith('k'):
+                    stone_face(ww, h1, rr)
+                else:
+                    for i in range(1, int(ww / 1.7)):
+                        if rr.random() < 0.45:
+                            x = -ww / 2 + i * 1.7
+                            quad(rr.choice(('stare', 'drewno', 'szczelina')), (x - 0.13, -0.05, 0.7), (x + 0.13, -0.05, 0.7), (x + 0.13, -0.05, h1 - 0.1), (x - 0.13, -0.05, h1 - 0.1))
+                    for s in (-1, 1):
+                        slat('belki', s * ww / 2 - 0.4, s * ww / 2 + 0.4, 0, h1, 0.16)
+                if f == doors:
+                    door3(dx, lamp=lamp)
+                    boxr('kamien2', dx - 1.9, dx + 1.9, -1.2, 0, 0, 0.22)
+                    if low_wins:
+                        win3(ww / 4 + 0.3 if dx < 0 else -ww / 4 - 0.3, 4.0, 1.9, 2.3, True, shut)
+                elif f in ('-y', '+y'):
+                    if back_door:
+                        door3(ww / 5, 2.6, 5.2, lamp=False)
+                    win3(-ww / 4, 4.0, 1.6, 1.9, rr.random() < 0.8, shut)
+                elif rr.random() < 0.75:
+                    win3(rr.uniform(-1, 1), 4.2, 1.3, 1.6, rr.random() < 0.6, None)
+        zz, w, d = h1, W, D
+        for i, h in enumerate(hs[1:]):
+            w, d = w + 2 * jet * (0.55 if i else 1), d + 2 * jet
+            with local((rr.uniform(-0.15, 0.15), rr.uniform(-0.1, 0.1), 0), rr.uniform(-0.022, 0.022)):
+                for f, ww in ((doors, w if doors[1] == 'y' else d),):       # joist ends under the jetty
+                    with on_face(w, d, f):
+                        for k in range(4):
+                            x = -ww / 2 + 1.0 + k * (ww - 2.0) / 3
+                            wall_box('belki', x - 0.28, x + 0.28, 0.02, jet + 0.05, zz - 0.45, zz + 0.05)
+                shell('belki', w, d, zz, zz + 0.5, bot='belki')
+                wm = (top_wall or wall) if i else wall
+                shell(wm, w - 0.12, d - 0.12, zz + 0.5, zz + 0.5 + h)
+                for f, ww, ws in (('-y', w, fwins), ('+y', w, bwins), ('-x', d, swins), ('+x', d, swins)):
+                    with on_face(w, d, f):
+                        timbers(ww, h, zz + 0.5, style[i % len(style)], ws, shut, rr, boxes and f in ('-y', '+y') and i == 0, flat=f in ('-x', '+x') and doors[1] == 'y' and side == 'y')
+                if bay and i == 0:        # an oriel on brackets over the door
+                    with on_face(w, d, doors):
+                        bz = zz + 0.9
+                        hull(wall, [(sx * bw_, yy, zq) for sx in (-1, 1) for bw_, yy in ((1.9, 0), (1.3, -1.5)) for zq in (bz, bz + h - 1.6)])
+                        hull('belki', [(sx * bw_, yy, bz) for sx in (-1, 1) for bw_, yy in ((2.0, 0), (1.4, -1.6))] + [(0, 0, bz - 2.0), (0, -0.4, bz - 1.4)])
+                        hull(roofm, [(sx * bw_, yy, bz + h - 1.6) for sx in (-1, 1) for bw_, yy in ((2.3, 0), (1.6, -1.9))] + [(-1.4, 0, bz + h - 0.3), (1.4, 0, bz + h - 0.3)])
+                        win3(0, bz + (h - 1.6) / 2, 1.9, (h - 1.6) * 0.66, True, None, y=-1.42)
+            zz += 0.5 + h
+        gm = top_wall or wall if len(hs) > 1 else low if low.startswith('st') else wall
+        rw, rd = (w, d) if side == 'y' else (d, w)
+        rise = rw * pitch
+        with local((0, 0, 0), 0 if side == 'y' else math.pi / 2):
+            roof3(rw, rd, zz, rise, roofm, sag=sag, hip=hip, seed=seed, gable=gm, rows=rows)
+            for f in ('-y', '+y'):       # the gables' own frame and window
+                with on_face(rw, rd, f):
+                    t = 1 - hip
+                    slat('belki', -rw * 0.27, rw * 0.27, zz + rise * 0.42, zz + rise * 0.42 + 0.4, 0.22)
+                    slat('belki', -rw / 2, rw / 2, zz - 0.1, zz + 0.4, 0.26)
+                    for s in (-1, 1):
+                        slope('belki', s * rw * 0.12, zz + 0.4, s * rw * 0.2, zz + rise * 0.42)
+                    if gwin:
+                        win3(0, zz + rise * 0.21, 1.3, min(1.7, rise * 0.26), rr.random() < 0.75, None)
+        if chim:
+            cx, cy = chim[0] * w, chim[1] * d
+            zt = zz + rise * (0.75 + 0.3)
+            with local((cx, cy, 0), 0):
+                shell('k_dark', 1.9, 1.7, zz, zt)
+                shell('kamien', 2.4, 2.2, zt - 0.05, zt + 0.4, 'szczelina', 'kamien')
+                shell('glina', 0.8, 0.8, zt + 0.4, zt + 1.3, 'szczelina')
+
+
+def dormer(x, y, z, face, roofm='lupek', w=2.6):
+    """A dormer standing out of a roof's slope (its window's sill at z)."""
+    with local((x, y, z), {'-y': 0.0, '+x': math.pi / 2, '+y': math.pi, '-x': -math.pi / 2}[face]):
+        boxr('tynk2', -w / 2, w / 2, 0, 3.4, -0.6, 2.4)
+        slat('belki', -w / 2 - 0.1, w / 2 + 0.1, -0.5, -0.2, 0.2)
+        win3(0, 1.05, 1.3, 1.6, True, None)
+        for s in (-1, 1):
+            hull(roofm, [(s * (w / 2 + 0.5), yy, 2.1 + d) for yy in (-0.7, 4.2) for d in (0, 0.25)] + [(0, yy, 3.9 + d) for yy in (-0.7, 4.2) for d in (0, 0.25)])
+        poly('tynk2', [(-w / 2, 0, 2.3), (w / 2, 0, 2.3), (0, 0, 3.8)])
+
+
+# ---------------------------------------------------------------- paving, terraces, wall
+def cobbles(x0, x1, y0, y1, z, seed, sx=2.7, sy=1.8, mats=('bruk', 'bruk2', 'bruk', 'bruk', 'bruk2', 'k_dark'), keep=None, along='x'):
+    """Rows of worn, uneven stones over a dark bed (tops only)."""
+    rr = random.Random(seed)
+    if along == 'y':
+        with local((0, 0, 0), 0):
+            pass
+    ny = max(1, int(round((y1 - y0) / sy)))
+    dy = (y1 - y0) / ny
+    for j in range(ny):
+        x = x0 - (rr.uniform(0, sx) if j % 2 else 0)
+        while x < x1 - 0.3:
+            w = rr.uniform(0.72, 1.3) * sx
+            a, b_ = max(x, x0), min(x + w, x1)
+            x += w
+            if b_ - a < 0.6:
+                continue
+            c = ((a + b_) / 2, y0 + (j + 0.5) * dy)
+            if keep and not keep(*c):
+                continue
+            zz = z + rr.uniform(0.0, 0.07)
+            g = 0.09
+            e = [rr.uniform(0, 0.16) for _ in range(8)]
+            quad(rr.choice(mats), (a + g + e[0], y0 + j * dy + g + e[1], zz), (b_ - g - e[2], y0 + j * dy + g + e[3], zz),
+                 (b_ - g - e[4], y0 + (j + 1) * dy - g - e[5], zz), (a + g + e[6], y0 + (j + 1) * dy - g - e[7], zz))
+
+
+def bed(x0, x1, y0, y1, z):
+    quad('k_dark', (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z))
+
+
+MARKET = (-20.0, 20.0, -88.0, -50.0)
+TERRACES = ((-100.0, -21.0), (21.0, 85.0))     # x ranges; y from the wall to the lane
+TY0, TY1 = -96.0, -72.0
+
+
+def paving3():
+    global G
+    G = 'bruk'
+    b0, b1 = DZ + 0.05, DZ + 0.13
+    bed(-106.0, 89.0, -50.3, -42.2, b0)
+    cobbles(-106.0, 89.0, -50.2, -42.3, b1, 31, 2.9, 1.95)
+    x0, x1, y0, y1 = MARKET
+    bed(x0, x1, y0, y1 - 0.3, b0)
+    ax, ay = ANCHOR
+    # the market: rows of stones, a ring of light flags round the anchor
+    cobbles(x0, x1, y0, y1 - 0.4, b1, 32, 2.7, 1.85, keep=lambda x, y: math.hypot(x - ax, y - ay) > 8.6)
+    for r0, r1, n, m in ((5.0, 6.7, 14, ('kamien2', 'kamien')), (6.85, 8.4, 18, ('bruk2', 'bruk'))):
+        for k in range(n):
+            a0, a1 = 2 * math.pi * (k + 0.06) / n, 2 * math.pi * (k + 0.94) / n
+            quad(m[k % 2], (ax + r0 * math.cos(a0), ay + r0 * math.sin(a0), b1), (ax + r1 * math.cos(a0), ay + r1 * math.sin(a0), b1),
+                 (ax + r1 * math.cos(a1), ay + r1 * math.sin(a1), b1), (ax + r0 * math.cos(a1), ay + r0 * math.sin(a1), b1))
+    # the way in: through the gate out to the coast road, wheel flags in the middle
+    bed(-5.4, 5.4, -104.0, y0, b0)
+    cobbles(-5.4, 5.4, -104.0, y0, b1, 33, 2.4, 1.7)
+    # the lane behind the front row, dirt between sparse stones
+    rr = random.Random(34)
+    for a, b_ in ((-100.0, -21.0), (21.0, 85.0)):
+        for k in range(int((b_ - a) / 3.4)):
+            x, y = a + (k + 0.5) * 3.4 + rr.uniform(-0.5, 0.5), rr.uniform(-71.0, -68.4)
+            w, h = rr.uniform(0.8, 1.5), rr.uniform(0.6, 1.0)
+            quad(rr.choice(('bruk', 'k_dark', 'bruk2')), (x - w, y - h, b0), (x + w, y - h * 0.8, b0), (x + w * 0.8, y + h, b0), (x - w * 0.9, y + h, b0))
+
+
+def stone_run(a, b_, z0, z1, thick=1.6, seed=1, batter=0.35, cope=True, face=1, courses=2, step=5.0, ivy=False):
+    """A run of old rubble wall from a to b_: uneven stones by courses on the outer face, a rough coping. face +1: the
+    seen side is to the left of a -> b_, 0: both sides."""
+    rr = random.Random(seed)
+    a, b_ = Vector((a[0], a[1], 0)), Vector((b_[0], b_[1], 0))
+    d = b_ - a
+    L = d.length
+    n = max(1, int(round(L / step)))
+    with local((a.x, a.y, 0), math.atan2(d.y, d.x)):
+        for s in ((1, -1) if face == 0 else (face,)):
+            for i in range(n):
+                xa, xb = i * L / n, (i + 1) * L / n
+                for c in range(courses):
+                    za, zb = z0 + (z1 - z0) * c / courses, z0 + (z1 - z0) * (c + 1) / courses
+                    ya = s * (thick / 2 + batter * (1 - c / courses))
+                    yb = s * (thick / 2 + batter * (1 - (c + 1) / courses))
+                    q = [(xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb)]
+                    poly(rr.choice(('kamien', 'kamien', 'kamien', 'skala')), q if s < 0 else q[::-1])
+                    if rr.random() < 0.7:       # proud stones
+                        x, z, w, h = rr.uniform(xa + 0.8, xb - 0.8), rr.uniform(za + 0.5, zb - 0.4), rr.uniform(0.5, 1.0), rr.uniform(0.3, 0.5)
+                        y = s * (abs(ya) + 0.02)
+                        q = [(x - w, y, z - h), (x + w, y, z - h * 0.8), (x + w * 0.8, y, z + h), (x - w, y, z + h * 0.8)]
+                        poly(rr.choice(('kamien2', 'k_dark', 'mech')), q if s < 0 else q[::-1])
+        if ivy:           # ivy hanging over the coping
+            s = face
+            for i in range(n):
+                if rr.random() < 0.5:
+                    x, w = rr.uniform(1.5, L - 1.5), rr.uniform(1.2, 2.4)
+                    for j in range(2):
+                        dp = rr.uniform(1.4, 2.6) * (1 if j else 0.7)
+                        rock('mech' if j else 'zielen', (x + j * w * 0.9, s * (thick / 2 + 0.35), z1 + 0.6 - dp * 0.75), (w, 0.55, dp), seed * 31 + i * 2 + j, 8)
+        if cope:
+            for i in range(n):
+                xa, xb = i * L / n + 0.06, (i + 1) * L / n - 0.06
+                h = rr.uniform(0.45, 0.95)
+                boxr(('kamien2', 'kamien')[i % 2], xa, xb, -thick / 2 - 0.25, thick / 2 + 0.25, z1, z1 + h, (rr.uniform(-0.03, 0.03), rr.uniform(-0.02, 0.02), 0))
+
+
+WALL = {'w': [(-19.5, -96.0), (-44.0, -97.2), (-70.0, -96.6), (-92.0, -95.0), (-101.5, -86.0), (-103.0, -70.0)],
+        'e': [(21.5, -96.0), (44.0, -97.0), (68.0, -96.4), (80.0, -94.0), (86.5, -84.0), (88.0, -70.0)]}
+STAIRS = (((-21.0, -81.0), (1, 0), 6.0), ((21.0, -81.0), (-1, 0), 6.0), ((-64.0, -72.0), (0, 1), 6.0), ((64.0, -72.0), (0, 1), 6.0))
+
+
+def terraces():
+    """Two terraces 3 over the market: the lawn and the walk before the second row, retaining walls, stairs, rails;
+    the town wall round them."""
+    global G
+    G = 'taras'
+    for k, (xa, xb) in enumerate(TERRACES):
+        out = WALL['we'[k]]
+        s = -1 if k == 0 else 1
+        inner = xb if k == 0 else xa
+        pts = [(inner, TY1), (inner, TY0)] + [(x, y) for x, y in out[1:]] + [(out[-1][0], TY1)]
+        pts = [(x, y, TZ) for x, y in pts]
+        poly('mech', pts if s > 0 else pts[::-1]) if False else None
+        poly('murawa', pts[::-1] if k == 0 else pts)
+        # the walk before the houses
+        lo, hi = min(xa, xb) + (3.0 if k == 0 else 0), max(xa, xb) - (0 if k == 0 else 0)
+        bed(lo, hi, -78.6, TY1 - 0.6, TZ + 0.05)
+        cobbles(lo, hi, -78.6, TY1 - 0.7, TZ + 0.12, 41 + k, 3.0, 2.2)
+        # retaining walls: to the lane (its stairs' gap) and to the market (its stairs' gap)
+        gx = -64.0 if k == 0 else 64.0
+        lane = sorted(((inner, gx - s * 3.0), (gx + s * 3.0, out[-1][0])), key=lambda q: abs(q[0]))
+        for j, (p0, p1) in enumerate(lane):
+            a, b_ = (p0, p1) if p0 > p1 else (p1, p0)
+            stone_run((a, TY1), (b_, TY1), DZ, TZ + 0.1, 1.2, 50 + j + 4 * k, 0.25, courses=1, face=-1)
+        for j, (p0, p1) in enumerate((((inner, TY1), (inner, -78.0)), ((inner, -84.0), (inner, -90.0)))):
+            stone_run(p0, p1, DZ, TZ + 0.1, 1.2, 60 + j + 4 * k, 0.25, courses=1, face=(1 if k == 0 else -1))
+        # the rail along the lane and the market
+        rr = random.Random(70 + k)
+        for a, b_ in ((inner, gx - s * 3.4), (gx + s * 3.4, out[-1][0] - s * 1.0)):
+            n = max(2, int(abs(b_ - a) / 8.0))
+            for i in range(n + 1):
+                x = a + (b_ - a) * i / n
+                with local((x, TY1, 0), 0):
+                    shell('belki', 0.44, 0.44, TZ + 0.4, TZ + 3.1 + rr.uniform(-0.1, 0.15), 'belki')
+                if i:
+                    x0 = a + (b_ - a) * (i - 1) / n
+                    beam('stare2', (x0, TY1, TZ + 2.8), (x, TY1, TZ + 2.8 + rr.uniform(-0.12, 0.12)), 0.2, 0.34)
+    for (x, y), (dx, dy), w in STAIRS:         # four worn steps out of each terrace
+        with local((x, y, 0), math.atan2(dy, dx)):
+            for i in range(4):
+                zt = TZ - (i + 1) * 0.6
+                boxr(('kamien2', 'kamien')[i % 2], i * 1.15, (i + 1) * 1.15 + 0.08, -w / 2 + 0.05 * i, w / 2 - 0.04 * i, DZ, zt)
+            for q in (-w / 2 - 0.6, w / 2 + 0.6):
+                boxr('kamien', -0.4, 1.4, q - 0.6, q + 0.6, DZ, TZ + 1.4)
+                boxr('kamien2', -0.6, 1.6, q - 0.8, q + 0.8, TZ + 1.4, TZ + 1.8)
+    G = 'mur'
+    for key, pts in WALL.items():
+        for i, (a, b_) in enumerate(zip(pts, pts[1:])):
+            f = 1 if key == 'w' else -1
+            stone_run(a, b_, DZ - 0.6, TZ + 2.2, 1.8, 80 + i + (20 if key == 'e' else 0), 0.7, face=f, courses=2, step=5.5, ivy=True)
+            # the inner side over the lawn: a single course
+            stone_run(a, b_, TZ - 0.1, TZ + 2.2, 1.8, 90 + i, 0.0, face=-f, courses=1, cope=False, step=9.0)
+        for i, (x, y) in enumerate(pts[1:-1]):   # buttresses at the bends
+            r = Vector((x, y + 60.0, 0)).normalized()
+            with local((x, y, 0), math.atan2(r.y, r.x)):
+                hull('kamien', [(xx, yy, zz) for yy in (-1.5, 1.5) for xx, zz in ((-1.0, DZ - 0.6), (3.4, DZ - 0.6), (2.6, DZ + 1.6), (0.9, TZ + 2.4), (-1.0, TZ + 2.4))])
+                hull('kamien2', [(xx, yy, zz) for yy in (-1.7, 1.7) for xx, zz in ((-1.1, TZ + 2.4), (1.2, TZ + 2.4), (1.2, TZ + 2.8), (-1.1, TZ + 3.4))])
+        x, y = pts[-1]                            # the wall's end: a low turret stump with a lantern
+        cyl('kamien', (x, y, DZ - 0.6), 3.0, 8.6, 8, 2.5)
+        cyl('kamien2', (x, y, DZ + 8.0), 2.9, 0.6, 8)
+        beam('belki', (x, y, DZ + 8.6), (x, y, DZ + 11.0), 0.4)
+        lantern((x, y, DZ + 11.6), 1.0, 220, 18)
+
+
+# ---------------------------------------------------------------- the port gate
+def tower_faces(hx, hy, z0, z1, batter, courses, rr, split=2):
+    """A square masonry body by courses of uneven tones, narrowing upwards (local frame, centred)."""
+    def ring(t):
+        return hx + batter * (1 - t), hy + batter * (1 - t)
+    for c in range(courses):
+        t0, t1 = c / courses, (c + 1) / courses
+        (ax, ay), (bx, by_) = ring(t0), ring(t1)
+        za, zb = z0 + (z1 - z0) * t0, z0 + (z1 - z0) * t1
+        for f in range(4):
+            with local((0, 0, 0), f * math.pi / 2):
+                w0, w1, y0, y1 = (ax, bx, ay, by_) if f % 2 == 0 else (ay, by_, ax, bx)
+                off = rr.uniform(-0.3, 0.3)
+                xs0, xs1 = [-w0, off * w0, w0], [-w1, off * w1, w1]
+                for i in range(split):
+                    poly(rr.choice(('kamien', 'kamien', 'kamien', 'kamien2', 'skala')), [(xs0[i], -y0, za), (xs0[i + 1], -y0, za), (xs1[i + 1], -y1, zb), (xs1[i], -y1, zb)])
+
+
+def round_tower(x, y, r0, r1, z0, z1, courses, seed, n=8, mats=('kamien', 'kamien', 'kamien', 'kamien2', 'skala')):
+    """A round (n-sided) masonry shaft, stones of uneven tones, every other course turned half a stone."""
+    rr = random.Random(seed)
+    for c in range(courses):
+        t0, t1 = c / courses, (c + 1) / courses
+        ra, rb = r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1
+        za, zb = z0 + (z1 - z0) * t0, z0 + (z1 - z0) * t1
+        for i in range(n):
+            a0, a1 = 2 * math.pi * (i + 0.5) / n, 2 * math.pi * (i + 1.5) / n
+            m = rr.choice(mats(c / courses) if callable(mats) else mats)
+            poly(m, [(x + ra * math.cos(a0), y + ra * math.sin(a0), za), (x + ra * math.cos(a1), y + ra * math.sin(a1), za),
+                     (x + rb * math.cos(a1), y + rb * math.sin(a1), zb), (x + rb * math.cos(a0), y + rb * math.sin(a0), zb)])
+
+
+def cone_roof(x, y, r, z, h, n=8, mat='lupek', seed=1, tip=0.0, rows=3):
+    """A steep slate cone in stepped courses, its tip a little askew."""
+    rr = random.Random(seed)
+    dark = mat + '_l'
+    for c in range(rows):
+        t0, t1 = c / rows, (c + 1) / rows
+        for i in range(n):
+            a0, a1 = 2 * math.pi * (i + 0.5) / n, 2 * math.pi * (i + 1.5) / n
+
+            def p(t, a, up):
+                rad = r * (1 - t) + 0.02 + up * 0.7
+                return (x + tip * t + rad * math.cos(a), y + rad * math.sin(a), z + h * t ** 0.92 + up)
+            poly(mat if rr.random() < 0.7 else dark, [p(t0, a0, 0.3), p(t0, a1, 0.3), p(t1, a1, 0.02), p(t1, a0, 0.02)])
+            poly(dark, [p(t0, a0, -0.1), p(t0, a1, -0.1), p(t0, a1, 0.3), p(t0, a0, 0.3)])
+    pts = [(x + r * math.cos(2 * math.pi * (i + 0.5) / n), y + r * math.sin(2 * math.pi * (i + 0.5) / n), z - 0.1) for i in range(n)]
+    poly('belki', pts[::-1])
+
+
+GATE = (0.0, -95.0)
+
+
+def port_gate():
+    """The Port Gate: an arch between two masonry piers and over it the stern of an old galleon, its windows lit (the
+    harbour watch), three stern lanterns, the town's banners; a round watch turret west, a crooked toll lodge east."""
+    global G
+    G = 'brama'
+    gx, gy = GATE
+    rr = random.Random(131)
+    with local((gx, gy, 0), 0):
+        hp, z0, zs, R, dep = 5.5, DZ - 0.5, DZ + 6.2, 5.5, 4.6
+        ztop = DZ + 13.4
+        for s in (-1, 1):
+            with local((s * 8.8, 0, 0), 0):
+                tower_faces(3.0, dep, z0, ztop, 0.6, 5, rr)
+            boxr('kamien2', s * 8.8 - 3.4, s * 8.8 + 3.4, -dep - 0.4, dep + 0.4, ztop, ztop + 0.7)
+        n = 8
+        ang = [math.pi * i / n for i in range(n + 1)]
+        ri = lambda a, r: (r * math.cos(a), zs + (r * math.sin(a)) * 1.06)
+        for i in range(n):
+            a0, a1 = ang[i], ang[i + 1]
+            for y, sg in ((-dep, -1), (dep, 1)):
+                yy = y + sg * 0.35
+                (xa, za), (xb, zb), (xc, zc), (xd, zd) = ri(a0, R), ri(a1, R), ri(a1, R + 1.5), ri(a0, R + 1.5)
+                m = 'kamien2' if i % 2 else 'k_dark'
+                q = [(xa, yy, za), (xd, yy, zd), (xc, yy, zc), (xb, yy, zb)]
+                poly(m, q if sg < 0 else q[::-1])
+                q = [(xd, yy, zd), (xd, y, zd), (xc, y, zc), (xc, yy, zc)]
+                poly(m, q if sg < 0 else q[::-1])
+                q = [(xd, y, zd), (xd, y, ztop + 0.7), (xc, y, ztop + 0.7), (xc, y, zc)]
+                poly(rr.choice(('kamien', 'skala')), q if sg < 0 else q[::-1])
+            (xa, za), (xb, zb) = ri(a0, R), ri(a1, R)
+            q = [(xa, -dep - 0.35, za), (xb, -dep - 0.35, zb), (xb, dep + 0.35, zb), (xa, dep + 0.35, za)]
+            poly('k_dark', q)
+        prism('zloto', [(-0.9, 11.2 + DZ), (0.9, 11.2 + DZ), (1.2, 13.6 + DZ), (-1.2, 13.6 + DZ)], 0.5, mtx((0, -dep - 0.45, 0)))   # the keystone
+        for k in range(5):          # the raised portcullis' teeth
+            x = -3.6 + k * 1.8
+            hull('metal', [(x + dx, -3.4 + dy, DZ + 12.0) for dx in (-0.18, 0.18) for dy in (-0.14, 0.14)] + [(x + dx, -3.4 + dy, DZ + 9.4 + abs(k - 2) * -0.55) for dx in (-0.18, 0.18) for dy in (-0.14, 0.14)] + [(x, -3.4, DZ + 8.7 - abs(k - 2) * 0.55)])
+        # ---- the galleon's stern, its transom to the road, resting on two keel timbers
+        kz = ztop + 0.7
+        boxr('kadlub2', -7.6, 7.6, -dep + 0.3, dep - 0.3, kz - 0.7, kz + 1.6)      # the floor the hull lies on
+        for s in (-1, 1):
+            boxr('belki', s * 5.0 - 0.6, s * 5.0 + 0.6, -dep - 3.6, dep + 1.6, kz, kz + 1.1)
+            beam('belki', (s * 7.6, -dep - 0.3, DZ + 8.6), (s * 5.0, -dep - 3.0, kz + 0.2), 0.6)
+        def sec(y, w0, w1, zb, zt):
+            return [(-w1, y, zt), (-w1 - 0.35, y, zt - (zt - zb) * 0.34), (-w0, y, zb + (zt - zb) * 0.36), (-w0 * 0.72, y, zb), (w0 * 0.72, y, zb),
+                    (w0, y, zb + (zt - zb) * 0.36), (w1 + 0.35, y, zt - (zt - zb) * 0.34), (w1, y, zt)]
+        zb = kz + 1.0
+        secs = [sec(-dep - 4.2, 8.6, 7.4, zb + 0.8, zb + 11.4), sec(-dep - 0.4, 9.0, 7.9, zb + 0.2, zb + 10.0), sec(dep + 0.6, 8.8, 8.0, zb, zb + 8.6)]
+        loft(['pas', 'kadlub', 'kadlub2', 'kadlub2', 'kadlub2', 'kadlub', 'pas', 'poklad'], secs, caps=('kadlub', 'stare2'))
+        for s in (-1, 1):        # wales along the sides, side windows
+            for i, m, t in ((1, 'zloto', 0.3), (2, 'belki', 0.6)):
+                j = i if s < 0 else 7 - i
+                for q0, q1 in zip(secs, secs[1:]):
+                    beam(m, Vector(q0[j]) + Vector((s * 0.05, 0, 0)), Vector(q1[j]) + Vector((s * 0.05, 0, 0)), t)
+            for i in (0, 7):
+                pass
+            for q0, q1 in zip(secs, secs[1:]):
+                j = 0 if s < 0 else 7
+                a, b_ = Vector(q0[j]) + Vector((0, 0, 1.6)), Vector(q1[j]) + Vector((0, 0, 1.6))
+                beam('belki', a, b_, 0.45)
+                for t in (0.05, 0.5, 0.95):
+                    c0 = a.lerp(b_, t)
+                    beam('belki', c0 - Vector((0, 0, 1.6)), c0, 0.3)
+            with local((s * 8.75, -dep + 1.6, zb + 5.0), s * math.pi / 2):
+                win3(0, 0, 2.2, 2.4, True, None)
+        ty = -dep - 4.2
+        with local((0, ty, zb + 0.8), 0):       # the transom: the gallery, five lit lights, carving, the anchor
+            for k in range(5):
+                x = -5.6 + k * 2.8
+                xs = x * 0.98
+                wall_box('zloto', xs - 1.18, xs + 1.18, -0.3, 0.05, 4.2, 7.7)
+                quad('okno', (xs - 0.92, -0.34, 4.5), (xs + 0.92, -0.34, 4.5), (xs + 0.92, -0.34, 7.4), (xs - 0.92, -0.34, 7.4))
+                for zq in (5.4, 6.4):
+                    quad('belki', (xs - 0.92, -0.38, zq), (xs + 0.92, -0.38, zq), (xs + 0.92, -0.38, zq + 0.13), (xs - 0.92, -0.38, zq + 0.13))
+                quad('belki', (xs - 0.07, -0.39, 4.5), (xs + 0.07, -0.39, 4.5), (xs + 0.07, -0.39, 7.4), (xs - 0.07, -0.39, 7.4))
+            boxr('belki', -8.6, 8.6, -1.9, 0.1, 2.7, 3.15)
+            boxr('kadlub', -8.4, 8.4, -1.5, 0.1, 2.1, 2.7)
+            boxr('zloto', -8.7, 8.7, -2.05, -1.65, 4.05, 4.3)
+            for k in range(9):
+                x = -8.3 + k * 16.6 / 8
+                boxr('belki', x - 0.16, x + 0.16, -1.95, -1.7, 3.15, 4.05)
+            boxr('pas', -8.0, 8.0, -0.12, 0.0, 8.0, 9.4)
+            slat('zloto', -8.2, 8.2, 7.85, 8.15, 0.3)
+            # the crest rail, two dolphins of carved scrolls either side, the golden shell
+            prism('kadlub', [(-7.4, 10.4), (7.4, 10.4), (6.6, 11.8), (3.4, 12.6), (0, 13.6), (-3.4, 12.6), (-6.6, 11.8)], 0.7)
+            for s in (-1, 1):
+                beam('zloto', (s * 7.4, -0.45, 10.6), (s * 3.4, -0.45, 12.7), 0.3)
+                beam('zloto', (s * 3.4, -0.45, 12.7), (0, -0.45, 13.7), 0.3)
+            prism('zloto', [(0, 10.5), (1.5, 11.3), (1.75, 12.2), (0.9, 12.9), (0, 13.1), (-0.9, 12.9), (-1.75, 12.2), (-1.5, 11.3)], 0.3, mtx((0, -0.5, 0)))
+            for k in range(3):
+                a = (k - 1) * 0.55
+                beam('braz', (0, -0.72, 10.7), (1.7 * math.sin(a), -0.72, 10.7 + 2.0 * math.cos(a)), 0.12)
+        for k, (x, dz) in enumerate(((-6.6, 0.0), (0.0, 2.0), (6.6, 0.0))):       # stern lanterns
+            z = zb + 13.2 + dz
+            beam('metal', (x, ty + 0.3, z - 1.4 - (0 if k == 1 else 0.6)), (x, ty - 0.9, z - 0.8), 0.2)
+            lantern((x, ty - 0.9, z), 1.25 if k == 1 else 1.0, 260, 20)
+        log('drewno', (0, 1.0, zb + 8.8), (0, 1.0, zb + 21.0), 0.36, 6, 0.2)      # the mizzen's stump as the flagpole
+        prism('sztandar', [(0, 0), (0, -3.4), (6.4, -2.6), (5.0, -1.7), (6.4, -0.6)], 0.12, mtx((0.2, 1.0, zb + 20.6), (0, 0, -0.35)))
+        ell('zloto', (0, 1.0, zb + 21.2), (0.35, 0.35, 0.35), 6, 3)
+        for s in (-1, 1):
+            rope((s * 7.7, 0.6, zb + 10.6), (0, 1.0, zb + 18.0), 0.3, 0.12)
+        # the inner side: a door out on a stair landing, two windows to the market
+        with on_face(16.0, 2 * (dep + 0.6), '+y'):
+            for x in (-4.6, 4.6):
+                win3(x, zb + 4.8, 2.2, 2.6, True, 'okiennice')
+            door((0, -0.05, zb + 0.4), '-y', 2.8, 5.2, lamp=False)
+        # ---- banners and lanterns on the piers, both sides
+        for y, sg in ((-dep - 0.7, -1), (dep + 0.7, 1)):
+            for s in (-1, 1):
+                x = s * 9.0
+                if sg < 0:
+                    boxr('belki', x - 1.9, x + 1.9, y - 0.2, y + 0.1, DZ + 11.6, DZ + 11.9)
+                    prism('sztandar', [(-1.6, 0), (1.6, 0), (1.6, -5.4), (0, -6.6), (-1.6, -5.4)], 0.1, mtx((x, y - 0.1, DZ + 11.6)))
+                    for sy in (-0.2,):
+                        slat('zloto', x - 0.14, x + 0.14, DZ + 6.9, DZ + 9.8, 0.1, y - 0.12)
+                        for q in (-1, 1):
+                            beam('zloto', (x, y - 0.25, DZ + 6.9), (x + q * 0.95, y - 0.25, DZ + 7.9), 0.24)
+                        cyl('zloto', (x, y - 0.15, DZ + 10.1), 0.4, 0.14, 6, rot=(math.pi / 2, 0, 0))
+                xl = s * 6.3
+                beam('metal', (xl, y + sg * -0.4, DZ + 8.2), (xl, y + sg * 1.3, DZ + 8.2), 0.18)
+                lantern((xl, y + sg * 1.2, DZ + 7.2), 0.95, 260, 20)
+        # ---- the west turret
+        tx, ty_ = -16.2, 0.4
+        round_tower(tx, ty_, 5.0, 4.3, DZ - 0.6, DZ + 17.0, 7, 141)
+        cyl('kamien2', (tx, ty_, DZ + 16.6), 5.0, 0.7, 8, 5.2)
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            with local((tx, ty_, 0), a - math.pi / 2):
+                boxr('belki', -0.3, 0.3, 4.2, 5.4, DZ + 15.2, DZ + 16.6)
+        round_tower(tx, ty_, 4.9, 4.9, DZ + 17.3, DZ + 22.0, 1, 142, mats=('tynk4',))
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            with local((tx, ty_, 0), a + math.pi / 2):
+                slat('belki', 1.65, 2.1, DZ + 17.3, DZ + 22.0, 0.2, -4.55)
+                if k in (0, 2, 4, 6, 5):
+                    win3(0, DZ + 19.7, 1.5, 2.2, True, None, y=-4.55)
+                else:
+                    slope('belki', -1.8, DZ + 17.5, 1.8, DZ + 21.8, d=4.75)
+        cone_roof(tx, ty_, 6.2, DZ + 22.0, 10.0, seed=143, tip=0.7)
+        beam('metal', (tx + 0.7, ty_, DZ + 31.6), (tx + 0.7, ty_, DZ + 34.4), 0.16)
+        prism('metal', [(-1.5, -0.12), (0.9, -0.12), (0.9, -0.5), (1.9, 0.05), (0.9, 0.6), (0.9, 0.2), (-1.5, 0.2)], 0.1, mtx((tx + 0.7, ty_, DZ + 33.8), (0, 0, 0.5)))
+        # ---- the east toll lodge: a crooked half-timbered box on a stone foot
+    house3((gx + 17.0, gy + 0.6), 0.0, 8.0, 8.4, (7.0, 5.6), wall='tynk3', roofm='dachowka', seed=151, lean=(0.7, -0.2), hip=0.35, sag=0.4, fwins=(0, 1), bwins=(0, 1),
+           swins=(1,), shut='okien2', chim=(0.2, 0.2), rows=4, pitch=0.8, door_x=-1.6, low_wins=False)
+    with local((gx + 12.8, gy - 6.2, DZ), 0.25):       # tolls: the board, a strongbox bench, barrels
+        for s in (-1, 1):
+            boxr('belki', s * 1.7 - 0.18, s * 1.7 + 0.18, -0.18, 0.18, 0, 4.6)
+        boxr('deski', -1.6, 1.6, -0.12, 0.12, 2.0, 4.2)
+        boxr('lupek', -2.0, 2.0, -0.7, 0.5, 4.5, 4.8)
+        for k in range(4):
+            box('papier', (-1.0 + k * 0.68, -0.16, 3.2 + 0.18 * (k % 2)), (0.5, 0.05, 0.75))
+    with local((-24.0, -100.6, DZ), 0.12):       # an old boat keel up under the wall, oars against it
+        hull('kadlub', [(x, sy * w, 0.0) for x, w in ((-3.6, 0.9), (-1.6, 1.8), (1.4, 1.8)) for sy in (-1, 1)] + [(4.4, 0, 0.2), (3.9, 0, 1.1)]
+             + [(x, sy * w, h) for x, w, h in ((-3.4, 0.5, 1.3), (-1.0, 0.7, 1.9), (1.6, 0.6, 1.8)) for sy in (-1, 1)])
+        beam('belki', (-3.5, 0, 1.4), (-0.8, 0, 2.0), 0.26)
+        beam('belki', (-0.8, 0, 2.0), (4.2, 0, 1.3), 0.26)
+        for sy in (-1, 1):
+            beam('pas', (-3.5, sy * 0.98, 0.45), (1.4, sy * 1.86, 0.45), 0.3, 0.16)
+        for x in (-2.6, -1.2):
+            beam('stare', (x, 2.0, 0), (x + 1.0, 4.0, 7.4), 0.2)
+            boxr('stare', x + 0.6, x + 1.3, 3.75, 3.95, 6.0, 8.2)
+    for bx, by_, s in ((-10.6, -103.0, 1.0), (-12.4, -102.4, 0.85)):
+        barrel3((bx, by_, DZ), s)
+
+
+# ---------------------------------------------------------------- the market's anchor, the lighthouse
+ANCHOR = (0.0, -77.0)
+
+
+def great_anchor():
+    """The focal monument: the great rusted anchor of the town's first ship, twelve studs tall, leaning out of a mound
+    of sea rock on a stepped plinth, its chain wound round it to four bollards, its stock broken short, lanterns."""
+    global G
+    G = 'pomnik'
+    ax, ay = ANCHOR
+    with local((ax, ay, DZ), 0):
+        cyl('kamien2', (0, 0, 0), 4.7, 0.6, 8)
+        cyl('kamien', (0, 0, 0.6), 3.9, 0.6, 8)
+        cyl('k_dark', (0, 0, 1.2), 3.2, 1.5, 8, 2.9)
+        cyl('kamien2', (0, 0, 2.7), 3.3, 0.35, 8)
+        for k in range(8):            # bronze plates of ships' names
+            if k % 2 == 0:
+                with local((0, 0, 0), 2 * math.pi * k / 8):
+                    wall_box('braz', -0.8, 0.8, -3.02, -2.7, 1.45, 2.45)
+        for k, (x, y, s) in enumerate(((-1.4, 0.4, 1.5), (1.3, -0.5, 1.6), (0.1, 0.9, 1.3), (0.3, -1.2, 1.1))):
+            rock(('skala', 'skala2')[k % 2], (x, y, 3.2), (s, s * 0.9, 1.0), 900 + k, 9, flat=0.4)
+        with local((0.2, 0, 4.0), 0.28, 1.0):
+            XF.append(X() @ mtx((0, 0, 0), (0.0, 0.17, 0)))
+            log('rdza', (0, 0, -0.4), (0, 0, 10.6), 0.62, 6, 0.42)                 # the shank
+            for s in (-1, 1):                                                      # curved arms, the flukes
+                pts = [(0, -0.2), (1.7, 0.2), (3.1, 1.2), (4.0, 2.7)]
+                for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+                    beam('rdza', (s * xa, 0, za), (s * xb, 0, zb), 0.85, 0.75)
+                hull('metal', [(s * 3.0, sy * 1.15, 2.0) for sy in (-1, 1)] + [(s * 3.5, sy * 1.15, 1.7) for sy in (-1, 1)] + [(s * 4.4, 0, 4.4), (s * 3.9, 0, 4.2), (s * 3.2, 0, 1.4)])
+            hull('rdza', [(sx * 0.9, sy * 0.5, zz) for sx in (-1, 1) for sy in (-1, 1) for zz in (-0.5, 0.35)] + [(0, 0, -1.2)])
+            log('stare', (0, -0.6, 9.2), (0, 2.6, 9.5), 0.55, 6, 0.3)              # the stock, one half of it left
+            for yy in (0.7, 1.7):
+                beam('metal', (0, yy - 0.12, 9.35), (0, yy + 0.12, 9.36), 1.05)
+            for k in range(8):                                                     # the ring
+                a0, a1 = 2 * math.pi * k / 8, 2 * math.pi * (k + 1) / 8
+                beam('metal', (1.05 * math.cos(a0), 0, 11.6 + 1.05 * math.sin(a0)), (1.05 * math.cos(a1), 0, 11.6 + 1.05 * math.sin(a1)), 0.3)
+            for k in range(7):                                                     # the chain wound down the shank
+                a = k * 1.35
+                a1 = a + 1.35
+                beam('metal' if k % 2 else 'rdza', (0.75 * math.cos(a), 0.75 * math.sin(a), 8.4 - k * 0.62), (0.75 * math.cos(a1), 0.75 * math.sin(a1), 8.4 - (k + 1) * 0.62), 0.3, 0.42)
+            XF.pop()
+        for k in range(4):            # four old bollards, chains sagging from them to the plinth, two lanterns
+            a = math.pi / 4 + k * math.pi / 2
+            x, y = 6.0 * math.cos(a), 6.0 * math.sin(a)
+            with local((x, y, 0), 0):
+                cyl('metal', (0, 0, 0), 0.6, 1.7, 6, 0.48)
+                cyl('metal', (0, 0, 1.7), 0.75, 0.35, 6, 0.4)
+            p0, p1 = Vector((x, y, 1.6)), Vector((3.0 * math.cos(a), 3.0 * math.sin(a), 2.7))
+            pm = (p0 + p1) / 2 - Vector((0, 0, 0.8))
+            beam('rdza', p0, pm, 0.26, 0.4)
+            beam('rdza', pm, p1, 0.26, 0.4)
+        for s in (-1, 1):
+            beam('metal', (s * 2.9, 0, 3.0), (s * 2.9, 0, 5.2), 0.2)
+            lantern((s * 2.9, 0, 5.8), 0.85, 240, 18)
+        coil((1.6, -2.3, 3.05), 0.8)
+
+
+def lighthouse3():
+    """The old harbour light: a battered tower of weathered grey stone on its cape, the limewash flaked to patches, a mossy
+    foot, iron bands, a buttress to the sea, a slated keeper's lean-to, a rusted gallery round the lamp."""
+    global G
+    G = 'latarnia'
+    cx, cy = LH[0] + 38.0, LH[1]
+    rr = random.Random(77)
+    cyl('kamien', (cx, cy, CAPE_Z - 0.9), 8.4, 0.9, 9, 8.1)
+    rock('skala2', (cx, cy, 2.0), (11.0, 10.6, 4.7), 71, 18, flat=0.9)
+    boxr('kamien2', cx - 6.9, cx - 3.0, cy - 9.4, cy - 3.4, CAPE_Z - 1.2, CAPE_Z)
+    boxr('kamien', cx - 6.7, cx - 3.2, cy - 9.2, cy - 3.6, 0.0, CAPE_Z - 1.2)
+    for k in range(11):
+        a = 2 * math.pi * k / 11 + rr.uniform(-0.15, 0.15)
+        d = rr.uniform(8.8, 10.6)
+        x, y = cx + d * math.cos(a), cy + d * math.sin(a)
+        if y < cy - 2 and x < cx - 2.5:
+            continue
+        h = rr.uniform(5.0, 7.6) * (0.7 if y > cy + 5 else 1.0)
+        rock('skala' if k % 2 else 'skala2', (x, y, h * 0.5 - 0.6), (rr.uniform(3.8, 6.2), rr.uniform(3.4, 5.2), h), 400 + k, 13, flat=0.6)
+    for k in range(6):
+        a, d = rr.uniform(0.5, 2.6), rr.uniform(11.0, 16.0)
+        rock('skala2' if k % 2 else 'skala', (cx + d * math.cos(a), cy + d * math.sin(a), 0.2), (rr.uniform(1.6, 3.6), rr.uniform(1.6, 3.0), rr.uniform(1.4, 2.8)), 500 + k, 10, flat=0.4)
+    for k in range(3):
+        a = rr.uniform(0, 6.28)
+        rock('mech', (cx + 9.7 * math.cos(a), cy + 9.7 * math.sin(a), 0.2), (2.4, 1.7, 0.7), 600 + k, 9, flat=0.3)
+    z = CAPE_Z
+    N = 9
+    round_tower(cx, cy, 5.9, 5.0, z - 0.3, z + 4.6, 2, 171, N, ('k_dark', 'skala', 'kamien', 'mech'))
+    cyl('kamien2', (cx, cy, z + 4.6), 5.25, 0.5, N, 4.7)
+    top = z + 24.6
+    # the shaft: grey stone below, rags of limewash higher, darker streaks under the gallery
+    round_tower(cx, cy, 4.6, 3.35, z + 5.1, top, 8, 172, N,
+                lambda t: ('kamien', 'skala', 'kamien', 'k_dark') if t < 0.35 else ('kamien', 'kamien2', 'tynk2', 'kamien') if t < 0.8 else ('k_dark', 'skala', 'kamien'))
+    for zz in (z + 11.4, z + 18.6):
+        t = (zz - z - 5.1) / 19.5
+        r = 4.6 - 1.25 * t + 0.1
+        band('rdza', (cx, cy, zz), r, 0.5, N)
+    hull('skala', [(cx + 2.4, cy + s * 1.3, zz) for s in (-1, 1) for zz in (z - 1, z + 13)] + [(cx + 8.0, cy + s * 1.6, z - 1.0) for s in (-1, 1)] + [(cx + 6.6, cy + s * 1.4, z + 4.4) for s in (-1, 1)])
+    with local((cx, cy, 0), math.radians(-42)):
+        door((0, -5.5, z), '-y', 2.6, 4.2, lamp=True)
+        boxr('kamien2', -2.0, 2.0, -7.0, -5.2, z - 0.3, z + 0.15)
+    with local((cx, cy, 0), math.radians(62)):         # the keeper's lean-to on the land side
+        pass
+    for a, h in ((0.3, 14.0), (2.5, 18.5), (4.1, 23.0), (1.4, 27.0), (5.6, 20.0)):
+        r = 4.6 - 1.25 * (h - z - 5.1) / 19.5
+        with local((cx, cy, 0), a):
+            win3(0, h, 0.9, 1.8, True, None, y=-r + 0.25)
+    for k in range(N):
+        with local((cx, cy, 0), 2 * math.pi * (k + 0.5) / N):
+            hull('k_dark', [(sx * 0.4, yy, zz) for sx in (-1, 1) for yy, zz in ((3.1, top - 1.6), (3.1, top), (4.7, top), (4.7, top - 0.5))])
+    cyl('kamien', (cx, cy, top), 5.0, 0.6, N, 5.0)
+    for k in range(N):
+        a, a2 = 2 * math.pi * k / N, 2 * math.pi * (k + 1) / N
+        p = lambda an, zz: (cx + 4.7 * math.cos(an), cy + 4.7 * math.sin(an), zz)
+        beam('rdza', p(a, top + 0.6), p(a, top + 2.5), 0.16)
+        beam('rdza', p(a, top + 2.5), p(a2, top + 2.5), 0.2)
+    lz = top + 0.6
+    cyl('k_dark', (cx, cy, lz), 3.1, 0.9, N, 3.0)
+    cyl('latarnia', (cx, cy, lz + 0.9), 2.4, 3.9, N, 2.4)
+    for k in range(N):
+        a = 2 * math.pi * k / N
+        beam('metal', (cx + 2.62 * math.cos(a), cy + 2.62 * math.sin(a), lz + 0.8), (cx + 2.62 * math.cos(a), cy + 2.62 * math.sin(a), lz + 4.8), 0.24)
+    cyl('metal', (cx, cy, lz + 2.7), 2.7, 0.2, N)
+    cyl('metal', (cx, cy, lz + 4.7), 3.3, 0.4, N, 3.3)
+    cone_roof(cx, cy, 3.7, lz + 5.1, 4.0, N, 'lupek', 173, rows=2)
+    ell('rdza', (cx, cy, lz + 9.4), (0.45, 0.45, 0.45), 6, 3)
+    beam('metal', (cx, cy, lz + 9.0), (cx, cy, lz + 11.4), 0.14)
+    prism('metal', [(-1.4, -0.15), (0.9, -0.15), (0.9, -0.45), (1.6, 0.0), (0.9, 0.45), (0.9, 0.15), (-1.4, 0.15)], 0.08, mtx((cx, cy, lz + 11.0), (0, 0, 0.6)))
+    LIGHTS.append((tuple(P((cx, cy, lz + 2.8))), 6000, 160, (1.0, 0.78, 0.45)))
+    # stairs from the promenade's end up to the platform, as v02
+    sx0, sx1 = cx - 11.0, cx - 6.7
+    sy0, sy1 = cy - 9.2, cy - 5.4
+    n = 8
+    for k in range(n):
+        xa = sx0 + k * (sx1 - sx0) / n
+        zt = DZ + (CAPE_Z - DZ) * (k + 1) / n
+        boxr('kamien2' if k % 2 else 'kamien', xa, xa + (sx1 - sx0) / n + 0.05, sy0 - 0.3, sy1 + 0.3, zt - 1.3, zt)
+    for k, x in enumerate((sx0 + 0.3, sx0 + 2.5, sx1 - 0.2)):
+        zb = DZ + (CAPE_Z - DZ) * max(0.0, (x - sx0)) / (sx1 - sx0)
+        cyl('belki', (x, sy1 + 0.1, zb), 0.24, 2.8, 5, 0.2)
+        if k:
+            px = (sx0 + 0.3, sx0 + 2.5)[k - 1]
+            rope((px, sy1 + 0.1, DZ + (CAPE_Z - DZ) * (px - sx0) / (sx1 - sx0) + 2.5), (x, sy1 + 0.1, zb + 2.5), 0.3, 0.13)
+    with local((0, 0, CAPE_Z - DZ), 0):
+        lamp_post(cx - 3.7, cy - 4.0 - 3.4, 7.0, (0, 1))
+    boxr('belki', cx + 2.5, cx + 6.5, cy + 5.6, cy + 6.2, CAPE_Z, CAPE_Z + 1.2)
+    boxr('stare', cx + 2.3, cx + 6.7, cy + 5.2, cy + 6.6, CAPE_Z + 1.2, CAPE_Z + 1.5)
+    barrel((cx + 5.6, cy - 5.4, CAPE_Z), 0.85)
+
+
+# ---------------------------------------------------------------- the houses
+N_, S_, E_, W_ = math.pi, 0.0, math.pi / 2, -math.pi / 2     # the front to +Y (the sea), -Y (the road), +X, -X
+# name, centre, rz, W, D, storeys, options. The front row keeps v02's places, sizes and doors.
+FRONT = [
+    ('dom3', (-74.0, -56.0), N_, 9.0, 9.0, (7.2, 6.4), dict(wall='tynk4', roofm='lupek', seed=72, lean=(0.5, 0.2), hip=0.3, back_door=True)),
+    ('dom4', (-53.0, -56.0), N_, 10.0, 9.0, (7.2, 6.0), dict(wall='tynk3', roofm='dachowka', low='stare2', seed=73, side='x', sag=0.9, pitch=0.66, lean=(-0.4, 0.1), shut='okien2')),
+    ('dom5', (44.0, -56.0), N_, 9.0, 9.0, (7.0, 6.0, 5.4), dict(wall='tynk', top_wall='tynk3', roofm='dach', low='stare2', seed=75, lean=(0.9, 0.0), jet=0.5, hip=0.25, shut='okien3', back_door=True)),
+    ('dom6', (57.0, -56.6), N_, 10.0, 10.0, (7.4, 6.8), dict(wall='tynk5', roofm='lupek', seed=76, lean=(-0.6, 0.0), door_x=-2.4, sag=0.9, bay=True)),
+]
+BACK = [      # on the terraces, z TZ
+    ('dom9', (-88.5, -84.6), N_ + 0.06, 10.0, 9.0, (6.6, 6.0), dict(wall='tynk5', roofm='dach', seed=91, side='x', sag=1.0, lean=(-0.5, 0.0), pitch=0.8)),
+    ('dom10', (-73.0, -84.0), N_ - 0.05, 8.6, 9.6, (7.4, 6.8), dict(wall='tynk', roofm='dachowka', low='stare2', seed=92, lean=(0.8, -0.3), hip=0.3, pitch=0.9, shut='okien3')),
+    ('dom11', (-56.5, -85.0), N_ + 0.04, 10.4, 9.0, (6.6, 6.2), dict(wall='tynk3', roofm='lupek', seed=93, sag=1.0, lean=(0.5, 0.3), shut='okien2', bay=True)),
+    ('dom12', (-41.0, -84.0), N_ - 0.08, 9.0, 9.6, (6.8, 6.2), dict(wall='tynk4', roofm='dach', seed=94, hip=0.4, lean=(-0.8, 0.0), low='stare2')),
+    ('dom7', (-28.0, -84.4), E_, 9.4, 9.6, (6.8, 6.2, 5.0), dict(wall='tynk', top_wall='tynk', roofm='dachowka', seed=78, sag=0.7, lean=(0.5, 0.2), jet=0.6, door_x=3.0)),
+    ('dom8', (28.0, -84.4), W_, 9.4, 9.6, (6.8, 6.4), dict(wall='tynk5', roofm='lupek', seed=79, sag=0.9, lean=(-0.6, 0.2), hip=0.3, shut='okien2', door_x=-3.0)),
+    ('dom13', (42.5, -84.6), N_ + 0.07, 9.0, 9.6, (7.2, 6.6), dict(wall='tynk3', roofm='dach', low='stare2', seed=95, lean=(0.8, 0.2), pitch=0.85)),
+    ('dom14', (57.5, -84.6), N_ - 0.04, 11.0, 9.0, (6.6, 6.0), dict(wall='tynk4', roofm='dachowka', seed=96, side='x', sag=1.1, lean=(0.3, -0.2), pitch=0.78, shut='okien3')),
+    ('dom15', (74.0, -83.6), N_ + 0.1, 9.4, 9.4, (6.8, 6.2), dict(wall='tynk', roofm='lupek', seed=97, lean=(-0.8, 0.0), hip=0.35, sag=0.8, bay=True)),
+]
+
+
+def lamp3(x, y, z, arm=(0, 1)):
+    with local((x, y, z), math.atan2(arm[1], arm[0])):
+        shell('belki', 0.7, 0.7, 0, 7.4, 'belki')
+        beam('belki', (0, 0, 7.0), (2.0, 0, 7.1), 0.3)
+        beam('belki', (0, 0, 5.8), (1.0, 0, 7.0), 0.22)
+        lantern3(1.8, 0, 6.0, 0.95, watts=200, rng=18)
+
+
+def line_of_flags(a, b_, sag, n, seed=1):
+    """Pennants on a line across a street."""
+    a, b_ = Vector(a), Vector(b_)
+    p = lambda t: a.lerp(b_, t) - Vector((0, 0, sag * 4 * t * (1 - t)))
+    d = (b_ - a).normalized()
+    ms = ('sztandar', 'plotno', 'czerwien', 'ochra')
+    for k in range(4):
+        beam('lina', p(k / 4), p((k + 1) / 4), 0.1)
+    for k in range(n):
+        q = p((k + 0.5) / n)
+        for s in (0, 1):
+            pts = [q - d * 0.55, q + d * 0.55, q - Vector((0, 0, 1.5))]
+            poly(ms[k % 4], pts if s else pts[::-1])
+
+
+def town3():
+    global G
+    paving3()
+    terraces()
+    port_gate()
+    great_anchor()
+    lighthouse3()
+    breakwater()
+    for name, c, rz, W, D, hs, o in FRONT:
+        G = name
+        house3(c, rz, W, D, hs, z=DZ, **o)
+    for name, c, rz, W, D, hs, o in BACK:
+        G = name
+        house3(c, rz, W, D, hs, z=TZ, **{'boxes': False, 'rows': 4, **o})
+    tavern((-31.0, -58.6), N_, lambda: (
+        house3((0, 0), 0, 16.0, 12.0, (8.0, 7.0, 5.2), z=DZ, wall='tynk', top_wall='tynk3', roofm='dachowka', side='x', seed=51, sag=1.1, lean=(0.5, 0.3),
+               fwins=(0, 2, 4), bwins=(1, 3), swins=(1,), pitch=0.62, jet=0.7, rows=5, back_door=True, gwin=True, low_wins=False),
+        house3((11.8, 1.2), 0, 7.4, 9.0, (6.2,), z=DZ, wall='stare', low='stare2', roofm='dach', seed=52, sag=0.6, chim=None, lamp=False, pitch=0.62, rows=3),
+        [dormer(x, -5.6, DZ + 8.0 + 0.5 + 7.0 + 0.5 + 5.2 + 0.9, '-y', 'dachowka') for x in (-4.2, 4.2)]))
+    harbourmaster((28.0, -56.8), N_, lambda: house3((0, 0), 0, 11.0, 10.0, (7.6, 6.8), z=DZ, wall='tynk', roofm='dachowka', seed=61, sag=0.0, pitch=0.62, jet=0.7, lean=(0, 0), hip=0.0,
+                                                 shut='okiennice', back_door=True))
+    G = 'magazyn3'
+    with at((-92.0, -57.5), N_):
+        warehouse((0, 0), 14.0, 12.0, H=10.0, roofm='lupek', seed=71, hoist=False, old=True)
+    G = 'magazyn4'
+    with at((73.5, -57.5), N_):
+        warehouse((0, 0), 12.0, 11.0, H=9.0, roofm='dach', seed=77, hoist=False, old=True)
+    G = 'targ'
+    stall((-11.5, -56.0), FACE['+x'], 'przyprawy', ('ochra', 'plotno'))
+    stall((-11.5, -64.5), FACE['+x'], 'tkaniny', ('czerwien', 'plotno'))
+    stall((-11.5, -72.0), FACE['+x'], 'ceramika', ('zielen', 'plotno'))
+    stall((11.5, -58.0), FACE['-x'], 'muszle', ('sztandar', 'plotno'))
+    stall((11.5, -67.0), FACE['-x'], 'nawigacja', ('czerwien', 'plotno2'))
+    well((14.6, -85.0))
+    G = 'drobiazgi'
+    for x, y, arm in ((-63.5, -49.6, (0, 1)), (-17.0, -49.6, (0, 1)), (17.0, -49.6, (0, 1)), (50.5, -49.6, (0, 1))):
+        lamp3(x, y, DZ, arm)
+    for x, y, arm in ((-18.6, -87.0, (1, 0)), ):
+        lamp3(x, y, DZ, arm)
+    for x, arm in ((-80.6, (0, 1)), (-48.6, (0, 1)), (50.0, (0, 1)), (82.0, (0, 1))):
+        lamp3(x, -79.4, TZ, arm)
+    line_of_flags((-19.8, -66.0, DZ + 16.5), (21.0, -62.0, DZ + 15.0), 3.2, 12)
+    line_of_flags((-23.0, -80.0, TZ + 12.5), (23.0, -81.0, TZ + 12.0), 2.4, 13)
+    rr = random.Random(9)
+    # the lane's and the market's odds and ends: barrels, crates, sacks, a cart by the gate, nets drying on the terrace
+    for x, y, z, s in ((-18.2, -52.6, DZ, 1.0), (-16.6, -53.6, DZ, 0.85), (18.4, -73.6, DZ, 1.0), (18.8, -75.6, DZ, 0.9), (-46.4, -64.4, DZ, 1.0), (36.2, -64.0, DZ, 1.0),
+                       (-66.8, -63.6, DZ, 0.95), (50.6, -63.8, DZ, 1.0), (-83.4, -92.0, TZ, 1.0), (35.0, -91.0, TZ, 0.95)):
+        barrel3((x, y, z), s)
+    for x, y, z, s, r in ((17.6, -53.4, DZ, 1.1, 0.2), (18.4, -55.4, DZ, 0.9, 0.7), (17.8, -53.6, DZ + 1.95, 0.8, 0.5), (-18.4, -75.0, DZ, 1.1, 0.3), (-44.0, -64.6, DZ, 1.1, 0.1),
+                          (-65.0, -93.0, TZ, 1.0, 0.4), (66.4, -91.4, TZ, 1.1, 0.2)):
+        crate_((x, y, z), s, r)
+    for x, y, r in ((-18.0, -60.6, 0.4), (18.2, -62.4, 1.2), (18.6, -63.8, 0.2)):
+        sack((x, y, DZ), r, 1.1)
+    with local((15.6, -80.0, DZ), 1.1):       # a hand cart
+        boxr('deski', -1.4, 1.4, -2.0, 2.0, 1.3, 1.6)
+        for s in (-1, 1):
+            boxr('belki', s * 1.4 - 0.1, s * 1.4 + 0.1, -2.0, 2.0, 1.6, 2.2)
+            cyl('drewno', (s * 1.6, 0.4, 1.2), 1.2, 0.25, 8, rot=(0, math.pi / 2, 0))
+            beam('belki', (s * 0.7, -2.0, 1.5), (s * 0.7, -4.2, 0.4), 0.16)
+        barrel3((-0.5, 0.6, 1.6), 0.7)
+        barrel3((0.6, -0.8, 1.6), 0.65)
+    for x, m in ((-49.4, 'plotno'), (65.6, 'plotno2')):          # washing between the houses of the second row
+        y = -86.0
+        a, b_ = (x - 2.6, y, TZ + 9.0), (x + 2.6, y + 0.6, TZ + 8.6)
+        rope(a, b_, 0.4, 0.1)
+        for k in range(3):
+            xx = x - 1.8 + k * 1.4
+            for q in (0, 1):
+                pts = [(xx, y + 0.2, TZ + 8.7), (xx + 1.1, y + 0.3, TZ + 8.6), (xx + 1.0, y + 0.3, TZ + 6.6 + 0.4 * (k % 2)), (xx + 0.1, y + 0.2, TZ + 6.6)]
+                poly((m, 'tynk4', 'ochra')[k], pts if q else pts[::-1])
+    for k in range(9):            # tufts and shrubs along the gardens inside the wall
+        x = rr.choice((-1, 1)) * rr.uniform(26, 78)
+        rock('zielen', (x, -93.2 + rr.uniform(-0.6, 0.6), TZ + 0.5), (rr.uniform(1.2, 2.2), rr.uniform(0.9, 1.4), rr.uniform(0.9, 1.6)), 960 + k, 9, flat=0.4)
+    G = 'pomosty'
+
+
+SHOTS3 = [
+    ((15.0, -136.0, 14.5), (0.0, -78.0, 15.0), 22),           # (1) the way in: the coast road to the Port Gate
+    ((-70.0, 165.0, 115.0), (4.0, -22.0, 0.0), 25),         # (2) 3/4 game camera from the sea
+    ((5.5, -101.0, DZ + 6.0), (-1.0, -60.0, DZ + 8.0), 20),  # (3) through the gate: the market and the anchor
+    ((2.0, -15.0, 330.0), (2.0, -15.0, 0.0), 30),             # (4) plan, orthographic
+    ((-6.0, -46.0, DZ + 6.0), (6.0, -90.0, DZ + 9.0), 20),    # (5) from the pier's root back over the market
+    ((-95.0, -75.0, TZ + 7.0), (-30.0, -78.0, TZ + 6.0), 20),  # (6) the terrace's walk
+]
+
+
+def main3():
+    """v03: the town alone in the GLB; the harbour (v02) round it only in the renders."""
+    global REF, VER
+    REF = 'world_fog_harbor_town_01'
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    town3()
+    sc = bpy.context.scene
+    model = bpy.data.collections.new('port_miasto')
+    sc.collection.children.link(model)
+    objs = build_objects('port_', PAL, model)
+    mk = marker(model)
+    bpy.context.view_layer.update()
+    vs = [(o.matrix_world @ v.co) for o in objs for v in o.data.vertices]
+    print('TRIS', tris(objs), 'OBJECTS', len(objs), 'BBOX', [round(min(v[i] for v in vs), 1) for i in range(3)],
+          [round(max(v[i] for v in vs), 1) for i in range(3)], 'LIGHTS', len(LIGHTS))
+    for o in objs:
+        print('   %-28s %6d  mats %d' % (o.name, tris([o]), len(o.data.materials)))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs + [mk]:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = mk
+    glb = os.path.join(arg('--out', HERE), VER + '.glb')
+    bpy.ops.export_scene.gltf(filepath=glb, use_selection=True, export_yup=True, export_apply=True, export_format='GLB', export_materials='EXPORT')
+    print('GLB', glb, os.path.getsize(glb))
+    for p, w, r, col in LIGHTS:
+        print('LIGHT (%.1f, %.1f, %.1f) %d %d' % (p[0], p[1], p[2], w, r))
+    if RENDER:
+        mk.hide_render = True
+        ctxc = bpy.data.collections.new('scena')
+        sc.collection.children.link(ctxc)
+        build_all(town=False)
+        build_objects('port_ctx_', PAL, ctxc)
+        context_scene(ctxc)
+        build_objects('ctx_', {**CTX, **PAL}, ctxc)
+        render_all()
+
+
 def main():
+    if VER not in ('v01', 'v02'):
+        return main3()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build_all()
     sc = bpy.context.scene
