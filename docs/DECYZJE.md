@@ -8744,3 +8744,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   efekt po użyciu), a w tym miejscu rośnie trawa terenu do pasa. Teraz: duży wilk na boku (model gry, bez ran) w lodzie, płat śniegu 9 studów.
 - Reguła: kotwica questa ma w pobliżu bryłę generatora, model krainy albo wpis w `Logic/QuestThings` (widok sprzed użycia, tylko dla gracza).
   Po przebudowie miejsca: `lune run tools/world_audit.luau <mapa> quests` ma pokazać 0 `BARE`.
+
+- 429 przy „Failed to upload TexturePack” to limit Roblox na paczki PBR (nowe SurfaceAppearance naraz). Ponawia `tools/studio/retry_textures.luau`
+  po 5 sztuk. Przed publikacją start Play po restarcie Studio musi być bez tych linii.
