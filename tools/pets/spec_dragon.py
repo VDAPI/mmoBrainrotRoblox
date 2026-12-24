@@ -3,7 +3,8 @@ game on the bones of the first dragon (the same names, Logic/PetMotion's `dragon
 planes under a stern brow, a fan of spikes behind it, a long neck over a deep chest; bottle-green scales with dark edges,
 some of them solid on the outline, plates of old gold from the throat to the tail. Its mark from behind: torn wings on
 dark ribs, their skin gold like old parchment; from the front the embers in its throat. It works for somebody: a leather
-harness with brass buckles, a brass plate on the breast and a boss between the wings, a ring on one horn.
+harness with brass buckles, a brass plate on the breast and a boss between the wings, a ring on one horn. v2 (the critic):
+solid scales down the forelegs, a paler brow, muzzle and frill, ragged holes in the wings, a ridged spear on the tail.
 
 The trunk, the neck, the legs and the tail are one skin of a distance field; the head, the wings (two sheets, top and
 underside, painted apart), scales, plates, spikes and gear are light meshes of their own.
@@ -242,8 +243,9 @@ class Dragon(Quad):
             j = self.leg(s)
             F.add(E(j['shoulder'] + V((s * 0.01, -0.03, 0.0)), (0.095, 0.15, 0.2), sdf.euler(rx=22), tag='Arm' + t), k=0.06)
             F.add(RC(j['shoulder'], j['elbow'], 0.095, 0.066, tag='Arm' + t), k=0.05)
-            F.add(RC(j['elbow'], j['wrist'], 0.076, 0.052, tag='Fore' + t), k=0.03)
-            F.add(RC(j['wrist'], j['fball'], 0.053, 0.056, tag='Paw' + t), k=0.03)
+            F.add(RC(j['elbow'], j['wrist'], 0.087, 0.06, tag='Fore' + t), k=0.03)
+            F.add(E(j['elbow'] * 0.68 + j['wrist'] * 0.32 + V((s * 0.012, 0.014, 0.0)), (0.09, 0.092, 0.15), sdf.euler(rx=18), tag='Fore' + t), k=0.04)
+            F.add(RC(j['wrist'], j['fball'], 0.06, 0.06, tag='Paw' + t), k=0.03)
             F.add(E(j['hip'] + V((s * 0.05, 0.08, -0.1)), (0.105, 0.2, 0.24), sdf.euler(rx=-28), tag='Thigh' + t), k=0.07)
             F.add(RC(j['hip'] + V((s * 0.04, 0.08, -0.14)), j['knee'], 0.12, 0.076, tag='Thigh' + t), k=0.05)
             F.add(RC(j['knee'], j['hock'], 0.082, 0.053, tag='Shin' + t), k=0.03)
@@ -261,7 +263,7 @@ class Dragon(Quad):
         self.limbs = {}
         for s, t in ((-1, 'L'), (1, 'R')):
             j = self.leg(s)
-            self.limbs['f' + t] = Tube([j[k] for k in ('shoulder', 'elbow', 'wrist', 'fball')], [0.12, 0.075, 0.05, 0.05], 10)
+            self.limbs['f' + t] = Tube([j[k] for k in ('shoulder', 'elbow', 'wrist', 'fball')], [0.12, 0.085, 0.058, 0.055], 10)
             self.limbs['h' + t] = Tube([j[k] for k in ('hip', 'knee', 'hock', 'hball')], [0.15, 0.09, 0.05, 0.05], 10)
 
     def surface(self, c, d, reach=0.6):
@@ -358,7 +360,7 @@ class Dragon(Quad):
         ix = {v: i for i, v in enumerate(hu.vertices)}
         return self.put(part, bone, pts[hu.vertices], [tuple(ix[v] for v in f) for f in hu.simplices], lambda q: q - c, sharp, **kw)
 
-    def kite(self, base, f, n, length, width, lift, num, bone='Chest'):
+    def kite(self, base, f, n, length, width, lift, num, bone='Chest', keel=0.2):
         """One solid scale: a keeled kite whose root is sunk in the skin, its point standing off."""
         f, n = unit(f), unit(n)
         n = unit(n - f * (n @ f))
@@ -367,7 +369,7 @@ class Dragon(Quad):
         g = len(self.sc)
         vs = [base - f * length * 0.12 - n * 0.02, base + f * length * 0.42 + sd * width / 2 - n * 0.006 + n * lift * length * 0.15,
               base + f * length * 0.42 - sd * width / 2 - n * 0.006 + n * lift * length * 0.15,
-              base + f * length + n * lift * length, base + f * length * 0.5 + n * (width * 0.2 + lift * length * 0.3)]
+              base + f * length + n * lift * length, base + f * length * 0.5 + n * (width * keel + lift * length * 0.3)]
         self.put(SCALES, bone, vs, [(0, 1, 4), (1, 3, 4), (3, 2, 4), (2, 0, 4)], lambda q: n, None,
                  t=[0, 0.42, 0.42, 1, 0.5], x=[0, 1, -1, 0, 0], gid=g)
 
@@ -578,6 +580,8 @@ class Dragon(Quad):
             wt = {f'WingF3{t}': (1 - u) * near, f'WingA2{t}': (1 - u) * (1 - near), f'WingA1{t}': u * (1 - body), 'Chest': u * body * 0.75, 'Hips': u * body * 0.25}
         return p, wt
 
+    ROWS = (0.0, 0.36, 0.7, 1.0)  # the skin's rows from the arm to its edge
+
     def wings(self, s):
         t = 'L' if s < 0 else 'R'
         w, rib = self.ribs(s)
@@ -610,12 +614,12 @@ class Dragon(Quad):
                 if b - a > 0.17:
                     full.append((a + b) / 2)
                 full.append(b)
-            hole = {1: None, 2: (0.42, 2), 3: (0.55, 1)}[panel] if s > 0 else {1: (0.62, 2), 2: None, 3: (0.3, 2)}[panel]
+            hole = {1: None, 2: (0.42, 1), 3: (0.55, 1)}[panel] if s > 0 else {1: (0.65, 1), 2: None, 3: (0.5, 1)}[panel]
             self.sheet(s, panel, full, hole)
         self.gusset(s, w)
 
     def sheet(self, s, panel, us, hole):
-        rows = (0.0, 0.34, 0.62, 0.84, 1.0)
+        rows = self.ROWS
         m = len(rows)
         vs, ws, gu, gv, t = [], [], [], [], []
         rng = np.random.default_rng(panel * 7 + (s > 0))
@@ -630,19 +634,63 @@ class Dragon(Quad):
                 gu.append(u)
                 gv.append(v)
                 t.append(r)
-        skip = -1
+        cell = None
         if hole:
-            skip = min(range(len(us) - 1), key=lambda i: abs((us[i] + us[i + 1]) / 2 - hole[0])) * 10 + hole[1]
-        fs = [(i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k) for i in range(len(us) - 1) for k in range(m - 1)
-              if i * 10 + k != skip]
-        if hole:  # a tear leaves a corner of its cell
-            i, k = divmod(skip, 10)
-            fs.append((i * m + k, i * m + k + 1, (i + 1) * m + k) if s > 0 else (i * m + k, i * m + k + 1, (i + 1) * m + k + 1))
+            wide = [i for i in range(len(us) - 1) if us[i + 1] - us[i] > 0.075] or range(len(us) - 1)
+            cell = (min(wide, key=lambda i: abs((us[i] + us[i + 1]) / 2 - hole[0])), hole[1])
+        fs = [(i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k) for i in range(len(us) - 1) for k in range(m - 1) if (i, k) != cell]
+        if cell:
+            i, k = cell
+            ring = (i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k)
+            fs += self.rent(ring, self.RENTS[(panel + (s > 0)) % 3], vs, ws, gu, gv, t)
         for back in (0, 1):
             d = -UP if back else UP
             free = [0.0 if x == 1.0 else 0.0045 for x in t]
             self.put(SKINW, 'Chest', [V(v) + d * f for v, f in zip(vs, free)], fs, lambda q, d=d: d, None, w=ws, gu=gu, gv=gv, t=t, x=panel,
                      bk=back, gid=panel + 10 * back + (20 if s > 0 else 0))
+
+    # ragged holes: their corners (across, along) in the cell they are torn in
+    RENTS = (((0.46, 0.08), (0.72, 0.3), (0.56, 0.5), (0.8, 0.74), (0.4, 0.92), (0.2, 0.46)),
+             ((0.6, 0.12), (0.84, 0.46), (0.62, 0.62), (0.52, 0.9), (0.24, 0.66), (0.38, 0.4)),
+             ((0.34, 0.14), (0.7, 0.2), (0.78, 0.6), (0.5, 0.88), (0.42, 0.58), (0.16, 0.48)))
+
+    @staticmethod
+    def rent(ring, corners, vs, ws, gu, gv, t):
+        """The skin round a ragged hole in the cell `ring`: its corners join the lists (their edge burnt: t 1), its faces are returned."""
+        square = ((0.0, 0.0), (0.0, 1.0), (1.0, 1.0), (1.0, 0.0))
+        inner = []
+        for x, y in corners:
+            k = [(1 - x) * (1 - y), (1 - x) * y, x * y, x * (1 - y)]
+            inner.append(len(vs))
+            vs.append(sum(q * vs[v] for q, v in zip(k, ring)))
+            w = {}
+            for q, v in zip(k, ring):
+                for bone, share in ws[v].items():
+                    w[bone] = w.get(bone, 0.0) + q * share
+            ws.append(w)
+            for lst in (gu, gv):
+                lst.append(sum(q * lst[v] for q, v in zip(k, ring)))
+            t.append(1.0)
+        cx, cy = (sum(c[i] for c in corners) / len(corners) for i in (0, 1))
+        out = sorted((math.atan2(y - cy, x - cx), v) for (x, y), v in zip(square, ring))
+        hole = sorted((math.atan2(y - cy, x - cx), v) for (x, y), v in zip(corners, inner))
+        fs, a, b = [], 0, 0
+        n, m = len(out), len(hole)
+        while hole[b % m][0] < out[0][0] and b < m - 1:  # start abreast
+            b += 1
+        b0 = b
+
+        def at(lst, i):
+            return lst[i % len(lst)][0] + 2 * math.pi * (i // len(lst))
+
+        while a < n or b < b0 + m:
+            if b >= b0 + m or (a < n and at(out, a + 1) <= at(hole, b + 1)):
+                fs.append((out[a % n][1], out[(a + 1) % n][1], hole[b % m][1]))
+                a += 1
+            else:
+                fs.append((out[a % n][1], hole[(b + 1) % m][1], hole[b % m][1]))
+                b += 1
+        return fs
 
     def gusset(self, s, w):
         """The small skins before the elbow and behind the upper arm."""
@@ -652,11 +700,11 @@ class Dragon(Quad):
         front = r + V((s * 0.0, 0.1, -0.03))
         mid = (front + wr) / 2 + V((-s * 0.02, -0.09, -0.02))
         half = (r + bk) / 2 + V((s * 0.0, 0, 0.02))
-        rim = [self.patch(s, 3, 1.0, v) for v in (0.0, 0.34, 0.62, 0.84, 1.0)]  # the flight skin's own edge: no gap in flight
+        rim = [self.patch(s, 3, 1.0, v) for v in self.ROWS]  # the flight skin's own edge: no gap in flight
         lots = (([front, mid, wr, e, r], [(0, 1, 4), (1, 3, 4), (1, 2, 3)],
                  [{'Chest': 0.8, a1: 0.2}, {a1: 0.6, a2: 0.4}, {a2: 1}, {a1: 0.5, a2: 0.5}, {'Chest': 0.6, a1: 0.4}], [0, 0.4, 1, 0.7, 0], 4),
-                ([r, half] + [p for p, _ in rim], [(0, 2, 3), (0, 3, 1), (1, 3, 4), (1, 4, 5), (1, 5, 6)],
-                 [{'Chest': 0.6, a1: 0.4}, {'Chest': 1}] + [x for _, x in rim], [0, 0.5, 0, 0.34, 0.62, 0.84, 1], 5))
+                ([r, half] + [p for p, _ in rim], [(0, 2, 3), (0, 3, 1)] + [(1, i + 2, i + 3) for i in range(1, len(rim) - 1)],
+                 [{'Chest': 0.6, a1: 0.4}, {'Chest': 1}] + [x for _, x in rim], [0, 0.5, *self.ROWS], 5))
         for vs, fs, ws, gv, panel in lots:
             for back in (0, 1):
                 d = -UP if back else UP
@@ -700,10 +748,24 @@ class Dragon(Quad):
                     p = self.surface(c, X * s * math.cos(a) - np.cross(d, X) * math.sin(a), 0.4)
                     if self.sample(p[None] + X * s * 0.03)[0] < 0.015 or abs(self.strap_at(p, 1)) < 0.09:
                         continue
+                    if not hind and p[2] < self.leg(s)['elbow'][2] + 0.07:
+                        continue  # the forearm wears its own
                     k = 1.0 - 0.09 * row
                     self.kite(p, d + V((0, -0.35, 0)), self.normal(p), 0.145 * k, 0.1 * k, rng.uniform(0.08, 0.16), 900 + row * 11 + int(math.degrees(a)))
+        side(self.bracers)
         self.belly(T)
         self.spines(T)
+
+    def bracers(self, s):
+        """Eight thick overlapping scales down a foreleg, from the elbow to the wrist, its front broken into steps."""
+        j = self.leg(s)
+        d = unit(j['wrist'] - j['elbow'])
+        face = unit(V((s * 0.42, 0.9, 0.0)) - d * (V((s * 0.42, 0.9, 0.0)) @ d))
+        for i, (h, a, ln, wd) in enumerate(((-0.12, 74, 0.2, 0.15), (-0.02, -6, 0.21, 0.165), (0.2, -58, 0.17, 0.13), (0.22, 48, 0.18, 0.14), (0.4, -6, 0.17, 0.145),
+                                            (0.56, 46, 0.15, 0.115), (0.58, -56, 0.14, 0.11), (0.74, -4, 0.14, 0.115))):
+            c = j['elbow'] + (j['wrist'] - j['elbow']) * h
+            p = self.surface(c, turn(face, d, -s * a), 0.3)
+            self.kite(p, d, self.normal(p), ln, wd, 0.2, 1700 + 13 * i + (s > 0), keel=0.3)
 
     def belly(self, T):
         """Overlapping plates of old gold from the throat to under the tail."""
@@ -750,11 +812,14 @@ class Dragon(Quad):
         d = unit(tl[-1] - tl[-2])
         nrm = np.cross(d, X)
         e = tl[-1]
+        # a leaf of horn, thick along its middle rib and sharp at its edges, growing out of the tail's scales
+        rib = [(-0.13, 0.032), (0.03, 0.062), (0.2, 0.034), (0.4, 0.0)]  # (along, the rib's height)
+        rim = [(-0.13, 0.03), (-0.035, 0.175), (0.09, 0.085), (0.21, 0.07), (0.4, 0.0)]  # (along, out to the side)
         for s in (-1, 1):
-            vs = [e - d * 0.1, e + X * s * 0.17 - d * 0.06, e + X * s * 0.075 + d * 0.1, e + d * 0.34, e + nrm * 0.03, e - nrm * 0.03]
-            for up in (4, 5):
-                self.put(HORN, 'Tail5', [vs[0], vs[1], vs[2], vs[3], vs[up]], [(0, 1, 4), (1, 2, 4), (2, 3, 4)],
-                         lambda q_, g=nrm * (1 if up == 4 else -1): g, 20, t=[0, 0.6, 0.7, 1, 0.2], gid=7)
+            for up in (-1, 1):
+                vs = [e + d * y + nrm * up * z for y, z in rib] + [e + d * y + X * s * x for y, x in rim[:-1]]
+                fs = [(0, 4, 5), (0, 5, 1), (1, 5, 6), (1, 6, 2), (6, 7, 2), (2, 7, 3)]
+                self.put(HORN, 'Tail5', vs, fs, lambda q_, g=nrm * up + X * s * 0.3: g, 20, t=[(q[0] + 0.13) / 0.53 for q in rib + rim[:-1]], x=[0] * 4 + [1] * 4, gid=7)
         for i in (3, 4):
             for s in (-1, 1):
                 p = tl[i] + X * s * self.TAIL_R[i] * 0.7
@@ -904,7 +969,7 @@ class Dragon(Quad):
         p, n = pts[1] + nrm[1] * 0.045, nrm[1]
         dn = unit(pts[2] - pts[0])
         rt = np.cross(dn, n)
-        q = lambda x, y, z: p + rt * x + dn * y + n * z  # noqa: E731
+        q = lambda x, y, z: p + (rt * x + dn * y) * 1.2 + n * z * 1.25  # noqa: E731
         shape = [(-0.115, -0.1), (0, -0.075), (0.115, -0.1), (0.105, 0.05), (0, 0.175), (-0.105, 0.05)]
         vs = [q(x, y, 0.0) for x, y in shape] + [q(x, y, 0.028) for x, y in shape] + [q(x * 0.78, y * 0.78 + 0.004, 0.034) for x, y in shape] + [q(0, 0.02, 0.06)]
         gu = [x / 0.115 for x, y in shape] * 2 + [x * 0.78 / 0.115 for x, y in shape] + [0]
@@ -1150,7 +1215,7 @@ class Dragon(Quad):
         green = tx.mix(tile(self.GREEN), h(self.DARK), tx.smooth(0.15, 0.95, N[:, 2]) * 0.55)
         green = tx.mix(green, h(self.MOSS), tx.smooth(0.1, -0.7, N[:, 2]) * 0.6)
         limb = np.clip(ctx.group('Fore') + ctx.group('Paw') + ctx.group('Shin') + ctx.group('Foot'), 0, 1)
-        green = tx.mix(green, h(self.DARK), limb * 0.6)
+        green = tx.mix(green, h(self.DARK), limb * np.where(sc, 0.0, 0.6))
         green = green * (1 + 0.2 * (r1 - 0.5) + 0.12 * n1)[:, None]
         green = tx.mix(green, h('#8E7A3A'), (r2 > 0.86) * 0.4)
         ax = np.abs(sx)
@@ -1168,8 +1233,8 @@ class Dragon(Quad):
         glow = body * front * heat
         side_ = body * heat * tx.smooth(1.5, 2.1, np.abs(ang)) * (1 - front)  # the scales beside it are charred, their joints lit
         col = tx.mix(col, h('#120C0A'), side_ * 0.75)
-        col = tx.mix(col, self.ember(0.46 + 0.2 * n2), side_ * tx.smooth(0.2, 0.06, rim) * 0.9)
-        col = tx.mix(col, self.ember(0.3 + 0.3 * heat + 0.2 * n2), np.clip(glow * 2.0, 0, 1))
+        col = tx.mix(col, self.ember(0.56 + 0.2 * n2), side_ * tx.smooth(0.2, 0.06, rim) * 0.9)
+        col = tx.mix(col, self.ember(0.4 + 0.34 * heat + 0.2 * n2), np.clip(glow * 2.0, 0, 1))
         # belly plates
         pl = part == PLATE
         e = np.abs(gu - 0.5) * 2
@@ -1178,10 +1243,10 @@ class Dragon(Quad):
         pc = tx.mix(pc, h('#4A3A1E'), tx.smooth(0.965, 1.0, gv) * 0.7 + tx.smooth(0.72, 1.0, e) * 0.5)
         pc = pc * (1 + 0.1 * tx.vnoise(np.stack([gu * 26, gv * 3, x], axis=1)))[:, None]
         up_ = tx.smooth(1.2, 1.8, P[:, 2])  # hotter towards the jaw: the light wells from under each plate and round its sides
-        lick = np.maximum(tx.smooth(0.55 + 0.35 * up_, 0.1, gv + 0.14 * n2), tx.smooth(0.55, 1.0, e + 0.1 * n2) * 0.8)
+        lick = np.maximum(tx.smooth(0.66 + 0.4 * up_, 0.12, gv + 0.14 * n2), tx.smooth(0.55, 1.0, e + 0.1 * n2) * 0.8)
         hp = up_ * lick
         pc = tx.mix(pc, h('#4A2410'), up_ * 0.6)  # scorched, so that the fire is the brightest thing on the neck
-        pc = tx.mix(pc, self.ember(0.22 + 0.62 * hp), np.clip(hp * 2.0, 0, 1))
+        pc = tx.mix(pc, self.ember(0.28 + 0.7 * hp), np.clip(hp * 2.2, 0, 1))
         col = np.where(pl[:, None], pc, col)
         self.paint_head(ctx, col, n1, n2)
         # horns, spines, claws: near black at the root, old bone at the point
@@ -1192,6 +1257,14 @@ class Dragon(Quad):
         claw = np.clip(ctx.group('Paw') + ctx.group('Foot'), 0, 1)
         hc = tx.mix(hc, h('#1B1715') * 1.0, claw * tx.smooth(1.0, 0.4, t) * 0.8)
         hc = np.where((gid == 9)[:, None], tx.mix(tile('#A8894E'), h('#F2E8CC'), tx.smooth(0.1, 0.6, t)), hc)
+        # the tail's spear: the tail's green runs out over its root, a pale rib and pale edges
+        sp = tx.mix(tile('#3B3128'), h('#8F7B58'), tx.smooth(0.3, 0.75, t + 0.08 * n2))
+        sp = tx.mix(sp, h('#E4D6AE'), np.maximum(tx.smooth(0.14, 0.03, x), tx.smooth(0.8, 0.97, x)) * tx.smooth(0.2, 0.45, t) * 0.9)
+        sp = tx.mix(sp, h('#E4D6AE'), tx.smooth(0.72, 1.0, t))
+        sp = tx.mix(sp, h(self.DARK), tx.smooth(0.42, 0.12, t + 0.1 * n2 + 0.05 * np.sin(x * 9)))
+        hc = np.where((gid == 7)[:, None], sp, hc)
+        # the frill's points stand out from the breast behind them
+        hc = np.where((gid == 5)[:, None], tx.mix(hc, h('#F0E3BC'), tx.smooth(0.3, 0.72, t + 0.06 * n2) * 0.92), hc)
         col[m] = hc[m]
         self.paint_wings(ctx, col, n1, n2, gid)
         # shade
@@ -1239,6 +1312,16 @@ class Dragon(Quad):
         col[em] = out
         return col
 
+    # the head's edges that catch the light, right side: (points from the head's own place, half width, colour, the plate)
+    HEAD_EDGES = (
+        (((0.05, 0.27, 0.125), (0.1, 0.09, 0.19), (0.12, -0.12, 0.225)), 0.02, '#C3CF8C', 3),
+        (((0.1, 0.25, 0.075), (0.178, 0.09, 0.115), (0.225, -0.1, 0.165)), 0.026, '#C3CF8C', 3),
+        (((0.225, 0.02, -0.02), (0.29, -0.2, -0.06)), 0.024, '#B4C27E', 3),
+        (((0.09, 0.16, 0.14), (0.05, 0.29, 0.092), (0.038, 0.42, 0.062), (0.046, 0.52, 0.066), (0.026, 0.585, 0.012)), 0.018, '#B4C27E', 1),
+        (((0.155, 0.03, -0.125), (0.132, 0.16, -0.105), (0.108, 0.29, -0.09), (0.086, 0.42, -0.088), (0.07, 0.52, -0.098), (0.032, 0.585, -0.128)), 0.024,
+         '#E6CB82', 1),
+    )
+
     def paint_head(self, ctx, col, n1, n2):
         P, N, h = ctx.P, ctx.N, tx.hexc
         m = ctx.part == HEAD
@@ -1249,6 +1332,10 @@ class Dragon(Quad):
         c = tx.mix(c, h(self.MOSS), (gid == 3) * (0.3 + 0.35 * tx.smooth(0.0, 0.8, N[:, 2])))
         c = c * (1 + 0.16 * n1 + 0.1 * (self.rnd(np.round(f1 * 9)) - 0.5))[:, None]
         c = tx.mix(c, h(self.EDGE), tx.smooth(0.16, 0.02, f2 - f1) * 0.65)
+        # paler planes where a head seen from above and in front ends: the brow, the bridge of the muzzle (v2)
+        c = tx.mix(c, h('#8FA866'), (gid == 3) * (0.25 + 0.45 * tx.smooth(-0.1, 0.6, N[:, 2])))
+        bridge = (gid == 1) * tx.smooth(0.45, 0.8, N[:, 2]) * tx.smooth(0.1, 0.24, rel[:, 1])
+        c = tx.mix(c, h('#7F9A5C'), bridge * 0.6)
         # gold along the lips and under the jaw, a dark mask from the eye to the nostril
         low = tx.smooth(-0.045, -0.1, rel[:, 2]) * (gid == 1) + (gid == 2) * tx.smooth(0.25, -0.35, N[:, 2])
         c = tx.mix(c, h(self.GOLD) * 0.95, np.clip(low, 0, 1) * 0.85 * tx.smooth(-0.2, 0.05, rel[:, 1]))
@@ -1261,6 +1348,12 @@ class Dragon(Quad):
             k = 0.84 if self.VARIANT == 'b' else 1.0
             dn = np.linalg.norm(P - (self.H + V((s * 0.062, 0.53 * k, 0.012))), axis=1)
             c = tx.mix(c, h('#160805'), tx.smooth(0.028, 0.016, dn))
+        q = V((np.abs(rel[:, 0]), rel[:, 1], rel[:, 2])).T
+        wd, k = (1.08, 0.84) if self.VARIANT == 'b' else (1.0, 1.0)
+        for line, r, tint, g in self.HEAD_EDGES:
+            line = [V((x * wd, y * (k if y > 0.1 else 1), z)) for x, y, z in line]
+            d = np.min([seg_dist(q, a, b)[1] for a, b in zip(line, line[1:])], axis=0)
+            c = tx.mix(c, h(tint), tx.smooth(r, r * 0.45, d + 0.004 * n2) * (gid == g) * 0.9)
         col[m] = c[m]
         m = ctx.part == MOUTH
         back = tx.smooth(0.5, 0.12, rel[:, 1] + 0.05 * n2)
@@ -1330,14 +1423,18 @@ class Dragon(Quad):
         sky = np.clip(N[:, 2] * 0.5 + 0.5, 0, 1)
         c = tx.mix(np.tile(h('#8A5E22'), (ctx.n, 1)), h('#F2CE74'), np.clip(tx.smooth(0.2, 0.8, sky) + 0.22 * n3, 0, 1))
         c = tx.mix(c, h('#3A2A16'), tx.smooth(0.3, 0.65, n4 + 0.5 * n3) * 0.4)
-        sign = np.isin(gid, (-4, -5))
         r = np.hypot(gu, gv)
         c = tx.mix(c, h('#24130B'), ((gid == -4) & (r < 0.76)) * 0.94)
-        c = tx.mix(c, h('#4A2C14'), (gid == -5) * tx.smooth(0.8, 0.74, np.maximum(np.abs(gu), np.where(gv < 0, -gv * 0.62 + np.abs(gu) * 0.55, gv))) * 0.6)
+        # the breast's plate: the boss' own pale brass (it hangs upright: painted, not left to the sky), its flame sunk dark
+        inner = np.maximum(np.abs(gu), np.where(gv < 0, -gv * 0.62 + np.abs(gu) * 0.55, gv))
+        plate = tx.mix(np.tile(h('#D9AE55'), (ctx.n, 1)), h('#FFE39A'), np.clip(tx.smooth(0.72, 0.84, inner) + 0.25 * n3 + 0.2 * gv, 0, 1))
+        plate = tx.mix(plate, h('#6A4417'), tx.smooth(0.05, 0.015, np.abs(inner - 0.74)) * 0.8)
+        c = np.where((gid == -5)[:, None], plate, c)
         k = np.where(gid == -4, 1.3, 1.15)
-        c = tx.mix(c, h('#FFD98A'), sign * self.flame(gu * k, (gv + np.where(gid == -5, 0.25, 0.0)) * k) * (r < 1.2) * 0.95)
+        c = tx.mix(c, h('#2A150B'), (gid == -5) * self.flame(gu * k, (gv + 0.25) * k) * 0.95)
+        c = tx.mix(c, h('#FFD98A'), (gid == -4) * self.flame(gu * k, gv * k) * (r < 1.2) * 0.95)
         m = ctx.part == METAL
-        col[m] = (c * np.maximum(shade, 0.72))[m]
+        col[m] = (c * np.maximum(shade, np.where(gid == -5, 0.94, 0.72)[:, None]))[m]
 
     def metal_rough(self, ctx):
         out = np.zeros((ctx.n, 3))
