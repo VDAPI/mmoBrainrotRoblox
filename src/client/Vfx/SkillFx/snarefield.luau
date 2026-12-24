@@ -275,7 +275,7 @@ pieces.snarefield_lay = function(ctx: Fx.Ctx)
 	end, function()
 		trap.put(base, LYING, 82, 0)
 	end)
-	-- (2026-12-24, Studio: a lying field was grey rings and nothing else) The trigger plate is amber in its bronze (plain, never Neon) and
+	-- (2026-12-24, Studio: a lying field was grey rings and nothing else) The trigger plate is amber in its bronze and
 	-- the taut wire runs on to the next snare for as long as this one lies there
 	local bed = Pool.part("Cylinder", IRON, V(0.18, LYING * 1.05, LYING * 1.05), Enum.Material.Metal, 0)
 	bed.CFrame = CFrame.new(g + UP * 0.16) * CFrame.Angles(0, 0, math.pi / 2)

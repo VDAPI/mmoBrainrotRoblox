@@ -145,6 +145,7 @@ local PREVIEW_REACH = 6
 -- (Studio review 2026-12-09, round 6: Frost Nova's ring and Fireball's burst spilled out of the skills window's frame)
 -- an area drawn in the skills window is at most this many studs across its radius
 local PREVIEW_RADIUS = 4.5
+local PREVIEW_TRAP = 2.5 -- seconds a trap lies in the window
 local PREVIEW_STRIKES = 4 -- strikes of a storm the window shows
 local CHARGE_COLOR = Color3.fromHex("#B07CFF")
 -- S114: a chained heal's ray runs from the previous target of the same cast: the last target per caster, kept this long
@@ -1606,7 +1607,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?, al
 		elseif skill.type == "circleTarget" or skill.type == "trap" or skill.type == "healZone" then
 			-- on the ground, as the server's aimed point is (a landing at hip height hung in the air)
 			data.p = if front then Library.ground(front) else nil
-			data.d = def.delay
+			data.d = if framed and skill.type == "trap" then PREVIEW_TRAP else def.delay
 			-- S115: an orb's flight from the release (Fireball), as the server's event says it; a per-wave skill's
 			-- wave lands WAVE_LAND after its event (Cataclysm's rock)
 			local entry = SkillVfx[skill.id]
