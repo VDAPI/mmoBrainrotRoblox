@@ -1,0 +1,3 @@
+city_retain_niche_01: 1792/1800 tris, 7/7 meshes, box x -5.98..5.98 y -4.42..0.00 z -1.50..13.00 ok | mni_fuga__Slate 102, mni_k_dark__Slate 458, mni_k_light__Slate 432, mni_k_mid__Slate 637, mni_mech_c__Grass 57, mni_ogien__Neon 72, mni_woda__SmoothPlastic 34
+city_retain_banner_01: 290/500 tris, 4/4 meshes, box x -3.33..3.34 y -1.25..0.00 z 0.00..12.26 ok | mba_granat__Fabric 68, mba_k_dark__Slate 12, mba_k_mid__Slate 94, mba_zloto__SmoothPlastic 116
+city_cliff_rock_01: 856/1200 tris, 4/4 meshes, box x -12.35..12.35 y -6.34..0.01 z -1.50..15.00 ok | mro_mech__Grass 123, mro_skala__Slate 362, mro_skala_c__Slate 347, mro_szczelina__Slate 24
