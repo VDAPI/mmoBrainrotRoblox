@@ -16,7 +16,7 @@ C = {
     'char': ('#40342D', 'Wood'), 'char_l': ('#84664A', 'Wood'), 'plank': ('#4B3B2F', 'WoodPlanks'),
     'iron': ('#55575E', 'Metal'), 'shield': ('#2A2523', 'Wood'), 'brass': ('#8C7040', 'Metal'), 'cloth': ('#6E614E', 'Fabric'), 'sack': ('#8A7654', 'Fabric'), 'dune': ('#FFD28B', 'Sand'),  # the game dims it to the ground's own #A98B5C (Logic/CaveModels.tone)
     'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF8A28', 'Neon', 1.5), 'egg_m': ('#E2581A', 'Neon', .9), 'eggshell': ('#2B2A30', 'Basalt'), 'eggshell_d': ('#17171B', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
-    'crust': ('#564F4D', 'Slate'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'stone_w': ('#1A191D', 'Slate'),
+    'crust': ('#564F4D', 'Slate'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
     'scale': ('#4A504C', 'SmoothPlastic'), 'sulfur': ('#757060', 'Slate'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'), 'web': ('#3D3835', 'Fabric'), 'shell': ('#A3957B', 'Limestone'),
     'beam': ('#FFDDA2', 'Neon', 1.0, .006), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
 }
@@ -277,14 +277,20 @@ def roost():
 
 def hang():
     """a cluster of broken columns hanging out of the ceiling, long in the middle, every one well clear of the rock (few and
-    thick: thin ones showed as stepped patches on the walls); origin = the lowest ceiling over it, the roots 9 higher"""
+    thick: thin ones showed as stepped patches on the walls); every column split in three down its length, the thirds
+    broken off at their own heights: no broad flat undersides; origin = the lowest ceiling over it, the roots 9 higher"""
     q = random.Random(5); r = 2.15
     for i in range(-4, 5):
         for j in range(-2, 3):
             x, y = i * r * 1.5, j * r * 1.732 + (r * .866 if i % 2 else 0); k = math.hypot((x + 1.5) / 13, y / 6.2)
             if k < 1:
-                L = 3.2 + 14.5 * (1 - k) ** 1.1 * q.uniform(.75, 1.2) + q.uniform(-1, 1.4)
-                hexcol(x, y, r * .985, 9, -L, q, 'bas_d', 'bas_d' if q.random() < .3 else 'bas', 0)
+                L = 3.2 + 14.5 * (1 - k) ** 1.1 * q.uniform(.75, 1.2) + q.uniform(-1, 1.4); dark = q.random() < .3; o = q.randint(0, 1)
+                cut = [q.uniform(0, .5), q.uniform(1.2, 2.3), q.uniform(2.8, 4.4)]; q.shuffle(cut)
+                P = [(x + math.cos(pi / 3 * a) * r * .985, y + math.sin(pi / 3 * a) * r * .985) for a in range(6)]
+                for t in range(3):  # a third of the hexagon: a rhombus at the axis, its broken end leans outwards
+                    R = [(x, y)] + [P[(o + 2 * t + a) % 6] for a in (0, 1, 2)]; z = -max(1.6, L - cut[t]); lean = q.uniform(.25, .95)
+                    V = [(*v, 9) for v in R] + [(*v, z + lean * (0, .6, 1, .4)[a]) for a, v in enumerate(R)]
+                    add('bas_d' if dark or q.random() < .15 else 'bas', V, [(a, a + 4, (a + 1) % 4 + 4, (a + 1) % 4) for a in range(4)]); add('bas_d' if q.random() < .5 else 'bas', V[4:], [(3, 2, 1, 0)])
 
 
 def arch():
@@ -821,32 +827,69 @@ def sandfall():
     add('sand', vs, [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(5) for j in range(m)], True)
 
 
-def drift():
-    """sand blown over the steps of the dunes in the Sand Nests, one low skin (0.7 over the ground) in the map's own place:
-    origin (18, 0, 87), rot 0. Where a cell of the terrain is filled a quarter to two fifths, the game draws the rock under
-    its sand (CaveTerrain.voxels lays the bed 3 deep, the lift takes 2 of it): black spots on every slope"""
-    K = range(-24, 30); sand, H = {}, {}
-    for a in K:
-        for b in range(-4, 46):
-            i, j = (4 * a + 2 + half) / st, (4 * b + 2 + half) / st; i0, j0 = int(i), int(j); P = [(i0, j0), (i0 + 1, j0), (i0, j0 + 1), (i0 + 1, j0 + 1)]
-            P = [p for p in (P if i % 1 else P[:1]) if FL[p[1]][p[0]] is not False and CE[p[1]][p[0]] - FL[p[1]][p[0]] > 5]
-            if P:
-                H[a, b] = sum(FL[v][u] for u, v in P) / len(P); sand[a, b] = all(D['floorMat'][v][u] == 'Sand' for u, v in P)
-    hot = {k for k, h in H.items() if sand[k] and .2 < (h - 2) / 4 % 1 < .43 and h < 8.6 and math.hypot(4 * k[0] - 16, 4 * k[1] - 85) < 73}
-    near = lambda k, d: any((k[0] + u, k[1] + v) in hot for u in range(-d, d + 1) for v in range(-d, d + 1))
-    q = random.Random(6); idx, vs, fs = {}, [], []
-    def vert(k):
-        if k not in idx:
-            o = [H[k[0] + u, k[1] + v] for u in (-1, 0, 1) for v in (-1, 0, 1) if (k[0] + u, k[1] + v) in H]
-            z = H.get(k, sum(o) / len(o) if o else 0) + (.7 if k in hot else q.uniform(.25, .4) if near(k, 1) else -q.uniform(.5, .8))
-            idx[k] = len(vs); vs.append((4 * k[0] + 2 - 18, 87 - 4 * k[1] - 2, z))
-        return idx[k]
-    for a in K:
-        for b in range(-4, 46):
-            c = [(a, b), (a, b + 1), (a + 1, b + 1), (a + 1, b)]
-            if any(near(k, 1) for k in c) and sum(k in H for k in c) > 2:
-                fs.append([vert(k) for k in c])
-    add('dune', vs, fs, True)
+def drawn(x, z):
+    """height of the floor as the game draws it: between the heights at the middles of the 4-stud cells"""
+    u, v = (x - 2) / 4, (z - 2) / 4; a, b = math.floor(u), math.floor(v); s = n = 0
+    for i, j, w in ((a, b, (1 - u + a) * (1 - v + b)), (a + 1, b, (u - a) * (1 - v + b)), (a, b + 1, (1 - u + a) * (v - b)), (a + 1, b + 1, (u - a) * (v - b))):
+        k = lambda q: int(round((4 * q + 2 + half) / st)); h = FL[k(j)][k(i)]
+        if h is not False:
+            s += h * w; n += w
+    return s / n if n else 0
+
+
+FISSURE = (-165, -212)  # game x, z of the fissure's origin
+
+
+def fissure():
+    """the Larder's glowing crack, laid on the floor the game draws (origin FISSURE, rot 0, y 0; the line of the `crack` in
+    CaveShapes): a crooked thread of lava in three tones, at most 0.3 over the ground, narrow and wide by turns, under
+    broken plates of black crust"""
+    q = random.Random(8); ox, oz = FISSURE
+    main = spline([Vector(v) for v in ((-167.4, -195.5, 0), (-166.3, -200, 0), (-167.0, -205, 0), (-165.6, -210, 0), (-165.9, -215, 0), (-163.9, -220, 0), (-163.0, -225, 0), (-160.2, -230.5, 0))], 3)
+    side = spline([Vector(v) for v in ((-166.8, -203, 0), (-164.2, -205.2, 0), (-162.6, -208.8, 0))], 3)
+    P = lambda v, h: (v.x - ox, oz - v.y, drawn(v.x, v.y) + h)
+    for L, big in ((main, 1.0), (side, .55)):
+        n = len(L); N = [Vector((-(L[min(k + 1, n - 1)] - L[max(k - 1, 0)]).y, (L[min(k + 1, n - 1)] - L[max(k - 1, 0)]).x, 0)).normalized() for k in range(n)]
+        W = [big * (.12 + .88 * min(1, k / 3, (n - 1 - k) / 4) if L is main else 1 - .85 * k / (n - 1)) * q.uniform(.7, 1.3) for k in range(n)]
+        rows = [[P(L[k] + N[k] * W[k] * u, h) for u, h in ((-1.75, 0), (-.95, .1), (-.4, .16), (.4, .16), (.95, .1), (1.75, 0))] for k in range(n)]
+        for k in range(n - 1):
+            for i, m in enumerate(('ember', 'egg_m', 'egg', 'egg_m', 'ember')):
+                add('egg_m' if m == 'egg' and q.random() < .3 else m, [rows[k][i], rows[k + 1][i], rows[k + 1][i + 1], rows[k][i + 1]], [(3, 2, 1, 0)])
+        for e in (-1, 1):  # the crust: plates broken along the edge, each its own size, a second row outside
+            k = 0.0 if L is main else 1.5
+            while k < n - 1.2:
+                l = q.uniform(1.0, 1.9); i = min(n - 1, int(k + l / 2)); d = W[i] * 1.05
+                for row, (a0, a1) in enumerate(((d, d + q.uniform(1.1, 1.9)), (0, q.uniform(.9, 2.0)))):
+                    if row:
+                        if L is not main or q.random() < .8:
+                            continue
+                        a0 = d + 1.75; a1 = a0 + a1
+                    A, B = (Vector(L[int(t)]).lerp(L[min(n - 1, int(t) + 1)], t % 1) for t in (min(n - 1, k + .06), min(n - 1, k + l - .08))); M_ = N[i] * e; T = (B - A) * .16
+                    ring = [A + M_ * a0 + T * q.uniform(0, 1), (A + B) / 2 + M_ * (a0 - q.uniform(0, .3)), B + M_ * a0 - T * q.uniform(0, 1), B + M_ * (a1 * q.uniform(.75, 1)) - T, (A + B) / 2 + M_ * a1 * 1.06, A + M_ * (a1 * q.uniform(.7, 1)) + T]
+                    top_ = [Vector(P(v, (.52 if j < 3 else .3) * (1 if row == 0 else .62) * q.uniform(.75, 1.15))) for j, v in enumerate(ring)]; low = [Vector(P(v, -.5)) for v in ring]; f = [(j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j) for j in range(6)] + [tuple(range(6, 12))]
+                    add('stone' if q.random() < .6 or row else 'crust_d', low + top_, [t[::-1] for t in f] if (ring[2] - ring[0]).cross(ring[4] - ring[0]).z > 0 else f)
+                k += l
+    for i in (3, 6, 9, 12, 15, 18):  # plates that bridge the lava
+        c = main[i]; d = (main[i + 1] - main[i]).normalized(); w = Vector((-d.y, d.x, 0)); v = [c + d * q.uniform(.45, .8) * u + w * q.uniform(1.4, 1.9) * t for u, t in ((-1, -1), (-.8, 0), (-1, 1), (1, 1), (.7, 0), (1, -1))]
+        hull('crust_d' if i % 3 else 'stone', [P(k, .46 * q.uniform(.8, 1.1)) for k in v] + [P(k, -.4) for k in v])
+
+
+def backdrop():
+    """black columns along the back of the Queen's niche, from wall to wall behind the skeleton (origin of the dragon): two
+    tones darker than the rock, so that the bones stand out"""
+    q = random.Random(77); a = math.radians(NEST[2]); c, s_ = math.cos(a), math.sin(a); b = 2
+    def reach(t, ok):
+        d = 24
+        while d < 54:
+            x, y = math.cos(t) * d, math.sin(t) * d; i, j = int(round((NEST[0] + x * c - y * s_ + half) / st)), int(round((NEST[1] - x * s_ - y * c + half) / st))
+            if FL[j][i] is False or not ok(FL[j][i], CE[j][i]):
+                break
+            d += .5
+        return d
+    while b < 146:  # before the drawn wall (it steps in up to 6 before the plan's), leaning in with the vault
+        far = max(0, min(1, (40 - b) / 10)) * 5  # the skull and its horns stand out to 44 here
+        t = math.radians(b); r = q.uniform(2.1, 3.1); k = q.uniform(.4, 1.8); d0 = max(29.5, min(42.5 + far, reach(t, lambda f, e: f < 0 and e > 8)) - k); d1 = max(29, min(d0, 37.5 + far * 1.8 - k, reach(t, lambda f, e: e > 19) - k - .6)); b += math.degrees(r * 1.66 / d0)
+        hexcol(math.cos(t) * d0, math.sin(t) * d0, r, 0, 27 + 4 * math.sin(b * .09) + q.uniform(-4, 4), q, 'stone', 'stone' if q.random() < .7 else 'stone_d', 0, (math.cos(t) * (d1 - d0), math.sin(t) * (d1 - d0)), -3)
 
 
 def shaft():
@@ -1071,7 +1114,7 @@ def scales():  # shed scales as big as shields, stuck in the ground and leaning
         onescale(at(x, y, z, rz=rz, rx=rx), s)
 
 
-NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall drift shaft carcass wagon stash harness ballista litter scales'
+NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall fissure backdrop shaft carcass wagon stash harness ballista litter scales'
 MODELS = {k: globals()[k] for k in NAMES.split()} | {'chimney_01': lambda: chimney(1), 'chimney_02': lambda: chimney(2)} | {k: (lambda k=k: sky(k)) for k in HOLES}
 
 

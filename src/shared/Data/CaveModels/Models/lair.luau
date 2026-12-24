@@ -33,6 +33,27 @@ models.cave_lair_arch_01 = {
 		{ 12, -5, -1, 22, 5, 20 },
 	},
 } :: any
+models.cave_lair_backdrop_01 = {
+	meshes = {
+		{
+			n = "cave_lair_backdrop_01_stone__Slate",
+			part = "stone",
+			c = { 5.888, 21.699, 15.661 },
+			s = { 85.348, 45.392, 37.322 },
+			color = "#242329",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_lair_backdrop_01_stone_d__Slate",
+			part = "stone_d",
+			c = { 7.704, 22.026, 15.049 },
+			s = { 83.814, 46.046, 36.099 },
+			color = "#121115",
+			m = "Slate",
+		} :: any,
+	},
+	collide = {},
+} :: any
 models.cave_lair_ballista_01 = {
 	meshes = {
 		{
@@ -399,19 +420,6 @@ models.cave_lair_dragon_wing_02 = {
 	},
 	collide = {},
 } :: any
-models.cave_lair_drift_01 = {
-	meshes = {
-		{
-			n = "cave_lair_drift_01_dune__Sand",
-			part = "dune",
-			c = { 0, -3, 5.243 },
-			s = { 160, 152, 9.728 },
-			color = "#FFD28B",
-			m = "Sand",
-		} :: any,
-	},
-	collide = {},
-} :: any
 models.cave_lair_fallen_01 = {
 	meshes = {
 		{
@@ -459,6 +467,53 @@ models.cave_lair_fallen_01 = {
 		{ -12, -3.5, -1, 12, 5.5, 9 },
 	},
 } :: any
+models.cave_lair_fissure_01 = {
+	meshes = {
+		{
+			n = "cave_lair_fissure_01_crust_d__Basalt",
+			part = "crust_d",
+			c = { 0.672, 0.401, -3.931 },
+			s = { 8.798, 29.861, 2.789 },
+			color = "#38302E",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_lair_fissure_01_egg__Neon",
+			part = "egg",
+			c = { 1.157, 1.72, -4.116 },
+			s = { 7.351, 33.595, 1.085 },
+			color = "#FF8A28",
+			m = "Neon",
+			fx = "glow",
+		} :: any,
+		{
+			n = "cave_lair_fissure_01_egg_m__Neon",
+			part = "egg_m",
+			c = { 0.823, 1.007, -3.947 },
+			s = { 8.109, 35.068, 1.544 },
+			color = "#E2581A",
+			m = "Neon",
+			fx = "glow",
+		} :: any,
+		{
+			n = "cave_lair_fissure_01_ember__Neon",
+			part = "ember",
+			c = { 0.337, 1.014, -3.975 },
+			s = { 9.211, 35.126, 1.487 },
+			color = "#8E2409",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_lair_fissure_01_stone__Slate",
+			part = "stone",
+			c = { -0.31, 1.61, -3.692 },
+			s = { 11.847, 36.482, 3.266 },
+			color = "#242329",
+			m = "Slate",
+		} :: any,
+	},
+	collide = {},
+} :: any
 models.cave_lair_gate_01 = {
 	meshes = {
 		{
@@ -501,16 +556,16 @@ models.cave_lair_hang_01 = {
 		{
 			n = "cave_lair_hang_01_bas__Basalt",
 			part = "bas",
-			c = { -1.485, 0.027, -3.43 },
-			s = { 26.565, 14.867, 24.859 },
+			c = { -1.612, 0, -3.767 },
+			s = { 26.811, 14.839, 25.535 },
 			color = "#55565E",
 			m = "Basalt",
 		} :: any,
 		{
 			n = "cave_lair_hang_01_bas_d__Basalt",
 			part = "bas_d",
-			c = { -1.485, 0.027, -3.725 },
-			s = { 26.565, 14.867, 25.45 },
+			c = { -1.612, 0, -3.767 },
+			s = { 26.811, 14.839, 25.535 },
 			color = "#34343B",
 			m = "Basalt",
 		} :: any,
