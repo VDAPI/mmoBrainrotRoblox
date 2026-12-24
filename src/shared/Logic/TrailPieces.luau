@@ -32,10 +32,11 @@ export type Piece = {
 	shard: boolean?, -- a line: a splinter, its picture's +U towards `b`
 	drawn: boolean?, -- a line that has a picture too, but is no splinter
 	tip: number?, -- a line: the share of its width and light at `b`
+	swept: boolean?, -- a stand: it lies along `a` as it is and only leans up to the camera (TrailPieces.lean)
+	torn: { number }?, -- a stand: whole to that share of its length, nothing of it from the second one (TrailWalk.torn)
 	taper: number?, -- a strip on the ground: the share of its width at its end
 	tilt: number?, -- a stand: radians it leans to its +U, round its foot
 	influence: number?, -- LightInfluence
-	front: number?, -- studs nearer to the camera it is drawn
 	-- along U: it thins out over these shares of its length at its start and its end, to these shares of what is seen
 	rims: { number }?,
 	over: { number }?, -- how much of `seen` is left at its start and its end
@@ -148,6 +149,20 @@ function TrailPieces.cut(piece: Piece, n: number): { Piece }
 	return out
 end
 
+-- The way up of a swept stand whose foot goes along `a` (1 stud long), seen from `eye` studs from its middle: square to
+-- both, so it faces the camera and its foot stays on the ground.
+function TrailPieces.lean(ax: number, az: number, ex: number, ey: number, ez: number): (number, number, number)
+	-- a x eye
+	local x, y, z = -az * ey, az * ex - ax * ez, ax * ey
+	local size = math.sqrt(x * x + y * y + z * z)
+	if size < 1e-4 then
+		return 0, 1, 0
+	end
+	size *= if y < 0 then -1 else 1
+	x, y, z = x / size, y / size, z / size
+	return x, y, z
+end
+
 -- Whether `mark` is left by `step`.
 function TrailPieces.leaves(mark: TrailWalk.Mark, step: TrailWalk.Step, low: boolean): boolean
 	return not (mark.soft and (low or step.runner > 0))
@@ -178,7 +193,6 @@ local function marks(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 			light = mark.light,
 			bright = bright * step.dull,
 			influence = mark.influence,
-			front = TrailWalk.front(mark, age),
 		})
 	end
 end
@@ -208,7 +222,7 @@ local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 		local bx, by, bz = ay * nz - az * ny, az * nx - ax * nz, ax * ny - ay * nx
 		local size, wide = 1 / math.max(1e-6, math.sqrt(bx * bx + by * by + bz * bz)), band.width
 		bx, by, bz = bx * size, by * size, bz * size
-		local begin = TrailWalk.start(band, step)
+		local begin = TrailWalk.start(band, step, state.clock)
 		table.insert(out, {
 			kind = "ground" :: any,
 			texture = band.texture,
@@ -245,8 +259,15 @@ local function stands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.St
 		end
 		local size, tilt = TrailWalk.built(stand, step)
 		local x, y, z, ux, uz = TrailWalk.place(stand, life, step, age)
+		local from, to = TrailWalk.torn(stand, life, age)
+		if to and to <= 0.02 then
+			continue
+		end
 		tall *= stand.height * size
 		wide *= stand.width * size
+		if stand.sweep then -- it is held by its root
+			x, z = x + ux * wide / 2, z + uz * wide / 2
+		end
 		table.insert(out, {
 			kind = "stand" :: any,
 			texture = stand.texture,
@@ -261,6 +282,8 @@ local function stands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.St
 			light = stand.light,
 			bright = 1,
 			tilt = tilt,
+			swept = stand.sweep ~= nil,
+			torn = if to then { from or 0, to } else nil,
 			influence = stand.influence,
 		})
 	end

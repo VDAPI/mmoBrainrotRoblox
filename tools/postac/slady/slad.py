@@ -75,6 +75,12 @@ def turn(v):
 def shape(plate, piece):
     """A piece as a parallelogram: its middle, its sides along U and along V (Blender), the span of U, of V."""
     kind = piece["k"]
+    if kind == "quad" and piece.get("swept"):  # it lies along its own way and leans up to the camera (TrailPieces.lean)
+        along, down = turn(piece["a"]), turn(piece["b"])
+        foot, high = world(piece["p"]) + down / 2, np.linalg.norm(down)
+        up = np.cross(along, plate.eye - foot)
+        up *= (1 if up[2] >= 0 else -1) / max(1e-6, np.linalg.norm(up))
+        return foot + up * high / 2, along, -up * high, (0, 1), (0, 1)
     if kind == "quad" and piece.get("face"):  # it turns about its own height to the camera
         side = plate.right * (1 if plate.right @ turn(piece["a"]) >= 0 else -1)
         down, lean = turn(piece["b"]), piece.get("tilt") or 0  # it leans round its foot
@@ -118,7 +124,7 @@ def paint(plate, frame, only=None):
         made = shape(plate, piece)
         if made:
             low = piece["k"] == "ground" or (piece["k"] == "quad" and abs(turn(piece["b"])[2]) < 0.3 * np.linalg.norm(piece["b"]))
-            todo.append((0 if low else 1, (piece.get("front") or 0) - np.linalg.norm(made[0] - plate.eye), len(todo), piece, made))
+            todo.append((0 if low else 1, -np.linalg.norm(made[0] - plate.eye), len(todo), piece, made))
     for low, _, _, piece, (mid, a, b, (u0, u1), (v0, v1)) in sorted(todo, key=lambda t: t[:3]):
         corners = np.array([mid - a / 2 - b / 2, mid + a / 2 - b / 2, mid + a / 2 + b / 2, mid - a / 2 + b / 2])
         px, py, pz = plate.project(corners)
@@ -184,6 +190,9 @@ def paint(plate, frame, only=None):
             e0, e1, r0, r1 = piece.get("rims") or (1, 1, 1, 1)
             much = (s0 + (s1 - s0) * s) * (r0 + (1 - r0) * np.clip(s / e0, 0, 1)) * (r1 + (1 - r1) * np.clip((1 - s) / e1, 0, 1))
             texel = texel * much[:, :, None]
+        if piece.get("torn"):  # TrailWalk.torn
+            whole, end = piece["torn"]
+            texel = texel * np.clip((end - s) / (end - whole), 0, 1)[:, :, None]
         light = piece["infl"] * SCENE[plate.sky] + (1 - piece["infl"])
         alpha = (texel[:, :, 3] * inside * cover)[:, :, None]
         color = texel[:, :, :3] * (inside * cover)[:, :, None] * lin(piece["color"]) * light * piece["bright"]

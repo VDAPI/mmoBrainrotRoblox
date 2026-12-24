@@ -14,9 +14,10 @@ trail_s2_pawprints samotny
 trail_s1_aurora wstegi
 trail_s2_aurora nisko
 trail_spark same
-trail_s1_snowdrift plaski
+trail_s1_snowdrift boczny
 trail_vip_thaw plaski
 trail_mist plaski
 LIST
-# the long crest of the Blizzard torn off (plansza.py)
-lune run tools/postac/slady/klatki.luau "$1/trail_s1_snowdrift_zerwanie.json" trail_s1_snowdrift nowy 3.86 0.13 6
+# the long gust of the Blizzard torn off, and its third sketch (plansza.py)
+lune run tools/postac/slady/klatki.luau "$1/trail_s1_snowdrift_zerwanie.json" trail_s1_snowdrift nowy 3.73 0.12 6
+lune run tools/postac/slady/klatki.luau "$1/trail_s1_snowdrift_przyziemny.json" trail_s1_snowdrift nowy 3.2 0.13 6 60 przyziemny

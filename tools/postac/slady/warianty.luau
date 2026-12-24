@@ -60,4 +60,17 @@ return {
 	plaski = function(walk: Any): Any
 		return with(walk, { stands = {} })
 	end,
+	-- the Blizzard's first sketches: one side wind, the same for every step ...
+	boczny = function(walk: Any): Any
+		local list = {}
+		for i, stand in walk.stands do
+			list[i] =
+				with(stand, { across = stand.first % 2 == 1, sweep = if stand.every == 9 then stand.sweep else 25 })
+		end
+		return with(walk, { stands = list })
+	end,
+	-- ... and drifting powder alone, wide, nothing over it
+	przyziemny = function(walk: Any): Any
+		return with(walk, { stands = {}, bands = { with(walk.bands[1], { width = 4.6 }) } })
+	end,
 } :: { [string]: (walk: Any) -> Any }

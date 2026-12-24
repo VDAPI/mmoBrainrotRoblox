@@ -142,6 +142,14 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 			if piece.kind == "star" then
 				local to = CFrame.lookAt(here, eye)
 				lay(s.part, here, -to.RightVector * piece.width, -to.UpVector * piece.width, eye)
+			elseif piece.swept and a and b then
+				local along, down = way(a), way(b) -- it lies its own way and only leans up to the camera
+				local foot = here + down / 2
+				local up = along:Cross(eye - foot)
+				if up.Magnitude > 1e-3 then
+					up = up.Unit * down.Magnitude * (if up:Dot(down) > 0 then -1 else 1)
+					lay(s.part, foot + up / 2, along, -up, eye)
+				end
 			elseif piece.kind == "stand" and a and b then
 				local right, side = way(a), CFrame.lookAt(here, eye).RightVector
 				right = -side.Unit * piece.width * (if side:Dot(right) > 0 then -1 else 1)
@@ -173,7 +181,8 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 			local face = s.face
 			if face then
 				face.Color3 = color
-				face.Transparency = 1 - piece.seen
+				local torn = piece.torn -- a picture here is seen evenly: the share of it that is left
+				face.Transparency = 1 - piece.seen * (if torn then math.clamp((torn[1] + torn[2]) / 2, 0, 1) else 1)
 				local span = piece.u
 				if span and a and b and face:IsA("Texture") then
 					local tile = way(a).Magnitude / math.max(1e-3, span[2] - span[1])

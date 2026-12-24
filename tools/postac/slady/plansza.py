@@ -2,7 +2,7 @@
 
     python3 plansza.py PLATES_DIR FRAMES_DIR OUT_DIR [TRAIL_ID ...]
 PLATES_DIR: plates of tlo.py. FRAMES_DIR: files of klatki.luau, <id>_<mode or variant>.json (see klatki.sh). Also writes
-v8_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces. With ids only those trails get their own sheets.
+v9_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces. With ids only those trails get their own sheets.
 Every name starts with PRE (the version): older sheets stay.
 """
 import json
@@ -20,7 +20,7 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 BIG, MID, LOW = (ImageFont.truetype(FONT % f, n) for f, n in (("-Bold", 30), ("-Bold", 19), ("", 16)))
 BACK, INK, DIM = (24, 24, 30), (240, 236, 224), (176, 172, 164)
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../art/vfx")
-PAD, PRE = 14, "v8_"
+PAD, PRE = 14, "v9_"
 TRAILS = {
     "trail_s2_pawprints": ("Wilczy Trop", "tropiciel", "samotny", 3, 1, 0, [
         "Srebrne odciski wilczych łap, lewa i prawa na zmianę, gasną po 1,5 s.",
@@ -38,10 +38,10 @@ TRAILS = {
         "Pod krokiem ziemia pęka do białości i wyrzuca cztery ostre odłamki, które raz odbijają się od ziemi.",
         "Pęknięcia żarzą się bursztynem, a potem zostaje po nich wypalona ziemia."],
         "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i odłamki (wybrane)"),
-    "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 5, [
-        "Każdy krok wyrzuca w bok zawiniętą grzywę śniegu, raz w lewo, raz w prawo: zza pleców widać osobne śnieżne haki.",
-        "Co 2,5 s wiatr urywa jedną dłuższą grzywę: rozpada się na płatki i grudki, które lecą w bok."],
-        "A: same kopczyki (odrzucone: płaskie)", "B: śnieżne haki (wybrane)"),
+    "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "boczny", 3, 1, 5, [
+        "Za biegnącym wiatr pędzi nisko po ziemi sypki śnieg, a przy każdym kroku wyrywa z niego postrzępiony podmuch, zgięty do tyłu.",
+        "Co 2,5 s jeden dwa razy dłuższy podmuch urywa się od końca i rozpada na grudki śniegu i odłamki lodu."],
+        "A: wiatr z jednego boku (odrzucony)", "B: podmuchy na obie strony (wybrane)"),
     "trail_vip_thaw": ("Roztopy", "pielgrzym", "plaski", 3, 4, 4, [
         "Pod każdym krokiem topnieje śnieg: mokra ziemia, kałuża, trawa, a z nich wyrastają kwiaty.",
         "Polany łączy strużka wody. Lewa stopa zostawia przebiśniegi, prawa krokusy, z gasnącej kępy lecą płatki."],
@@ -58,7 +58,7 @@ def load(name):
 
 
 def shot(who, sky, view, frame, box=None, scale=1):
-    foot = frame["foot"] if view in ("gra", "calosc") else "" if view == "garderoba" else "L"
+    foot = frame["foot"] if view in ("gra", "calosc", "gora") else "" if view == "garderoba" else "L"
     name = f"{who}_garderoba" if view == "garderoba" else f"{who}_{sky}_{view}{foot}"
     if view == "ikona":
         name = f"{who}_garderoba_ikona"
@@ -72,24 +72,26 @@ def shot(who, sky, view, frame, box=None, scale=1):
     return img
 
 
-def hook_icon(who):
-    """The tile of the Blizzard: a boot running off and one big crest of snow behind it. In the game's own view a crest is a
-    tenth of the tile, so here it is laid over it from its texture."""
+def gust_icon(who):
+    """The tile of the Blizzard: a boot running off and the gusts it leaves in the low powder. In the game's own view a gust
+    is a tenth of the tile, so here they are laid over it from their textures."""
     tile = Image.open(f"{plates}/{who}_garderoba_ikona.png").convert("RGB")
-    back = tile.getpixel((4, 508))
-    img = Image.new("RGB", (512, 512), back)
+    img = Image.new("RGB", (512, 512), tile.getpixel((4, 508)))
     img.paste(tile, (62, -34))
 
-    def lay(key, size, at, box=None):
+    def lay(key, size, middle, turn=0.0, flip=True):
         t = Image.open(os.path.join(ART, f"{key}.png")).convert("RGBA")
-        t = (t.crop(box) if box else t).transpose(Image.FLIP_LEFT_RIGHT).resize(size, Image.LANCZOS)
-        img.paste(t, at, t)
+        t = (t.transpose(Image.FLIP_LEFT_RIGHT) if flip else t).resize(size, Image.LANCZOS).rotate(turn, Image.BICUBIC, True)
+        # so big its steel-blue side would make it a wave of water
+        pale = Image.blend(t.convert("RGB"), Image.new("RGB", t.size, (236, 241, 249)), 0.5)
+        img.paste(pale, (middle[0] - t.width // 2, middle[1] - t.height // 2), t.getchannel("A"))
 
-    lay("snow_band", (420, 150), (120, 366), (100, 0, 340, 170))
-    lay("snow_hook", (486, 330), (-4, 160))
-    for x, y, size in ((40, 70, 76), (150, 36, 44), (20, 172, 40)):
-        t = Image.open(os.path.join(ART, "snowflake.png")).convert("RGBA").resize((size, size), Image.LANCZOS)
-        img.paste(Image.new("RGB", t.size, (214, 230, 250)), (x, y), t.getchannel("A"))
+    lay("snow_band", (800, 170), (250, 420), 20)
+    lay("snow_gust", (270, 130), (330, 300), 20)
+    lay("snow_wisp", (430, 216), (190, 362), 20)
+    lay("snow_clot", (84, 84), (52, 232))
+    lay("snow_clot", (56, 56), (124, 184), 80)
+    lay("snow_clot", (44, 44), (30, 310), 200)
     return img
 
 
@@ -124,7 +126,7 @@ def main():
         small += [(name, shot(who, "noc", "gra", new[pick], near, 1.8))]
         if picked and id not in picked:
             continue
-        icon = hook_icon(who) if id == "trail_s1_snowdrift" else shot(who, "", "ikona", new[tile])
+        icon = gust_icon(who) if id == "trail_s1_snowdrift" else shot(who, "", "ikona", new[tile])
         icon.save(f"{out}/{PRE}ikona_{id}.png")
         rows(f"{name}: przed i po", lines + ["Kamera gracza, 35 studów zza pleców, powiększenie 2x."], [
             [("Przed, noc", shot(who, "noc", "gra", old[pick], near, 2)), ("Po, noc", shot(who, "noc", "gra", new[pick], near, 2)),
@@ -136,12 +138,18 @@ def main():
         rows(f"{name}: bieg", ["Sześć kolejnych klatek z kamery gracza, 1,5x."], [run, day, *snow]).save(f"{out}/{PRE}{id}_2_bieg.png")
         if id == "trail_s1_snowdrift":
             torn = load(f"{id}_zerwanie")
-            rows(f"{name}: urwana grzywa", ["Co 9 kroków (2,5 s biegu). Sześć kolejnych klatek co 0,13 s, kamera gracza, 1,5x."], [
-                [("", shot(who, sky, "gra", f, (55, 75, 265, 395), 1.5)) for f in torn] for sky in ("snieg", "noc", "dzien")
+            rows(f"{name}: urwany podmuch", ["Co 9 kroków (2,5 s biegu). Sześć kolejnych klatek co 0,12 s, 35 studów, kamera 35 stopni w dół, 1:1."], [
+                [("", shot(who, sky, "gora", f, (130, 130, 440, 540))) for f in torn] for sky in ("snieg", "noc", "dzien")
             ]).save(f"{out}/{PRE}{id}_4_zerwanie.png")
-            rows(f"{name}: cały ślad, 1:1", ["Piksel w piksel jak na ekranie 1080p, 35 studów zza pleców."], [
-                [("", shot(who, sky, "calosc", new[k])) for sky in ("snieg", "dzien", "noc")] for k in (1, 3)
+            rows(f"{name}: cały ślad, 1:1", ["Piksel w piksel jak na ekranie 1080p, 35 studów zza pleców: kamera 22 i 35 stopni w dół."], [
+                [("", shot(who, sky, view, new[3])) for sky in ("snieg", "dzien", "noc")] for view in ("calosc", "gora")
             ]).save(f"{out}/{PRE}{id}_5_calosc.png")
+            sketches = (("A: wiatr z jednego boku", other), ("B: na obie strony (wybrany)", new),
+                        ("C: sam pył przy ziemi", load(f"{id}_przyziemny")))
+            rows(f"{name}: trzy pomysły, 1:1", ["35 studów zza pleców, kamera 35 stopni w dół. Pytanie: czy obcy powie „zawieja”?"], [
+                [(cap if sky == "snieg" else "", shot(who, sky, "gora", f[2], (130, 130, 510, 540))) for cap, f in sketches]
+                for sky in ("snieg", "dzien", "noc")
+            ]).save(f"{out}/{PRE}{id}_6_pomysly.png")
         rows(f"{name}: z bliska", [], [
             [("17 studów, noc", shot(who, "noc", "blisko", new[still])), ("17 studów, dzień", shot(who, "dzien", "blisko", new[still]))],
             [("Z boku, 35 studów", shot(who, "noc", "bok", new[still])), ("Podgląd w garderobie", shot(who, "", "garderoba", room[2])),
@@ -150,7 +158,7 @@ def main():
         pairs.append([(a, shot(who, "noc", "blisko", other[still])), (b, shot(who, "noc", "blisko", new[still]))])
     rows("Dwa kierunki na każdy ślad", [], pairs).save(f"{out}/{PRE}kierunki.png")
     half = (len(small) + 1) // 2
-    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/v8_razem.png")
+    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/{PRE}razem.png")
 
 
 if __name__ == "__main__":

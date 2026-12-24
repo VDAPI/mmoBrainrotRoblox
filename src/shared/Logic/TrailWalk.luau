@@ -38,8 +38,6 @@ export type Mark = {
 	spin: number?, -- degrees it turns over its life, outwards
 	wake: number?, -- the share of its life at which it starts to show (0)
 	influence: number?, -- LightInfluence: how much darker it is by night
-	-- studs nearer to the camera it is drawn once the foot has left it (TrailWalk.front), so that no band covers a print
-	front: number?,
 }
 
 -- A strip of ground from the middle of one step to the next, its picture once along it; each end goes out with its own
@@ -61,6 +59,7 @@ export type Band = {
 	influence: number?, -- LightInfluence
 	tile: number?, -- steps one picture spans (1): it runs on from strip to strip
 	soft: boolean?, -- left out at low quality
+	flow: number?, -- pictures a second that run backwards along it: every strip shows the same wind (0)
 }
 
 -- A picture that grows out of the ground and turns about its own height to the camera.
@@ -72,7 +71,6 @@ export type Stand = {
 	back: number, -- studs behind the foot
 	across: boolean?, -- it stands on the other side of the run than the foot
 	inwards: boolean?, -- its picture looks towards the run, not away from it
-	lean: number?, -- how much of the picture's way (+U) is backwards too: seen from the side it is blown behind the runner
 	every: number, -- only every so many steps ...
 	first: number, -- ... of which this one (0 .. every - 1)
 	spare: { number }?, -- not at these: every so many steps, of which this one (another stand has them)
@@ -88,7 +86,14 @@ export type Stand = {
 	light: number,
 	fade: number, -- share of its life at which it starts to go out
 	gone: number?, -- the share at which it is out (1)
-	fling: number?, -- studs it is torn away outwards as it goes out
+	-- it is a gust that lies in the wind: its foot goes outwards and so many degrees backwards over the ground, its picture
+	-- from its root to its tip, and it only leans up to the camera; without one it turns to it about its own height
+	sweep: number?,
+	stray: number?, -- degrees one gust may lie from that way, either way
+	stretch: number?, -- how much longer the wind draws it over its life (share)
+	slump: number?, -- share of its height it loses from its highest moment to its end
+	-- shares of its life between which it goes to pieces from its tip to its root (TrailWalk.torn)
+	tear: { number }?,
 	vary: number?, -- how much two of them differ in height (share, either way)
 	tilt: number?, -- degrees one may lean to either side
 	influence: number?, -- LightInfluence
@@ -166,6 +171,7 @@ export type Burst = {
 	-- flies outwards
 	out: number?,
 	high: number?,
+	sweep: number?, -- one to the side: so many degrees backwards, as a stand's
 }
 
 export type Walk = {
@@ -247,8 +253,8 @@ TrailWalk.RUN_SPEED = 3 -- studs per second (Data/CosmeticStyles.RUN_SPEED)
 TrailWalk.SETTLE = 0.14 -- seconds a mark takes to come down to its size
 TrailWalk.LAST = 0.6 -- share of a step's life at which its "fade" bursts go up
 TrailWalk.REST = 0.6 -- seconds of standing after which a run is a new one
-TrailWalk.CLOSE = 10.4 -- studs a second a print comes nearer to the camera: less than the runner goes, so never over his feet
 TrailWalk.BAND = 12 -- studs between two steps at most for a band
+TrailWalk.TORN = 0.45 -- share of a stand's length that is going to pieces at once (`tear`)
 TrailWalk.STEEP = 0.5 -- the ground's normal under this: a wall, no marks
 local STRIDE = { 0.6, 0.235, 2.4, 9 } -- a step's length: at no speed, more per stud a second, the shortest, the longest
 local FLARE = 0.07 -- seconds a splinter flares round its bounce
@@ -484,11 +490,6 @@ function TrailWalk.mark(mark: Mark, life: number, age: number): (number, number,
 	return mark.size * (1 + (mark.pop - 1) * down), seen, 1 + ((mark.flash or 1) - 1) * (1 - smooth(age / 0.35))
 end
 
--- How many studs nearer to the camera a mark `age` seconds old is drawn: never while the foot is on it.
-function TrailWalk.front(mark: Mark, age: number): number
-	return if mark.front and age > 0.25 then math.min(mark.front, TrailWalk.CLOSE * age) else 0
-end
-
 -- How much of a band is seen at the end of a step `age` seconds old.
 function TrailWalk.lies(band: Band, life: number, age: number): number
 	return (1 - band.alpha) * smooth(age / 0.1) * (1 - smooth((age / life - band.fade) / (1 - band.fade)))
@@ -511,9 +512,9 @@ function TrailWalk.reach(band: Band, age: number): (number, number, number)
 		band.tip + (1 - band.tip) * smooth((age - 0.6 * band.draw) / (0.9 * band.draw))
 end
 
--- Where in its picture (pictures along U) a strip to `step` begins.
-function TrailWalk.start(band: Band, step: Step): number
-	return (step.n - 1) / (band.tile or 1)
+-- Where in its picture (pictures along U) a strip to `step` begins at `clock`.
+function TrailWalk.start(band: Band, step: Step, clock: number): number
+	return clock * (band.flow or 0) + (step.n - 1) / (band.tile or 1)
 end
 
 -- The place in a list of colours spread evenly over a life, at `u` (0..1): the two round it and the share of the second.
@@ -584,8 +585,18 @@ function TrailWalk.throwAt(burst: Burst, step: Step): (number, number, number, n
 	if not out then
 		return x, y, z, step.dx, step.dz
 	end
-	local rx, rz = -step.dz * step.side, step.dx * step.side
+	local rx, rz = TrailWalk.swept(step, step.side, burst.sweep)
 	return x + rx * out, y, z + rz * out, -rx, -rz
+end
+
+-- The flat way outwards at a step, to the right (1) or the left (-1) of the run, `sweep` degrees backwards.
+function TrailWalk.swept(step: Step, side: number, sweep: number?): (number, number)
+	local rx, rz = -step.dz * side, step.dx * side
+	if not sweep then
+		return rx, rz
+	end
+	local c, s = math.cos(math.rad(sweep)), math.sin(math.rad(sweep))
+	return rx * c - step.dx * s, rz * c - step.dz * s
 end
 
 -- Whether `step` leaves `stand`.
@@ -609,31 +620,48 @@ function TrailWalk.stand(stand: Stand, life: number, age: number): (number, numb
 	-- up past its height, then back to it
 	local tall = smooth(up) * (1 + stand.over * math.sin(math.pi * clamp01(t / stand.grow - 0.45)))
 	local gone = smooth((u - stand.fade) / ((stand.gone or 1) - stand.fade))
-	return tall * (1 - stand.sink * gone),
-		0.35 + 0.65 * smooth(up), -- it grows whole, not out of a flat streak
+	local since = clamp01((t - stand.grow) / (life - stand.delay - stand.grow)) -- since it was up
+	return tall * (1 - stand.sink * gone) * (1 - (stand.slump or 0) * smooth(since)),
+		(0.35 + 0.65 * smooth(up)) -- it grows whole, not out of a flat streak
+			* (1 + (stand.stretch or 0) * since * (2 - since)),
 		(1 - stand.alpha) * smooth((up - 0.3) * 2) * (1 - gone),
 		stand.rise * u * u
+end
+
+-- How far from its root (share of its length) a stand is still whole, and how far there is anything of it; nil while the
+-- wind has not got at it.
+function TrailWalk.torn(stand: Stand, life: number, age: number): (number?, number?)
+	local tear = stand.tear
+	if not tear then
+		return nil, nil
+	end
+	local u = ((age - stand.delay) / (life - stand.delay) - tear[1]) / (tear[2] - tear[1])
+	if u <= 0 then
+		return nil, nil
+	end
+	local far = (1 + TrailWalk.TORN) * (1 - math.min(1, u))
+	return far - TrailWalk.TORN, far
 end
 
 -- Where a stand is `age` seconds after its step: the middle of its foot on the ground, and the flat way its picture's +U
 -- goes: away from the run. (It faces the camera and only keeps to that side.)
 function TrailWalk.place(stand: Stand, life: number, step: Step, age: number): (number, number, number, number, number)
 	local side = if stand.across then -step.side else step.side
-	local rx, rz = -step.dz * side, step.dx * side -- outwards
+	local rx, rz = TrailWalk.swept( -- outwards
+		step,
+		side,
+		if stand.sweep
+			then stand.sweep + (stand.stray or 0) * TrailWalk.whim(step, if stand.across then 4 else 3)
+			else nil
+	)
 	local u = clamp01(age / life)
-	local out = stand.out
-		+ (stand.fling or 0) * clamp01(
-			((age - stand.delay) / (life - stand.delay) - stand.fade) / ((stand.gone or 1) - stand.fade)
-		)
-		+ stand.sway * math.sin(TAU * (age * 0.55 + step.n * 0.37))
+	local out = stand.out + stand.sway * math.sin(TAU * (age * 0.55 + step.n * 0.37))
 	local on = stand.follow * (1 - (1 - u) * (1 - u)) - stand.back
 	local ox, oz = rx * out + step.dx * on, rz * out + step.dz * on
 	local ux, uz = rx, rz
 	if stand.inwards then
 		ux, uz = -rx, -rz
 	end
-	local lean = stand.lean or 0
-	ux, uz = ux - step.dx * lean, uz - step.dz * lean
 	return step.x + ox, step.y - (step.nx * ox + step.nz * oz) / step.ny, step.z + oz, ux, uz
 end
 

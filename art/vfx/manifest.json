@@ -520,14 +520,14 @@
       "custom": false
     },
     {
-      "key": "snowTrack",
-      "file": "snow_track.png",
-      "w": 256,
-      "h": 256,
-      "kind": "beam",
+      "key": "snowClot",
+      "file": "snow_clot.png",
+      "w": 128,
+      "h": 128,
+      "kind": "particle",
       "grid": null,
       "frames": null,
-      "hash": "e333abd3c48dd08e",
+      "hash": "426c14f3483d7996",
       "custom": false
     },
     {
@@ -593,18 +593,18 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "b44a3aa7e31e4dec",
+      "hash": "ae2b3e64a9b61519",
       "custom": false
     },
     {
-      "key": "snowHook",
-      "file": "snow_hook.png",
+      "key": "snowWisp",
+      "file": "snow_wisp.png",
       "w": 512,
       "h": 256,
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "eeeff4776f09658a",
+      "hash": "2c1f888832cdf9dd",
       "custom": false
     },
     {
@@ -615,7 +615,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "c2dec333b5d67f42",
+      "hash": "a5a667614b23a290",
       "custom": false
     },
     {

@@ -1,7 +1,8 @@
-# postac.slady_ksztalt v8: wpisy do plików wspólnych (runda R14)
+# postac.slady_ksztalt v9: wpisy do plików wspólnych (runda R14)
 
 ## Do wgrania (właściciel albo operator Studio)
-Komplet w `/mnt/project-files/zespol/postac/R14/slady_ksztalt/do_wgrania_v8/` (starsze foldery nieaktualne). Źródła
+Zawieja: `/mnt/project-files/zespol/postac/R14/slady_ksztalt/do_wgrania_v9_zawieja/` (cztery tekstury i ikona). Pozostałe sześć
+śladów: `do_wgrania_v8/`, z tamtego folderu pominąć `snow_track`, `snow_band`, `snow_hook`, `snow_gust` i ikonę Zawiei. Źródła
 w `art/vfx/`, id wpisać w `src/shared/Data/VfxTextures.luau`:
 
 | Plik | Klucz | Kto używa |
@@ -10,13 +11,13 @@ w `art/vfx/`, id wpisać w `src/shared/Data/VfxTextures.luau`:
 | `aurora.png` 512x256 | `aurora` | `trail_s1_aurora` |
 | `night_veil.png` 512x256, `star_thread.png` 256x64 | `nightVeil`, `starThread` (nowe) | `trail_s2_aurora` |
 | `hot_step.png` 256, `spark_shard.png` 256x64 | `hotStep`, `sparkShard` (nowe) | `trail_spark` |
-| `snow_track.png` 256, `snow_band.png`, `snow_hook.png`, `snow_gust.png` 512x256 | `snowTrack`, `snowBand`, `snowHook`, `snowGust` (nowe) | `trail_s1_snowdrift` |
+| `snow_band.png`, `snow_wisp.png`, `snow_gust.png` 512x256, `snow_clot.png` 128 | `snowBand`, `snowWisp`, `snowGust`, `snowClot` (nowe) | `trail_s1_snowdrift` |
 | `melt_patch.png` 256, `melt_stream.png` 512x256, `spring_drops.png`, `spring_crocus.png` 256 | `meltPatch`, `meltStream` (nowe), `springDrops`, `springCrocus` | `trail_vip_thaw` |
 | `mist_pool.png` 256, `mist_river.png` 512x256, `mist_shade.png` 256 | `mistPool`, `mistRiver` (nowe), `mistShade` | `trail_mist` |
 
-Od v7: przerysowane `snow_track`, `snow_band`, nowe `snow_hook`, `snow_gust`; `snow_veil` wypadł. Reszta bez zmian. Nic z v2–v7 nie było wgrane.
+Od v8: przerysowane `snow_band`, `snow_gust`, nowe `snow_wisp`, `snow_clot`; `snow_track` i `snow_hook` wypadły. Reszta bez zmian. Nic z v2–v8 Zawiei nie było wgrane.
 Ślad przełącza się na nowy wygląd sam, gdy jego tekstura ma id; do tej chwili rysuje stare `layers`.
-Ikony kafelków: `v8_ikona_trail_s1_snowdrift.png` i `v6_ikona_<id>.png` pozostałych sześciu w tym samym folderze, wgrać razem z teksturami (nie wcześniej: ikona pokazuje nowy wygląd).
+Ikony kafelków: `v9_ikona_trail_s1_snowdrift.png` (paczka v9) i `v6_ikona_<id>.png` pozostałych sześciu (paczka v8), wgrać razem z teksturami (nie wcześniej: ikona pokazuje nowy wygląd).
 
 ## docs/DECYZJE.md
 - R14 ślady: ślad może mieć `walk` (`Data/CosmeticStyles`): kroki, znaki na ziemi, iskry, gwiazdozbiór, kurtyny. Ruch
@@ -36,13 +37,15 @@ Ikony kafelków: `v8_ikona_trail_s1_snowdrift.png` i `v6_ikona_<id>.png` pozosta
 - R14 ślady v5: pas (`bands`) wchodzi miękko: `TrailWalk.reach` zwraca zasięg, krycie i szerokość końca; `ends` nachodzi na
   następny pas, `edge` i `tip` zwężają i gaszą koniec w drodze. Obrazy stojące mogą się różnić (`vary`, `tilt`) i iść z jednym
   wiatrem (`wind`), a `influence` (LightInfluence) przyciemnia śnieg, wodę i kwiaty w nocy.
-- R14 Zawieja v8: zamiast ciągłej zasłony każdy krok wyrzuca jedną zawiniętą grzywę w stronę swojej stopy (`stands`, `snowHook`): zza
-  pleców widać osobne haki, raz z lewej, raz z prawej, ok. 1 stud poza kopczykami. Zaspa to kopczyki przy krokach, między nimi
-  prześwituje ziemia. Biel tylko na grzbiecie, wnętrze stalowoniebieskie, żeby hak było widać na śniegu.
-- R14 Zawieja v8: co 9 kroków (2,5 s) grzywa 1,66 raza dłuższa (`snowGust`) urywa się i rozpada na 5 płatków i 3 grudki lecące w bok.
-- R14 Zawieja v8: odcisk buta jest tłem (#7C8FA8, osobny obcas, krycie 0,8), na słabym sprzęcie go nie ma.
-- R14 ślady v8: nowe pola `Stand.spare` / `gone` / `fling` i `Burst.after` / `out` / `high`; usunięte `lean`, `foot`, `high`, `flow` pasa,
-  `Stand.wind`, `TrailWalk.sail` / `swell` (używała ich tylko zasłona v7).
+- R14 Zawieja v9: haki v8 wyrzucone (wyglądały jak rogi). Nisko po ziemi płynie do tyłu sypki, półprzezroczysty śnieg (`bands`, `flow`),
+  a z niego każdy krok wyrywa postrzępiony podmuch zgięty ok. 38 stopni do tyłu (`stands`, `sweep`), drugi, mniejszy, po przeciwnej
+  stronie. Bez odcisków buta i bez ikonek płatków. Wszystko pod kolanem (1,35 studa).
+- R14 Zawieja v9: co 9 kroków (2,5 s) trzy podmuchy jeden z drugiego tworzą długi łuk (ponad dwa razy dłuższy); rwie się od końca do nasady w 0,45 s
+  (`tear`), a wzdłuż niego lecą grudki śniegu i odłamki lodu (`snowClot`).
+- R14 Zawieja v9: rysunek jest gruby i miękki, bo z 35 studów widać go sześć razy mniejszego; ostre krawędzie i cienkie linie robią z niego
+  wodę albo papier.
+- R14 ślady v9: nowe pola `Band.flow`, `Stand.sweep` / `stray` / `stretch` / `slump` / `tear`, `Burst.sweep`; usunięte `Mark.front`,
+  `Stand.lean` / `fling` (używała ich tylko Zawieja v8). Pozostałe sześć śladów rysuje się identycznie (porównane klatki).
 - R14 iskry v6: odłamki lecą równo po całym pierścieniu, każdy w swoją stronę (najmniej 20 stopni od następnego).
 - R14 ślady v6: `bursts` może mieć `every` / `first` (co który krok) i własny `color`: płatki liliowe przy krokusie, białe przy
   przebiśniegu.
@@ -57,8 +60,8 @@ Ikony kafelków: `v8_ikona_trail_s1_snowdrift.png` i `v6_ikona_<id>.png` pozosta
 
 ## docs/ANIMACJE.md (tabela tekstur efektów)
 - `paw` odcisk wilczej łapy, `hotStep` promieniste pęknięcia ziemi, `aurora` promienie zorzy (kafelkuje się wzdłuż U).
-- `pawShade` miękki cień łapy, `nightVeil` welon nocnej zorzy (kafelkuje się), `snowTrack` odcisk buta w śniegu, `snowBand`
-  kopczyki śniegu przy krokach (kafelkuje się na dwa kroki), `snowHook` grzywa śniegu zawinięta jak hak, `snowGust` długa grzywa, którą zrywa wiatr, `meltStream` strużka (kafelkuje się),
+- `pawShade` miękki cień łapy, `nightVeil` welon nocnej zorzy (kafelkuje się), `snowBand` sypki
+  śnieg gnany po ziemi (kafelkuje się na dwa kroki), `snowWisp` i `snowGust` dwa podmuchy śniegu (+U = z wiatrem), `snowClot` grudki śniegu z odłamkami lodu, `meltStream` strużka (kafelkuje się),
   `mistRiver` rzeka mgły (kafelkuje się), `sparkShard` odłamek iskry, `starThread` nić między gwiazdami, `meltPatch` roztopiona polana, `springDrops` przebiśniegi, `springCrocus` krokusy, `mistPool` wir mgły,
   `mistShade` zjawa. Rysuje je `tools/vfx/trail_draw.py`; śnieg, kwiaty i zjawa mają własne kolory.
 
@@ -70,10 +73,10 @@ Ikony kafelków: `v8_ikona_trail_s1_snowdrift.png` i `v6_ikona_<id>.png` pozosta
 - Jasny brzeg zorzy ma być na dole. Jeśli jest na górze: `BEAM_TOP` (Nocna Zorza) albo `TOP_END` (Zorza) w `Vfx/TrailFx`.
 - Znaki na ziemi nie migają na zboczu; jasność gwiazd i pękniętej ziemi z bloomem.
 - Pas między krokami nie ma szwu ani twardego końca (`Segments = 12` w `Vfx/TrailFx`, bez tego przezroczystość liczy się tylko
-  na dwóch końcach) i nie przykrywa odcisku buta ani kałuży.
-- Zawieja: po 0,25 s odcisk buta (`front`) jest rysowany do 2,6 studa bliżej kamery; sprawdzić, czy patrząc od przodu nie nachodzi na buty.
-- Zawieja: hak przechyla się na zewnątrz, a widziany z boku do tyłu; przy obrocie kamery raz przeskakuje na drugą stronę
-  (próg: `lean` w `Data/CosmeticStyles`).
-- Zawieja: płatki po urwanej grzywie lecą w bok od gracza, nie do niego (odwrotnie: znak w `TrailWalk.throwAt`).
+  na dwóch końcach) i nie przykrywa kałuży.
+- Zawieja: śnieg po ziemi ma płynąć do tyłu, od gracza (odwrotnie: znak `band.flow` w `TrailWalk.start`).
+- Zawieja: podmuch leży w swoim kierunku i tylko pochyla się do kamery; sprawdzić z boku i z góry, czy dół nie wchodzi w ziemię na zboczu.
+- Zawieja: grudki po urwanym podmuchu lecą na zewnątrz i do tyłu, nie do gracza (odwrotnie: znak w `TrailWalk.throwAt`).
+- Zawieja: `Segments = 12` przy podmuchach (`tear`), bez tego nie rwą się od końca.
 - Odłamek leci ostrzem do przodu.
 - Kwiaty i zjawy stoją głową do góry i nie są odwrócone lewo-prawo; to samo `BEAM_TOP` odwraca je w pionie.

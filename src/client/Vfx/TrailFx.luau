@@ -197,6 +197,30 @@ function TrailFx.new(
 		l.beam.Transparency = NumberSequence.new({ at(0, rims[3]), at(rims[1], 1), at(1 - rims[2], 1), at(1, rims[4]) })
 	end
 
+	-- A stand going to pieces from its tip: whole to `whole` of its length, nothing of it past `far` (TrailWalk.torn).
+	local function worn(l: Line, much: number, whole: number, far: number)
+		local old = l.shape
+		if old and math.abs(old[1] - much) < STEP_ALPHA and math.abs(old[2] - far) < STEP_ALPHA then
+			return
+		end
+		l.shape = { much, far }
+		l.alpha = if far <= 0.02 then 1 else 1 - much
+		if far <= 0.02 then
+			l.beam.Transparency = NumberSequence.new(1)
+			return
+		end
+		local from, to = math.clamp(whole, 0.01, 0.97), math.clamp(far, 0.02, 0.98)
+		-- where the clear end lies past the tip, the tip is as clear as that share of the way there
+		local tip = if far > 1 then much * math.clamp((far - 1) / (far - whole), 0, 1) else 0
+		local root = if whole < 0 then much * far / (far - whole) else much
+		l.beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1 - root),
+			NumberSequenceKeypoint.new(from, 1 - root),
+			NumberSequenceKeypoint.new(math.max(to, from + 0.01), 1 - tip),
+			NumberSequenceKeypoint.new(1, 1 - tip),
+		})
+	end
+
 	-- Emitters ---------------------------------------------------------------------------------------------------
 	local lowNow = false
 	local function burstHost(l: any, size: Vector3, color: string?): (Part, ParticleEmitter)
@@ -435,6 +459,7 @@ function TrailFx.new(
 				l.beam.LightInfluence = stand.influence or 0
 				l.beam.ZOffset = 0
 				l.beam.Brightness = 1
+				l.beam.Segments = if stand.tear then SEGMENTS else 1
 				table.insert(d.stands, { stand = stand, line = l })
 			end
 		end
@@ -443,7 +468,7 @@ function TrailFx.new(
 				if not (band.soft and lowNow) then
 					local l = line(band.texture, dressBand(band))
 					-- its picture goes on from the strip before; an offset runs the way of TextureSpeed, forwards
-					l.beam:SetTextureOffset(-TrailWalk.start(band, step) % 1)
+					l.beam:SetTextureOffset(-TrailWalk.start(band, step, state.clock) % 1)
 					table.insert(d.bands, { band = band, line = l })
 				end
 			end
@@ -485,10 +510,6 @@ function TrailFx.new(
 			local mark, l = m.mark, m.line
 			local size, much, bright = TrailWalk.mark(mark, walk.life, age)
 			seen(l, much * step.seen)
-			local near = mark.lift + TrailWalk.front(mark, age)
-			if math.abs(l.beam.ZOffset - near) > 1e-3 then
-				l.beam.ZOffset = near
-			end
 			local tone = age / walk.life
 			if l.tone < 0 or tone - l.tone >= STEP_TINT then
 				l.tone = tone
@@ -542,6 +563,9 @@ function TrailFx.new(
 				l.tone = tone
 				l.beam.Color = ColorSequence.new(colorOf(TrailPieces.tint(band.colors, tone)))
 			end
+			if band.flow then
+				l.beam:SetTextureOffset(-TrailWalk.start(band, step, state.clock) % 1)
+			end
 			if reach == l.size then
 				continue
 			end
@@ -566,7 +590,12 @@ function TrailFx.new(
 		for _, m in d.stands do
 			local stand, l = m.stand, m.line
 			local tall, wide, much, float = TrailWalk.stand(stand, walk.life, age)
-			seen(l, if tall > 0.02 then much else 0)
+			local whole, far = TrailWalk.torn(stand, walk.life, age)
+			if far and tall > 0.02 then
+				worn(l, much, whole or 0, far)
+			else
+				seen(l, if tall > 0.02 then much else 0)
+			end
 			if tall <= 0.02 or l.alpha == 1 then
 				continue
 			end
@@ -578,6 +607,19 @@ function TrailFx.new(
 			local size, tilt = TrailWalk.built(stand, step)
 			local x, y, z, ux, uz = TrailWalk.place(stand, walk.life, step, age)
 			tall *= stand.height * size
+			if stand.sweep then
+				-- it lies in the wind, held by its root, and only leans up to the camera
+				local long = wide * stand.width * size
+				local along, mid = Vector3.new(ux, 0, uz), Vector3.new(x + ux * long / 2, y + float, z + uz * long / 2)
+				local eye = (if camera then camera.CFrame.Position else mid + Vector3.yAxis) - mid
+				local high = Vector3.new(TrailPieces.lean(ux, uz, eye.X, eye.Y, eye.Z))
+				local face = high:Cross(along) * BEAM_TOP
+				local frame = CFrame.fromMatrix(mid + high * tall / 2, along, face, along:Cross(face))
+				l.a0.WorldCFrame = frame * CFrame.new(-long / 2, 0, 0)
+				l.a1.WorldCFrame = frame * CFrame.new(long / 2, 0, 0)
+				l.beam.Width0, l.beam.Width1 = tall, tall
+				continue
+			end
 			local way = if right.X * ux + right.Z * uz < 0 then -right else right
 			local up = Vector3.yAxis * math.cos(tilt) + way * math.sin(tilt) -- it leans round its foot
 			way = way * math.cos(tilt) - Vector3.yAxis * math.sin(tilt)
