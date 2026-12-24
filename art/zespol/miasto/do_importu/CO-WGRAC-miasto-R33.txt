@@ -1,0 +1,3 @@
+Miasto R33 (2026-12-25): 5 NOWYCH plikow, szyldy na kamienice, do Kit.city:
+city_shopsign_beer_01, city_shopsign_anvil_01, city_shopsign_herbs_01, city_shopsign_antlers_01, city_shopsign_bread_01
+Przed importem szyldow po prostu nie widac.

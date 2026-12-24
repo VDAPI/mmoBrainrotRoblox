@@ -18731,3 +18731,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Start gracza obrócony o 18° ku Sukiennicom, druga barka na kanale (nabrzeże q6).
 - Narożniki tarasu katedry: model `city_retain_highpost_01` (R18, dotąd bez miejsca); dwie donice Rynku bliżej startu, lipa z ławką na trawniku Łowców.
 - Elity przy wejściach: 10 spawnerów przesuniętych (`Logic/AreaSpawns`, `Logic/CavePlan.doors`, test w `caveplan.spec`).
+
+## Miasto R33 (2026-12-25): szyldy na kamienicach
+- 5 modeli `city_shopsign_*_01` (art `szyldy-ulic` v1), `Logic/TownGen/HouseSigns` wiesza je na słupach fasad (26 sztuk, co najmniej 24 studów od siebie, poroże najpierw na Łowieckiej). Bez kolizji. Test w `tests/townslopes.spec`.
