@@ -8880,3 +8880,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Pomnika z płyt (`Pavement`), Dolna ma chaty i warsztaty po obu stronach (`INFILL_LINES` styl `village`).
 - Okna miasta tylko z pionowymi słupkami; żuraw nabrzeża to domek z kołem (`Quays` crane). Budżet całego miasta
   2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
+- 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
+  poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.

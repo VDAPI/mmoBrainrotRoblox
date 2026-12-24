@@ -47,7 +47,9 @@
 -- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
 -- named after its marker part (`ClericOracle__ref` -> kit_cleric_oracle, `NpcGuard__ref` -> npc_guard,
 -- `pet_cat__ref` -> pet_cat) or, for an effect, after its only MeshPart (fx_*). A model of the same name already in
--- the folder is replaced; scripts inside are removed. Anything else stays in Workspace and is listed. Then save the
+-- the folder is replaced; scripts inside are removed. 2026-12-24: also takes a model inserted as an asset
+-- (InsertService, the Asset Manager) instead of Import 3D: its PackageLinks go first, at any depth, so nothing in Assets
+-- stays linked to a package, and a layer's points that landed on its RootPart move to the mesh. Anything else stays in Workspace and is listed. Then save the
 -- place. One undo step (Ctrl+Z) reverts the whole move.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
@@ -244,6 +246,49 @@ local function place(dest: Instance, item: Instance, name: string)
 	item.Parent = dest
 end
 
+-- 2026-12-24: a model inserted as a package loses its links (only models this script sorts).
+local function unlinkPackages(item: Instance)
+	for _, d in item:GetDescendants() do
+		if d:IsA("PackageLink") then
+			d:Destroy()
+		end
+	end
+end
+
+-- The accessory points a layer may carry (tools/postac/roblox_b.py, tools/layered/lclib.py); never the rig's own
+-- (`*RigAttachment`) nor `Root`, which would match the body's HumanoidRootPart.
+local LAYER_POINTS = { "BodyFront", "BodyBack", "WaistCenter", "WaistFront", "WaistBack", "Neck" }
+
+-- 2026-12-24: in a layer inserted as an asset the points (`BodyFront`) are Attachments of its RootPart, not of the mesh:
+-- they move to the mesh, standing where they stood. A point the mesh already has stays as it is.
+local function rootPointsToHandle(item: Instance, handle: MeshPart)
+	for _, point in LAYER_POINTS do
+		local names = { point, point .. "_Att", point .. "Attachment" }
+		local has = false
+		for _, name in names do
+			has = has or handle:FindFirstChild(name) ~= nil
+		end
+		if has then
+			continue
+		end
+		for _, d in item:GetDescendants() do
+			local part = d.Parent
+			if
+				d.ClassName == "Attachment" -- (not a Bone)
+				and table.find(names, d.Name)
+				and part
+				and part ~= handle
+				and part:IsA("BasePart")
+			then
+				local at = part.CFrame * (d :: Attachment).CFrame
+				d.Parent = handle;
+				(d :: Attachment).CFrame = handle.CFrame:ToObjectSpace(at)
+				break
+			end
+		end
+	end
+end
+
 -- An Accessory "<id>" with the imported MeshPart as "Handle" (WrapLayer kept, rig leftovers dropped).
 local function toAccessory(item: Instance, id: string): Instance?
 	if item:IsA("Accessory") then
@@ -275,6 +320,7 @@ local function toAccessory(item: Instance, id: string): Instance?
 			attachment.Parent = handle
 		end
 	end
+	rootPointsToHandle(item, handle)
 	for _, c in handle:GetChildren() do
 		if not (c:IsA("WrapLayer") or c:IsA("SurfaceAppearance") or c:IsA("Attachment")) then
 			c:Destroy()
@@ -371,6 +417,7 @@ for _, item in workspace:GetChildren() do
 	if not target then
 		continue
 	end
+	unlinkPackages(item)
 	local dest = assets
 	for _, part in string.split(target, "/") do
 		dest = folder(dest, part)
