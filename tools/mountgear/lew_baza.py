@@ -210,6 +210,28 @@ def lay_spiral(cols=(CANVAS, "#8F3B2A", TURQ), turns=4.5):
     return f
 
 
+def lay_band():
+    """Across a girth: tucked edges in shade, a stitched line along each side of the flat."""
+    def f(cv):
+        d = np.minimum(cv.sv, cv.H - cv.sv)
+        cv.mul(0.55 + 0.45 * smooth(0.05, 0.17, d))
+        g = np.exp(-((d - 0.205) / 0.008) ** 2)
+        cv.img = L.mix(cv.img, "#A88A5A", g * (np.modf(cv.su / 0.05 + 50)[0] > 0.35) * 0.9)
+        cv.hgt = cv.hgt + 0.6 * smooth(0.10, 0.17, d) + 0.5 * g
+    return f
+
+
+def lay_holes(step=0.10, r=0.007):
+    """Punched holes down the middle of a strap."""
+    def f(cv):
+        d = np.hypot(cv.su, (np.modf(cv.sv / step)[0] - 0.5) * step)
+        k = 1 - smooth(r, r + 0.004, d)
+        cv.mul(1 - 0.8 * k)
+        cv.img = L.mix(cv.img, "#A67C50", np.exp(-((d - r - 0.006) / 0.003) ** 2) * 0.4)
+        cv.hgt = cv.hgt - k
+    return f
+
+
 def palm_sun(d, at):
     """Tooled into the flap: half a sun over a dune with a palm, one bold picture."""
     a, b = at(0.56, 0.36)
@@ -244,6 +266,10 @@ def base_styles():
             L.lay_stitches((0.15,), seed=4), lay_tooled(-sd, palm_sun, palm_cut, box=(-0.42, 0.10, 0.16, 0.86), raised="#8E5F3A"),
             lay_light_rim(col="#A67C50")], stitch=False, rub=0.30)
     st["strap"] = leather(LEATHER_D, 4, rub=0.30)
+    st["girth"] = leather("#452A1A", 14, rub=0.25, stitch=False, layers=[lay_band()])
+    st["stirrupstrap"] = leather("#6A4024", 15, rub=0.45, rub_col="#A67C50", stitch=False, layers=[L.lay_stitches((0.026,), ends=False, col="#D8BE8A", seed=8), lay_holes()])
+    st["fender"] = leather(LEATHER, 16, layers=[L.lay_stitches((0.045,), col="#B99A66", seed=9), lay_light_rim(col="#A67C50")], stitch=False, rub=0.35)
+    st["harness"] = leather("#3B2417", 17, rub=0.30, stitch=False, layers=[L.lay_stitches((0.05, 0.085), seed=10)])
     st["bowrim"] = leather(LEATHER_D, 7, layers=[lay_bow_rim()], stitch=False, rub=0.0)
     st["pad"] = leather("#3E2718", 8, rub=0.3)
     st["rug"] = dict(kind="cloth", col="#C8B48C", weave=0.05, mottle=0.10, fold_amount=0.0, layers=[
@@ -314,6 +340,7 @@ class LionSet:
             org = np.stack([np.full((nv, nu), CX), np.repeat(yy[:, None], nu, 1), np.repeat(zz[None], nv, 0)], -1)
             self.sides[sd] = shell(np.ones(len(p), bool), org, np.broadcast_to(V(sd, 0, 0), (nv, nu, 3)), soft=1.2)
         self.shoulder_skin = np.isin(gr, ["neck", "limb"]) & (p[:, 2] < -0.6) & (p[:, 1] > 1.2) & (p[:, 1] < 3.5) & (np.abs(x) > 0.5)
+        self.side_skin = (np.abs(x) > 0.55) & (p[:, 2] < -0.45) & (p[:, 2] > -1.75) & (p[:, 1] > 2.6) & (p[:, 1] < 4.0)
         # the lion's own grey shoulder pads, which the top lame hides and follows
         self.pads = (gr == "neck") & (np.abs(x) > 0.92) & (p[:, 1] > 3.0) & (p[:, 1] < 3.72) & (p[:, 2] > -1.75) & (p[:, 2] < -0.75)
         # chest from the front, over the mane's beard
@@ -474,7 +501,7 @@ class LionSet:
             # (a soft swell over the lion's own girth buckle at the front, or `settle` pulls a spike out of the flap)
             P0, N = self.br(z[None], a * sd, 0.050 + 0.05 * np.exp(-((z[None] + 0.22) / 0.22) ** 2) * smooth(95, 70, a))
             st.plate(f"flap{sd}", P0[:, ::sd], "hide", "flap%d" % sd, b, "Siodlo", N[:, ::sd], thick=0.04, dens=1.5)
-            self.girth(sd)
+        self.girth()
         lean = math.tan(math.radians(9))
         ph = np.radians(np.linspace(-82, 82, 11))
         co, si = np.cos(ph), np.sin(ph)
@@ -483,8 +510,9 @@ class LionSet:
         ct = np.stack([0.02 + 0.60 * si, y, 0.98 + 0.14 * co + (y - 3.4) * lean], -1)
         co_ = unit(np.stack([si, 0 * si - lean, co * 0.8], -1))
         y = 3.92 + 0.34 * co ** 0.8
-        pb = self.br(-0.19 - 0.09 * co, np.degrees(ph) * 0.50, 0.075 - 0.10 * co ** 6)[0]
-        pt = np.stack([0.02 + 0.40 * si, y, -0.17 - 0.13 * co - (y - 3.5) * lean * 0.5], -1)
+        pb = self.br(-0.19 - 0.09 * co, np.degrees(ph) * 0.34, 0.075 - 0.10 * co ** 6)[0]
+        pt = np.stack([0.02 + 0.27 * si, y,  # (narrow: the thighs come within 0.42 of the middle)
+                       -0.17 - 0.13 * co - (y - 3.5) * lean * 0.5], -1)
         po = unit(np.stack([si * 0.8, 0 * si, -co], -1))
 
         def bow(name, base, top, out, half, far):
@@ -520,100 +548,207 @@ class LionSet:
         st.plate("seat", rows, "hide", "seat", b, "Siodlo", L.grid_normals(rows, V(0, 1, 0)), thick=0.05, sides="lr")
         self.stirrups()
 
-    def girth(self, sd):
-        """The girth is laid on the lion's own strap (a ring from the saddle round the belly), a little wider, and hides it;
-        both halves lap under the belly."""
+    GIRTH = ((-1.0, -0.055, -0.12), (-1.0, 0, 0.035), (0, 0, 0.045), (1.0, 0, 0.035), (1.0, 0.055, -0.12))  # across: half widths, + z, height over the strap
+
+    def girth(self):
+        """One closed band over the lion's own strap, from flap to flap round the belly: flat on top, its long edges tucked down
+        into the fur. Every point takes the weights of the strap right under it (`snug` then finishes them pose by pose):
+        the lion's strap is skinned to its elbows as well, and any smoother band lets it through in the gallop."""
         from scipy.ndimage import gaussian_filter1d
         st = self.st
         q = st.m.pos[self.strap] - V(CX, 2.75, 0)
-        ang = np.degrees(np.arctan2(q[:, 0] * sd, q[:, 1]))
+        ang = np.degrees(np.arctan2(q[:, 0], q[:, 1])) % 360
         r = np.hypot(q[:, 0], q[:, 1])
-        a = np.linspace(50, 186, 35)
-        R, Z = [], []
+        a = np.linspace(50, 310, 67)
+        R, Z, H = [], [], []
         for x in a:
-            d = np.abs((ang - x + 180) % 360 - 180)
-            s = d < 7
-            R.append(np.percentile(r[s], 92) if s.any() else np.nan)
+            s = np.abs((ang - x + 180) % 360 - 180) < 7
+            R.append(np.percentile(r[s], 95) if s.any() else np.nan)
             Z.append((q[s, 2].min() + q[s, 2].max()) / 2 if s.any() else np.nan)
-        R, Z = (np.interp(a, a[~np.isnan(A)], np.asarray(A)[~np.isnan(A)]) for A in (np.array(R), np.array(Z)))
-        R, Z = gaussian_filter1d(R, 1.2, mode="nearest"), gaussian_filter1d(Z, 2.0, mode="nearest")
-        i = np.arange(0, 35, 2)
-        a, R, Z = a[i], R[i] + 0.035 + (0.02 * smooth(160, 176, a[i]) if sd > 0 else 0), Z[i]
-        way = np.stack([np.sin(np.radians(a)) * sd, np.cos(np.radians(a)), 0 * a], -1)
-        mid = V(CX, 2.75, 0) + way * R[:, None] + Z[:, None] * V(0, 0, 1)
-        nn = L.grid_normals(np.stack([mid - V(0, 0, 0.17), mid + V(0, 0, 0.17)]), V(0, 0, 0) + way)
-        rows = np.stack([mid - V(0, 0, 0.17), mid + V(0, 0, 0.17)])
-        near = L.surface_bind(st, self.strap, k=6)
-        legs = [i for i, n in enumerate(st.m.em_bones) if "Limb" in n or n.startswith("bone_")]
+            H.append((q[s, 2].max() - q[s, 2].min()) / 2 if s.any() else np.nan)
+        R, Z, H = (np.interp(a, a[~np.isnan(A)], np.asarray(A)[~np.isnan(A)]) for A in (np.array(R), np.array(Z), np.array(H)))
+        R, Z = np.maximum(gaussian_filter1d(R, 1.0, mode="nearest"), R - 0.01), gaussian_filter1d(Z, 2.0, mode="nearest")
+        H = gaussian_filter1d(np.maximum(H + 0.02, 0.17), 1.5, mode="nearest")
+        i = np.nonzero((np.arange(67) % 2 == 0) | (np.abs(a - 182) < 18))[0]  # closer under the belly, where the strap is torn most
+        a, R, Z, H = a[i], R[i], Z[i], H[i]
+        way = np.stack([np.sin(np.radians(a)), np.cos(np.radians(a)), 0 * a], -1)
+        rows = np.array([V(CX, 2.75, 0) + way * (R + o)[:, None] + (Z + H * k + w)[:, None] * V(0, 0, 1) for k, w, o in self.GIRTH])
+        st.grid("girth", rows, "hide", "girth", L.surface_bind(st, self.strap, k=3), "Popreg", uv="trap", dens=0.85)
+        st.pieces[-1].tube_path = [L.vec(V(CX, 2.75, z)) for z in np.linspace(-0.8, 0.2, 9)]  # the faces look away from the belly's axis
+        mid = rows[2]
+        for sd in (-1, 1):
+            i = min((k for k in range(len(a)) if way[k, 0] * sd > 0), key=lambda k: abs(mid[k, 1] - 2.48))
+            self.buckle(f"girthb{sd}", mid[i], way[i], V(0, 1, 0), 0.22, L.point_bind(st, mid[i], self.strap, 12), "Popreg")
 
-        def bind(pos, z=Z, mid=mid):  # both edges take the weights of the strap's middle: it keeps its width
-            j = np.argmin(((pos[:, None, :2] - mid[None, :, :2]) ** 2).sum(-1), 1)
-            w = near(mid[j])
-            w[:, legs] *= 0.40  # the lion's own strap is skinned to its elbows and flaps like a board in the gallop: mine stays
-            return w / w.sum(1, keepdims=True)
-        st.plate(f"girth{sd}", rows[:, ::sd], "hide", "strap", bind, "Popreg", nn[:, ::sd], thick=0.03, sides="tb")
-        i = int(np.argmin(np.abs(mid[:, 1] - 2.48)))
-        self.buckle(f"girthb{sd}", mid[i] + nn[0, i] * 0.03, nn[0, i], V(0, 1, 0), 0.20, bind, "Popreg")
+    def snug(self, baked, frames, name="girth", rounds=40, lift=0.07, near=None):
+        """Finishes the weights of a band that lies on badly torn skin: where a pose pushes the skin through a face, the
+        nearest corner (later the whole face) takes over more of that very point's weights and is lifted a little (never
+        more than `lift`). Keeps the best round."""
+        b, m = baked, self.st.m
+        pi = [p.name for p in b.st.pieces].index(name)
+        own = np.nonzero(b.piece == pi)[0]
+        start = b.rest.copy()
+        if near is None:
+            near = self.coat & (m.pos[:, 2] > -1.0) & (m.pos[:, 2] < 0.3) & (m.pos[:, 1] < 3.3)
+        cl = L.Clash(m, b, near)
+        keep = b.piece[cl.tri[:, 0]] == pi
+        cl.tri, cl.part, cl.edge = cl.tri[keep], cl.part[keep], cl.edge[keep]
+
+        def look():
+            hits, deep = {}, [0.0]
+            for f in frames:
+                for i, d, t, n, edge in cl.find(f):
+                    q = (m.pos[cl.idx[i]] * cl.w[i][:, None]).sum(0)
+                    if np.linalg.norm(b.rest[cl.tri[t]].mean(0) - q) > 0.9 or edge:
+                        continue  # an elbow passing by
+                    deep.append(d)
+                    hits.setdefault(int(t), []).append((d, (m.W[cl.idx[i]] * cl.w[i][:, None]).sum(0), n, q))
+            return hits, (4 * max(max(deep) - 0.045, 0) + sum(max(0, d - 0.03) for d in deep), max(deep))
+
+        def move(hits, step, whole):
+            per = {}
+            for t, x in hits.items():
+                for e in x:
+                    c = cl.tri[t]
+                    for v in c if whole else c[[np.argmin(((b.rest[c] - e[3]) ** 2).sum(1))]]:
+                        per.setdefault(int(v), []).append(e)
+            for v, x in per.items():
+                d = np.array([e[0] for e in x])
+                k = min(0.5, 2.5 * d.max()) * step
+                w = (np.array([e[1] for e in x]) * d[:, None]).sum(0) / d.sum()
+                same = own[np.linalg.norm(b.rest[own] - b.rest[v], axis=1) < 1e-4]
+                b.W[same] = b.W[same] * (1 - k) + w * k
+                b.rest[same] += unit((np.array([e[2] for e in x]) * d[:, None]).sum(0)) * min(0.02, d.max() * 0.4) * step
+            idx = np.argsort(-b.W[own], 1)[:, :4]
+            w = np.take_along_axis(b.W[own], idx, 1)
+            full = np.zeros((len(own), b.W.shape[1]))
+            np.put_along_axis(full, idx, w / w.sum(1, keepdims=True), 1)
+            b.W[own] = full
+            off = b.rest - start
+            ln = np.linalg.norm(off, axis=1)
+            b.rest = start + off * np.minimum(1, lift / np.maximum(ln, 1e-9))[:, None]
+        hits, cost = look()
+        first, best, step = cost[1], (cost, b.W.copy(), b.rest.copy(), hits), 1.0
+        for r in range(rounds):
+            if best[0][1] <= 0.04:
+                break
+            late = r >= 7  # from here on: small steps from the best state, the deep ones only
+            if late:
+                b.W, b.rest = best[1].copy(), best[2].copy()
+                hits = {t: [e for e in x if e[0] > 0.035] for t, x in best[3].items()}
+                hits = {t: x for t, x in hits.items() if x}
+            move(hits, step, late and r % 2 == 1)
+            hits, cost = look()
+            if cost[0] < best[0][0]:
+                best = (cost, b.W.copy(), b.rest.copy(), hits)
+            elif late:
+                step *= 0.8
+        print(f"snug {name}: deepest %.3f -> %.3f, rest %.2f" % (first, best[0][1], best[0][0]), flush=True)
+        b.W, b.rest = best[1], best[2]
+        L.set_points(b.ob, b.rest)
+
+    TREAD_W = 0.325  # half the width of the stirrup
+    EYE = (0.30, -0.08, 0.54)  # where the leather hangs from: forward of the middle of the sole, outward, up
 
     def stirrups(self):
         """Broad desert stirrups: a sole plate with two side walls that rise to one eye over the instep. The whole foot stands
-        in them, so nothing hangs beside it; the leather goes in front of the knee up under the pommel."""
+        in them, so nothing hangs beside it. The leather comes out from under a fender in front of the flap and passes in
+        front of the rider's shin (z -0.55): stitched, buckled, looped round the eye."""
         st, b = self.st, self.b_saddle
         fw = self.TOES
         ac = V(-fw[2], 0, fw[0])  # across, outward
+        w = self.TREAD_W
         for sd in (-1, 1):
             m = V(sd, 1, 1)
             c = self.TREAD + ac * 0.035
             pt = lambda a, s, y: (c + fw * a + ac * s + V(0, y, 0)) * m  # noqa: E731
-            w = 0.325
             rows = []
-            for a, y in ((-0.22, 0.03), (-0.08, 0.0), (0.12, 0.0), (0.33, 0.0), (0.44, 0.035)):
-                k = 0.90 if a in (-0.22, 0.44) else 1.0
+            for a, y in ((-0.24, 0.03), (-0.10, 0.0), (0.12, 0.0), (0.29, 0.0), (0.39, 0.03)):
+                k = 0.90 if a in (-0.24, 0.39) else 1.0
                 rows.append([pt(a, s * w * k, y + h) for s, h in ((-1, 0), (1, 0), (1, -0.05), (-1, -0.05))])
             rows = np.array(rows)
             st.grid(f"tread{sd}", rows, "brassp", "tread", b, "Strzemiona", closed=True, inside=c * m, share="tread",
                     caps=(rows[0].mean(0), rows[-1].mean(0)))
-            top = 0.68
+            ea, es, top = self.EYE
             for e in (-1, 1):  # side walls: broad at the sole, drawn up to the eye
                 g = []
-                for a0, a1, y, s in ((-0.13, 0.43, -0.02, w), (0.05, 0.41, 0.12, w + 0.014), (0.20, 0.41, 0.36, w * 0.90), (0.285, 0.375, top - 0.06, w * 0.40)):
-                    g.append([pt(a0 + (a1 - a0) * q, e * s, y) for q in (0, 0.5, 1)])
+                for a0, a1, y, s in ((-0.16, 0.38, -0.02, e * w), (0.02, 0.37, 0.12, e * (w + 0.014)), (0.13, 0.37, 0.36, es * 0.35 + e * w * 0.86),
+                                     (ea - 0.045, ea + 0.045, top - 0.05, es + e * w * 0.42)):
+                    g.append([pt(a0 + (a1 - a0) * q, s, y) for q in (0, 0.5, 1)])
                 g = np.array(g)
                 n = np.broadcast_to(ac * e * m, g.shape)
                 st.plate(f"wall{sd}{e}", g, "brassp", "stirrup", b, "Strzemiona", n, thick=0.03, sides="lr", uv="norm",
                          share="wall", dens=1.3)
                 st.grid(f"wallin{sd}{e}", g - n * 0.03, "brassp", "tread", b, "Strzemiona", inside=c * m + ac * e * m * 5 + V(0, 0.3, 0),
                         uv="norm", share="wallin", dens=0.5)
-            # the eye: a short bar over the instep, the leather looped round it
-            rows = np.array([[pt(0.33 + dx, s, top - 0.06 + dy) for dx, dy in ((-0.045, -0.02), (0.045, -0.02), (0.045, 0.05), (-0.045, 0.05))]
-                             for s in (-w * 0.42, w * 0.42)])
+            # the eye: a short bar over the instep
+            rows = np.array([[pt(ea + dx, es + s, top - 0.05 + dy) for dx, dy in ((-0.045, -0.02), (0.045, -0.02), (0.045, 0.05), (-0.045, 0.05))]
+                             for s in (-w * 0.46, w * 0.46)])
             st.grid(f"eye{sd}", rows, "brassp", "stirrup", b, "Strzemiona", closed=True, share="eye", inside=rows.mean((0, 1)),
                     caps=(rows[0].mean(0), rows[1].mean(0)))
-            o = pt(0.33, 0, top)
-            path = np.array([o - V(0, 0.09, 0), o + V(0, 0.06, 0), V(1.13, 3.53, -0.73) * m, V(0.86, 3.73, -0.75) * m, V(0.62, 3.91, -0.66) * m, V(0.36, 3.96, -0.24) * m])
-            out = [ac * m, ac * m, V(sd * 0.6, 0.2, -0.8), V(sd * 0.7, 0.5, -0.5), V(sd * 0.7, 0.7, -0.2), V(sd * 0.6, 0.8, 0)]
-            path[3] = self.at_y([-0.70], [3.66], sd, 0.06)[0]
-            path[4] = self.at_y([-0.52], [3.70], sd, 0.05)[0]
-            path[5] = self.br(-0.20, 40 * sd, 0.07)[0]
-            path[2] = path[1] * 0.42 + path[3] * 0.58 + V(sd * 0.03, 0, -0.06)
-            rows = []
+            # the fender: a lobe of the saddle on the shoulder, the leather comes out under it
+            z = np.linspace(-0.77, -0.24, 6)
+            q = np.linspace(-1, 1, 6)
+            off = np.interp(z, (-0.77, -0.68, -0.50, -0.42, -0.27), (0.070, 0.065, 0.020, 0.035, 0.105))
+            P0, N = self.br(z[None], (16 + np.linspace(1, 0, 4)[:, None] * (24 - 5 * np.abs(q)[None] ** 2.5)) * sd, off[None])
+            st.plate(f"fender{sd}", P0[:, ::sd], "hide", "fender", b, "Siodlo", N[:, ::sd], thick=0.04, dens=1.3)
+            # the leather
+            o = pt(ea, es, top)
+            up = self.br(-0.725, 31 * sd, 0.045)[0]
+            low = self.br(-0.725, 38 * sd, 0.085)[0]  # where it leaves the shoulder
+            up = self.br(-0.725, 26 * sd, 0.050)[0]
+            c0, c1 = o + V(0, 0.055, 0) + fw * m * 0.015, (o + low) / 2 + V(sd * 0.045, 0.02, -0.055)
+            h = np.linspace(0, 1, 5)[:, None]
+            path = np.concatenate([(1 - h) ** 2 * c0 + 2 * h * (1 - h) * c1 + h ** 2 * low, [up]])
+            rows, nn = [], []
             for i, q in enumerate(path):
                 d = unit(path[min(i + 1, 5)] - path[max(i - 1, 0)])
-                n = unit(out[i] - d * (out[i] @ d))
-                if i < 2:
-                    n = unit(fw * m)
-                s = np.cross(d, n)
-                hw, ht = (0.070, 0.055) if i < 2 else (0.055, 0.016)
-                rows.append([q + s * hw + n * ht, q - s * hw + n * ht, q - s * hw - n * ht, q + s * hw - n * ht])
-            rows = np.array(rows)
-            st.grid(f"sleeve{sd}", rows, "hide", "strap", b, "Strzemiona", closed=True, share="sleeve", caps=(rows[0].mean(0), None))
-            st.pieces[-1].tube_path = [L.vec(np.mean(r, 0)) for r in rows]
+                x = ac * m * (1 - i / 5) + V(0, 0, 1) * i / 5
+                x = unit(x - d * (x @ d))
+                n = np.cross(d, x)
+                n = n * np.sign(n @ (V(sd, 0.3, -0.9)))
+                rows.append([q - x * self.LEATHER_W, q + x * self.LEATHER_W])
+                nn.append([n, n])
+            rows, nn = np.array(rows), np.array(nn)
+            st.plate(f"sleeve{sd}", rows, "hide", "stirrupstrap", b, "Strzemiona", nn, thick=0.030, sides="lr", dens=1.9)
+            st.grid(f"sleevein{sd}", rows - nn * 0.030, "hide", "strap", b, "Strzemiona", inside=(rows + nn * 3).reshape(-1, 3).mean(0), share="sleevein", dens=0.7)
+            q = path[3]
+            self.buckle(f"sleeveb{sd}", q + nn[3, 0] * 0.012, nn[3, 0], path[4] - path[2], 0.165, b, "Strzemiona")
+            x = ac * m  # the loop round the eye
+            f = fw * m
+            rows = np.array([[o + V(0, y, 0) + x * a * self.LEATHER_W + f * e * h for a, e in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+                             for y, h in ((-0.082, 0.036), (-0.03, 0.058), (0.02, 0.056), (0.085, 0.022))])
+            st.grid(f"sleeveloop{sd}", rows, "hide", "stirrupstrap", b, "Strzemiona", closed=True, share="sleeveloop",
+                    caps=(rows[0].mean(0), rows[-1].mean(0)), inside=o)
+
+    LEATHER_W = 0.066
+
+    def harness(self):
+        """Leather over the grey tack modelled into the lion: a flap beside the breast strap and a gusset behind the shoulder
+        plate. Each point goes with the body right under it."""
+        st = self.st
+        for sd in (-1, 1):
+            u, v = np.linspace(0, 1, 7), np.linspace(0, 1, 6)[:, None]
+            low = 2.36 + 0.50 * ((34 + 48 * u) / 80) ** 1.5  # along the breast strap, its upper edge rising under the mane
+            y = low + v * (0.36 + 0.42 * smooth(0, 0.7, u) - 0.12 * u)
+            P0, N = self.ch(y, (34 + 48 * u[None]) * sd, 0.018 + 0.026 * np.minimum(1, 3 * v))
+            st.plate(f"chestflap{sd}", P0[:, ::-sd], "hide", "harness", L.surface_bind(st, self.chest_skin, 4), "Napiersnik", N[:, ::-sd],
+                     thick=0.06, sides="tlr", dens=1.0)
+            t = np.linspace(0, 1, 7)
+            front = -1.04 - 0.38 * smooth(0.45, 0.80, t)  # at the top it runs on under the plate, over the grey pad
+            back = -0.65 - 0.02 * t
+            z = front[:, None] + (back - front)[:, None] * np.linspace(0, 1, 7)[None]
+            y = 2.84 + (1.02 - 0.08 * smooth(-0.92, -1.12, z)) * t[:, None]
+            P0, N = self.sh(sd, y, z, 0.022)
+            st.plate(f"gusset{sd}", P0[:, ::-sd], "hide", "harness", L.surface_bind(st, self.side_skin, 4), "Naramienniki", N[:, ::-sd],
+                     thick=0.05, sides="br", dens=0.9)
 
     def signature(self):
         """The set's own pieces."""
 
     def build(self):
         self.signature()
+        self.harness()
         self.saddle()
         return self.st
 
@@ -624,6 +759,7 @@ def run(make, styles, gear, title, old, variant, **cfg):
     a.add_argument("--variant", default=variant)
     a.add_argument("--out", required=True)
     a.add_argument("--only", default="")
+    a.add_argument("--prev", default="", help="GLB of the version before, for the before / after board")
     a.add_argument("--fast", action="store_true")
     a = a.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -637,6 +773,12 @@ def run(make, styles, gear, title, old, variant, **cfg):
     frames = B.poses(h, a.out)
     L.settle(L.Clash(st.m, baked, h.coat, B.NOT_WORN + ("Popreg", "Nagolenniki")), [f for _, f in frames], rounds=3 if a.fast else 6,
              rigid=("lame", "buckle", "tread", "wall", "eye", "sleeve", "coin", "tassel", "bell", "greave", "boss", "disc", "roll", "spike"))
+    h.snug(baked, [f for _, f in frames])
+    q, all_ = h.st.m.pos, h.coat | h.pads
+    for sd in (-1, 1):  # the leather over the lion's grey tack: skin just as torn
+        side = all_ & ((q[:, 0] - CX) * sd > 0.3) & (q[:, 1] > 2.2) & (q[:, 1] < 4.0)
+        h.snug(baked, [f for _, f in frames], f"gusset{sd}", 26, 0.03, side & (q[:, 2] > -1.75) & (q[:, 2] < -0.40))
+        h.snug(baked, [f for _, f in frames], f"chestflap{sd}", 26, 0.05, side & (q[:, 2] < -1.45))
     print("tris", baked.total(), baked.tris, "density", round(st.density, 1), flush=True)
     info = dict(trojkaty=baked.total(), wierzcholki=0, czesci=baked.tris, gestosc_px_na_stud=round(st.density, 1))
     if a.only == "measure":

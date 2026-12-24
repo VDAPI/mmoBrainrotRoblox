@@ -38,6 +38,78 @@ def setup(title, old, close=None, **cfg):
     W.Rider.sit, W.Rider.lion = broad, True
 
 
+# the capes that could reach the gear: outfit -> GLB (the widest and the longest of the game, after 33 outfits)
+CAPES = {"zelazny_lord": "R05/zelazny_lord/v3_zelazny_lord.glb", "straznik_lasu": "R02/straznik_lasu/v3_straznik_lasu.glb",
+         "wladca_nocy": "R13/wladca_nocy/v3_wladca_nocy.glb"}
+
+
+def capes(h, baked, frames, riders):
+    """Gear faces that cross the rider's cape, per outfit, pose and part (an empty dict = none), and the closest that a
+    sail comes to it."""
+    me = baked.ob.data
+    me.calc_loop_triangles()
+    tri = np.zeros(len(me.loop_triangles) * 3, int)
+    me.loop_triangles.foreach_get("vertices", tri)
+    tri = tri.reshape(-1, 3)
+    part = np.array([p.part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
+    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part == "Zagiel" or p.name.startswith("tasselt")])
+    out = {}
+    for n, r in riders.items():
+        res = out[n] = {"odstep_zagla": 9.0}
+        for tag, f in frames:
+            r.sit(tag.startswith("galop"))
+            r.place(f)
+            G0 = L.pose_points(h.st.m, f, baked.rest, baked.W) if f else baked.rest
+            gear = tree(G0, tri)
+            for nm, (p, t) in r.points(["Peleryna"]).items():
+                if not len(t):
+                    continue
+                bv, cross = tree(p, t), {}
+                for q, _ in gear.overlap(bv):
+                    cross.setdefault(str(part[q]), set()).add(q)
+                res[tag] = {k: len(x) for k, x in cross.items()}
+                near = min((bv.find_nearest(Vector(q.tolist()))[3] or 9.0) for q in G0[sail])
+                res["odstep_zagla"] = round(min(res["odstep_zagla"], near), 3)
+        r.show(False)
+    return out
+
+
+def stirrup_gap(h, baked, frames):
+    """Studs between the stirrup with its leather and the shoulder plates, per pose."""
+    name = np.array([p.name for p in baked.st.pieces])[baked.piece]
+    me = baked.ob.data
+    me.calc_loop_triangles()
+    tri = np.zeros(len(me.loop_triangles) * 3, int)
+    me.loop_triangles.foreach_get("vertices", tri)
+    tri = tri.reshape(-1, 3)
+    plate = tri[[name[t].startswith(("lame", "boss")) for t in tri[:, 0]]]
+    hung = tri[[name[t].startswith(("wall", "tread", "eye", "sleeve")) for t in tri[:, 0]]]
+    if not len(plate) or not len(hung):
+        return {}
+    out = {}
+    for tag, f in frames:
+        G = L.pose_points(h.st.m, f, baked.rest, baked.W) if f else baked.rest
+        bv = tree(G, plate)
+        out[tag] = round(min(bv.find_nearest(Vector(q.tolist()))[3] for q in np.vstack([G[np.unique(hung)], G[hung].mean(1)])), 3)
+    return out
+
+
+def grey_tack(h, baked, frames):
+    """The lion's own grey harness on the neck and shoulders, in % of its points that a camera at or above level sees."""
+    m = h.st.m
+    p = m.pos
+    t = m.d["tex"].astype(float)
+    uv = np.clip((m.d["uv"] * 128).astype(int), 0, 127)
+    c = t[uv[:, 1], uv[:, 0]]
+    keep = h.hidden
+    h.hidden = (c.max(1) - c.min(1) < 30) & (c.max(1) > 62) & (p[:, 2] < -0.55) & (p[:, 2] > -2.4) & (p[:, 1] > 2.2) & (p[:, 1] < 3.8) & (np.abs(p[:, 0] - 0.08) > 0.35)
+    tri = L.Clash(m, baked, h.coat).tri
+    out = {tag: LB.old_stirrups(h, baked, L.pose_points(m, f, baked.rest, baked.W) if f else baked.rest, tri, f)
+           for tag, f in frames if tag in ("stanie", "klus0", "klus3", "galop0", "galop5")}
+    h.hidden = keep
+    return out
+
+
 def tree(p, t):
     return BVHTree.FromPolygons([Vector(q) for q in p.tolist()], t.tolist())
 
@@ -52,8 +124,22 @@ def inside_depth(bv, pts):
     return out
 
 
-def legs(h, baked, frames, riders):
-    """Boots and thighs against the gear and against the bare lion (what the game's seat gives without any gear)."""
+def winding(p, t, q):
+    """How many times the mesh goes round the point. The boots are open at the top: a ray that leaves through the opening
+    makes `parity_inside` call points in front of the shin "inside", 0.1-0.2 deep; the winding number does not."""
+    a, b, c = p[t[:, 0]] - q, p[t[:, 1]] - q, p[t[:, 2]] - q
+    la, lb, lc = (np.linalg.norm(x, axis=1) for x in (a, b, c))
+    den = la * lb * lc + (a * b).sum(1) * lc + (b * c).sum(1) * la + (c * a).sum(1) * lb
+    return abs(float(np.arctan2((a * np.cross(b, c)).sum(1), den).sum() / (2 * math.pi)))
+
+
+def wound_depth(bv, pts, p, t):
+    return [bv.find_nearest(Vector(q.tolist()))[3] for q in pts if winding(p, t, q) > 0.5]
+
+
+def legs(h, baked, frames, riders, sure=True):
+    """Boots and thighs against the gear and against the bare lion (what the game's seat gives without any gear).
+    `sure`: only what the winding number confirms; False = the older parity test (the numbers of v1 and v2)."""
     m = h.st.m
     me = baked.ob.data
     me.calc_loop_triangles()
@@ -83,7 +169,7 @@ def legs(h, baked, frames, riders):
                 on = ((S > lo) & (S < hi)).all(1)
                 for pn in np.unique(SP[on]):
                     s = on & (SP == pn)
-                    d = [(x, n) for q, n in zip(S[s], SN[s]) for x in inside_depth(bv, q[None])]
+                    d = [(x, n) for q, n in zip(S[s], SN[s]) for x in (wound_depth(bv, q[None], rp, rt) if sure else inside_depth(bv, q[None]))]
                     if d:
                         e = row.setdefault(f"{rn}.{kind}", {}).setdefault(str(pn), [0, 0.0, ""])
                         e[0] += len(d)
@@ -91,7 +177,7 @@ def legs(h, baked, frames, riders):
                         if k[0] > e[1]:
                             e[1], e[2] = round(k[0], 3), str(k[1])
                 on = ((B0 > lo) & (B0 < hi)).all(1)
-                d = inside_depth(bv, B0[on])
+                d = wound_depth(bv, B0[on], rp, rt) if sure else inside_depth(bv, B0[on])
                 if d:
                     e = row.setdefault(f"{rn}.{kind}", {}).setdefault("(sam lew)", [0, 0.0, ""])
                     e[0] += len(d)
@@ -110,11 +196,12 @@ def coat_by_piece(h, baked, frames):
             if edge:
                 continue
             nm, q = baked.st.pieces[baked.piece[cl.tri[t][0]]].name, P0[cl.idx[i][0]]
-            if nm.startswith("greave"):  # only its own leg counts: the other one and the belly pass by in the gallop
-                g = baked.rest[cl.tri[t][0]]
-                if q[1] > 1.6 or np.hypot(q[0] - g[0], q[2] - g[2]) > 0.6:
-                    continue
-            e = out.setdefault(baked.st.pieces[baked.piece[cl.tri[t][0]]].name, [0, 0.0, "", None])
+            g = baked.rest[cl.tri[t]].mean(0)
+            if nm.startswith("greave") and (q[1] > 1.6 or np.hypot(q[0] - g[0], q[2] - g[2]) > 0.6):
+                continue  # only its own leg counts: the other one and the belly pass by in the gallop
+            if (nm.startswith("girth") and q[2] < -1.0) or (nm.startswith("gusset") and q[2] > -0.45):
+                nm += " (lokiec obok)"  # the forearm, folded up past the belly in two poses of the gallop
+            e = out.setdefault(nm, [0, 0.0, "", None])
             e[0] += 1
             if d > e[1]:
                 e[1:] = [round(d, 3), tag, [round(float(c), 2) for c in h.st.m.pos[cl.idx[i][0]]]]
@@ -158,9 +245,18 @@ def run(h, baked, paths, a, frames, info):
         info["przebicia"] = LB.clipping(h, baked, frames, *[rider(n) for n in both])
         info["nogi_i_buty_pozy"] = legs(h, baked, frames, {n: rider(n) for n in both})
         info["nogi_i_buty"] = summary(info["nogi_i_buty_pozy"])
+        info["nogi_i_buty_metoda_v2"] = summary(legs(h, baked, frames, {n: rider(n) for n in both}, False))
+        info["odstep_strzemienia_od_naramiennika"] = stirrup_gap(h, baked, frames)
         info["opis"] = "nogi_i_buty: [liczba probek rzedu w bucie/nodze, najwieksza glebokosc w studach, element]"
         info["rozpietosc"] = round(float(np.ptp(baked.rest[:, 0])), 2)
         info["siersc_wg_elementu"] = coat_by_piece(h, baked, frames)
+        LB.RIDERS.update(CAPES)
+        info["peleryny"] = capes(h, baked, frames, {n: rider(n) for n in CAPES})
+        info["szara_uprzaz_widoczna_proc"] = grey_tack(h, baked, frames)
+        print("odstep strzemienia", info["odstep_strzemienia_od_naramiennika"])
+        for n, x in info["peleryny"].items():
+            print("peleryna", n, x)
+        print("szara uprzaz", info["szara_uprzaz_widoczna_proc"])
         for k, x in info["przebicia"].items():
             print(k, {i: j for i, j in x.items() if i != "gdzie" and ("jezdzcu" not in i or "peleryna" in i)})
         for k, x in info["siersc_wg_elementu"].items():
@@ -252,12 +348,23 @@ def run(h, baked, paths, a, frames, info):
         baked.ob.hide_render = True
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=os.path.join(L.HERE, "..", "..", CFG["old"]))
-        obs = [o for o in bpy.data.objects if o not in before]
-        old = views(None, (800, 700), 28, 2, [("PRZED",) + x[1:] for x in sh])
-        for o in obs:
-            bpy.data.objects.remove(o, do_unlink=True)
+        gone = lambda: [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects) if o not in before]  # noqa: E731
+        rows = [("W GRZE DZIS", os.path.join(L.HERE, "..", "..", CFG["old"]))]
+        if a.prev:
+            rows.append(("PRZED", a.prev))
+        cols = []
+        for i, (lab, glb) in enumerate(rows):
+            if i:
+                bpy.ops.import_scene.gltf(filepath=glb)
+            cols.append(views(None, (800, 700), 28, 2, [(lab,) + x[1:] for x in sh]))
+            gone()
         baked.ob.hide_render = False
-        W.sheet([old[0], new[0], old[1], new[1]], 2, f("przed_po"))
+        cols.append(new)
+        W.sheet([c[k] for k in (0, 1) for c in cols], len(cols), f("przed_po"))
+    if want("capes"):  # the widest and the longest cape of the game beside the sails
+        sit = [(f"{nm.replace('_', ' ')}, {g}", y, 24, (0, 3.9, 0.7), 6.2, fr, nm) for nm in CAPES for g, fr in (("stoi", stand), ("galop", gal[3])) for y in (180, 150)]
+        LB.RIDERS.update(CAPES)
+        views("peleryny", (560, 520), 16, 4, sit, f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry przy zaglach")
     if want("icon"):
         cam = W.scene((512, 512), 48)
         sc = bpy.context.scene
