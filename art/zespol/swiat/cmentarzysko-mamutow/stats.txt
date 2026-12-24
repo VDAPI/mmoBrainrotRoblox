@@ -1,11 +1,11 @@
-tris=30782 objects=13 bbox=[-66.5, -61.7, -2.9]..[72.9, 60.1, 24.8]
+tris=30511 objects=13 bbox=[-66.5, -61.7, -2.9]..[72.9, 60.1, 24.8]
 mamuty_brama 2248
 mamuty_czaszka 4256
 mamuty_kosci 1958
-mamuty_lod 2532
+mamuty_lod 2394
 mamuty_oboz 3008
 mamuty_skaly 700
-mamuty_snieg 1334
+mamuty_snieg 1201
 mamuty_sosny 1456
 mamuty_szkielet_a 2796
 mamuty_szkielet_b 2194

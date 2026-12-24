@@ -458,7 +458,7 @@ LAMPS = ((-19.0, -11.5), (30.5, -11.5))   # the lantern pillars
 # frozen knights: (x, y, yaw: 0 faces -y, pose, seed); round the plaza (68, -20), the way in from the west open, and
 # at the edges of the ward behind the keep (-2, 78)
 KNIGHTS = ((52.6, -3.4, 0.75, 'stand', 1), (59.5, 1.4, 0.3, 'kneel', 2), (84.6, -5.2, -0.8, 'stride', 3),
-           (87.5, -31.5, -2.1, 'stand', 4), (70.0, -42.6, 3.05, 'stride', 6),
+           (90.5, -23.5, -1.5, 'stand', 4), (70.0, -42.6, 3.05, 'stride', 6),
            (-21.5, 67.0, 1.1, 'stride', 8), (18.5, 69.0, -1.2, 'kneel', 9))
 
 

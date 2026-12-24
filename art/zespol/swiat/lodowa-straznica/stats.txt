@@ -1,4 +1,4 @@
-v02 tris=37195 zmax=73.0 x=-56..90 y=-45..71
+v02 tris=37195 zmax=73.0 x=-56..93 y=-45..71
 straz_belki 1236
 straz_dach 38
 straz_deski 402

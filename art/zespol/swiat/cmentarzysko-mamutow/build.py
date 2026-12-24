@@ -960,7 +960,8 @@ def centre():
         for k, (x, y, z, h, ax, ay) in enumerate(((-0.9, -2.9, 7.2, 1.7, 0.5, 0.25), (0.5, -2.8, 7.2, 2.1, 0.45, -0.1), (1.7, -3.0, 7.0, 1.4, 0.6, -0.4),
                                                   (-4.6, -2.7, 4.9, 1.5, 0.4, -0.4), (4.6, -2.7, 4.9, 1.4, 0.4, 0.4))):
             crystal((x, y, z), h, 0.32, ax, ay, 70 + k, 'lod_blask')
-    for k, (x, y, s) in enumerate(((9.0, -2.0, 0.8), (-8.4, -3.4, 0.8))):
+    # (none east of the brow: the Elite's place stays free)
+    for k, (x, y, s) in enumerate(((-8.4, -3.4, 0.8), )):
         ice_cluster(W(x, y), s, 650 + k, 5, False)
     G = 'zaspy'
     # snow drifts round the tusk roots where they touch the ground
@@ -1246,7 +1247,7 @@ def camp():
     cx, cy = 24.0, -27.0
     lean_to((cx + 4.0, cy - 3.0, 0.0), 0.5)
     # the fire that still burns: stones, ash, charred logs in a three-point star, the flames
-    fx, fy = cx - 4.5, cy + 2.0
+    fx, fy = cx - 4.5, cy + 0.8
     for k in range(9):
         a = 2 * math.pi * k / 9
         rock('skala2' if k % 2 else 'skala', (fx + math.cos(a) * 2.0, fy + math.sin(a) * 2.0, 0.2), (0.6, 0.5, 0.5), 300 + k, 8)
@@ -1258,8 +1259,8 @@ def camp():
     LIGHTS.append(((fx, fy, 2.4), 700, (1.0, 0.55, 0.25)))
     # seats: a big vertebra and a leg bone, a fur over it
     vertebra((fx - 3.4, fy - 1.2, 0.5), 0.9, 0.4, False)
-    longbone('kosc3', (fx + 1.0, fy + 3.2, 0.45), (fx + 4.6, fy + 2.6, 0.45), 0.45)
-    saw_block((cx + 0.6, cy + 8.6, 0.0), 0.25)
+    longbone('kosc3', (fx - 3.4, fy - 3.6, 0.45), (fx + 0.4, fy - 4.2, 0.45), 0.45)
+    saw_block((cx + 14.0, cy + 12.0, 0.0), 1.15)   # (clear of the way from the plaza to the Elite, by the fire)
     hide_frame((cx + 9.6, cy + 6.6, 0.0), -0.95)
     bench((cx + 12.5, cy + 0.6, 0.0), 1.15)
     # the sled, loaded for the way back
