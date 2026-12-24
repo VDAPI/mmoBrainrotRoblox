@@ -107,6 +107,9 @@
   5 świateł (glif) i nowej ikony Aury Cienia (stara pokazuje dawny dym). Nieobejrzane w Studio: bloom na Neon, poświaty
   BillboardGui i ich kolejność z przezroczystymi bryłami, ogony `Trail`, siła PointLight, ruch w biegu i na wierzchowcu,
   limit 2 świateł, telefon, garderoba; strona fioletowego brzegu (`SIDE`) i `ZOffset` wstęg w `Util/RibbonLook`.
+- **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
+  do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i atlas ikon `shop`. Do tego czasu stary wygląd.
+  Nieobejrzane w Studio: obwódka `edge` i wielkość brył na prawdziwych modelach broni, bloom, kierunki wstęg, telefon.
 - Poświaty na ziemi wszystkich aur (`CosmeticStyles.FEET` = -2,85) wiszą ok. 0,3 studa nad podeszwami ciała B (-3,22).
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka
   `do_wgrania/postac-R02-poprawka` (3 warstwy: peleryny obu Strażników i kołczan, `POPRAWKA.txt`) czeka na wgranie.

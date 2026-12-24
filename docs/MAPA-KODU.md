@@ -64,7 +64,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   projekt `docs/zespol/postac/OKNO.md`), `LookWindow` →
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
-  `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Util/AvatarBuild`; ciało B i jego
+  `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Data/WeaponFx` (podpisy efektów broni:
+  `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `CosmeticFxController`, rendery `tools/postac/bron`), `Util/AvatarBuild`; ciało B i jego
   stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
   `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`; kolor barwnika w sklepach: `UI/DyeLook`.
 - **Kreator i okno „Wygląd”**: `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` z tych samych części:

@@ -8844,3 +8844,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   szkłem, w nocy świecą (`TownFxController`).
 - 2026-12-24 (miasto, układ): zamiast wapienia bruk; `APPROACHES` w `plan.py` prowadzi bruk do 5 bram i wejść budynków, `INFILL` stawia 13
   kamienic, które zamykają Rynek i ulicę Kupiecką (zniknęły chaty h001, h002, h028, h032).
+
+- 2026-12-24 (postac, efekty broni): efekt broni może mieć podpis z brył (`Data/WeaponFx`), poruszany jedną funkcją
+  (`Logic/WeaponFxMotion`) w grze, garderobie i na renderach. Sześć efektów: Grot i Lodowe Ostrze właściciel ocenił na 100,
+  Święta, Gladiator, Zamarznięta i Lodowcowe weszły po krytyku (właściciel: drobne efekty nie czekają na jego ocenę).
+- 2026-12-24 (efekty broni): bez kompletu modeli danego efektu gra i garderoba rysują jego stary wygląd
+  (`CosmeticStyles.before`), osobno dla każdego efektu; pilnuje test na prawdziwych modułach (`tests/weaponfx.spec`).
+- 2026-12-24 (efekty broni): na efekt najwyżej 25 żywych cząsteczek i 15 części Neon, razem ze świecącymi kopiami broni
+  (`WeaponFx.MAX_ALIVE`, `MAX_NEON`, testy). Limit nie sumuje aury ani światła gracza.
+- 2026-12-24 (efekty broni): `Glow.edge` = rozgrzana obwódka (druga, nieprzezroczysta kopia Neon, cieńsza i szersza od
+  broni); `Glow.blade` = osobny kolor blasku mieczy i szabel (Lodowcowe: prawie biały; drzewce i trzonki zostają błękitne, bo
+  białe wyglądają jak świetlówki).
+- 2026-12-24 (efekty broni): smugę zamachu pod podpisem rysuje klient łukami Bezier (`WeaponFxMotion.arc`), nie Trail: jest
+  okrągła przy każdej liczbie klatek i kończy się tam, gdzie broń zawróciła. Kawałki odpadające lecą w świecie, nie za ręką.
