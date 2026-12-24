@@ -620,47 +620,8 @@ local PLACEMENTS: { Placement } = {
 		at = { x = 554, z = -563 }, -- the old palisade's middle: the hall and the ritual circle inside its walls
 		rot = 148.5, -- the gate towards the end of the village road (500, -462)
 		ground = { samples = { { 0, -25 }, { -40, -10 }, { 40, -10 }, { 0, 7 }, { 0, -50 } }, sink = 0.2 },
-		-- the clearing just under the model's own ground (its edges sink 1.2 under it), and under the rise of that ground
-		-- towards the barrow at the back (2 .. 6 over the clearing: its meshes do not collide, players waded in the grass)
-		pads = {
-			{ x = 0, y = 0, rIn = 50, rOut = 69, h = -0.4, material = "Ground" },
-			{ x = -26, y = 24, rIn = 7, rOut = 12, h = 1.5, material = "Ground" },
-			{ x = 24, y = 25, rIn = 7, rOut = 12, h = 1.6, material = "Ground" },
-			{ x = -34, y = 54, rIn = 8, rOut = 16, h = 4.6, material = "Ground" },
-			{ x = 40, y = 54, rIn = 8, rOut = 16, h = 3.8, material = "Ground" },
-			{ x = 0, y = 55, rIn = 8, rOut = 14, h = 1.7, material = "Ground" },
-			{ x = -22, y = 40, rIn = 8, rOut = 14, h = 2.9, material = "Ground" },
-			{ x = -46, y = 38, rIn = 14, rOut = 24, h = 3.2, material = "Ground" },
-			{ x = -58, y = 46, rIn = 7, rOut = 14, h = 4.8, material = "Ground" },
-			{ x = 28, y = 40, rIn = 8, rOut = 14, h = 2.1, material = "Ground" },
-			{ x = 46, y = 34, rIn = 12, rOut = 20, h = 2.4, material = "Ground" },
-			{ x = 58, y = 44, rIn = 7, rOut = 10, h = 4.4, material = "Ground" },
-			-- 2026-12-23: fitted to the ground mesh itself (tools/world_audit_mesh.py: players waded 1 .. 4 studs deep along the
-			-- crater's rim and round the ritual circle); every pad stays under the mesh, so nothing new shows through it
-			{ x = 54, y = 52, rIn = 9, rOut = 13, h = 5.3, material = "Ground" },
-			{ x = -45, y = 57, rIn = 7, rOut = 15, h = 5.9, material = "Ground" },
-			{ x = 66, y = 31, rIn = 7, rOut = 9.5, h = 4.2, material = "Ground" },
-			{ x = -62, y = 43, rIn = 8, rOut = 12, h = 5.2, material = "Ground" },
-			{ x = 24, y = 50, rIn = 7, rOut = 11, h = 2.9, material = "Ground" },
-			{ x = -25, y = 53, rIn = 1, rOut = 17, h = 4.6, material = "Ground" },
-			{ x = -67, y = 28, rIn = 1, rOut = 13, h = 3.7, material = "Ground" },
-			{ x = 62, y = 44, rIn = 4, rOut = 6.5, h = 5.6, material = "Ground" },
-			{ x = 2, y = 12, rIn = 16, rOut = 23, h = 0.2, material = "Ground" },
-			{ x = -58, y = 51, rIn = 6, rOut = 10, h = 6.3, material = "Ground" },
-			{ x = 39, y = 11, rIn = 4, rOut = 18, h = 0.5, material = "Ground" },
-			{ x = -30, y = 21, rIn = 1, rOut = 18, h = 2.3, material = "Ground" },
-			{ x = -51, y = 14, rIn = 4, rOut = 15, h = 0.3, material = "Ground" },
-			{ x = 0, y = 46, rIn = 14, rOut = 22, h = 1.5, material = "Ground" },
-			{ x = 29, y = 30, rIn = 1, rOut = 16, h = 2.6, material = "Ground" },
-			{ x = 45, y = 54, rIn = 1, rOut = 15, h = 5, material = "Ground" },
-			{ x = -26, y = 38, rIn = 2, rOut = 12, h = 3.8, material = "Ground" },
-			{ x = -34, y = 55, rIn = 1, rOut = 6, h = 5.9, material = "Ground" },
-			{ x = -41, y = 27, rIn = 1, rOut = 10, h = 3.4, material = "Ground" },
-			{ x = 27, y = 56, rIn = 1, rOut = 7, h = 3.7, material = "Ground" },
-			{ x = 62, y = 50, rIn = 3, rOut = 5, h = 5.9, material = "Ground" },
-			{ x = 35, y = 27, rIn = 4, rOut = 13, h = 2.4, material = "Ground" },
-			{ x = -65, y = 48, rIn = 2, rOut = 7, h = 6.1, material = "Ground" },
-		},
+		-- the clearing round it; under the model the ground follows its own mesh (Geo.relief, 2026-12-24)
+		pads = { { x = 0, y = 0, rIn = 50, rOut = 69, h = -0.4, material = "Ground" } },
 		clear = 80,
 		persistent = false,
 		-- the village with its hall and ritual circle (the model's own assembly house and altar circle stand for them)
@@ -1148,7 +1109,7 @@ table.insert(PLACEMENTS, {
 	rot = 90, -- the avenue's mouth (Blender -Y) west to the area's arrival, the great tomb east
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
-		sink = 0.3,
+		sink = 0,
 	},
 	pads = {
 		{ x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" },
@@ -1190,7 +1151,7 @@ table.insert(PLACEMENTS, {
 	rot = 191, -- the courtyard and its road (Blender -Y) south to the ruins, the channel on the Fire Vein, the hall north
 	ground = {
 		samples = { { 0, -12 }, { -40, -20 }, { 40, -20 }, { 0, -50 }, { 0, 50 }, { -40, 45 }, { 40, 45 } },
-		sink = 0.3,
+		sink = -0.05, -- (its slabs 0.2 .. 0.35 up, their joints 0.08: 2026-12-24, 0.3 buried the paving)
 	},
 	pads = {}, -- the terrain's flat (Data/Terrain/ashen; a pad would fill the river past the channel's ends)
 	-- the channel's strip (WPISY x -67 .. 62.5, y 10.4 .. 25.6): the terrain open down to its bed, the model's lava
@@ -1262,7 +1223,7 @@ table.insert(PLACEMENTS, {
 	rot = 11, -- the gate (Blender -Y) south-south-west down the road from the lava forge's bridge
 	ground = {
 		samples = { { 0, 0 }, { -45, -40 }, { 45, -40 }, { -45, 40 }, { 45, 40 }, { 0, -70 } },
-		sink = 0.2,
+		sink = 0, -- (the cobbles lie 0.1 up: 2026-12-24, 0.2 buried them)
 	},
 	-- the terrain's flat (Data/Terrain/ashen; a pad would reach into the chimney alley's circle east of the walls)
 	pads = {},
@@ -1347,7 +1308,7 @@ table.insert(PLACEMENTS, {
 	at = { x = 552, z = -120 },
 	rot = 90,
 	-- on the pit's floor (Data/Terrain/meadows quarry: -12.5 under the whole model, no noise)
-	ground = { samples = { { 0, 0 }, { 0, -30 }, { -20, 10 }, { 20, 10 }, { 0, 25 } }, sink = 0 },
+	ground = { samples = { { 0, 0 }, { 0, -30 }, { -20, 10 }, { 20, 10 }, { 0, 25 } }, sink = -0.12 }, -- (its turf at 0: over the ground, 2026-12-24)
 	-- the terrain is shaped for it (the pit's floor, the rim's ground, the hill behind; Data/Terrain/meadows)
 	pads = {},
 	clear = 80,
@@ -1904,8 +1865,9 @@ table.insert(PLACEMENTS, {
 	role = "camp",
 	at = { x = -736, z = 742 },
 	rot = 301.5,
+	-- 2026-12-24: the floor's patches lie -0.17 .. 0.1 round its zero: over the ground, not level with it (it flickered)
 	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
-	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = 0 },
+	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = -0.18 },
 	-- (the ground up to the foot of the spruce outside the rocks)
 	pads = { { x = 57, y = -54, rIn = 3, rOut = 10, h = 14.2, material = "Grass" } },
 	clear = 88,
@@ -1938,7 +1900,7 @@ table.insert(PLACEMENTS, {
 	at = { x = 205, z = 622 },
 	rot = 15,
 	-- on its flat (Data/Terrain/duskwood, the open world only)
-	ground = { samples = { { 0, -18 }, { 0, -48 }, { 0, 0 } }, sink = 0 },
+	ground = { samples = { { 0, -18 }, { 0, -48 }, { 0, 0 } }, sink = -0.2 }, -- (its floor -0.18 .. 0.1: over the ground, 2026-12-24)
 	pads = {},
 	clear = 88,
 	persistent = false,

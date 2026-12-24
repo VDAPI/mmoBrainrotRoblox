@@ -1463,6 +1463,105 @@ def merge_by_material(objs, prefix):
     return split_set(objs, prefix, lambda piece, c: 'm')
 
 
+def ray_trees(objs, names, keep=None):
+    """A BVH of every connected piece of the objects named by `names` (prefixes; `name$`: that one only): (tree,
+    plan bounds, lowest, highest)."""
+    from mathutils.bvhtree import BVHTree
+    out = []
+    for ob in objs:
+        if not any(ob.name == n[:-1] if n.endswith('$') else ob.name.startswith(n) for n in names):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
+        bm.faces.ensure_lookup_table()
+        left = set(range(len(bm.faces)))
+        while left:
+            first = left.pop()
+            stack, faces = [first], [first]
+            while stack:
+                for e in bm.faces[stack.pop()].edges:
+                    for f in e.link_faces:
+                        if f.index in left:
+                            left.remove(f.index)
+                            stack.append(f.index)
+                            faces.append(f.index)
+            index, verts, polys = {}, [], []
+            for i in faces:
+                poly = []
+                for v in bm.faces[i].verts:
+                    if v.index not in index:
+                        index[v.index] = len(verts)
+                        verts.append(v.co.copy())
+                    poly.append(index[v.index])
+                polys.append(poly)
+            xs, ys, zs = [v.x for v in verts], [v.y for v in verts], [v.z for v in verts]
+            piece = (BVHTree.FromPolygons(verts, polys), (min(xs), max(xs), min(ys), max(ys)), min(zs), max(zs))
+            if keep is None or keep(piece):
+                out.append(piece)
+        bm.free()
+    return out
+
+
+def top_at(trees, x, y, under=200.0):
+    """The highest face of the pieces over the plan point, at most `under`; None beside them."""
+    best = None
+    for tree, (x0, x1, y0, y1), _, _ in trees:
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            hit = tree.ray_cast(Vector((x, y, under)), Vector((0, 0, -1)))[0]
+            if hit is not None and (best is None or hit.z > best):
+                best = hit.z
+    return best
+
+
+def ground_relief(objs, opts):
+    """The heights of the ground meshes `names` on a grid of `step` (4, a terrain voxel): Geo.relief. `least`: under it
+    the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there. `even` (2026-12-24):
+    a height more than that over the middle one of its neighbours is a moss tuft or a stone, not the ground, and a point
+    missing among them (a wall's foot) is filled: both take the neighbours' middle height. `skirt` (2026-12-24): so many
+    points past the mesh's edge the ground stays at it, a little over: grass laps over the edge, no dark lip."""
+    step = opts.get('step', 4.0)
+    trees = ray_trees(objs, opts['names'])
+    x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
+    x1 = math.floor(max(t[1][1] for t in trees) / step) * step
+    y0 = math.ceil(min(t[1][2] for t in trees) / step) * step
+    y1 = math.floor(max(t[1][3] for t in trees) / step) * step
+    skirt = opts.get('skirt', 0)
+    x0, x1, y0, y1 = x0 - skirt * step, x1 + skirt * step, y0 - skirt * step, y1 + skirt * step
+    nx, ny = round((x1 - x0) / step) + 1, round((y1 - y0) / step) + 1
+    rows = []
+    for j in range(ny):
+        row = []
+        for i in range(nx):
+            x, y = x0 + i * step, y0 + j * step
+            z = top_at(trees, x, y)
+            if z is not None and z < opts.get('least', -9.0):
+                z = None
+            cap = opts['cap'](x, y) if z is not None and opts.get('cap') else None
+            row.append(None if z is None else round(z if cap is None else min(z, cap), 1))
+        rows.append(row)
+    for _ in range(4 if opts.get('even') else 0):  # (a tuft wider than a cell goes from its rim in)
+        old = [list(row) for row in rows]
+        for j in range(ny):
+            for i in range(nx):
+                near = sorted(old[j + b][i + a] for a in (-1, 0, 1) for b in (-1, 0, 1)
+                              if (a or b) and 0 <= i + a < nx and 0 <= j + b < ny and old[j + b][i + a] is not None)
+                mid, own = near[len(near) // 2] if len(near) >= 5 else None, old[j][i]
+                if mid is not None and (own is None or own > mid + opts['even']):
+                    rows[j][i] = mid
+    for n in range(skirt):
+        old = [list(row) for row in rows]
+        for j in range(ny):
+            for i in range(nx):
+                near = [old[j + b][i + a] for a in (-1, 0, 1) for b in (-1, 0, 1)
+                        if 0 <= i + a < nx and 0 <= j + b < ny and old[j + b][i + a] is not None]
+                if old[j][i] is None and near:
+                    rows[j][i] = round(sum(near) / len(near) + (0.35 if n == 0 else 0.0), 1)
+    print('RELIEF', nx, 'x', ny)
+    return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
+
+
 def build_camp(name, spec):
     objs = load(spec)
     if spec.get('cut'):
@@ -1721,6 +1820,8 @@ CAMPS = {
     'world_cult_village_01': {
         'art': 'osada-kultystow/v02.glb', 'source': 'swiat.osada-kultystow v02', 'prefix': 'kult',
         'drop': ['world_cult_village_01__ref'],
+        'relief': {'names': ['kult_trawa$', 'kult_trawa2$', 'kult_mech', 'kult_ziemia'], 'least': -2.5, 'step': 3.0,
+                   'even': 1.0, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'skora': 'Fabric', 'drzwi': 'WoodPlanks'},
         'shadowless': ['kult_pioro', 'kult_pioro2', 'kult_sznur', 'kult_kosc', 'kult_plomyk', 'kult_ogien_z',
                        'kult_ogien_f', 'kult_runa', 'kult_znak', 'kult_lodyga', 'kult_lisc', 'kult_lisc2', 'kult_pak',
@@ -2197,6 +2298,8 @@ R09 = {
         'art': 'nawiedzone-ruiny/v01.glb', 'source': 'swiat.nawiedzone-ruiny v01', 'prefix': 'ruiny',
         'art_build': 'nawiedzone-ruiny/build.py', 'seg': 6.0, 'skip_walls': ('gy_kerb', 'gy_kerb2', 'crypt_head'),
         'drop': ['world_haunted_ruins_01__ref'],
+        'relief': {'names': ['ruiny_trawa$', 'ruiny_trawa2$', 'ruiny_mech', 'ruiny_ziemia', 'ruiny_plyty'],
+                   'least': -3.0, 'step': 3.0, 'even': 0.8, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'znak': 'Neon', 'dachowka': 'Slate'},
         'transparent': {'ruiny_mgla': 0.65},
         'shadowless': ['ruiny_mgla', 'ruiny_ognik', 'ruiny_duch', 'ruiny_duch2', 'ruiny_znak', 'ruiny_bluszcz',
@@ -2719,6 +2822,7 @@ R10 = {
         'lights': [lamp(p, 10, 0.6, '#59FFE0') for p in [(-45, -2, 2.8), (-37, 3.5, 2.8), (-50, 7, 2.8), (-30, -4.5, 2.8),
                                                          (-43, 11, 2.8)]] + [
             lamp((22, 18, 1.5), 9, 0.6, '#59FFE0'), lamp((16, -33.5, 7.5), 12, 1.0)],
+        'relief': {'names': ['kraby_plaza'], 'least': 0.3, 'step': 3.0, 'even': 1.0},
         'collide_fn': crab_collision,
     },
     # Lodowe Szczyty, the trappers' camp by the Frozen Lake (a safe, warmly lit settlement): the log lodge with its porch
@@ -4114,85 +4218,9 @@ for _name, _spec in R13.items():
 # 2026-12-23: models wired before the owner rated them (Data/WorldModels `prepared`; docs/zespol/swiat/PRZYGOTOWANE.md),
 # each between its own marks, one commit each, so any of them can be dropped alone. Their GLB and import note wait in
 # art/zespol/swiat/<model>/import (--glb), not in do_importu, until accepted (tools/swiat/wydaj_przygotowane.py).
-# First the readings of the art's own meshes that serve them: the ground's relief (the terrain drawn along the model's
-# grass) and the solids of its rocks (every connected piece's own heights over a grid: arches and caves stay open).
+# First the readings of the art's own meshes that serve them (the ground's relief: ground_relief, above): the solids of its
+# rocks (every connected piece's own heights over a grid: arches and caves stay open).
 PREPARED = {}
-
-
-def ray_trees(objs, names, keep=None):
-    """A BVH of every connected piece of the objects named by `names` (prefixes): (tree, plan bounds, lowest, highest)."""
-    from mathutils.bvhtree import BVHTree
-    out = []
-    for ob in objs:
-        if not any(ob.name.startswith(n) for n in names):
-            continue
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        bmesh.ops.transform(bm, matrix=ob.matrix_world, verts=bm.verts)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-3)
-        bm.faces.ensure_lookup_table()
-        left = set(range(len(bm.faces)))
-        while left:
-            first = left.pop()
-            stack, faces = [first], [first]
-            while stack:
-                for e in bm.faces[stack.pop()].edges:
-                    for f in e.link_faces:
-                        if f.index in left:
-                            left.remove(f.index)
-                            stack.append(f.index)
-                            faces.append(f.index)
-            index, verts, polys = {}, [], []
-            for i in faces:
-                poly = []
-                for v in bm.faces[i].verts:
-                    if v.index not in index:
-                        index[v.index] = len(verts)
-                        verts.append(v.co.copy())
-                    poly.append(index[v.index])
-                polys.append(poly)
-            xs, ys, zs = [v.x for v in verts], [v.y for v in verts], [v.z for v in verts]
-            piece = (BVHTree.FromPolygons(verts, polys), (min(xs), max(xs), min(ys), max(ys)), min(zs), max(zs))
-            if keep is None or keep(piece):
-                out.append(piece)
-        bm.free()
-    return out
-
-
-def top_at(trees, x, y, under=200.0):
-    """The highest face of the pieces over the plan point, at most `under`; None beside them."""
-    best = None
-    for tree, (x0, x1, y0, y1), _, _ in trees:
-        if x0 <= x <= x1 and y0 <= y <= y1:
-            hit = tree.ray_cast(Vector((x, y, under)), Vector((0, 0, -1)))[0]
-            if hit is not None and (best is None or hit.z > best):
-                best = hit.z
-    return best
-
-
-def ground_relief(objs, opts):
-    """The heights of the ground meshes `names` on a grid of `step` (4, a terrain voxel): Geo.relief. `least`: under it
-    the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there."""
-    step = opts.get('step', 4.0)
-    trees = ray_trees(objs, opts['names'])
-    x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
-    x1 = math.floor(max(t[1][1] for t in trees) / step) * step
-    y0 = math.ceil(min(t[1][2] for t in trees) / step) * step
-    y1 = math.floor(max(t[1][3] for t in trees) / step) * step
-    nx, ny = round((x1 - x0) / step) + 1, round((y1 - y0) / step) + 1
-    rows = []
-    for j in range(ny):
-        row = []
-        for i in range(nx):
-            x, y = x0 + i * step, y0 + j * step
-            z = top_at(trees, x, y)
-            if z is not None and z < opts.get('least', -9.0):
-                z = None
-            cap = opts['cap'](x, y) if z is not None and opts.get('cap') else None
-            row.append(None if z is None else round(z if cap is None else min(z, cap), 1))
-        rows.append(row)
-    print('RELIEF', nx, 'x', ny)
-    return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
 
 
 def solid_boxes(objs, opts):

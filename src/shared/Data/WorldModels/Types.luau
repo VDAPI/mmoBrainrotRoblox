@@ -61,7 +61,17 @@ export type Ground = { samples: { { number } }?, water: boolean?, sink: number?,
 -- back into the existing ground by `rOut` (a knoll, a levelled foot, a bank under a ramp's end).
 -- 2026-12-23 `keep`: the ground keeps the material it has (a road through a village's levelled green stays a road);
 -- `material` then only where nothing solid was found
-export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, material: string, keep: boolean? }
+-- 2026-12-24 `over`: drawn after the model's own relief (Geo.relief) and only where it is higher: a drift, a bank on it
+export type Pad = {
+	x: number,
+	y: number,
+	rIn: number,
+	rOut: number,
+	h: number,
+	material: string,
+	keep: boolean?,
+	over: boolean?,
+}
 
 -- R09: a hole cut into the terrain round the Blender point (x, y) (after the pads): an ellipse of the semi-axes rx, ry
 -- (or with `rect` the rectangle of those half-sizes) where the ground goes down to `depth` studs under the base,

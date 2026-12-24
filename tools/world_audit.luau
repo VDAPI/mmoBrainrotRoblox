@@ -27,6 +27,8 @@
 -- (Data/WorldModels `scale`) divide by the scale for the art's. STEP: a step of it that was walked in the art's size and
 -- is over 2.2 now. tools/world_room.py reads a dump's free circles.
 -- cells' middles, a kit model may be a little smaller than its stand-in pieces.
+-- `terrain=<folder>` (2026-12-24) writes only the ground under each model (the dump without `walked`) in seconds and ends:
+-- for tools/swiat/styk_z_terenem.py.
 -- `quests` (2026-12-23): only the quest anchors: BARE = the player is told to use or read something at the anchor, but
 -- nothing is built within 10 studs of it and Logic/QuestThings has no thing for it (run it after a place is rebuilt).
 -- `rooms=<file>` (2026-12-24): the free circle round each world point { x, z } of the json file and the way to it from the
@@ -72,6 +74,7 @@ local pit: { number }? = nil
 local shift = { 0, 0 }
 local deep, grid, questsOnly = false, false, false
 local dump: string? = nil
+local terrainDump: string? = nil
 local rooms: string? = nil
 local tunnelId: string? = nil
 local trace: { number }? = nil
@@ -98,6 +101,7 @@ for _, arg in process.args do
 	end
 	grid = grid or arg == "grid"
 	dump = string.match(arg, "^dump=(.+)$") or dump
+	terrainDump = string.match(arg, "^terrain=(.+)$") or terrainDump
 	rooms = string.match(arg, "^rooms=(.+)$") or rooms
 end
 local offset = assert(WorldLayout.offset(mapId, true), `no open map {mapId}`)
@@ -185,13 +189,16 @@ for _, entry in entries do
 			end
 		end
 	end
-	for _, pad in p.pads do
-		each(pad.x, pad.y, pad.rOut, function(c, _x, _z, r)
-			if r <= pad.rOut then
-				c.h = WorldModels.padFill(pad, r, base :: number, c.h - LIFT) + LIFT
-			end
-		end)
+	local function pads(over: boolean)
+		for _, pad in WorldModels.padsOf(p, over) do
+			each(pad.x, pad.y, pad.rOut, function(c, _x, _z, r)
+				if r <= pad.rOut then
+					c.h = WorldModels.padFill(pad, r, base :: number, c.h - LIFT) + LIFT
+				end
+			end)
+		end
 	end
+	pads(false)
 	local relief = entry.geo.relief
 	if relief then
 		local w, d = (relief.nx - 1) * relief.step, (#relief.z // relief.nx - 1) * relief.step
@@ -202,6 +209,7 @@ for _, entry in entries do
 			end
 		end)
 	end
+	pads(true)
 	for _, hole in p.holes or {} do
 		each(hole.x, hole.y, math.max(hole.rx, hole.ry) * 1.5, function(c, x, z)
 			local bx, by = WorldModels.toLocal(place, x, z)
@@ -1172,6 +1180,74 @@ local function frameOf(e: any): ({ number }, { number })
 	return lo, hi
 end
 
+-- The box a dump covers: the model's own (a set's piece: the piece's) and its camp's circles.
+local function dumpBox(e: any): ({ number }, { number })
+	local p = e.placement
+	local lo, hi = frameOf(e)
+	if p.piece then
+		local pieces = assert(WorldModelsData.geo[p.model].pieces, "a set's pieces")
+		lo, hi = pieces[p.piece].size.min, pieces[p.piece].size.max
+	end
+	-- the camp's circles too: a fighting ground before the model lies past its walls
+	local camp = p.camp
+	if camp then
+		lo, hi = table.clone(lo), table.clone(hi)
+		local circles = table.clone(camp.plaza)
+		if camp.elite then
+			table.insert(circles, { camp.elite.x, camp.elite.y, camp.elite.r })
+		end
+		for _, q in circles do
+			for a = 1, 2 do
+				lo[a] = math.min(lo[a], q[a] - q[3] - 6)
+				hi[a] = math.max(hi[a], q[a] + q[3] + 6)
+			end
+		end
+	end
+	return lo, hi
+end
+
+if terrainDump then
+	for _, e in entries do
+		local p = e.placement
+		if only and not string.find(p.id, only, 1, true) then
+			continue
+		end
+		local lo, hi = dumpBox(e)
+		local own = bases[p.id]
+		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
+		local rows, wet = {}, {}
+		for y = by, math.ceil(hi[2]) + 2 do
+			local row, pool = {}, {}
+			for x = bx, math.ceil(hi[1]) + 2 do
+				local wx, wz = WorldModels.point(e.place, x, y)
+				local w = water(wx, wz)
+				table.insert(row, math.floor((ground(wx, wz) - own) * 1000 + 0.5) / 1000)
+				table.insert(pool, if w then math.floor((w - own) * 100 + 0.5) / 100 else -999)
+			end
+			table.insert(rows, row)
+			table.insert(wet, pool)
+		end
+		fs.writeFile(
+			`{terrainDump}/{p.id}.json`,
+			serde.encode("json", {
+				map = p.map,
+				model = p.model,
+				piece = e.geo.piece or "",
+				origin = e.geo.origin or { 0, 0, 0 },
+				yaw = e.geo.yaw or 0,
+				scale = e.geo.scale or 1,
+				base = own,
+				camp = p.camp,
+				x = bx,
+				y = by,
+				rows = rows,
+				water = wet,
+			})
+		)
+	end
+	process.exit(0)
+end
+
 local function audit(list: { any })
 	local entry = list[1]
 	local place = entry.place
@@ -1434,26 +1510,7 @@ local function audit(list: { any })
 
 	for _, e in if dump then list else {} do
 		local p = e.placement
-		local lo, hi = frameOf(e)
-		if p.piece then
-			local pieces = assert(WorldModelsData.geo[p.model].pieces, "a set's pieces")
-			lo, hi = pieces[p.piece].size.min, pieces[p.piece].size.max
-		end
-		-- the camp's circles too: a fighting ground before the model lies past its walls
-		local camp = p.camp
-		if camp then
-			lo, hi = table.clone(lo), table.clone(hi)
-			local circles = table.clone(camp.plaza)
-			if camp.elite then
-				table.insert(circles, { camp.elite.x, camp.elite.y, camp.elite.r })
-			end
-			for _, q in circles do
-				for a = 1, 2 do
-					lo[a] = math.min(lo[a], q[a] - q[3] - 6)
-					hi[a] = math.max(hi[a], q[a] + q[3] + 6)
-				end
-			end
-		end
+		local lo, hi = dumpBox(e)
 		local own = bases[p.id]
 		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
 		local rows, walked = {}, {}

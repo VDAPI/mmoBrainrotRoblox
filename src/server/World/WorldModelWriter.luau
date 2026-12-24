@@ -369,11 +369,14 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 		return nil
 	end
 	local frame = frameOf(entry.place, base)
-	for _, pad in p.pads do
+	for _, pad in WorldModels.padsOf(p, false) do
 		writePad(pad, frame, base)
 	end
 	if geo.relief then
 		writeRelief(geo.relief, entry.place, base)
+	end
+	for _, pad in WorldModels.padsOf(p, true) do
+		writePad(pad, frame, base)
 	end
 	for _, hole in (p.holes or {}) :: { any } do
 		writeHole(hole, entry.place, base)

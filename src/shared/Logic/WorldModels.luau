@@ -791,7 +791,21 @@ end
 -- the ground it stands for: before, every pad stood 2 studs too high and buried the floors, kerbs and steps on it.
 function WorldModels.padFill(pad: Pad, r: number, base: number, old: number): number
 	local target = base + pad.h - TerrainLayers.LIFT
+	if pad.over and old > target then
+		return old
+	end
 	return target + (old - target) * TerrainLayers.smoothstep((r - pad.rIn) / math.max(pad.rOut - pad.rIn, 1e-3))
+end
+
+-- 2026-12-24: a placement's pads as they are drawn: before the model's relief, then those `over` it.
+function WorldModels.padsOf(p: Placement, over: boolean): { Pad }
+	local out = {}
+	for _, pad in p.pads do
+		if (pad.over == true) == over then
+			table.insert(out, pad)
+		end
+	end
+	return out
 end
 
 -- The highest fill a hole leaves in the column at the Blender point (bx, by) (LIFT under its floor), nil outside it.
