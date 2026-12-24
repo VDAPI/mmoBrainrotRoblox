@@ -27,14 +27,9 @@ WORN = (3, 4)  # the scale variants with scuffs; about a third of all scales use
 
 
 # ---------------------------------------------------------------------------------------------------------- styles
-# this set's own flank skirt: a tear on the hip side mended with a paler patch, three rivets where the lining was refixed
-SKIRT = dict(seed=41, scuff=(0.09, 0.62, 0.22, 0.19), creases=((0.05, 0.72, -0.05, 0.42), (0.31, 0.62, 0.22, 0.38)),
-             patch=(-0.17, 0.52, 0.25, 0.17, -9, "#6B4A30"), studs=((0.045, 0.43), (0.13, 0.43), (0.215, 0.43)))
-
-
 def styles():
     cols, rim = GREENS, "#7E927C"
-    st = base_styles(NAVY, NAVY_L, motif=lambda front: lay_tooled(front, wyvern, wyvern_lines), skirt=SKIRT)
+    st = base_styles(NAVY, NAVY_L, motif=lambda front: lay_tooled(front, wyvern, wyvern_lines))
     none = dict(kind="cloth", weave=0.0, fold_amount=0.0, edge_light=0.0)
     for i, c in enumerate(cols):
         st["scale%d" % i] = dict(none, col=c, mottle=0.16, layers=[lay_scale(LIP, i, worn=i in WORN)])
@@ -71,6 +66,8 @@ def styles():
     st["shoulder"] = steel(16, dents=3, layers=[lay_fan()], rivets=dict(where="bottom", offset=0.05))
     st["cantle"] = steel(18, dents=5, wear=30, rivets=dict(where="top", offset=0.05, spacing=0.10, col=BRASS),
                          layers=[L.lay_scales(L.box_region(-0.72, 0.72, 0.22, 0.74, 0.07), 0.13, 0.10, seed=7, **inlay)])
+    st["guard"] = steel(56, soot=[(-0.35, 0.3, 0.22, 0.55)], dents=4, wear=26, rivets=dict(where="top", offset=0.095, spacing=0.13), layers=[
+        L.lay_scales(L.box_region(-0.62, 0.62, 0.25, 0.70, 0.07), 0.14, 0.11, seed=9, **inlay)])
     st["bag"] = leather("#5E4027", 5, rub=0.5)
     st["thong"] = dict(kind="leather", col=HIDE_D, layers=[])
     st["roll"] = dict(kind="cloth", col="#6A5C49", weave=0.05, weave_period=0.05, mottle=0.12, slub=0.05, fold_amount=0.3,
@@ -682,11 +679,11 @@ class Dragonslayer(HorseSet):
                          cap=False)
 
     def skirt_trim(self, sd, bind):
-        """A row of small scales along the lower edge of the flank skirt."""
+        """A row of small scales along the lower edge of the flank plate."""
         r = np.random.default_rng(8 + sd)
         m = V(sd, 1, 1)
         for q, a in enumerate((-58, -33, -11, 11, 33, 58)):
-            p = self.sk(0.93, a, -0.03)
+            p = self.sk_y([self.GUARD(a)[0] + 0.03], [a], -0.03)[0]
             t = self.sk(0.93, a + 6) - self.sk(0.93, a - 6)
             n = unit(np.cross(V(0, 1, 0), t))
             n = n * np.sign(n[0])
@@ -710,4 +707,4 @@ HURT = {(4, 2): "scale_crack", (5, 7): "scale_burnt", (6, 7): "scale_burnt", (8,
 
 if __name__ == "__main__":
     run(Dragonslayer, styles, "gear_mountskin_dragonslayer", "Barwy Pogromcy Smoka",
-        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v7")
+        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v8")
