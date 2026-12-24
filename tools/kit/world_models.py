@@ -1730,6 +1730,66 @@ def orc_towers():
     return out
 
 
+def cult_collision(objs, spec):
+    """The cultists' settlement by its build.py (v03): the barrow either side of its cut way in, the Tower of the Eye with
+    its wing and stair turret on it, the houses at their places in HOUSES by kind (jettied, round, turf, hooded, on
+    stilts with its stair, the open shed), the elder's double house and the assembly hall. No collision: the path's
+    slabs and candles, the ritual mark, braziers, banners, racks, the garden."""
+    ns = art_namespace(spec['art_build'])
+    ground = ns['ground']
+    out = [
+        # the barrow (radii 17 x 14 round (0, 33), 13 high)
+        box((-17, -3.3), (21, 47), (0, 11)),
+        box((3.3, 17), (21, 47), (0, 11)),
+        box((-3.3, 3.3), (26, 47), (0, 13)),
+        # the tower's foot and timber storey, its cap, the wing and the turret
+        box((-5.3, 6.4), (28.2, 39.6), (0, 23.6)),
+        cyl((1.0, 33.4), 5.0, (23.6, 33.0)),
+        box((-15.2, -4.8), (30.2, 38.2), (0, 17.0)),
+        cyl((8.9, 33.2), 3.7, (0, 21.5)),
+    ]
+
+    def at(x, y, deg):
+        return (x, y, math.radians(deg) + math.pi / 2), ground(x, y) - 0.1
+    for kind, x, y, deg, seed, opts in ns['HOUSES']:
+        f, z = at(x, y, deg)
+        low = z - 1.2
+        if kind == 'tall':
+            out += [frame_box(f, (-4.6, 4.6), (-4.5, 4.5), (low, z + 5.6)),
+                    frame_box(f, (-5.3, 5.3), (-5.3, 5.3), (z + 5.6, z + 13.0)),
+                    frame_box(f, (-2.6, 2.6), (-5.3, 5.3), (z + 13.0, z + 19.0))]
+        elif kind == 'round':
+            s = opts[1]
+            out += [cyl((x, y), 5.1 * s, (low, z + 9.0 * s)), cyl((x, y), 2.8 * s, (z + 9.0 * s, z + 14.0 * s)),
+                    frame_box(f, (-2.0 * s, 2.0 * s), (-6.2 * s, -4.0 * s), (low, z + 6.0 * s))]
+        elif kind == 'turf':
+            out += [frame_box(f, (-6.7, 6.7), (-4.4, 4.6), (low, z + 5.0)), frame_box(f, (-6.7, 6.7), (-2.4, 2.6), (z + 5.0, z + 8.6))]
+        elif kind == 'hood':
+            s = opts[1]
+            out += [frame_box(f, (-4.6 * s, 4.6 * s), (-4.6 * s, 4.6 * s), (low, z + 4.0 * s)),
+                    frame_box(f, (-2.8 * s, 2.8 * s), (-4.8 * s, 4.6 * s), (z + 4.0 * s, z + 8.5 * s)),
+                    frame_box(f, (-1.2 * s, 1.2 * s), (-5.0 * s, 4.6 * s), (z + 8.5 * s, z + 12.5 * s))]
+        elif kind == 'stilt':
+            out += [frame_box(f, (sx * 3.5 - 0.6, sx * 3.5 + 0.6), (sy * 3.1 - 0.6, sy * 3.1 + 0.6), (low, z + 5.2))
+                    for sx in (-1, 1) for sy in (-1, 1)]
+            out += [frame_box(f, (-6.9, 4.5), (-6.2, -3.6), (z + 5.2, z + 5.7)), frame_box(f, (-4.5, 4.5), (-3.6, 4.1), (z + 5.2, z + 10.5)),
+                    frame_box(f, (-2.4, 2.4), (-3.6, 3.6), (z + 10.5, z + 17.0))]
+            out += [frame_box(f, (-6.8, -3.4), (-6.2 - 0.9 * (5 - k), -6.2 - 0.9 * (4 - k)), (z + 1.04 * k - 0.9, z + 1.04 * k + 0.35))
+                    for k in range(5)]
+        elif kind == 'shed':
+            out += [frame_box(f, (-4.8, 4.8), (0.4, 3.0), (low, z + 5.4)), frame_box(f, (1.8, 4.3), (-0.9, 0.4), (low, z + 1.8))]
+            out += [cyl(frame_pt(f, sx * 4.5, -2.7), 0.45, (low, z + 7.2)) for sx in (-1, 1)]
+    f, z = at(*ns['LEADER'][:3])
+    out += [frame_box(f, (-6.1, 6.1), (-4.4, 4.4), (z - 1.4, z + 6.0)), frame_box(f, (-6.8, 6.8), (-5.1, 5.1), (z + 6.0, z + 13.0)),
+            frame_box(f, (-6.8, 6.8), (-2.4, 2.4), (z + 13.0, z + 18.5)), frame_box(f, (0.9, 6.7), (-7.7, -5.1), (z + 6.3, z + 13.0))]
+    out += [cyl(frame_pt(f, lx, -7.2), 0.5, (z - 1.2, z + 6.3)) for lx in (1.3, 6.3)]
+    f, z = at(*ns['HALL'][:3])
+    out += [frame_box(f, (-6.4, 6.4), (-9.2, 9.2), (z - 1.6, z + 6.5)), frame_box(f, (-4.0, 4.0), (-10.2, 10.2), (z + 7.5, z + 11.0)),
+            frame_box(f, (-1.8, 1.8), (-10.2, 10.2), (z + 11.0, z + 15.5))]
+    out += [cyl(frame_pt(f, sx * 4.6, -10.8), 0.5, (z - 1.2, z + 7.5)) for sx in (-1, 1)]
+    return out
+
+
 CAMPS = {
     # Szepczące Łąki, Kupiecki Trakt (lvl 9-14 ground): the bandits' camp (v02). The art's road (x along the camp, y -36,
     # 18 wide) lies on the Merchant Road; the overturned wagon, the robbed second wagon, the felled tree and the log
@@ -1840,51 +1900,47 @@ CAMPS = {
                              ('Wejscie', 'F', 'G', 'FB', 'A', 'C', 'AE', 'EC', 'B', 'BD', 'D')],
                    'gap': 3.5, 'seg': 6, 'half': 1.9}],
     },
-    # Mroczny Bór, Osada Kultystów (lvl 29-37 ground): the cultists' barrow village (v02); its own ground (raised round
+    # Mroczny Bór, Osada Kultystów (lvl 29-37 ground): the cultists' barrow village (v03); its own ground (raised round
     # the barrow), the gate (two marked stones and a cord of amulets) at -Y, side ways out west and east, the ritual
     # circle in the middle, the barrow with its portal behind. Open to the monsters: the yard between the gate and the
     # circle, both lanes and the ring round the circle.
     'world_cult_village_01': {
-        'art': 'osada-kultystow/v02.glb', 'source': 'swiat.osada-kultystow v02', 'prefix': 'kult',
+        'art': 'osada-kultystow/v03.glb', 'source': 'swiat.osada-kultystow v03', 'prefix': 'kult',
+        'art_build': 'osada-kultystow/build.py',
         'drop': ['world_cult_village_01__ref'],
         'relief': {'names': ['kult_trawa$', 'kult_trawa2$', 'kult_mech', 'kult_ziemia'], 'least': -2.5, 'step': 3.0,
                    'even': 1.0, 'skirt': 2},
-        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'skora': 'Fabric', 'drzwi': 'WoodPlanks'},
+        'mats': dict({k: 'RoofShingles' for k in ('dach_f', 'dach_f2', 'dach_f3', 'dach_w', 'dach_w2', 'dach_w3')}, **{
+            'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'skora': 'Fabric', 'drzwi': 'WoodPlanks',
+            'sloma': 'Grass', 'sloma2': 'Grass', 'sloma3': 'Grass', 'tynk_c': 'SmoothPlastic', 'tynk_c2': 'SmoothPlastic',
+            'popiol': 'Slate', 'rygle': 'Wood'}),
         'shadowless': ['kult_pioro', 'kult_pioro2', 'kult_sznur', 'kult_kosc', 'kult_plomyk', 'kult_ogien_z',
                        'kult_ogien_f', 'kult_runa', 'kult_znak', 'kult_lodyga', 'kult_lisc', 'kult_lisc2', 'kult_pak',
-                       'kult_pak2'],
+                       'kult_pak2', 'kult_okno', 'kult_popiol'],
         'lights': [
-            fire((-10, -1.4, 5.7), 22, 1.4, '#80FF59'), fire((10, -1.4, 5.7), 22, 1.4, '#80FF59'),  # the baskets
-            fire((-10, 15.4, 5.7), 22, 1.4, '#80FF59'), fire((10, 15.4, 5.7), 22, 1.4, '#80FF59'),
-            fire((-9, -24, 4.2), 22, 1.4, '#80FF59'), fire((6, -24, 4.4), 22, 1.4, '#80FF59'),
-            fire((-30.5, 26.8, 7.5), 22, 1.4, '#80FF59'),
-            fire((-40, -14, 1), 16, 1.2, '#80FF59'), fire((40, -15, 1.5), 16, 1.2, '#80FF59'),  # the lanes' fires
+            fire((-10, -1.4, 5.7), 22, 1.4, '#A86BFF'), fire((10, -1.4, 5.7), 22, 1.4, '#A86BFF'),  # the baskets
+            fire((-10, 15.4, 5.7), 22, 1.4, '#A86BFF'), fire((10, 15.4, 5.7), 22, 1.4, '#A86BFF'),
+            fire((-18.2, -27, 4.2), 22, 1.4, '#A86BFF'), fire((18.2, -27, 4.2), 22, 1.4, '#A86BFF'),
+            fire((-32.3, 25.0, 8.2), 20, 1.3, '#A86BFF'),
+            fire((-40, -13, 1), 16, 1.2, '#A86BFF'), fire((40.5, -15, 1.5), 16, 1.2, '#A86BFF'),  # the lanes' fires
             fire((2.2, 7.9, 4.7), 18, 1.4, '#80FF59'),  # the altar's bowl
-            lamp((-35.6, 30.8, 5.6), 14, 1.0, '#B366FF'), lamp((37.1, 20.1, 4.6), 14, 1.0, '#B366FF'),  # the doors
             light((0, 24.8, 1.1), 12, 1.0, '#B366FF', lamp=False),  # the barrow's portal
-            lamp((0, 31, 19.4), 10, 0.8, '#80FF59'), lamp((1.5, -54.5, 2.6), 10, 0.8, '#80FF59'),  # totem, gate
-            lamp((-8, -30, 2.5), 12, 0.6, '#C8FF7A'),  # the garden
+            light((0.5, 24.0, 19.5), 30, 1.8, '#B366FF', lamp=False),  # the great Eye on the tower
+            lamp((37.0, 20.0, 5.0), 20, 1.3, '#B366FF'),  # the assembly hall's doors
+            light((37.9, 6.7, 2.6), 18, 1.2, '#A050FF', lamp=False),  # the ritual mark
+            lamp((-29.2, -21.0, 3.4), 16, 1.2, '#FFD9A0'),  # the candle maker's shelves
+            lamp((1.5, -53.5, 2.6), 14, 1.0, '#C9A6FF'), lamp((-1.0, -40, 1.6), 12, 0.9, '#C9A6FF'),  # the path's candles
+            lamp((0.5, -14, 2.0), 12, 0.9, '#C9A6FF'),
+            lamp((-54, -4, 2.5), 12, 0.6, '#C8FF7A'),  # the garden
         ],
         'stakes': [{'names': ['kult_belki', 'kult_deski2'], 'maxw': 2.6, 'minh': 3.0, 'gap': 3.6, 'seg': 7,
                     'half': 0.7, 'top': 5.5, 'region': ellipse_band(0, 0, 66, 54, 4.0)}],
         'clusters': [
             # the standing stones of the circle and the boundary stones behind the barrow
             {'names': ['kult_k_dark', 'kult_k_mid', 'kult_k_light', 'kult_k_v'], 'gap': 0.3, 'min': 1.2, 'minh': 2.5,
-             'region': lambda x, y: math.hypot(x, y - 7) < 12.5 or y > 40},
+             'region': lambda x, y: math.hypot(x, y - 7) < 12.5 or (y > 40 and math.hypot(x / 65.0, y / 53.0) > 0.88)},
         ],
-        'collide': [
-            # the hooded huts (8 x 9, their roofs to the ground) and the leader's, the assembly hall
-            box((h[0] - 4, h[0] + 4), (h[1] - 4.5, h[1] + 4.5), (0, 6)) for h in
-            [(-52, -24), (-54, -7), (-52, 16), (-25, -4), (-27, 21), (-25, -24), (52, -24), (55, -8), (53, 14),
-             (25, -5), (26, -24), (-19, -41), (20, -39)]
-        ] + [
-            box((-46, -36), (29.5, 40.5), (0, 7)),
-            box((33, 45), (21, 41), (0, 8)),
-            # the barrow (radii 17 x 14 round (0, 33), 13 high) either side of its cut way in and behind the portal
-            box((-17, -3.3), (21, 47), (0, 11)),
-            box((3.3, 17), (21, 47), (0, 11)),
-            box((-3.3, 3.3), (26, 47), (0, 13)),
-        ],
+        'collide_fn': cult_collision,
     },
     # Spalone Pustkowia, Obóz Popielnych Orków (lvl 48-56 ground): the ash orcs' war camp (v02); the palisade (an
     # ellipse 108 x 96) with the gate at -Y between its towers, four watchtowers on it, yurts and huts round the
@@ -4081,23 +4137,56 @@ def farm_collision(objs, spec):
 
 
 def waystation_collision(objs, spec):
-    """The waystation by WPISY (woz-kupiecki/build.py): the inn (its stone floor and the jettied upper floor over it),
-    its woodshed and front benches, the trestle tables, the barrels by the inn, the handcart; the campfire's ring and
-    its log benches, the two covered wagons (their beds over the wheels) and their unloaded goods, the stalls'
-    counters and posts, the horse line's rail and trough, the paddock's fence (its gate open) and haystack, the
-    milestone, the signpost's post, the lantern posts, the oaks' trunks. No collision: hens, mugs, the stalls' goods,
-    the low kerb, leaves and bushes."""
+    """The waystation by its build.py (v02): the inn (stone floor, jettied floor, the bay, the stair turret, the porch's
+    deck and posts), the stable wing open under its loft, the store by the wagons, the gate's posts, the well and its
+    trough, the low walls, the trestle tables, the handcart; the campfire's ring and its log benches, the two covered
+    wagons and their unloaded goods, the stalls with their plank backs, the horse line's rail and trough, the
+    paddock's fence (its gate open) and haystack, the milestone, the signpost's post, the lantern posts, the oaks'
+    trunks. No collision: the setts and the packed earth, hens, mugs, the stalls' goods, the low kerb, the strings of
+    lanterns, leaves and bushes."""
     ns = art_namespace(spec['art_build'])
     rec = record_steps(ns, ['tree', 'log_bench', 'trestle_table', 'lamp_post', 'barrel', 'crate'],
-                       lambda n: [n[f]() for f in ('inn', 'inn_yard', 'campfire', 'wagons', 'goods', 'stalls',
+                       lambda n: [n[f]() for f in ('inn', 'stable_wing', 'inn_yard', 'campfire', 'wagons', 'goods', 'stalls',
                                                    'horse_line', 'paddock', 'roadside', 'trees')])
     out = []
-    # the inn (14 x 8 half sizes at (-30, 38)), its woodshed on the west gable, the benches under the jetty
-    out.append(box((-44.5, -15.5), (29.5, 46.5), (-0.4, 17.6)))
-    out.append(box((-50.0, -44.0), (30.7, 45.3), (-0.2, 6.6)))
-    for sx in (-1, 1):
-        out.append(box((-30.0 + sx * 8.0 - 3.0, -30.0 + sx * 8.0 + 3.0), (28.6, 29.5), (-0.2, 1.6)))
-    out.append(cyl((-38.0, 29.0), 0.8, (-0.2, 1.1)))
+    # the inn: the stone floor 22 x 12, the jettied one over it, the bay to the yard, the turret, the porch
+    ix, iy = ns['INN']
+    f = (ix, iy, 0.0)
+    out += [frame_box(f, (-11.2, 11.2), (-6.2, 6.2), (-0.6, 8.0)), frame_box(f, (-12.0, 12.5), (-7.2, 7.2), (8.0, 17.0)),
+            frame_box(f, (-12.5, 12.0), (-4.2, 4.6), (17.0, 22.5)), frame_box(f, (-12.5, 12.0), (-1.4, 1.8), (22.5, 27.0)),
+            frame_box(f, (3.5, 10.1), (-9.7, -6.0), (-0.6, 8.0)), frame_box(f, (3.0, 10.8), (-10.7, -7.0), (8.0, 18.0)),
+            frame_box(f, (5.2, 8.8), (-10.7, -4.0), (18.0, 23.5)),
+            cyl((ix - 11.6, iy - 6.2), 4.1, (-0.6, 15.0)), cyl((ix - 11.8, iy - 6.4), 4.7, (15.0, 22.0)),
+            cyl((ix - 11.6, iy - 6.6), 2.6, (22.0, 30.0)),
+            frame_box(f, (-9.4, 2.4), (-10.4, -6.0), (-0.6, 1.0)), frame_box(f, (-4.7, -0.5), (-11.4, -10.4), (-0.6, 0.55)),
+            frame_box(f, (-10.0, 2.8), (-10.6, -7.2), (6.9, 7.6)), frame_box(f, (-9.0, -5.6), (-7.5, -6.2), (1.0, 2.5)),
+            frame_box(f, (-9.0, -5.2), (-10.1, -9.8), (1.0, 3.4)), frame_box(f, (-0.1, 2.1), (-10.1, -9.8), (1.0, 3.4))]
+    out += [cyl((ix + x, iy - 9.95), 0.4, (1.0, 6.9)) for x in (-9.0, -5.2, -0.1, 2.1)]
+    # the stable wing: its back and side walls, the partitions, the two closed half-doors, the loft
+    f = (*ns['STABLE'], 0.0)
+    out += [frame_box(f, (-8.5, 8.5), (-5.0, 5.0), (-0.6, 0.6)), frame_box(f, (-8.5, 8.5), (4.0, 5.0), (0.6, 7.0)),
+            frame_box(f, (-8.5, -7.6), (-5.1, 5.0), (0.6, 7.0)), frame_box(f, (7.6, 8.5), (-5.1, 5.0), (0.6, 7.0)),
+            frame_box(f, (-3.1, -2.2), (-5.1, 4.0), (0.6, 7.0)), frame_box(f, (2.2, 3.1), (-5.1, 4.0), (0.6, 7.0)),
+            frame_box(f, (-7.6, -3.1), (-5.2, -4.8), (0.6, 3.8)), frame_box(f, (3.1, 7.6), (-5.2, -4.8), (0.6, 3.8)),
+            frame_box(f, (-8.7, 9.5), (-6.0, 5.2), (7.0, 12.0)), frame_box(f, (-8.7, 9.5), (-2.8, 2.4), (12.0, 16.5))]
+    # the merchants' store
+    f = (*ns['STORE'], -math.pi / 2 - 0.12)
+    out += [frame_box(f, (-5.2, 5.2), (-5.7, 5.7), (-0.6, 7.2)), frame_box(f, (-6.1, 6.1), (-6.6, 6.6), (7.2, 14.5)),
+            frame_box(f, (-3.4, 3.4), (-6.6, 6.6), (14.5, 19.0)), frame_box(f, (-2.6, 2.4), (-7.6, -5.7), (-0.2, 2.6))]
+    # the gate's posts and its beam high over the carts, the low walls either side
+    gx, gy, h = ns['GATE']
+    out += [box((gx + s_ * h - 0.9, gx + s_ * h + 0.9), (gy - 0.9, gy + 0.9), (-0.4, 14.6)) for s_ in (-1, 1)]
+    out.append(box((gx - h - 1.6, gx + h + 1.6), (gy - 0.6, gy + 0.6), (14.0, 16.8)))
+    for a_, b_ in (((-14.2, -44.0), (-22.0, -44.4)), ((-22.0, -44.4), (-31.0, -46.8)), ((23.0, -47.6), (34.0, -47.2)),
+                   ((34.0, -47.2), (44.0, -46.6))):
+        out.append(seg_box(a_, b_, 0.75, (-0.4, 2.3)))
+    out += [frame_box((-24.5, -40.0, 0.5), (-2.6, 2.6), (-0.4, 0.4), (-0.3, 5.6)), cyl((-34.2, -26.0), 1.9, (-0.2, 1.9))]
+    out += [cyl(p, 1.1, (-0.2, 1.3)) for p in ((-32.6, 25.6), (-38.9, 25.6), (-23.2, 26.6))]
+    # the well: its kerb, the posts under the little roof, the trough
+    wx, wy = ns['WELL']
+    out += [cyl((wx, wy), 2.9, (-0.2, 2.6)), frame_box((wx, wy, 0.35), (-3.2, 3.2), (-2.0, 2.0), (6.9, 9.4)),
+            frame_box((wx, wy, 0.35), (3.6, 5.4), (-2.6, 2.0), (-0.3, 1.6))]
+    out += [frame_box((wx, wy, 0.35), (s_ * 2.5 - 0.35, s_ * 2.5 + 0.35), (-0.35, 0.35), (2.6, 6.9)) for s_ in (-1, 1)]
     # the tables, the log benches round the fire, the fire's stone ring and pot
     for a, kw, XF in rec['trestle_table']:
         c, rz = a[0], a[1]
@@ -4121,13 +4210,15 @@ def waystation_collision(objs, spec):
         if c.z - s_ / 2 < 0.5:
             out.append(cyl((round(c.x, 2), round(c.y, 2)), round(s_ * 0.7, 2), (-0.2, round(c.z + s_ / 2, 1))))
     # the handcart by the inn
-    out.append(frame_box((-6.0, 31.0, 0.5), (-2.6, 5.6), (-2.3, 2.3), (-0.2, 3.0)))
+    out.append(frame_box((4.0, 33.0, 0.5), (-2.6, 5.6), (-2.3, 2.3), (-0.2, 3.0)))
     # the covered wagons (scaled 1.3: the bed 11.2 x 5.2 over its wheels, the canvas over it), their draw poles
     for (x, y, rz) in ((30.0, -27.0, 0.04), (38.0, -6.0, 0.6)):
         out.append(frame_box((x, y, rz), (-7.5, 7.5), (-4.6, 4.6), (-0.2, 9.6)))
     # the stalls (counter and posts, front at x -40: scaled 1.25, turned to face the yard)
     for y in (-32.0, -17.5, -3.0):
         out.append(box((-46.0 - 0.8 * 1.25 + 0.0, -46.0 + 4.4 * 1.25), (y - 4.3 * 1.25, y + 4.3 * 1.25), (-0.2, 3.7)))
+        # its plank back with the goods stacked against it
+        out.append(box((-48.6, -45.7), (y - 5.5, y + 5.5), (-0.2, 5.6)))
     # the horse line: the rail on its posts and the trough behind it
     out.append(box((22.0, 42.5), (12.4, 13.3), (-0.3, 3.6)))
     out.append(box((23.65, 40.85), (13.75, 15.25), (-0.2, 1.45)))
@@ -4140,7 +4231,7 @@ def waystation_collision(objs, spec):
     out.append(box((-35.3, -32.7), (-48.3, -45.7), (-0.2, 4.0)))
     out.append(cyl((20.0, -46.5), 0.5, (-0.2, 9.5)))
     for a, kw, XF in rec['lamp_post']:
-        out.append(cyl((a[0], a[1]), 0.4, (-0.2, round(a[2] if len(a) > 2 else 5.2, 1))))
+        out.append(cyl((a[0], a[1]), 0.4, (-0.2, round(a[2] if len(a) > 2 else 7.0, 1))))
     for a, kw, XF in rec['tree']:
         x, y, s_ = a[:3]
         out.append(cyl((round(x, 2), round(y, 2)), round(1.0 * s_, 2), (-0.3, round(7.0 * s_, 1))))
@@ -4218,20 +4309,23 @@ R13 = {
     # lantern posts round the yard; the road runs along its -Y side (its kerb on the verge). The origin is the yard's
     # middle at the ground's level.
     'world_merchant_waystation_01': {
-        'art': 'woz-kupiecki/v01.glb', 'source': 'swiat.woz-kupiecki v01', 'prefix': 'postoj',
+        'art': 'woz-kupiecki/v02.glb', 'source': 'swiat.woz-kupiecki v02', 'prefix': 'postoj',
         'art_build': 'woz-kupiecki/build.py',
         'drop': ['world_merchant_waystation_01__ref'],
-        'mats': R13_MATS,
+        'mats': dict(R13_MATS, **dict({k + n: 'RoofShingles' for k in ('lupek', 'rdza', 'gont') for n in ('', '2', '3')}, **{
+            'tynk_o': 'SmoothPlastic', 'tynk_z': 'SmoothPlastic', 'bruk': 'Cobblestone', 'bruk2': 'Cobblestone',
+            'bruk3': 'Cobblestone', 'ziemia': 'Ground', 'dynia': 'SmoothPlastic', 'kwiat3': 'SmoothPlastic'})),
         'transparent': {'postoj_woda': 0.2},
         'shadowless': ['postoj_ogien', 'postoj_okno', 'postoj_wnetrze', 'postoj_plomien', 'postoj_plomien2',
-                       'postoj_woda', 'postoj_piana'],
-        'lights': [fire((-4.0, 2.0, 3.2), 30, 1.6)] + [lamp(p, 18, 1.2) for p in [(-30.0, 31.8, 4.5)]] + [
-            lamp(p, 14, 1.0) for p in [(-33.6, 29.4, 7.9), (-26.4, 29.4, 7.9), (36.7, -29.5, 6.9), (45.0, -4.5, 6.9),
-                                       (-42.4, 0.6, 4.2)]] + [
-            lamp((x, y, 5.9), 16, 1.0) for (x, y) in [(-25.0, -45.0), (17.0, -45.0), (-20.0, -22.0), (10.0, -15.0),
-                                                      (-15.0, 14.0), (14.0, 22.0), (-36.0, 6.5), (50.0, -27.0),
-                                                      (-36.0, -40.0)]],
-        'fx': [{'kind': 'smoke', 'p': (-20.4, 41.2, 31.4)}],
+                       'postoj_woda', 'postoj_piana', 'postoj_lina', 'postoj_ziemia', 'postoj_kwiat', 'postoj_kwiat2',
+                       'postoj_kwiat3'],
+        'lights': [fire((-4.0, 2.0, 3.2), 30, 1.6)] + [
+            lamp(p, 16, 1.1) for p in [(-35.6, 28.6, 5.2), (-21.0, 33.9, 5.6), (-5.0, 33.9, 5.6), (36.7, -29.5, 6.9),
+                                       (45.0, -4.5, 6.9), (-42.4, 0.6, 4.2)]] + [
+            lamp(p, 18, 1.2) for p in [(-12.0, -45.8, 10.2), (14.0, -45.8, 10.2)]] + [
+            lamp((x, y, 7.8), 18, 1.1) for (x, y) in [(-27.0, -43.5), (-20.0, -22.0), (14.0, -18.0), (-15.0, 14.0),
+                                                      (15.5, 23.0), (-37.0, -9.6), (47.0, -21.0), (-36.0, 7.5)]],
+        'fx': [{'kind': 'smoke', 'p': (-41.8, 40.9, 33.2)}],
         'collide_fn': waystation_collision,
     },
 }
