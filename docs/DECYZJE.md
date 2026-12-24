@@ -8991,3 +8991,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Zestawy przy drzwiach (`TownGen/Doors`) i kamienie na stokach (`Logic/TownSlopes`) ustawia reguła, nie ręka: ustępują wszystkiemu, co już stoi.
   Im stromiej, tym większy głaz.
 - Budżety `townperf` podniesione o 1–3% (siatki, kolizje, światła) z powodem w teście.
+
+## Miasto R32 (2026-12-24, po siódmej ocenie krytyka 3,55)
+- Dachy domów wg STYL.md: wysokie kamienice łupek, wąskie i narożne ciemny brąz, niskie i warsztaty przygaszona dachówka
+  (`RECOLOUR` w tools/kit/town_models.py; bez nowego importu).
+- Teren miasta: chodniki (Pavement) jaśniejsze od bruku placów (Cobblestone) przez `terrainColors` w Data/MapLooks.
+- Głazy na stokach na widoku stoją w skupiskach (`TownSlopes.OUTCROP`), krzewy między nimi.
