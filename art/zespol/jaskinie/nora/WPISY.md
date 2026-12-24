@@ -88,3 +88,10 @@ kamieniu przy źródle (część `bark` w `spring`).
   `light.json`).
 - **Sala 3**: skóry przy gnieździe `#A08A6B` → `#6E5C46`.
 - Do importu: `do_importu/cave_pack_den_01.glb` od nowa.
+
+# Czwarta runda: tylko źródło w sali 5 (2026-12-24)
+- Woda to jedna ciągła powierzchnia od górnej półki do stawu (trzy progi, ok. 1/3 szerokości skały pod łukiem), podzielona wzdłuż spływu na pasma w trzech
+  bliskich tonach (`water` `#385964`, `water_l` `#446670`, `water_s` `#52747E`), ściany zwrócone do sali. Niska piana u podstawy, drobna na progach.
+  `water` bez przezroczystości (wpis `den:water` zdjęty z `CLEAR`). `fall`, `fall2`: nadal dwie wąskie nitki z tagiem `waterfall`.
+- Skały źródła mają własne, ciemne, szarobrązowe kolory `rock_b` `#443C35` i `rock_bd` `#2C2722`; zamiast rzędów bloków głazy po bokach.
+- Liczby: 369 siatek (217 bez `fine`), 59 919 trójkątów unikalnych. Do importu: `do_importu/cave_pack_den_01.glb` od nowa.
