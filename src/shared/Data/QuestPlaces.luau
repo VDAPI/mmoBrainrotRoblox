@@ -98,7 +98,8 @@ local PLACES: { [string]: Place } = {
 	["duskwood.cryptGate"] = { map = "duskwood", site = "cryptGate", dx = -26 }, -- the courtyard before the gate
 	["duskwood.boneTree"] = { map = "duskwood", site = "boneTree", dz = -14 },
 	["duskwood.cultCages"] = { map = "duskwood", site = "cultVillage", dx = -47.5, dz = -38.9 }, -- the model's west yard
-	["duskwood.trollVillage"] = { map = "duskwood", site = "trollVillage" },
+	-- 2026-12-24: on the village's yard (the site itself lies between the huts' walls)
+	["duskwood.trollVillage"] = { map = "duskwood", site = "trollVillage", dx = 10, dz = -13 },
 	["duskwood.witchHut"] = { map = "duskwood", site = "witchHut" },
 	["duskwood.batRoost"] = { map = "duskwood", site = "batRoost" },
 	-- the Dusk Gate -> the Werewolf Thicket -> down into Bear Hollow
@@ -177,7 +178,7 @@ local PLACES: { [string]: Place } = {
 	["frostpeak.summit"] = { map = "frostpeak", site = "summitRite" },
 	-- 2026-12-24: the open snow before the circle's way in: Ilvar's fight (between the altar and the stones: a circle of 3)
 	["frostpeak.riteField"] = { map = "frostpeak", site = "summitRite", dx = -2, dz = 26 },
-	["frostpeak.howlRock"] = { map = "frostpeak", site = "howlRock" },
+	["frostpeak.howlRock"] = { map = "frostpeak", site = "howlRock", dz = 18 }, -- before the rock, not in it
 	["frostpeak.leopardLedge"] = { map = "frostpeak", site = "leopardLedge", dx = 4, dz = 10 },
 	["frostpeak.avalanche"] = { map = "frostpeak", site = "avalanche" },
 	["frostpeak.grottoMouth"] = { map = "frostpeak", cave = "frostpeak_grotto", dz = 22 }, -- 22 studs before the mouth
