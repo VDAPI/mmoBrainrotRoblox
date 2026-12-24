@@ -1,16 +1,16 @@
 # postac.kon_zbroja: wpięcie w grę
 
-Wersja: v6. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
-Źródło: `tools/mountgear/kon_pogromca.py --variant v6` (wspólna baza siodła: `tools/mountgear/kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
+Wersja: v7. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
+Źródło: `tools/mountgear/kon_pogromca.py --variant v7` (wspólna baza siodła: `tools/mountgear/kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
 Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich oczekuje `Util/MountGear`.
 
 ## Co importuje właściciel (Studio)
 1. Usunąć (albo przenieść na bok) stary model `ReplicatedStorage.Assets.MountGear.gear_mountskin_dragonslayer`.
 2. File > Import 3D: `gear_mountskin_dragonslayer.glb`, ustawienia jak przy poprzednich rzędach. Skala bez zmian (1 = stud).
 3. Model przenieść do `ReplicatedStorage.Assets.MountGear`, nazwa dokładnie `gear_mountskin_dragonslayer`.
-4. Mapy są w pliku GLB. Gdy import ich nie założy, na siatkę dać SurfaceAppearance: ColorMap `v6_atlas.png`,
-   NormalMap `v6_normal.png`; `v6_mr.png` ma szorstkość w kanale G i metal w B (rozdzielić na dwa obrazy).
-5. Ikona szafy: `v6_ikona.png` w miejsce klucza `kosmetyki/mountskin_dragonslayer`.
+4. Mapy są w pliku GLB. Gdy import ich nie założy, na siatkę dać SurfaceAppearance: ColorMap `v7_atlas.png`,
+   NormalMap `v7_normal.png`; `v7_mr.png` ma szorstkość w kanale G i metal w B (rozdzielić na dwa obrazy).
+5. Ikona szafy: `v7_ikona.png` w miejsce klucza `kosmetyki/mountskin_dragonslayer`.
 
 ## Co robi integrator (repo)
 - Skopiować GLB do `art/mounts/gear/gear_mountskin_dragonslayer.glb` (zastępuje stary, 17 893 trójkąty).
@@ -32,11 +32,16 @@ Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich ocz
 - v6 (po ocenie 4,2): wewnętrzne ramię strzemienia wygięte o 0,09 studa na zewnątrz (wcześniej tkwiło w łopatce konia) i dochodzi
   do stopki; fartuch przechodzi spod tybinki pod podeszwę łagodnym barkiem, bez kantu; łuski pod peleryną położone; łańcuch
   z ciemnego, matowego żelaza o 0,04 studa bliżej boku; łęki od środka pikowane (sam atlas). Nowa plansza `v6_przebicia.png`.
+- v7 (po ocenie 4,2): popręg obiega brzuch (obie połowy do 184°, zakładka) i leży na skórze także w galopie; fartuch z przetarciem od
+  buta, łatą, trzema nitami i ciemniejszym dołem, malowany osobno dla każdego rzędu (`lay_skirt`, README); ogniwa łańcucha z jasną
+  krawędzią i ciemnym środkiem, koniec leży na boku; łuski na zadzie bez czarnych drzazg; stopka 0,01 niżej i 0,05 do przodu.
 
 ## Uwagi
 - Oryginalna siatka konia zostaje w środku. Widać nadal ogłowie i wodze. Stare strzemiona zakrywa fartuch: widać 0% ich punktów w
-  staniu, do 2,1% w kłusie i do 5,4% w galopie (limit 6%), głównie nisko pod brzuchem.
-- Pomiar w 18 pozach, dwaj jeźdźcy, `v6_pomiary.json`: koń wychodzi przez rząd najwyżej o 0,04 studa. Rząd: 9890 trójkątów.
+  staniu, do 1,3% w kłusie (limit 2%) i do 5,6% w galopie (limit 6%; v6: 5,4%), głównie tuż za stopką, przy krawędzi fartucha.
+- Pomiar w 18 pozach, dwaj jeźdźcy, `v7_pomiary.json`: koń wychodzi przez rząd najwyżej o 0,027 studa. Rząd: 9926 trójkątów.
+- Strzemię przecina but: 1141 ścian w sumie po 18 pozach i obu jeźdźcach (v6: 1484), głównie w galopie, gdy stopa odchodzi od siodła.
+- Popręg: w galopie skóra konia nadgryza miejscami jego tylny brzeg pod brzuchem (widać tylko z kamery poniżej konia).
 - Napierśnik dotyka butów: 0 punktów w staniu i kłusie, 1–2 punkty w galop6 (obaj jeźdźcy) i 1 w galop7 (Tropiciel).
 - Peleryna Żelaznego Lorda: kolce 0 ścian; łuski 0–9 ścian w staniu i kłusie (v5: 33–44), 0 w galopie.
 - Kryza wchodzi w strój Żelaznego Lorda: 247–395 punktów w szacie i 191–355 w kolczudze, w każdej pozie (szata sięga na kark konia, a kryza tam leży).
