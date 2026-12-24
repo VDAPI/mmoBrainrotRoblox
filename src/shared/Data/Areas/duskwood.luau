@@ -345,7 +345,8 @@ local data: Types.MapAreas = {
 		{ x = SITES.rottingGrove.x, z = SITES.rottingGrove.z, r = 116 }, -- 2026-12-23 (prepared): the rotting grove
 	},
 	caves = {
-		{ cave = "duskwood_den", x = -420, z = -745, rot = 180 },
+		-- 2026-12-24: its sign out by the clawed trunks at the way in, not in the wolf's jaw
+		{ cave = "duskwood_den", x = -420, z = -745, rot = 180, sign = { x = -21, z = -72 } },
 		{ cave = "duskwood_barrow", x = 180, z = -745, rot = 180 },
 		-- W28: in the gateway of the facade (Logic/DuskwoodGen/Cliffs cryptGate), it stood 6 studs before it
 		{ cave = "duskwood_cave", x = 748.5, z = 0, rot = 90 },

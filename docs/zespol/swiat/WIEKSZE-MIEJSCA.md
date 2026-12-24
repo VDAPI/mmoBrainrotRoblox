@@ -164,7 +164,8 @@ zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
   Aleja między posągami nadal wymaga skoku, wejściem jest zaspa.
 - Zatoka: od v02 modelu bez wydmy: pień leży pod ścianą, kopiec muszli przy drugiej, wejście nadal ma 16.
 - Krąg: między ołtarzem a bramą mieści się wolne koło 14, bo ołtarz stoi pośrodku. Koło 18 w tym miejscu wymagałoby
-  skali ok. 1,9, a wtedy nasyp sięga koryta strumienia pod wschodnim zboczem. `fill` daje kolizję ołtarzowi i pniu głogu.
+  skali ok. 1,9, a wtedy nasyp sięga koryta strumienia pod wschodnim zboczem. Od v02 modelu kolizje ołtarza i głogu są w samym
+  modelu, a aleja od drogi ma własny teren; wolne koła to 27,8 i 25,5 (przy alei i na zachód od bramy), wejście 56.
 
 ## Mroczna Puszcza: siedziby przy drodze i na bagnie (2026-12-24)
 

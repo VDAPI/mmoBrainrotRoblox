@@ -1,4 +1,33 @@
-# Wpisy do plików wspólnych: swiat.krag-kamieni v01 (Krąg Szeptów)
+# Wpisy do plików wspólnych: swiat.krag-kamieni v02 (Krąg Szeptów)
+
+v02 (2026-12-24, po ocenie krytyka 70: za mały ołtarz i głóg, pusta płaska tarcza, brak podejścia, mech jak deski).
+Plik `v02.glb`, **25 240 trójkątów**, 29 siatek `krag_<materiał>` (największa 2 392), obrys x −38,7…34,5, y −107,2…34,5,
+szczyt 43,0 (w grze skala 1,5: 110 × 213 st., głóg ok. 49 st. nad podestem). Montaż: `v02_montaz.png`.
+
+## Co jest nowe
+- Środek: okrągły dwustopniowy podest, kamienny ołtarz 11 × 5,6 i **pradawny głóg** (33 nad podestem) zrośnięty wokół kamienia
+  z runami; korona w kwiatach stoi na tle nieba nad bramą i widać ją z drogi.
+- **Aleja** od drogi kupieckiej grzbietem wzgórza do bramy: płyty, potem szerokie stopnie z kamienia, wzdłuż niej kamienie z runami
+  i latarnie stojące na kamiennych słupkach (bez ramion). Od bramy dwa łuki płyt idą dookoła ołtarza.
+- Rzeźba: wzgórze ma stary wał ziemny (ok. 1,5, przerwany przy bramie i leżącym kamieniu) i lekką kopułę. Plac przed ołtarzem
+  i pola przy kręgu zostają puste.
+- Znaki (`krag_runa`) są wycięte na ścianach kamieni: spirala, pierścień, jedna długa fala, wzgórza, nasiono, potok, kropla. Bez krzyży,
+  liter, cyfr i symboli religijnych. Mech jest ułożony po kamieniu (rzut na ścianę), porost tylko na jednej ścianie.
+
+## Import i gra
+- Nazwa bez zmian: `world_whisper_circle_01`, plik w `do_importu`. `relief`: teren gry idzie za `krag_trawa*` i `krag_ziemia`
+  (wał i łoże alei), siatka trawy leży 0,2–1,2 st. nad terenem, więc nic nie leży w jednej płaszczyźnie.
+- `teren.json` to teren gry na południe od kręgu, według niego aleja schodzi po grzbiecie. Po zmianie terenu Szepczących Łąk:
+  `lune run art/zespol/swiat/krag-kamieni/teren.luau > art/zespol/swiat/krag-kamieni/teren.json`, potem `build.py`.
+- `Data/WorldModels`: bez `fill` (kolizje ołtarza, podestu i pnia są w modelu), `clears` wzdłuż alei (bez drzew na drodze).
+- Kolizje: `circle_collision` w `tools/kit/world_models.py`: pudełko na każdy kamień i lista `SOLIDS` z `build.py` (podest,
+  ołtarz, pień, słupki latarń). Korona, wstążki, kwiaty, świece i znaki bez kolizji. Światła: 14 ciepłych (latarnie, świece),
+  3 zimne (Kamień Szeptów, brama, kamień w głogu).
+- Kolory jak w v01; dochodzą `krag_plyta*` (bruk) i `krag_kora`.
+- Render: `python build.py --samples 20`, montaż `python3 montage.py v02 "25 240"`.
+
+---
+# v01 (historia, już nie w grze)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.
 

@@ -526,3 +526,14 @@ stare modele z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i w
 CO WGRAĆ (2026-12-24: Polna Wieża v02, zastępuje model o tej samej nazwie)
 
   world_field_tower_01.glb        latarnie przy drodze stoją na szczycie słupów (bez ramion), nowe znaki na kamieniu
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Wilcza Nora v02 i Krąg Szeptów v02; po ocenie niezależnego krytyka)
+
+Import 3D w Studio (oba pliki zastępują modele o tych samych nazwach; bez dzielenia i bez skalowania):
+  world_cave_cliff_01.glb         Wilcza Nora (Mroczna Puszcza): skała w kształcie wilczego łba nad wejściem, podrapane pnie,
+                                  szkielet łosia, skała wycia; 26 351 trójkątów, 40 siatek (największa 3 498)
+  world_whisper_circle_01.glb     Krąg Szeptów (Szepczące Łąki): wielki głóg nad ołtarzem, aleja z kamieniami od drogi, wał
+                                  wokół kręgu; 25 240 trójkątów, 29 siatek (największa 2 392)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
+(aleja kręgu ma własny teren), więc kod i oba pliki wchodzą razem.

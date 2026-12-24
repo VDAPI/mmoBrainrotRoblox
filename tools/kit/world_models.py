@@ -365,23 +365,24 @@ SPECS = {
     # sinks so its plateau (8 .. 8.9) lies on the ridge and what lies past r 34 (its own slope, the path's foot and
     # lantern) stays out; the stones collide box by box, the gate (trilith) keeps its 5-stud passage.
     'world_whisper_circle_01': {
-        'art': 'krag-kamieni/v01.glb', 'source': 'swiat.krag-kamieni v01',
+        'art': 'krag-kamieni/v02.glb', 'source': 'swiat.krag-kamieni v02',
         'rename': prefixed('krag'),
-        'cut_r': 34.0,
-        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 3.0, 'even': 1.0, 'skirt': 2},
-        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate'},
+        # the hilltop with its bank and the avenue's bed down the ridge: the terrain follows both
+        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 2.5, 'down': 0.2, 'skirt': 2},
+        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'plyta': 'Cobblestone', 'plyta2': 'Cobblestone',
+                 'plyta3': 'Cobblestone', 'glog2': 'Grass'},
         'transparent': {'krag_runa': 0.2},
         'shadowless': ['krag_zdzblo', 'krag_zdzblo2', 'krag_kwiat_b', 'krag_kwiat_f', 'krag_kwiat_r', 'krag_kwiat_z',
-                       'krag_wstazka_c', 'krag_wstazka_n', 'krag_wstazka_z', 'krag_runa'],
-        'lamps': {'krag_ogien': (12, 0.9)},
-        'lights': [
-            light((0, 19.7, 19.6), 14, 0.6, '#99CCFF', lamp=True),  # before the Whispering Stone
-            light((0, -26.1, 21.4), 12, 0.5, '#99CCFF', lamp=True),  # under the gate's lintel
-        ],
-        'island_boxes': {'keys': ['krag_k_dark', 'krag_k_light', 'krag_k_mid'], 'min': 1.6, 'zmin': 7.0},
-        'collide': [
-            cyl((0.4, 1.2), 0.7, (8.0, 13.0)),  # the hawthorn's trunk
-        ],
+                       'krag_wstazka_c', 'krag_wstazka_n', 'krag_wstazka_z', 'krag_runa', 'krag_porost', 'krag_ogien'],
+        'lights': [light(p, 18, 1.1) for p in ((4.0, 4.3, 13.6), (-5.9, 2.2, 10.1), (-3.3, -105.0, 6.7), (4.1, -94.0, 5.6),
+                                              (-9.6, -78.5, 7.6), (-1.7, -64.0, 9.2), (-7.9, -50.5, 12.0), (5.6, -31.5, 11.8),
+                                              (-5.6, -31.5, 11.8))] + [
+            light(p, 8, 0.6) for p in ((-4.4, 3.0, 14.5), (12.3, -16.2, 9.6), (19.2, -6.8, 9.6), (-0.4, 20.4, 9.6), (-12.4, 16.2, 9.6))] + [
+            light((-0.7, 17.4, 20.8), 16, 0.8, '#99CCFF', lamp=True),  # before the Whispering Stone
+            light((0.0, -26.9, 21.9), 14, 0.6, '#99CCFF', lamp=True),  # under the gate's lintel
+            light((0.2, 6.1, 15.6), 14, 0.9, '#99CCFF', lamp=True)],  # the stone in the hawthorn
+        'collide': [],
+        'collide_fn': lambda objs, spec: circle_collision(objs, spec),
     },
     # Lodowe Szczyty: the Ice Watch (v02), the order's ruined fortress on the knoll; the gate (17 x 14.5 under the
     # portcullis) faces -Y, the patrol road's square runs round it, the courtyard (y 13 .. 27) is the defenders' camp.
@@ -766,6 +767,36 @@ def fitted_box(pts, z0=None):
     bx, by = cx + mu * math.cos(a) - mv * math.sin(a), cy + mu * math.sin(a) + mv * math.cos(a)
     zs = [p.z for p in pts]
     return rotated_box(bx, by, (u1 - u0) / 2, (v1 - v0) / 2, (min(zs) if z0 is None else z0, max(zs)), deg)
+
+
+def circle_collision(objs, spec):
+    """The Whispering Circle v02 (krag-kamieni/build.py): a fitted box round every stone of the ring, the gate and the
+    avenue (2 studs and more every way), the tall ones only over the waist's width; the art's own list (SOLIDS): the dais's
+    two steps, the altar's slab, the hawthorn's trunks, the lantern stones."""
+    ns = art_namespace('krag-kamieni/build.py')
+    ns['build_scene']()
+    out = art_solids(ns)
+    for b in island_collision(objs, {'keys': ['krag_k_dark', 'krag_k_light', 'krag_k_mid'], 'min': 1.9}):
+        cx, cy = sum(b['x']) / 2, sum(b['y']) / 2
+        if math.hypot(cx, cy - 8.5) > 9.0:  # (on the dais: the altar's and the tree's own)
+            out.append(b)
+    return out
+
+
+def art_solids(ns):
+    """What the art's build.py itself lists as solid: SOLIDS, ('cyl', (x, y), r, z) or ('box', x, y, z, yaw degrees)."""
+    out = []
+    for c in ns['SOLIDS']:
+        if c[0] == 'cyl':
+            out.append(cyl(c[1], c[2], c[3]))
+        else:
+            (x0, x1), (y0, y1), z, yaw = c[1], c[2], c[3], c[4]
+            if yaw:
+                out.append(rotated_box(round((x0 + x1) / 2, 2), round((y0 + y1) / 2, 2), round((x1 - x0) / 2, 2), round((y1 - y0) / 2, 2),
+                                       (round(z[0], 1), round(z[1], 1)), round(yaw % 180.0, 1)))
+            else:
+                out.append(box((round(x0, 2), round(x1, 2)), (round(y0, 2), round(y1, 2)), (round(z[0], 1), round(z[1], 1))))
+    return out
 
 
 def island_collision(objs, opts):
@@ -4059,13 +4090,12 @@ def quarry_collision(objs, spec):
 def cave_collision(objs, spec):
     """The cave cliff by WPISY (urwisko-jaskini/build.py): the cliff's columns as the art cuts them (chunk: each band's
     block, turned along the arc on the wings, square to the mouth beside it, none in the clear opening x +-10 under
-    19.5); the mouth's inner side walls, the wings' buttresses; the forecourt's west shelf and east knoll (their slabs)
-    with their gravel ramps, the boulders, the fallen trunks and the stumps, the palisade's standing stakes, the two
-    giant mushrooms' stems, the crown's trees. No collision: roots, moss, water, webs, bones, the lying barricades."""
+    19.5); the mouth's inner side walls, the wings' buttresses; what the art itself lists as solid (SOLIDS, v02: the wolf's
+    head and its jaws, the Alpha's ledge, the elk's bones, the menhir, the clawed trunks, the stakes, boulders, fallen
+    trunks). No collision: roots, moss, small bones, chains, spears, grass, the trampled earth (a hand's breadth high)."""
     ns = art_namespace(spec['art_build'])
     yface, MHW, DEEP, XL = ns['yface'], ns['MOUTH_HW'], ns['DEEP'], ns['XL']
-    rec = record_steps(ns, ['chunk', 'slab', 'boulder', 'stake', 'mushroom', 'tree', 'fallen_trunk'],
-                       lambda n: n['build_scene']())
+    rec = record_steps(ns, ['chunk'], lambda n: n['build_scene']())
     out = []
     for a, kw, _ in rec['chunk']:
         m, x0, x1, z0, z1, depth = a[:6]
@@ -4103,41 +4133,7 @@ def cave_collision(objs, spec):
             cx, cy = x - sx * 2 + sx * j * 2.5, yface(x) + 8 + dy
             out.append(box((round(cx - w * 0.75, 2), round(cx + w * 0.75, 2)), (round(cy - 7.0, 2), round(cy + 7.0, 2)),
                            (-0.5, round(h * 0.95, 1))))
-    # the forecourt's shelves and knoll (their slabs), their gravel ramps
-    for a, kw, _ in rec['slab']:
-        m, c, rx, ry, h = a[:5]
-        if m == 'mech_z':
-            continue  # the moss pads on their tops
-        out.append(box((round(c[0] - rx * 0.8, 2), round(c[0] + rx * 0.8, 2)),
-                       (round(c[1] - ry * 0.8, 2), round(c[1] + ry * 0.8, 2)), (-0.6, round(h - 0.2, 1))))
-    out.append(ramp_between((-19.5, -27.0), (-34.0, -24.0), 8.0, 0.0, 4.4, -0.6))
-    out.append(ramp_between((22.0, -35.0), (32.5, -34.0), 4.5, 0.0, 2.7, -0.6))
-    # the boulders
-    for a, kw, _ in rec['boulder']:
-        c, s_ = a[0], a[1]
-        out.append(cyl((round(c[0], 2), round(c[1], 2)), round(0.8 * max(s_[0], s_[1]), 2),
-                       (round(c[2] - 0.3, 1), round(c[2] + s_[2] * 1.1, 1))))
-    # the fallen trunks (along their local x) and their root plates; the stumps
-    for a, kw, _ in rec['fallen_trunk']:
-        c, rz, L, r = a[:4]
-        plate = kw.get('plate', True)
-        out.append(frame_box((c[0], c[1], rz), (-L / 2, L / 2), (-r, r), (-0.3, round(r * 1.8, 1))))
-        if plate:
-            out.append(frame_box((c[0], c[1], rz), (-L / 2 - 1.4, -L / 2), (-r * 2.4, r * 2.4), (-0.3, round(r * 3.4, 1))))
-    for (x, y, r) in ((-52, -22, 1.6), (50, -60, 1.4), (-40, 4, 1.3)):
-        z0 = 5.0 if (-62 < x < -30 and -40 < y < 0) else 0.0
-        out.append(cyl((x, y), r, (z0 - 0.3, z0 + 2.4)))
-    # the palisade's standing stakes, the giant mushrooms' stems, the crown's trees
-    for a, kw, _ in rec['stake']:
-        base, h = a[0], a[1]
-        out.append(cyl((round(base[0], 2), round(base[1], 2)), 0.45, (-0.4, round(h, 1))))
-    for a, kw, _ in rec['mushroom']:
-        c, h, r = a[0], a[1], a[2]
-        if r > 2.0:
-            out.append(cyl((round(c[0], 2), round(c[1], 2)), 1.0, (-0.2, round(h, 1))))
-    for a, kw, _ in rec['tree']:
-        x, y, z, h = a[:4]
-        out.append(cyl((round(x, 2), round(y, 2)), 3.5, (round(z - 1.5, 1), round(z + h, 1))))
+    out += art_solids(ns)
     return out
 
 
@@ -4356,26 +4352,27 @@ R13 = {
     },
     # Mroczna Puszcza, the Cave Cliff (the Wolf Den's mouth, duskwood_den): a dark slate cliff curving round a rocky
     # forecourt like an amphitheatre (its crown ~58 over the mouth, the wings down to ~20), the cave's mouth 20 x 19.5
-    # clear at its foot with the dark wet lining 12 deep (the den's passage carved on into the terrain), three giant
-    # twisted trees on the crown with their roots over the face, moss curtains, the cascade and the stream, glowing
-    # mushrooms and crystals, the old palisade's remains, bones and webs; the west shelf and the east knoll. The
-    # origin is the mouth's floor at the face's line (Data/Areas caves duskwood_den); the black veil at the lining's
-    # end is left out (it would stand across the den's passage: WPISY).
+    # clear at its foot with the dark wet lining 12 deep (the den's passage carved on into the terrain). v02 (2026-12-24):
+    # the rock over the mouth is a wolf's head, the mouth its maw; the clawed trunks at the way in, the Alpha's howling
+    # ledge (west), the elk's bones and the menhir with the torn chains (east), the trampled earth. The origin is the
+    # mouth's floor at the face's line (Data/Areas caves duskwood_den); the black veil at the lining's end is left out
+    # (it would stand across the den's passage: WPISY).
     'world_cave_cliff_01': {
-        'art': 'urwisko-jaskini/v01.glb', 'source': 'swiat.urwisko-jaskini v01', 'prefix': 'urwisko',
+        'art': 'urwisko-jaskini/v02.glb', 'source': 'swiat.urwisko-jaskini v02', 'prefix': 'urwisko',
         'art_build': 'urwisko-jaskini/build.py',
         'drop': ['world_cave_cliff_01__ref', 'urwisko_mrok'],
-        'mats': R13_MATS,
-        'transparent': {'urwisko_woda': 0.15, 'urwisko_woda_j': 0.4, 'urwisko_kropla': 0.3, 'urwisko_siec': 0.3},
-        'shadowless': ['urwisko_woda', 'urwisko_woda_j', 'urwisko_kropla', 'urwisko_grzyb_g', 'urwisko_grzyb_g2',
-                       'urwisko_krysztal', 'urwisko_krysztal2', 'urwisko_ogien', 'urwisko_siec'],
-        'lights': [light((-15.5, -6.8, 6.0), 18, 2.0, '#55FFD9', lamp=False),
-                   light((15.5, -6.8, 4.7), 18, 2.0, '#55FFD9', lamp=False)] + [
-            light(p, 8, 0.8, c, lamp=False) for p, c in (((-14.0, -6.0, 1.2), '#5AFFD9'), ((16.0, -5.0, 1.2), '#73D9FF'),
-                                                         ((-12.2, -1.5, 1.2), '#73D9FF'), ((12.5, -2.5, 1.2), '#5AFFD9'),
-                                                         ((-36.0, -3.0, 1.2), '#5AFFD9'), ((33.0, -12.0, 1.2), '#73D9FF'),
-                                                         ((-20.0, -30.0, 1.2), '#73D9FF'), ((24.0, -36.0, 1.2), '#5AFFD9'))] + [
-            lamp((-17.0, -4.0, 4.4), 12, 1.2)],
+        'mats': dict(R13_MATS, **{'skala_j': 'Slate', 'skala_k': 'Slate', 'martwe': 'Wood', 'martwe2': 'Wood', 'rana': 'Wood',
+                                  'rdza': 'CorrodedMetal', 'sukno': 'Fabric', 'sukno2': 'Fabric', 'kiel': 'SmoothPlastic',
+                                  'slepie': 'Neon', 'ksiezyc': 'Neon', 'ksiezyc2': 'Neon', 'ziemia': 'Ground', 'ziemia2': 'Ground',
+                                  'zdzblo': 'Grass', 'zdzblo2': 'Grass'}),
+        'transparent': {'urwisko_ksiezyc': 0.25, 'urwisko_ksiezyc2': 0.25},
+        'shadowless': ['urwisko_slepie', 'urwisko_ksiezyc', 'urwisko_ksiezyc2', 'urwisko_ogien', 'urwisko_ziemia', 'urwisko_ziemia2',
+                       'urwisko_zdzblo', 'urwisko_zdzblo2'],
+        'lights': [light((-8.5, -9.5, 45.0), 22, 1.4, '#FFA94A', lamp=False),  # the eyes under the brow
+                   light((8.5, -9.5, 45.0), 22, 1.4, '#FFA94A', lamp=False)] + [
+            light(p, 16, 1.2, '#A9C8FF', lamp=False) for p in ((-18.6, -3.4, 3.0), (19.4, -2.6, 2.8), (-34.6, -27.0, 2.4),
+                                                               (31.0, -13.6, 2.6), (39.0, -14.5, 2.8))] + [
+            lamp((-26.0, -14.5, 3.9), 14, 1.2)],
         'collide_fn': cave_collision,
     },
     # Szepczące Łąki, the Meadow Farm (Bartosz's farmstead): the timber-framed thatched house with its porch, the tall

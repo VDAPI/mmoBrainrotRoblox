@@ -75,6 +75,15 @@ def scene():
     return sc, cam
 
 
+# a walk-in passage the game cuts behind a model's mouth (Logic/CaveTunnel; Blender half width, from y, to y, height): the
+# dump's ground knows nothing of it and would fill the mouth with grass
+PASSAGES = {'cave_cliff': (9.0, 0.0, 34.0, 19.0)}
+
+# places without a camp whose way in is known (else the views stand on the widest free floors, wherever they are): the way's
+# foot, the middle looked at, two places inside, in the art's studs; `size`: the part shown from above
+VIEWS = {'whisper_circle': {'door': (0.8, -101.0), 'look': (0.0, 4.0), 'spots': [(3.5, -14.0), (-24.0, -26.0)], 'size': 92.0}}
+
+
 class Ground:
     def __init__(self, d):
         self.h = np.array(d['rows'], float).T  # [x][y] (the dump: [y][x]), a stud apart, world studs in the model's frame
@@ -92,6 +101,16 @@ class Ground:
         if 0 <= i < len(self.walked) and 0 <= k < len(self.walked[0]) and self.walked[i][k]:
             return self.walked[i][k][0]
         return self.at(x, y)
+
+    def passage(self, half, y0, y1, high):
+        i0, i1 = round(-half - 1 - self.x), round(half + 1 - self.x)
+        k0, k1 = round(y0 - self.y), round(y1 - self.y) + 1
+        self.h[i0:i1 + 1, k0:k1 + 1] = np.minimum(self.h[i0:i1 + 1, k0:k1 + 1], -0.1)
+        v = [(x, y, z) for y in (y0 + 11, y1) for x, z in ((-half, -0.05), (half, -0.05), (half, high), (-half, high))]
+        me = bpy.data.meshes.new('passage')
+        me.from_pydata(v, [], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)])
+        me.materials.append(material('passage', '#2a2826'))
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new('passage', me))
 
     def mesh(self, colour):
         step, far = 2, 500
@@ -248,6 +267,8 @@ def sheet(folder, out, pid):
             x, y = g.x + i, g.y + k
             hit = sc.ray_cast(dg, (x, y, g.floor(x, y) + 1.5), (0, 0, 1), distance=14)[0]
             blocked[i:i + 3, k:k + 3] = hit
+    if pid in PASSAGES:
+        g.passage(*PASSAGES[pid])
     g.mesh(GROUND[region])
     g.water(d.get('water') or [])
     see_through(sc, d['model'])
@@ -264,6 +285,11 @@ def sheet(folder, out, pid):
         side = side.normalized() if side.length > 4 else Vector((0, -1))
         r = max(hi[0] - lo[0], hi[1] - lo[1]) * 0.62
         door = (mid[0] + side.x * r, mid[1] + side.y * r)
+    view = VIEWS.get(pid)
+    if view:
+        door = tuple(v * s for v in view['door'])
+        spots = [tuple(v * s for v in p) for p in view['spots']]
+        mid = np.array([view['look'][0] * s, view['look'][1] * s, mid[2]])
     shots = []
 
     def third(px, py, tx, ty, label, back=15, up=8):
@@ -288,7 +314,7 @@ def sheet(folder, out, pid):
     a, b = spots
     third(a[0], a[1], mid[0] * 2 - a[0] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[0],
           mid[1] * 2 - a[1] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[1], '2 plac')
-    third(b[0], b[1], a[0], a[1], '3 miejsce elity' if camp.get('elite') else '3 drugi plac')
+    third(b[0], b[1], *((mid[0], mid[1]) if view else (a[0], a[1])), '3 miejsce elity' if camp.get('elite') else '3 drugi plac')
     near = {0: [], 1: []}
     for item in pieces:
         near[int(math.dist((item['x'], item['y']), b) < math.dist((item['x'], item['y']), a))].append(item)
@@ -296,7 +322,7 @@ def sheet(folder, out, pid):
         if near[k]:
             t = towards(spot, near[k])
             third(spot[0], spot[1], spot[0] + 30 * math.cos(t), spot[1] + 30 * math.sin(t), f'{5 + k} ozdoby')
-    size = max(hi[0] - lo[0], hi[1] - lo[1])
+    size = view['size'] * s if view else max(hi[0] - lo[0], hi[1] - lo[1])
     v = Vector((door[0] - mid[0], door[1] - mid[1])).normalized()
     z = g.at(mid[0], mid[1])
     cam.data.angle = math.radians(50)
