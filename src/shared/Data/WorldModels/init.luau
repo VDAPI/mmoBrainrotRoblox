@@ -889,7 +889,13 @@ table.insert(
 			{ x = 0, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
 			{ x = 31, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
 			{ x = 66, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
+			-- v03 (2026-12-24): the street under the Port Gate and its toll lodge (both off the coast road and the
+			-- wagon stop's circle: the paving itself climbs the last studs to the road)
+			{ x = 0, y = -88, rIn = 7.5, rOut = 10.9, h = 3, material = "Ground" },
+			{ x = 17, y = -86, rIn = 6, rOut = 10, h = 3, material = "Ground" },
 		},
+		-- the walled town's far corners, past the circle round the harbour's origin
+		clears = { { 0, 0, 120 }, { -80, -78, 36 }, { 68, -78, 36 } },
 	})
 )
 
@@ -963,17 +969,19 @@ table.insert(PLACEMENTS, {
 		{ x = 8, y = 32, rIn = 5, rOut = 13, h = 0.4, material = "Sand" },
 		{ x = 12, y = 9, rIn = 5, rOut = 12, h = 0.6, material = "Sand" },
 		{ x = -28, y = 9, rIn = 3, rOut = 9, h = 0.3, material = "Sand" },
-		-- 2026-12-24: the wind's dune in the gully's mouth over the driftwood trunk and the shell mound, which left the way
-		-- in 6 wide: walked over now
-		{ x = -9, y = -45.5, rIn = 8, rOut = 15, h = 4.3, material = "Sand", over = true },
-		{ x = -13, y = -28.5, rIn = 4, rOut = 7, h = 3, material = "Sand", over = true }, -- against the shell mound
-		{ x = -14.3, y = -43.5, rIn = 3.5, rOut = 9, h = 5.25, material = "Sand", over = true },
-		{ x = -10.5, y = -37.5, rIn = 5, rOut = 9, h = 4.9, material = "Sand", over = true }, -- its tail over the last shells
 		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
 		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = 20, y = 43, rIn = 6, rOut = 12, h = -3.6, material = "Sand" },
 		{ x = 37, y = 40, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
+		-- v02 (2026-12-24): the shoal under the old wreck past the sandbar, the sand under the giant clam and the whelk
+		{ x = -16, y = 40, rIn = 5, rOut = 11, h = -1.7, material = "Sand" },
+		{ x = -5, y = 47, rIn = 6, rOut = 12, h = -1.8, material = "Sand" },
+		{ x = 7, y = 54.5, rIn = 6, rOut = 12, h = -1.8, material = "Sand" },
+		{ x = -13, y = 39.5, rIn = 3.5, rOut = 6, h = 0.3, material = "Sand" }, -- the wet spit under the rim's weed
+		{ x = -3, y = 39.5, rIn = 3.5, rOut = 6, h = 0.3, material = "Sand" },
+		{ x = -30.4, y = 14, rIn = 3, rOut = 8, h = 0.3, material = "Sand" },
+		{ x = 14.5, y = 27, rIn = 4, rOut = 8, h = 0.2, material = "Sand" },
 	},
 	clear = 80,
 	persistent = false,
@@ -982,11 +990,11 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "coast_crabcove",
 		kind = "swampToad",
-		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out past the
-		-- shell mound (-13, -46) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
+		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out between
+		-- the great empty shell and the driftwood trunk (-18, -48) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
 		plaza = { { -28.7, -27.4, 12.3 } },
 		elite = { x = -8, y = 18, r = 17, variant = "elite" },
-		gate = { -28, -46 },
+		gate = { -12, -44 },
 		door = { -8, -56 },
 	},
 })

@@ -1,3 +1,50 @@
+# Wpisy do plików wspólnych: swiat.zatoka-krabow v02
+
+v02 zastępuje v01 w tym samym miejscu (skala 1.46, początek, obrót, poziomy, wjazd, nory, obóz, pomost bez zmian).
+
+## Poprawki po krytyku (2026-12-24, ten sam plik `v02.glb`; ocena była 77)
+- **Łuk**: zwornik to teraz wygięty most skalny (`ragged_span`): węższe końce schowane w obu ramionach, łukowaty spód,
+  darń na grzbiecie; prawe ramię niższe, nic nie sterczy nad zwornikiem.
+- **Wielki pusty pancerz**: (−2.2, −28), obrót 0.9 rad, 0.6 wyżej; szczypce i nogi połączone z tułowiem i nad piaskiem
+  (dawniej (−3, −30), 0.5 rad). Pozostałe wylinki też mają połączone szczypce.
+- **Wylot wąwozu**: bez wydmy (cztery pady `over` usunięte). Pień leży pod zachodnią ścianą ((−24, −45.9) … (−12.8, −51), `TRUNK`),
+  kopiec muszli przy wschodniej ścianie (14.6, −47.4). Wejście 16 szerokie (zmierzone). `gate` obozu: (−12, −44).
+- **Sosny**: każda korona siedzi na końcu gałęzi. **Iglica (20, 43)**: mniejsza, postrzępiona kępa darni.
+
+## Druga poprawka po krytyku (2026-12-24; ocena była 82)
+- **Darń na głazach** (`sod`): zamiast płaskich czapek darń leży na ściankach samego głazu, postrzępiony brzeg kończy się
+  tam, gdzie skała opada; pod darnią nie ma szczelin. Dotyczy głazów wąwozu, półek klifu, ramienia łuku i odłamka iglicy.
+- **Wschodni głaz wąwozu**: niższy sąsiad (7.4, −61.4) nie przebija już darni; jego kolizja przesunięta razem z nim.
+
+## Co się zmieniło względem v01 (krytycy 64: klockowaty łuk, kwadratowe zielone czapki, łacha bez niczego)
+- **Łuk skalny** z ogromnych nieregularnych głazów: noga na cyplu (57, 25.6), ramię (53.6, 28.1), noga w wodzie
+  (35.6, 41) i jej górny głaz (37, 40), zwornik (44.6, 34.6), wierzch z ≈ 23, darń zwisająca z krawędzi. Pod łukiem
+  przejście w płyciźnie.
+- **Klify** jako jedna popękana ściana na tych samych liniach stóp: przypory, szczeliny, półka z trawą w połowie, darń
+  opadająca za krawędź, od lądu zbocze skały i trawy; głazy u stóp; sosny wygięte wiatrem. Wąwóz tak samo szeroki.
+- **Iglice** podmyte przez fale (te same miejsca).
+- **Wrak na płyciźnie** za łachą: oś (−4.4, 47.4), obrót 0.56 rad, żebra, stewa, resztki poszycia, strzępy żagla, maszt
+  złamany nisko (bez rei i lin). Zamyka widok z miejsca Elity.
+- **Brzeg łachy Elity**: olbrzymia przydacznia (−30.4, 14), trąbik (13.6, 27.6), dwa przegrzebki (12.4, 8.4), (15.4, 10.6),
+  pas wodorostów i ukwiałów; na samej łasze tylko płaskie rozgwiazdy i muszle. **Koło (−8, 18) r 17 wolne.**
+
+## Kit / import
+- `v02.glb`: **29 920 trójkątów**, 18 siatek + znacznik `world_crab_cove_01__ref`; obrys x −75.1…75.2, y −71.8…57.9,
+  z −8…31.9 (w grze ok. 219 × 189 × 58). Siatki pliku pod 5 tys. poza `kraby_muszle`; w grze po materiale
+  55 siatek, największa 1 948.
+- Nowe kolory: `sosna` #2C4B38, `sosna2` #3A5C42, `sloj` #C9A574, `perla` #E6E2D6.
+- Budowanie: `build.py --ver v02` (domyślne v01 bez zmian). Światła jak w v01 (7).
+
+## Kolizje i dane (commit „wiring”)
+- `crab_collision` czyta listę głazów `CRAGS` z `build.py`; klify jak w v01 plus niższy rząd za nimi, burty i stępka
+  wraku, muszle. Zmierzone w grze: plac 19.0, Elita 25.5, wejście 16, przejście plac–Elita 26, największe koło 27.
+- Zmiana w `crab_cove`: siedem kół terenu więcej (płycizna pod wrakiem (−16, 40), (−5, 47), (7, 54.5); mokry cypel pod
+  wodorostami (−13, 39.5), (−3, 39.5); piasek pod przydacznią i trąbikiem). Reszta danych bez zmian.
+
+---
+
+(poniżej: wpisy v01; układ, nory, spawny i światła nadal aktualne)
+
 # Wpisy do plików wspólnych: swiat.zatoka-krabow v01
 
 Nie edytowałem żadnego pliku wspólnego. Poniżej to, co trzeba dopisać przy wstawianiu do gry.

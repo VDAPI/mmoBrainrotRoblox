@@ -2313,14 +2313,73 @@ def harbor_collision(objs):
     return out
 
 
-def town_collision(objs):
-    """The buildings on the land, the market's stalls and the well (the paving is the terrain's: the pads level it
-    to 3), the lighthouse on its cape."""
-    out = cluster_boxes(objs, {'names': ['port_dom3', 'port_dom4', 'port_dom5', 'port_dom6', 'port_dom7',
-                                         'port_dom8', 'port_karczma', 'port_kapitanat', 'port_magazyn3',
-                                         'port_magazyn4'],
-                               'gap': 0.4, 'min': 3.0, 'z0': 3.0, 'top': 12})
-    out += cluster_boxes(objs, {'names': ['port_targ'], 'gap': 0.4, 'min': 2.0, 'z0': 3.0, 'top': 6})
+# v03's town: its own tones past the harbour's.
+TOWN_MATS = dict(PORT_MATS, **{
+    'tynk2': 'Plaster', 'tynk3': 'Plaster', 'tynk4': 'Plaster', 'tynk5': 'Plaster', 'okien2': 'WoodPlanks',
+    'okien3': 'WoodPlanks', 'murawa': 'Grass', 'kadlub': 'WoodPlanks', 'kadlub2': 'WoodPlanks', 'pas': 'WoodPlanks'})
+
+
+def town_collision(objs, spec):
+    """The walled town by its layout (port-mgiel/build.py v03): the houses from FRONT and BACK to their eaves, the
+    tavern with its wing, the harbourmaster's, the warehouses, the Port Gate's piers (5.5 free either side of the
+    road's axis, 12 high) under the galleon's stern, its turret and toll lodge, the town wall, the two terraces 3 over
+    the market with their rails and the stairs up them, the market's stalls, the well, the great anchor, the lamps, the
+    lighthouse on its cape. The paving is the terrain's (the pads level it to 3)."""
+    ns = art_namespace(spec['art_build'], extra=('--ver', 'v03'))
+    dz, tz = ns['DZ'], ns['TZ']
+    out = []
+    for row, z in ((ns['FRONT'], dz), (ns['BACK'], tz)):
+        for _, c, rz, w, d, hs, _o in row:
+            top = z + sum(hs) + 0.5 * (len(hs) - 1)
+            out.append(rotated_box(c[0], c[1], w / 2 + 0.2, d / 2 + 0.2, (z - 0.5, round(top, 1)), round(math.degrees(rz), 1)))
+    out += [
+        box((-39.2, -22.8), (-64.8, -52.4), (2.5, 20.0)), box((-46.6, -39.0), (-64.4, -55.2), (2.5, 9.2)),  # the tavern
+        box((22.3, 33.7), (-62.0, -51.6), (2.5, 17.0)),  # the harbourmaster's
+        box((-99.2, -84.8), (-63.7, -51.3), (2.5, 13.0)), box((67.3, 79.7), (-63.2, -51.8), (2.5, 12.0)),  # warehouses
+        # the Port Gate
+        box((-12.4, -5.5), (-97.4, -87.4), (2.0, 17.1)), box((5.5, 12.4), (-97.4, -87.4), (2.0, 17.1)),
+        box((-5.5, 5.5), (-97.0, -87.8), (15.2, 17.1)), box((-9.0, 9.0), (-97.2, -87.2), (17.1, 28.0)),
+        cyl((-16.2, -92.0), 5.0, (2.0, 25.0)), box((12.8, 21.4), (-96.2, -87.4), (2.5, 16.0)),
+        box((-27.6, -19.8), (-100.9, -97.3), (2.5, 4.9)),  # the boat under the wall
+        # the great anchor on its plinth
+        cyl((0.0, -77.0), 4.7, (2.5, 3.6)), cyl((0.0, -77.0), 3.9, (2.5, 4.2)), cyl((0.0, -77.0), 3.2, (2.5, 6.2)),
+        cyl((0.0, -77.0), 1.2, (6.2, 14.0)),
+        cyl((12.2, -74.8), 2.1, (2.5, 6.0)),  # the well
+        rotated_box(16.9, -70.4, 1.7, 2.1, (2.5, 5.4), -20.0),  # the hand cart
+    ]
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        out.append(cyl((round(6.0 * math.cos(a), 2), round(-77.0 + 6.0 * math.sin(a), 2)), 0.7, (2.5, 5.0)))
+    # the terraces: solid to their lawns, filled out to the wall's bend
+    out += [box((-92.0, -21.0), (-96.0, -72.0), (2.0, tz)), box((-101.5, -92.0), (-86.0, -72.0), (2.0, tz)),
+            box((-97.0, -92.0), (-90.4, -86.0), (2.0, tz)), box((21.0, 80.0), (-95.4, -72.0), (2.0, tz)),
+            box((80.0, 86.5), (-84.0, -72.0), (2.0, tz)), box((80.0, 83.4), (-88.9, -84.0), (2.0, tz))]
+    for pts in ns['WALL'].values():
+        for a, b_ in zip(pts, pts[1:]):
+            out.append(seg_box(a, b_, 0.95, (1.5, round(tz + 2.7, 1))))
+        out.append(cyl(pts[-1], 3.0, (1.5, 11.6)))
+    for (x, y), (dx, dy), w in ns['STAIRS']:  # four steps of 0.6 out of the terrace's edge, their cheeks
+        out.append(flight((x + dx * 5.4, y + dy * 5.4, dz), (x, y, tz), w))
+        for q in (-w / 2 - 0.6, w / 2 + 0.6):
+            cx, cy = x + dx * 0.5 - dy * q, y + dy * 0.5 + dx * q
+            hx, hy = (0.9, 0.6) if dx else (0.6, 0.9)
+            out.append(box((cx - hx, cx + hx), (cy - hy, cy + hy), (2.5, tz + 1.8)))
+    for x0, x1 in ((-60.6, -21.0), (-102.0, -67.4), (21.0, 60.6), (67.4, 87.0)):  # the rails along the lane
+        out.append(box((x0, x1), (-72.25, -71.75), (tz, tz + 3.0)))
+    for x, y, z in ((-63.5, -49.6, dz), (-17.0, -49.6, dz), (17.0, -49.6, dz), (50.5, -49.6, dz), (-18.6, -87.0, dz),
+                    (-80.6, -79.4, tz), (-48.6, -79.4, tz), (50.0, -79.4, tz), (82.0, -79.4, tz)):
+        out.append(cyl((x, y), 0.5, (z - 0.5, z + 7.4)))
+    # barrels and crates
+    for x, y, z, r_, h in ((-17.4, -53.1, dz, 1.6, 1.8), (18.6, -74.6, dz, 1.6, 1.8), (18.0, -54.2, dz, 1.7, 2.6),
+                           (-46.4, -64.9, dz, 1.0, 1.8), (-18.4, -75.0, dz, 1.2, 2.0), (-31.3, -99.1, dz, 1.7, 1.8),
+                           (-83.4, -92.0, tz, 1.0, 1.8), (35.0, -91.0, tz, 1.0, 1.8), (66.4, -91.4, tz, 1.2, 2.0),
+                           (-65.0, -93.0, tz, 1.1, 1.8)):
+        out.append(cyl((x, y), r_, (z - 0.5, z + h)))
+    # the tavern's tables on the street, the stalls (the well, the anchor above)
+    out += cluster_boxes(objs, {'names': ['port_karczma'], 'gap': 0.4, 'min': 2.0, 'z0': 3.0, 'top': 6,
+                                'region': lambda x, y: y > -50.8})
+    out += cluster_boxes(objs, {'names': ['port_targ'], 'gap': 0.4, 'min': 2.0, 'z0': 3.0, 'top': 6,
+                                'region': lambda x, y: math.hypot(x - 12.2, y + 74.8) > 3.0})
     out += cluster_boxes(objs, {'names': ['port_latarnia'], 'gap': 1.0, 'min': 4.0, 'top': 20})
     return out
 
@@ -2428,8 +2487,8 @@ R09 = {
             cyl((23, -40), 0.4, (2.5, 10)), cyl((8.5, -26), 0.4, (2.5, 10)), cyl((-32, -12), 0.4, (2.5, 10)),
         ],
     },
-    # Wybrzeże Mgieł, Port Mgieł (swiat.port-mgiel v02, ~47 000 triangles): one art file in two Import 3D files under
-    # the 32 000 budget, both at the same origin (the water's level under pier B's axis, 40 studs out from the quay's
+    # Wybrzeże Mgieł, Port Mgieł (swiat.port-mgiel: the harbour v02, the town v03): two Import 3D files under the
+    # 32 000 budget each, both at the same origin (the water's level under pier B's axis, 40 studs out from the quay's
     # face; the land at -y, the sea at +y; decks, quay and land 3 over the water). The harbour: the quay's stone face,
     # the promenade and the four piers with their platforms, the buildings on piles, the ships, boats and cranes.
     'world_fog_harbor_01': {
@@ -2446,21 +2505,24 @@ R09 = {
                                          (4.0, -33.6, 8.0)]] + [lamp((-77.0, -26.0, 8.3), 14)],
         'collide_fn': lambda objs, spec: harbor_collision(objs),
     },
-    # ... and the town on the land behind the quay street: the paving, the market with its five stalls and the well,
-    # the tavern, the harbourmaster's office, the houses and warehouses, the lighthouse's cape and the breakwater.
+    # ... and the walled town on the land behind the quay street (v03, a file of its own): the Port Gate under a
+    # galleon's stern, the paved market round the great anchor with its five stalls and the well, the front row with
+    # the tavern and the harbourmaster's, the second row on two terraces, the old lighthouse's cape, the breakwater.
     'world_fog_harbor_town_01': {
-        'art': 'port-mgiel/v02.glb', 'source': 'swiat.port-mgiel v02', 'prefix': 'portmiasto',
-        'drop': ['world_fog_harbor_01__ref'],
-        'only': ['port_bruk', 'port_dom3', 'port_dom4', 'port_dom5', 'port_dom6', 'port_dom7', 'port_dom8',
-                 'port_karczma', 'port_kapitanat', 'port_magazyn3', 'port_magazyn4', 'port_targ', 'port_latarnia',
-                 'port_falochron'],
-        'mats': PORT_MATS,
+        'art': 'port-mgiel/v03.glb', 'source': 'swiat.port-mgiel v03', 'prefix': 'portmiasto',
+        'art_build': 'port-mgiel/build.py',
+        'drop': ['world_fog_harbor_town_01__ref'],
+        'mats': TOWN_MATS,
         'shadowless': ['portmiasto_ogien', 'portmiasto_okno', 'portmiasto_latarnia', 'portmiasto_lina'],
-        'lights': [light((95.5, -29.0, 34.7), 60, 2.0, '#FFC773', lamp=False), lamp((74.0, 45.0, 9.6), 30)] + [
-            lamp(p, 18) for p in [(-63.5, -47.7, 8.8), (-17.0, -47.7, 8.8), (17.0, -47.7, 8.8), (50.5, -47.7, 8.8),
-                                  (-3.7, -80.0, 8.8)]] + [
-            lamp(p, 14) for p in [(-29.4, -50.5, 6.5), (28.4, -50.5, 6.5), (10.0, -69.4, 6.4)]],
-        'collide_fn': lambda objs, spec: town_collision(objs),
+        'lights': [light((95.5, -29.0, 34.6), 60, 2.0, '#FFC773', lamp=False), lamp((74.0, 45.0, 9.6), 30)] + [
+            lamp(p, 20) for p in [(0.0, -102.1, 33.3), (-6.3, -98.9, 10.2), (6.3, -98.9, 10.2), (-6.3, -85.9, 10.2),
+                                  (6.3, -85.9, 10.2)]] + [
+            lamp(p, 18) for p in [(-63.5, -47.8, 9.0), (-17.0, -47.8, 9.0), (17.0, -47.8, 9.0), (50.5, -47.8, 9.0),
+                                  (-16.8, -87.0, 9.0), (-2.9, -77.0, 8.8), (2.9, -77.0, 8.8), (-80.6, -77.6, 12.0),
+                                  (-48.6, -77.6, 12.0), (50.0, -77.6, 12.0), (82.0, -77.6, 12.0), (-103.0, -70.0, 14.6),
+                                  (88.0, -70.0, 14.6)]] + [
+            lamp(p, 14) for p in [(-29.4, -51.5, 8.1), (28.4, -50.8, 8.1), (10.0, -69.4, 6.4)]],
+        'collide_fn': town_collision,
     },
 }
 
@@ -2636,13 +2698,19 @@ CRAB_SEGS = 6.0
 
 def crab_collision(objs, spec):
     """The cove's ring of cliffs along the art's foot lines (zatoka-krabow/build.py CLIFF_L, CLIFF_R: the wall about 8
-    deep outward, its collision to 14 over the water: nobody climbs it), the gully's four rock shoulders either side of
-    the sand path in from the land, the sea stacks and the arch's legs, the jetty's deck to its broken span (top 3),
-    the camp's boats, shelter and gear, the shell mounds and the molts (the great one 3 over the sand), the driftwood."""
-    ns = art_namespace(spec['art_build'])
+    deep outward, its collision to 14 over the water: nobody climbs it; behind it the turf's shelf), every boulder of v02
+    (its CRAGS: the blocks at the cliffs' feet, the gully's four shoulders, the arch's five with the way under it open),
+    the sea stacks, the jetty's deck to its broken span (top 3), the camp's boats, shelter and gear, the shell mounds
+    and the molts (the great one 3 over the sand), the driftwood; past the sandbar the wreck's two sides and its keel,
+    the giant shells on the rim."""
+    ns = art_namespace(spec['art_build'], extra=('--ver', 'v02'))
     gz = ns['gz']
     out = []
-    for poly in (ns['CLIFF_L'], ns['CLIFF_R']):
+    for poly, mouth in ((ns['CLIFF_L'], -1), (ns['CLIFF_R'], 0)):
+        poly = list(poly)      # a box reaches its half depth past its ends: at the gully's mouth not past the end boulders
+        p, q = poly[mouth], poly[-2 if mouth else 1]
+        t = 3.5 / math.hypot(q[0] - p[0], q[1] - p[1])
+        poly[mouth] = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
         for a, b_ in zip(poly, poly[1:]):
             mx, my = (a[0] + b_[0]) / 2, (a[1] + b_[1]) / 2
             dx, dy = b_[0] - a[0], b_[1] - a[1]
@@ -2650,27 +2718,52 @@ def crab_collision(objs, spec):
             nx, ny = dy / ln, -dx / ln
             if nx * mx + ny * (my + 8) < 0:
                 nx, ny = -nx, -ny
-            off = 4.0
-            out.append(seg_box((a[0] + nx * off, a[1] + ny * off), (b_[0] + nx * off, b_[1] + ny * off), 4.0, (-4.0, 14.0)))
-    for (x, y, h) in ((-17, -60, 7), (-15, -66, 5), (5, -61, 7), (4, -67, 5)):
-        out.append(box((x - 3.0, x + 3.0), (y - 3.5, y + 3.5), (0.0, round(gz(x, y) - 1 + h, 1))))
-    out += [cyl((-41.0, 33.0), 4.6, (-4.0, 24.0)), cyl((-55.0, 44.0), 4.0, (-4.0, 14.0)), cyl((20.0, 43.0), 3.0, (-4.0, 9.0)),
-            cyl((55.0, 27.0), 3.4, (-4.0, 17.5)), cyl((37.0, 40.0), 3.4, (-4.0, 17.5))]
+            for off, half, top in ((4.0, 4.0, 14.0), (11.0, 3.0, 8.0)):
+                # the shelf as far as the area's avoid circle covers it (115 studs, 6 to spare: 74 of the art's own)
+                while half >= 1.0 and top < 14.0 and max(math.hypot(p[0] + nx * (off + half), p[1] + ny * (off + half)) + half
+                                                         for p in (a, b_)) > 73.0:
+                    off, half = off - 0.5, half - 0.5
+                if half >= 1.0:
+                    out.append(seg_box((a[0] + nx * off, a[1] + ny * off), (b_[0] + nx * off, b_[1] + ny * off), half, (-4.0, top)))
+    ns['build_v02']()
+    for group, c, s_, turn in ns['CRAGS']:
+        if s_[0] < 1.8 and s_[1] < 1.8 or math.hypot(c[0], c[1]) + 0.5 * (s_[0] + s_[1]) > 74.0:
+            continue
+        if group == 'klify' and s_[0] < 3.3 and c[2] > 6.0 - s_[2] and s_[2] > 4.0:
+            continue  # a bastion of the face: the wall's own boxes
+        z = (round(max(-4.0, c[2] - 0.9 * s_[2]), 1), round(c[2] + 0.9 * s_[2], 1))
+        if z[1] < 0.8:
+            continue
+        if s_[0] > 1.6 * s_[1]:
+            out.append(rotated_box(round(c[0], 2), round(c[1], 2), 0.9 * s_[0], 0.85 * s_[1], z, round(math.degrees(turn), 1)))
+        else:
+            out.append(cyl((round(c[0], 2), round(c[1], 2)), round(0.44 * (s_[0] + s_[1]), 2), z))
+    out += [cyl((-41.0, 33.0), 5.4, (-4.0, 23.0)), cyl((-55.0, 44.0), 4.0, (-4.0, 15.0)), cyl((20.0, 43.0), 3.2, (-4.0, 9.5))]
+    c0, s0 = math.cos(0.56), math.sin(0.56)
+    hull = lambda x, y: (round(-4.4 + x * c0 - y * s0, 2), round(47.4 + x * s0 + y * c0, 2))
+    out.append(seg_box(hull(-18.6, 0.0), hull(17.0, 0.0), 0.8, (-4.0, -0.4)))
+    for side in (-1, 1):  # the ribs stand 2.5 apart: a wall of them, open at the stern
+        out.append(seg_box(hull(-16.0, 5.2 * side), hull(8.0, 5.4 * side), 0.6, (-4.0, 7.0)))
+        out.append(seg_box(hull(8.0, 5.0 * side), hull(16.6, 0.8 * side), 0.6, (-4.0, 8.0)))
+    out += [cyl((-30.4, 14.0), 3.0, (-1.0, 3.6)), rotated_box(14.4, 27.2, 3.8, 2.0, (-1.0, 4.2), -28.6),
+            rotated_box(12.4, 8.4, 3.2, 0.6, (-1.0, 4.8), -54.4), rotated_box(15.4, 10.6, 1.9, 0.5, (-1.0, 2.6), -22.9)]
     out.append(box((19.8, 24.2), (-17.0, 6.0), (2.0, 3.0)))
     out.append(ladder_truss((19.8, 4.0, 0.0), -1.02, 0.0, -2.0, 3.0))  # the ladder down to the water at its end
-    out.append(cyl((-3.0, -30.0), 5.0, (2.0, round(gz(-3, -30) + 3.0, 1))))
+    sx, sy = ns['SHELL']
+    out.append(cyl((sx, sy), 5.0, (2.0, round(gz(sx, sy) + 3.0, 1))))
     out += cluster_boxes(objs, {'names': ['kraby_oboz'], 'gap': 0.4, 'min': 2.4, 'minh': 1.0, 'top': 9,
                                 'region': lambda x, y: y < 0})
     out += cluster_boxes(objs, {'names': ['kraby_muszle'], 'gap': 0.3, 'min': 3.6, 'minh': 1.2, 'top': 7,
-                                'region': lambda x, y: math.hypot(x + 3, y + 30) > 7})
-    # the big uprooted trunk at the path's end (build.py `driftwood`: (-13, -43.5) .. (0, -47), r 1.1, its roots
-    # fanned round the west end) by its own shapes: the cluster's box round it closed the path into the cove
-    trunk = lambda x, y: -16.0 < x < 2.0 and -50.0 < y < -40.0
+                                'region': lambda x, y: math.hypot(x - sx, y - sy) > 7})
+    # the big uprooted trunk west of the gully's mouth (build.py TRUNK, r 1.1, its roots fanned round the first end) by
+    # its own shapes: the cluster's box round it would close the walk behind it
+    (tx0, ty0), (tx1, ty1) = ns['TRUNK']
+    trunk = lambda x, y: tx0 - 3.0 < x < tx1 + 3.0 and ty1 - 3.0 < y < ty0 + 3.0
     out += cluster_boxes(objs, {'names': ['kraby_drewno'], 'gap': 0.4, 'min': 3.0, 'minh': 1.0, 'top': 6,
                                 'region': lambda x, y: not trunk(x, y)})
-    tz = gz(-6.0, -46.0)
-    out.append(seg_box((-13.0, -43.5), (0.0, -47.0), 1.2, (round(tz - 0.4, 1), round(tz + 2.0, 1))))
-    out.append(cyl((-13.5, -43.5), 2.6, (round(tz - 0.4, 1), round(tz + 3.2, 1))))
+    tz = gz((tx0 + tx1) / 2, (ty0 + ty1) / 2)
+    out.append(seg_box((tx0, ty0), (tx1, ty1), 1.1, (round(tz - 0.4, 1), round(tz + 2.0, 1))))
+    out.append(cyl((round(tx0 - 0.5, 2), ty0), 2.2, (round(tz - 0.4, 1), round(tz + 3.2, 1))))
     return out
 
 
@@ -2849,12 +2942,12 @@ R10 = {
     # abandoned camp, the broken jetty, the sea stacks, the arch and the tide pools with their glowing anemones. The
     # origin is the water's level on the cove's axis at the shore line's middle, the beach's back 3 over it.
     'world_crab_cove_01': {
-        'art': 'zatoka-krabow/v01.glb', 'source': 'swiat.zatoka-krabow v01', 'prefix': 'kraby',
+        'art': 'zatoka-krabow/v02.glb', 'source': 'swiat.zatoka-krabow v02', 'prefix': 'kraby',
         'art_build': 'zatoka-krabow/build.py',
         'drop': ['world_crab_cove_01__ref'],
-        'mats': R10_MAT,
+        'mats': dict(R10_MAT, perla='SmoothPlastic', sloj='Wood', sosna='Grass', sosna2='Grass'),
         'shadowless': ['kraby_anemon', 'kraby_anemon2', 'kraby_kelp', 'kraby_kelp2', 'kraby_siec', 'kraby_lina',
-                       'kraby_ogien', 'kraby_sadzawka'],
+                       'kraby_ogien', 'kraby_sadzawka', 'kraby_sosna', 'kraby_sosna2'],
         'lights': [lamp(p, 10, 0.6, '#59FFE0') for p in [(-45, -2, 2.8), (-37, 3.5, 2.8), (-50, 7, 2.8), (-30, -4.5, 2.8),
                                                          (-43, 11, 2.8)]] + [
             lamp((22, 18, 1.5), 9, 0.6, '#59FFE0'), lamp((16, -33.5, 7.5), 12, 1.0)],

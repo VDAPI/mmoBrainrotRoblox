@@ -509,3 +509,15 @@ Import 3D w Studio (te same nazwy co dotąd: najpierw usunąć stare z Replicate
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w grze są już z v02, więc pliki
 wgrać razem z tą wersją kodu (stara siatka z nowymi kolizjami nie pasuje).
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Port Mgieł v03 i Zatoka Krabów v02; dopiero PO ocenie właściciela)
+
+Import 3D w Studio (trzy pliki zastępują modele o tych samych nazwach; bez dzielenia i bez skalowania):
+  world_fog_harbor_town_01.glb    miasto Portu Mgieł: Brama Portowa pod rufą galeonu, mur, bruk, dwa tarasy z drugim
+                                  rzędem domów, rynek z wielką kotwicą, szara latarnia; 31 915 trójkątów, 55 siatek
+  world_fog_harbor_01.glb         port na wodzie: ten sam, tylko latarnie połączone z ramionami; 30 602 trójkąty, 47 siatek
+  world_crab_cove_01.glb          Zatoka Krabów: łuk skalny z głazów, popękane klify, wrak na płyciźnie, olbrzymie
+                                  muszle wokół łachy Elity; 29 920 trójkątów, 55 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i teren w kodzie są już pod nowe modele:
+stare modele z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i wszystkie trzy pliki wchodzą razem.
