@@ -789,8 +789,8 @@ byMap.duskwood_cave = {
 			h = 42,
 			floor = "Pavement",
 		}),
-		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 28 }),
-		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 27 }),
+		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 38 }),
+		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 31 }),
 		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 32 }),
 		room({ role = "ossuary", decor = "crypt", plan = "octagon", h = 30, floor = "Pavement" }),
 		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 30 }),
@@ -837,9 +837,17 @@ byMap.duskwood_cave = {
 		},
 		{ kind = "ring", x = 262, z = 0, bands = { band(6, 10, "Slate"), band(13, 16, "Pavement") } },
 		-- apses for the big tombs: the founder (3), the stone cortege (7), the crowned skull (8)
-		{ kind = "niche", x = -161, z = -170, r = 14, h = 27, plan = "rect", hx = 10, hz = 13 },
+		{ kind = "niche", x = -160, z = -177.5, r = 14, h = 27, plan = "rect", hx = 9, hz = 14 },
 		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
 		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		-- (under the king's shrine of the Family Crypt: no ore vein takes the place)
+		{ kind = "pit", x = -137.8, z = -201.5, r = 2.4, depth = 2, blend = 1 },
+		-- (inside a wall pier of the barracks: the vein drawn there moves 4 studs off it)
+		{ kind = "pillar", x = -135.6, z = 130.2, r = 1.6 },
+		-- the armoury of the barracks (4), opposite the way in
+		{ kind = "niche", x = -110, z = 211, r = 22, h = 30, plan = "rect", hx = 22, hz = 6 },
+		-- (under its plinth: no ore vein takes the place)
+		{ kind = "pit", x = -91, z = 212, r = 2.4, depth = 2, blend = 1 },
 		-- the hall's floor: a dark field inside a pale band
 		{ kind = "ring", x = -110, z = 0, bands = { band(0, 19, "Slate"), band(25, 28, "Slate") } },
 	},
