@@ -119,14 +119,16 @@ put('boat', x, z, rot - 84, y=-1.7, lights=[((3.5, -4, 9), WARM, 40, 2.4)])
 x, z = off(base, rot, 22.4, 6.2)
 put('crane', x, z, rot - 6, y=.4)
 pol(2, 76, 55, 'rack', y=-.4, s=.92, lights=[((-7.5, -5.5, 12), WARM, 34, 1.6)])
-for a, d, g, t, s in ((124, 54, 'cargo_01', 0, 1.1), (318, 53, 'cargo_02', 0, 1.0), (14, 52.5, 'cargo_01', 0, .9)):
+for a, d, g, t, s in ((124, 54, 'cargo_01', 0, 1.1),):
     b = math.radians(a)
     put(g, r2['x'] + d * math.cos(b), r2['z'] + d * math.sin(b), math.degrees(math.atan2(-math.cos(b), -math.sin(b))) + t, s=s,
-        lights=[((4.1, -3.4, 7), WARM, 28, 1.3)] if g == 'cargo_02' else ())
+        lights=())
+# the lugger under repair: left of the way on to the chief, clear of the core, the passages (273, 339) and the vein
+pol(2, 306, 60, 'repair', 5, y=0, s=1.22, lights=[((8, -12.5, 10.5), WARM, 40, 2.6), ((-14, -11, 9), WARM, 36, 2.2)])
 pol(2, 100, 14, 'hang')
 pol(2, 250, 22, 'garland', 0)
 pol(2, 60, 12, 'garland', 14)
-for a, m, s in ((140, 'buttress_02', .75), (300, 'buttress_02', .8), (326, 'column_02', .7), (20, 'column_01', .72), (106, 'buttress_01', .85)):
+for a, m, s in ((140, 'buttress_02', .75), (20, 'column_01', .72), (106, 'buttress_01', .85)):
     rock(2, a, m, 0 if 'butt' in m or 'col' in m else -5, 0, s)
 for a, d, m, s in ((250, 66, 'spikes_01', 1), (205, 82, 'buttress_01', .9), (243, 88, 'buttress_02', .9), (196, 74, 'spikes_01', 1.2)):
     pol(2, a, d, '@' + m, 0, s=s)
@@ -185,8 +187,9 @@ pol(4, 228, 54, 'bar', y=.3, lights=[((0, -6, 9), WARM, 36, 2.0)])
 pol(3, 338, 70, 'banners', y=0, s=1.35)
 pol(3, 140, 65, 'banners', y=0, s=1.2)
 pol(4, 290, 51, 'loot', 0, s=.95)
-pol(4, 15, 25, 'runner')
-for a, d, t in ((62, 32, 8), (318, 32, -20)):
+# from the way in (138) to the throne's steps
+put('runner', 184.0, -75.0, math.degrees(math.atan2(-77.2, 19.4)))
+for a, d, t in ((66, 38, 8), (318, 32, -20)):
     r = r4
     b = math.radians(a)
     put('rug', r['x'] + d * math.cos(b), r['z'] + d * math.sin(b), math.degrees(math.atan2(-math.cos(b), -math.sin(b))) + t)
@@ -203,8 +206,8 @@ pol(5, 264, 58, 'boarhouse', y=0, s=[1.12, 1.05, 1.08], lights=[((0, -10.5, 7.5)
 put('pit', D['rooms'][4]['x'], D['rooms'][4]['z'], 20, y=0)
 for a, d, s in ((315, 52, 1), (195, 53, .85), (50, 53, .9)):
     pol(5, a, d, 'fence', s=s)
-pol(5, 140, 55, 'stand', lights=[((0, -8, 9), WARM, 38, 1.9)])
-pol(5, 341, 56, 'stand', s=.92, lights=[((0, -8, 9), WARM, 38, 1.9)])
+pol(5, 140, 55, 'stand', lights=[((-8, -9, 9), WARM, 38, 1.7)])
+pol(5, 341, 56, 'stand', s=.92, lights=[((-8, -9, 9), WARM, 38, 1.7)])
 pol(5, 64, 56, 'hay', 20)
 r5 = D['rooms'][4]
 b = math.radians(330)

@@ -408,6 +408,8 @@ byMap.meadows_hideout = {
 		{ kind = "pool", x = -125, z = -71, r = 14, level = -1.2, depth = 4, ragged = 3 },
 		-- R01: the chief's alcove behind the east wall (his canopy and bed)
 		{ kind = "niche", x = 169, z = -58, r = 17, h = 24 },
+		-- R05: the landing's dry dock, left of the way on to the chief (the lugger under repair)
+		{ kind = "niche", x = -61.8, z = -70.5, r = 18, h = 21, plan = "rect", hx = 18.5, hz = 11, rot = 36 },
 		-- R01: trodden mud between the rooms and bare slate in the halls, so the floors are not one colour
 		{ kind = "paint", points = { 10, 36, 34, 58 }, width = 34, material = "Slate" },
 		{ kind = "paint", points = { -100, -40, -74, -30 }, width = 26, material = "Slate" },
