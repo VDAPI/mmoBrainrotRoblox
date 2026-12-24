@@ -157,3 +157,23 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    its leather, straps, cloth and 12 trim scales 536); at most 7900 for the rest.
 7. `--only measure` until: coat through the gear < 0.05 in all 18 poses, `Buty/Napiersnik` 0, no `Kolce` through the cape, the old
    stirrups at most 2% standing and in the trot and 6% in the gallop. Then all boards; look at `jezdziec` and `kamera_gracza` first.
+
+### Griffin sets (base `gryf_baza.py`, boards `gryf_board.py`, first set `gryf_zloty.py`)
+
+      python -I gryf_zloty.py --variant v2 --out DIR [--only tris | measure | sheet,close,rider,player,capes,...] [--fast]
+
+The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles, discs and tassels come from `lew_baza.py`.
+1. **The wings are the only place that a cape never hides** (|x| 1.5-2.1): a set's signature belongs there. `sheaths` slides a blade
+   over each long feather (its run, width and thickness are measured on the wing), `GoldGriffin.hoops` shows a shell round the
+   bend. Anything on a wing takes `b_wing` and nothing else does.
+2. **The saddle lies in the V between the wing roots.** `clear(points, gap)` tells whether points stay out of the wings; seat,
+   flaps, tongue and strap shrink row by row until they do. Do not replace the measured widths by hand.
+3. **The old tack is a body of its own** (`tack`), skinned partly to the forelegs. `under`, `underin`, `tongue`, `withers` hide its blue
+   seat and strap; the top shoulder plate takes the mean weights of the straps under it (`b_strap`), so it turns with them.
+4. Shoulder plates are drawn as a dome (`PAULD`: height, |x| in the middle, |x| at the edge), not laid on the shell: the bumps of the
+   straps came through as dents. The lower two go with the leg and end at z -1.06, clear of the stirrup.
+   The end of the old strap swings with the elbow and tore any cloth over it: it is dressed as a strap end (`strap_ends`), the
+   cloth stops above it and is bound to a wide patch in front of the girth (`b_cloth`).
+5. The game does not move the wings today; `lot_gora`, `lot_dol`, `szybowanie` are made-up poses that prove they could.
+6. The next set: subclass `GriffinSet`, own `signature`, override `cantle`, `cloth`, the flap `figure`, colours; other feathers may be dressed
+   by other `FEATHERS`. Taken by Zloty Gryf: blades and hoops on the wings, crown, gilt feathers over crimson velvet.
