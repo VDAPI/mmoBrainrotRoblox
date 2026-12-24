@@ -8934,3 +8934,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`import_ui.py --new-sheet`). 14 rzeczy, które miały już obraz, dostaje pole `<id>_b` (`UiArt.REDRAWN`), więc do wgrania arkusza widać stary
   obraz, a nie znaczek. Sezon, sklep areny i zwierzak czytają teraz `UiArtState.cosmetic` jak garderoba.
 - Numery wgranych obrazów wpisuje `tools/studio/write_image_ids.py` (`VfxTextures`, `UiArtSheets`, przypięcie w `uiart.spec`).
+- 2026-12-24 (miasto R29): boczne ulice dostają po trzy odmiany chaty i dwie warsztatu (`Kit` `COTTAGES`, `WORKSHOPS`), a domy
+  dostawiane przez `INFILL_LINES` stoją cofnięte o 0–2,4 studa i skręcone o 2–7°. Teren modelu na płaskim placu ma
+  być płaski (`groundfn` 0): bryła terenu pod podium Stołu Wojennego robiła kopiec bruku.

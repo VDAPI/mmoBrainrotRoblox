@@ -782,11 +782,19 @@ local function plazaPiece(p: any, i: number, ground: Ground): Build
 	elseif kind == "bench" then
 		Furniture.draw(bp, "bench", 0) -- 2026-12-23: the street furniture's stone bench, facing local -Z
 	elseif PLAZA_FLAGS[kind] then
-		local cloth = { c = PLAZA_FLAGS[kind], m = "Fabric" }
+		bp:beginProp("prop:f" .. string.sub(kind, 2), 0, 0, 0, 1, "shell") -- miasto R29: "prop:flagWarrior" ...
 		bp:box(1.8, 1.2, 1.8, 0, 0.6, 0, o({ c = "#6E6D69", m = "Slate" }, "shell"))
 		bp:add("cyl", 16, 0.4, 0.4, 0, 8, 0, 0, 0, 90, o(Palette.timber[1], "shell"))
-		bp:box(0.7, 0.7, 0.7, 0, 16.2, 0, o({ c = "#B08D55", m = "Metal" }, "detail"))
-		bp:box(3, 9, 0.12, 1.75, 11.2, 0, { c = cloth.c, m = cloth.m, lod = "shell", col = false, tag = "flag" })
+		bp:box(
+			3,
+			9,
+			0.12,
+			-1.75,
+			11.2,
+			0,
+			{ c = PLAZA_FLAGS[kind], m = "Fabric", lod = "shell", col = false, tag = "flag" }
+		)
+		bp:endKit()
 	elseif kind == "Brazier" then
 		bp:beginProp("prop:brazierBowl", 0, 0, 0, 1.3, "detail")
 		bp:add("cyl", 1.6, 0.7, 0.7, 0, 0.8, 0, 0, 0, 90, o(Palette.metal[1]))

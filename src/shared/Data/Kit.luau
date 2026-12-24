@@ -279,6 +279,34 @@ local WORKSHOP = blenderHouse({
 	stretch = 1.2,
 	fallback = house("city_workshop_01", 8, 1),
 })
+-- miasto R29 (2026-12-24, art miasto.chaty-warianty v3): three more houses for the village streets, so a street is not one
+-- cottage repeated. Until a model is imported the house of its kind above stands. `foot` is as wide as the eaves.
+local function another(
+	house_: Variant,
+	model: string,
+	foot: { number },
+	door: number,
+	half: number,
+	anchor: { number }
+): Variant
+	local out = table.clone(house_)
+	out.model = model
+	out.foot = foot
+	out.door = { door / foot[1], half / foot[1] }
+	out.anchor = anchor
+	out.stretch = 1.15
+	out.fallback = house_
+	return out
+end
+local COTTAGES = {
+	COTTAGE,
+	another(COTTAGE, "city_cottage_03", { 11.2, 11.1, 16.12 }, -3.2, 1.34, { 0.33, -0.64 }),
+	another(COTTAGE, "city_cottage_04", { 14, 11.1, 13.12 }, 1.48, 1.34, { 0.27, -0.21 }),
+}
+local WORKSHOPS = {
+	WORKSHOP,
+	another(WORKSHOP, "city_workshop_03", { 15.4, 12.4, 15.12 }, -2.9, 2.85, { 0, 0.21 }),
+}
 local PATRICIAN = blenderHouse({
 	model = "city_patrician_lt_01",
 	before = "city_patrician_01",
@@ -328,6 +356,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:stoneBridge",
 	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
 	"prop:fill", -- miasto R10: the fillers' solid bodies (a well, a cart, a coop) are the generator's simple boxes
+	"prop:flag", -- miasto R29: a street flag's plinth and mast (the generator's), not its cloth
 	"prop:quay", -- miasto R11: a pier's deck, a stairs' ramp, a barge's hull, a crane's post (the generator's boxes)
 	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
 	"prop:grave", -- miasto R20: the graveyard's wall, gate piers, buildings, headstones, fences (the generator's boxes)
@@ -912,6 +941,11 @@ Kit.slots = {
 	-- ground) off its box's middle and the part of its box under the ground
 	["prop:fameHall"] = filler("city_fame_03", 22.75, { 0, -4.79 }, 0), -- miasto R21, rynek-dodatki v3 (as the next two)
 	["prop:plazaPlanterA"] = filler("city_planter_a_03", 8.453, { 0, 0 }, 0),
+	-- miasto R29 (choragwie-uliczne v3): the four classes' street flags, the mast on the slot's foot
+	["prop:flagWarrior"] = filler("city_flag_warrior_01", 18.15, { -1.16, 0 }, 0.022),
+	["prop:flagHunter"] = filler("city_flag_hunter_01", 18.15, { -1.16, 0 }, 0.022),
+	["prop:flagMage"] = filler("city_flag_mage_01", 18.15, { -1.16, 0 }, 0.022),
+	["prop:flagCleric"] = filler("city_flag_cleric_01", 18.15, { -1.16, 0 }, 0.022),
 	["prop:plazaPlanterB"] = filler("city_planter_b_03", 8.3, { 0, 0 }, 0),
 	-- miasto R22 (gospodarstwo v3): the Forge's water wheel with its pier, trestle and chute, z 0 the water's level
 	["prop:forgeWheel"] = filler("city_forgewheel_01", 18.004, { -0.76, -0.208 }, 0.2279),
@@ -1221,10 +1255,10 @@ Kit.slots = {
 			}),
 		},
 	},
-	["house:cottage:1"] = { fit = "width", size = 1, city = { COTTAGE } },
-	["house:cottage:2"] = { fit = "width", size = 1, city = { COTTAGE } },
-	["house:craft:1"] = { fit = "width", size = 1, city = { WORKSHOP } },
-	["house:craft:2"] = { fit = "width", size = 1, city = { WORKSHOP } },
+	["house:cottage:1"] = { fit = "width", size = 1, city = COTTAGES },
+	["house:cottage:2"] = { fit = "width", size = 1, city = COTTAGES },
+	["house:craft:1"] = { fit = "width", size = 1, city = WORKSHOPS },
+	["house:craft:2"] = { fit = "width", size = 1, city = WORKSHOPS },
 	["house:patrician:2"] = { fit = "width", size = 1, city = { PATRICIAN } },
 	["house:patrician:3"] = { fit = "width", size = 1, city = { PATRICIAN } },
 	["house:corner:R"] = { fit = "width", size = 1, city = { corner(180) } },
