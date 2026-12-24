@@ -2280,6 +2280,12 @@ table.insert(PLACEMENTS, {
 })
 -- (end kurhan-hrimvalda)
 
+-- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
+-- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a
+-- piece named "brama"). Their pieces only: no placement yet (art/zespol/swiat/ozdoby-siedzib/WPISY.md says where each fits)
+GEO.world_seat_set_wild_01 = require("@self/Models/world_seat_set_wild_01") :: any
+GEO.world_seat_set_frost_01 = require("@self/Models/world_seat_set_frost_01") :: any
+
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,
