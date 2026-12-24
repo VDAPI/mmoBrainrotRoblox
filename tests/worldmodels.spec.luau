@@ -101,6 +101,27 @@ local function footprint(entry: any): { any }
 	return known
 end
 
+-- The box { x1, z1, x2, z2 } round a list of world points, worked out once for each list (footprints, outlines): most of
+-- what is measured lies far from it, so the distances below look at the points only of what its box brings near.
+local boxes: { [{ { number } }]: { number } } = {}
+local function boxOf(pts: { { number } }): { number }
+	local box = boxes[pts]
+	if not box then
+		box = { math.huge, math.huge, -math.huge, -math.huge }
+		for _, p in pts do
+			box[1], box[2] = math.min(box[1], p[1]), math.min(box[2], p[2])
+			box[3], box[4] = math.max(box[3], p[1]), math.max(box[4], p[2])
+		end
+		boxes[pts] = box
+	end
+	return box
+end
+
+-- How far (x, z) lies out of the box round `pts` at least (0 in it): no point of theirs is nearer.
+local function boxDist(pts: { { number } }, x: number, z: number): number
+	return TerrainLayers.rectDist(boxOf(pts), x, z) - 1e-6
+end
+
 -- World points round a placement: its collision outline (edges sampled every 2 studs) and its pads' outer circles.
 -- (`walls`: without the walked floors of its `deck`: a bridge the way runs over).
 local function outline(entry: any, padsToo: boolean, walls: boolean?): { { number } }
@@ -158,6 +179,9 @@ end
 
 -- Is (x, z) inside the polygon `pts`?
 local function inside(pts: { { number } }, x: number, z: number): boolean
+	if boxDist(pts, x, z) > 0 then
+		return false
+	end
 	local c = false
 	local j = #pts
 	for i = 1, #pts do
@@ -168,6 +192,17 @@ local function inside(pts: { { number } }, x: number, z: number): boolean
 		j = i
 	end
 	return c
+end
+
+-- `outline(entry, false)`, worked out once.
+local outlines: { [any]: { { number } } } = {}
+local function walls(entry: any): { { number } }
+	local known = outlines[entry]
+	if not known then
+		known = outline(entry, false)
+		outlines[entry] = known
+	end
+	return known
 end
 
 -- Does a world point keep `gap` studs off the placement's collision (outside every piece, `gap` from its outline)?
@@ -194,7 +229,11 @@ local function offCollision(entry: any, x: number, z: number, gap: number): bool
 	if deck then
 		return true
 	end
-	for _, pt in outline(entry, false) do
+	local around = walls(entry)
+	if boxDist(around, x, z) >= gap then
+		return true
+	end
+	for _, pt in around do
 		if math.sqrt((pt[1] - x) ^ 2 + (pt[2] - z) ^ 2) < gap then
 			return false
 		end
@@ -803,16 +842,21 @@ describe("World models: R05 outposts and landmarks", function()
 						end
 					end
 					for _, entry in entries do
-						for _, piece in footprint(entry) do
-							for _, pt in points do
-								-- (rock hanging over a Build does not touch it: the Moss Cave's veil, 16 high, under
-								-- the arch of the bears' ravine)
-								local hit = piece.z[1] < 17 and inside(piece.pts, pt[1] + ox, pt[2] + oz)
-								expect(`{entry.placement.id} {b.name} {hit}`).toBe(
-									`{entry.placement.id} {b.name} false`
-								)
+						local hit = false
+						local near: { { number } } = {} -- (inside a piece is inside the box round them all)
+						for _, pt in points do
+							if boxDist(walls(entry), pt[1] + ox, pt[2] + oz) <= 0 then
+								table.insert(near, pt)
 							end
 						end
+						for _, piece in footprint(entry) do
+							for _, pt in near do
+								-- (rock hanging over a Build does not touch it: the Moss Cave's veil, 16 high, under
+								-- the arch of the bears' ravine)
+								hit = hit or (piece.z[1] < 17 and inside(piece.pts, pt[1] + ox, pt[2] + oz))
+							end
+						end
+						expect(`{entry.placement.id} {b.name} {hit}`).toBe(`{entry.placement.id} {b.name} false`)
 					end
 				end
 			end
@@ -895,6 +939,9 @@ describe("World models: R08 monster camps", function()
 				continue
 			end
 			for _, pts in obstacles(entry) do
+				if boxDist(pts, x, z) >= best then
+					continue -- (no nearer than what is known)
+				end
 				if inside(pts, x, z) then
 					return 0
 				end
