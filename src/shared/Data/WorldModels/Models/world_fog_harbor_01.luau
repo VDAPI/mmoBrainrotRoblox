@@ -6,8 +6,8 @@
 return {
 	model = "world_fog_harbor_01",
 	box = { min = { -106.43, -44.38, -4 }, max = { 89, 66.49, 27.47 } },
-	tris = 30398,
-	meshMax = 8702,
+	tris = 30602,
+	meshMax = 8714,
 	colors = {
 		["port_belki"] = "#3B2A1F",
 		["port_braz"] = "#8E6A3A",

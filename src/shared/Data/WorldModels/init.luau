@@ -968,12 +968,6 @@ table.insert(PLACEMENTS, {
 		{ x = 8, y = 32, rIn = 5, rOut = 13, h = 0.4, material = "Sand" },
 		{ x = 12, y = 9, rIn = 5, rOut = 12, h = 0.6, material = "Sand" },
 		{ x = -28, y = 9, rIn = 3, rOut = 9, h = 0.3, material = "Sand" },
-		-- 2026-12-24: the wind's dune in the gully's mouth over the driftwood trunk and the shell mound, which left the way
-		-- in 6 wide: walked over now
-		{ x = -9, y = -45.5, rIn = 8, rOut = 15, h = 4.3, material = "Sand", over = true },
-		{ x = -13, y = -28.5, rIn = 4, rOut = 7, h = 3, material = "Sand", over = true }, -- against the shell mound
-		{ x = -14.3, y = -43.5, rIn = 3.5, rOut = 9, h = 5.25, material = "Sand", over = true },
-		{ x = -10.5, y = -37.5, rIn = 5, rOut = 9, h = 4.9, material = "Sand", over = true }, -- its tail over the last shells
 		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
 		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
@@ -995,11 +989,11 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "coast_crabcove",
 		kind = "swampToad",
-		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out past the
-		-- shell mound (-13, -46) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
+		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out between
+		-- the great empty shell and the driftwood trunk (-18, -48) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
 		plaza = { { -28.7, -27.4, 12.3 } },
 		elite = { x = -8, y = 18, r = 17, variant = "elite" },
-		gate = { -28, -46 },
+		gate = { -12, -44 },
 		door = { -8, -56 },
 	},
 })

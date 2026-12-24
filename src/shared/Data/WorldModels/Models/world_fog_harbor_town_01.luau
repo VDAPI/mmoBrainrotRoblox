@@ -6,7 +6,7 @@
 return {
 	model = "world_fog_harbor_town_01",
 	box = { min = { -106, -104, -3.2 }, max = { 111.68, 50.09, 43.25 } },
-	tris = 31871,
+	tris = 31915,
 	meshMax = 11935,
 	colors = {
 		["portmiasto_belki"] = "#3B2A1F",

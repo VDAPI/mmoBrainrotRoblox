@@ -2697,7 +2697,11 @@ def crab_collision(objs, spec):
     ns = art_namespace(spec['art_build'], extra=('--ver', 'v02'))
     gz = ns['gz']
     out = []
-    for poly in (ns['CLIFF_L'], ns['CLIFF_R']):
+    for poly, mouth in ((ns['CLIFF_L'], -1), (ns['CLIFF_R'], 0)):
+        poly = list(poly)      # a box reaches its half depth past its ends: at the gully's mouth not past the end boulders
+        p, q = poly[mouth], poly[-2 if mouth else 1]
+        t = 3.5 / math.hypot(q[0] - p[0], q[1] - p[1])
+        poly[mouth] = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
         for a, b_ in zip(poly, poly[1:]):
             mx, my = (a[0] + b_[0]) / 2, (a[1] + b_[1]) / 2
             dx, dy = b_[0] - a[0], b_[1] - a[1]
@@ -2736,19 +2740,21 @@ def crab_collision(objs, spec):
             rotated_box(12.4, 8.4, 3.2, 0.6, (-1.0, 4.8), -54.4), rotated_box(15.4, 10.6, 1.9, 0.5, (-1.0, 2.6), -22.9)]
     out.append(box((19.8, 24.2), (-17.0, 6.0), (2.0, 3.0)))
     out.append(ladder_truss((19.8, 4.0, 0.0), -1.02, 0.0, -2.0, 3.0))  # the ladder down to the water at its end
-    out.append(cyl((-3.0, -30.0), 5.0, (2.0, round(gz(-3, -30) + 3.0, 1))))
+    sx, sy = ns['SHELL']
+    out.append(cyl((sx, sy), 5.0, (2.0, round(gz(sx, sy) + 3.0, 1))))
     out += cluster_boxes(objs, {'names': ['kraby_oboz'], 'gap': 0.4, 'min': 2.4, 'minh': 1.0, 'top': 9,
                                 'region': lambda x, y: y < 0})
     out += cluster_boxes(objs, {'names': ['kraby_muszle'], 'gap': 0.3, 'min': 3.6, 'minh': 1.2, 'top': 7,
-                                'region': lambda x, y: math.hypot(x + 3, y + 30) > 7})
-    # the big uprooted trunk at the path's end (build.py `driftwood`: (-13, -43.5) .. (0, -47), r 1.1, its roots
-    # fanned round the west end) by its own shapes: the cluster's box round it closed the path into the cove
-    trunk = lambda x, y: -16.0 < x < 2.0 and -50.0 < y < -40.0
+                                'region': lambda x, y: math.hypot(x - sx, y - sy) > 7})
+    # the big uprooted trunk west of the gully's mouth (build.py TRUNK, r 1.1, its roots fanned round the first end) by
+    # its own shapes: the cluster's box round it would close the walk behind it
+    (tx0, ty0), (tx1, ty1) = ns['TRUNK']
+    trunk = lambda x, y: tx0 - 3.0 < x < tx1 + 3.0 and ty1 - 3.0 < y < ty0 + 3.0
     out += cluster_boxes(objs, {'names': ['kraby_drewno'], 'gap': 0.4, 'min': 3.0, 'minh': 1.0, 'top': 6,
                                 'region': lambda x, y: not trunk(x, y)})
-    tz = gz(-6.0, -46.0)
-    out.append(seg_box((-13.0, -43.5), (0.0, -47.0), 1.2, (round(tz - 0.4, 1), round(tz + 2.0, 1))))
-    out.append(cyl((-13.5, -43.5), 2.6, (round(tz - 0.4, 1), round(tz + 3.2, 1))))
+    tz = gz((tx0 + tx1) / 2, (ty0 + ty1) / 2)
+    out.append(seg_box((tx0, ty0), (tx1, ty1), 1.1, (round(tz - 0.4, 1), round(tz + 2.0, 1))))
+    out.append(cyl((round(tx0 - 0.5, 2), ty0), 2.2, (round(tz - 0.4, 1), round(tz + 3.2, 1))))
     return out
 
 

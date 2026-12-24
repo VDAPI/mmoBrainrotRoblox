@@ -150,7 +150,7 @@ zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
 
 - Grobowce: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
   Aleja między posągami nadal wymaga skoku, wejściem jest zaspa.
-- Zatoka: wydma w wylocie wąwozu, na kłodzie i kopcu muszli. Wąwóz między skałami ma 16.
+- Zatoka: od v02 modelu bez wydmy: pień leży pod ścianą, kopiec muszli przy drugiej, wejście nadal ma 16.
 - Krąg: między ołtarzem a bramą mieści się wolne koło 14, bo ołtarz stoi pośrodku. Koło 18 w tym miejscu wymagałoby
   skali ok. 1,9, a wtedy nasyp sięga koryta strumienia pod wschodnim zboczem. `fill` daje kolizję ołtarzowi i pniu głogu.
 
