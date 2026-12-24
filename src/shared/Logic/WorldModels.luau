@@ -242,6 +242,7 @@ function WorldModels.scaledPlacement(p: Placement): Placement
 			local copy = table.clone(hole)
 			copy.x, copy.y, copy.rx, copy.ry = hole.x * s, hole.y * s, hole.rx * s, hole.ry * s
 			copy.depth, copy.bank, copy.top = hole.depth * s, opt(hole.bank, s), opt(hole.top, s)
+			copy.water = opt(hole.water, s)
 			holes[i] = copy
 		end
 		out.holes = holes

@@ -3195,7 +3195,7 @@ R11 = {
         'art': 'latarnia-cypla/v01.glb', 'source': 'swiat.latarnia-cypla v01', 'prefix': 'latarnia',
         'art_build': 'latarnia-cypla/build.py',
         'drop': ['world_cape_lighthouse_01__ref'],
-        'relief': {'names': ['latarnia_cypel'], 'least': -0.5, 'step': 3.0, 'even': 0.8},
+        'relief': {'names': ['latarnia_cypel'], 'least': -0.5, 'cap': lambda x, y: 0.0, 'step': 3.0, 'even': 0.8},
         'mats': dict(R11_MAT, mokry='Slate', skala='Slate', kamien='Cobblestone', k_dark='Cobblestone'),
         'shadowless': ['latarnia_latarnia', 'latarnia_okno', 'latarnia_ogien', 'latarnia_siec', 'latarnia_lina',
                        'latarnia_wodorost'],

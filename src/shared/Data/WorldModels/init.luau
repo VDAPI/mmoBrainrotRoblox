@@ -596,6 +596,7 @@ local PLACEMENTS: { Placement } = {
 			-- the mud between the island and the shore a step under the boardwalk's logs (2.8), the bank west of it
 			{ x = 0, y = -37, rIn = 15, rOut = 21, h = 1.9, material = "Mud" },
 			{ x = -32, y = -47, rIn = 15, rOut = 23, h = 1.0, material = "Mud" },
+			{ x = -30, y = 3, rIn = 9, rOut = 14, h = 0.4, material = "Mud" }, -- under the west hut's mound
 		},
 		deck = 4.1, -- the entrance boardwalk and the first logs of its two branches: walked floors
 		clear = 62,
@@ -952,10 +953,18 @@ table.insert(PLACEMENTS, {
 		{ x = -29, y = -4, rIn = 6, rOut = 11, h = 0.6, material = "Sand" },
 		{ x = 50, y = -6, rIn = 8, rOut = 13, h = 2.8, material = "Sand" },
 		{ x = -46, y = -5, rIn = 9, rOut = 15, h = 2.4, material = "Sand" },
-		{ x = -8, y = 18, rIn = 19.5, rOut = 27, h = 0.8, material = "Sand" }, -- the sandbar (2026-12-23)
+		-- the sandbar (2026-12-23) under the Elite's circle; its spits and shoals round it (2026-12-24: a perfect round)
+		{ x = -8, y = 18, rIn = 18, rOut = 23, h = 0.8, material = "Sand" },
+		{ x = -25, y = 27, rIn = 6, rOut = 13, h = 0.5, material = "Sand" },
+		{ x = 8, y = 32, rIn = 5, rOut = 13, h = 0.4, material = "Sand" },
+		{ x = 12, y = 9, rIn = 5, rOut = 12, h = 0.6, material = "Sand" },
+		{ x = -28, y = 9, rIn = 3, rOut = 9, h = 0.3, material = "Sand" },
 		-- 2026-12-24: the wind's dune in the gully's mouth over the driftwood trunk and the shell mound, which left the way
 		-- in 6 wide: walked over now
-		{ x = -9, y = -45.5, rIn = 8, rOut = 15, h = 5.25, material = "Sand" },
+		{ x = -9, y = -45.5, rIn = 8, rOut = 15, h = 4.3, material = "Sand", over = true },
+		{ x = -13, y = -28.5, rIn = 4, rOut = 7, h = 3, material = "Sand", over = true }, -- against the shell mound
+		{ x = -14.3, y = -43.5, rIn = 3.5, rOut = 9, h = 5.25, material = "Sand", over = true },
+		{ x = -10.5, y = -37.5, rIn = 5, rOut = 9, h = 4.9, material = "Sand", over = true }, -- its tail over the last shells
 		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
 		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
@@ -1247,7 +1256,12 @@ table.insert(PLACEMENTS, {
 		sink = 0, -- (the cobbles lie 0.1 up: 2026-12-24, 0.2 buried them)
 	},
 	-- the terrain's flat (Data/Terrain/ashen; a pad would reach into the chimney alley's circle east of the walls)
-	pads = {},
+	-- the feet of four heaps of rubble past the paving's edge (2026-12-24)
+	pads = {
+		{ x = -61.5, y = 3.4, rIn = 3, rOut = 8, h = 0.3, material = "Ground" },
+		{ x = 53.5, y = 25, rIn = 4, rOut = 9, h = 0.4, material = "Ground" },
+		{ x = 23.4, y = -47.5, rIn = 3, rOut = 7, h = 0.05, material = "Ground" },
+	},
 	-- the dry moat before the south wall (its straight part and its round ends; the model's own banks and floor)
 	holes = {
 		{ x = 0, y = -58, rx = 60, ry = 5.6, depth = 3.7, rect = true } :: Types.Hole,
@@ -1297,6 +1311,7 @@ table.insert(PLACEMENTS, {
 		-- the main road's two mouths out of the bowl (2026-12-24)
 		{ x = -64, y = -10, rIn = 11, rOut = 16, h = -0.3, material = "Ground" },
 		{ x = 63, y = -15, rIn = 10, rOut = 15, h = -0.3, material = "Ground" },
+		{ x = -56, y = 46, rIn = 4, rOut = 9, h = 0.4, material = "Ground" }, -- a spruce's foot
 		{ x = 60, y = 40, rIn = 6, rOut = 11, h = 1.3, material = "Ground" }, -- the way down from the stone ring to the yard
 	},
 	clear = 72,
@@ -1379,7 +1394,7 @@ table.insert(PLACEMENTS, {
 	at = { x = -420, z = -745 },
 	rot = 180,
 	-- the courtyard's flat (Data/Terrain/duskwood: the mouth's level)
-	ground = { samples = { { 0, -10 }, { -20, -40 }, { 20, -40 }, { 0, -60 } }, sink = 0.2 },
+	ground = { samples = { { 0, -10 }, { -20, -40 }, { 20, -40 }, { 0, -60 } }, sink = -0.05 },
 	pads = {},
 	clear = 88, -- out to its wings' buttresses
 	persistent = false,
@@ -1490,6 +1505,11 @@ table.insert(PLACEMENTS, {
 		{ x = 58, y = 14, rIn = 14, rOut = 20, h = 0, material = "Grass", keep = true },
 		{ x = 30, y = 26, rIn = 12, rOut = 16, h = 0, material = "Grass", keep = true },
 		{ x = 5, y = -52, rIn = 14, rOut = 20, h = 0, material = "Grass", keep = true },
+		-- trodden earth where the model's paths end in a straight cut: on to the village road and a cottage's door
+		{ x = 10.5, y = -31.5, rIn = 4.5, rOut = 7, h = 0, material = "Ground" },
+		{ x = 4.5, y = -8, rIn = 4.5, rOut = 7, h = 0, material = "Ground" },
+		{ x = -2, y = 12.5, rIn = 5, rOut = 8, h = 0, material = "Ground" },
+		{ x = -42, y = -25, rIn = 3, rOut = 5, h = 0, material = "Ground" },
 		-- the bank behind the mill, its wing, the round cottage and the jetty's wall: it falls 1 to 2.6 there
 		{ x = -28, y = 34, rIn = 10, rOut = 13, h = 0, material = "Grass", keep = true },
 		{ x = -64, y = 32, rIn = 8, rOut = 12, h = 0, material = "Grass", keep = true },
@@ -1622,6 +1642,8 @@ table.insert(PLACEMENTS, {
 	holes = {
 		{ x = -49, y = -14, rx = 8, ry = 46, depth = 0.1, rect = true },
 		{ x = -38, y = 32, rx = 13, ry = 12, depth = 0.1, rect = true },
+		-- 2026-12-24: the fall's own basin, open to the pond (its water 0.8 under the base): the fall came down on the bank
+		{ x = -32, y = 30, rx = 9, ry = 8.5, depth = 4.5, edge = 0.45, water = -0.8 },
 		{ x = -1, y = 48, rx = 14, ry = 12, depth = 0.1, rect = true },
 	},
 	clear = 84,
@@ -1897,7 +1919,7 @@ table.insert(PLACEMENTS, {
 	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = -0.18 },
 	-- (the ground up to the foot of the spruce outside the rocks)
-	pads = { { x = 57, y = -54, rIn = 3, rOut = 10, h = 14.2, material = "Grass" } },
+	pads = { { x = 57, y = -54, rIn = 3, rOut = 10, h = 14.5, material = "Grass" } },
 	clear = 88,
 	persistent = false,
 	sites = { "bearHollow" },

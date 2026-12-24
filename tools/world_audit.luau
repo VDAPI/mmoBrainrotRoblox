@@ -216,6 +216,9 @@ for _, entry in entries do
 			local fill = WorldModels.holeFill(hole, bx, by, base :: number)
 			if fill then
 				c.h = math.min(c.h, fill + LIFT)
+				if hole.water then
+					c.w = (base :: number) + hole.water
+				end
 			end
 		end)
 	end

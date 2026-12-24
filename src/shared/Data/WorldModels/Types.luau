@@ -88,6 +88,7 @@ export type Hole = {
 	edge: number?,
 	bank: number?,
 	top: number?, -- 2026-12-23: how high over the base the ground above it goes too (64; a hall cut into a hill)
+	water: number?, -- 2026-12-24: filled with water up to this height over the base (a fall's basin)
 }
 
 -- Where it stands. Exactly one of `at` (map-relative studs on `map`, its open-world offset), `world` (world studs) or
