@@ -1,7 +1,7 @@
 """Measures the dragon (postac.pet_smok): triangles by part, size, and what the game's own flight does to it: how much of the
 harness, the wings' skins and the ribs sinks into the body, and how far the skins leave their ribs.
 
-  python smok_qa.py --out DIR --frames DIR        (frames: pet_dragon_<scenario>.json of qa_motion.luau)"""
+  python smok_qa.py --out DIR --frames DIR        (frames: pet_drake_<scenario>.json of qa_motion.luau)"""
 
 import argparse
 import glob

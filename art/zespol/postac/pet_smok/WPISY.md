@@ -25,3 +25,7 @@ Odtworzenie: `python tools/pets/build.py dragon --no-preview --out DIR` (wariant
 `DIR/pet_dragon.json` do `tools/anim/rigs/`, `lune run tools/pets/qa_motion.luau pet_dragon fly 2,2.15,2.3,2.45 >
 FR/pet_dragon_fly.json` (tak samo `flyfast` i `run`), `python tools/pets/smok_qa.py --out DIR --frames FR`,
 `python tools/pets/plansza_smok.py --glb GLB --frames FR [--old GLB --old-name v2] --mode widoki|zblizenie|szczegoly|ruch|kamera|przed_po|ikona --out PNG`.
+
+## Integracja (R15, 2026-12-24)
+Model wchodzi pod nazwą `pet_drake` (GLB ten sam, zmienione tylko nazwy), kosmetyk zostaje `pet_dragon`: do importu gra pokazuje starego Smoczka
+z jego wpisem `PetRigs`. Stary GLB i zrzut zostają do tego czasu. Punkty 1–3 wyżej opisują pierwszy zamiar (ta sama nazwa).

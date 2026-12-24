@@ -325,6 +325,7 @@ T.describe("Pets: their size in the game", function()
 			pet_wisp = 1.5,
 			pet_cat = 1.4,
 			pet_dragon = 1.75,
+			pet_drake = 1.75,
 			pet_frog = 1.2,
 		}
 		for _, model in PetRigs.models() do
@@ -426,7 +427,9 @@ T.describe("Pets: what the motions do", function()
 	end)
 
 	T.it("the owls and the dragon beat their wings up and down", function()
-		for model, wing in { pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R" } do
+		for model, wing in
+			{ pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R", pet_drake = "WingA2R" }
+		do
 			local rig = rigOf(model)
 			local m = makeMotion(model, 4)
 			local hi, lo = -math.huge, math.huge

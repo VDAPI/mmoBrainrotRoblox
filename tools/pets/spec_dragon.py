@@ -1,4 +1,4 @@
-"""The dragon (pet_dragon, flies; postac.pet_smok v1, owner 2026-12-24: a young predator, not a green puppy), 2.4 studs in the
+"""The dragon (pet_drake, worn by the cosmetic pet_dragon, flies; postac.pet_smok v1, owner 2026-12-24: a young predator, not a green puppy), 2.4 studs in the
 game on the bones of the first dragon (the same names, Logic/PetMotion's `dragon` flies it). An angular head hewn from flat
 planes under a stern brow, a fan of spikes behind it, a long neck over a deep chest; bottle-green scales with dark edges,
 some of them solid on the outline, plates of old gold from the throat to the tail. Its mark from behind: torn wings on
@@ -115,7 +115,7 @@ class Tube:
 
 
 class Dragon(Quad):
-    ID = 'pet_dragon'
+    ID = 'pet_drake'
     VARIANT = 'a'
     BOX = ((-0.62, -2.8, -0.02), (0.62, 1.2, 2.3))
     VOXEL = 0.0125

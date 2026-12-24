@@ -4,7 +4,7 @@
   python plansza_smok.py --glb GLB --frames DIR --mode szybko|widoki|zblizenie|szczegoly|ruch|kamera|przed_po|ikona --title T --out PNG
     [--outfit GLB] [--old GLB] [--px 330] [--samples 12]
 
-DIR holds pet_dragon_{fly,flyfast,run}.json (lune run tools/pets/qa_motion.luau pet_dragon fly 1,1.15,...)."""
+DIR holds pet_drake_{fly,flyfast,run}.json (lune run tools/pets/qa_motion.luau pet_drake fly 1,1.15,...)."""
 
 import argparse
 import json
@@ -44,7 +44,7 @@ def main():
         labels.append(label)
 
     def frames(name):
-        return json.load(open(f'{a.frames}/pet_dragon_{name}.json'))['frames']
+        return json.load(open(f'{a.frames}/pet_drake_{name}.json'))['frames']
 
     def floor(z=None):
         f = bpy.data.objects['__floor']
