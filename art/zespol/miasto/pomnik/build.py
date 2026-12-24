@@ -23,6 +23,8 @@ Transparency 0.35). Point lights are exported as empties `light_N`. Main entranc
 
 python3 art/zespol/miasto/pomnik/build.py A|A2|B         -> vA.glb / vA2.glb / vB.glb + triangle count
 (A2 = A with the R09 review fixes; A stays reproducible as delivered)
+python3 art/zespol/miasto/pomnik/build.py 5              -> v5.glb (R25: A2 raised to ~43 studs, two-tier octagonal
+plinth with niches and class reliefs, founder 1.5x, four big fire bowls on the plinth's corner piers)
 python3 art/zespol/miasto/pomnik/build.py A|B render N   -> also renders shot N (1..3) to vA_N.png / vB_N.png
 """
 import bpy, bmesh, math, os, sys, random
@@ -31,8 +33,9 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAR = (sys.argv[1] if len(sys.argv) > 1 else 'A').upper()
 VERSION = 'v' + VAR
-IS_A = VAR.startswith('A')
-A2 = VAR == 'A2'   # R09 review fixes (sword, chest gilding, class figures, lanterns)
+V5 = VAR == '5'    # R25: taller two-tier plinth, bigger founder, fire bowls on the corner piers
+IS_A = VAR.startswith('A') or V5
+A2 = VAR == 'A2' or V5   # R09 review fixes (sword, chest gilding, class figures, lanterns)
 PI = math.pi
 
 
@@ -203,6 +206,8 @@ def lathe(prof, m, segs=24, c=(0, 0, 0), a0=0.0, a1=None, phase=0.0):
         bm.faces.new(rings[-1])
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5)
+    if V5:                 # the profile's axis segment leaves a loose edge
+        bmesh.ops.delete(bm, geom=[e for e in bm.edges if not e.link_faces], context='EDGES')
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return link(bm, m)
 
@@ -266,6 +271,8 @@ def flat_poly(pts, z0, z1, m):
     for i in range(n):
         j = (i + 1) % n
         bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    if V5:                 # a closed solid, so the outward side is never a guess
+        bm.faces.new(lo[::-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return link(bm, m)
 
@@ -296,6 +303,21 @@ def sword(hand, d, L=3.3, w=0.17, m_blade='Blade', guard_axis=None, guard=0.55):
     b0 = h + d * 0.38
     tube([b0, b0 + d * L * 0.82, b0 + d * L], [(w, 0.05), (w * 0.85, 0.045), (0.01, 0.01)], m_blade, segs=4,
          side=ga, phase=0.0)
+
+
+def sword_slant(hand, d, L, w):
+    """V5 sword: broad leaf blade, the guard only two stubs folded down along the grip (never a cross bar)."""
+    d, h = Vector(d).normalized(), Vector(hand)
+    ga = Vector((0, -1, 0))
+    ga = (Vector((0.75, -0.55, 0.0)) - d * Vector((0.75, -0.55, 0.0)).dot(d)).normalized()   # flat of the blade to the front
+    tube([h - d * 0.5, h + d * 0.3], [0.085, 0.085], 'StatueD', segs=5)
+    ellip(tuple(h - d * 0.56), (0.14, 0.14, 0.14), 'Gold', sub=1)
+    g = h + d * 0.42
+    for sx in (-1, 1):
+        tube([g, g + ga * sx * 0.21 - d * 0.12, g + ga * sx * 0.25 - d * 0.42], [0.1, 0.09, 0.03], 'Gold', segs=4, side=d)
+    b0 = h + d * 0.4
+    tube([b0, b0 + d * L * 0.12, b0 + d * L * 0.6, b0 + d * L * 0.84, b0 + d * L],
+         [(w * 0.72, 0.06), (w * 0.8, 0.07), (w, 0.065), (w * 0.8, 0.05), (0.01, 0.01)], 'Blade', segs=4, side=ga)
 
 
 def limb(a, b, c, r, m, segs=6):
@@ -336,6 +358,9 @@ def cloak(m, z_top=4.6, z_bot=0.15, r_top=0.8, r_bot=1.6, a0=0.15, a1=PI - 0.15,
             bm.faces.new((grid[i][2 * k], grid[i + 1][2 * k], grid[i + 1][2 * k + 1], grid[i][2 * k + 1]))
     for k in range(segs):      # bottom edge
         bm.faces.new((grid[rows][2 * k], grid[rows][2 * k + 2], grid[rows][2 * k + 3], grid[rows][2 * k + 1]))
+    if V5:                     # top edge, so the shell is closed
+        for k in range(segs):
+            bm.faces.new((grid[0][2 * k], grid[0][2 * k + 1], grid[0][2 * k + 3], grid[0][2 * k + 2]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     link(bm, m)
 
@@ -375,6 +400,10 @@ def figure_founder(sword_pose='raised'):
         box((0.74, 0.06, 0.14), (0, -0.88, 1.42), 'Gold', rot=(-0.1, 0, 0))
     else:
         bb(-0.09, 0.09, -1.0, -0.94, 1.4, 2.95, 'Gold')                                             # flap trim
+    if V5:   # dark hanging plates between the flap and the hips, gilded shoulder rims: reads from the square
+        for sx in (-1, 1):
+            box((0.3, 0.07, 1.15), (sx * 0.68, -0.62, 2.25), D, rot=(-0.17, 0, sx * 0.75))
+            box((0.62, 0.8, 0.09), (sx * 0.98, -0.02, 4.3), 'Gold', rot=(0, sx * 0.45, 0))
     torso(S)
     ring(0.6, 0.7, 2.92, 3.14, D, segs=10)                                                         # belt
     if A2:   # dark buckle, chest badge = the shield's crest rhomb
@@ -384,7 +413,13 @@ def figure_founder(sword_pose='raised'):
         box((0.24, 0.08, 0.22), (0, -0.7, 3.03), 'Gold')                                           # buckle
         prism([(-0.22, 0), (0.22, 0), (0, -0.5)], 0.06, (0, -0.5, 4.3), 'Gold', rot=(0, 0, 0))    # chest chevron
     pauldrons(S, s=0.42)
-    cloak(D, z_top=4.65, r_top=0.88, r_bot=1.75, back=0.45, sway=0.18)
+    if V5:   # kept over the narrower plinth top, blown a little to the shield side
+        cloak(D, z_top=4.7, z_bot=0.1, r_top=0.92, r_bot=1.42, back=0.3, sway=0.3)
+        with xf((0.12, 1.1, 3.0)):          # crest on the back of the cloak
+            for w_, h_, dy, m_ in ((0.5, 0.8, 0.0, S), (0.32, 0.52, 0.06, 'Gold')):
+                prism([(0, h_), (w_, 0), (0, -h_), (-w_, 0)], 0.2, (0, dy, 0), m_, rot=(0.17, 0, 0))
+    else:
+        cloak(D, z_top=4.65, r_top=0.88, r_bot=1.75, back=0.45, sway=0.18)
     lathe([(0.4, 4.45), (0.78, 4.5), (0.6, 4.82), (0.38, 4.8)], D, segs=10)                       # cloak collar
     head(S, beard=True, r=(0.34, 0.37, 0.43))
     lathe([(0.33, 5.52), (0.4, 5.52), (0.4, 5.72), (0.33, 5.72)], 'Gold', segs=10)               # crown band
@@ -395,7 +430,9 @@ def figure_founder(sword_pose='raised'):
         # right arm (-X) raised forward and up; blade tilted forward so it never reads as a cross
         limb((-0.82, 0.0, 4.45), (-1.42, -0.28, 5.1), (-1.5, -0.68, 5.8), (0.23, 0.2, 0.15), S)
         ellip((-1.5, -0.72, 5.9), (0.17, 0.17, 0.19), S, sub=1)
-        if A2:   # blade leaned ~35 deg sideways (outwards), short guard: no cross against the sky
+        if V5:
+            sword_slant((-1.5, -0.74, 5.95), (-0.5, -0.2, 0.9), L=3.45, w=0.25)
+        elif A2:   # blade leaned ~35 deg sideways (outwards), short guard: no cross against the sky
             sword((-1.5, -0.74, 5.95), (-0.55, -0.35, 0.75), L=2.9, guard=0.33)
         else:
             sword((-1.5, -0.74, 5.95), (-0.25, -0.55, 0.8), L=2.9)
@@ -649,42 +686,177 @@ def plaque(x, y, z, w, h, yaw=0.0):
             box((w * (0.75 - 0.15 * i), 0.04, 0.09), (0, -0.14, h * 0.25 - i * h * 0.25), 'Gold')
 
 
-# ================================================================ VERSION A
-def build_A():
-    global LIGHTS, CAMS, ARRIVE
-    rr = random.Random(11)
-    # paving disc and mosaic
-    lathe([(0, -0.1), (19.3, -0.1), (19.3, 0.05), (0, 0.05)], 'Pave', segs=40)
-    ring(18.5, 19.35, 0.05, 0.1, 'StoneDD', segs=40)
-    ring(13.4, 13.9, 0.05, 0.1, 'StoneL', segs=40)
-    rose(13.35, 22.0, 18.0, 2.3, 1.3)
-    sec('paving')
-    # lower basin
-    lathe([(0, 0), (12.0, 0), (12.0, 0.4), (0, 0.4)], 'StoneDD', segs=40)
-    ring(12.9, 13.4, 0.0, 0.45, 'StoneD', segs=40)
-    ring(11.9, 13.05, 0.0, 1.6, 'StoneM', segs=40)
-    lathe([(11.6, 1.6), (13.35, 1.6), (13.5, 1.8), (13.35, 2.0), (11.7, 2.0), (11.5, 1.8)], 'StoneL', segs=40)
-    lathe([(0, 1.12), (11.92, 1.12), (11.92, 1.22), (0, 1.22)], 'Water', segs=40)
-    for k in range(8):     # pilasters between the steps
-        a = PI / 8 + k * PI / 4
-        box((0.5, 1.2, 1.5), polar(13.1, a, 0.8), 'StoneD', rot=(0, 0, a))
-    for k in range(14):    # moss and dark weathering on the rim
-        a = rr.uniform(0, 2 * PI)
-        if min(abs((a % (PI / 2)) - 0), abs((a % (PI / 2)) - PI / 2)) < 0.3:
-            continue
-        p = polar(13.15, a)
-        moss(p[0], p[1], 0.35, rr.uniform(0.4, 0.7), 40 + k)
-    sec('basin')
-    # steps from four sides up to the walkable rim, a submerged ledge inside
+# ================================================================ V5: bowl, two-tier plinth, founder
+def octo(ap, z0, z1, m, ap2=None, chamfer=0.0):
+    """Octagonal drum by apothem, faces on the axes and the diagonals."""
+    k = 1 / math.cos(PI / 8)
+    r0, r1 = ap * k, (ap if ap2 is None else ap2) * k
+    prof = [(0, z0), (r0, z0)]
+    prof += [(r1, z1 - chamfer), (r1 - chamfer, z1)] if chamfer else [(r1, z1)]
+    lathe(prof + [(0, z1)], m, segs=8, phase=PI / 8)
+
+
+def block(x0, x1, y0, y1, z0, z1, m, c=0.14):
+    """Stone block with chamfered upright corners only (28 triangles)."""
+    flat_poly([(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c),
+               (x0, y0 + c)], z0, z1, m)
+
+
+def niche(z0, z1, w_out, w_in, z_in, z_spring, y0, y1, m):
+    """Arched frame between y0 (front) and y1; opening from z_in up to a round arch springing at z_spring."""
+    r = w_in / 2
+    arc = [(r * math.cos(t), z_spring + r * math.sin(t)) for t in (PI * i / 6 for i in range(7))]
+    out = [(-w_out / 2, z_in), (-w_out / 2, z1), (w_out / 2, z1), (w_out / 2, z_in), (r, z_in)] + arc + [(-r, z_in)]
+    prism(out, y1 - y0, (0, (y0 + y1) / 2, 0), m)
+    bb(-w_out / 2, w_out / 2, y0, y1, z0, z_in, 'StoneM')
+    bb(-w_in / 2 - 0.22, w_in / 2 + 0.22, y0 - 0.22, y0 + 0.1, z_in - 0.3, z_in, 'StoneL')                    # sill
+    prism([(-0.26, 0.62), (0.26, 0.62), (0.17, -0.12), (-0.17, -0.12)], 0.22, (0, y0 - 0.06, z_spring + r), 'StoneL')
+
+
+def relief(name, y):
+    """Half-length bas-relief of a class (about 2 wide, 3.7 high) with its attribute gilded; faces local -Y."""
+    S, D = 'Statue', 'StatueD'
+    bust = [(-0.98, 0), (-0.98, 1.35), (-0.8, 1.75), (-0.3, 2.0), (0.3, 2.0), (0.8, 1.75), (0.98, 1.35), (0.98, 0)]
+    prism(bust, 0.4, (0, y - 0.1, 0), S)
+
+    def disc(r, x, z, d, m, n=10, yy=0.0):
+        prism([(r * math.cos(2 * PI * i / n), r * math.sin(2 * PI * i / n)) for i in range(n)], d, (x, y + yy, z), m)
+    face = [(-0.3, 0.5), (0.3, 0.5), (0.36, 0.1), (0.2, -0.38), (-0.2, -0.38), (-0.36, 0.1)]
+    if name == 'warrior':
+        prism(face, 0.6, (0, y - 0.15, 2.4), S)
+        prism([(-0.46, -0.1), (-0.46, 0.35), (-0.2, 0.75), (0.2, 0.75), (0.46, 0.35), (0.46, -0.1), (0.3, 0.12),
+               (-0.3, 0.12)], 0.75, (0, y - 0.17, 2.45), D)                                                  # helmet
+        disc(0.8, 0.0, 0.95, 0.24, D, 12, -0.38)
+        disc(0.62, 0.0, 0.95, 0.12, 'Gold', 12, -0.52)
+        disc(0.24, 0.0, 0.95, 0.22, D, 8, -0.58)
+    elif name == 'mage':
+        prism(face, 0.6, (0, y - 0.15, 2.35), S)
+        prism([(-0.85, 0.0), (-0.42, 0.18), (-0.1, 1.15), (0.22, 1.3), (0.42, 0.18), (0.85, 0.0)], 0.7,
+              (0, y - 0.17, 2.6), D)                                                                         # hat
+        prism([(-0.8, 0.0), (-0.72, 0.8), (0, 0.6), (0.72, 0.8), (0.8, 0.0), (0, -0.2)], 0.2, (0, y - 0.4, 0.5), 'Gold')
+        disc(0.3, 0.0, 1.45, 0.3, 'Gold', 8, -0.4)
+    elif name == 'hunter':
+        prism([(-0.62, -0.5), (-0.5, 0.35), (0.0, 0.95), (0.5, 0.35), (0.62, -0.5)], 0.62, (0, y - 0.15, 2.4), D)   # hood
+        prism([(px * 0.85, pz * 0.8) for px, pz in face], 0.3, (0, y - 0.42, 2.35), S)
+        bow = [(-0.9 + 0.75 * math.cos(t * PI / 2), 0.2 + 1.05 * (t + 1)) for t in (-1, -0.6, -0.2, 0.2, 0.6, 1)]
+        tube([(px + 0.35, y - 0.42, pz) for px, pz in bow], [0.07, 0.11, 0.13, 0.13, 0.11, 0.07], 'Gold', segs=4)
+        tube([(bow[0][0] + 0.35, y - 0.4, bow[0][1]), (bow[-1][0] + 0.35, y - 0.4, bow[-1][1])], [0.04, 0.04], 'Blade',
+             segs=3)
+    else:
+        prism(face, 0.6, (0, y - 0.15, 2.4), S)
+        prism([(-0.55, -0.6), (-0.52, 0.4), (-0.3, 0.72), (0.3, 0.72), (0.52, 0.4), (0.55, -0.6)], 0.3,
+              (0, y - 0.02, 2.4), D)                                                                         # cowl
+        star = [((0.82 if i % 2 == 0 else 0.5) * math.cos(PI * i / 8), (0.82 if i % 2 == 0 else 0.5) * math.sin(PI * i / 8))
+                for i in range(16)]
+        prism(star, 0.16, (0, y - 0.38, 0.95), 'Gold')
+        disc(0.32, 0.0, 0.95, 0.16, S, 8, -0.48)
+
+
+def drip(x, y, z_top, w, h):
+    """Tapering soot / water stain on a wall facing local -Y (y = wall face), hung from z_top."""
+    prism([(-w / 2, 0), (w / 2, 0), (w * 0.34, -h * 0.55), (w * 0.08, -h), (-w * 0.2, -h * 0.7)], 0.08,
+          (x, y, z_top), 'Soot')
+
+
+def big_fire(x, y, z, seed):
+    """Large corner fire bowl: iron dish r 1.6 on a stone foot, a tongue of flame ~3.6 high. Returns the light point."""
+    rr = random.Random(seed)
+    lathe([(0, 0), (0.95, 0), (0.55, 0.45), (0.6, 0.7), (0, 0.7)], 'StoneD', segs=6, c=(x, y, z))
+    lathe([(0, 0.62), (0.55, 0.62), (1.35, 1.15), (1.62, 1.75), (1.42, 1.75), (1.15, 1.4), (0, 1.35)], 'Iron', segs=8,
+          c=(x, y, z))
+    zf = z + 1.35
+    for i, (rad, h) in enumerate(((0.95, 3.5), (0.6, 2.4), (0.55, 1.8))):
+        a = i * PI + rr.uniform(-0.4, 0.4)
+        o = 0.0 if i == 0 else 0.7
+        cx, cy = x + o * math.cos(a), y + o * math.sin(a)
+        tw = rr.uniform(0, 2 * PI)
+        tube([(cx, cy, zf), (cx + 0.12 * math.cos(tw), cy + 0.12 * math.sin(tw), zf + h * 0.26),
+              (cx - 0.1 * math.cos(tw), cy - 0.1 * math.sin(tw), zf + h * 0.6),
+              (cx + 0.2 * math.cos(tw), cy + 0.2 * math.sin(tw), zf + h)],
+             [rad * 0.75, rad, rad * 0.5, 0.02], 'Flame', segs=5, side=(1, 0, 0))
+    return (x, y, z + 3.6)
+
+
+FIRES = []
+
+
+def upper_v5():
+    rr = random.Random(29)
+    # wider bowl on an octagonal drum (the class figures' pedestals start at r 7.6)
+    lathe([(0, 0.4), (4.4, 0.4), (4.4, 0.85), (4.0, 1.05), (4.0, 3.0), (0, 3.0)], 'StoneD', segs=8, phase=PI / 8)
+    for k in range(8):
+        a = k * PI / 4
+        box((0.24, 2.1, 1.5), polar(3.75, a, 2.0), 'StoneM', rot=(0, 0, a))
+    lathe([(0, 2.9), (3.8, 2.9), (6.0, 4.05), (6.85, 4.6), (6.95, 5.0), (6.5, 5.12), (6.25, 4.8), (0, 4.6)],
+          'StoneL', segs=32)
+    lathe([(0, 4.78), (6.55, 4.78), (6.55, 4.86), (0, 4.86)], 'Water', segs=14)
+    sec('bowl')
     for k in range(4):
         a = -PI / 2 + k * PI / 2
+        p, d = beast(polar(7.1, a, 4.75), a + PI / 2, 1.0)
+        stream(p, d, Vector(polar(10.6, a, 1.2)), arc=0.7)
+    sec('spouts')
+    # ---- lower tier: octagon z 4.6..13.6, arched niches on the axes, piers with fire bowls on the diagonals
+    octo(4.35, 4.5, 5.6, 'StoneD', 4.15)
+    octo(3.2, 5.6, 12.5, 'StoneDD')                                                                # niche backs
+    octo(4.05, 12.3, 12.75, 'StoneD')
+    octo(4.45, 12.75, 13.6, 'StoneL', chamfer=0.22)
+    for k, name in enumerate(('warrior', 'mage', 'hunter', 'priest')):
+        a = -PI / 2 + k * PI / 2
         with xf((0, 0, 0), a + PI / 2):
-            bb(-3.2, 3.2, -15.5, -13.2, 0.0, 0.68, 'StoneL', bevel=0.06)
-            bb(-3.2, 3.2, -14.45, -13.0, 0.0, 1.34, 'StoneL', bevel=0.06)
-            bb(-3.45, -3.2, -15.5, -13.0, 0.0, 0.7, 'StoneD')
-            bb(3.2, 3.45, -15.5, -13.0, 0.0, 0.7, 'StoneD')
-            bb(-2.6, 2.6, -11.95, -10.5, 0.4, 0.85, 'StoneL')
-    sec('steps')
+            niche(5.6, 12.3, 3.3, 2.3, 7.5, 10.45, -3.98, -3.15, 'StoneM')
+            with xf((0, 0, 7.5)):
+                relief(name, -3.3)
+            drip(0.0, -3.98, 6.3, 0.7, 0.75)
+            drip(-1.38, -3.98, 12.3, 0.45, 3.1 + 0.5 * (k % 2))
+            drip(1.36, -3.98, 12.3, 0.4, 2.2 + 0.7 * (k % 3))
+        p, d = beast(polar(4.15, a, 6.45), a + PI / 2, 0.6, 'StoneL', lo=True)
+        stream(p, d, Vector(polar(5.75, a, 4.84)), r0=0.11, r1=0.15, arc=0.3, n=5, foam=False)
+        # pier: stacked weathered blocks in three tones, cap, bowl of fire
+        b = a + PI / 4
+        with xf((0, 0, 0), b + PI / 2):
+            block(-1.3, 1.3, -5.5, -3.2, 4.5, 5.9, 'StoneD')
+            tones = ('StoneM', 'StoneL', 'StoneM', 'StoneD') if k % 2 else ('StoneL', 'StoneM', 'StoneD', 'StoneM')
+            zz = 5.9
+            for i, h in enumerate((1.9, 1.5, 1.75, 1.45)):
+                j = rr.uniform(-0.06, 0.06)
+                block(-1.08 + j, 1.08 + j, -5.25 - j, -3.0, zz, zz + h, tones[i])
+                zz += h
+            bb(-1.35, 1.35, -5.55, -2.9, 12.5, 13.0, 'StoneD')
+            block(-1.6, 1.6, -5.8, -2.8, 13.0, 13.75, 'StoneL', 0.3)
+            drip(0.55 - 1.0 * (k % 2), -5.27, 12.5, 0.42, 2.0 + 0.5 * (k % 3))
+        fp = polar(4.4, b)
+        FIRES.append(big_fire(fp[0], fp[1], 13.75, 500 + k))
+    sec('tier1')
+    # ---- upper tier: narrower octagon z 13.6..21.6 with corner ribs, plaque and gilded crests
+    octo(3.0, 13.6, 14.3, 'StoneD')
+    octo(2.75, 14.3, 14.9, 'StoneL', 2.45)
+    octo(2.4, 14.9, 17.1, 'StoneM', 2.36)
+    octo(2.3, 17.1, 19.9, 'StoneM', 2.26)
+    octo(2.46, 17.0, 17.25, 'StoneD')
+    octo(2.6, 19.9, 20.3, 'StoneD')
+    octo(2.75, 20.3, 21.0, 'StoneL', 3.1)
+    octo(3.2, 21.0, 21.6, 'StoneL', chamfer=0.15)
+    for k in range(8):
+        a = PI / 8 + k * PI / 4
+        box((0.42, 0.5, 5.0), polar(2.46, a, 17.4), 'StoneL', rot=(0, 0, a))
+    plaque(0, -2.42, 18.4, 1.35, 1.7)
+    for k in range(1, 4):
+        a = -PI / 2 + k * PI / 2
+        with xf(polar(2.3, a, 18.4), a + PI / 2):
+            prism([(0, 1.05), (0.66, 0), (0, -1.05), (-0.66, 0)], 0.2, (0, -0.02, 0), 'StoneL')
+            prism([(0, 0.68), (0.4, 0), (0, -0.68), (-0.4, 0)], 0.12, (0, -0.14, 0), 'Gold')
+    sec('tier2')
+    # founder, 1.5x the old one
+    with xf((0, 0, 21.6), 0.0, 14.25 / 6.0):
+        lathe([(0, 0), (1.25, 0), (1.2, 0.14), (0, 0.14)], 'StoneD', segs=10)
+        with xf((0, -0.05, 0.1)):
+            figure_founder('raised')
+    sec('founder')
+
+
+# ================================================================ bowl, plinth and founder of A / A2
+def upper_a():
     # upper bowl on a drum
     lathe([(0, 0.4), (3.4, 0.4), (3.4, 0.8), (3.0, 1.0), (3.0, 3.0), (0, 3.0)], 'StoneD', segs=8, phase=PI / 8)
     for k in range(8):
@@ -741,6 +913,48 @@ def build_A():
         lathe([(0, 0), (1.6, 0), (1.6, 0.18), (0, 0.18)], 'StoneD', segs=10)
         figure_founder('raised')
     sec('founder')
+
+
+# ================================================================ VERSION A
+def build_A():
+    global LIGHTS, CAMS, ARRIVE
+    rr = random.Random(11)
+    ps = 32 if V5 else 40
+    # paving disc and mosaic
+    lathe([(0, -0.1), (19.3, -0.1), (19.3, 0.05), (0, 0.05)], 'Pave', segs=ps)
+    ring(18.5, 19.35, 0.05, 0.1, 'StoneDD', segs=ps)
+    ring(13.4, 13.9, 0.05, 0.1, 'StoneL', segs=ps)
+    rose(13.35, 22.0, 18.0, 2.3, 1.3)
+    sec('paving')
+    # lower basin
+    rf, sf = (12.5, 16) if V5 else (12.0, 40)       # floor and water end inside the wall
+    lathe([(0, 0), (rf, 0), (rf, 0.4), (0, 0.4)], 'StoneDD', segs=sf)
+    ring(12.9, 13.4, 0.0, 0.45, 'StoneD', segs=40)
+    ring(11.9, 13.05, 0.0, 1.6, 'StoneM', segs=40)
+    lathe([(11.6, 1.6), (13.35, 1.6), (13.5, 1.8), (13.35, 2.0), (11.7, 2.0), (11.5, 1.8)], 'StoneL', segs=40)
+    rf = 12.4 if V5 else 11.92
+    lathe([(0, 1.12), (rf, 1.12), (rf, 1.22), (0, 1.22)], 'Water', segs=sf)
+    for k in range(8):     # pilasters between the steps
+        a = PI / 8 + k * PI / 4
+        box((0.5, 1.2, 1.5), polar(13.1, a, 0.8), 'StoneD', rot=(0, 0, a))
+    for k in range(14):    # moss and dark weathering on the rim
+        a = rr.uniform(0, 2 * PI)
+        if min(abs((a % (PI / 2)) - 0), abs((a % (PI / 2)) - PI / 2)) < 0.3:
+            continue
+        p = polar(13.15, a)
+        moss(p[0], p[1], 0.35, rr.uniform(0.4, 0.7), 40 + k)
+    sec('basin')
+    # steps from four sides up to the walkable rim, a submerged ledge inside
+    for k in range(4):
+        a = -PI / 2 + k * PI / 2
+        with xf((0, 0, 0), a + PI / 2):
+            bb(-3.2, 3.2, -15.5, -13.2, 0.0, 0.68, 'StoneL', bevel=0.06)
+            bb(-3.2, 3.2, -14.45, -13.0, 0.0, 1.34, 'StoneL', bevel=0.06)
+            bb(-3.45, -3.2, -15.5, -13.0, 0.0, 0.7, 'StoneD')
+            bb(3.2, 3.45, -15.5, -13.0, 0.0, 0.7, 'StoneD')
+            bb(-2.6, 2.6, -11.95, -10.5, 0.4, 0.85, 'StoneL')
+    sec('steps')
+    (upper_v5 if V5 else upper_a)()
     # class pedestals at the diagonals, figures facing outwards
     order = (('warrior', -3 * PI / 4), ('mage', -PI / 4), ('hunter', PI / 4), ('priest', 3 * PI / 4))
     for name, a in order:
@@ -750,7 +964,7 @@ def build_A():
             bb(-1.35, 1.35, -1.35, 1.35, 0.95, 3.6, 'StoneM', bevel=0.12)
             bb(-1.6, 1.6, -1.6, 1.6, 3.6, 4.0, 'StoneL', bevel=0.08)
             bb(-0.8, 0.8, -1.4, -1.33, 2.0, 2.9, 'Gold')
-            moss(1.2, -1.2, 1.15, 0.4, hash(name) % 97)
+            moss(1.2, -1.2, 1.15, 0.4, sum(map(ord, name)) % 97 if V5 else hash(name) % 97)
             with xf((0, 0, 4.0), 0.0, (6.5 if A2 else 5.6) / 6.0):
                 FIGS[name]()
         sec('fig_' + name)
@@ -767,6 +981,8 @@ def build_A():
         LIGHTS.append((lantern_post(p[0], p[1], 70 + q), 600.0, 18, 2.0))
     for sx in (-1, 1):
         LIGHTS.append((fire_bowl(sx * 4.6, -12.45, 2.0), 380.0, 14, 1.6))
+    for p in FIRES:        # V5: the plinth's corner bowls
+        LIGHTS.append((p, 900.0, 24, 2.2))
     sec('lights')
     ARRIVE = (0.0, -24.0, 0.0)
     CAMS = {
@@ -774,6 +990,12 @@ def build_A():
         2: ((-30.0, -46.0, 40.0), (0.0, 0.0, 4.0), 30),
         3: ((12.0, -27.0, 15.0), (-0.5, 0.0, 11.5), 28),
     }
+    if V5:
+        CAMS = {
+            1: ((-22.0, -60.0, 6.0), (0.0, 0.0, 20.5), 25),
+            2: ((40.0, -62.0, 50.0), (0.0, 0.0, 19.5), 29),
+            3: ((-17.0, -44.0, 20.0), (-0.5, 0.0, 28.6), 31),
+        }
 
 
 # ================================================================ VERSION B
@@ -926,6 +1148,31 @@ for name, objs in groups.items():
         p.material_index = 0
     finals.append(o)
 
+if V5:       # every loose shell must be closed and face outwards (Roblox culls back faces)
+    for o in finals:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        seen, bad_vol, open_e = set(), 0, sum(1 for e in bm.edges if len(e.link_faces) != 2)
+        for f0 in bm.faces:
+            if f0 in seen:
+                continue
+            stack, isl = [f0], []
+            seen.add(f0)
+            while stack:
+                f = stack.pop()
+                isl.append(f)
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g not in seen:
+                            seen.add(g)
+                            stack.append(g)
+            c = isl[0].verts[0].co
+            vol = sum((f.verts[0].co - c).dot((f.verts[i].co - c).cross(f.verts[i + 1].co - c))
+                      for f in isl for i in range(1, len(f.verts) - 1)) / 6
+            bad_vol += vol <= 0
+        bm.free()
+        if bad_vol or open_e:
+            print('CHECK %s inverted shells %d, open edges %d' % (o.name, bad_vol, open_e))
 tris = 0
 for o in sorted(finals, key=lambda o: o.name):
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -1000,8 +1247,9 @@ def render_extras():
                     if rr.random() < 0.6:
                         bb(xx - 1.0, xx + 1.0, d / 2 + 0.05, d / 2 + 0.3, zz, zz + 2.4, 'Glow')
     with xf((0, 95, -0.2)):
-        bb(-8, 8, -8, 8, 0, 52, 'StoneM')
-        prism([(-9.5, 0), (9.5, 0), (0, 16)], 18.5, (0, 0, 52), 'RRoof')
+        th = 59 if V5 else 52      # the town hall tower is 75 high in the game
+        bb(-8, 8, -8, 8, 0, th, 'StoneM')
+        prism([(-9.5, 0), (9.5, 0), (0, 16)], 18.5, (0, 0, th), 'RRoof')
         cyl(3.2, 0.5, (0, -8.1, 40), 'Gold', segs=16, rot=(PI / 2, 0, 0))
     for i in range(40):
         a = rr.uniform(0, 2 * PI)
@@ -1027,6 +1275,8 @@ def render_extras():
                                        (560, 640, 240, 380), (-720, 560, 230, 340), (820, 480, 220, 320),
                                        (-900, -100, 260, 380), (900, -200, 260, 400), (-600, -700, 260, 420),
                                        (300, -800, 300, 520))):
+        if V5:             # the game's skyline round the Rynek is open sky
+            h *= 0.3
         peak(x, y, r_, h, 500 + k * 17)
 
 
@@ -1042,13 +1292,15 @@ def add_light(loc, e, color=(1.0, 186 / 255, 110 / 255), size=0.6):
 
 def render(shot):
     sc = bpy.context.scene
+    if V5:       # keep the orange of the flames instead of burning it out to yellow
+        MATS['Flame'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 1.3
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     sc.cycles.samples = int(os.environ.get('SAMPLES', '24'))
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.cycles.transparent_max_bounces = 6
-    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720 if V5 else 800
     sc.render.resolution_percentage = int(os.environ.get('PCT', '100'))
     sc.render.threads_mode = 'FIXED'
     sc.render.threads = int(os.environ.get('THREADS', '3'))
@@ -1089,7 +1341,10 @@ def render(shot):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=(2200, 2200, 1200), verts=bm.verts)
-    link(bm, 'mist')
+    if V5:       # no volume: it only slowed the shots down
+        bm.free()
+    else:
+        link(bm, 'mist')
     for loc, w, _, _ in LIGHTS:
         add_light(loc, w * float(os.environ.get('IN', '1.0')), size=0.8)
     sc.view_settings.exposure = float(os.environ.get('EXPO', '0.5'))

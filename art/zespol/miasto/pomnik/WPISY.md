@@ -105,3 +105,24 @@ Wszystko jak w A (osie, materiały, kolizja, `arrive` (0, −24, 0)), poza zmian
 - Kolizja posągów klas: klocek 2.5 × 2.3 × 6.5 (było 2.2 × 2 × 5.6).
 - Rendery: `vA2_1..3.png` (kadry jak A), `vA2_founder.png` (zbliżenie Założyciela z przodu); kopie
   `/mnt/project-files/zespol/miasto/R09/pomnik_vA2_{1,2,3}.png`, kolaż `/mnt/project-files/zespol/miasto/R09/kombo/pomnik.jpg`.
+
+## Wersja 5 (R25, po przeglądzie w grze): `v5.glb`, `build.py 5`
+Bez zmian wobec A2: plan, niecka, murek, schody, ławki, róża wiatrów, latarnie, kosze ognia przy schodach, figury klas i
+ich postumenty, `arrive`, osie. Zmienia się wszystko wewnątrz r 7 (czasza, cokół, Założyciel).
+- **Trójkąty 16 668** (było 14 522, limit +15% = 16 700). **22 siatki, te same nazwy i kolory co A2, żadnych nowych.**
+- **Pudło (Blender) min (−22, −22, −0.1), max (22, 22, 43.83)**; było max z 26.2.
+- Czasza: r 6.95 (było 6.05), ta sama wysokość (krawędź z 5.12, woda z 4.86); bęben ośmiokąt r 4.4.
+- Cokół dolny z 4.5..13.6: ośmiokąt (apotema gzymsu 4.45), na osiach 4 nisze z popiersiami klas (−Y wojownik, +X mag,
+  +Y łowca, −X kapłan), na przekątnych filary do r 5.8, z 13.75, na nich 4 misy ognia r 1.62, płomień do z ok. 18.6.
+- Cokół górny z 13.6..21.6: ośmiokąt (trzon 2.4, gzyms 3.2), tablica od −Y, złote romby na pozostałych osiach.
+- Założyciel ×1.5 (stopy z 21.7, korona z ok. 36): klinga odchylona ok. 31° od pionu w −X, szersza; jelec to dwa krótkie
+  haki zagięte w dół wzdłuż rękojeści. Złote obrzeża naramienników, herb na plecach peleryny.
+- **Nowe światła** (PointLight jak ogień): `light_7..10` (±3.11, ±3.11, 17.35), Range 24, Brightness 2.2.
+  `light_1..6` bez zmian.
+- **Kolizja (zmiany)**: czasza walec r 6.95, z 0.4..5.1; cokół dolny walec r 4.8, z 4.6..13.6 + 4 filary 2.7 × 2.6
+  (środek r 4.4, przekątne) do z 13.75; misy walec r 1.6 do z 15.5; cokół górny walec r 3.2 do z 21.6; Założyciel blok
+  6.5 × 5 × 14.5 od z 21.6. Miecz bez kolizji. Reszta jak A2.
+- Sprawdzone przy budowaniu: każda bryła zamknięta i zwrócona na zewnątrz (`CHECK` w build.py nic nie drukuje), promienie
+  z góry co 0.5 studa: 0 ścian odwróconych, 0 dziur w posadzce. Nazwa siatki = nazwa obiektu.
+- Rendery `v5_1..3.png` 1280 × 720 (z oczu gracza ok. 64 studów, z ukosa z góry, zbliżenie na figurę i misy). Tło tylko
+  w renderze; wieża ratusza ustawiona na 75 studów wysokości dla skali.
