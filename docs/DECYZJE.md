@@ -8769,6 +8769,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ### bossy: po nocnym teście w Studio (2026-12-24)
 - Silnik gasi lampy daleko od kamery, więc sale bossów muszą się czytać z samego `ambient` (jaśniejszy niż w podglądzie
   z Blendera), a podłogę areny oświetlają dwie lampy nad nią (`fill` w `tools/kit/boss_halls.py`); limit lamp sali: 12.
-- Sale bossów nie mają drobnicy `DecorController` (neonowe kryształki i kości świeciły jak białe kwadraty).
 - Portal wyjścia stoi w z 90 (Morvane 82): kapliczka ma 21 studów głębokości i kamera przy wejściu stała w niej.
 - `/boss cast <boss> [id]` woła wybrany cios lub zdarzenie; w Studio bez klawiatury `ServerStorage.AdminCall`.
