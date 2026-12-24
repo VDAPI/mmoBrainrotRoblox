@@ -1,0 +1,23 @@
+# postac.pet_smok v1: kroki integracji
+
+Nowy model dla istniejącego kosmetyku `pet_dragon`. Id, nazwa, cena, bonusy i zasięg w walce bez zmian. Pliki:
+`/mnt/project-files/zespol/postac/R15/pet_smok/` (rendery `v1_*`, w `do_wgrania/` GLB i instrukcja importu).
+
+1. **Kod i model wchodzą razem.** Szkielet ma te same 39 kości i rodziców, ale inne miejsca kości i oczu. `Data/PetRigs`
+   (oś powiek, `blink`) pasuje tylko do nowego modelu: ze starym powieki zamykałyby się krzywo.
+   - `src/shared/Data/PetRigs.luau`: wpis `pet_dragon` (`lids`, `blink`; `scale` 1.75 zostaje).
+   - `src/shared/Logic/PetFrame.luau`: `SPREAD = 1.36`, podgląd w garderobie mieści płasko rozłożone skrzydła. Działa tylko
+     na długie zwierzęta szersze niż wyższe; wszystkie testy podglądu pozostałych zwierzaków przechodzą.
+   - `tools/anim/rigs/pet_dragon.json`: zrzut nowego szkieletu (czytają go testy i `qa_motion.luau`).
+2. **GLB do repo:** `do_wgrania/pet_dragon.glb` w miejsce `art/pets/pet_dragon.glb` (nie ma go na tej gałęzi).
+3. **Import w Studio:** `do_wgrania/CO-WGRAC-smok.txt`. `sort_imports.luau` sam zastąpi stary model o tej samej nazwie.
+4. **Ikona:** `v1_ikona.png` (512 px, przezroczysta) w miejsce `kosmetyki/pet_dragon` w atlasie sklepu (`Data/UiArt`).
+5. **Wiki:** `npm run renders`, `npm run icons` i `npm run data` w `wiki/`.
+6. **Nie zrobione, osobne zadanie:** dymek z nozdrzy co 6 s (1 emiter, brief pkt 4). Kod zwierzaków ma dziś tylko światło
+   i iskierki z `look.glow`. Punkt na nozdrza: kość `Head`, ok. 0,63 studa do przodu i 0,11 w górę od jej początku.
+7. Localization, Definitions, Config, balans: brak zmian.
+
+Odtworzenie: `python tools/pets/build.py dragon --no-preview --out DIR` (wariant B: `DRAGON_VARIANT=b`), zrzut
+`DIR/pet_dragon.json` do `tools/anim/rigs/`, `lune run tools/pets/qa_motion.luau pet_dragon fly 2,2.15,2.3,2.45 >
+FR/pet_dragon_fly.json` (tak samo `flyfast` i `run`), `python tools/pets/smok_qa.py --out DIR --frames FR`,
+`python tools/pets/plansza_smok.py --glb GLB --frames FR --mode widoki|zblizenie|ruch|kamera|przed_po|ikona --out PNG`.
