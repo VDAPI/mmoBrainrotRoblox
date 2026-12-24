@@ -31,6 +31,9 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 - `kon_baza.py`: **the ready base of every horse set**: the horse's shells, saddle, girth, stirrups, flank plate, their
   weights and styles (`HorseSet`, `base_styles`, `lay_tooled`, `run`). Do not copy or re-measure any of it.
 - `kon_kupiec.py`: the merchant's set on that base, without armour (a rug and a saddlebag hide the old stirrups).
+- `kon_laki.py`: the meadow set (herb panniers, flower wreath) on that base and the merchant's cloth. Take from it: `ClothMap` + `lay_border`
+  (an embroidered border drawn once and laid at true size along a cloth's real edge: it cannot stretch round the stirrup), solid flower
+  heads (`head`; no cap in the middle, a cap's fan smears one row of the texture), ribbons with two sides (`strip`, `bow`).
 - `kon_pogromca.py`: the dragonslayer set on that base; the pattern of a signature. A new species needs its own shells (axes
   and angle ranges in `HorseSet.__init__`).
 
