@@ -18632,6 +18632,12 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
   `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.
 
+## Miasto R26: życie na placach (2026-12-24)
+- Modele (`art/zespol/miasto/rynek-zycie` v2, `przedpola` v2): ogródek karczmy, podest herolda, wóz, stragan owoców,
+  skład kuźni, hałda rudy, strzelnica, kasa areny; `okna`: 33 poprawione GLB pod starymi nazwami (krzyże w oknach,
+  wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
+- Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
+
 ## 2026-12-24 postac R15: Gwiezdna Suknia w grze, sort_imports dla modeli z zasobów
 - `tools/studio/sort_imports.luau`: `PackageLink` i punkty warstwy z `RootPart`. `roblox_b.py` + `Data/OutfitsB`, `Data/Cosmetics`,
   `Data/OutfitDyes`, `barwniki.py` (`dyes_10.fbx`), `ui_shop_10.png`, `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R15-stroje` +
