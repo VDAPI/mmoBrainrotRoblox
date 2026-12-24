@@ -20,7 +20,7 @@ TownSlopes.CLEAR = 2.6 -- free ground round an item, from anything standing
 TownSlopes.BOULDER, TownSlopes.BUSH = 0.34, 0.26 -- shares of the spots; the rest stays grass
 -- the banks in full view, set thicker: { x0, z0, x1, z1 } (the cathedral's, over its gardens)
 TownSlopes.THICK = { { -128, -76, -76, 76 } }
-TownSlopes.THICK_BY = 1.55
+TownSlopes.THICK_BY = 1.6
 
 local function thick(x: number, z: number): number
 	for _, r in TownSlopes.THICK do
@@ -102,7 +102,7 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 	for _, sign in TownSigns.list() do
 		table.insert(people, { sign.x, sign.z, 6 })
 	end
-	local rng = Rng.new(Rng.seedOf("slopes"))
+	local rng = Rng.new(Rng.seedOf("slopes2"))
 	local out: { Item } = {}
 	local step = TownSlopes.STEP
 	for i = -92, 92 do
@@ -138,9 +138,9 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 			end
 			local boulder = roll < TownSlopes.BOULDER
 			-- the steeper, the bigger: a high bank reads as rock
-			local s = if boulder then 0.6 + size * 0.45 + math.clamp(steep - 0.6, 0, 1) * 0.6 else 1 + size * 0.6
+			local s = if boulder then 0.6 + size * 0.45 + math.clamp(steep - 0.6, 0, 1) * 0.6 else 1.35 + size * 0.75
 			-- into the slope: the downhill side must not hang
-			local sink = math.min(steep, 1.2) * s * if boulder then 0.55 else 1.2
+			local sink = math.min(steep, 1.2) * s * if boulder then 0.45 else 0.55
 			table.insert(out, {
 				kind = if boulder then "boulder" else "bush",
 				x = math.round(x * 10) / 10,
