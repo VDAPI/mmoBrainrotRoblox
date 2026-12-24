@@ -42,6 +42,15 @@ def widen(p, k):
         p.row_len[j] = n * q
 
 
+def star_shapes(p):
+    """[(place across the hem -1..1, V, size, elongation at rest, in the run)] of the stars painted on the cloth."""
+    dr = Drape(p)
+    return [(2 * dr.spot(x, y)[1] / (dr.su.shape[1] - 1) - 1, y / p.H, q, *dr.shape(x, y, q, m)) for x, y, q, m in DRAWN.get(p.name, ()) if q >= 0.028]
+
+
+DRAWN = {}  # piece name -> the stars painted on it: (su, sv, size, the 2 x 2 they were drawn with)
+
+
 def lay_true_edge(name):
     """After widen(): the distance to the open edge in studs of the cloth again (cords, seams and wear keep their width)."""
     def f(cv):
@@ -71,11 +80,55 @@ class Drape:
         a = (e[:, :-2] + 2 * a + e[:, 2:]) / 4
         self.a = a * np.array([[1, -1], [-1, 1]])
         self.su, self.v = su, sv[:, 0]
+        self.poses = [rest, rest] + POSED.get(p.name, [])
+        h = p.H / 60
+        fitted = self.a.copy()
+        for j in range(rest.shape[0]):  # the specks and the lining's pattern, too, by how a small patch lies and not by one point
+            for i in range(rest.shape[1]):
+                fitted[j, i] = self.fit(float(np.clip(su[j, i], su[j, 0] + h, su[j, -1] - h)), float(np.clip(sv[j, 0], h, p.H - h)), 0.05)
+        self.a = fitted
 
     def size(self, su, sv):
         """How much cloth lies there: (across, whole), 1 = true to scale."""
         j = min(int(np.interp(sv, self.v, np.arange(len(self.v)))), len(self.v) - 2)
         return float(self.area[j, min(self.a.shape[1] - 1, int(np.searchsorted(self.su[j], su)))])
+
+    def spot(self, su, sv):
+        """Where on the grid that is: (row, column), both with fractions."""
+        f = float(np.clip(np.interp(sv, self.v, np.arange(len(self.v))), 0, len(self.v) - 1.001))
+        j = int(f)
+        return f, float(np.interp(su, self.su[j] + (self.su[j + 1] - self.su[j]) * (f - j), np.arange(self.su.shape[1])))
+
+    def on_cloth(self, pt, su, sv):
+        f, g = self.spot(su, sv)
+        j, i = int(f), min(int(g), self.su.shape[1] - 2)
+        f, g = f - j, g - i
+        return (pt[j, i] * (1 - g) + pt[j, i + 1] * g) * (1 - f) + (pt[j + 1, i] * (1 - g) + pt[j + 1, i + 1] * g) * f
+
+    def fit(self, su, sv, q):
+        """at() for a star of size q: not from the one spot under its middle but from where its whole rim comes to lie. On a
+        slanted, bending cloth (the train's sides) the two differ by half."""
+        m = self.at(su, sv)
+        for _ in range(3):
+            ring = np.array([m @ (q * math.cos(t * math.pi / 8), q * math.sin(t * math.pi / 8)) for t in range(16)])
+            g = np.zeros((2, 2))
+            for pt in self.poses:
+                w = np.array([self.on_cloth(pt, su + a, sv - b) for a, b in ring])
+                j = np.linalg.lstsq(ring, w - w.mean(axis=0), rcond=None)[0].T  # the best flat map painting -> cloth
+                g += j.T @ j
+            w, v = np.linalg.eigh(g / len(self.poses))
+            m = (v * np.clip(w, 0.035, 8.0) ** -0.5) @ v.T
+        return m
+
+    def shape(self, su, sv, q, m):
+        """The long axis of a painted star over its short one, on the cloth itself, at rest and in the run (1 = as drawn; one that
+        lies over a pleat has some of its own)."""
+        out = []
+        for pt in (self.poses[1], self.poses[min(3, len(self.poses) - 1)]):
+            w = np.array([self.on_cloth(pt, su + a, sv - b) for a, b in ((m @ (q * math.cos(t * math.pi / 8), q * math.sin(t * math.pi / 8))) for t in range(16))])
+            k = np.linalg.svd(w - w.mean(axis=0), compute_uv=False)
+            out.append(float(k[0] / max(1e-6, k[1])))
+        return out
 
     def at(self, su, sv):
         f = float(np.interp(sv, self.v, np.arange(len(self.v))))
@@ -126,7 +179,7 @@ def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88"):
     return f
 
 
-def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45, great=(), bare=(), on=None, halo=1.15):
+def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45, great=(), bare=(), on=None, halo=1.15, bent=0):
     """The night sky: seed stitches, knots, stars and falling stars (a running stitch that ends in a star). The crowd
     grows to the hem: the chance of a star at height V is (1 - V) ** power times the cloudy field. great: set by hand, each in a
     ring of dark empty cloth `halo` times its size."""
@@ -134,6 +187,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
         r = random.Random(seed)
         dr = Drape(SEWN[on]) if on else None
         lie = dr.at if on else lambda su, sv: np.eye(2)
+        fit = dr.fit if on else lambda su, sv, q: np.eye(2)
         big_ones = great(SEWN[on]) if callable(great) else great
 
         def far(su, sv, a, b):  # on the cloth, not in the painting
@@ -203,13 +257,18 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
         if on:
             low = [q for _, sv, q, *_ in stars if sv < 0.25 * cv.H]
             print(f"  {on}: lowest quarter: {len(big_ones)} great stars, {len(low)} stars, {sum(q[1] < 0.25 * cv.H for q in dusty)} specks")
+            if bent:  # where the cloth breaks over an edge no drawing helps: such a spot stays bare
+                sewn = len(stars)
+                stars = [e for k, e in enumerate(stars) if k < len(big_ones) or e[2] < 0.028 or max(dr.shape(*e[:3], fit(*e[:3]))) < bent]
+                print(f"  {on}: {sewn - len(stars)} stars left out over sharp bends")
+            DRAWN[on] = [(a, b, q, fit(a, b, q)) for a, b, q, *_ in stars]
         o = max(2.0, 0.008 * cv.ppu)
 
         def shadow(d):
             for su, sv, q, pts, rot, _, inn in stars:
                 x, y = cv.px(su, sv)
                 if q > 0.03:
-                    star(d, x + o * 0.8, y + o, q * cv.ppu * 1.10, pts, rot, "#0E0F1C", inn * 1.2, m=lie(su, sv))
+                    star(d, x + o * 0.8, y + o, q * cv.ppu * 1.10, pts, rot, "#0E0F1C", inn * 1.2, m=fit(su, sv, q))
         cv.overlay(shadow, relief=0.0)
         dark = cv.img.copy()
         cv.img = old * 0.67 + dark * 0.33  # the pressed cloth round the stitches, not a black outline
@@ -217,7 +276,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
             yy, xx = np.mgrid[0:cv.h, 0:cv.w].astype(np.float32)
             for su, sv, q in keep:
                 x, y = cv.px(su, sv)
-                m = np.linalg.inv(lie(su, sv)) / cv.ppu
+                m = np.linalg.inv(fit(su, sv, q)) / cv.ppu
                 e = np.hypot(m[0, 0] * (xx - x) + m[0, 1] * (yy - y), m[1, 0] * (xx - x) + m[1, 1] * (yy - y)) / q
                 cv.mul(1 - 0.42 * np.exp(-(e / 0.95) ** 4))  # a deeper tone of the cloth's own dye, so it is dyed with it
         base = cv.img.copy()
@@ -238,10 +297,10 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                     (a, b), (e, g) = cv.px(*pts[i]), cv.px(*pts[i + 1])
                     d.line((a, b, a + (e - a) * 0.8, b + (g - b) * 0.8), fill=rgb(col, 0.55 + 0.45 * t), width=max(2, int((0.006 + 0.010 * t) * cv.ppu)))
                 x, y = cv.px(*pts[-1])
-                star(d, x, y, q * cv.ppu, n_, rot, col, 0.34, m=lie(*pts[-1]))
+                star(d, x, y, q * cv.ppu, n_, rot, col, 0.34, m=fit(*pts[-1], q))
             for su, sv, q, pts, rot, col, inn in stars:
                 x, y = cv.px(su, sv)
-                m = lie(su, sv)
+                m = fit(su, sv, q)
                 if q < 0.028:  # a French knot
                     for e, o_, lit in ((q * 0.55 * cv.ppu, 0.0, 0.82), (q * 0.28 * cv.ppu, -0.35, 1.08)):
                         ring = [m @ (e * (math.cos(t * math.pi / 4) + o_), e * (math.sin(t * math.pi / 4) + o_)) for t in range(8)]

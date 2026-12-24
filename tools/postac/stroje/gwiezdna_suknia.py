@@ -29,9 +29,12 @@ Versions:
   v5   a night sky to the very hem: the cloth stays dark, only the stars crowd; darker turned-back edges with a
        woven pattern, a seam and a broken outline; warm sleeves creased across; closed knees in the run; the great stars
        smaller, in satin stitch, without a black shadow
-  v6   (default) the apron lies on the thighs in the saddle and sinks between them, and stands off the knee in the stride; the
+  v6   the apron lies on the thighs in the saddle and sinks between them, and stands off the knee in the stride; the
        train and the skirt laid out upright in the atlas, so the stars at the sides are stars in the run too; nine great
        stars in clear dark cloth at the hem, a third fewer specks; an even ruff with light folds
+  v7   (default) the apron's weights are found by laying it on the legs (drape): in the saddle it falls between the thighs in
+       two soft folds; the middle of its hem 0.13 lower; the train's hem one arc, lower in the middle; its stars fitted
+       to the cloth under their whole rim, so the outer ones are no longer drawn out
 
 The dye mask (vN_maska.png, white = dyed) is the night-blue cloth.
 
@@ -69,7 +72,7 @@ from gwiezdna_suknia_kit import mix, noise, strip, stud, tube  # noqa: E402
 from uczen_akademii import G, K, P, Piece, X, Y, Z, interp, lerp, ss, torso_w  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v6"
+VARIANT = "v7"
 
 # --- palette: night blue, cream and old gold, violet for the lining; plum-black corset, grey-lilac trousers --------
 NIGHT, NIGHT_D, NIGHT_L = "#2A2E59", "#171826", "#6C7090"
@@ -95,8 +98,8 @@ for _s, _q in (("linen", (0.93, 0.0, 0.0, 0.0)), ("silk", (0.62, 0.0, 0.0, 0.0))
 CAPE_CHAIN = [("Cape1", Vector((0.0, 0.45, 0.40)), Vector((0.0, 0.80, -0.45))),
               ("Cape2", Vector((0.0, 0.80, -0.45)), Vector((0.0, 1.20, -1.25))),
               ("Cape3", Vector((0.0, 1.20, -1.25)), Vector((0.0, 1.85, -2.00)))]
-CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (17.0, 4.0, -8.0), "run": (37.0, 11.0, -20.0), "sit": (31.0, 30.0, -58.0),
-              "up": (6.0, 0.0, 0.0), "down": (38.0, 34.0, -10.0)}
+CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (17.0, 4.0, -8.0), "run": (37.0, 11.0, -20.0), "sit": (36.0, 28.0, -60.0),
+              "up": (6.0, 0.0, 0.0), "down": (41.0, 38.0, -12.0)}
 
 
 def main_col():
@@ -351,20 +354,39 @@ def skirt_w(p):
 
 HEM_MOST = 0.12  # how far off_legs may move its lower half
 APRON_OFF = 0.035  # its lower third stands off the knee
-APRON = (0.26, 0.34, 0.10, 0.12)  # how far the apron hangs from the hips instead of the thighs: over the thigh, between them, half width, more at the hem
+APRON = (0.62, 0.80)  # how far it may hang from the hips instead of the thighs: its sides, its middle (drape() finds how far it can)
+APRON_LONG = 0.13  # the middle of its hem hangs so much lower than in v6: seated it falls between the thighs
+APRON_FOLD = 0.08  # and its valleys more than its ridges: seated, the two pleats sink deeper instead of going flat
+
+
+def apron_fold(e):
+    """The apron's pleats over e = -1..1: ridges in the middle and at 2/3, two valleys between them."""
+    return math.cos(e * math.pi * 3.0)
+
+
+def apron_half(z):
+    return interp(z, [-1.12, -0.6, 0.0, 0.46], [30.0, 29.0, 26.0, 20.0])
+
+
+def apron_hang(p):
+    """0..1: the most a point of the apron may hang from the hips instead of the thighs: the middle all but wholly, the sides
+    less (they have to go with the thigh in the stride), the valleys of the pleats more than the ridges."""
+    side, mid = APRON
+    half = (interp(p.z, SZ, SA) - 0.08) * math.sin(math.radians(apron_half(p.z))) ** (2 / 2.3)
+    e = max(-1.0, min(1.0, p.x / half))
+    return lerp(side, mid, math.exp(-(e / 0.55) ** 2)) - APRON_FOLD * apron_fold(e) * ss(-0.25, -0.75, p.z)
+
+
+def apron_w(p, hang):
+    up = ss(0.32, 0.64, p.z)
+    k = (1 - up) * ss(0.14, -0.40, p.z) * 0.99 * (1 - hang * ss(0.05, -0.40, p.z))
+    left = ss(-0.19, 0.19, p.x)
+    return {b: v for b, v in {"UpperTorso": up, "LowerTorso": 1 - up - k, "LeftUpperLeg": k * left, "RightUpperLeg": k * (1 - left)}.items() if v > 1e-4}
 
 
 def panel_w(p):
-    """The apron lies over the thighs and hangs straight from the raised one; the pleats between them open for the
-    stride, so it drapes instead of wringing into a wedge. A part of it hangs from the hips: in the saddle that lays it
-    down on the thighs (moved with them alone it stood 0.3 over them like a board) and its middle sinks between them."""
-    up = ss(0.32, 0.64, p.z)
-    k = (1 - up) * ss(0.14, -0.40, p.z) * 0.99
-    left = min(1.0, max(0.0, 0.5 + p.x / 0.27))
-    low = ss(-0.55, -1.15, p.z)
-    side = APRON[0] + APRON[3] * low - 0.17 * ss(0.20, 0.42, abs(p.x)) * (1 - 0.6 * low)
-    k *= 1 - lerp(side, max(side, APRON[1]), math.exp(-(p.x / APRON[2]) ** 2)) * ss(-0.15, -0.60, p.z)
-    return {b: v for b, v in {"UpperTorso": up, "LowerTorso": 1 - up - k, "LeftUpperLeg": k * left, "RightUpperLeg": k * (1 - left)}.items() if v > 1e-4}
+    """Before drape() has found the true shares."""
+    return apron_w(p, 0.3)
 
 
 def hem_z(u):
@@ -390,22 +412,21 @@ def skirt():
             F.append(f2)
         pcs.append(Piece("skirt_" + side, L, "linen", "skirt_" + side, skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.5)),
                          double={"thick": 0.024, "style": "lining", "slot": "silk", "density": 0.42}, share=None))
-    # the cream-gold panel: a tongue with three soft pleats that ends in a round point over the boots
-    rows, F, C = [], [], 17
-    for z in (-1.12, -1.00, -0.82, -0.60, -0.38, -0.14, 0.12, 0.46):
+    # the cream-gold panel: a tongue with soft pleats that ends in a round point between the knees
+    rows, F, C = [], [], 19
+    for z in (-1.12, -1.00, -0.85, -0.69, -0.52, -0.34, -0.14, 0.12, 0.46):
         a, b = interp(z, SZ, SA), interp(z, SZ, SB)
-        half = interp(z, [-1.12, -0.6, 0.0, 0.46], [30.0, 29.0, 26.0, 20.0])
+        half = apron_half(z)
         row, f2 = [], []
         for i in range(C):
             e = 2 * i / (C - 1) - 1
             t = math.radians(-90 + half * e)
-            f = math.cos(e * math.pi * 3.0) * ss(0.40, -0.5, z)
+            f = apron_fold(e) * ss(0.40, -0.5, z)
             d = ss(0.42, 0.10, z)  # at the waist it lies on the bodice, lower it hangs behind the skirt's edges
             x, y = G.se(t, a - 0.080 * d, b - 0.005 - 0.066 * d - 0.085 * d * abs(e) ** 3, 2.3)
-            q = Vector((x, y + 0.012 - 0.040 * f - (0.055 * ss(-0.2, -0.7, z) + 0.070 * ss(-0.75, -1.05, z)) * (1 - e ** 4) - APRON_OFF * ss(-0.45, -0.85, z), z))
-            if z < -0.8:
-                k = ss(-0.75, -1.12, z)
-                q.z += k * (0.36 * abs(e) ** 1.7 - 0.20) + k * 0.02 * f
+            q = Vector((x, y + 0.012 - (0.035 + 0.040 * ss(-0.3, -1.1, z)) * f - (0.055 * ss(-0.2, -0.7, z) + 0.070 * ss(-0.75, -1.05, z)) * (1 - e ** 4) - APRON_OFF * ss(-0.45, -0.85, z), z))
+            k = ss(-0.55, -1.12, z)
+            q.z += k * ((0.36 + APRON_LONG) * abs(e) ** 1.7 - 0.20 - APRON_LONG) + k * 0.012 * f
             row.append(q)
             f2.append(f)
         rows.append(row)
@@ -418,16 +439,19 @@ def skirt():
 # ---------------------------------------------------------------------------------------------------------------
 # L4 the train
 
-TZ = [-2.12, -1.95, -1.72, -1.40, -1.00, -0.60, -0.22, 0.12, 0.34, 0.48]
-TA = [2.020, 1.850, 1.655, 1.430, 1.210, 1.075, 0.960, 0.858, 0.794, 0.742]
-TB = [2.020, 1.790, 1.490, 1.130, 0.810, 0.725, 0.690, 0.620, 0.550, 0.500]  # flat to the knees: the staff on the back stands before y 0.85
-TT = [24.0, 22.5, 20.5, 17.5, 14.0, 10.5, 7.0, 4.0, 2.0, 1.0]  # where its front edge hangs (degrees from the side)
+TZ = [-2.22, -2.12, -1.95, -1.72, -1.40, -1.00, -0.60, -0.22, 0.12, 0.34, 0.48]
+TA = [2.115, 2.020, 1.850, 1.655, 1.430, 1.210, 1.075, 0.960, 0.858, 0.794, 0.742]
+TB = [2.150, 2.020, 1.790, 1.490, 1.130, 0.810, 0.725, 0.690, 0.620, 0.550, 0.500]  # flat to the knees: the staff on the back stands before y 0.85
+TT = [24.8, 24.0, 22.5, 20.5, 17.5, 14.0, 10.5, 7.0, 4.0, 2.0, 1.0]  # where its front edge hangs (degrees from the side)
+
+
+HEM_LOW = -2.150  # the middle of the hem; the sides rise from it in one arc
 
 
 def train_hem(u):
     e = abs(2 * u - 1)
     q = max(0.0, (e - 0.62) / 0.38)
-    z = -2.075 + 0.14 * ss(0.45, 0.85, e) + 0.42 * (1 - math.sqrt(max(0.0, 1 - q ** 2.2)))  # the corners are cut round
+    z = HEM_LOW + 0.20 * e ** 2.2 + 0.36 * (1 - math.sqrt(max(0.0, 1 - q ** 2.2)))  # the corners are cut round
     if is_b():  # gathered up on the right hip
         z = lerp(-1.95, -0.62, ss(0.42, 1.0, u) ** 1.25) + 0.30 * ss(0.35, 0.0, u)
     return z
@@ -508,7 +532,7 @@ def train():
             z = lerp(train_hem(u), 0.48, v)
             q = train_pt(u, z)
             if v == 0.0:
-                q.z += 0.030 * train_fold(u, z) + r.uniform(-0.010, 0.010)
+                q.z += 0.026 * train_fold(u, z) + r.uniform(-0.008, 0.008)
             row.append(q)
             f2.append(train_fold(u, z) * ss(0.46, -0.4, z))
         a, fa = turned(1)
@@ -1217,7 +1241,7 @@ GREAT = ([(-0.60, 0.300, 0.176, 8), (-0.08, 0.440, 0.152, 5), (-0.50, 0.110, 0.1
 
 
 # the nine great stars of the train's hem: (place along the hem 0..1, V, size, points); they stand clear of the wire stars
-GREAT_TRAIN = ((0.115, 0.150, 0.180, 8), (0.285, 0.165, 0.200, 6), (0.365, 0.335, 0.150, 5), (0.505, 0.050, 0.130, 5), (0.455, 0.215, 0.175, 8), (0.560, 0.300, 0.150, 5),
+GREAT_TRAIN = ((0.175, 0.150, 0.180, 8), (0.285, 0.165, 0.200, 6), (0.365, 0.335, 0.150, 5), (0.505, 0.050, 0.130, 5), (0.455, 0.215, 0.175, 8), (0.560, 0.300, 0.150, 5),
                (0.590, 0.165, 0.185, 5), (0.710, 0.165, 0.205, 8), (0.860, 0.160, 0.180, 5))
 
 
@@ -1244,7 +1268,7 @@ def styles():
     st["train"] = dict(sky, density=1.42, layers=[
         N.lay_true_edge("train"),
         lay_nap(0.11, 11), U.lay_linen_folds(0.42, 0.06), N.lay_dusk(13, 0.66, 0.70, DUSK), N.lay_darn(0.33, 0.52, 0.125, 0.25, 3), U.lay_sewn_seams((-0.52, -0.18, 0.18, 0.52), 0.66, 1.15), U.lay_creases(12, 0.35, 41, 0.18),
-        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 3100, 1.0, 0.140, 0.026, 3.0, 19000, 11, great=great_train, bare=((0.33, 0.52, 0.17),), on="train", halo=1.7), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
+        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 3100, 1.0, 0.140, 0.026, 3.0, 19000, 11, great=great_train, bare=((0.33, 0.52, 0.17),), on="train", halo=1.7, bent=1.45), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
     for k, sd in enumerate(("Left", "Right")):
         st["skirt_" + sd] = dict(sky, density=1.12, layers=[
             N.lay_true_edge("skirt_" + sd),
@@ -1354,6 +1378,7 @@ def lay_quilt(cell=0.105):
 # outfit
 
 
+HORSE = ((0, -0.2, -1.10), (0.66, 1.5, 0.70))  # its withers under the rider: an ellipsoid (centre, half axes)
 ALL_POSES = ("rest", "walk", "run", "run2")
 LEGS = ("LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg")
 
@@ -1364,9 +1389,8 @@ def skinned(p, mats):
     return [[K.deform(q, wt(q), mats) for q in row] for row in p.rows]
 
 
-def off_legs(body, panel, legs_, poses, margin=0.028, most=0.17, tell=False):
-    """Moves the apron forward until, in every pose, its cloth (four samples to a quad's side, not only its corners) lies
-    `margin` off the trousers. Returns the deepest dip left per pose."""
+def leg_frames(body, legs_, poses, seat=False):
+    """Per pose (its name, the trousers' tree, the bones' matrices); seat: with a horse's back under the rider."""
     frames = []
     for pose, (_, mats) in zip(poses, K.pose_frames(body, (), poses)):
         vs, fs = [], []
@@ -1374,38 +1398,88 @@ def off_legs(body, panel, legs_, poses, margin=0.028, most=0.17, tell=False):
             C, n = len(p.rows[0]), len(vs)
             vs += [q for row in skinned(p, mats) for q in row]
             fs += [(n + j * C + i, n + j * C + (i + 1) % C, n + (j + 1) * C + (i + 1) % C, n + (j + 1) * C + i) for j in range(len(p.rows) - 1) for i in range(C)]
+        if seat and pose == "sit":
+            n, N1, N2 = len(vs), 24, 12
+            c, r = HORSE
+            for j in range(N2 + 1):
+                b = math.pi * (j / N2 - 0.5)
+                for i in range(N1):
+                    a = 2 * math.pi * i / N1
+                    vs.append(Vector((c[0] + r[0] * math.cos(a) * math.cos(b), c[1] + r[1] * math.sin(a) * math.cos(b), c[2] + r[2] * math.sin(b))))
+            fs += [(n + j * N1 + i, n + j * N1 + (i + 1) % N1, n + (j + 1) * N1 + (i + 1) % N1, n + (j + 1) * N1 + i) for j in range(N2) for i in range(N1)]
         frames.append((pose, BVHTree.FromPolygons(vs, fs), mats))
-    R, C, S = len(panel.rows), len(panel.rows[0]), 4
+    return frames
+
+
+def dips(panel, frame, margin, S=4):
+    """How deep each point of the apron (and the cloth round it, S x S samples to a quad) lies under the trousers in a pose."""
+    pose, bvh, mats = frame
+    R, C = len(panel.rows), len(panel.rows[0])
+    g, wt = skinned(panel, mats), panel.weights
+    fwd = [[(K.deform(q - Y, wt(q), mats) - K.deform(q, wt(q), mats)).normalized() for q in row] for row in panel.rows]
+    need, deep = np.zeros((R, C)), 0.0
+    for j in range((R - 1) * S + 1):
+        for i in range((C - 1) * S + 1):
+            a, b = min(j // S, R - 2), min(i // S, C - 2)
+            s, t = j / S - a, i / S - b
+            q = g[a][b] * ((1 - s) * (1 - t)) + g[a][b + 1] * ((1 - s) * t) + g[a + 1][b] * (s * (1 - t)) + g[a + 1][b + 1] * (s * t)
+            d = fwd[a + round(s)][b + round(t)]
+            o, low = q - d * margin, 0.0  # out through the front of the trousers, the way the cloth is moved
+            for _ in range(4):
+                h, n, _, _ = bvh.ray_cast(o, d, 0.30)
+                if h is None:
+                    break
+                if n.dot(d) > 0.05:
+                    low = (h - q).dot(d) + margin
+                o = h + d * 1e-4
+            if low > 0:
+                deep = max(deep, low - margin)
+                for jj, ii, k in ((a, b, (1 - s) * (1 - t)), (a, b + 1, (1 - s) * t), (a + 1, b, s * (1 - t)), (a + 1, b + 1, s * t)):
+                    if k > 0.15:
+                        need[jj, ii] = max(need[jj, ii], low * min(1.0, k * 1.6))
+    return need, deep
+
+
+def drape(body, panel, legs_, margin=0.030):
+    """The apron's weights, found and not guessed: every point starts hung from the hips as far as APRON lets it, so in the
+    saddle the cloth falls straight down; where it would fall into a thigh (or a knee in the stride, or the horse's back)
+    its share of the thighs grows until it lies on them. So it is laid over the legs and sinks between them."""
+    frames = leg_frames(body, legs_, ALL_POSES + ("sit", "up"), True)
+    R, C = len(panel.rows), len(panel.rows[0])
+    hang = np.array([[apron_hang(q) for q in row] for row in panel.rows])
+    key = {(round(q.x, 5), round(q.z, 5)): (j, i) for j, row in enumerate(panel.rows) for i, q in enumerate(row)}
+
+    def weights(q):
+        return apron_w(q, float(hang[key[(round(q.x, 5), round(q.z, 5))]]))
+    panel.weights = weights
+    arm_ = np.array([[max(0.35, 1.3 * -min(0.0, q.z - 0.1)) for q in row] for row in panel.rows])
+    for turn_ in range(40):
+        need = np.max([dips(panel, f, margin, 3)[0] for f in frames], axis=0)
+        need = np.maximum(need, need[:, ::-1])
+        if need.max() < 4e-3:
+            break
+        hang = np.clip(hang - 0.30 * np.minimum(need, 0.12) / arm_, 0.0, 1.0)
+        for _ in range(2):  # no point hangs alone: a soft cloth, not a dented one
+            e = np.pad(hang, 1, mode="edge")
+            hang = np.minimum(hang, (e[1:-1, :-2] + e[1:-1, 2:] + e[:-2, 1:-1] + e[2:, 1:-1]) / 4 + 0.05)
+    print("  apron hung from the hips: hem", np.round(hang[0, :C // 2 + 1], 2), " middle", np.round(hang[:, C // 2], 2))
+
+
+def off_legs(body, panel, legs_, poses, margin=0.028, most=0.17):
+    """Moves the apron forward until, in every pose, its cloth (four samples to a quad's side, not only its corners) lies
+    `margin` off the trousers. Returns the deepest dip left per pose."""
+    frames = leg_frames(body, legs_, poses)
+    R, C = len(panel.rows), len(panel.rows[0])
     moved = np.zeros((R, C))
     left = {}
     for turn_ in range(14):
         need = np.zeros((R, C))
         left = {}
-        for pose, bvh, mats in frames:
-            g = skinned(panel, mats)
-            wt = panel.weights
-            fwd = [[(K.deform(q - Y, wt(q), mats) - K.deform(q, wt(q), mats)).normalized() for q in row] for row in panel.rows]
-            for j in range((R - 1) * S + 1):
-                for i in range((C - 1) * S + 1):
-                    a, b = min(j // S, R - 2), min(i // S, C - 2)
-                    s, t = j / S - a, i / S - b
-                    q = g[a][b] * ((1 - s) * (1 - t)) + g[a][b + 1] * ((1 - s) * t) + g[a + 1][b] * (s * (1 - t)) + g[a + 1][b + 1] * (s * t)
-                    d = fwd[a + round(s)][b + round(t)]
-                    o, low = q - d * margin, 0.0  # out through the front of the trousers, the way the cloth is moved
-                    for _ in range(4):
-                        h, n, _, _ = bvh.ray_cast(o, d, 0.30)
-                        if h is None:
-                            break
-                        if n.dot(d) > 0.05:
-                            low = (h - q).dot(d) + margin
-                        o = h + d * 1e-4
-                    if low > 0:
-                        left[pose] = max(left.get(pose, 0.0), low - margin)
-                        for jj, ii, k in ((a, b, (1 - s) * (1 - t)), (a, b + 1, (1 - s) * t), (a + 1, b, s * (1 - t)), (a + 1, b + 1, s * t)):
-                            if k > 0.15:
-                                need[jj, ii] = max(need[jj, ii], low * min(1.0, k * 1.6))
+        for f in frames:
+            n, left[f[0]] = dips(panel, f, margin)
+            need = np.maximum(need, n)
         need = np.minimum(need, np.clip(most - moved, 0, None))
-        if tell or need.max() < 1e-3:
+        if need.max() < 1e-3:
             break
         want = moved + need
         want = np.maximum(want, want[:, ::-1])  # the same on both sides, and in a soft swell: single points would crease it
@@ -1437,6 +1511,14 @@ def under_skirt(panel, skirts, gap=0.030):
                     h = t.ray_cast(Vector((q.x + dx, -3, q.z)), Y)[0]
                     if h and h.y < 0:
                         q.y = max(q.y, h.y + gap)
+
+
+def fit_panel(body, panel, al):
+    drape(body, panel, [al["trousers_Left"], al["trousers_Right"]])
+    moved = K.push_out_body(panel.rows, K.pose_frames(body, ("LowerTorso",) + LEGS, ALL_POSES + ("up",)), panel.weights, -Y, reach=0.22, tol=0.022)
+    print("  panel: points moved", moved)
+    off_legs(body, panel, [al["trousers_Left"], al["trousers_Right"]], ALL_POSES + ("sit", "up"))
+    under_skirt(panel, [al["skirt_Left"], al["skirt_Right"]])
 
 
 def outfit(body):
@@ -1472,10 +1554,8 @@ def outfit(body):
     fit(al["bodice"], ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), 0.16, 0.01)
     fit(al["bodice"], ("UpperTorso",), rad, 0.10, 0.004, ("rest",))
     fit(al["trousers_seat"], ("LowerTorso",) + LEGS, rad, 0.12, 0.008)
-    fit(al["panel"], ("LowerTorso",) + LEGS, lambda q: Vector((0, -1, 0)), 0.22, 0.022, ALL_POSES + ("up",))
     boots = boots_gloves(body)
-    off_legs(body, al["panel"], [p for p in base if p.name.startswith("trousers_")], ALL_POSES + ("sit", "up"))
-    under_skirt(al["panel"], [al["skirt_Left"], al["skirt_Right"]])
+    fit_panel(body, al["panel"], al)
     tr = train()
     fit(tr, ("LowerTorso",) + LEGS + ("LeftFoot", "RightFoot"), lambda q: Vector((q.x * 0.3, 1, 0)).normalized(), 0.30, 0.0)
     cor, _ = corset()
@@ -1494,6 +1574,7 @@ TITLES = {"v1a": "Gwiezdna suknia v1a - szeroki tren w faldach, oba brzegi wywin
           "v4": "Gwiezdna suknia v4 - tren z haftem gwiazd gestniejacym ku dolowi, sznurowany gorset, plisowana kryza, przetarcia i cery",
           "v5": "Gwiezdna suknia v5 - tren jak nocne niebo: ciemne sukno do samego rabka, gestniejace gwiazdy, wywiniecia ze wzorem i szwem",
           "v6": "Gwiezdna suknia v6 - tren jak nocne niebo: wielkie gwiazdy na czystym ciemnym suknie, panel lezacy na udach w siodle",
+          "v7": "Gwiezdna suknia v7 - panel opada miekko miedzy uda w siodle, rabek trenu w luku, gwiazdy po bokach trenu bez rozciagniecia",
           "v3": "Gwiezdna suknia v3 - tren z haftem gwiazd gestniejacym ku dolowi, sznurowany gorset, pas z gwiezdnych ogniw"}
 LAYER_NAMES = {
     "L1_Spodnie": "spodnie",
@@ -1585,7 +1666,7 @@ def props(kind):
     m.use_nodes = True
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.085, 0.06, 1) if kind == "sit" else (0.20, 0.20, 0.21, 1)
     if kind == "sit":
-        for c, r_ in (((0, -0.2, -1.10), (0.66, 1.5, 0.70)), ((0, 1.35, -1.10), (0.74, 1.05, 0.74))):
+        for c, r_ in (HORSE, ((0, 1.35, -1.10), (0.74, 1.05, 0.74))):
             bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=c, segments=32, ring_count=20)
             ob = bpy.context.object
             ob.scale = r_
@@ -1647,7 +1728,7 @@ def train_board(body, objs, path):
     return low
 
 
-def quick_shots(body, path, names):
+def quick_shots(body, path, names, columns=4):
     cam = K.setup_scene((440, 600), 12)
     ims = []
     for nm in names:
@@ -1663,7 +1744,7 @@ def quick_shots(body, path, names):
         for ob in pr:
             bpy.data.objects.remove(ob, do_unlink=True)
     K.set_pose(body, "rest")
-    n = min(4, len(ims))
+    n = min(columns, len(ims))
     sheet = Image.new("RGB", (440 * n, 600 * math.ceil(len(ims) / n)))
     for i, im in enumerate(ims):
         sheet.paste(im, (440 * (i % n), 600 * (i // n)))
@@ -1712,7 +1793,7 @@ def check_layers(body, objs):
     def joined(a, b):
         return fam(a) == fam(b) or {fam(a), fam(b)} in sewn
     out = {}
-    for pose in ("rest", "walk", "run", "sit"):
+    for pose in CLIP_POSES:
         K.set_pose(body, pose)
         dg = bpy.context.evaluated_depsgraph_get()
         trees = {}
@@ -1803,7 +1884,7 @@ def build(variant, templates, out, a):
     mr, _ = K.property_maps(pcs, objs)
     mr2 = bpy.data.images.load(save(mr, "mr.png"))
     mr2.colorspace_settings.name = "Non-Color"
-    clip = {} if quick else K.check_clipping(body, objs)
+    clip = {} if quick else K.check_clipping(body, objs, CLIP_POSES)
     cuts = check_layers(body, objs) if a.layers or not quick else {}
     K.bake_ao(objs, ao_img, 4 if quick else 12 if a.fast else 32)
     ao = K.read_image(ao_img)[..., 0]
@@ -1891,9 +1972,23 @@ def build(variant, templates, out, a):
     K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
 
 
+def star_table():
+    """How far from round the stars of the train lie on the cloth (long axis / short axis), its outer sixth and all of it."""
+    st = np.array(N.star_shapes(N.SEWN["train"]))
+    inner = 1 - 2 * len(TURN) / (len(N.SEWN["train"].rows[0]) - 1)  # without the turned-back edges
+    out = {}
+    for nm, sel in (("zewnetrzne 15%", np.abs(st[:, 0]) > 0.70 * inner), ("wszystkie", st[:, 0] > -2)):
+        q = st[sel]
+        out[nm] = {"gwiazd": len(q), **{p: {"mediana": round(float(np.median(q[:, k])), 2), "p90": round(float(np.percentile(q[:, k], 90)), 2)} for p, k in (("spoczynek", 3), ("bieg", 4))}}
+    return out
+
+
+CLIP_POSES = ("rest", "walk", "run", "run2", "sit")
+
+
 def measurements(variant, r):
-    by = {pose: sum(v for k, v in r["clip"].items() if k[0] == pose) for pose in ("rest", "walk", "run")}
-    lay = {pose: sum(v for k, v in r["cuts"].items() if k.startswith(pose + ":")) for pose in ("rest", "walk", "run")}
+    by = {pose: sum(v for k, v in r["clip"].items() if k[0] == pose) for pose in CLIP_POSES}
+    lay = {pose: sum(v for k, v in r["cuts"].items() if k.startswith(pose + ":")) for pose in CLIP_POSES}
     return {
         "rzecz": "postac.gwiezdna_suknia", "wersja": variant, "cialo": "postac.cialo_b v3",
         "trojkaty_warstwy": r["tris"], "trojkaty_razem": r["total"], "limity": {"stroj": 12000, "cel": "9000-11000", "warstwa": 4000},
@@ -1906,8 +2001,9 @@ def measurements(variant, r):
         "neon": "brak", "pointlight": "brak", "kosci_trenu": [b[0] for b in CAPE_CHAIN], "wychylenia_trenu_stopnie": CAPE_SWING,
         "tren_najnizszy_punkt_nad_podeszwa": r.get("low"),
         "tekstury": {"atlas": 1024, "normal": 1024, "mr": 512, "maska": 1024, "wykorzystanie_atlasu": r["use"]},
+        "gwiazdy_trenu_wydluzenie": star_table(),
         "gestosc_px_na_stud": round(r["density"], 1), "szerokosci_studs": r["widths"], "szerokosci_bez_rak_studs": r["trunk"],
-        "przebicia": {"metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, bieg", **by,
+        "przebicia": {"metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, dwa kroki biegu, siodlo", **by,
                       "elementy": {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in sorted(r["clip"].items(), key=lambda q: -q[1])}},
         "warstwa_w_warstwe": {"metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych)", **lay, "pary": r["cuts"]}}
 
