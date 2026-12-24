@@ -601,6 +601,11 @@ def holds(name):
 
 # --- the models ------------------------------------------------------------------------------------------------------
 
+def mesh_name(name):
+    """A mesh's name in its pack: Roblox takes no mesh named with more than 50 characters (Import 3D leaves it out)."""
+    return name[:50]
+
+
 def load(theme):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     models, objects = {}, []
@@ -614,7 +619,9 @@ def load(theme):
                 bpy.data.objects.remove(ob)  # an empty node (a rock with no dark layer)
                 continue
             assert re.fullmatch(re.escape(name) + r'_\w+__\w+', ob.name), f'{path}: node {ob.name}'
-            ob.data.name = ob.name
+            whole, short = ob.name, mesh_name(ob.name)
+            ob.name = ob.data.name = short
+            assert ob.name == short, f'{path}: two meshes named {short}'
             mw = np.array(ob.matrix_world)
             v = np.array([tuple(x.co) for x in ob.data.vertices])
             v = v @ mw[:3, :3].T + mw[:3, 3]
@@ -622,7 +629,7 @@ def load(theme):
             t = v[np.array([tuple(x.vertices) for x in ob.data.loop_triangles])]
             bsdf = next(n for n in ob.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
             col = bsdf.inputs['Base Color'].default_value
-            part, material = ob.name[len(name) + 1:].rsplit('__', 1)
+            part, material = whole[len(name) + 1:].rsplit('__', 1)
             models[name].append({'name': ob.name, 'part': part, 'material': material, 'v': v, 't': t,
                                  'color': '#%02X%02X%02X' % tuple(srgb(c) for c in col[:3])})
             objects.append(ob)

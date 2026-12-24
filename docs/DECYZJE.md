@@ -8893,9 +8893,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.
 - 2026-12-24 (jaskinie R05, właściciel: „oceniaj sam”): 34 sale w 8 jaskiniach przebudowane po zrzutach z gry, ocenia krytyk zamiast strony
   odbioru. Każda sala ma jedną dużą rzecz na wprost wejścia, zwykle siedzibę jej potworów.
-- 2026-12-24 (jaskinie R05): import 3D w Studio ucina nazwy siatek na 50 znakach, więc `Util/CaveModels` porównuje tylko tyle (dziesięciu części
-  Kopca i sal Azgora, Morvane i Vaelgratha nie było w grze). Limit części jaskini 1000: 650–800 było sprzed modeli z Blendera.
-
+- 2026-12-24 (jaskinie R05): siatek z nazwą ponad 50 znaków Import 3D nie wczytuje (dziesięciu części Kopca i sal Azgora, Morvane i Vaelgratha
+  nie było w grze), więc generatory paczek skracają nazwy (`cave_models.mesh_name`), a test pilnuje limitu. Limit części jaskini 1000: 650–800
+  było sprzed modeli z Blendera.
 - 2026-12-24 (test bossa): Studio odkłada sygnały (deferred), więc flaga „to nasz zapis” w `HudSlots.bind` nie działała i element
   HUD wracał na miejsce sprzed poznania rozmiaru ekranu (pasek bossa poza ekranem). Teraz wartość elementu poznaje się po tym, że
   różni się od ostatnio zapisanej.
