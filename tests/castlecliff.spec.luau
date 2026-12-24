@@ -1,6 +1,6 @@
 --!strict
 -- miasto R22 (2026-12-23, art/zespol/miasto/skala-zamkowa v3): the castle rock's cliffs. The plan's ten pieces are four
--- straight runs of 15 modules, a buttress stands on the bend and on every free end, the collision is smooth, and nothing
+-- straight runs of 9 modules, a buttress stands on the bend and on every free end, the collision is smooth, and nothing
 -- of the city stands in the rock.
 
 local T = require("./Test")
@@ -49,9 +49,9 @@ T.describe("Castle rock (miasto R22)", function()
 				T.expect({ slot.s, slot.p[2] }).toEqual({ 1, runs[i].bottom })
 				local top = slot.p[2] + entry.size * (1 - v.sink)
 				T.expect(top >= runs[i].top - 0.01 and top < runs[i].top + 0.11).toBe(true)
-				-- stretched by 15% at most, side by side
-				local f = KitSeat.stretch(slot.x, 12, v.span)
-				T.expect(math.abs(f - 1) <= 0.15).toBe(true)
+				-- squeezed by 30%, stretched by 15% at most, side by side
+				local f = KitSeat.stretch(slot.x, 28.324, v.span)
+				T.expect(f >= 0.7 and f <= 1.15).toBe(true)
 				count += 1
 			end
 			local r = math.rad(b.at.rot)
@@ -64,8 +64,8 @@ T.describe("Castle rock (miasto R22)", function()
 			local fx, fz = TownGeom.front(b.at.rot)
 			T.expect(ground(b.at.x + fx * 4, b.at.z + fz * 4) < ground(b.at.x - fx * 4, b.at.z - fz * 4) - 8).toBe(true)
 		end
-		T.expect(names).toEqual({ "cab", "cabc", "bac", "bcabc" })
-		T.expect(count).toBe(15)
+		T.expect(names).toEqual({ "ab", "ab", "ab", "aba" })
+		T.expect(count).toBe(9)
 	end)
 
 	T.it("closes the bend and every free end with a buttress", function()

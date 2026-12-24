@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Template animation (docs/ANIM-WZORCE.md F2): the pose of an imported quadruped (Tripo bones, Data/QuadRigs role map)
 -- from named controls. Pure: client/Anim/QuadRig reads the bones' rest rotations, positions and parents in the model's
 -- root space (front -Z, up +Y, right +X) and writes the Transforms returned here.

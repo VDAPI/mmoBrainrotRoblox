@@ -18638,12 +18638,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
 - Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
 
-<<<<<<< HEAD
 ## 2026-12-24 perf/teren: szybsze budowanie terenu przy starcie serwera (ten sam teren co do bitu)
 - `Logic/TerrainLayers` (`fbm`, `voxels`), `MapRim`, `RegionTerrain`, `MeadowsTerrain`, `LandTerrain`, `PassTerrain`, `CaveTerrain`, `WorldFiller.fillsIn`, `World/TerrainWriter`, `FillerWriter`.
 - Narzędzie `tools/terrain_perf.luau` (`layers`, `hash`, `every=N`; `LUNE_LUAU_JIT=false` = jak Studio), test `terrainprint.spec`. Interpreter: Ashen 26,6 → 10,4 s,
   Łąki 18,1 → 6,4 s, `ashen_cave` 4,3 → 0,7 s, góry między mapami 25,0 → 5,5 s. Czasu w Studio nie mierzono.
-=======
 ## Miasto R27: poprawki po renderach (2026-12-24)
 - Hałda rudy v4, wóz z sianem v5, Most Maga v5 (cięte kryształy), plac przed koszarami; pliki: `docs/miasto/tools/plan.py`,
   `Data/Town/BridgeModels`, `KitColors`, `TownGen/Furniture`, `TownTerrain`. Do importu 3 GLB (R27).
@@ -18659,12 +18657,18 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 jaskinie R05: przebudowa sal po zrzutach z gry
 - Sztuka `art/zespol/jaskinie/{leze,krypta,mchy,kurhan,kuznia,grota,nora,serce}/` (`vgra_*.jpg`, `WPISY.md`); `tools/kit/cave_models.py`,
   `Data/CaveModels`, `Data/CaveShapes` i fixture; 8 paczek + `CO-WGRAC-jaskinie-R05.txt` w `do_importu/` (import od nowa).
-- `Util/CaveModels` (nazwy do 50 znaków), `Data/Maps` (`maxParts` jaskiń), `tools/maps/caveview.py` (woda), test `cavemodels.spec`. Bez Studio.
+- `Data/Maps` (`maxParts` jaskiń), `tools/maps/caveview.py` (woda), test `cavemodels.spec`. Bez Studio.
 
 ## 2026-12-24 poprawki po teście walki z bossem
 - `UI/HudSlots.bind` (`keep`, `absorb`, `put`), `DeathService`, `Logic/Respawn`, `Hud/DeathScreen`, `DungeonService.leaveNow`; testy
   `hudslots.spec`, `respawn.spec`.
 
+## 2026-12-24 miasto R28: życie na Rynku, nowa skała, mniej części, domy przy pustych ulicach
+- 7 modeli: grajek, kwiaciarnia, beczkowóz (`Logic/TownFurniture.SCENES`, `TownGen/Furniture`), skała zamkowa ×2 (`Data/Kit` `cliff:a/b`),
+  fontanna w niszy i sztandar na murach tarasu (`TownGen/Structures.wallDecor`, test `walldecor.spec`). Paczka i `CO-WGRAC-miasto-R28.txt`
+  w `art/zespol/miasto/do_importu/`.
+- `tools/kit/collide_merge.py` `loosen` + `Data/Town/Models/*`; `KitPaint.tone`; `docs/miasto/tools/plan.py` (`INFILL_LINES`, plac przed
+  Wielką Kuźnią), `Data/Town/*`. Bez Studio.
 ## 2026-12-24 postac R14: awans, 16 scen w grze
 - `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`, `Wardrobe/Preview`, `Util/WornLight` (`carrier`,
   `shining`), `Data/VfxTextures` (25), `Data/VfxMeshes` (`lu_crystal`), `Data/Cosmetics`; `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`,
@@ -18677,4 +18681,14 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 postac R16: ikony i paczka obrazów
 - `art/ui/ui_shop_11.png`, `Logic/UiArt` (`REDRAWN`, `remade`), `Logic/UiArtKeys`, `UI/UiArtState`, `PetPreview`, `ArenaWindow/Shop`, `SeasonPass`,
   `tools/icons/import_ui.py` (`--new-sheet`), `tools/studio/write_image_ids.py`. Paczka: `garderoba/do_importu/R16-obrazy` + `CO-WGRAC-R16-obrazy.txt`.
->>>>>>> f075dd95d88619021f1462e85ce4e4bfad0bb486
+
+## 2026-12-24 jaskinie R05b: Kopalnia, Kopiec, Kryjówka i nazwy siatek
+- Sztuka `art/zespol/jaskinie/{kopalnia,kopiec,kryjowka}/`; `Data/CaveModels`, `Data/CaveShapes` i fixture; paczki `mine`, `warren`, `smugglers`
+  i sale bossów `azgor`, `morvane`, `vaelgrath` (krótsze nazwy) do importu od nowa.
+- `tools/kit/{cave_models,boss_halls}.py` (`mesh_name`), `Logic/CaveRooms.within`, `AreaController` (nazwa sali po teleporcie), testy
+  `cavemodels.spec`, `caverooms.spec`. Bez Studio.
+
+## 2026-12-24 lagi: pierwsze poprawki płynności
+- Pomiary w Studio: `tools/diag/client_stats.luau`, `tools/diag/script_profile.luau`. Łatka Fusion (`Memory/whichLivesLonger`, `fusionpatch.spec`),
+  zegary HUD (`EffectIcons`, `LongBuffs`, `CostBadge`), rzadszy ruch dalekich potworów (`AnimationController.beatOf`, `Config.MonsterLook.beat`),
+  `NpcPose.mul` / `mulInv`. Wygląd ruchu potworów w oddali bez przeglądu w Studio.

@@ -1000,10 +1000,11 @@ def generic(name, art, spec):
     if name.startswith('city_'):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import collide_merge  # 2026-12-23 (miasto-plynnosc): the same solid in about half the boxes
-        col = collide_merge.merge(col)
     # R07: hand pieces over the meshes' boxes (the pawnshop's stair ramp: steps of 0.6 read as a wall to a Humanoid)
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)
+    if name.startswith('city_'):
+        col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(col)  # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes
 
     # the ground grid (nodes at 2 mod 4, over the whole model and a step round it)
     def node(v, up):
@@ -1654,9 +1655,8 @@ KIT = {
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
     'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
-    # miasto R22 (2026-12-23): the castle rock's cliff modules and their buttress (Data/Kit "cliff:*")
-    **{'city_cliff_%s_01' % k: 'skala-zamkowa v3_%s.glb' % pl
-       for k, pl in (('a', 'a'), ('b', 'b'), ('c', 'c'), ('post', 'naroznik'))},
+    # miasto R22 (2026-12-23): the castle rock's buttress (Data/Kit "cliff:post"; the modules are R28's below)
+    'city_cliff_post_01': 'skala-zamkowa v3_naroznik.glb',
     # miasto R19 (2026-12-23, owner 100/100): the water gate (Data/Kit "wall:watergate") and the ramps ("ramp:*")
     'city_watergate_01': 'brama-wodna v3.glb',
     'city_stairs_healer_01': 'zejscia v3_schody.glb',
@@ -1757,6 +1757,12 @@ KIT = {
     'city_rynek_herald_01': 'rynek-zycie v2_herold.glb',
     'city_rynek_wagon_01': 'rynek-zycie v2_woz.glb',
     'city_rynek_fruit_01': 'rynek-zycie v2_owoce.glb',
+    # miasto R28 (2026-12-24): three more scenes of the Rynek, the castle rock, the terraces' fountain and banner
+    'city_rynek_bard_01': 'rynek-zycie2 v2_bard.glb',
+    'city_rynek_flowers_01': 'rynek-zycie2 v2_flowers.glb',
+    'city_rynek_cider_01': 'rynek-zycie2 v2_cider.glb',
+    **{n: 'mury-nisze %s.glb' % n for n in ('city_cliff_rock_01', 'city_cliff_rock_02', 'city_retain_niche_01',
+                                             'city_retain_banner_01')},
     'city_yard_forge_01': 'przedpola v3_forge.glb',
     'city_yard_ore_01': 'przedpola v4_ore.glb',
     'city_yard_archery_01': 'przedpola v3_archery.glb',

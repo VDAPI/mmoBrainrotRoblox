@@ -126,8 +126,8 @@ T.describe("Town generator", function()
 		T.expect(tags.portal).toBe(nil)
 		T.expect(closed >= 1).toBe(true)
 		-- miasto R19: and the plates over the grates of the two water gates; miasto R22: two boxes for each of the castle
-		-- rock's four runs and seven buttresses
-		T.expect(tags.barrier).toBe(closed + 2 + 22)
+		-- rock's four runs and seven buttresses; miasto R28: four boxes for each of the two fountains' niches
+		T.expect(tags.barrier).toBe(closed + 2 + 22 + 8)
 		-- the mill's wheel and (R06 follow-up) the Forge's by the Water Gate
 		T.expect(tags.wheelAxle).toBe(2)
 		T.expect((tags.wheel or 0) > 8).toBe(true)

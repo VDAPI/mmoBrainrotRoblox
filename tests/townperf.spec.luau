@@ -17,9 +17,11 @@ local BUDGETS: { [string]: Budget } = {
 	-- R23: the fences and flowers are measured now (0 triangles before, unknown meshes), hence tris 2.36M -> 2.42M
 	-- R24: the fields' models: meshes 21.7K -> 24.7K, tris 2.42M -> 2.69M over the whole city (each only within the detail
 	-- radius; `low` and `high` as before)
-	city = { parts = 39600, meshes = 24700, tris = 2720000, shadows = 14300, collide = 13700, lights = 490 },
-	low = { parts = 20900, meshes = 8750, tris = 1530000, shadows = 6500, collide = 13000, lights = 245 },
-	high = { parts = 22400, meshes = 10350, tris = 1610000, shadows = 7150, collide = 13000, lights = 295 },
+	-- R28: houses along four bare lanes and the Rynek's new groups, up to 3% more triangles; the models' collision boxes
+	-- went down by 4500 (`collide` 13.7K -> 9K over the city, 7.6K round one point)
+	city = { parts = 39600, meshes = 24700, tris = 2780000, shadows = 14300, collide = 9000, lights = 490 },
+	low = { parts = 20900, meshes = 8850, tris = 1570000, shadows = 6600, collide = 7600, lights = 245 },
+	high = { parts = 22400, meshes = 10350, tris = 1670000, shadows = 7250, collide = 7600, lights = 300 },
 }
 
 local items = TownCells.items()

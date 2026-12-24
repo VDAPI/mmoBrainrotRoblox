@@ -8882,11 +8882,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
 - 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
   poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
-<<<<<<< HEAD
 
 - 2026-12-24 (teren, start serwera): funkcje terenu mogą pomijać kształty daleko od kolumny (listy na kwadrat), pamiętać szum i rekordy kolumn, ale wynik musi być ten sam co
   do bitu; pilnuje `tests/terrainprint.spec` (celowa zmiana terenu = nowe liczby w `PRINTS`), a całe mapy porównuje `tools/terrain_perf.luau hash`. Bez `--!native` (nie ma go nigdzie w repo).
-=======
 - 2026-12-24 (miasto R27): place przed areną i koszarami (`APPROACHES` z `court=True`) wycinają ogrody; wysokie brzegi
   rzeki są skałą (`TownTerrain.materialAt`), błoto tylko do 3 studów nad wodą; szyld kuźni obok schodów.
 - 2026-12-24 (postac R15): `outfit_lc_rose_starry` (Gwiezdna Suknia, 1300 -> 600) dostał `bodyB = "gwiezdna_suknia"`; id, nazwa i posiadacze bez
@@ -8898,15 +8896,22 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.
 - 2026-12-24 (jaskinie R05, właściciel: „oceniaj sam”): 34 sale w 8 jaskiniach przebudowane po zrzutach z gry, ocenia krytyk zamiast strony
   odbioru. Każda sala ma jedną dużą rzecz na wprost wejścia, zwykle siedzibę jej potworów.
-- 2026-12-24 (jaskinie R05): import 3D w Studio ucina nazwy siatek na 50 znakach, więc `Util/CaveModels` porównuje tylko tyle (dziesięciu części
-  Kopca i sal Azgora, Morvane i Vaelgratha nie było w grze). Limit części jaskini 1000: 650–800 było sprzed modeli z Blendera.
-
+- 2026-12-24 (jaskinie R05): siatek z nazwą ponad 50 znaków Import 3D nie wczytuje (dziesięciu części Kopca i sal Azgora, Morvane i Vaelgratha
+  nie było w grze), więc generatory paczek skracają nazwy (`cave_models.mesh_name`), a test pilnuje limitu. Limit części jaskini 1000: 650–800
+  było sprzed modeli z Blendera.
 - 2026-12-24 (test bossa): Studio odkłada sygnały (deferred), więc flaga „to nasz zapis” w `HudSlots.bind` nie działała i element
   HUD wracał na miejsce sprzed poznania rozmiaru ekranu (pasek bossa poza ekranem). Teraz wartość elementu poznaje się po tym, że
   różni się od ostatnio zapisanej.
 - 2026-12-24 (śmierć): po liczniku bez wyboru jest miasto od razu, tak jak pokazuje ekran. Wybór czeka jeszcze 60 s tylko przy
   Kleryku obok, przy powrotach do walki z bossem i po płatnym albo VIP pominięciu licznika (`Logic/Respawn.staysOpen`).
 - 2026-12-24 (sala bossa): w walce wychodzi się portalem przy wejściu na arenę; „Wyjdź teraz” jest tylko po wygranej.
+- 2026-12-24 (miasto R28): niewidzialne bryły kolizji budynków i mostów scala `tools/kit/collide_merge.py` `loosen` z tolerancją
+  (½ studa tam, gdzie gracz dojdzie, 1 stud gdzie indziej): około 4500 części mniej. Uruchamia się raz, przy generowaniu modelu, nigdy
+  na gotowych danych. Modele z `EXACT` (młyn, Dziedziniec Chorągwi) zostają dokładne, bo ich wnętrza i miejsca NPC są za ciasne.
+- 2026-12-24 (miasto R28): chłodne szarości kamienia i metalu tracą ⅔ niebieskiego (`KitPaint.tone`), bo w świetle gry wychodziły
+  granatowe. Kolory barwne bez zmian.
+- 2026-12-24 (miasto R28): limit trójkątów całego miasta 2 780 000 (domy przy Bramnej, Karczemnej, Łowieckiej i Spichrzowej); z
+  jednego miejsca gracz widzi najwyżej około 1,67 mln, jak dotąd.
 ## 2026-12-24 postac R14: awans (16 scen)
 - Każdy z 15 stylów i awans bez kosmetyku to osobna scena w `Logic/LevelUpScene` (aktorzy = czyste funkcje czasu: zapowiedź, kulminacja,
   wygaszenie; 1,8–2,5 s). Ten sam opis rysują świat, garderoba (`Vfx/LevelUpFx`) i klatki do oceny (`tools/postac/awans`). Zastępuje
@@ -8932,4 +8937,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`import_ui.py --new-sheet`). 14 rzeczy, które miały już obraz, dostaje pole `<id>_b` (`UiArt.REDRAWN`), więc do wgrania arkusza widać stary
   obraz, a nie znaczek. Sezon, sklep areny i zwierzak czytają teraz `UiArtState.cosmetic` jak garderoba.
 - Numery wgranych obrazów wpisuje `tools/studio/write_image_ids.py` (`VfxTextures`, `UiArtSheets`, przypięcie w `uiart.spec`).
->>>>>>> f075dd95d88619021f1462e85ce4e4bfad0bb486
+
+- 2026-12-24 (barwniki): skrypt gry nie może czytać `SurfaceAppearance.ColorMap` (uprawnienie Plugin, rzuca błąd); `BodyB.dyeMap`
+  sprawdza tylko, czy mapa jest w miejscu. `ui_shop_10.png` ma id.
+
+- 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
+  programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
+  `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
+- 2026-12-24 (lagi): zegary HUD stoją, gdy nie ma czego liczyć: rząd efektów bez efektów, medalion bez długich wzmocnień; koszt umiejętności
+  oddaje tę samą zamrożoną tabelę, dopóki się nie zmieni. W Fusion świeża tabela zawsze znaczy „zmiana” i przelicza wszystko, co z niej czyta.
+- 2026-12-24 (lagi): ruch potworów liczy się rzadziej tam, gdzie tego nie widać (`Config.MonsterLook.beat`): do 50 studów od kamery co klatkę,
+  do 100 studów 30 razy, dalej 15 razy, za kamerą 8 razy na sekundę; bossowie zawsze co klatkę. `NpcPose.mul` rozpisane bez pętli, `mulInv`
+  zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
+- 2026-12-24 (lagi): NPC na wysokiej grafice liczą pozę 30 razy na sekundę (było 60), 8 najbliższych nadal co klatkę, za kamerą 8 razy.
+  `tools/diag/physics_ab.luau` mierzy, co kosztuje krok fizyki przy grupie potworów (zmienia po jednej rzeczy u klienta i cofa).

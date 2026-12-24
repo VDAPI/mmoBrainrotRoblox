@@ -20,7 +20,7 @@ G = {}
 MERGE = {
     'pump': {'dark': 'wood', 'lamp': 'fire', 'paper': 'steel', 'ore': 'iron', 'brass': 'steel'}, 'office': {'stone': 'dark', 'steel': 'iron', 'ore': 'iron', 'mith': 'lamp', 'bone': 'skull', 'brass': 'rust', 'leather': 'cloth'},
     'crib': {'grey': 'stone'}, 'rack': {'iron': 'steel', 'dark': 'wood'}, 'crib_02': {'grey': 'stone'}, 'adit': {'stone': 'ore', 'steel': 'ore', 'iron': 'ore', 'mith': 'ore', 'dark': 'wood'}, 'vein_1': {'stone': 'ore'}, 'vein_2': {'stone': 'ore'}, 'orepile': {'stone': 'ore', 'steel': 'ore'}, 'headframe': {}, 'gateway': {'dark': 'wood', 'steel': 'iron'}, 'tent': {'dark': 'wood', 'leather': 'cloth', 'iron': 'wood'}, 'firepit': {'dark': 'wood', 'stone': 'rust', 'steel': 'iron'},
-    'supplies': {'leather': 'wood', 'iron': 'steel'}, 'pipes': {'wood': 'iron'}, 'wagon': {'stone': 'ore'}, 'wagon_02': {'stone': 'ore'}, 'trestle_03': {'stone': 'ore'}, 'props': {'iron': 'wood'}, 'lamppost': {'dark': 'wood', 'stone': 'iron'}, 'bulkhead': {'dark': 'wood'},
+    'supplies': {'leather': 'wood', 'iron': 'steel'}, 'pipes': {'wood': 'iron'}, 'wagon': {'stone': 'ore'}, 'wagon_02': {'stone': 'ore'}, 'trestle_03': {'stone': 'ore'}, 'props': {'iron': 'wood'}, 'buffer': {'mith': 'ore', 'stone': 'ore', 'iron': 'rust', 'steel': 'rust'}, 'lamppost': {'dark': 'wood', 'stone': 'iron'}, 'bulkhead': {'dark': 'wood'},
     'track_1': {'dark': 'wood'}, 'track_2': {'dark': 'wood'}, 'track_3': {'dark': 'wood'}, 'track_4': {'dark': 'wood'},
     'stamps': {'stone': 'ore'}, 'tipple': {'stone': 'ore'}, 'pens': {'leather': 'rust', 'dark': 'wood', 'iron': 'steel'}, 'winder': {}, 'headframe': {},
 }
@@ -794,6 +794,7 @@ def bulkhead():
         for i in range(6 if k > 0 else 0):  # (an ore vein stands at the left)
             h = r.uniform(3.2, 4.4); slab('stone', (k * (20 + r.uniform(-.5, .5)), 1, z), (6.6, 5, h), b=.35, rot=(0, 0, r.uniform(-5, 5))); z += h - .1
         hull('stone', [(k * a, y, b) for a, b in ((8, -1), (15.6, -1), (15.6, 6.4), (13.2, 5.6), (10, 1.2)) for y in (-1.2, 2.4)]); hull('stone', [(k * a, y, b) for a, b in ((7.5, 25.2), (15.6, 25.2), (15.6, 14), (13.6, 15), (10.6, 20.6)) for y in (-.6, 2.8)])
+    for i in range(8): slab('stone', (-17.4 + .5 * (i % 2), 5, -2 + i * 3.5), (5.6, 4, 3.6), b=.35, rot=(0, 0, (i * 5) % 7 - 3))  # packed behind the left prop, no dark slit
     beam('wood', (-24, 1, 26.2), (27, 1, 25.6), 2.2, 2.4); box('stone', (0, -.4, -.8), (17, 5, 1.8))
     # the door: torn off its hinge, cracked from rim to rim and folded along the crack, half its bolts gone
     D = at(22, -5.6, 9.7, rz=-26, rx=-9, ry=14); jag = [(2.6, 9.25), (.9, 5.4), (2.5, 2.4), (-.7, -.9), (.8, -4.4), (-3.2, -9.05)]; rad = math.radians
@@ -897,6 +898,18 @@ def firepit():
     tube('steel', [(-4.6, .4, -1), (-4.6, .4, 7), (-3.6, .3, 8.4), (0, 0, 8.8)], .26, 5); beam('iron', (0, 0, 8.8), (0, 0, 7.8), .12); lathe('iron', [(0, 5.4), (1.1, 5.6), (1.45, 6.5), (1.2, 7.4), (0, 7.5)], 9)
     for x, y, t in ((-1.4, -6, 6), (6, 1.6, 78)):
         q = at(x, y, 0, rz=t); box('wood', (0, 0, 1.7), (5.4, 1.6, .5), q); [box('stone', (k * 1.8, 0, .6), (1.2, 1.5, 1.7), q) for k in (-1, 1)]
+
+
+def buffer():
+    """the end of the rails (they run in along x, from -x): a crib of sleepers filled with ore, two raked posts and a thick beam with iron pads, 5.4 high"""
+    for i in range(4):
+        z = .3 + i * .95
+        if i % 2: [beam('wood', (x, -3.9 + .3 * i, z), (x, 4.1 - .2 * i, z), 1.05, .95) for x in (1.4, 5.0)]
+        else: [beam('wood', (.3, y, z), (6.2, y, z), 1.05, .95) for y in (-2.9, 2.9)]
+    heap('ore', (3.2, 0, .2), 2.4, 2.9, 4.2, 21, None, 9, 2)
+    for y in (-1.9, 1.9):
+        beam('wood', (5.6, y, .2), (.4, y, 5.0), 1.1); slab('rust', (-.95, y, 3.1), (.7, 1.7, 1.7), b=.25)
+    beam('wood', (-.1, -4.3, 4.0), (-.1, 4.3, 3.85), 1.2, 1.7); band((-.1, -4.3, 4.0), (-.1, 4.3, 3.85), (.06, .94), 1.2, 1.7, 'rust')
 
 
 def lamppost():
@@ -1020,19 +1033,19 @@ def track(i):
     N = lambda s: (lambda t: Vector((-t.y, t.x, 0)).normalized())(pos(min(s + 1, L)) - pos(max(s - 1, 0)))
     while s < L:
         if not any(a < s < b for a, b in gone) and r.random() > .06:
-            p = pos(s); q = N(s) * (3.1 + r.uniform(-.4, .4)); beam('wood' if r.random() < .6 else 'dark', p - q + Vector((0, 0, .05)), p + q + Vector((0, 0, .05)), 1.1, .5)
+            p = pos(s); q = N(s) * (3.1 + r.uniform(-.4, .4)); beam('wood' if r.random() < .6 else 'dark', p - q + Vector((0, 0, .05)), p + q + Vector((0, 0, .05)), 1.2, .5)
         s += 3.6
     for k in (-1, 1):
         cuts = [0.0] + [v for g in gone for v in g] + [L]
         for a, b in zip(cuts[::2], cuts[1::2]):
-            m = max(1, int((b - a) / 7)); pts = [pos(a + (b - a) * j / m) + N(a + (b - a) * j / m) * k * 1.9 + Vector((0, 0, .3)) for j in range(m + 1)]
+            m = max(1, int((b - a) / 7)); pts = [pos(a + (b - a) * j / m) + N(a + (b - a) * j / m) * k * 1.9 + Vector((0, 0, .25)) for j in range(m + 1)]
             for p, q in zip(pts, pts[1:]):
                 e = (q - p).normalized() * .06; beam('steel', p - e, q + e, .4, .3)
 
 
 LINES = json.load(open(os.path.join(HERE, 'lines.json'))) if os.path.exists(os.path.join(HERE, 'lines.json')) else {}
 MODELS = {f.__name__: f for f in (headframe, winder, trestle, trestle_02, trestle_03, wagon, wagon_02, gateway, props, tipple, pump, office, stamps, pens, bulkhead, tent, firepit,
-                                  lamppost, orepile, pipes, supplies, adit, rack, crib, crib_02, shaftlight, airshaft, turntable)}
+                                  lamppost, buffer, orepile, pipes, supplies, adit, rack, crib, crib_02, shaftlight, airshaft, turntable)}
 MODELS.update({f'track_{i}': (lambda i=i: track(i)) for i in LINES if i != 'veins'}); MODELS.update({f'vein_{i}': (lambda i=i: vein(i)) for i in LINES.get('veins', {})})
 
 

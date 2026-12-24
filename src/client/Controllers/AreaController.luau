@@ -46,7 +46,7 @@ local function roomStep(mapId: string?, x: number, z: number)
 	end
 	local arrived = roomMap ~= cave.id
 	roomMap = cave.id
-	if current and (arrived or not CaveRooms.at(cave, x, z, HYSTERESIS)) then
+	if current and (arrived or not CaveRooms.within(current, x, z, HYSTERESIS)) then
 		current = nil
 	end
 	if current == nil then

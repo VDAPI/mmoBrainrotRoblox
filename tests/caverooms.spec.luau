@@ -57,6 +57,19 @@ describe("Cave rooms (audit Jaskinie P1)", function()
 	end)
 end)
 
+describe("Cave rooms after a teleport", function()
+	it("leaves the old room at once when the player lands in another one", function()
+		for _, cave in Areas.caves.list do
+			local rooms = CaveRooms.list(cave)
+			local first, last = rooms[1], rooms[#rooms]
+			expect(CaveRooms.within(first, first.x, first.z, 10)).toBe(true)
+			expect(CaveRooms.within(first, first.x + first.r + 9, first.z, 10)).toBe(true)
+			expect(CaveRooms.within(first, last.x, last.z, 10)).toBe(false)
+			expect(assert(CaveRooms.at(cave, last.x, last.z)).index).toBe(last.index)
+		end
+	end)
+end)
+
 describe("Cave ways (audit Jaskinie P4)", function()
 	it("hangs the rope back on open floor in the deepest fighting room of every cave", function()
 		for _, cave in Areas.caves.list do

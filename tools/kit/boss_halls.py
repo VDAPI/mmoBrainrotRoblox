@@ -193,10 +193,11 @@ def load(boss, hall):
             slots.add(slot)
             used, index = np.unique(tri, return_inverse=True)
             points, tri = v[used], index.reshape(-1, 3)
-            part = f'{name}_{slot}__{hall["materials"][slot]}'
+            part = base.mesh_name(f'{name}_{slot}__{hall["materials"][slot]}')
             me = bpy.data.meshes.new(part)
             me.from_pydata(points.tolist(), [], tri.tolist())
             new = bpy.data.objects.new(part, me)
+            assert new.name == part, f'two meshes named {part}'
             me.materials.append(m)
             smooth = [p.use_smooth for p in ob.data.polygons if p.material_index == i]
             if len(smooth) == len(me.polygons):

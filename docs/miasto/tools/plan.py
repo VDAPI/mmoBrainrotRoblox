@@ -814,6 +814,9 @@ APPROACHES = [
     # R26: the barracks' forecourt: from the foot of its stairs to Koszarowa and the Trial Yard's walk
     dict(mat="Cobblestone", poly=[(-366, -129.5), (-315, -129.5), (-315, -125.5), (-331, -117), (-338, -112), (-362, -112)],
          court=True),
+    # R28: the Great Forge's yard, from its porch to the street's bend (a flat lawn before)
+    dict(mat="Cobblestone", poly=[(-262, -356), (-178, -356), (-178, -342), (-206, -333), (-236, -342), (-262, -335)],
+         court=True),
     # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
     dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
@@ -1144,6 +1147,21 @@ INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half 
     dict(street="dolna", a=(-52, 339), b=(-160, 330), half=5.0, side=-1, style="village"),
     dict(street="dolna", a=(-160, 330), b=(-290, 300), half=5.0, side=1, style="village"),
     dict(street="dolna", a=(-160, 330), b=(-290, 300), half=5.0, side=-1, style="village"),
+    # R28 (the critic: "meadows with trees" inside the East Gate and south of the Rynek): the lanes get their houses
+    dict(street="bramna", a=(341, 45), b=(344, -30), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="bramna", a=(341, 45), b=(344, -30), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=-1, style="village", flat=2.0),
 ]
 INFILL_OUT = {"h001", "h002", "h028", "h032"}
 
@@ -1156,6 +1174,8 @@ def _infill(lots):
     blocked += [Polygon(a["poly"]) if "poly" in a else LineString(a["pts"]).buffer(a["w"] / 2 + 1, cap_style=2)
                 for a in APPROACHES if not a.get("pavement")]
     blocked += [Point(x, z).buffer(4) for x, z in WELLS] + [Point(x, z).buffer(4) for x, z, _ in NPCS.values()]
+    blocked.append(Point(325, 122).buffer(24))  # the knoll behind the inn (drawn by Logic/TownTerrain, not height_at)
+    blocked.append(Point(298, 174).buffer(17))  # the shooting range (Logic/TownFurniture.SCENES)
     blocked = unary_union(blocked)
     inner = WALL_POLY.buffer(-16)
     placed = [rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]) for l in lots]
@@ -1182,8 +1202,12 @@ def _infill(lots):
                     continue
                 if any(poly.intersection(q).area > 0.05 for q in placed):
                     continue
-                hs = [height_at(px, pz) for px, pz in list(poly.exterior.coords)[:4]] + [height_at(x, z)]
-                if max(hs) - min(hs) > 4:
+                # the ground within its pad's reach (Logic/LotPads MARGIN and a voxel), not only its corners
+                hs = [height_at(px, pz) for px, pz in poly.exterior.coords] + [height_at(x, z)]
+                if "flat" in ln_:
+                    ring = poly.buffer(7).exterior
+                    hs += [height_at(*ring.interpolate(q / 24, True).coords[0]) for q in range(24)]
+                if max(hs) - min(hs) > ln_.get("flat", 4):
                     continue
                 placed.append(poly)
                 out.append(dict(id=f"i{len(out) + 1:03d}",

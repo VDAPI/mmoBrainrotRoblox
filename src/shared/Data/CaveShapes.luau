@@ -408,6 +408,8 @@ byMap.meadows_hideout = {
 		{ kind = "pool", x = -125, z = -71, r = 14, level = -1.2, depth = 4, ragged = 3 },
 		-- R01: the chief's alcove behind the east wall (his canopy and bed)
 		{ kind = "niche", x = 169, z = -58, r = 17, h = 24 },
+		-- R05: the landing's dry dock, left of the way on to the chief (the lugger under repair)
+		{ kind = "niche", x = -61.8, z = -70.5, r = 18, h = 21, plan = "rect", hx = 18.5, hz = 11, rot = 36 },
 		-- R01: trodden mud between the rooms and bare slate in the halls, so the floors are not one colour
 		{ kind = "paint", points = { 10, 36, 34, 58 }, width = 34, material = "Slate" },
 		{ kind = "paint", points = { -100, -40, -74, -30 }, width = 26, material = "Slate" },
@@ -458,13 +460,13 @@ byMap.meadows_burrow = {
 		{ kind = "niche", x = 68, z = -40, r = 8, h = 10 },
 		{ kind = "stalactites", x = 96, z = 114, r = 50, spacing = 10, length = 4 },
 		-- 2026-12-23 (jaskinie R01): high alcoves for the big models: the village's huts, the kobolds' scaffold, the
-		-- chief's throne (behind the rooms' cores)
+		-- chief's throne (behind the rooms' cores; the throne's one moved on 2026-12-24 to where the way in sees it)
 		{ kind = "niche", x = -53.5, z = 101, r = 13, h = 27 },
 		{ kind = "chimney", x = -54, z = 92, r = 18.5, h = 28.9 },
 		{ kind = "niche", x = 37, z = -93.3, r = 13.3, h = 25.5 },
 		{ kind = "chimney", x = 34.1, z = -86.7, r = 19.3, h = 27.2 },
-		{ kind = "niche", x = 127.4, z = -45.9, r = 10.4, h = 23.8 },
-		{ kind = "chimney", x = 126.7, z = -40, r = 15.6, h = 25.5 },
+		{ kind = "niche", x = 162.3, z = -20.6, r = 10, h = 25.5 },
+		{ kind = "chimney", x = 156.6, z = -17.2, r = 16, h = 27.5 },
 		-- trodden paths between the rooms
 		{
 			kind = "paint",
