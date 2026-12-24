@@ -1,0 +1,22 @@
+{
+ "id": "swiat-R20",
+ "tytul": "Otwarty świat: Leże Lodowych Wyrmów",
+ "obszar": "swiat",
+ "data": "2026-12-24",
+ "opis": "Siedziba potworów z ostatniego expowiska w grze. Postacie na obrazach pokazują tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.leze-wyrmow",
+   "dzial": "Świat",
+   "tytul": "Leże Lodowych Wyrmów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wchodzisz pod żebrami olbrzymiego szkieletu do śnieżnej niecki, nad którą patrzy rogata czaszka. Całość ma 265×257 st. Jest wielki plac na stado, osobny plac elity, świecąca jaskinia, gniazda i taras smoczych. Najsłabszy punkt: skalne ściany od strony drogi są dość gładkie.",
+   "gdzie": "Lodowe Szczyty, poziomy 94–100, koniec Szlaku Kości. Zastąpi mały szkielet, który stoi tam teraz.",
+   "obrazy": [
+    "leze-wyrmow.png"
+   ]
+  }
+ ]
+}
