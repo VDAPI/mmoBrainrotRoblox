@@ -8798,3 +8798,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Noc w mieście: jaśniejszy `cityNight`, `MapLooks.nightGrade` (kontrast dnia dusił cienie do czerni), latarnia uliczna 30 / 1,8, każde
   światło „lamp” co najmniej `Config.LampLight` (18 / 1,4), światło przy każdym straganie i latarni cmentarza.
 - `LightBudget.Arrived`: światło, które przy streamingu dotarło po znaczniku, też wchodzi do budżetu i do cyklu nocy.
+### testmode: tryb testowy Studia (2026-12-24)
+- `/testmode` (tylko Studio, do końca Play): `DataService` odpina dane od profilu, więc ProfileStore zapisuje kopię z chwili
+  włączenia, a `HasDataStoreAccess()` mówi „nie”, co przełącza pocztę, gildie, nazwy, aukcje i rankingi na pamięć.
+  Wyłączyć się nie da, bo powrót do zapisu musiałby cofać stan gry; kończy go Stop.
+## 2026-12-24 kreator: podgląd bez nakrycia głowy
+- „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
+  cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
