@@ -1219,7 +1219,7 @@ local points: { [string]: { Point } } = {
 			radius = 50,
 			sound = s("wind through a hole in a cave roof loop (soft, night)", 0.25, IDS.BARSTOW_B),
 		},
-		{ x = -112, z = 120, radius = 40, sound = DRIP_ECHO },
+		{ x = -138, z = 108, radius = 40, sound = DRIP_ECHO },
 	},
 	duskwood_barrow = {
 		{ x = -86, z = -18, radius = 60, sound = MAGIC_FIRE },

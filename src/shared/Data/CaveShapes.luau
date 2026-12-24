@@ -683,9 +683,9 @@ byMap.duskwood_den = {
 		-- the Moon Chamber: the hole in the vault, over the moonstone in the alcove opposite the way in (the floor of the
 		-- fight stays free)
 		{ kind = "skyhole", x = 181, z = -98, r = 12 },
-		-- the Wet Den: the spring pool in a niche behind the south wall
-		{ kind = "niche", x = -112, z = 115, r = 24, h = 32, dy = -4 },
-		{ kind = "pool", x = -112, z = 115, r = 14, level = -4.6, depth = 1.4, ragged = 1.5 },
+		-- the Wet Den: the spring pool in a niche on the axis of both ways in
+		{ kind = "niche", x = -137, z = 104, r = 31, h = 44, dy = -4 },
+		{ kind = "pool", x = -137, z = 105, r = 15, level = -4.6, depth = 1.4, ragged = 1.5 },
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
 		-- jaskinie R02, always last: a niche's noise seed is its index in this list
 		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
@@ -698,7 +698,7 @@ byMap.duskwood_den = {
 		{ kind = "terrace", x = 52, z = 42, r = 13, dy = 4, blend = 7 },
 		{ kind = "terrace", x = 100, z = -122, r = 14, dy = 4, blend = 7 },
 		{ kind = "terrace", x = 152, z = -22, r = 12, dy = 4, blend = 7 },
-		{ kind = "terrace", x = -158, z = 88, r = 11, dy = 3, blend = 6 },
+		{ kind = "terrace", x = -160, z = 72, r = 9, dy = 3, blend = 6 },
 		-- trodden mud on the way through the den, damp grass by the spring, bare rock before the moonstone
 		{
 			kind = "paint",
@@ -706,12 +706,14 @@ byMap.duskwood_den = {
 			width = 9,
 			material = "Mud",
 		},
+		-- pale trodden sand before the skeleton: the black bears stand against it
+		{ kind = "paint", points = { -126, -96, -106, -102, -86, -103, -68, -96 }, width = 15, material = "Sand" },
 		{ kind = "paint", points = { -52, -46, -28, -28, 0, -14, 26, -4, 52, 4 }, width = 9, material = "Mud" },
 		{ kind = "paint", points = { 56, -28, 84, -40, 108, -56, 134, -70, 156, -84 }, width = 10, material = "Mud" },
 		{ kind = "paint", points = { 148, -108, 152, -92, 160, -80, 172, -70 }, width = 11, material = "Rock" },
 		{
 			kind = "paint",
-			points = { -148, 88, -134, 101, -112, 104, -92, 100, -78, 84 },
+			points = { -148, 74, -144, 86, -131, 95, -114, 101, -96, 98 },
 			width = 13,
 			material = "LeafyGrass",
 		},

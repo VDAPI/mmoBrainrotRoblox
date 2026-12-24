@@ -77,3 +77,14 @@ kamieniu przy źródle (część `bark` w `spring`).
   wyrastają z najbliższego grubego korzenia.
 - **Sala 4**: wąski sierp, bez kraterów i bez korzenia nad kamieniem; dwa grube korzenie z prawej wyrastają ze słupa przy wilku. Wilk bez zmian.
 - Liczby: 378 siatek (220 bez `fine`), 59 302 trójkąty unikalne.
+
+# Trzecia runda po nowych zrzutach (2026-12-24)
+- **Sala 5**: źródło przeniesione z azymutu 90 na 122 st. (oś obu wejść): `CaveShapes` nisza (−112, 115) r 24 → (−137, 104) r 31, h 44, staw (−137, 105) r 15,
+  pas trawy i półka ziemi za nim; `spring` 2,6 × 1,5 × 2,2 (było 1,9 × 1,4 × 1,65); żebra stropu 80 i 170 st. zamiast 124 i 178. Najbliższe
+  grzyby ponad 60 st. od źródła. **Białe i niebieskie prostokąty w grze** to snop `waterfall` (`TownFx`) kładziony na całą szerokość siatki `fall`:
+  teraz `fall`, `fall2` to dwie nitki po ok. 1,8 st. Woda: zaokrąglone, zwężające się strumienie, trzy bliskie tony (`water`, `water_l`, `water_s`).
+  `Data/Ambience`: dźwięk kropel za stawem. Obraz mapy sali (`mapy/duskwood_den`) pokazuje jeszcze stary staw.
+- **Sala 2**: zimna lampa szkieletu przed środek żeber, 0,7 → 1,6 (ta sama, nie nowa); pas jasnego piasku przed szkieletem (`paint` Sand, kolor `Sand` w
+  `light.json`).
+- **Sala 3**: skóry przy gnieździe `#A08A6B` → `#6E5C46`.
+- Do importu: `do_importu/cave_pack_den_01.glb` od nowa.
