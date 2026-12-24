@@ -567,3 +567,11 @@ Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
 (wiatrak ma własny teren podwórza), więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Obóz Bandytów v03, zastępuje model o tej samej nazwie)
+
+  world_bandit_camp_01.glb        Obóz Bandytów (Szepczące Łąki): rekwizyty na miarę gracza, stoły z łupami i płachta z maską na środku,
+                                  ogrodzony dziedziniec Elity, otwarte namioty; 30 973 trójkąty, 66 siatek (największa 3 776)
+
+Najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world, potem Import 3D (bez dzielenia i bez skalowania) i
+tools/studio/sort_imports.luau w Command Bar, zapis miejsca. Kolizje i światła w kodzie są już z v03: kod i plik wchodzą razem.
