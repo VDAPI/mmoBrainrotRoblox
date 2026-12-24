@@ -811,3 +811,6 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   klatki: `lune run tools/postac/awans/klatki.luau`, `tools/postac/awans/plansza.py`.
 - **Ślad z własnym kształtem**: `walk` w `Data/CosmeticStyles` (wzór: `trail_spark`), `layers` zostają jako wygląd do wgrania tekstur, `needs` = lista
   ich kluczy. Limity pilnuje `tests/trailwalk.spec.luau`. Podgląd: `tools/postac/slady/klatki.sh`, potem `plansza.py` (tła: `tlo.py`).
+- **Strój startowy klasy** (2026-12-24): wpis w `Data/StarterOutfits` (`cut`: warstwy zdjęte, kolor) i ten sam w `CUTS` w `tools/postac/starty.py`,
+  teksty `look.outfit.<id>` i `cosmetic.outfit_start_<nazwa>`; `starty.py maps`, `board` (przegląd), `pack` → Import 3D → `tools/studio/import_dyes.luau`;
+  kafelek `tools/postac/kafle_startowe.py` i wgranie arkusza `ui_starters_*`.

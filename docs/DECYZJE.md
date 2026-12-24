@@ -8941,20 +8941,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (barwniki): skrypt gry nie może czytać `SurfaceAppearance.ColorMap` (uprawnienie Plugin, rzuca błąd); `BodyB.dyeMap`
   sprawdza tylko, czy mapa jest w miejscu. `ui_shop_10.png` ma id.
 
-## 2026-12-24 kreator: gotowe postacie
-- Właściciel: „kilka postaci do wyboru na każdą profesję, 4–5”. 5 na klasę (`Data/HeroLooks`), tylko darmowe opcje, w klasie bez
-  powtórzeń twarzy, fryzury i skóry. Pierwsza = wygląd startowy klasy (`ClassIntro.look` usunięte). Nietknięta postać zmienia się z klasą.
-- Pierwsza zakładka kreatora „Postać” (nie w oknie „Wygląd”): 5 kafelków, każdy to jeden płaski obraz z Blendera w stroju klasy, bez 3D
-  (lagi po stronie procesora). Zmiana wyglądu postaci = nowy render (`tools/postac/glowa/bohaterowie.py`) i nowe wgranie arkusza.
-- Na najwęższym telefonie sześć zakładek stoi bez ikon (`LookLayout.tabWidths`).
-- 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
-  programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
-  `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
-- 2026-12-24 (lagi): zegary HUD stoją, gdy nie ma czego liczyć: rząd efektów bez efektów, medalion bez długich wzmocnień; koszt umiejętności
-  oddaje tę samą zamrożoną tabelę, dopóki się nie zmieni. W Fusion świeża tabela zawsze znaczy „zmiana” i przelicza wszystko, co z niej czyta.
-- 2026-12-24 (lagi): ruch potworów liczy się rzadziej tam, gdzie tego nie widać (`Config.MonsterLook.beat`): do 50 studów od kamery co klatkę,
-  do 100 studów 30 razy, dalej 15 razy, za kamerą 8 razy na sekundę; bossowie zawsze co klatkę. `NpcPose.mul` rozpisane bez pętli, `mulInv`
-  zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
 ## 2026-12-24 postac R17: zbroja konia, zbroja lwa, Duszek
 - Rzędy `mountskin_dragonslayer` (v11) i `mountskin_lion_desert` (v4) mają te same nazwy modeli i te same kości co stare: do importu gracz widzi
   stary rząd, import go podmienia, kodu nie trzeba. Kolory wpisów w `Cosmetics` (butelkowa zieleń; mosiądz i turkus) widać tylko w oknach, nie na koniu.
@@ -8970,3 +8956,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
 - 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
 - 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.
+
+## 2026-12-24 kreator: stroje startowe
+- Właściciel: „nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy; 4–5 prostych defaultowych, reszta do kupienia”. Gotowe
+  postacie usunięte, w kreatorze pierwsza zakładka „Strój”: 5 na klasę (`Data/StarterOutfits`), za darmo, potem też w garderobie.
+- Nowe 4 na klasę to strój klasy bez części warstw i z własną mapą koloru (`tools/postac/starty.py`): żadnych nowych siatek, barwniki działają.
+- Strój nosi się na koncie dla klasy (`classOutfits`), więc wybór w kreatorze zmienia go też innym postaciom tej klasy; kupionego kreator nie zdejmuje,
+  póki gracz sam nie wybierze innego.

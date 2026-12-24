@@ -462,7 +462,7 @@ def hud_files(state):
 
 
 def look_files():
-    """The creator's thumbnail sheets, packed by tools/postac/glowa/atlas.py and bohaterowie.py: their rows stay."""
+    """The creator's thumbnail sheets, packed by tools/postac/glowa/atlas.py and ../kafle_startowe.py: their rows stay."""
     ui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "art", "ui")
     return [f for f in os.listdir(ui) if re.fullmatch(r"ui_(looks|starters)_\d\d\.png", f)]
 
