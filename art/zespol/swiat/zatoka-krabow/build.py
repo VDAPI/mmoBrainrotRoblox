@@ -1369,6 +1369,7 @@ def tri(m, a, b_, c):
     b.faces.new([b.verts.new(X() @ Vector(p)) for p in (a, b_, c)])
 
 
+TOPS = []       # the last `crag`'s facets as rings of points (`sod` lays its turf on them)
 CRAGS = []      # every boulder laid by `crag`: (group, centre, half sizes, turn); the kit's collision reads it
 
 
@@ -1396,6 +1397,7 @@ def crag(c, s, seed, n=20, rot=(0, 0, 0), mats=ROCKS, sq=0.7, floor=None, wet=0.
         bmesh.ops.delete(b, geom=junk, context='VERTS')
     bmesh.ops.dissolve_limit(b, angle_limit=0.12, verts=b.verts, edges=b.edges)
     bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    TOPS[:] = [([v.co.copy() for v in fc.verts], fc.normal.copy()) for fc in b.faces]
     for fc in b.faces:
         q = fc.calc_center_median()
         if floor is not None and fc.normal.z < -0.9 and q.z < floor + 0.05:
@@ -1424,6 +1426,94 @@ def turf(c, r, z, seed, n=10, ry=None, rise=0.9, hang=1.6, rag=(0.82, 1.12)):
         j = (i + 1) % n
         tri('murawa' if rr.random() < 0.6 else 'murawa2', ring[i], ring[j], top)
         quad('murawa2', low[i], low[j], ring[j], ring[i])
+
+
+def sod(r, seed, n=9, rag=(0.55, 1.1), steep=0.5, c=None):
+    """Turf grown on the boulder `crag` laid last: its own upward facets cut out by a ragged outline and raised by a hand's
+    breadth, so the green lies on every facet and never bridges a gap; the outline stops where the rock falls away.
+    Returns the top of the turf in its middle."""
+    rr = random.Random(seed)
+    up = [(ps, nn) for ps, nn in TOPS if nn.z > 0.12]
+
+    def ground(x, y):
+        best = None
+        for ps, nn in up:
+            if all((b_.x - a.x) * (y - a.y) - (b_.y - a.y) * (x - a.x) > -1e-6 for a, b_ in zip(ps, ps[1:] + ps[:1])):
+                z = ps[0].z - (nn.x * (x - ps[0].x) + nn.y * (y - ps[0].y)) / nn.z
+                if best is None or z > best[0]:
+                    best = (z, nn.z)
+        return best
+
+    if c is None:           # the middle of the boulder's flat top
+        w = [(sum(ps, Vector()) / len(ps), sum(((ps[i] - ps[0]).cross(ps[i + 1] - ps[0]).length for i in range(1, len(ps) - 1))))
+             for ps, nn in up if nn.z > 0.6]
+        if not w:
+            return None
+        c = sum((q * k for q, k in w), Vector()) / sum(k for _, k in w)
+    ox, oy = c[0], c[1]
+    ring, thick = [], rr.uniform(0.2, 0.28)
+    b = bmesh.new()
+    a0 = rr.uniform(0, 1)
+    for i in range(n):
+        a = a0 + 2 * math.pi * (i + rr.uniform(-0.2, 0.2)) / n
+        want = r * rr.uniform(*rag)
+        d = 0.3
+        while d < want:
+            g = ground(ox + (d + 0.1) * math.cos(a), oy + (d + 0.1) * math.sin(a))
+            if g is None or g[1] < steep:
+                break
+            d += 0.1
+        if d < want:        # a lip over the edge
+            for k in (0.45, 0.3, 0.15):
+                if ground(ox + (d + k) * math.cos(a), oy + (d + k) * math.sin(a)):
+                    d += k * rr.uniform(0.4, 1.0)
+                    break
+        ring.append((ox + d * math.cos(a), oy + d * math.sin(a)))
+    tone = [rr.choice(('murawa', 'murawa', 'murawa2')) for _ in up]
+    for i in range(n):
+        p, q = ring[i], ring[(i + 1) % n]
+        det = (p[0] - ox) * (q[1] - oy) - (p[1] - oy) * (q[0] - ox)
+        if det < 1e-4:
+            continue
+
+        def bary(v):
+            u = ((v[0] - ox) * (q[1] - oy) - (v[1] - oy) * (q[0] - ox)) / det
+            w = ((p[0] - ox) * (v[1] - oy) - (p[1] - oy) * (v[0] - ox)) / det
+            return u, w, 1 - u - w
+
+        for (ps, nn), m in zip(up, tone):
+            poly = list(ps)
+            for side in range(3):                       # the facet inside this wedge of the outline
+                out = []
+                for a, b_ in zip(poly, poly[1:] + poly[:1]):
+                    fa, fb = bary(a)[side], bary(b_)[side]
+                    if fa >= -1e-7:
+                        out.append(a)
+                    if (fa >= -1e-7) != (fb >= -1e-7):
+                        out.append(a.lerp(b_, fa / (fa - fb)))
+                poly = out
+                if not poly:
+                    break
+            poly = [v for k, v in enumerate(poly) if (v - poly[k - 1]).length > 2e-3]
+            if len(poly) < 3:
+                continue
+            top = [v + Vector((0, 0, thick)) for v in poly]
+            fc = b.faces.new([b.verts.new(v) for v in top])
+            fc.material_index = ('murawa', 'murawa2').index(m)
+            for k in range(len(poly)):                  # the turf's cut edge, down into the rock
+                a, b_ = k, (k + 1) % len(poly)
+                if abs(bary(poly[a])[2]) < 1e-3 and abs(bary(poly[b_])[2]) < 1e-3:
+                    dn = Vector((0, 0, 0.12))
+                    quad('murawa2', poly[a] - dn, poly[b_] - dn, top[b_], top[a])
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.02)
+    bmesh.ops.dissolve_limit(b, angle_limit=0.05, verts=b.verts, edges=b.edges, delimit={'MATERIAL'})
+    for fc in bmesh.ops.triangulate(b, faces=b.faces)['faces']:
+        tri(('murawa', 'murawa2')[fc.material_index], *(v.co for v in fc.verts))
+    b.free()
+    if '--caps' in argv:
+        print('CAP', seed, [round(q, 1) for q in (ox, oy, ground(ox, oy)[0] if ground(ox, oy) else -1)], 'r', round(r, 1))
+    g = ground(ox, oy)
+    return Vector((ox, oy, g[0] + 0.3)) if g else None
 
 
 def tuft(x, y, z, s, seed):
@@ -1558,7 +1648,7 @@ def cliffs2():
             hh = (zl - g) * f / 2
             w = rr.uniform(2.3, 3.4)
             crag((q.x, q.y, g + hh), (w * 1.15, w * 0.9, hh * 1.06), 1100 + i + 40 * side, 20, (rr.uniform(-0.08, 0.08), rr.uniform(-0.08, 0.08), math.atan2(t.y, t.x) + rr.uniform(-0.3, 0.3)), sq=0.55)
-            turf((q.x, q.y), w * 0.8, g + 2 * hh, 1150 + i + 40 * side, 8, w * 0.68, rise=0.5, hang=1.1)
+            sod(w * 0.95, 1150 + i + 40 * side, 8)
         for i in range(1, n - 1, 4):       # blocks at the foot of the land side
             o = (tr[i][6] - tr[i][2])
             o.z = 0
@@ -1568,7 +1658,7 @@ def cliffs2():
                 continue
             crag((q.x, q.y, 2.2 + w * 0.5), (w * 1.2, w, w * 1.1), 1500 + i + 40 * side, 14, (0.1, rr.uniform(-0.2, 0.2), rr.uniform(0, 3)))
             if i % 8 == 1:
-                turf((q.x, q.y), w * 0.8, 2.2 + w * 1.5, 1550 + i + 40 * side, 8, rise=0.4, hang=0.9)
+                sod(w * 0.95, 1550 + i + 40 * side, 8)
         for i in range(2, n - 2):          # grass on the crest and the ledge
             if rr.random() < 0.6:
                 v = tr[i][1].lerp(tr[i][2], rr.uniform(0.1, 0.6))
@@ -1596,13 +1686,16 @@ def cliffs2():
             if q.y < -50:           # the gully keeps its width
                 q.x += 1.9 * side
             crag((q.x, q.y, min(gz(p.x, p.y), 2.0) + 1.2), (s, s * 0.95, h), 990 + int(p.x), 18, (0.1, 0.12, rr.uniform(0, 3)))
-            turf((q.x, q.y), s * 0.6, min(gz(p.x, p.y), 2.0) + 1.2 + h * 0.93, 995 + int(p.x), 8, rise=0.6, hang=1.2)
-    # the gully's shoulders (v01's places): weathered outcrops
-    for (x, y, h, s) in ((-17, -60, 7, 1), (-15, -66, 5, 2), (5, -61, 7, 3), (4, -67, 5, 4)):
+            sod(s * 0.8, 995 + int(p.x), 9)
+    # the gully's shoulders (v01's places): weathered outcrops (the third is a low bare shoulder of the
+    # end boulder: higher, it broke through the turf)
+    for (x, y, h, s) in ((-17, -60, 7, 1), (-15, -66, 5, 2), (7.4, -61.4, 5, 3), (4, -67, 5, 4)):
         z = gz(x, y) - 1
-        crag((x, y, z + h * 0.42), (3.4, 3.8, h * 0.62), 1200 + s, 16, (0.06, 0.08, 0.3 * s), floor=0.4)
-        turf((x, y), 2.4, z + h * 1.0, 1210 + s, 12, 2.8, rise=0.45, hang=0.8)
-        tuft(x + 0.8, y - 0.6, z + h + 0.2, 0.8, 1220 + s)
+        crag((x, y, z + h * 0.42), (3.4, 3.8, h * 0.62), 1280 if s == 3 else 1200 + s, 16, (0.06, 0.08, 0.3 * s), floor=0.4)
+        if s == 3:
+            continue
+        q = sod(3.2, 1210 + s, 9)
+        tuft(q.x, q.y, q.z - 0.1, 0.8, 1220 + s)
 
 def stack2(c, h, r, seed, lean=(0.0, 0.0), n=9, cap=(0.78, 9, (0.82, 1.12), 2.2)):
     """Sea stack worn by the waves: an undercut waist at the water, bulging tiers with ledges, a hanging turf cap."""
@@ -1698,6 +1791,7 @@ def arch2():
     d = math.atan2(40.0 - 27.0, 37.0 - 55.0)
     crag((57.0, 25.6, 5.2), (7.6, 7.2, 10.6), 1301, 30, (0.05, 0.1, 0.4), sq=0.6, **dark)      # the headland's leg
     crag((53.6, 28.1, 13.8), (6.0, 5.8, 5.4), 1302, 26, (0.06, 0.05, d + 0.3), sq=0.6)            # its shoulder
+    sod(4.2, 1351, 10)
     crag((35.6, 41.0, 1.4), (6.6, 6.0, 7.0), 1303, 26, (0, 0.08, 1.0), sq=0.6, **dark)          # the leg in the water
     crag((37.0, 40.0, 11.4), (5.4, 5.2, 6.8), 1304, 26, (0.1, 0.12, d - 0.4), sq=0.6)
     span = ((-1.0, 13.6, 2.6, 2.6), (-0.8, 15.9, 3.5, 3.0), (-0.52, 18.0, 4.2, 2.9), (-0.18, 19.5, 4.5, 2.6),
@@ -1707,7 +1801,6 @@ def arch2():
     for k, i in enumerate((0, 1, 2, 3)):
         if i < len(crest):
             tuft(crest[i].x, crest[i].y, crest[i].z - 0.15, 1.5, 1360 + k)
-    turf((58.6, 24.4), 4.6, 15.4, 1351, 10, rise=0.9, hang=2.0)
     for j, (x, y, s) in enumerate(((50.4, 22.6, 2.4), (60.6, 32.6, 2.8), (43.6, 43.6, 2.2), (31.4, 38.0, 1.9), (47.6, 31.4, 1.6))):
         crag((x, y, BED + s * 0.8), (s, s * 0.85, s * 1.1), 1370 + j, 12, (0, 0.2, j), floor=fl)
 
@@ -1716,7 +1809,7 @@ def sea_rocks2():
     setg('skaly')
     stack2((-41.0, 33.0), 23.0, 5.0, 31, (0.03, -0.02), 11)
     crag((-44.6, 31.0, 2.0), (3.4, 3.0, 7.4), 34, 18, (0.1, -0.16, 0.6), floor=BED - 0.6)       # a shoulder split off it
-    turf((-45.4, 31.0), 1.8, 9.0, 35, 7, rise=0.5, hang=1.2)
+    sod(2.8, 35, 8)
     stack2((-55.0, 44.0), 15.0, 4.0, 32, (-0.04, 0.03))
     stack2((20.0, 43.0), 9.5, 3.0, 33, (0.05, 0.0), 8, cap=(0.6, 13, (0.68, 1.2), 1.7))
     for (x, y, z, m) in ((-36.0, 31.0, 0.1, 'anemon'), (-37.0, 36.0, 0.0, 'anemon2'), (-50.6, 42.0, 0.1, 'anemon'), (40.2, 37.8, 0.1, 'anemon2'),
@@ -1980,7 +2073,7 @@ def context_scene(coll):
     # gully floor ramp from the land down to the beach path
     hull('c_dirt', [(-9, -110, TOP - 0.2), (1, -110, TOP - 0.2), (-9, -110, TOP + 0.1), (1, -110, TOP + 0.1),
                     (-10, -66, DZ - 0.5), (2, -66, DZ - 0.5), (-10, -66, DZ + 0.2), (2, -66, DZ + 0.2)])
-    for (x0, x1) in ((-22, -9), (1, 14)):
+    for (x0, x1) in () if '--cam' in argv else ((-22, -9), (1, 14)):     # (they would hide the boulders from close by)
         hull('c_rock', [(x, y, z) for x in (x0, x1) for y in (-110, -64) for z in (DZ - 1, TOP + 0.2)])
     # walls of the tableland behind the cliff chunks (fill gaps)
     for i in range(len(land) - 4):
@@ -2086,6 +2179,17 @@ def render_all():
         ((10.0, -40.0, 7.0), (-6.0, -28.0, 2.0), 26),             # (8) check: the great shell, burrows
     ]
     only = [int(c) for c in arg('--shots', '123')]
+    if '--cam' in argv:         # own close-ups: --cam "x,y,z,tx,ty,tz,lens;..." --closeups <dir>
+        cam.data.clip_end = 6000
+        for i, c in enumerate(arg('--cam').split(';'), 1):
+            v = [float(q) for q in c.split(',')]
+            cam.location = v[:3]
+            look_at(cam, v[3:6])
+            cam.data.lens = v[6]
+            sc.render.filepath = os.path.join(arg('--closeups', HERE), 'close_%d.png' % i)
+            bpy.ops.render.render(write_still=True)
+            print('RENDER', sc.render.filepath)
+        return
     for i, (loc, tgt, lens) in enumerate(shots, 1):
         if i not in only:
             continue

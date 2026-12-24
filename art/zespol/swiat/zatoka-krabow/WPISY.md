@@ -11,6 +11,11 @@ v02 zastępuje v01 w tym samym miejscu (skala 1.46, początek, obrót, poziomy, 
   kopiec muszli przy wschodniej ścianie (14.6, −47.4). Wejście 16 szerokie (zmierzone). `gate` obozu: (−12, −44).
 - **Sosny**: każda korona siedzi na końcu gałęzi. **Iglica (20, 43)**: mniejsza, postrzępiona kępa darni.
 
+## Druga poprawka po krytyku (2026-12-24; ocena była 82)
+- **Darń na głazach** (`sod`): zamiast płaskich czapek darń leży na ściankach samego głazu, postrzępiony brzeg kończy się
+  tam, gdzie skała opada; pod darnią nie ma szczelin. Dotyczy głazów wąwozu, półek klifu, ramienia łuku i odłamka iglicy.
+- **Wschodni głaz wąwozu**: niższy sąsiad (7.4, −61.4) nie przebija już darni; jego kolizja przesunięta razem z nim.
+
 ## Co się zmieniło względem v01 (krytycy 64: klockowaty łuk, kwadratowe zielone czapki, łacha bez niczego)
 - **Łuk skalny** z ogromnych nieregularnych głazów: noga na cyplu (57, 25.6), ramię (53.6, 28.1), noga w wodzie
   (35.6, 41) i jej górny głaz (37, 40), zwornik (44.6, 34.6), wierzch z ≈ 23, darń zwisająca z krawędzi. Pod łukiem
@@ -24,9 +29,9 @@ v02 zastępuje v01 w tym samym miejscu (skala 1.46, początek, obrót, poziomy, 
   pas wodorostów i ukwiałów; na samej łasze tylko płaskie rozgwiazdy i muszle. **Koło (−8, 18) r 17 wolne.**
 
 ## Kit / import
-- `v02.glb`: **29 028 trójkątów**, 18 siatek + znacznik `world_crab_cove_01__ref`; obrys x −75.1…75.2, y −71.8…57.9,
+- `v02.glb`: **29 920 trójkątów**, 18 siatek + znacznik `world_crab_cove_01__ref`; obrys x −75.1…75.2, y −71.8…57.9,
   z −8…31.9 (w grze ok. 219 × 189 × 58). Siatki pliku pod 5 tys. poza `kraby_muszle`; w grze po materiale
-  55 siatek, największa 1 646.
+  55 siatek, największa 1 948.
 - Nowe kolory: `sosna` #2C4B38, `sosna2` #3A5C42, `sloj` #C9A574, `perla` #E6E2D6.
 - Budowanie: `build.py --ver v02` (domyślne v01 bez zmian). Światła jak w v01 (7).
 
