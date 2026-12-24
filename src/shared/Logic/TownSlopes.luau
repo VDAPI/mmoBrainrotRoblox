@@ -18,8 +18,8 @@ TownSlopes.STEP = 5 -- studs between the spots tried
 TownSlopes.STEEP = 0.55 -- rise per stud from which ground counts as a slope
 TownSlopes.CLEAR = 2.6 -- free ground round an item, from anything standing
 TownSlopes.BOULDER, TownSlopes.BUSH = 0.34, 0.26 -- shares of the spots; the rest stays grass
--- the banks in full view, set thicker: { x0, z0, x1, z1 } (the cathedral's, over its gardens)
-TownSlopes.THICK = { { -128, -76, -76, 76 } }
+-- the banks in full view, set thicker: { x0, z0, x1, z1 } (the cathedral's, over its gardens; the mage's isle by the bridge)
+TownSlopes.THICK = { { -128, -76, -76, 76 }, { -130, -235, 0, -200 } }
 TownSlopes.THICK_BY = 1.6
 
 local function thick(x: number, z: number): number
@@ -140,7 +140,7 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 			-- the steeper, the bigger: a high bank reads as rock
 			local s = if boulder then 0.6 + size * 0.45 + math.clamp(steep - 0.6, 0, 1) * 0.6 else 1.35 + size * 0.75
 			-- into the slope: the downhill side must not hang
-			local sink = math.min(steep, 1.2) * s * if boulder then 0.45 else 0.55
+			local sink = math.min(steep, 1.2) * s * if boulder then 0.8 else 0.55
 			table.insert(out, {
 				kind = if boulder then "boulder" else "bush",
 				x = math.round(x * 10) / 10,
