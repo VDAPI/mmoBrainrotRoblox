@@ -677,7 +677,7 @@ byMap.duskwood_den = {
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
 		-- jaskinie R02, always last: a niche's noise seed is its index in this list
 		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
-		{ kind = "niche", x = 82, z = 10, r = 17, h = 27 }, -- behind the great nest
+		{ kind = "niche", x = 92, z = 9, r = 30, h = 40 }, -- behind the great nest
 		{ kind = "niche", x = 175, z = -94, r = 17, h = 48, dy = 6 }, -- its open mouth: the whole wolf in sight
 		{ kind = "niche", x = -101, z = -119, r = 22, h = 24, dy = -2 }, -- where the skeleton of the beast lies
 		-- shelves of earth by the walls (no more bowl)

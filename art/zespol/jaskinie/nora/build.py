@@ -22,7 +22,7 @@ C = {
     'comb': ('#A86A1E', 'SmoothPlastic'), 'honey': ('#F0982A', 'Neon', 1.5), 'honey_d': ('#C06F14', 'Neon', 1.0),
     'cap': ('#46505C', 'Sand'), 'stem': ('#77736A', 'Fabric'), 'gill': ('#7FDCE6', 'Neon', 1.7),
     'fern': ('#3F6650', 'Fabric'), 'moss': ('#3C5238', 'Grass'),
-    'water': ('#24505F', 'Ice'), 'water_l': ('#5E93A3', 'Ice'), 'fall': ('#7DAFBC', 'Ice'), 'fall2': ('#7DAFBC', 'Ice'), 'foam': ('#9DB9C0', 'Sand'),
+    'water': ('#2C5564', 'Ice'), 'water_l': ('#416E7D', 'Ice'), 'fall': ('#578795', 'Ice'), 'fall2': ('#578795', 'Ice'), 'foam': ('#8BA6AE', 'Sand'),
     'leaf': ('#5E4A30', 'Fabric'),
 }
 G = {}
@@ -292,9 +292,10 @@ def ceil_at(x, z, cap=70):
 
 
 FEET = {}
+RIBS = []  # the paths of the great roots of the hall being built
 
 
-def rib(room, start, bearing, r=3, seed=0, foot=None, top=None):
+def rib(room, start, bearing, r=3, seed=0, foot=None, top=None, post=None):
     """one root of the vault: from `start` (offset from the hall's centre) along the ceiling, down before the wall and
     into the floor in three toes; always outside the core below 15 studs"""
     R = ROOM[room]; q = random.Random(seed); a = math.radians(bearing); core = R['core'] or R['r'] * .62
@@ -303,12 +304,14 @@ def rib(room, start, bearing, r=3, seed=0, foot=None, top=None):
         d += 1
     f = foot or max(core + r + 3.4, min(core + 9, d - 3))
     F = Vector((math.cos(a) * f, math.sin(a) * f)); S = Vector(start); side = Vector((-math.sin(a), math.cos(a)))
-    P = []; n = max(3, int((F - S).length / 15)); amp = q.choice((-1, 1)) * q.uniform(3, 6)
-    if top is not None:
+    P = [post + Vector((0, 1, -5)), post] if post else []; n = max(3, int((F - S).length / 15)); amp = q.choice((-1, 1)) * q.uniform(3, 6)
+    if post:
+        pass  # it grows out of another root
+    elif top is not None:
         P.append((S.x, -S.y, top))
     else:  # a thin tip deep in the rock: it comes out of the vault swelling, never cut
         b = S - (F - S).normalized() * 9; P.append((b.x, -b.y, (ceil_at(R['x'] + b.x, R['z'] + b.y) or ceil_at(R['x'] + S.x, R['z'] + S.y)) + r * 2.6))
-    for i in range(n):
+    for i in range(1 if post else 0, n):
         t = (i + (.45 if top is not None else 0)) / n * .93; p = S + (F - S) * t + side * amp * math.sin(t * pi * 2) * (1 - t * .5)
         c = ceil_at(R['x'] + p.x, R['z'] + p.y)
         if c is None:
@@ -317,12 +320,13 @@ def rib(room, start, bearing, r=3, seed=0, foot=None, top=None):
     fl = cellat(R['x'] + F.x, R['z'] + F.y)[0]; c = min(P[-1][2], (ceil_at(R['x'] + F.x, R['z'] + F.y) or 30)); inn = F * ((f - 1.2) / f)
     H = max(16.5, c - fl) * .62 + fl
     P += [(inn.x, -inn.y, max(H, fl + 15)), (F.x + side.x * amp * .3, -(F.y + side.y * amp * .3), fl + 7.5), (F.x, -F.y, fl + .8)]
-    root('bark', P, [r * (.3 if top is None else .7), r * .85, r, r * .95, r * .85, r * 1.0], seed, 7, 2, int(r > 3.3 and room == 2))
+    W = root('bark', P, [r * (.3 if top is None and not post else .7), r * .85, r, r * .95, r * .85, r * 1.0], seed, 7, 2, int(r > 3.3 and room == 2)); RIBS.append((W, r))
     o = F.normalized()
     for k, (u, v) in enumerate(((-6.4, 1.5), (6.4, 1.8), (1.0, 6.0))):  # toes along the wall and into it
         e = F + side * u * r / 3 + o * v; b = F + (e - F) * .45
         tube('bark' if k < 2 else 'bark_d', spline([(F.x, -F.y, fl + 4.6), (b.x, -b.y, fl + 2.1), (e.x, -e.y, fl - 1.8)], 2), [r * .62, r * .6, r * .5, r * .42, r * .2], 5, caps=False)
     FEET.setdefault(room, []).append([round(R['x'] + F.x, 1), round(R['z'] + F.y, 1), round(r * 1.1, 1)])
+    return W
 
 
 def twigs(room, spots, seed):
@@ -330,20 +334,21 @@ def twigs(room, spots, seed):
     swollen heads and forked tips; the lowest tip stays 14.5 over the floor"""
     q = random.Random(seed); R = ROOM[room]
     for x, z in spots:
+        p, r = min(((p, r) for W, r in RIBS for p in W if p.z - (cellat(R['x'] + p.x, R['z'] - p.y) or (99,))[0] > 21), key=lambda v: math.hypot(v[0].x - x, v[0].y + z)); x, z = p.x, -p.y; base = p.z - r * .55
         cs = [ceil_at(R['x'] + x + i, R['z'] + z + j) for i in (-2, 0, 2) for j in (-2, 0, 2)]; cs = [c for c in cs if c]
         if not cs:
             continue
-        rock('bark_d', (x, -z, max(cs) + 2.4), (3.6, 3.2, 3.8), seed * 9 + int(x), 11)
+        rock('bark_d', (x, -z, base + .6), (3.0, 2.6, 2.2), seed * 9 + int(x), 11)
         for k in range(4):
-            g = 2 * pi * k / 4 + q.uniform(-.4, .4); a, b = x + math.cos(g) * 1.9, z + math.sin(g) * 1.7; c = ceil_at(R['x'] + a, R['z'] + b); f = cellat(R['x'] + a, R['z'] + b)
-            if c is None or not f:
+            g = 2 * pi * k / 4 + q.uniform(-.4, .4); a, b = x + math.cos(g) * 1.9, z + math.sin(g) * 1.7; c = base; f = cellat(R['x'] + a, R['z'] + b)
+            if not f:
                 continue
             L = min((13, 6.5, 10, 5, 8.5)[k] * q.uniform(.85, 1.15), c - f[0] - 14.8)
             if L < 2.5:
                 continue
             ph, am = q.uniform(0, 6), .1 * L; P = []
             for t in (0, .3, .45, .62, .8, 1):  # .36 = the skin of the ceiling
-                u = max(0, (t - .3) / .7); P.append(Vector((a + math.cos(g) * u * L * .16 + math.sin(ph + u * 5) * am * u, -b - math.sin(g) * u * L * .16 + math.cos(ph + u * 4) * am * u, c + 5.5 * (1 - t / .3) if t < .3 else c + .3 - u * L)))
+                u = max(0, (t - .3) / .7); P.append(Vector((a + math.cos(g) * u * L * .16 + math.sin(ph + u * 5) * am * u, -b - math.sin(g) * u * L * .16 + math.cos(ph + u * 4) * am * u, c + 1.6 * (1 - t / .3) if t < .3 else c + .3 - u * L)))
             w = .75 + .05 * L; tube('bark_d' if k % 2 else 'bark', P, [w * h for h in (1, 1.05, .8, .5, .32, .03)], 4, caps=False)
             for i, e in ((3, 1), (4, -1)):
                 p = P[i]; v = Vector((math.cos(g + e * 1.3), -math.sin(g + e * 1.3), 0)); h = min(L * .3, p.z - f[0] - 14.6)
@@ -377,10 +382,10 @@ def vault_feeding():
 def vault_bear():
     """the foot of the dead oak breaks through the vault: a hanging bole and its great roots down the walls"""
     c = ceil_at(ROOM[3]['x'], ROOM[3]['z'])
-    lathe('bark', [(16, c + 5), (13.5, c - 1), (10, c - 5), (6.8, c - 9), (4.2, c - 12), (2.2, c - 15), (.1, c - 18)], 12, wob=.12, seed=4)
+    lathe('bark', [(16, c + 5), (13.5, c - .5), (10, c - 3), (6.8, c - 5.4), (4.2, c - 7), (2.2, c - 8.4), (.1, c - 9.6)], 12, wob=.12, seed=4)
     for k in range(9):  # the folds of the bole
         a = 2 * pi * k / 9; e = lambda r, w=0: (math.cos(a + w) * r, math.sin(a + w) * r)
-        tube('bark_d' if k % 2 else 'bark_l', spline([(*e(14.5), c + 3), (*e(10.4, .1), c - 5), (*e(6, .3), c - 10), (*e(2.4 + k % 3, .7), c - 17 - k % 3 * 2), (*e(3.5 + k % 3, .9), c - 21 - k % 4)], 2), [2, 2, 1.8, 1.6, 1.4, 1.1, .8, .5, .1], 4, caps=False)
+        tube('bark_d' if k % 2 else 'bark_l', spline([(*e(14.5), c + 3), (*e(10.4, .1), c - 3), (*e(6, .3), c - 6), (*e(2.4 + k % 3, .7), c - 9.4 - k % 3), (*e(3.5 + k % 3, .9), c - 11.4 - k % 4 * .8)], 2), [2, 2, 1.8, 1.6, 1.4, 1.1, .8, .5, .1], 4, caps=False)
     for k, (b, r) in enumerate(((46, 3.4), (72, 3.0), (103, 3.6), (133, 3.2), (182, 3.4), (241, 3.4), (296, 3.6), (351, 3.4))):
         a = math.radians(b); rib(3, (math.cos(a) * 8, math.sin(a) * 8), b, r, 40 + k, top=c - 3)
     twigs(3, ((28, 22), (-26, 14), (38, -14)), 6)
@@ -395,7 +400,7 @@ def vault_moon():
         a = math.radians(b); t = math.atan2(math.sin(a) * 60 - hz, math.cos(a) * 60 - hx)
         c = math.atan2(-hz, -hx); u = (t - c + pi) % (2 * pi) - pi  # keep the view of the wolf free: no root before the hole
         t = c + math.copysign(max(abs(u), 1.25 + .12 * (k % 3)), u); s = (hx + math.cos(t) * 25, hz + math.sin(t) * 25)
-        rib(4, s, b, r, 80 + k)
+        W = rib(4, s, b, r, 80 + k, post=first[7].copy() if b in (84, 112) else None); first = W if k == 0 else first  # two branch off the post by the wolf
     twigs(4, ((-20, 22), (-32, -20)), 7)
 
 
@@ -450,17 +455,14 @@ def moonstone():
     for i in range(n + 1):
         a = -pi / 2 + pi * i / n; z, x = math.sin(a) * 6.9, math.cos(a) * 6.9
         for j in range(w + 1):
-            t = T[j]; vs.append(on(-x * (1 - .72 * t) + .1, z, -.25 if j in (0, w) or i in (0, n) else .14))
+            t = T[j]; vs.append(on(-x * (1 - .3 * t) + .1, z, -.25 if j in (0, w) or i in (0, n) else .14))
     fs = [(i * (w + 1) + j, i * (w + 1) + j + 1, (i + 1) * (w + 1) + j + 1, (i + 1) * (w + 1) + j) for i in range(n) for j in range(w)]
     add('moon_g', vs, [tuple(reversed(f)) for f in fs], True)
-    for x, z, r in ((-4.5, 1.3, .95), (-4.7, -1.9, .62), (-3.2, 3.9, .55)):
-        add('moon_s', [on(x + math.cos(k * pi / 6) * r, z + math.sin(k * pi / 6) * r, .2) for k in range(12)], [tuple(reversed(range(12)))], False)
     n = Vector((.56, -.74, .37)).normalized(); u = Vector((0, 0, 1)).cross(n).normalized(); w = n.cross(u)  # the snuffed frost mark (secret W22) on the dark side: one icicle under a bent arc
     S = lambda a, b, h=.05: o + (n + (u * a + w * b) / R0).normalized() * (R0 + h)
     tube('rock_d', [S(1.75 * math.cos(a), 1.5 * math.sin(a)) for a in [math.radians(-12 + 27 * k) for k in range(8)]], [.06, .13, .17, .17, .17, .16, .12, .05], 4)
     hull('rock_d', [S(-.5, 1.45, h) for h in (-.1, .14)] + [S(.42, 1.5, h) for h in (-.1, .14)] + [S(-.2, .2, .1), S(.24, .3, .1), S(.02, -1.05, .02)])
-    for k, P in enumerate(([(-21, 6, 13), (-14.5, -4, 12), (-9.4, -10, 7), (-7.4, -12, 1), (-10, -14, -2)], [(22, 6, 12), (15, -4, 12.4), (9.4, -9, 9), (9, -12.4, 3), (12.5, -14, -2)],
-                           [(12, 4, 16.6), (5, -3.6, 16.4), (-2, -9.4, 14), (-8, -9.6, 9.6), (-13, -9, 3), (-17, -10, -2)])):
+    for k, P in enumerate(([(-21, 6, 13), (-16.4, -4, 11.4), (-12.4, -10, 6.4), (-11.4, -12, 1), (-14, -14, -2)], [(22, 6, 12), (17, -4, 11.6), (12.6, -9, 7.6), (12, -12.4, 2.4), (15, -14, -2)])):
         root('bark', P, [1.9, 1.7, 1.4, .8], 90 + k, 6, 3, 1)
     for x, y, h, r in ((-12.5, -10, 5.5, 1.1), (-14.8, -9, 3.4, .8), (14.6, -10.4, 6.4, 1.2), (17, -9.4, 3.8, .8), (13, -12, 2.6, .6), (-23.5, -2.5, 6, 1)):  # shards
         hull('moon', [(x + math.cos(t) * r, y + math.sin(t) * r, z) for t in [k * pi / 2.5 for k in range(5)] for z in (-1, h * .7)] + [(x + r * .3, y, h)])
@@ -701,20 +703,24 @@ def beast():
             blade(P, wd, .95, 60 + k * 2 + (s > 0))
     for c, a in (((3.4, -7.6, .35), .5), ((10.4, -6.6, .35), -.9)):  # the fallen pieces on the ground
         d = Vector((math.cos(a), math.sin(a), 0)) * 2.4; c = Vector(c); blade([c - d, c + Vector((0, 0, .5)), c + d], 1.1, .6, int(c.x), 1)
-    M = at(-17, 1.6, -.5, rz=-24, ry=-4)  # the skull looks to the hall
-    carve('bone', 'hole', [(x, y, z) for x, y, z in ((-3.4, 3, 1.6), (3.4, 3, 1.6), (-3.7, 1, 6), (3.7, 1, 6), (-1.8, 3.6, 7.2), (1.8, 3.6, 7.2), (0, 4.8, 4.6), (-1.6, .4, 7.8), (1.6, .4, 7.8), (-2.3, -2.2, 6.3), (2.3, -2.2, 6.3), (-4, .8, 3.8), (4, .8, 3.8), (-2.7, -2.6, 2.4), (2.7, -2.6, 2.4))],
-          [((s * 3.75, -.9, 4.55), (1.5, 1.35, 1.2)) for s in (-1, 1)], M)
-    hull('bone', [(s * x, y, z) for s in (-1, 1) for x, y, z in ((2.2, -1.9, 5.5), (2.3, -2.2, 2.2), (1.3, -8.4, 4), (1.6, -8.6, 2.2), (1, -4.6, 5.2))], M)
-    hull('bone', [(s * x, y, z) for s in (-1, 1) for x, y, z in ((2.5, 1, 1.3), (2.3, 1, 0), (1.2, -7.4, 1.0), (1.2, -7.4, 0))], M)
+    # the skull of a giant bear, seen half from the side: a long wedge of a muzzle, deep sockets, jaws ajar with fangs
+    M = at(-18, .4, .9, rz=-46, ry=-3); sy = lambda P: [(s * x, y, z) for s in (-1, 1) for x, y, z in P]
+    carve('bone', 'hole', sy(((1.6, 5.4, 2.4), (3.0, 3.6, 2.2), (3.1, 3.4, 5.4), (1.4, 5.8, 6.2), (.6, 3.4, 9.2), (2.0, 1.4, 8.7), (2.7, .1, 7.5), (1.7, -1.7, 7.4), (2.0, -2.8, 5.6), (2.5, -2.6, 3.0), (2.9, .6, 2.2))),
+          [((s * 3.0, -1.0, 5.2), (1.7, 1.55, 1.75)) for s in (-1, 1)], M)
+    hull('bone', sy(((1.6, -2.2, 5.5), (2.3, -2.0, 2.7), (.8, -10.2, 4.5), (1.4, -11.0, 2.4), (1.55, -9.4, 2.3), (.8, -5.6, 4.9))), M)  # the muzzle
+    hull('bone_l', sy(((.4, 5.4, 7.6), (.25, 3.4, 9.75), (1.0, -1.5, 7.55), (.9, 1.2, 8.9), (.3, 0, 9.2))), M)  # the dome of the brow and its crest
+    hull('bone_l', sy(((.9, -1.7, 7.2), (.75, -3.6, 5.5), (.45, -9.6, 4.7), (.7, -4, 5.0), (1.2, -1.6, 5.6))), M)  # the worn back of the nose, a clear step under the brow
+    hull('hole', sy(((.12, -9.6, 4.85), (.62, -10.5, 4.35), (.55, -11.1, 3.3), (.5, -10.2, 3.3))), M)  # one nose opening, cut slanting
+    hull('bone', sy(((.35, 3.6, .4), (2.2, 3.4, 1.7), (2.4, 2.2, .1), (1.2, -9.8, -.35), (1.0, -10.1, .6), (1.7, -4, -.6), (1.9, -3.4, .7))), M)  # the lower jaw, its tip dropped
     for s in (-1, 1):
-        tube('bone', spline([(s * 2.7, -2.7, 5.1), (s * 3.45, -1.7, 6.0), (s * 3.95, -.3, 6.15), (s * 4.0, 1.1, 5.4)], 2), [.3, .52, .62, .66, .6, .5, .28], 5, M=M)  # the brow
-        tube('bone', [(s * 2.8, -2.4, 3.4), (s * 3.95, -.7, 3.0), (s * 3.95, 1.2, 3.6)], [.3, .42, .36], 5, M=M)  # the cheekbone
-        hull('bone', [(s * x, y, z) for x, y, z in ((2.0, 1.4, .1), (2.8, 1.4, .1), (2.0, -.6, .4), (2.8, -.6, .4), (2.6, 2.4, 3.4), (3.3, 2.2, 3.4), (2.7, .6, 3.2), (3.3, .7, 3.2))], M)  # the jaw joins the skull
-        hull('hole', [(s * .55, -8.55, 3.6), (s * 1.05, -8.5, 3), (s * .45, -8.6, 2.7), (s * .55, -8.1, 3.6), (s * 1.05, -8.1, 3), (s * .45, -8.1, 2.7)], M)
-        tube('bone_l', spline([(s * 1.5, -7.4, 2.4), (s * 2.9, -10, 1.6), (s * 3.6, -12, 3.4), (s * 3, -12.8, 6.4)], 2), [.62, .62, .58, .5, .4, .26, .03], 6, M=M)
-        for k in range(4):
-            tuft('bone_l', (s * (1.5 + k * .22), -6.2 + k * 1.3, 2.5), (0, 0, -1), 1, .34)
-    for X in ([(-1.2, -1.45, 7.05), (-.5, -.6, 7.65), (.1, -.9, 7.4), (.9, .3, 7.95), (1.2, .1, 7.9), (.2, -1.3, 7.15), (-.5, -1.1, 7.4)],):  # a crack over the brow
+        hull('bone', [(s * x, y, z) for x, y, z in ((2.1, 3.6, .3), (2.8, 3.6, .3), (2.1, 1.4, .3), (2.8, 1.4, .3), (2.5, 3.6, 3.2), (3.0, 3.4, 3.2), (2.5, 2.2, 3.2), (3.0, 2.2, 3.2))], M)  # the jaw joins the skull
+        tube('bone_l', spline([(s * 2.35, -3.0, 3.6), (s * 3.35, -1.2, 2.95), (s * 3.75, 1.2, 3.1), (s * 3.0, 3.7, 3.7)], 2), [.32, .5, .56, .52, .46, .4, .3], 5, M=M)  # the cheekbone, close to the skull
+        tube('bone_l', [(s * 1.35, -10.1, 2.9), (s * 1.65, -10.7, 1.2), (s * 1.5, -10.3, -.9)], [.62, .48, .03], 5, M=M, caps=False); tube('bone_l', [(s * 1.0, -9.4, .2), (s * 1.3, -9.8, 1.6), (s * 1.25, -9.3, 2.9)], [.46, .34, .03], 5, M=M, caps=False)  # fangs
+        for k in range(5):
+            x = 1.55 + k * .16; y = -8.2 + k * 1.35; tuft('bone_l', M @ Vector((s * x, y, 2.55)), M.to_3x3() @ Vector((0, 0, -1)), .95 + k * .1, .42)
+            if k < 4:
+                tuft('bone_l', M @ Vector((s * (x - .15), y + .7, .5)), M.to_3x3() @ Vector((0, 0, 1)), .75, .36)
+    for X in ([(-2.0, .4, 7.9), (-1.7, 1.3, 8.75), (-1.45, .9, 8.65), (-1.0, 2.2, 9.1), (-.9, 1.8, 9.1), (-1.3, .4, 8.4), (-1.65, .8, 8.45)],):  # a crack over the brow
         add('bone_d', [M @ (Vector(v) + Vector((0, -.25, .12))) for v in X], [tuple(range(7)), tuple(range(6, -1, -1))])
     for i, (c, s) in enumerate((((4, 6, -.6), (16, 5, 2.6)), ((-15, 3, -.8), (8, 5, 1.8)))):
         rock('leaf', c, s, 20 + i, 14)
@@ -904,32 +910,44 @@ def spring():
             if a <= x <= c:
                 return y, zt
         return BROW[j][0 if x < 0 else -1][2:]
-    ST = (((-.6, 3.4), (5.4, .9)), ((-6.4, 1.3), (-.2, 3.9), (6, 1.5)), ((-8.2, 2.1), (.2, 4.6), (8.2, 2.2)))
+    # one broad stream and a few thin ones with bare rock between; each is made of strands of very different width (1 : 4)
+    # that swell and run dry on the way down; three close tones
+    W_, L_, F_, X_ = 'water', 'water_l', 'fall', None  # None = a gap: the wet rock shows
+    ST = (((-1.1, 3.7, ((.9, W_, 1), (2.3, L_, .7), (.5, W_, 1.8), (3.2, F_, 1.1), (1.0, L_, .3), (1.9, W_, 1.2), (.5, X_, 1.6), (.8, L_, .5))), (5.9, .75, ((1, W_, .5), (1.8, L_, 1)))),
+          ((-.5, 4.7, ((1.6, L_, .3), (.6, X_, 2.4), (3.4, W_, .9), (.8, L_, 1.9), (3.6, L_, 1.1), (.7, W_, .4), (2.6, W_, 1), (.9, L_, .2))), (-8.3, .6, ((1.4, L_, .6), (.7, W_, 1.3))), (7.7, 1.35, ((.6, L_, 1.6), (2.4, W_, .8), (.8, L_, .2)))),
+          ((.4, 5.3, ((.8, L_, 1.6), (2.8, W_, .8), (3.8, 'fall2', .75), (.6, W_, 2.2), (1.0, X_, 1.3), (1.7, L_, 1.2), (3.2, W_, .7), (.8, L_, 1.7))), (-9.9, 1.5, ((2.2, W_, .8), (.6, L_, 2), (.8, X_, .6), (1.1, L_, .4))), (10.2, .7, ((1.5, L_, .4), (.8, W_, 1.5)))))
     for j, row in enumerate(ST):
         foot = (T[j + 1][2] + .1) if j < 2 else 1.55
-        for x, w in row:  # dark water in folds, following the rock; paler bands on it
-            y0, zt = brow(j, x); n = max(2, int(w * 1.6)); H = zt - foot; E = [q.uniform(.8, 1.15) for _ in range(n + 1)]
-            line = [(y0 + 3.6, zt + .35), (y0 + .5, zt + .3), (y0 - .75, zt - .55), (y0 - 1.15, zt - H * .5), (y0 - 1.55, foot)]
-
-            def P(u, v, off=0, x=x, w=w, n=n, line=line, E=E):
-                k = min(4, max(0, v * 4)); i = min(3, int(k)); g = k - i; y, z = (line[i][e] + (line[i + 1][e] - line[i][e]) * g for e in (0, 1)); c = 2 * u - 1
-                return x + c * w * (1 + .3 * v) * E[int(round(u * n))] + .1 * math.sin(v * 5 + x), y - .42 * math.cos(c * w * 1.9 + x) * (v > .3) - off, z + .1 * math.sin(c * 7 + x)
-            sheet('water', P, n, 4, both=False, smooth=False)
-            m_ = 1 + (w > 1.2) + (w > 2) * 2
-            for k in range(m_):
-                u = (k + .5 + q.uniform(-.22, .22)) / m_; t0, t1 = q.choice(((.15, 1), (.22, .9), (.36, 1))); d = q.uniform(.25, .7) / (2 * w)
-                m = 'fall' if (j, w, k) == (0, 3.4, 1) else 'fall2' if (j, w, k) == (2, 4.6, 2) else 'water_l'
-                t0, t1, d = (.25, 1, .9 / (2 * w)) if m != 'water_l' else (t0, t1, d)
-                sheet(m, lambda a, v: P(min(1, max(0, u + (a - .5) * 2 * d * (.7 + .35 * v)))  , t0 + (t1 - t0) * v, .4), 1, 4, both=False, smooth=False)
-            for k in range(int(w * 2.2) + 2):  # foam where it breaks, thrown forward and rounded off sideways
-                e = (k + .5) / (int(w * 2.2) + 2) * 2 - 1; g = q.uniform(.45, 1.1) * (1.15 - .5 * abs(e)); rock('foam', (x + e * w * 1.45 + q.uniform(-.2, .2), line[4][0] - .35 - q.uniform(0, .7) * (1.2 - abs(e)), foot + .1), (g, g * .75, g * .6), int(x * 9) + k, 7)
-            if w > 1.2:
-                for e in (-1, 1):
-                    a = Vector(P(.5 + e * .32, .9, .3)); tuft('foam', a, (e * .5, -.6, .8), q.uniform(.7, 1.3), .3)
+        for n_, (x, w, parts) in enumerate(row):
+            y0, zt = brow(j, x); H = zt - foot; sw = 1.16 if n_ == 0 else 1
+            line = [(y0 + 3.6, zt + .35), (y0 + .5, zt + .3), (y0 - .75, zt - .55), (y0 - 1.1, zt - H * .5), (y0 - 1.4, foot)]
+            sh = [[v[0] * (1 + (v[2] - 1) * g) for v in parts] for g in (0, .15, .35, .75, 1)]; cut = []  # the strands' borders at every level
+            for i, r in enumerate(sh):
+                k, c, B = sum(r), 0, [0]
+                for v in r:
+                    c += v / k; B.append(c)
+                e = w * (1 + (sw - 1) * i / 4) * q.uniform(.93, 1.05); o = .16 * math.sin(i * 1.7 + x) * min(1, w); cut.append([x + o + (2 * v - 1) * e for v in B])
+            for k, (_, m, _) in enumerate(parts):
+                if not m:
+                    continue
+                off = {'water': 0, 'water_l': .22}.get(m, .36) + q.uniform(0, .18); vs = []
+                for i in range(5):
+                    a, c = cut[i][k] - .07, cut[i][k + 1] + .07; y, z = line[i]; y -= off * min(1, i * .5); g = min(.3, (c - a) * .16)
+                    vs += [(a, y + .22, z), ((a + c) / 2 + g * .5 * math.sin(i * 2 + k), y - g, z + .05), (c, y + .22, z)]
+                add(m, vs, [(3 * i + e, 3 * i + 3 + e, 3 * i + 4 + e, 3 * i + 1 + e) for i in range(4) for e in (0, 1)], False)
+            for k in range(int(w * 1.9) + 1):  # foam where it breaks: heaps of different size with holes between them
+                e = (k + .5) / (int(w * 1.9) + 1) * 2 - 1
+                if q.random() < .22 and w > 1:
+                    continue
+                g = q.choice((.45, .6, .8, 1.25)) * (1.1 - .35 * abs(e)) * (1 if j == 2 else .8); rock('foam', (x + e * w * 1.05 + q.uniform(-.3, .3), line[4][0] - .3 - q.uniform(0, .8) * (1.2 - abs(e)), foot + .05), (g * 1.25, g * .85, g * .5), int(x * 9) + k, 8)
         if j:  # the film on the ledge between two falls
-            hw = T[j][4] * .7; sheet('water', lambda u, v: ((2 * u - 1) * hw * (.8 + .2 * v), T[j][0] + 3.4 - 2.6 * v, brow(j, (2 * u - 1) * hw)[1] + .22), 6, 1, both=False, smooth=False)
-    for k in range(9):  # rafts of foam drifting off on the pool
-        x = q.uniform(-10, 10); y = -10.6 - q.random() ** 1.5 * 4; rock('foam', (x, y, 1.62), (q.uniform(.5, 1.3), q.uniform(.3, .6), .16), 600 + k, 7)
+            x, w, _ = row[0]; sheet('water', lambda u, v: (x + (2 * u - 1) * w * (1.12 + .1 * v), T[j][0] + 3.4 - 2.6 * v, brow(j, x)[1] + .24 + .1 * math.sin(u * 9)), 4, 1, both=False, smooth=False)
+    # dark boulders that split the broad stream and stand between the thin ones
+    for x, y, z, r, h in ((-2.9, -5.5, 8.5, 1.25, 1.2), (3.5, -8.6, 4.4, 1.5, 1.35), (-6.5, -7.7, 4.9, 1.5, 1.2), (5.4, -4.9, 9.1, 1.2, 1.1), (8.0, -8.0, 4.7, 1.2, 1.4), (3.7, -1.9, 13.4, 1.3, 1.1), (-6.1, -4.4, 8.9, 1.2, 1.5)):
+        rock('rock_d' if x < 0 else 'rock', (x, y, z), (r, r * .9, h), int(x * 7) + 700, 11)
+    for k, (x, y, r) in enumerate(((-6.4, -10.3, 1.7), (-3.9, -10.9, .7), (-.6, -10.6, 2.3), (1.9, -12.0, .9), (4.2, -10.5, 1.3), (7.7, -10.6, .8), (-8.9, -12.0, .6), (-1.9, -13.1, 1.2), (.3, -14.4, .5), (3.7, -13.6, .6), (-5.6, -13.9, .45), (9.9, -12.6, .5))):
+        g = [q.uniform(.45, 1.1) for _ in range(9)]; t = q.uniform(-.3, .3)  # ragged patches of foam drifting off on the pool, flat
+        V = [(x, y, 1.72)] + [(x + math.cos(a) * r * v * 1.35, y + math.sin(a) * r * v * .55 + math.cos(a) * r * t * .6, 1.6) for v, a in ((v, 2 * pi * i / 9) for i, v in enumerate(g))]; add('foam', V, [(0, 1 + i, 1 + (i + 1) % 9) for i in range(9)])
     for x, y, s in ((-12.6, -8.2, 1.7), (12.4, -8.4, 2.1), (-4.8, -10.4, .9), (5.6, -10.8, 1.1)):  # wet stones at the foot
         rock('rock_d', (x, y, 1.2), (s, s * .8, s * .75), int(x * 5) + 640, 11)
     tube('bark', spline([(11.4, -8.9, 2.9), (12.6, -9.2, 2.8), (13.8, -9.1, 3.4), (14.4, -8.9, 4.5)], 2), [.75, .62, .5, .4, .28, .16, .1], 7)  # the lost hunting horn (secret W22)
@@ -957,7 +975,7 @@ def lin(h):
 
 def export(name):
     pre = f'cave_den_{name}' if name[-1].isdigit() else f'cave_den_{name}_01'
-    bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); NOW[0] = name; MODELS[name](); total = big = 0
+    bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); RIBS.clear(); NOW[0] = name; MODELS[name](); total = big = 0
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
     for m, (V, F) in G.items():
         d = C[m]; me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F])

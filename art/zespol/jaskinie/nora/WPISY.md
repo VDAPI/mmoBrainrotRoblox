@@ -65,3 +65,15 @@ kamieniu przy źródle (część `bark` w `spring`).
 - **Korzenie** (`root()`): 3–5 skręconych włókien w 2 tonach, ciemne bruzdy. `wallroots` i korzenie stropu bez `top` mają cienki koniec głęboko w skale.
 - Liczby: 379 siatek (221 bez `fine`), 59 710 trójkątów unikalnych, światła ≤ 40. `tests/fixtures/caveShapes.luau` odświeżony.
 - **Do importu**: `do_importu/cave_pack_den_01.glb` od nowa.
+
+# Druga runda po uwagach krytyka (2026-12-24)
+- **Sala 5**: kaskada to jeden szeroki strumień i kilka cienkich, między nimi naga skała i głazy; pasma 1:4 zwężają się i zanikają; trzy bliskie
+  tony (`#2C5564`, `#416E7D`, `#578795`, różnica jasności o połowę mniejsza). `fall` i `fall2` (tag `waterfall`) to nadal po jednym wąskim paśmie. Na stawie
+  płaskie, postrzępione płaty piany. **Kratka na tafli była błędem podglądu**: `caveview.py` kładł kafle wody na zakładkę 1,2 st.; poprawione, w grze jej nie ma.
+- **Sala 3**: `nest` 2,05 × 1,6 × 1,85, 6 st. bliżej; nisza za nim r 17 → 30, h 27 → 40 (`CaveShapes`, `tests/fixtures/caveShapes.luau` odświeżony);
+  pień w stropie krótszy mniej więcej o połowę.
+- **Sala 2**: czaszka `beast` od nowa (drapieżnik: klinowy pysk, głębokie oczodoły, kły zamiast ciosów, bez „uszu”), bryły kolizji w
+  `tools/kit/cave_models.py` przesunięte (zastępują opis `beast` w „Kolizje”); szkielet dalej od korzenia. Pęki korzonków we wszystkich salach
+  wyrastają z najbliższego grubego korzenia.
+- **Sala 4**: wąski sierp, bez kraterów i bez korzenia nad kamieniem; dwa grube korzenie z prawej wyrastają ze słupa przy wilku. Wilk bez zmian.
+- Liczby: 378 siatek (220 bez `fine`), 59 302 trójkąty unikalne.

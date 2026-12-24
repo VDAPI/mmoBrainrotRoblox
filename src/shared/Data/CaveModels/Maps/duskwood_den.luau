@@ -73,7 +73,7 @@ return {
 		{ model = "cave_den_vault_wet_01", p = { -150.85, 0, 86.52 }, rot = 0, s = { 1, 1, 1 } } :: any,
 		{ model = "cave_den_door_01", p = { -202.83, -0.67, -35.77 }, rot = 126.84, s = { 1.44, 1, 1.2 } } :: any,
 		{ model = "cave_den_door_01", p = { -32.18, -0.78, -45.56 }, rot = 62.51, s = { 1.34, 1, 1.2 } } :: any,
-		{ model = "cave_den_door_01", p = { 109.89, 3.11, -52.1 }, rot = 120.78, s = { 1.34, 1, 1.2 } } :: any,
+		{ model = "cave_den_door_01", p = { 113.33, 3.32, -54.15 }, rot = 120.78, s = { 1.34, 1, 1.2 } } :: any,
 		{ model = "cave_den_door_01", p = { -137.77, -2.85, -11.53 }, rot = -7.89, s = { 1.34, 1, 1.2 } } :: any,
 		{ model = "cave_den_door_01", p = { -59.59, -2.08, 40.04 }, rot = -63.01, s = { 1.34, 1, 1.2 } } :: any,
 		{
@@ -92,9 +92,9 @@ return {
 		{ model = "cave_den_litter_01", p = { -243.75, 0, 10.39 }, rot = -150, s = { 1.2, 1.2, 1 }, fine = true } :: any,
 		{
 			model = "cave_den_beast_01",
-			p = { -136.04, -2.59, -163.99 },
-			rot = 12,
-			s = { 1.4, 1.25, 1.5 },
+			p = { -128.53, -2.21, -164.65 },
+			rot = 0,
+			s = { 1.25, 1.25, 1.45 },
 			lights = { { p = { -20, -17, 13 }, color = "#8FA8D8", range = 40, brightness = 0.7 } },
 		} :: any,
 		{
@@ -122,9 +122,9 @@ return {
 		{ model = "cave_den_litter_01", p = { -157.97, -2, -81.06 }, rot = -90, s = { 1.4, 1.4, 1 }, fine = true } :: any,
 		{
 			model = "cave_den_nest_01",
-			p = { 112.26, -0.26, 14.87 },
+			p = { 106.52, -0.31, 13.12 },
 			rot = -107,
-			s = { 1.42, 1.42, 1.42 },
+			s = { 2.05, 1.6, 1.85 },
 			lights = {
 				{ p = { 0, 1, 13 }, color = "#FFA63C", range = 40, brightness = 3.2 },
 				{ p = { -3, -17, 9 }, color = "#FFA63C", range = 40, brightness = 1.7 },
@@ -206,7 +206,7 @@ return {
 			rot = -180,
 			s = { 1.9, 1.4, 1.65 },
 			lights = {
-				{ p = { 6, -18, 13 }, color = "#86C6DE", range = 40, brightness = 1.5 },
+				{ p = { 6, -18, 14 }, color = "#86C6DE", range = 40, brightness = 1.15 },
 				{ p = { -13, -15, 9 }, color = "#86C6DE", range = 34, brightness = 0.8 },
 			},
 		} :: any,
