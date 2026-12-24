@@ -8792,3 +8792,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## 2026-12-24 kreator: podgląd bez nakrycia głowy
 - „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
   cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
+
+## 2026-12-24 obozy: małe grupy zamiast jednej dużej (Studio: jeden cios ściągał sześć wilków)
+- `Combat.pullLimit`: na expowisku do poziomu 20 grupa ma najwyżej 3 potwory, wyżej 4 (z Elitą przywódcą). `SpawnerPlan.divide` dzieli
+  większe grupy na osobne paczki, potworów na expowisku jest tyle samo lub trochę mniej. Całe zostają stada wędrowne Szczytów (5-8, poziom
+  70+), strażnicy przełęczy (5), kryjówki i jaskinie.
+- Odstęp paczek liczy `SpawnPlaces.apart` (zasięg zauważenia i wołania o pomoc), tłum mieści 7 paczek zamiast 5. Sprawdza `tools/pull_size.luau`.
+- `GroupSpots`: każdy członek grupy ma własne miejsce, długość ciała i spacer 2,5 st. od innych; tam stoi i tam wraca.
+- `/killall` i `/kill` omijają blokadę poziomu (`Monster.Slay`). Elita 6 poziomu przyjmuje obrażenia od postaci do poziomu 15, jak dotąd.
