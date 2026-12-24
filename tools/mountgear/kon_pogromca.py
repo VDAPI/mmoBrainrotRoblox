@@ -3,7 +3,7 @@ wears it. Signature: a cloak of real dragon scale over the croup, edged with the
 ruff of overlapping steel plates on the neck. Small things: a chamfron with one broken dragon horn, a war saddle with a
 high cantle, a bedroll, a satchel, a coiled chain, two fangs on thongs. The house blue shows only as lining and fringe.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v6 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_pogromca.py --variant v7 --out DIR [--only sheet,close,...] [--fast]
 
 Saddle, girth, stirrups and flank skirt come from kon_baza.py; here is only what makes this set its own."""
 
@@ -276,7 +276,6 @@ class Dragonslayer(HorseSet):
                 t += r.uniform(-0.006, 0.006)
                 # a long cape rests here (z 0.9-1.7, |x| to 1.0): the scales lie flatter under it
                 low = smooth(0.78, 1.00, z0 := self.cr(v, t)[0][2]) * smooth(1.95, 1.72, z0) * smooth(1.2, 0.95, abs(self.cr(v, t)[0][0]))
-                t += NUDGE.get((j, q), 0)
                 pt, nn = self.cr(v, t, 0.05 - 0.03 * low)
                 e = 0.03
                 a, _ = self.cr(min(v + e, 1), t)
@@ -652,9 +651,11 @@ class Dragonslayer(HorseSet):
         reach = 88 + 32 * smooth(0.0, 0.55, 0.20)
         a = 0.50 * reach + math.degrees(0.60 / 1.02)
         for k in range(3):
-            q, m1 = self.cr(0.20, -(a + 6.6 * k) / reach, (0.105, 0.085, 0.060)[k])
-            q2 = self.cr(0.20, -(a + 6.6 * k + 3) / reach, (0.095, 0.072, 0.045)[k])[0]
-            self.link(f"link{k}", q, unit(q2 - q) + x * 0.12 * (-1) ** k, m1 if k % 2 == 0 else x + m1 * 0.5, 0.100, b, "Lancuch", m=4)
+            q, m1 = self.cr(0.20, -(a + 6.6 * k) / reach, (0.19, 0.225, 0.21)[k])  # on top of the hem scales
+            q2 = self.cr(0.20, -(a + 6.6 * k + 3) / reach, (0.205, 0.225, 0.20)[k])[0]
+            tan = unit(q2 - q)
+            side = np.cross(tan, m1)
+            self.link(f"link{k}", q, tan, m1 + side * (0.7 if k % 2 else -0.7), 0.105, b, "Lancuch", m=4, wire=0.20)
         self.link("hook", p + n * 0.04 - dn * 0.02, dn, x, 0.10, b, "Lancuch", m=4)
 
     def fangs(self, c):
@@ -703,13 +704,10 @@ class Dragonslayer(HorseSet):
         self.spines()
 
 
-# scales moved round the croup by this much (1 = its half width, about 1.6 studs), where three of them met in one splintered corner by the right
-# fang's thong
-NUDGE = {}
 # the scales the lance and the dragon's own fire spoiled (row from the tail, place across)
 HURT = {(4, 2): "scale_crack", (5, 7): "scale_burnt", (6, 7): "scale_burnt", (8, 2): "scale_burnt"}
 
 
 if __name__ == "__main__":
     run(Dragonslayer, styles, "gear_mountskin_dragonslayer", "Barwy Pogromcy Smoka",
-        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v6")
+        "art/mounts/gear/gear_mountskin_dragonslayer.glb", "v7")

@@ -62,13 +62,14 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 6. **Cloth under metal is dark and burnt**: navy, tatters of random width and length with a black end; no even teeth.
 7. **Real links only** (18-30 triangles a link): a painted rope of chain inside the coil reads as a black lump. The chain is
    the reserve of the budget (dark and matt, the `chain` slot: polished links are white crumbs in the player's camera): 17 links in two turns (504 triangles, four-sided rings) read the same as 19 with 618.
+   What makes the rings readable is the paint: the outer ridge of the wire 1-1.5 tones paler, the inner side dark and matt (`lay_link`).
 8. **Soot is matt.** `texture` turns near-black paint on metal rough and non-metallic, and polishes the lip of scales.
 9. **Room for the foot.** The rider's boot fills x 0.45-1.25, y 2.72-3.35 and reaches forward to z -1.79 (saddle frame of
    the horse; the shin z -1.5 up to y 4.1). Nothing of the breastplate may enter it: the rear edge of a shoulder plate is
    an arc (54-57 degrees round the chest at foot height), only a tail below y 2.6 runs back under the sole; the straps
    go up under the ruff, not back through the shin. Goal of `check`: no `Buty/Napiersnik` standing and in the trot.
 10. **The stirrup is as wide as the boot, under the sole, and goes with the saddle.** The tread is the ball of the boot plus
-   0.05-0.08 a side (0.55 wide, turned out 15 degrees with the foot, centre x 1.0, z -1.6), its top at y 2.85; the bow stands
+   0.05-0.08 a side (0.55 wide, turned out 15 degrees with the foot, centre x 1.0, z -1.65), its top at y 2.84; the bow stands
    right at the boot, over the toes, in front of the shin. A wider one is a shelf that sticks out from every camera.
    Everything is on the saddle's bind: the rider moves with the saddle, not with the horse's shoulder.
    The horse's own stirrups are part of its mesh and are skinned to the upper leg: they turn round the elbow (y 2.3, z -1.5)
@@ -90,6 +91,9 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    at z 1.33 and 0.2 from z 1.5 to its hem (z 1.7); only the gallop lifts it. Spines down the middle lie back and stay
    under that line, lower toward the hem; tall things belong at the sides past |x| 1.3 (rule 1). `check` lists what comes through
    (`rzad_w_jezdzcu_2_peleryna`); no `Kolce` there. Scales, too, lie flatter where it rests (z 0.9-1.7, |x| to 1.0: `low` in `cloak`). The tail hides the ridge from v 0.8 on.
+   The girth goes all the way round: both halves run to 184 degrees and lap under the belly. Below the flap it lies 0.03 off the real skin
+   (not the smoothed shell) and takes the weights of the coat's own ring of points at z 0.1; on the shell's soft weights `settle` pushed
+   it 0.1 off the belly and its width jumped in the gallop.
 14. **The ruff leaves the thigh free.** The two lowest plates are cut back 0.19 studs at the flanks (`thigh`) and lie closer to the
    neck there; their wings and spines keep their place.
 15. **The flap is a picture.** The rider's leg hides its front third: the motif (`lay_tooled`, two fifths of the flap) sits
@@ -99,14 +103,21 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 ### The next horse set, step by step
 1. Copy `kon_pogromca.py`'s head and tail (imports, `run(...)`) to `kon_<name>.py`; `class X(HorseSet)` with an empty `signature`
    already builds, fits and renders: the saddle, girth, stirrups, skirt and pad. Run `--only measure` once: this is the zero.
-2. **Take as it is (no edits, no overrides of shape):** `saddle` with its flaps and bows, `stirrups`, `skirt`, girth and buckles, the
+2. **Take as it is (no edits, no overrides of shape; the skirt's *paint* is yours, point 3h):** `saddle` with its flaps and bows, `stirrups`, `skirt`, girth and buckles, the
    pad, the weights (`b_saddle`, `b_barrel`, `b_chest`, `b_croup`, `b_head`, `rigid`), `flap_low`, `SK_*`, `BALL`, `HALF`.
    A fault there is fixed in `kon_baza.py` for all sets, never in one.
 3. **What makes the set its own** (all in its file), in this order: (a) the silhouette past the rider: the ruff's wings or something else in the
    windows of rule 1; (b) the croup: cloth, hide, plates; (c) chamfron; (d) breastplate, inside the bounds of rule 9; (e) two or
    three small stories on the saddle (roll, satchel, trophy); (f) `skirt_trim` and the breastplate's lower edge in the same
-   material; (g) the flap motif: `figure` and `cut` for `lay_tooled` (see `wyvern`).
-4. Styles: `st = base_styles(cloth, cloth_l, motif=...)`, then your own; override `cantle`, `pommel`, `lining` for the
+   material; (g) the flap motif: `figure` and `cut` for `lay_tooled` (see `wyvern`); (h) the skirt's paint, `skirt=dict(...)` below.
+   **The flank skirt's paint is set per set, never left at the default and never the same in two sets.** `base_styles(..., skirt=SKIRT)`
+   passes it to `lay_skirt`; only the atlas changes, the shape stays (it hides the old stirrups). Places are (x, y): x from the
+   middle in widths, + toward the horse's head, y from the lower edge in heights; visible from y 0.2 (trim) to 0.85 (flap), the tread is
+   over x 0.12-0.34. `seed` = grain and mud; `scuff` = (x, y, half width, half height) of the pale rub of the boot, keep it behind and
+   under the tread; `creases` = folds (x0, y0, x1, y1); `studs` = 2-3 iron rivets [(x, y)]; `patch` = one sewn repair (x, y, width,
+   height, degrees, colour) or None; `band` = height of the seam, 0 = none; `low` = how dark the lower part gets (0.74 = about a tone);
+   `col` = colour of the rub. Give each set one story (a patch here; elsewhere rivets only, a brand, long scratches), not all at once.
+4. Styles: `st = base_styles(cloth, cloth_l, motif=..., skirt=...)`, then your own; override `cantle`, `pommel`, `lining` for the
    set's metal and colours. One dark main colour, one metal, pale accents (rule 12).
 5. Name the parts so that the check reads right: `Kryza`, `Naczolek`, `Napiersnik`, `Plaszcz`, `Podszycie`; what hangs clear of the
    horse goes under a name in `lux_board.NOT_WORN` (`Kolce`, `Lancuch`, `Kly`, `Juki`).

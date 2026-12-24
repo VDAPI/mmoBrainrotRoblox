@@ -512,7 +512,7 @@ class HorseSet:
             c = c + nn * np.where(np.abs(a) < 108, 0.090, 0.045)[:, None]
             c = np.stack([c - V(0, 0, 0.065), c + V(0, 0, 0.065)])
             # under the flap the strap lies on the skin itself: the smoothed shell stands a tenth of a stud off the narrow belly
-            lap = 0.024 + (0.022 * smooth(160, 176, np.abs(a)) if sd > 0 else np.zeros(len(a)))
+            lap = 0.032 + (0.024 * smooth(160, 176, np.abs(a)) if sd > 0 else np.zeros(len(a)))
             for i in np.ndindex(c.shape[:2]):
                 k = float(smooth(108, 126, abs(a[i[1]])))
                 o = V(0, 3.0, c[i][2])
@@ -520,7 +520,16 @@ class HorseSet:
                 hit = self.skin_bvh.ray_cast(L.Vector((o + d * 2.6).tolist()), L.Vector((-d).tolist()), 2.6)
                 if k and hit[0] is not None:
                     c[i] = c[i] * (1 - k) + (np.array(hit[0]) + d * lap[i[1]]) * k
-            st.plate(f"girth{sd}", c, "hide", "strap", self.b_barrel,
+                    nn[i[1]] = unit(nn[i[1]] * (1 - k) + d * k)
+            # below the flap the strap takes the weights of the coat's own ring of points at z 0.1, both edges nearly the same: it
+            # keeps its width and stays on the skin when the flank stretches in the gallop
+            near = L.surface_bind(st, self.barrel_skin, k=2)
+
+            def bg(pos, z=float(z0)):  # (bound late, when z0 is something else)
+                q = np.column_stack([pos[:, :2], (pos[:, 2] + z) / 2])
+                k = smooth(2.75, 2.55, pos[:, 1])[:, None]
+                return self.b_barrel(q) * (1 - k) + near(q) * k
+            st.plate(f"girth{sd}", c, "hide", "strap", bg,
                      "Siodlo", np.stack([nn, nn]), thick=0.03, sides="tb")
             p, nn = self.br(z0, 84 * sd, 0.110)
             self.buckle(f"girthb{sd}", p, nn, V(0, 1, 0), 0.17, b, "Siodlo")
@@ -583,7 +592,7 @@ class HorseSet:
         self.st.grid(name + "t", np.array(rows), "nail", "nail", bind, part, uv="norm", inside=p - n * 2, share="buckle")
 
     # the ball of the rider's boot (+X side) and how far the foot turns out
-    BALL, TURN, HALF = (1.0, 2.79, -1.63), 15, 0.275
+    BALL, TURN, HALF = (1.0, 2.785, -1.65), 15, 0.275
     TREAD_BACK = 0.23  # the tread's reach behind the ball
     BOW_IN = 0.09  # how far the bow's inner arm is bent out, off the horse's shoulder
 
@@ -627,9 +636,9 @@ class HorseSet:
     SK_Z = (-1.21, -1.25, -1.265, -1.26, -1.23, -1.16, -1.05)
     SK_H = (0.46, 0.53, 0.560, 0.56, 0.53, 0.44, 0.34)
     SK_LOW = 2.01  # the lower edge
-    SK_DOME, SK_AHEAD = 0.17, 0.12  # the height of the skirt's round shoulder: under the flap, ahead of it
+    SK_DOME, SK_AHEAD = 0.17, 0.09  # the height of the skirt's round shoulder: under the flap, ahead of it
     SK_REAR = 0.25  # softer still toward the rear, where the old stirrup never comes
-    SK_TOP = 0.07  # the skirt rises this much between the tread (it must stay under that) and the flap
+    SK_TOP = 0.09  # the skirt rises this much between the tread (it must stay under that) and the flap
     FLARE = 0.10  # how far the flap's front corner stands out over the old stirrup
     SKIRT_TOP = 0.17  # studs of the skirt hidden under the flap
     SKIRT_SWING = 0.10  # how much of the old stirrup's swing the lower edge takes, for life; more folds the leather up
