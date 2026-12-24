@@ -16,13 +16,13 @@ C = {
     'wolf': ('#3E393C', 'Wood'), 'wolf_l': ('#8890A6', 'Wood'), 'wolf_d': ('#262429', 'Wood'),
     'moon': ('#54648A', 'Slate'), 'moon_g': ('#8FA9DE', 'Neon', .78), 'moon_s': ('#6480B8', 'Neon', .6), 'beam': ('#8FAEE8', 'Neon', .8, .13),
     'fur': ('#5B4838', 'Fabric'), 'fur_d': ('#3A2E27', 'Fabric'), 'fur_l': ('#85705A', 'Fabric'),
-    'bone': ('#847B66', 'Limestone'), 'bone_l': ('#9C927A', 'Limestone'), 'bone_d': ('#564D40', 'Limestone'), 'pelt': ('#A08A6B', 'Fabric'), 'bark_x': ('#241A14', 'Wood'), 'hole': ('#0D0C10', 'SmoothPlastic'),
+    'bone': ('#847B66', 'Limestone'), 'bone_l': ('#9C927A', 'Limestone'), 'bone_d': ('#564D40', 'Limestone'), 'pelt': ('#6E5C46', 'Fabric'), 'bark_x': ('#241A14', 'Wood'), 'hole': ('#0D0C10', 'SmoothPlastic'),
     'plank': ('#5D4630', 'WoodPlanks'), 'iron': ('#2B2D33', 'Metal'), 'canvas': ('#9A8D74', 'Fabric'), 'canvas_d': ('#4B4A48', 'Fabric'),
     'fire': ('#F0621C', 'Neon', 1.5), 'fire_l': ('#FFB347', 'Neon', 1.7), 'lamp': ('#FFB35C', 'Neon', 2.0),
     'comb': ('#A86A1E', 'SmoothPlastic'), 'honey': ('#F0982A', 'Neon', 1.5), 'honey_d': ('#C06F14', 'Neon', 1.0),
     'cap': ('#46505C', 'Sand'), 'stem': ('#77736A', 'Fabric'), 'gill': ('#7FDCE6', 'Neon', 1.7),
     'fern': ('#3F6650', 'Fabric'), 'moss': ('#3C5238', 'Grass'),
-    'water': ('#2C5564', 'Ice'), 'water_l': ('#416E7D', 'Ice'), 'fall': ('#578795', 'Ice'), 'fall2': ('#578795', 'Ice'), 'foam': ('#8BA6AE', 'Sand'),
+    'water': ('#2D515E', 'Ice'), 'water_l': ('#3E6575', 'Ice'), 'water_s': ('#517987', 'Ice'), 'fall': ('#567A86', 'Ice'), 'fall2': ('#567A86', 'Ice'), 'foam': ('#78909A', 'Sand'),
     'leaf': ('#5E4A30', 'Fabric'),
 }
 G = {}
@@ -405,7 +405,7 @@ def vault_moon():
 
 
 def vault_wet():
-    for k, (b, r) in enumerate(((8, 2.6), (47, 2.8), (124, 2.8), (178, 2.6), (206, 2.4), (252, 2.6), (318, 2.8))):
+    for k, (b, r) in enumerate(((8, 2.6), (47, 2.8), (74, 2.8), (174, 2.6), (206, 2.4), (252, 2.6), (318, 2.8))):
         a = math.radians(b); rib(5, (math.cos(a) * 14, math.sin(a) * 14), b, r, 120 + k)
     crown(5, 0, 0, 15, 14, 5, 126)
     twigs(5, ((22, 24), (-26, 14), (4, -26)), 8)
@@ -910,38 +910,36 @@ def spring():
             if a <= x <= c:
                 return y, zt
         return BROW[j][0 if x < 0 else -1][2:]
-    # one broad stream and a few thin ones with bare rock between; each is made of strands of very different width (1 : 4)
-    # that swell and run dry on the way down; three close tones
-    W_, L_, F_, X_ = 'water', 'water_l', 'fall', None  # None = a gap: the wet rock shows
-    ST = (((-1.1, 3.7, ((.9, W_, 1), (2.3, L_, .7), (.5, W_, 1.8), (3.2, F_, 1.1), (1.0, L_, .3), (1.9, W_, 1.2), (.5, X_, 1.6), (.8, L_, .5))), (5.9, .75, ((1, W_, .5), (1.8, L_, 1)))),
-          ((-.5, 4.7, ((1.6, L_, .3), (.6, X_, 2.4), (3.4, W_, .9), (.8, L_, 1.9), (3.6, L_, 1.1), (.7, W_, .4), (2.6, W_, 1), (.9, L_, .2))), (-8.3, .6, ((1.4, L_, .6), (.7, W_, 1.3))), (7.7, 1.35, ((.6, L_, 1.6), (2.4, W_, .8), (.8, L_, .2)))),
-          ((.4, 5.3, ((.8, L_, 1.6), (2.8, W_, .8), (3.8, 'fall2', .75), (.6, W_, 2.2), (1.0, X_, 1.3), (1.7, L_, 1.2), (3.2, W_, .7), (.8, L_, 1.7))), (-9.9, 1.5, ((2.2, W_, .8), (.6, L_, 2), (.8, X_, .6), (1.1, L_, .4))), (10.2, .7, ((1.5, L_, .4), (.8, W_, 1.5)))))
+    # one broad stream and thin ones with bare rock between. Every strand is a rounded tongue: its edges bend back into the
+    # rock, it swells over the brow and wanders on the way down; smooth, in three close tones
+    def tongue(m, j, x, w, bulge, lift, n=4, seed=0, by=None):
+        g = random.Random(seed); y0, zt = brow(j, x if by is None else by); f = (T[j + 1][2] - .1 if j < 2 else 1.3); H = zt - f; W = (.72, .86, 1, .98, .9, 1, 1.14) if by is None else (.55, .8, 1, .96, .8, .62, .34)
+        L = [(y0 + 3.4, zt + .1), (y0 + 1.2, zt + .28), (y0 - .1, zt - .05), (y0 - .75, zt - .9), (y0 - 1.0, zt - H * .45), (y0 - 1.15, zt - H * .75), (y0 - 1.5, f)]; k = len(L); ph = g.uniform(0, 6.3); vs = []
+        for i, (y, z) in enumerate(L):
+            a, b = L[max(i - 1, 0)], L[min(i + 1, k - 1)]; ty, tz = b[0] - a[0], b[1] - a[1]; q_ = math.hypot(ty, tz); ny, nz = tz / q_, -ty / q_
+            ww = w * W[i] * (1 + .09 * math.sin(i * 1.5 + ph)); c = x + .16 * min(w, 1.6) * math.sin(i * .95 + ph); up = bulge * (.45, .75, 1, 1, .9, 1, .8)[i]
+            for e in range(n + 1):
+                t = math.radians(-84 + 168 * e / n); o = lift + up * math.cos(t) * (1 + (.16 * math.sin(e * 2.3 + ph) if 0 < e < n else 0)) - .25; vs.append((c + ww * math.sin(t), y + ny * o, z + nz * o))
+        add(m, vs, [(i * (n + 1) + e, (i + 1) * (n + 1) + e, (i + 1) * (n + 1) + e + 1, i * (n + 1) + e + 1) for i in range(k - 1) for e in range(n)], True)
+    W_, L_, S_ = 'water', 'water_l', 'water_s'
+    ST = (((W_, -1.4, 3.7, .7, 0, 7), (L_, -3.3, 1.25, .75, .3, 4), (S_, -1.5, .7, .55, .62, 4), (L_, .7, 1.0, .65, .34, 4), (W_, 5.9, .85, .6, 0, 4), (S_, 5.7, .3, .4, .4, 4)),
+          ((W_, -.6, 4.9, .75, 0, 8), (L_, 2.5, 1.1, .8, .3, 4), (S_, .4, .62, .5, .62, 4), (L_, -2.7, 1.05, .7, .34, 4), (S_, -4.3, .45, .45, .55, 4), (W_, -8.4, .8, .6, 0, 4), (W_, 7.8, 1.4, .65, 0, 4), (L_, 8.1, .6, .5, .34, 4)),
+          ((W_, .3, 5.5, .8, 0, 8), (L_, -2.7, 1.2, .8, .3, 4), (L_, 3.5, 1.2, .75, .32, 4), (S_, 1.3, .75, .55, .6, 4), (S_, -4.6, .45, .45, .55, 4), (W_, -10, 1.55, .65, 0, 4), (L_, -9.6, .6, .5, .34, 4), (W_, 10.2, .85, .55, 0, 4)))
     for j, row in enumerate(ST):
-        foot = (T[j + 1][2] + .1) if j < 2 else 1.55
-        for n_, (x, w, parts) in enumerate(row):
-            y0, zt = brow(j, x); H = zt - foot; sw = 1.16 if n_ == 0 else 1
-            line = [(y0 + 3.6, zt + .35), (y0 + .5, zt + .3), (y0 - .75, zt - .55), (y0 - 1.1, zt - H * .5), (y0 - 1.4, foot)]
-            sh = [[v[0] * (1 + (v[2] - 1) * g) for v in parts] for g in (0, .15, .35, .75, 1)]; cut = []  # the strands' borders at every level
-            for i, r in enumerate(sh):
-                k, c, B = sum(r), 0, [0]
-                for v in r:
-                    c += v / k; B.append(c)
-                e = w * (1 + (sw - 1) * i / 4) * q.uniform(.93, 1.05); o = .16 * math.sin(i * 1.7 + x) * min(1, w); cut.append([x + o + (2 * v - 1) * e for v in B])
-            for k, (_, m, _) in enumerate(parts):
-                if not m:
+        for n_, (m, x, w, bu, li, n) in enumerate(row):
+            base = x if m == W_ else base
+            tongue(m, j, x, w, bu, li, n, 90 + j * 20 + n_, None if m == W_ else base)  # the lighter ones lie on the last wide one and run out to a tip
+            if m != W_:
+                continue
+            foot = (T[j + 1][2] + .1) if j < 2 else 1.55; y0 = brow(j, x)[0]
+            for k in range(int(w * 1.4) + 1):  # foam where it breaks: heaps of different size with holes between them
+                e = (k + .5) / (int(w * 1.4) + 1) * 2 - 1
+                if q.random() < .22 and w > 1.5:
                     continue
-                off = {'water': 0, 'water_l': .22}.get(m, .36) + q.uniform(0, .18); vs = []
-                for i in range(5):
-                    a, c = cut[i][k] - .07, cut[i][k + 1] + .07; y, z = line[i]; y -= off * min(1, i * .5); g = min(.3, (c - a) * .16)
-                    vs += [(a, y + .22, z), ((a + c) / 2 + g * .5 * math.sin(i * 2 + k), y - g, z + .05), (c, y + .22, z)]
-                add(m, vs, [(3 * i + e, 3 * i + 3 + e, 3 * i + 4 + e, 3 * i + 1 + e) for i in range(4) for e in (0, 1)], False)
-            for k in range(int(w * 1.9) + 1):  # foam where it breaks: heaps of different size with holes between them
-                e = (k + .5) / (int(w * 1.9) + 1) * 2 - 1
-                if q.random() < .22 and w > 1:
-                    continue
-                g = q.choice((.45, .6, .8, 1.25)) * (1.1 - .35 * abs(e)) * (1 if j == 2 else .8); rock('foam', (x + e * w * 1.05 + q.uniform(-.3, .3), line[4][0] - .3 - q.uniform(0, .8) * (1.2 - abs(e)), foot + .05), (g * 1.25, g * .85, g * .5), int(x * 9) + k, 8)
-        if j:  # the film on the ledge between two falls
-            x, w, _ = row[0]; sheet('water', lambda u, v: (x + (2 * u - 1) * w * (1.12 + .1 * v), T[j][0] + 3.4 - 2.6 * v, brow(j, x)[1] + .24 + .1 * math.sin(u * 9)), 4, 1, both=False, smooth=False)
+                g = q.choice((.45, .6, .8, 1.15)) * (1.1 - .35 * abs(e)) * (1 if j == 2 else .75); rock('foam', (x + e * w * 1.05 + q.uniform(-.3, .3), y0 - 1.7 - q.uniform(0, .8) * (1.2 - abs(e)), foot + .02), (g * 1.25, g * .85, g * .45), int(x * 9) + k, 8)
+    # two narrow threads that move: the game lays its beam over the whole width of a `waterfall` mesh, so it stays under 1
+    for m, j, x in (('fall', 0, -2.3), ('fall2', 2, 2.2)):
+        y0, zt = brow(j, x); f = T[j + 1][2] + .3 if j < 2 else 1.7; P = [(x + .1 * math.sin(i * 1.7), y0 - 1.72 - .08 * i, zt - .9 + (f - zt + .9) * i / 4) for i in range(5)]; tube(m, P, [.1, .3, .34, .3, .16], 4)
     # dark boulders that split the broad stream and stand between the thin ones
     for x, y, z, r, h in ((-2.9, -5.5, 8.5, 1.25, 1.2), (3.5, -8.6, 4.4, 1.5, 1.35), (-6.5, -7.7, 4.9, 1.5, 1.2), (5.4, -4.9, 9.1, 1.2, 1.1), (8.0, -8.0, 4.7, 1.2, 1.4), (3.7, -1.9, 13.4, 1.3, 1.1), (-6.1, -4.4, 8.9, 1.2, 1.5)):
         rock('rock_d' if x < 0 else 'rock', (x, y, z), (r, r * .9, h), int(x * 7) + 700, 11)
