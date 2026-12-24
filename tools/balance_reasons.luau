@@ -9394,7 +9394,19 @@ local M = {
 		["Combat:packLeader*"] = {
 			{
 				session = "2026-12-15",
-				why = "elites audit P4 (owner accepted 2026-12-15 14:03): new: one pack leader (an Elite of the group's main kind with at least 2 followers) in every hunting ground of a region map from level 3, back 180-300 s after its death; the Elite's own numbers (Data/Combat.variants) unchanged",
+				why = "elites audit P4 (owner accepted 2026-12-15 14:03): new: one pack leader (an Elite of the group's main kind with at least 2 followers) in every hunting ground of a region map from level 3, back 180-300 s after its death (since 2026-12-23 Combat.eliteRespawn); the Elite's own numbers (Data/Combat.variants) unchanged",
+			},
+		},
+		["Combat:respawn.*"] = {
+			{
+				session = "2026-12-23",
+				why = "owner 2026-12-23: an ordinary monster comes back after 1 minute, an Elite after 2 (E2 unchanged); solo EXP/h stays (tools/spawn_sim.luau: a lone hunter never empties a ground), more groups per ground for parties",
+			},
+		},
+		["Combat:eliteRespawn.*"] = {
+			{
+				session = "2026-12-23",
+				why = "owner 2026-12-23: an ordinary monster comes back after 1 minute, an Elite after 2 (E2 unchanged); solo EXP/h stays (tools/spawn_sim.luau: a lone hunter never empties a ground), more groups per ground for parties",
 			},
 		},
 		["MonsterAbilities:ELITE_OWN*"] = {

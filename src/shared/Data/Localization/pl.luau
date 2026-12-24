@@ -3540,7 +3540,7 @@ return {
 	["area.profile.exp"] = "Szybki exp",
 	["area.profile.loot"] = "Lepszy drop",
 	["area.profile.gold"] = "Więcej złota",
-	["area.profile.exp.desc"] = "Dużo słabszych potworów w większych grupach i szybki respawn. Mniej przedmiotów i złota.",
+	["area.profile.exp.desc"] = "Dużo słabszych potworów w większych grupach. Mniej przedmiotów i złota.",
 	["area.profile.loot.desc"] = "Mniej, ale twardszych potworów. Częściej przedmioty, częściej najlepsze, więcej materiałów.",
 	["area.profile.gold.desc"] = "Potwory z sakiewkami: dużo więcej złota, trochę mniej doświadczenia i przedmiotów.",
 	["area.profile.mults"] = "EXP ×{exp} · przedmioty ×{drop} · złoto ×{gold}",

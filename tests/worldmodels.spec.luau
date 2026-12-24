@@ -1173,7 +1173,10 @@ describe("World models: R08 monster camps", function()
 				end
 			end
 			-- one camp group (the warcamp: its home's two packs, as the drum yard's before it; CAMP_HOME)
-			expect(`{p.id} {home}`).toBe(`{p.id} {CAMP_HOME[p.id] or 1}`)
+			-- (2026-12-23: Ashen has more home packs than homes, the first homes are planned for two; the server gives a
+			-- pack an empty home or a roaming group's place, MonsterService.packOrigin)
+			local most = if p.map == "ashen" then 2 else CAMP_HOME[p.id] or 1
+			expect(`{p.id} {home >= (if p.map == "ashen" then 1 else most) and home <= most}`).toBe(`{p.id} true`)
 			-- the groups that roll a fresh spot (and the packs' loops) keep out of the area's avoid circles: those
 			-- cover every wall of the camp with room to spare (AshenGen/Grounds.walkOk: 6 studs)
 			local ox, oz = squareOf(p.map)

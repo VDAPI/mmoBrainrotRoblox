@@ -113,7 +113,7 @@
 - **Quest poboczny** (S27): wpis w `Data/Quests/Side.luau` (`side(...)`: giver, turnIn, arc, pages, requires,
   cele `use`/`deliver`/`kill` z `area`…) + teksty `quest.<id>.title/.p1..pN/.progress/.done` (PL i EN); nowy NPC w
   `Data/Npcs` (`townsfolk` / `meadowsfolk`, miejsce w mieście w `Data/Town/npcExtra`); interakcja = kotwica
-  `questAnchors` w `Data/Areas/<mapa>` + efekt w `QuestAnchorController`. Reguły w `Logic/SideQuests`, testy w
+  `questAnchors` w `Data/Areas/<mapa>` + efekt w `QuestAnchorController` (rzecz widoczna przed użyciem: `Logic/QuestThings`). Reguły w `Logic/SideQuests`, testy w
   `tests/sidequests.spec`. Admin: `/side`, `/anchor`, `/npc`.
 - **Umiejętność: animacja / efekt / przełom** (S28): animacja w `Data/SkillMotions` (klucze póz, `hit`, `lock`;
   podgląd bez Studio: `lune run tools/diag/posedump.luau out.json <skillId>` + `render3d.py`), wygląd w `Data/SkillVfx`

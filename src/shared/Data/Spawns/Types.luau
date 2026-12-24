@@ -22,7 +22,8 @@ export type Spawner = {
 	sizes: { [number]: number }?, -- size weights of every spawn (in place of the area profile's)
 	kind: string?, -- every member is this kind (a camp, a pack, an ambush)
 	route: { { number } }?, -- a pack's closed loop, map-relative { x, z } waypoints (MonsterService walks it)
-	post: boolean?, -- waits at its point: no fresh place on respawn, no wandering (a camp, an ambush)
+	post: boolean?, -- waits where it stands, no wandering (a camp's seat, an ambush; Logic/SpawnPlaces rolls the place)
+	side: number?, -- an ambush group: which side of its road it waits on (1 | -1)
 	partner: string?, -- the ambush group across the road: a fight with one pulls the other
 	-- open world prototype (Logic/FrostPacks, Data/Packs): a pack that walks its loop of rest points (map-relative
 	-- { x, z }) and rolls `herd.size` members of `herd.kinds` on every spawn; nil = an ordinary group

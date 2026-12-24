@@ -67,7 +67,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 		end
 	end)
 
-	it("raises the monsters of every hunting ground about 1.5-2x", function()
+	it("raises the monsters of every hunting ground about 1.4-2x", function()
 		for _, area in DATA.areas do
 			local profile = AreaProfiles.get(area.profile)
 			local weights = if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS
@@ -92,7 +92,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 				end
 			end
 			local ratio = (today + more) / today
-			if ratio < 1.45 or ratio > 2.05 then
+			if ratio < 1.35 or ratio > 2.05 then
 				error(`{area.id}: x{ratio}`)
 			end
 		end

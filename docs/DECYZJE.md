@@ -8735,6 +8735,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
   arkusz czeka na 3 ostatnie stroje.
 
+## 2026-12-23 (właściciel): respawn, losowe miejsca i skupiska potworów
+
+- Zwykła grupa wraca po 60 s, elita po 120 s, wszędzie (expowiska, przejścia, tunele, jaskinie): `Combat.respawn`, `Combat.eliteRespawn`.
+  Elita II bez zmian.
+- Grupa wraca co najmniej 45 studów od poprzedniego miejsca, także stada, patrole i zasadzki. Grupa z siedziby w 3 na 4 przypadkach
+  zajmuje siedzibę, inaczej wychodzi w teren (`Logic/SpawnPlaces`).
+- Na każdym expowisku jest jedno skupisko (do 5 grup w kole o promieniu 58), przeważnie przy siedzibie, co 4–7 minut w nowym miejscu.
+- Więcej grup (`AreaSpawns.EXTRA_GROUPS` 1, Łąki +3, Pustkowia +3, dwa stada na expowiskach wybrzeża). `tools/spawn_sim.luau`: solo tempo
+  bez zmian, 3 graczy ok. −4 %, 6 graczy ok. −25 % względem starych czasów przy tej samej liczbie grup.
+- Tabela 1–20: tempo expowisk z profilem zmienia się o kilka procent („lepszy drop” w górę, „szybki exp” w dół), bo wszystkie profile mają ten sam respawn.
 ## 2026-12-23 kreator: kolor skóry na twarzy
 - Tekstura w `MeshPart.TextureID` zasłania kolor części. `sort_imports.luau` przenosi ją do SurfaceAppearance (Overlay; `beard_stubble`
   Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.
@@ -8744,3 +8754,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## 2026-12-24 kreator: usta w pełnych brodach
 - 8 pełnych bród ma wokół warg wspólny gładki pierścień włosów (`zarost/_skorupa.mouth`), na którym leżą wąs i kosmyki: bez klinów gołej
   skóry w kącikach (uwaga z testu w Studio). Podgląd: `podglad.py --views usta`. Miniatury bez zmian.
+## 2026-12-23 questy: rzecz, o której mówi tekst, stoi w świecie
+- Zgłoszenie właściciela: oszronionego wilka z `firstHunt` nie było widać. Kotwica `frost_carcass` nigdy nie miała modelu (tylko znacznik i
+  efekt po użyciu), a w tym miejscu rośnie trawa terenu do pasa. Teraz: duży wilk na boku (model gry, bez ran) w lodzie, płat śniegu 9 studów.
+- Reguła: kotwica questa ma w pobliżu bryłę generatora, model krainy albo wpis w `Logic/QuestThings` (widok sprzed użycia, tylko dla gracza).
+  Po przebudowie miejsca: `lune run tools/world_audit.luau <mapa> quests` ma pokazać 0 `BARE`.
