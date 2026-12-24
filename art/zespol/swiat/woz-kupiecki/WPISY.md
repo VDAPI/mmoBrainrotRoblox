@@ -7,7 +7,7 @@ droga na y −57; punkt odrodzenia (0, −14), wędrowny kupiec (1, −34) i jeg
 ## Co się zmieniło
 - **Plac**: ubita ziemia z wytartym brukiem w kręgach wokół ogniska, pas bruku do traktu i drugi do ganku karczmy
   (`paving`, bez kolizji, wierzch 0.3 nad trawą).
-- **Brama** nad zjazdem (x −12 / 14, y −48.3): dwa słupy na kamiennych stopach, łukowata belka pod daszkiem z gontu,
+- **Brama** nad zjazdem (x −12 / 14, y −44.2; za kręgiem Lucjana): dwa słupy na kamiennych stopach, łukowata belka pod daszkiem z gontu,
   szeroka tablica z krytym wozem na dwóch krótkich łańcuchach, latarnie i proporce; przejazd 26 szeroki, 9 st. pod tablicą.
 - **Karczma** od nowa (`inn`): kamienny parter, krzywe piętro, ochrowy wykusz z własnym szczytem i kuflem, lukarny,
   okrągła wieżyczka schodowa pod łupkiem (do 39), głęboki ganek; skrzydło stajenne z siennikiem i końmi (`stable_wing`).

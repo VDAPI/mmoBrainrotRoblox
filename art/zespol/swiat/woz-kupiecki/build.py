@@ -903,7 +903,7 @@ STORE = (53.0, -35.5)
 WELL = (10.5, 12.0)
 FIRE = (-4.0, 2.0)
 LAMPS = [(-27.0, -43.5), (-20.0, -22.0), (14.0, -18.0), (-15.0, 14.0), (15.5, 23.0), (-37.0, -9.6), (47.0, -21.0), (-36.0, 7.5)]
-GATE = (1.0, -48.3, 13.0)        # middle x, y, half the opening
+GATE = (1.0, -44.2, 13.0)        # middle x, y, half the opening
 
 
 def tankard(M, s=1.0):
@@ -1198,9 +1198,9 @@ def gate():
                 at('zloto', [(x + 0.72 * math.cos(2 * math.pi * i / 8), 10.05 + 0.72 * math.sin(2 * math.pi * i / 8)) for i in range(8)], 0.3)
                 at('belki', [(x + 0.4 * math.cos(2 * math.pi * i / 6), 10.05 + 0.4 * math.sin(2 * math.pi * i / 6)) for i in range(6)], 0.4)
     # low dry-stone walls with their cap stones either side, down to the milestone and the signpost
-    stone_wall([(-14.2, -48.0), (-22.0, -47.6), (-31.0, -47.4)], 2.0, 3)
+    stone_wall([(-14.2, -44.0), (-22.0, -44.4), (-31.0, -46.8)], 2.0, 3)
     stone_wall([(23.0, -47.6), (34.0, -47.2), (44.0, -46.6)], 2.0, 4)
-    for k, (x, y) in enumerate(((-16.0, -45.8), (-27.5, -45.6), (28.0, -45.4), (40.0, -45.0))):
+    for k, (x, y) in enumerate(((-16.5, -42.2), (-21.5, -42.4), (28.0, -45.4), (40.0, -45.0))):
         flowers(x, y, 6, 1.1, 60 + k)
 
 
