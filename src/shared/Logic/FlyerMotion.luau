@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Template animation (docs/ANIM-WZORCE.md F3): the motion of an imported flyer in layers, from the bottom:
 -- 1. the wingbeat: one phase (downstroke 0 -> 0.45, upstroke -> 1) at the blended mode's rate (hover, forward flight,
 --    hard flapping; Data/FlyerStyles `modes`), the humerus elevation fastest mid-stroke, the sweep's loop, the forearm

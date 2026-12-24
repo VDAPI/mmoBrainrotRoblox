@@ -12,6 +12,12 @@ local Package = script.Parent.Parent
 local Types = require(Package.Types)
 local External = require(Package.External)
 
+-- VAELTHORN PATCH (2026-12-24, docs/DECYZJE.md "lagi"): this check only feeds the "possiblyOutlives" warning, but it
+-- searches whole scopes on every use() of every update: 70% of all client script time in the city. Off in the game;
+-- set to true to look for scope mistakes in Studio. A `wally install` brings the original back
+-- (tests/fusionpatch.spec.luau fails then).
+local CHECK_LIFETIMES = false
+
 local function whichScopeLivesLonger(
 	scopeA: Types.Scope<unknown>,
 	scopeB: Types.Scope<unknown>
@@ -54,7 +60,7 @@ local function whichLivesLonger(
 	scopeB: Types.Scope<unknown>,
 	b: unknown
 ): "definitely-a" | "definitely-b" | "unsure"
-	if External.isTimeCritical() then
+	if not CHECK_LIFETIMES or External.isTimeCritical() then
 		return "unsure"
 	elseif scopeA == scopeB then
 		local scopeA: {unknown} = scopeA

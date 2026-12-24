@@ -8944,3 +8944,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Pierwsza zakładka kreatora „Postać” (nie w oknie „Wygląd”): 5 kafelków, każdy to jeden płaski obraz z Blendera w stroju klasy, bez 3D
   (lagi po stronie procesora). Zmiana wyglądu postaci = nowy render (`tools/postac/glowa/bohaterowie.py`) i nowe wgranie arkusza.
 - Na najwęższym telefonie sześć zakładek stoi bez ikon (`LookLayout.tabWidths`).
+- 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
+  programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
+  `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
+- 2026-12-24 (lagi): zegary HUD stoją, gdy nie ma czego liczyć: rząd efektów bez efektów, medalion bez długich wzmocnień; koszt umiejętności
+  oddaje tę samą zamrożoną tabelę, dopóki się nie zmieni. W Fusion świeża tabela zawsze znaczy „zmiana” i przelicza wszystko, co z niej czyta.
+- 2026-12-24 (lagi): ruch potworów liczy się rzadziej tam, gdzie tego nie widać (`Config.MonsterLook.beat`): do 50 studów od kamery co klatkę,
+  do 100 studów 30 razy, dalej 15 razy, za kamerą 8 razy na sekundę; bossowie zawsze co klatkę. `NpcPose.mul` rozpisane bez pętli, `mulInv`
+  zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
+- 2026-12-24 (lagi): NPC na wysokiej grafice liczą pozę 30 razy na sekundę (było 60), 8 najbliższych nadal co klatkę, za kamerą 8 razy.
+  `tools/diag/physics_ab.luau` mierzy, co kosztuje krok fizyki przy grupie potworów (zmienia po jednej rzeczy u klienta i cofa).

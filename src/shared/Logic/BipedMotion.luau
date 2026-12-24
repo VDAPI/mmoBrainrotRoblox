@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Template animation (owner 2026-10-25): the motion of an imported biped monster in layers, from the bottom:
 -- 1. locomotion mocap (Data/BipedClips): idle variants crossfading every few seconds; walk and run phase-synced and
 --    played at the monster's ground speed (stride matched: the planted foot does not slide), stepping in place while

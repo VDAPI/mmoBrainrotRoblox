@@ -18687,3 +18687,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 kreator: gotowe postacie
 - `Data/HeroLooks`, `LookPicker/{init,Model,Tile,Swatches}`, `Creator`, `Logic/{LookLayout,LookShots,LookTileArt}`, `Data/ClassIntro`, teksty
   `look.hero.*`; `tools/postac/glowa/bohaterowie.py`, `art/ui/ui_heroes_01.png` i `02`; test `herolooks.spec`; makieta `okno/uklad.*`. Bez Studio.
+## 2026-12-24 lagi: pierwsze poprawki płynności
+- Pomiary w Studio: `tools/diag/client_stats.luau`, `tools/diag/script_profile.luau`. Łatka Fusion (`Memory/whichLivesLonger`, `fusionpatch.spec`),
+  zegary HUD (`EffectIcons`, `LongBuffs`, `CostBadge`), rzadszy ruch dalekich potworów (`AnimationController.beatOf`, `Config.MonsterLook.beat`),
+  `NpcPose.mul` / `mulInv`. Wygląd ruchu potworów w oddali bez przeglądu w Studio.
