@@ -24,5 +24,5 @@
 	"23_karczemna": {"eye": [343, 82], "look": [352, 150], "aim": 7},
 	"24_lowiecka": {"eye": [263, 140], "look": [267, 230], "aim": 8},
 	"25_mur_tarasu_fontanna": {"eye": [-60, -50], "look": [-100, -40], "aim": 8},
-	"26_rynek_grajek": {"eye": [216, 52], "look": [250, 30], "aim": 7}
+	"26_rynek_grajek": {"eye": [206, 64], "look": [250, 30], "aim": 7}
 }
