@@ -346,7 +346,13 @@ def pbr(name, paths, roblox=False):
     # Cycles ignores the flag: a back face is made clear, so a hole shows in the renders as it would in the game
     geo, tr, mix = (nt.nodes.new(k) for k in ("ShaderNodeNewGeometry", "ShaderNodeBsdfTransparent",
                                               "ShaderNodeMixShader"))
-    nt.links.new(geo.outputs["Backfacing"], mix.inputs[0])
+    # (but it still throws a shadow: without it a scale shades its neighbour only with its turned-in lip, in black slivers)
+    ray, cut = nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeMath")
+    cut.operation = "SUBTRACT"
+    cut.use_clamp = True
+    nt.links.new(geo.outputs["Backfacing"], cut.inputs[0])
+    nt.links.new(ray.outputs["Is Shadow Ray"], cut.inputs[1])
+    nt.links.new(cut.outputs[0], mix.inputs[0])
     nt.links.new(b.outputs[0], mix.inputs[1])
     nt.links.new(tr.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs["Surface"])

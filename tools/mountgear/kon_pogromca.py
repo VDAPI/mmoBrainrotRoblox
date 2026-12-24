@@ -27,9 +27,14 @@ WORN = (3, 4)  # the scale variants with scuffs; about a third of all scales use
 
 
 # ---------------------------------------------------------------------------------------------------------- styles
+# this set's own flank skirt: a tear on the hip side mended with a paler patch, three rivets where the lining was refixed
+SKIRT = dict(seed=41, scuff=(0.09, 0.62, 0.22, 0.19), creases=((0.05, 0.72, -0.05, 0.42), (0.31, 0.62, 0.22, 0.38)),
+             patch=(-0.17, 0.52, 0.25, 0.17, -9, "#6B4A30"), studs=((0.045, 0.43), (0.13, 0.43), (0.215, 0.43)))
+
+
 def styles():
     cols, rim = GREENS, "#7E927C"
-    st = base_styles(NAVY, NAVY_L, motif=lambda front: lay_tooled(front, wyvern, wyvern_lines))
+    st = base_styles(NAVY, NAVY_L, motif=lambda front: lay_tooled(front, wyvern, wyvern_lines), skirt=SKIRT)
     none = dict(kind="cloth", weave=0.0, fold_amount=0.0, edge_light=0.0)
     for i, c in enumerate(cols):
         st["scale%d" % i] = dict(none, col=c, mottle=0.16, layers=[lay_scale(LIP, i, worn=i in WORN)])
@@ -271,6 +276,7 @@ class Dragonslayer(HorseSet):
                 t += r.uniform(-0.006, 0.006)
                 # a long cape rests here (z 0.9-1.7, |x| to 1.0): the scales lie flatter under it
                 low = smooth(0.78, 1.00, z0 := self.cr(v, t)[0][2]) * smooth(1.95, 1.72, z0) * smooth(1.2, 0.95, abs(self.cr(v, t)[0][0]))
+                t += NUDGE.get((j, q), 0)
                 pt, nn = self.cr(v, t, 0.05 - 0.03 * low)
                 e = 0.03
                 a, _ = self.cr(min(v + e, 1), t)
@@ -642,10 +648,13 @@ class Dragonslayer(HorseSet):
                 side = np.cross(tan, n)
                 self.link(f"turn{k}_{j}", turn(q), tan, n + side * 0.35 if j % 2 else side + n * 0.35,
                           ln[-1] / m * 0.86, b, "Lancuch", m=v, wire=0.20)
-        q = p + n * 0.12 + dn * 0.66 - x * 0.05
+        # the loose end lies on the flank and goes round with it, link by link
+        reach = 88 + 32 * smooth(0.0, 0.55, 0.20)
+        a = 0.50 * reach + math.degrees(0.60 / 1.02)
         for k in range(3):
-            self.link(f"link{k}", q, dn + x * 0.12 * (-1) ** k, n if k % 2 else x, 0.100, b, "Lancuch", m=4)
-            q = q + dn * 0.120 + x * 0.008
+            q, m1 = self.cr(0.20, -(a + 6.6 * k) / reach, (0.105, 0.085, 0.060)[k])
+            q2 = self.cr(0.20, -(a + 6.6 * k + 3) / reach, (0.095, 0.072, 0.045)[k])[0]
+            self.link(f"link{k}", q, unit(q2 - q) + x * 0.12 * (-1) ** k, m1 if k % 2 == 0 else x + m1 * 0.5, 0.100, b, "Lancuch", m=4)
         self.link("hook", p + n * 0.04 - dn * 0.02, dn, x, 0.10, b, "Lancuch", m=4)
 
     def fangs(self, c):
@@ -694,8 +703,11 @@ class Dragonslayer(HorseSet):
         self.spines()
 
 
+# scales moved round the croup by this much (1 = its half width, about 1.6 studs), where three of them met in one splintered corner by the right
+# fang's thong
+NUDGE = {}
 # the scales the lance and the dragon's own fire spoiled (row from the tail, place across)
-HURT = {(7, 6): "scale_crack", (4, 2): "scale_crack", (5, 7): "scale_burnt", (6, 7): "scale_burnt", (8, 2): "scale_burnt"}
+HURT = {(4, 2): "scale_crack", (5, 7): "scale_burnt", (6, 7): "scale_burnt", (8, 2): "scale_burnt"}
 
 
 if __name__ == "__main__":

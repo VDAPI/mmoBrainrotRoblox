@@ -51,23 +51,23 @@ def leather(col=HIDE, seed=1, layers=(), stitch=True, rub=0.35, rub_col="#8E6A48
     return dict(kind="leather", col=col, layers=lay + list(layers))
 
 
-def base_styles(cloth="#1E2A44", cloth_l="#2A3650", motif=None):
+def base_styles(cloth="#1E2A44", cloth_l="#2A3650", motif=None, skirt=None):
     """Styles of every piece of the base. A set starts from this dict and overrides what it wants to look its own
-    (`cantle`, `pommel`, `lining`, `fringe`); `motif` = a painter layer tooled into both flaps (`lay_tooled`)."""
+    (`cantle`, `pommel`, `lining`, `fringe`); `motif` = a painter layer tooled into both flaps (`lay_tooled`);
+    `skirt` = arguments of `lay_skirt`, this set's own wear and repairs of the flank skirt (never the same in two sets)."""
     st = {}
     st["cantle"] = steel(18, dents=5, wear=30, rivets=dict(where="top", offset=0.05, spacing=0.10, col=BRASS))
     st["pommel"] = steel(19, dents=3, wear=16, rivets=dict(where="top", offset=0.045, spacing=0.09, col=BRASS))
     st["stirrup"] = steel(20, dents=1, wear=10, col="#5E646B")
     # chains: old iron, dark and matt; polished links read as white crumbs from the player's camera
-    st["iron"] = dict(steel(21, dents=0, wear=0, col="#33373C"), rim_col="#4A4F55")
-    st["iron"]["layers"] = st["iron"]["layers"][:1]
+    st["iron"] = dict(kind="cloth", col="#2B2E32", weave=0.0, mottle=0.10, fold_amount=0.0, edge_light=0.0, layers=[lay_link()])
     st["seat"] = leather("#4A3426", 1, layers=[lay_pads()], rub=0.40, rub_col="#8A7054")
     st["padded"] = leather("#4A3426", 2, layers=[lay_quilt()], rub_col="#8A7054")
     st["flap"] = leather("#4C2F20", 3, layers=[L.lay_stitches((0.07,), seed=4)], rub=0.42)
     for sd in (-1, 1):  # the big flaps: the horse's front lies at su < 0 on the right side, > 0 on the left
         lay = [L.lay_stitches((0.15,), seed=4)] + ([motif(-sd)] if motif else []) + [lay_calf(-sd), lay_light_rim()]
         st["flap%d" % sd] = leather("#4C2F20", 3, layers=lay, stitch=False, rub=0.30)
-    st["skirt"] = leather("#4C2F20", 6, layers=[lay_seams()], stitch=False, rub=0.35)
+        st["skirt%d" % sd] = leather("#4C2F20", 6 + sd, layers=[lay_skirt(-sd, **(skirt or {}))], stitch=False, rub=0.22)
     st["strap"] = leather(HIDE_D, 4, rub=0.30)
     st["lining"] = dict(kind="cloth", col=cloth, weave=0.09, weave_period=0.028, diag=True, mottle=0.12, slub=0.04,
                         fold_amount=0.42, layers=[ZL.lay_wool_folds(0.25, 0.06), ZL.lay_wear(0.25, 0.12)])
@@ -91,21 +91,90 @@ def lay_light_rim(width=0.105, col="#94714C"):
     return f
 
 
-def lay_seams(xs=(), band=0.36):
-    """The skirt has a doubled lower half (`band` of its height): a raised seam, waxed thread on both sides. `xs` = upright
-    seams, in widths from the middle (more than one crossing reads as a plaid)."""
+def lay_link(core="#17191C", edge="#747B83", width=0.13):
+    """Iron links: the outer ridge of the wire rubbed pale (1-1.5 tones over the flanks), the inner side dark and matt, so
+    each link draws its own ring. (U goes round the wire: 0 and 1 = the outer ridge, 0.5 = inside the ring.)"""
     def f(cv):
-        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.08), np.random.default_rng(41))
-        low = 1 - smooth(-0.006, 0.006, cv.sv - band * cv.H)
-        cv.mul(1 + 0.16 * low + 0.10 * n)
-        cv.hgt = cv.hgt + 0.7 * low
-        for d, al in [(cv.sv - band * cv.H, cv.su)] + [(cv.su - x * cv.W, cv.sv) for x in xs]:
-            cv.mul(1 - 0.50 * np.exp(-((d - 0.012) / 0.012) ** 2))
-            cv.img = L.mix(cv.img, "#94714C", np.exp(-((d + 0.010) / 0.010) ** 2) * 0.55)
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.02), np.random.default_rng(61))
+        d = np.minimum(cv.U, 1 - cv.U)
+        cv.img = L.mix(cv.img, core, smooth(0.20, 0.36, d) * 0.92)
+        k = 1 - smooth(width * 0.55, width, d + 0.02 * n)
+        cv.img = L.mix(cv.img, edge, k * np.clip(0.88 + 0.22 * n, 0, 1))
+        cv.hgt = cv.hgt + 0.5 * k
+    return f
+
+
+def lay_skirt(front, seed=41, band=0.36, low=0.74, scuff=(0.10, 0.62, 0.22, 0.20), creases=((0.06, 0.74, -0.12, 0.42),),
+              studs=(), patch=None, col="#A67C58"):
+    """The flank skirt under the stirrup: a doubled lower half (`band` of the height) behind a sewn seam, darker by `low`
+    toward the ground (sweat, mud); the boot's rub; creases; repairs. Places are (x, y): x from the middle in widths, +
+    toward the horse's head, y from the lower edge in heights; the tread stands over x 0.12-0.34, the flap hides y > 0.85
+    behind it and the trim y < 0.2.
+    scuff: (x, y, half width, half height) of the pale patch where the boot's side and heel rub; creases: (x0, y0, x1, y1);
+    studs: iron rivets (x, y); patch: (x, y, width, height, degrees, colour) of a sewn-on repair."""
+    def f(cv):
+        r = np.random.default_rng(seed)
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.08), r)
+        g = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.022), r)
+        x, y = cv.su * front / cv.W, cv.sv / cv.H
+        cv.mul(1 + 0.10 * n)
+        for x0, y0, x1, y1 in creases:  # soft folds where the leather hangs: a dark valley, a lit ridge beside it
+            dx, dy = (x1 - x0) * cv.W, (y1 - y0) * cv.H
+            ln = math.hypot(dx, dy)
+            px, py = (x - x0) * cv.W, (y - y0) * cv.H
+            t = np.clip((px * dx + py * dy) / ln ** 2, 0, 1)
+            d = (px * dy - py * dx) / ln + 0.022 * np.sin(t * 5 + seed) + 0.008 * n
+            on = np.where(np.hypot(px - t * dx, py - t * dy) < 0.12, np.sin(np.pi * np.clip(t, 0.04, 0.96)) ** 0.6, 0)
+            valley, ridge = np.exp(-(d / 0.020) ** 2) * on, np.exp(-((d + 0.045) / 0.028) ** 2) * on
+            cv.mul(1 - 0.30 * valley)
+            cv.mul(1 + 0.16 * ridge)
+            cv.hgt = cv.hgt - 0.5 * valley + 0.35 * ridge
+        dn = 1 - smooth(band - 0.03, 0.72, y + 0.05 * n)
+        cv.mul(1 - (1 - low) * dn)
+        cv.img = L.mix(cv.img, "#2A231C", dn * np.clip(n + 0.35 * g - 0.10, 0, 1) * 0.40)  # mud
+        a, b, w, h = scuff
+        d = np.hypot((x - a) / w, (y - b) / h) + 0.30 * n
+        k = 1 - smooth(0.45, 1.05, d)
+        cv.mul(1 - 0.24 * np.exp(-((d - 1.18) / 0.16) ** 2))
+        cv.img = L.mix(cv.img, col, k * np.clip(0.56 + 0.24 * g, 0, 0.8))
+        for _ in range(16):  # strokes of the boot: mostly along the horse, a little down
+            u0, v0 = a + r.normal(0, 0.62) * w, b + r.normal(0, 0.55) * h
+            ln, th, an = r.uniform(0.05, 0.13), r.uniform(0.004, 0.010), r.uniform(-0.5, 0.15)
+            px, py = (x - u0) * cv.W, (y - v0) * cv.H
+            m = np.exp(-((px * math.sin(an) + py * math.cos(an)) / th) ** 2) * np.exp(
+                -((px * math.cos(an) - py * math.sin(an)) / ln) ** 4)
+            cv.img = L.mix(cv.img, "#C09A72" if r.uniform() < 0.65 else "#2B1B12", m * 0.55)
+            cv.hgt = cv.hgt - 0.35 * m
+        if band:  # the seam: the lower layer lies over the upper one, waxed thread on both sides
+            sd = cv.sv - band * cv.H
+            cv.hgt = cv.hgt + 0.7 * (1 - smooth(-0.006, 0.006, sd))
+            cv.mul(1 - 0.50 * np.exp(-((sd - 0.012) / 0.012) ** 2))
+            cv.img = L.mix(cv.img, "#94714C", np.exp(-((sd + 0.010) / 0.010) ** 2) * 0.55)
             for o in (-0.040, 0.045):
-                g = np.exp(-((d - o) / 0.008) ** 2) * (np.modf(al / 0.045 + 50)[0] > 0.3)
-                cv.img = L.mix(cv.img, "#A08A60", g * 0.9)
-                cv.hgt = cv.hgt + 0.5 * g
+                m = np.exp(-((sd - o) / 0.008) ** 2) * (np.modf(cv.su / 0.045 + 50)[0] > 0.3)
+                cv.img = L.mix(cv.img, "#A08A60", m * 0.9)
+                cv.hgt = cv.hgt + 0.5 * m
+        if patch:  # another leather sewn over a tear, by hand: uneven outline, big stitches across the edge
+            a, b, w, h, an, pc = patch
+            c, s = math.cos(math.radians(an)), math.sin(math.radians(an))
+            px, py = (x - a) * cv.W, (y - b) * cv.H
+            u, v = px * c + py * s, -px * s + py * c
+            d = np.maximum(np.abs(u) - w / 2, np.abs(v) - h / 2) + 0.010 * n + 0.006 * np.sin(u * 60 + v * 45)
+            on = 1 - smooth(-0.004, 0.004, d)
+            cv.mul(1 - 0.55 * np.exp(-((d - 0.012) / 0.016) ** 2))
+            cv.img = cv.img * (1 - on[..., None]) + on[..., None] * P.hexf(pc) * (0.92 + 0.22 * n + 0.10 * g)[..., None]
+            cv.img = L.mix(cv.img, "#C6A47C", np.exp(-((d + 0.010) / 0.008) ** 2) * 0.45)
+            al = np.where(np.abs(u) / w > np.abs(v) / h, v, u)
+            m = (np.abs(d + 0.012) < 0.020) * (np.abs(np.modf(al / 0.058 + 50)[0] - 0.5) < 0.13)
+            cv.img = L.mix(cv.img, "#AF9A70", m * 0.9)
+            cv.hgt = cv.hgt + 0.9 * on + 0.5 * m
+        for a, b in studs:
+            d = np.hypot((x - a) * cv.W, (y - b) * cv.H) / 0.027
+            cv.mul(1 - 0.60 * np.exp(-((d - 1.15) / 0.28) ** 2))
+            cv.img = L.mix(cv.img, STEEL_D, 1 - smooth(0.90, 1.05, d))
+            hi = np.hypot((x - a) * cv.W + 0.007, (y - b) * cv.H - 0.009) / 0.013
+            cv.img = L.mix(cv.img, "#C4CAD0", np.exp(-hi ** 2) * 0.9)
+            cv.hgt = cv.hgt + 1.4 * np.sqrt(np.clip(1 - d ** 2, 0, 1))
     return f
 
 
@@ -257,15 +326,17 @@ class HorseSet:
         self.croup = L.Shell(m, L.face_mask(m, body), org, d, soft=1.6)
         self.croup_skin = body & (p[:, 2] > 0.05) & (p[:, 1] > 1.9)
         # barrel under the saddle (its pad and flaps counted in, stirrups and their leathers not)
-        nv, nu = 48, 60
+        # (it goes all the way round under the belly and a little past the middle, for the girth)
+        nv, nu = 48, 74
         zz = np.linspace(-1.35, 0.7, nv)
-        th = np.radians(np.linspace(-60, 240, nu))
+        th = np.radians(np.linspace(90 - self.BARREL, 90 + self.BARREL, nu))
         org = np.stack([np.zeros((nv, nu)), np.full((nv, nu), 3.0), np.repeat(zz[:, None], nu, 1)], -1)
         d = np.stack([np.broadcast_to(np.cos(th), (nv, nu)), np.broadcast_to(np.sin(th), (nv, nu)), np.zeros((nv, nu))], -1)
         # (the old stirrup leather counts too: the new flap hides it)
         sad = ~tail & np.isin(gr, ["torso", "limb", "head"]) & ~stir & ~self.mane & (p[:, 1] > 2.0)
         sad &= ~((np.abs(p[:, 0]) > 0.35) & (p[:, 2] < -1.3) & (p[:, 1] > 3.4)) & ~(lea & (p[:, 1] < 2.75))
         self.barrel = L.Shell(m, L.face_mask(m, sad), org, d, soft=1.2)
+        self.skin_bvh = L.BVHTree.FromPolygons([L.Vector(q) for q in p.tolist()], L.face_mask(m, main & ~tail).tolist())
         self.barrel_skin = main & np.isin(gr, ["torso", "limb"]) & (p[:, 2] > -1.1) & (p[:, 2] < 0.9)
         # chest: v up, u across (left to right of the horse's own chest seen from the front)
         nv, nu = 40, 60
@@ -392,10 +463,13 @@ class HorseSet:
         return self.face.at((s + 0.05) / 1.17, (t * 95 + 95) / 190, off), self.face.n((s + 0.05) / 1.17, (t * 95 + 95) / 190)
 
     # ------------------------------------------------------------------------------------------------ saddle
+    BARREL = 150 * 73 / 59  # the barrel shell's reach, degrees down from the top a side (185.6)
+
     def br(self, z, a, off=0.0):
         """Barrel point at z, a = degrees down from the top (+ to +X)."""
         z, a = np.broadcast_arrays(np.asarray(z, float), np.asarray(a, float))
-        return self.barrel.at((z + 1.35) / 2.05, (150 - a) / 300, off), self.barrel.n((z + 1.35) / 2.05, (150 - a) / 300)
+        u = (self.BARREL - a) / (2 * self.BARREL)
+        return self.barrel.at((z + 1.35) / 2.05, u, off), self.barrel.n((z + 1.35) / 2.05, u)
 
     @staticmethod
     def flap_low(z):
@@ -432,10 +506,21 @@ class HorseSet:
             st.plate(f"flap{sd}", P0[:, ::sd], "hide", "flap%d" % sd, b, "Siodlo", N[:, ::sd], thick=0.05, dens=1.5)
             # girth strap and buckle over the flap
             z0 = 0.10
-            a = np.linspace(58, 172, 11) * sd
+            # both halves run on past the middle of the belly (180) and lap there, one over the other
+            a = np.concatenate([np.linspace(58, 172, 11), [178, 184]]) * sd
             c, nn = self.br(z0, a, 0.0)
             c = c + nn * np.where(np.abs(a) < 108, 0.090, 0.045)[:, None]
-            st.plate(f"girth{sd}", np.stack([c - V(0, 0, 0.065), c + V(0, 0, 0.065)]), "hide", "strap", self.b_barrel,
+            c = np.stack([c - V(0, 0, 0.065), c + V(0, 0, 0.065)])
+            # under the flap the strap lies on the skin itself: the smoothed shell stands a tenth of a stud off the narrow belly
+            lap = 0.024 + (0.022 * smooth(160, 176, np.abs(a)) if sd > 0 else np.zeros(len(a)))
+            for i in np.ndindex(c.shape[:2]):
+                k = float(smooth(108, 126, abs(a[i[1]])))
+                o = V(0, 3.0, c[i][2])
+                d = unit(c[i] - o)
+                hit = self.skin_bvh.ray_cast(L.Vector((o + d * 2.6).tolist()), L.Vector((-d).tolist()), 2.6)
+                if k and hit[0] is not None:
+                    c[i] = c[i] * (1 - k) + (np.array(hit[0]) + d * lap[i[1]]) * k
+            st.plate(f"girth{sd}", c, "hide", "strap", self.b_barrel,
                      "Siodlo", np.stack([nn, nn]), thick=0.03, sides="tb")
             p, nn = self.br(z0, 84 * sd, 0.110)
             self.buckle(f"girthb{sd}", p, nn, V(0, 1, 0), 0.17, b, "Siodlo")
@@ -498,7 +583,8 @@ class HorseSet:
         self.st.grid(name + "t", np.array(rows), "nail", "nail", bind, part, uv="norm", inside=p - n * 2, share="buckle")
 
     # the ball of the rider's boot (+X side) and how far the foot turns out
-    BALL, TURN, HALF = (1.0, 2.795, -1.60), 15, 0.275
+    BALL, TURN, HALF = (1.0, 2.79, -1.63), 15, 0.275
+    TREAD_BACK = 0.23  # the tread's reach behind the ball
     BOW_IN = 0.09  # how far the bow's inner arm is bent out, off the horse's shoulder
 
     def stirrups(self):
@@ -511,7 +597,7 @@ class HorseSet:
         for sd in (-1, 1):
             m = V(sd, 1, 1)
             # tread: a flat dish just under the sole (2.87 standing)
-            rows = [[(c + ac * w * k * x + fw * 0.19 * k * z + V(0, y, 0)) * m for x, z in
+            rows = [[(c + ac * w * k * x + fw * (0.19 if z > 0 else self.TREAD_BACK) * k * z + V(0, y, 0)) * m for x, z in
                      ((-1, 0.6), (-0.6, 1), (0.6, 1), (1, 0.6), (1, -0.6), (0.6, -1), (-0.6, -1), (-1, -0.6))]
                     for k, y in ((0.80, -0.045), (1.0, -0.02), (1.0, 0.055), (0.84, 0.04))]
             st.grid(f"tread{sd}", np.array(rows), "plate", "stirrup", b, "Strzemiona", closed=True, inside=c * m,
@@ -540,9 +626,10 @@ class HorseSet:
     SK_X = (1.16, 1.20, 1.215, 1.215, 1.21, 1.18, 0.96)
     SK_Z = (-1.21, -1.25, -1.265, -1.26, -1.23, -1.16, -1.05)
     SK_H = (0.46, 0.53, 0.560, 0.56, 0.53, 0.44, 0.34)
+    SK_LOW = 2.01  # the lower edge
     SK_DOME, SK_AHEAD = 0.17, 0.12  # the height of the skirt's round shoulder: under the flap, ahead of it
     SK_REAR = 0.25  # softer still toward the rear, where the old stirrup never comes
-    SK_TOP = 0.06  # the skirt rises this much between the tread (it must stay under that) and the flap
+    SK_TOP = 0.07  # the skirt rises this much between the tread (it must stay under that) and the flap
     FLARE = 0.10  # how far the flap's front corner stands out over the old stirrup
     SKIRT_TOP = 0.17  # studs of the skirt hidden under the flap
     SKIRT_SWING = 0.10  # how much of the old stirrup's swing the lower edge takes, for life; more folds the leather up
@@ -566,7 +653,7 @@ class HorseSet:
                 e = self.br(q, self.flap_low(q), self.flap_off(q, 1.0))[0][1]
                 ahead = smooth(-1.02, -1.42, z)
                 top = (e + self.SKIRT_TOP) * (1 - ahead) + (2.81 + self.SK_TOP * smooth(-1.48, -1.36, z)) * ahead
-                y = 0.5 * y + 0.5 * (top * (1 - h[i]) + (2.03 + (0.17 if s[i] < 0 else 0.05) * abs(s[i]) ** 3) * h[i])
+                y = 0.5 * y + 0.5 * (top * (1 - h[i]) + (self.SK_LOW + (0.17 if s[i] < 0 else 0.05) * abs(s[i]) ** 3) * h[i])
             w = self.br(max(z, -1.33), ang)[0]
             base = np.interp(-y, -w[:, 1], w[:, 0]) + 0.02
             # never outside the flap: just under its edge the skirt starts inside it and swells out under the rider's sole
@@ -605,8 +692,8 @@ class HorseSet:
             a = np.array([-95.0, -88, -64, -40, -21, -3, 15, 40, 64, 88, 95])
             P0 = self.sk(h[:, None], a[None])
             N = L.grid_normals(P0, V(1, 0.2, 0))
-            st.plate(f"skirt{sd}", (P0 * m)[:, ::sd], "hide", "skirt", bind, "Fartuch", (N * m)[:, ::sd], thick=0.03, sides="b",
-                     dens=0.8)
+            st.plate(f"skirt{sd}", (P0 * m)[:, ::sd], "hide", "skirt%d" % sd, bind, "Fartuch", (N * m)[:, ::sd], thick=0.03, sides="b",
+                     dens=1.1)
             t = st.pieces[-1].turned.reshape(-1, len(a))
             t[:, [0, -1]] = True  # (these columns lie inside the horse on purpose)
             a = np.linspace(-84, 84, 11)
@@ -649,7 +736,7 @@ class HorseSet:
             o = unit(d * math.cos(t) * 0.8 + x * math.sin(t))
             w = s * wire
             rows.append([p + e + o * w, p + e - o * w * 0.6 + n * w, p + e - o * w * 0.6 - n * w])
-        self.st.grid(name, np.array(rows), "chain", "iron", bind, part, closed=True, uv="norm", inside=p, share=share)
+        self.st.grid(name, np.array(rows), "chain", "iron", bind, part, closed=True, uv="norm", inside=p, share=share, dens=2.4)
         self.st.pieces[-1].tube_path = [L.vec(np.mean(r, 0)) for r in rows]
 
 
