@@ -21,6 +21,9 @@ TownSlopes.BOULDER, TownSlopes.BUSH = 0.34, 0.26 -- shares of the spots; the res
 -- the banks in full view, set thicker: { x0, z0, x1, z1 } (the cathedral's, over its gardens; the mage's isle by the bridge)
 TownSlopes.THICK = { { -128, -76, -76, 76 }, { -130, -235, 0, -200 } }
 TownSlopes.THICK_BY = 1.6
+-- miasto R32 (the critic: "loosely strewn boulders and equal bushes"): on the banks in full view the boulders come in
+-- outcrops, the bushes between them: a patch of `OUTCROP` studs is rock where its noise is over `ROCKY`
+TownSlopes.OUTCROP, TownSlopes.ROCKY = 15, 0.56
 
 local function thick(x: number, z: number): number
 	for _, r in TownSlopes.THICK do
@@ -138,6 +141,9 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 				continue
 			end
 			local boulder = roll < TownSlopes.BOULDER
+			if thick(x, z) > 1 then
+				boulder = TownTerrain.noise(x / TownSlopes.OUTCROP, z / TownSlopes.OUTCROP, 41) > TownSlopes.ROCKY
+			end
 			-- the steeper, the bigger: a high bank reads as rock
 			local s = if boulder then 0.6 + size * 0.45 + math.clamp(steep - 0.6, 0, 1) * 0.6 else 1.35 + size * 0.75
 			-- into the slope: the downhill side must not hang
