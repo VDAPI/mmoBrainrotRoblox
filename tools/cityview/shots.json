@@ -19,5 +19,10 @@
 	"17_arena": {"eye": [214, -92], "look": [260, -160], "aim": 12},
 	"18_pola_za_brama_wschodnia": {"eye": [592, 52], "look": [480, 56], "aim": 8},
 	"19_most_maga": {"eye": [-116, -284], "look": [-190, -284], "aim": 26},
-	"20_ratusz_skrzydlo": {"eye": [214, 14], "look": [238, -58], "aim": 24}
+	"20_ratusz_skrzydlo": {"eye": [214, 14], "look": [238, -58], "aim": 24},
+	"22_bramna": {"eye": [341, 38], "look": [346, -50], "aim": 8},
+	"23_karczemna": {"eye": [343, 82], "look": [352, 150], "aim": 7},
+	"24_lowiecka": {"eye": [263, 140], "look": [267, 230], "aim": 8},
+	"25_mur_tarasu_fontanna": {"eye": [-60, -50], "look": [-100, -40], "aim": 8},
+	"26_rynek_grajek": {"eye": [216, 52], "look": [250, 30], "aim": 7}
 }
