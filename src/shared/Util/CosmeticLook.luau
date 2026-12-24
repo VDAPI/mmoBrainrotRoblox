@@ -304,6 +304,7 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 		e.Color = ColorSequence.new(flashes)
 	end
 	e:SetAttribute("VaelthornBaseRate", l.rate)
+	CollectionService:AddTag(e, VfxTextures.TAG)
 	if l.keep then
 		e:SetAttribute("OwnRate", true) -- Controllers/SettingsController leaves it alone
 	end
@@ -312,7 +313,9 @@ end
 
 -- The emitter of a layer for the pieces a client draws itself (Vfx/TrailFx), not parented.
 function CosmeticLook.emitterOf(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, name: string): ParticleEmitter
-	return layerEmitter(l, c1, c2, name)
+	local e = layerEmitter(l, c1, c2, name)
+	CollectionService:RemoveTag(e, VfxTextures.TAG) -- its bursts go out by hand: Vfx/TrailFx hides them itself
+	return e
 end
 
 local function uploaded(key: string): boolean
@@ -508,6 +511,7 @@ local function addTail(centre: BasePart, tail: CosmeticLights.Tail)
 		NumberSequenceKeypoint.new(1, tail.taper),
 	})
 	trail.Texture = VfxTextures.idOf(tail.texture) or ""
+	CollectionService:AddTag(trail, VfxTextures.TAG)
 	trail.Parent = centre
 end
 
