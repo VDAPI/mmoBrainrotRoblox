@@ -8,20 +8,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 pi = math.pi
 # colour: hex, Roblox material, glow (Neon)
 C = {
-    'stone': ('#676D77', 'Slate'), 'pale': ('#868B92', 'Slate'), 'hewn': ('#5F656F', 'Slate'), 'back': ('#565C67', 'Slate'), 'dark': ('#3E424B', 'Basalt'), 'soot': ('#24262B', 'Basalt'), 'void': ('#14161B', 'SmoothPlastic'),
+    'stone': ('#676D77', 'Slate'), 'pale': ('#868B92', 'Slate'), 'hewn': ('#43474F', 'Slate'), 'back': ('#565C67', 'Slate'), 'dark': ('#3E424B', 'Basalt'), 'soot': ('#24262B', 'Basalt'), 'void': ('#14161B', 'SmoothPlastic'),
     'brass': ('#86673A', 'Metal'), 'brass_d': ('#54412A', 'CorrodedMetal'), 'iron': ('#2B2E35', 'Metal'), 'steel': ('#747B87', 'Metal'), 'wood': ('#6A5240', 'Wood'),
+    'bowl': ('#3A2E20', 'Metal'), 'bowl_d': ('#282219', 'Metal'),  # the braziers' brass: it stands under its own lamp, lighter it burns out
     'timber': ('#A58560', 'Wood'),
     'rune': ('#6FB8FF', 'Neon', .5),  # only the print of the spearhead on the First Smith's anvil (W23)
     # (the preview shows every glow twice as strong: exposure + 1; .5 here = the plain colour there and in the game's Neon)
-    'ember': ('#F0601A', 'Neon', .5), 'hot': ('#FF8A2E', 'Neon', .5), 'heat': ('#FFB866', 'Neon', .58),  # heat: only the middle of a stream
+    'ember': ('#F0601A', 'Neon', .5), 'hot': ('#FF8A2E', 'Neon', .5), 'heat': ('#FFB866', 'Neon', .58), 'melt': ('#E5A233', 'Neon', .5),  # heat: the game turns it nearly white; melt: yellow metal (red under .9, so Util/CaveModels leaves it alone)
 }
 MERGE = {  # close colours share one mesh: model -> {colour: the colour it is drawn with}
     'atlant': {'void': 'dark'}, 'kneeler': {'void': 'dark', 'iron': 'dark'}, 'face': {'void': 'dark'}, 'pier': {'dark': 'stone'}, 'pillar': {'stone': 'dark'}, 'gateway': {'dark': 'stone'},
-    'brazier': {'iron': 'dark', 'hot': 'ember'}, 'colossus': {'void': 'dark'}, 'ruin': {'iron': 'dark'}, 'cleft': {'stone': 'dark', 'hot': 'ember'}, 'hearth': {'iron': 'dark', 'steel': 'stone', 'hot': 'ember'}, 'armor': {'wood': 'dark', 'void': 'dark', 'stone': 'back'},
-    'shieldwall': {'dark': 'stone', 'iron': 'stone'}, 'runner': {}, 'moulds': {'dark': 'stone', 'steel': 'stone', 'ember': 'hot'}, 'ingots': {'wood': 'steel'}, 'golem': {'void': 'soot', 'iron': 'soot', 'dark': 'soot', 'stone': 'hewn'}, 'mould': {'iron': 'dark'},
-    'furnace': {'iron': 'dark', 'hot': 'ember'}, 'bossframe': {'stone': 'dark'}, 'doors': {'dark': 'iron'}, 'bellows': {'iron': 'brass'}, 
+    'brazier': {'iron': 'dark', 'ember': 'hot', 'brass': 'bowl', 'brass_d': 'bowl_d'}, 'colossus': {'void': 'dark'}, 'ruin': {'iron': 'dark'}, 'cleft': {'stone': 'dark', 'hot': 'ember'}, 'hearth': {'iron': 'dark', 'steel': 'stone', 'hot': 'ember'}, 'armor': {'wood': 'dark', 'void': 'dark', 'stone': 'back'},
+    'shieldwall': {'dark': 'stone', 'iron': 'stone'}, 'runner': {}, 'moulds': {'dark': 'stone', 'steel': 'stone', 'ember': 'hot'}, 'ingots': {'wood': 'steel'}, 'golem': {'void': 'soot', 'iron': 'soot', 'dark': 'soot', 'stone': 'hewn', 'ember': 'hot'}, 'mould': {'iron': 'dark', 'ember': 'hot'},
+    'furnace': {'iron': 'dark', 'ember': 'hot'}, 'bossframe': {'stone': 'dark'}, 'doors': {'dark': 'iron'}, 'bellows': {'iron': 'brass'}, 
     'atlantb': {'void': 'dark', 'pale': 'stone'}, 'vaultb': {}, 'gatewayb': {'dark': 'stone'}, 'armorb': {'wood': 'dark', 'void': 'dark', 'stone': 'back'}, 'armorx': {'wood': 'dark', 'void': 'dark', 'stone': 'back'},
-    'gantry': {'iron': 'dark', 'stone': 'dark'}, 'armcart': {'iron': 'dark', 'brass': 'timber'}, 'castfloor': {'brass': 'iron', 'dark': 'iron'}, 'heartcore': {'ember': 'hot'},
+    'gantry': {'iron': 'dark', 'stone': 'dark'}, 'armcart': {'iron': 'dark', 'brass': 'timber', 'stone': 'hewn'}, 'castfloor': {'brass': 'iron', 'dark': 'iron'}, 'heartcore': {'ember': 'hot'},
     'firstanvil': {'stone': 'dark'}, 'tiltpot': {'stone': 'dark', 'ember': 'hot', 'void': 'dark', 'brass_d': 'brass'}, 'basin': {'dark': 'stone'}, 'hammers': {'wood': 'brass'},
 }
 G = {}
@@ -380,8 +381,8 @@ def vault(band=True):
         h = 80 * math.sin(pi / 8); y = -80 * math.cos(pi / 8)
         for m, w, z0, z1 in (('dark', 4.4, 33.5, 35.2), ('stone', 5.4, 35.2, 37.0)):
             box(m, (0, y, (z0 + z1) / 2), (2 * h, w, z1 - z0), M)
-        for x in (-14.5, 14.5):  # brass plates and pins on the inner face, the eye runs along the ring
-            slab('brass', (x, y + 2.5, 33.3), (6.5, .7, 3.9), M, .2)
+        for x in (-14.5, 14.5):  # straps of brass round the pale beam: nothing of them hangs under it
+            box('brass', (x, y + .15, 36.1), (3.4, 5.7, 2.1), M); [box('brass', (x + e, y + 3.05, 36.1), (.6, .4, .6), M, (0, 45, 0)) for e in (-.95, .95)]
         if i % 4 == 0:  # the sign of the smiths twice in a hall: over the way in and opposite
             plate('brass', [(-5, 33.2), (5, 33.2), (6.2, 36.2), (3.2, 39.4), (-3.2, 39.4), (-6.2, 36.2)], -2.4, 2.6, M @ at(0, y, 0) @ at(rz=180)); sign('dark', (0, 35.7), 1.5, -2.8, -2.0, M @ at(0, y, 0, rz=180), 'dark')
         R = M @ at(rz=22.5); P = [80, 70, 58, 45, 32, 20, 11]  # the rib
@@ -633,22 +634,35 @@ def tiltpot():
     Q = at(0, .5, 18.6, rx=54) @ at(0, 0, -11.5); n = 16
     lathe('iron', [(0, 0), (4.4, .4), (8, 2.8), (10, 7), (10.8, 12), (11, 16), (11.9, 16.3), (11.9, 17.6), (10.2, 17.6), (9.9, 14)], n, Q, False); lathe('ember', [(0, 11.2), (10.4, 11.1)], n, Q, False); lathe('dark', [(9.9, 14), (9.7, 9)], n, Q, False)
     hull('hot', [(x, y, z) for x, y, z in ((-7.4, -5.4, 11.0), (7.4, -5.4, 11.0), (-4, -8.8, 11), (4, -8.8, 11), (-2.4, -10.4, 16.8), (2.4, -10.4, 16.8), (-5.4, -5, 11.3), (5.4, -5, 11.3))], Q)
-    for i, (x, y, a) in enumerate(((-5.6, 1, 4.6), (4.4, 3.6, 4.0), (1, -2.4, 3.4), (-1.6, 6, 3.6), (6.4, -2.2, 2.6))): crag('iron', (x, y, 11.3), (a, a * .7, .5), 40 + i, Q, (0, 0, 40 * i), .2, .3)  # skin on the metal
+    lathe('melt', [(0, 11.45), (7.2, 11.4), (8.0, 11.0)], 13, Q @ at(.9, -2.0, 0), False, .1, 7)  # the hot middle
+    q = random.Random(12); m_ = 15; E = []  # one ragged skin of slag along the far left of the rim, no loose plates (they made a face)
+    for i in range(m_ + 1):
+        t = i / m_; a = math.radians(62 + 150 * t); d = (.5 + 4.3 * math.sin(pi * t) ** .8) * q.uniform(.72, 1.2); c, e = math.cos(a), math.sin(a)
+        E += [(c * 10.6, e * 10.6, 11.0), (c * 10.6, e * 10.6, 12.3), (c * (10.5 - d * .55), e * (10.5 - d * .55), 12.0 + q.uniform(-.1, .35)), (c * (10.5 - d), e * (10.5 - d), 11.3)]
+    add('iron', E, [(4 * i + k, 4 * i + k + 1, 4 * i + k + 5, 4 * i + k + 4) for i in range(m_) for k in range(3)] + [(4 * i, 4 * i + 3, 4 * i + 7, 4 * i + 4) for i in range(m_)] + [(3, 2, 1, 0), (4 * m_, 4 * m_ + 1, 4 * m_ + 2, 4 * m_ + 3)], False, Q)
     for z0, z1, a, b in ((4.6, 6.0, 9.0, 9.7), (10.8, 12.4, 10.6, 10.85)): hoop('brass', a, z0, z1, n, Q, .5, b)
     S = Q @ Vector((0, -10.6, 17.4)); y = S.y; z = S.z
-    path = ((y + 2.6, z + 1.3, 2.7), (y - .4, z + .45, 2.1), (y - 1.7, z - 2.2, 1.65), (y - 2.1, z - 7, 1.3), (y - 2.2, -1.8, 1.55))
+    path = ((y + 2.6, z + 1.3, 2.7), (y - .4, z + .45, 2.1), (y - 1.7, z - 2.2, 1.65), (y - 2.1, z - 7, 1.55), (y - 2.2, 2.6, 2.1), (y - 2.3, -.4, 3.5))
     def strand(m, x0, x1, f, d):  # a ribbon of the stream between two shares of its width
         V = [(w * x, yy - f + e, zz + f * .4 - e * .2) for e in (0, d) for yy, zz, w in path for x in (x0, x1)]; n = len(path); q = n * 2
         add(m, V, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(n - 1)] + [(q + i * 2 + 1, q + i * 2, q + i * 2 + 2, q + i * 2 + 3) for i in range(n - 1)] + [f_ for i in range(n - 1) for f_ in ((i * 2, i * 2 + 2, q + i * 2 + 2, q + i * 2), (i * 2 + 1, q + i * 2 + 1, q + i * 2 + 3, i * 2 + 3))] + [(1, 0, q, q + 1), (q - 2, q - 1, 2 * q - 1, 2 * q - 2)], False)
-    strand('hot', -.86, .86, 0, 1.0); strand('heat', -.34, .4, .16, .5)
+    strand('hot', -.86, .86, 0, 1.0); strand('melt', -.5, .56, .16, .5)
     r = random.Random(5)
     for k in (-1, 1):  # the cooling skin on both edges, in ragged lengths
-        for i in range(4):
+        for i in range(3):
             (y0, z0, w0), (y1, z1, w1) = path[i], path[i + 1]
             for h in range((1, 1, 1, 2)[i]):  # long ragged tongues, two gaps
                 if (k, i, h) in ((1, 2, 0), (-1, 3, 1)): continue
                 n = (1, 1, 1, 2)[i]; t0, t1 = h / n, (h + 1) / n; g = lambda t, u: (k * (w0 + (w1 - w0) * t) * u, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t)
                 hull('iron', [(g(t, u)[0], g(t, u)[1] + dy, g(t, u)[2]) for t, u, dy in ((t0, r.uniform(.62, .8), -.2), (t0, 1.08, .1), (t0 * .6 + t1 * .4, r.uniform(.45, .7), -.25), (t1, r.uniform(.7, .9), -.2), (t1, 1.08, .1), (t0, 1.1, 1.1), (t1, 1.1, 1.1), ((t0 + t1) / 2, 1.26, .4), (t0, .8, 1.0), (t1, .8, 1.0))])
+    # the trough under the stream: the metal spreads in it, a kerb of broken stone with a gap to the hall
+    P = at(0, y - 2.6, 0); n = 13; ex = [r.uniform(.88, 1.1) for _ in range(n)]
+    for m, k, h in (('hot', 1, .22), ('melt', .62, .34)):
+        R = [(math.cos(2 * pi * i / n) * 6.2 * k * ex[i], math.sin(2 * pi * i / n) * 4.2 * k * ex[(i * 5) % n if k < 1 else i], h) for i in range(n)]
+        add(m, [(0, 0, h)] + R + [(a, b, -.8) for a, b, _ in R], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n, 1 + i) for i in range(n)], False, P)
+    for i in range(n):
+        if i in (9, 10): continue
+        a = 2 * pi * (i + .5) / n; crag('stone', (math.cos(a) * 6.9, math.sin(a) * 4.9, .1), (r.uniform(2.6, 3.3), 1.5, r.uniform(1.0, 1.7)), 500 + i, P, (0, 0, math.degrees(math.atan2(math.cos(a) * 4.9, -math.sin(a) * 6.9))), .1, .2)
     G0 = at(22.6, .5, 18.6, ry=90); lathe('brass', [(4.6, -.7), (6.0, -.7), (6.0, .7), (4.6, .7)], 14, G0, False); cyl('brass', (0, 0, -1), 1.5, 2, 8, M=G0)  # the wheel
     for i in range(6): box('brass', (0, 0, 0), (9.8, .9, .8), G0 @ at(rz=30 * i)) if i < 3 else None
     for i in range(14): box('brass', (6.4, 0, 0), (1.2, 1.2, 1.2), G0 @ at(rz=360 / 14 * i))
@@ -722,9 +736,33 @@ def garm(M):
     for x, z in ((-2.6, -9.6), (1.9, -9.2)): box('brass', (x, -2.2, z), (.6, .7, 2.2), M, (-6, 0, 0))  # the clamps at the elbow
 
 
+def crack(path, w):
+    """a glowing split over whatever stone is drawn there already: a ragged strip (x, z) laid on the front of the surface, pointed at both ends"""
+    from mathutils.bvhtree import BVHTree
+    V, F_ = G['hewn']; T = BVHTree.FromPolygons([Vector(v) for v in V], [f for f, _ in F_]); r = random.Random(round(path[0][0] * 10)); P = []
+    for (a, b), (c, d) in zip(path, path[1:]):
+        n = max(2, round(math.hypot(c - a, d - b) / .55)); P += [(a + (c - a) * i / n, b + (d - b) * i / n) for i in range(n)]
+    P.append(path[-1]); N = len(P) - 1; rows = []
+    for i, (x, z) in enumerate(P):
+        (a, b), (c, d) = P[max(0, i - 1)], P[min(N, i + 1)]; L = math.hypot(c - a, d - b) or 1; h = w * .5 * min(1, .12 + 3.2 * min(i, N - i) / N) * r.uniform(.75, 1.2); row = []
+        for k in (-1, 0, 1):
+            u, v = x - (d - b) / L * h * k, z + (c - a) / L * h * k; hit = T.ray_cast(Vector((u, -30, v + 1.4)), Vector((0, 1, 0)))[0]; row.append((u, hit.y - .1, v + 1.4) if hit else None)
+        ok = None not in row and max(v[1] for v in row) - min(v[1] for v in row) < 1.3
+        if not ok or rows and abs(row[1][1] - rows[-1][1][1]) > 1.3:  # torn where the plates step back
+            shut(rows); rows = []
+        if ok: rows.append(row + [(x, row[1][1] + 1.2, z + 1.4)])
+    shut(rows)
+
+
+def shut(rows):
+    """a closed splinter through rows of four points"""
+    n = len(rows) - 1
+    if n > 0: add('ember', [v for row in rows for v in row], [(4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k) for i in range(n) for k in range(4)] + [(3, 2, 1, 0), (4 * n, 4 * n + 1, 4 * n + 2, 4 * n + 3)])
+
+
 def golem():
     """the unfinished golem, 27 high, in its scaffold: overlapping plates of rough basalt on a dark body, shoulders 32 wide, the small head sunk
-    between them; between the ribs of the open chest the embers show; the right arm lies on its trestles (armcart). A deck before its knees"""
+    between them; the embers show between the ribs of the open chest and in the splits of its joints; the right arm lies on its trestles (armcart)"""
     slab('dark', (0, 0, -3), (27, 17, 4.4), b=.5); box('brass', (0, 0, .8), (27.4, 17.4, .5)); F = at(0, 1.4, 1.4)
     # the raw block it is hewn from still stands behind it and on its right, dark and stepped
     for c, s_, q in (((0, 5.4, 9), (36, 3.4, 20), 0), ((1.6, 5.4, 23), (33.5, 3.0, 13), 1), ((4, 5.4, 32), (22, 2.8, 8), -3), ((13.4, 2.0, 6), (5.4, 7, 14), 4)): crag('soot', c, s_, int(c[2]) + 200, F, (0, q, 0), .05, .12)
@@ -739,26 +777,28 @@ def golem():
     plate('ember', [(-3.2, 16.6), (3.2, 16.6), (4.9, 23), (-4.9, 23)], -4.0, -3.0, F)  # the embers behind the ribs
     r = random.Random(4)
     for k in (-1, 1):
-        for i in range(5):
-            z = 17.0 + 1.36 * i; w = 3.2 + .42 * i; a, b, c = [r.uniform(-.14, .14) for _ in range(3)]
-            hull('stone', [(k * x, y, zz) for x, y, zz in ((.5, -5.2, z - .4 + a), (.5, -5.2, z + .5 + b), (w + 1, -4.4, z + .2 + c), (w + 1, -4.4, z + 1.45 + a), (w * .55, -5.5, z - .15), (w * .55, -5.5, z + .9), (.5, -4.2, z - .3), (w + 1, -3.4, z + .3), (.5, -4.2, z + .4), (w + 1, -3.4, z + 1.3))], F)
-    for z, w, h in ((17.4, 1.9, 2.0), (19.4, 1.6, 2.3), (21.8, 2.1, 2.7)): P((.15 * math.sin(z), -5.2, z), (w, 1.5, h), (0, 6 * math.sin(z * 2), 0), 'dark')
+        for i in range(4):
+            z = 17.1 + 1.72 * i; w = 3.2 + .5 * i; a, b, c = [r.uniform(-.14, .14) for _ in range(3)]
+            hull('stone', [(k * x, y, zz) for x, y, zz in ((.9, -5.2, z - .3 + a), (.9, -5.2, z + .4 + b), (w + 1, -4.4, z + .2 + c), (w + 1, -4.4, z + 1.2 + a), (w * .55, -5.5, z - .1), (w * .55, -5.5, z + .75), (.9, -4.2, z - .2), (w + 1, -3.4, z + .3), (.9, -4.2, z + .3), (w + 1, -3.4, z + 1.05))], F)
+    for z, w, h in ((17.4, 1.3, 2.0), (19.4, 1.1, 2.3), (21.8, 1.5, 2.7)): P((.15 * math.sin(z), -5.2, z), (w, 1.5, h), (0, 6 * math.sin(z * 2), 0), 'dark')
     P((0, -3.6, 26.4), (5.2, 5.2, 4.8), (10, 0, 0)); P((-.1, -6.4, 27.2), (5.6, 2.0, 1.9), (12, 3, 0), j=.12, b=.3); P((.1, -6.0, 24.6), (4.2, 2.2, 2.2), (0, -4, 0), j=.12, b=.3); box('dark', (0, -5.9, 26.0), (4.2, .9, 1.0), F, (0, 2, 0)); [box('ember', (k * 1.05, -6.3, 26.0), (1.1, .3, .4), F, (0, k * 8, 0)) for k in (-1, 1)]  # the head, bowed
     garm(F @ at(-12.4, -.6, 21.6, ry=-9)); P((-10.6, -1.6, 21.6), (4.6, 5.0, 5.0), (0, 10, 0)); P((-12.6, -.1, 22.4), (7.0, 7.2, 5.8), (0, -8, 0)); P((-13.0, -.3, 25.0), (6.4, 6.8, 2.4), (4, -16, 6)); P((-14.4, -1.6, 20.2), (4.6, 5.0, 3.4), (0, -10, 8))
     P((10.8, 0, 22.8), (3.8, 6.8, 6.4), (0, 6, 0)); P((11.2, -.4, 25.6), (4.8, 6.2, 1.8), (4, 14, 0)); lathe('brass', [(1.9, 0), (2.6, 0), (2.6, 1.1), (1.9, 1.1)], 9, F @ at(12.3, 0, 22.6, ry=90), False); cyl('dark', (12.3, 0, 22.6), 1.9, .5, 9, M=F, rot=(0, 90, 0))
     for x, y, z, q in ((-3.6, -4.3, 23.6, 10), (4.0, -4.2, 16.2, -12), (6.4, -5.0, 19.0, 14)): box('brass', (x, y, z), (2.2, .6, .7), F, (0, q, 0))  # clamps
-    # the scaffold of fresh timber: four poles, side decks, a long deck before the golem, a ladder
-    for x in (-19, 19):
-        for y in (-8.6, 6.4): tube('timber', [(x, y, -2), (x * .99, y, 29)], .55, 5, False)
+    # the splits: along the joints, no two alike (pairs of the same bend looked like painted signs)
+    for q, w in (([(-15.4, 24.4), (-14.2, 23.7), (-13.1, 23.6), (-11.6, 22.6), (-10.7, 22.4), (-9.4, 21.2)], .62), ([(-11.6, 22.6), (-11.9, 21.0), (-11.3, 19.6), (-11.5, 18.2)], .42), ([(8.0, 25.4), (8.9, 24.4), (9.1, 22.8), (9.7, 21.4), (9.6, 19.4)], .6),
+                 ([(-15.8, 12.9), (-14.3, 12.6), (-13.0, 12.9), (-11.4, 12.3), (-10.4, 12.4)], .7), ([(-12.8, 12.7), (-13.2, 11.2), (-12.8, 9.4), (-13.1, 7.8)], .4), ([(-7.2, 13.1), (-5.8, 12.8), (-4.6, 13.2), (-3.0, 12.7), (-.8, 12.9), (1.0, 12.3)], .55),
+                 ([(2.4, 9.3), (3.8, 9.5), (5.0, 9.1), (6.2, 9.4), (7.4, 9.0)], .7), ([(5.2, 9.2), (5.6, 7.6), (5.1, 6.2), (5.5, 4.4)], .4), ([(-6.6, 9.9), (-5.6, 8.6), (-5.4, 7.0), (-4.6, 5.8)], .5)):
+        crack(q, w)
+    # the scaffold of fresh timber: two narrow towers well off the body, a ladder up the right one; nothing crosses the golem
+    for x in (-19.6, 19.6):
+        for y in (-8.6, 6.4): tube('timber', [(x, y, -2), (x, y, 29)], .55, 5, False)
         for z in (10, 20.6):
-            box('timber', (x, -1, z), (.9, 16.6, .9)); [box('timber', (x - (1.2 + 1.55 * j) * (1 if x > 0 else -1), -1 + .3 * (j % 2), z + .65), (1.4, 15.6 + (j % 2), .4)) for j in range(1 if x < 0 else 3)]
+            box('timber', (x, -1, z), (.9, 16.6, .9)); [box('timber', (x - (.2 + 1.3 * j) * (1 if x > 0 else -1), -1 + .3 * (j % 2), z + .65), (1.2, 15.6 + (j % 2), .4)) for j in range(2)]
         tube('timber', [(x, -8.4, .4), (x, 6.2, 9.6)], .3, 4, False); tube('timber', [(x, 6.2, 10.8), (x, -8.4, 20)], .3, 4, False)
-    for y in (-9.0, -6.2): box('timber', (0, y, 9.9), (38.6, .7, .9))
-    r = random.Random(8)
-    for i in range(12): box('timber', (-17.6 + 3.2 * i, -7.6 + r.uniform(-.2, .2), 10.6), (2.95, 4.2, .4), None, (0, 0, r.uniform(-3, 3)))
-    box('timber', (0, 6.4, 28.4), (39.5, 1.0, 1.2)); box('timber', (0, 6.4, 20.6), (38, .8, .9))
-    for k in (-1, 1): tube('timber', [(11.6 + k * 1.1, -11.4, -1), (11.6 + k * 1.1, -9.5, 13)], .26, 4, False)
-    for i in range(7): box('timber', (11.6, -11.2 + .22 * i, .9 + 1.55 * i), (2.2, .35, .35))
+    box('timber', (0, 6.4, 28.4), (40.5, 1.0, 1.2))
+    for k in (-1, 1): tube('timber', [(18.9 + k * .95, -11.6, -1), (18.9 + k * .95, -9.4, 13)], .26, 4, False)
+    for i in range(7): box('timber', (18.9, -11.4 + .22 * i, .9 + 1.55 * i), (1.9, .35, .35))
     for x in (-5, 5): chain('iron', (x * 1.2, 6.2, 28.2), (x, 4.6, 25.4), 0, 1.4, w=.26)
 
 
