@@ -12,12 +12,14 @@ export type Range = { number } -- { min, max }
 export type Arc = {
 	from: number,
 	to: number,
-	kind: "hills" | "pines" | "rocks" | "peaks" | "walls",
+	kind: "hills" | "pines" | "rocks" | "peaks" | "walls" | "massif",
 	dist: Range,
 	height: Range,
 	color: string,
 	color2: string, -- a second tone mixed in (lit tops, snow, darker rock)
 	step: number, -- degrees between two silhouettes (smaller = denser)
+	snow: number?, -- "massif": the snow line as a share of the arc's top height (default 0.5)
+	far: boolean?, -- drawn over a neighbour map of the open world too (keep it 1100+ studs out: beyond what streams in)
 }
 
 export type Landmark = {
@@ -48,6 +50,33 @@ local Horizons: { [string]: Horizon } = {
 		ground = { 640, 1200 },
 		groundColor = "#6E8743",
 		arcs = {
+			-- 2026-12-24 (critic: the streets end in empty sky; owner's reference scene): snowy massifs over the roofs.
+			-- The highest close the long views: west (the start's street), south (Frostpeak's side), and the pass
+			-- above the East Gate stays lower so the Meadows look open.
+			{
+				from = 125,
+				to = 325,
+				kind = "massif",
+				dist = { 1500, 1620 },
+				height = { 420, 620 },
+				color = "#6C737C",
+				color2 = "#F2F5F8",
+				step = 19,
+				snow = 0.5,
+				far = true,
+			},
+			{
+				from = 325,
+				to = 485,
+				kind = "massif",
+				dist = { 1520, 1640 },
+				height = { 290, 460 },
+				color = "#6E757E",
+				color2 = "#EEF2F6",
+				step = 22,
+				snow = 0.62,
+				far = true,
+			},
 			{
 				from = 40,
 				to = 140,
