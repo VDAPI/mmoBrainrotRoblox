@@ -18600,3 +18600,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 
 ## 2026-12-24 znaczniki ciosów nad podłogami jaskiń
 - `Vfx/GroundTelegraph` (`raise`), `Vfx/HazardFx`, `Config.Telegraph.caveRaise`, test posadzek w `tests/bosshalls.spec`.
+
+## 2026-12-24 styk modeli świata z terenem
+- `tools/swiat/styk_z_terenem.py` (podłogi na równi, zakopane, wiszące), `terrain=` w `tools/world_audit.luau`, pady `over` i dziury z
+  wodą (`Logic/WorldModels`, `World/WorldModelWriter`), relief w `tools/kit/world_models.py`; opis w `docs/zespol/swiat/WIEKSZE-MIEJSCA.md`.

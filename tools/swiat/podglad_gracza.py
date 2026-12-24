@@ -10,6 +10,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 
 import bpy
@@ -107,6 +108,37 @@ class Ground:
         o = bpy.data.objects.new('ground', me)
         bpy.context.scene.collection.objects.link(o)
 
+    def water(self, rows):
+        """the sheet of the map's water over the ground (the dump's `water`, -999: dry)"""
+        w = np.array(rows, float).T
+        wet = np.argwhere(w > -900)
+        if not len(wet):
+            return
+        v, f = [], []
+        for i, k in wet:
+            n = len(v)
+            x, y, z = self.x + i - 0.5, self.y + k - 0.5, w[i, k]
+            v += [(x, y, z), (x + 1, y, z), (x + 1, y + 1, z), (x, y + 1, z)]
+            f.append((n, n + 1, n + 2, n + 3))
+        me = bpy.data.meshes.new('water')
+        me.from_pydata(v, [], f)
+        me.materials.append(material('water', '#3f7f96', 0.15))
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new('water', me))
+
+
+def see_through(sc, model):
+    """the game's own transparency of the model's meshes (`transparent` of its data: mist, water)"""
+    path = os.path.join(HERE, '..', '..', 'src/shared/Data/WorldModels/Models', model + '.luau')
+    text = open(path).read() if os.path.exists(path) else ''
+    block = re.search(r'transparent = \{(.*?)\}', text, re.S)
+    for name, t in re.findall(r'(\w+)"?\]? = ([\d.]+)', block.group(1) if block else ''):
+        for o in sc.objects:
+            for slot in o.material_slots if o.type == 'MESH' else []:
+                if slot.material and slot.material.use_nodes and name in (o.name.split('.')[0], slot.material.name.split('.')[0]):
+                    b = next((n for n in slot.material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+                    if b:
+                        b.inputs['Alpha'].default_value = 1 - float(t)
+
 
 def free_spots(g, blocked):
     """middles of the widest walked floors, largest first (chamfer distance)"""
@@ -180,6 +212,8 @@ def sheet(folder, out, pid):
             hit = sc.ray_cast(dg, (x, y, g.floor(x, y) + 1.5), (0, 0, 1), distance=14)[0]
             blocked[i:i + 3, k:k + 3] = hit
     g.mesh(GROUND[region])
+    g.water(d.get('water') or [])
+    see_through(sc, d['model'])
     mid = (lo + hi) / 2
     camp = d.get('camp') or {}
     spots = free_spots(g, blocked)
