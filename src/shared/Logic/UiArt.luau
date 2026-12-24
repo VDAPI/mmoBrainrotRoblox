@@ -43,6 +43,19 @@ UiArt.FIXED = table.freeze({
 		"ach_bestiary", -- powroty-kronika: the Kronika's bestiary category (glyph until the picture)
 		-- S152b: the season pass button next to the login reward (Hud/SeasonButton; glyph ❖ until the picture)
 		"season",
+		-- 2026-12-24: the guild banner emblems (Data/GuildBanners; silhouettes in the banner's colour, UiArt.banner)
+		"banner_clover",
+		"banner_crown",
+		"banner_flag",
+		"banner_frost",
+		"banner_hammers",
+		"banner_knight",
+		"banner_moon",
+		"banner_seal",
+		"banner_shield",
+		"banner_star",
+		"banner_sun",
+		"banner_swords",
 	}),
 	map = table.freeze({
 		"portal",
@@ -93,15 +106,20 @@ UiArt.MENUS = table.freeze({
 UiArt.HUD = table.freeze({
 	icons = table.freeze({
 		"achievements",
+		"alchemy",
 		"arena",
 		"attack",
 		"auto",
 		"auto_potion",
+		"bestiary",
 		"bloodmoon",
 		"book",
 		"calendar",
+		"cave",
 		"character",
 		"chat",
+		"coins",
+		"craft",
 		"crest_animal",
 		"crest_beast",
 		"crest_dragon",
@@ -114,12 +132,28 @@ UiArt.HUD = table.freeze({
 		"dice",
 		"drawer",
 		"emotes",
+		"feast",
 		"fishing",
 		"freeze",
 		"friends",
+		"fx_clap",
+		"fx_flex",
+		"fx_heart",
+		"fx_laugh",
+		"fx_moon",
+		"fx_note",
+		"fx_puff",
+		"fx_sleep",
+		"fx_snow",
+		"fx_sparkle",
+		"fx_tear",
+		"fx_wolf",
 		"gift",
+		"glory",
 		"guide",
 		"guild",
+		"heart",
+		"herb",
 		"hunt",
 		"inventory",
 		"it_armor",
@@ -133,8 +167,10 @@ UiArt.HUD = table.freeze({
 		"jump",
 		"layout",
 		"login",
+		"luck",
 		"lure",
 		"mail",
+		"mana",
 		"map",
 		"md_arena",
 		"md_boss",
@@ -147,19 +183,25 @@ UiArt.HUD = table.freeze({
 		"medal_2",
 		"medal_3",
 		"menu",
+		"mining",
 		"more",
 		"mount",
 		"notice",
+		"npc",
+		"parcel",
 		"party",
 		"premium",
 		"pvp",
 		"quests",
 		"rankings",
+		"recall",
 		"rest",
+		"revive",
 		"scroll",
 		"search",
 		"season",
 		"settings",
+		"ship",
 		"sk_arrow",
 		"sk_curse",
 		"sk_fire",
@@ -177,12 +219,19 @@ UiArt.HUD = table.freeze({
 		"st_new",
 		"st_wait",
 		"st_warn",
+		"star",
+		"stats",
 		"streak",
 		"surrender",
+		"swap",
 		"target",
 		"title",
+		"trade",
 		"trash",
+		"unlock",
+		"upgrade",
 		"vip",
+		"wagon",
 		"walk",
 		"wardrobe",
 		"whatsnew",
@@ -303,6 +352,11 @@ function UiArt.achCategory(cat: string): string
 	return `hud/ach_{cat}`
 end
 
+-- A guild banner's emblem (Data/GuildBanners id): a silhouette, tinted with the banner's colour.
+function UiArt.banner(emblemId: string): string
+	return `hud/banner_{emblemId}`
+end
+
 -- Equipment slot id (ring1 / ring2 share "ring") -> empty slot silhouette.
 function UiArt.slot(slotId: string): string
 	return `hud/slot_{Items.slotGroup[slotId] or slotId}`
@@ -349,6 +403,10 @@ function UiArt.shop(key: string): string
 end
 
 function UiArt.cosmetic(id: string): string
+	-- a title's card shows the title's own medal unless the shop sheet has a picture of its own
+	if string.sub(id, 1, 6) == "title_" and not Registry.ICONS[`kosmetyki/{id}`] and Registry.ICONS[`tytuly/{id}`] then
+		return `tytuly/{id}`
+	end
 	return `kosmetyki/{id}`
 end
 
