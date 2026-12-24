@@ -49,7 +49,15 @@ export type Gap = {
 	sample: (x: number, z: number) -> (number, any),
 	material: (x: number, z: number, h: number, slope: number, info: any) -> string,
 	water: (x: number, z: number, h: number) -> number?,
-	voxels: (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> TerrainLayers.Voxels,
+	voxels: (
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	) -> TerrainLayers.Voxels,
 	blockTop: (x0: number, z0: number, w: number, d: number) -> number,
 }
 
@@ -109,11 +117,12 @@ function PassGap.new(pass: PassTerrain.Pass, axis: string, low: Side, high: Side
 		nx: number,
 		nz: number,
 		yBottom: number,
-		ny: number
+		ny: number,
+		palette: TerrainLayers.Palette?
 	): TerrainLayers.Voxels
 		return TerrainLayers.voxels(sample, material, function(x: number, z: number, h: number, _info: any): number?
 			return water(x, z, h)
-		end, x0, zz0, nx, nz, yBottom, ny)
+		end, x0, zz0, nx, nz, yBottom, ny, palette)
 	end
 
 	-- the highest ground on a 16-stud grid over a block (its edges included) and 12 studs of headroom

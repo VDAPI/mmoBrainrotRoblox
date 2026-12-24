@@ -27,7 +27,6 @@ local smoothstep = TerrainLayers.smoothstep
 local smootherstep = TerrainLayers.smootherstep
 local lerp = TerrainLayers.lerp
 local fbm = TerrainLayers.fbm
-local segDist = TerrainLayers.segDist
 local softRect = TerrainLayers.softRect
 
 local ROAD_SHOULDER = 11 -- studs beside a road over which the ground blends back to its own height
@@ -157,7 +156,7 @@ export type Terrain = {
 	tunnelFloors: { [string]: number }, -- the mouth's floor of every walk-in cave (Logic/TunnelCover)
 	WALKABLE_SLOPE: number,
 	MATERIALS: { string },
-	sample: (x: number, z: number) -> (number, Info),
+	sample: (x: number, z: number, into: Info?) -> (number, Info), -- `into`: a record to fill again (nil: a new one)
 	height: (x: number, z: number) -> number,
 	water: (x: number, z: number) -> number?,
 	waterOf: (h: number, info: Info) -> number?,
@@ -168,7 +167,15 @@ export type Terrain = {
 	themeAt: (x: number, z: number) -> string,
 	materialAt: (x: number, z: number, h: number, slope: number, info: Info) -> string,
 	material: (x: number, z: number) -> string,
-	voxels: (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> TerrainLayers.Voxels,
+	voxels: (
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	) -> TerrainLayers.Voxels,
 	crossings: () -> { Crossing },
 	streamLevel: (index: number, s: number) -> number,
 	streamLine: (index: number) -> TerrainLayers.Line,
@@ -251,7 +258,15 @@ local function nearestIn(grid: Grid, x: number, z: number): (number, number, num
 	local best, bl, bs, bt = math.huge, 0, 0, 0
 	if list then
 		for _, s in list do
-			local d, t = segDist(s.ax, s.az, s.bx, s.bz, x, z)
+			local ax, az = s.ax, s.az
+			local vx, vz = s.bx - ax, s.bz - az
+			local len2 = vx * vx + vz * vz
+			local t = 0
+			if len2 > 0 then
+				t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+			local d = math.sqrt(dx * dx + dz * dz)
 			if d < best then
 				best, bl, bs, bt = d, s.line, s.seg, t
 			end
@@ -284,7 +299,14 @@ local function polygonDist(poly: { number }, x: number, z: number): (number, num
 		local j = i % n + 1
 		local ax, az = poly[2 * i - 1], poly[2 * i]
 		local bx, bz = poly[2 * j - 1], poly[2 * j]
-		local d, t = segDist(ax, az, bx, bz, x, z)
+		local vx, vz = bx - ax, bz - az
+		local len2 = vx * vx + vz * vz
+		local t = 0
+		if len2 > 0 then
+			t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+		end
+		local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+		local d = math.sqrt(dx * dx + dz * dz)
 		if d < best then
 			best, bestI, bestT = d, i, t
 		end
@@ -316,6 +338,27 @@ local function cellSeam(x: number, z: number, size: number, seed: number): numbe
 	return (d2 - d1) / 2
 end
 RegionTerrain.cellSeam = cellSeam
+
+-- 2026-12-24: the column records of the terrain block being written and of the one before it (TerrainLayers.voxels takes
+-- the columns they share from it), the same two sets for every block of every region and land.
+local POOLS: { { Info } } = { {}, {} }
+local turn = 1
+function RegionTerrain.pooled(
+	sample: (x: number, z: number, into: Info?) -> (number, any)
+): (x: number, z: number) -> (number, any)
+	turn = 3 - turn
+	local pool = POOLS[turn]
+	local at = 0
+	return function(x: number, z: number): (number, any)
+		at += 1
+		local info = pool[at]
+		if not info then
+			info = {} :: any
+			pool[at] = info
+		end
+		return sample(x, z, info)
+	end
+end
 
 -- Builds the height function of one map --------------------------------------------------------------------------
 
@@ -629,10 +672,206 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	local CREVASSE_RAMP = math.tan(math.rad(24)) -- the floor rises to the surface at the ends and to every bridge
 	local BRIDGE_HALF = 5
 
+	-- Cells ---------------------------------------------------------------------------------------------------
+	-- 2026-12-24 (the server's start: every column asked every hill, flat, mesa, marsh and rule of its map): the shapes
+	-- whose reach touches a CELL x CELL square, listed when the first column of it asks, in the shape's own order (some
+	-- layers take the first match, the noise seeds follow the index). Each layer still tests the point itself, so the
+	-- lists only leave out what gives nothing there: the ground is the same to the last bit (tests/terrainprint.spec).
+	type Cell = {
+		cx: number,
+		cz: number,
+		zones: { ShapeTypes.Zone },
+		lifts: { ShapeTypes.Lift },
+		hills: { ShapeTypes.Hill },
+		ridges: { number },
+		plateaus: { PlateauData },
+		gorges: { number },
+		basins: { ShapeTypes.Basin },
+		marshes: { number },
+		dunes: { ShapeTypes.Dunes },
+		mesas: { number },
+		spires: { number },
+		drylakes: { number },
+		peaks: { number },
+		frozen: { number },
+		glaciers: { number },
+		flats: { number },
+		lakes: { number },
+		pools: { number },
+		ramps: { number },
+		patches: { ShapeTypes.Patch },
+		roads: { Seg }?,
+		-- whether a stream, a lava river, a crack or a crevasse is indexed here
+		streams: boolean,
+		rivers: boolean,
+		cracks: boolean,
+		crevasses: boolean,
+		theme: string?, -- the one theme every column of the cell gets (nil: more than one can; themeAt)
+	}
+	local LIFTS: { ShapeTypes.Lift } = shape.lifts or {}
+	local NONE: { any } = table.freeze({})
+	-- the items of `list` (or their indices) whose box { x1, z1, x2, z2 } reaches into the cell
+	local function pick(
+		list: { any },
+		asIndex: boolean,
+		cx: number,
+		cz: number,
+		boxOf: (any, number) -> { number }
+	): { any }
+		local x1, z1 = cx * CELL - 0.01, cz * CELL - 0.01
+		local x2, z2 = x1 + CELL + 0.02, z1 + CELL + 0.02
+		local out: { any }? = nil
+		for i, item in list do
+			local b = boxOf(item, i)
+			if b[1] <= x2 and b[3] >= x1 and b[2] <= z2 and b[4] >= z1 then
+				local found = out or {}
+				table.insert(found, if asIndex then i else item)
+				out = found
+			end
+		end
+		return out or NONE
+	end
+	local function round(x: number, z: number, r: number): { number }
+		return { x - r, z - r, x + r, z + r }
+	end
+	local function grown(b: { number }, by: number): { number }
+		return { b[1] - by, b[2] - by, b[3] + by, b[4] + by }
+	end
+	local function polyBox(poly: { number }): { number }
+		local b = { math.huge, math.huge, -math.huge, -math.huge }
+		for i = 1, #poly - 1, 2 do
+			b[1], b[2] = math.min(b[1], poly[i]), math.min(b[2], poly[i + 1])
+			b[3], b[4] = math.max(b[3], poly[i]), math.max(b[4], poly[i + 1])
+		end
+		return b
+	end
+	-- the borders of the themes wander by `themeJitter` studs, the marshes paint their own (themeAt): the theme of a cell
+	-- that lies past the reach of both
+	local function onlyTheme(cx: number, cz: number): string?
+		local j = shape.themeJitter + 0.01
+		local x1, z1, x2, z2 = cx * CELL - j, cz * CELL - j, (cx + 1) * CELL + j, (cz + 1) * CELL + j
+		for _, m in shape.marshes do
+			if
+				x1 <= m.x + m.rx * 1.6
+				and x2 >= m.x - m.rx * 1.6
+				and z1 <= m.z + m.rz * 1.6
+				and z2 >= m.z - m.rz * 1.6
+			then
+				return nil
+			end
+		end
+		for _, theme in shape.themes do
+			local r = theme.rect
+			if x1 >= r[1] and x2 <= r[3] and z1 >= r[2] and z2 <= r[4] then
+				return theme.theme
+			elseif x1 <= r[3] and x2 >= r[1] and z1 <= r[4] and z2 >= r[2] then
+				return nil
+			end
+		end
+		return shape.defaultTheme
+	end
+	local function makeCell(cx: number, cz: number): Cell
+		local k = key(cx, cz)
+		local function boxed(list: { any }): { number }
+			return pick(list, true, cx, cz, function(item: any): { number }
+				return item.box
+			end)
+		end
+		local function boxes(list: { { number } }): { number }
+			return pick(list, true, cx, cz, function(b: any): { number }
+				return b
+			end)
+		end
+		return {
+			cx = cx,
+			cz = cz,
+			zones = pick(shape.zones, false, cx, cz, function(zone: any): { number }
+				return grown(zone.rect, zone.blend)
+			end),
+			lifts = pick(LIFTS, false, cx, cz, function(lift: any): { number }
+				-- the edge wanders by 2 studs and `ragged` (liftAt: wobble, broad)
+				local reach = lift.blend + 2 + math.abs(lift.ragged or 0)
+				local sides = lift.sides
+				if sides and lift.rect then
+					local r, k = lift.rect, reach / lift.blend
+					return { r[1] - sides[1] * k, r[2] - sides[2] * k, r[3] + sides[3] * k, r[4] + sides[4] * k }
+				end
+				return grown(if lift.poly then polyBox(lift.poly) else lift.rect, reach)
+			end),
+			hills = pick(HILLS, false, cx, cz, function(hill: any): { number }
+				return round(hill.x, hill.z, math.max(hill.rx, hill.rz))
+			end),
+			ridges = boxed(ridges),
+			plateaus = pick(plateaus, false, cx, cz, function(p: any): { number }
+				return p.box
+			end),
+			gorges = boxed(gorges),
+			basins = pick(BASINS, false, cx, cz, function(b: any): { number }
+				return round(b.x, b.z, math.max(b.rx, b.rz))
+			end),
+			marshes = pick(shape.marshes, true, cx, cz, function(m: any): { number }
+				return { m.x - m.rx * 1.6, m.z - m.rz * 1.6, m.x + m.rx * 1.6, m.z + m.rz * 1.6 }
+			end),
+			dunes = pick(DUNES, false, cx, cz, function(d: any): { number }
+				return grown(d.rect, d.blend)
+			end),
+			mesas = boxes(mesaBoxes),
+			spires = pick(SPIRES, true, cx, cz, function(sp: any): { number }
+				return round(sp.x, sp.z, sp.r * 1.5)
+			end),
+			drylakes = pick(DRYLAKES, true, cx, cz, function(dl: any): { number }
+				return round(dl.x, dl.z, math.max(dl.rx, dl.rz) * 1.3)
+			end),
+			peaks = pick(PEAKS, true, cx, cz, function(peak: any): { number }
+				return round(peak.x, peak.z, peak.r * 1.3 + (peak.lean or 0))
+			end),
+			frozen = boxes(frozenBoxes),
+			glaciers = boxed(glaciers),
+			flats = pick(FLATS, true, cx, cz, function(flat: any): { number }
+				return round(flat.x, flat.z, flat.r + flat.blend)
+			end),
+			lakes = boxes(lakeBoxes),
+			pools = boxes(poolBoxes),
+			ramps = pick(RAMPS, true, cx, cz, function(ramp: any): { number }
+				local flat: { number } = {}
+				for _, p in ramp.pts do
+					table.insert(flat, p[1])
+					table.insert(flat, p[2])
+				end
+				return grown(polyBox(flat), ramp.w / 2 + RAMP_SHOULDER + 1)
+			end),
+			patches = pick(shape.patches, false, cx, cz, function(patch: any): { number }
+				return round(patch.x, patch.z, patch.r + 2) -- the edge wanders by 2 studs (surfaceAt)
+			end),
+			roads = roadGrid[k],
+			streams = streamGrid[k] ~= nil,
+			rivers = riverGrid[k] ~= nil,
+			cracks = crackGrid[k] ~= nil,
+			crevasses = crevGrid[k] ~= nil,
+			theme = onlyTheme(cx, cz),
+		}
+	end
+	local cells: { [number]: Cell } = {}
+	local lastCell: Cell? = nil
+	local function cellAt(x: number, z: number): Cell
+		local cx, cz = math.floor(x / CELL), math.floor(z / CELL)
+		local was = lastCell
+		if was and was.cx == cx and was.cz == cz then
+			return was
+		end
+		local k = key(cx, cz)
+		local cell = cells[k]
+		if not cell or cell.cx ~= cx or cell.cz ~= cz then
+			cell = makeCell(cx, cz)
+			cells[k] = cell :: Cell
+		end
+		lastCell = cell
+		return cell :: Cell
+	end
+
 	-- Layers --------------------------------------------------------------------------------------------------
 
 	-- S47: the highest lift at a point (benches, steps, highlands under the ridges)
-	local LIFTS: { ShapeTypes.Lift } = shape.lifts or {}
 	-- distance outside a rectangle, negative inside (to the nearest edge)
 	local function signedRect(r: { number }, x: number, z: number): number
 		local out = TerrainLayers.rectDist(r, x, z)
@@ -641,11 +880,14 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		end
 		return -math.min(x - r[1], r[3] - x, z - r[2], r[4] - z)
 	end
-	local function liftAt(x: number, z: number): number
+	local function liftAt(cell: Cell, x: number, z: number): number
+		if #cell.lifts == 0 then
+			return 0
+		end
 		local best = 0
 		local wobble = 4 * (fbm(x, z, 23, SEED + 33, 2) - 0.5)
 		local broad = 2 * (fbm(x, z, 90, SEED + 34, 3) - 0.5)
-		for _, lift in LIFTS do
+		for _, lift in cell.lifts do
 			if lift.y > best then
 				local blend = lift.blend
 				local d
@@ -670,23 +912,23 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		return best
 	end
 
-	local function baseHeight(x: number, z: number): number
+	local function baseHeight(cell: Cell, x: number, z: number): number
 		local amp = shape.detail.amp
-		for _, zone in shape.zones do
+		for _, zone in cell.zones do
 			local w = softRect(zone.rect, zone.blend, x, z)
 			if w > 0 then
 				amp = lerp(amp, zone.amp, w)
 			end
 		end
-		return (if #LIFTS > 0 then liftAt(x, z) else 0)
+		return (if #LIFTS > 0 then liftAt(cell, x, z) else 0)
 			+ shape.swell.amp * fbm(x, z, shape.swell.scale, SEED, 2)
 			+ amp * fbm(x, z, shape.detail.scale, SEED + 1, 3)
 			+ shape.fine.amp * fbm(x, z, shape.fine.scale, SEED + 2, 2)
 	end
 
-	local function hills(x: number, z: number): number
+	local function hills(cell: Cell, x: number, z: number): number
 		local add = 0
-		for _, hill in HILLS do
+		for _, hill in cell.hills do
 			local reach = math.max(hill.rx, hill.rz)
 			if math.abs(x - hill.x) < reach and math.abs(z - hill.z) < reach then
 				local d = TerrainLayers.ellipse(hill.x, hill.z, hill.rx, hill.rz, hill.rot, x, z)
@@ -699,9 +941,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	-- Height the ridges add and the part of it from noGroups ridges (S47).
-	local function ridgeAdd(x: number, z: number): (number, number)
+	local function ridgeAdd(cell: Cell, x: number, z: number): (number, number)
 		local add, high = 0, 0
-		for ri, r in ridges do
+		for _, ri in cell.ridges do
+			local r = ridges[ri]
 			if inBox(r.box, x, z) then
 				local d, _, si, t = TerrainLayers.nearest(r.line, x, z)
 				local w = TerrainLayers.atSegment(r.ws, si, t)
@@ -748,9 +991,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	-- Plateau weight 0..1 (1 on the top) and its height, for the strongest plateau at a point.
-	local function plateauOf(x: number, z: number): (number, number)
+	local function plateauOf(cell: Cell, x: number, z: number): (number, number)
 		local bestW, bestY = 0, 0
-		for _, p in plateaus do
+		for _, p in cell.plateaus do
 			if inBox(p.box, x, z) then
 				local src = p.src
 				local d, cliff
@@ -783,9 +1026,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	-- Gorge: distance to the centre line, floor half-width, floor height, wall width (nil far away).
-	local function gorgeAt(x: number, z: number): (number?, number, number, number)
+	local function gorgeAt(cell: Cell, x: number, z: number): (number?, number, number, number)
 		local best: number?, bh, bf, bw = nil, 0, 0, 0
-		for gi, g in gorges do
+		for _, gi in cell.gorges do
+			local g = gorges[gi]
 			if inBox(g.box, x, z) then
 				local d, _, si, t = TerrainLayers.nearest(g.line, x, z)
 				local a, b = g.src.pts[si], g.src.pts[si + 1]
@@ -798,9 +1042,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		return best, bh, bf, bw
 	end
 
-	local function basins(x: number, z: number): (number, number)
+	local function basins(cell: Cell, x: number, z: number): (number, number)
 		local sub, weight = 0, 0
-		for _, b in BASINS do
+		for _, b in cell.basins do
 			local reach = math.max(b.rx, b.rz)
 			if math.abs(x - b.x) < reach and math.abs(z - b.z) < reach then
 				local d = TerrainLayers.ellipse(b.x, b.z, b.rx, b.rz, b.rot, x, z)
@@ -842,7 +1086,11 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 
 	local function marshAt(x: number, z: number): (number, number)
 		local best, bestI = 0, 0
-		for mi, m in shape.marshes do
+		if #shape.marshes == 0 then
+			return best, bestI
+		end
+		for _, mi in cellAt(x, z).marshes do
+			local m = shape.marshes[mi]
 			local w = oneMarsh(m, mi, x, z)
 			if w > 0 then
 				local cut = islandMask(m, x, z)
@@ -863,8 +1111,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- S46 layers ---------------------------------------------------------------------------------------------------
 
 	-- Dune field: height added, the field's weight and its material.
-	local function dunesAt(x: number, z: number): (number, number, string)
-		for _, d in DUNES do
+	local function dunesAt(cell: Cell, x: number, z: number): (number, number, string)
+		for _, d in cell.dunes do
 			local w = softRect(d.rect, d.blend, x, z)
 			if w > 0 then
 				local b = math.rad(d.wind)
@@ -952,8 +1200,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		return d - half, li
 	end
 
-	local function dryAt(x: number, z: number): (number, number, number)
-		for i, dl in DRYLAKES do
+	local function dryAt(cell: Cell, x: number, z: number): (number, number, number)
+		for _, i in cell.drylakes do
+			local dl = DRYLAKES[i]
 			local reach = math.max(dl.rx, dl.rz) * 1.3
 			if math.abs(x - dl.x) < reach and math.abs(z - dl.z) < reach then
 				local e = TerrainLayers.ellipse(dl.x, dl.z, dl.rx, dl.rz, dl.rot, x, z)
@@ -970,9 +1219,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- S47 layers --------------------------------------------------------------------------------------------------
 
 	-- Height a horn adds (faces meeting in ragged aretes; the summit leans).
-	local function peakAdd(x: number, z: number): number
+	local function peakAdd(cell: Cell, x: number, z: number): number
 		local add = 0
-		for pi, p in PEAKS do
+		for _, pi in cell.peaks do
+			local p = PEAKS[pi]
 			local reach = p.r * 1.3 + (p.lean or 0)
 			if math.abs(x - p.x) < reach and math.abs(z - p.z) < reach then
 				local b = math.rad(p.leanDir or 0)
@@ -1030,9 +1280,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	-- Nearest frozen lake: signed distance to its shore (negative on the ice) and its index (0: none).
-	local function frozenAt(x: number, z: number): (number, number)
+	local function frozenAt(cell: Cell, x: number, z: number): (number, number)
 		local best, bi = math.huge, 0
-		for i in FROZEN do
+		for _, i in cell.frozen do
 			if inBox(frozenBoxes[i], x, z) then
 				local d = frozenDist(i, x, z)
 				if d < best then
@@ -1062,10 +1312,11 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- Glacier ice over the ground `g`: surface (nil off the ice) and the moraine height added there. `lift` (the free
 	-- edge's mountains) is added to the result later: a glacier `underRim` keeps its own surface, buried where the
 	-- mountains rise over it.
-	local function glacierAt(x: number, z: number, g: number, lift: number): (number?, number)
+	local function glacierAt(cell: Cell, x: number, z: number, g: number, lift: number): (number?, number)
 		local surface: number? = nil
 		local moraine = 0
-		for gi, gl in glaciers do
+		for _, gi in cell.glaciers do
+			local gl = glaciers[gi]
 			if inBox(gl.box, x, z) then
 				local src = gl.src
 				local d, _, si, t = TerrainLayers.nearest(gl.line, x, z)
@@ -1154,6 +1405,11 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	local lastDry, lastDryE, lastDryI, lastCrack, lastCrackI = 0, math.huge, 0, math.huge, 0
 	local lastMountain, lastGlacier, lastMoraine, lastCrev = false, false, false, math.huge
 	local lastFrozen, lastFrozenI, lastHole = math.huge, 0, math.huge
+	-- 2026-12-24: and what `sample` would work out a second time: the plateau's and the basins' weight, the gorge, the
+	-- strongest marsh (`marshAt`)
+	local lastPlateau, lastBasin, lastMarsh, lastMarshI = 0, 0, 0, 0
+	local lastGorge: number? = nil
+	local lastGorgeHalf, lastGorgeWall = 0, 0
 
 	-- 2026-12-08: the foothills, cliffs and mountains of the free edge (Logic/MapRim) are part of the raw ground (the
 	-- flats of the portals in its canyons and of the cave mouths at its foot level them like any other ground)
@@ -1191,30 +1447,38 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- Ground before flats, roads and water.
 	local dryFloor: { number } = {}
 	local function raw(x: number, z: number, noDry: boolean?): number
-		local ra, high = ridgeAdd(x, z)
-		local h = baseHeight(x, z) + hills(x, z) + ra
+		local cell = cellAt(x, z)
+		local ra, high = 0, 0
+		if #cell.ridges > 0 then
+			ra, high = ridgeAdd(cell, x, z)
+		end
+		local h = baseHeight(cell, x, z) + (if #cell.hills > 0 then hills(cell, x, z) else 0) + ra
 		lastMountain, lastGlacier, lastMoraine, lastCrev = high > 4, false, false, math.huge
 		lastFrozen, lastFrozenI, lastHole = math.huge, 0, math.huge
-		if #PEAKS > 0 then
-			local pk = peakAdd(x, z)
+		if #cell.peaks > 0 then
+			local pk = peakAdd(cell, x, z)
 			h += pk
 			lastMountain = lastMountain or pk > 4
 		end
-		local pw, py = plateauOf(x, z)
+		local pw, py = 0, 0
+		if #cell.plateaus > 0 then
+			pw, py = plateauOf(cell, x, z)
+		end
+		lastPlateau = pw
 		if pw > 0 then
 			h = lerp(h, py, pw)
 		end
 		lastRock, lastCap, lastDune, lastDuneMat = false, "", 0, ""
 		lastDry, lastDryE, lastDryI, lastCrack, lastCrackI = 0, math.huge, 0, math.huge, 0
-		if #DUNES > 0 then
-			local add, w, mat = dunesAt(x, z)
+		if #cell.dunes > 0 then
+			local add, w, mat = dunesAt(cell, x, z)
 			h += add
 			lastDune, lastDuneMat = w, mat
 		end
-		if #MESAS > 0 then
+		if #cell.mesas > 0 then
 			local g = h
-			for mi, box in mesaBoxes do
-				if inBox(box, x, z) then
+			for _, mi in cell.mesas do
+				if inBox(mesaBoxes[mi], x, z) then
 					local mh, onTop = mesaHeight(mi, x, z, g)
 					if mh and mh > h - 0.01 then
 						h = math.max(h, mh)
@@ -1224,9 +1488,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				end
 			end
 		end
-		if #SPIRES > 0 then
+		if #cell.spires > 0 then
 			local g = h
-			for si in SPIRES do
+			for _, si in cell.spires do
 				local sh, onCap = spireHeight(si, x, z, g)
 				if sh and sh > h - 0.01 then
 					h = math.max(h, sh)
@@ -1237,7 +1501,11 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				end
 			end
 		end
-		local d, half, floor, wallW = gorgeAt(x, z)
+		local d: number?, half, floor, wallW = nil, 0, 0, 0
+		if #cell.gorges > 0 then
+			d, half, floor, wallW = gorgeAt(cell, x, z)
+		end
+		lastGorge, lastGorgeHalf, lastGorgeWall = d, half, wallW
 		if d then
 			local wall = wallW + 3 * (fbm(x, z, 11, SEED + 6, 2) - 0.5)
 			if d < half then
@@ -1246,9 +1514,15 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				h = floor + (h - floor) * smootherstep((d - half) / wall)
 			end
 		end
-		local sub = basins(x, z)
-		h -= sub
-		for mi, m in shape.marshes do
+		lastBasin = 0
+		if #cell.basins > 0 then
+			local sub, bw = basins(cell, x, z)
+			lastBasin = bw
+			h -= sub
+		end
+		lastMarsh, lastMarshI = 0, 0
+		for _, mi in cell.marshes do
+			local m = shape.marshes[mi]
 			local mw = oneMarsh(m, mi, x, z)
 			if mw > 0 then
 				local target = m.level + m.amp * (fbm(x, z, m.scale, SEED + 9 + mi, 2) - 0.5) * 2
@@ -1258,10 +1532,14 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 					marshed = lerp(marshed, marshWater(mi) + ih, cut)
 				end
 				h = marshed
+				local w = mw * (1 - cut)
+				if w > lastMarsh then
+					lastMarsh, lastMarshI = w, mi
+				end
 			end
 		end
-		if #DRYLAKES > 0 and not noDry then
-			local w, e, i = dryAt(x, z)
+		if #cell.drylakes > 0 and not noDry then
+			local w, e, i = dryAt(cell, x, z)
 			if i > 0 then
 				lastDry, lastDryE, lastDryI = w, e, i
 				if w > 0 then
@@ -1272,8 +1550,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		-- the free edge's mountains (Logic/MapRim): added last, so the ice and the lakes rise with them
 		local lift = if RIM then RIM.liftAt(x, z, rimAt(x, z)) else 0
 		-- S47: glacier ice over the ground, moraines beside it, frozen lakes (flat ice, ice holes), crevasses
-		if #GLACIERS > 0 then
-			local ice, moraine = glacierAt(x, z, h, lift)
+		if #cell.glaciers > 0 then
+			local ice, moraine = glacierAt(cell, x, z, h, lift)
 			if ice then
 				h = ice
 				lastGlacier = true
@@ -1282,8 +1560,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				lastMoraine = moraine > 0.8
 			end
 		end
-		if #FROZEN > 0 then
-			local fd, fi = frozenAt(x, z)
+		if #cell.frozen > 0 then
+			local fd, fi = frozenAt(cell, x, z)
 			if fi > 0 then
 				local fl = FROZEN[fi]
 				lastFrozen, lastFrozenI = fd, fi
@@ -1301,7 +1579,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				end
 			end
 		end
-		if #CREVASSES > 0 then
+		if cell.crevasses then
 			local cd, depth = crevasseAt(x, z)
 			lastCrev = cd
 			if cd < 0 and depth > 0 then
@@ -1310,7 +1588,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				h -= depth * wall
 			end
 		end
-		if #CRACKS > 0 then
+		if cell.cracks then
 			local cd, ci = crackAt(x, z)
 			lastCrack, lastCrackI = cd, ci
 			if ci > 0 and cd < 3 then
@@ -1330,7 +1608,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	local function flats(x: number, z: number, h: number): number
-		for i, flat in FLATS do
+		for _, i in cellAt(x, z).flats do
+			local flat = FLATS[i]
 			local reach = flat.r + flat.blend
 			local dx, dz = x - flat.x, z - flat.z
 			if math.abs(dx) < reach and math.abs(dz) < reach then
@@ -1427,48 +1706,59 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		return 0
 	end
 
-	local function roads(x: number, z: number, h: number): number
-		local list = roadGrid[key(math.floor(x / CELL), math.floor(z / CELL))]
+	-- (and the nearest road: distance, index; the distance of `roadAt`, for `sample`)
+	local function roads(x: number, z: number, h: number): (number, number, number)
+		local list = cellAt(x, z).roads
 		if not list then
-			return h
+			return h, math.huge, 0
 		end
 		local d1, l1, s1, t1 = math.huge, 0, 0, 0
 		local d2, l2, s2, t2 = math.huge, 0, 0, 0
 		for _, seg in list do
-			local d, t = segDist(seg.ax, seg.az, seg.bx, seg.bz, x, z)
-			if seg.line == l1 then
+			local ax, az = seg.ax, seg.az
+			local vx, vz = seg.bx - ax, seg.bz - az
+			local len2 = vx * vx + vz * vz
+			local t = 0
+			if len2 > 0 then
+				t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d >= d2 then
+				continue -- farther than the second road's nearest (d1 <= d2)
+			end
+			local line = seg.line
+			if line == l1 then
 				if d < d1 then
 					d1, s1, t1 = d, seg.seg, t
 				end
-			elseif seg.line == l2 then
-				if d < d2 then
-					d2, s2, t2 = d, seg.seg, t
-					if d2 < d1 then
-						d1, l1, s1, t1, d2, l2, s2, t2 = d2, l2, s2, t2, d1, l1, s1, t1
-					end
+			elseif line == l2 then
+				d2, s2, t2 = d, seg.seg, t
+				if d2 < d1 then
+					d1, l1, s1, t1, d2, l2, s2, t2 = d2, l2, s2, t2, d1, l1, s1, t1
 				end
 			elseif d < d1 then
 				d2, l2, s2, t2 = d1, l1, s1, t1
-				d1, l1, s1, t1 = d, seg.line, seg.seg, t
-			elseif d < d2 then
-				d2, l2, s2, t2 = d, seg.line, seg.seg, t
+				d1, l1, s1, t1 = d, line, seg.seg, t
+			else
+				d2, l2, s2, t2 = d, line, seg.seg, t
 			end
 		end
 		if l1 == 0 then
-			return h
+			return h, math.huge, 0
 		end
 		local w1 = roadWeight(d1, ROADS[l1].width / 2)
 		if w1 <= 0 then
-			return h
+			return h, d1, l1
 		end
 		local y1 = profileAt(roadProfiles[l1], arcAt(roadLines[l1], s1, t1))
 		local w2 = if l2 > 0 then roadWeight(d2, ROADS[l2].width / 2) else 0
 		if w2 <= 0 then
-			return lerp(h, y1, w1)
+			return lerp(h, y1, w1), d1, l1
 		end
 		local y2 = profileAt(roadProfiles[l2], arcAt(roadLines[l2], s2, t2))
 		local k1, k2 = w1 / (d1 + 2), w2 / (d2 + 2)
-		return lerp(h, (y1 * k1 + y2 * k2) / (k1 + k2), math.max(w1, w2))
+		return lerp(h, (y1 * k1 + y2 * k2) / (k1 + k2), math.max(w1, w2)), d1, l1
 	end
 
 	-- Ramps: explicit heights (nil ends take the ground there before the ramp).
@@ -1479,7 +1769,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		local ys: { number } = {}
 		for _, p in ramp.pts do
 			table.insert(pts, { p[1], p[2] })
-			table.insert(ys, p[3] or roads(p[1], p[2], preRoad(p[1], p[2])))
+			table.insert(ys, p[3] or (roads(p[1], p[2], preRoad(p[1], p[2]))))
 		end
 		local line = TerrainLayers.line(pts)
 		local r = ramp.w / 2 + RAMP_SHOULDER + 1
@@ -1493,8 +1783,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 
 	local function rampAt(x: number, z: number): (number, number, number)
 		local best, bestHalf, bestY = math.huge, 0, 0
-		for _, ramp in ramps do
-			if inBox(ramp.box, x, z) then
+		for _, i in cellAt(x, z).ramps do
+			local ramp = ramps[i]
+			if ramp and inBox(ramp.box, x, z) then
 				local d, _, si, t = TerrainLayers.nearest(ramp.line, x, z)
 				if d < best then
 					best, bestHalf, bestY = d, ramp.half, TerrainLayers.atSegment(ramp.ys, si, t)
@@ -1516,7 +1807,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 
 	local function lakeDist(x: number, z: number): number
 		local best = math.huge
-		for i, lake in LAKES do
+		for _, i in cellAt(x, z).lakes do
+			local lake = LAKES[i]
 			if not holeOf[i] and inBox(lakeBoxes[i], x, z) then
 				local d = math.sqrt((x - lake.x) ^ 2 + (z - lake.z) ^ 2) - lake.r
 				if d < best then
@@ -1540,7 +1832,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	local function preStream(x: number, z: number): number
-		local h = applyRamps(x, z, roads(x, z, preRoad(x, z)))
+		local h = applyRamps(x, z, (roads(x, z, preRoad(x, z))))
 		return lakes(h, lakeDist(x, z))
 	end
 
@@ -1698,7 +1990,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				kind, bank, wall = "river", r.bank, r.wall
 			end
 		end
-		for i, p in POOLS do
+		for _, i in cellAt(x, z).pools do
+			local p = POOLS[i]
 			if inBox(poolBoxes[i], x, z) then
 				local pd = poolDist(i, x, z)
 				if pd < best then
@@ -1746,14 +2039,15 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	T.WALKABLE_SLOPE = RegionTerrain.WALKABLE_SLOPE
 	T.MATERIALS = RegionTerrain.MATERIALS
 
-	function T.sample(x: number, z: number): (number, Info)
-		local rd, rhalf, _, rli = roadAt(x, z)
-		local h = roads(x, z, preRoad(x, z))
+	function T.sample(x: number, z: number, into: Info?): (number, Info)
+		local h, rd, rli = roads(x, z, preRoad(x, z))
+		local rhalf = if rli > 0 then ROADS[rli].width / 2 else 0
 		local rimS = rimAt(x, z)
 		local rock, cap, dune, duneMat = lastRock, lastCap, lastDune, lastDuneMat
 		local dry, dryE, dryI, crack, crackI = lastDry, lastDryE, lastDryI, lastCrack, lastCrackI
 		local mountain, glacier, moraine, crev = lastMountain, lastGlacier, lastMoraine, lastCrev
 		local frozenD, frozenI, holeD = lastFrozen, lastFrozenI, lastHole
+		local pw, bw, mw, mi = lastPlateau, lastBasin, lastMarsh, lastMarshI
 		local pd, phalf, py = rampAt(x, z)
 		if pd < phalf then
 			h = py
@@ -1762,9 +2056,13 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		end
 		local ld = lakeDist(x, z)
 		h = lakes(h, ld)
-		local gd, gHalf, _, gWall = gorgeAt(x, z)
+		local gd, gHalf, gWall = lastGorge, lastGorgeHalf, lastGorgeWall
 		local inGorge = gd ~= nil and gd < gHalf + gWall + 12
-		local sd, sIndex, sw, shalf = streamAt(x, z)
+		local cell = cellAt(x, z)
+		local sd, sIndex, sw, shalf = math.huge, 0, 0, 0
+		if cell.streams then
+			sd, sIndex, sw, shalf = streamAt(x, z)
+		end
 		local depth = 0
 		local iceTop: number? = nil
 		local iceBed: number? = nil
@@ -1809,7 +2107,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		end
 		-- S46: lava fills its channels and pools (flat surface), low banks hold it, ground over the bank is cut
 		local lavaD, lavaLevel, lavaKind, lavaBank, lavaWall, lift = math.huge, 0, "", 0, 0, 0
-		if #RIVERS > 0 or #POOLS > 0 then
+		if cell.rivers or #cell.pools > 0 then
 			lavaD, lavaLevel, lavaKind, lavaBank, lavaWall, lift = lavaAt(x, z)
 			if lavaKind ~= "" then
 				if lavaD < 0 then
@@ -1827,54 +2125,55 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		if lavaKind == "island" then
 			lavaAll = math.max(lavaAll, 0)
 		end
-		local mw, mi = marshAt(x, z)
-		local pw = plateauOf(x, z)
-		local _, bw = basins(x, z)
-		local info: Info = {
-			lava = lavaAll,
-			lavaD = lavaD,
-			lavaLevel = lavaLevel,
-			lavaKind = lavaKind,
-			lavaBank = lavaBank,
-			crack = crack,
-			crackGlow = crackGlow,
-			rock = rock,
-			cap = cap,
-			dune = dune,
-			duneMat = duneMat,
-			dry = dry,
-			dryE = dryE,
-			dryLake = dryI,
-			mountain = mountain,
-			glacier = glacier,
-			moraine = moraine,
-			rim = rimS,
-			crevasse = crev,
-			frozen = frozenD,
-			ice = iceTop,
-			iceBed = iceBed,
-			bedMat = if iceBed then "Ground" else nil,
-			hole = hole,
-			road = rd - rhalf,
-			roadMat = if rli > 0 then roadMats[rli] else "Ground",
-			ramp = pd < phalf + 0.5,
-			rampD = pd - phalf,
-			stream = sIndex,
-			streamD = sd - shalf,
-			streamW = sw,
-			streamDepth = depth,
-			lake = ld,
-			marsh = mw,
-			marshWater = marshWater(mi),
-			gorge = gd ~= nil and gd < gHalf + gWall + 2,
-			plateau = pw > 0.02,
-			basin = bw,
-		}
+		local info: Info = into or ({} :: any)
+		info.lava = lavaAll
+		info.lavaD = lavaD
+		info.lavaLevel = lavaLevel
+		info.lavaKind = lavaKind
+		info.lavaBank = lavaBank
+		info.crack = crack
+		info.crackGlow = crackGlow
+		info.rock = rock
+		info.cap = cap
+		info.dune = dune
+		info.duneMat = duneMat
+		info.dry = dry
+		info.dryE = dryE
+		info.dryLake = dryI
+		info.mountain = mountain
+		info.glacier = glacier
+		info.moraine = moraine
+		info.rim = rimS
+		info.crevasse = crev
+		info.frozen = frozenD
+		info.ice = iceTop
+		info.iceBed = iceBed
+		info.bedMat = if iceBed then "Ground" else nil
+		info.hole = hole
+		info.road = rd - rhalf
+		info.roadMat = if rli > 0 then roadMats[rli] else "Ground"
+		info.ramp = pd < phalf + 0.5
+		info.rampD = pd - phalf
+		info.stream = sIndex
+		info.streamD = sd - shalf
+		info.streamW = sw
+		info.streamDepth = depth
+		info.lake = ld
+		info.marsh = mw
+		info.marshWater = marshWater(mi)
+		info.gorge = gd ~= nil and gd < gHalf + gWall + 2
+		info.plateau = pw > 0.02
+		info.basin = bw
+		info.pass = nil
+		info.passWater = nil
 		return h, info
 	end
 
+	-- 2026-12-24: a record is 40 fields: the questions that only read it use one again and again (`spare`), `voxels` one
+	-- two sets of them for all its blocks (POOLS)
+	local spare: Info = {} :: any
 	function T.height(x: number, z: number): number
-		return (T.sample(x, z))
+		return (T.sample(x, z, spare))
 	end
 
 	-- Water surface over a column (nil when dry): streams (only as deep as their channel), lakes, marsh pools.
@@ -1903,7 +2202,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	function T.water(x: number, z: number): number?
-		local h, info = T.sample(x, z)
+		local h, info = T.sample(x, z, spare)
 		return waterOf(h, info)
 	end
 	T.waterOf = waterOf -- 2026-12-08: the water over a sampled column (Logic/MapRelief reads one sample per pixel)
@@ -1999,6 +2298,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	end
 
 	function T.themeAt(x: number, z: number): string
+		local only = cellAt(x, z).theme
+		if only then
+			return only
+		end
 		local j = shape.themeJitter
 		local jx = x + j * (fbm(x, z, 37, SEED + 11, 2) - 0.5) * 2
 		local jz = z + j * (fbm(x, z, 37, SEED + 12, 2) - 0.5) * 2
@@ -2018,11 +2321,116 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		return shape.defaultTheme
 	end
 
+	-- 2026-12-24 (the server's start: up to 45 rules of 22 conditions for every column): what a column's record says yes
+	-- or no to (`rulesFor`) and its theme pick a short list of the rules that can still match, made once for each mix;
+	-- `firstRule` asks the rest (slope, height, noise, wind) in the shape's order. The noise is worked out when a rule
+	-- asks for it.
+	type RuleList = {
+		rules: { ShapeTypes.MaterialRule }, -- the ones the record lets through
+		plain: { ShapeTypes.MaterialRule }, -- those before the first with a theme
+		themed: boolean,
+		byTheme: { [string]: { ShapeTypes.MaterialRule } }, -- the rest for a theme
+	}
+	-- the limits of a pair of range conditions, sorted; a value's place among them (even: on a limit, odd: between)
+	local function limitsOf(low: string, high: string): { number }
+		local out: { number } = {}
+		for _, rule in shape.materialRules do
+			for _, name in { low, high } do
+				local v = (rule :: any)[name]
+				if v and not table.find(out, v) then
+					table.insert(out, v)
+				end
+			end
+		end
+		table.sort(out)
+		return out
+	end
+	local RIM_LIMITS, LAVA_LIMITS = limitsOf("minRim", "maxRim"), limitsOf("minLava", "maxLava")
+	local function placeOf(limits: { number }, v: number): number
+		for i, limit in limits do
+			if v < limit then
+				return 2 * i - 1
+			elseif v == limit then
+				return 2 * i
+			end
+		end
+		return 2 * #limits + 1
+	end
+	local ruleLists: { [number]: RuleList } = {}
+	local function rulesFor(info: Info): RuleList
+		local rim = if #RIM_LIMITS > 0 then placeOf(RIM_LIMITS, info.rim) else 0
+		local lava = if #LAVA_LIMITS > 0 then placeOf(LAVA_LIMITS, info.lava) else 0
+		local k = (rim * 64 + lava) * 2048
+			+ (if info.gorge then 1 else 0)
+			+ (if info.plateau then 2 else 0)
+			+ (if info.marsh > 0.3 then 4 else 0)
+			+ (if info.rock then 8 else 0)
+			+ (if info.dune > 0.5 then 16 else 0)
+			+ (if info.dry > 0.3 then 32 else 0)
+			+ (if info.glacier then 64 else 0)
+			+ (if info.moraine then 128 else 0)
+			+ (if info.crevasse < 6 then 256 else 0)
+			+ (if info.frozen < 14 then 512 else 0)
+			+ (if info.mountain then 1024 else 0)
+		local known = ruleLists[k]
+		if known then
+			return known
+		end
+		local list: RuleList = { rules = {}, plain = {}, themed = false, byTheme = {} }
+		for _, rule in shape.materialRules do
+			if
+				(rule.gorge ~= nil and rule.gorge ~= info.gorge)
+				or (rule.plateau ~= nil and rule.plateau ~= info.plateau)
+				or (rule.marsh ~= nil and rule.marsh ~= (info.marsh > 0.3))
+				or (rule.minLava and info.lava < rule.minLava)
+				or (rule.maxLava and info.lava > rule.maxLava)
+				or (rule.rock ~= nil and rule.rock ~= info.rock)
+				or (rule.dune ~= nil and rule.dune ~= (info.dune > 0.5))
+				or (rule.drylake ~= nil and rule.drylake ~= (info.dry > 0.3))
+				or (rule.glacier ~= nil and rule.glacier ~= info.glacier)
+				or (rule.moraine ~= nil and rule.moraine ~= info.moraine)
+				or (rule.crevasse ~= nil and rule.crevasse ~= (info.crevasse < 6))
+				-- on the ice of a frozen lake or its shore band
+				or (rule.ice ~= nil and rule.ice ~= (info.frozen < 14))
+				or (rule.mountain ~= nil and rule.mountain ~= info.mountain)
+				or (rule.minRim and info.rim < rule.minRim)
+				or (rule.maxRim and info.rim > rule.maxRim)
+			then
+				continue
+			end
+			table.insert(list.rules, rule)
+			if rule.theme then
+				list.themed = true
+			end
+			if not list.themed then
+				table.insert(list.plain, rule)
+			end
+		end
+		ruleLists[k] = list
+		return list
+	end
+
 	local function themeMatches(want: string | { string }, theme: string): boolean
 		if type(want) == "string" then
 			return want == theme
 		end
 		return table.find(want :: { string }, theme) ~= nil
+	end
+
+	local function themedRules(list: RuleList, theme: string): { ShapeTypes.MaterialRule }
+		local known = list.byTheme[theme]
+		if known then
+			return known
+		end
+		local out: { ShapeTypes.MaterialRule } = {}
+		for i = #list.plain + 1, #list.rules do
+			local rule = list.rules[i]
+			if not rule.theme or themeMatches(rule.theme, theme) then
+				table.insert(out, rule)
+			end
+		end
+		list.byTheme[theme] = out
+		return out
 	end
 
 	-- S46: horizontal rock layers of the mesa and spire walls (rule material "@strata").
@@ -2039,6 +2447,72 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 			end
 		end
 		return st.base
+	end
+
+	-- the first of `rules` that the column's slope, height, noise and wind let through: its material
+	-- the theme noise and the side to the wind of the column being painted (math.huge: not asked yet)
+	local noiseX, noise = math.huge, 0
+	local facingX, facing = math.huge, ""
+	-- the ground rising along the wind faces it ("windward"); falling along it is the "lee"; "" on the flat and out of it
+	local function facingAt(x: number, z: number): string
+		local dir, strength = windAt(x, z)
+		if strength < 0.15 then
+			return ""
+		end
+		local b = math.rad(dir)
+		local gx = (T.height(x + 3, z) - T.height(x - 3, z)) / 6
+		local gz = (T.height(x, z + 3) - T.height(x, z - 3)) / 6
+		local along = gx * math.sin(b) - gz * math.cos(b)
+		return if along > 0.05 then "windward" elseif along < -0.05 then "lee" else ""
+	end
+	local function firstRule(
+		rules: { ShapeTypes.MaterialRule },
+		x: number,
+		z: number,
+		h: number,
+		deg: number,
+		info: Info
+	): string?
+		for _, rule in rules do
+			if rule.minSlope and deg < rule.minSlope then
+				continue
+			end
+			if rule.maxSlope and deg > rule.maxSlope then
+				continue
+			end
+			if rule.minY and h < rule.minY then
+				continue
+			end
+			if rule.maxY and h > rule.maxY then
+				continue
+			end
+			if rule.minNoise or rule.maxNoise then
+				if noiseX ~= x then
+					noiseX, noise = x, fbm(x, z, 31, SEED + 21, 3)
+				end
+				if rule.minNoise and noise < rule.minNoise then
+					continue
+				end
+				if rule.maxNoise and noise > rule.maxNoise then
+					continue
+				end
+			end
+			if rule.facing then
+				if facingX ~= x then
+					facingX, facing = x, facingAt(x, z)
+				end
+				if facing ~= rule.facing then
+					continue
+				end
+			end
+			if rule.mat == "@strata" then
+				return strataAt(x, z, h)
+			elseif rule.mat == "@dune" then
+				return if info.duneMat ~= "" then info.duneMat else "Sand"
+			end
+			return rule.mat
+		end
+		return nil
 	end
 
 	-- Surface material (first match wins): water beds, ramps, roads (their own material), stream banks and lake
@@ -2102,7 +2576,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 			if info.lake < 4 and info.lake > -1 then
 				return "Mud"
 			end
-			for _, patch in shape.patches do
+			for _, patch in cellAt(x, z).patches do
 				local d = math.sqrt((x - patch.x) ^ 2 + (z - patch.z) ^ 2)
 				if d < patch.r + 4 * (n - 0.5) then
 					return patch.material
@@ -2110,98 +2584,14 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 			end
 		end
 		local deg = math.deg(math.atan(slope))
-		local noise = fbm(x, z, 31, SEED + 21, 3)
-		local theme: string? = nil
-		for _, rule in shape.materialRules do
-			if rule.minSlope and deg < rule.minSlope then
-				continue
-			end
-			if rule.maxSlope and deg > rule.maxSlope then
-				continue
-			end
-			if rule.minY and h < rule.minY then
-				continue
-			end
-			if rule.maxY and h > rule.maxY then
-				continue
-			end
-			if rule.minNoise and noise < rule.minNoise then
-				continue
-			end
-			if rule.maxNoise and noise > rule.maxNoise then
-				continue
-			end
-			if rule.gorge ~= nil and rule.gorge ~= info.gorge then
-				continue
-			end
-			if rule.plateau ~= nil and rule.plateau ~= info.plateau then
-				continue
-			end
-			if rule.marsh ~= nil and rule.marsh ~= (info.marsh > 0.3) then
-				continue
-			end
-			if rule.minLava and info.lava < rule.minLava then
-				continue
-			end
-			if rule.maxLava and info.lava > rule.maxLava then
-				continue
-			end
-			if rule.rock ~= nil and rule.rock ~= info.rock then
-				continue
-			end
-			if rule.dune ~= nil and rule.dune ~= (info.dune > 0.5) then
-				continue
-			end
-			if rule.drylake ~= nil and rule.drylake ~= (info.dry > 0.3) then
-				continue
-			end
-			if rule.glacier ~= nil and rule.glacier ~= info.glacier then
-				continue
-			end
-			if rule.moraine ~= nil and rule.moraine ~= info.moraine then
-				continue
-			end
-			if rule.crevasse ~= nil and rule.crevasse ~= (info.crevasse < 6) then
-				continue
-			end
-			if rule.ice ~= nil and rule.ice ~= (info.frozen < (if info.frozen < 0 then 0 else 14)) then
-				continue
-			end
-			if rule.mountain ~= nil and rule.mountain ~= info.mountain then
-				continue
-			end
-			if rule.minRim and info.rim < rule.minRim then
-				continue
-			end
-			if rule.maxRim and info.rim > rule.maxRim then
-				continue
-			end
-			if rule.theme then
-				if not theme then
-					theme = T.themeAt(x, z)
-				end
-				if not themeMatches(rule.theme, theme :: string) then
-					continue
-				end
-			end
-			if rule.facing then
-				-- the ground rising along the wind faces it (windward); falling along it is the lee
-				local dir, strength = windAt(x, z)
-				local b = math.rad(dir)
-				local gx = (T.height(x + 3, z) - T.height(x - 3, z)) / 6
-				local gz = (T.height(x, z + 3) - T.height(x, z - 3)) / 6
-				local along = gx * math.sin(b) - gz * math.cos(b)
-				local side = if along > 0.05 then "windward" elseif along < -0.05 then "lee" else ""
-				if strength < 0.15 or side ~= rule.facing then
-					continue
-				end
-			end
-			if rule.mat == "@strata" then
-				return strataAt(x, z, h)
-			elseif rule.mat == "@dune" then
-				return if info.duneMat ~= "" then info.duneMat else "Sand"
-			end
-			return rule.mat
+		noiseX, facingX = math.huge, math.huge
+		local rules = rulesFor(info)
+		local mat = firstRule(rules.plain, x, z, h, deg, info)
+		if not mat and rules.themed then
+			mat = firstRule(themedRules(rules, T.themeAt(x, z)), x, z, h, deg, info)
+		end
+		if mat then
+			return mat
 		end
 		return FALLBACK
 	end
@@ -2216,9 +2606,17 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		return T.materialAt(x, z, h, T.slope(x, z, 2), info)
 	end
 
-	function T.voxels(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number): TerrainLayers.Voxels
+	function T.voxels(
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	): TerrainLayers.Voxels
 		return TerrainLayers.voxels(
-			T.sample,
+			RegionTerrain.pooled(T.sample),
 			T.materialAt :: any,
 			function(_x: number, _z: number, h: number, info: any): number?
 				return waterOf(h, info)
@@ -2228,7 +2626,8 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 			nx,
 			nz,
 			yBottom,
-			ny
+			ny,
+			palette
 		)
 	end
 
@@ -2371,17 +2770,17 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	T.lakeDistance = lakeDist
 
 	function T.gorgeFloor(x: number, z: number): (boolean, number)
-		local d, half, floor = gorgeAt(x, z)
+		local d, half, floor = gorgeAt(cellAt(x, z), x, z)
 		return d ~= nil and d < half, floor
 	end
 
 	function T.plateauAt(x: number, z: number): (boolean, number)
-		local w, y = plateauOf(x, z)
+		local w, y = plateauOf(cellAt(x, z), x, z)
 		return w >= 1, y
 	end
 
 	function T.basinWeight(x: number, z: number): number
-		local _, w = basins(x, z)
+		local _, w = basins(cellAt(x, z), x, z)
 		return w
 	end
 
@@ -2453,10 +2852,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		local baseSample = T.sample
 		local baseMaterial = T.materialAt
 		function T.baseHeight(x: number, z: number): number
-			return (baseSample(x, z))
+			return (baseSample(x, z, spare))
 		end
-		function T.sample(x: number, z: number): (number, Info)
-			local h, info = baseSample(x, z)
+		function T.sample(x: number, z: number, into: Info?): (number, Info)
+			local h, info = baseSample(x, z, into)
 			local over, w = PassTerrain.overlay(PASSES, x + OX, z + OZ, h)
 			if w > 0 then
 				info.pass = w

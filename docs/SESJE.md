@@ -18637,3 +18637,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   skład kuźni, hałda rudy, strzelnica, kasa areny; `okna`: 33 poprawione GLB pod starymi nazwami (krzyże w oknach,
   wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
 - Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
+
+## 2026-12-24 perf/teren: szybsze budowanie terenu przy starcie serwera (ten sam teren co do bitu)
+- `Logic/TerrainLayers` (`fbm`, `voxels`), `MapRim`, `RegionTerrain`, `MeadowsTerrain`, `LandTerrain`, `PassTerrain`, `CaveTerrain`, `WorldFiller.fillsIn`, `World/TerrainWriter`, `FillerWriter`.
+- Narzędzie `tools/terrain_perf.luau` (`layers`, `hash`, `every=N`; `LUNE_LUAU_JIT=false` = jak Studio), test `terrainprint.spec`. Interpreter: Ashen 26,6 → 10,4 s,
+  Łąki 18,1 → 6,4 s, `ashen_cave` 4,3 → 0,7 s, góry między mapami 25,0 → 5,5 s. Czasu w Studio nie mierzono.

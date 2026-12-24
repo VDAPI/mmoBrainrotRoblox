@@ -26,7 +26,6 @@ local smoothstep = TerrainLayers.smoothstep
 local smootherstep = TerrainLayers.smootherstep
 local lerp = TerrainLayers.lerp
 local fbm = TerrainLayers.fbm
-local segDist = TerrainLayers.segDist
 local softRect = TerrainLayers.softRect
 
 local SEED = Shape.seed
@@ -123,7 +122,16 @@ local function nearestIn(grid: Grid, x: number, z: number): (number, number, num
 	local best, bl, bs, bt = math.huge, 0, 0, 0
 	if list then
 		for _, s in list do
-			local d, t = segDist(s.ax, s.az, s.bx, s.bz, x, z)
+			-- `segDist`, written out
+			local ax, az = s.ax, s.az
+			local vx, vz = s.bx - ax, s.bz - az
+			local len2 = vx * vx + vz * vz
+			local t = 0
+			if len2 > 0 then
+				t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+			local d = math.sqrt(dx * dx + dz * dz)
 			if d < best then
 				best, bl, bs, bt = d, s.line, s.seg, t
 			end
@@ -197,11 +205,73 @@ for _, lake in LAKES do
 	table.insert(lakeBoxes, { lake.x - r, lake.z - r, lake.x + r, lake.z + r })
 end
 
+-- 2026-12-24: the shapes whose reach touches a CELL x CELL square, in the data's order, listed when its first column
+-- asks (as in Logic/RegionTerrain); each layer still tests the point itself, so the ground is the same to the last bit.
+type Cell = {
+	cx: number,
+	cz: number,
+	zones: { any },
+	hills: { any },
+	flats: { number },
+	patches: { any },
+	roads: { Seg }?,
+}
+local function pick(list: { any }, asIndex: boolean, cx: number, cz: number, boxOf: (any) -> { number }): { any }
+	local x1, z1 = cx * CELL - 0.01, cz * CELL - 0.01
+	local x2, z2 = x1 + CELL + 0.02, z1 + CELL + 0.02
+	local out = {}
+	for i, item in list do
+		local b = boxOf(item)
+		if b[1] <= x2 and b[3] >= x1 and b[2] <= z2 and b[4] >= z1 then
+			table.insert(out, if asIndex then i else item)
+		end
+	end
+	return out
+end
+local cells: { [number]: Cell } = {}
+local lastCell: Cell? = nil
+local function cellAt(x: number, z: number): Cell
+	local cx, cz = math.floor(x / CELL), math.floor(z / CELL)
+	local was = lastCell
+	if was and was.cx == cx and was.cz == cz then
+		return was
+	end
+	local k = key(cx, cz)
+	local cell = cells[k]
+	if not cell or cell.cx ~= cx or cell.cz ~= cz then
+		cell = {
+			cx = cx,
+			cz = cz,
+			zones = pick(Shape.zones :: any, false, cx, cz, function(zone: any): { number }
+				local r, by = zone.rect, zone.blend
+				return { r[1] - by, r[2] - by, r[3] + by, r[4] + by }
+			end),
+			hills = pick(Shape.hills :: any, false, cx, cz, function(hill: any): { number }
+				local r = math.max(hill.rx, hill.rz)
+				return { hill.x - r, hill.z - r, hill.x + r, hill.z + r }
+			end),
+			flats = pick(Shape.flats :: any, true, cx, cz, function(flat: any): { number }
+				local r = flat.r + flat.blend
+				return { flat.x - r, flat.z - r, flat.x + r, flat.z + r }
+			end),
+			patches = pick(Shape.patches :: any, false, cx, cz, function(patch: any): { number }
+				local r = patch.r + 2 -- the edge wanders by 2 studs (materialAt)
+				local ax, az, bx, bz = patch.x, patch.z, patch.x2 or patch.x, patch.z2 or patch.z
+				return { math.min(ax, bx) - r, math.min(az, bz) - r, math.max(ax, bx) + r, math.max(az, bz) + r }
+			end),
+			roads = roadGrid[k],
+		}
+		cells[k] = cell :: Cell
+	end
+	lastCell = cell
+	return cell :: Cell
+end
+
 -- Layers ------------------------------------------------------------------------------------------------------
 
 local function baseHeight(x: number, z: number): number
 	local amp = Shape.detail.amp
-	for _, zone in Shape.zones do
+	for _, zone in cellAt(x, z).zones do
 		local w = softRect(zone.rect, zone.blend, x, z)
 		if w > 0 then
 			amp = lerp(amp, zone.amp, w)
@@ -214,7 +284,7 @@ end
 
 local function hills(x: number, z: number): number
 	local add = 0
-	for _, hill in Shape.hills do
+	for _, hill in cellAt(x, z).hills do
 		local reach = math.max(hill.rx, hill.rz)
 		if math.abs(x - hill.x) < reach and math.abs(z - hill.z) < reach then
 			local d = TerrainLayers.ellipse(hill.x, hill.z, hill.rx, hill.rz, hill.rot, x, z)
@@ -314,6 +384,10 @@ local function westSeam(x: number, z: number, h: number): number
 	return e + (h - e) * w
 end
 
+-- What the last call of `raw` found at its point (2026-12-24: `sample` reads it right after, never across points): the
+-- ravine, the quarry's radius, the marsh's weight, the edge's distance.
+local lastRavine: number? = nil
+local lastRavineHalf, lastQuarry, lastMarsh, lastRim = 0, 0, 0, 0
 -- Ground before flats, roads and water: base, hills, highland, ravine, quarry, marsh.
 local function raw(x: number, z: number): number
 	local h = baseHeight(x, z) + hills(x, z)
@@ -323,6 +397,7 @@ local function raw(x: number, z: number): number
 		h += hl.h * w
 	end
 	local d, half, floor = ravineAt(x, z)
+	lastRavine, lastRavineHalf = d, half
 	if d then
 		local wall = RAVINE.wall + 3 * (fbm(x, z, 11, SEED + 6, 2) - 0.5)
 		if d < half then
@@ -332,6 +407,7 @@ local function raw(x: number, z: number): number
 		end
 	end
 	local e = quarryE(x, z)
+	lastQuarry = e
 	local q = Shape.quarry
 	local levels = q.levels
 	-- R13: the ground at the pit's edge as high as the old quarry model's rim, easing back outside it
@@ -362,12 +438,14 @@ local function raw(x: number, z: number): number
 	end
 	local m = Shape.marsh
 	local mw = marshWeight(x, z)
+	lastMarsh = mw
 	if mw > 0 then
 		local target = m.level + m.amp * (fbm(x, z, m.scale, SEED + 9, 2) - 0.5) * 2
 		h = lerp(h, target, mw * m.strength)
 	end
 	-- 2026-12-08: foothills, the cliff and the mountains of the map's edge
-	return westSeam(x, z, h + Rim.lift(x, z))
+	lastRim = Rim.signed(x, z)
+	return westSeam(x, z, h + Rim.liftAt(x, z, lastRim))
 end
 
 local flatTargets: { number } = {}
@@ -376,7 +454,8 @@ for i, flat in Shape.flats do
 end
 
 local function flats(x: number, z: number, h: number): number
-	for i, flat in Shape.flats do
+	for _, i in cellAt(x, z).flats do
+		local flat = Shape.flats[i]
 		local reach = flat.r + flat.blend
 		local dx, dz = x - flat.x, z - flat.z
 		if math.abs(dx) < reach and math.abs(dz) < reach then
@@ -479,49 +558,60 @@ end
 
 -- Road surface over the ground `h`: the nearest road, and where two roads meet (junctions, roads side by side)
 -- the two nearest roads mixed by distance, so their surfaces join without a step.
-local function roads(x: number, z: number, h: number): number
-	local list = roadGrid[key(math.floor(x / CELL), math.floor(z / CELL))]
+-- (and the nearest road: its distance and index, as `roadAt`'s, for `sample`)
+local function roads(x: number, z: number, h: number): (number, number, number)
+	local list = cellAt(x, z).roads
 	if not list then
-		return h
+		return h, math.huge, 0
 	end
 	local d1, l1, s1, t1 = math.huge, 0, 0, 0
 	local d2, l2, s2, t2 = math.huge, 0, 0, 0
 	-- nearest segment of each road, keeping the best two roads
 	for _, seg in list do
-		local d, t = segDist(seg.ax, seg.az, seg.bx, seg.bz, x, z)
-		if seg.line == l1 then
+		local ax, az = seg.ax, seg.az
+		local vx, vz = seg.bx - ax, seg.bz - az
+		local len2 = vx * vx + vz * vz
+		local t = 0
+		if len2 > 0 then
+			t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+		end
+		local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d >= d2 then
+			continue -- farther than the second road's nearest (d1 <= d2)
+		end
+		local line = seg.line
+		if line == l1 then
 			if d < d1 then
 				d1, s1, t1 = d, seg.seg, t
 			end
-		elseif seg.line == l2 then
-			if d < d2 then
-				d2, s2, t2 = d, seg.seg, t
-				if d2 < d1 then
-					d1, l1, s1, t1, d2, l2, s2, t2 = d2, l2, s2, t2, d1, l1, s1, t1
-				end
+		elseif line == l2 then
+			d2, s2, t2 = d, seg.seg, t
+			if d2 < d1 then
+				d1, l1, s1, t1, d2, l2, s2, t2 = d2, l2, s2, t2, d1, l1, s1, t1
 			end
 		elseif d < d1 then
 			d2, l2, s2, t2 = d1, l1, s1, t1
-			d1, l1, s1, t1 = d, seg.line, seg.seg, t
-		elseif d < d2 then
-			d2, l2, s2, t2 = d, seg.line, seg.seg, t
+			d1, l1, s1, t1 = d, line, seg.seg, t
+		else
+			d2, l2, s2, t2 = d, line, seg.seg, t
 		end
 	end
 	if l1 == 0 then
-		return h
+		return h, math.huge, 0
 	end
 	local w1 = roadWeight(d1, ROADS[l1].width / 2)
 	if w1 <= 0 then
-		return h
+		return h, d1, l1
 	end
 	local y1 = profileAt(roadProfiles[l1], arcAt(roadLines[l1], s1, t1))
 	local w2 = if l2 > 0 then roadWeight(d2, ROADS[l2].width / 2) else 0
 	if w2 <= 0 then
-		return lerp(h, y1, w1)
+		return lerp(h, y1, w1), d1, l1
 	end
 	local y2 = profileAt(roadProfiles[l2], arcAt(roadLines[l2], s2, t2))
 	local k1, k2 = w1 / (d1 + 2), w2 / (d2 + 2)
-	return lerp(h, (y1 * k1 + y2 * k2) / (k1 + k2), math.max(w1, w2))
+	return lerp(h, (y1 * k1 + y2 * k2) / (k1 + k2), math.max(w1, w2)), d1, l1
 end
 
 -- Ramps: explicit heights (nil ends take the ground there before the ramp).
@@ -532,7 +622,7 @@ for _, ramp in Shape.ramps do
 	local ys: { number } = {}
 	for _, p in ramp.pts do
 		table.insert(pts, { p[1], p[2] })
-		table.insert(ys, p[3] or roads(p[1], p[2], preRoad(p[1], p[2])))
+		table.insert(ys, p[3] or (roads(p[1], p[2], preRoad(p[1], p[2]))))
 	end
 	local line = TerrainLayers.line(pts)
 	local r = ramp.w / 2 + RAMP_SHOULDER + 1
@@ -599,7 +689,7 @@ end
 
 -- Ground with everything but the streams (their water profiles are measured on it).
 local function preStream(x: number, z: number): number
-	local h = applyRamps(x, z, roads(x, z, preRoad(x, z)))
+	local h = applyRamps(x, z, (roads(x, z, preRoad(x, z))))
 	return lakes(h, lakeDist(x, z))
 end
 
@@ -773,9 +863,11 @@ export type Info = {
 }
 
 -- Height and the column record.
-function MeadowsTerrain.sample(x: number, z: number): (number, Info)
-	local rd, rhalf = roadAt(x, z)
-	local h = roads(x, z, preRoad(x, z))
+-- `into`: a record to fill again (nil: a new one), as in Logic/RegionTerrain.
+function MeadowsTerrain.sample(x: number, z: number, into: Info?): (number, Info)
+	local h, rd, rli = roads(x, z, preRoad(x, z))
+	local rhalf = if rli > 0 then ROADS[rli].width / 2 else 0
+	local rv, ravineHalf, quarry, marsh, rim = lastRavine, lastRavineHalf, lastQuarry, lastMarsh, lastRim
 	local pd, phalf, py = rampAt(x, z)
 	if pd < phalf then
 		h = py
@@ -784,7 +876,6 @@ function MeadowsTerrain.sample(x: number, z: number): (number, Info)
 	end
 	local ld = lakeDist(x, z)
 	h = lakes(h, ld)
-	local rv, ravineHalf = ravineAt(x, z)
 	local inRavine = rv ~= nil and rv < ravineHalf + RAVINE.wall + 12
 	local sd, sIndex, sw, shalf = streamAt(x, z)
 	local depth = 0
@@ -825,27 +916,27 @@ function MeadowsTerrain.sample(x: number, z: number): (number, Info)
 	if plunge > 0 then
 		h = lerp(h, math.min(h, PLUNGE.floor), plunge)
 	end
-	local info: Info = {
-		road = rd - rhalf,
-		ramp = pd < phalf + 0.5,
-		rampD = pd - phalf,
-		stream = sIndex,
-		streamD = sd - shalf,
-		streamW = sw,
-		streamDepth = depth,
-		lake = ld,
-		marsh = marshWeight(x, z),
-		ravine = rv ~= nil and rv < ravineHalf + RAVINE.wall + 2,
-		quarry = quarryE(x, z),
-		plunge = plunge,
-		pond = pond,
-		rim = Rim.signed(x, z),
-	}
+	local info: Info = into or ({} :: any)
+	info.road = rd - rhalf
+	info.ramp = pd < phalf + 0.5
+	info.rampD = pd - phalf
+	info.stream = sIndex
+	info.streamD = sd - shalf
+	info.streamW = sw
+	info.streamDepth = depth
+	info.lake = ld
+	info.marsh = marsh
+	info.ravine = rv ~= nil and rv < ravineHalf + RAVINE.wall + 2
+	info.quarry = quarry
+	info.plunge = plunge
+	info.pond = pond
+	info.rim = rim
 	return h, info
 end
 
+local spare: Info = {} :: any -- (one record for the questions that only read it)
 function MeadowsTerrain.height(x: number, z: number): number
-	return (MeadowsTerrain.sample(x, z))
+	return (MeadowsTerrain.sample(x, z, spare))
 end
 
 -- Water surface over a column (nil when dry): streams (only as deep as their channel, so the end of a stream at a
@@ -872,7 +963,7 @@ local function waterOf(h: number, info: Info): number?
 end
 
 function MeadowsTerrain.water(x: number, z: number): number?
-	local h, info = MeadowsTerrain.sample(x, z)
+	local h, info = MeadowsTerrain.sample(x, z, spare)
 	return waterOf(h, info)
 end
 MeadowsTerrain.waterOf = waterOf -- 2026-12-08: the water over a sampled column (Logic/MapRelief)
@@ -1027,7 +1118,7 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 	if info.ravine then
 		return if n > 0.7 then "Salt" elseif n > 0.4 then "LeafyGrass" else "Ground"
 	end
-	for _, patch in Shape.patches do
+	for _, patch in cellAt(x, z).patches do
 		local x2, z2 = patch.x2, patch.z2
 		local d = if x2 and z2
 			then TerrainLayers.segDist(patch.x, patch.z, x2, z2, x, z)
@@ -1065,6 +1156,25 @@ function MeadowsTerrain.blockTop(x0: number, z0: number, side: number): number
 	return math.ceil((top + 12) / 4) * 4
 end
 
+-- 2026-12-24: the column records of the block being written and of the one before it, the same two sets for every block
+-- (as in Logic/RegionTerrain).
+local POOLS: { { Info } } = { {}, {} }
+local turn = 1
+local function pooledSample(): (x: number, z: number) -> (number, Info)
+	turn = 3 - turn
+	local pool = POOLS[turn]
+	local at = 0
+	return function(x: number, z: number): (number, Info)
+		at += 1
+		local info = pool[at]
+		if not info then
+			info = {} :: any
+			pool[at] = info
+		end
+		return MeadowsTerrain.sample(x, z, info)
+	end
+end
+
 -- Voxel block for Terrain:WriteVoxels (see TerrainLayers.voxels).
 function MeadowsTerrain.voxels(
 	x0: number,
@@ -1072,10 +1182,11 @@ function MeadowsTerrain.voxels(
 	nx: number,
 	nz: number,
 	yBottom: number,
-	ny: number
+	ny: number,
+	palette: TerrainLayers.Palette?
 ): TerrainLayers.Voxels
 	return TerrainLayers.voxels(
-		MeadowsTerrain.sample,
+		pooledSample(),
 		MeadowsTerrain.materialAt,
 		function(_x: number, _z: number, h: number, info: any): number?
 			return waterOf(h, info)
@@ -1085,7 +1196,8 @@ function MeadowsTerrain.voxels(
 		nx,
 		nz,
 		yBottom,
-		ny
+		ny,
+		palette
 	)
 end
 

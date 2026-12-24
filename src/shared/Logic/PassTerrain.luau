@@ -34,7 +34,6 @@ local PassTerrain = {}
 local smoothstep = TerrainLayers.smoothstep
 local smootherstep = TerrainLayers.smootherstep
 local fbm = TerrainLayers.fbm
-local segDist = TerrainLayers.segDist
 
 PassTerrain.WALKABLE_SLOPE = math.tan(math.rad(35))
 -- every material `material` paints (and the river's water: the strip's writer needs it too)
@@ -277,11 +276,27 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 	-- distance to the polyline and the (blended) way position there
 	local ds: { number } = table.create(n - 1, 0) -- scratch of `near` (no yield inside, so one pair serves all calls)
 	local ss: { number } = table.create(n - 1, 0)
+	-- (2026-12-24: the weight, the height, the water and the material of a column ask for the same point one after another)
+	local nearX, nearZ, nearD, nearS = math.huge, math.huge, 0, 0
 	local function near(x: number, z: number): (number, number)
+		if x == nearX and z == nearZ then
+			return nearD, nearS
+		end
 		local dmin, smin = math.huge, 0
+		local b = pts[1]
 		for i = 1, n - 1 do
-			local a, b = pts[i], pts[i + 1]
-			local d, t = segDist(a[1], a[2], b[1], b[2], x, z)
+			-- `segDist`, written out
+			local a = b
+			b = pts[i + 1]
+			local ax, az = a[1], a[2]
+			local vx, vz = b[1] - ax, b[2] - az
+			local len2 = vx * vx + vz * vz
+			local t = 0
+			if len2 > 0 then
+				t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+			local d = math.sqrt(dx * dx + dz * dz)
 			ds[i] = d
 			ss[i] = along[i] + (along[i + 1] - along[i]) * t
 			if d < dmin then
@@ -297,7 +312,8 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 				ssum += w * ss[i]
 			end
 		end
-		return dmin, if wsum > 0 then ssum / wsum else smin
+		nearX, nearZ, nearD, nearS = x, z, dmin, if wsum > 0 then ssum / wsum else smin
+		return nearD, nearS
 	end
 
 	local function inBox(x: number, z: number): boolean
@@ -377,8 +393,25 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		return if riverDist(x, z) < river.half + 1 then riverLevel else nil
 	end
 
+	-- 2026-12-24: the squares of the box that lie past the pass's reach whole (a winding way fills little of its box):
+	-- { [square]: whether any of its columns can weigh }
+	local SQUARE = 32
+	local columns = math.ceil((box.x2 - box.x1) / SQUARE) + 1
+	local squares: { [number]: boolean } = {}
+	local function reached(x: number, z: number): boolean
+		local cx, cz = math.floor((x - box.x1) / SQUARE), math.floor((z - box.z1) / SQUARE)
+		local k = cz * columns + cx
+		local known = squares[k]
+		if known == nil then
+			local d = near(box.x1 + (cx + 0.5) * SQUARE, box.z1 + (cz + 0.5) * SQUARE)
+			known = d <= reach + SQUARE -- (a square's middle is 0.71 of its side from its corners)
+			squares[k] = known
+		end
+		return known :: boolean
+	end
+
 	local function weight(x: number, z: number): number
-		if not inBox(x, z) then
+		if not inBox(x, z) or not reached(x, z) then
 			return 0
 		end
 		local d, s = near(x, z)
@@ -977,6 +1010,10 @@ end
 function PassTerrain.overlay(passes: { Pass }, x: number, z: number, h: number, mask: number?): (number, number)
 	local best = 0
 	for _, pass in passes do
+		local b = pass.box
+		if x < b.x1 or x > b.x2 or z < b.z1 or z > b.z2 then
+			continue -- (its weight is 0 there)
+		end
 		local w = pass.weight(x, z) * (mask or 1)
 		if w > 0 then
 			h = h + (pass.height(x, z) - h) * w

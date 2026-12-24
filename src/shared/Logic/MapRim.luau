@@ -193,56 +193,208 @@ function MapRim.new(config: Config): Rim
 		return v :: boolean
 	end
 
-	-- exact signed distance to the outline (+-R past REACH)
-	local function outlineSigned(x: number, z: number): number
-		local cx, cz = math.floor(x / CELL), math.floor(z / CELL)
-		local list = outlineCells[cellKey(cx, cz)]
-		if not list then
-			return if farIn(cx, cz) then -R else R
+	-- 2026-12-24 (the server's start: a column near the edge measured every segment within REACH studs, twice over): what
+	-- a column of one cell needs, made when the first asks. The segments come sorted by a lower bound of their distance
+	-- from the cell's middle (`...From`, less a canyon's half-width), so a column stops at the first one that cannot be
+	-- nearer than what it has. The answers are the same to the last bit (tests/terrainprint.spec).
+	type Seg = { number } -- { index or half-width, ax, az, vx, vz, length^2 }, b = a + v
+	type Tile = {
+		cx: number,
+		cz: number,
+		mx: number, -- the cell's middle
+		mz: number,
+		outline: { Seg }?,
+		outlineFrom: { number },
+		canyons: { Seg }?,
+		canyonsFrom: { number },
+		calm: { { number } }, -- the calm spots and the moods that reach into the cell, in their order
+		moods: { { number } },
+	}
+	local moods: { { number } } = config.moods or {}
+	local function segOf(first: number, a: { number }, b: { number }): Seg
+		local vx, vz = b[1] - a[1], b[2] - a[2]
+		return { first, a[1], a[2], vx, vz, vx * vx + vz * vz }
+	end
+	local outlineSegs: { Seg } = table.create(n)
+	for i = 1, n do
+		outlineSegs[i] = segOf(i, poly[i], poly[i % n + 1])
+	end
+	local canyonSegs: { { Seg } } = {}
+	for ci, c in canyons do
+		canyonSegs[ci] = {}
+		for i = 1, #c.pts - 1 do
+			canyonSegs[ci][i] = segOf(c.half, c.pts[i], c.pts[i + 1])
 		end
-		local best, bi, bt = math.huge, 0, 0
-		for _, i in list do
-			local a, b = poly[i], poly[i % n + 1]
-			local d, t = TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)
-			if d < best then
-				best, bi, bt = d, i, t
+	end
+	local HALF_CELL = CELL / 2 * math.sqrt(2) + 1e-3 -- a cell's middle to its corner
+	-- the segments sorted by their distance from (mx, mz) (a canyon's less its half-width), without the ones no point of the cell can
+	-- be nearest to
+	local function sorted(segs: { Seg }, mx: number, mz: number, canyon: boolean): ({ Seg }, { number })
+		local from: { [Seg]: number } = {}
+		local least = math.huge
+		for _, s in segs do
+			local d = TerrainLayers.segDist(s[2], s[3], s[2] + s[4], s[3] + s[5], mx, mz) - 1e-6
+			if canyon then
+				d -= s[1]
+			end
+			from[s] = d
+			least = math.min(least, d)
+		end
+		local out: { Seg } = {}
+		for _, s in segs do
+			if from[s] <= least + 2 * HALF_CELL + 1e-3 then
+				table.insert(out, s)
+			end
+		end
+		table.sort(out, function(a, b)
+			return from[a] < from[b]
+		end)
+		local keys: { number } = table.create(#out)
+		for i, s in out do
+			keys[i] = from[s]
+		end
+		return out, keys
+	end
+	local function near(spots: { { number } }, cx: number, cz: number): { { number } }
+		local out = {}
+		local ax, az = cx * CELL, cz * CELL
+		for _, c in spots do
+			if c[1] - c[3] < ax + CELL and c[1] + c[3] > ax and c[2] - c[3] < az + CELL and c[2] + c[3] > az then
+				table.insert(out, c)
+			end
+		end
+		return out
+	end
+	local tiles: { [number]: { [number]: Tile } } = {}
+	local count = 0
+	local MAX_TILES = 512 -- (a strip of blocks across a map is about 140; past this the tiles start over)
+	local function makeTile(cx: number, cz: number): Tile
+		local mx, mz = (cx + 0.5) * CELL, (cz + 0.5) * CELL
+		local tile: Tile = {
+			cx = cx,
+			cz = cz,
+			mx = mx,
+			mz = mz,
+			outline = nil,
+			outlineFrom = {},
+			canyons = nil,
+			canyonsFrom = {},
+			calm = near(calm, cx, cz),
+			moods = near(moods, cx, cz),
+		}
+		local list = outlineCells[cellKey(cx, cz)]
+		if list then
+			local segs: { Seg } = table.create(#list)
+			for _, i in list do
+				table.insert(segs, outlineSegs[i])
+			end
+			tile.outline, tile.outlineFrom = sorted(segs, mx, mz, false)
+		end
+		local cuts = canyonCells[cellKey(cx, cz)]
+		if cuts then
+			local segs: { Seg } = table.create(#cuts)
+			for _, e in cuts do
+				table.insert(segs, canyonSegs[e[1]][e[2]])
+			end
+			tile.canyons, tile.canyonsFrom = sorted(segs, mx, mz, true)
+		end
+		return tile
+	end
+	local last: Tile? = nil
+	local function tileAt(x: number, z: number): Tile
+		local cx, cz = math.floor(x / CELL), math.floor(z / CELL)
+		local was = last
+		if was and was.cx == cx and was.cz == cz then
+			return was
+		end
+		local column = tiles[cx]
+		if not column then
+			column = {}
+			tiles[cx] = column
+		end
+		local tile = column[cz]
+		if not tile then
+			if count >= MAX_TILES then
+				table.clear(tiles)
+				count = 0
+				column = {}
+				tiles[cx] = column
+			end
+			count += 1
+			tile = makeTile(cx, cz)
+			column[cz] = tile
+		end
+		last = tile
+		return tile
+	end
+
+	-- exact signed distance to the outline (+-R past REACH); `off` = how far the point is from the tile's middle
+	local function outlineSigned(tile: Tile, x: number, z: number, off: number): number
+		local list = tile.outline
+		if not list then
+			return if farIn(tile.cx, tile.cz) then -R else R
+		end
+		local best, best2, bi, bt = math.huge, math.huge, 0, 0
+		local limit = math.huge
+		local from = tile.outlineFrom
+		for at, s in list do
+			if from[at] > limit then
+				break
+			end
+			local ax, az, vx, vz, len2 = s[2], s[3], s[4], s[5], s[6]
+			local t = 0
+			if len2 > 0 then
+				t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+			local d2 = dx * dx + dz * dz
+			if d2 <= best2 then
+				-- of segments equally near the first along the outline counts
+				local d, i = math.sqrt(d2), s[1]
+				if d < best or (d == best and i < bi) then
+					best, best2, bi, bt = d, d2, i, t
+					limit = d + off
+				end
 			end
 		end
 		if best > R then
-			return if farIn(cx, cz) then -R else R
+			return if farIn(tile.cx, tile.cz) then -R else R
 		end
 		local a = poly[bi]
-		local nx, nz
-		if bt <= 1e-6 then
-			nx, nz = vertN[bi][1], vertN[bi][2]
-		elseif bt >= 1 - 1e-6 then
-			local j = bi % n + 1
-			nx, nz = vertN[j][1], vertN[j][2]
-			a = poly[j]
-		else
-			nx, nz = segN[bi][1], segN[bi][2]
-		end
-		local side = (x - a[1]) * nx + (z - a[2]) * nz
+		local side
 		if bt > 1e-6 and bt < 1 - 1e-6 then
 			-- on the segment's interior the sign is exact against the segment's own line
 			local b = poly[bi % n + 1]
-			local vx, vz = b[1] - poly[bi][1], b[2] - poly[bi][2]
-			side = (x - poly[bi][1]) * (outSign * vz) + (z - poly[bi][2]) * (-outSign * vx)
+			local vx, vz = b[1] - a[1], b[2] - a[2]
+			side = (x - a[1]) * (outSign * vz) + (z - a[2]) * (-outSign * vx)
+		else
+			local j = if bt <= 1e-6 then bi else bi % n + 1
+			local normal = vertN[j]
+			a = poly[j]
+			side = (x - a[1]) * normal[1] + (z - a[2]) * normal[2]
 		end
 		return if side >= 0 then best else -best
 	end
 
 	-- distance past the floor of the nearest canyon (negative on its floor), +R far away
-	local function canyonSigned(x: number, z: number): number
-		local list = canyonCells[cellKey(math.floor(x / CELL), math.floor(z / CELL))]
+	local function canyonSigned(tile: Tile, x: number, z: number, off: number): number
+		local list = tile.canyons
 		if not list then
 			return R
 		end
 		local best = R
-		for _, e in list do
-			local c = canyons[e[1]]
-			local a, b = c.pts[e[2]], c.pts[e[2] + 1]
-			local d = TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z) - c.half
+		local from = tile.canyonsFrom
+		for at, s in list do
+			if from[at] - off > best then
+				break
+			end
+			local ax, az, vx, vz, len2 = s[2], s[3], s[4], s[5], s[6]
+			local t = 0
+			if len2 > 0 then
+				t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+			local d = math.sqrt(dx * dx + dz * dz) - s[1]
 			if d < best then
 				best = d
 			end
@@ -252,9 +404,9 @@ function MapRim.new(config: Config): Rim
 
 	local wob = config.wobble
 	local seed = config.seed
-	local function calmAt(x: number, z: number): number
+	local function calmAt(tile: Tile, x: number, z: number): number
 		local f = 1
-		for _, c in calm do
+		for _, c in tile.calm do
 			local dx, dz = x - c[1], z - c[2]
 			if math.abs(dx) < c[3] and math.abs(dz) < c[3] then
 				f = math.min(f, smoothstep(math.sqrt(dx * dx + dz * dz) / c[3]))
@@ -264,17 +416,20 @@ function MapRim.new(config: Config): Rim
 	end
 
 	local function signed(x: number, z: number): number
-		local s = outlineSigned(x, z)
+		local tile = tileAt(x, z)
+		local mx, mz = x - tile.mx, z - tile.mz
+		local off = math.sqrt(mx * mx + mz * mz)
+		local s = outlineSigned(tile, x, z, off)
 		if math.abs(s) < R then
-			s += wob.amp * (fbm(x, z, wob.scale, seed, 3) - 0.5) * 2 * calmAt(x, z)
+			s += wob.amp * (fbm(x, z, wob.scale, seed, 3) - 0.5) * 2 * calmAt(tile, x, z)
 		end
-		return math.min(s, canyonSigned(x, z))
+		return math.min(s, canyonSigned(tile, x, z, off))
 	end
 
 	local foot, cliff, peaks = config.foot, config.cliff, config.peaks
 	local function bandAt(x: number, z: number): number
 		local band = foot.band
-		for _, c in calm do
+		for _, c in tileAt(x, z).calm do
 			local want = c[4]
 			if want then
 				local dx, dz = x - c[1], z - c[2]
@@ -286,10 +441,9 @@ function MapRim.new(config: Config): Rim
 		end
 		return band
 	end
-	local moods: { { number } } = config.moods or {}
 	local function moodAt(x: number, z: number): (number, number)
 		local mh, mw = 1, 1
-		for _, m in moods do
+		for _, m in tileAt(x, z).moods do
 			local dx, dz = x - m[1], z - m[2]
 			if math.abs(dx) < m[3] and math.abs(dz) < m[3] then
 				local k = 1 - smoothstep(math.sqrt(dx * dx + dz * dz) / m[3])

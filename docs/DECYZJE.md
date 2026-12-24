@@ -8882,3 +8882,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
 - 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
   poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
+
+- 2026-12-24 (teren, start serwera): funkcje terenu mogą pomijać kształty daleko od kolumny (listy na kwadrat), pamiętać szum i rekordy kolumn, ale wynik musi być ten sam co
+  do bitu; pilnuje `tests/terrainprint.spec` (celowa zmiana terenu = nowe liczby w `PRINTS`), a całe mapy porównuje `tools/terrain_perf.luau hash`. Bez `--!native` (nie ma go nigdzie w repo).

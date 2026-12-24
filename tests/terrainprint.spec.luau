@@ -1,0 +1,265 @@
+--!strict
+-- 2026-12-24 (perf/teren): a checksum of the ground of every map, to the last bit: the material and the occupancy of every
+-- cell of a few of the writers' blocks, and the height, the record and the material of columns off the grid. The terrain
+-- modules answer from lists of what is near, from remembered noise and from the rows of the block before (the server's
+-- start); this says that none of it moves a voxel. The numbers come from the code before those short cuts.
+-- A change that SHOULD move the ground: run `lune run tests/run.luau terrainprint` and copy the printed numbers of the
+-- changed maps into PRINTS. The whole maps, not only samples: `lune run tools/terrain_perf.luau hash` in both checkouts.
+
+local serde = require("@lune/serde")
+
+local CaveShapes = require("../src/shared/Data/CaveShapes")
+local CaveTerrain = require("../src/shared/Logic/CaveTerrain")
+local FillerTerrain = require("../src/shared/Logic/FillerTerrain")
+local LandTerrain = require("../src/shared/Logic/LandTerrain")
+local Lands = require("../src/shared/Data/Lands")
+local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local PassGap = require("../src/shared/Logic/PassGap")
+local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
+local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
+local Test = require("./Test")
+local TownTerrain = require("../src/shared/Logic/TownTerrain")
+local WorldFiller = require("../src/shared/Logic/WorldFiller")
+
+local describe, it, expect = Test.describe, Test.it, Test.expect
+
+local BLOCK, N, BOTTOM, LAYERS = 64, 16, -24, 24
+local COLUMNS = 150
+
+local PRINTS: { [string]: string } = {
+	ashen = "5e5276f13dba1f11",
+	ashen_cave = "3828a1259d4aac22",
+	ashen_lair = "b2f1839d349565d4",
+	ashen_mine = "fcfa25f4c034a9b3",
+	city = "9f19f87b89d24f11",
+	coast = "cc7e69053493b97a",
+	dungeon_ashen = "b5e967bd20168744",
+	dungeon_duskwood = "02976376fa1e0718",
+	dungeon_frostpeak = "65983e08bf865762",
+	dungeon_meadows = "9fa8bac9a94fefe4",
+	duskwood = "bcd2e800c81fc1a0",
+	duskwood_barrow = "059d6d7d1380b0e8",
+	duskwood_cave = "da3b0411f29c8383",
+	duskwood_den = "fa50dbe84f7e3290",
+	filler = "f3fdd319797692cc",
+	foothills = "5b7a52bec93be23a",
+	frostpeak = "f7c8c3a82e12f770",
+	frostpeak_cave = "0edc377b33d24c27",
+	frostpeak_grotto = "e68fe55914efac5e",
+	frostpeak_hold = "0055e7efdf69da3d",
+	meadows = "9905e49196eccab4",
+	meadows_burrow = "df009732145f933c",
+	meadows_cave = "ef3de95e1fd932be",
+	meadows_hideout = "0f220c68e300f2da",
+	millvale = "e777bf137ba8053e",
+	["pass popielne_schody 2"] = "2f3f9974102c4476",
+	["pass spalony_brod 1"] = "acbf6993d38fcecf",
+	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
+	["pass wiszacy_most 3"] = "6de9353f4691df5b",
+	sheepdowns = "c63bf500110b5ccb",
+}
+
+local function describeValue(value: any): string
+	if type(value) == "table" then
+		local keys: { string } = {}
+		for k in value do
+			table.insert(keys, k)
+		end
+		table.sort(keys)
+		local parts: { string } = {}
+		for _, k in keys do
+			table.insert(parts, `{k}={describeValue(value[k])}`)
+		end
+		return `\{{table.concat(parts, ",")}\}`
+	elseif type(value) == "number" then
+		return string.format("%.17g", value)
+	end
+	return tostring(value)
+end
+
+local function short(rows: { string }): string
+	return string.sub(serde.hash("sha256", table.concat(rows, "\n")), 1, 16)
+end
+
+-- A map's writer, its corner blocks and its columns
+type Ground = {
+	voxels: any,
+	sample: ((x: number, z: number) -> any)?,
+	paint: ((x: number, z: number, h: number, slope: number, info: any) -> string)?,
+	hx: number,
+	hz: number,
+	cx: number?,
+	cz: number?,
+}
+
+local grounds: { [string]: Ground } = {
+	city = {
+		voxels = TownTerrain.voxels,
+		sample = TownTerrain.heightAt,
+		hx = 600,
+		hz = 600,
+	},
+	meadows = {
+		voxels = MeadowsTerrain.voxels,
+		sample = MeadowsTerrain.sample,
+		paint = MeadowsTerrain.materialAt,
+		hx = MeadowsTerrain.HALF,
+		hz = MeadowsTerrain.HALF,
+	},
+	filler = { voxels = FillerTerrain.get().voxels, hx = 2400, hz = 2400 },
+}
+for _, id in { "duskwood", "ashen", "frostpeak", "coast" } do
+	local T = assert(RegionTerrain.get(id))
+	grounds[id] = { voxels = T.voxels, sample = T.sample, paint = T.materialAt, hx = T.HALF, hz = T.HALF }
+end
+for _, land in Lands.active() do
+	local L = assert(LandTerrain.get(land.id))
+	grounds[land.id] = { voxels = L.voxels, sample = L.sample, paint = L.materialAt, hx = L.hx, hz = L.hz }
+end
+for i, gap in PassGap.all() do
+	local r = gap.rect
+	grounds[`pass {gap.pass.id} {i}`] = {
+		voxels = gap.voxels,
+		hx = (r.x1 - r.x0) / 2,
+		hz = (r.z1 - r.z0) / 2,
+		cx = (r.x0 + r.x1) / 2,
+		cz = (r.z0 + r.z1) / 2,
+	}
+end
+for id in CaveShapes.byMap do
+	local C = assert(CaveTerrain.get(id))
+	grounds[id] = { voxels = C.voxels, sample = C.column, hx = C.HALF, hz = C.HALF }
+end
+
+-- the south-west corners of the blocks: two in a row along z (the second one reuses rows of the first) by the middle, one
+-- halfway out and one on the map's edge
+local function blocksOf(g: Ground): { { number } }
+	local function snap(v: number): number
+		return math.floor(v / 4) * 4
+	end
+	local cx, cz = g.cx or 0, g.cz or 0
+	return {
+		{ snap(cx - g.hx * 0.1), snap(cz - g.hz * 0.2) },
+		{ snap(cx - g.hx * 0.1), snap(cz - g.hz * 0.2) + BLOCK },
+		{ snap(cx + g.hx * 0.45), snap(cz - g.hz * 0.55) },
+		{ snap(cx - g.hx) - 16, snap(cz + g.hz * 0.3) },
+	}
+end
+
+local function rowsOf(g: Ground, palette: { [string]: any }?): { string }
+	local rows: { string } = {}
+	for _, at in blocksOf(g) do
+		local v = g.voxels(at[1], at[2], N, N, BOTTOM, LAYERS, palette)
+		for i = 1, N do
+			for y = 1, LAYERS do
+				local cells = v.occupancy[i][y]
+				local occ: { string } = table.create(N)
+				for k = 1, N do
+					occ[k] = string.format("%.17g", cells[k])
+				end
+				table.insert(rows, table.concat(v.materials[i][y], ",") .. table.concat(occ, ","))
+			end
+		end
+	end
+	return rows
+end
+
+local function printOf(g: Ground): string
+	local rows = rowsOf(g)
+	local sample = g.sample
+	if sample then
+		local s = 4711
+		local function rnd(): number
+			s = (s * 16807) % 2147483647
+			return s / 2147483647
+		end
+		for _ = 1, COLUMNS do
+			local x, z = (rnd() * 2.2 - 1.1) * g.hx, (rnd() * 2.2 - 1.1) * g.hz
+			local h, info = (sample :: any)(x, z)
+			local row = `{describeValue(h)} {describeValue(info)}`
+			if g.paint then
+				row ..= g.paint(x, z, h, rnd() * 1.4, info)
+			end
+			table.insert(rows, row)
+		end
+	end
+	return short(rows)
+end
+
+local ids: { string } = {}
+for id in grounds do
+	table.insert(ids, id)
+end
+table.sort(ids)
+
+describe("The ground's checksums (terrainprint)", function()
+	for _, id in ids do
+		it(`{id}: every voxel and column as pinned`, function()
+			local got = printOf(grounds[id])
+			if got ~= PRINTS[id] then
+				print(`	["{id}"] = "{got}",`)
+			end
+			expect(got).toBe(PRINTS[id])
+		end)
+	end
+
+	it("no pinned number without its map", function()
+		for id in PRINTS do
+			expect(grounds[id] ~= nil).toBe(true)
+		end
+	end)
+
+	it("a palette changes the names only", function()
+		-- the server's writers hand Enum.Material by name (World/TerrainWriter); here every name stands for itself
+		local same = setmetatable({}, {
+			__index = function(_, name)
+				return name
+			end,
+		}) :: any
+		for _, id in { "city", "meadows", "ashen", "foothills", "filler", "ashen_cave" } do
+			expect(short(rowsOf(grounds[id], same))).toBe(short(rowsOf(grounds[id])))
+		end
+	end)
+
+	it("the filler's blocks answer as classify does", function()
+		local filler = FillerTerrain.get()
+		local x1, z1, x2, z2 = WorldFiller.bounds()
+		x1, z1 = math.floor(x1 / BLOCK) * BLOCK, math.floor(z1 / BLOCK) * BLOCK
+		local wrong, filled = 0, 0
+		for bx = x1, x2 - 1, BLOCK do
+			for bz = z1, z2 - 1, BLOCK do
+				local fills = filler.fillsIn(bx, bz, bx + BLOCK, bz + BLOCK)
+				for _, at in { { 2, 2 }, { 62, 2 }, { 2, 62 }, { 62, 62 }, { 30, 34 } } do
+					local x, z = bx + at[1], bz + at[2]
+					local want = filler.classify(x, z) == "filler"
+					filled += if want then 1 else 0
+					if (fills ~= nil and fills(x, z)) ~= want then
+						wrong += 1
+					end
+				end
+			end
+		end
+		expect(wrong).toBe(0)
+		expect(filled > 100).toBe(true)
+	end)
+
+	it("fbm is the sum of its valueNoise octaves, to the last bit", function()
+		local s = 99
+		local function rnd(): number
+			s = (s * 16807) % 2147483647
+			return s / 2147483647
+		end
+		for n = 1, 2000 do
+			local x, z = (rnd() - 0.5) * 3000, (rnd() - 0.5) * 3000
+			local scale, seed, octaves = ({ 9, 40, 170 })[n % 3 + 1], n % 7, n % 4 + 1
+			local total, amp, norm, f = 0, 1, 0, 1 / scale
+			for i = 1, octaves do
+				total += amp * TerrainLayers.valueNoise(x * f + i * 17.3, z * f - i * 9.1, seed + i * 13)
+				norm += amp
+				amp *= 0.5
+				f *= 2
+			end
+			expect(TerrainLayers.fbm(x, z, scale, seed, octaves)).toBe(total / norm)
+		end
+	end)
+end)

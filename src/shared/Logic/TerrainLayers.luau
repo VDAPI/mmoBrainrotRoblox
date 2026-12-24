@@ -106,13 +106,87 @@ function TerrainLayers.valueNoise(x: number, z: number, seed: number): number
 	return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz
 end
 
+-- 2026-12-24 (the server's start: noise was most of a column's cost): what `fbm` remembers of a layer (a scale and a
+-- seed), per octave: the lattice cells it read last and the x it was asked for last (a writer walks along z, 4 studs at a
+-- time), so most columns work out no sine. The values are `valueNoise`'s to the last bit (tests/terrainprint.spec).
+type Octave = {
+	px: number, -- the last x in lattice units, its cell and its weight
+	ix: number,
+	ux: number,
+	cell: { number }, -- the last cell: { ix, iz, a, b - a, c - a, a - b - c + d } (`valueNoise`'s corners)
+	cells: { [number]: { number } }, -- by its place in 4 x 16
+}
+type Layer = { scale: number, seed: number, octaves: { Octave } }
+local MAX_LAYERS = 256 -- (caves have many seeds: past this the layers start over)
+local layers: { [number]: Layer } = {}
+local layerCount = 0
+
+local function layerOf(key: number, scale: number, seed: number): Layer
+	if layerCount >= MAX_LAYERS then
+		table.clear(layers)
+		layerCount = 0
+	end
+	layerCount += 1
+	local layer: Layer = { scale = scale, seed = seed, octaves = {} }
+	layers[key] = layer
+	return layer
+end
+
+local function octaveOf(layer: Layer, i: number): Octave
+	local octave: Octave = { px = math.huge, ix = 0, ux = 0, cell = { math.huge, 0, 0, 0, 0, 0 }, cells = {} }
+	layer.octaves[i] = octave
+	return octave
+end
+
+local function cellOf(octave: Octave, ix: number, iz: number, seed: number): { number }
+	local slot = ix % 4 * 16 + iz % 16 + 1
+	local cell = octave.cells[slot]
+	if not cell or cell[1] ~= ix or cell[2] ~= iz then
+		local a = hash(ix, iz, seed)
+		local b = hash(ix + 1, iz, seed)
+		local c = hash(ix, iz + 1, seed)
+		local d = hash(ix + 1, iz + 1, seed)
+		cell = { ix, iz, a, b - a, c - a, a - b - c + d }
+		if slot == slot then -- (not for a point at infinity)
+			octave.cells[slot] = cell :: { number }
+		end
+	end
+	octave.cell = cell :: { number }
+	return cell :: { number }
+end
+
 -- Fractal value noise 0..1: `octaves` layers, each twice as fine and half as strong. `scale` = studs per lattice
 -- cell of the first octave.
 function TerrainLayers.fbm(x: number, z: number, scale: number, seed: number, octaves: number?): number
+	local key = scale * 4096 + seed
+	local layer = layers[key]
+	if not layer or layer.scale ~= scale or layer.seed ~= seed then
+		layer = layerOf(key, scale, seed)
+	end
+	local list = layer.octaves
 	local total, amp, norm = 0, 1, 0
 	local f = 1 / scale
 	for i = 1, octaves or 3 do
-		total += amp * TerrainLayers.valueNoise(x * f + i * 17.3, z * f - i * 9.1, seed + i * 13)
+		-- valueNoise(x * f + i * 17.3, z * f - i * 9.1, seed + i * 13)
+		local octave = list[i] or octaveOf(layer, i)
+		local px, pz = x * f + i * 17.3, z * f - i * 9.1
+		local ix, ux
+		if octave.px == px then
+			ix, ux = octave.ix, octave.ux
+		else
+			ix = math.floor(px)
+			local fx = px - ix
+			ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10)
+			octave.px, octave.ix, octave.ux = px, ix, ux
+		end
+		local iz = math.floor(pz)
+		local fz = pz - iz
+		local cell = octave.cell
+		if cell[2] ~= iz or cell[1] ~= ix then
+			cell = cellOf(octave, ix, iz, seed + i * 13)
+		end
+		local uz = fz * fz * fz * (fz * (fz * 6 - 15) + 10)
+		total += amp * (cell[3] + cell[4] * ux + cell[5] * uz + cell[6] * ux * uz)
 		norm += amp
 		amp *= 0.5
 		f *= 2
@@ -199,17 +273,31 @@ end
 
 -- Nearest point of a polyline: distance, arc length there, segment index and parameter.
 function TerrainLayers.nearest(line: Line, x: number, z: number): (number, number, number, number)
-	local best, bestS, bestI, bestT = math.huge, 0, 1, 0
+	local best, bestI, bestT = math.huge, 0, 0
 	local pts = line.pts
+	local b = pts[1]
+	-- (`segDist` of every segment, written out: 2026-12-24)
 	for i = 1, #pts - 1 do
-		local a, b = pts[i], pts[i + 1]
-		local d, t = TerrainLayers.segDist(a[1], a[2], b[1], b[2], x, z)
+		local a = b
+		b = pts[i + 1]
+		local ax, az = a[1], a[2]
+		local vx, vz = b[1] - ax, b[2] - az
+		local len2 = vx * vx + vz * vz
+		local t = 0
+		if len2 > 0 then
+			t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+		end
+		local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+		local d = math.sqrt(dx * dx + dz * dz)
 		if d < best then
 			best, bestI, bestT = d, i, t
-			bestS = line.along[i] + (line.along[i + 1] - line.along[i]) * t
 		end
 	end
-	return best, bestS, bestI, bestT
+	if bestI == 0 then
+		return best, 0, 1, 0
+	end
+	local along = line.along
+	return best, along[bestI] + (along[bestI + 1] - along[bestI]) * bestT, bestI, bestT
 end
 
 -- Point at arc length `s` of a polyline, with the unit direction there.
@@ -316,6 +404,8 @@ function TerrainLayers.voxelWater(
 	return level
 end
 
+-- What `voxels` writes for a material's name (World/TerrainWriter: Enum.Material); it always has Air.
+export type Palette = { [string]: any }
 export type Voxels = { materials: { { { string } } }, occupancy: { { { number } } } }
 -- Ground height at a column and an optional per-column record the material and water functions read (the Meadows
 -- keep their road / stream / lake lookups there so every column is probed once).
@@ -324,11 +414,27 @@ export type MaterialFn = (x: number, z: number, h: number, slope: number, info: 
 -- Water surface over a column with ground height `h`, or nil when the column is dry.
 export type WaterFn = (x: number, z: number, h: number, info: any) -> number?
 
+-- The columns of the last block `voxels` made.
+type Edge = {
+	material: MaterialFn, -- the terrain they belong to: its own material function
+	x0: number,
+	z1: number, -- where the block ended
+	nx: number,
+	nz: number,
+	heights: { { number } },
+	infos: { { any } },
+	levels: { { number } },
+}
+local edge: Edge? = nil
+
 -- Voxel block for Terrain:WriteVoxels (resolution 4): nx * ny * nz cells, cell [i][j][k] covers
 -- x0 + 4(i-1) .. x0 + 4i, yBottom + 4(j-1) .. yBottom + 4j, z0 + 4(k-1) .. z0 + 4k (map-relative studs).
 -- Ground fills each cell up to LIFT under the height at its centre column (drawn at the height); cells between the
--- ground and the water surface are water, filled the same way. Material names are strings; the writer converts them
--- to Enum.Material.
+-- ground and the water surface are water, filled the same way. Material names are strings; with `palette` (World/
+-- TerrainWriter) the cells hold its values instead (Enum.Material), a name it lacks is its Air.
+-- 2026-12-24: the layers a whole row of columns fills are one row copied, the air over a column is not walked, and a
+-- block north to south after another takes the columns they share from it: `sample` and `water` have to give the same
+-- answers for the same `material` function, and a record has to last until the block after the next.
 function TerrainLayers.voxels(
 	sample: SampleFn,
 	material: MaterialFn,
@@ -338,87 +444,196 @@ function TerrainLayers.voxels(
 	nx: number,
 	nz: number,
 	yBottom: number,
-	ny: number
+	ny: number,
+	palette: Palette?
 ): Voxels
 	local V = TerrainLayers.VOXEL
 	local LIFT = TerrainLayers.LIFT
-	-- heights, records and water (-inf: dry) at cell centres, with a one-cell ring for the slope and the lips of drops
-	local heights: { { number } } = {}
-	local infos: { { any } } = {}
-	local levels: { { number } } = {}
+	local HALF = V / 2
+	local air: any = "Air"
+	local waterMat: any = "Water"
+	if palette then
+		air = palette.Air
+		waterMat = palette.Water or air
+	end
+	-- heights, records and water (-inf: dry) at cell centres, with a one-cell ring for the slope and the lips of drops:
+	-- column (i, k) at [i + 1][k + 1] (the ring's corners are never read)
+	local heights: { { number } } = table.create(nx + 2)
+	local infos: { { any } } = table.create(nx + 2)
+	local levels: { { number } } = table.create(nx + 2)
+	-- a writer goes on where the last block of the same terrain ended: that block's two last columns of every row are this
+	-- one's two first
+	local before = edge
+	if before and not (before.material == material and before.x0 == x0 and before.z1 == z0 and before.nx == nx) then
+		before = nil
+	end
 	for i = 0, nx + 1 do
-		local row: { number }, info: { any }, wet: { number } = {}, {}, {}
-		for k = 0, nz + 1 do
-			local x, z = x0 + V * (i - 0.5), z0 + V * (k - 0.5)
-			local h, rec = sample(x, z)
-			row[k], info[k] = h, rec
-			wet[k] = water(x, z, h, rec) or -math.huge
+		local row: { number } = table.create(nz + 2, 0)
+		local info: { any } = table.create(nz + 2, false)
+		local wet: { number } = table.create(nz + 2, -math.huge)
+		local x = x0 + V * (i - 0.5)
+		local from, to = 0, nz + 1
+		if i == 0 or i == nx + 1 then
+			from, to = 1, nz -- (that block has no corners to give either)
+		elseif before then
+			local n = before.nz
+			local h0, i0, l0 = before.heights[i + 1], before.infos[i + 1], before.levels[i + 1]
+			for k = 0, 1 do
+				row[k + 1], info[k + 1], wet[k + 1] = h0[n + k + 1], i0[n + k + 1], l0[n + k + 1]
+			end
+			from = 2
 		end
-		heights[i], infos[i], levels[i] = row, info, wet
+		for k = from, to do
+			local z = z0 + V * (k - 0.5)
+			local h, rec = sample(x, z)
+			row[k + 1], info[k + 1] = h, rec
+			wet[k + 1] = water(x, z, h, rec) or -math.huge
+		end
+		heights[i + 1], infos[i + 1], levels[i + 1] = row, info, wet
 	end
 	local materials: { { { string } } } = table.create(nx)
 	local occupancy: { { { number } } } = table.create(nx)
 	for i = 1, nx do
-		local mi, oi = table.create(ny), table.create(ny)
-		for j = 1, ny do
-			mi[j], oi[j] = table.create(nz, "Air"), table.create(nz, 0)
-		end
+		local x = x0 + V * (i - 0.5)
+		local hw, hh, he = heights[i], heights[i + 1], heights[i + 2]
+		local lw, ll, le = levels[i], levels[i + 1], levels[i + 2]
+		local row = infos[i + 1]
+		-- this row's columns: material, filled top, water top (or -inf), ice bed (or nil), what fills their full layers
+		local mats: { any } = table.create(nz)
+		local tops: { number } = table.create(nz)
+		local base: { any } = table.create(nz)
+		local wholes: { number } = table.create(nz) -- its full layers
+		local full = ny -- layers every column of the row fills whole
 		for k = 1, nz do
-			local x, z = x0 + V * (i - 0.5), z0 + V * (k - 0.5)
-			local h = heights[i][k]
-			local info = infos[i][k]
-			local gx = (heights[i + 1][k] - heights[i - 1][k]) / (2 * V)
-			local gz = (heights[i][k + 1] - heights[i][k - 1]) / (2 * V)
-			local mat = material(x, z, h, math.sqrt(gx * gx + gz * gz), info)
-			local level: number? = if levels[i][k] > -math.huge then levels[i][k] else nil
+			local h = hh[k + 1]
+			local info = row[k + 1]
+			local gx = (he[k + 1] - hw[k + 1]) / (2 * V)
+			local gz = (hh[k + 2] - hh[k]) / (2 * V)
+			local mat: any = material(x, z0 + V * (k - 0.5), h, math.sqrt(gx * gx + gz * gz), info)
+			if palette then
+				mat = palette[mat] or air
+			end
+			mats[k] = mat
 			-- 2026-10-31: the filled tops, LIFT under the drawn ground, water and ice bed
 			local top = h - LIFT
-			local wet = if level then level - LIFT else nil
+			local under, fill = top, mat
 			-- S47: ice over water (frozen lakes and streams): the bed, water up to the ice, at least one full voxel
 			-- of ice under the top
+			local iceBed = if type(info) == "table" then info.iceBed else nil
+			if iceBed then
+				local bed = iceBed - LIFT
+				if bed < top - V * 1.5 then
+					under, fill = bed, info.bedMat or "Ground"
+					if palette then
+						fill = palette[fill] or air
+					end
+				end
+			elseif ll[k + 1] > -math.huge then
+				top = wetTop(h, ll[k + 1])
+				under = top
+			end
+			tops[k], base[k] = top, fill
+			local n = math.clamp(math.floor((under - yBottom) / V), 0, ny)
+			if n > 0 and (under - (yBottom + V * (n - 1))) / V < 1 then
+				n -= 1
+			end
+			wholes[k] = n
+			if n < full then
+				full = n
+			end
+		end
+		local mi: { { any } }, oi: { { number } } = table.create(ny), table.create(ny)
+		for j = 1, full do
+			mi[j], oi[j] = table.clone(base), table.create(nz, 1)
+		end
+		for j = full + 1, ny do
+			mi[j], oi[j] = table.create(nz, air), table.create(nz, 0)
+		end
+		for k = 1, nz do
+			local mat, top = mats[k], tops[k]
+			local fill, whole = base[k], wholes[k]
+			for j = full + 1, whole do
+				mi[j][k], oi[j][k] = fill, 1
+			end
+			local info = row[k + 1]
+			local level = ll[k + 1]
+			local wet: number? = if level > -math.huge then level - LIFT else nil
 			local bed = if type(info) == "table" and info.iceBed then info.iceBed - LIFT else nil
+			if bed and bed < top - V * 1.5 then
+				for j = whole + 1, ny do
+					local y = yBottom + V * (j - 1)
+					local solid = math.clamp((top - y) / V, 0, 1)
+					if solid <= 0 then
+						break
+					elseif y >= top - V * 1.5 then
+						mi[j][k], oi[j][k] = mat, solid
+					elseif bed - y >= V * 0.5 then
+						mi[j][k], oi[j][k] = fill, math.clamp((bed - y) / V, 0, 1)
+					else
+						mi[j][k], oi[j][k] = waterMat, 1
+					end
+				end
+				continue
+			end
 			-- 2026-12-08: the lip of a drop (lipLow): water cells over the low side's fill take its ground
 			local sill, sillMat = math.huge, mat
-			if level and not bed then
-				top = wetTop(h, level)
-				local low, side = lipLow(level, function(s: number): number
-					local a, c = i + LIP_SIDES[s][1], k + LIP_SIDES[s][2]
-					return math.max(heights[a][c], levels[a][c])
-				end)
-				if low then
+			if wet and not bed then
+				local low, side = math.huge, 0
+				for s = 1, 4 do
+					local t: number
+					if s == 1 then
+						t = math.max(he[k + 1], le[k + 1])
+					elseif s == 2 then
+						t = math.max(hw[k + 1], lw[k + 1])
+					elseif s == 3 then
+						t = math.max(hh[k + 2], ll[k + 2])
+					else
+						t = math.max(hh[k], ll[k])
+					end
+					if t < low then
+						low, side = t, s
+					end
+				end
+				if low < level - V then
 					local a, c = i + LIP_SIDES[side][1], k + LIP_SIDES[side][2]
+					local ground = heights[a + 1][c + 1]
 					sill = low - LIFT
 					sillMat = material(
 						x0 + V * (a - 0.5),
 						z0 + V * (c - 0.5),
-						heights[a][c],
-						(level - heights[a][c]) / V,
-						infos[a][c]
+						ground,
+						(level - ground) / V,
+						infos[a + 1][c + 1]
 					)
+					if palette then
+						sillMat = palette[sillMat] or air
+					end
 				end
 			end
-			for j = 1, ny do
+			for j = whole + 1, ny do
 				local y = yBottom + V * (j - 1)
 				local solid = math.clamp((top - y) / V, 0, 1)
-				if bed and bed < top - V * 1.5 then
-					if solid <= 0 then
-						continue
-					elseif y >= top - V * 1.5 then
-						mi[j][k], oi[j][k] = mat, solid
-					elseif bed - y >= V * 0.5 then
-						mi[j][k], oi[j][k] = info.bedMat or "Ground", math.clamp((bed - y) / V, 0, 1)
-					else
-						mi[j][k], oi[j][k] = "Water", 1
-					end
-				elseif solid >= 0.5 or (solid > 0 and wet == nil) then
+				if solid >= 0.5 or (solid > 0 and wet == nil) then
 					mi[j][k], oi[j][k] = mat, solid
 				elseif wet and y < wet then
-					mi[j][k], oi[j][k] = if y + V / 2 > sill then sillMat else "Water", math.clamp((wet - y) / V, 0, 1)
+					mi[j][k], oi[j][k] = if y + HALF > sill then sillMat else waterMat, math.clamp((wet - y) / V, 0, 1)
+				elseif solid <= 0 then
+					break
 				end
 			end
 		end
 		materials[i], occupancy[i] = mi, oi
 	end
+	edge = {
+		material = material,
+		x0 = x0,
+		z1 = z0 + V * nz,
+		nx = nx,
+		nz = nz,
+		heights = heights,
+		infos = infos,
+		levels = levels,
+	}
 	return { materials = materials, occupancy = occupancy }
 end
 

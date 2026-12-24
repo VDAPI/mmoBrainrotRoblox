@@ -64,7 +64,7 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 	local started = os.clock()
 	local filler = FillerTerrain.get()
 	local terrain = Workspace.Terrain
-	local enums: { [string]: Enum.Material } = {}
+	local enums: { [string]: Enum.Material } = { Air = Enum.Material.Air }
 	for _, name in FillerTerrain.MATERIALS do
 		enums[name] = (Enum.Material :: any)[name]
 	end
@@ -90,13 +90,17 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 			if insideOne(rects, bx, bz, B) then
 				continue
 			end
+			local fills = filler.fillsIn(bx, bz, bx + B, bz + B)
+			if not fills then
+				continue
+			end
 			-- which columns are filler (cell centres)
 			local mask: { { boolean } } = table.create(n)
 			local count = 0
 			for i = 1, n do
 				local row = table.create(n, false)
 				for k = 1, n do
-					if filler.classify(bx + VOXEL * (i - 0.5), bz + VOXEL * (k - 0.5)) == "filler" then
+					if fills(bx + VOXEL * (i - 0.5), bz + VOXEL * (k - 0.5)) then
 						row[k] = true
 						count += 1
 					end
@@ -108,7 +112,7 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 			end
 			local top = filler.blockTop(bx, bz, B, B)
 			local ny = (top - bottom) // VOXEL
-			local block = filler.voxels(bx, bz, n, n, bottom, ny)
+			local block = filler.voxels(bx, bz, n, n, bottom, ny, enums)
 			local min = Vector3.new(bx, bottom, bz)
 			local region = Region3.new(min, min + Vector3.new(B, ny * VOXEL, B))
 			local oldMats: any, oldOcc: any = nil, nil
@@ -116,27 +120,21 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 				oldMats, oldOcc = terrain:ReadVoxels(region, VOXEL)
 				merged += 1
 			end
-			local mats: { { { Enum.Material } } } = table.create(n)
-			local occ: { { { number } } } = table.create(n)
-			for i = 1, n do
-				local mi, oi = table.create(ny), table.create(ny)
-				local row = mask[i]
-				for j = 1, ny do
-					local names = block.materials[i][j]
-					local fills = block.occupancy[i][j]
-					local m, o = table.create(n), table.create(n)
-					for k = 1, n do
-						if row[k] then
-							m[k] = enums[names[k]] or Enum.Material.Air
-							o[k] = fills[k]
-						else
-							m[k] = oldMats[i][j][k]
-							o[k] = oldOcc[i][j][k]
+			-- the filler's block with the columns that are not its own as they stand
+			local mats: { { { any } } }, occ = block.materials, block.occupancy
+			if oldMats then
+				for i = 1, n do
+					local row = mask[i]
+					local mi, oi, was, wasOcc = mats[i], occ[i], oldMats[i], oldOcc[i]
+					for j = 1, ny do
+						local m, o, wm, wo = mi[j], oi[j], was[j], wasOcc[j]
+						for k = 1, n do
+							if not row[k] then
+								m[k], o[k] = wm[k], wo[k]
+							end
 						end
 					end
-					mi[j], oi[j] = m, o
 				end
-				mats[i], occ[i] = mi, oi
 			end
 			local t = os.clock()
 			terrain:WriteVoxels(region, VOXEL, mats, occ)
