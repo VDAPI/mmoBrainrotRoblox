@@ -337,7 +337,7 @@ for n in ('armor', 'armorb', 'armorx'):
 # Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names, or `<theme or model>:<part>`,
 # which wins (0 / '' = none)
 CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06,
-         'den:beam': 0.87, 'den:water': 0.25, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
+         'den:beam': 0.87, 'den:water': 0.1, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
          # the Abandoned Mine
          'cave_mine_shaftlight_01:beam': 0.965, 'cave_mine_airshaft_01:ray': 0.98,
          # the Wyvern Lair
@@ -350,7 +350,7 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
-      'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
+      'den:water': '', 'den:fall': 'waterfall', 'den:fall2': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',

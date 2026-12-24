@@ -11,18 +11,18 @@ D = json.load(open(sys.argv[1])); half, st, FL, CE = D['half'], D['step'], D['fl
 ROOM = {r['i']: r for r in D['rooms']}
 # colour: hex, Roblox material, glow (Neon), alpha
 C = {
-    'bark': ('#5A4534', 'Wood'), 'bark_d': ('#35291F', 'Wood'), 'bark_l': ('#7A6148', 'Wood'),
+    'bark': ('#5A4534', 'Wood'), 'bark_d': ('#382B20', 'Wood'), 'bark_l': ('#6E5740', 'Wood'),
     'rock': ('#4C566A', 'Slate'), 'rock_d': ('#2A3040', 'Basalt'), 'rock_l': ('#66728A', 'Slate'),
     'wolf': ('#3E393C', 'Wood'), 'wolf_l': ('#8890A6', 'Wood'), 'wolf_d': ('#262429', 'Wood'),
     'moon': ('#54648A', 'Slate'), 'moon_g': ('#8FA9DE', 'Neon', .78), 'moon_s': ('#6480B8', 'Neon', .6), 'beam': ('#8FAEE8', 'Neon', .8, .13),
     'fur': ('#5B4838', 'Fabric'), 'fur_d': ('#3A2E27', 'Fabric'), 'fur_l': ('#85705A', 'Fabric'),
-    'bone': ('#BDB59E', 'SmoothPlastic'), 'pelt': ('#A08A6B', 'Fabric'), 'bark_x': ('#241A14', 'Wood'), 'hole': ('#0D0C10', 'SmoothPlastic'),
+    'bone': ('#847B66', 'Limestone'), 'bone_l': ('#9C927A', 'Limestone'), 'bone_d': ('#564D40', 'Limestone'), 'pelt': ('#A08A6B', 'Fabric'), 'bark_x': ('#241A14', 'Wood'), 'hole': ('#0D0C10', 'SmoothPlastic'),
     'plank': ('#5D4630', 'WoodPlanks'), 'iron': ('#2B2D33', 'Metal'), 'canvas': ('#9A8D74', 'Fabric'), 'canvas_d': ('#4B4A48', 'Fabric'),
     'fire': ('#F0621C', 'Neon', 1.5), 'fire_l': ('#FFB347', 'Neon', 1.7), 'lamp': ('#FFB35C', 'Neon', 2.0),
     'comb': ('#A86A1E', 'SmoothPlastic'), 'honey': ('#F0982A', 'Neon', 1.5), 'honey_d': ('#C06F14', 'Neon', 1.0),
-    'cap': ('#76828E', 'SmoothPlastic'), 'stem': ('#5D5854', 'Fabric'), 'gill': ('#7FDCE6', 'Neon', 1.7),
+    'cap': ('#46505C', 'Sand'), 'stem': ('#77736A', 'Fabric'), 'gill': ('#7FDCE6', 'Neon', 1.7),
     'fern': ('#3F6650', 'Fabric'), 'moss': ('#3C5238', 'Grass'),
-    'water': ('#44809C', 'SmoothPlastic', 0, .75), 'foam': ('#8FB2C4', 'SmoothPlastic'),
+    'water': ('#24505F', 'Ice'), 'water_l': ('#5E93A3', 'Ice'), 'fall': ('#7DAFBC', 'Ice'), 'fall2': ('#7DAFBC', 'Ice'), 'foam': ('#9DB9C0', 'Sand'),
     'leaf': ('#5E4A30', 'Fabric'),
 }
 G = {}
@@ -33,9 +33,9 @@ MERGE = {
     'camp': {'bark_d': 'bark', 'bark_l': 'bark', 'plank': 'bark', 'fur_d': 'fur', 'fur_l': 'fur', 'canvas_d': 'fur', 'rock_l': 'rock', 'hole': 'iron', 'lamp': 'fire_l'},
     'nest': {'fur_l': 'fur', 'fur_d': 'fur', 'honey_d': 'honey', 'hole': 'bark_x', 'bone': 'pelt'}, 'taproot': {'honey_d': 'honey', 'hole': 'bark_d'},
     'comblet': {'honey_d': 'honey', 'hole': 'comb', 'bark_l': 'bark', 'bark_d': 'bark'}, 'bed': {'bark_l': 'bark', 'bark_d': 'bark', 'hole': 'fur_d', 'fur_l': 'fur'},
-    'antlers': {'fur_l': 'fur', 'hole': 'fur_d'}, 'door': {'bark_l': 'bark', 'rock': 'bark_d'}, 'wallroots': {'bark_l': 'bark'}, 'ferns': {'rock': 'moss'}, 'phase_01': _bark, 'phase_02': _bark, 'phase_03': _bark,
-    'spring': {'bark_l': 'bark', 'rock_l': 'rock', 'rock_d': 'rock'}, 'fungi_01': {'bark_l': 'bark', 'bark_d': 'bark', 'moss': 'bark', 'stem': 'bark'}, 'fungi_02': {'moss': 'stem'},
-    'litter': {'bone': 'fur_l', 'bark_l': 'leaf'}, 'moonstone': {'bark_l': 'bark'}, 'beast': {'hole': 'fur_d'}, 'wagon': {'bark_d': 'iron', 'hole': 'iron'},
+    'antlers': {'fur_l': 'fur', 'hole': 'fur_d'}, 'door': {'rock': 'bark_d'}, 'ferns': {'rock': 'moss'}, 'phase_01': _bark, 'phase_02': _bark, 'phase_03': _bark,
+    'spring': {'rock_l': 'rock'}, 'fungi_01': {'bark_l': 'stem', 'bark_d': 'bark', 'moss': 'bark'}, 'fungi_02': {'moss': 'stem'},
+    'litter': {'bone': 'fur_l', 'bark_l': 'leaf'}, 'moonstone': {'bark_l': 'bark'}, 'beast': {}, 'wagon': {'bark_d': 'iron', 'hole': 'iron'},
 }
 
 
@@ -255,14 +255,29 @@ def root(m, P, rad, seed=0, n=8, k=3, strands=1, sm='bark_d', M=None, wob=.13, s
     R = []
     for i in range(N):
         t = i / (N - 1) * (len(rad) - 1); a = min(int(t), len(rad) - 2); R.append((rad[a] + (rad[a + 1] - rad[a]) * (t - a)) * (1 + q.uniform(-wob, wob)))
-    tube(m, W, R, n, M=M)
     up = None; fr = []
     for i, p in enumerate(W):
         t = (W[min(i + 1, N - 1)] - W[max(i - 1, 0)]).normalized(); up = up or t.orthogonal().normalized()
         u = (up - t * up.dot(t)).normalized(); up = u; fr.append((u, t.cross(u)))
-    for s in range(strands):
-        ph = q.uniform(0, 6.3); tw = q.choice((-1, 1)) * q.uniform(.22, .42); f = q.uniform(.3, .42)
-        tube(sm if s % 2 == 0 else 'bark_l', [W[i] + (fr[i][0] * math.cos(ph + tw * i) + fr[i][1] * math.sin(ph + tw * i)) * R[i] * .84 for i in range(N)], [r * f for r in R], sn, M=M, caps=False)
+    if n < 6:  # a thin one: plain
+        tube(m, W, R, n, M=M); return W
+    # fibres twisting along the root: a broad worn back in one of two tones, dark furrows between them
+    K = (5 if n > 6 else 4) - (strands == 0); tw = q.choice((-1, 1)) * q.uniform(.1, .2); ph = q.uniform(0, 6.3); wide = [q.uniform(.44, .72) for _ in range(K)]; high = [q.uniform(.9, 1.14) for _ in range(K)]
+    tones = (m, 'bark_l', m, 'bark_l', 'bark') if m != 'bark_d' else ('bark_d', 'bark', 'bark_d', 'bark', 'bark_d')
+    if m == 'bark_l':
+        tones = ('bark_l', 'bark', 'bark_l', 'bark', 'bark_l')
+    on = lambda i, a, h: W[i] + (fr[i][0] * math.cos(a) + fr[i][1] * math.sin(a)) * R[i] * h
+    lift = lambda i, j: high[j] * (1 + .1 * math.sin(i * .9 + j * 2.1))
+    an = lambda i, j, e: ph + tw * i + 2 * pi * (j + e) / K
+    for j in range(K):
+        l = (j + 1) % K; w = wide[j]
+        A = [v for i in range(N) for v in (on(i, an(i, j, 0), lift(i, j)), on(i, an(i, j, w), lift(i, j)))]
+        add(tones[j], A, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(N - 1)], True, M)
+        B = [v for i in range(N) for v in (on(i, an(i, j, w), lift(i, j)), on(i, an(i, j, (w + 1) / 2), .7), on(i, an(i, j, 1), lift(i, l)))]
+        add('bark_d', B, [(3 * i + e, 3 * i + 1 + e, 3 * i + 4 + e, 3 * i + 3 + e) for i in range(N - 1) for e in (0, 1)], False, M)
+    for i in (0, N - 1):
+        if R[i] > .5:
+            c = [on(i, an(i, j, e), lift(i, j)) for j in range(K) for e in (0, wide[j])]; add('bark_d', c, [tuple(range(2 * K))[::1 if i else -1]], False, M)
     return W
 
 
@@ -288,19 +303,21 @@ def rib(room, start, bearing, r=3, seed=0, foot=None, top=None):
         d += 1
     f = foot or max(core + r + 3.4, min(core + 9, d - 3))
     F = Vector((math.cos(a) * f, math.sin(a) * f)); S = Vector(start); side = Vector((-math.sin(a), math.cos(a)))
-    P = []; n = max(3, int((F - S).length / 11)); amp = q.choice((-1, 1)) * q.uniform(3, 6)
+    P = []; n = max(3, int((F - S).length / 15)); amp = q.choice((-1, 1)) * q.uniform(3, 6)
     if top is not None:
         P.append((S.x, -S.y, top))
+    else:  # a thin tip deep in the rock: it comes out of the vault swelling, never cut
+        b = S - (F - S).normalized() * 9; P.append((b.x, -b.y, (ceil_at(R['x'] + b.x, R['z'] + b.y) or ceil_at(R['x'] + S.x, R['z'] + S.y)) + r * 2.6))
     for i in range(n):
         t = (i + (.45 if top is not None else 0)) / n * .93; p = S + (F - S) * t + side * amp * math.sin(t * pi * 2) * (1 - t * .5)
         c = ceil_at(R['x'] + p.x, R['z'] + p.y)
         if c is None:
             continue
-        P.append((p.x, -p.y, c + r * 1.7 if i == 0 and top is None else c - r * (.25 + .5 * (i % 2)) + q.uniform(-.5, .8)))  # the end is in the rock
+        P.append((p.x, -p.y, c + r * .8 if i == 0 and top is None else c - r * (.25 + .5 * (i % 2)) + q.uniform(-.5, .8)))  # the end is in the rock
     fl = cellat(R['x'] + F.x, R['z'] + F.y)[0]; c = min(P[-1][2], (ceil_at(R['x'] + F.x, R['z'] + F.y) or 30)); inn = F * ((f - 1.2) / f)
     H = max(16.5, c - fl) * .62 + fl
     P += [(inn.x, -inn.y, max(H, fl + 15)), (F.x + side.x * amp * .3, -(F.y + side.y * amp * .3), fl + 7.5), (F.x, -F.y, fl + .8)]
-    root('bark', P, [r * .75, r, r * .95, r * .85, r * 1.0], seed, 7, 2, 2 if r > 3.1 else 1, sn=3)
+    root('bark', P, [r * (.3 if top is None else .7), r * .85, r, r * .95, r * .85, r * 1.0], seed, 7, 2, int(r > 3.3 and room == 2))
     o = F.normalized()
     for k, (u, v) in enumerate(((-6.4, 1.5), (6.4, 1.8), (1.0, 6.0))):  # toes along the wall and into it
         e = F + side * u * r / 3 + o * v; b = F + (e - F) * .45
@@ -316,22 +333,32 @@ def twigs(room, spots, seed):
         cs = [ceil_at(R['x'] + x + i, R['z'] + z + j) for i in (-2, 0, 2) for j in (-2, 0, 2)]; cs = [c for c in cs if c]
         if not cs:
             continue
-        rock('bark_d', (x, -z, max(cs) + 1.4), (3.4, 3, 2.6), seed * 9 + int(x), 11)
-        for k in range(5):
-            g = 2 * pi * k / 5 + q.uniform(-.4, .4); a, b = x + math.cos(g) * 1.9, z + math.sin(g) * 1.7; c = ceil_at(R['x'] + a, R['z'] + b); f = cellat(R['x'] + a, R['z'] + b)
+        rock('bark_d', (x, -z, max(cs) + 2.4), (3.6, 3.2, 3.8), seed * 9 + int(x), 11)
+        for k in range(4):
+            g = 2 * pi * k / 4 + q.uniform(-.4, .4); a, b = x + math.cos(g) * 1.9, z + math.sin(g) * 1.7; c = ceil_at(R['x'] + a, R['z'] + b); f = cellat(R['x'] + a, R['z'] + b)
             if c is None or not f:
                 continue
             L = min((13, 6.5, 10, 5, 8.5)[k] * q.uniform(.85, 1.15), c - f[0] - 14.8)
             if L < 2.5:
                 continue
             ph, am = q.uniform(0, 6), .1 * L; P = []
-            for t in (0, .3, .42, .55, .68, .8, .9, 1):  # .36 = the skin of the ceiling
+            for t in (0, .3, .45, .62, .8, 1):  # .36 = the skin of the ceiling
                 u = max(0, (t - .3) / .7); P.append(Vector((a + math.cos(g) * u * L * .16 + math.sin(ph + u * 5) * am * u, -b - math.sin(g) * u * L * .16 + math.cos(ph + u * 4) * am * u, c + 5.5 * (1 - t / .3) if t < .3 else c + .3 - u * L)))
-            w = .75 + .05 * L; tube('bark_d' if k % 2 else 'bark', P, [w * h for h in (1, 1.05, .8, .5, .42, .3, .2, .03)], 4, caps=False)
-            for i, e in ((4, 1), (5, -1)):
+            w = .75 + .05 * L; tube('bark_d' if k % 2 else 'bark', P, [w * h for h in (1, 1.05, .8, .5, .32, .03)], 4, caps=False)
+            for i, e in ((3, 1), (4, -1)):
                 p = P[i]; v = Vector((math.cos(g + e * 1.3), -math.sin(g + e * 1.3), 0)); h = min(L * .3, p.z - f[0] - 14.6)
                 if h > .6:
                     tube('bark_d' if k % 2 else 'bark', [p + Vector((0, 0, .3)), p + v * h * .4 - Vector((0, 0, h * .35)), p + v * h * .5 - Vector((0, 0, h))], [w * .3, w * .2, .02], 3, caps=False)
+
+
+def crown(room, x, z, rx, rz, deep, seed, arms=6):
+    """the underside of a stump in the vault: folds of root running together, so the great roots start in wood"""
+    q = random.Random(seed); R = ROOM[room]; c = max(ceil_at(R['x'] + x + i, R['z'] + z + j) or 0 for i in (-6, 0, 6) for j in (-6, 0, 6))
+    e = lambda a, r, h: (x + math.cos(a) * rx * r, -z + math.sin(a) * rz * r, c + h)
+    lathe('bark_d', [(1.1, 4), (.95, 0), (.62, -deep * .5), (.3, -deep * .8), (.02, -deep * .9)], 10, at(x, -z, c, s=(rx, rz, 1)), wob=.1, seed=seed)
+    for k in range(arms):
+        a = 2 * pi * k / arms + q.uniform(-.15, .15); t = q.uniform(.25, .7) * q.choice((-1, 1)); h = q.uniform(.85, 1.25)
+        root('bark' if k % 3 else 'bark_l', [e(a + t * .05, 1.25, 3), e(a + t * .5, .66, -deep * .55), e(a + t, .34, -deep * .9), e(a + t * 1.5, .16, -deep * 1.12 - h * 2), e(a + t * 1.8, .22, -deep * 1.12 - h * 4.5)], [1.2, 2.1, 1.5, .7, .05], seed + k, 6, 2)
 
 
 def vault_threshold():
@@ -343,6 +370,7 @@ def vault_threshold():
 def vault_feeding():
     for k, (s, b, r) in enumerate((((10, -20), 82, 2.8), ((-10, -20), 122, 3.2), ((-10, -20), 186, 3.0), ((-10, -20), 222, 3.4), ((10, -20), 286, 3.0), ((10, -20), 344, 3.2))):
         rib(2, s, b, r, 20 + k, top=44)
+    crown(2, 0, -20, 15, 9, 5.5, 26)
     twigs(2, ((-27, -30), (22, 18), (30, -30)), 5)
 
 
@@ -352,7 +380,7 @@ def vault_bear():
     lathe('bark', [(16, c + 5), (13.5, c - 1), (10, c - 5), (6.8, c - 9), (4.2, c - 12), (2.2, c - 15), (.1, c - 18)], 12, wob=.12, seed=4)
     for k in range(9):  # the folds of the bole
         a = 2 * pi * k / 9; e = lambda r, w=0: (math.cos(a + w) * r, math.sin(a + w) * r)
-        tube('bark_d' if k % 2 else 'bark_l', spline([(*e(14.5), c + 3), (*e(10.4, .1), c - 5), (*e(6, .3), c - 10), (*e(2.4 + k % 3, .7), c - 17 - k % 3 * 2), (*e(3.5 + k % 3, .9), c - 21 - k % 4)], 2), [2, 2, 1.8, 1.6, 1.4, 1.1, .8, .5, .1], 5, caps=False)
+        tube('bark_d' if k % 2 else 'bark_l', spline([(*e(14.5), c + 3), (*e(10.4, .1), c - 5), (*e(6, .3), c - 10), (*e(2.4 + k % 3, .7), c - 17 - k % 3 * 2), (*e(3.5 + k % 3, .9), c - 21 - k % 4)], 2), [2, 2, 1.8, 1.6, 1.4, 1.1, .8, .5, .1], 4, caps=False)
     for k, (b, r) in enumerate(((46, 3.4), (72, 3.0), (103, 3.6), (133, 3.2), (182, 3.4), (241, 3.4), (296, 3.6), (351, 3.4))):
         a = math.radians(b); rib(3, (math.cos(a) * 8, math.sin(a) * 8), b, r, 40 + k, top=c - 3)
     twigs(3, ((28, 22), (-26, 14), (38, -14)), 6)
@@ -374,13 +402,14 @@ def vault_moon():
 def vault_wet():
     for k, (b, r) in enumerate(((8, 2.6), (47, 2.8), (124, 2.8), (178, 2.6), (206, 2.4), (252, 2.6), (318, 2.8))):
         a = math.radians(b); rib(5, (math.cos(a) * 14, math.sin(a) * 14), b, r, 120 + k)
+    crown(5, 0, 0, 15, 14, 5, 126)
     twigs(5, ((22, 24), (-26, 14), (4, -26)), 8)
 
 
 def door():
     """a passage grown over with roots: 23 studs clear, 15 high"""
     for s in (-1, 1):
-        root('bark', [(s * 17, 1, -3), (s * 14.4, 0, 3), (s * 13.6, -.5, 9), (s * 11, 0, 15.5), (s * 4, 0, 18.6), (-s * 5, 1.4, 19), (-s * 13, 3, 21)], [2.4, 1.9, 1.7, 1.7, 1.5, 1.2, .8], 5 + s, 7, 2, 1)
+        root('bark', [(s * 17, 1, -3), (s * 14.4, 0, 3), (s * 13.6, -.5, 9), (s * 11, 0, 15.5), (s * 4, 0, 18.6), (-s * 5, 1.4, 19), (-s * 13, 3, 21)], [2.4, 1.9, 1.7, 1.7, 1.5, 1.2, .8], 5 + s, 6, 2, 1)
         root('bark_d', [(s * 20, 2, -3), (s * 17.5, 1.5, 6), (s * 15.5, 1, 14), (s * 9, 2, 20), (0, 3.5, 23)], [1.8, 1.5, 1.4, 1.2, .9], 9 + s, 5, 2, 0)
         tube('bark', spline([(s * 14.4, -.2, 4), (s * 14.2, -3.6, 1.4), (s * 15.6, -6.6, -1.4)], 2), [1.2, 1.1, .9, .6, .2], 6)
         rock('rock', (s * 18.5, .5, .8), (3, 2.6, 3), 11 + s, 11)
@@ -432,7 +461,7 @@ def moonstone():
     hull('rock_d', [S(-.5, 1.45, h) for h in (-.1, .14)] + [S(.42, 1.5, h) for h in (-.1, .14)] + [S(-.2, .2, .1), S(.24, .3, .1), S(.02, -1.05, .02)])
     for k, P in enumerate(([(-21, 6, 13), (-14.5, -4, 12), (-9.4, -10, 7), (-7.4, -12, 1), (-10, -14, -2)], [(22, 6, 12), (15, -4, 12.4), (9.4, -9, 9), (9, -12.4, 3), (12.5, -14, -2)],
                            [(12, 4, 16.6), (5, -3.6, 16.4), (-2, -9.4, 14), (-8, -9.6, 9.6), (-13, -9, 3), (-17, -10, -2)])):
-        root('bark', P, [1.9, 1.7, 1.4, .8], 90 + k, 7, 3, 1)
+        root('bark', P, [1.9, 1.7, 1.4, .8], 90 + k, 6, 3, 1)
     for x, y, h, r in ((-12.5, -10, 5.5, 1.1), (-14.8, -9, 3.4, .8), (14.6, -10.4, 6.4, 1.2), (17, -9.4, 3.8, .8), (13, -12, 2.6, .6), (-23.5, -2.5, 6, 1)):  # shards
         hull('moon', [(x + math.cos(t) * r, y + math.sin(t) * r, z) for t in [k * pi / 2.5 for k in range(5)] for z in (-1, h * .7)] + [(x + r * .3, y, h)])
 
@@ -518,8 +547,8 @@ def antlers():
     """a heap of shed antlers and furs the werewolves drag to the stone"""
     rock('fur_d', (0, .5, -.1), (6, 3.6, 1.6), 3, 13); rock('fur', (-2, -.4, .7), (3.2, 2.4, 1.1), 5, 12); rock('fur_l', (2.4, .4, .7), (2.8, 2, 1), 6, 12)
     q = random.Random(5)
-    for k in range(7):
-        M = at(-4 + k * 1.35, q.uniform(-1, 1.6), .7, rz=q.uniform(-70, 70), rx=q.uniform(-30, 20), ry=q.uniform(-40, 40), s=q.uniform(.9, 1.35))
+    for k in range(5):
+        M = at(-3.8 + k * 1.9, q.uniform(-1, 1.6), .7, rz=q.uniform(-70, 70), rx=q.uniform(-30, 20), ry=q.uniform(-40, 40), s=q.uniform(.9, 1.35))
         tube('bone', spline([(0, 0, 0), (.6, 0, 2), (2.2, 0, 3.6), (2.6, 0, 5.8)], 2), [.36, .33, .3, .27, .22, .16, .03], 4, M=M)
         for z, x, e in ((1.4, .4, (-1.2, 2.8)), (2.9, 1.5, (.4, 5)), (3.8, 2.3, (4.2, 4.6))):
             tube('bone', [(x, 0, z), ((x + e[0]) / 2 + .1, .2, (z + e[1]) / 2 - .2), (e[0], .3, e[1])], [.24, .19, .02], 3, M=M)
@@ -555,7 +584,7 @@ def nest():
     q = random.Random(8); n = 11
     for k in range(n):
         a = math.radians(-26 + 232 * k / (n - 1)); x, y = math.cos(a) * 12.5, 9 + math.sin(a) * 7; h = 25 + q.uniform(-3, 3) - (4 if k in (0, n - 1) else 0)
-        root('bark', [(x * 1.28, y - 1, -3), (x * 1.04, y, 4), (x, y, 12), (x * .92, y, 19), (x * 1.06, y + .6, h)], [3.4, 2.9, 2.7, 2.6, 2.2], 200 + k, 6, 2, 1, 'bark_d' if k % 2 else 'bark_l')
+        root('bark', [(x * 1.28, y - 1, -3), (x * 1.04, y, 4), (x, y, 12), (x * .92, y, 19), (x * 1.06, y + .6, h)], [3.4, 2.9, 2.7, 2.6, 2.2], 200 + k, 6, 2, 0)
     N, K = 15, 7  # the hollow behind the combs: folds of dark bark, closed over the head
     def wall(u, v):
         a = math.radians(-14 + 208 * u); g = 1 + .1 * math.sin(u * 31 + v * 2.2) + .05 * math.sin(u * 13 - v * 7); d = g * (1 if v < .72 else 1 - (v - .72) * 2.2); return (math.cos(a) * 11.4 * d, 8.6 + math.sin(a) * 6.2 * d, -2 + 28 * v + 1.2 * math.sin(u * 17))
@@ -591,13 +620,13 @@ def nest():
             k = min(K, int(round(v * K))); p = P[k]; e = (1, .92, .86, .82, .8, .82, .88, 1.0, 1.02, .94, .84, .74)[min(11, int(v * 11.99))]  # legs before and behind, a narrow waist
             return Vector((x0 + (u - .5) * wide * e * grow * (1 + .12 * math.sin(v * 9 + u * 5)) + 1.3 * math.sin(v * 3.2 + seed), p.y - .5 * math.sin(u * 13 + v * 4) - up, p.z + .42 * math.sin(u * 11 + seed + v * 3) + up * .6 - (hem[int(round(u * n))] * grow if v > .99 else 0)))
         sheet('pelt', f, n, K, off=.25)
-        for k in range(int(wide * 4)):  # the fringe: hem and flanks
+        for k in range(int(wide * 3)):  # the fringe: hem and flanks
             if k % 2:
                 u = g.random(); c = f(u, 1); d = Vector(((u - .5) * .8, -.12, -1))
             else:
                 u = g.choice((0, 1)); c = f(u, g.uniform(.45, .98)); d = Vector((u * 2 - 1, -.2, -.9))
             tuft('pelt', c, d, g.uniform(.4, 1.0), g.uniform(.4, .65))
-        for k in range(int(wide * 2.4)):  # locks lying on the pelt
+        for k in range(int(wide * 1.6)):  # locks lying on the pelt
             c = f(g.uniform(.12, .88), g.uniform(.45, .92), .12); tuft('pelt', c, (g.uniform(-.25, .25), -.16, -1), g.uniform(.8, 1.5), g.uniform(.3, .45))
     pelt(-3.4, 6.6, [(0, 1.6, 4.6), (0, -2.6, 4.9), (0, -5.4, 6.9), (0, -8.2, 6.6), (0, -9.0, 4.2), (0, -9.2, 1.9)], 3)
     pelt(8.8, 5.4, [(0, 1.4, 7.2), (0, -1.6, 9.8), (0, -4.6, 10.2), (0, -7.6, 9), (0, -8.4, 6.6)], 6, 6)
@@ -609,8 +638,8 @@ def taproot():
     for k in range(11):
         a = 2 * pi * k / 11; e = lambda r, w=0: (math.cos(a + w) * r, math.sin(a + w) * r)
         if math.sin(a) < -.1:  # the hall's side: free floor, the roots start over the head
-            root('bark', [(*e(5, .1), 15), (*e(6.2), 19), (*e(8.4, -.1), 28), (*e(13, -.2), 38)], [1.4, 2.2, 2.4, 2.2], 400 + k, 6, 2, 1, 'bark_d' if k % 2 else 'bark_l'); continue
-        root('bark', [(*e(12.5 if k % 2 else 10.4, .22), -2.5), (*e(9.4, .16), 2), (*e(7.6, .06), 9), (*e(7.2), 18), (*e(8.6, -.1), 27), (*e(13, -.2), 38)], [1.2, 2.2, 2.6, 2.5, 2.4, 2.2], 400 + k, 6, 2, 1, 'bark_d' if k % 2 else 'bark_l')
+            root('bark', [(*e(5, .1), 15), (*e(6.2), 19), (*e(8.4, -.1), 28), (*e(13, -.2), 38)], [1.4, 2.2, 2.4, 2.2], 400 + k, 6, 2, 0); continue
+        root('bark', [(*e(12.5 if k % 2 else 10.4, .22), -2.5), (*e(9.4, .16), 2), (*e(7.6, .06), 9), (*e(7.2), 18), (*e(8.6, -.1), 27), (*e(13, -.2), 38)], [1.2, 2.2, 2.6, 2.5, 2.4, 2.2], 400 + k, 6, 2, 0)
     comb((1.8, -8.6, 24), 2.4, 8, 9); comb((-3.4, -8, 23), 1.7, 5.4, 10)
 
 
@@ -631,19 +660,47 @@ def bed():
 
 
 # ------------------------------------------------------------------------------------------------------ Feeding Pit
+def blade(P, w, d, seed, cracks=2):
+    """a rib: a curved blade w wide along the spine and d thick: pale worn back, darker edges, dark hollow inside, torn ends, cracks"""
+    q = random.Random(seed); P = [Vector(p) for p in P]; N = len(P); V = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, N - 1)] - P[max(i - 1, 0)]).normalized(); u = (Vector((1, 0, 0)) - t * t.x).normalized(); o = t.cross(u)
+        if o.y * (p.y - .5) < 0:
+            o = -o
+        e = i / (N - 1); k = w * (.72 + .5 * math.sin(pi * min(1, e * 1.15)) - .35 * e) * q.uniform(.9, 1.1); h = d * (1.1 - .45 * e)
+        V.append([p - u * k * .5 + o * h * .1, p - u * k * .2 + o * h * .5, p + u * k * .26 + o * h * .46, p + u * k * .5 + o * h * .05, p + u * k * .3 - o * h * .5, p - u * k * .3 - o * h * .5])
+    side = 1 if P[-1].y > .5 else -1
+    for m, js in (('bone_l', (1,)), ('bone', (0, 2)), ('bone_d', (3, 4, 5))):
+        add(m, [v for r in V for v in r], [(6 * i + j, 6 * i + (j + 1) % 6, 6 * i + 6 + (j + 1) % 6, 6 * i + 6 + j)[::side] for i in range(N - 1) for j in js], False)
+    for r, g in ((V[0], -1), (V[-1], 1)):  # splinters at the ends
+        t = (P[1] - P[0]).normalized() * -1 if g < 0 else (P[-1] - P[-2]).normalized()
+        add('bone_d', r, [tuple(range(6)), tuple(range(5, -1, -1))]); add('bone', [r[1], r[2], r[4], (r[1] + r[4]) / 2 + t * q.uniform(.5, 1.1)], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 3, 1), (1, 3, 2), (2, 3, 0)])
+    for _ in range(cracks):  # a crack runs across the back
+        i = q.randrange(1, N - 1); a, b = V[i][1], V[i][2]; t = (P[i + 1] - P[i]) * q.uniform(.1, .6); o = ((a + b) / 2 - P[i]).normalized() * .05; f = (P[i + 1] - P[i]).normalized() * .2; u = (b - a) * .15
+        add('bone_d', [a - u + t + o, a + (b - a) * .45 + t + f * 2.4 + o, b + u + t - f + o, a + (b - a) * .5 + t + f * .6 + o], [(0, 1, 2, 3), (3, 2, 1, 0)])
+
+
 def beast():
-    """the clean skeleton of an ancient beast along the wall: skull with tusks, 40 long, ribs 15 high"""
-    S = spline([(-15.6, 1.6, 6.4), (-12.4, .8, 9.6), (-8, 0, 13), (-2, .4, 15), (5, .6, 14.6), (12, .8, 11.4), (18, 0, 6.4), (23, -1, 2)], 4); N = len(S)
-    tube('bone', S, [1.0] * (N - 8) + [.95, .85, .75, .65, .5, .4, .3, .15], 6)
-    for i in range(0, N, 1):
-        p = S[i]; f = 1 if i < N - 7 else .5; tube('bone', [p + Vector((0, 0, .4)), p + Vector((.5, 0, 2.6 * f))], [.6 * f, .12], 4)
+    """the clean skeleton of an ancient beast along the wall: skull with tusks, 40 long, ribs 15 high; old and cracked"""
+    q = random.Random(9); S = spline([(-15.6, 1.6, 6.4), (-12.4, .8, 9.6), (-8, 0, 13), (-2, .4, 15), (5, .6, 14.6), (12, .8, 11.4), (18, 0, 6.4), (23, -1, 2)], 3); N = len(S)
+    tube('bone_d', S, [.8] * (N - 6) + [.5, .4, .3, .25, .15, .08], 4, False)  # what is left between the vertebrae
+    for i in range(N - 1):
+        p, t = S[i], (S[i + 1] - S[i]); L = t.length; t = t / L; f = 1 if i < N - 7 else max(.28, (N - 1 - i) / 7); up = (Vector((0, 0, 1)) - t * t.z).normalized(); e = Vector((0, 1, 0)); c = p + t * L * .5 + up * q.uniform(-.15, .15)
+        hull('bone', [c + t * a * L * .41 + (up * math.cos(g) + e * math.sin(g)) * 1.12 * f * k for a, k in ((-1, 1.08), (1, .88)) for g in [2 * pi * j / 6 for j in range(6)]])
+        h = (2.9 if 3 < i < 13 else 2.1) * f * (q.choice((.35, .5)) if i in (5, 10, 14) else q.uniform(.85, 1.1)); b = c + up * .8 * f; l = t * .72 * f; v = e * .26 * f; tip = b + (up * .9 + t * .45) * h
+        add('bone', [b - l - v, b + l - v, b + l + v, b - l + v, tip - l * .7, tip + l * .5], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)]); add('bone_l', [tip - l * .7 - v * .7, tip + l * .5 - v * .7, tip + l * .5 + v * .7, tip - l * .7 + v * .7, tip + up * .3], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])
     for k in range(7):
-        p = S[8 + int(k * 1.9)]; w = 6.6 - abs(k - 2.5) * .75; g = math.radians(-6 + k * 5)
+        p = S[6 + int(k * 1.45)]; w = 6.6 - abs(k - 2.5) * .75
         for s in (-1, 1):
-            if (k, s) == (4, -1):  # one broken rib
-                tube('bone', spline([p, p + Vector((.4, s * w * .7, -1)), p + Vector((.8, s * w, -5))], 2), [.7, .7, .62, .55, .3], 5); continue
-            zf = p.z + 1.6
-            tube('bone', spline([p, p + Vector((.4, s * w * .75, -zf * .1)), p + Vector((1 + k * .2, s * w, -zf * .5)), p + Vector((1.4 + k * .3, s * w * .55, -zf))], 2), [.7, .74, .72, .66, .55, .42, .2], 5)
+            zf = p.z + 1.6; P = spline([p + Vector((0, s * .7, -.2)), p + Vector((.4, s * w * .75, -zf * .1)), p + Vector((1 + k * .2, s * w, -zf * .5)), p + Vector((1.4 + k * .3, s * w * .55, -zf))], 3)
+            wd = 1.75 - abs(k - 3) * .12
+            if (k, s) in ((4, -1), (6, 1)):  # snapped short
+                blade(P[:5], wd, .95, 70 + k); continue
+            if (k, s) in ((1, -1), (5, -1), (2, 1)):  # a piece has fallen out
+                g = 5 if k != 5 else 4; blade(P[:g], wd, .95, 80 + k, 1); blade([v + Vector((.35, 0, 0)) for v in P[g + 1:]], wd * .9, .85, 90 + k, 1); continue
+            blade(P, wd, .95, 60 + k * 2 + (s > 0))
+    for c, a in (((3.4, -7.6, .35), .5), ((10.4, -6.6, .35), -.9)):  # the fallen pieces on the ground
+        d = Vector((math.cos(a), math.sin(a), 0)) * 2.4; c = Vector(c); blade([c - d, c + Vector((0, 0, .5)), c + d], 1.1, .6, int(c.x), 1)
     M = at(-17, 1.6, -.5, rz=-24, ry=-4)  # the skull looks to the hall
     carve('bone', 'hole', [(x, y, z) for x, y, z in ((-3.4, 3, 1.6), (3.4, 3, 1.6), (-3.7, 1, 6), (3.7, 1, 6), (-1.8, 3.6, 7.2), (1.8, 3.6, 7.2), (0, 4.8, 4.6), (-1.6, .4, 7.8), (1.6, .4, 7.8), (-2.3, -2.2, 6.3), (2.3, -2.2, 6.3), (-4, .8, 3.8), (4, .8, 3.8), (-2.7, -2.6, 2.4), (2.7, -2.6, 2.4))],
           [((s * 3.75, -.9, 4.55), (1.5, 1.35, 1.2)) for s in (-1, 1)], M)
@@ -654,9 +711,11 @@ def beast():
         tube('bone', [(s * 2.8, -2.4, 3.4), (s * 3.95, -.7, 3.0), (s * 3.95, 1.2, 3.6)], [.3, .42, .36], 5, M=M)  # the cheekbone
         hull('bone', [(s * x, y, z) for x, y, z in ((2.0, 1.4, .1), (2.8, 1.4, .1), (2.0, -.6, .4), (2.8, -.6, .4), (2.6, 2.4, 3.4), (3.3, 2.2, 3.4), (2.7, .6, 3.2), (3.3, .7, 3.2))], M)  # the jaw joins the skull
         hull('hole', [(s * .55, -8.55, 3.6), (s * 1.05, -8.5, 3), (s * .45, -8.6, 2.7), (s * .55, -8.1, 3.6), (s * 1.05, -8.1, 3), (s * .45, -8.1, 2.7)], M)
-        tube('bone', spline([(s * 1.5, -7.4, 2.4), (s * 2.9, -10, 1.6), (s * 3.6, -12, 3.4), (s * 3, -12.8, 6.4)], 2), [.62, .62, .58, .5, .4, .26, .03], 6, M=M)
+        tube('bone_l', spline([(s * 1.5, -7.4, 2.4), (s * 2.9, -10, 1.6), (s * 3.6, -12, 3.4), (s * 3, -12.8, 6.4)], 2), [.62, .62, .58, .5, .4, .26, .03], 6, M=M)
         for k in range(4):
-            tuft('bone', (s * (1.5 + k * .22), -6.2 + k * 1.3, 2.5), (0, 0, -1), 1, .34)
+            tuft('bone_l', (s * (1.5 + k * .22), -6.2 + k * 1.3, 2.5), (0, 0, -1), 1, .34)
+    for X in ([(-1.2, -1.45, 7.05), (-.5, -.6, 7.65), (.1, -.9, 7.4), (.9, .3, 7.95), (1.2, .1, 7.9), (.2, -1.3, 7.15), (-.5, -1.1, 7.4)],):  # a crack over the brow
+        add('bone_d', [M @ (Vector(v) + Vector((0, -.25, .12))) for v in X], [tuple(range(7)), tuple(range(6, -1, -1))])
     for i, (c, s) in enumerate((((4, 6, -.6), (16, 5, 2.6)), ((-15, 3, -.8), (8, 5, 1.8)))):
         rock('leaf', c, s, 20 + i, 14)
     bones((8, -5.4, .1), 7, 5, 3); skull((14, -5, 0), 1.2, 15)
@@ -723,12 +782,13 @@ def wallroots():
     """a fan of roots over the slope between wall and vault, 34 wide, 27 high; origin on the wall's line"""
     q = random.Random(17); f = lambda z: 4 - .055 * z * z * .55 - .28 * z
     for k in range(6):
-        x0 = -3 + k * 1.3; x1 = -17 + k * 6.6 + q.uniform(-1.5, 1.5); P = []
-        for t in (0, .22, .45, .7, 1):
-            z = 27 - t * 30; P.append((x0 + (x1 - x0) * t ** 1.25 + q.uniform(-.8, .8), f(max(z, 0)) + q.uniform(-.6, .4), z))
-        W = root('bark' if k % 2 == 0 else 'bark_d', P, [1.7, 1.5, 1.3, 1.1, .8], 700 + k, 6, 2, 1 if k % 2 == 0 else 0, wob=.18)
-        p = W[4]; e = -1 if k < 3 else 1; z = p.z - 9
-        tube('bark_l' if k % 2 else 'bark', [p, (p.x + e * 3.4, f(p.z - 4) - .2, p.z - 4), (p.x + e * 5, f(z), z), (p.x + e * 8, f(max(z - 6, 0)) + 1.4, z - 6)], [.9, .75, .55, .1], 5)
+        x0 = -4.5 + k * 1.9; x1 = -17 + k * 6.6 + q.uniform(-1.5, 1.5); P = [(x0 * 1.7, f(27) - 3.5, 34.5)]  # the thin end, far in the rock
+        for t in (0, .2, .45, .72, 1):
+            z = 27 - t * 30; P.append((x0 + (x1 - x0) * t ** 1.25 + q.uniform(-1, 1), f(max(z, 0)) + q.uniform(-.8, .5), z))
+        W = root('bark' if k % 2 == 0 else 'bark_d', P, [.2, 1.25, 1.55, 1.4, 1.1, .75], 700 + k, 6, 2, 1 - k % 2, wob=.18)
+        p = W[5]; e = -1 if k < 3 else 1; z = p.z - 9
+        tube('bark_l' if k % 2 else 'bark', [p, (p.x + e * 3.4, f(p.z - 4) - .2, p.z - 4), (p.x + e * 5, f(z), z), (p.x + e * 8, f(max(z - 6, 0)) + 1.4, z - 6)], [.9, .75, .5, .06], 4)
+        p = W[7]; k % 2 or tube('bark_l', [p, (p.x - e * 1.6, p.y - 1.5, p.z - 2.6), (p.x - e * 1.1, p.y - 1.1, p.z - 6), (p.x - e * 2.4, p.y - .6, p.z - 8.6)], [.5, .34, .2, .02], 3, caps=False)  # a hair root
 
 
 def floorroots():
@@ -738,7 +798,7 @@ def floorroots():
         a = 2 * pi * k / 6 + q.uniform(-.3, .3); P = []
         for t in range(6):
             d = 4 + t * 5; b = a + .22 * math.sin(t * 1.3 + k * 2); P.append((math.cos(b) * d, math.sin(b) * d * .74, -.95 if t in (0, 5) else -.42 + .08 * (t % 2)))
-        tube('bark' if k % 2 else 'bark_d', spline(P, 2), [.8, .8, .8, .8, .78, .75, .72, .7, .66, .6, .5], 6, caps=False)
+        tube('bark' if k % 2 else 'bark_d', spline(P, 2), [.8, .8, .8, .8, .78, .75, .72, .7, .66, .6, .5], 5, caps=False)
         p = Vector(P[3]); b = a + .6 * (-1) ** k
         tube('bark_d' if k % 2 else 'bark', [p, p + Vector((math.cos(b) * 4, math.sin(b) * 3, .06)), p + Vector((math.cos(b) * 8, math.sin(b) * 6, -.5))], [.7, .6, .3], 6)
 
@@ -795,7 +855,7 @@ def fungi(v=1):
     if v == 1:
         root('bark', [(-10, 2, 1.2), (-3, 1, 2.4), (4, .6, 2.2), (11, 2.4, .8)], [2.2, 2.6, 2.3, 1.7], 3, 7, 2, 1); H = ((-5.6, -2.2, 9.5, 2.9), (-2.6, -3.4, 6.2, 2.0), (2.6, -2.6, 13, 3.6), (5.8, -3.6, 7.4, 2.3), (.2, 3.4, 16.5, 4.2), (-8.6, -1.6, 4.6, 1.5), (8.4, -1, 4.4, 1.5))
         T = spline([(-10, 2, 1.2), (-3, 1, 2.4), (4, .6, 2.2), (11, 2.4, .8)], 3)
-        for k in range(6):  # shelves on the flank of the trunk, half sunk in it
+        for k in range(4):  # shelves on the flank of the trunk, half sunk in it
             p = T[1 + k]; w = 2.2; r = q.uniform(1.2, 1.8); M = at(p.x + q.uniform(-.5, .5), p.y - w * .8, p.z + q.uniform(-.2, .9))
             lathe('cap', [(.05, .34), (r * .7, .28), (r, .0)], 9, M); lathe('gill', [(r * .97, -.02), (.05, -.3)], 9, M)
     else:
@@ -804,10 +864,15 @@ def fungi(v=1):
         a = q.uniform(0, 6.3); dx, dy = math.cos(a) * h * .09, math.sin(a) * h * .09; s = r * .16 + .12
         tube('stem', spline([(x, y, -1), (x - dx, y - dy, h * .4), (x + dx, y + dy, h)], 2), [s * 1.9, s * 1.4, s * 1.1, s, s * .9], 6, caps=False)
         M = at(x + dx, y + dy, h, rx=dy * 8, ry=dx * 8); tall = 1.25 if k % 3 else .8  # bells and wide hats
-        lathe('cap', [(r, -.42 * r * tall), (r * .82, 0), (r * .42, .32 * r), (.03, .46 * r)], 11, M, wob=.05, seed=k)
+        N = 10; g = lambda j, e: 1 + .07 * math.sin(3 * j * .63 + k) + e * (.09 if j % 2 else -.05); ring_ = lambda f, z, e=0: [(math.cos(2 * pi * j / N) * r * f * g(j, e), math.sin(2 * pi * j / N) * r * f * g(j, e), z) for j in range(N)]
+        strip = [(j, (j + 1) % N, N + (j + 1) % N, N + j) for j in range(N)]
+        add('stem', ring_(1, -.42 * r * tall) + ring_(.84, -.02 * r, 1), strip, False, M)  # the pale rim, torn upwards
+        add('cap', ring_(.84, -.02 * r, 1) + ring_(.45, .3 * r) + [(0, 0, .44 * r)], strip + [(N + j, N + (j + 1) % N, 2 * N) for j in range(N)], False, M)
+        for j in range(4 if r > 1.7 else 2):  # warts
+            g_ = 2.4 * j + k; d = r * (.3 + .13 * j); w = r * .1; hull('stem', [(math.cos(g_) * d + a_, math.sin(g_) * d + b_, .39 * r - .11 * r * j + c_) for a_, b_, c_ in ((w, 0, -w), (-w, w, -w), (-w, -w, -w), (0, 0, w * .9))], M)
         lathe('gill', [(r * .16, -.2 * r), (r * .7, -.36 * r * tall), (r * .985, -.42 * r * tall)], 11, M, wob=.05, seed=k)
-        for j in range(9 if r > 1.7 else 6):  # the blades: seen from below and as a bright fringe under the rim
-            g = 2 * pi * j / (9 if r > 1.7 else 6) + .2; e, f = math.cos(g), math.sin(g); z0 = -.42 * r * tall; B = [(e * r * .2, f * r * .2, -.22 * r), (e * r * .93, f * r * .93, z0 + .05), (e * r * .8, f * r * .8, z0 - .17 * r), (e * r * .24, f * r * .24, -.52 * r)]
+        for j in range(7 if r > 1.7 else 5):  # the blades: seen from below and as a bright fringe under the rim
+            g = 2 * pi * j / (7 if r > 1.7 else 5) + .2; e, f = math.cos(g), math.sin(g); z0 = -.42 * r * tall; B = [(e * r * .2, f * r * .2, -.22 * r), (e * r * .93, f * r * .93, z0 + .05), (e * r * .8, f * r * .8, z0 - .17 * r), (e * r * .24, f * r * .24, -.52 * r)]
             add('gill', B, [(0, 1, 2, 3), (3, 2, 1, 0)], False, M)
     for k in range(3 if v == 1 else 0):
         rock('moss', (-6 + k * 5 if v == 1 else k * 2 - 2, -2.4 - k % 2, -.2), (3, 1.8, .8), 40 + k, 10)
@@ -820,32 +885,64 @@ def ferns():
 
 
 def spring():
-    """the spring: water runs over a shelf held by the oak's roots into the pool, 36 wide, 19 high"""
-    for i, (c, s) in enumerate((((-13, 4, 4), (7, 6, 10)), ((13, 4, 3.6), (7.4, 6, 9)), ((0, 6, 4), (10, 6, 9)), ((-5.6, 2, 9.4), (5.4, 5, 3.4)), ((5.6, 2.4, 8.8), (5.6, 5, 3.4)), ((-18, 1, 0), (5, 4, 4.4)), ((18.4, 1, 0), (5, 4, 4)))):
-        rock('rock' if i != 2 else 'rock_d', c, s, 500 + i, 15, 'moss' if i in (0, 1, 5, 6) else None)
-    rock('rock_l', (0, -.4, 11.6), (7.4, 4, 1.3), 520, 13)
-    lip = 12.3
+    """the spring: water breaks over three ledges of wet rock into the pool, under an arch of the oak's roots that stands out of the wall; 40 wide, 21 high"""
     q = random.Random(77)
-    for x, w, zz, n, z0 in ((-6.1, .55, -1.1, 3, 3.4), (-.3, 3.3, .2, 12, 1.5), (5.7, 1.05, -.6, 4, 2.2)):  # a wide veil and two uneven side threads
-        P = [(1.5, lip + zz + .35), (-3.4, lip + zz + .25), (-4.9, lip + zz - .9), (-5.5, 7.4), (-5.9, 4.4), (-6.2, z0)]; H = [q.uniform(-.2, 1.9) * (1 if i % 2 else .25) for i in range(n + 1)]; E = [q.uniform(-.5, .4) for _ in H]
-        def veil(u, v, up=0):
-            i, k = int(round(u * n)), min(5, int(round(v * 5))); return (x + (u - .5) * 2 * w * (1 + .16 * v) + .16 * math.sin(v * 9 + u * 5), P[k][0] - .5 * math.sin(u * pi) - .22 * math.sin(i * 2.3) * (k > 1) - up, P[k][1] + (H[i] if k == 5 else E[i] if k == 0 else 0))
-        sheet('water', veil, n, 5, off=.1)
-        for i in sorted(q.sample(range(n + 1), n // 2 + 1)):  # white threads in the folds, down to the pool
-            a, b, c = Vector(veil(i / n, .4, .12)), Vector(veil(i / n, .7, .16)), Vector(veil(i / n, 1, .16)); tube('foam', [a, b, (c.x, c.y, 1.2)], [.04, .15, .3], 4, caps=False)
-    for x, w, k in ((-6.2, 1.1, 3), (-.3, 4.1, 9), (5.8, 1.6, 4)):  # the splash: tongues thrown up and forward, rings of foam on the pool's level
-        for i in range(k):
-            u = (i + .5) / k * 2 - 1; g = q.uniform(-.35, .35); h = q.uniform(.9, 2.3) * (1.15 - .4 * abs(u)); tuft('foam', (x + u * w, -6.7, 1.7), (u * .55 + g, -.75, 1.2), h, .42)
-            ball('foam', (x + u * w * 1.15, -7.3 - (i % 3) * .55, 1.78), (q.uniform(.6, 1.15), q.uniform(.4, .7), .2), 6, 2)
-    tube('bark', spline([(13.4, -7.6, 1.6), (14.6, -7.9, 1.5), (15.8, -7.8, 2.1), (16.4, -7.6, 3.2)], 2), [.75, .62, .5, .4, .28, .16, .1], 7)  # the lost hunting horn (secret W22)
-    rock('rock', (14.6, -7, .2), (2.4, 1.6, 1.1), 531, 11)
-    for x, w in ((-5, 1.6), (-.6, 2.8), (4.4, 1.4)):  # foam on the pool's level
-        for k in range(5):
-            ball('foam', (x + (k - 2) * w * .42, -7 - k % 2 * .8, 1.79), (.75, .6, .22), 6, 3)
-    for k, P in enumerate(([(-17, 5, 19), (-11, -1.6, 17), (-8.4, -5.4, 10), (-9.6, -7, 2), (-11.4, -9, -5)], [(16, 5, 18), (11, -1.6, 16.4), (8.6, -5.2, 9), (10.4, -7.4, 1), (11.4, -9, -5)], [(-15, 6, 20), (-8, -2, 15.6), (3, -4.4, 18.6), (9, -1, 14.4), (16, 4, 13)],
-                           [(-20, 4, 12), (-15.4, -4, 9), (-16, -6, 2), (-19, -8, -4)], [(20, 4, 11), (15.6, -4, 8), (16.6, -6, 1), (20, -8, -4)])):
-        root('bark', P, [2.2, 1.9, 1.6, .7] if k != 2 else [1.2, 1.9, 1.5, 1.7, 1], 540 + k, 6, 2, 1)
-    for x, y, s in ((-14.4, 1, 3), (14.6, 1.4, 3), (-19, -1, 2.4), (19.4, -.6, 2.6)):
+    for i, (c, s) in enumerate((((-15, 4, 4), (7, 6, 10)), ((15, 4, 3.6), (7.4, 6, 9)), ((-20, 1, 0), (5, 4, 4.4)), ((20.4, 1, 0), (5, 4, 4)), ((-7.6, 4.4, 12), (5.4, 4, 4)), ((7.6, 4.6, 11.6), (5.2, 4, 4)), ((0, 7.5, 15), (9, 4, 3.4)))):
+        rock('rock', c, s, 500 + i, 15, 'moss' if i in (0, 1, 2, 3) else None)
+    # ledges: (front, back, top, foot, half width), each a row of split blocks with an uneven brow
+    T = ((-1.4, 6, 13.2, 8, 8.4), (-4.6, 2, 8.6, 4, 11.4), (-7.6, -1, 4.6, -3, 14.6))
+    BROW = []
+    for j, (f, b, z1, z0, hw) in enumerate(T):
+        n = (4, 5, 7)[j]; xs = [-hw + 2 * hw * (k + (q.uniform(-.25, .25) if 0 < k < n else 0)) / n for k in range(n + 1)]; row = []
+        for k in range(n):
+            a, c = xs[k] - .25, xs[k + 1] + .25; d = q.uniform(-.7, .7); h = q.uniform(-.45, .35); side = abs((a + c) / 2) / hw; y = f + d + side * 1.3; zt = z1 + h + side * .9
+            hull('rock_d' if (k + j) % 3 else 'rock', [(a, b, zt + .3), (c, b, zt + .3), (a, y + .5, zt), (c, y + .7, zt - .1), (a + .3, y, zt - .7), (c - .3, y + .1, zt - .8), (a + .1, y - .5, z0), (c - .1, y - .3, z0), (a, b, z0), (c, b, z0)]); row.append((a, c, y, zt))
+        BROW.append(row)
+
+    def brow(j, x):
+        for a, c, y, zt in BROW[j]:
+            if a <= x <= c:
+                return y, zt
+        return BROW[j][0 if x < 0 else -1][2:]
+    ST = (((-.6, 3.4), (5.4, .9)), ((-6.4, 1.3), (-.2, 3.9), (6, 1.5)), ((-8.2, 2.1), (.2, 4.6), (8.2, 2.2)))
+    for j, row in enumerate(ST):
+        foot = (T[j + 1][2] + .1) if j < 2 else 1.55
+        for x, w in row:  # dark water in folds, following the rock; paler bands on it
+            y0, zt = brow(j, x); n = max(2, int(w * 1.6)); H = zt - foot; E = [q.uniform(.8, 1.15) for _ in range(n + 1)]
+            line = [(y0 + 3.6, zt + .35), (y0 + .5, zt + .3), (y0 - .75, zt - .55), (y0 - 1.15, zt - H * .5), (y0 - 1.55, foot)]
+
+            def P(u, v, off=0, x=x, w=w, n=n, line=line, E=E):
+                k = min(4, max(0, v * 4)); i = min(3, int(k)); g = k - i; y, z = (line[i][e] + (line[i + 1][e] - line[i][e]) * g for e in (0, 1)); c = 2 * u - 1
+                return x + c * w * (1 + .3 * v) * E[int(round(u * n))] + .1 * math.sin(v * 5 + x), y - .42 * math.cos(c * w * 1.9 + x) * (v > .3) - off, z + .1 * math.sin(c * 7 + x)
+            sheet('water', P, n, 4, both=False, smooth=False)
+            m_ = 1 + (w > 1.2) + (w > 2) * 2
+            for k in range(m_):
+                u = (k + .5 + q.uniform(-.22, .22)) / m_; t0, t1 = q.choice(((.15, 1), (.22, .9), (.36, 1))); d = q.uniform(.25, .7) / (2 * w)
+                m = 'fall' if (j, w, k) == (0, 3.4, 1) else 'fall2' if (j, w, k) == (2, 4.6, 2) else 'water_l'
+                t0, t1, d = (.25, 1, .9 / (2 * w)) if m != 'water_l' else (t0, t1, d)
+                sheet(m, lambda a, v: P(min(1, max(0, u + (a - .5) * 2 * d * (.7 + .35 * v)))  , t0 + (t1 - t0) * v, .4), 1, 4, both=False, smooth=False)
+            for k in range(int(w * 2.2) + 2):  # foam where it breaks, thrown forward and rounded off sideways
+                e = (k + .5) / (int(w * 2.2) + 2) * 2 - 1; g = q.uniform(.45, 1.1) * (1.15 - .5 * abs(e)); rock('foam', (x + e * w * 1.45 + q.uniform(-.2, .2), line[4][0] - .35 - q.uniform(0, .7) * (1.2 - abs(e)), foot + .1), (g, g * .75, g * .6), int(x * 9) + k, 7)
+            if w > 1.2:
+                for e in (-1, 1):
+                    a = Vector(P(.5 + e * .32, .9, .3)); tuft('foam', a, (e * .5, -.6, .8), q.uniform(.7, 1.3), .3)
+        if j:  # the film on the ledge between two falls
+            hw = T[j][4] * .7; sheet('water', lambda u, v: ((2 * u - 1) * hw * (.8 + .2 * v), T[j][0] + 3.4 - 2.6 * v, brow(j, (2 * u - 1) * hw)[1] + .22), 6, 1, both=False, smooth=False)
+    for k in range(9):  # rafts of foam drifting off on the pool
+        x = q.uniform(-10, 10); y = -10.6 - q.random() ** 1.5 * 4; rock('foam', (x, y, 1.62), (q.uniform(.5, 1.3), q.uniform(.3, .6), .16), 600 + k, 7)
+    for x, y, s in ((-12.6, -8.2, 1.7), (12.4, -8.4, 2.1), (-4.8, -10.4, .9), (5.6, -10.8, 1.1)):  # wet stones at the foot
+        rock('rock_d', (x, y, 1.2), (s, s * .8, s * .75), int(x * 5) + 640, 11)
+    tube('bark', spline([(11.4, -8.9, 2.9), (12.6, -9.2, 2.8), (13.8, -9.1, 3.4), (14.4, -8.9, 4.5)], 2), [.75, .62, .5, .4, .28, .16, .1], 7)  # the lost hunting horn (secret W22)
+    # the arch: out of the rock on both sides (y > 8 is in the wall), 9 before the wall, over the water
+    for k, (P, r) in enumerate((([(-22, 12, 24), (-19, 5, 21), (-15.6, -4, 18.4), (-13.6, -9.6, 11), (-14.6, -10.4, 4), (-17, -12, -4)], [.4, 2, 2.5, 2.2, 2.3, 1.2]),
+                                ([(22, 12, 23), (19, 5, 20), (15.4, -4, 18), (14.4, -9.4, 11), (16, -10.2, 4), (18.4, -12, -4)], [.4, 2, 2.4, 2.1, 2.2, 1.2]),
+                                ([(-25, 13, 22), (-17, 0, 17.6), (-9, -7.4, 17.4), (0, -9, 19.4), (8, -7.6, 16.8), (14, -3, 19), (22, 9, 24)], [.4, 1.7, 2.1, 1.7, 2, 1.7, .4]),
+                                ([(-27, 7, 15), (-20, -2, 10), (-19.4, -7, 3), (-23, -9, -4)], [.4, 1.7, 1.6, .8]), ([(27, 7, 14), (20.4, -2, 9), (20.6, -7, 2), (24, -9, -4)], [.4, 1.7, 1.6, .8]))):
+        root('bark' if k != 2 else 'bark_l', P, r, 540 + k, 7 if k < 3 else 6, 2)
+    for k, (x, L) in enumerate(((-9.6, 4.4), (-6.4, 6.4), (-3, 3.2), (3.4, 3.6), (6.8, 5.6), (10, 4))):  # hair roots over the brow of the fall
+        z = 17.2 + (1.4 if abs(x) < 5 else 0); y = -8.4 + abs(x) * .06; e = q.uniform(-.8, .8)
+        tube('bark_d' if k % 2 else 'bark', [(x, y + .8, z + .6), (x + e * .3, y - .5, z - L * .35), (x - e * .4, y - .2, z - L * .7), (x + e, y - .5, z - L)], [.5, .36, .22, .02], 4, caps=False)
+    for x, y, s in ((-16.4, 1, 3), (16.6, 1.4, 3), (-21, -1, 2.4), (21.4, -.6, 2.6)):
         fern((x, y, top(x, y) - .3), s, int(x) + 80, 7)
 
 

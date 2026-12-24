@@ -83,7 +83,7 @@ ring('rock_boulders_01', 1, 82, 40, turn=20); ring('rock_buttress_01', 1, 40, 47
 ring('ferns', 1, 100, 38, s=.9); ring('litter', 1, 60, 12, s=[1.2, 1.2, 1])
 
 # 2 the Feeding Pit: the skeleton of the beast, the wagon, burrows ----------------------------------------------------
-ring('beast', 2, 262, 72, turn=4, s=[1.4, 1.25, 1.5], lights=[((-25, -11, 9), PALE, 40, 1.5)])
+ring('beast', 2, 262, 72, turn=4, s=[1.4, 1.25, 1.5], lights=[((-20, -17, 13), PALE, 40, .7)])
 ring('wagon', 2, 304, 66.5, turn=8, s=1.35, lights=[((8, -10, 9), PALE, 30, .6)])
 ring('claws', 2, 6, 63, turn=8, s=1.2); ring('claws', 2, 197, 62, turn=-6, s=.95)
 ring('comblet', 2, 291, 60, s=1.3, lights=[((0, -4, 11), HONEY, 28, 1.4)])
@@ -99,7 +99,7 @@ put('taproot', 27, -70.2)
 ring('bed', 3, 58, 64, s=1.0); ring('bed', 3, 118, 66, turn=16, s=1.3)
 ring('claws', 3, 344, 74, turn=-10, s=1.25); ring('claws', 3, 170, 66, turn=8, s=1.0)
 ring('rock_column_01', 3, 121, 82, turn=100, s=1.1); ring('rock_boulders_01', 3, 88, 64, turn=50, s=1.1); ring('rock_boulders_02', 3, 278, 63, turn=10); ring('rock_buttress_01', 3, 232, 80, s=[1, .9, .9])
-ring('fungi_02', 3, 190, 62, s=1.2)
+
 for b, d in ((20, 40), (100, 34), (250, 32), (320, 36)):
     ring('litter', 3, b, d, turn=b * 2, s=[1.5, 1.5, 1])
 
@@ -129,17 +129,16 @@ ring('rock_buttress_01', 4, 172, 68, s=[.9, .8, 1.1])
 ring('ferns', 4, 116, 65, turn=90, s=1.1); ring('ferns', 4, 176, 66, turn=10, s=1.2)
 
 # 5 the Wet Den: the spring ------------------------------------------------------------------------------------------
-put('spring', -151.2, 170, 180, [1.45, 1.2, 1.12], [((0, -20, 9), POOL, 40, 2.6), ((-9, -14, 16), POOL, 34, 1.4)], y=-6.6)
+put('spring', -151.2, 166, 180, [1.9, 1.4, 1.65], [((6, -18, 13), POOL, 40, 1.5), ((-13, -15, 9), POOL, 34, .8)], y=-7.25)
 ring('fungi_01', 5, 28, 59, turn=10, s=[.95, .8, .8], lights=[((-1, -6, 10), POOL, 36, 1.4)])
-ring('fungi_01', 5, 232, 63, turn=-8, s=[1, .8, .85], lights=[((-1, -6, 10), POOL, 34, 1.3)])
 ring('fungi_02', 5, 79, 60, s=1.2); ring('fungi_01', 5, 113, 61, turn=16, s=[.8, .7, .55]); ring('fungi_01', 5, 191, 62, turn=6, s=[.85, .7, .75]); ring('fungi_02', 5, 201, 59, s=1.0); ring('rock_buttress_01', 5, 13, 63, s=[.8, .7, .7]); ring('fungi_02', 5, 348, 60, s=1.1); ring('ferns', 5, 4, 62, turn=60, s=1.1)
 ring('bed', 5, 150, 58, s=1.2); ring('claws', 5, 308, 60, s=.9)
 for b, d, s in ((77, 64, 1.3), (104, 66, 1.4), (168, 60, 1), (218, 62, 1.2), (354, 58, .8)):
     ring('ferns', 5, b, d, turn=b * 3, s=s)
-ring('rock_boulders_01', 5, 8, 58, s=.9); ring('rock_column_01', 5, 138, 60, turn=80, s=.8); ring('rock_boulders_02', 5, 248, 58, turn=70, s=.9)
+ring('rock_boulders_01', 5, 8, 58, s=.9); ring('rock_column_01', 5, 138, 60, turn=80, s=.8); ring('rock_boulders_02', 5, 126, 64, turn=70, s=.9)
 
 # pale mushrooms by the mouths of the passages
-for room, b, d, s in ((1, 341, 50, .8), (3, 315, 68, 1.2), (4, 168, 65, 1.2), (5, 260, 62, 1.1)):
+for room, b, d, s in ((1, 341, 50, .8), (3, 315, 68, 1.2), (4, 191, 68, 1.2)):
     ring('fungi_02', room, b, d - (3 if room == 4 else 0), turn=b, s=s)
 
 # roots over the bare walls, backs of roots in the floors
