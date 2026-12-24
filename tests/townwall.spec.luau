@@ -325,7 +325,8 @@ T.describe("Retaining walls (miasto R18)", function()
 
 	T.it("stands posts only in square corners, their bonded sides to the low sides, off the ways", function()
 		-- miasto R19: the four corners with the ramps' old side walls are gone (the ramps have their own posts)
-		T.expect(#posts).toBe(2)
+		-- R32: and the two back corners of the terrace under the cathedral
+		T.expect(#posts).toBe(4)
 		T.expect(builds[#plan + #posts + 1].name).toBe("Cliff")
 		for i, p in posts do
 			local bd = builds[#plan + i]
