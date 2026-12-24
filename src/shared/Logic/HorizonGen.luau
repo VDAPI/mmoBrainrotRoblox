@@ -18,6 +18,10 @@ export type Piece = {
 	yaw: number, -- degrees around the vertical axis
 	tilt: number, -- degrees around the piece's own X axis (rock towers lean)
 	color: string,
+	-- 2026-12-15: a textured material ("Rock", "Snow"; nil = SmoothPlastic) for the big snowy massifs
+	material: string?,
+	-- 2026-12-24: a far vista, drawn even over a neighbour map of the open world (nothing of it streams in that far)
+	far: boolean?,
 }
 
 local HorizonGen = {}
@@ -59,10 +63,12 @@ local function tent(
 	w: number,
 	h: number,
 	d: number,
-	color: string
+	color: string,
+	turn: number?,
+	material: string?
 )
 	local x, z = HorizonGen.at(deg, dist)
-	local yaw = facing(deg) + 90
+	local yaw = facing(deg) + 90 + (turn or 0)
 	local r = math.rad(yaw)
 	-- local +Z of a part turned by yaw (around Y): (sin yaw, 0, cos yaw)
 	local fx, fz = math.sin(r), math.cos(r)
@@ -78,6 +84,7 @@ local function tent(
 		yaw = yaw,
 		tilt = 0,
 		color = color,
+		material = material,
 	})
 	table.insert(out, {
 		shape = "wedge",
@@ -90,7 +97,31 @@ local function tent(
 		yaw = yaw + 180,
 		tilt = 0,
 		color = color,
+		material = material,
 	})
+end
+
+-- 2026-12-15 (owner's reference scene: huge snowy mountains closing the horizon): one mountain of a massif, a rock
+-- tent turned `turn` degrees off the line of sight (so its slopes catch the sun at different angles) with a snow cap
+-- on the same apex from `snowY` up. The cap is a hair wider and deeper than the rock so its slopes cover the rock's.
+local function mountain(
+	out: { Piece },
+	deg: number,
+	dist: number,
+	y: number,
+	h: number,
+	w: number,
+	d: number,
+	turn: number,
+	rock: string,
+	snow: string,
+	snowY: number
+)
+	tent(out, deg, dist, y, w, h, d, rock, turn, "Rock")
+	local cap = (y + h - snowY) / h
+	if cap > 0.05 then
+		tent(out, deg, dist, y + h * (1 - cap), w * cap + 1.5, h * cap, d * cap + 1.5, snow, turn, "Snow")
+	end
 end
 
 local function arcPieces(out: { Piece }, def: Horizons.Horizon, arc: Horizons.Arc, rng: any, spread: number)
@@ -171,6 +202,43 @@ local function arcPieces(out: { Piece }, def: Horizons.Horizon, arc: Horizons.Ar
 				})
 				tent(out, deg, dist, y0 - 4 + h * 1.5, 24, 16, 24, "#7A3A2A")
 			end
+		elseif arc.kind == "massif" then
+			-- a wide mountain massif: a main summit and two to four shoulders around it, each turned its own way,
+			-- the snow line at `snow` of the arc's top height (the lower shoulders stay bare rock)
+			local snowY = y0 - 20 + arc.height[2] * (arc.snow or 0.5)
+			local turn = lerp(-35, 35, rng:next())
+			local rock = mixHex(arc.color, "#3E434A", rng:next() * 0.45)
+			mountain(
+				out,
+				deg,
+				dist,
+				y0 - 20,
+				h,
+				h * lerp(1.2, 1.6, t),
+				h * lerp(1.0, 1.4, rng:next()),
+				turn,
+				rock,
+				arc.color2,
+				snowY
+			)
+			local shoulders = 2 + math.floor(rng:next() * 3)
+			for _ = 1, shoulders do
+				local hh = h * lerp(0.4, 0.78, rng:next())
+				local side = if rng:next() < 0.5 then -1 else 1
+				mountain(
+					out,
+					deg + side * arc.step * lerp(0.25, 0.65, rng:next()),
+					dist + lerp(-0.35, 0.25, rng:next()) * h,
+					y0 - 20,
+					hh,
+					hh * lerp(1.1, 1.7, rng:next()),
+					hh * lerp(0.9, 1.4, rng:next()),
+					lerp(-50, 50, rng:next()),
+					mixHex(arc.color, "#3E434A", rng:next() * 0.45),
+					arc.color2,
+					snowY
+				)
+			end
 		else -- peaks: rock with a snow cap on the same apex
 			local w = h * lerp(1.1, 1.5, t)
 			tent(out, deg, dist, y0 - 10, w, h, w, arc.color)
@@ -218,7 +286,14 @@ function HorizonGen.pieces(mapId: string, low: boolean?): { Piece }
 		})
 	end
 	for _, arc in def.arcs do
-		arcPieces(out, def, arc, rng, if low then 2 else 1)
+		local first = #out + 1
+		-- the massifs keep their number on the low level: they are few and they carry the skyline
+		arcPieces(out, def, arc, rng, if low and arc.kind ~= "massif" then 2 else 1)
+		if arc.far then
+			for i = first, #out do
+				out[i].far = true
+			end
+		end
 	end
 	return out
 end

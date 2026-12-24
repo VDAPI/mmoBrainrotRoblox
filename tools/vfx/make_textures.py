@@ -1066,6 +1066,32 @@ SHADOW_STRANDS = (  # its middle at U = 0 and at its end, half its width, how fa
 )
 
 
+def draw_mist(key, w, h):
+    """Cold breath pouring down: torn strands hanging from a soft top, thinner and more ragged to the bottom."""
+    rng = rng_for(key)
+    torn = noise_sampler(value_noise(rng, w, h, 14, 3), w, h)
+    fine = noise_sampler(value_noise(rng, w, h, 34, 2), w, h)
+    # (centre at the top, at the bottom, half width, where it ends, density)
+    strands = [(0.5, 0.44, 0.13, 0.97, 0.8), (0.37, 0.24, 0.085, 0.8, 0.7), (0.64, 0.7, 0.095, 0.88, 0.75),
+               (0.45, 0.58, 0.07, 0.72, 0.6), (0.74, 0.86, 0.05, 0.62, 0.5), (0.28, 0.12, 0.045, 0.58, 0.5)]
+
+    def fn(x, y):
+        u, v, clear = x / w, y / h, 1.0
+        for i, (c0, c1, half, reach, dense) in enumerate(strands):
+            s = (v - 0.05) / (reach - 0.05)
+            if not 0 < s < 1:
+                continue
+            c = c0 + (c1 - c0) * s**1.3 + 0.03 * math.sin(6 * s + 1.9 * i) * s
+            wide = half * (0.5 + 0.9 * smoothstep(0, 0.35, s)) * (1 - s**2) ** 0.8
+            rag = (torn(x * 1.6 % w, (y * 0.45 + 60 * i) % h) - 0.5) * 0.16 * smoothstep(0.05, 0.6, s)
+            deep = wide + rag - abs(u - c)
+            hole = smoothstep(0.2, 0.55, fine(x, (y * 0.5 + 40 * i) % h) + 0.25 * (1 - s))
+            clear *= 1 - smoothstep(0, 0.07, deep) * dense * hole * smoothstep(0, 0.22, s) * (1 - 0.65 * s)
+        return 1 - clear
+
+    return multiply(blur(field(w, h, fn), 1.6), edge_window(w, h, 0.05, 0.03))
+
+
 def stretched(noise, times):
     """The noise drawn out along U `times` over, without its steps."""
 
@@ -1363,6 +1389,8 @@ TEXTURES = [
     # 2026-12-23 the Golden Aura: painted in its own colours (folds, glints), tinted only by the light of its flash
     ("foil", "foil.png", 1024, 1024, "particle", "8x8", 64, False, draw_foil),
     ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
+    # 2026-12-23 the Ice Edge: mist pouring off the weapon
+    ("mist", "mist.png", 256, 256, "particle", None, None, False, draw_mist),
 ]
 
 

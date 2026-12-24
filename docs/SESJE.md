@@ -18606,3 +18606,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
 - Przeróbki modeli (R25): `art/zespol/miasto/{pomnik,plac-sciezek,koszary,strzelnica}`, `tools/kit/town_models.py`, `Data/Town/Models/*`;
   4 pliki do ponownego importu w `art/zespol/miasto/do_importu`.
+
+## 2026-12-24 podpisy efektów broni (postac, `bron_podpis` v4)
+- `Data/WeaponFx`, `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `Util/CosmeticLook`, `CosmeticFxController`, `Vfx/PreviewFx`,
+  `Data/CosmeticStyles` (nowe style, `before`), `Data/VfxTextures.mist`; test `tests/weaponfx.spec`.
+- Szlif po krytyku, Lodowcowe Ostrze: biały rdzeń węższy o 1/3, klinga między otwartymi bryłami prawie biała, górne bryły
+  wystają o 0,2 studa dalej w bok (linia światła bez przerwy).
+- Narzędzia: `tools/postac/bron` (modele, rendery, plansze), `tools/studio/import_weapon_fx.luau`. Paczka:
+  `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.

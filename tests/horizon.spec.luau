@@ -44,7 +44,8 @@ describe("Horizon (W12)", function()
 			local half = math.max(map.size.x, map.size.z) / 2
 			local room = nearest(mapId) - half
 			local pieces = HorizonGen.pieces(mapId)
-			expect(#pieces <= 600).toBe(true)
+			-- 2026-12-24: 700 with the city's snowy massifs (no collision, no queries, no shadows)
+			expect(#pieces <= 700).toBe(true)
 			for _, p in pieces do
 				local r = math.sqrt(p.x * p.x + p.z * p.z)
 				-- a piece's reach toward the centre and away from it
@@ -54,6 +55,17 @@ describe("Horizon (W12)", function()
 			end
 			for _, mark in def.landmarks do
 				expect(mark.dist > half and mark.dist + mark.height < room).toBe(true)
+			end
+		end
+	end)
+
+	it("keeps the far vistas out of what streams in round a player on the map", function()
+		for mapId in Horizons.byMap do
+			for _, p in HorizonGen.pieces(mapId) do
+				if p.far then
+					local r = math.sqrt(p.x * p.x + p.z * p.z) - math.max(p.sx, p.sz) / 2
+					expect(`{mapId} {r > 1000}`).toBe(`{mapId} true`)
+				end
 			end
 		end
 	end)

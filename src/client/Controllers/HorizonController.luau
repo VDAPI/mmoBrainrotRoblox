@@ -28,6 +28,8 @@ local shown: string? = nil -- "<map>|<low>" being shown
 
 local CHECK_EVERY = 1
 local BUILD_BUDGET = 0.002
+local FADE = 2 -- seconds a far vista takes to come and go when a walk changes the map
+local FADE_STEPS = 16
 local COVER_PAD = 40 -- studs between a horizon piece and the neighbour's land or a way (open world S1)
 
 local function low(): boolean
@@ -47,7 +49,10 @@ local function part(piece: HorizonGen.Piece, origin: Vector3): BasePart
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Locked = true
-	p.Material = Enum.Material.SmoothPlastic
+	p.Material = if piece.material == "Rock"
+		then Enum.Material.Rock
+		elseif piece.material == "Snow" then Enum.Material.Snow
+		else Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Color = Color3.fromHex(piece.color)
@@ -101,8 +106,38 @@ local function smoke(landmark: Model, isLow: boolean)
 	glow.Parent = top
 end
 
+-- The far vistas (Horizons `far`) come and go over FADE seconds: they stand in plain sight while the player crosses a
+-- border of the open world. `out` = away and destroyed.
+local function fade(vista: Instance, out: boolean)
+	task.spawn(function()
+		for i = 1, FADE_STEPS do
+			if vista.Parent == nil then
+				return
+			end
+			local t = i / FADE_STEPS
+			for _, p in vista:GetChildren() do
+				(p :: BasePart).Transparency = if out then t else 1 - t
+			end
+			task.wait(FADE / FADE_STEPS)
+		end
+		if out then
+			vista:Destroy()
+		end
+	end)
+end
+
 local function clear()
-	folder:ClearAllChildren()
+	for _, child in folder:GetChildren() do
+		local vista = child:FindFirstChild("Far")
+		if vista then
+			vista.Name = "FarLeaving"
+			vista.Parent = folder
+			fade(vista, true)
+		end
+		if child.Name ~= "FarLeaving" then
+			child:Destroy()
+		end
+	end
 	shown = nil
 end
 
@@ -131,15 +166,25 @@ local function build(mapId: string, isLow: boolean, key: string)
 		probe = FrameProbe.start()
 		return shown == key and model.Parent == folder
 	end
+	local far = Instance.new("Folder")
+	far.Name = "Far"
+	far.Parent = model
 	for _, piece in HorizonGen.pieces(mapId, isLow) do
 		-- open world S1: no painted land over the neighbour map or a walked way (Logic/WorldRegions.covered)
 		local pad = math.max(piece.sx, piece.sz) / 2 + COVER_PAD
-		if not WorldRegions.covered(origin.X + piece.x, origin.Z + piece.z, mapId, pad) then
+		if piece.far then
+			local p = part(piece, origin)
+			p.Transparency = 1
+			p.Parent = far
+		elseif not WorldRegions.covered(origin.X + piece.x, origin.Z + piece.z, mapId, pad) then
 			part(piece, origin).Parent = model
 		end
 		if not pace() then
 			return
 		end
+	end
+	if #far:GetChildren() > 0 then
+		fade(far, false)
 	end
 	for _, mark in def.landmarks do
 		local template, height = KitAssets.model(mark.model)

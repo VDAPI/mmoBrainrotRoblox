@@ -406,6 +406,16 @@ local list: { [string]: Texture } = {
 		stand = "iceShard",
 		painted = true,
 	}),
+	-- 2026-12-23: the Ice Edge's cold breath, drawn upright (CosmeticStyles `tilt`). Waiting for the upload
+	mist = t({
+		id = "",
+		file = "mist.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 0,
+		stand = "dust",
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -452,6 +462,7 @@ local ORDER = {
 	"shadowRim",
 	"foil",
 	"foilOne",
+	"mist",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.
