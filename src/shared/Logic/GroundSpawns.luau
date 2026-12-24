@@ -62,6 +62,9 @@ end
 -- Ambush posts ----------------------------------------------------------------------------------------------
 
 local postCache: { [any]: { [string]: { Post } } } = {}
+-- Every place of a road a pair may wait at: the posts on both sides and the studs along the road.
+export type AmbushSpot = { x1: number, z1: number, x2: number, z2: number, along: number }
+local ambushCache: { [any]: { [string]: { AmbushSpot } } } = {}
 
 -- The ambush posts of a ruled area: `pairs` pairs along road `road` inside the area, each pair one post on either
 -- side, AMBUSH.edge studs past the road's edge, on ground a group may stand on (AreaSpawns.placeOk with a clearance
@@ -123,6 +126,12 @@ function GroundSpawns.ambushPosts(def: AreaTypes.MapAreas, areaId: string): { Po
 		end
 		along += len
 	end
+	local spots: { AmbushSpot } = {}
+	for _, c in candidates do
+		table.insert(spots, { x1 = c[1], z1 = c[2], x2 = c[3], z2 = c[4], along = c[5] })
+	end
+	ambushCache[def] = ambushCache[def] or {}
+	ambushCache[def][areaId] = spots
 	-- spread the pairs: the first candidate, then each next one at least AMBUSH.gap further along the road; with more
 	-- room than pairs the picks start at the middle candidate's side that leaves the most room
 	local picked: { { number } } = {}
@@ -140,6 +149,13 @@ function GroundSpawns.ambushPosts(def: AreaTypes.MapAreas, areaId: string): { Po
 		table.insert(out, { x = c[3], z = c[4], pair = n, side = -1, dx = c[6], dz = c[7] })
 	end
 	return out
+end
+
+-- 2026-12-23: every place along the road where a pair of the area may wait (a pair rolls one each time it comes back).
+function GroundSpawns.ambushSpots(def: AreaTypes.MapAreas, areaId: string): { AmbushSpot }
+	GroundSpawns.ambushPosts(def, areaId)
+	local byArea = ambushCache[def]
+	return byArea and byArea[areaId] or {}
 end
 
 -- Pack routes ------------------------------------------------------------------------------------------------
@@ -402,6 +418,7 @@ local function groundGroups(
 				GroundSpawns.POST_RADIUS
 			)
 			s.post = true
+			s.side = post.side
 			s.partner = `{area.id}_ambush{if post.side == 1 then i + 1 else i - 1}`
 		end
 	end

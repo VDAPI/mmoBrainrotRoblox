@@ -65,6 +65,7 @@ MeadowsTerrain.MATERIALS = {
 	"Salt",
 	"Limestone",
 	"Basalt",
+	"Snow", -- the frosted wolf's patch (Data/Terrain/meadows `patches`)
 	"Water",
 	"Air",
 }

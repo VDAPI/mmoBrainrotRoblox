@@ -18,7 +18,7 @@ local Types = require("./Types")
 local data: Types.RegionPacks = {
 	speed = 3, -- under every Frost Peaks kind's idle walk (Data/Combat wanderSpeedMul x moveSpeed >= 4.4)
 	pause = { 8, 16 },
-	respawn = { 30, 45 },
+	respawn = { 60, 60 },
 	spacing = 4,
 	areas = {
 		frostpeak_valley = {

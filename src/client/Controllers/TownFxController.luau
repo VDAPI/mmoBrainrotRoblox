@@ -89,9 +89,11 @@ local pulses: { [BasePart]: number } = {}
 local crusts: { [BasePart]: { base: CFrame, phase: number } } = {}
 local breathers: { [BasePart]: { color: Color3, phase: number } } = {}
 local breathLights: { [PointLight]: { base: number, phase: number } } = {}
-local hearts: { [BasePart]: Color3 } = {} -- S51
+local hearts: { [BasePart]: { color: Color3, depth: number } } = {} -- S51; `depth` = how dark between the beats
 local heartLights: { [PointLight]: number } = {}
 local HEART_PERIOD = 2.4
+-- jaskinie R04: "heartSoft" for large glowing walls, where the full beat would flash the whole hall
+local HEART_DEPTH, HEART_SOFT = 0.5, 0.18
 local forges: { [ParticleEmitter]: number } = {}
 local slowClock = 0
 
@@ -554,7 +556,7 @@ local function addGlow(part: BasePart)
 end
 
 -- S51: one shared heartbeat (two strokes every HEART_PERIOD seconds) for every "heart" part and light.
-local function addHeart(part: BasePart)
+local function addHeart(part: BasePart, depth: number)
 	if part.Name == "Light" then
 		local light = part:FindFirstChildOfClass("PointLight")
 		if light then
@@ -562,7 +564,7 @@ local function addHeart(part: BasePart)
 		end
 		return
 	end
-	hearts[part] = part.Color
+	hearts[part] = { color = part.Color, depth = depth }
 end
 
 local function heartbeat(now: number): number
@@ -575,9 +577,9 @@ local function animateLava(now: number, at: Vector3)
 	if next(hearts) or next(heartLights) then
 		local beat = math.clamp(heartbeat(now), 0, 1)
 		for _, part in near.hearts do
-			local color = hearts[part]
-			if color and (part.Position - at).Magnitude < LAVA_RADIUS * 2 then
-				part.Color = color:Lerp(Color3.new(0, 0, 0), (1 - beat) * 0.5)
+			local heart = hearts[part]
+			if heart and (part.Position - at).Magnitude < LAVA_RADIUS * 2 then
+				part.Color = heart.color:Lerp(Color3.new(0, 0, 0), (1 - beat) * heart.depth)
 			end
 		end
 		for light, base in heartLights do
@@ -753,13 +755,21 @@ local function onAdded(instance: Instance)
 	elseif fx == "glow" then
 		addGlow(part)
 	elseif fx == "heart" then
-		addHeart(part)
+		addHeart(part, HEART_DEPTH)
+	elseif fx == "heartSoft" then
+		addHeart(part, HEART_SOFT)
 	elseif fx == "window" then
 		nightParts[part] = "window"
 		applyNight(part)
 	elseif fx == "lamp" then
 		if part.Name == "Light" then
-			lampLights[part] = true
+			LightBudget.Arrived(part, function()
+				if part.Parent then
+					lampLights[part] = true
+					applyNight(part)
+				end
+			end)
+			return
 		else
 			nightParts[part] = "lamp"
 		end

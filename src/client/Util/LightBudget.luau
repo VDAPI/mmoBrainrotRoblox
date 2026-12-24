@@ -6,6 +6,23 @@
 
 local LightBudget = {}
 
+-- 2026-12-24: calls `fn` with the holder's PointLight, at once or when it arrives: with streaming the holder's tag may
+-- come before its light, which then stayed out of the budget and of the lamps' night.
+function LightBudget.Arrived(holder: Instance, fn: (light: PointLight) -> ())
+	local light = holder:FindFirstChildOfClass("PointLight")
+	if light then
+		fn(light)
+		return
+	end
+	local connection: RBXScriptConnection
+	connection = holder.ChildAdded:Connect(function(child: Instance)
+		if child:IsA("PointLight") then
+			connection:Disconnect()
+			fn(child)
+		end
+	end)
+end
+
 local wanted: { [PointLight]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local capped: { [PointLight]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 

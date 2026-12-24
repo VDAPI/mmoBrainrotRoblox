@@ -114,6 +114,16 @@ local call = game:GetService("Players").LocalPlayer:WaitForChild("AnimLabCall", 
 return call:Invoke("freeze 0.21")
 ```
 
+**Komendy admina z MCP po stronie serwera:** `ServerStorage.AdminCall` (tylko Studio; `BindableFunction`, bo
+`execute_luau` ma własną kopię modułów): linia komendy (i opcjonalnie nazwa gracza, domyślnie pierwszy na serwerze) na
+wejściu, JSON `{ ok, error?, lines }` na wyjściu. Atak albo zdarzenie bossa: `boss cast <boss> [id]` (bez id: lista;
+czeka do 8 s na koniec trwającego ciosu, więc odpowiedź przychodzi z początkiem nowego).
+
+```lua
+-- execute_luau(datamodel_type = "Server")
+return game:GetService("ServerStorage").AdminCall:Invoke("boss cast vaelgrath flight")
+```
+
 Ta sama komenda w czacie (`user_keyboard_input`: `textInput = "/animlab freeze 0.21"`, potem `Return`) idzie przez
 serwer, ale nic nie zwraca. Zrzut: `/animlab cam <nazwa>` (albo `cam` przez `AnimLabCall`), potem `screen_capture` bez
 parametrów kamery; jeśli `screen_capture` w Play uwzględnia `camera_position`, można podać liczby z `cam` wprost.

@@ -154,10 +154,11 @@ end
 local function lantern(bp: BP)
 	bp:beginProp("prop:graveLantern", 0, 0, 0, 1, "detail")
 	solid(bp, 1.2, 4.8, 1.2, 0, 2.1, 0, STONE)
-	-- lit at night, dim by day (the model's glass takes the tag, Util/BlueprintBuild); no light of its own
+	-- lit at night, dim by day (the model's glass takes the tag, Util/BlueprintBuild)
 	bp:box(1.3, 1, 1.3, 0, 3.7, 0, { c = "#FFB35C", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
 	bp:box(1.5, 0.3, 1.5, 0, 4.6, 0, o(COPING))
 	bp:endKit()
+	bp:light(0, 5, 0, Graveyard.LANTERN, 18, 1.4, "lamp") -- 2026-12-24: the paths were black at night
 end
 
 local function fence(bp: BP)

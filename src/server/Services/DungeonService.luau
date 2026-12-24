@@ -1406,17 +1406,23 @@ function DungeonService.ReadySkip(player: Player): boolean
 	return false
 end
 
+-- /boss cast: the living boss `bossId` of the run the player is in, or nil.
+function DungeonService.BossOf(player: Player, bossId: string): Boss.Boss?
+	for _, run in runs do
+		local boss = run.boss
+		if boss and run.def.id == bossId and table.find(run.members, player) and boss:IsAlive() then
+			return boss
+		end
+	end
+	return nil
+end
+
 -- /phase <n>: forces the phase of the boss the player is fighting.
 function DungeonService.ForcePhase(player: Player, phase: number): boolean
 	for _, run in runs do
 		local boss = run.boss
 		if boss and table.find(run.members, player) then
-			local thresholds = run.def.phases
-			local fraction = if phase <= 1 then 1 elseif thresholds[phase - 1] then thresholds[phase - 1] - 0.01 else 0.3
-			local monster = boss.monster
-			monster.hp = math.max(1, math.floor(monster.stats.maxHp * fraction))
-			monster.model:SetAttribute("Hp", monster.hp)
-			boss:SetPhase(phase)
+			boss:ForcePhase(phase)
 			return true
 		end
 	end

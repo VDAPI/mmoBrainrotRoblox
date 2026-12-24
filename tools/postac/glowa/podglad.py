@@ -1,7 +1,7 @@
 """Renders a hairstyle / beard / face on head B and body B.
 
     python -I podglad.py --out DIR [--face ID] [--brows ID] [--hair ID] [--beard ID] [--detail ID] [--paint ID] [--color HEX] [--skin HEX]
-        [--eyes HEX] [--outfit GLB] [--views glowa|twarz|broda|ozdoba|malunek|karta|gra|kolory|wszystko] [--name PREFIX]
+        [--eyes HEX] [--outfit GLB] [--views glowa|twarz|broda|usta|ozdoba|malunek|karta|gra|kolory|wszystko] [--name PREFIX]
 
 glowa: 5 views round the head (0, 40, 90, 150, 180 deg); gra: the game's camera (from behind, 35 studs) at 1x and 3x and
 a preview shot of the whole figure; kolory: three hair colours with three skins. Prints the kit's report as JSON.
@@ -118,6 +118,14 @@ def main():
             scene(c, sk, o.eyes, (n, n))
             rows.append(scena.shots(((0, 2), (38, 5), (90, 2), (25, -28), (150, 8)), dist=4.4, target=(0, 0, -0.16)))
         scena.sheet(rows, f"{o.out}/{name}_broda.png")
+    if o.views == "usta":  # the hair round the lips, close, on every face
+        rows = []
+        for f in ("face_calm", "face_stern", "face_young", "face_weary", "face_scarred", "face_bearded", "face_freckled",
+                  "face_sharp"):
+            o.face = f
+            scene("#9A4A22", "#F0CDB0", o.eyes, (n, n))
+            rows += scena.shots(((0, -4), (32, 4)), dist=2.3, target=(0, 0.1, -0.30))
+        scena.sheet([rows[:8], rows[8:]], f"{o.out}/{name}_usta.png")
     if o.views == "ozdoba":  # an ornament with three hairstyles on three faces: 5 views each
         rows = []
         for f, h, c, sk in (("face_calm", "hair_short", "#5A3A24", "#D6A57C"),

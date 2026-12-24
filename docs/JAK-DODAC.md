@@ -19,6 +19,8 @@
   obrażenia/leczenie przez `ResourceService`.
 - **Komenda admina** (S23): wpis w `Data/AdminCommands.luau` (kategoria, schemat argumentów) + `run` w module kategorii
   `src/server/Admin/<Kategoria>.luau` + klucz `admin.usage.<nazwa>` (PL i EN). Panel (F8) pokaże ją sam.
+- **Zdarzenie bossa dla `/boss cast`**: ataki i wzory z `Data/Bosses` / `Data/BossTuning` są na liście same
+  (`Logic/BossCasts`); własne zdarzenie skryptu to wpis w tabeli `events` w `BossScripts/<boss>.luau`.
 - **Nowy potwór / boss** (S24): wpis w `Data/MonsterLooks.luau` (plan, kolory, części; wariant regionalny przez
   `inherit`); test pilnuje budżetu części i unikalności w regionie. Podgląd: `/mobviz <id>` albo
   `lune run tools/lookdump.luau out.json <id>` + `docs/miasto/tools/render3d.py`. Prawdziwy model: `docs/ASSETS.md`.
@@ -113,7 +115,7 @@
 - **Quest poboczny** (S27): wpis w `Data/Quests/Side.luau` (`side(...)`: giver, turnIn, arc, pages, requires,
   cele `use`/`deliver`/`kill` z `area`…) + teksty `quest.<id>.title/.p1..pN/.progress/.done` (PL i EN); nowy NPC w
   `Data/Npcs` (`townsfolk` / `meadowsfolk`, miejsce w mieście w `Data/Town/npcExtra`); interakcja = kotwica
-  `questAnchors` w `Data/Areas/<mapa>` + efekt w `QuestAnchorController`. Reguły w `Logic/SideQuests`, testy w
+  `questAnchors` w `Data/Areas/<mapa>` + efekt w `QuestAnchorController` (rzecz widoczna przed użyciem: `Logic/QuestThings`). Reguły w `Logic/SideQuests`, testy w
   `tests/sidequests.spec`. Admin: `/side`, `/anchor`, `/npc`.
 - **Umiejętność: animacja / efekt / przełom** (S28): animacja w `Data/SkillMotions` (klucze póz, `hit`, `lock`;
   podgląd bez Studio: `lune run tools/diag/posedump.luau out.json <skillId>` + `render3d.py`), wygląd w `Data/SkillVfx`
@@ -797,6 +799,7 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 - **Twarz / fryzura / broda na głowie B**: model w `tools/postac/glowa`, siatki `<id>-<rola>[_dol|_gora]` (id z
   `Data/ClassLooks`, role `HeadB.ROLES`), eksport do jednego z trzech plików `face_b_*`, Import 3D i `sort_imports`. Nowe
   id: wpis w `HeadB.nearest` (fryzura, broda) albo `HeadB.faces` (twarz); broda na ustach albo detal na oczach w
-  `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`.
+  `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`; pojedyncze fryzury, które
+  strój chowa w całości: `HeadB.OUTFIT_STYLES` (`never` albo `only`).
 - **Własny efekt ataku bossa**: funkcja `{ wind?, blow }` w `BossFx.pieces`, nazwa w `Data/BossMotions` (`fx` ataku albo
   `events`), wpis w `EVENTS` w `tests/bossfx.spec.luau`; podgląd: `tools/vfx/bossfx/dump.luau`, potem `render.py`.

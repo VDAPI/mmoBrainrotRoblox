@@ -36,7 +36,7 @@ local PACK: Sizes = { [4] = 25, [5] = 40, [6] = 35 } -- a leader and 3-5
 
 local GROUNDS: { [string]: Ground } = {
 	meadows_rabbitfields = {
-		groups = 10,
+		groups = 13,
 		sizes = MID,
 		-- the rabbits at home on the glade before their hill (Data/WorldModels rabbit_glade: its plaza)
 		camp = { kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 0, dz = -45.6 },
@@ -44,27 +44,27 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 1 },
 	},
 	meadows_wolfhills = {
-		groups = 10,
+		groups = 13,
 		sizes = BIG,
 		-- one of the three packs is at home, on the lair's trodden bowl (Data/WorldModels wolf_den: its plaza)
 		camp = { kind = "wolf", sizes = PACK, at = "wolfTor", dx = 0, dz = -57 },
 		packs = { kind = "wolf", sizes = PACK, count = 2 },
 	},
 	meadows_toadmire = {
-		groups = 7,
+		groups = 10,
 		sizes = SMALL,
 		-- the toads at home on their island before the Toad King's hall (Data/WorldModels toad_mire: its plaza)
 		camp = { kind = "swampToad", sizes = SMALL, at = "toadHall", dx = -27.6, dz = 0 },
 	},
 	meadows_oldforest = {
-		groups = 10,
+		groups = 13,
 		sizes = BIG,
 		-- the sounder at home in the oakwood's gate (Data/WorldModels old_oakwood: its plaza); one sounder as before, so
 		-- the ground's kinds keep their share (contracts)
 		camp = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, at = "wallow", dx = 43.2, dz = 37.9 },
 	},
 	meadows_crowfield = {
-		groups = 9,
+		groups = 12,
 		sizes = MID,
 		-- the Crows' Field (Data/WorldModels crow_field), full of life (owner 2026-12-23): the flock on the trodden ground
 		-- before its oak, boars rooting in the stubble and by the ditch, bandits hidden behind the oak; the Elite
@@ -78,27 +78,27 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 1 }, -- a flock on its round
 	},
 	meadows_banditroad = {
-		groups = 10,
+		groups = 13,
 		sizes = MID,
 		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -23.5, dz = 18.7 },
 		-- road 1 = the merchant road, road 4 = the way south to the Smugglers' Hideout (Data/Areas meadows roads)
 		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
 	},
 	meadows_diggings = {
-		groups = 7,
+		groups = 10,
 		sizes = SMALL,
 		-- R13: the kobolds' camp group on the old quarry model's floor (Data/WorldModels old_quarry: its plaza, Blender
 		-- (1, -10), 18 studs west of the pit's middle)
 		camp = { kind = "koboldMiner", sizes = SMALL, at = "quarry", dx = -18, dz = 1 },
 	},
 	meadows_goblincamp = {
-		groups = 9,
+		groups = 12,
 		sizes = BIG,
 		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -25, dz = -31.7 },
 		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 1 }, -- thieves on their round
 	},
 	meadows_bearridge = {
-		groups = 7,
+		groups = 10,
 		sizes = SMALL,
 		-- the brown bears at home in the bowl (Data/WorldModels bear_ravine: its plaza)
 		camp = { kind = "brownBear", sizes = SMALL, at = "waterfall", dx = -38, dz = 34 },

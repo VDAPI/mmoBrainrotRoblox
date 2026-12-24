@@ -39,6 +39,7 @@ local Maps = require("../../Data/Maps")
 local Packs = require("../../Data/Packs")
 local Props = require("./Props")
 local Rng = require("../Rng")
+local WorldBossArena = require("../WorldGen/WorldBossArena")
 local WorldModels = require("../WorldModels")
 
 local o = Kit.o
@@ -1065,6 +1066,12 @@ function Homes.fits(
 	-- R09: off the monster camps' models (Data/WorldModels: the Harpies' Rocks are their own home)
 	for _, c in WorldModels.campClearings("frostpeak") do
 		if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < (r + c[3]) ^ 2 then
+			return false
+		end
+	end
+	-- 2026-12-23: off the world boss's barrow
+	for _, c in WorldBossArena.clearings("frostpeak") do
+		if (x - c.x) ^ 2 + (z - c.z) ^ 2 < (r + c.r) ^ 2 then
 			return false
 		end
 	end

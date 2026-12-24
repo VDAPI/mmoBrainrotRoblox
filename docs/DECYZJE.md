@@ -8688,6 +8688,22 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
 - Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
 - W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Boss świata przeniesiony na (680, 304), promień 135; miejsce to model `world_hrimvald_barrow_01` (44 900 trójkątów, 23 siatki; wyjątek od 32 000
+  w `worldmodels.spec`, bo to jedno miejsce na 500 studów). Do importu stoją proste trony i zamknięta brama w tych samych punktach.
+- Ściana w bramie działa tylko na graczy: `players = true` w kolizji modelu, grupa `PlayerWalls` (`Data/BodyGroups`). Boss może wyjść z komory.
+- Trzy drogi (8, 13, 14) schodzą do posadzki. Dawny warunek „120 studów od każdej drogi” ich nie obejmuje; warunek krawędzi mapy liczy
+  się teraz od wolnego brzegu mapy, nie od dawnego kwadratu. Grań Południowa smuklejsza na wschodzie, szczyt za Twierdzą bez zmian.
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135 (gałąź `zespol/bossy/kurhan-walka`)
+- Plac 270 st. nie może być pusty: ciosy sięgają strzelców (47 st. od bossa) i dalej. Ściany lodowca 270 st. szerokie mają trzy przerwy po 20
+  (`gaps` też dla fal w `Logic/Hazards`), bo jedyna przerwa bywałaby 240 st. od gracza. Druga fala lawiny i drugi, słabszy pierścień tupnięcia do 90 st.
+  (`after`: gest bossa na nie nie czeka). Obrażenia jednego trafienia i limit jednego trafienia z rzutu bez zmian.
+- Reguła uników: z każdego miejsca placu da się wyjść chodem (16, bez sprintu) po 0,6 s stania (`tests/hrimvaldplaza.spec` szuka drogi na siatce).
+- Chód 16 (w fazie 3 19,2), nie więcej: między ciosami boss idzie najwyżej 2,2 s, więc zyskuje 7 st. i zostaje w zasięgu idącego wojownika.
+- Tupnięcie 24 zamiast 16: wojownik bije go z 18,7 st., więc dawny krąg go nie dosięgał. HP bez zmian, czas w modelu ten sam.
+- Boss wracający ze smyczy podejmuje walkę po ciosie, gdy jest bliżej niż 81 st. od środka (`WorldBoss.reengage`), inaczej szedłby 12 s bez ciosu.
+- Kierunek przedsionka to dana (`antechamber.dirX/dirZ`), liczy go `WorldBoss.antechamberAt`. Pomocnicy wstają 60 st. od środka co 60°.
 - 2026-12-23 jaskinie R03 (właściciel: 3 × 100): Kopalnia, Leże i Kuźnia to trzy osobne commity; jedną można cofnąć
   bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
 - 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
@@ -8718,3 +8734,57 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Liście Druida są jednostronne: `sort_imports.luau` włącza `DoubleSided` na każdej warstwie i w `kb_*`.
 - Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
   arkusz czeka na 3 ostatnie stroje.
+
+## 2026-12-23 (właściciel): respawn, losowe miejsca i skupiska potworów
+
+- Zwykła grupa wraca po 60 s, elita po 120 s, wszędzie (expowiska, przejścia, tunele, jaskinie): `Combat.respawn`, `Combat.eliteRespawn`.
+  Elita II bez zmian.
+- Grupa wraca co najmniej 45 studów od poprzedniego miejsca, także stada, patrole i zasadzki. Grupa z siedziby w 3 na 4 przypadkach
+  zajmuje siedzibę, inaczej wychodzi w teren (`Logic/SpawnPlaces`).
+- Na każdym expowisku jest jedno skupisko (do 5 grup w kole o promieniu 58), przeważnie przy siedzibie, co 4–7 minut w nowym miejscu.
+- Więcej grup (`AreaSpawns.EXTRA_GROUPS` 1, Łąki +3, Pustkowia +3, dwa stada na expowiskach wybrzeża). `tools/spawn_sim.luau`: solo tempo
+  bez zmian, 3 graczy ok. −4 %, 6 graczy ok. −25 % względem starych czasów przy tej samej liczbie grup.
+- Tabela 1–20: tempo expowisk z profilem zmienia się o kilka procent („lepszy drop” w górę, „szybki exp” w dół), bo wszystkie profile mają ten sam respawn.
+## 2026-12-23 kreator: kolor skóry na twarzy
+- Tekstura w `MeshPart.TextureID` zasłania kolor części. `sort_imports.luau` przenosi ją do SurfaceAppearance (Overlay; `beard_stubble`
+  Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.
+- 429 przy „Failed to upload TexturePack” to limit Roblox na paczki PBR (nowe SurfaceAppearance naraz). Ponawia `tools/studio/retry_textures.luau`
+  po 5 sztuk. Przed publikacją start Play po restarcie Studio musi być bez tych linii.
+
+## 2026-12-24 kreator: usta w pełnych brodach
+- 8 pełnych bród ma wokół warg wspólny gładki pierścień włosów (`zarost/_skorupa.mouth`), na którym leżą wąs i kosmyki: bez klinów gołej
+  skóry w kącikach (uwaga z testu w Studio). Podgląd: `podglad.py --views usta`. Miniatury bez zmian.
+## 2026-12-23 questy: rzecz, o której mówi tekst, stoi w świecie
+- Zgłoszenie właściciela: oszronionego wilka z `firstHunt` nie było widać. Kotwica `frost_carcass` nigdy nie miała modelu (tylko znacznik i
+  efekt po użyciu), a w tym miejscu rośnie trawa terenu do pasa. Teraz: duży wilk na boku (model gry, bez ran) w lodzie, płat śniegu 9 studów.
+- Reguła: kotwica questa ma w pobliżu bryłę generatora, model krainy albo wpis w `Logic/QuestThings` (widok sprzed użycia, tylko dla gracza).
+  Po przebudowie miejsca: `lune run tools/world_audit.luau <mapa> quests` ma pokazać 0 `BARE`.
+- 2026-12-23 jaskinie R04 (gałąź, przed oceną właściciela): Grota i Serce to dwa osobne commity na wspólnym (tag światła, `heartSoft`);
+  każdy wchodzi na `main` bez drugiego.
+- 2026-12-23 jaskinie R04: kryształy, jaja i żyły Serca biją jednym sercem (`heart`); duże świecące ściany za śpiącymi w kolosach
+  słabiej (`heartSoft`, 18% zamiast 50%), światło dnia wcale.
+- 2026-12-23 jaskinie R04: cztery filary skalne Kryształowej Hali mają promień 0 (stoją tam modele); stare kryształy dostały rdzeń z lodu.
+- 2026-12-23 jaskinie R04: scena `grottoTrappers` stoi przy nowej ścianie z mamutem, kamera omija traperów z modelu.
+
+### bossy: po nocnym teście w Studio (2026-12-24)
+- Silnik gasi lampy daleko od kamery, więc sale bossów muszą się czytać z samego `ambient` (jaśniejszy niż w podglądzie
+  z Blendera), a podłogę areny oświetlają dwie lampy nad nią (`fill` w `tools/kit/boss_halls.py`); limit lamp sali: 12.
+- Portal wyjścia stoi w z 90 (Morvane 82): kapliczka ma 21 studów głębokości i kamera przy wejściu stała w niej.
+- `/boss cast <boss> [id]` woła wybrany cios lub zdarzenie; w Studio bez klawiatury `ServerStorage.AdminCall`.
+
+## 2026-12-24 questy: poprawki po obejrzeniu w Studio
+- Znak śnieżynki przy wilku widzi też postać, która `firstHunt` już oddała (stan po użyciu zostaje na stałe, jak wszędzie); przed użyciem go nie ma.
+- „Zielone sześciany” to kępki trawy z `DecorController` (stojące klocki, widoczne tam, gdzie teren nie ma własnej trawy): teraz cienkie,
+  pochylone kliny, na wszystkich mapach. Na łacie śniegu w Łąkach nic nie rośnie.
+- Ogier: polana na wyżynie nad jarem (578, 147) zamiast szczeliny pod skałą. Przed założeniem uprzęży koń bez siodła i uzdy, po założeniu z nimi;
+  koń bez rzędu to osobna siatka (`gear_mountskin_horse_bare`), bez jej importu zostaje osiodłany.
+- Trzecia tarcza Straży na północnym końcu muru (569, 528). Kryształ na jeziorze ciemnoniebieski z fioletowym sercem.
+
+## 2026-12-23 postac R14: dwa stare stroje na ciele B (Władca Nocy, Wędrowiec Zmierzchu)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_lc_nightlord_black` (1400 -> 600) i `outfit_lc_wanderer_indigo` (1100 -> 500) dostały
+  `bodyB`, dawny wygląd zostaje zastępnikiem do wgrania modeli.
+- Nowa reguła włosów na strój: `HeadB.OUTFIT_STYLES` (`never` / `only`), czyta ją `HeadPieces.hidesHair`. Fryzura z reguły znika cała
+  (głowa bez włosów), wybór gracza w zapisie zostaje. Sztywny kołnierz Władcy: `hair_sidetail`, `hair_twinbraids` i `hair_mane` (zmierzone na
+  rzeźbionych fryzurach: wystają za kołnierz do 0,21, 0,07 i 0,23). Kapelusz Wędrowca: widać tylko krótką, kucyk i wojownika, dolną część.
+- Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
+  czeka na Gwiezdną Suknię.

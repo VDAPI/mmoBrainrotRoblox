@@ -30,6 +30,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArenaSign = require(script.Parent.ArenaSign)
+local BossCasts = require(ReplicatedStorage.Shared.Logic.BossCasts)
 local BossFeats = require(ReplicatedStorage.Shared.Logic.BossFeats)
 local BossMechanics = require(ReplicatedStorage.Shared.Logic.BossMechanics)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
@@ -108,6 +109,8 @@ export type Script = {
 	onCast: ((boss: any, attack: Bosses.Attack, ability: any) -> boolean)?,
 	-- bossy.pomysly B4: whether a helper may rise at `anchor` now (Grimrok's drums); nil = always
 	calls: ((boss: any, anchor: { number }) -> boolean)?,
+	-- Admin (/boss cast): the script's own events by id, outside their phase and timer; false = it can't start now
+	events: { [string]: (boss: any, now: number) -> boolean }?,
 }
 
 export type Boss = typeof(setmetatable(
@@ -202,11 +205,16 @@ local function kindFor(def: Bosses.BossDef, partyHp: number): Monsters.MonsterDe
 	}
 end
 
--- S134: the boss does not know the party size (DungeonService logs it).
-function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
+-- The boss's script (BossScripts/<id>); an empty one without it.
+local function scriptOf(def: Bosses.BossDef): Script
 	local scriptModule = script.Parent:FindFirstChild("BossScripts")
 		and (script.Parent :: any).BossScripts:FindFirstChild(def.id)
-	local bossScript: Script = if scriptModule then (require :: any)(scriptModule) else {}
+	return if scriptModule then (require :: any)(scriptModule) else {}
+end
+
+-- S134: the boss does not know the party size (DungeonService logs it).
+function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
+	local bossScript = scriptOf(def)
 	-- owner 2026-12-09: a party of 1-2 meets a sturdier boss (Data/Bosses.FEW; never the world boss)
 	local party = if services.partySize then services.partySize() else 3
 	local startSize = if services.startSize then services.startSize() else party
@@ -402,6 +410,17 @@ function Boss.SetPhase(self: Boss, phase: number)
 	if self.script.onPhase then
 		self.script.onPhase(self, phase)
 	end
+end
+
+-- Admin (/phase, /worldboss phase, /boss cast phase<n>): the phase with the HP that belongs to it (just under its
+-- threshold).
+function Boss.ForcePhase(self: Boss, phase: number)
+	local thresholds = self.def.phases
+	local fraction = if phase <= 1 then 1 elseif thresholds[phase - 1] then thresholds[phase - 1] - 0.01 else 0.3
+	local monster = self.monster
+	monster.hp = math.max(1, math.floor(monster.stats.maxHp * fraction))
+	monster.model:SetAttribute("Hp", monster.hp)
+	self:SetPhase(phase)
 end
 
 -- Area of an attack aimed at `targetPosition` (ground level).
@@ -986,6 +1005,40 @@ farthest = function(self: Boss): { Player }
 	return if best then { best } else {}
 end
 
+-- S159: casts one ambient pattern (an entry of BossTuning.patterns[id].ambient) now; true when it went out.
+local function castAmbient(self: Boss, entry: any, now: number): boolean
+	local warn = patternWarn(entry.pattern)
+	local targets = if entry.centre
+		then targetPlayersFor(self, "random", 1)
+		else targetPlayersFor(self, "random", entry.count or 1)
+	local origin = if entry.centre
+		then Vector3.new(self.centre.Position.X, groundOf(self).Y, self.centre.Position.Z)
+		else nil
+	local element = nil
+	for _, attack in self.def.attacks do
+		element = element or attack.element
+	end
+	hold(self, warn)
+	teach(self, entry.pattern) -- lochy-R01
+	if
+		castPattern(
+			self,
+			entry.pattern,
+			entry.damage,
+			targets,
+			warn,
+			entry.pattern,
+			element,
+			self.def.damageKind,
+			origin
+		)
+	then
+		self.nextGlobal = now + warn + BossTuning.globalGap
+		return true
+	end
+	return false
+end
+
 -- S159: casts the first due ambient pattern of the phase (BossTuning.patterns[id].ambient); true when one went out.
 -- The first one of a phase waits half its timer after the phase starts.
 stepAmbient = function(self: Boss, now: number): boolean
@@ -1007,33 +1060,7 @@ stepAmbient = function(self: Boss, now: number): boolean
 			continue
 		end
 		self.nextAmbient[i] = now + entry.every
-		local warn = patternWarn(entry.pattern)
-		local targets = if entry.centre
-			then targetPlayersFor(self, "random", 1)
-			else targetPlayersFor(self, "random", entry.count or 1)
-		local origin = if entry.centre
-			then Vector3.new(self.centre.Position.X, groundOf(self).Y, self.centre.Position.Z)
-			else nil
-		local element = nil
-		for _, attack in self.def.attacks do
-			element = element or attack.element
-		end
-		hold(self, warn)
-		teach(self, entry.pattern) -- lochy-R01
-		if
-			castPattern(
-				self,
-				entry.pattern,
-				entry.damage,
-				targets,
-				warn,
-				entry.pattern,
-				element,
-				self.def.damageKind,
-				origin
-			)
-		then
-			self.nextGlobal = now + warn + BossTuning.globalGap
+		if castAmbient(self, entry, now) then
 			return true
 		end
 	end
@@ -1069,13 +1096,8 @@ stepSmallParty = function(self: Boss)
 	end
 end
 
--- Owner 2026-12-09 (Data/Bosses.FURY): from enrageAfter + after, every `every` s every fighter loses a growing share of
--- its max HP (no defence, no dodge: CombatService ResolveOpts.maxHpPct). Not the world boss.
-stepFury = function(self: Boss, now: number)
-	local start = BossScaling.furyStart(self.def)
-	if not start or now - self.startedAt < start or now < self.nextFury then
-		return
-	end
+-- One pulse of the fury (stepFury).
+local function furyPulse(self: Boss, now: number)
 	self.furyPulses += 1
 	self.nextFury = now + Bosses.FURY.every
 	if self.furyPulses == 1 then
@@ -1099,6 +1121,53 @@ stepFury = function(self: Boss, now: number)
 		area,
 		{ all = true, fighters = self.services.fighters(), maxHpPct = pct }
 	)
+end
+
+-- Owner 2026-12-09 (Data/Bosses.FURY): from enrageAfter + after, every `every` s every fighter loses a growing share of
+-- its max HP (no defence, no dodge: CombatService ResolveOpts.maxHpPct). Not the world boss.
+stepFury = function(self: Boss, now: number)
+	local start = BossScaling.furyStart(self.def)
+	if not start or now - self.startedAt < start or now < self.nextFury then
+		return
+	end
+	furyPulse(self, now)
+end
+
+-- The quake under a fighter at `p` who stood too long (stepStill).
+local function stillQuake(self: Boss, p: Vector3)
+	local spec = Bosses.STILL
+	local attack = {
+		id = "stillQuake",
+		shape = "circle",
+		target = "random",
+		radius = spec.size,
+		windup = spec.windup,
+		damage = spec.damage,
+		cooldown = spec.seconds,
+		phases = { 1, 2, 3 },
+		avoid = true,
+		damageKind = self.def.damageKind,
+	} :: any
+	local ability = {
+		id = attack.id,
+		shape = "circle",
+		origin = "self",
+		radius = spec.size,
+		windup = spec.windup,
+		damage = spec.damage,
+		cooldown = spec.seconds,
+		damageKind = self.def.damageKind,
+		avoid = true,
+	}
+	local area = areaFor(self, attack, p)
+	local monster = self.monster
+	teach(self, "stillQuake") -- lochy-R01
+	self.services.telegraph(monster, ability, area, teleOpts(attack))
+	task.delay(spec.windup, function()
+		if monster:IsAlive() then
+			self.services.resolve(monster, ability, area, nil)
+		end
+	end)
 end
 
 -- Owner 2026-12-09 (Data/Bosses.STILL): a fighter who has stood within `radius` of one spot for `seconds` gets a
@@ -1132,40 +1201,55 @@ stepStill = function(self: Boss, now: number)
 			entry.since += dt
 		elseif now - entry.since >= spec.seconds then
 			self.still[player] = { at = p, since = now + spec.windup }
-			local attack = {
-				id = "stillQuake",
-				shape = "circle",
-				target = "random",
-				radius = spec.size,
-				windup = spec.windup,
-				damage = spec.damage,
-				cooldown = spec.seconds,
-				phases = { 1, 2, 3 },
-				avoid = true,
-				damageKind = self.def.damageKind,
-			} :: any
-			local ability = {
-				id = attack.id,
-				shape = "circle",
-				origin = "self",
-				radius = spec.size,
-				windup = spec.windup,
-				damage = spec.damage,
-				cooldown = spec.seconds,
-				damageKind = self.def.damageKind,
-				avoid = true,
-			}
-			local area = areaFor(self, attack, p)
-			local monster = self.monster
-			teach(self, "stillQuake") -- lochy-R01
-			self.services.telegraph(monster, ability, area, teleOpts(attack))
-			task.delay(spec.windup, function()
-				if monster:IsAlive() then
-					self.services.resolve(monster, ability, area, nil)
-				end
-			end)
+			stillQuake(self, p)
 		end
 	end
+end
+
+-- The enrage (Step after enrageAfter).
+local function enrage(self: Boss)
+	self.enraged = true
+	self.monster.model:SetAttribute("Enraged", true)
+	applySpeed(self)
+	self.services.announce(`boss.{self.def.id}.enrage`, nil)
+	if self.script.onEnrage then
+		self.script.onEnrage(self)
+	end
+end
+
+-- The attack a shielded boss keeps casting (BossTuning.extra shield).
+local function castShield(self: Boss, spec: any)
+	-- S159: the shield cast as a dodgeable pattern when it has one
+	if
+		not spec.pattern
+		or not castPattern(
+			self,
+			spec.pattern,
+			spec.damage,
+			targetPlayersFor(self, "random", 1),
+			spec.windup,
+			spec.pattern,
+			nil,
+			nil
+		)
+	then
+		cast(self, extraAttack(spec), true)
+	end
+end
+
+-- The kiting punisher (BossTuning.extra far).
+local function castFar(self: Boss, spec: any, now: number)
+	local attack = extraAttack(spec)
+	self.nextFar = now + attack.cooldown
+	self.nextGlobal = now + attack.windup + BossTuning.globalGap
+	-- S159: the kiting punisher as a dodgeable pattern at the farthest fighter
+	if spec.pattern then
+		hold(self, attack.windup)
+		if castPattern(self, spec.pattern, spec.damage, farthest(self), attack.windup, spec.pattern, nil, nil) then
+			return
+		end
+	end
+	cast(self, attack)
 end
 
 -- One tick (DungeonService calls it ~10x per second).
@@ -1212,13 +1296,7 @@ function Boss.Step(self: Boss, now: number)
 	end
 	-- Enrage
 	if not self.enraged and now - self.startedAt >= self.def.enrageAfter then
-		self.enraged = true
-		monster.model:SetAttribute("Enraged", true)
-		applySpeed(self)
-		self.services.announce(`boss.{self.def.id}.enrage`, nil)
-		if self.script.onEnrage then
-			self.script.onEnrage(self)
-		end
+		enrage(self)
 	end
 	-- owner 2026-12-09: small party, fury, standing still (dungeon bosses only)
 	stepSmallParty(self)
@@ -1238,23 +1316,7 @@ function Boss.Step(self: Boss, now: number)
 				self.nextShieldCast = now + 2 -- a breath after the shield goes up
 			else
 				self.nextShieldCast = now + extra.shield.every
-				-- S159: the shield cast as a dodgeable pattern when it has one
-				local spec = extra.shield
-				if
-					not spec.pattern
-					or not castPattern(
-						self,
-						spec.pattern,
-						spec.damage,
-						targetPlayersFor(self, "random", 1),
-						spec.windup,
-						spec.pattern,
-						nil,
-						nil
-					)
-				then
-					cast(self, extraAttack(spec), true)
-				end
+				castShield(self, extra.shield)
 			end
 		end
 		return
@@ -1282,18 +1344,7 @@ function Boss.Step(self: Boss, now: number)
 		and self.phase >= (self.def.farFrom or 1) -- lochy-R01: the school holds it back
 	then
 		teach(self, "far")
-		local attack = extraAttack(extra.far)
-		self.nextFar = now + attack.cooldown
-		self.nextGlobal = now + attack.windup + BossTuning.globalGap
-		-- S159: the kiting punisher as a dodgeable pattern at the farthest fighter
-		local spec = extra.far
-		if spec.pattern then
-			hold(self, attack.windup)
-			if castPattern(self, spec.pattern, spec.damage, farthest(self), attack.windup, spec.pattern, nil, nil) then
-				return
-			end
-		end
-		cast(self, attack)
+		castFar(self, extra.far, now)
 		return
 	end
 	-- S159: an ambient pattern of the phase that is due goes first (it shares the global gap)
@@ -1309,6 +1360,121 @@ function Boss.Step(self: Boss, now: number)
 		teach(self, attack.id) -- lochy-R01
 		cast(self, attack)
 	end
+end
+
+-- Admin (/boss cast) ---------------------------------------------------------------------------------------------------
+
+local ADMIN_WAIT = 8 -- seconds a forced cast waits for the running one
+local ADMIN_QUIET = 3 -- seconds the schedule stays quiet after it (over the usual gap)
+
+-- What AdminCast takes for this boss (Logic/BossCasts), living or not.
+function Boss.CastList(def: Bosses.BossDef): { BossCasts.Entry }
+	local events = {}
+	for id in (scriptOf(def).events or {}) :: { [string]: any } do
+		table.insert(events, id)
+	end
+	table.sort(events)
+	return BossCasts.list(def, events)
+end
+
+-- Makes the living boss do one entry of CastList now, in any phase, through the fight's own path; the schedule then
+-- waits for it. Yields (at most ADMIN_WAIT) while another cast runs. Returns ok or the reply's text key.
+function Boss.AdminCast(self: Boss, entry: BossCasts.Entry): (boolean, string?)
+	local monster = self.monster
+	local kind = entry.kind
+	if kind == "phase" then
+		if entry.n == self.phase then
+			return false, "admin.boss.notNow"
+		end
+		self:ForcePhase(entry.n :: number)
+		return true, nil
+	elseif kind == "enrage" then
+		if self.enraged then
+			return false, "admin.boss.notNow"
+		end
+		enrage(self)
+		return true, nil
+	elseif kind == "unshield" then
+		-- the helpers are taken away, Step drops the shield
+		if #self.shielded == 0 then
+			return false, "admin.boss.notNow"
+		end
+		for _, helper in self.shielded do
+			self.services.despawn(helper)
+		end
+		return true, nil
+	end
+	local giveUp = os.clock() + ADMIN_WAIT
+	while
+		monster:IsAlive()
+		and (
+			self.channel ~= nil
+			or monster.model:GetAttribute("Staggered") == true
+			or (monster.state == "cast" and monster.castEnd ~= math.huge and os.clock() < monster.castEnd)
+		)
+	do
+		if os.clock() >= giveUp then
+			return false, "admin.boss.busy"
+		end
+		self.nextGlobal = math.max(self.nextGlobal, os.clock() + 0.5)
+		task.wait(0.1)
+	end
+	if not monster:IsAlive() then
+		return false, "admin.boss.notAlive"
+	end
+	local fighters = self.services.fighters()
+	if #fighters == 0 then
+		return false, "admin.boss.nobody"
+	end
+	local now = os.clock()
+	-- behind the shield or in flight the boss is held for good: it casts without letting go
+	local held = monster.state == "cast" and monster.castEnd == math.huge
+	local busyFor = 0
+	if kind == "event" then
+		local event = (scriptOf(self.def).events or {})[entry.id]
+		if not event or not event(self, now) then
+			return false, "admin.boss.notNow"
+		end
+		return true, nil
+	elseif kind == "attack" then
+		for _, attack in self.def.attacks do
+			if attack.id == entry.id then
+				if held and attack.channel then
+					return false, "admin.boss.notNow"
+				end
+				busyFor = if attack.channel then attack.channel.seconds else attack.windup
+				self.nextAttack[attack.id] = now + attack.cooldown
+				cast(self, attack, held)
+			end
+		end
+	elseif kind == "ambient" then
+		castAmbient(self, tuningOf(self).ambient[entry.n], now)
+	elseif kind == "fury" then
+		furyPulse(self, now)
+	elseif kind == "stillQuake" then
+		local p = self.services.position(fighters[1])
+		if p then
+			stillQuake(self, p)
+			busyFor = Bosses.STILL.windup
+		end
+	else
+		local extra = (BossTuning.extra :: any)[self.def.id]
+		if kind == "far" then
+			castFar(self, extra.far, now)
+		else
+			castShield(self, extra.shield)
+			busyFor = extra.shield.windup
+		end
+	end
+	if held then
+		monster.state = "cast"
+		monster.castEnd = math.huge
+	end
+	self.nextGlobal = math.max(self.nextGlobal, now + busyFor + BossTuning.globalGap) + ADMIN_QUIET
+	if #self.shielded > 0 then
+		self.nextShieldCast = math.max(self.nextShieldCast, self.nextGlobal)
+	end
+	return true, nil
 end
 
 -- Audit lochy 2026-12-15: a fighter asks for the finisher (the script checks that one is up).

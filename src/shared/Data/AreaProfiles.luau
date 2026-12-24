@@ -1,6 +1,6 @@
 --!strict
 -- Hunting ground profiles (S33, DESIGN §3.6): an area marked `profile` in Data/Areas trades EXP for drops or gold.
---   exp  ⚡ "Fast EXP"    : bigger groups, quick respawn, softer monsters, fewer items and less gold;
+--   exp  ⚡ "Fast EXP"    : bigger groups, softer monsters, fewer items and less gold;
 --   loot 💎 "Better drops" : fewer, tougher monsters, items more often and of the source's top rarity more often;
 --   gold 💰 "More gold"    : monsters with purses, a bit less EXP and fewer items.
 -- Owner 2026-12-09: the icons are Twemoji colour emoji like ⚡ (the earlier star and coin stack are in none of Roblox's
@@ -12,6 +12,7 @@
 -- Lune-safe: colours are hex strings (the client turns them into Color3).
 
 local Areas = require("./Areas")
+local Combat = require("./Combat")
 
 export type ProfileId = "exp" | "loot" | "gold"
 
@@ -53,7 +54,7 @@ local byId: { [string]: Profile } = {
 		nameKey = "area.profile.exp",
 		descKey = "area.profile.exp.desc",
 		sizeWeights = { [1] = 10, [2] = 25, [3] = 35, [4] = 30 },
-		respawn = { min = 11, max = 17 }, -- 2026-12-09: was 20-30
+		respawn = Combat.respawn,
 		hpMul = 0.85,
 		atkMul = 1,
 		expMul = 1,
@@ -69,7 +70,7 @@ local byId: { [string]: Profile } = {
 		nameKey = "area.profile.loot",
 		descKey = "area.profile.loot.desc",
 		sizeWeights = { [1] = 40, [2] = 35, [3] = 20, [4] = 5 },
-		respawn = { min = 28, max = 38 }, -- 2026-12-09: was 45-60
+		respawn = Combat.respawn,
 		hpMul = 1.25,
 		atkMul = 1.1,
 		expMul = 0.8,
@@ -85,7 +86,7 @@ local byId: { [string]: Profile } = {
 		nameKey = "area.profile.gold",
 		descKey = "area.profile.gold.desc",
 		sizeWeights = { [1] = 30, [2] = 30, [3] = 25, [4] = 15 },
-		respawn = { min = 18, max = 28 }, -- 2026-12-09: was 30-45
+		respawn = Combat.respawn,
 		hpMul = 1,
 		atkMul = 1,
 		expMul = 0.85,
@@ -108,7 +109,6 @@ local NEUTRAL: Mods = table.freeze({
 
 for _, profile in byId do
 	table.freeze(profile.sizeWeights)
-	table.freeze(profile.respawn)
 	table.freeze(profile)
 end
 

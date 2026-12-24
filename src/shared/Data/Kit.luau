@@ -69,6 +69,8 @@ export type Entry = {
 	[string]: any, -- biome (or "town": the slots inside the city's walls, KitPick) -> { Variant }
 }
 
+local KitColors = require("./KitColors")
+
 local Kit = {}
 
 local function v(model: string, weight: number, lo: number, hi: number, sink: number?, tint: string?): Variant
@@ -1569,6 +1571,15 @@ for crop, colors in GRAIN do
 		field("city_grain_a_01", 3.745, 0.267, { -0.12, 0 }, 20, 20.62, colors :: { [string]: string })
 	Kit.slots[`field:{crop}B`] =
 		field("city_grain_b_01", 3.75, 0.2667, { -0.203, 0 }, 20, 20.58, colors :: { [string]: string })
+end
+
+-- 2026-12-24 (the game against tools/cityview): the entries of the Blender models (`turn`, `anchor`) are written for a
+-- template whose front (Blender -Y) looks along +Z, but Studio's Import 3D lays a GLB with its front along -Z (as
+-- Util/TownModels.placeGeo knows since 2026-12-16): houses, gates, walls and stalls stood back to front. The resolver
+-- (Util/KitAssets) turns these templates half round before the entry's own turn and anchor. They are the city's models
+-- coloured by Data/KitColors; the older packs (common_*, city_house_* ...) have their turns read off the game and stay.
+function Kit.importTurned(model: string): boolean
+	return string.sub(model, 1, 5) == "city_" and KitColors[model] ~= nil
 end
 
 return Kit

@@ -581,6 +581,9 @@ local Config = {
 	TownFarRadius = 512,
 	TownDetailHysteresis = 40,
 	TownDetailPartsPerFrame = 400,
+	-- 2026-12-24: the least a lantern's or a lamp's light (tag "lamp") gives, so it lights the ground under it and not
+	-- only its own glass (Util/BlueprintBuild).
+	LampLight = { range = 18, brightness = 1.4 },
 	-- S46: lights of the region's lava (and later of the caves) on at once, nearest to the camera first, per
 	-- "World detail" setting (Controllers/RegionLightController).
 	RegionLights = { low = 4, mid = 8, high = 12 },
@@ -1526,7 +1529,8 @@ local Config = {
 			level = { 22, 26 },
 			eliteLevel = { 25, 27 },
 			size = 4,
-			respawn = { 150, 210 },
+			respawn = { 60, 60 },
+			eliteRespawn = { 120, 120 },
 			trapDamage = 0.12,
 			trapWarn = 0.8,
 			trapCooldown = 8,
@@ -1535,7 +1539,8 @@ local Config = {
 			level = { 47, 52 },
 			eliteLevel = { 50, 53 },
 			size = 4,
-			respawn = { 150, 210 },
+			respawn = { 60, 60 },
+			eliteRespawn = { 120, 120 },
 			trapDamage = 0.15,
 			trapWarn = 0.7,
 			trapCooldown = 8,

@@ -10,6 +10,7 @@ import numpy as np
 
 import wlosy as w
 from wlosy import smooth, unit
+from zarost._skorupa import mouth
 
 # the beard's upper edge: under the lower lip, round the mouth's corner, over the cheek, up to the hairline by the ear
 EDGE = w.Hairline({0: -0.348, 10: -0.350, 16: -0.325, 21: -0.255, 30: -0.215, 43: -0.200, 55: -0.150, 63: -0.060,
@@ -174,6 +175,7 @@ def cheeks(b, thick=0.04):
 
 def build(seed=5):
     k = w.Kit(seed)
+    mouth(k)
     b = Beard(k, OUTLINE)
     b.core(lambda a: -1.16 + 0.55 * smooth(abs(a) / 90) + 0.04 * math.cos(a * 0.21), thick=0.02)
     lay = b.lay
@@ -188,12 +190,12 @@ def build(seed=5):
              0.28, 0.070, 12, wave=0.060, length=0.62, ph=2.2 - s, under=False)
     cheeks(b)
     # the chin: two big locks winding round each other, the longest ends
-    lay([(9, -0.36, -0.01), (12, -0.47, 0.055), (17, -0.75, 0.070), (4, -1.05, 0.070), (12, -1.42, 0.03)], 0.29, 0.075,
+    lay([(10, -0.372, -0.01), (12, -0.47, 0.055), (17, -0.75, 0.070), (4, -1.05, 0.070), (12, -1.42, 0.03)], 0.29, 0.075,
         13, wave=0.060, length=0.62, ph=0.5, under=False)
-    lay([(-8, -0.36, -0.01), (-11, -0.47, 0.060), (-20, -0.72, 0.075), (-10, -1.00, 0.080), (-30, -1.33, 0.03)], 0.27,
+    lay([(-9, -0.372, -0.01), (-11, -0.47, 0.060), (-20, -0.72, 0.075), (-10, -1.00, 0.080), (-30, -1.33, 0.03)], 0.27,
         0.075, 13, wave=0.060, length=0.62, ph=0.2, under=False)
     # under the lip, over the parting of the two
-    lay([(1, -0.335, -0.02), (0, -0.40, 0.050), (-1, -0.60, 0.115), (3, -0.86, 0.115), (-4, -1.12, 0.09)], 0.15, 0.045, 9,
+    lay([(1, -0.356, -0.02), (0, -0.415, 0.050), (-1, -0.60, 0.115), (3, -0.86, 0.115), (-4, -1.12, 0.09)], 0.15, 0.045, 9,
         role="hairlight", wave=0.035, length=0.62, ph=0.3, root=0.5)
     moustache(b, [(24, -0.38, 0.085), (27, -0.52, 0.115), (24, -0.68, 0.125)])
     # thin ones over the big locks

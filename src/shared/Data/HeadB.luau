@@ -125,4 +125,14 @@ HeadB.OUTFIT_HAIR = table.freeze({
 	wyrocznia = "none", -- the cap under the veils
 } :: { [string]: HairMode })
 
+-- postac R14 (owner 2026-12-23): hairstyles a body B outfit does not take whole, whatever its HairMode. `only`: the ones
+-- that fit (all others hide), `never`: the ones that do not. Measured on the sculpted hair of face_b_hair.
+export type HairRule = { only: { string }?, never: { string }? }
+HeadB.OUTFIT_STYLES = table.freeze({
+	-- the stiff high collar cuts through hair that hangs to the shoulders at the side or the back
+	wladca_nocy = { never = { "hair_sidetail", "hair_twinbraids", "hair_mane" } },
+	-- the straw hat and the rolled mat behind the neck
+	wedrowiec_zmierzchu = { only = { "hair_short", "hair_ponytail", "hair_warrior" } },
+} :: { [string]: HairRule })
+
 return table.freeze(HeadB)

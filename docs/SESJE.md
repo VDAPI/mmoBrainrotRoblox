@@ -18514,6 +18514,20 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
   `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
 - Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Model: `tools/kit/world_models.py` (`kurhan_*`), `Data/WorldModels` (`hrimvald_barrow`, pole `top` w `Hole`), `WorldModelWriter`,
+  `TownModels.collide` (`players`, `color`), `Data/BodyGroups`. Luźne bryły opuszczone do gruntu gry (`KURHAN_SINK`).
+- Teren i drogi: `Data/Terrain/frostpeak`, `Data/Areas/frostpeak`; chór w `Data/Ambience`. Obrys pusty: `WorldBossArena.FOOT` / `prune` /
+  `clearings` (skały, żyły, drzewa, obóz kultu, pochodnie, domy potworów), szlak pielgrzymów obok (`Scenery`).
+- `WorldBossArena.build`: prosty zamiennik modelu. Testy: `world_hrimvald_barrow.spec` (nowy), `frostpeak`, `worldboss`, `worldmodels`.
+- Łowiska obok kurhanu mają inne grupy, więc lista zleceń łowieckich przeliczona (`tools/contracts_gen.luau`: L87–98, Świątynia i Strażnica).
+- Podgląd z danych gry w Blenderze: `tools/maps/placeview.luau` + `placeview.py`. Paczka: `CO-WGRAC-bossy-R04.txt`. Bez Studio.
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135
+- Dane: `HazardPatterns` (hv_*), `BossTuning`, `Bosses`, `WorldBoss` (`barReach` 80, `reengage`, `antechamber`), `Combat.bossFxRadius` 340,
+  powody w `balance_reasons`. Kod: `Hazards` (`gaps` fal, `waveBlocks`, `after`), `HazardGesture`, `HazardFx` (ściana z bloków dokładnie między
+  przerwami, gęstsze duże pierścienie, pełna linia oszczepów), `Monster.reengage`, `WorldBoss.antechamberAt`, `DuelSpot`, `WorldBossService`.
+- Teksty karty zagrożeń (pl, en), wiki (treść i `bosses.json`; reszta `npm run data` po scaleniu z terenem). Nowy `hrimvaldplaza.spec`. Bez Studio.
 ## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera
 - Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
   `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
@@ -18531,3 +18545,35 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
 - `Data/Cosmetics` (`bodyB`, ceny), 3 pola w `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`, test `wardrobeshelf.spec`,
   barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_8.fbx`). Paczka: `garderoba/do_importu/R13-stroje` + `CO-WGRAC-R13-stroje.txt`. Bez Studio.
+
+## 2026-12-23 kreator: kolor skóry na twarzy
+- Zgłoszenie właściciela: odcień skóry nie zmieniał twarzy. Przyczyna w imporcie (głowy, oczy, `beard_stubble` bez SurfaceAppearance).
+  `tools/studio/sort_imports.luau` (`headTextures`), ostrzeżenie w `Util/AvatarBuild`, test `headb`. Wymaga uruchomienia `sort_imports`.
+
+## 2026-12-23 questy: niewidoczny wilk i inne puste miejsca
+- `Logic/QuestThings` (co i kiedy), `client/Util/QuestThings` (bryły), `QuestAnchorController` (`setThing`), łata `Snow` w `Data/Terrain/meadows`,
+  tryb `quests` w `tools/world_audit`, test `questthings`. Nowe rzeczy: wilk, dziki ogier, sieć, wspinacze pod śniegiem, kryształ na jeziorze,
+  3 wnyki, róg w lawinie, kamienie z runami przy kolosach, 3 tarcze Straży, ślady / krople oleju / róże z cierni celów `track`. Bez Studio.
+## 2026-12-23 jaskinie R04: wnętrza Lodowej Groty i Serca Lodowca z Blendera (ocena 2 × 100)
+- Sztuka `art/zespol/jaskinie/{grota,serce}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `grotto`, `heart`; `LIGHT_FX`) → 2 GLB +
+  `CO-WGRAC-jaskinie-R04.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveModels` (`Light.tag`), `TownFxController` (`heartSoft`), `Data/CaveShapes.byMap` dwóch map i fixture, `Data/Ambience` (trzy
+  dźwięki Groty), `Data/Cutscenes` (`grottoTrappers`), `CaveDress/Heart` (rdzeń starych kryształów), `tools/PerfCells`. Bez Studio.
+
+## 2026-12-24 bossy: poprawki po nocnym teście w Studio
+- Światło i kolory podłóg czterech sal (`tools/kit/boss_halls.py` → `Data/CaveModels/Maps/dungeon_*`), przedsionek
+  Grimroka szerszy (`Data/CaveShapes`), portale wyjścia (`Data/Portals`).
+- Komenda ciosów: `Logic/BossCasts`, `Entities/Boss`, `BossScripts/*`, `Admin/Monsters`, `AdminService` (`AdminCall`
+  tylko w Studio), opis wywołania w `docs/ANIMACJE.md`, test `bosscasts.spec`.
+
+## 2026-12-24 questy: poprawki rzeczy misji po obejrzeniu w Studio
+- `client/Util/QuestThings` (cierń, kryształ, `untack`), `Logic/QuestThings` (`stallionTacked`, `taken` dla zadań pobocznych), `DecorController`
+  (kępki), kotwice `wild_stallion` i `fp_watch_shield_3`, `tools/mountgear/bare_horse.py` → `art/mounts/gear/gear_mountskin_horse_bare.glb`
+  (kopia w `art/zespol/questy/do_importu`, `CO-WGRAC-questy-kon.txt`). Czeka na import i drugie obejrzenie.
+
+## 2026-12-23 postac R14: Władca Nocy, Wędrowiec Zmierzchu w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/wladca_nocy.py`, `wedrowiec_zmierzchu.py`, wariant v3, 10 266 i 10 317 trójkątów);
+  `roblox_b.py`: 2 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), `HeadB.OUTFIT_STYLES` + `HeadPieces.hidesHair` + `AvatarBuild`, testy `headb.spec` i `wardrobeshelf.spec`,
+  2 pola w `ui_shop_10.png`, barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_9.fbx`). Paczka: `garderoba/do_importu/R14-stroje` +
+  `CO-WGRAC-R14-stroje.txt`. Bez Studio.

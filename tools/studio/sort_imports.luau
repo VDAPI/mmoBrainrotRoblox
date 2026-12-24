@@ -94,6 +94,35 @@ local function isBodyB(item: Instance): boolean
 	return lower ~= nil and lower:FindFirstChildWhichIsA("WrapTarget") ~= nil
 end
 
+-- 2026-12-23 (owner: "the face's colour does not change"): Import 3D makes a SurfaceAppearance only for a mesh with a
+-- normal map; the heads, the eyes and the stubble came with their texture in TextureID, which hides the part's colour.
+-- Every textured mesh of a face_b_* model gets one, so the skin, eye or hair colour of the look shows through its
+-- half-transparent painting; the stubble alone is see-through hair on the skin (Data/HeadB.PER_FACE). Returns how many
+-- it made.
+local function headTextures(model: Instance): number
+	local made = 0
+	for _, d in model:GetDescendants() do
+		if not d:IsA("MeshPart") then
+			continue
+		end
+		local look: any = d:FindFirstChildOfClass("SurfaceAppearance")
+		if not look and d.TextureID ~= "" then
+			look = Instance.new("SurfaceAppearance")
+			look.ColorMap = d.TextureID
+			look.Parent = d
+			d.TextureID = ""
+			made += 1
+		end
+		if look then
+			local holder = if d.Parent then d.Parent.Name else ""
+			local stubble = string.find(d.Name, "^beard_stubble_") ~= nil
+				or string.find(holder, "^beard_stubble_") ~= nil
+			look.AlphaMode = if stubble then Enum.AlphaMode.Transparency else Enum.AlphaMode.Overlay
+		end
+	end
+	return made
+end
+
 local function folder(parent: Instance, name: string): Instance
 	local found = parent:FindFirstChild(name)
 	if found then
@@ -446,14 +475,9 @@ for _, item in workspace:GetChildren() do
 					if d:IsA("MeshPart") then
 						d.DoubleSided = false
 					end
-				elseif d:IsA("SurfaceAppearance") then
-					-- the stubble alone is see-through hair on the skin (Data/HeadB.PER_FACE)
-					local holder = d.Parent
-					local stubble = holder and string.find(holder.Name, "^beard_stubble_") ~= nil
-					local alpha = if stubble then Enum.AlphaMode.Transparency else Enum.AlphaMode.Overlay;
-					(d :: any).AlphaMode = alpha
 				end
 			end
+			headTextures(item)
 		end
 		if KIT_ALPHA[name] then
 			for _, d in item:GetDescendants() do
@@ -471,6 +495,16 @@ local bodyFolder = assets:FindFirstChild("BodyB")
 local body = bodyFolder and bodyFolder:FindFirstChild("body_b")
 if body then
 	print(`[sort_imports] body_b: {fixBodyAttachments(body)} accessory attachments placed from Data/OutfitsB`)
+end
+-- the heads imported before the fix above
+local faceFolder = assets:FindFirstChild("FaceLooks")
+for _, model in if faceFolder then faceFolder:GetChildren() else {} do
+	if string.sub(model.Name, 1, 7) == "face_b_" then
+		local made = headTextures(model)
+		if made > 0 then
+			print(`[sort_imports] {model.Name}: {made} textures now let the look's colour through`)
+		end
+	end
 end
 if recording then
 	ChangeHistoryService:FinishRecording(recording, Enum.FinishRecordingOperation.Commit)

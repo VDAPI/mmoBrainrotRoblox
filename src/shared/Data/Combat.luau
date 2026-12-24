@@ -87,7 +87,9 @@ return table.freeze({
 	-- Who sees damage numbers / hit effects.
 	fxRadius = 80,
 	-- bossy.pomysly A6: a boss's telegraphs and great blows reach everybody in its hall (the widest is 118 studs in radius)
-	bossFxRadius = 240,
+	-- kurhan R07: 240 -> 340: the world boss's circle is 330 studs across (Data/WorldBoss r 135 + fighterReach 30) and an
+	-- empty golden circle at one edge kills at the other one too
+	bossFxRadius = 340,
 	-- S159 (owner 2026-10-21, "a blow you can see coming"): a monster's regular blow winds up this long before it lands
 	-- (the clients pose the draw, "aw"); the interval between blows stays. A target farther than reach x windReach +
 	-- windSlack (flat studs) by then is missed: a lag and teleport guard, NOT a dodge rule. walka-ai P4 (2026-12-15, owner):
@@ -154,6 +156,10 @@ return table.freeze({
 	levelGapDmg = 0.06,
 	levelGapCrit = 3,
 	levelGapMaxSteps = 10,
+	-- Owner 2026-12-23: an ordinary group comes back a minute after its last member fell, an Elite after two, on every
+	-- hunting ground, way and cave (was 11-38 s and 90-300 s); the Elite II keeps its own times below.
+	respawn = table.freeze({ min = 60, max = 60 }),
+	eliteRespawn = table.freeze({ min = 120, max = 120 }),
 	-- Elite II respawn (FIX 2026-10-09, Logic/AreaSpawns.elite2Respawn): base + perLevel x cave level seconds,
 	-- +-spread around it. S134e (owner 2026-10-15: "too long a wait for the Elite II"): level 20 ~6 min, 66 ~8 min,
 	-- 100 ~10 min (was 480 + 12 x level: ~12 / ~21 / ~28 min).
@@ -165,9 +171,9 @@ return table.freeze({
 	lairElite2RespawnMul = 1.5,
 	-- Elites audit 2026-12-15 (P4, owner accepted 14:03): a pack leader in every hunting ground of a region map whose
 	-- levels start at `fromLevel` or later (Services/MonsterService): one group of the area comes with one Elite of its
-	-- main kind leading at least `followers` ordinary members; the leader comes back `respawn` seconds after its death
+	-- main kind leading at least `followers` ordinary members; the leader comes back `eliteRespawn` s after its death
 	-- (its followers keep the area's respawn). Solo content without PvP (the caves' Elites stay as they are).
-	packLeader = table.freeze({ fromLevel = 3, followers = 2, respawn = table.freeze({ min = 180, max = 300 }) }),
+	packLeader = table.freeze({ fromLevel = 3, followers = 2 }),
 
 	-- Variants (DESIGN §15.1).
 	variants = table.freeze({

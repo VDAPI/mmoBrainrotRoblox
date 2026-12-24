@@ -111,6 +111,34 @@ describe("Head B: hair under headwear", function()
 		expect(HeadPieces.hairMode("zelazny_lord")).toBe("low")
 		expect(HeadPieces.hairMode("wyrocznia")).toBe("none")
 	end)
+
+	it("hides the hairstyles an outfit has no room for (OUTFIT_STYLES)", function()
+		local known: { [string]: boolean } = {}
+		for _, id in ids(ClassLooks.HAIRS) do
+			known[id] = true
+		end
+		for outfit, rule in HeadB.OUTFIT_STYLES do
+			expect(`{outfit} {OutfitsB.outfits[outfit] ~= nil}`).toBe(`{outfit} true`)
+			for _, list in { rule.only or {}, rule.never or {} } do
+				for _, id in list do
+					expect(`{id} {known[id] == true}`).toBe(`{id} true`)
+				end
+			end
+		end
+		local shown: { string } = {}
+		for _, id in ids(ClassLooks.HAIRS) do
+			if not HeadPieces.hidesHair("wedrowiec_zmierzchu", id) then
+				table.insert(shown, id)
+			end
+		end
+		table.sort(shown)
+		expect(table.concat(shown, " ")).toBe("hair_ponytail hair_short hair_warrior")
+		expect(HeadPieces.hidesHair("wladca_nocy", "hair_sidetail")).toBe(true)
+		expect(HeadPieces.hidesHair("wladca_nocy", "hair_twinbraids")).toBe(true)
+		expect(HeadPieces.hidesHair("wladca_nocy", "hair_long")).toBe(false)
+		expect(HeadPieces.hidesHair("hrabia", "hair_sidetail")).toBe(false)
+		expect(HeadPieces.hidesHair(nil, "hair_sidetail")).toBe(false)
+	end)
 end)
 
 describe("Head B: stand-ins", function()
@@ -204,10 +232,12 @@ describe("Head B: data", function()
 		expect(HeadB.ROLES[HeadB.SKIN].skin).toBe(true)
 	end)
 
-	it("is sorted into its folder by the import helper, its textures left alone", function()
+	it("is sorted into its folder by the import helper, its textures over the colour", function()
 		local source = fs.readFile("tools/studio/sort_imports.luau")
 		expect(string.find(source, `prefix = "face_", folder = "{HeadB.FOLDER}"`, 1, true) ~= nil).toBe(true)
-		expect(string.find(source, "TextureID", 1, true)).toBe(nil)
+		-- a texture left in TextureID hides the skin's colour (Import 3D gives a SurfaceAppearance only with a normal map)
+		expect(string.find(source, "look.ColorMap = d.TextureID", 1, true) ~= nil).toBe(true)
+		expect(select(2, string.gsub(source, "headTextures%(", ""))).toBe(3)
 		for _, model in HeadB.MODELS do
 			expect(`{model} {string.sub(model, 1, 7)}`).toBe(`{model} face_b_`)
 			local markers = HeadB.markers(model)

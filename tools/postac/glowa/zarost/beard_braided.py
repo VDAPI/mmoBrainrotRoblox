@@ -8,6 +8,7 @@ from fryzury.hair_long import spline
 from wlosy import V, smooth, unit
 
 from .beard_forked import bulk, cheeks, layer, moustache, shell
+from ._skorupa import mouth
 
 
 def band(k, c, axis, radius, height, role="silver", n=10, deep=0.82, rims=True):
@@ -49,6 +50,7 @@ def plait(k, keys, width, turns, holds, tail, n=20, tn=5, role="hair", prof=4, d
 
 def build(seed=4):
     k = w.Kit(seed)
+    mouth(k)
     shell(k, bulk, n=17)
     for s in (1, -1):
         lay = layer(k, s)

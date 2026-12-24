@@ -113,12 +113,12 @@ return function(ctx: Build.Context)
 	log:info("shell: %d builds, %d parts in %.2f s", #builds, parts, os.clock() - started)
 
 	-- 2026-12-16: the whole Blender buildings (the forge, the barracks) with their collision and lights
-	local placed = TownModels.place(ctx.origin, ctx.folder)
+	local placed = TownModels.place(ctx.origin, ctx.folder, pace)
 	for id in placed do
 		log:info("town model %s placed", id)
 	end
 	-- R06 (2026-12-16): the Blender bridges in place of the generator's (left out above, Util/TownModels.skip)
-	for id in TownModels.placeBridges(ctx.origin, ctx.folder) do
+	for id in TownModels.placeBridges(ctx.origin, ctx.folder, pace) do
 		log:info("town bridge %s placed", id)
 	end
 	-- 2026-12-16: the arena's and the tournament's Hall of Fame on the Champions' Square (its generated props stayed

@@ -73,6 +73,9 @@ function HazardGesture.timing(pattern: Hazards.Pattern, w: number?): Timing
 	local least = math.max(0, w or 0)
 	local first, last = math.huge, 0
 	for _, e in pattern.emitters do
+		if e.after then
+			continue
+		end
 		local a, b = releases(pattern, e, least)
 		first = math.min(first, a)
 		last = math.max(last, b)

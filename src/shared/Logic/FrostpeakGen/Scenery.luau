@@ -166,7 +166,8 @@ local function saddleCairn(env: Env.Env, keep: { { x: number, z: number, r: numb
 end
 
 -- Z1 as props: the trodden trail (one strip per ~6 studs, tilted with the ground) and two baskets of blue fire.
-local PILGRIM = { { 470, 12 }, { 470, 250 }, { 520, 400 }, { 548, 474 } }
+-- 2026-12-23: between the Giants' Hold and Hrimvald's barrow, round the kneeling king, to the barrow's main way in
+local PILGRIM = { { 470, 12 }, { 448, 180 }, { 414, 250 }, { 412, 285 }, { 398, 325 }, { 401, 360 }, { 428, 393 } }
 
 local function pilgrimTrail(env: Env.Env, keep: { { x: number, z: number, r: number } }, out: { Build })
 	local T = env.T

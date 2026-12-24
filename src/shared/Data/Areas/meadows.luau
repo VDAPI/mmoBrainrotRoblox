@@ -103,8 +103,9 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	-- R08: before the totem (Logic/MeadowsGen/Camps GOBLIN_TOTEM), on the yard of the goblin camp's model
 	{ id = "totem_goblin", x = SITES.goblinCamp.x + 5.4, z = SITES.goblinCamp.z - 15.3, y = 2 },
 	{ id = "bear_den", x = 700, z = 470 },
-	-- S96: the stable arc: open grass at the edge of Bear Ravine where the wild stallion grazes
-	{ id = "wild_stallion", x = 560, z = 200 },
+	-- S96: the stable arc: the clearing on the highland above Bear Ravine where the wild stallion grazes (2026-12-24: from
+	-- (560, 200), the bottom of the cleft under the highland's rock wall)
+	{ id = "wild_stallion", x = 578, z = 147 },
 }
 -- S102 story (frostRuins): the frosted crest on the tower ruins
 table.insert(QUEST_ANCHORS, anchor("tower_crest", SITES.ruins, 8, 0, 2))

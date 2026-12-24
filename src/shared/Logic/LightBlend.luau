@@ -201,6 +201,7 @@ function LightBlend.resolve(mapId: string, cycle: number): State?
 	end
 	local sunHex = if night then MapLooks.sunAt(clock) else look.sunColor
 	local clouds = look.clouds
+	local contrast, gradeBrightness = MapLooks.grade(look, t)
 	return {
 		clock = clock,
 		brightness = lerp(day.brightness, n.brightness, t),
@@ -216,8 +217,8 @@ function LightBlend.resolve(mapId: string, cycle: number): State?
 		decay = mix(day.atmosphere.decay, n.atmosphere.decay),
 		tint = mix(day.tint, n.tint),
 		saturation = lerp(day.saturation, n.saturation, t),
-		contrast = look.contrast,
-		gradeBrightness = look.brightness,
+		contrast = contrast,
+		gradeBrightness = gradeBrightness,
 		bloomIntensity = look.bloom.intensity,
 		bloomSize = look.bloom.size,
 		bloomThreshold = look.bloom.threshold,

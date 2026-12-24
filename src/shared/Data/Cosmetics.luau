@@ -1116,7 +1116,7 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
--- R11, R12 and R13 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
+-- R11 to R14 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
 -- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
 -- Their kits and garments stand in until the models are in.
 classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
@@ -2093,14 +2093,14 @@ sheetOutfit("outfit_lc_tailcoat_royal", "kit_lc_tailcoat", 1100, "❖", {
 }, nil, TAILCOAT_GEAR)
 
 -- night lord's frock coat (kit_lc_nightlord: a high flared collar, fringed epaulettes, a lined cape)
-sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 1400, "◐", {
+sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 600, "◐", {
 	main = "#1C1A20",
 	second = "#8A1424",
 	trim = "#E0384A",
 	leather = "#2A1E18",
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
-}, ROBE_BODY, NIGHTLORD_GEAR)
+}, ROBE_BODY, NIGHTLORD_GEAR, "wladca_nocy")
 sheetOutfit("outfit_lc_nightlord_ash", "kit_lc_nightlord", 1300, "◐", {
 	main = "#3A3A42",
 	second = "#1E1E24",
@@ -2126,13 +2126,13 @@ sheetOutfit("outfit_lc_wanderer_rust", "kit_lc_wanderer", 1000, "☀", {
 	leather = "#C8A060",
 	metal = "#8A7A6A",
 }, ROBE_BODY, WANDERER_GEAR)
-sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 1100, "☀", {
+sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 500, "☀", {
 	main = "#2A3A6A",
 	second = "#9A1E24",
 	trim = "#EEEAE2",
 	leather = "#D2B070",
 	metal = "#8A8A94",
-}, ROBE_BODY, WANDERER_GEAR)
+}, ROBE_BODY, WANDERER_GEAR, "wedrowiec_zmierzchu")
 sheetOutfit("outfit_lc_wanderer_moss", "kit_lc_wanderer", 1000, "☘", {
 	main = "#5A6A3A",
 	second = "#4A3020",

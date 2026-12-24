@@ -48,6 +48,7 @@ local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local SpawnerPlan = require(Shared.Logic.SpawnerPlan)
+local SpawnPlaces = require(Shared.Logic.SpawnPlaces)
 local Spawns = require(Shared.Data.Spawns)
 local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Temperaments = require(Shared.Data.Temperaments)
@@ -120,6 +121,7 @@ type SpawnerRuntime = {
 	-- its patrol rolled for this spawn at every home it passes
 	patrol: AshenPatrol.Spec?,
 	pause: number?,
+	homes: { AshenPatrol.Home }?, -- the homes of its ground (Logic/SpawnerPlan)
 	-- open world prototype (Logic/FrostPacks): a pack's loop, where it walks on it and when it last stepped (os.clock)
 	herdRoute: FrostPacks.Route?,
 	herdWalk: FrostPacks.State?,
@@ -128,6 +130,11 @@ type SpawnerRuntime = {
 	-- a player's view waits for a hidden moment (os.clock)
 	maxSize: number,
 	hideSince: number?,
+	-- 2026-12-23 (Logic/SpawnPlaces): where the group stood last (map-relative), whether a camp's group is out of its seat
+	-- this time (it wanders like a roaming one), and the place along its road an ambush waits at
+	last: { number }?,
+	out: boolean?,
+	ambushAt: GroundSpawns.AmbushSpot?,
 }
 
 local BUDGET = Config.MonsterBudget
@@ -646,9 +653,9 @@ function MonsterService.OnDied(monster: Monster.Monster)
 		if #spawner.alive == 0 and monster.variant == "elite2" then
 			startTimers(monster, spawner, delay)
 		end
-		-- P4: the pack leader keeps its own, longer respawn (Combat.packLeader.respawn)
+		-- P4: the pack leader keeps the Elites' own respawn (Combat.eliteRespawn)
 		if spawner.leaderKind and monster.variant == "elite" and spawner.variant == "normal" then
-			local window = Combat.packLeader.respawn
+			local window = Combat.eliteRespawn
 			spawner.leaderAt = os.clock() + window.min + random:NextNumber() * (window.max - window.min)
 		end
 	end
@@ -747,7 +754,16 @@ local function hiddenAt(position: Vector3): boolean
 	return true
 end
 
--- 2026-12-09: a fresh place for a group of an area (AreaSpawns.randomSpot: anywhere in the area) or of a cave
+-- 2026-12-23: the crowd of the group's hunting ground now (Logic/SpawnPlaces.crowd).
+local crowds: { [string]: SpawnPlaces.Crowd } = {}
+local function crowdOf(spawner: SpawnerRuntime): SpawnPlaces.Crowd?
+	local area = spawner.area :: any
+	local crowd = SpawnPlaces.crowd(spawner.areas :: any, area, spawner.size :: any, rng, os.clock(), crowds[area.id])
+	crowds[area.id] = crowd :: any
+	return crowd
+end
+
+-- 2026-12-09: a fresh place for a group of an area (SpawnPlaces.spot: anywhere in the area, or in its crowd) or of a cave
 -- (AreaSpawns.randomCaveSpot: anywhere in a fighting room), off the places of the other living groups of the map,
 -- checked on the ground (standAt); the generated point when none fits. S6: a place out of the players' view
 -- (hiddenAt) first; the first good one in view when every try is seen.
@@ -766,14 +782,14 @@ local function pickSpot(spawner: SpawnerRuntime): Vector3
 		if spawner.cave then
 			x, z = AreaSpawns.randomCaveSpot(spawner.cave, rng, taken, AreaSpawns.MIN_CAVE_GROUP_DISTANCE)
 		else
-			x, z = AreaSpawns.randomSpot(
+			x, z = SpawnPlaces.spot(
 				spawner.areas :: any,
 				spawner.area :: any,
 				spawner.size :: any,
 				rng,
 				taken,
-				AreaSpawns.MIN_GROUP_DISTANCE * 0.75,
-				20
+				crowdOf(spawner),
+				spawner.last
 			)
 		end
 		if not x or not z then
@@ -803,11 +819,127 @@ local function packPoint(mapId: string, spec: AshenPatrol.Spec, fallbackY: numbe
 	return Vector3.new(x, MapTerrain.height(mapId, x, z) or fallbackY, z)
 end
 
--- 2026-12-17: where a pack spawns: its home, or the waypoint its patrol starts at (stood on the ground; the point
--- itself when no ground is found there).
-local function packOrigin(spawner: SpawnerRuntime): Vector3
-	local at = spawner.offset + packPoint(spawner.mapId, spawner.patrol :: AshenPatrol.Spec, spawner.data.position.y)
-	return standAt(spawner, at, true) or at
+-- The first of a few rolled places out of the players' view, else the first rolled one (nil: `roll` found none).
+local function hiddenPick<T>(roll: () -> (Vector3?, T?)): (Vector3?, T?)
+	local first: Vector3?, what: T? = nil, nil
+	for _ = 1, 5 do
+		local at, item = roll()
+		if at and hiddenAt(at) then
+			return at, item
+		end
+		if at and not first then
+			first, what = at, item
+		end
+	end
+	return first, what
+end
+
+-- 2026-12-17: where a pack spawns (stood on the ground). 2026-12-23: a patrol starts at any waypoint of its loop; a
+-- home pack takes any home of its ground no other pack rests at, or now and then a roaming group's place
+-- (SpawnPlaces.seat). Returns the home it took.
+local function packOrigin(spawner: SpawnerRuntime): (Vector3, AshenPatrol.Home?)
+	local spec = spawner.patrol :: AshenPatrol.Spec
+	local route = spec.route
+	if not route and not SpawnPlaces.seat(rng) then
+		return pickSpot(spawner), nil
+	end
+	local free: { AshenPatrol.Home } = {}
+	if not route then
+		for _, home in (spawner.homes or {}) :: { AshenPatrol.Home } do
+			local x, z = home.x + spawner.offset.X, home.z + spawner.offset.Z
+			local empty = true
+			for _, other in spawners do
+				if other ~= spawner and other.area == spawner.area and #other.alive > 0 then
+					local dx, dz = other.origin.X - x, other.origin.Z - z
+					if dx * dx + dz * dz < SpawnPlaces.CROWD.gap ^ 2 then
+						empty = false
+						break
+					end
+				end
+			end
+			if empty then
+				table.insert(free, home)
+			end
+		end
+		if #free == 0 then
+			return pickSpot(spawner), nil
+		end
+	end
+	local at, home = hiddenPick(function(): (Vector3?, AshenPatrol.Home?)
+		local x, z, taken
+		if route then
+			local p = route.points[rng:int(1, #route.points)]
+			x, z = p[1], p[2]
+		else
+			taken = free[rng:int(1, #free)]
+			x, z = taken.x, taken.z
+		end
+		local y = MapTerrain.height(spawner.mapId, x, z) or spawner.data.position.y
+		return standAt(spawner, spawner.offset + Vector3.new(x, y, z), true), taken
+	end)
+	if at then
+		return at, home
+	end
+	local point = spawner.offset + packPoint(spawner.mapId, spec, spawner.data.position.y)
+	return standAt(spawner, point, true) or point, spec.home
+end
+
+-- 2026-12-23: the place along the road an ambush's partner waits at now, when it lives: the pair stays together.
+local function partnerSpot(spawner: SpawnerRuntime): GroundSpawns.AmbushSpot?
+	local partner = if spawner.data.partner then spawnerById[spawner.data.partner] else nil
+	return if partner and #partner.alive > 0 then partner.ambushAt else nil
+end
+
+local function ambushPoint(spawner: SpawnerRuntime, spot: GroundSpawns.AmbushSpot): Vector3
+	local x, z = spot.x1, spot.z1
+	if spawner.data.side == -1 then
+		x, z = spot.x2, spot.z2
+	end
+	local y = MapTerrain.height(spawner.mapId, x, z) or spawner.data.position.y
+	return spawner.offset + Vector3.new(x, y, z)
+end
+
+-- 2026-12-23: where a waiting group comes back. An ambush: with its living partner, else anywhere along its road off
+-- the other pairs. A camp's group: its seat, or now and then a roaming group's place (never off an upper floor).
+local function postOrigin(spawner: SpawnerRuntime): Vector3
+	local data = spawner.data
+	local seat = spawner.offset + Vector3.new(data.position.x, data.position.y, data.position.z)
+	spawner.out = nil
+	if data.partner then
+		local spot = partnerSpot(spawner)
+		if spot then
+			spawner.ambushAt = spot
+			return ambushPoint(spawner, spot)
+		end
+		local gap = (GroundSpawns.rules(spawner.mapId) :: any).AMBUSH.gap
+		local free: { GroundSpawns.AmbushSpot } = {}
+		for _, s in GroundSpawns.ambushSpots(spawner.areas :: any, spawner.area.id) do
+			local empty = true
+			for _, other in spawners do
+				local at = other.ambushAt
+				if other ~= spawner and at and #other.alive > 0 and other.area == spawner.area then
+					empty = empty and math.abs(at.along - s.along) >= gap
+				end
+			end
+			if empty then
+				table.insert(free, s)
+			end
+		end
+		if #free == 0 then
+			return seat
+		end
+		local at, found = hiddenPick(function(): (Vector3?, GroundSpawns.AmbushSpot?)
+			local s = free[rng:int(1, #free)]
+			return ambushPoint(spawner, s), s
+		end)
+		spawner.ambushAt = found
+		return at or seat
+	end
+	if not data.under and not SpawnPlaces.seat(rng) then
+		spawner.out = true
+		return pickSpot(spawner)
+	end
+	return seat
 end
 
 -- 2026-12-17: a member of a patrolling pack walks its loop in its own slot of the column (Logic/AshenPatrol.slot), from
@@ -831,6 +963,8 @@ local function joinPatrol(spawner: SpawnerRuntime, monster: Monster.Monster?, sl
 	monster:SetPatrol(world, spawner.pause or 0, pauses)
 end
 
+local OUT_RADIUS = 6 -- studs round its place a camp's group stands in when it is out of its seat
+
 -- 2026-12-09: one member of a group somewhere in its circle (standAt; the group's centre when no point fits).
 local function spawnMember(
 	spawner: SpawnerRuntime,
@@ -843,7 +977,7 @@ local function spawnMember(
 	for _ = 1, 4 do
 		local angle = random:NextNumber() * math.pi * 2
 		-- sqrt keeps the members evenly spread over the circle instead of bunched in the middle.
-		local radius = math.sqrt(random:NextNumber()) * data.radius
+		local radius = math.sqrt(random:NextNumber()) * (if spawner.out then OUT_RADIUS else data.radius)
 		position =
 			standAt(spawner, spawner.origin + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius), false)
 		if position then
@@ -859,7 +993,7 @@ local function spawnMember(
 	local range = spawner.level or data.level
 	local level = random:NextInteger(range.min, range.max)
 	local facing = CFrame.Angles(0, random:NextNumber() * math.pi * 2, 0)
-	local post = data.post == true
+	local post = data.post == true and not spawner.out
 	local monster = MonsterService.SpawnAt(kind, variant, level, CFrame.new(at) * facing, spawner, attributes, nil, {
 		grounded = grounded,
 	})
@@ -1027,14 +1161,21 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 		local herd = data.herd
 		local packs = spawner.area and spawner.area.packs
 		if herd and spawner.herdRoute then
-			-- open world prototype (Frostpeak herds): a herd rolls its size and members, and comes back where it
-			-- walks now
+			-- open world prototype (Frostpeak herds): a herd rolls its size and members, and (2026-12-23) comes back
+			-- anywhere on its loop
 			kinds = FrostPacks.members(herd.kinds, herd.size, rng)
+			local route, walk = spawner.herdRoute, spawner.herdWalk :: FrostPacks.State
+			local _, s = hiddenPick(function(): (Vector3?, number?)
+				walk.s = rng:float(0, route.length)
+				return herdCentre(spawner), walk.s
+			end)
+			walk.s = s or walk.s
 			spawner.origin = herdCentre(spawner)
 		elseif spawner.patrol and packs then
 			-- 2026-12-17: a pack of the open world layout: its own size range, its home's kind in the lead, at its home
 			-- or the start of its patrol (Logic/AshenPatrol)
-			local home = spawner.patrol.home
+			local origin, home = packOrigin(spawner)
+			spawner.origin = origin
 			kinds = AshenPatrol.roll(
 				packs.size,
 				spawner.area.kinds,
@@ -1042,7 +1183,6 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 				rng,
 				liveWeightsOf(spawner.mapId, spawner.area.id, spawner.area.kinds)
 			)
-			spawner.origin = packOrigin(spawner)
 			spawner.level = AreaSpawns.levelRange(spawner.area.lv, kinds)
 			spawner.pause = rng:float(packs.pause[1], packs.pause[2])
 		elseif spawner.area then
@@ -1051,11 +1191,22 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 			kinds = if pack
 				then PackMove.members(spawner.area.kinds, rng:int(pack.size.min, pack.size.max), rng, weights)
 				else AreaSpawns.rollGroup(spawner.area, rng, weights, data.sizes, data.kind)
-			-- open world: a post keeps its point, a pack comes back where its walk is
+			-- open world: a post's own place (postOrigin), a pack somewhere on its loop
 			local walk = spawner.walk
 			if data.post then
-				spawner.origin = spawner.offset + Vector3.new(data.position.x, data.position.y, data.position.z)
+				spawner.origin = postOrigin(spawner)
 			elseif data.route and walk then
+				-- 2026-12-23: anywhere on its loop, not where it fell
+				local at, k = hiddenPick(function(): (Vector3?, number?)
+					local i = rng:int(1, #data.route)
+					local p = data.route[i]
+					local y = MapTerrain.height(spawner.mapId, p[1], p[2]) or data.position.y
+					return spawner.offset + Vector3.new(p[1], y, p[2]), i
+				end)
+				if at and k then
+					walk.x, walk.z = data.route[k][1], data.route[k][2]
+					walk.index, walk.wait = k % #data.route + 1, 0
+				end
 				local y = MapTerrain.height(spawner.mapId, walk.x, walk.z) or data.position.y
 				spawner.origin = spawner.offset + Vector3.new(walk.x, y, walk.z)
 			else
@@ -1072,6 +1223,7 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 			spawner.level = AreaSpawns.levelRange(spawner.cave.levels, kinds)
 		end
 	end
+	spawner.last = { spawner.origin.X - spawner.offset.X, spawner.origin.Z - spawner.offset.Z }
 	-- S129: the Blood Moon may bring the group back as one Elite of its first kind that has Elites (the same spawner:
 	-- level cap, home and loot of the hunting ground; after its death the group respawns and rolls again)
 	-- S134i: never in an Elite II hideout (its guards stay what the map's card says)
@@ -1258,22 +1410,22 @@ local function costOf(spawner: SpawnerRuntime): number
 	return MonsterBudget.cost(alive, rolled, spawner.maxSize)
 end
 
--- A group that rolls a fresh place on every spawn (pickSpot finds a hidden one itself).
+-- A group that rolls a fresh place on every spawn and finds a hidden one itself (a camp's seat waits to be unseen).
 local function roams(spawner: SpawnerRuntime): boolean
 	local data = spawner.data
 	return data.variant == "normal"
 		and data.lair == nil
-		and data.post == nil
-		and data.route == nil
-		and spawner.herdRoute == nil
-		and spawner.patrol == nil
-		and (spawner.area ~= nil or spawner.cave ~= nil)
+		and (data.post == nil or data.partner ~= nil)
+		and (spawner.area ~= nil or spawner.cave ~= nil or spawner.herdRoute ~= nil)
 end
 
 -- S6: may the group's members appear now? A fixed place (a post, a loop, a patrol, a herd, an Elite, a hideout, the
 -- members joining a living group) waits while a player would see it, at most hideWait s.
 local function mayAppear(spawner: SpawnerRuntime, now: number, fresh: boolean): boolean
-	if (fresh and roams(spawner)) or hiddenAt(spawner.origin) then
+	-- 2026-12-23: an ambush joining its living partner has one place, across the road from it
+	local joining = if fresh then partnerSpot(spawner) else nil
+	local at = if joining then ambushPoint(spawner, joining) else spawner.origin
+	if (fresh and not joining and roams(spawner)) or hiddenAt(at) then
 		spawner.hideSince = nil
 		return true
 	end
@@ -1593,6 +1745,7 @@ function MonsterService.Init(registry)
 			leader = e.leader,
 			pack = e.pack,
 			patrol = e.patrol,
+			homes = e.homes,
 			walk = e.walk,
 			herdRoute = e.herdRoute,
 			herdWalk = e.herdWalk,

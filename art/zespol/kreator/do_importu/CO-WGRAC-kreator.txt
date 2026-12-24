@@ -1,12 +1,7 @@
-KREATOR: POPRAWIONE GLOWY ORAZ ZAROST Z OZDOBAMI (rundy 1-3, wszystko ocenione na 100)
+KREATOR: ZAROST Z POPRAWIONYMI KACIKAMI UST (2026-12-24)
 
-Import 3D, zwykle modele, po jednym pliku:
-1. face_b_heads.glb    8 glow, oczy, brwi (22 siatki). ZASTEPUJE wczesniejszy import: farba nie wychodzi juz na kark.
-2. face_b_beards.glb   15 zarostow i 7 ozdob glowy (75 siatek). ZASTEPUJE wczesniejszy plik o tej nazwie (13 zarostow).
+Import 3D, zwykly model, jeden plik:
+1. face_b_beards.glb   15 zarostow i 7 ozdob glowy (75 siatek). ZASTEPUJE wczesniejszy plik o tej nazwie.
 
-face_b_hair.glb jest juz zaimportowany bez zmian: nie wgrywaj go drugi raz.
-sort_imports sam podmienia stare modele w Assets.FaceLooks, niczego nie trzeba usuwac recznie.
-
-Obrazy (Image, po zgodzie wlasciciela), id wpisuje watek kreatora:
-- art/ui/ui_looks_01.png, ui_looks_02.png, ui_looks_03.png          miniatury okna -> Data/UiArtSheets
-- art/zespol/kreator/malunki/paint_*.png (9 plikow)                 malunki twarzy -> Data/BodyLooks.paints
+Potem sort_imports z aktualnego main (podmienia stary model i zaklada SurfaceAppearance krotkiemu zarostowi).
+face_b_heads.glb i face_b_hair.glb sa juz zaimportowane bez zmian: nie wgrywaj ich drugi raz.

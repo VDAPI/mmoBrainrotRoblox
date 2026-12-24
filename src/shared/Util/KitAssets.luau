@@ -382,6 +382,9 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 			-- 2026-12-16: the model's anchor point (not its box centre) on the slot's foot
 			cframe = cframe * CFrame.new(-anchor[1] * scale, 0, -anchor[2] * scale)
 		end
+		if Kit.importTurned(t.model.Name) then
+			cframe *= CFrame.Angles(0, math.pi, 0)
+		end
 		return {
 			template = t.model,
 			cframe = cframe,

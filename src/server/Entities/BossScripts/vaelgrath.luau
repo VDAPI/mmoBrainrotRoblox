@@ -497,6 +497,21 @@ end
 
 -- The finisher ---------------------------------------------------------------------------------------------------------
 
+local function startFall(boss: any, now: number)
+	local monster = boss.monster
+	local short = boss.services.veterans ~= nil and boss.services.veterans()
+	local fall = if short then FINISH_FALL_SHORT else FINISH_FALL
+	state(boss).finisher = { opensAt = now + fall, closesAt = now + fall + FINISH_WINDOW, open = false }
+	boss:ClearMechanics()
+	boss.staggerUntil = 0 -- a stagger from a broken channel would end the fall's
+	monster.invulnerable = true
+	hold(monster);
+	(monster.humanoid :: Humanoid):MoveTo((monster.root :: BasePart).Position)
+	monster.model:SetAttribute("Staggered", true)
+	monster.model:SetAttribute("Fallen", true)
+	boss.services.announce("boss.vaelgrath.falls", nil)
+end
+
 local function stepFinisher(boss: any, now: number): boolean
 	local st = state(boss)
 	local monster = boss.monster
@@ -507,17 +522,7 @@ local function stepFinisher(boss: any, now: number): boolean
 			and not st.flight
 			and VaelgrathFight.finisherDue(boss:HpFraction(), FINISH_AT, false)
 		then
-			local short = boss.services.veterans ~= nil and boss.services.veterans()
-			local fall = if short then FINISH_FALL_SHORT else FINISH_FALL
-			st.finisher = { opensAt = now + fall, closesAt = now + fall + FINISH_WINDOW, open = false }
-			boss:ClearMechanics()
-			boss.staggerUntil = 0 -- a stagger from a broken channel would end the fall's
-			monster.invulnerable = true
-			hold(monster);
-			(monster.humanoid :: Humanoid):MoveTo((monster.root :: BasePart).Position)
-			monster.model:SetAttribute("Staggered", true)
-			monster.model:SetAttribute("Fallen", true)
-			boss.services.announce("boss.vaelgrath.falls", nil)
+			startFall(boss, now)
 			return true
 		end
 		return false
@@ -572,6 +577,13 @@ function Vaelgrath.onFinisher(boss: any, player: Player)
 	end
 end
 
+-- The frost storm with its braziers (phase 3).
+local function startStorm(boss: any, now: number)
+	state(boss).storm =
+		{ nextTick = now + STORM_TICK, startedAt = now, first = boss.random:NextInteger(0, 3), told = false }
+	flareBraziers(boss)
+end
+
 -- Hooks ----------------------------------------------------------------------------------------------------------------
 
 function Vaelgrath.onPhase(boss: any, phase: number)
@@ -579,9 +591,7 @@ function Vaelgrath.onPhase(boss: any, phase: number)
 	if phase == 2 then
 		startFlight(boss, os.clock())
 	elseif phase == 3 and not st.storm then
-		local now = os.clock()
-		st.storm = { nextTick = now + STORM_TICK, startedAt = now, first = boss.random:NextInteger(0, 3), told = false }
-		flareBraziers(boss)
+		startStorm(boss, os.clock())
 	end
 end
 
@@ -593,6 +603,31 @@ function Vaelgrath.onTick(boss: any, now: number): boolean?
 	stepStorm(boss, now)
 	return stepFlight(boss, now)
 end
+
+-- Admin (/boss cast): the flight, the storm with the braziers and the fall, in any phase.
+Vaelgrath.events = {
+	flight = function(boss: any, now: number): boolean
+		if state(boss).flight or #boss.shielded > 0 then
+			return false
+		end
+		startFlight(boss, now)
+		return true
+	end,
+	storm = function(boss: any, now: number): boolean
+		if state(boss).storm then
+			return false
+		end
+		startStorm(boss, now)
+		return true
+	end,
+	fall = function(boss: any, now: number): boolean
+		if state(boss).flight or state(boss).finisher then
+			return false
+		end
+		startFall(boss, now)
+		return true
+	end,
+}
 
 function Vaelgrath.stats(boss: any): { [string]: number }
 	return { frozen = state(boss).frozen }
