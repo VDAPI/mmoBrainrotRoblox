@@ -854,7 +854,7 @@ byMap.dungeon_duskwood = {
 	materials = { wall = "Slate", floor = "Basalt", accent = "Slate", bed = "Mud" },
 	extraRooms = {
 		extra({ x = 0, z = -10, r = 110, h = 56, role = "arena" }),
-		extra({ x = 0, z = 76, r = 26, h = 28, role = "entrance", flat = true }),
+		extra({ x = 0, z = 72, r = 20, h = 26, role = "entrance", flat = true }),
 		extra({ x = 0, z = -124, r = 33, h = 62, role = "apse", decor = "crypt" }),
 	},
 	features = {
