@@ -18617,7 +18617,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.
 - Miasto, ciąg dalszy 2026-12-24: `city_massif_01..04`, `city_bridge_mage_02`, `city_townhall_01` v4 (art `gory-horyzont`, `most-maga`,
   `ratusz`), `Data/Horizons`, `HorizonController`, `BridgeModels` (`tools/kit/bridge_models.py READY`), GLB w `do_importu`.
-## 2026-12-24 jaskinie R04b: wnętrze Zamarzniętej Twierdzy z Blendera (gałąź `zespol/jaskinie/twierdza-do-gry`, czeka na ocenę)
-- Sztuka `art/zespol/jaskinie/twierdza/` (v4, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
+## 2026-12-24 jaskinie R04b: wnętrze Zamarzniętej Twierdzy z Blendera (ocena 100)
+- Sztuka `art/zespol/jaskinie/twierdza/` (v4, koszary v5 z większym wyłomem, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
   `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
 - `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.

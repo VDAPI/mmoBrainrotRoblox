@@ -587,7 +587,7 @@
 - **Jaskinie R04** (2026-12-23): modele Lodowej Groty i Serca Lodowca (ocena 2 × 100) czekają na import 2 paczek (i skał z R01) oraz
   przegląd w Studio (kolizja z prostych brył, płaskie rzeczy Groty 0,05–0,3 st. nad terenem, bicie serca, kolosy we wnękach, brama
   bossa między łapami).
-- **Jaskinie R04b** (2026-12-24, gałąź): modele Zamarzniętej Twierdzy czekają na ocenę właściciela, import paczki (i skał z R01) oraz przegląd
+- **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
