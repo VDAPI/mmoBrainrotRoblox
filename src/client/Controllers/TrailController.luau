@@ -103,7 +103,6 @@ function TrailController.Start()
 		if #markers == 0 and next(runners) == nil then
 			return
 		end
-		refresh()
 		local camera = Workspace.CurrentCamera
 		local eye = if camera then camera.CFrame.Position else Vector3.zero
 		local near: { { marker: Instance, root: BasePart, far: number } } = {}
@@ -117,6 +116,9 @@ function TrailController.Start()
 					table.insert(near, { marker = marker, root = root, far = far })
 				end
 			end
+		end
+		if #near > 0 then
+			refresh() -- (nobody runs: nothing looks for the ground)
 		end
 		table.sort(near, function(a, b)
 			return a.far < b.far
