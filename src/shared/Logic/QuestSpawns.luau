@@ -117,7 +117,8 @@ end
 
 export type Point = { map: string, x: number, z: number }
 
--- Where an encounter objective stands: its `anchor`, else `map` + x/z, else the middle of its `area`; a trail (`track`)
+-- Where an encounter objective stands: its `anchor`, else `map` + x/z, else its `area`: the foe's place, the landmark or
+-- the middle; a trail (`track`)
 -- at x/z or its last anchor. Nil when the data names nothing.
 function QuestSpawns.point(objective: Objective): Point?
 	if objective.type == "track" and not objective.at and not (objective.map and objective.x and objective.z) then
@@ -141,7 +142,9 @@ function QuestSpawns.point(objective: Objective): Point?
 		local area, mapId = Areas.areaById(objective.area)
 		if area and mapId then
 			local x, z
-			if area.landmark then
+			if area.foe then
+				x, z = area.foe.x, area.foe.z
+			elseif area.landmark then
 				x, z = area.landmark.x, area.landmark.z
 			else
 				x, z = AreaAdvice.centre(area)

@@ -29,6 +29,8 @@
 -- cells' middles, a kit model may be a little smaller than its stand-in pieces.
 -- `quests` (2026-12-23): only the quest anchors: BARE = the player is told to use or read something at the anchor, but
 -- nothing is built within 10 studs of it and Logic/QuestThings has no thing for it (run it after a place is rebuilt).
+-- `rooms=<file>` (2026-12-24): the free circle round each world point { x, z } of the json file and the way to it from the
+-- nearest road; the answers are written over the file. Called by tools/quest_room.luau, which explains the numbers.
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -70,6 +72,7 @@ local pit: { number }? = nil
 local shift = { 0, 0 }
 local deep, grid, questsOnly = false, false, false
 local dump: string? = nil
+local rooms: string? = nil
 local tunnelId: string? = nil
 local trace: { number }? = nil
 for _, arg in process.args do
@@ -95,6 +98,7 @@ for _, arg in process.args do
 	end
 	grid = grid or arg == "grid"
 	dump = string.match(arg, "^dump=(.+)$") or dump
+	rooms = string.match(arg, "^rooms=(.+)$") or rooms
 end
 local offset = assert(WorldLayout.offset(mapId, true), `no open map {mapId}`)
 local OX, OZ = offset.x, offset.z
@@ -824,6 +828,268 @@ for _, way in WorldWays do
 			end
 		end
 	end
+end
+
+-- The rooms of single points (tools/quest_room.luau): cells a stud wide, their floors measured when first asked for.
+if rooms then
+	local NEAR, CLOSE, MOST, STEP_FIGHT, REACH, TRIES = 20, 8, 24, 1.6, 6, 60000
+	local SIDES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+	type Cell = { y: { number }, wet: boolean }
+	local cells: { [number]: Cell } = {}
+	local function cellAt(i: number, k: number): Cell
+		local key = i * 65536 + k
+		local c = cells[key]
+		if not c then
+			local x, z = i + 0.5, k + 0.5
+			local w = water(x, z)
+			local y = floors(x, z)
+			local wet = false
+			for n, h in y do
+				if w and h < w - CLIMB_OUT then
+					y[n], wet = w - CLIMB_OUT, true
+				end
+			end
+			c = { y = y, wet = wet }
+			cells[key] = c
+		end
+		return c
+	end
+	local roadCells: { [number]: { number } } = {}
+	for _, p in roadPoints do
+		for a = -1, 1 do
+			for b = -1, 1 do
+				roadCells[(p[1] // 1 + a) * 65536 + p[2] // 1 + b] = p
+			end
+		end
+	end
+	-- From the place back to the nearest road, the cells nearest to it first: the steps a body takes on its way there.
+	local function reaches(i0: number, k0: number, y0: number, up: number, fall: number, swims: boolean): boolean
+		local best, tx, tz = math.huge, 0, 0
+		for _, p in roadPoints do
+			local d = (p[1] - i0) ^ 2 + (p[2] - k0) ^ 2
+			if d < best then
+				best, tx, tz = d, p[1], p[2]
+			end
+		end
+		local heap: { { number } } = {}
+		local seen: { [number]: { number } } = {}
+		local function push(i: number, k: number, y: number)
+			local key = i * 65536 + k
+			local known = seen[key]
+			if known and table.find(known, y) then
+				return
+			end
+			if known then
+				table.insert(known, y)
+			else
+				seen[key] = { y }
+			end
+			local node = { math.sqrt((i - tx) ^ 2 + (k - tz) ^ 2), i, k, y }
+			local at_ = #heap + 1
+			while at_ > 1 and heap[at_ // 2][1] > node[1] do
+				heap[at_] = heap[at_ // 2]
+				at_ //= 2
+			end
+			heap[at_] = node
+		end
+		push(i0, k0, y0)
+		local tries = 0
+		while #heap > 0 and tries < TRIES do
+			tries += 1
+			local top, last = heap[1], table.remove(heap) :: { number }
+			if #heap > 0 then
+				local at_ = 1
+				while true do
+					local child = at_ * 2
+					if child > #heap then
+						break
+					end
+					if child < #heap and heap[child + 1][1] < heap[child][1] then
+						child += 1
+					end
+					if heap[child][1] >= last[1] then
+						break
+					end
+					heap[at_] = heap[child]
+					at_ = child
+				end
+				heap[at_] = last
+			end
+			local i, k, y = top[2], top[3], top[4]
+			local road = roadCells[i * 65536 + k]
+			if road and math.abs(y - (road[7] or ground(i + 0.5, k + 0.5))) < 3 then
+				return true
+			end
+			for _, d in SIDES do
+				local c = cellAt(i + d[1], k + d[2])
+				if c.wet and not swims then
+					continue
+				end
+				for _, h in c.y do
+					if y - h <= up and h - y <= fall then
+						push(i + d[1], k + d[2], h)
+					end
+				end
+			end
+		end
+		return false
+	end
+	local answers = {}
+	for _, p in serde.decode("json", fs.readFile(rooms)) :: { { x: number, z: number } } do
+		local ci, ck = p.x // 1, p.z // 1
+		local span = NEAR + MOST + 1
+		local width = 2 * span + 1
+		-- the largest floor that starts within arm's reach of the place, and its cell nearest to it
+		local taken: { [string]: boolean } = {}
+		local mark: { [number]: boolean }, size = {}, 0
+		local start: { number }? = nil
+		for a = -REACH, REACH do
+			for b = -REACH, REACH do
+				local d = a * a + b * b
+				for _, y in
+					if d <= REACH * REACH and not cellAt(ci + a, ck + b).wet then cellAt(ci + a, ck + b).y else {}
+				do
+					if taken[`{a},{b},{y}`] then
+						continue
+					end
+					taken[`{a},{b},{y}`] = true
+					local own: { [number]: boolean }, count = {}, 0
+					local first, firstD = { ci + a, ck + b, y }, d
+					local stack = { { a, b, y } }
+					while #stack > 0 do
+						local node = table.remove(stack) :: { number }
+						local key = (node[1] + span) * width + node[2] + span
+						if not own[key] then
+							own[key] = true
+							count += 1
+						end
+						local far = node[1] ^ 2 + node[2] ^ 2
+						if far < firstD then
+							first, firstD = { ci + node[1], ck + node[2], node[3] }, far
+						end
+						for _, s in SIDES do
+							local u, v = node[1] + s[1], node[2] + s[2]
+							if math.abs(u) > span or math.abs(v) > span then
+								continue
+							end
+							local c = cellAt(ci + u, ck + v)
+							for _, h in if c.wet then {} else c.y do
+								if math.abs(h - node[3]) <= STEP_FIGHT and not taken[`{u},{v},{h}`] then
+									taken[`{u},{v},{h}`] = true
+									table.insert(stack, { u, v, h })
+								end
+							end
+						end
+					end
+					if count > size then
+						mark, size, start = own, count, first
+					end
+				end
+			end
+		end
+		-- the cells beside that floor, which narrow its circles
+		local rim: { { number } } = {}
+		for a = -span, span do
+			for b = -span, span do
+				if not mark[(a + span) * width + b + span] then
+					for _, s in SIDES do
+						local u, v = a + s[1], b + s[2]
+						if math.abs(u) <= span and math.abs(v) <= span and mark[(u + span) * width + v + span] then
+							table.insert(rim, { a, b })
+							break
+						end
+					end
+				end
+			end
+		end
+		local r, rx, rz, close = 0, 0, 0, 0
+		for a = -NEAR, NEAR do
+			for b = -NEAR, NEAR do
+				local d = a * a + b * b
+				if d > NEAR * NEAR or not mark[(a + span) * width + b + span] then
+					continue
+				end
+				local free = MOST * MOST
+				for _, q in rim do
+					free = math.min(free, (q[1] - a) ^ 2 + (q[2] - b) ^ 2)
+					if free <= r * r and (free <= close * close or d > CLOSE * CLOSE) then
+						break
+					end
+				end
+				free = math.sqrt(free)
+				-- of circles as large the one nearest to the place
+				if free > r + 1e-6 or (free > r - 1e-6 and d < rx * rx + rz * rz) then
+					r, rx, rz = free, a, b
+				end
+				if d <= CLOSE * CLOSE then
+					close = math.max(close, free)
+				end
+			end
+		end
+		-- what stands round the circle
+		local counts: { [string]: number } = {}
+		for _, q in rim do
+			if math.sqrt((q[1] - rx) ^ 2 + (q[2] - rz) ^ 2) < r + 2 then
+				local x, z = ci + q[1] + 0.5, ck + q[2] + 0.5
+				local s = blocked(x, z, ground(x, z), RADIUS)
+				local name = if s then s.of elseif water(x, z) then "water" else "slope"
+				counts[name] = (counts[name] or 0) + 1
+			end
+		end
+		local walls: { string } = {}
+		for name in counts do
+			table.insert(walls, name)
+		end
+		table.sort(walls, function(a, b)
+			return if counts[a] == counts[b] then a < b else counts[a] > counts[b]
+		end)
+		local road = "none"
+		if start then
+			local i, k, y = start[1], start[2], start[3]
+			if reaches(i, k, y, STEP, 4, false) then
+				road = "walk"
+			elseif reaches(i, k, y, STEP, 4, true) then
+				road = "wade"
+			elseif reaches(i, k, y, JUMP, 60, true) then
+				road = "jump"
+			end
+		end
+		-- the surroundings, north up, a cell every 2 studs: `.` the measured floor (its height over the place's ground in
+		-- twos once it is off by 2), `,` another floor, `~` water, `#` solid; `+` the place, `o` the circle's middle
+		local drawn: { string } = {}
+		for b = if table.find(process.args, "draw") then -32 else 34, 32, 2 do
+			local row: { string } = {}
+			for a = -32, 32, 2 do
+				local c = cellAt(ci + a, ck + b)
+				local text = if c.wet or water(p.x + a, p.z + b) then "~" elseif #c.y > 0 then "," else "#"
+				if mark[(a + span) * width + b + span] and text ~= "~" then
+					local off = math.round((c.y[1] - ground(p.x, p.z)) / 2)
+					text = if off == 0 then "." elseif off > 0 then tostring(math.min(off, 9)) else "-"
+				end
+				if a == 0 and b == 0 then
+					text = "+"
+				elseif math.abs(a - rx) <= 1 and math.abs(b - rz) <= 1 then
+					text = "o"
+				end
+				table.insert(row, text)
+			end
+			table.insert(drawn, table.concat(row))
+		end
+		-- under a deck or a terrace is not in a wall: he stands on it
+		local stone = if #floors(p.x, p.z, 0.5) == 0 then blocked(p.x, p.z, ground(p.x, p.z), 0.5) else nil
+		table.insert(answers, {
+			r = r,
+			close = close,
+			x = ci + rx + 0.5,
+			z = ck + rz + 0.5,
+			road = road,
+			inside = if stone then stone.of else nil,
+			walls = table.move(walls, 1, 4, 1, {}),
+			drawn = drawn,
+		})
+	end
+	fs.writeFile(rooms, serde.encode("json", answers))
+	process.exit(0)
 end
 
 type Point = { name: string, x: number, z: number, reach: number }

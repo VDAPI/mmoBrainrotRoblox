@@ -8,12 +8,12 @@
 
 local Rite = {}
 
-Rite.RADIUS = 9 -- the monoliths' ring
+Rite.RADIUS = 13 -- the monoliths' ring (2026-12-24: 9 before, too narrow round the altar)
 Rite.STONE = { w = 2.4, h = 9, d = 1.6 } -- one monolith (w across the ring's tangent)
 Rite.ALTAR = { w = 4, h = 2, d = 4 } -- the slate altar in the middle
 Rite.HEART = 3.4 -- the Heart of Winter: a crystal ball on the altar
 Rite.HEART_COLOR = "#9FE0FF"
-Rite.CLEAR = 14 -- no tree or rock inside this circle
+Rite.CLEAR = 18 -- no tree or rock inside this circle
 
 export type Stone = { x: number, z: number, yaw: number }
 

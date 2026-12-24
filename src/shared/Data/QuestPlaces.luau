@@ -129,7 +129,8 @@ local PLACES: { [string]: Place } = {
 	["ashen.mithrilVein"] = { map = "ashen", x = 31, z = 169 },
 	["ashen.strandedBoat"] = { map = "ashen", anchor = "ash_stranded_boat", dx = 10, dz = -12 },
 	["ashen.mineMouth"] = { map = "ashen", site = "mineMouth", dz = 26 }, -- before the mine's mouth
-	["ashen.buriedKing"] = { map = "ashen", site = "buriedKing" },
+	-- 2026-12-24: at the foot of his dune, on the side Ezra comes from (the site itself: the dune's top, 18 studs up)
+	["ashen.buriedKing"] = { map = "ashen", site = "buriedKing", dx = -22, dz = -26 },
 	["ashen.kingsAvenue"] = { map = "ashen", site = "kingsAvenue" },
 	["ashen.route.ribcageToOasis"] = {
 		map = "ashen",
@@ -164,6 +165,8 @@ local PLACES: { [string]: Place } = {
 	["frostpeak.giantsBreach"] = { map = "frostpeak", site = "holdGate", dx = -2, dz = 55 },
 	["frostpeak.lakeGarden"] = { map = "frostpeak", anchor = "crystal_garden" },
 	["frostpeak.keep"] = { map = "frostpeak", spot = "halgrim" }, -- before the keep (R05: the Ice Watch model's)
+	-- 2026-12-24: the south half of the same courtyard, wide enough for the waves (by Halgrim, under the keep's wall: 10)
+	["frostpeak.keepYard"] = { map = "frostpeak", spot = "halgrim", dx = 2, dz = 37 },
 	["frostpeak.pilgrimCamp"] = { map = "frostpeak", site = "dragonStairs", dx = -14, dz = 50 },
 	["frostpeak.dragonStairs"] = { map = "frostpeak", site = "dragonStairs" },
 	["frostpeak.wyrmspire"] = { map = "frostpeak", x = 652, z = -425 }, -- by the obelisk
@@ -172,6 +175,8 @@ local PLACES: { [string]: Place } = {
 	["frostpeak.wyrmBonesEdge"] = { map = "frostpeak", site = "wyrmBones", dx = -28, dz = -6 },
 	["frostpeak.sigrunTrail"] = { map = "frostpeak", x = 300, z = -556 },
 	["frostpeak.summit"] = { map = "frostpeak", site = "summitRite" },
+	-- 2026-12-24: the open snow before the circle's way in: Ilvar's fight (between the altar and the stones: a circle of 3)
+	["frostpeak.riteField"] = { map = "frostpeak", site = "summitRite", dx = -2, dz = 26 },
 	["frostpeak.howlRock"] = { map = "frostpeak", site = "howlRock" },
 	["frostpeak.leopardLedge"] = { map = "frostpeak", site = "leopardLedge", dx = 4, dz = 10 },
 	["frostpeak.avalanche"] = { map = "frostpeak", site = "avalanche" },

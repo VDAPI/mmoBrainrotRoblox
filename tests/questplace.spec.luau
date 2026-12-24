@@ -15,7 +15,7 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 -- Every place where it stood when the quests moved onto names (the x / z the data copied by hand before). A land's
 -- rebuild that moves a place on purpose updates its line here in the same commit; nothing moves silently.
 local BEFORE: { [string]: { any } } = {
-	["ashen.buriedKing"] = { "ashen", 560, 560 },
+	["ashen.buriedKing"] = { "ashen", 538, 534 }, -- 2026-12-24: the dune's foot (its top before: 560, 560)
 	["ashen.caravanRemains"] = { "ashen", -478, 588 }, -- R09: in the Dead Oasis's south field (2026-12-23: enlarged, -487, 591 before)
 	["ashen.kasparThreshold"] = { "ashen", 175, 634 },
 	["ashen.kesraCamp"] = { "ashen", -668, -30 },
@@ -59,9 +59,11 @@ local BEFORE: { [string]: { any } } = {
 	["frostpeak.holdMouth"] = { "frostpeak", 300, -723 },
 	["frostpeak.howlRock"] = { "frostpeak", -690, 286 },
 	["frostpeak.keep"] = { "frostpeak", 607, 604 }, -- R05: Halgrim in the Ice Watch model's courtyard (moved with it 2026-12-23)
+	["frostpeak.keepYard"] = { "frostpeak", 609, 641 }, -- 2026-12-24: the defence of the Watch
 	["frostpeak.lakeGarden"] = { "frostpeak", 306, 621 }, -- (2026-12-23: with the larger Crystal Heart: 289, 620 before)
 	["frostpeak.leopardLedge"] = { "frostpeak", -582, -286 },
 	["frostpeak.pilgrimCamp"] = { "frostpeak", 546, 50 },
+	["frostpeak.riteField"] = { "frostpeak", 626, -548 }, -- 2026-12-24: Ilvar's fight
 	["frostpeak.scholar"] = { "frostpeak", 442, 30 },
 	["frostpeak.scoutPost"] = { "frostpeak", -684, -46 },
 	["frostpeak.sigrunTrail"] = { "frostpeak", 300, -556 },

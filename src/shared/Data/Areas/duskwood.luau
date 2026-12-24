@@ -413,6 +413,9 @@ local data: Types.MapAreas = {
 			profile = "gold", -- S33: the cult's tithes
 			arrive = { x = 442, z = -316 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.ritualCircle.x, z = SITES.ritualCircle.z },
+			-- on the village's yard, between the cultists' plaza and the altar (the old ritual circle's site lies under the
+			-- roof of the model's hall: the Apostate stood on it, out of reach)
+			foe = { x = 549, z = -554 },
 			decor = "cult",
 		},
 		{

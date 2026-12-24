@@ -11,6 +11,7 @@ local Quests = require("../src/shared/Data/Quests")
 local Rng = require("../src/shared/Logic/Rng")
 local SideQuests = require("../src/shared/Logic/SideQuests")
 local Test = require("./Test")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -77,6 +78,32 @@ describe("QuestSpawns levels (the level rule)", function()
 				end
 			end
 		end
+	end)
+end)
+
+-- 2026-12-24: the foe's own place of an area whose landmark has no room for a fight (tools/quest_room.luau).
+describe("QuestSpawns.point of an area", function()
+	it("is the area's `foe` before its landmark, inside the area and off its monster camp's plaza", function()
+		local count = 0
+		for mapId, data in Areas.byMap do
+			for _, area in data.areas do
+				local foe = area.foe
+				if not foe then
+					continue
+				end
+				count += 1
+				local objective: any = { type = "miniboss", n = 1, monster = area.kinds[1], area = area.id }
+				local point = assert(QuestSpawns.point(objective), area.id)
+				expect({ point.map, point.x, point.z }).toEqual({ mapId, foe.x, foe.z })
+				local r = area.rect
+				expect(foe.x > r[1] and foe.x < r[3] and foe.z > r[2] and foe.z < r[4]).toBe(true)
+				local camp = WorldModels.camp(area.id)
+				for _, q in if camp then camp.plazas else {} do
+					expect((foe.x - q[1]) ^ 2 + (foe.z - q[2]) ^ 2 > q[3] * q[3]).toBe(true)
+				end
+			end
+		end
+		expect(count >= 3).toBe(true)
 	end)
 end)
 
