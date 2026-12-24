@@ -8937,3 +8937,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-24 (barwniki): skrypt gry nie może czytać `SurfaceAppearance.ColorMap` (uprawnienie Plugin, rzuca błąd); `BodyB.dyeMap`
   sprawdza tylko, czy mapa jest w miejscu. `ui_shop_10.png` ma id.
+
+- 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
+  programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
+  `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
