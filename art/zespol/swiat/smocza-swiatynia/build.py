@@ -15,9 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = sys.argv[1:]
 VER = ARGS[ARGS.index('--ver') + 1] if '--ver' in ARGS else 'v02'
 RENDER = '--no-render' not in ARGS
-CAMS = [int(c) for c in ARGS[ARGS.index('--cams') + 1].split(',')] if '--cams' in ARGS else [1, 2, 3]
+CAMS = [int(c) for c in ARGS[ARGS.index('--cams') + 1].split(',')] if '--cams' in ARGS else [1, 2, 3, 4]
 PCT = int(ARGS[ARGS.index('--pct') + 1]) if '--pct' in ARGS else 100
-SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 28
+SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 24
 R = random.Random(80906)
 TAU = math.tau
 
@@ -189,6 +189,8 @@ MATDEF = {  # nazwa: (kolor, chropowatość, emisja, siła, metal[, alfa])
     'pekniecie': ('#FFD27A', 0.3, '#FFB040', 10.0, 0),
     # tło
     't_snieg': ('#D3DDEA', 0.75, None, 0, 0),
+    't_droga': ('#8B8378', 0.95, None, 0, 0),
+    't_czerwony': ('#C22A22', 0.6, None, 0, 0),
     't_skala': ('#4E545B', 0.9, None, 0, 0),
     't_daleka_skala': ('#5D6A86', 0.95, None, 0, 0),
     't_daleki_snieg': ('#AEBBD3', 0.9, None, 0, 0),
@@ -248,16 +250,11 @@ TLO_H = Acc()
 
 
 def human(pos, face_a):
-    """Sylwetka człowieka 5 studów (skala)."""
-    fw = Vector((math.cos(face_a), math.sin(face_a), 0))
-    parts = [((0, 0, 1.15), (1.15, 0.6, 2.3)), ((0, 0, 3.15), (1.5, 0.8, 1.9))]
-    for off, size in parts:
-        v, f = box(pos + Vector(off), size, rot_z=face_a + math.pi / 2)
-        TLO_H.add(v, f, 't_postac')
-    v, f = ellipsoid(pos + Vector((0, 0, 4.5)), (0.45, 0.45, 0.5), nu=8, nv=5)
-    TLO_H.add(v, f, 't_postac')
-    v, f = box(pos - fw * 0.45 + Vector((0, 0, 2.5)), (1.6, 0.18, 3.4), rot_z=face_a + math.pi / 2, taper=0.8)
-    TLO_H.add(v, f, 't_peleryna')
+    """Czerwony gracz: 5 studów w grze (skala miejsca 1,5, więc 3,33 w sztuce). Tylko na renderach."""
+    k = 5 / 1.5 / 5
+    for z, size in ((1.9, (2.4, 1.2, 3.8)), (4.4, (1.4, 1.3, 1.2))):
+        v, f = box(pos + Vector((0, 0, z * k)), [q * k for q in size], rot_z=face_a + math.pi / 2)
+        TLO_H.add(v, f, 't_czerwony')
 
 
 # ---------------------------------------------------------------- scena, światło, kamery
@@ -333,7 +330,7 @@ def setup_render():
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 2
+    sc.render.threads = 1
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
     sc.render.resolution_percentage = 100
     try:
@@ -1710,18 +1707,36 @@ def build_nest_court():
                                               (17.5, -57, 3.0, 1.6, 0.42, 1.0), (30, -62, 2.6, 1.4, 0.4, 0.4), (25, -65, 2.0, 1.1, 0.36, -0.6), (33, -78, 5.0, 2.4, 0.9, 0.2))):
         mound(x, y, rx, ry, hh, ro, seed=70 + i)
     # mur z płaskorzeźbami
-    R0 = 20.6
-    for k, (a, L, br) in enumerate(((-21, 5.6, True), (-5, 5.6, False), (11, 5.6, False), (-76, 5.6, False), (-60.5, 5.4, True))):
+    R0 = 19.6
+    for k, (a, L, br) in enumerate(((9.6, 5.4, False), (25.6, 5.2, True), (-82, 5.6, False))):
         A = math.radians(a)
         c = (cx + R0 * math.cos(A), cy + R0 * math.sin(A))
         relief_panel(c, A + math.pi, L, seed=200 + k, broken=br)
-        B = math.radians(a + 8 * (1 if a > -40 else -1))
+        B = math.radians(a - 8.2)     # słupy między panelami i na początku
         q = (cx + (R0 + 0.1) * math.cos(B), cy + (R0 + 0.1) * math.sin(B))
         gz = ground(*q)
         blk(V(q[0], q[1], gz + 1.9), (1.7, 1.7, 5.4), 'kamien', rot=A, taper=0.8, snow=0.7)
         spike(V(q[0], q[1], gz + 4.5), V(-math.cos(B) * 0.2, -math.sin(B) * 0.2, 1), 2.0, 0.55, 'zebro')
         mound(c[0] + 1.9 * math.cos(A), c[1] + 1.9 * math.sin(A), 4.2, 1.9, 1.2, A + math.pi / 2, seed=90 + k)
         mound(c[0] - 1.3 * math.cos(A + .07), c[1] - 1.3 * math.sin(A + .07), 2.2, 0.9, 0.6, A + math.pi / 2, seed=95 + k)
+
+
+def stele():
+    """Wysoka stela za murem: znak wyrma między dwoma kamiennymi rogami, widoczna z całego placu."""
+    A = math.radians(17.6)
+    F = V(-math.cos(A), -math.sin(A), 0)
+    S = Z.cross(F)
+    rot = math.atan2(S.y, S.x)
+    o = V(NEST[0], NEST[1], ground(48, -55.5)) - F * 21.6
+    blk(o + V(0, 0, 0.6), (6.4, 3.6, 3.0), 'kamien_ciemny', rot=rot, snow=0.7, taper=0.94)
+    blk(o + V(0, 0, 6.0), (4.4, 1.9, 8.4), 'kamien', rot=rot, snow=0.7, taper=0.86)
+    blk(o + V(0, 0, 10.5), (4.6, 2.3, 0.8), 'kamien_jasny', rot=rot, snow=0.6)
+    sigil(o + F * 0.88 + V(0, 0, 7.2), F + Z * 0.03, Z, 1.25)
+    for e in (-1, 1):
+        p = o + S * e * 2.3 + V(0, 0, 9.6)
+        v, f = tube([p, p + S * e * 2.0 + Z * 1.2, p + S * e * 2.7 + Z * 3.6, p + S * e * 1.5 + Z * 6.2], [0.75, 0.62, 0.4], side=F, sides=6, tip=True)
+        MODEL.add(v, f, 'zebro')
+        spike(o + S * e * 1.9 + V(0, 0, 5.6), S * e + Z * 0.5, 1.5, 0.35, 'zebro')
 
 
 def neck_pylon(s):
@@ -1764,6 +1779,7 @@ def build_forecourt():
     build_way()
     build_elite_court()
     build_nest_court()
+    stele()
     for y, br in ((-44.5, ()), (-57.6, (1,)), (-71.2, ())):
         rib_gate(y, br)
     for s in (-1, 1):
@@ -1805,7 +1821,22 @@ def terrain_h(x, y):
     h += min(70.0, 0.012 * dx ** 1.9) + min(95.0, 0.9 * dyb ** 1.25) * (1 + 0.3 * noise.noise(Vector((x / 60, y / 60, 5))))
     h -= min(60.0, 0.25 * dyf ** 1.15)
     h += 10 * noise.noise(Vector((x / 140, y / 140, 3.1))) * min(1.0, (dx + dyb + dyf) / 60)
-    return h - 0.6
+    # przy świątyni teren gry (teren.json), dalej tło renderu
+    d = max(0.0, abs(x) - 68, -116 - y, y - 58)
+    k = smooth01(d / 90)
+    return ground(max(-68, min(68, x)), max(-116, min(58, y))) * (1 - k) + (h - 0.6) * k
+
+
+NEAR = (-68, 68, -116, 58)
+
+
+def near_ground():
+    x0, x1, y0, y1 = NEAR
+    xs, ys = list(range(x0, x1 + 1, 2)), list(range(y0, y1 + 1, 2))
+    v = [V(x, y, ground(x, y)) for y in ys for x in xs]
+    n = len(xs)
+    f = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(len(ys) - 1) for i in range(n - 1)]
+    TLO.add(v, f, lambda fi, nn, c: 't_droga' if -104.6 < c.y < -98.6 else 't_snieg')
 
 
 def build_backdrop():
@@ -1815,12 +1846,14 @@ def build_backdrop():
         for i in range(G + 1):
             x = -S / 2 + S * (i / G) ** 1.0
             y = -S / 2 + S * j / G + 300
-            verts.append(Vector((x, y, terrain_h(x, y))))
+            deep = abs(x) < NEAR[1] - 18 and NEAR[2] + 18 < y < NEAR[3] - 18
+            verts.append(Vector((x, y, terrain_h(x, y) - (6 if deep else 0.15))))
     for j in range(G):
         for i in range(G):
             a = j * (G + 1) + i
             faces.append([a, a + 1, a + G + 2, a + G + 1])
     TLO.add(verts, faces, lambda fi, n, c: 't_snieg' if n.z > 0.6 else 't_skala')
+    near_ground()
     # szczyty
     peaks = [(-330, 560, 230, 190), (300, 620, 260, 210), (-40, 900, 330, 300), (700, 820, 420, 300),
              (-760, 860, 460, 320), (850, 260, 330, 260), (-850, 220, 300, 260), (180, 1300, 520, 420),
@@ -1851,7 +1884,7 @@ def build_backdrop():
         a = R.uniform(0, TAU)
         d = R.uniform(75, 260)
         x, y = d * math.cos(a), d * math.sin(a) + 10
-        if abs(x) < 22 and y < 0:
+        if (abs(x) < 22 and y < 0) or (abs(x) < 72 and -122 < y < 62):
             continue
         sz = R.uniform(5, 16)
         v, f = box((x, y, terrain_h(x, y) + sz * 0.1), (sz, sz * R.uniform(0.6, 1.3), sz * R.uniform(0.6, 1.4)),
@@ -1861,7 +1894,7 @@ def build_backdrop():
     for i in range(46):
         x = R.uniform(-260, 260)
         y = R.uniform(-260, 40)
-        if abs(x) < 52 or (abs(x) < 70 and y > -60):
+        if abs(x) < 72 or (abs(x) < 70 and y > -60):
             continue
         hgt = R.uniform(12, 22)
         zb = terrain_h(x, y) - 1
@@ -1921,17 +1954,15 @@ def main():
     sc.world.mist_settings.start = 120
     sc.world.mist_settings.depth = 1400
 
-    # 1: podejście po schodach
-    c1 = camera('podejscie', (8.0, -86.0, 9.0), (0.0, 0.0, 28.0), 25)
-    # 2: trzy czwarte z góry
-    c2 = camera('trzy_czwarte', (72.0, -96.0, 62.0), (0.0, 4.0, 20.0), 28)
-    # 3: z oczu gracza przy jaju
-    hp = V(3.0, 7.6, FLOOR)
-    human(hp, math.atan2(EGG.y - hp.y, EGG.x - hp.x))
+    for p, a in (((1.2, -93.0), 1.57), ((3.0, 7.0), 1.8), ((-24.0, -60.0), 3.1)):
+        human(V(*p, FLOOR if p[1] > 0 else ground(*p) + 0.25), a)
     realize(TLO_H, tlo, 'Tlo_czlowiek_')
-    c3 = camera('gracz', (14.5, -6.5, FLOOR + 5.5), (-1.5, 20.0, FLOOR + 13.5), 18)
+    cams = (camera('od_traktu', (3.0, -112.0, 8.5), (0.0, -30.0, 19.0), 22),             # 1: z drogi głównej
+            camera('sala', (13.0, -7.5, FLOOR + 6.0), (-1.5, 20.0, FLOOR + 11.0), 18),    # 2: w środku, przy jaju
+            camera('elita', (-3.0, -67.5, 7.5), (-34.0, -61.0, 5.0), 21),                 # 3: miejsce Elity od drogi
+            camera('z_gory', (44.0, -150.0, 88.0), (0.0, -42.0, 2.0), 30))                # 4: całość z góry
     sc.render.resolution_percentage = PCT
-    for i, cam in enumerate((c1, c2, c3), 1):
+    for i, cam in enumerate(cams, 1):
         if i in CAMS:
             render(cam, os.path.join(HERE, f'{VER}_{i}.png' if PCT == 100 else f'prev_{i}.png'))
 
