@@ -1,7 +1,7 @@
-# postac.pet_smok v1: kroki integracji
+# postac.pet_smok v2: kroki integracji
 
 Nowy model dla istniejącego kosmetyku `pet_dragon`. Id, nazwa, cena, bonusy i zasięg w walce bez zmian. Pliki:
-`/mnt/project-files/zespol/postac/R15/pet_smok/` (rendery `v1_*`, w `do_wgrania/` GLB i instrukcja importu).
+`/mnt/project-files/zespol/postac/R15/pet_smok/` (rendery `v2_*`, dla porównania `v1_*`, w `do_wgrania/` GLB i instrukcja importu).
 
 1. **Kod i model wchodzą razem.** Szkielet ma te same 39 kości i rodziców, ale inne miejsca kości i oczu. `Data/PetRigs`
    (oś powiek, `blink`) pasuje tylko do nowego modelu: ze starym powieki zamykałyby się krzywo.
@@ -11,13 +11,15 @@ Nowy model dla istniejącego kosmetyku `pet_dragon`. Id, nazwa, cena, bonusy i z
    - `tools/anim/rigs/pet_dragon.json`: zrzut nowego szkieletu (czytają go testy i `qa_motion.luau`).
 2. **GLB do repo:** `do_wgrania/pet_dragon.glb` w miejsce `art/pets/pet_dragon.glb` (nie ma go na tej gałęzi).
 3. **Import w Studio:** `do_wgrania/CO-WGRAC-smok.txt`. `sort_imports.luau` sam zastąpi stary model o tej samej nazwie.
-4. **Ikona:** `v1_ikona.png` (512 px, przezroczysta) w miejsce `kosmetyki/pet_dragon` w atlasie sklepu (`Data/UiArt`).
+4. **Ikona:** `v2_ikona.png` (512 px, przezroczysta) w miejsce `kosmetyki/pet_dragon` w atlasie sklepu (`Data/UiArt`).
 5. **Wiki:** `npm run renders`, `npm run icons` i `npm run data` w `wiki/`.
-6. **Nie zrobione, osobne zadanie:** dymek z nozdrzy co 6 s (1 emiter, brief pkt 4). Kod zwierzaków ma dziś tylko światło
-   i iskierki z `look.glow`. Punkt na nozdrza: kość `Head`, ok. 0,63 studa do przodu i 0,11 w górę od jej początku.
+6. **Dymek z nozdrzy (v2):** `Data/PetRigs` pole `breath` przy `pet_dragon` (co 6 s, 6 cząstek, 3 na telefonie i przy niskiej
+   jakości, nic dalej niż 60 studów), emiter robi `Util/CosmeticLook`, wypuszcza go `client/Vfx/PetBreath.luau` z
+   `PetController`, a w podglądach (garderoba, okno zwierzaka) z `Anim/PetActor` jako kwadraty. Bez nowych grafik.
+   Do `docs/JAK-DODAC.md` (hasło zwierzaki, obok `PetRigs`): „oddech zwierzaka: pole `breath` w `Data/PetRigs`”.
 7. Localization, Definitions, Config, balans: brak zmian.
 
 Odtworzenie: `python tools/pets/build.py dragon --no-preview --out DIR` (wariant B: `DRAGON_VARIANT=b`), zrzut
 `DIR/pet_dragon.json` do `tools/anim/rigs/`, `lune run tools/pets/qa_motion.luau pet_dragon fly 2,2.15,2.3,2.45 >
 FR/pet_dragon_fly.json` (tak samo `flyfast` i `run`), `python tools/pets/smok_qa.py --out DIR --frames FR`,
-`python tools/pets/plansza_smok.py --glb GLB --frames FR --mode widoki|zblizenie|ruch|kamera|przed_po|ikona --out PNG`.
+`python tools/pets/plansza_smok.py --glb GLB --frames FR --mode widoki|zblizenie|szczegoly|ruch|kamera|przed_po|ikona --out PNG`.
