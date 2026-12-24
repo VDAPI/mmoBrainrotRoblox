@@ -24,7 +24,7 @@ local function MonstersTab(s: Dev.Scope): Instance
 		local region = REGIONS[def.region] or "?"
 		table.insert(monsterOptions, {
 			value = def.id,
-			label = `{Text.now(def.nameKeys.normal)} · {region}{if def.cave then " ⛰" else ""} · {def.levels.min}–{def.levels.max}`,
+			label = `{Text.now(def.nameKeys.normal)} · {region}{if def.cave then " ∩" else ""} · {def.levels.min}–{def.levels.max}`,
 		})
 	end
 	local monster = s:Value(nil :: string?)

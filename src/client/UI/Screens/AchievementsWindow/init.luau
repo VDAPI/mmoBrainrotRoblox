@@ -20,6 +20,7 @@ local SideTabs = require(script.Parent.Parent.Components.SideTabs)
 local Stats = require(script.Stats)
 local StatsBook = require(ReplicatedStorage.Shared.Logic.StatsBook)
 local Text = require(script.Parent.Parent.Text)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children = Fusion.Children
@@ -37,25 +38,25 @@ local function book(scope: Scope, ctx: Context.Ctx, atlas: AtlasTab.Atlas, devic
 	local tabs: { SideTabs.Tab } = {
 		{
 			id = Chronicle.TAB,
-			label = scope:Computed(function(use): string
-				return `{Chronicle.GLYPH}  {Text.get(use, "ach.tab")}`
-			end),
+			label = Text.T(scope, "ach.tab"),
+			art = UiArt.hudIcon("achievements"),
+			glyph = Chronicle.GLYPH,
 		},
 	}
 	for _, id in StatsBook.TABS do
 		table.insert(tabs, {
 			id = id,
-			label = scope:Computed(function(use): string
-				return `{Context.TAB_GLYPH[id] or "•"}  {Text.get(use, `stats.tab.{id}`)}`
-			end),
+			label = Text.T(scope, `stats.tab.{id}`),
+			art = Context.TAB_ART[id],
+			glyph = Context.TAB_GLYPH[id],
 		})
 		-- lowienie-R02: the Fish Atlas right after the bestiary
 		if id == StatsBook.BESTIARY then
 			table.insert(tabs, {
 				id = AtlasTab.TAB,
-				label = scope:Computed(function(use): string
-					return `{AtlasTab.GLYPH}  {Text.get(use, "stats.tab.fish")}`
-				end),
+				label = Text.T(scope, "stats.tab.fish"),
+				art = UiArt.hudIcon("fishing"),
+				glyph = AtlasTab.GLYPH,
 			})
 		end
 	end

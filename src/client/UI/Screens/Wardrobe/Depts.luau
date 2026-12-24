@@ -29,9 +29,9 @@ export type Props = {
 local ICONS: { [string]: { art: string, glyph: string } } = {
 	look = { art = UiArt.hudIcon("wardrobe"), glyph = "❖" },
 	effects = { art = UiArt.hudIcon("sk_fire"), glyph = "✽" },
-	companions = { art = UiArt.hudIcon("crest_beast"), glyph = "♣" },
+	companions = { art = UiArt.hudIcon("crest_beast"), glyph = "♧" },
 	marks = { art = UiArt.hudIcon("crown"), glyph = "★" },
-	gestures = { art = UiArt.hudIcon("emotes"), glyph = "☺" },
+	gestures = { art = UiArt.hudIcon("emotes"), glyph = "●" },
 }
 local ICON = 26
 local ICON_RAIL = 36

@@ -9,6 +9,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Common = require(script.Parent.Common)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -22,6 +23,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -240,15 +242,22 @@ local function NoGuild(scope: Scope, props: Props): Instance
 			BackgroundTransparency = 0.3,
 			[Children] = {
 				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				s:New("TextLabel")({
+				s:New("Frame")({
 					Position = UDim2.fromOffset(8, 10),
 					Size = UDim2.fromOffset(52, 52),
 					BackgroundColor3 = Theme.tint(colour.hex),
-					Text = emblem.glyph,
-					TextSize = Theme.TextSize.Large,
-					TextColor3 = Theme.Paper.Surface,
-					FontFace = Theme.Fonts.BodyBold,
-					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						ArtIcon(s, {
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.5, 0.5),
+							Size = UDim2.fromOffset(40, 40),
+							Key = UiArt.banner(emblem.id),
+							Glyph = "◆",
+							GlyphColor = Theme.Paper.Surface,
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
+						}),
+					},
 				}),
 				s:New("TextLabel")({
 					Position = UDim2.fromOffset(72, 6),

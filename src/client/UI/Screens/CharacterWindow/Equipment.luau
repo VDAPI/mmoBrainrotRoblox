@@ -30,6 +30,7 @@ local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemTooltip = require(script.Parent.Parent.Parent.Components.ItemTooltip)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -74,10 +75,10 @@ local GLYPH: { [string]: string } = {
 }
 
 -- The power bar's numbers: the label key, its glyph and the GearPower field.
-local POWER: { { key: string, glyph: string, field: string } } = {
-	{ key = "power.attack", glyph = "⚔", field = "attack" },
-	{ key = "power.armor", glyph = "⬢", field = "armor" },
-	{ key = "power.hp", glyph = "❤", field = "hp" },
+local POWER: { { key: string, glyph: string, art: string, field: string } } = {
+	{ key = "power.attack", glyph = "▲", art = UiArt.hudIcon("attack"), field = "attack" },
+	{ key = "power.armor", glyph = "⬢", art = UiArt.hudIcon("it_armor"), field = "armor" },
+	{ key = "power.hp", glyph = "●", art = UiArt.hudIcon("heart"), field = "hp" },
 }
 
 -- Item behind a slot id ("inv:N" / "eq:<slot>"), for the drag highlight.
@@ -330,19 +331,23 @@ local function Equipment(scope: Scope, props: Props): Instance
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({ Color = Theme.Paper.Rule, Transparency = 0.3 }),
-					scope:New("TextLabel")({
-						Name = "Label",
-						Position = UDim2.fromOffset(0, 4),
-						Size = UDim2.new(1, 0, 0, 18),
-						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							return `{entry.glyph} {Text.get(use, entry.key)}`
-						end),
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Paper.TextMuted,
-						TextTruncate = Enum.TextTruncate.AtEnd,
-					}),
+					LeadIcon(
+						scope,
+						scope:New("TextLabel")({
+							Name = "Label",
+							Position = UDim2.fromOffset(0, 4),
+							Size = UDim2.new(1, 0, 0, 18),
+							BackgroundTransparency = 1,
+							Text = scope:Computed(function(use): string
+								return Text.get(use, entry.key)
+							end),
+							FontFace = Theme.Fonts.Body,
+							TextSize = Theme.TextSize.Caption,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						}),
+						{ Key = entry.art, Glyph = entry.glyph, Color = Theme.Paper.TextMuted, Gap = 3 }
+					),
 					scope:New("TextLabel")({
 						Name = "Value",
 						Position = UDim2.fromOffset(0, 22),

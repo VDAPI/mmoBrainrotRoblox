@@ -447,10 +447,12 @@ local function DepositWindow(scope: Scope, props: Props?): Fusion.Child
 								return use(nextPrice) ~= nil
 							end),
 							Text = scope:Computed(function(use): string
-								return Text.get(use, "deposit.upgrade", {
+								-- a wide button (half the window) with the price in its text: longer than a button's cap (UI-ZASADY §2)
+								local line = Text.get(use, "deposit.upgrade", {
 									slots = Config.Deposit.upgradeSlots,
 									price = Format.number(use(nextPrice) or 0),
 								})
+								return `{line}`
 							end),
 							OnClick = upgrade,
 						}),

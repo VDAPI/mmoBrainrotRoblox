@@ -27,6 +27,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local CharacterPower = require(ReplicatedStorage.Shared.Logic.CharacterPower)
 local CharacterSections = require(ReplicatedStorage.Shared.Logic.CharacterSections)
@@ -46,6 +47,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Toggle = require(script.Parent.Parent.Parent.Components.Toggle)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -398,18 +400,18 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 							Padding = UDim.new(0, 6),
 						}),
 						-- P4: the ★ of the plan's stats; the slot stays empty on the others, so the names start in one line
-						scope:New("TextLabel")({
+						ArtIcon(scope, {
 							Name = "Star",
 							LayoutOrder = 0,
-							Size = UDim2.new(0, STAR_WIDTH, 1, 0),
-							BackgroundTransparency = 1,
-							Text = scope:Computed(function(use): string
+							Size = UDim2.fromOffset(STAR_WIDTH, STAR_WIDTH),
+							Key = scope:Computed(function(use): string?
+								return if use(mark) == "main" then UiArt.hudIcon("star") else nil
+							end),
+							Glyph = scope:Computed(function(use): string
 								return if use(mark) == "main" then "★" else ""
 							end),
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.Accent,
-							TextXAlignment = Enum.TextXAlignment.Left,
+							GlyphColor = Theme.Paper.Accent,
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
 						}),
 						scope:New("TextLabel")({
 							Name = "Name",

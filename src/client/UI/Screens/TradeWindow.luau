@@ -32,6 +32,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local NetCall = require(script.Parent.Parent.NetCall)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -348,36 +349,41 @@ local function column(
 			}),
 			grid(scope, sideKey, editable),
 			-- the gold on the table (the server's); mine with what I have, the partner's blinking after a change
-			scope:New("TextLabel")({
-				Position = UDim2.fromOffset(0, GOLD_Y),
-				Size = UDim2.new(1, 0, 0, 24),
-				BackgroundTransparency = 1,
-				Text = scope:Computed(function(use): string
-					local s = use(side)
-					local onTable = if s then s.gold or 0 else 0
-					if editable then
-						local h = use(have)
-						return Text.get(
-							use,
-							"trade.goldMine",
-							{ gold = gold(onTable), have = gold(if type(h) == "number" then h else 0) }
-						)
-					end
-					local line = Text.get(use, "trade.goldTheirs", { gold = gold(onTable) })
-					local was = use(goldWas)
-					return if was then `{line}  {Text.get(use, "trade.goldWas", { gold = gold(was) })}` else line
-				end),
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = scope:Computed(function(use): Color3
-					if use(goldWas) ~= nil and math.floor(use(now) * 2) % 2 == 0 then
-						return CHANGED
-					end
-					return Theme.Paper.Heading
-				end),
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
+			LeadIcon(
+				scope,
+				scope:New("TextLabel")({
+					Position = UDim2.fromOffset(0, GOLD_Y),
+					Size = UDim2.new(1, 0, 0, 24),
+					BackgroundTransparency = 1,
+					Text = scope:Computed(function(use): string
+						local s = use(side)
+						local onTable = if s then s.gold or 0 else 0
+						if editable then
+							local h = use(have)
+							return Text.get(use, "trade.goldMine", {
+								gold = Format.number(onTable),
+								have = Format.number(if type(h) == "number" then h else 0),
+							})
+						end
+						local line = Text.get(use, "trade.goldTheirs", { gold = Format.number(onTable) })
+						local was = use(goldWas)
+						return if was
+							then `{line}  {Text.get(use, "trade.goldWas", { gold = Format.number(was) })}`
+							else line
+					end),
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = scope:Computed(function(use): Color3
+						if use(goldWas) ~= nil and math.floor(use(now) * 2) % 2 == 0 then
+							return CHANGED
+						end
+						return Theme.Paper.Heading
+					end),
+					TextXAlignment = Enum.TextXAlignment.Left,
+				}),
+				{ Currency = "gold" }
+			),
 			if editable then goldControls(scope) :: any else nil :: any,
 			scope:New("TextLabel")({
 				Position = UDim2.fromOffset(0, VALUE_Y),
