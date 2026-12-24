@@ -195,3 +195,31 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    its leather, straps, cloth and 12 trim scales 560); at most 7780 for the rest.
 7. `--only measure` until: coat through the gear < 0.05 in all 18 poses, `Buty/Napiersnik` 0, no `Kolce` through the cape, the old
    stirrups at most 2% standing and in the trot and 6% in the gallop. Then all boards; look at `jezdziec` and `kamera_gracza` first.
+
+### Griffin sets (base `gryf_baza.py`, boards `gryf_board.py`, first set `gryf_zloty.py`)
+
+      python -I gryf_zloty.py --variant v4 --out DIR [--prev OLD.glb] [--only tris | measure | check,sheet,gaps,close,rider,player,before,capes,icon] [--fast]
+
+The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles, discs and tassels come from `lew_baza.py`.
+1. **The wings are the only place that a cape never hides** (|x| 1.5-2.1): a set's signature belongs there. `sheaths` slides a straight
+   blade over each long feather: `feather` follows the wing's mesh from the tip, never the feathers beside it (at the root they are
+   welded together: the start direction `lie` in `FEATHERS` keeps the line on its own feather). `GoldGriffin.hoops` lays smooth
+   lames over the bend: a low-order surface fitted to the wing and lifted over every feather, not the bumpy shell itself. Anything on a wing takes `b_wing` and nothing else does.
+2. **The saddle lies in the V between the wing roots.** `clear(points, gap)` tells whether points stay out of the wings; seat,
+   flaps, tongue and strap shrink row by row until they do. Do not replace the measured widths by hand.
+3. **The old tack is a body of its own** (`tack`), skinned partly to the forelegs. `under`, `underin`, `tongue` hide its blue
+   seat; `gusset` lies over the whole harness ahead of the saddle, from under the flap to under the shoulder plates, with the
+   harness's own weights. The top shoulder plate takes the mean weights of many straps under it (`b_strap`).
+4. Shoulder plates are drawn as a dome (`PAULD`: height, |x| in the middle, |x| at the edge), not laid on the shell: the bumps of the
+   straps came through as dents. The lower two go half with the leg, half with the top one,
+   and end at z -1.06, clear of the stirrup.
+   The end of the old strap swings with the elbow and tears any cloth over it: `strap_ends` gives it a skin of its own shape and
+   weights, as thin as it can be, with a flat keeper and chape where its ring of points splits between body and leg (with the girth's
+   weights the blue tip comes out by itself). The cloth stops at the girth there.
+   `armpit` does the same for the coat between gusset and shoulder plates (`ARMPIT`: |x|, y, z of the patch): in a gallop that coat
+   folds up through any cover laid over it. (`check` counts leg coat that passes over its cut hem, too: judge it on the board `gaps`.) `skin_of(mask, off, clip)` makes such a skin of any patch of the animal, with a clean cut edge.
+   The stirrup (`TREAD`, `TREAD_W`, `EYE`, `leather_path`): the leather goes straight up in front of the shin and in under `SKIRT`;
+   wider or further in and its inner wall comes out through the flap, narrower and the boot goes through it.
+5. The game does not move the wings today; `lot_gora`, `lot_dol`, `szybowanie` are made-up poses that prove they could.
+6. The next set: subclass `GriffinSet`, own `signature`, override `cantle`, `cloth`, the flap `figure`, colours; other feathers may be dressed
+   by other `FEATHERS`. Taken by Zloty Gryf: blades and hoops on the wings, crown, gilt feathers over crimson velvet.
