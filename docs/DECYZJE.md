@@ -8946,3 +8946,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (lagi): ruch potworów liczy się rzadziej tam, gdzie tego nie widać (`Config.MonsterLook.beat`): do 50 studów od kamery co klatkę,
   do 100 studów 30 razy, dalej 15 razy, za kamerą 8 razy na sekundę; bossowie zawsze co klatkę. `NpcPose.mul` rozpisane bez pętli, `mulInv`
   zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
+## 2026-12-24 postac R17: zbroja konia, zbroja lwa, Duszek
+- Rzędy `mountskin_dragonslayer` (v11) i `mountskin_lion_desert` (v4) mają te same nazwy modeli i te same kości co stare: do importu gracz widzi
+  stary rząd, import go podmienia, kodu nie trzeba. Kolory wpisów w `Cosmetics` (butelkowa zieleń; mosiądz i turkus) widać tylko w oknach, nie na koniu.
+- Kryształowy Duszek: kosmetyk zostaje `pet_wisp`, nowy model to `pet_wraith`, stary stoi ze swoim wpisem do importu (`PetModels.FALLBACK`).
+  Duszek jest kryjący (płótno leży w warstwach, przezroczysty MeshPart miesza własne ściany), a jego jedyne światło stoi za sercem, bo gracz widzi
+  peta od tyłu.
+- Trzy ikony `<id>_b` zaczynają `ui_shop_12.png` (bez id). Nie wgrywać jeszcze: dojdą do niego następne rzeczy; do tego czasu stare ikony.
+- 2026-12-24 (lagi, zwierzaki i broń): kości zwierzaka do 45 studów od kamery co klatkę, do 90 studów 30 razy, do 220 studów 15 razy na sekundę; dalej
+  cały zwierzak 12 razy na sekundę. Stojący szuka ziemi 4 razy na sekundę. Pulsowanie efektów broni do 90 studów co klatkę, do 220 10 razy na sekundę.
