@@ -1464,8 +1464,8 @@ byMap.frostpeak_cave = {
 		{ kind = "niche", x = 97, z = -121, r = 7, h = 14 },
 		{ kind = "niche", x = 107, z = -156, r = 21, h = 36 },
 		{ kind = "niche", x = 24, z = -187, r = 10, h = 20 },
-		-- the Ice Hoard: the bay of the great heap, on the axis of the way in from the Organ
-		{ kind = "niche", x = 105, z = 141, r = 23, h = 44 },
+		-- the Ice Hoard: the bay of the great heap, in sight of both ways in
+		{ kind = "niche", x = 90, z = 185, r = 23, h = 44 },
 		-- the Dragon's Ribs: room at both sides of the way for the skull's lower jaw
 		{ kind = "niche", x = 158, z = -18, r = 8, h = 30 },
 		{ kind = "niche", x = 158, z = 18, r = 8, h = 30 },
@@ -1497,6 +1497,8 @@ byMap.frostpeak_cave = {
 		{ kind = "niche", x = -154, z = -40, r = 15, h = 46 },
 		{ kind = "niche", x = 27, z = 184, r = 10, h = 24 },
 		{ kind = "niche", x = 148, z = 0, r = 21, h = 52 },
+		-- snow behind the monsters of the Hatchery: they are of the ice's own colour
+		{ kind = "drift", x = -132, z = -182, r = 15, h = 0.5 },
 	},
 }
 

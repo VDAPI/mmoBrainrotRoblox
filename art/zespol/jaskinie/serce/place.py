@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 FINE = {'floes', 'crack', 'prints', 'treasure', 'druse', 'icicles', 'spill', 'ledge', 'scales'}  # low graphics leave them out (never a model with lights)
-TEAL, VIOLET, DAY, WARM = '#4FD6EC', '#8F66FF', '#B8DCF2', '#FFB35C'
+TEAL, VIOLET, DAY, WARM, ROSE, DEEP = '#4FD6EC', '#8F66FF', '#B8DCF2', '#FFB35C', '#E29AFF', '#3F8CE0'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = the wall with the smallest x)
 
@@ -19,7 +19,7 @@ def ceil(x, z):
 
 
 def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False, fine=False):
-    fine = fine or glb.startswith('cluster') and s < 1.25  # the small druses
+    fine = fine or glb.startswith('cluster') and not isinstance(s, list) and s < 1.25  # the small druses
     if y is None:
         y = ceil(x, z) if hang else floor(x, z)
         if y is None: y = 0
@@ -32,10 +32,10 @@ def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False, fine=False):
     OUT.append(e)
 
 
-def ring(glb, room, b, d, turn=0, s=1, lights=(), y=None, side=0, hang=False):
+def ring(glb, room, b, d, turn=0, s=1, lights=(), y=None, side=0, hang=False, fine=False):
     """at bearing b of a room, d studs from its centre (`side` studs along the wall), facing the centre"""
     a = math.radians(b); r = R[room]; c, n = math.cos(a), math.sin(a)
-    put(glb, r['x'] + c * d - n * side, r['z'] + n * d + c * side, math.degrees(math.atan2(-c, -n)) + turn, s, lights, y, hang)
+    put(glb, r['x'] + c * d - n * side, r['z'] + n * d + c * side, math.degrees(math.atan2(-c, -n)) + turn, s, lights, y, hang, fine)
 
 
 # 1 the Crevasse: a narrow gorge under a slit of sky ---------------------------------------------------------------
@@ -66,11 +66,12 @@ for b in (37, 143, 217, 323):
 put('floes', -104, 36, 20, 1.2); put('floes', -168, -30, 80, 1.1, y=0); put('floes', -98, -34, 140, 1.1); put('floes', -172, 34, 10, 1.1)
 
 # 3 the Hatchery ----------------------------------------------------------------------------------------------------
-put('nest', -148.5, -306.5, N, [2.15, 1.3, 2.0], [((0, -13, 9), VIOLET, 40, 2.8)], y=4)
-put('nest_02', -210, -275, W + 30, 1.45, [((0, -8, 7), VIOLET, 32, 1.7)])
+put('nest', -148.5, -306.5, N, [2.15, 1.3, 2.0], [((0, -14, 9.5), ROSE, 40, 2.8)], y=4)
+put('nest_02', -210, -275, W + 30, 1.45, [((0, -8, 7), ROSE, 32, 1.7)])
 put('mouth', -148.5, -185, S, [1.13, 1, 1.02]); put('mouth_02', -90, -229.5, E, [1.06, 1, 1.02])
-ring('grove', 3, 130, 61.5, s=.95); ring('cradle', 3, 328, 62, s=1.15, lights=[((0, -13, 9), VIOLET, 36, 1.9)]); ring('shells', 3, 47, 58.5, s=.9); ring('shells', 3, 178, 57, -8, 1.3, [((1, -14, 11), VIOLET, 38, 2.2)]); ring('icicles', 3, 180, 48, hang=True)
+ring('grove', 3, 130, 61.5, s=.95); ring('cradle', 3, 328, 62, s=1.15, lights=[((0, -13, 9), ROSE, 36, 1.9)]); ring('shells', 3, 47, 58.5, s=.9); ring('shells', 3, 178, 57, -8, 1.3, [((1, -14, 11), VIOLET, 38, 2.2)]); ring('icicles', 3, 180, 48, hang=True)
 put('druse', -184, -236, -184, 1.1, hang=True)  # none over the great clutch
+ring('pipes', 3, 216, 62, s=[1.15, 1, .8], fine=True)  # pale ice behind the monsters: they are as blue as the rock
 put('floes', -166, -250, 40, 1.1); put('floes', -128, -262, 130, 1.0)
 
 # 4 the Ice Organ -----------------------------------------------------------------------------------------------------
@@ -84,19 +85,19 @@ ring('strata', 4, 218, 61); ring('pipes', 4, 322, 62, s=[1.2, 1, .95])
 put('floes', -170, 262, 0, 1.2); put('floes', -126, 250, 100, 1.1)
 
 # 5 the Wyrm Burrows ----------------------------------------------------------------------------------------------------
-ring('burrow', 5, 353, 57, 0, [2.2, 1.62, 1.88], [((4, -11, 13), VIOLET, 40, 2.6)])  # one great hole on the axis of the way in: never two side by side
-ring('burrow', 5, 221, 60, s=1.15, lights=[((0, -13, 13), TEAL, 34, 1.5)])
+ring('burrow', 5, 353, 57, 0, [2.2, 1.62, 1.88], [((4, -11, 13), VIOLET, 40, 2.6), ((1.5, 5.6, 11), DEEP, 28, 2)])  # one great hole: never two of a size side by side; a faint light deep in it
+ring('burrow', 5, 221, 64, 24, [.78, .8, .66], [((0, -16, 13), TEAL, 34, 1.5)]); ring('cluster', 5, 221, 59.5, 10, [1.25, 1, .8], side=-1)  # the lesser one is choked with ice
 ring('shedskin', 5, 353, 54, s=1.25, y=.05, lights=[((-20, -22, 14), DAY, 36, 1.2)]); ring('cluster_02', 5, 40, 61, s=1.3)
 put('mouth_02', 22, -209, W, [1.06, 1, 1.02]); put('mouth', 82, -139, -153.4, [1.06, 1, 1.02])
 ring('strata', 5, 130, 62, s=[.95, 1, .95]); ring('gnawed', 5, 289, 60, s=.98)
 
 # 6 the Ice Hoard ----------------------------------------------------------------------------------------------------------
-ring('hoard', 6, 349, 72, s=[1.5, 1.35, 1.55], lights=[((0, -19, 17), WARM, 40, 2.5)])  # on the axis of the way in from the Organ
+ring('hoard', 6, 50, 72, s=[1.65, 1.4, 1.75], lights=[((0, -19, 16), WARM, 40, 2.1)])  # seen from both ways in: from the Ribs left of the middle, from the Organ right of it
 ring('warden', 6, 100, 60, s=1.1, lights=[((0, -8, 9), TEAL, 28, 1.5)])
-ring('treasure', 6, 27, 60, s=1.35); ring('treasure', 6, 311, 60, 20, 1.2); ring('prow', 6, 134, 65, s=1.12, lights=[((-6, -15, 9), WARM, 34, 1.1)])
+ring('treasure', 6, 14, 61, -14, 1.5); ring('treasure', 6, 340, 60, 10, 1.2); ring('prow', 6, 134, 65, s=1.12, lights=[((-6, -15, 9), WARM, 34, 1.1)])
 put('mouth', 27, 209, W, [1.06, 1, 1.02]); put('mouth_02', 82, 139, -26.6, [1.06, 1, 1.02])
 ring('strata', 6, 228, 62, s=[1, 1, .95])
-ring('spill', 6, 349, 52, s=[1.7, 1.1, 1], y=.05); put('floes', 62, 192, 30, 1.2); put('floes', 100, 212, 100, 1.0)
+ring('spill', 6, 50, 52, s=[1.7, 1.1, 1], y=.05); put('floes', 62, 192, 30, 1.2); put('floes', 100, 212, 100, 1.0)
 
 # 7 the Dragon's Ribs ---------------------------------------------------------------------------------------------------------
 X, k7 = R[7]['x'], 1.02
