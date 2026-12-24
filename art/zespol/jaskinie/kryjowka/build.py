@@ -18,6 +18,7 @@ PAL = {
     'zelazo': ('#2A2B32', 'Metal', .5, .5, 0), 'len': ('#94805C', 'Fabric', .96, 0, 0), 'plandeka': ('#5A5046', 'Fabric', .96, 0, 0),
     'granat': ('#24345A', 'Fabric', .95, 0, 0), 'wino': ('#5E2A30', 'Fabric', .95, 0, 0), 'zloto': ('#C8963C', 'Metal', .45, .6, 0),
     'papier': ('#D9C89C', 'SmoothPlastic', .95, 0, 0), 'tusz': ('#38291F', 'SmoothPlastic', .95, 0, 0), 'siano': ('#A0874E', 'Fabric', .97, 0, 0),
+    'strzecha': ('#6B5836', 'Fabric', .97, 0, 0),
     'kosc': ('#CFC6AE', 'SmoothPlastic', .8, 0, 0), 'swiatlo': ('#FFB35C', 'Neon', .6, 0, .55), 'ogien': ('#FF7A2E', 'Neon', .6, 0, .55),
     'ksiezyc': ('#C9DBFF', 'Neon', 1, 0, 1.5), 'szron': ('#BFE0F2', 'SmoothPlastic', .4, 0, 0),
 }
@@ -25,14 +26,15 @@ PAL = {
 MERGE = {'belka': 'bal', 'korzen': 'bal', 'skrzynia': 'deska', 'beczka': 'deska2', 'lina': 'len', 'worek': 'len', 'plotno': 'len',
          'zagiel': 'plandeka', 'morski': 'granat', 'srebro': 'zloto', 'okno': 'swiatlo'}
 OWN = {     # a model's own merges, on top of MERGE
-    'cargo1': {'wino': 'granat', 'zagiel': 'granat', 'plandeka': 'granat'}, 'cargo2': {'deska': 'deska2'}, 'banners': {'zelazo': 'bal'},
+    'cargo1': {'zelazo': 'bal', 'deska2': 'deska', 'wino': 'granat', 'zagiel': 'granat', 'plandeka': 'granat'}, 'cargo2': {'deska': 'deska2', 'zelazo': 'bal'}, 'banners': {'zelazo': 'bal'},
     'loot': {'papier': 'len', 'plandeka': 'wino', 'deska': 'deska2', 'bal': 'deska2'}, 'fence': {'len': 'siano', 'deska2': 'bal'},
-    'stable': {'len': 'siano'}, 'hay': {'len': 'siano', 'deska2': 'bal'}, 'bar': {'papier': 'len', 'granat': 'len'}, 'rug': {'zloto': 'len'},
-    'gate': {'zelazo': 'bal'}, 'gallery1': {'zelazo': 'bal', 'zloto': 'len'}, 'gallery2': {'zelazo': 'bal'}, 'bridge': {'deska2': 'deska'},
+    'boarhouse': {'len': 'siano', 'deska2': 'deska', 'zloto': 'siano', 'papier': 'siano', 'wino': 'granat'}, 'pit': {'deska2': 'deska', 'len': 'siano'},
+    'garland': {'zelazo': 'bal', 'granat': 'len'}, 'hay': {'len': 'siano', 'deska2': 'bal'}, 'bar': {'zelazo': 'bal', 'papier': 'len', 'granat': 'len'}, 'rug': {'zloto': 'len'},
+    'hub': {'zelazo': 'bal'}, 'gate': {'deska2': 'deska', 'zelazo': 'bal'}, 'gallery1': {'zelazo': 'bal', 'zloto': 'len'}, 'gallery2': {'zelazo': 'bal'}, 'bridge': {'deska2': 'deska', 'granat': 'len'},
     'throne': {'deska2': 'deska', 'zelazo': 'bal', 'papier': 'len'}, 'boat': {'zelazo': 'bal', 'wino': 'granat', 'papier': 'len'},
-    'dock': {'zelazo': 'bal', 'wino': 'granat', 'plandeka': 'granat'}, 'rack': {'wino': 'granat'}, 'hang': {'deska2': 'deska'},
-    'bell': {'deska2': 'bal', 'kosc': 'len'}, 'crane': {'deska2': 'deska'}, 'frame': {'deska2': 'deska'}, 'chandelier': {'papier': 'len', 'deska': 'bal'},
-    'mapwall': {'deska2': 'deska', 'zelazo': 'bal', 'len': 'papier'}, 'table': {'len': 'papier', 'deska2': 'deska'}, 'stand': {'kosc': 'len', 'deska2': 'deska', 'zelazo': 'bal'},
+    'dock': {'zelazo': 'bal', 'wino': 'granat', 'plandeka': 'granat'}, 'rack': {'zelazo': 'bal', 'wino': 'granat'}, 'hang': {'deska2': 'deska'},
+    'bell': {'deska2': 'bal', 'kosc': 'len'}, 'crane': {'zelazo': 'bal', 'deska2': 'deska'}, 'frame': {'deska2': 'deska'}, 'chandelier': {'papier': 'len', 'deska': 'bal'},
+    'mapwall': {'tusz': 'bal', 'deska2': 'deska', 'zelazo': 'bal', 'len': 'papier'}, 'table': {'tusz': 'bal', 'len': 'papier', 'deska2': 'deska'}, 'stand': {'kosc': 'len', 'deska2': 'deska', 'zelazo': 'bal'},
 }
 own = {}
 ALPHA = {'ksiezyc': .014}
@@ -487,11 +489,15 @@ def cargo2():
 
 def hang():
     """A net of goods and two lanterns on ropes from the roof (origin at the floor, everything over 14)."""
-    netload(15.2, 20.6, 2.9, 27)
+    netload(15.2, 20.6, 2.9, 31)
     for x, y, z in ((5.4, 2.2, 17.2), (-5.0, -2.4, 18.6)):
-        beam('lina', (x, y, z + 1), (x * .8, y, 27), .14)
+        beam('lina', (x, y, z + 1), (x * .8, y, 31), .14)
         lantern((x, y, z), 1.25)
-    limb('belka', (-4.2, 0, 24.6), (4.4, .4, 24.9), .3, .3, 5)
+    limb('belka', (-5.2, 0, 23.2), (5.2, .4, 23.5), .42, .36, 6)     # the spreader: tied to the load's rope, slung from the roof
+    for x in (-3.9, 3.9):
+        beam('lina', (x, .2, 23.2), (x * .75, .2, 31), .24)
+        limb('lina', (x - .35, .2, 23.35), (x + .35, .2, 23.35), .55, .55, 6)
+    limb('lina', (0, .2, 22.7), (0, .2, 24.0), .5, .5, 6)
 
 
 def frame():
@@ -914,7 +920,7 @@ def hub():
         a = math.radians(45 + 90 * i)
         c = Vector((math.cos(a), math.sin(a), 0))
         limb('belka', c * 8.2 + Vector((0, 0, z - .6)), c * 8.2 + Vector((0, 0, z + 7.4)), .42, .36, 6)
-        beam('lina', c * 8.2 + Vector((0, 0, z + 7)), c * 4.2 + Vector((0, 0, 38.6)), .34)
+        beam('lina', c * 8.2 + Vector((0, 0, z + 7)), c * 3.7 + Vector((0, 0, 41)), .34)
         if i % 2 == 0:
             lantern(c * 9.2 + Vector((0, 0, z + 4.4)), 1.4, 1.1)
             beam('zelazo', c * 8.2 + Vector((0, 0, z + 6.9)), c * 9.5 + Vector((0, 0, z + 6.9)), .22)
@@ -968,6 +974,7 @@ def moon():
         r = rr.uniform(14.6, 16.6)
         p = Vector((r * math.cos(a), r * math.sin(a), 33))
         th = rr.uniform(.45, 1.0)
+        limb('korzen', Vector((math.cos(a) * (r + 4.5), math.sin(a) * (r + 4.5), 41)), p, th * 1.35, th, 4)     # out of the rock of the rim
         L = rr.uniform(9, 17) if i % 2 else rr.uniform(5, 9)
         for k in range(4):
             q = p + Vector((-math.cos(a) * rr.uniform(.2, 1.9) + rr.uniform(-1.2, 1.2), -math.sin(a) * rr.uniform(.2, 1.9) + rr.uniform(-1.2, 1.2), -L / 4))
@@ -1251,16 +1258,25 @@ def mapwall():
 
 # ------------------------------------------------------------------------------------------------------------ hall 5
 def garland():
-    """A mooring rope over the hall, 72 long along X, from 22.5 down to 16.4 (all over 14): three lanterns, sacks, a net."""
-    f = lambda u: Vector((-36 + 72 * u, 0, 22.6 - 5.0 * 4 * u * (1 - u)))
+    """A mooring rope over the hall, 72 long along X, from 21 down to 16.6 (all over 13.5), each end made fast to a stub of
+    a mast driven into the roof (it goes on to 31, into the rock): three lanterns, sacks, a net."""
+    f = lambda u: Vector((-35 + 70 * u, 0, 21.0 - 4.4 * 4 * u * (1 - u)))
     for i in range(14):
         beam('lina', f(i / 14), f((i + 1) / 14), .26)
+    for s in (-1, 1):
+        x = s * 35.7
+        limb('belka', (x, 0, 18.9), (x + s * .5, 0, 31), .8, 1.0, 7)
+        beam('belka', (x, 0, 20.2), (x + s * 5.6, 0, 31), .8)
+        for z, r in ((20.5, 1.12), (21.0, 1.2), (21.5, 1.12)):      # three turns round the wood
+            limb('lina', (x, 0, z - .22), (x, 0, z + .22), r, r, 6)
+        rope((x - s * .9, -.5, 20.6), (x - s * 1.2, -.5, 17.2), 0, 1, .22)      # the loose end, with a knot
+        ball('lina', (x - s * 1.2, -.5, 17.0), (.34, .34, .45), 1, 8)
     for u, k in ((.16, 1.25), (.46, 1.0), (.8, 1.15)):
         lantern(f(u) - Vector((0, 0, 1.75)), k, .5)
-    for u, k, m in ((.27, .9, 'worek'), (.305, .7, 'granat'), (.68, .85, 'worek')):
+    for u, k, m in ((.27, .9, 'worek'), (.305, .7, 'worek'), (.68, .85, 'worek')):
         bundle(f(u), k, m, .25, int(u * 100))
     net(f(.55), f(.62), 2.0, 5)
-    with at(f(.9) - Vector((0, 0, 1.3)), 0, 90):
+    with at(f(.9) - Vector((0, 0, 1.0)), 0, 90):
         ring('lina', (0, 0, 0), 1.2, .4, .4, 8)
 
 
@@ -1331,42 +1347,142 @@ def stand():
     stool((8.2, -7.0, -.3), 1.0)
 
 
-def stable():
-    """The boars' stalls (46 wide, 14 deep): log walls, barred gates, a sagging thatch, hay, a trough before them."""
+def boarhouse():
+    """The champions' house of the boar pit, 68 wide along the wall (an arc of radius 58 round the hall's middle): the
+    great gable with a boar's skull over a barred gate, two wings of stalls under thatch."""
     rr = random.Random(41)
-    W = 46
-    xs = [-23, -11.5, 0, 11.5, 23]
-    for x in xs:
-        log((x, -4.0, -3), (x, -4.2, 13.6), .95, 0, 7)
-        log((x, 7.0, -3), (x, 7.0, 16.6), .8, 0, 6)
-        for z in (1.0, 2.8, 4.6):
-            limb('bal', (x, -4, z), (x, 7, z + .2), .7, .7, 6)
-    log((-24.6, -4.1, 13.2), (24.6, -4.1, 13.6), .75, 0, 7)
-    log((-24.6, 6.8, 16.4), (24.6, 6.8, 16.2), .6, 0, 6)
-    for i in range(12):      # the thatch in shaggy bundles
-        x = -W / 2 - .6 + (i + .5) * (W + 1.2) / 12
-        y0 = -7.2 + rr.uniform(-.7, .5)
-        hull('siano' if i % 4 else 'worek', [(x + s * 2.1, y0, 12.0 + rr.uniform(-.5, .3)) for s in (-1, 1)] + [(x + s * 2.0, y0 + .6, 13.6) for s in (-1, 1)] +
-             [(x + s * 2.05, 9, z) for s in (-1, 1) for z in (17.0, 18.6)] + [(x, 0, 15.9 + rr.uniform(-.2, .5))])
-    for i in range(4):
-        a, b = xs[i] + 1.0, xs[i + 1] - 1.0
-        if i == 2:           # one gate stands open
-            with at((a, -4.4, 0), -28):
-                gate_leaf(b - a)
-        else:
-            with at((a, -4.4, 0)):
-                gate_leaf(b - a)
-        ball('siano', ((a + b) / 2, 3.6, .2), (4.2, 3.4, 1.7), i, 14)
-        if i in (0, 2):
-            lantern(((a + b) / 2, -5.4, 10.4), 1.35, 1.9)
-    # tusks on the front beam: the war boars' house
-    for x in (-11.5, 0, 11.5):
-        ball('kosc', (x, -5.4, 12.0), (1.15, .9, 1.5), 3, 12)
-        for s in (-1, 1):
-            limb('kosc', (x + s * .7, -6.0, 11.2), (x + s * 1.7, -6.6, 12.0), .3, .24, 5)
-            limb('kosc', (x + s * 1.7, -6.6, 12.0), (x + s * 1.8, -6.8, 13.2), .24, 0, 5)
-    ring('zelazo', (18, -5.5, 8.6), 1.0, .22, .3, 8, (90, 0, 0))
-    rope((18, -5.4, 9.4), (18.6, -5.5, 5.6), 0, 1, .2)
+
+    def P(r, deg, z=0.0):
+        a = math.radians(deg)
+        return Vector((r * math.sin(a), r * math.cos(a) - 58, z))
+
+    def thatch(q, n, rows, seed):
+        """Shaggy courses from the eaves (v 0) to the ridge (v 1) over q(u, v), each a finger over the one below."""
+        r2 = random.Random(seed)
+        for j in range(rows):
+            for i in range(n):
+                u0, u1 = i / n - .012, (i + 1) / n + .012
+                v0, v1 = j / rows - r2.uniform(.03, .13), (j + 1) / rows + .04
+                up, lo = Vector((0, 0, .75 + .12 * j)), Vector((0, 0, .1))
+                a, b, c, d = (Vector(q(*w)) for w in ((u0, v0), (u1, v0 + r2.uniform(-.05, .05)), (u1, v1), (u0, v1)))
+                hull('siano' if r2.random() < .22 else 'strzecha', [a, b, c, d, a + up, b + up, c + lo, d + lo])
+
+    # the wings: three stalls a side
+    for s in (-1, 1):
+        an = [s * (13.5 + 7.0 * i) for i in range(4)]
+        for i, a in enumerate(an):
+            f, b = P(55, a), P(66, a)
+            if i:
+                log((f.x, f.y, -3), (f.x, f.y, 11.4), .85, 0, 6)
+            log((b.x, b.y, -3), (b.x, b.y, 14.0), .7, 0, 5)
+            for z in (1.2, 3.4, 5.6):
+                limb('bal', (f.x, f.y, z), (b.x, b.y, z + .2), .55, .5, 4)
+        for a, b in zip(an, an[1:]):
+            limb('belka', P(54.9, a, 11.2), P(54.9, b, 11.4), .6, .55, 6)
+            p, q = P(54.6, min(a, b)), P(54.6, max(a, b))
+            w = (q - p).length
+            with at(p, math.degrees(math.atan2(q.y - p.y, q.x - p.x))):
+                with at((.9, 0, 0), -24 if b == an[2] and s == 1 else 0):
+                    gate_leaf(w - 1.8)
+            m = P(61, (a + b) / 2)
+            ball('siano', (m.x, m.y, .2), (3.2, 2.8, 1.7), int(abs(a)), 11)
+        thatch(lambda u, v: P(51.6 + 14.4 * v, s * 13.0 + s * u * 22.4, 10.3 + 4.8 * v - .7 * math.sin(math.pi * ((u * 3) % 1)) * (1 - v)), 9, 3, 5 + s)
+        l = P(53.4, s * 24)
+        lantern((l.x, l.y, 8.4), 1.4, 1.6)
+    # the great gable: four posts, tie beam, king post, plank front over the gate
+    W, E, T = 10.6, 10.8, 18.6
+    for s in (-1, 1):
+        log((s * W, -5.2, -3), (s * W, -5.2, E + .6), 1.25, 0, 8)
+        log((s * W, 6, -3), (s * W, 6, E + .4), .9, 0, 6)
+        for z in (1.2, 3.6, 6, 8.4):
+            limb('bal', (s * W, -5, z), (s * W, 6, z + .1), .7, .6, 4)
+        beam('belka', (s * W, -5.4, 7.2), (s * 6.6, -5.4, E), .8)
+        beam('belka', (s * (W + 3.4), -6.6, E - 1.9), (0, -6.6, T + .5), .9, 1.0)       # the barge boards
+        for k in range(5):      # planks between the tie beam and the roof
+            x = s * (1.05 + k * 2.1)
+            h = (T - .8 - E) * (1 - (abs(x) + .9) / (W + 1.0))
+            if h > .5:
+                box('deska', (x, -5.0, E + .5 + h / 2), (1.96, .35, h + rr.uniform(-.1, .2)))
+        thatch(lambda u, v: (s * (W + 4.0) * (1 - v), -7.4 + u * 15.5, E - 2.2 + (T + 1.0 - E + 2.2) * v), 4, 3, 21 + s)
+    log((-W - 2.0, -5.3, E + .2), (W + 2.0, -5.3, E + .2), 1.0, 0, 7)
+    hull('strzecha', [(x, y, z) for y in (-7.9, 8) for x, z in ((-1.5, T + .2), (1.5, T + .2), (0, T + 1.9))])
+    # the gate: bars in an iron frame, a chain over it; the champion's straw behind
+    for x in (-8.6, 8.6):
+        box('bal', (x, -4.8, 4.6), (1.0, 1.0, 9.4))
+    for z in (.7, 4.6, 8.8):
+        box('zelazo', (0, -4.8, z), (16.4, .5, .6))
+    for i in range(9):
+        limb('zelazo', (-7.2 + i * 1.8, -4.8, .2), (-7.2 + i * 1.8, -4.8, 9.9), .26, .26, 4)
+    ball('siano', (-2.5, 2.5, .3), (6.0, 3.6, 2.4), 9, 15)
+    lantern((3.4, 1.2, 7.0), 1.5, 3.0)
+    # the skull of the great boar over the gate, its tusks the width of the front
+    def bone(pts, n=6):
+        for (a, r), (b, q) in zip(pts, pts[1:]):
+            limb('kosc', a, b, r, q, n)
+    hull('kosc', [(x * w, -7.0 + d, z) for x in (-1, 1) for w, z, d in ((1.0, 9.2, -1.6), (1.5, 9.6, .4), (1.6, 11.2, -1.4), (2.7, 13.4, -.6), (2.5, 15.2, .2), (1.2, 16.1, .6), (2.6, 13.4, 1.4))])
+    hull('bal', [(x * .9, -8.75, z) for x in (-1, 1) for z in (9.5, 10.2)] + [(0, -8.2, 10.5), (0, -8.2, 9.3)])
+    for s in (-1, 1):
+        ball('bal', (s * 1.75, -7.75, 13.3), (.75, .5, .55), 4, 9, (0, s * 25, 0))
+        bone([((s * 1.2, -7.6, 10.2), .75), ((s * 3.4, -8.8, 9.3), .8), ((s * 5.8, -9.4, 10.4), .68), ((s * 7.2, -9.3, 12.6), .46), ((s * 7.3, -8.9, 14.8), 0)])
+        bone([((s * 2.4, -6.8, 14.9), .55), ((s * 4.0, -6.9, 16.0), 0)], 5)
+        beam('lina', (s * 3.2, -8.6, 9.4), (s * 4.2, -5.4, 11.2), .24)
+        # a banner on each great post, the hook on it
+        x = s * 13.4
+        beam('belka', (s * W, -6.0, 10.2), (s * 16.0, -6.4, 10.4), .5)
+        cloth('granat', lambda u, v: (x - 2.1 + u * 4.2, -6.5 - .25 * math.sin(u * 7 + v * 2), 10.1 - v * (7.2 + 1.1 * abs(math.sin(u * 8 + s)))), 3, 2)
+        for y0, y1 in ((9.4, 8.9),):
+            quad('siano', [(x - 2.1, -6.85, y0), (x + 2.1, -6.85, y0), (x + 2.1, -6.85, y1), (x - 2.1, -6.85, y1)])
+        hook((x, -6.95, 6.2), 2.9, 'zloto', .12)
+    # before the house: a long trough, a barrel, sacks of feed
+    with at((-14.5, -9.4, 0), 14):
+        hull('deska', [(x, y, z) for x in (-4, 4) for y, z in ((-.8, -.4), (.8, -.4), (1.4, 1.9), (-1.4, 1.9))])
+        box('siano', (0, 0, 1.8), (7.4, 2.1, .4))
+    sack((14.2, -8.2, -.1), 1.25, 20, 3)
+    sack((16.4, -7.4, -.1), 1.05, 70, 4)
+    barrel((11.6, -8.6, -.2), 3.3, 1.25)
+
+
+def pit():
+    """The boar pit in the middle of the pen, 42 across, all under 0.5: a ring of half-sunk logs, straw trodden into it,
+    boards laid over the mud, a stake with its chain."""
+    rr = random.Random(77)
+    n = 20
+    for i in range(n):
+        if i in (4, 5, 14):     # the gaps the boars are led in by
+            continue
+        a, b = 2 * math.pi * (i + .06) / n, 2 * math.pi * (i + .95) / n
+        r, q = 20.4 + rr.uniform(-.5, .5), 20.4 + rr.uniform(-.5, .5)
+        limb('bal' if i % 3 else 'deska', (r * math.cos(a), r * math.sin(a), -.32 + rr.uniform(-.1, .06)), (q * math.cos(b), q * math.sin(b), -.32 + rr.uniform(-.1, .06)), .74, .7, 5)
+        if i % 4 == 0:
+            m = (a + b) / 2
+            for s in (-1, 1):
+                limb('bal', ((20.4 + s) * math.cos(m), (20.4 + s) * math.sin(m), -1), ((20.4 + s) * math.cos(m), (20.4 + s) * math.sin(m), .45), .3, .24, 4)
+
+    def litter(c, R, k, m, z):
+        """Trodden straw: wisps thrown every way over a ragged thin patch."""
+        cx, cy = c
+        w = 13
+        e = [(cx + R * rr.uniform(.62, 1.05) * math.cos(2 * math.pi * i / w), cy + R * .75 * rr.uniform(.62, 1.05) * math.sin(2 * math.pi * i / w)) for i in range(w)]
+        for i in range(w):
+            quad(m, [(cx, cy, z + .1), (*e[i], z - .06), (*e[(i + 1) % w], z - .06)], False)
+        for _ in range(k):
+            t, d, g = rr.uniform(0, 6.28), R * math.sqrt(rr.uniform(.1, 1.35)), rr.uniform(0, 3.14)
+            x, y, l = cx + d * math.cos(t), cy + d * .75 * math.sin(t), rr.uniform(.9, 2.2)
+            u, v = Vector((math.cos(g) * l, math.sin(g) * l, 0)), Vector((-math.sin(g) * .2, math.cos(g) * .2, 0))
+            o = Vector((x, y, z + .14 + rr.uniform(0, .08)))
+            quad(rr.choice(('siano', 'strzecha')), [o - u - v, o + u - v * .4, o + u * .9 + v, o - u + v], False)
+    litter((-3, 2), 11.5, 44, 'strzecha', .08)
+    litter((8.5, -8), 6.5, 25, 'siano', .12)
+    litter((-10.5, -9), 5.5, 19, 'strzecha', .1)
+    litter((9, 11), 4.5, 16, 'siano', .1)
+    litter((26, 4), 4.5, 14, 'strzecha', .1)
+    for x, y, g, l in ((13.6, 2.4, 80, 8.0), (15.6, 2.0, 84, 7.0), (17.6, 2.9, 77, 7.6), (-13.8, 6.4, 30, 6.4), (-24.5, -6, 100, 7.0), (-26.6, -5.2, 96, 6.0)):
+        box('deska', (x, y, .14), (l, 1.6, .28), (rr.uniform(-1.5, 1.5), 0, g))
+    limb('bal', (0, 0, -1), (0, 0, .46), .8, .7, 8)       # the stake, its ring and chain
+    ring('zelazo', (0, 0, .3), 1.35, .26, .2, 8)
+    for i in range(9):
+        g = .5 + i * .13
+        box('zelazo', ((1.8 + i * .95) * math.cos(g), (1.8 + i * .95) * math.sin(g), .28), (.95, .5 if i % 2 else .2, .16), (0, 0, math.degrees(g) + 40))
 
 
 def gate_leaf(w):
@@ -1376,7 +1492,7 @@ def gate_leaf(w):
         box('belka', (w / 2, 0, z), (w, .4, .7))
     n = int(w / 1.5)
     for i in range(1, n):
-        limb('zelazo', (i * w / n, 0, .4), (i * w / n, 0, 6.6), .17, .17, 5)
+        limb('zelazo', (i * w / n, 0, .4), (i * w / n, 0, 6.6), .17, .17, 4)
 
 
 def fence():
@@ -1421,7 +1537,7 @@ def hay():
 
 
 MODELS = {f.__name__: f for f in (gate, bell, cargo1, cargo2, hang, frame, dock, crane, boat, rack, gallery1, gallery2, bridge, hub, moon, bar,
-                                  table, rug, deckfloor, garland, runner, stand, banners, throne, chandelier, loot, mapwall, stable, fence, hay, ledger)}
+                                  table, rug, deckfloor, garland, runner, stand, banners, throne, chandelier, loot, mapwall, boarhouse, pit, fence, hay, ledger)}
 NAMES = {'cargo1': 'cargo_01', 'cargo2': 'cargo_02', 'gallery1': 'gallery_01', 'gallery2': 'gallery_02', 'deckfloor': 'floor_01'}
 
 

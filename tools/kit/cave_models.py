@@ -149,6 +149,16 @@ BOXES = {
     # the skull on its step (seen from the front, its back in the rock); the armoury: its wall, the racks, the leaning shields
     'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14)],
     'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
+    # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
+    # them, the lantern and mooring posts
+    'cave_smugglers_dock_01': [(-26.3, 0, -1, -9, 9, 0.95), (-18.7, 9, -1, -11.3, 31.4, 0.95), (17.2, 0.3, -1, 26.8, 9.7, 0.95),
+                               (-26.1, 0.5, -1, -20.2, 8.2, 9.7), (21.9, 0.3, -1, 24.8, 5.2, 3.95),
+                               (-17.2, 23.2, -1, -14.2, 29.2, 4.15), (-20.2, 5.2, -1, -17.2, 8.2, 3.75)],
+    # the great gable; the stalls of the two wings in steps along the arc
+    'cave_smugglers_boarhouse_01': [(-12, -6.6, -1, 12, 8, 14), (-19.5, -6, -1, -12, 8, 12), (12, -6, -1, 19.5, 8, 12)]
+    + [(min(s * 19.5, s * 27.5), -9.8, -1, max(s * 19.5, s * 27.5), 6, 12) for s in (-1, 1)]
+    + [(min(s * 27.5, s * 33), -13, -1, max(s * 27.5, s * 33), 2, 12) for s in (-1, 1)]
+    + [(-18.6, -11.4, -1, -10.4, -7.4, 2)],
     'cave_den_beast_01': [(-20.5, -1.5, -1, -13, 5.5, 9.5), (-23.5, -5.5, -1, -17.5, -1.5, 7), (-26.6, -8.2, -1, -21.5, -4.5, 6.5)],
     # the Abandoned Mine
     # the shaft's collar with its middle, the four legs, the two back stays
