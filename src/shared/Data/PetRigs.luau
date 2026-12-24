@@ -251,7 +251,7 @@ local RIGS: { [string]: Rig } = {
 		lids = lids(0.981, 0.196),
 		blink = rad(112),
 		-- opaque (postac.pet_duszek): its cloth lies in layers, and a see-through MeshPart draws its own far side over them
-		glowAt = { 0, 0.47, -0.4 }, -- before the heart, so that its light falls on the heart and the parted cloak
+		glowAt = { 0.03, 0.56, 0.58 }, -- behind the heart's rear end: the player mostly sees the pet from behind
 		sparkle = true,
 	},
 }

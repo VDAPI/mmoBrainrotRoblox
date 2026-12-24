@@ -5,8 +5,8 @@
  "frame": "Blender->Roblox axes (Y up, Blender +Y front -> -Z); x, z from the pet__ref marker, y = 0 at the lowest vertex",
  "size": [
   1.132,
-  1.127,
-  0.942
+  1.132,
+  0.972
  ],
  "bones": [
   {

@@ -4,7 +4,7 @@
     [--outfit GLB] [--old GLB] [--glb2 GLB --frames2 DIR] [--px 330] [--samples 12]
 
 DIR holds pet_wisp_{fly,flyfast,run}.json (lune run tools/pets/qa_motion.luau pet_wisp fly 2,2.7,3.4,4.1). The game's one light
-(Data/PetRigs `glowAt`) is drawn as a soft lamp at the heart in the player's camera at night, never on the other boards."""
+(Data/PetRigs `glowAt`) is drawn as a soft lamp behind the heart's rear end in the player's camera at night, never on the other boards."""
 
 import argparse
 import json
@@ -21,6 +21,8 @@ from plansza_sowa import FONT, around, fit, load, points, pose, scene, sheet, sh
 
 GAME = sw.SPEC.GAME
 MID = (0, -0.05, 0.86)
+LAMP = (0.045, -0.87, 0.84)  # Data/PetRigs `glowAt` in the game's studs, from the feet; v2's: before the heart
+LAMP_V2 = (0, 0.62, 0.72)
 AT = (2.9, -2.4, 4.45)  # beside and behind the owner, hovering as Controllers/PetController puts it (4.8 less PetWander.room's half of what it grew)
 
 
@@ -68,7 +70,7 @@ def main():
             o.matrix_world = m @ o.matrix_world
         bpy.context.view_layer.update()
 
-    def camera_shot(glb, fr, sky, yaw):
+    def camera_shot(glb, fr, sky, yaw, lamp_at=LAMP):
         """The whole 1280 x 720 screen: 35 studs, 35 degrees down, 70 degrees of view, beside a player."""
         from PIL import Image
         scene(a.samples, sky)
@@ -79,7 +81,7 @@ def main():
             pose(arm, fr)
         moved(objs, Matrix.Translation(AT))
         if sky == 'noc':
-            lamp((AT[0], AT[1] + 0.62, AT[2] + 0.72), 14)
+            lamp([u + v for u, v in zip(AT, lamp_at)], 14)
         t = (0, 0, 2.4)
         p = f'{a.out}.k.png'
         shoot(p, around(t, 35, yaw, 35), t, 1280, 720, fov=70)
@@ -147,7 +149,7 @@ def main():
         scene(a.samples)
         load(a.glb, GAME)
         for lab, q, yaw, pitch, dist in (('kaptur i dwa swiatla', (0, 0.1, 1.28), 14, 4, 2.0), ('serce na lancuchach', (0, 0.2, 0.8), 18, 6, 2.0),
-                                         ('krysztal w plecach', (0, -0.2, 0.9), 158, 28, 2.4), ('odlamek w srebrnej oprawce', (0.68, 0.12, 1.36), 60, 5, 1.4),
+                                         ('tylny koniec serca', (0, -0.35, 0.78), 165, 28, 2.6), ('kaptur: faldy i szew', (0, -0.15, 1.36), 118, 26, 2.1),
                                          ('strzepy szaty', (0, -0.1, 0.35), 125, 8, 2.3), ('rekaw i podszewka', (0.42, 0.25, 0.75), 25, -6, 1.8)):
             tile(lab, around(q, dist, yaw, pitch), q, px, px)
         sheet(tiles, 3, a.title, a.out, labels)
@@ -172,16 +174,16 @@ def main():
         floor()
         sc.render.film_transparent = True
         shoot(a.out, *fit(points(), 24, 8, 0.96), 512, 512)
-    elif a.mode == 'przed_po':  # today's always on the left, the new one always on the right
+    elif a.mode == 'przed_po':  # the version before always on the left, the new one always on the right
         from PIL import Image
         for lab, yaw, pitch in (('z przodu', 24, 8), ('z tylu z gory', 180, 35)):
-            for path, nm in ((a.old, 'dzis w grze'), (a.glb, 'nowy Duszek')):
+            for path, nm in ((a.old, 'v2'), (a.glb, 'v3')):
                 scene(a.samples)
                 load(path, GAME)
                 tile(f'{nm}, {lab}', around(c, 5.4, yaw, pitch), c, px, px)
         for lab, yaw in (('kamera gracza, noc, zza plecow', 180),):
-            for path, nm in ((a.old, 'dzis w grze'), (a.glb, 'nowy Duszek')):
-                s = camera_shot(path, None, 'noc', yaw).crop((610, 285, 710, 385)).resize((px, px), Image.LANCZOS)
+            for path, nm in ((a.old, 'v2'), (a.glb, 'v3')):
+                s = camera_shot(path, None, 'noc', yaw, LAMP if path == a.glb else LAMP_V2).crop((610, 285, 710, 385)).resize((px, px), Image.LANCZOS)
                 p = f'{a.out}.{len(tiles)}.png'
                 s.save(p)
                 tiles.append(p)
