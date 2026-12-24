@@ -44,7 +44,7 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 ## Kolizje
 - Pełne (Hull/Box): skały, trzony grzybów, pień, palisada, namioty, bębny, kamienie kręgu, totemy, cokół.
 - Bez kolizji: kapelusze, `wall`, `curtain`, `stars`, `carpet`, `cocoons`, `web`, woda, sztandary, płomienie, paprocie.
-- Woda (`water`, `water_l`, `foam`, `mist`): bez kolizji, tag `waterfall` / `foam`; sztandary (`red`): tag `flag`.
+- Woda (`water`, `fall`, `foam`, `mist`): bez kolizji, tag `waterfall` tylko na `fall`, `foam` na pianie; sztandary (`red`): tag `flag`.
 
 ## Ryzyka
 - 420 MeshPart w jaskini, 321 bez ozdób `fine`: limit `lowParts` 290 dla `meadows_cave` w `tests/PerfBudgets` trzeba podnieść albo na
@@ -67,3 +67,14 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - `DecorController`: pod ziemią czerwone kapelusze drobnicy są brązowe (`brownCap`); działa **we wszystkich jaskiniach**.
 - Liczby: 428 siatek (333 bez `fine`), 58,4 tys. trójkątów, światła do 40 st.
 - **Do importu**: `do_importu/cave_pack_moss_01.glb` od nowa (nowe `elder`, `verge`).
+
+## Druga poprawka po krytyku (sale 2, 3, 4, 6)
+- **Sala 2**: `waterfall` od nowa: skalna ściana 114 × 62 st. zamyka zatokę, woda ze szczeliny pod stropem trzema strumieniami (ok. 1 : 2 : 3)
+  między żebrami skał, progi na różnych wysokościach; tony wody bliżej siebie. Tag `waterfall` ma tylko cienka struga `fall` z boku
+  (`'moss:fall'` w `cave_models.py`). Poprzednio żadna część nie miała tagu. Strop nad jeziorem podniesiony dwiema niszami, jezioro bliżej wejścia.
+- **Sala 3**: `bearden` naprzeciw wejścia, cały w kadrze (skala 1,25 / 1,5 / 1,55), ciemniejsze plastry; druga nisza przeniesiona za legowisko.
+- **Pomarańczowe listwy to żyły rudy** (`OreVeins`, silnik, miejsca zbierania): zostają, oparte o głaz przy legowisku, przy `rock_boulders`
+  i przy jeziorze w sali 2. Teren zmienił miejsca pięciu żył (sala 2, dwie w 3, 4, 5).
+- **Sala 4**: zdjęta zasłona z świetlikami; `scouts` bliżej wejścia (żyła). **Sala 6**: stalaktyty terenu w promieniu 50 (było 64), żaden nad `elder`.
+- Liczby: 425 siatek (330 bez `fine`), 58,9 tys. trójkątów, światła do 40 st. `tests/fixtures/caveShapes.luau` odświeżone.
+- **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `waterfall`, `bearden`).
