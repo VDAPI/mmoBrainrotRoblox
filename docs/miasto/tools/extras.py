@@ -786,3 +786,51 @@ if not P._POST_ZONE.is_empty:
     FILLERS = [f for f in FILLERS if f["garden"] in _kept and Point(f["x"], f["z"]).distance(_post_avoid) > FILL_REACH]
     GREENS = [g for g in GREENS if g["garden"] in _kept and not (LineString(g["_mods"]).buffer(HEDGE_HALF + 4) if g["kind"] == "hedge"
                                         else Point(g["x"], g["z"]).buffer(g["_r"])).intersects(_post_avoid)]
+
+
+# ---------------------------------------------------------------- the lawns round the big models (2026-12-24)
+# The game's shots: the Square of the Four Paths and the House of Companies stood on bare grass, because free.py keeps
+# the gardens off a model's whole box. What the model itself leaves free of its box (its paving, stairs, ways and signs
+# apart) gets gardens of its own: orchards and flower meadows, laid last with their own seeds (nothing else moves).
+LAWN_CELL, LAWN_MIN = 30, 170
+
+
+def lawns():
+    zone = unary_union([m["box_poly"] for m in P.MODELS if m["id"] in ("plac", "gildia")])
+    keep = [Point(-236, -60).buffer(33)]
+    for m in P.MODELS:
+        keep.append(m["core_poly"].buffer(4))
+        if m["id"] not in ("plac", "gildia"):
+            keep.append(m["box_poly"].buffer(1.5))
+        keep.append(Point(*m["arrive"][:2]).buffer(5))
+    keep += [P.street_poly(st, 2) for st in P.STREETS + P.POST_STREETS]
+    keep += [Polygon(a["poly"]).buffer(1.5) if "poly" in a else LineString(a["pts"]).buffer(a["w"] / 2 + 1.5)
+             for a in P.APPROACHES + P.PAVING if "poly" in a or "pts" in a]
+    keep += [P.rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).buffer(2.5) for l in P.LOTS]
+    keep += [LineString([(w["x1"], w["z1"]), (w["x2"], w["z2"])]).buffer(3) for w in P.RETAINING]
+    keep += [Point(x, z).buffer(5) for x, z, _ in P.NPCS.values()] + [Point(x, z).buffer(5) for x, z in P.WELLS]
+    keep += [g["_p"].buffer(1) for g in GARDENS]
+    free = zone.difference(unary_union(keep)).buffer(-1.5, join_style=2).buffer(1.5, join_style=2)
+    out = []
+    x0, z0, x1, z1 = zone.bounds
+    x = x0
+    while x < x1:
+        z = z0
+        while z < z1:
+            g = free.intersection(box(x, z, x + LAWN_CELL, z + LAWN_CELL))
+            for piece in (g.geoms if hasattr(g, "geoms") else [g]):
+                if piece.geom_type != "Polygon" or piece.area < LAWN_MIN:
+                    continue
+                piece = Polygon(piece.exterior).simplify(1.5).buffer(-0.75, join_style=2)
+                if piece.geom_type != "Polygon" or piece.area < LAWN_MIN or piece.buffer(-4).is_empty:
+                    continue
+                i = len(out)
+                out.append(dict(poly=[(round(a, 1), round(b, 1)) for a, b in list(piece.exterior.coords)[:-1]],
+                                area=round(piece.area), seed=2412 + i * 37, _p=piece, id=f"g9{i + 1:02d}",
+                                kind=("orchard", "meadow")[i % 2] if piece.area < 700 else "meadow"))
+            z += LAWN_CELL
+        x += LAWN_CELL
+    return out
+
+
+GARDENS += lawns()
