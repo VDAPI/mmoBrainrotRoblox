@@ -360,7 +360,6 @@ local M = {
 		["Data/HeadB"] = "wygląd", -- 2026-12-23: the sculpted heads, their hair, brows and beards (tools/postac/glowa)
 		["Data/LookTiles"] = "generowane", -- 2026-12-23: where each creator thumbnail lies on the picture sheets
 		["Data/ClassLooks"] = "wygląd", -- S132: class looks, creator choices, catalog hooks (DESIGN-17 §9a)
-		["Data/HeroLooks"] = "wygląd", -- the creator's ready-made heroes
 		["Data/ClassIntro"] = "wygląd", -- start-R02 kreator: creator class scene (bars for new players, backdrop, look)
 		["Data/NamePools"] = "teksty", -- start-R02 kreator: syllables of the creator's rolled names
 		["Data/LayeredLooks"] = "wygląd", -- 2026-12-07/11: layered class looks (cage-fitted layers) over the base kits

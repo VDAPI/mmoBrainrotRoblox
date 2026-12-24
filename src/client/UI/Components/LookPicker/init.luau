@@ -1,7 +1,6 @@
 --!strict
 -- The look picker (2026-12-23, docs/zespol/kreator/okno/OKNO.md): the right board of the character creator and of the
--- appearance window. Tabs with a picture and a name in the wood over it (Face, Hair, Beard, Extras, Body; in the
--- creator the class's ready-made heroes before them, owner 2026-12-24); under them
+-- appearance window. Tabs with a picture and a name in the wood over it (Face, Hair, Beard, Extras, Body); under them
 -- the picked choice's name (with "Buy" while it costs something), the choices as pictures in a shelf that scrolls
 -- (LookPicker/Tile) and the colours (LookPicker/Swatches); the body has silhouettes and three sliders
 -- (LookPicker/Body). "Losuj" and "Cofnij" stand over the preview (LookPicker/Tools). Everything lies where
@@ -18,9 +17,9 @@ local Button = require(script.Parent.Button)
 local Device = require(script.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local HeroLooks = require(ReplicatedStorage.Shared.Data.HeroLooks)
 local InfoTip = require(script.Parent.InfoTip)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
+local LookShots = require(ReplicatedStorage.Shared.Logic.LookShots)
 local LookTiles = require(ReplicatedStorage.Shared.Data.LookTiles)
 local Model = require(script.Model)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -54,8 +53,6 @@ export type Props = {
 local LookPicker = {}
 
 LookPicker.model = Model.new
-LookPicker.heroLook = Model.heroLook
-LookPicker.heroOf = Model.heroOf
 
 -- What both look windows need of Components/Window: the boards on the wood, the window's own scale on a small PC
 -- screen, and the layout from the content's measured size (`view`: its ruler goes into the content, `watch` it).
@@ -108,35 +105,31 @@ local BUY = 190 -- "Kup ◆ 450" on PC
 -- The tabs in the wood over the board.
 local function tabs(scope: Scope, props: Props): Instance
 	local m = props.Model
-	local layers: { [string]: LookTiles.Layer } = table.clone(LookTiles.tabs)
-	layers.hero = HeroLooks.TAB
-	local loaded = scope:Computed(function(use): { boolean }
-		local out: { boolean } = {}
-		for i, tab in m.tabs do
-			local layer = layers[tab]
-			out[i] = layer ~= nil and UiArtState.sheet(use, layer.sheet) ~= nil
+	local art = scope:Computed(function(use): boolean
+		for _, tab in LookShots.TABS do
+			local layer = LookTiles.tabs[tab]
+			if not layer or not UiArtState.sheet(use, layer.sheet) then
+				return false
+			end
 		end
-		return out
+		return true
 	end)
-	local fit = scope:Computed(function(use): { widths: { number }, pad: number, art: { boolean } }
+	local fit = scope:Computed(function(use): { widths: { number }, pad: number }
 		local words: { number } = {}
-		for i, tab in m.tabs do
+		for i, tab in LookShots.TABS do
 			words[i] = TextMeasure.width(use, Text.get(use, `look.tab.{tab}`), Theme.Fonts.BodyBold, TAB_TEXT)
 		end
 		local r = use(props.Window).tabs
-		local widths, pad, drawn = LookLayout.tabWidths(r.right - r.left, words, use(loaded), use(PhoneLayout.Compact))
-		return { widths = widths, pad = pad, art = if drawn then use(loaded) else {} }
+		local widths, pad = LookLayout.tabWidths(r.right - r.left, words, use(art), use(PhoneLayout.Compact))
+		return { widths = widths, pad = pad }
 	end)
 	local buttons: { Instance } = {}
-	for i, tab in m.tabs do
+	for i, tab in LookShots.TABS do
 		local chosen = scope:Computed(function(use): boolean
 			return use(m.tab) == tab
 		end)
 		local hovered = scope:Value(false)
-		local layer = layers[tab]
-		local art = scope:Computed(function(use): boolean
-			return use(fit).art[i] == true
-		end)
+		local layer = LookTiles.tabs[tab]
 		local icon = scope:Computed(function(use): number
 			if not use(art) then
 				return 0
@@ -277,9 +270,7 @@ local function nameRow(scope: Scope, props: Props, tab: string, page: Fusion.Sta
 		end
 		local field = m.shown(use, tab)
 		local id = m.value(use, field)
-		if field == "hero" and id == "" then
-			return Text.get(use, "look.heroOwn")
-		elseif field ~= "body" then
+		if field ~= "body" then
 			return m.nameOf(use, field, id)
 		elseif id == "" then
 			return Text.get(use, "look.bodyOwn")
@@ -316,9 +307,6 @@ local function nameRow(scope: Scope, props: Props, tab: string, page: Fusion.Sta
 	end)
 	return scope:New("Frame")({
 		Name = "Picked",
-		Visible = scope:Computed(function(use): boolean
-			return use(extent).Y.Offset > 0
-		end),
 		Position = at,
 		Size = extent,
 		BackgroundTransparency = 1,
@@ -426,7 +414,7 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 				table.insert(parts, cell)
 			end
 		else
-			for n, entry in m.list(peek :: any, field) do
+			for n, entry in m.lists[field] do
 				local at, extent = RectPlace.new(scope, function(use)
 					return LookLayout.cell(now(use), n)
 				end)
@@ -436,7 +424,6 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 						Model = m,
 						Field = field,
 						Id = entry.id,
-						Caption = field == "hero",
 						Position = at,
 						Size = extent,
 						Disabled = if field == "body" then m.bodyLocked else nil,
@@ -483,7 +470,7 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 			local field = m.shown(peek :: any, tab)
 			local id = m.value(peek :: any, field)
 			local index: number? = nil
-			for i, entry in m.list(peek :: any, field) do
+			for i, entry in m.lists[field] do
 				if entry.id == id then
 					index = i
 				end
@@ -546,28 +533,6 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 			})
 		)
 	end
-	if tab == "hero" then
-		local hintAt, hintSize = RectPlace.new(scope, function(use)
-			return use(layout).hint or { left = 0, top = 0, right = 0, bottom = 0 }
-		end)
-		table.insert(
-			out,
-			scope:New("TextLabel")({
-				Name = "Hint",
-				Position = hintAt,
-				Size = hintSize,
-				BackgroundTransparency = 1,
-				Visible = scope:Computed(function(use): boolean
-					return use(layout).hint ~= nil
-				end),
-				Text = Text.T(scope, "look.heroHint"),
-				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Paper.TextMuted,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			})
-		)
-	end
 	if tab == "body" then
 		for _, slider in Body(scope, { Model = m, Page = layout }) do
 			table.insert(out, slider)
@@ -592,11 +557,7 @@ function LookPicker.new(scope: Scope, props: Props): { Instance }
 			BackgroundTransparency = 1,
 			ZIndex = 2,
 			[Children] = scope:Computed(function(use, inner: Scope): { Instance }
-				local tab = use(props.Model.tab)
-				if tab == "hero" then
-					props.Model.list(use, tab) -- another class: its own heroes
-				end
-				return page(inner, props, tab)
+				return page(inner, props, use(props.Model.tab))
 			end) :: any,
 		}),
 		Tools(scope, {

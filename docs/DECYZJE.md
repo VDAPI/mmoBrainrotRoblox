@@ -8970,3 +8970,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
 - 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
 - 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.
+- 2026-12-24 (właściciel: „mi nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy”): zakładka „Postać” z gotowymi postaciami (`HeroLooks`) usunięta z kreatora;
+  portretów `ui_heroes_*` nie wgrywamy. Zamiast niej przyjdą proste, darmowe stroje startowe klas.

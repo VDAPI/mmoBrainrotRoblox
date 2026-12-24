@@ -32,7 +32,7 @@ local function Swatches(scope: Scope, props: Props): { Instance }
 	local m = props.Model
 	local field = props.Section(Fusion.peek :: any).field
 	local out: { Instance } = {}
-	for i, entry in m.list(Fusion.peek :: any, field) do
+	for i, entry in m.lists[field] do
 		local id = entry.id
 		local selected = scope:Computed(function(use): boolean
 			return m.value(use, field) == id
