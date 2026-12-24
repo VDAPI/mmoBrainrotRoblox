@@ -373,6 +373,7 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
       'cave_lair_brood_01:egg': 'glow', 'cave_lair_chimney_02:egg': 'glow',
       'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
+      'moss:fall': 'waterfall',  # one narrow thread: the game lays its beam over the whole mesh
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',

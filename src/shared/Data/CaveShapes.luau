@@ -287,17 +287,17 @@ byMap.meadows_cave = {
 	features = {
 		-- the Great Grotto: the underground lake in a bay behind the south-east wall, the waterfall from a crack
 		{ kind = "niche", x = 44, z = 62, r = 32, h = 27 },
-		{ kind = "pool", x = 44, z = 62, r = 26, level = -1.2, depth = 4, ragged = 6 },
-		{ kind = "waterfall", x = 58, z = 74, top = 22 },
+		{ kind = "pool", x = 37, z = 54, r = 26, level = -1.2, depth = 4, ragged = 6 },
+		{ kind = "waterfall", x = 45, z = 63, top = 44 },
 		{ kind = "stalagmites", x = -30, z = -64, r = 26, spacing = 9, height = 7 },
 		{ kind = "stalactites", x = -30, z = 0, r = 90, spacing = 12, length = 5 },
 		-- the bear den's lairs in the wall's bulges
 		{ kind = "niche", x = -182, z = -162, r = 13, h = 14 },
-		{ kind = "niche", x = -122, z = -170, r = 11, h = 12 },
+		{ kind = "niche", x = -159, z = -184, r = 20, h = 24 },
 		-- the Queen's web behind the nest
 		{ kind = "niche", x = 158, z = -200, r = 18, h = 26, dy = -3 },
 		-- the spider hall's stalactites and pillars by the walls
-		{ kind = "stalactites", x = -30, z = -230, r = 64, spacing = 9, length = 8 },
+		{ kind = "stalactites", x = -30, z = -230, r = 50, spacing = 9, length = 8 },
 		{ kind = "pillar", x = -78, z = -262, r = 4 },
 		{ kind = "pillar", x = 22, z = -270, r = 4 },
 		-- the shrine's altar terrace by the south wall
@@ -366,6 +366,14 @@ byMap.meadows_cave = {
 		{ kind = "paint", points = { 60, 3, 92, -5, 126, 6, 158, -4, 188, 3 }, width = 9, material = "LeafyGrass" },
 		{ kind = "paint", points = { 192, 36, 224, 48, 262, 44, 282, 26 }, width = 12, material = "LeafyGrass" },
 		{ kind = "paint", points = { 192, -38, 226, -50, 262, -46, 284, -28 }, width = 12, material = "LeafyGrass" },
+		-- R05: the high bay of the spider hall's east wall, over the Elder (cave_moss_elder)
+		{ kind = "niche", x = 30, z = -203, r = 25, h = 40 },
+		-- the bay of the goblins' camp, opposite the way into the barracks
+		{ kind = "niche", x = -134, z = 181, r = 19, h = 21 },
+		{ kind = "niche", x = -166, z = 181, r = 19, h = 21 },
+		-- the vault rises over the lake: a high dome over the waterfall and one before it, so the crack shows from the door
+		{ kind = "niche", x = 42, z = 60, r = 32, h = 52 },
+		{ kind = "niche", x = 14, z = 38, r = 27, h = 46 },
 	},
 }
 
