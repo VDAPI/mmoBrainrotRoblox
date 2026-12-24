@@ -17,16 +17,17 @@ return {
 		"BoarPen",
 		"PenLantern",
 	},
+	fill = { color = "#B2CDFB", brightness = 1.1 },
 	light = {
-		ambient = "#56647C",
-		outdoorAmbient = "#4A5468",
+		ambient = "#8DA3C8",
+		outdoorAmbient = "#7887A5",
 		fogColor = "#121A2B",
 		tint = "#F2EADF",
 		fogEnd = 420,
 		saturation = 0.04,
 		atmosphere = { density = 0.34, haze = 0.2, glare = 0, color = "#16213A", decay = "#0B111E" },
 	},
-	terrainColors = { Rock = "#4A566C", Slate = "#3F4A60", Ground = "#5A4E43", Mud = "#3E342B", Salt = "#3A4048" },
+	terrainColors = { Rock = "#4A566C", Slate = "#455168", Ground = "#5D5145", Mud = "#55483C", Salt = "#474E57" },
 	paints = {
 		{
 			ciemna = { color = "#262C3A", m = "Basalt" },

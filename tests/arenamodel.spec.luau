@@ -128,6 +128,6 @@ describe("Arena building (Blender model)", function()
 		for _, cls in { "warrior", "mage", "hunter", "cleric" } do
 			expect((used[cls] or 0) > 0).toBe(true)
 		end
-		expect(assert(geo.statueColors).braz ~= nil).toBe(true)
+		expect(assert(geo.statueColors).posag_braz ~= nil).toBe(true)
 	end)
 end)

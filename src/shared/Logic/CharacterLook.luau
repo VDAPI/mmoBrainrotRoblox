@@ -1018,9 +1018,16 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	-- owner 2026-12-08 night (Studio review: 22 outfits left the character bald): an outfit's Blender kit replaces its
 	-- garments and no class kit has its hood up, so the hood or helmet of the replaced garments hides the hair only
 	-- where the kit is not worn (`hooded`); a kit with its own piece on the head (the NPC hats and helmets,
-	-- Logic/ClassKit.coversHair) covers it as before
+	-- Logic/ClassKit.coversHair) covers it as before. A body B outfit says itself what its headwear leaves of the hair
+	-- (Logic/HeadPieces.hairMode), whatever its stand-in kit has on the head; Util/AvatarBuild hides it under that kit
 	local hooded = false
-	if hidesHair and spec and not bare and ClassKit.known(spec.kit) and not ClassKit.coversHair(spec.kit) then
+	if
+		hidesHair
+		and spec
+		and not bare
+		and ClassKit.known(spec.kit)
+		and (spec.bodyB ~= nil or not ClassKit.coversHair(spec.kit))
+	then
 		hidesHair = false
 		hooded = true
 	end

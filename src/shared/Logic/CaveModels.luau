@@ -109,6 +109,28 @@ function CaveModels.life<T>(mapId: string, points: { T }): { T }
 	return out
 end
 
+-- A soft light over the middle of every room (map studs), so the players and monsters fighting there read: the models'
+-- own lights stand along the walls.
+CaveModels.FILL = { range = 60, up = 0.6, top = 28 }
+function CaveModels.fills(mapId: string): { { p: { number }, color: string, range: number, brightness: number } }
+	local map, T = Data.maps[mapId], CaveTerrain.get(mapId)
+	local out = {}
+	local fill = map and map.fill
+	if fill and T then
+		local spec = CaveModels.FILL
+		for _, room in T.rooms do
+			local floor = T.floor(room.x, room.z) or 0
+			table.insert(out, {
+				p = { room.x, floor + math.min(room.h * spec.up, spec.top), room.z },
+				color = fill.color,
+				range = spec.range,
+				brightness = fill.brightness,
+			})
+		end
+	end
+	return out
+end
+
 -- Is the whole box in the rock (no open floor under its middle, corners and sides)?
 local function buried(T: CaveTerrain.Cave, box: Box): boolean
 	local a = math.rad(box.rot)

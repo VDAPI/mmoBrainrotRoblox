@@ -408,17 +408,24 @@ end
 
 -- One emitter of `key` held for `seconds` (its particles' life included): `dab(frame, n)` emits exactly `n` particles at
 -- a frame (as the yaw steps of `spray` do), so a whole ring of flames or a strip of frost costs one holder; `stop` takes
--- it back at once with everything it drew. Both do nothing past the device's limit or in the skill window's preview.
+-- it back at once with everything it drew. Both do nothing past the device's limit.
 function SgKit.brush(
 	key: string,
 	color: Color3,
 	seconds: number,
 	opts: EmitOpts?
 ): ((frame: CFrame, n: number) -> (), () -> ())
-	local holder: BasePart?, e: ParticleEmitter? = nil, nil
-	if not preview() then
-		holder, e = take(key)
+	if preview() then
+		local open = true
+		return function(frame: CFrame, n: number)
+			if open and n > 0 then
+				ViewportFx.burst(frame, key, color, n, (opts or {}) :: any)
+			end
+		end, function()
+			open = false
+		end
 	end
+	local holder, e = take(key)
 	if not holder or not e then
 		return function() end, function() end
 	end
@@ -916,6 +923,84 @@ local THIN: { [string]: number } = { beamLightning = 1.2, trailStreak = 1.2, bea
 local SOFT_WRAP = 200 -- studs: the skills window's sprite of a core shows only the start of trailSoft (its bright head)
 local CORE_KEY = "core" -- the pool tag of untextured core beams (no texture of that name)
 
+-- (2026-12-24) A bent, growing or tapering beam in the skills window (Vfx/ViewportFx.strip); false for a plain straight
+-- one, which is a single sprite.
+local function windowStrip(a: Vector3, b: Vector3, key: string, core: boolean, color: Color3, o: BeamOpts): boolean
+	local path = o.path
+	local w0 = o.width or 1
+	local w1 = o.width1 or w0
+	local c0, c1 = o.curve0 or 0, o.curve1 or 0
+	local bent = c0 ~= 0 or c1 ~= 0
+	if
+		not path
+		and not bent
+		and not o.wrap
+		and not o.ends
+		and not o.alphaSeq
+		and math.min(w0, w1) > 0.5 * math.max(w0, w1)
+	then
+		return false
+	end
+	local follow = o.follow
+	local function at(u: number): Vector3?
+		if path then
+			return path.fn(path.u0 + (path.u1 - path.u0) * u)
+		end
+		local p: Vector3?, q: Vector3? = a, b
+		if follow then
+			p, q = follow()
+		end
+		if not p or not q then
+			return nil
+		end
+		if not bent or (q - p).Magnitude < 0.05 then
+			return p:Lerp(q, u)
+		end
+		-- (a beam leaves and arrives along its attachments' X axes: SgKit.beam `place`)
+		local side = CFrame.lookAt(p, q).RightVector
+		local m, n = p + side * c0, q - side * c1
+		local v = 1 - u
+		return p * (v * v * v) + m * (3 * v * v * u) + n * (3 * v * u * u) + q * (u * u * u)
+	end
+	-- (a wide band in few pieces shows its joints)
+	local pieces = if not path and not bent then 10 elseif math.max(w0, w1) > 0.9 then 26 else 14
+	local wrap = if core then nil else o.wrap
+	if wrap then
+		local long, last = 0, at(0)
+		for i = 1, 8 do
+			local p = at(i / 8)
+			if p and last then
+				long += (p - last).Magnitude
+			end
+			last = p
+		end
+		pieces = math.clamp(math.floor(long / math.max(0.05, wrap) + 0.5), 1, 30)
+	end
+	return ViewportFx.strip(
+		at,
+		key,
+		SgKit.lighten(color, if o.trail then o.white or 0 else 0),
+		pieces,
+		if core then "start" elseif wrap then "each" else "part",
+		{
+			width = w0,
+			width1 = w1,
+			seconds = math.max(0.05, o.seconds or 0.4),
+			hold = math.clamp(o.hold or 0.3, 0, 0.95),
+			alpha = o.alpha or 0,
+			grow = if path then path.grow else nil,
+			age = o.age,
+			-- (the light of a world beam hides its cut ends, a plain sprite shows them)
+			ends = o.ends or (if core or o.trail or wrap then nil else 0.18),
+			alphaSeq = o.alphaSeq,
+			trail = o.trail,
+			to = o.to,
+			taper = o.taper,
+			tip = o.tip,
+		}
+	)
+end
+
 -- A textured beam a -> b; returns the holder (nil past the limit).
 function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: BeamOpts?): BasePart?
 	local o: BeamOpts = opts or {}
@@ -941,13 +1026,16 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 		return nil
 	end
 	if preview() then
+		if windowStrip(a, b, if core then "trailSoft" else key, core, color, o) then
+			return nil
+		end
 		if
 			ViewportFx.line(
 				a,
 				b,
 				if core then "trailSoft" else key,
 				color,
-				o.width or 1,
+				((o.width or 1) + (o.width1 or o.width or 1)) / 2,
 				o.seconds or 0.4,
 				o.hold or 0.3,
 				o.alpha or 0,

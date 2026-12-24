@@ -592,6 +592,27 @@ def hang(lone, place):
         e['lights'].append(dict(l, p=p))
 
 
+# 2026-12-24 (screenshots of the game): Roblox shows the rooms far darker than Blender did (floors at 5-20 of 255), so
+# the drawn light is lifted in its own hue: the ambient light and the ground colours to a least luminance, and a soft
+# fill light over the middle of every room (Logic/CaveModels.fills).
+AMBIENT, OUTDOOR, GROUND = 0.36, 0.24, 0.09
+FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8}
+PALE = {'frostpeak_cave': 0.27, 'frostpeak_grotto': 0.27}  # ice and snow throw more of it back
+
+
+def lift(color, least, soft=False):
+    rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    if lum >= least:
+        return color
+    if soft:  # the darker of two dark grounds stays the darker one
+        least *= 0.6 + 0.4 * lum / least
+    lin = [min(c * least / lum, 1) for c in lin]
+    rgb = [c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055 for c in lin]
+    return '#' + ''.join(f'{round(c * 255):02X}' for c in rgb)
+
+
 def write_map(map_id, known):
     folder, theme, replaces = MAPS[map_id]
     place = json.load(open(os.path.join(ART, folder, 'place.json')))
@@ -633,6 +654,11 @@ def write_map(map_id, known):
         out.append('\tstill = { ' + ', '.join(map(quote, STILL[map_id])) + ' },')
     if life:
         out += ['\tlife = {'] + life + ['\t},']
+    ambient = PALE.get(map_id, AMBIENT)
+    light['ambient'] = lift(light['ambient'], ambient)
+    light['outdoorAmbient'] = lift(light['outdoorAmbient'], ambient * OUTDOOR / AMBIENT)
+    light['colors'] = {k: lift(v, GROUND, True) for k, v in light['colors'].items()}
+    out.append(f'\tfill = {{ color = {quote(lift(light["ambient"], 0.6))}, brightness = {num(FILL.get(map_id, 1.1))} }},')
     a = light['atmosphere']
     out.append('\tlight = {')
     for k in ('ambient', 'outdoorAmbient', 'fogColor', 'tint'):

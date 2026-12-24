@@ -14,6 +14,7 @@ bash tools/vfx/film/film.sh /tmp/proba --night --label noc -- meteor
 |---|---|
 | `--dist N` | odległość celu w studach (domyślnie z zasięgu umiejętności, najwyżej ok. 16) |
 | `--hits N` | liczba fal / strzałów |
+| `--window` | podgląd z okna umiejętności zamiast świata: kamera i kopia postaci jak w `SkillsWindow/Preview`, obrazki 2D z `Vfx/ViewportFx`; tylko klatki |
 | `--low` | niska grafika (gra sama ucina cząstki, film nie ma bloomu) |
 | `--night` | chłodny zmierzch zamiast dnia |
 | `--no-mp4` | tylko klatki i koszt: najszybsza pętla pracy |

@@ -6,6 +6,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local MonsterViewController = require(script.Parent.Parent.Controllers.MonsterViewController)
@@ -78,24 +79,31 @@ local function snowflake(model: Model, at: CFrame, r: number)
 			end
 		end
 	end
-	-- the thorn: a stem thinning and bending to its point, thick end up, two barbs on it (a flat bar read as a lost stick)
+	-- the thorn: a stem bending and thinning evenly to its point, thick end up, two small thorns on it (many short
+	-- round pieces, each deep in the next: six long ones read as blocks)
+	local STEPS = 22
+	local color = "#4A1F2A"
 	local joint = at * CFrame.new(0, -0.1, 0) * CFrame.Angles(0, math.rad(28), math.rad(-18))
-	for k = 1, 6 do
-		local width = 0.07 + k * 0.05
-		part(model, Vector3.new(0.4, width, width), joint * CFrame.new(0, 0.18, 0) * UP, "#4A1F2A", M.Wood, CYLINDER)
-		if k == 3 or k == 5 then
-			local side = if k == 3 then 1 else -1
-			part(
-				model,
-				Vector3.new(0.1, 0.42, 0.2),
-				joint * CFrame.new(side * (width / 2 + 0.12), 0.2, 0) * CFrame.Angles(0, 0, math.rad(-side * 62)),
-				"#4A1F2A",
-				M.Wood,
-				Enum.PartType.Wedge
-			)
+	for k = 1, STEPS do
+		local width = 0.05 + 0.3 * k / STEPS
+		part(model, Vector3.new(0.16, width, width), joint * UP, color, M.SmoothPlastic, CYLINDER)
+		if k == 9 or k == 16 then
+			local barb = joint * CFrame.Angles(0, 0, math.rad(if k == 9 then -68 else 62))
+			for n = 0, 6 do
+				local thin = 0.17 * (1 - n / 7) + 0.02
+				part(
+					model,
+					Vector3.new(0.09, thin, thin),
+					barb * CFrame.new(0, width / 2 - 0.04 + n * 0.06, 0) * UP,
+					color,
+					M.SmoothPlastic,
+					CYLINDER
+				)
+			end
 		end
-		joint *= CFrame.new(0, 0.34, 0) * CFrame.Angles(0, 0, math.rad(-7))
+		joint *= CFrame.new(0, 0.095, 0) * CFrame.Angles(0, 0, math.rad(-2))
 	end
+	part(model, Vector3.one * 0.35, joint, color, M.SmoothPlastic, BALL)
 end
 
 -- The frosted wolf (firstHunt) ------------------------------------------------------------------------------------
@@ -176,7 +184,7 @@ local function frostWolf(model: Model, base: CFrame)
 			end
 		end
 	end
-	-- drifts against the back, spikes of ice grown out of the ground round it
+	-- drifts against the back, spikes of ice grown out of the ground behind it
 	for _, d in { { -4.4, -1.6, 3.4 }, { -4.6, 1.8, 3 }, { -2.4, -4.3, 2.6 }, { -1.6, 4.4, 2.4 } } do
 		local drift =
 			part(model, Vector3.new(d[3], 1.3, d[3] * 1.2), base * CFrame.new(d[1], 0.05, d[2]), "#F2F8FC", M.Snow)
@@ -185,30 +193,28 @@ local function frostWolf(model: Model, base: CFrame)
 		mesh.MeshType = Enum.MeshType.Sphere
 		mesh.Parent = drift
 	end
-	for k, s in
+	-- { x, z, height, lean outward }: pointed blades of ice behind its back (square posts read as lost bricks)
+	for _, c in
 		{
-			{ -5.2, -3, 2.6, 14, 20 },
-			{ -5.8, 0.4, 3.4, 4, 24 },
-			{ -5.1, 3.4, 2.2, -12, 18 },
-			{ -3.2, 5.4, 1.6, -26, 6 },
-			{ -3.4, -5.4, 1.8, 26, 8 },
-			{ -6.4, -1.4, 1.8, 8, 34 },
-			{ -6.3, 2.2, 1.6, -8, 32 },
-			{ 1.2, -4.8, 1.2, 22, -12 },
-			{ 1.4, 4.7, 1.3, -20, -14 },
+			{ -5.2, -2.6, 1.5, 24 },
+			{ -5.9, -0.6, 2.2, 14 },
+			{ -5.4, 1.5, 1.7, 20 },
+			{ -5, 3.3, 1.1, 30 },
 		}
 	do
-		part(
-			model,
-			Vector3.new(0.5, s[3], 0.5),
-			base
-				* CFrame.new(s[1], s[3] * 0.35, s[2])
-				* CFrame.Angles(math.rad(-s[4]), math.rad(k * 37), math.rad(s[5])),
-			"#BFE6FA",
-			M.Ice,
-			nil,
-			0.15
-		)
+		local root = base * CFrame.new(c[1], -0.1, c[2]) * CFrame.Angles(0, c[2] * 0.4, math.rad(c[4]))
+		for _, side in { 0, 180 } do
+			-- two thin wedges back to back make one point
+			part(
+				model,
+				Vector3.new(0.3, c[3], c[3] * 0.24),
+				root * CFrame.Angles(0, math.rad(side), 0) * CFrame.new(0, c[3] / 2, -c[3] * 0.12),
+				"#A6D8F2",
+				M.Ice,
+				Enum.PartType.Wedge,
+				0.1
+			)
+		end
 	end
 	local cold = part(model, Vector3.new(7, 0.4, 8), base * CFrame.new(-1.6, 1, 0), "#FFFFFF", M.SmoothPlastic)
 	cold.Transparency = 1
@@ -371,21 +377,21 @@ local BUILDERS: { [string]: (model: Model, base: CFrame) -> () } = {
 	end,
 	-- the crystal to break on the lake's open ice: a glowing cluster where its shards will lie
 	crystal = function(model, base)
+		-- violet and beating, among the blue ones of the Crystal Heart: the only one of its kind, seen from the way in
+		local beat = TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
 		for k, c in
 			{
-				{ 0, 2.3, 5.4, 1.3, 0, 0 },
-				{ -1, 2, 3.4, 0.9, 6, 20 },
-				{ 1, 2.1, 3, 0.9, 4, -22 },
-				{ 0.4, 3.2, 2.6, 0.8, 24, -6 },
-				{ -0.3, 1.3, 2, 0.7, -24, 8 },
+				{ 0, 2.3, 7, 1.6, 0, 0 },
+				{ -1.2, 2, 4.4, 1.1, 6, 20 },
+				{ 1.2, 2.1, 3.9, 1.1, 4, -22 },
+				{ 0.5, 3.4, 3.3, 1, 24, -6 },
+				{ -0.3, 1.1, 2.4, 0.8, -24, 8 },
 			}
 		do
 			local at = base
 				* CFrame.new(c[1], c[3] * 0.42, c[2])
 				* CFrame.Angles(math.rad(c[5]), math.rad(k * 31), math.rad(c[6]))
-			-- deep blue with a violet heart: the lake's ice round it is pale (the first, pale one melted into it)
-			part(model, Vector3.new(c[4], c[3], c[4]), at, "#1F56C8", M.Glass, nil, 0.25)
-			part(model, Vector3.new(c[4] * 0.45, c[3] * 0.9, c[4] * 0.45), at, "#6A5CFF", M.Neon)
+			part(model, Vector3.new(c[4], c[3], c[4]), at, "#5A1FB0", M.SmoothPlastic)
 			-- its point: a cube standing on its corner
 			part(
 				model,
@@ -394,11 +400,20 @@ local BUILDERS: { [string]: (model: Model, base: CFrame) -> () } = {
 					* CFrame.new(0, c[3] / 2, 0)
 					* CFrame.Angles(0, 0, math.rad(35.3))
 					* CFrame.Angles(math.rad(45), 0, 0),
-				"#2E6BE0",
-				M.Glass,
-				nil,
-				0.1
+				"#7A35D6",
+				M.SmoothPlastic
 			)
+			-- the light inside, breaking out of the middle of every face
+			for turn = 0, 1 do
+				local vein = part(
+					model,
+					Vector3.new(c[4] * 1.04, c[3] * 0.86, c[4] * 0.26),
+					at * CFrame.Angles(0, math.rad(turn * 90), 0),
+					"#8E3BFF",
+					M.Neon
+				)
+				TweenService:Create(vein, beat, { Color = Color3.fromHex("#F0A8FF") }):Play()
+			end
 		end
 		-- dark broken ice at its foot
 		for k = 0, 6 do
@@ -407,15 +422,19 @@ local BUILDERS: { [string]: (model: Model, base: CFrame) -> () } = {
 				model,
 				Vector3.new(1.1, 0.7, 0.8),
 				base
-					* CFrame.new(math.cos(a) * 1.9, 0.12, 2.2 + math.sin(a) * 1.6)
+					* CFrame.new(math.cos(a) * 2.3, 0.12, 2.2 + math.sin(a) * 2)
 					* CFrame.Angles(math.rad(k * 23 % 40 - 20), a, math.rad(k * 31 % 50 - 25)),
-				if k % 2 == 0 then "#234A86" else "#3A6FB0",
+				if k % 2 == 0 then "#2A1F5E" else "#46308E",
 				M.Ice
 			)
 		end
-		local glow = part(model, Vector3.new(0.2, 0.2, 0.2), base * CFrame.new(0, 3, 0.8), "#FFFFFF", M.SmoothPlastic)
+		local glow = part(model, Vector3.new(0.2, 0.2, 0.2), base * CFrame.new(0, 3, 0.2), "#FFFFFF", M.SmoothPlastic)
 		glow.Transparency = 1
-		light(glow, "#5A7BFF", 14, 1.6)
+		light(glow, "#A55CFF", 24, 1.2)
+		local lamp = glow:FindFirstChildOfClass("PointLight")
+		if lamp then
+			TweenService:Create(lamp, beat, { Brightness = 3.5 }):Play()
+		end
 	end,
 	-- a snare the leopards sprang: the stake pulled over, the empty loop on trampled snow
 	snareSprung = function(model, base)

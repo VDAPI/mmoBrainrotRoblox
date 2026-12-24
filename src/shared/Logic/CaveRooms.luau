@@ -8,6 +8,7 @@
 
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
+local CaveModels = require("./CaveModels")
 local CavePlan = require("./CavePlan")
 local CaveShapes = require("../Data/CaveShapes")
 local MapTerrain = require("./MapTerrain")
@@ -72,7 +73,7 @@ function CaveRooms.at(cave: AreaTypes.Cave, x: number, z: number, margin: number
 	return best
 end
 
--- P4: the way back. A rope in the deepest fighting room (the one of Elite II A), by its wall on the side away from
+-- P4: the way back. A rope in the deepest fighting room (the one of Elite II A), by its wall beside the axis from
 -- the entrance (SHORTCUT_OUT of its radius), where the floor is open; it takes the player to the cave's respawn point
 -- by the entrance (one way). nil when no open floor was found.
 CaveRooms.SHORTCUT_OUT = 0.78
@@ -80,6 +81,18 @@ CaveRooms.SHORTCUT_RANGE = 12 -- studs from the rope the server accepts
 
 local shortcuts: { [string]: { x: number, z: number } } = {}
 local noShortcut: { [string]: boolean } = {}
+
+local ASIDE = { 2, 3, 4, 1, 5, 6, 0 } -- steps of 30 degrees off the axis, the best first
+local ROPE_KEEP = 3 -- studs between the rope and the collision of the cave's Blender models
+
+local function clearOfModels(mapId: string, x: number, z: number): boolean
+	for _, box in CaveModels.solids(mapId) do
+		if CaveModels.distance(box, x, z) < ROPE_KEEP then
+			return false
+		end
+	end
+	return true
+end
 
 function CaveRooms.shortcut(cave: AreaTypes.Cave): { x: number, z: number }?
 	if noShortcut[cave.id] then
@@ -93,18 +106,20 @@ function CaveRooms.shortcut(cave: AreaTypes.Cave): { x: number, z: number }?
 	local entrance = CavePlan.rooms(cave)[1]
 	local away = math.atan2(deepest.z - entrance.z, deepest.x - entrance.x)
 	local found: { x: number, z: number }? = nil
-	-- straight away from the entrance first, then 30° steps to either side
-	for step = 0, 6 do
+	-- 2026-12-24: to the side of the axis from the entrance, where the room's main piece stands (the rope crossed the
+	-- wolf, the king's head and the boss gate); on the axis only when nothing else is open
+	for _, step in ASIDE do
 		for _, sign in { 1, -1 } do
 			local angle = away + sign * math.rad(30 * step)
 			local x = deepest.x + math.cos(angle) * deepest.r * CaveRooms.SHORTCUT_OUT
 			local z = deepest.z + math.sin(angle) * deepest.r * CaveRooms.SHORTCUT_OUT
 			x, z = math.floor(x + 0.5), math.floor(z + 0.5)
-			if MapTerrain.height(cave.id, x, z) ~= nil and MapTerrain.walkable(cave.id, x, z, 4) then
+			if
+				MapTerrain.height(cave.id, x, z) ~= nil
+				and MapTerrain.walkable(cave.id, x, z, 4)
+				and clearOfModels(cave.id, x, z)
+			then
 				found = { x = x, z = z }
-				break
-			end
-			if step == 0 then
 				break
 			end
 		end

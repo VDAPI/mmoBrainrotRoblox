@@ -18578,8 +18578,22 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   2 pola w `ui_shop_10.png`, barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_9.fbx`). Paczka: `garderoba/do_importu/R14-stroje` +
   `CO-WGRAC-R14-stroje.txt`. Bez Studio.
 
+## 2026-12-24: podgląd umiejętności w oknie po pierwszych zrzutach ze Studio
+- `Vfx/ViewportFx` (`strip`), `Vfx/SgKit` (`windowStrip`, `brush` w oknie), `Vfx/Library.telegraph`, `VfxController.Preview` (żywioł, uderzenia burz, łańcuch po manekinach), `SkillsWindow/Preview` (podłoga, kadr, manekin), `SkillFx/snarefield`, `SkillFx/arcaneDischarge`.
+- `tools/vfx/film/film.sh OUT --window -- id`: klatki okna umiejętności w chmurze (113 bez błędów). W Studio jeszcze nie oglądane.
 ## 2026-12-24 miasto: poprawki po nocnych testach w grze
 - `TownDetailController`, `TownTerrain`, `TownGen`, `TownModels`, `Layouts/city` (limit czasu, czas budowy); `KitAssets`, `Data/Kit` (obrót);
   `Maps`, `MapLooks`, `LightBlend`, `WorldController`, `BlueprintBuild`, `LightBudget`, `RegionLightController`, `TownFxController`, `Structures`,
   `Props`, `Graveyard` (noc); `city_arena_01` (kolory posągów pod nazwami siatek), `tools/kit/town_models.py` (`FLIP_TILES`).
 - Do importu ponownie `city_pathsquare_01` i `city_barracks_01`. Nie widziane jeszcze w Studio.
+## 2026-12-24 tryb testowy Studia (`/testmode`)
+- `Logic/TestMode` (czyste), `server/TestMode`, `DataService`, bramki w `Level`, `Combat`, `Dungeon`, `WorldBoss`,
+  `Monetization`, `Analytics`, `Market/Index`, komenda w `Admin/Perf`, test `testmode.spec`, użycie w `docs/ANIMACJE.md`.
+
+## 2026-12-24 jaskinie: jaśniejsze sale i koniec białych kwadracików (po zrzutach z gry)
+- Światło: `tools/kit/cave_models.py` (`lift`, `fill`), `Data/CaveModels/Maps/*`, `Logic/CaveModels.fills`, `Util/CaveModels`,
+  `tools/PerfCells`, `Config.CaveLights.player`; test `tests/cavemodels.spec`. Ostrzeżenie o brakujących siatkach podaje nazwy.
+- Ozdoby podłogi: `DecorController` (`UNDER_SWAP`), także w salach bossów. Nieobejrzane ponownie w grze.
+- Teren i modele: `Logic/CaveTerrain` (`voxels`), `Logic/CaveRooms` (`shortcut`), `World/CaveLayout`
+  (zwis liny), `Util/CaveModels` (bursztynowy neon), `DecorController` (bez klockowych stalaktytów pod ziemią); audyt
+  `tools/maps/cavebury.luau` (ile modelu kryje teren); test w `tests/caveterrain.spec`.

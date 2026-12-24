@@ -62,6 +62,7 @@ local Time = require(Shared.Logic.Time)
 local Transfer = require(script.Parent.Parent.Arena.Transfer)
 local Types = require(Shared.Types)
 local UseBlocks = require(Shared.Logic.UseBlocks)
+local TestMode = require(script.Parent.Parent.TestMode)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 local WorldBoss = require(Shared.Logic.WorldBoss)
 local Gather = require(Shared.Logic.WorldBossGather)
@@ -875,6 +876,9 @@ end
 -- character at once, S149c: one gone by mail (mailAbsent). Returns the participants and the rewarded, and the items
 -- for the fight summary. Audit lochy R01 P3: `phase` set = the boss left in it (the consolation).
 local function rewardAll(f: Fight, phase: number?): (number, number, { [Player]: { any } })
+	if TestMode.active() then
+		return 0, 0, {}
+	end
 	local per, total = contributions(f)
 	local participants, rewarded = 0, 0
 	local drops: { [Player]: { any } } = {}

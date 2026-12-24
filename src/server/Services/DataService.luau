@@ -16,6 +16,8 @@ local Locale = require(Shared.Util.Locale)
 local Log = require(Shared.Util.Log)
 local ProfileStore = require(ServerStorage.ServerPackages.ProfileStore)
 local Signal = require(Packages.Signal)
+local TestMode = require(script.Parent.Parent.TestMode)
+local TestModeLogic = require(Shared.Logic.TestMode)
 local Types = require(Shared.Types)
 
 local log = Log.new("DataService")
@@ -34,30 +36,32 @@ local DataService = {
 
 local store = ProfileStore.New(Config.ProfileStoreName, AccountSchema.accountTemplate())
 local profiles: { [Player]: Profile } = {}
+-- /testmode: the tables the game writes to, no longer the ones the profiles save (Logic/TestMode.detach)
+local detached: { [Player]: AccountData } = {}
 local mockWarned = false
 
 local function kick(player: Player, key: string)
 	player:Kick(Locale.T(key, nil, "en") .. " / " .. Locale.T(key, nil, "pl"))
 end
 
--- True when profiles live in memory only (data will not persist).
+-- True when profiles live in memory only (data will not persist), also in the test mode.
 function DataService.IsMock(): boolean
-	return ProfileStore.DataStoreState ~= "Access"
+	return not DataService.HasDataStoreAccess()
 end
 
 function DataService.HasDataStoreAccess(): boolean
-	return ProfileStore.DataStoreState == "Access"
+	return ProfileStore.DataStoreState == "Access" and not TestMode.active()
 end
 
 function DataService.GetData(player: Player): AccountData?
 	local profile = profiles[player]
-	return if profile then profile.Data else nil
+	return if profile then detached[player] or profile.Data else nil
 end
 
 -- Persists immediately (purchases, trades). Normal changes are auto-saved by ProfileStore.
 function DataService.Save(player: Player)
 	local profile = profiles[player]
-	if profile and profile:IsActive() then
+	if profile and profile:IsActive() and not TestMode.active() then
 		profile:Save()
 	end
 end
@@ -69,6 +73,7 @@ local function release(player: Player)
 	end
 	DataService.ProfileReleasing:Fire(player)
 	profiles[player] = nil
+	detached[player] = nil
 	profile:EndSession()
 end
 
@@ -104,6 +109,7 @@ local function onPlayerAdded(player: Player)
 
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
+		detached[player] = nil
 		if player.Parent == Players then
 			kick(player, "kick.sessionEnded")
 		end
@@ -124,8 +130,12 @@ local function onPlayerAdded(player: Player)
 	end
 
 	profiles[player] = profile
-	log:info("profile loaded for %s (%d characters)", player.Name, #DataService.CharacterSlots(profile.Data))
-	DataService.ProfileLoaded:Fire(player, profile.Data)
+	if TestMode.active() then
+		detached[player] = TestModeLogic.detach(profile)
+	end
+	local data = detached[player] or profile.Data
+	log:info("profile loaded for %s (%d characters)", player.Name, #DataService.CharacterSlots(data))
+	DataService.ProfileLoaded:Fire(player, data)
 end
 
 -- Sorted list of occupied slot numbers.
@@ -141,7 +151,13 @@ function DataService.CharacterSlots(data: AccountData): { number }
 	return slots
 end
 
-function DataService.Init() end
+function DataService.Init()
+	TestMode.onEnabled(function()
+		for player, profile in profiles do
+			detached[player] = TestModeLogic.detach(profile)
+		end
+	end)
+end
 
 function DataService.Start()
 	for _, player in Players:GetPlayers() do

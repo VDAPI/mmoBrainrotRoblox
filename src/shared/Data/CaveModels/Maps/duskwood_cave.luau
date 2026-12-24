@@ -26,16 +26,17 @@ return {
 		"MorvaneSeal",
 		"RoomTorch_*",
 	},
+	fill = { color = "#A4D3E4", brightness = 1.1 },
 	light = {
-		ambient = "#4E666F",
-		outdoorAmbient = "#42595F",
+		ambient = "#82A8B6",
+		outdoorAmbient = "#6A8C95",
 		fogColor = "#101C22",
 		tint = "#DCEEF6",
 		fogEnd = 420,
 		saturation = 0.02,
 		atmosphere = { density = 0.26, haze = 0.3, glare = 0, color = "#142830", decay = "#0A1418" },
 	},
-	terrainColors = { Slate = "#44525A", Basalt = "#364249", Pavement = "#4B585F" },
+	terrainColors = { Slate = "#47555D", Basalt = "#414F57", Pavement = "#4B585F" },
 	paints = {
 		{
 			ciemna = { color = "#2A343A", m = "Basalt" },
