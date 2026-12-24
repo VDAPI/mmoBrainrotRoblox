@@ -91,6 +91,7 @@ function RibbonLook.build(root: BasePart, humanoid: Humanoid?, id: string, c1: C
 				beam.FaceCamera = false
 				beam.Segments = SEGMENTS
 				beam.Texture = VfxTextures.idOf(key) or ""
+				CollectionService:AddTag(beam, VfxTextures.TAG)
 				beam.TextureMode = Enum.TextureMode.Stretch
 				beam.TextureLength = 1
 				beam.TextureSpeed = 0

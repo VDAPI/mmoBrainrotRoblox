@@ -40,6 +40,7 @@ local EffectsController = {
 local SfxController: any
 
 local folder: Folder
+local PREPARE = 10 -- seconds after the start: first the world loads
 
 -- S123: the look of a player's level-up (their attribute CosmeticLevelUp; the plain one without it).
 local function lookOf(player: Player): CosmeticRules.LevelUpLook
@@ -157,6 +158,12 @@ function EffectsController.Start()
 			refreshGlows()
 		end
 	end)
+	-- the player's own scene is ready before the level comes
+	local function prepare()
+		LevelUpFx.prepare(lookOf(Players.LocalPlayer))
+	end
+	Players.LocalPlayer:GetAttributeChangedSignal("CosmeticLevelUp"):Connect(prepare)
+	task.delay(PREPARE, prepare)
 	Net.On(
 		"LevelUp",
 		function(

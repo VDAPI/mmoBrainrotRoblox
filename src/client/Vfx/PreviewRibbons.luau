@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local RibbonLook = require(ReplicatedStorage.Shared.Util.RibbonLook)
 local RibbonMotion = require(ReplicatedStorage.Shared.Logic.RibbonMotion)
+local TextureLoad = require(script.Parent.TextureLoad)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local PreviewRibbons = {}
@@ -46,6 +47,7 @@ function PreviewRibbons.make(
 		local decal = Instance.new("Decal")
 		decal.Face = Enum.NormalId.Front
 		decal.Texture = image
+		TextureLoad.hold(decal, image)
 		decal.Color3 = dark:Lerp(violet, tone)
 		decal.Parent = part
 		part.Parent = folder
