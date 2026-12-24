@@ -18631,3 +18631,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 jaskinie: poprawki wspólne po zrzutach z gry
 - `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
   `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.
+
+## 2026-12-24 postac R15: Gwiezdna Suknia w grze, sort_imports dla modeli z zasobów
+- `tools/studio/sort_imports.luau`: `PackageLink` i punkty warstwy z `RootPart`. `roblox_b.py` + `Data/OutfitsB`, `Data/Cosmetics`,
+  `Data/OutfitDyes`, `barwniki.py` (`dyes_10.fbx`), `ui_shop_10.png`, `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R15-stroje` +
+  `CO-WGRAC-R15.txt`. Bez Studio.
