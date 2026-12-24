@@ -103,3 +103,15 @@ Pudełko całości, pivot i nazwy siatek bez zmian we wszystkich czterech.
   kotwicę z pudełka). Okna szczytów i tyłu 3p oraz `city_townhouse_narrow_lt_01` sprawdzone: same pionowe słupki, bez krzyży;
   wąska bez zmian.
 - `sprawdz_belki.py` liczy w katedrze 19 płatów szkła jako odwrócone: to płaskie arkusze bez objętości, stoją dobrze.
+
+## Runda 4 (v4, R26): siano na wozie
+- Tylko `city_fill_woz` (`belki.sh`, `zapelniacze` v3): 1186 → 1228 trójkątów bez znacznika. Pudełko (−0,223..5,343), pivot,
+  nazwy siatek, materiały i kolory bez zmian; ruszone tylko `woz_siano_jasne` i `woz_slomka_jasna`.
+- Cztery spłaszczone, zachodzące kopki leżą na dnie wozu (dawna bryła wisiała nad deskami), środkowa w jaśniejszej słomie; miękkie
+  cieniowanie. Wierzch najwyższej kopki = dawna wysokość.
+- 12 kęp zaczyna się w sianie: 8 zwisa przez burty, 4 przez końce. Na ziemi dwa niskie placki z brzegiem schodzącym pod grunt
+  do dawnego najniższego punktu (gra liczy skalę z całej wysokości).
+- `sprawdz_belki.py` liczy 12 płatów jako odwrócone: to spodnie strony kęp, tak mają stać.
+- Gołębnik, warsztat i kurnik z tego samego skryptu wychodzą identyczne co do bajtu.
+- **Propozycja koloru** (`Data/KitColors`, niekonieczna): `woz_siano_jasne` `#C8AB60` → `#B09A62`, `woz_slomka_jasna` `#D4BA72` → `#C0AB74`,
+  gdyby siano w grze nadal wyglądało złoto. Rendery pokazują obecne kolory.
