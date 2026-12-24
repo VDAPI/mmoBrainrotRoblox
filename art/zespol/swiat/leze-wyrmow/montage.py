@@ -21,7 +21,7 @@ def label(x, y, t):
 
 
 d.text((14, 9), f'Leże Lodowych Wyrmów  {V}', font=fb, fill=(230, 236, 250))
-d.text((378, 12), f'Lodowe Szczyty, poziomy 94–100 · 265 × 258 st., do 156 wys. · {TRIS // 1000} {TRIS % 1000:03d} tri', font=fs, fill=(170, 182, 210))
+d.text((378, 12), f'Lodowe Szczyty, poziomy 94–100 · 265 × 257 st., do 156 wys. · {TRIS // 1000} {TRIS % 1000:03d} tri', font=fs, fill=(170, 182, 210))
 label(10, 50, '1  od strony drogi: postać gracza (czerwona) ma 5 studów')
 for k, (i, w, cut, t) in enumerate(((2, 480, (0, 1012), '2  z oczu gracza na placu'), (4, 398, (190, 1029), '3  schody tarasu smoczych'), (3, 398, (270, 1109), '4  z góry'))):
     x = (0, 483, 884)[k]

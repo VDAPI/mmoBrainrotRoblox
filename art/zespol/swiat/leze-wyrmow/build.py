@@ -1273,7 +1273,6 @@ def lair():
     icefall(tree, 34, 104, -math.pi / 2, 11, 60, 1, 5)
     icefall(tree, -51, 100, -math.pi / 2 + .1, 12, 45, 2, 5)
     icefall(tree, -48, 30, -.75, 9, 57, 3, 4)
-    icefall(tree, 40, -87, -math.pi / 2, 8, 0, 4, 4) if 0 else None
     icefall(tree, 64, -84, -1.2, 10, 44, 5, 4)
     icefall(tree, 88, -12, math.pi, 9, 41, 6, 4)
     icefall(tree, -72, -62, .5, 8, 39, 7, 4)
