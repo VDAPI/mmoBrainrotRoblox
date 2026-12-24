@@ -21,3 +21,5 @@ Zastępują płachty `PLAZA_FLAGS` (`Logic/TownGen/Props.luau`, `FlagWarrior` / 
 - Godło stoi na ciemnym polu (żeby kremowe czytało się także na złotym suknie). Na odwrocie jest lustrzane, orzeł patrzy zawsze
   od masztu.
 - Rendery: `v2_1.jpg` z oczu gracza, `v2_2.jpg` godła, `v2_3.jpg` odwrót z 50 studów. Mur, bruk, góry i postacie tylko w renderze.
+
+- v3 (po krytyku kapłana): słońce na chorągwi kapłana poprawione w `build.py`, reszta bez zmian; do gry idą `v3_<klasa>.glb`.

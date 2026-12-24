@@ -265,11 +265,11 @@ def cleric(G):
     P = []
     for i in range(13):     # six rays, an even number: no upright one; the end ones lie low over the horizon
         a = math.pi * i / 12
-        r = 0.86 if i % 2 == 0 else (1.18, 1.5, 2.2)[min(i // 2, 5 - i // 2)]
+        r = 0.86 if i % 2 == 0 else (1.4, 1.55, 1.75)[min(i // 2, 5 - i // 2)]
         P.append((r * math.cos(a), z0 + r * math.sin(a) * (1.1 if i % 2 == 0 else 1.0)))
     sheet(G['godlo'], at(P), RAISE, HT - 0.01)
     arc = [[(r * math.cos(math.pi * i / 6), z0 + 0.06 + r * math.sin(math.pi * i / 6) * 1.1) for i in range(7)]
-           for r in (0.72, 0.6)]
+           for r in (0.86, 0.72)]
     sheet(G['rabek'], at(arc[0] + arc[1][::-1]), RAISE + 0.025)     # the disc's edge
     z = z0 - 0.3
     sheet(G['godlo'], at([(-0.86, z - 0.15), (0.86, z - 0.15), (1.16, z + 0.13), (-1.16, z + 0.13)]),
