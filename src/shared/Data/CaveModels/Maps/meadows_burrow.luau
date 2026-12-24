@@ -15,15 +15,16 @@ return {
 		"SpiderPit",
 		"RoomTorch_5",
 	},
+	fill = { color = "#B5CFE2", brightness = 1.1 },
 	light = {
-		ambient = "#58656F",
-		outdoorAmbient = "#465360",
+		ambient = "#90A5B4",
+		outdoorAmbient = "#75899D",
 		fogColor = "#14181C",
 		tint = "#FFF8E6",
 		saturation = 0.04,
 		atmosphere = { density = 0.3, haze = 0.3, glare = 0, color = "#1A2026", decay = "#10120E" },
 	},
-	terrainColors = { Ground = "#5A4A3E", Mud = "#504236", Salt = "#55555A" },
+	terrainColors = { Ground = "#5F4F42", Mud = "#5C4C3E", Salt = "#55555A" },
 	paints = {
 		{
 			ciemna = { color = "#33291F", m = "Mud" },

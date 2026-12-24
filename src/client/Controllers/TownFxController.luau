@@ -763,7 +763,13 @@ local function onAdded(instance: Instance)
 		applyNight(part)
 	elseif fx == "lamp" then
 		if part.Name == "Light" then
-			lampLights[part] = true
+			LightBudget.Arrived(part, function()
+				if part.Parent then
+					lampLights[part] = true
+					applyNight(part)
+				end
+			end)
+			return
 		else
 			nightParts[part] = "lamp"
 		end

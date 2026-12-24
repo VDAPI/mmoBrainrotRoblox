@@ -194,6 +194,24 @@ describe("Cave models: the data", function()
 	end)
 end)
 
+describe("Cave models: the rooms' soft lights", function()
+	it("hang in the open air over the middle of every room of the caves that ask for them", function()
+		local n = 0
+		for id, map in Data.maps do
+			local T = assert(CaveTerrain.get(id))
+			local fills = CaveModels.fills(id)
+			expect(`{id} {#fills}`).toBe(`{id} {if map.fill then #T.rooms else 0}`)
+			for _, l in fills do
+				n += 1
+				local c = T.column(l.p[1], l.p[3])
+				expect(`{id} {c.open and l.p[2] > c.floor + 5 and l.p[2] < c.ceiling}`).toBe(`{id} true`)
+				expect(l.range <= 60).toBe(true)
+			end
+		end
+		expect(n > 40).toBe(true)
+	end)
+end)
+
 describe("Cave models: the collision", function()
 	it("leaves the fighting cores, spawners, exits, gates and ore veins free", function()
 		local bad = {}

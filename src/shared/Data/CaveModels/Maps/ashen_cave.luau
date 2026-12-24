@@ -32,9 +32,10 @@ return {
 		"LavaFace_*",
 	},
 	still = { "ForgeBay_*", "SmelterChimney", "Armoury_*" },
+	fill = { color = "#BDCCEB", brightness = 1.1 },
 	light = {
-		ambient = "#5C6474",
-		outdoorAmbient = "#4A5160",
+		ambient = "#96A2BB",
+		outdoorAmbient = "#7C879E",
 		fogColor = "#14161C",
 		tint = "#F2F2FF",
 		fogEnd = 460,
@@ -42,11 +43,11 @@ return {
 		atmosphere = { density = 0.24, haze = 0.3, glare = 0, color = "#23262F", decay = "#140E0C" },
 	},
 	terrainColors = {
-		Basalt = "#3A3D45",
-		Slate = "#4B4F59",
+		Basalt = "#494C56",
+		Slate = "#4E525D",
 		Pavement = "#555861",
 		Cobblestone = "#666A72",
-		Salt = "#2C2A2C",
+		Salt = "#494649",
 	},
 	paints = {
 		{

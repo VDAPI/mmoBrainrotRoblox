@@ -1738,8 +1738,8 @@ end
 -- Owner 2026-10-20: taller (9 -> 13 studs), the arm always over the nearest street (it pointed anywhere) and a wider,
 -- brighter light so the streets are lit evenly at night.
 local LAMP_HEIGHT = 13
-local LAMP_RANGE = 26
-local LAMP_BRIGHTNESS = 1.15
+local LAMP_RANGE = 30
+local LAMP_BRIGHTNESS = 1.8
 function Structures.lamps(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
 	local flames = Structures.rampFlames(city)

@@ -32,6 +32,7 @@ local RegionLightController = {
 -- Light holder tags (attribute Fx of the "Light" part) managed here.
 local TAGS: { [string]: boolean } = { lava = true, crystal = true } -- S47: crystals, runes, loopholes of the Peaks
 local EVERY = 0.3
+local FOCUS_REACH = 150
 
 local lights: { [BasePart]: PointLight } = {}
 -- S48: every light holder (fires, lamps, candles, crystals...) for the caves: there this controller owns all the
@@ -61,15 +62,16 @@ local function onAdded(instance: Instance)
 	if type(fx) ~= "string" then
 		return
 	end
-	local light = instance:FindFirstChildOfClass("PointLight")
-	if not light then
-		return
-	end
-	anyLights[instance] = light
-	if TAGS[fx] then
-		light.Enabled = false
-		lights[instance] = light
-	end
+	LightBudget.Arrived(instance, function(light: PointLight)
+		if not instance.Parent then
+			return
+		end
+		anyLights[instance] = light
+		if TAGS[fx] then
+			light.Enabled = false
+			lights[instance] = light
+		end
+	end)
 end
 
 local budgetOn: { [BasePart]: boolean } = {}
@@ -191,7 +193,11 @@ local function update()
 	if not camera then
 		return
 	end
+	-- (a camera a script or a film moves leaves its focus behind: then where it stands)
 	local at = camera.Focus.Position
+	if (camera.CFrame.Position - at).Magnitude > FOCUS_REACH then
+		at = camera.CFrame.Position
+	end
 	local cave = caveMap()
 	setTorch(cave ~= nil)
 	if cave then

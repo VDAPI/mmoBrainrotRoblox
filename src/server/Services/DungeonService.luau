@@ -67,6 +67,7 @@ local Rarities = require(Shared.Data.Rarities)
 local ReadyCheck = require(Shared.Logic.ReadyCheck)
 local Rng = require(Shared.Logic.Rng)
 local Types = require(Shared.Types)
+local TestMode = require(script.Parent.Parent.TestMode)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 
 local log = Log.new("DungeonService")
@@ -279,6 +280,9 @@ end
 -- A failed run (timeout or wipe) uses one of today's attempts of everyone who entered, without a kill (no bonus to
 -- the Legendary / Mythic chances).
 local function useAttempt(run: Run)
+	if TestMode.active() then
+		return
+	end
 	local now = Clock.now()
 	for _, member in run.members do
 		local char = member.Parent and character(member)
@@ -350,7 +354,7 @@ local function reward(run: Run): { [Player]: { any } }
 	local drops: { [Player]: { any } } = {}
 	local winners = present(run)
 	local n = #winners
-	if n == 0 then
+	if n == 0 or TestMode.active() then
 		return drops
 	end
 	local def = run.def
@@ -777,7 +781,7 @@ local function start(region: string, leader: Player, members: { Player }, forced
 					local char = character(member)
 					local seen = char and char.bossSeen
 					local first = not (type(seen) == "table" and seen[def.id] == true)
-					if char and first then
+					if char and first and not TestMode.active() then
 						PlayerStateService.Set(member, { "character", "bossSeen", def.id }, true)
 					end
 					Net.Fire(member, "BossIntro", region, centre, spawnAt, first)

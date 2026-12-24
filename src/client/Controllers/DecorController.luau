@@ -53,6 +53,8 @@ type Template = {
 	transparency: number?,
 	lift: number, -- height above the ground of the part centre (negative: hanging from a ceiling)
 	tilt: boolean?, -- random tilt (leaves, ferns)
+	blades: number?, -- 2026-12-24: a clump of this many parts, fanned out from one root and of uneven height
+	grows: boolean?, -- 2026-12-24: only on green ground (GREEN), never on the sand and stone beside paths
 	water: boolean?, -- only near water
 	onWater: boolean?, -- S26: floats on the water surface (lily pads)
 	ceiling: boolean?, -- hangs from the ceiling (caves)
@@ -143,31 +145,33 @@ local T: { [string]: Template } = {
 		tilt = true,
 	},
 	-- owner 2026-10-20: the grass hid the small monsters (tufts 1.1 / 1.2 -> 0.7 / 0.8 tall)
-	-- 2026-12-24: thin leaning wedges, pointed like blades (they were upright blocks: green cubes wherever the ground
-	-- grows no grass of its own)
+	-- 2026-12-24: clumps of thin wedges, pointed like blades (they were upright blocks: green cubes wherever the ground
+	-- grows no grass of its own; one wedge alone read as a splinter)
 	tuft = {
-		size = Vector3.new(0.12, 0.9, 0.45),
+		size = Vector3.new(0.08, 1, 0.26),
 		color = rgb("#5C8A3A"),
 		material = Enum.Material.Grass,
 		shape = Enum.PartType.Wedge,
 		lift = 0.35,
-		tilt = true,
+		blades = 5,
+		grows = true,
 	},
 	tuftDark = {
-		size = Vector3.new(0.12, 1, 0.5),
+		size = Vector3.new(0.08, 1.1, 0.28),
 		color = rgb("#34502A"),
 		material = Enum.Material.Grass,
 		shape = Enum.PartType.Wedge,
 		lift = 0.4,
-		tilt = true,
+		blades = 5,
+		grows = true,
 	},
 	tuftDry = {
-		size = Vector3.new(0.12, 1, 0.45),
+		size = Vector3.new(0.08, 1.1, 0.24),
 		color = rgb("#B8A060"),
 		material = Enum.Material.Grass,
 		shape = Enum.PartType.Wedge,
 		lift = 0.4,
-		tilt = true,
+		blades = 4,
 	},
 	flowerY = {
 		size = Vector3.one * 0.6,
@@ -175,6 +179,7 @@ local T: { [string]: Template } = {
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
 		lift = 0.5,
+		grows = true,
 	},
 	flowerP = {
 		size = Vector3.one * 0.6,
@@ -182,6 +187,7 @@ local T: { [string]: Template } = {
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
 		lift = 0.5,
+		grows = true,
 	},
 	flowerB = {
 		size = Vector3.one * 0.55,
@@ -189,6 +195,7 @@ local T: { [string]: Template } = {
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
 		lift = 0.45,
+		grows = true,
 	},
 	pebble = {
 		size = Vector3.new(1, 0.5, 0.8),
@@ -267,13 +274,16 @@ local T: { [string]: Template } = {
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
 		lift = 0.45,
+		grows = true,
 	},
 	tallGrass = {
-		size = Vector3.new(0.6, 1.3, 0.6), -- owner 2026-10-20: 2.2 -> 1.3 (hid the monsters)
+		size = Vector3.new(0.09, 1.3, 0.3), -- owner 2026-10-20: 2.2 -> 1.3 (hid the monsters)
 		color = rgb("#6E9A44"),
 		material = Enum.Material.Grass,
 		lift = 0.5,
-		tilt = true,
+		shape = Enum.PartType.Wedge,
+		blades = 6,
+		grows = true,
 	},
 	lily = {
 		size = Vector3.new(1.7, 0.08, 1.5),
@@ -804,11 +814,30 @@ THEMES.diggings = {
 	mix = { { "gravel", 7 }, { "chip", 5 }, { "plank", 3 }, { "pebble", 4 } },
 }
 
+-- 2026-12-24 (screenshots of the game): under the ground the bright litter read as white scraps of paper on the dark
+-- floors, the stalactites as plain blocks under the ceiling: neon crystals and candles lying about give way to pebbles, bones and stubs are old and dull.
+T.oldBone = item(Vector3.new(1.4, 0.25, 0.25), "#7D7462", Enum.Material.Slate, 0.12, true)
+local UNDER_SWAP: { [string]: string } = {
+	crystal = "pebble",
+	stalactite = "pebble",
+	candle = "pebble",
+	stub = "pebble",
+	bone = "oldBone",
+	skull = "oldBone",
+}
+
 local THEME_MAX = 44
 local THEME_JITTER = 40
 
 -- Share of the city biome's items kept inside the walls (the streets are busy; outside it grows freely).
 local CITY_INSIDE_SHARE = 0.4
+
+-- Terrain where `grows` items stand. The clumps of blades (`blades`) skip Grass: the terrain's own waist-high grass
+-- hides them there.
+local GREEN: { [Enum.Material]: boolean } = {
+	[Enum.Material.Grass] = true,
+	[Enum.Material.LeafyGrass] = true,
+}
 
 local folder: Folder
 local pool: { [string]: { BasePart } } = {}
@@ -1036,6 +1065,9 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 			end
 		end
 		local key = pick(mix, rng)
+		if inCave or map.biome == "dungeon" then
+			key = UNDER_SWAP[key] or key
+		end
 		local template = T[key]
 		if math.abs(x) > map.size.x / 2 - 4 or math.abs(z) > map.size.z / 2 - 4 then
 			continue
@@ -1078,6 +1110,12 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		if map.biome == "grass" and hit.Material == Enum.Material.Snow then
 			continue
 		end
+		if template.grows and not GREEN[hit.Material] then
+			continue
+		end
+		if template.blades and hit.Material == Enum.Material.Grass then
+			continue
+		end
 		if inCity and hit.Material ~= Enum.Material.Grass and hit.Material ~= Enum.Material.LeafyGrass then
 			continue
 		end
@@ -1090,6 +1128,22 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 			position = up.Position
 		end
 		local yaw = rng:NextNumber() * math.pi * 2
+		local blades = template.blades
+		if blades then
+			-- each blade leans outward from the root; the pooled parts keep their size, a lower one stands deeper
+			for k = 1, blades do
+				local out = rng:NextNumber()
+				local blade = acquire(key)
+				blade.CFrame = CFrame.new(position)
+					* CFrame.Angles(0, yaw + (k + out * 0.5) / blades * math.pi * 2, 0)
+					* CFrame.new(0, -0.05, -0.08)
+					* CFrame.Angles(-0.12 - out * 0.45, 0, 0)
+					* CFrame.new(0, template.size.Y / 2 - rng:NextNumber() * 0.4, 0)
+				blade.Parent = folder
+				table.insert(parts, blade)
+			end
+			continue
+		end
 		local cframe = CFrame.new(position + Vector3.new(0, template.lift, 0)) * CFrame.Angles(0, yaw, 0)
 		if template.tilt then
 			cframe *= CFrame.Angles((rng:NextNumber() - 0.5) * 0.6, 0, (rng:NextNumber() - 0.5) * 0.6)

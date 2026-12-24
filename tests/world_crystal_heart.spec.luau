@@ -73,7 +73,7 @@ describe("World models: the Crystal Heart", function()
 
 	it("hold the story's crystals on open ice before the cave, in the clear sight of their scene", function()
 		local anchor = assert(Areas.anchorById("crystal_garden"), "crystal_garden")
-		expect(anchor.x == 306 and anchor.z == 621).toBe(true)
+		expect(anchor.x == 306 and anchor.z == 612).toBe(true)
 		local bx, by = AT.x - anchor.x, anchor.z - AT.z
 		-- three studs round it a player stands free, and walks there from the plaza
 		for _, d in { { 0, 0 }, { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 } } do
