@@ -63,10 +63,11 @@ TownFurniture.SCENES = table.freeze({
 	{ "bard", 168, 76, 0 },
 	{ "flowerShop", 156, -14, 180 },
 	{ "ciderWagon", 210, 94, 90 },
-	-- miasto R31: the old linden, the puppets and the baker close round the monument; the fishers' corner on the quay by the
+	-- miasto R31: the puppets by the minstrel, the old linden by the flower shop, the baker east of the monument (nothing
+	-- before its stairs or on the line from the Rynek's corners); the fishers' corner on the quay by the
 	-- Merchants' Bridge; the stall and the walls of shields before the arena
-	{ "oldLinden", 190, -12, 0 },
-	{ "puppetBooth", 154, 42, 270 },
+	{ "oldLinden", 138, -26, 0 },
+	{ "puppetBooth", 144, 76, 0 },
 	{ "baker", 226, 42, 90 },
 	{ "quayMarket", 110, -12, 270 },
 	{ "arenaStall", 232, -124, 180 },

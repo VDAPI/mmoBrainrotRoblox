@@ -774,6 +774,9 @@ WELLS_MOVED = {(-380, -110): (-362, -118)}
 # 2026-12-24 (night tests in the game): Limestone reads as beach sand in Studio: the walks, the market and the
 # cathedral's and the Champions' squares are cobbled like the rest (the walks stay listed: the furniture keeps off them).
 PAVING = [
+    # R31 (the critic: "one even floor"): a dark ring round the Monument's flagstones
+    dict(mat="Slate", pts=[(round(176 + 32 * math.cos(k * math.pi / 18), 1), round(20 + 32 * math.sin(k * math.pi / 18), 1))
+                           for k in range(37)], w=4),
     # R26 (the critic: "the whole lower third is bare cobbles"): the walks and a ring round the Monument in the lanes'
     # flagstones, so the square reads as ways and quarters
     dict(mat="Pavement", pts=[(106, 56), (262, 56)], w=12),

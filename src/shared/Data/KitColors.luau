@@ -48,7 +48,7 @@ return table.freeze({
 	city_boulder_a_01 = table.freeze({ -- kwiaty-glazy v3_glaz_a.glb
 		kwi_glaz_a_jasny = "#8C867D",
 		kwi_glaz_a_kamien = "#757068",
-		kwi_glaz_a_mokry = "#3F3D39",
+		kwi_glaz_a_mokry = "#5F5B54",
 		kwi_glaz_a_porost = "#6B6E4B",
 	}),
 	city_boulder_b_01 = table.freeze({ -- kwiaty-glazy v3_glaz_b.glb

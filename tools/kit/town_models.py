@@ -1919,7 +1919,9 @@ def mirrored(objs):
 
 # colours changed after the art (the game paints by name, no new import): miasto R31, the bridge's crystals outshone the
 # mage's spire
-RECOLOUR = {'city_bridge_mage_02': {'city_bridge_mage_01_crystal': '#5A8CD2'}}
+RECOLOUR = {'city_bridge_mage_02': {'city_bridge_mage_01_crystal': '#5A8CD2'},
+            # the wet foot of the pond's boulder read as a cut dark band on the slopes (Logic/TownSlopes)
+            'city_boulder_a_01': {'kwi_glaz_a_mokry': '#5F5B54'}}
 
 
 def kit_models(pairs):

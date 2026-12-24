@@ -506,6 +506,7 @@ TownTerrain.MATERIALS = {
 	"Ground",
 	"Mud",
 	"Rock",
+	"Slate",
 	"Sand",
 	"Cobblestone",
 	"Pavement",
