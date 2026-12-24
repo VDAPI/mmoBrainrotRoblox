@@ -123,7 +123,8 @@ local BY_MAP: { [string]: Look } = {
 	city = with(OUTDOOR, {
 		sunColor = "#FFE6C4",
 		-- The city's lawns are LeafyGrass (no decoration grass, Logic/TownTerrain.LAWN), tinted like the old Grass.
-		terrainColors = { LeafyGrass = "#5C7A3A" },
+		-- R32: the flagstone ways lighter than the squares' cobbles (they were the same grey, so the Rynek was one floor).
+		terrainColors = { LeafyGrass = "#5C7A3A", Cobblestone = "#7C7468", Pavement = "#9C958A" },
 		contrast = 0.14,
 		brightness = -0.03,
 		nightGrade = { contrast = 0.02, brightness = 0.02 },
