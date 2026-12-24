@@ -669,6 +669,8 @@ for _ri, (_rx, _rots, _zs) in enumerate(_STALL_ROWS):
             _st["npc"] = _kind
         STALLS.append(_st)
 STALL = {s["id"]: s for s in STALLS}
+# 2026-12-24: the south-east stall stood against the Isle's quay wall (diagonal there): its back along the wall, 7 off
+STALL["stall_cloth_2"].update(x=45, z=136.5, rot=46)
 
 
 def stall_front(st, dist=6.0):

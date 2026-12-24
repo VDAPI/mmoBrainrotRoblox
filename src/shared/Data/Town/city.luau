@@ -747,7 +747,7 @@ local city: Types.City = {
 		{ id = "stall_pottery", x = 46, z = 88, rot = 60, color = "#D06A2E" },
 		{ id = "stall_general", x = 46, z = 102, rot = 60, color = "#A8843A" },
 		{ id = "stall_bread_2", x = 46, z = 124, rot = 60, color = "#E0A030" },
-		{ id = "stall_cloth_2", x = 46, z = 138, rot = 60, color = "#8E3E9E" },
+		{ id = "stall_cloth_2", x = 45, z = 136.5, rot = 46, color = "#8E3E9E" },
 	},
 	-- the market props round the stalls (Logic/TownGen/Props.marketProp), footprint w x d, front local -Z
 	market = {

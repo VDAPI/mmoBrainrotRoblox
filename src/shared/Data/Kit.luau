@@ -893,7 +893,7 @@ Kit.slots = {
 	["prop:quayCrane"] = filler("city_quay_crane_01", 13.506, { -0.048, -2.201 }, 0.0026),
 	["prop:quayBollards"] = filler("city_quay_bollards_01", 2.509, { 0, -0.213 }, 0.3782),
 	-- the gardens' greens (Kit.greenModel, slot "prop:green" .. the kind with a capital); a hedge per 8-stud module
-	["prop:greenHedge"] = filler("city_garden_hedge_lt_01", 3, { 0, -0.028 }, 0, "city_garden_hedge_01"),
+	["prop:greenHedge"] = filler("city_garden_hedge_lt_01", 3, { 0, -0.028 }, 0.055, "city_garden_hedge_01"),
 	["prop:greenFlowerbed"] = filler("city_garden_flowerbed_01", 4.562, { -0.01, 0.008 }, 0),
 	["prop:greenPergola"] = filler("city_garden_pergola_01", 7.268, { -0.125, -0.19 }, 0),
 	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
