@@ -81,4 +81,25 @@ z gałęzi `swiatynia-v1` i `karczma-v2` (nie było ich na main).
 
 ## Zostało
 - Żywopłot (`city_garden_hedge_lt_01`): rant darni u dołu odwrócony (nie z `beam()`), nie ruszany.
-- Kamienica 3p: na szczycie nadal wyciąg z liną i hakiem.
+
+## Runda 3 (v3, R26): poprawki krytyka
+| GLB | źródło | trójkąty przed → po (bez znacznika) |
+|---|---|---|
+| `city_cathedral_01` | `swiatynia/build.py --variant A --version v04`, `pakuj.py` | 34456 → 35309 |
+| `city_street_trough_01` | `belki.sh` (`meble-ulic` v3) | 348 → 357 |
+| `city_fill_woz` | `belki.sh` (`zapelniacze` v3) | 1210 → 1186 |
+| `city_townhouse_3f_lt_01` (ten stoi w grze) | `kamienice/build.py v5`, `lzejsze/domy.py 3f`, `pakuj.py` | 2379 → 2382 |
+
+Pudełko całości, pivot i nazwy siatek bez zmian we wszystkich czterech.
+- Katedra (34 okna z zewnątrz): sześcioboczne oczko oparte wierzchołkiem i ramionami o łuk okna, pod nim dwa słupki i dwa
+  boczne ostrołuki; ciepłe szkło idzie za łukami, bez prostej granicy. Od środka tylko dwa słupki (budżet).
+- **Do kodu:** `Data/Town/Models/city_cathedral_01.luau`, `["swiatynia_szklo_blekit"]`: `#405E96` → `#26385A` (-40%). Ta sama
+  siatka to tło rozety, więc i ono ciemnieje.
+- Koryto: bez słupów, belki i wiszących kółek; dwa kółka na skoblach leżą na czole koryta, stara deska na wiadra pod pompą
+  (siatka `drewno_stare`), ziemia dookoła koryta z brzegiem schodzącym do gruntu.
+- Wóz: dwa źdźbła nad sianem usunięte, pozostałe zaczynają się w sianie; kopa wyższa, do wysokości dawnego źdźbła, bo gra
+  skaluje wóz po wysokości.
+- Kamienica 3p: bez belki, liny i haka; dach nad drzwiami strychu kończy się szpicem o tym samym wysięgu (Kit liczy
+  kotwicę z pudełka). Okna szczytów i tyłu 3p oraz `city_townhouse_narrow_lt_01` sprawdzone: same pionowe słupki, bez krzyży;
+  wąska bez zmian.
+- `sprawdz_belki.py` liczy w katedrze 19 płatów szkła jako odwrócone: to płaskie arkusze bez objętości, stoją dobrze.

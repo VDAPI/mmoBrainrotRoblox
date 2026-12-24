@@ -10,6 +10,7 @@ Two ideas for the whole set from one script:
      carved brackets, red clay tiles. 3f: front gable with a hoist beam and loading door, two jetties. 2f: eaves to
      the street with a big wall dormer (facjata) and the shoemaker's hanging sign. Narrow: very steep half-hipped
      gable and an oriel on a stone corbel.
+  v5: v4, the 3f gable without the hoist: its roof ends in a pointed hood of the same reach (R26 v3).
   v4: v3, the 2f wall dormer without a cross of timbers (R26).
   v3: v1 corrected after the critic (no window crosses, own plaster per house, framed sides and backs).
   v2 "Rynek": plastered masonry townhouses of a market square: a continuous arcade (podcienie) on the ground floor
@@ -31,9 +32,10 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('v1', 'v2', 'v3', 'v4') else 'v1'
+VERSION = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('v1', 'v2', 'v3', 'v4', 'v5') else 'v1'
 V2 = VERSION == 'v2'
-V4 = VERSION == 'v4'   # v4 = v3 with the 2f wall dormer without its middle post (post + rail read as a cross)
+V5 = VERSION == 'v5'   # v5 = v4, the 3f gable without its hoist (beam, rope, hook = a gallows)
+V4 = V5 or VERSION == 'v4'   # v4 = v3 with the 2f wall dormer without its middle post (post + rail read as a cross)
 V3 = V4 or VERSION == 'v3'   # v3 = v1 corrected after the critic: no crosses, own plaster per house, framed sides
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'glb'
 
@@ -748,11 +750,18 @@ def house_3f_v1():
     lbox(Fg, -cl, cl, 0.0, 0.18, ze + 3.9, ze + 4.2, 'Wood')      # collar
     for s in (-1, 1):   # bargeboards along the rake, under the roof edge
         beam((s * (W / 2 - 0.15), yfr + 0.25, ze - 0.1), (0.0, yfr + 0.25, zr - 0.25), 0.3, 0.55, 'Wood', up=(0, 1, 0))
-    # hoist beam with rope, pulley and hook
-    lbox(Fg, -0.22, 0.22, 0.0, 2.6, ze + 6.3, ze + 6.75, 'Wood')
-    lbox(Fg, -0.12, 0.12, 2.15, 2.45, ze + 5.85, ze + 6.3, 'Metal', back=True)
-    lbox(Fg, -0.035, 0.035, 2.27, 2.33, ze + 2.6, ze + 5.85, 'Metal', back=True)
-    lbox(Fg, -0.14, 0.14, 2.2, 2.4, ze + 2.3, ze + 2.6, 'Metal', back=True)
+    if V5:   # both roof sides run on to a point over the loading door, as far out as the hoist beam was (same box)
+        hw, yt = 1.7, y2 - 2.6
+        for s in (-1, 1):
+            slab([Vector((s * hw, yfr, zr - k * hw)), Vector((0, yt, zr)), Vector((0, yfr, zr))],
+                 Vector((s * k, 0, 1)), 0.3, 'Roof')
+            beam((s * (hw + 0.05), yfr + 0.12, zr - k * hw - 0.5), (0.0, yt + 0.22, zr - 0.42), 0.24, 0.4, 'Wood')
+        box(-0.24, 0.24, yt, yfr - 0.05, zr - 0.2, zr + 0.22, 'RoofS', skip=(1,))
+    else:    # hoist beam with rope, pulley and hook
+        lbox(Fg, -0.22, 0.22, 0.0, 2.6, ze + 6.3, ze + 6.75, 'Wood')
+        lbox(Fg, -0.12, 0.12, 2.15, 2.45, ze + 5.85, ze + 6.3, 'Metal', back=True)
+        lbox(Fg, -0.035, 0.035, 2.27, 2.33, ze + 2.6, ze + 5.85, 'Metal', back=True)
+        lbox(Fg, -0.14, 0.14, 2.2, 2.4, ze + 2.3, ze + 2.6, 'Metal', back=True)
     # back gable
     Fb = frames(W, y2)['B']
     prism(Fb, [(-half, ze), (half, ze), (0.0, zr - 0.2)], -0.15, 0.0, 'Plaster', back=False)

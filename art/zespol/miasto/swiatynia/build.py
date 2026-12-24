@@ -110,7 +110,7 @@ mat('dach_mur', 'Limestone', '#BEB9AD', 0.84)
 mat('dach_szklo', 'Neon', '#FFB35C', 0.3, 0, '#FFA846', 4.0)
 mat('zloto_swiatlo', 'Neon', '#FFC46A', 0.3, 0, '#FFB44E', 5.0)
 mat('szklo_zloto', 'Neon', '#B37D40', 0.3, 0, '#B37631', 1.8)
-mat('szklo_blekit', 'Neon', '#405E96', 0.3, 0, '#375797', 1.55)
+mat('szklo_blekit', 'Neon', '#26385A', 0.3, 0, '#21345B', 1.55)     # R26 v3: 40 % darker
 mat('zelazo', 'Metal', '#1E1E22', 0.45, 0.85)
 mat('drewno', 'Wood', '#3B2A1F', 0.82)
 mat('deski', 'WoodPlanks', '#2E2017', 0.88)
@@ -400,15 +400,39 @@ def lancet(cx, z0, hw, zs, glass2=True, frame_w=0.5, frame_t=0.45, mull=True, si
     else:
         slab(glass, lancet_poly(cx, z0, hw, zs, c, n), 'xz', -0.14, 0.05)
     if mull:
-        # tracery (v04): two mullions as tall as the warm glass (three lights), a hexagonal eye alone in the cool head,
-        # no transoms, dark stone / iron
-        yy, um = -0.2, hw * 0.4
-        ztop = zs
-        for k in (-1, 1):
-            box('maswerk', (cx + k * um, yy, (z0 + ztop) / 2), (0.22, 0.3, ztop - z0))
+        # tracery (v04, R26 v3): two mullions, a pointed arch from each to the jamb, and on them a hexagonal eye whose
+        # shoulders and tip rest on the window's own arch; the warm glass follows the arches. No transoms
+        um, r = hw * 0.4, hw * 0.62
+        P = lambda u, v: (cx + u, zs + v)
+        hc = hw * 0.795                                      # the eye's middle over the springing (c = 0.55)
+        ze = hc - r + um * math.tan(math.pi / 6)             # where a mullion meets the eye's lower edge
+        eye = [(r * math.sin(math.pi * k / 3), hc - r * math.cos(math.pi * k / 3)) for k in range(6)]
+        half = [(um, ze * 0.35), (um + 0.11 * hw, hw * 0.38), (hw * 0.7, hw * 0.62), (hw - 0.11 * hw, hw * 0.38), (hw, 0.0)]
+        warm = [P(hw, 0)] + [P(u, v) for u, v in half[::-1][1:]] + [P(um, ze), P(0, hc - r), P(-um, ze)] + \
+               [P(-u, v) for u, v in half]
+        t = [f for f in tessellate_polygon([[Vector((u, v, 0)) for u, v in warm]])]
+        up = lambda f: (Vector(warm[f[1]]) - Vector(warm[f[0]])).cross(Vector(warm[f[2]]) - Vector(warm[f[0]])) > 0
         if not inner:
-            with frame(xform((cx, yy, zs + (za - zs) * 0.42), (math.pi / 2, 0, 0))):
-                ring('maswerk', (0, 0, -0.14), um - 0.2, um + 0.02, 0.28, segs=6)
+            put(glass, [(u, -0.15, v) for u, v in warm], [list(f) if up(f) else list(f)[::-1] for f in t])
+
+        def bar(a, b, w, y0=-0.36, y1=-0.12):                # a stone bar on the glass: front and two sides
+            a, b = Vector(a), Vector(b)
+            s = (b - a).normalized().orthogonal() * w / 2
+            if (b - a).cross(s) < 0:
+                s = -s
+            q = [a - s, a + s, b + s, b - s]
+            put('maswerk', [(p.x, y, p.y) for y in (y0, y1) for p in q], [[0, 3, 2, 1], [1, 2, 6, 5], [3, 0, 4, 7]])
+        for k in (-1, 1):
+            bar((cx + k * um, z0), (cx + k * um, zs) if inner else P(k * um, ze + 0.05), 0.22)
+            if inner:                                        # indoors: the two mullions alone (the budget)
+                continue
+            for a, b in zip(half, half[1:]):
+                bar(P(k * a[0], a[1]), P(k * b[0], b[1]), 0.17, y0=-0.33)
+        if not inner:
+            ro, ri = [[(cx + u * f, zs + hc + (v - hc) * f) for u, v in eye] for f in (1.04, 0.74)]
+            put('maswerk', [(u, y, v) for y, g in ((-0.4, ro), (-0.4, ri), (-0.12, ro), (-0.12, ri)) for u, v in g],
+                [f for i in range(6) for j in [(i + 1) % 6] for f in
+                 ([i, j, 6 + j, 6 + i], [12 + i, 12 + j, j, i], [6 + i, 6 + j, 18 + j, 18 + i])])
     if inner:
         return
     pts = [(cx - hw - frame_w * 0.4, z0)] + arch_pts(cx, zs, hw + frame_w * 0.4, c, n) + [(cx + hw + frame_w * 0.4, z0)]

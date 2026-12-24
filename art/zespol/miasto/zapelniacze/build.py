@@ -20,6 +20,7 @@ GLB exported Y up (Blender (x, y, z) -> GLB (x, z, -y)). Meshes: `<scene>_<mater
 import bpy, bmesh, sys, os, math, random
 from contextlib import contextmanager
 from mathutils import Vector, Matrix, Euler, noise
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -795,8 +796,11 @@ def s_woz():
             else:
                 # one soft mound (low noise, flattened) + a smaller crown: reads as hay, not as rocks
                 sphere('siano_jasne', (0.1, 0.0, 1.3), 1.0, 2, (3.15, 1.9, 1.0), lumpy=0.035)
-                sphere('siano_jasne', (-0.2, 0.05, 2.0), 1.0, 1, (2.5, 1.45, 0.62), (0, 0, 0.12), lumpy=0.04)
-                # 14 straw blades poking out of the edges (sides, ends, top), lighter straw
+                # (the crown is as tall as the load's highest straw was: the game fits the cart by its height)
+                sphere('siano_jasne', (-0.1, 0.05, 1.6), 1.0, 1, (2.95, 1.75, 1.81), (0, 0, 0.12), lumpy=0.04)
+                hay = BVHTree.FromPolygons([CTX[-1].inverted() @ Vector(v) for v in GEO[(GRP[0], 'siano_jasne')][0]],
+                                           GEO[(GRP[0], 'siano_jasne')][1])
+                # 12 straw blades poking out of the edges (sides, ends), lighter straw; each starts inside the hay
                 for k in range(14):
                     if k < 8:
                         x = -2.6 + (k // 2) * 1.6 + jitter(0.3)
@@ -811,6 +815,12 @@ def s_woz():
                     else:
                         p = Vector((jitter(1.2), jitter(0.6), rng.uniform(2.7, 2.95)))
                         q = p + Vector((jitter(0.5), jitter(0.5), rng.uniform(0.4, 0.6)))
+                        continue             # v3b: the two on top hung over the hay (the draws stay)
+                    mid = Vector((p.x * 0.6, 0.0, 1.6))
+                    hit = hay.ray_cast(p + (p - mid), mid - p)[0]
+                    if hit:
+                        d = hit + (mid - p).normalized() * 0.06 - p
+                        p, q = p + d, q + d
                     beam('slomka_jasna', p, q, 0.09, 0.035)
         # wheels on the axle (axle at bed underside)
         for sy in (-1, 1):
