@@ -254,7 +254,8 @@ for _, name in { "wfx_bryla_a", "wfx_bryla_b", "wfx_bryla_c" } do
 	model(name, "lod", { { "szczelina", "#1E9EFA" }, { "rdzen", "#EFFBFF" } })
 end
 model("wfx_kra", "lod", {})
-for _, name in { "wfx_sierp", "wfx_sierp_maly", "wfx_zuzel" } do
+model("wfx_sierp", "braz", { { "zar", "#FFC45A" }, { "odblask", "#FFE9B4" } })
+for _, name in { "wfx_sierp_maly", "wfx_zuzel" } do
 	model(name, "braz", { { "zar", "#FFC45A" } })
 end
 for _, name in { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly" } do

@@ -23,7 +23,7 @@ local MODELS: { [string]: { file: string, parts: { string } } } = {
 	wfx_bryla_b = { file = "wfx_lodowiec", parts = { "lod", "szczelina", "rdzen" } },
 	wfx_bryla_c = { file = "wfx_lodowiec", parts = { "lod", "szczelina", "rdzen" } },
 	wfx_kra = { file = "wfx_lodowiec", parts = { "lod" } },
-	wfx_sierp = { file = "wfx_gladiator", parts = { "braz", "zar" } },
+	wfx_sierp = { file = "wfx_gladiator", parts = { "braz", "zar", "odblask" } },
 	wfx_sierp_maly = { file = "wfx_gladiator", parts = { "braz", "zar" } },
 	wfx_zuzel = { file = "wfx_gladiator", parts = { "braz", "zar" } },
 	wfx_blysk = { file = "wfx_gladiator", parts = { "zar" } },

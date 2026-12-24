@@ -280,7 +280,11 @@ def sierp(big):
     # flat round the edge, wider over the faces: heat that eats into the bronze
     heat = Solid().loft([[(x - r, y, 0), (x + r * 2.6, y, r * 1.35), (x + r * 2.6, y, -r * 1.35)] for x, y in edge],
                         (tips[0][0] - 0.02, tips[0][1] + 0.03, 0), (tips[1][0] - 0.02, tips[1][1] - 0.03, 0)).outward()
-    return {"braz": s, "zar": heat}
+    if not big:
+        return {"braz": s, "zar": heat}
+    # the gleam of polished metal: a thin sickle of light along the inner bow, on both faces
+    turns = (-50, -30, -8, 14, 34, 50)
+    return {"braz": s, "zar": heat, "odblask": vein(s, [at(a, R - 0.87 * w * deep(a)) for a in turns], [0.016, 0.042, 0.062, 0.062, 0.042, 0.016])}
 
 
 def zuzel():
@@ -497,7 +501,7 @@ def paint_bronze(shapes):
     cloud = noise(71, 60)
     for solid, slot, arc in shapes:
         mask, inner = mask_of(solid, slot)
-        c = mix(np.tile(rgb("#4A2C12"), (N, N, 1)), np.tile(rgb("#A8702E"), (N, N, 1)), 0.2 + inner * 0.55 + (cloud - 0.5) * 0.45)
+        c = mix(np.tile(rgb("#5C3816"), (N, N, 1)), np.tile(rgb("#C28638"), (N, N, 1)), 0.2 + inner * 0.55 + (cloud - 0.5) * 0.45)
         if not arc:
             c = c * 1.2
         if arc:
@@ -638,7 +642,7 @@ def main():
     gl = {"wfx_sierp": (sierp(True), (210, 225)), "wfx_sierp_maly": (sierp(False), (430, 225)), "wfx_zuzel": (zuzel(), (256, 455))}
     flash = {"wfx_blysk": (blysk(), (256, 256, 0.4))}
     report.update(write(out, "wfx_gladiator", {**gl, **flash}, paint_bronze([(m["braz"], at, arc) for (m, at), arc in zip(gl.values(), ((0.16, 0.95, 0.56), (0.1, 0.62, 0.38), None))]),
-                        {"zar": "#FFC45A"}))
+                        {"zar": "#FFC45A", "odblask": "#FFE9B4"}))
     pl = {"wfx_platek_a": (platek("a"), (130, 130, 0.5)), "wfx_platek_b": (platek("b"), (385, 130, 0.8)), "wfx_platek_maly": (platek("m"), (256, 385, 0.95))}
     pl_ring = {"wfx_krag": (krag(), (256, 256, 0.4))}
     report.update(write(out, "wfx_platek", {**pl, **pl_ring}, paint_ice([(m["szron"], at) for m, at in pl.values()], "#2FA2E6", "#8FDDFB", "#E8FBFF", "#FFFFFF", seed=63, radial=True),

@@ -1387,10 +1387,11 @@ local STYLES: { [string]: Style } = {
 				life = { 1.2, 1.7 },
 				speed = 0.5,
 				size = { 0.42, 0.3 },
-				light = 0.6,
+				light = 1,
 				rise = -0.9,
 				spin = 80,
 				color = 1,
+				tone = "#FFF3D2",
 			},
 			-- a warm haze along the whole weapon
 			{

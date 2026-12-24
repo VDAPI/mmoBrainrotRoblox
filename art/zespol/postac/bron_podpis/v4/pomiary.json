@@ -31,6 +31,7 @@
   "wfx_kra_lod": 30,
   "wfx_sierp_braz": 244,
   "wfx_sierp_zar": 60,
+  "wfx_sierp_odblask": 48,
   "wfx_sierp_maly_braz": 60,
   "wfx_sierp_maly_zar": 36,
   "wfx_zuzel_braz": 24,
@@ -49,7 +50,7 @@
   "weapon_s2_iceedge": 990,
   "weapon_holy": 1416,
   "weapon_s1_glacier": 1392,
-  "weapon_gladiator": 1136,
+  "weapon_gladiator": 1232,
   "weapon_frost": 1236
  },
  "limit": 1500,
