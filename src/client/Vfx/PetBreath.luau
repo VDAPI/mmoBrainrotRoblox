@@ -12,6 +12,7 @@ local PetRig = require(script.Parent.Parent.Anim.PetRig)
 local PetRigs = require(ReplicatedStorage.Shared.Data.PetRigs)
 local Pool = require(script.Parent.Pool)
 local State = require(script.Parent.Parent.UI.State)
+local TextureLoad = require(script.Parent.TextureLoad)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local PetBreath = {}
@@ -89,6 +90,7 @@ local function drawPuff(b: Breath, stage: Instance, from: CFrame, clock: number)
 			local decal = Instance.new("Decal")
 			decal.Face = Enum.NormalId.Front
 			decal.Texture = image
+			TextureLoad.hold(decal, image)
 			decal.Color3 = Color3.fromHex(look.color)
 			decal.Transparency = 1
 			decal.Parent = part

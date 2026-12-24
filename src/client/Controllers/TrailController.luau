@@ -16,6 +16,7 @@ local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Pool = require(script.Parent.Parent.Vfx.Pool)
 local RibbonLook = require(ReplicatedStorage.Shared.Util.RibbonLook)
 local State = require(script.Parent.Parent.UI.State)
+local TextureLoad = require(script.Parent.Parent.Vfx.TextureLoad)
 local TrailFx = require(script.Parent.Parent.Vfx.TrailFx)
 
 local TrailController = {
@@ -62,6 +63,19 @@ end
 function TrailController.Init(_registry) end
 
 function TrailController.Start()
+	-- its textures are asked for when it is put on, not at the first step
+	local function prepare(marker: Instance)
+		local id = marker:GetAttribute(CosmeticLook.WALK_OF)
+		local walk = if type(id) == "string" then CosmeticLook.walkOf(id) else nil
+		if walk then
+			TextureLoad.ensureKeys(walk.needs)
+		end
+	end
+	CollectionService:GetInstanceAddedSignal(CosmeticLook.WALK_TAG):Connect(prepare)
+	for _, marker in CollectionService:GetTagged(CosmeticLook.WALK_TAG) do
+		prepare(marker)
+	end
+
 	local runners: { [Instance]: Runner } = {}
 	local untilCheck = 0
 

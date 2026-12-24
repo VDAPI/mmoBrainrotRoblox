@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RibbonLook = require(ReplicatedStorage.Shared.Util.RibbonLook)
+local TextureLoad = require(script.Parent.TextureLoad)
 local TrailPieces = require(ReplicatedStorage.Shared.Logic.TrailPieces)
 local TrailWalk = require(ReplicatedStorage.Shared.Logic.TrailWalk)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
@@ -33,6 +34,7 @@ end
 
 -- Pieces under `folder` for `walk`; returns the function that places them for a frame.
 function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
+	TextureLoad.ensureKeys(walk.needs)
 	local state = TrailWalk.new(walk, 5)
 	local paths: { TrailPieces.Path } = {}
 	local spare: { [string]: { Shown } } = {}
@@ -57,7 +59,9 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 			part.Transparency = 1
 			local made: Decal = if tiled then Instance.new("Texture") else Instance.new("Decal")
 			made.Face = Enum.NormalId.Front
-			made.Texture = VfxTextures.idOf(texture) or ""
+			local id = VfxTextures.idOf(texture)
+			made.Texture = id or ""
+			TextureLoad.hold(made, id)
 			made.Parent = part
 			face = made
 		else

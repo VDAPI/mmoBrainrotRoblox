@@ -26,6 +26,7 @@ local Library = require(script.Parent.Library)
 local MeshFx = require(script.Parent.MeshFx)
 local Pool = require(script.Parent.Pool)
 local RibbonLook = require(ReplicatedStorage.Shared.Util.RibbonLook)
+local TextureLoad = require(script.Parent.TextureLoad)
 local Textures = require(script.Parent.Textures)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 local WornLight = require(ReplicatedStorage.Shared.Util.WornLight)
@@ -103,12 +104,30 @@ local function resize(part: BasePart, size: Vector3)
 	end
 end
 
+-- Asks for the images of `scene`, all at once: its bursts come later.
+local function fetch(scene: LevelUpScene.Scene)
+	for _, a in scene.actors do
+		if a.texture then
+			TextureLoad.ensure(VfxTextures.idOf(a.texture))
+		end
+	end
+	for _, b in scene.bursts do
+		TextureLoad.ensure(VfxTextures.idOf(b.texture))
+	end
+end
+
+-- The images of the scene `look`, before it is played for the first time.
+function LevelUpFx.prepare(look: CosmeticRules.LevelUpLook)
+	fetch(LevelUpScene.build(look))
+end
+
 type Mover = (t: number, base: CFrame, eye: Vector3) -> ()
 
 -- The instances of `scene` under `parent` (the world's pooled ones stay in the pool's own folder).
 function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: Options?): Show
 	local o: Options = options or {}
 	local view, reduced = o.view == true, o.reduced == true
+	fetch(scene)
 	local movers: { { stay: boolean, move: Mover } } = {}
 	local undo: { () -> () } = {}
 	local host = bare("Block") -- carries the light and the anchors of the pictures
@@ -200,7 +219,9 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 		for _, face in faces do
 			local d = Instance.new("Decal")
 			d.Face = face
-			d.Texture = VfxTextures.idOf(texture) or ""
+			local id = VfxTextures.idOf(texture)
+			d.Texture = id or ""
+			TextureLoad.hold(d, id)
 			d.Color3 = color
 			d.Transparency = 1
 			d.Parent = p

@@ -9,6 +9,7 @@
 --     characters near the camera only, fewer and without tails on a phone or at low quality);
 --   * the signature of a weapon effect (Util/WeaponFxLook.TAG, 2026-12-23) moves round its weapon by Logic/WeaponFxMotion,
 --     which feels how the weapon is swung, and leaves round ribbons in a swing (Data/WeaponFx.MOVING: the nearest only);
+--   * an effect stays off until its texture has loaded (Vfx/TextureLoad.watch, 2026-12-24);
 --   * the limit of the PointLights one player carries, the pet's among them (Logic/WornLights).
 
 local CollectionService = game:GetService("CollectionService")
@@ -26,6 +27,7 @@ local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local Pool = require(script.Parent.Parent.Vfx.Pool)
 local State = require(script.Parent.Parent.UI.State)
+local TextureLoad = require(script.Parent.Parent.Vfx.TextureLoad)
 local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
 local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
 local WeaponFxMotion = require(ReplicatedStorage.Shared.Logic.WeaponFxMotion)
@@ -52,7 +54,7 @@ end
 
 local function setRunning(part: Instance, on: boolean)
 	for _, child in part:GetChildren() do
-		if child:IsA("ParticleEmitter") and child.Enabled ~= on then
+		if child:IsA("ParticleEmitter") and child.Enabled ~= on and not (on and TextureLoad.held(child)) then
 			child.Enabled = on
 		end
 	end
@@ -201,7 +203,7 @@ local function moveLights(dt: number, frame: number, low: boolean)
 				else ribbonShown(centre, root.CFrame * pose, piece.tails[1].up or 0, eye, dt, frame)
 			for _, tail in centre:GetChildren() do
 				if tail:IsA("Trail") then
-					if tail.Enabled == low then
+					if tail.Enabled == low and not TextureLoad.held(tail) then
 						tail.Enabled = not low
 					end
 					if not low then
@@ -504,6 +506,7 @@ end
 function CosmeticFxController.Init(_registry) end
 
 function CosmeticFxController.Start()
+	TextureLoad.watch()
 	local phase: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
 	local rng = Random.new()
 	local clock = 0
