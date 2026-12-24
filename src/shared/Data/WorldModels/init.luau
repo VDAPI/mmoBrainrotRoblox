@@ -1084,10 +1084,21 @@ table.insert(PLACEMENTS, {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
 		sink = 0.3,
 	},
-	pads = { { x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" } },
+	pads = {
+		{ x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" },
+		-- 2026-12-24: the ash drifted over the avenue's head on its west side (its wall, the broken sentinel's plinth, the
+		-- low rubble before the forecourt): the wide way onto the forecourt from the open ground, no jump
+		{ x = -12, y = -18, rIn = 6.5, rOut = 10.5, h = 1.45, material = "Ground" },
+		-- and a low one over the wall's end on the east side: the short way to the Elite II's ground
+		{ x = 13, y = -12.5, rIn = 3.5, rOut = 6.5, h = 0.95, material = "Ground" },
+	},
 	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
-	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp)
-	holes = { { x = 0, y = -40, rx = 11.6, ry = 30, depth = 3.2, rect = true } },
+	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp); its head cut only between the drifts
+	holes = {
+		{ x = 0, y = -46.5, rx = 11.6, ry = 23.5, depth = 3.2, rect = true },
+		{ x = 5.3, y = -19.5, rx = 6.3, ry = 3.5, depth = 3.2, rect = true },
+		{ x = 3.2, y = -13, rx = 4.2, ry = 3, depth = 3.2, rect = true },
+	},
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
