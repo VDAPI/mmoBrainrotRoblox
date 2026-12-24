@@ -400,7 +400,7 @@ def heap(c, r, seed, n=7, ms=('kamien', 'kamien2', 'kamien3', 'osmal'), h=0.35):
         pts.append((x + 0.5 * k * math.cos(a + 0.3), y + 0.5 * k * math.sin(a + 0.3), z + r * h * rr.uniform(0.6, 0.9)))
     pts.append((x, y, z + r * h))
     hull('popiol2' if seed % 2 else 'kamien2', pts)
-    n = max(4, round(n * 0.75))
+    n = max(4, round(n * 0.62))
     for k in range(n):
         a = 2.4 * k + rr.uniform(-0.4, 0.4)
         d = rr.uniform(0.15, 1.0) * r
@@ -413,7 +413,7 @@ def heap(c, r, seed, n=7, ms=('kamien', 'kamien2', 'kamien3', 'osmal'), h=0.35):
 def bank(c, L, W, h, rz, seed, m='popiol'):
     """Ash blown against a wall: a long low wedge, its back (+y) in the wall, uneven crest."""
     rr = random.Random(seed)
-    n = 5
+    n = 4
     with place(c, rz=rz):
         for k in range(n):
             u0, u1 = -L + 2 * L * k / n, -L + 2 * L * (k + 1) / n

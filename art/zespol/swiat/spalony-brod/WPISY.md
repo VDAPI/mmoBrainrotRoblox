@@ -9,7 +9,8 @@ z 1, dolina obok mostu ma z 1,7–2,8, ściana kanionu zaczyna się na zachód o
   i (21,7, 45,5), przy schodkach x ok. 24, |y| 34–42, i przy drogowskazie). Latarnie, wóz, rogatka, słup milowy, bazalty
   i drzewo stoją na z 1,6–2,6; wyższy grunt by je zasypał.
 - Zachodni bok wieży i ramp (x < −4, |y| > 42) celowo wchodzi w ścianę kanionu.
-- Reszta ustawienia (`way.anchor` (28, 0), `sink` 1, `walk` 16) bez zmian.
+- Reszta ustawienia (`way.anchor` (28, 0), `sink` 1, `walk` 16) bez zmian; dochodzi `deck = 1.9` (płaskie kamienie brodu to podłoga;
+  dopisane w commicie „wiring”). Wszystko z kolizją ma co najmniej 16 od osi drogi.
 
 ## Co nowego
 - **Wieża rogatki** na przyczółku od Boru: 39,6 st. (ok. 37 nad doliną), dawna droga przechodzi przez jej łuk, nad nim
@@ -21,7 +22,7 @@ z 1, dolina obok mostu ma z 1,7–2,8, ściana kanionu zaczyna się na zachód o
 - Zniknęły wiszące schodki i latarnie, posterunek zasypany w ścianie kanionu i drogowskaz.
 
 ## Kit / import
-- `v02.glb`: **10 020 trójkątów**, 6 obiektów `brod_<element>`, znacznik `world_burnt_ford_01__ref`.
+- `v02.glb`: **9 980 trójkątów**, 6 obiektów `brod_<element>`, znacznik `world_burnt_ford_01__ref`.
   Obrys x −11…38,7, y ±56,3, z −2,6…39,6.
 - Światła, dym i kolizja: `world_burnt_ford_01` w `tools/kit/world_models.py` (commit „wiring”; wycinka `cut` z v01 już
   niepotrzebna). Na przęsło od Boru da się wejść przez łuk wieży aż do spalonego końca.

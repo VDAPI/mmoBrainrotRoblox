@@ -33,7 +33,7 @@ def plinth(W, D, door=1.8, m='kamien2', h=0.9):
         boxr(m, x0, x1, y0, y1, -0.3, h)
 
 
-def shell(W, D, c, m, seed, t=1.1, ramp='kamien', ops=None, at=None, p=1.6, jag=0.5, burn=0.12, stones=2, quo=None,
+def shell(W, D, c, m, seed, t=1.1, ramp='kamien', ops=None, at=None, p=1.6, jag=0.5, burn=0.12, stones=1, quo=None,
           sills=True, floor='popiol2', door=True, plh=0.9):
     """Four walls round a plot: corner heights c = (sw, se, ne, nw), the walls' middles m = (s, e, n, w)."""
     ops, at = ops or {}, at or {}
@@ -64,7 +64,7 @@ def lintel(y, z=5.6, w=2.4, m='belki'):
 
 
 def coal(c, r, seed, w=140):
-    ember_heap((c[0], c[1], c[2]), r, seed, 5)
+    ember_heap((c[0], c[1], c[2]), r, seed, 4)
     light((c[0], c[1], c[2] + 1.6), w)
 
 
