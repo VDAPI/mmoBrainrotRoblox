@@ -203,7 +203,7 @@
 ],
 "c": "#A45CFF",
 "range": 40,
-"b": 1.5
+"b": 1.9
 },
 {
 "p": [
@@ -598,7 +598,7 @@
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_charms_01.glb",
 "p": [
 -88.14,
-42.54,
+37.84,
 -51.99
 ],
 "rot": -90.0,
@@ -613,7 +613,7 @@
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_charms_01.glb",
 "p": [
 -129.42,
-42.54,
+37.84,
 12.01
 ],
 "rot": -90.0,
@@ -739,7 +739,7 @@
 "p": [
 101.5,
 3.86,
--40
+-60
 ],
 "rot": -90,
 "s": [
@@ -795,35 +795,55 @@
 "s": 0.95
 },
 {
-"glb": "art/zespol/jaskinie/kurhan/cave_barrow_king_03.glb",
+"glb": "art/zespol/jaskinie/kurhan/cave_barrow_king_05.glb",
 "p": [
-90,
-0,
--77
+110.5,
+-0.2,
+-23
 ],
-"rot": -45,
-"s": 1.12,
+"rot": -90,
+"s": 1.7,
 "lights": [
 {
 "p": [
 0,
+-12.5,
+9.5
+],
+"c": "#FFB35C",
+"range": 40,
+"b": 1.8
+},
+{
+"p": [
 -10,
-13
+4,
+19
 ],
 "c": "#9FB4E8",
-"range": 34,
-"b": 0.9
+"range": 40,
+"b": 1.9
+},
+{
+"p": [
+8,
+-9,
+24
+],
+"c": "#9FB4E8",
+"range": 40,
+"b": 1.7
 }
 ]
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_tomb_01.glb",
 "p": [
-91.5,
+88,
 0,
--56
+-76
 ],
-"rot": -84,
+"rot": -48,
 "s": 0.95,
 "lod": "fine"
 },
@@ -851,13 +871,13 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_gate_01.glb",
 "p": [
--26.41,
+-23.41,
 0,
--25.63
+-25.69
 ],
 "rot": 91.22,
 "s": [
-1.1,
+1.3,
 1,
 1
 ]
@@ -887,11 +907,11 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_charms_01.glb",
 "p": [
-70,
-37.37,
--50
+72,
+27.97,
+-72
 ],
-"rot": 70,
+"rot": 72,
 "s": [
 1.3,
 1.3,
@@ -1367,35 +1387,35 @@
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_ribs_01.glb",
 "p": [
 -198.24,
--0.1,
+-0.27,
 -198.62
 ],
 "rot": 78.0,
 "s": [
-1.1,
-1.1,
-0.95
+1.2,
+1.15,
+1.32
 ],
 "lights": [
 {
 "p": [
--6,
--10,
-9
+-13,
+-13,
+6
 ],
 "c": "#B8D070",
-"range": 40,
-"b": 1.7
+"range": 36,
+"b": 1.0
 },
 {
 "p": [
-8,
-9,
-8
+1,
+-15,
+13
 ],
-"c": "#B8D070",
-"range": 34,
-"b": 1.2
+"c": "#C9CBE0",
+"range": 38,
+"b": 1.7
 }
 ]
 },
@@ -1457,7 +1477,7 @@
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_hoard_01.glb",
 "p": [
 -146.15,
--0.1,
+-0.24,
 -238.78
 ],
 "rot": 3.5,
@@ -1467,7 +1487,7 @@
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_hoard_01.glb",
 "p": [
 -173.83,
--0.1,
+-0.2,
 -144.4
 ],
 "rot": 144.0,
@@ -1587,73 +1607,88 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_gate_01.glb",
 "p": [
--134.46,
+-135.19,
 0,
--134.56
+-139.01
 ],
 "rot": -170.76,
 "s": [
+1.22,
 1,
-1,
-0.9
+1
 ]
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_roots_01.glb",
 "p": [
--167.41,
-33.83,
--195.77
+-169.39,
+33.35,
+-209.84
 ],
-"rot": -90.0,
+"rot": 49.0,
 "s": [
-1.6,
-1.5,
-0.85
+1.1,
+1.1,
+1
 ],
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_roots_01.glb",
 "p": [
--123.06,
-34.1,
--203.59
+-130.43,
+29.48,
+-219.55
 ],
-"rot": -90.0,
+"rot": 119.0,
 "s": [
-1.6,
-1.5,
-0.85
+1.045,
+1.045,
+0.95
 ],
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_roots_01.glb",
 "p": [
--137.5,
-34.84,
--171.84
+-158.4,
+32.16,
+-168.49
 ],
-"rot": -90.0,
+"rot": -20.0,
 "s": [
-1.6,
-1.5,
-0.85
+0.8800000000000001,
+0.8800000000000001,
+0.8
 ],
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_roots_01.glb",
 "p": [
--151.52,
-32.08,
--218.75
+-116.9,
+30.95,
+-179.89
 ],
-"rot": -90.0,
+"rot": -175.0,
 "s": [
-1.6,
-1.5,
+0.9900000000000001,
+0.9900000000000001,
+0.9
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/kurhan/cave_barrow_roots_01.glb",
+"p": [
+-146.38,
+34.17,
+-197.34
+],
+"rot": 43.0,
+"s": [
+0.935,
+0.935,
 0.85
 ],
 "lod": "fine"
@@ -1684,35 +1719,10 @@
 }
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
-"p": [
--216.98,
--0.1,
--186.88
-],
-"rot": 110.0,
-"s": 0.9,
-"pal": "granat",
-"paint": {
-"skala": [
-"#5C606C",
-"Slate"
-],
-"ciemna": [
-"#2C2D38",
-"Basalt"
-],
-"nalot": [
-"#777B87",
-"Slate"
-]
-}
-},
-{
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
 "p": [
 -199.27,
--0.2,
+-0.47,
 -177.96
 ],
 "rot": 99.0,
@@ -1738,83 +1748,31 @@
 }
 },
 {
-"glb": "art/zespol/jaskinie/kurhan/cave_barrow_king_01.glb",
-"p": [
--39.07,
--17.46,
-175.71
-],
-"rot": -112.5,
-"s": [
-1.42,
-1.1,
-1.42
-],
-"lights": [
-{
-"p": [
-0,
--13,
-18
-],
-"c": "#9FB4E8",
-"range": 40,
-"b": 1.2
-}
-]
-},
-{
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_king_04.glb",
 "p": [
 -65.88,
--19.17,
+-17.92,
 205.22
 ],
 "rot": -136.0,
 "s": [
-1.42,
+1.3,
 1.1,
-1.42
+1.3
 ]
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_king_01.glb",
 "p": [
 -121.27,
--17.46,
+-16.36,
 205.22
 ],
 "rot": 152.0,
 "s": [
-1.42,
+1.3,
 1.1,
-1.42
-]
-},
-{
-"glb": "art/zespol/jaskinie/kurhan/cave_barrow_king_04.glb",
-"p": [
--148.08,
--19.17,
-175.71
-],
-"rot": 102.5,
-"s": [
-1.42,
-1.1,
-1.42
-],
-"lights": [
-{
-"p": [
-0,
--13,
-18
-],
-"c": "#9FB4E8",
-"range": 40,
-"b": 1.2
-}
+1.3
 ]
 },
 {
@@ -1843,6 +1801,64 @@
 1.42,
 1.1,
 1.42
+],
+"lights": [
+{
+"p": [
+0,
+-13,
+18
+],
+"c": "#9FB4E8",
+"range": 40,
+"b": 1.0
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kurhan/cave_barrow_tomb_01.glb",
+"p": [
+-40.41,
+-5.0,
+176.8
+],
+"rot": -120.0,
+"s": 1.45,
+"lod": "fine",
+"lights": [
+{
+"p": [
+0,
+-5,
+9
+],
+"c": "#9FB4E8",
+"range": 36,
+"b": 1.1
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kurhan/cave_barrow_tomb_01.glb",
+"p": [
+-146.74,
+-5.0,
+176.8
+],
+"rot": 120.0,
+"s": 1.45,
+"lod": "fine",
+"lights": [
+{
+"p": [
+0,
+-5,
+7
+],
+"c": "#FFB35C",
+"range": 32,
+"b": 1.3
+}
 ]
 },
 {
@@ -1928,74 +1944,116 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_king_02.glb",
 "p": [
--93.3,
--12,
-237
+-93.2,
+-13.4,
+217
 ],
 "rot": -180,
-"s": 1.28,
+"s": 1.8,
 "lights": [
 {
 "p": [
 0,
--7,
-17
+-9.5,
+13.6
 ],
 "c": "#A45CFF",
 "range": 40,
-"b": 2.3
+"b": 2.2
+},
+{
+"p": [
+-3,
+11,
+15
+],
+"c": "#9FB4E8",
+"range": 40,
+"b": 2.4
+},
+{
+"p": [
+3,
+9.5,
+24
+],
+"c": "#9FB4E8",
+"range": 40,
+"b": 2.4
 }
 ]
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_boat_01.glb",
 "p": [
--105,
+-108.5,
 -4.4,
-216
+208
 ],
-"rot": 25,
-"s": 1.05,
+"rot": 10,
+"s": 1.25,
 "lights": [
 {
 "p": [
 0,
-0,
-4
+-1,
+5
 ],
 "c": "#FFB35C",
-"range": 36,
-"b": 2.2
+"range": 34,
+"b": 1.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kurhan/cave_barrow_boat_01.glb",
+"p": [
+-78,
+-4.4,
+208
+],
+"rot": -10,
+"s": 1.25,
+"lights": [
+{
+"p": [
+0,
+-1,
+5
+],
+"c": "#FFB35C",
+"range": 34,
+"b": 1.2
 }
 ]
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_boat_02.glb",
 "p": [
--53.27,
+-53.35,
 -4.4,
-193.43
+190.64
 ],
-"rot": -129.0,
+"rot": -127.0,
 "s": [
+1.25,
 1.05,
-0.9,
-1.05
+1.25
 ],
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_boat_02.glb",
 "p": [
--135.94,
+-134.45,
 -4.4,
-191.27
+189.93
 ],
 "rot": 124.0,
 "s": [
+1.25,
 1.05,
-0.9,
-1.05
+1.25
 ],
 "lod": "fine"
 },
@@ -2030,15 +2088,15 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_gate_01.glb",
 "p": [
--101.39,
--3.8,
-92.63
+-100.94,
+-5,
+96.1
 ],
 "rot": 7.36,
 "s": [
-1.03,
+1.2,
 1,
-0.85
+1
 ]
 },
 {
@@ -2056,7 +2114,7 @@
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_charms_01.glb",
 "p": [
 -50.7,
-27.06,
+20.1,
 184.28
 ],
 "rot": -126.0,
@@ -2071,7 +2129,7 @@
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_charms_01.glb",
 "p": [
 -134.18,
-26.84,
+22.1,
 119.06
 ],
 "rot": 50.0,

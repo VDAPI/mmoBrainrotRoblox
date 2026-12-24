@@ -3588,11 +3588,23 @@
    "i": 85,
    "src": "tylko_2d/kosmetyki/levelup_embers.png"
   },
+  "kosmetyki/levelup_embers_b": {
+   "atlas": "shop",
+   "h": "3c0fbe7b0cb4",
+   "i": 640,
+   "src": "tylko_2d/kosmetyki/levelup_embers_b.png"
+  },
   "kosmetyki/levelup_frost": {
    "atlas": "shop",
    "h": "d2da97457ddb",
    "i": 86,
    "src": "tylko_2d/kosmetyki/levelup_frost.png"
+  },
+  "kosmetyki/levelup_frost_b": {
+   "atlas": "shop",
+   "h": "610fc699159e",
+   "i": 641,
+   "src": "tylko_2d/kosmetyki/levelup_frost_b.png"
   },
   "kosmetyki/levelup_gatherer": {
    "atlas": "shop",
@@ -3600,11 +3612,29 @@
    "i": 87,
    "src": "tylko_2d/kosmetyki/levelup_gatherer.png"
   },
+  "kosmetyki/levelup_gatherer_b": {
+   "atlas": "shop",
+   "h": "e7534bf3eed8",
+   "i": 642,
+   "src": "tylko_2d/kosmetyki/levelup_gatherer_b.png"
+  },
+  "kosmetyki/levelup_quarry": {
+   "atlas": "shop",
+   "h": "7368d92d05dc",
+   "i": 643,
+   "src": "tylko_2d/kosmetyki/levelup_quarry.png"
+  },
   "kosmetyki/levelup_radiance": {
    "atlas": "shop",
    "h": "12386093c149",
    "i": 88,
    "src": "tylko_2d/kosmetyki/levelup_radiance.png"
+  },
+  "kosmetyki/levelup_radiance_b": {
+   "atlas": "shop",
+   "h": "c9f110494f92",
+   "i": 644,
+   "src": "tylko_2d/kosmetyki/levelup_radiance_b.png"
   },
   "kosmetyki/levelup_runes": {
    "atlas": "shop",
@@ -3612,17 +3642,77 @@
    "i": 89,
    "src": "tylko_2d/kosmetyki/levelup_runes.png"
   },
+  "kosmetyki/levelup_runes_b": {
+   "atlas": "shop",
+   "h": "23803d00d0fb",
+   "i": 645,
+   "src": "tylko_2d/kosmetyki/levelup_runes_b.png"
+  },
   "kosmetyki/levelup_s1_aurora": {
    "atlas": "shop",
    "h": "bae7690c0fe3",
    "i": 90,
    "src": "tylko_2d/kosmetyki/levelup_s1_aurora.png"
   },
+  "kosmetyki/levelup_s1_aurora_b": {
+   "atlas": "shop",
+   "h": "142941f0eaa1",
+   "i": 646,
+   "src": "tylko_2d/kosmetyki/levelup_s1_aurora_b.png"
+  },
   "kosmetyki/levelup_s1_hoarfrost": {
    "atlas": "shop",
    "h": "96bc65eac4ae",
    "i": 91,
    "src": "tylko_2d/kosmetyki/levelup_s1_hoarfrost.png"
+  },
+  "kosmetyki/levelup_s1_hoarfrost_b": {
+   "atlas": "shop",
+   "h": "1ee6ebbace4d",
+   "i": 647,
+   "src": "tylko_2d/kosmetyki/levelup_s1_hoarfrost_b.png"
+  },
+  "kosmetyki/levelup_s1_snowfall": {
+   "atlas": "shop",
+   "h": "4c817e29cf29",
+   "i": 648,
+   "src": "tylko_2d/kosmetyki/levelup_s1_snowfall.png"
+  },
+  "kosmetyki/levelup_s2_aurora": {
+   "atlas": "shop",
+   "h": "90992ad0021a",
+   "i": 649,
+   "src": "tylko_2d/kosmetyki/levelup_s2_aurora.png"
+  },
+  "kosmetyki/levelup_s2_howl": {
+   "atlas": "shop",
+   "h": "3b7c416814a8",
+   "i": 650,
+   "src": "tylko_2d/kosmetyki/levelup_s2_howl.png"
+  },
+  "kosmetyki/levelup_s2_moonfire": {
+   "atlas": "shop",
+   "h": "31a3b3777aa0",
+   "i": 651,
+   "src": "tylko_2d/kosmetyki/levelup_s2_moonfire.png"
+  },
+  "kosmetyki/levelup_s2_moonglow": {
+   "atlas": "shop",
+   "h": "6d5bac9873fa",
+   "i": 652,
+   "src": "tylko_2d/kosmetyki/levelup_s2_moonglow.png"
+  },
+  "kosmetyki/levelup_s2_moonrise": {
+   "atlas": "shop",
+   "h": "8933ad68c7d4",
+   "i": 653,
+   "src": "tylko_2d/kosmetyki/levelup_s2_moonrise.png"
+  },
+  "kosmetyki/levelup_streak": {
+   "atlas": "shop",
+   "h": "d1b0fe288af0",
+   "i": 654,
+   "src": "tylko_2d/kosmetyki/levelup_streak.png"
   },
   "kosmetyki/look_beard_braided": {
    "atlas": "shop",
@@ -4326,6 +4416,12 @@
    "i": 247,
    "src": "tylko_2d/kosmetyki/outfit_lc_rose_starry.png"
   },
+  "kosmetyki/outfit_lc_rose_starry_b": {
+   "atlas": "shop",
+   "h": "ec5fc3f5384d",
+   "i": 584,
+   "src": "tylko_2d/kosmetyki/outfit_lc_rose_starry_b.png"
+  },
   "kosmetyki/outfit_lc_shade_ash": {
    "atlas": "shop",
    "h": "403ea461c3f9",
@@ -4632,6 +4728,12 @@
    "i": 13,
    "src": "tylko_2d/kosmetyki/pet_dragon.png"
   },
+  "kosmetyki/pet_dragon_b": {
+   "atlas": "shop",
+   "h": "8f18c1ceeb09",
+   "i": 655,
+   "src": "tylko_2d/kosmetyki/pet_dragon_b.png"
+  },
   "kosmetyki/pet_fox": {
    "atlas": "shop",
    "h": "933691084421",
@@ -4776,17 +4878,47 @@
    "i": 18,
    "src": "tylko_2d/kosmetyki/trail_mist.png"
   },
+  "kosmetyki/trail_mist_b": {
+   "atlas": "shop",
+   "h": "d06819943922",
+   "i": 656,
+   "src": "tylko_2d/kosmetyki/trail_mist_b.png"
+  },
+  "kosmetyki/trail_s1_aurora": {
+   "atlas": "shop",
+   "h": "ddd4a710c2b6",
+   "i": 657,
+   "src": "tylko_2d/kosmetyki/trail_s1_aurora.png"
+  },
   "kosmetyki/trail_s1_snowdrift": {
    "atlas": "shop",
    "h": "94bafa016d6a",
    "i": 137,
    "src": "tylko_2d/kosmetyki/trail_s1_snowdrift.png"
   },
+  "kosmetyki/trail_s2_aurora": {
+   "atlas": "shop",
+   "h": "95e1bc9a9107",
+   "i": 658,
+   "src": "tylko_2d/kosmetyki/trail_s2_aurora.png"
+  },
+  "kosmetyki/trail_s2_pawprints": {
+   "atlas": "shop",
+   "h": "b17f673d4a74",
+   "i": 659,
+   "src": "tylko_2d/kosmetyki/trail_s2_pawprints.png"
+  },
   "kosmetyki/trail_spark": {
    "atlas": "shop",
    "h": "9b4962832e6f",
    "i": 19,
    "src": "tylko_2d/kosmetyki/trail_spark.png"
+  },
+  "kosmetyki/trail_spark_b": {
+   "atlas": "shop",
+   "h": "c28abed3ef75",
+   "i": 660,
+   "src": "tylko_2d/kosmetyki/trail_spark_b.png"
   },
   "kosmetyki/trail_vip_snowfall": {
    "atlas": "shop",
@@ -4799,6 +4931,12 @@
    "h": "4806df654352",
    "i": 139,
    "src": "tylko_2d/kosmetyki/trail_vip_thaw.png"
+  },
+  "kosmetyki/trail_vip_thaw_b": {
+   "atlas": "shop",
+   "h": "6aedd68c2c44",
+   "i": 661,
+   "src": "tylko_2d/kosmetyki/trail_vip_thaw_b.png"
   },
   "kosmetyki/weapon_arenastar": {
    "atlas": "shop",
@@ -4818,11 +4956,23 @@
    "i": 21,
    "src": "tylko_2d/kosmetyki/weapon_frost.png"
   },
+  "kosmetyki/weapon_frost_b": {
+   "atlas": "shop",
+   "h": "d3a4ba1fd381",
+   "i": 662,
+   "src": "tylko_2d/kosmetyki/weapon_frost_b.png"
+  },
   "kosmetyki/weapon_gladiator": {
    "atlas": "shop",
    "h": "fc87ba41254e",
    "i": 150,
    "src": "tylko_2d/kosmetyki/weapon_gladiator.png"
+  },
+  "kosmetyki/weapon_gladiator_b": {
+   "atlas": "shop",
+   "h": "eec1c872443b",
+   "i": 663,
+   "src": "tylko_2d/kosmetyki/weapon_gladiator_b.png"
   },
   "kosmetyki/weapon_holy": {
    "atlas": "shop",
@@ -4830,11 +4980,35 @@
    "i": 22,
    "src": "tylko_2d/kosmetyki/weapon_holy.png"
   },
+  "kosmetyki/weapon_holy_b": {
+   "atlas": "shop",
+   "h": "cbd3efd64ff2",
+   "i": 664,
+   "src": "tylko_2d/kosmetyki/weapon_holy_b.png"
+  },
+  "kosmetyki/weapon_s1_glacier": {
+   "atlas": "shop",
+   "h": "fcc354e535e1",
+   "i": 665,
+   "src": "tylko_2d/kosmetyki/weapon_s1_glacier.png"
+  },
   "kosmetyki/weapon_s1_rime": {
    "atlas": "shop",
    "h": "6548607149c2",
    "i": 140,
    "src": "tylko_2d/kosmetyki/weapon_s1_rime.png"
+  },
+  "kosmetyki/weapon_s2_iceedge": {
+   "atlas": "shop",
+   "h": "c062a5d82bf4",
+   "i": 666,
+   "src": "tylko_2d/kosmetyki/weapon_s2_iceedge.png"
+  },
+  "kosmetyki/weapon_thorn_head": {
+   "atlas": "shop",
+   "h": "32d3a0d808df",
+   "i": 667,
+   "src": "tylko_2d/kosmetyki/weapon_thorn_head.png"
   },
   "kosmetyki/weapon_vip_starlight": {
    "atlas": "shop",
@@ -7350,7 +7524,8 @@
   "ui_shop_07.png": "747121fa3d95",
   "ui_shop_08.png": "99c270c6c6bb",
   "ui_shop_09.png": "aaf8e3253c77",
-  "ui_shop_10.png": "641922cda5be",
+  "ui_shop_10.png": "6588d0542d8d",
+  "ui_shop_11.png": "f11e2f8e7b46",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

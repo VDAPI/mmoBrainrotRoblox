@@ -78,7 +78,7 @@ DAY, LAVA, EGG, ASH, COOL = '#F3DDB4', '#FF6A24', '#FF9440', '#CBC4C0', '#9FB0C8
 V = lambda a, d: (R[6]['x'] + math.cos(math.radians(a)) * d, R[6]['z'] + math.sin(math.radians(a)) * d)
 
 
-DEPTH = {'organ_04': (-4.4, 3.9), 'organ_01': (-5.6, 5.4), 'organ_02': (-6.4, 7.8), 'organ_03': (-6.8, 6.8), 'perch': (-8.8, 8.6), 'stash': (-7, 6), 'carcass': (-7.6, 6.4), 'ribs': (-9, 11), 'chimney_01': (-7, 7), 'chimney_02': (-6, 6)}
+DEPTH = {'organ_04': (-4.4, 3.9), 'organ_01': (-5.6, 5.4), 'organ_02': (-6.4, 7.8), 'organ_03': (-6.8, 6.8), 'brood': (-7.6, 7.6), 'fallen': (-9, 6.8), 'stash': (-7, 6), 'carcass': (-7.6, 6.4), 'ribs': (-9, 11), 'chimney_01': (-7, 7), }
 
 
 def wall(glb, room, b, out=2, turn=0, s=1, lights=(), fine=False):
@@ -110,13 +110,13 @@ put('gate', -284.85, 0, 90, y=0); ceil('hang', 1, 300, 34)
 put('scales', -277, 21, 118, 1.15); put('scales', -279, -20.5, 62, 1.0); put('litter', -273, -19, 40, [1.1, 1.1, 1]); put('litter', -272, 20, 200, [1.1, 1.1, 1])
 
 # 2 the chimneys -------------------------------------------------------------------------------------------------------
-put('chimney_01', -54, -140, -30, [1.7, 1.5, 1.35], [((3, -10, 9), LAVA, 40, 2.6), ((-3, -8, 21), LAVA, 34, 1.2)])
-ring('chimney_01', 2, 290, 59, turn=15, s=[1.4, 1.15, 1.35], lights=[((-6, -16, 13), ASH, 40, 2.0)]); ring('chimney_02', 2, 338, 57.5, turn=0, s=[1.5, 1.25, 1.6], lights=[((3, -15, 12), ASH, 38, 2.0)])
+put('chimney_02', -55, -130, -42, [1.2, 1.05, 1.05], [((0, -20, 7), LAVA, 36, 2.2), ((-9, -17, 32), ASH, 40, 1.8)], y=-1)  # the great one in its niche, the lava runs into the pool
+ring('chimney_01', 2, 290, 59, turn=15, s=[1.4, 1.15, 1.35], lights=[((-6, -16, 13), ASH, 40, 2.0)]); ring('chimney_01', 2, 336, 58.5, turn=200, s=[1.15, 1.1, 1.05], lights=[((-3, 15, 12), ASH, 38, 1.6)])
 ring('chimney_01', 2, 122, 66, turn=140, s=[1.5, 1.4, 1.3])
 for b, d, t, k in ((346, 53, 30, .42), (358, 58, 200, .36), (30, 57, 90, .5)):  # low vents in the empty half
-    ring('chimney_02', 2, b, d, turn=t, s=[k * 1.25, k * 1.25, k], fine=True)
+    ring('chimney_01', 2, b, d, turn=t, s=[k * 1.25, k * 1.25, k], fine=True)
 wall('chimney_01', 2, 182, 3, s=1.1)
-wall('organ_02', 2, 98, 2, s=[1, 1, .8]); wall('organ_02', 2, 206, 2); wall('organ_01', 2, 236, 2, s=[.9, 1, .85])
+wall('organ_02', 2, 79, 2, s=[1, 1, .8]); wall('organ_02', 2, 206, 2); wall('organ_01', 2, 236, 2, s=[.9, 1, .85])
 for b, d in ((226, 44), (100, 44)):
     ceil('hang', 2, b, d, b, 1.2)
 ring('litter', 2, 60, 22, s=[1.6, 1.6, 1]); ring('scales', 2, 222, 53)
@@ -132,13 +132,14 @@ for b, d in ((30, 60), (150, 58)):
 ring('litter', 3, 200, 30, s=[1.6, 1.6, 1])
 
 # 4 the roosts ---------------------------------------------------------------------------------------------------------
-ring('sentinel', 4, 1, 64.5, turn=4, s=[1, 1, 1], lights=[((-5, -24, 32), DAY, 40, 2.2), ((-9, -14, 22), DAY, 32, .9), ((9, -14, 22), DAY, 32, .9)])
-for b, s, t in ((62, 1.1, 10), (232, 1.05, 0), (308, 1.2, 0), (158, 1.05, 0), (334, 1.0, 0)):
-    wall('perch', 4, b, 5, t, [s, s, s], [((-5, -16, 20), DAY, 36, 1.1)] if b in (62, 232) else ())
-    if True:
-        x, y, z = OUT[-1]['p']; put('roostnest', x, z, b * 7, s * 1.15, y=y + 17 * s)
-wall('organ_01', 4, 98, 2, s=[.8, 1, 1.2]); wall('organ_01', 4, 252, 2, s=[.8, 1, 1.2]); wall('organ_02', 4, 38, 2, s=[1, 1, 1.2]); wall('organ_02', 4, 122, 2, s=[1, 1, 1.3]); wall('organ_01', 4, 322, 2, s=[.8, 1, 1.25])
-for b, d in ((84, 56), (290, 60)):
+# the light stands behind it: a dark beast on a bright wall
+ring('sentinel', 4, 1, 65, turn=4, s=[1.18, 1.1, 1.1], lights=[((0, 7, 38), DAY, 40, 2.6), ((-13, 5, 22), DAY, 36, 1.6), ((13, 5, 22), DAY, 36, 1.6)])
+# ledges that grow out of the wall, each nest at its own height; (bearing, distance, height over the floor, scale)
+for b, d, h, s in ((63, 68, 18, 1.28), (230, 68, 22, 1.2), (250, 71, 29, 1.36), (158, 69, 21, 1.2), (337, 70, 16, 1.18)):
+    x, z, rot = polar(4, b, d); put('roost', x, z, rot, s, [((-6, -19, 13), DAY, 40, 1.3)] if b in (63, 230) else (), y=4 + h)
+ring('fallen', 4, 306, 62, -20, 1.2, [((0, -22, 20), '#C9CED6', 40, 2.0)])  # the dead wyvern on the left
+wall('organ_01', 4, 98, 2, s=[.8, 1, 1.2]); wall('organ_02', 4, 38, 2, s=[1, 1, 1.2]); wall('organ_02', 4, 122, 2, s=[1, 1, 1.3])
+for b, d in ((84, 56),):
     ceil('hang', 4, b, d, b, 1.4)
 hx, hz, hr = polar(4, 343, 58); put('harness', hx, hz, hr, 1.3, y=4)  # at the foot of the sand, left of the great hole
 ring('litter', 4, 340, 30, s=[1.6, 1.6, 1])
@@ -152,24 +153,27 @@ for b, d in ((282, 44), (40, 48)):
     ceil('hang', 5, b, d, b, 1.1)
 ring('litter', 5, 270, 24, s=[1.5, 1.5, 1]); ring('litter', 5, 160, 24, s=[1.5, 1.5, 1])
 
+# 6, the left wall: clutches of stone eggs outside the queen's ring, low steps of basalt between them
+wall('brood', 6, 226, 3, s=1.4, lights=[((0, -9, 5), EGG, 28, 1.3)]); wall('brood', 6, 183, 3, s=1.2); wall('brood', 6, 262, 3, s=1.15, lights=[((0, -9, 5), EGG, 26, 1.0)])
+
 # worn heads of columns level with the ground, before the walls
 for room, b, d in ((2, 214, 48), (2, 96, 49), (4, 110, 56), (4, 256, 56), (5, 146, 47), (6, 222, 53), (6, 158, 53)):
     ring('causeway', room, b, d, turn=b % 14 - 7, s=[1.2, 1.1, 1])
 
 # curtains of columns on the plain walls
-for room, bs in ((1, (64, 122, 168, 226)), (2, (222,)), (3, (42, 100, 262)), (4, (76,)), (5, (196, 268, 344)), (6, (60, 180, 232, 268))):
+for room, bs in ((1, (64, 122, 168, 226)), (2, (222,)), (3, (42, 100, 262)), (4, (76,)), (5, (196, 268, 344)), (6, (60, 180, 268))):
     for k, b in enumerate(bs):
         wall('organ_04', room, b, 2.4, (0, 4, -4)[k % 3], [(1, .85, .92)[k % 3], 1, {1: .85, 2: .95, 3: .95, 4: 1.35, 5: .8, 6: 1.25}[room] * (1, .8, 1.1)[k % 3]])
 
 # 6 the queen's nest: one origin for the dragon, the nest and the shaft, the middle of the ring of lava -----------------
 NX, NZ = 272.7, -218.7
 NEST = polar(6, -30, 1)[2]
-put('dragon_body', NX, NZ, NEST, y=-6, lights=[((-1, 3, 27), DAY, 40, 2.5), ((-20, -14, 20), DAY, 38, 1.3)])
-put('dragon_head', NX, NZ, NEST, y=-6, lights=[((6, -25, 25), DAY, 38, 1.15)])
+put('dragon_body', NX, NZ, NEST, y=-6, lights=[((-1, 3, 27), DAY, 40, 1.5), ((-20, -14, 20), DAY, 38, .8)])
+put('dragon_head', NX, NZ, NEST, y=-6, lights=[((6, -25, 25), DAY, 38, .75)])
 put('dragon_wing_01', NX, NZ, NEST, y=-6)
 put('dragon_wing_02', NX, NZ, NEST, y=-6)
 put('slag', NX, NZ, NEST, y=-6)
-put('queennest', NX, NZ, NEST, 1.1, [((-2, -10, 9), EGG, 30, 2.0)], y=-3)
+put('queennest', NX, NZ, NEST, 1.1, [((-2, -13, 7), EGG, 26, 1.0)], y=-3)
 put('shaft', NX + 8.7, NZ - 5, 0, [.95, .95, 1.0], y=-5)  # behind the nest: it stands before the light
 wall('organ_01', 6, 330, 2, s=[.75, 1, 1.15]); wall('organ_01', 6, 289, 2, s=1.0); wall('organ_02', 6, 280, 2, s=[1.1, 1, 1.2]); wall('organ_01', 6, 250, 2, s=[1.1, 1, 1.1]); wall('organ_02', 6, 215, 2, s=1.1, lights=[((4, -16, 16), COOL, 40, 1.5)]); wall('organ_01', 6, 194, 2, s=1.1)
 wall('organ_02', 6, 168, 2, s=1.1); wall('organ_01', 6, 122, 2, s=[.8, 1, 1]); wall('organ_02', 6, 36, 2, s=[1, 1, 1.2]); wall('organ_01', 6, 146, 2)

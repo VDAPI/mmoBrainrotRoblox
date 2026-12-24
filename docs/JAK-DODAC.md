@@ -682,7 +682,8 @@
   `sitPose`, ogon i podwinięcie łap dopasowane do zrzutu), id kosmetyku → model w `Data/PetModels.MODEL`. QA:
   `lune run tools/pets/qa_motion.luau <model> <scenariusz> <czasy> > f.json`, potem `python tools/pets/qa_render.py
   <glb> f.json out.png` (podłoga łapie tylko cień: co jest pod ziemią, znika z obrazka, liczby sprawdza
-  `petrigs.spec`, kadr podglądu `petframe.spec`). Podgląd w oknie: `Components/PetPreview`, we własnym viewporcie
+  `petrigs.spec`, kadr podglądu `petframe.spec`). Oddech (dymek z nozdrzy): pole `breath` w `Data/PetRigs`, rysuje go
+  `client/Vfx/PetBreath`. Nowy model zwierzaka, który jest już w grze: nowa nazwa w `PetModels.MODEL`, stara w `FALLBACK`, oba wpisy w `PetRigs`. Podgląd w oknie: `Components/PetPreview`, we własnym viewporcie
   `Anim/PetActor`. Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
   na wiki: `python tools/pets/wiki_render.py wiki/public/img/mobs art/pets/pet_<id>.glb` i wpis `{ "fixed": true }`
   w `tools/wiki-renders/overrides.json` (wtedy `npm run renders` go nie nadpisuje), potem `npm run renders` (manifest).
@@ -805,3 +806,8 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   strój chowa w całości: `HeadB.OUTFIT_STYLES` (`never` albo `only`).
 - **Własny efekt ataku bossa**: funkcja `{ wind?, blow }` w `BossFx.pieces`, nazwa w `Data/BossMotions` (`fx` ataku albo
   `events`), wpis w `EVENTS` w `tests/bossfx.spec.luau`; podgląd: `tools/vfx/bossfx/dump.luau`, potem `render.py`.
+- **Styl awansu**: scena w `Logic/LevelUpScene.scenes`, jej nazwa w `STYLES` i w `Cosmetics.LevelUpStyle`, `levelup.style` kosmetyku.
+  Rzecz, po której styl się poznaje, nigdy nie jest `extra`. `tests/levelupscene.spec` sprawdza budżet, zasięg, początek i koniec;
+  klatki: `lune run tools/postac/awans/klatki.luau`, `tools/postac/awans/plansza.py`.
+- **Ślad z własnym kształtem**: `walk` w `Data/CosmeticStyles` (wzór: `trail_spark`), `layers` zostają jako wygląd do wgrania tekstur, `needs` = lista
+  ich kluczy. Limity pilnuje `tests/trailwalk.spec.luau`. Podgląd: `tools/postac/slady/klatki.sh`, potem `plansza.py` (tła: `tlo.py`).

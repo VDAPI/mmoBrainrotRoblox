@@ -589,6 +589,33 @@ export type BindOptions = {
 	hide: boolean?, -- hide while the player hid it (default true)
 }
 
+-- One property of a bound element: `built` = the element's own value, `written` = what the property held when we last
+-- looked. Boss test 2026-12-24 (the boss bar stood off the screen): with deferred signals a "this write is ours" flag is
+-- already down when the change is heard, and a write of the element's not heard yet was undone with its old value. So a
+-- value that differs from `written` is the element's own, whenever it is seen.
+type Kept = { built: any, written: any }
+
+local function keep(item: Instance, property: string): Kept
+	local value = (item :: any)[property]
+	return { built = value, written = value }
+end
+
+-- Takes over a value the element set itself; whether there was one.
+local function absorb(item: Instance, property: string, kept: Kept): boolean
+	local value = (item :: any)[property]
+	if value == kept.written then
+		return false
+	end
+	kept.built, kept.written = value, value
+	return true
+end
+
+local function put(item: Instance, property: string, kept: Kept, value: any)
+	local target = item :: any
+	target[property] = value
+	kept.written = target[property] -- as the engine rounded it
+end
+
 -- Element `id` (Logic/HudLayout.ELEMENTS) applies the player's layout to `root` for the life of `s`, and the layout
 -- editor shows it. The element keeps setting its own Position, AnchorPoint and Visible as usual: those values are
 -- its built-in ones, and the player's place (top-left corner, kept whole on the screen) and hiding win over them.
@@ -598,29 +625,18 @@ function HudSlots.bind(s: Scope, id: string, root: GuiObject, options: BindOptio
 	local opts: BindOptions = options or {}
 	HudSlots.register(s, id, root)
 	local entry = HudSlots.entry(s, id)
-	local writing = false -- our own writes are not the element's
-	local function write(fn: () -> ())
-		writing = true
-		fn()
-		writing = false
-	end
 
 	if opts.hide ~= false then
-		local wanted = root.Visible
+		local visible = keep(root, "Visible")
 		local hidden = HudSlots.hidden(s, id)
 		local function apply()
-			write(function()
-				root.Visible = wanted and not Fusion.peek(hidden)
-			end)
+			absorb(root, "Visible", visible)
+			put(root, "Visible", visible, visible.built and not Fusion.peek(hidden))
 		end
 		table.insert(
 			s,
 			root:GetPropertyChangedSignal("Visible"):Connect(function()
-				if writing then
-					return
-				end
-				wanted = root.Visible
-				if Fusion.peek(hidden) then
+				if absorb(root, "Visible", visible) and Fusion.peek(hidden) then
 					apply()
 				end
 			end)
@@ -630,79 +646,72 @@ function HudSlots.bind(s: Scope, id: string, root: GuiObject, options: BindOptio
 
 	if opts.scale ~= false then
 		local own = root:FindFirstChildOfClass("UIScale")
-		local base = 1
 		local uiScale: UIScale
 		if own then
 			uiScale = own
-			base = own.Scale
 		else
 			uiScale = Instance.new("UIScale")
 			uiScale.Name = "HudLayoutScale"
 			uiScale.Parent = root
 			table.insert(s, uiScale)
 		end
+		local base = keep(uiScale, "Scale")
 		local scale = HudSlots.scale(s, id)
 		local function apply()
-			write(function()
-				uiScale.Scale = base * Fusion.peek(scale)
-			end)
+			absorb(uiScale, "Scale", base)
+			put(uiScale, "Scale", base, base.built * Fusion.peek(scale))
 		end
 		table.insert(
 			s,
 			uiScale:GetPropertyChangedSignal("Scale"):Connect(function()
-				if writing then
-					return
+				if absorb(uiScale, "Scale", base) then
+					apply()
 				end
-				base = uiScale.Scale
-				apply()
 			end)
 		)
 		s:Observer(scale):onBind(apply)
 	end
 
 	if opts.place ~= false then
-		local builtPosition, builtAnchor = root.Position, root.AnchorPoint
+		local position, anchor = keep(root, "Position"), keep(root, "AnchorPoint")
 		local function apply()
+			absorb(root, "Position", position)
+			absorb(root, "AnchorPoint", anchor)
 			local e = Fusion.peek(entry)
 			local k = Scale.get()
 			local parent = root.Parent
 			local origin = HudSlots.layer()
-			write(function()
-				if not e or e.x == nil or e.y == nil or k <= 0 or not parent or not parent:IsA("GuiObject") then
-					root.AnchorPoint = builtAnchor
-					root.Position = builtPosition
-					return
-				end
-				local screen = Fusion.peek(Scale.HudSize)
-				local size = root.AbsoluteSize / k
-				local x, y = HudLayout.inside(
-					(e.x :: number) * screen.X,
-					(e.y :: number) * screen.Y,
-					size.X,
-					size.Y,
-					screen.X,
-					screen.Y
-				)
-				-- the parent's corner in the layer (a frame of the layer that does not start at its corner)
-				local px, py = 0, 0
-				if origin and parent ~= origin then
-					local d = (parent.AbsolutePosition - origin.AbsolutePosition) / k
-					px, py = d.X, d.Y
-				end
-				root.AnchorPoint = Vector2.zero
-				root.Position = UDim2.fromOffset(x - px, y - py)
-			end)
+			if not e or e.x == nil or e.y == nil or k <= 0 or not parent or not parent:IsA("GuiObject") then
+				put(root, "AnchorPoint", anchor, anchor.built)
+				put(root, "Position", position, position.built)
+				return
+			end
+			local screen = Fusion.peek(Scale.HudSize)
+			local size = root.AbsoluteSize / k
+			local x, y = HudLayout.inside(
+				(e.x :: number) * screen.X,
+				(e.y :: number) * screen.Y,
+				size.X,
+				size.Y,
+				screen.X,
+				screen.Y
+			)
+			-- the parent's corner in the layer (a frame of the layer that does not start at its corner)
+			local px, py = 0, 0
+			if origin and parent ~= origin then
+				local d = (parent.AbsolutePosition - origin.AbsolutePosition) / k
+				px, py = d.X, d.Y
+			end
+			put(root, "AnchorPoint", anchor, Vector2.zero)
+			put(root, "Position", position, UDim2.fromOffset(x - px, y - py))
 		end
-		for _, property in { "Position", "AnchorPoint" } do
+		for property, kept in { Position = position, AnchorPoint = anchor } :: { [string]: Kept } do
 			table.insert(
 				s,
 				root:GetPropertyChangedSignal(property):Connect(function()
-					if writing then
-						return
-					end
-					builtPosition, builtAnchor = root.Position, root.AnchorPoint
+					local changed = absorb(root, property, kept)
 					local e = Fusion.peek(entry)
-					if e and e.x ~= nil then
+					if changed and e and e.x ~= nil then
 						apply()
 					end
 				end)

@@ -287,17 +287,17 @@ byMap.meadows_cave = {
 	features = {
 		-- the Great Grotto: the underground lake in a bay behind the south-east wall, the waterfall from a crack
 		{ kind = "niche", x = 44, z = 62, r = 32, h = 27 },
-		{ kind = "pool", x = 44, z = 62, r = 26, level = -1.2, depth = 4, ragged = 6 },
-		{ kind = "waterfall", x = 58, z = 74, top = 22 },
+		{ kind = "pool", x = 37, z = 54, r = 26, level = -1.2, depth = 4, ragged = 6 },
+		{ kind = "waterfall", x = 45, z = 63, top = 44 },
 		{ kind = "stalagmites", x = -30, z = -64, r = 26, spacing = 9, height = 7 },
 		{ kind = "stalactites", x = -30, z = 0, r = 90, spacing = 12, length = 5 },
 		-- the bear den's lairs in the wall's bulges
 		{ kind = "niche", x = -182, z = -162, r = 13, h = 14 },
-		{ kind = "niche", x = -122, z = -170, r = 11, h = 12 },
+		{ kind = "niche", x = -159, z = -184, r = 20, h = 24 },
 		-- the Queen's web behind the nest
 		{ kind = "niche", x = 158, z = -200, r = 18, h = 26, dy = -3 },
 		-- the spider hall's stalactites and pillars by the walls
-		{ kind = "stalactites", x = -30, z = -230, r = 64, spacing = 9, length = 8 },
+		{ kind = "stalactites", x = -30, z = -230, r = 50, spacing = 9, length = 8 },
 		{ kind = "pillar", x = -78, z = -262, r = 4 },
 		{ kind = "pillar", x = 22, z = -270, r = 4 },
 		-- the shrine's altar terrace by the south wall
@@ -366,6 +366,14 @@ byMap.meadows_cave = {
 		{ kind = "paint", points = { 60, 3, 92, -5, 126, 6, 158, -4, 188, 3 }, width = 9, material = "LeafyGrass" },
 		{ kind = "paint", points = { 192, 36, 224, 48, 262, 44, 282, 26 }, width = 12, material = "LeafyGrass" },
 		{ kind = "paint", points = { 192, -38, 226, -50, 262, -46, 284, -28 }, width = 12, material = "LeafyGrass" },
+		-- R05: the high bay of the spider hall's east wall, over the Elder (cave_moss_elder)
+		{ kind = "niche", x = 30, z = -203, r = 25, h = 40 },
+		-- the bay of the goblins' camp, opposite the way into the barracks
+		{ kind = "niche", x = -134, z = 181, r = 19, h = 21 },
+		{ kind = "niche", x = -166, z = 181, r = 19, h = 21 },
+		-- the vault rises over the lake: a high dome over the waterfall and one before it, so the crack shows from the door
+		{ kind = "niche", x = 42, z = 60, r = 32, h = 52 },
+		{ kind = "niche", x = 14, z = 38, r = 27, h = 46 },
 	},
 }
 
@@ -656,7 +664,7 @@ byMap.duskwood_den = {
 		room({ role = "feeding", decor = "den", dy = -2, h = 31 }),
 		room({ role = "bearden", decor = "den", h = 37 }),
 		room({ role = "moon", decor = "den", dy = 6, h = 46 }),
-		room({ role = "wetden", decor = "moss", dy = -4, h = 23 }),
+		room({ role = "wetden", decor = "moss", dy = -4, h = 32 }),
 	},
 	tunnelH = 16,
 	wiggle = 8,
@@ -672,12 +680,12 @@ byMap.duskwood_den = {
 		-- fight stays free)
 		{ kind = "skyhole", x = 181, z = -98, r = 12 },
 		-- the Wet Den: the spring pool in a niche behind the south wall
-		{ kind = "niche", x = -112, z = 118, r = 15, h = 20, dy = -4 },
-		{ kind = "pool", x = -112, z = 120, r = 10, level = -4.6, depth = 1.4, ragged = 1.5 },
+		{ kind = "niche", x = -112, z = 115, r = 24, h = 32, dy = -4 },
+		{ kind = "pool", x = -112, z = 115, r = 14, level = -4.6, depth = 1.4, ragged = 1.5 },
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
 		-- jaskinie R02, always last: a niche's noise seed is its index in this list
 		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
-		{ kind = "niche", x = 82, z = 10, r = 17, h = 27 }, -- behind the great nest
+		{ kind = "niche", x = 92, z = 9, r = 30, h = 40 }, -- behind the great nest
 		{ kind = "niche", x = 175, z = -94, r = 17, h = 48, dy = 6 }, -- its open mouth: the whole wolf in sight
 		{ kind = "niche", x = -101, z = -119, r = 22, h = 24, dy = -2 }, -- where the skeleton of the beast lies
 		-- shelves of earth by the walls (no more bowl)
@@ -716,7 +724,7 @@ byMap.duskwood_barrow = {
 	ceiling = { amp = 1.5, scale = 18 },
 	materials = { wall = "Slate", floor = "Ground", accent = "Basalt", bed = "Mud" },
 	masonry = true,
-	tunnelH = 15,
+	tunnelH = 21.5, -- the capstones over the ways (team model `gate`) clear 21.7: the camera behind the player sees the hall
 	rooms = {
 		room({ role = "dromos", decor = "barrow", plan = "rect", hx = 34, hz = 26, flat = true, h = 26 }),
 		room({ role = "ritual", decor = "barrow", plan = "octagon", ceil = "corbel", h = 44 }),
@@ -737,9 +745,16 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = 198, z = 50, r = 26, h = 50, dy = 2, plan = "octagon", ceil = "corbel" },
 		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
-		{ kind = "niche", x = -69, z = 170, r = 18, h = 38, dy = -5, plan = "rect", hx = 16, hz = 14, ceil = "corbel" },
+		{ kind = "niche", x = -69, z = 169, r = 18, h = 40, dy = -5, plan = "rect", hx = 16, hz = 23, ceil = "corbel" },
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
+		-- its procession way, from the causeway to the first king's nave
+		{
+			kind = "paint",
+			points = { -72.5, 78, -70.5, 104, -67.5, 128, -69, 152 },
+			width = 8,
+			material = "Cobblestone",
+		},
 		-- the bays below stay after the two old niches: Data/Ambience counts rooms by their order
 		-- flat bays behind the four kings of the Altar Hall, so that they stand clear of the wall
 		{ kind = "niche", x = 163.8, z = 79.8, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = 45 },
@@ -747,7 +762,7 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = 134.1, z = 8.1, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -180 },
 		{ kind = "niche", x = 163.8, z = 20.4, r = 18, h = 42, dy = 2, plan = "rect", hx = 17, hz = 5.8, rot = -225 },
 		-- the ghouls' den: the bay where the old beast lies (team model `ribs`)
-		{ kind = "niche", x = -145, z = -151, r = 25, h = 28 },
+		{ kind = "niche", x = -145, z = -151, r = 25, h = 36 },
 		-- and three straight bays for the walls the ghouls broke through (team model `burrow`)
 		{ kind = "niche", x = -72.8, z = -163.4, r = 16, h = 30, plan = "rect", hx = 15.5, hz = 5.8, rot = 127 },
 		{ kind = "niche", x = -127.3, z = -174, r = 16, h = 30, plan = "rect", hx = 14.5, hz = 5.8, rot = -149 },
@@ -755,6 +770,8 @@ byMap.duskwood_barrow = {
 		-- two hollows with their beds of bones (team model `hoard`)
 		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
 		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
+		-- the tall bay over the lord of the burial chamber (team model `king_05`)
+		{ kind = "niche", x = 67.4, z = -17, r = 18, h = 50, plan = "rect", hx = 26, hz = 14, ceil = "vault" },
 	},
 }
 
@@ -789,8 +806,8 @@ byMap.duskwood_cave = {
 			h = 42,
 			floor = "Pavement",
 		}),
-		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 28 }),
-		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 27 }),
+		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 38 }),
+		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 31 }),
 		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 32 }),
 		room({ role = "ossuary", decor = "crypt", plan = "octagon", h = 30, floor = "Pavement" }),
 		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 30 }),
@@ -837,9 +854,17 @@ byMap.duskwood_cave = {
 		},
 		{ kind = "ring", x = 262, z = 0, bands = { band(6, 10, "Slate"), band(13, 16, "Pavement") } },
 		-- apses for the big tombs: the founder (3), the stone cortege (7), the crowned skull (8)
-		{ kind = "niche", x = -161, z = -170, r = 14, h = 27, plan = "rect", hx = 10, hz = 13 },
+		{ kind = "niche", x = -160, z = -177.5, r = 14, h = 27, plan = "rect", hx = 9, hz = 14 },
 		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
 		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		-- (under the king's shrine of the Family Crypt: no ore vein takes the place)
+		{ kind = "pit", x = -137.8, z = -201.5, r = 2.4, depth = 2, blend = 1 },
+		-- (inside a wall pier of the barracks: the vein drawn there moves 4 studs off it)
+		{ kind = "pillar", x = -135.6, z = 130.2, r = 1.6 },
+		-- the armoury of the barracks (4), opposite the way in
+		{ kind = "niche", x = -110, z = 211, r = 22, h = 30, plan = "rect", hx = 22, hz = 6 },
+		-- (under its plinth: no ore vein takes the place)
+		{ kind = "pit", x = -91, z = 212, r = 2.4, depth = 2, blend = 1 },
 		-- the hall's floor: a dark field inside a pale band
 		{ kind = "ring", x = -110, z = 0, bands = { band(0, 19, "Slate"), band(25, 28, "Slate") } },
 	},
@@ -961,7 +986,7 @@ byMap.ashen_lair = {
 	},
 	features = {
 		-- the imps' pool in the north-east niche of the Chimneys and a fumarole by the wall
-		{ kind = "niche", x = -48, z = -88, r = 15, h = 32 },
+		{ kind = "niche", x = -49, z = -87, r = 21, h = 43 },
 		{ kind = "pool", x = -46, z = -89, r = 5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "vent", x = -104, z = -72, r = 1.5 },
 		-- the Sand Nests: the hole in the vault, the cone of sand under it, sand on the floor, a fumarole
@@ -1106,24 +1131,23 @@ byMap.ashen_cave = {
 		{ kind = "bridge", ax = -100, az = 66, bx = -100, bz = 118, width = 10 },
 		{ kind = "lavafall", x = -190, z = -92, top = 12, rot = 90 },
 		{ kind = "lavafall", x = -190, z = 92, top = 12, rot = 90 },
-		-- the Gullet: the lake of lava in the gallery north of the room, a lava fall from a high crack
-		{ kind = "niche", x = -105, z = -226, r = 30, h = 40, dy = -6 },
-		{ kind = "pool", x = -105, z = -238, r = 18, level = -7.25, depth = 0, ragged = 3, liquid = "lava" },
-		{ kind = "lavafall", x = -128, z = -252, top = 18, rot = 30 },
+		-- the Gullet: the lake of lava in the gallery north of the room
+		{ kind = "niche", x = -104, z = -220, r = 37, h = 58, dy = -6 },
+		{ kind = "pool", x = -104, z = -223, r = 21, level = -7.25, depth = 0, ragged = 3, liquid = "lava" },
 		-- the Smelter: the cascade of metal from the tilted crucible, the gutter to the moulds in the west gallery
-		{ kind = "niche", x = -100, z = 226, r = 28, h = 44, dy = -6 },
+		{ kind = "niche", x = -100, z = 226, r = 34, h = 60, dy = -6 },
 		{ kind = "niche", x = -148, z = 222, r = 20, h = 22, dy = -6 },
-		{ kind = "pool", x = -100, z = 230, r = 8, level = -7.25, depth = 0, liquid = "lava" },
+		{ kind = "pool", x = -100, z = 219, r = 8.5, level = -7.25, depth = 0, liquid = "lava" },
 		{
 			kind = "stream",
-			points = { -106, 232, -130, 228, -160, 224 },
+			points = { -106, 220, -130, 219, -160, 222 },
 			width = 3,
 			level = -7.25,
 			drop = 0,
 			depth = 0,
 			liquid = "lava",
 		},
-		{ kind = "lavafall", x = -78, z = 238, top = 20, rot = 180 },
+		{ kind = "lavafall", x = -72, z = 238, top = 20, rot = 180 },
 		-- the Golem Foundry: the casting pit in the north-east niche
 		{ kind = "niche", x = 102, z = -188, r = 14, h = 22, dy = 4 },
 		{ kind = "pool", x = 103, z = -190, r = 7, level = 2.75, depth = 0, liquid = "lava" },
@@ -1257,7 +1281,7 @@ byMap.frostpeak_grotto = {
 		{ kind = "niche", x = -36, z = 7, r = 10, h = 42 }, -- the right fall
 		{ kind = "niche", x = 66, z = 80, r = 18, h = 52 }, -- the shaft
 		{ kind = "niche", x = 162, z = 22, r = 14, h = 34, dy = 4 }, -- the wall with the mammoth
-		{ kind = "niche", x = 22, z = -110, r = 13, h = 22, dy = -3 }, -- the pack's great burrow
+		{ kind = "niche", x = 22, z = -103, r = 23, h = 44, dy = -3 }, -- the pack's great burrow
 		{ kind = "skyhole", x = 67, z = 79, r = 11 },
 		{
 			kind = "icefall",
@@ -1275,6 +1299,12 @@ byMap.frostpeak_grotto = {
 		{ kind = "paint", points = { -48, 4, -66, 14, -84, 22 }, width = 14, material = "Ice" },
 		-- the ice before the mammoth and round the throne
 		{ kind = "paint", points = { 158, 18, 148, 8, 138, 4 }, width = 13, material = "Ice" },
+		-- 2026-12-24: the wolves have worn the snow of their den down to the rock and to old ice (it was one white floor)
+		{ kind = "paint", points = { 43, -78, 37, -85, 29, -87 }, width = 5, material = "Slate" },
+		{ kind = "paint", points = { -10, -84, -3, -78, 2, -70 }, width = 6, material = "Slate" },
+		{ kind = "paint", points = { 34, -54, 26, -58, 20, -52 }, width = 6, material = "Slate" },
+		{ kind = "paint", points = { 47, -62, 39, -66, 33, -72 }, width = 8, material = "Ice" },
+		{ kind = "paint", points = { -6, -58, -2, -64, 6, -62 }, width = 5, material = "Glacier" },
 	},
 }
 
@@ -1412,7 +1442,7 @@ byMap.frostpeak_cave = {
 		{ kind = "pillar", x = -140, z = -40, r = 0 },
 		{ kind = "pillar", x = -140, z = 40, r = 0 },
 		-- the Hatchery: ice niches with the dragons' eggs
-		{ kind = "niche", x = -110, z = -226, r = 16, h = 30, dy = -2 },
+		{ kind = "niche", x = -110, z = -224, r = 27, h = 44, dy = -2 },
 		{ kind = "niche", x = -154, z = -202, r = 9, h = 14, dy = -2 },
 		{ kind = "niche", x = -68, z = -212, r = 9, h = 14, dy = -2 },
 		-- the Ice Organ: curtains of giant icicles and a frozen waterfall by the south wall
@@ -1422,11 +1452,11 @@ byMap.frostpeak_cave = {
 		{ kind = "stalagmites", x = -95, z = 226, r = 5, spacing = 5, height = 7, material = "Ice" },
 		-- the Wyrm Burrows: round blind burrows in the walls
 		{ kind = "niche", x = 60, z = -196, r = 5, h = 10 },
-		{ kind = "niche", x = 97, z = -181, r = 7, h = 14 },
-		{ kind = "niche", x = 107, z = -140, r = 11, h = 22 },
-		{ kind = "niche", x = 24, z = -187, r = 7, h = 15 },
-		-- the Ice Hoard: the bay of the great heap, seen from both ways in
-		{ kind = "niche", x = 96, z = 186, r = 18, h = 30 },
+		{ kind = "niche", x = 97, z = -121, r = 7, h = 14 },
+		{ kind = "niche", x = 107, z = -156, r = 21, h = 36 },
+		{ kind = "niche", x = 24, z = -187, r = 10, h = 20 },
+		-- the Ice Hoard: the bay of the great heap, on the axis of the way in from the Organ
+		{ kind = "niche", x = 105, z = 141, r = 23, h = 44 },
 		-- the Dragon's Ribs: room at both sides of the way for the skull's lower jaw
 		{ kind = "niche", x = 158, z = -18, r = 8, h = 30 },
 		{ kind = "niche", x = 158, z = 18, r = 8, h = 30 },

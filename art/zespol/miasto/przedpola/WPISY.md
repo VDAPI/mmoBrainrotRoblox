@@ -1,4 +1,4 @@
-# miasto.przedpola (R26, rzecz 3): cztery przedpola, wersja v3
+# miasto.przedpola (R26, rzecz 3): cztery przedpola, wersja v3 (skład rudy: v4)
 
 Budowa: `python3 build.py [--only forge,ore,archery,arena] [--render 1,2,3] [--samples 16] [--no-glb] [--day]`
 (render: po jednym modelu na wywołanie), `karta.py` = karty v1. `scena.py` = otoczenie renderów, nigdy nie eksportowane
@@ -11,9 +11,16 @@ Siatki `prz_<plac>_<część>__<Materiał Roblox>`, bez tekstur, 0 PointLight.
 | plik | nazwa w grze | trójkąty / 3500 | siatki / 8 | x | y | z |
 |---|---|---|---|---|---|---|
 | v3_forge.glb | city_yard_forge_01 | 3499 | 8 | −9.30..9.27 | −6.14..6.72 | −0.6..9.03 |
-| v3_ore.glb | city_yard_ore_01 | 1831 | 8 | −5.25..5.17 | −4.25..4.30 | −0.6..5.11 |
+| v4_ore.glb | city_yard_ore_01 | 1831 | 8 | −5.25..5.17 | −4.25..4.30 | −0.6..5.11 |
 | v3_archery.glb | city_yard_archery_01 | 2938 | 8 | −7.45..7.38 | −12.20..12.28 | −0.6..6.15 |
 | v3_arena.glb | city_yard_arena_01 | 3274 | 8 | −7.12..7.23 | −4.68..5.29 | −0.6..13.6 |
+
+**v4, tylko `city_yard_ore_01`** (obrys, pivot, nazwy siatek i materiałów i 1831 trójkątów jak v3; render `R26/v4_woz_ruda.jpg`):
+- na hałdzie 3 bryły miedzi zamiast 8, ok. 30% mniejsze, wciśnięte w stok; pozostałe to zwykła i ciemna ruda; miedź w taczce też mniejsza.
+- miedź `#9A6E48` (tak jest już w `KitColors`).
+- obie skrzynie cofnięte o 0,5 studa (tylna, bo przednia weszłaby w nią) i odsunięte od prawego brzegu płyty.
+- **kolizja (`SCENES.oreYard`)**: tylko skrzynie: `{ 3.95, -0.55, 0.85, 1.8, 1.7, 1.7, 7 }` → `{ 3.9, -0.05, 0.85, 1.8, 1.7, 1.7, 7 }`,
+  `{ 4.05, -2.5, 0.75, 1.8, 1.6, 1.5, 17 }` → `{ 3.9, -2.0, 0.75, 1.8, 1.6, 1.5, 17 }`. Hałda, ściany, taczka, stojak, światło bez zmian.
 
 **v3** (po krytyku v2; obrys, pivot, nazwy siatek i materiałów jak w v2; rendery `v3_*_1.png` w świetle dnia: `--day --render eye`):
 - strzelnica: stojaki przy bokach placu, obrócone wzdłuż toru, po 3 łuki leżące poziomo jeden nad drugim pod belką (bez pionowych
@@ -24,7 +31,7 @@ Siatki `prz_<plac>_<część>__<Materiał Roblox>`, bez tekstur, 0 PointLight.
 - kuźnia: jaśniejsze żelazo, krawędzie blatu kowadła i obręcze pnia i koryta z jasnego kamień-materiału.
 
 **Zmienione kolory (KitColors w grze trzeba podmienić)**: prz_archery_ochra #AE8B4C, prz_archery_skora #8C3326 (czerwona skóra: kołczany
-i środki tarcz), prz_ore_miedz #BC8050, prz_*_zelazo #4C5561 (forge, ore).
+i środki tarcz), prz_ore_miedz #9A6E48 (v4), prz_*_zelazo #4C5561 (forge, ore).
 
 **v2** (po krytyku R26; pliki v1 zostają do porównania):
 - kuźnia: ostatnia sztaba leży płasko na stosie, ciemna stal; ruda osadzona w wózku; dach #4B3A35, rzędy gontu przesunięte o pół.
@@ -39,7 +46,7 @@ Tarcze (3 snopy z deskami za nimi) nie były w briefie; bez nich tory nie czyta�
 ## Kolory (materiał Roblox, kolor)
 ziemia Ground #5F5242, ziemia_ciemna Ground #463C32, tor Ground #7A6A52, kamien Slate #7E7A72, belki Wood #3B2A1F,
 deski WoodPlanks #6A5139, dach Slate #343B47, gont Slate #4B3A35, wegiel Slate #1F2026, zelazo Metal #4C5561, ruda Slate #573D31,
-ruda_ciemna Slate #3A2E2A, miedz Slate #BC8050, ochra Fabric #AE8B4C, czern Fabric #1E1E22, skora Fabric #8C3326, czerwien Fabric #6E342D,
+ruda_ciemna Slate #3A2E2A, miedz Slate #9A6E48, ochra Fabric #AE8B4C, czern Fabric #1E1E22, skora Fabric #8C3326, czerwien Fabric #6E342D,
 zloto SmoothPlastic #C9A050, zar Neon #D8702C, okna Neon #FFB35C. Barwa siedzi w materiale GLB.
 - forge: ziemia_ciemna, kamien, belki, deski, gont (dach i ruda na wózku), wegiel, zelazo, zar
 - ore: ziemia, belki, deski, ruda, ruda_ciemna, miedz, zelazo, okna
@@ -53,7 +60,7 @@ Siatki `CanCollide = false`; niewidoczne pudła. Płyty podłoża i dachów nie 
   kowadło (−3.0, −2.2) 2.2 × 2.0, 0–3.05, −10°; koryto (−6.6, −2.7) 4.3 × 2.1, 0–1.8, 17°.
 - **ore**: hałda (−1.9, 1.05) 4.6 × 4.0, 0–1.6 i 2.4 × 2.2, 1.6–3.2; ściana tylna (−1.97, 3.3) 5.6 × 0.7, 0–3.5; ściana boczna
   (−4.3, 1.85) 0.6 × 2.8, 0–2.7; taczka **[v2]** (0.18, −2.62) 3.6 × 2.1, 0–2.2, 11°; stojak (3.0, 2.84) 4.2 × 1.7, 0–3.6, −17°;
-  skrzynie (3.95, −0.55) 1.8 × 1.7, 0–1.7, 7° i **[v2]** (4.05, −2.5) 1.8 × 1.6, 0–1.5, 17°.
+  skrzynie **[v4]** (3.9, −0.05) 1.8 × 1.7, 0–1.7, 7° i **[v4]** (3.9, −2.0) 1.8 × 1.6, 0–1.5, 17°.
 - **archery**: płotki (±6.45 i ±2.15, 1.7) 0.4 × 13.8, 0–1.5; belka strzału (0, −6.1) 13.8 × 0.6, 0–0.7; słupy latarń (±6.95, −6.1)
   0.6 × 0.6, 0–6; **[v3]** stojaki (−5.5, −8.4) 1.9 × 4.3, 0–4.2, −3° i (5.5, −8.4) to samo, 3°; **[v3]** ława (4.4, −11.2) 3.5 × 0.9, 0–1.5, 0°;
   **[v3]** tarcze ze ścianą (0, 9.95) 13.6 × 3.0, 0–5.4.

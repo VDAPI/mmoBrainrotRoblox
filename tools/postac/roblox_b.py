@@ -54,6 +54,7 @@ R13 (2026-12-23), three more: druid_jesieni.py, cien.py and hrabia.py, all --var
 `--only druid_jesieni,cien,hrabia`.
 R14 (2026-12-23), two more: wladca_nocy.py and wedrowiec_zmierzchu.py, both --variant v3, built with
 `--only wladca_nocy,wedrowiec_zmierzchu`.
+R15 (2026-12-24), one more: gwiezdna_suknia.py --variant v7, built with `--only gwiezdna_suknia`.
 """
 
 import itertools
@@ -515,6 +516,18 @@ OUTFITS = {
         "swing": {"PasTail": {"with": ["PasTailEnd"], "amp": 0.8, "most": 0.36}},
         "hood": True,
         "hair": "low",
+    },
+    # postac R15 (owner 2026-12-24)
+    "gwiezdna_suknia": {
+        "glb": "v7_gwiezdna_suknia.glb",
+        "maps": {"color": "v7_atlas.png", "normal": "v7_normal.png", "mr": "v7_mr.png"},
+        # the corset over the train: its bow and the back of its belt lie on it
+        "layers": ["L1_Spodnie", "L6_Buty", "L2_Stanik", "L3_Spodnica", "L4_Tren", "L5_Gorset"],
+        # the train on Cape1..Cape3, like the back of the skirt and the bow (-> UpperTorso)
+        "loose": ["L4_Tren"],
+        "fit": "strict",
+        "rigid": [],
+        "hair": "all",
     },
 }
 

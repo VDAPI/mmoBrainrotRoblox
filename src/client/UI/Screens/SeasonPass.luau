@@ -145,11 +145,10 @@ local function rewardIcon(scope: Scope, reward: Reward, dim: Fusion.UsedAs<numbe
 		})
 	elseif reward.kind == "cosmetic" and reward.id then
 		local def = Cosmetics.get(reward.id)
-		local key: Fusion.UsedAs<string?> = if def and def.dye
-			then scope:Computed(function(use): string?
-				return DyeLook.art(use, def)
-			end)
-			else UiArt.cosmetic(reward.id)
+		local id = reward.id
+		local key = scope:Computed(function(use): string?
+			return if def then DyeLook.art(use, def) else UiArtState.cosmetic(use, id)
+		end)
 		return scope:New("TextLabel")({
 			Position = props.Position,
 			AnchorPoint = props.AnchorPoint,

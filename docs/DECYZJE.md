@@ -8882,6 +8882,54 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
 - 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
   poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
+<<<<<<< HEAD
 
 - 2026-12-24 (teren, start serwera): funkcje terenu mogą pomijać kształty daleko od kolumny (listy na kwadrat), pamiętać szum i rekordy kolumn, ale wynik musi być ten sam co
   do bitu; pilnuje `tests/terrainprint.spec` (celowa zmiana terenu = nowe liczby w `PRINTS`), a całe mapy porównuje `tools/terrain_perf.luau hash`. Bez `--!native` (nie ma go nigdzie w repo).
+=======
+- 2026-12-24 (miasto R27): place przed areną i koszarami (`APPROACHES` z `court=True`) wycinają ogrody; wysokie brzegi
+  rzeki są skałą (`TownTerrain.materialAt`), błoto tylko do 3 studów nad wodą; szyld kuźni obok schodów.
+- 2026-12-24 (postac R15): `outfit_lc_rose_starry` (Gwiezdna Suknia, 1300 -> 600) dostał `bodyB = "gwiezdna_suknia"`; id, nazwa i posiadacze bez
+  zmian, dawny wygląd zostaje zastępnikiem do wgrania modeli. Gorset leży nad trenem; żadna fryzura nie znika. Barwi się nocny granat.
+  `ui_shop_10.png` jest pełny (9 ikon R12–R15) i gotowy do wgrania. `import_ui.py` przestawia ramkę mapy miasta (800 -> 1200): cofnięte, bo
+  obraz mapy jest jeszcze stary.
+- 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
+  więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
+  sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.
+- 2026-12-24 (jaskinie R05, właściciel: „oceniaj sam”): 34 sale w 8 jaskiniach przebudowane po zrzutach z gry, ocenia krytyk zamiast strony
+  odbioru. Każda sala ma jedną dużą rzecz na wprost wejścia, zwykle siedzibę jej potworów.
+- 2026-12-24 (jaskinie R05): import 3D w Studio ucina nazwy siatek na 50 znakach, więc `Util/CaveModels` porównuje tylko tyle (dziesięciu części
+  Kopca i sal Azgora, Morvane i Vaelgratha nie było w grze). Limit części jaskini 1000: 650–800 było sprzed modeli z Blendera.
+
+- 2026-12-24 (test bossa): Studio odkłada sygnały (deferred), więc flaga „to nasz zapis” w `HudSlots.bind` nie działała i element
+  HUD wracał na miejsce sprzed poznania rozmiaru ekranu (pasek bossa poza ekranem). Teraz wartość elementu poznaje się po tym, że
+  różni się od ostatnio zapisanej.
+- 2026-12-24 (śmierć): po liczniku bez wyboru jest miasto od razu, tak jak pokazuje ekran. Wybór czeka jeszcze 60 s tylko przy
+  Kleryku obok, przy powrotach do walki z bossem i po płatnym albo VIP pominięciu licznika (`Logic/Respawn.staysOpen`).
+- 2026-12-24 (sala bossa): w walce wychodzi się portalem przy wejściu na arenę; „Wyjdź teraz” jest tylko po wygranej.
+## 2026-12-24 postac R14: awans (16 scen)
+- Każdy z 15 stylów i awans bez kosmetyku to osobna scena w `Logic/LevelUpScene` (aktorzy = czyste funkcje czasu: zapowiedź, kulminacja,
+  wygaszenie; 1,8–2,5 s). Ten sam opis rysują świat, garderoba (`Vfx/LevelUpFx`) i klatki do oceny (`tools/postac/awans`). Zastępuje
+  „7 stylów zostaje na starych układach” (DODATKI D3.5). „Trofeum Łowcy” to nowa nazwa `levelup_quarry`; ceny bez zmian.
+- Budżet w `LevelUpScene.BUDGET` (test); telefon, niska jakość i cudzy awans = wersja bez `extra`. Naraz 5 cudzych scen (telefon 3), do 150
+  studów i 80% limitu wiązek, dalej jeden pierścień; własny awans zabiera miejsce cudzym. Bez słupa 80 studów i dysku Neon 26 studów.
+- Do wgrania obrazów trzy style (Wycie, Księżycowy Blask, Wschód Księżyca) grają stary efekt (`LevelUpScene.NEEDS`), reszta nową scenę z
+  zapasem `stand`; po wpisaniu ID nowa scena włącza się sama.
+- Integracja: miecz awansu bez kosmetyku ma 10 części Neon (było 14; złoto jelca i głowicy to `SmoothPlastic`). Limit świateł na gracza obejmuje
+  awans: kto już ma ich tyle, ile wolno (`Util/WornLight.shining`), awansuje bez dodatkowego `PointLight`. Limit 15 części Neon każda rzecz
+  (światło, broń, scena) trzyma osobno; przez 2 s awansu suma może go przekroczyć, bo gaszenie noszonych rzeczy byłoby widać.
+## 2026-12-24 postac R14: ślady z własnym kształtem
+- Ślad może mieć `walk` (`Data/CosmeticStyles`): kroki, znaki na ziemi, obrazy stojące (`stands`), pasy między krokami (`bands`), iskry,
+  gwiazdozbiór, kurtyny. Ruch liczy `Logic/TrailWalk`; świat, garderoba i rendery biorą te same liczby. Rysuje klient dla 8 najbliższych
+  (3 na słabym sprzęcie), serwer tylko znakuje postać. Limity (30 cząstek, 30 obrazów, 15 odłamków) pilnuje `trailwalk.spec`.
+- Dopóki choć jedna tekstura z `needs` nie ma ID, ślad rysuje stare `layers` (świat i garderoba), nigdy puste wiązki.
+- „Nic wyżej niż kolano” ma dwa wyjątki za biegnącym: zjawy Mglistego Śladu i kwiaty Roztopów. Żarząca krawędź iskier to #8A5720, bo
+  #8A4A1C test uznaje za krew.
+- Zawieja (`trail_s1_snowdrift`) nie przeszła bramki: jej `snow*` w `VfxTextures` zostają bez ID, ikona bez zmian, gracz widzi stary ślad.
+- Tekstura kurtyny Śladu Zorzy to `auroraCurtain` / `aurora_curtain.png` (na gałęzi `aurora`): klucz `aurora` ma scena awansu, to inny obraz.
+## 2026-12-24 postac R16: jedna paczka obrazów garderoby
+- 28 nowych ikon (15 awansów, 6 śladów, 6 efektów broni, Smoczek) to jeden nowy arkusz `ui_shop_11.png`; `ui_shop_09` i `10` bez zmian
+  (`import_ui.py --new-sheet`). 14 rzeczy, które miały już obraz, dostaje pole `<id>_b` (`UiArt.REDRAWN`), więc do wgrania arkusza widać stary
+  obraz, a nie znaczek. Sezon, sklep areny i zwierzak czytają teraz `UiArtState.cosmetic` jak garderoba.
+- Numery wgranych obrazów wpisuje `tools/studio/write_image_ids.py` (`VfxTextures`, `UiArtSheets`, przypięcie w `uiart.spec`).
+>>>>>>> f075dd95d88619021f1462e85ce4e4bfad0bb486

@@ -44,7 +44,13 @@ function CaveModels.life<T>(mapId: string, points: { T }): { T }
 	return if CaveModels.on(mapId) then Logic.life(mapId, points) else points
 end
 
--- A pack's meshes by their names in the data, ready to copy.
+-- Studio's 3D import cuts a mesh's name at 50 characters ("..._01_zelazo2__CorrodedMet"), so both sides compare that much.
+local NAME_MAX = 50
+local function cut(name: string): string
+	return string.sub(name, 1, NAME_MAX)
+end
+
+-- A pack's meshes by their names in the data (`cut`), ready to copy.
 local indexed: { [Model]: { [string]: MeshPart } } = setmetatable({}, { __mode = "k" }) :: any
 local function meshes(pack: string): { [string]: MeshPart }
 	local template = KitAssets.model(pack)
@@ -63,7 +69,7 @@ local function meshes(pack: string): { [string]: MeshPart }
 			end
 			d.TextureID = ""
 			d.CastShadow = false -- no sun below ground, and the lamps cast none
-			list[TownModels.meshName(d)] = d
+			list[cut(TownModels.meshName(d))] = d
 		end
 	end
 	indexed[template] = list
@@ -141,7 +147,7 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			return CFrame.new(origin + Vector3.new(x, y, z)) * turn
 		end
 		for _, mesh in data.meshes do
-			local template = source[mesh.n]
+			local template = source[cut(mesh.n)]
 			if not template then
 				missing += 1
 				if missing <= 5 then

@@ -648,7 +648,8 @@ function TownTerrain.materialAt(
 		end
 	end
 	if (TownTerrain.water(x, z)) < river.bank then
-		return "Mud"
+		-- the critic, 2026-12-24: the high banks (the mage's isle) were brown slopes; above the wash they are bare rock
+		return if slope > STEEP and h > TownTerrain.WATER_LEVEL + 3 then "Rock" else "Mud"
 	end
 	if slope > STEEP then
 		return "Rock"

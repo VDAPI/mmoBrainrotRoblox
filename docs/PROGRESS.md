@@ -67,7 +67,7 @@
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
   (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
-- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (35 strojów), do importu 9 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13, `dyes_9` po R14
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (36 strojów), do importu 10 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13, `dyes_9` po R14, `dyes_10` po R15
   (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
   Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
@@ -107,8 +107,13 @@
   5 świateł (glif) i nowej ikony Aury Cienia (stara pokazuje dawny dym). Nieobejrzane w Studio: bloom na Neon, poświaty
   BillboardGui i ich kolejność z przezroczystymi bryłami, ogony `Trail`, siła PointLight, ruch w biegu i na wierzchowcu,
   limit 2 świateł, telefon, garderoba; strona fioletowego brzegu (`SIDE`) i `ZOffset` wstęg w `Util/RibbonLook`.
+- **Awans, 16 scen (postac R14, 2026-12-24):** w kodzie; do wgrania 25 tekstur, `lu_crystal.fbx` i 15 ikon (`garderoba/do_importu/R16-obrazy`), do
+  tego czasu zapas albo stary efekt. Nieobejrzane w Studio: góra i dół zorzy na wiązce, bloom, ostre promienie z wiązek, jasność miecza.
+- **6 śladów z własnym kształtem (postac R14, 2026-12-24):** w kodzie; do wgrania 14 tekstur i 6 ikon (`garderoba/do_importu/R16-obrazy`), do tego
+  czasu stary ślad. Zawieja w przeróbce (jej `snow*` bez ID). Nieobejrzane w Studio: jasny brzeg zorzy na dole (`BEAM_TOP`, `TOP_END` w
+  `Vfx/TrailFx`), migotanie na zboczu, szwy pasów, kwiaty i zjawy głową do góry, bloom.
 - **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
-  do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i atlas ikon `shop`. Do tego czasu stary wygląd.
+  do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i ikony w `ui_shop_11.png` (`R16-obrazy`). Do tego czasu stary wygląd.
   Nieobejrzane w Studio: obwódka `edge` i wielkość brył na prawdziwych modelach broni, bloom, kierunki wstęg, telefon.
 - Poświaty na ziemi wszystkich aur (`CosmeticStyles.FEET` = -2,85) wiszą ok. 0,3 studa nad podeszwami ciała B (-3,22).
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka
@@ -134,6 +139,11 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
+  bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
+- **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
+  ikonami całego `ui_shop_10.png`. Do tego czasu stary wygląd. Nieobejrzane w Studio: tren a noga w biegu i na schodach w dół, przedni panel a
+  kolana, kostur a tren w biegu, siodło.
 - **2 stare stroje na ciele B (postac R14, 2026-12-23):** Władca Nocy (600) i Wędrowiec Zmierzchu (500) w kodzie; paczka
   `garderoba/do_importu/R14-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id). Do tego czasu stary wygląd. Nieobejrzane w Studio:
   dół peleryny Władcy a broń w biegu, kucyk i warkocz przy kołnierzu, końce pasa Wędrowca a kostur w biegu, kucyk na macie.
@@ -589,6 +599,8 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
+- **Jaskinie R05** (2026-12-24): 8 przebudowanych jaskiń (Leże, Krypta, Mchy, Kurhan, Kuźnia, Grota, Nora, Serce) czeka na ponowny import
+  paczek razem z tym kodem i na zrzuty z gry. Otwarte: ciemne sale tuż po teleporcie, dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona

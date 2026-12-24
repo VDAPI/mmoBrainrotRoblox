@@ -18638,7 +18638,43 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
 - Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
 
+<<<<<<< HEAD
 ## 2026-12-24 perf/teren: szybsze budowanie terenu przy starcie serwera (ten sam teren co do bitu)
 - `Logic/TerrainLayers` (`fbm`, `voxels`), `MapRim`, `RegionTerrain`, `MeadowsTerrain`, `LandTerrain`, `PassTerrain`, `CaveTerrain`, `WorldFiller.fillsIn`, `World/TerrainWriter`, `FillerWriter`.
 - Narzędzie `tools/terrain_perf.luau` (`layers`, `hash`, `every=N`; `LUNE_LUAU_JIT=false` = jak Studio), test `terrainprint.spec`. Interpreter: Ashen 26,6 → 10,4 s,
   Łąki 18,1 → 6,4 s, `ashen_cave` 4,3 → 0,7 s, góry między mapami 25,0 → 5,5 s. Czasu w Studio nie mierzono.
+=======
+## Miasto R27: poprawki po renderach (2026-12-24)
+- Hałda rudy v4, wóz z sianem v5, Most Maga v5 (cięte kryształy), plac przed koszarami; pliki: `docs/miasto/tools/plan.py`,
+  `Data/Town/BridgeModels`, `KitColors`, `TownGen/Furniture`, `TownTerrain`. Do importu 3 GLB (R27).
+## 2026-12-24 postac R15: Gwiezdna Suknia w grze, sort_imports dla modeli z zasobów
+- `tools/studio/sort_imports.luau`: `PackageLink` i punkty warstwy z `RootPart`. `roblox_b.py` + `Data/OutfitsB`, `Data/Cosmetics`,
+  `Data/OutfitDyes`, `barwniki.py` (`dyes_10.fbx`), `ui_shop_10.png`, `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R15-stroje` +
+  `CO-WGRAC-R15.txt`. Bez Studio.
+
+## 2026-12-24 postac R15: Smoczek v3 w grze
+- `Data/PetModels`, `Data/PetRigs` (`pet_drake`, pole `breath`), `Logic/PetFrame.SPREAD`, `Util/CosmeticLook` (emiter), `client/Vfx/PetBreath`,
+  `PetController`, `Anim/PetActor`, `Anim/PetRig`; `art/pets/pet_drake.glb`, `tools/anim/rigs/pet_drake.json`, `tools/pets/spec_dragon.py`,
+  `petrigs.spec`, obrazek na wiki. Paczka: `garderoba/do_importu/R15-zwierzaki`. Bez Studio.
+## 2026-12-24 jaskinie R05: przebudowa sal po zrzutach z gry
+- Sztuka `art/zespol/jaskinie/{leze,krypta,mchy,kurhan,kuznia,grota,nora,serce}/` (`vgra_*.jpg`, `WPISY.md`); `tools/kit/cave_models.py`,
+  `Data/CaveModels`, `Data/CaveShapes` i fixture; 8 paczek + `CO-WGRAC-jaskinie-R05.txt` w `do_importu/` (import od nowa).
+- `Util/CaveModels` (nazwy do 50 znaków), `Data/Maps` (`maxParts` jaskiń), `tools/maps/caveview.py` (woda), test `cavemodels.spec`. Bez Studio.
+
+## 2026-12-24 poprawki po teście walki z bossem
+- `UI/HudSlots.bind` (`keep`, `absorb`, `put`), `DeathService`, `Logic/Respawn`, `Hud/DeathScreen`, `DungeonService.leaveNow`; testy
+  `hudslots.spec`, `respawn.spec`.
+
+## 2026-12-24 postac R14: awans, 16 scen w grze
+- `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`, `Wardrobe/Preview`, `Util/WornLight` (`carrier`,
+  `shining`), `Data/VfxTextures` (25), `Data/VfxMeshes` (`lu_crystal`), `Data/Cosmetics`; `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`,
+  `tools/postac/awans`; testy `levelupscene.spec`, `cosmetics2.spec`. Bez Studio.
+
+## 2026-12-24 postac R14: 6 śladów z własnym kształtem w grze
+- `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `Data/CosmeticStyles`,
+  `Data/VfxTextures` (18), `Util/CosmeticLook`; `tools/vfx/trail_draw.py`, `tools/postac/slady`; test `trailwalk.spec`. Bez Studio.
+
+## 2026-12-24 postac R16: ikony i paczka obrazów
+- `art/ui/ui_shop_11.png`, `Logic/UiArt` (`REDRAWN`, `remade`), `Logic/UiArtKeys`, `UI/UiArtState`, `PetPreview`, `ArenaWindow/Shop`, `SeasonPass`,
+  `tools/icons/import_ui.py` (`--new-sheet`), `tools/studio/write_image_ids.py`. Paczka: `garderoba/do_importu/R16-obrazy` + `CO-WGRAC-R16-obrazy.txt`.
+>>>>>>> f075dd95d88619021f1462e85ce4e4bfad0bb486

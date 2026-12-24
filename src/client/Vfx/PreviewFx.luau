@@ -11,6 +11,8 @@
 --     turns over and flashes at the same moments as in the world;
 --   * a flat layer: a decal lying on the ground, growing and fading (rings, glows over the ground);
 --   * the ribbons of an aura: soft strokes along the same curves as in the world (Vfx/PreviewRibbons);
+--   * a trail with a shape of its own (`walk`): the marks, sparks, stars and curtains its steps leave, as if the figure
+--     ran on in a wide bend (Vfx/PreviewTrail);
 --   * the trail: the figure stands still, so its particles are born along a path behind it as if it had just run
 --     there, the older the farther back;
 --   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
@@ -18,8 +20,7 @@
 --   * the weapon's signature (2026-12-23): its own pieces (Util/WeaponFxLook), placed by Logic/WeaponFxMotion as in the game;
 --   * the worn light (2026-12-22): its own pieces (Util/LightLook), placed every frame by the function that moves them in
 --     the game (Logic/LightMotion), its halos as squares turned to the camera, long ones with the ribbon's texture in place of the ribbons;
---   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
---     circle, embers, ice shards) again every few seconds while it is tried on.
+--   * a level-up: the world's own scene (Logic/LevelUpScene through Vfx/LevelUpFx), again and again while it is tried on.
 -- Everything lives in a folder of the viewport and stops with the handle (a rebuild of the figure, the window closing).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,10 +31,14 @@ local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local LevelUpFx = require(script.Parent.LevelUpFx)
+local LevelUpScene = require(ReplicatedStorage.Shared.Logic.LevelUpScene)
 local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local LightMotion = require(ReplicatedStorage.Shared.Logic.LightMotion)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
 local PreviewRibbons = require(script.Parent.PreviewRibbons)
+local PreviewTrail = require(script.Parent.PreviewTrail)
+local RibbonLook = require(ReplicatedStorage.Shared.Util.RibbonLook)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
 local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
@@ -43,7 +48,7 @@ local PreviewFx = {}
 
 export type Handle = {
 	stop: () -> (),
-	replay: () -> (), -- the level-up's burst again now (its "Preview" button)
+	replay: () -> (), -- the level-up again now (its "Preview" button)
 }
 
 type Mote = {
@@ -78,17 +83,6 @@ type Disc = {
 	spin: number,
 }
 
-type Column = {
-	part: Part,
-	at: Vector3,
-	born: number,
-	life: number,
-	from: number,
-	to: number,
-	height: number,
-	alpha: number,
-}
-
 type Source = {
 	layer: CosmeticStyles.Layer,
 	c1: Color3,
@@ -99,7 +93,6 @@ type Source = {
 local WHITE = Color3.new(1, 1, 1)
 local MAX_MOTES = 220 -- motes alive at once in the preview
 local THIN = 0.05 -- studs: the depth of a mote's square, a ribbon piece's width
-local FEET = 3 -- studs from the root's centre down to the soles
 local DIRS = { up = Vector3.yAxis, down = -Vector3.yAxis }
 local HALF = math.log(2) -- ParticleEmitter.Drag: the speed halves `drag` times a second
 
@@ -163,7 +156,6 @@ function PreviewFx.start(
 	local motes: { Mote } = {}
 	local spare: { [string]: { Mote } } = {}
 	local discs: { Disc } = {}
-	local columns: { Column } = {}
 	local sources: { Source } = {}
 	local trails: { Source } = {}
 	local glows: { { BasePart } } = {}
@@ -284,11 +276,6 @@ function PreviewFx.start(
 		return m
 	end
 
-	-- the level-up's burst ----------------------------------------------------------------------------------
-	local levelDef = if levelUp then Cosmetics.get(levelUp) else nil
-	local look = if levelDef and levelDef.kind == "levelup" then CosmeticRules.levelUpStyle(levelDef) else nil
-	local nextBurst = 0.25 -- a moment after trying it on
-
 	local function disc(
 		at: Vector3,
 		key: string,
@@ -327,109 +314,66 @@ function PreviewFx.start(
 		})
 	end
 
-	local function column(
-		at: Vector3,
-		color: Color3,
-		from: number,
-		to: number,
-		height: number,
-		life: number,
-		alpha: number
-	)
-		local part = bare()
-		part.Shape = Enum.PartType.Cylinder
-		part.Material = Enum.Material.Neon
-		part.Color = color
-		part.Transparency = alpha
-		part.Parent = folder
-		table.insert(columns, {
-			part = part,
-			at = at,
-			born = clock,
-			life = life,
-			from = from,
-			to = to,
-			height = height,
-			alpha = alpha,
-		})
-	end
-
-	local function spray(
-		key: string,
-		color: Color3,
-		at: Vector3,
-		count: number,
-		speed: { number },
-		life: { number },
-		rise: number,
-		spread: number,
-		size: number
-	)
-		local share = PreviewFxPlan.SPEED_SHARE
+	-- the tried level-up: the world's own scene, drawn again and again. Its numbers are the world's: only its particles,
+	-- which a viewport does not draw, are motes here
+	local levelDef = if levelUp then Cosmetics.get(levelUp) else nil
+	local scene = if levelDef and levelDef.kind == "levelup"
+		then LevelUpScene.build(CosmeticRules.levelUpStyle(levelDef))
+		else nil
+	local show: LevelUpFx.Show? = nil
+	local shownSince, shownAt = 0, CFrame.identity
+	local nextShow = 0.25 -- a moment after trying it on
+	local function burst(b: LevelUpScene.Burst, count: number, frame: CFrame)
+		local box = b.box or { 0.2, 0.2, 0.2 }
+		local axis = if b.dir == -1 then -Vector3.yAxis else Vector3.yAxis
 		for _ = 1, count do
-			local vel = within(Vector3.yAxis, spread) * rng:NextNumber(speed[1], speed[2]) * share
+			local at = Vector3.new(
+				rng:NextNumber(-box[1], box[1]) / 2,
+				rng:NextNumber(-box[2], box[2]) / 2,
+				rng:NextNumber(-box[3], box[3]) / 2
+			)
 			emit(
-				key,
-				color,
-				1,
-				at,
-				vel,
-				Vector3.new(0, rise * share, 0),
-				rng:NextNumber(life[1], life[2]),
-				size,
-				{ 0, 1 }
+				b.texture,
+				Color3.fromHex(b.color),
+				0,
+				frame * at,
+				within(axis, math.rad(b.spread)) * rng:NextNumber(b.speed[1], b.speed[2]),
+				Vector3.new(0, b.rise, 0),
+				rng:NextNumber(b.life[1], b.life[2]),
+				b.size,
+				{ 1 - b.seen[1], 1 - b.seen[2] },
+				if b.color2 then Color3.fromHex(b.color2) else nil,
+				b.spin,
+				b.drag
 			)
 		end
 	end
-
-	local function burst()
+	local function stopShow()
+		if show then
+			show.destroy()
+			show = nil
+		end
+	end
+	local function playLevelUp(eye: Vector3)
 		local root = rootPart()
-		if not root or not look then
+		if not scene or not root then
 			return
 		end
-		local plan = PreviewFxPlan.burst(look.style)
-		local main = Color3.fromHex(look.color)
-		local second = Color3.fromHex(look.color2)
-		local scale = PreviewFxPlan.SPEED_SHARE
-		local feet = root.Position - Vector3.new(0, FEET, 0)
-		if plan.flash then
-			emit(
-				"glow",
-				main:Lerp(WHITE, 0.35),
-				1,
-				root.Position + Vector3.new(0, 0.5, 0),
-				Vector3.zero,
-				Vector3.zero,
-				0.3,
-				5 * scale,
-				{ 0.05, 1 }
-			)
+		if not show and clock >= nextShow then
+			local drop = RibbonLook.ground(root, model:FindFirstChildOfClass("Humanoid"))
+			local to = Vector3.new(eye.X - root.Position.X, 0, eye.Z - root.Position.Z)
+			local turn = if to.Magnitude > 0.1 then CFrame.lookAlong(Vector3.zero, -to) else CFrame.identity
+			shownAt = CFrame.new(root.Position + Vector3.new(0, drop, 0)) * turn
+			shownSince = clock
+			show = LevelUpFx.build(folder, scene, { view = true, particles = burst })
 		end
-		if plan.stars then
-			spray("star", second, feet + Vector3.new(0, 0.5, 0), 24, { 6, 15 }, { 0.9, 1.6 }, 3, 0.9, 0.5)
-		end
-		-- the opening wave (radius 7 in the world), then the "rings" style's three (5, 7, 9; 0.35 s apart)
-		for i = 0, plan.rings - 1 do
-			local radius = (if i == 0 then 7 else 3 + 2 * i) * scale
-			local color = if i == 0 or (i - 1) % 2 == 0 then main else second
-			task.delay(math.max(0, i - 1) * 0.35, function()
-				if not stopped then
-					disc(feet + Vector3.new(0, 0.06 + 0.01 * i, 0), "ring", color, 0.3, radius, 0.7, 0.1, 0)
-				end
-			end)
-		end
-		if plan.pillar then
-			column(feet, main, 1 * scale, 7 * scale, 14, 2.2, 0.15)
-			column(feet + Vector3.new(0, 0.1, 0), second, 4 * scale, 26 * scale, 0.3, 2.2, 0.2)
-		end
-		if plan.circle then
-			disc(feet + Vector3.new(0, 0.08, 0), "magicCircle", main, 6 * scale, 6 * scale, 2.2, 0.15, 0.8)
-		end
-		if plan.embers then
-			spray("glow", second, feet + Vector3.new(0, 1, 0), 18, { 6, 14 }, { 0.8, 1.4 }, 4, 0.7, 0.35)
-		end
-		if plan.shards then
-			spray("iceShard", second, feet + Vector3.new(0, 1, 0), 14, { 8, 16 }, { 0.6, 1.1 }, -18, 0.8, 0.45)
+		if show then
+			if clock - shownSince >= scene.seconds then
+				stopShow()
+				nextShow = clock + LevelUpScene.PAUSE
+			else
+				show.step(clock - shownSince, shownAt, shownAt, eye)
+			end
 		end
 	end
 
@@ -439,6 +383,7 @@ function PreviewFx.start(
 		return c1, Color3.fromHex(def.color2 or def.color)
 	end
 	local moveRibbons = nil
+	local moveTrail: PreviewTrail.Move? = nil
 	for _, kind in { "aura", "trail", "weapon" } do
 		local id = equipped[kind]
 		local def = if type(id) == "string" then Cosmetics.get(id) else nil
@@ -448,7 +393,12 @@ function PreviewFx.start(
 			else CosmeticStyles.get(def.id, kind)
 		if def and style then
 			local c1, c2 = colorsOf(def)
-			for _, l in style.layers do
+			local walk = if kind == "trail" then CosmeticLook.walkOf(def.id) else nil
+			if walk then
+				moveTrail = PreviewTrail.make(folder, walk)
+			end
+			local layers: { CosmeticStyles.Layer } = if walk then walk.layers else style.layers
+			for _, l in layers do
 				table.insert(if style.run then trails else sources, { layer = l, c1 = c1, c2 = c2, carry = 0 })
 			end
 			moveRibbons = moveRibbons or PreviewRibbons.make(folder, style, c1, c2)
@@ -655,6 +605,9 @@ function PreviewFx.start(
 		if root and moveRibbons then
 			moveRibbons(root, model:FindFirstChildOfClass("Humanoid"), clock, eye)
 		end
+		if root and moveTrail then
+			moveTrail(root, model:FindFirstChildOfClass("Humanoid"), dt, eye)
+		end
 		if root then
 			for _, source in sources do
 				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
@@ -669,7 +622,12 @@ function PreviewFx.start(
 				source.carry = carry
 				for _ = 1, n do
 					local u = rng:NextNumber(0, 1)
-					local x, z = PreviewFxPlan.trailPoint(u, clock)
+					local x, z
+					if moveTrail then
+						x, z = PreviewTrail.behind(u * PreviewTrail.LENGTH)
+					else
+						x, z = PreviewFxPlan.trailPoint(u, clock)
+					end
 					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, CosmeticStyles.FEET + 0.25, z))
 					spawn(source, root, place, u * source.layer.life[2] * 0.8)
 				end
@@ -750,10 +708,7 @@ function PreviewFx.start(
 				end
 			end
 		end
-		if look and clock >= nextBurst then
-			nextBurst = clock + PreviewFxPlan.REPEAT
-			burst()
-		end
+		playLevelUp(eye)
 		for i = #motes, 1, -1 do
 			local m = motes[i]
 			local t = (clock - m.born) / m.life
@@ -806,20 +761,6 @@ function PreviewFx.start(
 				d.decal.Transparency = d.alpha + (1 - d.alpha) * math.max(fade, fadeIn)
 			end
 		end
-		for i = #columns, 1, -1 do
-			local c = columns[i]
-			local t = (clock - c.born) / c.life
-			if t >= 1 then
-				c.part:Destroy()
-				table.remove(columns, i)
-			else
-				local eased = 1 - (1 - t) * (1 - t)
-				local width = c.from + (c.to - c.from) * eased
-				c.part.Size = Vector3.new(c.height, width, width)
-				c.part.CFrame = CFrame.new(c.at + Vector3.new(0, c.height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
-				c.part.Transparency = c.alpha + (1 - c.alpha) * eased
-			end
-		end
 	end)
 
 	return {
@@ -829,13 +770,15 @@ function PreviewFx.start(
 			end
 			stopped = true
 			connection:Disconnect()
+			stopShow()
 			for _, pair in glows do
 				pair[1]:Destroy()
 			end
 			folder:Destroy()
 		end,
 		replay = function()
-			nextBurst = clock
+			stopShow()
+			nextShow = clock
 		end,
 	}
 end

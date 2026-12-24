@@ -1,4 +1,4 @@
-"""Most Maga v4 (miasto.most-maga, R25): the footbridge to the Mage's spire, 66 long, rebuilt from miasto.mosty v03 (`mage`,
+"""Most Maga v5 (miasto.most-maga, R25; v5 R26: cut crystals): the footbridge to the Mage's spire, 66 long, rebuilt from miasto.mosty v03 (`mage`,
 branch zespol/miasto/mosty-v3, art/zespol/miasto/mosty/build.py; its helpers below are copied from there).
 
 One root node city_bridge_mage_01, meshes `city_bridge_mage_01_<part>__<RobloxMaterial>`, lights as empties
@@ -7,7 +7,7 @@ bridge (west end = the city's shore, 14; east end = the Mage's rock, 22), +Y = n
 on the water. The deck's profile (`top`) must stay equal to mage_top() of bridge_models.py.
 
 python3 art/zespol/miasto/most-maga/build.py [--out DIR] [--render 1,2,3] [--samples 48] [--width 1280] [--no-export]
-    [--collide]     (writes v4_kolizje.txt from the exported GLB: hand-laid boxes checked against the model, see collide())
+    [--collide]     (writes v5_kolizje.txt from the exported GLB: hand-laid boxes checked against the model, see collide())
 """
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
@@ -24,7 +24,7 @@ OUT = arg('--out', HERE)
 SHOTS = [s for s in arg('--render', '').split(',') if s]
 SAMPLES = int(arg('--samples', '48'))
 WIDTH = int(arg('--width', '1280'))
-VERSION = arg('--version', 'v4')
+VERSION = arg('--version', 'v5')
 # ------------------------------------------------------------------------------------------------ materials, mesh builder
 
 def clear():
@@ -44,6 +44,7 @@ def lin(hexc):
 MAT = {}
 RBX = {}
 RUNE = '#7FB8FF'
+RUNE_DIM = '#4A7FC4'
 WARM = '#FFB35C'
 V = Vector
 
@@ -77,7 +78,7 @@ def materials():
     mat('stone_wet', '#45474A', 'Slate', 0.6)
     mat('moss', '#3F6136', 'Grass', 0.95)
     mat('metal', '#1E1E22', 'SmoothPlastic', 0.45, 0.6)
-    mat('rune', RUNE, 'Neon', 0.3, emit=RUNE, estr=0.55)      # low, so the render shows #7FB8FF, not white
+    mat('rune', RUNE_DIM, 'Neon', 0.3, emit=RUNE_DIM, estr=0.55)      # v5: darker, also every other facet of the crystals
     mat('lantern', WARM, 'Neon', 0.4, emit=WARM, estr=2.2)
     mat('crystal', RUNE, 'Neon', 0.2, emit=RUNE, estr=0.8)
 
@@ -607,20 +608,45 @@ def plate(o, quad, y0, y1, m):
         o.bm.faces.new((a[k], b[k], b[k2], a[k2])).material_index = i
 
 
-def gem(o, c, r, h, m='crystal', sides=6, twist=0.0):
-    """Double-pointed crystal, one closed solid: a short prism between two long tips."""
-    c = V(c)
-    rows = []
-    for z in (-h * 0.12, h * 0.14):
-        rows.append([o.bm.verts.new(c + V((r * math.cos(twist + 2 * math.pi * k / sides), r * math.sin(twist + 2 * math.pi * k / sides), z)))
-                     for k in range(sides)])
-    lo, hi = o.bm.verts.new(c - V((0, 0, h * 0.42))), o.bm.verts.new(c + V((0, 0, h * 0.58)))
-    i = o.mi(m)
-    for k in range(sides):
-        k2 = (k + 1) % sides
-        o.bm.faces.new((rows[0][k], rows[0][k2], rows[1][k2], rows[1][k])).material_index = i
-        o.bm.faces.new((rows[0][k2], rows[0][k], lo)).material_index = i
-        o.bm.faces.new((rows[1][k], rows[1][k2], hi)).material_index = i
+CUTS = random.Random(77)
+
+
+def shard(o, base, axis, h, r, sides=5, foot=0.35, both=False):
+    """A cut crystal: a prism of uneven facets, its end bevelled to a small slanted face off the axis (both = the lower end
+    too; otherwise its open foot sits `foot` deep in the stone). Neon has no shading in the game, so the facets are told apart
+    by two colours: every other one is `rune`, the darker blue."""
+    q = V((0, 0, 1)).rotation_difference(V(axis).normalized()).to_matrix()
+    base = V(base)
+    tw = CUTS.uniform(0, 6.28)
+    an = [tw + 2 * math.pi * (k + CUTS.uniform(-0.24, 0.24)) / sides for k in range(sides)]
+    sl, off = CUTS.uniform(0, 6.28), r * 0.3
+
+    def ring(rad, z, slant, shift=0.0):
+        return [o.bm.verts.new(base + q @ V((r * rad * math.cos(a) + shift * math.cos(sl), r * rad * math.sin(a) + shift * math.sin(sl),
+                                             z + slant * r * math.cos(a - sl)))) for a in an]
+    rows = [ring(0.36, 0, 0.4, -off), ring(0.94, h * 0.26, 0.35)] if both else [ring(0.86, -foot, 0)]
+    rows += [ring(1.0, h * 0.72, -0.5), ring(0.42, h - 0.2 * r, -0.45, off)]
+    lit, dim = o.mi('crystal'), o.mi('rune')
+    for j, (lo, hi) in enumerate(zip(rows, rows[1:])):
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            o.bm.faces.new((lo[k], lo[k2], hi[k2], hi[k])).material_index = lit if (k + (j == len(rows) - 2)) % 2 else dim
+    o.bm.faces.new(rows[-1]).material_index = lit
+    if both:
+        o.bm.faces.new(list(reversed(rows[0]))).material_index = dim
+
+
+def claw(o, x, y, a, pts, s, m='stone_dark'):
+    """A stone claw: pts = (distance, z) of its outer edge from the foot up, its last point the tip; 7 triangles, open where it
+    meets the crystal's foot."""
+    d, t = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0))
+    c = V((x, y, 0))
+    (u0, z0), (u1, z1), (u2, z2) = pts
+    P = [c + d * u0 - t * s + V((0, 0, z0)), c + d * u0 + t * s + V((0, 0, z0)), c + d * u1 - t * s * 0.8 + V((0, 0, z1)),
+         c + d * u1 + t * s * 0.8 + V((0, 0, z1)), c + d * u2 + V((0, 0, z2)), c + d * (u0 * 0.55) + V((0, 0, z0 + (z1 - z0) * 0.9))]
+    v = [o.bm.verts.new(p_) for p_ in P]
+    for f in ((0, 1, 3, 2), (2, 3, 4), (1, 5, 3), (3, 5, 4), (0, 2, 5), (2, 4, 5)):
+        o.bm.faces.new([v[i] for i in f]).material_index = o.mi(m)
 
 
 def rune_mark(o, c, axis, out, w, h, kind):
@@ -644,42 +670,21 @@ def rune_mark(o, c, axis, out, w, h, kind):
 CROWNS = random.Random(41)
 
 
-def crown(o, x, y, z, r, h, claws=4):
-    """A crystal in a low iron collar on the shaft's top z: four short claws on the shaft's faces (0.4 of the crystal), the
-    crystal turned and stretched (+-15%) by chance. Returns the crystal's middle."""
-    square(o, x, y, z - 0.05, z + 0.28, r * 2.1, r * 2.5, 'stone_a')
-    h *= CROWNS.uniform(0.85, 1.15)
-    for k in range(claws):
-        a = 2 * math.pi * k / claws
-        dx, dy = math.cos(a), math.sin(a)
-        q = [(r * 0.8, z + 0.2), (r * 1.25, z + 0.2), (r * 1.42, z + h * 0.24), (r * 1.12, z + h * 0.4)]
-        s = r * 0.24
-        lo = [o.bm.verts.new((x + dx * u - dy * s, y + dy * u + dx * s, w)) for u, w in q]
-        hi = [o.bm.verts.new((x + dx * u + dy * s, y + dy * u - dx * s, w)) for u, w in q]
-        i = o.mi('metal')
-        o.bm.faces.new(lo).material_index = i
-        o.bm.faces.new(list(reversed(hi))).material_index = i
-        for j in range(4):
-            j2 = (j + 1) % 4
-            o.bm.faces.new((lo[j], lo[j2], hi[j2], hi[j])).material_index = i
-    # the shard: a stout prism that widens upwards, its point off the axis, so it does not read as an arrowhead
-    c = V((x, y, z + 0.2 + h * 0.5))
-    tw, n = CROWNS.uniform(0, math.pi), 6
-    lean = V((CROWNS.uniform(-0.35, 0.35) * r, CROWNS.uniform(-0.35, 0.35) * r, 0))
-    rings = []
-    for rad, zz, off in ((0.78, 0.0, 0.0), (1.02, 0.52, 0.5)):
-        rings.append([o.bm.verts.new(V((x, y, z + 0.2)) + lean * off +
-                                     V((r * rad * math.cos(tw + 2 * math.pi * k / n), r * rad * math.sin(tw + 2 * math.pi * k / n),
-                                        h * (zz + (0.09 * math.sin(tw + 2 * math.pi * k / n) if zz else 0)))))
-                      for k in range(n)])
-    tip = o.bm.verts.new(V((x, y, z + 0.2 + h)) + lean * 1.6)
-    i = o.mi('crystal')
-    o.bm.faces.new(list(reversed(rings[0]))).material_index = i
-    for k in range(n):
-        k2 = (k + 1) % n
-        o.bm.faces.new((rings[0][k], rings[0][k2], rings[1][k2], rings[1][k])).material_index = i
-        o.bm.faces.new((rings[1][k], rings[1][k2], tip)).material_index = i
-    return c
+def crown(o, x, y, z, r, h):
+    """v5: a cluster of four cut crystals of uneven height and lean, grown out of a dark stone setting on the shaft's top z:
+    a flared cup and four stone claws that reach over the crystals' feet. Returns the middle of the cluster."""
+    square(o, x, y, z - 0.05, z + 0.3, r * 2.1, r * 2.75, 'stone_dark')
+    h *= CROWNS.uniform(0.92, 1.1)
+    z0, a0 = z + 0.3, CROWNS.uniform(0, 6.28)
+    shard(o, (x + 0.08 * r, y, z0), (CROWNS.uniform(-0.1, 0.1), CROWNS.uniform(-0.1, 0.1), 1), h * 0.94, r * 0.56, 6)
+    for k, (hh, rr, lean) in enumerate(((0.66, 0.4, 0.24), (0.5, 0.36, 0.42), (0.36, 0.3, 0.55))):
+        a = a0 + k * 2.1 + CROWNS.uniform(-0.3, 0.3)
+        d = V((math.cos(a), math.sin(a), 0))
+        shard(o, V((x, y, z0)) + d * r * 0.62, d * lean + V((0, 0, 1)), h * hh * CROWNS.uniform(0.9, 1.1), r * rr)
+    for k in range(4):
+        q = CROWNS.uniform(0.85, 1.2)
+        claw(o, x, y, math.pi / 2 * k + math.pi / 4, [(r * 1.45, z + 0.29), (r * 1.62, z + 0.3 + h * 0.15 * q), (r * 1.12, z + 0.3 + h * 0.34 * q)], r * 0.36)
+    return V((x, y, z + 0.2 + h * 0.5))
 
 
 def streaks(o, p, q, out, rr, z0=-0.8, lo=0.7, hi=2.0, off=0.05):
@@ -837,7 +842,7 @@ def mage():
                      (cx + xa + (inx if xa else 0), za - (0 if xa else 0.62))], yn - sgn * 0.2, yn + sgn * 0.5, 'stone_b')
         o.box((cx, yn + sgn * 0.45, 9.1), (3.5, 1.5, 0.5), 'stone_b')
         for dx, lean, h, r in ((-0.55, -0.3, 2.3, 0.3), (0.05, 0.04, 3.6, 0.42), (0.62, 0.32, 1.9, 0.27)):
-            o.crystal(V((cx + dx, yn + sgn * 0.55, 9.6)), (lean, sgn * 0.12, 1), h, r, 'crystal', 5)
+            shard(o, V((cx + dx, yn + sgn * 0.55, 9.6)), (lean, sgn * 0.12, 1), h, r)
         yp = sgn * 7.75
         faces = [('x', -1), ('x', 1), ('y', sgn)]
         c = obelisk(o, cx, yp, zd + 0.5, 6.6, 1.75, 1.2, 2.6, faces)
@@ -897,8 +902,8 @@ def mage():
             y, z, s = [(p + q_) / 2 for p, q_ in zip(horn[k], horn[k + 1])]
             for out in (-1, 1):
                 rune_mark(o, (gx + out * s * 0.46, sgn * y, z), 'x', out, s * 0.45, 0.95, 0 if k == 1 else 1)
-        o.crystal(V((gx, sgn * 9.3, 22.6)), (0.1, sgn * 0.25, 1), 3.4, 0.5, 'crystal', 5)
-        o.crystal(V((gx - 1.1, sgn * 9.3, 22.5)), (-0.3, sgn * 0.3, 1), 2.1, 0.32, 'crystal', 5)
+        shard(o, V((gx, sgn * 9.3, 22.6)), (0.1, sgn * 0.25, 1), 3.4, 0.5, foot=0.6)
+        shard(o, V((gx - 1.1, sgn * 9.3, 22.5)), (-0.3, sgn * 0.3, 1), 2.1, 0.34, foot=0.6)
     # the inner walls of the arches: damp over the water, a few proud blocks in the vault
     for s in spans:
         for x, out in ((s.xa, 1), (s.xb, -1)):
@@ -917,8 +922,11 @@ def mage():
             for q in ((dn[0], dn[1], dn[3], dn[2]), (up[0], up[1], dn[1], dn[0]), (up[1], up[3], dn[3], dn[1]),
                       (up[3], up[2], dn[2], dn[3]), (up[2], up[0], dn[0], dn[2])):
                 o.bm.faces.new(q).material_index = m
-    gem(o, (gx, 0, 35.8), 1.0, 5.4, twist=0.3)
-    B.light((gx, 0, 34.6), RUNE, 20, 1.3)
+    # over the way: a cut crystal 40% smaller than v4's, between the horns' tips and above, two splinters beside it
+    shard(o, (gx - 0.1, 0.12, 35.58), (0.1, -0.12, 1), 3.24, 0.66, 6, both=True)
+    shard(o, (gx + 0.15, -0.95, 36.95), (-0.1, -0.3, 1), 1.35, 0.24, both=True)
+    shard(o, (gx - 0.1, 0.85, 37.3), (0.15, 0.35, 1), 1.0, 0.2, both=True)
+    B.light((gx, 0, 36.9), RUNE, 20, 1.3)
     B.light((-30.0, 0, 20.0), WARM, 20, 1.6)
 
     # the deck: big worn slabs, dark joints, four in a row
@@ -1342,13 +1350,14 @@ def collide(glb, path):
         len(it['slabs']), len(boxes), len(it['boxes']), holes, blocked, low, wet))
     assert holes == blocked == low == wet == 0
     it['boxes'] = sorted(boxes, key=lambda c: (c['z'][0], c['x'][0], c['y'][0]))
+    ns['READY'] = []      # else write() appends the game's present entry of this very bridge
     ns['write']([it])
     lines = open(path).read().split('\n')
     a, b = lines.index('\tmostMaga = {'), lines.index('}')
     with open(path, 'w') as f:
         f.write('-- Fragment do src/shared/Data/Town/BridgeModels.luau (wpis mostMaga), policzony z %s funkcja bridge() z '
                 'tools/kit/bridge_models.py; pudelka ulozone w build.py collide()\n' % os.path.basename(glb))
-        f.write('\n'.join(lines[a:b]) + '\n')
+        f.write('\n'.join(lines[a:b]).replace('model = "city_bridge_mage_01"', 'model = "city_bridge_mage_02"') + '\n')
 
 
 VIEWS = {   # camera, target, lens
