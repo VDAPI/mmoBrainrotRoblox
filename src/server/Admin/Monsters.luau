@@ -119,11 +119,10 @@ commands.killall = function(player, args)
 				-- ends its event as a failure without rewards (WorldEventService), a wave monster counts as dead.
 				if monster.model:GetAttribute("WorldEvent") ~= nil then
 					MonsterService.Despawn(monster)
-				else
-					monster.invulnerable = false
-					monster:TakeDamage(monster.hp + 1, player)
+					count += 1
+				elseif monster:Slay(player) then
+					count += 1
 				end
-				count += 1
 			end
 		end
 		reply(player, "admin.killall.ok", { count = count })

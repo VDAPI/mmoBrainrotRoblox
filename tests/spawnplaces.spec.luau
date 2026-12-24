@@ -9,6 +9,10 @@ local Areas = require("../src/shared/Data/Areas")
 local Combat = require("../src/shared/Data/Combat")
 local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
 local Maps = require("../src/shared/Data/Maps")
+local AshenPatrol = require("../src/shared/Logic/AshenPatrol")
+local GroupSpots = require("../src/shared/Logic/GroupSpots")
+local PackMove = require("../src/shared/Logic/PackMove")
+local PullModel = require("../tools/PullModel")
 local Rng = require("../src/shared/Logic/Rng")
 local SpawnPlaces = require("../src/shared/Logic/SpawnPlaces")
 local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
@@ -48,7 +52,7 @@ describe("Spawn places (owner 2026-12-23)", function()
 				local taken: { { number } } = {}
 				for _ = 1, 8 do
 					local x, z = SpawnPlaces.spot(def, area, size, rng, taken, nil, nil)
-					table.insert(taken, { assert(x, area.id), assert(z, area.id) })
+					table.insert(taken, { (assert(x, area.id)), (assert(z, area.id)) })
 				end
 				local crowd: SpawnPlaces.Crowd? = nil
 				for n = 1, 40 do
@@ -120,5 +124,195 @@ describe("Spawn places (owner 2026-12-23)", function()
 			expect(AreaSpawns.nearRoad(def.roads, s.x1, s.z1, 14)).toBe(true)
 			expect(AreaSpawns.nearRoad(def.roads, s.x2, s.z2, 14)).toBe(true)
 		end
+	end)
+end)
+
+-- Owner 2026-12-24 (Studio): one hit at the wolves' camp brought six wolves on a level 3-5 player.
+describe("Packs of a hunting ground (one hit, one pack)", function()
+	it("brings at most 3 monsters up to level 20 and 4 above, wherever the standing groups come back", function()
+		for mapId, def in Areas.byMap do
+			local rows = PullModel.run(mapId, 4)
+			for _, area in (def :: any).areas do
+				local row = rows[area.id]
+				local limit = if area.lv[2] <= 20 then 3 else 4
+				expect(SpawnerPlan.limit(area)).toBe(limit)
+				expect(`{area.id} no place {row.failed}`).toBe(`{area.id} no place 0`)
+				if row.most > limit then
+					error(`{area.id}: a hit brings {row.most} ({row.who})`)
+				end
+			end
+		end
+	end)
+
+	it("keeps every group itself within the limit, but for the Frost Peaks' walking packs (level 70 and up)", function()
+		for mapId in Areas.byMap do
+			for _, e in PullModel.plan(mapId) do
+				if not e.area and not e.data.herd then
+					continue -- hideouts, passes, tunnels: designed encounters off the grounds
+				end
+				if e.data.herd then
+					expect(mapId).toBe("frostpeak")
+					expect(e.data.level.min >= 70 and e.maxSize <= 8).toBe(true)
+				elseif e.maxSize > SpawnerPlan.limit(e.area) then
+					error(`{e.data.id}: {e.maxSize}`)
+				end
+			end
+		end
+	end)
+
+	it("leaves a ground as many monsters as before, or a few less, never more", function()
+		local function mean(list: { { [number]: number } }): number
+			local sum = 0
+			for _, sizes in list do
+				sum += GroundSpawns.meanSize(sizes)
+			end
+			return sum
+		end
+		for _, limit in { 3, 4 } do
+			for _, first in { 0, 1, 2, 3 } do
+				for low = 1, 7 do
+					for high = low, 8 do
+						local sizes = { [low] = 1, [high] = 1 }
+						local parts = SpawnerPlan.divide(sizes, limit, if first > 0 then first else nil)
+						local before, after = GroundSpawns.meanSize(sizes), mean(parts)
+						expect(after <= before + 1e-6).toBe(true)
+						expect(after > before - 1.01).toBe(true)
+						for _, part in parts do
+							for n, w in part do
+								expect(w == 0 or (n >= 1 and n <= limit)).toBe(true)
+							end
+						end
+					end
+				end
+			end
+		end
+		-- and on the live grounds: every group's packs together, by its id
+		for _, area in Areas.byMap.meadows.areas do
+			local ground = assert(GroundSpawns.rules("meadows")).grounds[area.id]
+			local members, groups = 0, 0
+			for _, e in PullModel.plan("meadows") do
+				if e.area == area and e.variant == "normal" then
+					members += GroundSpawns.meanSize(assert(SpawnerPlan.sizesOf(e)))
+					groups += 1
+				end
+			end
+			expect(groups > ground.groups).toBe(true)
+			expect(members <= ground.groups * 6.6 and members >= ground.groups * 4).toBe(true)
+		end
+	end)
+
+	it("keeps a camp's other packs beside its seat", function()
+		local n = 0
+		for _, e in PullModel.plan("meadows") do
+			local near = e.data.near
+			if near then
+				n += 1
+				expect(e.data.kind ~= nil and e.data.post == nil).toBe(true)
+				local camp = assert(WorldModels.camp(e.area.id))
+				expect(near).toEqual({ camp.door[1], camp.door[2] })
+			end
+		end
+		expect(n >= 9).toBe(true)
+	end)
+end)
+
+describe("Members of a group (Logic/GroupSpots)", function()
+	it("measures a wolf at 6-7 studs, an Elite larger, a mammoth as the largest", function()
+		expect(GroupSpots.body("wolf")).toBeBetween(6, 7)
+		expect(GroupSpots.body("wolf", "elite") > GroupSpots.body("wolf") * 1.2).toBe(true)
+		expect(GroupSpots.body("iceMammoth") > GroupSpots.body("yeti")).toBe(true)
+	end)
+
+	-- the least room between two members' bodies when both stroll towards each other
+	local function gapOf(places: { any }): number
+		local least = math.huge
+		for i, a in places do
+			for k = i + 1, #places do
+				local b = places[k]
+				local d = math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+				least = math.min(least, d - (a.body + b.body) / 2 - a.stroll - b.stroll)
+			end
+		end
+		return least
+	end
+
+	it(
+		"stands no two members closer than their bodies, on every ground, with the Elite and on cramped ground",
+		function()
+			for mapId in Areas.byMap do
+				local rng = Rng.new(Rng.seedOf(`spots:{mapId}`))
+				for _, e in PullModel.plan(mapId) do
+					local kinds: { string } = {}
+					local from = if e.data.herd
+						then e.data.herd.kinds
+						elseif e.data.kind then { e.data.kind }
+						elseif e.area then e.area.kinds
+						else e.kinds
+					local leader = if e.leader then from[1] else nil
+					for _ = 1, e.maxSize - (if leader then 1 else 0) do
+						table.insert(kinds, rng:pick(from))
+					end
+					local variant = e.variant
+					local largest = GroupSpots.largest(kinds, variant, leader)
+					local all = table.clone(kinds)
+					if leader then
+						table.insert(all, 1, leader)
+					end
+					local turn = rng:float(0, 6.28)
+					for _, wall in { math.huge, largest * 0.8 } do -- open ground; a wall beside the middle
+						local places: { any } = {}
+						for i, kind in all do
+							local body = GroupSpots.body(kind, if leader and i == 1 then "elite" else variant)
+							local at, stroll = GroupSpots.pick(0, 0, #all, largest, body, turn, places, function(x, z)
+								return if x < wall then { x, z } else nil
+							end)
+							local p = assert(at, `{e.data.id}: no place for member {i} of {#all}`)
+							table.insert(places, { x = p[1], z = p[2], body = body, stroll = stroll })
+						end
+						if gapOf(places) < -1e-6 then
+							error(`{e.data.id}: bodies {-gapOf(places)} studs into each other`)
+						end
+					end
+				end
+			end
+		end
+	)
+
+	it("keeps a walking pack's members a body apart in every formation", function()
+		local function least(n: number, at: (i: number) -> (number, number)): number
+			local best = math.huge
+			for i = 1, n do
+				for k = i + 1, n do
+					local ax, az = at(i)
+					local bx, bz = at(k)
+					best = math.min(best, math.sqrt((ax - bx) ^ 2 + (az - bz) ^ 2))
+				end
+			end
+			return best
+		end
+		local s = GroupSpots.spacing(GroupSpots.body("wolf"))
+		for n = 2, 8 do
+			expect(least(n, function(i)
+				return GroundSpawns.slot(i, 0.6, 0.8, s / GroundSpawns.SLOT_NEAR)
+			end) >= s - 1e-6).toBe(true)
+			expect(least(n, function(i)
+				return PackMove.formation(i, n, s)
+			end) >= s - 1e-6).toBe(true)
+			expect(least(n, function(i)
+				return AshenPatrol.slot(i, s)
+			end) >= s - 1e-6).toBe(true)
+			expect(least(n, function(i)
+				return GroupSpots.gridAt(i, s)
+			end) >= s - 1e-6).toBe(true)
+		end
+	end)
+
+	it("lets a walking pack rest only where its whole formation has room", function()
+		local function west(x: number, _z: number): boolean
+			return x < 10
+		end
+		expect(PackMove.roomy(0, 0, 1, 12, west)).toBe(true)
+		expect(PackMove.roomy(0, 0, 4, 12, west)).toBe(false)
+		expect(PackMove.roomy(-20, 0, 4, 12, west)).toBe(true)
 	end)
 end)

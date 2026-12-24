@@ -130,7 +130,7 @@ commands.kill = function(player, args: { string })
 		if not target then
 			reply(player, "admin.kill.noTarget")
 		elseif target.kind == "monster" then
-			target.monster:TakeDamage(target.monster.hp + 1, player)
+			target.monster:Slay(player)
 		elseif target.player then
 			DeathService.Kill(target.player)
 		end

@@ -14163,4 +14163,18 @@ for _, axis in { "x", "z" } do
 	M.reasons[key] = list
 end
 
+-- Camps (owner 2026-12-24): small packs instead of one large group, members a body apart
+M.reasons["Combat:pullLimit*"] = {
+	{
+		session = "2026-12-24",
+		why = "owner (Studio): one hit at the wolves' camp pulled six; a pack holds at most 3 monsters on grounds up to level 20 and 4 above, the ground's total stays",
+	},
+}
+M.reasons["Combat:placeWander"] = {
+	{
+		session = "2026-12-24",
+		why = "owner (Studio): the camp's wolves stood inside one another; a member strolls 2.5 studs round its own place (Logic/GroupSpots)",
+	},
+}
+
 return M
