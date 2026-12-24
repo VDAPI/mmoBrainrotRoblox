@@ -8886,3 +8886,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   zmian, dawny wygląd zostaje zastępnikiem do wgrania modeli. Gorset leży nad trenem; żadna fryzura nie znika. Barwi się nocny granat.
   `ui_shop_10.png` jest pełny (9 ikon R12–R15) i gotowy do wgrania. `import_ui.py` przestawia ramkę mapy miasta (800 -> 1200): cofnięte, bo
   obraz mapy jest jeszcze stary.
+- 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
+  więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
+  sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.

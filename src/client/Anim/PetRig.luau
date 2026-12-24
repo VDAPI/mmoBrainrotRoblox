@@ -14,6 +14,7 @@ export type Rig = {
 	motion: PetMotion.Instance,
 	bones: { [string]: Bone },
 	posed: QuadPose.Posed, -- the last frame (PetRig.jointAt)
+	rest: { [string]: CFrame }, -- every bone at rest in the pet root's space
 	flies: boolean, -- the motion leans and bobs a flyer itself
 }
 
@@ -40,9 +41,11 @@ function PetRig.new(pet: Model, seed: number): Rig?
 	end
 	local space = root.CFrame
 	local data: { [string]: QuadPose.Bone } = {}
+	local rest: { [string]: CFrame } = {}
 	for name, bone in byName do
 		local rel = space:ToObjectSpace(bone.WorldCFrame)
 		local parent = bone.Parent
+		rest[name] = rel
 		data[name] = {
 			rest = toMat(rel),
 			pos = { rel.X, rel.Y, rel.Z },
@@ -53,7 +56,7 @@ function PetRig.new(pet: Model, seed: number): Rig?
 	if not motion then
 		return nil
 	end
-	return { motion = motion, bones = byName, posed = {}, flies = PetMotion.flies(motion) }
+	return { motion = motion, bones = byName, posed = {}, rest = rest, flies = PetMotion.flies(motion) }
 end
 
 -- One frame: the motion's Transforms written to the bones.

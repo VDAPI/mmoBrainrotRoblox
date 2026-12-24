@@ -24,6 +24,7 @@ PetModels.MODEL = table.freeze({
 	pet_s2_wolfpup = "pet_pup_wolf",
 	pet_s2_duskwolf = "pet_wolf_dusk",
 	pet_s2_nightowl = "pet_nightowl",
+	pet_dragon = "pet_drake", -- postac.pet_smok (R15, 2026-12-24): the remade dragon
 } :: { [string]: string })
 
 -- A model name -> the model used while it is not in Assets.Pets.
@@ -34,6 +35,7 @@ PetModels.FALLBACK = table.freeze({
 	pet_pup_snow = "pet_hound",
 	pet_pup_wolf = "pet_hound",
 	pet_nightowl = "pet_owl",
+	pet_drake = "pet_dragon", -- the first dragon, with its own lids and no breath
 } :: { [string]: string })
 
 -- Colours no look sets (look colours win when the look has the key).
