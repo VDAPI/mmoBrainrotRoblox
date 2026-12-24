@@ -17,7 +17,7 @@ local TownEdges = {}
 
 TownEdges.GAP = { 6, 18 } -- studs between two clumps of a run ...
 TownEdges.BREAK = { 28, 60 } -- ... and now and then a stretch without any
-TownEdges.HALF = 1.8 -- half a clump's length along the edge
+TownEdges.HALF = 2.4 -- half a clump's length along the edge
 TownEdges.LEVEL = 0.4 -- the most the ground varies under it
 
 local PAVED: { [string]: boolean } = { Cobblestone = true, Pavement = true, Limestone = true }
@@ -60,7 +60,7 @@ function TownEdges.place(city: any): { { Clump } }
 			if not PAVED[surface(ax - nx * 0.9, az - nz * 0.9)] or surface(ax + nx, az + nz) ~= TownTerrain.LAWN then
 				return false
 			end
-			for _, out in { -0.7, 0.7 } do
+			for _, out in { -0.9, 0.9 } do
 				local h = TownTerrain.heightAt(ax + nx * out, az + nz * out)
 				low, high = math.min(low, h), math.max(high, h)
 			end

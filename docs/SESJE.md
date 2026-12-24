@@ -18701,3 +18701,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Data/PetModels`, `Data/PetRigs`, `Logic/PetMotion`, `Util/CosmeticLook`, `Data/Cosmetics` (kolory), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`,
   obrazek Duszka na wiki. Paczka: `garderoba/do_importu/R17-zbroje-duszek`. Bez Studio.
 - Lagi: `PetController`, `CosmeticFxController`, `TrailController` (rzadsza praca z daleka i na postoju).
+
+## 2026-12-24 miasto R30: pomnik na wyższym cokole, brzegi bruku
+- `city_pathsquare_01` v5 (podmieniany plik): cokół z misami ognia, próg schodów w bruku; `city_edge_tuft_01..03`: `Logic/TownEdges`,
+  `TownGen/Edges`, `Data/Town/edges`, `tests/townedges.spec`. Szyldy Kuźni i Ratusza dalej od wejść. Pliki i `CO-WGRAC-miasto-R30.txt`
+  w `art/zespol/miasto/do_importu/`. Bez Studio.

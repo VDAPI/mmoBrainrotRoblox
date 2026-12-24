@@ -1006,6 +1006,17 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		).toBe(true)
 	end)
 
+	T.it("the wardrobe's set tile: up to 172 px, never under the shelf's tile, a taller one too", function()
+		T.expect(GearLayout.wardrobeSetHeight(150, 130)).toBe(150)
+		T.expect(GearLayout.wardrobeSetHeight(400, 130)).toBe(172)
+		T.expect(GearLayout.wardrobeSetHeight(90, 130)).toBe(130)
+		T.expect(GearLayout.wardrobeSetHeight(400, 199)).toBe(199) -- threw: a clamp from 199 to 172
+		-- the real PC tile is such a one (the shelf of sets is built there too, hidden)
+		local pc = GearLayout.wardrobe({ w = 1200, h = 700 }, false, false)
+		T.expect(GearLayout.wardrobeSetHeight(pc.shelf.bottom - pc.shelf.top, pc.tile.h) >= pc.tile.h).toBe(true)
+		T.expect(pc.tile.h > GearLayout.WARDROBE.setMax).toBe(true)
+	end)
+
 	T.it("the wardrobe: two full rows on PC, a row and a part of the next on a phone, the sets in view", function()
 		local W = GearLayout.WARDROBE
 		-- under the title band, the window's whole width (it lays out the wood round the board too)

@@ -26,8 +26,6 @@ miejsca, najpierw maleją marginesy, potem znikają nazwy klas i podpis „Imię
 - **Pod podglądem:** „Losuj”, „Cofnij”, a po prawej dwa okrągłe przyciski: miecz (dymek „Pokaż atak”, raz pierwsza
   umiejętność klasy, jak dziś) i obrót. **Pod klasami:** mały przełącznik „Strój gry | Mój awatar”, działa jak dziś
   (ustawienie konta `robloxAvatar`). Oba są tylko w kreatorze; w oknie „Wygląd” ich nie ma, strój przełącza garderoba.
-- **Postać** (tylko kreator, pierwsza i otwarta na start; 2026-12-24): 5 gotowych postaci klasy w jednym rzędzie, obrazy z `ui_heroes_*`
-  z nazwą na dole; na PC nad nimi jedno zdanie podpowiedzi. Kadr podglądu jak w Sylwetce.
 - **Twarz:** 8 twarzy (4×2, kadr od brwi do brody, prawie na wprost), 6 brwi (sam pas oczu), 8 kolorów oczu, 16 odcieni skóry. Na telefonie przewija się całość.
 - **Telefon:** widać kawałek następnego rzędu, żeby było jasne, że lista się przewija. Kafelek fryzury ok. 106×122, 6 w rzędzie.
   Lista otwiera się na wybranej rzeczy. Sylwetki przewijają się w bok, suwaki stoją obok nich.

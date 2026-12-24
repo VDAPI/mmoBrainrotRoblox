@@ -79,8 +79,6 @@ LookLayout.K = table.freeze({
 	heading = 24, -- the line over a second grid
 	columns = 6,
 	columnsFace = 4,
-	columnsHero = 5, -- every hero of the class in one row, never a scroll
-	hint = 24, -- the line over them (not on a phone)
 	tileMin = 92,
 	brows = 58,
 	section = 12, -- between a grid and the row under it
@@ -96,17 +94,10 @@ LookLayout.K = table.freeze({
 })
 
 -- Height over width of a tile.
-LookLayout.TALL = table.freeze({
-	hero = 2.35,
-	face = 0.89,
-	hair = 1.168,
-	beard = 1.168,
-	detail = 1.168,
-	paint = 1.168,
-	body = 2.67,
-}) :: {
-	[string]: number,
-}
+LookLayout.TALL =
+	table.freeze({ face = 0.89, hair = 1.168, beard = 1.168, detail = 1.168, paint = 1.168, body = 2.67 }) :: {
+		[string]: number,
+	}
 
 local function rect(left: number, top: number, right: number, bottom: number): Rect
 	return { left = left, top = top, right = right, bottom = bottom }
@@ -185,34 +176,23 @@ function LookLayout.cover(window: Window): { top: number, bottom: number }
 	}
 end
 
--- The tabs: a picture and a name each. `words`: the names' widths; `art`: whose pictures are loaded. Returns each tab's
--- width and the padding at its ends, less than usual where all of them would not fit, and whether the
--- pictures have room (not on the narrowest phone with six tabs).
-LookLayout.TAB =
-	table.freeze({ least = 4, icon = 28, iconCompact = 22, space = 8, spaceCompact = 5, pad = 15, gap = 4 })
+-- The tabs: a picture and a name each. `words`: the names' widths; `art`: the pictures are loaded. Returns each tab's
+-- width and the padding at its ends, less than usual where five of them would not fit.
+LookLayout.TAB = table.freeze({ icon = 28, iconCompact = 22, space = 8, spaceCompact = 5, pad = 15, gap = 4 })
 
-function LookLayout.tabWidths(
-	width: number,
-	words: { number },
-	art: { boolean },
-	compact: boolean
-): ({ number }, number, boolean)
+function LookLayout.tabWidths(width: number, words: { number }, art: boolean, compact: boolean): ({ number }, number)
 	local B = LookLayout.TAB
-	local icon = if compact then B.iconCompact + B.spaceCompact else B.icon + B.space
+	local icon = if not art then 0 elseif compact then B.iconCompact + B.spaceCompact else B.icon + B.space
 	local total = (#words - 1) * B.gap
-	local pictures = 0
-	for i, w in words do
-		total += math.ceil(w)
-		pictures += if art[i] then icon else 0
+	for _, w in words do
+		total += math.ceil(w) + icon
 	end
-	local drawn = total + pictures + 2 * B.least * #words <= width
-	total += if drawn then pictures else 0
 	local pad = math.clamp(math.floor((width - total) / (2 * math.max(1, #words))), 2, B.pad)
 	local out: { number } = {}
 	for i, w in words do
-		out[i] = math.ceil(w) + (if drawn and art[i] then icon else 0) + 2 * pad
+		out[i] = math.ceil(w) + icon + 2 * pad
 	end
-	return out, pad, drawn
+	return out, pad
 end
 
 -- The creator's row under the boards: "Imię bohatera", the field with its status inside at the right, the dice, "Utwórz
@@ -247,7 +227,7 @@ end
 -- A page of choices ------------------------------------------------------------------------------------------------
 
 export type Section = {
-	field: string, -- a field of the look, "body" = the silhouettes, "hero" = the ready-made heroes
+	field: string, -- a field of the look, "body" = the silhouettes
 	kind: "tiles" | "strip" | "swatches",
 	label: Rect?, -- the row's name
 	left: number, -- the first cell
@@ -268,7 +248,6 @@ export type Page = {
 	-- sideways when their cells are wider than the page
 	pinned: Section?,
 	sliders: { Rect }, -- the body's three
-	hint: Rect?, -- the line over the heroes
 }
 
 export type PageOptions = {
@@ -282,7 +261,6 @@ export type PageOptions = {
 type Contents = { tiles: { string }, strip: string?, swatches: { string }, pinned: string? }
 
 local PAGES: { [string]: Contents } = {
-	hero = { tiles = { "hero" }, swatches = {} },
 	face = { tiles = { "face" }, strip = "brows", swatches = { "eyes", "skin" } },
 	hair = { tiles = { "hair" }, swatches = {}, pinned = "hairColor" },
 	beard = { tiles = { "beard" }, swatches = {}, pinned = "hairColor" },
@@ -345,18 +323,10 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 	if together then
 		nameH = hit
 	end
-	if compact and tab == "hero" then
-		nameH = 0 -- the names stand on the pictures
-	end
 	local beside = K.nameCompact + (if opts.buy then K.buyCompact + 6 else 0) + 6
 	local name = rect(0, 0, if together then beside - 6 else size.w, nameH)
 	local top = nameH + (if compact then 2 else 10 - K.room)
 	local bottom = size.h
-	local hint: Rect? = nil
-	if tab == "hero" and not compact then
-		hint = rect(0, nameH, size.w, nameH + K.hint)
-		top = nameH + K.hint + 4
-	end
 
 	local function swatches(field: string, y: number, width: number, wrap: boolean): Section
 		local count = opts.counts[field] or 0
@@ -437,9 +407,8 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 	local natural = math.huge
 	for i, field in page.tiles do
 		local count = opts.counts[field] or 0
-		local most = if field == "face" then K.columnsFace elseif field == "hero" then K.columnsHero else K.columns
-		local fits = if field == "hero" then most else math.floor((inner + gap) / (K.tileMin + gap))
-		local columns = math.clamp(fits, 1, most)
+		local most = if field == "face" then K.columnsFace else K.columns
+		local columns = math.clamp(math.floor((inner + gap) / (K.tileMin + gap)), 1, most)
 		local w = math.floor((inner - (columns - 1) * gap) / columns)
 		local count2 = math.ceil(count / columns)
 		rows += count2
@@ -486,7 +455,7 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 	-- the tiles as high as they are at their best, lower when that saves a scroll, else a scroll with a part of the
 	-- next row in view
 	local h = math.min(natural, math.floor((room - fixed) / math.max(1, rows)))
-	if h < natural * K.shrink and tab ~= "hero" then
+	if h < natural * K.shrink then
 		h = natural
 		if compact then
 			local view = room - K.room - (if #page.tiles > 1 then K.heading else 0)
@@ -495,9 +464,6 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 		end
 	end
 	local y = K.room
-	if tab == "hero" then
-		y += math.max(0, math.floor((room - fixed - h) / 2)) -- their one row in the middle of the board
-	end
 	for i, s in sections do
 		if i > 1 then
 			y += between
@@ -521,7 +487,6 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 		sections = sections,
 		pinned = pinned,
 		sliders = sliders,
-		hint = hint,
 	}
 end
 

@@ -25,8 +25,6 @@ export type Figure = {
 export type Cover = { top: number, bottom: number }
 
 LookShots.TABS = table.freeze({ "face", "hair", "beard", "extras", "body" })
--- The creator's: the ready-made heroes of the class first (Data/HeroLooks).
-LookShots.CREATOR_TABS = table.freeze({ "hero", "face", "hair", "beard", "extras", "body" })
 LookShots.FOV = 40 -- degrees, vertical
 LookShots.TIME = 0.35 -- seconds from one shot to another
 LookShots.PITCH = math.rad(4) -- the camera a little above what it looks at
@@ -37,7 +35,6 @@ LookShots.FLOOR = 0.95
 LookShots.ROOM = 0.3
 
 LookShots.SHOTS = table.freeze({
-	hero = table.freeze({ distance = 9.4, angle = 25, drop = 0, whole = true }),
 	face = table.freeze({ distance = 3.3, angle = 12, drop = 0.3, whole = false }), -- the head and the shoulders
 	hair = table.freeze({ distance = 3.8, angle = 38, drop = 0.5, whole = false }), -- all of the hair, its side and ends
 	beard = table.freeze({ distance = 3.6, angle = 20, drop = 0.42, whole = false }), -- the head and the chest
@@ -49,7 +46,7 @@ function LookShots.get(tab: string?): Shot
 	return LookShots.SHOTS[tab or ""] or LookShots.SHOTS.face
 end
 
--- Whether a tab shows the figure without its outfit's headwear: every one but those with the whole figure.
+-- Whether a tab shows the figure without its outfit's headwear: every one but the whole figure's.
 function LookShots.bareHead(tab: string): boolean
 	return not LookShots.get(tab).whole
 end
