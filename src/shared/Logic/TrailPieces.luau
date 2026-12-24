@@ -9,6 +9,9 @@ local TrailPieces = {}
 
 type Point = { x: number, y: number, z: number }
 
+-- What the sheets need to turn a sail to their own camera (TrailWalk.sail).
+export type Sail = { band: TrailWalk.Band, foot: Point, right: Point }
+
 -- kind: ground = a picture lying round its middle `at`, `ax`..`az` = its side along U (whole), `bx`..`bz` = along V, `n` =
 -- the ground's normal; wall = the same standing upright; line = a band from `from` to `to` turned to the camera, `width`
 -- wide; stand = a picture upright on `b`, `width` wide, turned about its own height to the camera, its +U on the
@@ -32,12 +35,13 @@ export type Piece = {
 	shard: boolean?, -- a line: a splinter, its picture's +U towards `b`
 	drawn: boolean?, -- a line that has a picture too, but is no splinter
 	tip: number?, -- a line: the share of its width and light at `b`
-	taper: number?, -- a strip on the ground: the share of its width at its end
+	taper: number?, -- a strip on the ground: the share of its width at its end (a sail keeps its foot down there)
 	tilt: number?, -- a stand: radians it leans to its +U, round its foot
 	influence: number?, -- LightInfluence
 	front: number?, -- studs nearer to the camera it is drawn
 	-- along U: it thins out over these shares of its length at its start and its end, to these shares of what is seen
 	rims: { number }?,
+	sail: Sail?,
 	over: { number }?, -- how much of `seen` is left at its start and its end
 }
 
@@ -141,6 +145,10 @@ function TrailPieces.cut(piece: Piece, n: number): { Piece }
 		if piece.taper and b then
 			local wide = 1 + (piece.taper - 1) * t
 			part.b = { x = b.x * wide, y = b.y * wide, z = b.z * wide }
+			if piece.sail then
+				local down = (1 - wide) / 2
+				part.x, part.y, part.z = part.x + b.x * down, part.y + b.y * down, part.z + b.z * down
+			end
 		end
 		part.over, part.rims, part.taper = nil, nil, nil
 		out[i] = part
@@ -184,7 +192,7 @@ local function marks(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 end
 
 -- The strips of ground from the step before to this one.
-local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Step)
+local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Step, eye: Point?)
 	local spec, before = state.spec, step.before
 	if not before then
 		return
@@ -203,23 +211,44 @@ local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 		reach *= 1 + band.ends
 		local ax, ay, az = (x1 - x0) * reach, (y1 - y0) * reach, (z1 - z0) * reach
 		local nx, ny, nz = (step.nx + before.nx) / 2, (step.ny + before.ny) / 2, (step.nz + before.nz) / 2
-		-- along x normal: to the right of the run
+		local x, y, z = x0 + ax / 2 + nx * band.lift, y0 + ay / 2 + ny * band.lift, z0 + az / 2 + nz * band.lift
+		-- along x normal: to the right of the run, which is down the picture of a strip on the ground
 		local bx, by, bz = ay * nz - az * ny, az * nx - ax * nz, ax * ny - ay * nx
-		local size = band.width / math.max(1e-6, math.sqrt(bx * bx + by * by + bz * bz))
+		local size, wide = 1 / math.max(1e-6, math.sqrt(bx * bx + by * by + bz * bz)), band.width
+		bx, by, bz = bx * size, by * size, bz * size
+		local sail: Sail? = nil
+		if band.lean then
+			local foot = band.foot or 0
+			x, y, z = x + bx * foot, y + by * foot, z + bz * foot
+			local aside, up = 0, 1
+			if eye then
+				local ex, ey, ez = eye.x - x, eye.y - y, eye.z - z
+				aside, up = ex * bx + ey * by + ez * bz, ex * nx + ey * ny + ez * nz
+			end
+			sail = { band = band, foot = { x = x, y = y, z = z }, right = { x = bx, y = by, z = bz } }
+			local lean
+			lean, wide = TrailWalk.sail(band, aside, up)
+			local c, s = math.cos(lean), math.sin(lean)
+			local ux, uy, uz = bx * c + nx * s, by * c + ny * s, bz * c + nz * s
+			x, y, z = x + ux * wide / 2, y + uy * wide / 2, z + uz * wide / 2
+			bx, by, bz = -ux, -uy, -uz
+		end
+		local ran = age * (band.flow or 0)
 		table.insert(out, {
 			kind = "ground" :: any,
+			sail = sail,
 			texture = band.texture,
-			x = x0 + ax / 2 + nx * band.lift,
-			y = y0 + ay / 2 + ny * band.lift,
-			z = z0 + az / 2 + nz * band.lift,
+			x = x,
+			y = y,
+			z = z,
 			a = { x = ax, y = ay, z = az },
-			b = { x = bx * size, y = by * size, z = bz * size },
+			b = { x = bx * wide, y = by * wide, z = bz * wide },
 			n = { x = nx, y = ny, z = nz },
-			u = { 0, reach },
-			width = band.width,
+			u = { ran, ran + reach },
+			width = wide,
 			over = { s0 / most, s1 / most },
 			rims = TrailPieces.ends(band, way, way * reach, tip),
-			taper = tip,
+			taper = if sail then tip * TrailWalk.HEAD else tip,
 			influence = band.influence,
 			color = TrailPieces.tint(band.colors, (age + old) / 2 / spec.life),
 			seen = most * open,
@@ -482,11 +511,12 @@ local function curtains(out: { Piece }, state: TrailWalk.State, paths: { Path })
 	end
 end
 
--- Everything that is there now, but the particles; `fine` = the pieces of a splinter's tail.
-function TrailPieces.list(state: TrailWalk.State, paths: { Path }, fine: number?): { Piece }
+-- Everything that is there now, but the particles; `fine` = the pieces of a splinter's tail, `eye` = the camera in the
+-- run's own coordinates (none: right behind the runner).
+function TrailPieces.list(state: TrailWalk.State, paths: { Path }, fine: number?, eye: Point?): { Piece }
 	local out: { Piece } = {}
 	for _, step in state.steps do
-		bands(out, state, step)
+		bands(out, state, step, eye)
 		marks(out, state, step)
 		stands(out, state, step)
 		constellation(out, state, step)

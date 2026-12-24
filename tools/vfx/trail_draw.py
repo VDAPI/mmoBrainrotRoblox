@@ -225,8 +225,9 @@ def draw_hot_step(key, w, h):
 
 def dune(rng, w, h):
     """Snow the wind has carved: at u, v (v down = the lee side, right of the run) how much of it there is and how much
-    light it has. A long rounded back to the wind with a few fine ripples, a crisp crest, and past it the blue shade of
-    its lee, torn into tongues that all point back and away with the wind."""
+    light it has. A long rounded back to the wind with a few fine ripples, its edge in bays with three tongues of snow
+    running out of it, a crisp crest, and past it the blue shade of its lee, torn into tongues that all point back and away
+    with the wind."""
     lump, wander, dust = grain(rng, w, h, 5, 3), grain(rng, w, h, 3, 2), grain(rng, w, h, 40, 2)
     raw = grain(rng, w, h, 5 if w > h else 4, 3, 1, 0.45)
 
@@ -234,19 +235,29 @@ def dune(rng, w, h):
         return raw(u + 0.30 * (v - 0.5), v)
 
     def crest(u):
-        return 0.47 + 0.040 * math.sin(TAU * u + 0.5) + 0.018 * math.sin(TAU * 3 * u + 2) + 0.07 * (wander(u, 0.3) - 0.5)
+        return 0.41 + 0.040 * math.sin(TAU * u + 0.5) + 0.018 * math.sin(TAU * 3 * u + 2) + 0.07 * (wander(u, 0.3) - 0.5)
+
+    # where each comes out, how far, how wide it is; it lies over with the wind, so its near side is the steeper one
+    spits = ((0.13, 0.10, 0.20), (0.44, 0.05, 0.10), (0.74, 0.13, 0.24))
+
+    def edge(u, v):
+        out = 0.23 + 0.050 * math.sin(TAU * u - 1.1) + 0.035 * math.sin(TAU * 2 * u + 0.6) + 0.09 * (lump(u, 0.1) - 0.5)
+        for at, long, broad in spits:
+            d = (u - at + 0.5) % 1 - 0.5 + 0.40 * (0.23 - v)
+            out -= long * math.exp(-((d / (broad if d < 0 else 0.65 * broad)) ** 2))
+        return out + 0.03 * (dust(u, v) - 0.5)
 
     def fn(u, v, thin=0.0):  # `thin` = how much narrower it is here
         c = crest(u)
-        left = 0.13 + 0.16 * thin + 0.10 * (lump(u, 0.1) - 0.5)
-        t = (v - left) / (c - left)
+        left = edge(u, v) + 0.06 * thin
+        t = (v - left) / max(0.08, c - left)
         q = (2.6 * t + 1.6 * wander(u, v) + 3 * u) % 1.0
         ripple = q / 0.75 if q < 0.75 else (1 - q) / 0.25
         back = 0.70 + 0.10 * t + 0.16 * (ripple - 0.55) + 0.26 * (lump(u, v) - 0.5) + 0.10 * (dust(u, v) - 0.5)
         back += 0.26 * math.exp(-(((t - 0.97) / 0.10) ** 2)) - 0.22 * (1 - smoothstep(0.0, 0.32, t))
         d = max(0.0, v - c)
-        far = 0.22 + 0.26 * (tongue(u, v) - 0.4) + 0.16 * (lump(u, 0.7) - 0.5) * (1 - 0.6 * thin)
-        lee = 0.32 + 0.34 * smoothstep(0.05, 0.20, d) + 0.34 * (tongue(u, v) - 0.5) + 0.14 * (dust(u, v) - 0.5)
+        far = 0.30 + 0.50 * (tongue(u, v) - 0.42) + 0.16 * (lump(u, 0.7) - 0.5) * (1 - 0.6 * thin)
+        lee = 0.15 + 0.42 * smoothstep(0.10, 0.36, d) + 0.34 * (tongue(u, v) - 0.5) + 0.14 * (dust(u, v) - 0.5)
         over = smoothstep(-0.006, 0.014, v - c)
         return smoothstep(0.02, 0.30, t + 0.24 * (lump(u, v) - 0.5)) * (1 - smoothstep(0.15 * far, 1.35 * far, d)), back + (lee - back) * over
 
@@ -305,6 +316,41 @@ def draw_snow_band(key, w, h):
     return out
 
 
+def draw_snow_veil(key, w, h):
+    """The powder that smokes off the crest of the drift, tiling along U: thick and hazy where it leaves the snow (the bottom),
+    combed by the wind up and back (-U) into long soft streaks, torn open and gone at its top, with grains in it."""
+    rng = rng_for(key)
+    broad, fine, tops, bend = grain(rng, w, h, 6, 4), grain(rng, w, h, 16, 4), grain(rng, w, h, 5, 4), grain(rng, w, h, 4, 3)
+
+    def at(u, y):  # the place on the crest a bit of powder left, for a bit now `y` up
+        return u + 0.40 * y + 0.10 * y * y + 0.05 * (bend(u, 1 - y) - 0.5) * (0.4 + y)
+
+    def fn(u, v):
+        y = 1 - v
+        q = at(u, y)
+        cloud = 0.60 * broad(q % 1, 0.22 * y) + 0.40 * fine(q % 1, 0.12 * y + 0.4)
+        top = 0.98 + 0.9 * (tops(q % 1, 0.1) - 0.45)
+        thin = smoothstep(0.10, 1.0, y / max(0.3, top))
+        much = smoothstep(0.02 + 0.34 * thin, 0.50 + 0.36 * thin, cloud + 0.10) * (1 - smoothstep(0.55, 1.12, y / max(0.3, top)))
+        much *= smoothstep(-0.02, 0.17, y + 0.10 * (tops(u, 0.6) - 0.5))  # out of the snow, no edge
+        lit = 0.60 * broad((q - 0.015) % 1, 0.22 * y) + 0.40 * fine((q - 0.008) % 1, 0.12 * y + 0.4)
+        light = 0.52 + 0.9 * (cloud - 0.5) + 1.9 * (cloud - lit) + 0.34 * y
+        return (0.70 + 0.14 * smoothstep(0.1, 0.5, y)) * much, snow_tone(clamp01(light))
+
+    p = Paint(w, h)
+    p.img = painted(w, h, fn).resize((w * K, h * K), Image.Resampling.BICUBIC)
+    for _ in range(90):
+        y = rng.uniform(0.25, 0.92)
+        x, size = rng.random(), rng.uniform(0.0012, 0.0030)
+        color, much = ("#F6FAFF" if rng.random() < 0.7 else "#A9BDD3"), rng.uniform(0.35, 0.85) * (1.1 - 0.6 * y)
+        for shift in (-1, 0, 1):
+            if -0.02 < x + shift < 1.02:
+                p.put(p.oval(x + shift, y, size * 1.3, size * 1.9, -0.5), color, much)
+    out = p.img.resize((w, h), Image.Resampling.LANCZOS)
+    out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0, 0.04)))
+    return out
+
+
 GRASS = ("#4F6A38", "#64824A", "#7B9A58", "#94AC68", "#41562F", "#A8A268")  # wet, fresh, last year's
 
 
@@ -337,7 +383,7 @@ def draw_melt_patch(key, w, h):
         inner = 0.56 + 0.30 * (n(u, v) - 0.5) + 0.07 * math.sin(3 * a + 1)
         outer = 0.93 + 0.42 * (m(u, v) - 0.5) + 0.10 * (f(u, v) - 0.5)
         gap = smoothstep(0.22, 0.34, m(v, u) + 0.12 * (f(u, v) - 0.5))  # in places it has melted through
-        return smoothstep(inner - 0.03, inner + 0.06, r) * (1 - smoothstep(outer - 0.12, outer + 0.02, r)) * gap
+        return smoothstep(inner - 0.03, inner + 0.06, r) * (1 - smoothstep(outer - 0.24, outer + 0.07, r)) * gap
 
     snow = looked(field(w, h, lambda x, y: rim(x / w, y / h)), w, h, False)
 
@@ -356,7 +402,8 @@ def draw_melt_patch(key, w, h):
         ground = mixed(ground, rgb("#1A2028"), 0.75 * clamp01(snow(u, v - 0.035) - s))
         light = 0.66 + 0.60 * (snow(u, v + 0.03) - snow(u, v - 0.03)) + 0.55 * (f(u, v) - 0.5) + 0.35 * (m(u, v) - 0.5)
         light -= 0.35 * clamp01(1 - snow(u, v + 0.05)) * s  # its lower edge
-        return max(bare, s), mixed(ground, snow_tone(clamp01(light)), s)
+        # wet spring snow, #DCE6F0 where it is lightest
+        return max(bare, s), mixed(ground, tuple(q * k for q, k in zip(snow_tone(clamp01(light)), (0.894, 0.920, 0.941))), s)
 
     p = Paint(w, h)
     p.img = painted(w, h, fn).resize((w * K, h * K), Image.Resampling.BICUBIC)
@@ -503,71 +550,36 @@ def draw_star_thread(key, w, h):
 
 
 def draw_snow_crest(key, w, h):
-    """Spindrift: a cloud of powder the wind strips off a whole stretch of the drift, not one quill. Many soft streamers,
-    each from its own place along the foot, all go up and to +U the same way, some 46 degrees on a band 1.8 times as wide
-    as high (from the player's camera, which looks down on it, about 40): blue shade low down, lit on top, thinning out
-    at a ragged blown end into grains."""
+    """A gust in the veil (draw_snow_veil): a burst of powder off one place of the crest, up and to +U in long soft combed
+    streaks, the first of them the tallest. It has no foot and no outline of its own: hazy where it leaves the snow, thinner
+    and thinner to its sides, torn into wisps and grains at its end."""
     rng = rng_for(key)
-    wide = 1.8
-    p = Paint(w, h)
+    wide = 2.6  # as wide as it is drawn, in heights
+    broad, fine, tops, bend = grain(rng, w, h, 8, 4), grain(rng, w, h, 20, 4), grain(rng, w, h, 7, 3), grain(rng, w, h, 4, 3)
 
-    def streamer(foot, turn, long, thick, color, much, soft):
-        line = []
-        for i in range(13):
-            t = i / 12
-            a = turn + 0.22 * (0.5 - t)  # it lies down a little as it goes
-            line.append(((foot + long * t * math.cos(a)) / wide, 0.04 + long * t * math.sin(a)))
-        p.put(p.stroke(line, lambda t: thick * (0.55 + 0.75 * t) * math.sin(math.pi * min(1.0, 0.16 + 0.84 * t)) ** 0.7 + 0.0008, soft),
-              color, much)
+    def fn(u, v):
+        y = 1 - v
+        x = u * wide + 0.16 * (bend(u, v) - 0.5) * (0.4 + y)
+        s = x - 0.95 * y - 0.40 * y * y  # the place on the crest it left
+        q = (s / wide) % 1
+        cloud = 0.58 * broad(q, 0.20 * y) + 0.42 * fine(q, 0.10 * y + 0.4)
+        top = 1.12 - 0.30 * clamp01(s) + 0.7 * (tops(q, 0.1) - 0.5)
+        thin = smoothstep(0.10, 1.0, y / max(0.3, top))
+        much = smoothstep(0.04 + 0.34 * thin, 0.56 + 0.36 * thin, cloud + 0.10) * (1 - smoothstep(0.55, 1.12, y / max(0.3, top)))
+        much *= smoothstep(-0.05, 0.45, s) * (1 - smoothstep(0.55, 1.75, s + 0.5 * (tops(q, 0.6) - 0.5)))
+        much *= smoothstep(0.0, 0.24, y + 0.12 * (tops(u, 0.6) - 0.5))
+        lit = 0.58 * broad((q + 0.015) % 1, 0.20 * y) + 0.42 * fine((q + 0.008) % 1, 0.10 * y + 0.4)
+        light = 0.66 + 0.9 * (cloud - 0.5) + 1.8 * (cloud - lit) + 0.22 * y
+        return 0.92 * much, snow_tone(clamp01(light))
 
-    def length(f):  # one long tongue, one shorter behind it
-        return 1.30 - 0.45 * f + 0.15 * math.sin(11 * f + 0.4)
-
-    for _ in range(30):  # the body, in its own shade
-        f = rng.random()
-        streamer(0.10 + 0.72 * f, math.radians(rng.uniform(42, 48)), length(f) * rng.uniform(0.60, 1.0), 0.040,
-                 rng.choice(("#9FB9D6", "#B6CBE2")), 0.24 - 0.10 * f, 0.018)
-    for _ in range(60):  # the lit powder over it, most of it at its near end
-        f = rng.random() ** 1.6
-        streamer(0.08 + 0.70 * f, math.radians(rng.uniform(42, 50)), length(f) * rng.uniform(0.45, 1.05), rng.uniform(0.008, 0.026),
-                 rng.choice(("#F6FAFF", "#E3EDF8", "#FFFFFF")), rng.uniform(0.18, 0.40) * (1 - 0.6 * f), rng.uniform(0.004, 0.012))
-    for _ in range(16):  # puffs in it
-        f, t = rng.random(), rng.uniform(0.05, 0.8)
-        a = math.radians(48)
-        x, y = (0.10 + 0.70 * f + length(f) * t * math.cos(a)) / wide, 0.05 + length(f) * t * math.sin(a)
-        size = rng.uniform(0.020, 0.045)
-        p.put(p.oval(x, y, size, size * 1.7, 0.6, 0.012), rng.choice(("#FFFFFF", "#E8F1FB", "#B9CDE4")), rng.uniform(0.2, 0.4))
-
-    # the wind tears it: the cloud is bent and eaten away by eddies drawn out along the wind, more the further it goes, so
-    # neither its edge nor its foot is a clean line
-    sheet = p.done()
-    body, tint = looked(sheet.getchannel("A"), w, h, False), sheet.convert("RGB").load()
-    warp, eddy = grain(rng, w, h, 4, 4), grain(rng, w, h, 5, 5)
-    c, z = math.cos(math.radians(46)), math.sin(math.radians(46))
-    out = Image.new("RGBA", (w, h))
-    px = out.load()
-    for y in range(h):
-        for x in range(w):
-            u, v = (x + 0.5) / w, (y + 0.5) / h
-            far = smoothstep(0.10, 0.85, 1 - v)
-            bent = (0.05 + 0.10 * far) * (warp(u, v) - 0.5)
-            su, sv = clamp01(u + bent), clamp01(v + 1.4 * bent)
-            along, across = u * wide * c + (1 - v) * z, (1 - v) * c - u * wide * z
-            hole = eddy(0.30 * along, 0.75 * across + 0.5)
-            much = 1.25 * body(su, sv) - (0.45 + 1.25 * far) * smoothstep(0.36, 0.72, hole)
-            foot = 1 - smoothstep(0.68, 0.95, v + 0.34 * (warp(v, u) - 0.5) + 0.10 * u)
-            much = smoothstep(0.0, 1.0, much) * foot
-            grey = 1.04 - 0.34 * smoothstep(0.3, 0.7, hole)
-            r, g, b = tint[min(w - 1, int(su * w)), min(h - 1, int(sv * h))]
-            px[x, y] = (min(255, int(r * grey)), min(255, int(g * (0.3 + 0.7 * grey))), min(255, int(b * (0.55 + 0.45 * grey))), int(240 * much))
     q = Paint(w, h)
-    q.img = out.resize((w * K, h * K), Image.Resampling.BICUBIC)
-    for _ in range(110):  # grains the wind has let go of
-        start, along, a = rng.uniform(0.10, 0.80), rng.random() ** 0.5 * 1.25, math.radians(rng.uniform(42, 50))
-        x, y = (start + along * math.cos(a)) / wide, 0.05 + along * math.sin(a)
-        r = rng.uniform(0.0016, 0.0042)
-        if 0.05 < x < 0.95 and 0.10 < y < 0.93:
-            q.put(q.oval(x, y, r * 1.3, r * 1.9, 0.7), "#F4F9FF" if rng.random() < 0.7 else "#A9BDD3", rng.uniform(0.4, 0.9))
+    q.img = painted(w, h, fn).resize((w * K, h * K), Image.Resampling.BICUBIC)
+    for _ in range(80):  # grains the wind has let go of
+        s, y = rng.uniform(0.2, 1.1), rng.uniform(0.30, 0.94)
+        x = s + 0.95 * y + 0.40 * y * y + rng.uniform(0, 0.25)
+        r = rng.uniform(0.0014, 0.0034)
+        if x / wide < 0.95:
+            q.put(q.oval(x / wide, y, r * 1.6, r * 1.9, 0.5), "#F4F9FF" if rng.random() < 0.7 else "#A9BDD3", rng.uniform(0.3, 0.8))
     return q.done(edge_window(w, h, 0.03, 0.03))
 
 
@@ -717,40 +729,70 @@ def draw_spring_crocus(key, w, h):
 
 
 def draw_mist_shade(key, w, h):
-    """A shade risen out of the mist: a deep hood with two pale eyes, a long hand held out after the runner (+U), the
-    shroud torn into wisps below. Its rim is bright, its middle thin."""
+    """A shade risen out of the mist: a deep hood with two pale eyes, a long hand held out after the runner (+U), a worn
+    shroud the colour of dusk whose hem is torn into four strips, no two alike, and goes over into mist from the knees
+    down. The light catches only its hood, a shoulder and the hand."""
     rng = rng_for(key)
     p = Paint(w, h)
-    outline = [(0.47, 0.965), (0.56, 0.925), (0.605, 0.83), (0.60, 0.735), (0.69, 0.665), (0.73, 0.52), (0.695, 0.36), (0.655, 0.20),
-               (0.62, 0.05), (0.565, 0.17), (0.525, 0.03), (0.47, 0.19), (0.40, 0.04), (0.365, 0.21), (0.27, 0.10), (0.30, 0.30),
-               (0.265, 0.48), (0.29, 0.64), (0.375, 0.735), (0.35, 0.83), (0.385, 0.92)]
-    arm = [(0.62, 0.66), (0.74, 0.665), (0.845, 0.71), (0.885, 0.70), (0.83, 0.615), (0.79, 0.53), (0.765, 0.44), (0.72, 0.52), (0.65, 0.54)]
+    outline = [(0.46, 0.965), (0.555, 0.935), (0.605, 0.84), (0.595, 0.745), (0.675, 0.675), (0.715, 0.54), (0.665, 0.40), (0.70, 0.27),
+               (0.665, 0.13), (0.615, 0.25), (0.585, 0.33), (0.555, 0.22), (0.50, 0.02), (0.455, 0.16), (0.435, 0.31), (0.395, 0.27),
+               (0.335, 0.20), (0.325, 0.33), (0.255, 0.23), (0.165, 0.10), (0.205, 0.30), (0.265, 0.47), (0.295, 0.64), (0.385, 0.74),
+               (0.345, 0.83), (0.375, 0.925)]
+    arm = [(0.62, 0.66), (0.74, 0.665), (0.845, 0.71), (0.885, 0.70), (0.83, 0.615), (0.795, 0.50), (0.80, 0.37), (0.745, 0.47), (0.715, 0.41),
+           (0.69, 0.54), (0.64, 0.54)]
     cloth = lighter(p.poly(spline(outline, 10, True), 0.004), p.poly(spline(arm, 8, True), 0.004))
-    small = blur(cloth, 0.05 * w * K)
-    # thin in the middle, thick at its rim
-    rim = ImageChops.subtract(cloth, small.point(lambda v: min(255, max(0, int((v - 118) * 2.1)))))
-    p.put(blur(cloth, 0.02 * w * K), "#6F64BE", 0.5)
-    p.put(cloth, "#4A3FA8", 1.0)
-    p.put(rim, "#CFC7F4", 0.85, cloth)
-    folds = (((0.42, 0.72), (0.36, 0.50), (0.385, 0.26)), ((0.50, 0.70), (0.47, 0.46), (0.475, 0.24)), ((0.58, 0.70), (0.62, 0.48), (0.60, 0.24)),
-             ((0.46, 0.60), (0.425, 0.42), (0.43, 0.30)), ((0.64, 0.63), (0.75, 0.61), (0.84, 0.68)))
+    small = blur(cloth, 0.028 * w * K)
+    rim = ImageChops.subtract(cloth, small.point(lambda v: min(255, max(0, int((v - 112) * 2.3)))))
+    # where the light catches it: the hood, the arm; elsewhere the line breaks off again and again
+    gaps, worn = grain(rng, w, h, 7, 3), grain(rng, w, h, 5, 4)
+
+    def caught(x, y):
+        u, v = x / w, y / h
+        hood = 1 - smoothstep(0.20, 0.36, v)
+        hand = smoothstep(0.66, 0.78, u) * (1 - smoothstep(0.38, 0.50, v))
+        return max(hood, hand, 0.55 * smoothstep(0.50, 0.62, gaps(u, v)) * (1 - smoothstep(0.45, 0.70, v)))
+
+    lit = field(w, h, caught).resize((w * K, h * K), Image.Resampling.BICUBIC)
+    p.put(blur(cloth, 0.02 * w * K), "#625D88", 0.35)
+    p.put(cloth, "#5A5488", 1.0)
+    stain = field(w, h, lambda x, y: smoothstep(0.45, 0.75, worn(x / w, 0.5 * y / h))).resize((w * K, h * K), Image.Resampling.BICUBIC)
+    p.put(multiply(stain, cloth), "#3F3A68", 0.6)
+    folds = (((0.42, 0.72), (0.36, 0.50), (0.30, 0.24)), ((0.50, 0.70), (0.47, 0.46), (0.485, 0.14)), ((0.58, 0.70), (0.62, 0.48), (0.655, 0.22)),
+             ((0.46, 0.60), (0.425, 0.42), (0.40, 0.30)), ((0.64, 0.63), (0.75, 0.61), (0.84, 0.68)), ((0.55, 0.62), (0.555, 0.44), (0.60, 0.30)))
     for line in folds:
-        p.put(p.stroke(spline(list(line), 10), lambda t: 0.013 * math.sin(math.pi * (0.1 + 0.9 * t)) + 0.001, 0.006), "#8F82E0", 0.55, cloth)
-        p.put(p.stroke(spline([(x + 0.024, y) for x, y in line], 10), lambda t: 0.014 * math.sin(math.pi * (0.1 + 0.9 * t)) + 0.001, 0.004), "#251C6A", 0.8, cloth)
+        far = rng.uniform(0.75, 1.2)
+        p.put(p.stroke(spline([(x + 0.024, y) for x, y in line], 10), lambda t: 0.017 * far * math.sin(math.pi * (0.1 + 0.9 * t)) + 0.001, 0.005), "#2A2549", 0.85, cloth)
+        p.put(p.stroke(spline(list(line), 10), lambda t: 0.012 * far * math.sin(math.pi * (0.1 + 0.9 * t)) + 0.001, 0.006), "#8983B0", 0.55, cloth)
+    p.put(multiply(rim, lit), "#D6D2EA", 0.9, cloth)
     # the hand: four long fingers
     for dx, dy, long in ((0.0, 0.012, 0.085), (0.006, -0.004, 0.10), (0.004, -0.022, 0.09), (-0.012, -0.042, 0.06)):
         x, y = 0.868 + dx, 0.700 + dy
-        p.put(p.stroke(spline([(x, y), (x + long * 0.6, y + 0.018), (x + long, y - 0.02)], 8), lambda t: 0.0085 * (1 - t) + 0.002), "#B5A4EC")
+        p.put(p.stroke(spline([(x, y), (x + long * 0.6, y + 0.018), (x + long, y - 0.02)], 8), lambda t: 0.0085 * (1 - t) + 0.002), "#CFCAE6")
     # the hollow of the hood
     face = spline([(0.485, 0.905), (0.545, 0.875), (0.562, 0.80), (0.535, 0.725), (0.485, 0.70), (0.435, 0.73), (0.412, 0.80), (0.43, 0.87)], 8, True)
-    p.put(p.poly(face, 0.004), "#140C34", 1.0)
+    p.put(p.poly(face, 0.004), "#13101F", 1.0)
     for side in (-1, 1):
-        p.put(p.oval(0.492 + side * 0.032, 0.807, 0.024, 0.02, 0, 0.012), "#9C8CFF", 0.9)
-        p.put(p.oval(0.492 + side * 0.032, 0.807, 0.0135, 0.007, side * 0.45), "#FFFFFF")
-    n = noise_sampler(value_noise(rng, w, h, 7, 3), w, h)
-    fade = field(w, h, lambda x, y: (1 - smoothstep(0.62, 0.99, y / h + 0.30 * (n(x, y) - 0.5)))
-                 * (1 - 0.25 * smoothstep(0.34, 0.6, y / h) * smoothstep(0.42, 0.68, n(y, x))))
-    return p.done(fade)
+        p.put(p.oval(0.492 + side * 0.032, 0.807, 0.022, 0.018, 0, 0.012), "#A39BD6", 0.75)
+        p.put(p.oval(0.492 + side * 0.032, 0.807, 0.0125, 0.0055, side * 0.45), "#F4F2FF")
+    figure = looked(p.done().getchannel("A"), w, h, False)
+    tint = p.done().convert("RGB")
+    px = tint.load()
+    n, m = grain(rng, w, h, 6, 4), grain(rng, w, h, 10, 3)
+
+    def fn(u, v):  # from the knees down the cloth is eaten by the mist it came from
+        low = smoothstep(0.42, 0.86, v + 0.12 * (m(u, v) - 0.5))
+        su = clamp01(u + 0.12 * low * (n(u, v) - 0.5))
+        body = figure(su, v) * (1 - 0.84 * low) * (1 - 0.8 * low * smoothstep(0.42, 0.62, n(u, 0.4 * v)))
+        r = math.hypot((u - 0.46) / 0.46, (v - 0.80) / 0.19) + 0.8 * (n(v, u) - 0.5)
+        mist = 0.50 * (1 - smoothstep(0.10, 1.0, r)) * (0.35 + 1.1 * smoothstep(0.3, 0.7, m(0.5 * u, 1.6 * v)))
+        c = px[min(w - 1, int(su * w)), min(h - 1, int(v * h))]
+        c = mixed(c, rgb("#A9A3CE"), 0.65 * low)
+        a = 1 - (1 - body) * (1 - mist)
+        return a, mixed(rgb("#B7B0DC"), c, body / max(1e-3, a))
+
+    out = painted(w, h, fn)
+    out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0.03, 0.03)))
+    return out
 
 
 def draw_night_veil(key, w, h):

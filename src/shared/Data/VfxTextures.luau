@@ -424,6 +424,7 @@ local list: { [string]: Texture } = {
 	mistShade = t({ id = "", file = "mist_shade.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	-- v4: what lies between two steps (they tile along the run) and a splinter of hot stone, +U = the way it flies
 	snowBand = t({ id = "", file = "snow_band.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
+	snowVeil = t({ id = "", file = "snow_veil.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
 	meltStream = t({ id = "", file = "melt_stream.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
 	mistRiver = t({ id = "", file = "mist_river.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
 	sparkShard = t({ id = "", file = "spark_shard.png", w = 256, h = 64, kind = "beam", emission = 1 }),
@@ -488,6 +489,7 @@ local ORDER = {
 	"mistPool",
 	"mistShade",
 	"snowBand",
+	"snowVeil",
 	"meltStream",
 	"mistRiver",
 	"sparkShard",

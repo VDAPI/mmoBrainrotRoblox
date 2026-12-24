@@ -120,7 +120,8 @@ function PreviewTrail.make(folder: Instance, walk: TrailWalk.Walk): Move
 		end
 		table.clear(shown)
 		local pieces: { TrailPieces.Piece } = {}
-		for _, piece in TrailPieces.list(state, paths) do
+		local seen = base:PointToObjectSpace(eye)
+		for _, piece in TrailPieces.list(state, paths, nil, { x = seen.X, y = seen.Y, z = seen.Z }) do
 			for _, part in TrailPieces.cut(piece, CUT) do
 				table.insert(pieces, part)
 			end

@@ -59,6 +59,13 @@ export type Band = {
 	edge: number, -- studs over which its end goes out to nothing while it is on its way
 	tip: number, -- share of its width it has at that end until it has come
 	influence: number?, -- LightInfluence
+	-- a sail: it does not lie, its foot runs along the ground this many studs to the right of the middle and it leans up and
+	-- out to the right, `lean` degrees off the ground (its picture's bottom is that foot) and never over `high` studs; seen
+	-- from its right it stands up, else it would be a thread there (TrailWalk.sail)
+	lean: number?,
+	foot: number?,
+	high: number?,
+	flow: number?, -- pictures a second that run backwards along it
 	soft: boolean?, -- left out at low quality
 }
 
@@ -151,13 +158,23 @@ export type Runner = {
 	dull: number, -- share of their brightness: their bright rims do not outshine the character's own
 }
 
+-- Particles thrown up at once by a step.
+export type Burst = {
+	layer: any, -- CosmeticStyles.Layer
+	count: number,
+	at: string, -- "step" | "fade" (as its marks start to go out)
+	back: number, -- studs behind the foot
+	every: number?, -- only every so many steps (1) ...
+	first: number?, -- ... of which this one (0)
+	color: string?, -- instead of the trail's own colours
+}
+
 export type Walk = {
 	needs: { string }, -- textures (Data/VfxTextures): until all are uploaded the style's old `layers` are drawn
 	life: number, -- seconds a step lasts
 	side: number, -- studs of a foot from the middle
 	layers: { any }, -- CosmeticStyles.Layer
-	-- at: "step" | "fade"; back = studs behind the foot
-	bursts: { { layer: any, count: number, at: string, back: number } },
+	bursts: { Burst },
 	-- how much a step may turn (degrees) and differ in size (share), either way; with a `least` it is turned so much from the
 	-- step before it, one way or the other
 	loose: { turn: number, size: number, least: number? }?,
@@ -231,10 +248,12 @@ TrailWalk.RUN_SPEED = 3 -- studs per second (Data/CosmeticStyles.RUN_SPEED)
 TrailWalk.SETTLE = 0.14 -- seconds a mark takes to come down to its size
 TrailWalk.LAST = 0.6 -- share of a step's life at which its "fade" bursts go up
 TrailWalk.REST = 0.6 -- seconds of standing after which a run is a new one
+TrailWalk.HEAD = 0.6 -- a sail's height by the newer of its two steps, share of its full one: it swells up behind that
 TrailWalk.BAND = 12 -- studs between two steps at most for a band
 TrailWalk.STEEP = 0.5 -- the ground's normal under this: a wall, no marks
 local STRIDE = { 0.6, 0.235, 2.4, 9 } -- a step's length: at no speed, more per stud a second, the shortest, the longest
 local FLARE = 0.07 -- seconds a splinter flares round its bounce
+local STAND, SWING = 86, 15 -- a sail seen from its right: degrees off the ground; how far from over it that starts
 local TAU = math.pi * 2
 
 local function clamp01(v: number): number
@@ -279,12 +298,15 @@ end
 local function throw(state: State, spec: Sparks, at: Step)
 	local rng = state.rng
 	local slopeX, slopeZ = -at.nx / at.ny, -at.nz / at.ny
-	for i = 1, if state.low then spec.low else spec.count do
+	local count = if state.low then spec.low else spec.count
+	-- out over the whole ring, each its own way, so far from the others that no two ever fly side by side
+	local from = rng:float(0, 1)
+	for i = 1, count do
 		local up = rng:float(spec.up[1], spec.up[2])
-		-- evenly over the fan, so no two fly together; the outer foot's side gets more of them
-		local count = if state.low then spec.low else spec.count
-		local across = spec.side * ((i - 0.5 + rng:float(-0.35, 0.35)) / count * 2 - 1 + 0.25 * at.side)
-		local back = rng:float(spec.back[1], spec.back[2])
+		local way = TAU * (from + (i + rng:float(-0.22, 0.22)) / count)
+		local hard = rng:float(0.7, 1)
+		local across = spec.side * hard * (math.cos(way) + 0.15 * at.side)
+		local back = (spec.back[1] + spec.back[2]) / 2 + (spec.back[2] - spec.back[1]) / 2 * hard * math.sin(way)
 		local vx, vz = -at.dz * across - at.dx * back, at.dx * across - at.dz * back
 		local first = 2 * up / spec.gravity
 		table.insert(state.sparks, {
@@ -491,6 +513,15 @@ function TrailWalk.reach(band: Band, age: number): (number, number, number)
 		band.tip + (1 - band.tip) * smooth((age - 0.6 * band.draw) / (0.9 * band.draw))
 end
 
+-- How a sail (`lean`) leans to an eye that stands `aside` studs to the right of its foot and `over` studs above it: radians
+-- off the ground, and its width. It would be a thread to an eye in its own plane, so it swings past that quickly.
+function TrailWalk.sail(band: Band, aside: number, over: number): (number, number)
+	local eye = math.deg(math.atan2(over, aside)) -- 90 = right over it, less from the right
+	local lean = band.lean or 0
+	lean = math.rad(lean + (STAND - lean) * smooth((90 - SWING - eye) / 12))
+	return lean, math.min(band.width, (band.high or math.huge) / math.sin(lean))
+end
+
 -- The place in a list of colours spread evenly over a life, at `u` (0..1): the two round it and the share of the second.
 function TrailWalk.tint(count: number, u: number): (number, number, number)
 	local at = clamp01(u) * (count - 1)
@@ -539,6 +570,11 @@ end
 function TrailWalk.built(stand: Stand, step: Step): (number, number)
 	return step.size * (1 + (stand.vary or 0) * TrailWalk.whim(step, 1)),
 		math.rad((stand.tilt or 0) * TrailWalk.whim(step, 2))
+end
+
+-- Whether `step` throws up `burst`.
+function TrailWalk.throws(burst: Burst, step: Step): boolean
+	return step.n % (burst.every or 1) == (burst.first or 0)
 end
 
 -- Whether `step` leaves `stand`.
@@ -628,7 +664,7 @@ function TrailWalk.particles(spec: Walk, speed: number, low: boolean): number
 	for _, burst in spec.bursts do
 		local pack = if low then 0 else #spec.pack
 		local own = if low then math.floor(burst.count / 2) else burst.count
-		most += steps(burst.layer.life[2]) * (own + pack * math.floor(burst.count / 2))
+		most += math.ceil(steps(burst.layer.life[2]) / (burst.every or 1)) * (own + pack * math.floor(burst.count / 2))
 	end
 	local links = spec.links
 	if links then

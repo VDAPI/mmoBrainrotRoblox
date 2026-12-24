@@ -192,6 +192,26 @@ describe("TrailWalk", function()
 		end)
 	end)
 
+	it("no two splinters of a step fly side by side", function()
+		local walk = (CosmeticStyles.list.trail_spark :: any).walk
+		run(walk, 16, 5, false, function(state, came)
+			if #came == 0 then
+				return
+			end
+			local ways: { number } = {}
+			for _, spark in state.sparks do
+				if spark.born == state.clock then
+					table.insert(ways, math.atan2(spark.vx / walk.sparks.side, spark.vz / walk.sparks.back[2]))
+				end
+			end
+			for i, a in ways do
+				for k = i + 1, #ways do
+					expect(math.abs((a - ways[k] + math.pi) % (2 * math.pi) - math.pi) > math.rad(20)).toBe(true)
+				end
+			end
+		end)
+	end)
+
 	it("a splinter bounces once, never sinks and stays under the knee", function()
 		local walk = (CosmeticStyles.list.trail_spark :: any).walk
 		local spec = walk.sparks
@@ -221,6 +241,67 @@ describe("TrailWalk", function()
 				local _, _, _, ux, uz = TrailWalk.place(stand, 1, step, 0.2)
 				expect({ side, ux > 0, uz > 0 }).toEqual({ side, true, true })
 			end
+		end
+	end)
+
+	it("a plume of snow is up over the crest 0.15 s after every step", function()
+		local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
+		for _, low in { false, true } do
+			for n = 1, 4 do
+				local best = 0
+				for _, stand in walk.stands do
+					if TrailWalk.stands(stand, { n = n, runner = 0 } :: any, low) then
+						local tall, _, much = TrailWalk.stand(stand, walk.life, 0.15)
+						best = math.max(best, tall * stand.height * much)
+					end
+				end
+				expect({ n, best >= 0.8 }).toEqual({ n, true })
+			end
+		end
+	end)
+
+	it(
+		"the veil of snow is under the knee, keeps its foot on the ground and is no thread but in a quick swing",
+		function()
+			local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
+			local sails, thin = 0, 0
+			for _, band in walk.bands do
+				if band.lean then
+					sails += 1
+					for eye = 10, 170 do -- degrees off the ground, from its right to its left
+						local a = math.rad(eye)
+						local lean, wide = TrailWalk.sail(band, math.cos(a), math.sin(a))
+						expect(wide * math.sin(lean) <= KNEE).toBe(true)
+						thin += if math.abs(math.sin(lean - a)) < 0.25 then 1 else 0
+					end
+				end
+			end
+			expect(sails).toBe(1)
+			expect(thin <= 10).toBe(true)
+			run(walk, 16, 2, false, function(state, _, paths)
+				for _, eye in { { x = 20, y = 12, z = 0 }, { x = 0, y = 25, z = 10 } } do
+					for _, piece in TrailPieces.list(state, paths, nil, eye) do
+						local b = piece.b
+						if piece.sail and b then
+							expect(b.y < 0).toBe(true)
+							expect(math.abs(piece.y + b.y / 2) < 0.1).toBe(true)
+						end
+					end
+				end
+			end)
+		end
+	)
+
+	it("lilac petals blow off the crocuses, white ones off the snowdrops", function()
+		local walk = (CosmeticStyles.list.trail_vip_thaw :: any).walk
+		for n = 1, 4 do
+			local thrown = {}
+			for _, burst in walk.bursts do
+				if burst.at == "fade" and TrailWalk.throws(burst, { n = n } :: any) then
+					table.insert(thrown, burst.color)
+				end
+			end
+			expect(thrown).toEqual({ if n % 2 == 0 then "#B79AE2" else "#EEF4F2" })
 		end
 	end)
 

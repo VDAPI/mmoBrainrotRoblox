@@ -83,6 +83,16 @@ def shape(plate, piece):
         down = -(up * math.cos(lean) + side * math.sin(lean)) * high
         side = side * math.cos(lean) - up * math.sin(lean)
         return foot - down / 2, side * piece["width"], down, (0, 1), (0, 1)
+    if kind == "quad" and piece.get("sail"):  # TrailWalk.sail
+        q = piece["sail"]
+        along, right, foot = turn(piece["a"]), turn(q["right"]), world(q["foot"])
+        normal = np.cross(right, along / np.linalg.norm(along))
+        eye = plate.eye - foot
+        t = min(1, max(0, (75 - math.degrees(math.atan2(eye @ normal, eye @ right))) / 12))
+        lean = math.radians(q["lean"] + (86 - q["lean"]) * t * t * (3 - 2 * t))
+        up = right * math.cos(lean) + normal * math.sin(lean)
+        wide = min(q["width"], q["high"] / math.sin(lean))
+        return foot + up * wide / 2, along, -up * wide, piece["u"], (0, 1)
     if kind == "quad":
         return world(piece["p"]), turn(piece["a"]), turn(piece["b"]), piece.get("u") or (0, 1), (0, 1)
     if kind == "line":  # turned to the camera about its own line
@@ -144,7 +154,8 @@ def paint(plate, frame, only=None):
         ra, rb = rel @ a, rel @ b
         s, t = (ra * bb - rb * ab) / det + 0.5, (rb * aa - ra * ab) / det + 0.5
         if piece.get("taper") is not None:  # it narrows towards its end
-            t = (t - 0.5) / (1 + (piece["taper"] - 1) * np.clip(s, 0, 1)) + 0.5
+            hold = 1 if piece.get("sail") else 0.5  # a sail keeps its foot down
+            t = (t - hold) / (1 + (piece["taper"] - 1) * np.clip(s, 0, 1)) + hold
         if piece.get("tex") and piece.get("tip") is not None:
             t = (t - 0.5) / (1 + (piece["tip"] - 1) * np.clip(s, 0, 1)) + 0.5
         inside = (k > 0) & (s >= 0) & (s < 1) & (t >= 0) & (t < 1) & (k * plate.focal < plate.depth[y0:y1, x0:x1] + 0.02 + (piece.get("near") or 0))

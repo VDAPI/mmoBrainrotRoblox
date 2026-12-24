@@ -47,12 +47,12 @@ local function mix(a: V, b: V, f: number): V
 	return { a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f }
 end
 -- Particles ----------------------------------------------------------------------------------------------------------
-type Mote = { l: any, born: number, life: number, p: V, v: V, size: number, roll: number, turn: number }
+type Mote = { tint: string?, l: any, born: number, life: number, p: V, v: V, size: number, roll: number, turn: number }
 local motes: { Mote } = {}
 local rng = Rng.new(11)
 local carry: { number } = {}
 
-local function emit(l: any, at: V, box: V, now: number, back: V)
+local function emit(l: any, at: V, box: V, now: number, back: V, tint: string?)
 	local axis = if l.dir == "back" then back elseif l.dir == "down" then { 0, -1, 0 } else { 0, 1, 0 }
 	local dir: V
 	if l.dir == "any" or l.spread >= 180 then
@@ -69,6 +69,7 @@ local function emit(l: any, at: V, box: V, now: number, back: V)
 	end
 	local speed = if l.even then l.speed else rng:float(l.speed * 0.5, l.speed)
 	table.insert(motes, {
+		tint = tint,
 		l = l,
 		born = now,
 		life = rng:float(l.life[1], l.life[2]),
@@ -133,7 +134,7 @@ local function draw()
 		local k = (l.drag or 0) * math.log(2)
 		local g = if k > 0 then (1 - math.exp(-k * age)) / k else age
 		local px, py, pz = m.p[1] + m.v[1] * g, m.p[2] + m.v[2] * g + l.rise * age * age / 2, m.p[3] + m.v[3] * g
-		local a, b = rgb(c1), rgb(c2)
+		local a, b = rgb(m.tint or c1), rgb(m.tint or c2)
 		add({
 			k = if l.flat then "ground" else "bill",
 			tex = l.texture,
@@ -191,6 +192,15 @@ local function draw()
 					size = piece.width,
 					near = if piece.kind == "star" then TrailPieces.STAR_NEAR else 0,
 					u = piece.u,
+					sail = if piece.sail
+						then {
+							foot = rel(piece.sail.foot.x, piece.sail.foot.y, piece.sail.foot.z),
+							right = way(piece.sail.right.x, piece.sail.right.y, piece.sail.right.z),
+							lean = piece.sail.band.lean,
+							width = piece.sail.band.width,
+							high = piece.sail.band.high,
+						}
+						else nil,
 					color = piece.color,
 					seen = piece.seen,
 					light = piece.light,
@@ -238,14 +248,15 @@ while wanted < count do
 				local at = if burst.at == "step"
 					then table.find(came, s) ~= nil
 					else not s.faded and state.clock - s.born >= walk.life * TrailWalk.LAST
-				if at then
+				if at and TrailWalk.throws(burst, s) then
 					for _ = 1, if low or s.runner > 0 then math.floor(burst.count / 2) else burst.count do
 						emit(
 							burst.layer,
 							{ s.x - s.dx * burst.back, s.y + 0.15, s.z - s.dz * burst.back },
 							{ 0.9, 0.1, 0.9 },
 							now,
-							{ -s.dx, 0, -s.dz }
+							{ -s.dx, 0, -s.dz },
+							burst.color
 						)
 					end
 				end

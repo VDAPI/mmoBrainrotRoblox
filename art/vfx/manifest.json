@@ -538,7 +538,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "df5ecc4d90af510d",
+      "hash": "4be9f665afa9047a",
       "custom": false
     },
     {
@@ -549,7 +549,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "5ecbcaae6856dea4",
+      "hash": "ad1ef9515af7d95e",
       "custom": false
     },
     {
@@ -593,7 +593,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "04a4c97d8302b57f",
+      "hash": "418016b7ab1ecc98",
       "custom": false
     },
     {
@@ -604,7 +604,18 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "bbca70bdd28b2418",
+      "hash": "3d5674fefb6bf2b4",
+      "custom": false
+    },
+    {
+      "key": "snowVeil",
+      "file": "snow_veil.png",
+      "w": 512,
+      "h": 256,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "7b2e5879849ef6b5",
       "custom": false
     },
     {

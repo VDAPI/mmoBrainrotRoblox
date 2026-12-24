@@ -58,6 +58,12 @@ return {
 	end,
 	-- nothing stands: the snow, the thaw or the mist on the ground alone
 	plaski = function(walk: Any): Any
-		return with(walk, { stands = {} })
+		local bands = {}
+		for _, band in walk.bands do
+			if not band.lean then
+				table.insert(bands, band)
+			end
+		end
+		return with(walk, { stands = {}, bands = bands })
 	end,
 } :: { [string]: (walk: Any) -> Any }

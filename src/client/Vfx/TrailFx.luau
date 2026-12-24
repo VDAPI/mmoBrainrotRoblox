@@ -199,9 +199,10 @@ function TrailFx.new(
 
 	-- Emitters ---------------------------------------------------------------------------------------------------
 	local lowNow = false
-	local function burstHost(l: any, size: Vector3): (Part, ParticleEmitter)
+	local function burstHost(l: any, size: Vector3, color: string?): (Part, ParticleEmitter)
 		local part = bare("Burst", size)
-		local e = CosmeticLook.emitterOf(l, c1, c2, "Burst")
+		local own = if color then Color3.fromHex(color) else nil
+		local e = CosmeticLook.emitterOf(l, own or c1, own or c2, "Burst")
 		e.Rate = 0
 		e:SetAttribute("OwnRate", true) -- Controllers/SettingsController: only bursts, counted here
 		e.Parent = part
@@ -212,13 +213,13 @@ function TrailFx.new(
 	local bursts: { { { part: Part, emitter: ParticleEmitter } } } = {}
 	local function burst(index: number, step: TrailWalk.Step)
 		local spec = walk.bursts[index]
-		if not spec then
+		if not spec or not TrailWalk.throws(spec, step) then
 			return
 		end
 		bursts[index] = bursts[index] or {}
 		local made = bursts[index][step.runner + 1]
 		if not made then
-			local part, e = burstHost(spec.layer, Vector3.new(0.9, 0.1, 0.9))
+			local part, e = burstHost(spec.layer, Vector3.new(0.9, 0.1, 0.9), spec.color)
 			made = { part = part, emitter = e }
 			bursts[index][step.runner + 1] = made
 		end
@@ -387,6 +388,8 @@ function TrailFx.new(
 			beam.LightEmission = band.light
 			beam.LightInfluence = band.influence or 0
 			beam.ZOffset = band.lift
+			beam.TextureSpeed = -(band.flow or 0)
+			beam:SetTextureOffset(0)
 		end
 	end
 	local function dressLine(links: TrailWalk.Links): (Beam) -> ()
@@ -533,7 +536,7 @@ function TrailFx.new(
 				TrailWalk.lies(band, walk.life, age) * open,
 				TrailPieces.ends(band, way.Magnitude, way.Magnitude * reach, tip)
 			)
-			if l.beam.Width1 ~= band.width * tip then
+			if not band.lean and l.beam.Width1 ~= band.width * tip then
 				l.beam.Width1 = band.width * tip
 			end
 			local tone = (age + old) / 2 / walk.life
@@ -541,17 +544,37 @@ function TrailFx.new(
 				l.tone = tone
 				l.beam.Color = ColorSequence.new(colorOf(TrailPieces.tint(band.colors, tone)))
 			end
-			if reach ~= l.size then
-				l.size = reach
-				local along = way.Unit
-				local normal = Vector3.new(step.nx + before.nx, step.ny + before.ny, step.nz + before.nz).Unit
-				local across = along:Cross(normal).Unit
-				normal = across:Cross(along)
-				local frame = CFrame.fromMatrix(from + normal * band.lift, along, normal, across)
-				l.beam.TextureLength = way.Magnitude
-				l.a0.WorldCFrame = frame
-				l.a1.WorldCFrame = frame + way * math.max(0.01, reach)
+			if band.lean then
+				-- as the pictures that stand (TrailWalk.front)
+				l.beam.ZOffset = if age > 0.25 then over else band.lift
+			elseif reach == l.size then
+				continue
 			end
+			local along = way.Unit
+			local normal = Vector3.new(step.nx + before.nx, step.ny + before.ny, step.nz + before.nz).Unit
+			local across = along:Cross(normal).Unit
+			normal = across:Cross(along)
+			local frame = CFrame.fromMatrix(from + normal * band.lift, along, normal, across)
+			l.beam.TextureLength = way.Magnitude
+			local wide, sink = band.width, Vector3.zero
+			if band.lean then
+				local foot = frame.Position + across * (band.foot or 0)
+				local camera = Workspace.CurrentCamera
+				local eye = if camera then camera.CFrame.Position - (foot + way / 2) else normal
+				local lean
+				lean, wide = TrailWalk.sail(band, eye:Dot(across), eye:Dot(normal))
+				local up = across * math.cos(lean) + normal * math.sin(lean)
+				local face = up:Cross(along) * BEAM_TOP
+				frame = CFrame.fromMatrix(foot + up * wide / 2, along, face, along:Cross(face))
+				tip *= TrailWalk.HEAD
+				sink = up * wide * (1 - tip) / 2 -- its foot stays on the ground
+			end
+			l.size = reach
+			if l.beam.Width0 ~= wide or l.beam.Width1 ~= wide * tip then
+				l.beam.Width0, l.beam.Width1 = wide, wide * tip
+			end
+			l.a0.WorldCFrame = frame
+			l.a1.WorldCFrame = frame + way * math.max(0.01, reach) - sink
 		end
 	end
 
