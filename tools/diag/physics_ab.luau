@@ -28,8 +28,13 @@ local function measure(name: string)
 	print(
 		string.format(
 			"[physics] %-34s avg %6.2f p50 %6.2f p95 %6.2f ms | %d frames, moving %d, contacts %d",
-			name, sum / #list, list[math.ceil(#list / 2)], list[math.ceil(#list * 0.95)], #list,
-			Stats.MovingPrimitivesCount, Stats.ContactsCount
+			name,
+			sum / #list,
+			list[math.ceil(#list / 2)],
+			list[math.ceil(#list * 0.95)],
+			#list,
+			Stats.MovingPrimitivesCount,
+			Stats.ContactsCount
 		)
 	)
 end
@@ -70,59 +75,83 @@ local all: { Instance } = monsters :: any
 
 measure("base")
 local tests: { { name: string, run: () -> () -> () } } = {
-	{ name = "blockers do not collide", run = function()
-		return set(all, "CanCollide", false, function(item)
-			return item.Name == "Blocker" and item:IsA("BasePart")
-		end)
-	end },
-	{ name = "looks out of queries", run = function()
-		return set(all, "CanQuery", false, inLook)
-	end },
-	{ name = "monster roots do not collide", run = function()
-		return set(all, "CanCollide", false, function(item)
-			return item.Name == "HumanoidRootPart" and item:IsA("BasePart")
-		end)
-	end },
-	{ name = "monster roots anchored", run = function()
-		return set(all, "Anchored", true, function(item)
-			return item.Name == "HumanoidRootPart" and item:IsA("BasePart") and not inLook(item)
-		end)
-	end },
-	{ name = "monster humanoids do not evaluate", run = function()
-		return set(all, "EvaluateStateMachine", false, function(item)
-			return item:IsA("Humanoid")
-		end)
-	end },
-	{ name = "looks out of the world", run = function()
-		local was: { { look: Instance, parent: Instance } } = {}
-		for _, model in monsters do
-			for _, name in { "Look", "LookFar" } do
-				local look = model:FindFirstChild(name)
-				if look then
-					table.insert(was, { look = look, parent = model })
-					look.Parent = nil
+	{
+		name = "blockers do not collide",
+		run = function()
+			return set(all, "CanCollide", false, function(item)
+				return item.Name == "Blocker" and item:IsA("BasePart")
+			end)
+		end,
+	},
+	{
+		name = "looks out of queries",
+		run = function()
+			return set(all, "CanQuery", false, inLook)
+		end,
+	},
+	{
+		name = "monster roots do not collide",
+		run = function()
+			return set(all, "CanCollide", false, function(item)
+				return item.Name == "HumanoidRootPart" and item:IsA("BasePart")
+			end)
+		end,
+	},
+	{
+		name = "monster roots anchored",
+		run = function()
+			return set(all, "Anchored", true, function(item)
+				return item.Name == "HumanoidRootPart" and item:IsA("BasePart") and not inLook(item)
+			end)
+		end,
+	},
+	{
+		name = "monster humanoids do not evaluate",
+		run = function()
+			return set(all, "EvaluateStateMachine", false, function(item)
+				return item:IsA("Humanoid")
+			end)
+		end,
+	},
+	{
+		name = "looks out of the world",
+		run = function()
+			local was: { { look: Instance, parent: Instance } } = {}
+			for _, model in monsters do
+				for _, name in { "Look", "LookFar" } do
+					local look = model:FindFirstChild(name)
+					if look then
+						table.insert(was, { look = look, parent = model })
+						look.Parent = nil
+					end
 				end
 			end
-		end
-		return function()
-			for _, row in was do
-				if row.parent.Parent then
-					row.look.Parent = row.parent
+			return function()
+				for _, row in was do
+					if row.parent.Parent then
+						row.look.Parent = row.parent
+					end
 				end
 			end
-		end
-	end },
-	{ name = "own character anchored", run = function()
-		own.Anchored = true
-		return function()
-			own.Anchored = false
-		end
-	end },
-	{ name = "own parts do not collide", run = function()
-		return set({ character }, "CanCollide", false, function(item)
-			return item:IsA("BasePart")
-		end)
-	end },
+		end,
+	},
+	{
+		name = "own character anchored",
+		run = function()
+			own.Anchored = true
+			return function()
+				own.Anchored = false
+			end
+		end,
+	},
+	{
+		name = "own parts do not collide",
+		run = function()
+			return set({ character }, "CanCollide", false, function(item)
+				return item:IsA("BasePart")
+			end)
+		end,
+	},
 }
 for _, test in tests do
 	local undo = test.run()

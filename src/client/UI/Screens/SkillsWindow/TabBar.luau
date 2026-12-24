@@ -227,7 +227,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 				local isActive = poolId == active
 				local itemDef = if isActive and wornDef then wornDef else Items.get(`{def.weapon.main[1]}_1`)
 				local icon = if def.weapon.element
-					then glyph(s, def.glyph, classColor)
+					then glyph(s, def.glyph, classColor, UiArt.element(def.weapon.element))
 					elseif itemDef then ItemIcon(s, { Def = itemDef, Size = UDim2.fromOffset(24, 24) })
 					else glyph(s, def.glyph, classColor)
 				local state: string?

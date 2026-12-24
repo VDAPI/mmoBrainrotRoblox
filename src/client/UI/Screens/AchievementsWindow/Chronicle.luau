@@ -13,16 +13,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AchData = require(ReplicatedStorage.Shared.Data.Achievements)
 local AchievementView = require(ReplicatedStorage.Shared.Logic.AchievementView)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Context = require(script.Parent.Context)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Stats = require(script.Parent.Stats)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
@@ -118,18 +121,19 @@ local function deedRow(s: Scope, order: number, live: Fusion.Computed<Row?>): In
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Paper.Border,
 			}),
-			s:New("TextLabel")({
+			-- the trophy in the rank's colour (a silhouette)
+			ArtIcon(s, {
 				Name = "Rank",
-				Position = UDim2.fromOffset(8, 0),
-				Size = UDim2.new(0, 24, 1, 0),
-				BackgroundTransparency = 1,
-				Text = Chronicle.GLYPH,
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large,
-				TextColor3 = field(function(row: Row): Color3
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 8, 0.5, 0),
+				Size = UDim2.fromOffset(24, 24),
+				Key = UiArt.hud("menu_achievements"),
+				Glyph = Chronicle.GLYPH,
+				Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Large },
+				GlyphColor = field(function(row: Row): Color3
 					return Theme.readable(rankHex(row.rank), "paper")
 				end, Theme.Paper.TextMuted),
-				TextTransparency = field(function(row: Row): number
+				Transparency = field(function(row: Row): number
 					return if row.done then 0 else 0.35
 				end, 0),
 			}),
@@ -255,19 +259,23 @@ local function gloryCard(s: Scope, ctx: Context.Ctx, order: number): Instance
 				PaddingLeft = UDim.new(0, B.cardPad),
 				PaddingRight = UDim.new(0, B.cardPad),
 			}),
-			s:New("TextLabel")({
-				Name = "Glory",
-				Size = UDim2.new(1, -(160 + TIP), 0, Theme.TextSize.Title + 4),
-				BackgroundTransparency = 1,
-				Text = s:Computed(function(use): string
-					return Text.get(use, "ach.glory", { glory = Format.number(use(summary).glory) })
-				end),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Title,
-				TextColor3 = Theme.Paper.Heading,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-			}),
+			LeadIcon(
+				s,
+				s:New("TextLabel")({
+					Name = "Glory",
+					Size = UDim2.new(1, -(160 + TIP), 0, Theme.TextSize.Title + 4),
+					BackgroundTransparency = 1,
+					Text = s:Computed(function(use): string
+						return Text.get(use, "ach.glory", { glory = Format.number(use(summary).glory) })
+					end),
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Title,
+					TextColor3 = Theme.Paper.Heading,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				{ Key = UiArt.hudIcon("glory"), Glyph = "★" }
+			),
 			s:New("TextLabel")({
 				Name = "Deeds",
 				AnchorPoint = Vector2.new(1, 0),
@@ -322,14 +330,22 @@ local function gloryCard(s: Scope, ctx: Context.Ctx, order: number): Instance
 	})
 end
 
--- The category chips (the glyph, the name, done / total); the chosen one stands out.
+-- The category chips (the picture, the name, done / total); the chosen one stands out. The glyphs are the fallback.
 local CAT_GLYPH: { [string]: string } = {
-	combat = "⚔",
-	bestiary = "◆", -- R02b: no colour emoji
+	combat = "▲",
+	bestiary = "◆",
 	explore = "◎",
-	craft = "⚒",
-	journey = "☘",
+	craft = "■",
+	journey = "»",
 }
+local CAT_ART: { [string]: string } = {
+	combat = UiArt.hudIcon("attack"),
+	bestiary = UiArt.hudIcon("bestiary"),
+	explore = UiArt.hudIcon("map"),
+	craft = UiArt.hudIcon("craft"),
+	journey = UiArt.hudIcon("glory"),
+}
+local CAT_SIDE = 20
 
 local function chips(s: Scope, ctx: Context.Ctx, cat: Fusion.Value<string>, order: number): Instance
 	local list: { Instance } = {}
@@ -339,43 +355,48 @@ local function chips(s: Scope, ctx: Context.Ctx, cat: Fusion.Value<string>, orde
 		end)
 		table.insert(
 			list,
-			s:New("TextButton")({
-				Name = id,
-				LayoutOrder = i,
-				Size = UDim2.fromOffset(0, CHIP_H),
-				AutomaticSize = Enum.AutomaticSize.X,
-				AutoButtonColor = false,
-				BackgroundColor3 = s:Computed(function(use): Color3
-					return if use(selected) then Theme.Paper.Selected else Theme.Paper.Raised
-				end),
-				Text = s:Computed(function(use): string
-					local sum = AchievementView.summary(use(ctx.st)).byCat[id] or { done = 0, total = 0 }
-					return `{CAT_GLYPH[id] or "•"}  {Text.get(use, `ach.cat.{id}`)}  {sum.done}/{sum.total}`
-				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = s:Computed(function(use): Color3
-					return if use(selected) then Theme.Paper.Heading else Theme.Paper.Text
-				end),
-				[OnEvent("Activated")] = function()
-					Sounds.play("click")
-					cat:set(id)
-				end,
-				[Children] = {
-					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					s:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Thickness = Theme.Stroke.Thin,
-						Color = s:Computed(function(use): Color3
-							return if use(selected) then Theme.Brass.Bright else Theme.Paper.Border
-						end),
-					}),
-					s:New("UIPadding")({
-						PaddingLeft = UDim.new(0, Theme.Padding.Medium),
-						PaddingRight = UDim.new(0, Theme.Padding.Medium),
-					}),
-				},
-			})
+			LeadIcon(
+				s,
+				s:New("TextButton")({
+					Name = id,
+					LayoutOrder = i,
+					Size = UDim2.fromOffset(0, CHIP_H),
+					AutomaticSize = Enum.AutomaticSize.X,
+					AutoButtonColor = false,
+					BackgroundColor3 = s:Computed(function(use): Color3
+						return if use(selected) then Theme.Paper.Selected else Theme.Paper.Raised
+					end),
+					Text = s:Computed(function(use): string
+						local sum = AchievementView.summary(use(ctx.st)).byCat[id] or { done = 0, total = 0 }
+						return `{Text.get(use, `ach.cat.{id}`)}  {sum.done}/{sum.total}`
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextColor3 = s:Computed(function(use): Color3
+						return if use(selected) then Theme.Paper.Heading else Theme.Paper.Text
+					end),
+					[OnEvent("Activated")] = function()
+						Sounds.play("click")
+						cat:set(id)
+					end,
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						s:New("UIStroke")({
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							Thickness = Theme.Stroke.Thin,
+							Color = s:Computed(function(use): Color3
+								return if use(selected) then Theme.Brass.Bright else Theme.Paper.Border
+							end),
+						}),
+						s:New("UIPadding")({
+							PaddingLeft = UDim.new(0, Theme.Padding.Medium + CAT_SIDE + 4), -- the picture's room
+							PaddingRight = UDim.new(0, Theme.Padding.Medium),
+						}),
+					},
+				}),
+				{ Key = CAT_ART[id], Glyph = CAT_GLYPH[id] or "◆", Side = CAT_SIDE }
+			)
 		)
 	end
 	return s:New("Frame")({

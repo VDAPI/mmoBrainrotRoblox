@@ -15,7 +15,8 @@ export type KindDef = {
 	id: KindId,
 	nameKey: string, -- "event.invasion.name"
 	descKey: string, -- one sentence for the HUD and the wiki
-	glyph: string, -- map / minimap marker
+	glyph: string, -- map / minimap marker while the picture is not there
+	art: string, -- its picture (Logic/UiArt key)
 	color: string, -- hex
 	weight: number, -- chance to be picked among the kinds
 	duration: number, -- seconds from the start to the hard end
@@ -44,7 +45,8 @@ return table.freeze({
 			id = "invasion",
 			nameKey = "event.invasion.name",
 			descKey = "event.invasion.desc",
-			glyph = "⚔",
+			glyph = "⇔",
+			art = "hudicons/md_event",
 			color = "#E0564A",
 			weight = 1,
 			duration = 900, -- S134c: 720 -> 900
@@ -105,6 +107,7 @@ return table.freeze({
 			nameKey = "event.champion.name",
 			descKey = "event.champion.desc",
 			glyph = "❖",
+			art = "hudicons/md_boss",
 			color = "#E8C25A",
 			weight = 1,
 			duration = 900,

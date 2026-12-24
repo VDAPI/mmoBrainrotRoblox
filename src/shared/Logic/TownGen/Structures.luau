@@ -1242,9 +1242,12 @@ Structures.WALL_DECOR = table.freeze({
 	{ wall = "rw015", kind = "niche" },
 	{ wall = "rw019", kind = "banner" },
 	{ wall = "rw021", kind = "niche" },
+	-- R31: the two bare walls either side of the Square of Four Paths' south stairs
+	{ wall = "rw016", kind = "banner", at = 0.55 },
+	{ wall = "rw018", kind = "banner", at = 0.45 },
 	{ wall = "rw022", kind = "banner" },
 	{ wall = "rw024", kind = "banner" },
-}) :: { { wall: string, kind: string } }
+}) :: { { wall: string, kind: string, at: number? } }
 Structures.NICHE_HALF = 6
 Structures.NICHE_DEEP = 4.42
 
@@ -1265,7 +1268,9 @@ function Structures.wallDecor(city: any, ground: Ground): { Build }
 		local h = w.top - w.bottom
 		-- the wall's face before its axis (Blender y -1.25 at the model's own height)
 		local face = 1.25 * (h + Structures.RETAIN_CAP) / retainSize(h).height - (steps[w.id] or 0)
-		local x, z = w.b[1] + nx * face, w.b[2] + nz * face
+		local at = d.at or 1
+		local x = w.a[1] + (w.b[1] - w.a[1]) * at + nx * face
+		local z = w.a[2] + (w.b[2] - w.a[2]) * at + nz * face
 		local foot = ground(x + nx * 3, z + nz * 3)
 		local room = w.top + 0.3 - foot
 		local bp = Blueprint.new(hash(x, z))

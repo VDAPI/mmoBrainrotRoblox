@@ -470,10 +470,8 @@ local function load(path: string): any
 		e.require = function(p)
 			return load(p._path)
 		end
-		loaded[path] = luau.load(
-			fs.readFile(`{DISK}{path}.luau`),
-			{ debugName = path, environment = e, injectGlobals = true }
-		)()
+		loaded[path] =
+			luau.load(fs.readFile(`{DISK}{path}.luau`), { debugName = path, environment = e, injectGlobals = true })()
 	end
 	return loaded[path]
 end
@@ -709,7 +707,10 @@ for a = 4, #process.args do
 		local style = rig.motion.style
 		if
 			not style.actions[state]
-			and table.find({ "cast", "heavy", "crush", "pounce", "throw", "alert", "spawn", "attack3", "attack4" }, state)
+			and table.find(
+				{ "cast", "heavy", "crush", "pounce", "throw", "alert", "spawn", "attack3", "attack4" },
+				state
+			)
 		then
 			local p = {
 				cast = kind.ability and style.abilities[kind.ability],

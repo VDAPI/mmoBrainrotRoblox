@@ -39,6 +39,7 @@ local RunService = game:GetService("RunService")
 
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Canvas = require(script.Canvas)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -72,6 +73,7 @@ local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
@@ -105,6 +107,36 @@ export type Services = {
 local services: Services? = nil
 
 type Selection = { kind: string, id: string, extra: any? }
+
+type ButtonSign = { key: string, glyph: string }
+
+-- The side padding of a text button, with room for its sign (a picture; `glyph` when it did not load) before the text.
+local SIGN = 20
+local function signedPadding(scope: Scope, side: number, sign: ButtonSign?, color: Color3): { Instance }
+	local out: { Instance } = {
+		scope:New("UIPadding")({
+			PaddingLeft = UDim.new(0, side + (if sign then SIGN + 4 else 0)),
+			PaddingRight = UDim.new(0, side),
+		}),
+	}
+	if sign then
+		table.insert(
+			out,
+			ArtIcon(scope, {
+				Name = "Sign",
+				Key = sign.key,
+				Glyph = sign.glyph,
+				GlyphColor = color,
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, -(SIGN + 4), 0.5, 0),
+				Size = UDim2.fromOffset(SIGN, SIGN),
+				ZIndex = 27,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+			})
+		)
+	end
+	return out
+end
 
 local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Child
 	local mapId = State.Value({ "character", "location", "map" })
@@ -1274,6 +1306,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			if map then
 				add({
 					glyph = "★",
+					art = UiArt.mapIcon("quest"),
 					color = Theme.Mark.Story, -- R01 znaczniki: the one quest gold
 					name = Text.now("worldmap.edge.quest"),
 					map = map.id,
@@ -1289,6 +1322,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				if member.id ~= Players.LocalPlayer.UserId and map then
 					add({
 						glyph = "●",
+						art = UiArt.mapIcon("party"),
 						color = partyColor,
 						name = tostring(member.name or ""),
 						map = map.id,
@@ -1482,9 +1516,15 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 	end
 
-	-- S3: the level buttons (World / Region / Nearby / ◎ Me) on the view's side; the active level is lit.
+	-- S3: the level buttons (World / Region / Nearby / Me with its sign) on the view's side; the active level is lit.
 	do
-		local function levelButton(order: number, text: Fusion.UsedAs<string>, which: string?, onClick: () -> ())
+		local function levelButton(
+			order: number,
+			text: Fusion.UsedAs<string>,
+			which: string?,
+			onClick: () -> (),
+			sign: ButtonSign?
+		)
 			local active = scope:Computed(function(use): boolean
 				return which ~= nil and use(levelNow) == which
 			end)
@@ -1517,8 +1557,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 						Thickness = 2,
 						Enabled = active,
 					}),
-					scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
-				},
+					signedPadding(scope, 10, sign, Theme.Iron.Text) :: any,
+				} :: any,
 			})
 		end
 		scope:New("Frame")({
@@ -1541,11 +1581,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				end),
 				levelButton(
 					4,
-					scope:Computed(function(use): string
-						return `◎ {Text.get(use, "worldmap.level.me")}`
-					end),
+					Text.T(scope, "worldmap.level.me"),
 					nil,
-					centreOnMe
+					centreOnMe,
+					{ key = UiArt.hudIcon("target"), glyph = "◎" }
 				),
 			},
 		})
@@ -1667,17 +1706,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				Position = UDim2.new(0, listWidth + 226, 1, -20),
 				Size = UDim2.fromOffset(140, 34),
 				BackgroundColor3 = markOnColor,
-				Text = scope:Computed(function(use): string
-					return `▲ {Text.get(use, "worldmap.mark.button")}`
-				end),
+				Text = Text.T(scope, "worldmap.mark.button"),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Paper.Text,
 				[OnEvent("Activated")] = toggleMarkMode,
 				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					markStroke,
-				},
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+					markStroke :: any,
+					signedPadding(scope, 10, { key = UiArt.mark("flag"), glyph = "▲" }, Theme.Paper.Text) :: any,
+				} :: any,
 			}),
 		}
 		if regionRow then
@@ -1768,9 +1806,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			}),
 			iconButton(2, {
 				Name = "MapsIcon",
-				Text = scope:Computed(function(use): string
-					return `≡ {Text.get(use, "worldmap.phone.maps")}`
-				end),
+				Text = Text.T(scope, "worldmap.phone.maps"),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(drawerOpen) then Theme.Iron.Raised else Theme.Iron.Surface
 				end),
@@ -1778,7 +1814,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 					gestures.consume()
 					toggleDrawer(false)
 				end,
-				[Children] = scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+				[Children] = signedPadding(scope, 10, { key = UiArt.hudIcon("map"), glyph = "≡" }, Theme.Iron.Text),
 			}),
 			iconButton(3, {
 				Name = "FiltersIcon",
@@ -1797,7 +1833,19 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		},
 	})
 
-	-- Right edge, small: + − ◎ and the Mark button.
+	-- Right edge, small: + −, "centre on me" and the Mark button.
+	local function sideIcon(key: string, glyph: string): Instance
+		return ArtIcon(scope, {
+			Key = key,
+			Glyph = glyph,
+			GlyphColor = Theme.Iron.Text,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.66, 0.66),
+			ZIndex = 27,
+			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
+		})
+	end
 	local function side(order: number, text: Fusion.UsedAs<string>, onClick: () -> (), extra: { any }?): Instance
 		return scope:New("TextButton")({
 			LayoutOrder = order,
@@ -1836,8 +1884,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			side(2, "−", function()
 				zoomBy(-1)
 			end),
-			side(3, "◎", centreOnMe),
-			side(4, "▲", toggleMarkMode, { markStroke }),
+			side(3, "", centreOnMe, { sideIcon(UiArt.hudIcon("target"), "◎") }),
+			side(4, "", toggleMarkMode, { markStroke, sideIcon(UiArt.mark("flag"), "▲") }),
 		},
 	})
 

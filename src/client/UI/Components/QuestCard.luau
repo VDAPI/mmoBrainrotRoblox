@@ -18,11 +18,13 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.ArtIcon)
 local Button = require(script.Parent.Button)
 local Details = require(script.Parent.Details)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.InfoTip)
+local LeadIcon = require(script.Parent.LeadIcon)
 local QuestItemIcons = require(script.Parent.QuestItemIcons)
 local QuestRewards = require(script.Parent.QuestRewards)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
@@ -31,6 +33,7 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -92,12 +95,41 @@ local function toneColor(tone: Tone?, fallback: Color3): Color3
 	return fallback
 end
 
--- The glyph of an objective's kind in the checklist (a finished one shows "✓").
+-- The picture of an objective's kind in the checklist (a finished one shows "✓"); a kind that is not here keeps the
+-- plain mark (UI plan 2026-12-24: no default emoji).
+local ART: { [string]: string } = {
+	kill = UiArt.hudIcon("hunt"),
+	miniboss = UiArt.hudIcon("hunt"),
+	packLeader = UiArt.hudIcon("hunt"),
+	defend = UiArt.hudIcon("sk_shield"),
+	boss = UiArt.hudIcon("md_boss"),
+	mechanic = UiArt.hudIcon("md_boss"),
+	duel = UiArt.hudIcon("pvp"),
+	event = UiArt.hudIcon("md_event"),
+	collect = UiArt.hudIcon("inventory"),
+	loot = UiArt.hudIcon("inventory"),
+	equip = UiArt.hudIcon("inventory"),
+	deliver = UiArt.hudIcon("parcel"),
+	handin = UiArt.hudIcon("parcel"),
+	gather = UiArt.hudIcon("herb"),
+	fish = UiArt.hudIcon("fishing"),
+	talk = UiArt.hudIcon("npc"),
+	reach = UiArt.hudIcon("guide"),
+	track = UiArt.hudIcon("walk"),
+	escort = UiArt.hudIcon("cue_together"),
+	upgrade = UiArt.hudIcon("upgrade"),
+	dismantle = UiArt.hudIcon("craft"),
+	learn = UiArt.hudIcon("skills"),
+	level = UiArt.hudIcon("star"),
+	stats = UiArt.hudIcon("stats"),
+	potion = UiArt.hudIcon("it_potion_hp"),
+}
+-- The plain glyph while its sheet is not there.
 local GLYPHS: { [string]: string } = {
-	kill = "⚔",
-	boss = "⚔",
-	duel = "⚔",
-	event = "⚔",
+	kill = "▲",
+	boss = "▲",
+	duel = "▲",
+	event = "▲",
 	collect = "◆",
 	deliver = "◆",
 	loot = "◆",
@@ -110,6 +142,10 @@ local GLYPHS: { [string]: string } = {
 }
 function QuestCard.glyph(objective: Quests.Objective?): string
 	return if objective then GLYPHS[objective.type] or QuestRows.OPEN_MARK else QuestRows.OPEN_MARK
+end
+
+function QuestCard.art(objective: Quests.Objective?): string?
+	return if objective then ART[objective.type] else nil
 end
 
 -- One line of text in the card's look (one line cut at the end, or wrapped when `wrap`).
@@ -174,18 +210,17 @@ function QuestCard.objectiveRow(s: Scope, row: QuestRows.Row, order: number, cur
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
-			s:New("TextLabel")({
+			ArtIcon(s, {
 				Name = "Mark",
-				Size = UDim2.fromOffset(QuestCard.MARK, QuestCard.ROW),
-				BackgroundTransparency = 1,
-				Text = if row.done then QuestRows.DONE_MARK else QuestCard.glyph(row.objective),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = if row.done
+				Key = if row.done then nil else QuestCard.art(row.objective),
+				Glyph = if row.done then QuestRows.DONE_MARK else QuestCard.glyph(row.objective),
+				GlyphColor = if row.done
 					then Theme.Paper.Success
 					elseif current then Theme.Paper.Heading
 					else Theme.Paper.TextMuted,
-			}),
+				Size = UDim2.fromOffset(QuestCard.MARK, QuestCard.ROW),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+			}) :: any,
 			s:New("TextLabel")({
 				Name = "Name",
 				Position = UDim2.fromOffset(QuestCard.MARK + 4, 0),
@@ -292,12 +327,19 @@ export type RowSpec = {
 	Kind: string?, -- the stripe's colour (QuestCard.kindColor)
 	Progress: string?, -- the count at the right ("9/15", "Lv 24")
 	Place: Fusion.UsedAs<string>?, -- under the count: the land and distance ("Łąki 120 m")
-	Mark: string?, -- before the title: "◎" led, "★" followed
+	Mark: string?, -- the picture before the title: "led" | "followed" | "milestone"
 	Selected: Fusion.UsedAs<boolean>?,
 	Muted: boolean?, -- on offer or not yet available
 	OnClick: () -> (),
 	Height: number,
 	LayoutOrder: number?,
+}
+
+-- A row's mark: the quest the guide leads to, a followed one, a contract that pays with an item.
+local ROW_MARK: { [string]: { art: string, glyph: string } } = {
+	led = { art = UiArt.hudIcon("guide"), glyph = "◎" },
+	followed = { art = UiArt.hudIcon("star"), glyph = "★" },
+	milestone = { art = UiArt.hudIcon("gift"), glyph = "◆" },
 }
 
 -- Q-dziennik: one quest on one row of the journal's list (the whole card is the details panel): the kind's stripe,
@@ -309,7 +351,7 @@ function QuestCard.row(s: Scope, spec: RowSpec): Instance
 	end)
 	local right = 118
 	local hasRight = (spec.Progress ~= nil and spec.Progress ~= "") or spec.Place ~= nil
-	local title = if spec.Mark then `{spec.Mark} {spec.Title}` else spec.Title
+	local mark = if spec.Mark then ROW_MARK[spec.Mark] else nil
 	return s:New("TextButton")({
 		Name = "QuestRow",
 		LayoutOrder = spec.LayoutOrder,
@@ -351,18 +393,27 @@ function QuestCard.row(s: Scope, spec: RowSpec): Instance
 				BackgroundTransparency = if spec.Muted then 0.5 else 0,
 				BorderSizePixel = 0,
 			}),
-			s:New("TextLabel")({
-				Name = "Title",
-				Position = UDim2.fromOffset(QuestCard.PAD + 2, 5),
-				Size = UDim2.new(1, -(QuestCard.PAD + 8 + (if hasRight then right else 0)), 0, Theme.TextSize.Body + 2),
-				BackgroundTransparency = 1,
-				Text = title,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = if spec.Muted then Theme.Paper.TextMuted else Theme.Paper.Heading,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
+			LeadIcon(
+				s,
+				s:New("TextLabel")({
+					Name = "Title",
+					Position = UDim2.fromOffset(QuestCard.PAD + 2, 5),
+					Size = UDim2.new(
+						1,
+						-(QuestCard.PAD + 8 + (if hasRight then right else 0)),
+						0,
+						Theme.TextSize.Body + 2
+					),
+					BackgroundTransparency = 1,
+					Text = spec.Title,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = if spec.Muted then Theme.Paper.TextMuted else Theme.Paper.Heading,
+					TextXAlignment = Enum.TextXAlignment.Left,
+				}),
+				{ Key = if mark then mark.art else nil, Glyph = if mark then mark.glyph else nil }
+			),
 			if spec.Line and spec.Line ~= ""
 				then s:New("TextLabel")({
 					Name = "Line",

@@ -29,6 +29,7 @@ local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WhatsNew = require(script.Parent.Parent.UI.Screens.WhatsNew)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -42,6 +43,7 @@ local WindowManager: any
 local CutsceneController: any
 local NavController: any
 
+local CARD_ART = UiArt.hudIcon("gift")
 local CARD_SECONDS = 20
 local SLOT = 36
 
@@ -163,6 +165,7 @@ function ReturningController.ShowWelcome(): Notify.Handle?
 		else nil
 	return Notify.card({
 		class = "welcome",
+		art = CARD_ART,
 		title = title,
 		line = line,
 		seconds = CARD_SECONDS,
@@ -172,6 +175,7 @@ function ReturningController.ShowWelcome(): Notify.Handle?
 			local claimed = sc:Value(false)
 			local pending = sc:Value(false)
 			return EntryCard(sc, {
+				Art = CARD_ART,
 				Title = title,
 				Line = line,
 				Row = if gift

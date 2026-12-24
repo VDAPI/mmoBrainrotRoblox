@@ -189,7 +189,7 @@ function ChatService.Start()
 		end
 	end)
 	local channel = Instance.new("TextChannel")
-	channel.Name = "⚖ Trade"
+	channel.Name = "Trade"
 	channel:SetAttribute("VaelthornChannel", "trade")
 	channel.Parent = TextChatService
 	trade = channel

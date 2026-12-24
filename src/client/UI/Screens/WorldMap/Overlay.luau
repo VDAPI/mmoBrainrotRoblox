@@ -9,7 +9,7 @@
 -- S149b: the world boss over its barrow (Canvas draws the barrow): a brighter crown while it wakes (faded, with the
 -- countdown), a pulsing ring and an HP bar while it fights, a cross for the marker's linger after the kill or the
 -- leave; between the occurrences only the caption "Next: 14:00" (the player's own clock) under the barrow.
--- S159w: the wandering merchant's caravan (⚖) on its spot with the time he stays, faded with "in 4:12" before he comes.
+-- S159w: the wandering merchant's caravan on its spot with the time he stays, faded with "in 4:12" before he comes.
 -- Owner 2026-10-20 "Mapa": every marker keeps one screen size at every zoom (a UIScale of 1 / zoom, offsets under a
 -- marker divided by the zoom); party members, own marks, the quest target and the world event sit on the same dark
 -- ringed plates as the Canvas symbols, and their filter chips (Logic/MapMarkers "party", "mark", "objective",
@@ -27,6 +27,7 @@ local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local MapMarks = require(ReplicatedStorage.Shared.Data.MapMarks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
@@ -53,6 +54,9 @@ local MARKER_ART = 18
 local PVP_MARKS = 4 -- P3 / P7: wanted players and remembered foes
 local PVP_WANTED = Theme.tint(UiPalette.zone.red)
 local PVP_FOE = Theme.tint(UiPalette.zone.yellow)
+local PVP_WANTED_ART = UiArt.mark("skull")
+local PVP_FOE_ART = UiArt.hudIcon("target")
+local STROKE = 0.25 -- the glyphs' stroke (label)
 
 -- UIScales of every marker of the open window (1 / zoom keeps them one size on screen).
 type Scales = { UIScale }
@@ -72,7 +76,7 @@ local function label(parent: Instance, text: string, color: Color3, size: number
 	l.TextSize = size
 	l.FontFace = Theme.Fonts.BodyBold
 	l.TextColor3 = color
-	l.TextStrokeTransparency = 0.25
+	l.TextStrokeTransparency = STROKE
 	l.ZIndex = z
 	l.Parent = parent
 	return l
@@ -192,14 +196,17 @@ function Overlay.new(scope: Scope): Api
 	eventZoneStroke.Thickness = 2
 	eventZoneStroke.Parent = eventZone
 	local eventMarker, eventGlyph, eventStroke =
-		plated(scales, frame, "⚔", Theme.Brass.Bright, Theme.TextSize.Body, 11)
+		plated(scales, frame, MapSymbol.glyph("event"), Theme.Brass.Bright, Theme.TextSize.Body, 11)
+	UiArtState.decorate(eventGlyph, MapSymbol.art("event"), { size = MARKER_ART + 4 })
 	local eventTime = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
 	eventTime.Size = UDim2.fromOffset(70, 18)
 	eventTime.Visible = false
 	counter(scales, eventTime)
 	local eventClock = 0
 	-- owner 2026-12-15: the fishing shoal (ShoalService) over its spot, under the events filter
-	local shoalMarker = plated(scales, frame, "≈", Theme.tint(UiPalette.map.fishing), Theme.TextSize.Body, 11)
+	local shoalMarker, shoalGlyph =
+		plated(scales, frame, "≈", Theme.tint(UiPalette.map.fishing), Theme.TextSize.Body, 11)
+	UiArtState.decorate(shoalGlyph, UiArt.mapIcon("fishing"), { size = MARKER_ART })
 	local shoalTime = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
 	shoalTime.Size = UDim2.fromOffset(70, 18)
 	shoalTime.Visible = false
@@ -260,8 +267,9 @@ function Overlay.new(scope: Scope): Api
 	local bossClock = 0
 	-- S159w: the wandering merchant's caravan (bright while he trades, faded in the last 10 min before he comes) and
 	-- his time under it
-	local merchantMarker = label(frame, "⚖", Theme.tint(WanderingMerchant.Data.look.canvas), Theme.TextSize.Large, 11)
+	local merchantMarker = label(frame, "$", Theme.tint(WanderingMerchant.Data.look.canvas), Theme.TextSize.Large, 11)
 	merchantMarker.Visible = false
+	UiArtState.decorate(merchantMarker, UiArt.service("vendors"), { size = 26 })
 	counter(scales, merchantMarker)
 	local merchantCaption = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
 	merchantCaption.Size = UDim2.fromOffset(160, 18)
@@ -283,7 +291,8 @@ function Overlay.new(scope: Scope): Api
 	type PvpMarker = { frame: Frame, glyph: TextLabel, stroke: UIStroke, caption: TextLabel }
 	local pvpMarkers: { PvpMarker } = {}
 	for i = 1, PVP_MARKS do
-		local f, g, stroke = plated(scales, frame, "☠", PVP_WANTED, Theme.TextSize.Body, 11)
+		local f, g, stroke = plated(scales, frame, "∅", PVP_WANTED, Theme.TextSize.Body, 11)
+		UiArtState.decorate(g, PVP_WANTED_ART, { size = MARKER_ART + 2 })
 		local caption = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
 		caption.Size = UDim2.fromOffset(200, 18)
 		caption.Visible = false
@@ -484,7 +493,8 @@ function Overlay.new(scope: Scope): Api
 				eventMarker.Position = UDim2.fromOffset(p.X, p.Y)
 				eventGlyph.Text = eventDef.glyph
 				eventGlyph.TextColor3 = Theme.tint(eventDef.color)
-				eventGlyph.TextTransparency = if event.phase == "warn" then 0.4 else 0
+				UiArtState.retarget(eventGlyph, eventDef.art, eventGlyph.TextColor3)
+				UiArtState.fade(eventGlyph, if event.phase == "warn" then 0.4 else 0, STROKE)
 				eventStroke.Color = eventGlyph.TextColor3
 				eventTime.Position = UDim2.fromOffset(p.X, p.Y + 26 / z)
 				local clock = os.clock()
@@ -520,10 +530,11 @@ function Overlay.new(scope: Scope): Api
 			if bossAt then
 				local p = bossAt
 				bossMarker.Position = UDim2.fromOffset(p.X, p.Y)
-				bossMarker.TextTransparency = if boss.state == "warn"
-					then 0.4
-					elseif boss.state == "active" then 0
-					else 0.5
+				UiArtState.fade(
+					bossMarker,
+					if boss.state == "warn" then 0.4 elseif boss.state == "active" then 0 else 0.5,
+					STROKE
+				)
 				bossCross.Position = UDim2.fromOffset(p.X, p.Y)
 				bossRing.Position = UDim2.fromOffset(p.X, p.Y)
 				bossBar.Position = UDim2.fromOffset(p.X, p.Y + 22 / z)
@@ -562,7 +573,7 @@ function Overlay.new(scope: Scope): Api
 			if merchantAt then
 				local p = merchantAt
 				merchantMarker.Position = UDim2.fromOffset(p.X, p.Y)
-				merchantMarker.TextTransparency = if trading then 0 else 0.4
+				UiArtState.fade(merchantMarker, if trading then 0 else 0.4, STROKE)
 				merchantCaption.Position = UDim2.fromOffset(p.X, p.Y + 22 / zoomNow)
 				local clock = os.clock()
 				if clock - merchantClock >= 0.5 then
@@ -630,8 +641,9 @@ function Overlay.new(scope: Scope): Api
 						local wanted = mark.kind == "wanted"
 						local color = if wanted then PVP_WANTED else PVP_FOE
 						m.frame.Position = UDim2.fromOffset(p.X, p.Y)
-						m.glyph.Text = if wanted then "☠" else "❖"
+						m.glyph.Text = if wanted then "∅" else "❖"
 						m.glyph.TextColor3 = color
+						UiArtState.retarget(m.glyph, if wanted then PVP_WANTED_ART else PVP_FOE_ART, color)
 						m.stroke.Color = color
 						m.caption.Position = UDim2.fromOffset(p.X, p.Y + 26 / z)
 						m.caption.Text = if wanted and (mark.reward or 0) > 0

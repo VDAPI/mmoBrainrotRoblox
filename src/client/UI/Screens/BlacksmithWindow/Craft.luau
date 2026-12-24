@@ -30,6 +30,7 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local Ingredients = require(ReplicatedStorage.Shared.Logic.Ingredients)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
@@ -271,18 +272,22 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 								TextXAlignment = Enum.TextXAlignment.Left,
 								TextTruncate = Enum.TextTruncate.AtEnd,
 							}),
-							s:New("TextLabel")({
-								Name = "Gold",
-								AnchorPoint = Vector2.new(1, 0),
-								Position = UDim2.new(1, -right, 0, top),
-								Size = UDim2.fromOffset(C.gold, 26),
-								BackgroundTransparency = 1,
-								Text = `◉ {Format.number(recipe.gold)}`,
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Body,
-								TextColor3 = if poor then Theme.Paper.Danger else Theme.Paper.Heading,
-								TextXAlignment = Enum.TextXAlignment.Right,
-							}),
+							LeadIcon(
+								s,
+								s:New("TextLabel")({
+									Name = "Gold",
+									AnchorPoint = Vector2.new(1, 0),
+									Position = UDim2.new(1, -right, 0, top),
+									Size = UDim2.fromOffset(C.gold, 26),
+									BackgroundTransparency = 1,
+									Text = Format.number(recipe.gold),
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = Theme.TextSize.Body,
+									TextColor3 = if poor then Theme.Paper.Danger else Theme.Paper.Heading,
+									TextXAlignment = Enum.TextXAlignment.Right,
+								}),
+								{ Currency = "gold" }
+							),
 							s:New("Frame")({
 								Name = "Materials",
 								Position = UDim2.fromOffset(L.x, top + 28),

@@ -19,6 +19,7 @@ local Notify = require(script.Parent.Parent.Notify)
 local Scale = require(script.Parent.Parent.Scale)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -171,6 +172,7 @@ function FightCard.push(summary: FightView.Summary, openLog: () -> (), seconds: 
 		title = title,
 		short = string.match(title, "^[^,]+"), -- a phone's line: the boss without its epithet
 		line = Text.now(`fight.outcome.{summary.outcome}`),
+		art = UiArt.hudIcon("attack"),
 		accent = if summary.outcome == "win" then Theme.Iron.Success else Theme.Iron.Danger,
 		seconds = seconds,
 		details = function()

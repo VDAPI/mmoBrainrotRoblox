@@ -25,6 +25,7 @@ local Scale = require(script.Parent.Parent.Parent.Scale)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TierCrest = require(script.Parent.Parent.Parent.Components.TierCrest)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children = Fusion.Children
@@ -42,7 +43,6 @@ local TITLE = 40
 local ROW = 26
 local LINE = 20
 local BAR = 8
-local SIGN = "◆" -- the tier sign of the arena window
 
 local OUTCOME_KEY: { [string]: string } = { win = "arena.end.win", loss = "arena.end.loss", draw = "arena.end.draw" }
 
@@ -269,28 +269,43 @@ local function ArenaResult(scope: Scope, props: Props): Instance
 				end),
 				hasRating
 			),
-			-- ◆ Srebro · 86 do progu Złoto
-			text({
+			-- the tier's crest, Srebro · 86 do progu Złoto
+			scope:New("Frame")({
 				LayoutOrder = 5,
 				Size = UDim2.new(1, 0, 0, LINE),
+				BackgroundTransparency = 1,
 				Visible = hasRating,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.TextMuted,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				Text = scope:Computed(function(use): string
-					local r = use(rating)
-					if not r then
-						return ""
-					end
-					local tier = Text.get(use, `arena.tier.{r.tier}`)
-					local way = if r.nextTier
-						then Text.get(use, "arena.tier.next", {
-							n = r.missing,
-							tier = Text.get(use, `arena.tier.{r.nextTier}`),
-						})
-						else Text.get(use, "arena.tier.top")
-					return `<font color="#{hex(tierColor(r.tier))}">{SIGN}</font> {tier} · {way}`
-				end),
+				[Children] = {
+					TierCrest(scope, {
+						Tier = scope:Computed(function(use): string?
+							local r = use(rating)
+							return if r then r.tier else nil
+						end),
+						Height = LINE,
+						ZIndex = 41,
+					}) :: any,
+					text({
+						Position = UDim2.fromOffset(LINE + 4, 0),
+						Size = UDim2.new(1, -(LINE + 4), 1, 0),
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Iron.TextMuted,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						Text = scope:Computed(function(use): string
+							local r = use(rating)
+							if not r then
+								return ""
+							end
+							local tier = Text.get(use, `arena.tier.{r.tier}`)
+							local way = if r.nextTier
+								then Text.get(use, "arena.tier.next", {
+									n = r.missing,
+									tier = Text.get(use, `arena.tier.{r.nextTier}`),
+								})
+								else Text.get(use, "arena.tier.top")
+							return `<font color="#{hex(tierColor(r.tier))}">{tier}</font> · {way}`
+						end),
+					}),
+				},
 			}),
 			scope:New("Frame")({
 				LayoutOrder = 6,

@@ -14,6 +14,8 @@ local LongPress = require(script.Parent.Parent.LongPress)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UiArtState)
 local Tooltip = require(script.Parent.Tooltip)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -89,7 +91,7 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 		),
 		BackgroundTransparency = 0.05,
 		Text = scope:Computed(function(use): string
-			return if use(artShown) then "" else use(props.Icon)
+			return if use(artShown) or UiArtState.waiting(use, use(props.ArtKey)) then "" else use(props.Icon)
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Large,
@@ -207,7 +209,7 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 						local count: number = (if props.Count ~= nil then use(props.Count) else nil) or 0
 						return if count > 9 then "9+" else tostring(count)
 					end
-					return if mark == "spark" then "✽" else "!"
+					return if mark == "spark" then "" else "!"
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Tiny,
@@ -227,6 +229,20 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 					return markOf(use, props) ~= nil
 				end),
 				[Children] = {
+					-- something new: a spark, a picture (2026-12-24)
+					ArtIcon(scope, {
+						Name = "Spark",
+						Key = UiArt.hudIcon("fx_sparkle"),
+						Glyph = "✽",
+						GlyphColor = Theme.Badge.New,
+						GlyphStroke = 0.2,
+						Size = UDim2.fromScale(1, 1),
+						Visible = scope:Computed(function(use): boolean
+							return markOf(use, props) == "spark"
+						end),
+						ZIndex = 3,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
+					}) :: any,
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,

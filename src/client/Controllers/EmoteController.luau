@@ -21,6 +21,8 @@ local EmoteClip = require(ReplicatedStorage.Shared.Logic.EmoteClip)
 local Emotes = require(ReplicatedStorage.Shared.Data.Emotes)
 local EmoteWheel = require(script.Parent.Parent.UI.Screens.EmoteWheel)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UI.UiArtState)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
@@ -97,6 +99,7 @@ local function floatGlyph(model: Model, fx: Emotes.Fx)
 	label.TextColor3 = Color3.fromHex(fx.color)
 	label.TextStrokeTransparency = 0.7
 	label.Parent = gui
+	local picture = UiArtState.decorate(label, UiArt.hudIcon(`fx_{fx.art}`))
 	local pop = Instance.new("UIScale")
 	pop.Scale = 0.3
 	pop.Parent = label
@@ -110,6 +113,11 @@ local function floatGlyph(model: Model, fx: Emotes.Fx)
 		label,
 		TweenInfo.new(FX_SECONDS * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, FX_SECONDS * 0.5),
 		{ TextTransparency = 1, TextStrokeTransparency = 1 }
+	):Play()
+	TweenService:Create(
+		picture,
+		TweenInfo.new(FX_SECONDS * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, FX_SECONDS * 0.5),
+		{ ImageTransparency = 1 }
 	):Play()
 	task.delay(FX_SECONDS + 0.1, function()
 		gui:Destroy()

@@ -19,6 +19,7 @@ local AchData = require(ReplicatedStorage.Shared.Data.Achievements)
 local CharacterPower = require(ReplicatedStorage.Shared.Logic.CharacterPower)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local GearSlots = require(ReplicatedStorage.Shared.Logic.GearSlots)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local ProfileCompare = require(ReplicatedStorage.Shared.Logic.ProfileCompare)
 local State = require(script.Parent.Parent.State)
@@ -82,7 +83,7 @@ local function achievements(s: Scope, use: Fusion.Use, p: any, order: number, pr
 		return {}
 	end
 	local out: { Instance } = {}
-	local function label(text: string, font: Font, color: Color3)
+	local function label(text: string, font: Font, color: Color3, art: string?)
 		table.insert(
 			out,
 			s:New("TextLabel")({
@@ -97,6 +98,9 @@ local function achievements(s: Scope, use: Fusion.Use, p: any, order: number, pr
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			})
 		)
+		if art then
+			LeadIcon(s, out[#out], { Key = art, Color = color })
+		end
 	end
 	table.insert(out, SectionLabel(s, { LayoutOrder = order, Text = Text.get(use, "profile.ach") }))
 	label(
@@ -111,7 +115,13 @@ local function achievements(s: Scope, use: Fusion.Use, p: any, order: number, pr
 			any = true
 			local date = if type(entry.at) == "number" then os.date("%d.%m.%Y", entry.at) :: string else ""
 			local color = Theme.readable(UiPalette.deedRank[def.rank] or UiPalette.deedRank.bronze, "paper")
-			label(`◆ {Text.get(use, `ach.{def.id}.name`)}  ·  {date}`, Theme.Fonts.BodyMedium, color)
+			-- the trophy in the rank's colour
+			label(
+				`{Text.get(use, `ach.{def.id}.name`)}  ·  {date}`,
+				Theme.Fonts.BodyMedium,
+				color,
+				UiArt.hud("menu_achievements")
+			)
 		end
 	end
 	if not any then

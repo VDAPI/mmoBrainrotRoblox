@@ -15,6 +15,8 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
+local Road = require(script.Parent.Road)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -89,7 +91,10 @@ local function icon(scope: Scope, glyph: Fusion.UsedAs<string>, art: string?): I
 		Position = UDim2.fromOffset(8, (HEIGHT - ICON) / 2),
 		Size = UDim2.fromOffset(ICON, ICON),
 		BackgroundColor3 = Theme.Paper.Sunken,
-		Text = glyph,
+		Text = scope:Computed(function(use): string
+			-- no glyph behind the picture, nor while it loads
+			return if art and (UiArtState.ready(use, art) or UiArtState.waiting(use, art)) then "" else use(glyph)
+		end),
 		TextSize = Theme.TextSize.Title,
 		FontFace = Theme.Fonts.BodyBold,
 		TextColor3 = Theme.Paper.Heading,
@@ -148,25 +153,34 @@ local function rightLabel(
 	scope: Scope,
 	text: Fusion.UsedAs<string>,
 	color: Fusion.UsedAs<Color3>,
-	wide: Fusion.UsedAs<boolean>
+	wide: Fusion.UsedAs<boolean> -- a sentence over the button's place; else a price (with the gold coin)
 ): Instance
-	return scope:New("TextLabel")({
-		Name = "Cost",
-		AnchorPoint = Vector2.new(1, 0.5),
-		BackgroundTransparency = 1,
-		Position = scope:Computed(function(use): UDim2
-			return if use(wide) then UDim2.new(1, -10, 0.5, 0) else UDim2.new(1, -(10 + BUTTON + 8), 0.5, 0)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(if use(wide) then COST + 8 + BUTTON else COST, 24)
-		end),
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Text = text,
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = color,
-		TextXAlignment = Enum.TextXAlignment.Right,
-	})
+	return LeadIcon(
+		scope,
+		scope:New("TextLabel")({
+			Name = "Cost",
+			AnchorPoint = Vector2.new(1, 0.5),
+			BackgroundTransparency = 1,
+			Position = scope:Computed(function(use): UDim2
+				return if use(wide) then UDim2.new(1, -10, 0.5, 0) else UDim2.new(1, -(10 + BUTTON + 8), 0.5, 0)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				return UDim2.fromOffset(if use(wide) then COST + 8 + BUTTON else COST, 24)
+			end),
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Text = text,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = color,
+			TextXAlignment = Enum.TextXAlignment.Right,
+		}),
+		{
+			Currency = "gold",
+			Show = scope:Computed(function(use): boolean
+				return not use(wide) and use(text) ~= ""
+			end),
+		}
+	)
 end
 
 local function actionButton(
@@ -241,13 +255,7 @@ function Cards.skill(scope: Scope, def: GuildSkills.SkillDef, order: number, gui
 		return Text.get(use, def.descKey, { value = Guild.skillEffect(def.id, lvl) })
 	end
 	return frame(scope, order, nil, {
-		icon(
-			scope,
-			scope:Computed(function(use): string
-				return if UiArtState.ready(use, UiArt.guildSkill(def.id)) then "" else def.icon
-			end),
-			UiArt.guildSkill(def.id)
-		),
+		icon(scope, def.icon, UiArt.guildSkill(def.id)),
 		nameLabel(
 			scope,
 			scope:Computed(function(use): string
@@ -295,7 +303,7 @@ function Cards.skill(scope: Scope, def: GuildSkills.SkillDef, order: number, gui
 					return Text.get(use, "guild.skill.locked", { level = need })
 				end
 				local c = use(cost)
-				return if c then `◉ {Format.number(c)}` else ""
+				return if c then Format.number(c) else ""
 			end),
 			scope:Computed(function(use): Color3
 				if use(locked) then
@@ -372,7 +380,7 @@ function Cards.feast(
 			and Guild.can(g.myRank, "upgrade", g)
 	end)
 	return frame(scope, order, running, {
-		icon(scope, def.icon, nil),
+		icon(scope, def.icon, Road.feastArt(def.id)),
 		nameLabel(scope, Text.T(scope, def.nameKey)),
 		effectLabel(
 			scope,
@@ -407,7 +415,7 @@ function Cards.feast(
 				if l > 0 then
 					return Text.get(use, "guild.feast.running", { time = Cards.duration(use, l / 60) })
 				end
-				return `◉ {Format.number(use(cost))}`
+				return Format.number(use(cost))
 			end),
 			scope:Computed(function(use): Color3
 				if use(locked) then

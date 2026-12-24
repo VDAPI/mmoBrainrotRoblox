@@ -71,9 +71,9 @@ function Runtime.applyTag(player: Player)
 	end
 	local entry = guildOf[player] and cache[guildOf[player]]
 	model:SetAttribute("GuildTag", if entry then entry.data.tag else nil)
-	-- S159g: the banner before the tag (NameplateController)
+	-- S159g: the banner before the tag (NameplateController); 2026-12-24: the emblem's id, the client draws its picture
 	local emblem, colour = Guild.banner(if entry then entry.data else nil)
-	model:SetAttribute("GuildEmblem", if entry then GuildBanners.emblem(emblem).glyph else nil)
+	model:SetAttribute("GuildEmblem", if entry then GuildBanners.emblem(emblem).id else nil)
 	model:SetAttribute("GuildColor", if entry then GuildBanners.colour(colour).hex else nil)
 end
 

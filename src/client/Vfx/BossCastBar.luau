@@ -273,8 +273,8 @@ function BossCastBar.cast(
 end
 
 -- The warning banner of a big attack: `text` in `color` for `seconds` (at least Config.BossCast.bannerSeconds), on
--- UI/Notify's alert line; a newer warning takes the older one's place (its blow has landed).
-function BossCastBar.banner(text: string, color: Color3, seconds: number)
+-- UI/Notify's alert line, `art` its picture before it (`glyph` until that loads); a newer warning takes the older one's place (its blow has landed).
+function BossCastBar.banner(text: string, color: Color3, seconds: number, glyph: string?, art: string?)
 	if text == "" then
 		return
 	end
@@ -282,7 +282,7 @@ function BossCastBar.banner(text: string, color: Color3, seconds: number)
 		banner.close()
 	end
 	local vivid = Color3.fromHex(BossCast.vivid("#" .. color:ToHex()))
-	banner = Notify.alert(text, math.max(CFG.bannerSeconds, seconds), vivid)
+	banner = Notify.alert(text, math.max(CFG.bannerSeconds, seconds), vivid, glyph, art)
 end
 
 -- walka-telegrafy P2: a stun broke the caster's cast: its bar fills red, reads "Interrupted", shakes and goes.

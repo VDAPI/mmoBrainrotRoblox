@@ -1,6 +1,6 @@
 # PNG icon packer (S52): pictures from art/icons/src become cells of the PNG atlases (art/icons/items_<n>.png after
 # the SVG sheets) and the PNG table of src/shared/Data/ItemIconAtlas.luau. Only Pillow; run from the repo root:
-#   py -3 tools/icons/import_png.py [--dry-run] [--key FF00FF] [--selftest]
+#   py -3 tools/icons/import_png.py [--dry-run] [--new-only] [--key FF00FF] [--selftest]
 # Source names: art/icons/src/<group>/<name>[@<tier>][.m|.a].png -> key "<group>/<name>[@<tier>]" (docs/GRAFIKA.md 4.5).
 # Layers of one key: <key>.png alone; <key>.m.png [+ <key>.png] [+ <key>.a.png]; <key>.png + <key>.a.png.
 # A source of exactly 128x128 px is already a cell and is taken as it is (tools/icons/import_graphics.py writes those);
@@ -34,7 +34,7 @@ GROUPS = ("eq", "uniq", "mat", "pot", "bless", "misc", "tool", "ui", "quest")
 # the ids against Data/Items.
 # S118: "quest/<item>" = a quest objective item (tests check quest.item.<item> texts). "bless/blessing_<line>_<n>"
 # = one rarity of a blessing line (wins over the line picture "bless/<line>").
-PER_ITEM = ("mat", "pot", "misc", "tool", "quest", "bless")
+PER_ITEM = ("mat", "pot", "misc", "tool", "quest", "bless", "uniq")
 LAYER_SETS = ({"b"}, {"m"}, {"m", "b"}, {"m", "a"}, {"m", "b", "a"}, {"b", "a"})
 ORDER = {"m": 0, "b": 1, "a": 2}
 TIER_LIST = [t for t, _, _ in TIERS]
@@ -266,6 +266,28 @@ def pack(found, prev_png, svg_sheets, atlas_dir, key_color=None, item_types=None
     return png, images, freed, made
 
 
+def pack_new(found, prev_png, svg_sheets, atlas_dir, key_color=None):
+    """Only the keys without a cell, on NEW sheets after the last one: every uploaded sheet keeps its bytes and its id
+    (2026-12-24: a full pack would repaint them all with enhance.py). Same result as pack(); the new pictures are taken
+    as they are, without enhance."""
+    made = {key: cells_of(key, layers, key_color) for key, layers in found.items() if key not in prev_png}
+    used = [_linear(L, svg_sheets) for e in prev_png.values() for L in e["layers"]]
+    nxt = -(-(max(used) + 1) // PER_SHEET) * PER_SHEET if used else 0
+    png = dict(prev_png)
+    images = {}
+    for key in sorted(made, key=key_sort):
+        layers = []
+        for layer, img in made[key]:
+            c = _cell(nxt, svg_sheets)
+            c["layer"] = layer
+            nxt += 1
+            layers.append(c)
+            sheet = images.setdefault(c["sheet"], Image.new("RGBA", (SIDE, SIDE), (0, 0, 0, 0)))
+            sheet.paste(img, (c["x"], c["y"]))
+        png[key] = {"accent": None, "layers": layers}
+    return png, images, set(), made
+
+
 def _same_pixels(a, b):
     return a.size == b.size and a.tobytes() == b.tobytes()
 
@@ -383,8 +405,8 @@ def _fallback_cells(index, key, atlas_dir):
 # ------------------------------------------------------------------------------------------------ main
 
 def run(root, dry_run=False, key_color=None, out_atlas=None, out_index=None, out_sheets=None, preview_path=None,
-        quiet=False):
-    """Packs art/icons/src of `root`. Returns (changed sheets, png index). Outputs default to the repo files."""
+        quiet=False, new_only=False):
+    """Packs art/icons/src of `root` (`new_only`: pack_new). Returns (changed sheets, png index). Outputs default to the repo files."""
     src = os.path.join(root, "art", "icons", "src")
     atlas_dir = os.path.join(root, "art", "icons")
     index_path = os.path.join(root, "src", "shared", "Data", "ItemIconAtlas.luau")
@@ -392,14 +414,17 @@ def run(root, dry_run=False, key_color=None, out_atlas=None, out_index=None, out
     index = atlas_index.parse(index_path)
     svg_sheets = index["svg_sheets"]
     found = scan(src, index["icons"])
-    png, images, freed, made = pack(found, index["png"], svg_sheets, atlas_dir, key_color, enhance.item_types(root))
+    if new_only:
+        png, images, freed, made = pack_new(found, index["png"], svg_sheets, atlas_dir, key_color)
+    else:
+        png, images, freed, made = pack(found, index["png"], svg_sheets, atlas_dir, key_color, enhance.item_types(root))
     changed = []
     for n, img in images.items():
         p = _atlas_path(atlas_dir, n)
         old = Image.open(p).convert("RGBA") if os.path.exists(p) else None
         if old is None or not _same_pixels(old, img):
             changed.append(n)
-    last = max(images) if images else svg_sheets
+    last = max(images) if images else (index["sheets"] if new_only else svg_sheets)
     stale = [n for n in range(last + 1, (index["sheets"] or svg_sheets) + 1) if n > svg_sheets]
     changed_keys = {}
     for key, cells in made.items():
@@ -529,6 +554,7 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description="Pakuje ikony PNG z art/icons/src do atlasów (S52).")
     ap.add_argument("--dry-run", action="store_true", help="tylko wypisz, co by się zmieniło (i zrób podgląd)")
+    ap.add_argument("--new-only", action="store_true", help="tylko nowe klucze, na nowych arkuszach (wgrane bez zmian)")
     ap.add_argument("--key", help="kolor tła bez alfy do usunięcia: FF00FF, #FF00FF albo magenta")
     ap.add_argument("--selftest", action="store_true", help="sprawdza packer na sztucznych obrazkach w build/")
     ap.add_argument("--check-ids", action="store_true", help="sprawdza id atlasów w ItemIconSheets.luau (nic nie pisze)")
@@ -547,7 +573,7 @@ def main():
         print("Do wgrania: " + (", ".join(waiting) if waiting else "nic"))
         sys.exit(1 if errors else 0)
     try:
-        run(root, dry_run=a.dry_run, key_color=parse_key(a.key))
+        run(root, dry_run=a.dry_run, key_color=parse_key(a.key), new_only=a.new_only)
     except PackError as e:
         sys.exit(f"Błąd:\n{e}")
 

@@ -27,6 +27,7 @@ local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.UI.UiArtState)
+local VariantMark = require(script.Parent.Parent.UI.Components.VariantMark)
 
 local Children = Fusion.Children
 
@@ -62,6 +63,7 @@ local playerLevel = State.Value({ "character", "level" })
 type Live = { anchor: BasePart?, scale: Fusion.Value<number>, distance: Fusion.Value<number?> }
 local live: { [Model]: Live } = {}
 local CFG = Config.Nameplate
+local MARK = 18 -- the variant's picture before the name
 
 local function attribute(scope: Scope, model: Model, name: string): Fusion.Value<any>
 	local value = scope:Value(model:GetAttribute(name))
@@ -140,10 +142,12 @@ local function build(model: Model)
 			then Text.get(use, key)
 			elseif def then Text.get(use, def.nameKeys[v] or def.nameKeys.normal)
 			else monsterId
-		-- elites audit 2026-12-15: the variant's mark before the name (★ / ★★ / 👑, Logic/Nameplate.badge)
-		local badge = use(view).badge
-		local shown = if badge then `{badge} {name}` else name
-		return if use(view).returning then `↩ {shown}` else shown
+		return name
+	end)
+	-- elites audit 2026-12-15: the variant's mark before the name (pictures since 2026-12-24, UI/Components/VariantMark)
+	-- and the arrow of a monster walking home
+	local markWidth = scope:Computed(function(use): number
+		return VariantMark.width(use(variant), use(view).returning, MARK)
 	end)
 	local ratio = scope:Computed(function(use): number
 		local m = use(maxHp)
@@ -259,8 +263,24 @@ local function build(model: Model)
 						Thickness = Theme.Stroke.Thin,
 					}),
 					scope:New("UIPadding")({
-						PaddingLeft = UDim.new(0, Theme.Padding.Small),
+						PaddingLeft = scope:Computed(function(use): UDim
+							return UDim.new(0, Theme.Padding.Small + use(markWidth))
+						end),
 						PaddingRight = UDim.new(0, Theme.Padding.Small),
+					}),
+					VariantMark(scope, {
+						Variant = variant,
+						Returning = scope:Computed(function(use): boolean
+							return use(view).returning
+						end),
+						Side = MARK,
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.new(0, -use(markWidth), 0.5, 0)
+						end),
+						Transparency = scope:Computed(function(use): number
+							return if use(view).returning then 0.35 else 0
+						end),
 					}),
 				},
 			}),

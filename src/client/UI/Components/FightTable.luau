@@ -10,9 +10,11 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local FightView = require(script.Parent.Parent.FightView)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local IconLabel = require(script.Parent.IconLabel)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -144,9 +146,22 @@ local function FightTable(scope: Scope, props: Props): Instance
 		first: Fusion.UsedAs<string>,
 		values: { Fusion.UsedAs<string> },
 		color: Color3,
-		font: Font
+		font: Font,
+		class: Classes.ClassDef?
 	)
-		local cells = { cell(0, nameWidth, first, color, font, true) }
+		-- a member's row starts with the emblem of the class
+		local name: Instance = if class
+			then IconLabel(scope, {
+				Name = "Member",
+				Size = UDim2.fromScale(nameWidth, 1),
+				Key = UiArt.classEmblem(class.id),
+				Glyph = class.icon,
+				Text = first,
+				Color = color,
+				Font = font,
+			})
+			else cell(0, nameWidth, first, color, font, true)
+		local cells: { Instance } = { name }
 		local x = nameWidth
 		for i, column in columns do
 			local width = column.width * scale
@@ -177,10 +192,7 @@ local function FightTable(scope: Scope, props: Props): Instance
 		for _, column in columns do
 			table.insert(values, column.value(row))
 		end
-		table.insert(
-			list,
-			line(i, if class then `{class.icon} {row.n}` else row.n, values, color, Theme.Fonts.BodyMedium)
-		)
+		table.insert(list, line(i, row.n, values, color, Theme.Fonts.BodyMedium, class))
 	end
 
 	local maxVisible = props.MaxVisible

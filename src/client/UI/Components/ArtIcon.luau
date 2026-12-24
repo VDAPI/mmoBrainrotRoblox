@@ -1,7 +1,7 @@
 --!strict
 -- Interface picture with today's glyph as the fallback (S119). One ImageLabel (atlas cell or a single picture) and
 -- one TextLabel with the glyph inside a transparent frame: the picture shows while its file is uploaded and loaded
--- (UiArtState), the glyph otherwise, looking exactly as before (the old label's properties go through `Label`).
+-- (UiArtState; empty while it loads), the glyph otherwise, looking exactly as before (the old label's properties go through `Label`).
 -- Silhouette atlases (hud, map) take the glyph colour (or `Tint`). Keys only from Logic/UiArt.
 --   ArtIcon(scope, props)        frame with picture + glyph
 --   ArtIcon.Image(scope, props)  only the picture (an ImageLabel child for an existing glyph label or button)
@@ -160,15 +160,18 @@ local function new(_: any, scope: Scope, props: Props): Frame
 	label.ZIndex = props.ZIndex
 	label.Text = props.Glyph
 	label.TextColor3 = props.GlyphColor
+	local hidden = scope:Computed(function(use): boolean
+		return use(look) ~= nil or UiArtState.waiting(use, use(props.Key))
+	end)
 	label.TextTransparency = scope:Computed(function(use): number
-		if use(look) then
+		if use(hidden) then
 			return 1
 		end
 		local base: number = use(props.Transparency) or 0
 		return if isOff(use, props.Disabled) then math.min(1, base + DISABLED_FADE) else base
 	end)
 	label.TextStrokeTransparency = scope:Computed(function(use): number
-		return if use(look) then 1 else (use(props.GlyphStroke) or 1)
+		return if use(hidden) then 1 else (use(props.GlyphStroke) or 1)
 	end)
 	label[Children] = props.LabelChildren
 	return scope:New("Frame")({

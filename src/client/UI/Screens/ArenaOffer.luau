@@ -30,6 +30,7 @@ local Prompt = require(script.Parent.Parent.Components.Prompt)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local TierCrest = require(script.Parent.Parent.Components.TierCrest)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 
@@ -236,7 +237,8 @@ function ArenaOffer.watch(scope: Scope, props: Props)
 		local left = (tonumber(o.expiresAt) or 0) - Workspace:GetServerTimeNow()
 		offerHandle = Prompt.push({
 			class = "arenaOffer",
-			icon = "⚔",
+			art = UiArt.hudIcon("arena"),
+			icon = "◆",
 			seconds = math.max(1, left),
 			total = Arena.QUEUE.acceptSeconds,
 			keep = true, -- accepted: it waits for the opponent; the offer's end closes it
@@ -290,6 +292,7 @@ function ArenaOffer.watch(scope: Scope, props: Props)
 		local range = invite.range
 		inviteHandle = Prompt.push({
 			class = "arenaOffer",
+			art = UiArt.hudIcon("md_tourney"),
 			icon = "★",
 			seconds = math.max(1, at - Clock.now()),
 			total = Arena.TOURNEY.window.invite,

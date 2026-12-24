@@ -78,6 +78,7 @@ export const en: Record<Key, string> = {
   "footer.data": "Data",
   "footer.discord": "Discord",
   "footer.commit": "Game data: {commit} · {date}",
+  "footer.iconCredits": "Symbols on some of the game icons (modified) made by {authors}.",
   "footer.langs": "Polski · English",
   "home.kicker": "Official wiki · game data · {date}",
   "home.lead": "Every monster, item and drop chance computed straight from the game data.",

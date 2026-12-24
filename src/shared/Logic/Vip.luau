@@ -216,15 +216,15 @@ export type Benefit = { key: string, icon: string, args: { [string]: any }? }
 Vip.BENEFITS = table.freeze({
 	{ key = "shards", icon = "◆", args = { n = Config.Vip.dailyShards } },
 	{ key = "title", icon = "★" },
-	{ key = "alchemy", icon = "⚗", args = { n = Recipes.QUEUE_SLOTS_VIP - Recipes.QUEUE_SLOTS } },
+	{ key = "alchemy", icon = "◈", args = { n = Recipes.QUEUE_SLOTS_VIP - Recipes.QUEUE_SLOTS } },
 	{
 		key = "auction",
-		icon = "⚖",
+		icon = "≡",
 		-- AUD-sklep (audit vip P6): the extra listings only, the sale fee is everyone's (Config.Vip.auctionFeeMul = 1)
 		args = { n = Config.Vip.auctionExtraListings },
 	},
-	{ key = "recall", icon = "↩", args = { min = Config.Vip.freeRecallCooldown // 60 } },
-	{ key = "respawn", icon = "♥", args = { n = Config.Vip.freeRespawnsPerDay } },
+	{ key = "recall", icon = "»", args = { min = Config.Vip.freeRecallCooldown // 60 } },
+	{ key = "respawn", icon = "✽", args = { n = Config.Vip.freeRespawnsPerDay } },
 	{ key = "month", icon = "❖" },
 } :: { Benefit })
 

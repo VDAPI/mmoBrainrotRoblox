@@ -76,6 +76,7 @@ export const pl = {
   "footer.data": "Dane",
   "footer.discord": "Discord",
   "footer.commit": "Dane z gry: {commit} · {date}",
+  "footer.iconCredits": "Symbole na części ikon w grze (zmienione), autorzy: {authors}.",
   "footer.langs": "Polski · English",
   "home.kicker": "Oficjalna wiki · dane z gry · {date}",
   "home.lead": "Każdy potwór, przedmiot i szansa na łup policzone prosto z danych gry.",

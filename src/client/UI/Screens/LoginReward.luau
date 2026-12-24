@@ -127,17 +127,17 @@ local function cell(
 	}
 	local cosmeticDef = if cosmetic then Cosmetics.get(cosmetic) else nil
 	if contents.chest then
+		local look = if field == LoginReward.FIELDS then cosmeticDef else nil
 		table.insert(
 			icons,
-			label(scope, {
+			ArtIcon(scope, {
+				Name = "Chest",
 				LayoutOrder = 1,
 				Size = UDim2.fromOffset(ICON, ICON),
-				Text = if cosmeticDef and field == LoginReward.FIELDS then cosmeticDef.icon else CHEST_GLYPH,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Title,
-				TextColor3 = Theme.Brass.Bright,
-				TextXAlignment = Enum.TextXAlignment.Center,
-				TextTruncate = Enum.TextTruncate.None,
+				Key = if look then UiArt.cosmetic(look.id) else UiArt.hudIcon("login"),
+				Glyph = if look then look.icon else CHEST_GLYPH,
+				GlyphColor = Theme.Brass.Bright,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
 			})
 		)
 	else

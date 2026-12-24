@@ -14,15 +14,19 @@
 -- left with a drawn gem (gold; red for a mythic drop, the Blood Moon and a world boss) instead of the text's leading
 -- signs (⚜ ❖ and the globe of another server's news are colour emoji on some devices: they are cut off the text, and
 -- another server's news gets a ring round its medallion).
+-- 2026-12-24: the medallion shows what the news is about (artOf: the boss, the moon, luck, the forge ...); the drawn
+-- gem stands there only for a key without a picture or while the pictures are off.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local SoftRequire = require(script.Parent.Parent.SoftRequire)
 local Theme = require(script.Parent.Parent.Theme)
 local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 -- Studio check 2026-10-31 (UI/SoftRequire): the controllers that announce require this, so the new message door is
 -- soft here; without it (not synced yet) the banners show nothing instead of taking those controllers down.
 local Notify = SoftRequire(
@@ -99,8 +103,47 @@ function Announcement.plain(text: string): (string, boolean)
 	return out, global
 end
 
+-- The medallion's picture by the start of the announcement's key (the first match); other loot is a star.
+local ART: { { key: string, icon: string } } = {
+	{ key = "worldboss.", icon = "md_boss" },
+	{ key = "announce.boss", icon = "md_boss" },
+	{ key = "bounty.", icon = "target" },
+	{ key = "bloodmoon.", icon = "bloodmoon" },
+	{ key = "event.", icon = "md_event" },
+	{ key = "wanderer.", icon = "wagon" },
+	{ key = "loot.announceLuck", icon = "luck" },
+	{ key = "loot.announceMount", icon = "mount" },
+	{ key = "loot.", icon = "star" },
+	{ key = "announce.crafted", icon = "craft" },
+	{ key = "announce.upgrade", icon = "upgrade" },
+	{ key = "cauldron.", icon = "alchemy" },
+	{ key = "leaderboard.", icon = "rankings" },
+	{ key = "tourney.", icon = "md_tourney" },
+	{ key = "arena.", icon = "arena" },
+	{ key = "duel.", icon = "pvp" },
+	{ key = "ach.", icon = "achievements" },
+}
+local function artOf(key: string?): string?
+	if key then
+		for _, entry in ART do
+			if string.sub(key, 1, #entry.key) == entry.key then
+				return UiArt.hudIcon(entry.icon)
+			end
+		end
+	end
+	return nil
+end
+
 -- A turned square: the ribbon's pointed end (x 0 or 1) or the medallion's gem.
-local function diamond(s: Scope, x: number, size: number, color: Color3, stroke: Color3?, z: number): Instance
+local function diamond(
+	s: Scope,
+	x: number,
+	size: number,
+	color: Color3,
+	stroke: Color3?,
+	z: number,
+	visible: Fusion.UsedAs<boolean>?
+): Instance
 	return s:New("Frame")({
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(x, 0.5),
@@ -109,6 +152,7 @@ local function diamond(s: Scope, x: number, size: number, color: Color3, stroke:
 		BorderSizePixel = 0,
 		BackgroundColor3 = color,
 		ZIndex = z,
+		Visible = if visible ~= nil then visible else true,
 		[Children] = if stroke
 			then s:New("UIStroke")({ Color = stroke, Thickness = Theme.Stroke.Normal }) :: any
 			else nil,
@@ -117,7 +161,7 @@ end
 
 -- The banner's look in its place: a gold ribbon, or a red one with a pulsing rim (a mythic drop, the Blood Moon, a
 -- world boss); the medallion at its left; a phone's M line is the plate alone (no pointed ends).
-local function view(text: string, tone: string, global: boolean): (Scope, Live) -> Instance
+local function view(text: string, tone: string, global: boolean, art: string?): (Scope, Live) -> Instance
 	-- audit R01 P4 (merged 2026-12-16): a world event's ribbon in steel blue
 	local event = tone == "event"
 	local mythic = not event and tone ~= "legendary"
@@ -146,6 +190,7 @@ local function view(text: string, tone: string, global: boolean): (Scope, Live) 
 			elseif tone == "mythic" or tone == "worldboss" then TopBand.BANNER_BIG.h
 			else TopBand.BANNER.h
 		local medal = math.floor(h * 0.6)
+		local pictured = ArtIcon.Shown(s, art)
 		local tip = if live.phone then 0 else math.floor(h * 0.72)
 		local function rule(y: number): Instance
 			return s:New("Frame")({
@@ -186,7 +231,24 @@ local function view(text: string, tone: string, global: boolean): (Scope, Live) 
 								then s:New("UIGradient")({ Color = FRAME.mythic, Rotation = spin }) :: any
 								else nil,
 						}),
-						diamond(s, 0.5, math.floor(medal * 0.36), rim, nil, 4),
+						diamond(
+							s,
+							0.5,
+							math.floor(medal * 0.36),
+							rim,
+							nil,
+							4,
+							s:Computed(function(use): boolean
+								return not use(pictured)
+							end)
+						),
+						ArtIcon.Image(s, {
+							Key = art,
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.5, 0.5),
+							Size = UDim2.fromScale(0.84, 0.84),
+							ZIndex = 5,
+						}),
 					},
 				}),
 				s:New("TextLabel")({
@@ -260,7 +322,7 @@ function Announcement.push(text: string, kind: Style?, seconds: number?, options
 		seconds = seconds,
 		crossServer = options and options.crossServer,
 		w = size.w,
-		build = view(line, tone, global or (options ~= nil and options.crossServer == true)),
+		build = view(line, tone, global or (options ~= nil and options.crossServer == true), artOf(key)),
 	})
 end
 
