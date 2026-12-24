@@ -578,7 +578,7 @@
   Kamieniu Księżycowym w Wilczych Zagajnikach (inny obszar).
 - **Jaskinie R03** (2026-12-23): modele Kopalni, Leża i Kuźni (ocena 3 × 100) czekają na import 3 paczek (i skał z R01) oraz przegląd
   w Studio (kolizja z prostych brył, opary Leża, lawa Kuźni pod nowymi modelami).
-- **Jaskinie R04** (2026-12-23): modele Lodowej Groty i Serca Lodowca czekają na oceny właściciela, import 2 paczek (i skał z R01) oraz
+- **Jaskinie R04** (2026-12-23): modele Lodowej Groty i Serca Lodowca (ocena 2 × 100) czekają na import 2 paczek (i skał z R01) oraz
   przegląd w Studio (kolizja z prostych brył, płaskie rzeczy Groty 0,05–0,3 st. nad terenem, bicie serca, kolosy we wnękach, brama
   bossa między łapami). Lodowa Twierdza jeszcze bez modeli.
 
