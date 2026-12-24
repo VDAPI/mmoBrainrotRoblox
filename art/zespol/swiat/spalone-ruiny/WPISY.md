@@ -1,3 +1,31 @@
+# Wpisy do plików wspólnych: swiat.spalone-ruiny v02 (2026-12-24)
+
+Plan miasta, początek układu, skala (1,7), brama, most, rynek, koła obozu i działki domów są te same co w v01, więc
+**dane ustawienia (`Data/WorldModels` `burnt_ruins`) zostają bez zmian poza jednym polem `deck = 0.5`** (bruk i opaska fosy to podłoga, nie ściana; dopisane w commicie „wiring”). Budowa: `build.py --ver v02` (podstawy z v01
++ `mur.py` + `v02.py`); `build.py --ver v01` nadal odtwarza v01.
+
+## Co nowego
+- **Dzwonnica dominuje:** 45,8 st. sztuki (78 w grze), wcześniej 21,5. Pasy gzymsów, stojący zegar, otwarta izba
+  dzwonu z wyrwanym narożnikiem, spalony hełm z resztką gontu. Łuk bramy jest znów cały i kadruje ratusz z drogi.
+- **Dziesięć różnych domów:** karczma ze spalonym szachulcowym piętrem i zapadniętą podłogą, samotna schodkowa fasada
+  kupca, piekarnia pod połową dachu, narożnik trzech pięter, drewniany szkielet przy kominie, spichlerz z krokwiami,
+  tynkowany dom narożny, wąska wieża mieszkalna, ceglany warsztat, dom, z którego został komin (palenisko do rynku).
+- **Sadza przechodzi stopniowo:** mur jest z bloków, każdy ma jeden z pięciu odcieni zależnie od odległości od okna
+  i spalonej korony. Płótna kramów są okopcone; jeden duży pęknięty dzwon zamiast odłamków.
+- **Osadzenie w terenie gry** (`sink` 0,2): bruk na 0,44 (nad terenem), opaska z płyt nad postrzępionym brzegiem fosy,
+  każda krokiew leży na murłacie, każda opadła podłoga na słupach albo gruzie.
+- **Miejsce Elity:** wypalony, popękany żarem krąg na wschód od rynku (płaski, bez kolizji).
+
+## Kit / import
+- `v02.glb`: **31 974 trójkąty**, 14 obiektów `ruiny_<element>`, każdy poniżej 5 000, znacznik
+  `world_burnt_ruins_01__ref`. Obrys x ±69,4, y −67,6…60, z −4…45,8.
+- Nowe kolory w `PAL` (`v02.py`); nowe klucze: `osmal`, `zimny`, `zimny2`, `tynk_o`, `cegla_o`, `gont`, `gont2`.
+- Światła i dym: spis `world_burnt_ruins_01` w `tools/kit/world_models.py` (commit „wiring”).
+- Kolizja: `SOLID` zapisywane przy budowie murów (drzwi i wyłomy otwarte, okna zamknięte), do tego most, łuk, fontanna,
+  dzwon, kramy, bruk i opaska fosy. Wolne koła zmierzone: plac 25,5, Elita 19,8, wejście 16 (v01: 25,5 / 19,4 / 14).
+
+---
+
 # Wpisy do plików wspólnych: swiat.spalone-ruiny v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu

@@ -316,25 +316,6 @@ SPECS = {
         ],
     },
     # Spalony Bród: the burnt bridge beside the ford (v01); the road runs along the ford's stones (x 24 .. 28)
-    'world_burnt_ford_01': {
-        'art': 'spalony-brod/v01.glb', 'source': 'swiat.spalony-brod v01',
-        'rename': prefixed('brod'),
-        # the guard post, its barrier and roof (x < -7.6, y < -42) stay out: there the canyon's wall stands
-        'cut': [((-40, -7.6), (-80, -42), (-10, 40))],
-        'lamps': {'brod_ogien': (18, 1.3)},
-        'lights': [light((sx * 3.0, sy * 12.0, 9.0), 8, 0.8, '#FF6020', lamp=False) for sx in (-1, 1)
-                   for sy in (-1, 1)],
-        'collide': [
-            box((-11.2, 10.4), (-15.3, -8.7), (-4, 10.8)),  # the two piers (y +-12, 6 thick)
-            box((-11.2, 10.4), (8.7, 15.3), (-4, 10.8)),
-            box((-7, 7), (-42, -34), (-4, 12.45)),  # the abutments
-            box((-7, 7), (34, 42), (-4, 12.45)),
-            ramp((-7, 7), (-50, -42), (7.5, 12.45), -4),  # their ramps down to the old road (z 7.5)
-            ramp((-7, 7), (50, 42), (7.5, 12.45), -4),
-            box((-6, 6), (-34, -11), (10.8, 12.45)),  # the Duskwood span's deck, walkable to its broken end
-            box((-6, 6), (-11.6, -11), (12.45, 16)),  # and the rail at that end
-        ],
-    },
     # Popielne Schody: the two guardians flanking the stairs' foot (v01; the stair-and-gate set stays out)
     'world_ash_guardians_01': {
         'art': 'posagi-schodow/v01.glb', 'source': 'swiat.posagi-schodow v01',
@@ -3336,7 +3317,9 @@ for _name, _spec in R11.items():
 R12_MAT = {
     # the giants' statues
     'granit': 'Slate', 'granit2': 'Slate', 'granit3': 'Slate', 'twarz': 'Slate', 'stopnie': 'Cobblestone',
-    # the burnt ruins
+    # the burnt ruins (v02: the soot's steps, the cool stone, the shingles)
+    'osmal': 'Slate', 'zimny': 'Slate', 'zimny2': 'Slate', 'tynk2': 'Plaster', 'tynk_o': 'Plaster', 'cegla': 'Brick',
+    'cegla2': 'Brick', 'cegla_o': 'Brick',
     'kraweznik': 'Cobblestone', 'patyna': 'Metal', 'plotno3': 'Fabric',
     # the misty crossroads
     'droga': 'Ground', 'droga2': 'Ground', 'plac': 'Ground', 'polana': 'Wood', 'malowane': 'Wood', 'mech_k': 'Grass',
@@ -3447,124 +3430,89 @@ def giants_collision(objs, spec):
     return out
 
 
-def ruins_record(ns):
-    """The ruins' upright wall boxes as the art builds them (spalone-ruiny/build.py `box` recorded while the gate,
-    the walls, the houses, the town hall and the chimneys are built; rubble's tumbled blocks left out): world plan
-    rectangles { cx, cy, hx, hy, yaw (degrees), z0, z1 }, the chunks of one wall merged (tops within 1.2: the
-    lowest), the parts under 1.8 (plinths, sills under the knee, courses) and over 12 (out of reach) left out."""
-    raw = []
-    rubble0 = ns['rubble']
-    state = {'on': True}
-
-    def rubble(*a, **k):
-        state['on'] = False
-        try:
-            return rubble0(*a, **k)
-        finally:
-            state['on'] = True
-    ns['rubble'] = rubble
-    calls = []
-    box0 = ns['box']
-
-    def box_rec(m, c, s, rot=(0, 0, 0)):
-        if state['on']:
-            calls.append((m, c, s, rot, ns['XF'].copy()))
-        return box0(m, c, s, rot)
-    ns['box'], ns['rubble'] = box_rec, rubble
-    for fn in ('gate', 'walls', 'houses', 'town_hall', 'chimney_stack'):
-        ns[fn]()
-    ns['box'], ns['rubble'] = box0, rubble0
-    for m, c, s, rot, XF in calls:
-        if m not in ('kamien', 'kamien2', 'tynk', 'cegla', 'cegla2', 'sadza'):
-            continue
-        if abs(rot[0]) > 1e-6 or abs(rot[1]) > 1e-6:
-            continue  # tumbled blocks
-        M = XF @ ns['mtx'](c, rot)
-        if M[2][2] < 0.999:
-            continue
-        cz = M.translation.z
-        z0, z1 = cz - s[2] / 2, cz + s[2] / 2
-        if m == 'sadza' and z0 > 2.6:
-            continue  # soot over a wall
-        if z1 < 1.8 or z1 - max(z0, 0.0) < 1.4 or z0 > 12.0:
-            continue
-        if z0 < 2.6:
-            z0 = -0.5  # from the ground (a tower's body over its plinth, a wall's chunk)
-        yaw = math.degrees(math.atan2(M[1][0], M[0][0]))
-        hx, hy = s[0] / 2, s[1] / 2
-        if hy > hx:
-            hx, hy, yaw = hy, hx, yaw + 90.0
-        raw.append([M.translation.x, M.translation.y, hx, hy, yaw % 180.0, z0, min(z1, 14.0)])
-    # merge touching chunks along one line (one wall's run)
-    merged = True
-    while merged:
-        merged = False
-        for i in range(len(raw)):
-            a = raw[i]
-            if a is None:
-                continue
-            ua = (math.cos(math.radians(a[4])), math.sin(math.radians(a[4])))
-            for j in range(i + 1, len(raw)):
-                b = raw[j]
-                if b is None or abs(a[3] - b[3]) > 0.05 or abs(a[5] - b[5]) > 0.1 or abs(a[6] - b[6]) > 1.2:
-                    continue
-                dyaw = abs((a[4] - b[4] + 90.0) % 180.0 - 90.0)
-                if dyaw > 0.5:
-                    continue
-                dx, dy = b[0] - a[0], b[1] - a[1]
-                along = dx * ua[0] + dy * ua[1]
-                side = -dx * ua[1] + dy * ua[0]
-                if abs(side) > 0.08 or abs(along) > a[2] + b[2] + 0.1:
-                    continue
-                lo = min(-a[2], along - b[2])
-                hi = max(a[2], along + b[2])
-                mid = (lo + hi) / 2
-                raw[i] = a = [a[0] + ua[0] * mid, a[1] + ua[1] * mid, (hi - lo) / 2, a[3], a[4], a[5], min(a[6], b[6])]
-                raw[j] = None
-                merged = True
-        raw = [r for r in raw if r is not None]
-    out = []
-    for cx, cy, hx, hy, yaw, z0, z1 in raw:
-        if hx < 0.4:
-            continue
-        out.append(rotated_box(round(cx, 2), round(cy, 2), round(hx, 2), round(hy, 2), (round(z0, 1), round(z1, 1)),
-                               round(yaw, 1)))
-    return out
-
-
 def burnt_ruins_collision(objs, spec):
-    """The burnt town by WPISY (spalone-ruiny/build.py): the walls, the gate's towers and jamb, the houses' and the
-    town hall's walls (their doors and breaches open), the belfry, the chimneys as the art builds them; the round
-    corner towers; the bridge's deck (its west half over the moat, the east half's ends) and parapets; the fountain's
-    rim (its cracked segment open) and the snapped column, the toppled bowl, the bell lying west of it, the stalls,
-    the cart and the well. The moat's floor is the terrain (its hole)."""
-    ns = art_namespace(spec['art_build'])
-    out = ruins_record(ns)
+    """The burnt town by WPISY (spalone-ruiny/v02.py, SOLID: every wall's run as the art builds it, its doors and
+    breaches open, a window closed; the towers, the great chimneys, the belfry), runs under 0.8 long left out; the
+    gate arch's jambs, the round corner towers; the bridge's deck (its west half over the moat, the east half's ends),
+    parapets and newels; the fountain's rim (its cracked segment open), the snapped column, the toppled bowl, the bell
+    west of it, the stalls, the cart and the well. The moat's floor is the terrain (its hole)."""
+    ns = art_namespace(spec['art_build'], ('--ver', 'v02'))
+    for fn in ('gate2', 'walls2', 'houses2', 'town_hall2', 'chimneys2'):
+        ns[fn]()
+    out = []
+    for M, u0, u1, y0, y1, z0, z1 in ns['SOLID']:
+        if u1 - u0 < 0.8:
+            continue
+        c = M @ Vector(((u0 + u1) / 2, (y0 + y1) / 2, 0))
+        out.append(rotated_box(round(c.x, 2), round(c.y, 2), round((u1 - u0) / 2, 2), round((y1 - y0) / 2, 2),
+                               (round(c.z + z0, 1), round(c.z + z1, 1)), round(math.degrees(math.atan2(M[1][0], M[0][0])) % 180.0, 1)))
+    out += [box((-5.05, -4.4), (-54.6, -46.0), (-0.5, 9.6)), box((4.4, 5.05), (-54.6, -46.0), (-0.5, 9.6))]
     SW, SE, NE, NW = (-57.0, -50.0), (57.0, -50.0), (55.0, 52.0), (-57.0, 50.0)
-    for c, h in ((SW, 13.0), (SE, 7.0), (NW, 9.0)):
+    for c, h in ((SW, 14.0), (SE, 6.0), (NW, 9.0), (NE, 2.0)):
         out.append(cyl(c, 5.2, (-0.5, h)))
-    out.append(cyl(NE, 5.2, (-0.5, 2.2)))
-    # the bridge (deck 0.35 + paving): the west half whole, the east half's two ends; the parapets
+    # the bridge (deck 0.35 + paving): the west half whole, the east half's two ends; the parapets, the newels
     out += [box((-4.2, -0.2), (-65.0, -51.2), (-0.6, 0.45)), box((-0.2, 4.2), (-65.0, -62.0), (-0.6, 0.45)),
             box((-0.2, 4.2), (-54.0, -51.2), (-0.6, 0.45)),
             box((-4.4, -3.5), (-65.0, -59.5), (0.35, 1.65)), box((-4.4, -3.5), (-57.8, -51.2), (0.35, 1.65)),
-            box((3.5, 4.4), (-65.0, -62.5), (0.35, 1.65)), box((3.5, 4.4), (-53.8, -51.2), (0.35, 1.15))]
+            box((3.5, 4.4), (-65.0, -62.5), (0.35, 1.65)), box((3.5, 4.4), (-53.8, -51.2), (0.35, 1.15)),
+            box((-5.6, -3.8), (-66.6, -64.8), (-0.6, 3.4)), box((3.8, 5.6), (-66.6, -64.8), (-0.6, 1.9))]
+    # the moat's apron over the terrain's ragged edge
+    # (inside the placement's clearing, 82 from the middle)
+    out += [box(sorted((sx * 5.0, sx * x)), y, (-0.7, 0.27)) for sx in (-1, 1)
+            for x, y in ((47.0, (-66.5, -63.5)), (61.0, (-52.5, -49.5)))]
+    # the paving over the terrain (0.44 against 0.2): the square with its kerb, the street
+    out += [cyl((0.0, 0.0), 23.0, (-0.6, 0.44)), box((-7.0, 7.0), (-45.9, -22.0), (-0.6, 0.44)),
+            box((-4.4, 4.4), (-51.3, -45.9), (-0.6, 0.44))]
     # the fountain: the rim's segments (the cracked one, k 3, open), the column's stump, the toppled bowl
     for k in range(8):
         if k == 3:
             continue
         a = k * math.pi / 4
-        out.append(rotated_box(round(6.0 * math.cos(a), 2), round(6.0 * math.sin(a), 2), 2.45, 0.5, (-0.4, 1.7),
+        out.append(rotated_box(round(6.0 * math.cos(a), 2), round(6.0 * math.sin(a), 2), 2.45, 0.5, (-0.4, 2.0),
                                round(math.degrees(a + math.pi / 2) % 180.0, 1)))
-    out.append(cyl((0.0, 0.0), 1.6, (-0.4, 4.6)))
-    out.append(cyl((2.4, -1.6), 2.4, (-0.4, 1.6)))
-    out.append(cyl((-12.0, 6.0), 2.8, (-0.4, 5.2)))  # the bell on its side
+    out.append(cyl((0.0, 0.0), 1.6, (-0.4, 4.9)))
+    out.append(cyl((2.4, -1.6), 2.4, (-0.4, 1.9)))
+    out.append(rotated_box(-10.3, 8.2, 3.0, 2.6, (-0.4, 5.6), 51.6))  # the bell on its side
     # the stalls, the cart, the well
-    for (x, y, rz, hx, hy, h) in ((13.5, -10.0, 0.6, 2.8, 1.2, 2.3), (-14.5, -11.5, -0.7, 3.0, 1.8, 4.6),
-                                  (15.0, 9.0, 2.2, 3.0, 2.2, 1.9), (8.5, 17.0, 0.3, 2.4, 0.7, 3.0),
-                                  (-17.0, 14.5, 2.5, 2.8, 1.2, 2.3)):
+    for (x, y, rz, hx, hy, h) in ((13.5, -10.0, 0.6, 2.8, 1.2, 2.6), (-14.5, -11.5, -0.7, 3.0, 1.8, 4.9),
+                                  (15.0, 9.0, 2.2, 3.0, 2.2, 2.2), (8.5, 17.0, 0.3, 2.4, 0.7, 3.3),
+                                  (-17.0, 14.5, 2.5, 2.8, 1.2, 2.6)):
         out.append(rotated_box(x, y, hx, hy, (-0.2, h), round(math.degrees(rz), 1)))
-    out.append(cyl((21.0, -17.0), 2.5, (-0.4, 1.7)))
+    out.append(cyl((21.0, -17.0), 2.5, (-0.4, 2.05)))
+    return out
+
+
+def burnt_ford_collision(objs, spec):
+    """The burnt bridge by WPISY (spalony-brod/v02.py): the piers, the abutments and their ramps from the pads, the toll
+    tower on the forest one (its arch open along the deck, its storey over it), the forest span's deck to its broken
+    end, the wastes' corner, and the art's SOLID (the lamps, the wagon, the barrier's feet, the milestone, the basalt,
+    the tree; the ford's stones as cylinders)."""
+    ns = art_namespace(spec['art_build'], ('--ver', 'v02'))
+    for fn in ('ford2', 'banks'):
+        ns[fn]()
+    out = [box((-8, 8), (-44.0, -34.0), (-4, 12.55)), box((-8, 8), (34.0, 44.0), (-4, 12.55)),
+           ramp((-7, 7), (-55.4, -44.0), (7.1, 12.55), -4), ramp((-7, 7), (55.4, 44.0), (7.1, 12.55), -4),
+           box((-10.4, 10.2), (-15.2, -8.8), (-4, 11.6)), box((-10.4, 10.2), (8.8, 15.2), (-4, 11.6)),
+           box((-6.5, 6.5), (-34.0, -11.4), (11.1, 12.5)), box((-6.4, 6.4), (-11.8, -11.4), (12.5, 16.5))]
+    for sx in (-1, 1):
+        a, b_ = sorted((sx * 3.4, sx * 7.6))
+        out += [box((a, b_), (-44.0, -42.6), (12.5, 24.0)), box((a, b_), (-36.0, -34.6), (12.5, 24.0))]
+        a, b_ = sorted((sx * 6.2, sx * 7.6))
+        out.append(box((a, b_), (-42.6, -36.0), (12.5, 24.0)))
+        a, b_ = sorted((sx * 5.8, sx * 6.6))
+        out.append(box((a, b_), (-34.0, -19.5), (12.5, 16.3)))  # the railing
+        a, b_ = sorted((sx * 5.9, sx * 7.5))
+        out.append(box((a, b_), (-56.0, -54.0), (3.0, 12.0)))  # the ramps' end posts
+        out.append(box((a, b_), (54.0, 56.0), (3.0, 12.0)))
+    out.append(box((-6.5, 8.5), (-5.8, 1.6), (-2.5, 1.3)))  # the fallen span in the river
+    out += [box((-7.6, 7.6), (-44.8, -33.6), (23.6, 25.0)),
+            box((-7.6, -3.4), (42.6, 44.0), (12.5, 20.0)), box((3.4, 7.6), (42.6, 44.0), (12.5, 17.0)),
+            box((-7.6, -6.2), (35.4, 42.8), (12.5, 18.0)), box((6.2, 7.6), (36.0, 42.8), (12.5, 15.5))]
+    for q in ns['SOLID']:
+        if q[0] == 'cyl':
+            out.append(cyl((round(q[1], 2), round(q[2], 2)), round(q[3], 2), (q[4], q[5])))
+        else:
+            out.append(box((round(q[1], 2), round(q[2], 2)), (round(q[3], 2), round(q[4], 2)), (q[5], round(q[6], 2))))
     return out
 
 
@@ -3688,19 +3636,32 @@ R12 = {
     # half-fallen bridge, nine roofless house shells, the town hall with its arcade and empty belfry, the market square
     # with the dry fountain, the cracked bell and the stalls, the lone chimneys; embers glowing in the cracks and the
     # cellars. The origin is the square's middle at the ground's level, the gate at -y.
+    'world_burnt_ford_01': {
+        'art': 'spalony-brod/v02.glb', 'source': 'swiat.spalony-brod v02', 'prefix': 'brod',
+        'art_build': 'spalony-brod/v02.py',
+        'drop': ['world_burnt_ford_01__ref'],
+        'mats': dict(R11_MAT, **R12_MAT),
+        'shadowless': ['brod_zar', 'brod_ogien', 'brod_lina'],
+        'lights': [lamp(p, 18, 1.2) for p in [(12.8, -18.4, 5.6), (11.2, 18.2, 5.7)]] + [
+            light(p, 9, 0.8, '#FF6020', lamp=False) for p in [(-3.8, -8.0, 7.0), (3.0, -8.0, 7.0), (-3.8, 8.0, 7.0),
+                                                              (3.0, 8.0, 7.0), (-2.2, 32.6, 8.0), (-2.0, 23.0, 4.0)]] + [
+            light((0.0, -39.3, 16.5), 14, 0.9, '#FF8A40', lamp=False)],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#3E3A3A'} for p in [(1.0, 9.0, 11.4), (3.0, -37.0, 32.0)]],
+        'collide_fn': burnt_ford_collision,
+    },
     'world_burnt_ruins_01': {
-        'art': 'spalone-ruiny/v01.glb', 'source': 'swiat.spalone-ruiny v01', 'prefix': 'ruiny',
+        'art': 'spalone-ruiny/v02.glb', 'source': 'swiat.spalone-ruiny v02', 'prefix': 'ruiny',
         'art_build': 'spalone-ruiny/build.py',
         'drop': ['world_burnt_ruins_01__ref'],
         'mats': dict(R11_MAT, **R12_MAT),
         'shadowless': ['ruiny_zar', 'ruiny_szczelina', 'ruiny_plotno', 'ruiny_plotno2', 'ruiny_plotno3', 'ruiny_lina'],
-        'lights': [fire(p, 12, 0.8, '#FF7A30') for p in [(-2.0, 1.5, 2.0), (38.8, -12.0, 1.4), (-43.8, -32.2, 1.6),
-                                                       (-39.2, 18.8, 1.6), (38.2, 10.2, 1.6), (15.8, -38.8, 1.6),
-                                                       (6.0, 38.5, 1.5)]] + [
-            fire(p, 10, 0.5, '#FF7A30') for p in [(-3.0, -38.0, 1.0), (12.0, 10.0, 1.0), (-14.0, -6.0, 1.0),
-                                                  (-30.0, 40.0, 1.4)]],
-        'fx': [{'kind': 'smoke', 'p': p, 'color': '#3E3A3A'} for p in [(36.6, -12.0, 22.6), (47.0, 34.0, 14.2),
-                                                                      (0.0, 50.0, 15.7)]],
+        'lights': [fire(p, 12, 0.8, '#FF7A30') for p in [(-2.0, 1.5, 2.3), (42.8, -12.0, 1.8), (-44.4, -33.4, 2.0),
+                                                       (-43.2, 18.8, 2.0), (34.4, -34.6, 2.0), (40.2, 11.4, 2.0),
+                                                       (16.8, -33.6, 2.0), (6.0, 38.5, 2.2)]] + [
+            fire(p, 10, 0.5, '#FF7A30') for p in [(-3.0, -38.0, 1.2), (12.0, 10.0, 1.2), (-14.0, -6.0, 1.2),
+                                                  (-30.0, 40.0, 1.6), (28.0, -1.8, 1.4)]],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#3E3A3A'} for p in [(45.2, -12.0, 26.0), (47.0, 34.0, 17.7),
+                                                                      (0.0, 43.5, 30.0)]],
         'collide_fn': burnt_ruins_collision,
     },
     # Mroczna Puszcza, the Misty Crossroads (duskwood_crossroads' landmark): the four roads meeting in a misty bowl
