@@ -369,7 +369,7 @@ MODELS = [
          note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
               "upper town"),
     dict(id="arena", model="city_arena_01", x=260, z=-200, rot=270, blend=30, special=(80, 80, 0, 0),
-         arena=dict(x=260, z=-200, exit=(275, -116)),
+         arena=dict(x=260, z=-200, exit=(275, -108)),
          note="the Ristalle on its terrace in the north-east, the fighters' gates west and east, the way out south"),
     # 2026-12-17 (owner: "Sala Chwały schowana za areną, obok niej wyglądałoby ładniej"): R07 exedra on the arena's
     # west side, its colonnade's open front south on Północna, seen from Turniejowa on the way to the Ristalle
@@ -729,7 +729,7 @@ FORGE_WHEEL = dict(x=-145.5, z=-438.6, rot=14, y=5.5, r=6.5)
 # the terrace to the quay, pouring into the chute over the wheel (R22: art gospodarstwo v3; Logic/TownGen/Props forgeRace). a / b = { x, z, trough floor y }
 FORGE_RACE = dict(a=(-173.5, -433.0, 20.2), b=(-146.1, -436.0, 13.8), w=2.3)
 
-ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -116), duel=((235, -200), (285, -200)))
+ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -108), duel=((235, -200), (285, -200)))
 SELECT_CAMERA = dict(eye=(240, 70, 170), look=(-60, 14, -20))
 
 # 2026-12-16: boulders in the pond round the Mage's Rock (Logic/TownGen/Props boulder): x, z, size; off the Mage's

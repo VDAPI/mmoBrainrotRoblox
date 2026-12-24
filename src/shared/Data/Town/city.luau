@@ -960,7 +960,7 @@ local city: Types.City = {
 		teacher = { x = -204.2, z = -127, facing = 180, at = "skryptorium" },
 	},
 	spawn = { x = 130, z = 56, facing = 90 },
-	arena = { x = 260, z = -200, half = 40, stands = 14, exit = { 275, -116 }, duel = { { 235, -200 }, { 285, -200 } } },
+	arena = { x = 260, z = -200, half = 40, stands = 14, exit = { 275, -108 }, duel = { { 235, -200 }, { 285, -200 } } },
 	selectCamera = { eye = { 240, 70, 170 }, look = { -60, 14, -20 } },
 	fountain = { 176, 20 },
 	wells = { { 300, 180 }, { -300, 110 }, { -200, 260 }, { -362, -118 }, { 104, 292 }, { 238, 100 } },

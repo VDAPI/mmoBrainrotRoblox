@@ -45,7 +45,7 @@ local models: { any } = {
 		rot = 270,
 		blend = 30,
 		special = { x = 260, z = -200, w = 80, d = 80 },
-		arena = { x = 260, z = -200, exit = { 275, -116 } },
+		arena = { x = 260, z = -200, exit = { 275, -108 } },
 		clear = {},
 	},
 	-- the Champions' Square beside the Ristalle, its exedra open south to Północna
