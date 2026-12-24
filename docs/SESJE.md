@@ -18726,3 +18726,4 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Katedra: mur tarasu zamiast zielonego wału (`plan.py` `cathedral_walls`, blend modelu 1.5), brukowany pas z drzewami i
   ławkami u stóp, chorągwie. Limity w tests/townperf.spec podniesione o ok. 1% (powody przy liczbach).
 - Start gracza obrócony o 18° ku Sukiennicom, druga barka na kanale (nabrzeże q6).
+- Narożniki tarasu katedry: model `city_retain_highpost_01` (R18, dotąd bez miejsca); dwie donice Rynku bliżej startu, lipa z ławką na trawniku Łowców.

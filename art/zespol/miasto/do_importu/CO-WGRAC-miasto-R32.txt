@@ -1,3 +1,4 @@
 Miasto R32 (2026-12-24): 4 pliki, wszystkie PODMIENIAJA model o tej samej nazwie w Kit.city:
 city_huntboard_01, city_townhouse_2f_lt_01, city_townhouse_3f_lt_01, city_townhouse_narrow_lt_01
 Importowac po wejsciu R32 na main (tablica ma nowe kolizje).
+NOWY (piaty plik): city_retain_highpost_01 (naroznik tarasu katedry; bez niego stoi prosty blok).

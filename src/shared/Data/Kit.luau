@@ -1324,8 +1324,8 @@ Kit.slots = {
 		city = { wallPiece("city_wall_03", 1) },
 	},
 	-- 2026-12-23 (miasto R18): the terraces' retaining walls by height (8, 12, 18) and length (22, 9), with the posts
-	-- of their square corners (Logic/TownGen/Structures retainSlot, retainPosts; all six are of the middle height today,
-	-- a post of another height would keep the generator's box: its models wait in the art folder)
+	-- of their square corners (Logic/TownGen/Structures retainSlot, retainPosts); R32: the high post for the cathedral's
+	-- terrace (no low corner in the plan: that post would keep the generator's box)
 	["retain:lowLong"] = retain("city_retain_low_01", 8, -0.229),
 	["retain:lowShort"] = retain("city_retain_low_02", 8, -0.22),
 	["retain:midLong"] = retain("city_retain_mid_01", 12, -0.34),
@@ -1333,6 +1333,7 @@ Kit.slots = {
 	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
 	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
 	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
+	["retain:highPost"] = retain("city_retain_highpost_01", 18, -0.005, true),
 	-- 2026-12-24 (miasto R28, art/zespol/miasto/mury-nisze v4): the castle rock, two modules 24 studs long in turn (their
 	-- stones reach past the module into the neighbour: `span`), and its buttress (R22)
 	["cliff:a"] = cliff("city_cliff_rock_01", 22, { -0.388, -1.39 }, 24 / 28.324),
