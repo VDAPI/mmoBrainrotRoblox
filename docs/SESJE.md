@@ -18683,3 +18683,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   i sale bossów `azgor`, `morvane`, `vaelgrath` (krótsze nazwy) do importu od nowa.
 - `tools/kit/{cave_models,boss_halls}.py` (`mesh_name`), `Logic/CaveRooms.within`, `AreaController` (nazwa sali po teleporcie), testy
   `cavemodels.spec`, `caverooms.spec`. Bez Studio.
+
+## 2026-12-24 lagi: pierwsze poprawki płynności
+- Pomiary w Studio: `tools/diag/client_stats.luau`, `tools/diag/script_profile.luau`. Łatka Fusion (`Memory/whichLivesLonger`, `fusionpatch.spec`),
+  zegary HUD (`EffectIcons`, `LongBuffs`, `CostBadge`), rzadszy ruch dalekich potworów (`AnimationController.beatOf`, `Config.MonsterLook.beat`),
+  `NpcPose.mul` / `mulInv`. Wygląd ruchu potworów w oddali bez przeglądu w Studio.

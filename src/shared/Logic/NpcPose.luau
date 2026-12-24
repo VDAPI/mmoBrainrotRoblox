@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- The rotation math every procedural rig shares (W30 began it for the NPCs; 2026-10-26 the NPCs moved onto the biped
 -- template: Logic/NpcMotion on Logic/BipedPose), the R15 joints an NPC figure without a model is posed through, and
 -- the deterministic hash the motions draw their choices from. Pure.
@@ -73,14 +75,38 @@ local function cross(a: Vec, b: Vec): Vec
 	return { a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1] }
 end
 
+-- (2026-12-24, lagi: written out, no loops: the most called function of every figure's frame)
 function NpcPose.mul(a: Mat, b: Mat): Mat
-	local out = table.create(9, 0)
-	for r = 0, 2 do
-		for c = 1, 3 do
-			out[r * 3 + c] = a[r * 3 + 1] * b[c] + a[r * 3 + 2] * b[3 + c] + a[r * 3 + 3] * b[6 + c]
-		end
-	end
-	return out
+	local a1, a2, a3, a4, a5, a6, a7, a8, a9 = a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]
+	local b1, b2, b3, b4, b5, b6, b7, b8, b9 = b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9]
+	return {
+		a1 * b1 + a2 * b4 + a3 * b7,
+		a1 * b2 + a2 * b5 + a3 * b8,
+		a1 * b3 + a2 * b6 + a3 * b9,
+		a4 * b1 + a5 * b4 + a6 * b7,
+		a4 * b2 + a5 * b5 + a6 * b8,
+		a4 * b3 + a5 * b6 + a6 * b9,
+		a7 * b1 + a8 * b4 + a9 * b7,
+		a7 * b2 + a8 * b5 + a9 * b8,
+		a7 * b3 + a8 * b6 + a9 * b9,
+	}
+end
+
+-- transpose(a) * b without the table in between.
+function NpcPose.mulInv(a: Mat, b: Mat): Mat
+	local a1, a2, a3, a4, a5, a6, a7, a8, a9 = a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]
+	local b1, b2, b3, b4, b5, b6, b7, b8, b9 = b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9]
+	return {
+		a1 * b1 + a4 * b4 + a7 * b7,
+		a1 * b2 + a4 * b5 + a7 * b8,
+		a1 * b3 + a4 * b6 + a7 * b9,
+		a2 * b1 + a5 * b4 + a8 * b7,
+		a2 * b2 + a5 * b5 + a8 * b8,
+		a2 * b3 + a5 * b6 + a8 * b9,
+		a3 * b1 + a6 * b4 + a9 * b7,
+		a3 * b2 + a6 * b5 + a9 * b8,
+		a3 * b3 + a6 * b6 + a9 * b9,
+	}
 end
 
 -- The inverse of a rotation.

@@ -639,6 +639,18 @@ local Config = {
 		partsPerFrame = 300,
 		checkEvery = 0.25,
 		maxAnimated = { touch = 25, desktop = 60 },
+		-- 2026-12-24 (lagi): poses per second of a biped / quadruped look (a pose is the client's dearest script): every
+		-- frame within `smooth` studs of the camera (a boss at any distance), `midRate` up to `mid`, `farRate` past it,
+		-- `hiddenRate` behind the camera (past `hiddenFrom` studs, more than acos(hiddenDot) off its look)
+		beat = {
+			smooth = 50,
+			mid = 100,
+			midRate = 30,
+			farRate = 15,
+			hiddenRate = 8,
+			hiddenFrom = 25,
+			hiddenDot = 0.25,
+		},
 		-- S117 (DESIGN-16 §8, looks only; the server's windups, areas and corpse time stay): the push of a hit on a
 		-- generated monster away from its attacker (body lean in rad, shift in studs at scale 1; Logic/Gait.hitLean),
 		-- bosses lean less (x bossHitScale), one flinch per model at most every hitEvery s; a summoned boss helper
