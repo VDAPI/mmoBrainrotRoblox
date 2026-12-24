@@ -242,6 +242,8 @@ BOXES = {
     # the great fumarole: the spires, the cleft before them (the lava on the ground is flat)
     'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-7, -11, -1, 8, -3.5, 7)],
     'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
+    # the columns that hold the wagon, the load before them
+    'cave_lair_wagon_01': [(-14, -4, -1, 15.5, 11, 11), (-7, -8.2, -1, 7, -4, 3)],
     'cave_lair_carcass_01': [(-11, -6, -1, 11, 5, 6)],
     # the great skeleton: its hip; the columns under the skull and the skull (askew: three steps); the wall of the nest
     'cave_lair_dragon_body_01': [(-33, 4, -1, -20, 20, 14)],
