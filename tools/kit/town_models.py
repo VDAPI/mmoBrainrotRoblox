@@ -1037,7 +1037,8 @@ def generic(name, art, spec):
             x, y = gx0 + i * STEP, gy0 + j * STEP
             vals = [v for v in (sample(x + dx, y + dy) for dx in (-1.5, 0, 1.5) for dy in (-1.5, 0, 1.5))
                     if v is not None]
-            h.append(min(vals) if vals else NONE)
+            v = min(vals) if vals else NONE
+            h.append(min(v, spec['groundtop'](x, y)) if vals and 'groundtop' in spec else v)
     grid = {'x0': gx0, 'y0': gy0, 'nx': nx, 'ny': ny, 'h': h}
 
     if GLB:
@@ -1126,6 +1127,9 @@ SPECS = {
     'city_tavern_01': {
         'label': 'miasto.karczma v2', 'glb': 'v02.glb', 'hide': ['trawa', 'ziemia', 'skala'], 'cap': 14,
         'ground': (-22, -30, 22, 22),
+        # R29: the art's hill behind the inn rose over the garden there: the ground falls to the street's level instead
+        'cut': [(-30.0, 16.8, 30.0, 30.0)],  # ... and the wall that held it (its back was never modelled) goes
+        'groundtop': lambda x, y: -3.0 if y >= 22 else (-1.0 if x >= 22 else 0.4) if y >= 14 else 99.0,
         'interior': ((-13, -6.5, -1, 13, 12.5, 18), ['dach_']),
         'lights': [point((10.0, 1.5, 2.6), 20, 2.5, FIRE), point((-3.5, -1.6, 7.5), 18, 2), point((3.5, 1.4, 7.5), 18, 2),
                    point((-6.4, 4.1, 5.0), 12, 2), point((0, -8.7, 5.4), 16, 2), point((0, -22.5, -0.9), 16, 2),
@@ -1197,6 +1201,9 @@ SPECS = {
     },
     'city_wartable_01': {
         'label': 'miasto.stol-wojenny v2', 'glb': 'v02.glb', 'hide': [], 'cap': 14,
+        # R29: it stands on the flat Rynek: no mound of paving round the platform, its own boxes carry the player
+        # (the added one is the stairs' last step, which the mound stood in for)
+        'groundfn': lambda x, y: 0.0, 'add': [box((-3.5, 4.5), (-5.5, -4.5), (-8, 3))],
         'lights': [point((-8.0, -2.3, 9.0), 20, 2.2), point((3.8, -7.5, 6.3), 14, 1.2), point((2.9, 2.15, 7.9), 10, 0.9)],
         'npcs': {'captain': ((0, 3.6, 4.0), (0, -8.0))},
         'core': [(-10.5, -4.5, 10.5, 9.5), (-4.5, -8.6, 4.5, -4.5)],
@@ -1705,6 +1712,9 @@ KIT = {
     **{'city_townhouse_%s' % k: 'kamienice v3.glb' for k in ('3f', '2f', 'narrow')},
     'city_cottage_02': 'domy-rzemieslnikow v3.glb',
     'city_workshop_02': 'domy-rzemieslnikow v3.glb',
+    # miasto R29 (2026-12-24): three more village houses and the classes' street flags, one GLB per model
+    **{n: 'chaty-warianty v3_%s.glb' % n for n in ('city_cottage_03', 'city_cottage_04', 'city_workshop_03')},
+    **{'city_flag_%s_01' % k: 'choragwie-uliczne v3_%s.glb' % k for k in ('warrior', 'hunter', 'mage', 'cleric')},
     'city_patrician_01': 'dom-patrycjusza v3.glb',
     'city_corner_01': 'dom-patrycjusza v3.glb',
     **{'city_fill_%s' % k: 'zapelniacze v3.glb'

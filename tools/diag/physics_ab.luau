@@ -1,11 +1,12 @@
 -- What the physics step pays for beside a group of monsters, CLIENT datamodel of a running Play (Studio MCP
--- execute_luau), the character standing within RANGE studs of the group. Changes one thing at a time on this client only,
+-- execute_luau), the character standing by the group. Changes one thing at a time on this client only,
 -- averages Stats.PhysicsStepTimeMs over SECONDS, puts it back and measures the untouched state again. Prints "[physics]"
 -- lines. Nothing in the place changes: every change is local to the running client and undone.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
-local RANGE, SECONDS = 150, 3
+-- (fizyka-1: nothing within 150 studs stood out, so every monster streamed in now)
+local RANGE, SECONDS = math.huge, 3
 
 local character = Players.LocalPlayer.Character :: any
 local own = character and character:FindFirstChild("HumanoidRootPart") :: BasePart

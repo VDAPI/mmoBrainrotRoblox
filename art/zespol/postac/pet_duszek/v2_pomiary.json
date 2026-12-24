@@ -1,0 +1,53 @@
+{
+ "trojkaty": 4584,
+ "limit_trojkatow": 6000,
+ "wariant": "a",
+ "czesci": {
+  "wnetrze": 420,
+  "oczy": 152,
+  "powieki": 160,
+  "plotno": 1768,
+  "podszewka": 1280,
+  "krysztaly": 216,
+  "srebro": 588
+ },
+ "wymiary_studs_w_grze_szer_wys_dl": [
+  1.7,
+  1.69,
+  1.41
+ ],
+ "skala_w_grze": 1.5,
+ "kosci": 17,
+ "siatki": 1,
+ "swiatla_w_grze": 1,
+ "emitery_w_grze": 1,
+ "przezroczystosc": 0,
+ "glb_KB": 1833,
+ "atlas": 1024,
+ "pozy": {
+  "spoczynek": {
+   "klatek": 1,
+   "odlamki_od_reszty_min": 0.29,
+   "plotno_w_wnetrzu": "104/2130, najglebiej 0.123",
+   "serce_od_plotna_min": 0.047
+  },
+  "fly": {
+   "klatek": 48,
+   "odlamki_od_reszty_min": 0.113,
+   "plotno_w_wnetrzu": "106/2130, najglebiej 0.121",
+   "serce_od_plotna_min": 0.035
+  },
+  "flyfast": {
+   "klatek": 48,
+   "odlamki_od_reszty_min": 0.049,
+   "plotno_w_wnetrzu": "106/2130, najglebiej 0.115",
+   "serce_od_plotna_min": 0.053
+  },
+  "run": {
+   "klatek": 48,
+   "odlamki_od_reszty_min": 0.049,
+   "plotno_w_wnetrzu": "106/2130, najglebiej 0.115",
+   "serce_od_plotna_min": 0.053
+  }
+ }
+}
