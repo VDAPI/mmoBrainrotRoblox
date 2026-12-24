@@ -17,7 +17,9 @@ export type Category = {
 	color: string, -- key in Data/UiPalette.map
 	shape: Shape,
 	filter: string, -- the filter (MapMarkers.FILTERS) that shows and hides it
-	art: string?, -- its silhouette in the map atlas (Data/UiArt "mapa/<art>"), the glyph until it loads (UI/MapSymbol)
+	-- its picture: a silhouette of the map atlas (Data/UiArt "mapa/<art>") or a whole key ("hudicons/<name>"); the
+	-- glyph stands only for a picture that did not load (UI/MapSymbol)
+	art: string?,
 	overlay: boolean?, -- a moving marker of the map's live layer (party, own marks, quest target, world event)
 	uncounted: boolean?, -- not counted on its filter's chip (an area's tint: its EXP marker counts)
 }
@@ -29,8 +31,8 @@ export type Filter = { id: string, members: { string } }
 -- 2026-12-09: glyphs only from Roblox's fonts (Builder Sans, the CJK subset, Twemoji colour emoji); Roblox draws its
 -- logo in place of any other symbol (tests/glyphs.spec). Owner 2026-12-15 (audit R01 mapa-okno P5): every symbol its
 -- own glyph (☠ stood for dungeons and lairs, ⚔ for hunting grounds and events, ● for gathering and the party), one-
--- colour glyphs that take the category colour (Builder Sans / CJK); a colour emoji only where neither font has a fit
--- (⚒ ☺ ☠ 👑 ⚔ 🚩). Most symbols draw their atlas silhouette anyway, the glyph shows while it loads.
+-- colour glyphs that take the category colour (Builder Sans / CJK). Owner 2026-12-24: no colour emoji at all, every
+-- symbol has its picture (a building its own, Data/MapLandmarks); the glyph shows only when the picture failed.
 -- `outpost` (a waggon post) and `pass` (a mountain pass) wait for the open world (docs/PLAN §5): defined, no data yet.
 MapMarkers.CATEGORIES = {
 	{ id = "quest", glyph = "!", color = "catQuest", shape = "round", filter = "quest", art = "map_quest" },
@@ -46,7 +48,7 @@ MapMarkers.CATEGORIES = {
 	{ id = "shop", glyph = "$", color = "catShop", shape = "round", filter = "services", art = "service_shop" },
 	{
 		id = "smith",
-		glyph = "⚒",
+		glyph = "┳",
 		color = "catSmith",
 		shape = "round",
 		filter = "services",
@@ -55,19 +57,34 @@ MapMarkers.CATEGORIES = {
 	{ id = "bank", glyph = "¤", color = "catBank", shape = "round", filter = "services", art = "service_deposit" },
 	-- owner 2026-12-17: the city's important buildings (Logic/CityLandmarks), a symbol with the building's name
 	{ id = "building", glyph = "■", color = "catBuilding", shape = "round", filter = "services" },
-	{ id = "npc", glyph = "☺", color = "catNpc", shape = "round", filter = "npc", art = "map_npc" },
+	{ id = "npc", glyph = "○", color = "catNpc", shape = "round", filter = "npc", art = "map_npc" },
 	{ id = "travel", glyph = "◎", color = "catTravel", shape = "diamond", filter = "travel", art = "map_portal" },
 	{ id = "cave", glyph = "∩", color = "catCave", shape = "diamond", filter = "travel", art = "map_cave" },
-	{ id = "outpost", glyph = "⊕", color = "catTravel", shape = "diamond", filter = "travel" },
-	{ id = "pass", glyph = "∧", color = "catCave", shape = "diamond", filter = "travel" },
-	{ id = "dungeon", glyph = "☠", color = "catDungeon", shape = "square", filter = "danger", art = "map_dungeon" },
+	{
+		id = "outpost",
+		glyph = "⊕",
+		color = "catTravel",
+		shape = "diamond",
+		filter = "travel",
+		art = "hudicons/wagon",
+	},
+	{ id = "pass", glyph = "∧", color = "catCave", shape = "diamond", filter = "travel", art = "hudicons/guide" },
+	{ id = "dungeon", glyph = "∅", color = "catDungeon", shape = "square", filter = "danger", art = "map_dungeon" },
 	{ id = "lair", glyph = "❖", color = "catLair", shape = "square", filter = "danger", art = "map_lair" },
 	-- audit 2026-12-15 (caves): the rooms of a cave (names; ★★ = an Elite II's fixed room)
-	{ id = "room", glyph = "★★", color = "catRoom", shape = "square", filter = "danger" },
+	{ id = "room", glyph = "★★", color = "catRoom", shape = "square", filter = "danger", art = "map_elite" },
 	-- owner 2026-12-07 ("oznaczenie expowisk"): one marker per monster area with its level range (Data/Areas); owner
 	-- 2026-12-15: the area's tint and its marker are one filter
-	{ id = "exp", glyph = "◆", color = "catExp", shape = "square", filter = "area" },
-	{ id = "area", glyph = "◆", color = "catArea", shape = "square", filter = "area", uncounted = true },
+	{ id = "exp", glyph = "◆", color = "catExp", shape = "square", filter = "area", art = "map_area" },
+	{
+		id = "area",
+		glyph = "◆",
+		color = "catArea",
+		shape = "square",
+		filter = "area",
+		art = "map_area",
+		uncounted = true,
+	},
 	{ id = "node", glyph = "✽", color = "node", shape = "round", filter = "node", art = "map_herb" },
 	{
 		id = "worldboss",
@@ -77,7 +94,15 @@ MapMarkers.CATEGORIES = {
 		filter = "event",
 		art = "map_worldboss",
 	},
-	{ id = "event", glyph = "⚔", color = "event", shape = "square", filter = "event", overlay = true },
+	{
+		id = "event",
+		glyph = "⇔",
+		color = "event",
+		shape = "square",
+		filter = "event",
+		art = "hudicons/md_event",
+		overlay = true,
+	},
 	{
 		id = "party",
 		glyph = "●",

@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Canvas = require(script.Parent.Canvas)
+local CityLandmarks = require(ReplicatedStorage.Shared.Logic.CityLandmarks)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
@@ -31,23 +32,23 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local Search = {}
 
 -- Glyphs of the result kinds while their pictures are not loaded. Owner 2026-12-09: only symbols the game's fonts
--- draw (Builder Sans, the CJK subset, Twemoji); Roblox draws its logo in place of any other.
+-- draw (Builder Sans, the CJK subset), never the colour emoji; Roblox draws its logo in place of any other.
 local KIND_ICONS: { [string]: string } = {
-	npc = "☺",
+	npc = "○",
 	map = "□",
-	cave = "⛰",
-	area = "⚔",
+	cave = "∩",
+	area = "⇔",
 	monster = "◆",
-	boss = "☠",
+	boss = "∅",
 	node = "●",
-	lair = "☠", -- S134i
+	lair = "❖", -- S134i
 	worldboss = "◈", -- S149b
 	building = "■", -- owner 2026-12-17
 }
 
--- S119: map silhouettes of the result kinds (none for whole maps).
+-- S119: pictures of the result kinds.
 local KIND_ART: { [string]: string } = {
-	npc = UiArt.mapIcon("npc"),
+	map = UiArt.hudIcon("map"),
 	cave = UiArt.mapIcon("cave"),
 	area = UiArt.mapIcon("area"),
 	monster = UiArt.mapIcon("monster"),
@@ -56,9 +57,15 @@ local KIND_ART: { [string]: string } = {
 	worldboss = UiArt.mapIcon("worldboss"), -- S149b
 }
 
--- Gathering results take the silhouette of their category (as Cards.node), never the vein for all.
+-- An NPC takes its service's picture and a building its own (as on the map); gathering results take the silhouette of
+-- their category (as Cards.node), never the vein for all.
 local function resultArt(result: MapSearch.Result): string?
-	if result.kind ~= "node" then
+	if result.kind == "npc" then
+		return UiArt.serviceOfNpc(Npcs.get(result.id) or { services = {} } :: any)
+	elseif result.kind == "building" then
+		local landmark = CityLandmarks.get(result.id)
+		return if landmark then landmark.art else nil
+	elseif result.kind ~= "node" then
 		return KIND_ART[result.kind]
 	end
 	local kind = GatherNodes.get(result.id)

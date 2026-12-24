@@ -374,12 +374,29 @@ function UiArt.service(name: string): string
 	return `mapa/service_{name}`
 end
 
+-- Services without a silhouette of their own in the map atlas yet: the picture that means the same thing.
+local SERVICE_PICTURE: { [string]: string } = table.freeze({
+	talk = "hudicons/chat",
+	weaponsmith = "hudicons/it_sword",
+	armorer = "hudicons/it_armor",
+	jeweler = "hudicons/it_ring",
+	angler = "mapa/map_fishing",
+	voyage = "hudicons/ship",
+	wagon = "hudicons/wagon",
+})
+
+-- The picture of an NPC service: its silhouette (UiArt.service) once the atlas has it, else its stand-in.
+function UiArt.serviceIcon(name: string): string
+	local own = UiArt.service(name)
+	return if Registry.ICONS[own] then own else SERVICE_PICTURE[name] or own
+end
+
 -- Icon of an NPC on the maps and over its head: its first service besides "talk" ("story" for the story tellers);
 -- an NPC with no service but talk is a plain "map_npc".
 function UiArt.serviceOfNpc(npc: any): string -- an NpcDef (Data/Npcs), or any { services = { ... } }
 	for _, service: string in npc.services do
 		if service ~= "talk" then
-			return UiArt.service(service)
+			return UiArt.serviceIcon(service)
 		end
 	end
 	return UiArt.mapIcon("npc")

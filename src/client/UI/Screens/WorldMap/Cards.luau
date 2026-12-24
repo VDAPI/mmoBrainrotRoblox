@@ -34,6 +34,7 @@ local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local ItemValue = require(ReplicatedStorage.Shared.Logic.ItemValue)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapMarks = require(ReplicatedStorage.Shared.Data.MapMarks)
+local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
@@ -77,21 +78,20 @@ local whereLine, moveActions, centreAction = CardKit.whereLine, CardKit.moveActi
 local kindRow, rarityWord = CardKit.kindRow, CardKit.rarityWord
 local ZONE_COLORS = CardKit.ZONE_COLORS
 
--- Owner 2026-12-09: only symbols Roblox's fonts draw (Builder Sans, the CJK subset, Twemoji), as Data/Npcs. R02b
--- (owner 2026-12-16): no colour emoji (the painted service icons of the map sheet stand over these).
+-- Plain signs for a service whose picture (UiArt.serviceIcon) did not load; never a character of the colour emoji font.
 local SERVICE_ICONS: { [string]: string } = {
-	shop = "⚖",
-	heal = "♥",
+	shop = "$",
+	heal = "♡",
 	deposit = "¤",
-	blacksmith = "⚒",
+	blacksmith = "┳",
 	backpacks = "▣",
-	alchemy = "⚗",
+	alchemy = "◊",
 	guild = "▲",
-	auction = "⚱",
-	mail = "✉",
-	quests = "✏",
+	auction = "▽",
+	mail = "≡",
+	quests = "□",
 	story = "!",
-	vendors = "⚔", -- S95: the dealer points to the class vendors
+	vendors = "⇔", -- S95: the dealer points to the class vendors
 	huntshop = "↗", -- S134k: the Huntmaster's shop (Hunter's Marks)
 	portalshop = "◈", -- S160k: the Portal Master's teleport stones
 	expreset = "∞", -- owner 2026-12-08: the Monk of Oblivion
@@ -323,7 +323,11 @@ function Cards.npc(ctx: Context, npcId: string): Spec?
 	local sections: { Section } = { { lines = intro } }
 	local chips: { DetailCard.Chip } = {}
 	for _, service in def.services do
-		table.insert(chips, { icon = SERVICE_ICONS[service] or "•", text = T(`npc.service.{service}`) })
+		table.insert(chips, {
+			icon = SERVICE_ICONS[service] or "•",
+			art = UiArt.serviceIcon(service),
+			text = T(`npc.service.{service}`),
+		})
 	end
 	if #chips > 0 then
 		table.insert(sections, { title = T("worldmap.card.services"), chips = chips })
@@ -354,8 +358,14 @@ function Cards.npc(ctx: Context, npcId: string): Spec?
 		subtitleColor = Theme.Paper.Heading,
 		accent = if map then ZONE_COLORS[map.zone] else nil,
 		preview = if def.body == "board"
-			then { kind = "glyph", id = def.id, glyph = def.icon, color = Theme.Paper.Text }
-			else { kind = "npc", id = def.id, glyph = def.icon },
+			then {
+				kind = "glyph",
+				id = def.id,
+				glyph = def.icon,
+				art = UiArt.serviceOfNpc(def),
+				color = Theme.Paper.Text,
+			}
+			else { kind = "npc", id = def.id, glyph = def.icon, art = UiArt.serviceOfNpc(def) },
 		sections = sections,
 		actions = moveActions(ctx, target, { centreAction(ctx, def.map, def.position.x, def.position.z) }),
 	}
@@ -440,6 +450,7 @@ function Cards.building(ctx: Context, id: string): Spec?
 				text = T(def.nameKey),
 				sub = T(`npc.{def.id}.role`),
 				icon = def.icon,
+				art = UiArt.serviceOfNpc(def),
 				onClick = function()
 					ctx.open("npc", npcId)
 				end,
@@ -462,6 +473,7 @@ function Cards.building(ctx: Context, id: string): Spec?
 	}
 	return {
 		icon = MapMarkers.byId.building.glyph,
+		art = landmark.art,
 		iconColor = color,
 		title = T(landmark.nameKey),
 		subtitle = `{T("worldmap.cat.building")} · {mapName(CityLandmarks.MAP)}`,
@@ -500,7 +512,8 @@ function Cards.outpost(ctx: Context, outpostId: string): Spec?
 		labelKey = outpost.nameKey,
 	}
 	return {
-		icon = "⊕",
+		icon = MapMarkers.byId.outpost.glyph,
+		art = MapSymbol.art("outpost"),
 		iconColor = color,
 		title = T(outpost.nameKey),
 		subtitle = `{T("worldmap.cat.outpost")} · {mapName(outpost.map)}`,
@@ -541,7 +554,8 @@ function Cards.pass(ctx: Context, passId: string): Spec?
 	}
 	local x, z = pass.x - to.offset.x, pass.z - to.offset.z
 	return {
-		icon = "◆",
+		icon = MapMarkers.byId.pass.glyph,
+		art = MapSymbol.art("pass"),
 		iconColor = color,
 		title = T(`worldmap.pass.{pass.id}`),
 		subtitle = `{T("worldmap.cat.pass")} · {T("worldmap.pass.from", { level = pass.level })}`,
@@ -583,7 +597,8 @@ function Cards.area(ctx: Context, mapId: string, areaId: string): Spec?
 	if profile then
 		local peek = Fusion.peek :: any
 		table.insert(lines, 1, {
-			text = `<b>{AreaProfileText.tag(peek, profile)}</b> · {AreaProfileText.mults(peek, profile)}`,
+			text = `<b>{T(profile.nameKey)}</b> · {AreaProfileText.mults(peek, profile)}`,
+			art = UiArt.profile(profile.id),
 			color = AreaProfileText.color(profile),
 		})
 	end
@@ -616,7 +631,7 @@ function Cards.area(ctx: Context, mapId: string, areaId: string): Spec?
 	local color = bandColor(found.lv, ctx.level)
 	local target: Target = { map = mapId, x = x, z = z, kind = "area", id = found.id, labelKey = found.nameKey }
 	return {
-		icon = "⚔",
+		icon = MapMarkers.byId.exp.glyph,
 		iconColor = color,
 		-- S119: the hunting ground profile's tile, else the area silhouette.
 		art = if found.profile then UiArt.profile(found.profile) else UiArt.mapIcon("area"),
@@ -674,7 +689,7 @@ function Cards.node(ctx: Context, mapId: string, kindId: string, x: number, z: n
 	end
 	local target: Target = { map = mapId, x = x, z = z, kind = "node", id = kindId, labelKey = kind.nameKey }
 	return {
-		icon = if kind.category == "fishing" then "≈" elseif kind.category == "herb" then "♧" else "⛏",
+		icon = if kind.category == "fishing" then "≈" elseif kind.category == "herb" then "♧" else "⌒",
 		iconColor = Theme.readable(kind.look.color, "paper", 3),
 		art = UiArt.mapIcon(
 			if kind.category == "fishing" then "fishing" elseif kind.category == "herb" then "herb" else "vein"

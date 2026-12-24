@@ -322,7 +322,11 @@ T.describe("Logic/UiArt keys (S119)", function()
 		T.expect(UiArt.serviceOfNpc({ services = { "talk" } })).toBe("mapa/map_npc")
 		T.expect(UiArt.serviceOfNpc({ services = {} })).toBe("mapa/map_npc")
 		for _, npc in Npcs.list do
-			T.expect(string.sub(UiArt.serviceOfNpc(npc), 1, 5)).toBe("mapa/")
+			-- a picture of the registry, or a HUD icon whose drawing is on the way
+			local key = UiArt.serviceOfNpc(npc)
+			local hud = string.match(key, "^hudicons/(.+)$")
+			local known = UiArt.cell(key) ~= nil or (hud ~= nil and table.find(UiArt.HUD.icons, hud) ~= nil)
+			T.expect({ npc.id, known }).toEqual({ npc.id, true })
 		end
 	end)
 
