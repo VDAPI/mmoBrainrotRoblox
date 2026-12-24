@@ -826,8 +826,8 @@ models.cave_forge_golem_01 = {
 		{
 			n = "cave_forge_golem_01_brass__Metal",
 			part = "brass",
-			c = { -1.479, 0, 13.497 },
-			s = { 30.358, 17.4, 25.893 },
+			c = { -0.12, 0, 13.497 },
+			s = { 27.639, 17.4, 25.893 },
 			color = "#86673A",
 			m = "Metal",
 		} :: any,
@@ -843,8 +843,8 @@ models.cave_forge_golem_01 = {
 		{
 			n = "cave_forge_golem_01_hewn__Slate",
 			part = "hewn",
-			c = { -2.052, -0.711, 15.706 },
-			s = { 30.661, 10.84, 28.9 },
+			c = { -1.914, -0.711, 15.706 },
+			s = { 30.384, 10.84, 28.9 },
 			color = "#5F656F",
 			m = "Slate",
 		} :: any,

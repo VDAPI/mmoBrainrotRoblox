@@ -1106,10 +1106,9 @@ byMap.ashen_cave = {
 		{ kind = "bridge", ax = -100, az = 66, bx = -100, bz = 118, width = 10 },
 		{ kind = "lavafall", x = -190, z = -92, top = 12, rot = 90 },
 		{ kind = "lavafall", x = -190, z = 92, top = 12, rot = 90 },
-		-- the Gullet: the lake of lava in the gallery north of the room, a lava fall from a high crack
+		-- the Gullet: the lake of lava in the gallery north of the room
 		{ kind = "niche", x = -104, z = -220, r = 37, h = 58, dy = -6 },
 		{ kind = "pool", x = -104, z = -223, r = 21, level = -7.25, depth = 0, ragged = 3, liquid = "lava" },
-		{ kind = "lavafall", x = -128, z = -252, top = 18, rot = 30 },
 		-- the Smelter: the cascade of metal from the tilted crucible, the gutter to the moulds in the west gallery
 		{ kind = "niche", x = -100, z = 226, r = 34, h = 60, dy = -6 },
 		{ kind = "niche", x = -148, z = 222, r = 20, h = 22, dy = -6 },

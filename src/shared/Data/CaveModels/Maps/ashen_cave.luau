@@ -140,7 +140,7 @@ return {
 				{ p = { 0, -12, 28 }, color = "#FFB35C", range = 40, brightness = 2.2 },
 			},
 		} :: any,
-		{ model = "cave_forge_bigchain_01", p = { -136, 5.8, -226 }, rot = 0, s = { 0.8, 0.8, 0.8 } } :: any,
+		{ model = "cave_forge_bigchain_01", p = { -176, 4.4, -224 }, rot = 90, s = { 0.7, 0.7, 0.7 } } :: any,
 		{
 			model = "cave_forge_cleft_01",
 			p = { -191.58, -6, -258.33 },
@@ -162,7 +162,6 @@ return {
 		{ model = "cave_rock_column_01", p = { -172.62, -6.4, -289.71 }, rot = 32, s = { 0.9, 0.9, 0.9 }, paint = 1 } :: any,
 		{ model = "cave_rock_buttress_02", p = { -192.39, -6.4, -198.98 }, rot = 118, s = { 1, 1, 1 }, paint = 1 } :: any,
 		{ model = "cave_rock_column_02", p = { -71.05, -6.4, -201.03 }, rot = -24, s = { 0.8, 0.8, 0.8 }, paint = 1 } :: any,
-		{ model = "cave_rock_hang_01", p = { -172, 37.54, -262 }, rot = -172, s = { 1, 1, 1 }, paint = 1 } :: any,
 		{
 			model = "cave_forge_tiltpot_01",
 			p = { -126.94, -6, 318.15 },

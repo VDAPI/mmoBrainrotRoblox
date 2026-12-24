@@ -61,5 +61,8 @@
 - **Sala 8**: `pillar` i `brazier`: ciemny pas, jasne krawędzie, nity; krawężnik `road` w odcinkach.
 - `CaveShapes.byMap.ashen_cave`: większe nisze Gardzieli i Wytapialni, jeziorka bliżej sali, lawospad przesunięty; `tests/fixtures/caveShapes.luau` odświeżone.
 - `cave_models.py`: kolizje `ruin`, `cleft`, `colossus`; `spill` bez kolizji.
-- Liczby: 390 siatek (332 bez `fine`), 55,8 tys. unikalnych trójkątów, 30 świateł modeli (≤ 5 na salę).
+- Liczby: 387 siatek (329 bez `fine`), 55,8 tys. unikalnych trójkątów, 30 świateł modeli (≤ 5 na salę).
 - **Do importu**: `do_importu/cave_pack_forge_01.glb` od nowa.
+- **Poprawka po kadrach**: łańcuch Gardzieli wisi wzdłuż zachodniej ściany (nic nie przecina kolosa z progu); z `CaveShapes` usunięty `lavafall` przy jeziorze (lała się z powietrza),
+  zdjęty jeden `rock_hang` przy dłoni kolosa. Golem: ręka po stronie filara dochodzi do tułowia i ma bark (wyglądała na osobną). Fioletowe i błękitne kryształy to żyły rudy silnika
+  (`Kit.vein`): w grze stoi pod nimi skała węzła, podgląd jej nie rysuje.

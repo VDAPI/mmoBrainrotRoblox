@@ -551,12 +551,12 @@
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_bigchain_01.glb",
 "p": [
--136,
-5.8,
--226
+-176,
+4.4,
+-224
 ],
-"rot": 0,
-"s": 0.8
+"rot": 90,
+"s": 0.7
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_cleft_01.glb",
@@ -699,30 +699,6 @@
 ],
 "rot": -24.0,
 "s": 0.8,
-"paint": {
-"skala": [
-"#4A4C55",
-"Basalt"
-],
-"ciemna": [
-"#26272D",
-"Basalt"
-],
-"nalot": [
-"#6C6F78",
-"Slate"
-]
-}
-},
-{
-"glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
-"p": [
--172,
-37.54,
--262
-],
-"rot": -172,
-"s": 1,
 "paint": {
 "skala": [
 "#4A4C55",

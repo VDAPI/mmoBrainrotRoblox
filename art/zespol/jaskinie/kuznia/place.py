@@ -67,16 +67,13 @@ for k in (-1, 1):  # the coals by the way to the Heart
 
 # 3 the Gullet ------------------------------------------------------------------------------------------------------
 gx, gz = -140, -297
-CLOSE = lambda x, z: CE[int((z + half) / st)][int((x + half) / st)]
 put('colossus', gx, gz, 0, 3.1, [((-6.5, -11, 19.6), HOT, 40, 3.4), ((6.5, -11, 19.6), HOT, 40, 3.4), ((0, -12, 28), WARM, 40, 2.2)], y=-49.5)  # up to his belt in the lake
-put('bigchain', -136, -226, 0, .8, y=5.8)  # over the giant's helmet as one sees him from the gate
+put('bigchain', -176, -224, 90, .7, y=4.4)  # along the west wall: nothing of it before the giant as one sees him from the gate
 for b, d, t, s, l in ((207, 63.5, 4, 1.05, 1), (231, 63, 0, .9, 0), (321, 65, 0, 1.0, 1), (299, 62, 6, .9, 0)):  # the walls glow
     ring('cleft', 3, b, d, t, s, [((0, -8, 7), HOT, 34, 2.4)] if l else (), y=-6)
 ring('ruin', 3, 182, 63.5, 12, .95, y=-6); ring('face', 3, 343, 62, 10, .92, y=-5.4)
 for g, b, d, t, s in (('rock_column_01', 238, 71, 0, .9), ('rock_buttress_02', 152, 65, 0, 1.0), ('rock_column_02', 24, 70, 90, .8)):
     ring(g, 3, b, d, t, s, y=-6.4)
-for x, z in ((-172, -262),):
-    put('rock_hang_01', x, z, x, 1, y=CLOSE(x, z) + 3)
 
 # 4 the Smelter -----------------------------------------------------------------------------------------------------
 K = 2.05; t = math.radians(-160); px, pz = -135, 296  # the stream falls into the pool of the cave
