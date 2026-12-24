@@ -173,7 +173,7 @@ local function add(id: string, kind: Kind, price: number, icon: string, color: s
 end
 
 -- Outfits
-add("outfit_ranger", "outfit", 300, "♣", "#3E5B33", { weekly = true, color2 = "#6B4E2E", parts = { "hood", "cape" } })
+add("outfit_ranger", "outfit", 300, "♤", "#3E5B33", { weekly = true, color2 = "#6B4E2E", parts = { "hood", "cape" } })
 add(
 	"outfit_paladin",
 	"outfit",
@@ -188,18 +188,18 @@ add(
 	"outfit_frost",
 	"outfit",
 	600,
-	"❄",
+	"✽",
 	"#BFE3F2",
 	{ weekly = true, color2 = "#4A8FE7", parts = { "pauldrons", "crown" } }
 )
-add("outfit_ember", "outfit", 600, "♨", "#7A2A12", { weekly = true, color2 = "#FF8A2A", parts = { "horns", "cape" } })
-add("outfit_druid", "outfit", 350, "☘", "#5E7A3A", { weekly = true, color2 = "#A88A5A", parts = { "horns", "hood" } })
+add("outfit_ember", "outfit", 600, "▲", "#7A2A12", { weekly = true, color2 = "#FF8A2A", parts = { "horns", "cape" } })
+add("outfit_druid", "outfit", 350, "♧", "#5E7A3A", { weekly = true, color2 = "#A88A5A", parts = { "horns", "hood" } })
 add("outfit_saint", "outfit", 900, "☆", "#F4EFE0", { weekly = true, color2 = "#FFD86A", parts = { "halo", "cape" } })
 -- Auras
 add("aura_gold", "aura", 500, "✽", "#E3BE64", { color2 = "#FFF6D0", weekly = true })
-add("aura_frost", "aura", 500, "❄", "#6FD6FF", { color2 = "#FFFFFF", weekly = true })
+add("aura_frost", "aura", 500, "✽", "#6FD6FF", { color2 = "#FFFFFF", weekly = true })
 add("aura_shadow", "aura", 650, "◐", "#7A3AB0", { color2 = "#1E1430", weekly = true })
-add("aura_ember", "aura", 650, "♨", "#FF6A2A", { color2 = "#FFC35C", weekly = true })
+add("aura_ember", "aura", 650, "▲", "#FF6A2A", { color2 = "#FFC35C", weekly = true })
 -- Worn lights (2026-12-22, docs/zespol/postac/DODATKI.md §4). A light of a model is not offered until its model is in the
 -- place (Util/LightLook.ready); the offer of the week and the wiki cannot see that, so a new one waits with `wiki = false`
 -- and gets `weekly = true` once it is imported (the four models are in since 2026-12-23).
@@ -212,8 +212,8 @@ add("light_sfera", "light", 800, "✽", "#FFD08A", { weekly = true, color2 = "#B
 add("trail_spark", "trail", 250, "≈", "#FFE08A", { weekly = true, color2 = "#FF9F1C" })
 add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A4FCF" })
 -- Weapon effects
-add("weapon_flame", "weapon", 400, "♨", "#FF7A2A", { color2 = "#FFC35C", weekly = true })
-add("weapon_frost", "weapon", 400, "❄", "#5FD0FF", { color2 = "#FFFFFF", weekly = true })
+add("weapon_flame", "weapon", 400, "▲", "#FF7A2A", { color2 = "#FFC35C", weekly = true })
+add("weapon_frost", "weapon", 400, "✽", "#5FD0FF", { color2 = "#FFFFFF", weekly = true })
 add("weapon_holy", "weapon", 500, "☆", "#FFF2B0", { color2 = "#FFFFFF", weekly = true })
 -- Q-fabula (2026-12-15, docs/zespol/questy/R01/fabula.md §6): the Thorn of Vael in three stages of the story (the shaft
 -- in queensLegacy, the spearhead in coldFire, sworn whole in oathWords): the glow of each stage on the weapon in hand
@@ -327,7 +327,7 @@ add("mountskin_shade", "mountskin", 0, "◐", "#4A4850", {
 		parts = { "caparisonTorn" },
 	},
 })
-add("mountskin_cinder", "mountskin", 0, "♨", "#6A6460", {
+add("mountskin_cinder", "mountskin", 0, "▲", "#6A6460", {
 	color2 = "#FF7A2A",
 	obtain = { boss = "azgor" },
 	skin = {
@@ -336,7 +336,7 @@ add("mountskin_cinder", "mountskin", 0, "♨", "#6A6460", {
 		glow = "#FF7A2A",
 	},
 })
-add("mountskin_meadow", "mountskin", 0, "☘", "#8A4A26", {
+add("mountskin_meadow", "mountskin", 0, "♧", "#8A4A26", {
 	color2 = "#4E7A34",
 	obtain = { quest = "side_stable_ride" },
 	skin = {
@@ -376,7 +376,7 @@ add("mountskin_lantern", "mountskin", 0, "◊", "#8A8884", {
 
 -- S121: VIP cosmetics of the month (DESIGN-17 §2): given for good to an account with VIP in that UTC month.
 add("aura_vip_hearth", "aura", 0, "✽", "#FFB04A", { color2 = "#FFE3A0", obtain = { vipMonth = "202611" } })
-add("trail_vip_snowfall", "trail", 0, "❄", "#EAF6FF", { color2 = "#9ED8FF", obtain = { vipMonth = "202612" } })
+add("trail_vip_snowfall", "trail", 0, "✽", "#EAF6FF", { color2 = "#9ED8FF", obtain = { vipMonth = "202612" } })
 add("weapon_vip_starlight", "weapon", 0, "☆", "#7C8CFF", { color2 = "#E8ECFF", obtain = { vipMonth = "202701" } })
 add("aura_vip_bloodrose", "aura", 0, "♧", "#F06C9B", { color2 = "#7CC46A", obtain = { vipMonth = "202702" } })
 add("trail_vip_thaw", "trail", 0, "≈", "#8FD18B", { color2 = "#E8F6E0", obtain = { vipMonth = "202703" } })
@@ -404,10 +404,10 @@ add("frame_runic", "frame", 200, "◈", "#1E2A4A", {
 	color2 = "#7FB8FF",
 	frame = { stroke = "#1E2A4A", stroke2 = "#7FB8FF", thickness = 4, ornament = "◈", glow = true },
 })
-add("frame_thorns", "frame", 250, "☘", "#1A1A1E", {
+add("frame_thorns", "frame", 250, "♧", "#1A1A1E", {
 	weekly = true,
 	color2 = "#2F4A2A",
-	frame = { stroke = "#1A1A1E", stroke2 = "#3E6A34", thickness = 4, ornament = "☘" },
+	frame = { stroke = "#1A1A1E", stroke2 = "#3E6A34", thickness = 4, ornament = "♧" },
 })
 add("frame_royal", "frame", 300, "❖", "#E8C25A", {
 	weekly = true,
@@ -426,23 +426,23 @@ add("frame_region_duskwood", "frame", 0, "◈", "#3A2E5A", {
 	frame = { stroke = "#3A2E5A", stroke2 = "#CFC8F0", thickness = 4, ornament = "◈", glow = true },
 	obtain = { region = "duskwood" },
 })
-add("frame_region_ashen", "frame", 0, "♨", "#4A2418", {
+add("frame_region_ashen", "frame", 0, "▲", "#4A2418", {
 	color2 = "#FF8A3A",
-	frame = { stroke = "#4A2418", stroke2 = "#FF8A3A", thickness = 4, ornament = "♨", glow = true },
+	frame = { stroke = "#4A2418", stroke2 = "#FF8A3A", thickness = 4, ornament = "▲", glow = true },
 	obtain = { region = "ashen" },
 })
-add("frame_region_frostpeak", "frame", 0, "❄", "#2A4A6A", {
+add("frame_region_frostpeak", "frame", 0, "✽", "#2A4A6A", {
 	color2 = "#CFF6FF",
-	frame = { stroke = "#2A4A6A", stroke2 = "#CFF6FF", thickness = 5, ornament = "❄", glow = true },
+	frame = { stroke = "#2A4A6A", stroke2 = "#CFF6FF", thickness = 5, ornament = "✽", glow = true },
 	obtain = { region = "frostpeak" },
 })
 -- Chat frames
 -- Bought titles (Data/Titles req { kind = "cosmetic", id })
-add("title_pilgrim", "title", 100, "✏", "#CDBB94", { weekly = true, title = "pilgrim" })
-add("title_lorekeeper", "title", 150, "✏", "#9FC3E8", { weekly = true, title = "lorekeeper" })
-add("title_oathbound", "title", 200, "✏", "#D8C27A", { weekly = true, title = "oathbound" })
-add("title_nightwatch", "title", 200, "✏", "#7F8FB8", { weekly = true, title = "nightwatch" })
-add("title_highborn", "title", 250, "✏", "#E0B0D8", { weekly = true, title = "highborn" })
+add("title_pilgrim", "title", 100, "¶", "#CDBB94", { weekly = true, title = "pilgrim" })
+add("title_lorekeeper", "title", 150, "¶", "#9FC3E8", { weekly = true, title = "lorekeeper" })
+add("title_oathbound", "title", 200, "¶", "#D8C27A", { weekly = true, title = "oathbound" })
+add("title_nightwatch", "title", 200, "¶", "#7F8FB8", { weekly = true, title = "nightwatch" })
+add("title_highborn", "title", 250, "¶", "#E0B0D8", { weekly = true, title = "highborn" })
 -- Emotes (Data/Emotes); the first two belong to every account
 add("emote_wave", "emote", 0, "□", "#CFC6B0", { free = true, emote = "wave" })
 add("emote_point", "emote", 0, "☞", "#CFC6B0", { free = true, emote = "point" })
@@ -452,20 +452,20 @@ add("emote_headshake", "emote", 0, "↓", "#CFC6B0", { free = true, emote = "hea
 add("emote_laugh", "emote", 0, "◆", "#E8C25A", { free = true, emote = "laugh" })
 add("emote_clap", "emote", 0, "◆", "#E8C25A", { free = true, emote = "clap" })
 add("emote_shrug", "emote", 0, "◆", "#CFC6B0", { free = true, emote = "shrug" })
-add("emote_bow", "emote", 50, "♟", "#C9A45C", { weekly = true, emote = "bow" })
-add("emote_salute", "emote", 50, "⚔", "#A8AEB6", { weekly = true, emote = "salute" })
-add("emote_kneel", "emote", 80, "♟", "#9FC3E8", { weekly = true, emote = "kneel" })
+add("emote_bow", "emote", 50, "○", "#C9A45C", { weekly = true, emote = "bow" })
+add("emote_salute", "emote", 50, "⇔", "#A8AEB6", { weekly = true, emote = "salute" })
+add("emote_kneel", "emote", 80, "○", "#9FC3E8", { weekly = true, emote = "kneel" })
 add("emote_cheer", "emote", 80, "▲", "#E8C25A", { weekly = true, emote = "cheer" })
 add("emote_ponder", "emote", 100, "?", "#B8A8D8", { weekly = true, emote = "ponder" })
 add("emote_sit", "emote", 120, "□", "#8A7A6A", { weekly = true, emote = "sit" })
 -- 2026-12-12 (owner: better emotes)
-add("emote_beckon", "emote", 50, "☝", "#C9A45C", { weekly = true, emote = "beckon" })
+add("emote_beckon", "emote", 50, "☞", "#C9A45C", { weekly = true, emote = "beckon" })
 add("emote_facepalm", "emote", 60, "◆", "#B8A8D8", { weekly = true, emote = "facepalm" })
 add("emote_stretch", "emote", 60, "◆", "#9FC3E8", { weekly = true, emote = "stretch" })
 add("emote_lookout", "emote", 60, "◎", "#A8AEB6", { weekly = true, emote = "lookout" })
 add("emote_flex", "emote", 80, "◆", "#E8A05A", { weekly = true, emote = "flex" })
 add("emote_sad", "emote", 80, "◆", "#8FCBFF", { weekly = true, emote = "sad" })
-add("emote_heart", "emote", 100, "❤", "#FF5C7A", { weekly = true, emote = "heart" })
+add("emote_heart", "emote", 100, "♡", "#FF5C7A", { weekly = true, emote = "heart" })
 add("emote_joy", "emote", 100, "✽", "#FFE38A", { weekly = true, emote = "joy" })
 add("emote_nap", "emote", 120, "◐", "#9FB8D8", { weekly = true, emote = "nap" })
 add("emote_meditate", "emote", 140, "○", "#B8E0FF", { weekly = true, emote = "meditate" })
@@ -484,12 +484,12 @@ add("levelup_runes", "levelup", 350, "◈", "#7FB8FF", {
 	color2 = "#D8E0EA",
 	levelup = { style = "runes", color = "#7FB8FF", color2 = "#D8E0EA" },
 })
-add("levelup_embers", "levelup", 400, "♨", "#FF7A2A", {
+add("levelup_embers", "levelup", 400, "▲", "#FF7A2A", {
 	weekly = true,
 	color2 = "#FFD08A",
 	levelup = { style = "eruption", color = "#FF7A2A", color2 = "#FFD08A" },
 })
-add("levelup_frost", "levelup", 400, "❄", "#9ED8FF", {
+add("levelup_frost", "levelup", 400, "✽", "#9ED8FF", {
 	weekly = true,
 	color2 = "#E4F6FF",
 	levelup = { style = "icecrown", color = "#9ED8FF", color2 = "#E4F6FF" },
@@ -524,20 +524,20 @@ add("aura_valor", "aura", 0, "★", "#5BA8FF", { color2 = "#FFFFFF", obtain = { 
 -- S128 (DESIGN-17 §6): the arena cosmetics, never sold for shards (price 0, obtain.arena): bought with Arena Tokens at
 -- the Arena Master (Data/Arena.SHOP) or given as a season reward (Data/Arena.SEASON_REWARDS). On the wiki with the
 -- arena article (S131).
-add("frame_gladiator", "frame", 0, "⚔", "#8A5A2A", {
+add("frame_gladiator", "frame", 0, "⇔", "#8A5A2A", {
 	color2 = "#D9B26A",
 	obtain = { arena = "shop" },
-	frame = { stroke = "#8A5A2A", stroke2 = "#D9B26A", thickness = 4, ornament = "⚔" },
+	frame = { stroke = "#8A5A2A", stroke2 = "#D9B26A", thickness = 4, ornament = "⇔" },
 })
-add("title_ironwill", "title", 0, "✏", "#B8B2A6", { obtain = { arena = "shop" }, title = "ironwill" })
-add("title_sandveteran", "title", 0, "✏", "#D9B26A", { obtain = { arena = "shop" }, title = "sandveteran" })
-add("aura_gladiator", "aura", 0, "⚔", "#D9A441", { color2 = "#8A5A2A", obtain = { arena = "shop" } })
+add("title_ironwill", "title", 0, "¶", "#B8B2A6", { obtain = { arena = "shop" }, title = "ironwill" })
+add("title_sandveteran", "title", 0, "¶", "#D9B26A", { obtain = { arena = "shop" }, title = "sandveteran" })
+add("aura_gladiator", "aura", 0, "⇔", "#D9A441", { color2 = "#8A5A2A", obtain = { arena = "shop" } })
 -- 2026-12-09 (owner: the arena shop needs things worth the tokens): the exclusive looks of the arena, only for Arena
 -- Tokens (Data/Arena.SHOP group "look"): two weapon effects (a gradient from color to color2, sparks and a glow,
 -- Util/CosmeticLook.applyWeapon) and a gladiator's barding for every mount
-add("weapon_gladiator", "weapon", 0, "⚔", "#E0A040", { color2 = "#FFE6A0", obtain = { arena = "shop" } })
+add("weapon_gladiator", "weapon", 0, "⇔", "#E0A040", { color2 = "#FFE6A0", obtain = { arena = "shop" } })
 add("weapon_arenastar", "weapon", 0, "★", "#FFD23A", { color2 = "#6AF0FF", obtain = { arena = "shop" } })
-add("mountskin_gladiator", "mountskin", 0, "⚔", "#5A3E24", {
+add("mountskin_gladiator", "mountskin", 0, "⇔", "#5A3E24", {
 	color2 = "#D9A441",
 	obtain = { arena = "shop" },
 	skin = {
@@ -548,18 +548,18 @@ add("mountskin_gladiator", "mountskin", 0, "⚔", "#5A3E24", {
 })
 -- 2026-12-15 arena_ranking_wdr (audit P2/P5): the S128 season frame and aura are the first season set (Data/Arena
 -- SEASON_LOOKS "sand"), with the arena's crossed swords instead of the clover
-add("frame_arena_season", "frame", 0, "⚔", "#C9D1D9", {
+add("frame_arena_season", "frame", 0, "⇔", "#C9D1D9", {
 	color2 = "#8A9098",
 	obtain = { arena = "season" },
-	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "⚔", glow = true },
+	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "⇔", glow = true },
 })
-add("aura_arena_season", "aura", 0, "⚔", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+add("aura_arena_season", "aura", 0, "⇔", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
 -- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): the other season sets, one a month in turn (Data/Arena
 -- SEASON_LOOKS), each a frame and an aura with the set's sign; Diamond's own ice aura and the Grandmaster's weapon
 -- look. Never sold (obtain.arena = "season"), looks only.
 for _, set in
 	{
-		{ id = "frost", sign = "❄", frame = { "#BFE4FF", "#5A86B0" }, aura = { "#A8DCFF", "#F2FAFF" } },
+		{ id = "frost", sign = "✽", frame = { "#BFE4FF", "#5A86B0" }, aura = { "#A8DCFF", "#F2FAFF" } },
 		{ id = "ember", sign = "▲", frame = { "#E08A3A", "#6A3418" }, aura = { "#FF7A5A", "#FFE08A" } },
 		{ id = "storm", sign = "※", frame = { "#9A8CFF", "#3A3478" }, aura = { "#8C7CFF", "#E6ECFF" } },
 		{ id = "moon", sign = "◐", frame = { "#D6DAF0", "#4A5488" }, aura = { "#B0B4F0", "#5A68B8" } },
@@ -595,22 +595,22 @@ add("frame_bloodmoon", "frame", 0, "◐", "#8E1A22", {
 -- (a bright golden crown of light, CosmeticLook.applyAura from the colours) and the finalist's frame (dark silver with
 -- crossed swords). On the wiki with the tournament article (S131).
 add("aura_champion", "aura", 0, "❖", "#FFF4D6", { color2 = "#F2C14E", obtain = { event = "tourney" } })
-add("frame_tourney", "frame", 0, "⚔", "#6E7480", {
+add("frame_tourney", "frame", 0, "⇔", "#6E7480", {
 	color2 = "#C9CED6",
 	obtain = { event = "tourney" },
-	frame = { stroke = "#6E7480", stroke2 = "#C9CED6", thickness = 5, ornament = "⚔", glow = true },
+	frame = { stroke = "#6E7480", stroke2 = "#C9CED6", thickness = 5, ornament = "⇔", glow = true },
 })
 
 -- S134k (DESIGN-15 §3.3): the hunting contracts' cosmetics, never sold for shards (price 0): the title and the frame of
 -- the Huntmaster's shop (Hunter's Marks, Data/HuntShop; obtain.hunt) and the title of the 99th contract (its reward).
 -- Procedural like the arena's (no pictures yet).
-add("title_bountyhunter", "title", 0, "✏", "#A8743A", { obtain = { hunt = "shop" }, title = "bountyhunter" })
+add("title_bountyhunter", "title", 0, "¶", "#A8743A", { obtain = { hunt = "shop" }, title = "bountyhunter" })
 add("frame_trophy", "frame", 0, "↗", "#6B5A2E", {
 	color2 = "#C9A45C",
 	obtain = { hunt = "shop" },
 	frame = { stroke = "#6B5A2E", stroke2 = "#C9A45C", thickness = 4, ornament = "↗" },
 })
-add("title_huntlord", "title", 0, "✏", "#7FA04A", { obtain = { quest = "contract_99" }, title = "huntlord" })
+add("title_huntlord", "title", 0, "¶", "#7FA04A", { obtain = { quest = "contract_99" }, title = "huntlord" })
 
 -- Hunter A P5 (lowca/A/PROJEKT.md §6): the Trophy cosmetics of the Huntmaster's shop (Trophies, obtain.hunt =
 -- "trophy"; Data/HuntShop currency "trophy"): untradeable dyes, a level-up effect and a frame. Never sold for shards or Robux
@@ -649,13 +649,13 @@ add("frame_elitehunter", "frame", 0, "✽", "#5A3A2A", {
 	wiki = false,
 	frame = { stroke = "#5A3A2A", stroke2 = "#D9A441", thickness = 4, ornament = "✽", glow = true },
 })
-add("levelup_gatherer", "levelup", 0, "☘", "#8FD18B", {
+add("levelup_gatherer", "levelup", 0, "♧", "#8FD18B", {
 	color2 = "#E8D8A0",
 	obtain = { achievement = "gather3" },
 	wiki = false,
 	levelup = { style = "bloom", color = "#8FD18B", color2 = "#E8D8A0" },
 })
-add("aura_ancestorfrost", "aura", 0, "❄", "#7FE8D2", {
+add("aura_ancestorfrost", "aura", 0, "✽", "#7FE8D2", {
 	color2 = "#2F6F86",
 	obtain = { achievement = "worldBoss3" },
 	wiki = false,
@@ -674,7 +674,7 @@ add("levelup_streak", "levelup", 0, "★", "#FFC860", {
 	levelup = { style = "flamewheel", color = "#FFC860", color2 = "#FF8A3A" },
 })
 -- alchemia: kociol (2026-12-15): "Cauldron Vapours", every recipe of the Book of Alchemy found (achievement cauldron3)
-add("aura_cauldron", "aura", 0, "⚗", "#5AE0A8", {
+add("aura_cauldron", "aura", 0, "◊", "#5AE0A8", {
 	color2 = "#9A6BFF",
 	obtain = { achievement = "cauldron3" },
 	wiki = false,
@@ -684,33 +684,26 @@ add("aura_cauldron", "aura", 0, "⚗", "#5AE0A8", {
 -- obtain.season, never in the offer of the week), kept for good after the season. Cold blues, silver and navy; looks
 -- from the existing fields only. Off the wiki until S152b.
 -- Free track
-add("emote_s1_breath", "emote", 0, "❄", "#CFE3F2", { obtain = { season = "s1" }, wiki = false, emote = "breath" })
+add("emote_s1_breath", "emote", 0, "✽", "#CFE3F2", { obtain = { season = "s1" }, wiki = false, emote = "breath" })
 add("dye_s1_glacier", "dye", 0, "◐", "#9FC8E8", {
 	color2 = "#E8F2FA",
 	obtain = { season = "s1" },
 	wiki = false,
 	dye = { main = "#9FC8E8", second = "#E8F2FA" },
 })
-add("frame_s1_rime", "frame", 0, "❄", "#A8C4DC", {
+add("frame_s1_rime", "frame", 0, "✽", "#A8C4DC", {
 	color2 = "#EAF4FC",
 	obtain = { season = "s1" },
 	wiki = false,
-	frame = { stroke = "#A8C4DC", stroke2 = "#EAF4FC", thickness = 4, ornament = "❄" },
+	frame = { stroke = "#A8C4DC", stroke2 = "#EAF4FC", thickness = 4, ornament = "✽" },
 })
-add("levelup_s1_hoarfrost", "levelup", 0, "❄", "#BFE3FF", {
+add("levelup_s1_hoarfrost", "levelup", 0, "✽", "#BFE3FF", {
 	color2 = "#F4FAFF",
 	obtain = { season = "s1" },
 	wiki = false,
 	levelup = { style = "hoarfrost", color = "#BFE3FF", color2 = "#F4FAFF" },
 })
-add(
-	"title_s1_veteran",
-	"title",
-	0,
-	"✏",
-	"#B8D4EC",
-	{ obtain = { season = "s1" }, wiki = false, title = "s1_veteran" }
-)
+add("title_s1_veteran", "title", 0, "¶", "#B8D4EC", { obtain = { season = "s1" }, wiki = false, title = "s1_veteran" })
 -- Premium track
 add("frame_s1_hoarfrost", "frame", 0, "☆", "#1E2A4A", {
 	color2 = "#C9D8E8",
@@ -718,7 +711,7 @@ add("frame_s1_hoarfrost", "frame", 0, "☆", "#1E2A4A", {
 	wiki = false,
 	frame = { stroke = "#1E2A4A", stroke2 = "#C9D8E8", thickness = 5, ornament = "☆", glow = true },
 })
-add("emote_s1_brushfrost", "emote", 0, "❄", "#C9D8E8", {
+add("emote_s1_brushfrost", "emote", 0, "✽", "#C9D8E8", {
 	obtain = { season = "s1" },
 	wiki = false,
 	emote = "brushfrost",
@@ -734,19 +727,19 @@ add("trail_s1_snowdrift", "trail", 0, "≈", "#A8E6FF", {
 	obtain = { season = "s1" },
 	wiki = false,
 })
-add("title_s1_frostwarden", "title", 0, "✏", "#8FC8F0", {
+add("title_s1_frostwarden", "title", 0, "¶", "#8FC8F0", {
 	obtain = { season = "s1" },
 	wiki = false,
 	title = "s1_frostwarden",
 })
-add("outfit_s1_frostwarden", "outfit", 0, "❄", "#1E2A4A", {
+add("outfit_s1_frostwarden", "outfit", 0, "✽", "#1E2A4A", {
 	color2 = "#C9D8E8",
 	parts = { "pauldrons", "cape", "hood" },
 	obtain = { season = "s1" },
 	wiki = false,
 })
-add("weapon_s1_rime", "weapon", 0, "❄", "#DDF2FF", { color2 = "#9ED8FF", obtain = { season = "s1" }, wiki = false })
-add("mountskin_s1_frost", "mountskin", 0, "❄", "#D8E0E8", {
+add("weapon_s1_rime", "weapon", 0, "✽", "#DDF2FF", { color2 = "#9ED8FF", obtain = { season = "s1" }, wiki = false })
+add("mountskin_s1_frost", "mountskin", 0, "✽", "#D8E0E8", {
 	color2 = "#1E2A4A",
 	obtain = { season = "s1" },
 	wiki = false,
@@ -772,7 +765,7 @@ add("levelup_s1_aurora", "levelup", 0, "✽", "#8FE0D0", {
 	wiki = false,
 	levelup = { style = "curtain", color = "#8FE0D0", color2 = "#A8B8FF" },
 })
-add("aura_s1_winterheart", "aura", 0, "❄", "#CFE8FF", {
+add("aura_s1_winterheart", "aura", 0, "✽", "#CFE8FF", {
 	color2 = "#4A6FB0",
 	obtain = { season = "s1" },
 	wiki = false,
@@ -816,12 +809,12 @@ local function canine(
 	})
 end
 local function seasonTitle(id: string, color: string)
-	season(`title_{id}`, "title", "✏", color, { title = id })
+	season(`title_{id}`, "title", "¶", color, { title = id })
 end
 -- Season 1: the free track's new tiers
 dye("dye_s1_icicle", "#DDEEFA", "#6F9CC8")
-frame("frame_s1_icicle", "❄", "#6F9CC8", "#EAF6FF", 3)
-levelup("levelup_s1_snowfall", "❄", "blizzard", "#EAF6FF", "#6F9CC8")
+frame("frame_s1_icicle", "✽", "#6F9CC8", "#EAF6FF", 3)
+levelup("levelup_s1_snowfall", "✽", "blizzard", "#EAF6FF", "#6F9CC8")
 canine(
 	"pet_s1_snowpup",
 	"◆",
@@ -830,12 +823,12 @@ canine(
 	"#2A3040",
 	{ chibi = 1.15, snout = 0.8, ears = 1.1, tail = 1.6, mane = 0.4 }
 )
-season("aura_s1_frostmist", "aura", "❄", "#A8C8C8", { color2 = "#E8F4FF" })
+season("aura_s1_frostmist", "aura", "✽", "#A8C8C8", { color2 = "#E8F4FF" })
 -- Season 1: the premium track's new tiers
 dye("dye_s1_aurora", "#2E3F7A", "#8FE0D0")
 season("trail_s1_aurora", "trail", "≈", "#8FE0D0", { color2 = "#A8B8FF" })
 seasonTitle("s1_icebound", "#9ED8FF")
-season("weapon_s1_glacier", "weapon", "❄", "#9ED8FF", { color2 = "#2E5FA0" })
+season("weapon_s1_glacier", "weapon", "✽", "#9ED8FF", { color2 = "#2E5FA0" })
 canine(
 	"pet_s1_icewolf",
 	"◆",
@@ -887,7 +880,7 @@ season(
 	{ color2 = "#B8B0D8", parts = { "pauldrons", "cape", "hood" } }
 )
 dye("dye_s2_frostfur", "#DDE4F0", "#5A6A8A")
-season("weapon_s2_iceedge", "weapon", "❄", "#3FA8E0", { color2 = "#DDF2FF" })
+season("weapon_s2_iceedge", "weapon", "✽", "#3FA8E0", { color2 = "#DDF2FF" })
 frame("frame_s2_crescent", "◐", "#3A2E58", "#E8D8A8", 4)
 dye("dye_s2_shadow", "#3A3458", "#1A1626")
 levelup("levelup_s2_moonrise", "◐", "moonrise", "#E8E8FF", "#8A7AC8")
@@ -923,14 +916,14 @@ season("aura_s2_starnight", "aura", "★", "#FFB8E8", { color2 = "#6A5AC8" })
 
 -- S155 (docs/DESIGN.md §20 "Samouczek"): the title of the tutorial reward at level 5 (Data/Tutorial.REWARD), never sold
 -- (price 0, obtain.tutorial, never in the offer of the week); on the wiki with the next bulk data refresh.
-add("title_firststeps", "title", 0, "✏", "#C9B48A", { obtain = { tutorial = true }, title = "firststeps" })
+add("title_firststeps", "title", 0, "¶", "#C9B48A", { obtain = { tutorial = true }, title = "firststeps" })
 -- start-R02 (audit "pierwsza godzina" P5): the level 7 gift (Data/Tutorial.GIFTS cosmetic), a trail in the colours of
 -- Mira's scouts (the existing trail look, no new model), never sold (price 0, obtain.tutorial).
 add("trail_scout", "trail", 0, "≈", "#7FA36A", { color2 = "#D9C79A", obtain = { tutorial = true } })
 
 -- powroty/logowanie 2026-12-15: the title of field 14 of the Wanderer's Calendar (Data/LoginReward.milestones), never
 -- sold (price 0, obtain.login, never in the offer of the week).
-add("title_faithful", "title", 0, "✏", "#D9B26A", { obtain = { login = true }, title = "faithful" })
+add("title_faithful", "title", 0, "¶", "#D9B26A", { obtain = { login = true }, title = "faithful" })
 
 -- S132 (DESIGN-17 §9a): class outfits. Each replaces the default outfit of its class (Data/ClassLooks): per class
 -- three for Dragon Shards, one for the end of the story's chapter II and one for defeating Azgor with that class. All
@@ -1079,7 +1072,7 @@ classOutfit("outfit_warrior_crimson", "Warrior", 900, "⬢", {
 	wear("cape", "trim"),
 	wear("helm_crest", "metal"),
 })
-classOutfit("outfit_warrior_duskwood", "Warrior", 0, "☘", {
+classOutfit("outfit_warrior_duskwood", "Warrior", 0, "♧", {
 	main = "#4A5A3A",
 	second = "#5A4A30",
 	trim = "#3E6A34",
@@ -1093,7 +1086,7 @@ classOutfit("outfit_warrior_duskwood", "Warrior", 0, "☘", {
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
 }, { obtain = { quest = QUEST_CHAPTER2_END } })
-classOutfit("outfit_warrior_ashen", "Warrior", 0, "♨", {
+classOutfit("outfit_warrior_ashen", "Warrior", 0, "▲", {
 	main = "#3A3432",
 	second = "#2A2422",
 	trim = "#FF7A2A",
@@ -1109,7 +1102,7 @@ classOutfit("outfit_warrior_ashen", "Warrior", 0, "♨", {
 	wear("cape", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 -- Cleric
-classOutfit("outfit_cleric_pilgrim", "Cleric", 400, "☀", {
+classOutfit("outfit_cleric_pilgrim", "Cleric", 400, "⊙", {
 	main = "#8A8680",
 	second = "#6B4A2B",
 	trim = "#A8916A",
@@ -1121,7 +1114,7 @@ classOutfit("outfit_cleric_pilgrim", "Cleric", 400, "☀", {
 	wear("sash", "trim"),
 	wear("holy_symbol", "second"),
 })
-classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
+classOutfit("outfit_cleric_dawn", "Cleric", 700, "⊙", {
 	main = "#F4EFE0",
 	second = "#D8B24A",
 	trim = "#E8C25A",
@@ -1137,7 +1130,7 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 -- R11 to R15 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
 -- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
 -- Their kits and garments stand in until the models are in.
-classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
+classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "±", {
 	main = "#1E1C20",
 	second = "#A8AEB6",
 	trim = "#8E1A22",
@@ -1150,7 +1143,7 @@ classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
 	wear("stole", "trim"),
 	wear("sash", "trim"),
 }, { bodyB = "pogromca" })
-classOutfit("outfit_cleric_duskwood", "Cleric", 0, "☘", {
+classOutfit("outfit_cleric_duskwood", "Cleric", 0, "♧", {
 	main = "#3E5A34",
 	second = "#7A5A3A",
 	trim = "#6B8A3A",
@@ -1163,7 +1156,7 @@ classOutfit("outfit_cleric_duskwood", "Cleric", 0, "☘", {
 	wear("holy_symbol", "second"),
 	wear("sash", "leather"),
 }, { obtain = { quest = QUEST_CHAPTER2_END } })
-classOutfit("outfit_cleric_ashen", "Cleric", 0, "♨", {
+classOutfit("outfit_cleric_ashen", "Cleric", 0, "▲", {
 	main = "#5A5654",
 	second = "#8A6A2E",
 	trim = "#FF8A3A",
@@ -1218,7 +1211,7 @@ classOutfit("outfit_hunter_nightstalker", "Hunter", 900, "↗", {
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_hunter_duskwood", "Hunter", 0, "☘", {
+classOutfit("outfit_hunter_duskwood", "Hunter", 0, "♧", {
 	main = "#4A5A2E",
 	second = "#6A5A3A",
 	trim = "#7A9A3A",
@@ -1232,7 +1225,7 @@ classOutfit("outfit_hunter_duskwood", "Hunter", 0, "☘", {
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
 }, { obtain = { quest = QUEST_CHAPTER2_END } })
-classOutfit("outfit_hunter_ashen", "Hunter", 0, "♨", {
+classOutfit("outfit_hunter_ashen", "Hunter", 0, "▲", {
 	main = "#8A3E22",
 	second = "#4A2A1A",
 	trim = "#FF8A2A",
@@ -1260,7 +1253,7 @@ classOutfit("outfit_mage_scholar", "Mage", 400, "❖", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "second"),
 })
-classOutfit("outfit_mage_ember", "Mage", 700, "♨", {
+classOutfit("outfit_mage_ember", "Mage", 700, "▲", {
 	main = "#5A1414",
 	second = "#2A1010",
 	trim = "#FF8A2A",
@@ -1274,7 +1267,7 @@ classOutfit("outfit_mage_ember", "Mage", 700, "♨", {
 	wear("sash", "trim"),
 	wear("belt_book", "leather"),
 })
-classOutfit("outfit_mage_frostweave", "Mage", 900, "❄", {
+classOutfit("outfit_mage_frostweave", "Mage", 900, "✽", {
 	main = "#E4F0F6",
 	second = "#7FB8E8",
 	trim = "#BFE8FF",
@@ -1287,7 +1280,7 @@ classOutfit("outfit_mage_frostweave", "Mage", 900, "❄", {
 	wear("sash", "second"),
 	wear("belt_book", "leather"),
 })
-classOutfit("outfit_mage_duskwood", "Mage", 0, "☘", {
+classOutfit("outfit_mage_duskwood", "Mage", 0, "♧", {
 	main = "#24361E",
 	second = "#4A3A2A",
 	trim = "#D8D0B8",
@@ -1300,7 +1293,7 @@ classOutfit("outfit_mage_duskwood", "Mage", 0, "☘", {
 	wear("sash", "second"),
 	wear("belt_book", "leather"),
 }, { obtain = { quest = QUEST_CHAPTER2_END } })
-classOutfit("outfit_mage_ashen", "Mage", 0, "♨", {
+classOutfit("outfit_mage_ashen", "Mage", 0, "▲", {
 	main = "#141214",
 	second = "#2A2628",
 	trim = "#FF6A2A",
@@ -1345,7 +1338,7 @@ classOutfit("outfit_warrior_bannerlord", "Warrior", 600, "⬢", {
 	wear("tabard", "main"),
 	wear("cape", "second"),
 }, { bodyB = "pan_choragwi" })
-classOutfit("outfit_warrior_berserk", "Warrior", 650, "⚔", {
+classOutfit("outfit_warrior_berserk", "Warrior", 650, "⇔", {
 	main = "#5A4632",
 	second = "#3A2A1E",
 	trim = "#8A3A22",
@@ -1358,7 +1351,7 @@ classOutfit("outfit_warrior_berserk", "Warrior", 650, "⚔", {
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_warrior_frostborn", "Warrior", 1000, "❄", {
+classOutfit("outfit_warrior_frostborn", "Warrior", 1000, "✽", {
 	main = "#5E6E7E",
 	second = "#2A3A4A",
 	trim = "#9EC8E8",
@@ -1430,7 +1423,7 @@ classOutfit("outfit_hunter_ranger", "Hunter", 700, "↗", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_hunter_greenwarden", "Hunter", 1000, "☘", {
+classOutfit("outfit_hunter_greenwarden", "Hunter", 1000, "♧", {
 	main = "#2E4A2A",
 	second = "#3E5A2E",
 	trim = "#B8D27A",
@@ -1457,7 +1450,7 @@ classOutfit("outfit_hunter_scout", "Hunter", 650, "↗", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 })
-classOutfit("outfit_hunter_dunerunner", "Hunter", 1000, "☀", {
+classOutfit("outfit_hunter_dunerunner", "Hunter", 1000, "⊙", {
 	main = "#C8A878",
 	second = "#8A5A2E",
 	trim = "#3A7A8A",
@@ -1493,7 +1486,7 @@ classOutfit("outfit_mage_voidcaller", "Mage", 1200, "★", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
-classOutfit("outfit_mage_druid", "Mage", 700, "☘", {
+classOutfit("outfit_mage_druid", "Mage", 700, "♧", {
 	main = "#4A5A34",
 	second = "#6B4A2B",
 	trim = "#6E9A3A",
@@ -1504,7 +1497,7 @@ classOutfit("outfit_mage_druid", "Mage", 700, "☘", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
-classOutfit("outfit_mage_autumn", "Mage", 500, "☘", {
+classOutfit("outfit_mage_autumn", "Mage", 500, "♧", {
 	main = "#7A3A1E",
 	second = "#5A3A22",
 	trim = "#D88A2A",
@@ -1519,7 +1512,7 @@ classOutfit("outfit_mage_autumn", "Mage", 500, "☘", {
 
 -- Owner 2026-12-24: the simple starting outfits (Data/StarterOutfits), free for every account: the class's own outfit in
 -- another cut and colour. Until the body and the outfit are in the place the class's kit stands in.
-local STARTER_ICON: { [string]: string } = { Warrior = "⬢", Mage = "❖", Hunter = "♣", Cleric = "☆" }
+local STARTER_ICON: { [string]: string } = { Warrior = "⬢", Mage = "❖", Hunter = "♤", Cleric = "☆" }
 for _, classId in StarterOutfits.ROWS do
 	local class = assert(ClassLooks.get(classId))
 	for _, starter in StarterOutfits.of(classId) do
@@ -1572,7 +1565,7 @@ classOutfit("outfit_b_astrolog", "Mage", 1500, "★", {
 	wear("high_collar", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "astrolog" })
-classOutfit("outfit_b_kaplan_switu", "Cleric", 1600, "☀", {
+classOutfit("outfit_b_kaplan_switu", "Cleric", 1600, "⊙", {
 	main = "#E2DBCB",
 	second = "#2F4652",
 	trim = "#D9B45E",
@@ -1584,7 +1577,7 @@ classOutfit("outfit_b_kaplan_switu", "Cleric", 1600, "☀", {
 	wear("tabard", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "kaplan_switu" })
-classOutfit("outfit_b_straznik_lasu", "Hunter", 1400, "☘", {
+classOutfit("outfit_b_straznik_lasu", "Hunter", 1400, "♧", {
 	main = "#1E3A3A",
 	second = "#7A5A2E",
 	trim = "#CFC7B6",
@@ -1599,7 +1592,7 @@ classOutfit("outfit_b_straznik_lasu", "Hunter", 1400, "☘", {
 }, { bodyB = "straznik_lasu" })
 -- Postac R03 (owner 2026-12-16, accepted at 100): four more body B outfits, one per class; their lanterns and scarf ends
 -- swing (Data/OutfitsB swing), the lanterns and the frost crystals glow.
-classOutfit("outfit_b_rycerz_zmierzchu", "Warrior", 1700, "⚜", {
+classOutfit("outfit_b_rycerz_zmierzchu", "Warrior", 1700, "❖", {
 	main = "#1E2A44",
 	second = "#15182E",
 	trim = "#C9A24E",
@@ -1615,7 +1608,7 @@ classOutfit("outfit_b_rycerz_zmierzchu", "Warrior", 1700, "⚜", {
 	wear("belt", "leather"),
 	wear("cape", "second"),
 }, { bodyB = "rycerz_zmierzchu" })
-classOutfit("outfit_b_mag_szronu", "Mage", 1600, "❄", {
+classOutfit("outfit_b_mag_szronu", "Mage", 1600, "✽", {
 	main = "#3E2F52",
 	second = "#6E9CB8",
 	trim = "#C9CED6",
@@ -1654,7 +1647,7 @@ classOutfit("outfit_b_lowca_nocy", "Hunter", 1600, "↗", {
 -- Postac R04 (owner 2026-12-16, accepted at 100): four more, one per class; the Archmage and the Oracle are their
 -- classes' dearest; the turban's tail swings, the turban and the Oracle's cap
 -- hide the hair (Data/OutfitsB hood), the Archmage's two embers are Neon only.
-classOutfit("outfit_b_najemnik_polnocy", "Warrior", 1500, "⚒", {
+classOutfit("outfit_b_najemnik_polnocy", "Warrior", 1500, "┳", {
 	main = "#7A3A2C",
 	second = "#B8B0A2",
 	trim = "#A2442F",
@@ -1668,7 +1661,7 @@ classOutfit("outfit_b_najemnik_polnocy", "Warrior", 1500, "⚒", {
 	wear("belt", "leather"),
 	wear("cape", "main"),
 }, { bodyB = "najemnik_polnocy" })
-classOutfit("outfit_b_popielny_arcymag", "Mage", 1800, "♨", {
+classOutfit("outfit_b_popielny_arcymag", "Mage", 1800, "▲", {
 	main = "#413833",
 	second = "#4E2522",
 	trim = "#FFB35C",
@@ -1692,7 +1685,7 @@ classOutfit("outfit_b_wyrocznia", "Cleric", 1800, "◎", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "wyrocznia" })
-classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1500, "♣", {
+classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1500, "♤", {
 	main = "#A8783C",
 	second = "#5F5242",
 	trim = "#CFC7B6",
@@ -1708,7 +1701,7 @@ classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1500, "♣", {
 -- Oracle; the Academy Student, the Tracker and the Pilgrim are their classes' starting outfits, the cheapest of body B.
 -- The helm and the Archmage's mask hide the
 -- hair (Data/OutfitsB hood); the Pilgrim's hood tail swings, the Student's scroll bag and the Tracker's quiver are rigid.
-classOutfit("outfit_b_zelazny_lord", "Warrior", 1800, "⚔", {
+classOutfit("outfit_b_zelazny_lord", "Warrior", 1800, "⇔", {
 	main = "#4A4F57",
 	second = "#5E1B26",
 	trim = "#A07C3E",
@@ -1723,7 +1716,7 @@ classOutfit("outfit_b_zelazny_lord", "Warrior", 1800, "⚔", {
 	wear("cape", "second"),
 	wear("helm_crest", "metal"),
 }, { bodyB = "zelazny_lord" })
-classOutfit("outfit_b_uczen_akademii", "Mage", 1200, "✏", {
+classOutfit("outfit_b_uczen_akademii", "Mage", 1200, "¶", {
 	main = "#5C2430",
 	second = "#D5C7A4",
 	trim = "#A2442F",
@@ -1748,7 +1741,7 @@ classOutfit("outfit_b_tropiciel", "Hunter", 1200, "↗", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 }, { bodyB = "tropiciel" })
-classOutfit("outfit_b_pielgrzym", "Cleric", 1200, "☀", {
+classOutfit("outfit_b_pielgrzym", "Cleric", 1200, "⊙", {
 	main = "#6B5641",
 	second = "#526C85",
 	trim = "#CDBF9F",
@@ -1842,7 +1835,7 @@ local WANDERER_GEAR = { wear("robe_skirt", "main"), wear("sash", "second") }
 
 -- Postac R06 (owner 2026-12-23, all accepted at 100): body B outfits every class may wear, no class marks. The kits are
 -- the stand-ins until the models are in the place. The beret and the hat hide the hair (Data/OutfitsB hood).
-sheetOutfit("outfit_b_mieszczanin", "kit_lc_tailcoat", 1300, "✂", {
+sheetOutfit("outfit_b_mieszczanin", "kit_lc_tailcoat", 1300, "≫", {
 	main = "#2F5A6B",
 	second = "#A2442F",
 	trim = "#D8CCAC",
@@ -1858,14 +1851,14 @@ sheetOutfit("outfit_b_szlachcic", "kit_lc_tailcoat", 1500, "❖", {
 	metal = "#8A7A5A",
 	gilt = "#C0924A",
 }, nil, TAILCOAT_GEAR, "szlachcic")
-sheetOutfit("outfit_b_wedrowiec", "kit_lc_wanderer", 1400, "☀", {
+sheetOutfit("outfit_b_wedrowiec", "kit_lc_wanderer", 1400, "⊙", {
 	main = "#475B5C",
 	second = "#A8824A",
 	trim = "#D5C7A4",
 	leather = "#584A41",
 	metal = "#B08A4A",
 }, ROBE_BODY, WANDERER_GEAR, "wedrowiec")
-sheetOutfit("outfit_b_zimowe_swieto", "kit_lc_winter", 1600, "❄", {
+sheetOutfit("outfit_b_zimowe_swieto", "kit_lc_winter", 1600, "✽", {
 	main = "#2F4F6B",
 	second = "#B9AA8C",
 	trim = "#B87A34",
@@ -1919,7 +1912,7 @@ sheetOutfit("outfit_lc_plate_emerald", "kit_lc_plate", 1300, "⬢", {
 }, nil, PLATE_GEAR)
 
 -- dread plate (kit_lc_dread: closed horned helm, spiked pauldrons, fur collar, ragged cape)
-sheetOutfit("outfit_lc_dread_black", "kit_lc_dread", 1400, "⚔", {
+sheetOutfit("outfit_lc_dread_black", "kit_lc_dread", 1400, "⇔", {
 	main = "#26262C",
 	second = "#3A1014",
 	trim = "#C0283A",
@@ -1928,7 +1921,7 @@ sheetOutfit("outfit_lc_dread_black", "kit_lc_dread", 1400, "⚔", {
 	gilt = "#9A9EA8",
 	fur = "#4A4440",
 }, ROBE_BODY, DREAD_GEAR)
-sheetOutfit("outfit_lc_dread_warlord", "kit_lc_dread", 1300, "⚔", {
+sheetOutfit("outfit_lc_dread_warlord", "kit_lc_dread", 1300, "⇔", {
 	main = "#3A2E22",
 	second = "#4A2A1A",
 	trim = "#E07A2A",
@@ -1937,7 +1930,7 @@ sheetOutfit("outfit_lc_dread_warlord", "kit_lc_dread", 1300, "⚔", {
 	gilt = "#B08A4A",
 	fur = "#6E5A44",
 }, ROBE_BODY, DREAD_GEAR)
-sheetOutfit("outfit_lc_dread_frost", "kit_lc_dread", 1500, "❄", {
+sheetOutfit("outfit_lc_dread_frost", "kit_lc_dread", 1500, "✽", {
 	main = "#2A3E5A",
 	second = "#DDE6EE",
 	trim = "#7FC8FF",
@@ -1948,7 +1941,7 @@ sheetOutfit("outfit_lc_dread_frost", "kit_lc_dread", 1500, "❄", {
 }, ROBE_BODY, DREAD_GEAR)
 
 -- winter robe (kit_lc_winter: ermine in the outfit's fur colour)
-sheetOutfit("outfit_lc_winter_ice", "kit_lc_winter", 1100, "❄", {
+sheetOutfit("outfit_lc_winter_ice", "kit_lc_winter", 1100, "✽", {
 	main = "#5F97CE",
 	second = "#2E5A8A",
 	trim = "#DCEAF6",
@@ -1966,7 +1959,7 @@ sheetOutfit("outfit_lc_winter_royal", "kit_lc_winter", 1400, "❖", {
 	gilt = "#D4AF5A",
 	fur = "#F2EEE6",
 }, ROBE_BODY, WINTER_GEAR)
-sheetOutfit("outfit_lc_winter_snow", "kit_lc_winter", 1200, "❄", {
+sheetOutfit("outfit_lc_winter_snow", "kit_lc_winter", 1200, "✽", {
 	main = "#EEF2F6",
 	second = "#9FC3E6",
 	trim = "#BFD9EE",
@@ -2003,7 +1996,7 @@ sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 600, "★", {
 }, ROBE_BODY, WIZARD_GEAR, "gwiezdny_mag")
 
 -- priest's robe (kit_lc_priest: tabards from the belt, a chest plate with a sun, shoulder plates, a round collar)
-sheetOutfit("outfit_lc_priest_gold", "kit_lc_priest", 1200, "☀", {
+sheetOutfit("outfit_lc_priest_gold", "kit_lc_priest", 1200, "⊙", {
 	main = "#EDEAE2",
 	second = "#C9A44A",
 	trim = "#D9C9A0",
@@ -2011,7 +2004,7 @@ sheetOutfit("outfit_lc_priest_gold", "kit_lc_priest", 1200, "☀", {
 	metal = "#B8A27A",
 	gilt = "#D6B25A",
 }, ROBE_BODY, PRIEST_GEAR)
-sheetOutfit("outfit_lc_priest_azure", "kit_lc_priest", 1200, "☀", {
+sheetOutfit("outfit_lc_priest_azure", "kit_lc_priest", 1200, "⊙", {
 	main = "#EEF0F2",
 	second = "#3E6FB8",
 	trim = "#C8D8EA",
@@ -2019,7 +2012,7 @@ sheetOutfit("outfit_lc_priest_azure", "kit_lc_priest", 1200, "☀", {
 	metal = "#B4BCC6",
 	gilt = "#E0E4EA",
 }, ROBE_BODY, PRIEST_GEAR)
-sheetOutfit("outfit_lc_priest_dusk", "kit_lc_priest", 1300, "☀", {
+sheetOutfit("outfit_lc_priest_dusk", "kit_lc_priest", 1300, "⊙", {
 	main = "#2A2430",
 	second = "#6A2A5A",
 	trim = "#B89AC8",
@@ -2043,7 +2036,7 @@ sheetOutfit("outfit_lc_monk_ash", "kit_lc_monk", 900, "◉", {
 	leather = "#2E2A26",
 	metal = "#5A5A60",
 }, ROBE_BODY, MONK_GEAR)
-sheetOutfit("outfit_lc_monk_forest", "kit_lc_monk", 1000, "☘", {
+sheetOutfit("outfit_lc_monk_forest", "kit_lc_monk", 1000, "♧", {
 	main = "#4A5A34",
 	second = "#3A2E1E",
 	trim = "#B8A878",
@@ -2066,7 +2059,7 @@ sheetOutfit("outfit_lc_ranger_autumn", "kit_lc_ranger", 1000, "↗", {
 	leather = "#6A4428",
 	metal = "#A08A6A",
 }, nil, RANGER_GEAR)
-sheetOutfit("outfit_lc_ranger_snow", "kit_lc_ranger", 1100, "❄", {
+sheetOutfit("outfit_lc_ranger_snow", "kit_lc_ranger", 1100, "✽", {
 	main = "#DDE3E8",
 	second = "#8A9AAA",
 	trim = "#F2F4F6",
@@ -2097,7 +2090,7 @@ sheetOutfit("outfit_lc_shade_crimson", "kit_lc_shade", 1300, "◐", {
 	metal = "#9A8A8A",
 }, ROBE_BODY, SHADE_GEAR)
 
-sheetOutfit("outfit_lc_shade_forest", "kit_lc_shade", 1200, "☘", {
+sheetOutfit("outfit_lc_shade_forest", "kit_lc_shade", 1200, "♧", {
 	main = "#24361E",
 	second = "#3E5A2A",
 	trim = "#8AA86A",
@@ -2158,21 +2151,21 @@ sheetOutfit("outfit_lc_nightlord_violet", "kit_lc_nightlord", 1500, "❖", {
 }, ROBE_BODY, NIGHTLORD_GEAR)
 
 -- wanderer's robe (kit_lc_wanderer: a wide straw hat, the sash's bow)
-sheetOutfit("outfit_lc_wanderer_rust", "kit_lc_wanderer", 1000, "☀", {
+sheetOutfit("outfit_lc_wanderer_rust", "kit_lc_wanderer", 1000, "⊙", {
 	main = "#A8482A",
 	second = "#1E1C20",
 	trim = "#E8DCC0",
 	leather = "#C8A060",
 	metal = "#8A7A6A",
 }, ROBE_BODY, WANDERER_GEAR)
-sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 500, "☀", {
+sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 500, "⊙", {
 	main = "#2A3A6A",
 	second = "#9A1E24",
 	trim = "#EEEAE2",
 	leather = "#D2B070",
 	metal = "#8A8A94",
 }, ROBE_BODY, WANDERER_GEAR, "wedrowiec_zmierzchu")
-sheetOutfit("outfit_lc_wanderer_moss", "kit_lc_wanderer", 1000, "☘", {
+sheetOutfit("outfit_lc_wanderer_moss", "kit_lc_wanderer", 1000, "♧", {
 	main = "#5A6A3A",
 	second = "#4A3020",
 	trim = "#D8CCA8",
@@ -2197,7 +2190,7 @@ sheetOutfit("outfit_lc_rose_emerald", "kit_lc_rose", 1200, "✽", {
 	metal = "#A8B0A0",
 	gilt = "#D4AF5A",
 }, ROBE_BODY, GOWN_GEAR)
-sheetOutfit("outfit_lc_rose_frost", "kit_lc_rose", 1200, "❄", {
+sheetOutfit("outfit_lc_rose_frost", "kit_lc_rose", 1200, "✽", {
 	main = "#A8D0EE",
 	second = "#EEF4FA",
 	trim = "#FFFFFF",
@@ -2376,12 +2369,12 @@ add("dye_caravan_rust", "dye", 0, "◐", "#9A4A2A", {
 -- Owner 2026-12-07 (look shop): one "look" cosmetic per premium creator choice (Data/ClassLooks `paid`), its price
 -- and weekly flag from the choice; the swatch is the choice's own colour (a skin tone) or the field's.
 local LOOK_ICONS: { [string]: { icon: string, color: string } } = {
-	face = { icon = "☺", color = "#D6A57C" },
+	face = { icon = "○", color = "#D6A57C" },
 	skin = { icon = "◐", color = "#D6A57C" },
-	hair = { icon = "✂", color = "#5A3A24" },
-	beard = { icon = "✂", color = "#4A3020" },
+	hair = { icon = "≫", color = "#5A3A24" },
+	beard = { icon = "≫", color = "#4A3020" },
 	detail = { icon = "☆", color = "#C9A45C" },
-	paint = { icon = "✏", color = "#C08A3A" },
+	paint = { icon = "¶", color = "#C08A3A" },
 }
 for _, field in ClassLooks.FIELDS do
 	for _, choice in field.list do
@@ -2429,15 +2422,15 @@ local function mountSkin(
 	})
 end
 -- Azgor (lion)
-mountSkin("mountskin_lion_sun", "mount_azgor", 900, "☀", "#F3EEDF", "#D4AF37", {
+mountSkin("mountskin_lion_sun", "mount_azgor", 900, "⊙", "#F3EEDF", "#D4AF37", {
 	{ bone = "tripo::Head_2", kind = "light", color = "#FFD86A" },
 })
-mountSkin("mountskin_lion_war", "mount_azgor", 700, "⚔", "#8E1B1B", "#B9BEC6")
+mountSkin("mountskin_lion_war", "mount_azgor", 700, "⇔", "#8E1B1B", "#B9BEC6")
 mountSkin("mountskin_lion_desert", "mount_azgor", 500, "◈", "#AE8340", "#2F7F7A")
 -- Grimrok (warg)
-mountSkin("mountskin_warg_bone", "mount_grimrok", 700, "☠", "#E8DCC0", "#4A3628")
-mountSkin("mountskin_warg_raider", "mount_grimrok", 600, "⚔", "#7A1414", "#151515")
-mountSkin("mountskin_warg_frost", "mount_grimrok", 800, "❄", "#DCEBF5", "#6FA8DC", {
+mountSkin("mountskin_warg_bone", "mount_grimrok", 700, "∅", "#E8DCC0", "#4A3628")
+mountSkin("mountskin_warg_raider", "mount_grimrok", 600, "⇔", "#7A1414", "#151515")
+mountSkin("mountskin_warg_frost", "mount_grimrok", 800, "✽", "#DCEBF5", "#6FA8DC", {
 	{ bone = "tripo::Spine_1", kind = "frost", color = "#BFEFFF" },
 })
 mountSkin("mountskin_warg_shadow", "mount_grimrok", 900, "◐", "#231833", "#8A5CF6", {
@@ -2455,7 +2448,7 @@ mountSkin("mountskin_drake_storm", "mount_vaelgrath", 900, "※", "#203A5A", "#7
 	{ bone = "tripo::Head_2", kind = "light", color = "#6FE0FF" },
 })
 -- Royal griffin
-mountSkin("mountskin_griffin_sky", "mount_royal", 800, "☁", "#2E6DB4", "#E8EEF5")
+mountSkin("mountskin_griffin_sky", "mount_royal", 800, "〜", "#2E6DB4", "#E8EEF5")
 mountSkin("mountskin_griffin_gold", "mount_royal", 1100, "❖", "#9E1B1B", "#D4AF37")
 mountSkin("mountskin_griffin_wild", "mount_royal", 600, "✽", "#B08A5A", "#C8553D")
 

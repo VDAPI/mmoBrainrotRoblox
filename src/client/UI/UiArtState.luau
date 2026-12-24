@@ -319,6 +319,9 @@ function UiArtState.fade(label: TextLabel, transparency: number, stroke: number,
 		label.TextStrokeTransparency = stroke
 		return
 	end
+	if entry.alpha == transparency and entry.stroke == stroke and (tint == nil or entry.tint == tint) then
+		return -- the map's markers call this every frame
+	end
 	entry.alpha = transparency
 	entry.stroke = stroke
 	if tint then

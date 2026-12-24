@@ -72,7 +72,7 @@ T("kr_everrising", "Wiecznie Wstający", "#b85a1c", "#4a1c14", [], R("gold"), S(
 T("kr_fatebender", "Naginacz Losu", "#5a38a0", "#201040", [["stars", "#d8c0ff", 18]], R("steel", "violet", "gold"), S("cartwheel", "gold", s=.86, c=0, glow="#a060ff", gk=.5))
 T("kr_fellowship", "Bractwo Pięciorga", "#c8b078", "#6a5230", ["rays"], E("gold", "emerald"), *[S("sbed/shield", m, s=.44 if k == 0 else .40, x=x, y=y, z=.06 if k == 0 else .03) for k, (m, x, y) in enumerate((("steel", 0, 0), ("crimson", -.32, .30), ("azure", .32, .30), ("emerald", -.32, -.32), ("violet", .32, -.32)))])
 T("kr_fireproof", "Ognioodporny", "#8a2408", "#260a06", [FLAME], E("steel", "ember"), S("fire-shield", "steel", b="#2a3440", s=.98))
-T("kr_firstblade", "Pierwsza Klinga", "#7a2028", "#2a0c12", [["bend", "#b8902c"]], R("steel"), S("sword-brandish", "silver"))
+T("kr_firstblade", "Pierwsza Klinga", "#7a2028", "#2a0c12", [["bend", "#b8902c"]], R("steel"), S("broadsword", "silver"))
 T("kr_forager", "Zbieracz", "#7a6428", "#2e2612", ["rays"], R("bronze", None, "olive"), S("herbs-bundle", "leaf", s=1.05))
 T("kr_fortress", "Twierdza", "#7a1c1c", "#280a0c", [["chevron", "#a83a24"]], E("gold", "crimson"), S("delapouite/castle", "gold", b="#2a0c08"))
 T("kr_foxfriend", "Przyjaciel Lisa", "#2c5a34", "#122a1a", [["forest", "#1f4c2c"]], R("bronze"), S("caro-asercion/fox", "fox"))

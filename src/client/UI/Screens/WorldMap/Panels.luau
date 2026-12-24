@@ -19,6 +19,7 @@ local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Canvas = require(script.Parent.Canvas)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
@@ -27,6 +28,8 @@ local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 local WorldEvents = require(ReplicatedStorage.Shared.Logic.WorldEvents)
 
@@ -59,26 +62,79 @@ export type ListProps = {
 	OnArea: (area: Areas.Area) -> (),
 }
 
--- S101: the world event glyph (rich text) when the event is on `mapId` (and on `areaId`, when given).
-local function eventGlyph(event: any, mapId: string, areaId: string?): string
+-- A small picture at the right end of a list row (rich text holds none).
+type Sign = { key: string, glyph: string, color: Color3 }
+local SIGN = 18
+
+-- S101: the world event's sign when the event is on `mapId` (and on `areaId`, when given).
+local function eventSign(event: any, mapId: string, areaId: string?): Sign?
 	if type(event) ~= "table" or event.map ~= mapId or (areaId ~= nil and event.area ~= areaId) then
-		return ""
+		return nil
 	end
 	local def = WorldEvents.kindOf(event.kind)
-	return if def then ` <font color="{def.color}">{def.glyph}</font>` else ""
+	return if def then { key = def.art, glyph = def.glyph, color = Theme.readable(def.color, "paper") } else nil
 end
 
--- S149b: the world boss's crown (rich text, the Twemoji crown since owner 2026-12-09) on its map's row while it wakes,
--- fights or has just fallen.
-local function bossGlyph(branch: any, mapId: string): string
+-- S149b: the world boss's sign on its map's row while it wakes, fights or has just fallen.
+local function bossSign(branch: any, mapId: string): Sign?
 	if type(branch) ~= "table" or branch.map ~= mapId then
-		return ""
+		return nil
 	end
 	local marker = WorldBoss.markerOf(branch, 0)
 	if not WorldBoss.markerLive(marker) then
-		return ""
+		return nil
 	end
-	return " ◈"
+	return {
+		key = UiArt.mapIcon("worldboss"),
+		glyph = MapSymbol.glyph("worldboss"),
+		color = Theme.readable(UiPalette.map.worldBoss, "paper", 3),
+	}
+end
+
+-- The children of a list row that show `signsOf` at its right end; the row's text ends before them. Only the signs that
+-- stand now are built (most rows have none or one).
+local function signs(scope: Scope, left: number, signsOf: (use: Fusion.Use) -> { Sign }): { Instance }
+	local list = scope:Computed(signsOf)
+	return {
+		scope:New("UIPadding")({
+			PaddingLeft = UDim.new(0, left),
+			PaddingRight = scope:Computed(function(use): UDim
+				return UDim.new(0, 4 + #use(list) * (SIGN + 2))
+			end),
+		}) :: any,
+		scope:New("Frame")({
+			Name = "Signs",
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(1, 2, 0.5, 0),
+			Size = UDim2.fromOffset(0, SIGN),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 2),
+				}) :: any,
+				scope:Computed(function(use, s: Scope): { Instance }
+					local out: { Instance } = {}
+					for i, sign in use(list) do
+						table.insert(
+							out,
+							ArtIcon(s, {
+								LayoutOrder = i,
+								Key = sign.key,
+								Glyph = sign.glyph,
+								GlyphColor = sign.color,
+								Size = UDim2.fromOffset(SIGN, SIGN),
+								Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+							})
+						)
+					end
+					return out
+				end) :: any,
+			} :: any,
+		}) :: any,
+	}
 end
 
 -- Rows of the map list.
@@ -105,11 +161,9 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 						BackgroundTransparency = if i == 1 then 0.1 else 0.4,
 						RichText = true,
 						Text = scope:Computed(function(use): string
-							local here = if use(props.MapId) == id then " ▲" else ""
 							local levels = if id == "city" then "" else ` · {map.minLevel}–{map.maxLevel}`
 							local indent = if i == 1 then "" else "   "
-							local event = eventGlyph(use(worldEvent), id) .. bossGlyph(use(worldBoss), id)
-							return `{indent}<font color="#{zoneHex}">●</font> {Text.get(use, map.nameKey)}{levels}{here}{event}`
+							return `{indent}<font color="#{zoneHex}">●</font> {Text.get(use, map.nameKey)}{levels}`
 						end),
 						FontFace = if i == 1 then Theme.Fonts.BodyBold else Theme.Fonts.Body,
 						TextSize = if i == 1 then Theme.TextSize.Body else Theme.TextSize.Small,
@@ -129,9 +183,26 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 							props.Selected:set(id)
 						end,
 						[Children] = {
-							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-							scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 8) }),
-						},
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+							signs(scope, 8, function(use): { Sign }
+								local out: { Sign } = {}
+								if use(props.MapId) == id then
+									table.insert(
+										out,
+										{ key = UiArt.mapIcon("player"), glyph = "▲", color = Theme.Paper.Link }
+									)
+								end
+								local event = eventSign(use(worldEvent), id)
+								if event then
+									table.insert(out, event)
+								end
+								local boss = bossSign(use(worldBoss), id)
+								if boss then
+									table.insert(out, boss)
+								end
+								return out
+							end) :: any,
+						} :: any,
 					})
 				)
 				for _, area in AreaAdvice.sorted(id) do
@@ -151,15 +222,8 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 									else Theme.Paper.Surface
 							end),
 							BackgroundTransparency = 0.2,
-							RichText = true, -- S33: the profile icon in its colour
 							Text = scope:Computed(function(use): string
-								local star = if AreaAdvice.isRecommended(area, use(props.Level) or 1)
-									then "★ "
-									else ""
-								local name = AreaProfileText.escape(Text.get(use, area.nameKey))
-								return `      {star}{name} · {area.lv[1]}–{area.lv[2]}`
-									.. AreaProfileText.iconRich(area.profile, " ")
-									.. eventGlyph(use(worldEvent), id, area.id)
+								return `      {Text.get(use, area.nameKey)} · {area.lv[1]}–{area.lv[2]}`
 							end),
 							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
@@ -174,7 +238,39 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 							[OnEvent("Activated")] = function()
 								props.OnArea(area)
 							end,
-							[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							[Children] = {
+								scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+								signs(scope, 0, function(use): { Sign }
+									local out: { Sign } = {}
+									if use(props.Selected) ~= id then
+										return out -- the row is hidden
+									end
+									local level = use(props.Level) or 1
+									if AreaAdvice.isRecommended(area, level) then
+										table.insert(out, {
+											key = UiArt.mapIcon("recommended"),
+											glyph = "★",
+											color = Theme.readable(
+												LevelBand.COLORS[AreaAdvice.bandOf(area, level)],
+												"paper"
+											),
+										})
+									end
+									local profile = AreaProfiles.get(area.profile)
+									if profile then
+										table.insert(out, {
+											key = UiArt.profile(profile.id),
+											glyph = profile.icon,
+											color = AreaProfileText.color(profile),
+										})
+									end
+									local event = eventSign(use(worldEvent), id, area.id)
+									if event then
+										table.insert(out, event)
+									end
+									return out
+								end) :: any,
+							} :: any,
 						})
 					)
 				end
@@ -376,19 +472,15 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 		local profile = AreaProfiles.get(id) :: AreaProfiles.Profile
 		table.insert(
 			rows,
-			scope:New("TextLabel")({
+			IconLabel(scope, {
 				LayoutOrder = 30 + i,
 				Size = UDim2.new(1, 0, 0, 20),
-				BackgroundTransparency = 1,
 				Visible = showProfiles,
-				Text = scope:Computed(function(use): string
-					return AreaProfileText.tag(use, profile)
-				end),
-				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = AreaProfileText.color(profile),
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
+				Key = UiArt.profile(profile.id),
+				Glyph = profile.icon,
+				Text = Text.T(scope, profile.nameKey),
+				Font = Theme.Fonts.BodyMedium,
+				Color = AreaProfileText.color(profile),
 				ZIndex = 22,
 			})
 		)

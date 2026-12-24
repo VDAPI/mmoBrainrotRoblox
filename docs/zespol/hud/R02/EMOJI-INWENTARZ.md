@@ -163,3 +163,15 @@ crown, rest, search, streak, dice, gift, scroll, trash, book, notice, calendar, 
 surrender, freeze, cue_run, cue_together, fishing. Źródło: `art/zespol/hud/ikony/gen_ikony.py` (styl A), arkusz
 `tools/icons/build_hud_r02.py --keep-uploaded`, import `tools/icons/import_ui.py --hud`. Arkusz kontrolny:
 `art/zespol/hud/_wgranie/R02/kontrola/hudicons_04_kontrola.png`. Do czasu wgrania (id = "") gra pokazuje glify.
+
+## Runda 2026-12-24 (mapa, skille, dane)
+Znaki zapasowe w danych (`Data/Npcs`, `Skills`, `SkillPools`, `Paths`, `Cosmetics`, `Items`, `MapMarks`, `WorldEvents`,
+`WorldBoss`, `Classes`) widać tylko, gdy obrazek się nie wczytał. 515 podmian według jednej tabeli:
+
+⚔⇔ · ⚒🔨┳ · 🪓⊥ · ⛏⌒ · ☘🌿🍃♧ · 🌲♣♤ · ♥❤❣💔♡ · ⚕♡ (w `Items` ∫) · ☀⊙ · ❄✳✴💥💫✽ · 🌀🌪∮ · 🔄⇄ · ☄↘ ·
+🔥♨🚩🎌▲ · ⚡🌩⛈※ · ☔☂∷ · ☁🌫🌬〰〜 · ♒🌊≈ · 💧🩸⚗🕯◊ · ♦◆ · ☠💀⚰∅ · ⚱▽ · ☣👁💰◉ · 🐍∽ · ☝☞ · ☺♟○ · ⚓∪ ·
+⚖± (NPC $) · ⚙⊕ · ⚜👑❖ · ⚠❗! · ⌛∞ · ⏩» · ↩⤶ · ↪⇨ · ⛑∩ · ⛸∟ · ⛓〓 · ⛰🗿△ · ⛺∧ · ✂≫ · ✉≡ · ✊▣ · ✋□ · ✖× ·
+✏¶ · 🎖★ · 🎯◎ · 🎲⁂ · 🎵📣📯🗣♪ · 🏰∏ · 🐺◆ · 🐾∵ · 🔵● · 🗝¬ · 🗡↗ · 🛡⬢ · 🤝∴ · 🦅∨ · 🧱▩ · 🌙◐ (ostatni znak = nowy)
+
+Test `tests/noemoji.spec.luau`: reguła 2 (klient) odrzuca teraz każdy znak, który Roblox rysuje kolorową czcionką
+(także ⚔ ⚒ ☠ ⚖ ❄), bez wyjątków. Zostaje tekstem: strzałki na krawędzi minimapy, ★/★★ Elit, ●○ rangi, ✓ ×.

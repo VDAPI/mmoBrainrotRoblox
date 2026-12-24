@@ -125,7 +125,7 @@ return Build.class("Hunter", "energy", "phys", {
 			a = { effect = { kind = "slow", duration = 2, value = 30, category = "enemySlow" } },
 			b = { add = { hits = 1 } },
 		}),
-		glyph = "☔",
+		glyph = "∷",
 	},
 	{
 		id = "hawkEye",
@@ -136,7 +136,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { crit = { 2, 4 }, critDmg = { 10, 16 } },
 		passive = { flat = { critChance = "crit", critDmg = "critDmg" } },
-		glyph = "👁",
+		glyph = "◉",
 	},
 	{
 		id = "venomArrow",
@@ -157,7 +157,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { values = { poison = 18 } }, b = { values = { dmg = 28 } } }, -- Hunter A P8: 5A 15 -> 18 (R4)
 			{ a = { splash = { radius = 5, pct = 18 } }, b = { values = { poison = 36 } } } -- S147: 10A 19 -> 21 (R4). Hunter A P8: 10A 21 -> 18, 10B 23 -> 36 (R4 with Venom Tips)
 		),
-		glyph = "☠",
+		glyph = "∅",
 		vfx = "arrow",
 	},
 	{
@@ -189,7 +189,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { speed = { 17, 34 } },
 		passive = { flat = { atkSpeed = "speed" } },
-		glyph = "🐾",
+		glyph = "∵",
 	},
 	-- The old Marksman skills (ROZWOJ 11.3). Draw a Bead: only the caster's hits on the target crit more (effect
 	-- `sighted`). Heartseeker: aimed for castTime (S76), double damage below 20% HP (finisher, x1.5 on players).
@@ -251,7 +251,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { add = { radius = 4 } }, b = { values = { dmg = 37 } } },
 			{ a = { effect = { kind = "stun", duration = 1 } }, b = { mul = { cooldown = 0.8 } } }
 		),
-		glyph = "⚡",
+		glyph = "※",
 		vfx = "stormArrow",
 	},
 	{
@@ -297,7 +297,7 @@ return Build.class("Hunter", "energy", "phys", {
 			-- the same values.poison and effect as Blast Trap (ROZWOJ 11.4): one effect, summed value (S78 D4)
 			b = { values = { poison = 9 }, effect = { kind = "poison", duration = 6, value = "poison" } },
 		}, { a = { effect = { kind = "freeze", duration = 1 } }, b = { add = { hits = 1 } } }),
-		glyph = "❄",
+		glyph = "✽",
 	},
 	{
 		id = "venomSnare",
@@ -323,7 +323,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { add = { radius = 2 } }, b = { pull = 8 } },
 			{ a = { echo = { delay = 1, pct = 128 } }, b = { values = { poison = 88 } } } -- S144: 10A 38 -> 44 (R4). S147: 44 -> 135 (the hit is a third of what it was). Hunter A P8: 135 -> 128 (R4)
 		),
-		glyph = "☣",
+		glyph = "◉",
 	},
 	{
 		id = "camouflage",
@@ -355,7 +355,7 @@ return Build.class("Hunter", "energy", "phys", {
 			},
 			b = { selfHeal = 15 },
 		}),
-		glyph = "🌫",
+		glyph = "〜",
 	},
 	{
 		id = "snarefield",
@@ -393,7 +393,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { dodge = { 10, 12 }, move = { 15, 18 } }, -- S144: rank 1 at 50 = the old rank 5 at 46
 		passive = { flat = { dodge = "dodge", moveSpeed = "move" } },
-		glyph = "🍃",
+		glyph = "♧",
 	},
 	{
 		id = "falcon",
@@ -415,7 +415,7 @@ return Build.class("Hunter", "energy", "phys", {
 			a = { add = { duration = 4 } },
 			b = { effect = { kind = "slow", duration = 2, value = 15, category = "enemySlow" } },
 		}, { a = { values = { dmg = 11 } }, b = { splash = { radius = 5, pct = 18 } } }), -- Hunter A P8: 10A 14 -> 11, 10B 10 -> 18 (R4, the second bird)
-		glyph = "🦅",
+		glyph = "∨",
 	},
 	{
 		id = "huntersMark",
@@ -434,7 +434,7 @@ return Build.class("Hunter", "energy", "phys", {
 			a = { effect = { kind = "slow", duration = 10, value = 20, category = "enemySlow" } },
 			b = { values = { vuln = 1 } },
 		}),
-		glyph = "🎯",
+		glyph = "◎",
 	},
 	{
 		id = "drive",
@@ -507,7 +507,7 @@ return Build.class("Hunter", "energy", "phys", {
 			},
 			b = { mul = { cooldown = 0.75 } },
 		}),
-		glyph = "🌬",
+		glyph = "〜",
 	},
 	-- S144 (DESIGN-18 §6.3): the new skills of the Crossbow --------------------------------------------------------
 	{
@@ -538,7 +538,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { tip = { 8, 23 } }, -- S147: rank 5 20 -> 30 (ranks 2-5 from level 29). % of the attack over CROSSBOW.tipDuration per stack
 		passive = { hooks = { toxicTips = "tip" } },
-		glyph = "⚗",
+		glyph = "◊",
 	},
 	{
 		id = "netShot",
@@ -602,7 +602,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-		glyph = "☘",
+		glyph = "♧",
 	},
 	{
 		id = "skinning", -- 2026-12-07 (C6: gold from monsters)
@@ -614,7 +614,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { gold = { 1, 8 } },
 		passive = { flat = { goldBonus = "gold" } },
-		glyph = "💰",
+		glyph = "◉",
 	},
 	{
 		id = "trackerStamina", -- 2026-12-07 (C7: maximum energy)
@@ -625,7 +625,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { energy = { 2, 20 } },
 		passive = { flat = { maxEnergy = "energy" } },
-		glyph = "♒",
+		glyph = "≈",
 	},
 	{
 		id = "deadlyAim", -- 2026-12-07 (C8: critical damage)

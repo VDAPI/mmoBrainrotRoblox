@@ -3,6 +3,7 @@
 
 local MapMarkers = require("../src/shared/Logic/MapMarkers")
 local Npcs = require("../src/shared/Data/Npcs")
+local UiArt = require("../src/shared/Logic/UiArt")
 local UiArtData = require("../src/shared/Data/UiArt")
 local UiPalette = require("../src/shared/Data/UiPalette")
 local en = require("../src/shared/Data/Localization/en")
@@ -50,7 +51,12 @@ describe("Map marker categories", function()
 				table.insert(clash, `{category.glyph} {other}/{category.filter}`)
 			end
 			owner[category.glyph] = category.filter
-			if category.art and UiArtData.ICONS[`mapa/{category.art}`] == nil then
+			-- a map silhouette, or one of the HUD's colour icons (its drawing may still be on the way)
+			local hud = if category.art then string.match(category.art, "^hudicons/(.+)$") else nil
+			local there = if hud
+				then table.find(UiArt.HUD.icons, hud) ~= nil
+				else UiArtData.ICONS[`mapa/{category.art}`] ~= nil
+			if category.art and not there then
 				table.insert(clash, `art {category.art}`)
 			end
 		end

@@ -139,7 +139,8 @@ function GroundMenu.new(scope: Scope, props: Props): Api
 						Size = UDim2.fromOffset(28, 28),
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string
-							return if UiArtState.ready(use, UiArt.mark(icon.id)) then "" else icon.glyph
+							local key = UiArt.mark(icon.id)
+							return if UiArtState.ready(use, key) or UiArtState.waiting(use, key) then "" else icon.glyph
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Body,
