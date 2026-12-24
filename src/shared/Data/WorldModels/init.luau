@@ -888,7 +888,13 @@ table.insert(
 			{ x = 0, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
 			{ x = 31, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
 			{ x = 66, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
+			-- v03 (2026-12-24): the street under the Port Gate and its toll lodge (both off the coast road and the
+			-- wagon stop's circle: the paving itself climbs the last studs to the road)
+			{ x = 0, y = -88, rIn = 7.5, rOut = 10.9, h = 3, material = "Ground" },
+			{ x = 17, y = -86, rIn = 6, rOut = 10, h = 3, material = "Ground" },
 		},
+		-- the walled town's far corners, past the circle round the harbour's origin
+		clears = { { 0, 0, 120 }, { -80, -78, 36 }, { 68, -78, 36 } },
 	})
 )
 
@@ -973,6 +979,14 @@ table.insert(PLACEMENTS, {
 		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = 20, y = 43, rIn = 6, rOut = 12, h = -3.6, material = "Sand" },
 		{ x = 37, y = 40, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
+		-- v02 (2026-12-24): the shoal under the old wreck past the sandbar, the sand under the giant clam and the whelk
+		{ x = -16, y = 40, rIn = 5, rOut = 11, h = -1.7, material = "Sand" },
+		{ x = -5, y = 47, rIn = 6, rOut = 12, h = -1.8, material = "Sand" },
+		{ x = 7, y = 54.5, rIn = 6, rOut = 12, h = -1.8, material = "Sand" },
+		{ x = -13, y = 39.5, rIn = 3.5, rOut = 6, h = 0.3, material = "Sand" }, -- the wet spit under the rim's weed
+		{ x = -3, y = 39.5, rIn = 3.5, rOut = 6, h = 0.3, material = "Sand" },
+		{ x = -30.4, y = 14, rIn = 3, rOut = 8, h = 0.3, material = "Sand" },
+		{ x = 14.5, y = 27, rIn = 4, rOut = 8, h = 0.2, material = "Sand" },
 	},
 	clear = 80,
 	persistent = false,
