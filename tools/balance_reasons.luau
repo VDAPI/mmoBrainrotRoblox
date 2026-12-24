@@ -273,6 +273,7 @@ local M = {
 		["Data/Farmland"] = "wygląd", -- 2026-12-17: generated farmland layout (tools/maps/farmland_gen.luau), scenery
 		["Data/WorldModels/init"] = "wygląd", -- 2026-12-17: open world landmark placements (Logic/WorldModels)
 		["Data/WorldModels/Types"] = "wygląd",
+		["Data/WorldModels/Dressing"] = "wygląd", -- 2026-12-24: the props round the monsters' seats
 		["Data/WorldModels/Models/*"] = "generowane", -- 2026-12-17: landmark models (tools/kit/world_models.py)
 		["Data/CaveModels/init"] = "wygląd", -- 2026-12-23: the caves' Blender rooms (Logic/CaveModels)
 		["Data/CaveModels/Models/*"] = "generowane", -- tools/kit/cave_models.py

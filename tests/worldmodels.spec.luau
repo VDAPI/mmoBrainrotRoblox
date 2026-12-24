@@ -7,6 +7,8 @@
 -- R06: the field watchtower at the three field watch sites (its own checks: tests/fieldwatch.spec).
 -- R08: the five monster camps at their hunting grounds: standing for the generators' camps, the camp group in the
 -- open plaza, the way in from the gate to a road, the roaming groups' avoid circles over their walls.
+-- 2026-12-24: the dressing of the seats (role "dressing"): its pieces have their own checks, stricter and piece by piece, in
+-- tests/worldmodels_dressing.spec; here they are among `everything` (ids, walked ways), not among the places.
 -- R12: the giants' statues on Szlak Olbrzymów's top, the burnt ruins, the misty crossroads (their own block below).
 
 local fs = require("@lune/fs")
@@ -41,7 +43,14 @@ local WorldWays = require("../src/shared/Data/WorldWays")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
-local active = WorldModels.active(true)
+-- Every piece that stands, and the places alone (without the pieces dressing them: tests/worldmodels_dressing.spec).
+local everything = WorldModels.active(true)
+local active = {}
+for _, entry in everything do
+	if entry.placement.role ~= "dressing" then
+		table.insert(active, entry)
+	end
+end
 
 -- The placements wired before the owner rated them (tests/fixtures/preparedModels, by id; an accepted one stays there),
 -- on one map or on all, one role or any, `clearing`: those the generators of their map keep off: they come and go one by
@@ -265,7 +274,9 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		expect(#WorldModelsData.placements).toBe(47 + prepared())
+		-- 2026-12-24: and the dressing of twenty-nine of them, one placement a place (95 pieces)
+		expect(#WorldModelsData.placements).toBe(47 + 29 + prepared())
+		expect(#everything - #active).toBe(95)
 		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}
@@ -283,12 +294,13 @@ describe("World models: placements", function()
 		local seen: { [string]: boolean } = {}
 		local ids: { [string]: boolean } = {}
 		for _, p in WorldModelsData.placements do
-			if p.role ~= "outpost" and p.role ~= "watch" then
+			-- (a set stands in many places: the outposts, the field watches and the dressing of the seats)
+			if p.role ~= "outpost" and p.role ~= "watch" and p.role ~= "dressing" then
 				expect(seen[p.model]).toBeNil()
 				seen[p.model] = true
 			end
 		end
-		for _, entry in active do
+		for _, entry in everything do
 			local p = entry.placement
 			expect(ids[p.id]).toBeNil()
 			ids[p.id] = true
@@ -487,7 +499,7 @@ describe("World models: placements", function()
 	end)
 
 	it("never put collision or a raised pad on a walked way's floor (a gate only round its passage)", function()
-		for _, entry in active do
+		for _, entry in everything do
 			local p = entry.placement
 			local own = p.way and p.way.id
 			if p.role == "hall" then

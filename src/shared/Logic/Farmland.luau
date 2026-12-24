@@ -13,6 +13,8 @@
 local Farmland = {}
 
 local DATA: any = require("../Data/Farmland")
+-- 2026-12-24: the fields set by hand beyond the Merchant Gate, read as the city's own
+local HAND: { [string]: any } = { city = require("../Data/Town/merchantMeadow") }
 
 export type Strip = {
 	x: number,
@@ -84,12 +86,13 @@ function Farmland.inLayout(layout: string?, on: boolean?): boolean
 	return true
 end
 
-local function filter(list: { any }?, on: boolean?): { any }
+local function filter(list: { any }?, on: boolean?, hand: { any }?): { any }
 	local out = {}
-	local items: { any } = list or {}
-	for _, item in items do
-		if Farmland.inLayout(item.layout, on) then
-			table.insert(out, item)
+	for _, items: { any } in { list or {}, hand or {} } do
+		for _, item in items do
+			if Farmland.inLayout(item.layout, on) then
+				table.insert(out, item)
+			end
 		end
 	end
 	return out
@@ -101,7 +104,7 @@ function Farmland.strips(land: string, on: boolean?): { Strip }
 	if not d or (land ~= "city" and not use(on)) then
 		return {}
 	end
-	return filter(d.strips, on) :: any
+	return filter(d.strips, on, HAND[land] and HAND[land].strips) :: any
 end
 
 function Farmland.bounds(land: string, on: boolean?): { Bound }
@@ -109,7 +112,7 @@ function Farmland.bounds(land: string, on: boolean?): { Bound }
 	if not d or (land ~= "city" and not use(on)) then
 		return {}
 	end
-	return filter(d.bounds, on) :: any
+	return filter(d.bounds, on, HAND[land] and HAND[land].bounds) :: any
 end
 
 function Farmland.sites(land: string, on: boolean?): { Site }

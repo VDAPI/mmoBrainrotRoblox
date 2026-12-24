@@ -8951,3 +8951,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
 - 2026-12-24 (lagi): NPC na wysokiej grafice liczą pozę 30 razy na sekundę (było 60), 8 najbliższych nadal co klatkę, za kamerą 8 razy.
   `tools/diag/physics_ab.luau` mierzy, co kosztuje krok fizyki przy grupie potworów (zmienia po jednej rzeczy u klienta i cofa).
+## 2026-12-24 świat: ozdoby siedzib i łąka za Bramą Kupiecką
+- Nowa rola `dressing` w `Data/WorldModels`: jeden zestaw elementów stoi w wielu miejscach (dotąd wolno było tylko placówkom i straży pól).
+  Dopuszczenie ma własny test, który sprawdza każdy element z osobna (`worldmodels_dressing.spec`); stare sprawdzenia bez zmian.
+- Pola za Bramą Kupiecką są wpisane ręcznie w `Data/Town/merchantMeadow`, nie w `Data/Farmland`: generator uruchomiony dziś daje inne pola
+  w całym pierścieniu (teren zmienił się od jego ostatniego użycia), więc przebudowałby cudze miejsca. `Logic/Farmland` czyta oba pliki.

@@ -102,7 +102,14 @@ export type Placement = {
 	-- 2026-12-23 "hall": the inside of a tunnel way's hall under the mountains (`tunnel`), on the hall's floor (a fixed
 	-- `ground.y`: a ray from above meets the mountain); no pads, holes or clearing: the hall's own pits are cut by
 	-- World/TunnelWriter (Data/Terrain/Tunnels Hall.shafts)
-	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp" | "hall",
+	-- 2026-12-24 "dressing": a few small pieces of a set (`pieces`, `gateless`) on the rims of another placement's bare
+	-- plaza and Elite's place (`dresses`): Data/WorldModels/Dressing, checked piece by piece in tests/worldmodels_dressing.spec
+	role: "landmark" | "backdrop" | "pass" | "outpost" | "watch" | "camp" | "hall" | "dressing",
+	-- role "dressing": the placement (its id) whose place these pieces dress. They stand in ITS frame, its pieces' `at` in
+	-- WORLD studs of it (what world_audit's dumps print, no matter its `scale`), at the pieces' own size: they move and
+	-- turn with it and carry no `at`, `rot`, `scale`, pads or clearing of their own (they stand on
+	-- ground the generators leave bare: the specs check that nothing of theirs is in them).
+	dresses: string?,
 	tunnel: string?, -- role "hall": the tunnel (Data/Terrain/Tunnels id) with the hall whose `model` this is
 	-- 2026-12-23: wired before the owner's rating (docs/zespol/swiat/PRZYGOTOWANE.md): its GLB waits in
 	-- art/zespol/swiat/<model>/import, not in do_importu; counted apart in tests/worldmodels.spec

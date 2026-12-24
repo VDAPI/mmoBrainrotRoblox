@@ -69,7 +69,9 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
   zadań i miejscami postaci. Front (−Y) do środka placu. 3–5 elementów na miejsce, wysoki (6–10) z niskim (2–4), nigdy
   dwa takie same w jednym kadrze.
 - Zestaw dziki ma element `brama`, a gra dokłada element o tej nazwie na środek każdego wpisu zestawu: **wpis ozdób bez bramy
-  musi mieć `gateless = true`**. Ten sam model w kilku wpisach `worldmodels.spec` dopuszcza dziś tylko dla ról outpost i watch.
+  musi mieć `gateless = true`**.
+- Rozstawienie (2026-12-24): tabela w `Data/WorldModels/Dressing.luau` (miejsce, zestaw, elementy w jego układzie, w studach
+  świata). Rola `dressing` dopuszcza ten sam zestaw w wielu miejscach; reguły z tej listy sprawdza `worldmodels_dressing.spec`.
 - Spód każdego elementu schodzi 0.5–1 pod zero: na równym `sink` 0.1–0.2, na skosie do 0.4 (spadek pod obrysem do ok. 1.5).
 - Wpis zestawu nie może mieć `scale` (skaluje też elementy): miejsca powiększone dostają osobny wpis zestawu bez skali.
 
