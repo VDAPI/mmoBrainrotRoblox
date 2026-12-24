@@ -1,4 +1,4 @@
-"""Rynek: life on the great square, part two (miasto.rynek-zycie2, R28), v1: the bard's stage with its listeners' benches,
+"""Rynek: life on the great square, part two (miasto.rynek-zycie2, R28), v2: the bard's stage with its listeners' benches,
 the open-air flower shop, the cider wagon.
 
     python3 build.py [--only bard,flowers,cider] [--render bard_1,bard_1d,...] [--samples 24] [--threads 4] [--no-glb]
@@ -36,8 +36,9 @@ def bench(x, y, yaw, L, h=1.5, m='deski', leg='belki'):
 def cup(x, y, z, yaw=0.0, m='plotno', top='ochra', s=1.0):
     with at(x, y, z, yaw):
         lathe(m, 5, [(0.27 * s, 0), (0.22 * s, 0.52 * s)], drop=no_ends)
-        lathe(top, 5, [(0.225 * s, 0.5 * s), (0, 0.6 * s)])
-        beam(m, (0.32 * s, 0, 0.1 * s), (0.32 * s, 0, 0.42 * s), 0.09 * s, 0.22 * s, drop=lambda q, c: q.z < -0.9 or q.x < -0.9)
+        wood = m == 'deski'         # wooden ones: a broad low golden top, a dark handle
+        lathe(top, 5, [((0.25 if wood else 0.225) * s, (0.47 if wood else 0.5) * s), (0, 0.6 * s)])
+        beam('belki' if wood else m, (0.32 * s, 0, 0.1 * s), (0.32 * s, 0, 0.42 * s), 0.09 * s, 0.22 * s, drop=lambda q, c: q.z < -0.9 or q.x < -0.9)
 
 
 def wheel(x, y, z, r, spokes, side, iron='zelazo', n=10):
@@ -88,6 +89,20 @@ def lute(x, y, z, yaw):
             beam('deski_stare', (s * 0.45, 0.05, 0.02), (s * 0.45, -0.5, 0.1), 0.14, 0.2)
 
 
+def curtain_edge(x0, x1, y, z0, z1, n, amp, w=0.3):
+    """A gilt border `w` wide down the open edge of a `pleats(..., pull=-1)` curtain, lying on its last fold, both sides."""
+    rows = []
+    for z, g, k in ((z1, 0, 1), (z0 + (z1 - z0) * 0.32, 0.55, 0.6), (z0 + 0.4, 0.4, 1), (z0, 0.38, 1)):
+        a, b = (Vector((x0 + (x1 - x0) * i / n * (1 - g), y + (amp if i % 2 else -amp) * k, z)) for i in (n, n - 1))
+        rows.append((a, a.lerp(b, min(1.0, w / (b - a).length)), a - b))
+    for s in (1, -1):
+        V = []
+        for a, b, d in rows:
+            o = Vector((-d.y, d.x, 0)).normalized() * 0.025 * s
+            V += [a + o + d.normalized() * 0.02, b + o]
+        raw('zloto', V, [[2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2][::-s] for k in range(3)])
+
+
 def bard():
     CY, ZT = 1.75, 1.1
     R8 = 4.65
@@ -113,7 +128,11 @@ def bard():
         e0, e1 = rng.uniform(-0.02, 0.1), rng.uniform(-0.02, 0.1)
         z = ZT + rng.uniform(-0.035, 0.03)
         pts = [(x0, CY - reach(x0) - e0), (x1, CY - reach(x1) - e0), (x1, CY + reach(x1) + e1), (x0, CY + reach(x0) + e1)]
-        loft('deski_stare' if i in (2, 6) else 'deski', [[(a, b, zz) for a, b in pts] for zz in (ZT - 0.22, z)])
+        if i == 3:          # the worn one: its front end is split and broken off over the dark carcass
+            f = pts[0][1]
+            pts[1:1] = [(x0 + 0.2, f), (x0 + 0.27, f + 0.34), (x0 + 0.44, f + 0.2), (x0 + 0.55, f + 0.5), (x0 + 0.72, f + 0.12)]
+            raw('belki', [(a, b, ZT - 0.21) for a, b in ((x0, f + 0.06), (x1, f + 0.06), (x1, f + 0.8), (x0, f + 0.8))], [[0, 1, 2, 3]])
+        loft('deski_stare' if i in (1, 4, 6, 8) else 'deski', [[(a, b, zz) for a, b in pts] for zz in (ZT - 0.22, z)])
     # one broad step
     box('belki', -1.5, 1.5, CY - ap - 0.75, CY - ap + 0.1, 0, 0.4)
     for k in range(2):
@@ -154,6 +173,7 @@ def bard():
     yb = CY + P - 0.05
     for s in (-1, 1):
         pleats('granat', 'zloto', s * 2.5, s * 0.12, yb, ZT + 0.12, EZ - 0.05, 6, 0.15, pull=-1)
+        curtain_edge(s * 2.5, s * 0.12, yb, ZT + 0.12, EZ - 0.05, 6, 0.15)
         lathe('zloto', 6, [(0.56, 3.3), (0.56, 3.55)], s * 1.98, yb, no_ends, sy=0.55)
     # a rug, the stool, the lute, the drum
     lathe('bordo', 10, [(1.75, ZT), (1.72, ZT + 0.07)], -0.1, CY - 0.3, sy=0.85)
@@ -243,7 +263,7 @@ def head(kind, c, s, d):
             raw(kind, lo + hi + [(0, 0, -0.04)], [[(i + 1) % 4, i, 8][::-1] for i in range(4)] + [[i, (i + 1) % 4, 4 + i] for i in range(4)] +
                 [[4 + i, (i + 1) % 4, 4 + (i + 1) % 4] for i in range(4)] + [[4, 5, 6, 7]])
         elif kind == 'wrzos':      # lupin: a tall tapering spike in two tiers
-            for z0, z1, r in ((-0.12, 0.42, 0.19), (0.26, 0.95, 0.14)):
+            for z0, z1, r in ((-0.6, 0.1, 0.2), (-0.14, 0.62, 0.15)):       # low on the stem, it runs up into the spike
                 raw(kind, ring(4, r * s, z0 * s, z0) + [(0, 0, z1 * s)], [[i, (i + 1) % 4, 4] for i in range(4)])
         else:                       # an open star of five pointed petals round a heart
             r = 0.34 * s
@@ -287,13 +307,14 @@ def bucket(x, y, z, s=1.0, m='deski'):
 
 
 def can(x, y, z, yaw, s=1.0):
-    """A brass watering can: body, collar, long spout with a rose, a bow handle."""
+    """An old brass watering can, tarnished dark, bright only where hands rub it: collar, handle, rose."""
     with at(x, y, z, yaw):
-        lathe('zolte', 7, [(0.52 * s, 0), (0.46 * s, 0.85 * s), (0.3 * s, 1.0 * s)])
-        beam('zolte', (0.4 * s, 0, 0.25 * s), (1.12 * s, 0, 1.05 * s), 0.18 * s, 0.18 * s, w1=0.12 * s, d1=0.12 * s, ends=False)
+        lathe('belki', 7, [(0.52 * s, 0), (0.46 * s, 0.85 * s), (0.3 * s, 1.0 * s)])
+        lathe('zolte', 7, [(0.49 * s, 0.78 * s), (0.47 * s, 0.88 * s)], drop=no_ends)
+        beam('belki', (0.4 * s, 0, 0.25 * s), (1.12 * s, 0, 1.05 * s), 0.18 * s, 0.18 * s, w1=0.12 * s, d1=0.12 * s, ends=False)
         with at(Matrix.Translation((1.08 * s, 0, 1.0 * s)) @ Matrix.Rotation(0.75, 4, 'Y')):
             lathe('zolte', 6, [(0.08 * s, 0), (0.22 * s, 0.2 * s)], drop=None)
-        rod('zolte', [(-0.42 * s, 0, 0.3 * s), (-0.85 * s, 0, 0.62 * s), (-0.7 * s, 0, 1.15 * s), (-0.1 * s, 0, 1.3 * s), (0.2 * s, 0, 0.95 * s)], 0.07 * s, 3)
+        rod('belki', [(-0.42 * s, 0, 0.3 * s), (-0.85 * s, 0, 0.62 * s), (-0.7 * s, 0, 1.15 * s), (-0.1 * s, 0, 1.3 * s), (0.2 * s, 0, 0.95 * s)], 0.07 * s, 3)
 
 
 def flowers():
@@ -347,10 +368,10 @@ def flowers():
             yy = (y0 + y1) / 2 + rng.uniform(-0.06, 0.06)
             t = bucket(x, yy, z, s, pot)
             clump(x, yy, t, fl, 5, 0.66 * s, 0.95 if fl == 'wrzos' else 0.78, 1.15, leaves_=4)
-    # by the front post on the ground: a big pail, cans, a basket of cut flowers
+    # by the front post on the ground: a big pail, a can, a basket of cut flowers
     t = bucket(-5.7, -2.95, 0, 1.25)
     clump(-5.7, -2.95, t, 'zolte', 8, 0.85, 1.05, 1.3)
-    can(-3.55, -2.55, 0, 2.7, 1.05), can(1.3, -1.95, 0, -0.5, 0.85)
+    can(1.2, -2.0, 0, -0.5, 0.95)
     with at(-2.0, -3.0, 0, 0.2):        # a flat oval basket, sheaves laid along it
         lathe('deski', 9, [(0.72, 0), (0.95, 0.55)], drop=down, sy=0.68)
         lathe('belki', 9, [(1.0, 0.5), (1.0, 0.64)], drop=None, sy=0.68)
@@ -358,7 +379,8 @@ def flowers():
         for x, kind in ((-0.5, 'plotno'), (0.5, 'glina')):
             clump(x, 0, 0.5, kind, 5, 0.42, 0.5, 0.95, leaves_=4)
     # the hand cart heaped with flowers, its handles on a prop
-    with at(4.9, -1.45, 0, 0.75):
+    # turned to the right: the shafts run out to the front, clear of the awning's post
+    with at(4.936, -1.15, 0, 1.95):
         zb = 1.75
         beam('belki', (0, -1.42, 1.2), (0, 1.42, 1.2), 0.26, 0.28)
         for s in (-1, 1):
@@ -393,10 +415,10 @@ def keg(x, y, z, s, yaw=0.0, wood='deski', n=7, L=1.0):
         raw('belki', [(a, b, 0.05) for a, b in P], [list(range(n))[::-1]])
 
 
-BREW = ({'m': 'plotno', 'top': 'zloto'}, {'m': 'zloto', 'top': 'plotno'})     # clay mugs of cider, brass ones with foam
+BREW = {'m': 'deski', 'top': 'zloto'}     # small wooden mugs, the cider golden at the brim
 
 
-def tabletop(x, y, s, seed, wood):
+def tabletop(x, y, s, seed, wood, mugs=2):
     R = random.Random(seed)
     barrel(x, y, 0, s, 8, wood, 'zelazo', yaw=R.uniform(0, 0.7))
     h = 2.5 * s
@@ -405,7 +427,9 @@ def tabletop(x, y, s, seed, wood):
     for i in range(3):
         a = a0 + 2 * PI * i / 3 + R.uniform(-0.3, 0.3)
         q = R.uniform(0.6, 0.85)
-        cup(x + q * math.cos(a), y + q * math.sin(a), h + 0.17, a + R.uniform(-0.8, 0.8), s=1.0, **BREW[i % 2])
+        w = a + R.uniform(-0.8, 0.8)
+        if i < mugs:
+            cup(x + q * math.cos(a), y + q * math.sin(a), h + 0.17, w, s=0.75, **BREW)
     return h + 0.17
 
 
@@ -479,12 +503,15 @@ def cider():
         box('deski_stare' if i % 3 else 'belki', a - 0.02, a + (C1 - C0 - 0.4) / 6 + 0.02, -1.12 + 0.04 * (i % 2), -0.98, 0.05 + rng.uniform(0, 0.08), CZ - 0.2, drop=down)
     for x in (C0 + 0.2, C1 - 0.2):
         box('belki', x - 0.17, x + 0.17, -1.17, -0.2, 0, CZ - 0.18, drop=down)
-    cup(tx, fy - 0.68, CZ, 0.6, s=1.1, **BREW[0])
+    cup(tx, fy - 0.68, CZ, 0.6, s=0.82, **BREW)
     for i, (a, b) in enumerate(((-2.5, -0.55), (-1.95, -0.9), (-1.6, -0.4), (0.95, -0.85))):
-        cup(WX + a, b, CZ, rng.uniform(0, 6), **BREW[i % 2])
+        w = rng.uniform(0, 6)
+        if i not in (1, 2):
+            cup(WX + a, b, CZ, w, s=0.75, **BREW)
     with at(WX - 1.0, -1.1, 1.55):       # the sign of the house on the counter's front
         apple(0.8)
     lantern(WX + 2.15, -0.7, CZ, 1.25)
+    wall_lantern(WX + 4.25, -1.75 - 0.19, 4.75, 1.05)      # its pair, standing on a shelf of the right post
     # the canvas: four posts, a slope to the front with a tongue edge
     X0, X1, YF, YB, ZF, ZB = WX - 4.25, WX + 4.25, -1.75, 4.85, 7.45, 9.3
     for x in (X0, X1):
@@ -509,15 +536,15 @@ def cider():
     y, z = prof[-1]
     valance(cols, (X0 - 0.5, y, z + 0.02), (X1 + 0.5, y, z + 0.02), 0.9)
     # standing casks for tables, the benches
-    tabletop(-6.05, -3.2, 1.2, 1, 'deski'), tabletop(3.0, -3.5, 1.2, 2, 'deski_stare'), tabletop(6.0, -1.6, 1.2, 5, 'deski')
-    bench(-3.7, -4.85, 0.08, 3.6), bench(5.7, -4.8, -0.1, 3.5, m='deski_stare')
-    cup(6.4, -4.87, 1.5, 1.0, **BREW[1])
+    tabletop(-6.05, -3.2, 1.2, 1, 'deski'), tabletop(3.0, -3.5, 1.2, 2, 'deski_stare', 3), tabletop(6.0, -1.6, 1.2, 5, 'deski')
+    bench(-2.55, -4.84, 0.1, 3.0), bench(5.7, -4.8, -0.1, 3.5, m='deski_stare')
+    cup(6.4, -4.87, 1.5, 1.0, s=0.75, **BREW)
     # the pile of small casks
     kx, ky = 5.75, 2.2
     for y in (ky - 0.75, ky + 0.75):
         beam('belki', (kx - 1.75, y, 0.12), (kx + 1.75, y, 0.12), 0.3, 0.24)
     for s in (-1, 1):
-        prism('belki', [(kx + s * 1.78, 0.2), (kx + s * 1.45, 0.24), (kx + s * 1.78, 0.75)][::s], ky - 0.95, ky - 0.55)
+        prism('belki', [(kx + s * 1.792, 0.2), (kx + s * 1.45, 0.24), (kx + s * 1.78, 0.75)][::s], ky - 0.95, ky - 0.55)
     p = 1.09
     for k, m_ in enumerate((3, 2, 1)):
         for i in range(m_):
@@ -545,8 +572,12 @@ for k_ in (arg('--only') or ','.join(ALL)).split(','):
         bpy.ops.object.select_all(action='DESELECT')
         for o in (MODELS[k_], *MODELS[k_].children, ref):
             o.select_set(True)
-        bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, 'v1_%s.glb' % k_), use_selection=True, export_format='GLB',
+        bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, 'v2_%s.glb' % k_), use_selection=True, export_format='GLB',
                                   export_yup=True, export_apply=True)
         bpy.data.objects.remove(ref)
+for k_, o_ in MODELS.items():       # the card's numbers: box, triangles, meshes
+    vs = [c.matrix_world @ v.co for c in o_.children for v in c.data.vertices]
+    print('CARD', k_, *('%.3f..%.3f' % (min(v[i] for v in vs), max(v[i] for v in vs)) for i in range(3)),
+          sum(len(p.vertices) - 2 for c in o_.children for p in c.data.polygons), len(o_.children))
 if SHOTS:
     exec(compile(open(os.path.join(HERE, 'scena.py')).read(), 'scena.py', 'exec'))

@@ -1,22 +1,24 @@
-# miasto.rynek-zycie2 (R28): trzy żywe sceny na Rynek, wersja v1
+# miasto.rynek-zycie2 (R28): trzy żywe sceny na Rynek, wersja v2
+
+v2 po krytyce (pudełka, pivoty, nazwy siatek i kolory jak w v1; zmienione tylko 2 wiersze kolizji, oznaczone `-- v2`).
 
 Budowa: `python3 build.py [--only bard,flowers,cider] [--render bard_1,bard_1d,...] [--samples 24] [--no-glb]` (`d` = dzień), potem
 `karta.py` = montaże. Zestaw brył i paleta z `../rynek-zycie/build.py`, tło renderów z `../rynek-zycie/scena.py`.
 
 - **bard**: ośmiokątny podest ze starych desek (wys. 1.1, jeden stopień), namiotowy dach granat/kość słoniowa z falbaną na 4 słupach,
-  rozsunięta kotara, lutnia na stojaku, stołek na dywanie, bęben, kosz ze zwojami, skrzynka z monetami, 4 lampiony (2 przy słupach, 2 na
+  rozsunięta kotara ze złotą lamówką 0.3, 4 ciemniejsze deski i jedna wyszczerbiona, lutnia na stojaku, stołek na dywanie, bęben, kosz ze zwojami, skrzynka z monetami, 4 lampiony (2 przy słupach, 2 na
   brzegu podestu), półkole 4 ław, przejście środkiem 4.1 studa.
 - **flowers**: trzy stopnie z 11 wiadrami i donicami (tulipany, łubiny, żółte gwiazdy, kremowe stokrotki; każdy kwiat na łodydze), wózek
-  na dwóch kołach pełen kwiatów, 2 konewki, kosz ciętych kwiatów, markiza zieleń/kość, 2 lampiony przy słupach.
-- **cider**: leżąca beczka 6.4 studa na wozie z kranem nad ladą, złote jabłko (lada i oba dna), 3 beczki-stoliki z kuflami, 2 ławy, stos
-  6 beczułek, skrzynia jabłek, daszek ochra/kość, lampion na ladzie. Dojście do lady od frontu, x −1.8..1.6.
+  na dwóch kołach pełen kwiatów, dyszlem do przodu, z dala od słupa, ciemna mosiężna konewka, kosz ciętych kwiatów, markiza zieleń/kość, 2 lampiony przy słupach.
+- **cider**: leżąca beczka 6.4 studa na wozie z kranem nad ladą, złote jabłko (lada i oba dna), 3 beczki-stoliki, 11 małych drewnianych kufli, 2 ławy, stos
+  6 beczułek, skrzynia jabłek, daszek ochra/kość, lampion na ladzie i drugi na półce prawego słupa. Dojście do lady od frontu, x −0.9..1.6.
 
 ## Budżet i wymiary (Blender: x w prawo, y w głąb, front −Y, z w górę; pivot (0, 0, 0) na gruncie; 1 = 1 stud)
 | plik | korzeń | trójkąty | siatki | x | y | wys. |
 |---|---|---|---|---|---|---|
-| v1_bard.glb | city_rynek_bard_01 | 2826 / 3500 | 8 / 8 | −8.24..8.17 | −6.33..6.89 | 13.90 |
-| v1_flowers.glb | city_rynek_flowers_01 | 3490 / 3500 | 8 / 8 | −6.86..6.85 | −4.07..4.15 | 9.60 |
-| v1_cider.glb | city_rynek_cider_01 | 3498 / 3500 | 8 / 8 | −7.43..7.54 | −5.56..5.35 | 9.58 |
+| v2_bard.glb | city_rynek_bard_01 | 2872 / 3500 | 8 / 8 | −8.24..8.17 | −6.33..6.89 | 13.90 |
+| v2_flowers.glb | city_rynek_flowers_01 | 3419 / 3500 | 8 / 8 | −6.86..6.85 | −4.07..4.15 | 9.60 |
+| v2_cider.glb | city_rynek_cider_01 | 3482 / 3500 | 8 / 8 | −7.43..7.54 | −5.56..5.35 | 9.58 |
 
 Bez tekstur, 0 PointLight. Każdy GLB ma już znacznik `<nazwa>__ref` (sześcian 1 stud, środek 0.5 nad pivotem); trójkąty i siatki
 podane bez niego. Przy eksporcie przez `tools/kit/town_models.py` znacznika nie dodawać drugi raz.
@@ -61,7 +63,7 @@ podane bez niego. Przy eksporcie przez `tools/kit/town_models.py` znacznika nie 
 			{ -5.95, 3.55, 4.65, 0.5, 0.5, 9.3, 0 },
 			{ 2.75, 3.55, 4.65, 0.5, 0.5, 9.3, 0 },
 			{ -5.7, -2.95, 1, 1.4, 1.4, 2, 0 },
-			{ 4.9, -1.45, 1.3, 3.3, 3.2, 2.6, 43 },
+			{ 4.94, -1.15, 1.3, 3.3, 3.2, 2.6, 112 }, -- v2
 			{ -2, -3, 0.35, 2, 1.4, 0.7, 11 },
 		},
 		lights = { { -1.6, -2.6, 5.2, 16, 1 } },
@@ -78,7 +80,7 @@ podane bez niego. Przy eksporcie przez `tools/kit/town_models.py` znacznika nie 
 			{ -6.05, -3.2, 1.6, 2.2, 2.2, 3.2, 0 },
 			{ 3, -3.5, 1.6, 2.2, 2.2, 3.2, 0 },
 			{ 6, -1.6, 1.6, 2.2, 2.2, 3.2, 0 },
-			{ -3.7, -4.85, 0.75, 3.6, 1.15, 1.5, 5 },
+			{ -2.5, -4.84, 0.75, 3.1, 1.15, 1.5, 6 }, -- v2
 			{ 5.7, -4.8, 0.75, 3.5, 1.15, 1.5, -6 },
 			{ 5.75, 2.2, 1.5, 3.6, 1.9, 3, 0 },
 			{ -6.5, 0.45, 0.7, 1.8, 1.6, 1.4, 7 },
@@ -86,7 +88,7 @@ podane bez niego. Przy eksporcie przez `tools/kit/town_models.py` znacznika nie 
 		lights = { { 1.45, -1, 4.2, 16, 1 } },
 	},
 ```
-Dachy, falbany, lampiony, lutnia, stołek, konewki i dyszelki wózka bez kolizji. Miejsce grajka (gdyby miał być NPC): (−0.1, 1.7), stopy na 1.1,
+Dachy, falbany, lampiony, lutnia, stołek, konewka i dyszelki wózka bez kolizji. Miejsce grajka (gdyby miał być NPC): (−0.1, 1.7), stopy na 1.1,
 twarzą do −Y.
 
 ## Kit.luau
@@ -98,7 +100,7 @@ twarzą do −Y.
 
 ## KitColors.luau
 ```lua
-	city_rynek_bard_01 = table.freeze({ -- rynek-zycie2 v1_bard.glb
+	city_rynek_bard_01 = table.freeze({ -- rynek-zycie2 v2_bard.glb
 		ryz_bard_belki = "#3B2A1F",
 		ryz_bard_bordo = "#6C3830",
 		ryz_bard_deski = "#6A5139",
@@ -108,7 +110,7 @@ twarzą do −Y.
 		ryz_bard_plotno = "#B9AC8E",
 		ryz_bard_zloto = "#C9A050",
 	}),
-	city_rynek_cider_01 = table.freeze({ -- rynek-zycie2 v1_cider.glb
+	city_rynek_cider_01 = table.freeze({ -- rynek-zycie2 v2_cider.glb
 		ryz_cider_belki = "#3B2A1F",
 		ryz_cider_deski = "#6A5139",
 		ryz_cider_deski_stare = "#4F3E2F",
@@ -118,7 +120,7 @@ twarzą do −Y.
 		ryz_cider_zelazo = "#1E1E22",
 		ryz_cider_zloto = "#C9A050",
 	}),
-	city_rynek_flowers_01 = table.freeze({ -- rynek-zycie2 v1_flowers.glb
+	city_rynek_flowers_01 = table.freeze({ -- rynek-zycie2 v2_flowers.glb
 		ryz_flowers_belki = "#3B2A1F",
 		ryz_flowers_deski = "#6A5139",
 		ryz_flowers_glina = "#8E4438",
@@ -134,9 +136,9 @@ SmoothPlastic; okna Neon.
 
 ## tools/kit/town_models.py
 ```python
-    'city_rynek_bard_01': 'rynek-zycie2 v1_bard.glb',
-    'city_rynek_flowers_01': 'rynek-zycie2 v1_flowers.glb',
-    'city_rynek_cider_01': 'rynek-zycie2 v1_cider.glb',
+    'city_rynek_bard_01': 'rynek-zycie2 v2_bard.glb',
+    'city_rynek_flowers_01': 'rynek-zycie2 v2_flowers.glb',
+    'city_rynek_cider_01': 'rynek-zycie2 v2_cider.glb',
 ```
 
 ## Treść

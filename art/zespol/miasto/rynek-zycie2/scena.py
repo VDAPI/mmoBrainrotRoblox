@@ -2,7 +2,7 @@
 S_ = open(os.path.join(HERE, '../rynek-zycie/scena.py')).read()
 exec(compile(S_[:S_.index('# model -> spill')], 'scena_a', 'exec'))
 SPILL = {'bard': [(-2.7, -1.7, 5.2, 80), (2.7, -1.7, 5.2, 80), (-1.95, -2.7, 2.0, 40), (1.95, -2.7, 2.0, 40), (0, 0.6, 6.5, 90)],
-         'flowers': [(-5.95, -2.6, 5.0, 90), (2.75, -2.6, 5.0, 90)], 'cider': [(1.45, -1.3, 4.3, 90), (0, -0.9, 6.3, 60)]}
+         'flowers': [(-5.95, -2.6, 5.0, 90), (2.75, -2.6, 5.0, 90)], 'cider': [(1.45, -1.3, 4.3, 90), (0, -0.9, 6.3, 60), (3.55, -2.7, 5.2, 80)]}
 MAN = {'bard': (-6.6, -4.9, 2.6), 'flowers': (-8.3, -1.6, -0.5), 'cider': (-8.8, -1.2, -0.6)}
 # from the eyes of a player's camera (z about 6), from behind at a side, a close look
 CAMS = {'bard': ((5.0, -19.0, 6.4, -0.2, 0, 5.3, 28), (14, 13, 7.5, 0, 0, 5.0, 27), (2.0, -8.0, 4.6, -0.1, 1.2, 3.0, 26)),
@@ -36,5 +36,5 @@ for s in SHOTS:
     cam.location, cd.lens = v[:3], v[6]
     cam.rotation_euler = (Vector(v[3:6]) - Vector(v[:3])).to_track_quat('-Z', 'Y').to_euler()
     SC.render.image_settings.file_format, SC.render.image_settings.quality = 'JPEG', 90
-    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), 'v1_%s.jpg' % s)
+    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), 'v2_%s.jpg' % s)
     bpy.ops.render.render(write_still=True)
