@@ -1068,19 +1068,39 @@ local function stepGhosts(now: number, frame: number)
 	end
 end
 
+local BEAT = LOOK.beat
+-- Whether a biped look stands idle: nothing in it moves fast.
+local function calm(s: MonsterState, now: number, speed: number): boolean
+	local action = s.bipedAction
+	return speed < 0.5
+		and s.deadAt == nil
+		and now >= s.combatUntil
+		and now - s.hitAt > BEAT.calmAfter
+		and (action == nil or now - action.start > action.hit + BEAT.calmAfter)
+		and s.model:GetAttribute("AggroUserId") == nil
+end
+
 -- 2026-12-24 (lagi): the seconds this frame's pose of a biped look covers, nil while its beat has not come
 -- (Config.MonsterLook.beat: far looks and those behind the camera move less often; the time waited is handed on, so
 -- nothing slows down).
-local BEAT = LOOK.beat
-local function beatOf(s: MonsterState, frame: number, eye: Vector3, look: Vector3): number?
+local function beatOf(s: MonsterState, now: number, speed: number, frame: number, eye: Vector3, look: Vector3): number?
 	local waited = (s.beatWait or 0) + frame
 	local offset = s.root.Position - eye
 	local distance = offset.Magnitude
 	local rate: number? = nil
-	if distance > BEAT.hiddenFrom and offset:Dot(look) < distance * BEAT.hiddenDot then
+	local hiddenFrom = if s.bossId then BEAT.hiddenFromBoss else BEAT.hiddenFrom
+	if distance > hiddenFrom and offset:Dot(look) < distance * BEAT.hiddenDot then
 		rate = BEAT.hiddenRate
 	elseif s.bossId == nil and distance > BEAT.smooth then
 		rate = if distance > BEAT.mid then BEAT.farRate else BEAT.midRate
+	end
+	if
+		s.bossId == nil
+		and distance > BEAT.calmFrom
+		and (rate == nil or rate > BEAT.calmRate)
+		and calm(s, now, speed)
+	then
+		rate = BEAT.calmRate
 	end
 	-- (half a frame early rather than half a frame late)
 	if rate and waited + frame / 2 < 1 / rate then
@@ -1149,7 +1169,7 @@ local function step(dt: number)
 				s.renderSpeed = speed
 			else
 				s.renderSpeed = nil
-				local spent = beatOf(s, frame, eye, eyeLook)
+				local spent = beatOf(s, now, speed, frame, eye, eyeLook)
 				if spent then
 					bipedStep(s, rig, now, spent, speed)
 				end

@@ -595,7 +595,7 @@ function NpcRig.apply(rig: Rig, posed: NpcMotion.Posed)
 				continue
 			end
 			local pw = if d.parent then world[d.parent] or NpcPose.IDENTITY else NpcPose.IDENTITY
-			local r = NpcPose.toLocal(d.rest, NpcPose.mul(NpcPose.transpose(pw), w))
+			local r = NpcPose.toLocal(d.rest, NpcPose.mulInv(pw, w))
 			local o = if d.key == "Hips" then NpcPose.apply(NpcPose.transpose(d.rest), shift) else nil
 			RigJoints.set(
 				d.joint,

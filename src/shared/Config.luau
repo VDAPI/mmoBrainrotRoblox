@@ -648,8 +648,13 @@ local Config = {
 			midRate = 30,
 			farRate = 15,
 			hiddenRate = 8,
-			hiddenFrom = 25,
+			hiddenFrom = 14,
+			hiddenFromBoss = 40,
 			hiddenDot = 0.25,
+			-- a monster standing idle (no fight, no step, no action within calmAfter s), past calmFrom studs
+			calmRate = 20,
+			calmFrom = 25,
+			calmAfter = 3,
 		},
 		-- S117 (DESIGN-16 §8, looks only; the server's windups, areas and corpse time stay): the push of a hit on a
 		-- generated monster away from its attacker (body lean in rad, shift in studs at scale 1; Logic/Gait.hitLean),
@@ -1388,7 +1393,7 @@ local Config = {
 				plateEvery = 0.25,
 				fxRadius = 200,
 				npcRadius = 140,
-				npcRate = 60,
+				npcRate = 30, -- 2026-12-24 (lagi): 60 before; the `npcSmooth` nearest still move every frame
 				npcMax = 20,
 				npcSmooth = 8,
 				npcSmoothRadius = 60,

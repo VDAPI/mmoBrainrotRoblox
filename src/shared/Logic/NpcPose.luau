@@ -162,7 +162,7 @@ end
 -- rest^-1 * c * rest: a turn `c` in root axes as a joint's Transform (its own frame), `rest` its rest rotation in root
 -- space.
 function NpcPose.toLocal(rest: Mat, c: Mat): Mat
-	return NpcPose.mul(NpcPose.mul(NpcPose.transpose(rest), c), rest)
+	return NpcPose.mul(NpcPose.mulInv(rest, c), rest)
 end
 
 -- Deterministic 0..1 value of (n, seed).

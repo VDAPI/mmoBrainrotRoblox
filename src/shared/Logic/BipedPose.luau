@@ -748,8 +748,8 @@ function BipedPose.turnSubtree(world: World, key: string, turn: Mat)
 	end
 end
 
--- The joints' positions (root space) of a pose.
-function BipedPose.positions(skel: Skeleton, world: World, shift: Vec): { [string]: Vec }
+-- The joints' positions (root space) of a pose; `skip`: joints left out with everything below them.
+function BipedPose.positions(skel: Skeleton, world: World, shift: Vec, skip: { [string]: boolean }?): { [string]: Vec }
 	local bones = skel.bones
 	local out: { [string]: Vec } = {}
 	local function walk(key: string)
@@ -768,7 +768,9 @@ function BipedPose.positions(skel: Skeleton, world: World, shift: Vec): { [strin
 			end
 		end
 		for _, child in CHILDREN[key] or NONE do
-			walk(child)
+			if not skip or not skip[child] then
+				walk(child)
+			end
 		end
 	end
 	walk("Hips")

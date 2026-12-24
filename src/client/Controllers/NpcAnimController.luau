@@ -39,6 +39,11 @@ local NpcAnimController = {
 
 -- Seconds between two checks of the distance to the camera.
 local CULL_EVERY = 0.5
+-- 2026-12-24 (lagi): poses per second of an NPC behind the camera, past HIDDEN_FROM studs from it and more than
+-- acos(HIDDEN_DOT) off its look.
+local HIDDEN_RATE = 8
+local HIDDEN_FROM = 25
+local HIDDEN_DOT = 0.25
 -- Studs within which players are handed to an NPC's motion (to look at, to greet).
 local PEOPLE_RANGE = 22
 -- Seconds between two resolutions of the quest's way while talking.
@@ -340,13 +345,26 @@ function NpcAnimController.Start()
 		local talkingTo = NpcController.TalkingTo()
 		local now = os.clock()
 		local gathered = false
+		local camera = Workspace.CurrentCamera
+		local eye = if camera then camera.CFrame.Position else Vector3.zero
+		local look = if camera then camera.CFrame.LookVector else Vector3.zero
 		for _, entry in entries do
 			-- the NPC in the dialogue always moves (it is next to the player)
 			if not entry.near and talkingTo ~= entry.npcId then
 				continue
 			end
 			local spent: number
-			if entry.smooth or talkingTo == entry.npcId then
+			local offset = entry.root.Position - eye
+			local distance = offset.Magnitude
+			if talkingTo ~= entry.npcId and distance > HIDDEN_FROM and offset:Dot(look) < distance * HIDDEN_DOT then
+				-- `wait` runs on below zero past the normal beat: how long it has been kept waiting
+				entry.wait -= dt
+				spent = period - entry.wait
+				if spent < 1 / HIDDEN_RATE then
+					continue
+				end
+				entry.wait = period
+			elseif entry.smooth or talkingTo == entry.npcId then
 				-- every frame (with the time since the last pose of a slower beat it just left)
 				spent = dt + math.max(0, period - entry.wait)
 				entry.wait = period

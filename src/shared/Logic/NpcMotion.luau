@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- NPC animation (owner 2026-10-26: "after the monsters, the NPCs": alive, believable, varied, never robotic). The motion
 -- of a town NPC on the biped template (Logic/BipedPose controls, leg IK, the arms' canonical frame), in layers:
 -- 1. the role's stance (Data/NpcStyles: a guard upright with his weapon, a merchant relaxed, an elder stooped), the
@@ -81,6 +83,8 @@ local mul, apply = NpcPose.mul, NpcPose.apply
 local hash01 = NpcPose.hash01
 
 local SIDES = { "R", "L" }
+-- the hands' IK (NpcMotion.reach, resolve) reads no leg
+local NO_LEGS = { RightUpLeg = true, LeftUpLeg = true }
 local NO_POSE: { [string]: number } = {}
 -- The per-side names a frame reads and writes (no string building in the loop).
 type SideKeys = {
@@ -1470,7 +1474,7 @@ function NpcMotion.step(inst: Instance, input: Input): Posed
 			k += e.k
 		end
 		if k > 0.005 and not inst.keep[s] then
-			positions = positions or BipedPose.positions(inst.skel, world, shift)
+			positions = positions or BipedPose.positions(inst.skel, world, shift, NO_LEGS)
 			NpcMotion.reach(inst, world, positions :: any, s, list, math.min(1, k), c)
 		end
 	end

@@ -228,6 +228,7 @@ function class._evaluate<T>(
 
 	local oldValue = self._EXTREMELY_DANGEROUS_usedAsValue
 	local newValue: T
+	local asleep = false -- VAELTHORN PATCH, see the end of this function
 
 	if discontinuous then
 		-- Propagate changes in type instantly throughout the whole reactive
@@ -267,6 +268,7 @@ function class._evaluate<T>(
 		end
 		-- Sleep and snap to goal if the motion has decayed to a negligible amount.
 		if not isMoving then
+			asleep = true
 			for index = 1, self._activeNumSprings do
 				self._activeLatestP[index] = self._activeTargetP[index]
 			end
@@ -308,6 +310,23 @@ function class._evaluate<T>(
 		self._activeSpeed = nextFrameSpeed
 		stopwatch:zero()
 		stopwatch:unpause()
+		asleep = false
+	end
+
+	-- VAELTHORN PATCH (2026-12-24, docs/DECYZJE.md "lagi"): a spring at rest on its goal waits for the goal (or its speed
+	-- or damping) to change instead of the clock. The original never sleeps (the TODO above), so every spring of the
+	-- interface was worked out again every frame. tests/fusionpatch.spec.luau covers it.
+	if asleep then
+		stopwatch.dependentSet[self] = nil
+		self.dependencySet[stopwatch] = nil
+		depend(self, goal)
+		local speedState, dampingState = castToState(self._speed), castToState(self._damping)
+		if speedState ~= nil then
+			depend(self, speedState)
+		end
+		if dampingState ~= nil then
+			depend(self, dampingState)
+		end
 	end
 
 	-- Push update and check for similarity.
