@@ -13,9 +13,9 @@ C = {
     'cloth': ('#1F4A50', 'Fabric'), 'wood': ('#3A3230', 'Wood'), 'wax': ('#CDBD98', 'SmoothPlastic'),
     'flame': ('#FFA845', 'Neon', 1.15), 'soul': ('#3FD8C8', 'Neon', 1.3), 'wisp': ('#A8FFF0', 'Neon', 1.6),
     'ghost': ('#7FE8DC', 'Neon', 1.0),
-    'skullbone': ('#968E78', 'Limestone'), 'underbone': ('#5F5849', 'Limestone'), 'pit': ('#15171A', 'Slate'), 'gilt': ('#5B4B34', 'Metal'),
+    'skullbone': ('#968E78', 'Limestone'), 'underbone': ('#5F5849', 'Limestone'), 'pit': ('#15171A', 'Slate'), 'gilt': ('#8A5E2C', 'Metal'), 'gilt_d': ('#543517', 'Metal'),
     'oldwood': ('#251F1C', 'Wood'), 'dyed': ('#27403F', 'Fabric'), 'leather': ('#4B3227', 'Fabric'),
-    'day': ('#9FCBD4', 'Neon', .85), 'veil': ('#46D6C6', 'Neon', .9, .2), 'beam': ('#A9DDE6', 'Neon', .5, .02),
+    'rim': ('#4C5960', 'Slate'), 'day': ('#9FCBD4', 'Neon', .85), 'veil': ('#46D6C6', 'Neon', .9, .2), 'beam': ('#A9DDE6', 'Neon', .5, .02),
 }
 G = {}
 
@@ -26,7 +26,12 @@ MERGE = {
     'loculi': {'void': 'dark', 'bone': 'pale'}, 'ossarch': {'void': 'dark', 'pale': 'bone'}, 'skullwall': {'void': 'dark', 'pale': 'bone'},
     'bier': {'void': 'stone', 'dark': 'stone', 'pale': 'bone'}, 'armory': {'void': 'dark', 'iron': 'bronze'},
     'mourner': {'iron': 'dark'}, 'banner': {'iron': 'cloth'}, 'candles': {'dark': 'stone'}, 'arcade': {'pale': 'stone'}, 'bay': {'void': 'dark'}, 'kingbay': {'void': 'dark'},
-    'weepers': {'void': 'dark'},
+}
+# the same part in other colours: model -> {part: a colour of its own}. After the second screenshots: bone and wax near a lamp burn out to white
+TINT = {
+    'chandelier': {'bone': ('#7D725C', 'Limestone'), 'underbone': ('#544B3C', 'Limestone'), 'wax': ('#9C7443', 'Sand'), 'flame': ('#FF8A2C', 'Neon', 1.15)},
+    'brazier': {'flame': ('#FF8A2C', 'Neon', 1.15)}, 'soulshrine': {'wax': ('#9C7443', 'Sand'), 'flame': ('#FF8A2C', 'Neon', 1.15)},
+    'pavement': {'pale': ('#77848A', 'Limestone'), 'stone': ('#66737A', 'Slate'), 'dark': ('#525F66', 'Slate')},
 }
 NOW = ['']
 SH = [None]  # an extra move of everything drawn (rows of the same thing in one model)
@@ -478,7 +483,7 @@ def helm(M, eye='soul'):
     crown('pale', (0, 0, 3.5), 2.15, 2.5, 7, M, 2.35, .4)
 
 
-def mourner(kind=1, M=None, base=True, look=0):
+def mourner(kind=1, M=None, base=True, look=0, lamp=True):
     """a hooded stone figure, 15 high, its round hood bowed; 1: holds a lantern (warm), 2: an urn on the hip, 0: a bearer, arms up at its
     shoulders, its face turned by `look` degrees, the rim of the hood pale"""
     M = M or at()
@@ -496,7 +501,7 @@ def mourner(kind=1, M=None, base=True, look=0):
             tube('stone', [(k * 1.9, 0, 9.3), (k * 2.9, -.3, 6.9), (2.4, -2.3, 5.9) if k > 0 else (-2.7, -1.0, 4.6)], [.95, 1.05, .7 if k > 0 else 1.0], 7, M=M)
         else:  # wide sleeves meeting before the chest
             tube('stone', [(k * 1.9, 0, 9.3), (k * 2.3, -1.2, 7), (k * .7, -2.5, 6.6)], [.95, 1.1, .75], 7, M=M); hull('pale', [(k * 1.2, -2.2, 7.1), (k * 1.6, -2.4, 4.9), (k * 1.0, -1.6, 6.4), (k * .3, -2.8, 6.8), (k * .9, -2.7, 6)], M)
-    if kind == 1:
+    if kind == 1 and lamp:
         q = M @ at(0, -3.2, 3.4); lathe('iron', [(.9, 0), (1.05, .25), (.9, .3)], 6, q, False); cyl('flame', (0, 0, .3), .62, 1.7, 6, .7, q); lathe('iron', [(1.05, 2.0), (.95, 2.3), (.1, 3.1)], 6, q, False)
         for i in range(6):
             a = 2 * pi * i / 6; tube('iron', [(math.cos(a) * .88, math.sin(a) * .88, .2), (math.cos(a) * .88, math.sin(a) * .88, 2.1)], .09, 3, False, q, False)
@@ -616,7 +621,7 @@ def wellarch():
 
 
 def weepers():
-    """only in the hall of the well: three sleeping stone faces weep: threads of soul light run from their closed eyes into a trough (27 wide, 19 high)"""
+    """the back wall of the shrine: three sleeping stone faces weep: threads of soul light run from their closed eyes into a trough (27 wide, 19 high)"""
     slab('dark', (0, .4, -1), (28, 5, 2.4)); box('dark', (0, 1.6, 8.5), (26.6, 1.6, 17)); slab('stone', (0, -2.2, 1), (26, 3.4, 2.2), b=.2); slab('pale', (0, -3.4, 2.9), (26.4, 1.1, .7), b=.12); box('ghost', (0, -2.2, 3.15), (25, 1.8, .2))
     for i, (x, h, t) in enumerate(((-8.8, 0, -5), (0, 1.9, 0), (8.8, 0, 6))):
         M = at(x, 0, 6 + h, ry=t)
@@ -631,7 +636,20 @@ def weepers():
         for k in (-1, 1):  # the tears: from the closed eyes over the cheeks into the trough
             q = [M @ Vector((k * (1.35 + d), y, z)) - Vector((0, 0, 0)) for d, y, z in ((0, -2.4, 3.35), (.1, -1.85, 2.0), (.0, -1.75, .3))]; e = q[-1]
             tube('ghost', q + [Vector((e.x - k * .1, -2.1, e.z - 1.2)), Vector((e.x - k * .1, -2.2, 3.1))], [.1, .17, .2, .16, .3], 5)
-    slab('stone', (-8.8, -.2, 15.3), (10, 4, 1)); slab('stone', (8.8, -.2, 15.3), (10, 4, 1)); slab('pale', (0, -.3, 17.2), (10.6, 4.6, 1.1))
+    slab('stone', (-8.8, -.2, 15.3), (10, 4, 1)); slab('stone', (8.8, -.2, 15.3), (10, 4, 1)); slab('pale', (0, -.3, 16.4), (10.6, 4.6, 1.3))
+
+
+def soulshrine():
+    """the main thing of the Well of Souls on the axis of the west door, 79 wide, 35 high: three weeping faces in their apse, before them a
+    sleeping king on his tomb, two hooded mourners a step forward and turned to the way in; origin = the middle of the tomb"""
+    slab('dark', (0, 3, -1), (50, 17, 1.9), b=.3); slab('stone', (0, 5, .9), (45, 12, 1.1), b=.3)
+    SH[0] = at(0, 13.6, 2.2, s=(1.7, 1.55, 1.66)); weepers()
+    SH[0] = at(0, .4, 2.4, rz=90, s=1.5); tomb()
+    for k in (-1, 1):
+        SH[0] = at(k * 34, -8.6, .3, rz=k * -26, s=2.05); mourner(2 if k > 0 else 1, lamp=False)
+    SH[0] = None
+    for k, n in ((-1, 7), (1, 5)):
+        candles((k * 15.2, -2.2, 2.0), n, 2.2, 31 + k, (1.8, 4.6), k=1.7)
 
 
 # ------------------------------------------------------------------------------------------------- the ossuary
@@ -679,18 +697,19 @@ def ossarch():
 
 
 def chandelier():
-    """hangs over the ossuary: three rings of bones and skulls with candles, a chain sunk in the vault (24 wide, z 15.5..39)"""
-    for r, z, n in ((11.5, 17.6, 12), (7.4, 22, 8), (3.6, 26, 5)):
+    """hangs high over the ossuary, clear of the alcove behind it: three rings of old bones and skulls with candles, a chain sunk in the
+    vault (22 wide, z 20..39.5); skulls and knuckles in one tone, the long bones in a darker one"""
+    for r, z, n in ((9.4, 22.4, 11), (6.2, 25.7, 7), (3.2, 28.5, 5)):
         P = [(math.cos(2 * pi * j / 18) * r, math.sin(2 * pi * j / 18) * r, z) for j in range(19)]
-        tube('iron', P, .4, 4, False, caps=False)
+        tube('iron', P, .36, 4, False, caps=False)
         for i in range(n):
             a = 2 * pi * i / n; q = at(math.cos(a) * r, math.sin(a) * r, z, rz=math.degrees(a) + 90)
-            skull((0, 0, -2.2), 1.25, 0, q); candle((0, 0, .2), 1.5, .34, q)
+            skull((0, 0, -2.0), 1.1, 0, q); candle((0, 0, .4), (1.5, 1.1, 1.8)[i % 3], .34, q)
             b = a + pi / n; m = lambda d, h: (math.cos(b) * d, math.sin(b) * d, z + h)
-            tube('bone', [m(r - 1.5, .3), m(r + 1.7, .5)], [.3, .3], 5); [ball('bone', m(r + 1.8, .5 + e), .45, 4, 2) for e in (-.25, .25)]
+            tube('underbone', [m(r - 1.2, .1), m(r + .2, .35), m(r + 1.4, .2)], [.34, .24, .34], 5); [ball('bone', m(r + 1.6, .2 + e), .42, 4, 2) for e in (-.24, .24)]
     for i in range(6):
-        a = 2 * pi * i / 6; c, s = math.cos(a), math.sin(a); tube('iron', [(c * 11.5, s * 11.5, 17.6), (c * 7.4, s * 7.4, 22), (c * 3.6, s * 3.6, 26), (0, 0, 31)], .16, 3, False)
-    tube('iron', [(0, 0, 30.6), (0, 0, 39)], .3, 5); lathe('iron', [(.4, 34.6), (1.9, 35.6), (2.3, 37.4)], 7, None, False)
+        a = 2 * pi * i / 6; c, s = math.cos(a), math.sin(a); tube('iron', [(c * 9.4, s * 9.4, 22.4), (c * 6.2, s * 6.2, 25.7), (c * 3.2, s * 3.2, 28.5), (0, 0, 31.6)], .16, 3, False)
+    tube('iron', [(0, 0, 31.2), (0, 0, 39.5)], .3, 5); lathe('iron', [(.4, 32.6), (1.7, 33.6), (2.2, 37)], 7, None, False)
 
 
 # ----------------------------------------------------------------------------------- barracks, sanctum, small things
@@ -798,6 +817,28 @@ def skullfield(X, Y, Z):
     return whole, np.maximum(d, Y - 7.5)
 
 
+def greatcrown(M, rx=9.1, ry=9.9, n=9, gone=(1, 6)):
+    """a heavy old crown: a hoop 1.7 thick with a rolled lip above and below, a stud under every tine; the tines are ridged leaves with a
+    ball on the tip, two of them broken off; two tones of old gold"""
+    P = lambda a, z, k: (math.cos(a) * (rx + k), math.sin(a) * (ry + k), z)
+    N = 26
+
+    def hoop(m, prof):
+        L = len(prof); V = [P(2 * pi * j / N, z, k) for k, z in prof for j in range(N)]
+        add(m, V, [(i * N + j, i * N + (j + 1) % N, (i + 1) % L * N + (j + 1) % N, (i + 1) % L * N + j) for i in range(L) for j in range(N)], False, M)
+    hoop('gilt_d', ((.1, .5), (.1, 3.3), (-1.6, 3.3), (-1.6, .5))); hoop('gilt', ((.85, .25), (.55, .95), (-1.4, .95), (-1.4, 0), (.45, -.25))); hoop('gilt', ((.85, 3.35), (.45, 3.8), (-1.5, 3.8), (-1.5, 2.9), (.55, 2.75)))
+    for j in range(n):
+        a = 2 * pi * (j + .0) / n - pi / 2; d = pi / n * .7; h = 9.4 if j % 2 == 0 else 7.6; b = j in gone
+        f = lambda m, Q: hull(m, [P(a + u * d, z, k) for u, z, k in Q], M)
+        if b:  # a jagged stump
+            f('gilt_d', ((-1, 3.6, .1), (1, 3.6, .1), (-1, 3.6, -1.3), (1, 3.6, -1.3), (-.8, 5.4, 0), (.3, 4.4, .1), (.9, 4.9, -.4), (-.6, 5, -1.1)))
+        else:
+            f('gilt_d', ((-1, 3.6, .1), (1, 3.6, .1), (-1, 3.6, -1.3), (1, 3.6, -1.3), (-1.12, 4.9, .2), (1.12, 4.9, .2), (-1.0, 4.9, -1), (1.0, 4.9, -1), (0, h, .5), (0, h, -.3)))
+            f('gilt', ((-.62, 3.8, .2), (.62, 3.8, .2), (-.7, 5, .3), (.7, 5, .3), (0, 4.2, 1.15), (0, 5.2, 1.25), (0, h - 1.2, .8)))
+            ball('gilt', P(a, h + .35, .2), .72, 6, 4, M)
+        ball('gilt', P(a, 1.9, .2), (.8, .8, .62), 5, 2, M, False)
+
+
 def crownskull():
     """the crowned skull of the sanctum, 22 wide, 27 high, standing free on its step: carved in depth (field -> mesh): sockets 6 studs
     deep, the outer layer flaked off over the left brow, cracks; three tones: bone, the layer under it, the dark inside; a tarnished
@@ -805,7 +846,7 @@ def crownskull():
     import numpy as np
     st = .36; V, F = nets(lambda x, y, z: skullfield(x, y, z)[1], (-11, -10.5, 1), (11, 9, 23.5), st)
     me = bpy.data.meshes.new('s'); me.from_pydata([tuple(v) for v in V], [], F); o = bpy.data.objects.new('s', me); bpy.context.scene.collection.objects.link(o)
-    n = sum(len(f) - 2 for f in F); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = 3000 / n; d.use_collapse_triangulate = True
+    n = sum(len(f) - 2 for f in F); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = 2300 / n; d.use_collapse_triangulate = True
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); W = [v.co.copy() for v in ev.vertices]; T = [tuple(p.vertices) for p in ev.polygons]
     bpy.data.objects.remove(o)
     mid = np.array([sum((W[i] for i in t), Vector()) / 3 for t in T]); deep = -skullfield(*mid.T)[0]
@@ -819,8 +860,14 @@ def crownskull():
     for i in range(10):  # the upper teeth on their arc, worn, two missing
         a = math.radians(-68 + 136 * i / 9); h = (.5, .75, .9, 0, 1.0, 1.1, .85, .95, 0, .5)[i]
         if h: slab('skullbone', (math.sin(a) * 3.7, -3.3 - math.cos(a) * 3.3, 3.0 - h), (.86, .8, h + 1.2), M, .14, (0, 0, math.degrees(a)))
-    crown('gilt', (0, 2.2, 17.6), 8.5, 7.4, 9, M @ at(rx=3), 9.3, 1.0, gone=(1, 6))
+    greatcrown(M @ at(0, 2.2, 17.3, rx=3))
     slab('dark', (0, .8, -1), (23, 15, 2.2), b=.5); slab('dark', (0, .4, 1.1), (15, 11, 1.4), b=.4)
+    # the hollow it is set in: black behind, a rough lip of rock a stud or two before it all round, so that a shadow frames the bone
+    lathe('pit', [(17.5, 0), (15.5, 5), (9, 9.5), (.1, 11)], 14, at(0, 2, 14.5, rx=-90, s=(1, 1.08, 1)), False)
+    r = random.Random(21)
+    for i in range(13):
+        a = math.radians(-24 + 228 * i / 12); q = r.uniform(4.2, 5.4)
+        rock('dark' if i % 3 else 'rim', (math.cos(a) * 16.8, r.uniform(-1.6, .6), 14 + math.sin(a) * 17.6), (q, 5.2, q * .95), 40 + i, 9)
     for i, (x, y, q) in enumerate(((-8.6, -4.6, 1.5), (-6.2, -5.9, .9), (7.4, -5.2, 1.2), (9.2, -2.6, 1.8), (-9.6, -1.2, 1.9))):
         rock('dark', (x, y, 1.4), (q, q * .8, q * .8), i, 9)
 
@@ -922,6 +969,23 @@ def floorstrip():
             box('stone' if (i + j) % 3 else 'dark', (-6.3 + w * (j + .5), y + .0, -.4 + r.uniform(-.04, .04)), (w - .22, 4.05, 1.3), rot=(0, 0, r.uniform(-1, 1)))
 
 
+def pavement():
+    """the worn floor of the drill hall, 46 by 60, 0.3 high: flags in three close tones, whole in the middle, broken off and thinned out
+    towards the edges"""
+    r = random.Random(14); y = -30
+    while y < 29:
+        h = r.uniform(4.4, 6.2); x = -23 + r.uniform(-2, 1)
+        while x < 22:
+            w = r.uniform(4.6, 8.8); cx, cy = x + w / 2, y + h / 2; e = max(abs(cx) / 23, abs(cy) / 30, math.hypot(cx / 27, cy / 35)); x += w
+            if e > .72 and r.random() < (e - .66) * 2.1: continue
+            z = .24 + r.uniform(-.1, .06); g = .14; q = r.uniform(.3, 1.1) if r.random() < .45 else .1
+            P = [(-w / 2 + g, -h / 2 + g), (w / 2 - g - q, -h / 2 + g), (w / 2 - g, -h / 2 + g + q), (w / 2 - g, h / 2 - g), (-w / 2 + g, h / 2 - g)]
+            M = at(cx, cy, 0, rz=r.uniform(-1.4, 1.4)); k = len(P); t = r.random()
+            add('stone' if t < .5 else 'dark' if t < .78 else 'pale', [(a * f, b * f, c) for c, f in ((-.7, 1), (z - .09, 1), (z, .95)) for a, b in P],
+                [(i + j * k, (i + 1) % k + j * k, (i + 1) % k + (j + 1) * k, i + (j + 1) * k) for j in range(2) for i in range(k)] + [tuple(range(2 * k, 3 * k))], False, M)
+        y += h
+
+
 def roundel():
     """the seal of the house in the floor, 34 across, 0.35 high: a ring, the crown over the lozenge"""
     n = 28
@@ -949,9 +1013,9 @@ def spearhead():
 
 MODELS = {
     'aisle': aisle, 'aisle_02': lambda: aisle(True), 'columns': columns, 'bay': bay, 'kingbay': kingbay, 'rib': rib, 'rib_02': rib2, 'gateway': gateway, 'gallery': gallery, 'loculi': loculi, 'knight': knight,
-    'mourner': mourner, 'mourner_02': lambda: mourner(2), 'tomb': tomb, 'canopy': canopy, 'cortege': cortege, 'soulwell': soulwell, 'wellarch': wellarch, 'weepers': weepers,
+    'mourner': mourner, 'mourner_02': lambda: mourner(2), 'tomb': tomb, 'canopy': canopy, 'cortege': cortege, 'soulwell': soulwell, 'wellarch': wellarch, 'soulshrine': soulshrine,
     'skullwall': skullwalls, 'ossarch': ossarch, 'chandelier': chandelier, 'armory': armory, 'bier': biers, 'crownskull': crownskull, 'library': library,
-    'candles': candlesgroup, 'brazier': brazier, 'banner': banner, 'oculus': oculus, 'floorstrip': floorstrip, 'floorstrip_02': floorstrip2, 'roundel': roundel, 'nameless': nameless, 'spearhead': spearhead,
+    'candles': candlesgroup, 'brazier': brazier, 'banner': banner, 'oculus': oculus, 'floorstrip': floorstrip, 'floorstrip_02': floorstrip2, 'roundel': roundel, 'pavement': pavement, 'nameless': nameless, 'spearhead': spearhead,
 }
 
 
@@ -965,7 +1029,7 @@ def export(name):
     bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); NOW[0] = name; MODELS[name](); total = big = 0
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
     for m, (V, F) in G.items():
-        d = C[m]; me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F])
+        d = TINT.get(name, {}).get(m) or C[m]; me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F])
         me.polygons.foreach_set('use_smooth', [s for _, s in F]); me.update()
         if m not in ('veil', 'beam', 'cloth'):  # closed parts: normals outside
             b = bmesh.new(); b.from_mesh(me)

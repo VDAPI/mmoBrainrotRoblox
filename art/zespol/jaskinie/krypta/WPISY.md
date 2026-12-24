@@ -70,3 +70,16 @@ Zostają: OreVeins (50), CryptGate (21, rama wyjścia), SealLintel (21) i brama 
 - Żyły rudy są losowane po kolei, więc zwolnienie miejsca pod królem (mały `pit` pod cokołem) przesunęło 8 z 10 żył w całej krypcie; mały `pillar` w filarze
   koszar odsuwa żyłę od filara. Kolizje `kingbay` i `canopy` ręcznie w `cave_models.py`; niski stopień z przodu bez kolizji.
 - Razem 400 siatek, bez `fine` 335 (równo limit), 55,7 tys. unikalnych trójkątów, 27 świateł. Import `cave_pack_crypt_01.glb` razem z kodem.
+
+## R06 (po drugich zrzutach z gry): sale 4, 5, 6, 8
+- Sala 4: główne światło (ciepłe, 3,2) stoi przed wielką tarczą, światła koszy słabsze (2,2 → 1,4, zasięg 40 → 28) i przesunięte od gołej ściany ku tarczom.
+  `pavement` (nowy, `fine`, bez kolizji): stare płyty 46 × 60 st., 0,3 st. nad podłogą, trzy tony, rzedną ku brzegom.
+- Sala 5: `soulshrine` (nowy, 7 siatek) na osi zachodnich drzwi: trzy płaczące twarze w niszy, śpiący król na sarkofagu, dwoje żałobników krok bliżej; 1,5–1,7 raza
+  większe niż dawne osobne rzeczy, dwa chłodne światła i jedno ciepłe. Zastępuje `weepers` (usunięty), `tomb` i cztery `mourner_02` w tej sali; po bokach `loculi`.
+- Sala 6: `chandelier` od nowa: dół na 20 st. (było 14,7), średnica 22 (było ok. 32), kość w dwóch ciemniejszych tonach, woskowe świece; światło niżej i słabsze (2,2 → 1,5).
+- Sala 8: `crownskull`: korona z grubą obręczą, wałkami, guzami i graniastymi zębami, stare złoto w dwóch tonach; czaszka 1,17 (było 1,08) w skalnym wykuciu z czarnym tłem;
+  światło zamiast turkusu prawie białe, żeby złoto nie było oliwkowe.
+- `CaveShapes`: dwie nisze za grupą w sali 5; nisza czaszki szersza, wyższa i sięga do sali (próg stropu ucinał koronę). Żyły rudy bez zmian (wszystkie 10).
+  `tests/fixtures/caveShapes.luau` odświeżone. Kolizje `soulshrine` i `crownskull` ręcznie w `cave_models.py`.
+- `TINT` w `build.py`: własne kolory części jednego modelu (kość, wosk, płomień) bez zmiany nazw siatek.
+- Razem 395 siatek (było 400), bez `fine` 327 (było 335), 59,9 tys. unikalnych trójkątów (limit 60), 27 świateł. Import `cave_pack_crypt_01.glb` razem z kodem.

@@ -147,7 +147,10 @@ BOXES = {
     + [(x - 7.5, -6.2, -1, x + 7.5, 6.2, 14) for x in (-15.5, 15.5)],
     'cave_crypt_columns_01': [(x - 4, -4, -1, x + 4, 4, 16) for x in (-35, 0, 35)],
     # the skull on its step (seen from the front, its back in the rock); the armoury: its wall, the racks, the leaning shields
-    'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14)],
+    'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14), (-21, -4, -1, -10.5, 8, 14), (10.5, -4, -1, 21, 8, 14)],
+    # the group at the Well of Souls: the steps with the faces, the tomb, the two mourners
+    'cave_crypt_soulshrine_01': [(-24, 7, -1, 24, 16, 14), (-12.5, -6.5, -1, 12.5, 7, 9)]
+    + [(x - 5.6, -14, -1, x + 5.6, -2, 14) for x in (-34, 34)],
     'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
     # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
     # them, the lantern and mooring posts
