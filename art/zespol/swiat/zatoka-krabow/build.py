@@ -1330,11 +1330,15 @@ def tri(m, a, b_, c):
     b.faces.new([b.verts.new(X() @ Vector(p)) for p in (a, b_, c)])
 
 
+CRAGS = []      # every boulder laid by `crag`: (group, centre, half sizes, turn); the kit's collision reads it
+
+
 def crag(c, s, seed, n=20, rot=(0, 0, 0), mats=ROCKS, sq=0.7, floor=None, wet=0.8, light='skala3', cut=None):
     """One huge angular boulder: a squarish hull whose facets take their tone from where they look (light tops, dark wet
     feet). floor: nothing under this height."""
     rr = random.Random(seed)
     M = X() @ mtx(c, rot)
+    CRAGS.append((G, tuple(M.translation), tuple(s), rot[2]))
     pts = []
     f = lambda v: math.copysign(abs(v) ** sq, v)
     for i in range(n):
@@ -1531,12 +1535,18 @@ def cliffs2():
             inn = (Vector((0, -8, 0)) - p).normalized()
             q = p + inn * rr.uniform(0.6, 2.4) + Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), 0))
             s = rr.uniform(1.3, 2.7)
+            if math.hypot(q.x + 28, q.y + 46) < 7.5:       # the monsters' way out of their plaza stays open
+                q = p - inn * 1.8
+            if -22 < q.x < 9 and q.y < -48:                # and the way in
+                q, s = p - inn * 1.6, min(s, 1.7)
             crag((q.x, q.y, gz(q.x, q.y) + s * 0.25), (s * rr.uniform(1.0, 1.4), s, s * rr.uniform(0.7, 1.0)), 900 + i + 50 * side, 12, (rr.uniform(-0.3, 0.3), 0, rr.uniform(0, 3)))
         # the two ends of each run closed by a great boulder
         for p, s, h in ((cols[0], 5.6, 6.6 if side < 0 else 5.2), (cols[-1], 5.6, 5.2 if side < 0 else 6.6)):
             t = Vector((0, -8, 0))
             o = (p - t).normalized()
             q = p + o * 5.0
+            if q.y < -50:           # the gully keeps its width
+                q.x += 1.9 * side
             crag((q.x, q.y, min(gz(p.x, p.y), 2.0) + 1.2), (s, s * 0.95, h), 990 + int(p.x), 18, (0.1, 0.12, rr.uniform(0, 3)))
             turf((q.x, q.y), s * 0.6, min(gz(p.x, p.y), 2.0) + 1.2 + h * 0.93, 995 + int(p.x), 8, rise=0.6, hang=1.2)
     # the gully's shoulders (v01's places): weathered outcrops
@@ -1655,16 +1665,17 @@ def bar_wreck():
                 p2 = Vector((18.4 + 0.12 * z, s * 0.35, z + 0.8))
                 beam('mokry' if j == 0 else 'stare2', p0, p1, 1.2, 0.26)
                 beam('mokry' if j == 0 else 'stare2', p1, p2, 1.2, 0.26)
-        log('stare', (-3.0, 0.4, 0.8), (-6.4, -1.6, 12.6), 0.55, 6, 0.4)          # the mast's stump, rags and shrouds
-        beam('stare2', (-8.6, -3.4, 9.6), (-3.2, 0.6, 10.9), 0.34)
-        for k, (u, l) in enumerate(((0.1, 3.4), (0.34, 5.2), (0.58, 2.6), (0.8, 4.2))):
-            a = Vector((-8.6, -3.4, 9.6)).lerp(Vector((-3.2, 0.6, 10.9)), u)
-            b_ = Vector((-8.6, -3.4, 9.6)).lerp(Vector((-3.2, 0.6, 10.9)), u + 0.2)
-            lo = (a + b_) / 2 + Vector((0.5 * (k % 2) - 0.2, 0.5, -l))
-            for f in ((a, b_, lo), (b_, a, lo)):
-                tri('plotno2' if k % 2 else 'plotno', *f)
-        for s, x in ((1, -9.4), (-1, 1.1)):
-            rope((-6.3, -1.5, 12.0), (x, s * 5.2, 8.6), 0.8, 0.14)
+        log('stare', (-3.0, 0.4, 0.6), (-5.4, -2.6, 6.2), 0.62, 7, 0.52)          # the mast snapped low, its splinters
+        for k, (dx, dy, l) in enumerate(((0.2, 0.2, 1.7), (-0.25, 0.1, 1.1), (0.0, -0.3, 1.4))):
+            hull('sloj', [(-5.4 + dx + ex_, -2.6 + dy + ey_, 6.0) for ex_ in (-0.2, 0.2) for ey_ in (-0.2, 0.2)] + [(-5.6 + dx * 1.6, -2.9 + dy, 6.2 + l)])
+        log('stare2', (-13.0, 1.8, 1.0), (1.4, 3.4, 1.5), 0.5, 6, 0.36)          # the rest of it lying along the hold
+        for k, (x, s, z) in enumerate(((-9.4, 1, 6.6), (-12.9, -1, 5.6))):       # rags of sail caught on two frames
+            a, b_ = Vector((x - 0.6, s * 5.7, z)), Vector((x + 3.2, s * 5.9, z + 0.5))
+            for u, l in ((0.0, 3.2), (0.36, 4.4), (0.7, 2.4)):
+                p0, p1 = a.lerp(b_, u), a.lerp(b_, u + 0.34)
+                lo = (p0 + p1) / 2 + Vector((0.4, 0.5 * s, -l))
+                for f in ((p0, p1, lo), (p1, p0, lo)):
+                    tri('plotno2' if u else 'plotno', *f)
         for k in range(8):               # weed hanging from the frames
             x, s = -16.4 + 3.5 * rr.randint(0, 8), rr.choice((-1, 1))
             y, z, l = s * rr.uniform(3.6, 5.2), rr.uniform(3.4, 5.6), rr.uniform(1.8, 3.2)
