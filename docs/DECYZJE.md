@@ -8771,3 +8771,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   z Blendera), a podłogę areny oświetlają dwie lampy nad nią (`fill` w `tools/kit/boss_halls.py`); limit lamp sali: 12.
 - Portal wyjścia stoi w z 90 (Morvane 82): kapliczka ma 21 studów głębokości i kamera przy wejściu stała w niej.
 - `/boss cast <boss> [id]` woła wybrany cios lub zdarzenie; w Studio bez klawiatury `ServerStorage.AdminCall`.
+
+## 2026-12-24 questy: poprawki po obejrzeniu w Studio
+- Znak śnieżynki przy wilku widzi też postać, która `firstHunt` już oddała (stan po użyciu zostaje na stałe, jak wszędzie); przed użyciem go nie ma.
+- „Zielone sześciany” to kępki trawy z `DecorController` (stojące klocki, widoczne tam, gdzie teren nie ma własnej trawy): teraz cienkie,
+  pochylone kliny, na wszystkich mapach. Na łacie śniegu w Łąkach nic nie rośnie.
+- Ogier: polana na wyżynie nad jarem (578, 147) zamiast szczeliny pod skałą. Przed założeniem uprzęży koń bez siodła i uzdy, po założeniu z nimi;
+  koń bez rzędu to osobna siatka (`gear_mountskin_horse_bare`), bez jej importu zostaje osiodłany.
+- Trzecia tarcza Straży na północnym końcu muru (569, 528). Kryształ na jeziorze ciemnoniebieski z fioletowym sercem.

@@ -32,13 +32,13 @@ describe("QuestThings", function()
 		expect(table.find(MeadowsTerrain.MATERIALS, "Snow") ~= nil).toBe(true)
 	end)
 
-	it("keeps the stallion while its quest runs", function()
+	it("keeps the stallion while its quest runs, bare until the harness is on it", function()
 		local quests: any = { side = { active = {}, done = {} } }
 		expect(kindAt(quests, "wild_stallion")).toBe(nil)
 		quests.side.active.side_stable_stallion = { progress = { 0, 0 }, used = {} }
 		expect(kindAt(quests, "wild_stallion")).toBe("stallion")
 		quests.side.active.side_stable_stallion = { progress = { 1, 0 }, used = { "wild_stallion" } }
-		expect(kindAt(quests, "wild_stallion")).toBe("stallion")
+		expect(kindAt(quests, "wild_stallion")).toBe("stallionTacked")
 		quests.side.active, quests.side.done = {}, { side_stable_stallion = true }
 		expect(kindAt(quests, "wild_stallion")).toBe(nil)
 	end)
