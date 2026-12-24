@@ -499,3 +499,13 @@ Import 3D w Studio, OBA pliki (jeden model w dwóch częściach, stają w tym sa
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez plików stoją dawny szkielet i obelisk z gry.
 Teren (niecka 3,6 pod płaskowyżem, równy grunt pod tarasem) i koniec Kościanego Szlaku zmieniają się z plikami i bez.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24, nowe wersje trzech modeli Lodowych Szczytów; dopiero PO ocenie właściciela)
+
+Import 3D w Studio (te same nazwy co dotąd: najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world):
+  world_mammoth_graveyard_01.glb  Cmentarzysko Mamutów v02: 30 511 trójkątów, 36 siatek (największa 6 715)
+  world_giant_statues_01.glb      Posągi Olbrzymów v02 (szczyt Szlaku Olbrzymów): 31 963 trójkątów, 26 siatek (największa 6 163)
+  world_ice_watch_01.glb          Lodowa Strażnica v02: 31 915 trójkątów, 28 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w grze są już z v02, więc pliki
+wgrać razem z tą wersją kodu (stara siatka z nowymi kolizjami nie pasuje).

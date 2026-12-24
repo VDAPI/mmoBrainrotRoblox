@@ -402,22 +402,22 @@ SPECS = {
             cyl((0.4, 1.2), 0.7, (8.0, 13.0)),  # the hawthorn's trunk
         ],
     },
-    # Lodowe Szczyty: the Ice Watch (v01), the order's ruined fortress on the knoll; the gate (17 x 14.5 under the
+    # Lodowe Szczyty: the Ice Watch (v02), the order's ruined fortress on the knoll; the gate (17 x 14.5 under the
     # portcullis) faces -Y, the patrol road's square runs round it, the courtyard (y 13 .. 27) is the defenders' camp.
     'world_ice_watch_01': {
-        'art': 'lodowa-straznica/v01.glb', 'source': 'swiat.lodowa-straznica v01',
+        'art': 'lodowa-straznica/v02.glb', 'source': 'swiat.lodowa-straznica v02',
         'rename': prefixed('straz'),
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'k_v': 'Slate', 'fuga': 'SmoothPlastic',
                  'szczelina': 'SmoothPlastic', 'skala': 'Rock', 'skala2': 'Rock', 'lod': 'Glass', 'lod2': 'Glass',
-                 'dach': 'Slate', 'listwy': 'Slate'},
+                 'dach': 'Slate', 'listwy': 'Slate', 'posag': 'Slate', 'zbroja': 'Metal', 'zbroja2': 'Metal'},
         'transparent': {'straz_lod': 0.2, 'straz_lod2': 0.2},
-        # the lantern post at the road's bend (x -11, y -30) would stand on the patrol road's crossing
-        'cut': [((-14.5, -8.0), (-32.5, -27.5), (-5, 12))],
         'lamps': {'straz_ogien': (20, 1.4), 'straz_okno': (14, 1.0)},
         'lights': [
             light((-1.5, 18.5, 2.5), 24, 1.6, '#FF9447', lamp=False),  # the defenders' fire in the courtyard
             light((-31.5, 2.0, 9.0), 14, 0.8, '#78DCFF', lamp=False),  # the crystals in the breach
             light((36.5, 6.0, 8.0), 14, 0.8, '#78DCFF', lamp=False),  # and in the fallen tower
+            light((-12.8, 57.0, 7.4), 24, 1.6, '#8FDCFF', lamp=False),  # the cold fires behind the keep (v02)
+            light((6.8, 57.0, 7.4), 24, 1.6, '#8FDCFF', lamp=False),
         ],
         'fx': [{'kind': 'fire', 'p': (-1.5, 18.5, 1.0)}],
         'collide': [
@@ -432,13 +432,24 @@ SPECS = {
             box((-24, 18), (27, 49), (0, 46)),  # the keep
             cyl((-27, 29.5), 8.4, (0, 57)),  # the intact round tower
             cyl((36.5, 6), 8.0, (0, 20)),  # the fallen one
-            box((46, 58), (22, 42), (0, 34)),  # the crag and the frozen fall
-            box((48, 64), (38, 54), (0, 50)),
-            box((67, 81), (23, 45), (0, 44)),
-            box((67, 77), (9, 19), (0, 22)),
-            box((46.5, 53.5), (12, 20), (0, 16)),
-            box((55, 73), (45, 59), (0, 58)),
-            box((75, 85), (15, 29), (0, 30)),
+            # the crag's rocks (v02: a broad foot, narrower over it) and the frozen fall between them
+            box((43.8, 60.2), (18.4, 45.6), (-1.0, 10.7)),
+            box((45.5, 58.5), (21.1, 42.9), (10.7, 29.1)),
+            box((45.1, 66.9), (35.1, 56.9), (-1.0, 15.7)),
+            box((47.3, 64.7), (37.3, 54.7), (15.7, 42.8)),
+            box((64.4, 81.8), (19.0, 43.2), (-1.0, 13.9)),
+            box((66.4, 81.6), (22.1, 45.9), (13.9, 37.6)),
+            box((65.2, 78.8), (7.2, 20.8), (-1.0, 6.9)),
+            box((66.6, 77.4), (8.6, 19.4), (6.9, 18.8)),
+            box((45.2, 54.8), (10.5, 21.5), (-1.0, 5.0)),
+            box((46.2, 53.8), (11.7, 20.3), (5.0, 13.7)),
+            box((51.7, 71.5), (42.4, 60.1), (-1.0, 18.3)),
+            box((54.2, 73.8), (44.4, 59.6), (18.3, 49.6)),
+            box((73.2, 86.8), (12.4, 31.6), (-1.0, 9.4)),
+            box((74.6, 85.4), (14.4, 29.6), (9.4, 25.6)),
+            box((54.5, 74.0), (13.4, 30), (0, 10)),
+            box((56, 72), (17, 30), (10, 22)),
+            box((57, 71), (20, 34), (22, 47)),
             box((-13.8, -11.2), (-10.8, -8.2), (-1, 4)),  # the braziers' posts
             box((11.2, 13.8), (-10.8, -8.2), (-1, 4)),
             box((-27.4, -20.6), (-2.6, -1.4), (0, 8.6)),  # the weapon rack
@@ -446,6 +457,21 @@ SPECS = {
             box((15.2, 18.2), (-11.8, -6.2), (0, 2.4)),
             box((17.2, 25.8), (-18.6, -15.4), (0, 3.4)),  # the sledge
             cyl((-1.5, 18.5), 2.2, (0, 2.5)),  # the courtyard's fire
+            box((-20.2, -17.8), (-12.7, -10.3), (-1, 8.4)),  # the lantern pillars (v02)
+            box((29.3, 31.7), (-12.7, -10.3), (-1, 8.4)),
+            box((-49.5, -44.5), (40, 42.6), (-3, 12.5)),  # the side wall's broken end
+            box((-49, -45), (42.6, 45.4), (-3, 8)),
+            box((-48.8, -45.1), (45.4, 48.6), (-3, 3.6)),
+            # the keep's rear: the buttresses, the stone knights' plinths, the portal's steps and its ice, the bowls' posts
+            *[box((u - 1.5, u + 1.5), (49, 53.4), (-1, 9.5)) for u in (-22.6, -9.6, 3.6, 16.6)],
+            *[box((c - 2, c + 2), (49, 52.4), (-0.5, 8)) for c in (-16.1, 10.1)],
+            box((-8.6, 2.6), (49, 52.4), (-0.4, 0.55)),
+            box((-7.4, -4.4), (49, 52), (0.5, 8)),
+            box((-0.8, 1.6), (49, 52), (0.5, 8)),
+            *[box((x - 1.5, x + 1.5), (55.5, 58.5), (-1, 5.5)) for x in (-12.8, 6.8)],
+            # the frozen knights (KNIGHTS)
+            *[cyl(c, 1.9, (-0.5, 5.6)) for c in ((52.6, -3.4), (59.5, 1.4), (84.6, -5.2), (74.3, 0.7), (45.5, -9.0),
+                                                 (-21.5, 67.0), (18.5, 69.0))],
         ],
     },
     # Lodowe Szczyty: the Ruins of the Dragon Temple (v01, swiat.smocza-swiatynia): the origin is the snow before the
@@ -859,8 +885,10 @@ def build(name, spec):
     relief = ground_relief(objs, spec['relief']) if spec.get('relief') else None
     if GLB:
         tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    # (a place over one mesh's budget as a whole: the most of one of its meshes, as build_camp writes it)
+    mesh_max = max(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs) if tris > 20000 else None
     write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide,
-                       'relief': relief})
+                       'mesh_max': mesh_max, 'relief': relief})
     print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'lights', len(lights), 'collide', len(collide), 'box',
           [round(v, 1) for v in lo], [round(v, 1) for v in hi])
 
@@ -3021,7 +3049,7 @@ def mammoth_collision(objs, spec):
     NE, W open; the floor's low drifts walked over), the colossal skull's dome and its arching tusks low near their
     roots (the walk under the arch open), the jaw; skeleton A's ribs one by one round its tunnel (the missing ribs its
     ways in), its pelvis and skull; the collapsed B and the sunken C, the loose bones, the hunters' camp, the ice and
-    the rocks by clusters; the gate's tusks with their cairns, the lantern posts, the totems and the chime tripods,
+    the rocks by clusters; the gate's tusks with their cairns, the lantern posts, the totems,
     the pines on the bank."""
     ns = art_namespace(spec['art_build'])
     out = ray_columns(objs, {'names': ['mamuty_zaspy'], 'step': 3.0, 'tol': 1.2, 'zmin': 1.6})
@@ -3053,7 +3081,7 @@ def mammoth_collision(objs, spec):
         out += cluster_boxes(objs, {'names': [name], 'gap': 0.8, 'split': 0.6, 'low': 1.6, 'min': 2.5, 'minh': 1.5, 'top': 6})
     out += cluster_boxes(objs, {'names': ['mamuty_kosci'], 'gap': 0.4, 'min': 3.0, 'minh': 1.2, 'top': 5})
     out += cluster_boxes(objs, {'names': ['mamuty_oboz'], 'gap': 0.5, 'split': 0.6, 'low': 0.9, 'min': 2.5, 'minh': 1.0, 'top': 7})
-    out += cluster_boxes(objs, {'names': ['mamuty_lod'], 'gap': 0.3, 'min': 2.0, 'minh': 2.5, 'top': 16})
+    out += cluster_boxes(objs, {'names': ['mamuty_lod'], 'gap': 0.3, 'min': 2.0, 'minh': 2.5, 'top': 16, 'z0': -0.3})
     out += cluster_boxes(objs, {'names': ['mamuty_skaly'], 'gap': 0.3, 'min': 2.0, 'minh': 1.2})
     out += cluster_boxes(objs, {'names': ['mamuty_sosny'], 'gap': 0.2, 'min': 2.0, 'top': 8})
     # the gate: the tusks' roots in their cairns (the arch over the passage high), the lanterns on bone posts
@@ -3062,8 +3090,6 @@ def mammoth_collision(objs, spec):
         out.append(cyl((sx * 14.0, -52.0), 0.7, (0.0, 4.5)))
     for (x, y, s) in ((-20.0, -48.0, 1.1), (21.0, -46.0, 1.0), (-50.0, 30.0, 1.0), (52.0, 32.0, 0.95), (-16.0, 6.0, 1.15)):
         out.append(cyl((x, y), round(1.9 * s, 2), (0.0, round(7.0 * s, 1))))
-    for (x, y) in ((14.0, 6.0), (35.0, -25.0)):
-        out.append(cyl((x, y), 2.8, (0.0, 7.0)))
     return out
 
 
@@ -3215,13 +3241,16 @@ R11 = {
     # tunnel), the gate of planted tusks, the tusk hunters' camp, the totems, the ice and the pines. The origin is the
     # hollow's middle at the ground's level, the gate at -y.
     'world_mammoth_graveyard_01': {
-        'art': 'cmentarzysko-mamutow/v01.glb', 'source': 'swiat.cmentarzysko-mamutow v01', 'prefix': 'mamuty',
+        'art': 'cmentarzysko-mamutow/v02.glb', 'source': 'swiat.cmentarzysko-mamutow v02', 'prefix': 'mamuty',
         'art_build': 'cmentarzysko-mamutow/build.py',
         'drop': ['world_mammoth_graveyard_01__ref'],
-        'mats': dict(R11_MAT, lod='Ice', lod2='Ice'),
-        'shadowless': ['mamuty_ogien', 'mamuty_lod_blask', 'mamuty_lina', 'mamuty_ochra'],
-        'lights': [fire(p, 12, 1.4, '#FFB35C') for p in [(-14.0, -52.0, 4.1), (14.0, -52.0, 4.1), (25.9, -33.7, 1.4)]] + [
+        'mats': dict(R11_MAT, lod='Ice', lod2='Ice', rysa='SmoothPlastic', zar='Neon'),
+        'shadowless': ['mamuty_ogien', 'mamuty_zar', 'mamuty_rysa', 'mamuty_lod_blask', 'mamuty_lina', 'mamuty_ochra'],
+        'lights': [fire(p, 12, 1.4, '#FFB35C') for p in [(-14.0, -52.0, 4.1), (14.0, -52.0, 4.1), (25.9, -33.7, 1.4),
+                                                        (37.0, -24.3, 2.8)]] + [
+            fire((19.5, -26.2, 2.6), 20, 1.6, '#FF9447')] + [   # v02: the hunters' fire burns
             fire(p, 8, 0.4, '#9FE4FF') for p in [(-1.2, 54.8, 9.0), (-48.0, -30.0, 1.5), (-20.0, 44.0, 1.5)]],
+        'fx': [{'kind': 'fire', 'p': (19.5, -26.2, 0.8)}],
         'collide_fn': mammoth_collision,
     },
     # Spalone Pustkowia, the Desert Tombs (ashen_tombs, 66-70): the necropolis half buried in ash, the sunken
@@ -3338,7 +3367,7 @@ def record_calls(ns, names, run):
 
 def giants_collision(objs, spec):
     """The statues by WPISY (posagi-olbrzymow/build.py GX, giant, cliffs, steps, bridge): the plinths, the robes and
-    torsos, the hammers and the lantern posts by the road; the crags they were carved from (the art's crag calls);
+    torsos, the hammers and the fire bowls by the road, the summit's dressed edge; the crags they were carved from (the art's crag calls);
     the fallen lintel's pieces, the broken third giant (plinth, robe and stumps, torso, head, its rocks); the cairns
     (the art's), the summit table with its steps, the pines' trunks; the bridge's deck over the cleft and the
     invisible rails beside it, the stair's wedge up from the pass's floor and low kerbs along the cleft's lips. The
@@ -3355,14 +3384,14 @@ def giants_collision(objs, spec):
         x0, x1 = sorted((s * (GX + 11.6 - 2.8), s * (GX + 11.6 + 2.8)))
         out.append(box((x0, x1), (-10.6, 0.6), (3.0, 8.4)))
         out.append(cyl((s * (GX + 11.6), -5.1), 1.4, (8.4, 20.0)))
-        out.append(cyl((s * (GX - 7.0), -13.6), 1.0, (-0.3, 4.4)))
     rec = record_calls(ns, ['crag', 'cairn', 'pine'], ['cliffs', 'steps', 'summit', 'cairns', 'pines'])
     for a, k, _ in rec['crag']:
         _, c, w, d, h = a[:5]
         lean = k.get('lean', a[6] if len(a) > 6 else (0.0, 0.0))
         cx, cy = c[0] + lean[0] * 0.25, c[1] + lean[1] * 0.25
-        out.append(box((round(cx - w * 0.4, 2), round(cx + w * 0.4, 2)), (round(cy - d * 0.4, 2), round(cy + d * 0.4, 2)),
-                       (round(c[2] - 1.5, 1), round(c[2] + h * 0.85, 1))))
+        kw, kd, kh = (0.34, 0.42, 0.98) if h <= 12 else (0.4, 0.4, 0.85)   # (v02: the low ones to their sculpted tops)
+        out.append(box((round(cx - w * kw, 2), round(cx + w * kw, 2)), (round(cy - d * kd, 2), round(cy + d * kd, 2)),
+                       (round(c[2] - 1.5, 1), round(c[2] + h * kh, 1))))
     for a, k, _ in rec['cairn']:
         x, y, h = a[:3]
         z0 = k.get('z0', 0.0)
@@ -3372,6 +3401,15 @@ def giants_collision(objs, spec):
         x, y, h = a[:3]
         z0 = k.get('z0', 0.0)
         out.append(cyl((round(x + 0.04 * h, 2), y), 1.0, (round(z0 - 0.5, 1), round(z0 + h * 0.45, 1))))
+    # v02: the fire bowls, the summit's edge (its standing stones one by one, the low wall between them), the summit
+    # table's corner stones
+    for (x, y, z) in ns['BOWLS']:
+        out.append(cyl((x, y), 2.3, (round(z - 0.3, 1), round(z + 5.0, 1))))
+    for (x, y, w, d, h, yaw, tall) in ns['rim_stones']():
+        out.append(rotated_box(round(x, 2), round(y, 2), round(w / 2, 2), round(d / 2, 2), (-0.5, round(h * (0.95 if tall else 1.0), 1)),
+                               round(math.degrees(yaw), 1)))
+    for (x, y) in ((55.0, 31.0), (55.0, 51.0)):
+        out.append(rotated_box(x, y, 1.3, 1.3, (3.0, 6.2), 0.0))
     # the lintel's fallen middle (two pieces) beside the road
     out.append(rotated_box(round(-15.0 - 0.7 * math.cos(0.42), 2), round(-23.0 - 0.7 * math.sin(0.42), 2), 4.9, 3.1,
                            (0.0, 5.3), round(math.degrees(0.42), 1)))
@@ -3391,14 +3429,12 @@ def giants_collision(objs, spec):
     c2, s2 = math.cos(1.2), math.sin(1.2)
     out.append(rotated_box(round(-50.0 + 0.45 * c2, 2), round(20.0 + 0.45 * s2, 2), 9.1, 8.4, (0.0, 7.6),
                            round(math.degrees(1.2), 1)))
-    out.append(cyl((-19.5, 24.0), 4.6, (0.0, 8.2)))
-    for (x, y, sz) in ((-50.0, 30.0, 2.6), (-27.0, 33.0, 2.0), (-46.0, 54.0, 2.3), (-29.0, 50.0, 1.6), (-52.0, 44.0, 1.5)):
+    out.append(cyl((-19.5, 24.0), 5.4, (0.0, 12.0)))   # v02: the head stands sunk to its beard
+    for (x, y, sz) in ((-50.0, 30.0, 2.6), (-27.0, 33.0, 2.0), (-46.0, 54.0, 2.3), (-31.0, 51.0, 1.6), (-52.0, 44.0, 1.5)):
         out.append(cyl((x, y), round(sz * 1.3, 2), (0.0, round(sz + 0.3, 1))))
-    # the summit table (x 34..56, y 30..52, 3.2) with its steps from the west and the lanterns on it
+    # the summit table (x 34..56, y 30..52, 3.2) with its steps from the west
     out.append(box((34.0, 56.0), (30.0, 52.0), (-0.5, 3.2)))
     out.append(ramp((30.8 - 5.0, 30.8 + 5.0), (41.0 - 3.2, 41.0 + 3.2), (0.0, 3.2), -0.5, -90.0))
-    for y in (34.0, 48.0):
-        out.append(cyl((35.6, y), 0.8, (3.0, 5.6)))
     # the bridge's deck over the cleft (walked on: Placement.gate.deck), the invisible rails beside it, the cleft's
     # lips past them (low kerbs), the stair's wedge (12 steps from -8.4 to the plate's 0)
     out.append(box((-6.3, 6.3), (-49.2, -36.8), (-1.0, 0.05)))
@@ -3634,14 +3670,17 @@ R12 = {
     # table with the tallest cairn, wind-bent pines; the carved stair's last flight and the plank bridge over the cleft
     # before the plate. The origin is the road's middle between the giants at the plate's top, +y along the way.
     'world_giant_statues_01': {
-        'art': 'posagi-olbrzymow/v01.glb', 'source': 'swiat.posagi-olbrzymow v01', 'prefix': 'posagi',
+        'art': 'posagi-olbrzymow/v02.glb', 'source': 'swiat.posagi-olbrzymow v02', 'prefix': 'posagi',
         'art_build': 'posagi-olbrzymow/build.py',
         'drop': ['world_giant_statues_01__ref'],
-        'mats': dict(R11_MAT, **R12_MAT),
-        'shadowless': ['posagi_ogien', 'posagi_lina'],
-        'lights': [lamp(p, 16, 1.0) for p in [(-10.0, -13.6, 4.2), (10.0, -13.6, 4.2), (-6.7, -49.6, 6.1),
-                                              (6.7, -49.6, 6.1), (-6.7, -36.4, 6.1), (6.7, -36.4, 6.1),
-                                              (35.6, 34.0, 6.2), (35.6, 48.0, 6.2)]],
+        'mats': dict(R11_MAT, **dict(R12_MAT, zar='Neon')),
+        'shadowless': ['posagi_ogien', 'posagi_zar', 'posagi_lina'],
+        # the bridge's lanterns; the six great fire bowls (v02: BOWLS), by the road and on the summit table
+        'lights': [lamp(p, 16, 1.0) for p in [(-6.7, -49.6, 6.5), (6.7, -49.6, 6.5), (-6.7, -36.4, 6.5),
+                                              (6.7, -36.4, 6.5)]] + [
+            fire((x, y, z), 28, 1.8, '#FF9447') for x, y, z in [
+                (-10.6, -15.6, 6.6), (10.6, -15.6, 6.6), (-10.4, 14.6, 6.6), (10.4, 14.6, 6.6), (36.6, 33.4, 9.6),
+                (36.6, 48.6, 9.6)]],
         'collide_fn': giants_collision,
     },
     # Spalone Pustkowia, the Burnt Ruins (ashen_burntruins, the ash imps' home): the burnt town's walls with their

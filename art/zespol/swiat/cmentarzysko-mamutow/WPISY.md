@@ -1,5 +1,22 @@
 # Wpisy do plików wspólnych: swiat.cmentarzysko-mamutow v01
 
+## v02 (2026-12-24, po przeglądzie „z oczu gracza”: 64/100)
+Ten sam środek, obrót, skala w grze (2,0), brama, przerwy w wale (S, NE, W), miejsca NPC i kręgi obozów.
+- **Wielka czaszka wyrzeźbiona** (pole SDF z `../rzezba.py`, jedna bryła zamiast sklejonych klocków): łuki brwiowe, głębokie
+  oczodoły, jama nosowa, pęknięcia, kły z jednej krzywej, prążkowane i zwężane; na sklepieniu śnieg, pod łukami sople.
+  Czaszki szkieletów, miednice i małe czaszki z tej samej rzeźby.
+- **Śnieg i lód na kościach**: czapy na kręgach, żebrach, kłach i miednicach, sople pod nimi (obiekt `mamuty_snieg`).
+- **Miejsce pracy łowców**: palące się ognisko z kręgiem kamieni, siedziska z kości, kieł na koźle do piłowania (38, −15), rama ze
+  skórą, ława z narzędziami i latarnią, stos pociętych kłów, sanie.
+- Zniknęła czarna plama w przerwie wału (dwie płaszczyzny w jednym miejscu).
+- Przesunięte: mała czaszka z (−4, −42) na (−14, −38), żeby nie leżała na drodze; usunięty trójnóg z dzwonkami z (14, 6)
+  i (35, −25) (środek placu wolny);
+  odłamki lodu przy (13.5, 19) usunięte, żeby krąg elity (25, 17) został wolny.
+- Nowe materiały: `rysa` #6F6350 (SmoothPlastic, pęknięcia, bez cienia), `zar` #FF7A30 (Neon). Nowe światła: ognisko
+  (19.5, −26.2, 2.6) zasięg 20, latarnia ławy (37, −24.3, 2.8) zasięg 12.
+- Kolizje: bez trójnogów; ława, kozioł i rama z grup `mamuty_oboz`. `mamuty_snieg` bez kolizji.
+- 30 511 trójkąty, 13 obiektów, największy `mamuty_czaszka` 4 256. `v02.glb`, `v02_1..4.png`, `v02_montaz.png`.
+
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu
 duża (lekcja z obozów: v1 22–32 „bardzo małe”, duże = 100). Plik **nie** jest jeszcze w `do_importu/` (czeka na ocenę).
 

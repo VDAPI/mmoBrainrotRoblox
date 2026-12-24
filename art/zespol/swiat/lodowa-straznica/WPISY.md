@@ -1,5 +1,24 @@
 # Lodowa Strażnica v01 – wpisy do plików wspólnych (do przeniesienia przez Producenta)
 
+## v02 (2026-12-24, po przeglądzie „z oczu gracza”: 66/100)
+Ten sam środek, obrót, skala w grze (1,4), brama, dziedziniec, wieże, wodospad i miejsca NPC.
+- **Bez krzyży**: strzelnice to sama pionowa szczelina, okna mają dwa pionowe pręty zamiast krzyża.
+- **Tył donżonu** (miejsce elity za twierdzą) ma lico: cztery uskokowe przypory, zapieczętowany dębowy portal z niedźwiedziem
+  obrośnięty lodem, dwa kamienne posągi rycerzy w niszach, świecące okna, gzymsy z soplami, sztandary, blanki, zamarznięty przelew
+  z zapadniętego dachu, dwa kosze **zimnego ognia** (−12.8, 57) i (6.8, 57). Prawa ściana: strzelnice i ciosy. Mur boczny ma też
+  lico od środka i schodkowo urwany koniec (y do 48,6).
+- **Zamarznięci rycerze** (`KNIGHTS`, rzeźba SDF z `../rzezba.py`, trzy pozy, włócznia, tarcza ze szczytami, lód na nogach): pięciu między
+  placem (68, −20) a wodospadem (od strony patrolowej drogi plac zostaje otwarty), dwóch na skraju miejsca elity; poza kręgami obozów i drogami.
+- **Latarnie** z ramieniem (wyglądały jak szubienica, jedna stała na skrzyżowaniu) zastąpione dwoma kamiennymi słupkami z latarnią
+  na wierzchu, pod murem: (−19, −11.5), (30.5, −11.5) (`LAMPS`). Wycięcie `cut` w kicie niepotrzebne.
+- **Narożniki bramy**: czarne kwadraty na parapecie (dwie ściany w jednej płaszczyźnie) usunięte.
+- **Skała i wodospad** wyrzeźbione: ławice ze śniegiem, pasma lodu na czterech stopniach. Kolory skał jak na Szlaku Olbrzymów:
+  `skala` #626973, `skala2` #757C86.
+- Nowe materiały: `zbroja` #74839A, `zbroja2` #434E60 (Metal), `posag` #ADA99F (Slate). Światła zimnych koszy 24 / 1,6, #8FDCFF.
+- Kolizje: przypory, cokoły posągów, progi i lód portalu, słupki koszy, latarnie, rycerze (walec r 1,9, h 5,6), koniec muru, skały w dwóch
+  piętrach, wodospad w trzech.
+- 31 915 trójkątów, 28 siatek (po materiale), największa `straz_k_light` ok. 4 000. `v02.glb`, `v02_1..4.png`, `v02_montaz.png`.
+
 ## Co to jest
 Punkt orientacyjny Lodowych Szczytów (lvl 70–100, PLAN §9): na wpół zrujnowana górska twierdza dawnej północnej straży
 na ośnieżonej grani. Wzorem były oceny 100 (Wiatrak, Spalony Bród, Strażnicy, Serce Puszczy, Wieża Wąwozu, Iglica v02):
