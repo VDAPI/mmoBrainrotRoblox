@@ -36,6 +36,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -150,10 +151,10 @@ local function PvpToggle(scope: Scope, props: Props?): Instance
 			return if use(zoneType) == "green" then 0.45 else 0.05
 		end),
 		Text = scope:Computed(function(use): string
-			if use(artShown) then
+			if use(artShown) or UiArtState.waiting(use, use(art)) then
 				return ""
 			end
-			return if use(novice) then "⬢" else "⚔"
+			return if use(novice) then "⬢" else "×"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Title,

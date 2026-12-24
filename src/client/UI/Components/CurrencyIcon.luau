@@ -5,15 +5,17 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconState = require(script.Parent.Parent.IconState)
 local ItemIcons = require(ReplicatedStorage.Shared.Logic.ItemIcons)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children = Fusion.Children
 
--- S128: "token" = Arena Tokens (no atlas picture yet: the glyph); S134k: "huntmarks" = Hunter's Marks (the same);
+-- S128: "token" = Arena Tokens (no atlas picture yet: the interface icon of ART); S134k: "huntmarks" = Hunter's Marks (the same);
 -- Hunter A: "trophy" = Trophies (Data/HunterRules.Trophies; the same)
 export type Currency = "gold" | "exp" | "dragon" | "token" | "huntmarks" | "trophy"
 
@@ -24,6 +26,7 @@ export type Props = {
 	AnchorPoint: Fusion.UsedAs<Vector2>?,
 	LayoutOrder: Fusion.UsedAs<number>?,
 	ZIndex: Fusion.UsedAs<number>?,
+	Visible: Fusion.UsedAs<boolean>?,
 	Surface: Theme.SurfaceName?, -- S135: the background of the fallback glyph (default "paper")
 }
 
@@ -33,9 +36,16 @@ local GLYPHS: { [string]: string } = {
 	gold = "◉",
 	exp = "❖",
 	dragon = "◆",
-	token = "⚔",
+	token = "×",
 	huntmarks = "↗",
 	trophy = "★",
+}
+
+-- 2026-12-24: the currencies without an atlas picture yet show the icon of what they come from
+local ART: { [string]: string? } = {
+	token = UiArt.hudIcon("md_arena"),
+	huntmarks = UiArt.hudIcon("target"),
+	trophy = UiArt.hudIcon("glory"),
 }
 
 local MAX_LAYERS = 3
@@ -90,20 +100,20 @@ local function CurrencyIcon(scope: Fusion.Scope<typeof(Fusion)>, props: Props): 
 		AnchorPoint = props.AnchorPoint,
 		LayoutOrder = props.LayoutOrder,
 		ZIndex = props.ZIndex,
+		Visible = props.Visible,
 		BackgroundTransparency = 1,
 		[Children] = {
 			layers :: any,
-			scope:New("TextLabel")({
+			ArtIcon(scope, {
 				Name = "Glyph",
+				Key = ART[props.Currency],
+				Glyph = glyph,
+				GlyphColor = glyphColor,
 				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
 					return use(named) == nil
 				end),
-				Text = glyph,
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = glyphColor,
+				Label = { TextScaled = true, FontFace = Theme.Fonts.BodyBold },
 			}),
 		} :: any,
 	})

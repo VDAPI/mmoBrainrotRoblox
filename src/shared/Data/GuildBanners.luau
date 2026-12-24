@@ -1,20 +1,21 @@
 --!strict
 -- Guild banner (S159g, DESIGN §19): an emblem and a colour the leader picks. Shown before the guild tag over the heads of
--- members, in the guild window and in the guild chat. More emblems and colours open with the guild level (looks only).
+-- members, in the guild window and in the guild chat (UiArt.banner(id) is the picture; `glyph` a plain sign for the chat
+-- tab, which cannot hold one, and for a picture that did not load; never a colour emoji). More emblems and colours open with the guild level (looks only).
 
 export type Emblem = { id: string, glyph: string, level: number }
 export type Colour = { id: string, hex: string, level: number, nameKey: string }
 
 local EMBLEMS: { Emblem } = {
 	{ id = "flag", glyph = "▲", level = 1 },
-	{ id = "swords", glyph = "⚔", level = 1 },
+	{ id = "swords", glyph = "×", level = 1 },
 	{ id = "star", glyph = "❖", level = 1 },
-	{ id = "clover", glyph = "☘", level = 1 },
+	{ id = "clover", glyph = "♧", level = 1 },
 	{ id = "shield", glyph = "⬢", level = 3 },
-	{ id = "sun", glyph = "☀", level = 5 },
+	{ id = "sun", glyph = "◎", level = 5 },
 	{ id = "moon", glyph = "◐", level = 5 },
-	{ id = "frost", glyph = "❄", level = 8 },
-	{ id = "hammers", glyph = "⚒", level = 8 },
+	{ id = "frost", glyph = "✽", level = 8 },
+	{ id = "hammers", glyph = "■", level = 8 },
 	{ id = "knight", glyph = "»", level = 12 },
 	{ id = "seal", glyph = "★", level = 16 },
 	{ id = "crown", glyph = "❖", level = 20 },

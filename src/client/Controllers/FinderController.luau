@@ -18,6 +18,7 @@ local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Prompt = require(script.Parent.Parent.UI.Components.Prompt)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local Text = require(script.Parent.Parent.UI.Text)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local FinderController = {
 	Name = "FinderController",
@@ -58,6 +59,7 @@ local function onRequest(requestId: any, name: any, classId: any, level: any, se
 	Sounds.play("open")
 	Prompt.push({
 		class = "invite",
+		art = UiArt.hudIcon("party"),
 		icon = "∴",
 		seconds = tonumber(seconds) or 30,
 		line = function(use: Fusion.Use, left: number): string
@@ -84,6 +86,7 @@ local function onJoined(userId: any, name: any, classId: any, level: any)
 	Sounds.play("invite")
 	Prompt.push({
 		class = "invite",
+		art = UiArt.hudIcon("party"),
 		icon = "∴",
 		seconds = JOINED_SECONDS,
 		line = function(use: Fusion.Use, _left: number): string

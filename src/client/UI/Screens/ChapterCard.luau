@@ -13,6 +13,7 @@ local TweenService = game:GetService("TweenService")
 local Button = require(script.Parent.Parent.Components.Button)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local IconLabel = require(script.Parent.Parent.Components.IconLabel)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local RewardSummary = require(script.Parent.Parent.Components.RewardSummary)
@@ -22,6 +23,7 @@ local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local Titles = require(ReplicatedStorage.Shared.Logic.Titles)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Wood = require(script.Parent.Parent.Wood)
 
 local Children = Fusion.Children
@@ -66,7 +68,7 @@ local function line(
 	})
 end
 
--- "──── ❖ ────" in brass.
+-- Two brass rules with a drawn gem (a turned square) between them.
 local function rule(s: Scope, order: number, width: number): Instance
 	local function bar(o: number): Instance
 		return s:New("Frame")({
@@ -90,14 +92,19 @@ local function rule(s: Scope, order: number, width: number): Instance
 				Padding = UDim.new(0, Theme.Padding.Small),
 			}),
 			bar(1),
-			s:New("TextLabel")({
+			s:New("Frame")({
 				LayoutOrder = 2,
 				Size = UDim2.fromOffset(20, 20),
 				BackgroundTransparency = 1,
-				Text = "❖",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Brass.Bright,
+				[Children] = s:New("Frame")({
+					Name = "Gem",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(9, 9),
+					Rotation = 45,
+					BackgroundColor3 = Theme.Brass.Bright,
+					BorderSizePixel = 0,
+				}),
 			}),
 			bar(3),
 		},
@@ -199,19 +206,21 @@ local function cosmeticLine(s: Scope, order: number, card: StoryRewards.Card): I
 		return nil
 	end
 	local cosmetic = def
-	return line(
-		s,
-		order,
-		s:Computed(function(use): string
-			return `{cosmetic.icon}  {Text.get(use, "quest.reward.cosmetic", {
-				name = Text.get(use, cosmetic.nameKey),
-			})}`
+	return IconLabel(s, {
+		Name = "Cosmetic",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 24),
+		Align = Enum.HorizontalAlignment.Center,
+		Icon = 22,
+		Key = UiArt.cosmetic(cosmetic.id),
+		Glyph = cosmetic.icon,
+		Text = s:Computed(function(use): string
+			return Text.get(use, "quest.reward.cosmetic", { name = Text.get(use, cosmetic.nameKey) })
 		end),
-		Theme.Fonts.BodyMedium,
-		Theme.TextSize.Small,
-		Theme.Paper.Heading,
-		24
-	)
+		Font = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		Color = Theme.Paper.Heading,
+	})
 end
 
 local function ChapterCard(s: Scope, props: Props): Instance

@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
@@ -24,6 +25,7 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local WeeklyClock = require(script.Parent.Parent.Parent.WeeklyClock)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
@@ -159,13 +161,13 @@ local function ExpBar(scope: Scope, _props: {}?): { Instance }
 	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze shows as an ice cube over the bar's left end, its tooltip says
 	-- where to unfreeze (Logic/ExpFreeze)
 	-- (owner 2026-12-11: until character.expFrozenUntil, the tooltip shows the time left; WeeklyClock ticks every 20 s)
-	-- HUD R02 (no emoji on the HUD): a small ice-blue diamond plate instead of the cube
+	-- 2026-12-24: the drawn ice block (hudicons/freeze) on its plate
 	local frozenOld = State.Value({ "character", "expFrozen" })
 	local frozenUntil = State.Value({ "character", "expFrozenUntil" })
 	local frozenLeft = scope:Computed(function(use): number
 		return ExpFreeze.left(use(frozenOld), use(frozenUntil), use(WeeklyClock.Now))
 	end)
-	local badge = scope:New("TextLabel")({
+	local badge = scope:New("Frame")({
 		Name = "ExpFrozen",
 		Parent = bar,
 		AnchorPoint = Vector2.new(0, 1),
@@ -173,10 +175,6 @@ local function ExpBar(scope: Scope, _props: {}?): { Instance }
 		Size = UDim2.fromOffset(18, 18),
 		BackgroundColor3 = Theme.Iron.Sunken,
 		BackgroundTransparency = Theme.BadgeAlpha,
-		Text = "◆",
-		TextSize = Theme.TextSize.Caption,
-		TextColor3 = Theme.Resource.Shield,
-		FontFace = Theme.Fonts.BodyBold,
 		ZIndex = 6,
 		Visible = scope:Computed(function(use): boolean
 			return use(frozenLeft) > 0
@@ -184,6 +182,14 @@ local function ExpBar(scope: Scope, _props: {}?): { Instance }
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
 			scope:New("UIStroke")({ Color = Theme.Resource.Shield, Thickness = 1 }),
+			ArtIcon(scope, {
+				Key = UiArt.hudIcon("freeze"),
+				Glyph = "◆",
+				GlyphColor = Theme.Resource.Shield,
+				Size = UDim2.fromScale(1, 1),
+				ZIndex = 6,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Caption },
+			}),
 		},
 	})
 	Tooltip.attach(

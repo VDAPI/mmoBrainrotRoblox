@@ -445,7 +445,7 @@ local function menuButtons(
 					else entry.icon,
 				ArtKey = if need
 					then scope:Computed(function(use): string?
-						return if use(need) then nil else entry.art or UiArt.menu(entry.id)
+						return if use(need) then UiArt.hudIcon("st_locked") else entry.art or UiArt.menu(entry.id)
 					end)
 					else entry.art or UiArt.menu(entry.id), -- S119
 				Hotkey = if action then Keybinds.Label(scope, action) else nil,
@@ -577,7 +577,7 @@ local function layoutRow(scope: Scope, model: BarModel): Instance
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			ArtIcon(scope, {
-				Key = UiArt.hudIcon("settings"),
+				Key = UiArt.hudIcon("layout"),
 				Glyph = LAYOUT_GLYPH,
 				GlyphColor = Theme.Iron.Heading,
 				ImageScale = 0.8,
@@ -734,7 +734,7 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			ArtIcon(scope, {
 				Key = scope:Computed(function(use): string?
-					return if use(isLocked) then nil else entry.art or UiArt.menu(entry.id)
+					return if use(isLocked) then UiArt.hudIcon("st_locked") else entry.art or UiArt.menu(entry.id)
 				end),
 				Glyph = scope:Computed(function(use): string
 					return if use(isLocked) then LOCK_GLYPH else entry.icon
@@ -769,18 +769,20 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
 			-- HUD R02 P2: something new inside: an amber spark (no red "!")
-			scope:New("TextLabel")({
+			ArtIcon(scope, {
 				Name = "Badge",
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = UDim2.new(1, -DROPDOWN.pin - 40, 0.5, 0),
-				Size = UDim2.fromOffset(14, 14),
-				BackgroundTransparency = 1,
-				Text = "✽",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = Theme.Badge.New,
-				TextStrokeColor3 = Theme.Shade,
-				TextStrokeTransparency = 0.2,
+				Size = UDim2.fromOffset(16, 16),
+				Key = UiArt.hudIcon("fx_sparkle"),
+				Glyph = "✽",
+				GlyphColor = Theme.Badge.New,
+				GlyphStroke = 0.2,
+				Label = {
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Tiny,
+					TextStrokeColor3 = Theme.Shade,
+				},
 				Visible = model.badges[entry.id] or false,
 			}),
 			scope:New("TextLabel")({

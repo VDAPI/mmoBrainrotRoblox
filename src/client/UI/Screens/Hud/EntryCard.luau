@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 
 local Children = Fusion.Children
@@ -26,7 +27,9 @@ export type CardButton = {
 
 export type Props = {
 	Title: UsedAs<string>,
+	Art: string?, -- 2026-12-24: the picture before the title (a Logic/UiArt key)
 	Line: UsedAs<string>?,
+	LineArt: UsedAs<string?>?, -- a small picture before the line
 	Row: Instance?, -- the middle row (as tall as ROW), e.g. Components/QuestRewards
 	Buttons: { CardButton }, -- at most 2, left to right (the primary one last)
 	Close: () -> (),
@@ -60,33 +63,34 @@ local function EntryCard(scope: Scope, props: Props): Instance
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 4),
 		}),
-		scope:New("TextLabel")({
+		IconLabel(scope, {
 			Name = "Title",
 			LayoutOrder = 1,
 			Size = UDim2.new(1, -Theme.Size.MinTouch, 0, TITLE),
-			BackgroundTransparency = 1,
+			Key = props.Art,
+			Glyph = "◆",
+			Icon = TITLE,
+			Gap = 6,
 			Text = props.Title,
-			FontFace = Theme.Fonts.Display,
+			Font = Theme.Fonts.Display,
 			TextSize = Theme.TextSize.Body,
-			TextColor3 = Theme.Brass.Bright,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
+			Color = Theme.Brass.Bright,
 		}),
 	}
 	if props.Line ~= nil then
 		table.insert(
 			texts,
-			scope:New("TextLabel")({
+			IconLabel(scope, {
 				Name = "Line",
 				LayoutOrder = 2,
 				Size = UDim2.new(1, -Theme.Size.MinTouch, 0, LINE),
-				BackgroundTransparency = 1,
+				Key = props.LineArt,
+				Glyph = "◆",
+				Icon = LINE,
 				Text = props.Line,
-				FontFace = Theme.Fonts.BodyMedium,
+				Font = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.Text,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
+				Color = Theme.Iron.Text,
 			})
 		)
 	end

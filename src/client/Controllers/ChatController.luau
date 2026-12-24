@@ -579,7 +579,7 @@ end
 
 -- Roblox's window: tab labels -------------------------------------------------------------------------------------
 
-local TAB_ICONS: { [string]: string } = { trade = "⚖", party = "∴" }
+local TAB_ICONS: { [string]: string } = { trade = "⇄", party = "∴" }
 
 local function relabel(channel: Instance)
 	if not channel:IsA("TextChannel") then
@@ -591,7 +591,7 @@ local function relabel(channel: Instance)
 		local player = whisperOther(channel)
 		if player then
 			pcall(function()
-				channel.Name = `✉ {nameOf(player)}`
+				channel.Name = `» {nameOf(player)}`
 			end)
 		end
 		return

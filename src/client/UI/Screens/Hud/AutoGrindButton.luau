@@ -25,13 +25,14 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SIZE = 48
-local GLYPH = "⚔" -- until hudicons/hunt loads (R02 ikony)
+local GLYPH = "×" -- until hudicons/hunt loads (R02 ikony)
 local ICON = UiArt.hudIcon("hunt")
 local HUNT = Theme.Glyph.Hunt
 
@@ -84,7 +85,7 @@ local function AutoGrindButton(scope: Scope, position: Fusion.UsedAs<UDim2>): In
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
 		Text = scope:Computed(function(use): string
-			return if use(pictured) then "" else GLYPH
+			return if use(pictured) or UiArtState.waiting(use, ICON) then "" else GLYPH
 		end),
 		TextScaled = true,
 		FontFace = Theme.Fonts.BodyBold,

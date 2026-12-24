@@ -82,6 +82,8 @@ local FightView = require(script.Parent.Parent.UI.FightView)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UI.UiArtState)
 local Clock = require(script.Parent.Parent.Vfx.Clock)
 local GroundTelegraph = require(script.Parent.Parent.Vfx.GroundTelegraph)
 local HazardGesture = require(ReplicatedStorage.Shared.Logic.HazardGesture)
@@ -1685,12 +1687,27 @@ local function cueTag(at: CFrame, windup: number, cue: TelegraphCue.Cue, follow:
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	local icon = TelegraphCue.icon(cue)
-	label.Text = if together then `{icon} {Text.now("boss.mechanic.split.tag")}` else icon
+	label.Text = if together then Text.now("boss.mechanic.split.tag") else icon
 	label.FontFace = Theme.Fonts.Display
 	label.TextScaled = true
 	label.TextColor3 = Color3.fromHex(TelegraphCue.color(cue))
 	label.TextStrokeTransparency = 0.2
 	label.Parent = gui
+	-- 2026-12-24: the cue's picture over its sign ("stand together": the picture, then the words)
+	local art = TelegraphCue.art(cue)
+	local sign = label
+	if together then
+		label.Position = UDim2.fromOffset(48, 0)
+		label.Size = UDim2.new(1, -48, 1, 0)
+		sign = label:Clone()
+		sign.Position = UDim2.new()
+		sign.Size = UDim2.fromOffset(44, 44)
+		sign.Text = icon
+		sign.Parent = gui
+	end
+	if art then
+		UiArtState.decorate(sign, UiArt.hudIcon(art))
+	end
 	anchor.Parent = guiFolder
 	Clock.after(windup + 0.3, function()
 		anchor:Destroy()
@@ -1793,7 +1810,14 @@ local function announceCast(
 			bannerAt[other] = nil
 		end
 	end
-	BossCastBar.banner(`{icon} {Text.now(bannerKey, { name = name })}`, color, seconds)
+	local art = TelegraphCue.art(cue)
+	BossCastBar.banner(
+		Text.now(bannerKey, { name = name }),
+		color,
+		seconds,
+		icon,
+		if art then UiArt.hudIcon(art) else nil
+	)
 	SfxController.Ui("ui.boss.danger")
 end
 

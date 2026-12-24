@@ -22,7 +22,7 @@ local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local FIGHT = "⚔"
+local FIGHT = "×"
 local REST = "◐"
 local REST_COLOR = Theme.Iron.Link -- pale moonlight, apart from the mana bar's blue
 
