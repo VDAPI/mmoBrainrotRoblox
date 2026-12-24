@@ -175,7 +175,8 @@ def fringe(x0, x1, y, z, L, seed, M=None, depth=3, n=None, back=3):
     for i in range(k):
         a = x0 + w * (i + .5) / k + q.uniform(-1, 1); h = q.uniform(1.6, 3.2); u = w / k * q.uniform(.62, .8)
         hull('ICE', [(a - u, y + back, z + h), (a + u, y + back, z + h), (a - u * .9, y - depth * .5, z + h * .7), (a + u * .9, y - depth * .4, z + h * .8), (a - u * .55, y - depth * .55, z - h * .5), (a + u * .5, y - depth * .5, z - h * .35), (a - u * .8, y + back, z - h * .3), (a + u * .7, y + back, z - h * .5), (a + q.uniform(-1, 1), y - depth * .7, z + h * .15)], M)
-    n = n or round(w / 2.3); x = x0 + 1
+    if n == -1: return  # only the root
+    x = x0 + 1
     while x < x1 - .6:
         l = L * (q.random() ** 1.7 * .85 + .15); r = .35 + l * .085; icicle((x, y + q.uniform(-.5, .45) * depth, z + .4), l, r, q.random(), M); x += r * q.uniform(1.7, 4.2)
 

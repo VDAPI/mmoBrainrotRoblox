@@ -61,3 +61,14 @@ Zostają: OreVeins, portal, `Kit.life`.
 - `place.py` ma na końcu `OUTWARD`: modele, które teren gry krył bardziej niż plan, wysunięte ze skały o 1–3 st.; sople o 1,5 st. i `roots` o 2 st. niżej.
 - `cavespots.py --check` zgłasza przez to 2 modele: `portgate` (lód za portalem 7,4 st. od jego środka) i `wave` (stopa fali na skraju środka sali); bryły kolizji
   zostawiają portal i środki sal wolne (`tests/cavemodels.spec`).
+
+## Koszary v5 (2026-12-24)
+- `breakout` od nowa: dziura ok. 65 × 49 st. (było 36 × 30), lewa strona dwa razy wyższa od prawej, pęknięcia do 20 st. w głąb muru, zwalone kawałki muru, gzyms urwany przy dziurze, końce muru
+  zazębione ze skałą. Za dziurą gardziel lodowca, ciemna przy kamieniach, najjaśniejsza w głębi (`ice3`, śnieg; bez neonu). W kadrze z progu (`v05_9`, ta sama kamera co `v04_9`) sam lód
+  1,70 × szerszy i 1,65 × wyższy niż w v04.
+- Nowe: `hoarwall` (szron w narożniku ściany i sklepienia, × 2) i `hoarseam` (szron na sklepieniu przed wyłomem); bez kolizji, wychodzą ze skały i w nią wchodzą. Pasują tylko do sklepienia Koszar (40 st.).
+- `bunks`, `bunksx`: mniej sopli (ok. 1000 trójkątów mniej każdy). Z Koszar zniknęły: środkowy stojak ze zbroją i kiść sopli `hang`. Belki bez zmian.
+- Światło: zimne z lewej ściany przeniesione pod sklepienie przed wyłomem [−148; 40; −132]; światło wyłomu stoi w gardzieli. Dalej 25 świateł, w Koszarach 3, zasięg 40.
+- Teren: wnęka koszar w `CaveShapes` większa (42 × 35 st. w połowie, strop 62 zamiast 35); żyły rudy zostały na miejscach, `tests/fixtures/caveShapes.luau` odświeżony.
+- **Liczby jaskini**: 450 siatek (limit 450), bez `fine` 328, 104,5 tys. trójkątów ustawionych, 59,8 tys. unikalnych; `breakout` 3,7 tys. i 9 siatek; paczka 246 siatek.
+- Teren gry przykrywa ok. 2/3 powierzchni szronu na ścianach i sklepieniu (w podglądzie ok. połowy; policzone przed wysunięciem płatów o ok. 1 st.), więc w grze płaty mogą być trochę mniejsze niż na kadrach.

@@ -864,13 +864,13 @@
 "lights": [
 {
 "p": [
-0,
--3,
-13
+-4,
+5,
+21
 ],
-"c": "#4CB2E6",
+"c": "#8FD8F4",
 "range": 40,
-"b": 3.2
+"b": 2.7
 }
 ]
 },
@@ -951,9 +951,9 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_armourstand_01.glb",
 "p": [
--206,
+-209,
 0,
--147
+-146
 ],
 "rot": -9,
 "s": 1.1,
@@ -962,20 +962,9 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_armourstand_01.glb",
 "p": [
--198.5,
+-201,
 0,
--147
-],
-"rot": 0,
-"s": 1.1,
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/twierdza/cave_hold_armourstand_01.glb",
-"p": [
--191,
-0,
--147
+-146
 ],
 "rot": 9,
 "s": 1.1,
@@ -1023,13 +1012,13 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_standards_01.glb",
 "p": [
--199.5,
+-203.5,
 0,
 -150.0
 ],
 "rot": 0,
 "s": [
-1,
+0.84,
 1,
 1.1
 ]
@@ -1086,9 +1075,9 @@
 },
 {
 "p": [
--190,
-20,
--96
+-148,
+40,
+-132
 ],
 "lights": [
 {
@@ -1099,20 +1088,39 @@
 ],
 "c": "#B4CCF0",
 "range": 40,
-"b": 1.8
+"b": 3.4
 }
 ]
 },
 {
-"glb": "art/zespol/jaskinie/twierdza/cave_hold_hang_01.glb",
+"glb": "art/zespol/jaskinie/twierdza/cave_hold_hoarwall_01.glb",
+"p": [
+-212.3,
+-1,
+-89
+],
+"rot": 90,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/twierdza/cave_hold_hoarwall_01.glb",
+"p": [
+-84.2,
+-1,
+-89
+],
+"rot": -90,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/twierdza/cave_hold_hoarseam_01.glb",
 "p": [
 -150,
-36.55,
--60
+-1.3,
+-89
 ],
 "rot": 0,
-"s": 0.8,
-"lod": "fine"
+"s": 1
 },
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_fallen_01.glb",
