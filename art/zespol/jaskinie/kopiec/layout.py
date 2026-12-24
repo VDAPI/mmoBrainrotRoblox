@@ -32,7 +32,7 @@ def floor(x, z):
 
 # only at high detail: flat or small things and what hangs, none with collision (cave_models.py checks it)
 FINE = {'rock:rubble_01', 'rock:hang_01', 'rock:hang_02', 'roots_hang', 'roots_wall', 'bones', 'mushrooms', 'track_24', 'boards',
-        'cage', 'cocoons', 'bridge_post', 'web_canopy'}
+        'cage', 'cocoons', 'bridge_post', 'web_canopy', 'hide_rug'}
 
 
 def put(name, x, z, rot, y=None, s=1, lights=0, dy=0.0, paint='earth'):
@@ -68,9 +68,9 @@ REACH = {'rock:hang_01': 8, 'rock:hang_02': 8, 'roots_hang': 4.4, 'cocoons': 4.4
 UP = {'rock:hang_01': 4.6, 'rock:hang_02': 4.6, 'roots_hang': 2.0, 'cocoons': 1.9, 'cage': 1.9}  # how deep in the rock (R05: the game showed the slabs)
 
 
-def hang(name, x, z, rot=0, s=1, **k):
+def hang(name, x, z, rot=0, s=1, up=0, **k):
     """origin over the highest ceiling under the model's outline, so that no edge of it hangs in the air"""
-    up = UP[name]
+    up += UP[name]
     if not cell(x, z):
         return
     r = REACH.get(name, 1) * (s if not isinstance(s, list) else max(s[:2]))

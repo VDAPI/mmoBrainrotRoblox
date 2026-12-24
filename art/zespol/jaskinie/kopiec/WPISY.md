@@ -30,13 +30,18 @@
 - **Ryzyka:** chłodny kolor `Ground` zmienia też ściany tuneli.
 
 ## Poprawa po zrzutach z gry (2026-12-24, `vgra_2..5.jpg`)
-- **Sala 4:** tron w nowej wnęce (324° od środka sali, `CaveShapes`: `niche` + `chimney` przeniesione z 279°), skala 1,4, zwrócony do
-  wejścia. Pozycje 10 żył rudy bez zmian; mała zmiana promienia tej wnęki przesuwa losowanie żył (sprawdzić `cavespots --check`).
-  Po prawej jedno ciepłe światło: gniazdo strażnika nad łupem (73°, niżej o 4 st.). Zdjęte: część skał, stemple i korzenie przy ścianach.
+- **Sala 4:** tron (329°, skala 1,7 × 1,6 × 1,45) w szerszej wnęce (`niche` 162.3/-20.6 r 10 + `chimney` 156.6/-17.2 r 16; wszystkie 10
+  żył rudy bez zmian, sprawdzone `cavespots --check`: poszerzenie w lewo przerzuca żyły, w prawo nie). Dwa światła nad misami ognia zamiast jednego
+  na środku. Nowe modele: `banner` (wygięty maszt z płachtą wzdłuż masztu, bez poprzeczki; lewy 183.5/-43.2, prawy przy wejściu do
+  szybu 215/-4, płachta bez kolizji) i `hide_rug` (skóry, 0,35 st., `fine`). Stare proporce z poprzeczką zdjęte z modelu tronu. Po prawej
+  gniazdo strażnika 1,3, na środku ściany korzenie i łup.
+- **Korzenie** (`roots_hang`, wszystkie sale): wspólna gruda ziemi widoczna 2–3 st. pod stropem, korzenie wychodzą z niej.
+- **Rama przejścia** (`beam_arch`): górne bryły ziemi po bokach zdjęte (wisiały przy ścianie), dolne cofnięte. `rock:hang_02` w sali 3: 2,6 st. głębiej.
+- **Biały środek sieci w sali 5** dawało światło pomocnicze podglądu (`fills`, tylko render), nie lampa gry; w danych gry nic do ściemnienia.
 - **Sala 3:** rusztowanie 1,65 × 1,4 × 1,5, większe żyły, dwa ciepłe światła zamiast ciepłego i zielonego.
 - **Sala 2:** drugie gniazdo (122°) ma własne światło. Liny mostu: ze słupków na końcach odciągi w strop.
 - **Sala 5:** kilofy (kształt T) usunięte z kokonów; reszta bez zmian. Łopata zamiast jednego kilofa w `pit_props`.
 - **Wiszące:** `UP` w `layout.py`: skały 4,6, korzenie 2,0, kokony i klatki 1,9 st. nad najwyższym punktem stropu.
 - **Nazwy:** trzy siatki `pajeczyna__SmoothPlastic` są teraz `pajeczyna__Fabric` (gra i tak daje im Fabric); `build.py` pilnuje 50 znaków.
-- **`lod: fine`** (lista `FINE` w `layout.py`): płaskie, małe i wiszące bez kolizji. Budżet: 430 siatek, 328 bez `fine`, 59 418 trójkątów unikalnych.
+- **`lod: fine`** (lista `FINE` w `layout.py`): płaskie, małe i wiszące bez kolizji. Budżet: 436 siatek, 331 bez `fine`, 59 948 trójkątów unikalnych.
 - **Do zrobienia przez scalającego:** import paczki `cave_pack_warren_01.glb` od nowa; obraz minimapy (przeniesiona wnęka; eksport wiki `--check` aktualny).
