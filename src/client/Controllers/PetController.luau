@@ -14,7 +14,7 @@
 -- Owner 2026-12-11 (pets remade in Blender, tools/pets): a skinned pet (attribute PetModel) moves its bones by
 -- client/Anim/PetRig (Logic/PetMotion: gaits by its pace, a sit after standing, wingbeats, a frog's hops, blinking):
 -- it stands on its feet (no whole-model hop or breath) and a flyer leans by its own motion. Far from the camera the
--- bones are updated less often (ANIM_FAR) and not at all beyond ANIM_OFF.
+-- bones are updated less often (ANIM_MID, ANIM_FAR) and not at all beyond ANIM_OFF.
 -- Owner 2026-12-15 (pets variant A, PetService): a fighting pet runs to the monster named by its model's PetTarget
 -- (melee pets to Data/PetCombat STYLE reach, ranged ones keep their place by the owner) and on every new PetStrike hops
 -- at it with a small flash (ranged: a short beam), larger for a skill (PetSkill). The damage is the server's.
@@ -64,10 +64,16 @@ end
 local FOLLOW_OFFSET = Vector3.new(2.6, 0, 2.4) -- the owner's back right, in the owner's space (plus the pet's room)
 local TELEPORT_DISTANCE = 60
 local ANIMATED = { flap = true, orbit = true, tail = true }
--- skinned pets: studs from the camera beyond which the bones update ANIM_FAR_RATE times a second, and not at all
+-- skinned pets: studs from the camera beyond which the bones update ANIM_MID_RATE and ANIM_FAR_RATE times a second, and
+-- not at all
+local ANIM_MID, ANIM_MID_RATE = 45, 30 -- (a wolf's bones take about 0.15 ms an update)
 local ANIM_FAR = 90
 local ANIM_FAR_RATE = 15
 local ANIM_OFF = 220
+-- 2026-12-24 (lag): beyond ANIM_OFF a pet moves as a whole FAR_RATE times a second; a pet that stands (within
+-- GROUND_SAME studs) asks for the ground under it again only after GROUND_AGAIN seconds
+local FAR_RATE = 12
+local GROUND_AGAIN, GROUND_SAME = 0.25, 0.03
 
 local MOVE = {
 	ownerMoving = 1.2, -- studs/s: above this the owner counts as moving
@@ -116,6 +122,8 @@ type PetState = {
 	leap: number, -- seconds left of the strike hop
 	room: PetWander.Room, -- what its size takes more (none for a rigid look)
 	tuning: PetWander.Tuning,
+	owed: number, -- seconds not lived yet (a far pet, FAR_RATE)
+	under: { x: number, z: number, at: number, y: number?, normal: Vector3 }?, -- the last look for the ground
 }
 
 -- the fight look (owner 2026-12-15)
@@ -130,12 +138,18 @@ local FIGHT = {
 
 -- The monster model with attribute EntityId == id (cached until it leaves).
 local targetCache: { [string]: Model } = {}
+local missing: { [string]: number } = {} -- the clock of a search that found none: again after MISSING_AGAIN
+local MISSING_AGAIN = 0.25
 local function monsterModel(id: string): Model?
 	local cached = targetCache[id]
 	if cached and cached.Parent then
 		return cached
 	end
 	targetCache[id] = nil
+	local now = os.clock()
+	if now - (missing[id] or -math.huge) < MISSING_AGAIN then
+		return nil
+	end
 	local folder = Workspace:FindFirstChild("Monsters")
 	if not folder then
 		return nil
@@ -143,9 +157,11 @@ local function monsterModel(id: string): Model?
 	for _, child in folder:GetChildren() do
 		if child:IsA("Model") and child:GetAttribute("EntityId") == id then
 			targetCache[id] = child
+			missing[id] = nil
 			return child
 		end
 	end
+	missing[id] = now
 	return nil
 end
 
@@ -241,6 +257,7 @@ function PetController.Start()
 		params.FilterDescendantsInstances = list
 		sightParams.FilterDescendantsInstances = list
 		filterAge = 0
+		table.clear(missing)
 	end
 
 	-- Ground height and normal under (x, z), looking down from `from` (world Y). Nil over a void.
@@ -311,14 +328,18 @@ function PetController.Start()
 			leap = 0,
 			room = room,
 			tuning = PetWander.tuned(room),
+			owed = 0,
+			under = nil,
 		}
 		states[pet] = created
 		return created
 	end
 
-	RunService.RenderStepped:Connect(function(dt)
-		clock += dt
-		filterAge += dt
+	RunService.RenderStepped:Connect(function(frameDt)
+		clock += frameDt
+		filterAge += frameDt
+		local camera = Workspace.CurrentCamera
+		local eye = if camera then camera.CFrame.Position else nil
 		if filterAge > 1 then
 			refreshFilter()
 		end
@@ -339,6 +360,16 @@ function PetController.Start()
 			local liftAttr = pet:GetAttribute("PetLift")
 			local lift = if type(liftAttr) == "number" then liftAttr else 0.6
 			local state = stateOf(pet, ownerFeet)
+			state.owed += frameDt
+			if
+				eye
+				and state.owed < 1 / FAR_RATE
+				and (eye - Vector3.new(state.x, state.y, state.z)).Magnitude > ANIM_OFF
+			then
+				continue
+			end
+			local dt = state.owed
+			state.owed = 0
 
 			-- the owner's ground speed (works mounted and for other players' replicated characters)
 			local rootAt = root.Position
@@ -450,7 +481,17 @@ function PetController.Start()
 			local pace = math.sqrt(state.vx * state.vx + state.vz * state.vz)
 
 			-- feet on the ground: up at once, down smoothly (steps, slopes); over a void the owner's feet
-			local groundY, normal = ground(state.x, state.z, math.max(ownerFeet, state.y) + MOVE.rayUp)
+			local under = state.under
+			if
+				not under
+				or clock - under.at > GROUND_AGAIN
+				or math.abs(state.x - under.x) + math.abs(state.z - under.z) > GROUND_SAME
+			then
+				local y, slope = ground(state.x, state.z, math.max(ownerFeet, state.y) + MOVE.rayUp)
+				under = { x = state.x, z = state.z, at = clock, y = y, normal = slope }
+				state.under = under
+			end
+			local groundY, normal = (under :: any).y :: number?, (under :: any).normal :: Vector3
 			local targetY = groundY or ownerFeet
 			if targetY > state.y then
 				state.y = targetY
@@ -506,10 +547,10 @@ function PetController.Start()
 			if rig then
 				-- the bones: the pace and the turn of this frame, how long it has stood; far away less often
 				state.still = if pace < 0.3 then state.still + dt else 0
-				local camera = Workspace.CurrentCamera
-				local far = if camera then (camera.CFrame.Position - position).Magnitude else 0
+				local far = if eye then (eye - position).Magnitude else 0
 				local since = clock - state.animAt
-				if far < ANIM_OFF and (far < ANIM_FAR or since >= 1 / ANIM_FAR_RATE) then
+				local rate = if far < ANIM_MID then nil elseif far < ANIM_FAR then ANIM_MID_RATE else ANIM_FAR_RATE
+				if far < ANIM_OFF and (not rate or since >= 0.9 / rate) then
 					local turned = wrap(state.yaw - state.shownYaw)
 					local input = {
 						now = clock,
