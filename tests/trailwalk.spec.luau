@@ -259,7 +259,7 @@ describe("TrailWalk", function()
 		end)
 	end)
 
-	it("every 2 to 3 s a gust twice as long is torn off within half a second, from its tip to its root", function()
+	it("every 2 to 3 s a gust twice as long is torn off in 0.35 to 0.45 s, from its tip to its root", function()
 		local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
 		local links: { any } = {}
 		for _, stand in walk.stands do
@@ -289,7 +289,7 @@ describe("TrailWalk", function()
 		local first, last = links[3], links[1]
 		local took = (last.delay + last.tear[2] * (walk.life - last.delay))
 			- (first.delay + first.tear[1] * (walk.life - first.delay))
-		expect(took >= 0.35 and took <= 0.55).toBe(true)
+		expect(took >= 0.35 and took <= 0.45).toBe(true)
 		-- tip first, and nothing is left at the end
 		expect((TrailWalk.torn(first, walk.life, first.delay + 0.1))).toBe(nil)
 		local far = math.huge

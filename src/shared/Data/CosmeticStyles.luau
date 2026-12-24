@@ -1788,7 +1788,7 @@ local STYLES: { [string]: Style } = {
 					soft = true,
 				}),
 				-- the long one: three in a row grow out of each other and are torn off from the last to the first
-				squall(-0.5, -0.1, 24, { texture = "snowWisp", width = 4, height = 1.24, tear = { 0.42, 0.68 } }),
+				squall(-0.5, -0.1, 24, { texture = "snowWisp", width = 4, height = 1.24, tear = { 0.42, 0.66 } }),
 				squall(1.1, 0.6, 38, {
 					texture = "snowGust",
 					width = 4.4,
@@ -1803,7 +1803,7 @@ local STYLES: { [string]: Style } = {
 					height = 0.92,
 					alpha = 0.25,
 					delay = 0.1,
-					tear = { 0.26, 0.5 },
+					tear = { 0.28, 0.5 },
 				}),
 			} :: { any },
 			bursts = {
