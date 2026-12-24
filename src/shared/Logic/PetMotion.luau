@@ -9,7 +9,8 @@
 --   * frog: sits; on the move it hops (a fixed time in the air, the hop as long as the pace needs), the hind legs
 --     pushing off and thrown back, the front legs swept back then reaching for the landing, none of them sinking into
 --     the ground (Data/PetRigs `tips`); the throat pulses when it sits;
---   * wisp (postac.pet_duszek: a hooded cloak): floats, the hood looks about, its peak (Flame bones) sways after it, the
+--   * wisp: floats, the flames flicker and trail behind on the move, the arms wave, the tail curls, the crystals orbit;
+--   * wraith (postac.pet_duszek: a hooded cloak): floats, the hood looks about, its peak (Flame bones) sways after it, the
 --     sleeves (Arm) close round the heart, the tatters (Lick at the sides, Tail behind) wave and trail (in a run further
 --     back and longer), the crystals orbit.
 -- Every pet blinks (its Lid bones about their side axis, Data/PetRigs `lids`).
@@ -49,7 +50,7 @@ export type Instance = {
 	nextBlink: number,
 	blinkAt: number,
 	double: boolean,
-	phase: number, -- wingbeat, hop or (wisp) flutter phase
+	phase: number, -- wingbeat, hop or (wraith) flutter phase
 	move: number, -- 0..1 eased "on the move"
 	air: number, -- frog: 0..1 through the current hop, -1 on the ground
 	hopLength: number, -- frog: studs of the current hop
@@ -59,7 +60,7 @@ export type Instance = {
 	lookTarget: number,
 	nextLook: number,
 	glide: number, -- owl: 0..1
-	rush: number, -- wisp: 0..1 eased from a walk's pace to a run's
+	rush: number, -- wraith: 0..1 eased from a walk's pace to a run's
 	nextYawn: number,
 	yawnAt: number,
 	lastNow: number,
@@ -502,6 +503,52 @@ local function wispStep(inst: Instance, input: Input): QuadPose.Posed
 	inst.move = if input.snap
 		then math.clamp(input.speed / 8, 0, 1)
 		else approach(inst.move, math.clamp(input.speed / 8, 0, 1), 3, dt)
+	local t = now + (inst.seed % 31)
+	local mv = inst.move
+	put(
+		inst,
+		out,
+		"Body",
+		mul(rz(math.rad(5) * math.sin(t * 1.3)), rx(-math.rad(18) * mv + math.rad(4) * math.sin(t * 1.7))),
+		{ 0, M.wispBob * inst.scale * math.sin(t * 2.1), 0 }
+	)
+	put(inst, out, "Crown", rx(math.rad(4) * math.sin(t * 2.6)))
+	-- the flames flicker, the tip most, and stream back on the move
+	for i = 1, 3 do
+		local k = i / 3
+		put(
+			inst,
+			out,
+			"Flame" .. i,
+			mul(
+				rz(math.rad(7 + 6 * k) * math.sin(t * (3.1 + i * 0.7) + i)),
+				rx(math.rad(5 + 5 * k) * math.sin(t * (2.3 + i * 0.9) + i * 2) + math.rad(14) * mv * k)
+			)
+		)
+	end
+	put(inst, out, "LickL", rz(math.rad(10) * math.sin(t * 3.4)))
+	put(inst, out, "LickR", rz(-math.rad(10) * math.sin(t * 3.1 + 1)))
+	-- little arms wave, out of step
+	put(inst, out, "ArmL", mul(rz(math.rad(14) * math.sin(t * 2.0)), rx(math.rad(12) * mv)))
+	put(inst, out, "ArmR", mul(rz(-math.rad(14) * math.sin(t * 2.0 + 1.3)), rx(math.rad(12) * mv)))
+	put(inst, out, "Tail1", mul(ry(math.rad(16) * math.sin(t * 1.6)), rx(math.rad(10) * mv)))
+	put(inst, out, "Tail2", mul(ry(math.rad(22) * math.sin(t * 1.6 - 0.9)), rx(math.rad(14) * mv)))
+	-- the crystals orbit, each at its own pace and tilt
+	local speeds = M.moteSpeed
+	for i = 1, 3 do
+		local turn = ((t * speeds[i]) % (2 * math.pi))
+		put(inst, out, "Mote" .. i, mul(ry(turn), rx(math.rad(10) * math.sin(t * 1.1 + i * 2))))
+	end
+	lids(inst, out, now)
+	return out
+end
+
+local function wraithStep(inst: Instance, input: Input): QuadPose.Posed
+	local out: QuadPose.Posed = {}
+	local now, dt = input.now, input.dt
+	inst.move = if input.snap
+		then math.clamp(input.speed / 8, 0, 1)
+		else approach(inst.move, math.clamp(input.speed / 8, 0, 1), 3, dt)
 	local hurry = math.clamp((input.speed - 8) / 8, 0, 1)
 	inst.rush = if input.snap then hurry else approach(inst.rush, hurry, 3, dt)
 	local t = now + (inst.seed % 31)
@@ -590,11 +637,11 @@ local function wispStep(inst: Instance, input: Input): QuadPose.Posed
 		),
 		{ 0, -0.7 * reach, 0.7 * reach }
 	)
-	-- the crystals orbit, each at its own pace and tilt
+	-- the crystals orbit, each at its own pace; their rings tilt little, so that they never touch the peak or the train
 	local speeds = M.moteSpeed
 	for i = 1, 3 do
 		local turn = ((t * speeds[i]) % (2 * math.pi))
-		put(inst, out, "Mote" .. i, mul(ry(turn), rx(math.rad(10) * math.sin(t * 1.1 + i * 2))))
+		put(inst, out, "Mote" .. i, mul(ry(turn), rx(math.rad(5) * math.sin(t * 1.1 + i * 2))))
 	end
 	lids(inst, out, now)
 	return out
@@ -608,6 +655,7 @@ local NEEDS: { [string]: { string } } = {
 	dragon = { "Hips", "Head", "WingA1L", "WingA1R", "LidL", "LidR" },
 	frog = { "Hips", "Head", "ThighL", "ThighR", "ShinL", "ShinR", "FootL", "FootR", "ToesL", "ToesR", "LidL", "LidR" },
 	wisp = { "Body", "LidL", "LidR", "Mote1" },
+	wraith = { "Body", "LidL", "LidR", "Mote1" },
 }
 
 -- The motion of pet model `model` on its bones (rest turns and positions in the root's space, feet at y = 0), nil
@@ -687,6 +735,8 @@ function PetMotion.step(inst: Instance, input: Input): QuadPose.Posed
 		out = dragonStep(inst, input)
 	elseif kind == "frog" then
 		out = frogStep(inst, input)
+	elseif kind == "wraith" then
+		out = wraithStep(inst, input)
 	else
 		out = wispStep(inst, input)
 	end
@@ -705,7 +755,7 @@ end
 -- Whether the motion lifts the pet off the ground itself (it flies: the client hovers it).
 function PetMotion.flies(inst: Instance): boolean
 	local kind = inst.rig.kind
-	return kind == "owl" or kind == "dragon" or kind == "wisp"
+	return kind == "owl" or kind == "dragon" or kind == "wisp" or kind == "wraith"
 end
 
 return PetMotion

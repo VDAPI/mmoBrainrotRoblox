@@ -2,7 +2,9 @@
 near the splinters that go round it come to the rest, how far cloth sinks into the dark inside, how near the heart comes
 to the cloth, how far the robe's tatters cut into the heart's rear end.
 
-  python duszek_qa.py --out DIR --frames DIR        (frames: pet_wisp_<scenario>.json of qa_motion.luau)"""
+  python duszek_qa.py --out DIR --frames DIR [--dense DIR]       (frames: pet_wraith_<scenario>.json of qa_motion.luau)
+
+--dense: many more frames of the same kind, for the splinters' way alone."""
 
 import argparse
 import glob
@@ -19,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import creature as cr  # noqa: E402
 import petkit as pk  # noqa: E402
 import spec_wisp as sw  # noqa: E402
-from plansza_sowa import pose  # noqa: E402
+from plansza_sowa import pose, to_blender, turn_to_blender  # noqa: E402
 from sowa_qa import inside  # noqa: E402
 
 
@@ -27,6 +29,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--frames', required=True)
+    ap.add_argument('--dense')
     a = ap.parse_args()
     spec = sw.SPEC
     res = cr.build(spec, a.out, preview=False)
@@ -78,6 +81,37 @@ def main():
             pose(arm, fr)
             st.append(state())
         add(data['scenario'], st)
+    if a.dense:  # the skinning by hand: a thousand frames take a minute
+        co = spec.rest['co'].astype(np.float64) * spec.SCALE  # (taken before the export's scale)
+        w = np.zeros((len(co), len(names)))
+        groups = [g.name for g in pet.vertex_groups]
+        for v in pet.data.vertices:
+            for g in v.groups:
+                w[v.index, names.index(groups[g.group])] = g.weight
+        w /= w.sum(axis=1, keepdims=True)
+        legs = [(f, i, j) for f in faces if mote[f[0]] for i, j in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0]))]
+        one, i, j = (np.array(q) for q in ([names[bone[f[0]]] for f, _, _ in legs], [q[1] for q in legs], [q[2] for q in legs]))
+        rest_at = {b.name: np.array(b.head_local) for b in arm.data.bones}
+        size = spec.GAME
+        r['odlamki_gesto'] = {}
+        for path in sorted(glob.glob(f'{a.dense}/{spec.ID}_*.json')):
+            data, best = json.load(open(path)), {}
+            for fr in data['frames']:
+                fb = fr['bones']
+                off = rest_at['PetRoot'] - np.array(to_blender(fb['PetRoot']['p']))
+                pts = np.zeros_like(co)
+                for k, nm in enumerate(names):
+                    m = np.array(turn_to_blender(fb[nm]['w']))
+                    pts += w[:, k:k + 1] * ((co - rest_at[nm]) @ m.T + np.array(to_blender(fb[nm]['p'])) + off)
+                pts *= size
+                tree = BVHTree.FromPolygons([tuple(p) for p in pts], rest)
+                for q in (0, 0.25, 0.5, 0.75):
+                    for nm, c in zip(one, pts[i] * (1 - q) + pts[j] * q):
+                        hit = tree.find_nearest(Vector(c))
+                        if hit[3] < best.get(nm, (9,))[0]:
+                            f = rest[hit[2]][0]
+                            best[nm] = (round(hit[3], 3), fr['t'], [round(float(q), 2) for q in c], [round(q, 2) for q in hit[0]], sw.NAMES[part[f]], int(gid[f]))
+            r['odlamki_gesto'][os.path.basename(path)[len(spec.ID) + 1:-5]] = {'klatek': len(data['frames']), 'min': min(v[0] for v in best.values()), **best}
     json.dump(r, open(os.path.join(a.out, 'pomiary.json'), 'w'), indent=1, ensure_ascii=False)
     print(json.dumps(r, indent=1, ensure_ascii=False))
 

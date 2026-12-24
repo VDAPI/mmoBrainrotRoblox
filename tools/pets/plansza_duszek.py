@@ -3,7 +3,7 @@
   python plansza_duszek.py --glb GLB --frames DIR --mode szybko|warianty|widoki|zblizenie|ruch|kamera|przed_po|ikona --title T --out PNG
     [--outfit GLB] [--old GLB] [--glb2 GLB --frames2 DIR] [--px 330] [--samples 12]
 
-DIR holds pet_wisp_{fly,flyfast,run}.json (lune run tools/pets/qa_motion.luau pet_wisp fly 2,2.7,3.4,4.1). The game's one light
+DIR holds pet_wraith_{fly,flyfast,run}.json (lune run tools/pets/qa_motion.luau pet_wraith fly 2,2.7,3.4,4.1). The game's one light
 (Data/PetRigs `glowAt`) is drawn as a soft lamp behind the heart's rear end in the player's camera at night, never on the other boards."""
 
 import argparse
@@ -21,8 +21,7 @@ from plansza_sowa import FONT, around, fit, load, points, pose, scene, sheet, sh
 
 GAME = sw.SPEC.GAME
 MID = (0, -0.05, 0.86)
-LAMP = (0.045, -0.87, 0.84)  # Data/PetRigs `glowAt` in the game's studs, from the feet; v2's: before the heart
-LAMP_V2 = (0, 0.62, 0.72)
+LAMP = (0.045, -0.87, 0.84)  # Data/PetRigs `glowAt` in the game's studs, from the feet
 AT = (2.9, -2.4, 4.45)  # beside and behind the owner, hovering as Controllers/PetController puts it (4.8 less PetWander.room's half of what it grew)
 
 
@@ -58,7 +57,7 @@ def main():
         labels.append(label)
 
     def frames(name, d=None):
-        return json.load(open(f'{d or a.frames}/pet_wisp_{name}.json'))['frames']
+        return json.load(open(f'{d or a.frames}/pet_wraith_{name}.json'))['frames']
 
     def floor(z=None):
         f = bpy.data.objects['__floor']
@@ -164,26 +163,26 @@ def main():
                 tile(f'{lab} {i + 1}/4', around(c, 5.6, yaw, pitch), c, px, px)
         sheet(tiles, 4, a.title, a.out, labels)
     elif a.mode == 'kamera':
-        fr = frames('fly')[1]
+        fr = frames('fly')[0]
         views = (('noc', 180, 'noc, zza plecow'), ('dzien', 180, 'dzien, zza plecow'), ('noc', 0, 'noc, z przodu'), ('dzien', 0, 'dzien, z przodu'))
         board([(camera_shot(a.glb, fr, sky, yaw), yaw, lab) for sky, yaw, lab in views], 2)
     elif a.mode == 'ikona':  # a transparent 512 px portrait
         sc = scene(max(a.samples, 32))
         _, arm = load(a.glb, GAME)
-        pose(arm, frames('fly')[1])
+        pose(arm, frames('fly')[0])
         floor()
         sc.render.film_transparent = True
         shoot(a.out, *fit(points(), 24, 8, 0.96), 512, 512)
     elif a.mode == 'przed_po':  # the version before always on the left, the new one always on the right
         from PIL import Image
         for lab, yaw, pitch in (('z przodu', 24, 8), ('z tylu z gory', 180, 35)):
-            for path, nm in ((a.old, 'v2'), (a.glb, 'v3')):
+            for path, nm in ((a.old, 'v3'), (a.glb, 'v4')):
                 scene(a.samples)
                 load(path, GAME)
                 tile(f'{nm}, {lab}', around(c, 5.4, yaw, pitch), c, px, px)
         for lab, yaw in (('kamera gracza, noc, zza plecow', 180),):
-            for path, nm in ((a.old, 'v2'), (a.glb, 'v3')):
-                s = camera_shot(path, None, 'noc', yaw, LAMP if path == a.glb else LAMP_V2).crop((610, 285, 710, 385)).resize((px, px), Image.LANCZOS)
+            for path, nm in ((a.old, 'v3'), (a.glb, 'v4')):
+                s = camera_shot(path, None, 'noc', yaw).crop((610, 285, 710, 385)).resize((px, px), Image.LANCZOS)
                 p = f'{a.out}.{len(tiles)}.png'
                 s.save(p)
                 tiles.append(p)

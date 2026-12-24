@@ -15,6 +15,9 @@ v3 = v1 fixed after the critic: no cross mullions (mullion or 2 x 3 grid), front
    beam (two raking struts to the oculus), roof/balcony/steps kept inside the slot, grime bands. Corner house: the
    full-height round corner tower of v2 (round arches only, 3.2 x 5.6 door, rusticated base, red tile cone).
 
+v4 = v3 with new window bars (R26): no crossbars at all; two upright mullions (three lights) in windows from 1.6 wide,
+   none in narrower ones.
+
 Houses are closed (no interior): door boards with iron straps, windows glow (Neon), no PointLights.
 1 Blender unit = 1 stud, Z up, front (street) faces -Y; GLB is exported Y up. Pivot of each house = centre of the
 footprint at threshold height (z = 0); plinths go 1.5 below for sloped streets. Each house is an empty parent
@@ -43,7 +46,8 @@ SAMPLES = int(arg('--samples', '48'))
 DEBUG = '--debug' in argv
 EXPORT = '--no-glb' not in argv
 rng = random.Random(4100 + (2 if VER == 'v2' else 1))
-FIX3 = VER == 'v3'      # v3 = v1 fixed after the critic (no cross mullions, cut king post, slot limits, grime)
+FIX4 = VER == 'v4'      # v4 = v3 with upright mullions only
+FIX3 = FIX4 or VER == 'v3'      # v3 = v1 fixed after the critic (no cross mullions, cut king post, slot limits, grime)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -340,7 +344,10 @@ def window(a, z0, w, h, lit=True, kind='rect', frame_m='belki', fw=0.3, shutters
         top = z0 + h
     face2d(pane, inner, 0.04)
     ring2d(frame_m, outer, inner, 0.0, depth)
-    if mull and FIX3:
+    if mull and FIX4:
+        for k in (-1, 1) if w >= 1.6 else ():
+            plank(frame_m, a + k * w / 6, z0, a + k * w / 6, top, 0.12, 0.0, depth * 0.6, ends=False)
+    elif mull and FIX3:
         # mullion only; big rect windows get a 2 x 3 grid (two transoms), never a single crossbar
         plank(frame_m, a, z0, a, top - (0 if kind == 'rect' else w * 0.3), 0.13, 0.0, depth * 0.6, ends=False)
         if kind == 'rect' and h >= 2.5 and w >= 1.6:
@@ -1402,7 +1409,7 @@ def nar_v2():
     return dict(w=2 * X, d=2 * Y, h=TT + 12.2)
 
 
-BUILD = {'v1': (pat_v1, nar_v1), 'v2': (pat_v2, nar_v2), 'v3': (pat_v1, nar_v3)}
+BUILD = {'v1': (pat_v1, nar_v1), 'v2': (pat_v2, nar_v2), 'v3': (pat_v1, nar_v3), 'v4': (pat_v1, nar_v3)}
 
 
 # ================================================================================================ run

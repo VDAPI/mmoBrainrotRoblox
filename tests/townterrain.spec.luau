@@ -67,7 +67,9 @@ T.describe("TownTerrain", function()
 		local function at(x: number, z: number): string
 			return TownTerrain.materialAt(x, z, TownTerrain.heightAt(x, z), 0)
 		end
-		T.expect(at(city.spawn.x, city.spawn.z)).toBe("Cobblestone")
+		-- miasto R26: the walks across the Rynek are flagstones, its quarters cobbles
+		T.expect(at(city.spawn.x, city.spawn.z)).toBe("Pavement")
+		T.expect(at(230, 80)).toBe("Cobblestone")
 		T.expect(at(city.arena.x, city.arena.z)).toBe("Sand")
 		local known = {}
 		for _, name in TownTerrain.MATERIALS do

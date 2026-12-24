@@ -12,12 +12,14 @@ export type Range = { number } -- { min, max }
 export type Arc = {
 	from: number,
 	to: number,
-	kind: "hills" | "pines" | "rocks" | "peaks" | "walls",
+	kind: "hills" | "pines" | "rocks" | "peaks" | "walls" | "massif",
 	dist: Range,
 	height: Range,
 	color: string,
 	color2: string, -- a second tone mixed in (lit tops, snow, darker rock)
 	step: number, -- degrees between two silhouettes (smaller = denser)
+	snow: number?, -- "massif": the snow line as a share of the arc's top height (default 0.5)
+	far: boolean?, -- drawn over a neighbour map of the open world too (keep it 1100+ studs out: beyond what streams in)
 }
 
 export type Landmark = {
@@ -26,7 +28,8 @@ export type Landmark = {
 	deg: number,
 	dist: number,
 	height: number, -- studs the model is scaled to
-	turn: number?, -- yaw in degrees
+	turn: number?, -- yaw in degrees (`far`: off facing the map's centre)
+	far: boolean?, -- a mountain drawn over a neighbour map too, in place of the `far` arcs once all of them are imported
 }
 
 export type Horizon = {
@@ -48,6 +51,33 @@ local Horizons: { [string]: Horizon } = {
 		ground = { 640, 1200 },
 		groundColor = "#6E8743",
 		arcs = {
+			-- 2026-12-24 (critic: the streets end in empty sky; owner's reference scene): snowy massifs over the roofs.
+			-- The highest close the long views: west (the start's street), south (Frostpeak's side), and the pass
+			-- above the East Gate stays lower so the Meadows look open.
+			{
+				from = 125,
+				to = 325,
+				kind = "massif",
+				dist = { 1500, 1620 },
+				height = { 420, 620 },
+				color = "#6C737C",
+				color2 = "#F2F5F8",
+				step = 19,
+				snow = 0.5,
+				far = true,
+			},
+			{
+				from = 325,
+				to = 485,
+				kind = "massif",
+				dist = { 1520, 1640 },
+				height = { 290, 460 },
+				color = "#6E757E",
+				color2 = "#EEF2F6",
+				step = 22,
+				snow = 0.62,
+				far = true,
+			},
 			{
 				from = 40,
 				to = 140,
@@ -90,6 +120,21 @@ local Horizons: { [string]: Horizon } = {
 			},
 		},
 		landmarks = {
+			-- 2026-12-24: the Blender massifs (art miasto.gory-horyzont) in the place of the two far arcs above
+			{ model = "city_massif_01", deg = 270, dist = 1560, height = 600, turn = 0, far = true },
+			{ model = "city_massif_03", deg = 244, dist = 1500, height = 500, turn = 8, far = true },
+			{ model = "city_massif_02", deg = 218, dist = 1640, height = 460, turn = -6, far = true },
+			{ model = "city_massif_01", deg = 192, dist = 1580, height = 620, turn = -14, far = true },
+			{ model = "city_massif_03", deg = 168, dist = 1500, height = 470, turn = 0, far = true },
+			{ model = "city_massif_02", deg = 143, dist = 1580, height = 430, turn = 10, far = true },
+			{ model = "city_massif_04", deg = 117, dist = 1560, height = 330, turn = 0, far = true },
+			{ model = "city_massif_04", deg = 92, dist = 1640, height = 270, turn = -12, far = true },
+			{ model = "city_massif_02", deg = 66, dist = 1620, height = 300, turn = 6, far = true },
+			{ model = "city_massif_03", deg = 40, dist = 1540, height = 370, turn = -10, far = true },
+			{ model = "city_massif_02", deg = 14, dist = 1640, height = 380, turn = 0, far = true },
+			{ model = "city_massif_04", deg = 348, dist = 1560, height = 330, turn = 8, far = true },
+			{ model = "city_massif_03", deg = 322, dist = 1500, height = 440, turn = -6, far = true },
+			{ model = "city_massif_02", deg = 296, dist = 1620, height = 470, turn = 4, far = true },
 			{ model = "desert_landmark_01", deg = 272, dist = 1130, height = 300, turn = 90 },
 			{ model = "forest_horizon_01", deg = 352, dist = 920, height = 150 },
 		},

@@ -473,3 +473,17 @@ Potem tools/studio/sort_imports.luau w Command Bar: przeniesie oba (po znacznika
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Wgrać trzeba oba: jeden bez drugiego to pół twierdzy.
 Bez plików stoją dawne trony i ognisko z gry, na nowym miejscu. Teren (plac na poziomie 33, przedłużona
 Południowa Grań, odnoga drogi do bramy) zmienia się z plikami i bez.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: ozdoby siedzib, dwa zestawy drobnych modeli)
+
+Import 3D w Studio (oba naraz, bez dzielenia i bez skalowania):
+  world_seat_set_wild_01.glb      21 elementów: słup z pazurami, wilk, kości, wrak palisady, krąg wiedźmy, stół z pnia,
+                                  martwe drzewo, dwa kamienie runiczne, żarnik, szkielet wywerny, gniazdo, komin żaru,
+                                  bazalt, łup, muszla, łódź, towary, studnia, wózek, brama; 29 805 trójkątów, 168 siatek
+  world_seat_set_frost_01.glb     14 elementów: dwaj rycerze w lodzie, oręż, misa zimnego ognia, barykada, żebra smoka,
+                                  smocze jaja, kolumna, ręka i głowa olbrzyma, palenisko, sople, stojak, drogowskaz;
+                                  19 736 trójkątów, 115 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Gra stawia elementy pojedynczo na skrajach placów;
+bez plików tych ozdób po prostu nie ma.

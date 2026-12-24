@@ -67,7 +67,7 @@
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
 - **Okno garderoby R03 (postac, 2026-12-23):** w kodzie całe okno (`docs/zespol/postac/OKNO.md`). Nieobejrzane w Studio: PC
   (1280×720 i większe), telefon, tablet. „Wygląd broni” ma dawne kafelki, 5 świateł i część strojów czeka na ikony (medalion ze znakiem).
-- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (35 strojów), do importu 9 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13, `dyes_9` po R14
+- **Barwniki na strojach B (postac R11, 2026-12-23):** kod gotowy (36 strojów), do importu 10 plików `dyes_*.fbx`; `dyes_7` po strojach R12, `dyes_8` po R13, `dyes_9` po R14, `dyes_10` po R15
   (`CO-WGRAC-barwniki.txt`), potem `import_dyes.luau`. Strój B przyjmuje barwnik, gdy ma swoją mapę; do tego czasu serwer odmawia. Nieobejrzane w
   Studio: `TintMask` na ubraniach warstwowych i w `ViewportFrame`, kolumna kółek barw w garderobie (PC, telefon).
 - **Żywy podgląd zwierzaków (postac D1, 2026-12-22):** garderoba i okno zwierzaka, zwierzaki 1,2–1,75 raza większe.
@@ -134,6 +134,11 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
+- **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
+  bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
+- **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
+  ikonami całego `ui_shop_10.png`. Do tego czasu stary wygląd. Nieobejrzane w Studio: tren a noga w biegu i na schodach w dół, przedni panel a
+  kolana, kostur a tren w biegu, siodło.
 - **2 stare stroje na ciele B (postac R14, 2026-12-23):** Władca Nocy (600) i Wędrowiec Zmierzchu (500) w kodzie; paczka
   `garderoba/do_importu/R14-stroje` czeka na wgranie, ikony w `ui_shop_10.png` (bez id). Do tego czasu stary wygląd. Nieobejrzane w Studio:
   dół peleryny Władcy a broń w biegu, kucyk i warkocz przy kołnierzu, końce pasa Wędrowca a kostur w biegu, kucyk na macie.
@@ -586,7 +591,9 @@
   w Studio (kolizja z prostych brył, opary Leża, lawa Kuźni pod nowymi modelami).
 - **Jaskinie R04** (2026-12-23): modele Lodowej Groty i Serca Lodowca (ocena 2 × 100) czekają na import 2 paczek (i skał z R01) oraz
   przegląd w Studio (kolizja z prostych brył, płaskie rzeczy Groty 0,05–0,3 st. nad terenem, bicie serca, kolosy we wnękach, brama
-  bossa między łapami). Lodowa Twierdza jeszcze bez modeli.
+  bossa między łapami).
+- **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
+  w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
 
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona

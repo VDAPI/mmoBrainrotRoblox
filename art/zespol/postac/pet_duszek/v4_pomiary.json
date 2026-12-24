@@ -1,0 +1,94 @@
+{
+ "trojkaty": 5900,
+ "limit_trojkatow": 6000,
+ "wariant": "a",
+ "czesci": {
+  "wnetrze": 420,
+  "oczy": 128,
+  "powieki": 160,
+  "plotno": 2764,
+  "podszewka": 1636,
+  "krysztaly": 204,
+  "srebro": 588
+ },
+ "wymiary_studs_w_grze_szer_wys_dl": [
+  1.58,
+  1.74,
+  1.62
+ ],
+ "skala_w_grze": 1.5,
+ "kosci": 17,
+ "siatki": 1,
+ "swiatla_w_grze": 1,
+ "emitery_w_grze": 1,
+ "przezroczystosc": 0,
+ "glb_KB": 2066,
+ "atlas": 1024,
+ "pozy": {
+  "spoczynek": {
+   "klatek": 1,
+   "odlamki_od_reszty_min": 0.35,
+   "plotno_w_wnetrzu": "13/2635, najglebiej 0.079",
+   "serce_od_plotna_min": 0.052,
+   "strzepy_w_tylnym_krysztale": "3/221, najglebiej 0.025"
+  },
+  "fly": {
+   "klatek": 24,
+   "odlamki_od_reszty_min": 0.185,
+   "plotno_w_wnetrzu": "13/2635, najglebiej 0.083",
+   "serce_od_plotna_min": 0.038,
+   "strzepy_w_tylnym_krysztale": "5/221, najglebiej 0.027"
+  },
+  "flyfast": {
+   "klatek": 24,
+   "odlamki_od_reszty_min": 0.177,
+   "plotno_w_wnetrzu": "13/2635, najglebiej 0.090",
+   "serce_od_plotna_min": 0.056,
+   "strzepy_w_tylnym_krysztale": "6/221, najglebiej 0.035"
+  },
+  "run": {
+   "klatek": 24,
+   "odlamki_od_reszty_min": 0.114,
+   "plotno_w_wnetrzu": "11/2635, najglebiej 0.096",
+   "serce_od_plotna_min": 0.075,
+   "strzepy_w_tylnym_krysztale": "7/221, najglebiej 0.043"
+  }
+ },
+ "odlamki_gesto": {
+  "fly": {
+   "klatek": 500,
+   "min": 0.173,
+   "Mote1": 0.251,
+   "Mote2": 0.173,
+   "Mote3": 0.179
+  },
+  "flyfast": {
+   "klatek": 500,
+   "min": 0.156,
+   "Mote1": 0.169,
+   "Mote2": 0.17,
+   "Mote3": 0.156
+  },
+  "run": {
+   "klatek": 500,
+   "min": 0.105,
+   "Mote1": 0.105,
+   "Mote2": 0.175,
+   "Mote3": 0.204
+  },
+  "v12": {
+   "klatek": 500,
+   "min": 0.163,
+   "Mote1": 0.163,
+   "Mote2": 0.171,
+   "Mote3": 0.184
+  },
+  "v4": {
+   "klatek": 500,
+   "min": 0.131,
+   "Mote1": 0.212,
+   "Mote2": 0.173,
+   "Mote3": 0.131
+  }
+ }
+}

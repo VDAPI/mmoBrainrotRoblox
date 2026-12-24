@@ -8859,3 +8859,35 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   białe wyglądają jak świetlówki).
 - 2026-12-24 (efekty broni): smugę zamachu pod podpisem rysuje klient łukami Bezier (`WeaponFxMotion.arc`), nie Trail: jest
   okrągła przy każdej liczbie klatek i kończy się tam, gdzie broń zawróciła. Kawałki odpadające lecą w świecie, nie za ręką.
+- 2026-12-24 (miasto, horyzont): pierścień miasta leżał cały na sąsiednich mapach otwartego świata i nic z niego nie było widać. Masywy
+  `far = true` (`Data/Horizons`, min. 1000 studów od środka) rysują się mimo to i znikają stopniowo przy przejściu granicy.
+- 2026-12-24 (miasto): Wyspa Sukiennic dostała kamienne nabrzeże jak pozostałe brzegi (`plan.py compute_quays(isle)`), a arena brukowany
+  dziedziniec z flagami klas (bez poprzeczek, żeby nie było krzyża), koszami ognia i kramami (`PLAZA`, `Props` Flag*/Brazier).
+- 2026-12-24 (miasto): horyzont miasta to 14 masywów z 4 modeli (`landmarks` z `far`); dopóki brakuje choć jednego modelu, stoją za nie
+  masywy z klinów (`arcs` z `far`). Most Maga ma 12 studów jezdni i własny GLB z ręcznymi kolizjami (`v4_kolizje.txt`, łuki wolne dla
+  pływających). Ratusz: skrzydło rady po stronie +X; okna bez ślemienia (krzyże), zasada poprawiona w STYL.md.
+- 2026-12-24 (miasto): Sala Sław przeszła spod ratusza (zasłaniała skrzydło) na południową stronę Rynku, na wprost startu, frontem na północ.
+- 2026-12-24 (miasto, zrzuty z gry): noc w mieście jaśniejsza (`Maps.cityNight`: księżyc 2, jaśniejsza niebieska mgła, żeby malowane niebo nie było czarne), latarnie `Config.LampLight` 24 / 2. Mocniej rozjaśniać dopiero po zrzutach zza postaci.
+- 2026-12-24 (miasto): gołe trawniki wokół dużych modeli wypełnia `extras.py` `lawns()` (ogrody `g9xx` w wolnej części pudła modelu); ulica Koszarowa (Rampa Zachodnia → Rycerska) z kamienicami w `INFILL_LINES`.
+- 2026-12-24 (jaskinie R04b, ocena 100; koszary poprawione po ocenie, bez nowej, za zgodą na nowy tryb): Zamarznięta Twierdza to osobny commit i osobna paczka; bez niej zostają stare
+  klocki. Grunt to kamień, więc światło domyślne (bez `PALE`). Modele, które teren gry krył bardziej niż plan, wysunięte o 1–3 st.
+  (`OUTWARD` w `twierdza/place.py`), nie przez zmianę terenu. Nazwa sali 4 („Kaplica”) zostaje.
+- 2026-12-24 (jaskinie, przegląd 59 zrzutów z gry): barwa i faktura modeli dla silnika są liczone w `Logic/CaveModels` (`material`, `tone`), nie w
+  paczkach, więc bez nowego importu; obejmują też sale bossów. Gruz pod ziemią: 40 % sztuk, jasność najwyżej 0,3. Sale o promieniu ≥ 70 mają trzy
+  miękkie światła, a te światła mają pierwszeństwo przed świecami w limicie. Skrajne komórki terenu jaskini są zawsze skałą. Czarny niedźwiedź jest ciemnoszary.
+- 2026-12-24 (miasto R26, drugi przegląd krytyka: „mocne budynki, puste place”): osiem scen na placach to meble ulic ze
+  stałym miejscem (`TownFurniture.SCENES`, bryły i światła w `TownGen/Furniture` SCENES), alejki Rynku i krąg wokół
+  Pomnika z płyt (`Pavement`), Dolna ma chaty i warsztaty po obu stronach (`INFILL_LINES` styl `village`).
+- Okna miasta tylko z pionowymi słupkami; żuraw nabrzeża to domek z kołem (`Quays` crane). Budżet całego miasta
+  2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
+- 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
+  poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
+- 2026-12-24 (miasto R27): place przed areną i koszarami (`APPROACHES` z `court=True`) wycinają ogrody; wysokie brzegi
+  rzeki są skałą (`TownTerrain.materialAt`), błoto tylko do 3 studów nad wodą; szyld kuźni obok schodów.
+- 2026-12-24 (postac R15): `outfit_lc_rose_starry` (Gwiezdna Suknia, 1300 -> 600) dostał `bodyB = "gwiezdna_suknia"`; id, nazwa i posiadacze bez
+  zmian, dawny wygląd zostaje zastępnikiem do wgrania modeli. Gorset leży nad trenem; żadna fryzura nie znika. Barwi się nocny granat.
+  `ui_shop_10.png` jest pełny (9 ikon R12–R15) i gotowy do wgrania. `import_ui.py` przestawia ramkę mapy miasta (800 -> 1200): cofnięte, bo
+  obraz mapy jest jeszcze stary.
+- 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
+  więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
+  sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.

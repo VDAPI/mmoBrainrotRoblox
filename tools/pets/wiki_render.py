@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import petkit as pk  # noqa: E402
 
-FLYERS = {'pet_owl', 'pet_dragon', 'pet_wisp'}
+FLYERS = {'pet_owl', 'pet_dragon', 'pet_drake', 'pet_wisp', 'pet_wraith'}
 SUPERSAMPLE = 2
 FULL, THUMB = 512, 128
 BUDGET = {FULL: 60 * 1024, THUMB: 8 * 1024}

@@ -18601,9 +18601,14 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 znaczniki ciosów nad podłogami jaskiń
 - `Vfx/GroundTelegraph` (`raise`), `Vfx/HazardFx`, `Config.Telegraph.caveRaise`, test posadzek w `tests/bosshalls.spec`.
 
+## 2026-12-24 styk modeli świata z terenem
+- `tools/swiat/styk_z_terenem.py` (podłogi na równi, zakopane, wiszące), `terrain=` w `tools/world_audit.luau`, pady `over` i dziury z
+  wodą (`Logic/WorldModels`, `World/WorldModelWriter`), relief w `tools/kit/world_models.py`; opis w `docs/zespol/swiat/WIEKSZE-MIEJSCA.md`.
+
 ## 2026-12-24 miasto: pierzeje Rynku, bruk i kolory (po przeglądzie krytyka)
 - `Logic/KitPaint` + test, `Util/KitAssets`, `Util/TownModels`, `TownFxController`, `BlueprintBuild`; `docs/miasto/tools/plan.py`
   (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
+- Horyzont: `Logic/HorizonGen` (massif), `Data/Horizons`, `HorizonController`; nabrzeże Wyspy i dziedziniec areny: `plan.py`, `Props`.
 - Przeróbki modeli (R25): `art/zespol/miasto/{pomnik,plac-sciezek,koszary,strzelnica}`, `tools/kit/town_models.py`, `Data/Town/Models/*`;
   4 pliki do ponownego importu w `art/zespol/miasto/do_importu`.
 
@@ -18614,3 +18619,34 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wystają o 0,2 studa dalej w bok (linia światła bez przerwy).
 - Narzędzia: `tools/postac/bron` (modele, rendery, plansze), `tools/studio/import_weapon_fx.luau`. Paczka:
   `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.
+- Miasto, ciąg dalszy 2026-12-24: `city_massif_01..04`, `city_bridge_mage_02`, `city_townhall_01` v4 (art `gory-horyzont`, `most-maga`,
+  `ratusz`), `Data/Horizons`, `HorizonController`, `BridgeModels` (`tools/kit/bridge_models.py READY`), GLB w `do_importu`.
+
+## 2026-12-24: miasto, poprawki po zrzutach z gry
+- Noc (`Data/Maps`, `Config.LampLight`), teren przy Wielkich Schodach (`tools/kit/town_models.py` `plac_ground`), Koszarowa i domy (`docs/miasto/tools/plan.py`), ogrody przy Placu Czterech Ścieżek i Domu Kompanii (`extras.py`).
+## 2026-12-24 jaskinie R04b: wnętrze Zamarzniętej Twierdzy z Blendera (ocena 100)
+- Sztuka `art/zespol/jaskinie/twierdza/` (v4, koszary v5 z większym wyłomem, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
+  `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
+- `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.
+## 2026-12-24 jaskinie: poprawki wspólne po zrzutach z gry
+- `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
+  `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.
+
+## Miasto R26: życie na placach (2026-12-24)
+- Modele (`art/zespol/miasto/rynek-zycie` v2, `przedpola` v2): ogródek karczmy, podest herolda, wóz, stragan owoców,
+  skład kuźni, hałda rudy, strzelnica, kasa areny; `okna`: 33 poprawione GLB pod starymi nazwami (krzyże w oknach,
+  wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
+- Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
+
+## Miasto R27: poprawki po renderach (2026-12-24)
+- Hałda rudy v4, wóz z sianem v5, Most Maga v5 (cięte kryształy), plac przed koszarami; pliki: `docs/miasto/tools/plan.py`,
+  `Data/Town/BridgeModels`, `KitColors`, `TownGen/Furniture`, `TownTerrain`. Do importu 3 GLB (R27).
+## 2026-12-24 postac R15: Gwiezdna Suknia w grze, sort_imports dla modeli z zasobów
+- `tools/studio/sort_imports.luau`: `PackageLink` i punkty warstwy z `RootPart`. `roblox_b.py` + `Data/OutfitsB`, `Data/Cosmetics`,
+  `Data/OutfitDyes`, `barwniki.py` (`dyes_10.fbx`), `ui_shop_10.png`, `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R15-stroje` +
+  `CO-WGRAC-R15.txt`. Bez Studio.
+
+## 2026-12-24 postac R15: Smoczek v3 w grze
+- `Data/PetModels`, `Data/PetRigs` (`pet_drake`, pole `breath`), `Logic/PetFrame.SPREAD`, `Util/CosmeticLook` (emiter), `client/Vfx/PetBreath`,
+  `PetController`, `Anim/PetActor`, `Anim/PetRig`; `art/pets/pet_drake.glb`, `tools/anim/rigs/pet_drake.json`, `tools/pets/spec_dragon.py`,
+  `petrigs.spec`, obrazek na wiki. Paczka: `garderoba/do_importu/R15-zwierzaki`. Bez Studio.

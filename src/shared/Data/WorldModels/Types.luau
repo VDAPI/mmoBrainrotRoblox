@@ -61,7 +61,17 @@ export type Ground = { samples: { { number } }?, water: boolean?, sink: number?,
 -- back into the existing ground by `rOut` (a knoll, a levelled foot, a bank under a ramp's end).
 -- 2026-12-23 `keep`: the ground keeps the material it has (a road through a village's levelled green stays a road);
 -- `material` then only where nothing solid was found
-export type Pad = { x: number, y: number, rIn: number, rOut: number, h: number, material: string, keep: boolean? }
+-- 2026-12-24 `over`: drawn after the model's own relief (Geo.relief) and only where it is higher: a drift, a bank on it
+export type Pad = {
+	x: number,
+	y: number,
+	rIn: number,
+	rOut: number,
+	h: number,
+	material: string,
+	keep: boolean?,
+	over: boolean?,
+}
 
 -- R09: a hole cut into the terrain round the Blender point (x, y) (after the pads): an ellipse of the semi-axes rx, ry
 -- (or with `rect` the rectangle of those half-sizes) where the ground goes down to `depth` studs under the base,
@@ -78,6 +88,7 @@ export type Hole = {
 	edge: number?,
 	bank: number?,
 	top: number?, -- 2026-12-23: how high over the base the ground above it goes too (64; a hall cut into a hill)
+	water: number?, -- 2026-12-24: filled with water up to this height over the base (a fall's basin)
 }
 
 -- Where it stands. Exactly one of `at` (map-relative studs on `map`, its open-world offset), `world` (world studs) or

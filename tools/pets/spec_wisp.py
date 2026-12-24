@@ -1,8 +1,9 @@
-"""The wisp (pet_wisp, flies; postac.pet_duszek, owner 2026-12-24: serious fantasy, not a mascot), 1.7 studs in the game
-on the bones of the first wisp (the same names, Logic/PetMotion's `wisp` moves it). A soul caught in crystal: a hooded
+"""The wisp (pet_wraith, worn by the cosmetic pet_wisp, flies; postac.pet_duszek, owner 2026-12-24: serious fantasy, not a mascot), 1.7 studs in the game
+on the bones of the first wisp (the same names, Logic/PetMotion's `wraith` moves it). A soul caught in crystal: a hooded
 cloak with nobody in it, two points of light in the dark of the hood; where a heart would be a bright shard hangs on
 silver chains in the parted cloak and lights its lining. v3: its other end, larger, hangs out of the back under an amber
-ribbon, the brightest thing on it for the one who walks behind. Three uneven splinters in silver claws go round it on the Mote bones.
+ribbon, the brightest thing on it for the one who walks behind. v4: long creases gathered from the hood's trim to its
+peak on a clean cone, the largest splinter goes round low and never crosses the hood. Three uneven splinters in silver claws go round it on the Mote bones.
 
 Nothing is transparent and nothing glows by itself: the light is painted, falling off from the
 heart and from the eyes; the game adds its one light behind the heart's rear end (Data/PetRigs `glowAt`).
@@ -44,7 +45,7 @@ def ss(a, b, x):
 
 
 class Wisp(Quad):
-    ID = 'pet_wisp'
+    ID = 'pet_wraith'
     VARIANT = 'a'
     BOX = ((-0.4, -0.4, 0.3), (0.4, 0.4, 1.62))
     VOXEL = 0.0125
@@ -61,9 +62,9 @@ class Wisp(Quad):
     SHARP = {}
     ATTRS = KEYS + ('vao',)
     H = V((0.0, 0.0, 1.28))
-    EYE_R = 0.09
-    EYE_AT = (0.103, 0.2, -0.01)
-    GAZE = (0.2, 1.0, 0.18)
+    EYE_R = 0.1
+    EYE_AT = (0.109, 0.232, -0.035)  # low and forward: seen under the brim from the camera above
+    GAZE = (0.2, 1.0, 0.28)
     EYE_SINK = 0.02
     LID = 112.0
     # colours
@@ -79,8 +80,9 @@ class Wisp(Quad):
     # its length), length, thickness
     REAR = (V((0.0, -0.17, 0.99)), unit((0.05, -0.6, -0.8)), 0.8, 0.15)
     # each splinter: its place, its axis, length, thickness
-    MOTES = ((V((0.69, 0.57, 1.41)), V((0.2, 0.1, 1.0)), 0.44, 0.072), (V((-0.85, -0.12, 0.72)), V((-0.3, 0.1, 1.0)), 0.33, 0.062),
-             (V((0.55, 0.71, 0.17)), V((0.35, -0.25, 1.0)), 0.25, 0.052))
+    # (the largest low, under the hood's edge from every side; the smallest high)
+    MOTES = ((V((0.72, 0.72, 0.36)), V((0.25, 0.1, 1.0)), 0.44, 0.072), (V((-0.7, -0.66, 0.62)), V((-0.3, 0.1, 1.0)), 0.33, 0.062),
+             (V((0.62, -0.76, 1.58)), V((0.3, -0.2, 1.0)), 0.25, 0.052))
 
     def __init__(self, variant=None):
         if variant:
@@ -160,11 +162,12 @@ class Wisp(Quad):
         drop `h`. Above `split` (of its length) a strip holds to its neighbours, below it narrows to a torn point. Two
         sheets: the outside and the lining, met at the edges."""
         flat = {}
+        even = sum(q[2] for q in strips) / len(strips)  # (where they hold together the rows of all are level: no gaps)
         vs, fs, gu, gv, x, hs, nearly = [], [], [], [], [], [], []
         for k, (a0, a1, ln) in enumerate(strips):
             ids = []
             for i, v in enumerate(rows):
-                h = v * ln
+                h = v * even if v <= split else split * even + (v - split) / (1 - split) * (ln - split * even)
                 nar = np.clip((v - split) / (1 - split), 0, 1)
                 row = []
                 for j in range(cols + 1):
@@ -172,7 +175,7 @@ class Wisp(Quad):
                     wd = 1 - nar ** taper * (0.97 if v < 1 else 1.0)
                     # torn: the edges bite in unevenly
                     if 0 < nar < 1 and j in (0, cols):
-                        wd *= 1 - bite * 0.7 + bite * math.sin(k * 7.3 + i * 2.6 + j)
+                        wd *= 1 + min(1, nar * 2.5) * bite * (math.sin(k * 7.3 + i * 2.6 + j) - 0.7)
                     lean = sway * math.sin(k * 2.7 + gid) * nar
                     a = (a0 + a1) / 2 + (a1 - a0) * ((u - 0.5) * wd + lean * 0.5)
                     if i == len(rows) - 1:
@@ -205,7 +208,7 @@ class Wisp(Quad):
             nrm = [-q for q in nrm]
         ws = [w(a, h) for a, h in hs] if w else None
         # the sheets part in the middle of the cloth and meet at its torn edge
-        inner = [p + n * -thick * (0.35 if g in (0, 1) and q > 0 else 1.0) for p, n, g, q in zip(vs, nrm, gu, nearly)]
+        inner = [p + n * -thick * (0.0 if g in (0, 1) and q > 0 else 1.0) for p, n, g, q in zip(vs, nrm, gu, nearly)]
         nn = V(nrm)
 
         def turned(sheet, sg):
@@ -314,9 +317,11 @@ class Wisp(Quad):
     # the rings of the mesh, as places among the sections (the trim lies between the second and the fourth, its diamonds'
     # corners on the vertices)
     RINGS = (0, 0.62, 1.1, 1.58, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.6, 6.3, 7.0)
-    # folds gathered from behind the trim to the peak: the angle where each starts and ends (0 the crown, + right), its
-    # height, the sections where it rises and dies
-    FOLDS = ((62, 28, 0.23, 1.5, 6.0), (-80, -34, 0.25, 1.5, 5.8), (122, 80, 0.2, 1.9, 5.4))
+    # creases gathered from behind the trim to the peak: the mesh's column (0 the crown, + right) that runs down each, the
+    # angle where it ends, how deep (of the radius), the rings where it starts and dies. The columns turn with the creases, so
+    # that a crease is one row of vertices and one straight line of `gu`.
+    CREASES = ((4, 24, 0.06, 1.65, 7.4), (-7, -44, 0.07, 1.65, 7.4), (9, 62, 0.05, 1.8, 6.8))
+    TUCK = {-3: 0.12, -2: 0.3, -1: 0.45, 0: -1.0, 1: -0.45, 2: -0.1}  # a tuck across: its lip, its hollow, its way back
 
     def hood_weights(self, y):
         """Along the peak: Crown, Flame1..3."""
@@ -336,18 +341,23 @@ class Wisp(Quad):
         p0, p1, p2, p3 = (S[min(max(i + k, 0), len(S) - 1)] for k in (-1, 0, 1, 2))
         return p1 + 0.5 * u * (p2 - p0 + u * (2 * p0 - 5 * p1 + 4 * p2 - p3 + u * (3 * (p1 - p2) + p3 - p0)))
 
-    def fold(self, th, f):
-        """The folds' height at an angle of the ring `f`: a ridge, steep on its lower side, the hollow under it."""
-        out = 0.0
-        far = math.degrees(th if th < math.pi else th - 2 * math.pi)
-        for a0, a1, amp, f0, f1 in self.FOLDS:
-            k = np.clip((f - f0) / (f1 - f0), 0, 1)
-            d = (far - (a0 + (a1 - a0) * k)) * (1 if a0 > 0 else -1)  # + away from the crown
-            d = (d + 180) % 360 - 180
-            ridge = math.exp(-(d / (26 if d < 0 else 10)) ** 2) - 0.8 * math.exp(-((d - 23) / 12) ** 2)
-            out += amp * ridge * math.sin(math.pi * k ** 0.8) ** 0.7
-        # the peak buckles where it bends up
-        return out + 0.05 * math.cos(2 * math.pi * f) * ss(3.2, 4.0, f) * ss(6.2, 5.2, f) * max(math.sin(2 * abs(math.radians(far))), 0) * (abs(far) < 90)
+    def crease(self, c, f):
+        """How open the crease `c` is at the ring `f`, 0..1."""
+        k = np.clip((f - c[3]) / (c[4] - c[3]), 0, 1)
+        return np.sin(np.pi * k ** 0.62) ** 0.6
+
+    def fold(self, k, f):
+        """The creases' height at the column `k` of the ring `f`."""
+        j = k if k <= self.ROUND // 2 else k - self.ROUND
+        return sum(c[2] * self.crease(c, f) * self.TUCK.get((j - c[0]) * (1 if c[0] > 0 else -1), 0.0) for c in self.CREASES)
+
+    def turned(self, k, f):
+        """The angle of the column `k` at the ring `f`."""
+        step = 360 / self.ROUND
+        go = ss(1.6, 7.0, f)
+        knots = sorted([(-180, -180), (0, 0), (180, 180)] + [(c[0] * step, c[0] * step + (c[1] - c[0] * step) * go) for c in self.CREASES])
+        j = k if k <= self.ROUND // 2 else k - self.ROUND
+        return math.radians(np.interp(j * step, *zip(*knots)))
 
     def section(self, f, grow=0.0, dy=0.0):
         y, z, rx, ru, rd, aside = self.among(f)
@@ -358,17 +368,17 @@ class Wisp(Quad):
             up = -up
         out = []
         for k in range(self.ROUND):
-            th = 2 * math.pi * k / self.ROUND
+            th = self.turned(k, f)
             c, s = math.cos(th), math.sin(th)
-            far = abs(th if th < math.pi else th - 2 * math.pi)
+            far = abs(th)
             top = 1 + 0.16 * math.exp(-(far / 0.45) ** 2)  # the crease along the crown
-            sag = 1 + self.fold(th, f)
+            sag = 1 + self.fold(k, f)
             chin = np.interp(f, [1, 2], [0.34, 0.12]) * max(-c, 0) ** 1.5
             turn = 0.75 * aside / 0.22  # its rings turn with the bend
             wide = s * (rx + grow) * sag * (1 - chin)
             p = V((aside + wide * math.cos(turn), y + dy + wide * math.sin(turn), z)) + up * c * ((ru if c > 0 else rd) + grow) * top * sag
             if f == 0:  # the brim: a beak over the brow, drawn back at the chin
-                p = p + V((0, 0.035 * max(c, 0) ** 2 - 0.06 * max(-c, 0) ** 2, 0))
+                p = p + V((0, 0.01 * max(c, 0) ** 2 - 0.06 * max(-c, 0) ** 2, 0))
             out.append(p)
         return out
 
@@ -383,7 +393,7 @@ class Wisp(Quad):
                 t.append(tt)
                 gu.append(k / R)
                 ys.append(y)
-                x.append(self.fold(2 * math.pi * (k % R) / R, f) / 0.23)
+                x.append(self.fold(k % R, f) / 0.07)
 
         # the brim is a rolled hem: inside edge, its front, then the hood
         add(self.section(0, -0.03, 0.0), -0.12, 0)
@@ -446,7 +456,7 @@ class Wisp(Quad):
             c = ss(0.08, 0.0, h) * 0.6
             return {'Body': 1 - k - c, 'Crown': c, 'ArmR' if sd > 0 else 'ArmL': k}
 
-        self.drape(MANTLE, 'Body', pos, strips, [0, 0.16, 0.38, 0.58, 0.74, 0.88, 1.0], 4, 0.58, w, taper=1.6, bite=0.1, sway=0.2)
+        self.drape(MANTLE, 'Body', pos, strips, [0, 0.16, 0.38, 0.58, 0.74, 0.88, 1.0], 4, 0.7, w, taper=1.4, bite=0.1, sway=0.2)
 
     HEM = (0.88, 0.74, 0.99, 0.8, 0.95, 1.1, 0.98, 0.83, 1.02, 0.76, 0.86)
 
@@ -482,9 +492,13 @@ class Wisp(Quad):
 
     def sleeve(self, s):
         t = 'R' if s > 0 else 'L'
-        line = [V((s * 0.2, -0.02, 1.0)), V((s * 0.345, 0.0, 0.92)), V((s * 0.43, 0.08, 0.8)), V((s * 0.435, 0.2, 0.7)), V((s * 0.4, 0.32, 0.64)), V((s * 0.355, 0.43, 0.57))]
-        rad = [0.1, 0.115, 0.115, 0.13, 0.155, 0.18]
+        line = [V((s * 0.2, 0.0, 1.0)), V((s * 0.33, 0.05, 0.94)), V((s * 0.42, 0.115, 0.82)), V((s * 0.435, 0.2, 0.7)), V((s * 0.4, 0.32, 0.64)), V((s * 0.355, 0.43, 0.57))]
+        rad = [0.12, 0.145, 0.14, 0.13, 0.155, 0.18]
         ks = np.linspace(0, 0.75, len(line))
+        # (on a smooth curve: no knees between the rows)
+        fine = np.linspace(0, 0.75, 31)
+        soft = lambda v: np.convolve(np.pad(np.interp(fine, ks, v), 4, mode='reflect', reflect_type='odd'), np.hanning(11)[1:-1] / np.hanning(11).sum(), 'valid')  # noqa: E731
+        line, rad, ks = np.stack([soft([p[i] for p in line]) for i in range(3)], 1), soft(rad), fine
 
         def at(h):
             return V([np.interp(h, ks, [p[i] for p in line]) for i in range(3)])
@@ -500,7 +514,7 @@ class Wisp(Quad):
             cs = math.cos(q)
             return c + u * math.sin(q) * r * 0.82 + v * cs * r * (1.0 if cs > 0 else 1.28) - UP * max(-cs, 0) * 0.35 * max(h - 0.3, 0)
 
-        ln = [0.52, 0.66, 0.76, 0.62]  # the cuff hangs longest below
+        ln = [0.62, 0.68, 0.76, 0.68]  # the cuff hangs longest below
         n = len(ln)
         strips = [(360 * (i - 0.5) / n, 360 * (i + 0.5) / n, q) for i, q in enumerate(ln)]
 
@@ -508,7 +522,12 @@ class Wisp(Quad):
             k = ss(0.02, 0.22, h)
             return {'Body': 1 - k, 'Arm' + t: k} if 0.02 < k < 0.98 else {'Arm' + t if k > 0.5 else 'Body': 1.0}
 
-        self.drape(SLEEVE, 'Arm' + t, pos, strips, [0, 0.22, 0.42, 0.58, 0.72, 0.84, 0.94, 1.0], 4, 0.62, w, sharp=120, taper=1.6, flip=s < 0, bite=0.06, sway=0.22)
+        self.drape(SLEEVE, 'Arm' + t, pos, strips, [0, 0.22, 0.42, 0.58, 0.72, 0.84, 0.94, 1.0], 5, 0.76, w, sharp=120, taper=1.6, flip=s < 0, bite=0.06, sway=0.22)
+        # a fold of the lining across it, so that no black hole opens under the mantle
+        ring = [pos(a, 0.44) * 0.96 + at(0.44) * 0.04 for a in np.arange(10) * 36]
+        d = unit(at(0.5) - at(0.4))
+        hub = at(0.4)
+        self.put(LINING, 'Arm' + t, ring + [hub], [(i, (i + 1) % 10, 10) for i in range(10)], lambda q: d, None, [{'Arm' + t: 1.0}] * 11, gu=0.5, gv=0.55, t=0.44, gid=SLEEVE)
 
     # ------------------------------------------------------------------------------------------------ crystals, silver
 
@@ -547,21 +566,42 @@ class Wisp(Quad):
         p, d, ln, r = self.REAR
         self.crystal(HEART, 'Body', p, d, ln, r, seed=3, both=True, shoulder=0.6, low=0.26)
 
-    def ribbon(self, pts, width, face, w):
-        """A band of faded silk through the points, seen from both sides, its end cut to a swallow's tail."""
-        pts = [V(p, dtype=np.float64) for p in pts]
+    def ribbon(self, pts, width, face, w, steps, seed=0):
+        """A band of faded silk on a smooth curve through the points, seen from both sides; its end torn to two uneven tails with
+        threads hanging out of it. `t` its length in studs."""
+        P0 = V(pts, dtype=np.float64)
+        rng = np.random.default_rng(seed)
+
+        def at(f):
+            i = min(int(f), len(P0) - 2)
+            u = f - i
+            a, b, c, d = (P0[min(max(i + k, 0), len(P0) - 1)] for k in (-1, 0, 1, 2))
+            return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)))
+
+        pts = [at(f) for f in np.linspace(0, len(P0) - 1, steps)]
         n = len(pts)
-        vs, gu, gv = [], [], []
+        vs, gu, gv, t, along = [], [], [], [], 0.0
         for i, p in enumerate(pts):
             d = unit(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)])
             sd = unit(np.cross(d, unit(face)))
+            along += np.linalg.norm(p - pts[i - 1]) if i else 0
             for x in (-1, 0, 1):
-                vs.append(p + sd * x * width / 2 - (d * width * 0.6 if x == 0 and i == n - 1 else 0))
+                end = d * width * {-1: 0.25, 0: -0.75, 1: -0.12}[x] if i == n - 1 else 0
+                vs.append(p + sd * x * width / 2 * (1 + 0.05 * math.sin(i * 2.1 + seed)) + end)
                 gu.append((x + 1) / 2)
                 gv.append(i / (n - 1))
+                t.append(along)
         fs = [(i * 3 + k, i * 3 + k + 1, i * 3 + k + 4, i * 3 + k + 3) for i in range(n - 1) for k in (0, 1)]
+        a, m, b = vs[-3:]
+        for q, o in ((a * 0.85 + m * 0.15, a), (a * 0.45 + m * 0.55, a), (b * 0.75 + m * 0.25, b), (b * 0.3 + m * 0.7, b)):
+            k = len(vs)
+            vs += [q - sd * width * 0.05, q + sd * width * 0.05, q + (d + sd * rng.uniform(-0.45, 0.45)) * width * rng.uniform(0.5, 0.95)]
+            gu += [0.45, 0.55, 0.5]
+            gv += [1.0, 1.0, 1.0]
+            t += [along] * 3
+            fs.append((k, k + 1, k + 2))
         for sg in (1, -1):
-            self.put(CLOTH, 'Body', vs, fs, lambda q, sg=sg: unit(face) * sg, 60, [w] * len(vs), gu=gu, gv=gv, gid=RIBBON)
+            self.put(CLOTH, 'Body', vs, fs, lambda q, sg=sg: unit(face) * sg, 60, [w] * len(vs), gu=gu, gv=gv, t=t, gid=RIBBON)
 
     def ribbons(self):
         # tied round the great crystal in its back, both ends blowing
@@ -571,13 +611,13 @@ class Wisp(Quad):
         v = np.cross(u, d)
         ring = [c + (u * math.cos(a) + v * math.sin(a)) * r * 1.1 for a in np.radians(np.linspace(-15, 195, 9))]  # (open to the body)
         vs = [p + d * o for p in ring for o in (-0.02, 0.02)]
-        self.put(CLOTH, 'Body', vs, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(8)], lambda q: q - c, 60, [{'Body': 1.0}] * len(vs), gu=[0.1, 0.9] * 9, gv=0.3, gid=RIBBON)
+        self.put(CLOTH, 'Body', vs, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(8)], lambda q: q - c, 60, [{'Body': 1.0}] * len(vs), gu=[0.1, 0.9] * 9, gv=0.3, t=np.repeat(np.arange(9) * 0.065, 2), gid=RIBBON)
         k = c + v * r * 1.13
         for s, ln in ((-1, 0.34), (1, 0.26)):
             self.ribbon([k, k + V((s * 0.07, -0.02, 0.04)), k + V((s * 0.13, -0.05, -0.0)), k + V((s * 0.19, -0.1, -ln * 0.4)), k + V((s * 0.235, -0.11, -ln * 0.7)), k + V((s * 0.25, -0.17, -ln))],
-                        0.055, (0, -0.8, 0.6), {'Body': 0.6, 'Tail1': 0.4})
+                        0.062, (0, -0.8, 0.6), {'Body': 0.6, 'Tail1': 0.4}, 8, 3 + s)
         a = V((0.15, 0.225, 1.03))
-        self.ribbon([a, a + V((0.02, 0.05, -0.07)), a + V((0.045, 0.06, -0.16)), a + V((0.04, 0.085, -0.25)), a + V((0.06, 0.08, -0.33))], 0.05, (0.2, 1, 0.2), {'Body': 1.0})
+        self.ribbon([a, a + V((0.02, 0.05, -0.07)), a + V((0.045, 0.06, -0.16)), a + V((0.04, 0.085, -0.25)), a + V((0.06, 0.08, -0.33))], 0.056, (0.2, 1, 0.2), {'Body': 1.0}, 6, 7)
 
     def shell(self):
         """Variant b: the broken geode it rises from, in a silver band."""
@@ -671,6 +711,8 @@ class Wisp(Quad):
                 k = 1.25
             if v[pl] == CLOTH and round(v[gl]) == HOOD and max(q[tl] for q in f.verts) < 0.21:
                 k = 1.8  # the trim's fine lines
+            if v[pl] == CLOTH and round(v[gl]) == RIBBON:
+                k = 2.0  # its weave
             for l in f.loops:
                 l[uvl].uv *= k
 
@@ -700,7 +742,7 @@ class Wisp(Quad):
                     q = np.where(sl[:, None], arm, robe)
                     down = tx.vnoise(q) + 0.55 * tx.vnoise(q * V((2.3, 2.3, 1.5)) + 5)
                     pleat = (tx.vnoise(back) + 0.6 * tx.vnoise(back * V((2.1, 2.1, 1.6)) + 5)) * tx.smooth(0.03, 0.2, np.hypot(p[:, 0] - 0.9 * aft ** 2, up))
-                    fold = np.where(hd, pleat * 0.45, down)  # (the hood's folds are modelled)
+                    fold = np.where(hd, pleat * 0.16, down)  # (the hood's folds are modelled)
                     return fold + 0.12 * tx.vnoise(p * 75)
                 if f == 'silver':
                     return tx.vnoise(p * 60) + 0.5 * tx.vnoise(p * 130)
@@ -748,8 +790,16 @@ class Wisp(Quad):
         nape = hood * tx.smooth(1.36, 1.08, P[:, 2]) * tx.smooth(0.08, 0.2, t)
         col = tx.mix(col, h(self.DEEP), nape * 0.6)
         # the modelled folds: their hollows deep, their ridges worn pale
-        col = tx.mix(col, h('#2C62A2'), hood * tx.smooth(-0.05, -0.6, x) * 0.9)
-        col = tx.mix(col, h(self.PALE), hood * tx.smooth(0.25, 0.9, x) * 0.6)
+        disc = np.hypot(P[:, 0] + 0.085 + 0.1 * (P[:, 2] - 1.42), (P[:, 2] - 1.42) * 0.72 + (P[:, 1] + 0.225) * 0.62)
+        clear = tx.smooth(0.1, 0.125, disc)  # (its sign lies over them)
+        ring = t * (len(self.SECTIONS) - 1)
+        for c in self.CREASES:
+            j = ((gu * self.ROUND - c[0] + self.ROUND / 2) % self.ROUND - self.ROUND / 2) * (1 if c[0] > 0 else -1)
+            j = j + 0.12 * n2
+            k = hood * self.crease(c, ring) * clear
+            col = tx.mix(col, h('#2F69AB'), k * np.where(j > 0, tx.smooth(2.6, 0.1, j), tx.smooth(-0.75, -0.05, j)) * 0.8)
+            col = tx.mix(col, h('#173A70'), k * tx.smooth(0.42, 0.05, np.abs(j - 0.08)) * 0.9)
+            col = tx.mix(col, h('#E9F7FF'), k * tx.smooth(0.55, 0.0, np.abs(j + 1.0)) * 0.75)
         # its sign on the back of the hood, for the one who walks behind: a shard with its light, in silver thread
         q = P - V((-0.085, -0.225, 1.42))
         su, sv_ = q[:, 0] + 0.1 * q[:, 2], q[:, 2] * 0.72 + q[:, 1] * 0.62
@@ -783,14 +833,22 @@ class Wisp(Quad):
             col = tx.mix(col, h('#EAF2FA'), hood * tx.smooth(0.0085, 0.003, np.abs(t - r)) * 0.8)
         for r, wd in ((0.18, 0.006), (0.205, 0.004)):
             col = tx.mix(col, h('#EAF2FA'), man * tx.smooth(wd * 1.5, wd * 0.6, np.abs(t - r)) * 0.8)
-        silk = tx.mix(tile('#CF8A30'), h('#8F521C'), tx.smooth(0.0, 0.45, n1 + 0.4 * n3) * 0.7)
-        silk = tx.mix(silk, h('#FFDC92'), tx.smooth(0.3, 0.1, edge + 0.1 * n2) * 0.8)
+        silk = tx.mix(tile('#E09A3A'), h('#B06A26'), tx.smooth(0.0, 0.45, n1 + 0.4 * n3) * 0.6)
+        across, down = gu * 7, t / 0.0088  # a plain weave: every thread over one and under the next
+        over = (np.floor(across) + np.floor(down)) % 2
+        thread = np.where(over > 0.5, np.abs((across % 1) - 0.5), np.abs((down % 1) - 0.5)) * 2
+        weave = np.where(over > 0.5, 1.0, 0.55) * (1 - thread ** 2 * 0.7)
+        silk = silk * (0.9 + 0.24 * weave)[:, None]
+        silk = tx.mix(silk, h('#FFD88C'), tx.smooth(0.55, 0.9, weave) * tx.smooth(0.35, 0.7, edge) * 0.45)
+        silk = tx.mix(silk, h('#6E3C14'), tx.smooth(0.24, 0.12, edge) * 0.75)  # the selvedge
+        silk = tx.mix(silk, h('#EBD3A4'), tx.smooth(0.8, 1.0, gv + 0.1 * n2) * (0.3 + 0.5 * weave))  # worn pale and bare at the end
         rib = cloth & (gid == RIBBON)
         col = np.where(rib[:, None], silk, col)
         # lining: night, with the heart's light in it
         lin = tx.mix(tile('#162750'), h('#2B5192'), np.clip(0.5 + 0.5 * n1 + 0.4 * self.h, 0, 1))
-        lin = np.where(((gid == HOOD) & lining)[:, None], tx.mix(tile('#1B3260'), h(self.VOID), tx.smooth(0.05, 0.6, t)), lin)
-        lin = np.where((lining & (gid == SLEEVE))[:, None], tx.mix(lin, h('#3F78BE'), tx.smooth(0.3, 0.75, gv) * 0.8), lin)
+        lin = np.where(((gid == HOOD) & lining)[:, None], tx.mix(tile('#122148'), h(self.VOID), tx.smooth(0.0, 0.35, t)), lin)
+        lin = np.where((lining & (gid == SLEEVE))[:, None], tx.mix(lin, h('#4A8AD0'), 0.75), lin)
+        lin = np.where((lining & (gid == MANTLE))[:, None], tx.mix(lin, h('#3A72B4'), 0.6), lin)
         lin = lin * (0.85 + 0.2 * n3)[:, None]
         lin = tx.mix(lin, h(self.ICE), lining * tx.smooth(0.62, 0.95, gv) * (gid == ROBE) * 0.75)
         col = np.where(lining[:, None], lin, col)
@@ -802,7 +860,8 @@ class Wisp(Quad):
         sv = tx.mix(sv, h('#2A3346'), tx.smooth(0.2, 0.7, n1 + 0.3 * n2) * 0.3)
         col = np.where((part == SILVER)[:, None], sv, col)
         # shade, then light
-        ao = np.where(part == cr.PART_EYE, 1.0, 0.4 + 0.6 * occ)
+        under = (gid == SLEEVE) & (lining | (cloth & (gv < 0.6))) | (gid == MANTLE) & lining  # (no black under the shoulder's cloth)
+        ao = np.where(part == cr.PART_EYE, 1.0, 0.4 + 0.6 * np.where(under, np.maximum(occ, 0.95), occ))
         shade = h('#33507E')
         col = col * (shade + (1 - shade) * ao[:, None])
         col = col * (0.95 + 0.12 * np.clip(N[:, 2], -0.5, 1))[:, None]
@@ -839,13 +898,17 @@ class Wisp(Quad):
         c = tx.mix(c, h('#F2FCFF'), tx.smooth(0.66, 0.95, v) * np.where(gid == SPINE, 0.45, 1.0))
         hot = gid == HEART
         mid = 1 - np.abs(t - 0.52) * 2
-        # the heart: a white-blue core, saturated blue towards every edge and both points
+        # the heart: depth. Each facet runs from a deep edge to one clear streak that burns off its middle, brightest a
+        # little below half its length; both points and the root go down to night blue
         e = np.minimum(gu, 1 - gu)
-        w = np.clip(mid * 1.5 - 0.1, 0, 1) * tx.smooth(-0.12, 0.4, e + 0.1 * n1[m]) + 0.1 * (facet - 0.5)
-        hc = tx.mix(np.tile(h('#1468D8'), (len(t), 1)), h('#3FA6FA'), tx.smooth(0.08, 0.34, w))
-        hc = tx.mix(hc, h('#A6E6FF'), tx.smooth(0.28, 0.56, w))
-        hc = tx.mix(hc, h('#E6FAFF'), tx.smooth(0.5, 0.74, w))
-        hc = tx.mix(hc, h('#FFFFFF'), tx.smooth(0.72, 0.92, w))
+        streak = 0.5 + 0.2 * (facet - 0.5) + 0.1 * np.sin(t * 5 + facet * 6)
+        w = np.clip(1 - np.abs(gu - streak) / 0.54, 0, 1) ** 0.95
+        w = w * np.clip(1.25 - ((t - 0.53) / 0.4) ** 2, 0, 1) * (0.86 + 0.28 * facet) + 0.07 * n1[m]
+        hc = tx.mix(np.tile(h('#0C3A8C'), (len(t), 1)), h('#1A6CD2'), tx.smooth(0.03, 0.26, w))
+        hc = tx.mix(hc, h('#3C9DEE'), tx.smooth(0.2, 0.48, w))
+        hc = tx.mix(hc, h('#8AD6FB'), tx.smooth(0.42, 0.7, w))
+        hc = tx.mix(hc, h('#F4FDFF'), tx.smooth(0.68, 0.95, w))
+        hc = hc * (0.62 + 0.38 * tx.smooth(0.02, 0.4, np.minimum(t, 1.12 - t)))[:, None]
         c = np.where(hot[:, None], hc, c)
         c = np.where((gid == GEM)[:, None], tx.mix(np.tile(h('#5FBAF5'), (len(t), 1)), h('#F2FCFF'), facet), c)
         c = c * np.where(hot, 1.0, 0.82 + 0.3 * facet)[:, None]
@@ -854,7 +917,7 @@ class Wisp(Quad):
         a, b = tx.worley(P * V((1, 1, 0.55)), 8.5, seed=11)  # the heart's: few and long
         crack = np.where(hot, tx.smooth(0.05, 0.012, b - a), crack)
         c = tx.mix(c, h('#F4FCFF'), crack * np.where(hot, 0, 0.4) * tx.smooth(0.15, 0.5, t))
-        c = tx.mix(c, np.where((w > 0.45)[:, None], h('#5FB9F8'), h('#D6F4FF')), crack * hot * 0.7)
+        c = tx.mix(c, np.where((w > 0.5)[:, None], h('#4FAEF4'), h('#79C6FA')), crack * hot * 0.5)
         c = tx.mix(c, h('#FFFFFF'), ~hot * tx.smooth(0.09, 0.02, e) * tx.smooth(0.1, 0.5, t) * np.where(gid == SPINE, 0.45, 0.75))
         c = c * (0.55 + 0.45 * np.where(hot, 1, occ[m]))[:, None]
         col[m] = c
@@ -872,11 +935,11 @@ class Wisp(Quad):
             v = P[sel] - self.eyeball(s)
             v /= np.linalg.norm(v, axis=1)[:, None]
             u, w = v @ sd, v @ up
-            w2 = w - 0.42 * u  # stern: the outer corners high
-            q = np.sqrt((u / 0.66) ** 2 + (w2 / (0.33 * np.clip(1.05 - 0.3 * u, 0.6, 1.3))) ** 2)
-            c = tx.mix(np.tile(h(self.VOID), (len(u), 1)), h('#1B5FB4'), tx.smooth(1.75, 1.05, q))
-            c = tx.mix(c, h('#7FD4FF'), tx.smooth(1.12, 0.92, q))
-            c = tx.mix(c, h('#FFFFFF'), tx.smooth(0.92, 0.6, q))
+            w2 = w - 0.58 * u  # stern: the outer corners high
+            q = np.sqrt((u / 0.7) ** 2 + (w2 / (0.43 * np.clip(1.05 - 0.3 * u, 0.6, 1.3))) ** 2)
+            c = tx.mix(np.tile(h(self.VOID), (len(u), 1)), h('#1B5FB4'), tx.smooth(1.5, 1.05, q))
+            c = tx.mix(c, h('#7FD4FF'), tx.smooth(1.12, 0.96, q))
+            c = tx.mix(c, h('#FFFFFF'), tx.smooth(1.0, 0.88, q))
             out[sel] = c
         col[em] = out
 

@@ -632,7 +632,9 @@
   `lb_<id>_<warstwa>.fbx` (≤ 4000 trójkątów, przerywa), `kb_<id>.fbx`, tekstury, `raport.json`. W grze: wpis
   `classOutfit(..., { bodyB = "<id>" })` w `Data/Cosmetics` + nazwa `cosmetic.<id>` pl/en; `Util/BodyB.ready` pilnuje,
   że ciało, zestaw i wszystkie warstwy są w miejscu (inaczej zestaw klasy). Import: Import 3D (ciało jako rig R15,
-  `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Szablonów Roblox ani
+  `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Model wstawiony z zasobów
+  (InsertService) zamiast Import 3D: ten sam skrypt odpina go od paczki (`PackageLink`) i przenosi punkty warstwy z `RootPart` na siatkę
+  (2026-12-24). Szablonów Roblox ani
   plików z ich siatek (głowa, klatki, FBX) nie commitujemy. R03 (2026-12-16): budowa tylko nowych strojów `--only
   <id,...>` (wpisy pozostałych w `OutfitsB` zostają); `fit = "strict"` (0 punktów poza klatką), `extract` (część
   sztywna wycięta z warstwy po kościach), część sztywna na własnej kości (latarnia, koniec chusty) z `swing` =
@@ -680,7 +682,8 @@
   `sitPose`, ogon i podwinięcie łap dopasowane do zrzutu), id kosmetyku → model w `Data/PetModels.MODEL`. QA:
   `lune run tools/pets/qa_motion.luau <model> <scenariusz> <czasy> > f.json`, potem `python tools/pets/qa_render.py
   <glb> f.json out.png` (podłoga łapie tylko cień: co jest pod ziemią, znika z obrazka, liczby sprawdza
-  `petrigs.spec`, kadr podglądu `petframe.spec`). Podgląd w oknie: `Components/PetPreview`, we własnym viewporcie
+  `petrigs.spec`, kadr podglądu `petframe.spec`). Oddech (dymek z nozdrzy): pole `breath` w `Data/PetRigs`, rysuje go
+  `client/Vfx/PetBreath`. Nowy model zwierzaka, który jest już w grze: nowa nazwa w `PetModels.MODEL`, stara w `FALLBACK`, oba wpisy w `PetRigs`. Podgląd w oknie: `Components/PetPreview`, we własnym viewporcie
   `Anim/PetActor`. Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
   na wiki: `python tools/pets/wiki_render.py wiki/public/img/mobs art/pets/pet_<id>.glb` i wpis `{ "fixed": true }`
   w `tools/wiki-renders/overrides.json` (wtedy `npm run renders` go nie nadpisuje), potem `npm run renders` (manifest).

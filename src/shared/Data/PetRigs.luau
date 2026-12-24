@@ -5,7 +5,8 @@
 --     wolf's joints), a sit after `sitAfter` seconds standing (QuadPose controls `sit`, its feet planted);
 --   * `owl` and `dragon`: they fly beside the owner: wings opened from their modelled pose and beating, legs tucked;
 --   * `frog`: sits, hops along the ground while it travels, its throat pulsing;
---   * `wisp`: a hooded cloak that floats, its tatters wave, its crystals (Mote bones) orbit it.
+--   * `wisp`: floats, its flames flicker, its arms wave, its crystals (Mote bones) orbit it;
+--   * `wraith`: a hooded cloak that floats, its tatters wave and stream, its crystals (Mote bones) orbit it.
 -- Every pet blinks: its Lid bones turn by `blink` radians about their side axis (`lids`, model axes at rest, the lid
 -- bone's head to tail in the rig dump tools/anim/rigs/<model>.json; tests/petrigs.spec checks them).
 -- Model axes are the pet root's (Roblox: +X right, +Y up, front -Z). Bone names are tools/pets' skeletons.
@@ -17,8 +18,26 @@ export type Lids = { L: { number }, R: { number } }
 -- or the last bone's `tip` (model frame, from its joint at rest: the bone's tail in the rig dump, tests/petrigs.spec
 -- checks it) would go below `floor` studs, the chain turns about its first joint, the least turn that lifts it there.
 export type Grounded = { chain: { string }, tip: { number }, floor: number }
+-- A puff of breath now and then (postac.pet_smok v2: smoke from the dragon's nostrils): one emitter that only bursts
+-- (Util/CosmeticLook.buildPet makes it, client/Vfx/PetBreath puts it at the bone and fires it; a preview draws squares).
+export type Breath = {
+	bone: string,
+	at: { number }, -- from the bone's joint at rest (model frame, scale 1)
+	toward: { number }, -- which way it blows (model frame)
+	every: number, -- seconds between puffs
+	count: number, -- particles of a puff
+	low: number, -- of a puff on a phone, at low quality and in a preview
+	far: number, -- studs from the camera beyond which it is not drawn
+	texture: string, -- Data/VfxTextures
+	color: string,
+	size: { number }, -- studs, at birth and at the end
+	life: { number },
+	speed: { number },
+	rise: number,
+	alpha: number,
+}
 export type Rig = {
-	kind: string, -- "quad" | "owl" | "dragon" | "frog" | "wisp"
+	kind: string, -- "quad" | "owl" | "dragon" | "frog" | "wisp" | "wraith"
 	-- D1 (2026-12-22): how many times the imported model's size the pet stands in the game (Util/CosmeticLook builds it
 	-- so, attribute PetScale). Every length of this table (`ground`, MOTION.wispBob) is the model's own, at scale 1.
 	scale: number,
@@ -33,7 +52,9 @@ export type Rig = {
 	blink: number, -- radians the lids turn to close
 	ground: { Grounded }?, -- chains kept out of the ground (a walker's tail, a frog's legs)
 	transparency: number?, -- the mesh's (a spirit's glassy body)
+	breath: Breath?,
 	glowAt: { number }?, -- where its light and sparkles are (model frame, scale 1), else GLOW.at of its height
+	glowRange: number?, -- studs its light reaches, else GLOW.range
 	sparkle: boolean?, -- sparkles round the body in the look's glow colour (PetRigs.GLOW)
 }
 
@@ -232,7 +253,32 @@ local RIGS: { [string]: Rig } = {
 	pet_owl = { kind = "owl", scale = 1.5, lids = lids(0.99, 0.139), blink = QUAD_BLINK },
 	-- postac.pet_nocna_sowa 2026-12-23: the season pass's night owl (its lids rest a little closed)
 	pet_nightowl = { kind = "owl", scale = 1.5, lids = lids(0.981, 0.196), blink = rad(104) },
+	-- the first dragon: worn until pet_drake is imported (Data/PetModels.FALLBACK)
 	pet_dragon = { kind = "dragon", scale = 1.75, lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+	-- postac.pet_smok (2026-12-24), the dragon pet's new model: its eyes look out to the sides, the lids rest a little
+	-- closed
+	pet_drake = {
+		kind = "dragon",
+		scale = 1.75,
+		lids = lids(0.687, 0.727),
+		blink = rad(106),
+		breath = {
+			bone = "Head",
+			at = { 0, 0.066, -0.385 },
+			toward = { 0, 0.45, -1 },
+			every = 6,
+			count = 6,
+			low = 3,
+			far = 60,
+			texture = "smoke",
+			color = "#A9A29C",
+			size = { 0.12, 0.5 },
+			life = { 0.9, 1.5 },
+			speed = { 0.5, 1.1 },
+			rise = 0.7,
+			alpha = 0.45,
+		},
+	},
 	pet_frog = {
 		kind = "frog",
 		scale = 1.2,
@@ -245,20 +291,31 @@ local RIGS: { [string]: Rig } = {
 			{ chain = { "ArmR", "ForeR", "HandR" }, tip = { 0, -0.012, -0.098 }, floor = 0.02 },
 		},
 	},
+	-- the first wisp: worn until pet_wraith is imported (Data/PetModels.FALLBACK)
 	pet_wisp = {
 		kind = "wisp",
 		scale = 1.5,
+		lids = lids(0.972, 0.234),
+		blink = QUAD_BLINK,
+		transparency = 0.12,
+		sparkle = true,
+	},
+	-- postac.pet_duszek (2026-12-24), the wisp pet's new model; opaque: its cloth lies in layers, and a see-through MeshPart
+	-- draws its own far side over them
+	pet_wraith = {
+		kind = "wraith",
+		scale = 1.5,
 		lids = lids(0.981, 0.196),
 		blink = rad(112),
-		-- opaque (postac.pet_duszek): its cloth lies in layers, and a see-through MeshPart draws its own far side over them
 		glowAt = { 0.03, 0.56, 0.58 }, -- behind the heart's rear end: the player mostly sees the pet from behind
+		glowRange = 7,
 		sparkle = true,
 	},
 }
 
 -- A glowing pet (the look's `glow`): its light and (`sparkle`) its sparkles, at `at` of its height above the feet.
 PetRigs.GLOW = table.freeze({
-	range = 7,
+	range = 9,
 	brightness = 1.4,
 	at = 0.45,
 	rate = 7,

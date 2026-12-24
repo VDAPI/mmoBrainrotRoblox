@@ -211,6 +211,20 @@ for _, model in PetRigs.models() do
 				end
 			end
 		end)
+		local breath = def.breath
+		if breath then
+			T.it("its breath leaves from the front of its head, near the bone's end, in puffs far apart", function()
+				local tail = rig.tails[breath.bone]
+				T.expect(tail ~= nil).toBe(true)
+				T.expect(breath.at[1]).toBe(0)
+				for i = 2, 3 do
+					T.expect(breath.at[i]).toBeNear(tail[i] / def.scale, 0.1)
+				end
+				T.expect(breath.toward[3] < 0).toBe(true)
+				T.expect(breath.low < breath.count and breath.count <= 8).toBe(true)
+				T.expect(breath.life[2] < breath.every).toBe(true)
+			end)
+		end
 		T.it("the limb tips it keeps out of the ground are the dump's bone tips", function()
 			for _, g in def.ground or {} do
 				for i = 1, 3 do
@@ -309,8 +323,10 @@ T.describe("Pets: their size in the game", function()
 			pet_owl = 1.5,
 			pet_nightowl = 1.5,
 			pet_wisp = 1.5,
+			pet_wraith = 1.5,
 			pet_cat = 1.4,
 			pet_dragon = 1.75,
+			pet_drake = 1.75,
 			pet_frog = 1.2,
 		}
 		for _, model in PetRigs.models() do
@@ -412,7 +428,9 @@ T.describe("Pets: what the motions do", function()
 	end)
 
 	T.it("the owls and the dragon beat their wings up and down", function()
-		for model, wing in { pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R" } do
+		for model, wing in
+			{ pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R", pet_drake = "WingA2R" }
+		do
 			local rig = rigOf(model)
 			local m = makeMotion(model, 4)
 			local hi, lo = -math.huge, math.huge
@@ -450,20 +468,22 @@ T.describe("Pets: what the motions do", function()
 		T.expect(m.air).toBe(-1)
 	end)
 
-	T.it("the wisp's crystals orbit round its body", function()
-		local rig = rigOf("pet_wisp")
-		local m = makeMotion("pet_wisp", 6)
-		local first: number? = nil
-		local turned = 0
-		run(m, 3, 0, false, function(posed)
-			local at, tips = joints(rig, posed)
-			local a = math.atan2(tips.Mote1[1] - at.Mote1[1], tips.Mote1[3] - at.Mote1[3])
-			if first then
-				turned = math.max(turned, math.abs((a - first + math.pi) % (2 * math.pi) - math.pi))
-			else
-				first = a
-			end
-		end)
-		T.expect(turned > 1).toBe(true)
+	T.it("the wisps' crystals orbit round their bodies", function()
+		for _, model in { "pet_wisp", "pet_wraith" } do
+			local rig = rigOf(model)
+			local m = makeMotion(model, 6)
+			local first: number? = nil
+			local turned = 0
+			run(m, 3, 0, false, function(posed)
+				local at, tips = joints(rig, posed)
+				local a = math.atan2(tips.Mote1[1] - at.Mote1[1], tips.Mote1[3] - at.Mote1[3])
+				if first then
+					turned = math.max(turned, math.abs((a - first + math.pi) % (2 * math.pi) - math.pi))
+				else
+					first = a
+				end
+			end)
+			T.expect(turned > 1).toBe(true)
+		end
 	end)
 end)

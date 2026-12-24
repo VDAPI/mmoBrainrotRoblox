@@ -20,6 +20,7 @@ GLB exported Y up (Blender (x, y, z) -> GLB (x, z, -y)). Meshes: `<scene>_<mater
 import bpy, bmesh, sys, os, math, random
 from contextlib import contextmanager
 from mathutils import Vector, Matrix, Euler, noise
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -35,6 +36,8 @@ VAR = arg('--variant', '1')
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
 VERSION = 'v' + VAR
+BEAMS_OK = '--beams-ok' in argv     # beams right side out (R26)
+OUT = arg('--out', HERE)
 V3 = VAR == '3'     # v3: the best 8 of v1 + v2 with the critic's fixes (irregular ground patches, dirt band, ...)
 EXPORT = '--no-glb' not in argv
 rng = random.Random(9100 + int(VAR))
@@ -117,8 +120,8 @@ mat('trawa_ciemna', 'Grass', '#38542D', 0.97)
 mat('ziemia_ciemna', 'Ground', '#4A3F33', 0.98)
 mat('bruk_ciemny', 'Cobblestone', '#5F5C58', 0.92)
 mat('brud', 'Wood', '#2E251D', 0.97)
-mat('siano_jasne', 'Fabric', '#C8AB60', 0.98)     # straw yellow hay (v3 cart)
-mat('slomka_jasna', 'Fabric', '#D4BA72', 0.98)
+mat('siano_jasne', 'Fabric', '#B09A62', 0.98)     # hay of the v3 cart, the game's colours (R26 v5)
+mat('slomka_jasna', 'Fabric', '#C0AB74', 0.98)
 mat('ogien', 'Neon', '#FFC070', 0.4, 0, '#FFB050', 4.0)
 mat('okna', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 3.2)
 
@@ -198,6 +201,8 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True):
         u = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
     s = t.cross(u).normalized()
     n = s.cross(t).normalized()
+    if BEAMS_OK:       # the frame above is left-handed: these beams came out inside out (black in the game)
+        s = -s
     R = Matrix((s, n, t)).transposed().to_4x4()
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
@@ -755,6 +760,121 @@ def wheel(c, axis, R=1.9, w=0.32, spokes=8, rim='drewno', segs=12):
                  0.16, 0.12, up=(0, 0, 1), ends=False)
 
 
+HAY = random.Random(4)      # the v3 cart's hay draws from its own stream
+HAY_TOP = 5.3431           # the load's top over the ground: the game fits the cart by its height
+
+
+def spike(m, p, d, L, w, t, up=(0, 0, 1), droop=0.0, body=0.55, flat=False):
+    """One flat straw blade: a thin body and a point, its root (open) buried in the hay. d = direction, up = the normal of
+    its flat side, droop = how far the point hangs under the line, flat = it lies on something: no underside."""
+    p, d, up = Vector(p), Vector(d).normalized(), Vector(up)
+    side = d.cross(up).normalized()
+    up = side.cross(d).normalized()
+    q = p + d * (L * body)
+    tip = p + d * L - Vector((0, 0, droop)) + side * HAY.uniform(-0.3, 0.3) * w
+    R = lambda c, k: [c - side * w * k / 2, c + side * w * k / 2, c + up * t * k]
+    v = R(p, 0.8) + R(q, 1.0) + [tip]
+    f = [[a, (a + 1) % 3, 3 + (a + 1) % 3, 3 + a] for a in range(3)] + [[3 + a, 3 + (a + 1) % 3, 6] for a in range(3)]
+    mid = (p + q) / 2 + up * t * 0.3
+    if (v[1] - v[0]).cross(v[4] - v[0]).dot((v[0] + v[1] + v[4]) / 3 - mid) < 0:
+        f = [g[::-1] for g in f]
+    put(m, v, f[1:3] + f[4:] if flat else f)
+
+
+def heap(rings, n=15):
+    """One uneven load of hay: courses (z, x0, x1, y half, y middle), each hanging a little over the one under it, its lower
+    edge ragged. Flat faces; whole patches of a course are the lighter straw. Returns r(k, i), a point of ring k."""
+    P = []
+    lump = [HAY.uniform(0.9, 1.06) for _ in range(n)]
+    for k, (z, x0, x1, hy, my) in enumerate(rings):
+        rag = [HAY.uniform(-0.14, 0.14) if k else 0 for _ in range(n)]
+        ang = [2 * math.pi * (i + 0.37 * (k % 2) + HAY.uniform(-0.2, 0.2)) / n for i in range(n)]
+        qr = [lump[i] * HAY.uniform(0.95, 1.05) for i in range(n)]
+        for lip in (1.0, 0.94) if k else (1.0,):
+            row = []
+            for i in range(n):
+                c, sn = math.cos(ang[i]), math.sin(ang[i])
+                q = (abs(c) ** 3 + abs(sn) ** 3) ** (-1 / 3) * qr[i] * lip
+                x = (x0 + x1) / 2 + q * c * (x1 - x0) / 2
+                y = my + q * sn * hy
+                zz = z + rag[i] + (HAY.uniform(0.07, 0.19) if lip < 1 else 0)
+                if abs(x) < 2.15 and zz < 2.15:       # the wheels
+                    y = max(-1.74, min(1.74, y))
+                row.append((x, y, zz))
+            P.append(row)
+    # ring order: 0 (bed), then for each course its hanging edge and the tucked-in line over it
+    out = {'siano_jasne': [], 'slomka_jasna': []}
+    v = [q for row in P for q in row] + [(0.35, 0.1, rings[-1][0] + 0.2)]
+    for k in range(len(P) - 1):
+        patch_ = [HAY.random() < 0.3 for _ in range(n)]
+        for i in range(n):
+            j = (i + 1) % n
+            a, b, c, d = k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i
+            f = [[a, b, d], [b, c, d]] if (k + i) % 2 else [[a, b, c], [a, c, d]]
+            out['slomka_jasna' if patch_[i] or patch_[i - 1] and k % 2 else 'siano_jasne'] += f
+    o = (len(P) - 1) * n
+    out['siano_jasne'] += [[o + i, o + (i + 1) % n, len(v) - 1] for i in range(n)]
+    for m, f in out.items():
+        used = sorted({i for g in f for i in g})
+        put(m, [v[i] for i in used], [[used.index(i) for i in g] for g in f])
+    return P
+
+
+def hay_load():
+    """v5: one uneven heap in ragged courses, flat shaded; straw blades lie down its slopes, flat bundles stick out of it by
+    0.2-0.4 and uneven bunches come through the rails and over both ends."""
+    P = heap(((0.22, -2.75, 2.7, 1.35, 0.0), (0.95, -3.02, 2.85, 1.72, 0.0), (1.55, -3.15, 3.0, 1.88, 0.03),
+              (2.05, -2.95, 3.1, 1.95, -0.05), (2.5, -2.05, 2.8, 1.66, 0.1), (2.92, -0.95, 2.3, 1.15, -0.06),
+              (3.2, -0.1, 1.5, 0.6, 0.1)))
+    pick = lambda: 'slomka_jasna' if HAY.random() < 0.6 else 'siano_jasne'
+    # blades lying down the slope, each course over the next one
+    for k, cnt in ((3, 6), (5, 9), (7, 9), (9, 8), (11, 5)):
+        n = len(P[k])
+        for c in range(cnt):
+            i = int((c + HAY.uniform(0.1, 0.9)) * n / cnt) % n
+            up0, lo0 = Vector(P[min(k + 1, len(P) - 1)][i]), Vector(P[k][i])
+            r = Vector((lo0.x * 0.5, lo0.y, 0)).normalized()
+            if abs(lo0.x) < 2.3 and lo0.z < 2.2:
+                continue
+            fall = (lo0 - up0).normalized()
+            nrm = (r + Vector((0, 0, 0.9))).normalized()
+            nrm = (nrm - fall * nrm.dot(fall)).normalized()
+            d = fall + fall.cross(nrm) * HAY.uniform(-0.8, 0.8) + nrm * HAY.uniform(0.12, 0.3)
+            spike(pick(), up0 + nrm * 0.03, d, HAY.uniform(0.5, 0.85), HAY.uniform(0.16, 0.28), 0.08, nrm, flat=True)
+    # bundles: three or four flat blades out of one root, no two alike
+    def bundle(p, d, L, cnt, spread, w, droop=0.0, up=(0, 0, 1)):
+        d = Vector(d).normalized()
+        side = d.cross(Vector(up)).normalized()
+        m = pick()
+        for c in range(cnt):
+            u = (c - (cnt - 1) / 2) / max(1, cnt - 1) * 2 + HAY.uniform(-0.45, 0.45)
+            spike(m if c else 'siano_jasne', Vector(p) + side * u * w * 0.5 - d * 0.3, d + side * u * spread + Vector(up) * HAY.uniform(-0.15, 0.3), (L * HAY.uniform(0.55, 1.1)) + 0.3, w * HAY.uniform(0.55, 1.2),
+                  0.06, up, droop * HAY.uniform(0.6, 1.2), HAY.uniform(0.45, 0.7))
+    for x, y, z, dx, dy, dz, L in ((-2.35, -1.0, 2.5, -0.8, -0.5, 0.35, 0.4), (-1.2, 0.75, 2.86, -0.6, 0.5, 0.7, 0.35), (0.0, -0.7, 2.98, -0.2, -0.8, 0.45, 0.4),
+                                   (1.9, -0.95, 2.75, 0.5, -0.7, 0.4, 0.38), (2.45, 0.8, 2.55, 0.8, 0.5, 0.35, 0.4), (0.8, 1.15, 2.8, 0.2, 0.9, 0.4, 0.35),
+                                   (-1.0, -1.6, 2.5, -0.35, -0.9, 0.1, 0.36), (0.9, 1.75, 2.4, 0.3, 0.9, 0.05, 0.36)):
+        bundle((x, y, z), (dx, dy, dz), L * 1.55, 2, 0.35, 0.28, 0.1)
+    # through the racks and over the ends: own length (0.3-1.0) and own lean
+    for x, s, z, L, lean in ((-2.72, -1, 1.7, 0.75, -0.35), (-2.25, -1, 1.28, 0.42, 0.25), (2.35, -1, 1.75, 0.95, 0.2), (2.8, -1, 1.2, 0.35, -0.3),
+                             (-2.6, 1, 1.35, 0.5, 0.3), (-2.3, 1, 1.8, 0.9, -0.15), (2.3, 1, 1.3, 0.4, -0.2), (2.75, 1, 1.8, 0.65, 0.4)):
+        bundle((x, s * 1.72, z), (lean, s * 0.75, -0.75), L, 3 if L > 0.45 else 2, 0.3, 0.2, 0.12 * L, (0, s * 0.7, 0.7))
+    for y, s, z, L, lean in ((-1.15, -1, 1.4, 0.85, -0.2), (-0.2, -1, 1.0, 0.4, 0.35), (0.75, -1, 1.55, 0.65, 0.15), (0.5, 1, 1.7, 0.6, -0.3)):
+        bundle((s * 2.85, y, z), (s * 0.75, lean, -0.7), L, 3, 0.3, 0.22, 0.12 * L, (s * 0.7, 0, 0.7))
+
+
+def hay_spill(x, y, r, yaw, deep=False):
+    """A dropped handful: a few flat blades fallen across each other on the ground. One of them roots at the model's lowest
+    point (`deep`), as the game fits the model by its whole box."""
+    for c in range(4):
+        a = yaw + (c - 1.5) * 0.42 + HAY.uniform(-0.15, 0.15) + (math.pi if c == 3 else 0)
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        z = -0.2229 if deep and c == 0 else 0.02
+        p = Vector((x, y, z)) - d * r * HAY.uniform(0.3, 0.7) + Vector((-math.sin(yaw), math.cos(yaw), 0)) * r * 0.22 * (c - 1.5)
+        t = p + d * r * HAY.uniform(0.9, 1.4)
+        t.z = 0.035
+        spike('slomka_jasna' if c % 2 else 'siano_jasne', p, t - p, (t - p).length, r * HAY.uniform(0.34, 0.5), 0.1 if z > 0 else 0.25, body=0.6, flat=True)
+
+
 def s_woz():
     """Two-wheeled hay cart resting on its shafts, rack sides, a big lumpy hay load and a pitchfork."""
     patch('ziemia', 5.6, 4.4, 0.03, 11)
@@ -769,7 +889,11 @@ def s_woz():
             beam('belki', (-3.4, 0.9, -0.25), (3.2, 0.9, -0.25), 0.26, 0.26)
             # shafts reaching to the ground at the front (-x)
             for sy in (-0.85, 0.85):
-                beam('drewno', (-3.0, sy, -0.2), (-6.0, sy * 0.75, -0.6), 0.2, 0.2)
+                if V3:      # v5: bent down, the ends lie on the ground
+                    beam('drewno', (-3.0, sy, -0.2), (-4.7, sy * 0.86, -0.52), 0.2, 0.2)
+                    beam('drewno', (-4.62, sy * 0.866, -0.5), (-6.045, sy * 0.75, -1.14), 0.2, 0.2)
+                else:
+                    beam('drewno', (-3.0, sy, -0.2), (-6.0, sy * 0.75, -0.6), 0.2, 0.2)
             # rack sides (ladder): rails + rungs, flaring out
             for sy in (-1, 1):
                 for zz, out in ((0.25, 0.0), (1.55, 0.35)):
@@ -789,38 +913,26 @@ def s_woz():
                     y = rng.choice((-1, 1)) * rng.uniform(1.6, 2.0)
                     beam('slomka', (x, y, 1.4), (x + jitter(0.4), y * 1.08, 0.7), 0.12, 0.04)
             else:
-                # one soft mound (low noise, flattened) + a smaller crown: reads as hay, not as rocks
-                sphere('siano_jasne', (0.1, 0.0, 1.3), 1.0, 2, (3.15, 1.9, 1.0), lumpy=0.035)
-                sphere('siano_jasne', (-0.2, 0.05, 2.0), 1.0, 1, (2.5, 1.45, 0.62), (0, 0, 0.12), lumpy=0.04)
-                # 14 straw blades poking out of the edges (sides, ends, top), lighter straw
-                for k in range(14):
-                    if k < 8:
-                        x = -2.6 + (k // 2) * 1.6 + jitter(0.3)
-                        y = (1 if k % 2 else -1) * rng.uniform(1.75, 1.95)
-                        z = rng.uniform(1.3, 2.1)
-                        p = Vector((x, y, z))
-                        q = p + Vector((jitter(0.25), (1 if y > 0 else -1) * rng.uniform(0.45, 0.7), rng.uniform(-0.45, 0.1)))
-                    elif k < 12:
-                        sx_ = 1 if k % 2 else -1
-                        p = Vector((sx_ * rng.uniform(2.7, 3.0), jitter(1.1), rng.uniform(1.2, 1.9)))
-                        q = p + Vector((sx_ * rng.uniform(0.45, 0.7), jitter(0.3), rng.uniform(-0.4, 0.1)))
-                    else:
-                        p = Vector((jitter(1.2), jitter(0.6), rng.uniform(2.7, 2.95)))
-                        q = p + Vector((jitter(0.5), jitter(0.5), rng.uniform(0.4, 0.6)))
-                    beam('slomka_jasna', p, q, 0.09, 0.035)
+                hay_load()
+                hay = [g[0] for (grp, m), g in GEO.items() if grp == 'woz' and m in ('siano_jasne', 'slomka_jasna')]
+                hi = max(q.z for vs in hay for q in vs)
+                for vs in hay:
+                    for q in vs:
+                        if q.z > 4.0:
+                            q.z = 4.0 + (q.z - 4.0) * (HAY_TOP - 4.0) / (hi - 4.0)
+                for _ in range(94):      # the old load's draws: everything built after it stays as it was
+                    rng.random()
         # wheels on the axle (axle at bed underside)
         for sy in (-1, 1):
             wheel((0.0, sy * 1.95, R), 'y', R, 0.3, 8)
         tube('belki', (0, -2.1, R), (0, 2.1, R), 0.16, 6)
     # hay dropped on the ground + pitchfork leaning on the wheel
-    for x, y in ((-2.6, -2.9), (1.8, -3.2)):
-        sphere('siano_jasne' if V3 else 'siano', (x, y, 0.0), 0.7, 1, (1.4, 1.0, 0.5 if not V3 else 0.32),
-               lumpy=0.15 if not V3 else 0.06)
-        if V3:
-            for k in range(3):
-                a = rng.uniform(0, 6.28)
-                pp = Vector((x + 0.7 * math.cos(a), y + 0.5 * math.sin(a), 0.08))
-                beam('slomka_jasna', pp, pp + Vector((0.5 * math.cos(a), 0.4 * math.sin(a), 0.05)), 0.09, 0.035)
+    if V3:
+        for k, (x, y, r) in enumerate(((-2.7, -2.6, 0.75), (-1.5, -3.15, 0.5), (1.9, -2.85, 0.7), (-3.3, 1.9, 0.6), (3.1, 2.5, 0.55))):
+            hay_spill(x, y, r, 1.3 * k, k == 0)
+    else:
+        for x, y in ((-2.6, -2.9), (1.8, -3.2)):
+            sphere('siano', (x, y, 0.0), 0.7, 1, (1.4, 1.0, 0.5), lumpy=0.15)
     base = Vector((4.9, -1.6, 0.0))
     topp = Vector((3.5, -0.4, 3.9))
     beam('drewno', base, topp, 0.12, 0.12)
@@ -1498,7 +1610,7 @@ for name, (p, note) in LIGHTS.items():
 if EXPORT:
     for o in bpy.data.objects:
         o.select_set(o.users_collection and o.users_collection[0] == col_exp)
-    out = os.path.join(HERE, VERSION + '.glb')
+    out = os.path.join(OUT, VERSION + '.glb')
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
                               export_apply=True, export_materials='EXPORT')
     print('GLB', out, os.path.getsize(out))

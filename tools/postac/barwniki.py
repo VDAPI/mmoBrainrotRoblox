@@ -99,6 +99,7 @@ OUTFITS = {
     "hrabia": {"name": "Hrabia", "mask": 0, "calm": 0.55},
     "wladca_nocy": {"name": "Władca Nocy", "mask": 0, "calm": 0.7},
     "wedrowiec_zmierzchu": {"name": "Wędrowiec Zmierzchu", "mask": 0, "calm": 0.7},
+    "gwiezdna_suknia": {"name": "Gwiezdna Suknia", "mask": 0, "calm": 0.7},
 }
 ORDER = list(OUTFITS)
 

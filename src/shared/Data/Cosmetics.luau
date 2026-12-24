@@ -1116,7 +1116,7 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
--- R11 to R14 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
+-- R11 to R15 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
 -- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
 -- Their kits and garments stand in until the models are in.
 classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
@@ -2166,14 +2166,14 @@ sheetOutfit("outfit_lc_rose_frost", "kit_lc_rose", 1200, "❄", {
 	metal = "#C8D4E0",
 	gilt = "#C9D6E3",
 }, ROBE_BODY, GOWN_GEAR)
-sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 1300, "★", {
+sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 600, "★", {
 	main = "#1E2A5A",
 	second = "#3A2A6A",
 	trim = "#E8D9A0",
 	leather = "#2A2030",
 	metal = "#8A8AA0",
 	gilt = "#E2C25A",
-}, ROBE_BODY, GOWN_GEAR)
+}, ROBE_BODY, GOWN_GEAR, "gwiezdna_suknia")
 
 -- Owner 2026-12-13 ("the first 5 outfits for sale under Shared are broken: nothing on them, only colours"): the outfits
 -- from before S132 (body colours and a part or two drawn from blocks) wear a sheet model each, in colours of their own
