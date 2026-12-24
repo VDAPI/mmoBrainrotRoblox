@@ -5,7 +5,9 @@
 -- MeadowsGen.all for the Meadows; identical lists on every machine) and builds the "detail" level of the Builds within
 -- Config.TownDetailRadius of the camera and the "fine" level within Config.TownFineRadius (per "World detail"
 -- setting). A building enters when (distance - its reach) < radius and leaves at radius + hysteresis; the
--- nearest go first and at most Config.TownDetailPartsPerFrame parts are created per frame. Everything lives in
+-- nearest go first and at most Config.TownDetailPartsPerFrame parts are created per frame, within BUILD_SECONDS
+-- (2026-12-24: a kit model costs time but no parts, so the part budget alone let them all through in one frame).
+-- Everything lives in
 -- Workspace.Vaelthorn_TownDetail (local only, no collisions, not clickable). Leaving the map drops the models
 -- and the generated list (it is rebuilt in a fraction of a second on the next visit).
 -- Night perf pass (open world prototype only): a generation is pure Luau in one frame (Studio walk: up to ~2 s for
@@ -46,6 +48,8 @@ local TownDetailController = {
 }
 
 local TICK = 0.25
+local BUILD_SECONDS = 0.004 -- a frame's building time while the player sees the world (always at least one Build)
+local BUILD_SECONDS_COVERED = 0.030 -- ...while a loading screen covers it
 
 -- Maps with generated Builds and their generators (the same lists the server layouts build the shell from): the
 -- city, and every region of the Logic/WorldGen registry (S45: the Meadows, Duskwood, ...).
@@ -341,15 +345,23 @@ local function tick()
 	end)
 end
 
--- Builds queued levels, nearest first, up to the per-frame part budget (always at least one Build).
+-- True while the join screen or a travel screen hides the world (ScreenController, WorldController).
+local function covered(): boolean
+	local player = Players.LocalPlayer
+	return player:GetAttribute("VaelInTransit") == true or player:GetAttribute("VaelUiReady") ~= true
+end
+
+-- Builds queued levels, nearest first, up to the per-frame part and time budgets (always at least one Build).
 local function buildSome()
 	if #queue == 0 then
 		return
 	end
 	local started = os.clock()
+	local limit = if covered() then BUILD_SECONDS_COVERED else BUILD_SECONDS
 	local budget = Config.TownDetailPartsPerFrame
 	local spent = 0
 	local done = 0
+	local built = 0
 	for _, job in queue do
 		local entry, lod = job.entry, job.level
 		done += 1
@@ -357,7 +369,7 @@ local function buildSome()
 			continue
 		end
 		local cost = entry.counts[lod]
-		if spent > 0 and spent + cost > budget then
+		if built > 0 and (spent + cost > budget or os.clock() - started > limit) then
 			done -= 1
 			break
 		end
@@ -384,6 +396,7 @@ local function buildSome()
 			drop(entry, "far")
 		end
 		spent += cost
+		built += 1
 	end
 	queue = table.move(queue, done + 1, #queue, 1, {})
 	stats.lastMs = (os.clock() - started) * 1000
@@ -405,6 +418,12 @@ function TownDetailController.Start()
 	-- Open world: then every open map's list (warmOpenWorld, once).
 	Net.On("MapTransition", function(mapId: string?)
 		if mapId and (GENERATORS[mapId] or not warmed) then
+			-- 2026-12-24: the join screen stays until the lists stand (ScreenController reads it): each one is a frame of
+			-- up to a few seconds, which froze the game right after the screen went when the server was the quicker one
+			local first = not warmed
+			if first then
+				Players.LocalPlayer:SetAttribute("VaelWarming", true)
+			end
 			task.defer(function()
 				if GENERATORS[mapId] then
 					for id, set in sets do
@@ -414,7 +433,15 @@ function TownDetailController.Start()
 					end
 					prepare(mapId)
 				end
-				warmOpenWorld()
+				local ok, err = pcall(function()
+					warmOpenWorld()
+				end)
+				if not ok then
+					warn(`[TownDetailController] {err}`)
+				end
+				if first then
+					Players.LocalPlayer:SetAttribute("VaelWarming", nil)
+				end
 			end)
 		end
 	end)

@@ -36,6 +36,8 @@ export type Outfit = {
 	hair: ("all" | "low" | "none")?,
 }
 
+local StarterOutfits = require("./StarterOutfits")
+
 local OutfitsB = {}
 
 -- the hip joint over the soles at scale 1 (the block body: 2.04)
@@ -139,7 +141,7 @@ OutfitsB.attachments = table.freeze({
 	} :: { [string]: Vec }),
 } :: { [string]: { [string]: Vec } })
 
-OutfitsB.outfits = table.freeze({
+local outfits: { [string]: Outfit } = {
 	straznik_bramy = {
 		layers = {
 			"lb_straznik_bramy_koszula",
@@ -1958,6 +1960,37 @@ OutfitsB.outfits = table.freeze({
 		rigid = {},
 		hair = "all",
 	},
-} :: { [string]: Outfit })
+}
+
+-- The free starting outfits (Data/StarterOutfits): a class outfit without the pieces they leave out.
+local function cutOf(starter: StarterOutfits.Starter): Outfit
+	local out = table.clone(outfits[starter.base])
+	local gone: { [string]: boolean } = {}
+	for _, piece in starter.off do
+		gone[`lb_{starter.base}_{piece}`] = true
+	end
+	out.layers = {}
+	for _, layer in outfits[starter.base].layers do
+		if not gone[layer] then
+			table.insert(out.layers, layer)
+		end
+	end
+	out.pieces = {}
+	for piece, part in outfits[starter.base].pieces do
+		if not gone[string.match(piece, "^(.-)__") or piece] then
+			out.pieces[piece] = part
+		end
+	end
+	return out
+end
+for _, classId in StarterOutfits.ROWS do
+	for _, starter in StarterOutfits.of(classId) do
+		if starter.cosmetic then
+			outfits[starter.id] = cutOf(starter)
+		end
+	end
+end
+
+OutfitsB.outfits = table.freeze(outfits)
 
 return table.freeze(OutfitsB)

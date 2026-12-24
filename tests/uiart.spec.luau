@@ -9,6 +9,7 @@ local Families = require("../src/shared/Data/Families")
 local Npcs = require("../src/shared/Data/Npcs")
 local PathData = require("../src/shared/Data/Paths")
 local Registry = require("../src/shared/Data/UiArt")
+local StarterOutfits = require("../src/shared/Data/StarterOutfits")
 local LookTiles = require("../src/shared/Data/LookTiles")
 local Sheets = require("../src/shared/Data/UiArtSheets")
 local T = require("./Test")
@@ -141,8 +142,10 @@ T.describe("UiArt registry (S119)", function()
 				error(`{key}: {pathOf(single.file)} is {w}x{h}, registry {single.w}x{single.h}`)
 			end
 		end
-		for _, file in LookTiles.SHEETS do
-			files[file] = true
+		for _, sheets in { LookTiles.SHEETS, StarterOutfits.SHEETS } do
+			for _, file in sheets do
+				files[file] = true
+			end
 		end
 		for file, id in Sheets do
 			T.expect(files[file]).toBe(true)
@@ -470,6 +473,8 @@ local UPLOADED: { [string]: { id: string, sha: string } } = {
 	["ui_looks_01.png"] = { id = "rbxassetid://72704855100134", sha = "edb079f13bbc27d7" },
 	["ui_looks_02.png"] = { id = "rbxassetid://111654477002822", sha = "b3276b718dfa7840" },
 	["ui_looks_03.png"] = { id = "rbxassetid://135606915759358", sha = "8e87115b0987ef91" },
+	["ui_starters_01.png"] = { id = "rbxassetid://110096187298174", sha = "832f87a7664c5f03" },
+	["ui_starters_02.png"] = { id = "rbxassetid://76669121048336", sha = "5b1732c43254b65e" },
 	["ui_map_01.png"] = { id = "rbxassetid://112960563468152", sha = "b492a673666fe6de" },
 	["ui_shop_01.png"] = { id = "rbxassetid://83352094070325", sha = "eb443cfcd51f9e6b" },
 	["ui_shop_02.png"] = { id = "rbxassetid://98399049279845", sha = "4bfa8d825e29946e" },

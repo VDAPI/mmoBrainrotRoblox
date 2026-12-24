@@ -629,9 +629,14 @@ local function check()
 	end)
 end
 
+-- Seconds of building looks a frame (at least one look): mesh looks are few parts but slow clones, so a group streaming
+-- in could pass the part budget at once (2026-12-24).
+local BUILD_SECONDS = 0.004
+
 local function drainQueue()
+	local started = os.clock()
 	local budget = LOOK.partsPerFrame
-	while budget > 0 and #queue > 0 do
+	while budget > 0 and #queue > 0 and os.clock() - started < BUILD_SECONDS do
 		local view = table.remove(queue, 1) :: View
 		view.queued = false
 		if view.model.Parent and views[view.model] == view and not view.full and not view.deadAt then

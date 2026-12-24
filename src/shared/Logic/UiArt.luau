@@ -9,6 +9,7 @@ local Maps = require("../Data/Maps")
 local Products = require("../Data/Products")
 local Registry = require("../Data/UiArt")
 local Sheets = require("../Data/UiArtSheets")
+local StarterOutfits = require("../Data/StarterOutfits")
 
 export type Cell = Registry.Cell
 export type Single = Registry.Single
@@ -424,10 +425,23 @@ function UiArt.single(key: string?): Single?
 	return if key then Registry.SINGLES[key] else nil
 end
 
+-- The wardrobe's pictures of the free starting outfits: the head-to-belt square of their creator tiles.
+local STARTER_TOP = 60 -- px under the tile's upper edge
+local starterRegions: { [string]: Region } = {}
+for _, classId in StarterOutfits.ROWS do
+	for _, starter in StarterOutfits.of(classId) do
+		local picture = StarterOutfits.picture(starter.id)
+		if starter.cosmetic and picture then
+			starterRegions[`kosmetyki/{starter.cosmetic}`] =
+				{ file = picture.sheet, x = picture.x, y = picture.y + STARTER_TOP, w = picture.w, h = picture.w }
+		end
+	end
+end
+
 -- HUD R02: a piece of the hudframes / hudfx sheets (file, x, y, w, h, slice = SliceCenter x0, y0, x1, y1), nil
 -- for any other key.
 function UiArt.region(key: string?): Region?
-	return if key then Registry.REGIONS[key] else nil
+	return if key then Registry.REGIONS[key] or starterRegions[key] else nil
 end
 
 -- HUD R02: the uploaded asset id and the piece of a region key, nil while its sheet has no id (draw in code).

@@ -3,7 +3,7 @@
 -- outfit, a part named dye_<outfit> wearing the outfit's dye map), copy this whole file into View -> Command Bar and
 -- press Enter (Edit mode, not Play). From each card and the outfit already in the place (Assets.BodyB.kb_<outfit>) it
 -- makes the SurfaceAppearance the game reads, ReplicatedStorage.Assets.BodyB.dye_<outfit>: the card's colour map, the
--- outfit's own normal, metalness and roughness maps, AlphaMode TintMask (Util/BodyB.dye sets its Color). The cards then
+-- outfit's own (a starting outfit baza_<class>_<cut>, tools/postac/starty.py: those of baza_<class>) normal, metalness and roughness maps, AlphaMode TintMask (Util/BodyB.dye sets its Color). The cards then
 -- leave Workspace; one whose outfit is not in the place yet stays there and is listed: import the outfit, run this
 -- again. One undo step (Ctrl+Z) reverts it all. Then save the place. Only Studio may write the maps, no game script.
 
@@ -59,7 +59,7 @@ for _, card in Workspace:GetDescendants() do
 		continue
 	end
 	local map = colorMap(card :: MeshPart)
-	local own = outfitLook(folder, outfit)
+	local own = outfitLook(folder, outfit) or outfitLook(folder, string.match(outfit, "^(baza_%l+)_%l+$") or outfit)
 	if map == "" then
 		table.insert(waiting, `{outfit} (the card has no texture)`)
 		continue
