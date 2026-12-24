@@ -899,6 +899,17 @@ local function audit(list: { any })
 				take(pt[1], pt[2], MARGIN)
 			end
 		end
+		local camp = e.placement.camp
+		if camp then
+			for _, q in camp.plaza do
+				local x, z = WorldModels.point(e.place, q[1], q[2])
+				take(x, z, q[3] + 12)
+			end
+			if camp.elite then
+				local x, z = WorldModels.point(e.place, camp.elite.x, camp.elite.y)
+				take(x, z, camp.elite.r + 12)
+			end
+		end
 	end
 	-- the nearest road (from the camp's door, else the model's middle)
 	local from = { place.x, place.z }
@@ -1144,6 +1155,21 @@ local function audit(list: { any })
 		if p.piece then
 			local pieces = assert(WorldModelsData.geo[p.model].pieces, "a set's pieces")
 			lo, hi = pieces[p.piece].size.min, pieces[p.piece].size.max
+		end
+		-- the camp's circles too: a fighting ground before the model lies past its walls
+		local camp = p.camp
+		if camp then
+			lo, hi = table.clone(lo), table.clone(hi)
+			local circles = table.clone(camp.plaza)
+			if camp.elite then
+				table.insert(circles, { camp.elite.x, camp.elite.y, camp.elite.r })
+			end
+			for _, q in circles do
+				for a = 1, 2 do
+					lo[a] = math.min(lo[a], q[a] - q[3] - 6)
+					hi[a] = math.max(hi[a], q[a] + q[3] + 6)
+				end
+			end
 		end
 		local own = bases[p.id]
 		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2

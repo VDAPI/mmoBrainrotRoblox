@@ -491,7 +491,13 @@ local function nodeRules(e: Env.Env): { NodeRule }
 			end,
 		},
 		{ kind = "vein_mithril", count = 2, where = themeIs("giants"), box = { -120, -240, 200, -150 } },
-		{ kind = "vein_adamantite", count = 4, where = themeIs("dragontemple") },
+		-- (on the area's own ground: its temple covers much of it, 2026-12-23)
+		{
+			kind = "vein_adamantite",
+			count = 4,
+			where = themeIs("dragontemple"),
+			box = { 400, -300, 780, 320 },
+		},
 		{ kind = "vein_adamantite", count = 3, where = themeIs("wyrmpeak") },
 		{ kind = "vein_adamantite", count = 2, where = themeIs("icefort") },
 		{ kind = "vein_adamantite", count = 2, where = themeIs("tundra") },
