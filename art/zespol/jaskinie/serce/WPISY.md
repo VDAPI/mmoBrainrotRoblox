@@ -68,3 +68,20 @@ Zostają: OreVeins, IceShards (rama wyjścia), BarefootSteps_1–2 (sekret Ilvar
 - Podgląd nie rysuje bramy bossa: obejrzeć `claws` razem z nią (łapy stoją na x = 390).
 - Śpiący to bryły w otwartej komorze kryształu: gracz stojący tuż przy ścianie i patrzący z ostrego boku zobaczy wnętrze komory; cały widok zależy od wnęk w terenie.
 - Woksel terenu ma 4 st.: brzegi nisz będą grubsze niż w podglądzie, więc tył gniazd, nor i organów może wejść głębiej w ścianę.
+
+## Poprawki po zrzutach z gry (2026-12-24, gałąź `zespol/jaskinie/serce-gra`)
+Gdzie ta część mówi co innego niż wyżej, obowiązuje ta część.
+- **Teren wspólny** (`light.json`): lód i ściany o ok. 28 % ciemniejsze i mniej nasycone (`Ice` #264458, `Glacier` #223850, `Salt` #254059, `Slate` #26344A), śnieg `Snow` #66768A (był #A9BCD4). `tools/kit/cave_models.py`: `DARK['frostpeak_cave'] = 0.04`, bo wspólny próg jasności podłóg (`GROUND`) rozjaśniałby je z powrotem.
+- **3 Wylęgarnia**: nowy `shells` (rozbite skorupy jaj w gniazdach lodu, ×2) zamiast `strata` przy 180 st. i `cluster_02`. Kamienie w `strata` i `mouth_02` są granatowe, nie czarne (4 i 3 siatki).
+- **5 Nory**: `burrow` od nowa: postrzępiony wylot w skale (`cliffr` Glacier, `slate` Slate), czarne gardło (`pit`, Neon #04080F), mała nora obok, śnieg na progu. Trzy sztuki różnej wielkości, sople tylko z jednej strony (dwa równe wyloty z rzędem sopli wyglądały jak twarz). Nowy `trail` (ślad pełzania, ≤ 0,5 st., `fine`, bez kolizji) ×2 zamiast `floes`.
+- **6 Skarbiec**: `hoard` od nowa, na osi wejścia z Organów (kierunek 349 st.), złoto w trzech tonach (`goldd` / `gold` Pebble, `goldl` Metal), skrzynie, tarcza, korona, dzbany, sztabki; bez szklanego bloku. Po bokach `treasure` ×2. Nisza skarbu w `CaveShapes` przesunięta na (105, 141), r = 23, h = 44, dwie nisze nor na (107, -156) i (97, -121) (**scalać razem**, `tests/fixtures/caveShapes.luau` odświeżony). Zdjęte: `gnawed`, `cluster`, `ledge` tej sali.
+- **7 Smocze Żebra**: kość #8E8574 / #655E52 / #B5A98F z pęknięciami `bone2` (`mottle`, `fissure` w `build.py`). Nad wejściami z Nor i Skarbca wiszą dwie pary `ribs_02` ułamane wysoko (najniżej ok. 32 st.), cała para przesunięta na x = 158; zdjęta druza `cluster_02` przy wejściu ze Skarbca. Światło dnia 0,7–0,9 i zasięg 40 (było 1,25–1,6 i 46–74).
+- Rzeczy wiszące (`hang=True`) o 1,5 st. wyżej.
+- **Liczby**: 125 ustawień, 422 siatki, bez `fine` 326, 59,9 tys. unikalnych trójkątów.
+- Eksport wiki (`npm run data`) nie był puszczany: zmienił się `CaveShapes`.
+
+### Druga poprawka sal 3 i 5 (po krytyku; ma pierwszeństwo przed punktami wyżej)
+- **3 Wylęgarnia**: `nest` ok. 1,6 raza większe w kadrze ([2,15; 1,3; 2,0], z = -306,5), środkowe jajo dodatkowo +24 %; nisza w `CaveShapes` r 16 → 27, h 30 → 44 (**scalać razem**). Druza nad gniazdem usunięta. `druse` (wszystkie sztuki) wyrasta teraz z garbu skały (`cliffr`, Glacier), nie z płasko ściętej bryły. `cradle` przesunięta na 328 st. Przednia skrzynka kolizji gniazda jest płytsza (`SOLID` w `tools/kit/cave_models.py`).
+- **5 Nory**: `burrow` to jeden duży otwór na osi wejścia: postrzępiony, trzy cofnięte pierścienie skały w ciemniejących tonach (`slate2`, `slate3`), tunel skręca w bok; obok tylko zasypana szpara przy posadzce. Druga duża nora z tego kadru zdjęta (dwie obok siebie wyglądały jak oczodoły), w jej miejscu `cluster_02`; druza stropu zdjęta, bo zasłaniała otwór. Nisze nor: (107, -156) r = 21, h = 36 i (24, -187) r = 10, h = 20.
+- `trail` usunięty (wyglądał jak krawężnik). `shedskin` od nowa: wylinka 75 st. wychodzi z otworu, pasy z ciemnymi fałdami, ogon z płetwą; materiał Fabric (`shed` / `shed2` / `shedl`), **nieprzezroczysta** (tabela materiałów wyżej jest w tym miejscu nieaktualna), bez kolizji.
+- **Liczby**: 121 ustawień, 418 siatek, bez `fine` 329, 59 980 unikalnych trójkątów, 26 świateł.

@@ -814,14 +814,15 @@ export type PvpZone = "green" | "yellow" | "red"
 export type ZoneState = { map: string, pvp: PvpZone, nameKey: string }
 
 -- Server time (workspace:GetServerTimeNow()) based timers.
--- S22: `respawnAt` opens the choice ("city" / "here"), `deadline` defaults to the city; `dungeon` = "here" means
--- the dungeon entrance.
+-- S22: `respawnAt` ends the countdown: the picked place, or the city, acts then; where the choice `stays` open
+-- (Logic/Respawn.staysOpen) the city comes at `deadline`. `dungeon` = "here" means the dungeon entrance.
 export type DeathState = {
 	diedAt: number,
 	respawnAt: number,
 	deadline: number,
 	cost: number,
 	dungeon: boolean?,
+	stays: boolean?,
 	hereCost: number?, -- FIX 2026-10-15: gold for "respawn here" (0 or nil: free)
 	bloodMoon: boolean?, -- S129: died on a Blood Moon map during the event: no paid / VIP skip, no pass shortcut
 }

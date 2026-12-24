@@ -8891,6 +8891,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
   więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
   sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.
+- 2026-12-24 (jaskinie R05, właściciel: „oceniaj sam”): 34 sale w 8 jaskiniach przebudowane po zrzutach z gry, ocenia krytyk zamiast strony
+  odbioru. Każda sala ma jedną dużą rzecz na wprost wejścia, zwykle siedzibę jej potworów.
+- 2026-12-24 (jaskinie R05): import 3D w Studio ucina nazwy siatek na 50 znakach, więc `Util/CaveModels` porównuje tylko tyle (dziesięciu części
+  Kopca i sal Azgora, Morvane i Vaelgratha nie było w grze). Limit części jaskini 1000: 650–800 było sprzed modeli z Blendera.
+
+- 2026-12-24 (test bossa): Studio odkłada sygnały (deferred), więc flaga „to nasz zapis” w `HudSlots.bind` nie działała i element
+  HUD wracał na miejsce sprzed poznania rozmiaru ekranu (pasek bossa poza ekranem). Teraz wartość elementu poznaje się po tym, że
+  różni się od ostatnio zapisanej.
+- 2026-12-24 (śmierć): po liczniku bez wyboru jest miasto od razu, tak jak pokazuje ekran. Wybór czeka jeszcze 60 s tylko przy
+  Kleryku obok, przy powrotach do walki z bossem i po płatnym albo VIP pominięciu licznika (`Logic/Respawn.staysOpen`).
+- 2026-12-24 (sala bossa): w walce wychodzi się portalem przy wejściu na arenę; „Wyjdź teraz” jest tylko po wygranej.
 ## 2026-12-24 postac R14: awans (16 scen)
 - Każdy z 15 stylów i awans bez kosmetyku to osobna scena w `Logic/LevelUpScene` (aktorzy = czyste funkcje czasu: zapowiedź, kulminacja,
   wygaszenie; 1,8–2,5 s). Ten sam opis rysują świat, garderoba (`Vfx/LevelUpFx`) i klatki do oceny (`tools/postac/awans`). Zastępuje

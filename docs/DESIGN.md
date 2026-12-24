@@ -72,7 +72,7 @@ Każda strefa terenowa ma też podstrefy (np. łąka, las, ruiny) z innymi pozio
 - **Nic nie tracisz.** Ekran śmierci z licznikiem.
 - Czas odrodzenia: `5 + 0.3 × poziom` sekund (poz. 1 → 5 s, poz. 100 → 35 s).
 - Przycisk „Odródź natychmiast” za Smoczą Walutę (lub Developer Product za Robux) pomija licznik.
-- Po liczniku gracz wybiera: **„Odródź w mieście”** (za darmo) albo **„Odródź tutaj”** (w miejscu śmierci, za złoto: `max(10, 15 × poziom)`, poprawka 2026-10-15). Brak wyboru przez 60 s oznacza miasto.
+- Po liczniku gracz wybiera: **„Odródź w mieście”** (za darmo) albo **„Odródź tutaj”** (w miejscu śmierci, za złoto: `max(10, 15 × poziom)`, poprawka 2026-10-15). Miejsce można wybrać już w trakcie licznika; bez wyboru po liczniku jest miasto. Gdy obok jest Kleryk z drużyny albo można wrócić do walki z bossem, wybór czeka jeszcze 60 s (2026-12-24).
 - Wyjątki od „tutaj”:
   - w lochu: przed wejściem do lochu;
   - pod mapą albo poza nią: najbliższy punkt odrodzenia mapy;

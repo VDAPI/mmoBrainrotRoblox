@@ -208,9 +208,11 @@ for j in range(n):
         l = D['liquid'][j][i]
         if l:
             x, z = wx(i), wx(j); h = st / 2 + 0.6
+            wet = lambda di, dj: 0 <= i + di < n and 0 <= j + dj < n and D['liquid'][j + dj][i + di]
+            e, w, u, d = (st / 2 if wet(*q) else h for q in ((1, 0), (-1, 0), (0, -1), (0, 1)))  # tiles never overlap (a grid in the clear water)
             b = liquid.setdefault(l[0], ([], []))
             o = len(b[0]); y = l[1]
-            b[0].extend([(x - h, -z + h, y), (x + h, -z + h, y), (x + h, -z - h, y), (x - h, -z - h, y)])
+            b[0].extend([(x - w, -z + u, y), (x + e, -z + u, y), (x + e, -z - d, y), (x - w, -z - d, y)])
             b[1].append((o, o + 1, o + 2, o + 3))
 for kind, (vs, fs) in liquid.items():
     me = bpy.data.meshes.new(kind); me.from_pydata(vs, [], fs)

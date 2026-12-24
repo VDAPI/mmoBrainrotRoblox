@@ -4,18 +4,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 PAL = {'skala': ['#55626A', 'Slate'], 'ciemna': ['#2A343A', 'Basalt'], 'nalot': ['#7A888C', 'Slate']}
-FINE = {'floorstrip', 'floorstrip_02', 'roundel', 'banner', 'bier', 'rock_rubble_01'}  # low graphics leave them out
+FINE = {'rib', 'floorstrip', 'floorstrip_02', 'roundel', 'banner', 'bier', 'rock_rubble_01'}  # low graphics leave them out
 WARM, COLD, SOUL = '#FFB35C', '#A8DCE8', '#4FE0D0'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = the wall with the smallest x)
 
 
-def put(glb, x, z, rot=0, s=1, lights=(), y=0):
+def put(glb, x, z, rot=0, s=1, lights=(), y=0, paint=None):
     kit = glb.startswith('rock_'); name = glb if glb[-1].isdigit() else glb + '_01'
     e = {'glb': f'art/zespol/jaskinie/skaly/cave_{glb}.glb' if kit else f'art/zespol/jaskinie/krypta/cave_crypt_{name}.glb',
          'p': [round(x, 2), round(y, 2), round(z, 2)], 'rot': round((rot + 180) % 360 - 180, 2), 's': s}
     if kit:
         e['paint'] = PAL
+    if paint:
+        e['paint'] = paint
     if glb in FINE:
         e['lod'] = 'fine'
     if lights:
@@ -29,10 +31,10 @@ def ring(glb, room, b, d, turn=0, s=1, lights=(), y=0, side=0):
     put(glb, r['x'] + c * d - n * side, r['z'] + n * d + c * side, math.degrees(math.atan2(-c, -n)) + turn, s, lights, y)
 
 
-def ribs(room, xs, hz):
-    """the vault's transverse ribs: the model is drawn for a half span of 45 and a crown at 40"""
+def ribs(room, xs, hz, glb='rib'):
+    """the vault's transverse ribs: the model is drawn for a half span of 45 and a crown at 40 (rib_02: on wall piers in full sight)"""
     for x in xs:
-        put('rib', x, R[room]['z'], 90, [round(hz / 45, 3), 1, round(R[room]['h'] / 40, 3)])
+        put(glb, x, R[room]['z'], 90, [round(hz / 45, 3), 1, round(R[room]['h'] / 40, 3)])
 
 
 # 1 the entrance --------------------------------------------------------------------------------------------------
@@ -47,14 +49,8 @@ put('rock_boulders_01', -379, 36, 120, .9); put('floorstrip', -314, 0, 90)
 put('gateway', -241, 0, W, 1.05); put('gateway', -53.2, 0, E, [1.05, 1, 1.1])
 for k, t in ((-1, N), (1, S)):
     put('gateway', -148.5, 90.4 if k > 0 else -88, t)
-    for i, x in enumerate((-235, -204, -173, -124, -93, -62)):
-        put('column', x, k * 73, 0, [1, 1, 1.07])
-    for i, x in enumerate((-219.5, -188.5, -108.5, -77.5)):
-        put('knight_02' if (k, i) == (1, 1) else 'knight', x, k * 73, t)
-    for x in (-204, -93):
-        put('gallery', x, k * 85.5, t, [1.1, 1, 1.08], [((0, -9, 21), COLD, 38, 2.3)] if (k, x) in ((-1, -93), (1, -204)) else ())
-    for x in (-219.5, -188.5, -108.5, -77.5):  # the arcade: the piers and their arches lead to the wall of the gate
-        put('arcade', x, k * 73, 0)
+    for i, x in enumerate((-204, -93)):  # half a side in one model: three piers, two arches between them, two guards (one broken), the wall behind
+        put('aisle_02' if (k, i) == (1, 0) else 'aisle', x, k * 73, t, 1, [((0, 3.5, 22.7), COLD, 38, 2.3)] if (k, x) in ((-1, -93), (1, -204)) else ())
     put('bay', -56.5, k * 55, E, [1, 1, 1.06])
     put('knight', -67, k * 30, E, 1.22, ())
     put('tomb', -232, k * 31, W, 1.1)
@@ -66,28 +62,28 @@ put('floorstrip_02', -205, 0, 90); put('floorstrip_02', -92, 0, 90)
 put('candles', -72.5, -15, E, 1.5, [((0, -2, 5), WARM, 36, 2.4)])
 
 # 3 the Family Crypt ----------------------------------------------------------------------------------------------
-put('canopy', -214.5, -229.5, W, [1.05, 1, .95], [((-10, -13.5, 8), WARM, 34, 1.7), ((3, -6, 17), SOUL, 26, 1.1)])
-ribs(3, (-176, -121), 62)
+put('canopy', -212.6, -243.4, W - 38, [1.05, 1, .95], [((-10, -13.5, 8), WARM, 34, 1.7), ((3, -6, 17), SOUL, 26, 1.1)])
+ribs(3, (-170, -128.5), 62, 'rib_02')
 ring('nameless', 3, 270, 58.5, side=5, s=1.15, lights=[((0, -6, 9), COLD, 26, 1.6)])
 for b in (45, 135, 315):
     ring('loculi', 3, b, 60, s=[1.12, 1, 1])
 put('gateway', -148.5, -169.5, S, [1, 1, .82]); put('gateway', -84.5, -229.5, E, [1, 1, .84])
-ring('bay', 3, 249, 60.5, s=.7, lights=[((9, -13, 20), COLD, 34, 1.5)])
+# the first king: the main thing of the room, left of the way in's axis (the axis belongs to the empty niche)
+put('kingbay', -188, -272, 34, [1, .95, .96], [((4, -15, 25), COLD, 40, 2.4), ((-5, -9, 7), WARM, 26, 1.3)])
 for b in (25, 335):
     ring('tomb', 3, b, 59.5, s=.95)
 
 # 4 the Barracks of the Dead --------------------------------------------------------------------------------------
-put('armory', -207, 229.5, W, [1.2, 1.1, 1.12], [((0, -9, 17), COLD, 34, 1.8)])
-put('brazier', -198, 256, W, 1.15, [((0, 0, 9.5), WARM, 38, 2.6)])
-ribs(4, (-176, -121), 57.5)
-for z, t in ((279, S), (180, N)):
-    put('bier', -196, z, t)
-put('bier', -100, 279, S)
-put('loculi', -148.5, 285, S, [1.3, 1, 1.02])
-put('gateway', -148.5, 174, N, [1, 1, .82]); put('gateway', -84.5, 229.5, E, [1, 1, .84])
-
+# the wall opposite the way in: the armoury in its apse, two banners beside the piers of the vault; the beds along the side walls
+put('armory', -148.5, 287.4, S, [1.36, 1.36, 1.3], [((-3, -13, 15), COLD, 40, 2.6)])
 for k in (-1, 1):
-    put('banner', -207, 229.5 + k * 33, W, [1.2, 1, .8])
+    put('banner', -148.5 + k * 43.5, 281, S, [1.45, 1, .84], paint={'cloth': ['#2F6266', 'Fabric']})
+for x in (-185, -111.5):  # 9 studs from the beds
+    put('brazier', x, 265, S, 1.25, [((0, 0, 9.5), WARM, 40, 2.2)])
+ribs(4, (-181.5, -115.5), 57.5, 'rib_02')
+put('loculi', -208.5, 229.5, W, [1.25, 1, 1.12])
+put('bier', -202, 263.5, W); put('bier', -202, 195, W); put('bier', -95.5, 265, E)
+put('gateway', -148.5, 174, N, [1, 1, .82]); put('gateway', -84.5, 229.5, E, [1, 1, .84])
 
 # 5 the Well of Souls ---------------------------------------------------------------------------------------------
 put('soulwell', 54, -303.5, 0, 1, [((0, -15, 10), SOUL, 40, 2.6), ((0, 0, 26), SOUL, 40, 1.8)])
@@ -124,10 +120,10 @@ for x, z, t in ((-10.5, 197, W), (-10.5, 262, W), (118, 196, E), (118, 263, E)):
 put('gateway', 54, 174, N, [1, 1, .82]); put('gateway', -20.5, 229.5, W, [1, 1, .9])
 
 # 8 the Sanctum -----------------------------------------------------------------------------------------------------
-put('crownskull', 202.5, -65.5, N, [1.12, 1, .97], [((0, -14, 12), SOUL, 38, 1.3)])
-put('library', 206, 55.5, S, [1.1, 1, 1.1], [((15, -5.5, 8.5), WARM, 34, 2.2)])
-for k in (-1, 1):
-    put('mourner_02', 202.5 + k * 24, -54, k * -12, 1.2)
+put('candles', 188.5, -50, -40, 1.3); OUT[-1]['lod'] = 'fine'
+put('crownskull', 204.5, -65.5, N - 30, 1.08, [((0, -15, 14), '#8FD3CC', 32, .65)])  # turned to the way in
+put('library', 206, 55.5, S, [1.1, 1, 1.1], [((17, -13, 8), WARM, 22, 1.1)])
+put('mourner_02', 226.5, -54, -12, 1.2)
 for b in (135, 225, 315):
     ring('loculi', 8, b, 57.5, s=[1.05, 1, 1])
 ring('knight', 8, 33, 56.5, s=.92)
@@ -136,8 +132,7 @@ put('roundel', 202.5, 0, 0, 1)
 
 # 9 the antechamber of the seal: the gate and its lintel stay as they are ---------------------------------------------
 for k, t in ((-1, N), (1, S)):
-    for x in (285, 320, 355):
-        put('column', x, k * 41, 0, [1, 1, 1.13])
+    put('columns', 320, k * 41, 0, [1, 1, 1.13])
     for x in (302.5, 337.5):
         put('gallery', x, k * 51.5, t, [.95, 1, 1.05])
     put('knight', 378, k * 30, E, 1.12, [((k * 10, -14, 18), COLD, 40, 2.6)] if k > 0 else ())

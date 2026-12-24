@@ -77,6 +77,13 @@ describe("Respawn.atCountdownEnd (HUD R02)", function()
 	it("waits for a cleric of the group while nothing was picked", function()
 		expect(Respawn.atCountdownEnd(false, true)).toBe("wait")
 	end)
+
+	it("stays open near a cleric and in a boss fight with comebacks left", function()
+		expect(Respawn.staysOpen(true, nil)).toBe(true)
+		expect(Respawn.staysOpen(false, 2)).toBe(true)
+		expect(Respawn.staysOpen(false, 0)).toBe(false)
+		expect(Respawn.staysOpen(false, nil)).toBe(false)
+	end)
 end)
 
 describe("Respawn.causeKey (HUD R02)", function()
