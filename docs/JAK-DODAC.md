@@ -19,6 +19,8 @@
   obrażenia/leczenie przez `ResourceService`.
 - **Komenda admina** (S23): wpis w `Data/AdminCommands.luau` (kategoria, schemat argumentów) + `run` w module kategorii
   `src/server/Admin/<Kategoria>.luau` + klucz `admin.usage.<nazwa>` (PL i EN). Panel (F8) pokaże ją sam.
+- **Zdarzenie bossa dla `/boss cast`**: ataki i wzory z `Data/Bosses` / `Data/BossTuning` są na liście same
+  (`Logic/BossCasts`); własne zdarzenie skryptu to wpis w tabeli `events` w `BossScripts/<boss>.luau`.
 - **Nowy potwór / boss** (S24): wpis w `Data/MonsterLooks.luau` (plan, kolory, części; wariant regionalny przez
   `inherit`); test pilnuje budżetu części i unikalności w regionie. Podgląd: `/mobviz <id>` albo
   `lune run tools/lookdump.luau out.json <id>` + `docs/miasto/tools/render3d.py`. Prawdziwy model: `docs/ASSETS.md`.
