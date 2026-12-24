@@ -725,7 +725,8 @@ NPC_AT = {"merchant": "stall_merchant", "backpacker": "stall_backpacker"}
 _tx, _tz = model_point(MODEL["skryptorium"], -0.2, -9.0)
 NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), 180)
 NPC_AT["teacher"] = "skryptorium"
-SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
+# R32: turned 18 degrees north, the Cloth Hall in the middle of the first view, not the far end of the bridge
+SPAWN = (130, 56, 72)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
 
 # The Forge's water wheel (R06 follow-up): against the west quay wall (rw132, top 16.5) below the forge's terrace by
 # the Water Gate, its axle (local X, rot 14 = the wall's normal) into the wall, the foot 1 under the water, the top 2
@@ -854,7 +855,7 @@ PLAZA = [
     dict(kind="planter", x=298, z=-133), dict(kind="planter", x=228, z=-133),
     # R32: along the foot of the cathedral's terrace wall, between its banners
     dict(kind="planter", x=-83.5, z=-28), dict(kind="planter", x=-83.5, z=0),
-    dict(kind="bench", x=-85, z=-14, rot=270), dict(kind="bench", x=-85, z=-46, rot=270),
+    dict(kind="bench", x=-85, z=-14, rot=270),
 ]
 # 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
 # concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
@@ -1281,6 +1282,9 @@ QUAY_SPECS = [
          note="the north channel's east bank by the Castle Bridge"),
     dict(id="q5", at=(50, 378), parts=("stairs", "barge", "bollards"),
          note="the south channel's west bank"),
+    # R32 (the critic: "one boat in the whole canal")
+    dict(id="q6", at=(98, 92), parts=("barge",),
+         note="east arm by the Rynek, south of the Merchants' Bridge"),
 ]
 
 

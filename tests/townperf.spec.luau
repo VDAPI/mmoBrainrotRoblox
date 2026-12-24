@@ -26,7 +26,8 @@ local BUDGETS: { [string]: Budget } = {
 	-- point (the targ)
 	-- R32: the terrace wall round the cathedral's hill (8 meshes a piece), +1% round the targ
 	low = { parts = 20900, meshes = 9300, tris = 1570000, shadows = 6780, collide = 7860, lights = 245 },
-	high = { parts = 22400, meshes = 10900, tris = 1670000, shadows = 7450, collide = 7860, lights = 306 },
+	-- R32: the second barge's lantern on the canal (lights 306 -> 307)
+	high = { parts = 22400, meshes = 10900, tris = 1670000, shadows = 7450, collide = 7860, lights = 307 },
 }
 
 local items = TownCells.items()
