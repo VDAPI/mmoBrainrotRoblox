@@ -149,7 +149,7 @@ local function runeStone(
 	bp:rbox(2.3, 1.6, 1.5, 0.2, h + 0.3, 0, 0, 0, 14, o(Kit.darkStone, "detail", { col = false }))
 	bp:box(2.8, 0.5, 1.9, -0.1, h - 0.3, 0.1, o(Kit.moss, "fine"))
 	-- the rune: a staff and two arms
-	local rune = { c = Kit.VIOLET, m = "Neon", lod = "fine", col = false, jitter = 0 }
+	local rune: any = { c = Kit.VIOLET, m = "Neon", lod = "fine", col = false, jitter = 0 }
 	bp:box(0.22, h * 0.4, 0.08, 0, h * 0.55, -0.88, rune)
 	bp:rbox(0.2, 1.3, 0.08, 0.42, h * 0.62, -0.88, 0, 0, -42, rune)
 	bp:rbox(0.2, 1.3, 0.08, -0.42, h * 0.48, -0.88, 0, 0, -42, rune)

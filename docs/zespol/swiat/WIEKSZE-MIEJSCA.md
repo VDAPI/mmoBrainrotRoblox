@@ -118,3 +118,23 @@ dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolic�
 
 Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II ma tam 9 studów (7 dla środka
 ciała): między prawym kłem a czaszką mamuta. Więcej wymagałoby skali ponad 2.
+
+## Mroczna Puszcza: siedziby przy drodze i na bagnie (2026-12-24)
+
+Miejsce zapisane jako `role = "landmark"` też może być siedzibą: wystarczy blok `camp`. Rolę „camp” czytają tylko testy
+i `campClearings` (Szczyty), grupa, Elita i tłumy (`SpawnPlaces`) biorą `camp` bez względu na rolę. Gdy przez środek modelu
+idą drogi i stoją postacie, plac leży **obok** modelu: płaski teren (`flats`), drugie koło w `clears` i `avoid`, a wygląd
+siedziby dają budowle generatora. `world_audit` i `world_room` mierzą teraz także koła leżące obok modelu.
+
+| miejsce | skala | koła przed | koła po (plac / elita) | wejście przed → po | plac → elita |
+| --- | --- | --- | --- | --- | --- |
+| `misty_crossroads` | 1 | 17,5 / 16,5 (na drogach) | 30,0 / 21,1 | 15 → 32 | 42 |
+| `witch_hut` | 1 → 1,4 | 12,4 / 10,0 | sucho 25,2 / 19,0 (z płycizną 40,2 / 21,9) | 25 → 78 (z płycizną) | 41 |
+| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 32,6 / 23,4 | 10 → 14 | 30 → 36 |
+
+- **Rozstaj:** plac kultu za tarasem z kamiennym kręgiem, na wschód od niecki, 20 studów od drogi głównej. Głazy z runami,
+  sztandary, ołtarz i namioty stawia `DuskwoodGen/Crossroads`. Niecka, drogi, Jorund i strażniczka zostają na miejscu.
+- **Chata Wiedźmy:** chata przesunięta 20 studów na południe, wokół niej wyspa z błota: plac na wschód, Elita na zachód,
+  grobla do wschodniego brzegu. Kładka biegnie nad wodą do północnego brzegu. Miejsce zadania (`witchHut`) idzie za kotłem.
+- **Nawiedzone Ruiny:** szerokie wejście to wyrwa w zachodnim murze. Brama między basztami ma w sztuce 6,5, teraz 9,4;
+  14 w samej bramie wymagałoby skali 2,2.
