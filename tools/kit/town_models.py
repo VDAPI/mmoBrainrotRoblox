@@ -1221,12 +1221,13 @@ SPECS = {
     # in the GLB, so the ground there is the art's own `gout` fitted to the site (plac_ground below); the slabs past
     # the east and north exit stairs are cut (east: the upper town's edge; north: the hill would grow too wide).
     'city_pathsquare_01': {
-        'label': 'miasto.plac-sciezek v4', 'glb': 'v04.glb', 'hide': ['skala'], 'cap': 14,
+        # miasto R30: v5, the plinth a third taller with four fire bowls; a light by each southern bowl
+        'label': 'miasto.plac-sciezek v5', 'glb': 'v05.glb', 'hide': ['skala'], 'cap': 14,
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
         'ground': (-54, -68, 38, 54),
         'groundfn': lambda x, y: plac_ground(x, y),
         'transparent': {'woda': 0.3, 'woda_spad': 0.6},
-        'lights': [point((0, 0, 17.0), 24, 1.2), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
+        'lights': [point((8.31, -8.31, 15.0), 22, 1.3), point((-8.31, -8.31, 15.0), 22, 1.3), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
                    point((28.6, 7.0, 2.61), 16, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
                    point((-5.47, 28.2, 6.94), 20, 2.2)],
         # the footprint is the fountain and the Great Stairs only: the paving round the fountain is a square to walk
@@ -1712,6 +1713,8 @@ KIT = {
     **{'city_townhouse_%s' % k: 'kamienice v3.glb' for k in ('3f', '2f', 'narrow')},
     'city_cottage_02': 'domy-rzemieslnikow v3.glb',
     'city_workshop_02': 'domy-rzemieslnikow v3.glb',
+    # miasto R30 (2026-12-24): the paving's ragged edge (Logic/TownEdges)
+    **{'city_edge_tuft_0%d' % k: 'zielen-miejska v1_city_edge_tuft_0%d.glb' % k for k in (1, 2, 3)},
     # miasto R29 (2026-12-24): three more village houses and the classes' street flags, one GLB per model
     **{n: 'chaty-warianty v3_%s.glb' % n for n in ('city_cottage_03', 'city_cottage_04', 'city_workshop_03')},
     **{'city_flag_%s_01' % k: 'choragwie-uliczne v3_%s.glb' % k for k in ('warrior', 'hunter', 'mage', 'cleric')},

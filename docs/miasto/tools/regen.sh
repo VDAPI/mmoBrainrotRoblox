@@ -9,4 +9,5 @@ stylua src/shared/Data/Town tests/fixtures/cityHeights.luau
 lune run tools/town_lamps.luau
 lune run tools/town_furniture.luau
 lune run tools/town_lamps.luau
+lune run tools/town_edges.luau # R30: last, off the lamps and the furniture
 stylua src/shared/Data/Town
