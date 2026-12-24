@@ -374,6 +374,17 @@ function Stage.new(options: Options?): any
 				return if path[3] == "quality" then o.quality or "high" else nil
 			end,
 		},
+		["client/Vfx/TextureLoad"] = { -- (every image is here at once)
+			ensure = function() end,
+			ensureKeys = function() end,
+			failed = function()
+				return false
+			end,
+			hold = function() end,
+			held = function()
+				return false
+			end,
+		},
 		["client/Vfx/ViewportFx"] = {
 			ready = function()
 				return false

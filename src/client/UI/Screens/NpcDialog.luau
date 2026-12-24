@@ -47,6 +47,7 @@ local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Voyages = require(ReplicatedStorage.Shared.Data.Voyages)
 local Window = require(script.Parent.Parent.Components.Window)
@@ -730,11 +731,15 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	local preview = Preview.new(scope, nil, { portrait = true })
 	local function showPortrait()
 		local d = Fusion.peek(def)
-		preview.show(
-			if d and d.body ~= "board"
-				then { kind = "npc", id = d.id, glyph = d.icon }
-				else { kind = "glyph", id = "", glyph = if d then d.icon else "?", color = Theme.Paper.Text }
-		)
+		preview.show(if d and d.body ~= "board"
+			then { kind = "npc", id = d.id, glyph = d.icon, art = UiArt.serviceOfNpc(d) }
+			else {
+				kind = "glyph",
+				id = "",
+				glyph = if d then d.icon else "?",
+				art = if d then UiArt.serviceOfNpc(d) else nil,
+				color = Theme.Paper.Text,
+			})
 	end
 	scope:Observer(def):onChange(showPortrait)
 	task.defer(showPortrait)

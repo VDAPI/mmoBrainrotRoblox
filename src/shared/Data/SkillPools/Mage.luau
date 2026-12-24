@@ -26,7 +26,7 @@ local pools: Types.ClassPools = {
 	defaultPool = "fire", -- Data/Elements.DEFAULT, the starting wand
 	pools = {
 		-- S140: the ladder order (DESIGN-18 §5), actives before passives
-		pool("fire", "♨", {
+		pool("fire", "▲", {
 			"firebolt",
 			"fireball",
 			"blink",
@@ -48,7 +48,7 @@ local pools: Types.ClassPools = {
 			"arcaneMastery",
 		}),
 		-- S141: the ice pool in the ladder order
-		pool("ice", "❄", {
+		pool("ice", "✽", {
 			"iceShard",
 			"hailstorm",
 			"blink",
@@ -70,7 +70,7 @@ local pools: Types.ClassPools = {
 			"arcaneMastery",
 		}),
 		-- S142: the lightning pool in the ladder order
-		pool("lightning", "⚡", {
+		pool("lightning", "※", {
 			"lightningBolt",
 			"chainLightning",
 			"blink",

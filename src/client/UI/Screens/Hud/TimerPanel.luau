@@ -36,6 +36,7 @@ local EventLog = require(script.Parent.Parent.Parent.EventLog)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Elite2Timer = require(script.Parent.Elite2Timer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local GuildBonus = require(ReplicatedStorage.Shared.Logic.GuildBonus)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
@@ -48,6 +49,7 @@ local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
@@ -69,6 +71,7 @@ export type Props = {
 local PAD = 8
 local GAP = 3
 local ROW_PC, ROW_TOUCH = 22, 28
+local ROW_ICON = 18 -- a calendar line's picture
 local INDENT = 4 -- HUD R02: rows under a thin caption, one level
 local CALENDAR_ROWS = 4 -- audit R01 P1: the nearest events shown open
 local FAR = 20 * 3600 -- a start this far ahead shows its weekday
@@ -157,7 +160,16 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 
 	-- one line: the name (cut at the end) and the progress on the right; the whole text in its tooltip; with `onClick`
 	-- the line is a button
-	local function textRow(text: string, progress: string, color: Color3, tip: string?, onClick: (() -> ())?)
+	-- (`icon`: a hudicons picture before the name, `glyph` its plain stand-in)
+	local function textRow(
+		text: string,
+		progress: string,
+		color: Color3,
+		tip: string?,
+		onClick: (() -> ())?,
+		icon: string?,
+		glyph: string?
+	)
 		return function(s: Scope, order: number, h: number): Instance
 			local row = s:New(if onClick then "TextButton" else "Frame")({
 				Name = "Row",
@@ -175,6 +187,17 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 						VerticalAlignment = Enum.VerticalAlignment.Center,
 						Padding = UDim.new(0, 6),
 					}),
+					if icon
+						then ArtIcon(s, {
+							Name = "Icon",
+							LayoutOrder = 0,
+							Key = UiArt.hudIcon(icon),
+							Glyph = glyph or "◆",
+							GlyphColor = color,
+							Size = UDim2.fromOffset(ROW_ICON, ROW_ICON),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						}) :: any
+						else nil,
 					s:New("TextLabel")({
 						Name = "Name",
 						LayoutOrder = 1,
@@ -287,9 +310,9 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			local place, target = placeOf(e)
 			local running = e.startsAt <= t
 			local time = if running then Text.get(use, "calendar.now") else whenText(use, e.startsAt, t)
-			local label = if place then `{e.glyph} {name} · {place}` else `{e.glyph} {name}`
+			local label = if place then `{name} · {place}` else name
 			if i == 1 then
-				nearest = `{e.glyph} {time}`
+				nearest = time
 			end
 			local open = openEvent
 			table.insert(
@@ -303,14 +326,16 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 						then function()
 							open(target)
 						end
-						else nil
+						else nil,
+					EventCalendar.ART[e.key] or "md_event",
+					"◆"
 				)
 			)
 		end
 		-- (i): the big events of the week and the last announcements
 		local lines: { string } = { Text.get(use, "calendar.week") }
 		for _, e in EventCalendar.week(t, done) do
-			table.insert(lines, `{e.glyph} {whenText(use, e.startsAt, t - FAR)} · {Text.get(use, e.nameKey)}`)
+			table.insert(lines, `{whenText(use, e.startsAt, t - FAR)} · {Text.get(use, e.nameKey)}`)
 		end
 		table.insert(lines, Text.get(use, "calendar.hourly"))
 		local log = use(eventLog)
@@ -409,10 +434,10 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			end
 			table.insert(out, {
 				id = "tourney",
-				title = `⚜ {Text.get(use, "tourney.timer", {
+				title = Text.get(use, "tourney.timer", {
 					day = Text.get(use, `day.short.{iso}`),
 					time = ClockText.hhmm(startAt),
-				})}`,
+				}),
 				value = countdown(startAt - t),
 				rows = rows,
 			})

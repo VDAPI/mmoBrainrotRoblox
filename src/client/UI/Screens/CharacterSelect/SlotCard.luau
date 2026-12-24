@@ -336,13 +336,14 @@ local function locked(scope: Scope, props: Props, passKey: string, l: WorldLayou
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 				scope:New("UIStroke")({ Thickness = Theme.Stroke.Normal, Color = Theme.Paper.Rule }),
-				scope:New("TextLabel")({
-					Size = UDim2.fromScale(1, 1),
-					BackgroundTransparency = 1,
-					Text = "■",
-					TextSize = Theme.TextSize.Body,
-					FontFace = Theme.Fonts.BodyBold,
-					TextColor3 = Theme.Paper.Label,
+				ArtIcon(scope, {
+					Key = UiArt.hud("lock"),
+					Glyph = "■",
+					GlyphColor = Theme.Paper.Label,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromScale(0.6, 0.6),
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
 				}),
 			},
 		}),

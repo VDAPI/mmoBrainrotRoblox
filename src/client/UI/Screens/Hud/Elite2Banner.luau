@@ -9,13 +9,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
-local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local Notify = require(script.Parent.Parent.Parent.Notify)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -26,13 +27,16 @@ local RANGE = 70 -- studs: about its aggro range and a little more
 local CHECK = 0.5
 local SIZE = Vector2.new(560, 70) -- on PC; a phone: the M zone's width, 64 high
 
+local ICON = 40 -- 2026-12-24: the Elite II's sign at the left, a picture instead of ★★ in the title
+
 local function look(title: string, sub: string): (Scope, Notify.Live) -> Instance
 	return function(s: Scope, live: Notify.Live): Instance
 		local function label(name: string, text: string, y: number, h: number, size: number, color: Color3)
 			return s:New("TextLabel")({
 				Name = name,
-				Position = UDim2.new(0, Theme.Padding.Small, y, 0),
-				Size = UDim2.new(1, -2 * Theme.Padding.Small, h, 0),
+				Position = UDim2.new(0, Theme.Padding.Small + ICON, y, 0),
+				-- as much room on the right on PC; a phone's narrow strip gives it to the text
+				Size = UDim2.new(1, -2 * Theme.Padding.Small - (if live.phone then ICON else 2 * ICON), h, 0),
 				BackgroundTransparency = 1,
 				Text = text,
 				FontFace = if name == "Title" then Theme.Fonts.Display else Theme.Fonts.BodyMedium,
@@ -51,6 +55,16 @@ local function look(title: string, sub: string): (Scope, Notify.Live) -> Instanc
 			[Children] = {
 				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				s:New("UIStroke")({ Color = Theme.Plate.Elite2, Thickness = Theme.Stroke.Thin }),
+				ArtIcon(s, {
+					Name = "Icon",
+					Key = UiArt.mapIcon("lair"),
+					Glyph = "★",
+					GlyphColor = Theme.Plate.Elite2,
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = UDim2.new(0, Theme.Padding.Small, 0.5, 0),
+					Size = UDim2.fromOffset(ICON, ICON),
+					Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Title },
+				}),
 				label(
 					"Title",
 					title,
@@ -88,7 +102,6 @@ local function Elite2Banner(scope: Scope): Instance
 		for _, id in (if info then info.abilities else {}) :: { string } do
 			table.insert(blows, Text.now(`ability.{id}.name`))
 		end
-		local title = `{Nameplate.badge("elite2") or "★★"} {name}`
 		local sub = Text.now("elite2.banner.sub", { list = table.concat(blows, ", ") })
 		if handle then
 			handle.close()
@@ -96,13 +109,13 @@ local function Elite2Banner(scope: Scope): Instance
 		handle = Notify.push({
 			class = "banner",
 			tone = "area",
-			text = title,
+			text = name,
 			seconds = HOLD_SECONDS,
 			w = SIZE.X,
 			height = function(phone: boolean): number
 				return if phone then 64 else SIZE.Y
 			end,
-			build = look(title, sub),
+			build = look(name, sub),
 		})
 	end
 	table.insert(

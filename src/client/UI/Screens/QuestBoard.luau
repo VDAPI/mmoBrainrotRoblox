@@ -25,6 +25,7 @@ local RunService = game:GetService("RunService")
 
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -40,6 +41,7 @@ local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local ItemText = require(script.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
@@ -48,6 +50,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local QuestText = require(script.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.QuestTrack)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local State = require(script.Parent.Parent.State)
@@ -78,24 +81,24 @@ export type Props = {
 local GAP = WorldLayout.BOARD.gap
 local BUTTON_W = 120
 
--- A glyph per notice kind (look only). R02b (owner: no colour emoji): plain glyphs only.
+-- A picture per notice kind (look only), "★" while its sheet is not there.
 local ICONS: { [string]: string } = {
-	hunt = "⚔",
-	prey = "∵",
-	elites = "☠",
-	elite2 = "☠",
-	cave = "☠",
-	boss = "❖",
-	event = "※",
-	herbs = "♧",
-	gather = "♧",
-	ore = "⛏",
-	fish = "≈",
-	upgrade = "⚒",
-	dismantle = "⚒",
-	handin = "✉",
-	duels = "⚔",
-	contract = "↗",
+	hunt = UiArt.hudIcon("hunt"),
+	prey = UiArt.hudIcon("crest_animal"),
+	elites = UiArt.mapIcon("elite"),
+	elite2 = UiArt.mapIcon("lair"),
+	cave = UiArt.hudIcon("cave"),
+	boss = UiArt.hudIcon("md_boss"),
+	event = UiArt.hudIcon("md_event"),
+	herbs = UiArt.hudIcon("herb"),
+	gather = UiArt.hudIcon("herb"),
+	ore = UiArt.hudIcon("mining"),
+	fish = UiArt.hudIcon("fishing"),
+	upgrade = UiArt.hudIcon("upgrade"),
+	dismantle = UiArt.hudIcon("craft"),
+	handin = UiArt.hudIcon("parcel"),
+	duels = UiArt.hudIcon("pvp"),
+	contract = UiArt.hudIcon("target"),
 }
 
 local GREEN = Theme.Paper.Success
@@ -235,16 +238,20 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 			end,
 		})
 	elseif c.reroll then
-		button = Button(s, {
-			Name = "Reroll",
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.fromScale(1, 1),
-			Size = UDim2.fromOffset(BUTTON_W, buttonH),
-			Variant = "ghost",
-			TextSize = Theme.TextSize.Small,
-			Text = `⇄ {Text.get(use, "quest.reroll")}`,
-			OnClick = c.reroll,
-		})
+		button = LeadIcon(
+			s,
+			Button(s, {
+				Name = "Reroll",
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.fromScale(1, 1),
+				Size = UDim2.fromOffset(BUTTON_W, buttonH),
+				Variant = "ghost",
+				TextSize = Theme.TextSize.Small,
+				Text = Text.get(use, "quest.reroll"),
+				OnClick = c.reroll,
+			}),
+			{ Key = UiArt.hudIcon("swap"), Glyph = "⇄", Side = 20 }
+		)
 	end
 	local fill = if c.need > 0 then math.clamp(c.have / c.need, 0, 1) else 0
 	local pad = if c.compact then 6 else 10
@@ -274,12 +281,13 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 			BackgroundTransparency = 0,
 		}, {
 			s:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = 1, Transparency = 0.4 }),
-			label(s, {
+			ArtIcon(s, {
+				Key = c.icon,
+				Glyph = "★",
+				GlyphColor = Theme.Paper.Heading,
 				Size = UDim2.fromScale(1, 1),
-				Text = c.icon,
-				TextXAlignment = Enum.TextXAlignment.Center,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Paper.Heading,
+				Transparency = if c.claimed or c.locked then 0.5 else 0,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
 			}),
 		}),
 		-- the goal in the title ("Wolves 12/12")
@@ -409,10 +417,9 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 	if hunts then
 		table.insert(tabList, {
 			id = "hunt",
-			label = scope:Computed(function(use): string
-				local ready = #Contracts.complete(Contracts.stateOf(use(quests)))
-				local name = Text.get(use, "board.tab.hunt")
-				return if ready > 0 then `{name} ● {ready}` else name
+			label = Text.T(scope, "board.tab.hunt"),
+			count = scope:Computed(function(use): number?
+				return #Contracts.complete(Contracts.stateOf(use(quests)))
 			end),
 		})
 	end
@@ -604,7 +611,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 					card(s, use, {
 						id = `{t}{i}`,
 						order = i,
-						icon = ICONS[entry.template] or "★",
+						icon = ICONS[entry.template] or UiArt.hudIcon("star"),
 						title = `{goalName(use, entry.template, o)} {math.min(entry.progress, o.n)}/{o.n}`,
 						sub = goalWhere(use, entry.template, o),
 						have = entry.progress,
@@ -947,7 +954,25 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 				blessings = blessings,
 				marks = reward.marks or 0,
 			})
-		line(2, gives .. (if shardsDue then `  ·  ◆ {reward.shards or 0}` else ""), Theme.Paper.Text, 44)
+		line(2, gives, Theme.Paper.Text, 44)
+		if shardsDue then
+			-- the Dragon Shards on their own line under the rest, with the currency's picture
+			table.insert(
+				children,
+				LeadIcon(
+					s,
+					label(s, {
+						Name = "Shards",
+						LayoutOrder = 2,
+						Size = UDim2.new(1, 0, 0, 22),
+						Text = tostring(reward.shards or 0),
+						FontFace = Theme.Fonts.BodyBold,
+						TextColor3 = Theme.Paper.Text,
+					}),
+					{ Currency = "dragon" }
+				)
+			)
+		end
 		local why = if taken
 			then (if weekly
 				then Text.get(use, "dailies.chest.takenWeek")

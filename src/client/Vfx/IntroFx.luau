@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local AudioIds = require(ReplicatedStorage.Shared.Data.AudioIds)
+local TextureLoad = require(script.Parent.TextureLoad)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local Library = require(script.Parent.Library)
@@ -61,7 +62,9 @@ end
 
 local function flakes(parent: Instance, rate: number, speed: number, spread: number): ParticleEmitter
 	local emitter = Instance.new("ParticleEmitter")
-	emitter.Texture = VfxTextures.idOf("snowflake") or ""
+	local image = VfxTextures.idOf("snowflake")
+	emitter.Texture = image or ""
+	TextureLoad.hold(emitter, image)
 	emitter.Color = ColorSequence.new(Color3.new(1, 1, 1), FROST)
 	emitter.LightEmission = 0.3
 	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.15) })

@@ -29,6 +29,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -36,6 +37,7 @@ local Device = require(script.Parent.Parent.Device)
 local FriendJoin = require(ReplicatedStorage.Shared.Logic.FriendJoin)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Presence = require(ReplicatedStorage.Shared.Logic.Presence)
@@ -46,6 +48,7 @@ local Text = require(script.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children = Fusion.Children
@@ -97,10 +100,14 @@ local function className(use: Fusion.Use, class: any): string
 	return if def then Text.get(use, def.nameKey) else ""
 end
 
--- The class icon in the class colour before a name (RichText), "" without a class.
-local function classIcon(class: any): string
+-- The class emblem before a name's line (nothing without a class).
+local function withClass(s: Scope, class: any, line: Instance): Instance
 	local def = if type(class) == "string" then Classes.get(class) else nil
-	return if def then `<font color="{Theme.readableHex(def.color)}">{def.icon}</font> ` else ""
+	return LeadIcon(s, line, {
+		Key = if def then UiArt.classEmblem(def.id) else nil,
+		Glyph = if def then def.icon else nil,
+		Color = if def then Theme.readable(def.color) else nil,
+	})
 end
 
 -- P6: "● status · Server TAG" of a row of the `friends` branch (the dot in the status colour); an offline friend
@@ -153,7 +160,7 @@ local function viewOf(row: any, payload: any, friend: boolean, own: { hidden: bo
 	}
 end
 
-local SHORT = { [MORE] = true, ["✓"] = true, ["×"] = true, ["⚙"] = true }
+local SHORT = { [MORE] = true, ["✓"] = true, ["×"] = true }
 
 local function buttonWidth(label: string, primary: boolean?): number
 	return if primary then 128 elseif SHORT[label] then 52 else 112
@@ -368,15 +375,19 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				table.insert(
 					out,
 					row(s, #out + 1, {
-						textLine(
+						withClass(
 							s,
-							1,
-							`{classIcon(r.class)}<b>{escape(r.name)}</b>   <font color="#{Theme.Paper.TextMuted:ToHex()}">{escape(
-								Text.get(use, key, args)
-							)}</font>`,
-							Theme.Paper.Text,
-							nil,
-							true
+							r.class,
+							textLine(
+								s,
+								1,
+								`<b>{escape(r.name)}</b>   <font color="#{Theme.Paper.TextMuted:ToHex()}">{escape(
+									Text.get(use, key, args)
+								)}</font>`,
+								Theme.Paper.Text,
+								nil,
+								true
+							)
 						),
 					}, {
 						rowButton(s, 1, accept, true, function()
@@ -428,18 +439,17 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				notPartyLeader = notLeader,
 			})
 			local lines = {
-				textLine(
+				withClass(
 					s,
-					1,
-					`{classIcon(if e.row and e.row.cls then e.row.cls else e.friend.class)}<b>{escape(name)}</b>   {describe(
-						use,
-						e.row,
-						e.friend,
-						now
-					)}`,
-					Theme.Paper.Text,
-					nil,
-					true
+					if e.row and e.row.cls then e.row.cls else e.friend.class,
+					textLine(
+						s,
+						1,
+						`<b>{escape(name)}</b>   {describe(use, e.row, e.friend, now)}`,
+						Theme.Paper.Text,
+						nil,
+						true
+					)
 				),
 			}
 			local buttons = {}
@@ -503,13 +513,17 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			local view = viewOf(e.row, payload, true, own)
 			local ok, reason = FriendJoin.canJoin(view, now)
 			local lines = {
-				textLine(
+				withClass(
 					s,
-					1,
-					`{classIcon(e.row.cls)}<b>{escape(e.row.name)}</b>   {describe(use, e.row, nil, now)}`,
-					Theme.Paper.Text,
-					nil,
-					true
+					e.row.cls,
+					textLine(
+						s,
+						1,
+						`<b>{escape(e.row.name)}</b>   {describe(use, e.row, nil, now)}`,
+						Theme.Paper.Text,
+						nil,
+						true
+					)
 				),
 			}
 			-- P2: Add works on any server (a request waits in their record)
@@ -583,15 +597,19 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			table.insert(
 				out,
 				row(s, #out + 1, {
-					textLine(
+					withClass(
 						s,
-						1,
-						`{classIcon(r.class)}<b>{escape(name)}</b>   <font color="#{Theme.Paper.TextMuted:ToHex()}">{escape(
-							`{why} · {Text.get(use, agoKey, agoArgs)}`
-						)}</font>`,
-						Theme.Paper.Text,
-						nil,
-						true
+						r.class,
+						textLine(
+							s,
+							1,
+							`<b>{escape(name)}</b>   <font color="#{Theme.Paper.TextMuted:ToHex()}">{escape(
+								`{why} · {Text.get(use, agoKey, agoArgs)}`
+							)}</font>`,
+							Theme.Paper.Text,
+							nil,
+							true
+						)
 					),
 				}, buttons, height, buttonsWidth(labels))
 			)
@@ -794,11 +812,21 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 					Variant = scope:Computed(function(use): any
 						return if use(settingsOpen) then "primary" else "secondary"
 					end),
-					Text = "⚙",
+					Text = "",
 					OnClick = function()
 						settingsOpen:set(not Fusion.peek(settingsOpen))
 					end,
 				})
+				ArtIcon(scope, {
+					Key = UiArt.hudIcon("settings"),
+					Glyph = "≡",
+					GlyphColor = Theme.Paper.Heading,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(28, 28),
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+				}).Parent =
+					gear
 				Tooltip.attach(scope, gear :: GuiObject, Text.T(scope, "friends.settings"))
 				return gear
 			end)(),

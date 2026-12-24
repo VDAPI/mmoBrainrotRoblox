@@ -30,6 +30,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -123,7 +124,7 @@ local function NavBar(scope: Scope, props: Props): Instance
 		else
 			line = Text.get(use, "nav.bar", { name = name, n = distance })
 		end
-		if use(pictured) then
+		if use(pictured) or UiArtState.waiting(use, use(iconKey)) then
 			return line
 		end
 		local arrow = if use(NavTarget.Walking) then "»" else "→"

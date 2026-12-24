@@ -234,10 +234,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 			AutoButtonColor = false,
 			BackgroundColor3 = Theme.Paper.Surface,
 			BackgroundTransparency = 0.6,
-			Text = "■",
-			TextSize = Theme.TextSize.Body,
-			TextTransparency = 0.45,
-			TextColor3 = Theme.Paper.TextMuted,
+			Text = "",
 			Visible = s:Computed(function(use): boolean
 				return use(filter) == "all" and use(current) == use(pageCount) and not use(overflow)
 			end),
@@ -259,6 +256,16 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 					Color = Theme.Paper.Rule,
 					Thickness = Theme.Stroke.Thin,
 					Transparency = 0.3,
+				}),
+				ArtIcon(s, {
+					Key = UiArt.hud("lock"),
+					Glyph = "■",
+					GlyphColor = Theme.Paper.TextMuted,
+					Transparency = 0.45,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromScale(0.5, 0.5),
+					Label = { FontFace = Theme.Fonts.Body, TextSize = Theme.TextSize.Body },
 				}),
 			},
 		})

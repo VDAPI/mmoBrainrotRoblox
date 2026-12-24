@@ -33,6 +33,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -45,6 +46,7 @@ local LoginRewardController = {
 local WindowManager: any
 
 local DAY_CHECK = 30 -- seconds between checks of the UTC day (the badge lights at midnight)
+local CARD_ART = UiArt.hudIcon("login") -- the entry card's picture: the chest
 local CARD_SECONDS = 20 -- the entry card's time on the screen, then it folds to the ☆
 local DONE_SECONDS = 2.5 -- the card shows what came, then goes
 local SLOT = 36
@@ -181,6 +183,7 @@ function LoginRewardController.ShowCard(): Notify.Handle?
 	end
 	return Notify.card({
 		class = "welcome",
+		art = CARD_ART,
 		title = title,
 		short = Text.now("login.card.short", { day = status.day }),
 		line = flameLine,
@@ -213,9 +216,17 @@ function LoginRewardController.ShowCard(): Notify.Handle?
 						return Text.get(use, "login.card.mailed")
 					end
 					if contents.chest then
-						return `▣ {Text.get(use, "login.card.chest")}`
+						return Text.get(use, "login.card.chest")
 					end
 					return flameLine or Text.get(use, "login.keeps")
+				end),
+				Art = CARD_ART,
+				LineArt = s:Computed(function(use): string?
+					local got = use(result)
+					if contents.chest and not (got and got.mailed) then
+						return UiArt.hudIcon("gift")
+					end
+					return nil
 				end),
 				Row = rowHost :: any,
 				Buttons = {

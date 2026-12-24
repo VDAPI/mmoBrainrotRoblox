@@ -13,6 +13,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
@@ -22,6 +23,8 @@ local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -30,6 +33,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SIZE = 48
 local GLYPH = "◎"
+local ART = UiArt.hudIcon("lure")
 local CLOAK = Theme.Glyph.Lure
 local AMBER = Theme.Glyph.Amber
 
@@ -77,6 +81,7 @@ local function LureButton(scope: Scope, position: Fusion.UsedAs<UDim2>): Instanc
 	-- package A review (owner 2026-11-10, Logic/PotionPress): a touch held for the tooltip was reading it, so its release
 	-- does not switch the cloak
 	local pressedAt: number? = nil
+	local artShown = ArtIcon.Shown(scope, ART)
 	local button = scope:New("TextButton")({
 		Name = "LureButton",
 		Size = UDim2.fromOffset(SIZE, SIZE),
@@ -85,7 +90,10 @@ local function LureButton(scope: Scope, position: Fusion.UsedAs<UDim2>): Instanc
 		BackgroundTransparency = Theme.HudAlpha,
 		Text = scope:Computed(function(use): string
 			local w = use(waitFor)
-			return if w > 0 then tostring(w) else GLYPH
+			if w > 0 then
+				return tostring(w)
+			end
+			return if use(artShown) or UiArtState.waiting(use, ART) then "" else GLYPH
 		end),
 		TextScaled = true,
 		FontFace = Theme.Fonts.BodyBold,
@@ -108,6 +116,17 @@ local function LureButton(scope: Scope, position: Fusion.UsedAs<UDim2>): Instanc
 		end,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			-- 2026-12-24: the horn; grey while the cloak is off, under the seconds of its wait
+			ArtIcon.Image(scope, {
+				Key = ART,
+				Disabled = scope:Computed(function(use): boolean
+					return not use(on)
+				end),
+				Transparency = scope:Computed(function(use): number
+					return if use(waitFor) > 0 then 0.7 elseif use(blocked) ~= nil then 0.45 else 0
+				end),
+				ZIndex = 0,
+			}),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,

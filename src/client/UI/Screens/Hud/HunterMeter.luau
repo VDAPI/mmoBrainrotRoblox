@@ -9,11 +9,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -28,6 +30,7 @@ type Reading = { kind: string, stacks: number, max: number }
 
 local NONE: Reading = { kind = "", stacks = 0, max = 0 }
 local GLYPH: { [string]: string } = { focus = "◎", momentum = "»" }
+local ART: { [string]: string } = { focus = "target", momentum = "cue_run" } -- hudicons
 local PIPS = math.max(HunterRules.Momentum.maxStacks, HunterRules.Focus.longBreathCharges, 3) -- pips built once
 local PIP = 8 -- px: a focus pip (few, round)
 local PIP_THIN = 5 -- px wide: a momentum pip (ten in a row)
@@ -152,6 +155,20 @@ local function HunterMeter(scope: Scope, props: Props): Instance
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 3),
 			}),
+			ArtIcon(scope, {
+				Name = "Icon",
+				LayoutOrder = 0,
+				Key = scope:Computed(function(use): string?
+					local icon = ART[use(reading).kind]
+					return if icon then UiArt.hudIcon(icon) else nil
+				end),
+				Glyph = scope:Computed(function(use): string
+					return GLYPH[use(reading).kind] or ""
+				end),
+				GlyphColor = Theme.Iron.Heading,
+				Size = UDim2.fromOffset(18, 18),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+			}),
 			scope:New("TextLabel")({
 				Name = "Label",
 				LayoutOrder = 1,
@@ -168,7 +185,7 @@ local function HunterMeter(scope: Scope, props: Props): Instance
 					if kind == "" then
 						return ""
 					end
-					return `{GLYPH[kind] or ""} {Text.get(use, `effect.{kind}`)}`
+					return Text.get(use, `effect.{kind}`)
 				end),
 			}),
 			scope:New("Frame")({

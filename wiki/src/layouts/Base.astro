@@ -91,6 +91,9 @@ const paletteProps = {
     types: Object.fromEntries((["item", "monster", "boss", "map", "area", "cave", "npc", "quest", "skill", "class", "guide", "mechanic"] as const).map((k) => [k, t(lang, `search.badge.${k}`)])),
   },
 };
+
+const ICON_AUTHORS =
+  "Lorc, Delapouite, Skoll, Sbed, Caro Asercion, Willdabeast, DarkZaitzev, Starseeker, Pierre Leducq, Carl Olsen, various artists";
 ---
 <!doctype html>
 <html lang={lang}>
@@ -235,6 +238,12 @@ const paletteProps = {
           <li><a href={pagePl} lang="pl" data-lang="pl">Polski</a> · <a href={pageEn} lang="en" data-lang="en">English</a></li>
         </ul>
       </div>
+      {/* CC BY 3.0 needs a visible credit: the game's title medals, skill-tree and status icons use these symbols. */}
+      <p class="vw-footer__credits">
+        {t(lang, "footer.iconCredits", { authors: ICON_AUTHORS })}{" "}
+        <a href="https://game-icons.net" rel="noopener">game-icons.net</a> ·{" "}
+        <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener license">CC BY 3.0</a>
+      </p>
     </footer>
 
     <nav class="vw-tabbar" aria-label={t(lang, "nav.tabbar")}>

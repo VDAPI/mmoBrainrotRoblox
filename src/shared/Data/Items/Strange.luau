@@ -18,7 +18,7 @@ for _, recipe in Experiments.list do
 		maxStack = 999,
 		nameKey = `item.{recipe.itemId}.name`,
 		descKey = `item.{recipe.itemId}.desc`,
-		icon = { glyph = "⚗", color = recipe.color },
+		icon = { glyph = "◊", color = recipe.color },
 		price = if recipe.useful then 1 else 15,
 		bind = if recipe.useful then "pickup" else nil,
 		noSell = if recipe.useful then true else nil,

@@ -247,4 +247,37 @@ function CavePlan.shape(mapId: string): CaveShapes.Shape?
 	return out
 end
 
+local DOOR_SLACK = 2 -- studs past a room's circle that a tunnel's end still counts as in the room (many end right on it)
+
+-- Where the tunnels of a cave (its corridors and its shape's own tunnels) enter `room`: the points { x, z } on the room's
+-- circle. A tunnel inside or past the room gives none.
+function CavePlan.doors(cave: AreaTypes.Cave, room: Room): { { number } }
+	local out: { { number } } = {}
+	-- from the end in the room (ax, az) to the end outside
+	local function mouth(ax: number, az: number, bx: number, bz: number)
+		local dx, dz, cx, cz = bx - ax, bz - az, ax - room.x, az - room.z
+		local a, b, c = dx * dx + dz * dz, 2 * (cx * dx + cz * dz), cx * cx + cz * cz - room.r * room.r
+		local t = if c < 0 then (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a) else 0
+		table.insert(out, { ax + dx * t, az + dz * t })
+	end
+	local function enter(ax: number, az: number, bx: number, bz: number)
+		local r2 = (room.r + DOOR_SLACK) ^ 2
+		local inA = (ax - room.x) ^ 2 + (az - room.z) ^ 2 < r2
+		local inB = (bx - room.x) ^ 2 + (bz - room.z) ^ 2 < r2
+		if inA and not inB then
+			mouth(ax, az, bx, bz)
+		elseif inB and not inA then
+			mouth(bx, bz, ax, az)
+		end
+	end
+	for _, c in CavePlan.plan(cave).corridors do
+		enter(c.ax, c.az, c.bx, c.bz)
+	end
+	local shape = CavePlan.shape(cave.id)
+	for _, t in (if shape then shape.tunnels or {} else {}) :: { CaveShapes.Tunnel } do
+		enter(t.ax, t.az, t.bx, t.bz)
+	end
+	return out
+end
+
 return CavePlan

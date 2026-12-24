@@ -21,6 +21,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.ArtIcon)
 local Button = require(script.Parent.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local NoticeQueue = require(ReplicatedStorage.Shared.Logic.NoticeQueue)
@@ -38,7 +39,8 @@ local Prompt = {}
 
 export type Spec = {
 	class: NoticeQueue.Class, -- partyInvite | invite | arenaOffer | readyCheck
-	icon: string, -- a glyph before the line
+	art: string?, -- 2026-12-24: the picture before the line (a Logic/UiArt key)
+	icon: string, -- its plain stand-in
 	-- the one line (at most 60), live: `left` is the whole seconds left to answer
 	line: (use: Fusion.Use, left: number) -> string,
 	seconds: number?, -- the time to answer (the bar); nil: until closed
@@ -64,7 +66,8 @@ local BAR = 4
 local MORE_W = 112 -- 'Więcej ›' at Small
 local OPEN_MARK = 16 -- the › at the end of a phone's line
 local PORTRAIT = 44 -- the inviting player's frame on PC (a phone's: 32)
-local BADGE = 18 -- the kind's glyph on the frame's corner
+local SHEET_ICON = 28 -- the picture in a phone's sheet
+local BADGE = 20 -- the kind's picture on the frame's corner
 local FUSE_RED = 5 -- s: the fuse turns red
 local SPARK = 8
 
@@ -100,6 +103,25 @@ local function headShot(userId: number, done: (string) -> ())
 	end)
 end
 
+-- The kind's picture (its plain sign while there is none), `side` px, in the middle of `size`.
+local function kindIcon(s: Scope, spec: Spec, name: string, side: number, size: UDim2, visible: any?): Frame
+	return s:New("Frame")({
+		Name = name,
+		Size = size,
+		BackgroundTransparency = 1,
+		Visible = if visible ~= nil then visible else true,
+		[Children] = ArtIcon(s, {
+			Key = spec.art,
+			Glyph = spec.icon,
+			GlyphColor = Theme.Brass.Bright,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(side, side),
+			Label = { FontFace = Theme.Fonts.Display, TextSize = math.floor(side * 0.75) },
+		}),
+	}) :: Frame
+end
+
 -- The inviting player's round frame: the head shot over the kind's glyph, the glyph on a corner badge once it loads.
 local function portrait(s: Scope, spec: Spec, side: number): Instance
 	local image = s:Value("")
@@ -125,18 +147,16 @@ local function portrait(s: Scope, spec: Spec, side: number): Instance
 				Color = Wood.Tokens.BrassMid,
 				Thickness = 2,
 			}),
-			s:New("TextLabel")({
-				Name = "Glyph",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Visible = s:Computed(function(use): boolean
+			kindIcon(
+				s,
+				spec,
+				"Glyph",
+				math.floor(side * 0.7),
+				UDim2.fromScale(1, 1),
+				s:Computed(function(use): boolean
 					return not use(loaded)
-				end),
-				Text = spec.icon,
-				FontFace = Theme.Fonts.Display,
-				TextSize = math.floor(side * 0.5),
-				TextColor3 = Theme.Brass.Bright,
-			}),
+				end)
+			),
 			s:New("ImageLabel")({
 				Name = "Face",
 				Size = UDim2.fromScale(1, 1),
@@ -145,19 +165,25 @@ local function portrait(s: Scope, spec: Spec, side: number): Instance
 				ScaleType = Enum.ScaleType.Crop,
 				[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			}),
-			s:New("TextLabel")({
+			s:New("Frame")({
 				Name = "Kind",
 				AnchorPoint = Vector2.new(1, 1),
 				Position = UDim2.new(1, 4, 1, 4),
 				Size = UDim2.fromOffset(BADGE, BADGE),
 				Visible = loaded,
 				BackgroundColor3 = Theme.Iron.Surface,
-				Text = spec.icon,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = Theme.Brass.Bright,
 				ZIndex = 2,
 				[Children] = {
+					ArtIcon(s, {
+						Key = spec.art,
+						Glyph = spec.icon,
+						GlyphColor = Theme.Brass.Bright,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromScale(0.9, 0.9),
+						ZIndex = 2,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
+					}) :: any,
 					s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 					s:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -291,25 +317,32 @@ local function sheetOf(
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, Theme.Padding.Small),
 			}),
-			s:New("TextLabel")({
-				Name = "Line",
+			s:New("Frame")({
+				Name = "Head",
 				LayoutOrder = 1,
 				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				Text = s:Computed(function(use): string
-					local action = spec.line(use, math.ceil(use(left)))
-					if spec.who then
-						return `{spec.icon}  <b>{spec.who(use)}</b>\n{action}`
-					end
-					return `{spec.icon}  {action}`
-				end),
-				RichText = true,
-				TextWrapped = true,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Iron.Text,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				[Children] = {
+					kindIcon(s, spec, "Icon", SHEET_ICON, UDim2.fromOffset(SHEET_ICON, SHEET_ICON)) :: any,
+					s:New("TextLabel")({
+						Name = "Line",
+						Position = UDim2.fromOffset(SHEET_ICON + 8, 0),
+						Size = UDim2.new(1, -(SHEET_ICON + 8), 0, SHEET_ICON),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local action = spec.line(use, math.ceil(use(left)))
+							return if spec.who then `<b>{spec.who(use)}</b>\n{action}` else action
+						end),
+						RichText = true,
+						TextWrapped = true,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Iron.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+					}),
+				},
 			}),
 		}
 		local more = spec.more
@@ -427,15 +460,13 @@ local function view(spec: Spec, ends: number?, open: Fusion.Value<boolean>): (Sc
 			}),
 			if face
 				then portrait(s, spec, if phone then 32 else PORTRAIT)
-				else s:New("TextLabel")({
-					Name = "Icon",
-					Size = UDim2.fromOffset(if phone then 32 else 44, rowHeight),
-					BackgroundTransparency = 1,
-					Text = spec.icon,
-					FontFace = Theme.Fonts.Display,
-					TextSize = if phone then Theme.TextSize.Body else Theme.TextSize.Large,
-					TextColor3 = Theme.Brass.Bright,
-				}),
+				else kindIcon(
+					s,
+					spec,
+					"Icon",
+					if phone then 24 else 32,
+					UDim2.fromOffset(if phone then 32 else 44, rowHeight - BAR)
+				),
 			if phone
 				then s:New("TextButton")({
 					Name = "Open",

@@ -98,6 +98,8 @@ local function branchInfo(dirView: any, def: any, branchId: string): any
 	return out
 end
 
+local LOCK = 18 -- the padlock before a reason and on a closed direction
+
 local function textOr(use: Use, key: string?, fallback: string): string
 	if key and Locale.has(key) then
 		return Text.get(use, key)
@@ -141,6 +143,18 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = color or Theme.Paper.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
+			})
+		end
+		local function lockIcon(position: UDim2, anchor: Vector2): Instance
+			return ArtIcon(s, {
+				Name = "Lock",
+				Key = UiArt.hudIcon("st_locked"),
+				Glyph = "■",
+				GlyphColor = Theme.Paper.TextMuted,
+				Position = position,
+				AnchorPoint = anchor,
+				Size = UDim2.fromOffset(LOCK, LOCK),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
 			})
 		end
 		local function selectItem(kind: "node" | "path", id: string)
@@ -222,7 +236,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 					return sel ~= nil and sel.kind == "node" and sel.id == n.id
 				end),
 				Plus = n.plus,
-				Lock = if n.state == "locked" then "🔒" else nil,
+				Lock = if n.state == "locked" then "" else nil,
 				Caption = caption,
 				Tooltip = tip,
 				Touch = touch,
@@ -801,13 +815,18 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				if card.locked then
 					local l = label(
 						if card.reasonKey
-							then `🔒 {Text.get(use, card.reasonKey, { level = chooseLevel })}`
+							then Text.get(use, card.reasonKey, { level = chooseLevel })
 							else Text.get(use, "skills.tree2.fromLevel", { level = chooseLevel }),
 						Theme.Paper.TextMuted,
 						Theme.Fonts.BodyMedium
 					);
 					(l :: any).LayoutOrder = 4
 					(l :: any).Size = UDim2.fromScale(1, 0)
+					if card.reasonKey then
+						-- the padlock left of the (wrapping) reason
+						s:New("UIPadding")({ Parent = l, PaddingLeft = UDim.new(0, LOCK + 4) })
+						lockIcon(UDim2.fromOffset(-(LOCK + 4), 0), Vector2.zero).Parent = l
+					end
 					table.insert(lines, l)
 				end
 				table.insert(
@@ -916,9 +935,6 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			local accent = Theme.tint(hex)
 			local nameKey = (dirView and dirView.nameKey) or (def and def.nameKey)
 			local tags: { string } = {}
-			if other.locked then
-				table.insert(tags, "🔒")
-			end
 			if other.touchRows and other.touchRows > 0 then
 				local from = if type(tree.layout) == "table"
 						and type(tree.layout.touch) == "table"
@@ -933,6 +949,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			if other.bridge then
 				table.insert(tags, Text.get(use, "skills.tree2.bridge"))
 			end
+			local lockRoom = if other.locked then LOCK + 6 else 0
 			local open = other.trunk ~= nil
 			local id = other.id
 			local barName = `{if open then "▼" else "▶"} {textOr(use, nameKey, id)}`
@@ -975,8 +992,8 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 					s:New("TextLabel")({
 						Name = "Tags",
 						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, -8, 0, 0),
-						Size = UDim2.new(0.5, -8, 1, 0),
+						Position = UDim2.new(1, -8 - lockRoom, 0, 0),
+						Size = UDim2.new(0.5, -8 - lockRoom, 1, 0),
 						BackgroundTransparency = 1,
 						Text = table.concat(tags, " · "),
 						FontFace = Theme.Fonts.BodyMedium,
@@ -985,6 +1002,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 						TextXAlignment = Enum.TextXAlignment.Right,
 						TextTruncate = Enum.TextTruncate.AtEnd,
 					}),
+					if other.locked then lockIcon(UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5)) else nil :: any,
 				},
 			}))
 			if other.trunk then

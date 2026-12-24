@@ -49,7 +49,8 @@ RewardChips.TITLE = "★"
 RewardChips.TITLE_ART = UiArt.hudIcon("title")
 RewardChips.MEDALS = table.freeze({ "①", "②", "③" })
 RewardChips.MEDAL_ART = table.freeze({ UiArt.hudIcon("medal_1"), UiArt.hudIcon("medal_2"), UiArt.hudIcon("medal_3") })
-RewardChips.EVERYONE = "⚔"
+RewardChips.EVERYONE = "∴"
+RewardChips.EVERYONE_ART = UiArt.hudIcon("party")
 
 -- The sign before a place line: a glyph and the picture drawn over it once loaded.
 export type Mark = { glyph: string, art: string? }
@@ -76,20 +77,12 @@ local function icon(s: Scope, chip: Chip): Instance?
 		})
 	elseif chip.kind == "cosmetic" then
 		local def = if chip.cosmetic then Cosmetics.get(chip.cosmetic) else nil
-		return s:New("TextLabel")({
-			LayoutOrder = 1,
-			Size = UDim2.fromOffset(ICON, ICON),
-			BackgroundColor3 = if def
-				then s:Computed(function(use): Color3
-					return Theme.tint(DyeLook.color(use, def)) -- a dye as on the worn outfit
-				end)
-				else Theme.Paper.Surface,
-			Text = if def then def.icon else "",
-			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Caption,
-			TextColor3 = Theme.Paper.Text,
-			[Children] = s:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
-		})
+		if not def then
+			return nil
+		end
+		local icon = DyeLook.icon(s, def, ICON); -- a dye as on the worn outfit
+		(icon :: any).LayoutOrder = 1
+		return icon
 	end
 	return nil
 end
@@ -284,8 +277,9 @@ function RewardChips.tourney(use: Use, s: Scope, first: number, players: number?
 		RewardChips.place(
 			s,
 			first + #Arena.TOURNEY.rewards,
-			`{RewardChips.EVERYONE} {Text.get(use, "tourney.rewards.everyone")}`,
-			{ { kind = "token", text = Format.number(Arena.TOURNEY.participantTokens) } }
+			Text.get(use, "tourney.rewards.everyone"),
+			{ { kind = "token", text = Format.number(Arena.TOURNEY.participantTokens) } },
+			{ glyph = RewardChips.EVERYONE, art = RewardChips.EVERYONE_ART }
 		)
 	)
 	return rows

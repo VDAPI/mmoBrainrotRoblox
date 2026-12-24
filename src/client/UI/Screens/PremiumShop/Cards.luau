@@ -93,7 +93,8 @@ local function tile(scope: Scope, spec: CardSpec): Instance
 		Size = UDim2.fromOffset(TILE, TILE),
 		BackgroundColor3 = spec.tileColor or Theme.Paper.Surface,
 		Text = scope:Computed(function(use): string
-			return if UiArtState.ready(use, use(art)) then "" else spec.glyph
+			local key = use(art)
+			return if UiArtState.ready(use, key) or UiArtState.waiting(use, key) then "" else spec.glyph
 		end),
 		TextScaled = true,
 		FontFace = Theme.Fonts.BodyBold,

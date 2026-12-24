@@ -11,6 +11,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Common = require(script.Parent.Common)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -19,10 +20,12 @@ local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
 local GuildProgressData = require(ReplicatedStorage.Shared.Data.GuildProgress)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -74,21 +77,24 @@ local function bannerPicker(scope: Scope, guild: Fusion.Value<any>, isLeader: Fu
 					local e = current(use)
 					return if e == def.id then Theme.Paper.Selected else Theme.Paper.Raised
 				end),
-				Text = def.glyph,
-				TextSize = Theme.TextSize.Large, -- audit R01 P8: no TextScaled (UI-ZASADY §8)
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = scope:Computed(function(use): Color3
-					local _, _, level = current(use)
-					return if level >= def.level then Theme.Paper.Heading else Theme.Paper.Rule
-				end),
+				Text = "",
 				Active = isLeader,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					scope:New("UIPadding")({
-						PaddingTop = UDim.new(0, 8),
-						PaddingBottom = UDim.new(0, 8),
-						PaddingLeft = UDim.new(0, 8),
-						PaddingRight = UDim.new(0, 8),
+					-- the emblem in the banner's colour; grey until the guild's level opens it
+					ArtIcon(scope, {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(36, 36),
+						Key = UiArt.banner(def.id),
+						Glyph = "◆",
+						GlyphColor = scope:Computed(function(use): Color3
+							local _, c, level = current(use)
+							return if level >= def.level
+								then Theme.readable(GuildBanners.colour(c).hex, "paper")
+								else Theme.Paper.Rule
+						end),
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
 					}),
 				},
 				[Fusion.OnEvent("Activated")] = function()
@@ -214,7 +220,7 @@ local function limitCell(
 		local g = use(guild)
 		return Guild.limit(if type(g) == "table" then g else nil, rank, kind :: any)
 	end)
-	return Button(scope, {
+	local cell = Button(scope, {
 		LayoutOrder = order,
 		Size = UDim2.fromOffset(CELL - 6, ROW - 4),
 		TextSize = Theme.TextSize.Small,
@@ -223,7 +229,7 @@ local function limitCell(
 		end),
 		Text = scope:Computed(function(use): string
 			local n = use(value)
-			return if kind == "gold" then `◉ {Format.number(n)}` else tostring(n)
+			return if kind == "gold" then Format.number(n) else tostring(n)
 		end),
 		OnClick = function()
 			local max = if kind == "gold"
@@ -248,6 +254,7 @@ local function limitCell(
 			})
 		end,
 	})
+	return if kind == "gold" then LeadIcon(scope, cell, { Currency = "gold" }) else cell
 end
 
 local function rightsTable(

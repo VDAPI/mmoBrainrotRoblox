@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local Preview = require(script.Parent.Preview)
@@ -31,7 +32,15 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- S119: `art` = a small picture (element) in front of the line once loaded (the line alone otherwise).
 export type Line = { text: string, color: Color3?, size: number?, bold: boolean?, italic: boolean?, art: string? }
-export type Row = { text: string, sub: string?, color: Color3?, icon: string?, onClick: (() -> ())? }
+-- `icon` / `art`: the sign before the text (art = its picture, Logic/UiArt; icon = the plain sign without it).
+export type Row = {
+	text: string,
+	sub: string?,
+	color: Color3?,
+	icon: string?,
+	art: string?,
+	onClick: (() -> ())?,
+}
 -- `tooltip`: extra tooltip context (S31, e.g. the shop entry so the tooltip shows the same price).
 export type ItemRow = {
 	item: Types.ItemInstance,
@@ -40,7 +49,7 @@ export type ItemRow = {
 	color: Color3?,
 	tooltip: TooltipModel.Ctx?,
 }
-export type Chip = { icon: string, text: string }
+export type Chip = { icon: string, art: string?, text: string }
 export type Choice = { options: { { id: string, text: string } }, selected: string, onSelect: (id: string) -> () }
 -- S31: a quest's rewards (icons + item slots with tooltips), drawn under the section's lines.
 export type RewardRow = { id: string, reward: Quests.Reward }
@@ -456,16 +465,20 @@ function DetailCard.new(scope: Scope, props: Props): Api
 			for i, chip in data.chips do
 				table.insert(
 					chips,
-					s:New("TextLabel")({
+					s:New("Frame")({
 						LayoutOrder = i,
-						AutomaticSize = Enum.AutomaticSize.X,
 						Size = UDim2.fromOffset(0, 26),
 						BackgroundColor3 = Theme.Paper.Raised,
-						Text = `{chip.icon}  {chip.text}`,
-						FontFace = Theme.Fonts.BodyMedium,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Text,
 						[Children] = {
+							IconLabel(s, {
+								Key = chip.art,
+								Glyph = chip.icon,
+								Text = chip.text,
+								Font = Theme.Fonts.BodyMedium,
+								Icon = 20,
+								Gap = 6,
+								Size = UDim2.fromScale(1, 1),
+							}) :: any,
 							s:New("UICorner")({ CornerRadius = UDim.new(0, 13) }),
 							s:New("UIPadding")({ PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9) }),
 						},
@@ -488,6 +501,7 @@ function DetailCard.new(scope: Scope, props: Props): Api
 		end
 		for _, row in (data.rows or {}) :: { Row } do
 			local clickable = row.onClick ~= nil
+			local textX = if row.icon then 34 else 8
 			add(s:New("TextButton")({
 				Size = s:Computed(function(use): UDim2
 					return UDim2.new(1, 0, 0, if use(touch) then 44 else (if row.sub then 40 else 30))
@@ -505,10 +519,10 @@ function DetailCard.new(scope: Scope, props: Props): Api
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					s:New("TextLabel")({
-						Position = UDim2.fromOffset(8, 0),
-						Size = UDim2.new(1, -(if clickable then 34 else 12), if row.sub then 0.6 else 1, 0),
+						Position = UDim2.fromOffset(textX, 0),
+						Size = UDim2.new(1, -(textX + (if clickable then 26 else 4)), if row.sub then 0.6 else 1, 0),
 						BackgroundTransparency = 1,
-						Text = (if row.icon then row.icon .. "  " else "") .. row.text,
+						Text = row.text,
 						RichText = true,
 						FontFace = Theme.Fonts.BodyMedium,
 						TextSize = Theme.TextSize.Small,
@@ -516,10 +530,21 @@ function DetailCard.new(scope: Scope, props: Props): Api
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
 					}),
+					if row.icon
+						then ArtIcon(s, {
+							Key = row.art,
+							Glyph = row.icon,
+							GlyphColor = row.color or Theme.Paper.Text,
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.new(0, 6, 0.5, 0),
+							Size = UDim2.fromOffset(22, 22),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						})
+						else nil :: any,
 					if row.sub
 						then s:New("TextLabel")({
-							Position = UDim2.new(0, 8, 0.55, 0),
-							Size = UDim2.new(1, -(if clickable then 34 else 12), 0.4, 0),
+							Position = UDim2.new(0, textX, 0.55, 0),
+							Size = UDim2.new(1, -(textX + (if clickable then 26 else 4)), 0.4, 0),
 							BackgroundTransparency = 1,
 							Text = row.sub,
 							FontFace = Theme.Fonts.Body,

@@ -9,9 +9,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Cards = require(script.Parent.Cards)
 local CosmeticData = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local CurrencyIcon = require(script.Parent.Parent.Parent.Components.CurrencyIcon)
+local DyeLook = require(script.Parent.Parent.Parent.DyeLook)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
@@ -29,8 +31,16 @@ local Currency = {}
 
 local PACK_BUTTON = 190
 
--- One "content" chip of a starter pack: a coloured tile with a glyph and a name.
-local function chip(scope: Scope, order: number, glyph: string, color: Color3, label: string, icon: Instance?): Instance
+-- One "content" chip of a starter pack: a coloured tile with a picture (`glyph` its fallback) and a name.
+local function chip(
+	scope: Scope,
+	order: number,
+	glyph: string,
+	color: Color3,
+	label: string,
+	icon: Instance?,
+	art: Fusion.UsedAs<string?>?
+): Instance
 	return scope:New("Frame")({
 		LayoutOrder = order,
 		Size = UDim2.fromOffset(0, 32),
@@ -46,16 +56,22 @@ local function chip(scope: Scope, order: number, glyph: string, color: Color3, l
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 6),
 			}),
-			icon or scope:New("TextLabel")({
+			icon or scope:New("Frame")({
 				LayoutOrder = 1,
 				Size = UDim2.fromOffset(24, 24),
 				BackgroundColor3 = color,
-				Text = glyph,
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = Theme.Plain,
-				TextStrokeTransparency = 0.4,
-				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					ArtIcon(scope, {
+						Key = art :: any,
+						Glyph = glyph,
+						GlyphColor = Theme.Plain,
+						GlyphStroke = 0.4,
+						Size = UDim2.fromScale(1, 1),
+						Corner = Theme.Corner.Small,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },
+					}),
+				},
 			}),
 			scope:New("TextLabel")({
 				LayoutOrder = 2,
@@ -91,7 +107,20 @@ local function packCard(
 	for i, id in pack.cosmetics do
 		local def = CosmeticData.get(id)
 		if def then
-			table.insert(chips, chip(scope, 1 + i, def.icon, Theme.tint(def.color), Text.now(def.nameKey)))
+			table.insert(
+				chips,
+				chip(
+					scope,
+					1 + i,
+					def.icon,
+					Theme.tint(def.color),
+					Text.now(def.nameKey),
+					nil,
+					scope:Computed(function(use): string?
+						return DyeLook.art(use, def)
+					end)
+				)
+			)
 		end
 	end
 	local ownsPass = false
@@ -100,7 +129,15 @@ local function packCard(
 		ownsPass = ownsPass or passes[key] == true
 		table.insert(
 			chips,
-			chip(scope, 10 + i, if pass then pass.icon else "▣", Theme.Paper.Label, Text.now(`premium.pass.{key}`))
+			chip(
+				scope,
+				10 + i,
+				if pass then pass.icon else "▣",
+				Theme.Paper.Label,
+				Text.now(`premium.pass.{key}`),
+				nil,
+				UiArt.shop(key)
+			)
 		)
 	end
 	return scope:New("Frame")({
