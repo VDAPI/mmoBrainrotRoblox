@@ -13,7 +13,7 @@ import os
 import sys
 
 import bpy  # noqa: F401  (first: bmesh and mathutils need it)
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spec_dragon as sd  # noqa: E402
@@ -85,17 +85,19 @@ def main():
                                          ('skrzydlo od spodu', (1.0, -0.2, 1.6), 20, -40, 5.0)):
             tile(lab, around(q, dist, yaw, pitch), q, px, px)
         sheet(tiles, 3, a.title, a.out, labels)
-    elif a.mode == 'szczegoly':  # v2: what the critic asked for, from close by
+    elif a.mode == 'szczegoly':  # the head, the scales on the legs, each wing from close by (v3)
         scene(a.samples)
         _, arm = load(a.glb, GAME)
         for lab, q, yaw, pitch, dist in (('glowa z przodu', (0, 0.9, 1.95), 0, 4, 3.4), ('glowa z gory', (0, 0.8, 1.95), 15, 35, 3.6),
-                                         ('przednie lapy', (0, 0.3, 0.5), 22, 6, 3.4), ('plytka na piersi', (0, 0.5, 1.05), 8, 0, 2.4),
-                                         ('grot ogona', (0, -2.6, 1.2), 150, 38, 2.6)):
+                                         ('przednie lapy', (0, 0.3, 0.5), 22, 6, 3.4)):
             tile(lab, around(q, dist, yaw, pitch), q, px, px)
+        q = (0.25, -0.5, 0.55)
+        tile('tylne lapy', around(q, 3.4, 55, 6), q, px, px)
         pose(arm, frames('fly')[0])
         floor()
-        q = (0.95, -0.4, 1.5)
-        tile('dziura w blonie', around(q, 3.0, 185, 55), q, px, px)
+        for lab, x in (('lewe skrzydlo', -1.05), ('prawe skrzydlo', 1.05)):
+            q = (x, -0.35, 1.5)
+            tile(lab, around(q, 5.4, 180, 50), q, px, px)
         sheet(tiles, 3, a.title, a.out, labels)
     elif a.mode == 'ruch':
         scene(a.samples)
@@ -125,7 +127,21 @@ def main():
             shoot(p, around(t, 35, yaw, 35), t, 1280, 720, fov=70)
             crops.append(Image.open(p).convert('RGB'))
             os.remove(p)
-        im = Image.new('RGB', (1280, 34 + 720), '#1E222B')
+        faces = []
+        for sky in ('noc', 'dzien') if a.old else ():  # v3: both versions face to face with the camera, still 35 studs off
+            scene(a.samples, sky)
+            for path, x in ((a.old, -1.45), (a.glb, 1.45)):
+                objs, arm = load(path, GAME)
+                pose(arm, fr[1])
+                e = arm.matrix_world.to_3x3() @ arm.pose.bones['Head'].matrix.to_3x3() @ arm.data.bones['Head'].matrix_local.to_3x3().inverted() @ Vector((0, 1, 0))
+                for o in [o for o in objs if o.parent is None]:  # the head, not the body, looks into it
+                    o.matrix_world = Matrix.Translation((-x, 0, 2.6)) @ Matrix.Rotation(math.atan2(e.x, e.y), 4, 'Z') @ o.matrix_world
+            t = (0, 0, 3.6)
+            p = f'{a.out}.f{len(faces)}.png'
+            shoot(p, around(t, 35, 0, 35), t, 1280, 720, fov=70)
+            faces.append((sky, Image.open(p).convert('RGB')))
+            os.remove(p)
+        im = Image.new('RGB', (1280, 34 + 720 + 360 * bool(faces)), '#1E222B')
         d = ImageDraw.Draw(im)
         f = ImageFont.truetype(FONT, 14)
         d.text((10, 8), a.title, font=f, fill='#E8E4D8')
@@ -136,6 +152,10 @@ def main():
             bx, by = (439, 25) if k > 1 else (7, 243)
             d.rectangle((x + bx, y + by, x + bx + 193, y + by + 109), outline='#E8E4D8')
             d.text((x + 8, y + 6), v[2] + ' (wycinek x4, w rogu caly ekran)', font=f, fill='#FFFFFF')
+        for k, (sky, face) in enumerate(faces):
+            x = k * 640
+            im.paste(face.crop((592, 324, 688, 378)).resize((640, 360), Image.LANCZOS), (x, 754))
+            d.text((x + 8, 760), f'{sky}, twarza w twarz, 35 studow (x6,7): {a.old_name} | nowy', font=f, fill='#FFFFFF')
         im.save(a.out)
         print('saved', a.out)
     elif a.mode == 'ikona':  # a transparent 512 px portrait
@@ -145,16 +165,17 @@ def main():
         floor()
         sc.render.film_transparent = True
         shoot(a.out, *fit(points(), 38, 8, 0.96), 512, 512)
-    elif a.mode == 'przed_po':
-        scene(a.samples)
-        for path, x in ((a.old, -2.3), (a.glb, 2.2)):
-            objs, arm = load(path, GAME)
-            for o in [o for o in objs if o.parent is None]:
-                o.matrix_world = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-22), 4, 'Z') @ o.matrix_world
-        c = (0, 0, 1.15)
-        tile(f'nowy Smoczek | {a.old_name}', around(c, 13, 0, 8), c, px * 3, int(px * 1.25))
-        tile(f'z tylu z gory: {a.old_name} | nowy', around(c, 13, 180, 35), c, px * 3, int(px * 1.25))
-        sheet(tiles, 1, a.title, a.out, labels)
+    elif a.mode == 'przed_po':  # the old one left, the new one right, in every row
+        views = (('przod 3/4', c, 30, 8, 9.6), ('tyl z gory', c, 180, 35, 9.6), ('glowa z gory', (0, 0.8, 1.95), 15, 35, 3.4),
+                 ('glowa z boku', (0, 0.75, 1.95), 60, 4, 3.4), ('przednie lapy', (0, 0.3, 0.5), 22, 6, 3.4), ('tylne lapy', (0.25, -0.5, 0.55), 55, 6, 3.4))
+        for name, path in ((a.old_name, a.old), ('nowy', a.glb)):
+            scene(a.samples)
+            load(path, GAME)
+            for lab, q, yaw, pitch, dist in views:
+                tile(f'{name}: {lab}', around(q, dist, yaw, pitch), q, px, px)
+        n = len(views)
+        order = [i + n * k for i in range(n) for k in (0, 1)]
+        sheet([tiles[i] for i in order], 2, a.title, a.out, [labels[i] for i in order])
 
 
 if __name__ == '__main__':
