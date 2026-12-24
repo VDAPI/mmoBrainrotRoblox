@@ -60,6 +60,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
+local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
@@ -174,7 +175,7 @@ local ICONS: { [string]: { glyph: string, color: string } } = {
 	node = { glyph = MapMarkers.byId.node.glyph, color = MAP.node },
 	-- owner 2026-12-15 (audit R01 zbieranie P2): ore and herb nodes have their own glyphs (the painted icon wins when
 	-- loaded); a node this player gathered is greyed until it grows back (state gatherSpent, Logic/GatherSpot)
-	vein = { glyph = "⛏", color = MAP.vein },
+	vein = { glyph = "⌒", color = MAP.vein },
 	bush = { glyph = "♧", color = MAP.bush },
 	spawn = { glyph = "", color = MAP.spawn },
 	lair = { glyph = MapMarkers.byId.lair.glyph, color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
@@ -182,10 +183,14 @@ local ICONS: { [string]: { glyph: string, color: string } } = {
 }
 
 local PLAYER_ART = UiArt.mapIcon("player")
+local PVP_WANTED_ART = UiArt.mark("skull")
+local PVP_FOE_ART = UiArt.hudIcon("target")
+local STROKE = 0.3 -- the glyphs' stroke (glyph)
 local SYMBOL = 20 -- plate of a fixed symbol (pixels; also the spacing of the declutter)
 local NODE_SYMBOL = 13
 local SYMBOL_ART = 15
 local NODE_ART = 10
+local PLATE_SIGN = 16 -- the area plate: the picture before the name
 local MARKER = 18 -- round plate of the moving markers (party, own marks, quest star, event)
 local PVP_MARKS = 4 -- P3 / P7: wanted players and remembered foes shown at once
 local PVP_WANTED = UiPalette.zone.red
@@ -308,7 +313,7 @@ local function glyph(parent: Instance, text: string, color: string, position: Ve
 	label.TextScaled = true
 	label.FontFace = Theme.Fonts.BodyBold
 	label.TextColor3 = Theme.tint(color)
-	label.TextStrokeTransparency = 0.3
+	label.TextStrokeTransparency = STROKE
 	label.ZIndex = z or 3
 	label.Parent = parent
 	return label
@@ -467,13 +472,15 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local eventZoneStroke = Instance.new("UIStroke")
 	eventZoneStroke.Thickness = 1.5
 	eventZoneStroke.Parent = eventZone
-	local eventGlyph = glyph(dynamic, "⚔", MAP.event, Vector2.zero, MARKER + 2, 6)
+	local eventGlyph = glyph(dynamic, MapSymbol.glyph("event"), MAP.event, Vector2.zero, MARKER + 2, 6)
 	eventGlyph.Visible = false
 	onPlate(eventGlyph, Theme.tint(MAP.event))
+	UiArtState.decorate(eventGlyph, MapSymbol.art("event"), { size = MARKER })
 	-- owner 2026-12-15: the fishing shoal (ShoalService), under the events filter
 	local shoalGlyph = glyph(dynamic, "≈", MAP.fishing, Vector2.zero, MARKER + 2, 6)
 	shoalGlyph.Visible = false
 	onPlate(shoalGlyph, Theme.tint(MAP.fishing))
+	UiArtState.decorate(shoalGlyph, UiArt.mapIcon("fishing"), { size = SYMBOL_ART })
 	-- S149b: the live world boss (in the disc) and the arrow towards it (out of the disc)
 	local bossGlyph = glyph(dynamic, ICONS.worldBoss.glyph, ICONS.worldBoss.color, Vector2.zero, 22, 7)
 	bossGlyph.Visible = false
@@ -482,8 +489,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 	bossArrow.TextStrokeTransparency = 0
 	bossArrow.Visible = false
 	-- S159w: the wandering merchant's caravan while a visit runs on this map (an arrow on the edge when it is off the disc)
-	local merchantGlyph = glyph(dynamic, "⚖", WanderingMerchant.Data.look.canvas, Vector2.zero, 18, 7)
+	local merchantGlyph = glyph(dynamic, "$", WanderingMerchant.Data.look.canvas, Vector2.zero, 18, 7)
 	merchantGlyph.Visible = false
+	UiArtState.decorate(merchantGlyph, UiArt.service("vendors"), { size = 20 })
 	local merchantArrow = glyph(dynamic, "▲", WanderingMerchant.Data.look.canvas, Vector2.zero, 14, 8)
 	merchantArrow.TextStrokeTransparency = 0
 	merchantArrow.Visible = false
@@ -558,9 +566,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local pvpPool: { TextLabel } = {}
 	local pvpArrows: { TextLabel } = {}
 	for i = 1, PVP_MARKS do
-		pvpPool[i] = glyph(dynamic, "☠", PVP_WANTED, Vector2.zero, MARKER, 6)
+		pvpPool[i] = glyph(dynamic, "∅", PVP_WANTED, Vector2.zero, MARKER, 6)
 		pvpPool[i].Visible = false
 		onPlate(pvpPool[i], Theme.tint(PVP_WANTED))
+		UiArtState.decorate(pvpPool[i], PVP_WANTED_ART, { size = SYMBOL_ART })
 		local arrow = glyph(dynamic, "▲", PVP_WANTED, Vector2.zero, 14, 8)
 		arrow.TextStrokeTransparency = 0
 		arrow.Visible = false
@@ -590,6 +599,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		local mark = glyph(dynamic, "•", MAP.vein, Vector2.zero, 14, 5)
 		mark.TextStrokeTransparency = 0.2
 		mark.Visible = false
+		UiArtState.decorate(mark, nil, { size = 16 })
 		trackPool[i] = mark
 	end
 	local cauldronState = State.Value({ "character", "cauldron" })
@@ -617,7 +627,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		skull.Position = UDim2.fromScale(0.5, 0.5)
 		skull.Size = UDim2.fromScale(0.85, 0.85)
 		skull.BackgroundTransparency = 1
-		skull.Text = "☠"
+		skull.Text = "∅"
 		skull.TextScaled = true
 		skull.FontFace = Theme.Fonts.BodyBold
 		skull.TextColor3 = Theme.tint(MAP.label)
@@ -625,6 +635,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		skull.ZIndex = 5
 		skull.Visible = false
 		skull.Parent = dot
+		UiArtState.decorate(skull, UiArt.mark("skull"))
 		dot.Parent = dynamic
 		dotPool[i] = dot
 	end
@@ -1067,6 +1078,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 						key = `outpost:{marker.id}`,
 						category = "outpost",
 						glyph = MapMarkers.byId.outpost.glyph,
+						art = MapSymbol.art("outpost"),
 						p = MapSketch.toPixel(sketch, s, mx, mz),
 						priority = PRIORITY.outpost,
 						faded = not marker.open or nil,
@@ -1082,6 +1094,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 					key = `pass:{pass.id}`,
 					category = "pass",
 					glyph = MapMarkers.byId.pass.glyph,
+					art = MapSymbol.art("pass"),
 					p = MapSketch.toPixel(sketch, s, pass.x - centre.offset.x, pass.z - centre.offset.z),
 					priority = PRIORITY.pass,
 				})
@@ -1096,7 +1109,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 				add({
 					key = `room:{room.index}`,
 					category = "room",
-					glyph = "★★",
+					glyph = MapMarkers.byId.room.glyph,
+					art = MapSymbol.art("room"),
 					p = MapSketch.toPixel(sketch, s, room.x, room.z),
 					priority = PRIORITY.room,
 				})
@@ -1132,6 +1146,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 						key = `building:{landmark.id}`,
 						category = "building",
 						glyph = MapMarkers.byId.building.glyph,
+						art = landmark.art,
 						p = MapSketch.toPixel(sketch, s, lx, lz),
 						priority = PRIORITY.building,
 					})
@@ -1446,7 +1461,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				local pinned = not questHere or direction.Magnitude > EDGE
 				local p = if pinned and direction.Magnitude > 0.01 then pixel + direction.Unit * EDGE else questPoint
 				questStar.Position = UDim2.fromOffset(p.X, p.Y)
-				questStar.TextTransparency = if pinned then 0.25 else 0
+				UiArtState.fade(questStar, if pinned then 0.25 else 0, STROKE)
 				questStar.BackgroundTransparency = if pinned then 0.3 else 0.08
 				table.insert(liveHints, { p = p, key = "worldmap.cat.objective" })
 				-- S3 (P2): on the edge with its distance
@@ -1594,8 +1609,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 						local label, arrow = pvpPool[usedPvp], pvpArrows[usedPvp]
 						local p = at(mark.x - map.offset.x, mark.z - map.offset.z)
 						local inside = (p - pixel).Magnitude <= EDGE
-						label.Text = if wanted then "☠" else "❖"
+						label.Text = if wanted then "∅" else "❖"
 						label.TextColor3 = color
+						UiArtState.retarget(label, if wanted then PVP_WANTED_ART else PVP_FOE_ART, color)
 						ringOf(label, color)
 						label.Position = UDim2.fromOffset(p.X, p.Y)
 						label.Visible = inside
@@ -1639,7 +1655,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 				eventGlyph.Text = eventDef.glyph
 				eventGlyph.TextColor3 = Theme.tint(eventDef.color)
 				ringOf(eventGlyph, eventGlyph.TextColor3)
-				eventGlyph.TextTransparency = if event.phase == "warn" then 0.4 else 0
+				UiArtState.retarget(eventGlyph, eventDef.art, eventGlyph.TextColor3)
+				UiArtState.fade(eventGlyph, if event.phase == "warn" then 0.4 else 0, STROKE)
 				if eventGlyph.Visible then
 					table.insert(liveHints, { p = eventPoint, key = eventDef.nameKey })
 				end
@@ -1668,7 +1685,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				local fade = if boss.state == "active" then 0 elseif boss.state == "warn" then 0.35 else 0.55
 				if bossIn then
 					bossGlyph.Position = UDim2.fromOffset(bossPoint.X, bossPoint.Y)
-					bossGlyph.TextTransparency = fade
+					UiArtState.fade(bossGlyph, fade, STROKE)
 					table.insert(liveHints, { p = bossPoint, key = WorldBoss.def().nameKey })
 				else
 					local direction = bossPoint - pixel
@@ -1804,9 +1821,14 @@ local function Minimap(scope: Scope, props: Props): Instance
 					local inside = direction.Magnitude <= EDGE
 					local p = if inside or direction.Magnitude < 0.01 then entry.at else pixel + direction.Unit * EDGE
 					mark.Position = UDim2.fromOffset(p.X, p.Y)
-					mark.Text = if inside then (if entry.herb then "☘" else "◆") else "▲"
+					mark.Text = if inside then (if entry.herb then ICONS.bush.glyph else ICONS.vein.glyph) else "▲"
 					mark.Rotation = if inside then 0 else math.deg(math.atan2(direction.Unit.X, -direction.Unit.Y))
 					mark.TextColor3 = Theme.tint(if entry.herb then MAP.bush else MAP.vein)
+					UiArtState.retarget(
+						mark,
+						if inside then UiArt.mapIcon(if entry.herb then "herb" else "vein") else nil,
+						mark.TextColor3
+					)
 					mark.Visible = true
 				end
 			end
@@ -2036,6 +2058,31 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end
 		return Theme.readable(LevelBand.COLORS[AreaAdvice.bandOf(area, use(level) or 1)], "iron")
 	end)
+	-- the plate's sign: the profile of the hunting ground, or the Elite II of the cave's room
+	local plateSign = scope:Computed(function(use): { key: string, glyph: string, color: Color3 }?
+		local area = use(AreaState.Current)
+		if area then
+			local profile = AreaProfiles.get((area :: any).profile)
+			return if profile
+				then {
+					key = UiArt.profile(profile.id),
+					glyph = profile.icon,
+					color = AreaProfileText.color(profile, "iron"),
+				}
+				else nil
+		end
+		local room = use(AreaState.CaveRoom)
+		return if room and room.elite2
+			then {
+				key = MapSymbol.art("room") :: string,
+				glyph = MapSymbol.glyph("room"),
+				color = MapSymbol.color("room"),
+			}
+			else nil
+	end)
+	local function signRoom(use: Fusion.Use): number
+		return if use(plateSign) then PLATE_SIGN + 2 else 0
+	end
 	local chipFont, chipSize = Theme.Fonts.BodyBold, Theme.TextSize.Tiny
 	local chipW = scope:Computed(function(use): number
 		local text = use(levels)
@@ -2058,29 +2105,55 @@ local function Minimap(scope: Scope, props: Props): Instance
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Brass.Line,
 			}),
-			-- the name: a fixed size, cut with "…" (the tooltip holds it whole), its profile's icon after it
+			-- the name: a fixed size, cut with "…" (the tooltip holds it whole), its profile's picture before it
+			ArtIcon(scope, {
+				Name = "Sign",
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, CHIP_PAD, 0.5, 0),
+				Size = UDim2.fromOffset(PLATE_SIGN, PLATE_SIGN),
+				Visible = scope:Computed(function(use): boolean
+					return use(plateSign) ~= nil
+				end),
+				Key = scope:Computed(function(use): string?
+					local sign = use(plateSign)
+					return if sign then sign.key else nil
+				end),
+				Glyph = scope:Computed(function(use): string
+					local sign = use(plateSign)
+					return if sign then sign.glyph else ""
+				end),
+				GlyphColor = scope:Computed(function(use): Color3
+					local sign = use(plateSign)
+					return if sign then sign.color else Theme.Iron.Heading
+				end),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Caption },
+			}),
 			scope:New("TextLabel")({
 				Name = "MapName",
 				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(CHIP_PAD + 2, 0),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(CHIP_PAD + 2 + signRoom(use), 0)
+				end),
 				Size = scope:Computed(function(use): UDim2
 					local chip = use(chipW)
-					return UDim2.new(1, -(CHIP_PAD + 2) - (if chip > 0 then chip + 2 * 4 else CHIP_PAD), 1, 0)
+					return UDim2.new(
+						1,
+						-(CHIP_PAD + 2) - signRoom(use) - (if chip > 0 then chip + 2 * 4 else CHIP_PAD),
+						1,
+						0
+					)
 				end),
-				RichText = true,
 				Text = scope:Computed(function(use): string
 					local area = use(AreaState.Current)
 					if area then
-						return AreaProfileText.escape(Text.get(use, area.nameKey))
-							.. AreaProfileText.iconRich((area :: any).profile, " ", "iron")
+						return Text.get(use, area.nameKey)
 					end
-					-- audit 2026-12-15: in a cave the room the player stands in (★★ an Elite II's room), else the cave
+					-- audit 2026-12-15: in a cave the room the player stands in (an Elite II's room with its sign), else the cave
 					local room = use(AreaState.CaveRoom)
 					if room then
-						local name = Text.get(use, room.nameKey)
-						return AreaProfileText.escape(if room.elite2 then `★★ {name}` else name)
+						return Text.get(use, room.nameKey)
 					end
-					return AreaProfileText.escape(use(mapName))
+					return use(mapName)
 				end),
 				FontFace = Theme.Fonts.Display,
 				TextSize = Theme.TextSize.Caption,
@@ -2337,7 +2410,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 				Size = UDim2.fromOffset(22, 22),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
-					return if UiArtState.ready(use, PLAYER_ART) then "" else "▲"
+					local drawn = UiArtState.ready(use, PLAYER_ART) or UiArtState.waiting(use, PLAYER_ART)
+					return if drawn then "" else "▲"
 				end),
 				TextScaled = true,
 				TextColor3 = Theme.Iron.Link,

@@ -41,7 +41,7 @@ return Build.class("Warrior", "energy", "phys", {
 			-- no category (ROZWOJ 7.1); every strike renews it (no bleedStacks)
 			b = { effect = { kind = "bleed", duration = 6, value = 45 } },
 		}),
-		glyph = "⚔",
+		glyph = "⇔",
 	},
 	{
 		id = "charge",
@@ -82,7 +82,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { castMove = 60 }, b = { lifesteal = 8 } },
 			{ a = { pull = 12 }, b = { add = { hits = 1 }, values = { dmg = -4 } } } -- 4 x 48 % at rank 10
 		),
-		glyph = "🌀",
+		glyph = "∮",
 	},
 	{
 		id = "taunt",
@@ -111,7 +111,7 @@ return Build.class("Warrior", "energy", "phys", {
 			a = { effect = { kind = "slow", duration = 4, value = 30, category = "enemySlow" } },
 			b = { add = { effectDuration = 3 } }, -- taunt and armor 9 s
 		}),
-		glyph = "❗",
+		glyph = "!",
 	},
 	{
 		id = "steelSkin",
@@ -122,7 +122,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { armor = { 20, 25 } }, -- S143: rank 1 at 45 keeps the old rank 4 at 41 (20 %)
 		passive = { pct = { armor = "armor" } },
-		glyph = "🛡",
+		glyph = "⬢",
 	},
 	{
 		id = "bloodlust",
@@ -158,7 +158,7 @@ return Build.class("Warrior", "energy", "phys", {
 			},
 			b = { values = { speed = 4 } },
 		}),
-		glyph = "🩸",
+		glyph = "◊",
 	},
 	{
 		id = "earthquake",
@@ -179,7 +179,7 @@ return Build.class("Warrior", "energy", "phys", {
 			-- S73: was pct = 60 (R4, ROZWOJ 10.2)
 			{ a = { echo = { delay = 1, pct = 25 } }, b = { values = { dmg = 38 } } }
 		),
-		glyph = "⛰",
+		glyph = "△",
 	},
 	{
 		id = "riposte",
@@ -204,7 +204,7 @@ return Build.class("Warrior", "energy", "phys", {
 		-- Elite fight at 20 below the S32 band; the block feeds Vindicate (Logic/Block)
 		values = { hp = { 6, 14 }, block = { 1, 3 } }, -- S146: rank 5 hp 20 -> 14 (the Guardian's EHP 1.6-1.8 x Fury)
 		passive = { pct = { maxHp = "hp" }, hooks = { block = "block" } },
-		glyph = "❤",
+		glyph = "♡",
 	},
 	{
 		id = "intercept",
@@ -249,7 +249,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { effectDuration = 2 } }, b = { values = { reduction = 8 } } },
 			{ a = { selfHeal = 15 }, b = { mul = { cooldown = 0.75 } } }
 		),
-		glyph = "🛡",
+		glyph = "⬢",
 	},
 	{
 		id = "shieldWall",
@@ -274,7 +274,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { effectDuration = 2 } }, b = { cleanse = true } },
 			{ a = { add = { radius = 5 } }, b = { selfHeal = 15 } }
 		),
-		glyph = "🧱",
+		glyph = "▩",
 	},
 	-- The old Berserker skills (ROZWOJ 10.4) ----------------------------------------------------------------------
 	{
@@ -297,7 +297,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { angle = 30 } }, b = { values = { bleed = 14 } } },
 			{ a = { bleedStacks = 3 }, b = { lifesteal = 12 } }
 		),
-		glyph = "🪓",
+		glyph = "⊥",
 	},
 	{
 		id = "rend",
@@ -318,7 +318,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { execute = 30 }, b = { lifesteal = 15 } },
 			{ a = { values = { bleed = 58 } }, b = { splash = { radius = 6, pct = 50 } } }
 		),
-		glyph = "🗡",
+		glyph = "↗",
 	},
 	{
 		id = "titansWrath",
@@ -338,7 +338,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { radius = 3 } }, b = { values = { dmg = 18 } } },
 			{ a = { stunLast = 1.2 }, b = { add = { hits = 1 }, values = { dmg = -15 } } } -- 4 x 135 % at rank 10
 		),
-		glyph = "⚡",
+		glyph = "※",
 	},
 	{
 		id = "carnage",
@@ -372,7 +372,7 @@ return Build.class("Warrior", "energy", "phys", {
 				selfEffect = { kind = "damageReduction", duration = 8, value = 15, target = "self", category = "own" },
 			},
 		}),
-		glyph = "💀",
+		glyph = "∅",
 	},
 	-- The old Standard-Bearer skills (ROZWOJ 10.5) ----------------------------------------------------------------
 	{
@@ -426,7 +426,7 @@ return Build.class("Warrior", "energy", "phys", {
 				values = { speedBp = 10 },
 			},
 		}),
-		glyph = "📣",
+		glyph = "♪",
 	},
 	{
 		id = "warBanner",
@@ -459,7 +459,7 @@ return Build.class("Warrior", "energy", "phys", {
 			a = { add = { duration = 3 } },
 			b = { effect = { kind = "slow", duration = 1.5, value = 20, category = "enemySlow" } },
 		}),
-		glyph = "🚩",
+		glyph = "▲",
 	},
 	{
 		id = "crushingBlow",
@@ -480,7 +480,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { effect = { kind = "stun", duration = 0.7 } }, b = { values = { dmg = 48 } } },
 			{ a = { splash = { radius = 7, pct = 60 } }, b = { mul = { cooldown = 0.8 } } }
 		),
-		glyph = "🔨",
+		glyph = "┳",
 	},
 	{
 		id = "advanceOrder",
@@ -509,7 +509,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { effectDuration = 2 } }, b = { pull = 10 } },
 			{ a = { values = { crit = 5 } }, b = { cleanse = true } }
 		),
-		glyph = "📯",
+		glyph = "♪",
 	},
 	-- S143 (DESIGN-18 §6.2): the new skills of Sword and Shield -----------------------------------------------------
 	-- Shield Sweep: a wide sweep of the shield's edge, pushes the struck back; harder with a shield on the arm.
@@ -571,7 +571,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { values = { perBlock = 5 } }, b = { values = { dmg = 30 } } },
 			{ a = { splash = { radius = 6, pct = 50 } }, b = { values = { dmg = 66 } } }
 		),
-		glyph = "⚖",
+		glyph = "±",
 	},
 	-- S143 (DESIGN-18 §6.2): the new skills of Two-Handed ----------------------------------------------------------
 	-- Brutal Strike: the heavy two-handed blow that feeds Rage's Fury twice as fast (furyGain).
@@ -592,7 +592,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { execute = 30 }, b = { values = { dmg = 28 } } },
 			{ a = { splash = { radius = 6, pct = 50 } }, b = { values = { dmg = 50 } } }
 		),
-		glyph = "✊",
+		glyph = "▣",
 	},
 	-- Sunder: breaks the target's armour (enemyArmor) and slows it.
 	{
@@ -615,7 +615,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { effectDuration = 2 } }, b = { values = { dmg = 15 } } },
 			{ a = { values = { armorBreak = 10 } }, b = { values = { dmg = 34 } } }
 		),
-		glyph = "✖",
+		glyph = "×",
 	},
 	-- Rage: the two-handed school's passive. Fury exists only with it (Logic/Fury.cap): Rage alone holds `fury` stacks,
 	-- the Berserker's Fury nodes raise the cap (at most HOOK_RULES.fury.maxStacks), every stack +perStack % damage.
@@ -630,7 +630,7 @@ return Build.class("Warrior", "energy", "phys", {
 		-- adds nothing, so 1-20 is unchanged)
 		values = { fury = 6, perStack = { 0.2, 0.5 }, hp = { 0, 17 } },
 		passive = { hooks = { rage = "fury", furyMax = "fury", furyDamage = "perStack" }, pct = { maxHp = "hp" } },
-		glyph = "♨",
+		glyph = "▲",
 	},
 	-- War Stomp: a stamp that stuns the enemies around for 1 s (bosses and Elite II: slower attacks instead).
 	{
@@ -671,7 +671,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { execute = 30 }, b = { values = { dmg = 26 } } },
 			{ a = { lifesteal = 15 }, b = { values = { furyDmg = 3 } } }
 		),
-		glyph = "⚕",
+		glyph = "♡",
 	},
 	-- Unstoppable: at full Fury the Warrior shrugs off stuns and knockbacks and takes guard % less damage (own).
 	{
@@ -697,7 +697,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-		glyph = "☘",
+		glyph = "♧",
 	},
 	{
 		id = "spoilsOfWar", -- 2026-12-07 (C6: gold from monsters)
@@ -709,7 +709,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { gold = { 1, 8 } },
 		passive = { flat = { goldBonus = "gold" } },
-		glyph = "💰",
+		glyph = "◉",
 	},
 	{
 		id = "warriorStamina", -- 2026-12-07 (C7: maximum energy)
@@ -720,7 +720,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { energy = { 2, 20 } },
 		passive = { flat = { maxEnergy = "energy" } },
-		glyph = "♒",
+		glyph = "≈",
 	},
 	{
 		id = "weaponMastery", -- 2026-12-07 (C8: physical attack)
@@ -731,7 +731,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { atk = { 1, 6 } },
 		passive = { pct = { physAtk = "atk" } },
-		glyph = "⚒",
+		glyph = "┳",
 	},
 	-- Warrior tree A (owner 2026-12-15, Champion's trunk, level 26): Duel. One enemy is challenged (effect
 	-- "challenged", WarriorService): both deal +duel % to each other, other enemies deal -others % to the Warrior, a
@@ -752,6 +752,6 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { values = { circle = 4 } }, b = { add = { effectDuration = 2 } } },
 			{ a = { values = { others = 10 } }, b = { values = { duel = 5 } } }
 		),
-		glyph = "⚔",
+		glyph = "⇔",
 	},
 })

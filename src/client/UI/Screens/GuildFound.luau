@@ -11,6 +11,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -18,6 +19,7 @@ local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local Sounds = require(script.Parent.Parent.Sounds)
@@ -26,6 +28,7 @@ local Text = require(script.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Window = require(script.Parent.Parent.Components.Window)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -135,10 +138,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 					Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
 					AutoButtonColor = false,
 					BackgroundColor3 = if isColour then Theme.tint(item.hex) else Theme.Paper.Raised,
-					Text = if isColour then "" else item.glyph,
-					TextSize = Theme.TextSize.Large,
-					TextColor3 = Theme.Paper.Heading,
-					FontFace = Theme.Fonts.BodyBold,
+					Text = "",
 					[OnEvent("Activated")] = function()
 						selected:set(item.id)
 					end,
@@ -151,6 +151,17 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 								return if use(selected) == item.id then 0 else 1
 							end),
 						}),
+						(if isColour
+							then nil
+							else ArtIcon(scope, {
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.fromScale(0.5, 0.5),
+								Size = UDim2.fromScale(0.75, 0.75),
+								Key = UiArt.banner(item.id),
+								Glyph = "◆",
+								GlyphColor = Theme.Paper.Heading,
+								Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
+							})) :: any,
 					},
 				})
 			)
@@ -197,25 +208,35 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			Placeholder = Text.T(scope, "guild.found.tag"),
 			Error = tagError,
 		}),
-		scope:New("TextLabel")({
-			LayoutOrder = 4,
-			Size = UDim2.new(1, 0, 0, 30),
-			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				local t = string.upper(use(tag))
-				local n = use(name)
-				local glyph = GuildBanners.emblem(use(emblem)).glyph
-				return if t ~= "" and n ~= ""
-					then Text.get(use, "guild.found.preview", { tag = `{glyph} {t}`, name = n })
-					else ""
-			end),
-			FontFace = Theme.Fonts.Display,
-			TextSize = Theme.TextSize.Large,
-			TextColor3 = scope:Computed(function(use): Color3
-				return Theme.tint(GuildBanners.colour(use(colour)).hex)
-			end),
-			TextXAlignment = Enum.TextXAlignment.Left,
-		}),
+		LeadIcon(
+			scope,
+			scope:New("TextLabel")({
+				LayoutOrder = 4,
+				Size = UDim2.new(1, 0, 0, 30),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					local t = string.upper(use(tag))
+					local n = use(name)
+					return if t ~= "" and n ~= ""
+						then Text.get(use, "guild.found.preview", { tag = t, name = n })
+						else ""
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Large,
+				TextColor3 = scope:Computed(function(use): Color3
+					return Theme.tint(GuildBanners.colour(use(colour)).hex)
+				end),
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			{
+				Key = scope:Computed(function(use): string?
+					return if use(tag) ~= "" and use(name) ~= "" then UiArt.banner(use(emblem)) else nil
+				end),
+				Color = scope:Computed(function(use): Color3
+					return Theme.tint(GuildBanners.colour(use(colour)).hex)
+				end),
+			}
+		),
 		scope:New("TextLabel")({
 			LayoutOrder = 5,
 			Size = UDim2.new(1, 0, 0, 22),

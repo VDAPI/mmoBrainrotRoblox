@@ -27,6 +27,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -37,7 +38,7 @@ export type Props = {
 	InRow: boolean?, -- UI plan phase 2: a button of Hud/WaitingRow (PC and tablet), else the phone's envelope
 }
 
-local ART = UiArt.hud("mail")
+local ART = UiArt.hudIcon("mail")
 local SPOT = HudStack.MAIL
 local ROW = HudStack.WAITING
 
@@ -69,7 +70,7 @@ local function MailButton(scope: Scope, props: Props): Instance
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
 		Text = scope:Computed(function(use): string
-			return if use(artShown) then "" else "✉"
+			return if use(artShown) or UiArtState.waiting(use, ART) then "" else "≡"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Large,
@@ -88,7 +89,7 @@ local function MailButton(scope: Scope, props: Props): Instance
 			ArtIcon.Image(scope, {
 				Key = ART,
 				Tint = Theme.Brass.Bright,
-				Size = UDim2.fromScale(0.55, 0.55),
+				Size = UDim2.fromScale(0.62, 0.62),
 				Position = UDim2.fromScale(0.5, 0.5),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 			}),

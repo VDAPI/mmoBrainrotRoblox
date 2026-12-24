@@ -46,9 +46,9 @@ przestrzenią do walki w środku sal.
 | `jaskinie.kryjowka` (meadows_hideout, 7–12) | `art/zespol/jaskinie/kryjowka/` | 100, `Data/CaveModels` |
 | `jaskinie.kopiec` (meadows_burrow, 12–16) | `art/zespol/jaskinie/kopiec/` | 100, `Data/CaveModels` |
 | `jaskinie.mchy` (meadows_cave, 16–20) | `art/zespol/jaskinie/mchy/` | 100, `Data/CaveModels` |
-| `jaskinie.nora`, `kurhan`, `krypta` (Mroczny Bór) | `art/zespol/jaskinie/<rzecz>/` | R02, v2 do oceny |
-| `jaskinie.kopalnia`, `leze`, `kuznia` (Pustkowia) | `art/zespol/jaskinie/<rzecz>/` | R03 v2 |
-| `jaskinie.grota`, `twierdza`, `serce` (Szczyty) | – | R04 |
+| `jaskinie.nora`, `kurhan`, `krypta` (Mroczny Bór) | `art/zespol/jaskinie/<rzecz>/` | w grze, poprawione w R05 i R06 |
+| `jaskinie.kopalnia`, `leze`, `kuznia` (Pustkowia) | `art/zespol/jaskinie/<rzecz>/` | w grze, poprawione w R05–R06 |
+| `jaskinie.grota`, `twierdza`, `serce` (Szczyty) | `art/zespol/jaskinie/<rzecz>/` | w grze, poprawione w R05–R06 |
 
 Sale bossów (`dungeon_*`, `CaveDress/GoblinThrone, Tomb, Furnace, DragonLair`) należą do wątku „Dopracuj bossów i ich sale”.
 Zmiana w `CaveDress/Kit`, `CaveTerrain`, `CaveLayout` = wiadomość do tego wątku.

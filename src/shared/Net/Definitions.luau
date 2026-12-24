@@ -34,7 +34,8 @@ local Definitions: { [string]: Definition } = {
 	CheckName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	-- (slot, classId, name, face?, skin?, hair?), S132 look; W10: (..., hairColor?, brows?, beard?, build?, paint?,
 	-- paintColor?); owner 2026-12-07: (..., body?) the body editor's code (Logic/CharacterLook.bodyValid), (..., detail?)
-	-- the head detail; owner 2026-12-08: (..., eyes?) the eye colour; the look in Logic/CharacterLook.WIRE order
+	-- the head detail; owner 2026-12-08: (..., eyes?) the eye colour; the look in Logic/CharacterLook.WIRE order;
+	-- owner 2026-12-24: (..., outfit?) the class's starting outfit (Data/StarterOutfits id), nil keeps what it wears
 	CreateCharacter = {
 		kind = "function",
 		dir = "c2s",
@@ -43,6 +44,7 @@ local Definitions: { [string]: Definition } = {
 			"integer",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",

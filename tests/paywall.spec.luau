@@ -797,10 +797,11 @@ T.describe("S123 cosmetics 2 and starter packs", function()
 		for _, def in Cosmetics.list do
 			if def.free == true then
 				free += 1
-				T.expect({ def.id, def.kind, def.price, def.weekly }).toEqual({ def.id, "emote", 0, nil })
+				local kind = if string.sub(def.id, 1, 13) == "outfit_start_" then "outfit" else "emote" -- the starting outfits (Data/StarterOutfits)
+				T.expect({ def.id, def.kind, def.price, def.weekly }).toEqual({ def.id, kind, 0, nil })
 			end
 		end
-		T.expect(free).toBe(7) -- 2026-12-12: wave, point, yes, no, laugh, applause, shrug
+		T.expect(free).toBe(7 + 16) -- 2026-12-12: wave, point, yes, no, laugh, applause, shrug; 2026-12-24: 4 starting outfits a class
 	end)
 end)
 

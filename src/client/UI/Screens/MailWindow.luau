@@ -17,6 +17,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
@@ -37,6 +38,8 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -169,19 +172,18 @@ local function currencyTile(s: Scope, order: number, currency: CurrencyIcon.Curr
 	)
 end
 
-local function glyphTile(s: Scope, order: number, glyph: string, caption: string): Instance
+local function artTile(s: Scope, order: number, art: string, glyph: string, caption: string): Instance
 	return tile(
 		s,
 		order,
-		s:New("TextLabel")({
+		ArtIcon(s, {
+			Key = art,
+			Glyph = glyph,
+			GlyphColor = Theme.Paper.Heading,
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 0, 6),
 			Size = UDim2.fromOffset(36, 36),
-			BackgroundTransparency = 1,
-			Text = glyph,
-			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Title,
-			TextColor3 = Theme.Paper.Heading,
+			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
 		}),
 		caption
 	)
@@ -446,11 +448,31 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			table.insert(tiles, currencyTile(s, 3, "token", parcel.tokens))
 		end
 		if parcel.timedTitle ~= nil then
-			table.insert(tiles, glyphTile(s, 4, "★", Text.get(use, "mail.tile.title")))
+			local art = UiArt.title(tostring(parcel.timedTitle.id))
+			table.insert(
+				tiles,
+				artTile(
+					s,
+					4,
+					if UiArt.cell(art) then art else UiArt.hudIcon("title"),
+					"★",
+					Text.get(use, "mail.tile.title")
+				)
+			)
 		end
 		if type(parcel.cosmetics) == "table" then
-			for i, _ in parcel.cosmetics do
-				table.insert(tiles, glyphTile(s, 4 + i, "◆", Text.get(use, "mail.tile.cosmetic")))
+			for i, id in parcel.cosmetics do
+				local art = UiArtState.cosmetic(use, tostring(id))
+				table.insert(
+					tiles,
+					artTile(
+						s,
+						4 + i,
+						if UiArt.cell(art) then art else UiArt.hudIcon("wardrobe"),
+						"◆",
+						Text.get(use, "mail.tile.cosmetic")
+					)
+				)
 			end
 		end
 		for i, item in parcel.items do

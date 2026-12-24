@@ -3,7 +3,8 @@
 -- loaded. Atlases load once at start (UIController, next to IconState.load); single pictures (painted maps, class
 -- portraits, boss portraits, dungeon banners) only when a window asks for them (UiArtState.ensure). A key draws its
 -- picture only while IconState.Mode is "art" (/icons glyph switches every picture off) and its file is loaded;
--- otherwise the place keeps today's glyph (UI/Components/ArtIcon, UiArtState.decorate for code without Fusion).
+-- otherwise the place keeps today's glyph (UI/Components/ArtIcon, UiArtState.decorate for code without Fusion). While
+-- an uploaded atlas is still loading the place is empty (UiArtState.waiting): the glyph never flashes first.
 
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +29,8 @@ local UiArtState = {}
 
 -- Files that loaded (PreloadAsync said Success), by file name.
 UiArtState.Loaded = scope:Value({} :: { [string]: boolean })
+-- Atlas files that will not load this session (no answer or a failure): their places draw the glyph again.
+UiArtState.Failed = scope:Value({} :: { [string]: boolean })
 -- Result of the last preload per file ("Success", "Failure", ...; "none" without an id, "pending").
 UiArtState.Status = {} :: { [string]: string }
 
@@ -81,6 +84,19 @@ local function preload(files: { string })
 			requested[file] = nil
 			warn(`[UiArt] {file}: {if ok then "not reported" else tostring(err)}`)
 		end
+	end
+	local failed: { [string]: boolean } = {}
+	for file in ids do
+		if not loaded[file] then
+			failed[file] = true
+		end
+	end
+	if next(failed) ~= nil then
+		local all = table.clone(peek(UiArtState.Failed))
+		for file in failed do
+			all[file] = true
+		end
+		UiArtState.Failed:set(all)
 	end
 	if next(loaded) == nil then
 		return
@@ -167,6 +183,25 @@ function UiArtState.cosmetic(use: Fusion.Use, id: string): string
 	return if UiArtState.ready(use, remade) then remade else UiArt.cosmetic(id)
 end
 
+local function waitingFor(
+	loaded: { [string]: boolean },
+	failed: { [string]: boolean },
+	mode: string,
+	key: string?
+): boolean
+	if mode ~= "art" or not UiArt.cell(key) then
+		return false
+	end
+	local file = UiArt.fileOf(key)
+	return file ~= nil and UiArt.idOf(file) ~= nil and not loaded[file] and not failed[file]
+end
+
+-- 2026-12-24 (owner: "a default emoji, not an icon in our style"): the key's atlas is uploaded and still loading, so its
+-- place stays empty for that moment instead of flashing the glyph. A file that failed (or has no id) draws the glyph.
+function UiArtState.waiting(use: Fusion.Use, key: string?): boolean
+	return waitingFor(use(UiArtState.Loaded), use(UiArtState.Failed), use(IconState.Mode), key)
+end
+
 -- Outside Computeds (map canvas, minimap, nameplates).
 function UiArtState.lookNow(key: string?): Look?
 	return lookOf(peek(UiArtState.Loaded), peek(IconState.Mode), key)
@@ -204,8 +239,9 @@ local function refresh(label: TextLabel, entry: Entry)
 		label.TextStrokeTransparency = 1
 	else
 		entry.image.Visible = false
-		label.TextTransparency = entry.alpha
-		label.TextStrokeTransparency = entry.stroke
+		local waits = waitingFor(peek(UiArtState.Loaded), peek(UiArtState.Failed), peek(IconState.Mode), entry.key)
+		label.TextTransparency = if waits then 1 else entry.alpha
+		label.TextStrokeTransparency = if waits then 1 else entry.stroke
 	end
 end
 
@@ -283,6 +319,9 @@ function UiArtState.fade(label: TextLabel, transparency: number, stroke: number,
 		label.TextStrokeTransparency = stroke
 		return
 	end
+	if entry.alpha == transparency and entry.stroke == stroke and (tint == nil or entry.tint == tint) then
+		return -- the map's markers call this every frame
+	end
 	entry.alpha = transparency
 	entry.stroke = stroke
 	if tint then
@@ -297,6 +336,7 @@ local function refreshAll()
 	end
 end
 scope:Observer(UiArtState.Loaded):onChange(refreshAll)
+scope:Observer(UiArtState.Failed):onChange(refreshAll)
 scope:Observer(IconState.Mode):onChange(refreshAll)
 
 return UiArtState

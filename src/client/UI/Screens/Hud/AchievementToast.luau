@@ -13,9 +13,12 @@
 -- TopBand.RIBBON (360 x 64 on PC and touch) with a round medal, the header, the name and the category with the points;
 -- the rewards wait in the achievements window (the whole ribbon opens it on the achievement, "›" says so; one without
 -- a window entry closes on a click). A phone keeps its one row.
+-- 2026-12-24 (owner: "a default emoji, not an icon in our style"): the medal and the phone's row draw `art` (a colour
+-- icon, or a silhouette in the rank's colour) on dark iron; `glyph` only stands in for a picture that failed.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Notify = require(script.Parent.Parent.Parent.Notify)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -27,7 +30,8 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- What the toast shows (texts already in the viewer's language).
--- powroty-kronika: `edge` = the deed rank's colour (the frame and the seal's glyph), `glyph` = the seal's sign.
+-- powroty-kronika: `edge` = the deed rank's colour (the frame and the seal's sign), `art` = the seal's picture (a
+-- Logic/UiArt key), `glyph` = its plain stand-in.
 export type View = {
 	header: string,
 	name: string,
@@ -35,6 +39,7 @@ export type View = {
 	reward: string,
 	id: string?,
 	edge: Color3?,
+	art: string?,
 	glyph: string?,
 }
 
@@ -49,6 +54,8 @@ AchievementToast.PHONE_H = Theme.Size.HudLine
 
 local VIEW_WIDTH = 96
 local MEDAL = 44 -- HUD R02: the ribbon's medal
+local MEDAL_ART = 34 -- the picture inside it
+local PHONE_ICON = 26 -- the picture of the phone's row
 local ARROW = 18 -- the "›" at the ribbon's right end
 
 -- The look of `view` in the place UI/Notify gives it; `onView(id)`: the "View" button of a single achievement (S151b).
@@ -62,7 +69,7 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 			end
 		end
 		if live.phone then
-			-- one row in the M zone: ❖, the name, "View"; a tap elsewhere closes it
+			-- one row in the M zone: the picture, the name, "View"; a tap elsewhere closes it
 			return scope:New("Frame")({
 				Name = "AchievementToast",
 				Size = UDim2.fromScale(1, 1),
@@ -71,12 +78,27 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({ Color = view.edge or Theme.Brass.Bright, Thickness = Theme.Stroke.Normal }),
+					ArtIcon(scope, {
+						Name = "Icon",
+						Key = view.art,
+						Glyph = view.glyph or "❖",
+						GlyphColor = view.edge or Theme.Brass.Bright,
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0, 6, 0.5, 0),
+						Size = UDim2.fromOffset(PHONE_ICON, PHONE_ICON),
+						Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Body },
+					}),
 					scope:New("TextLabel")({
 						Name = "Name",
-						Position = UDim2.fromOffset(Theme.Padding.Small, 0),
-						Size = UDim2.new(1, -(Theme.Padding.Small * 2 + (if viewable then VIEW_WIDTH else 0)), 1, 0),
+						Position = UDim2.fromOffset(PHONE_ICON + 12, 0),
+						Size = UDim2.new(
+							1,
+							-(PHONE_ICON + 12 + Theme.Padding.Small + (if viewable then VIEW_WIDTH else 0)),
+							1,
+							0
+						),
 						BackgroundTransparency = 1,
-						Text = `{view.glyph or "❖"} {view.name}`,
+						Text = view.name,
 						FontFace = Theme.Fonts.Display,
 						TextSize = Theme.TextSize.Body,
 						TextColor3 = Theme.Brass.Bright,
@@ -155,22 +177,22 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 					AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, 10, 0.5, 0),
 					Size = UDim2.fromOffset(MEDAL, MEDAL),
-					BackgroundColor3 = Theme.Accent.Base,
+					BackgroundColor3 = Theme.Iron.Sunken,
 					[Children] = {
 						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-						scope:New("UIStroke")({ Color = Theme.Brass.Light, Thickness = Theme.Stroke.Normal }),
-						scope:New("UIGradient")({
-							Rotation = 90,
-							Color = ColorSequence.new(Theme.Accent.Top, Theme.Accent.Deep),
+						scope:New("UIStroke")({
+							Color = view.edge or Theme.Brass.Light,
+							Thickness = Theme.Stroke.Normal,
 						}),
-						scope:New("TextLabel")({
-							Name = "Glyph",
-							Size = UDim2.fromScale(1, 1),
-							BackgroundTransparency = 1,
-							Text = view.glyph or "❖",
-							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Large,
-							TextColor3 = view.edge or Theme.Accent.Text,
+						ArtIcon(scope, {
+							Name = "Icon",
+							Key = view.art,
+							Glyph = view.glyph or "❖",
+							GlyphColor = view.edge or Theme.Brass.Bright,
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.5, 0.5),
+							Size = UDim2.fromOffset(MEDAL_ART, MEDAL_ART),
+							Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Large },
 						}),
 					},
 				}),

@@ -1319,7 +1319,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 					local low = math.clamp((floor - LIFT - y) / V, 0, 1)
 					local high = math.clamp((y + V - ceiling - LIFT) / V, 0, 1)
 					if low >= 0.5 then
-						if y + V > floor - 3 then
+						if y + V > floor - 3 - V then
 							mi[j][k] = floorMat
 						elseif (y + wave) % 9 < 1.6 then
 							mi[j][k] = accent

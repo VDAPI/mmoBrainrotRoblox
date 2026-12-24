@@ -35,6 +35,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.UI.Components.ArtIcon)
 local BossReward = require(script.Parent.Parent.UI.Screens.BossReward)
 local Button = require(script.Parent.Parent.UI.Components.Button)
 local Device = require(script.Parent.Parent.UI.Device)
@@ -61,6 +62,7 @@ local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
 local WorldLabel = require(script.Parent.Parent.UI.WorldLabel)
@@ -103,8 +105,11 @@ end
 
 -- lochy-R01: the note line under the boss bar and how long a note stays
 local note = scope:Value(nil :: string?)
+local noteWarns = scope:Value(false) -- the note is a threat: the warning picture before it
 local noteToken = 0
 local NOTE_SECONDS = 5
+local NOTE_ICON = 20 -- the warning picture on it
+local SPEAK_ICON = 26 -- the picture of the "speak her name" button
 local HINT_SECONDS = 4
 -- a phase's tip on the note line (the alert line keeps its short message)
 local PHASE_TIP: { [string]: string } = {
@@ -124,9 +129,10 @@ for _, def in Bosses.list do
 	end
 end
 
-local function showNote(text: string, seconds: number?)
+local function showNote(text: string, seconds: number?, warns: boolean?)
 	noteToken += 1
 	local mine = noteToken
+	noteWarns:set(warns == true)
 	note:set(text)
 	task.delay(seconds or NOTE_SECONDS, function()
 		if noteToken == mine then
@@ -252,7 +258,27 @@ local function bossBar(): Instance
 		TextColor3 = Theme.Brass.Bright,
 		TextStrokeTransparency = 0.4,
 		ZIndex = 4,
-		[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			-- the text keeps clear of the picture at the line's left end
+			scope:New("UIPadding")({
+				PaddingLeft = scope:Computed(function(use): UDim
+					return UDim.new(0, if use(noteWarns) then NOTE_ICON + 8 else 0)
+				end),
+			}),
+			ArtIcon(scope, {
+				Name = "Warn",
+				Key = UiArt.hudIcon("st_warn"),
+				Glyph = "!",
+				GlyphColor = Theme.Iron.Warning,
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(0, -4, 0.5, 0),
+				Size = UDim2.fromOffset(NOTE_ICON, NOTE_ICON),
+				Visible = noteWarns,
+				ZIndex = 4,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+			}),
+		},
 	})
 	scope:New("TextButton")({
 		Name = "SpeakName",
@@ -263,7 +289,7 @@ local function bossBar(): Instance
 		Visible = canSpeak,
 		BackgroundColor3 = Theme.Iron.Sunken,
 		Text = scope:Computed(function(use): string
-			return `⚗ {Text.get(use, "boss.speakName", { key = use(interactKey) })}`
+			return Text.get(use, "boss.speakName", { key = use(interactKey) })
 		end),
 		FontFace = Theme.Fonts.Display,
 		TextSize = Theme.TextSize.Body,
@@ -271,6 +297,18 @@ local function bossBar(): Instance
 		ZIndex = 4,
 		[Fusion.OnEvent("Activated")] = speakName,
 		[Children] = {
+			scope:New("UIPadding")({ PaddingLeft = UDim.new(0, SPEAK_ICON + 8), PaddingRight = UDim.new(0, 4) }),
+			ArtIcon(scope, {
+				Name = "Icon",
+				Key = UiArt.hudIcon("chat"),
+				Glyph = "»",
+				GlyphColor = Theme.Brass.Bright,
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(0, -2, 0.5, 0),
+				Size = UDim2.fromOffset(SPEAK_ICON, SPEAK_ICON),
+				ZIndex = 4,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+			}),
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = 1.5 }),
 		},
@@ -445,6 +483,7 @@ function DungeonController.ShowReward(reward: BossReward.Reward)
 		title = title,
 		short = string.match(title, "^[^,]+"), -- a phone's line: the boss without its epithet
 		line = line,
+		art = UiArt.hudIcon("md_boss"),
 		accent = accent,
 		seconds = REWARD_SECONDS,
 		details = function()
@@ -552,7 +591,7 @@ function DungeonController.Start()
 		end
 		local safeArgs = if type(args) == "table" then args else nil
 		if string.sub(key, 1, 5) == "boss." then
-			showNote(`⚠ {Text.now(key)}`, HINT_SECONDS)
+			showNote(Text.now(key), HINT_SECONDS, true)
 		elseif string.sub(key, 1, 6) == "story." then
 			showNote(Text.now(key, safeArgs), NOTE_SECONDS + 2)
 		end

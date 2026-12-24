@@ -622,7 +622,7 @@ end
 export type CardState = "sleeps" | "wakes" | "fights" | "slain" | "left"
 export type CardAttack = { id: string, nameKey: string, kind: string } -- kind "avoid" | <mechanic>
 -- audit lochy R01 P7: a threat besides the blows (Data/WorldBoss.threats): an icon and three words, details under (i)
-export type CardThreat = { id: string, icon: string, nameKey: string, shortKey: string, infoKey: string }
+export type CardThreat = { id: string, icon: string, art: string, nameKey: string, shortKey: string, infoKey: string }
 -- The map card (WorldMap/CreatureCards.worldBoss): the boss, the place, the state with its time, who it is for, the
 -- blows worth knowing and the loot (no percentages: the rarities of the one item and the material ids).
 export type Card = {
@@ -713,10 +713,14 @@ function WorldBoss.threats(): { CardThreat }
 	local out: { CardThreat } = {}
 	for _, t in Data.threats do
 		local key = `worldboss.threat.{t.id}`
-		table.insert(
-			out,
-			{ id = t.id, icon = t.icon, nameKey = `{key}.name`, shortKey = `{key}.short`, infoKey = `{key}.info` }
-		)
+		table.insert(out, {
+			id = t.id,
+			icon = t.icon,
+			art = t.art,
+			nameKey = `{key}.name`,
+			shortKey = `{key}.short`,
+			infoKey = `{key}.info`,
+		})
 	end
 	return out
 end

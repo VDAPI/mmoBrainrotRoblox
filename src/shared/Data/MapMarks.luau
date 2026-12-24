@@ -11,8 +11,8 @@ export type Icon = { id: string, glyph: string, color: string, nameKey: string }
 local LIST: { Icon } = {
 	{ id = "flag", glyph = "▲", color = "#E8C25A", nameKey = "worldmap.mark.flag" }, -- Cel / Goal
 	{ id = "star", glyph = "★", color = "#F2E28A", nameKey = "worldmap.mark.star" }, -- Spotkanie / Meet up
-	{ id = "pick", glyph = "⛏", color = "#C9CED6", nameKey = "worldmap.mark.pick" }, -- Surowce / Resources
-	{ id = "skull", glyph = "☠", color = "#D8D2E8", nameKey = "worldmap.mark.skull" }, -- Elita / Elite
+	{ id = "pick", glyph = "⌒", color = "#C9CED6", nameKey = "worldmap.mark.pick" }, -- Surowce / Resources
+	{ id = "skull", glyph = "∅", color = "#D8D2E8", nameKey = "worldmap.mark.skull" }, -- Elita / Elite
 	{ id = "gold", glyph = "◉", color = "#E8C25A", nameKey = "worldmap.mark.gold" }, -- Skrzynia / Chest
 	{ id = "cross", glyph = "×", color = "#E0564A", nameKey = "worldmap.mark.cross" }, -- Uwaga / Danger
 }

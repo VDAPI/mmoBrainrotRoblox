@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
 
 local ActionMenu = require(script.Parent.Parent.UI.Components.ActionMenu)
+local ArtIcon = require(script.Parent.Parent.UI.Components.ArtIcon)
 local Config = require(ReplicatedStorage.Shared.Config)
 local FriendsWindow = require(script.Parent.Parent.UI.Screens.FriendsWindow)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
@@ -37,6 +38,7 @@ local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local TradeWindow = require(script.Parent.Parent.UI.Screens.TradeWindow)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -56,7 +58,7 @@ local Registry: any
 
 type InviteKind = "duel" | "trade" | "guild" | "friend" | "friendParty"
 local invites: { [InviteKind]: Notify.Handle } = {} -- the prompt of each kind's invitation
-local feed = scope:Value({} :: { { text: string, at: number } })
+local feed = scope:Value({} :: { { killer: string, victim: string, at: number } })
 local sheetScope: Fusion.Scope<typeof(Fusion)>? = nil -- S150: the "..." action sheet of a friend row
 local UIController: any
 
@@ -381,7 +383,14 @@ local REMOTE: { [InviteKind]: string } = {
 	friendParty = "FriendPartyRespond",
 }
 local ICON: { [InviteKind]: string } =
-	{ duel = "⚔", trade = "⚖", guild = "⚜", friend = "☺", friendParty = "▲" }
+	{ duel = "×", trade = "⇄", guild = "▲", friend = "●", friendParty = "∴" }
+local ART: { [InviteKind]: string } = {
+	duel = UiArt.hudIcon("pvp"),
+	trade = UiArt.hudIcon("trade"),
+	guild = UiArt.hudIcon("guild"),
+	friend = UiArt.hudIcon("friends"),
+	friendParty = UiArt.hudIcon("party"),
+}
 
 local function respond(kind: InviteKind, accept: boolean)
 	invites[kind] = nil
@@ -434,6 +443,7 @@ local function showInvite(kind: InviteKind, from: string, seconds: number, guild
 	end
 	local handle = Prompt.push({
 		class = "invite",
+		art = ART[kind],
 		icon = ICON[kind],
 		seconds = seconds,
 		line = function(use: Fusion.Use, left: number): string
@@ -467,25 +477,50 @@ local function showInvite(kind: InviteKind, from: string, seconds: number, guild
 	end
 end
 
+local function feedName(s: Fusion.Scope<typeof(Fusion)>, order: number, name: string): Instance
+	return s:New("TextLabel")({
+		LayoutOrder = order,
+		Size = UDim2.fromScale(0, 1),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Text = name,
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Iron.Text,
+	})
+end
+
 local function killFeed(): Instance
 	local rows = scope:Computed(function(use, s: Scope): { Instance }
 		local list = {}
 		for i, entry in use(feed) do
 			table.insert(
 				list,
-				s:New("TextLabel")({
+				s:New("Frame")({
 					LayoutOrder = i,
 					Size = UDim2.new(1, 0, 0, 26),
 					BackgroundColor3 = Theme.Iron.Surface,
 					BackgroundTransparency = 0.35,
-					Text = entry.text,
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Iron.Text,
-					TextXAlignment = Enum.TextXAlignment.Right,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 						s:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+						s:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							HorizontalAlignment = Enum.HorizontalAlignment.Right,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, 6),
+						}),
+						feedName(s, 1, entry.killer),
+						ArtIcon(s, {
+							LayoutOrder = 2,
+							Key = UiArt.hudIcon("attack"),
+							Glyph = "×",
+							GlyphColor = Theme.Iron.Text,
+							Size = UDim2.fromOffset(18, 18),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						}),
+						feedName(s, 3, entry.victim),
 					},
 				})
 			)
@@ -609,7 +644,7 @@ function SocialController.Start()
 	end)
 	Net.On("KillFeed", function(killer: string, victim: string)
 		local list = table.clone(Fusion.peek(feed))
-		table.insert(list, { text = `{killer}  ⚔  {victim}`, at = os.clock() })
+		table.insert(list, { killer = killer, victim = victim, at = os.clock() })
 		while #list > FEED_MAX do
 			table.remove(list, 1)
 		end

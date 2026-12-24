@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Chevron = require(script.Parent.Parent.Components.Chevron)
 local Device = require(script.Parent.Parent.Device)
@@ -35,6 +36,7 @@ local Tabs = require(script.Parent.Parent.Components.Tabs)
 local TeleportStone = require(ReplicatedStorage.Shared.Logic.TeleportStone)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Wagon = require(ReplicatedStorage.Shared.Logic.Wagon)
 local WagonList = require(ReplicatedStorage.Shared.Logic.WagonList)
 local Window = require(script.Parent.Parent.Components.Window)
@@ -77,6 +79,7 @@ type RowProps = {
 	Title: string,
 	Note: string?,
 	NoteColor: Color3?,
+	Star: boolean?, -- recommended: a star instead of the note
 	Grey: boolean,
 	Stripe: Color3?,
 	Selected: Fusion.UsedAs<boolean>,
@@ -86,10 +89,12 @@ type RowProps = {
 	Build: (Scope) -> { Instance },
 }
 
+local STAR = 22 -- the recommended row's star
+
 local function row(scope: Scope, props: RowProps): Instance
 	local hover = scope:Value(false)
 	local note = props.Note
-	local reserve = ARROW_ROOM + (if note and note ~= "" then NOTE_W else 0)
+	local reserve = ARROW_ROOM + (if note and note ~= "" then NOTE_W elseif props.Star then STAR + 6 else 0)
 	return scope:New("Frame")({
 		Name = props.Name,
 		LayoutOrder = props.Order,
@@ -167,6 +172,18 @@ local function row(scope: Scope, props: RowProps): Instance
 							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
 							TextColor3 = props.NoteColor or Theme.Paper.TextMuted,
+						})
+						else nil :: any,
+					if props.Star
+						then ArtIcon(scope, {
+							Name = "Star",
+							Key = UiArt.hudIcon("star"),
+							Glyph = "★",
+							GlyphColor = Theme.Paper.Heading,
+							AnchorPoint = Vector2.new(1, 0.5),
+							Position = UDim2.new(1, -ARROW_ROOM, 0.5, 0),
+							Size = UDim2.fromOffset(STAR, STAR),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
 						})
 						else nil :: any,
 					Chevron(scope, {
@@ -491,6 +508,7 @@ local function WagonWindow(scope: Scope, props: Props): Window.Parts
 				local grey = not r.here and (not r.open or r.lock ~= nil)
 				local note: string? = nil
 				local noteColor: Color3? = nil
+				local star = false
 				if r.reason == "here" then
 					note, noteColor = Text.get(use, WagonList.REASON_KEYS.here), Theme.Accent.Top
 				elseif r.reason == "closed" then
@@ -498,7 +516,7 @@ local function WagonWindow(scope: Scope, props: Props): Window.Parts
 				elseif r.reason == "level" then
 					note = Text.get(use, WagonList.REASON_KEYS.level, { level = r.lock })
 				elseif r.star then
-					note, noteColor = "★", Theme.Paper.Heading
+					star = true
 				end
 				local id = r.id
 				table.insert(
@@ -509,6 +527,7 @@ local function WagonWindow(scope: Scope, props: Props): Window.Parts
 						Title = Text.get(use, r.nameKey),
 						Note = note,
 						NoteColor = noteColor,
+						Star = star,
 						Grey = grey,
 						Stripe = stripe,
 						Height = if small then Theme.Size.MinTouch else Theme.Size.RowHeight,

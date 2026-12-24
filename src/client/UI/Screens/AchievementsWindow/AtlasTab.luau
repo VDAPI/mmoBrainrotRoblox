@@ -17,10 +17,12 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -36,6 +38,7 @@ export type Atlas = {
 local AtlasTab = {}
 AtlasTab.TAB = "fish"
 AtlasTab.GLYPH = "≈"
+local CHIP_ART = 18
 
 local B = WorldLayout.STATS_BOOK
 local GAP = 6
@@ -93,8 +96,16 @@ local function label(s: Scope, props: { [any]: any }): Instance
 	return s:New("TextLabel")(base)
 end
 
-local function chip(s: Scope, order: number, text: Fusion.UsedAs<string>, color: Fusion.UsedAs<Color3>?): Instance
-	return s:New("TextLabel")({
+-- `art`: a picture before the text (UiArt key).
+local function chip(
+	s: Scope,
+	order: number,
+	text: Fusion.UsedAs<string>,
+	color: Fusion.UsedAs<Color3>?,
+	art: string?,
+	dim: Fusion.UsedAs<number>?
+): Instance
+	local out = s:New("TextLabel")({
 		LayoutOrder = order,
 		AutomaticSize = Enum.AutomaticSize.X,
 		Size = UDim2.fromOffset(0, 24),
@@ -103,6 +114,7 @@ local function chip(s: Scope, order: number, text: Fusion.UsedAs<string>, color:
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Small,
 		TextColor3 = color or Theme.Paper.Label,
+		TextXAlignment = Enum.TextXAlignment.Left,
 		[Children] = {
 			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			s:New("UIStroke")({
@@ -110,9 +122,15 @@ local function chip(s: Scope, order: number, text: Fusion.UsedAs<string>, color:
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Paper.Rule,
 			}),
-			s:New("UIPadding")({ PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
+			s:New("UIPadding")({
+				PaddingLeft = UDim.new(0, if art then 8 + CHIP_ART + 4 else 8),
+				PaddingRight = UDim.new(0, 8),
+			}),
 		},
 	})
+	return if art
+		then LeadIcon(s, out, { Key = art, Glyph = "★", Color = color, Side = CHIP_ART, Dim = dim })
+		else out
 end
 
 -- The head: "Fish atlas 9 / 17 species", one bar segment per spot, legends and titles.
@@ -477,11 +495,15 @@ local function spotSection(s: Scope, atlas: Atlas, spotId: string, order: number
 									s,
 									4,
 									s:Computed(function(use): string
-										local mark = if use(view).done then "✓" else "★"
-										return `{mark} {Text.get(use, titleKey)}`
+										local name = Text.get(use, titleKey)
+										return if use(view).done then `{name} ✓` else name
 									end),
 									s:Computed(function(use): Color3
 										return if use(view).done then Theme.Brass.Bright else Theme.Paper.TextMuted
+									end),
+									UiArt.hudIcon("title"),
+									s:Computed(function(use): number
+										return if use(view).done then 0 else 0.4
 									end)
 								)
 								else nil) :: any,

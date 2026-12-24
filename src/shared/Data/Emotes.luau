@@ -11,7 +11,7 @@
 -- Cosmetics of kind "emote" point at these ids (Data/Cosmetics `emote`); one cosmetic per emote (tests/cosmetics2).
 -- Owner 2026-12-12 ("emotki są słabe"): every motion was redone `smooth` (Logic/SkillPose: the keys flow into each
 -- other instead of stopping on each), with the head, the waist and the legs taking part (anticipation, overshoot,
--- weight), and new emotes joined; `fx` (EmoteController) floats a glyph over the head while the emote plays.
+-- weight), and new emotes joined; `fx` (EmoteController) floats a picture over the head while the emote plays.
 
 local SkillMotions = require("./SkillMotions")
 
@@ -19,9 +19,11 @@ type Pose = SkillMotions.Pose
 type Key = SkillMotions.Key
 type Ease = SkillMotions.Ease
 
--- A glyph floating up over the head (EmoteController): every `every` seconds from `from`, `count` times at most
+-- A picture (hudicons/fx_<art>; the plain `glyph` in `color` until its sheet loads) floating up over the head
+-- (EmoteController): every `every` seconds from `from`, `count` times at most
 -- (nil = while the emote plays); `size` in studs (default 1.2).
-export type Fx = { glyph: string, color: string, from: number, every: number, count: number?, size: number? }
+export type Fx =
+	{ art: string, glyph: string, color: string, from: number, every: number, count: number?, size: number? }
 
 export type Emote = { id: string, aliases: { string }, motion: SkillMotions.Motion, clip: number?, fx: Fx? }
 
@@ -523,7 +525,7 @@ local list: { Emote } = {
 		-- shoulders hunched and shivering.
 		id = "breath",
 		aliases = { "breath", "chuchaj" },
-		fx = { glyph = "💨", color = "#E8F4FF", from = 0.7, every = 0.55, count = 3, size = 1 },
+		fx = { art = "puff", glyph = "○", color = "#E8F4FF", from = 0.7, every = 0.55, count = 3, size = 1 },
 		motion = {
 			smooth = true,
 			keys = keys(
@@ -565,7 +567,7 @@ local list: { Emote } = {
 		-- turning to look at each.
 		id = "brushfrost",
 		aliases = { "brushfrost", "otrzep" },
-		fx = { glyph = "❄", color = "#DDEFFF", from = 0.35, every = 0.4, count = 4, size = 0.9 },
+		fx = { art = "snow", glyph = "✽", color = "#DDEFFF", from = 0.35, every = 0.4, count = 4, size = 0.9 },
 		motion = {
 			smooth = true,
 			keys = keys(
@@ -622,7 +624,7 @@ local list: { Emote } = {
 	{
 		id = "howl",
 		aliases = { "howl", "wyj" },
-		fx = { glyph = "🌙", color = "#E8E8FF", from = 0.6, every = 0.6, count = 3, size = 1.1 },
+		fx = { art = "moon", glyph = "◐", color = "#E8E8FF", from = 0.6, every = 0.6, count = 3, size = 1.1 },
 		motion = {
 			smooth = true,
 			keys = keys(
@@ -664,7 +666,7 @@ local list: { Emote } = {
 		-- deep bow with the head low, a slow rise looking up.
 		id = "wolfbow",
 		aliases = { "wolfbow", "poklonwilka" },
-		fx = { glyph = "🐺", color = "#D8D4F0", from = 0.5, every = 0.8, count = 1, size = 1.2 },
+		fx = { art = "wolf", glyph = "▲", color = "#D8D4F0", from = 0.5, every = 0.8, count = 1, size = 1.2 },
 		motion = {
 			smooth = true,
 			keys = keys(
@@ -698,7 +700,7 @@ local list: { Emote } = {
 		id = "laugh",
 		clip = 507770818, -- Roblox's R15 "laugh" (default Animate emote)
 		aliases = { "laugh", "smiech" },
-		fx = { glyph = "😂", color = "#FFFFFF", from = 0.3, every = 0.6, count = 3 },
+		fx = { art = "laugh", glyph = "●", color = "#FFFFFF", from = 0.3, every = 0.6, count = 3 },
 		motion = {
 			smooth = true,
 			keys = keys(
@@ -737,7 +739,7 @@ local list: { Emote } = {
 		-- Applause: the hands meet in front of the chest in a quick rhythm, the head nodding along.
 		id = "clap",
 		aliases = { "clap", "brawo" },
-		fx = { glyph = "👏", color = "#FFFFFF", from = 0.45, every = 0.6, count = 3, size = 1 },
+		fx = { art = "clap", glyph = "✽", color = "#FFFFFF", from = 0.45, every = 0.6, count = 3, size = 1 },
 		motion = {
 			smooth = true,
 			keys = keys(
@@ -900,7 +902,7 @@ local list: { Emote } = {
 		-- Showing off: a double biceps flex, then a turn to show the other side.
 		id = "flex",
 		aliases = { "flex", "sila" },
-		fx = { glyph = "💪", color = "#FFFFFF", from = 0.5, every = 0.9, count = 2 },
+		fx = { art = "flex", glyph = "▲", color = "#FFFFFF", from = 0.5, every = 0.9, count = 2 },
 		motion = {
 			smooth = true,
 			keys = {
@@ -1089,7 +1091,7 @@ local list: { Emote } = {
 		-- A heart: both hands to the chest, a little sway, hearts float up.
 		id = "heart",
 		aliases = { "heart", "serce" },
-		fx = { glyph = "❤", color = "#FF5C7A", from = 0.4, every = 0.45, count = 4, size = 1.1 },
+		fx = { art = "heart", glyph = "●", color = "#FF5C7A", from = 0.4, every = 0.45, count = 4, size = 1.1 },
 		motion = {
 			smooth = true,
 			keys = {
@@ -1136,7 +1138,7 @@ local list: { Emote } = {
 		-- Sad: the head hangs, a hand wipes the eye, the shoulders drop.
 		id = "sad",
 		aliases = { "sad", "smutek" },
-		fx = { glyph = "💧", color = "#8FCBFF", from = 0.8, every = 0.7, count = 3, size = 0.8 },
+		fx = { art = "tear", glyph = "●", color = "#8FCBFF", from = 0.8, every = 0.7, count = 3, size = 0.8 },
 		motion = {
 			smooth = true,
 			keys = {
@@ -1200,7 +1202,7 @@ local list: { Emote } = {
 		-- A jump for joy: two hops with the arms flung up.
 		id = "joy",
 		aliases = { "joy", "radosc" },
-		fx = { glyph = "✨", color = "#FFE38A", from = 0.4, every = 0.5, count = 3 },
+		fx = { art = "sparkle", glyph = "✽", color = "#FFE38A", from = 0.4, every = 0.5, count = 3 },
 		motion = {
 			smooth = true,
 			keys = {
@@ -1276,7 +1278,7 @@ local list: { Emote } = {
 		-- A nap: sitting down, the arms folded, the head nodding off and jerking awake (held until the character moves).
 		id = "nap",
 		aliases = { "nap", "drzemka" },
-		fx = { glyph = "💤", color = "#CFE0FF", from = 1.6, every = 1.1 },
+		fx = { art = "sleep", glyph = "◐", color = "#CFE0FF", from = 1.6, every = 1.1 },
 		motion = {
 			smooth = true,
 			keys = {
@@ -1331,7 +1333,7 @@ local list: { Emote } = {
 		-- Meditation: sitting cross-legged, the hands on the knees, a slow deep breath (held until the character moves).
 		id = "meditate",
 		aliases = { "meditate", "medytuj" },
-		fx = { glyph = "🌙", color = "#B8E0FF", from = 1.5, every = 1.4, size = 0.9 },
+		fx = { art = "moon", glyph = "◐", color = "#B8E0FF", from = 1.5, every = 1.4, size = 0.9 },
 		motion = {
 			smooth = true,
 			keys = {
@@ -1384,7 +1386,7 @@ local list: { Emote } = {
 		-- A tavern jig: hands on the hips, hopping from foot to foot, kicking the heels (held until the character moves).
 		id = "jig",
 		aliases = { "jig", "hopsa" },
-		fx = { glyph = "♪", color = "#FFE38A", from = 0.5, every = 0.6 },
+		fx = { art = "note", glyph = "♪", color = "#FFE38A", from = 0.5, every = 0.6 },
 		motion = {
 			smooth = true,
 			keys = keys(

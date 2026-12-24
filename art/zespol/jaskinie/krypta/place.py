@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 PAL = {'skala': ['#55626A', 'Slate'], 'ciemna': ['#2A343A', 'Basalt'], 'nalot': ['#7A888C', 'Slate']}
-FINE = {'rib', 'floorstrip', 'floorstrip_02', 'roundel', 'banner', 'bier', 'rock_rubble_01'}  # low graphics leave them out
+FINE = {'rib', 'floorstrip', 'floorstrip_02', 'roundel', 'pavement', 'banner', 'bier', 'rock_rubble_01'}  # low graphics leave them out
 WARM, COLD, SOUL = '#FFB35C', '#A8DCE8', '#4FE0D0'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = the wall with the smallest x)
@@ -75,11 +75,13 @@ for b in (25, 335):
 
 # 4 the Barracks of the Dead --------------------------------------------------------------------------------------
 # the wall opposite the way in: the armoury in its apse, two banners beside the piers of the vault; the beds along the side walls
-put('armory', -148.5, 287.4, S, [1.36, 1.36, 1.3], [((-3, -13, 15), COLD, 40, 2.6)])
+put('armory', -148.5, 287.4, S, [1.36, 1.36, 1.3], [((0, -12, 9.5), '#FFD29A', 38, 3.2)])  # the lamp stands before the great shield
 for k in (-1, 1):
     put('banner', -148.5 + k * 43.5, 281, S, [1.45, 1, .84], paint={'cloth': ['#2F6266', 'Fabric']})
 for x in (-185, -111.5):  # 9 studs from the beds
-    put('brazier', x, 265, S, 1.25, [((0, 0, 9.5), WARM, 40, 2.2)])
+    # its light leans to the shields, away from the bare side wall
+    put('brazier', x, 265, S, 1.25, [((-12 if x < -148 else 12, 3, 8), WARM, 28, 1.4)])
+put('pavement', -148.5, 226, S)
 ribs(4, (-181.5, -115.5), 57.5, 'rib_02')
 put('loculi', -208.5, 229.5, W, [1.25, 1, 1.12])
 put('bier', -202, 263.5, W); put('bier', -202, 195, W); put('bier', -95.5, 265, E)
@@ -90,11 +92,11 @@ put('soulwell', 54, -303.5, 0, 1, [((0, -15, 10), SOUL, 40, 2.6), ((0, 0, 26), S
 put('spearhead', 59, -297, 30, .9, y=.3)
 put('wellarch', 54, -291, N, [1.28, 1, 1.02])
 for k in (-1, 1):
-    ring('mourner_02', 5, 270 + k * 47, 58.5, s=1.4); ring('mourner_02', 5, 270 + k * 69, 59.5, s=1.4)
-ring('candles', 5, 300, 56, s=1.3, lights=[((0, -1.5, 5), WARM, 30, 1.8)])
+    ring('candles', 5, 270 + k * 31, 57, s=1.5)
+# the main thing: the weeping faces, the sleeping king and two mourners in one group on the axis of the west door, lit by its own lamps
+put('soulshrine', 112, -229.5, E, 1, [((-17, -15, 21), COLD, 36, 1.9), ((17, -15, 21), COLD, 36, 1.9), ((0, -11, 7), WARM, 26, 1.5)])
 for b in (45, 135):
-    ring('weepers', 5, b, 59, s=1.08, lights=[((0, -9, 9), SOUL, 24, 1.1)])
-ring('tomb', 5, 0, 56.8, turn=90, s=1.1)
+    ring('loculi', 5, b, 60, s=[.8, 1, 1], side=10 if b == 45 else 0)
 put('gateway', 54, -169.5, S, [1, 1, .82]); put('gateway', -9.5, -229.5, W, [1, 1, .84])
 
 # 6 the Ossuary ---------------------------------------------------------------------------------------------------
@@ -102,7 +104,7 @@ for b in (45, 135, 225, 315):
     ring('skullwall', 6, b, 68.5, s=[1.0, 1, 1.16])
 for b in (0, 90, 180, 270):
     ring('ossarch', 6, b, 67.5, s=[1, 1, .95])
-put('chandelier', 54, 0, 0, [1.25, 1.25, .955], [((0, 0, 13), WARM, 40, 2.2)])
+put('chandelier', 54, 0, 0, 1, [((0, 0, 9), WARM, 34, 1.5)])
 put('roundel', 54, 0, -90, 1.2)
 ring('candles', 6, 22, 64, s=1.2, lights=[((0, -1.5, 5), WARM, 26, 1.4)])
 
@@ -121,12 +123,12 @@ put('gateway', 54, 174, N, [1, 1, .82]); put('gateway', -20.5, 229.5, W, [1, 1, 
 
 # 8 the Sanctum -----------------------------------------------------------------------------------------------------
 put('candles', 188.5, -50, -40, 1.3); OUT[-1]['lod'] = 'fine'
-put('crownskull', 204.5, -65.5, N - 30, 1.08, [((0, -15, 14), '#8FD3CC', 32, .65)])  # turned to the way in
+put('crownskull', 205.5, -68, N - 24, 1.17, [((-3, -14, 16), '#E8D6B4', 32, 1.0)])  # turned to the way in
 put('library', 206, 55.5, S, [1.1, 1, 1.1], [((17, -13, 8), WARM, 22, 1.1)])
 put('mourner_02', 226.5, -54, -12, 1.2)
 for b in (135, 225, 315):
     ring('loculi', 8, b, 57.5, s=[1.05, 1, 1])
-ring('knight', 8, 33, 56.5, s=.92)
+ring('knight', 8, 33, 54, s=.8)  # (lower and nearer: his brow and crown stood in the ceiling, only the light of the visor came out)
 put('gateway', 264, 0, E, [1, 1, .84]); put('gateway', 141, 0, W, [1, 1, .84])
 put('roundel', 202.5, 0, 0, 1)
 

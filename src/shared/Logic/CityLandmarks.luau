@@ -13,6 +13,7 @@ local CityLandmarks = {}
 export type Landmark = {
 	id: string,
 	nameKey: string,
+	art: string?, -- its picture (Data/MapLandmarks)
 	x: number,
 	z: number,
 	major: boolean,
@@ -53,6 +54,7 @@ function CityLandmarks.list(): { Landmark }
 			local landmark: Landmark = {
 				id = def.id,
 				nameKey = def.nameKey,
+				art = def.art,
 				x = special.x,
 				z = special.z,
 				major = def.major == true,

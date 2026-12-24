@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local State = require(script.Parent.Parent.Parent.State)
 local StatsBook = require(ReplicatedStorage.Shared.Logic.StatsBook)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -36,13 +37,20 @@ export type Ctx = {
 
 local Context = {}
 
--- The tabs' glyphs (Logic/StatsBook.TABS).
+-- The tabs' pictures and their plain glyphs (Logic/StatsBook.TABS).
+Context.TAB_ART = table.freeze({
+	combat = UiArt.hudIcon("attack"),
+	bestiary = UiArt.hudIcon("bestiary"),
+	explore = UiArt.hudIcon("map"),
+	craft = UiArt.hudIcon("craft"),
+	social = UiArt.hudIcon("friends"),
+} :: { [string]: string })
 Context.TAB_GLYPH = table.freeze({
-	combat = "⚔",
-	bestiary = "◆", -- powroty/bestiariusz: 🐺 is the beasts' sign on the tiles
+	combat = "▲",
+	bestiary = "◆",
 	explore = "◎",
-	craft = "⚒",
-	social = "☺",
+	craft = "■",
+	social = "●",
 } :: { [string]: string })
 
 -- The bestiary entry of a focus "best:<id>" (nil for anything else).

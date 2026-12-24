@@ -655,7 +655,14 @@ function TownTerrain.materialAt(
 		return "Rock"
 	end
 	if inside then
-		return hit(GARDENS, x, z) or hit(CEMETERY, x, z) or LAWN
+		-- miasto R31: slabs before the town houses, packed earth round the cottages and workshops
+		local apron, lot = LotPads.apron(TownTerrain.pads(), x, z)
+		local style = apron and city.lots[lot].style
+		local bare = if style == "cottage" or style == "craft" then "Ground" else "Pavement"
+		if apron == "front" then
+			return bare
+		end
+		return hit(GARDENS, x, z) or hit(CEMETERY, x, z) or (if apron then bare else LAWN)
 	end
 	local dWall = TownGeom.edgeDist(city.wall, x, z)
 	if math.abs(dWall - T.moat.center) < T.moat.half then

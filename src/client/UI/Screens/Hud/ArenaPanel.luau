@@ -55,6 +55,7 @@ local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -301,7 +302,7 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 		Visible = canFlag,
 		Text = scope:Computed(function(use): string
-			return if use(flagShown) then "" else "□"
+			return if use(flagShown) or UiArtState.waiting(use, flagArt) then "" else "□"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Body,

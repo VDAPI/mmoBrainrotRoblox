@@ -595,7 +595,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				table.insert(materials, w)
 			end
 		end
-		T.expect(TextCaps.width(`◉ {Format.number(dearest)}`, 20) <= C.gold).toBe(true)
+		-- 2026-12-24: the coin is a picture (Components/LeadIcon: TextSize + 4, a gap of 4)
+		T.expect(TextCaps.width(Format.number(dearest), 20) + 20 + 4 + 4 <= C.gold).toBe(true)
 		for _, case in cases("blacksmith", GearLayout.tabsTop(true), true) do
 			local c = GearLayout.smithCraft(case.area)
 			check(case, { list = c.list })
@@ -650,7 +651,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })
 		end
 		-- the gold left the materials' line for the name's
-		T.expect(string.find(source, "local parts = { `◉", 1, true)).toBe(nil)
+		T.expect(string.find(source, "local parts = { `{Format.number(", 1, true)).toBe(nil)
 	end)
 
 	T.it("the anvil tabs: why the pinned button is greyed out, else its price, stands left of it", function()
@@ -663,10 +664,13 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		T.expect(string.find(picker, "UDim2.new(1, -use(props.Inset), 1, 0)", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(picker, "TextSize = Theme.TextSize.Small", 1, true) ~= nil).toBe(true)
 		-- the price as Picker.price writes it: the gold, then each material with how many it takes
-		T.expect(string.find(picker, "◉ {Format.number(cost.gold)}", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(picker, "{Format.number(cost.gold)}", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(picker, "{ItemText.get(use, material.id)} ×{material.n}", 1, true) ~= nil).toBe(true)
+		-- 2026-12-24: the coin before it is a picture (Components/LeadIcon), so the text has COIN less room
+		local COIN = 17 + 4 + 4
+		T.expect(string.find(picker, 'Currency = "gold"', 1, true) ~= nil).toBe(true)
 		local function price(lang: string, cost: { gold: number, materials: { { id: string, n: number } } }): string
-			local parts = { `◉ {Format.number(cost.gold)}` }
+			local parts = { Format.number(cost.gold) }
 			for _, material in cost.materials do
 				table.insert(parts, `{ItemName.get(lang, material.id)} ×{material.n}`)
 			end
@@ -755,7 +759,10 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 						table.insert(texts, text)
 					end
 					for _, cost in tab.costs do
-						table.insert(texts, price(lang, cost))
+						local text = price(lang, cost)
+						T.expect({ case.name, lang, text, TextCaps.lines(text, 17, room - COIN) <= 2 })
+							.toEqual({ case.name, lang, text, true })
+						checked += 1
 					end
 					for _, text in texts do
 						T.expect({ case.name, lang, text, TextCaps.lines(text, 17, room) <= 2 })

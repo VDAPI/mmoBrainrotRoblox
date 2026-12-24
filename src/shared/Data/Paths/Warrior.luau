@@ -54,7 +54,7 @@ local function skill(dir: string, skillId: string, glyph: string?): PathNode
 		kind = "skill",
 		maxRank = 1,
 		skill = skillId,
-		glyph = if def then def.glyph else glyph or "⚔",
+		glyph = if def then def.glyph else glyph or "⇔",
 		nameKey = `skill.{skillId}.name`,
 		descKey = `skill.{skillId}.desc`,
 	}
@@ -141,19 +141,19 @@ local G, B, C = "guardian", "berserker", "champion"
 -- GUARDIAN -------------------------------------------------------------------------------------------------------
 local guardianTrunk = trunk({
 	{
-		node(G, "frontline", "passive", 3, "🚩", {
+		node(G, "frontline", "passive", 3, "▲", {
 			values = { frontline = { 1.5, 3.5 } },
 			passive = { hooks = { guardPerEnemy = "frontline" } },
 		}),
 	},
 	{
-		node(G, "menace", "passive", 3, "☠", {
+		node(G, "menace", "passive", 3, "∅", {
 			values = { menaceThreat = { 30, 100 }, menaceDamage = { 2, 6 } },
 			passive = { hooks = { threat = "menaceThreat", damagePerEnemy = "menaceDamage" } },
 		}),
 	},
 	{
-		node(G, "vow", "modify", 3, "✋", {
+		node(G, "vow", "modify", 3, "□", {
 			values = { vow = { 4, 8 } },
 			modify = {
 				skill = "taunt",
@@ -171,7 +171,7 @@ local guardianTrunk = trunk({
 	{ skill(G, "lastBastion") },
 	{
 		-- PROJEKT §3.1: rank 5 also cuts Last Bastion's cooldown once per 60 s; linear here (6 -> 30 s), WPISY.md
-		node(G, "grit", "passive", 5, "✊", {
+		node(G, "grit", "passive", 5, "▣", {
 			values = { grit = { 4, 12 }, gritBastion = { 6, 30 } },
 			passive = { hooks = { lastStand = "grit", gritBastion = "gritBastion" } },
 		}),
@@ -198,30 +198,30 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 			}),
 			SHIELD
 		),
-		node(G, "stance", "passive", 3, "⛰", {
+		node(G, "stance", "passive", 3, "△", {
 			values = { stillStance = { 4, 10 } },
 			passive = { hooks = { stillStance = "stillStance" } },
 		}),
 	},
 	{
-		node(G, "ironAnswer", "passive", 3, "⚒", {
+		node(G, "ironAnswer", "passive", 3, "┳", {
 			values = { ironAnswer = { 10, 30 } },
 			passive = { hooks = { ironAnswer = "ironAnswer" } },
 		}),
 	},
 	{
-		node(G, "unyielding", "passive", 1, "🗿", {
+		node(G, "unyielding", "passive", 1, "△", {
 			values = { unyielding = 1 },
 			passive = { hooks = { bastionUnyielding = "unyielding" } },
 		}),
 	},
 	{
-		node(G, "vigil", "modify", 3, "⌛", {
+		node(G, "vigil", "modify", 3, "∞", {
 			values = { vigil = { 0.9, 0.7 } },
 			modify = { skill = "lastBastion", bp = { mul = { cooldown = ref("vigil") } } },
 		}),
 		needs(
-			node(G, "spikedShield", "passive", 3, "✴", {
+			node(G, "spikedShield", "passive", 3, "✽", {
 				values = { spiked = { 20, 60 } },
 				passive = { hooks = { blockThorns = "spiked" } },
 			}),
@@ -240,7 +240,7 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 	{
 		-- Shield Wall is the one-handed U; with a two-handed weapon the node shortens Last Bastion instead
-		node(G, "citadel", "modify", 5, "🏰", {
+		node(G, "citadel", "modify", 5, "∏", {
 			values = { citadel = { 0.95, 0.75 }, wallStance = 4 },
 			modify = { skill = "shieldWall", bp = { mul = { cooldown = ref("citadel") } } },
 			passive = { hooks = { wallStance = "wallStance" } },
@@ -269,7 +269,7 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 		}),
 	},
 	{
-		node(G, "lastRedoubt", "passive", 1, "🧱", {
+		node(G, "lastRedoubt", "passive", 1, "▩", {
 			-- redoubtCd: the shared lock of every 1 HP save (Data/WarriorRules.lastStand), read for the text
 			values = { redoubtCd = WarriorRules.lastStand.lock, redoubt = 1 },
 			passive = { hooks = { lastStandShared = "redoubtCd", redoubtBastion = "redoubt" } },
@@ -277,9 +277,9 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 })
 
-local keeper = branch(G, "keeper", "🛡", "path.weapon.onehand", {
+local keeper = branch(G, "keeper", "⬢", "path.weapon.onehand", {
 	{
-		node(G, "cover", "aura", 3, "🛡", {
+		node(G, "cover", "aura", 3, "⬢", {
 			values = { cover = { 4, 10 } },
 			aura = { category = "allyGuard", stats = { value = "cover" }, radius = 15, shape = "behind" },
 		}),
@@ -313,7 +313,7 @@ local keeper = branch(G, "keeper", "🛡", "path.weapon.onehand", {
 	},
 	{
 		needs(
-			node(G, "martyr", "passive", 3, "💔", {
+			node(G, "martyr", "passive", 3, "♡", {
 				values = { martyr = { 5, 15 } },
 				passive = { hooks = { interceptMitigation = "martyr" } },
 			}),
@@ -331,7 +331,7 @@ local keeper = branch(G, "keeper", "🛡", "path.weapon.onehand", {
 	},
 	{
 		needs(
-			node(G, "retribution", "passive", 3, "✴", {
+			node(G, "retribution", "passive", 3, "✽", {
 				values = { retribution = { 10, 30 } },
 				passive = { hooks = { interceptThorns = "retribution" } },
 			}),
@@ -359,32 +359,32 @@ local keeper = branch(G, "keeper", "🛡", "path.weapon.onehand", {
 		}),
 	},
 	{
-		node(G, "valor", "passive", 5, "❣", {
+		node(G, "valor", "passive", 5, "♡", {
 			values = { valor = { 0.2, 1 } },
 			passive = { hooks = { guardRegen = "valor" } },
 		}),
 	},
 	{
-		node(G, "twoWards", "passive", 3, "🤝", {
+		node(G, "twoWards", "passive", 3, "∴", {
 			values = { wardSecond = { 10, 15 } },
 			passive = { hooks = { wardSecond = "wardSecond" } },
 		}),
-		node(G, "armorBond", "passive", 3, "⛓", {
+		node(G, "armorBond", "passive", 3, "〓", {
 			values = { wardArmor = { 20, 50 } },
 			passive = { hooks = { wardArmor = "wardArmor" } },
 		}),
 	},
 	{
-		node(G, "lastSacrifice", "passive", 1, "🎖", {
+		node(G, "lastSacrifice", "passive", 1, "★", {
 			values = { wardSave = 90 },
 			passive = { hooks = { wardSave = "wardSave" } },
 		}),
 	},
 })
 
-local standard = branch(G, "standard", "🚩", nil, {
+local standard = branch(G, "standard", "▲", nil, {
 	{
-		node(G, "command", "modify", 3, "🗣", {
+		node(G, "command", "modify", 3, "♪", {
 			values = { command = { 2, 5 } },
 			modify = {
 				skill = "battleCry",
@@ -430,7 +430,7 @@ local standard = branch(G, "standard", "🚩", nil, {
 	},
 	{
 		needs(
-			node(G, "colours", "modify", 3, "🚩", {
+			node(G, "colours", "modify", 3, "▲", {
 				values = { colours = { 2, 6 }, coloursRadius = { 2, 6 } },
 				modify = {
 					skill = "warBanner",
@@ -443,7 +443,7 @@ local standard = branch(G, "standard", "🚩", nil, {
 	{ skill(G, "advanceOrder") },
 	{
 		needs(
-			node(G, "inspire", "modify", 3, "💫", {
+			node(G, "inspire", "modify", 3, "✽", {
 				values = { inspire = { 2, 5 } },
 				modify = {
 					skill = "warBanner",
@@ -461,7 +461,7 @@ local standard = branch(G, "standard", "🚩", nil, {
 			}),
 			ONEHAND
 		),
-		node(G, "glory", "modify", 3, "☀", {
+		node(G, "glory", "modify", 3, "⊙", {
 			values = { glory = { 2, 6 } },
 			modify = { skill = "advanceOrder", bp = { add = { effectDuration = ref("glory") } } },
 		}),
@@ -489,19 +489,19 @@ local standard = branch(G, "standard", "🚩", nil, {
 	},
 	{
 		needs(
-			node(G, "drill", "modify", 3, "⚒", {
+			node(G, "drill", "modify", 3, "┳", {
 				values = { drill = { 0.95, 0.85 } },
 				modify = { skill = "warBanner", bp = { mul = { cooldown = ref("drill") } } },
 			}),
 			ONEHAND
 		),
-		node(G, "breath", "modify", 3, "☁", {
+		node(G, "breath", "modify", 3, "〜", {
 			values = { breath = { 0.9, 0.7 } },
 			modify = { skill = "battleCry", bp = { mul = { cost = ref("breath") } } },
 		}),
 	},
 	{
-		node(G, "standardSave", "passive", 1, "🎌", {
+		node(G, "standardSave", "passive", 1, "▲", {
 			values = { standardSave = 1 },
 			passive = { hooks = { allySave = "standardSave" } },
 		}),
@@ -526,7 +526,7 @@ local berserkerTrunk = trunk({
 		}),
 	},
 	{
-		node(B, "wounds", "passive", 3, "♦", {
+		node(B, "wounds", "passive", 3, "◆", {
 			values = { wounds = { 10, 30 } },
 			passive = { hooks = { bleedDamage = "wounds" } },
 		}),
@@ -536,7 +536,7 @@ local berserkerTrunk = trunk({
 			values = { amok = { 1, 3 } },
 			passive = { hooks = { furyDecay = "amok" } },
 		}),
-		node(B, "bloodWave", "passive", 3, "🌊", {
+		node(B, "bloodWave", "passive", 3, "≈", {
 			values = { bloodWave = { 1, 3 } },
 			passive = { hooks = { killFury = "bloodWave" } },
 		}),
@@ -544,14 +544,14 @@ local berserkerTrunk = trunk({
 	-- PROJEKT §8.3: Carnage without the two-handed requirement
 	{ skill(B, "carnage") },
 	{
-		node(B, "drinker", "passive", 5, "⚗", {
+		node(B, "drinker", "passive", 5, "◊", {
 			values = { drinker = { 1, 4 } },
 			passive = { hooks = { killHeal = "drinker" } },
 		}),
 	},
 })
 
-local hurricane = branch(B, "hurricane", "🌀", nil, {
+local hurricane = branch(B, "hurricane", "∮", nil, {
 	{
 		node(B, "wideSwing", "passive", 3, "◯", {
 			values = { wideSwing = { 10, 30 }, wideFury = 1 },
@@ -559,34 +559,34 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 		}),
 	},
 	{
-		node(B, "centrifugal", "passive", 3, "🔄", {
+		node(B, "centrifugal", "passive", 3, "⇄", {
 			values = { centrifugal = { 2, 4 } },
 			passive = { hooks = { areaPull = "centrifugal" } },
 		}),
-		node(B, "laceration", "passive", 3, "✂", {
+		node(B, "laceration", "passive", 3, "≫", {
 			values = { laceration = { 20, 50 } },
 			passive = { hooks = { areaBleed = "laceration" } },
 		}),
 	},
 	{
-		node(B, "rhythm", "passive", 3, "🎵", {
+		node(B, "rhythm", "passive", 3, "♪", {
 			values = { rhythm = { 0.5, 1.5 } },
 			passive = { hooks = { furySpeed = "rhythm" } },
 		}),
 	},
 	{
-		node(B, "furyWhirl", "passive", 1, "🌀", {
+		node(B, "furyWhirl", "passive", 1, "∮", {
 			-- 60 -> 15 (2026-12-16): T-SK3 of the Hurricane reference at 95 <= areaCap (the cleave runs at full Fury)
 			values = { furyWhirl = 15 },
 			passive = { hooks = { furyCleave = "furyWhirl" } },
 		}),
 	},
 	{
-		node(B, "relentless", "passive", 3, "🛡", {
+		node(B, "relentless", "passive", 3, "⬢", {
 			values = { relentless = { 5, 15 } },
 			passive = { hooks = { furyGuard = "relentless" } },
 		}),
-		node(B, "bloodfury", "passive", 3, "♥", {
+		node(B, "bloodfury", "passive", 3, "♡", {
 			values = { bloodfury = { 0.3, 1 } },
 			passive = { hooks = { furyLifesteal = "bloodfury" } },
 		}),
@@ -607,7 +607,7 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 		}),
 	},
 	{
-		node(B, "endlessCarnage", "modify", 5, "☄", {
+		node(B, "endlessCarnage", "modify", 5, "↘", {
 			values = { endless = { 0.2, 1 }, endlessMax = 5 },
 			modify = {
 				skill = "carnage",
@@ -626,13 +626,13 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 			values = { eyeOfStorm = { 2, 5 } },
 			passive = { hooks = { loneTargetRelief = "eyeOfStorm" } },
 		}),
-		node(B, "stormOfSteel", "passive", 3, "⚔", {
+		node(B, "stormOfSteel", "passive", 3, "⇔", {
 			values = { stormOfSteel = { 0.5, 1.5 } },
 			passive = { hooks = { damagePerEnemy = "stormOfSteel" } },
 		}),
 	},
 	{
-		node(B, "steelHurricane", "passive", 1, "🌪", {
+		node(B, "steelHurricane", "passive", 1, "∮", {
 			-- 60 -> 20 (2026-12-16): T-SK3 of the Hurricane reference at 95 <= areaCap (the wave runs at full Fury)
 			values = { furyWave = 20 },
 			passive = { hooks = { furyWave = "furyWave" } },
@@ -640,7 +640,7 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 })
 
-local butcher = branch(B, "butcher", "🩸", nil, {
+local butcher = branch(B, "butcher", "◊", nil, {
 	{
 		node(B, "rendingCuts", "passive", 3, "≈", {
 			-- { 1, 3 } -> 1 at every rank (2026-12-16): bleeds tick every second, so +2 s was +40 % on Rend's 6 s bleed
@@ -651,34 +651,34 @@ local butcher = branch(B, "butcher", "🩸", nil, {
 		}),
 	},
 	{
-		node(B, "openWounds", "passive", 3, "✂", {
+		node(B, "openWounds", "passive", 3, "≫", {
 			values = { openWounds = { 10, 25 } },
 			passive = { hooks = { bleedDamage = "openWounds" } },
 		}),
-		node(B, "bloodPlague", "passive", 3, "☣", {
+		node(B, "bloodPlague", "passive", 3, "◉", {
 			values = { bloodPlague = { 1, 2 } },
 			passive = { hooks = { bleedSpread = "bloodPlague" } },
 		}),
 	},
 	{
-		node(B, "tasteOfBlood", "passive", 3, "♥", {
+		node(B, "tasteOfBlood", "passive", 3, "♡", {
 			values = { tasteOfBlood = { 1, 2 } },
 			passive = { hooks = { bleedLifesteal = "tasteOfBlood" } },
 		}),
 	},
 	{
-		node(B, "outpour", "passive", 1, "💧", {
+		node(B, "outpour", "passive", 1, "◊", {
 			-- outpour: the stacks of the player's bleeds on one target that set off the burst (WarriorService.burst)
 			values = { outpour = 3, outpourSplash = WarriorRules.bleedBurst.splash * 100 },
 			passive = { hooks = { bleedBurst = "outpour" } },
 		}),
 	},
 	{
-		node(B, "bloodthirsty", "passive", 3, "⚱", {
+		node(B, "bloodthirsty", "passive", 3, "▽", {
 			values = { bloodthirsty = { 10, 30 } },
 			passive = { hooks = { bleedBurstHeal = "bloodthirsty" } },
 		}),
-		node(B, "deepWound", "passive", 3, "♦", {
+		node(B, "deepWound", "passive", 3, "◆", {
 			values = { deepWound = { 20, 50 } },
 			passive = { hooks = { bleedBurstRebleed = "deepWound" } },
 		}),
@@ -696,23 +696,23 @@ local butcher = branch(B, "butcher", "🩸", nil, {
 		}),
 	},
 	{
-		node(B, "bloodthirst", "passive", 5, "⚰", {
+		node(B, "bloodthirst", "passive", 5, "∅", {
 			values = { bloodthirst = { 1, 3 } },
 			passive = { hooks = { bleedStackDamage = "bloodthirst" } },
 		}),
 	},
 	{
-		node(B, "infection", "passive", 3, "☣", {
+		node(B, "infection", "passive", 3, "◉", {
 			values = { infection = { 33, 100 } },
 			passive = { hooks = { bleedExtraChance = "infection" } },
 		}),
-		node(B, "bloodletting", "passive", 3, "⚕", {
+		node(B, "bloodletting", "passive", 3, "♡", {
 			values = { bloodletting = { 5, 15 } },
 			passive = { hooks = { healTakenRelief = "bloodletting" } },
 		}),
 	},
 	{
-		node(B, "riverOfBlood", "passive", 1, "🌊", {
+		node(B, "riverOfBlood", "passive", 1, "≈", {
 			values = { riverOfBlood = 1 },
 			passive = { hooks = { bleedBurstStun = "riverOfBlood" } },
 		}),
@@ -722,14 +722,14 @@ local butcher = branch(B, "butcher", "🩸", nil, {
 -- CHAMPION -------------------------------------------------------------------------------------------------------
 local championTrunk = trunk({
 	{
-		node(C, "faceToFace", "passive", 3, "⚔", {
+		node(C, "faceToFace", "passive", 3, "⇔", {
 			-- one hook: % more damage to the Challenged and % less from it (Logic/WarriorHooks.challengedPct)
 			values = { faceToFace = { 3, 8 } },
 			passive = { hooks = { challenged = "faceToFace" } },
 		}),
 	},
 	{
-		node(C, "executioner", "passive", 3, "⚰", {
+		node(C, "executioner", "passive", 3, "∅", {
 			values = { executioner = { 5, 15 } },
 			passive = { hooks = { executioner = "executioner" } },
 		}),
@@ -740,7 +740,7 @@ local championTrunk = trunk({
 			passive = { hooks = { challengedCritCharge = "quickFeet" } },
 		}),
 		-- Crushing Blow (one-handed) or Sunder (two-handed) also weakens the target's attack
-		node(C, "disarm", "modify", 3, "✋", {
+		node(C, "disarm", "modify", 3, "□", {
 			values = { disarm = { 5, 15 } },
 			modify = {
 				skill = "crushingBlow",
@@ -769,10 +769,10 @@ local championTrunk = trunk({
 		}),
 	},
 	-- Duel: the skill comes with the drzewka hooks session (Data/Skills/Warrior); the node only names it
-	{ skill(C, "duel", "⚔") },
+	{ skill(C, "duel", "⇔") },
 	{
 		-- Execute's finisher threshold (two-handed); Vindicate gets a finisher of its own (one-handed)
-		node(C, "reaper", "modify", 5, "⚕", {
+		node(C, "reaper", "modify", 5, "♡", {
 			values = { reaper = { 31, 35 } },
 			modify = { skill = "vindicate", bp = { finisher = { hp = ref("reaper"), mul = 1.5 } } },
 			variants = {
@@ -782,9 +782,9 @@ local championTrunk = trunk({
 	},
 })
 
-local slayer = branch(C, "slayer", "👑", nil, {
+local slayer = branch(C, "slayer", "❖", nil, {
 	{
-		node(C, "giantSlayer", "passive", 3, "👑", {
+		node(C, "giantSlayer", "passive", 3, "❖", {
 			values = { giantSlayer = { 3, 9 }, bossRamp = 1 },
 			passive = {
 				hooks = { bossDamage = "giantSlayer", eliteDamage = "giantSlayer", bossRamp = "bossRamp" },
@@ -796,13 +796,13 @@ local slayer = branch(C, "slayer", "👑", nil, {
 			values = { weakSpot = { 1, 2 } },
 			passive = { hooks = { challengedArmorShred = "weakSpot" } },
 		}),
-		node(C, "patience", "passive", 3, "⌛", {
+		node(C, "patience", "passive", 3, "∞", {
 			values = { patience = { 25, 50 } },
 			passive = { hooks = { dodgeZoneStrike = "patience" } },
 		}),
 	},
 	{
-		node(C, "armorCrush", "modify", 3, "⛏", {
+		node(C, "armorCrush", "modify", 3, "⌒", {
 			values = { armorCrush = { 2, 6 } },
 			modify = { skill = "crushingBlow", bp = { add = { armorBreakDuration = ref("armorCrush") } } },
 			variants = {
@@ -814,17 +814,17 @@ local slayer = branch(C, "slayer", "👑", nil, {
 		}),
 	},
 	{
-		node(C, "fatesVerdict", "passive", 1, "⚖", {
+		node(C, "fatesVerdict", "passive", 1, "±", {
 			values = { fatesVerdict = 10 },
 			passive = { hooks = { finisherReset = "fatesVerdict" } },
 		}),
 	},
 	{
-		node(C, "unbending", "passive", 3, "⛰", {
+		node(C, "unbending", "passive", 3, "△", {
 			values = { unbending = { 5, 15 } },
 			passive = { hooks = { bossCcReduce = "unbending" } },
 		}),
-		node(C, "vengeance", "passive", 3, "☠", {
+		node(C, "vengeance", "passive", 3, "∅", {
 			values = { vengeance = { 10, 25 } },
 			passive = { hooks = { zoneHitDamage = "vengeance" } },
 		}),
@@ -849,7 +849,7 @@ local slayer = branch(C, "slayer", "👑", nil, {
 		}),
 	},
 	{
-		node(C, "quickRamp", "passive", 3, "⏩", {
+		node(C, "quickRamp", "passive", 3, "»", {
 			values = { quickRamp = { 0.33, 1 } },
 			passive = { hooks = { titanInterval = "quickRamp" } },
 		}),
@@ -859,16 +859,16 @@ local slayer = branch(C, "slayer", "👑", nil, {
 		}),
 	},
 	{
-		node(C, "finalBlow", "passive", 1, "💥", {
+		node(C, "finalBlow", "passive", 1, "✽", {
 			values = { finalBlow = 1 },
 			passive = { hooks = { titanCrit = "finalBlow" } },
 		}),
 	},
 })
 
-local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
+local gladiator = branch(C, "gladiator", "↗", "path.weapon.shield", {
 	{
-		node(C, "interrupt", "passive", 3, "✋", {
+		node(C, "interrupt", "passive", 3, "□", {
 			values = { interrupt = { 1, 3 } },
 			passive = { hooks = { interruptLock = "interrupt" } },
 		}),
@@ -881,13 +881,13 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 			}),
 			SHIELD
 		),
-		node(C, "sidestep", "passive", 3, "↪", {
+		node(C, "sidestep", "passive", 3, "⇨", {
 			values = { sidestep = { 0.5, 1.5 } },
 			passive = { hooks = { chargeAway = "sidestep" } },
 		}),
 	},
 	{
-		node(C, "willToFight", "passive", 3, "✊", {
+		node(C, "willToFight", "passive", 3, "▣", {
 			values = { willToFight = { 8, 20 } },
 			passive = { hooks = { ccReduce = "willToFight" } },
 		}),
@@ -899,7 +899,7 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 		}),
 	},
 	{
-		node(C, "bloodyDuel", "passive", 3, "♥", {
+		node(C, "bloodyDuel", "passive", 3, "♡", {
 			values = { bloodyDuel = { 15, 30 } },
 			passive = { hooks = { challengedHealCut = "bloodyDuel" } },
 		}),
@@ -921,23 +921,23 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 		}),
 	},
 	{
-		node(C, "bloodOnSand", "passive", 5, "❣", {
+		node(C, "bloodOnSand", "passive", 5, "♡", {
 			values = { bloodOnSand = { 1, 5 } },
 			passive = { hooks = { ccHeal = "bloodOnSand" } },
 		}),
 	},
 	{
-		node(C, "arenaMaster", "passive", 3, "⚔", {
+		node(C, "arenaMaster", "passive", 3, "⇔", {
 			values = { arenaMaster = { 0.6, 0.8 } },
 			passive = { hooks = { soloArenaTwo = "arenaMaster" } },
 		}),
-		node(C, "loneWolf", "passive", 3, "🐺", {
+		node(C, "loneWolf", "passive", 3, "◆", {
 			values = { loneWolf = { 4, 10 } },
 			passive = { hooks = { soloArenaRelief = "loneWolf" } },
 		}),
 	},
 	{
-		node(C, "lastWord", "passive", 1, "🗝", {
+		node(C, "lastWord", "passive", 1, "¬", {
 			values = { lastWordCd = WarriorRules.lastStand.lock, lastWord = 1.5 },
 			passive = { hooks = { lastStandShared = "lastWordCd", lastWordImmune = "lastWord" } },
 		}),

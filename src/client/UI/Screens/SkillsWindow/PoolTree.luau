@@ -15,6 +15,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Actions = require(script.Parent.Actions)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
@@ -39,16 +40,16 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local PoolTree = {}
 
--- Icons of the role columns (the phone's column heads; the PC shows the role names).
-PoolTree.ROLE_GLYPH = table.freeze({
-	S = "🎯",
-	A = "✽",
-	K = "🌀",
-	O = "🛡",
-	P = "❖",
-	U = "☄",
-	C = "⚜",
-})
+-- Pictures of the role columns (the phone's column heads; the PC shows the role names) with their plain signs.
+PoolTree.ROLE_ICON = table.freeze({
+	S = table.freeze({ art = UiArt.hudIcon("target"), glyph = "◎" }),
+	A = table.freeze({ art = UiArt.hudIcon("sk_whirl"), glyph = "✽" }),
+	K = table.freeze({ art = UiArt.effect("stun"), glyph = "∮" }),
+	O = table.freeze({ art = UiArt.hudIcon("sk_shield"), glyph = "⬢" }),
+	P = table.freeze({ art = UiArt.hudIcon("book"), glyph = "≡" }),
+	U = table.freeze({ art = UiArt.hudIcon("crown"), glyph = "❖" }),
+	C = table.freeze({ art = UiArt.hudIcon("character"), glyph = "★" }),
+}) :: { [string]: { art: string, glyph: string } }
 
 type Geometry = { tile: number, column: number, level: number, row: number, empty: number, head: number }
 
@@ -138,7 +139,7 @@ function PoolTree.tile(
 		Plus = tile.buyable,
 		Mark = bpMark(tile),
 		Slot = if passive then nil else tile.onBar,
-		Lock = if tile.locked then `🔒{tile.unlock}` else nil,
+		Lock = if tile.locked then tostring(tile.unlock) else nil,
 		Caption = caption(tile),
 		Tooltip = if tile.weaponError
 			then `{name}\n{SkillInfo.short(use, skill, tile.rank)}\n{Text.get(use, tile.weaponError)}`
@@ -301,6 +302,7 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 			local roleName = Text.get(use, `skills.role.{column}`)
 			local x = geometry.level + (i - 0.5) * geometry.column
 			local lower = not touch and i % 2 == 0
+			local roleIcon = if touch then PoolTree.ROLE_ICON[column] else nil
 			local head = s:New("TextLabel")({
 				Name = column,
 				AnchorPoint = Vector2.new(0.5, 0),
@@ -309,11 +311,22 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 					then UDim2.fromOffset(geometry.column - 4, geometry.head)
 					else UDim2.fromOffset(PoolTree.HEAD_WIDTH, HEAD_LINE),
 				BackgroundTransparency = 1,
-				Text = if touch then PoolTree.ROLE_GLYPH[column] or column else roleName,
+				Text = if roleIcon then "" elseif touch then column else roleName,
 				TextSize = if touch then Theme.TextSize.Body else Theme.TextSize.Caption,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = Theme.Paper.Label,
+				[Children] = if roleIcon
+					then ArtIcon(s, {
+						Key = roleIcon.art,
+						Glyph = roleIcon.glyph,
+						GlyphColor = Theme.Paper.Label,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(26, 26),
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+					})
+					else nil,
 			})
 			Tooltip.attach(s, head :: GuiObject, roleName)
 			table.insert(heads, head)

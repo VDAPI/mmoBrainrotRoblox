@@ -49,6 +49,7 @@ local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local PartyController = {
 	Name = "PartyController",
@@ -94,6 +95,7 @@ local function showInvite(fromName: string, seconds: number, userId: number?, le
 	PartyController.Inviter:set(who)
 	invite = Prompt.push({
 		class = "partyInvite",
+		art = UiArt.hudIcon("party"),
 		icon = "◆",
 		seconds = seconds,
 		line = function(use: Fusion.Use, left: number): string

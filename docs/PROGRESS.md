@@ -62,6 +62,8 @@
   Studio. Czeka import 7 FBX (tam lista i kroki); do tego czasu te modele grają po staremu.
 - **Kurhan Hrimvalda (bossy R04, 2026-12-23):** miejsce bossa świata na (680, 304) w kodzie; do importu
   `art/zespol/bossy/do_importu/world_hrimvald_barrow_01.glb` (`CO-WGRAC-bossy-R04.txt`), do tego czasu proste trony z klocków. Nieobejrzane w Studio.
+- **Stroje startowe w kreatorze (2026-12-24):** kod gotowy; czekają import 16 map koloru (`starts_1..4.fbx` + `tools/studio/import_dyes.luau`; bez
+  nich strój ma barwy stroju klasy) i wgranie `ui_starters_01.png`, `ui_starters_02.png` (bez nich kafelki mają same nazwy). Nieobejrzane w Studio.
 - **Kreator, głowa B (2026-12-23):** komplet w grze i zaimportowany: 8 twarzy, 15 fryzur, 15 zarostów, 7 ozdób, 9 malunków, okno „Nowy
   bohater” i „Wygląd” (PC i telefon), miniatury. Nieobejrzane w Studio: światło, kadr i przejście podglądu, pokaz ataku z kamerą 9,4,
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
@@ -602,8 +604,9 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
-- **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` czekają na ponowny import
-  razem z tym kodem i na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
+- **Jaskinie R06** (2026-12-24): 8 paczek (`CO-WGRAC-jaskinie-R06.txt`) czeka na ponowny import i przegląd w grze; obrazy map Nory, Kopca i Kryjówki do odświeżenia.
+- **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` zaimportowane, czekają
+  na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
   `Kit.at`, drobne odsunięcia lokalne bez skali; pochodnia gracza, presety światła, druga Elita II w salach). Wiki sprawdzona
   `npm run check` w S148. Decyzje właściciela w

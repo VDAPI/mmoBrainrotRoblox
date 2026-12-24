@@ -179,15 +179,15 @@ local marksman: Types.DirectionDef = {
 			"choice",
 			{
 				node("marksman_patience", "○", { marksPatience = 1 }),
-				node("marksman_quickHand", "✋", { focusOnDisengage = 1 }),
+				node("marksman_quickHand", "□", { focusOnDisengage = 1 }),
 			},
 		},
 		{ "normal", { node("marksman_weakSpot", "⊙", { marksWeakSpot = 1 }) } },
 		{
 			"choice",
 			{
-				node("marksman_slayer", "👑", { focusBoss = 2 }),
-				node("marksman_executioner", "⚰", { marksExecutioner = 1 }),
+				node("marksman_slayer", "❖", { focusBoss = 2 }),
+				node("marksman_executioner", "∅", { marksExecutioner = 1 }),
 			},
 		},
 	}),
@@ -195,7 +195,7 @@ local marksman: Types.DirectionDef = {
 		branch(
 			M,
 			"kingslayer",
-			"👑",
+			"❖",
 			{
 				{ "normal", { node("marksman_kingsHead", "↗", { marksKingsArrow = 1 }) } },
 				{
@@ -205,15 +205,15 @@ local marksman: Types.DirectionDef = {
 						node("marksman_longBreath", "≈", { focusCharges = 3 }),
 					},
 				},
-				{ "normal", { node("marksman_splitArmor", "⚒", { marksSplitArmor = 1 }) } },
+				{ "normal", { node("marksman_splitArmor", "┳", { marksSplitArmor = 1 }) } },
 				{
 					"choice",
 					{
-						node("marksman_countdown", "⌛", { marksCountdown = 1 }),
-						node("marksman_verdict", "⚖", { marksVerdict = 1 }),
+						node("marksman_countdown", "∞", { marksCountdown = 1 }),
+						node("marksman_verdict", "±", { marksVerdict = 1 }),
 					},
 				},
-				{ "normal", { node("marksman_unshaken", "⛰", { marksUnmoved = 1 }) } },
+				{ "normal", { node("marksman_unshaken", "△", { marksUnmoved = 1 }) } },
 				{
 					"choice",
 					{
@@ -229,8 +229,8 @@ local marksman: Types.DirectionDef = {
 				{ disables = { nodes = { "marksman_countdown" } } }
 			)
 		),
-		branch(M, "bountyHunter", "⚜", {
-			{ "normal", { node("marksman_quarryTrail", "👁", { focusOnEliteHit = 1 }) } },
+		branch(M, "bountyHunter", "❖", {
+			{ "normal", { node("marksman_quarryTrail", "◉", { focusOnEliteHit = 1 }) } },
 			{
 				"choice",
 				{
@@ -238,12 +238,12 @@ local marksman: Types.DirectionDef = {
 					node("marksman_pursuit", "»", { pursuit = 40 }),
 				},
 			},
-			{ "normal", { node("marksman_trophies", "⚜", { trophies = 1 }) } },
+			{ "normal", { node("marksman_trophies", "❖", { trophies = 1 }) } },
 			{
 				"choice",
 				{
-					node("marksman_sighting", "⚠", { spotRare = 1 }),
-					node("marksman_partySpoils", "⚖", { trophyParty = 1 }),
+					node("marksman_sighting", "!", { spotRare = 1 }),
+					node("marksman_partySpoils", "±", { trophyParty = 1 }),
 				},
 			},
 			{ "normal", { node("marksman_hunterEye", "⊙", { hunterEye = 1 }) } },
@@ -254,7 +254,7 @@ local marksman: Types.DirectionDef = {
 					node("marksman_trophySeal", "▣", { trophySeal = 15 }),
 				},
 			},
-		}, keystone("marksman_contract", "✉", { contract = 40 })),
+		}, keystone("marksman_contract", "≡", { contract = 40 })),
 	},
 }
 
@@ -293,7 +293,7 @@ local trapper: Types.DirectionDef = {
 			{
 				node(
 					"trapper_venomTips",
-					"☠",
+					"∅",
 					{ venomTips = 1 },
 					{ variants = { { weapon = CROSSBOW, values = { venomTips = 2 } } } }
 				),
@@ -303,35 +303,35 @@ local trapper: Types.DirectionDef = {
 		{
 			"choice",
 			{
-				node("trapper_huntingGround", "⛺", { huntingGround = 30 }),
-				node("trapper_lure", "🌿", { snareLure = 6 }),
+				node("trapper_huntingGround", "∧", { huntingGround = 30 }),
+				node("trapper_lure", "♧", { snareLure = 6 }),
 			},
 		},
-		{ "normal", { node("trapper_contagion", "☣", { contagion = 1 }) } },
+		{ "normal", { node("trapper_contagion", "◉", { contagion = 1 }) } },
 		{
 			"choice",
 			{
-				node("trapper_thrift", "⚖", { thrift = 5 }),
-				node("trapper_toxicologist", "⚕", { toxicologist = 15 }),
+				node("trapper_thrift", "±", { thrift = 5 }),
+				node("trapper_toxicologist", "♡", { toxicologist = 15 }),
 			},
 		},
 	}),
 	branches = {
-		branch(T, "snarer", "⛓", {
+		branch(T, "snarer", "〓", {
 			{ "normal", { node("trapper_blastSnares", "✽", { snareBlast = 30 }) } },
 			{
 				"choice",
 				{
 					node("trapper_denseSnares", "⁜", { snareTriple = 3 }),
-					node("trapper_snareChain", "⛓", { snareChain = 1 }),
+					node("trapper_snareChain", "〓", { snareChain = 1 }),
 				},
 			},
-			{ "normal", { node("trapper_thornRain", "☂", { thornRain = 30 }) } },
+			{ "normal", { node("trapper_thornRain", "∷", { thornRain = 30 }) } },
 			{
 				"choice",
 				{
 					-- Entrapment: the old trap hook (Skills/Types/Movement.trap): + seconds of every trap's hold
-					node("trapper_entrapment", "⛓", { trapRootDuration = 1 }),
+					node("trapper_entrapment", "〓", { trapRootDuration = 1 }),
 					node("trapper_exposed", "◎", { snareExposed = 15 }),
 				},
 			},
@@ -341,13 +341,13 @@ local trapper: Types.DirectionDef = {
 			{
 				"choice",
 				{
-					node("trapper_fortress", "🛡", { snareFortress = 20 }),
+					node("trapper_fortress", "⬢", { snareFortress = 20 }),
 					node("trapper_mobileSnares", "⇐", { snareMobile = 1 }),
 				},
 			},
 		}, keystone("trapper_killingField", "◆", { snareRing = 1 })),
-		branch(T, "poisoner", "☠", {
-			{ "normal", { node("trapper_virulence", "⚗", { poisonCap = 8 }) } },
+		branch(T, "poisoner", "∅", {
+			{ "normal", { node("trapper_virulence", "◊", { poisonCap = 8 }) } },
 			{
 				"choice",
 				{
@@ -355,23 +355,23 @@ local trapper: Types.DirectionDef = {
 					node("trapper_paralysis", "≈", { paralysis = 30 }),
 				},
 			},
-			{ "normal", { node("trapper_toxicCloud", "☁", { toxicCloud = 1 }) } },
+			{ "normal", { node("trapper_toxicCloud", "〜", { toxicCloud = 1 }) } },
 			{
 				"choice",
 				{
-					node("trapper_epidemic", "☣", { epidemic = 3 }),
-					node("trapper_basilisk", "🐍", { basilisk = 1 }),
+					node("trapper_epidemic", "◉", { epidemic = 3 }),
+					node("trapper_basilisk", "∽", { basilisk = 1 }),
 				},
 			},
-			{ "normal", { node("trapper_corrosive", "⚗", { corrosive = 15 }) } },
+			{ "normal", { node("trapper_corrosive", "◊", { corrosive = 15 }) } },
 			{
 				"choice",
 				{
-					node("trapper_reaper", "⚰", { reaper = 2 }),
-					node("trapper_forestRemedy", "🌲", { forestCure = 3 }),
+					node("trapper_reaper", "∅", { reaper = 2 }),
+					node("trapper_forestRemedy", "♤", { forestCure = 3 }),
 				},
 			},
-		}, keystone("trapper_plague", "☣", { plague = 2 })),
+		}, keystone("trapper_plague", "◉", { plague = 2 })),
 	},
 }
 
@@ -410,8 +410,8 @@ local scout: Types.DirectionDef = {
 		{
 			"choice",
 			{
-				node("scout_vigilance", "⚠", { vigilance = 15 }),
-				node("scout_warning", "🛡", { warning = 15 }),
+				node("scout_vigilance", "!", { vigilance = 15 }),
+				node("scout_warning", "⬢", { warning = 15 }),
 			},
 		},
 		{ "skill", { skill(S, "drive") } },
@@ -430,14 +430,14 @@ local scout: Types.DirectionDef = {
 				"choice",
 				{
 					node("scout_whistle", "♬", { diveInterrupt = 1 }),
-					node("scout_guardFalcon", "🛡", { falconGuard = 15 }),
+					node("scout_guardFalcon", "⬢", { falconGuard = 15 }),
 				},
 			},
-			{ "normal", { node("scout_rallyingCry", "🚩", { nagCry = 15 }) } },
+			{ "normal", { node("scout_rallyingCry", "▲", { nagCry = 15 }) } },
 			{
 				"choice",
 				{
-					node("scout_quickMark", "⌛", { markFast = 50 }),
+					node("scout_quickMark", "∞", { markFast = 50 }),
 					node("scout_deepMark", "◉", { markDeep = 4 }),
 				},
 			},
@@ -449,8 +449,8 @@ local scout: Types.DirectionDef = {
 					node("scout_commander", "☆", { commander = 10 }),
 				},
 			},
-		}, keystone("scout_lordOfHunt", "👑", { sovereign = 15 })),
-		branch(S, "skirmisher", "〰", {
+		}, keystone("scout_lordOfHunt", "❖", { sovereign = 15 })),
+		branch(S, "skirmisher", "〜", {
 			{ "normal", { node("scout_momentum", "»", { momentum = 40 }) } },
 			{
 				"choice",
@@ -460,23 +460,23 @@ local scout: Types.DirectionDef = {
 					node("scout_shadowStep", "◐", { shadowStep = 1 }),
 				},
 			},
-			{ "normal", { node("scout_bindingShot", "⛓", { momentumRoot = 1 }) } },
+			{ "normal", { node("scout_bindingShot", "〓", { momentumRoot = 1 }) } },
 			{
 				"choice",
 				{
 					node("scout_decoy", "◇", { decoy = 2 }),
-					node("scout_torment", "⚕", { diveHealCut = 20 }),
+					node("scout_torment", "♡", { diveHealCut = 20 }),
 				},
 			},
-			{ "normal", { node("scout_lightFoot", "〰", { momentumOnDodge = 3 }) } },
+			{ "normal", { node("scout_lightFoot", "〜", { momentumOnDodge = 3 }) } },
 			{
 				"choice",
 				{
-					node("scout_duel", "⚔", { duel = 15 }),
+					node("scout_duel", "⇔", { duel = 15 }),
 					node("scout_harassment", "≈", { harass = 50 }),
 				},
 			},
-		}, keystone("scout_elusive", "⚡", { momentumElusive = 1, disengageCharges = 2, frailty = 25 })),
+		}, keystone("scout_elusive", "※", { momentumElusive = 1, disengageCharges = 2, frailty = 25 })),
 	},
 }
 

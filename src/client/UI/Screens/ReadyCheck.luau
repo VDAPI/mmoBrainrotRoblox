@@ -24,6 +24,7 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Toast = require(script.Parent.Parent.Components.Toast)
 
 local Children = Fusion.Children
@@ -140,7 +141,8 @@ function ReadyCheck.watch(scope: Scope)
 		local count = if type(c.members) == "table" and Fusion.peek(partyHidden) then #c.members else 0
 		handle = Prompt.push({
 			class = "readyCheck",
-			icon = "⚔",
+			art = UiArt.hudIcon("md_boss"),
+			icon = "◆",
 			seconds = math.max(1, id - Workspace:GetServerTimeNow()),
 			total = Config.Boss.readyTimeout,
 			keep = true, -- the check's state answers: the line changes, the prompt goes with the check

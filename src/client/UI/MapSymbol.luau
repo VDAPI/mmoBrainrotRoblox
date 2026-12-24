@@ -27,10 +27,14 @@ function MapSymbol.glyph(id: string): string
 	return if category then category.glyph else "●"
 end
 
--- Atlas key of a category's silhouette (Data/UiArt "mapa/..."), nil where it has none yet (the glyph stays).
+-- Picture key of a category (Data/UiArt "mapa/..." or "hudicons/..."), nil where it has none (the glyph stays).
 function MapSymbol.art(id: string): string?
 	local category = MapMarkers.byId[id]
-	return if category and category.art then `mapa/{category.art}` else nil
+	local art = if category then category.art else nil
+	if not art then
+		return nil
+	end
+	return if string.find(art, "/", 1, true) then art else `mapa/{art}`
 end
 
 -- The dark plate of a symbol in its shape (round, diamond, square), ringed with `color`, centred in `parent`.

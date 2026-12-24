@@ -1585,7 +1585,12 @@ local function run(skillId)
 			peak.lights = math.max(peak.lights, #frame.lights)
 			peak.parts = math.max(peak.parts, #frame.parts)
 			table.insert(rec.frames, frame)
-			local busy = #frame.beams + #frame.images + #frame.lights + #frame.parts + #frame.streams + #(frame.sprites or {})
+			local busy = #frame.beams
+				+ #frame.images
+				+ #frame.lights
+				+ #frame.parts
+				+ #frame.streams
+				+ #(frame.sprites or {})
 			for _, tr in frame.trails do
 				_ = tr
 				busy += 1

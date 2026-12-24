@@ -46,6 +46,16 @@ local EventCalendar = {}
 -- Glyphs of the lines (the world event kinds carry their own in Data/WorldEvents).
 EventCalendar.GLYPH = table.freeze({ worldboss = "❖", bloodmoon = "◐", tourney = "★", merchant = "◉" })
 
+-- 2026-12-24: the hudicons name (Logic/UiArt.hudIcon) of a line by its key; the glyphs above stand in for it.
+EventCalendar.ART = table.freeze({
+	worldboss = "md_boss",
+	bloodmoon = "md_moon",
+	tourney = "md_tourney",
+	merchant = "wagon",
+	invasion = "md_event",
+	champion = "hunt",
+} :: { [string]: string })
+
 -- World event slots (audit R01 P2) -------------------------------------------------------------------------------
 
 -- The start of slot `index` (one per UTC hour, at schedule.minute).

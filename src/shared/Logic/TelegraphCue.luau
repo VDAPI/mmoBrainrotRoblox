@@ -48,8 +48,8 @@ TelegraphCue.ICONS = table.freeze({
 	still = "»",
 	together = "∴",
 	spread = "↗",
-	interrupt = "⚔",
-	lethal = "☠",
+	interrupt = "×",
+	lethal = "!",
 } :: { [Cue]: string })
 
 local function has(list: { string }?, kind: string): boolean
@@ -106,6 +106,10 @@ TelegraphCue.ART = table.freeze({
 	still = "cue_run",
 	together = "cue_together",
 	tank = "sk_shield",
+	inside = "target",
+	jump = "jump",
+	interrupt = "attack",
+	lethal = "crest_undead",
 } :: { [Cue]: string })
 
 -- The hudicons name (Logic/UiArt.hudIcon) of a cue's picture, nil for a cue that keeps its glyph.

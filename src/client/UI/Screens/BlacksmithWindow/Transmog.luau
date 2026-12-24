@@ -18,6 +18,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -28,6 +29,7 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Picker = require(script.Parent.Picker)
@@ -40,6 +42,7 @@ local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local TransmogLogic = require(ReplicatedStorage.Shared.Logic.Transmog)
 local Types = require(ReplicatedStorage.Shared.Types)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WeaponBuild = require(ReplicatedStorage.Shared.Util.WeaponBuild)
 local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
 
@@ -383,30 +386,27 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 					TextColor3 = if owned then Theme.Iron.Text else Theme.Iron.TextMuted,
 					TextYAlignment = Enum.TextYAlignment.Top,
 				}),
-				-- 👑 a boss look (rare)
-				s:New("TextLabel")({
+				-- a boss look (rare)
+				ArtIcon(s, {
 					Name = "Boss",
 					Position = UDim2.fromOffset(3, 3),
 					Size = UDim2.fromOffset(20, 20),
-					BackgroundColor3 = Theme.Iron.Surface,
 					Visible = boss,
-					Text = "❖",
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = Theme.Brass.Bright,
-					[Children] = s:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+					Key = UiArt.hudIcon("md_boss"),
+					Glyph = "❖",
+					GlyphColor = Theme.Brass.Bright,
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Caption },
 				}),
-				s:New("TextLabel")({
+				ArtIcon(s, {
 					Name = "Locked",
 					AnchorPoint = Vector2.new(1, 0),
 					Position = UDim2.new(1, -3, 0, 3),
 					Size = UDim2.fromOffset(18, 18),
-					BackgroundTransparency = 1,
 					Visible = not owned,
-					Text = "■",
-					TextScaled = true,
-					FontFace = Theme.Fonts.BodyBold,
-					TextColor3 = Theme.Iron.TextMuted,
+					Key = UiArt.hud("lock"),
+					Glyph = "■",
+					GlyphColor = Theme.Iron.TextMuted,
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
 				}),
 			},
 		})
@@ -479,7 +479,7 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 		end
 		local enoughGold = (use(gold) or 0) >= c.gold
 		local parts = {
-			`<font color="{if enoughGold then Theme.hex(Theme.Paper.Heading) else BAD}">◉ {Format.number(c.gold)}</font>`,
+			`<font color="{if enoughGold then Theme.hex(Theme.Paper.Heading) else BAD}">{Format.number(c.gold)}</font>`,
 		}
 		local inv = use(inventory)
 		for _, material in c.materials do
@@ -596,7 +596,8 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 					SlotId = "smith:transmog",
 					Size = 84,
 					Item = item,
-					Placeholder = "⚒",
+					Placeholder = "◆",
+					PlaceholderArt = UiArt.hudIcon("craft"),
 					EmptyTooltip = Text.T(scope, "smith.transmog.pick"),
 				}),
 			}),
@@ -649,7 +650,7 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 			}),
 			label(scope, 6, shownText),
 			viewport,
-			label(scope, 8, costText),
+			LeadIcon(scope, label(scope, 8, costText), { Currency = "gold" }),
 			infoLine(
 				scope,
 				12,

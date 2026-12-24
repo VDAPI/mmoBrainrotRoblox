@@ -179,7 +179,7 @@ T.describe("Cosmetics 2: ownership and emotes (S123)", function()
 		})
 		local free = 0
 		for _, def in Cosmetics.list do
-			if def.free == true then
+			if def.free == true and def.kind ~= "outfit" then -- the starting outfits: starteroutfits.spec
 				free += 1
 				T.expect({ def.id, def.kind }).toEqual({ def.id, "emote" })
 			end

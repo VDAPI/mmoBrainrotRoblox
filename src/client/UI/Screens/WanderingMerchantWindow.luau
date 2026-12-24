@@ -32,6 +32,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Types = require(ReplicatedStorage.Shared.Types)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 local WanderingMerchant = require(ReplicatedStorage.Shared.Logic.WanderingMerchant)
 
@@ -88,6 +89,7 @@ local function offerIcon(
 				Item = item,
 				Size = size,
 				Placeholder = "▣",
+				PlaceholderArt = UiArt.hudIcon("inventory"),
 				TooltipCtx = { merchantOpen = false, hints = false },
 			})
 		elseif offer.kind == "dye" then

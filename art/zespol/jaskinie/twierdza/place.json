@@ -190,13 +190,13 @@
 "lights": [
 {
 "p": [
--8,
--17,
-15
+-12,
+-23,
+17
 ],
 "c": "#4CB2E6",
 "range": 40,
-"b": 3.8
+"b": 3.0
 },
 {
 "p": [
@@ -213,22 +213,41 @@
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_bonfire_01.glb",
 "p": [
--133.5,
+-118.5,
 0,
-148.5
+145.5
 ],
-"rot": -180,
-"s": 0.95,
+"rot": -158,
+"s": 1,
 "lights": [
 {
 "p": [
 0,
--3,
-7
+-7,
+9
 ],
 "c": "#FF8A3A",
 "range": 40,
-"b": 3.6
+"b": 4.0
+}
+]
+},
+{
+"p": [
+-105,
+8,
+123
+],
+"lights": [
+{
+"p": [
+0,
+0,
+0
+],
+"c": "#FF8A3A",
+"range": 40,
+"b": 5.0
 }
 ]
 },
@@ -310,9 +329,9 @@
 },
 {
 "p": [
--160,
+-150,
 11,
-134
+137
 ],
 "lights": [
 {
@@ -322,32 +341,10 @@
 0
 ],
 "c": "#FF8A3A",
-"range": 38,
+"range": 40,
 "b": 2.6
 }
 ]
-},
-{
-"glb": "art/zespol/jaskinie/twierdza/cave_hold_hang_01.glb",
-"p": [
--150,
-53.49,
-40
-],
-"rot": 0,
-"s": 1.2,
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/twierdza/cave_hold_hang_01.glb",
-"p": [
--92,
-58.04,
-60
-],
-"rot": 70,
-"s": 1.0,
-"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/twierdza/cave_hold_flower_01.glb",

@@ -374,6 +374,8 @@ byMap.meadows_cave = {
 		-- the vault rises over the lake: a high dome over the waterfall and one before it, so the crack shows from the door
 		{ kind = "niche", x = 42, z = 60, r = 32, h = 52 },
 		{ kind = "niche", x = 14, z = 38, r = 27, h = 46 },
+		-- R06: a higher vault over the great web opposite the way into the spider hall
+		{ kind = "niche", x = -31, z = -272, r = 33, h = 38 },
 	},
 }
 
@@ -681,9 +683,9 @@ byMap.duskwood_den = {
 		-- the Moon Chamber: the hole in the vault, over the moonstone in the alcove opposite the way in (the floor of the
 		-- fight stays free)
 		{ kind = "skyhole", x = 181, z = -98, r = 12 },
-		-- the Wet Den: the spring pool in a niche behind the south wall
-		{ kind = "niche", x = -112, z = 115, r = 24, h = 32, dy = -4 },
-		{ kind = "pool", x = -112, z = 115, r = 14, level = -4.6, depth = 1.4, ragged = 1.5 },
+		-- the Wet Den: the spring pool in a niche on the axis of both ways in
+		{ kind = "niche", x = -137, z = 104, r = 31, h = 44, dy = -4 },
+		{ kind = "pool", x = -137, z = 105, r = 15, level = -4.6, depth = 1.4, ragged = 1.5 },
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
 		-- jaskinie R02, always last: a niche's noise seed is its index in this list
 		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
@@ -696,7 +698,7 @@ byMap.duskwood_den = {
 		{ kind = "terrace", x = 52, z = 42, r = 13, dy = 4, blend = 7 },
 		{ kind = "terrace", x = 100, z = -122, r = 14, dy = 4, blend = 7 },
 		{ kind = "terrace", x = 152, z = -22, r = 12, dy = 4, blend = 7 },
-		{ kind = "terrace", x = -158, z = 88, r = 11, dy = 3, blend = 6 },
+		{ kind = "terrace", x = -160, z = 72, r = 9, dy = 3, blend = 6 },
 		-- trodden mud on the way through the den, damp grass by the spring, bare rock before the moonstone
 		{
 			kind = "paint",
@@ -704,12 +706,14 @@ byMap.duskwood_den = {
 			width = 9,
 			material = "Mud",
 		},
+		-- pale trodden sand before the skeleton: the black bears stand against it
+		{ kind = "paint", points = { -126, -96, -106, -102, -86, -103, -68, -96 }, width = 15, material = "Sand" },
 		{ kind = "paint", points = { -52, -46, -28, -28, 0, -14, 26, -4, 52, 4 }, width = 9, material = "Mud" },
 		{ kind = "paint", points = { 56, -28, 84, -40, 108, -56, 134, -70, 156, -84 }, width = 10, material = "Mud" },
 		{ kind = "paint", points = { 148, -108, 152, -92, 160, -80, 172, -70 }, width = 11, material = "Rock" },
 		{
 			kind = "paint",
-			points = { -148, 88, -134, 101, -112, 104, -92, 100, -78, 84 },
+			points = { -148, 74, -144, 86, -131, 95, -114, 101, -96, 98 },
 			width = 13,
 			material = "LeafyGrass",
 		},
@@ -747,7 +751,18 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = 198, z = 50, r = 26, h = 50, dy = 2, plan = "octagon", ceil = "corbel" },
 		{ kind = "pool", x = 202, z = 50, r = 21, level = 1.2, depth = 3 },
 		-- the Flooded Crypt: a ring of black water by the walls, the flooded nave behind the south wall, the causeway
-		{ kind = "niche", x = -69, z = 169, r = 18, h = 40, dy = -5, plan = "rect", hx = 16, hz = 23, ceil = "corbel" },
+		{
+			kind = "niche",
+			x = -69,
+			z = 159.6,
+			r = 18,
+			h = 47,
+			dy = -5,
+			plan = "rect",
+			hx = 16,
+			hz = 32,
+			ceil = "corbel",
+		},
 		{ kind = "pool", x = -69, z = 113, r = 70, inner = 40, level = -4.4, depth = 2.2 },
 		{ kind = "causeway", points = { -73, 62, -71, 82 }, width = 8 },
 		-- its procession way, from the causeway to the first king's nave
@@ -773,7 +788,7 @@ byMap.duskwood_barrow = {
 		{ kind = "niche", x = -108.4, z = -179.3, r = 10.5, h = 24 },
 		{ kind = "niche", x = -130.0, z = -105.2, r = 10.5, h = 24 },
 		-- the tall bay over the lord of the burial chamber (team model `king_05`)
-		{ kind = "niche", x = 67.4, z = -17, r = 18, h = 50, plan = "rect", hx = 26, hz = 14, ceil = "vault" },
+		{ kind = "niche", x = 63, z = -24.4, r = 18, h = 58, plan = "rect", hx = 30.4, hz = 20, ceil = "vault" },
 	},
 }
 
@@ -841,6 +856,9 @@ byMap.duskwood_cave = {
 		-- (the pillars of the Hall of Columns, the niches of rooms 3 and 6: models, art/zespol/jaskinie/krypta)
 		-- the Soul Well: the apse behind the north wall, the shaft over the well
 		{ kind = "niche", x = 40, z = -223, r = 20, h = 36, plan = "rect", hx = 17, hz = 18 },
+		-- the weeping faces on the axis of the west door
+		{ kind = "niche", x = 84, z = -170, r = 20, h = 32, plan = "rect", hx = 13, hz = 20 },
+		{ kind = "niche", x = 76, z = -170, r = 32, h = 31, plan = "rect", hx = 9, hz = 32 },
 		{ kind = "pit", x = 40, z = -228, r = 6, depth = 2, blend = 4 },
 		{ kind = "chimney", x = 40, z = -228, r = 9, h = 44 },
 		-- the two broken shafts over the guards of the gate (the light of the Hall of Columns)
@@ -858,7 +876,7 @@ byMap.duskwood_cave = {
 		-- apses for the big tombs: the founder (3), the stone cortege (7), the crowned skull (8)
 		{ kind = "niche", x = -160, z = -177.5, r = 14, h = 27, plan = "rect", hx = 9, hz = 14 },
 		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
-		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		{ kind = "niche", x = 150, z = -42, r = 18, h = 32, plan = "rect", hx = 17, hz = 15 },
 		-- (under the king's shrine of the Family Crypt: no ore vein takes the place)
 		{ kind = "pit", x = -137.8, z = -201.5, r = 2.4, depth = 2, blend = 1 },
 		-- (inside a wall pier of the barracks: the vein drawn there moves 4 studs off it)
@@ -1010,8 +1028,12 @@ byMap.ashen_lair = {
 			gaps = { { 120, 208 }, { 250, 300 } }, -- R03: open at the passage from the Chimneys too
 			unreachable = true,
 		},
-		-- the Larder's glowing crack by the west wall
-		{ kind = "crack", points = { -124, -148, -127, -158, -125, -168 }, width = 2 },
+		-- the Larder's glowing crack by the west wall, on the level ground at its foot (R06: its end climbed the wall)
+		{
+			kind = "crack",
+			points = { -123.5, -147.5, -123.2, -154, -122.4, -160, -121, -166, -119, -170.5 },
+			width = 2,
+		},
 		-- the Queen's Nest: the mound in the east niche ringed with lava under a great chimney
 		{ kind = "niche", x = 202, z = -162, r = 24, h = 40, dy = -6 },
 		{ kind = "terrace", x = 202, z = -162, r = 9, dy = 3, blend = 3 },
@@ -1457,8 +1479,8 @@ byMap.frostpeak_cave = {
 		{ kind = "niche", x = 97, z = -121, r = 7, h = 14 },
 		{ kind = "niche", x = 107, z = -156, r = 21, h = 36 },
 		{ kind = "niche", x = 24, z = -187, r = 10, h = 20 },
-		-- the Ice Hoard: the bay of the great heap, on the axis of the way in from the Organ
-		{ kind = "niche", x = 105, z = 141, r = 23, h = 44 },
+		-- the Ice Hoard: the bay of the great heap, in sight of both ways in
+		{ kind = "niche", x = 90, z = 185, r = 23, h = 44 },
 		-- the Dragon's Ribs: room at both sides of the way for the skull's lower jaw
 		{ kind = "niche", x = 158, z = -18, r = 8, h = 30 },
 		{ kind = "niche", x = 158, z = 18, r = 8, h = 30 },
@@ -1490,6 +1512,8 @@ byMap.frostpeak_cave = {
 		{ kind = "niche", x = -154, z = -40, r = 15, h = 46 },
 		{ kind = "niche", x = 27, z = 184, r = 10, h = 24 },
 		{ kind = "niche", x = 148, z = 0, r = 21, h = 52 },
+		-- snow behind the monsters of the Hatchery: they are of the ice's own colour
+		{ kind = "drift", x = -132, z = -182, r = 15, h = 0.5 },
 	},
 }
 

@@ -26,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
+local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Bar = require(script.Parent.Parent.Components.Bar)
 local Button = require(script.Parent.Parent.Components.Button)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
@@ -283,12 +284,25 @@ local function cell(
 			return not wide and (st == "claimed" or st == "noPremium")
 		end),
 		Text = scope:Computed(function(use): string
-			return if use(state) == "claimed" then "✓" else "■"
+			return if use(state) == "claimed" then "✓" else ""
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Caption,
 		TextColor3 = Theme.Plain,
-		[Children] = { scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }) },
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+			-- 2026-12-24: the premium cell's padlock
+			ArtIcon(scope, {
+				Key = UiArt.hudIcon("st_locked"),
+				Glyph = "■",
+				GlyphColor = Theme.Paper.Label,
+				Size = UDim2.fromScale(1, 1),
+				Visible = scope:Computed(function(use): boolean
+					return use(state) == "noPremium"
+				end),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Caption },
+			}) :: any,
+		},
 	})
 	local label: Instance = scope:New("TextLabel")({
 		Name = "Name",
@@ -437,6 +451,10 @@ end
 
 -- The track names on the left of the PC strip.
 local function trackLabel(scope: Scope, ctx: Ctx, track: Seasons.Track, y: number): Instance
+	-- the premium track's price, until it is owned
+	local priced = scope:Computed(function(use): boolean
+		return track ~= "free" and not use(ctx.view).state.premium
+	end)
 	return scope:New("Frame")({
 		Name = `Track_{track}`,
 		Position = UDim2.fromOffset(0, y),
@@ -454,9 +472,18 @@ local function trackLabel(scope: Scope, ctx: Ctx, track: Seasons.Track, y: numbe
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
+			CurrencyIcon(scope, {
+				Currency = "dragon",
+				Position = UDim2.fromOffset(0, STRIP.cell // 2 + 3),
+				Visible = priced,
+			}),
 			scope:New("TextLabel")({
-				Size = UDim2.new(1, 0, 0, 20),
-				Position = UDim2.fromOffset(0, STRIP.cell // 2 + 2),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, if use(priced) then -22 else 0, 0, 20)
+				end),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(if use(priced) then 22 else 0, STRIP.cell // 2 + 2)
+				end),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
 					if track == "free" then
@@ -465,7 +492,7 @@ local function trackLabel(scope: Scope, ctx: Ctx, track: Seasons.Track, y: numbe
 					if use(ctx.view).state.premium then
 						return Text.get(use, "season.track.premiumOwned")
 					end
-					return `◆ {Format.number(Products.seasonPass.price)}`
+					return Format.number(Products.seasonPass.price)
 				end),
 				FontFace = Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Caption,
@@ -765,12 +792,12 @@ local function preview(scope: Scope, ctx: Ctx, sheet: boolean): Instance
 				Button(s, {
 					Name = "Action",
 					LayoutOrder = 6,
-					Size = UDim2.new(1, -20, 0, Theme.Size.MinTouch),
+					Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch), -- the whole 240: the label and its price
 					Variant = if st == "claimable" then "primary" else "secondary",
 					TextSize = Theme.TextSize.Small,
-					Text = if st == "claimable"
-						then Text.get(use, "season.cell.claim")
-						else `{Text.get(use, "season.unlock")} ◆ {Format.number(Products.seasonPass.price)}`,
+					Text = Text.get(use, if st == "claimable" then "season.cell.claim" else "season.unlock"),
+					Price = if st == "claimable" then nil else Format.number(Products.seasonPass.price),
+					PriceCurrency = "dragon",
 					Visible = st == "claimable" or canBuy,
 					OnClick = function()
 						if st == "claimable" then
@@ -1671,9 +1698,9 @@ local function footer(scope: Scope, ctx: Ctx, layout: Fusion.Computed<WorldLayou
 						Size = UDim2.fromOffset(230, Theme.Size.MinTouch),
 						Variant = "secondary",
 						TextSize = Theme.TextSize.Small,
-						Text = scope:Computed(function(use): string
-							return `{Text.get(use, "season.unlock")} ◆ {Format.number(Products.seasonPass.price)}`
-						end),
+						Text = Text.T(scope, "season.unlock"),
+						Price = Format.number(Products.seasonPass.price),
+						PriceCurrency = "dragon",
 						Visible = canBuy,
 						OnClick = ctx.props.Buy,
 					}),

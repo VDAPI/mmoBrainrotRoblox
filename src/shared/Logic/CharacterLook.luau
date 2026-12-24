@@ -14,6 +14,7 @@ local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
 local HairTint = require("./HairTint")
 local OutfitDye = require("./OutfitDye")
+local StarterOutfits = require("../Data/StarterOutfits")
 
 type Def = Cosmetics.Def
 type OutfitSpec = ClassLooks.OutfitSpec
@@ -1095,7 +1096,9 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	end
 	if spec and not bare and spec.bodyB then
 		out.bodyB = spec.bodyB
-		out.bodyBTint = if dyeMain then OutfitDye.tint(dyeMain) else nil
+		local starter = StarterOutfits.get(spec.bodyB)
+		local cloth = dyeMain or (if starter then starter.cloth else nil) -- a starting outfit's own colour is a tint
+		out.bodyBTint = if cloth then OutfitDye.tint(cloth) else nil
 	end
 	-- the head, lashes and brows come from the description too: a change re-applies it
 	out.catalogKey = CharacterLook.catalogKey(out)

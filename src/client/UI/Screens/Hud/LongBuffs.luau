@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Blessings = require(ReplicatedStorage.Shared.Data.Blessings)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -31,6 +32,8 @@ local State = require(script.Parent.Parent.Parent.State)
 local Stats = require(ReplicatedStorage.Shared.Data.Stats)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 
 local Children = Fusion.Children
@@ -135,8 +138,21 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 			local savedOil = use(oil)
 			return if type(savedOil) == "table" then Items.get(`oil_{savedOil.family}`) else nil
 		end
+		if id == "blessing" then
+			local def = use(blessingDef)
+			return if def then Items.get(def.itemId) else nil
+		end
 		return if id and string.sub(id, 1, 7) == "elixir_" then Items.get(id) else nil
 	end)
+	-- 2026-12-24: what has no item picture: the blessing's star, the returning player's gift
+	local leadKey = scope:Computed(function(use): string?
+		local id = use(leadId)
+		return if id == "blessing"
+			then UiArt.hudIcon("star")
+			elseif id == "returning" then UiArt.hudIcon("gift")
+			else nil
+	end)
+	local leadArt = ArtIcon.Shown(scope, leadKey)
 	local elixirArt = scope:Computed(function(use): boolean
 		return IconState.picture(use, use(elixirDef)) ~= nil
 	end)
@@ -182,13 +198,12 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string
 							local id = use(leadId)
-							if id == "blessing" then
+							if use(elixirArt) or use(leadArt) or UiArtState.waiting(use, use(leadKey)) then
+								return ""
+							elseif id == "blessing" then
 								return "★"
 							elseif id == "returning" then
 								return "»"
-							end
-							if use(elixirArt) then
-								return ""
 							end
 							return if id == "oil" then "◊" else "◆"
 						end),
@@ -202,6 +217,16 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 							PaddingLeft = UDim.new(0.18, 0),
 							PaddingRight = UDim.new(0.18, 0),
 						}),
+					}),
+					ArtIcon.Image(scope, {
+						Key = leadKey,
+						Size = UDim2.fromScale(0.8, 0.8),
+						Position = UDim2.fromScale(0.5, 0.5),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Visible = scope:Computed(function(use): boolean
+							return not use(elixirArt)
+						end),
+						ZIndex = 3,
 					}),
 					ItemIcon(scope, {
 						Def = elixirDef,

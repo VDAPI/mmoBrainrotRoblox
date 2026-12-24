@@ -20,7 +20,8 @@ export type Share = {
 }
 -- audit lochy R01 P7: a threat of the fight that is no blow of Data/Bosses (Data/BossTuning hazards): the card's icon
 -- and its three-word line (worldboss.threat.<id>.short, the details under the card's (i): .info)
-export type Threat = { id: string, icon: string, pattern: string }
+-- `icon`: the plain sign for a picture (`art`, Logic/UiArt key) that did not load
+export type Threat = { id: string, icon: string, art: string, pattern: string }
 export type MaterialDrop = { id: string, chance: number, min: number, max: number }
 -- a start in local time; `weekend` = on Saturday and Sunday only (audit lochy R01 P7)
 export type Start = { h: number, m: number, weekend: boolean? }
@@ -155,11 +156,17 @@ return table.freeze({
 	pvpSafe = true, -- no PvP in the fighters' circle while the boss lives (audit lochy R01 P8: and the linger after the kill)
 	-- audit lochy R01 P7: the threats of the fight besides his blows (Data/BossTuning.hrimvald hazards), on the card
 	threats = table.freeze({
-		table.freeze({ id = "glacierWalls", icon = "✽", pattern = "hv_glacierWalls" } :: Threat),
-		table.freeze({ id = "frostBreath", icon = "≈", pattern = "hv_frostBreath" } :: Threat),
-		table.freeze({ id = "iceVolley", icon = "❄", pattern = "hv_iceVolley" } :: Threat),
-		table.freeze({ id = "shardRain", icon = "✽", pattern = "hv_shardRain" } :: Threat),
-		table.freeze({ id = "stompRing", icon = "※", pattern = "hv_stompRing" } :: Threat),
+		table.freeze(
+			{ id = "glacierWalls", icon = "✽", art = "hudicons/freeze", pattern = "hv_glacierWalls" } :: Threat
+		),
+		table.freeze(
+			{ id = "frostBreath", icon = "≈", art = "efekty/effect_chill", pattern = "hv_frostBreath" } :: Threat
+		),
+		table.freeze({ id = "iceVolley", icon = "✽", art = "hudicons/sk_ice", pattern = "hv_iceVolley" } :: Threat),
+		table.freeze(
+			{ id = "shardRain", icon = "✽", art = "efekty/effect_frostbite", pattern = "hv_shardRain" } :: Threat
+		),
+		table.freeze({ id = "stompRing", icon = "※", art = "hudicons/st_warn", pattern = "hv_stompRing" } :: Threat),
 	}),
 	-- S156 (owner 2026-10-20): the vestibule in front of the barrow's main entrance: its circle (centre r + d from the
 	-- spot's centre along (dirX, dirZ), radius r) is always free of PvP, boss or no boss. kurhan R07: the direction is
