@@ -810,8 +810,16 @@ PLAZA = [
     dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
     dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34),
     dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122), dict(kind="bench", x=128, z=122, rot=0),
-    dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=118, rot=0),
+    dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=122, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
+    # 2026-12-24 (the critic: "a bare plain"): the inn's roofed tables and hucksters' goods in the south-east quarter,
+    # a carter's corner by the river in the south-west
+    dict(kind="Table", x=226, z=90, rot=0), dict(kind="Table", x=250, z=108, rot=90),
+    dict(kind="Table", x=211, z=103, rot=20), dict(kind="Table", x=232, z=108, rot=0),
+    dict(kind="Barrels", x=218, z=96, rot=30), dict(kind="AppleBasket", x=236, z=88, rot=340),
+    dict(kind="BasketRack", x=205, z=115, rot=30), dict(kind="PriceBoard", x=212, z=84, rot=0),
+    dict(kind="Cart", x=116, z=102, rot=75), dict(kind="Crates", x=124, z=109, rot=20),
+    dict(kind="Barrels", x=114, z=112, rot=90),
 ]
 # 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
 # concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
@@ -1150,6 +1158,12 @@ def _infill(lots):
 LOTS = [l for l in LOTS if l["id"] not in INFILL_OUT]
 INFILL = _infill(LOTS)
 mark_corners(INFILL)
+for _l in INFILL:  # a corner house's roof reaches past the lot on the neighbour's side (LOT_TRIM)
+    if _l.get("corner"):
+        _side, _r = 1 if _l["corner"] == "R" else -1, math.radians(_l["rot"])
+        _l["w"] -= 1
+        _l["x"] = round(_l["x"] - _side / 2 * math.cos(_r), 2)
+        _l["z"] = round(_l["z"] + _side / 2 * math.sin(_r), 2)
 LOTS += INFILL
 _INFILL_ZONE = unary_union([rect_poly(l["x"], l["z"], l["w"] + 2, l["d"] + 2, l["rot"]) for l in INFILL])
 _CLIP_ZONE = _CLIP_ZONE.union(_INFILL_ZONE)
