@@ -1,4 +1,4 @@
-"""Forecourts of the big buildings (miasto.przedpola, R26): four yards that fill the bare lawns, version v3.
+"""Forecourts of the big buildings (miasto.przedpola, R26): four yards that fill the bare lawns, version v3 (the ore yard: v4).
 
     python3 build.py [--only forge,ore,archery,arena] [--render 1,2,3 | cam] [--samples 16] [--pct 100] [--no-glb]
 
@@ -49,7 +49,7 @@ COL = {  # part: (Roblox material, colour, roughness); the town's own colours, a
     'zelazo': ('Metal', '#4C5561', 0.5),
     'ruda': ('Slate', '#573D31', 0.92),
     'ruda_ciemna': ('Slate', '#3A2E2A', 0.94),
-    'miedz': ('Slate', '#BC8050', 0.7),
+    'miedz': ('Slate', '#9A6E48', 0.8),
     'ochra': ('Fabric', '#AE8B4C', 0.96),
     'czern': ('Fabric', '#1E1E22', 0.92),
     'skora': ('Fabric', '#8C3326', 0.85),
@@ -527,10 +527,11 @@ def ore():
     box('belki', -4.7, -4.3, .55, .95, 0, 2.7, jt=.06)
     boards('belki', .6, 3.1, -4.25, .1, (.62, .56, .66, .4), None, 'y')
     heap('ruda', -1.9, 1.05, .1, 2.75, 2.35, 3.15, n=12, rows=5, rough=.13, seed=14, m2='ruda_ciemna', share=.3)
-    for x, y, z, r, m in ((-2.9, -.55, .75, .6, 'miedz'), (-1.6, -.75, .8, .55, 'ruda_ciemna'), (-.5, -.35, .85, .58, 'miedz'), (-2.2, .15, 1.7, .55, 'miedz'),
-                          (-1.05, .15, 1.85, .55, 'miedz'), (-1.75, .8, 2.75, .5, 'miedz'), (.3, .7, .75, .5, 'ruda'), (-3.5, .5, .9, .5, 'ruda_ciemna'),
-                          (-3.2, -1.6, .3, .38, 'miedz'), (-1.7, -1.35, .28, .3, 'ruda_ciemna'), (-.1, -.95, .3, .36, 'ruda'), (.75, -.4, .3, .36, 'miedz'),
-                          (-2.4, -1.75, .28, .24, 'ruda'), (.9, 1.5, .4, .4, 'ruda'), (-3.05, .75, 1.75, .46, 'miedz')):
+    # v4: three copper pieces only, pressed into the slope (their former neighbours are plain ore now)
+    for x, y, z, r, m in ((-2.55, -.08, 1.68, .42, 'miedz'), (-1.6, -.75, .8, .55, 'ruda_ciemna'), (-.5, -.35, .85, .5, 'ruda'), (-2.7, -.88, .6, .41, 'miedz'),
+                          (-1.15, .28, 2.02, .39, 'miedz'), (-1.75, .85, 2.62, .46, 'ruda'), (.3, .7, .75, .5, 'ruda'), (-3.5, .5, .9, .5, 'ruda_ciemna'),
+                          (-3.2, -1.6, .3, .38, 'ruda_ciemna'), (-1.7, -1.35, .28, .3, 'ruda_ciemna'), (-.1, -.95, .3, .36, 'ruda'), (.75, -.4, .28, .34, 'ruda_ciemna'),
+                          (-2.4, -1.75, .28, .24, 'ruda'), (.9, 1.5, .4, .4, 'ruda'), (-3.05, .75, 1.7, .42, 'ruda')):
         lump(m, x, y, z, r)
     shovel((-3.05, -.35, 1.55), (-3.75, -1.55, 4.0))
     # the barrow
@@ -545,7 +546,7 @@ def ore():
         box('ruda', .5, 2.85, -.82, .82, 1.8, 1.9)
         heap('ruda', 1.7, 0, 1.75, 1.25, .85, .85, n=8, rows=2, rough=.1, seed=4)
         lump('ruda_ciemna', 1.35, -.2, 2.3, .42)
-        lump('miedz', 2.15, .15, 2.2, .36)
+        lump('miedz', 2.15, .15, 2.24, .26)
         lump('ruda_ciemna', 1.65, .38, 2.25, .32)
     # the tool rack: two slanted posts, the tools stand on their heads against the top rail
     with at(2.9, 2.55, 0, -.3):
@@ -567,8 +568,8 @@ def ore():
                 with at(x, -.8, .18):
                     box('zelazo', -.3, .3, -.5, .5, 0, .58, drop=None)
     # crates: one shut, one open with sorted ore
-    crate(3.95, -.55, .2, 1.75, 1.6, 1.4, .12)
-    crate(4.05, -2.5, .2, 1.7, 1.5, 1.15, .3, True, 'ruda')
+    crate(3.9, -.05, .2, 1.75, 1.6, 1.4, .12)      # v4: both half a stud back, the front one was on the pad's rim
+    crate(3.9, -2.0, .2, 1.7, 1.5, 1.15, .3, True, 'ruda')
     lump('ruda_ciemna', -4.2, -2.9, .15, .5)
     lump('ruda_ciemna', 4.6, 3.4, .15, .45)
 
@@ -954,6 +955,6 @@ for name, fn in (('forge', forge), ('ore', ore), ('archery', archery), ('arena',
     fn()
     MODELS[name] = flush(name, 'city_yard_%s_01' % name)
     if '--no-glb' not in sys.argv:
-        export(MODELS[name], os.path.join(HERE, 'v3_%s.glb' % name))
+        export(MODELS[name], os.path.join(HERE, '%s_%s.glb' % ('v4' if name == 'ore' else 'v3', name)))
 if SHOTS:
     exec(compile(open(os.path.join(HERE, 'scena.py')).read(), 'scena.py', 'exec'))

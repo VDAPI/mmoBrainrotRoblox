@@ -207,5 +207,5 @@ for s in SHOTS:
     v = [float(t) for t in os.environ['CAM'].split(',')] if s.startswith('cam') else VIEWS[s]
     cam.location, cd.lens = v[:3], v[6]
     cam.rotation_euler = (Vector(v[3:6]) - Vector(v[:3])).to_track_quat('-Z', 'Y').to_euler()
-    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), 'v3_%s_%s.png' % (KEY, s))
+    SC.render.filepath = os.path.join(os.environ.get('OUT', HERE), '%s_%s_%s.png' % ('v4' if KEY == 'ore' else 'v3', KEY, s))
     bpy.ops.render.render(write_still=True)
