@@ -1,3 +1,23 @@
+# miasto.koszary v6 (R25, posąg): wpisy do integracji (dla dyrektor-tech)
+
+- Model `v06.glb`: 31 siatek (te same nazwy co v5), 27 683 trójkąty (v5: 28 347; limit 28 528). Pudło bez zmian:
+  min (-46, -60, -11), max (46, 80, 55.9). Drzwi, schody, poziomy, `gfun`, stałe układu i NPC bez zmian.
+- Zmienione kolory siatek: `braz__Metal` #A0A6AB (było #949BA2), `patyna__CorrodedMetal` #4F5963 (było #5F6A6C; drugi,
+  ciemniejszy odcień zbroi i tablica). Nowych i usuniętych części brak.
+- `tools/kit/town_models.py`, `barracks()`: `v04.glb`/`v05.glb` -> `v06.glb`, opis `miasto.koszary v6`; reszta zmian z v5
+  (niżej) dalej do zrobienia, poza posągiem.
+- Kolizja posągu (zamiast klocka z v5; posąg zajmuje min (-9.1, -1.0, 3), max (10.6, 11.2, 25.8)):
+  `box((-5, 7), (-1, 10), (3, 23))` i niska goleń `box((-9.2, -5), (4, 10), (3, 6.2))`. Ostrze (z > 19, do x = 10.6) bez kolizji.
+- Lewy kosz ognia przy szczycie górnych schodów: z (-8.2, -26.3) na (-11.2, -25.45), 3 study na zewnątrz, na własnym
+  słupku w murku. Światło: (-8.2, -26.3, 6.1) -> **(-11.2, -25.45, 6.1)**. Kolizja słupka: `box((-12.4, -10), (-26, -24.4), (0, 1.5))`.
+  Prawy kosz (8.2, -26.3, 6.1) i pozostałe światła bez zmian.
+- Zmiany: posąg obrócony z -14 na +24 st. klęczącą stroną do schodów, kolano odsunięte w bok, goleń ułożona na zewnątrz,
+  płaszcz zebrany na drugą stronę; kanciaste nagolenniki z krawędzią, płaskie szerokie buty, rękawice z mankietem i palcami,
+  zbroja z płyt w 2 odcieniach; hełm bez nosala (szczelina i po 2 krótkie otwory na policzkach); miecz bez jelca (kołnierz
+  nie szerszy od klingi), więc krzyża nie ma z żadnej strony; wierzch cokołu z 8 płyt (`kamien_jasny` / `plyty`).
+
+Poniżej wpisy v5: dalej ważne poza tym, co wyżej (posąg, kolory stali, lewy kosz).
+
 # miasto.koszary v5 (R25): wpisy do integracji (dla dyrektor-tech)
 
 - Model `v05.glb`: 31 siatek (v4: 31), 28 347 trójkątów (v4: 24 807; +14,3%, limit +15% = 28 528). Pudło w osiach

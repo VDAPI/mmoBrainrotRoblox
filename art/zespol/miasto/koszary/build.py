@@ -1,4 +1,7 @@
-"""miasto.koszary v5: "Dziedziniec Zelaznej Przysiegi", the Warrior's place in Vaelthorn (next to the Donzon).
+"""miasto.koszary v6: "Dziedziniec Zelaznej Przysiegi", the Warrior's place in Vaelthorn (next to the Donzon).
+
+v6 (R25, statue): the knight reads as KNEELING from the stairs (turned to show the kneeling side, knee apart, shin in the
+open), faceted plate in two steels, no nasal and no quillons, a plinth top of eight slabs, the left stair brazier moved out.
 
 v5 (R25, seen in the game: only 29 studs high, the black statue melted into the keep behind it): the pavilion grows into
 a KEEP of 56 studs (tall shaft, stone fighting gallery on corbels, four corner turrets, a set-back top storey under a
@@ -36,7 +39,7 @@ import bpy, bmesh, sys, os, math, random, time
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v05'
+VER = 'v06'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3]
@@ -71,8 +74,8 @@ MATS = {
     'sztandar_czerwony': ('#8E2428', 0.95, 0.0, 0, 'Fabric'),  # v5: the Warriors' crimson
     'sztandar_kraj': ('#55282A', 0.95, 0.0, 0, 'Fabric'),
     'zloto': ('#C9A050', 0.45, 0.8, 0, 'SmoothPlastic'),
-    'braz': ('#949BA2', 0.45, 0.3, 0, 'Metal'),  # v5: pale steel of the statue
-    'patyna': ('#5F6A6C', 0.8, 0.15, 0, 'CorrodedMetal'),  # darker trims of the statue (belt, wings, guard)
+    'braz': ('#A0A6AB', 0.55, 0.3, 0, 'Metal'),  # v5: pale steel of the statue
+    'patyna': ('#4F5963', 0.7, 0.2, 0, 'CorrodedMetal'),  # v6: the second, darker steel of the statue; the plaque
     'szklo': ('#1A1C23', 0.4, 0.0, 0, 'SmoothPlastic'),
     'okna': ('#FFB35C', 0.6, 0.0, 7.0, 'Neon'),
     'zar': ('#FF7A30', 0.9, 0.0, 1.8, 'Neon'),
@@ -643,89 +646,182 @@ def flame_drop(c, r, h, mat, M=I4, lean=(0.0, 0.0), u=7, v=5):
     return _paint(vs, mat, smooth=True)
 
 
+def loft(secs, mat, M=I4):
+    """Closed faceted plate: rings of equally many points (local frame M), flat caps. Hard edges on purpose."""
+    rows = [[bm.verts.new(M @ Vector(q)) for q in sec] for sec in secs]
+    n = len(rows[0])
+    for ra, rb in zip(rows, rows[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((ra[i], ra[j], rb[j], rb[i]))
+    bm.faces.new(list(reversed(rows[0])))
+    bm.faces.new(rows[-1])
+    return _paint([v for r_ in rows for v in r_], mat)
+
+
+def plate_limb(a, b, front, secs, mat, M=I4):
+    """Limb armour from a to b with a keel along `front`; secs = (t, half width, keel depth, back depth)."""
+    d = (b - a).normalized()
+    f = (front - d * front.dot(d)).normalized()
+    w = d.cross(f)
+    out = []
+    for t, hw, kf, kb in secs:
+        c = a + (b - a) * t
+        out.append([c + w * (x * hw) + f * y for x, y in
+                    ((0.0, kf), (0.8, kf * 0.45), (1.0, -kb * 0.2), (0.6, -kb), (-0.6, -kb), (-1.0, -kb * 0.2),
+                     (-0.8, kf * 0.45))])
+    return loft(out, mat, M)
+
+
+def ring8(c, hw, df, db, keel=1.0):
+    """Horizontal eight-sided section (z = c.z): half width, depth to the front (-y, a keel) and to the back."""
+    return [(c[0] + x * hw, c[1] + y, c[2]) for x, y in
+            ((0.0, -df * keel), (0.62, -df * 0.8), (1.0, -df * 0.15), (0.8, db * 0.75), (0.0, db), (-0.8, db * 0.75),
+             (-1.0, -df * 0.15), (-0.62, -df * 0.8))]
+
+
+def sabaton(heel, toe, up, w, h, mat, M=I4):
+    """Flat broad boot: heel -> toe along the sole, wider at the ball of the foot, blunt toe, sloped instep."""
+    d = (toe - heel).normalized()
+    u = (up - d * up.dot(d)).normalized()
+    s = d.cross(u)
+    L = (toe - heel).length
+    secs = []
+    for t, hw, hh in ((0.0, 0.72, 0.85), (0.35, 0.8, 1.0), (0.68, 1.0, 0.62), (0.9, 0.86, 0.42), (1.0, 0.55, 0.28)):
+        c = heel + d * (L * t)
+        secs.append([c + s * (w * hw * x) + u * (h * hh * z) for x, z in
+                     ((-1.0, 0.0), (1.0, 0.0), (1.0, 0.45), (0.45, 1.0), (-0.45, 1.0), (-1.0, 0.45))])
+    return loft(secs, mat, M)
+
+
 def statue(ox, oy, oz, rot=0.0):
-    """Kneeling knight: left knee on the plinth (shin and tucked toes behind), right knee raised, both gauntlets
-    on the grip of a sword that rests aslant on his right shoulder. Rounded armour in lames:
-    three-lame pauldrons, couters, poleyns with wings, tassets, a great helm bowed over the sword and a cloak that
-    falls from the shoulders and pools on the plinth behind."""
+    """Kneeling knight (v6): turned so that his kneeling side faces the stairs, that knee set apart and its shin laid out
+    behind and to the side, toes tucked. Faceted plate in two steels (braz pale, patyna dark): keeled greaves, broad flat
+    sabatons, mitten gauntlets with flared cuffs. The sword rests aslant on the other shoulder and has a collar no wider
+    than the blade instead of quillons, the helm an eye slit without a nasal: no cross from any side."""
     W = T(ox, oy, oz) @ R(rot, 'Z') @ S(K, K, K)
-    B = 'braz'
-    # kneeling leg (left): thigh upright, knee down, shin flat backwards, toes tucked
-    hip, knee, ank, toe = V(-0.12, 0.05, 0.56), V(-0.15, 0.06, 0.075), V(-0.2, 0.40, 0.075), V(-0.21, 0.51, 0.02)
-    limb(hip, knee, 0.105, 0.08, B, M=W, seg=10)
-    ball(knee + V(0, -0.025, 0.01), 0.078, B, M=W, u=10, v=5)
-    ball(knee + V(0, -0.07, 0.03), 0.052, 'patyna', M=W, sc=(1.35, 0.45, 1.15), u=8, v=4)  # poleyn wing
-    limb(knee + V(0, 0.02, -0.005), ank, 0.07, 0.052, B, M=W, seg=10)
-    limb(ank, toe, 0.05, 0.034, B, M=W, seg=8)
-    # raised leg (right): thigh forward, shin upright, foot flat
-    hip, knee, ank, toe = V(0.13, 0.0, 0.55), V(0.16, -0.34, 0.52), V(0.16, -0.31, 0.08), V(0.16, -0.49, 0.03)
-    limb(hip, knee, 0.11, 0.082, B, M=W, seg=10)
-    ball(knee + V(0, -0.02, 0.0), 0.085, B, M=W, u=10, v=5)
-    ball(knee + V(0, -0.098, 0.0), 0.055, 'patyna', M=W, sc=(1.35, 0.45, 1.2), u=8, v=4)
-    limb(knee + V(0, 0.0, -0.03), ank, 0.078, 0.056, B, M=W, seg=10)
-    ball(ank, 0.058, B, M=W, u=8, v=5)
-    limb(ank + V(0, 0, -0.03), toe, 0.062, 0.04, B, M=W, seg=8)
-    # hips, fauld and belt
-    limb((0, 0.02, 0.80), (0, 0.02, 0.46), 0.17, 0.24, B, M=W, seg=12)
-    cyl((0, 0.02, 0.73), 0.19, 0.19, 0.07, 'patyna', seg=12, M=W, smooth=True)  # belt
-    for k, x in enumerate((-0.13, 0.0, 0.13)):  # three tassets hanging over the thighs
-        sheet(lambda u, v, x=x: W @ Vector((x + (u - 0.5) * 0.15, -0.2 - 0.09 * v - 0.025 * math.sin(u * math.pi),
-                                            0.72 - 0.3 * v)), 2, 2, 0.16, B)
-    # torso: rounded breastplate with a centre ridge, plackart
-    limb((0, 0.02, 0.76), (0, -0.01, 1.05), 0.16, 0.21, B, M=W, seg=12)
-    ball((0, -0.035, 0.95), 0.2, B, M=W, sc=(1.0, 0.8, 0.86), u=10, v=5)
-    limb((0, -0.19, 0.80), (0, -0.2, 1.0), 0.018, 0.018, B, M=W, seg=6)
-    ball((0, -0.08, 0.80), 0.16, B, M=W, sc=(1.05, 0.85, 0.4), u=10, v=4)
-    for s in (-1, 1):  # three-lame pauldrons
-        for j, (dx, z, r, sz) in enumerate(((0.245, 1.07, 0.145, 0.72), (0.29, 0.985, 0.125, 0.5))):
-            ball((s * dx, -0.02, z), r, B, M=W, sc=(1.08, 1.05, sz), u=10, v=5)
-    # sword resting aslant on the right shoulder: pommel low by the left hip, both gauntlets on the grip, the blade
-    # across the chest and up past the pauldron; short quillons bent up along the blade (a V, never a cross)
-    G = V(-0.05, -0.385, 0.775)  # the guard
-    d = V(0.548, 0.438, 0.712).normalized()
-    side = d.cross(V(0, -1, 0.35)).normalized()  # across the blade, its flat turned to the front and up
+    A, D = 'braz', 'patyna'
+    # ---- kneeling leg (-x): thigh down, knee set apart on the plinth, shin back and outwards, heel up, toes tucked
+    hip, knee, ank = V(-0.11, 0.05, 0.56), V(-0.2, -0.05, 0.085), V(-0.43, 0.31, 0.135)
+    fwd = (knee - ank).normalized()
+    plate_limb(hip, knee, V(-0.35, -1, 0), [(0.0, 0.115, 0.12, 0.11), (0.45, 0.108, 0.115, 0.1), (0.86, 0.085, 0.09, 0.08)], A, W)
+    plate_limb(hip, knee, V(-0.35, -1, 0), [(0.68, 0.106, 0.114, 0.1), (0.8, 0.1, 0.108, 0.094)], D, W)
+    plate_limb(knee + V(0, 0, 0.105), knee + V(0, 0, -0.08), V(-0.45, -1, 0),
+               [(0.0, 0.082, 0.085, 0.07), (0.45, 0.1, 0.125, 0.08), (1.0, 0.075, 0.09, 0.06)], D, W)  # poleyn
+    up = V(-0.25, 0, 1)  # the keel of the greave lies on the ground side; what one sees is the calf plate
+    plate_limb(knee + V(0, 0, 0.012), ank, up, [(0.05, 0.074, 0.075, 0.075), (0.38, 0.088, 0.098, 0.078),
+                                                (1.0, 0.052, 0.055, 0.05)], A, W)
+    plate_limb(knee + V(0, 0, 0.012), ank, up, [(0.86, 0.066, 0.068, 0.062), (0.98, 0.064, 0.066, 0.06)], D, W)
+    back = V(-fwd.x, -fwd.y, 0).normalized()
+    sabaton(ank + V(0, 0, 0.075) + back * 0.055, ank + V(0, 0, -0.128) + back * 0.085, back * -1.0, 0.068, 0.09, A, W)
+    sabaton(ank + V(0, 0, -0.128) + back * 0.02, ank + V(0, 0, -0.128) + back * 0.15, V(0, 0, 1), 0.074, 0.055, D, W)
+    # ---- raised leg (+x): thigh forward, shin upright with a sharp keel, broad flat boot
+    hip, knee, ank = V(0.13, 0.02, 0.56), V(0.19, -0.34, 0.53), V(0.19, -0.33, 0.09)
+    plate_limb(hip, knee, V(0, 0, 1), [(0.0, 0.115, 0.1, 0.11), (0.5, 0.108, 0.1, 0.1), (0.95, 0.088, 0.085, 0.08)], A, W)
+    plate_limb(hip, knee, V(0, 0, 1), [(0.66, 0.107, 0.103, 0.1), (0.79, 0.101, 0.098, 0.095)], D, W)
+    plate_limb(knee + V(0, 0.0, 0.1), knee + V(0, 0.0, -0.11), V(0, -1, 0),
+               [(0.0, 0.075, 0.07, 0.07), (0.42, 0.105, 0.145, 0.085), (1.0, 0.076, 0.1, 0.06)], D, W)  # poleyn
+    plate_limb(knee, ank, V(0, -1, 0), [(0.1, 0.082, 0.095, 0.075), (0.4, 0.092, 0.118, 0.088), (1.0, 0.06, 0.07, 0.056)],
+               A, W)
+    plate_limb(knee, ank, V(0, -1, 0), [(0.84, 0.078, 0.09, 0.07), (0.97, 0.08, 0.092, 0.074)], D, W)
+    sabaton(V(0.19, -0.255, 0.0), V(0.2, -0.56, 0.0), V(0, 0, 1), 0.088, 0.098, A, W)
+    sabaton(V(0.197, -0.43, 0.0), V(0.201, -0.585, 0.0), V(0, 0, 1), 0.098, 0.058, D, W)
+    # ---- hips: two fauld lames, belt, tassets
+    loft([ring8((0, 0.02, 0.53), 0.225, 0.19, 0.18), ring8((0, 0.02, 0.66), 0.195, 0.165, 0.16)], A, W)
+    loft([ring8((0, 0.02, 0.64), 0.212, 0.18, 0.17), ring8((0, 0.02, 0.73), 0.178, 0.152, 0.145)], D, W)
+    loft([ring8((0, 0.01, 0.715), 0.182, 0.168, 0.15), ring8((0, 0.01, 0.755), 0.182, 0.168, 0.15)], 'zloto', W)
+    for sx, th in ((-1, 12), (1, 48)):  # tassets: keeled plates over the thighs
+        TM = W @ T(sx * 0.125, -0.15, 0.665) @ R(-th, 'X') @ R(sx * 6, 'Y')
+        loft([[(-0.085, 0.02, 0.0), (0.0, -0.028, 0.0), (0.085, 0.02, 0.0), (0.0, 0.05, 0.0)],
+              [(-0.095, 0.02, -0.15), (0.0, -0.036, -0.15), (0.095, 0.02, -0.15), (0.0, 0.05, -0.15)],
+              [(-0.05, 0.02, -0.2), (0.0, -0.022, -0.225), (0.05, 0.02, -0.2), (0.0, 0.04, -0.2)]], A, TM)
+    # ---- torso: keeled breastplate over a darker plackart, collar
+    loft([ring8((0, 0.01, 0.74), 0.158, 0.145, 0.13), ring8((0, 0.0, 0.93), 0.215, 0.2, 0.15),
+          ring8((0, 0.0, 1.02), 0.2, 0.165, 0.14), ring8((0, 0.0, 1.09), 0.13, 0.1, 0.1)], A, W)
+    pl = [ring8((0, 0.01, 0.745), 0.17, 0.158, 0.14), ring8((0, 0.005, 0.85), 0.2, 0.188, 0.15)]
+    pl[1][0] = (0.0, -0.215, 0.93)  # the plackart runs up to a point
+    loft(pl, D, W)
+    loft([ring8((0, -0.02, 1.05), 0.135, 0.115, 0.1), ring8((0, -0.04, 1.15), 0.1, 0.095, 0.08)], D, W)  # gorget
+    # ---- the sword: pommel low by the kneeling hip, blade over the other pauldron
+    G, d = V(0.015, -0.4, 0.79), V(0.65, 0.3, 0.69).normalized()
+    view = (R(-rot, 'Z') @ V(-0.2, -1, -0.1))
+    side = d.cross(view).normalized()  # the flat of the blade towards the stairs
     face = side.cross(d).normalized()
     SM = Matrix.Identity(4)
     for r_ in range(3):
         SM[r_][0], SM[r_][1], SM[r_][2], SM[r_][3] = side[r_], face[r_], d[r_], G[r_]
     SM = W @ SM
-    prism([(-0.078, 0.0), (0.078, 0.0), (0.062, 1.06), (0.0, 1.24), (-0.062, 1.06)], 0.036, B, SM)
-    prism([(-0.012, 0.04), (0.012, 0.04), (0.012, 0.9), (-0.012, 0.9)], 0.05, 'patyna', SM)  # fuller
-    for s in (-1, 1):
-        limb((0, 0, -0.01), (s * 0.13, 0, 0.075), 0.034, 0.02, 'patyna', M=SM, seg=6)
-    limb((0, 0, 0.0), (0, 0, -0.25), 0.027, 0.025, 'patyna', M=SM, seg=8)  # grip
-    ball((0, 0, -0.28), 0.05, 'zloto', M=SM, u=8, v=5)
-    for s, el, t in ((1, V(0.33, -0.26, 0.74), -0.06), (-1, V(-0.33, -0.24, 0.72), -0.17)):  # arms down to the grip
-        sh = V(s * 0.25, -0.03, 1.0)
-        ha = G + d * t + V(0, -0.012, 0.0)
-        limb(sh, el, 0.075, 0.064, B, M=W, seg=10)
-        ball(el, 0.068, B, M=W, u=10, v=6)
-        ball(el + V(s * 0.03, 0.02, 0), 0.05, 'patyna', M=W, sc=(0.5, 1.3, 1.2), u=8, v=5)  # couter wing
-        limb(el, ha, 0.06, 0.05, B, M=W, seg=10)
-        limb(el + (ha - el) * 0.55, el + (ha - el) * 0.8, 0.066, 0.076, B, M=W, seg=10)  # gauntlet cuff
-        ball(ha, 0.062, B, M=W, sc=(1.1, 1.0, 1.0), u=10, v=6)
-    # gorget, great helm bowed over the sword, a rounded crest roll
-    limb((0, -0.03, 1.02), (0, -0.05, 1.12), 0.12, 0.08, B, M=W, seg=14)
-    Hm = W @ T(0, -0.06, 1.1) @ R(16, 'X')
-    cyl((0, 0, 0.0), 0.126, 0.13, 0.24, B, seg=12, M=Hm, smooth=True)
-    ball((0, 0, 0.24), 0.13, B, M=Hm, sc=(1, 1, 0.55), u=12, v=5)
-    box((0, -0.124, 0.165), (0.19, 0.02, 0.026), 'kamien_sadza', Hm)  # eye slit
-    limb((0, -0.135, 0.02), (0, -0.135, 0.22), 0.016, 0.016, B, M=Hm, seg=6)  # nasal ridge
-    ball((0, 0.01, 0.33), 0.05, 'patyna', M=Hm, sc=(0.45, 2.3, 1.0), u=10, v=5)  # crest roll
-    # cloak: from behind the pauldrons, folds, pooled on the plinth behind the kneeling foot
+    rh = lambda w, t, z: [(-w, 0, z), (0, -t, z), (w, 0, z), (0, t, z)]
+    loft([rh(0.074, 0.022, 0.02), rh(0.064, 0.018, 1.08), rh(0.004, 0.004, 1.27)], A, SM)
+    loft([[(-0.078, -0.028, -0.02), (0.078, -0.028, -0.02), (0.078, 0.028, -0.02), (-0.078, 0.028, -0.02)],
+          [(-0.082, -0.034, 0.05), (0.082, -0.034, 0.05), (0.082, 0.034, 0.05), (-0.082, 0.034, 0.05)],
+          [(-0.03, -0.028, 0.12), (0.03, -0.028, 0.12), (0.03, 0.028, 0.12), (-0.03, 0.028, 0.12)]], D, SM)  # collar
+    limb((0, 0, 0.0), (0, 0, -0.29), 0.026, 0.024, 'kamien_sadza', M=SM, seg=6, smooth=False)  # grip
+    cyl((0, 0, -0.345), 0.026, 0.04, 0.03, 'zloto', seg=6, M=SM)
+    cyl((0, 0, -0.315), 0.04, 0.026, 0.03, 'zloto', seg=6, M=SM)
+    # ---- arms down to the grip
+    for s, el, t in ((1, V(0.36, -0.23, 0.76), -0.085), (-1, V(-0.37, -0.2, 0.73), -0.215)):
+        sh, ha = V(s * 0.255, -0.02, 1.0), G + d * t
+        out = V(s * 1.0, 0.1, 0.2)
+        plate_limb(sh, el, out, [(0.0, 0.078, 0.07, 0.07), (1.0, 0.064, 0.06, 0.06)], A, W)
+        fa = (ha - el).normalized()
+        wr = ha - fa * 0.075
+        plate_limb(el, wr, V(0, 0, 1) + out * 0.3, [(0.0, 0.062, 0.062, 0.06), (0.35, 0.07, 0.074, 0.066), (0.9, 0.046, 0.046, 0.044)],
+                   A, W)
+        plate_limb(el, wr, V(0, 0, 1) + out * 0.3, [(0.52, 0.09, 0.092, 0.086), (0.62, 0.086, 0.088, 0.082),
+                                                    (1.02, 0.05, 0.052, 0.048)], D, W)  # flared cuff
+        co = (el - (sh + ha) / 2).normalized()  # couter: a keeled cop on the outside of the bend
+        plate_limb(el - co.cross(fa).normalized() * 0.07, el + co.cross(fa).normalized() * 0.07, co,
+                   [(0.0, 0.05, 0.06, 0.045), (0.5, 0.084, 0.115, 0.06), (1.0, 0.05, 0.06, 0.045)], D, W)
+        # gauntlet: a mitten fist closed round the grip: back of the hand, knuckle plate, finger lames, thumb
+        z_ = d
+        x_ = (fa - z_ * fa.dot(z_)).normalized()
+        y_ = z_.cross(x_)
+        if y_.dot(view) < 0:
+            y_ = -y_
+        HM = Matrix.Identity(4)
+        for r_ in range(3):
+            HM[r_][0], HM[r_][1], HM[r_][2], HM[r_][3] = x_[r_], y_[r_], z_[r_], ha[r_]
+        HM = W @ HM
+        q = lambda x, y0, y1, h: [(x, y0, -h), (x, y1, -h), (x, y1, h), (x, y0, h)]
+        loft([q(-0.09, -0.038, 0.036, 0.042), q(-0.035, -0.048, 0.056, 0.056), q(0.03, -0.044, 0.062, 0.058),
+              q(0.05, -0.035, 0.04, 0.054)], A, HM)
+        for k in range(4):
+            box((0.05, -0.002, -0.0435 + 0.029 * k), (0.036, 0.088, 0.025), (D, A)[k % 2], HM)
+        box((-0.012, 0.062, 0.0), (0.06, 0.02, 0.1), D, HM)  # knuckle plate
+        # pauldron: a cap and two lames stepping down the arm
+        ax = V(s * 0.42, -0.08, -0.9).normalized()
+        c0 = V(s * 0.225, -0.015, 1.125)
+        for j, (t0, t1, r0, r1) in enumerate(((0.15, 0.235, 0.112, 0.12), (0.09, 0.18, 0.126, 0.138), (-0.045, 0.115, 0.055, 0.152))):
+            plate_limb(c0 + ax * t0, c0 + ax * t1, V(s * 1.0, 0, 0.3),
+                       ([(0.0, r0, r0, r0), (0.3, r1 * 0.76, r1 * 0.8, r1 * 0.72), (0.65, r1 * 0.97, r1 * 1.03, r1 * 0.92), (1.0, r1, r1 * 1.08, r1 * 0.95)] if j == 2
+                        else [(0.0, r0, r0, r0 * 0.95), (1.0, r1, r1 * 1.05, r1 * 0.95)]), (A, D, A)[j], W)
+    # ---- great helm: eight-sided, the face plate drawn to a keel BELOW the eye slit only, a low swept-back crest
+    Hm = W @ T(0, -0.055, 1.12) @ R(-0.55 * rot, 'Z') @ R(14, 'X')
+    loft([ring8((0, 0, 0.0), 0.105, 0.125, 0.115), ring8((0, 0, 0.09), 0.128, 0.16, 0.13),
+          ring8((0, 0, 0.142), 0.126, 0.146, 0.13)], A, Hm)  # face plate
+    loft([ring8((0, 0, 0.135), 0.123, 0.143, 0.122, 0.9), ring8((0, 0, 0.195), 0.123, 0.143, 0.122, 0.9)], 'metal', Hm)
+    loft([ring8((0, 0, 0.188), 0.13, 0.148, 0.134, 0.9), ring8((0, 0, 0.222), 0.13, 0.148, 0.136, 0.9)], A, Hm)  # brow band
+    loft([ring8((0, 0, 0.215), 0.127, 0.14, 0.13, 0.86), ring8((0, 0.005, 0.295), 0.1, 0.105, 0.105, 0.86),
+          ring8((0, 0.01, 0.335), 0.04, 0.045, 0.045, 0.86)], A, Hm)
+    box((0, 0.04, 0.165), (0.262, 0.17, 0.05), A, Hm)  # the slit does not run round the back
+    for s in (-1, 1):  # breaths: two short slots a side
+        for y, z in ((-0.1265, 0.045), (-0.1385, 0.085)):
+            box((s * 0.048, y, z), (0.045, 0.014, 0.014), 'metal', Hm, rot=(s * 22, 'Z'))
+    prism([(-0.03, 0.31), (0.03, 0.375), (0.12, 0.37), (0.2, 0.27), (0.13, 0.2), (0.08, 0.28)], 0.032, D, Hm @ R(90, 'Z'))
+    # ---- cloak: from the shoulders, swept to the raised-leg side so that the kneeling shin stays in the open
     def cloak(u, v):
-        x = (u - 0.5) * (0.5 + 0.22 * v) + 0.03 * v
+        xl, xr = -0.21 + 0.2 * v ** 0.8, 0.22 + 0.26 * v
+        x = xl + (xr - xl) * u
         z = 1.09 - 1.16 * v
-        y = 0.12 + 0.1 * v + 0.035 * math.sin(u * math.pi * 7) * (0.25 + v)
+        y = 0.13 + 0.1 * v + 0.035 * math.sin(u * math.pi * 7) * (0.25 + v)
         y += 0.05 * math.sin(v * math.pi) * (1 - abs(u - 0.5) * 2)
         if z < 0.02:
             y += (0.02 - z) * 1.3
             z = 0.02
         return W @ Vector((x, y, z))
 
-    sheet(cloak, 6, 6, 0.4, 'kamien')  # v5: the cloak is stone
-    for s in (-1, 1):  # clasps
-        ball((s * 0.19, 0.06, 1.1), 0.035, B, M=W, u=8, v=4)
+    sheet(cloak, 6, 6, 0.4, 'kamien')  # the cloak is stone
 
 
 # ------------------------------------------------------------------------------------------------------ props
@@ -861,7 +957,7 @@ PAV = (-9.0, 9.0, 17.0, 27.0)  # pavilion behind the statue
 PAV_H = 36.0  # v5: top of the shaft (was 25); above it the fighting gallery, the top storey and its roof (56)
 PLX, PLY0, PLY1, PLH = 9.0, -4.0, 16.6, 3.0  # statue plinth against the pavilion: half width, front, back, height
 ST = (0.0, 6.7, PLH)  # statue origin on the plinth top
-ST_ROT = -14.0  # v5: turned a little to the left of the stairs, the aslant blade broad side to the approach
+ST_ROT = 24.0  # v6: the kneeling side (-x) turned to the approach
 RING = (-13.0, -15.0, 6.0)  # sand ring centre and radius (12 studs across)
 # v4 training yard behind the back wing
 PX, PY0, PY1 = TX, 25.0, 64.0  # yard: half width, front edge (back face of the wing), back edge
@@ -985,7 +1081,12 @@ def flight(ytop, ztop, zbot, baskets=True):
         box((x, yb + 0.9, zbot + 0.75), (2.2, 2.2, 1.5), 'kamien_ciemny')  # newel
         box((x, yb + 0.9, zbot + 1.65), (2.5, 2.5, 0.3), 'kamien_jasny')
         if baskets:
-            fire_basket(x, ytop - 0.3, 3.4, ztop + 1.5)
+            if s < 0:  # v6: 3 studs further out, on its own pier in the parapet: it hid the statue from the street
+                box((x - 3.0, ytop + 0.55, ztop + 0.68), (2.4, 2.0, 1.36), 'kamien')
+                box((x - 3.0, ytop + 0.55, ztop + 1.38), (2.7, 2.3, 0.24), 'kamien_jasny')
+                fire_basket(x - 3.0, ytop + 0.55, 3.4, ztop + 1.5)
+            else:
+                fire_basket(x, ytop - 0.3, 3.4, ztop + 1.5)
     return yb
 
 
@@ -1121,14 +1222,19 @@ def plinth():
     """Low ashlar plinth against the pavilion, a bronze plaque, two steps; the statue kneels on it."""
     x0, x1, y0, y1 = -PLX, PLX, PLY0, PLY1
     box((0, (y0 + y1) / 2, 0.4), (x1 - x0 + 1.6, y1 - y0 + 1.0, 0.8), 'kamien_ciemny')
-    box((0, (y0 + y1) / 2, PLH / 2), (x1 - x0 - 0.2, y1 - y0 - 0.2, PLH), 'fuga')
+    box((0, (y0 + y1) / 2, PLH / 2 - 0.04), (x1 - x0 - 0.1, y1 - y0 - 0.1, PLH - 0.08), 'fuga')
     for (o, t, n, L) in [(Vector((x0, y0, 0.8)), (1, 0, 0), (0, -1, 0), x1 - x0),
                          (Vector((x1, y0, 0.8)), (0, 1, 0), (1, 0, 0), y1 - y0),
                          (Vector((x0, y1, 0.8)), (0, -1, 0), (-1, 0, 0), y1 - y0)]:
         ashlar(frame(o, t, n), L, 0.0, PLH - 1.3, holes=[(L / 2 - 3.2, L / 2 + 3.2, 0.2, 1.4)] if n == (0, -1, 0) else [],
                size=(2.9, 1.15), seed=int(L * 3), light=0.5, dark=0.15)
     box((0, (y0 + y1) / 2, PLH - 0.4), (x1 - x0 + 0.8, y1 - y0 + 0.6, 0.45), 'kamien_jasny')
-    box((0, (y0 + y1) / 2, PLH - 0.08), (x1 - x0 + 0.3, y1 - y0 + 0.2, 0.2), 'kamien')
+    wx, ya, k = x1 + 0.15, y0 - 0.1, 0  # v6: the top is eight slabs in two tones with open joints
+    for hy, cuts in ((6.4, (-wx, -2.9, 3.4, wx)), (7.6, (-wx, 0.9, wx)), (6.8, (-wx, -3.6, 2.5, wx))):
+        for xa, xb in zip(cuts, cuts[1:]):
+            box(((xa + xb) / 2, ya + hy / 2, PLH - 0.08), (xb - xa - 0.12, hy - 0.12, 0.2), ('kamien_jasny', 'plyty')[k % 2])
+            k += 1
+        ya += hy
     PL = frame(Vector((0, y0, 1.4)), (1, 0, 0), (0, -1, 0))
     box((0, 0.06, 0), (6.0, 0.12, 1.1), 'patyna', PL)
     box((0, 0.13, 0), (5.4, 0.04, 0.7), 'kamien_sadza', PL)
@@ -1616,7 +1722,6 @@ def main():
     col = bpy.data.collections.new('koszary')
     sc.collection.children.link(col)
     tris = 0
-    top = -1e9
     objs = []
     names = list(MATS)
     for i, name in enumerate(names):
@@ -1638,13 +1743,15 @@ def main():
         objs.append(ob)
         n = sum(len(p.vertices) - 2 for p in me.polygons)
         tris += n
-        if name in ('braz', 'patyna'):
-            top = max(top, max(v.co.z for v in me.vertices))
         print('  %-28s %6d' % (oname, n))
     allv = [ob.data.vertices for ob in objs]
     lo = Vector([min(min(v.co[a] for v in vs) for vs in allv) for a in range(3)])
     hi = Vector([max(max(v.co[a] for v in vs) for vs in allv) for a in range(3)])
     print('TRIS', tris, 'MESHES', len(objs), 'BOUNDS', tuple(round(c, 1) for c in lo), tuple(round(c, 1) for c in hi))
+    sv = [v.co for ob in objs if ob.name.startswith(('braz_', 'patyna_')) for v in ob.data.vertices 
+          if v.co.z > PLH - 0.1 and v.co.z < 30 and abs(v.co.x) < 12 and PLY0 < v.co.y < PLY1]
+    print('STATUE BOX', [round(min(c[a] for c in sv), 1) for a in range(3)], [round(max(c[a] for c in sv), 1) for a in range(3)])
+    top = max(c.z for c in sv)
     print('STATUE TOP', round(top, 1), 'HIGHEST RIDGE', round(ridge, 1), 'ABOVE', round(top - ridge, 1))
     glb = os.path.join(HERE, VER + '.glb')
     bpy.ops.object.select_all(action='DESELECT')
@@ -1937,6 +2044,8 @@ def render(sc):
         4: ((-19.0, -8.0, 7.0), (0.0, 6.0, 11.0), 22),  # optional: the statue from inside the courtyard
         6: ((-13.0, -46.0, ZL + 9.0), (1.0, -33.0, ZL), 20),  # optional: the landing between the flights
         7: ((14.0, -20.0, 7.0), (0.0, 7.0, 13.0), 22),  # optional: the statue from the right
+        9: ((0.0, -34.0, 2.5), (0.0, 7.0, 12.0), 35),  # optional: on the upper flight, straight ahead
+        10: ((-9.0, -25.0, 6.0), (0.0, 6.0, 13.5), 42),  # optional: close view of the statue
         8: ((20.0, 60.0, ZP + 6.0), (-2.0, 26.0, 20.0), 18),  # optional: the keep from the training yard
         5: ((-82.0, -132.0, 2.0), (0.0, -4.0, 9.0), 40),  # optional: silhouette on a light background
     }
