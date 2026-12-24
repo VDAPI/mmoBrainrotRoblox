@@ -18,6 +18,18 @@ TownSlopes.STEP = 5 -- studs between the spots tried
 TownSlopes.STEEP = 0.55 -- rise per stud from which ground counts as a slope
 TownSlopes.CLEAR = 2.6 -- free ground round an item, from anything standing
 TownSlopes.BOULDER, TownSlopes.BUSH = 0.34, 0.26 -- shares of the spots; the rest stays grass
+-- the banks in full view, set thicker: { x0, z0, x1, z1 } (the cathedral's, over its gardens)
+TownSlopes.THICK = { { -128, -76, -76, 76 } }
+TownSlopes.THICK_BY = 1.55
+
+local function thick(x: number, z: number): number
+	for _, r in TownSlopes.THICK do
+		if x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4] then
+			return TownSlopes.THICK_BY
+		end
+	end
+	return 1
+end
 
 local function steepness(x: number, z: number): number
 	local dx = TownTerrain.heightAt(x + 2, z) - TownTerrain.heightAt(x - 2, z)
@@ -99,6 +111,7 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 			local x = i * step + Rng.float(rng, -1.4, 1.4)
 			local z = k * step + Rng.float(rng, -1.4, 1.4)
 			local roll, rot, size = Rng.float(rng, 0, 1), Rng.int(rng, 0, 359), Rng.float(rng, 0, 1)
+			roll /= thick(x, z)
 			if roll > TownSlopes.BOULDER + TownSlopes.BUSH or not TownTerrain.insideWalls(x, z) then
 				continue
 			end

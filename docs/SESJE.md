@@ -18713,3 +18713,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 
 ## 2026-12-24 lagi: pierwsze minuty po wejściu
 - Limit czasu budowania na klatkę i ekran wejścia do końca generowania map: `TownDetailController`, `MonsterViewController`, `ScreenController`. Bez Studio.
+
+## 2026-12-24 miasto R31: Rynek, drzwi domów, stoki
+- 11 nowych modeli (`art/zespol/miasto/{rynek-zycie3,nabrzeze-arena,przy-drzwiach}`) i `krag-kamieni` v3; `Logic/TownFurniture` SCENES, `TownGen/{Furniture,Doors,Slopes}`,
+  `Logic/TownSlopes`, `Data/Town/slopes` (`tools/town_slopes.luau`, na końcu `regen.sh`), krzaki w ogrodach z modeli; test `townslopes.spec`. Pliki
+  i `CO-WGRAC-miasto-R31.txt` w `art/zespol/miasto/do_importu/`. Bez Studio.

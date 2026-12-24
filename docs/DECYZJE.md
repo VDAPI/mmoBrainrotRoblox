@@ -8984,3 +8984,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Nowe 4 na klasę to strój klasy bez części warstw i z własną mapą koloru (`tools/postac/starty.py`): żadnych nowych siatek, barwniki działają.
 - Strój nosi się na koncie dla klasy (`classOutfits`), więc wybór w kreatorze zmienia go też innym postaciom tej klasy; kupionego kreator nie zdejmuje,
   póki gracz sam nie wybierze innego.
+
+## 2026-12-24 miasto R31: życie na Rynku, przy drzwiach i na stokach
+- Krąg Kamieni (v3) stoi na płaskim Rynku bez własnego kopca. Przed domami jest pas przy ścianie: chaty i warsztaty mają ubitą ziemię, kamienice bruk
+  (`LotPads.apron`, `TownTerrain.materialAt`).
+- Zestawy przy drzwiach (`TownGen/Doors`) i kamienie na stokach (`Logic/TownSlopes`) ustawia reguła, nie ręka: ustępują wszystkiemu, co już stoi.
+  Im stromiej, tym większy głaz.
+- Budżety `townperf` podniesione o 1–3% (siatki, kolizje, światła) z powodem w teście.
