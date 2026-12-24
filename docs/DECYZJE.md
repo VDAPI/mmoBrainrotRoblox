@@ -8834,3 +8834,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (teren jaskiń): `Logic/CaveTerrain.voxels` wypełnia podłogi, wodę, strop i ściany pół woksela (2 st.) za ich
   planem, tak jak `TerrainLayers.LIFT` na innych mapach; bez tego płaskie modele leżały pod ziemią, a duże tkwiły w skale.
   Lina powrotna stoi z boku osi wejścia.
+
+- 2026-12-24 (znaczniki ciosów w jaskiniach): w jaskiniach i kryptach pola ciosów rysują się o `Config.Telegraph.caveRaise` (0,4)
+  wyżej, bo płaskie modele (tory, deski, mech, jezioro) sięgają 0,55 nad ziemię. Posadzki sal bossów muszą zostać pod
+  `Config.Telegraph.lift`.
