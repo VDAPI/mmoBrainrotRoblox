@@ -597,6 +597,16 @@ local list: { [string]: Texture } = {
 		stand = "dustRing",
 		painted = true,
 	}),
+	-- v5: the scale and the twelve blades of light round the raised sword; until its upload the Warrior's ring of swords
+	oathRing = t({
+		id = "",
+		file = "oath_ring.png",
+		w = 512,
+		h = 512,
+		kind = "beam",
+		emission = 0,
+		stand = "runeWarrior",
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -663,6 +673,7 @@ local ORDER = {
 	"wreath",
 	"scorch",
 	"auroraGround",
+	"oathRing",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

@@ -73,6 +73,7 @@ local function dump(id: string, def: any)
 			point = a.point,
 			sharp = a.sharp,
 			tip = a.tip,
+			turning = a.turning,
 			half = a.half,
 			extra = a.extra,
 			frames = frames,

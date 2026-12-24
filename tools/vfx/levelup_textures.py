@@ -683,3 +683,35 @@ def draw_aurora_ground(key, w, h):
     alpha = blur(out.getchannel("A"), 2.2)
     out.putalpha(alpha)
     return out
+
+
+# --- v5: the ring a sword is raised from --------------------------------------------------------------------------------
+def draw_oath_ring(key, w, h):
+    """A ring cut in the ground: a thin double line with a scale on it, twelve uneven blades of light standing out of it."""
+    rng = rng_for(key)
+    blades = [(i / 12 * TAU + rng.uniform(-0.07, 0.07), long, wide) for i, (long, wide) in enumerate(
+        ((0.17, 0.03), (0.07, 0.018), (0.12, 0.024), (0.15, 0.026), (0.06, 0.018), (0.13, 0.028),
+         (0.165, 0.03), (0.08, 0.02), (0.1, 0.022), (0.175, 0.028), (0.065, 0.018), (0.14, 0.026)))]
+
+    def body(draw, img, k):
+        u = w * k
+        at = lambda r, a: ((0.5 + r * math.sin(a)) * u, (0.5 - r * math.cos(a)) * u)
+
+        def circle(r, wide, fill):
+            draw.ellipse((*(u * (0.5 - r - wide / 2),) * 2, *(u * (0.5 + r + wide / 2),) * 2), outline=fill, width=max(1, int(wide * u)))
+
+        circle(0.3, 0.0085, 255)
+        circle(0.247, 0.004, 190)
+        for i in range(72):  # the scale: every sixth stroke whole
+            a = i / 72 * TAU
+            whole = i % 6 == 0
+            draw.line((at(0.253 if whole else 0.276, a), at(0.296, a)), fill=235 if whole else 150, width=int((0.0055 if whole else 0.003) * u))
+        for a, long, wide in blades:
+            foot = 0.312
+            draw.polygon([at(foot, a), at(foot + long * 0.22, a + wide / 2 / 0.33), at(foot + long, a), at(foot + long * 0.22, a - wide / 2 / 0.33)], fill=250)
+
+    sharp = supersample(body, w, h)
+    # the blades fade towards their points, light lies on the ground round the ring
+    fade = field(w, h, lambda x, y: 1 - 0.75 * smoothstep(0.36, 0.49, math.hypot(x / w - 0.5, y / h - 0.5)))
+    halo = blur(sharp, w * 0.016).point(lambda v: int(v * 0.8))
+    return multiply(multiply(ImageChops.lighter(sharp, halo), fade), edge_window(w, h, 0.012, 0.02))

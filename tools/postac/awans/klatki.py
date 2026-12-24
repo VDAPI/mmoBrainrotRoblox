@@ -248,6 +248,8 @@ class Scene:
         file = self.file(a["texture"]) if a.get("texture") else None
         if self.view and not file:
             return self.plates(a, nodes, pts)
+        if self.view and a.get("turning"):
+            return self.loop(a, nodes, pts)
         out, rows = [], []
         for i, k in enumerate(nodes):
             along = pts[min(n, i + 1)] - pts[max(0, i - 1)]
@@ -269,6 +271,31 @@ class Scene:
             a0, a1 = self.tint(c1 + (c2 - c1) * i / n), self.tint(c1 + (c2 - c1) * (i + 1) / n)
             em = 0.0 if self.view else a.get("emission", 0.4)
             out += self.quad(q, uv, file, [a0, a1, a1, a0], [s0, s1, s1, s0], em, self.far((pts[i] + pts[i + 1]) / 2))
+        return out
+
+    def loop(self, a, nodes, pts):
+        """A `turning` band in a viewport: five soft patches to a beam, facing the eye and lying
+        over one another, so no joint or cut end shows."""
+        step, out = self.d["fine"] // 5, []
+        n = len(nodes) - 1
+        c1, c2 = srgb(rgb(a["color"])), srgb(rgb(a.get("color2") or a["color"]))
+        for i in range(0, n, step):
+            p, q, A, B = nodes[i], nodes[i + step], pts[i], pts[i + step]
+            along, mid = B - A, (A + B) / 2
+            to = self.p.eye - mid
+            size = np.linalg.norm(along)
+            if size < 0.01:
+                continue
+            edge = min(1, max(0, (abs(along @ to) / size / np.linalg.norm(to) - 0.5) / 0.4))
+            seen = (p[4] + q[4]) / 2 * 0.45 * (1 - 0.5 * edge)
+            if seen <= 0.002:
+                continue
+            side = np.cross(along, to)
+            side = side / (np.linalg.norm(side) + 1e-9) * max(0.05, 0.62 * (1 - 0.7 * edge) * (p[3] + q[3]) / 2) / 2
+            x = along * 1.9
+            col = self.tint(lin(c1 + (c2 - c1) * (i + step / 2) / n))
+            out += self.quad([mid - x - side, mid + x - side, mid + x + side, mid - x + side], ((0, 1), (1, 1), (1, 0), (0, 0)), "glow.png",
+                             [col] * 4, [seen] * 4, 0.0, self.far(mid))
         return out
 
     def plates(self, a, nodes, pts):

@@ -683,6 +683,17 @@
       "frames": null,
       "hash": "6cfefbfcf9de3784",
       "custom": false
+    },
+    {
+      "key": "oathRing",
+      "file": "oath_ring.png",
+      "w": 512,
+      "h": 512,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "a19ad3138f95a6b0",
+      "custom": false
     }
   ]
 }

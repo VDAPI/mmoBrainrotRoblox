@@ -58,6 +58,7 @@ from levelup_textures import (  # noqa: E402
     draw_moon_crescent,
     draw_moon_full,
     draw_moon_half,
+    draw_oath_ring,
     draw_rime,
     draw_rune_sign,
     draw_rune_sign_b,
@@ -1407,6 +1408,7 @@ TEXTURES = [
     ("wreath", "wreath.png", 512, 512, "beam", None, None, False, draw_wreath),
     ("scorch", "scorch.png", 512, 512, "beam", None, None, False, draw_scorch),
     ("auroraGround", "aurora_ground.png", 512, 512, "beam", None, None, False, draw_aurora_ground),
+    ("oathRing", "oath_ring.png", 512, 512, "beam", None, None, False, draw_oath_ring),
 ]
 
 
