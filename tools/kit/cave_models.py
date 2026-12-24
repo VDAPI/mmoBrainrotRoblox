@@ -134,6 +134,17 @@ SOLID = {
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 # Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
 BOXES = {
+    # the Crypt: the two wall piers of a rib (the arch over them is out of reach)
+    'cave_crypt_rib_02': [(-44.8, -2.8, -1, -39.4, 2.8, 14), (39.4, -2.8, -1, 44.8, 2.8, 14)],
+    # half a side of the Hall of Columns: the wall, three piers, the plinths of two guards; the antechamber's three piers
+    'cave_crypt_aisle_01': [(-20, 9, -1, 20, 13, 14)] + [(x - 4, -4, -1, x + 4, 4, 16) for x in (-31, 0, 31)]
+    + [(x - 7.5, -6.2, -1, x + 7.5, 6.2, 14) for x in (-15.5, 15.5)],
+    'cave_crypt_aisle_02': [(-20, 9, -1, 20, 13, 14)] + [(x - 4, -4, -1, x + 4, 4, 16) for x in (-31, 0, 31)]
+    + [(x - 7.5, -6.2, -1, x + 7.5, 6.2, 14) for x in (-15.5, 15.5)],
+    'cave_crypt_columns_01': [(x - 4, -4, -1, x + 4, 4, 16) for x in (-35, 0, 35)],
+    # the skull on its step (seen from the front, its back in the rock); the armoury: its wall, the racks, the leaning shields
+    'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14)],
+    'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
     'cave_den_beast_01': [(-21, -1, -1, -12.6, 5, 8), (-22.3, -5.5, -1, -14.8, -1, 8), (-23, -8.5, -1, -18, -5.5, 6)],
     # the Abandoned Mine
     # the shaft's collar with its middle, the four legs, the two back stays

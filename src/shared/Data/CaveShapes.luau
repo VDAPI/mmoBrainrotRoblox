@@ -790,7 +790,7 @@ byMap.duskwood_cave = {
 			floor = "Pavement",
 		}),
 		room({ role = "familycrypt", decor = "crypt", plan = "octagon", ceil = "vault", h = 28 }),
-		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 27 }),
+		room({ role = "barracks", decor = "crypt", plan = "rect", hx = 46, hz = 42, ceil = "vault", h = 31 }),
 		room({ role = "soulwell", decor = "crypt", plan = "octagon", h = 32 }),
 		room({ role = "ossuary", decor = "crypt", plan = "octagon", h = 30, floor = "Pavement" }),
 		room({ role = "gallery", decor = "crypt", plan = "rect", hx = 54, hz = 42, ceil = "vault", h = 30 }),
@@ -840,6 +840,10 @@ byMap.duskwood_cave = {
 		{ kind = "niche", x = -161, z = -170, r = 14, h = 27, plan = "rect", hx = 10, hz = 13 },
 		{ kind = "niche", x = 96, z = 170, r = 16, h = 26, plan = "rect", hx = 9, hz = 17 },
 		{ kind = "niche", x = 150, z = -48, r = 14, h = 27, plan = "rect", hx = 13, hz = 9 },
+		-- the armoury of the barracks (4), opposite the way in
+		{ kind = "niche", x = -110, z = 211, r = 22, h = 30, plan = "rect", hx = 22, hz = 6 },
+		-- (under its plinth: no ore vein takes the place)
+		{ kind = "pit", x = -91, z = 212, r = 2.4, depth = 2, blend = 1 },
 		-- the hall's floor: a dark field inside a pale band
 		{ kind = "ring", x = -110, z = 0, bands = { band(0, 19, "Slate"), band(25, 28, "Slate") } },
 	},

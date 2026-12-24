@@ -13,6 +13,8 @@ C = {
     'cloth': ('#1F4A50', 'Fabric'), 'wood': ('#3A3230', 'Wood'), 'wax': ('#CDBD98', 'SmoothPlastic'),
     'flame': ('#FFA845', 'Neon', 1.15), 'soul': ('#3FD8C8', 'Neon', 1.3), 'wisp': ('#A8FFF0', 'Neon', 1.6),
     'ghost': ('#7FE8DC', 'Neon', 1.0),
+    'skullbone': ('#968E78', 'Limestone'), 'underbone': ('#5F5849', 'Limestone'), 'pit': ('#15171A', 'Slate'), 'gilt': ('#5B4B34', 'Metal'),
+    'oldwood': ('#251F1C', 'Wood'), 'dyed': ('#27403F', 'Fabric'), 'leather': ('#4B3227', 'Fabric'),
     'day': ('#9FCBD4', 'Neon', .85), 'veil': ('#46D6C6', 'Neon', .9, .2), 'beam': ('#A9DDE6', 'Neon', .5, .02),
 }
 G = {}
@@ -20,9 +22,9 @@ G = {}
 
 # close colours share one mesh (at most 8 to a model): model -> {colour: the colour it is drawn with}
 MERGE = {
-    'library': {'pale': 'bone', 'dark': 'wood', 'stone': 'wood'}, 'column': {'dark': 'stone'}, 'gateway': {'void': 'dark'}, 'gallery': {'void': 'dark'},
+    'library': {'pale': 'bone', 'dark': 'oldwood', 'stone': 'oldwood', 'wood': 'oldwood', 'void': 'oldwood'}, 'crownskull': {'iron': 'dark', 'stone': 'dark'}, 'column': {'dark': 'stone'}, 'gateway': {'void': 'dark'}, 'gallery': {'void': 'dark'},
     'loculi': {'void': 'dark', 'bone': 'pale'}, 'ossarch': {'void': 'dark', 'pale': 'bone'}, 'skullwall': {'void': 'dark', 'pale': 'bone'},
-    'bier': {'void': 'stone', 'dark': 'stone', 'pale': 'bone'}, 'armory': {'void': 'dark'},
+    'bier': {'void': 'stone', 'dark': 'stone', 'pale': 'bone'}, 'armory': {'void': 'dark', 'iron': 'bronze'},
     'mourner': {'iron': 'dark'}, 'banner': {'iron': 'cloth'}, 'candles': {'dark': 'stone'}, 'arcade': {'pale': 'stone'}, 'bay': {'void': 'dark'},
     'weepers': {'void': 'dark'},
 }
@@ -163,12 +165,17 @@ def plate(m, pts, y0, y1, M=None):
     add(m, V, [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [((i + 1) % n, i, n + i, n + (i + 1) % n) for i in range(n)], False, M)
 
 
-def arch(m, r0, r1, z, y0, y1, n=9, x=0, M=None, k=1.0, key=None):
-    """a half ring of wedge stones with thin joints; k = height over half width; key = the key stone's colour"""
+def arch(m, r0, r1, z, y0, y1, n=9, x=0, M=None, k=1.0, key=None, core=0):
+    """a half ring of wedge stones with thin joints; k = height over half width; key = the key stone's colour; core: a whole ring stands
+    this far behind the stones' faces, so that nobody sees through the joints, and the back is laid like the front"""
+    if core:
+        for i in range(n):
+            a, b = pi * i / n, pi * (i + 1) / n
+            plate(m, [(x + math.cos(t) * q, z + math.sin(t) * q * k) for t, q in ((a, r0 + core), (a, r1 - core), (b, r1 - core), (b, r0 + core))], y0 + core, y1 - core, M)
     for i in range(n):
-        a, b = pi * i / n, pi * (i + 1) / n; g = .012; a += g; b -= g; mid = i == n // 2
+        a, b = pi * i / n, pi * (i + 1) / n; g = .006 if core else .012; a += g; b -= g; mid = i == n // 2
         R, r, f = r1 + (.8 if mid else 0), r0, y0 - (.35 if mid else .12 * (i % 2))
-        plate(key if mid and key else m, [(x + math.cos(t) * q, z + math.sin(t) * q * k) for t, q in ((a, r), (a, R), (b, R), (b, r))], f, y1, M)
+        plate(key if mid and key else m, [(x + math.cos(t) * q, z + math.sin(t) * q * k) for t, q in ((a, r), (a, R), (b, R), (b, r))], f, y1 + ((.35 if mid else .12 * (i % 2)) if core else 0), M)
 
 
 def recess(x, z0, w, h, y, M=None, m='void', n=6):
@@ -268,7 +275,7 @@ def bay():
     slab('dark', (0, .4, -1), (23, 7.4, 2.6), b=.3); box('dark', (0, 3.2, 17), (20, 1.4, 34)); recess(0, 3, 12, 27, 2.3, n=8)
     for k in (-1, 1):
         shaft(k * 9, -.6, 1.4, 1.5, 32.6, n=6, thin=2); box('stone', (k * 6.7, .6, 12.6), (1.7, 4, 23)); slab('pale', (k * 6.6, .2, 23.4), (2.4, 4.8, .9), b=.1)
-    arch('stone', 5.8, 7.6, 24.2, -1.8, 2.5, 7, key='pale')
+    arch('stone', 5.8, 7.6, 24.2, -1.8, 2.5, 7)
     for k in (-1, 1):
         P = [(k * 7.4 * math.cos(t), 24.2 + 7.4 * math.sin(t)) for t in (0, .5, 1.05, pi / 2)] + [(0, 34), (k * 8.4, 34)]; plate('stone', P if k > 0 else P[::-1], -.9, 2.4)
     slab('dark', (0, -.6, 34), (23, 6.4, 1.3)); slab('pale', (0, -.8, 35.2), (24, 7.2, 1)); hull('stone', [(x, y, z) for x, z in ((-7, 36), (7, 36), (-3, 38.4), (3, 38.4)) for y in (-2.6, 2)])
@@ -294,10 +301,49 @@ def rib():
     hull('pale', [(-2, -2, 38), (2, -2, 38), (-2, 2, 38), (2, 2, 38), (0, 0, 35.2), (-1.4, 0, 36), (1.4, 0, 36)])
 
 
+def rib2():
+    """the rib of a room whose walls stay in sight: it runs 4 studs into the vault and springs from a haunch on a wall pier (a square
+    pier with a round shaft before it, a moulded foot, a wide capital); half span 45, crown 40"""
+    n = 12; Z = lambda t: 40 * (.52 + .48 * math.sqrt(max(0, 1 - t * t)))
+    P = [-.955 + 1.91 * i / n for i in range(n + 1)]
+    for m, w, d0, d1 in (('stone', 1.7, -4, 2.2), ('pale', .9, 2.1, 3.0)):
+        V = [(t * 45, y, Z(t) - d) for t in P for y, d in ((-w, d0), (w, d0), (w, d1), (-w, d1))]
+        add(m, V, [(i * 4 + k, i * 4 + (k + 1) % 4, i * 4 + 4 + (k + 1) % 4, i * 4 + 4 + k) for i in range(n) for k in range(4)] + [(0, 1, 2, 3), (n * 4 + 3, n * 4 + 2, n * 4 + 1, n * 4)], False)
+    for k in (-1, 1):
+        slab('dark', (k * 42, 0, -1), (5.6, 6.2, 3.4), b=.35); slab('stone', (k * 42.2, 0, 2.4), (4.8, 5.2, 1.3), b=.4)
+        box('stone', (k * 42.5, 0, 11.4), (3.6, 3.9, 19)); q = at(k * 40.9, 0, 0)
+        cyl('stone', (0, 0, 3.6), 1.45, 15.6, 8, 1.3, q); lathe('pale', [(1.9, 3.6), (2.0, 4.0), (1.45, 4.7)], 8, q, False)
+        lathe('pale', [(1.32, 17.4), (1.65, 17.7), (1.65, 18.1), (1.3, 18.4), (1.45, 19.1), (2.5, 20.8)], 8, q, False)
+        slab('pale', (k * 41.8, 0, 20.7), (6.2, 6.2, 1.2), b=.25)
+        o = [(38.9, 21.8), (45, 21.8), (45, 24.5), (41, 27.6), (35.4, 30.6), (34.2, 30.2), (36.6, 27.6), (38.2, 24.6)]  # the haunch
+        plate('stone', [(k * x, z) for x, z in (o if k > 0 else o[::-1])], -1.7, 1.7)
+    hull('stone', [(-2, -2.2, 39), (2, -2.2, 39), (-2, 2.2, 39), (2, 2.2, 39), (0, 0, 35), (-1.5, 0, 36), (1.5, 0, 36)])
+
+
+def columns():
+    """three piers of the antechamber, 35 apart, in one model"""
+    NOW[0] = 'column'
+    for i in (-1, 0, 1):
+        SH[0] = at(i * 35); column()
+    SH[0] = None
+
+
+def aisle(broken=False):
+    """half a side of the hall: three piers 31 apart, the two arches between them, a guard under each (the second one broken), the
+    wall in two storeys behind them"""
+    NOW[0] = 'gallery'; SH[0] = at(0, 12.5, 0, s=(1.1, 1, 1.08)); gallery()
+    for i in (-1, 0, 1):
+        NOW[0] = 'column'; SH[0] = at(i * 31, s=(1, 1, 1.07)); column()
+    for k in (-1, 1):
+        NOW[0] = 'arcade'; SH[0] = at(k * 15.5); arcade(); NOW[0] = 'knight'; knight(broken and k < 0)
+    SH[0] = None
+
+
 def gateway():
     """a royal doorway round a corridor (clear 21 x 22): wedge stones, piers, a cornice, the sign, two urns"""
-    arch('stone', 10.4, 13.2, 11.5, -3, 2.5, 11, key='pale')
+    arch('stone', 10.4, 13.2, 11.5, -3, 2.5, 11, core=.09)
     for k in (-1, 1):
+        box('stone', (k * 11.95, -.2, 5.3), (2.6, 5.2, 12.8))  # behind the joints of the jamb
         for i in range(4):  # the jambs in blocks
             slab('stone' if i % 2 else 'dark', (k * (11.9 + .15 * (i % 2)), -.2, -1 + i * 3.12), (3 + .3 * (i % 2), 5.6, 3.05), b=.15)
         shaft(k * 16.6, -1.6, 0, 1.25, 25.2, n=6, thin=2); recess(k * 14.3, 3, 1.2, 14, -.6)
@@ -397,12 +443,12 @@ def shield(M):
     sign('pale', (0, 7.4), 1.75, -1.35, -.4, M)
 
 
-def helm(M):
+def helm(M, eye='soul'):
     """a closed helm, 4.6 high, with one slit, and the crown"""
     loft('stone', [(-.6, 0, .2, 2.3, 2.0), (.5, 0, .1, 1.75, 1.75), (1.4, 0, -.1, 1.95, 2.2), (3.0, 0, -.1, 2.0, 2.3), (4.3, 0, .05, 1.65, 1.8), (5.1, 0, .1, .5, .6)], 10, M, smooth=False)
     hull('pale', [(-1.75, -1.35, 2.3), (1.75, -1.35, 2.3), (0, -2.95, 2.0), (-1.3, -1.5, .5), (1.3, -1.5, .5), (0, -2.5, .1)], M)
     for k in (-1, 1):
-        plate('soul', sorted([(k * .12, 2.42), (k * 1.55, 2.62), (k * 1.6, 3.0), (k * .12, 2.8)], key=lambda p: math.atan2(p[1] - 2.7, p[0] - k * .8)), -2.5, -1.2, M)
+        plate(eye, sorted([(k * .12, 2.42), (k * 1.55, 2.62), (k * 1.6, 3.0), (k * .12, 2.8)], key=lambda p: math.atan2(p[1] - 2.7, p[0] - k * .8)), -2.5, -1.2, M)
     hull('stone', [(-1.95, -1.4, 3.1), (1.95, -1.4, 3.1), (0, -2.75, 2.95), (-1.8, -1.2, 3.8), (1.8, -1.2, 3.8), (0, -2.3, 3.7)], M)
     crown('pale', (0, 0, 3.5), 2.15, 2.5, 7, M, 2.35, .4)
 
@@ -474,9 +520,9 @@ def canopy():
         for y in (-1, 1):
             shaft(x * X, y * 7.4, 2.6, 1.05, 14.6)
     for y in (-7.4, 7.4):
-        arch('stone', 8.8, 10.4, 16.2, y - 1.1, y + 1.1, 9, key='pale', k=.55)
+        arch('stone', 8.8, 10.4, 16.2, y - 1.1, y + 1.1, 9, k=.55)
     for x in (-1, 1):
-        arch('stone', 5.4, 7, 16.2, -1.1, 1.1, 7, M=at(x * X, 0, 0, rz=90), key='pale', k=.72)
+        arch('stone', 5.4, 7, 16.2, -1.1, 1.1, 7, M=at(x * X, 0, 0, rz=90), k=.72)
         for y in (-1, 1):
             slab('stone', (x * X, y * 7.4, 17), (3.2, 3.2, 5.4), b=.1); hull('pale', [(x * X + a, y * 7.4 + b, 22.2) for a in (-1.3, 1.3) for b in (-1.3, 1.3)] + [(x * X, y * 7.4, 27.4)])
     slab('dark', (0, 0, 22), (26.4, 19.6, 1.2)); slab('pale', (0, 0, 23.1), (27.2, 20.4, .8))
@@ -624,17 +670,23 @@ def chandelier():
 
 # ----------------------------------------------------------------------------------- barracks, sanctum, small things
 def armory():
-    """the dead garrison's wall, 36 wide, 24 high: a giant shield of the house under an arch, racks of spears, shields, helms on a shelf"""
-    slab('dark', (0, .6, -1), (37, 5, 2.4)); box('dark', (0, 1.6, 11), (35, 1.6, 21)); arch('stone', 8, 9.8, 11.6, -1.8, 1, 9, key='pale'); recess(0, 1.4, 16, 18.2, .3)
+    """the dead garrison's wall, 43 wide, 24 high, for the apse opposite the way in: the giant shield of the house under an arch, racks of
+    spears with bronze heads, helms on a shelf, shields leaning before them"""
+    slab('dark', (0, .6, -1), (43, 5, 2.4)); box('dark', (0, 1.8, 11), (41, 1.4, 21)); arch('stone', 8, 9.8, 11.6, -1.8, 1, 9, core=.12); recess(0, 1.4, 16, 18.2, .3, m='stone')
+    for i in range(4):  # the courses of the wall behind the great shield
+        box('dark', (0, .2, 5 + 3.6 * i), (15 - (0, 0, 1.6, 6)[i], .3, .22))
     for k in (-1, 1):
-        slab('stone', (k * 8.9, -.3, 1), (1.9, 3, 10.7), b=.1); slab('stone', (k * 17, -.2, 0), (2.6, 4, 21.4), b=.15)
-        box('wood', (k * 13, -1.2, 4.7), (6, .5, .5)); box('wood', (k * 13, -1.4, 2.4), (6, 1.6, .6)); slab('pale', (k * 13, -.6, 13), (6.2, 3, .6), b=.1)
-        for i in range(4):  # spears upright in the rack
-            x = k * 13 - 2.1 + 1.4 * i; h = 11.6 + .5 * (i % 2); tube('wood', [(x, -1.7, 1.4), (x, -1.2, h)], .16, 4, False); hull('iron', [(x - .42, -1.2, h + .3), (x + .42, -1.2, h + .3), (x, -1.2, h + 2), (x, -1.4, h + .4), (x, -1, h + .4), (x, -1.2, h - .3)])
-        for i in range(2):
-            helm(at(k * 13 - 1.6 + 3.2 * i, -.7, 13.9, s=.62, rz=(-1) ** i * 9))
-        shield(at(k * 5.2, -3.4, .6, rx=-14, rz=k * 12, s=.62))
-    shield(at(0, -1.2, 2, s=1.2)); slab('stone', (0, 0, 21.2), (37, 4.8, 1.3)); slab('pale', (0, -.2, 22.4), (37.8, 5.4, .9))
+        slab('stone', (k * 8.9, -.3, 1), (1.9, 3, 10.7), b=.1); slab('pale', (k * 8.9, -.4, 10.9), (2.6, 3.8, .8), b=.12); slab('stone', (k * 20, -.4, 0), (2.8, 4.4, 21.4), b=.15); slab('pale', (k * 20, -.5, 13), (3.4, 5, .9), b=.12)
+        c = k * 14.3
+        plate('dark', [(c - 4.3, 13.4), (c + 4.3, 13.4), (c + 4.3, 19.4), (c + 3, 20.4), (c - 3, 20.4), (c - 4.3, 19.4)], .5, 1.3)
+        box('wood', (c, -1.0, 7.4), (8.6, .6, .6)); box('wood', (c, -1.4, 2.2), (8.6, 2.0, .8)); slab('pale', (c, -.8, 12.9), (8.9, 3.6, .7), b=.12)
+        for i in range(6):  # spears upright in the rack
+            x = c - 3.5 + 1.4 * i; h = 9.4 + (.0, .7, .2, .9, .1, .6)[i]; tube('wood', [(x, -1.9, 2.2), (x, -1.5, h)], .19, 4, False)
+            hull('iron', [(x - .5, -1.5, h + .4), (x + .5, -1.5, h + .4), (x, -1.5, h + 2.5), (x, -1.75, h + .5), (x, -1.25, h + .5), (x, -1.5, h - .4)])
+        for i in range(3):
+            helm(at(c - 2.9 + 2.9 * i, -.9, 13.9, s=.6, rz=(9, -4, -12)[i]), 'void')
+        shield(at(k * 7.7, -4.2, .4, rx=-15, rz=k * 10, s=.72)); shield(at(k * 17.6, -3.9, .4, rx=-13, rz=k * -8, s=.6))
+    shield(at(0, -1.4, 1.9, s=1.24)); slab('stone', (0, 0, 21.2), (43, 5, 1.3)); slab('pale', (0, -.2, 22.4), (43.8, 5.6, .9))
 
 
 def biers():
@@ -657,59 +709,139 @@ def bier(armed=True):
         shield(at(0, -6.9, .2, rx=-9, s=.42))
 
 
+def nets(f, lo, hi, st):
+    """surface nets of a distance field (numpy): one corner a cell, a quad for every crossed edge, faces outside"""
+    import numpy as np
+    ax = [np.arange(a, b + st, st) for a, b in zip(lo, hi)]; X = np.meshgrid(*ax, indexing='ij'); D = f(*X); I = D < 0
+    n = [k - 1 for k in D.shape]; acc = np.zeros((*n, 3)); cnt = np.zeros(n)
+    S = lambda A, d: A[d[0]:A.shape[0] - 1 + d[0], d[1]:A.shape[1] - 1 + d[1], d[2]:A.shape[2] - 1 + d[2]]
+    for a in range(3):
+        b, c = [k for k in range(3) if k != a]
+        for u in (0, 1):
+            for v in (0, 1):
+                d0 = [0, 0, 0]; d0[b], d0[c] = u, v; d1 = list(d0); d1[a] = 1; p, q = S(D, d0), S(D, d1); on = (p < 0) != (q < 0)
+                t = np.where(on, p / np.where(p == q, 1, p - q), 0)
+                for k in range(3):
+                    acc[..., k] += np.where(on, S(X[k], d0) + (t * st if k == a else 0), 0)
+                cnt += on
+    idx = np.full(n, -1); on = cnt > 0; idx[on] = np.arange(on.sum()); V = (acc[on] / cnt[on][:, None]); F = []
+    for a in range(3):
+        b, c = (a + 1) % 3, (a + 2) % 3; e = [0, 0, 0]; e[a] = 1
+        A = np.take(I, range(0, I.shape[a] - 1), a); B = np.take(I, range(1, I.shape[a]), a)
+        for g in np.argwhere(A != B):
+            if min(g[b], g[c]) < 1 or g[b] >= n[b] or g[c] >= n[c]: continue
+            q = []
+            for u, v in ((-1, -1), (0, -1), (0, 0), (-1, 0)):
+                h = list(g); h[b] += u; h[c] += v; q.append(int(idx[tuple(h)]))
+            F.append(q if A[tuple(g)] else q[::-1])
+    return V, F
+
+
+def skullfield(X, Y, Z):
+    """(the whole skull, the skull with its hollows) as distance fields; it looks to -Y, no lower jaw, z 2.6 .. 22"""
+    import numpy as np
+    A = np.abs(X); L = lambda x, y, z: np.sqrt(x * x + y * y + z * z)
+    E = lambda x, y, z, c, r: (L((x - c[0]) / r[0], (y - c[1]) / r[1], (z - c[2]) / r[2]) - 1) * min(r)
+
+    def cap(x, y, z, p, q, r0, r1):
+        d = [b - a for a, b in zip(p, q)]; t = np.clip(((x - p[0]) * d[0] + (y - p[1]) * d[1] + (z - p[2]) * d[2]) / sum(k * k for k in d), 0, 1)
+        return L(x - p[0] - t * d[0], y - p[1] - t * d[1], z - p[2] - t * d[2]) - (r0 + (r1 - r0) * t)
+
+    def su(a, b, k):
+        h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h)
+    cut = lambda a, b, k: -su(-a, b, k)
+    d = E(X, Y, Z, (0, 2.2, 14), (8.5, 9.4, 8.2)); d = su(d, E(X, Y, Z, (0, -3.6, 15.4), (6.2, 4, 4.4)), 2.4)
+    d = su(d, E(X, Y, Z, (0, -3.4, 6.2), (4.3, 3.9, 4.3)), 2.0)  # the upper jaw
+    d = su(d, cap(A, Y, Z, (1.2, -6.9, 13.3), (6.6, -4.6, 13.2), 1.25, 1.35), .9)  # the brow
+    d = su(d, cap(A, Y, Z, (2.6, -6.2, 7.7), (7.0, -3.2, 8.7), 1.25, 1.45), .9); d = su(d, cap(A, Y, Z, (7.0, -3.2, 8.7), (8.3, 3.5, 9.8), 1.3, .9), .6)
+    d = su(d, cap(A, Y, Z, (6.9, -3.6, 9.2), (7.1, -3.6, 12.6), 1.1, 1.1), .6); d = su(d, cap(X, Y, Z, (0, -6.8, 12.8), (0, -8.3, 9.7), 1.0, .8), .7)
+    whole = d
+    e = E(A, Y, Z, (3.85, -7.0, 10.75), (2.55, 6.4, 2.05)); d = cut(d, su(e, E(A, Y, Z, (5.0, -6.6, 10.2), (1.9, 5, 1.6)), .5), .35)  # the sockets
+    d = cut(d, su(E(A, Y, Z, (.85, -7.6, 6.9), (.95, 4.4, 1.5)), E(X, Y, Z, (0, -7.6, 8.5), (.75, 4, 1.4)), .5), .25)  # the nose
+    d = cut(d, E(A, Y, Z, (9.6, -2.2, 12.4), (2.0, 4.4, 3.4)), .8); d = cut(d, E(A, Y, Z, (6.6, -4.4, 5.0), (2.6, 4.2, 2.3)), .7)  # temples, under the cheeks
+    r = E(X, Y, Z, (-3.9, -5.6, 17.2), (2.7, 5, 1.9)); d = np.maximum(d, -np.maximum(r, -(whole + .55)))  # the outer layer flaked off
+    d = np.maximum(d, -np.maximum(E(X, Y, Z, (-4.4, -5.6, 17.4), (1.4, 5, 1.0)), -(whole + 2.6)))  # and a hole through the inner one
+
+    def crack(P, w, deep):
+        k = 1e9
+        for (a, b), (c, e) in zip(P, P[1:]):
+            t = np.clip(((X - a) * (c - a) + (Z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2), 0, 1); k = np.minimum(k, np.hypot(X - a - t * (c - a), Z - b - t * (e - b)))
+        return np.maximum(np.maximum(k - w, -(whole + deep)), Y - 1)
+    for P, w, q in (([(4.6, 21), (3.6, 18.9), (4.4, 17.6), (2.9, 16.2), (3.3, 14.6), (2.6, 13)], .3, 1.3), ([(2.9, 16.2), (1.2, 15.6), (.4, 16.3)], .24, .9), ([(4.4, 17.6), (6.2, 16.6), (6.6, 15.2)], .24, .9),
+                    ([(-4.2, 15.6), (-3.4, 14.4), (-4.4, 13.0)], .24, .9), ([(-5.6, 9.0), (-4.6, 7.4), (-4.9, 6.2)], .24, .8)):
+        d = np.maximum(d, -crack(P, w, q))
+    return whole, np.maximum(d, Y - 7.5)
+
+
 def crownskull():
-    """the crowned skull, 24 wide, 27 high, sunk in the wall: an old relic without its lower jaw, cracked over the brow, two tines of
-    the crown broken; small cold flames deep in the sockets"""
-    slab('dark', (0, 1, -1), (30, 9, 2.6), b=.4); box('dark', (0, 4.4, 13), (27, 2, 25))
-    L = lambda m, P, M=None: hull(m, [(k * x, y, z) for x, y, z in P for k in (-1, 1)], M)
-    top = [(0, 5, 22), (4, 4, 22), (7.8, 4, 18), (8.5, 4, 14.6), (3, -.6, 22), (6.6, -1.2, 18.6), (7.4, -2.4, 15.6), (2.6, -4.2, 19), (3.2, -5.0, 16), (5.4, -3.2, 18)]
-    SH[0] = at(0, 0, -5.3, s=1.14); L('bone', top); L('void', [(6.8, .6, 15.6), (6.4, .6, 6.6), (6, 4, 12)])
-    for k in (-1, 1):
-        K = lambda m, P: hull(m, [(k * x, y, z) for x, y, z in P])
-        K('bone', [(.7, -5.4, 16.0), (3.6, -5.9, 16.4), (7.2, -3.6, 15.4), (7.6, -2, 14.2), (4, -5.0, 15.1), (.9, -4.6, 15.1), (4, -2, 17.4)])  # the brow
-        K('bone', [(1.9, -4.9, 10.6), (5.4, -4.4, 10.3), (7.7, -2.2, 11.6), (7.7, -.6, 13), (7.0, -2.4, 7.9), (4.6, -3.6, 7.7), (3, -4.9, 8.6), (5.6, 0, 8.6), (3.4, -2.6, 10.8)])  # the cheek
-        K('bone', [(8.4, 4, 15), (7.6, -1.6, 15), (7.9, 4, 7.6), (6.9, -1, 8), (6.6, .5, 15), (6.4, .5, 9)])  # the temple
-        K('void', [(.2, -5.2, 11.6), (.3, -5.1, 9.3), (1.4, -4.9, 9.3), (.7, -4, 11)])
-        tube('soul', [(k * 4.0, -.2, 11.2), (k * 3.9, -.5, 12.2), (k * 4.1, -.3, 13.2), (k * 3.9, -.1, 14.5)], [.6, 1.25, .8, .05], 6, False)
-    hull('bone', [(x, y, z) for x, y, z in ((-.7, -5.2, 15.4), (.7, -5.2, 15.4), (-1.5, -4.7, 9.4), (1.5, -4.7, 9.4), (0, -5.6, 12.4), (-1.4, -1, 12), (1.4, -1, 12))])
-    L('bone', [(3.7, -4.5, 9.2), (3.3, -5, 7.4), (4.8, -1, 9.2), (4.2, -1, 7.2)])
-    for i in range(8):  # the upper teeth, worn, two missing
-        x = -2.9 + .83 * i; y = -4.75 + .05 * x * x; h = (1.5, 1.7, 0, 1.6, 1.75, 1.2, 0, 1.5)[i]
-        if h: slab('bone', (x, y, 7.6 - h), (.72, .7, h), b=.08)
-    T = lambda x, z: BVH(top).ray_cast(Vector((x, -30, z)), Vector((0, 1, 0)))[0].y  # the crack, laid on the forehead
-    P = [(1.9, 16.1, .05), (2.6, 17.0, .3), (1.7, 17.7, .34), (2.5, 18.7, .4), (1.8, 19.6, .45)]
-    for (a, b, w), (c, d, v) in list(zip(P, P[1:])) + [((2.5, 18.7, .22), (3.9, 19.1, .02)), ((1.7, 17.7, .2), (.4, 17.5, .02))]:
-        n = [(a - w, b), (a + w, b), (c + v, d), (c - v, d)]; hull('void', [(x, T(x, z) - .1, z) for x, z in n] + [(x, T(x, z) + .5, z) for x, z in n])
-    crown('pale', (0, 1.8, 19.6), 8.4, 8.4, 9, None, 7.2, 1.2, gone=(1, 7)); SH[0] = None
-    for i, (x, y, q) in enumerate(((-7.2, -4.4, 1.5), (-5.2, -5.6, .9), (6.8, -4.8, 1.2), (8.4, -2.6, 1.8), (-8.8, -1.6, 1.9))):  # it broke out of the wall
-        rock('dark', (x, y, 1.5), (q, q * .8, q * .8), i, 9)
-    for x in (-1, 1):  # bowls of cold fire on the step
-        lathe('iron', [(.9, 1.4), (.5, 3.2), (1.9, 4.6), (2.1, 5.2), (1.7, 5.2), (.1, 4.6)], 8, at(x * 11.6, -3, 0), False)
-        for i, (a, h) in enumerate(((0, 3.0), (2, 2.2), (4.2, 1.8))):
-            tube('soul', [(x * 11.6 + math.cos(a) * .6, -3 + math.sin(a) * .6, 4.8), (x * 11.6 + math.cos(a) * .9, -3 + math.sin(a) * .9, 5 + h * .4), (x * 11.6 + math.cos(a + 1) * .4, -3 + math.sin(a + 1) * .4, 5 + h)], [.5, .65, .03], 5, False)
+    """the crowned skull of the sanctum, 22 wide, 27 high, standing free on its step: carved in depth (field -> mesh): sockets 6 studs
+    deep, the outer layer flaked off over the left brow, cracks; three tones: bone, the layer under it, the dark inside; a tarnished
+    crown with two tines broken"""
+    import numpy as np
+    st = .36; V, F = nets(lambda x, y, z: skullfield(x, y, z)[1], (-11, -10.5, 1), (11, 9, 23.5), st)
+    me = bpy.data.meshes.new('s'); me.from_pydata([tuple(v) for v in V], [], F); o = bpy.data.objects.new('s', me); bpy.context.scene.collection.objects.link(o)
+    n = sum(len(f) - 2 for f in F); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = 3000 / n; d.use_collapse_triangulate = True
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); W = [v.co.copy() for v in ev.vertices]; T = [tuple(p.vertices) for p in ev.polygons]
+    bpy.data.objects.remove(o)
+    mid = np.array([sum((W[i] for i in t), Vector()) / 3 for t in T]); deep = -skullfield(*mid.T)[0]
+    M = at(0, .6, .2, rx=-4, s=1.1); part = {}
+    for t, q in zip(T, deep):
+        if W[t[0]].y > 7.3 and W[t[1]].y > 7.3 and W[t[2]].y > 7.3: continue  # its flat back
+        part.setdefault('pit' if q > 1.9 else 'underbone' if q > .3 else 'skullbone', []).append(t)
+    for m, L in part.items():
+        ids = sorted({i for t in L for i in t}); at_ = {i: k for k, i in enumerate(ids)}
+        add(m, [W[i] for i in ids], [tuple(at_[i] for i in t) for t in L], True, M)
+    for i in range(10):  # the upper teeth on their arc, worn, two missing
+        a = math.radians(-68 + 136 * i / 9); h = (.5, .75, .9, 0, 1.0, 1.1, .85, .95, 0, .5)[i]
+        if h: slab('skullbone', (math.sin(a) * 3.7, -3.3 - math.cos(a) * 3.3, 3.0 - h), (.86, .8, h + 1.2), M, .14, (0, 0, math.degrees(a)))
+    crown('gilt', (0, 2.2, 17.6), 8.5, 7.4, 9, M @ at(rx=3), 9.3, 1.0, gone=(1, 6))
+    slab('dark', (0, .8, -1), (23, 15, 2.2), b=.5); slab('dark', (0, .4, 1.1), (15, 11, 1.4), b=.4)
+    for i, (x, y, q) in enumerate(((-8.6, -4.6, 1.5), (-6.2, -5.9, .9), (7.4, -5.2, 1.2), (9.2, -2.6, 1.8), (-9.6, -1.2, 1.9))):
+        rock('dark', (x, y, 1.4), (q, q * .8, q * .8), i, 9)
+
+
+def book(m, x, y, z, w, h, d=1.7, t=0):
+    """a book on its shelf: spine, top, sides; leaning by t degrees"""
+    q = at(x, y, z, ry=t); a = w / 2
+    add(m, [(-a, 0, 0), (a, 0, 0), (a, 0, h), (-a, 0, h), (-a, d, 0), (a, d, 0), (a, d, h), (-a, d, h)], [(0, 1, 2, 3), (3, 2, 6, 7), (1, 5, 6, 2), (4, 0, 3, 7)], False, q)
 
 
 def library():
-    """the necromancer's shelves, 26 wide, 17 high: books, jars of soul light, skulls; a desk with an open book and candles"""
-    r = random.Random(6); box('wood', (0, 1.6, 8), (26, .8, 17)); 
+    """the necromancer's shelves, 26 wide, 17.6 high, of old black wood: six shelves of small worn books, scrolls, dark jars, three
+    skulls; a desk with an open book and candles"""
+    r = random.Random(6); box('wood', (0, 1.7, 8.4), (26, .6, 17))
     for x in (-13, -4.4, 4.4, 13):
-        box('wood', (x, .2, 8), (.8, 3.6, 17))
-    for z in (.4, 4.4, 8.4, 12.4, 16.6):
-        box('wood', (0, .1, z), (26.4, 3.8, .5))
-    for i, z in enumerate((.7, 4.7, 8.7, 12.7)):
+        box('wood', (x, .1, 8.4), (.9, 3.8, 17)); box('wood', (x, -1.85, 8.4), (.5, .3, 17.2))
+    for i in range(7):
+        box('wood', (0, .1, .4 + 2.78 * i), (26.4 + .5 * (i in (0, 6)), 3.8 + .6 * (i in (0, 6)), .42 + .2 * (i in (0, 6))))
+    for i in range(6):
+        z = .62 + 2.78 * i
         for c in range(3):
-            x = -12.4 + 8.8 * c; e = x + 7.8; k = (i * 3 + c) % 4
-            if k == 1:
-                skull((x + 1.6, -.4, z), 1.3, 10); cyl('soul', (x + 4, -.2, z), .8, 2, 7); cyl('iron', (x + 4, -.2, z + 2), .9, .4, 7); cyl('soul', (x + 6.2, 0, z), .6, 1.4, 7); cyl('iron', (x + 6.2, 0, z + 1.4), .7, .3, 7)
-            else:
-                while x < e - (2.4 if k == 2 else .6):
-                    w = r.uniform(.45, .95); h = r.uniform(2.1, 3.2); box(r.choice(('cloth', 'cloth', 'wood', 'dark')), (x + w / 2, -.3 + r.uniform(-.2, .1), z + h / 2), (w * .92, 2.3, h)); x += w
-                if k == 2:
-                    lathe('pale', [(.5, 0), (.9, 1), (.6, 1.9), (.8, 2.3)], 7, at(e - 1.2, -.3, z))
+            x = -12.4 + 8.8 * c; e = x + 7.8; k = (i * 5 + c * 2) % 7
+            if k == 2:
+                skull((x + 1.1, -.5, z), .95, 12); x += 2.2
+            elif k == 5:  # jars of dark clay
+                for a, h in ((.8, 1.7), (2.2, 1.3)):
+                    lathe('leather', [(.4, 0), (.62, h * .45), (.5, h * .8), (.3, h * .86), (.42, h)], 6, at(x + a, -.5, z))
+                x += 3.1
+            elif k == 3:  # rolled leaves
+                for a, b in ((.4, .3), (1.1, .3), (.75, .85)):
+                    cyl('bone', (x + a, -1.2, z + b), .32, 2.0, 5, None, None, (-90, 0, 0))
+                x += 1.9
+            stop = e - r.choice((0, 1.4, 2.6))
+            while x < stop:
+                w = r.uniform(.34, .66); h = r.uniform(1.35, 2.05); m = r.choice(('dyed', 'leather', 'leather', 'dark', 'dark')); g = r.random()
+                if g < .07 and x + 1.9 < stop:  # a pile
+                    for j in range(3):
+                        box(('leather', 'dyed', 'dark')[j], (x + .95, -.2, z + .2 + .4 * j), (1.7 - .2 * j, 1.8, .36), rot=(0, 0, r.uniform(-9, 9)))
+                    x += 2.0; continue
+                if g < .14:
+                    x += .5; book(m, x, -1.0, z, w, h, t=-14); x += w * .6 + .1; continue
+                book(m, x + w / 2, -1.25 + r.uniform(0, .5), z, w * .93, h); x += w
     D = at(20.5, 4.4, 0, rz=-24); slab('dark', (0, -8, -1), (10, 5, 4.4), D); slab('wood', (0, -8, 3.4), (11.4, 6, .7), D)
     for k in (-1, 1):
-        q = D @ at(0, -8.2, 4.2, ry=-k * 9); box('bone', (k * 1.6, 0, .25), (3.1, 3.8, .4), q)
-    candles((-4.4, -7.4, 4.1), 6, 1.1, 5, (.9, 2.4), D, 1.2); skull((4.4, -7.6, 4.1), 1.3, -20, D)
+        q = D @ at(0, -8.2, 4.2, ry=-k * 9); box('bone', (k * 1.1, 0, .2), (2.1, 2.8, .3), q)
+    candles((-4.2, -7.4, 4.1), 5, .9, 5, (.8, 2.0), D, .95); skull((4.2, -7.4, 4.1), 1.0, -20, D)
 
 
 def candlesgroup():
@@ -794,7 +926,7 @@ def spearhead():
 
 
 MODELS = {
-    'column': column, 'arcade': arcade, 'bay': bay, 'rib': rib, 'gateway': gateway, 'gallery': gallery, 'loculi': loculi, 'knight': knight, 'knight_02': lambda: knight(True),
+    'aisle': aisle, 'aisle_02': lambda: aisle(True), 'columns': columns, 'bay': bay, 'rib': rib, 'rib_02': rib2, 'gateway': gateway, 'gallery': gallery, 'loculi': loculi, 'knight': knight,
     'mourner': mourner, 'mourner_02': lambda: mourner(2), 'tomb': tomb, 'canopy': canopy, 'cortege': cortege, 'soulwell': soulwell, 'wellarch': wellarch, 'weepers': weepers,
     'skullwall': skullwalls, 'ossarch': ossarch, 'chandelier': chandelier, 'armory': armory, 'bier': biers, 'crownskull': crownskull, 'library': library,
     'candles': candlesgroup, 'brazier': brazier, 'banner': banner, 'oculus': oculus, 'floorstrip': floorstrip, 'floorstrip_02': floorstrip2, 'roundel': roundel, 'nameless': nameless, 'spearhead': spearhead,
@@ -815,7 +947,7 @@ def export(name):
         me.polygons.foreach_set('use_smooth', [s for _, s in F]); me.update()
         if m not in ('veil', 'beam', 'cloth'):  # closed parts: normals outside
             b = bmesh.new(); b.from_mesh(me)
-            if name != 'soulwell' or m != 'soul':
+            if (name != 'soulwell' or m != 'soul') and m not in ('skullbone', 'underbone', 'pit'):
                 bmesh.ops.recalc_face_normals(b, faces=b.faces)
             b.to_mesh(me); b.free()
         mt = bpy.data.materials.new(m); mt.use_nodes = True; p = mt.node_tree.nodes['Principled BSDF']; col = (*lin(d[0]), 1)

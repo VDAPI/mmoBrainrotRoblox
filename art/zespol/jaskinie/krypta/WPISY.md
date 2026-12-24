@@ -48,3 +48,16 @@ Zostają: OreVeins (50), CryptGate (21, rama wyjścia), SealLintel (21) i brama 
 - Szyby `chimney` mają promień 7,6 st. przy wokselu 4 st.: w grze brzeg może wyjść grubszy niż w podglądzie, wieniec `oculus` go zakrywa do 10 st.
 - Podgląd nie rysuje bramy bossa: przedsionek obejrzeć razem z nią (rycerze stoją przy [378; ±30], brama wolna na ±14 st.).
 - Żyła żelaza [−61; 11] stoi tuż przed filarem portalu do Ossuarium: widać ją, ale zasłania ornament.
+
+## R05 (po zrzutach z gry): sale 3, 4, 8
+- Sala 4: apsyda naprzeciw wejścia (`CaveShapes`: `niche` [-110; 211], strop sali 27 → 31), w niej zbrojownia: 58 × 30 st. (było 44 × 26), po bokach
+  filary żeber i dwie chorągwie; dwa kosze z ogniem 9–10 st. od łóż; łoża wzdłuż ścian bocznych; nisze (`loculi`) w miejscu dawnej zbrojowni.
+  Mały `pit` pod cokołem zbrojowni tylko po to, żeby losowana żyła nie stanęła w regale: żyła żelaza [-123; 282] → [-103; 280].
+- Sala 8: `crownskull` od nowa (pole odległości → siatka): oczodoły w głąb, odprysk nad brwią, pęknięcia, trzy tony (`skullbone`, `underbone`, `pit`),
+  bez turkusowych płomieni; obrót 30° do wejścia; światło 1,3 → 0,65. Lewy żałobnik zdjęty (zasłaniał czaszkę). `library`: 6 półek drobnych książek,
+  czarne drewno, bez Neonu poza świecami; lampa z dala od ściany (2,2 → 1,1, zasięg 34 → 22).
+- `gateway`: pierścień i słupek za licem kamieni (spoiny nie prześwitują), zwornik w kolorze łuku; też w `bay`, `canopy`, `armory`.
+- `rib_02` (sale 3, 4): żebro 4 st. w stropie, na wsporniku i filarze przy ścianie (kolizja ręczna w `cave_models.py`). W sali 3 król w niszy przesunięty.
+- Oszczędność siatek bez zmiany wyglądu: `aisle_01/02` (trzy filary, dwa łuki, dwaj rycerze, ściana galerii w jednym), `columns_01` (sala 9); znikają osobne
+  `column`, `arcade`, `knight_02`. `rib` ma `fine`. Razem 398 siatek (było 465), bez `fine` 333 (było 423), unikalne trójkąty 53,2 tys. (było 38,4), 26 świateł.
+- Do gry: ponowny import `cave_pack_crypt_01.glb` razem z kodem (nowe nazwy siatek).
