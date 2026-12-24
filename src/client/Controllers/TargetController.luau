@@ -89,6 +89,7 @@ TargetController.Hover = scope:Value(nil :: Model?)
 TargetController.Engaged = scope:Value(false)
 
 local PICK_RADIUS = 70 -- pixels around the cursor that still count as clicking an enemy
+local PICK_MARGIN = 30
 local TAB_RANGE = 60
 local FRIEND_PENALTY = 1000 -- Tab: a player we cannot fight comes after every enemy in range
 local TARGET_LOST = 250 -- studs: a target this far is dropped, as the server does (a teleport, another map)
@@ -752,7 +753,13 @@ local function drawnNear(screenPosition: Vector2, hostileOnly: boolean): Model?
 	end
 	local best: Model? = nil
 	local bestDistance = math.huge
+	local eye, look = camera.CFrame.Position, camera.CFrame.LookVector
 	for _, candidate in candidates(true) do
+		-- 2026-12-24 (lagi): nothing far or behind the camera is worked out (PICK_MARGIN: the largest body's half)
+		local ahead = (candidate:GetPivot().Position - eye):Dot(look)
+		if ahead < -PICK_MARGIN or ahead > 200 + PICK_MARGIN then
+			continue
+		end
 		if not hostileOnly or isHostile(candidate) then
 			local cframe, size = pickBox(candidate)
 			local centre = camera:WorldToViewportPoint(cframe.Position)
