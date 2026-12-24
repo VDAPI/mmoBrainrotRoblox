@@ -118,7 +118,7 @@ SOLID = {
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
              r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
-             r'causeway|gate|hang|litter|ribs|nest|sandfall|scales|shaft|sky|slag|wing', 6),
+             r'causeway|gate|hang|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
             r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
     'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
@@ -207,6 +207,12 @@ BOXES = {
     # the Wyvern Lair: a passage's two sides (its middle stays free), the tower of the stone wyvern, the crate of the cult
     'cave_lair_arch_01': [(-22, -5, -1, -12, 5, 20), (12, -5, -1, 22, 5, 20)],
     'cave_lair_sentinel_01': [(-7.6, -7.6, -1, 7.6, 7.6, 20)],
+    # the ledges: only their long columns by the wall reach the ground
+    'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0)],
+    'cave_lair_fallen_01': [(-12, -3.5, -1, 12, 5.5, 9)],
+    'cave_lair_brood_01': [(-10.5, -4.5, -1, 11, 7, 7)],
+    # the great fumarole: the spires, the cleft before them (the lava on the ground is flat)
+    'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-7, -11, -1, 8, -3.5, 7)],
     'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
     'cave_lair_carcass_01': [(-11, -6, -1, 11, 5, 6)],
     # the great skeleton: its hip; the columns under the skull and the skull (askew: three steps); the wall of the nest
@@ -350,6 +356,7 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
+      'cave_lair_brood_01:egg': 'glow', 'cave_lair_chimney_02:egg': 'glow',
       'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
@@ -401,8 +408,8 @@ LIFE = {
     # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor
     'cave_grotto_shaft_01': [('snowBeam', 0, 0, -20, 11), ('dustBeam', 0, 0, -42, 9)],
     # the Wyvern Lair
-    'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 20.5, 0.8), ('fumarole', 7.8, 0, 17, 0.8)],
-    'cave_lair_chimney_02': [('fumarole', -1.8, 0, 20, 0.8), ('fumarole', 6.6, 1.4, 17.6, 0.8)],
+    'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 19, 0.8), ('fumarole', 7.8, 0, 14.5, 0.8)],
+    'cave_lair_chimney_02': [('fumarole', 1.8, 4, 42, 1), ('fumarole', -13, 3, 27, 0.8), ('fumarole', 12.8, 2.4, 20.5, 0.8)],
     # the Heart of the Glacier
     'cave_heart_heart_01': [('sparkle', 0, 0, 34, 12)],
     # the Frozen Hold

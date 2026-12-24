@@ -961,7 +961,7 @@ byMap.ashen_lair = {
 	},
 	features = {
 		-- the imps' pool in the north-east niche of the Chimneys and a fumarole by the wall
-		{ kind = "niche", x = -48, z = -88, r = 15, h = 32 },
+		{ kind = "niche", x = -49, z = -87, r = 21, h = 43 },
 		{ kind = "pool", x = -46, z = -89, r = 5, level = -1.25, depth = 0, liquid = "lava" },
 		{ kind = "vent", x = -104, z = -72, r = 1.5 },
 		-- the Sand Nests: the hole in the vault, the cone of sand under it, sand on the floor, a fumarole
