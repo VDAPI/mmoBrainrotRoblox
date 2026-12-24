@@ -2370,7 +2370,7 @@ def win3(x, z, w=1.6, h=2.1, lit=True, shut='okiennice', box_=False, y=0.0):
         wall_box('belki', -w / 2 - 0.24, w / 2 + 0.24, -0.34, 0.05, -h / 2 - 0.26, h / 2 + 0.24)
         quad('okno' if lit else 'drzwi', (-w / 2, -0.37, -h / 2), (w / 2, -0.37, -h / 2), (w / 2, -0.37, h / 2), (-w / 2, -0.37, h / 2))
         quad('belki', (-0.09, -0.42, -h / 2), (0.09, -0.42, -h / 2), (0.09, -0.42, h / 2), (-0.09, -0.42, h / 2))
-        for zb in (h / 8,):
+        for zb in (-h / 6, h / 6):
             quad('belki', (-w / 2, -0.41, zb - 0.07), (w / 2, -0.41, zb - 0.07), (w / 2, -0.41, zb + 0.07), (-w / 2, -0.41, zb + 0.07))
         if shut:
             for s in (-1, 1):
@@ -3190,7 +3190,7 @@ def town3():
     stall((-11.5, -72.0), FACE['+x'], 'ceramika', ('zielen', 'plotno'))
     stall((11.5, -58.0), FACE['-x'], 'muszle', ('sztandar', 'plotno'))
     stall((11.5, -67.0), FACE['-x'], 'nawigacja', ('czerwien', 'plotno2'))
-    well((14.6, -85.0))
+    well((15.4, -86.4))
     G = 'drobiazgi'
     for x, y, arm in ((-63.5, -49.6, (0, 1)), (-17.0, -49.6, (0, 1)), (17.0, -49.6, (0, 1)), (50.5, -49.6, (0, 1))):
         lamp3(x, y, DZ, arm)
@@ -3210,7 +3210,7 @@ def town3():
         crate_((x, y, z), s, r)
     for x, y, r in ((-18.0, -60.6, 0.4), (18.2, -62.4, 1.2), (18.6, -63.8, 0.2)):
         sack((x, y, DZ), r, 1.1)
-    with local((15.6, -80.0, DZ), 1.1):       # a hand cart
+    with local((16.9, -70.4, DZ), -0.35):       # a hand cart
         boxr('deski', -1.4, 1.4, -2.0, 2.0, 1.3, 1.6)
         for s in (-1, 1):
             boxr('belki', s * 1.4 - 0.1, s * 1.4 + 0.1, -2.0, 2.0, 1.6, 2.2)

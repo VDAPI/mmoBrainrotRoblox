@@ -1,3 +1,48 @@
+# Wpisy do plików wspólnych: swiat.port-mgiel v03 (miasto; port zostaje v02)
+
+`v03.glb` to sam drugi plik gry, **miasto** (`world_fog_harbor_town_01`, umieszczenie `port_mists_town`). Port na wodzie
+(`world_fog_harbor_01`: nabrzeże, mola, statki, domy na palach) zostaje z `v02.glb` bez zmian. Początek układu, obrót
+i poziomy te same (woda z 0, bruk i ląd z 3).
+
+## Co się zmieniło względem v02 (krytycy 63: rząd domów-pudełek, ślepe tyły, brak bramy i bruku, zabawkowa latarnia)
+- **Brama Portowa** na wjeździe (0, −95): kamienny łuk między dwoma filarami (przejazd x −5.5…5.5, prześwit 12), nad nim
+  rufa starego galeonu z oświetloną galerią, trzema latarniami rufowymi i masztem; od zachodu okrągła baszta ze stożkowym
+  dachem, od wschodu krzywa rogatka z tablicą opłat; granatowe chorągwie z kotwicą.
+- **Mur miejski** z przyporami, bluszczem i dwiema latarnianymi basztami na końcach (`WALL` w `build.py`).
+- **Dwa tarasy** 3 nad rynkiem (z 6, x −103…−21 i 21…87, y −97…−72): drugi rząd 9 krzywych domów (`BACK`) ze szczytami
+  i oknami także od drogi, brukowany chodnik z balustradą, cztery kamienne schody (dwa na rynek, dwa na zaułek).
+- **Bruk**: ulica nabrzeżna, rynek (x −20…20, y −88…−50), ulica pod bramą do y −104, luźne kamienie w zaułku.
+- **Pomnik na rynku**: wielka zardzewiała kotwica (0, −77) na trzystopniowym cokole, cztery pachoły z łańcuchami.
+- **Latarnia morska**: zwietrzały szary kamień, resztki wapna, zardzewiałe obręcze i galeria, łupkowy hełm; światło w tym
+  samym miejscu (95.5, −29, 34.6). Latarenka falochronu w kolorze rdzy.
+- Pierwszy rząd (`FRONT`), karczma, kapitanat, magazyny i pięć kramów stoją **tam, gdzie w v02**, z drzwiami od nabrzeża;
+  dostały wykusze, przewieszone piętra, wygięte dachy i tyły z oknami. Studnia przesunięta na (15.4, −86.4).
+- Kratki okien 2 × 3 (dwie poprzeczki), żeby nie układały się w krzyż.
+
+## Kit / import
+- `v03.glb`: **31 911 trójkątów** (limit 32 000), 50 siatek + znacznik `world_fog_harbor_town_01__ref`; największa
+  `port_brama` ok. 3 500. Obrys x −106…111.7, y −105.8…50.1, z −3.2…43.2 (ok. 218 × 156 × 46). W grze siatki łączą się po
+  materiale: 55 siatek, największa 11 943.
+- Nowe kolory: `tynk3` #B7A27C, `tynk4` #98A3A3, `tynk5` #B08A76, `okien2` #6B3A2E, `okien3` #4F6B4A, `rdza` #6E4632,
+  `kadlub` #5A3D28, `kadlub2` #43301F, `pas` #2F4652, `murawa` #5E7A45.
+- Budowanie: `build.py --ver v03` (v02 i v01 dalej odtwarzalne przez `--ver`). Rendery `v03_1…4.png` powstały na
+  prawdziwym terenie gry (zrzut `world_audit … dump`), razem z portem v02.
+
+## Światła
+Pełna lista: linie `LIGHT` przy budowaniu (44). W grze 23: latarnia morska (zasięg 60), falochron (30), rufa i filary bramy
+(20), latarnie ulic, tarasów, pomnika i baszt (18), drzwi karczmy i kapitanatu, kram nawigacji (14).
+
+## Kolizje i dane (commit „wiring”)
+- Kolizja z układu `build.py` (`town_collision`): domy do okapów, filary bramy (przejazd wolny), rufa od z 17, mur, tarasy
+  pełne do z 6 z rampami schodów, balustrady, kramy, studnia, cokół kotwicy, słupy latarni, latarnia morska.
+- Zmiana w `port_mists_town`: trzy koła terenu na z 3 pod bramą ((0, −95), (−16, −96), (17, −96)), bo teren podnosił się tam
+  do 3.9 i zakrywał bruk; `clears` obejmuje dalekie rogi muru (drzewa generatora nie wchodzą w miasto).
+- NPC, kramy, tablica rejsów, przystanek wozu i trasa drogi **bez zmian**.
+
+---
+
+(poniżej: wpisy v02, aktualne dla portu na wodzie)
+
 # Wpisy do plików wspólnych: swiat.port-mgiel v02
 
 Nie edytowałem żadnego pliku wspólnego. Poniżej to, co trzeba dopisać przy wstawianiu do gry. v02 zastępuje v01
