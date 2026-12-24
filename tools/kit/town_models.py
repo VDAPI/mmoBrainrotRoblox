@@ -1696,7 +1696,7 @@ KIT = {
     # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py.
     # R07: v03 (Most Kupiecki without its two stalls; the other four bridges as in v02)
     # 2026-12-24: the wide Mage's Bridge; the city's far mountains (Data/Horizons `far` landmarks)
-    'city_bridge_mage_02': 'most-maga v4.glb',
+    'city_bridge_mage_02': 'most-maga v5.glb',
     **{'city_massif_0%d' % (i + 1): 'gory-horyzont v2_%s.glb' % c for i, c in enumerate('abcd')},
     **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill')},
     # miasto R10 (2026-12-18, owner 100/100): the houses (Data/Kit house:*) and the fillers (prop:fill*), several root

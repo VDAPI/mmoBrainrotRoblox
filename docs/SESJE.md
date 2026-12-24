@@ -18637,3 +18637,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   skład kuźni, hałda rudy, strzelnica, kasa areny; `okna`: 33 poprawione GLB pod starymi nazwami (krzyże w oknach,
   wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
 - Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
+
+## Miasto R27: poprawki po renderach (2026-12-24)
+- Hałda rudy v4, wóz z sianem v5, Most Maga v5 (cięte kryształy), plac przed koszarami; pliki: `docs/miasto/tools/plan.py`,
+  `Data/Town/BridgeModels`, `KitColors`, `TownGen/Furniture`, `TownTerrain`. Do importu 3 GLB (R27).

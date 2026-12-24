@@ -69,7 +69,7 @@ return table.freeze({
 		city_bridge_mage_01_lantern = "#FFB35C",
 		city_bridge_mage_01_metal = "#1E1E22",
 		city_bridge_mage_01_moss = "#3F6136",
-		city_bridge_mage_01_rune = "#7FB8FF",
+		city_bridge_mage_01_rune = "#5B93DC",
 		city_bridge_mage_01_stone_a = "#8E8C88",
 		city_bridge_mage_01_stone_b = "#A7A49D",
 		city_bridge_mage_01_stone_c = "#7B7975",
