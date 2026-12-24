@@ -208,6 +208,7 @@ end
 local BlueprintBuild = load(Shared.Util.BlueprintBuild)
 local TownModels = load(Shared.Util.TownModels)
 local KitPick = load(Shared.Logic.KitPick)
+local KitShadow = load(Shared.Logic.KitShadow)
 local Town = load(Shared.Data.Town)
 local TownGen = load(Shared.Logic.TownGen)
 local TownTerrain = load(Shared.Logic.TownTerrain)
@@ -376,7 +377,16 @@ local function lookId(it: any): number
 	for k, v in look.colors or {} do
 		colors[k] = v
 	end
+	-- the parts that cast no shadow (Logic/KitShadow, Util/KitAssets.paintNamed)
+	local flat = {}
+	for _, part in SIZES[p.template.Name].parts do
+		local name: string = part[1]
+		if not KitShadow.casts(name) or string.find(name, "fuga", 1, true) or string.find(name, "mgla", 1, true) then
+			table.insert(flat, name)
+		end
+	end
 	local row = {
+		flat = flat,
 		model = p.template.Name,
 		colors = colors,
 		words = p.colors,

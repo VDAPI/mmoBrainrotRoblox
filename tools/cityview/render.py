@@ -2,7 +2,7 @@
 eyes or from above. Reads city.json (export.luau) and kit.blend (library.py).
 
     python3 tools/cityview/render.py [shot ...] [--list] [--out <dir>] [--samples 32] [--size 1600x900] [--quick]
-    python3 tools/cityview/render.py --plan <x> <z> <width> [--name <name>]      (from above, north up, by day)
+    python3 tools/cityview/render.py --plan <x> <z> <width> [--plan ...] [--name <name>]      (from above, north up, by day)
     python3 tools/cityview/render.py --eye <x> <z> --look <x> <z> [--name <name>]    (one free picture)
 
 shots.json: name -> { eye: [x, z], look: [x, z], up: studs of the camera over the ground (default 10.5), aim: studs over
@@ -26,6 +26,9 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # Roblox (x, y up, z) -> Blender (x, -z, y)
 CI = C.inverted()
+# Import 3D turns a GLB half round (its front, Blender -y, onto Roblox's -Z): a kit template's axes are Blender's
+# (-x, z, y), which is what Util/TownModels.pos expects ("no half turn", Studio check 2026-12-16)
+KI = CI @ Matrix.Rotation(math.pi, 4, 'Z')
 NEAR = 350.0  # everything within this of the camera; farther only what is larger than BIG
 FAR = 1000.0
 BIG = 14.0
@@ -39,12 +42,14 @@ ap.add_argument('--samples', type=int, default=32)
 ap.add_argument('--size', default='1600x900')
 ap.add_argument('--quick', action='store_true', help='640x360, 8 samples')
 ap.add_argument('--list', action='store_true')
-ap.add_argument('--plan', nargs=3, type=float, metavar=('X', 'Z', 'WIDTH'))
+ap.add_argument('--plan', nargs=3, type=float, action='append', metavar=('X', 'Z', 'WIDTH'), help='may repeat')
 ap.add_argument('--eye', nargs=2, type=float)
 ap.add_argument('--look', nargs=2, type=float)
 ap.add_argument('--up', type=float)
 ap.add_argument('--name')
 ap.add_argument('--day', action='store_true', help='plain daylight, no fog (always for --plan)')
+ap.add_argument('--design', action='store_true',
+                help='the kit slots as Data/Kit means them (its half turns and anchors for a template facing +Z), not as the game draws them')
 ap.add_argument('--blend', help='also save the scene to this .blend')
 A = ap.parse_args()
 W, H = (640, 360) if A.quick else tuple(int(v) for v in A.size.split('x'))
@@ -75,6 +80,8 @@ scene = bpy.context.scene
 # ---------------------------------------------------------------------------------------------------- materials
 FOG = lin('#5B6A8C') if not DAY else lin('#B8C4D4')
 FOG_K = 1 / 1500.0
+EXPOSURE = 0.0 if DAY else 0.45
+GLOW = 1.0 if DAY else 0.95  # Neon: its own colour in the picture, a little over it for the light it gives
 
 # roughness, bump strength, noise scale (1 / studs), colour spread, metallic
 KINDS = {
@@ -144,9 +151,11 @@ def new_material(name):
 MATS = {}
 
 
-def material(color, kind, t=0.0, sheet=False):
-    """`sheet`: a mesh of the kit, drawn one-sided as Roblox draws it (a face seen from behind is not there)."""
-    key = (color, kind, round(t, 2), sheet)
+def material(color, kind, t=0.0, sheet=False, flat=False):
+    """`sheet`: a mesh of the kit, drawn one-sided as Roblox draws it (a face seen from behind is not there); a shadow
+    from nearer than half a stud does not count (a sheet turned over just above a floor would black it out). `flat`:
+    casts no shadow at all."""
+    key = (color, kind, round(t, 2), sheet, flat)
     if key in MATS:
         return MATS[key]
     m = new_material('%s %s' % (color, kind))
@@ -156,7 +165,7 @@ def material(color, kind, t=0.0, sheet=False):
     if kind == 'Neon':
         em = nt.nodes.new('ShaderNodeEmission')
         em.inputs[0].default_value = (*rgb, 1)
-        em.inputs[1].default_value = 1.2 if DAY else 3.0
+        em.inputs[1].default_value = GLOW
         shader = em.outputs[0]
     else:
         rough, bump, scale, spread, *metal = KINDS.get(kind, (0.7, 0, 0, 0))
@@ -197,7 +206,20 @@ def material(color, kind, t=0.0, sheet=False):
             hi.operation = 'MAXIMUM'
             hi.inputs[1].default_value = t
             link(geo.outputs['Backfacing'], hi.inputs[0])
-            link(hi.outputs[0], mix.inputs[0])
+            path = nt.nodes.new('ShaderNodeLightPath')
+            near = nt.nodes.new('ShaderNodeMath')
+            near.operation = 'LESS_THAN'
+            near.inputs[1].default_value = 1e6 if flat else 0.5
+            link(path.outputs['Ray Length'], near.inputs[0])
+            free = nt.nodes.new('ShaderNodeMath')
+            free.operation = 'MULTIPLY'
+            link(near.outputs[0], free.inputs[0])
+            link(path.outputs['Is Shadow Ray'], free.inputs[1])
+            top = nt.nodes.new('ShaderNodeMath')
+            top.operation = 'MAXIMUM'
+            link(free.outputs[0], top.inputs[0])
+            link(hi.outputs[0], top.inputs[1])
+            link(top.outputs[0], mix.inputs[0])
         link(shader, mix.inputs[1])
         link(clear.outputs[0], mix.inputs[2])
         shader = mix.outputs[0]
@@ -236,6 +258,7 @@ def mesh_of(row, keep=None):
     colors, words = row.get('colors') or {}, row.get('words') or {}
     hide, only, clear = row.get('hide') or [], row.get('only'), row.get('transparent') or {}
     paint = row.get('paint')
+    flat = set(row.get('flat') or [])
     gone = set()
     for i, slot in enumerate(list(me.materials)):
         name = slot.name.split('|')[1].split('.')[0]
@@ -251,7 +274,7 @@ def mesh_of(row, keep=None):
             gone.add(i)
         if not keep and not colors.get(base) and not words.get(word) and not any(base.startswith(h) for h in hide):
             NOCOLOR.add((row['model'], base))
-        me.materials[i] = material(color, kind or 'Plastic', clear.get(base, 0), True)
+        me.materials[i] = material(color, kind or 'Plastic', clear.get(base, 0), True, name in flat)
     if gone:
         drop_faces(me, gone)
     return me
@@ -299,13 +322,12 @@ for i, it in enumerate(CITY['models']):
         g = it['grow']
         warp = along(g['across'], g['wide']) @ along(g['up'], g['high']) @ warp
     m = Matrix.Translation(pos) @ warp @ Matrix.Translation(-pos) @ base @ Matrix.Scale(it['scale'], 4)
-    ob = bpy.data.objects.new('%s | %s' % (it['build'], look['model']), me)
-    ob.matrix_world = C @ m @ CI
+    ob = bpy.data.objects.new('%d | %s | %s' % (i, it['build'], look['model']), me)
+    ob.matrix_world = C @ m @ (CI if A.design and it.get('key') else KI)
     size = SIZES[look['model']]['size']
     add(ob, pos.x, pos.z, max(size) * it['scale'] * max(1, it.get('stretch') or 1) / 2)
     if it.get('skirt'):
         # Util/KitAssets.addSkirt: the model's plinth copied downward, or a stone block under it
-        local = base.inverted() @ warp.to_4x4() @ base if False else None
         ax = base.to_3x3().inverted() @ Vector(it['axis']) if it.get('axis') else Vector((0, 0, 0))
         f = [1 + ((it.get('stretch') or 1) - 1) * abs(ax[k]) for k in range(3)]
         rows = []
@@ -332,8 +354,7 @@ for i, it in enumerate(CITY['models']):
             else:
                 row = {'s': None, 'c': CITY['skirt']['color'], 'm': CITY['skirt']['material'], 'build': it['build'],
                        'size': [hx - lx - 0.1, it['skirt'] + 0.1, hz - lz - 0.1]}
-                # (library axes are Blender's: its y is the frame's -z)
-                mid = base @ Matrix.Translation(((lx + hx) / 2, 0.05 - it['skirt'] / 2, -(lz + hz) / 2))
+                mid = base @ Matrix.Translation((-(lx + hx) / 2, 0.05 - it['skirt'] / 2, (lz + hz) / 2))
                 row['cf'] = [*mid.translation, *[mid[a][b] for a in range(3) for b in range(3)]]
                 CITY['pieces'].append(row)
 log('models', len(items), 'objects', len(MESHES), 'meshes; parts without a colour:', sorted(NOCOLOR)[:20])
@@ -400,7 +421,7 @@ def add_piece(row):
         s = [min(1.6, max(0.6, s[0])), min(1.8, max(0.8, s[1])), min(1.6, max(0.6, s[2]))]
     else:
         me = shape_mesh(row.get('s'), row['c'], row['m'], row.get('t') or 0)
-    ob = bpy.data.objects.new('%s | %s' % (row.get('build'), row.get('fx') or row.get('s') or 'piece'), me)
+    ob = bpy.data.objects.new('%d | %s | %s' % (len(items), row.get('build'), row.get('fx') or row.get('s') or 'piece'), me)
     ob.matrix_world = C @ m @ Matrix.Diagonal((*s, 1)) @ CI
     add(ob, row['cf'][0], row['cf'][2], max(s) / 2)
 
@@ -463,7 +484,7 @@ def ground_material():
     noise, cells = nt.nodes.new('ShaderNodeTexNoise'), nt.nodes.new('ShaderNodeTexVoronoi')
     noise.inputs['Scale'].default_value, noise.inputs['Detail'].default_value = 0.5, 5
     cells.feature = 'DISTANCE_TO_EDGE'
-    cells.inputs['Scale'].default_value = 0.8
+    cells.inputs['Scale'].default_value = 1.1
     link(geo.outputs['Position'], noise.inputs['Vector'])
     link(geo.outputs['Position'], cells.inputs['Vector'])
     a = nt.nodes.new('ShaderNodeMapRange')
@@ -472,7 +493,7 @@ def ground_material():
     link(noise.outputs[0], a.inputs[0])
     seam = nt.nodes.new('ShaderNodeMapRange')
     seam.inputs['From Max'].default_value = 0.09
-    seam.inputs['To Min'].default_value = 0.55
+    seam.inputs['To Min'].default_value = 0.68
     link(cells.outputs[0], seam.inputs[0])
     stone = nt.nodes.new('ShaderNodeMix')
     stone.inputs[2].default_value = 1
@@ -663,9 +684,8 @@ cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces =
 cy.transparent_max_bounces = 12
 cy.sample_clamp_indirect = 4
 cy.caustics_reflective = cy.caustics_refractive = False
-scene.view_settings.view_transform = 'AgX'
-scene.view_settings.look = 'AgX - Medium High Contrast'
-scene.view_settings.exposure = 0.0 if DAY else 0.9
+scene.view_settings.view_transform = 'Standard'
+scene.view_settings.exposure = EXPOSURE
 
 
 def show(x, z, near=NEAR, far=FAR):
@@ -723,15 +743,15 @@ def render(name, n):
 
 
 if A.plan:
-    x, z, width = A.plan
     PLAYER.hide_render = True
-    n = show(x, z, width * 1.1, width * 1.1)
     cam_data.type = 'ORTHO'
     cam_data.sensor_fit = 'HORIZONTAL'
-    cam_data.ortho_scale = width
-    cam.location = (x, -z, 400)
     cam.rotation_euler = (0, 0, 0)
-    render(A.name or 'plan_%d_%d' % (x, z), n)
+    for x, z, width in A.plan:
+        n = show(x, z, width * 1.1, width * 1.1)
+        cam_data.ortho_scale = width
+        cam.location = (x, -z, 400)
+        render('plan_%d_%d' % (x, z) if len(A.plan) > 1 or not A.name else A.name, n)
 elif A.eye:
     shot = {'eye': A.eye, 'look': A.look}
     if A.up:
