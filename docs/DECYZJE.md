@@ -8738,12 +8738,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## 2026-12-23 kreator: kolor skóry na twarzy
 - Tekstura w `MeshPart.TextureID` zasłania kolor części. `sort_imports.luau` przenosi ją do SurfaceAppearance (Overlay; `beard_stubble`
   Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.
+- 429 przy „Failed to upload TexturePack” to limit Roblox na paczki PBR (nowe SurfaceAppearance naraz). Ponawia `tools/studio/retry_textures.luau`
+  po 5 sztuk. Przed publikacją start Play po restarcie Studio musi być bez tych linii.
 
 ## 2026-12-23 questy: rzecz, o której mówi tekst, stoi w świecie
 - Zgłoszenie właściciela: oszronionego wilka z `firstHunt` nie było widać. Kotwica `frost_carcass` nigdy nie miała modelu (tylko znacznik i
   efekt po użyciu), a w tym miejscu rośnie trawa terenu do pasa. Teraz: duży wilk na boku (model gry, bez ran) w lodzie, płat śniegu 9 studów.
 - Reguła: kotwica questa ma w pobliżu bryłę generatora, model krainy albo wpis w `Logic/QuestThings` (widok sprzed użycia, tylko dla gracza).
   Po przebudowie miejsca: `lune run tools/world_audit.luau <mapa> quests` ma pokazać 0 `BARE`.
-
-- 429 przy „Failed to upload TexturePack” to limit Roblox na paczki PBR (nowe SurfaceAppearance naraz). Ponawia `tools/studio/retry_textures.luau`
-  po 5 sztuk. Przed publikacją start Play po restarcie Studio musi być bez tych linii.
