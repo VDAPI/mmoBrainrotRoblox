@@ -67,6 +67,43 @@ describe("WeaponFx", function()
 		end
 	end)
 
+	it("at most 15 glowing parts, the weapon's own copies among them", function()
+		for id, sign in WeaponFx.list do
+			local glow = (CosmeticStyles.get(id, "weapon") :: any).glow
+			local neon = (if glow.material == "Neon" then 1 else 0) + (if glow.edge then 1 else 0)
+			for _, name in WeaponFx.modelsOf(sign) do
+				for _, part in WeaponFx.models[name].parts do
+					neon += if part.material == "Neon" then 1 else 0
+				end
+			end
+			expect({ id, neon <= WeaponFx.MAX_NEON }).toEqual({ id, true })
+		end
+	end)
+
+	it("the gladiator's great blades never close into a ring", function()
+		local sign = WeaponFx.get("weapon_gladiator") :: any
+		local seat, long = WeaponFx.seatOf("sword1h"), longOf("sword1h")
+		for k = 0, 60 * sign.every do
+			local a = WeaponFxMotion.pose(sign, seat, long, 1, k / 60)
+			local b = WeaponFxMotion.pose(sign, seat, long, 2, k / 60)
+			expect(far(a.at, b.at) > 0.3).toBe(true)
+		end
+	end)
+
+	it("a trimmed ribbon ends where the weapon turned back", function()
+		-- a blow along an arc after a wind-up the other way
+		local points, ages = {}, {}
+		for k = 0, 9 do
+			local a = math.rad(if k < 6 then 60 - 15 * k else -15 + 12 * (k - 5))
+			points[k + 1] = { 3 * math.cos(a), 3 * math.sin(a), if k < 6 then 0 else 0.2 * (k - 5) }
+			ages[k + 1] = k / 60
+		end
+		local bows = WeaponFxMotion.arc(points, ages, 1, 9, true)
+		expect(#bows).toBe(5)
+		expect(bows[#bows].ub).toBe(1)
+		expect(#WeaponFxMotion.arc(points, ages, 1, 9)).toBe(9)
+	end)
+
 	it("every weapon a player attacks with has its seat", function()
 		for kind in AttackMotions.byWeapon do
 			expect({ kind, WeaponFx.SEATS[kind] ~= nil }).toEqual({ kind, true })

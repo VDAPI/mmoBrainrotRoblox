@@ -1,5 +1,5 @@
 --!strict
--- Studio helper (2026-12-23): after Import 3D of the weapon signatures (wfx_*.glb of art/zespol/postac/bron_podpis/v2; one or all of
+-- Studio helper (2026-12-23): after Import 3D of the weapon signatures (wfx_*.glb of art/zespol/postac/bron_podpis/v3; one or all of
 -- them), copy this whole file into View -> Command Bar and press Enter (Edit mode, not Play). It finds their parts in
 -- Workspace by name and makes the models the game reads (ReplicatedStorage.Assets.CosmeticWeapons, Data/WeaponFx `models`),
 -- each with its own three markers. The imported models are then removed from Workspace; one undo step (Ctrl+Z) reverts it
@@ -18,7 +18,7 @@ local MODELS: { [string]: { file: string, parts: { string } } } = {
 	wfx_pioro_a = { file = "wfx_piora", parts = { "pioro", "blask", "brzeg" } },
 	wfx_pioro_b = { file = "wfx_piora", parts = { "pioro", "blask", "brzeg" } },
 	wfx_pioro_c = { file = "wfx_piora", parts = { "pioro", "blask", "brzeg" } },
-	wfx_pioro_d = { file = "wfx_piora", parts = { "pioro", "blask" } },
+	wfx_pioro_d = { file = "wfx_piora", parts = { "pioro" } },
 	wfx_bryla_a = { file = "wfx_lodowiec", parts = { "lod", "szczelina" } },
 	wfx_bryla_b = { file = "wfx_lodowiec", parts = { "lod", "szczelina" } },
 	wfx_bryla_c = { file = "wfx_lodowiec", parts = { "lod", "szczelina" } },
@@ -28,6 +28,7 @@ local MODELS: { [string]: { file: string, parts: { string } } } = {
 	wfx_zuzel = { file = "wfx_gladiator", parts = { "braz", "zar" } },
 	wfx_platek_a = { file = "wfx_platek", parts = { "szron", "swiatlo" } },
 	wfx_platek_b = { file = "wfx_platek", parts = { "szron", "swiatlo" } },
+	wfx_krag = { file = "wfx_platek", parts = { "blysk" } },
 	wfx_platek_maly = { file = "wfx_platek", parts = { "szron", "swiatlo" } },
 }
 local MARKERS = { "__ref", "__up", "__fwd" }

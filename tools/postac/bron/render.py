@@ -212,9 +212,9 @@ def ribbon(name, rows, color, alpha, light):
         ghost(solid(f"{name}{k}", [a, b, d, c], [(0, 1, 2, 3)], me, ROOT))
 
 
-def bands(name, lines, to, dt, tools, steps):
+def bands(name, lines, to, dt, tools, steps, trim):
     """The ribbons of a swing as the game's curved beams; `lines` = [(places, newest first, width, colour, alpha)]."""
-    ask = [{"arc": [list(p) for p in places], "dt": dt} for places, *_ in lines]
+    ask = [{"arc": [list(p) for p in places], "dt": dt, "trim": trim} for places, *_ in lines]
     for n, (row, (_, width, color, alpha)) in enumerate(zip(tools(ask)["jobs"], lines)):
         rows = []
         for bow in row["bows"]:
@@ -230,7 +230,7 @@ def bands(name, lines, to, dt, tools, steps):
         for k, (q, u) in enumerate(rows):
             way = rows[min(k + 1, len(rows) - 1)][0] - rows[max(0, k - 1)][0]
             side = way.cross(to)
-            side = side.normalized() * width / 2 * (1 - 0.92 * u) if side.length > 1e-6 else Vector()
+            side = side.normalized() * width / 2 * (1 - (1 if trim else 0.92) * u) if side.length > 1e-6 else Vector()
             out.append((q + side, q - side, u))
         ribbon(f"{name}{n}", out, color, alpha, 0.6)
 
@@ -297,6 +297,11 @@ def draw(job, info, data, files, out, tools):
         cover = shader("blask", color, **look)
         for k, ((v, f), _, _) in enumerate(parts):
             ghost(solid(f"blask{k}", [tuple(mid[i] + (p[i] - mid[i]) * glow["grow"] for i in range(3)) for p in v], f, cover, at))
+        if glow.get("edge") and new:  # the burning edge (Util/CosmeticLook.glowWeapon)
+            E, rim_ = data["edge"], shader("brzeg", lin(glow["edge"]), emit=1.0)
+            more = (1 + min(E["most"], E["out"] / (hi[0] - lo[0])), 1 + E["tip"] / (hi[1] - lo[1]), E["thin"])
+            for k, ((v, f), _, _) in enumerate(parts):
+                solid(f"brzeg{k}", [tuple(mid[i] + (p[i] - mid[i]) * more[i] for i in range(3)) for p in v], f, rim_, at)
         lamp = style["light"]
         if lamp and not icon:
             p = frame @ Vector(mid)
@@ -317,20 +322,20 @@ def draw(job, info, data, files, out, tools):
         for i, name in enumerate(row["models"]):
             poses = [f["poses"][i] for f in row["frames"]]
             p = poses[-1]
-            put(files, data["models"][name], at @ matrix(p), i)
+            put(files, data["models"][name], at @ matrix(p), i, p.get("fade"))
         sign, R, past = entry["sign"], data["ribbon"], list(range(min(len(frames), 14)))
         swings = [f["swing"] for f in row["frames"]]
         past = [k for k in past if swings[-1 - k] > data["tailsFrom"]]
         if blow is not None and past and past[0] == 0:
             sheet, tail = R["sheet"], sign["tail"]
-            lines = [([frames[-1 - k] @ Vector((0, sheet["at"] * long, 0)) for k in past], sheet["width"], entry["color"], sheet["alpha"])]
+            lines = [([frames[-1 - k] @ Vector((0, sheet["at"] * long, 0)) for k in past], sheet["width"], tail.get("sheet") or entry["color"], tail.get("sheetAlpha") or sheet["alpha"])]
             for i in sign["tails"]:
                 places = []
                 for k in past:
                     q = row["frames"][-1 - k]["poses"][i - 1]
-                    places.append(frames[-1 - k] @ matrix(q) @ Vector((0, tail["at"], 0)))
+                    places.append(frames[-1 - k] @ matrix(q) @ Vector((tail.get("across") or 0, tail["at"], 0)))
                 lines.append((places, tail["width"], tail["color"], R["alpha"]))
-            bands("wstega", lines, view_dir(yaw, rise), dt, tools, R["segments"])
+            bands("wstega", lines, view_dir(yaw, rise), dt, tools, R["segments"], bool(tail.get("trim")))
     sc = bpy.context.scene
     d = Vector((math.sin(math.radians(yaw)) * math.cos(rise), -math.cos(math.radians(yaw)) * math.cos(rise), math.sin(rise)))
     d.x = -d.x  # the weapon hand is on the figure's right, Blender's -x
@@ -400,13 +405,13 @@ def matrix(p):
     return Matrix.Translation(p["at"]) @ m.to_4x4()
 
 
-def put(files, model, at, i):
+def put(files, model, at, i, fade=None):
     """The model's meshes at `at` (the piece's frame -> Blender)."""
     for part in model["parts"]:
         name = f"{model['name']}_{part['mesh']}"
         v, f, uv, picture = files[name]
         color = lin(part.get("color") or "#FFFFFF")
-        mat = shader(f"{name}{i}", color, 0.3, emit=1.0 if part["material"] == "Neon" else 0, alpha=1 - (part.get("alpha") or 0),
+        mat = shader(f"{name}{i}", color, 0.65 if part["mesh"] == "braz" else 0.3, emit=1.0 if part["material"] == "Neon" else 0, alpha=1 - (part.get("alpha") or 0 if fade is None else fade),
                      picture=bpy.data.images.load(picture, check_existing=True) if part["material"] != "Neon" else None)
         o = solid(name, v, f, mat, at)
         layer = o.data.uv_layers.new(name="UVMap")

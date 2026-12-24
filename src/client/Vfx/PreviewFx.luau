@@ -744,6 +744,7 @@ function PreviewFx.start(
 				local cf = weapon.CFrame * WeaponFxLook.cframe(hold, pose)
 				piece.root.CFrame = cf
 				WeaponFxLook.resize(piece, pose.size)
+				WeaponFxLook.fade(piece, pose.fade)
 				for _, entry in piece.parts do
 					entry.part.CFrame = cf * CFrame.new(entry.offset.Position * pose.size) * entry.offset.Rotation
 				end

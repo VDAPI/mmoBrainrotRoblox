@@ -3,7 +3,7 @@
 --   lune run tools/postac/bron/klatki.luau IN.json OUT.json
 -- IN: { { id, weapon, long, t, dt?, path? = { { speed, x, y, z } } } }: `path` = the speed of the weapon's tip and its way
 -- in the weapon's frame, frame after frame `dt` seconds apart, the last one at `t`; `down` = the world's down there. Or
--- { arc = { { x, y, z } } }: the places a ribbon went through, the newest first, `dt` apart -> its beams (`bows`). OUT: `jobs` with the pieces' poses at every
+-- { arc = { { x, y, z } } }: the places a ribbon went through, the newest first, `dt` apart, and `trim` -> its beams (`bows`). OUT: `jobs` with the pieces' poses at every
 -- frame of the path (only the last without one), and what the renders need of the data (`styles`, `weapons`, `attacks`).
 
 local fs = require("@lune/fs")
@@ -27,7 +27,7 @@ for n, job in jobs do
 		for k in job.arc do
 			ages[k] = (k - 1) * job.dt
 		end
-		out[n] = { bows = WeaponFxMotion.arc(job.arc, ages, WeaponFx.RIBBON.life, WeaponFx.RIBBON.beams) }
+		out[n] = { bows = WeaponFxMotion.arc(job.arc, ages, WeaponFx.RIBBON.life, WeaponFx.RIBBON.beams, job.trim) }
 		continue
 	end
 	local sign = WeaponFx.get(job.id)
@@ -107,6 +107,7 @@ fs.writeFile(
 		weapons = weapons,
 		models = WeaponFx.models,
 		ribbon = WeaponFx.RIBBON,
+		edge = WeaponFx.EDGE,
 		tailsFrom = WeaponFx.SWING.tails,
 	})
 )

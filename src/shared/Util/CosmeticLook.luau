@@ -19,6 +19,7 @@ local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
 local RibbonLook = require("./RibbonLook")
 local VfxTextures = require("../Data/VfxTextures")
+local WeaponFx = require("../Data/WeaponFx")
 local WeaponFxLook = require("./WeaponFxLook")
 local WornLight = require("./WornLight")
 
@@ -572,10 +573,44 @@ local function weaponParts(weapon: BasePart): { BasePart }
 	return out
 end
 
+-- A bare copy of a weapon's part: its shape only.
+local function plainCopy(source: BasePart): BasePart
+	local copy = source:Clone()
+	for _, child in copy:GetChildren() do
+		if not child:IsA("SpecialMesh") then
+			child:Destroy()
+		end
+	end
+	copy.Name = WEAPON_FX
+	copy.Anchored = false
+	copy.CanCollide = false
+	copy.CanQuery = false
+	copy.CanTouch = false
+	copy.Massless = true
+	copy.CastShadow = false
+	if copy:IsA("MeshPart") then
+		copy.TextureID = ""
+	end
+	local mesh = copy:FindFirstChildOfClass("SpecialMesh")
+	if mesh then
+		mesh.TextureId = ""
+	end
+	return copy
+end
+
+local function weldCopy(copy: BasePart, source: BasePart)
+	copy.CFrame = source.CFrame
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = source
+	w.Part1 = copy
+	w.Parent = copy
+	copy.Parent = source
+end
+
 -- 2026-12-12 (owner: "the weapon itself must glow a lot"): a copy of every part of `weapon` in the effect's glow
 -- (Data/CosmeticStyles Glow: material, colour, transparency, a little bigger), welded over it. The copies are named
 -- like the effect and parented to their part; with a pulse they carry GLOW_TAG and the attributes pulseGlow reads.
--- Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
+-- With an `edge` a second one shows its rim (Data/WeaponFx.EDGE). Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
 function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 	local out = {}
 	local style = WeaponFxLook.styleOf(def.id)
@@ -589,41 +624,49 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 	end
 	local color = if glow.color == 2 then c2 else c1
 	local material = (Enum.Material :: any)[glow.material] or Enum.Material.Neon
+	local hold = if glow.edge then WeaponFxLook.hold(weapon) else nil
+	local function edged(source: BasePart)
+		if not hold or not glow.edge then
+			return
+		end
+		local copy = plainCopy(source)
+		copy.Material = Enum.Material.Neon
+		copy.Color = Color3.fromHex(glow.edge)
+		copy.Transparency = 0 -- opaque: it never fights with the glow's copy over it
+		-- the weapon's axes in the part's own space
+		local frame = weapon.CFrame * hold.frame
+		local wide = source.CFrame:VectorToObjectSpace(frame.XVector):Abs()
+		local long = source.CFrame:VectorToObjectSpace(frame.YVector):Abs()
+		local deep = source.CFrame:VectorToObjectSpace(frame.ZVector):Abs()
+		local E = WeaponFx.EDGE
+		local more = wide * wide * (1 + math.min(E.most, E.out / math.max(0.05, wide:Dot(source.Size))))
+			+ long * long * (1 + E.tip / math.max(0.05, long:Dot(source.Size)))
+			+ deep * deep * E.thin
+		local mesh = copy:FindFirstChildOfClass("SpecialMesh")
+		if mesh then
+			mesh.Scale *= more
+		else
+			copy.Size = source.Size * more
+		end
+		weldCopy(copy, source)
+		table.insert(out, { copy, source })
+	end
 	for _, source in weaponParts(weapon) do
 		if source.Transparency >= 1 then
 			continue
 		end
-		local copy = source:Clone()
-		for _, child in copy:GetChildren() do
-			if not child:IsA("SpecialMesh") then
-				child:Destroy()
-			end
-		end
-		copy.Name = WEAPON_FX
-		copy.Anchored = false
-		copy.CanCollide = false
-		copy.CanQuery = false
-		copy.CanTouch = false
-		copy.Massless = true
-		copy.CastShadow = false
+		edged(source)
+		local copy = plainCopy(source)
 		copy.Material = material
 		copy.Color = color
 		copy.Transparency = glow.alpha
-		if copy:IsA("MeshPart") then
-			copy.TextureID = ""
-		end
 		local mesh = copy:FindFirstChildOfClass("SpecialMesh")
 		if mesh then
-			mesh.TextureId = ""
 			mesh.Scale *= glow.grow
 		else
 			copy.Size = source.Size * glow.grow
 		end
-		copy.CFrame = source.CFrame
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = source
-		w.Part1 = copy
-		w.Parent = copy
+		weldCopy(copy, source)
 		if glow.pulse ~= "steady" then
 			copy:SetAttribute("GlowPulse", glow.pulse)
 			copy:SetAttribute("GlowAlpha", glow.alpha)
@@ -632,7 +675,6 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 			copy:SetAttribute("GlowColor2", c2)
 			CollectionService:AddTag(copy, CosmeticLook.GLOW_TAG)
 		end
-		copy.Parent = source
 		table.insert(out, { copy, source })
 	end
 	return out

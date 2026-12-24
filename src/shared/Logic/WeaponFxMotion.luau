@@ -10,9 +10,11 @@ local WeaponFxMotion = {}
 
 export type Vec = { number }
 -- A piece's root, its length's direction, the direction square to its face (both unit, square to each other), its size.
-export type Pose = { at: Vec, up: Vec, face: Vec, size: number }
+-- `fade` = how far it has faded (0..1, nil = it never does).
+export type Pose = { at: Vec, up: Vec, face: Vec, size: number, fade: number? }
 
 local TAU = math.pi * 2
+WeaponFxMotion.GONE = 0.02 -- the size of a piece that is not there now
 
 local function smooth(u: number): number
 	local v = math.clamp(u, 0, 1)
@@ -103,7 +105,7 @@ function WeaponFxMotion.heart(sign: WeaponFx.Sign, seat: WeaponFx.Seat, long: nu
 		return { 0, if form == "spear" then long - 0.95 else long * 0.52, 0 }, tip
 	elseif sign.kind == "flakes" then
 		if form == "bow" then
-			return { seat.wide + 0.3, 0, 0 }, tip
+			return { seat.wide + 0.08, 0, 0 }, tip
 		elseif form == "crossbow" then
 			return { 0.12, long * 0.98, 0 }, tip
 		elseif form == "staff" then
@@ -239,6 +241,8 @@ function WeaponFxMotion.spread(s: WeaponFx.Wings, t: number): number
 	return 1 + (rest - 1) * smooth((u - blow - wide) / 0.7)
 end
 
+local CROSSBOW_WINGS = 130 -- degrees the pair is turned round the stock
+
 local function feather(
 	s: WeaponFx.Wings,
 	seat: WeaponFx.Seat,
@@ -252,18 +256,20 @@ local function feather(
 	local side = if i > n then 1 else -1
 	local k = (i - 1) % n + 1
 	local at, axis = WeaponFxMotion.heart(s, seat, long)
-	local spread = WeaponFxMotion.spread(s, t) * (1 - swing)
+	-- in a swing they draw in, but stay a pair
+	local spread = WeaponFxMotion.spread(s, t)
+	spread += (0.25 - spread) * swing
 	local angle = s.shut[k] + (s.open[k] - s.shut[k]) * spread
 	local size = seat.size * s.scale
 	local out: Vec
 	if seat.form == "bow" then
 		-- a wing over each limb, turned a little off the bow's plane, away from the archer
 		out = unit({ 0, side, -0.35 })
-		size *= 0.72
+		size *= 0.97
 		angle = angle * 0.9 + 8
 	elseif seat.form == "crossbow" then
-		-- off both sides of the stock, lifted: the top must stay free for the bolt
-		out = unit({ 0.6, 0, side })
+		-- one lifted off the stock's side, one hanging off the other: two wings from the side, and the bolt's way stays free
+		out = turn({ 0, 0, side }, axis, CROSSBOW_WINGS)
 	else
 		-- the pair turned round the weapon: two wings from the side and two from behind
 		out = turn({ 0, 0, side }, axis, s.round)
@@ -370,17 +376,22 @@ local function crescent(
 	local small = i > 2
 	local side = if i % 2 == 0 then -1 else 1
 	local size = seat.size * s.sizes[i]
-	local off = s.gap + (if drawn > 0 then drawn * s.back else drawn * s.gap)
+	if small and (seat.form == "blade" or seat.form == "crossbow") then
+		-- there they would close the great pair's gaps: a duel of two
+		return { at = at, up = axis, face = square(axis, { 0, 0, 1 }), size = WeaponFxMotion.GONE }
+	end
+	local off = s.gap + (if drawn > 0 then drawn * s.back else drawn * (s.gap - s.touch))
 	if seat.form == "bow" or seat.form == "crossbow" then
 		-- a blade on each arm: they run in to the middle and strike
 		local arm: Vec = if seat.form == "bow" then { 0, side, 0 } else { 0, 0, side }
 		local reach = if seat.form == "bow" then long else seat.deep
-		local y = reach * (if small then 0.86 else 0.44)
-		local front: Vec = if seat.form == "bow" then { 1, 0, 0 } else { 0.2, 1, 0 }
+		local y = reach * (if small then 0.86 elseif seat.form == "bow" then 0.44 else 0.78)
+		-- (lifted off a crossbow's prod: both show from beside the archer)
+		local front: Vec = if seat.form == "bow" then { 1, 0, 0 } else { 0.9, 0.7, 0 }
 		local wood: Vec = if seat.form == "bow"
 			then { bent(seat, long, y) + 0.05, 0, 0 }
 			else { at[1], long * 0.95 - 0.25 * (y / reach) ^ 2, 0 }
-		size *= if seat.form == "bow" then 0.78 else 0.68
+		size *= if seat.form == "crossbow" then 0.88 elseif small then 1.05 else 0.78
 		local place = add(wood, arm, y + (off - s.gap) * (if small then 0.35 else 0.6))
 		local out = square(arm, front)
 		return { at = place, up = arm, face = cross({ -out[1], -out[2], -out[3] }, arm), size = size }
@@ -418,9 +429,20 @@ local function flake(
 	local at, axis = WeaponFxMotion.heart(s, seat, long)
 	local done, kick = WeaponFxMotion.locked(s, t)
 	local side = if i % 2 == 0 then -1 else 1
-	local small = i > 2
+	local small = i == 3 or i == 4
 	local form = seat.form
 	local size = seat.size * s.sizes[i] * (1 + s.kick * kick)
+	local ring = i == 5
+	local fade: number? = nil
+	if ring then
+		-- flies out of the lock and is gone
+		local u = (t % s.every - s.spin) / s.burst
+		size = if u > 0 and u < 1
+			then seat.size * s.sizes[i] * (0.3 + 0.7 * (1 - (1 - u) ^ 2)) * (1 - swing)
+			else WeaponFxMotion.GONE
+		size = math.max(WeaponFxMotion.GONE, size)
+		fade = if u > 0 and u < 1 then u * u else 1
+	end
 	local place = at
 	local normal: Vec = turn(turn({ 0, 0, 1 }, { 1, 0, 0 }, s.lean), axis, s.round)
 	if form == "bow" then
@@ -429,10 +451,10 @@ local function flake(
 		if small then
 			-- one on each limb's end
 			place = { bent(seat, long, long) + 0.1, side * long * 0.93, 0 }
-			size = seat.size * s.sizes[3] * 0.9
+			size = seat.size * 0.99
 		end
 	elseif form == "crossbow" then
-		normal = unit({ 0.75, 0.6, 0.35 })
+		normal = unit({ 0.82, -0.03, 0.55 }) -- turned to the camera behind and beside the archer
 		size *= if small then 1 else 0.85
 		if small then
 			place = { 0.1, long * 0.72, side * seat.deep * 0.95 }
@@ -442,7 +464,7 @@ local function flake(
 				or form == "staff"
 				or form == "spear"
 			then at[2] - (if i == 3 then 0.95 else 1.6) * seat.size
-			else long * (if i == 3 then 0.6 else 0.86)
+			else long * (if i == 3 then 0.66 else 0.88)
 		place = { 0, up, 0 }
 	end
 	if form ~= "bow" and form ~= "crossbow" then
@@ -460,10 +482,8 @@ local function flake(
 	-- the layers of the great one turn against each other, the small ones against their neighbour
 	local angle = side * s.turn * done + side * s.whirl * swing + (if i == 4 then 30 else 0)
 	local up = turn(square(normal, axis), normal, angle)
-	return { at = place, up = up, face = square(up, normal), size = size }
+	return { at = place, up = up, face = square(up, normal), size = size, fade = fade }
 end
-
-WeaponFxMotion.GONE = 0.02 -- the size of a loose piece that is not in the air
 
 -- How long the loose piece number `n` has been flying at `t`, nil while it is not.
 function WeaponFxMotion.flying(sign: WeaponFx.Sign, n: number, t: number): number?
@@ -584,13 +604,35 @@ export type Bow = { a: Vec, b: Vec, da: Vec, db: Vec, reach: number, ua: number,
 
 -- The ribbon through `points` (the newest first, `ages` in seconds), at most `most` beams. Where a weapon has been are a
 -- few points a swing, 20 degrees apart or more: straight lines between them make corners. Every tangent here is the one
--- of the circle through three neighbours, and the handles are the circle's, so a swing's arc is drawn round.
-function WeaponFxMotion.arc(points: { Vec }, ages: { number }, life: number, most: number): { Bow }
+-- of the circle through three neighbours, and the handles are the circle's, so a swing's arc is drawn round. `trim` = it
+-- ends where the weapon turned back.
+function WeaponFxMotion.arc(points: { Vec }, ages: { number }, life: number, most: number, trim: boolean?): { Bow }
 	local all: { number } = {}
 	for i, p in points do
 		local before = all[#all]
 		if ages[i] <= life and (not before or dot(add(p, points[before], -1), add(p, points[before], -1)) > 0.0025) then
 			table.insert(all, i)
+		end
+	end
+	if trim then
+		-- the way the ribbon comes to every point over half a stud and the way it leaves it: opposite at a turn back
+		local function ahead(k: number, step: number, stop: number): Vec
+			local d: Vec = { 0, 0, 0 }
+			for j = k + step, stop, step do
+				d = add(points[all[j]], points[all[k]], -1)
+				if dot(d, d) > 0.25 then
+					break
+				end
+			end
+			return unit(d)
+		end
+		for k = 2, #all - 1 do
+			if dot(ahead(k, -1, 1), ahead(k, 1, #all)) > 0.2 then
+				for j = #all, k + 1, -1 do
+					all[j] = nil
+				end
+				break
+			end
 		end
 	end
 	local n = math.min(#all, most + 1)

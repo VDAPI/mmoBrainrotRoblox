@@ -215,6 +215,7 @@ end
 type Band = {
 	piece: number?, -- nil: the weapon's own
 	at: number, -- studs up the piece, or the share of the weapon
+	trim: boolean?, -- ends where the weapon turned back (Data/WeaponFx.Tail)
 	width: number,
 	alpha: number,
 	color: Color3,
@@ -246,10 +247,12 @@ local function bandsOf(id: string): { Band }
 		return out
 	end
 	local R = WeaponFx.RIBBON
+	local tail = sign.tail
 	local function band(piece: number?, at: number, width: number, alpha: number, color: string)
 		table.insert(out, {
 			piece = piece,
 			at = at,
+			trim = tail.trim,
 			width = width,
 			alpha = alpha,
 			color = Color3.fromHex(color),
@@ -259,10 +262,11 @@ local function bandsOf(id: string): { Band }
 			shown = 0,
 		})
 	end
-	band(nil, R.sheet.at, R.sheet.width, R.sheet.alpha, if def then def.color else sign.tail.color)
+	local own = tail.sheet or (if def then def.color else tail.color)
+	band(nil, R.sheet.at, R.sheet.width, tail.sheetAlpha or R.sheet.alpha, own)
 	local tails: { number } = sign.tails
 	for _, i in tails do
-		band(i, sign.tail.at, sign.tail.width, R.alpha, sign.tail.color)
+		band(i, tail.at, tail.width, R.alpha, tail.color)
 	end
 	return out
 end
@@ -333,7 +337,7 @@ local function drawBand(band: Band, place: Vector3?, now: number)
 	for i, at in times do
 		ages[i] = now - at
 	end
-	local bows = WeaponFxMotion.arc(points, ages, R.life, R.beams)
+	local bows = WeaponFxMotion.arc(points, ages, R.life, R.beams, band.trim)
 	for i, bow in bows do
 		local beam = band.beams[i]
 		if not beam then
@@ -343,7 +347,8 @@ local function drawBand(band: Band, place: Vector3?, now: number)
 		local a0, a1 = beam.Attachment0 :: Attachment, beam.Attachment1 :: Attachment
 		a0.WorldCFrame, a1.WorldCFrame = along(bow.a, bow.da), along(bow.b, bow.db)
 		beam.CurveSize0, beam.CurveSize1 = bow.reach, bow.reach
-		beam.Width0, beam.Width1 = band.width * (1 - 0.92 * bow.ua), band.width * (1 - 0.92 * bow.ub)
+		local thin = if band.trim then 1 else 0.92
+		beam.Width0, beam.Width1 = band.width * (1 - thin * bow.ua), band.width * (1 - thin * bow.ub)
 		local cover = 1 - band.alpha
 		beam.Transparency = NumberSequence.new(1 - cover * (1 - bow.ua), 1 - cover * (1 - bow.ub))
 		beam.Enabled = true
@@ -477,8 +482,9 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 			end
 			seat.C0 = at
 			WeaponFxLook.resize(piece, pose.size)
+			WeaponFxLook.fade(piece, pose.fade)
 			if on then
-				ends[i] = weapon.CFrame * at * Vector3.new(0, sign.tail.at * pose.size, 0)
+				ends[i] = weapon.CFrame * at * (Vector3.new(sign.tail.across or 0, sign.tail.at, 0) * pose.size)
 			end
 		end
 		for _, band in s.bands do

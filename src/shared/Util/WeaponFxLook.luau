@@ -170,6 +170,18 @@ function WeaponFxLook.resize(piece: Piece, size: number)
 	end
 end
 
+-- How far a piece has faded (0..1); nothing for one that never does.
+function WeaponFxLook.fade(piece: Piece, fade: number?)
+	if not fade then
+		return
+	end
+	for _, entry in piece.parts do
+		if entry.part.Transparency ~= fade then
+			entry.part.Transparency = fade
+		end
+	end
+end
+
 -- The signature of `id` on the held `weapon`, welded to it where it stands at rest and tagged for the clients.
 function WeaponFxLook.attach(weapon: BasePart, id: string, name: string)
 	local sign, hold = WeaponFx.get(id), WeaponFxLook.hold(weapon)
@@ -198,6 +210,7 @@ function WeaponFxLook.attach(weapon: BasePart, id: string, name: string)
 			weld.Parent = entry.part
 		end
 		WeaponFxLook.resize(piece, pose.size)
+		WeaponFxLook.fade(piece, pose.fade)
 		CollectionService:AddTag(piece.root, WeaponFxLook.TAG)
 		piece.root.Parent = weapon
 	end

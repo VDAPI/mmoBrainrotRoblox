@@ -76,6 +76,7 @@ export type Glow = {
 	pulse: string, -- "steady" | "breathe" | "flicker" | "beat" | "shift"
 	color: number, -- 1 or 2
 	tone: string?, -- its own colour instead (Data/WeaponFx signatures)
+	edge: string?, -- the colour of its burning edge (Data/WeaponFx.EDGE), weapons only
 }
 
 export type Style = {
@@ -1340,10 +1341,19 @@ local STYLES: { [string]: Style } = {
 		light = { brightness = 2, range = 9, color = 1 },
 	}),
 
-	-- a holy blade: two wings of light at the guard (Data/WeaponFx) that fold, and beat wide open every four seconds; a small
-	-- warm sun behind them; the light over the blade is thin enough to leave its carving to see
+	-- a holy blade: two wings of light at the guard (Data/WeaponFx) that fold, and beat wide open every four seconds; a golden
+	-- sun behind them; warm white light over the blade, thin enough to leave its carving to see, and a rim of gold
 	weapon_holy = style({
-		glow = { material = "Neon", alpha = 0.35, dim = 0.62, grow = 1.05, pulse = "breathe", color = 1 },
+		glow = {
+			material = "Neon",
+			alpha = 0.35,
+			dim = 0.45,
+			grow = 1.05,
+			pulse = "breathe",
+			color = 1,
+			tone = "#FFF0CC",
+			edge = "#FFB938",
+		},
 		layers = {
 			{
 				at = "blade",
@@ -1352,8 +1362,9 @@ local STYLES: { [string]: Style } = {
 				rate = 1,
 				life = { 2, 2 },
 				speed = 0.01,
-				size = { 1.7, 2.3 },
-				alpha = { 0.45, 1 },
+				size = { 2.6, 3.2 },
+				alpha = { 0.25, 1 },
+				hold = 0.5,
 				light = 0.55,
 				spin = 24,
 				locked = true,
@@ -1373,6 +1384,19 @@ local STYLES: { [string]: Style } = {
 				spin = 80,
 				color = 1,
 			},
+			-- a warm haze along the whole weapon
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 6,
+				life = { 0.8, 1 },
+				speed = 0.01,
+				size = { 0.8, 1.1 },
+				alpha = { 0.6, 1 },
+				locked = true,
+				color = 1,
+				tone = "#FFB84A",
+			},
 			{
 				at = "blade",
 				texture = "glow",
@@ -1384,7 +1408,7 @@ local STYLES: { [string]: Style } = {
 				color = 1,
 			},
 		} :: { any },
-		light = { brightness = 1.8, range = 10, color = 1 },
+		light = { brightness = 2, range = 10, color = 1 },
 	}),
 
 	-- starlight: a moving night-sky shimmer over the blade and twinkling stars
@@ -1416,7 +1440,16 @@ local STYLES: { [string]: Style } = {
 	-- the gladiator's edge: a duel of bronze blades at white heat beside the weapon (Data/WeaponFx): they circle and strike;
 	-- sparks from the blow, embers off the hot metal
 	weapon_gladiator = style({
-		glow = { material = "Neon", alpha = 0.28, dim = 0.55, grow = 1.05, pulse = "beat", color = 1 },
+		glow = {
+			material = "Neon",
+			alpha = 0.15,
+			dim = 0.35,
+			grow = 1.05,
+			pulse = "beat",
+			color = 1,
+			tone = "#FFC45A",
+			edge = "#FFF4DA",
+		},
 		layers = {
 			{
 				at = "blade",
@@ -1953,12 +1986,12 @@ local STYLES: { [string]: Style } = {
 	weapon_s1_glacier = style({
 		glow = {
 			material = "Neon",
-			alpha = 0.2,
+			alpha = 0.3,
 			dim = 0.5,
 			grow = 1.08,
 			pulse = "breathe",
 			color = 1,
-			tone = "#2FC4FF",
+			tone = "#176C96", -- half dark: the full light is the blocks' own, between them
 		},
 		layers = {
 			{

@@ -1,4 +1,5 @@
-"""The frames of the review sheets (plansze.py) as render.py's jobs: python3 klatki_lista.py OUT.json [id ...]"""
+"""The frames of the review sheets (plansze.py) as render.py's jobs: python3 klatki_lista.py OUT.json [--przed] [id ...]
+--przed = the look an effect had before its signature too (else plansze.py puts the last version's frames beside)."""
 import json
 import sys
 
@@ -6,9 +7,9 @@ P = "/mnt/project-files/zespol/postac/"
 DARK, LIGHT = P + "R05/zelazny_lord/v3_zelazny_lord.glb", P + "R11/straz_switu/v4_straz_switu.glb"
 REST = {"weapon_thorn_head": 2.0, "weapon_s2_iceedge": 3.0, "weapon_holy": 3.2, "weapon_s1_glacier": 0.9, "weapon_gladiator": 0.9, "weapon_frost": 2.9}
 RHYTHM = {"weapon_thorn_head": (0.8, 1.12, 1.6, 2.45), "weapon_s2_iceedge": (0.35, 1.0, 3.0, 4.35), "weapon_holy": (3.2, 0.7, 1.1, 1.7),
-          "weapon_s1_glacier": (0.9, 1.7, 2.8, 0.22), "weapon_gladiator": (0.9, 2.05, 2.62, 0.06), "weapon_frost": (0.6, 1.2, 2.35, 3.2)}
+          "weapon_s1_glacier": (0.9, 1.7, 2.8, 0.22), "weapon_gladiator": (0.9, 2.05, 2.62, 0.06), "weapon_frost": (0.6, 1.2, 2.44, 3.2)}
 WEAPONS = [("sword1h", "bok", {}), ("axe1h", "bok", {}), ("hammer2h", "wysoki", {}), ("staff", "wysoki", {}), ("bow", "bok", {}), ("crossbow", "bok", {"aim": 0.12})]
-NEW = ("weapon_s1_glacier", "weapon_gladiator", "weapon_frost")  # drawn beside the look they had; the rest beside their v1
+BEFORE = "--przed" in sys.argv
 
 
 def jobs(i):
@@ -16,7 +17,7 @@ def jobs(i):
 
     def a(name, weapon, view, t, ver="nowa", blow=None, sky="noc", glb=DARK, **k):
         out.append(dict(name=f"{i}/{name}", id=i, ver=ver, weapon=weapon, t=t, blow=blow, sky=sky, view=view, glb=glb, hair=glb == LIGHT, **k))
-    for ver in ("nowa", "stara")[:1 + (i in NEW)]:
+    for ver in ("nowa", "stara")[:1 + BEFORE]:
         for w, v, k in WEAPONS:
             a(f"pp_{w}_{ver}", w, v, t, ver, **k)
         a(f"gra_bok_sword1h_noc_{ver}", "sword1h", "gra_bok", t, ver)
@@ -35,4 +36,4 @@ def jobs(i):
     return out
 
 
-json.dump([j for i in (sys.argv[2:] or REST) for j in jobs(i)], open(sys.argv[1], "w"))
+json.dump([j for i in ([a for a in sys.argv[2:] if a in REST] or REST) for j in jobs(i)], open(sys.argv[1], "w"))

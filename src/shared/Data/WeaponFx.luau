@@ -20,7 +20,7 @@
 --   crescents : two great bronze blades and two small ones stand at both sides of the weapon like duellists: they circle
 --               half a turn and strike together, hot scraps flying
 --   flakes    : a great snowflake in two layers that turn against each other and lock, and two small ones up the weapon;
---               in a swing they lie in its plane like saws
+--               in a swing they lie in its plane like saws; a ring of rime bursts off the lock
 -- `loose` = pieces that leave the weapon: after their release they fly in the world, not with the hand.
 
 local WeaponFx = {}
@@ -29,8 +29,17 @@ local WeaponFx = {}
 export type Mesh = { mesh: string, material: string, color: string?, alpha: number? }
 export type Model = { name: string, parts: { Mesh } }
 
--- The ribbon: `at` = studs up the piece.
-export type Tail = { color: string, width: number, at: number }
+-- The ribbon: `at` = studs up the piece, `across` = studs along its X (the end of a bent feather). `trim` = it ends, thinned
+-- to nothing, where the weapon turned back. `sheet`, `sheetAlpha` = the colour and transparency of the weapon's own ribbon.
+export type Tail = {
+	color: string,
+	width: number,
+	at: number,
+	across: number?,
+	trim: boolean?,
+	sheet: string?,
+	sheetAlpha: number?,
+}
 
 -- `count` pieces of `model`, the first released at `from` of the round, the others `step` later each.
 export type Loose = {
@@ -141,6 +150,7 @@ export type Crescents = {
 	wind: number, -- seconds of the drawing back, the end of the circle
 	strike: number, -- seconds of the blow: the end of the round
 	gap: number, -- studs off the weapon at rest
+	touch: number, -- studs off it in the blow: the two never close into a ring
 	back: number, -- studs more, drawn back
 	round: number, -- degrees the pair is turned round the weapon
 	sway: number, -- degrees they sway at rest
@@ -154,13 +164,14 @@ export type Flakes = {
 	loose: Loose?,
 	tails: { number },
 	tail: Tail,
-	models: { string }, -- the great one's two layers, the small one twice
+	models: { string }, -- the great one's two layers, the small one twice, the ring
 	sizes: { number },
 	turn: number, -- degrees of a round (a whole number of sixths, so the layers lock)
 	spin: number, -- seconds they turn; locked for the rest of the round
 	round: number, -- degrees their planes are turned round the weapon
 	lean: number, -- degrees they lean over the tip
 	kick: number, -- share of its size it jumps by when it locks
+	burst: number, -- seconds the ring takes to fly out and fade
 	whirl: number, -- more degrees in a swing
 	slide: number, -- share of the weapon they fly up in a swing
 }
@@ -175,6 +186,7 @@ WeaponFx.FOLDER = "CosmeticWeapons" -- under ReplicatedStorage.Assets
 WeaponFx.MAX_PIECES = 10 -- the loose ones too
 WeaponFx.MAX_TAILS = 3
 WeaponFx.MAX_TRIANGLES = 1500 -- a whole signature
+WeaponFx.MAX_NEON = 15 -- glowing parts, the copies of the weapon too (DODATKI.md §2)
 WeaponFx.MAX_ALIVE = 25 -- particles of the whole effect
 
 -- The characters whose signatures move: the nearest `count` within `radius` studs of the camera; the others stand.
@@ -193,6 +205,10 @@ WeaponFx.RIBBON = table.freeze({
 	emission = 0.6,
 	sheet = table.freeze({ width = 0.5, at = 0.88, alpha = 0.6 }),
 })
+-- The burning edge of a weapon (Data/CosmeticStyles Glow.edge): a second, opaque Neon copy of it, thinner through its sides
+-- (`thin` of them, so it hides inside the weapon) and wider in its plane by `out` studs, at most by the share `most`; `tip` =
+-- studs longer. Only its rim is seen.
+WeaponFx.EDGE = table.freeze({ out = 0.2, most = 0.3, thin = 0.6, tip = 0.1 })
 
 local MODELS: { [string]: Model } = {
 	wfx_grot = {
@@ -230,16 +246,17 @@ model("wfx_odlam", "lod", { { "rdzen", "#7FD6FF" } })
 for _, name in { "wfx_pioro_a", "wfx_pioro_b", "wfx_pioro_c" } do
 	model(name, "pioro", { { "blask", "#FFE7AC" }, { "brzeg", "#FFB53A" } })
 end
-model("wfx_pioro_d", "pioro", { { "blask", "#FFE7AC" } })
+model("wfx_pioro_d", "pioro", {})
 for _, name in { "wfx_bryla_a", "wfx_bryla_b", "wfx_bryla_c", "wfx_kra" } do
 	model(name, "lod", { { "szczelina", "#35C8FF" } })
 end
 for _, name in { "wfx_sierp", "wfx_sierp_maly", "wfx_zuzel" } do
-	model(name, "braz", { { "zar", "#FFB43A" } })
+	model(name, "braz", { { "zar", "#FFC45A" } })
 end
 for _, name in { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly" } do
 	model(name, "szron", { { "swiatlo", "#8FF0FF" } })
 end
+MODELS.wfx_krag = { name = "wfx_krag", parts = { { mesh = "blysk", material = "Neon", color = "#E4FCFF" } :: Mesh } }
 WeaponFx.models = table.freeze(MODELS)
 
 local SIGNS: { [string]: Sign } = {
@@ -325,8 +342,16 @@ local SIGNS: { [string]: Sign } = {
 			spin = 70,
 			size = 0.62,
 		},
-		tails = {},
-		tail = { color = "#FFD27A", width = 0.11, at = 1.3 },
+		tails = { 1, 4 }, -- the longest feathers
+		tail = {
+			color = "#FFD27A",
+			width = 0.18,
+			at = 2.05,
+			across = 0.28,
+			trim = true,
+			sheet = "#FFE7AC",
+			sheetAlpha = 0.4,
+		},
 	},
 	-- the Glacier Edge: the weapon stands in a glacier, a cleaver of blocks over a blue light
 	weapon_s1_glacier = {
@@ -355,19 +380,20 @@ local SIGNS: { [string]: Sign } = {
 			size = 1,
 		},
 		tails = { 5, 6 },
-		tail = { color = "#35A8FF", width = 0.2, at = 0.5 },
+		tail = { color = "#35A8FF", width = 0.2, at = 0.5, trim = true },
 	},
 	-- the Gladiator's Edge: a duel of bronze blades at white heat
 	weapon_gladiator = {
 		kind = "crescents",
 		models = { "wfx_sierp", "wfx_sierp_maly" },
-		sizes = { 1.1, 1.1, 1, 1 },
+		sizes = { 1.1, 1.1, 0.7, 0.7 },
 		every = 2.8,
 		circle = 1.1,
 		wind = 0.45,
 		strike = 0.12,
-		gap = 0.16,
-		back = 0.5,
+		gap = 0.4,
+		touch = 0.14,
+		back = 0.34,
 		round = -50,
 		sway = 9,
 		drag = 0.4,
@@ -385,24 +411,25 @@ local SIGNS: { [string]: Sign } = {
 			size = 1,
 		},
 		tails = { 1, 2 },
-		tail = { color = "#FFB43A", width = 0.2, at = 0.6 },
+		tail = { color = "#FFC45A", width = 0.2, at = 0.6, trim = true },
 	},
 	-- the Frozen Weapon: a great snowflake that turns and locks
 	weapon_frost = {
 		kind = "flakes",
-		models = { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly", "wfx_platek_maly" },
-		sizes = { 1.12, 1.12, 1.1, 0.85 },
+		models = { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly", "wfx_platek_maly", "wfx_krag" },
+		sizes = { 1.12, 1.12, 0.77, 0.85, 1.3 },
 		every = 3.6,
 		turn = 120,
 		spin = 2.3,
 		round = -50,
 		lean = 14,
-		kick = 0.16,
+		kick = 0.3,
+		burst = 0.42,
 		whirl = 260,
 		slide = 0.22,
 		still = 2.9,
 		tails = { 4 },
-		tail = { color = "#C9F6FF", width = 0.18, at = 0 },
+		tail = { color = "#C9F6FF", width = 0.18, at = 0, trim = true },
 	},
 }
 WeaponFx.list = table.freeze(SIGNS)
