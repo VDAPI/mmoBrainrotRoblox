@@ -282,6 +282,21 @@ return table.freeze({
 		zwo_mech = "#3F5B33",
 		zwo_zelazo = "#3A3B40",
 	}),
+	city_edge_tuft_01 = table.freeze({ -- zielen-miejska v1_city_edge_tuft_01.glb
+		zie_kepa1_kamien = "#77746E",
+		zie_kepa1_trawa = "#4B663F",
+		zie_kepa1_zdzbla = "#6F8250",
+	}),
+	city_edge_tuft_02 = table.freeze({ -- zielen-miejska v1_city_edge_tuft_02.glb
+		zie_kepa2_kamien = "#77746E",
+		zie_kepa2_kwiatki = "#B9A9C4",
+		zie_kepa2_trawa = "#4B663F",
+	}),
+	city_edge_tuft_03 = table.freeze({ -- zielen-miejska v1_city_edge_tuft_03.glb
+		zie_kepa3_kamien = "#77746E",
+		zie_kepa3_mech = "#5A6B3A",
+		zie_kepa3_trawa = "#4B663F",
+	}),
 	city_fame_03 = table.freeze({ -- rynek-dodatki v3_pawilon.glb
 		ryn_pawilon_belki = "#3B2A1F",
 		ryn_pawilon_dach = "#343B47",

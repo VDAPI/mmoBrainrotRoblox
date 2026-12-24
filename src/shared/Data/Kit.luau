@@ -394,6 +394,9 @@ Kit.NEAR = table.freeze({
 	["prop:greenFlowerbed"] = true,
 	["prop:greenHerbbed"] = true,
 	["prop:greenCompost"] = true,
+	["prop:edgeTuftA"] = true,
+	["prop:edgeTuftB"] = true,
+	["prop:edgeTuftC"] = true,
 	["prop:barrel"] = true,
 	["prop:crate"] = true,
 	["prop:woodpile"] = true,
@@ -946,6 +949,10 @@ Kit.slots = {
 	["prop:flagHunter"] = filler("city_flag_hunter_01", 18.15, { -1.16, 0 }, 0.022),
 	["prop:flagMage"] = filler("city_flag_mage_01", 18.15, { -1.16, 0 }, 0.022),
 	["prop:flagCleric"] = filler("city_flag_cleric_01", 18.15, { -1.16, 0 }, 0.022),
+	-- miasto R30 (zielen-miejska v1): grass and loose stones on the paving's edge (Logic/TownEdges), stones to the street
+	["prop:edgeTuftA"] = filler("city_edge_tuft_01", 1.38, { -0.026, -0.081 }, 0.217),
+	["prop:edgeTuftB"] = filler("city_edge_tuft_02", 1.38, { 0.09, -0.04 }, 0.217),
+	["prop:edgeTuftC"] = filler("city_edge_tuft_03", 1.38, { -0.208, -0.076 }, 0.217),
 	["prop:plazaPlanterB"] = filler("city_planter_b_03", 8.3, { 0, 0 }, 0),
 	-- miasto R22 (gospodarstwo v3): the Forge's water wheel with its pier, trestle and chute, z 0 the water's level
 	["prop:forgeWheel"] = filler("city_forgewheel_01", 18.004, { -0.76, -0.208 }, 0.2279),
