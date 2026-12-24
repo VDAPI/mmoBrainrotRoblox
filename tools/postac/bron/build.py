@@ -191,6 +191,9 @@ def odlam():
     return {"lod": s.outward(), "rdzen": c.outward()}
 
 
+CORE, LIP = 0.115, 0.215  # studs the white core reaches over the weapon; half the depth of the light
+
+
 def bryla(which):
     """A block of old ice, a hand thick: the inner side (x = 0) burns blue, the outer one is broken in ledges."""
     seed, rows, ledge = {
@@ -210,25 +213,33 @@ def bryla(which):
     # a splinter standing off the ledge
     crystal(s, (-0.3, ledge[0], 0.05), (-0.62, ledge[1] + 0.12, 0.1), 0.13, 4, seed)
     s.outward()
-    glow = Solid()
-    glow.loft([[(-0.03, y, d * 0.52), (0.02, y, d * 0.5), (0.02, y, -d * 0.5), (-0.03, y, -d * 0.52)] for y, _, d in (rows[0], rows[2], rows[4])],
-              (-0.01, top[0] + 0.06, 0), (-0.01, low[0] - 0.05, 0))
-    # broken light reaches over the weapon into the block across: the full light is between the blocks, open or shut
-    for n, (share, long) in enumerate(((0.1, 0.36), (0.34, 0.2), (0.6, 0.4), (0.88, 0.22))):
-        y = low[0] + (top[0] - low[0]) * share
-        h, d = 0.24 - 0.05 * (n % 2), 0.1
-        glow.loft([[(0.0, y - h, 0), (0.0, y, d), (0.0, y + h, 0), (0.0, y, -d)], [(long * 0.6, y - h * 0.62, 0), (long * 0.6, y + 0.02, d * 0.7),
-                   (long * 0.6, y + h * 0.62, 0), (long * 0.6, y + 0.02, -d * 0.7)]], (long, y + 0.07 - 0.12 * (n == 2), 0), (-0.02, y, 0))
     w = rows[2][1]
     crack = vein(s, [(-0.05, rows[1][0] + 0.02), (-0.4 * w, rows[1][0] + 0.12), (-0.55 * w, rows[2][0] - 0.02), (-0.95 * w, rows[2][0] - 0.08)], [0.08, 0.06, 0.046, 0.02])
-    return {"lod": s, "szczelina": join(glow, crack).outward()}
+    # one unbroken cut of light along the inner side: a deep blue lip over the ice's edge and, out of it, a white core that
+    # reaches over the weapon. Every block has the same section, so neighbours run into one line; the ends thin out, the
+    # topmost block's into a blade's point over the weapon's tip
+    y0, y1 = low[0] - 0.12, top[0] + 0.12
+    point = which == "c"
+    shares = (0.03, 0.14, 0.4, 0.62, 0.86, 0.97) if not point else (0.03, 0.14, 0.4, 0.64, 0.8, 0.92)
+    fat = (0.45, 1, 1, 1, 1, 0.45) if not point else (0.45, 1, 1, 1, 0.58, 0.24)
+    lip, core = [], []
+    for share, k in zip(shares, fat):
+        y, out = y0 + (y1 - y0) * share, -0.12 * k
+        shift = CORE * (1 - k) * 0.7 if point else 0  # both sides run together over the weapon
+        z = LIP * (0.4 + 0.6 * k)
+        lip.append([(out + shift, y, max(z * 0.9, height(s, out, y) + 0.012)), (shift, y, z * 0.96)])
+        lip[-1] += [(x, y, -z) for x, y, z in lip[-1][::-1]]
+        core.append([(shift - 0.03 * k, y, z * 0.99), (CORE * k + shift, y, z * 0.62), (CORE * k + shift, y, -z * 0.62), (shift - 0.03 * k, y, -z * 0.99)])
+    lip = Solid().loft(lip, (CORE * 0.7 if point else 0, y1 + 0.08 * point, 0), (0, y0, 0))
+    core = Solid().loft(core, (CORE * 0.8 if point else 0.02, y1 + 0.16 * point, 0), (0.02, y0 - 0.02, 0))
+    return {"lod": s, "szczelina": join(lip.outward(), crack), "rdzen": core.outward()}
 
 
 def kra():
-    s, c = Solid(), Solid()
+    """A lump that breaks off, without a light of its own (15 Neon parts a player)."""
+    s = Solid()
     crystal(s, (-0.05, -0.22, 0), (0.1, 0.26, 0.03), 0.2, 5, 51, waist=0.9)
-    crystal(c, (0.0, -0.12, 0.13), (0.06, 0.16, 0.12), 0.05, 4, 3)
-    return {"lod": s.outward(), "szczelina": c.outward()}
+    return {"lod": s.outward()}
 
 
 RIVETS = (-38, 4, 44)  # degrees along the great blade, near its inner side
@@ -274,10 +285,20 @@ def sierp(big):
 
 def zuzel():
     s, c = Solid(), Solid()
-    crystal(s, (0, -0.12, 0), (0.05, 0.16, 0), 0.075, 4, 61)
-    crystal(c, (0, -0.16, 0), (0.05, 0.22, 0), 0.05, 4, 61)
-    c.v = [(x + 0.035, y, z) for x, y, z in c.v]
+    crystal(s, (0, -0.19, 0), (0.08, 0.26, 0), 0.12, 4, 61)
+    crystal(c, (0, -0.26, 0), (0.08, 0.35, 0), 0.08, 4, 61)
+    c.v = [(x + 0.056, y, z) for x, y, z in c.v]
     return {"braz": s.outward(), "zar": c.outward()}
+
+
+def blysk():
+    """The flash of the blow: a star of eight rays, thin from the side, one pair crossing it."""
+    s = Solid()
+    for k in range(8):
+        spoke(s, 45 * k + 90, 0.05, 0.62 if k % 2 else (1.35 if k % 4 == 0 else 1.05), 0.09 if k % 2 else 0.12, 0.09, 0.2)
+    for z in (1, -1):
+        s.loft([[(0.1, 0, 0), (0, 0.1, 0), (-0.1, 0, 0), (0, -0.1, 0)]], (0, 0, 0.7 * z), (0, 0, 0))
+    return {"zar": s.outward()}
 
 
 def spoke(s, a, r0, r1, wide, deep, mid=0.6):
@@ -342,10 +363,10 @@ def krag():
     """The ring of rime that bursts off a flake as it locks: a thin hexagon with splinters flying off its corners."""
     s = Solid()
     hexes = [(math.cos(math.radians(60 * k + 90)), math.sin(math.radians(60 * k + 90))) for k in range(6)]
-    s.loft([[(x * r, y * r, z) for r, z in ((0.84, 0), (0.92, 0.06), (1.0, 0), (0.92, -0.06))] for x, y in [*hexes, hexes[0]]])
+    s.loft([[(x * r, y * r, z) for r, z in ((1.24, 0), (1.32, 0.06), (1.4, 0), (1.32, -0.06))] for x, y in [*hexes, hexes[0]]])
     for k in range(6):
-        spoke(s, 60 * k + 90, 0.96, 1.36, 0.09, 0.04, 0.3)
-        spoke(s, 60 * k + 120, 0.82, 1.12, 0.07, 0.04, 0.3)
+        spoke(s, 60 * k + 90, 1.36, 1.7, 0.09, 0.04, 0.3)
+        spoke(s, 60 * k + 120, 1.22, 1.5, 0.07, 0.04, 0.3)
     return {"blysk": s.outward()}
 
 
@@ -363,9 +384,11 @@ def quill(long, wide, back, bow, step=1):
 
 
 def pioro(which):
-    if which == "d":  # the one that falls: a single light feather, without a light of its own (15 Neon parts a player)
-        s, _ = quill(1.2, 0.48, 0, 0.15, 2)
-        return {"pioro": s.outward()}
+    if which == "d":  # the one that falls: a single light feather, its middle alight
+        s, shaft = quill(1.2, 0.48, 0, 0.15)
+        s.outward()
+        mid = [(shaft(u)[0] - 0.02, shaft(u)[1]) for u in (0.03, 0.35, 0.66, 0.97)]
+        return {"pioro": s, "blask": vein(s, mid, [0.03, 0.2, 0.17, 0.02], 0.014)}
     long, wide, bow = {"a": (2.1, 0.56, 0.32), "b": (1.65, 0.54, 0.24), "c": (1.2, 0.48, 0.15)}[which]
     s, shaft = quill(long, wide, 0, bow)
     # a shorter covert feather over it, on both faces
@@ -379,6 +402,8 @@ def pioro(which):
     for u, w in ((0.12, 0.3), (0.34, 1.0), (0.62, 0.92), (0.86, 0.55), (1.0, 0.0)):
         x, y = shaft(u)
         line.append((x - wide * 0.62 * w, y))
+    if which == "c":  # the least one burns in one colour: its light goes to the falling feathers (15 Neon parts a player)
+        return {"pioro": s, "blask": join(glow, rim(line, 0.026))}
     return {"pioro": s, "blask": glow, "brzeg": rim(line, 0.026)}
 
 
@@ -472,13 +497,19 @@ def paint_bronze(shapes):
     cloud = noise(71, 60)
     for solid, slot, arc in shapes:
         mask, inner = mask_of(solid, slot)
-        c = mix(np.tile(rgb("#2C170A"), (N, N, 1)), np.tile(rgb("#7E4A20"), (N, N, 1)), 0.2 + inner * 0.55 + (cloud - 0.5) * 0.45)
+        c = mix(np.tile(rgb("#4A2C12"), (N, N, 1)), np.tile(rgb("#A8702E"), (N, N, 1)), 0.2 + inner * 0.55 + (cloud - 0.5) * 0.45)
+        if not arc:
+            c = c * 1.2
         if arc:
             (cx, cy), R, w = place((arc[0], 0), slot), arc[1] * PX, arc[2] * PX
             r = np.hypot(xx - cx, yy - cy)
             turn = np.degrees(np.arctan2(cy - yy, cx - xx))
             # the ridge catches the light
-            c = mix(c, np.tile(rgb("#C98A42"), (N, N, 1)), (1 - np.abs(r - (R - 0.5 * w)) / (0.07 * w)) * 0.75)
+            c = mix(c, np.tile(rgb("#E2AC5C"), (N, N, 1)), (1 - np.abs(r - (R - 0.5 * w)) / (0.07 * w)) * 0.8)
+            # polished metal, not hide: a long bright gleam follows the inner bow, a dark line behind it
+            inn = r - (R - w * np.clip(np.cos(np.radians(turn * 90 / (78 if arc[1] > 0.8 else 84))), 0.02, 1) ** 0.75)
+            c = mix(c, np.tile(rgb("#3A200C"), (N, N, 1)), (1 - np.abs(inn - 0.25 * w) / (0.07 * w)) * 0.5)
+            c = mix(c, np.tile(rgb("#FFE9B4"), (N, N, 1)), (1 - np.abs(inn - 0.1 * w) / (0.11 * w)) * 1.6)
             for at, lean, a0 in ((-28, 26, 0.38), (13, -20, 0.3), (47, 30, 0.42)):  # the scars: a dark cut with one bright lip
                 off = (turn - at) - lean * ((R - r) / w - 0.6)
                 here = np.clip(1 - np.abs((R - r) / w - 0.62) / a0, 0, 1)
@@ -512,13 +543,15 @@ def paint_feather(shapes, glow):
         up = np.clip((low - yy) / (low - high), 0, 1)
         c = mix(np.tile(rgb("#B8791F"), (N, N, 1)), np.tile(rgb("#EBCB80"), (N, N, 1)), up * 3.2 + (cloud - 0.5) * 0.4)
         c = mix(c, np.tile(rgb("#FFF6DE"), (N, N, 1)), (up - 0.26) * 1.9 + (cloud - 0.5) * 0.3)
+        if k == 3:  # the falling one is pale all over: it must be seen against the night
+            c = mix(np.tile(rgb("#FFE3A0"), (N, N, 1)), np.tile(rgb("#FFFFFF"), (N, N, 1)), up * 2.4)
         # the barbs run up and away from the shaft
         x0 = slot[0] - 8
         comb = np.sin((yy + np.abs(xx - x0) * 1.25) * math.tau / 7.5 + cloud * 5)
         c *= (0.93 + 0.09 * comb)[:, :, None]
         gap = (np.sin((yy + np.abs(xx - x0) * 1.25) * math.tau / 47 + 2 * k) > 0.93) & (inner < 0.75)
-        c = mix(c, np.tile(rgb("#9A6420"), (N, N, 1)), gap * 0.75)
-        c = mix(c, np.tile(rgb("#D9A441"), (N, N, 1)), (1 - inner) ** 2 * 0.6)
+        c = mix(c, np.tile(rgb("#9A6420"), (N, N, 1)), gap * (0.3 if k == 3 else 0.75))
+        c = mix(c, np.tile(rgb("#FFD27A" if k == 3 else "#D9A441"), (N, N, 1)), (1 - inner) ** 2 * 0.6)
         region = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(11)), float) / 255
         img = mix(img, c, region)
     for solid, slot in glow:
@@ -601,9 +634,10 @@ def main():
     bl = {f"wfx_bryla_{k}": (bryla(k), at) for k, at in (("a", (150, 270)), ("b", (315, 270)), ("c", (480, 270)))}
     bl["wfx_kra"] = (kra(), (256, 440))
     report.update(write(out, "wfx_lodowiec", bl, paint_ice([(m["lod"], at) for m, at in bl.values()], "#0A2A66", "#1B6FC0", "#5CC6EE", "#D6F4FF", seed=44, crest="#9ED8FF"),
-                        {"szczelina": "#35C8FF"}))
-    gl = {"wfx_sierp": (sierp(True), (210, 225)), "wfx_sierp_maly": (sierp(False), (430, 225)), "wfx_zuzel": (zuzel(), (256, 475))}
-    report.update(write(out, "wfx_gladiator", gl, paint_bronze([(m["braz"], at, arc) for (m, at), arc in zip(gl.values(), ((0.16, 0.95, 0.56), (0.1, 0.62, 0.38), None))]),
+                        {"szczelina": "#1E9EFA", "rdzen": "#EFFBFF"}))
+    gl = {"wfx_sierp": (sierp(True), (210, 225)), "wfx_sierp_maly": (sierp(False), (430, 225)), "wfx_zuzel": (zuzel(), (256, 455))}
+    flash = {"wfx_blysk": (blysk(), (256, 256, 0.4))}
+    report.update(write(out, "wfx_gladiator", {**gl, **flash}, paint_bronze([(m["braz"], at, arc) for (m, at), arc in zip(gl.values(), ((0.16, 0.95, 0.56), (0.1, 0.62, 0.38), None))]),
                         {"zar": "#FFC45A"}))
     pl = {"wfx_platek_a": (platek("a"), (130, 130, 0.5)), "wfx_platek_b": (platek("b"), (385, 130, 0.8)), "wfx_platek_maly": (platek("m"), (256, 385, 0.95))}
     pl_ring = {"wfx_krag": (krag(), (256, 256, 0.4))}
@@ -615,9 +649,9 @@ def main():
     p, k = "wfx_pioro_", "wfx_bryla_"
     whole = {"weapon_thorn_head": 3 * sum_of("wfx_grot"),
              "weapon_s2_iceedge": 3 * sum_of("wfx_sopel_a", "wfx_sopel_b") + 4 * sum_of("wfx_odlam"),
-             "weapon_holy": 2 * sum_of(p + "a", p + "b", p + "c") + 4 * sum_of(p + "d"),
+             "weapon_holy": 2 * sum_of(p + "a", p + "b", p + "c") + 3 * sum_of(p + "d"),
              "weapon_s1_glacier": 2 * sum_of(k + "a", k + "b", k + "c") + 4 * sum_of("wfx_kra"),
-             "weapon_gladiator": 2 * sum_of("wfx_sierp", "wfx_sierp_maly") + 4 * sum_of("wfx_zuzel"),
+             "weapon_gladiator": 2 * sum_of("wfx_sierp", "wfx_sierp_maly") + 4 * sum_of("wfx_zuzel") + sum_of("wfx_blysk"),
              "weapon_frost": sum_of("wfx_platek_a", "wfx_platek_b") + 2 * sum_of("wfx_platek_maly") + sum_of("wfx_krag")}
     json.dump({"trojkaty": report, "caly_podpis": whole, "limit": 1500, "atlas": N}, open(f"{out}/pomiary.json", "w"), indent=1)
     print(report, whole)

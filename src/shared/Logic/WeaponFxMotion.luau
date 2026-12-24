@@ -279,6 +279,9 @@ local function feather(
 	local up = turn(axis, face, angle)
 	-- the feathers overlap like roof tiles and are left a little behind by a swing
 	place = add(place, face, (k - 2) * 0.05 * side)
+	if seat.form == "head" and seat.deep < seat.wide / 2 then
+		place = add(place, out, 0.15) -- clear of an axe's blade
+	end
 	up = unit(add(up, way, -0.35 * swing))
 	return { at = place, up = up, face = square(up, face), size = size }
 end
@@ -371,6 +374,18 @@ local function crescent(
 	way: Vec
 ): Pose
 	local at, axis = WeaponFxMotion.heart(s, seat, long)
+	if i == 5 then
+		-- the star of the blow: there as the blades hit, gone in a blink
+		local u = (t % s.every) / s.flash
+		local on = u < 1 and swing < 0.5
+		return {
+			at = at,
+			up = axis,
+			face = square(axis, turn({ 0, 0, 1 }, axis, s.round)),
+			size = if on then seat.size * s.sizes[i] * (0.6 + 0.4 * math.min(1, u * 3)) else WeaponFxMotion.GONE,
+			fade = if on then u * u else 1,
+		}
+	end
 	local turned, drawn = WeaponFxMotion.duel(s, t)
 	drawn *= 1 - swing
 	local small = i > 2
@@ -389,7 +404,7 @@ local function crescent(
 		-- (lifted off a crossbow's prod: both show from beside the archer)
 		local front: Vec = if seat.form == "bow" then { 1, 0, 0 } else { 0.9, 0.7, 0 }
 		local wood: Vec = if seat.form == "bow"
-			then { bent(seat, long, y) + 0.05, 0, 0 }
+			then { bent(seat, long, y) + 0.35, 0, 0 }
 			else { at[1], long * 0.95 - 0.25 * (y / reach) ^ 2, 0 }
 		size *= if seat.form == "crossbow" then 0.88 elseif small then 1.05 else 0.78
 		local place = add(wood, arm, y + (off - s.gap) * (if small then 0.35 else 0.6))

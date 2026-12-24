@@ -1302,7 +1302,15 @@ local STYLES: { [string]: Style } = {
 	-- the frozen weapon: a great snowflake in two layers turns round it and locks (Data/WeaponFx); white glints jump from its
 	-- heart, frost dust drifts over the pale glowing blade
 	weapon_frost = style({
-		glow = { material = "Neon", alpha = 0.32, dim = 0.55, grow = 1.05, pulse = "breathe", color = 1 },
+		glow = {
+			material = "Neon",
+			alpha = 0.5,
+			dim = 0.68,
+			grow = 1.05,
+			pulse = "breathe",
+			color = 1,
+			edge = "#E4FCFF",
+		},
 		layers = {
 			{
 				at = "blade",
@@ -1391,11 +1399,11 @@ local STYLES: { [string]: Style } = {
 				rate = 6,
 				life = { 0.8, 1 },
 				speed = 0.01,
-				size = { 0.8, 1.1 },
+				size = { 0.48, 0.66 },
 				alpha = { 0.6, 1 },
 				locked = true,
 				color = 1,
-				tone = "#FFB84A",
+				tone = "#FFD27A",
 			},
 			{
 				at = "blade",
@@ -1987,11 +1995,12 @@ local STYLES: { [string]: Style } = {
 		glow = {
 			material = "Neon",
 			alpha = 0.3,
-			dim = 0.5,
-			grow = 1.08,
+			dim = 0.42,
+			grow = 1.05,
 			pulse = "breathe",
 			color = 1,
-			tone = "#176C96", -- half dark: the full light is the blocks' own, between them
+			tone = "#3DB2F2",
+			edge = "#BFF0FF",
 		},
 		layers = {
 			{

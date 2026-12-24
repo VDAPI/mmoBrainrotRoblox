@@ -18,7 +18,7 @@
 --   slabs     : six blocks of old ice shut round the weapon into one great cleaver; they grind apart in three jerks over the
 --               light inside, slam shut, and lumps break off
 --   crescents : two great bronze blades and two small ones stand at both sides of the weapon like duellists: they circle
---               half a turn and strike together, hot scraps flying
+--               half a turn and strike together in a flash, hot scraps flying
 --   flakes    : a great snowflake in two layers that turn against each other and lock, and two small ones up the weapon;
 --               in a swing they lie in its plane like saws; a ring of rime bursts off the lock
 -- `loose` = pieces that leave the weapon: after their release they fly in the world, not with the hand.
@@ -144,11 +144,12 @@ export type Crescents = {
 	loose: Loose?,
 	tails: { number },
 	tail: Tail,
-	models: { string }, -- the great one, the small one
+	models: { string }, -- the great one, the small one, the flash of the blow
 	sizes: { number },
 	circle: number, -- seconds of the half turn
 	wind: number, -- seconds of the drawing back, the end of the circle
 	strike: number, -- seconds of the blow: the end of the round
+	flash: number, -- seconds the star of the blow burns
 	gap: number, -- studs off the weapon at rest
 	touch: number, -- studs off it in the blow: the two never close into a ring
 	back: number, -- studs more, drawn back
@@ -243,19 +244,23 @@ local function model(name: string, painted: string, lights: { { string } })
 	MODELS[name] = { name = name, parts = parts }
 end
 model("wfx_odlam", "lod", { { "rdzen", "#7FD6FF" } })
-for _, name in { "wfx_pioro_a", "wfx_pioro_b", "wfx_pioro_c" } do
+for _, name in { "wfx_pioro_a", "wfx_pioro_b" } do
 	model(name, "pioro", { { "blask", "#FFE7AC" }, { "brzeg", "#FFB53A" } })
 end
-model("wfx_pioro_d", "pioro", {})
-for _, name in { "wfx_bryla_a", "wfx_bryla_b", "wfx_bryla_c", "wfx_kra" } do
-	model(name, "lod", { { "szczelina", "#35C8FF" } })
+model("wfx_pioro_c", "pioro", { { "blask", "#FFE0A0" } })
+model("wfx_pioro_d", "pioro", { { "blask", "#FFF0CC" } })
+-- a cut of light with a white core and a deep blue lip; the lumps have none (MAX_NEON)
+for _, name in { "wfx_bryla_a", "wfx_bryla_b", "wfx_bryla_c" } do
+	model(name, "lod", { { "szczelina", "#1E9EFA" }, { "rdzen", "#EFFBFF" } })
 end
+model("wfx_kra", "lod", {})
 for _, name in { "wfx_sierp", "wfx_sierp_maly", "wfx_zuzel" } do
 	model(name, "braz", { { "zar", "#FFC45A" } })
 end
 for _, name in { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly" } do
 	model(name, "szron", { { "swiatlo", "#8FF0FF" } })
 end
+MODELS.wfx_blysk = { name = "wfx_blysk", parts = { { mesh = "zar", material = "Neon", color = "#FFF1CC" } :: Mesh } }
 MODELS.wfx_krag = { name = "wfx_krag", parts = { { mesh = "blysk", material = "Neon", color = "#E4FCFF" } :: Mesh } }
 WeaponFx.models = table.freeze(MODELS)
 
@@ -282,7 +287,7 @@ local SIGNS: { [string]: Sign } = {
 		near = 0.3,
 		still = 0.5,
 		tails = { 1, 2 },
-		tail = { color = "#6FB0FF", width = 0.14, at = 0.1 },
+		tail = { color = "#6FB0FF", width = 0.14, at = 0.1, trim = true },
 	},
 	-- the Ice Edge: a comb of crystals on one edge
 	weapon_s2_iceedge = {
@@ -313,7 +318,7 @@ local SIGNS: { [string]: Sign } = {
 			size = 1.15,
 		},
 		tails = { 5 },
-		tail = { color = "#DDF2FF", width = 0.16, at = 0.6 },
+		tail = { color = "#DDF2FF", width = 0.16, at = 0.6, trim = true },
 	},
 	-- the Holy Weapon: a pair of wings that folds and beats
 	weapon_holy = {
@@ -332,7 +337,7 @@ local SIGNS: { [string]: Sign } = {
 		still = 3.2,
 		loose = {
 			model = "wfx_pioro_d",
-			count = 4,
+			count = 3,
 			from = 0.95,
 			step = 0.07,
 			life = 1.5,
@@ -340,7 +345,7 @@ local SIGNS: { [string]: Sign } = {
 			fall = 4,
 			drag = 3,
 			spin = 70,
-			size = 0.62,
+			size = 0.8,
 		},
 		tails = { 1, 4 }, -- the longest feathers
 		tail = {
@@ -385,8 +390,9 @@ local SIGNS: { [string]: Sign } = {
 	-- the Gladiator's Edge: a duel of bronze blades at white heat
 	weapon_gladiator = {
 		kind = "crescents",
-		models = { "wfx_sierp", "wfx_sierp_maly" },
-		sizes = { 1.1, 1.1, 0.7, 0.7 },
+		models = { "wfx_sierp", "wfx_sierp_maly", "wfx_blysk" },
+		sizes = { 1.1, 1.1, 0.7, 0.7, 1.15 },
+		flash = 0.12,
 		every = 2.8,
 		circle = 1.1,
 		wind = 0.45,
@@ -417,12 +423,12 @@ local SIGNS: { [string]: Sign } = {
 	weapon_frost = {
 		kind = "flakes",
 		models = { "wfx_platek_a", "wfx_platek_b", "wfx_platek_maly", "wfx_platek_maly", "wfx_krag" },
-		sizes = { 1.12, 1.12, 0.77, 0.85, 1.3 },
+		sizes = { 1.12, 1.12, 0.77, 0.85, 1.34 },
 		every = 3.6,
 		turn = 120,
 		spin = 2.3,
 		round = -50,
-		lean = 14,
+		lean = -30,
 		kick = 0.3,
 		burst = 0.42,
 		whirl = 260,
@@ -481,7 +487,7 @@ local function fixed(sign: Sign): { string }
 		end
 		return out
 	elseif sign.kind == "crescents" then
-		return { sign.models[1], sign.models[1], sign.models[2], sign.models[2] }
+		return { sign.models[1], sign.models[1], sign.models[2], sign.models[2], sign.models[3] }
 	end
 	local out = {}
 	local sizes: { number } = sign.sizes
