@@ -94,3 +94,11 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - **`carpet`**: ok. 300 osobnych poduszek mchu z postrzępionym brzegiem (0,15–0,35 st.) zamiast jednej płyty.
 - Liczby: 423 siatki (328 bez `fine`), 59,2 tys. trójkątów, światła do 40 st. (wypełnienie sal 60). `tests/fixtures/caveShapes.luau` odświeżone (tylko `meadows_cave`), żyły rudy bez zmian.
 - **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `avenue`, `camp`, `carpet`, `waterfall`, `web`).
+
+### Po krytyku trzeciej poprawki (wieża w sali 4, sieci w salach 5 i 6)
+- **`camp`**: wieża ma stromy dach dwuspadowy z deskowanym szczytem od frontu na dwóch słupach, jedną tarczę z lewej i postrzępioną płachtę bez
+  znaku kłów z prawej; bez lampy i bez lampek girlandy przy dachu. Zdjęta też czerwona tarcza przy prawej nodze wieży.
+- **`web`** (sale 5 i 6, ten sam model): zamiast czarnej elipsy postrzępiony lej wciągnięty w głąb, na lewo i powyżej środka, ze strzępami i nitkami
+  w poprzek; w środku nie ma jasnego pierścienia. Turkusowe światła za siecią o połowę słabsze i przesunięte od leja (jedno boczne w sali 6: 1,1 → 0,8),
+  połowa świecącego mchu zdjęta. Skrajne nici idą skosem w skałę i w ziemię, kokony wiszą na nitkach sieci, nie na pionowych sznurach.
+- Liczby: 423 siatki (328 bez `fine`), 58,1 tys. trójkątów. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `camp`, `web`).
