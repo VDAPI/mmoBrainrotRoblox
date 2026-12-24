@@ -394,6 +394,8 @@ def draw_snow_veil(key, w, h):
                 draw.ellipse((px - r, py - r, px + r, py + r), fill=(*tint, rng.randrange(150, 245)))
     out = p.img.resize((w, h), Image.Resampling.LANCZOS)
     out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0, 0.03)))
+    # clear pixels are snow too: a black one would show as a dark rim once the picture is filtered
+    out.putdata([(*SNOW_LIT, a) if a < 6 else (r, g, b, a) for r, g, b, a in out.getdata()])
     return out
 
 
