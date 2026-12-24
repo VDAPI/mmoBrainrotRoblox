@@ -1584,7 +1584,7 @@ def ground_relief(objs, opts):
                 near = [old[j + b][i + a] for a in (-1, 0, 1) for b in (-1, 0, 1)
                         if 0 <= i + a < nx and 0 <= j + b < ny and old[j + b][i + a] is not None]
                 if old[j][i] is None and near:
-                    rows[j][i] = round(sum(near) / len(near) + (0.35 if n == 0 else 0.0), 1)
+                    rows[j][i] = round(sum(near) / len(near) + (0.6 if n == 0 else 0.1), 1)
     print('RELIEF', nx, 'x', ny)
     return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
 
