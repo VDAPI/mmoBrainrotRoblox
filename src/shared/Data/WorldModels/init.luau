@@ -259,9 +259,10 @@ local PLACEMENTS: { Placement } = {
 		at = { x = -468, z = -96 },
 		rot = 180, -- door, sails and path to the south: the merchant road
 		ground = { samples = { { 0, 0 }, { 0, -22 }, { 0, 22 }, { -22, 0 }, { 22, 0 } }, sink = 0.6 },
-		-- the knoll under the model's own grass (plateau 5 over r 11, foot at r 27): the terrain just under it
-		pads = { { x = 0, y = 0, rIn = 12, rOut = 30, h = 4.5, material = "Grass" } },
-		clear = 40,
+		-- 2026-12-24 (v02): the miller's yard (level at 5), its bank and the path's bed are the art's own ground, the terrain
+		-- drawn along them (Geo.relief); the path's end lies on the meadow 55 studs south
+		pads = {},
+		clear = 54,
 		persistent = false,
 	},
 	{
@@ -402,7 +403,7 @@ local PLACEMENTS: { Placement } = {
 			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.93, material = "Mud" },
 			{ x = -5, y = -62, rIn = 4, rOut = 9, h = 1.0, material = "Mud" },
 		},
-		clear = 68,
+		clear = 72,
 		-- (the hut, its islet and boardwalk, the plaza, the Elite's circle, the spit)
 		clears = {
 			{ 0, 0, 17 },
@@ -414,8 +415,28 @@ local PLACEMENTS: { Placement } = {
 			{ -62, -31, 9 },
 			{ -76, -36, 9 },
 		},
+		-- v02: the things on the plaza's rim, the ring's stones and the gate of roots (Data/Areas/duskwood `avoid`)
+		keep = { { -33.7857, -25.7143, 22.857 }, { 31.9286, -25.7143, 17.143 }, { -60.9286, -30, 10 } },
 		persistent = false,
-		replacesBuilds = { "witchHut" },
+		-- (and the camp's own racks, cages, poles: the model brings its shelf, bench, plants and experiments)
+		replacesBuilds = {
+			"witchHut",
+			"WitchPole_1",
+			"WitchPole_2",
+			"WitchPole_3",
+			"WitchPole_4",
+			"WitchPole_5",
+			"WitchPole_6",
+			"WitchPole_7",
+			"WitchPole_8",
+			"WitchPole_9",
+			"WitchPole_10",
+			"WitchYard_1_vialShelf",
+			"WitchYard_2_cageToad",
+			"WitchYard_3_herbRack",
+			"WitchYard_4_cauldron",
+			"WitchYard_5_cageRabbit",
+		},
 		sites = { "witchHut" },
 		camp = {
 			area = "duskwood_witchmarsh",
