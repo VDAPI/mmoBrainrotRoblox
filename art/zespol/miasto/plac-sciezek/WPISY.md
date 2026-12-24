@@ -9,6 +9,7 @@
 | `sciezka_zielona__Slate` | #5A7568 | było #5F7E58; na placu drobna kostka zamiast dużych płyt |
 
 - **Światło nr 1: (0, 0, 17), Brightness 1.2, Range 24** (było (0, 0, 10.5), 2). W Roblox Y = 17 nad posadzką. Pozostałe 5 bez zmian.
+  Jest 2.5 studa od płaszczy: gdyby w grze je przepalało, zejść do 0.8 (na renderze moc jest obniżona, nie przeliczona).
 - Schody: tarcza `fuga` wystawała łukiem na pierwszy stopień (ciemny pas); ucięta prosto pod progiem (S, E, W). Ten sam
   pas przy krawędzi półpiętra zamyka podstopnica `kamien`. Siatkę kolizji i wysokości przeliczyć.
 - Dojścia i półpiętro: fuga 0.07, podłoże 0.10 pod wierzchem płyt.

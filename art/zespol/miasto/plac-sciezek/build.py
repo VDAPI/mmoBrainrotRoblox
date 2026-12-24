@@ -1097,7 +1097,8 @@ def fountain():
         c = polar(3.5, 45 + 90 * k)
         cyl((c.x, c.y, 7.02), 0.42, 0.5, 0.3, 'kamien_ciemny', seg=6)
         cyl((c.x, c.y, 7.3), 0.3, 0.26, 0.42, 'okna', seg=6)
-    LIGHTS.append((Vector((0, 0, 17.0)), 1200, 'nad woda fontanny'))
+    # render watts below the 1000 per Brightness of the lanterns: 2.5 studs from the cloaks inverse square burns them
+    LIGHTS.append((Vector((0, 0, 17.0)), 550, 'nad woda fontanny'))
     # path discs with gold emblems at the foot of the basin, in front of each statue
     for kind, face, _ in CLASSES:
         p = polar(13.8, face, 0.0)
