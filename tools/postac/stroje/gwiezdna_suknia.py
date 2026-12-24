@@ -837,7 +837,7 @@ def boots_gloves(body):
         for i in range(12):
             t = math.pi / 2 + 2 * math.pi * i / 12
             f = max(0.0, -math.sin(t))
-            row.append(Vector((max(sc.x + math.cos(t) * r, sc.x - 0.305), sc.y + math.sin(t) * (r + 0.006), z + (0.09 if j > 1 else -0.03) * f ** 2)))
+            row.append(Vector((max(sc.x + math.cos(t) * r, sc.x - 0.285), sc.y + math.sin(t) * (r + 0.006), z + (0.09 if j > 1 else -0.03) * f ** 2)))
         rows.append(row)
     p = Piece("boot_cuff_Left", L, "leather", "boot_cuff", "LeftLowerLeg", rows=rows, closed=True, inside=Vector((sc.x, sc.y, -1.25)))
     pcs += [p, mirror(p)]
@@ -1456,6 +1456,11 @@ def outfit(body):
         fit(al["trousers_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg"),
             lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.12, -0.016, ALL_POSES + ("sit", "up"))
         fit(al["skirt_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg", sd + "Foot"), rad, 0.30, 0.0, ALL_POSES + ("sit", "up"))
+    for sd, sx in (("Left", 1.0), ("Right", -1.0)):  # between the knees the trousers stay inside the flattened boot cuffs
+        for q in [q for row in al["trousers_" + sd].rows for q in row]:
+            over = 0.335 - 0.268 - sx * q.x
+            if over > 0 and q.z < -1.0:
+                q.x += sx * over * ss(-1.0, -1.18, q.z)
     fr = al["frill"]
     own = [[q.copy() for q in row] for row in fr.rows]
     fit(fr, ("Head",), rad, 0.12, -0.012, ("rest",))
