@@ -18554,3 +18554,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Logic/QuestThings` (co i kiedy), `client/Util/QuestThings` (bryły), `QuestAnchorController` (`setThing`), łata `Snow` w `Data/Terrain/meadows`,
   tryb `quests` w `tools/world_audit`, test `questthings`. Nowe rzeczy: wilk, dziki ogier, sieć, wspinacze pod śniegiem, kryształ na jeziorze,
   3 wnyki, róg w lawinie, kamienie z runami przy kolosach, 3 tarcze Straży, ślady / krople oleju / róże z cierni celów `track`. Bez Studio.
+## 2026-12-23 jaskinie R04: wnętrza Lodowej Groty i Serca Lodowca z Blendera (ocena 2 × 100)
+- Sztuka `art/zespol/jaskinie/{grota,serce}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `grotto`, `heart`; `LIGHT_FX`) → 2 GLB +
+  `CO-WGRAC-jaskinie-R04.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveModels` (`Light.tag`), `TownFxController` (`heartSoft`), `Data/CaveShapes.byMap` dwóch map i fixture, `Data/Ambience` (trzy
+  dźwięki Groty), `Data/Cutscenes` (`grottoTrappers`), `CaveDress/Heart` (rdzeń starych kryształów), `tools/PerfCells`. Bez Studio.

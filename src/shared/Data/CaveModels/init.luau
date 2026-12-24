@@ -30,6 +30,7 @@ export type Light = {
 	kind: string?,
 	to: { number }?,
 	angle: number?,
+	tag: string?, -- behaviour (TownFxController "heart"); default by the colour (Logic/TownModels.lightTag)
 }
 export type Place = {
 	model: string,
@@ -68,6 +69,7 @@ local CaveModels = {}
 local MODELS: { { [string]: Model } } = {
 	require("@self/Models/rocks") :: any,
 	require("@self/Models/smugglers") :: any,
+	require("@self/Models/grotto") :: any, -- R04
 	require("@self/Models/warren") :: any,
 	require("@self/Models/moss") :: any,
 	require("@self/Models/lair") :: any, -- R03
@@ -79,11 +81,13 @@ local MODELS: { { [string]: Model } } = {
 	require("@self/Models/den") :: any, -- R02
 	require("@self/Models/barrow") :: any,
 	require("@self/Models/crypt") :: any,
+	require("@self/Models/heart") :: any, -- R04
 	require("@self/Models/mine") :: any, -- R03
 }
 
 CaveModels.maps = {
 	meadows_hideout = require("@self/Maps/meadows_hideout") :: any,
+	frostpeak_grotto = require("@self/Maps/frostpeak_grotto") :: any, -- R04
 	meadows_burrow = require("@self/Maps/meadows_burrow") :: any,
 	meadows_cave = require("@self/Maps/meadows_cave") :: any,
 	ashen_lair = require("@self/Maps/ashen_lair") :: any, -- R03
@@ -95,6 +99,7 @@ CaveModels.maps = {
 	duskwood_den = require("@self/Maps/duskwood_den") :: any, -- R02
 	duskwood_barrow = require("@self/Maps/duskwood_barrow") :: any,
 	duskwood_cave = require("@self/Maps/duskwood_cave") :: any,
+	frostpeak_cave = require("@self/Maps/frostpeak_cave") :: any, -- R04
 	ashen_mine = require("@self/Maps/ashen_mine") :: any, -- R03
 } :: { [string]: Map }
 
