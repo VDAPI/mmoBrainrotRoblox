@@ -9012,3 +9012,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   niewidzialne ściany. Długa praca czystego kodu na serwerze: `Steps.pause()` w pętli, nigdy pamięć podręczna wpisana przed końcem liczenia.
 - 2026-12-24 (lagi, teren): moduły matematyki terenu (`RegionTerrain`, `TerrainLayers`, `MapRim`, `TunnelCover`, `PassTerrain`, `PassGap`, `MapTerrain`, `KitSeat`,
   `TownGeom`, `TownTerrain`, `MeadowsTerrain`, `LotPads`) mają `--!native` i `--!optimize 2`. Wynik generatorów bez zmian (porównane sumy 5 krain i miasta).
+
+- 2026-12-24 (świat): limit trójkątów całego miasta 2 840 000 (było 2 830 000): łąka za Bramą Kupiecką (`Data/Town/merchantMeadow`).
+  Limity w punktach widoku bez zmian.
+- 2026-12-24 (świat): `TerrainLayers`, `RegionTerrain` i pozostałe moduły terenu mają `--!native` (wątek lagów); sumy kontrolne bez zmian.
