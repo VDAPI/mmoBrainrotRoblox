@@ -157,27 +157,6 @@ return table.freeze({
 		pod_woz_worki = "#857658",
 		pod_woz_zelazo = "#2A2A2E",
 	}),
-	city_cliff_a_01 = table.freeze({ -- skala-zamkowa v3_a.glb
-		skz_ciemna = "#46423D",
-		skz_dolna = "#615D56",
-		skz_jasna = "#8C867D",
-		skz_mech = "#3B5B33",
-		skz_srednia = "#757068",
-	}),
-	city_cliff_b_01 = table.freeze({ -- skala-zamkowa v3_b.glb
-		skz_dolna = "#615D56",
-		skz_jasna = "#8C867D",
-		skz_korzen = "#392F28",
-		skz_mech = "#3B5B33",
-		skz_srednia = "#757068",
-	}),
-	city_cliff_c_01 = table.freeze({ -- skala-zamkowa v3_c.glb
-		skz_ciemna = "#46423D",
-		skz_dolna = "#615D56",
-		skz_jasna = "#8C867D",
-		skz_mech = "#3B5B33",
-		skz_srednia = "#757068",
-	}),
 	city_cliff_post_01 = table.freeze({ -- skala-zamkowa v3_naroznik.glb
 		skz_ciemna = "#46423D",
 		skz_dolna = "#615D56",

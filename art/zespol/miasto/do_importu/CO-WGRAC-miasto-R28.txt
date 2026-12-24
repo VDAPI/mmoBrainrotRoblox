@@ -1,0 +1,8 @@
+MIASTO R28 (24.12), 7 plikow. Import 3D, potem tools/studio/sort_imports do Kit.city. Wszystkie sa NOWE (nic nie zastepuja):
+city_cliff_rock_01.glb
+city_cliff_rock_02.glb
+city_retain_niche_01.glb
+city_retain_banner_01.glb
+city_rynek_bard_01.glb
+city_rynek_flowers_01.glb
+city_rynek_cider_01.glb

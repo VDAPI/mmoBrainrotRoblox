@@ -8902,3 +8902,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (śmierć): po liczniku bez wyboru jest miasto od razu, tak jak pokazuje ekran. Wybór czeka jeszcze 60 s tylko przy
   Kleryku obok, przy powrotach do walki z bossem i po płatnym albo VIP pominięciu licznika (`Logic/Respawn.staysOpen`).
 - 2026-12-24 (sala bossa): w walce wychodzi się portalem przy wejściu na arenę; „Wyjdź teraz” jest tylko po wygranej.
+- 2026-12-24 (miasto R28): niewidzialne bryły kolizji budynków i mostów scala `tools/kit/collide_merge.py` `loosen` z tolerancją
+  (½ studa tam, gdzie gracz dojdzie, 1 stud gdzie indziej): około 4500 części mniej. Uruchamia się raz, przy generowaniu modelu, nigdy
+  na gotowych danych. Modele z `EXACT` (młyn, Dziedziniec Chorągwi) zostają dokładne, bo ich wnętrza i miejsca NPC są za ciasne.
+- 2026-12-24 (miasto R28): chłodne szarości kamienia i metalu tracą ⅔ niebieskiego (`KitPaint.tone`), bo w świetle gry wychodziły
+  granatowe. Kolory barwne bez zmian.
+- 2026-12-24 (miasto R28): limit trójkątów całego miasta 2 780 000 (domy przy Bramnej, Karczemnej, Łowieckiej i Spichrzowej); z
+  jednego miejsca gracz widzi najwyżej około 1,67 mln, jak dotąd.

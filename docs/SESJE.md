@@ -18658,3 +18658,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 poprawki po teście walki z bossem
 - `UI/HudSlots.bind` (`keep`, `absorb`, `put`), `DeathService`, `Logic/Respawn`, `Hud/DeathScreen`, `DungeonService.leaveNow`; testy
   `hudslots.spec`, `respawn.spec`.
+
+## 2026-12-24 miasto R28: życie na Rynku, nowa skała, mniej części, domy przy pustych ulicach
+- 7 modeli: grajek, kwiaciarnia, beczkowóz (`Logic/TownFurniture.SCENES`, `TownGen/Furniture`), skała zamkowa ×2 (`Data/Kit` `cliff:a/b`),
+  fontanna w niszy i sztandar na murach tarasu (`TownGen/Structures.wallDecor`, test `walldecor.spec`). Paczka i `CO-WGRAC-miasto-R28.txt`
+  w `art/zespol/miasto/do_importu/`.
+- `tools/kit/collide_merge.py` `loosen` + `Data/Town/Models/*`; `KitPaint.tone`; `docs/miasto/tools/plan.py` (`INFILL_LINES`, plac przed
+  Wielką Kuźnią), `Data/Town/*`. Bez Studio.
