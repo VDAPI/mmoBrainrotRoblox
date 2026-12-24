@@ -92,8 +92,8 @@ local PASSES: { Pass } = {
 	{ key = "vip", passId = 0, robux = 399, icon = "★", enabled = false },
 	-- S121 (DESIGN-17 §2): comfort passes.
 	{ key = "pockets", passId = 2114785721, robux = 249, icon = "▣" }, -- +POCKETS_SLOTS in every backpack
-	{ key = "slot4", passId = 2114351659, robux = 99, icon = "♟" }, -- character slot 4 (SLOT_PASSES)
-	{ key = "slot5", passId = 2114953819, robux = 149, icon = "♟", requires = "slot4" }, -- character slot 5
+	{ key = "slot4", passId = 2114351659, robux = 99, icon = "●" }, -- character slot 4 (SLOT_PASSES)
+	{ key = "slot5", passId = 2114953819, robux = 149, icon = "●", requires = "slot4" }, -- character slot 5
 	{ key = "wardrobePlus", passId = 2114531635, robux = 79, icon = "❖" }, -- OUTFITS_PLUS saved looks instead of OUTFITS_FREE
 }
 

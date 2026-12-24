@@ -1142,7 +1142,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 					},
 				}, {
 					-- R02b (owner: no colour emoji): the group's / the arena's picture before the mode
-					glyph = if three then "∴" else "⚔",
+					glyph = if three then "∴" else "▲",
 					art = UiArt.hudIcon(if three then "party" else "arena"),
 				})
 			)

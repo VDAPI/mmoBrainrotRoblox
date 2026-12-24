@@ -1,6 +1,6 @@
 --!strict
 -- Guild window, "Skills" tab: the guild road (audit R01 P3, 2026-12-15). Guild levels 1-20 as a sideways path (it
--- scrolls sideways, also on a phone), each level a 44 px circle with the glyphs of what it opens under it: the next
+-- scrolls sideways, also on a phone), each level a 44 px circle with the pictures of what it opens under it: the next
 -- skill levels (Data/GuildProgress.SKILL_UNLOCK), the feasts (GuildSkills.feasts guildLevel), the banner emblems and
 -- colours (Data/GuildBanners) and the longer feasts (GuildProgress.FEAST_BONUS_MIN, read only when it is there). The
 -- guild's level is gold, the passed ones green; a tap picks a level and the line under the path names its rewards
@@ -9,6 +9,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
 local GuildProgressData = require(ReplicatedStorage.Shared.Data.GuildProgress)
@@ -17,57 +18,78 @@ local Section = require(script.Parent.Parent.Parent.Components.Section)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
--- One level's column: the circle (a whole touch target) and the glyph row under it.
+-- One level's column: the circle (a whole touch target) and the row of pictures under it.
 local NODE = 72
 local CIRCLE = Theme.Size.MinTouch
 local TOP = 4
 local GLYPHS = 22
+local PICTURE = 20 -- one picture of that row
 local BAR = 6
 local PATH_HEIGHT = TOP + CIRCLE + 2 + GLYPHS + BAR + 4
 
 local MAX = GuildProgressData.MAX_LEVEL
 
-export type Reward = { glyph: string?, key: string, args: { [string]: any } }
+-- `glyph` is the plain fallback of `art`; `tint` a silhouette's colour; `dot` a colour shown as a disc.
+export type Reward = { glyph: string?, art: string?, dot: string?, key: string, args: { [string]: any } }
+
+local FEAST_ART: { [string]: string } = {
+	hunters = UiArt.hudIcon("hunt"),
+	merchants = UiArt.hudIcon("coins"),
+	fortune = UiArt.hudIcon("luck"),
+}
 
 local Road = {}
+
+-- A feast's picture (GuildSkills.feasts id).
+function Road.feastArt(id: string): string
+	return FEAST_ART[id] or UiArt.hudIcon("feast")
+end
 
 -- What guild level `level` opens (the localization keys and their values; level 1 is the start).
 function Road.rewards(level: number): { Reward }
 	local list: { Reward } = {}
 	for n, need in GuildProgressData.SKILL_UNLOCK do
 		if need == level then
-			table.insert(list, { glyph = "★", key = "guild.road.r.skills", args = { n = n } })
+			table.insert(
+				list,
+				{ glyph = "★", art = UiArt.hudIcon("skills"), key = "guild.road.r.skills", args = { n = n } }
+			)
 		end
 	end
 	for _, feast in GuildSkills.feasts do
 		if feast.guildLevel == level then
-			table.insert(list, { glyph = feast.icon, key = feast.nameKey, args = {} })
+			table.insert(list, { glyph = feast.icon, art = Road.feastArt(feast.id), key = feast.nameKey, args = {} })
 		end
 	end
 	-- GuildProgress.FEAST_BONUS_MIN (balance R01) is read only when the data has it
 	local bonus = (GuildProgressData :: any).FEAST_BONUS_MIN
 	local extra = if type(bonus) == "table" then bonus[level] else nil
 	if type(extra) == "number" and extra > 0 then
-		table.insert(list, { glyph = "∞", key = "guild.road.r.feastLonger", args = { min = extra } })
+		table.insert(
+			list,
+			{ glyph = "∞", art = UiArt.hudIcon("feast"), key = "guild.road.r.feastLonger", args = { min = extra } }
+		)
 	end
 	if level > 1 then
 		for _, emblem in GuildBanners.EMBLEMS do
 			if emblem.level == level then
 				table.insert(
 					list,
-					{ glyph = emblem.glyph, key = "guild.road.r.emblem", args = { glyph = emblem.glyph } }
+					-- the picture under the circle shows which one: no sign in the text
+					{ glyph = "◆", art = UiArt.banner(emblem.id), key = "guild.road.r.emblem", args = { glyph = "" } }
 				)
 			end
 		end
 		for _, colour in GuildBanners.COLOURS do
 			if colour.level == level then
 				table.insert(list, {
-					glyph = `<font color="{colour.hex}">●</font>`,
+					dot = colour.hex,
 					key = "guild.road.r.colour",
 					args = { nameKey = colour.nameKey },
 				})
@@ -91,19 +113,42 @@ local function rewardText(use: Fusion.Use, level: number): string
 		if args.nameKey then
 			args = { name = Text.get(use, args.nameKey) }
 		end
-		table.insert(parts, Text.get(use, reward.key, args))
+		table.insert(parts, (string.gsub(Text.get(use, reward.key, args), "%s+$", "")))
 	end
 	return table.concat(parts, " · ")
 end
 
-local function glyphRow(level: number): string
-	local glyphs = {}
-	for _, reward in Road.rewards(level) do
-		if reward.glyph then
-			table.insert(glyphs, reward.glyph)
+local function pictures(scope: Scope, level: number): { Instance }
+	local out: { Instance } = {}
+	for i, reward in Road.rewards(level) do
+		if reward.dot then
+			table.insert(
+				out,
+				scope:New("Frame")({
+					LayoutOrder = i,
+					Size = UDim2.fromOffset(PICTURE - 6, PICTURE - 6),
+					BackgroundColor3 = Theme.tint(reward.dot),
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+						scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = Theme.Stroke.Thin }),
+					},
+				})
+			)
+		elseif reward.art then
+			table.insert(
+				out,
+				ArtIcon(scope, {
+					LayoutOrder = i,
+					Size = UDim2.fromOffset(PICTURE, PICTURE),
+					Key = reward.art,
+					Glyph = reward.glyph or "◆",
+					GlyphColor = Theme.Paper.Heading,
+					Label = { FontFace = Theme.Fonts.Body, TextSize = Theme.TextSize.Small },
+				})
+			)
 		end
 	end
-	return table.concat(glyphs, "")
+	return out
 end
 
 local function node(scope: Scope, level: number, current: Fusion.Computed<number>, selected: Fusion.Value<number>)
@@ -166,16 +211,21 @@ local function node(scope: Scope, level: number, current: Fusion.Computed<number
 					}),
 				},
 			}),
-			scope:New("TextLabel")({
-				Name = "Glyphs",
+			scope:New("Frame")({
+				Name = "Pictures",
 				Position = UDim2.fromOffset(0, TOP + CIRCLE + 2),
 				Size = UDim2.new(1, 0, 0, GLYPHS),
 				BackgroundTransparency = 1,
-				RichText = true,
-				Text = glyphRow(level),
-				FontFace = Theme.Fonts.Body,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Paper.Heading,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 2),
+					}),
+					pictures(scope, level) :: any,
+				},
 			}),
 		},
 	})

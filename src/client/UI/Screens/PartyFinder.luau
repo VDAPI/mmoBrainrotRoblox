@@ -141,7 +141,8 @@ local function guideButton(scope: Scope, visible: boolean, onClick: () -> ()): I
 		LayoutOrder = 3,
 		Size = UDim2.fromOffset(GUIDE_W, CELL.button),
 		Text = scope:Computed(function(use): string
-			return if UiArtState.ready(use, UiArt.mapIcon("guide")) then "" else "»"
+			local key = UiArt.mapIcon("guide")
+			return if UiArtState.ready(use, key) or UiArtState.waiting(use, key) then "" else "»"
 		end),
 		Visible = visible,
 		OnClick = onClick,
@@ -496,7 +497,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 			LayoutOrder = i,
 			Size = UDim2.fromOffset(CELL.button, CELL.button),
 			Text = scope:Computed(function(use): string
-				if UiArtState.ready(use, emblem) then
+				if UiArtState.ready(use, emblem) or UiArtState.waiting(use, emblem) then
 					return ""
 				end
 				return if class then string.sub(id, 1, 1) else "?"

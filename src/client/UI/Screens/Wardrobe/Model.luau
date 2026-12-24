@@ -353,7 +353,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 				shared = true,
 				name = Text.get(use, "wardrobe.mode.avatar"),
 				art = UiArt.hudIcon("character"),
-				icon = "☺",
+				icon = "●",
 				color = UiPalette.paper.border,
 			})
 		end

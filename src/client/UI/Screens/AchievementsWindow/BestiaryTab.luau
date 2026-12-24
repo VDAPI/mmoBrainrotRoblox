@@ -27,6 +27,7 @@ local Families = require(ReplicatedStorage.Shared.Data.Families)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemName = require(ReplicatedStorage.Shared.Logic.ItemName)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local MonsterStats = require(ReplicatedStorage.Shared.Logic.MonsterStats)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Preview = require(script.Parent.Parent.WorldMap.Preview)
@@ -62,8 +63,8 @@ local LABEL_MIN = 11
 -- emoji): the family's crest picture (hudicons crest_<family>) over a plain glyph that shows while it loads.
 local FAMILY_GLYPH: { [string]: string } = {
 	animal = "∵",
-	humanoid = "⚔",
-	undead = "☠",
+	humanoid = "▲",
+	undead = "∩",
 	beast = "◆",
 	elemental = "✽",
 	dragon = "Ω",
@@ -241,17 +242,15 @@ local function tile(
 					picture(s, row, pic),
 				},
 			}),
-			s:New("TextLabel")({
+			ArtIcon(s, {
 				Name = "Star",
-				AnchorPoint = Vector2.new(0, 0),
 				Position = UDim2.new(0.5, pic / 2 - 6, 0, 2),
 				Size = UDim2.fromOffset(18, 18),
-				BackgroundTransparency = 1,
 				Visible = mastered,
-				Text = "★",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Brass.Bright,
+				Key = UiArt.hudIcon("star"),
+				Glyph = "★",
+				GlyphColor = Theme.Brass.Bright,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
 			}),
 			-- the whole name in up to two lines: a long one shrinks instead of "…"
 			s:New("TextLabel")({
@@ -305,27 +304,37 @@ local function tile(
 						BackgroundTransparency = 1,
 						[Children] = {
 							dots(s, live, entry and #entry.tiers or 4),
-							s:New("TextLabel")({
-								Name = "Count",
-								AnchorPoint = Vector2.new(1, 0),
-								Position = UDim2.fromScale(1, 0),
-								Size = UDim2.new(1, -(4 * (DOT + 4) + 2), 1, 0),
-								BackgroundTransparency = 1,
-								Text = s:Computed(function(use): string
-									local r = use(live)
-									if r.mastered then
-										return `★ {Text.get(use, "best.master")}`
-									end
-									return `{Format.number(r.kills)}/{Format.number(r.goal)}`
-								end),
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = s:Computed(function(use): Color3
-									return if use(mastered) then Theme.Brass.Bright else Theme.Paper.Label
-								end),
-								TextXAlignment = Enum.TextXAlignment.Right,
-								TextTruncate = Enum.TextTruncate.AtEnd,
-							}),
+							LeadIcon(
+								s,
+								s:New("TextLabel")({
+									Name = "Count",
+									AnchorPoint = Vector2.new(1, 0),
+									Position = UDim2.fromScale(1, 0),
+									Size = UDim2.new(1, -(4 * (DOT + 4) + 2), 1, 0),
+									BackgroundTransparency = 1,
+									Text = s:Computed(function(use): string
+										local r = use(live)
+										if r.mastered then
+											return Text.get(use, "best.master")
+										end
+										return `{Format.number(r.kills)}/{Format.number(r.goal)}`
+									end),
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = Theme.TextSize.Small,
+									TextColor3 = s:Computed(function(use): Color3
+										return if use(mastered) then Theme.Brass.Bright else Theme.Paper.Label
+									end),
+									TextXAlignment = Enum.TextXAlignment.Right,
+									TextTruncate = Enum.TextTruncate.AtEnd,
+								}),
+								{
+									Key = UiArt.hudIcon("star"),
+									Glyph = "★",
+									Color = Theme.Brass.Bright,
+									Show = mastered,
+									Gap = 2,
+								}
+							),
 						},
 					}),
 				},
@@ -860,7 +869,7 @@ function BestiaryTab.lines(
 	-- "Slain 41 · 9 more to Weaknesses"
 	local progress = Text.get(use, "best.killed", { n = Format.number(view.kills) })
 	if view.mastered then
-		progress = `{progress} · ★ {Text.get(use, "best.master")}`
+		progress = `{progress} · {Text.get(use, "best.master")}`
 	elseif view.nextKey then
 		progress = `{progress} · {Text.get(use, "best.toNext", {
 			tier = Text.get(use, view.nextKey),
@@ -868,6 +877,9 @@ function BestiaryTab.lines(
 		})}`
 	end
 	text(progress, Theme.Fonts.BodyBold, Theme.TextSize.Small, Theme.Brass.Bright)
+	if view.mastered then
+		LeadIcon(s, out[#out], { Key = UiArt.hudIcon("star"), Glyph = "★", Color = Theme.Brass.Bright })
+	end
 	if view.familyPct > 0 and family then
 		body(Text.get(use, "best.bonus", {
 			pct = view.familyPct,

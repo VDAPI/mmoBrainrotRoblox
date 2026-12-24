@@ -11,6 +11,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Theme = require(script.Parent.Parent.Theme)
@@ -22,6 +23,8 @@ export type Tab = {
 	id: string,
 	label: Fusion.UsedAs<string>,
 	count: Fusion.UsedAs<number?>?, -- HUD R02: the amber counter (0 / nil: none)
+	art: string?, -- 2026-12-24: a picture before the label (Logic/UiArt key)
+	glyph: string?, -- its plain fallback (default "◆")
 }
 
 export type Props = {
@@ -37,6 +40,9 @@ local EDGE = Theme.Stroke.Normal
 -- HUD R02: the chosen row's amber left edge; the label's padding at the left and right.
 local EDGE_LEFT = 3
 local PAD_LEFT = 14
+-- A row's picture: its side and the gap to the label.
+local ART = 22
+local ART_GAP = 6
 
 local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local rows = {}
@@ -46,6 +52,8 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 		end)
 		local hovered = scope:Value(false)
 		local count = tab.count
+		local art = tab.art
+		local left = if art then PAD_LEFT + ART + ART_GAP else PAD_LEFT
 		local countText = scope:Computed(function(use): string
 			return Wood.countText(if count ~= nil then use(count) else nil)
 		end)
@@ -87,7 +95,7 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIPadding")({
-						PaddingLeft = UDim.new(0, PAD_LEFT),
+						PaddingLeft = UDim.new(0, left),
 						PaddingRight = scope:Computed(function(use): UDim
 							return UDim.new(0, Theme.Padding.Small + use(badgeRoom))
 						end),
@@ -107,12 +115,24 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 					-- HUD R02: the chosen row's amber left edge, the whole height
 					scope:New("Frame")({
 						Name = "Bar",
-						Position = UDim2.fromOffset(-PAD_LEFT, 0),
+						Position = UDim2.fromOffset(-left, 0),
 						Size = UDim2.new(0, EDGE_LEFT, 1, 0),
 						BackgroundColor3 = Wood.Tokens.Amber,
 						BorderSizePixel = 0,
 						Visible = selected,
 					}),
+					if art
+						then ArtIcon(scope, {
+							Name = "RowArt",
+							Key = art,
+							Glyph = tab.glyph or "◆",
+							GlyphColor = Wood.Tokens.Heading,
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.new(0, -(ART + ART_GAP), 0.5, 0),
+							Size = UDim2.fromOffset(ART, ART),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						}) :: any
+						else nil,
 					Wood.badge(scope, {
 						Text = countText,
 						AnchorPoint = Vector2.new(1, 0.5),

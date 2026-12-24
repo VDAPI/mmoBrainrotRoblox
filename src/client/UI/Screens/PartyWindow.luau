@@ -28,6 +28,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Modal = require(script.Parent.Parent.Components.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -150,7 +151,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 
 	local function statusLine(use: Fusion.Use, member: any, status: string): (string, Color3)
 		if status == "dead" then
-			return `☠ {Text.get(use, "party.status.dead")}`, Theme.Paper.Danger
+			return Text.get(use, "party.status.dead"), Theme.Paper.Danger
 		elseif status == "away" then
 			use(clock)
 			local left = PartyView.awayLeft(member.back, Workspace:GetServerTimeNow())
@@ -264,7 +265,13 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 							BackgroundColor3 = Theme.Paper.Surface,
 							-- S119: class emblem once loaded (glyph otherwise).
 							Text = s:Computed(function(use2): string
-								if class and UiArtState.ready(use2, UiArt.classEmblem(class.id)) then
+								if
+									class
+									and (
+										UiArtState.ready(use2, UiArt.classEmblem(class.id))
+										or UiArtState.waiting(use2, UiArt.classEmblem(class.id))
+									)
+								then
 									return ""
 								end
 								return if class then class.icon else "?"
@@ -284,31 +291,43 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 							},
 						}),
 						PathBadge.new(s, use, member.path, 18, UDim2.fromOffset(avatar - 8, avatar - 8)) :: any,
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(left, if compact then 3 else 8),
-							Size = UDim2.new(1, -(left + right), 0, if compact then 22 else 24),
-							BackgroundTransparency = 1,
-							Text = `{if isLeader then "★ " else ""}{member.name}  ·  {Text.get(use, "hud.level", {
-								level = member.level,
-							})}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = if isLeader then Theme.Paper.Heading else Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						}),
+						LeadIcon(
+							s,
+							s:New("TextLabel")({
+								Position = UDim2.fromOffset(left, if compact then 3 else 8),
+								Size = UDim2.new(1, -(left + right), 0, if compact then 22 else 24),
+								BackgroundTransparency = 1,
+								Text = `{member.name}  ·  {Text.get(use, "hud.level", {
+									level = member.level,
+								})}`,
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = Theme.TextSize.Body,
+								TextColor3 = if isLeader then Theme.Paper.Heading else Theme.Paper.Text,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								TextTruncate = Enum.TextTruncate.AtEnd,
+							}),
+							{ Key = if isLeader then UiArt.hudIcon("crown") else nil, Glyph = "★" }
+						),
 						-- P4: where the member is now (nearby, the map, far, dead, offline)
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(left, if compact then 25 else 34),
-							Size = UDim2.new(1, -(left + right), 0, 20),
-							BackgroundTransparency = 1,
-							Text = if mine then "" else line,
-							FontFace = Theme.Fonts.BodyMedium,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = lineColor,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						}),
+						LeadIcon(
+							s,
+							s:New("TextLabel")({
+								Position = UDim2.fromOffset(left, if compact then 25 else 34),
+								Size = UDim2.new(1, -(left + right), 0, 20),
+								BackgroundTransparency = 1,
+								Text = if mine then "" else line,
+								FontFace = Theme.Fonts.BodyMedium,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = lineColor,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								TextTruncate = Enum.TextTruncate.AtEnd,
+							}),
+							{
+								Key = if status == "dead" and not mine then UiArt.hud("dead") else nil,
+								Glyph = "×",
+								Color = lineColor,
+							}
+						),
 						buttons :: any,
 					},
 				})

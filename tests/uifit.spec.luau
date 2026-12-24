@@ -329,7 +329,10 @@ describe("uifit", function()
 				-- not AutomaticSize: "…" under the UI scale); the height stays the strip's less the bar
 				"return UDim2.new(0, width, 1, -barSpace)",
 				-- audit R01 (guild window P6): the label with its icon; HUD R02: the counter's room after it
-				"TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, f.size)",
+				"TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, size)",
+				-- 2026-12-24: an icon drawn as a picture has its own room
+				"ART + (if text > 0 then ART_GAP + text else 0)",
+				"width = drawnWidth(use, index, tab, f.size)",
 				"+ 2 * f.pad",
 			}
 		do

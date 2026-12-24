@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Parent.Components.TextInput)
@@ -248,7 +249,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 		actions.Sheet(title, options)
 	end
 
-	local function statusOf(use: Fusion.Use, member: any, now: number): (string, Color3)
+	local function statusOf(use: Fusion.Use, member: any, now: number): (string, Color3, boolean?)
 		if member.server == "here" then
 			return `● {Text.get(use, "guild.status.here")}`, Theme.Paper.Success
 		elseif member.online then
@@ -256,13 +257,13 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 		end
 		local key, days, away = Guild.seenText(tonumber(member.lastSeen) or 0, now)
 		local text = Text.get(use, key, { n = days })
-		return if away then `{text} ⚠` else text, if away then Theme.Paper.Warning else Theme.Paper.TextMuted
+		return text, if away then Theme.Paper.Warning else Theme.Paper.TextMuted, away
 	end
 
 	local function memberRow(s: Scope, use: Fusion.Use, g: any, member: any, order: number, now: number): Instance
 		local class = Classes.get(member.class)
 		local isMe = member.key == g.myKey
-		local status, statusColor = statusOf(use, member, now)
+		local status, statusColor, away = statusOf(use, member, now)
 		return s:New("TextButton")({
 			Name = "Member",
 			LayoutOrder = order,
@@ -284,7 +285,13 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 					BackgroundColor3 = Theme.Paper.Surface,
 					-- S119: class emblem once loaded (glyph otherwise).
 					Text = s:Computed(function(use2): string
-						if class and UiArtState.ready(use2, UiArt.classEmblem(class.id)) then
+						if
+							class
+							and (
+								UiArtState.ready(use2, UiArt.classEmblem(class.id))
+								or UiArtState.waiting(use2, UiArt.classEmblem(class.id))
+							)
+						then
 							return ""
 						end
 						return if class then class.icon else "?"
@@ -302,22 +309,24 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 						}),
 					},
 				}),
-				s:New("TextLabel")({
-					Position = UDim2.fromOffset(64, 6),
-					Size = UDim2.new(1, -(64 + STATUS_W + 40), 0, 26),
-					BackgroundTransparency = 1,
-					RichText = true,
-					Text = `{if member.rank == "leader" then "★ " else ""}<b>{member.name}</b>  ·  {Text.get(
-						use,
-						"hud.level",
-						{ level = member.level }
-					)}{if member.patron then `  ·  ★ {Text.get(use, "guild.members.patron")}` else ""}`,
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = if isMe then Theme.Paper.Heading else Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				}),
+				LeadIcon(
+					s,
+					s:New("TextLabel")({
+						Position = UDim2.fromOffset(64, 6),
+						Size = UDim2.new(1, -(64 + STATUS_W + 40), 0, 26),
+						BackgroundTransparency = 1,
+						RichText = true,
+						Text = `<b>{member.name}</b>  ·  {Text.get(use, "hud.level", { level = member.level })}{if member.patron
+							then `  ·  {Text.get(use, "guild.members.patron")}`
+							else ""}`,
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = if isMe then Theme.Paper.Heading else Theme.Paper.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+					{ Key = if member.rank == "leader" then UiArt.hudIcon("crown") else nil, Glyph = "★" }
+				),
 				s:New("TextLabel")({
 					Position = UDim2.fromOffset(64, 32),
 					Size = UDim2.new(1, -(64 + STATUS_W + 40), 0, 22),
@@ -329,19 +338,23 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextTruncate = Enum.TextTruncate.AtEnd,
 				}),
-				s:New("TextLabel")({
-					Name = "Status",
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -40, 0.5, 0),
-					Size = UDim2.fromOffset(STATUS_W, 26),
-					BackgroundTransparency = 1,
-					Text = status,
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = statusColor,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				}),
+				LeadIcon(
+					s,
+					s:New("TextLabel")({
+						Name = "Status",
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -40, 0.5, 0),
+						Size = UDim2.fromOffset(STATUS_W, 26),
+						BackgroundTransparency = 1,
+						Text = status,
+						FontFace = Theme.Fonts.BodyMedium,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = statusColor,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+					{ Key = if away then UiArt.hudIcon("st_warn") else nil, Glyph = "!", Color = Theme.Paper.Warning }
+				),
 				s:New("TextLabel")({
 					Name = "More",
 					AnchorPoint = Vector2.new(1, 0.5),
@@ -368,22 +381,25 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 			BackgroundTransparency = 0.35,
 			[Children] = {
 				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				s:New("TextLabel")({
-					Position = UDim2.fromOffset(10, 4),
-					Size = UDim2.new(1, -230, 0, 24),
-					BackgroundTransparency = 1,
-					RichText = true,
-					Text = `{if class then class.icon .. " " else ""}<b>{request.name}</b>  ·  {Text.get(
-						use,
-						"hud.level",
-						{ level = request.level }
-					)}`,
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				}),
+				LeadIcon(
+					s,
+					s:New("TextLabel")({
+						Position = UDim2.fromOffset(10, 4),
+						Size = UDim2.new(1, -230, 0, 24),
+						BackgroundTransparency = 1,
+						RichText = true,
+						Text = `<b>{request.name}</b>  ·  {Text.get(use, "hud.level", { level = request.level })}`,
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+					{
+						Key = if class then UiArt.classEmblem(class.id) else nil,
+						Glyph = if class then class.icon else "◆",
+					}
+				),
 				s:New("TextLabel")({
 					Position = UDim2.fromOffset(10, 28),
 					Size = UDim2.new(1, -230, 0, 20),
@@ -420,23 +436,27 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 		})
 	end
 
-	local function line(s: Scope, order: number, text: string, button: Instance?): Instance
+	local function line(s: Scope, order: number, text: string, button: Instance?, art: string?): Instance
 		return s:New("Frame")({
 			LayoutOrder = order,
 			Size = UDim2.new(1, 0, 0, 44),
 			BackgroundTransparency = 1,
 			[Children] = {
-				s:New("TextLabel")({
-					Size = UDim2.new(1, if button then -190 else 0, 1, 0),
-					BackgroundTransparency = 1,
-					RichText = true,
-					Text = text,
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				}),
+				LeadIcon(
+					s,
+					s:New("TextLabel")({
+						Size = UDim2.new(1, if button then -190 else 0, 1, 0),
+						BackgroundTransparency = 1,
+						RichText = true,
+						Text = text,
+						FontFace = Theme.Fonts.BodyMedium,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+					{ Key = art, Glyph = "!", Color = Theme.Paper.Warning }
+				),
 				button :: any,
 			},
 		})
@@ -461,11 +481,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 				line(
 					s,
 					nextOrder(),
-					`<font color="#{hex(Theme.Paper.Warning)}">⚠</font> {Text.get(
-						use,
-						"guild.claim.line",
-						{ days = R.claimDays }
-					)}`,
+					Text.get(use, "guild.claim.line", { days = R.claimDays }),
 					Button(s, {
 						AnchorPoint = Vector2.new(1, 0.5),
 						Position = UDim2.fromScale(1, 0.5),
@@ -484,7 +500,8 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 								end
 							)
 						end,
-					})
+					}),
+					UiArt.hudIcon("st_warn")
 				)
 			)
 		end

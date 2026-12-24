@@ -27,6 +27,7 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Market = require(ReplicatedStorage.Shared.Data.Market)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
@@ -690,17 +691,21 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 							TextXAlignment = Enum.TextXAlignment.Left,
 							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
-						s:New("TextLabel")({
-							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, -(BUY_W + 16), 0, if n > 1 then 6 else 17),
-							Size = UDim2.fromOffset(PRICE_W, 28),
-							BackgroundTransparency = 1,
-							Text = `◉ {Format.number(entry.price)}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.Heading,
-							TextXAlignment = Enum.TextXAlignment.Right,
-						}),
+						LeadIcon(
+							s,
+							s:New("TextLabel")({
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.new(1, -(BUY_W + 16), 0, if n > 1 then 6 else 17),
+								Size = UDim2.fromOffset(PRICE_W, 28),
+								BackgroundTransparency = 1,
+								Text = Format.number(entry.price),
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = Theme.TextSize.Body,
+								TextColor3 = Theme.Paper.Heading,
+								TextXAlignment = Enum.TextXAlignment.Right,
+							}),
+							{ Currency = "gold" }
+						),
 						-- P5: the price of one piece under the price of the stack
 						if n > 1
 							then s:New("TextLabel")({

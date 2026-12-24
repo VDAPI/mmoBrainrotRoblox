@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -30,6 +31,7 @@ local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local GuildText = require(script.Parent.Parent.Parent.GuildText)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local MenuAttention = require(script.Parent.Parent.Parent.MenuAttention)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
@@ -38,6 +40,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, Out = Fusion.Children, Fusion.Out
 
@@ -177,10 +180,10 @@ local function Overview(scope: Scope, showModal: (spec: any) -> (), goTo: (tab: 
 		return if use(Device.Touch) == true then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
 	end)
 
-	local emblem = scope:Computed(function(use): string
+	local emblem = scope:Computed(function(use): string -- the emblem's picture
 		local g = use(guild)
 		local id = if type(g) == "table" and g.banner then g.banner.e else nil
-		return GuildBanners.emblem(id).glyph
+		return UiArt.banner(GuildBanners.emblem(id).id)
 	end)
 	local colour = scope:Computed(function(use): Color3
 		local g = use(guild)
@@ -234,18 +237,16 @@ local function Overview(scope: Scope, showModal: (spec: any) -> (), goTo: (tab: 
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({ Color = Theme.Brass.Frame, Thickness = 2 }),
-					-- audit R01 P8: a measured size instead of TextScaled (UI-ZASADY §8)
-					scope:New("TextLabel")({
-						Position = UDim2.fromOffset(0, -4),
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = emblem,
-						TextSize = scope:Computed(function(use): number
-							return TextMeasure.fitSize(use, use(emblem), Theme.Fonts.BodyBold, 40, 20, 48)
-						end),
-						FontFace = Theme.Fonts.BodyBold,
-						TextColor3 = Theme.Plain,
-						TextStrokeTransparency = 0.4,
+					ArtIcon(scope, {
+						Name = "Emblem",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(48, 48),
+						Key = emblem,
+						Glyph = "◆",
+						GlyphColor = Theme.Plain,
+						GlyphStroke = 0.4,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
 					}),
 				},
 			}),
@@ -397,21 +398,32 @@ local function Overview(scope: Scope, showModal: (spec: any) -> (), goTo: (tab: 
 					end),
 					Surface = "paper",
 				}),
-				-- ◆ waits / ✓ taken
-				scope:New("TextLabel")({
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.fromScale(1, 0),
-					Size = UDim2.new(0, 20, 1, 0),
-					BackgroundTransparency = 1,
-					Text = scope:Computed(function(use): string
-						local s = use(status)
-						return if s == "claim" then "◆" elseif s == "claimed" or s == "account" then "✓" else ""
-					end),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.Success,
-					TextXAlignment = Enum.TextXAlignment.Right,
-				}),
+				-- the Dragon Currency waits / ✓ taken
+				LeadIcon(
+					scope,
+					scope:New("TextLabel")({
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromScale(1, 0),
+						Size = UDim2.new(0, 20, 1, 0),
+						BackgroundTransparency = 1,
+						Text = scope:Computed(function(use): string
+							local s = use(status)
+							return if s == "claimed" or s == "account" then "✓" else ""
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Success,
+						TextXAlignment = Enum.TextXAlignment.Right,
+					}),
+					{
+						Currency = "dragon",
+						Side = 18,
+						Gap = 0,
+						Show = scope:Computed(function(use): boolean
+							return use(status) == "claim"
+						end),
+					}
+				),
 			},
 		})
 	end

@@ -21,6 +21,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.ArtIcon)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
@@ -42,6 +43,7 @@ export type Tab = {
 	label: UsedAs<string>,
 	count: UsedAs<number?>?, -- HUD R02: the amber counter (0 / nil: none)
 	icon: string?,
+	art: string?, -- 2026-12-24: the icon's picture (Logic/UiArt key); `icon` is then its plain fallback glyph
 	badge: UsedAs<boolean>?,
 }
 
@@ -65,6 +67,9 @@ local RULER = 100
 local MAX_WIDTH = 240
 -- HUD R02: the chosen tab's amber top edge.
 local EDGE_TOP = 3
+-- A tab's picture: its side and the gap to the label.
+local ART = 22
+local ART_GAP = 5
 
 -- The width of ‹ / › on this device.
 local function chevronWidth(touch: boolean): number
@@ -84,7 +89,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 	local lastPos = scope:Value(Vector2.zero)
 	local lastSize = scope:Value(Vector2.zero)
 
-	-- Each tab's drawn text: its icon, then its label.
+	-- Each tab's text as measured: its icon (a picture takes a glyph's room), then its label.
 	local labelOf: { UsedAs<string> } = {}
 	for index, tab in props.Tabs do
 		local icon = tab.icon
@@ -112,6 +117,14 @@ local function Tabs(scope: Scope, props: Props): Instance
 	local textSize = scope:Computed(function(use): number
 		return use(fit).size
 	end)
+	-- the drawn width of a tab (without its counter): a picture's room is its own, not the glyph's
+	local function drawnWidth(use: Fusion.Use, index: number, tab: Tab, size: number): number
+		if not tab.art then
+			return TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, size)
+		end
+		local text = TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, size)
+		return ART + (if text > 0 then ART_GAP + text else 0)
+	end
 	-- HUD R02: each tab's counter text and the room it takes right of the label (0 without one).
 	local countText: { [string]: Fusion.Computed<string> } = {}
 	local badgeRoom: { [string]: Fusion.Computed<number> } = {}
@@ -138,7 +151,13 @@ local function Tabs(scope: Scope, props: Props): Instance
 		local each = math.floor((room - (count - 1) * WindowFrame.TAB_GAP) / count)
 		for index, tab in props.Tabs do
 			if
-				TextCaps.width(TextCaps.plain(use(labelOf[index])), f.size) + 2 * f.pad + use(badgeRoom[tab.id])
+				(
+						if tab.art
+							then drawnWidth(use, index, tab, f.size)
+							else TextCaps.width(TextCaps.plain(use(labelOf[index])), f.size)
+					)
+					+ 2 * f.pad
+					+ use(badgeRoom[tab.id])
 				> each
 			then
 				return nil
@@ -153,6 +172,11 @@ local function Tabs(scope: Scope, props: Props): Instance
 			return use(props.Selected) == tab.id
 		end)
 		local hovered = scope:Value(false)
+		local art = tab.art
+		-- the picture's room left of the label (none for a tab that is its picture alone)
+		local artRoom = scope:Computed(function(use): number
+			return if art and use(tab.label) ~= "" then ART + ART_GAP else 0
+		end)
 		local properties: { [any]: any } = {
 			Name = tab.id,
 			LayoutOrder = index,
@@ -163,9 +187,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 				local width = use(even)
 				if not width then
 					local f = use(fit)
-					width = TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, f.size)
-						+ 2 * f.pad
-						+ use(badgeRoom[tab.id])
+					width = drawnWidth(use, index, tab, f.size) + 2 * f.pad + use(badgeRoom[tab.id])
 				end
 				return UDim2.new(0, width, 1, -barSpace)
 			end),
@@ -174,7 +196,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				return if use(isSelected) then Wood.Tokens.Raised else Wood.stoneFace(false, use(hovered))
 			end),
-			Text = labelOf[index],
+			Text = if art then tab.label else labelOf[index],
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = textSize,
 			TextColor3 = scope:Computed(function(use): Color3
@@ -195,7 +217,11 @@ local function Tabs(scope: Scope, props: Props): Instance
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				scope:New("UIPadding")({
-					PaddingLeft = padding,
+					PaddingLeft = if art
+						then scope:Computed(function(use): UDim
+							return UDim.new(0, use(fit).pad + use(artRoom))
+						end)
+						else padding,
 					-- the counter stands in the right padding, past the label
 					PaddingRight = scope:Computed(function(use): UDim
 						return UDim.new(0, use(fit).pad + use(badgeRoom[tab.id]))
@@ -217,16 +243,35 @@ local function Tabs(scope: Scope, props: Props): Instance
 				scope:New("Frame")({
 					Name = "Mark",
 					Position = scope:Computed(function(use): UDim2
-						return UDim2.fromOffset(-use(fit).pad, 0)
+						return UDim2.fromOffset(-use(fit).pad - use(artRoom), 0)
 					end),
 					Size = scope:Computed(function(use): UDim2
-						return UDim2.new(1, use(fit).pad * 2 + use(badgeRoom[tab.id]), 0, EDGE_TOP)
+						return UDim2.new(1, use(fit).pad * 2 + use(artRoom) + use(badgeRoom[tab.id]), 0, EDGE_TOP)
 					end),
 					BackgroundColor3 = Wood.Tokens.Amber,
 					BorderSizePixel = 0,
 					Visible = isSelected,
 					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 2) }),
 				}),
+				-- the tab's picture right before its label (in the middle when it stands alone)
+				if art
+					then ArtIcon(scope, {
+						Name = "TabArt",
+						Key = art,
+						Glyph = tab.icon or "◆",
+						GlyphColor = Wood.Tokens.Heading,
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = scope:Computed(function(use): UDim2
+							local text = TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, use(fit).size)
+							if text <= 0 then
+								return UDim2.new(0.5, -ART / 2, 0.5, 0)
+							end
+							return UDim2.new(0.5, -(text - TextMeasure.SLACK) / 2 - ART - ART_GAP, 0.5, 0)
+						end),
+						Size = UDim2.fromOffset(ART, ART),
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+					}) :: any
+					else nil,
 				Wood.badge(scope, {
 					Text = countText[tab.id],
 					AnchorPoint = Vector2.new(1, 0.5),
