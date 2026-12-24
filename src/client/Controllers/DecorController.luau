@@ -826,6 +826,22 @@ local UNDER_SWAP: { [string]: string } = {
 	skull = "oldBone",
 }
 
+-- 2026-12-24 (second look): even so pebbles, chips and planks lay on the dark floors like strewn coins: UNDER_KEEP of
+-- them stays, each in its colour no brighter than UNDER_BRIGHT.
+local UNDER_KEEP = 0.4
+local UNDER_BRIGHT = 0.3
+local function underKey(key: string): string
+	key = UNDER_SWAP[key] or key
+	local under = "under_" .. key
+	if not T[under] then
+		local template = table.clone(T[key])
+		local h, s, v = template.color:ToHSV()
+		template.color = Color3.fromHSV(h, s, math.min(v, UNDER_BRIGHT))
+		T[under] = template
+	end
+	return under
+end
+
 local THEME_MAX = 44
 local THEME_JITTER = 40
 
@@ -1066,7 +1082,10 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		end
 		local key = pick(mix, rng)
 		if inCave or map.biome == "dungeon" then
-			key = UNDER_SWAP[key] or key
+			if rng:NextNumber() > UNDER_KEEP then
+				continue
+			end
+			key = underKey(key)
 		end
 		local template = T[key]
 		if math.abs(x) > map.size.x / 2 - 4 or math.abs(z) > map.size.z / 2 - 4 then

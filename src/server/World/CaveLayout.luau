@@ -62,7 +62,11 @@ local function shortcutRope(ctx: Build.Context, cave: Areas.Cave)
 		return p
 	end
 	-- 2026-12-24: a slack rope with a knot every few studs (one straight rod read as a bare stick)
-	local height, pieces = 40, 8
+	-- (up into the ceiling: at 40 studs its end hung in the air of the higher rooms)
+	local cavern = CaveTerrain.get(cave.id)
+	local column = cavern and cavern.column(spot.x, spot.z)
+	local height = if column and column.open then column.ceiling - column.floor + 3 else 40
+	local pieces = math.clamp(math.round(height / 5), 5, 14)
 	local function bend(k: number): Vector3
 		local y = height * k / pieces
 		return floor + Vector3.new(math.sin(k * 0.9) * 0.45, y, math.cos(k * 1.3) * 0.35)

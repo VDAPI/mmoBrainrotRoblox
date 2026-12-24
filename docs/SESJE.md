@@ -18624,3 +18624,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Sztuka `art/zespol/jaskinie/twierdza/` (v4, koszary v5 z większym wyłomem, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
   `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
 - `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.
+## 2026-12-24 jaskinie: poprawki wspólne po zrzutach z gry
+- `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
+  `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.
