@@ -110,3 +110,21 @@ drzwi i 8 świateł bez zmian (te same części i kolory).
 - Plan miasta (`Logic/ModelFrame`, rot 180): model +X = świat +X, więc skrzydło stoi na x 244..264, z −59.8..−45.3, a
   jego schody na x 248.5..259, z −46..−40. `special` 36 × 28 go nie obejmuje: zostawić to miejsce wolne (latarnia l021
   (260, −37.8) stoi tuż przed schodami, nie koliduje).
+
+## v4 (R25, poprawki po krytyku 7b)
+`python3 build.py A4` → `v4.glb`; `python3 build.py A4 render 1|2|3|4` → `v4_1..4.png` (rynek, z góry, okna korpusu, ściana
+wschodnia). Bryła, wnętrze, schody, drzwi i 10 świateł jak w v3; skrypt nadal buduje A, A2, A3 i B bez zmian.
+- Okna korpusu, wieży i lukarn: bez ślemienia, słupek rozwidlony w łuku. Krata okna parteru od wschodu: same pręty pionowe.
+- Okrągłe okno w szczycie: zachodnie z 3 ramionami co 120°, wschodniego nie ma. Wschodnia ściana piętra: okna y −8 i y 0
+  zamurowane, zostaje y 8.
+- Czarne szczeliny: ściany boczne i czołowe obie szły do samego narożnika, więc na pasie 1.2 studa ich lica leżały na sobie w
+  jednej płaszczyźnie; bonie zakrywały tylko część pasa. Ściany boczne (sala, piętro, dzwonnica) kończą się teraz na
+  wewnętrznym licu ściany czołowej. Tak samo cofnięte: krawędź stropu sali i tył kamiennych łuków. Czarny pasek przy
+  piętrze skrzydła to był kawałek ciemnego okna y −8. Ciemna belka na wieży między chorągwiami to okap dachu, który
+  przebijał jej lico: połać od frontu omija teraz wieżę.
+- Chorągwie (elewacja, wieża, sala): godła i obszycia przed tkaniną, obszycie jaskółczego ogona, większe godła na długich.
+- Skrzydło: bez 2 masztów z flagami, ściany piętra tynkowane.
+- Trójkąty 39 278 → 38 624, siatki 65 → 66. Nowa siatka: `tynk__Plaster` #CFC7B6 (bez `dach_`, zostaje, gdy gracz jest w
+  środku; ten sam kolor co `dach_tynk__Plaster`).
+- Pudło bez zmian: min (−18.8, −20.85, −3.3) max (37.9, 19.46, 74.62).
+- `tools/kit/town_models.py`: wpis z v3 bez zmian, tylko `'label': 'miasto.ratusz v4', 'glb': 'v4.glb'`.

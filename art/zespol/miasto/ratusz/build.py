@@ -20,6 +20,7 @@ Every output mesh is `<part>__<RobloxMaterial>`; everything above the hall ceili
 is inside has the prefix `dach_`; the belfry / vault tower meshes are `wieza_*` and stay.
 
 python3 build.py A3             -> v3.glb (R25: A2 + the council wing)
+python3 build.py A4             -> v4.glb (R25: A3 + critic fixes: no crosses in windows, closed corners, gilded banners)
 python3 build.py A              -> vA.glb + triangle count
 python3 build.py A render N     -> also renders shot N (1 front 3/4, 2 back/side from above, 3 interior) to vA_N.png
 """
@@ -27,10 +28,11 @@ import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VAR = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('A', 'A2', 'A3', 'B') else 'A'
-VERSION = 'v3' if VAR == 'A3' else 'v%s' % VAR
-A = VAR in ('A', 'A2', 'A3')
-A3 = VAR == 'A3'   # A2 + the council wing on the east side (R25): `python3 build.py A3` -> v3.glb
+VAR = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('A', 'A2', 'A3', 'A4', 'B') else 'A'
+VERSION = {'A3': 'v3', 'A4': 'v4'}.get(VAR, 'v%s' % VAR)
+A = VAR in ('A', 'A2', 'A3', 'A4')
+A4 = VAR == 'A4'   # A3 + critic fixes (R25 7b)
+A3 = VAR == 'A3' or A4   # A2 + the council wing on the east side (R25): `python3 build.py A3` -> v3.glb
 A2 = VAR == 'A2' or A3   # A + critic fixes (R07): framed lancets, quoins, plaster upper floor, readable bank signs
 rnd = random.Random(11)
 
@@ -335,6 +337,8 @@ def glass(M, cu, w, z0, spring, kind, v, lit=True, seg=8):
 
 def ring_stones(M, cu, w, spring, ring, depth, y0, kind='r', n=9, mats=('Dress', 'Wall'), key='Dress', keyx=0.4):
     """Ring of wedge stones (voussoirs) with a protruding keystone."""
+    if A4 and depth > 1.0:   # through the wall: its back stood in the plane of the wall's back
+        y0, depth = y0 - 0.05, depth + 0.05
     inner = arch_curve(cu, w, spring, kind, n * 4)
     outer = arch_curve(cu, w + 2 * ring, spring, kind, n * 4)
     for k in range(n):
@@ -411,33 +415,45 @@ def banner(M, u, top, w, h, v, base='Navy', sign='key', tails=True, sway=0.0):
     pts = [(u - w / 2, top), (u + w / 2, top), (u + w / 2, top - h), (u, top - h + (1.1 if tails else -0.6)),
            (u - w / 2, top - h)]
     prism(pts, 0.1, base, M, y0=v)
+    # A4: gilding in front of the cloth (v is outwards; until v3 it was buried behind it): g = its outer face
+    g = v + 0.18 if A4 else v
     # gold border strips down both edges and across the bottom of the field
     for s_ in (-1, 1):
-        wb(M, u + s_ * (w / 2 - 0.12) - 0.1, u + s_ * (w / 2 - 0.12) + 0.1, v - 0.03, v + 0.0, top - h + 0.2, top - 0.1,
+        wb(M, u + s_ * (w / 2 - 0.12) - 0.1, u + s_ * (w / 2 - 0.12) + 0.1, g - 0.03, g, top - h + 0.2, top - 0.1,
            'Gold')
     zc = top - h * 0.42
+    wide = w
+    if A4 and h > 7.4:   # the long front banners carry a bigger sign
+        w *= 1.35
     if sign == 'key':
         # bow (ring), shaft, two bits
         ringp = 8
         rr_ = w * 0.18
         for k in range(ringp):
             a0, a1 = 2 * math.pi * k / ringp, 2 * math.pi * (k + 1) / ringp
-            p0 = M @ Vector((u + rr_ * math.cos(a0), v - 0.04, zc + w * 0.42 + rr_ * math.sin(a0)))
-            p1 = M @ Vector((u + rr_ * math.cos(a1), v - 0.04, zc + w * 0.42 + rr_ * math.sin(a1)))
+            p0 = M @ Vector((u + rr_ * math.cos(a0), g - 0.04, zc + w * 0.42 + rr_ * math.sin(a0)))
+            p1 = M @ Vector((u + rr_ * math.cos(a1), g - 0.04, zc + w * 0.42 + rr_ * math.sin(a1)))
             beam(p0, p1, 0.08, 0.16, 'Gold', up=tuple(M.to_3x3() @ Vector((0, 1, 0))))
-        wb(M, u - 0.09, u + 0.09, v - 0.08, v, zc - w * 0.55, zc + w * 0.42 - rr_, 'Gold')
-        wb(M, u + 0.09, u + w * 0.22, v - 0.08, v, zc - w * 0.55, zc - w * 0.42, 'Gold')
-        wb(M, u + 0.09, u + w * 0.16, v - 0.08, v, zc - w * 0.35, zc - w * 0.24, 'Gold')
+        wb(M, u - 0.09, u + 0.09, g - 0.08, g, zc - w * 0.55, zc + w * 0.42 - rr_, 'Gold')
+        wb(M, u + 0.09, u + w * 0.22, g - 0.08, g, zc - w * 0.55, zc - w * 0.42, 'Gold')
+        wb(M, u + 0.09, u + w * 0.16, g - 0.08, g, zc - w * 0.35, zc - w * 0.24, 'Gold')
     elif sign == 'coin':
-        cyl((0, 0, 0), w * 0.3, 0.1, 'Gold', seg=12, M=M @ T(u, v - 0.06, zc), R=Rx(math.pi / 2))
-        cyl((0, 0, 0), w * 0.16, 0.14, 'Navy', seg=4, M=M @ T(u, v - 0.1, zc), R=Rx(math.pi / 2))
+        cyl((0, 0, 0), w * 0.3, 0.1, 'Gold', seg=12, M=M @ T(u, g - 0.06, zc), R=Rx(-math.pi / 2 if A4 else math.pi / 2))
+        cyl((0, 0, 0), w * 0.16, 0.14, 'Navy', seg=4, M=M @ T(u, g - (0.05 if A4 else 0.1), zc), R=Rx(-math.pi / 2 if A4 else math.pi / 2))
     else:   # tower: the city sign (three-step tower outline)
-        wb(M, u - w * 0.22, u + w * 0.22, v - 0.08, v, zc - w * 0.5, zc + w * 0.05, 'Gold')
-        wb(M, u - w * 0.12, u + w * 0.12, v - 0.08, v, zc + w * 0.05, zc + w * 0.35, 'Gold')
+        wb(M, u - w * 0.22, u + w * 0.22, g - 0.08, g, zc - w * 0.5, zc + w * 0.05, 'Gold')
+        wb(M, u - w * 0.12, u + w * 0.12, g - 0.08, g, zc + w * 0.05, zc + w * 0.35, 'Gold')
         for k in (-1, 0, 1):
-            wb(M, u + k * w * 0.16 - 0.08, u + k * w * 0.16 + 0.08, v - 0.08, v, zc + w * 0.35, zc + w * 0.48, 'Gold')
+            wb(M, u + k * w * 0.16 - 0.08, u + k * w * 0.16 + 0.08, g - 0.08, g, zc + w * 0.35, zc + w * 0.48, 'Gold')
+    w = wide
     # second bottom gold band
-    wb(M, u - w / 2 + 0.1, u + w / 2 - 0.1, v - 0.03, v, top - 0.75, top - 0.55, 'Gold')
+    e = 0.22 if A4 else 0.1   # A4: between the side strips, not on them
+    wb(M, u - w / 2 + e, u + w / 2 - e, g - 0.03, g, top - 0.75, top - 0.55, 'Gold')
+    if A4 and tails:   # gold hem along the swallow tail
+        for s_ in (-1, 1):
+            ue, zb = u + s_ * w / 2, top - h
+            prism([(ue, zb), (u + s_ * 0.005, zb + 1.1), (u + s_ * 0.005, zb + 1.34), (ue - s_ * 0.2, zb + 0.42)], 0.09, 'Gold', M,
+                  y0=v + 0.09)
 
 
 def clock(M, u, z, r, v):
@@ -466,11 +482,19 @@ def arch_band(M, cu, w_in, w_out, spring, kind, v, d, m, seg=8):
 
 
 def win_frame(M, u, w, z0, spring, kind, v, fw=0.2, d=0.18, seg=6):
-    """Dark wooden frame around a lancet with a cross mullion (vertical bar + transom at 60 %)."""
+    """Dark wooden frame around a lancet with a cross mullion (vertical bar + transom at 60 %).
+    A4: no transom, the mullion forks into the arch (no cross in any window)."""
     arch_band(M, u, w - 2 * fw, w + 0.04, spring, kind, v, d, 'Wood', seg)
     for s_ in (-1, 1):
         wb(M, u + s_ * (w / 2 - fw), u + s_ * w / 2, v, v + d, z0, spring + 0.01, 'Wood')
     wb(M, u - w / 2 + fw, u + w / 2 - fw, v, v + d, z0, z0 + fw, 'Wood')
+    if A4:
+        zf, hr = spring - 0.25, rise(w, kind)
+        wb(M, u - 0.11, u + 0.11, v, v + d, z0 + fw, zf, 'Wood')
+        for s_ in (-1, 1):
+            beam(M @ Vector((u, v + d / 2, zf - 0.05)), M @ Vector((u + s_ * w * 0.3, v + d / 2, spring + hr * 0.52)),
+                 d, 0.17, 'Wood', up=tuple(M.to_3x3() @ Vector((0, 1, 0))))
+        return
     wb(M, u - 0.12, u + 0.12, v - 0.02, v + d + 0.02, z0 + fw, spring + rise(w - 2 * fw, kind) - 0.05, 'Wood')
     zt = z0 + (spring - z0) * 0.6
     wb(M, u - w / 2 + fw, u + w / 2 - fw, v - 0.02, v + d + 0.02, zt - 0.11, zt + 0.11, 'Wood')
@@ -494,7 +518,7 @@ def window(M, u, z0, w, spring, kind='r', lit=True, bars=False, sill=True, ring=
         for k in range(1, n):
             uu = u - w / 2 + k * w / n
             wb(M, uu - 0.07, uu + 0.07, -0.25, -0.1, z0 - 0.1, spring + rise(w, kind) * 0.8, 'Iron')
-        for zz in (z0 + (spring - z0) * 0.33, z0 + (spring - z0) * 0.7):
+        for zz in (() if A4 else (z0 + (spring - z0) * 0.33, z0 + (spring - z0) * 0.7)):   # A4: upright bars only
             wb(M, u - w / 2 - 0.05, u + w / 2 + 0.05, -0.28, -0.08, zz - 0.07, zz + 0.07, 'Iron')
     if sill:
         wb(M, u - w / 2 - 0.35, u + w / 2 + 0.35, -0.1, 0.35, z0 - 0.35, z0, 'Dress')
@@ -715,6 +739,11 @@ WIN_TOP = WIN_SP + rise(WIN_W, WK)
 ARC_Y0 = AYF if A else -14.0     # side wall starts at the arcade front (A: arcade side arches)
 
 
+# A4: where two walls met at a corner both ran to it, so their faces lay on one another over the last WT studs (the black
+# upright slits by the quoins and the belfry): the side walls now stop at the inner face of the front / back wall.
+EW = WT if A4 else 0.0
+
+
 def hall_wall(M, u0, u1, wins, door=None, extra_holes=(), m='Wall', z1=GF, inner=True, lit=True, bars=False, kind=WK):
     holes = [(u - WIN_W / 2, u + WIN_W / 2, WIN_Z0, WIN_TOP) for u in wins] + list(extra_holes)
     if door:
@@ -729,16 +758,16 @@ def hall_wall(M, u0, u1, wins, door=None, extra_holes=(), m='Wall', z1=GF, inner
 
 
 # front wall: the great door (behind the porch / gatehouse) and two windows into the arcade / loggia
-hf = hall_wall(MF0, -HX, HX, [-11.5, 11.5], door=(0.0, DOOR_W, DOOR_SP))
+hf = hall_wall(MF0, -HX + EW, HX - EW, [-11.5, 11.5], door=(0.0, DOOR_W, DOOR_SP))
 ring_stones(MF0, 0.0, DOOR_W, DOOR_SP, 0.8, WT + 0.2, -WT, n=9)
 for s_ in (-1, 1):   # door leaves open into the hall (iron bands, gold studs)
     door_leaf((s_ * (DOOR_W / 2 - 0.2), IYF + 0.2, 0.0), DOOR_W / 2 - 0.2, DOOR_SP + 1.6, math.pi / 2 + (0.25 * s_), studs=True)
 # west wall: three lit windows; east wall (treasury side): barred windows and the iron-bound treasury door
 SIDE_W = [-3.0, 3.5, 10.0]
-hw = hall_wall(MW0, ARC_Y0 if A else YF, YB, SIDE_W,
+hw = hall_wall(MW0, (ARC_Y0 if A else YF) + EW, YB - EW, SIDE_W,
                extra_holes=([(-12.6, -9.4, 0.0, 6.0 + 1.6)] if A else []), lit=[True, False, True])
 TDOOR = (3.5, 3.6, 4.6)
-he = hall_wall(ME0, ARC_Y0 if A else YF, YB, [-3.0, 10.0], door=TDOOR,
+he = hall_wall(ME0, (ARC_Y0 if A else YF) + EW, YB - EW, [-3.0, 10.0], door=TDOOR,
                extra_holes=([(-12.6, -9.4, 0.0, 6.0 + 1.6)] if A else []), lit=[True, False], bars=True)
 if A:
     for M_ in (MW0, ME0):
@@ -801,7 +830,8 @@ for k in range(7):
     yy = IYF + 1.4 + k * (IYB - IYF - 2.8) / 6
     bb(-IX, IX, yy - 0.3, yy + 0.3, GF - 0.55, GF, 'WoodD')
 with part('dach'):
-    bb(-HX, HX, YF, YB, GF, GF + 0.35, 'Ceil')
+    CI = 0.1 if A4 else 0.0   # A4: its dark edge no longer lies in the plane of the outer walls
+    bb(-HX + CI, HX - CI, YF, YB - CI, GF, GF + 0.35, 'Ceil')
 sec('interior shell, floor, ceiling')
 
 # ---- counter with brass grilles, ledgers, coins, scales
@@ -1134,7 +1164,7 @@ if A:
         ring_stones(MT, 0.0, 6.4, 7.0, 0.9, WT + 0.25, -WT, n=11, mats=('Dress', 'StoneL'))
         for s_ in (-1, 1):
             Ms = frame((s_ * TW, 0, 0), (0, 1, 0), (s_, 0, 0))
-            wall(Ms, TY0, YF, -WT, 0.0, 0.0, GF, [(-12.4, -9.4, 0.0, 5.6 + 1.5)], 'Wall')
+            wall(Ms, TY0 + EW, YF, -WT, 0.0, 0.0, GF, [(-12.4, -9.4, 0.0, 5.6 + 1.5)], 'Wall')
             arch_fill(Ms, -10.9, 3.0, 5.6, 7.11, WT, 'Wall', y0=-WT)
         bb(-TW, TW, TY0, TY1, GF, TT, 'Wall')
         bb(-TW + WT, TW - WT, TY0 + WT, YF, GF - 0.3, GF, 'Ceil')
@@ -1253,11 +1283,14 @@ if A:
             window(MA, (h0 + h1) / 2, z0, UW, USP, kind='p', lit=next(LIT2) if A2 else lt, wm=UM)
         sides = [-8.0, 0.0, 8.0]
         for M_ in (MW0, ME0):
-            hh = [(u - UW / 2, u + UW / 2, GF + 2.0, U_TOP) for u in sides]
-            wall(M_, AYF, YB, -WT, 0.0, GF, UZ, hh, UM)
+            walled = (-8.0, 0.0) if A4 and M_ is ME0 else ()   # A4: walled up, the council wing stands against them
+            hh = [(u - UW / 2, u + UW / 2, GF + 2.0, U_TOP) for u in sides if u not in walled]
+            wall(M_, AYF + EW, YB - EW, -WT, 0.0, GF, UZ, hh, UM)
             for u in sides:
                 lt = rnd.random() < 0.6
-                window(M_, u, GF + 2.0, UW, USP, kind='p', lit=next(LIT2) if A2 else lt, wm=UM)
+                lt = next(LIT2) if A2 else lt
+                if u not in walled:
+                    window(M_, u, GF + 2.0, UW, USP, kind='p', lit=lt, wm=UM)
         backs = [-13.0, -5.0, 5.0, 13.0]
         hh = [(u - UW / 2, u + UW / 2, GF + 2.0, U_TOP) for u in backs]
         wall(MB0, -HX, HX, -WT, 0.0, GF, UZ, hh, UM)
@@ -1278,14 +1311,28 @@ if A:
         for s_ in (-1, 1):
             Mg = frame((s_ * HX, 0, 0), (0, 1, 0), (s_, 0, 0))
             crow_gable(Mg, 14.0, UZ, RH + 0.6, 6, WT, 'Wall')
+            if A4 and s_ > 0:
+                continue   # the council wing's roof runs across the east one
             # round lit window in the gable
             cyl((0, 0, 0), 1.5, 0.3, 'Dress', seg=12, M=Mg @ T(0, 0.0, UZ + 6.0), R=Rx(-math.pi / 2))
             cyl((0, 0, 0), 1.1, 0.35, 'Glow', seg=12, M=Mg @ T(0, 0.02, UZ + 6.0), R=Rx(-math.pi / 2))
+            if A4:   # three spokes 120 degrees apart
+                for k in range(3):
+                    a = math.radians(-90 + 120 * k)
+                    beam(Mg @ Vector((0, 0.42, UZ + 6.0)), Mg @ Vector((1.12 * math.cos(a), 0.42, UZ + 6.0 + 1.12 * math.sin(a))),
+                         0.12, 0.17, 'Wood', up=tuple(Mg.to_3x3() @ Vector((0, 1, 0))))
+                continue
             wb(Mg, -0.08, 0.08, 0.3, 0.42, UZ + 4.9, UZ + 7.1, 'Wood')
             wb(Mg, -1.1, 1.1, 0.3, 0.42, UZ + 5.92, UZ + 6.08, 'Wood')
         EY = AYF - 0.8
         for (ye, sgn) in ((EY, -1), (YB + 0.8, 1)):
-            nrm = roof_slab((ye, UZ - 0.3), (0.0, UZ + RH), -HX + 0.6, HX - 0.6, 0.5, 'Roof')
+            if A4 and sgn < 0:   # in three pieces round the belfry: the eave used to show through its front as a dark bar
+                for xa, xb in ((-HX + 0.6, -TW + 0.3), (TW - 0.3, HX - 0.6)):
+                    nrm = roof_slab((ye, UZ - 0.3), (0.0, UZ + RH), xa, xb, 0.5, 'Roof')
+                yb_ = TY1 - 0.6
+                roof_slab((yb_, UZ - 0.3 + (RH + 0.3) * (1 - yb_ / ye)), (0.0, UZ + RH), -TW + 0.3, TW - 0.3, 0.5, 'Roof')
+            else:
+                nrm = roof_slab((ye, UZ - 0.3), (0.0, UZ + RH), -HX + 0.6, HX - 0.6, 0.5, 'Roof')
             L_ = math.hypot(ye, RH + 0.3)
             n_ = int(L_ / 1.6)
             for k in range(1, n_):
@@ -1385,6 +1432,7 @@ if A3:
     MQW = frame((QX0, 0, 0), (0, 1, 0), (1, 0, 0))
     mat('RoofW', '#343B47', 'skrzydlo_pokrycie__Slate', 0.86)
     mat('RoofEW', '#252A33', 'skrzydlo_listwy__Slate', 0.9)
+    QUM = 'Plas' if A4 else 'Wall'       # A4: the council hall's walls plastered like the body's upper floor
 
     def lancet(M, u, z0, w, spring, lit=True, hollow=True, wm='Wall', hd=True):
         """Tall window of the council hall: frame with one mullion forking into the arch (no transom: no cross)."""
@@ -1512,19 +1560,19 @@ if A3:
     BD = (2.5, 12.1, 16.6)          # the balcony's door: width, sill, spring
     fh = [(c - w / 2, c + w / 2, z0, sp + rise(w, 'p')) for (c, w, z0, sp, _) in QO] + \
          [(QM - BD[0] / 2, QM + BD[0] / 2, BD[1], BD[2] + rise(BD[0], 'p'))]
-    wall(MQ, QX0, QX1, -WT, 0.0, QG, QU, fh, 'Wall')
+    wall(MQ, QX0, QX1, -WT, 0.0, QG, QU, fh, QUM)
     for (c, w, z0, sp, lt) in QO:
-        lancet(MQ, c, z0, w, sp, lit=lt)
-    lancet(MQ, QM, BD[1], BD[0], BD[2])
+        lancet(MQ, c, z0, w, sp, lit=lt, wm=QUM)
+    lancet(MQ, QM, BD[1], BD[0], BD[2], wm=QUM)
     wb(MQ, QM - 1.05, QM + 1.05, -0.5, -0.24, BD[1], 13.5, 'Door')   # the balcony door's solid lower panel
     qs = [(-6.3, True), (-1.2, True)]
-    wall(MQE, QY0 + WT, QYB - WT, -WT, 0.0, QG, QU, [(u - 1.0, u + 1.0, 13.8, 17.0 + rise(2.0, 'p')) for u, _ in qs], 'Wall')
+    wall(MQE, QY0 + WT, QYB - WT, -WT, 0.0, QG, QU, [(u - 1.0, u + 1.0, 13.8, 17.0 + rise(2.0, 'p')) for u, _ in qs], QUM)
     for u, lt in qs:
-        lancet(MQE, u, 13.8, 2.0, 17.0, lit=lt)
+        lancet(MQE, u, 13.8, 2.0, 17.0, lit=lt, wm=QUM)
     qb = [(21.6, True), (27.5, False), (33.4, True)]
-    wall(MQB, -QX1, -QX0, -WT, 0.0, QG, QU, [(-x - 1.0, -x + 1.0, 13.8, 17.0 + rise(2.0, 'p')) for x, _ in qb], 'Wall')
+    wall(MQB, -QX1, -QX0, -WT, 0.0, QG, QU, [(-x - 1.0, -x + 1.0, 13.8, 17.0 + rise(2.0, 'p')) for x, _ in qb], QUM)
     for x, lt in qb:
-        lancet(MQB, -x, 13.8, 2.0, 17.0, lit=lt)
+        lancet(MQB, -x, 13.8, 2.0, 17.0, lit=lt, wm=QUM)
     bb(QX0, QX0 + 0.6, QY0 + WT, QYB - WT, QG, QU, 'Wall')       # closed towards the body (seen while `dach_` is hidden)
     prism([(QY0, QU), (QYB, QU), (QC, QU + QH - 0.35)], 0.6, 'Wall', MQW, y0=0.0)
     # string course, cornice with corbels, quoins
@@ -1588,7 +1636,7 @@ if A3:
     # the herald's desk on the rail, an edict on it
     box((QM, BY + 0.75, 15.05), (1.7, 1.1, 0.14), 'Wood', R=Rx(math.radians(-22)))
     box((QM, BY + 0.74, 15.15), (1.1, 0.85, 0.05), 'Paper', R=Rx(math.radians(-22)))
-    for s_ in (-1, 1):                                            # flagpoles at the balcony's corners
+    for s_ in (() if A4 else (-1, 1)):                            # flagpoles (A4: none) at the balcony's corners
         fx = QM + s_ * (QM - BX0 - 0.35)
         cyl((fx, BY + 0.35, 14.6), 0.13, 7.2, 'Metal', seg=6)
         ball((fx, BY + 0.35, 21.95), 0.26, 'Gold', u=6, v=4)
@@ -2220,7 +2268,11 @@ def render(shot):
         cam.location, target, cam_d.lens = {
             1: ((40.0, -58.0, ZP + 6.0), Vector((9.0, -4.0, 24.0)), 19),
             2: ((74.0, -62.0, 52.0), Vector((9.0, -2.0, 22.0)), 27),
-            3: ((36.5, -33.0, ZP + 6.0), Vector((27.0, -6.0, 11.0)), 22)}[shot]
+            3: ((36.5, -33.0, ZP + 6.0), Vector((27.0, -6.0, 11.0)), 22)}[min(shot, 3)]
+        if A4 and shot > 2:   # 3 close-up of the body's windows, banner and corner, 4 the east wall from the back
+            cam.location, target, cam_d.lens = {
+                3: ((17.0, -41.0, 18.5), Vector((8.6, -14.0, 17.6)), 34),
+                4: ((60.0, 44.0, 24.0), Vector((17.0, 3.0, 16.0)), 30)}[shot]
     if os.environ.get('CAM'):
         v = [float(t) for t in os.environ['CAM'].split(',')]
         cam.location, target, cam_d.lens = tuple(v[:3]), Vector(v[3:6]), v[6]
