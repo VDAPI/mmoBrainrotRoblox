@@ -25,7 +25,7 @@ GROUND = {'meadows': '#6f8f4a', 'duskwood': '#4a5a3c', 'ashen': '#8a7560', 'fros
 EARLY = {'world_windmill_01': 'wiatrak/v01', 'world_heart_tree_01': 'serce-puszczy/v02', 'world_volcano_01': 'wulkan/v02a',
          'world_gorge_tower_01': 'wieza-wawozu/v02', 'world_burnt_ford_01': 'spalony-brod/v01',
          'world_ash_guardians_01': 'posagi-schodow/v01'}
-PAIRS = {'crow_field': ['crow_field_grain'], 'giants_hold': ['giants_hold_keep']}
+PAIRS = {'crow_field': ['crow_field_grain'], 'giants_hold': ['giants_hold_keep'], 'wyrm_lair': ['wyrm_lair_bones']}
 
 
 def srgb(h):

@@ -487,3 +487,15 @@ Import 3D w Studio (oba naraz, bez dzielenia i bez skalowania):
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Gra stawia elementy pojedynczo na skrajach placów;
 bez plików tych ozdób po prostu nie ma.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24, po ocenie właściciela 100: Leże Lodowych Wyrmów v03)
+
+Import 3D w Studio, OBA pliki (jeden model w dwóch częściach, stają w tym samym miejscu; bez dzielenia i skalowania):
+  world_wyrm_lair_01.glb          Leże Lodowych Wyrmów (Lodowe Szczyty, Iglica Wyrmów, 94-100): turnie, półka czaszki,
+                                  jaskinia lęgu, nory, lodospady, tafle lodu; 16 863 trójkąty, 9 siatek (największa 4 959)
+  world_wyrm_lair_bones_01.glb    to samo leże: szkielet wyrma z bramą z żeber i czaszką, gniazda, zrzucona skóra,
+                                  taras smoczych z obeliskiem; 18 761 trójkątów, 19 siatek (największa 5 592)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez plików stoją dawny szkielet i obelisk z gry.
+Teren (niecka 3,6 pod płaskowyżem, równy grunt pod tarasem) i koniec Kościanego Szlaku zmieniają się z plikami i bez.

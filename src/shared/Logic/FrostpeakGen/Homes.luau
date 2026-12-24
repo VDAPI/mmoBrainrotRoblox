@@ -868,7 +868,7 @@ local THEMES: { [string]: { Entry } } = {
 		{ kind = "elementalRing", n = 1, near = PACK, d = { 12, 45 } },
 	},
 	frostpeak_wyrmspire = {
-		{ kind = "wyrmNest", n = 2, near = PACK, d = { 12, 45 } },
+		-- (the nests: in the Frost Wyrms' Lair, Data/WorldModels wyrm_lair)
 		{ kind = "clawGouge", n = 3 },
 		{ kind = "shedScales", n = 3 },
 		{ kind = "sigilStone", n = 2 },

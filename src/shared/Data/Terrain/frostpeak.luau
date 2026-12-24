@@ -79,6 +79,11 @@ local flats: { Types.Flat } = {
 	{ x = 632, z = 622, r = 136, blend = 22, y = 40.4 },
 	site("wyrmBones", 20, 14),
 	site("wyrmObelisk", 8, 10),
+	-- 2026-12-24: the Frost Wyrms' Lair (Data/WorldModels wyrm_lair): level ground under the dragonspawn's terrace, then the
+	-- bowl, 3.6 under the plateau: the wyrms' plaza and the brood's hollow before the cave
+	{ x = 652, z = -422, r = 30, blend = 14, y = 67.6 },
+	{ x = 657, z = -489, r = 37, blend = 18, y = 64 },
+	{ x = 723, z = -477, r = 27, blend = 14, y = 64 },
 	-- 2026-12-23: the floor of Hrimvald's barrow (Data/WorldBoss, Data/WorldModels hrimvald_barrow): level to the thrones'
 	-- feet, 0.4 under the model's slabs, cut out of the temple's lowest terraces and the mountains' foot
 	{ x = 680, z = 304, r = 150, blend = 62, y = 31.6 },

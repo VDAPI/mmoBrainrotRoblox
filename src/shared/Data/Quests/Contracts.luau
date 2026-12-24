@@ -952,7 +952,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_wyrmspire",
-		objectives = { { type = "kill", n = 14, monster = "frostWyrm", area = "frostpeak_wyrmspire" } },
+		objectives = { { type = "kill", n = 25, monster = "frostWyrm", area = "frostpeak_wyrmspire" } },
 		reward = { exp = 131976, gold = 396, marks = 11 },
 	},
 	{
@@ -979,7 +979,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_wyrmspire",
-		objectives = { { type = "kill", n = 14, monster = "frostWyrm", area = "frostpeak_wyrmspire" } },
+		objectives = { { type = "kill", n = 26, monster = "frostWyrm", area = "frostpeak_wyrmspire" } },
 		reward = { exp = 140091, gold = 408, marks = 11 },
 	},
 	{
@@ -997,7 +997,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_wyrmspire",
-		objectives = { { type = "kill", n = 14, monster = "frostWyrm", area = "frostpeak_wyrmspire" } },
+		objectives = { { type = "kill", n = 26, monster = "frostWyrm", area = "frostpeak_wyrmspire" } },
 		reward = { exp = 145629, gold = 416, marks = 11, cosmetic = "title_huntlord" },
 	},
 }

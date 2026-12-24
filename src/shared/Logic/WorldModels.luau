@@ -597,7 +597,7 @@ export type Camp = {
 	plazas: { { number } },
 	gate: { number },
 	door: { number },
-	upper: { x: number, y: number, z: number, r: number }?, -- the second group's place on an upper floor (Camp.upper)
+	upper: { x: number, y: number, z: number, r: number, kind: string }?, -- the second group's place on an upper floor (Camp.upper)
 }
 
 local campCache: { [string]: Camp } = {}
@@ -629,7 +629,13 @@ function WorldModels.camp(areaId: string): Camp?
 			local upper = nil
 			if up and level then
 				local pt = rel(up[1], up[2])
-				upper = { x = pt[1], y = level - ((offset :: any).y or 0) + up[4], z = pt[2], r = up[3] }
+				upper = {
+					x = pt[1],
+					y = level - ((offset :: any).y or 0) + up[4],
+					z = pt[2],
+					r = up[3],
+					kind = c.upperKind or c.kind,
+				}
 			end
 			found = {
 				entry = entry,

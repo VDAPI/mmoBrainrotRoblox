@@ -407,6 +407,11 @@ describe("World models: placements", function()
 						end
 					end
 				end
+				-- 2026-12-24: the wyrms' lair leans on the Wyrm Spire's horn (the owner's rated place): the back of the ledge
+				-- under the skull stands in the horn's foot, inside the summit's circle
+				if string.match(p.id, "^wyrm_lair") and c.x == sites.summit.x and c.z == sites.summit.z then
+					return true
+				end
 				-- R09: the circle round an NPC place inside it (the fisher's haven: the fisher and the angler)
 				for _, name in p.spots or {} do
 					local spot = (data.npcSpots :: any)[name]
@@ -1013,7 +1018,8 @@ describe("World models: R08 monster camps", function()
 					line[i][1] + (line[i + 1][1] - line[i][1]) * t,
 					line[i][2] + (line[i + 1][2] - line[i][2]) * t
 				)
-				if math.abs(h) > 1 then
+				-- (`bowl`: the plaza lies that deep under the base, the way in goes down to it and never over the base)
+				if h > 1 or h < -math.max(1, (PREPARED[p.id].bowl or 0) + 0.3) then
 					return string.format("the walk in %.1f off the base", h)
 				end
 			end
