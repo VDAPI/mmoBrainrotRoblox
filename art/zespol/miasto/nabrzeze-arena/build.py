@@ -14,7 +14,7 @@ cut = lambda a, b, k=KIT: k[k.index(a):k.index(b)]
 exec(compile(KIT[:KIT.index('# =============================================================================================== (a)')], 'kit', 'exec'))
 exec(compile(cut('def flame(', 'def fire_basket('), 'kit1', 'exec'))
 exec(compile(cut('def bench(', 'def wheel(', KIT2) + cut('def keg(', 'BREW = ', KIT2).replace("'zelazo'", "'belki'"), 'kit2', 'exec'))
-VER = arg('--ver', 'v2')
+VER = arg('--ver', 'v3')
 for k_, v_ in {  # this round's own colours
         'siec': ('Fabric', '#7F7355', 0.97),
         'ryba': ('SmoothPlastic', '#8297A0', 0.45),
@@ -71,9 +71,9 @@ def oar(p, q, m='deski', paint='szkarlat'):
     s = t.cross(Vector((0, 1, 0))).normalized()
     u = s.cross(t)
     ring = lambda c, w, h: [c + s * w * i + u * h * j for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    b = p.lerp(q, 0.87)
+    b = p.lerp(q, 0.935)     # v3: only the tip painted
     loft(m, [ring(a, 0.1, 0.09), ring(p.lerp(q, 0.76), 0.3, 0.06), ring(b, 0.32, 0.05)], lambda n, c: n.dot(t) > 0.95)
-    loft(paint, [ring(b, 0.32, 0.05), ring(p.lerp(q, 0.97), 0.34, 0.045), ring(q, 0.22, 0.04)], lambda n, c: n.dot(t) < -0.95)
+    loft(paint, [ring(b, 0.32, 0.05), ring(p.lerp(q, 0.975), 0.32, 0.045), ring(q, 0.22, 0.04)], lambda n, c: n.dot(t) < -0.95)
 
 
 def gull(x, y, z, yaw):
@@ -251,8 +251,8 @@ def sword(p, d, L, yaw=0.0):
     q = Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4()
     with at(Matrix.Translation(p) @ q @ Matrix.Rotation(yaw, 4, 'Z')):
         ring = lambda w, z: [(-w, 0, z), (0, -0.075, z), (w, 0, z), (0, 0.075, z)]
-        loft('deski', [ring(0.15, 0), ring(0.13, L * 0.88)], no_ends, tip=(0, 0, L))
-        prism('zloto', [(-0.36, 0.2), (-0.3, -0.02), (0.3, -0.02), (0.36, 0.2), (0.16, 0.13), (-0.16, 0.13)], -0.1, 0.1)
+        loft('deski', [ring(0.17, 0), ring(0.09, L * 0.86)], no_ends, tip=(0, 0, L))
+        prism('belki', [(-0.36, 0.2), (-0.3, -0.02), (0.3, -0.02), (0.36, 0.2), (0.16, 0.13), (-0.16, 0.13)], -0.1, 0.1)
 
 
 # =============================================================================================== (b) the arena's stall
@@ -305,7 +305,7 @@ def stall():
         with at(Matrix.Translation((-0.62 + i * 0.66, -0.98, CZ + 0.42)) @ Matrix.Rotation(-0.35, 4, 'X')):
             shield(kind, f, 'zloto', 0.37, ch)
     for a, b, s in ((-4.7, -1.2, 1.05), (-4.1, -0.75, 1.05), (-3.6, -1.25, 1.05)):
-        cup(a, b, CZ, rng.uniform(0, 6), 'deski', 'zloto', s)
+        cup(a, b, CZ, rng.uniform(0, 6), 'deski', 'plotno', s)
     # stores behind the boarding, two pennants over the back posts
     for x, z, m in ((-4.2, 0.0, 'deski'), (-2.75, 0.0, 'deski_stare'), (-3.45, 1.15, 'deski')):
         keg(x, YB + 0.72, z, 0.68, 0, m, L=0.72)
