@@ -18597,3 +18597,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Teren i modele: `Logic/CaveTerrain` (`voxels`), `Logic/CaveRooms` (`shortcut`), `World/CaveLayout`
   (zwis liny), `Util/CaveModels` (bursztynowy neon), `DecorController` (bez klockowych stalaktytów pod ziemią); audyt
   `tools/maps/cavebury.luau` (ile modelu kryje teren); test w `tests/caveterrain.spec`.
+
+## 2026-12-24 znaczniki ciosów nad podłogami jaskiń
+- `Vfx/GroundTelegraph` (`raise`), `Vfx/HazardFx`, `Config.Telegraph.caveRaise`, test posadzek w `tests/bosshalls.spec`.

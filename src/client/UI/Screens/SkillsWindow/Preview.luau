@@ -10,6 +10,7 @@ local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local Pool = require(script.Parent.Parent.Parent.Parent.Vfx.Pool)
+local PreviewDummy = require(script.Parent.Parent.Parent.Parent.Vfx.PreviewDummy)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -23,7 +24,7 @@ local Preview = {}
 local EYE, AT = Vector3.new(9.5, 11, -14), Vector3.new(-0.6, 2.9, 2.2)
 local FAR_EYE, FAR_AT = Vector3.new(14, 19, -19), Vector3.new(-0.6, 1.5, 3.5)
 -- 2026-12-24: who the blow lands on: without a body in front the skills that strike somebody showed half their pieces
--- (no stream, no chain, marks on nothing). A stuffed training post, no arms (a post with a bar reads as a cross).
+-- (no stream, no chain, marks on nothing). (Vfx/PreviewDummy)
 local DUMMIES = { Vector3.new(0, 0, 6.5), Vector3.new(4, 0, 9.5), Vector3.new(-3, 0, 11.5) }
 local STRIKES: { [string]: boolean } = {
 	beam = true,
@@ -37,36 +38,6 @@ local STRIKES: { [string]: boolean } = {
 	projectile = true,
 	target = true,
 }
-
-local function dummy(feet: Vector3): Model
-	local model = Instance.new("Model")
-	model.Name = "Dummy"
-	model:SetAttribute("PreviewDummy", true)
-	local function part(name: string, shape: Enum.PartType, size: Vector3, at: CFrame, color: string): Part
-		local p = Instance.new("Part")
-		p.Name = name
-		p.Shape = shape
-		p.Anchored = true
-		p.CanCollide = false
-		p.Size = size
-		p.CFrame = CFrame.new(feet) * at
-		p.Color = Color3.fromHex(color)
-		p.Material = Enum.Material.Fabric
-		p.Parent = model
-		return p
-	end
-	local up = CFrame.Angles(0, 0, math.rad(90)) -- (a cylinder lies along X)
-	-- (its root as high over the feet as Library's floor expects of a body without a humanoid)
-	local root = part("HumanoidRootPart", Enum.PartType.Block, Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), "#8A7350")
-	root.Transparency = 1
-	model.PrimaryPart = root
-	part("Foot", Enum.PartType.Cylinder, Vector3.new(0.3, 2.2, 2.2), CFrame.new(0, 0.15, 0) * up, "#4A3826")
-	part("Post", Enum.PartType.Cylinder, Vector3.new(1.8, 0.5, 0.5), CFrame.new(0, 1, 0) * up, "#5E4630")
-	part("Sack", Enum.PartType.Cylinder, Vector3.new(2.4, 1.7, 1.7), CFrame.new(0, 2.9, 0) * up, "#A08658")
-	part("Rope", Enum.PartType.Cylinder, Vector3.new(0.22, 1.85, 1.85), CFrame.new(0, 2.9, 0) * up, "#5E4630")
-	part("Head", Enum.PartType.Ball, Vector3.one * 1.35, CFrame.new(0, 4.7, 0), "#B39A6A")
-	return model
-end
 
 -- The skills whose picture is wider than the near frame (tools/vfx/film `--window` shows it)
 local FAR: { [string]: boolean } = {
@@ -179,7 +150,7 @@ function Preview.new(
 		if def and STRIKES[def.type] and floor then
 			local feet = floor.Position.Y + FLOOR_THICK / 2 + 0.02
 			for i = 1, if def.type == "chain" then #DUMMIES else 1 do
-				local post = dummy(DUMMIES[i] + Vector3.new(0, feet, 0))
+				local post = PreviewDummy.new(DUMMIES[i] + Vector3.new(0, feet, 0))
 				post.Parent = world
 				posts[i] = post
 			end

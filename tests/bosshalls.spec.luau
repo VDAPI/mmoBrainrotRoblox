@@ -4,6 +4,7 @@
 
 local Bosses = require("../src/shared/Data/Bosses")
 local BossTuning = require("../src/shared/Data/BossTuning")
+local Config = require("../src/shared/Config")
 local CaveModels = require("../src/shared/Logic/CaveModels")
 local CaveShapes = require("../src/shared/Data/CaveShapes")
 local CaveTerrain = require("../src/shared/Logic/CaveTerrain")
@@ -118,6 +119,22 @@ describe("Boss halls: the arena contract", function()
 end)
 
 describe("Boss halls: the budget", function()
+	it("keeps the flat floors under the danger areas", function()
+		-- the lowest layer of a telegraph: a band 0.12 thick at Config.Telegraph.lift (Vfx/GroundTelegraph)
+		local under = Config.Telegraph.lift - 0.06
+		for _, id in HALLS do
+			for _, place in Data.maps[id].place do
+				local top = -math.huge
+				for _, mesh in CaveModels.model(place.model).meshes do
+					top = math.max(top, place.p[2] + (mesh.c[3] + mesh.s[3] / 2) * place.s[3])
+				end
+				if top > under and top < 1.2 and math.sqrt(place.p[1] ^ 2 + (place.p[3] + 10) ^ 2) < 74 then
+					error(`{id}: {place.model} at {top} hides the danger areas`)
+				end
+			end
+		end
+	end)
+
 	it("holds the card's numbers of objects, parts, lights and collision boxes", function()
 		for _, id in HALLS do
 			local kinds, objects, parts, lights = {}, 0, 0, 0
