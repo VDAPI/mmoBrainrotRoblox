@@ -249,14 +249,22 @@ def runs(numbers):
 SPECS = {
     # Szepczące Łąki: the post windmill on its knoll; the sails turn about the hub (WPISY: glTF (0, 30.1, 7.6))
     'world_windmill_01': {
-        'art': 'wiatrak/v01.glb', 'source': 'swiat.wiatrak v01',
+        'art': 'wiatrak/v02.glb', 'source': 'swiat.wiatrak v02',
         'rename': prefixed('wiatrak'),
-        'relief': {'names': ['wiatrak_trawa', 'wiatrak_sciezka'], 'least': -1.5, 'step': 3.0, 'even': 1.0, 'skirt': 1},
+        'mats': {'k_cieply': 'Cobblestone', 'fuga': 'Concrete', 'jasne2': 'WoodPlanks', 'jasne3': 'WoodPlanks', 'drzwi2': 'WoodPlanks',
+                 'dach2': 'RoofShingles', 'dach3': 'RoofShingles', 'belki2': 'Wood', 'okiennica': 'WoodPlanks',
+                 'okiennica2': 'WoodPlanks', 'strzecha': 'Grass', 'strzecha2': 'Grass', 'zboze': 'Grass', 'rzysko': 'Ground',
+                 'plotno3': 'Fabric', 'worek2': 'Fabric', 'kwiat_c': 'SmoothPlastic', 'lisc': 'Grass', 'lisc2': 'Grass',
+                 'jablko': 'SmoothPlastic', 'kura': 'SmoothPlastic', 'kura2': 'SmoothPlastic', 'grzebien': 'SmoothPlastic',
+                 'skrzydla_deski': 'WoodPlanks', 'skrzydla_deski2': 'WoodPlanks', 'skrzydla_plotno2': 'Fabric',
+                 'skrzydla_sznur': 'Fabric'},
+        # the miller's yard, its bank and the path's bed: the terrain follows the art's ground
+        'relief': {'names': ['wiatrak_trawa_', 'wiatrak_trawa2_', 'wiatrak_sciezka_', 'wiatrak_rzysko_'], 'least': -2.5, 'step': 2.5,
+                   'down': 0.2, 'even': 1.0, 'skirt': 1},
+        'shadowless': ['wiatrak_trawa3', 'wiatrak_kwiat', 'wiatrak_kwiat_c', 'wiatrak_siano', 'wiatrak_ogien'],
         'lamps': {'wiatrak_ogien': (16, 1.2)},
-        'collide': [
-            box((-6, 6), (-6, 6), (0, 12.4)),  # the stone octagon (r 6)
-            box((-5, 5), (-5, 5), (12.4, 27.9)),  # the smock body
-        ],
+        'collide': [],
+        'collide_fn': lambda objs, spec: art_scene_solids('wiatrak/build.py'),
         'spin': {'prefix': 'wiatrak_skrzydla', 'p': (0, -7.6, 30.1)},
     },
     # Mroczny Bór: the Heart of the Forest (v02); the trunk and the landing before its door collide
@@ -334,20 +342,38 @@ SPECS = {
     # the hut, the porch, steps, islet and boardwalk to the shore face -Y. Walkable: the deck (6), the steps down to the
     # islet (1.1), the boardwalk (1.35); the walls, the cauldron and the cage (its captive stays inside) collide.
     'world_witch_hut_01': {
-        'art': 'chata-wiedzmy/v01.glb', 'source': 'swiat.chata-wiedzmy v01',
+        'art': 'chata-wiedzmy/v02.glb', 'source': 'swiat.chata-wiedzmy v02',
         'rename': prefixed('chata'),
+        'mats': {'hat': 'RoofShingles', 'hat2': 'RoofShingles', 'hat3': 'RoofShingles', 'wstega': 'Fabric', 'wstega2': 'Fabric',
+                 'mosiadz': 'Metal', 'miedz': 'Metal', 'kamien4': 'Slate', 'kamien2': 'Slate', 'drewno_ciete': 'Wood', 'paproc': 'Grass',
+                 'dzbanek': 'SmoothPlastic', 'dzbanek2': 'SmoothPlastic', 'grzyb_f': 'SmoothPlastic', 'kamizelka': 'Fabric',
+                 'obrus': 'Fabric', 'porcelana': 'SmoothPlastic', 'slimak': 'SmoothPlastic', 'ropucha': 'SmoothPlastic',
+                 'ropucha2': 'SmoothPlastic', 'pysk_r': 'SmoothPlastic', 'skrzydlo': 'Fabric', 'skrzydlo2': 'Fabric', 'szklo': 'Glass',
+                 'plyn': 'Neon', 'aksolotl': 'SmoothPlastic', 'dynia': 'SmoothPlastic', 'dynia2': 'SmoothPlastic',
+                 'atrament': 'SmoothPlastic', 'plomyk': 'Neon',
+                 'ciemno': 'SmoothPlastic'},
+        'transparent': {'chata_szklo': 0.6},
         'lamps': {'chata_ogien': (14, 1.1)},
         'lights': [
             light((0.2, -2.0, 9.5), 12, 1.0, '#FFA352'),  # the door ajar
             light((0.5, -2.6, 18.6), 10, 0.8, '#FFA352'),  # the round window
             light((-5.6, -15.5, 2.0), 20, 1.4, '#FF8030', lamp=False),  # the fire under the cauldron
             light((-5.6, -15.5, 6.0), 14, 0.8, '#73FF59', lamp=False),  # the brew's green glow
+            light((-33.0, -8.4, 5.0), 18, 1.1, '#B9F0C8'),  # the great shelf of vials
+            light((-17.7, -14.6, 5.4), 16, 1.0, '#7DF0DC'),  # the flask with its creature
+            light((-45.5, -10.4, 5.0), 14, 0.8, '#7DF0DC'),  # the toadstools
+            light((-33.8, -43.5, 5.0), 16, 1.0, '#FFB060'),  # the work bench
+            light((6.6, -18.0, 5.0), 12, 0.9, '#FFB876'),  # the tea table
+            light((32.0, -11.5, 4.2), 16, 0.9, '#B690FF'),  # the ring: three pools of the signs' light
+            light((43.0, -34.5, 4.2), 16, 0.9, '#B690FF'),
+            light((24.0, -38.5, 4.2), 16, 0.9, '#B690FF'),
         ],
         'fx': [
             {'kind': 'smoke', 'p': (8.6, 6.8, 27.6), 'color': '#B4CCA8'},  # the chimney (WPISY: greenish, wind +X)
             {'kind': 'fire', 'p': (-5.6, -15.5, 1.6)},  # under the cauldron
         ],
-        'shadowless': ['chata_trzcina', 'chata_palka', 'chata_ziola', 'chata_ziola2', 'chata_lawenda'],
+        'shadowless': ['chata_trzcina', 'chata_palka', 'chata_ziola', 'chata_ziola2', 'chata_lawenda', 'chata_paproc', 'chata_runa',
+                       'chata_plomyk', 'chata_porost', 'chata_szklo', 'chata_plyn'],
         'collide': [
             box((-8.4, 8.4), (-6.6, 10.4), (5.4, 6.0)),  # the deck
             box((-6.4, 7.0), (-1.3, 9.4), (6.0, 15.5)),  # the hut's walls (the door is a picture)
@@ -358,8 +384,9 @@ SPECS = {
             box((-8.4, 8.4), (-7.4, 10.4), (0.4, 5.4)),  # the stilts' thicket under the deck
             ramp((-1.9, 1.9), (-12.9, -6.6), (1.1, 6.0), 0.4),  # the steps down to the islet
             cyl((-5.6, -15.5), 2.0, (1.0, 5.0)),  # the cauldron on its ring of stones
-            rotated_box(6.6, -15.5, 2.25, 2.25, (0.6, 7.8), -17.2),  # the cage (bars, floor, roof)
         ] + [walk_segment(a, b, 2.0, 1.35) for a, b in zip(WALKWAY, WALKWAY[1:])],
+        # the turret, the tea table, the plaza's rim, the gate of roots, the ring's stones: the art's own list
+        'collide_fn': lambda objs, spec: art_scene_solids('chata-wiedzmy/build.py'),
     },
     # Szepczące Łąki, Wilcze Wzgórza: the Whispering Circle (v01) on the ridge's top. The ridge is its hill: the model
     # sinks so its plateau (8 .. 8.9) lies on the ridge and what lies past r 34 (its own slope, the path's foot and
@@ -783,15 +810,26 @@ def circle_collision(objs, spec):
     return out
 
 
+def art_scene_solids(rel):
+    """The solid things the art's build.py lists while it builds its scene (SOLIDS)."""
+    ns = art_namespace(rel)
+    ns['build_scene']()
+    return art_solids(ns)
+
+
 def art_solids(ns):
-    """What the art's build.py itself lists as solid: SOLIDS, ('cyl', (x, y), r, z) or ('box', x, y, z, yaw degrees)."""
+    """What the art's build.py itself lists as solid: SOLIDS, ('cyl', (x, y), r, z) or ('box' | 'ramp', x, y, z,
+    yaw degrees); a ramp climbs along its y from z[0] to z[1]."""
     out = []
     for c in ns['SOLIDS']:
         if c[0] == 'cyl':
             out.append(cyl(c[1], c[2], c[3]))
         else:
             (x0, x1), (y0, y1), z, yaw = c[1], c[2], c[3], c[4]
-            if yaw:
+            if c[0] == 'ramp':
+                out.append(ramp((round(x0, 2), round(x1, 2)), (round(y0, 2), round(y1, 2)), (round(z[0], 1), round(z[1], 1)),
+                                round(z[0] - 1.0, 1), round(yaw, 1)))
+            elif yaw:
                 out.append(rotated_box(round((x0 + x1) / 2, 2), round((y0 + y1) / 2, 2), round((x1 - x0) / 2, 2), round((y1 - y0) / 2, 2),
                                        (round(z[0], 1), round(z[1], 1)), round(yaw % 180.0, 1)))
             else:

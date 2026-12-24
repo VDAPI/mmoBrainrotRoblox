@@ -11,7 +11,7 @@
   bez kolizji). Wokół placu: brama ze zrośniętych korzeni, regał fiolek, stół roboczy, rośliny; wokół Elity osiem pochylonych
   kamieni ze zmyślonymi znakami (kapelusz, ślimak, kiełek, muchomor, kociołek, kolba, ćma) i girlandy.
 - **Data/WorldModels:** `replacesBuilds` obejmuje też słupy i sprzęty obozu z generatora (`WitchPole_*`, `WitchYard_*`), bo stały
-  w tych samych miejscach co nowe rzeczy modelu. `clear` 68 → 72 (brama z korzeni stoi 68 studów od środka).
+  w tych samych miejscach co nowe rzeczy modelu. `clear` 68 → 72 (brama z korzeni stoi 68 studów od środka), nowe `keep` = koła `avoid` obszaru (rzeczy na obrzeżu placu i kamienie kręgu).
 - **Kit:** `chata_szklo` przezroczyste 0,6; płomyki świec to `chata_plomyk` (Neon bez światła); 18 świateł, 44 kolizje
   (`SOLIDS` w `build.py` oraz pudełka chaty w specyfikacji).
 - **Do sprawdzenia w Studio:** jak widać aksolotla przez szkło, jasność neonowych fiolek nocą.
