@@ -18701,3 +18701,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Data/PetModels`, `Data/PetRigs`, `Logic/PetMotion`, `Util/CosmeticLook`, `Data/Cosmetics` (kolory), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`,
   obrazek Duszka na wiki. Paczka: `garderoba/do_importu/R17-zbroje-duszek`. Bez Studio.
 - Lagi: `PetController`, `CosmeticFxController`, `TrailController` (rzadsza praca z daleka i na postoju).
+
+## 2026-12-24 jaskinie R06: 30 sal w 8 jaskiniach po zrzutach z gry
+- Leże, Krypta, Mchy, Kurhan, Kuźnia, Nora, Serce, Twierdza: `art/zespol/jaskinie/<folder>` (WPISY.md), `Data/CaveModels`, `Data/CaveShapes`, 8 paczek
+  w `do_importu` (`CO-WGRAC-jaskinie-R06.txt`). Wspólne: `Logic/CaveTerrain`, `Logic/CaveModels`, `World/CaveLayout`, `Data/Maps`, `tools/studio/sort_imports.luau`.

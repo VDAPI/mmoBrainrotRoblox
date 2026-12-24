@@ -8972,3 +8972,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.
 - 2026-12-24 (właściciel: „mi nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy”): zakładka „Postać” z gotowymi postaciami (`HeroLooks`) usunięta z kreatora;
   portretów `ui_heroes_*` nie wgrywamy. Zamiast niej przyjdą proste, darmowe stroje startowe klas.
+- 2026-12-24 (jaskinie R06): materiał podłogi jaskini sięga o jeden woksel (4 st.) głębiej, bo teren jest rysowany `LIFT` niżej i pod cienkim piaskiem
+  wychodziła skała. Tkaniny (`__Fabric`) z paczek `cave_pack_*` sortownik ustawia jako dwustronne.
+- 2026-12-24 (jaskinie R06): światło tła ciemnych jaskiń podniesione (`Data/Maps`), bo tuż po teleporcie lampy Robloxa świecą z opóźnieniem; `CaveModels.tone`
+  ściemnia od jasności 0,48; lina powrotna w `CaveLayout` luźna i ciemna.
