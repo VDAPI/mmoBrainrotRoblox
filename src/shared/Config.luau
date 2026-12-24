@@ -686,6 +686,9 @@ local Config = {
 		safePulse = 0.3, -- seconds before the blow the safe centre of a ring pulses
 		shakeRange = 60, -- studs: players farther feel no boss shake
 		lift = 0.2, -- studs above the ground
+		-- on top of it in caves and crypts: their Blender floors (tracks, planks, moss, lake) reach 0.55 over the ground;
+		-- the boss halls' stay under `lift` (tests/bosshalls.spec)
+		caveRaise = 0.4,
 		edgeThick = 0.45, -- S160: studs of height of the rim parts of cones and lines (they poke out of grass)
 		lightRange = 1.1, -- S160: a big blow's ground light reaches this x its radius (dark dungeons), at most 40
 		-- S134 (bosses 2.0): a big blow to dodge has a thicker rim. Audit lochy R01 (owner 2026-12-15, WSPOLNE §4,

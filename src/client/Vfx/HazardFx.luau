@@ -309,7 +309,7 @@ local function laneFor(inst: Hazards.Inst, live: Live): BasePart?
 	-- S160: as wide as the band it hits (radius + the player's), thicker and lifted out of grass
 	local width = 2 * (inst.radius + Hazards.PLAYER_RADIUS)
 	local lane = part("Block", live.mark, v3(width, 0.25, length), Enum.Material.Neon, 1 - LANE_FIRST)
-	lane.CFrame = facing(inst.x, inst.y + 0.2, inst.z, inst.a) * CFrame.new(0, 0, -length / 2)
+	lane.CFrame = facing(inst.x, inst.y + 0.2 + GroundTelegraph.raise(), inst.z, inst.a) * CFrame.new(0, 0, -length / 2)
 	return lane
 end
 
@@ -665,7 +665,7 @@ local function draw(live: Live, i: number, inst: Hazards.Inst, st: Hazards.State
 	local angle = Hazards.sweepAngle(inst, tau)
 	if t - piece.lastBreath >= (if live.low then 0.4 else 0.2) then
 		piece.lastBreath = t
-		local frame = facing(inst.x, inst.y + 0.2, inst.z, angle)
+		local frame = facing(inst.x, inst.y + 0.2 + GroundTelegraph.raise(), inst.z, angle)
 		Library.cone(frame, inst.radius, math.deg(inst.cone), color, live.low or not live.full)
 		if live.full and not live.low then
 			local mouth = v3(inst.x, inst.y + 9, inst.z) + v3(math.cos(angle), 0, math.sin(angle)) * 4
