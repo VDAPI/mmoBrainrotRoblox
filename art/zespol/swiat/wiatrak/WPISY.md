@@ -1,3 +1,19 @@
+# swiat.wiatrak v02 (2026-12-24, po ocenie krytyka 71)
+
+- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_windmill_01`: 31 068 trójkąty, 54 siatki (największa ok. 3,7 tys.),
+  wys. 45,4. Początek układu, obrót i skala (1) bez zmian. Skala postaci na renderach: 5 studów.
+- **Poprawki krytyka:** latarnie ścieżki stoją na terenie, na szczytach słupów (bez ramion); ścieżka ma stopnie z bali na całym
+  stoku, od bramy podwórza po łąkę; jest podwórze młynarza (wóz, worki, kamienie młyńskie, spichlerz pod strzechą na kamiennych
+  grzybkach, kopce ziarna, snopy, kury, jabłonie, płot z bramą) i dwa pasy pszenicy. Sześć skrzydeł z kraty i płótna:
+  w bezruchu nie układają się w krzyż.
+- **Skrzydła:** przedrostek `wiatrak_skrzydla`, piasta (0, −7,6, 30,1) i prześwit jak w v01.
+- **Teren:** `pads` są puste, `clear = 54`; teren idzie za gruntem modelu (`relief`: trawa, ścieżka, rżysko).
+- **Kolizje:** lista `SOLIDS` w `build.py` (55 brył), czyta ją `tools/kit/world_models.py`. Stopnie ścieżki to teren, więc
+  wejście jest bez skoku.
+- **Do sprawdzenia w Studio:** kierunek i tempo obrotu sześciu skrzydeł, łączenie trawy modelu z terenem.
+
+---
+
 # Wpisy do plików wspólnych: swiat.wiatrak v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.

@@ -427,7 +427,7 @@ def land():
     def out(x, y):
         """past the sheet's rim (positive): the bank's foot, but the path's bed goes on to its end"""
         pd, pl = path_near(x, y)
-        return min(yard_d(x, y) - BANK - 0.8, max(pd - PW - 3.2, pl - PATH_L[-1] + 0.4))
+        return min(yard_d(x, y) - BANK - 0.8, max(pd - PW - 4.9, pl - PATH_L[-1] + 0.4))
     pts = {}
     for j in range(ny):
         for i in range(nx):
@@ -1527,8 +1527,8 @@ def context_scene():
             far = max(abs(x) - 64, y - 60, -100 - y, 0)
             z = natural(x, y)
             z += (1.0 - z) * smooth(far / 200)
-            vs[x, y] = q.verts.new((x, y, z - 0.35 if yard_d(x, y) < BANK - 1.5 or path_near(x, y)[0] < 5 else z))
-            if yard_d(x, y) < BANK - 3:
+            vs[x, y] = q.verts.new((x, y, z - 0.1 if yard_d(x, y) < BANK - 1.5 or path_near(x, y)[0] < 5 else z))
+            if yard_d(x, y) < BANK - 8:
                 vs[x, y].co.z = min(z, ground(x, y)) - 1.5
     for x, x1 in zip(xs, xs[1:]):
         for y, y1 in zip(ys, ys[1:]):
