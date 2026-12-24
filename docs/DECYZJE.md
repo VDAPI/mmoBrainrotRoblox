@@ -8875,3 +8875,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (jaskinie, przegląd 59 zrzutów z gry): barwa i faktura modeli dla silnika są liczone w `Logic/CaveModels` (`material`, `tone`), nie w
   paczkach, więc bez nowego importu; obejmują też sale bossów. Gruz pod ziemią: 40 % sztuk, jasność najwyżej 0,3. Sale o promieniu ≥ 70 mają trzy
   miękkie światła, a te światła mają pierwszeństwo przed świecami w limicie. Skrajne komórki terenu jaskini są zawsze skałą. Czarny niedźwiedź jest ciemnoszary.
+- 2026-12-24 (teren, start serwera): funkcje terenu mogą pomijać kształty daleko od kolumny (listy na kwadrat), pamiętać szum i rekordy kolumn, ale wynik musi być ten sam co
+  do bitu; pilnuje `tests/terrainprint.spec` (celowa zmiana terenu = nowe liczby w `PRINTS`), a całe mapy porównuje `tools/terrain_perf.luau hash`. Bez `--!native` (nie ma go nigdzie w repo).

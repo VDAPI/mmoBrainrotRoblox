@@ -18631,3 +18631,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 jaskinie: poprawki wspólne po zrzutach z gry
 - `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
   `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.
+## 2026-12-24 perf/teren: szybsze budowanie terenu przy starcie serwera (ten sam teren co do bitu)
+- `Logic/TerrainLayers` (`fbm`, `voxels`), `MapRim`, `RegionTerrain`, `MeadowsTerrain`, `LandTerrain`, `PassTerrain`, `CaveTerrain`, `WorldFiller.fillsIn`, `World/TerrainWriter`, `FillerWriter`.
+- Narzędzie `tools/terrain_perf.luau` (`layers`, `hash`, `every=N`; `LUNE_LUAU_JIT=false` = jak Studio), test `terrainprint.spec`. Interpreter: Ashen 26,6 → 10,4 s,
+  Łąki 18,1 → 6,4 s, `ashen_cave` 4,3 → 0,7 s, góry między mapami 25,0 → 5,5 s. Czasu w Studio nie mierzono.

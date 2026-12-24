@@ -52,13 +52,21 @@ export type Land = {
 	hz: number,
 	MATERIALS: { string },
 	-- land-relative
-	sample: (x: number, z: number) -> (number, any),
+	sample: (x: number, z: number, into: any?) -> (number, any), -- `into`: a record to fill again
 	height: (x: number, z: number) -> number,
 	water: (x: number, z: number) -> number?,
 	isWater: (x: number, z: number) -> boolean,
 	slope: (x: number, z: number, step: number?) -> number,
 	materialAt: (x: number, z: number, h: number, slope: number, info: any) -> string,
-	voxels: (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> TerrainLayers.Voxels,
+	voxels: (
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	) -> TerrainLayers.Voxels,
 	blockTop: (x0: number, z0: number, side: number) -> number,
 	-- world studs in, world y out
 	worldHeight: (x: number, z: number) -> number,
@@ -216,8 +224,8 @@ function LandTerrain.get(id: string): Land?
 	local SEAM = LandTerrain.SEAM
 	local baseSample = T.sample
 
-	local function sample(x: number, z: number): (number, any)
-		local h, info = baseSample(x, z)
+	local function sample(x: number, z: number, into: any?): (number, any)
+		local h, info = baseSample(x, z, into)
 		local wx, wz = x + cx, z + cz
 		for _, s in seams do
 			local u = if s.axis == "z" then wx else wz
@@ -237,8 +245,9 @@ function LandTerrain.get(id: string): Land?
 		return h, info
 	end
 
+	local spare: any = {} -- (one record for the questions that only read it, as in Logic/RegionTerrain)
 	local function height(x: number, z: number): number
-		return (sample(x, z))
+		return (sample(x, z, spare))
 	end
 
 	-- the land's water, and a stream's water over a bed the seam lowered past the stream's own depth (the city's
@@ -257,7 +266,7 @@ function LandTerrain.get(id: string): Land?
 	end
 
 	local function water(x: number, z: number): number?
-		local h, info = sample(x, z)
+		local h, info = sample(x, z, spare)
 		return levelOf(h, info)
 	end
 
@@ -295,10 +304,29 @@ function LandTerrain.get(id: string): Land?
 		end,
 		slope = slope,
 		materialAt = materialAt,
-		voxels = function(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number)
-			return TerrainLayers.voxels(sample, materialAt :: any, function(_x, _z, h, info): number?
-				return levelOf(h, info)
-			end, x0, z0, nx, nz, yBottom, ny)
+		voxels = function(
+			x0: number,
+			z0: number,
+			nx: number,
+			nz: number,
+			yBottom: number,
+			ny: number,
+			palette: TerrainLayers.Palette?
+		)
+			return TerrainLayers.voxels(
+				RegionTerrain.pooled(sample),
+				materialAt :: any,
+				function(_x, _z, h, info): number?
+					return levelOf(h, info)
+				end,
+				x0,
+				z0,
+				nx,
+				nz,
+				yBottom,
+				ny,
+				palette
+			)
 		end,
 		blockTop = function(x0: number, z0: number, side: number): number
 			local top = -math.huge

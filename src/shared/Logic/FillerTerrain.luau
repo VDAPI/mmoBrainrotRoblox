@@ -47,11 +47,21 @@ export type Filler = {
 	on: boolean,
 	strips: { WorldFiller.Rect }, -- the passes' strips (count as a map's own terrain)
 	classify: (x: number, z: number) -> WorldFiller.Class,
+	-- "is it filler" for the points of one block, nil when none is (Logic/WorldFiller.fillsIn)
+	fillsIn: (x1: number, z1: number, x2: number, z2: number) -> ((x: number, z: number) -> boolean)?,
 	ground: (x: number, z: number) -> number?, -- what a map or a strip writes at (x, z), nil past them all
 	mountain: (x: number, z: number) -> number, -- the filler's own mountains, before the seam
 	height: HeightFn,
 	material: (x: number, z: number, h: number, slope: number) -> string,
-	voxels: (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> TerrainLayers.Voxels,
+	voxels: (
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	) -> TerrainLayers.Voxels,
 	blockTop: (x0: number, z0: number, w: number, d: number) -> number,
 	walls: () -> { { number } },
 }
@@ -139,6 +149,11 @@ function FillerTerrain.get(on: boolean?): Filler
 		return WorldFiller.classify(x, z, layout, strips)
 	end
 
+	-- the same question for the points of one block (nil: no filler in it)
+	local function fillsIn(x1: number, z1: number, x2: number, z2: number)
+		return WorldFiller.fillsIn(x1, z1, x2, z2, layout, strips)
+	end
+
 	-- what the terrain next to the filler is at (x, z): the square holding it, else a strip, else a written margin
 	local function ground(x: number, z: number): number?
 		for _, sq in squares do
@@ -224,12 +239,20 @@ function FillerTerrain.get(on: boolean?): Filler
 		return height(x, z), nil
 	end
 
-	local function voxels(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number)
+	local function voxels(
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	)
 		return TerrainLayers.voxels(sample, function(x: number, z: number, h: number, slope: number, _info: any): string
 			return material(x, z, h, slope)
 		end, function(_x: number, _z: number, _h: number, _info: any): number?
 			return nil -- no water in the mountains
-		end, x0, z0, nx, nz, yBottom, ny)
+		end, x0, z0, nx, nz, yBottom, ny, palette)
 	end
 
 	-- the highest ground on a 16-stud grid over a block (edges included) and 12 studs of headroom
@@ -248,6 +271,7 @@ function FillerTerrain.get(on: boolean?): Filler
 		on = layout,
 		strips = strips,
 		classify = classify,
+		fillsIn = fillsIn,
 		ground = ground,
 		mountain = mountain,
 		height = height,

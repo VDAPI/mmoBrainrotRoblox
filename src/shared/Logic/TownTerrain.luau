@@ -685,12 +685,20 @@ end
 -- x0 + 4(i-1) .. x0 + 4i, yBottom + 4(j-1) .. yBottom + 4j, z0 + 4(k-1) .. z0 + 4k (map-relative studs).
 -- Ground fills each cell up to the height at its centre column; cells under the river/moat level are water.
 -- Material names are strings (see TownTerrain.MATERIALS); the writer converts them to Enum.Material.
-function TownTerrain.voxels(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number): Voxels
+function TownTerrain.voxels(
+	x0: number,
+	z0: number,
+	nx: number,
+	nz: number,
+	yBottom: number,
+	ny: number,
+	palette: TerrainLayers.Palette?
+): Voxels
 	return TerrainLayers.voxels(function(x: number, z: number): (number, any)
 		return TownTerrain.heightAt(x, z), nil
 	end, function(x: number, z: number, h: number, slope: number, _info: any): string
 		return TownTerrain.materialAt(x, z, h, slope)
-	end, waterAt, x0, z0, nx, nz, yBottom, ny)
+	end, waterAt, x0, z0, nx, nz, yBottom, ny, palette)
 end
 
 return TownTerrain

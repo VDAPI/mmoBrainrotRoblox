@@ -145,6 +145,24 @@ local function lineDistance(pts: { { number } }, x: number, z: number): number
 	return best
 end
 
+-- The bounding box { x1, z1, x2, z2 } of a way's points: a point farther from it than the corridor needs no look at the
+-- way's segments (2026-12-24: the filler asks this for over a million columns when the server starts).
+local wayBoxes: { [any]: { number } } = {}
+local function wayBox(pts: { { number } }): { number }
+	local known = wayBoxes[pts]
+	if known then
+		return known
+	end
+	local x1, z1, x2, z2 = math.huge, math.huge, -math.huge, -math.huge
+	for _, p in pts do
+		x1, z1 = math.min(x1, p[1]), math.min(z1, p[2])
+		x2, z2 = math.max(x2, p[1]), math.max(z2, p[2])
+	end
+	local box = { x1, z1, x2, z2 }
+	wayBoxes[pts] = box
+	return box
+end
+
 -- True when (x, z) lies within CORRIDOR studs past the floor of a walked way (+ `pad`). S4: a way into a land
 -- (Data/WorldWays `land`) runs inside the city's and the land's squares, with no pass to own a corridor round it.
 function WorldFiller.nearWay(x: number, z: number, on: boolean?, pad: number?): boolean
@@ -157,12 +175,18 @@ function WorldFiller.nearWay(x: number, z: number, on: boolean?, pad: number?): 
 			continue
 		end
 		-- S4: a way into a land (Data/Lands) runs inside the city's and the land's squares only
-		if
-			way.land == nil
-			and #way.pts >= 2
-			and lineDistance(way.pts, x, z) <= way.half + WorldFiller.CORRIDOR + (pad or 0)
-		then
-			return true
+		if way.land == nil and #way.pts >= 2 then
+			local reach = way.half + WorldFiller.CORRIDOR + (pad or 0)
+			local box, far = wayBox(way.pts), reach + 1 -- (a stud to spare: the box only leaves out)
+			if
+				x >= box[1] - far
+				and x <= box[3] + far
+				and z >= box[2] - far
+				and z <= box[4] + far
+				and lineDistance(way.pts, x, z) <= reach
+			then
+				return true
+			end
 		end
 	end
 	return false
@@ -224,6 +248,50 @@ end
 
 function WorldFiller.isFiller(x: number, z: number, on: boolean?): boolean
 	return WorldFiller.classify(x, z, on) == "filler"
+end
+
+-- The filler of one block (World/FillerWriter): a function saying what `classify(x, z, on, extra) == "filler"` says for
+-- the points of the rectangle [x1, x2] x [z1, z2], or nil when no point of it is filler. Only what is near the block is
+-- asked, the rule most points fail (`between`) before the ways.
+function WorldFiller.fillsIn(
+	x1: number,
+	z1: number,
+	x2: number,
+	z2: number,
+	on: boolean?,
+	extra: { Rect }?
+): ((x: number, z: number) -> boolean)?
+	local layout = use(on)
+	local none: { Rect } = {}
+	local near: { Rect } = {} -- the maps' terrain in REACH of the block
+	local over: { Rect } = {} -- the rectangles that own points of the block
+	for _, r in WorldFiller.written(layout) do
+		local dx, dz = math.max(r.x1 - x2, 0, x1 - r.x2), math.max(r.z1 - z2, 0, z1 - r.z2)
+		if math.max(dx, dz) <= WorldFiller.REACH then
+			table.insert(near, r)
+		end
+	end
+	if #near < 2 then
+		return nil
+	end
+	for _, list in { near, WorldFiller.blocked(layout), extra or none } do
+		for _, r in list do
+			if r.x1 <= x2 and r.x2 >= x1 and r.z1 <= z2 and r.z2 >= z1 then
+				if r.x1 <= x1 and r.x2 >= x2 and r.z1 <= z1 and r.z2 >= z2 then
+					return nil
+				end
+				table.insert(over, r)
+			end
+		end
+	end
+	return function(x: number, z: number): boolean
+		for _, r in over do
+			if x >= r.x1 and x <= r.x2 and z >= r.z1 and z <= r.z2 then
+				return false
+			end
+		end
+		return between(x, z, near) and not WorldFiller.nearWay(x, z, layout)
+	end
 end
 
 -- Weights of the open maps at (x, z) (by the distance to their written terrain, summing to 1): the filler's height
