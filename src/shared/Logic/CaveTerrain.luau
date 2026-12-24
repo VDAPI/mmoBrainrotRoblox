@@ -27,6 +27,7 @@ local CaveGen = require("./CaveGen")
 local CavePlan = require("./CavePlan")
 local CaveShapes = require("../Data/CaveShapes")
 local Caves = require("../Data/Areas/Caves")
+local Steps = require("./Steps")
 local TerrainLayers = require("./TerrainLayers")
 
 local fbm = TerrainLayers.fbm
@@ -1279,6 +1280,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 		local materials: { { { any } } } = table.create(nx)
 		local occupancy: { { { number } } } = table.create(nx)
 		for i = 1, nx do
+			Steps.pause()
 			-- (most cells are rock: the rows start as wall)
 			local mi, oi = table.create(ny), table.create(ny)
 			for j = 1, ny do
@@ -1461,6 +1463,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 		local out = {}
 		local prev: { [string]: { x: number, z: number, w: number, d: number } } = {}
 		for k = 0, n - 1 do
+			Steps.pause()
 			local z = -HALF + (k + 0.5) * step
 			local row: { [string]: { x: number, z: number, w: number, d: number } } = {}
 			local i = 0

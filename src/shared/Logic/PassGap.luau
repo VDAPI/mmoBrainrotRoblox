@@ -23,6 +23,7 @@ local Shapes = require("../Data/Terrain")
 local Town = require("../Data/Town")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
+local Steps = require("./Steps")
 
 local PassGap = {}
 
@@ -206,6 +207,7 @@ function PassGap.all(on: boolean?): { Gap }
 	local layout = if on == nil then true else on
 	local regions: { [string]: RegionTerrain.Terrain } = {}
 	for _, way in WorldWays do
+		Steps.pause()
 		local pass = PassTerrain.get(way.id)
 		local a, b = way.from, way.to
 		local split = WorldSeam.split(a, b, layout)

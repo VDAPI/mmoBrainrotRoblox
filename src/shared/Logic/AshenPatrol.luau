@@ -16,6 +16,7 @@
 
 local AreaTypes = require("../Data/Areas/Types")
 local Rng = require("./Rng")
+local Steps = require("./Steps")
 
 local AshenPatrol = {}
 
@@ -145,6 +146,7 @@ function AshenPatrol.search(a: { number }, b: { number }, ok: (x: number, z: num
 	end
 	local expanded = 0
 	while #open > 0 and expanded < AshenPatrol.SEARCH_NODES do
+		Steps.pause()
 		-- the open node with the least cost + distance to the target
 		local bi, best = 1, math.huge
 		for n, node in open do

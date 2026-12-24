@@ -15,11 +15,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local BuildClock = require(script.Parent.BuildClock)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 
 local Shared = ReplicatedStorage.Shared
 local FillerTerrain = require(Shared.Logic.FillerTerrain)
 local Log = require(Shared.Util.Log)
+local Steps = require(Shared.Logic.Steps)
 local WorldFiller = require(Shared.Logic.WorldFiller)
 
 local log = Log.new("FillerWriter")
@@ -61,7 +63,7 @@ end
 
 -- Writes the filler and its walls under `root` (Workspace.World). Returns the number of terrain blocks written.
 function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
-	local started = os.clock()
+	local started = BuildClock.now()
 	local filler = FillerTerrain.get()
 	local terrain = Workspace.Terrain
 	local enums: { [string]: Enum.Material } = { Air = Enum.Material.Air }
@@ -80,11 +82,11 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 	local x1, z1, x2, z2 = WorldFiller.bounds()
 	x1, z1 = math.floor(x1 / B) * B, math.floor(z1 / B) * B
 	local bottom = FillerTerrain.BOTTOM
-	local blocks, merged, writing, checked = 0, 0, 0, 0
+	local blocks, merged, writing = 0, 0, 0
 	for bx = x1, x2 - 1, B do
 		for bz = z1, z2 - 1, B do
-			checked += 1
-			if pace and checked % 64 == 0 then
+			local blockStarted = BuildClock.now()
+			if pace then
 				pace()
 			end
 			if insideOne(rects, bx, bz, B) then
@@ -98,6 +100,7 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 			local mask: { { boolean } } = table.create(n)
 			local count = 0
 			for i = 1, n do
+				Steps.pause()
 				local row = table.create(n, false)
 				for k = 1, n do
 					if fills(bx + VOXEL * (i - 0.5), bz + VOXEL * (k - 0.5)) then
@@ -136,9 +139,11 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 					end
 				end
 			end
-			local t = os.clock()
+			local t = BuildClock.now()
 			terrain:WriteVoxels(region, VOXEL, mats, occ)
-			writing += os.clock() - t
+			local done = BuildClock.now()
+			writing += done - t
+			TerrainWriter.count(blockStarted, t, done)
 			blocks += 1
 			if pace then
 				pace()
@@ -163,7 +168,7 @@ function FillerWriter.writeAll(root: Instance, pace: (() -> ())?): number
 		"filler: %d blocks (%d merged at the edges) in %.2f s (WriteVoxels %.2f s), %d walls",
 		blocks,
 		merged,
-		os.clock() - started,
+		BuildClock.now() - started,
 		writing,
 		#walls
 	)

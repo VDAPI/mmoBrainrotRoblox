@@ -26,6 +26,7 @@ local Rng = require("./Rng")
 local Smugglers = require("@self/Smugglers")
 local Tomb = require("@self/Tomb")
 local Warren = require("@self/Warren")
+local Steps = require("./Steps")
 
 local CaveDress = {}
 
@@ -79,6 +80,7 @@ local function ores(env: Kit.Env, out: { Build })
 		local room = fight[(i - 1) % #fight + 1]
 		local kind = cave.ores[(i - 1) % #cave.ores + 1]
 		for _ = 1, 40 do
+			Steps.pause()
 			local a = rng:float(0, math.pi * 2)
 			local x, z = Kit.wallSpot(env, room, a, 6, 16)
 			-- S50: and 8+ studs from lava
@@ -119,11 +121,7 @@ local function ores(env: Kit.Env, out: { Build })
 	table.insert(out, b)
 end
 
-local function generate(mapId: string): State
-	local cached = cache[mapId]
-	if cached then
-		return cached
-	end
+local function make(mapId: string): State
 	local env = Kit.env(mapId)
 	local out: { Build } = {}
 	ores(env, out)
@@ -183,6 +181,22 @@ local function generate(mapId: string): State
 	local state = { builds = out, env = env }
 	cache[mapId] = state
 	return state
+end
+
+local jobs: { [string]: () -> State } = {} -- (Logic/Steps: a paced build makes them in short steps)
+local function generate(mapId: string): State
+	local cached = cache[mapId]
+	if cached then
+		return cached
+	end
+	local job = jobs[mapId]
+	if not job then
+		job = Steps.job(function(): State
+			return make(mapId)
+		end)
+		jobs[mapId] = job
+	end
+	return job()
 end
 
 -- Every Build of a cave (cached).

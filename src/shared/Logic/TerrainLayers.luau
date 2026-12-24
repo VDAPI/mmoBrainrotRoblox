@@ -7,6 +7,8 @@
 --   * `voxels`: turns height / material / water functions into the material and occupancy arrays of
 --     Terrain:WriteVoxels (resolution 4). The city's voxels go through it with the same result as before.
 
+local Steps = require("./Steps")
+
 local TerrainLayers = {}
 
 TerrainLayers.VOXEL = 4
@@ -620,7 +622,7 @@ local west, strip = newStrip(nil, 0), newStrip(nil, 0) -- the strip before the o
 -- 2026-12-24: the layers a whole row of columns fills are one row copied, the air over a column is not walked, and a
 -- block north to south after another, or east of a strip of blocks, takes the columns they share from it: `sample` and
 -- `water` have to give the same answers for the same `material` function, and a record has to last until the block after
--- the next.
+-- the next. A paced build stops between its rows (Logic/Steps); no second block may be made meanwhile.
 function TerrainLayers.voxels(
 	sample: SampleFn,
 	material: MaterialFn,
@@ -706,6 +708,8 @@ function TerrainLayers.voxels(
 			wet[k + 1] = water(x, z, h, rec) or -math.huge
 		end
 		heights[i + 1], infos[i + 1], levels[i + 1] = row, info, wet
+		ahead = 0
+		Steps.pause()
 	end
 	local materials: { { { string } } } = table.create(nx)
 	local occupancy: { { { number } } } = table.create(nx)
@@ -839,6 +843,7 @@ function TerrainLayers.voxels(
 			end
 		end
 		materials[i], occupancy[i] = mi, oi
+		Steps.pause()
 	end
 	local copies: { any } = table.create(nz + 2, false)
 	local records = infos[nx + 2]

@@ -27,6 +27,7 @@ local Props = require("./Props")
 local RegionTerrain = require("../RegionTerrain")
 local Rng = require("../Rng")
 local WorldModels = require("../WorldModels")
+local Steps = require("../Steps")
 
 local o = Kit.o
 
@@ -246,6 +247,7 @@ function Grounds.homes(e: Env.Env, keep: Keep): { Home }
 		local valid: { Point } = {}
 		local r = area.rect
 		for _ = 1, Grounds.CANDIDATES do
+			Steps.pause()
 			local x = math.floor(rng:float(r[1], r[3]) + 0.5)
 			local z = math.floor(rng:float(r[2], r[4]) + 0.5)
 			if Grounds.homeOk(e, area, keep, x, z) then

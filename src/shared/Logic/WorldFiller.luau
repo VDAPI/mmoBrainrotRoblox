@@ -21,6 +21,7 @@
 
 local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
+local Steps = require("./Steps")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
 
@@ -343,6 +344,7 @@ function WorldFiller.walls(on: boolean?, extra: { Rect }?): { { number } }
 	for i = 0, nx - 1 do
 		local row: { number } = {}
 		for k = 0, nz - 1 do
+			Steps.pause()
 			local cx, cz = x1 + (i + 0.5) * S, z1 + (k + 0.5) * S
 			local c = WorldFiller.classify(cx, cz, layout, extra)
 			local v = 0
@@ -370,6 +372,7 @@ function WorldFiller.walls(on: boolean?, extra: { Rect }?): { { number } }
 	end
 	-- edges along z (between columns i-1 and i, at x = x1 + i S), merged over k
 	for i = 1, nx - 1 do
+		Steps.pause()
 		local start: number? = nil
 		for k = 0, nz do
 			local on_ = k < nz and walled(at(i - 1, k), at(i, k))
@@ -384,6 +387,7 @@ function WorldFiller.walls(on: boolean?, extra: { Rect }?): { { number } }
 	end
 	-- edges along x (between rows k-1 and k, at z = z1 + k S), merged over i
 	for k = 1, nz - 1 do
+		Steps.pause()
 		local start: number? = nil
 		for i = 0, nx do
 			local on_ = i < nx and walled(at(i, k - 1), at(i, k))

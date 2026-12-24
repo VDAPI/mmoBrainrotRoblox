@@ -15,6 +15,7 @@ local Blueprint = require("../TownGen/Blueprint")
 local Kit = require("./Kit")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Rng = require("../Rng")
+local Steps = require("../Steps")
 local TerrainLayers = require("../TerrainLayers")
 local TunnelWay = require("../TunnelWay")
 local WorldModels = require("../WorldModels")
@@ -725,6 +726,7 @@ function Nature.forest(): ({ Kit.Build }, { TreeInfo })
 	local step = 17
 	-- one candidate of the jittered grid (the draws come in a fixed order, so a pass keeps its trees)
 	local function candidate(rng: Rng.Rng, x: number, z: number)
+		Steps.pause()
 		local px = x + rng:float(-0.42, 0.42) * step
 		local pz = z + rng:float(-0.42, 0.42) * step
 		local roll = rng:next()
@@ -787,6 +789,7 @@ function Nature.forest(): ({ Kit.Build }, { TreeInfo })
 		local theme = MeadowsTerrain.themeAt(cx, cz)
 		local under = UNDER[theme] or UNDER.meadow
 		for _ = 1, under.n do
+			Steps.pause()
 			local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
 			local localTheme = MeadowsTerrain.themeAt(px, pz)
 			local spec = UNDER[localTheme] or under
@@ -838,6 +841,7 @@ function Nature.rocks(): { Kit.Build }
 	local tries = 0
 	while tries < 6000 do
 		tries += 1
+		Steps.pause()
 		local x, z = rng:float(-780, 780), rng:float(-780, 780)
 		local theme = MeadowsTerrain.themeAt(x, z)
 		local want = wanted[theme]
@@ -879,6 +883,7 @@ function Nature.rocks(): { Kit.Build }
 	tries = 0
 	while #fallen < 70 and tries < 20000 do
 		tries += 1
+		Steps.pause()
 		local x, z = scree:float(-big, big), scree:float(-big, big)
 		local s = MeadowsTerrain.rim.signed(x, z)
 		local calmSpot = false -- the portals' canyon ends and the cave mouths stay clear

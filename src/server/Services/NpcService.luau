@@ -530,10 +530,12 @@ function NpcService.Start()
 		local at = def.position
 		if WorldService.IsBuildingAt(def.map, at.x, at.z) then
 			late += 1
+			local turn = late % 20
 			task.spawn(function()
 				if not WorldService.WaitBuiltAt(def.map, at.x, at.z, 900) then
 					log:warn("map %s not built, placing %s anyway", def.map, def.id)
 				end
+				task.wait(turn * 0.05) -- 2026-12-24: the figures of a map come one after another, not in one frame
 				place(def)
 			end)
 		else
