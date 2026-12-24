@@ -179,6 +179,12 @@ def legs():
         # they end in the boots' tops; close rings over the knee, so the bent leg of the run stays under the cloth
         prof = ((-1.36, 0.304), (-1.20, 0.330), (-1.08, 0.338), (-0.96, 0.332), (-0.82, 0.322), (-0.52, 0.322), (-0.32, 0.330), (-0.10, 0.285))
         p.rows = [G.ring(Vector((sx * 0.335, 0.0, z)), q, q, 2.15, 14) for z, q in prof]
+        for row in p.rows:  # in front and between the knees it stays close: a full leg came through the cream panel in the stride
+            for q in row:
+                k = 0.10 * ss(-0.50, -0.80, q.z) * ss(0.10, -0.06, q.y)
+                q.y *= 1 - k
+                if sx * q.x < 0.335:
+                    q.x = sx * 0.335 + (q.x - sx * 0.335) * (1 - 1.2 * k)
         p.measure()
     rows = [G.ring(Vector((0, 0, z)), a, b, 2.4, 16) for z, a, b in
             ((-0.42, 0.540, 0.260), (-0.27, 0.640, 0.338), (-0.08, 0.674, 0.394), (0.12, 0.674, 0.400), (0.42, 0.660, 0.398))]
@@ -1128,7 +1134,7 @@ def lay_cross_folds(at, seed=57):
 
 
 def lay_turned_work(seed=83):
-    """The turned-back edge: a pressed hem with a seam, a row of small stars and sprigs along it, a second line of stitches."""
+    """The turned-back edge: a pressed hem with two couched cords and a stitched seam, moons and stars woven tone on tone."""
     def f(cv):
         d, run = np.clip(cv.edge, 0, None), cv.sv
         cv.mul(1 - 0.34 * np.exp(-((d - 0.150) / 0.012) ** 2) + 0.12 * np.exp(-((d - 0.176) / 0.014) ** 2))
@@ -1136,20 +1142,26 @@ def lay_turned_work(seed=83):
         s = (np.abs(d - 0.200) < 0.009) & (np.sin(run * 2 * math.pi / 0.075) > -0.2)
         mix(cv, s * 0.75, "#B9A070", False)
         cv.hgt = np.where(s, 0.5, cv.hgt)
-        cv.mul(1 + 0.05 * np.sign(np.sin((cv.su + cv.sv) * 2 * math.pi / 0.060)) * (d < 0.150))
+        for at, w, col in ((0.088, 0.013, "#A98C5C"), (0.118, 0.009, "#9C89B8")):  # couched cords along the hem: lines, for the
+            on = np.clip((w - np.abs(d - at)) / (w * 0.5), 0, 1)  # cloth is too slanted in the atlas there for stars
+            mix(cv, on * 0.85, col, False)
+            cv.hgt = np.maximum(cv.hgt, 0.7 * on)
         r = random.Random(seed)
 
-        def at(sd, e, sv):
-            """A point of the edge's own frame (in from the edge, along it): the grid is sheared there, and a motif drawn upright
-            would be smeared along the cloth."""
-            return cv.px(sd * (cv.half_at(min(max(sv, 0.0), cv.H)) - e), sv)
+        lie = N.Drape(N.SEWN["train"]).at
+
+        def spot(sd, e, sv):
+            su = sd * (cv.half_at(min(max(sv, 0.0), cv.H)) - e)
+            return cv.px(su, sv), lie(su, sv)
 
         def star(dr, sd, e, sv, q, n, rot, col, inner=0.38):
-            for k in range(2 * n):
-                a, b = rot + math.pi * k / n, rot + math.pi * (k + 1) / n
-                q0, q1 = (q, q * inner) if k % 2 == 0 else (q * inner, q)
-                dr.polygon([at(sd, e, sv), at(sd, e + q0 * math.cos(a), sv + q0 * math.sin(a)), at(sd, e + q1 * math.cos(b), sv + q1 * math.sin(b))],
-                           fill=N.rgb(col, 1.08 if k % 2 else 0.86))
+            (x, y), m = spot(sd, e, sv)
+            N.star(dr, x, y, q * cv.ppu, n, rot, col, inner, m=m)
+
+        def moon(dr, sd, e, sv, q, a0, col):
+            (x, y), m = spot(sd, e, sv)
+            o = [m @ (q * cv.ppu * math.cos(a0 + t * 0.55), q * cv.ppu * math.sin(a0 + t * 0.55)) for t in range(8)]
+            dr.line([(x + k[0], y + k[1]) for k in o], fill=N.rgb(col), width=2)
 
         def woven(dr):  # tone on tone: moons and little stars in uneven rows
             for sd in (-1, 1):
@@ -1162,20 +1174,8 @@ def lay_turned_work(seed=83):
                             star(dr, sd, e, sv, r.uniform(0.050, 0.062), 4, r.uniform(0, 1.5), "#8F7DAE", 0.34)
                         else:
                             a0, q = r.uniform(0, 6.28), r.uniform(0.040, 0.050)
-                            dr.line([at(sd, e + q * math.cos(a0 + t * 0.55), sv + q * math.sin(a0 + t * 0.55)) for t in range(8)], fill=N.rgb("#8F7DAE"), width=2)
+                            moon(dr, sd, e, sv, q, a0, "#8F7DAE")
         cv.overlay(woven, relief=0.35)
-
-        def border(dr):
-            for sd in (-1, 1):
-                sv, k = 0.12, 0
-                while sv < cv.H * 0.86:
-                    if k % 2 == 0:
-                        star(dr, sd, 0.090, sv, r.uniform(0.046, 0.060), r.choice((4, 5, 6)), r.uniform(0, 2), "#C2A66E" if k % 4 else "#D3C8DE")
-                    else:
-                        star(dr, sd, 0.090, sv, 0.016, 4, 0.0, "#B4A0CC", 0.8)
-                    sv += r.uniform(0.075, 0.095)
-                    k += 1
-        cv.overlay(border, relief=0.6)
     return f
 
 
@@ -1214,11 +1214,11 @@ def styles():
     sky = dict(cloth, fold_amount=0.42, ridge=0.9)
     st["train"] = dict(sky, density=1.42, layers=[
         lay_nap(0.11, 11), U.lay_linen_folds(0.42, 0.06), N.lay_dusk(13, 0.66, 0.70, DUSK), N.lay_darn(0.33, 0.52, 0.125, 0.25, 3), U.lay_sewn_seams((-0.52, -0.18, 0.18, 0.52), 0.66, 1.15), U.lay_creases(12, 0.35, 41, 0.18),
-        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 4200, 1.0, 0.165, 0.024, 3.0, 22000, 11, bare=((0.33, 0.52, 0.17),)), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
+        W.lay_road_dust(0.12, 0.16, 45, MUD), N.lay_stars(23, 4200, 1.0, 0.165, 0.024, 3.0, 22000, 11, bare=((0.33, 0.52, 0.17),), on="train"), N.lay_hem_braid(), wear, N.lay_threadbare(71, 0.10, 0.65), lay_sheen(), cap])
     for k, sd in enumerate(("Left", "Right")):
         st["skirt_" + sd] = dict(sky, density=1.12, layers=[
             lay_nap(0.11, 17 + k), U.lay_linen_folds(0.36, 0.07), N.lay_dusk(19 + 6 * k, 0.60, 0.65, DUSK), *([N.lay_darn(0.22, 0.48, 0.095, -0.3, 5)] if k else []), U.lay_sewn_seams((-0.35 + 0.7 * k,), 0.66, 1.15), U.lay_creases(7, 0.4, 43 + k, 0.17),
-            W.lay_road_dust(0.12, 0.16, 49 + k, MUD), N.lay_stars(31 + 8 * k, 1100, 1.0, 0.135, 0.024, 2.7, 5600, 4, great=GREAT[k], bare=((0.22, 0.48, 0.13),) if k else ()), N.lay_hem_braid(), lay_edge_cord(-1), wear, N.lay_threadbare(73 + k, 0.08, 0.65),
+            W.lay_road_dust(0.12, 0.16, 49 + k, MUD), N.lay_stars(31 + 8 * k, 1100, 1.0, 0.135, 0.024, 2.7, 5600, 4, great=GREAT[k], bare=((0.22, 0.48, 0.13),) if k else (), on="skirt_" + sd), N.lay_hem_braid(), lay_edge_cord(-1), wear, N.lay_threadbare(73 + k, 0.08, 0.65),
             lay_sheen(), cap])
     sil = dict(col=VIOLET_D, weave=0.0, mottle=0.10, relief=0.35, fold_amount=0.40, ridge=0.7, edge_light=0.05)
     st["lining"] = dict(sil, col=SKIRT_LINING, fold_amount=0.26, layers=[N.lay_damask(5, 0.30, 0.14), W.lay_road_dust(0.3, 0.14, 51, MUD), N.lay_hem_braid(0.05, GOLD, 9), cap])
@@ -1347,7 +1347,7 @@ def outfit(body):
     fit(al["bodice"], ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), 0.16, 0.01)
     fit(al["bodice"], ("UpperTorso",), rad, 0.10, 0.004, ("rest",))
     fit(al["trousers_seat"], ("LowerTorso",) + LEGS, rad, 0.12, 0.008)
-    fit(al["panel"], ("LowerTorso",) + LEGS, lambda q: Vector((0, -1, 0)), 0.20, -0.012, ALL_POSES + ("up",))
+    fit(al["panel"], ("LowerTorso",) + LEGS, lambda q: Vector((0, -1, 0)), 0.22, 0.022, ALL_POSES + ("up",))
     tr = train()
     fit(tr, ("LowerTorso",) + LEGS + ("LeftFoot", "RightFoot"), lambda q: Vector((q.x * 0.3, 1, 0)).normalized(), 0.30, 0.0)
     cor, _ = corset()
@@ -1402,6 +1402,7 @@ SHOTS = {
     "zside": ("rest", 0, -0.8, 2.9, 0.15), "zside3": ("rest", -35, -0.8, 2.9, 0.15), "zsider": ("run", 0, -0.5, 2.9, 0.15), "zsidew": ("walk", 0, -0.8, 2.9, 0.15),
     "zpan": ("walk", 0, -0.4, 2.8, 0.15), "zpanr": ("run", 0, -0.4, 2.8, 0.15), "zpan0": ("rest", 0, -0.4, 2.8, 0.15), "zpan3": ("run", -35, -0.4, 2.8, 0.15), "zpan32": ("run2", 35, -0.4, 2.8, 0.15), "zpanw3": ("walk", -35, -0.4, 2.8, 0.15), "zpanu": ("up", 35, -0.4, 2.8, 0.15), "zpans": ("sit", 25, -0.4, 2.8, 0.15),
     "walkf": ("walk", 0, 0.65, 6.2, 0.18), "runf0": ("run", 0, 0.65, 6.2, 0.18), "walk3": ("walk", -35, 0.65, 6.2, 0.18), "run3": ("run", -35, 0.65, 6.2, 0.18),
+    "zknee": ("run", -35, -0.6, 1.8, 0.10), "zknee2": ("run2", 35, -0.6, 1.8, 0.10), "zturns": ("rest", 60, -0.7, 1.7, 0.2),
     "zhand": ("rest", -80, 0.1, 1.6, 0.1),
 }
 
@@ -1616,6 +1617,7 @@ def build(variant, templates, out, a):
                   "receivers": ("L2_Stanik", "L3_Spodnica", "L4_Tren"),
                   "title_roblox": f"Gwiezdna suknia {variant} - tylko mapy Roblox (kolor, normal, MR)"})
     sty = styles()
+    N.SEWN.update({p.name: p for p in pcs if p.kind == "grid"})
     for p in pcs:
         p.dens = sty[p.style].get("density", 1.0)
         if p.kind == "grid" and p.uvmode == "norm" and p.H > 4 * p.W and p.slot not in ("feather", "thorn"):

@@ -24,14 +24,47 @@ def cloud(cv, seed, cells=(0.95, 0.42, 0.17)):
     return np.clip(0.5 + 0.62 * n, 0, 1)
 
 
-def star(d, x, y, r, n, rot, col, inner=0.40, tilt=0.0):
+SEWN = {}  # piece name -> the Piece: the painter's way to the cloth's true shape
+
+
+class Drape:
+    """Undoes the atlas's own distortion. Towards the train's front edges the pattern lies slanted in the atlas, so a star drawn
+    upright there is smeared along the cloth. at(su, sv) gives the 2 x 2 (in pixels, y down) that keeps it a star."""
+
+    def __init__(self, p):
+        pt = np.array([[tuple(q) for q in row] for row in p.rows])
+        su = np.array([np.array(c[:pt.shape[1]]) - n / 2 for c, n in zip(p.row_cum, p.row_len)])
+        sv = np.array(p.row_v)[:, None] * p.H * np.ones_like(su)
+        dp = np.stack([np.gradient(pt, axis=1), np.gradient(pt, axis=0)], -1)  # 3 x 2
+        dt = np.stack([np.stack([np.gradient(q, axis=1), np.gradient(q, axis=0)], -1) for q in (su, sv)], -2)
+        dt[..., 0, 0] = np.maximum(dt[..., 0, 0], 1e-3)
+        j = dp @ np.linalg.inv(dt)
+        w, v = np.linalg.eigh(np.swapaxes(j, -1, -2) @ j)
+        a = (v * np.clip(w, 0.12, 8.0)[..., None, :] ** -0.5) @ np.swapaxes(v, -1, -2)
+        e = np.concatenate([a[:, :1], a, a[:, -1:]], 1)  # smoothed over the folds, not across the open edges
+        a = (e[:, :-2] + 2 * a + e[:, 2:]) / 4
+        self.a = a * np.array([[1, -1], [-1, 1]])
+        self.su, self.v = su, sv[:, 0]
+
+    def at(self, su, sv):
+        f = float(np.interp(sv, self.v, np.arange(len(self.v))))
+        j = min(int(f), len(self.v) - 2)
+        a, b = (self.a[k, min(self.a.shape[1] - 1, int(np.searchsorted(self.su[k], su)))] for k in (j, j + 1))
+        return a + (b - a) * (f - j)
+
+
+def star(d, x, y, r, n, rot, col, inner=0.40, tilt=0.0, m=None):
     """One star in satin stitch: each ray two halves, one side of the thread lit, the other in shade."""
+    if m is None:
+        m = np.eye(2)
+    (ma, mb), (mc, md) = m.tolist()
     a0 = rot
     pts = []
     for k in range(2 * n):
         q = r * ((1.0 if n != 8 or (k // 2) % 2 == 0 else 0.62) if k % 2 == 0 else inner)
         a = a0 + math.pi * k / n
-        pts.append((x + math.cos(a) * q, y + math.sin(a) * q))
+        ex, ey = math.cos(a) * q, math.sin(a) * q
+        pts.append((x + ma * ex + mb * ey, y + mc * ex + md * ey))
     for k in range(2 * n):
         b, c = pts[k], pts[(k + 1) % (2 * n)]
         am = math.atan2((b[1] + c[1]) / 2 - y, (b[0] + c[0]) / 2 - x)
@@ -62,11 +95,12 @@ def lay_dusk(seed=3, reach=0.62, amount=0.75, col="#736F88"):
     return f
 
 
-def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45, great=(), bare=()):
+def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=2600, falls=9, edge=0.05, clear=(), size_top=0.45, great=(), bare=(), on=None):
     """The night sky: seed stitches, knots, stars and falling stars (a running stitch that ends in a star). The crowd
     grows to the hem: the chance of a star at height V is (1 - V) ** power times the cloudy field."""
     def f(cv):
         r = random.Random(seed)
+        lie = Drape(SEWN[on]).at if on else lambda su, sv: np.eye(2)
         c = cloud(cv, seed + 40, (0.70, 0.30, 0.12))
         old = cv.img.copy()
 
@@ -134,7 +168,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
             for su, sv, q, pts, rot, _, inn in stars:
                 x, y = cv.px(su, sv)
                 if q > 0.03:
-                    star(d, x + o * 0.8, y + o, q * cv.ppu * 1.10, pts, rot, "#0E0F1C", inn * 1.2)
+                    star(d, x + o * 0.8, y + o, q * cv.ppu * 1.10, pts, rot, "#0E0F1C", inn * 1.2, m=lie(su, sv))
         cv.overlay(shadow, relief=0.0)
         dark = cv.img.copy()
         cv.img = old * 0.67 + dark * 0.33  # the pressed cloth round the stitches, not a black outline
@@ -143,7 +177,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
         def seeds(d):
             for su, sv, ln, a, col, k in dusty:
                 x, y = cv.px(su, sv)
-                dx, dy = math.cos(a) * ln * cv.ppu, math.sin(a) * ln * cv.ppu
+                dx, dy = lie(su, sv) @ (math.cos(a) * ln * cv.ppu, math.sin(a) * ln * cv.ppu)
                 d.line((x - dx, y - dy, x + dx, y + dy), fill=rgb(col, k), width=max(1, int(0.007 * cv.ppu)))
         cv.overlay(seeds, relief=0.16)
 
@@ -156,7 +190,7 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                     (a, b), (e, g) = cv.px(*pts[i]), cv.px(*pts[i + 1])
                     d.line((a, b, a + (e - a) * 0.8, b + (g - b) * 0.8), fill=rgb(col, 0.55 + 0.45 * t), width=max(2, int((0.006 + 0.010 * t) * cv.ppu)))
                 x, y = cv.px(*pts[-1])
-                star(d, x, y, q * cv.ppu, n_, rot, col, 0.34)
+                star(d, x, y, q * cv.ppu, n_, rot, col, 0.34, m=lie(*pts[-1]))
             for su, sv, q, pts, rot, col, inn in stars:
                 x, y = cv.px(su, sv)
                 if q < 0.028:  # a French knot
@@ -164,12 +198,14 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                     d.ellipse((x - e, y - e, x + e, y + e), fill=rgb(col, 0.82))
                     d.ellipse((x - e * 0.8, y - e * 0.9, x + e * 0.2, y + e * 0.1), fill=rgb(col, 1.08))
                 else:
-                    star(d, x, y, q * cv.ppu, pts, rot, col, inn)
+                    m = lie(su, sv)
+                    star(d, x, y, q * cv.ppu, pts, rot, col, inn, m=m)
                     if q > 0.085:  # the big ones have rays of single stitches between their points
                         for k in range(pts):
                             a = rot + math.pi * (2 * k + 1) / pts
                             r0, r1 = q * 0.55 * cv.ppu, q * (0.80 + 0.12 * ((k * 7) % 3)) * cv.ppu
-                            d.line((x + math.cos(a) * r0, y + math.sin(a) * r0, x + math.cos(a) * r1, y + math.sin(a) * r1), fill=rgb(col, 0.9),
+                            e = m @ (math.cos(a), math.sin(a))
+                            d.line((x + e[0] * r0, y + e[1] * r0, x + e[0] * r1, y + e[1] * r1), fill=rgb(col, 0.9),
                                    width=max(1, int(0.007 * cv.ppu)))
         cv.overlay(threads, relief=0.55)
         m = np.clip(np.abs(cv.img - base).sum(axis=2) / 0.10, 0, 1)
