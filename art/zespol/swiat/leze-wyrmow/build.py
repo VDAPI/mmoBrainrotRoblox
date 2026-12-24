@@ -277,7 +277,7 @@ def lin(h):
 
 MATDEF = {  # nazwa: (kolor, chropowatość, emisja, siła, metal[, alfa])
     'skala': ('#7B726A', 0.9, None, 0, 0),          # ciepły granit
-    'skala_ciemna': ('#5C554F', 0.92, None, 0, 0),
+    'skala_ciemna': ('#6A625B', 0.92, None, 0, 0),
     'snieg': ('#E2E8F0', 0.7, None, 0, 0),
     'kosc': ('#D8CBAA', 0.7, None, 0, 0),           # kość wyrma (kość słoniowa)
     'kosc_ciemna': ('#A39374', 0.75, None, 0, 0),
@@ -578,7 +578,7 @@ def peak(cx, cy, rx, ry, z0, z1, rot=0.0, seed=0, n=9, way=0.0):
     cr, sr = math.cos(rot), math.sin(rot)
     H = z1 - z0
     R_ = []
-    for t, q in ((0, 1.0), (.30, .84), (.36, .66), (.66, .50), (.71, .34), (.95, .16)):
+    for t, q in ((0, .80), (.34, .88), (.40, .70), (.70, .52), (.75, .40), (.96, .20)):
         ring = []
         for i in range(n):
             a = TAU * i / n
@@ -615,58 +615,58 @@ def hang(tree, x, y, z, L, w, sink=.6, mat='lod_skalny', reach=14):
 
 
 def icefall(tree, x, y, face, width, z_top, seed, cols=4, foot=1.0):
-    """A frozen fall: overlapping columns that follow the rock down over its ledges, a bulging lip with icicles, a spread foot,
-    thin veins of light. (x, y) = the foot of the wall, `face` = the way the wall looks."""
+    """A stepped frozen fall: overlapping columns, each breaking twice or three times over a bulging lip hung with icicles and
+    standing further out under it; the heads come out of the rock, the feet spread. (x, y) = the foot of the wall, `face` = its look."""
     rr = random.Random(seed)
     d = Vector((math.cos(face), math.sin(face), 0))
     w = Vector((-d.y, d.x, 0))
     gz = ground(x, y)
+    H = z_top - gz
     order = sorted(range(cols), key=lambda k: abs(k - (cols - 1) / 2))
     for c in range(cols):
-        o = (c - (cols - 1) / 2) * width / cols * 1.02 + rr.uniform(-.3, .3)
-        top = z_top - (order.index(c) * .09 + rr.uniform(0, .05)) * (z_top - gz)
-        r = width / cols * rr.uniform(.60, .74)
-        pts, zs = [], []
-        m = 6
-        for k in range(m + 1):
-            z = top + (gz - 1.2 - top) * (k / m) ** .92
-            h = tree.ray_cast(Vector((x, y, z)) + w * o + d * 30, -d, 60)
-            if h[0] is None:
-                continue
-            pts.append(h[0].copy())
-            zs.append(z)
-        if len(pts) < 3:
+        o = (c - (cols - 1) / 2) * width / cols * .92 + rr.uniform(-.4, .4)
+        n_ = order.index(c)
+        top = z_top - (n_ * .13 + rr.uniform(0, .06)) * H
+        r = width / cols * (.86 - .05 * n_) * rr.uniform(.92, 1.08)
+        tiers = [top] + [z for z in (gz + H * (.60 + rr.uniform(-.06, .06)), gz + H * (.30 + rr.uniform(-.06, .06))) if z < top - H * .16]
+        marks = []                                             # (height, radius, how far out, is it a lip)
+        for k, z in enumerate(tiers):
+            e = (tiers + [gz - 1.2])[k + 1]
+            marks += [(z + r * .55, .62, k * .42 - .25, 0), (z, 1.16, k * .42 + .12, 1), (z - min(r * 1.0, (z - e) * .3), .80, k * .42, 0)]
+        marks += [(gz + 3.0, 1.0, len(tiers) * .42 - .25, 0), (gz - 1.2, 1.55 * foot, len(tiers) * .42 - .1, 0)]
+        P = []
+        for z, q, out_, lip in marks:
+            h = tree.ray_cast(Vector((x, y, min(z, top - 1))) + w * o + d * 13, -d, 43)
+            if h[0] is not None:
+                P.append([Vector((h[0].x, h[0].y, z)), q, out_, lip])
+        if len(P) < 4:
             continue
-        for k in range(len(pts) - 2, -1, -1):                 # it only ever comes outwards on the way down (it runs over the ledges)
-            a, b = pts[k].dot(d), pts[k + 1].dot(d)
+        for k in range(1, len(P)):                             # it only ever comes outwards on the way down
+            a, b = P[k - 1][0].dot(d), P[k][0].dot(d)
             if b < a:
-                pts[k + 1] = pts[k + 1] + d * (a - b) * .75
-        rings = []
-        for k, p in enumerate(pts):
-            t = k / (len(pts) - 1)
-            q = r * (1.18 if k == 0 else .86 + .16 * math.sin(k * 2.3 + c * 1.7) + (.55 * foot if k == len(pts) - 1 else .15 if k == len(pts) - 2 else 0))
-            rings.append([p + w * math.cos(a) * q + d * (math.sin(a) * q * .95 + .15 * q) + Z * (rr.uniform(-.5, .5) if k else (-1.2 * math.sin(a))) for a in [TAU * i / 5 + .31 for i in range(5)]])
+                P[k][0] = P[k][0] + d * (a - b) * .8
+        P[0][0] = P[0][0] - d * r * 1.1                        # the head is sunk in the rock
+        rings = [[p + d * out_ * r + w * math.cos(a) * r * q + d * math.sin(a) * r * q * .95 + Z * (rr.uniform(-.35, .35) if k else 0) for a in [TAU * i / 5 + .31 for i in range(5)]]
+                 for k, (p, q, out_, lip) in enumerate(P)]
         v, f = loft(rings)
         f += [list(range(5))[::-1]]
         mid = [sum(q, Vector()) / 5 for q in rings]
         out = []
         for g in f:
             C = sum((v[i] for i in g), Vector()) / len(g)
-            if len(g) == 5:
-                ref = mid[1]
-            else:
-                j = min(g) // 5
-                ref = (mid[j] + mid[j + 1]) / 2
+            j = min(g) // 5
+            ref = mid[1] if len(g) == 5 else (mid[j] + mid[j + 1]) / 2
             out.append(g if newell([v[i] for i in g]).dot(C - ref) > 0 else g[::-1])
-        MODEL.add(v, out, 'lod_skalny' if c % 2 == 0 else 'lod_jasny')
-        # the lip's icicles, outside the column, their roots in its bulge
-        for q in (-.55, .5):
-            p = rings[1][0].lerp(rings[1][2], .5) * 0 + mid[0] + w * q * r + d * r * .80 + Z * (-.4)
-            L = rr.uniform(3.5, 7.5) * (r / 2.4) ** .5
-            MODEL.add(*tube([p, p - Z * L * .5 + d * .1, p - Z * L + d * .1], [r * .27, r * .17], 5), 'lod_jasny')
-        if c % 2 == 1 or cols < 4:                               # a vein of light down the front
-            k0 = 1 + rr.randrange(2)
-            line = [rings[k][1].lerp(rings[k][0], .35 + .3 * (k % 2)) + d * .12 for k in range(k0, min(k0 + 4, len(rings) - 1))]
+        MODEL.add(v, out, lambda fi, nn, q, c=c: 'lod_jasny' if nn.z > .35 or c % 2 else 'lod_skalny')
+        for k, (p, q, out_, lip) in enumerate(P):
+            if lip:                                            # icicles, their roots inside the lip
+                for a in ((.5, 2.2) if k < 3 else (1.0 + rr.uniform(-.5, .5),)):
+                    e = mid[k] + (w * math.cos(a) + d * math.sin(a)) * r * q * .80 - Z * r * .42
+                    L = rr.uniform(1.5, 2.8) * r
+                    MODEL.add(*tube([e, e - Z * L * .5, e - Z * L], [r * .30, r * .19], 4), 'lod_jasny')
+        if n_ in (0, 2):                                       # a vein of light down the front, from lip to lip
+            k0 = 2 if n_ == 0 else 5
+            line = [rings[k][1].lerp(rings[k][0], .35 + .3 * (k % 2)) + d * .06 for k in range(k0, min(k0 + 3, len(rings) - 1))]
             for a, b in zip(line, line[1:]):
                 MODEL.add(*beam(a, b, .34, .34, d), 'lod_blask')
     # the foot: a low spread shield of ice on the snow
@@ -684,6 +684,23 @@ def icefall(tree, x, y, face, width, z_top, seed, cols=4, foot=1.0):
     MODEL.add(*hull(pts), 'lod_jasny')
 
 
+def shelf(tree, x, y, face, z, L, D, seed):
+    """A ledge breaking out of a wall high over the floor: a wedge of rock rooted in it, a thick bank of snow on it, icicles."""
+    rr = random.Random(seed)
+    d = Vector((math.cos(face), math.sin(face), 0))
+    w = Vector((-d.y, d.x, 0))
+    h = tree.ray_cast(Vector((x, y, z)) + d * 25, -d, 70)
+    if h[0] is None:
+        print('  !!! no wall for the shelf', x, y, z)
+        return
+    p = h[0]
+    e = [rr.uniform(.7, 1.1) for i in range(4)]
+    MODEL.add(*hull([p + w * a * L / 2 + d * b + Z * c for a, b, c in ((-1, -5, 0), (1, -5, .8), (-.85, D * e[0], -.5), (.1, D * e[1] * 1.15, 0), (.8, D * e[2], .6),
+                                                                      (-.7, D * e[0] * .8, -3), (.6, D * e[2] * .8, -2.6), (-.8, -5, -5), (.7, -5, -6.5), (.2, 0, -5.5 * e[3]))]), lambda fi, n, c: 'skala_ciemna' if n.z < -.3 else 'skala')
+    MODEL.add(*hull([p + w * a * L / 2 + d * b + Z * c for a, b, c in ((-.95, -5, -.3), (.95, -5, .5), (-.8, D * e[0] * .9, -.8), (.1, D * e[1] * 1.08, -.3), (.76, D * e[2] * .93, .2),
+                                                                      (-.8, -5, 3.0), (.8, -5, 3.6), (-.6, D * e[0] * .55, 1.2), (.1, D * e[1] * .6, 1.7), (.6, D * e[2] * .6, 1.9))]), 'snieg')
+
+
 def crags():
     # SOUTH: a long shelf the tail lies on, two broad heads behind it, falling away eastwards
     group('turnie_pd')
@@ -692,7 +709,7 @@ def crags():
     chunk(103, 16, 14, 15, -16, 31.5, -.1, 3, (0, -.50), .84)
     chunk(105, 48, 15, 15, -16, 17, .3, 4, (.1, -.35), .80)
     chunk(112, -24, 14, 22, -16, 74, .05, 5, (.10, .22), .76, 12)
-    peak(111, -27, 10, 14, 40, 104, .1, 6, 9, -1.2)
+    peak(112, -25, 11, 15, 60, 104, .1, 6, 9, -1.2)
     chunk(113, 14, 13, 15, -16, 57, .2, 7, (.05, -.35), .74)
     chunk(111, 41, 11, 12, -16, 32, .5, 8, (.0, -.4), .76)
     # NORTH: one broad low table, wide snow, two steps to the bowl
@@ -708,7 +725,7 @@ def crags():
     chunk(33.5, 119, 13, 15, -9, 64, -.1, 22, (-.2, 0), .80)
     chunk(8, 124, 25, 11, 25, 82, .05, 23, (.16, .05), .80, 13)
     chunk(3, 126, 13, 9.5, 74, 101, .1, 24, (.35, 0), .72)
-    peak(21, 126, 15, 10, 72, 136, .1, 25, 10, 2.8)
+    peak(19, 125, 16, 9.5, 70, 134, .1, 25, 10, 2.8)
     chunk(55, 119, 14, 13, -9, 37, .2, 26, (-.35, 0), .80)
     chunk(73, 116, 10, 10, -9, 17, .4, 27, (-.25, 0), .78)
     chunk(47, 108, 7, 6, -9, 10, .1, 28, (0, .2), .78, 8)
@@ -717,10 +734,10 @@ def crags():
     chunk(57, -69, 17, 15, -9, 46.5, .4, 32, (0, 0), .84, 12)
     chunk(78, -55, 12, 12, -9, 45, .2, 33, (0, 0), .84, 9)
     chunk(45, -100, 18, 15, -9, 42, .1, 34, (.12, -.1), .78, 12)
-    peak(44, -102, 11.5, 10, 20, 77, .1, 40, 9, .4)
+    peak(45, -101, 13, 10.5, 31, 73, .1, 40, 9, .4)
     chunk(27, -111, 10, 8, -9, 22, .4, 35, (.3, 0), .78, 8)
     chunk(-90, -76, 18, 16, -9, 42, .1, 36, (0, -.2), .80, 12)
-    peak(-92, -79, 11.5, 11, 20, 82, .4, 37, 9, 2.6)
+    peak(-90, -77, 13, 11.5, 31, 79, .4, 37, 9, 2.6)
     chunk(-95, -100, 11, 10, -9, 22, .2, 38, (-.1, .3), .78, 9)
     chunk(-2, -112, 9, 8, -9, 17, .1, 39, (.25, 0), .74, 8)
     # THE LEDGE: three steps down towards the gate, so the open jaw rests on the lowest one's edge with clear air in the mouth
@@ -767,7 +784,7 @@ def vertebra(P, T, rad, spike, trans=1.7, mat=None, kind='full', step=None):
     v, f = loft(rings)
     f += [list(range(n)), [2 * n + i for i in range(n)]]
     MODEL.add(v, orient_out(v, f, P), mat)
-    b = P + U * rad * .6
+    b = P + U * rad * .45
     if kind != 'missing':
         k = spike * (.50 if kind == 'broken' else 1)
         tip = P + U * rad * k - T * rad * (.45 if kind == 'broken' else 1.0)
@@ -840,7 +857,7 @@ def wyrm():
             # short floating ribs of the neck and the tail's root
             L = (9 if u < 0.6 else 12) * (0.6 + 0.4 * math.sin(i * 1.7) ** 2) * min(1, (u - .15) * 4)
             for q in (-1, 1):
-                pts = [P + S * q * rad * .8, P + S * q * (rad + 2.6) - Z * 1.6 - T * 1, P + S * q * (rad + 3.4) - Z * L * .55 - T * 2.2, P + S * q * (rad + 2.0) - Z * L - T * 3.4]
+                pts = [P + S * q * rad * .5, P + S * q * (rad + 2.6) - Z * 1.6 - T * 1, P + S * q * (rad + 3.4) - Z * L * .55 - T * 2.2, P + S * q * (rad + 2.0) - Z * L - T * 3.4]
                 MODEL.add(*tube(pts, [0.95, 0.85, 0.6], 5), bone_bare)
     ribs = chest[:6] if len(chest) < 7 else [chest[round(k * (len(chest) - 1) / 5)] for k in range(6)]
     print('VERTEBRAE', len(V), 'RIB PAIRS', len(ribs), 'LENGTH', round(tot))
@@ -931,7 +948,7 @@ def skull():
             fz = 17 + k * 4.5
             hw = 10.2 - (fz - 14) / 43 * 7.0
             L = (6.0, 8.8, 6.2, 5.2, 6.6, 4.6, 5.8, 7.4, 4.4)[k]
-            t = W(s * (hw - .9), fz, -4.6)
+            t = W(s * (hw - .9), min(fz, 51.8), -4.6 + (k > 7) * 1.2)
             MODEL.add(*tube([t, t - U * L * SK + D * 1.0], [1.25], 4), 'kosc')
     for f_, h in ((-3, 5), (3, 7), (9.5, 5.5), (16, 3.6)):
         MODEL.add(*hull([W(1.5, f_ - 2, 11.5), W(-1.5, f_ - 2, 11.5), W(1.4, f_ + 2, 10.5), W(-1.4, f_ + 2, 10.5), W(0, f_ - 4.5, 12.5 + h)]), bone_mat)
@@ -949,7 +966,7 @@ def skull():
         for k in range(8):
             fz = 17 + k * 4.5
             hw = 9.4 - (fz - 4) / 48 * 5.2
-            b = J(s * (hw - .8), fz, -7.0)
+            b = J(s * (hw - .8), fz, -7.4)
             up = (J(0, fz, 0) - J(0, fz, -6.8)).normalized()
             MODEL.add(*tube([b, b + up * (4.8, 6.6, 5.0, 4.0, 5.2, 4.2, 6.0, 4.6)[k]], [1.05], 4), 'kosc')
     MODEL.add(*hull([J(x, f, u) for x, f, u in ((4.8, 49, -6.4), (-4.8, 49, -6.4), (4.6, 49, -10), (-4.6, 49, -10), (2, 55, -7), (-2, 55, -7), (0, 54, -9.4))]), bone_mat)
@@ -978,7 +995,7 @@ def scale(x, y, s, a, tilt=0.0, z=None):
         w = v * math.cos(tilt)
         h = v * math.sin(tilt) + s * .9 * math.sin(tilt)
         for t in (0, .22):
-            pts.append((x + u * math.cos(a) - w * math.sin(a), y + u * math.sin(a) + w * math.cos(a), z + .05 + h + t))
+            pts.append((x + u * math.cos(a) - w * math.sin(a), y + u * math.sin(a) + w * math.cos(a), z - .25 + h + (t and .5)))
     pts.append((x, y, z + .62 * s * .5 + s * .9 * math.sin(tilt)))
     MODEL.add(*hull(pts), 'luska')
 
@@ -1007,8 +1024,8 @@ def nest(x, y, r, eggs, seed):
         scale(x + math.cos(a) * r * .50, y + math.sin(a) * r * .50, 1.5, a, .35, z + .5)
     for i in range(eggs):
         a = TAU * i / eggs + seed * .7
-        q = r * (.27 if eggs < 5 else .37)
-        s = r / 9 * rr.uniform(.80, 1.02) * (1.12 if eggs < 5 else 1)
+        q = r * (.33 if eggs < 5 else .42)
+        s = r / 9 * rr.uniform(.72, 1.0) * (1.08 if eggs < 5 else 1)
         egg((x + math.cos(a) * q, y + math.sin(a) * q, z + 3.3 * s), s, (.12 * math.cos(a), .12 * math.sin(a)), seed + i)
     LIGHTS.append(((x, y, z + 9), 1000, COLD, 24))
 
@@ -1041,6 +1058,8 @@ def burrow(x, y, face, s, seed, eyes=False):
     if eyes:
         for q in (-1, 1):
             e = P + w * q * 1.7 + Z * 5.2 * s - d * 4.6
+            h = tree.ray_cast(e, -d, 12)                       # the eyes sit on the back of the dark
+            e = h[0] - d * .1 if h[0] is not None else e
             MODEL.add(*hull([e + w * q * a + Z * b + d * t for a, b in ((-1.0, -.35), (1.0, .35), (.2, .5), (-.2, -.5)) for t in (0, .3)]), 'lod_blask')
 
 
@@ -1093,7 +1112,8 @@ def big_bones(x, y, a, n, r, gap, seed):
             h = r * 1.75 * q * (.45 if (k + (s > 0)) % 4 == 3 else 1)
             full = h > r * .95
             prof = [(1.02, -1.5), (1.12, h * .40), (.92, h * .78), (.45, h * 1.02)] if full else [(1.02, -1.5), (1.10, h * .55), (1.06, h)]
-            P = [p + w * s * r * q * u + Z * (g + zz) + d * (zz * .10) for u, zz in prof]
+            g1 = min(g, ground(*(p + w * s * r * q * 1.02).xy))
+            P = [p + w * s * r * q * u + Z * ((g1 if zz < 0 else g) + zz) + d * (zz * .10) for u, zz in prof]
             b = max(.55, r * .15 * q)
             if full:
                 MODEL.add(*tube(P, [b * 1.1, b, b * .8], 5), bone_bare)
@@ -1186,9 +1206,9 @@ def ice_pool(x, y, rx, ry, a, seed, veins=3):
     o = [G(rx * k[i] * 1.16 * math.cos(TAU * i / n), ry * k[i] * 1.20 * math.sin(TAU * i / n), -.10) for i in range(n)]
     MODEL.add([G(0, 0)] + rim, [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)], lambda fi, nn, q: 'lod_jasny' if fi % 5 == 1 else 'lod_skalny')
     MODEL.add(rim + o, [[i, n + i, n + (i + 1) % n, (i + 1) % n] for i in range(n)], 'udeptany')
-    for j in range(veins):
-        b = TAU * j / veins + rr.uniform(-.5, .5)
-        P = [(0.0, 0.0)] + [(rx * t * math.cos(b + rr.uniform(-.3, .3)), ry * t * math.sin(b + rr.uniform(-.3, .3))) for t in (.33, .64)]
+    main_ = [(rx * t, ry * rr.uniform(-.34, .34)) for t in (-.72, -.38, -.06, .30, .66)]
+    lines = [main_] + [[main_[k], (main_[k][0] + rx * .20, main_[k][1] + ry * sg * .36), (main_[k][0] + rx * .26, main_[k][1] + ry * sg * .58)] for k, sg in ((1, 1), (3, -1))[:veins - 2]]
+    for P in lines:
         for (u0, v0), (u1, v1) in zip(P, P[1:]):
             q = Vector((u1 - u0, v1 - v0)).normalized() * .16
             f = [G(u0 + q.y, v0 - q.x, .14), G(u1 + q.y * .5, v1 - q.x * .5, .14), G(u1 - q.y * .5, v1 + q.x * .5, .14), G(u0 - q.y, v0 + q.x, .14)]
@@ -1257,6 +1277,13 @@ def lair():
     icefall(tree, 64, -84, -1.2, 10, 44, 5, 4)
     icefall(tree, 88, -12, math.pi, 9, 41, 6, 4)
     icefall(tree, -72, -62, .5, 8, 39, 7, 4)
+    for p in ((34, 92, 22), (-50, 88, 20), (-40, 22, 22), (80, -12, 22), (8, 92, 34)):      # the falls' own cold light on the walls
+        LIGHTS.append((p, 2600, COLD, 40))
+    group('polki_scian')
+    for i, (x, y, fc, z, L, D) in enumerate(((10, 100, -1.57, 47, 15, 4.5), (-14, 100, -1.4, 31, 12, 4), (52, 100, -1.6, 25, 13, 4.5), (-60, 96, -1.4, 26, 14, 5), (-88, 92, -1.2, 36, 17, 5), (-34, 100, -1.5, 16.5, 9, 3.5),
+                                             (86, 14, 3.14, 21, 13, 4), (86, -30, 3.0, 27, 14, 4.5), (86, -44, 2.9, 16, 9, 3.5), (-44, 62, -.1, 24, 15, 5), (-40, 74, .1, 42, 12, 4), (-58, 24, -1.1, 25, 15, 5),
+                                             (24, -72, 1.6, 27, 15, 4.5), (50, -56, 1.9, 24, 12, 4), (-74, -70, .2, 26, 13, 4.5))):
+        shelf(tree, x, y, fc, z, L, D, i)
     group('luski')
     rr = random.Random(9)
     for x, y, m in ((-33, 83, 5), (27, -49, 4), (47, 51, 4), (-40, 28, 5), (5, 98, 5), (-44, -34, 3), (62, 92, 4), (-68, -84, 2)):
@@ -1377,9 +1404,9 @@ def banner_stone(x, y, h, face, seed, w=9.0):
         MODEL.add(v, [fc], 'plotno')
     # gold: a top hem, two stripes down the sides, the sigil
     for a0, a1, b0, b1 in ((-cw - .15, cw + .15, top - .7, top + .5), (-cw, -cw + .5, bot - 1.2, top), (cw - .5, cw, bot - 1.2, top)):
-        MODEL.add(*hull([q(a, f0(b) + e, b) for a in (a0, a1) for b in (b0, b1) for e in (.2, .78)]), 'zloto')
+        MODEL.add(*hull([q(a, f0(b) + e, b) for a in (a0, a1) for b in (b0, b1) for e in (-.25, .78)]), 'zloto')
     m = (top + bot) / 2 + 1.0
-    sigil(q(0, f0(m) + .62, m), d, Z, cw * .72, .2, .16, 'zloto')
+    sigil(q(0, f0(m) + .30, m), d, Z, cw * .72, .2, .20, 'zloto')
 
 
 def wyrm_pylon(x, y, h, face):
@@ -1389,21 +1416,21 @@ def wyrm_pylon(x, y, h, face):
     k = 0
     while z < h - .5:
         e = min(h, z + (6.0, 5.4, 6.4)[k % 3])
-        block(x - w / 2, x + w / 2, y - w / 2, y + w / 2, z + .12, e, 'kamien', .3)
+        block(x - w / 2, x + w / 2, y - w / 2, y + w / 2, z - .1, e, 'kamien', .3)
         z = e
         w -= .35
         k += 1
-    block(x - w / 2 - .9, x + w / 2 + .9, y - w / 2 - .9, y + w / 2 + .9, h, h + 1.6, stone_mat, .3)
+    block(x - w / 2 - .9, x + w / 2 + .9, y - w / 2 - .9, y + w / 2 + .9, h - .5, h + 1.6, stone_mat, .3)
     d = Vector((math.cos(face), math.sin(face), 0))
     s = Vector((-d.y, d.x, 0))
-    P = Vector((x, y, h + 1.6))
+    P = Vector((x, y, h + 1.2))
 
     def H(a, b, c):
         return P + (s * a + d * b + Z * c) * 1.35
     MODEL.add(*hull([H(q * a, b, c) for q in (-1, 1) for a, b, c in ((2.4, -2.6, 0), (2.2, -2.6, 4.2), (2.3, 1.2, 4.0), (1.5, 6.4, .6), (1.1, 6.4, 2.6), (2.2, 1.5, .2))]), stone_mat)
     for q in (-1, 1):
         MODEL.add(*tube([H(q * 1.6, -1.6, 3.8), H(q * 2.6, -4.6, 6.6), H(q * 2.9, -7.4, 7.4)], [1.0, .7], 5), 'kamien')
-        MODEL.add(*ellipsoid(H(q * 2.0, 2.3, 3.0), (.8, .8, .65), 6, 4), 'lod_blask')
+        MODEL.add(*ellipsoid(H(q * 1.8, 2.0, 2.9), (.8, .8, .65), 6, 4), 'lod_blask')
 
 
 def terrace():
@@ -1455,7 +1482,7 @@ def terrace():
     # offerings of scales laid in a row before the middle banner
     block(59.5, 65.5, -25.6, -22.6, TZ - .1, TZ + 1.6, 'kamien', .25)
     for k in range(3):
-        scale(60.8 + k * 1.7, -24.1, 1.0, .2 + k * .2, .1, TZ + 1.6)
+        scale(60.8 + k * 1.7, -24.1, 1.0, .2 + k * .2, .1, TZ + 1.7)
     group('latarnie')
     for x, y in ((-19, -101), (-61, -84), (-60, -30), (-47, 4), (27, 1 - 26), (27, 31), (64, 62), (57, 102)):
         lantern(x, y)
@@ -1754,6 +1781,48 @@ def islands(objs):
         bm.free()
 
 
+def seated(objs):
+    """Every separate piece must reach the ground: through the ground itself, or through pieces that cut into one another."""
+    from mathutils.bvhtree import BVHTree
+    P = []
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.transform(o.matrix_world)
+        seen = set()
+        for f0 in bm.faces:
+            if f0 in seen:
+                continue
+            st, isl = [f0], []
+            seen.add(f0)
+            while st:
+                f = st.pop()
+                isl.append(f)
+                for v in f.verts:
+                    for g in v.link_faces:
+                        if g not in seen:
+                            seen.add(g)
+                            st.append(g)
+            vs = [v.co.copy() for f in isl for v in f.verts]
+            t = BVHTree.FromPolygons(vs, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(isl))])
+            a = np.array(vs)
+            P.append((o.name, a.min(0), a.max(0), t, any(v.z < ground(v.x, v.y) + .02 for v in vs)))
+        bm.free()
+    lo, hi = np.array([p[1] for p in P]), np.array([p[2] for p in P])
+    done = {i for i, p in enumerate(P) if p[4]}
+    st = list(done)
+    while st:
+        i = st.pop()
+        for j in np.nonzero(np.all((lo <= hi[i] + .05) & (hi >= lo[i] - .05), axis=1))[0]:
+            if j not in done and P[i][3].overlap(P[j][3]):
+                done.add(j)
+                st.append(j)
+    bad = [i for i in range(len(P)) if i not in done]
+    print('SEATED pieces', len(P), 'floating', len(bad))
+    for i in bad:
+        print('  FLOATS', P[i][0], P[i][1].round(1), P[i][2].round(1))
+
+
 # ---------------------------------------------------------------- the renders' scene (never exported)
 def human(x, y, z=None, a=0.0, s=1.0):
     z = ground(x, y) if z is None else z
@@ -1833,6 +1902,8 @@ def main():
     print('TOTAL', line, mats)
     if '--normals' in ARGS:
         islands(objs)
+    if '--seated' in ARGS:
+        seated(objs)
     if big >= 5000:
         print('!!! a mesh over 5000')
     if '--no-measure' not in ARGS:
@@ -1875,10 +1946,11 @@ def main():
     sc.render.resolution_percentage = PCT
     sc.world.mist_settings.start, sc.world.mist_settings.depth = 260, 2600
     eye = lambda x, y, h=5.2: (x, y, ground(x, y) + h)
-    cams = {'1': ((14, -262, 52), (-10, 0, 47), 27), '2': (eye(26, -20), (-18, 60, 26), 15), '3': ((-30, -190, 215), (0, 14, 6), 27),
-            '4': (eye(11, 19), (72, 1, 17), 19), '5': (eye(17.5, -37), (27.5, -50, .5), 21),
+    cams = {'1': ((14, -262, 52), (-10, 0, 47), 27), '2': (eye(26, -20), (-18, 60, 33), 15), '3': ((-30, -190, 215), (0, 14, 6), 27),
+            '4': (eye(10, 12), (72, 1, 17), 19), '5': (eye(17.5, -37), (27.5, -50, .5), 21),
             '6': (eye(-46, -232), (-34, 0, 52), 27), '7': ((0, 5, 420), (0, 5.1, 0), 45), '8': (eye(6, 58), (8, 108, 12), 18), '9': (eye(-4, 40), (-60, 90, 30), 16),
-            'a': (eye(0, 20), (30, -60, 12), 18), 'b': ((-20, -40, 60), (-66, 50, 82), 24), 'c': (eye(-14, 44), (60, 70, 10), 18), 'd': ((40, -20, 100), (-66, 30, 85), 40)}
+            'a': (eye(0, 20), (30, -60, 12), 18), 'b': ((-20, -40, 60), (-66, 50, 82), 24), 'c': (eye(-14, 44), (60, 70, 10), 18), 'd': ((40, -20, 100), (-66, 30, 85), 40),
+            'e': (eye(30, 72), (35, 104, 32), 26), 'f': (eye(60, -140), (62, -84, 28), 26), 'g': (eye(-30, 10), (-52, 34, 30), 24), 'h': ((-60, -230, 30), (-52, 20, 85), 50)}
     for k in SHOTS:
         loc, tgt, lens = cams[k]
         render(camera('k' + k, loc, tgt, lens), os.path.join(OUT, '%s_%s.png' % (VER, k)))
