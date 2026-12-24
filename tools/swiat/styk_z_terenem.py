@@ -7,6 +7,8 @@
   rowno     square studs of an upward face of the model within 0.05 of the terrain, nothing on it: it flickers,
   pod       flat floor of the model (level faces, 0.05 .. 1.5 under the terrain, nothing of the model over it): the
             player sees grass or sand where the art has paving,
+  dubel     square studs where two parts of the model itself, of two colours, lie level with each other: only a change of
+            the model helps (the height printed: over the base),
   warga     studs of a ground sheet's open edge 0.25 .. 4 over the ground beside it, terrain or model: a dark lip,
   wisi      how many things (parts joined by touch) stand on nothing: over 0.3 to the terrain and to the model under
             them; not what is meant to hang in the air (smoke, fog, birds, eggs' light) nor over 12 up.
@@ -34,10 +36,11 @@ EARLY = {'world_windmill_01': 'wiatrak/v01', 'world_heart_tree_01': 'serce-puszc
          'world_ash_guardians_01': 'posagi-schodow/v01'}
 DROPPED = ('schody_brama', 'Straz', 'straz_')
 AIRY = ('dym', 'mgla', 'mgie', 'para_', 'iskr', 'piana', 'nietoperz', 'kruk', 'ptak', 'pyl', 'cien', 'blask', 'ogien', 'plomien',
-        'swiatlo', 'woda', 'fala', 'duch')
+        'swiatlo', 'woda', 'fala', 'duch', 'kwiat', 'jagod')
 CELL = 0.5
 LEVEL = 0.985  # the upward part of a level face's normal
 TOUCH = 0.4
+KINDS = ('rowno', 'pod', 'dubel', 'warga', 'wisi')
 SHEET = 40  # square studs of a piece of ground
 
 
@@ -109,6 +112,12 @@ def surface(p):
     cell, z, flat, of = p.columns()
     ny, nx = p.shape
     gy, gx = np.divmod(np.arange(ny * nx), nx)
+    order = np.lexsort((z, cell))
+    a, b = order[:-1], order[1:]  # neighbours in a column: the lower and the upper
+    seen = np.append((cell[order][2:] != cell[order][1:-1]) | (z[order][2:] - z[order][1:-1] > 4), True)
+    twin = (cell[a] == cell[b]) & (z[b] - z[a] < 0.02) & flat[b] & (of[a] != of[b]) & seen
+    twins = np.full(ny * nx, -1), np.zeros(ny * nx)
+    twins[0][cell[b][twin]], twins[1][cell[b][twin]] = of[b][twin], z[b][twin]
     g = p.ground(p.d['x'] + (gx + 0.5) * CELL, p.d['y'] + (gy + 0.5) * CELL)
     over = z - g[cell]
     near = (over < 6) & (over > -6)
@@ -122,6 +131,7 @@ def surface(p):
         mesh, height = np.full(ny * nx, -1), np.zeros(ny * nx)
         mesh[cell[pick]], height[cell[pick]] = of[pick], over[pick]
         out[kind] = (mesh.reshape(ny, nx), height.reshape(ny, nx))
+    out['dubel'] = tuple(g.reshape(ny, nx) for g in twins)
     return out
 
 
@@ -249,7 +259,7 @@ def main():
             ids.append(a)
     before = json.load(open(words['przed'])) if 'przed' in words else {}
     cache, result = {}, {}
-    print('%-28s %14s %14s %14s %10s' % ('', 'rowno', 'pod', 'warga', 'wisi'))
+    print('%-28s' % '', ' '.join('%14s' % k for k in KINDS))
     for path in sorted(glob.glob(os.path.join(folder, '*.json'))):
         pid = os.path.basename(path)[:-5]
         if ids and not any(i == pid for i in ids):
@@ -265,11 +275,11 @@ def main():
         found = surface(p)
         area = {k: float((m >= 0).sum() * CELL ** 2) for k, (m, _) in found.items()}
         hang, lip = hanging(p), lips(p)
-        row = {'rowno': area['rowno'], 'pod': area['pod'], 'warga': sum(e[1] for e in lip), 'wisi': len(hang)}
+        row = {**area, 'warga': sum(e[1] for e in lip), 'wisi': len(hang)}
         result[pid] = row
         old = before.get(pid)
         print('%-28s' % pid, ' '.join('%14s' % (('%.0f -> ' % old[k] if old else '') + '%.0f' % row[k])
-                                      for k in ('rowno', 'pod', 'warga', 'wisi')), flush=True)
+                                      for k in KINDS), flush=True)
         if 'lista' in words:
             for kind, (mesh, height) in found.items():
                 for size, name, h, x, y in sorted(clusters(mesh >= 0, mesh, height, p), reverse=True, key=lambda c: c[0])[:12]:

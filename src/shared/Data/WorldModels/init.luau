@@ -338,8 +338,8 @@ local PLACEMENTS: { Placement } = {
 		ground = { samples = { { 0, -4 }, { 0, 4 } }, sink = 0.3 },
 		-- the plinths' feet levelled with the road
 		pads = {
-			{ x = -18, y = -4, rIn = 10, rOut = 14, h = 0, material = "Basalt" },
-			{ x = 18, y = -4, rIn = 10, rOut = 14, h = 0, material = "Basalt" },
+			{ x = -18, y = -4, rIn = 14.5, rOut = 22, h = 0, material = "Basalt" },
+			{ x = 18, y = -4, rIn = 14.5, rOut = 22, h = 0, material = "Basalt" },
 		},
 		persistent = false,
 		gate = { width = 16, height = 40 },
@@ -460,7 +460,7 @@ local PLACEMENTS: { Placement } = {
 		role = "camp",
 		at = { x = 576, z = 596 }, -- the gate's outer face where the lake road ends (site icewatchGate 562, 596)
 		rot = 90, -- the gate west, the keep east of the courtyard, the crag and the frozen fall south
-		ground = { samples = { { 0, 0 }, { 0, 20 }, { -30, 10 }, { 30, 10 } }, sink = 0.3 },
+		ground = { samples = { { 0, 0 }, { 0, 20 }, { -30, 10 }, { 30, 10 } }, sink = -0.1 }, -- (the courtyard's floor at 0: over the ground, 2026-12-24)
 		pads = {},
 		keep = { { 60, 5, 50 } }, -- round the crag and the plaza before it (Data/Areas/frostpeak `avoid`)
 		clears = { { 0, 14, 66 }, { 62, 26, 48 }, { 66, -20, 24 }, { -2, 78, 24 } },
@@ -528,8 +528,8 @@ local PLACEMENTS: { Placement } = {
 		role = "camp",
 		at = { x = 350, z = 470 }, -- the plateau of the bandits' camp (site banditCamp)
 		rot = 26.6, -- the gate and the toppled wagons towards the crossroads of the merchant road (300, 370)
-		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 3, y = -4, rIn = 42, rOut = 50, h = 0.2, material = "Ground" } },
+		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.1 },
+		pads = { { x = 3, y = -4, rIn = 42, rOut = 50, h = 0, material = "Ground" } },
 		clear = 76,
 		persistent = false,
 		replacesBuilds = {
@@ -557,8 +557,11 @@ local PLACEMENTS: { Placement } = {
 		role = "camp",
 		at = { x = 665, z = -410 }, -- the goblins' flat (site goblinCamp)
 		rot = 60, -- the gate and its traps west towards the road from the Wolf Hills (591, -455)
-		ground = { samples = { { 0, -15 }, { -40, 0 }, { 40, 0 }, { 0, -45 }, { 0, 30 } }, sink = 0.3 },
-		pads = { { x = 0, y = -5, rIn = 40, rOut = 45, h = 0.2, material = "Ground" } },
+		ground = { samples = { { 0, -15 }, { -40, 0 }, { 40, 0 }, { 0, -45 }, { 0, 30 } }, sink = 0.1 },
+		pads = {
+			{ x = 0, y = -5, rIn = 40, rOut = 45, h = 0, material = "Ground" },
+			{ x = 0, y = 37, rIn = 7, rOut = 12, h = 0, material = "Ground" }, -- the throne's back (2026-12-24)
+		},
 		clear = 84,
 		persistent = false,
 		replacesBuilds = { "GoblinCamp", "GoblinLoot", "Ground_hoard_meadows_goblincamp_1" },
@@ -588,7 +591,7 @@ local PLACEMENTS: { Placement } = {
 		ground = { y = -1 }, -- the swamp's water (Data/Terrain/duskwood: the Troll Swamp), the huts on stilts
 		pads = {
 			-- the island's mud just under the model's plaza (top 1.2), the shore under the boardwalk's end (2.8)
-			{ x = -8, y = -8, rIn = 26, rOut = 36, h = 1.0, material = "Mud" },
+			{ x = -8, y = -8, rIn = 26, rOut = 36, h = 0.75, material = "Mud" },
 			{ x = 0, y = -57, rIn = 5, rOut = 10, h = 1.8, material = "Mud" },
 			-- the mud between the island and the shore a step under the boardwalk's logs (2.8), the bank west of it
 			{ x = 0, y = -37, rIn = 15, rOut = 21, h = 1.9, material = "Mud" },
@@ -646,9 +649,9 @@ local PLACEMENTS: { Placement } = {
 		role = "camp",
 		at = { x = -217, z = -545 }, -- the warcamp's plateau over the Blood Ring, clear of the war drum and the chief
 		rot = 164.3, -- the gate towards the warcamp's own gate over the ramp (-300, -478)
-		ground = { samples = { { 8, -26 }, { -40, -20 }, { 40, -20 }, { 0, -46 }, { 0, 30 } }, sink = 0.3 },
+		ground = { samples = { { 8, -26 }, { -40, -20 }, { 40, -20 }, { 0, -46 }, { 0, 30 } }, sink = 0.05 },
 		-- the plateau levelled under the palisade, the Blood Ring's hollow filled
-		pads = { { x = 0, y = -4, rIn = 42, rOut = 51.5, h = 0.3, material = "Ground" } },
+		pads = { { x = 0, y = -4, rIn = 42, rOut = 51.5, h = -0.08, material = "Ground" } },
 		clear = 76,
 		persistent = false,
 		replacesBuilds = { "bloodPit", "OrcTent_2", "OrcFire_2" },
@@ -736,9 +739,12 @@ local PLACEMENTS: { Placement } = {
 		role = "camp",
 		at = { x = -434, z = 498 }, -- south of the Harpy Tarn, where the spire forest opens
 		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
-		ground = { samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } }, sink = 0.3 },
+		ground = {
+			samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } },
+			sink = 0.08,
+		},
 		-- the plaza at the foot levelled
-		pads = { { x = 0, y = -30, rIn = 20, rOut = 28, h = 0, material = "Snow" } },
+		pads = { { x = 0, y = -30, rIn = 20, rOut = 28, h = -0.05, material = "Snow" } },
 		clear = 92,
 		persistent = false,
 		replacesBuilds = {},
@@ -1012,7 +1018,7 @@ table.insert(PLACEMENTS, {
 	rot = 300, -- the plaza and the way in (Blender -Y) east-north-east towards the lair road's bend
 	ground = {
 		samples = { { 8, -40 }, { -30, -33 }, { 40, -30 }, { 8, -56 }, { 0, 16 }, { -40, 20 }, { 40, 20 } },
-		sink = 0.7,
+		sink = 0, -- (2026-12-24: 0.7 buried the lava, the embers and the ash round the camp)
 	},
 	pads = {}, -- (2026-12-23: on its flat, Data/Terrain/ashen, the open world only)
 	clear = 92,
@@ -1077,10 +1083,10 @@ table.insert(PLACEMENTS, {
 	rot = 270, -- the tusk gate (Blender -Y) east to the tundra road, Gunnar (262, -488) between them
 	ground = {
 		samples = { { 0, -30 }, { -40, -20 }, { 40, -20 }, { 0, 0 }, { -30, 30 }, { 30, 30 }, { 0, -50 } },
-		sink = 0.3,
+		sink = -0.1, -- (2026-12-24: the gate's snow at 0 lies over the ground, not level with it)
 	},
 	pads = {
-		{ x = 0, y = 0, rIn = 56, rOut = 64, h = 0, material = "Snow" },
+		{ x = 0, y = 0, rIn = 56, rOut = 64, h = -0.1, material = "Snow" },
 		-- a drift over the slab by the tusk's tip: the way from the plaza to the Elite II's ground runs over it
 		{ x = 25.8, y = -5.4, rIn = 3, rOut = 7, h = 1.2, material = "Snow" },
 	},
@@ -1269,10 +1275,13 @@ table.insert(PLACEMENTS, {
 	at = { x = 364, z = -30 }, -- the roads' junction (Data/Areas/duskwood): the totem's foot
 	rot = 180, -- Blender +Y north: the village road out of its north mouth, the main road west and east
 	ground = { samples = { { 0, 0 }, { 0, -40 }, { -40, 0 }, { 40, 0 }, { 0, 40 } }, sink = 0.2 },
-	-- the terrain 0.2 under the bowl's plaza (its bank, terrace and mound over it are collision: `deck`); out to the
+	-- the terrain 0.3 under the bowl's plaza (its bank, terrace and mound over it are collision: `deck`); out to the
 	-- bowl's edge, short of the Black Stream's banks north of it
 	pads = {
-		{ x = 0, y = 0, rIn = 62, rOut = 70, h = -0.2, material = "Ground" },
+		{ x = 0, y = 0, rIn = 62, rOut = 70, h = -0.3, material = "Ground" },
+		-- the main road's two mouths out of the bowl (2026-12-24)
+		{ x = -64, y = -10, rIn = 11, rOut = 16, h = -0.3, material = "Ground" },
+		{ x = 63, y = -15, rIn = 10, rOut = 15, h = -0.3, material = "Ground" },
 		{ x = 60, y = 40, rIn = 6, rOut = 11, h = 1.3, material = "Ground" }, -- the way down from the stone ring to the yard
 	},
 	clear = 72,
@@ -1430,7 +1439,7 @@ table.insert(PLACEMENTS, {
 	role = "pass",
 	way = { id = "wiszacy_most", river = true },
 	-- the terraces before both ends (the pass's hollow there: level across it)
-	ground = { samples = { { 0, -44 }, { 0, 44 } }, sink = 0 },
+	ground = { samples = { { 0, -44 }, { 0, 44 } }, sink = -0.1 }, -- (its end planks over the ground)
 	pads = {},
 	persistent = false,
 	walk = 7,
@@ -1731,7 +1740,7 @@ table.insert(PLACEMENTS, {
 	role = "camp",
 	at = { x = 6, z = -16 },
 	rot = 180,
-	ground = { y = 7.07 }, -- the ground at its origin (6.92) and 0.15: its soil lies on the drawn ground, not in it
+	ground = { y = 7.2 }, -- the ground at its origin (6.92) and 0.28 (2026-12-24: 0.15 left a tenth of it level): its soil lies on the drawn ground, not in it
 	pads = {},
 	clears = {
 		{ 0, 0, 85 },
@@ -1808,7 +1817,7 @@ table.insert(PLACEMENTS, {
 	role = "landmark",
 	at = { x = 6, z = -16 },
 	rot = 180,
-	ground = { y = 7.07 },
+	ground = { y = 7.2 },
 	pads = {},
 	persistent = false,
 	sites = { "crowOak" },
@@ -1831,7 +1840,11 @@ table.insert(PLACEMENTS, {
 	rot = 160,
 	-- on the plateau's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
-	pads = {},
+	-- the bank under the troll's cairn, and the boulder's foot at the gate
+	pads = {
+		{ x = 28.5, y = 36.5, rIn = 6, rOut = 11, h = 2.4, material = "Ground" },
+		{ x = -16.5, y = -43.3, rIn = 4, rOut = 8, h = 1.8, material = "Ground" },
+	},
 	clear = 88,
 	persistent = false,
 	sites = { "batCliffs" },
@@ -1931,7 +1944,7 @@ table.insert(PLACEMENTS, {
 	at = { x = 404, z = 492 },
 	rot = 0,
 	-- on its flat (Data/Terrain/ashen, the open world only)
-	ground = { samples = { { 0, -20 }, { -12, -20 }, { 12, -20 }, { 0, -46 }, { 0, 8 } }, sink = 0 },
+	ground = { samples = { { 0, -20 }, { -12, -20 }, { 12, -20 }, { 0, -46 }, { 0, 8 } }, sink = -0.06 }, -- (its sand at 0: over the ground, 2026-12-24)
 	pads = {},
 	clear = 86,
 	persistent = false,
@@ -2004,7 +2017,7 @@ table.insert(PLACEMENTS, {
 	at = { x = -618.5, z = 180 },
 	rot = 12,
 	-- on its flat (Data/Terrain/ashen, the open world only: over a cold crack); the plaza's plates lie 0.16 over it
-	ground = { samples = { { 0, 0 }, { 0, -40 }, { -50, -45 }, { 50, -45 }, { -50, 45 }, { 50, 45 } }, sink = 0.05 },
+	ground = { samples = { { 0, 0 }, { 0, -40 }, { -50, -45 }, { 50, -45 }, { -50, 45 }, { 50, 45 } }, sink = -0.08 },
 	pads = {},
 	clear = 92,
 	persistent = false,
@@ -2104,7 +2117,7 @@ table.insert(PLACEMENTS, {
 	role = "camp",
 	at = { x = 306, z = 638 }, -- Data/Areas/frostpeak sites.crystals: the Frozen Lake's east lobe
 	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
-	ground = { y = 22 }, -- the lake's ice (Data/Terrain/frostpeak ICE_Y)
+	ground = { y = 22.1 }, -- 0.1 over the lake's ice (Data/Terrain/frostpeak ICE_Y)
 	-- (the shore cut back round the ice blocks of its south-east corner)
 	pads = { { x = -55, y = 48, rIn = 8, rOut = 14, h = 0, material = "Snow" } },
 	clear = 90,

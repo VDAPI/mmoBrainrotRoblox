@@ -251,6 +251,7 @@ SPECS = {
     'world_windmill_01': {
         'art': 'wiatrak/v01.glb', 'source': 'swiat.wiatrak v01',
         'rename': prefixed('wiatrak'),
+        'relief': {'names': ['wiatrak_trawa', 'wiatrak_sciezka'], 'least': -1.5, 'step': 3.0, 'even': 1.0, 'skirt': 1},
         'lamps': {'wiatrak_ogien': (16, 1.2)},
         'collide': [
             box((-6, 6), (-6, 6), (0, 12.4)),  # the stone octagon (r 6)
@@ -386,6 +387,7 @@ SPECS = {
         'art': 'krag-kamieni/v01.glb', 'source': 'swiat.krag-kamieni v01',
         'rename': prefixed('krag'),
         'cut_r': 34.0,
+        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 3.0, 'even': 1.0, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate'},
         'transparent': {'krag_runa': 0.2},
         'shadowless': ['krag_zdzblo', 'krag_zdzblo2', 'krag_kwiat_b', 'krag_kwiat_f', 'krag_kwiat_r', 'krag_kwiat_z',
@@ -854,9 +856,11 @@ def build(name, spec):
         collide += island_collision(objs, spec['island_boxes'])
     if spec.get('collide_fn'):
         collide += spec['collide_fn'](objs, spec)
+    relief = ground_relief(objs, spec['relief']) if spec.get('relief') else None
     if GLB:
         tm.export(objs, name, os.path.join(GLB, name + '.glb'))
-    write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide})
+    write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': lights, 'tris': tris, 'collide': collide,
+                       'relief': relief})
     print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'lights', len(lights), 'collide', len(collide), 'box',
           [round(v, 1) for v in lo], [round(v, 1) for v in hi])
 
@@ -1520,7 +1524,8 @@ def ground_relief(objs, opts):
     the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there. `even` (2026-12-24):
     a height more than that over the middle one of its neighbours is a moss tuft or a stone, not the ground, and a point
     missing among them (a wall's foot) is filled: both take the neighbours' middle height. `skirt` (2026-12-24): so many
-    points past the mesh's edge the ground stays at it, a little over: grass laps over the edge, no dark lip."""
+    points past the mesh's edge the ground stays at it, a little over: grass laps over the edge, no dark lip.
+    2026-12-24: at the end the grid is let down where the ground between its points would come through the mesh."""
     step = opts.get('step', 4.0)
     trees = ray_trees(objs, opts['names'])
     x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
@@ -1550,6 +1555,23 @@ def ground_relief(objs, opts):
                 mid, own = near[len(near) // 2] if len(near) >= 5 else None, old[j][i]
                 if mid is not None and (own is None or own > mid + opts['even']):
                     rows[j][i] = mid
+    inner = [[z is not None for z in row] for row in rows]
+    shares = [(k + 0.5) / 5 for k in range(5)]
+    under = {}  # cell -> [(share x, share y, the mesh's height there)]
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            if inner[j][i] and inner[j][i + 1] and inner[j + 1][i] and inner[j + 1][i + 1]:
+                spots = [(u, v, top_at(trees, x0 + (i + u) * step, y0 + (j + v) * step)) for u in shares for v in shares]
+                low = min(rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1])
+                under[i, j] = [s for s in spots if s[2] is not None and s[2] > low - 1.0]
+    for _ in range(12):
+        for (i, j), spots in under.items():
+            a, b, c, d = rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]
+            over = max(((a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v - z for u, v, z in spots), default=0)
+            if over > 0.08:
+                for q, r in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
+                    rows[r][q] -= min(over - 0.06, 0.6) * 0.5
+    rows = [[None if z is None else math.floor(z * 10 + 0.3) / 10 for z in row] for row in rows]
     for n in range(skirt):
         old = [list(row) for row in rows]
         for j in range(ny):
@@ -3173,6 +3195,7 @@ R11 = {
         'art': 'latarnia-cypla/v01.glb', 'source': 'swiat.latarnia-cypla v01', 'prefix': 'latarnia',
         'art_build': 'latarnia-cypla/build.py',
         'drop': ['world_cape_lighthouse_01__ref'],
+        'relief': {'names': ['latarnia_cypel'], 'least': -0.5, 'step': 3.0, 'even': 0.8},
         'mats': dict(R11_MAT, mokry='Slate', skala='Slate', kamien='Cobblestone', k_dark='Cobblestone'),
         'shadowless': ['latarnia_latarnia', 'latarnia_okno', 'latarnia_ogien', 'latarnia_siec', 'latarnia_lina',
                        'latarnia_wodorost'],
