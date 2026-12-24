@@ -54,7 +54,7 @@ TownFurniture.CARTS = table.freeze({ "rynek", "placSukienniczy" }) :: { string }
 -- hall, the merchant's wagon and the fruit stall on the Rynek; the Great Forge's yard and ore heap at its stairs; the
 -- ticket booth on the arena's forecourt; the archery range north of the Hunters' Lodge.
 TownFurniture.SCENES = table.freeze({
-	{ "innGarden", 236, 102, 0 },
+	{ "innGarden", 236, 102, 0 } :: { any },
 	{ "herald", 250, -19, 90 },
 	{ "wagon", 138, 112, 0 },
 	{ "fruitStall", 112, 77, 270 },
@@ -62,7 +62,7 @@ TownFurniture.SCENES = table.freeze({
 	{ "oreYard", -250, -350, 180 },
 	{ "ticketBooth", 288, -92, 90 },
 	{ "archeryRange", 298, 174, 90 },
-} :: { any }) :: { any }
+}) :: { any }
 
 local function round1(v: number): number
 	return math.floor(v * 10 + 0.5) / 10

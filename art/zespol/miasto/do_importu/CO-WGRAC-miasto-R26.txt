@@ -1,4 +1,4 @@
-MIASTO R26 (24.12), 39 plikow. Import 3D, po 4-6 naraz, potem sortowanie (tools/studio/sort_imports) do Kit.city.
+MIASTO R26 (24.12), 40 plikow. Import 3D, po 4-6 naraz, potem sortowanie (tools/studio/sort_imports) do Kit.city.
 
 NOWE (8):
 city_rynek_fruit_01.glb
@@ -10,7 +10,7 @@ city_yard_arena_01.glb
 city_yard_forge_01.glb
 city_yard_ore_01.glb
 
-POPRAWIONE, TE SAME NAZWY (31): nowy model ma ZASTAPIC stary o tej samej nazwie w Kit.city:
+POPRAWIONE, TE SAME NAZWY (32): nowy model ma ZASTAPIC stary o tej samej nazwie w Kit.city:
 city_cathedral_01.glb
 city_corner_lt_01.glb
 city_fill_drewno.glb
@@ -42,3 +42,4 @@ city_street_trough_01.glb
 city_street_well_01.glb
 city_tavern_01.glb
 city_townhouse_2f_lt_01.glb
+city_townhouse_3f_lt_01.glb
