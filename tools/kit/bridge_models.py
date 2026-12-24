@@ -341,6 +341,10 @@ def bridge(pid, name, spec, stairs, root):
         len(kept), len(boxes), len(slabs), len(lights), holes, ' wheel %s' % (wheel,) if wheel else ''))
     assert holes == 0, 'the deck of %s has %d cells without collision' % (name, holes)
     assert worst <= 0.35, 'the deck profile of %s leaves the model at x = %s (%.2f)' % (name, worst_x, worst)
+    # 2026-12-24: exact where a figure stands, the rest within the tolerances of collide_merge.loosen
+    ways = [{'kind': 'slab', 'x': tuple(sorted((s['a'][0], s['b'][0]))), 'y': s['y'],
+             'z': tuple(sorted((s['a'][1], s['b'][1])))} for s in slabs]
+    kept = [c for c in collide_merge.loosen(kept + ways) if c['kind'] == 'box']
     return {'id': pid, 'model': name, 'box': (lo, hi), 'deck': deck_pts, 'half': half, 'boxes': kept, 'slabs': slabs,
             'lights': lights, 'wheel': wheel}
 

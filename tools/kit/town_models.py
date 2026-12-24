@@ -1000,10 +1000,11 @@ def generic(name, art, spec):
     if name.startswith('city_'):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import collide_merge  # 2026-12-23 (miasto-plynnosc): the same solid in about half the boxes
-        col = collide_merge.merge(col)
     # R07: hand pieces over the meshes' boxes (the pawnshop's stair ramp: steps of 0.6 read as a wall to a Humanoid)
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)
+    if name.startswith('city_'):
+        col = collide_merge.loosen(col)  # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes
 
     # the ground grid (nodes at 2 mod 4, over the whole model and a step round it)
     def node(v, up):

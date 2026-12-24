@@ -2080,7 +2080,7 @@ return table.freeze({
 		prz_forge_deski = "#6A5139",
 		prz_forge_gont = "#4B3A35",
 		prz_forge_kamien = "#7E7A72",
-		prz_forge_wegiel = "#1F2026",
+		prz_forge_wegiel = "#2B2724",
 		prz_forge_zar = "#D8702C",
 		prz_forge_zelazo = "#4C5561",
 		prz_forge_ziemia_ciemna = "#463C32",
